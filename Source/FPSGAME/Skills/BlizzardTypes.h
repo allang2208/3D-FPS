@@ -8,7 +8,7 @@ struct FBlizzardTuning
 {
     float DamageBase=5,DamagePerLevel=2,MagicBase=.12f,MagicPerLevel=.02f;
     float IntelligenceBase=.12f,IntelligencePerLevel=.02f;
-    float RadiusXBase=200,RadiusXPerLevel=8,RadiusYBase=124,RadiusYPerLevel=5;
+    float RadiusXBase=200,RadiusXPerLevel=8,RadiusYBase=200,RadiusYPerLevel=8;
     float ManaCost=150,Cooldown=40,CooldownReduction=5,Range=650,UnitsToCM=1.5f;
     float Duration=5,DurationGrowth=5,TickSeconds=.5f,ChillSeconds=2.5f,ChillSlow=CombatChill::SlowPerStack;
     int32 ChillStacks=1,HitExperience=1,KillExperience=6,MultiHitExperience=5,MultiKillExperience=10;
@@ -25,6 +25,27 @@ struct FBlizzardCast
     UPROPERTY() bool bGrantChain=false; UPROPERTY() bool bRequiresStaff=true;
     UPROPERTY() float PendantChillSlow=0;
     UPROPERTY() float PendantChillSeconds=3;
+    // Specializations (skill-tree.json:specializations.blizzard, BlizzardSpec20261128)
+    UPROPERTY() bool bRefreshChillDuration=false;
+    UPROPERTY() int32 HypothermiaMinChill=0;
+    UPROPERTY() float HypothermiaToughness=0.f;
+    UPROPERTY() int32 HypothermiaWeaknessStacks=0;
+    UPROPERTY() float HypothermiaDamageBonus=0.f;
+    UPROPERTY() float HypothermiaFrozenMultiplier=2.f;
+    UPROPERTY() float HailBurstRadiusCM=0.f;
+    UPROPERTY() float HailBurstDamageRatio=0.f;
+    UPROPERTY() int32 HailBurstChillStacks=0;
+    UPROPERTY() float RefluxCooldownSeconds=0.f;
+    UPROPERTY() float RefluxManaAmount=0.f;
+    UPROPERTY() int32 RefluxMaxTriggers=0;
+    UPROPERTY() bool bEyeOfStormCore=false;
+    UPROPERTY() float EyePullCM=0.f;
+    UPROPERTY() float SpireIntervalSeconds=0.f;
+    UPROPERTY() float SpireRadiusCM=0.f;
+    UPROPERTY() float SpireDamageRatio=0.f;
+    UPROPERTY() float SpireFrozenDamageRatio=0.f;
+    UPROPERTY() float SpireToughness=0.f;
+    UPROPERTY() int32 SpireChillStacks=0;
 };
 struct FBlizzardRewards
 {

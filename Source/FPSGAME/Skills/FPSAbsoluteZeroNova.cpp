@@ -8,6 +8,7 @@
 #include "MagicOcclusion.h"
 #include "HolyLightTargets.h"
 #include "NetCastUtils.h"
+#include "../Combat/CombatStatusFormula.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "../Monsters/MonsterCombatComponent.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
@@ -35,9 +36,11 @@
 namespace
 {
 constexpr float TotalVisualSeconds=3.65f;
+constexpr float DualCollapseVisualSeconds=4.25f;
 constexpr float SpikeHoldBaseSeconds=1.42f;
 constexpr float SpikeShatterCollapseSeconds=.16f;
 constexpr int32 MaxShatterBursts=14;
+constexpr int32 MaxCollapseShatterBursts=22;
 }
 
 const TCHAR* const* AFPSAbsoluteZeroNova::AssetPaths()
@@ -236,18 +239,19 @@ void AFPSAbsoluteZeroNova::BuildClientVisuals()
         }
     }
 
-    // 3) Shadow-free intense cryo detonation flash light.
-    if(!bLateJoin)
+    // 3) Shadow-free intense cryo detonation flash light (also build on late-join if Dual Collapse Wave 2 is still ahead).
+    if(!bLateJoin||(CastSnapshot.bDualCollapseCore&&InitialAge<CastSnapshot.CollapseDelaySeconds))
     {
         FlashLight=NewObject<UPointLightComponent>(this);
         AddInstanceComponent(FlashLight);
         FlashLight->SetupAttachment(RootComponent);
         FlashLight->SetWorldLocation(Center+FVector(0,0,150));
         FlashLight->SetLightColor(FLinearColor(.36f,.84f,1.f));
-        FlashLight->SetIntensity(28000.f);
+        FlashLight->SetIntensity(bLateJoin?0.f:28000.f);
         FlashLight->SetAttenuationRadius(FMath::Min(1750.f,CastSnapshot.Radius*1.25f));
         FlashLight->SetCastShadows(false);
         FlashLight->RegisterComponent();
+        if(bLateJoin)FlashLight->SetVisibility(false);
     }
 
     // 4) Dual-layer IceSpike-style ISM architecture for sculpted base-pivoted (+Z 1.0 m) razor crystal spires:
@@ -593,6 +597,17 @@ void AFPSAbsoluteZeroNova::ShakeNearbyPlayers(float Multiplier) const
     }
 }
 
+void AFPSAbsoluteZeroNova::TryGrantBastionReflux(int32 Count)
+{
+    if(!HasAuthority()||Count<=0||CastSnapshot.BastionMaxTriggers<=0)return;
+    auto* Model=RewardModel.Get();if(!Model)return;
+    const int32 Remaining=FMath::Max(0,CastSnapshot.BastionMaxTriggers-RefluxTriggeredCount);
+    const int32 Grant=FMath::Min(Count,Remaining);
+    if(Grant<=0)return;
+    RefluxTriggeredCount+=Grant;
+    Model->ApplyAbsoluteZeroReflux(CastSnapshot.BastionCooldownRefund*Grant,CastSnapshot.BastionManaRefund*Grant);
+}
+
 void AFPSAbsoluteZeroNova::StepWaveAuthority(float PrevRadius,float CurrRadius)
 {
     if(!HasAuthority())return;
@@ -608,8 +623,18 @@ void AFPSAbsoluteZeroNova::StepWaveAuthority(float PrevRadius,float CurrRadius)
         if(Q.bDetonated||CurrRadius<Q.TriggerDistance)continue;
         Q.bDetonated=true;
         if(AFPSIceWall* Wall=Q.Wall.Get();IsValid(Wall)&&Wall->IsSolid())
-            Wall->Shatter();
+            Wall->Shatter(true);
         LaunchShardsForWall(I,Q.Snapshot);
+        // 破壁冰雨：每面被引爆冰墙在原位触发 3.2 m 二次碎冰爆。
+        if(CastSnapshot.WallDetonateBlastRadiusCM>0.f&&CastSnapshot.WallDetonateBlastDamageRatio>0.f)
+        {
+            const FVector Right=Q.Snapshot.Rotation.RotateVector(FVector::RightVector);
+            const FVector WallMid=Q.Snapshot.Location+Right*((Q.Snapshot.MinAlong+Q.Snapshot.MaxAlong)*.5f)+FVector(0,0,60.f);
+            int32 BlastReflux=0;
+            const int32 BlastHits=Model->ApplyAbsoluteZeroWallDetonationBlast(Shooter,WallMid,CastSnapshot,Rewards,BlastReflux);
+            if(BlastHits>=2)Rewards.bMultiHit=true;
+            TryGrantBastionReflux(BlastReflux);
+        }
     }
 
     // 2) Sweep enemies newly engulfed by the expanding frost wave.
@@ -624,7 +649,7 @@ void AFPSAbsoluteZeroNova::StepWaveAuthority(float PrevRadius,float CurrRadius)
     TArray<FOverlapResult> Overlaps;
     World->OverlapMultiByObjectType(Overlaps,Center+FVector(0,0,70),FQuat::Identity,Objects,
         FCollisionShape::MakeSphere(CurrRadius),Query);
-    int32 BatchHits=0;
+    int32 BatchHits=0,RefluxTriggers=0;
     for(const auto& Ov:Overlaps)
     {
         AActor* Target=Ov.GetActor();
@@ -637,10 +662,92 @@ void AFPSAbsoluteZeroNova::StepWaveAuthority(float PrevRadius,float CurrRadius)
         if(!MagicOcclusion::BlastExposure(World,Shooter,Target,Center+FVector(0,0,75),CurrRadius+35.f,Query,Dist))continue;
         HitTargets.Add(Target);
         const int32 Before=Rewards.Hits;
-        if(Model->ApplyAbsoluteZeroNovaHit(Shooter,Target,CastSnapshot,Dist,Rewards))
+        bool bShatterOrKill=false;
+        if(Model->ApplyAbsoluteZeroNovaHit(Shooter,Target,CastSnapshot,Dist,Rewards,false,&bShatterOrKill))
+        {
             BatchHits+=FMath::Max(1,Rewards.Hits-Before);
+            if(bShatterOrKill)++RefluxTriggers;
+        }
     }
+    TryGrantBastionReflux(RefluxTriggers);
     if(HitTargets.Num()>=2||BatchHits>=2)Rewards.bMultiHit=true;
+}
+
+void AFPSAbsoluteZeroNova::StepCollapsePullAuthority()
+{
+    if(!HasAuthority()||bCollapsePulled||!CastSnapshot.bDualCollapseCore||CastSnapshot.CollapsePullCM<=0.f)return;
+    bCollapsePulled=true;
+    APawn* Shooter=Caster.Get();
+    UWorld* World=GetWorld();
+    if(!Shooter||!World)return;
+
+    FCollisionObjectQueryParams Objects;
+    Objects.AddObjectTypesToQuery(ECC_Pawn);
+    Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
+    Objects.AddObjectTypesToQuery(ECC_PhysicsBody);
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(AbsoluteZeroCollapsePull),false,this);
+    Query.AddIgnoredActor(Shooter);
+    TArray<FOverlapResult> Overlaps;
+    World->OverlapMultiByObjectType(Overlaps,Center+FVector(0,0,70),FQuat::Identity,Objects,
+        FCollisionShape::MakeSphere(CastSnapshot.Radius),Query);
+
+    TSet<AActor*> Seen;
+    for(const auto& Ov:Overlaps)
+    {
+        AActor* Target=Ov.GetActor();
+        if(!IsValid(Target)||Target==Shooter||Seen.Contains(Target))continue;
+        Seen.Add(Target);
+        auto* Combat=Target->FindComponentByClass<UMonsterCombatComponent>();
+        if(!Combat||Combat->IsDead()||HolyLightTargets::IsFriendly(Target))continue;
+        if(FMath::Abs(Target->GetActorLocation().Z-Center.Z)>380.f)continue;
+        float Dist=0.f;
+        if(!MagicOcclusion::BlastExposure(World,Shooter,Target,Center+FVector(0,0,75),CastSnapshot.Radius+35.f,Query,Dist))continue;
+        const auto* Status=Target->FindComponentByClass<UCombatStatusFormula>();
+        if((!Status||!Status->IsImmune())&&FVector::Dist2D(Center,Target->GetActorLocation())>90.f)
+            Combat->ReceiveFormationPull(Shooter,Center,CastSnapshot.CollapsePullCM);
+    }
+}
+
+void AFPSAbsoluteZeroNova::StepCollapseDetonationAuthority()
+{
+    if(!HasAuthority()||bCollapseDetonated||!CastSnapshot.bDualCollapseCore)return;
+    bCollapseDetonated=true;
+    APawn* Shooter=Caster.Get();
+    UColdSteelStatusModel* Model=RewardModel.Get();
+    UWorld* World=GetWorld();
+    if(!Shooter||!Model||!World)return;
+
+    FCollisionObjectQueryParams Objects;
+    Objects.AddObjectTypesToQuery(ECC_Pawn);
+    Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
+    Objects.AddObjectTypesToQuery(ECC_PhysicsBody);
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(AbsoluteZeroCollapseWave),false,this);
+    Query.AddIgnoredActor(Shooter);
+    TArray<FOverlapResult> Overlaps;
+    World->OverlapMultiByObjectType(Overlaps,Center+FVector(0,0,70),FQuat::Identity,Objects,
+        FCollisionShape::MakeSphere(CastSnapshot.Radius),Query);
+
+    int32 BatchHits=0,RefluxTriggers=0;
+    for(const auto& Ov:Overlaps)
+    {
+        AActor* Target=Ov.GetActor();
+        if(!IsValid(Target)||Target==Shooter||CollapseHitTargets.Contains(Target))continue;
+        const auto* Combat=Target->FindComponentByClass<UMonsterCombatComponent>();
+        if(!Combat||Combat->IsDead()||HolyLightTargets::IsFriendly(Target))continue;
+        if(FMath::Abs(Target->GetActorLocation().Z-Center.Z)>380.f)continue;
+        float Dist=0.f;
+        if(!MagicOcclusion::BlastExposure(World,Shooter,Target,Center+FVector(0,0,75),CastSnapshot.Radius+35.f,Query,Dist))continue;
+        CollapseHitTargets.Add(Target);
+        const int32 Before=Rewards.Hits;
+        bool bShatterOrKill=false;
+        if(Model->ApplyAbsoluteZeroNovaHit(Shooter,Target,CastSnapshot,Dist,Rewards,true,&bShatterOrKill))
+        {
+            BatchHits+=FMath::Max(1,Rewards.Hits-Before);
+            if(bShatterOrKill)++RefluxTriggers;
+        }
+    }
+    TryGrantBastionReflux(RefluxTriggers);
+    if(CollapseHitTargets.Num()>=2||BatchHits>=2)Rewards.bMultiHit=true;
 }
 
 void AFPSAbsoluteZeroNova::LaunchShardsForWall(int32 WallIndex,const FAbsoluteZeroDetonatedWall& Snap)
@@ -682,7 +789,18 @@ void AFPSAbsoluteZeroNova::LaunchShardsForWall(int32 WallIndex,const FAbsoluteZe
         if(auto* ShatterSfx=Cast<USoundBase>(Assets[8]))
             UGameplayStatics::PlaySoundAtLocation(this,ShatterSfx,WallMid,1.1f,.92f);
         if(auto* BreakFX=Cast<UParticleSystem>(Assets[6]))
-            UGameplayStatics::SpawnEmitterAtLocation(GetWorld(),BreakFX,WallMid+FVector(0,0,80),Outward.Rotation(),FVector(2.f));
+            UGameplayStatics::SpawnEmitterAtLocation(GetWorld(),BreakFX,WallMid+FVector(0,0,80),Outward.Rotation(),FVector(CastSnapshot.WallDetonateBlastRadiusCM>0.f?2.6f:2.f));
+        if(CastSnapshot.WallDetonateBlastRadiusCM>0.f)
+            if(auto* BurstSys=Cast<UNiagaraSystem>(Assets[16]))
+                if(auto* WallBlastFX=UNiagaraFunctionLibrary::SpawnSystemAtLocation(this,BurstSys,WallMid+FVector(0,0,16.f),FRotator::ZeroRotator,FVector::OneVector,true,false,ENCPoolMethod::AutoRelease))
+                {
+                    WallBlastFX->SetCastShadow(false);
+                    WallBlastFX->SetVariablePosition(TEXT("User.Center"),WallMid);
+                    WallBlastFX->SetVariableFloat(TEXT("User.Radius"),CastSnapshot.WallDetonateBlastRadiusCM);
+                    WallBlastFX->SetVariableFloat(TEXT("User.Strength"),1.f);
+                    WallBlastFX->SetVariableFloat(TEXT("User.BurstActive"),1.f);
+                    WallBlastFX->Activate(true);
+                }
     }
 }
 
@@ -724,7 +842,9 @@ void AFPSAbsoluteZeroNova::StepShards(float Delta)
                     if(HasAuthority()&&Shooter&&Model)
                     {
                         int32& CountRef=ShardHitsPerTarget.FindOrAdd(Target);
-                        Model->ApplyAbsoluteZeroWallShardHit(Shooter,Target,CastSnapshot,S.HealthRatio,CountRef,Rewards);
+                        bool bShardKill=false;
+                        Model->ApplyAbsoluteZeroWallShardHit(Shooter,Target,CastSnapshot,S.HealthRatio,CountRef,Rewards,&bShardKill);
+                        if(bShardKill)TryGrantBastionReflux(1);
                         ++CountRef;
                     }
                 }
@@ -771,11 +891,16 @@ void AFPSAbsoluteZeroNova::UpdateVisuals(float Delta,float CurrRadius)
 
     // 1) Sweep the crystalline frost sheet & leading glowing freeze-front smoothly across all ground surfaces.
     const float ExpandAlpha=FMath::Clamp(Age/FMath::Max(.08f,CastSnapshot.ExpandSeconds),0.f,1.f);
-    const float FrostFade=Age<2.25f?1.f:FMath::Clamp(1.f-(Age-2.25f)/1.25f,0.f,1.f);
+    const float FrostHoldEnd=CastSnapshot.bDualCollapseCore?2.95f:2.25f;
+    const float FrostFade=Age<FrostHoldEnd?1.f:FMath::Clamp(1.f-(Age-FrostHoldEnd)/1.25f,0.f,1.f);
+    const float CollapseT=CastSnapshot.CollapseDelaySeconds;
+    const float PostCollapseAge=Age-CollapseT;
     if(FrostSurface)
     {
         const float Reveal=FMath::Clamp(CurrRadius/FMath::Max(1.f,CastSnapshot.Radius),.04f,1.f)*1.08f;
-        const float Emissive=FMath::Lerp(1.65f,.14f,FMath::Clamp(Age/FMath::Max(.1f,CastSnapshot.ExpandSeconds+.42f),0.f,1.f));
+        float Emissive=FMath::Lerp(1.65f,.14f,FMath::Clamp(Age/FMath::Max(.1f,CastSnapshot.ExpandSeconds+.42f),0.f,1.f));
+        if(CastSnapshot.bDualCollapseCore&&PostCollapseAge>=0.f)
+            Emissive=FMath::Max(Emissive,FMath::Lerp(1.90f,.16f,FMath::Clamp(PostCollapseAge/.55f,0.f,1.f)));
         if(FrostMID)
         {
             FrostMID->SetScalarParameterValue(TEXT("RevealRadius"),Reveal);
@@ -783,6 +908,83 @@ void AFPSAbsoluteZeroNova::UpdateVisuals(float Delta,float CurrRadius)
             FrostMID->SetScalarParameterValue(TEXT("EmissiveBoost"),Emissive);
         }
         FrostSurface->SetVisibility(FrostFade>.01f);
+    }
+
+    // 1a) Core 冰崩双震: pre-collapse inward cryo suction + second-wave 360-deg shockwave detonation!
+    if(CastSnapshot.bDualCollapseCore)
+    {
+        const float ChargeStart=FMath::Max(.55f,CollapseT-.38f);
+        if(!bCollapseChargeStarted&&Age>=ChargeStart&&Age<CollapseT+.10f)
+        {
+            bCollapseChargeStarted=true;
+            if(auto* MistSys=Cast<UNiagaraSystem>(Assets[5]))
+            {
+                CollapseInwardMist=UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(),MistSys,Center,FRotator::ZeroRotator,FVector::OneVector,false,false);
+                if(CollapseInwardMist)
+                {
+                    CollapseInwardMist->SetVariablePosition(TEXT("User.Center"),Center);
+                    CollapseInwardMist->SetVariableFloat(TEXT("User.Progress"),0.f);
+                    CollapseInwardMist->SetVariableFloat(TEXT("User.Strength"),1.f);
+                    CollapseInwardMist->SetVariableFloat(TEXT("User.Radius"),FMath::Min(950.f,CastSnapshot.Radius*.68f));
+                    CollapseInwardMist->SetVariableFloat(TEXT("User.Synergy"),1.f);
+                    CollapseInwardMist->Activate(true);
+                }
+            }
+            if(auto* ChargeSfx=Cast<USoundBase>(Assets[9]))
+                UGameplayStatics::PlaySoundAtLocation(this,ChargeSfx,Center,1.05f,1.22f);
+        }
+        if(CollapseInwardMist&&Age<CollapseT)
+        {
+            const float ChargeProg=FMath::Clamp((Age-ChargeStart)/FMath::Max(.08f,CollapseT-ChargeStart),0.f,1.f);
+            CollapseInwardMist->SetVariableFloat(TEXT("User.Progress"),ChargeProg);
+            CollapseInwardMist->SetVariableFloat(TEXT("User.Strength"),1.f);
+        }
+        if(!bCollapseVisualFired&&PostCollapseAge>=0.f)
+        {
+            bCollapseVisualFired=true;
+            if(CollapseInwardMist){CollapseInwardMist->DestroyComponent();CollapseInwardMist=nullptr;}
+            if(PostCollapseAge<.45f)
+            {
+                if(auto* ShockMat=Cast<UMaterialInterface>(Assets[15]))
+                {
+                    CollapseShockRing=FrostSurfaceMesh::BuildShockRing(this,RootComponent,Center+FVector(0,0,8.f),ShockMat,CollapseShockRingMID,56);
+                    if(CollapseShockRing)CollapseShockRing->SetWorldScale3D(FVector(1.5f,1.5f,1.25f));
+                    if(CollapseShockRingMID)
+                    {
+                        CollapseShockRingMID->SetScalarParameterValue(TEXT("WaveProgress"),0.f);
+                        CollapseShockRingMID->SetScalarParameterValue(TEXT("Fade"),1.f);
+                        CollapseShockRingMID->SetScalarParameterValue(TEXT("Intensity"),3.4f);
+                    }
+                }
+                if(auto* SlamFX=Cast<UNiagaraSystem>(Assets[4]))
+                    if(auto* FX=UNiagaraFunctionLibrary::SpawnSystemAtLocation(this,SlamFX,Center+FVector(0,0,12),FRotator::ZeroRotator,FVector(2.2f),true,true,ENCPoolMethod::AutoRelease))
+                    {
+                        FX->SetVariableVec3(TEXT("User.WallSize"),FVector(360.f,FMath::Min(1100.f,CastSnapshot.Radius*.95f),260.f));
+                        FX->SetVariableFloat(TEXT("User.DustCount"),56.f);
+                        FX->SetVariableFloat(TEXT("User.MistCount"),38.f);
+                        FX->SetVariableFloat(TEXT("User.DetailReduction"),0.f);
+                    }
+                if(auto* Boom=Cast<USoundBase>(Assets[7]))
+                    UGameplayStatics::PlaySoundAtLocation(this,Boom,Center,1.35f,.70f);
+                if(auto* ShatterSfx=Cast<USoundBase>(Assets[8]))
+                    UGameplayStatics::PlaySoundAtLocation(this,ShatterSfx,Center,1.15f,.85f);
+                ShakeNearbyPlayers(1.45f);
+            }
+        }
+        if(CollapseShockRing&&PostCollapseAge>=0.f)
+        {
+            constexpr float ColRingDur=.42f;
+            const float CT=FMath::Clamp(PostCollapseAge/ColRingDur,0.f,1.f);
+            const float CFade=CT<.70f?1.f:FMath::Clamp(1.f-(CT-.70f)/.30f,0.f,1.f);
+            const float CR=FMath::Lerp(150.f,CastSnapshot.Radius*1.12f,FMath::InterpEaseOut(0.f,1.f,CT,1.55f));
+            CollapseShockRing->SetWorldScale3D(FVector(CR/100.f,CR/100.f,FMath::Lerp(1.25f,2.85f,CT)));
+            CollapseShockRing->SetVisibility(CFade>.01f);
+            if(CollapseShockRingMID)
+            {
+                CollapseShockRingMID->SetScalarParameterValue(TEXT("WaveProgress"),CT);
+                CollapseShockRingMID->SetScalarParameterValue(TEXT("Fade"),CFade);
+            }
+        }
     }
 
     // 1b) Expand the 360-deg 3D cryo shockwave ring cleanly along the blast frontier.
@@ -811,8 +1013,10 @@ void AFPSAbsoluteZeroNova::UpdateVisuals(float Delta,float CurrRadius)
     }
     if(BurstWaveFX)
     {
-        BurstWaveFX->SetVariableFloat(TEXT("User.BurstActive"),Age<.42f?1.f:0.f);
-        const float MistStrength=Age<2.20f?1.f:FMath::Clamp(1.f-(Age-2.20f)/.90f,0.f,1.f);
+        const bool bColBurst=CastSnapshot.bDualCollapseCore&&PostCollapseAge>=0.f&&PostCollapseAge<.40f;
+        const float MistHoldEnd=CastSnapshot.bDualCollapseCore?2.90f:2.20f;
+        BurstWaveFX->SetVariableFloat(TEXT("User.BurstActive"),(Age<.42f||bColBurst)?1.f:0.f);
+        const float MistStrength=Age<MistHoldEnd?1.f:FMath::Clamp(1.f-(Age-MistHoldEnd)/.95f,0.f,1.f);
         BurstWaveFX->SetVariableFloat(TEXT("User.Strength"),MistStrength);
     }
 
@@ -820,12 +1024,19 @@ void AFPSAbsoluteZeroNova::UpdateVisuals(float Delta,float CurrRadius)
     if(FlashLight)
     {
         const float LightAlpha=FMath::Clamp(1.f-Age/.62f,0.f,1.f);
-        FlashLight->SetIntensity(28000.f*LightAlpha*LightAlpha);
-        FlashLight->SetVisibility(LightAlpha>.01f);
+        float LightIntensity=28000.f*LightAlpha*LightAlpha;
+        if(CastSnapshot.bDualCollapseCore&&PostCollapseAge>=0.f)
+        {
+            const float ColAlpha=FMath::Clamp(1.f-PostCollapseAge/.55f,0.f,1.f);
+            LightIntensity=FMath::Max(LightIntensity,34000.f*ColAlpha*ColAlpha);
+        }
+        FlashLight->SetIntensity(LightIntensity);
+        FlashLight->SetVisibility(LightIntensity>250.f);
     }
     const float EruptFlash=FMath::Clamp(1.f-Age/.34f,0.f,1.f);
-    const float ShatterStart=CastSnapshot.ExpandSeconds+SpikeHoldBaseSeconds-.30f;
-    const float ShatterAlpha=FMath::Clamp((Age-ShatterStart)/.32f,0.f,1.f);
+    const float ShatterStart=CastSnapshot.bDualCollapseCore?FMath::Max(.55f,CollapseT-.38f):(CastSnapshot.ExpandSeconds+SpikeHoldBaseSeconds-.30f);
+    const float ShatterDenom=CastSnapshot.bDualCollapseCore?.38f:.32f;
+    const float ShatterAlpha=FMath::Clamp((Age-ShatterStart)/ShatterDenom,0.f,1.f)*(CastSnapshot.bDualCollapseCore?1.85f:1.f);
     if(SpireMID)
     {
         SpireMID->SetScalarParameterValue(TEXT("EruptionFlash"),EruptFlash*EruptFlash);
@@ -912,7 +1123,8 @@ void AFPSAbsoluteZeroNova::UpdateVisuals(float Delta,float CurrRadius)
                         if(auto* ShatterSfx=Cast<USoundBase>(Assets[8]))
                             UGameplayStatics::PlaySoundAtLocation(this,ShatterSfx,Center,.95f,.92f);
                     }
-                    if(S.bHeroSpire&&ShatterFX&&ShatterBurstsSpawned<MaxShatterBursts)
+                    const int32 BurstCap=CastSnapshot.bDualCollapseCore?MaxCollapseShatterBursts:MaxShatterBursts;
+                    if(S.bHeroSpire&&ShatterFX&&ShatterBurstsSpawned<BurstCap)
                     {
                         ++ShatterBurstsSpawned;
                         const FVector BurstLoc=S.BasePos+FVector(0,0,S.FullScale.Z*52.f);
@@ -978,12 +1190,20 @@ void AFPSAbsoluteZeroNova::Tick(float Delta)
         StepWaveAuthority(PreviousWaveRadius,CurrRadius);
         PreviousWaveRadius=CurrRadius;
     }
+    if(HasAuthority()&&CastSnapshot.bDualCollapseCore)
+    {
+        if(!bCollapsePulled&&Age>=FMath::Max(.45f,CastSnapshot.CollapseDelaySeconds-.28f))
+            StepCollapsePullAuthority();
+        if(!bCollapseDetonated&&Age>=CastSnapshot.CollapseDelaySeconds)
+            StepCollapseDetonationAuthority();
+    }
     StepShards(Delta);
     UpdateVisuals(Delta,CurrRadius);
 
     bool bAnyShard=false;
     for(const auto& S:Shards)if(S.bActive){bAnyShard=true;break;}
-    if(Age>=TotalVisualSeconds&&!bAnyShard)
+    const float VisualLife=CastSnapshot.bDualCollapseCore?DualCollapseVisualSeconds:TotalVisualSeconds;
+    if(Age>=VisualLife&&!bAnyShard)
     {
         Finish();
         if(HasAuthority())Destroy();
@@ -1011,5 +1231,7 @@ void AFPSAbsoluteZeroNova::FinishForRemoval()
 void AFPSAbsoluteZeroNova::EndPlay(EEndPlayReason::Type Reason)
 {
     Finish();
+    if(CollapseInwardMist){CollapseInwardMist->DestroyComponent();CollapseInwardMist=nullptr;}
+    if(CollapseShockRing){CollapseShockRing->DestroyComponent();CollapseShockRing=nullptr;CollapseShockRingMID=nullptr;}
     Super::EndPlay(Reason);
 }

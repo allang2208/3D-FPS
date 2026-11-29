@@ -17,4 +17,6 @@ public:
     static bool BindSplineUserObject(UNiagaraSystem* System,FName ParameterName);
     UFUNCTION(BlueprintCallable,Category="Weather|Editor")
     static FString ReadInput(UNiagaraSystem* System,const FString& Emitter,const FString& Script,const FString& Module,const FString& Input);
+    UFUNCTION(BlueprintCallable,Category="VFX|Editor")
+    static bool ConfigureFluidInputs(UNiagaraSystem* System,const FString& ChangesJson);
 };

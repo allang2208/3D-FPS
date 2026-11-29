@@ -1,0 +1,21 @@
+{
+  "revision": "BlizzardTyphoonV6_R2_20261129",
+  "saved_at": "2026-11-29T00:52:10.187745",
+  "saved_assets": [
+    "/Game/Skills/Blizzard/TyphoonV6/MI_TyphoonStormCloud.MI_TyphoonStormCloud",
+    "/Game/Skills/Blizzard/TyphoonV6/MI_TyphoonEyewallCloud.MI_TyphoonEyewallCloud",
+    "/Game/Skills/Blizzard/TyphoonV6/NS_BlizzardTyphoonCloud.NS_BlizzardTyphoonCloud"
+  ],
+  "system": "/Game/Skills/Blizzard/TyphoonV6/NS_BlizzardTyphoonCloud.NS_BlizzardTyphoonCloud",
+  "emitters": [
+    "TyphoonEyewall(36)",
+    "EyewallDarkLip(30)",
+    "SpiralBandsMain(60)",
+    "SpiralBandsUnderbelly(42)",
+    "FrostSpiralRibbons(30)"
+  ],
+  "total_particles": 198,
+  "eye_inner_clear_ratio": 0.31,
+  "cohesive_spin_rad_per_sec": 0.78,
+  "compile_state": "(AggregateStatus=UpToDate,bIsCompiling=False,bIsStale=False,bHasErrors=False,bHasWarnings=False,Scripts=((ScriptName=\"ENiagaraScriptUsage::SystemSpawnScript\",LastCompileStatus=UpToDate),(ScriptName=\"ENiagaraScriptUsage::SystemUpdateScript\",LastCompileStatus=UpToDate),(EmitterName=\"TyphoonEyewall\",ScriptName=\"ENiagaraScriptUsage::ParticleSpawnScriptInterpolated\",LastCompileStatus=UpToDate),(EmitterName=\"TyphoonEyewall\",ScriptName=\"ENiagaraScriptUsage::ParticleUpdateScript\",LastCompileStatus=UpToDate),(EmitterName=\"EyewallDarkLip\",ScriptName=\"ENiagaraScriptUsage::ParticleSpawnScriptInterpolated\",LastCompileStatus=UpToDate),(EmitterName=\"EyewallDarkLip\",ScriptName=\"ENiagaraScriptUsage::ParticleUpdateScript\",LastCompileStatus=UpToDate),(EmitterName=\"SpiralBandsMain\",ScriptName=\"ENiagaraScriptUsage::ParticleSpawnScriptInterpolated\",LastCompileStatus=UpToDate),(EmitterName=\"SpiralBandsMain\",ScriptName=\"ENiagaraScriptUsage::ParticleUpdateScript\",LastCompileStatus=UpToDate),(EmitterName=\"SpiralBandsUnderbelly\",ScriptName=\"ENiagaraScriptUsage::ParticleSpawnScriptInterpolated\",LastCompileStatus=UpToDate),(EmitterName=\"SpiralBandsUnderbelly\",ScriptName=\"ENiagaraScriptUsage::ParticleUpdateScript\",LastCompileStatus=UpToDate),(EmitterName=\"FrostSpiralRibbons\",ScriptName=\"ENiagaraScriptUsage::ParticleSpawnScriptInterpolated\",LastCompileStatus=UpToDate),(EmitterName=\"FrostSpiralRibbons\",ScriptName=\"ENiagaraScriptUsage::ParticleUpdateScript\",LastCompileStatus=UpToDate)))"
+}

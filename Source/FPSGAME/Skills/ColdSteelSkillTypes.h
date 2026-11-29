@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "FireballTypes.h"
+#include "FireTornadoTypes.h"
 #include "IceSpikeTypes.h"
 #include "IceWallTypes.h"
 #include "BlizzardTypes.h"
@@ -93,6 +94,7 @@ struct FColdSteelSkillDefinition
     float UppercutRangeMultiplier=1.25f,UppercutReachGrowthPerLevel=.01f;
     int32 HeavyHit2Experience=5,HeavyKill2Experience=12,HeavyHit5Experience=25,HeavyKill5Experience=60;
     FFireballTuning Fireball;
+    FFireTornadoTuning FireTornado;
     FIceSpikeTuning IceSpike;
     FLightningTuning Lightning;
     FElectricMagicTuning ElectricMagic;

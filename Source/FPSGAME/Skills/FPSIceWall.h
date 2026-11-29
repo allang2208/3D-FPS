@@ -36,7 +36,7 @@ public:
     virtual float TakeDamage(float Damage,const FDamageEvent& Event,AController* EventInstigator,AActor* Causer) override;
     UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="IceWall") float MaxHealth=300;
     UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="IceWall") float Health=0;
-    void Shatter();
+    void Shatter(bool bSuppressCoreBlast=false);
 protected:
     virtual void Tick(float Delta) override;
     virtual void EndPlay(EEndPlayReason::Type Reason) override;
@@ -48,14 +48,20 @@ private:
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> GhostMaterial;
     UPROPERTY(Transient) TObjectPtr<UDynamicMeshComponent> FrostSurface;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> FrostSurfaceMID;
+    UPROPERTY(Transient) TObjectPtr<UDynamicMeshComponent> SlamShockRing;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> SlamShockRingMID;
     UPROPERTY(Transient) TObjectPtr<UNiagaraComponent> FrostCrystals;
     UPROPERTY(Transient) TObjectPtr<UPointLightComponent> WallLight;
     bool bSolidVisualsActive=false;
     bool bSettledTickRate=false;
+    bool bDestroyedByCaster=false;
     float CrystalSweepPhase=0.f;
+    float SlamShockAge=-1.f;
+    float CoverAge=0.f;
     void ActivateSolidVisuals();
     void UpdateSolidVisuals(float Delta);
     void ClearSolidVisuals();
+    void EmitShatterBastionFX(uint8 BlastMode);
     UPROPERTY(Transient) TObjectPtr<UParticleSystem> BreakFX;
     UPROPERTY(Transient) TObjectPtr<USoundBase> BreakSound;
     TWeakObjectPtr<UFPSIceWallComponent> Component;
@@ -95,6 +101,7 @@ private:
     float NetworkAge() const;
     friend struct FUnknownJoinAuditAccess;
     UPROPERTY(Replicated) float NetDropHeight=0;
+    UPROPERTY(Replicated) uint8 NetShatterBlastMode=0;
     UPROPERTY(ReplicatedUsing=OnRep_Health) float NetHealth=0;
     UFUNCTION() void OnRep_Health();
     bool bNetInit=false;

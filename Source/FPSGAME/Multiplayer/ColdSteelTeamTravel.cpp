@@ -15,6 +15,7 @@
 #include "../Skills/FPSIceSpikeComponent.h"
 #include "../Skills/FPSIceWallComponent.h"
 #include "../Skills/FPSBlizzardComponent.h"
+#include "../Skills/FPSFireTornadoComponent.h"
 #include "../Skills/FPSAbsoluteZeroComponent.h"
 #include "../Skills/BowSkillLifecycle.h"
 #include "../SceneTestPortal.h"
@@ -100,6 +101,7 @@ void AColdSteelPlayerState::ClientPrepareTeamTravel_Implementation(FGuid TravelI
             if(auto* C=Pawn->FindComponentByClass<UFPSIceSpikeComponent>())C->Cancel();
             if(auto* C=Pawn->FindComponentByClass<UFPSIceWallComponent>())C->Cancel();
             if(auto* C=Pawn->FindComponentByClass<UFPSBlizzardComponent>())C->CancelPending();
+            if(auto* C=Pawn->FindComponentByClass<UFPSFireTornadoComponent>())C->CancelPending();
             if(auto* C=Pawn->FindComponentByClass<UFPSAbsoluteZeroComponent>())C->CancelPending();
         }
     }
@@ -136,6 +138,7 @@ bool AColdSteelPlayerState::SaveTeamTravelParticipant()
     if(auto* Ice=GetPawn()->FindComponentByClass<UFPSLightningHasteComponent>())Ice->FinishForRemoval();
     if(auto* Electric=GetPawn()->FindComponentByClass<UFPSElectricMagicComponent>())Electric->FinishDomainForRemoval();
     if(auto* Blizzard=GetPawn()->FindComponentByClass<UFPSBlizzardComponent>())Blizzard->FinishZonesForRemoval();
+    if(auto* Tornado=GetPawn()->FindComponentByClass<UFPSFireTornadoComponent>())Tornado->FinishTornadoesForRemoval();
     if(auto* AZ=GetPawn()->FindComponentByClass<UFPSAbsoluteZeroComponent>())AZ->FinishNovasForRemoval();
     BowSkillLifecycle::FinishForRemoval(GetPawn());
     if(!CloseStationSessions()){AbortTeamTravel(TEXT("工作站结算或档案保存失败，请稍后重试"));return false;}

@@ -1,6 +1,7 @@
 #include "ColdSteelInventoryTypes.h"
 #include "ColdSteelItemReadCache.h"
 #include "ColdSteelItemRarity.h"
+#include "../Skills/ColdSteelSkillTree.h"
 #include "../Skills/ColdSteelSkillRules.h"
 #include "ColdSteelSwapPlacement.h"
 #include "ColdSteelWarehouseRules.h"
@@ -609,7 +610,11 @@ bool MigrateLegacyWoodFootprints(FColdSteelProfile& Profile,bool& Changed,FStrin
 {
     Changed=false;
     auto Next=Profile;
+    // Rebalanced specialization caps/costs (e.g. fireball spread maxRank 5->4 on 2026-11-28)
+    // must reconcile before any full-profile validation so existing saves remain loadable.
+    const bool SpecsMigrated=ColdSteelSkillTree::ReconcileSpecs(Next);
     if(!MigrateBackpackLayout(Next,Changed,Reason,true))return false;
+    Changed|=SpecsMigrated;
     // Validate the saved layout before changing it. Only the known 1x1 wood
     // footprint is accepted here; malformed items and overlaps remain errors.
     if(!ValidateProfile(Next,Reason,true))return false;
@@ -699,7 +704,9 @@ bool MigrateAuthoredGridFootprints(FColdSteelProfile& Profile,bool& Changed,FStr
 {
     Changed=false;
     auto Next=Profile;
+    const bool SpecsMigrated=ColdSteelSkillTree::ReconcileSpecs(Next);
     if(!MigrateBackpackLayout(Next,Changed,Reason,false))return false;
+    Changed|=SpecsMigrated;
     if(!ValidateProfile(Next,Reason,false))return false;
     const FIntPoint CompGrid=CompartmentGrid(Next.Items);
     for(int32 N=0;N<Next.Items.Num();++N)

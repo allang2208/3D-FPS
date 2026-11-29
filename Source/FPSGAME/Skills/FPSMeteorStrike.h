@@ -51,6 +51,8 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UPointLightComponent> Glow;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UAudioComponent> Burning;
     UPROPERTY(Transient) TObjectPtr<UNiagaraSystem> ImpactSystem;
+    UPROPERTY(Transient) TObjectPtr<UNiagaraSystem> PreImpactSystem;
+    UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> RockMID;
     UPROPERTY(Transient) TObjectPtr<USoundBase> LandSound;
     TWeakObjectPtr<APawn> Shooter;
     FFireMagicCast CastSnapshot;
@@ -61,8 +63,25 @@ private:
     bool bImpacted=false,bSettled=false;
     void Impact();
     void DamageArea(bool bExplosion);
+    void PrepareStarfallTargets();
+    void BuildStarfallShards();
+    void UpdateStarfallShards(float Delta);
+    void DamageStarfallShard(const FVector& Point,const FVector& SurfaceNormal);
+    void PresentStarfallImpact(const FVector& Point,const FVector& SurfaceNormal);
+    float EffectiveDuration() const { return CastSnapshot.Duration+(CastSnapshot.bStarfallCore?CastSnapshot.StarfallExtendDuration:0.f); }
     void SettleRewards();
     void Finish();
+    UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> StarfallRocks;
+    UPROPERTY(Transient) TArray<TObjectPtr<UNiagaraComponent>> StarfallTrails;
+    struct FStarfallShard
+    {
+        FVector Start=FVector::ZeroVector,Target=FVector::ZeroVector,Normal=FVector::UpVector;
+        float LaunchAt=0.f,FallSeconds=.35f,ImpactAt=.35f;
+        bool bLaunched=false,bImpacted=false;
+        int32 VisualIndex=INDEX_NONE;
+    };
+    TArray<FStarfallShard> StarfallShards;
+    float StarfallGlowPulse=0.f;
     UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> Fragments;
     UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> FragmentMaterial;
     struct FFragmentMotion
@@ -83,6 +102,8 @@ private:
     UPROPERTY(Replicated) FVector_NetQuantize NetDestination;
     UPROPERTY(Replicated) FVector_NetQuantizeNormal NetNormal;
     UPROPERTY(Replicated) double NetStartedAt=-1.;
+    UPROPERTY(ReplicatedUsing=OnRep_StarfallTargets) TArray<FVector_NetQuantize> NetStarfallTargets;
+    UFUNCTION() void OnRep_StarfallTargets();
     bool bNetInit=false;
     void NetInit();
 };

@@ -1,0 +1,13 @@
+{
+  "revision": "BlizzardEyeArcaneV3_20261129",
+  "saved_at": "2026-11-29T10:48:41.347084",
+  "texture": "/Game/Skills/Blizzard/TyphoonV6/T_BlizzardEyeArcaneV3.T_BlizzardEyeArcaneV3",
+  "material": "/Game/Skills/Blizzard/TyphoonV6/M_BlizzardEyeSigil.M_BlizzardEyeSigil",
+  "source_png": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ArcaneCirclesV3_20261127\\T_BlizzardEyeArcaneV3.png",
+  "hlsl": "D:\\FPS3D\\FPSGAME\\SourceAssets\\BlizzardSpec20261128\\BlizzardEyeSigil.hlsl",
+  "r_clear": 0.425,
+  "band_splits": [
+    0.585,
+    0.855
+  ]
+}

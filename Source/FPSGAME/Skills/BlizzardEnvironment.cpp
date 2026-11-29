@@ -9,7 +9,8 @@
 
 namespace BlizzardEnvironment
 {
-float VerticalReach(float RadiusY){return RadiusY*2.3f+150.f;}
+// Circular typhoon canopy sits comfortably overhead (4.8..9.2 m) so the central typhoon eye stays readable from first-person.
+float VerticalReach(float RadiusY){return FMath::Clamp(RadiusY*1.45f+150.f,480.f,920.f);}
 
 void SightOrigins(APawn* Caster,const FVector& Center,TArray<FVector,TInlineAllocator<3>>& Origins)
 {

@@ -1,4 +1,5 @@
 #include "FPSIceSpikeVolley.h"
+#include "FPSFrostSurfaceMesh.h"
 #include "../Combat/FPSAttackQuery.h"
 #include "../Monsters/MonsterSpellAim.h"
 #include "../Monsters/UnknownSpellCombat.h"
@@ -14,7 +15,10 @@
 #include "../Monsters/MonsterCombatComponent.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/DynamicMeshComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/LineBatchComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "FPSMagicPreview.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/PlayerController.h"
@@ -23,6 +27,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Perception/AISense_Hearing.h"
 #include "NiagaraComponent.h"
+#include "NiagaraFunctionLibrary.h"
 #include "HAL/IConsoleManager.h"
 #include "Net/UnrealNetwork.h"
 #include "NetCastUtils.h"
@@ -64,9 +69,319 @@ void AFPSIceSpikeVolley::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
     DOREPLIFETIME(AFPSIceSpikeVolley,NetGravity);
     DOREPLIFETIME(AFPSIceSpikeVolley,NetRange);
     DOREPLIFETIME(AFPSIceSpikeVolley,NetHoverDuration);
+    DOREPLIFETIME(AFPSIceSpikeVolley,bNetGlacialLanceCore);
+    DOREPLIFETIME(AFPSIceSpikeVolley,NetLanceChargeSeconds);
+    DOREPLIFETIME(AFPSIceSpikeVolley,NetLanceSpeed);
+    DOREPLIFETIME(AFPSIceSpikeVolley,NetLanceMinRange);
+    DOREPLIFETIME(AFPSIceSpikeVolley,NetLanceProgressByte);
+    DOREPLIFETIME(AFPSIceSpikeVolley,bNetLanceFused);
     DOREPLIFETIME(AFPSIceSpikeVolley,NetPos);
     DOREPLIFETIME(AFPSIceSpikeVolley,NetDir);
     DOREPLIFETIME(AFPSIceSpikeVolley,NetAlive);
+}
+void AFPSIceSpikeVolley::SetGlacialLanceAssets(UNiagaraSystem* InwardMist,UMaterialInterface* ShockRingMat,USoundBase* MergeSound,USoundBase* LockSound)
+{
+    LanceInwardMistAsset=InwardMist;
+    LanceShockRingMaterial=ShockRingMat;
+    LanceMergeSound=MergeSound;
+    LanceLockSound=LockSound;
+}
+void AFPSIceSpikeVolley::SetNetAimPreviewing(bool bActive)
+{
+    if(!HasAuthority()||bFlying||bFinished||!Cast.bGlacialLanceCore)return;
+    bNetAimPreviewing=bActive;
+}
+void AFPSIceSpikeVolley::EnsureLanceVisuals()
+{
+    if(GetNetMode()==NM_DedicatedServer)return;
+    if(!LanceShockRingMaterial)
+        LanceShockRingMaterial=LoadObject<UMaterialInterface>(nullptr,FrostSurfaceMesh::ShockRingMaterialPath);
+    if(!LanceInwardMistAsset)
+        LanceInwardMistAsset=LoadObject<UNiagaraSystem>(nullptr,FrostSurfaceMesh::InwardMistPath);
+    if(!LanceMergeSound)
+        LanceMergeSound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Skills/IceWall/BlockV1/S_IceWallCast.S_IceWallCast"));
+    if(!LanceLockSound)
+        LanceLockSound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Skills/Blizzard/StormV2/S_BlizzardIceLanding.S_BlizzardIceLanding"));
+
+    if(!LanceLight)
+    {
+        LanceLight=NewObject<UPointLightComponent>(this,TEXT("GlacialLanceLight"));
+        AddInstanceComponent(LanceLight);
+        LanceLight->SetupAttachment(GetRootComponent());
+        LanceLight->SetLightColor(FLinearColor(.42f,.88f,1.f));
+        LanceLight->SetIntensityUnits(ELightUnits::Lumens);
+        LanceLight->SetUseInverseSquaredFalloff(true);
+        LanceLight->SetSourceRadius(14.f);
+        LanceLight->SetAttenuationRadius(340.f);
+        LanceLight->SetCastShadows(false);
+        LanceLight->SetIntensity(0.f);
+        LanceLight->RegisterComponent();
+        LanceLight->SetVisibility(false);
+    }
+    if(!LanceInwardMistFX&&LanceInwardMistAsset)
+    {
+        LanceInwardMistFX=NewObject<UNiagaraComponent>(this,TEXT("GlacialLanceInwardMist"));
+        AddInstanceComponent(LanceInwardMistFX);
+        LanceInwardMistFX->SetupAttachment(GetRootComponent());
+        LanceInwardMistFX->SetAsset(LanceInwardMistAsset);
+        LanceInwardMistFX->SetAutoActivate(false);
+        LanceInwardMistFX->SetCastShadow(false);
+        LanceInwardMistFX->RegisterComponent();
+        LanceInwardMistFX->AddTickPrerequisiteActor(this);
+        LanceInwardMistFX->SetVisibility(false);
+    }
+    if(LanceShockRingMaterial)
+    {
+        if(!LanceHaloA)
+        {
+            LanceHaloA=FrostSurfaceMesh::BuildLanceHaloRing(this,GetRootComponent(),LanceShockRingMaterial,LanceHaloAMID,11.f,44);
+            if(LanceHaloA)LanceHaloA->SetVisibility(false);
+            if(LanceHaloAMID){LanceHaloAMID->SetScalarParameterValue(TEXT("WaveProgress"),.35f);LanceHaloAMID->SetScalarParameterValue(TEXT("Intensity"),2.4f);LanceHaloAMID->SetScalarParameterValue(TEXT("Fade"),0.f);}
+        }
+        if(!LanceHaloB)
+        {
+            LanceHaloB=FrostSurfaceMesh::BuildLanceHaloRing(this,GetRootComponent(),LanceShockRingMaterial,LanceHaloBMID,9.f,44);
+            if(LanceHaloB)LanceHaloB->SetVisibility(false);
+            if(LanceHaloBMID){LanceHaloBMID->SetScalarParameterValue(TEXT("WaveProgress"),.52f);LanceHaloBMID->SetScalarParameterValue(TEXT("Intensity"),2.8f);LanceHaloBMID->SetScalarParameterValue(TEXT("Fade"),0.f);}
+        }
+        if(!LanceShockRing)
+        {
+            LanceShockRing=FrostSurfaceMesh::BuildShockRing(this,GetRootComponent(),GetActorLocation(),LanceShockRingMaterial,LanceShockRingMID,48);
+            if(LanceShockRing)LanceShockRing->SetVisibility(false);
+            if(LanceShockRingMID){LanceShockRingMID->SetScalarParameterValue(TEXT("WaveProgress"),0.f);LanceShockRingMID->SetScalarParameterValue(TEXT("Intensity"),3.2f);LanceShockRingMID->SetScalarParameterValue(TEXT("Fade"),0.f);}
+        }
+    }
+}
+void AFPSIceSpikeVolley::TriggerLanceFusionFX(const FVector& FocusPos,const FVector& ForwardDir)
+{
+    if(GetNetMode()==NM_DedicatedServer)return;
+    EnsureLanceVisuals();
+    bLanceFusionPresented=true;
+    LanceFusionAge=0.f;
+    LanceShockAge=0.f;
+    if(LanceInwardMistFX&&LanceInwardMistFX->IsActive())
+    {
+        LanceInwardMistFX->SetVariableFloat(TEXT("User.Strength"),0.f);
+        LanceInwardMistFX->Deactivate();
+        LanceInwardMistFX->SetVisibility(false);
+    }
+    if(auto* Fluid=GetWorld()->GetSubsystem<UFluidPresentationSubsystem>())
+        Fluid->EmitColdImpact(FocusPos,-ForwardDir);
+    if(ImpactFX)
+        UGameplayStatics::SpawnEmitterAtLocation(GetWorld(),ImpactFX,FocusPos,(-ForwardDir).Rotation(),FVector(.92f),true,EPSCPoolMethod::AutoRelease);
+    const bool bLocal=Shooter.IsValid()&&Shooter->IsLocallyControlled();
+    if(ImpactSound)
+    {
+        if(bLocal)UGameplayStatics::PlaySound2D(this,ImpactSound,.78f,1.38f);
+        else UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,FocusPos,.68f,1.38f);
+    }
+    if(LanceLockSound)
+    {
+        if(bLocal)UGameplayStatics::PlaySound2D(this,LanceLockSound,.38f,1.52f);
+        else UGameplayStatics::PlaySoundAtLocation(this,LanceLockSound,FocusPos,.34f,1.52f);
+    }
+}
+void AFPSIceSpikeVolley::AdvanceLanceCharge(float Delta,bool bHoldingPreview)
+{
+    if(!HasGlacialLanceCore()||bFlying||bNetFlying)return;
+    const float TargetCharge=FMath::Max(.35f,Cast.bGlacialLanceCore?Cast.GlacialLanceChargeSeconds:NetLanceChargeSeconds);
+    if(bLanceFused)
+    {
+        LanceChargeAge=TargetCharge;
+        if(HasAuthority())NetLanceProgressByte=255;
+        return;
+    }
+    if(bHoldingPreview)
+    {
+        if(LanceChargeAge<=0.f&&!bLanceMergeSoundPlayed&&GetNetMode()!=NM_DedicatedServer)
+        {
+            EnsureLanceVisuals();
+            bLanceMergeSoundPlayed=true;
+            if(LanceMergeSound)
+            {
+                if(Shooter.IsValid()&&Shooter->IsLocallyControlled())UGameplayStatics::PlaySound2D(this,LanceMergeSound,.42f,1.30f);
+                else UGameplayStatics::PlaySoundAtLocation(this,LanceMergeSound,GetActorLocation(),.36f,1.30f);
+            }
+        }
+        LanceChargeAge=FMath::Min(TargetCharge,LanceChargeAge+Delta);
+        if(LanceChargeAge>=TargetCharge-UE_KINDA_SMALL_NUMBER)
+        {
+            bLanceFused=true;
+            if(HasAuthority()){bNetLanceFused=1;NetLanceProgressByte=255;ForceNetUpdate();}
+            FVector Focus=Flights.Num()>0?Flights[0].Position:GetActorLocation();
+            FVector Dir=Shooter.IsValid()?Shooter->GetBaseAimRotation().Vector():FVector::ForwardVector;
+            TriggerLanceFusionFX(Focus,Dir);
+        }
+    }
+    else if(LanceChargeAge>0.f)
+    {
+        LanceChargeAge=FMath::Max(0.f,LanceChargeAge-Delta*2.8f);
+        if(LanceChargeAge<=0.f)bLanceMergeSoundPlayed=false;
+    }
+    if(HasAuthority())
+        NetLanceProgressByte=uint8(FMath::Clamp(FMath::RoundToInt((LanceChargeAge/TargetCharge)*255.f),0,255));
+}
+void AFPSIceSpikeVolley::UpdateLancePresentation(float Delta,const FVector& FocusPos,const FQuat& LanceQuat,float MergeAlpha,bool bInFlight)
+{
+    if(GetNetMode()==NM_DedicatedServer)return;
+    const bool bAnyVisual=bLanceFused||bNetLanceFused!=0||MergeAlpha>0.01f||LanceShockAge>=0.f;
+    if(!bAnyVisual)return;
+    EnsureLanceVisuals();
+
+    const FVector Forward=LanceQuat.GetForwardVector();
+    const FVector Right=LanceQuat.GetRightVector();
+    const FVector Up=LanceQuat.GetUpVector();
+    const FQuat RingAlign=FRotationMatrix::MakeFromZ(Forward).ToQuat();
+
+    if(LanceFusionAge>=0.f)LanceFusionAge+=Delta;
+    if(LanceShockAge>=0.f)LanceShockAge+=Delta;
+    LanceRollAngle=FMath::Fmod(LanceRollAngle+Delta*(bInFlight?720.f:bLanceFused?195.f:(90.f+240.f*MergeAlpha)),360.f);
+
+    // 1. Inward-suction cryo mist during convergence before snap lock
+    if(LanceInwardMistFX)
+    {
+        const bool bShowMist=!bInFlight&&!bLanceFused&&MergeAlpha>0.02f;
+        if(bShowMist)
+        {
+            LanceInwardMistFX->SetWorldLocation(FocusPos);
+            LanceInwardMistFX->SetVariablePosition(TEXT("User.Center"),FocusPos);
+            LanceInwardMistFX->SetVariableFloat(TEXT("User.Progress"),MergeAlpha);
+            LanceInwardMistFX->SetVariableFloat(TEXT("User.Strength"),FMath::Lerp(.45f,1.45f,MergeAlpha));
+            LanceInwardMistFX->SetVariableFloat(TEXT("User.Radius"),FMath::Lerp(125.f,48.f,MergeAlpha));
+            if(!LanceInwardMistFX->IsVisible())LanceInwardMistFX->SetVisibility(true);
+            if(!LanceInwardMistFX->IsActive())LanceInwardMistFX->Activate(true);
+        }
+        else if(LanceInwardMistFX->IsActive()||LanceInwardMistFX->IsVisible())
+        {
+            LanceInwardMistFX->SetVariableFloat(TEXT("User.Strength"),0.f);
+            LanceInwardMistFX->Deactivate();
+            LanceInwardMistFX->SetVisibility(false);
+        }
+    }
+
+    // 2. Twin counter-rotating crystalline halo rings around lance axis
+    const float HaloFade=bInFlight?.92f:(bLanceFused?(.86f+.12f*FMath::Sin(Age*8.5f)):FMath::Clamp(MergeAlpha*1.25f,0.f,.85f));
+    const float SnapPop=(bLanceFused&&LanceFusionAge>=0.f&&LanceFusionAge<.32f)
+        ?(1.f+.38f*FMath::Exp(-LanceFusionAge*10.f)*FMath::Sin(LanceFusionAge*24.f)):1.f;
+    if(LanceHaloA)
+    {
+        const float ScaleA=bInFlight?.16f:(bLanceFused?.15f*SnapPop:FMath::Lerp(.54f,.17f,MergeAlpha*MergeAlpha));
+        const float ForwardOffA=bInFlight?20.f:(bLanceFused?18.f:FMath::Lerp(28.f,18.f,MergeAlpha));
+        const FQuat SpinA=RingAlign*FQuat(FVector::UpVector,FMath::DegreesToRadians(LanceRollAngle*1.25f));
+        LanceHaloA->SetWorldLocationAndRotation(FocusPos+Forward*ForwardOffA,SpinA);
+        LanceHaloA->SetWorldScale3D(FVector(ScaleA,ScaleA,ScaleA*.85f));
+        LanceHaloA->SetVisibility(HaloFade>.03f);
+        if(LanceHaloAMID)
+        {
+            LanceHaloAMID->SetScalarParameterValue(TEXT("Fade"),HaloFade);
+            LanceHaloAMID->SetScalarParameterValue(TEXT("Intensity"),bLanceFused?3.2f:2.1f);
+        }
+    }
+    if(LanceHaloB)
+    {
+        const float ScaleB=bInFlight?.22f:(bLanceFused?.22f*SnapPop:FMath::Lerp(.42f,.23f,MergeAlpha*MergeAlpha));
+        const float ForwardOffB=bInFlight?-10.f:(bLanceFused?-8.f:FMath::Lerp(-22.f,-8.f,MergeAlpha));
+        const FQuat SpinB=RingAlign*FQuat(FVector::UpVector,FMath::DegreesToRadians(-LanceRollAngle*1.55f+45.f));
+        LanceHaloB->SetWorldLocationAndRotation(FocusPos+Forward*ForwardOffB,SpinB);
+        LanceHaloB->SetWorldScale3D(FVector(ScaleB,ScaleB,ScaleB*.85f));
+        LanceHaloB->SetVisibility(HaloFade>.03f);
+        if(LanceHaloBMID)
+        {
+            LanceHaloBMID->SetScalarParameterValue(TEXT("Fade"),HaloFade*.88f);
+            LanceHaloBMID->SetScalarParameterValue(TEXT("Intensity"),bLanceFused?2.9f:1.8f);
+        }
+    }
+
+    // 3. Expanding perpendicular cryo shockwave ring on fusion lock & launch recoil
+    if(LanceShockRing)
+    {
+        constexpr float ShockDuration=.36f;
+        const bool bShowShock=LanceShockAge>=0.f&&LanceShockAge<ShockDuration;
+        if(bShowShock)
+        {
+            const float T=FMath::Clamp(LanceShockAge/ShockDuration,0.f,1.f);
+            const float EaseOut=1.f-FMath::Pow(1.f-T,2.6f);
+            const float RingScale=FMath::Lerp(.08f,.58f,EaseOut);
+            const float RingFade=FMath::Sin(T*PI)*(1.f-T*.35f);
+            LanceShockRing->SetWorldLocationAndRotation(FocusPos,RingAlign);
+            LanceShockRing->SetWorldScale3D(FVector(RingScale,RingScale,RingScale*.38f));
+            LanceShockRing->SetVisibility(true);
+            if(LanceShockRingMID)
+            {
+                LanceShockRingMID->SetScalarParameterValue(TEXT("WaveProgress"),T);
+                LanceShockRingMID->SetScalarParameterValue(TEXT("Fade"),RingFade);
+                LanceShockRingMID->SetScalarParameterValue(TEXT("Intensity"),3.4f);
+            }
+        }
+        else if(LanceShockRing->IsVisible())
+        {
+            LanceShockRing->SetVisibility(false);
+        }
+    }
+
+    // 4. Sculpted 3-piece Glacial Lance silhouette (main spear + twin angled rear stabilizer fins)
+    if(bLanceFused&&Cores.Num()>0&&Cores[0])
+    {
+        const float Breathe=bInFlight?1.f:(1.f+.025f*FMath::Sin(Age*9.5f));
+        const float Pop=(LanceFusionAge>=0.f&&LanceFusionAge<.30f)
+            ?(1.f+.28f*FMath::Exp(-LanceFusionAge*11.f)*FMath::Sin(LanceFusionAge*26.f)):1.f;
+        const FQuat MainQuat=LanceQuat*FQuat(FVector::ForwardVector,FMath::DegreesToRadians(LanceRollAngle));
+        Cores[0]->SetWorldLocationAndRotation(FocusPos,MainQuat);
+        Cores[0]->SetWorldScale3D(FVector(2.30f,1.68f,1.68f)*Breathe*Pop);
+        FPSComponentVisibility::SetVisibilityTree(Cores[0],Flights.Num()>0&&Flights[0].bActive);
+        for(int32 I=1;I<Cores.Num();++I)
+        {
+            if(!Cores[I])continue;
+            if(I<=2&&Flights.Num()>0&&Flights[0].bActive)
+            {
+                const float Side=(I==1?-1.f:1.f);
+                const float FinAngle=FMath::DegreesToRadians(LanceRollAngle+(I==1?0.f:180.f));
+                const FVector Radial=(Right*FMath::Cos(FinAngle)+Up*FMath::Sin(FinAngle));
+                const FVector FinPos=FocusPos-Forward*20.f+Radial*10.5f;
+                const FVector FinDir=(Forward*1.f-Radial*.22f).GetSafeNormal();
+                FRotator FinRot=FinDir.Rotation();FinRot.Roll+=Side*65.f+LanceRollAngle;
+                Cores[I]->SetWorldLocationAndRotation(FinPos,FinRot);
+                Cores[I]->SetWorldScale3D(FVector(.95f,.72f,.72f)*Breathe*Pop);
+                FPSComponentVisibility::SetVisibilityTree(Cores[I],true);
+            }
+            else
+            {
+                FPSComponentVisibility::SetVisibilityTree(Cores[I],false);
+            }
+        }
+    }
+
+    // 5. Dynamic glacial-cyan point light with bright fusion snap flash
+    if(LanceLight)
+    {
+        const float Flash=(LanceFusionAge>=0.f&&LanceFusionAge<.35f)?11500.f*FMath::Exp(-LanceFusionAge*11.f):0.f;
+        const float Steady=bInFlight?5200.f:(bLanceFused?4200.f:(3200.f*MergeAlpha*MergeAlpha));
+        const float TotalLumens=Steady+Flash;
+        LanceLight->SetWorldLocation(FocusPos);
+        LanceLight->SetIntensity(TotalLumens);
+        LanceLight->SetVisibility(TotalLumens>15.f);
+    }
+}
+void AFPSIceSpikeVolley::EmitPierceBurst(const FVector& Position,const FVector& Normal,bool bGlacialLance)
+{
+    if(GetNetMode()==NM_DedicatedServer)return;
+    if(auto* Fluid=GetWorld()->GetSubsystem<UFluidPresentationSubsystem>())Fluid->EmitColdImpact(Position,Normal);
+    if(ImpactFX)UGameplayStatics::SpawnEmitterAtLocation(GetWorld(),ImpactFX,Position,Normal.Rotation(),FVector(bGlacialLance?1.15f:.72f),true,EPSCPoolMethod::AutoRelease);
+    if(ShardMesh&&IceMaterial)if(auto* F=GetWorld()->SpawnActor<AFPSIceSpikeFragments>(Position,FRotator::ZeroRotator))F->Setup(ShardMesh,IceMaterial,Normal);
+    const double Now=GetWorld()->GetTimeSeconds();
+    if(ImpactSound&&Now-LastSound>=.06){UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,Position,bGlacialLance?.85f:.65f,FMath::FRandRange(bGlacialLance?1.12f:.94f,bGlacialLance?1.26f:1.06f));LastSound=Now;}
+}
+void AFPSIceSpikeVolley::OnRep_LanceFused()
+{
+    if(bNetLanceFused!=0&&!bLanceFused)
+    {
+        bLanceFused=true;
+        if(!bLanceFusionPresented&&Flights.Num()>0)
+        {
+            const FVector Dir=Flights[0].Direction.IsNearlyZero()?FVector::ForwardVector:Flights[0].Direction;
+            TriggerLanceFusionFX(Flights[0].Position,Dir);
+        }
+    }
 }
 void AFPSIceSpikeVolley::Prepare(UFPSIceSpikeComponent* InSource,APawn* InShooter,const FIceSpikeCast& Snapshot,const TArray<TObjectPtr<UStaticMesh>>& Spikes,UStaticMesh* Shard,UMaterialInterface* Material,UMaterialInterface* ShellMaterial,UParticleSystem* FX,USoundBase* Sound,UNiagaraSystem* Motes,UNiagaraSystem* ColdMist)
 {
@@ -74,6 +389,10 @@ void AFPSIceSpikeVolley::Prepare(UFPSIceSpikeComponent* InSource,APawn* InShoote
     // 联机：服务端把表现所需的最小口径写进复制态——远端副本据此自建壳。
     NetShooter=InShooter;NetSource=InSource;NetCount=Snapshot.Count;
     NetCastSpeed=Snapshot.CastSpeed;NetSpeed=Snapshot.Speed;NetGravity=Snapshot.Gravity;NetRange=Snapshot.Range;NetHoverDuration=Snapshot.HoverDuration;
+    bNetGlacialLanceCore=Snapshot.bGlacialLanceCore?1:0;
+    NetLanceChargeSeconds=Snapshot.GlacialLanceChargeSeconds;
+    NetLanceSpeed=Snapshot.GlacialLanceSpeed;
+    NetLanceMinRange=Snapshot.GlacialLanceMinRange;
     for(int32 I=0;I<Snapshot.Count&&I<32;++I)NetAlive|=1u<<I;
     AddTickPrerequisiteActor(InShooter);AddTickPrerequisiteComponent(InSource);
     if(auto* Hands=InShooter->FindComponentByClass<UFPSFireballComponent>())AddTickPrerequisiteComponent(Hands);
@@ -176,6 +495,14 @@ void AFPSIceSpikeVolley::UpdateHover()
     const float VerticalDrift=FMath::Min(5.5f,VisibleHeight*.24f)*DriftScale;
     const float OverheadHeight=FMath::Max(4.f,VisibleHeight-VerticalDrift-IceSpikeHoverDropCM.GetValueOnGameThread());
     float Grow=FMath::Clamp(Age*Cast.CastSpeed/.95f,0.f,1.f);Grow=Grow*Grow*(3-2*Grow);
+    const float TargetCharge=FMath::Max(.35f,Cast.bGlacialLanceCore?Cast.GlacialLanceChargeSeconds:NetLanceChargeSeconds);
+    const float MergeAlpha=bLanceFused?1.f:FMath::Clamp(LanceChargeAge/TargetCharge,0.f,1.f);
+    const float Pull=MergeAlpha*MergeAlpha*(3.f-2.f*MergeAlpha);
+    const float RadialScale=FMath::Pow(1.f-Pull,1.35f);
+    const float VortexAngle=Pull*Pull*2.f*PI*1.45f;
+    const FVector FocusCenter=Eye+Forward*(ForwardDistance+6.f)+Up*(OverheadHeight-3.5f);
+    const FQuat FocusQuat=ViewRotation.Quaternion();
+
     for(int32 I=0;I<Flights.Num();++I)
     {
         // Even indices take the left wing, so an odd count keeps its extra shard away
@@ -184,18 +511,57 @@ void AFPSIceSpikeVolley::UpdateHover()
         const auto& Flight=Flights[I];
         const float DriftX=FMath::PerlinNoise1D(Flight.HoverNoiseSeed.X+Age*Flight.HoverNoiseRate.X)*SideDrift*Grow;
         const float DriftY=FMath::PerlinNoise1D(Flight.HoverNoiseSeed.Y+Age*Flight.HoverNoiseRate.Y)*VerticalDrift*Grow;
-        // Slot is already a cm offset from the aim axis (position already includes Spacing),
-        // so it is added once here; each spike still meanders independently without orbit or spin.
-        // Prepared hover ignores world geometry unconditionally so stairs/walls never snag shards.
-        const FVector Desired=Eye+Forward*ForwardDistance+Right*(Slot+DriftX)+Up*(OverheadHeight+DriftY);
+        FVector Desired;
+        if(bLanceFused)
+        {
+            Desired=FocusCenter;
+        }
+        else if(Pull>UE_KINDA_SMALL_NUMBER)
+        {
+            const float LocalX=(Slot+DriftX)*RadialScale;
+            const float LocalY=(DriftY+3.5f*(1.f-Pull))*RadialScale;
+            const float CosV=FMath::Cos(VortexAngle),SinV=FMath::Sin(VortexAngle);
+            const float RotX=LocalX*CosV-LocalY*SinV;
+            const float RotY=LocalX*SinV+LocalY*CosV;
+            const float FunnelFwd=10.f*FMath::Sin(Pull*PI);
+            Desired=FMath::Lerp(Eye+Forward*ForwardDistance+Up*OverheadHeight,FocusCenter,Pull)+Forward*FunnelFwd+Right*RotX+Up*RotY;
+        }
+        else
+        {
+            Desired=Eye+Forward*ForwardDistance+Right*(Slot+DriftX)+Up*(OverheadHeight+DriftY);
+        }
         const FVector Previous=Age==0?Desired:Flights[I].Position;
         Flights[I].Position=Desired;
-        auto* Core=Cores[I].Get();Core->SetWorldLocation(Desired,false,nullptr,ETeleportType::TeleportPhysics);
-        FRotator Facing=ViewRotation;Facing.Roll+=I*113.f;
-        Core->SetWorldRotation(Facing);
-        Core->SetWorldScale3D(FVector::OneVector*FMath::Max(.01f,Grow));
-        FPSComponentVisibility::SetVisibilityTree(Core,true);
-        UpdateVapor(I,Previous,Core->IsVisible()?Grow:0.f);
+        Flights[I].Direction=Forward;
+        auto* Core=Cores[I].Get();
+        if(!bLanceFused)
+        {
+            Core->SetWorldLocation(Desired,false,nullptr,ETeleportType::TeleportPhysics);
+            FRotator Facing=ViewRotation;
+            if(Pull>UE_KINDA_SMALL_NUMBER)
+            {
+                const FVector AimTarget=FocusCenter+Forward*68.f;
+                const FVector ToTip=(AimTarget-Desired).GetSafeNormal();
+                Facing=FMath::Lerp(ViewRotation,ToTip.Rotation(),Pull*.78f);
+            }
+            Facing.Roll+=I*113.f+Pull*380.f;
+            Core->SetWorldRotation(Facing);
+            float Scale=FMath::Max(.01f,Grow);
+            if(Pull>.01f)
+            {
+                if(I==0)Scale*=FMath::Lerp(1.f,1.72f,Pull*Pull);
+                else if(I<=2)Scale*=FMath::Lerp(1.f,.85f,Pull);
+                else Scale*=FMath::Clamp(1.f-FMath::Max(0.f,(Pull-.55f)/.45f),.05f,1.f);
+            }
+            Core->SetWorldScale3D(FVector::OneVector*Scale);
+            FPSComponentVisibility::SetVisibilityTree(Core,true);
+        }
+        const float VaporStrength=bLanceFused?(I==0?1.75f:0.f):(Core->IsVisible()?Grow*(1.f+.75f*Pull):0.f);
+        UpdateVapor(I,Previous,VaporStrength);
+    }
+    if(bLanceFused||MergeAlpha>0.01f||LanceShockAge>=0.f)
+    {
+        UpdateLancePresentation(GetWorld()?GetWorld()->GetDeltaSeconds():0.f,FocusCenter,FocusQuat,MergeAlpha,false);
     }
 }
 void AFPSIceSpikeVolley::SetAimPreviewActive(bool bActive)
@@ -234,6 +600,26 @@ void AFPSIceSpikeVolley::RefreshAimPreview()
     FPSMagicPreview::BeginRefresh(AimPreviewLines,this);
     const FVector AimPoint=FPSMagicPreview::AimPoint(Shooter.Get(),this);
     PreviewAimPoint=AimPoint;
+    if(bLanceFused&&Flights.Num()>0)
+    {
+        auto& F=Flights[0];
+        const float LanceSpeed=Cast.bGlacialLanceCore?Cast.GlacialLanceSpeed:NetLanceSpeed;
+        const float LanceRange=FMath::Max(Cast.Range,Cast.bGlacialLanceCore?Cast.GlacialLanceMinRange:NetLanceMinRange);
+        F.LaunchPosition=F.Position;
+        F.LaunchVelocity=FPSMagicPreview::LaunchVelocity(F.Position,AimPoint,LanceSpeed,Shooter->GetActorForwardVector());
+        F.Remaining=LanceRange;
+        F.bAimEndpoint=false;
+        FPSMagicPreview::SamplePath(Shooter.Get(),this,F.LaunchPosition,F.LaunchVelocity,0.f,
+            F.Remaining,24.f,PreviewPoints,true,0.f,true);
+        const FLinearColor GlacialCyan(.32f,.92f,1.f,1.f);
+        FPSMagicPreview::DrawPath(AimPreviewLines,PreviewPoints,2.6f,.55f,true,&GlacialCyan);
+        return;
+    }
+    const float TargetCharge=FMath::Max(.35f,Cast.bGlacialLanceCore?Cast.GlacialLanceChargeSeconds:NetLanceChargeSeconds);
+    const float MergeAlpha=HasGlacialLanceCore()?FMath::Clamp(LanceChargeAge/TargetCharge,0.f,1.f):0.f;
+    const FLinearColor PreviewTint=FMath::Lerp(FPSMagicPreview::LineColor(),FLinearColor(.32f,.92f,1.f,1.f),MergeAlpha*MergeAlpha);
+    const FLinearColor* TintPtr=MergeAlpha>.02f?&PreviewTint:nullptr;
+    const float LineWidth=FMath::Lerp(FPSMagicPreview::LineThickness,2.2f,MergeAlpha);
     for(FFlight& F:Flights)
     {
         if(!F.bActive)continue;
@@ -247,13 +633,19 @@ void AFPSIceSpikeVolley::RefreshAimPreview()
         // Shared prediction: an already dead body is passed through, walls and living enemies stop it.
         FPSMagicPreview::SamplePath(Shooter.Get(),this,F.LaunchPosition,F.LaunchVelocity,Cast.Gravity,
             F.Remaining,18.f,PreviewPoints);
-        FPSMagicPreview::DrawPath(AimPreviewLines,PreviewPoints);
+        FPSMagicPreview::DrawPath(AimPreviewLines,PreviewPoints,LineWidth,MergeAlpha*.25f,false,TintPtr);
     }
 }
 
-void AFPSIceSpikeVolley::LaunchAt(const FVector& AimPoint, const APawn* LeadTarget)
+void AFPSIceSpikeVolley::LaunchAt(const FVector& AimPoint, const APawn* LeadTarget, bool bRequestLanceFusion)
 {
     if(bFinished||bFlying||!Shooter.IsValid())return;
+    if(bRequestLanceFusion&&Cast.bGlacialLanceCore&&(bLanceFused||LanceChargeAge>=Cast.GlacialLanceChargeSeconds-.25f))
+    {
+        bLanceFused=true;
+        bNetLanceFused=1;
+        NetLanceProgressByte=255;
+    }
     PreviewAimPoint=AimPoint;bPreviewLaunchLocked=true;LaunchFromHover(LeadTarget);
 }
 void AFPSIceSpikeVolley::Launch()
@@ -272,6 +664,44 @@ void AFPSIceSpikeVolley::LaunchFromHover(const APawn* LeadTarget)
     SetAimPreviewActive(false);
     StarMarrow::CaptureSpell(Shooter.Get(),Cast.StarMarrow);
     bFlying=true;FlightAge=0;
+    if(bLanceFused&&Flights.Num()>0)
+    {
+        bNetLanceFused=1;
+        LanceShockAge=0.f;
+        const float LanceSpeed=Cast.GlacialLanceSpeed;
+        const float LanceRange=FMath::Max(Cast.Range,Cast.GlacialLanceMinRange);
+        auto& F=Flights[0];
+        F.bActive=true;
+        F.bAimEndpoint=false;
+        F.InterceptSeconds=0.f;
+        F.Remaining=LanceRange;
+        F.LaunchPosition=F.Position;
+        F.LaunchVelocity=FPSMagicPreview::LaunchVelocity(F.Position,AimPoint,LanceSpeed,Shooter->GetActorForwardVector());
+        F.Direction=F.LaunchVelocity.GetSafeNormal();
+        for(int32 I=1;I<Flights.Num();++I)
+        {
+            Flights[I].bActive=false;
+            if(I<Trails.Num()&&Trails[I])Trails[I]->Deactivate();
+            if(I<Vapors.Num()&&Vapors[I])Vapors[I]->SetVariableFloat(TEXT("User.Strength"),0.f);
+            if(I<VaporHosts.Num()&&VaporHosts[I].IsValid())VaporHosts[I]->SetLifeSpan(.5f);
+        }
+        auto* Trail=Trails[0].Get();
+        Trail->SetWorldLocation(F.Position);Trail->SetVariablePosition(TEXT("User.PreviousPosition"),F.Position);Trail->SetVariablePosition(TEXT("User.CurrentPosition"),F.Position);
+        Trail->SetVariableVec3(TEXT("User.FlightDirection"),F.Direction);Trail->SetVariableFloat(TEXT("User.FlightSpeed"),LanceSpeed);
+        UpdateVapor(0,F.Position,1.85f);
+        UpdateLancePresentation(0.f,F.Position,F.Direction.Rotation().Quaternion(),1.f,true);
+        if(GetNetMode()!=NM_DedicatedServer)
+        {
+            EnsureLanceVisuals();
+            if(LanceMergeSound)
+            {
+                if(Shooter->IsLocallyControlled())UGameplayStatics::PlaySound2D(this,LanceMergeSound,.56f,1.58f);
+                else UGameplayStatics::PlaySoundAtLocation(this,LanceMergeSound,F.Position,.50f,1.58f);
+            }
+        }
+        ForceNetUpdate();
+        return;
+    }
     for(int32 I=0;I<Flights.Num();++I)
     {
         auto& F=Flights[I];
@@ -312,6 +742,7 @@ void AFPSIceSpikeVolley::Tick(float Delta)
     if(!bFlying)
     {
         if(Age>=Cast.HoverDuration){Destroy();return;}
+        AdvanceLanceCharge(Delta,bAimPreview||bNetAimPreviewing);
         UpdateHover();
         if(bAimPreview)RefreshAimPreview();
         // 悬停位置也走复制——远端能看到凝聚在施法者眼前的锥列。
@@ -320,7 +751,8 @@ void AFPSIceSpikeVolley::Tick(float Delta)
     }
     FlightAge+=Delta;
     auto* M=NetCast::AuthorityModel(Shooter.Get(),GetGameInstance());
-    const FVector Gravity(0,0,-Cast.Gravity);
+    const FVector Gravity(0,0,bLanceFused?0.f:-Cast.Gravity);
+    const float SweepRadius=bLanceFused?24.f:18.f;
     for(int32 I=0;I<Flights.Num();++I)
     {
         auto& F=Flights[I];if(!F.bActive)continue;
@@ -333,52 +765,89 @@ void AFPSIceSpikeVolley::Tick(float Delta)
         const float Step=FVector::Distance(Previous,Next);const FVector End=Next;
         F.Direction=(F.LaunchVelocity+Gravity*SampleTime).GetSafeNormal(UE_SMALL_NUMBER,FVector::ForwardVector);
         Trails[I]->SetVariablePosition(TEXT("User.PreviousPosition"),F.Position);
-        FFPSAttackQuery Query(SCENE_QUERY_STAT(IceSpikeFlight),false,Shooter.Get());Query.AddIgnoredActor(this);FHitResult Hit;
-        // A body that is already down does not consume a spike: the volley converges on one
-        // aim point, so the spikes arriving after the kill fly through the corpse and carry
-        // on to whatever stands behind it. Walls and live enemies still stop them.
+        FFPSAttackQuery Query(SCENE_QUERY_STAT(IceSpikeFlight),false,Shooter.Get());Query.AddIgnoredActor(this);
+        for(const auto& PrevHit:F.HitTargets)if(AActor* PrevActor=PrevHit.Get())Query.AddIgnoredActor(PrevActor);
+        FHitResult Hit;
         auto TraceSpike=[&](const FVector& To)
         {
             return UnknownSpell::IsCaster(Shooter.Get())?
-                RangedAttackQuery::TraceToPlayer(GetWorld(),Shooter.Get(),Hit,F.Position,To,18.f,Query):
-                RangedAttackQuery::SweepSingle(GetWorld(),Shooter.Get(),Hit,F.Position,To,FQuat::Identity,ECC_Visibility,FCollisionShape::MakeSphere(18),Query);
+                RangedAttackQuery::TraceToPlayer(GetWorld(),Shooter.Get(),Hit,F.Position,To,SweepRadius,Query):
+                RangedAttackQuery::SweepSingle(GetWorld(),Shooter.Get(),Hit,F.Position,To,FQuat::Identity,ECC_Visibility,FCollisionShape::MakeSphere(SweepRadius),Query);
         };
-        bool bBlocked=false;
-        for(int32 Pass=0;Pass<8;++Pass)
+        bool bTerminated=false;
+        FHitResult TerminalHit;
+        for(int32 Pass=0;Pass<12;++Pass)
         {
-            bBlocked=TraceSpike(End);
-            if(!bBlocked)break;
-            const auto* Blocking=IsValid(Hit.GetActor())?Hit.GetActor()->FindComponentByClass<UMonsterCombatComponent>():nullptr;
-            if(!Blocking||!Blocking->IsDead())break;
-            Query.AddIgnoredActor(Hit.GetActor());
-        }
-        if(bBlocked)
-        {
+            if(!TraceSpike(End))break;
+            AActor* Target=Hit.GetActor();
+            const auto* Blocking=IsValid(Target)?Target->FindComponentByClass<UMonsterCombatComponent>():nullptr;
+            if(Blocking&&Blocking->IsDead()){Query.AddIgnoredActor(Target);continue;}
+            UWardBreakableGlass::BreakHit(Hit,F.Direction);
+            if(::Cast<AFPSIceWall>(Target))
+            {
+                const float WallMul=bLanceFused?(float(Cast.Count)*Cast.GlacialLanceDamageMultiplier):1.f;
+                if(M)M->ApplyIceSpikeHit(Shooter.Get(),Hit,Cast,Rewards,nullptr,WallMul,bLanceFused);
+                TerminalHit=Hit;bTerminated=true;break;
+            }
+            const bool bLivingTarget=IsValid(Target)&&(Blocking!=nullptr||UnknownSpell::IsTarget(Shooter.Get(),Target));
+            if(!bLivingTarget)
+            {
+                TerminalHit=Hit;bTerminated=true;break;
+            }
+            // Living target hit: handle Glacial Lance infinite pierce, Piercing Volley finite pierce, or baseline cluster shatter.
+            if(bLanceFused)
+            {
+                const float LanceMul=float(Cast.Count)*Cast.GlacialLanceDamageMultiplier;
+                if(M)M->ApplyIceSpikeHit(Shooter.Get(),Hit,Cast,Rewards,nullptr,LanceMul,true);
+                F.HitTargets.Add(Target);Query.AddIgnoredActor(Target);
+                EmitPierceBurst(Hit.ImpactPoint,Hit.ImpactNormal,true);
+                continue;
+            }
+            if(Cast.PierceCount>0)
+            {
+                const float PierceMul=F.PiercesUsed>0?FMath::Pow(Cast.PierceDamageRatio,float(F.PiercesUsed)):1.f;
+                if(M)M->ApplyIceSpikeHit(Shooter.Get(),Hit,Cast,Rewards,nullptr,PierceMul,false);
+                F.HitTargets.Add(Target);Query.AddIgnoredActor(Target);
+                if(F.PiercesUsed<Cast.PierceCount)
+                {
+                    ++F.PiercesUsed;
+                    EmitPierceBurst(Hit.ImpactPoint,Hit.ImpactNormal,false);
+                    continue;
+                }
+                TerminalHit=Hit;bTerminated=true;break;
+            }
+            // Baseline (PierceCount == 0): settle overlapping cluster within one diameter then shatter.
             const FHitResult First=Hit;
-            UWardBreakableGlass::BreakHit(First,F.Direction);
-            // Source hit loop settles overlapping contacts before destroying a spike.
-            // Limit that cluster to one diameter, independent of frame time; never pierce a wall.
             TSet<AActor*> Settled;
             const FVector ClusterEnd=F.Position+F.Direction*FMath::Min(Step,FVector::Distance(F.Position,First.Location)+36.f);
             do
             {
-                AActor* Target=Hit.GetActor();
-                if(::Cast<AFPSIceWall>(Target))
+                AActor* ClusterTarget=Hit.GetActor();
+                if(::Cast<AFPSIceWall>(ClusterTarget))
                 {if(M)M->ApplyIceSpikeHit(Shooter.Get(),Hit,Cast,Rewards);break;}
-                if(!Target||(!Target->FindComponentByClass<UMonsterCombatComponent>()&&!UnknownSpell::IsTarget(Shooter.Get(),Target))||Settled.Contains(Target))break;
-                Settled.Add(Target);if(M)M->ApplyIceSpikeHit(Shooter.Get(),Hit,Cast,Rewards);
-                Query.AddIgnoredActor(Target);
+                if(!ClusterTarget||(!ClusterTarget->FindComponentByClass<UMonsterCombatComponent>()&&!UnknownSpell::IsTarget(Shooter.Get(),ClusterTarget))||Settled.Contains(ClusterTarget))break;
+                Settled.Add(ClusterTarget);if(M)M->ApplyIceSpikeHit(Shooter.Get(),Hit,Cast,Rewards);
+                Query.AddIgnoredActor(ClusterTarget);
             }
             while(TraceSpike(ClusterEnd));
-            F.Position=First.Location;Shatter(I,First.ImpactPoint,First.ImpactNormal,true);
+            TerminalHit=First;bTerminated=true;break;
+        }
+        if(bTerminated)
+        {
+            F.Position=TerminalHit.Location;Shatter(I,TerminalHit.ImpactPoint,TerminalHit.ImpactNormal,true);
         }
         else
         {
-            F.Position=End;F.Remaining-=Step;Cores[I]->SetWorldLocation(End);
+            F.Position=End;F.Remaining-=Step;
+            if(!bLanceFused)Cores[I]->SetWorldLocation(End);
             if(F.Remaining<=UE_KINDA_SMALL_NUMBER || (F.InterceptSeconds>0.f && FlightAge>=F.InterceptSeconds))
-                Shatter(I,End,-F.Direction,F.bAimEndpoint);
+                Shatter(I,End,-F.Direction,F.bAimEndpoint||bLanceFused);
         }
-        if(F.bActive)UpdateVapor(I,Previous,1.f);
+        if(F.bActive)
+        {
+            UpdateVapor(I,Previous,bLanceFused?1.85f:1.f);
+            if(bLanceFused&&I==0)UpdateLancePresentation(Delta,F.Position,F.Direction.Rotation().Quaternion(),1.f,true);
+        }
     }
     for(int32 I=0;I<Flights.Num();++I){Trails[I]->SetWorldLocation(Flights[I].Position);Trails[I]->SetVariablePosition(TEXT("User.CurrentPosition"),Flights[I].Position);}
     SyncNetFlights();
@@ -397,16 +866,29 @@ void AFPSIceSpikeVolley::SyncNetFlights()
 void AFPSIceSpikeVolley::Shatter(int32 Index,const FVector& Position,const FVector& Normal,bool bEffect)
 {
     Flights[Index].bActive=false;Cores[Index]->SetVisibility(false,true);Trails[Index]->Deactivate();
+    if(bLanceFused&&Index==0)
+    {
+        for(int32 K=1;K<Cores.Num();++K)if(Cores[K])Cores[K]->SetVisibility(false,true);
+        if(LanceHaloA)LanceHaloA->SetVisibility(false);
+        if(LanceHaloB)LanceHaloB->SetVisibility(false);
+        if(LanceShockRing)LanceShockRing->SetVisibility(false);
+        if(LanceLight)LanceLight->SetVisibility(false);
+    }
     // Let already emitted condensation dissipate after its spike/volley disappears.
     auto* Vapor=Vapors[Index].Get();Vapor->SetVariableFloat(TEXT("User.Strength"),0.f);
     if(VaporHosts[Index].IsValid())VaporHosts[Index]->SetLifeSpan(.85f);
     if(!bEffect)return;
     if(auto* Fluid=GetWorld()->GetSubsystem<UFluidPresentationSubsystem>())Fluid->EmitColdImpact(Position,Normal);
-    if(ImpactFX)UGameplayStatics::SpawnEmitterAtLocation(GetWorld(),ImpactFX,Position,Normal.Rotation(),FVector(.7f),true,EPSCPoolMethod::AutoRelease);
+    if(ImpactFX)UGameplayStatics::SpawnEmitterAtLocation(GetWorld(),ImpactFX,Position,Normal.Rotation(),FVector(bLanceFused?1.45f:.7f),true,EPSCPoolMethod::AutoRelease);
     if(ShardMesh&&IceMaterial)if(auto* F=GetWorld()->SpawnActor<AFPSIceSpikeFragments>(Position,FRotator::ZeroRotator))F->Setup(ShardMesh,IceMaterial,Normal);
+    if(bLanceFused&&GetNetMode()!=NM_DedicatedServer)
+    {
+        EnsureLanceVisuals();
+        if(LanceLockSound)UGameplayStatics::PlaySoundAtLocation(this,LanceLockSound,Position,.78f,1.15f);
+    }
     const double Now=GetWorld()->GetTimeSeconds();
-    if(ImpactSound&&Now-LastSound>=.09){UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,Position,.65f,FMath::FRandRange(.94f,1.06f));LastSound=Now;}
-    UAISense_Hearing::ReportNoiseEvent(this,Position,.4f,Shooter.Get(),900,TEXT("IceSpike"));
+    if(ImpactSound&&Now-LastSound>=.09){UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,Position,bLanceFused?.92f:.65f,FMath::FRandRange(.94f,1.06f));LastSound=Now;}
+    UAISense_Hearing::ReportNoiseEvent(this,Position,bLanceFused?.85f:.4f,Shooter.Get(),bLanceFused?1600:900,TEXT("IceSpike"));
 }
 void AFPSIceSpikeVolley::Finish()
 {
@@ -438,6 +920,11 @@ void AFPSIceSpikeVolley::ResolveNetInit()
 
     Shooter=NetShooter;Source=NetSource;NetAliveLocal=NetAlive;
     Cast.Count=NetCount;Cast.CastSpeed=NetCastSpeed;Cast.Speed=NetSpeed;Cast.Gravity=NetGravity;Cast.Range=NetRange;Cast.HoverDuration=NetHoverDuration;
+    Cast.bGlacialLanceCore=bNetGlacialLanceCore!=0;
+    Cast.GlacialLanceChargeSeconds=NetLanceChargeSeconds;
+    Cast.GlacialLanceSpeed=NetLanceSpeed;
+    Cast.GlacialLanceMinRange=NetLanceMinRange;
+    if(bNetLanceFused!=0)bLanceFused=true;
     Flights.SetNum(NetCount);
     for(int32 I=0;I<NetCount;++I)
     {
@@ -477,17 +964,37 @@ void AFPSIceSpikeVolley::NetShatter(int32 Index,const FVector& Position)
 {
     if(Index>=Cores.Num())return;
     Cores[Index]->SetVisibility(false,true);if(Index<Trails.Num())Trails[Index]->Deactivate();
+    if(bLanceFused&&Index==0)
+    {
+        for(int32 K=1;K<Cores.Num();++K)if(Cores[K])Cores[K]->SetVisibility(false,true);
+        if(LanceHaloA)LanceHaloA->SetVisibility(false);
+        if(LanceHaloB)LanceHaloB->SetVisibility(false);
+        if(LanceShockRing)LanceShockRing->SetVisibility(false);
+        if(LanceLight)LanceLight->SetVisibility(false);
+    }
     if(Index<Vapors.Num())Vapors[Index]->SetVariableFloat(TEXT("User.Strength"),0.f);
     if(Index<VaporHosts.Num()&&VaporHosts[Index].IsValid())VaporHosts[Index]->SetLifeSpan(.85f);
     if(auto* Fluid=GetWorld()->GetSubsystem<UFluidPresentationSubsystem>())Fluid->EmitColdImpact(Position,-Flights[Index].Direction);
-    if(ImpactFX)UGameplayStatics::SpawnEmitterAtLocation(GetWorld(),ImpactFX,Position,(-Flights[Index].Direction).Rotation(),FVector(.7f),true,EPSCPoolMethod::AutoRelease);
+    if(ImpactFX)UGameplayStatics::SpawnEmitterAtLocation(GetWorld(),ImpactFX,Position,(-Flights[Index].Direction).Rotation(),FVector(bLanceFused?1.45f:.7f),true,EPSCPoolMethod::AutoRelease);
     if(ShardMesh&&IceMaterial)if(auto* F=GetWorld()->SpawnActor<AFPSIceSpikeFragments>(Position,FRotator::ZeroRotator))F->Setup(ShardMesh,IceMaterial,-Flights[Index].Direction);
+    if(bLanceFused&&LanceLockSound)UGameplayStatics::PlaySoundAtLocation(this,LanceLockSound,Position,.78f,1.15f);
     const double Now=GetWorld()->GetTimeSeconds();
-    if(ImpactSound&&Now-LastSound>=.09){UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,Position,.65f,FMath::FRandRange(.94f,1.06f));LastSound=Now;}
+    if(ImpactSound&&Now-LastSound>=.09){UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,Position,bLanceFused?.92f:.65f,FMath::FRandRange(.94f,1.06f));LastSound=Now;}
 }
 void AFPSIceSpikeVolley::NetPresent(float Delta)
 {
     NetAge+=Delta;
+    Age=NetAge;
+    const bool bLocalOwner=Shooter.IsValid()&&Shooter->IsLocallyControlled();
+    if(bLocalOwner&&!bNetFlying)
+    {
+        AdvanceLanceCharge(Delta,bAimPreview);
+        UpdateHover();
+        if(bAimPreview)RefreshAimPreview();
+        return;
+    }
+    if(bNetLanceFused!=0&&!bLanceFused)OnRep_LanceFused();
+    const float RemoteMergeAlpha=bLanceFused?1.f:(float(NetLanceProgressByte)/255.f);
     const auto* Camera=IsValid(NetShooter.Get())?NetShooter->FindComponentByClass<UCameraComponent>():nullptr;
     const float Grow=FMath::Clamp(NetAge*NetCastSpeed/.95f,0.f,1.f);
     const float Scale=bNetFlying?1.f:Grow*Grow*(3-2*Grow);
@@ -495,10 +1002,13 @@ void AFPSIceSpikeVolley::NetPresent(float Delta)
     {
         if(I>=Cores.Num())break;
         auto* Core=Cores[I].Get();
-        Core->SetWorldLocation(Flights[I].Position);
-        FRotator Facing=Flights[I].Direction.Rotation();Facing.Roll+=I*113.f;
-        Core->SetWorldRotation(Facing);Core->SetWorldScale3D(FVector::OneVector*FMath::Max(.01f,Scale));
-        FPSComponentVisibility::SetVisibilityTree(Core,Flights[I].bActive&&(!Camera||FVector::DistSquared(Camera->GetComponentLocation(),Flights[I].Position)>FMath::Square(35.f)));
+        if(!bLanceFused)
+        {
+            Core->SetWorldLocation(Flights[I].Position);
+            FRotator Facing=Flights[I].Direction.Rotation();Facing.Roll+=I*113.f+RemoteMergeAlpha*360.f;
+            Core->SetWorldRotation(Facing);Core->SetWorldScale3D(FVector::OneVector*FMath::Max(.01f,Scale));
+            FPSComponentVisibility::SetVisibilityTree(Core,Flights[I].bActive&&(!Camera||FVector::DistSquared(Camera->GetComponentLocation(),Flights[I].Position)>FMath::Square(35.f)));
+        }
         if(Flights[I].bActive&&I<Trails.Num()&&I<Vapors.Num())
         {
             auto* Trail=Trails[I].Get();auto* Vapor=Vapors[I].Get();
@@ -506,15 +1016,21 @@ void AFPSIceSpikeVolley::NetPresent(float Delta)
             Trail->SetVariablePosition(TEXT("User.CurrentPosition"),Flights[I].Position);
             Trail->SetVariableVec3(TEXT("User.FlightDirection"),Flights[I].Direction);
             Trail->SetVariableFloat(TEXT("User.Flight"),bNetFlying?1.f:0.f);
-            Trail->SetVariableFloat(TEXT("User.FlightSpeed"),NetSpeed);
+            Trail->SetVariableFloat(TEXT("User.FlightSpeed"),bLanceFused?NetLanceSpeed:NetSpeed);
             Vapor->SetWorldLocation(Flights[I].Position);
             Vapor->SetVariablePosition(TEXT("User.CurrentPosition"),Flights[I].Position);
             Vapor->SetVariableVec3(TEXT("User.FlightDirection"),Core->GetForwardVector());
             Vapor->SetVariableVec3(TEXT("User.Side"),Core->GetRightVector());
             Vapor->SetVariableVec3(TEXT("User.Up"),Core->GetUpVector());
             Vapor->SetVariableFloat(TEXT("User.Flight"),bNetFlying?1.f:0.f);
-            Vapor->SetVariableFloat(TEXT("User.Strength"),Scale);
+            Vapor->SetVariableFloat(TEXT("User.Strength"),bLanceFused?1.85f:Scale);
         }
+    }
+    if((bLanceFused||RemoteMergeAlpha>.01f||LanceShockAge>=0.f)&&Flights.Num()>0)
+    {
+        const FVector Focus=Flights[0].Position;
+        const FVector Dir=Flights[0].Direction.IsNearlyZero()?FVector::ForwardVector:Flights[0].Direction;
+        UpdateLancePresentation(Delta,Focus,Dir.Rotation().Quaternion(),RemoteMergeAlpha,bNetFlying);
     }
     if(bAimPreview)RefreshAimPreview();
 }

@@ -44,7 +44,7 @@
   "branches": {
     "fire": {
       "name": "火焰",
-      "lanes": 1
+      "lanes": 2
     },
     "ice": {
       "name": "寒冰",
@@ -85,9 +85,22 @@
       "active": true,
       "requires": []
     },
-    "flameArmor": {
+    "fireTornado": {
       "branch": "fire",
       "lane": 0,
+      "column": 1,
+      "kind": "magic",
+      "active": true,
+      "requires": [
+        {
+          "skill": "fireball",
+          "level": 4
+        }
+      ]
+    },
+    "flameArmor": {
+      "branch": "fire",
+      "lane": 1,
       "column": 1,
       "kind": "magic",
       "active": true,
@@ -106,7 +119,10 @@
       "active": true,
       "requires": [
         {
-          "skill": "flameArmor",
+          "anyOf": [
+            "fireTornado",
+            "flameArmor"
+          ],
           "level": 6
         },
         {
@@ -585,7 +601,7 @@
         "第二层",
         "核心"
       ],
-      "resetCost": "none (F6 development panel only, 2026-11-15)",
+      "resetCost": "none (F6 development panel only, 2026-11-28)",
       "rows": [
         {
           "id": "blast",
@@ -608,16 +624,17 @@
           "id": "spread",
           "row": "blast",
           "column": 0,
-          "maxRank": 5,
+          "maxRank": 4,
           "cost": 1,
           "name": "扩散爆炸",
           "glyph": "rings",
+          "icon": "Skills/Specs/fireball_spread.png",
           "tone": "fire",
-          "text": "爆炸半径 +6%",
+          "text": "爆炸半径 +8%（满级 +32%）",
           "requires": [],
           "effect": {
             "stat": "radiusPercent",
-            "perRank": 6,
+            "perRank": 8,
             "implemented": true
           }
         },
@@ -629,23 +646,21 @@
           "cost": 2,
           "name": "余震",
           "glyph": "quake",
+          "icon": "Skills/Specs/fireball_quake.png",
           "tone": "fire",
-          "text": "爆炸 0.6 s 后原地余震一次，余震伤害为爆炸的 20% / 30% / 40%",
+          "text": "爆炸 0.6 s 后原地余震一次，造成 25% / 40% / 55% 爆炸伤害并附带冲击削韧",
           "requires": [
             {
               "skill": "spread",
-              "level": 3
+              "level": 2
             }
           ],
           "effect": {
-            "mechanic": "aftershock",
+            "stat": "aftershockDamagePercent",
+            "perRank": 15,
+            "baseDamagePercent": 10,
             "delaySeconds": 0.6,
-            "damagePercentByRank": [
-              20,
-              30,
-              40
-            ],
-            "implemented": false
+            "implemented": true
           }
         },
         {
@@ -656,8 +671,9 @@
           "cost": 1,
           "name": "引燃",
           "glyph": "flame",
+          "icon": "Skills/Specs/fireball_ignite.png",
           "tone": "fire",
-          "text": "命中施加 1 层灼烧（3.5 s，伤害倍率 0.5，与陨星坠落共用灼烧状态）",
+          "text": "命中施加 +1 层灼烧（3.5 s，伤害倍率 0.50× 魔攻，满级 2 层）",
           "requires": [],
           "effect": {
             "stat": "burnStacks",
@@ -671,12 +687,13 @@
           "id": "wildfire",
           "row": "burn",
           "column": 1,
-          "maxRank": 1,
+          "maxRank": 2,
           "cost": 2,
           "name": "烈焰蔓延",
           "glyph": "spreadfire",
+          "icon": "Skills/Specs/fireball_wildfire.png",
           "tone": "fire",
-          "text": "灼烧中的敌人死亡时，向 3 m 内敌人各传递 1 层灼烧",
+          "text": "灼烧中的敌人死亡时，向 4 m / 5.5 m 内敌人传染 1 / 2 层灼烧，并触发 25% / 45% 火球伤害的小型爆燃溅射",
           "requires": [
             {
               "skill": "ignite",
@@ -684,10 +701,15 @@
             }
           ],
           "effect": {
-            "mechanic": "burnSpreadOnDeath",
-            "radiusMeters": 3,
-            "stacks": 1,
-            "implemented": false
+            "stat": "wildfireRank",
+            "perRank": 1,
+            "radiusRank1Meters": 4.0,
+            "radiusRank2Meters": 5.5,
+            "stacksRank1": 1,
+            "stacksRank2": 2,
+            "splashPercentRank1": 25,
+            "splashPercentRank2": 45,
+            "implemented": true
           }
         },
         {
@@ -698,8 +720,9 @@
           "cost": 3,
           "name": "熔核火球",
           "glyph": "core",
+          "icon": "Skills/Specs/fireball_core.png",
           "tone": "fire",
-          "text": "按住施法键凝聚 1 s 释放熔核：爆炸半径再 +30%，魔法消耗 +50%",
+          "text": "凝聚悬浮满 3 s 后火球自动升格为「熔核过载」（球体更炽大并环绕熔核日珥），射出后爆炸伤害 +25%、爆炸半径再 +20%、不加蓝耗（短按仍可秒发）",
           "requires": [
             {
               "anyOf": [
@@ -714,27 +737,30 @@
             }
           ],
           "effect": {
-            "mechanic": "moltenCore",
-            "chargeSeconds": 1,
-            "radiusPercent": 30,
-            "manaPercent": 50,
-            "implemented": false
+            "stat": "moltenCore",
+            "perRank": 1,
+            "chargeSeconds": 3.0,
+            "damagePercent": 25,
+            "radiusPercent": 20,
+            "implemented": true
           }
         },
         {
           "id": "flat",
           "row": "ballistic",
           "column": 0,
-          "maxRank": 4,
+          "maxRank": 3,
           "cost": 1,
           "name": "平直弹道",
           "glyph": "flat",
+          "icon": "Skills/Specs/fireball_flat.png",
           "tone": "fire",
-          "text": "下坠开始时间 +0.15 s：火球先直线飞行，之后才受重力下坠",
+          "text": "下坠开始时间 +0.20 s 且飞行速度 +12%（满级 0.60 s 直线飞行、弹速 +36%）",
           "requires": [],
           "effect": {
             "stat": "dropDelaySeconds",
-            "perRank": 0.15,
+            "perRank": 0.2,
+            "speedPercentPerRank": 12,
             "implemented": true
           }
         },
@@ -746,8 +772,9 @@
           "cost": 1,
           "name": "远射",
           "glyph": "far",
+          "icon": "Skills/Specs/fireball_far.png",
           "tone": "fire",
-          "text": "最大射程 +3 m",
+          "text": "最大射程 +4 m（满级 +12 m）",
           "requires": [
             {
               "skill": "flat",
@@ -756,7 +783,1515 @@
           ],
           "effect": {
             "stat": "rangeMeters",
-            "perRank": 3,
+            "perRank": 4,
+            "implemented": true
+          }
+        }
+      ]
+    },
+    "fireTornado": {
+      "title": "火龙卷 · 专精",
+      "pointsPerLevel": 1,
+      "columns": [
+        "第一层",
+        "第二层",
+        "核心"
+      ],
+      "resetCost": "none (F6 development panel only, 2026-11-28)",
+      "rows": [
+        {
+          "id": "burn",
+          "name": "灼烧",
+          "note": "持续"
+        },
+        {
+          "id": "vortex",
+          "name": "风压",
+          "note": "控场"
+        },
+        {
+          "id": "blast",
+          "name": "终爆",
+          "note": "爆发"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "cinderStack",
+          "row": "burn",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "炽焰叠灼",
+          "glyph": "flame",
+          "icon": "Skills/Specs/fire_tornado_cinder_stack.png",
+          "tone": "fire",
+          "text": "火龙卷每跳命中施加 +1 层灼烧（基础 2.5 s，伤害倍率 0.30× 魔攻；满级每跳叠加 3 层）",
+          "requires": [],
+          "effect": {
+            "stat": "burnStacks",
+            "perRank": 1,
+            "burnSeconds": 2.5,
+            "burnMultiplier": 0.3,
+            "implemented": true
+          }
+        },
+        {
+          "id": "searingHeat",
+          "row": "burn",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "烈火延燃",
+          "glyph": "ember",
+          "icon": "Skills/Specs/fire_tornado_searing_heat.png",
+          "tone": "fire",
+          "text": "火龙卷施加的灼烧持续 +0.75 s 且灼烧伤害倍率 +0.10× 魔攻（满级 4.0 s / 0.50× 魔攻）",
+          "requires": [
+            {
+              "skill": "cinderStack",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "burnSeconds",
+            "perRank": 0.75,
+            "burnMultiplierPerRank": 0.1,
+            "implemented": true
+          }
+        },
+        {
+          "id": "heatDrag",
+          "row": "vortex",
+          "column": 0,
+          "maxRank": 4,
+          "cost": 1,
+          "name": "热浪阻滞",
+          "glyph": "drag",
+          "icon": "Skills/Specs/fire_tornado_heat_drag.png",
+          "tone": "fire",
+          "text": "火龙卷命中施加 1.2 s 减速，每级减速 +12%（满级 48% 强减速，精英与领主同样受影响）",
+          "requires": [],
+          "effect": {
+            "stat": "slowPercent",
+            "perRank": 12,
+            "slowSeconds": 1.2,
+            "implemented": true
+          }
+        },
+        {
+          "id": "vortexPull",
+          "row": "vortex",
+          "column": 1,
+          "maxRank": 3,
+          "cost": 2,
+          "name": "风暴聚引",
+          "glyph": "vortex",
+          "icon": "Skills/Specs/fire_tornado_vortex_pull.png",
+          "tone": "fire",
+          "text": "火龙卷每跳将范围内普通怪物以及破韧状态怪物向风眼中心牵引 +0.55 m（满级 1.65 m）",
+          "requires": [
+            {
+              "skill": "heatDrag",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "pullCM",
+            "perRank": 55,
+            "implemented": true
+          }
+        },
+        {
+          "id": "infernoCore",
+          "row": "vortex",
+          "column": 2,
+          "maxRank": 1,
+          "cost": 3,
+          "name": "炼狱焚爆",
+          "glyph": "core",
+          "icon": "Skills/Specs/fire_tornado_inferno_core.png",
+          "tone": "fire",
+          "text": "激活终点爆燃（未点终点爆燃亦按 140% 基础触发），并引爆爆区内敌人的全部灼烧层数，每层追加 +0.55× 魔攻即时火焰伤害（封顶计 12 层，不清除原灼烧）；同时龙卷风移速 −15%、聚引距离再 +20%",
+          "requires": [
+            {
+              "anyOf": [
+                "searingHeat",
+                "vortexPull",
+                "blastShock"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "infernoCore",
+            "perRank": 1,
+            "burnDetonateMagic": 0.55,
+            "burnDetonateCap": 12,
+            "moveSpeedPenaltyPercent": 15,
+            "pullBonusPercent": 20,
+            "minEndBlastPercent": 140,
+            "implemented": true
+          }
+        },
+        {
+          "id": "endBlast",
+          "row": "blast",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "终点爆燃",
+          "glyph": "burst",
+          "icon": "Skills/Specs/fire_tornado_end_blast.png",
+          "tone": "fire",
+          "text": "抵达终点或撞击实体墙／冰墙消散时原地引发火焰爆炸：半径为当前龙卷风半径的 1.25×，伤害为当前单跳伤害的 140% / 220% / 300%",
+          "requires": [],
+          "effect": {
+            "stat": "endBlastDamagePercent",
+            "perRank": 80,
+            "baseDamagePercent": 60,
+            "radiusMultiplier": 1.25,
+            "implemented": true
+          }
+        },
+        {
+          "id": "blastShock",
+          "row": "blast",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "爆炎震荡",
+          "glyph": "quake",
+          "icon": "Skills/Specs/fire_tornado_blast_shock.png",
+          "tone": "fire",
+          "text": "终点爆燃半径再 +20% / +40%（满级达龙卷风半径 1.75×），并附加 0.6 s / 1.2 s 眩晕与 180 / 320 韧性伤害",
+          "requires": [
+            {
+              "skill": "endBlast",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "endBlastRadiusPercent",
+            "perRank": 20,
+            "stunPerRank": 0.6,
+            "toughnessRank1": 180,
+            "toughnessRank2": 320,
+            "implemented": true
+          }
+        }
+      ]
+    },
+    "meteor": {
+      "title": "陨星坠落 · 专精",
+      "pointsPerLevel": 1,
+      "columns": [
+        "第一层",
+        "第二层",
+        "核心"
+      ],
+      "resetCost": "none (F6 development panel only, 2026-11-28)",
+      "rows": [
+        {
+          "id": "impact",
+          "name": "陨击",
+          "note": "爆发"
+        },
+        {
+          "id": "molten",
+          "name": "熔域",
+          "note": "阵地"
+        },
+        {
+          "id": "orbit",
+          "name": "星轨",
+          "note": "运转"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "cataclysmBlast",
+          "row": "impact",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "天崩裂地",
+          "glyph": "burst",
+          "icon": "Skills/Specs/meteor_cataclysm_blast.png",
+          "tone": "fire",
+          "text": "撞击半径 +10%（满级 +30%），且撞击边缘伤害下限由 50% 提升至 60% / 70% / 80%",
+          "requires": [],
+          "effect": {
+            "stat": "impactRadiusPercent",
+            "perRank": 10,
+            "edgeFloorPerRank": 10,
+            "implemented": true
+          }
+        },
+        {
+          "id": "armorShatter",
+          "row": "impact",
+          "column": 1,
+          "maxRank": 3,
+          "cost": 2,
+          "name": "碎甲震荡",
+          "glyph": "quake",
+          "icon": "Skills/Specs/meteor_armor_shatter.png",
+          "tone": "fire",
+          "text": "撞击追加 180 / 320 / 460 点韧性伤害，并对被陨星击倒、眩晕或破韧的目标施加 4.0 s 火焰易伤 +12% / +20% / +28%",
+          "requires": [
+            {
+              "skill": "cataclysmBlast",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "impactToughnessRank",
+            "perRank": 1,
+            "toughnessRank1": 180,
+            "toughnessRank2": 320,
+            "toughnessRank3": 460,
+            "fireVulnRank1": 12,
+            "fireVulnRank2": 20,
+            "fireVulnRank3": 28,
+            "fireVulnSeconds": 4.0,
+            "implemented": true
+          }
+        },
+        {
+          "id": "scorchedEarth",
+          "row": "molten",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "焦土延燃",
+          "glyph": "flame",
+          "icon": "Skills/Specs/meteor_scorched_earth.png",
+          "tone": "fire",
+          "text": "熔火地面持续 +1.5 s（满级 +4.5 s），每跳熔火伤害 +12%（满级 +36%）",
+          "requires": [],
+          "effect": {
+            "stat": "auraDurationSeconds",
+            "perRank": 1.5,
+            "auraDamagePercentPerRank": 12,
+            "implemented": true
+          }
+        },
+        {
+          "id": "magmaMire",
+          "row": "molten",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "熔岩泥沼",
+          "glyph": "ember",
+          "icon": "Skills/Specs/meteor_magma_mire.png",
+          "tone": "fire",
+          "text": "熔火地面内敌人减速 30% / 50%（1.2 s，精英与领主同样生效），且每跳施加 +1 / +2 层灼烧（3.5 s，0.40× 魔攻）",
+          "requires": [
+            {
+              "skill": "scorchedEarth",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "auraBurnStacks",
+            "perRank": 1,
+            "auraBurnSeconds": 3.5,
+            "auraBurnMultiplier": 0.4,
+            "slowRank1Percent": 30,
+            "slowRank2Percent": 50,
+            "slowSeconds": 1.2,
+            "implemented": true
+          }
+        },
+        {
+          "id": "starfallCore",
+          "row": "molten",
+          "column": 2,
+          "maxRank": 1,
+          "cost": 3,
+          "name": "星陨连雨",
+          "glyph": "core",
+          "icon": "Skills/Specs/meteor_starfall_core.png",
+          "tone": "fire",
+          "text": "主陨星落地后 0.35 / 0.70 / 1.05 s，在熔火区内自动锁敌（无敌则错位散布）依次追加 3 颗小型伴星陨石：单颗造成 35% 主撞击伤害、50% 撞击半径、0.8 s 眩晕与 150 韧性伤害，并续燃熔火地面共 +1.5 s",
+          "requires": [
+            {
+              "anyOf": [
+                "armorShatter",
+                "magmaMire",
+                "astralReflux"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "starfallCore",
+            "perRank": 1,
+            "shardCount": 3,
+            "shardInterval": 0.35,
+            "shardDamagePercent": 35,
+            "shardRadiusPercent": 50,
+            "shardStunSeconds": 0.8,
+            "shardToughness": 150,
+            "extendDurationSeconds": 1.5,
+            "implemented": true
+          }
+        },
+        {
+          "id": "swiftOrbit",
+          "row": "orbit",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "急坠星轨",
+          "glyph": "flat",
+          "icon": "Skills/Specs/meteor_swift_orbit.png",
+          "tone": "fire",
+          "text": "陨星坠落耗时 −0.08 s（满级 0.65 s → 0.41 s），最大施法距离 +3.5 m（满级 +10.5 m 至 30.0 m）",
+          "requires": [],
+          "effect": {
+            "stat": "fallReductionSeconds",
+            "perRank": 0.08,
+            "rangeMetersPerRank": 3.5,
+            "implemented": true
+          }
+        },
+        {
+          "id": "astralReflux",
+          "row": "orbit",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "星能回涌",
+          "glyph": "mana",
+          "icon": "Skills/Specs/meteor_astral_reflux.png",
+          "tone": "fire",
+          "text": "陨星主撞击每命中 1 名敌人缩短陨星冷却 1.0 s / 1.5 s 并返还 5 / 8 点魔法（单次封顶计 6 名，至多 −9.0 s / +48 MP）",
+          "requires": [
+            {
+              "skill": "swiftOrbit",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "astralRefluxRank",
+            "perRank": 1,
+            "cooldownRank1": 1.0,
+            "cooldownRank2": 1.5,
+            "manaRank1": 5,
+            "manaRank2": 8,
+            "maxCountedHits": 6,
+            "implemented": true
+          }
+        }
+      ]
+    },
+    "dragonBreath": {
+      "title": "龙息 · 专精",
+      "pointsPerLevel": 1,
+      "columns": [
+        "第一层",
+        "第二层",
+        "核心"
+      ],
+      "resetCost": "none (F6 development panel only, 2026-11-28)",
+      "rows": [
+        {
+          "id": "scorch",
+          "name": "炙烤",
+          "note": "升温"
+        },
+        {
+          "id": "dominion",
+          "name": "威压",
+          "note": "控域"
+        },
+        {
+          "id": "endurance",
+          "name": "吐息",
+          "note": "护息"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "thermalRamp",
+          "row": "scorch",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "炽热升温",
+          "glyph": "flame",
+          "icon": "Skills/Specs/dragon_breath_thermal_ramp.png",
+          "tone": "fire",
+          "text": "同一目标每次受龙息命中叠加 1 层炙烤升温，每层令本次龙息对其直伤 +4% / +7% / +10%（上限 6 层，断照 1.5 s 清零）；每跳同时附加 1 层灼烧（2.5 s，伤害倍率 0.25× / 0.32× / 0.40× 魔攻）",
+          "requires": [],
+          "effect": {
+            "stat": "thermalRampRank",
+            "perRank": 1,
+            "rampPercentRank1": 4,
+            "rampPercentRank2": 7,
+            "rampPercentRank3": 10,
+            "maxStacks": 6,
+            "decaySeconds": 1.5,
+            "burnStacks": 1,
+            "burnSeconds": 2.5,
+            "burnMulRank1": 0.25,
+            "burnMulRank2": 0.32,
+            "burnMulRank3": 0.4,
+            "implemented": true
+          }
+        },
+        {
+          "id": "armorMelt",
+          "row": "scorch",
+          "column": 1,
+          "maxRank": 3,
+          "cost": 2,
+          "name": "龙焰熔抗",
+          "glyph": "melt",
+          "icon": "Skills/Specs/dragon_breath_armor_melt.png",
+          "tone": "fire",
+          "text": "目标在本次龙息中累计受炙烤 ≥3 跳后进入熔抗态：每跳刷新 4.0 s 魔抗蚀刻（削减魔法抗性 18% / 28% / 38%），且龙息对该目标暴击率额外 +6% / +12% / +18%",
+          "requires": [
+            {
+              "skill": "thermalRamp",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "armorMeltRank",
+            "perRank": 1,
+            "triggerHits": 3,
+            "shredRank1": 18,
+            "shredRank2": 28,
+            "shredRank3": 38,
+            "shredSeconds": 4.0,
+            "critRank1": 6,
+            "critRank2": 12,
+            "critRank3": 18,
+            "implemented": true
+          }
+        },
+        {
+          "id": "wideSweeping",
+          "row": "dominion",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "宽域炎流",
+          "glyph": "fan",
+          "icon": "Skills/Specs/dragon_breath_wide_sweeping.png",
+          "tone": "fire",
+          "text": "扇形角度 +10°（满级 90° → 120°），龙息半径 +8%（满级 +24%，判定与流体特效同步扩张）",
+          "requires": [],
+          "effect": {
+            "stat": "arcDegrees",
+            "perRank": 10,
+            "radiusPercentPerRank": 8,
+            "implemented": true
+          }
+        },
+        {
+          "id": "dragonPressure",
+          "row": "dominion",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "龙威热压",
+          "glyph": "pressure",
+          "icon": "Skills/Specs/dragon_breath_dragon_pressure.png",
+          "tone": "fire",
+          "text": "每跳附加 50 / 90 点韧性伤害与 1.2 s 热浪减速（25% / 42%，精英与首领同样受影响），并将 8 m 内近身普通及破韧敌人沿吐息方向轻推 0.60 m / 1.00 m",
+          "requires": [
+            {
+              "skill": "wideSweeping",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "dragonPressureRank",
+            "perRank": 1,
+            "toughnessRank1": 50,
+            "toughnessRank2": 90,
+            "slowRank1": 25,
+            "slowRank2": 42,
+            "slowSeconds": 1.2,
+            "pushRangeMeters": 8.0,
+            "pushRank1CM": 60,
+            "pushRank2CM": 100,
+            "implemented": true
+          }
+        },
+        {
+          "id": "focusedCore",
+          "row": "dominion",
+          "column": 2,
+          "maxRank": 1,
+          "cost": 3,
+          "name": "炽核贯息",
+          "glyph": "core",
+          "icon": "Skills/Specs/dragon_breath_focused_core.png",
+          "tone": "fire",
+          "text": "正中轴 ±18° 形成超高温炽核带：核心带内判定节拍加速至 0.35 s（频率 +43%）、龙息直伤 +25%、附带 20% 魔法穿透，且每次核心命中双倍叠加「炽热升温」（升温上限 +4 至 10 层）；外侧扇面伤害不受减益",
+          "requires": [
+            {
+              "anyOf": [
+                "armorMelt",
+                "dragonPressure",
+                "dragonScale"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "focusedCore",
+            "perRank": 1,
+            "halfAngleDegrees": 18,
+            "coreTickSeconds": 0.35,
+            "damageBonusPercent": 25,
+            "magicPenPercent": 20,
+            "extraMaxStacks": 4,
+            "stackGain": 2,
+            "implemented": true
+          }
+        },
+        {
+          "id": "deepBreath",
+          "row": "endurance",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "深息绵延",
+          "glyph": "breath",
+          "icon": "Skills/Specs/dragon_breath_deep_breath.png",
+          "tone": "fire",
+          "text": "龙息持续时长 +1.0 s（满级 +3.0 s），魔力消耗 −8%（满级 −24%）",
+          "requires": [],
+          "effect": {
+            "stat": "durationSeconds",
+            "perRank": 1.0,
+            "manaDiscountPercentPerRank": 8,
+            "implemented": true
+          }
+        },
+        {
+          "id": "dragonScale",
+          "row": "endurance",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "龙鳞护息",
+          "glyph": "scale",
+          "icon": "Skills/Specs/dragon_breath_dragon_scale.png",
+          "tone": "fire",
+          "text": "引导喷吐期间受到伤害 −18% / −30% 且免疫 ≤0.35 s 轻度硬直（强控仍打断）；若提前主动收息或被打断，按剩余持续时长比例返还最高 35% / 60% 本次龙息冷却",
+          "requires": [
+            {
+              "skill": "deepBreath",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "dragonScaleRank",
+            "perRank": 1,
+            "damageReductionRank1": 18,
+            "damageReductionRank2": 30,
+            "earlyStopRefundRank1": 35,
+            "earlyStopRefundRank2": 60,
+            "implemented": true
+          }
+        }
+      ]
+    },
+    "iceSpike": {
+      "title": "冰锥 · 专精",
+      "pointsPerLevel": 1,
+      "columns": [
+        "第一层",
+        "第二层",
+        "核心"
+      ],
+      "resetCost": "none (F6 development panel only, 2026-11-28)",
+      "rows": [
+        {
+          "id": "frost",
+          "name": "寒蚀",
+          "note": "叠寒"
+        },
+        {
+          "id": "volley",
+          "name": "齐射",
+          "note": "穿刺"
+        },
+        {
+          "id": "sniper",
+          "name": "狙击",
+          "note": "爆头"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "frostbite",
+          "row": "frost",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "寒芒刺骨",
+          "glyph": "frost",
+          "icon": "Skills/Specs/ice_spike_frostbite.png",
+          "tone": "ice",
+          "text": "每枚冰锥命中附加寒冷：1 级 +1 层（3.5 s）/ 2 级 +1 层（4.5 s 且刷新既有寒冷时长）/ 3 级 +2 层（5.0 s 且刷新时长）",
+          "requires": [],
+          "effect": {
+            "stat": "frostbiteRank",
+            "perRank": 1,
+            "stacksRank1": 1,
+            "stacksRank2": 1,
+            "stacksRank3": 2,
+            "durationRank1": 3.5,
+            "durationRank2": 4.5,
+            "durationRank3": 5.0,
+            "refreshMinRank": 2,
+            "implemented": true
+          }
+        },
+        {
+          "id": "brittleShatter",
+          "row": "frost",
+          "column": 1,
+          "maxRank": 3,
+          "cost": 2,
+          "name": "脆冰碎裂",
+          "glyph": "shatter",
+          "icon": "Skills/Specs/ice_spike_brittle_shatter.png",
+          "tone": "ice",
+          "text": "对寒冷目标每层寒冷提升本枚冰锥直伤 +1.5% / +2.5% / +3.5%（上限 15 层）；命中已冻结目标时额外无视 25% / 35% / 45% 魔抗，并触发 2.5 m 霜屑溅射（本枚 30% / 45% / 60% 伤害 + 1 层寒冷）",
+          "requires": [
+            {
+              "skill": "frostbite",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "brittleShatterRank",
+            "perRank": 1,
+            "bonusPerStackRank1": 1.5,
+            "bonusPerStackRank2": 2.5,
+            "bonusPerStackRank3": 3.5,
+            "chillCap": 15,
+            "frozenPenRank1": 25,
+            "frozenPenRank2": 35,
+            "frozenPenRank3": 45,
+            "splashRadiusMeters": 2.5,
+            "splashRank1": 30,
+            "splashRank2": 45,
+            "splashRank3": 60,
+            "implemented": true
+          }
+        },
+        {
+          "id": "extraShards",
+          "row": "volley",
+          "column": 0,
+          "maxRank": 2,
+          "cost": 1,
+          "name": "倍凝冰棱",
+          "glyph": "shards",
+          "icon": "Skills/Specs/ice_spike_extra_shards.png",
+          "tone": "ice",
+          "text": "冰锥凝聚数量 +1 / +2 枚（不加蓝耗），且凝聚与发射手势速度 +10% / +20%",
+          "requires": [],
+          "effect": {
+            "stat": "extraCount",
+            "perRank": 1,
+            "castSpeedPercentPerRank": 10,
+            "implemented": true
+          }
+        },
+        {
+          "id": "piercingVolley",
+          "row": "volley",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "贯体穿刺",
+          "glyph": "pierce",
+          "icon": "Skills/Specs/ice_spike_piercing_volley.png",
+          "tone": "ice",
+          "text": "冰锥命中活体目标后不碎裂，可额外穿透 1 / 2 名存活敌人（每次穿透后保留 75% / 85% 伤害，正常触发爆头与寒冷；实体墙与冰墙仍阻挡）",
+          "requires": [
+            {
+              "skill": "extraShards",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "pierceCount",
+            "perRank": 1,
+            "damageKeepRank1": 75,
+            "damageKeepRank2": 85,
+            "implemented": true
+          }
+        },
+        {
+          "id": "glacialLanceCore",
+          "row": "volley",
+          "column": 2,
+          "maxRank": 1,
+          "cost": 3,
+          "name": "极冰贯星",
+          "glyph": "core",
+          "icon": "Skills/Specs/ice_spike_glacial_lance_core.png",
+          "tone": "ice",
+          "text": "悬停就绪后短按仍齐射；长按瞄准预览满 1.2 s，全组冰锥螺旋合流并爆闪凝为巨型「极冰贯星枪」：总伤为当前全排总伤的 125%、无重力 45 m/s 直线无限穿透活体、附带 320 点削韧与 8 层寒冷（爆头直击立即触发 1.8 s 冻结）",
+          "requires": [
+            {
+              "anyOf": [
+                "brittleShatter",
+                "piercingVolley",
+                "deadeyeFrost"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "glacialLanceCore",
+            "perRank": 1,
+            "chargeSeconds": 1.2,
+            "damagePercent": 125,
+            "speedMeters": 45.0,
+            "minRangeMeters": 36.0,
+            "toughness": 320,
+            "chillStacks": 8,
+            "headshotFreezeSeconds": 1.8,
+            "implemented": true
+          }
+        },
+        {
+          "id": "glacialRail",
+          "row": "sniper",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "极速平射",
+          "glyph": "flat",
+          "icon": "Skills/Specs/ice_spike_glacial_rail.png",
+          "tone": "ice",
+          "text": "飞行速度 +18%（满级 +54%）、最大射程 +6 m（满级 +18 m 至 30 m），重力下坠 −25%（满级 −75%）",
+          "requires": [],
+          "effect": {
+            "stat": "speedPercent",
+            "perRank": 18,
+            "rangeMetersPerRank": 6.0,
+            "gravityReductionPercentPerRank": 25,
+            "implemented": true
+          }
+        },
+        {
+          "id": "deadeyeFrost",
+          "row": "sniper",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "凛心点穴",
+          "glyph": "reticle",
+          "icon": "Skills/Specs/ice_spike_deadeye_frost.png",
+          "tone": "ice",
+          "text": "直击头部要害时暴击伤害额外 +25% / +45%、单锥附带 70 / 120 点削韧；且本轮齐射任意冰锥爆头命中即缩短冷却 1.5 s / 2.5 s 并返还 12 / 20 点魔法（每轮至多触发 1 次）",
+          "requires": [
+            {
+              "skill": "glacialRail",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "deadeyeFrostRank",
+            "perRank": 1,
+            "critDamageRank1": 25,
+            "critDamageRank2": 45,
+            "toughnessRank1": 70,
+            "toughnessRank2": 120,
+            "cooldownRefundRank1": 1.5,
+            "cooldownRefundRank2": 2.5,
+            "manaRefundRank1": 12,
+            "manaRefundRank2": 20,
+            "implemented": true
+          }
+        }
+      ]
+    },
+    "iceWall": {
+      "title": "冰墙 · 专精",
+      "pointsPerLevel": 1,
+      "columns": [
+        "第一层",
+        "第二层",
+        "核心"
+      ],
+      "resetCost": "none (F6 development panel only, 2026-11-28)",
+      "rows": [
+        {
+          "id": "slam",
+          "name": "重砸",
+          "note": "破阵"
+        },
+        {
+          "id": "bastion",
+          "name": "坚垒",
+          "note": "反伤"
+        },
+        {
+          "id": "aura",
+          "name": "寒域",
+          "note": "工事"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "glacierCrush",
+          "row": "slam",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "冰川重砸",
+          "glyph": "slam",
+          "icon": "Skills/Specs/ice_wall_glacier_crush.png",
+          "tone": "ice",
+          "text": "落地砸击伤害 +15%（满级 +45%）、最大施法距离 +3 m（满级 +9 m 至 24 m），落地附带 120 / 220 / 320 点韧性伤害",
+          "requires": [],
+          "effect": {
+            "stat": "slamDamagePercent",
+            "perRank": 15,
+            "rangeMetersPerRank": 3.0,
+            "toughnessRank1": 120,
+            "toughnessRank2": 220,
+            "toughnessRank3": 320,
+            "implemented": true
+          }
+        },
+        {
+          "id": "frostShockwave",
+          "row": "slam",
+          "column": 1,
+          "maxRank": 3,
+          "cost": 2,
+          "name": "砸地寒震",
+          "glyph": "quake",
+          "icon": "Skills/Specs/ice_wall_frost_shockwave.png",
+          "tone": "ice",
+          "text": "落地砸击范围沿墙面两侧外扩 +1.5 m，对受砸敌人施加 0.8 s / 1.3 s / 1.8 s 眩晕与额外 +2 / +3 / +4 层寒冷（4.0 s）",
+          "requires": [
+            {
+              "skill": "glacierCrush",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "frostShockwaveRank",
+            "perRank": 1,
+            "extraRadiusMeters": 1.5,
+            "stunRank1": 0.8,
+            "stunRank2": 1.3,
+            "stunRank3": 1.8,
+            "chillStacksRank1": 2,
+            "chillStacksRank2": 3,
+            "chillStacksRank3": 4,
+            "chillSeconds": 4.0,
+            "implemented": true
+          }
+        },
+        {
+          "id": "permafrostBulwark",
+          "row": "bastion",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "永冻坚垒",
+          "glyph": "wall",
+          "icon": "Skills/Specs/ice_wall_permafrost_bulwark.png",
+          "tone": "ice",
+          "text": "冰墙最大生命值 +30%（满级 +90%），持续时长 +2.5 s（满级 +7.5 s）",
+          "requires": [],
+          "effect": {
+            "stat": "healthPercent",
+            "perRank": 30,
+            "durationPerRank": 2.5,
+            "implemented": true
+          }
+        },
+        {
+          "id": "thornedFrost",
+          "row": "bastion",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "荆棘霜壁",
+          "glyph": "thorn",
+          "icon": "Skills/Specs/ice_wall_thorned_frost.png",
+          "tone": "ice",
+          "text": "敌人近战攻击冰墙时，立即反弹 45% / 80% 冰墙砸击伤害（寒冰魔法伤），并反施 2 / 3 层寒冷（3.5 s）与 40 / 75 点韧性伤害",
+          "requires": [
+            {
+              "skill": "permafrostBulwark",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "thornedFrostRank",
+            "perRank": 1,
+            "damagePercentRank1": 45,
+            "damagePercentRank2": 80,
+            "chillStacksRank1": 2,
+            "chillStacksRank2": 3,
+            "chillSeconds": 3.5,
+            "toughnessRank1": 40,
+            "toughnessRank2": 75,
+            "implemented": true
+          }
+        },
+        {
+          "id": "shatterBastionCore",
+          "row": "bastion",
+          "column": 2,
+          "maxRank": 1,
+          "cost": 3,
+          "name": "崩冰爆裂",
+          "glyph": "core",
+          "icon": "Skills/Specs/ice_wall_shatter_bastion_core.png",
+          "tone": "ice",
+          "text": "冰墙被击碎或到期崩解时（绝对零度引爆除外）沿墙爆发 4.0 m 寒冰冲击波，造成 150% 砸击伤害 + 220 削韧 + 6 层寒冷（4.5 s）；若由施法者本人主动击碎，爆裂强化至 5.0 m / 200% 伤害，并对 ≥8 层寒冷的敌人施加 1.5 s 冻结",
+          "requires": [
+            {
+              "anyOf": [
+                "frostShockwave",
+                "thornedFrost",
+                "tacticalCover"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "shatterBastionCore",
+            "perRank": 1,
+            "radiusMeters": 4.0,
+            "damagePercent": 150,
+            "toughness": 220,
+            "chillStacks": 6,
+            "chillSeconds": 4.5,
+            "casterRadiusMeters": 5.0,
+            "casterDamagePercent": 200,
+            "freezeChillThreshold": 8,
+            "freezeSeconds": 1.5,
+            "implemented": true
+          }
+        },
+        {
+          "id": "bitterFog",
+          "row": "aura",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "凛冬寒域",
+          "glyph": "frost",
+          "icon": "Skills/Specs/ice_wall_bitter_fog.png",
+          "tone": "ice",
+          "text": "寒雾光环半径 +0.75 m（满级 3.75 m，地面冰霜同步扩张）、寒冷时长 +0.5 s（满级 4.0 s）；满 3 级时每跳额外 +1 层寒冷",
+          "requires": [],
+          "effect": {
+            "stat": "chillRadiusMeters",
+            "perRank": 0.75,
+            "chillDurationPerRank": 0.5,
+            "bonusStackAtRank": 3,
+            "implemented": true
+          }
+        },
+        {
+          "id": "tacticalCover",
+          "row": "aura",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "冰堡回息",
+          "glyph": "cover",
+          "icon": "Skills/Specs/ice_wall_tactical_cover.png",
+          "tone": "ice",
+          "text": "冰墙冷却 −4 s / −8 s（降至 26 / 22 s）；施法者与友军身处己方冰墙 2.5 m 内获得「冰堡庇护」：受击伤害 −12% / −20% 且每秒回复 3 / 5 点魔法（离开 1.5 s 消散）",
+          "requires": [
+            {
+              "skill": "bitterFog",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "tacticalCoverRank",
+            "perRank": 1,
+            "cooldownReductionRank1": 4.0,
+            "cooldownReductionRank2": 8.0,
+            "coverRadiusMeters": 2.5,
+            "damageReductionRank1": 12,
+            "damageReductionRank2": 20,
+            "manaPerSecondRank1": 3.0,
+            "manaPerSecondRank2": 5.0,
+            "lingerSeconds": 1.5,
+            "implemented": true
+          }
+        }
+      ]
+    },
+    "blizzard": {
+      "title": "暴风雪 · 专精",
+      "pointsPerLevel": 1,
+      "columns": [
+        "第一层",
+        "第二层",
+        "核心"
+      ],
+      "resetCost": "none (F6 development panel only, 2026-11-15)",
+      "rows": [
+        {
+          "id": "chill",
+          "name": "极寒",
+          "note": "冻控"
+        },
+        {
+          "id": "storm",
+          "name": "暴雪",
+          "note": "轰击"
+        },
+        {
+          "id": "tempo",
+          "name": "续航",
+          "note": "回涌"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "deepFreeze",
+          "row": "chill",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "刺骨寒潮",
+          "glyph": "frost",
+          "icon": "Skills/Specs/blizzard_deep_freeze.png",
+          "tone": "ice",
+          "text": "暴风雪每拍寒冷时长 +1.0 s（满级 +3.0 s 至 5.5 s）；2 级起每次叠寒刷新既有寒冷时长（可稳定叠满 20 层冻结）；满 3 级时每拍额外 +1 层寒冷",
+          "requires": [],
+          "effect": {
+            "stat": "chillSeconds",
+            "perRank": 1.0,
+            "refreshMinRank": 2,
+            "extraChillMinRank": 3,
+            "extraChillStacks": 1,
+            "implemented": true
+          }
+        },
+        {
+          "id": "hypothermia",
+          "row": "chill",
+          "column": 1,
+          "maxRank": 3,
+          "cost": 2,
+          "name": "失温衰弱",
+          "glyph": "crack",
+          "icon": "Skills/Specs/blizzard_hypothermia.png",
+          "tone": "ice",
+          "text": "对携带 ≥6 层寒冷或已冻结的敌人：每拍附加 25 / 45 / 65 点削韧并施加 1 层虚弱（每层输出 −10%，上限 5 层），同时暴风雪伤害 +10% / +18% / +26%（对已冻结目标翻倍至 +20% / +36% / +52%）",
+          "requires": [
+            {
+              "skill": "deepFreeze",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "hypothermiaRank",
+            "perRank": 1,
+            "minChillStacks": 6,
+            "toughnessRank1": 25,
+            "toughnessRank2": 45,
+            "toughnessRank3": 65,
+            "weaknessStacks": 1,
+            "damageBonusRank1": 10,
+            "damageBonusRank2": 18,
+            "damageBonusRank3": 26,
+            "frozenBonusMultiplier": 2.0,
+            "implemented": true
+          }
+        },
+        {
+          "id": "expansiveFront",
+          "row": "storm",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "广域雪幕",
+          "glyph": "wave",
+          "icon": "Skills/Specs/blizzard_expansive_front.png",
+          "tone": "ice",
+          "text": "暴风雪圆形范围半径 +12%（满级 +36%，台风云幕与地面冰霜同步扩张），最大施法距离 +3.5 m（满级 +10.5 m 至 30 m）",
+          "requires": [],
+          "effect": {
+            "stat": "radiusPercent",
+            "perRank": 12,
+            "rangeMetersPerRank": 3.5,
+            "implemented": true
+          }
+        },
+        {
+          "id": "heavyHail",
+          "row": "storm",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "重雹砸落",
+          "glyph": "hail",
+          "icon": "Skills/Specs/blizzard_heavy_hail.png",
+          "tone": "ice",
+          "text": "暴风雪每拍伤害 +14% / +28%、暴击率 +8% / +16%；每次暴击命中额外引发 2.4 m 局部冰雹爆裂，对周围敌人造成 50% / 85% 单拍伤害并附加 1 层寒冷",
+          "requires": [
+            {
+              "skill": "expansiveFront",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "damagePercent",
+            "perRank": 14,
+            "critChancePerRank": 8,
+            "hailBurstRadiusMeters": 2.4,
+            "hailBurstRatioRank1": 0.5,
+            "hailBurstRatioRank2": 0.85,
+            "hailBurstChillStacks": 1,
+            "implemented": true
+          }
+        },
+        {
+          "id": "eyeOfStormCore",
+          "row": "storm",
+          "column": 2,
+          "maxRank": 1,
+          "cost": 3,
+          "name": "风眼冰陨",
+          "glyph": "core",
+          "icon": "Skills/Specs/blizzard_eye_of_storm_core.png",
+          "tone": "ice",
+          "text": "台风风暴每拍产生向心风压将普通与破韧敌人向风眼轻度聚拢；同时每 1.5 s 从台风眼云幕轰落一根巨型极寒冰棱柱，造成 2.6 m 范围 240% 单拍伤害（对已冻结目标 320%）+ 160 削韧 + 4 层寒冷",
+          "requires": [
+            {
+              "anyOf": [
+                "hypothermia",
+                "heavyHail",
+                "frostReflux"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "eyeOfStormCore",
+            "perRank": 1,
+            "pullCMPerTick": 35,
+            "spireIntervalSeconds": 1.5,
+            "spireRadiusMeters": 2.6,
+            "spireDamagePercent": 240,
+            "spireFrozenDamagePercent": 320,
+            "spireToughness": 160,
+            "spireChillStacks": 4,
+            "implemented": true
+          }
+        },
+        {
+          "id": "endlessWinter",
+          "row": "tempo",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "漫长寒冬",
+          "glyph": "time",
+          "icon": "Skills/Specs/blizzard_endless_winter.png",
+          "tone": "ice",
+          "text": "暴风雪持续时间 +1.5 s（满级 +4.5 s），魔法消耗 −8%（满级 −24%）",
+          "requires": [],
+          "effect": {
+            "stat": "durationSeconds",
+            "perRank": 1.5,
+            "manaDiscountPercentPerRank": 8,
+            "implemented": true
+          }
+        },
+        {
+          "id": "frostReflux",
+          "row": "tempo",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "寒潮回涌",
+          "glyph": "reflux",
+          "icon": "Skills/Specs/blizzard_frost_reflux.png",
+          "tone": "ice",
+          "text": "每有敌人在暴风雪判定中被冻结或直接击杀，立即缩短暴风雪冷却 1.2 / 2.0 s 并返还 8 / 14 点魔法（单场风暴上限触发 6 次）",
+          "requires": [
+            {
+              "skill": "endlessWinter",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "frostRefluxRank",
+            "perRank": 1,
+            "cooldownRefundRank1": 1.2,
+            "cooldownRefundRank2": 2.0,
+            "manaRefundRank1": 8,
+            "manaRefundRank2": 14,
+            "maxTriggersPerCast": 6,
+            "implemented": true
+          }
+        }
+      ]
+    },
+    "absoluteZero": {
+      "title": "绝对零度 · 专精",
+      "pointsPerLevel": 1,
+      "columns": [
+        "第一层",
+        "第二层",
+        "核心"
+      ],
+      "resetCost": "none (F6 development panel only, 2026-11-29)",
+      "rows": [
+        {
+          "id": "frost",
+          "name": "极寒",
+          "note": "脆裂"
+        },
+        {
+          "id": "domain",
+          "name": "霜疆",
+          "note": "冰壁"
+        },
+        {
+          "id": "bastion",
+          "name": "坚壁",
+          "note": "续航"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "chillAmplify",
+          "row": "frost",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "寒噬倍增",
+          "glyph": "frost",
+          "icon": "Skills/Specs/absolute_zero_chill_amplify.png",
+          "tone": "ice",
+          "text": "主环浪每层寒冷增伤 +0.8%（基础 3.5%，满级 5.9%/层）、封顶 +15%（基础 +70%，满级 +115%）；未触发脆裂时额外叠加 +2 层寒冷（满级内圈 16 层 / 外圈 12 层）",
+          "requires": [],
+          "effect": {
+            "stat": "chillAmplifyRank",
+            "perRank": 1,
+            "bonusPerStackPerRank": 0.8,
+            "capBonusPerRank": 15,
+            "extraChillStacksPerRank": 2,
+            "implemented": true
+          }
+        },
+        {
+          "id": "shatterExecution",
+          "row": "frost",
+          "column": 1,
+          "maxRank": 3,
+          "cost": 2,
+          "name": "碎冰处决",
+          "glyph": "shatter",
+          "icon": "Skills/Specs/absolute_zero_shatter_execution.png",
+          "tone": "ice",
+          "text": "绝对脆裂门槛降至 8 / 6 / 5 层寒冷，脆裂物理爆伤 +25% / +50% / +80% 且无视目标 20% / 35% / 50% 物防；触发脆裂后施加 4.5 s 物理易伤（+15% / +25% / +35%）且仅消耗一半寒气（冻结解冻后仍保留 6 层寒）",
+          "requires": [
+            {
+              "skill": "chillAmplify",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "shatterExecutionRank",
+            "perRank": 1,
+            "thresholdRank1": 8,
+            "thresholdRank2": 6,
+            "thresholdRank3": 5,
+            "damageBonusRank1": 25,
+            "damageBonusRank2": 50,
+            "damageBonusRank3": 80,
+            "armorPenRank1": 20,
+            "armorPenRank2": 35,
+            "armorPenRank3": 50,
+            "physVulnRank1": 15,
+            "physVulnRank2": 25,
+            "physVulnRank3": 35,
+            "physVulnSeconds": 4.5,
+            "chillConsumeRatio": 0.5,
+            "freezeRetainChill": 6,
+            "implemented": true
+          }
+        },
+        {
+          "id": "glacialExpanse",
+          "row": "domain",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "霜原扩张",
+          "glyph": "spread",
+          "icon": "Skills/Specs/absolute_zero_glacial_expanse.png",
+          "tone": "ice",
+          "text": "极寒环浪半径 +1.5 m（满级 +4.5 m），内圈半径同步 +1.0 m（满级 9.0 m），韧性伤害 +70（满级 590）",
+          "requires": [],
+          "effect": {
+            "stat": "radiusMeters",
+            "perRank": 1.5,
+            "innerRadiusPerRank": 1.0,
+            "toughnessPerRank": 70,
+            "implemented": true
+          }
+        },
+        {
+          "id": "wallBarrage",
+          "row": "domain",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "破壁冰雨",
+          "glyph": "barrage",
+          "icon": "Skills/Specs/absolute_zero_wall_barrage.png",
+          "tone": "ice",
+          "text": "可引爆己方冰墙上限 +1 / +2 面（最多 3 / 4 面），冰墙破片伤害 +25% / +55%、射程 +4 / +8 m、单目标全伤上限 +2 / +4 枚；且每面被引爆冰墙在原位触发 3.2 m 二次碎冰爆（65% / 100% 脆裂伤）",
+          "requires": [
+            {
+              "skill": "glacialExpanse",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "wallBarrageRank",
+            "perRank": 1,
+            "extraWallsRank1": 1,
+            "extraWallsRank2": 2,
+            "shardDamageRank1": 25,
+            "shardDamageRank2": 55,
+            "extraRangeRank1": 4,
+            "extraRangeRank2": 8,
+            "extraFullShardsRank1": 2,
+            "extraFullShardsRank2": 4,
+            "wallBlastRadiusMeters": 3.2,
+            "wallBlastRatioRank1": 65,
+            "wallBlastRatioRank2": 100,
+            "implemented": true
+          }
+        },
+        {
+          "id": "dualCollapseCore",
+          "row": "domain",
+          "column": 2,
+          "maxRank": 1,
+          "cost": 3,
+          "name": "冰崩双震",
+          "glyph": "core",
+          "icon": "Skills/Specs/absolute_zero_dual_collapse_core.png",
+          "tone": "ice",
+          "text": "首段极寒环浪掀起的巨型冰柱林在 1.5 s 后超载坍缩：先将环内普通与破韧敌人向心猛扯 1.8 m，随即全阵冰柱同步爆碎引发二段「绝对冰崩」，造成 75% 主浪伤 + 220 削韧并强制再次判定绝对脆裂（实现一段叠寒、二段自爆脆裂闭环）",
+          "requires": [
+            {
+              "anyOf": [
+                "shatterExecution",
+                "wallBarrage",
+                "glacialBastion"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "dualCollapseCore",
+            "perRank": 1,
+            "delaySeconds": 1.5,
+            "pullCM": 180,
+            "damagePercent": 75,
+            "toughnessDamage": 220,
+            "implemented": true
+          }
+        },
+        {
+          "id": "rapidCondense",
+          "row": "bastion",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "凝寒迅咏",
+          "glyph": "condense",
+          "icon": "Skills/Specs/absolute_zero_rapid_condense.png",
+          "tone": "ice",
+          "text": "蓄寒引导时长 −12%（满级 −36%：常态 0.96 s / 冰甲联动 0.70 s），魔力消耗 −8%（满级 −24%），蓄寒期间全伤减免 +6%（常态 53% / 冰甲联动 68%）",
+          "requires": [],
+          "effect": {
+            "stat": "rapidCondenseRank",
+            "perRank": 1,
+            "channelSpeedPercentPerRank": 12,
+            "manaDiscountPercentPerRank": 8,
+            "channelDrPercentPerRank": 6,
+            "implemented": true
+          }
+        },
+        {
+          "id": "glacialBastion",
+          "row": "bastion",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "霜甲反哺",
+          "glyph": "bastion",
+          "icon": "Skills/Specs/absolute_zero_glacial_bastion.png",
+          "tone": "ice",
+          "text": "释放瞬间若已激活坚冰铠甲则延长其持续 +5 / +8 s（否则获得 5 / 8 s「霜甲庇护」减免 20% / 32% 承伤）；每有敌人触发绝对脆裂或被击杀，立即返还 1.5 / 2.5 s 冷却与 10 / 16 点魔法（单次上限 6 次）",
+          "requires": [
+            {
+              "skill": "rapidCondense",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "glacialBastionRank",
+            "perRank": 1,
+            "wardSecondsRank1": 5,
+            "wardSecondsRank2": 8,
+            "wardReductionRank1": 20,
+            "wardReductionRank2": 32,
+            "cooldownRefundRank1": 1.5,
+            "cooldownRefundRank2": 2.5,
+            "manaRefundRank1": 10,
+            "manaRefundRank2": 16,
+            "maxTriggersPerCast": 6,
             "implemented": true
           }
         }
@@ -799,9 +2334,7 @@
         "scale": 0.5,
         "nodes": [
           "spread",
-          "quake",
-          "ignite",
-          "wildfire"
+          "ignite"
         ]
       },
       "nodes": [

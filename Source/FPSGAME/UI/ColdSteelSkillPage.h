@@ -105,6 +105,9 @@ private:
     UPROPERTY(Transient) TObjectPtr<UTexture2D> AbsoluteZeroIconTexture;
     TSharedPtr<SButton> AbsoluteZeroDetailButton;
     FSlateBrush AbsoluteZeroIconBrush;
+    UPROPERTY(Transient) TObjectPtr<UTexture2D> FireTornadoIconTexture;
+    TSharedPtr<SButton> FireTornadoDetailButton;
+    FSlateBrush FireTornadoIconBrush;
     UPROPERTY(Transient) TMap<FName,TObjectPtr<UTexture2D>> ElectricIconTextures;
     TMap<FName,FSlateBrush> ElectricIconBrushes;
     TMap<FName,TSharedPtr<SButton>> ElectricDetailButtons;

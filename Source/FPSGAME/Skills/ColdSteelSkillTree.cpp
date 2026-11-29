@@ -89,6 +89,7 @@ namespace
                     D = 1; N->TryGetNumberField(TEXT("maxRank"), D); Node.MaxRank = FMath::Clamp(int32(D), 1, 20);
                     D = 1; N->TryGetNumberField(TEXT("cost"), D); Node.Cost = FMath::Clamp(int32(D), 1, 20);
                     N->TryGetStringField(TEXT("name"), Node.Name); N->TryGetStringField(TEXT("glyph"), Node.Glyph);
+                    N->TryGetStringField(TEXT("icon"), Node.Icon);
                     N->TryGetStringField(TEXT("tone"), Node.Tone); N->TryGetStringField(TEXT("text"), Node.Text);
                     Node.Requires = ParseRequirements(N);
                     const TSharedPtr<FJsonObject>* Effect = nullptr;
@@ -191,6 +192,85 @@ bool Migrate(FColdSteelProfile& P)
     }
     P.SkillTreeVersion = 2;
     return true;
+}
+bool ReconcileSpecs(FColdSteelProfile& P)
+{
+    if(!Get().bLoaded) return false;
+    bool bChanged = false;
+    for(auto It = P.SkillSpecs.CreateIterator(); It; ++It)
+    {
+        const FSpec* S = FindSpec(It.Key());
+        if(!S) continue; // retired spec trees are kept and ignored by Validate
+        bool bHasNegative = false;
+        for(auto Rank = It.Value().Ranks.CreateIterator(); Rank; ++Rank)
+        {
+            if(Rank.Value() < 0) { bHasNegative = true; continue; } // keep corrupt negative ranks for Validate to reject
+            const FSpecNode* Node = S->Find(Rank.Key());
+            if(!Node || Rank.Value() == 0)
+            {
+                UE_LOG(LogTemp, Display, TEXT("ColdSteelSkillTree: removing retired/zero spec %s.%s (rank=%d)"),
+                    *It.Key().ToString(), *Rank.Key().ToString(), Rank.Value());
+                Rank.RemoveCurrent();
+                bChanged = true;
+                continue;
+            }
+            if(Rank.Value() > Node->MaxRank)
+            {
+                UE_LOG(LogTemp, Display, TEXT("ColdSteelSkillTree: clamping rebalanced spec %s.%s rank %d -> %d"),
+                    *It.Key().ToString(), *Rank.Key().ToString(), Rank.Value(), Node->MaxRank);
+                Rank.Value() = Node->MaxRank;
+                bChanged = true;
+            }
+        }
+        if(bHasNegative) continue;
+        // Prune dependent nodes whose prerequisites or invested-point thresholds became unmet after a rebalance.
+        for(bool bPruned = true; bPruned;)
+        {
+            bPruned = false;
+            for(auto Rank = It.Value().Ranks.CreateIterator(); Rank; ++Rank)
+            {
+                const FSpecNode* Node = S->Find(Rank.Key());
+                if(!Node) continue;
+                const int32 OtherSpent = SpecPointsSpent(P, It.Key()) - Rank.Value() * Node->Cost;
+                bool bMet = true;
+                for(const auto& R : Node->Requires)
+                {
+                    if(R.Kind == EReqKind::PointsInvested)
+                    {
+                        if(OtherSpent < R.Level) { bMet = false; break; }
+                    }
+                    else if(!SpecRequirementMet(P, It.Key(), R))
+                    {
+                        bMet = false; break;
+                    }
+                }
+                if(!bMet)
+                {
+                    UE_LOG(LogTemp, Display, TEXT("ColdSteelSkillTree: refunding spec %s.%s (requirement unmet after rebalance)"),
+                        *It.Key().ToString(), *Rank.Key().ToString());
+                    Rank.RemoveCurrent();
+                    bChanged = true;
+                    bPruned = true;
+                }
+            }
+        }
+        const auto* Progress = P.Skills.Find(It.Key());
+        const int32 Earned = Progress ? FMath::Max(0, Progress->Level) : 0;
+        const int32 Spent = SpecPointsSpent(P, It.Key());
+        if(Spent > Earned)
+        {
+            UE_LOG(LogTemp, Display, TEXT("ColdSteelSkillTree: resetting over-budget spec %s (spent=%d > level=%d after cost rebalance)"),
+                *It.Key().ToString(), Spent, Earned);
+            It.Value().Ranks.Reset();
+            bChanged = true;
+        }
+        if(It.Value().Ranks.IsEmpty())
+        {
+            It.RemoveCurrent();
+            bChanged = true;
+        }
+    }
+    return bChanged;
 }
 bool Validate(const FColdSteelProfile& P, FString& Reason)
 {

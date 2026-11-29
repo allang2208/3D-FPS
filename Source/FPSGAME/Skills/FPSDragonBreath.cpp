@@ -20,6 +20,8 @@
 #include "Engine/OverlapResult.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/Character.h"
+#include "Components/CapsuleComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
@@ -211,6 +213,18 @@ const FDragonBreathState& UFPSFireMagicComponent::DragonView() const
 
 bool UFPSFireMagicComponent::IsDragonBreathActive() const{return DragonView().bActive;}
 
+float UFPSFireMagicComponent::DragonBreathDamageTakenMultiplier() const
+{
+    const auto& State=DragonView();
+    return State.bActive?FMath::Clamp(1.f-State.Cast.DragonDamageReduction,.25f,1.f):1.f;
+}
+
+bool UFPSFireMagicComponent::HasDragonLightStaggerResistance() const
+{
+    const auto& State=DragonView();
+    return State.bActive&&State.Cast.bDragonLightStaggerResist;
+}
+
 FVector UFPSFireMagicComponent::CaptureDragonNozzle() const
 {
     const auto* Pawn=Cast<APawn>(GetOwner());
@@ -272,7 +286,7 @@ bool UFPSFireMagicComponent::StartDragonBreath(const FFireMagicCast& Spell,bool 
         }
     }
     if(!CastId){CastId=++DragonAuthoritySerial;if(!CastId)CastId=++DragonAuthoritySerial;}
-    DragonRewards=FFireMagicRewards();DragonNextDamage=0;DragonProbeClock=0;
+    DragonRewards=FFireMagicRewards();DragonTargetHeats.Reset();DragonWindowHits.Reset();DragonWindowStartAge=0.;DragonNextDamage=0;DragonProbeClock=0;
     auto& State=bPredict?DragonPrediction:DragonState;
     State.Cast=Spell;State.StartedAt=DragonClock(GetWorld());State.CastId=CastId;
     State.NozzleOffset=NozzleOffset;State.bActive=true;
@@ -328,7 +342,7 @@ void UFPSFireMagicComponent::PresentDragonBreath()
     // One bounded volume per caster; remote casts use a smaller grid. Resolution
     // is selected at creation so turning or changing view cannot reallocate it.
     ConfigureDragonVolume(DragonFX,Cast<APawn>(GetOwner()),State.Cast.Radius,State.Cast.ArcDegrees);
-    DragonFX->SetVariableFloat(TEXT("User.Strength"),1.f);
+    DragonFX->SetVariableFloat(TEXT("User.Strength"),State.Cast.bDragonFocusedCore?1.12f:1.f);
     DragonFX->SetVariableFloat(TEXT("User.EmissionScale"),1.f);
     DragonFX->SetVariablePosition(TEXT("User.Origin"),Origin);
     DragonFX->SetVariableVec3(TEXT("User.Forward"),Rotation.GetForwardVector());
@@ -343,7 +357,7 @@ void UFPSFireMagicComponent::PresentDragonBreath()
     DragonFX->SetPaused(false);
 }
 
-void UFPSFireMagicComponent::DragonBreathHit()
+void UFPSFireMagicComponent::DragonBreathHit(double EvalAge)
 {
     auto* Pawn=Cast<APawn>(GetOwner());
     auto* Profile=NetCast::AuthorityModel(Pawn,GetWorld()->GetGameInstance());
@@ -356,26 +370,91 @@ void UFPSFireMagicComponent::DragonBreathHit()
     GetWorld()->OverlapMultiByObjectType(Overlaps,Origin,FQuat::Identity,Objects,FCollisionShape::MakeSphere(C.Radius+100),Query);
     TSet<AActor*> Seen;int32 Hits=0;
     const float Slope=FMath::Tan(FMath::DegreesToRadians(C.ArcDegrees*.5f));
+    if(EvalAge-DragonWindowStartAge>=.5){DragonWindowHits.Reset();DragonWindowStartAge=EvalAge;}
     for(const auto& Overlap:Overlaps)
     {
         AActor* Target=Overlap.GetActor();if(!IsValid(Target)||Target==Pawn||Seen.Contains(Target))continue;Seen.Add(Target);
-        const auto* Combat=Target->FindComponentByClass<UMonsterCombatComponent>();
+        auto* Combat=Target->FindComponentByClass<UMonsterCombatComponent>();
         if(UnknownSpell::IsCaster(Pawn)?!UnknownSpell::IsTarget(Pawn,Target):(!Combat||Combat->IsDead()||RangedAttackQuery::IsFriendlyUnit(Pawn,Target)))continue;
         MagicOcclusion::FBodySamples Samples;MagicOcclusion::BodySamples(Target,Origin,Samples);
         bool Exposed=false;
+        float BestCoreAngleDeg=180.f;
         for(const FVector& Point:Samples)
         {
             const FVector Local=Rotation.UnrotateVector(Point-Origin);
             if(Local.X<0||Local.X*Local.X+Local.Y*Local.Y>FMath::Square(C.Radius)||
                 FMath::Abs(Local.Y)>Local.X*Slope||FMath::Abs(Local.Z)>80.f+Local.X*.28f)continue;
-            FHitResult Block;if(!FireMagic::TraceSurface(Pawn,Origin,Point,Block,true)){Exposed=true;break;}
+            FHitResult Block;if(!FireMagic::TraceSurface(Pawn,Origin,Point,Block,true))
+            {
+                Exposed=true;
+                const float SampleAngleDeg=FMath::RadiansToDegrees(FMath::Atan2(FMath::Abs(Local.Y),FMath::Max(1.f,float(Local.X))));
+                BestCoreAngleDeg=FMath::Min(BestCoreAngleDeg,SampleAngleDeg);
+                if(!C.bDragonFocusedCore||BestCoreAngleDeg<=C.DragonCoreHalfAngleDeg)break;
+            }
         }
         if(!Exposed)continue;
+        const bool bInCore=C.bDragonFocusedCore&&BestCoreAngleDeg<=C.DragonCoreHalfAngleDeg;
+        if(C.bDragonFocusedCore)
+        {
+            if(const FDragonTargetHeat* Existing=DragonTargetHeats.Find(Target);Existing&&Existing->HitCount>0)
+            {
+                const float Interval=bInCore?C.DragonCoreTickSeconds:C.TickSeconds;
+                if(EvalAge+UE_KINDA_SMALL_NUMBER<Existing->LastHitAge+Interval)continue;
+            }
+        }
+        FDragonTargetHeat& Heat=DragonTargetHeats.FindOrAdd(Target);
+        if(Heat.RampStacks>0&&EvalAge-Heat.LastHitAge>C.DragonRampDecaySeconds)Heat.RampStacks=0;
+
+        float DamageScale=1.f+Heat.RampStacks*C.DragonRampPerStack;
+        if(bInCore)DamageScale*=(1.f+C.DragonCoreDamageBonus);
+        const float HitDamage=FMath::FloorToFloat(C.Damage*DamageScale);
+
+        FFireMagicCast HitCast=C;
+        const int32 NextHitCount=Heat.HitCount+1;
+        const bool bMelted=C.DragonMeltTriggerHits>0&&NextHitCount>=C.DragonMeltTriggerHits;
+        if(bMelted&&C.DragonMeltCritBonus>0.f)HitCast.CriticalChance+=C.DragonMeltCritBonus;
+        if(bInCore&&C.DragonCoreMagicPen>0.f)HitCast.MagicPenetration=FMath::Clamp(HitCast.MagicPenetration+C.DragonCoreMagicPen,0.f,.95f);
+
         const int32 Before=DragonRewards.Hits;
-        Profile->ApplyFireMagicHit(Pawn,Target,C,C.Damage,DragonRewards);
-        Hits+=DragonRewards.Hits-Before;
+        Profile->ApplyFireMagicHit(Pawn,Target,HitCast,HitDamage,DragonRewards,C.DragonTickToughness);
+        const int32 DeltaHits=DragonRewards.Hits-Before;
+        if(DeltaHits>0)
+        {
+            Hits+=DeltaHits;
+            Heat.HitCount=NextHitCount;
+            Heat.LastHitAge=EvalAge;
+            if(C.DragonRampMaxStacks>0)
+                Heat.RampStacks=FMath::Min(C.DragonRampMaxStacks,Heat.RampStacks+(bInCore?C.DragonCoreRampGain:1));
+            DragonWindowHits.Add(Target);
+
+            const bool bAlive=Combat?!Combat->IsDead():true;
+            if(bAlive)
+            {
+                auto* Status=UCombatStatusFormula::GetOrAdd(Target);
+                if(Status)
+                {
+                    if(C.BurnStacks>0&&C.BurnSeconds>0.f&&C.BurnMultiplier>0.f)
+                        Status->AddBurn(Pawn,C.MagicAttack,C.BurnStacks,C.BurnSeconds,C.BurnMultiplier,.5f);
+                    if(bMelted&&C.DragonMeltShredRatio>0.f&&C.DragonMeltShredSeconds>0.f)
+                        Status->AddMagicResistanceShred(C.DragonMeltShredRatio,C.DragonMeltShredSeconds);
+                    if(C.DragonSlowPercent>0.f&&C.DragonSlowSeconds>0.f)
+                        Status->AddSlow(C.DragonSlowSeconds,C.DragonSlowPercent);
+                }
+                if(C.DragonPushCM>0.f&&Combat&&(!Status||!Status->IsImmune())&&
+                    FVector::Dist2D(Origin,Target->GetActorLocation())<=C.DragonPushRangeCM)
+                {
+                    FVector PushDir=(Target->GetActorLocation()-Origin).GetSafeNormal2D();
+                    if(PushDir.IsNearlyZero())PushDir=Rotation.GetForwardVector().GetSafeNormal2D();
+                    const auto* TargetChar=Cast<ACharacter>(Target);
+                    const float Clearance=TargetChar&&TargetChar->GetCapsuleComponent()
+                        ?TargetChar->GetCapsuleComponent()->GetScaledCapsuleRadius()+20.f:60.f;
+                    const FVector Dest=Target->GetActorLocation()+PushDir*(C.DragonPushCM+Clearance+100.f);
+                    Combat->ReceiveFormationPull(Pawn,Dest,C.DragonPushCM);
+                }
+            }
+        }
     }
-    DragonRewards.bMultiHit|=Hits>=2;
+    DragonRewards.bMultiHit|=Hits>=2||DragonWindowHits.Num()>=2;
 }
 
 void UFPSFireMagicComponent::TickDragonBreath(float Delta)
@@ -421,8 +500,11 @@ void UFPSFireMagicComponent::TickDragonBreath(float Delta)
         }
     }
     if(Pawn->HasAuthority())
+    {
+        const float StepSeconds=C.bDragonFocusedCore?.05f:FMath::Max(.1f,C.TickSeconds);
         while(DragonNextDamage<C.Duration-UE_KINDA_SMALL_NUMBER&&DragonNextDamage<=Age)
-        {DragonBreathHit();DragonNextDamage+=C.TickSeconds;}
+        {DragonBreathHit(DragonNextDamage);DragonNextDamage+=StepSeconds;}
+    }
     if(Age>=C.Duration){StopDragonBreath(true);return;}
     if(Pawn->IsPlayerControlled()&&Pawn->IsLocallyControlled()&&Hands())Hands()->ContinueSpellRelease(this,.10f,false);
     FVector Origin;FQuat Rotation;DragonBreathFrame(Origin,Rotation);
@@ -441,7 +523,7 @@ void UFPSFireMagicComponent::TickDragonBreath(float Delta)
     DragonFX->SetVariableVec3(TEXT("User.Forward"),Rotation.GetForwardVector());
     DragonFX->SetVariableVec3(TEXT("User.Side"),Rotation.GetRightVector());
     DragonFX->SetVariableVec3(TEXT("User.Up"),Rotation.GetUpVector());
-    DragonFX->SetVariableFloat(TEXT("User.Strength"),1.f);
+    DragonFX->SetVariableFloat(TEXT("User.Strength"),C.bDragonFocusedCore?1.12f:1.f);
     DragonFX->SetVariableFloat(TEXT("User.EmissionScale"),FMath::Min(FMath::Clamp(float(Age)/.08f,0.f,1.f),FMath::Clamp(float(C.Duration-Age)/.12f,0.f,1.f)));
     DragonProbeClock-=Delta;
     if(DragonProbeClock<=0)
@@ -473,15 +555,33 @@ void UFPSFireMagicComponent::StopDragonBreath(bool bTrain)
 {
     const auto* Pawn=Cast<APawn>(GetOwner());
     auto& State=Pawn&&!Pawn->HasAuthority()&&Pawn->IsLocallyControlled()?DragonPrediction:DragonState;
-    const bool WasActive=State.bActive;State.bActive=false;PresentDragonBreath();
+    const bool WasActive=State.bActive;
+    const FFireMagicCast StoppedCast=State.Cast;
+    const double StoppedStartedAt=State.StartedAt;
+    State.bActive=false;PresentDragonBreath();
     if(!WasActive)return;
     if(GetOwner()->HasAuthority())
     {
         GetOwner()->ForceNetUpdate();
-        if(const auto* HP=GetOwner()->FindComponentByClass<UFPSCombatHealthComponent>();HP&&HP->IsDead())bTrain=false;
-        if(bTrain)if(auto* M=DragonRewardModel.Get())M->FinishFireMagicCast(TEXT("dragonBreath"),DragonRewards);
+        const auto* HP=GetOwner()->FindComponentByClass<UFPSCombatHealthComponent>();
+        const bool bDead=HP&&HP->IsDead();
+        if(bDead)bTrain=false;
+        if(auto* M=DragonRewardModel.Get())
+        {
+            if(!bDead&&StoppedCast.Duration>.1f&&StoppedCast.DragonEarlyStopMaxRefund>0.f)
+            {
+                const float Elapsed=FMath::Max(0.f,float(DragonClock(GetWorld())-StoppedStartedAt));
+                const float RemainingRatio=FMath::Clamp((StoppedCast.Duration-Elapsed)/StoppedCast.Duration,0.f,1.f);
+                if(RemainingRatio>.05f)
+                    M->ApplyDragonBreathCooldownRefund(StoppedCast.Cooldown*RemainingRatio*StoppedCast.DragonEarlyStopMaxRefund);
+            }
+            if(bTrain)M->FinishFireMagicCast(TEXT("dragonBreath"),DragonRewards);
+        }
     }
     DragonRewards=FFireMagicRewards();
+    DragonTargetHeats.Reset();
+    DragonWindowHits.Reset();
+    DragonWindowStartAge=0.;
     DragonRewardModel.Reset();
 }
 

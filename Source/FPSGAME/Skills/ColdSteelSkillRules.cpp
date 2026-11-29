@@ -51,6 +51,7 @@ FColdSteelSkillDefinition ColdSteelSkills::LoadDefinition(FName Id)
     if(Id==TEXT("pistolMastery")){D.Name=TEXT("手枪精通");D.Description=TEXT("精通手枪的快速射击，在移动中也能精准命中。");D.Icon=TEXT("Skills/pistol_mastery_cold_steel.png");}
     if(Id==TEXT("criticalStrike")){D.Name=TEXT("暴击");D.Description=TEXT("精通暴击之道，每次暴击都能造成更致命的打击。");D.Icon=TEXT("Skills/critical_strike_cold_steel.png");}
     if(Id==TEXT("fireball")){D.Name=TEXT("火球");D.Description=TEXT("按绑定键凝聚火球，再次按键朝准星发射。直击要害必定暴击，普通直击与爆炸波及目标各自随机判定暴击。");D.Icon=TEXT("Skills/fireball_ember_red.png");D.KillExperience=24;}
+    if(Id==TEXT("fireTornado")){D.Name=TEXT("火龙卷");D.Description=TEXT("仅装备法杖时可施放的中级火焰魔法。按绑定键在杖尖凝聚悬浮的旋转火旋风（最长 30 秒），再次点按或持法杖左键长按预览直线推进走廊，松手沿地面向前方直线放出火焰龙卷风。");D.Icon=TEXT("Skills/fire_tornado_cold_steel.png");D.ExperiencePerLevel=100;}
     if(Id==TEXT("quickCombat")){D.Name=TEXT("快速进战");D.Description=TEXT("按 F 以当前武器快速打击前方单个目标，造成少量伤害并击退，不附加眩晕。完整动作结束即可再次使用；技能成长降低体力消耗。快捷栏倒计时显示本次武器动作的剩余时间。");D.Icon=TEXT("Skills/quick_combat_placeholder.png");}
     if(Id==TEXT("runeBlades")){D.Name=TEXT("环绕飞剑");D.Description=TEXT("持符文长剑时按 G 唤出 4 把环绕身体的蓝色能量剑，最长驻留 30 秒；期间每按一次 G 随机发射一把朝向准星，命中造成（武器攻击＋魔法攻击）×1.2 的魔法伤害。全部发射或超时后进入 15 秒冷却。普通飞剑击杀减少魔法冷却 0.5 秒；装配金色符文后每枚有效命中减少魔法冷却 1 秒，击杀不重复结算。不影响武技及飞剑自身冷却。");D.Icon=TEXT("Skills/rune_orb_blades_cold_steel.png");}
     FString Json; TSharedPtr<FJsonObject> Root;
@@ -229,6 +230,34 @@ FColdSteelSkillDefinition ColdSteelSkills::LoadDefinition(FName Id)
         F.MultiHitExperience=FMath::Clamp(int32(Num(TEXT("multiHitExperience"),20)),0,10000);
         F.MultiKillExperience=FMath::Clamp(int32(Num(TEXT("multiKillExperience"),20)),0,10000);
     }
+    if(Id==TEXT("fireTornado"))
+    {
+        auto& F=D.FireTornado;
+        O->TryGetBoolField(TEXT("requiresStaff"),F.bRequiresStaff);
+        F.DamageBase=Num(TEXT("damageBase"),F.DamageBase);F.DamagePerLevel=Num(TEXT("damagePerLevel"),F.DamagePerLevel);
+        F.MagicBase=Num(TEXT("magicBase"),F.MagicBase);F.MagicPerLevel=Num(TEXT("magicPerLevel"),F.MagicPerLevel);
+        F.RadiusBaseCM=FMath::Clamp(float(Num(TEXT("radiusBaseCM"),F.RadiusBaseCM)),60.f,1000.f);
+        F.RadiusMaxCM=FMath::Clamp(float(Num(TEXT("radiusMaxCM"),F.RadiusMaxCM)),F.RadiusBaseCM,1200.f);
+        F.HeightBaseCM=FMath::Clamp(float(Num(TEXT("heightBaseCM"),F.HeightBaseCM)),150.f,2000.f);
+        F.HeightMaxCM=FMath::Clamp(float(Num(TEXT("heightMaxCM"),F.HeightMaxCM)),F.HeightBaseCM,2500.f);
+        F.DistanceBaseCM=FMath::Clamp(float(Num(TEXT("distanceBaseCM"),F.DistanceBaseCM)),300.f,5000.f);
+        F.DistanceMaxCM=FMath::Clamp(float(Num(TEXT("distanceMaxCM"),F.DistanceMaxCM)),F.DistanceBaseCM,6000.f);
+        F.MoveSpeedCM=FMath::Clamp(float(Num(TEXT("moveSpeedCM"),F.MoveSpeedCM)),100.f,2500.f);
+        F.TickSeconds=FMath::Clamp(float(Num(TEXT("tickSeconds"),F.TickSeconds)),.15f,2.f);
+        F.ManaBase=FMath::Max(0.f,float(Num(TEXT("manaBase"),F.ManaBase)));F.ManaGrowth=FMath::Max(0.f,float(Num(TEXT("manaGrowth"),F.ManaGrowth)));
+        F.Cooldown=FMath::Clamp(float(Num(TEXT("cooldown"),F.Cooldown)),1.f,300.f);
+        F.CooldownReduction=FMath::Clamp(float(Num(TEXT("cooldownReduction"),F.CooldownReduction)),0.f,F.Cooldown-1.f);
+        F.HoverDuration=FMath::Clamp(float(Num(TEXT("hoverDuration"),F.HoverDuration)),1.f,120.f);
+        F.BurnStacks=FMath::Clamp(int32(Num(TEXT("burnStacks"),F.BurnStacks)),0,20);
+        F.BurnSeconds=FMath::Clamp(float(Num(TEXT("burnSeconds"),F.BurnSeconds)),.5f,20.f);
+        F.BurnMultiplier=FMath::Clamp(float(Num(TEXT("burnMultiplier"),F.BurnMultiplier)),0.f,5.f);
+        F.PullStrengthCM=FMath::Clamp(float(Num(TEXT("pullStrengthCM"),F.PullStrengthCM)),0.f,400.f);
+        F.MaxActive=FMath::Clamp(int32(Num(TEXT("maxActive"),F.MaxActive)),1,10);
+        F.HitExperience=FMath::Clamp(int32(Num(TEXT("hitExperience"),F.HitExperience)),0,10000);
+        F.KillExperience=FMath::Clamp(int32(Num(TEXT("killExperience"),F.KillExperience)),0,10000);
+        F.MultiHitExperience=FMath::Clamp(int32(Num(TEXT("multiHitExperience"),F.MultiHitExperience)),0,10000);
+        F.MultiKillExperience=FMath::Clamp(int32(Num(TEXT("multiKillExperience"),F.MultiKillExperience)),0,10000);
+    }
     if(Id==TEXT("iceSpike"))
     {
         auto& F=D.IceSpike;
@@ -252,7 +281,7 @@ FColdSteelSkillDefinition ColdSteelSkills::LoadDefinition(FName Id)
         F.MagicBase=Num(TEXT("magicBase"),.12);F.MagicPerLevel=Num(TEXT("magicPerLevel"),.02);
         F.IntelligenceBase=Num(TEXT("intelligenceBase"),.12);F.IntelligencePerLevel=Num(TEXT("intelligencePerLevel"),.02);
         F.RadiusXBase=Num(TEXT("radiusXBase"),200);F.RadiusXPerLevel=Num(TEXT("radiusXPerLevel"),8);
-        F.RadiusYBase=Num(TEXT("radiusYBase"),124);F.RadiusYPerLevel=Num(TEXT("radiusYPerLevel"),5);
+        F.RadiusYBase=Num(TEXT("radiusYBase"),200);F.RadiusYPerLevel=Num(TEXT("radiusYPerLevel"),8);
         F.ManaCost=Num(TEXT("manaCost"),150);F.Cooldown=Num(TEXT("cooldown"),40);F.CooldownReduction=Num(TEXT("cooldownReduction"),5);
         F.Duration=Num(TEXT("duration"),5);F.DurationGrowth=Num(TEXT("durationGrowth"),5);
         F.Range=Num(TEXT("maxRange"),650);F.UnitsToCM=Num(TEXT("unitsToCM"),1.5);

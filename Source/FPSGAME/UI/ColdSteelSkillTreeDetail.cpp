@@ -121,24 +121,132 @@ TSharedRef<SWidget> UColdSteelSkillTreeScreen::BuildSkillDetail()
         [Label(N->Tier == 0 ? TEXT("根基技能，默认习得，所有路线共用") : TEXT("初级技能，没有前置条件，是本系的起点"), 14, TextSecondary, false, true)]];
     for(const auto& R : N->Requires) Reqs->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[Requirement(R, false)];
     const TSharedRef<SWidget> ReqSection = Section(TEXT("解锁条件"), FString::Printf(TEXT("%d / %d"), Met, N->Requires.Num()), Reqs);
-    // specialization entry
+    // specialization entry (golden pulsing highlight card whenever free specialization points are available)
     TSharedPtr<SWidget> SpecSection;
     if(const FSpec* Spec = FindSpec(Selected))
     {
         FString Rows; for(const auto& R : Spec->Rows) Rows += (Rows.IsEmpty() ? TEXT("") : TEXT(" / ")) + R.Name;
         const FName Id = Selected;
-        auto SpecBox = SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight()[
-            SNew(SButton).ButtonStyle(&TreeStyle.Muted).IsEnabled(bLearned).ContentPadding(FMargin(12, 10)).OnClicked_Lambda([this, Id] { OpenSpec(Id); return FReply::Handled(); })
-            [SNew(SHorizontalBox)
-                + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 12, 0)
-                    [SNew(STextBlock).Text(FText::AsNumber(Model->SpecPointsFree(Id))).Font(NumberFont(20 * .75f, true)).ColorAndOpacity(HUDGoldLight)]
-                + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[SNew(SVerticalBox)
-                    + SVerticalBox::Slot().AutoHeight()[Label(FString::Printf(TEXT("打开%s专精"), *D.Name), 14, TextPrimary, true)]
-                    + SVerticalBox::Slot().AutoHeight()[Label(FString::Printf(TEXT("可用点数 · 已投入 %d / 获得 %d · %s"), SpecPointsSpent(P, Id), SpecPointsEarned(P, Id), *Rows), 12, TextTertiary, false, true)]]
-                + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(TEXT("›"), 22, HUDGold)]]];
+        const int32 FreePts = Model->SpecPointsFree(Id);
+        const bool bPulseGold = bLearned && FreePts > 0;
+        TSharedPtr<SWidget> SpecEntryButton;
+        if(bPulseGold)
+        {
+            auto Pulse = [this]() -> float { return .5f + .5f * FMath::Sin(SpecPulseTime * 3.4f); };
+            SpecEntryButton = SNew(SOverlay)
+                + SOverlay::Slot().Padding(FMargin(-3.f))
+                [
+                    SNew(SBorder)
+                    .BorderImage(&SpecGlowBrush)
+                    .BorderBackgroundColor_Lambda([Pulse]() {
+                        const float T = Pulse();
+                        return FSlateColor(FLinearColor(HUDGoldLight.R, HUDGoldLight.G, HUDGoldLight.B, .10f + .26f * T));
+                    })
+                ]
+                + SOverlay::Slot()
+                [
+                    SNew(SBorder)
+                    .BorderImage(&SpecFrameBrush)
+                    .Padding(FMargin(1.5f))
+                    .BorderBackgroundColor_Lambda([Pulse]() {
+                        const float T = Pulse();
+                        FLinearColor C = FMath::Lerp(HUDGold, HUDGoldLight, T);
+                        C.A = .68f + .32f * T;
+                        return FSlateColor(C);
+                    })
+                    [
+                        SNew(SBorder)
+                        .BorderImage(&SpecFillBrush)
+                        .Padding(0)
+                        .BorderBackgroundColor_Lambda([Pulse]() {
+                            const float T = Pulse();
+                            return FSlateColor(FLinearColor(.17f + .11f * T, .13f + .085f * T, .05f + .035f * T, .96f));
+                        })
+                        [
+                            SNew(SButton)
+                            .ButtonStyle(&TreeStyle.Quiet)
+                            .ContentPadding(FMargin(12, 10))
+                            .OnClicked_Lambda([this, Id] { OpenSpec(Id); return FReply::Handled(); })
+                            [
+                                SNew(SHorizontalBox)
+                                + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 12, 0)
+                                [
+                                    SNew(SBorder)
+                                    .BorderImage(&SpecBadgeBrush)
+                                    .Padding(FMargin(10, 4))
+                                    .BorderBackgroundColor_Lambda([Pulse]() {
+                                        return FSlateColor(FMath::Lerp(HUDGold, HUDGoldLight, Pulse()));
+                                    })
+                                    [
+                                        SNew(STextBlock)
+                                        .Text(FText::AsNumber(FreePts))
+                                        .Font(NumberFont(20 * .75f, true))
+                                        .ColorAndOpacity(Gray(18))
+                                    ]
+                                ]
+                                + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
+                                [
+                                    SNew(SVerticalBox)
+                                    + SVerticalBox::Slot().AutoHeight()
+                                    [
+                                        SNew(SHorizontalBox)
+                                        + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+                                        [
+                                            SNew(STextBlock)
+                                            .Text(FText::FromString(FString::Printf(TEXT("打开%s专精"), *D.Name)))
+                                            .Font(TextFont(14 * .75f, true))
+                                            .ColorAndOpacity_Lambda([Pulse]() {
+                                                return FSlateColor(FMath::Lerp(HUDGoldLight, FLinearColor::White, Pulse() * .45f));
+                                            })
+                                        ]
+                                        + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8, 0, 0, 0)
+                                        [
+                                            SNew(SBorder)
+                                            .BorderImage(&SpecBadgeBrush)
+                                            .Padding(FMargin(6, 1))
+                                            .BorderBackgroundColor_Lambda([Pulse]() {
+                                                const float T = Pulse();
+                                                return FSlateColor(FLinearColor(HUDGoldLight.R, HUDGoldLight.G, HUDGoldLight.B, .18f + .20f * T));
+                                            })
+                                            [
+                                                Label(TEXT("可分配"), 11, HUDGoldLight, true)
+                                            ]
+                                        ]
+                                    ]
+                                    + SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 0)
+                                    [
+                                        Label(FString::Printf(TEXT("可用 %d 点 · 已投入 %d / 获得 %d · %s"), FreePts, SpecPointsSpent(P, Id), SpecPointsEarned(P, Id), *Rows), 12, TextSecondary, false, true)
+                                    ]
+                                ]
+                                + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+                                [
+                                    SNew(STextBlock)
+                                    .Text(FText::FromString(TEXT("›")))
+                                    .Font(TextFont(24 * .75f, true))
+                                    .ColorAndOpacity_Lambda([Pulse]() {
+                                        return FSlateColor(FMath::Lerp(HUDGold, HUDGoldLight, Pulse()));
+                                    })
+                                ]
+                            ]
+                        ]
+                    ]
+                ];
+        }
+        else
+        {
+            SpecEntryButton = SNew(SButton).ButtonStyle(&TreeStyle.Muted).IsEnabled(bLearned).ContentPadding(FMargin(12, 10)).OnClicked_Lambda([this, Id] { OpenSpec(Id); return FReply::Handled(); })
+                [SNew(SHorizontalBox)
+                    + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 12, 0)
+                        [SNew(STextBlock).Text(FText::AsNumber(FreePts)).Font(NumberFont(20 * .75f, true)).ColorAndOpacity(HUDGoldLight)]
+                    + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[SNew(SVerticalBox)
+                        + SVerticalBox::Slot().AutoHeight()[Label(FString::Printf(TEXT("打开%s专精"), *D.Name), 14, TextPrimary, true)]
+                        + SVerticalBox::Slot().AutoHeight()[Label(FString::Printf(TEXT("可用点数 · 已投入 %d / 获得 %d · %s"), SpecPointsSpent(P, Id), SpecPointsEarned(P, Id), *Rows), 12, TextTertiary, false, true)]]
+                    + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(TEXT("›"), 22, HUDGold)]];
+        }
+        auto SpecBox = SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight()[SpecEntryButton.ToSharedRef()];
         if(Selected == TEXT("elementalArrow"))
             SpecBox->AddSlot().AutoHeight().Padding(0, 10, 0, 0)[Label(TEXT("火焰元素箭另按 50% 继承火球专精的爆破与灼烧效果。"), 12, TextTertiary, false, true)];
-        SpecSection = Section(TEXT("专精"), TEXT("每级 1 点"), SpecBox);
+        SpecSection = Section(TEXT("专精"), bPulseGold ? FString::Printf(TEXT("可用 %d 点"), FreePts) : FString(TEXT("每级 1 点")), SpecBox);
     }
     // follow-up skills
     auto Kids = SNew(SVerticalBox); int32 KidCount = 0;
@@ -239,9 +347,13 @@ TSharedRef<SWidget> UColdSteelSkillTreeScreen::BuildSpecDetail()
     FString Reason; const bool bCan = Model->CanInvestSpec(SpecSkill, SpecNode, &Reason);
     const FLinearColor Tone = ToneColor(N->Tone);
     auto Body = SNew(SVerticalBox);
+    const FSlateBrush* SpecIcon = N->Icon.IsEmpty() ? nullptr : Icon(N->Icon);
+    TSharedRef<SWidget> SpecThumb = SpecIcon
+        ? StaticCastSharedRef<SWidget>(SNew(SImage).Image(SpecIcon).ColorAndOpacity(Rank > 0 || bCan ? FLinearColor::White : FLinearColor(.45f, .45f, .45f)))
+        : StaticCastSharedRef<SWidget>(SNew(SBorder).BorderImage(&TreeStyle.GlyphBrush).HAlign(HAlign_Center).VAlign(VAlign_Center)
+            [SNew(STextBlock).Text(FText::FromString(N->Name.Left(1))).Font(TextFont(38 * .75f, true)).ColorAndOpacity(Rank > 0 || bCan ? Tone : Gray(120))]);
     Body->AddSlot().AutoHeight().Padding(0, 0, 0, 22)[SNew(SHorizontalBox)
-        + SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 14, 0)[SNew(SBox).WidthOverride(84).HeightOverride(84)[SNew(SBorder).BorderImage(&TreeStyle.GlyphBrush).HAlign(HAlign_Center).VAlign(VAlign_Center)
-            [SNew(STextBlock).Text(FText::FromString(N->Name.Left(1))).Font(TextFont(38 * .75f, true)).ColorAndOpacity(Rank > 0 || bCan ? Tone : Gray(120))]]]
+        + SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 14, 0)[SNew(SBox).WidthOverride(84).HeightOverride(84)[SpecThumb]]
         + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[SNew(SVerticalBox)
             + SVerticalBox::Slot().AutoHeight()[Label(FString::Printf(TEXT("%s专精 · %s · %s"), *SkillName(SpecSkill), Row ? *Row->Name : TEXT(""), Spec->Columns.IsValidIndex(N->Column) ? *Spec->Columns[N->Column] : TEXT("")), 12, HUDGold)]
             + SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 6)[Label(N->Name, 20, TextPrimary, true)]
@@ -287,10 +399,41 @@ TSharedRef<SWidget> UColdSteelSkillTreeScreen::BuildSpecPreview()
     if(SpecSkill == TEXT("fireball"))
     {
         const auto Base = Model->FireballStats(-1, false), Now = Model->FireballStats();
+        const int32 QuakeRank = Model->SpecRank(TEXT("fireball"), TEXT("quake"));
+        const int32 WildfireRank = Model->SpecRank(TEXT("fireball"), TEXT("wildfire"));
+        const auto* Spec = FindSpec(TEXT("fireball"));
+        const auto* QuakeNode = Spec ? Spec->Find(TEXT("quake")) : nullptr;
+        const auto* WildfireNode = Spec ? Spec->Find(TEXT("wildfire")) : nullptr;
+        const int32 QuakePct = QuakeRank > 0
+            ? FMath::RoundToInt((QuakeNode ? QuakeNode->Param(TEXT("baseDamagePercent"), 10.f) : 10.f) + Model->SpecStat(TEXT("fireball"), TEXT("aftershockDamagePercent")))
+            : 0;
+        const float WildfireMeters = WildfireRank >= 2
+            ? (WildfireNode ? WildfireNode->Param(TEXT("radiusRank2Meters"), 5.5f) : 5.5f)
+            : (WildfireNode ? WildfireNode->Param(TEXT("radiusRank1Meters"), 4.f) : 4.f);
+        const int32 WildfireStacks = WildfireRank >= 2
+            ? FMath::RoundToInt(WildfireNode ? WildfireNode->Param(TEXT("stacksRank2"), 2.f) : 2.f)
+            : FMath::RoundToInt(WildfireNode ? WildfireNode->Param(TEXT("stacksRank1"), 1.f) : 1.f);
+        const int32 WildfireSplashPct = WildfireRank >= 2
+            ? FMath::RoundToInt(WildfireNode ? WildfireNode->Param(TEXT("splashPercentRank2"), 45.f) : 45.f)
+            : FMath::RoundToInt(WildfireNode ? WildfireNode->Param(TEXT("splashPercentRank1"), 25.f) : 25.f);
+
         Rows.Add({ TEXT("爆炸半径"), Num(Base.Radius / 100, TEXT("m")), Num(Now.Radius / 100, TEXT("m")), Now.Radius > Base.Radius + .5f });
+        Rows.Add({ TEXT("飞行速度"), Num(Base.Speed / 100, TEXT("m/s")), Num(Now.Speed / 100, TEXT("m/s")), Now.Speed > Base.Speed + .5f });
         Rows.Add({ TEXT("最大射程"), Num(Base.Range / 100, TEXT("m")), Num(Now.Range / 100, TEXT("m")), Now.Range > Base.Range + .5f });
         Rows.Add({ TEXT("下坠开始时间"), TEXT("0 s"), Num(Now.DropDelay, TEXT("s")), Now.DropDelay > 0 });
-        Rows.Add({ TEXT("引燃灼烧"), TEXT("无"), Now.SpecBurnStacks ? FString::Printf(TEXT("%d 层 · %s s"), Now.SpecBurnStacks, *FString::SanitizeFloat(Now.SpecBurnSeconds, 0)) : FString(TEXT("无")), Now.SpecBurnStacks > 0 });
+        Rows.Add({ TEXT("引燃灼烧"), TEXT("无"), Now.SpecBurnStacks
+            ? FString::Printf(TEXT("%d 层 · %s s · %.2f×"), Now.SpecBurnStacks, *FString::SanitizeFloat(Now.SpecBurnSeconds, 0), Now.SpecBurnMultiplier)
+            : FString(TEXT("无")), Now.SpecBurnStacks > 0 });
+        Rows.Add({ TEXT("余震二段爆"), TEXT("无"), Now.AftershockDamage > 0.f
+            ? FString::Printf(TEXT("%s s 后 · %.0f（%d%%）"), *FString::SanitizeFloat(Now.AftershockDelay, 0), Now.AftershockDamage, QuakePct)
+            : FString(TEXT("无")), Now.AftershockDamage > 0.f });
+        Rows.Add({ TEXT("烈焰蔓延"), TEXT("无"), WildfireRank > 0
+            ? FString::Printf(TEXT("传染 %d 层 · %s m · %d%% 爆燃"), WildfireStacks, *FString::SanitizeFloat(WildfireMeters, 0), WildfireSplashPct)
+            : FString(TEXT("无")), WildfireRank > 0 });
+        Rows.Add({ TEXT("核心 · 熔核火球"), TEXT("未激活"), Now.bMoltenCoreEnabled
+            ? FString::Printf(TEXT("悬浮 %s s 过载 · 伤 +%.0f%% / 半径 +%.0f%%"),
+                *FString::SanitizeFloat(Now.MoltenChargeSeconds, 0), Now.MoltenDamageBonus * 100.f, Now.MoltenRadiusBonus * 100.f)
+            : FString(TEXT("未激活")), Now.bMoltenCoreEnabled });
     }
     else if(SpecSkill == TEXT("elementalArrow"))
     {
@@ -307,6 +450,212 @@ TSharedRef<SWidget> UColdSteelSkillTreeScreen::BuildSpecPreview()
         Rows.Add({ TEXT("继承火球 · 火焰箭爆炸半径"), TEXT("+0%"), FString::Printf(TEXT("+%s%%"), *FString::SanitizeFloat(Inherit, 0)), Inherit > 0 });
         const int32 Stacks = FMath::RoundToInt(Model->SpecStat(TEXT("fireball"), TEXT("burnStacks")));
         Rows.Add({ TEXT("继承火球 · 火焰箭灼烧"), TEXT("无"), Stacks ? FString::Printf(TEXT("%d 层 · 伤害倍率减半"), Stacks) : FString(TEXT("无")), Stacks > 0 });
+    }
+    else if(SpecSkill == TEXT("fireTornado"))
+    {
+        const auto Base = Model->FireTornadoStats(-1, false), Now = Model->FireTornadoStats();
+        Rows.Add({ TEXT("每跳灼烧"), TEXT("无"), Now.BurnStacks > 0
+            ? FString::Printf(TEXT("%d 层 · %s s · %.2f×"), Now.BurnStacks, *FString::SanitizeFloat(FMath::RoundToFloat(Now.BurnSeconds * 100.f) / 100.f, 0), Now.BurnMultiplier)
+            : FString(TEXT("无")), Now.BurnStacks > 0 });
+        Rows.Add({ TEXT("风压减速"), TEXT("无"), Now.SlowPercent > 0.f
+            ? FString::Printf(TEXT("%.0f%% · %s s"), Now.SlowPercent * 100.f, *FString::SanitizeFloat(Now.SlowSeconds, 0))
+            : FString(TEXT("无")), Now.SlowPercent > 0.f });
+        Rows.Add({ TEXT("向心牵引（普通 / 破韧）"), TEXT("无"), Now.PullStrengthCM > 0.f
+            ? Num(Now.PullStrengthCM / 100.f, TEXT("m"))
+            : FString(TEXT("无")), Now.PullStrengthCM > 0.f });
+        Rows.Add({ TEXT("推进速度 / 持续"),
+            FString::Printf(TEXT("%.1f m/s / %.1f s"), Base.MoveSpeed / 100.f, Base.Duration),
+            FString::Printf(TEXT("%.1f m/s / %.1f s"), Now.MoveSpeed / 100.f, Now.Duration),
+            Now.Duration > Base.Duration + .05f });
+        Rows.Add({ TEXT("终点爆燃伤害"), TEXT("无"), Now.EndBlastDamage > 0.f
+            ? FString::Printf(TEXT("%.0f"), Now.EndBlastDamage)
+            : FString(TEXT("无")), Now.EndBlastDamage > 0.f });
+        Rows.Add({ TEXT("终点爆燃半径"), TEXT("无"), Now.EndBlastRadius > 0.f
+            ? Num(Now.EndBlastRadius / 100.f, TEXT("m"))
+            : FString(TEXT("无")), Now.EndBlastRadius > 0.f });
+        Rows.Add({ TEXT("终点震荡眩晕"), TEXT("无"), Now.EndBlastStunSeconds > 0.f
+            ? FString::Printf(TEXT("%s s · 削韧 %.0f"), *FString::SanitizeFloat(Now.EndBlastStunSeconds, 0), Now.EndBlastToughness)
+            : FString(TEXT("无")), Now.EndBlastStunSeconds > 0.f });
+        Rows.Add({ TEXT("核心 · 炼狱焚爆"), TEXT("未激活"), Now.bInfernoCore
+            ? FString::Printf(TEXT("引爆灼烧 +%.2f×/层（上限 %d 层）"), Now.BurnDetonateMagic, Now.BurnDetonateCap)
+            : FString(TEXT("未激活")), Now.bInfernoCore });
+    }
+    else if(SpecSkill == TEXT("meteor"))
+    {
+        const auto Base = Model->FireMagicStats(TEXT("meteor"), -1, false), Now = Model->FireMagicStats(TEXT("meteor"), -1, true);
+        Rows.Add({ TEXT("撞击半径 / 边缘下限"),
+            FString::Printf(TEXT("%.2f m · %.0f%%"), Base.Radius / 100.f, Base.ImpactEdgeMinRatio * 100.f),
+            FString::Printf(TEXT("%.2f m · %.0f%%"), Now.Radius / 100.f, Now.ImpactEdgeMinRatio * 100.f),
+            Now.Radius > Base.Radius + .5f || Now.ImpactEdgeMinRatio > Base.ImpactEdgeMinRatio + .01f });
+        Rows.Add({ TEXT("重砸削韧 / 火焰易伤"), TEXT("无"), Now.ImpactToughness > 0.f || Now.FireVulnBonus > 0.f
+            ? FString::Printf(TEXT("+%.0f · +%.0f%% / %s s"), Now.ImpactToughness, Now.FireVulnBonus * 100.f, *FString::SanitizeFloat(Now.FireVulnSeconds, 0))
+            : FString(TEXT("无")), Now.ImpactToughness > 0.f || Now.FireVulnBonus > 0.f });
+        Rows.Add({ TEXT("熔火持续 / 每跳伤害"),
+            FString::Printf(TEXT("%.1f s · %.0f"), Base.Duration, Base.AuraDamage),
+            FString::Printf(TEXT("%.1f s · %.0f"), Now.Duration + (Now.bStarfallCore ? Now.StarfallExtendDuration : 0.f), Now.AuraDamage),
+            Now.Duration > Base.Duration + .05f || Now.AuraDamage > Base.AuraDamage + .5f || Now.bStarfallCore });
+        Rows.Add({ TEXT("熔火减速 / 叠灼"), TEXT("无"), Now.AuraSlowPercent > 0.f || Now.AuraBurnStacks > 0
+            ? FString::Printf(TEXT("%.0f%% · +%d 层 / %.2f×"), Now.AuraSlowPercent * 100.f, Now.AuraBurnStacks, Now.AuraBurnMultiplier)
+            : FString(TEXT("无")), Now.AuraSlowPercent > 0.f || Now.AuraBurnStacks > 0 });
+        Rows.Add({ TEXT("坠落耗时 / 施法距离"),
+            FString::Printf(TEXT("%.2f s · %.1f m"), Base.FallSeconds, Base.Range / 100.f),
+            FString::Printf(TEXT("%.2f s · %.1f m"), Now.FallSeconds, Now.Range / 100.f),
+            Now.FallSeconds < Base.FallSeconds - .01f || Now.Range > Base.Range + .5f });
+        Rows.Add({ TEXT("命中回涌（上限 6 敌）"), TEXT("无"), Now.CooldownRefundPerHit > 0.f || Now.ManaRefundPerHit > 0.f
+            ? FString::Printf(TEXT("−%s s / +%s MP 每敌"), *FString::SanitizeFloat(Now.CooldownRefundPerHit, 0), *FString::SanitizeFloat(Now.ManaRefundPerHit, 0))
+            : FString(TEXT("无")), Now.CooldownRefundPerHit > 0.f || Now.ManaRefundPerHit > 0.f });
+        Rows.Add({ TEXT("核心 · 星陨连雨"), TEXT("未激活"), Now.bStarfallCore
+            ? FString::Printf(TEXT("%d 颗伴星 · %.0f%% 伤 / 续燃 +%s s"), Now.StarfallCount, Now.StarfallDamageRatio * 100.f, *FString::SanitizeFloat(Now.StarfallExtendDuration, 0))
+            : FString(TEXT("未激活")), Now.bStarfallCore });
+    }
+    else if(SpecSkill == TEXT("dragonBreath"))
+    {
+        const auto Base = Model->FireMagicStats(TEXT("dragonBreath"), -1, false), Now = Model->FireMagicStats(TEXT("dragonBreath"), -1, true);
+        Rows.Add({ TEXT("炽热升温 / 每跳灼烧"), TEXT("无"), Now.DragonRampMaxStacks > 0
+            ? FString::Printf(TEXT("+%.0f%%/层（上限 %d）· +%d 层 %.2f×"), Now.DragonRampPerStack * 100.f, Now.DragonRampMaxStacks, Now.BurnStacks, Now.BurnMultiplier)
+            : FString(TEXT("无")), Now.DragonRampMaxStacks > 0 });
+        Rows.Add({ TEXT("龙焰熔抗（≥3 跳）"), TEXT("无"), Now.DragonMeltTriggerHits > 0
+            ? FString::Printf(TEXT("−%.0f%% 魔抗 / +%.0f%% 暴击"), Now.DragonMeltShredRatio * 100.f, Now.DragonMeltCritBonus)
+            : FString(TEXT("无")), Now.DragonMeltTriggerHits > 0 });
+        Rows.Add({ TEXT("扇形角度 / 吐息半径"),
+            FString::Printf(TEXT("%.0f° · %.1f m"), Base.ArcDegrees, Base.Radius / 100.f),
+            FString::Printf(TEXT("%.0f° · %.1f m"), Now.ArcDegrees, Now.Radius / 100.f),
+            Now.ArcDegrees > Base.ArcDegrees + .5f || Now.Radius > Base.Radius + .5f });
+        Rows.Add({ TEXT("龙威热压（削韧 / 减速 / 近推）"), TEXT("无"), Now.DragonTickToughness > 0.f || Now.DragonSlowPercent > 0.f
+            ? FString::Printf(TEXT("%.0f · %.0f%% · %.2f m"), Now.DragonTickToughness, Now.DragonSlowPercent * 100.f, Now.DragonPushCM / 100.f)
+            : FString(TEXT("无")), Now.DragonTickToughness > 0.f || Now.DragonSlowPercent > 0.f });
+        Rows.Add({ TEXT("持续时长 / 魔力消耗"),
+            FString::Printf(TEXT("%.0f s · %.0f MP"), Base.Duration, Base.ManaCost),
+            FString::Printf(TEXT("%.0f s · %.0f MP"), Now.Duration, Now.ManaCost),
+            Now.Duration > Base.Duration + .05f || Now.ManaCost < Base.ManaCost - .5f });
+        Rows.Add({ TEXT("龙鳞护息（减伤 / 收息返 CD）"), TEXT("无"), Now.DragonDamageReduction > 0.f || Now.DragonEarlyStopMaxRefund > 0.f
+            ? FString::Printf(TEXT("−%.0f%% 承伤 · 轻硬直免疫 · 最高返 %.0f%%"), Now.DragonDamageReduction * 100.f, Now.DragonEarlyStopMaxRefund * 100.f)
+            : FString(TEXT("无")), Now.DragonDamageReduction > 0.f || Now.DragonEarlyStopMaxRefund > 0.f });
+        Rows.Add({ TEXT("核心 · 炽核贯息"), TEXT("未激活"), Now.bDragonFocusedCore
+            ? FString::Printf(TEXT("±%.0f° 核心 · %.2f s / +%.0f%% 伤 / %.0f%% 魔穿"), Now.DragonCoreHalfAngleDeg, Now.DragonCoreTickSeconds, Now.DragonCoreDamageBonus * 100.f, Now.DragonCoreMagicPen * 100.f)
+            : FString(TEXT("未激活")), Now.bDragonFocusedCore });
+    }
+    else if(SpecSkill == TEXT("iceSpike"))
+    {
+        const auto Base = Model->IceSpikeStats(-1, false), Now = Model->IceSpikeStats(-1, true);
+        Rows.Add({ TEXT("冰锥枚数 / 施法速度"),
+            FString::Printf(TEXT("%d 枚 · %.2f×"), Base.Count, Base.CastSpeed),
+            FString::Printf(TEXT("%d 枚 · %.2f×"), Now.Count, Now.CastSpeed),
+            Now.Count > Base.Count || Now.CastSpeed > Base.CastSpeed + .01f });
+        Rows.Add({ TEXT("弹速 / 射程 / 重力"),
+            FString::Printf(TEXT("%.0f m/s · %.0f m · %.0f"), Base.Speed / 100.f, Base.Range / 100.f, Base.Gravity),
+            FString::Printf(TEXT("%.0f m/s · %.0f m · %.0f"), Now.Speed / 100.f, Now.Range / 100.f, Now.Gravity),
+            Now.Speed > Base.Speed + 1.f || Now.Range > Base.Range + 1.f || Now.Gravity < Base.Gravity - 1.f });
+        Rows.Add({ TEXT("每锥附寒（层数 / 时长）"), TEXT("无"), Now.ChillStacks > 0
+            ? FString::Printf(TEXT("+%d 层 · %s s%s"), Now.ChillStacks, *FString::SanitizeFloat(Now.ChillDuration, 0), Now.bRefreshChillDuration ? TEXT(" 刷新") : TEXT(""))
+            : FString(TEXT("无")), Now.ChillStacks > 0 });
+        Rows.Add({ TEXT("脆冰增伤 / 冻结破抗溅射"), TEXT("无"), Now.BrittleBonusPerStack > 0.f
+            ? FString::Printf(TEXT("+%.1f%%/层 · 冻结穿 %.0f%% / 溅 %.0f%%"), Now.BrittleBonusPerStack * 100.f, Now.FrozenMagicPen * 100.f, Now.FrozenSplashRatio * 100.f)
+            : FString(TEXT("无")), Now.BrittleBonusPerStack > 0.f });
+        Rows.Add({ TEXT("活体穿透（名 / 保伤）"), TEXT("无"), Now.PierceCount > 0
+            ? FString::Printf(TEXT("穿透 %d 名 · 保留 %.0f%%"), Now.PierceCount, Now.PierceDamageRatio * 100.f)
+            : FString(TEXT("无")), Now.PierceCount > 0 });
+        Rows.Add({ TEXT("爆头精射（暴伤 / 削韧 / 回流）"), TEXT("无"), Now.HeadshotCritDamageBonus > 0.f
+            ? FString::Printf(TEXT("+%.0f%% · %.0f 削韧 · −%s s / +%.0f MP"), Now.HeadshotCritDamageBonus * 100.f, Now.HeadshotToughness, *FString::SanitizeFloat(Now.HeadshotCooldownRefund, 0), Now.HeadshotManaRefund)
+            : FString(TEXT("无")), Now.HeadshotCritDamageBonus > 0.f });
+        Rows.Add({ TEXT("核心 · 极冰贯星"), TEXT("未激活"), Now.bGlacialLanceCore
+            ? FString::Printf(TEXT("瞄准 %s s 合枪 · %.0f%% 总伤 / %.0f m/s / 爆头冻 %s s"), *FString::SanitizeFloat(Now.GlacialLanceChargeSeconds, 0), Now.GlacialLanceDamageMultiplier * 100.f, Now.GlacialLanceSpeed / 100.f, *FString::SanitizeFloat(Now.GlacialLanceHeadshotFreezeSeconds, 0))
+            : FString(TEXT("未激活")), Now.bGlacialLanceCore });
+    }
+    else if(SpecSkill == TEXT("iceWall"))
+    {
+        const auto Base = Model->IceWallStats(-1, false), Now = Model->IceWallStats(-1, true);
+        Rows.Add({ TEXT("砸击伤害 / 施法距离 / 削韧"),
+            FString::Printf(TEXT("%.0f · %.1f m · 0"), Base.Damage, Base.Range / 100.f),
+            FString::Printf(TEXT("%.0f · %.1f m · %.0f"), Now.Damage, Now.Range / 100.f, Now.SlamToughness),
+            Now.Damage > Base.Damage + .5f || Now.Range > Base.Range + .5f || Now.SlamToughness > 0.f });
+        Rows.Add({ TEXT("砸地寒震（扩域 / 眩晕 / 附寒）"), TEXT("无"), Now.SlamStunSeconds > 0.f
+            ? FString::Printf(TEXT("+%.1f m · %s s 晕 · +%d 层"), Now.SlamExtraRadiusCM / 100.f, *FString::SanitizeFloat(Now.SlamStunSeconds, 0), Now.SlamExtraChillStacks)
+            : FString(TEXT("无")), Now.SlamStunSeconds > 0.f });
+        Rows.Add({ TEXT("墙体生命 / 持续时长"),
+            FString::Printf(TEXT("%.0f · %.1f s"), Base.MaxHealth, Base.Duration),
+            FString::Printf(TEXT("%.0f · %.1f s"), Now.MaxHealth, Now.Duration),
+            Now.MaxHealth > Base.MaxHealth + .5f || Now.Duration > Base.Duration + .05f });
+        Rows.Add({ TEXT("荆棘霜壁（近战反伤 / 寒 / 削韧）"), TEXT("无"), Now.ThornDamageRatio > 0.f
+            ? FString::Printf(TEXT("%.0f%% · +%d 层 · %.0f 削韧"), Now.ThornDamageRatio * 100.f, Now.ThornChillStacks, Now.ThornToughness)
+            : FString(TEXT("无")), Now.ThornDamageRatio > 0.f });
+        Rows.Add({ TEXT("寒雾光环（半径 / 层数 / 时长）"),
+            FString::Printf(TEXT("%.2f m · %d 层 · %.1f s"), Base.ChillRadius / 100.f, Base.ChillStacks, Base.ChillDuration),
+            FString::Printf(TEXT("%.2f m · %d 层 · %.1f s"), Now.ChillRadius / 100.f, Now.ChillStacks, Now.ChillDuration),
+            Now.ChillRadius > Base.ChillRadius + .5f || Now.ChillStacks > Base.ChillStacks || Now.ChillDuration > Base.ChillDuration + .05f });
+        Rows.Add({ TEXT("冷却 / 冰堡庇护（2.5 m 内）"),
+            FString::Printf(TEXT("%.1f s · 无"), Base.Cooldown),
+            Now.CoverDamageReduction > 0.f
+                ? FString::Printf(TEXT("%.1f s · −%.0f%% 伤 / +%.0f MP/s"), Now.Cooldown, Now.CoverDamageReduction * 100.f, Now.CoverManaPerSecond)
+                : FString::Printf(TEXT("%.1f s · 无"), Now.Cooldown),
+            Now.Cooldown < Base.Cooldown - .05f || Now.CoverDamageReduction > 0.f });
+        Rows.Add({ TEXT("核心 · 崩冰爆裂"), TEXT("未激活"), Now.bShatterBastionCore
+            ? FString::Printf(TEXT("碎墙 %.0f m %.0f%%（自碎 %.0f m %.0f%% 冻结）"), Now.ShatterRadiusCM / 100.f, Now.ShatterDamageRatio * 100.f, Now.ShatterCasterRadiusCM / 100.f, Now.ShatterCasterDamageRatio * 100.f)
+            : FString(TEXT("未激活")), Now.bShatterBastionCore });
+    }
+    else if(SpecSkill == TEXT("blizzard"))
+    {
+        const auto Base = Model->BlizzardStats(-1, false), Now = Model->BlizzardStats(-1, true);
+        Rows.Add({ TEXT("每拍伤害 / 暴击率"),
+            FString::Printf(TEXT("%.0f · %.1f%%"), Base.Damage, Base.CriticalChance),
+            FString::Printf(TEXT("%.0f · %.1f%%"), Now.Damage, Now.CriticalChance),
+            Now.Damage > Base.Damage + .5f || Now.CriticalChance > Base.CriticalChance + .1f });
+        Rows.Add({ TEXT("圆形风暴半径 / 施法距离"),
+            FString::Printf(TEXT("%.2f m · %.1f m"), Base.RadiusX / 100.f, Base.Range / 100.f),
+            FString::Printf(TEXT("%.2f m · %.1f m"), Now.RadiusX / 100.f, Now.Range / 100.f),
+            Now.RadiusX > Base.RadiusX + .5f || Now.Range > Base.Range + .5f });
+        Rows.Add({ TEXT("每拍寒冷（层 / 时长 / 刷新）"),
+            FString::Printf(TEXT("%d 层 · %.1f s"), Base.ChillStacks, Base.ChillSeconds),
+            FString::Printf(TEXT("%d 层 · %.1f s%s"), Now.ChillStacks, Now.ChillSeconds, Now.bRefreshChillDuration ? TEXT(" · 刷新") : TEXT("")),
+            Now.ChillStacks > Base.ChillStacks || Now.ChillSeconds > Base.ChillSeconds + .05f || Now.bRefreshChillDuration });
+        Rows.Add({ TEXT("失温衰弱（≥6 寒 / 冻结）"), TEXT("无"), Now.HypothermiaMinChill > 0
+            ? FString::Printf(TEXT("%.0f 削韧 · 虚弱 · +%.0f%%（冻 +%.0f%%）"), Now.HypothermiaToughness, Now.HypothermiaDamageBonus * 100.f, Now.HypothermiaDamageBonus * Now.HypothermiaFrozenMultiplier * 100.f)
+            : FString(TEXT("无")), Now.HypothermiaMinChill > 0 });
+        Rows.Add({ TEXT("重雹爆裂（暴击 2.4 m 溅射）"), TEXT("无"), Now.HailBurstDamageRatio > 0.f
+            ? FString::Printf(TEXT("%.0f%% 单拍伤 · +%d 层寒"), Now.HailBurstDamageRatio * 100.f, Now.HailBurstChillStacks)
+            : FString(TEXT("无")), Now.HailBurstDamageRatio > 0.f });
+        Rows.Add({ TEXT("持续 / 蓝耗 / 冻杀回涌"),
+            FString::Printf(TEXT("%.1f s · %.0f MP"), Base.Duration, Base.ManaCost),
+            Now.RefluxMaxTriggers > 0
+                ? FString::Printf(TEXT("%.1f s · %.0f MP · −%s s / +%.0f MP"), Now.Duration, Now.ManaCost, *FString::SanitizeFloat(Now.RefluxCooldownSeconds, 0), Now.RefluxManaAmount)
+                : FString::Printf(TEXT("%.1f s · %.0f MP"), Now.Duration, Now.ManaCost),
+            Now.Duration > Base.Duration + .05f || Now.ManaCost < Base.ManaCost - .5f || Now.RefluxMaxTriggers > 0 });
+        Rows.Add({ TEXT("核心 · 风眼冰陨"), TEXT("未激活"), Now.bEyeOfStormCore
+            ? FString::Printf(TEXT("聚拢 · 每 %s s 冰柱 %.0f%%（冻 %.0f%%）+%.0f 削韧"), *FString::SanitizeFloat(Now.SpireIntervalSeconds, 0), Now.SpireDamageRatio * 100.f, Now.SpireFrozenDamageRatio * 100.f, Now.SpireToughness)
+            : FString(TEXT("未激活")), Now.bEyeOfStormCore });
+    }
+    else if(SpecSkill == TEXT("absoluteZero"))
+    {
+        const auto Base = Model->AbsoluteZeroStats(-1, false), Now = Model->AbsoluteZeroStats(-1, true);
+        Rows.Add({ TEXT("寒冷增伤 / 封顶 / 叠寒"),
+            FString::Printf(TEXT("+%.1f%% · %.0f%% · +%d/%d"), Base.ChillBonusPerStack * 100.f, Base.ChillBonusCap * 100.f, Base.InnerChillStacks, Base.OuterChillStacks),
+            FString::Printf(TEXT("+%.1f%% · %.0f%% · +%d/%d"), Now.ChillBonusPerStack * 100.f, Now.ChillBonusCap * 100.f, Now.InnerChillStacks, Now.OuterChillStacks),
+            Now.ChillBonusPerStack > Base.ChillBonusPerStack + .001f || Now.InnerChillStacks > Base.InnerChillStacks });
+        Rows.Add({ TEXT("绝对脆裂（门槛 / 伤害 / 穿甲）"),
+            FString::Printf(TEXT("≥%d 层 · %.0f · 0%%"), Base.ShatterChillThreshold, Base.ShatterDamage),
+            FString::Printf(TEXT("≥%d 层 · %.0f · %.0f%% 穿甲%s"), Now.ShatterChillThreshold, Now.ShatterDamage, Now.ShatterArmorPenetration * 100.f,
+                Now.ShatterPhysVulnBonus > 0.f ? *FString::Printf(TEXT(" / +%.0f%% 易伤"), Now.ShatterPhysVulnBonus * 100.f) : TEXT("")),
+            Now.ShatterChillThreshold < Base.ShatterChillThreshold || Now.ShatterDamage > Base.ShatterDamage + .5f });
+        Rows.Add({ TEXT("环浪半径 / 内圈 / 削韧"),
+            FString::Printf(TEXT("%.1f m · %.1f m · %.0f"), Base.Radius / 100.f, Base.InnerRadius / 100.f, Base.ToughnessDamage),
+            FString::Printf(TEXT("%.1f m · %.1f m · %.0f"), Now.Radius / 100.f, Now.InnerRadius / 100.f, Now.ToughnessDamage),
+            Now.Radius > Base.Radius + .5f || Now.ToughnessDamage > Base.ToughnessDamage + .5f });
+        Rows.Add({ TEXT("引爆冰墙（面数 / 破片 / 爆破）"),
+            FString::Printf(TEXT("%d 面 · %.0f 伤 · %.0f m"), Base.MaxDetonatedWalls, Base.WallShardDamage, Base.WallShardRange / 100.f),
+            Now.WallDetonateBlastRadiusCM > 0.f
+                ? FString::Printf(TEXT("%d 面 · %.0f 伤 · %.0f m · %.0f%% 爆"), Now.MaxDetonatedWalls, Now.WallShardDamage, Now.WallShardRange / 100.f, Now.WallDetonateBlastDamageRatio * 100.f)
+                : FString::Printf(TEXT("%d 面 · %.0f 伤 · %.0f m"), Now.MaxDetonatedWalls, Now.WallShardDamage, Now.WallShardRange / 100.f),
+            Now.MaxDetonatedWalls > Base.MaxDetonatedWalls || Now.WallShardDamage > Base.WallShardDamage + .5f });
+        Rows.Add({ TEXT("蓄寒时长 / 减伤 / 蓝耗"),
+            FString::Printf(TEXT("%.2f s（甲 %.2f）· −%.0f%% · %.0f MP"), Base.ChannelSeconds, Base.ArmorChannelSeconds, Base.ChannelDamageReduction * 100.f, Base.ManaCost),
+            FString::Printf(TEXT("%.2f s（甲 %.2f）· −%.0f%% · %.0f MP"), Now.ChannelSeconds, Now.ArmorChannelSeconds, Now.ChannelDamageReduction * 100.f, Now.ManaCost),
+            Now.ChannelSeconds < Base.ChannelSeconds - .01f || Now.ManaCost < Base.ManaCost - .5f });
+        Rows.Add({ TEXT("霜甲反哺（护盾 / 脆杀回涌）"), TEXT("无"), Now.BastionArmorSeconds > 0.f
+            ? FString::Printf(TEXT("+%.0f s 冰甲/霜护 −%.0f%% · −%s s / +%.0f MP"), Now.BastionArmorSeconds, Now.BastionWardReduction * 100.f, *FString::SanitizeFloat(Now.BastionCooldownRefund, 0), Now.BastionManaRefund)
+            : FString(TEXT("无")), Now.BastionArmorSeconds > 0.f });
+        Rows.Add({ TEXT("核心 · 冰崩双震"), TEXT("未激活"), Now.bDualCollapseCore
+            ? FString::Printf(TEXT("%s s 二段坍缩：扯 %.1f m · %.0f%% 主伤 + %.0f 削韧 + 二次脆裂"), *FString::SanitizeFloat(Now.CollapseDelaySeconds, 0), Now.CollapsePullCM / 100.f, Now.CollapseDamageRatio * 100.f, Now.CollapseToughness)
+            : FString(TEXT("未激活")), Now.bDualCollapseCore });
     }
     auto Table = SNew(SVerticalBox);
     auto Line = [&](const FString& A, const FString& B, const FString& C, const FLinearColor& CColor, bool bHead)

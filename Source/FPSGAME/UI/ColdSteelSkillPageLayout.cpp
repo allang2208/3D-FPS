@@ -32,7 +32,7 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
     Scroll.Reset();
     ElectricDetailButtons.Reset();LightningDetailButton.Reset();HolyLightDetailButton.Reset();
     LightningHasteDetailButton.Reset();IceArmorDetailButton.Reset();IceSpikeDetailButton.Reset();
-    BlizzardDetailButton.Reset();AbsoluteZeroDetailButton.Reset();IceWallDetailButton.Reset();
+    BlizzardDetailButton.Reset();AbsoluteZeroDetailButton.Reset();FireTornadoDetailButton.Reset();IceWallDetailButton.Reset();
     ChainSlashDetailButton.Reset();LeapStrikeDetailButton.Reset();ShadowStepDetailButton.Reset();UppercutDetailButton.Reset();DetailButton.Reset();PistolDetailButton.Reset();CriticalDetailButton.Reset();FireballDetailButton.Reset();HeavyDetailButton.Reset();DodgeDetailButton.Reset();DexterousHandsDetailButton.Reset();BackButton.Reset();FilterButtons.Reset();
     if (!Model) return Label(TEXT("技能数据暂不可用"),14,ColdSteelUI::TextSecondary);
     auto Column=SNew(SVerticalBox);
@@ -80,6 +80,9 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
             [SAssignNew(FireballDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("fireball")))[Overview(true,TEXT("fireball"))]];
+        if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
+            [SAssignNew(FireTornadoDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+                .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("fireTornado")))[Overview(true,TEXT("fireTornado"))]];
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
             [SAssignNew(IceSpikeDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("iceSpike")))[Overview(true,TEXT("iceSpike"))]];
@@ -422,12 +425,22 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
             const auto& T=Model->FireballDefinition().Fireball;
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(FString::Printf(TEXT("伤害 = 魔攻 ×（%.2f +（等级 − 1）× %.2f），向下取整。蓝耗 = %.0f +（等级 − 1）× %.0f。基础冷却由 1 级 %.1f 秒逐级降至满级 %.1f 秒，常规减冷却最低 %.1f 秒。仅凝聚时扣蓝，最多悬浮 %.0f 秒，结束后计冷却；退出或死亡取消未结束的火球并保留冷却。"),T.MagicBase,T.MagicPerLevel,T.ManaCost,T.ManaCostPerLevel,T.Cooldown,T.MinimumCooldown,T.MinimumCooldown,T.HoverDuration),12,ColdSteelUI::TextTertiary,PageWidth-44)];
         }
-        else if(SelectedSkill==TEXT("blizzard"))
+        else if(SelectedSkill==TEXT("fireTornado"))
         {
-            const TCHAR* Rows[]={TEXT("每拍魔法伤害"),TEXT("椭圆区域全轴"),TEXT("持续时间"),TEXT("伤害间隔"),TEXT("消耗魔法"),TEXT("释放后冷却"),TEXT("最大施法距离"),TEXT("每拍寒冷")};
+            const TCHAR* Rows[]={TEXT("每跳魔法伤害"),TEXT("龙卷风半径"),TEXT("龙卷风高度"),TEXT("直线前进距离"),TEXT("推进速度 / 持续"),TEXT("伤害间隔"),TEXT("消耗魔法"),TEXT("释放后冷却"),TEXT("每跳灼烧"),TEXT("风压减速"),TEXT("向心牵引"),TEXT("终点爆燃")};
             for(int32 I=0;I<UE_ARRAY_COUNT(Rows);++I)Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(Rows[I],I)];
             Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("需要装备法杖才能施放的高级寒冰魔法。拖入快捷栏，首次按绑定键扣蓝凝聚乌云；凝聚完成后，再次点按朝准星地面释放，或长按同键显示红色椭圆预览，松键锁定落点，前挥接触时释放。持有期间冷却暂停，成功释放后开始计时。区域在原地保持，每 0.5 秒伤害一次并叠加寒冷，友方不受伤；墙体与不同楼层可阻挡。落雪、坠冰为独立表现，不重复结算伤害。短时动作结束后施放；未装备法杖时提示“需要法杖”。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("中级火焰积蓄魔法，仅当前装备法杖可施放。首次按绑定键在杖尖上方凝聚旋转火涡并预扣魔力（最长悬停 30 秒，冷却暂停）；凝聚完成后长按快捷键或法杖左键显示贴地直线前进通道预览，松手沿该方向释放火焰龙卷风（短按则直接沿当前朝向发射）。龙卷风沿直线贴合坡面匀速推进，持续伤害范围内所有未被实墙遮挡的敌人；撞击实体墙、己方冰墙或陡峭断崖时停止并消散。每升 1 级获 1 点专精点，可在专精树解锁叠层灼烧、热浪减速、向心牵引（影响普通及破韧怪物）与终点爆燃。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            const auto& T=Definition(SelectedSkill).FireTornado;
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("令 K＝等级−1：每跳基础伤害＝向下取整〔%.0f＋%.1f×K＋魔攻×(%.2f＋%.2f×K)〕，再应用法杖、火系与链式词条；面板未计目标魔防、随机暴击及额外增伤。半径 %.2f→%.2f m、高度 %.2f→%.2f m、前进距离 %.1f→%.1f m、蓝耗 %.0f→%.0f、基础冷却 %.0f→%.0f s 均随等级线性成长。"),T.DamageBase,T.DamagePerLevel,T.MagicBase,T.MagicPerLevel,T.RadiusBaseCM/100.f,T.RadiusMaxCM/100.f,T.HeightBaseCM/100.f,T.HeightMaxCM/100.f,T.DistanceBaseCM/100.f,T.DistanceMaxCM/100.f,T.ManaBase,T.ManaBase+T.ManaGrowth,T.Cooldown,T.Cooldown-T.CooldownReduction),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(FString::Printf(TEXT("未释放前切离法杖、悬停超时、凝聚被打断、死亡或离场会自动取消并全额退还魔力、清除冷却；成功释放后启动冷却，场上最多同时存在 %d 道火龙卷。等级、经验与冷却存档，在途龙卷风不跨场景恢复。"),T.MaxActive),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+        }
+        else if(SelectedSkill==TEXT("blizzard"))
+        {
+            const TCHAR* Rows[]={TEXT("每拍魔法伤害"),TEXT("圆形风暴范围"),TEXT("持续时间"),TEXT("伤害间隔"),TEXT("消耗魔法"),TEXT("释放后冷却"),TEXT("最大施法距离"),TEXT("每拍寒冷")};
+            for(int32 I=0;I<UE_ARRAY_COUNT(Rows);++I)Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(Rows[I],I)];
+            Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("需要装备法杖才能施放的高级寒冰魔法。拖入快捷栏，首次按绑定键扣蓝凝聚风暴云；凝聚完成后，再次点按朝准星地面释放，或长按同键显示红色圆形预览，松键锁定落点，前挥接触时召唤顶部带台风眼的旋转暴风雪。持有期间冷却暂停，成功释放后开始计时。整片圆形区域（含台风眼下方）每 0.5 秒伤害一次并叠加寒冷，友方不受伤；墙体与不同楼层可阻挡。落雪、坠冰为独立表现，不重复结算伤害；未装备法杖时提示“需要法杖”。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("打开菜单会收起预览，已凝聚的云仍保留；未释放前切走法杖、凝聚尚未完成时被打断、死亡、离场或持有满 30 秒，退还实际蓝耗并清除预留冷却。释放前发现落点失效可重新选点；联机权威释放失败则退款取消。范围每级增长，持续时间在 5、9、13、17、20 级增加；成长对下一次凝聚生效。"),12,ColdSteelUI::TextTertiary,PageWidth-44)];
             const auto& T=Definition(SelectedSkill).Blizzard;
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(FString::Printf(TEXT("令 K＝等级−1：每拍伤害＝向下取整〔%.0f+%.0f×K+魔攻×(%.2f+%.2f×K)〕，再应用施法媒介、冰系、法术与链式词条。智力通过魔攻生效。1级持续5秒共10拍，20级持续10秒共20拍；显示值未扣目标魔防，也未计暴击和额外套装增伤。"),T.DamageBase,T.DamagePerLevel,T.MagicBase,T.MagicPerLevel),12,ColdSteelUI::TextTertiary,PageWidth-44)];

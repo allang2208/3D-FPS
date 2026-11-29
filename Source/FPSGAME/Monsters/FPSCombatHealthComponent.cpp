@@ -183,6 +183,7 @@ float UFPSCombatHealthComponent::DamageAfterArmor(float Damage,const UDamageType
         Damage=CoreCombatFormula::Defense(Damage,Model->Derived(bMagic?TEXT("mdef"):TEXT("def")),bMagic,Snapshot?(bMagic?Snapshot->MagicPenetration:Snapshot->PhysicalPenetration):Unknown?(bMagic&&CombatFormulaRuntime::ActiveMagicHit?CombatFormulaRuntime::ActiveMagicHit->Penetration:Unknown->Penetration(bMagic)):0,Status?Status->MagicShred():0,Status?Status->CorrosionMultiplier():1);
     // 旧链顺序：魔法易伤→石化→感电→无人机易伤→献祭怪物攻击削弱→冻结→来源减伤→标记→圣佑→金刚石上限。
     if(bMagic&&Status)Damage=FMath::FloorToFloat(Damage*Status->MagicVulnerabilityMultiplier());
+    if(CombatFormulaRuntime::IsFire(Type)&&Status)Damage=FMath::FloorToFloat(Damage*Status->FireVulnerabilityMultiplier());
     if(bMagic&&Status)Damage=FMath::FloorToFloat(Damage*Status->PetrifiedMagicMultiplier());
     if(Type&&Type->IsA<ULightningDamage>()&&Status)Damage=FMath::FloorToFloat(Damage*Status->ElectricMultiplier());
     if(WeaponMagic>0.f && Status && Status->FrozenRemaining()>0)

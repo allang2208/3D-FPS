@@ -55,6 +55,10 @@ private:
     UPROPERTY(Transient) TObjectPtr<USoundBase> ImpactSound;
     UPROPERTY(Transient) TObjectPtr<UNiagaraSystem> Motes;
     UPROPERTY(Transient) TObjectPtr<UNiagaraSystem> ColdMist;
+    UPROPERTY(Transient) TObjectPtr<UNiagaraSystem> LanceInwardMist;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInterface> LanceShockRingMaterial;
+    UPROPERTY(Transient) TObjectPtr<USoundBase> LanceMergeSound;
+    UPROPERTY(Transient) TObjectPtr<USoundBase> LanceLockSound;
     TWeakObjectPtr<AFPSIceSpikeVolley> Active;
     bool bQueuedGather=false,bQueuedRelease=false;
     bool bAimPreview=false;

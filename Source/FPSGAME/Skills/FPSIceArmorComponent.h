@@ -28,6 +28,8 @@ public:
     bool HasQueuedAction() const{return bQueued;}
     bool HasUnreleasedCast() const{return bCommitted;}
     float Remaining() const;
+    /** Authority hook (e.g. Absolute Zero 霜甲反哺): extend active Ice Armor duration and replicate. */
+    bool ExtendDuration(float ExtraSeconds);
     float DefenseBonus(bool bMagic) const;
     FString StatusText() const;
     float CooldownFraction() const;

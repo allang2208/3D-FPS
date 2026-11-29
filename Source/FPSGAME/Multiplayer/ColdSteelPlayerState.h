@@ -4,6 +4,7 @@
 #include "GameFramework/PlayerState.h"
 #include "../UI/ColdSteelInventoryTypes.h"
 #include "../Skills/IceWallTypes.h"
+#include "../Skills/FireTornadoTypes.h"
 #include "../Skills/BlizzardTypes.h"
 #include "../Skills/AbsoluteZeroTypes.h"
 #include "../Skills/HolyLightTypes.h"
@@ -680,6 +681,7 @@ private:
     FIceWallCast PendingIceWallStats;
     FBlizzardCast PendingBlizzardStats;
     FAbsoluteZeroCast PendingAbsoluteZeroStats;
+    FFireTornadoCast PendingFireTornadoStats;
     FHolyLightCast PendingHolyLightStats;
     FIceArmorCast PendingIceArmorStats;
     FLightningHasteCast PendingLightningHasteStats;

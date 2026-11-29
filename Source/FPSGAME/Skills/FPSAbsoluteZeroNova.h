@@ -101,6 +101,7 @@ private:
     FVector Center=FVector::ZeroVector;
     TArray<FQueuedWall> QueuedWalls;
     TSet<TWeakObjectPtr<AActor>> HitTargets;
+    TSet<TWeakObjectPtr<AActor>> CollapseHitTargets;
     TMap<TWeakObjectPtr<AActor>,int32> ShardHitsPerTarget;
     TArray<FWallShard> Shards;
     TArray<FRadialSpike> RadialSpikes;
@@ -112,9 +113,12 @@ private:
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> FrostMID;
     UPROPERTY(Transient) TObjectPtr<UDynamicMeshComponent> ShockRing;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> ShockRingMID;
+    UPROPERTY(Transient) TObjectPtr<UDynamicMeshComponent> CollapseShockRing;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> CollapseShockRingMID;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> SpireMID;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> SpireShellMID;
     UPROPERTY(Transient) TObjectPtr<UNiagaraComponent> BurstWaveFX;
+    UPROPERTY(Transient) TObjectPtr<UNiagaraComponent> CollapseInwardMist;
     UPROPERTY(Transient) TObjectPtr<UPointLightComponent> FlashLight;
     UPROPERTY(Transient) TArray<TObjectPtr<UInstancedStaticMeshComponent>> SpikeISMs;
     UPROPERTY(Transient) TArray<TObjectPtr<UInstancedStaticMeshComponent>> SpikeShellISMs;
@@ -124,9 +128,14 @@ private:
     float Age=0.f;
     float PreviousWaveRadius=0.f;
     int32 ShatterBurstsSpawned=0;
+    int32 RefluxTriggeredCount=0;
     bool bSecondTremorDone=false;
     bool bShatterAudioPlayed=false;
     bool bBurstSplintersDone=false;
+    bool bCollapsePulled=false;
+    bool bCollapseDetonated=false;
+    bool bCollapseChargeStarted=false;
+    bool bCollapseVisualFired=false;
     bool bActivated=false;
     bool bClientInitialized=false;
     bool bFinished=false;
@@ -134,6 +143,9 @@ private:
     void BuildClientVisuals();
     void LoadAssetsSync();
     void StepWaveAuthority(float PrevRadius,float CurrRadius);
+    void StepCollapsePullAuthority();
+    void StepCollapseDetonationAuthority();
+    void TryGrantBastionReflux(int32 Count);
     void LaunchShardsForWall(int32 WallIndex,const FAbsoluteZeroDetonatedWall& Snap);
     void StepShards(float Delta);
     void UpdateVisuals(float Delta,float CurrRadius);

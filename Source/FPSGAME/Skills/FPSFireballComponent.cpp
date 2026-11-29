@@ -15,6 +15,7 @@
 #include "FPSMagicPreview.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
 #include "FPSIceSpikeComponent.h"
+#include "FPSFireTornadoComponent.h"
 #include "FPSIceWallComponent.h"
 #include "FPSBlizzardComponent.h"
 #include "FPSAbsoluteZeroComponent.h"
@@ -47,6 +48,9 @@ UFPSFireballComponent::UFPSFireballComponent()
     ExplosionAsset=TSoftObjectPtr<UNiagaraSystem>(FSoftObjectPath(TEXT("/Game/Skills/Fireball/ImpactRealistic20260914/NS_FireballImpactRealistic.NS_FireballImpactRealistic")));
     ShockwaveAsset=TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Skills/Fireball/ImpactRealistic20260914/M_FireballHeatShockwave.M_FireballHeatShockwave")));
     ImpactSoundAsset=TSoftObjectPtr<USoundBase>(FSoftObjectPath(TEXT("/Game/Skills/Fireball/ImpactRealistic20260914/S_FireballImpactLayered.S_FireballImpactLayered")));
+    MoltenUpgradeAsset=TSoftObjectPtr<UNiagaraSystem>(FSoftObjectPath(TEXT("/Game/Skills/Fireball/MoltenCore20261128/NS_FireballMoltenUpgrade.NS_FireballMoltenUpgrade")));
+    MoltenCoreAsset=TSoftObjectPtr<UNiagaraSystem>(FSoftObjectPath(TEXT("/Game/Skills/Fireball/MoltenCore20261128/NS_FireballMoltenCore.NS_FireballMoltenCore")));
+    MoltenSoundAsset=TSoftObjectPtr<USoundBase>(FSoftObjectPath(TEXT("/Game/Skills/FireMagic20260921/S_FireMagicCast.S_FireMagicCast")));
 }
 void UFPSFireballComponent::BeginPlay()
 {
@@ -67,7 +71,9 @@ void UFPSFireballComponent::BeginPlay()
     {
         Core=CoreAsset.Get();Trail=TrailAsset.Get();Explosion=ExplosionAsset.Get();
         Shockwave=ShockwaveAsset.Get();ImpactSound=ImpactSoundAsset.Get();
-    }),{CoreAsset.ToSoftObjectPath(),TrailAsset.ToSoftObjectPath(),ExplosionAsset.ToSoftObjectPath(),ShockwaveAsset.ToSoftObjectPath(),ImpactSoundAsset.ToSoftObjectPath()});
+        MoltenUpgrade=MoltenUpgradeAsset.Get();MoltenCore=MoltenCoreAsset.Get();MoltenSound=MoltenSoundAsset.Get();
+    }),{CoreAsset.ToSoftObjectPath(),TrailAsset.ToSoftObjectPath(),ExplosionAsset.ToSoftObjectPath(),ShockwaveAsset.ToSoftObjectPath(),ImpactSoundAsset.ToSoftObjectPath(),
+        MoltenUpgradeAsset.ToSoftObjectPath(),MoltenCoreAsset.ToSoftObjectPath(),MoltenSoundAsset.ToSoftObjectPath()});
     if(auto* Camera=GetOwner()->FindComponentByClass<UCameraComponent>())
     {
         FallbackHands=NewObject<UFPSCastingMeshComponent>(GetOwner(),TEXT("CastingFallbackLeftArm"));
@@ -91,6 +97,7 @@ bool UFPSFireballComponent::HasOtherPreparedSpell(const UActorComponent* Request
     if(const auto* Ice=Owner->FindComponentByClass<UFPSIceSpikeComponent>();Ice&&Requester!=Ice&&Ice->IsPrepared())return true;
     if(const auto* Wall=Owner->FindComponentByClass<UFPSIceWallComponent>();Wall&&Requester!=Wall&&Wall->HasUnreleasedCast())return true;
     if(const auto* Blizzard=Owner->FindComponentByClass<UFPSBlizzardComponent>();Blizzard&&Requester!=Blizzard&&Blizzard->HasUnreleasedCast())return true;
+    if(const auto* FireTornado=Owner->FindComponentByClass<UFPSFireTornadoComponent>();FireTornado&&Requester!=FireTornado&&FireTornado->HasUnreleasedCast())return true;
     if(const auto* AbsoluteZero=Owner->FindComponentByClass<UFPSAbsoluteZeroComponent>();AbsoluteZero&&Requester!=AbsoluteZero&&AbsoluteZero->HasUnreleasedCast())return true;
     if(const auto* Electric=Owner->FindComponentByClass<UFPSElectricMagicComponent>();Electric&&Requester!=Electric&&Electric->IsCharging())return true;
     return false;
@@ -256,7 +263,7 @@ FString UFPSFireballComponent::StatusText() const
         if(HandPhase==EFireballHandPhase::Releasing || HandPhase==EFireballHandPhase::ReadyingRelease)return TEXT("发射中");
         if(HandPhase==EFireballHandPhase::Recovering)return TEXT("收手");
     }
-    if(IsPrepared())return TEXT("发射");
+    if(IsPrepared())return Active->IsMoltenOvercharged()?TEXT("熔核过载"):TEXT("发射");
     if(IsFlying())return TEXT("飞行");
     if(auto* P=Model();P&&P->FireballCooldown()>0)return FString::Printf(TEXT("%.1f"),P->FireballCooldown());
     return TEXT("");
@@ -344,6 +351,7 @@ void UFPSFireballComponent::TryBeginQueuedCast()
     StaffOrbHover=StaffCastMotion::Focus(bStaffOrb&&CastingStaff.IsValid()?
         StaffChargeFlow::Settled(*CastingStaff.Get()):StaffCastMotion::Raised());
     Ball->Prepare(this,Player,Snapshot,Core,Trail,Explosion,Shockwave,ImpactSound);
+    Ball->SetMoltenAssets(MoltenUpgrade,MoltenCore,MoltenSound);
     LastMessage.Reset();MessageUntil=0;
 }
 void UFPSFireballComponent::TryBeginQueuedLaunch()
@@ -547,6 +555,7 @@ void UFPSFireballComponent::InterruptForPriority()
     if(auto* LightningHaste=GetOwner()->FindComponentByClass<UFPSLightningHasteComponent>())LightningHaste->Cancel();
     if(auto* FireMagic=GetOwner()->FindComponentByClass<UFPSFireMagicComponent>())FireMagic->CancelPending();
     if(auto* Blizzard=GetOwner()->FindComponentByClass<UFPSBlizzardComponent>())Blizzard->InterruptPending(Spell==Blizzard&&PendingContact);
+    if(auto* FireTornado=GetOwner()->FindComponentByClass<UFPSFireTornadoComponent>())FireTornado->InterruptPending(Spell==FireTornado&&PendingContact);
     if(auto* AbsoluteZero=GetOwner()->FindComponentByClass<UFPSAbsoluteZeroComponent>())AbsoluteZero->InterruptPending(Spell==AbsoluteZero||AbsoluteZero->IsChanneling());
     if(auto* Blades=GetOwner()->FindComponentByClass<URuneOrbBladesComponent>())Blades->InterruptPending(Spell==Blades&&Gathering);
     if(!Spell && PendingContact && (IsPrepared()||bNetExpectOrb)){ReleaseOrb();Feedback(TEXT("施法中断"));}
@@ -578,12 +587,20 @@ AFPSFireballProjectile* UFPSFireballComponent::SpawnOrbForCast(APawn* Caster,con
     FActorSpawnParameters Spawn;Spawn.Owner=Caster;Spawn.Instigator=Caster;
     Spawn.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
     auto* Ball=GetWorld()->SpawnActor<AFPSFireballProjectile>(AFPSFireballProjectile::HoverPosition(Caster),FRotator::ZeroRotator,Spawn);
-    if(Ball)Ball->Prepare(this,Caster,Stats,Core,Trail,Explosion,Shockwave,ImpactSound);
+    if(Ball)
+    {
+        Ball->Prepare(this,Caster,Stats,Core,Trail,Explosion,Shockwave,ImpactSound);
+        Ball->SetMoltenAssets(MoltenUpgrade,MoltenCore,MoltenSound);
+    }
     return Ball;
 }
 void UFPSFireballComponent::AttachPresentationAssets(AFPSFireballProjectile* Ball) const
 {
-    if(Ball&&Core&&Trail&&Explosion&&Shockwave)Ball->SetPresentationAssets(Core,Trail,Explosion,Shockwave,ImpactSound);
+    if(Ball&&Core&&Trail&&Explosion&&Shockwave)
+    {
+        Ball->SetPresentationAssets(Core,Trail,Explosion,Shockwave,ImpactSound);
+        Ball->SetMoltenAssets(MoltenUpgrade,MoltenCore,MoltenSound);
+    }
 }
 void UFPSFireballComponent::AdoptNetOrb(AFPSFireballProjectile* Ball)
 {

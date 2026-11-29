@@ -6,6 +6,7 @@
 #include "../FPSGAMECharacter.h"
 #include "../Items/FPSPotionUseComponent.h"
 #include "../Skills/FPSFireballComponent.h"
+#include "../Skills/FPSFireTornadoComponent.h"
 #include "../Skills/FPSIceSpikeComponent.h"
 #include "../Skills/FPSIceWallComponent.h"
 #include "../Skills/FPSBlizzardComponent.h"
@@ -93,7 +94,7 @@ bool Validate(const FColdSteelProfile& P,FString& Reason)
     {
         if(!B.Skill.IsNone())
         {
-            if((!ElectricMagic::IsSkill(B.Skill)&&!FireMagic::IsSkill(B.Skill)&&B.Skill!=TEXT("fireball")&&B.Skill!=TEXT("iceSpike")&&B.Skill!=TEXT("iceWall")&&B.Skill!=TEXT("blizzard")&&B.Skill!=TEXT("absoluteZero")&&B.Skill!=TEXT("magicArrowRain")&&B.Skill!=TEXT("elementalArrow")&&B.Skill!=TEXT("illuminationArrow")&&B.Skill!=TEXT("lightningStrike")&&B.Skill!=TEXT("holyLight")&&B.Skill!=TEXT("lightningHaste")&&B.Skill!=TEXT("iceArmor")&&B.Skill!=TEXT("dodge")&&B.Skill!=TEXT("heavyStrike")&&B.Skill!=TEXT("quickCombat")&&B.Skill!=TEXT("whirlwind")&&B.Skill!=TEXT("swordUppercut")&&B.Skill!=TEXT("chainSlash")&&B.Skill!=TEXT("leapStrike")&&B.Skill!=TEXT("shadowStepSlash"))||!B.ItemId.IsEmpty()||!B.ItemDefinition.IsEmpty()||Skills.Contains(B.Skill))return false;
+            if((!ElectricMagic::IsSkill(B.Skill)&&!FireMagic::IsSkill(B.Skill)&&B.Skill!=TEXT("fireball")&&B.Skill!=TEXT("fireTornado")&&B.Skill!=TEXT("iceSpike")&&B.Skill!=TEXT("iceWall")&&B.Skill!=TEXT("blizzard")&&B.Skill!=TEXT("absoluteZero")&&B.Skill!=TEXT("magicArrowRain")&&B.Skill!=TEXT("elementalArrow")&&B.Skill!=TEXT("illuminationArrow")&&B.Skill!=TEXT("lightningStrike")&&B.Skill!=TEXT("holyLight")&&B.Skill!=TEXT("lightningHaste")&&B.Skill!=TEXT("iceArmor")&&B.Skill!=TEXT("dodge")&&B.Skill!=TEXT("heavyStrike")&&B.Skill!=TEXT("quickCombat")&&B.Skill!=TEXT("whirlwind")&&B.Skill!=TEXT("swordUppercut")&&B.Skill!=TEXT("chainSlash")&&B.Skill!=TEXT("leapStrike")&&B.Skill!=TEXT("shadowStepSlash"))||!B.ItemId.IsEmpty()||!B.ItemDefinition.IsEmpty()||Skills.Contains(B.Skill))return false;
             Skills.Add(B.Skill);
         }
         else if(!B.ItemDefinition.IsEmpty())
@@ -110,7 +111,7 @@ bool Validate(const FColdSteelProfile& P,FString& Reason)
 FColdSteelQuickBinding UColdSteelStatusModel::QuickBinding(int32 Index) const
 { return Current.QuickBindings.IsValidIndex(Index)?Current.QuickBindings[Index]:FColdSteelQuickBinding(); }
 const FColdSteelSkillDefinition* UColdSteelStatusModel::QuickSkillDefinition(FName Id) const
-{ if(Id==TEXT("illuminationArrow")||Id==TEXT("magicArrowRain")||Id==TEXT("elementalArrow"))return &MasteryDefinition(Id);if(Id==TEXT("leapStrike")||Id==TEXT("chainSlash")||Id==TEXT("shadowStepSlash")||Id==TEXT("swordUppercut"))return &MasteryDefinition(Id);if(ElectricMagic::IsSkill(Id))return &ElectricMagicDefinition(Id);if(Id==TEXT("blizzard"))return &BlizzardSkill;if(Id==TEXT("absoluteZero"))return &AbsoluteZeroSkill;if(Id==TEXT("iceWall"))return &IceWallSkill;if(Id==TEXT("staffLight"))return &StaffLightSkill;if(FireMagic::IsSkill(Id))return &FireMagicDefinition(Id);if(Id==TEXT("holyLight"))return &HolyLightSkill;if(Id==TEXT("lightningHaste"))return &LightningHasteSkill;if(Id==TEXT("iceArmor"))return &IceArmorSkill;if(Id==TEXT("lightningStrike"))return &LightningSkill;if(Id==TEXT("iceSpike"))return &IceSpikeSkill;if(Id==TEXT("heavyStrike")||Id==TEXT("whirlwind"))return &MasteryDefinition(Id);if(Id==TEXT("quickCombat"))return &QuickCombatSkill;if(Id==TEXT("runeBlades"))return &RuneBladesSkill;return Id==TEXT("fireball")?&FireballSkill:Id==TEXT("dodge")?&DodgeSkill:nullptr; }
+{ if(Id==TEXT("illuminationArrow")||Id==TEXT("magicArrowRain")||Id==TEXT("elementalArrow"))return &MasteryDefinition(Id);if(Id==TEXT("leapStrike")||Id==TEXT("chainSlash")||Id==TEXT("shadowStepSlash")||Id==TEXT("swordUppercut"))return &MasteryDefinition(Id);if(ElectricMagic::IsSkill(Id))return &ElectricMagicDefinition(Id);if(Id==TEXT("fireTornado"))return &FireTornadoSkill;if(Id==TEXT("blizzard"))return &BlizzardSkill;if(Id==TEXT("absoluteZero"))return &AbsoluteZeroSkill;if(Id==TEXT("iceWall"))return &IceWallSkill;if(Id==TEXT("staffLight"))return &StaffLightSkill;if(FireMagic::IsSkill(Id))return &FireMagicDefinition(Id);if(Id==TEXT("holyLight"))return &HolyLightSkill;if(Id==TEXT("lightningHaste"))return &LightningHasteSkill;if(Id==TEXT("iceArmor"))return &IceArmorSkill;if(Id==TEXT("lightningStrike"))return &LightningSkill;if(Id==TEXT("iceSpike"))return &IceSpikeSkill;if(Id==TEXT("heavyStrike")||Id==TEXT("whirlwind"))return &MasteryDefinition(Id);if(Id==TEXT("quickCombat"))return &QuickCombatSkill;if(Id==TEXT("runeBlades"))return &RuneBladesSkill;return Id==TEXT("fireball")?&FireballSkill:Id==TEXT("dodge")?&DodgeSkill:nullptr; }
 bool UColdSteelStatusModel::CanBindQuickSkill(FName Id) const
 { if(Id==TEXT("runeBlades")||Id==TEXT("staffLight"))return false;if(!IsSkillLearned(Id))return false;if(Id==TEXT("swordUppercut"))return true;const auto* P=Current.Skills.Find(Id);return QuickSkillDefinition(Id)&&P&&P->Level>0; }
 const FColdSteelItem* UColdSteelStatusModel::ResolveQuickItem(int32 Index) const
@@ -198,6 +199,7 @@ bool IsTrackedAimPreviewActive(const AFPSGAMECharacter* Player,FName Skill)
     if(Skill==TEXT("meteor")){const auto* Fire=Player->FindComponentByClass<UFPSFireMagicComponent>();return Fire&&Fire->IsMeteorAimPreviewActive();}
     if(Skill==TEXT("thunderLance")){const auto* Electric=Player->FindComponentByClass<UFPSElectricMagicComponent>();return Electric&&Electric->IsThunderLancePending();}
     if(Skill==TEXT("fireball")){const auto* Ability=Player->FindComponentByClass<UFPSFireballComponent>();return Ability&&Ability->IsAimPreviewActive();}
+    if(Skill==TEXT("fireTornado")){const auto* Ability=Player->FindComponentByClass<UFPSFireTornadoComponent>();return Ability&&Ability->IsAimPreviewActive();}
     if(Skill==TEXT("iceSpike")){const auto* Ability=Player->FindComponentByClass<UFPSIceSpikeComponent>();return Ability&&Ability->IsAimPreviewActive();}
     if(Skill==TEXT("blizzard")){const auto* Ability=Player->FindComponentByClass<UFPSBlizzardComponent>();return Ability&&Ability->IsAimPreviewActive();}
     return false;
@@ -209,6 +211,7 @@ void CancelTrackedAimPreviewOnly(AFPSGAMECharacter* Player,FName Skill)
     else if(Skill==TEXT("meteor")){if(auto* Fire=Player->FindComponentByClass<UFPSFireMagicComponent>())Fire->SetMeteorAimPreview(false);}
     else if(Skill==TEXT("thunderLance")){if(auto* Electric=Player->FindComponentByClass<UFPSElectricMagicComponent>();Electric&&Electric->IsThunderLancePending())Electric->CancelPending();}
     else if(Skill==TEXT("fireball")){if(auto* Ability=Player->FindComponentByClass<UFPSFireballComponent>())Ability->SetAimPreview(false);}
+    else if(Skill==TEXT("fireTornado")){if(auto* Ability=Player->FindComponentByClass<UFPSFireTornadoComponent>())Ability->SetAimPreview(false);}
     else if(Skill==TEXT("iceSpike")){if(auto* Ability=Player->FindComponentByClass<UFPSIceSpikeComponent>())Ability->SetAimPreview(false);}
     else if(Skill==TEXT("blizzard")){if(auto* Ability=Player->FindComponentByClass<UFPSBlizzardComponent>())Ability->SetAimPreview(false);}
 }
@@ -272,6 +275,7 @@ bool UColdSteelStatusModel::UseQuickSkill(FName Skill)
     if(Skill==TEXT("dodge"))return Player->TryDodge();
     if(Skill==TEXT("quickCombat"))return TriggerQuickCombat();
     if(Skill==TEXT("fireball"))if(auto* Ability=Player->FindComponentByClass<UFPSFireballComponent>()){Ability->Trigger();return true;}
+    if(Skill==TEXT("fireTornado"))if(auto* Ability=Player->FindComponentByClass<UFPSFireTornadoComponent>()){Ability->Trigger();return true;}
     if(Skill==TEXT("iceSpike"))if(auto* Ability=Player->FindComponentByClass<UFPSIceSpikeComponent>()){Ability->Trigger();return true;}
     if(Skill==TEXT("blizzard"))if(auto* Ability=Player->FindComponentByClass<UFPSBlizzardComponent>()){Ability->Trigger();return true;}
     if(Skill==TEXT("absoluteZero"))if(auto* Ability=Player->FindComponentByClass<UFPSAbsoluteZeroComponent>()){Ability->Trigger();return true;}
@@ -310,7 +314,7 @@ bool UColdSteelStatusModel::BeginSpellAimPreviewForSkill(FName Skill,int32 Index
         // Always consume thunderLance presses so rejections never double-trigger via UseQuickSkill.
         return true;
     }
-    if(Skill!=TEXT("fireball")&&Skill!=TEXT("iceSpike")&&Skill!=TEXT("blizzard")&&Skill!=TEXT("meteor")&&Skill!=TEXT("leapStrike"))return false;
+    if(Skill!=TEXT("fireball")&&Skill!=TEXT("fireTornado")&&Skill!=TEXT("iceSpike")&&Skill!=TEXT("blizzard")&&Skill!=TEXT("meteor")&&Skill!=TEXT("leapStrike"))return false;
     if(bHasCompetingPreview&&AimPreviewSkill==Skill)return true;
     if(Skill==TEXT("leapStrike"))
     {
@@ -336,6 +340,14 @@ bool UColdSteelStatusModel::BeginSpellAimPreviewForSkill(FName Skill,int32 Index
     if(Skill==TEXT("fireball"))
     {
         auto* Ability=Player->FindComponentByClass<UFPSFireballComponent>();
+        if(!Ability)return false;
+        if(bHasCompetingPreview&&Ability->IsPrepared())return true;
+        Ability->SetAimPreview(true);
+        if(!Ability->IsAimPreviewActive())return false;
+    }
+    else if(Skill==TEXT("fireTornado"))
+    {
+        auto* Ability=Player->FindComponentByClass<UFPSFireTornadoComponent>();
         if(!Ability)return false;
         if(bHasCompetingPreview&&Ability->IsPrepared())return true;
         Ability->SetAimPreview(true);
@@ -387,6 +399,11 @@ bool UColdSteelStatusModel::EndSpellAimPreview(int32 Index)
         if(auto* Ability=Player->FindComponentByClass<UFPSFireballComponent>())
         {if(Ability->IsAimPreviewActive())Ability->ReleaseAimPreview();}
     }
+    else if(Skill==TEXT("fireTornado"))
+    {
+        if(auto* Ability=Player->FindComponentByClass<UFPSFireTornadoComponent>())
+        {if(Ability->IsAimPreviewActive())Ability->ReleaseAimPreview();}
+    }
     else if(Skill==TEXT("iceSpike"))
     {
         if(auto* Ability=Player->FindComponentByClass<UFPSIceSpikeComponent>())
@@ -417,6 +434,7 @@ void UColdSteelStatusModel::CancelSpellAimPreview()
     if(!Player)return;
     if(auto* Tool=Player->FindComponentByClass<UProductionToolComponent>())Tool->SetLeapAimPreview(false);
     if(auto* Fireball=Player->FindComponentByClass<UFPSFireballComponent>())Fireball->SetAimPreview(false);
+    if(auto* FireTornado=Player->FindComponentByClass<UFPSFireTornadoComponent>())FireTornado->SuspendPreview();
     if(auto* Ice=Player->FindComponentByClass<UFPSIceSpikeComponent>())Ice->SetAimPreview(false);
     if(auto* IceWall=Player->FindComponentByClass<UFPSIceWallComponent>())IceWall->SuspendPreview();
     if(auto* Blizzard=Player->FindComponentByClass<UFPSBlizzardComponent>())Blizzard->SuspendPreview();

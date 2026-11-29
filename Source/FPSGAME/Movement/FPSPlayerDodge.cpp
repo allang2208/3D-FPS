@@ -14,6 +14,7 @@
 #include "../Monsters/PoisonMaggotMonster.h"
 #include "../Skills/EnemyAttackDamage.h"
 #include "../Skills/FPSAbsoluteZeroComponent.h"
+#include "../Skills/FPSFireMagicComponent.h"
 #include "../Weapons/RuneSwordComponent.h"
 #include "../Weapons/TangDaoGuardComponent.h"
 #include "../Weapons/PanChiGuardComponent.h"
@@ -128,6 +129,9 @@ float AFPSGAMECharacter::TakeDamage(float DamageAmount, const FDamageEvent& Dama
     // Independent multiplier after existing armor, status and block reductions.
     if(const auto* Guard=FindComponentByClass<UTangDaoGuardComponent>())DamageAmount*=Guard->DamageTakenMultiplier();
     if(const auto* Nova=FindComponentByClass<UFPSAbsoluteZeroComponent>())DamageAmount*=Nova->ChannelDamageTakenMultiplier();
+    if(const auto* Fire=FindComponentByClass<UFPSFireMagicComponent>())DamageAmount*=Fire->DragonBreathDamageTakenMultiplier();
+    if(const auto* CoverStatus=FindComponentByClass<UCombatStatusFormula>())
+        DamageAmount*=CoverStatus->IceWallCoverDamageMultiplier()*CoverStatus->FrostBastionDamageMultiplier();
     if(DebugInvincible)return 0.f;
     // A parry returns zero to the attack caller before damage events or its
     // on-hit status effects are emitted. Armor has already been applied once.

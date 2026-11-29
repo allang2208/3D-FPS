@@ -23,8 +23,11 @@
   - 复用既有网格（如 `SM_ThunderLanceIris`）作纵深副阵前，必须先读 `get_bounds()` 实测单位半径（`SM_ThunderLanceIris` 为 `1.0 cm`，而 `/Engine/BasicShapes/Plane` 半宽 `50 cm`）。按距镜头深度比（`82 / 66 cm`）放大约 `1.07×`（`46.5→52.0 cm`），才能让副阵净空口严格留在主阵瞄准窗之外，同时获得真实 3D 视差。
 - **贴地大半径法阵细分**：
   - `FrostSurfaceMesh::BuildConformingDisc` 半径达 `5.2 m` 时，细分需至少 `64×9`（函数内部限幅 `NumAngles ∈ [16, 72]`、`NumRings ∈ [3, 20]`）以消除地形折线感。
+- **高空云幕悬挂法阵定位与无头 D3D12 捕获（`BlizzardSpec20261128` 台风眼法阵）**：
+  - 高空体积云（如暴风雪 `TyphoonV6` 台风眼云幕）内嵌 `ArcaneV3` 4 通道矢量法阵（`T_BlizzardEyeArcaneV3` / `M_BlizzardEyeSigil`）时，法阵平面必须悬置于云底下方（`CloudHeight - 1.02 * CloudThickness`，半径约 `0.62 R`，`TranslucentSortPriority = 2`），避免被厚云下沿完全遮挡导致第一人称仰视不可见，同时保持高空斜视与风眼同心对齐。
+  - 运行 `BlizzardVisualCapture` / `MeteorVisualCapture` 等含 `ReadPixels` 的渲染 Commandlet 时必须传入 `-AllowCommandletRendering -RenderOffScreen -d3d12`；缺少该组参数会回退 NullRHI 并在 `ReadPixels` 崩溃。
 
-入口参考：`Tools/Skills/generate_arcane_circle_textures_v3.py`、`Tools/Skills/author_arcane_circles_v3_20261127.py`、`SourceAssets/AbsoluteZeroV2_20261126/AbsoluteZeroSigil.hlsl`、`SourceAssets/ThunderLanceRay20261005/Authoring/LanceIris.hlsl`。
+入口参考：`Tools/Skills/generate_arcane_circle_textures_v3.py`、`Tools/Skills/author_arcane_circles_v3_20261127.py`、`Tools/Skills/generate_blizzard_eye_arcane_v3.py`、`Tools/Skills/author_blizzard_eye_arcane_v3.py`、`Tools/Skills/build_blizzard_typhoon_v6.py`、`SourceAssets/BlizzardSpec20261128/BlizzardEyeSigil.hlsl`、`SourceAssets/AbsoluteZeroV2_20261126/AbsoluteZeroSigil.hlsl`、`SourceAssets/ThunderLanceRay20261005/Authoring/LanceIris.hlsl`。
 
 ---
 
@@ -43,3 +46,11 @@
   - `NM_DedicatedServer` 拦截纯表现组件（冰墙冷雾、绝对零度蓄寒法阵/点光等）；蓄寒组件按需开关 Tick 并缓存脚下地面射线结果。
 
 入口参考：`Tools/Skills/author_absolute_zero_v3_meshes.py`、`Tools/Skills/author_absolute_zero_v3_assets.py`、`Tools/Skills/author_ice_wall_glacial_v5_meshes.py`、`Tools/Skills/author_ice_wall_v5_and_spike_color_fix_20261127.py`、`Tools/Skills/author_frost_polish_and_lods_20261127.py`。
+
+---
+
+## 3. 写实火焰体积云、热油同源火海与洁净 1P 龙息（2026-11-28）
+
+- **龙息 3D 体积火焰（`VolumeV8R8`）与洁净第一人称**：密度/色温/消光/卷曲采用真随机 3D FBM HLSL（`SourceAssets/DragonBreath20261013/VolumeV8R8_20261128/*.hlsl`），保持 `Strength = 0` 后台非阻塞材质预热契约不变；1P 近镜头喷焰剥离贴脸烟片与大密度遮挡火星，仅保留洁净边缘余烬。
+- **陨星天灾级火海与热油同源（`MeteorCataclysmR8/R9`）**：陨星持续火海复用热油火场写实火焰着色与地面燃烧层，避免卡通橙色发光球；离线调整并固化于 `Tools/Skills/author_meteor_cataclysm_r8.py`。
+- **火龙卷程序化漏斗与分层音频（`FireTornado20261128`）**：程序化漏斗/热浪双网格（`SM_FireTornadoFunnel / SM_FireTornadoHeatHaze`）配分频分层 48kHz/24-bit 单声道空间音效（`S_FireTornado_{Cast,Loop,End}`），作者入口见 `Tools/Skills/author_fire_tornado_assets.py` 与 `SourceAssets/FireTornado20261128/`。

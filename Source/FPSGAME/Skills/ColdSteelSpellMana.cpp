@@ -20,6 +20,7 @@ float UColdSteelStatusModel::SpellManaCost(FName Id,int32 AtLevel,bool bApplyFoc
     const float Growth=float(L-1)/FMath::Max(1,D->MaxLevel-1);
     float Cost=0.f;
     if(Id==TEXT("fireball"))Cost=D->Fireball.ManaCost+(L-1)*D->Fireball.ManaCostPerLevel;
+    else if(Id==TEXT("fireTornado"))Cost=D->FireTornado.ManaBase+FMath::FloorToFloat(Growth*D->FireTornado.ManaGrowth);
     else if(Id==TEXT("iceSpike"))Cost=D->IceSpike.ManaCost+(L-1)*D->IceSpike.ManaCostPerLevel;
     else if(Id==TEXT("iceWall"))Cost=D->IceWall.ManaCost;
     else if(Id==TEXT("blizzard"))Cost=D->Blizzard.ManaCost;

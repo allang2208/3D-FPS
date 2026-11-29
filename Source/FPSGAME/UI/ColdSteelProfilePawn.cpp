@@ -138,6 +138,7 @@ void UColdSteelStatusModel::ReduceMagicCooldowns(float Seconds,bool bNotifyReduc
     // Reserved casts have not started their clock. Only running magic clocks
     // emit feedback; the G weapon clock is added only by the melee-hit entry.
     if(!Current.bFireballReserved)Reduce(Current.FireballCooldown,TEXT("fireball"));
+    if(!Current.bFireTornadoReserved)Reduce(Current.FireTornadoCooldown,TEXT("fireTornado"));
     if(!Current.bIceSpikeReserved)Reduce(Current.IceSpikeCooldown,TEXT("iceSpike"));
     if(!Current.bIceWallReserved)Reduce(Current.IceWallCooldown,TEXT("iceWall"));
     if(!Current.bBlizzardReserved)Reduce(Current.BlizzardCooldown,TEXT("blizzard"));
@@ -254,6 +255,8 @@ void UColdSteelStatusModel::TickRuntime(float Delta,AFPSGAMECharacter* Pawn)
     for(auto& Pair:Current.ElectricCooldowns)Pair.Value=HasNoAbilityCooldown()?0.f:FMath::Max(0.f,Pair.Value-Delta);
     if(HasNoAbilityCooldown())Current.FireballCooldown=0.f;
     else if(!Current.bFireballReserved)Current.FireballCooldown=FMath::Max(0.f,Current.FireballCooldown-Delta);
+    if(HasNoAbilityCooldown())Current.FireTornadoCooldown=0.f;
+    else if(!Current.bFireTornadoReserved)Current.FireTornadoCooldown=FMath::Max(0.f,Current.FireTornadoCooldown-Delta);
     if(HasNoAbilityCooldown())Current.IceSpikeCooldown=0.f;
     else if(!Current.bIceSpikeReserved)Current.IceSpikeCooldown=FMath::Max(0.f,Current.IceSpikeCooldown-Delta);
     Current.IlluminationArrowCooldown=HasNoAbilityCooldown()?0.f:FMath::Max(0.f,Current.IlluminationArrowCooldown-Delta);

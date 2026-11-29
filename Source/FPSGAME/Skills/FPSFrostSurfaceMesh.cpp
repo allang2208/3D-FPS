@@ -333,4 +333,96 @@ UDynamicMeshComponent* BuildShockRing(
     Comp->RegisterComponent();
     return Comp;
 }
+
+UDynamicMeshComponent* BuildLanceHaloRing(
+    AActor* Owner,
+    USceneComponent* AttachParent,
+    UMaterialInterface* Material,
+    TObjectPtr<UMaterialInstanceDynamic>& OutMID,
+    float TubeRadius,
+    int32 NumAngles)
+{
+    OutMID = nullptr;
+    if (!Owner || !AttachParent || !Material) return nullptr;
+    NumAngles = FMath::Clamp(NumAngles, 24, 72);
+    const float R = 100.f;
+    const float T = FMath::Clamp(TubeRadius, 3.f, 35.f);
+
+    // 4-point diamond cross-section swept cleanly around the ring for crisp crystal specular glints.
+    struct FSec { float DR; float DZ; float V; float Alpha; };
+    static const FSec Section[5] = {
+        { -1.0f,  0.0f, 0.00f, 0.35f },
+        {  0.0f,  0.65f, 0.25f, 1.00f },
+        {  1.0f,  0.0f, 0.50f, 0.95f },
+        {  0.0f, -0.65f, 0.75f, 1.00f },
+        { -1.0f,  0.0f, 1.00f, 0.35f },
+    };
+
+    UE::Geometry::FDynamicMesh3 Mesh;
+    Mesh.EnableAttributes();
+    Mesh.Attributes()->EnablePrimaryColors();
+    auto* Normals = Mesh.Attributes()->PrimaryNormals();
+    auto* UVs = Mesh.Attributes()->PrimaryUV();
+    auto* Colors = Mesh.Attributes()->PrimaryColors();
+
+    for (int32 S = 0; S < 5; ++S)
+    {
+        for (int32 A = 0; A <= NumAngles; ++A)
+        {
+            const float U = float(A) / float(NumAngles);
+            const float Theta = 2.f * PI * U;
+            const float CosA = FMath::Cos(Theta);
+            const float SinA = FMath::Sin(Theta);
+            const float Prong = 1.f + .06f * FMath::Abs(FMath::Cos(Theta * 4.f));
+            const float Rad = R + Section[S].DR * T * Prong;
+            const float Z = Section[S].DZ * T;
+            const FVector Pos(CosA * Rad, SinA * Rad, Z);
+            const FVector Nrm = FVector(CosA * Section[S].DR, SinA * Section[S].DR, Section[S].DZ).GetSafeNormal();
+            Mesh.AppendVertex(FVector3d(Pos.X, Pos.Y, Pos.Z));
+            Normals->AppendElement(FVector3f(Nrm));
+            UVs->AppendElement(FVector2f(U * 4.f, Section[S].V));
+            Colors->AppendElement(FVector4f(0.85f, 0.95f, 1.0f, Section[S].Alpha));
+        }
+    }
+
+    const int32 Stride = NumAngles + 1;
+    auto AddTri = [&](int32 I0, int32 I1, int32 I2)
+    {
+        const int32 TID = Mesh.AppendTriangle(I0, I1, I2);
+        if (TID >= 0)
+        {
+            const UE::Geometry::FIndex3i Idx(I0, I1, I2);
+            Normals->SetTriangle(TID, Idx);
+            UVs->SetTriangle(TID, Idx);
+            Colors->SetTriangle(TID, Idx);
+        }
+    };
+    for (int32 S = 0; S < 4; ++S)
+    {
+        const int32 R0 = S * Stride;
+        const int32 R1 = (S + 1) * Stride;
+        for (int32 A = 0; A < NumAngles; ++A)
+        {
+            AddTri(R0 + A, R1 + A, R1 + A + 1);
+            AddTri(R0 + A, R1 + A + 1, R0 + A + 1);
+        }
+    }
+
+    auto* Comp = NewObject<UDynamicMeshComponent>(Owner);
+    Owner->AddInstanceComponent(Comp);
+    Comp->SetupAttachment(AttachParent);
+    Comp->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+    Comp->SetMobility(EComponentMobility::Movable);
+    Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Comp->SetGenerateOverlapEvents(false);
+    Comp->SetCanEverAffectNavigation(false);
+    Comp->SetCastShadow(false);
+    Comp->SetReceivesDecals(false);
+    Comp->SetTangentsType(EDynamicMeshComponentTangentsMode::AutoCalculated);
+    Comp->SetMesh(MoveTemp(Mesh));
+    OutMID = UMaterialInstanceDynamic::Create(Material, Comp);
+    Comp->SetMaterial(0, OutMID ? static_cast<UMaterialInterface*>(OutMID) : Material);
+    Comp->RegisterComponent();
+    return Comp;
+}
 }

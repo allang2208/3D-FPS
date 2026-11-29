@@ -44,6 +44,7 @@
 #include "Weapons/SprintCameraMotion.h"
 #include "Skills/ColdSteelSkillRules.h"
 #include "Skills/FPSFireballComponent.h"
+#include "Skills/FPSFireTornadoComponent.h"
 #include "Skills/FPSIceSpikeComponent.h"
 #include "Skills/FPSIceWallComponent.h"
 #include "Skills/FPSBlizzardComponent.h"
@@ -261,6 +262,7 @@ AFPSGAMECharacter::AFPSGAMECharacter(const FObjectInitializer& ObjectInitializer
     CreateDefaultSubobject<UFPSCombatHealthComponent>(TEXT("CombatHealth"));
     CreateDefaultSubobject<UFPSSurvivalComponent>(TEXT("SurvivalResources"));
     CreateDefaultSubobject<UFPSFireballComponent>(TEXT("FireballSkill"));
+    CreateDefaultSubobject<UFPSFireTornadoComponent>(TEXT("FireTornadoSkill"));
     CreateDefaultSubobject<UFPSPotionUseComponent>(TEXT("PotionUse"));
     CreateDefaultSubobject<UFPSIceSpikeComponent>(TEXT("IceSpikeSkill"));
     CreateDefaultSubobject<UFPSIceWallComponent>(TEXT("IceWallSkill"));
@@ -3697,6 +3699,7 @@ void AFPSGAMECharacter::SuspendWeaponForMenu()
     if(auto* HolyLight=FindComponentByClass<UFPSHolyLightComponent>())HolyLight->Cancel();
     if(auto* FireMagic=FindComponentByClass<UFPSFireMagicComponent>())FireMagic->CancelPending();
     if(auto* Blizzard=FindComponentByClass<UFPSBlizzardComponent>())Blizzard->SuspendPreview();
+    if(auto* FireTornado=FindComponentByClass<UFPSFireTornadoComponent>())FireTornado->SuspendPreview();
     if(auto* AbsoluteZero=FindComponentByClass<UFPSAbsoluteZeroComponent>())AbsoluteZero->CancelPending();
     if(IsLocallyControlled())if(auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())Model->CancelSpellAimPreview();
 }
@@ -3726,6 +3729,7 @@ bool AFPSGAMECharacter::IsSpellGestureBlocking(bool bIgnoreDoorPush) const
     const auto* HolyLight=FindComponentByClass<UFPSHolyLightComponent>();
     if(const auto* FireMagic=FindComponentByClass<UFPSFireMagicComponent>();FireMagic&&FireMagic->HasQueuedAction())return true;
     if(const auto* Blizzard=FindComponentByClass<UFPSBlizzardComponent>();Blizzard&&Blizzard->HasQueuedAction())return true;
+    if(const auto* FireTornado=FindComponentByClass<UFPSFireTornadoComponent>();FireTornado&&FireTornado->HasQueuedAction())return true;
     if(const auto* AbsoluteZero=FindComponentByClass<UFPSAbsoluteZeroComponent>();AbsoluteZero&&AbsoluteZero->HasQueuedAction())return true;
     return (Magic && Magic->BlocksNewLeftHandAction())||(Ice&&Ice->HasQueuedAction())||(Lightning&&Lightning->HasQueuedAction())||(HolyLight&&HolyLight->HasQueuedAction());
 }

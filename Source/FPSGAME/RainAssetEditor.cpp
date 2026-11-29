@@ -3,6 +3,17 @@
 #if WITH_EDITOR
 #include "NiagaraExternalSystemEditorUtilities.h"
 #include "NiagaraDataInterfaceSpline.h"
+#include "NiagaraEmitter.h"
+#include "NiagaraEmitterEditorData.h"
+#include "NiagaraNodeFunctionCall.h"
+#include "ViewModels/NiagaraSystemViewModel.h"
+#include "ViewModels/NiagaraEmitterHandleViewModel.h"
+#include "ViewModels/Stack/NiagaraStackViewModel.h"
+#include "ViewModels/Stack/NiagaraStackEntry.h"
+#include "ViewModels/Stack/NiagaraStackModuleItem.h"
+#include "ViewModels/Stack/NiagaraStackFunctionInput.h"
+#include "UObject/StructOnScope.h"
+#include "Serialization/JsonSerializer.h"
 #include "UObject/UObjectHash.h"
 #endif
 bool URainAssetEditor::BindSplineUserObject(UNiagaraSystem* System,FName ParameterName)
@@ -85,6 +96,62 @@ bool URainAssetEditor::CompileRain(UNiagaraSystem* System,bool bForce)
     UE_LOG(LogTemp,Display,TEXT("RainAsset compile %s valid=%d deferred_before=%d pending_before=%d pending_after=%d"),
         *System->GetPathName(),System->IsValid(),bDeferredBefore,bPendingBefore,System->HasOutstandingCompilationRequests(true));
     return bComplete;
+#else
+    return false;
+#endif
+}
+bool URainAssetEditor::ConfigureFluidInputs(UNiagaraSystem* System,const FString& ChangesJson)
+{
+#if WITH_EDITOR
+    if(!System)return false;
+    TArray<TSharedPtr<FJsonValue>> Changes;
+    if(!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(ChangesJson),Changes))return false;
+    System->Modify();
+    for(const FNiagaraEmitterHandle& Handle:System->GetEmitterHandles())
+        if(auto* Data=Handle.GetInstance().GetEmitterData())
+            if(auto* Editor=Cast<UNiagaraEmitterEditorData>(Data->GetEditorData()))
+                Editor->SetShowSummaryView(false);
+    TSharedRef<FNiagaraSystemViewModel> VM=MakeShared<FNiagaraSystemViewModel>();
+    FNiagaraSystemViewModelOptions Options;
+    Options.bCanModifyEmittersFromTimeline=false;Options.bCompileForEdit=false;
+    Options.bCanSimulate=false;Options.bCanAutoCompile=false;
+    Options.bIsForDataProcessingOnly=true;Options.MessageLogGuid=System->GetAssetGuid();
+    VM->Initialize(*System,Options);
+    for(const auto& Change:Changes)
+    {
+        auto C=Change->AsObject();if(!C.IsValid())return false;
+        const FString Emitter=C->GetStringField(TEXT("emitter"));
+        const FString ModuleName=C->GetStringField(TEXT("module"));
+        const FString InputName=C->GetStringField(TEXT("input"));
+        UNiagaraStackFunctionInput* Target=nullptr;
+        for(const auto& Handle:VM->GetEmitterHandleViewModels())
+        {
+            if(Handle->GetName().ToString()!=Emitter)continue;
+            TArray<UNiagaraStackModuleItem*> Modules;
+            Handle->GetEmitterStackViewModel()->GetRootEntry()->GetUnfilteredChildrenOfType(Modules,true);
+            for(auto* Module:Modules)
+            {
+                if(Module->GetModuleNode().GetFunctionName()!=ModuleName)continue;
+                TArray<UNiagaraStackFunctionInput*> Inputs;Module->GetUnfilteredChildrenOfType(Inputs,true);
+                for(auto* Input:Inputs)
+                    if(Input->GetInputParameterHandlePath().Num()==1&&Input->GetInputParameterHandle().GetName().ToString()==InputName)
+                        Target=Input;
+            }
+        }
+        if(!Target){UE_LOG(LogTemp,Error,TEXT("RainAsset fluid input missing %s/%s/%s"),*Emitter,*ModuleName,*InputName);return false;}
+        FString Expr;
+        if(C->TryGetStringField(TEXT("expression"),Expr))Target->SetCustomExpression(Expr);
+        else
+        {
+            auto* Struct=Target->GetInputType().GetScriptStruct();if(!Struct)return false;
+            auto Value=MakeShared<FStructOnScope>(Struct);
+            if(!Struct->ImportText(*C->GetStringField(TEXT("value")),Value->GetStructMemory(),nullptr,PPF_None,GWarn,Struct->GetName()))return false;
+            Target->SetLocalValue(Value);
+        }
+        UE_LOG(LogTemp,Display,TEXT("RainAsset fluid configured %s/%s/%s"),*Emitter,*ModuleName,*InputName);
+    }
+    System->MarkPackageDirty();
+    return true;
 #else
     return false;
 #endif

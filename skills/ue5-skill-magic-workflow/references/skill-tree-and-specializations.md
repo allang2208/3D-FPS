@@ -63,3 +63,19 @@
 - 切分工具：`Work/pubaudit/slice.py` + `skilltree_spec.py`（未命中默认 `theirs`，按关键字规则认领本批 hunk），产物在 `Work/pubaudit/out/*.patch`；核对 `.result` 里的关键声明是否留下。 原因：关键字规则漏认领会静默产出空补丁或丢掉接口声明。
 - 本仓库工作树约 3.6 万索引项，`git log/show/diff-tree` 单次可能数十秒；批量重放用临时索引脚本（`skilltree_replay.py`：`read-tree origin/main` → 逐项 `update-index --cacheinfo` → `write-tree` → `commit-tree -p origin/main`），不要反复手工调用。 原因：重复慢速调用会持续超时。
 - 本地 `main` 可能落后 `origin/main`，且工作树带大量未提交改动导致 `git merge --ff-only` 被拒；不要强推，也不要 stash 他人改动。用 `commit-tree -p origin/main` 生成重放提交后 `git push origin <sha>:main`。 原因：工作树是多会话共享状态，任何整树操作都会破坏他人未提交工作。
+
+## 火冰 8 技 7 节点专精标准、冷钢图标与联机/性能护栏（2026-11-28/29）
+
+火系 4 技（`fireball`、`fireTornado`、`meteor`、`dragonBreath`）与寒冰 4 技（`iceSpike`、`iceWall`、`blizzard`、`absoluteZero`）全部采用统一的 7 节点专精架构与联机/性能防线：
+
+- **7 节点专精结构与冷钢图标规范**：
+  - `skill-tree.json:specializations.<id>` 统一为「3 条 2 阶分支（一阶 `3×1`、二阶 `2×2` 或 `3×2`）+ 1 枚核心 `1×3`（需已投 `≥10` 点且任一二阶 `≥1`）」，总计约 `25–27` 点对照满级 Lv20 `20` 点形成取舍。未实装节点保持 `implemented:false`；实装后逐键校验 JSON↔C++ 参数名再改为 `true`。
+  - 专精图标落盘 `Content/ColdSteelData/Skills/Specs/<id>.png`（`256×256`，2×2 留白原图裁剪合冷钢暗钢框，核心节点用淡金内框）；保留 `SourceAssets/{FireSpecs,IceSpecs}20261128/Icons/{Raw/*.png, make_*_spec_icons.py}` 为唯一可编辑源，不在 `SourceAssets/*/Icons/` 留重复输出副本。
+  - C++ 模型层统一通过 `SpecRank`、`SpecStat`、`NodeParam` 读取 `skill-tree.json`，避免硬编码数值覆盖配置；提供 `Stats(AtLevel, bApplySpecs = true)` 双口径接口供 `ColdSteelSkillTreeDetail.cpp` 渲染 7 行基础/专精对照表。
+- **战斗回蓝、减冷却与高频路径铁律（2026-11-29 联机/性能审计沉淀）**：
+  - **禁止战斗结算直接修改 `P.Mana +=`**：`ColdSteelPlayerProfileSync.cpp` 客机部分档案合并会覆盖直接写入的魔力；一切专精回蓝（火球/冰锥/暴风雪/绝对零度/冰墙等击杀或脆裂回涌）必须走 `RestoreMagicCrystalResources(Pawn, 0.f, Amount)`，通过 `MagicCrystalManaRestored` 单调回执与 `ClientMagicCrystalMana` 即时 RPC 同步。
+  - **禁止战斗命中/击杀路径调用 `CommitState()`**：`CommitState` 会触发游戏线程约 `100 KB` 同步写盘微卡顿；专精减 CD / 回蓝奖励一律使用 `StageTraining()` 走延迟战斗存盘队列。
+  - **网络时间戳同源**：复制到客机供 `NetworkAge()` 驱动动画/坍缩/延寿同步的 `NetStartedAt` / `NetStateAt` 必须统一使用 `GS ? GS->GetServerWorldTimeSeconds() : GetWorld()->GetTimeSeconds()`，禁止与本地 `GetWorld()->GetTimeSeconds()` 混用。
+  - **服务端待施放防锁死**：新增蓄力/前置阶段法术接入 `ColdSteelPlayerState` `PendingCastSkill` 时，必须同时配置服务端超时兜底与卸杖 `CancelPendingNetworkCast()` 清理分支；投射物蓄力参数（如冰锥合枪 `LanceChargeAge`）须在服务端二次钳制校验。
+  - **新增专精状态与音效去重**：状态同步登记 `status_effects.json`、`CombatStatusFormula.*`、`FPSStatusReplicationComponent.*`、`FPSPlayerDodge.cpp`、`StatusEffectIconPainter.cpp` 与 `PurgeTransient()`；延寿刷新仅在剩余时长由 `≤0` 跃迁为正时触发开启音效，避免旁观者重复播音；晚入场客户端按阶段跳过已过期的首段闪光并保留对应二段闪光。
+  - **零资产膨胀与渲染脏标缓存**：专精机制优先复用现役高清 Niagara / ShockRing / 材质参数（如冰锥 4 阶合枪、绝对零度 `CollapseShockRing` 二段坍缩）；每帧驱动法阵或附属网格前缓存上次 `(Location, Radius, Scale)`，未变化时跳过 `SetWorldLocationAndRotation / SetWorldScale3D` 避免多余 RenderState 脏标。

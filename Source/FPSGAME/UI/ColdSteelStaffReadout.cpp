@@ -3,6 +3,7 @@
 #include "ColdSteelUIStyle.h"
 #include "../FPSGAMECharacter.h"
 #include "../Skills/FPSFireballComponent.h"
+#include "../Skills/FPSFireTornadoComponent.h"
 #include "../Skills/FPSIceSpikeComponent.h"
 #include "../Skills/FPSIceWallComponent.h"
 #include "../Skills/FPSBlizzardComponent.h"
@@ -47,6 +48,7 @@ FString SkillStatusText(const AFPSGAMECharacter* Character,FName Skill)
 {
     if(!Character||Skill.IsNone())return FString();
     if(Skill==TEXT("fireball")){if(const auto* A=Character->FindComponentByClass<UFPSFireballComponent>())return A->StatusText();}
+    else if(Skill==TEXT("fireTornado")){if(const auto* A=Character->FindComponentByClass<UFPSFireTornadoComponent>())return A->StatusText();}
     else if(Skill==TEXT("iceSpike")){if(const auto* A=Character->FindComponentByClass<UFPSIceSpikeComponent>())return A->StatusText();}
     else if(Skill==TEXT("iceWall")){if(const auto* A=Character->FindComponentByClass<UFPSIceWallComponent>())return A->StatusText();}
     else if(Skill==TEXT("blizzard")){if(const auto* A=Character->FindComponentByClass<UFPSBlizzardComponent>())return A->StatusText();}
@@ -63,7 +65,7 @@ bool IsPositiveStatus(const FString& Status)
 {
     return Status.StartsWith(TEXT("凝聚"))||Status.StartsWith(TEXT("发射"))||Status.StartsWith(TEXT("齐射"))
         ||Status.StartsWith(TEXT("释放"))||Status.StartsWith(TEXT("施法"))||Status.StartsWith(TEXT("等待"))
-        ||Status.StartsWith(TEXT("选择落点"))||Status.StartsWith(TEXT("充能"))||Status.StartsWith(TEXT("已充能"))
+        ||Status.StartsWith(TEXT("选择落点"))||Status.StartsWith(TEXT("选择路径"))||Status.StartsWith(TEXT("选择方向"))||Status.StartsWith(TEXT("瞄准路径"))||Status.StartsWith(TEXT("充能"))||Status.StartsWith(TEXT("已充能"))
         ||Status.StartsWith(TEXT("蓄寒"))||Status.StartsWith(TEXT("冰甲"))||Status.StartsWith(TEXT("焰甲"))
         ||Status.StartsWith(TEXT("迅捷"))||Status.StartsWith(TEXT("雷云"))||Status.StartsWith(TEXT("喷吐"))
         ||Status.StartsWith(TEXT("高墙"))||Status.StartsWith(TEXT("矮墙"))||Status.StartsWith(TEXT("引雷"))

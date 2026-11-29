@@ -1,0 +1,50 @@
+{
+  "manifest_out": "master_manifest.json",
+  "items": [
+    {
+      "name": "S_FireTornado_Cast",
+      "preset": "sfx_spatial",
+      "input": "Mixed/fire_tornado_cast_prepared.wav",
+      "output": "Masters/S_FireTornado_Cast.wav",
+      "dsp": {
+        "mono": true,
+        "highpass_hz": 40.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "fade_in_ms": 2.0,
+        "fade_out_ms": 40.0,
+        "target_rms_dbfs": -14.5,
+        "peak_ceiling_dbfs": -1.5
+      }
+    },
+    {
+      "name": "S_FireTornado_Loop",
+      "preset": "ambience_loop",
+      "input": "Mixed/fire_tornado_loop_prepared.wav",
+      "output": "Masters/S_FireTornado_Loop.wav",
+      "dsp": {
+        "mono": true,
+        "highpass_hz": 45.0,
+        "loop_crossfade_sec": 0.75,
+        "target_rms_dbfs": -17.0,
+        "peak_ceiling_dbfs": -2.0
+      }
+    },
+    {
+      "name": "S_FireTornado_End",
+      "preset": "sfx_spatial",
+      "input": "Mixed/fire_tornado_end_prepared.wav",
+      "output": "Masters/S_FireTornado_End.wav",
+      "dsp": {
+        "mono": true,
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "fade_in_ms": 3.0,
+        "fade_out_ms": 50.0,
+        "target_rms_dbfs": -16.0,
+        "peak_ceiling_dbfs": -1.5
+      }
+    }
+  ]
+}

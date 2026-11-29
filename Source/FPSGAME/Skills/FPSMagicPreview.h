@@ -39,14 +39,14 @@ namespace FPSMagicPreview
     FVector LimitStep(const FVector& Start,const FVector& End,float Remaining);
     /** Sweeps one segment; returns true and fills OutEnd when something blocks it. Corpses are skipped. */
     bool SweepSegment(const APawn* Shooter,const AActor* Ignore,const FVector& Start,const FVector& End,
-        float SweepRadius,FVector& OutEnd,bool bIgnoreDead=true);
+        float SweepRadius,FVector& OutEnd,bool bIgnoreDead=true,bool bPierceLiving=false);
     /**
      * Samples the ballistic path the flight actually flies: constant launch velocity plus gravity,
      * fixed time steps, stopping at MaxDistance along the path or at the first blocking contact.
      * OutPoints always starts at Start and ends at the contact/limit, so it can be drawn directly.
      */
     void SamplePath(const APawn* Shooter,const AActor* Ignore,const FVector& Start,const FVector& LaunchVelocity,
-        float Gravity,float MaxDistance,float SweepRadius,TArray<FVector>& OutPoints,bool bIgnoreDead=true,float DropDelay=0.f);
+        float Gravity,float MaxDistance,float SweepRadius,TArray<FVector>& OutPoints,bool bIgnoreDead=true,float DropDelay=0.f,bool bPierceLiving=false);
     /** Ballistic position after T seconds when gravity only starts after DropDelay (fireball 平直弹道 spec). */
     inline FVector DelayedBallistic(const FVector& Start,const FVector& Velocity,float Gravity,float T,float DropDelay)
     { const float Fall=FMath::Max(0.f,T-FMath::Max(0.f,DropDelay)); return Start+Velocity*T+FVector(0,0,-.5f*Gravity*Fall*Fall); }
@@ -66,7 +66,7 @@ namespace FPSMagicPreview
     // The default preserves spell styling. A centred weapon throw can opt into
     // a stronger lead-in so a short first dash does not disappear completely.
     void DrawPath(TObjectPtr<ULineBatchComponent>& Lines,const TArray<FVector>& Points,
-        float Thickness=LineThickness,float MinimumOpacity=0.f,bool bEndWithDash=false);
+        float Thickness=LineThickness,float MinimumOpacity=0.f,bool bEndWithDash=false,const FLinearColor* ColorOverride=nullptr);
     /** Stops drawing immediately: pending segments are dropped. */
     void Clear(ULineBatchComponent* Lines);
 }

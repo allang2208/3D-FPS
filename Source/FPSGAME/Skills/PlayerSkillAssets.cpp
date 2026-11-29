@@ -12,6 +12,7 @@
 #include "LightningHasteTypes.h"
 #include "FPSBlizzardZone.h"
 #include "FPSAbsoluteZeroNova.h"
+#include "FPSFireTornado.h"
 #include "../UI/ColdSteelInventoryTypes.h"
 #include "../Weapons/ModularSwordVisual.h"
 #include "../Production/WarhammerQuickCombatMotion.h"
@@ -216,6 +217,11 @@ void PlayerSkillAssets::Gather(FName Skill, const FColdSteelProfile& Profile, TA
     {
         const TCHAR* const* Paths = AFPSAbsoluteZeroNova::AssetPaths();
         for (int32 I = 0; I < AFPSAbsoluteZeroNova::AssetCount; ++I) AddSkillAsset(Out, Paths[I]);
+    }
+    if (Skill == TEXT("fireTornado"))
+    {
+        const TCHAR* const* Paths = AFPSFireTornado::AssetPaths();
+        for (int32 I = 0; I < AFPSFireTornado::AssetCount; ++I) AddSkillAsset(Out, Paths[I]);
     }
     const bool bSwordSkill = Skill == TEXT("heavyStrike") || Skill == TEXT("swordUppercut") ||
         Skill == TEXT("whirlwind") || Skill == TEXT("dashAttack") || Skill == TEXT("quickCombat");

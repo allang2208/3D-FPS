@@ -64,6 +64,18 @@ public:
     void AddPhysicalVulnerability(float Bonus,float Seconds);
     float PhysicalVulnerabilityRemaining() const;
     float PhysicalVulnerabilityMultiplier() const;
+    /** 火焰易伤（陨星·碎甲震荡）：目标火焰魔法与灼烧承伤提高，重复命中刷新时长并取较高比例。 */
+    void AddFireVulnerability(float Bonus,float Seconds);
+    float FireVulnerabilityRemaining() const;
+    float FireVulnerabilityMultiplier() const;
+    /** 冰堡庇护（冰墙·冰堡回息）：贴近己方冰墙时减免承伤，重复刷新时长并取较高比例。 */
+    void AddIceWallCover(float Reduction,float Seconds);
+    float IceWallCoverRemaining() const;
+    float IceWallCoverDamageMultiplier() const;
+    /** 霜甲庇护（绝对零度·霜甲反哺）：未穿坚冰铠甲时释放绝对零度获瞬时极寒护盾减伤，刷新时长并取较高比例。 */
+    void AddFrostBastion(float Reduction,float Seconds);
+    float FrostBastionRemaining() const;
+    float FrostBastionDamageMultiplier() const;
     float BreakingSealRemaining() const;
     void GrantMagicInspiration();
     float MagicInspirationAttackSpeed() const{return MagicInspirationTime>0.f?1.25f:1.f;}
@@ -123,6 +135,8 @@ public:
     bool BlocksMovement()const{return FrozenTime>0||StunTime>0||BindTime>0||PetrifyTime>0;}
     /** Fixed -5% per stack for every source; duration mode remains source-owned. */
     void AddChill(int32 Stacks,float Seconds,bool bRefreshDuration=false);
+    /** Direct freeze (e.g. Ice Spike Glacial Lance headshot); respects control immunity. */
+    void AddFreeze(float Seconds);
     /** Shatter hook: breaks Frozen first; otherwise consumes up to ChillCost chill stacks. */
     void ConsumeFrostForShatter(int32 ChillCost);
     int32 ChillCount() const{return ChillTime>0.f?ChillStacks:0;}
@@ -202,6 +216,12 @@ private:
     double TigerRoarEndsAt=0.;
     float PhysicalVulnerabilityBonus=0.f;
     double PhysicalVulnerabilityEndsAt=0.;
+    float FireVulnerabilityBonus=0.f;
+    double FireVulnerabilityEndsAt=0.;
+    float IceWallCoverReduction=0.f;
+    double IceWallCoverEndsAt=0.;
+    float FrostBastionReduction=0.f;
+    double FrostBastionEndsAt=0.;
     float MagicInspirationTime=0.f;
     float RiposteTime=0,RiposteSpeed=1,RiposteStamina=1;
     TWeakObjectPtr<AActor> BleedSource;

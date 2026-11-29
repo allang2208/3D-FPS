@@ -57,9 +57,11 @@ private:
     FString ActionError;
     /** DetailWidth() the current detail column was built for. */
     float BuiltDetailWidth = 0.f;
+    float SpecPulseTime = 0.f;
     FDelegateHandle ChangedHandle;
     ColdSteelTreePanel::FStyle TreeStyle;
     FSlateBrush SlotBrush, KeyChip, KeyChipOn, KeyChipEmpty, GoldDot;
+    FSlateBrush SpecGlowBrush, SpecFrameBrush, SpecFillBrush, SpecBadgeBrush;
 
     // layout & data (ColdSteelSkillTreeSources.cpp)
     TArray<ColdSteelSkillTreeLayout::FRow> TreeRows() const;

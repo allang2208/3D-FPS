@@ -49,7 +49,7 @@ FVector FPSMagicPreview::LimitStep(const FVector& Start,const FVector& End,float
 }
 
 bool FPSMagicPreview::SweepSegment(const APawn* Shooter,const AActor* Ignore,const FVector& Start,
-    const FVector& End,float SweepRadius,FVector& OutEnd,bool bIgnoreDead)
+    const FVector& End,float SweepRadius,FVector& OutEnd,bool bIgnoreDead,bool bPierceLiving)
 {
     OutEnd=End;
     if(!Shooter||!Shooter->GetWorld())return false;
@@ -64,14 +64,14 @@ bool FPSMagicPreview::SweepSegment(const APawn* Shooter,const AActor* Ignore,con
         const auto* Blocking=IsValid(Hit.GetActor())?Hit.GetActor()->FindComponentByClass<UMonsterCombatComponent>():nullptr;
         // The arc follows the projectile centre; ImpactPoint is a surface point
         // up to one collision radius away from the centre used by actual flight.
-        if(!bIgnoreDead||!Blocking||!Blocking->IsDead()){OutEnd=Hit.Location;return true;}
+        if((!bIgnoreDead||!Blocking||!Blocking->IsDead())&&(!bPierceLiving||!Blocking)){OutEnd=Hit.Location;return true;}
         Query.AddIgnoredActor(Hit.GetActor());
     }
     return false;
 }
 
 void FPSMagicPreview::SamplePath(const APawn* Shooter,const AActor* Ignore,const FVector& Start,
-    const FVector& LaunchVelocity,float Gravity,float MaxDistance,float SweepRadius,TArray<FVector>& OutPoints,bool bIgnoreDead,float DropDelay)
+    const FVector& LaunchVelocity,float Gravity,float MaxDistance,float SweepRadius,TArray<FVector>& OutPoints,bool bIgnoreDead,float DropDelay,bool bPierceLiving)
 {
     OutPoints.Reset();
     OutPoints.Add(Start);
@@ -83,7 +83,7 @@ void FPSMagicPreview::SamplePath(const APawn* Shooter,const AActor* Ignore,const
         const float T=Step*StepSeconds;
         const FVector Next=LimitStep(Previous,DelayedBallistic(Start,LaunchVelocity,FMath::Max(0.f,Gravity),T,DropDelay),MaxDistance-Travelled);
         FVector End;
-        if(SweepSegment(Shooter,Ignore,Previous,Next,SweepRadius,End,bIgnoreDead)){OutPoints.Add(End);return;}
+        if(SweepSegment(Shooter,Ignore,Previous,Next,SweepRadius,End,bIgnoreDead,bPierceLiving)){OutPoints.Add(End);return;}
         Travelled+=FVector::Distance(Previous,Next);
         Previous=Next;
         OutPoints.Add(Next);
@@ -103,10 +103,10 @@ void FPSMagicPreview::BeginRefresh(TObjectPtr<ULineBatchComponent>& Lines,AActor
 }
 
 void FPSMagicPreview::DrawPath(TObjectPtr<ULineBatchComponent>& Lines,const TArray<FVector>& Points,
-    float Thickness,float MinimumOpacity,bool bEndWithDash)
+    float Thickness,float MinimumOpacity,bool bEndWithDash,const FLinearColor* ColorOverride)
 {
     if(!Lines||Points.Num()<2)return;
-    const FLinearColor Color=LineColor();
+    const FLinearColor Color=ColorOverride?*ColorOverride:LineColor();
     const float Dash=FMath::Max(1.f,MagicPreviewDashCM.GetValueOnGameThread());
     const float Gap=FMath::Max(1.f,MagicPreviewGapCM.GetValueOnGameThread());
     float Total=0.f;

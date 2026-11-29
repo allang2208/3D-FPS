@@ -39,7 +39,8 @@ int32 UBlizzardVisualCaptureCommandlet::Main(const FString& Params)
     FString CloudVersion=TEXT("RollingV1");
     FParse::Value(*Params,TEXT("CloudVersion="),CloudVersion);
     FString CloudPath;
-    if(CloudVersion==TEXT("RollingV1"))CloudPath=TEXT("/Game/Skills/StormClouds/RollingV1/NS_BlizzardStormCloud.NS_BlizzardStormCloud");
+    if(CloudVersion==TEXT("TyphoonV6"))CloudPath=TEXT("/Game/Skills/Blizzard/TyphoonV6/NS_BlizzardTyphoonCloud.NS_BlizzardTyphoonCloud");
+    else if(CloudVersion==TEXT("RollingV1"))CloudPath=TEXT("/Game/Skills/StormClouds/RollingV1/NS_BlizzardStormCloud.NS_BlizzardStormCloud");
     else if(CloudVersion==TEXT("StormDomainV2"))CloudPath=TEXT("/Game/Skills/ElectricMagic/StormDomainV2/NS_StormDomainCloud.NS_StormDomainCloud");
     else if(CloudVersion==TEXT("ChargedV3"))CloudPath=TEXT("/Game/Skills/Blizzard/ChargedV3/NS_BlizzardStormCloud.NS_BlizzardStormCloud");
     else if(CloudVersion==TEXT("StormV2"))CloudPath=TEXT("/Game/Skills/Blizzard/StormV2/NS_BlizzardStormCloud.NS_BlizzardStormCloud");
@@ -64,6 +65,12 @@ int32 UBlizzardVisualCaptureCommandlet::Main(const FString& Params)
     Spell.RadiusX=(Tuning.RadiusXBase+Tuning.RadiusXPerLevel)*Tuning.UnitsToCM;
     Spell.RadiusY=(Tuning.RadiusYBase+Tuning.RadiusYPerLevel)*Tuning.UnitsToCM;
     Spell.Duration=Tuning.Duration;Spell.TickSeconds=Tuning.TickSeconds;
+    if(FParse::Param(*Params,TEXT("CoreSigil")))
+    {
+        Spell.bEyeOfStormCore=true;
+        Spell.SpireIntervalSeconds=1.5f;
+        Spell.SpireRadiusCM=260.f;
+    }
     const float CloudHeight=BlizzardEnvironment::VerticalReach(Spell.RadiusY);
     auto Settings=UWorld::InitializationValues().AllowAudioPlayback(false).CreatePhysicsScene(true)
         .RequiresHitProxies(false).CreateNavigation(false).CreateAISystem(false)

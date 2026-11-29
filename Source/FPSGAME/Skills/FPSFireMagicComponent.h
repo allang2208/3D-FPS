@@ -53,6 +53,8 @@ public:
     void FinishDragonBreathForRemoval();
     void FinishFireMagicForRemoval();
     bool IsDragonBreathActive() const;
+    float DragonBreathDamageTakenMultiplier() const;
+    bool HasDragonLightStaggerResistance() const;
 protected:
     virtual void BeginPlay() override;
     virtual void TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Tick) override;
@@ -75,6 +77,10 @@ private:
     TWeakObjectPtr<UColdSteelStatusModel> DragonRewardModel;
     TSharedPtr<FStreamableHandle> DragonLoad;
     FFireMagicRewards DragonRewards;
+    struct FDragonTargetHeat { int32 RampStacks=0; int32 HitCount=0; double LastHitAge=-10.; };
+    TMap<TWeakObjectPtr<AActor>,FDragonTargetHeat> DragonTargetHeats;
+    TSet<TWeakObjectPtr<AActor>> DragonWindowHits;
+    double DragonWindowStartAge=0.;
     float DragonNextDamage=0,DragonProbeClock=0,DragonTailTime=0;
     bool bDragonAwaitingRelease=false;
     bool bDragonGestureHeld=false;
@@ -93,7 +99,7 @@ private:
     void DestroyDragonBreathAudio();
     void TickDragonBreath(float Delta);
     void StopDragonBreath(bool bTrain);
-    void DragonBreathHit();
+    void DragonBreathHit(double EvalAge);
     void DragonBreathFrame(FVector& Origin,FQuat& Rotation) const;
     void UpdateDragonBreathOcclusion(const FVector& Origin,const FQuat& Rotation);
     UPROPERTY(Transient) TObjectPtr<UNiagaraSystem> AuraSystem;

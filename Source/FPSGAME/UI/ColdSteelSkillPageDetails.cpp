@@ -179,7 +179,7 @@ FString UColdSteelSkillPage::EffectValue(int32 Index,bool bNext) const
         case 0:return FString::Printf(TEXT("%.0f"),C.Damage);
         case 1:return FString::Printf(TEXT("%.0f / %.2fs"),C.AuraDamage,C.TickSeconds);
         case 2:return FString::Printf(TEXT("%.2f m"),(Meteor?C.Radius:C.AuraRadius)/100);
-        case 3:return FString::Printf(TEXT("%.2f s"),C.Duration);
+        case 3:return FString::Printf(TEXT("%.2f s"),C.Duration+(Meteor&&C.bStarfallCore?C.StarfallExtendDuration:0.f));
         case 4:return FString::Printf(TEXT("%.0f"),C.ManaCost);
         case 5:return FString::Printf(TEXT("%.1f s"),C.Cooldown);
         case 6:return FString::Printf(TEXT("%.2f m"),C.AuraRadius/100);
@@ -315,13 +315,13 @@ FString UColdSteelSkillPage::EffectValue(int32 Index,bool bNext) const
         switch(Index)
         {
         case 0:return FString::Printf(TEXT("%.0f"),E.Damage);
-        case 1:return FString::Printf(TEXT("%.2f × %.2f m"),E.RadiusX*.02f,E.RadiusY*.02f);
+        case 1:return FString::Printf(TEXT("%.2f m（直径 %.2f m）"),E.RadiusX*.01f,E.RadiusX*.02f);
         case 2:return FString::Printf(TEXT("%.1f s"),E.Duration);
         case 3:return FString::Printf(TEXT("%.1f s"),E.TickSeconds);
         case 4:return FString::Printf(TEXT("%.0f"),E.ManaCost);
         case 5:return FString::Printf(TEXT("%.1f s"),E.Cooldown);
         case 6:return FString::Printf(TEXT("%.2f m"),E.Range*.01f);
-        default:return FString::Printf(TEXT("%d层 / %.1fs / 每层移速−%.0f%%"),E.ChillStacks,E.ChillSeconds,CombatChill::SlowPerStack*100);
+        default:return FString::Printf(TEXT("%d层 / %.1fs%s / 每层移速−%.0f%%"),E.ChillStacks,E.ChillSeconds,E.bRefreshChillDuration?TEXT(" 刷新"):TEXT(""),CombatChill::SlowPerStack*100);
         }
     }
     if(SelectedSkill==TEXT("iceWall"))
@@ -387,6 +387,25 @@ FString UColdSteelSkillPage::EffectValue(int32 Index,bool bNext) const
         if(Index==4)return FString::Printf(TEXT("%.0f m"),E.Range/100);
         if(Index==6)return FString::Printf(TEXT("%.2f ×"),E.MagicMultiplier);
         return FString::Printf(TEXT("%.0f m/s"),E.Speed/100);
+    }
+    if(SelectedSkill==TEXT("fireTornado"))
+    {
+        const auto C=Model->FireTornadoStats(Model->FireTornadoProgress().Level+(bNext?1:0));
+        switch(Index)
+        {
+        case 0:return FString::Printf(TEXT("%.0f"),C.Damage);
+        case 1:return FString::Printf(TEXT("%.2f m"),C.Radius/100.f);
+        case 2:return FString::Printf(TEXT("%.2f m"),C.Height/100.f);
+        case 3:return FString::Printf(TEXT("%.1f m"),C.Distance/100.f);
+        case 4:return FString::Printf(TEXT("%.1f m/s / %.1f s"),C.MoveSpeed/100.f,C.Duration);
+        case 5:return FString::Printf(TEXT("%.1f s"),C.TickSeconds);
+        case 6:return FString::Printf(TEXT("%.0f"),C.ManaCost);
+        case 7:return FString::Printf(TEXT("%.1f s"),C.Cooldown);
+        case 8:return C.BurnStacks>0?FString::Printf(TEXT("%d 层 / %.2f s"),C.BurnStacks,C.BurnSeconds):FString(TEXT("专精解锁"));
+        case 9:return C.SlowPercent>0.f?FString::Printf(TEXT("%.0f%% / %.1f s"),C.SlowPercent*100.f,C.SlowSeconds):FString(TEXT("专精解锁"));
+        case 10:return C.PullStrengthCM>0.f?FString::Printf(TEXT("%.2f m（普通/破韧）"),C.PullStrengthCM/100.f):FString(TEXT("专精解锁"));
+        default:return C.EndBlastDamage>0.f?FString::Printf(TEXT("%.0f / %.2f m"),C.EndBlastDamage,C.EndBlastRadius/100.f):FString(TEXT("专精解锁"));
+        }
     }
     if(SelectedSkill==TEXT("criticalStrike"))
     {
@@ -559,6 +578,15 @@ TSharedRef<SWidget> UColdSteelSkillPage::TrainingCard()
         AddReward(TEXT("一次命中至少两个"),D.Fireball.MultiHitExperience);
         AddReward(TEXT("一次击杀至少两个"),D.Fireball.MultiKillExperience);
         Content->AddSlot().AutoHeight().Padding(0,12/Scale,0,0)[Note(TEXT("上述奖励可叠加，多目标奖励每颗火球各结算一次。火球暴击还可修炼暴击技能；直接命中与爆炸对同一目标只结算一次。空放、召唤物和无修炼目标不提供经验；满级后停止积累。"),12,ColdSteelUI::TextTertiary,PageWidth-76)];
+    }
+    else if(SelectedSkill==TEXT("fireTornado"))
+    {
+        const auto& T=D.FireTornado;
+        AddReward(TEXT("每跳有效命中"),T.HitExperience);
+        AddReward(TEXT("每次直接击杀"),T.KillExperience);
+        AddReward(TEXT("同道龙卷命中至少两个"),T.MultiHitExperience);
+        AddReward(TEXT("同道龙卷击杀至少两个"),T.MultiKillExperience);
+        Content->AddSlot().AutoHeight().Padding(0,12/Scale,0,0)[Note(FString::Printf(TEXT("每道火龙卷结束时统一结算，奖励可叠加；多目标与多杀额外奖励每道龙卷各计一次。空放、尸体、友方、召唤物与无修炼目标不计经验，后续灼烧击杀不计本技能修炼；死亡或离场清除未结束龙卷。随机暴击同时修炼暴击技能。升级所需经验 = 当前等级 × %d，最高 %d 级。"),D.ExperiencePerLevel,D.MaxLevel),12,ColdSteelUI::TextTertiary,PageWidth-76)];
     }
     else if(SelectedSkill==TEXT("holyLight"))
     {

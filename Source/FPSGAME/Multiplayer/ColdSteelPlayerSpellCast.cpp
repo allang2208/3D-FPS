@@ -51,6 +51,7 @@
 #include "../Skills/MagicOcclusion.h"
 #include "../Skills/FPSFireballComponent.h"
 #include "../Skills/FPSFireballProjectile.h"
+#include "../Skills/FPSFireTornadoComponent.h"
 #include "../Skills/FPSIceSpikeComponent.h"
 #include "../Skills/FPSIceSpikeVolley.h"
 #include "../Skills/FPSIceWallComponent.h"
@@ -64,6 +65,7 @@
 #include "../Skills/MeteorGround.h"
 #include "../Skills/FPSElectricMagicComponent.h"
 #include "../Skills/IceSpikeTypes.h"
+#include "../Skills/FireTornadoTypes.h"
 #include "../Skills/IceWallTypes.h"
 #include "../Skills/BlizzardTypes.h"
 #include "../Skills/AbsoluteZeroTypes.h"
@@ -160,7 +162,7 @@ namespace
 // 各技能在服务端落地的最小校验：影子档扣账入口 + 对应组件指针。Phase1 的具体执行在组件侧。
 struct FNetCastSkill { FName Id; };
 const FNetCastSkill NetCastSkills[] = {
-    { TEXT("fireball") }, { TEXT("iceSpike") }, { TEXT("iceWall") }, { TEXT("blizzard") }, { TEXT("absoluteZero") },
+    { TEXT("fireball") }, { TEXT("fireTornado") }, { TEXT("iceSpike") }, { TEXT("iceWall") }, { TEXT("blizzard") }, { TEXT("absoluteZero") },
     { TEXT("holyLight") }, { TEXT("lightning") }, { TEXT("meteor") }, { TEXT("flameArmor") }, { TEXT("iceArmor") }, { TEXT("lightningHaste") }, { TEXT("dragonBreath") },
     { TEXT("stormDomain") }, { TEXT("thunderLance") }, { TEXT("starMarrowCharge") },
 };
@@ -186,8 +188,9 @@ void AColdSteelPlayerState::ExecuteCastRequest(const FColdSteelNetCastRequest& R
         ClientCastResult(Request.SkillId, Request.Phase, 0,Request.SourcePawn,Request.Sequence,Request.CastId); };
     if (!ShadowModel) { Reject(1); return; }
     const bool Dragon=Request.SkillId==TEXT("dragonBreath");
+    const bool AllowPhase4=Dragon||Request.SkillId==TEXT("iceSpike");
     const bool Identified=Dragon||Request.SkillId==TEXT("stormDomain")||Request.SkillId==TEXT("flameArmor")||Request.SkillId==TEXT("iceArmor")||Request.SkillId==TEXT("lightningHaste")||Request.SkillId==TEXT("meteor");
-    if (!IsNetCastSkill(Request.SkillId)||Request.Phase>(Dragon?4:3)) { Reject(2); return; }
+    if (!IsNetCastSkill(Request.SkillId)||Request.Phase>(AllowPhase4?4:3)) { Reject(2); return; }
     if(Request.SkillId==TEXT("starMarrowCharge"))
     {
         const auto* Weapon=ShadowModel->Equipped();
@@ -204,6 +207,13 @@ void AColdSteelPlayerState::ExecuteCastRequest(const FColdSteelNetCastRequest& R
         if(Pawn)if(auto* Fire=Pawn->FindComponentByClass<UFPSFireMagicComponent>())Fire->NetStopDragonBreath(Request.CastId);
         Accept();return;
     }
+    if(Request.SkillId==TEXT("iceSpike")&&Request.Phase==4)
+    {
+        if(PendingCastSkill==TEXT("iceSpike"))
+            if(auto* Volley=Cast<AFPSIceSpikeVolley>(PendingCastOrb.Get()))
+                Volley->SetNetAimPreviewing(Request.Variant==1);
+        Accept(false);return;
+    }
 
     // ── Phase 2/3 取消/弃置：通用收尾——销毁在途实体，按技能退蓝/清占用。 ──
     if (Request.Phase == 2 || Request.Phase == 3)
@@ -213,7 +223,7 @@ void AColdSteelPlayerState::ExecuteCastRequest(const FColdSteelNetCastRequest& R
             if (PendingCastOrb.IsValid()) { PendingCastOrb->Destroy(); PendingCastOrb.Reset(); }
             if (Request.SkillId == TEXT("absoluteZero") && Pawn)
                 if (auto* AZ = Pawn->FindComponentByClass<UFPSAbsoluteZeroComponent>()) AZ->NetCancelChannel();
-            if (Request.Phase == 2||Request.SkillId==TEXT("blizzard")||Request.SkillId==TEXT("absoluteZero")) ShadowModel->RefundUnreleasedCast(PendingCastPaidMana, Request.SkillId);
+            if (Request.Phase == 2||Request.SkillId==TEXT("blizzard")||Request.SkillId==TEXT("fireTornado")||Request.SkillId==TEXT("absoluteZero")) ShadowModel->RefundUnreleasedCast(PendingCastPaidMana, Request.SkillId);
             else
             {
                 if (Request.SkillId == TEXT("fireball")) ShadowModel->FinishFireballCast();
@@ -261,11 +271,20 @@ void AColdSteelPlayerState::ExecuteCastRequest(const FColdSteelNetCastRequest& R
             PendingCastOrb.Reset(); PendingCastSkill = NAME_None; PendingCastPaidMana = 0.f;
             Accept(); return;
         }
+        if (Request.SkillId == TEXT("fireTornado"))
+        {
+            if (PendingCastSkill != TEXT("fireTornado")) { Reject(3); return; }
+            auto* FT = Pawn->FindComponentByClass<UFPSFireTornadoComponent>();
+            if (!FT || !FT->NetCommitTornado(Pawn, Request, ShadowModel, PendingFireTornadoStats)) { Reject(7); return; }
+            // CommitFireTornadoRelease already dispatches NotifyMagicReleased.
+            PendingCastSkill = NAME_None; PendingCastPaidMana = 0.f;
+            Accept(false); return;
+        }
         if (Request.SkillId == TEXT("iceSpike"))
         {
             auto* Volley = Cast<AFPSIceSpikeVolley>(PendingCastOrb.Get());
             if (PendingCastSkill != TEXT("iceSpike") || !Volley || Now - PendingCastAt > 35.0) { Reject(3); return; }
-            Volley->LaunchAt(Request.AimPoint);
+            Volley->LaunchAt(Request.AimPoint, nullptr, Request.Variant == 1);
             PendingCastOrb.Reset(); PendingCastSkill = NAME_None; PendingCastPaidMana = 0.f;
             Accept(); return;
         }
@@ -360,6 +379,13 @@ void AColdSteelPlayerState::ExecuteCastRequest(const FColdSteelNetCastRequest& R
         auto* Ball = Ability ? Ability->SpawnOrbForCast(Pawn, Stats) : nullptr;
         if (!Ball) { ShadowModel->RefundUnreleasedCast(Stats.ManaCost, TEXT("fireball")); Reject(7); return; }
         PendingCastOrb = Ball; PendingCastPaidMana = Stats.ManaCost;
+    }
+    else if (Request.SkillId == TEXT("fireTornado"))
+    {
+        const FFireTornadoCast Stats = ShadowModel->FireTornadoStats();
+        if (!ShadowModel->BeginFireTornadoCast(Stats)) { Reject(6); return; }
+        PendingCastPaidMana = Stats.ManaCost;
+        PendingFireTornadoStats = Stats;
     }
     else if (Request.SkillId == TEXT("iceSpike"))
     {
@@ -484,6 +510,12 @@ void AColdSteelPlayerState::ClientCastResult_Implementation(FName SkillId, uint8
         else if (Code != 0) C->NetCastRejected(Phase, Code);
     };
     if (SkillId == TEXT("fireball")) Receipt(Pawn->FindComponentByClass<UFPSFireballComponent>());
+    else if (SkillId == TEXT("fireTornado"))
+    {
+        auto* FT = Pawn->FindComponentByClass<UFPSFireTornadoComponent>();
+        if (FT && Code == 0 && Phase < 2) FT->NetCastAccepted(Phase);
+        else Receipt(FT);
+    }
     else if (SkillId == TEXT("iceSpike")) Receipt(Pawn->FindComponentByClass<UFPSIceSpikeComponent>());
     else if (SkillId == TEXT("iceWall")) Receipt(Pawn->FindComponentByClass<UFPSIceWallComponent>());
     else if (SkillId == TEXT("blizzard"))

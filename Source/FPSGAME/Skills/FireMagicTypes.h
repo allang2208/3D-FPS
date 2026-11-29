@@ -16,8 +16,8 @@ struct FFireMagicTuning
     float RadiusBase=140,RadiusPerLevel=5,AuraRadiusBase=120,AuraRadiusPerLevel=4,UnitsToCM=1.5f;
     float ManaBase=100,ManaGrowth=50,Cooldown=32,CooldownReduction=4,DurationBase=3,DurationGrowth=3;
     float Range=650,FallSeconds=.65f,TickSeconds=.5f,StunSeconds=2,BurnSeconds=3.5f,BurnMultiplier=.5f;
-    float AuraBurnSeconds=2.5f,AuraBurnMultiplier=.3f;
-    int32 BurnStacks=3,AuraBurnStacks=1,HitExperience=2,KillExperience=10,MultiHitExperience=8,MultiKillExperience=10;
+    float AuraBurnSeconds=3.5f,AuraBurnMultiplier=.4f;
+    int32 BurnStacks=2,AuraBurnStacks=0,HitExperience=2,KillExperience=10,MultiHitExperience=8,MultiKillExperience=10;
     bool bRequiresStaff=false;
     float RadiusMaximum=1500.f,ArcDegrees=90.f;
 };
@@ -38,6 +38,46 @@ struct FFireMagicCast
     UPROPERTY() float PendantBurnSeconds=3;
     UPROPERTY() float PendantBurnTick=.5f;
     UPROPERTY() float ArcDegrees=90.f;
+    // Meteor specialization snapshot fields (skill-tree.json:specializations.meteor, 2026-11-28)
+    UPROPERTY() float ImpactEdgeMinRatio=.5f;
+    UPROPERTY() float ImpactToughness=0.f;
+    UPROPERTY() float FireVulnBonus=0.f;
+    UPROPERTY() float FireVulnSeconds=0.f;
+    UPROPERTY() float AuraSlowPercent=0.f;
+    UPROPERTY() float AuraSlowSeconds=0.f;
+    UPROPERTY() float CooldownRefundPerHit=0.f;
+    UPROPERTY() float ManaRefundPerHit=0.f;
+    UPROPERTY() int32 RefluxMaxHits=0;
+    UPROPERTY() bool bStarfallCore=false;
+    UPROPERTY() int32 StarfallCount=0;
+    UPROPERTY() float StarfallInterval=.35f;
+    UPROPERTY() float StarfallDamageRatio=.35f;
+    UPROPERTY() float StarfallRadiusRatio=.50f;
+    UPROPERTY() float StarfallStunSeconds=.8f;
+    UPROPERTY() float StarfallToughness=150.f;
+    UPROPERTY() float StarfallExtendDuration=1.5f;
+    // Dragon Breath specialization snapshot fields (skill-tree.json:specializations.dragonBreath, 2026-11-28)
+    UPROPERTY() float DragonRampPerStack=0.f;
+    UPROPERTY() int32 DragonRampMaxStacks=0;
+    UPROPERTY() float DragonRampDecaySeconds=1.5f;
+    UPROPERTY() int32 DragonMeltTriggerHits=0;
+    UPROPERTY() float DragonMeltShredRatio=0.f;
+    UPROPERTY() float DragonMeltShredSeconds=4.f;
+    UPROPERTY() float DragonMeltCritBonus=0.f;
+    UPROPERTY() float DragonTickToughness=0.f;
+    UPROPERTY() float DragonSlowPercent=0.f;
+    UPROPERTY() float DragonSlowSeconds=1.2f;
+    UPROPERTY() float DragonPushRangeCM=800.f;
+    UPROPERTY() float DragonPushCM=0.f;
+    UPROPERTY() float DragonDamageReduction=0.f;
+    UPROPERTY() bool bDragonLightStaggerResist=false;
+    UPROPERTY() float DragonEarlyStopMaxRefund=0.f;
+    UPROPERTY() bool bDragonFocusedCore=false;
+    UPROPERTY() float DragonCoreHalfAngleDeg=18.f;
+    UPROPERTY() float DragonCoreTickSeconds=.35f;
+    UPROPERTY() float DragonCoreDamageBonus=0.f;
+    UPROPERTY() float DragonCoreMagicPen=0.f;
+    UPROPERTY() int32 DragonCoreRampGain=1;
 };
 
 USTRUCT()

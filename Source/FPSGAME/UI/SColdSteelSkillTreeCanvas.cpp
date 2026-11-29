@@ -293,6 +293,7 @@ int32 SColdSteelSkillTreeCanvas::OnPaint(const FPaintArgs&, const FGeometry& Geo
         const int32 S = int32(V.Status); const float A = V.bDim ? .2f : 1.f;
         const FVector2D P = Card.Pos, Size(C.W, C.H);
         if(V.Status == EStatus::Available && !V.bDim) Box(Out, Layer, G, Glow, P - FVector2D(3), Size + FVector2D(6), WithAlpha(Accent, .10f + .32f * Breath));
+        else if(V.bStateGold && !V.bDim) Box(Out, Layer, G, Glow, P - FVector2D(3), Size + FVector2D(6), WithAlpha(HUDGoldLight, .10f + .30f * Breath));
         const FSlateBrush& Surface = V.bDim ? CardDim : CardBrush[S];
         Box(Out, Layer + 1, G, Surface, P, Size, Fill(Surface, V.bDim ? .5f : 1.f));
         const bool bSelected = Card.Id == Source.Selected, bPath = Source.Path.Contains(Card.Id) && !bSelected, bHover = Card.Id == Hovered;

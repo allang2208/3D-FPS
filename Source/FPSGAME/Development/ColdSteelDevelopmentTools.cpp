@@ -62,7 +62,7 @@ const TArray<FName>& UColdSteelStatusModel::SkillCatalog() const
         TEXT("rifleMastery"),TEXT("pistolMastery"),TEXT("twoHandedMastery"),TEXT("oneHandedMastery"),TEXT("swordMastery"),TEXT("bluntMastery"),
         TEXT("machineGunMastery"),TEXT("shotgunMastery"),TEXT("bowMastery"),TEXT("heartPiercingArrow"),TEXT("illuminationArrow"),TEXT("magicArrowRain"),TEXT("elementalArrow"),
         TEXT("heavyStrike"),TEXT("swordUppercut"),TEXT("leapStrike"),TEXT("chainSlash"),TEXT("shadowStepSlash"),TEXT("whirlwind"),TEXT("dashAttack"),TEXT("criticalStrike"),TEXT("dodge"),
-        TEXT("dexterousHands"),TEXT("fireball"),TEXT("iceSpike"),TEXT("iceWall"),TEXT("blizzard"),TEXT("absoluteZero"),TEXT("meteor"),TEXT("flameArmor"),TEXT("iceArmor"),TEXT("lightningHaste"),TEXT("dragonBreath"),TEXT("lightningStrike"),TEXT("stormDomain"),TEXT("thunderLance"),TEXT("holyLight"),TEXT("quickCombat")};
+        TEXT("dexterousHands"),TEXT("fireball"),TEXT("fireTornado"),TEXT("iceSpike"),TEXT("iceWall"),TEXT("blizzard"),TEXT("absoluteZero"),TEXT("meteor"),TEXT("flameArmor"),TEXT("iceArmor"),TEXT("lightningHaste"),TEXT("dragonBreath"),TEXT("lightningStrike"),TEXT("stormDomain"),TEXT("thunderLance"),TEXT("holyLight"),TEXT("quickCombat")};
     return Ids;
 }
 
@@ -74,6 +74,7 @@ const FColdSteelSkillDefinition& UColdSteelStatusModel::DevelopmentSkillDefiniti
     if(Id==TEXT("dexterousHands"))return DexterousHandsDefinition();
     if(Id==TEXT("criticalStrike"))return CriticalStrikeDefinition();
     if(Id==TEXT("fireball"))return FireballDefinition();
+    if(Id==TEXT("fireTornado"))return FireTornadoDefinition();
     if(Id==TEXT("iceSpike"))return IceSpikeDefinition();
     if(Id==TEXT("iceWall"))return IceWallDefinition();
     if(Id==TEXT("blizzard"))return BlizzardDefinition();

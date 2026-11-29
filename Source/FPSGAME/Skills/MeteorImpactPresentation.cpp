@@ -8,12 +8,13 @@ void AFPSMeteorStrike::PrepareScorch()
     if(!ScorchMaterial||ScorchDecal||bWaterContact)return;
     ScorchDecal=NewObject<UDecalComponent>(this,TEXT("MeteorScorch"));
     AddInstanceComponent(ScorchDecal);
-    const float Radius=FMath::Clamp(CastSnapshot.Radius*.48f,180.f,420.f);
-    ScorchDecal->DecalSize=FVector(20.f,Radius,Radius);
+    // Cover the full AuraRadius burning crater footprint without clamping to 420 cm.
+    const float Radius=FMath::Max(260.f,FMath::Max(CastSnapshot.AuraRadius*1.08f,CastSnapshot.Radius*.88f));
+    ScorchDecal->DecalSize=FVector(72.f,Radius,Radius);
     ScorchDecal->SetDecalMaterial(ScorchMaterial);
-    ScorchDecal->SetWorldLocation(Destination+Normal*3.f);
+    ScorchDecal->SetWorldLocation(Destination+Normal*4.f);
     ScorchDecal->SetWorldRotation(FRotationMatrix::MakeFromX(-Normal).Rotator());
-    ScorchDecal->SetFadeScreenSize(.003f);
+    ScorchDecal->SetFadeScreenSize(.0015f);
     ScorchDecal->RegisterComponent();
     ScorchMID=ScorchDecal->CreateDynamicMaterialInstance();
     if(ScorchMID)
@@ -21,7 +22,8 @@ void AFPSMeteorStrike::PrepareScorch()
         ScorchMID->SetVectorParameterValue(TEXT("ImpactCenter"),FLinearColor(Destination));
         ScorchMID->SetVectorParameterValue(TEXT("SurfaceNormal"),FLinearColor(Normal));
         ScorchMID->SetScalarParameterValue(TEXT("ImpactSeed"),float(FMath::Fmod(FMath::Max(0.,NetStartedAt)*.1237,1.)));
-        ScorchMID->SetScalarParameterValue(TEXT("ImpactHeat"),FMath::Exp(-FMath::Max(0.f,Age-CastSnapshot.FallSeconds)*1.7f));
+        ScorchMID->SetScalarParameterValue(TEXT("ImpactHeat"),1.f);
+        ScorchMID->SetScalarParameterValue(TEXT("ScarFade"),1.f);
     }
 }
 
@@ -33,7 +35,12 @@ void AFPSMeteorStrike::UpdateImpactPresentation()
     }
     if(ScorchMID)
     {
-        ScorchMID->SetScalarParameterValue(TEXT("ImpactHeat"),LavaAge<3.f?FMath::Exp(-LavaAge*1.7f):0.f);
-        ScorchMID->SetScalarParameterValue(TEXT("ScarFade"),FMath::Clamp((CastSnapshot.Duration-LavaAge)/.75f,0.f,1.f));
+        const float TotalDuration=FMath::Max(1.f,EffectiveDuration());
+        const float Remaining=FMath::Max(0.f,TotalDuration-LavaAge);
+        const float LifeFrac=FMath::Clamp(LavaAge/TotalDuration,0.f,1.f);
+        // Keep central lava pool & magma fissures vividly incandescent across the full burning duration.
+        const float Heat=FMath::Lerp(1.0f,.52f,LifeFrac)*FMath::SmoothStep(0.f,1.1f,Remaining);
+        ScorchMID->SetScalarParameterValue(TEXT("ImpactHeat"),Heat);
+        ScorchMID->SetScalarParameterValue(TEXT("ScarFade"),FMath::Clamp(Remaining/.75f,0.f,1.f));
     }
 }

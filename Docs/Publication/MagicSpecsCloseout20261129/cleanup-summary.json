@@ -1,0 +1,62 @@
+{
+  "task": "MagicSpecsCloseout-20261129",
+  "generated_at": "2026-11-29T13:19:09.423924+08:00",
+  "total_files": 2363,
+  "total_bytes": 1321275682,
+  "total_mb": 1260.07,
+  "by_category": {
+    "d_work_captures_and_probes": {
+      "count": 1936,
+      "bytes": 1055737330
+    },
+    "f_work_captures": {
+      "count": 234,
+      "bytes": 134928582
+    },
+    "f_art_reviews": {
+      "count": 29,
+      "bytes": 88519553
+    },
+    "f_artproduction_logs": {
+      "count": 27,
+      "bytes": 7323635
+    },
+    "d_duplicate_spec_icons": {
+      "count": 56,
+      "bytes": 5060753
+    },
+    "d_unselected_audio_candidates": {
+      "count": 16,
+      "bytes": 15485348
+    },
+    "d_pycache": {
+      "count": 13,
+      "bytes": 477760
+    },
+    "d_saved_build_logs": {
+      "count": 49,
+      "bytes": 13735385
+    },
+    "conversation_scratch": {
+      "count": 3,
+      "bytes": 7336
+    }
+  },
+  "trash_destinations": {
+    "d_trash": "D:/FPS3D/FPSGAME/trash/MagicSpecsCloseout-20261129",
+    "f_trash": "F:/FPSGAMEData/trash/MagicSpecsCloseout-20261129"
+  },
+  "local_manifest": "F:/FPSGAMEData/ArtProduction/Skills/MagicSpecsCloseout-20261129/cleanup-manifest.json",
+  "preserved": [
+    "Content/ColdSteelData/Skills/Specs/*.png (56 active runtime spec icons) + Content/ColdSteelData/{skills,skill-tree,status_effects}.json",
+    "Content/Skills/{FireTornado,Fireball,Meteor,DragonBreath,Blizzard/TyphoonV6}/**/*.uasset (active UE runtime assets)",
+    "SourceAssets/{FireSpecs20261128,IceSpecs20261128}/Icons/{Raw/*.png,make_*_spec_icons.py}",
+    "SourceAssets/FireTornado20261128/{AudioR1/{Masters,Mixed,provenance.json,*.json,mix_fire_tornado_layers.py + 5 selected WAVs},Icons/*,Meshes/*}",
+    "SourceAssets/BlizzardSpec20261128/* + SourceAssets/ArcaneCirclesV3_20261127/T_BlizzardEyeArcaneV3.png",
+    "SourceAssets/DragonBreath20261013/{VolumeV8R7_20261128,VolumeV8R8_20261128}/*.hlsl",
+    "Tools/Skills/{author_fire_tornado_assets,author_fireball_molten_vfx,author_meteor_cataclysm_r8,author_dragon_breath_r7,author_dragon_breath_r8,build_blizzard_typhoon_v6,generate_blizzard_eye_arcane_v3,author_blizzard_eye_arcane_v3,make_typhoon_review_sheet}.py + run_author_*.ps1",
+    "F:/FPSGAMEData/ArtProduction/{DragonBreathR7_20261128,DragonBreathR8_20261128,FireTornado20261128,FireballSpec20261128,MeteorCataclysmR8_20261128}/**/{*.json,BeforeR6/*,BeforeR7/*}",
+    "Saved/BuildEditor/specs-mp-perf-audit-fix-20261129.log (final passing build receipt)"
+  ],
+  "errors": []
+}

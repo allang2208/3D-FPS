@@ -69,6 +69,24 @@ struct FAbsoluteZeroCast
     UPROPERTY() bool bGrantChain=false;
     UPROPERTY() bool bRequiresStaff=true;
     UPROPERTY() bool bIceArmorSynergy=false;
+    // ── 专精派生（AbsoluteZeroSpec20261129，全端复制） ──
+    UPROPERTY() float ShatterArmorPenetration=0.f;
+    UPROPERTY() float ShatterPhysVulnBonus=0.f;
+    UPROPERTY() float ShatterPhysVulnSeconds=4.5f;
+    UPROPERTY() bool bShatterHalfConsume=false;
+    UPROPERTY() int32 ShatterFreezeRetainChill=0;
+    UPROPERTY() float WallDetonateBlastRadiusCM=0.f;
+    UPROPERTY() float WallDetonateBlastDamageRatio=0.f;
+    UPROPERTY() float BastionArmorSeconds=0.f;
+    UPROPERTY() float BastionWardReduction=0.f;
+    UPROPERTY() float BastionCooldownRefund=0.f;
+    UPROPERTY() float BastionManaRefund=0.f;
+    UPROPERTY() int32 BastionMaxTriggers=0;
+    UPROPERTY() bool bDualCollapseCore=false;
+    UPROPERTY() float CollapseDelaySeconds=1.5f;
+    UPROPERTY() float CollapsePullCM=0.f;
+    UPROPERTY() float CollapseDamageRatio=.75f;
+    UPROPERTY() float CollapseToughness=220.f;
 };
 
 /** Compact per-wall snapshot replicated inside the burst actor for deterministic client shrapnel replay. */

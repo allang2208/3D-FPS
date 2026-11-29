@@ -1,5 +1,9 @@
 #include "FPSIceWall.h"
 #include "FPSFrostSurfaceMesh.h"
+#include "FPSIceSpikeVolley.h"
+#include "EnemyAttackDamage.h"
+#include "../Combat/CombatStatusFormula.h"
+#include "../Monsters/FPSCombatHealthComponent.h"
 #include "../Monsters/UnknownSpellCombat.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "FPSIceWallComponent.h"
@@ -13,6 +17,7 @@
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Engine/DamageEvents.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Engine/OverlapResult.h"
@@ -56,6 +61,7 @@ void AFPSIceWall::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifet
     DOREPLIFETIME(AFPSIceWall,NetStateAge);
     DOREPLIFETIME(AFPSIceWall,NetStateAt);
     DOREPLIFETIME(AFPSIceWall,NetDropHeight);
+    DOREPLIFETIME(AFPSIceWall,NetShatterBlastMode);
     DOREPLIFETIME(AFPSIceWall,NetHealth);
     // Health is mirrored by OnRep_Health; MaxHealth comes from NetTuning.
     // These local presentation fields are not UPROPERTY(Replicated).
@@ -168,8 +174,9 @@ void AFPSIceWall::Launch(const FVector& Origin,const FIceWallPlacement& Placemen
     SetActorScale3D(FVector::OneVector);SetActorLocation(Origin);
     if(HasAuthority())
     {
+        const auto* GS=GetWorld()->GetGameState();
         NetPlan=Plan;NetTuning=Tuning;NetComponent=Component.Get();NetReleaseOrigin=Origin;
-        NetState=uint8(EState::Rising);NetStateAge=0;NetStateAt=GetWorld()->GetTimeSeconds();
+        NetState=uint8(EState::Rising);NetStateAge=0;NetStateAt=GS?GS->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds();
     }
 }
 
@@ -209,7 +216,7 @@ void AFPSIceWall::BeginDrop()
     PreviousMistPosition=GetActorLocation();UpdateColdMist(0);
     if(ColdMist)IceWallPlacement::SetEffectProfile(ColdMist,Plan);
     if(ColdMist)ColdMist->Activate(true);
-    if(HasAuthority()){NetState=uint8(EState::Falling);NetStateAge=Age;NetStateAt=GetWorld()->GetTimeSeconds();NetDropHeight=DropHeight;}
+    if(HasAuthority()){const auto* GS=GetWorld()->GetGameState();NetState=uint8(EState::Falling);NetStateAge=Age;NetStateAt=GS?GS->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds();NetDropHeight=DropHeight;}
 }
 
 void AFPSIceWall::Land()
@@ -230,7 +237,7 @@ void AFPSIceWall::Land()
     Health=MaxHealth;SetCanBeDamaged(true);
     State=EState::Solid;Age=0;AuraAge=0;bSettledTickRate=false;SetActorTickInterval(0.f);
     ActivateSolidVisuals();
-    if(HasAuthority()){NetState=uint8(EState::Solid);NetStateAge=0;NetStateAt=GetWorld()->GetTimeSeconds();NetHealth=Health;}
+    if(HasAuthority()){const auto* GS=GetWorld()->GetGameState();NetState=uint8(EState::Solid);NetStateAge=0;NetStateAt=GS?GS->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds();NetHealth=Health;}
 }
 
 void AFPSIceWall::EmitLandingFX()
@@ -256,6 +263,30 @@ void AFPSIceWall::EmitLandingFX()
     if(auto* Fluid=GetWorld()->GetSubsystem<UFluidPresentationSubsystem>())Fluid->ConfigureSmoke(FX,DustCount+MistCount);
     FX->Activate(true);
     if(BreakSound)UGameplayStatics::PlaySoundAtLocation(this,BreakSound,Plan.Location,1.f,.88f);
+    // 砸地寒震：生成沿墙面扩开的 3D 寒冰震波环
+    if(Tuning.SlamStunSeconds>0.f&&!SlamShockRing)
+    {
+        if(auto* ShockMat=LoadObject<UMaterialInterface>(nullptr,FrostSurfaceMesh::ShockRingMaterialPath))
+        {
+            const float MidAlong=(Plan.MinAlong()+Plan.MaxAlong())*.5f;
+            const float MidGroundZ=IceWallPlacement::GroundAt(Plan,0.f,MidAlong);
+            const FVector WallRight=Plan.Rotation.RotateVector(FVector::RightVector);
+            const FVector RingOrigin=Plan.Location+WallRight*MidAlong+FVector(0.f,0.f,MidGroundZ+6.f);
+            SlamShockRing=FrostSurfaceMesh::BuildShockRing(this,Scene,RingOrigin,ShockMat,SlamShockRingMID,56);
+            if(SlamShockRing)
+            {
+                SlamShockRing->SetWorldRotation(Plan.Rotation);
+                SlamShockRing->SetWorldScale3D(FVector(.55f,FMath::Max(.75f,Plan.Width()/200.f),.55f));
+            }
+            if(SlamShockRingMID)
+            {
+                SlamShockRingMID->SetScalarParameterValue(TEXT("WaveProgress"),0.f);
+                SlamShockRingMID->SetScalarParameterValue(TEXT("Fade"),1.f);
+                SlamShockRingMID->SetScalarParameterValue(TEXT("Intensity"),2.8f);
+            }
+            SlamShockAge=0.f;
+        }
+    }
 }
 
 void AFPSIceWall::EnableTerrainBarriers()
@@ -448,8 +479,8 @@ void AFPSIceWall::ActivateSolidVisuals()
     if(SheetMat)
     {
         const FVector FrostCenter=Plan.Location+WallRight*MidAlong+FVector(0,0,MidGroundZ);
-        const float RadiusX=Tuning.Thickness*.5f+205.f;
-        const float RadiusY=Plan.Width()*.5f+165.f;
+        const float RadiusX=Tuning.Thickness*.5f+FMath::Max(205.f,Tuning.ChillRadius+45.f);
+        const float RadiusY=Plan.Width()*.5f+FMath::Max(165.f,Tuning.ChillRadius+15.f);
         FrostSurface=FrostSurfaceMesh::BuildConformingDisc(this,Scene,GetInstigator(),FrostCenter,WallFwd,
             RadiusX,RadiusY,SheetMat,FrostSurfaceMID,36,7,true,3.6f);
         if(FrostSurfaceMID)
@@ -546,6 +577,31 @@ void AFPSIceWall::UpdateSolidVisuals(float Delta)
         const float FlashT=FMath::Clamp(Age/.55f,0.f,1.f);
         WallLight->SetIntensity(FMath::Lerp(5800.f,1500.f,FlashT*FlashT)*EndFade);
     }
+    if(SlamShockRing&&SlamShockAge>=0.f)
+    {
+        SlamShockAge+=Delta;
+        constexpr float ShockDuration=.46f;
+        if(SlamShockAge<ShockDuration)
+        {
+            const float T=FMath::Clamp(SlamShockAge/ShockDuration,0.f,1.f);
+            const float Ease=1.f-FMath::Pow(1.f-T,2.4f);
+            const float ScaleX=FMath::Lerp(.55f,(Tuning.Thickness*.5f+Tuning.SlamExtraRadiusCM+110.f)/100.f,Ease);
+            const float ScaleY=FMath::Lerp(FMath::Max(.75f,Plan.Width()/200.f),(Plan.Width()*.5f+Tuning.SlamExtraRadiusCM+90.f)/100.f,Ease);
+            const float Fade=FMath::Sin(T*PI)*(1.f-T*.25f);
+            SlamShockRing->SetWorldScale3D(FVector(ScaleX,ScaleY,FMath::Lerp(.65f,.22f,T)));
+            SlamShockRing->SetVisibility(true);
+            if(SlamShockRingMID)
+            {
+                SlamShockRingMID->SetScalarParameterValue(TEXT("WaveProgress"),T);
+                SlamShockRingMID->SetScalarParameterValue(TEXT("Fade"),Fade);
+            }
+        }
+        else
+        {
+            SlamShockRing->SetVisibility(false);
+            SlamShockAge=-1.f;
+        }
+    }
     if(Age>=.68f&&!bSettledTickRate)
     {
         bSettledTickRate=true;
@@ -557,8 +613,51 @@ void AFPSIceWall::ClearSolidVisuals()
 {
     bSolidVisualsActive=false;
     if(FrostSurface){FrostSurface->DestroyComponent();FrostSurface=nullptr;FrostSurfaceMID=nullptr;}
+    if(SlamShockRing){SlamShockRing->DestroyComponent();SlamShockRing=nullptr;SlamShockRingMID=nullptr;}
     if(FrostCrystals){FrostCrystals->DestroyComponent();FrostCrystals=nullptr;}
     if(WallLight){WallLight->DestroyComponent();WallLight=nullptr;}
+}
+
+void AFPSIceWall::EmitShatterBastionFX(uint8 BlastMode)
+{
+    if(GetNetMode()==NM_DedicatedServer||BlastMode==0)return;
+    const bool bEmpowered=BlastMode>=2;
+    const float MidAlong=(Plan.MinAlong()+Plan.MaxAlong())*.5f;
+    const float MidGroundZ=IceWallPlacement::GroundAt(Plan,0.f,MidAlong);
+    const FVector WallRight=Plan.Rotation.RotateVector(FVector::RightVector);
+    const FVector Center=Plan.Location+WallRight*MidAlong+FVector(0.f,0.f,MidGroundZ+32.f);
+    const float BlastRadius=bEmpowered?Tuning.ShatterCasterRadiusCM:Tuning.ShatterRadiusCM;
+    if(auto* BurstSys=LoadObject<UNiagaraSystem>(nullptr,FrostSurfaceMesh::BurstWavePath))
+    {
+        if(auto* FX=UNiagaraFunctionLibrary::SpawnSystemAtLocation(this,BurstSys,Center,Plan.Rotation,FVector::OneVector,true,false,ENCPoolMethod::AutoRelease))
+        {
+            FX->SetCastShadow(false);
+            FX->SetVariablePosition(TEXT("User.Center"),Center);
+            FX->SetVariableFloat(TEXT("User.Radius"),FMath::Max(260.f,BlastRadius));
+            FX->SetVariableFloat(TEXT("User.Strength"),bEmpowered?1.35f:1.05f);
+            FX->SetVariableFloat(TEXT("User.BurstActive"),1.f);
+            const float Bnd=BlastRadius+220.f;
+            FX->SetSystemFixedBounds(FBox(FVector(-Bnd,-Bnd,-180.f),FVector(Bnd,Bnd,420.f)));
+            FX->Activate(true);
+        }
+    }
+    auto* ShardMesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Skills/IceSpike/SM_IceShard.SM_IceShard"));
+    auto* ShardMat=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Skills/IceSpike/FrostV2/M_IceSpikeHeartV3.M_IceSpikeHeartV3"));
+    if(ShardMesh&&ShardMat)
+    {
+        const int32 ShardBursts=FMath::Clamp(FMath::CeilToInt(Plan.Width()/160.f),3,6);
+        const FVector WallFwd=Plan.Rotation.Vector();
+        for(int32 I=0;I<ShardBursts;++I)
+        {
+            const float Along=FMath::Lerp(Plan.MinAlong(),Plan.MaxAlong(),(I+.5f)/ShardBursts);
+            const FVector At=Plan.Location+WallRight*Along+FVector(0.f,0.f,IceWallPlacement::GroundAt(Plan,0.f,Along)+55.f);
+            const FVector OutNormal=(I%2==0?WallFwd:-WallFwd)+FVector(0.f,0.f,.35f);
+            if(auto* Frags=GetWorld()->SpawnActor<AFPSIceSpikeFragments>(At,FRotator::ZeroRotator))
+                Frags->Setup(ShardMesh,ShardMat,OutNormal.GetSafeNormal());
+        }
+    }
+    if(auto* Boom=LoadObject<USoundBase>(nullptr,TEXT("/Game/Skills/Blizzard/StormV2/S_BlizzardIceLanding.S_BlizzardIceLanding")))
+        UGameplayStatics::PlaySoundAtLocation(this,Boom,Center,bEmpowered?1.05f:.85f,bEmpowered?.92f:1.06f);
 }
 
 float AFPSIceWall::TakeDamage(float Damage,const FDamageEvent& Event,AController* EventInstigator,AActor* Causer)
@@ -568,7 +667,24 @@ float AFPSIceWall::TakeDamage(float Damage,const FDamageEvent& Event,AController
     Health-=Applied;NetHealth=Health;ForceNetUpdate();
     if(WallMaterial)WallMaterial->SetScalarParameterValue(TEXT("DamageCrack"),FMath::Clamp(1.f-Health/FMath::Max(1.f,MaxHealth),0.f,1.f));
     Super::TakeDamage(Applied,Event,EventInstigator,Causer);
-    if(Health<=0)Shatter();
+
+    // 荆棘霜壁：敌人近战攻击冰墙时立即反弹寒冰伤害、寒冷与削韧
+    const bool bEnemyMelee=Event.DamageTypeClass&&Event.DamageTypeClass->IsChildOf(UEnemyMeleeDamage::StaticClass());
+    AActor* Attacker=EventInstigator&&EventInstigator->GetPawn()?Cast<AActor>(EventInstigator->GetPawn()):Causer;
+    if(bEnemyMelee&&Tuning.ThornDamageRatio>0.f&&IsValid(Attacker))
+    {
+        if(auto* M=ColdSteelAuthority::ForPawn(GetInstigator()))
+            M->ApplyIceWallThornReflect(GetInstigator(),Attacker,Tuning);
+        if(GetNetMode()!=NM_DedicatedServer&&BreakFX)
+            UGameplayStatics::SpawnEmitterAtLocation(GetWorld(),BreakFX,Attacker->GetActorLocation()+FVector(0,0,50.f),FRotator::ZeroRotator,FVector(.65f),true,EPSCPoolMethod::AutoRelease);
+    }
+
+    if(Health<=0)
+    {
+        APawn* OwnerPawn=GetInstigator();
+        bDestroyedByCaster=OwnerPawn&&((EventInstigator&&EventInstigator->GetPawn()==OwnerPawn)||Causer==OwnerPawn||(Causer&&Causer->GetInstigator()==OwnerPawn));
+        Shatter();
+    }
     return Applied;
 }
 
@@ -605,12 +721,38 @@ void AFPSIceWall::Tick(float Delta)
             AuraAge=FMath::Fmod(AuraAge,Tuning.ChillInterval);
             if(auto* M=ColdSteelAuthority::ForPawn(GetInstigator()))M->ApplyIceWallChill(GetInstigator(),Plan,Tuning);
         }
+        // 冰堡回息：施法者与友军贴近己方冰墙 2.5 m 内获冰堡庇护（减伤 + 回蓝）
+        if(Tuning.CoverDamageReduction>0.f&&!Plan.bHostileCaster)
+        {
+            CoverAge+=Delta;
+            if(CoverAge>=.5f)
+            {
+                CoverAge=0.f;
+                for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
+                {
+                    APawn* Player=It->Get()?It->Get()->GetPawn():nullptr;
+                    if(!IsValid(Player))continue;
+                    if(const auto* HP=Player->FindComponentByClass<UFPSCombatHealthComponent>();HP&&HP->IsDead())continue;
+                    const FVector At=Plan.Rotation.UnrotateVector(Player->GetActorLocation()-Plan.Location);
+                    const float X=FMath::Max(0.f,float(FMath::Abs(At.X))-Tuning.Thickness*.5f);
+                    const float Y=FMath::Max(0.f,FMath::Max(Plan.MinAlong()-float(At.Y),float(At.Y)-Plan.MaxAlong()));
+                    if(X*X+Y*Y<=Tuning.CoverRadiusCM*Tuning.CoverRadiusCM&&FMath::Abs(float(At.Z))<=320.f)
+                    {
+                        if(auto* Status=UCombatStatusFormula::GetOrAdd(Player))
+                            Status->AddIceWallCover(Tuning.CoverDamageReduction,Tuning.CoverLingerSeconds);
+                        if(Tuning.CoverManaPerSecond>0.f)
+                            if(auto* PlayerModel=ColdSteelAuthority::ForPawn(Player))
+                                PlayerModel->RestoreIceWallCoverMana(Tuning.CoverManaPerSecond*.5f);
+                    }
+                }
+            }
+        }
         UpdateSolidVisuals(Delta);
     }
     UpdateColdMist(Delta);
 }
 
-void AFPSIceWall::Shatter()
+void AFPSIceWall::Shatter(bool bSuppressCoreBlast)
 {
     if(State==EState::Shattered||IsActorBeingDestroyed())return;
     const EState Previous=State;State=EState::Shattered;
@@ -619,24 +761,35 @@ void AFPSIceWall::Shatter()
     for(const auto& Box:TerrainBarriers){Box->SetCollisionEnabled(ECollisionEnabled::NoCollision);Box->SetCanEverAffectNavigation(false);}
     ClearSolidVisuals();
     RestoreMonsterIgnores();
+
+    const uint8 BlastMode=(Previous==EState::Solid&&!bSuppressCoreBlast&&Tuning.bShatterBastionCore)?(bDestroyedByCaster?2:1):0;
+    if(BlastMode>0&&HasAuthority())
+    {
+        if(auto* M=ColdSteelAuthority::ForPawn(GetInstigator()))
+            M->ApplyIceWallShatterBlast(GetInstigator(),Plan,Tuning,bDestroyedByCaster);
+    }
     if(GetNetMode()!=NM_DedicatedServer&&Previous!=EState::Preview)
     {
-        if(BreakSound)UGameplayStatics::PlaySoundAtLocation(this,BreakSound,GetActorLocation(),.65f);
+        if(BreakSound)UGameplayStatics::PlaySoundAtLocation(this,BreakSound,GetActorLocation(),BlastMode>0?.95f:.65f);
         if(BreakFX)
         {
             const int32 Bursts=(Previous==EState::Solid||Previous==EState::Falling)?FMath::Min(8,Tuning.Count):1;
+            const float FxScale=BlastMode==2?2.2f:(BlastMode==1?1.8f:1.4f);
             for(int32 I=0;I<Bursts;++I)
             {
                 const float Along=FMath::Lerp(Plan.MinAlong(),Plan.MaxAlong(),(I+.5f)/Bursts);
                 const FVector At=GetActorLocation()+GetActorRightVector()*Along+FVector(0,0,IceWallPlacement::GroundAt(Plan,0,Along)+35);
-                UGameplayStatics::SpawnEmitterAtLocation(GetWorld(),BreakFX,At,FRotator::ZeroRotator,FVector(1.4f));
+                UGameplayStatics::SpawnEmitterAtLocation(GetWorld(),BreakFX,At,FRotator::ZeroRotator,FVector(FxScale));
             }
         }
+        if(BlastMode>0)EmitShatterBastionFX(BlastMode);
     }
     // 联机：先播报碎裂态再延时销毁——远端 OnRep 有一帧窗口播同款碎裂 FX。
     if(GetWorld()&&GetWorld()->GetNetMode()!=NM_Standalone)
     {
-        NetState=uint8(EState::Shattered);NetStateAge=0;NetStateAt=GetWorld()->GetTimeSeconds();
+        const auto* GS=GetWorld()->GetGameState();
+        NetShatterBlastMode=BlastMode;
+        NetState=uint8(EState::Shattered);NetStateAge=0;NetStateAt=GS?GS->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds();
         for(const auto& Mesh:Blocks)Mesh->SetVisibility(false,true);
         SetLifeSpan(.5f);return;
     }
@@ -696,17 +849,19 @@ void AFPSIceWall::OnRep_State()
         for(const auto& Box:TerrainBarriers){Box->SetCollisionEnabled(ECollisionEnabled::NoCollision);Box->SetCanEverAffectNavigation(false);}
         if(Was!=EState::Seed&&Was!=EState::Preview&&Age<.75f)
         {
-            if(BreakSound)UGameplayStatics::PlaySoundAtLocation(this,BreakSound,GetActorLocation(),.65f);
+            if(BreakSound)UGameplayStatics::PlaySoundAtLocation(this,BreakSound,GetActorLocation(),NetShatterBlastMode>0?.95f:.65f);
             if(BreakFX)
             {
                 const int32 Bursts=(Was==EState::Solid||Was==EState::Falling)?FMath::Min(8,Tuning.Count):1;
+                const float FxScale=NetShatterBlastMode==2?2.2f:(NetShatterBlastMode==1?1.8f:1.4f);
                 for(int32 I=0;I<Bursts;++I)
                 {
                     const float Along=FMath::Lerp(Plan.MinAlong(),Plan.MaxAlong(),(I+.5f)/Bursts);
                     const FVector At=GetActorLocation()+GetActorRightVector()*Along+FVector(0,0,IceWallPlacement::GroundAt(Plan,0,Along)+35);
-                    UGameplayStatics::SpawnEmitterAtLocation(GetWorld(),BreakFX,At,FRotator::ZeroRotator,FVector(1.4f));
+                    UGameplayStatics::SpawnEmitterAtLocation(GetWorld(),BreakFX,At,FRotator::ZeroRotator,FVector(FxScale));
                 }
             }
+            if(NetShatterBlastMode>0)EmitShatterBastionFX(NetShatterBlastMode);
         }
     }
 }

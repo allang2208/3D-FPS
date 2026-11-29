@@ -9,6 +9,7 @@
 #include "ColdSteelSpellRewards.h"
 #include "ColdSteelSpellCrafting.h"
 #include "ColdSteelSpellFeedback.h"
+#include "ColdSteelSkillTree.h"
 #include "FireMagicDamage.h"
 #include "HolyLightTargets.h"
 #include "Engine/GameInstance.h"
@@ -23,7 +24,7 @@ float UColdSteelStatusModel::FireMagicCooldown(FName Id) const
 float UColdSteelStatusModel::FireMagicCooldownDuration(FName Id) const
 {return Id==TEXT("dragonBreath")?Current.DragonBreathCooldownDuration:Id==TEXT("flameArmor")?Current.FlameArmorCooldownDuration:Current.MeteorCooldownDuration;}
 
-FFireMagicCast UColdSteelStatusModel::FireMagicStats(FName Id,int32 AtLevel) const
+FFireMagicCast UColdSteelStatusModel::FireMagicStats(FName Id,int32 AtLevel,bool bApplySpecs) const
 {
     const auto& D=FireMagicDefinition(Id);const auto& T=D.FireMagic;
     const int32 L=FMath::Clamp(AtLevel<0?FireMagicProgress(Id).Level:AtLevel,1,D.MaxLevel);
@@ -63,7 +64,195 @@ FFireMagicCast UColdSteelStatusModel::FireMagicStats(FName Id,int32 AtLevel) con
         }
     C.Range*=float(MagicRangeMultiplier());
     DamageFactor*=MagicImplementMultiplier();C.Damage=FMath::FloorToFloat(C.Damage*DamageFactor);C.AuraDamage=FMath::FloorToFloat(C.AuraDamage*DamageFactor);
+    if(bApplySpecs&&Id==TEXT("meteor"))
+    {
+        const auto* Spec=ColdSteelSkillTree::FindSpec(TEXT("meteor"));
+        auto NodeParam=[Spec](FName NodeId,const TCHAR* Key,float Default)
+        {
+            const auto* N=Spec?Spec->Find(NodeId):nullptr;
+            return N?N->Param(Key,Default):Default;
+        };
+
+        // 1. Impact line: 天崩裂地 (impact radius + edge damage floor) & 碎甲震荡 (toughness + fire vulnerability)
+        const int32 BlastRank=SpecRank(TEXT("meteor"),TEXT("cataclysmBlast"));
+        if(BlastRank>0)
+        {
+            const float RadiusPct=SpecStat(TEXT("meteor"),TEXT("impactRadiusPercent"));
+            C.Radius*=1.f+RadiusPct/100.f;
+            const float FloorAdd=BlastRank*NodeParam(TEXT("cataclysmBlast"),TEXT("edgeFloorPerRank"),10.f)/100.f;
+            C.ImpactEdgeMinRatio=FMath::Clamp(.5f+FloorAdd,.5f,.95f);
+        }
+        const int32 ShatterRank=SpecRank(TEXT("meteor"),TEXT("armorShatter"));
+        if(ShatterRank>0)
+        {
+            C.ImpactToughness=ShatterRank>=3?NodeParam(TEXT("armorShatter"),TEXT("toughnessRank3"),460.f)
+                :ShatterRank==2?NodeParam(TEXT("armorShatter"),TEXT("toughnessRank2"),320.f)
+                :NodeParam(TEXT("armorShatter"),TEXT("toughnessRank1"),180.f);
+            const float VulnPct=ShatterRank>=3?NodeParam(TEXT("armorShatter"),TEXT("fireVulnRank3"),28.f)
+                :ShatterRank==2?NodeParam(TEXT("armorShatter"),TEXT("fireVulnRank2"),20.f)
+                :NodeParam(TEXT("armorShatter"),TEXT("fireVulnRank1"),12.f);
+            C.FireVulnBonus=FMath::Clamp(VulnPct/100.f,0.f,1.f);
+            C.FireVulnSeconds=NodeParam(TEXT("armorShatter"),TEXT("fireVulnSeconds"),4.f);
+        }
+
+        // 2. Molten field line: 焦土延燃 (duration + tick damage) & 熔岩泥沼 (slow + tick burn stacks)
+        const int32 ScorchRank=SpecRank(TEXT("meteor"),TEXT("scorchedEarth"));
+        if(ScorchRank>0)
+        {
+            C.Duration+=SpecStat(TEXT("meteor"),TEXT("auraDurationSeconds"));
+            const float TickPct=ScorchRank*NodeParam(TEXT("scorchedEarth"),TEXT("auraDamagePercentPerRank"),12.f);
+            C.AuraDamage=FMath::FloorToFloat(C.AuraDamage*(1.f+TickPct/100.f));
+        }
+        const int32 MireRank=SpecRank(TEXT("meteor"),TEXT("magmaMire"));
+        if(MireRank>0)
+        {
+            const int32 BurnAdd=FMath::RoundToInt(SpecStat(TEXT("meteor"),TEXT("auraBurnStacks")));
+            if(BurnAdd>0)
+            {
+                C.AuraBurnStacks+=BurnAdd;
+                C.AuraBurnSeconds=NodeParam(TEXT("magmaMire"),TEXT("auraBurnSeconds"),3.5f);
+                C.AuraBurnMultiplier=NodeParam(TEXT("magmaMire"),TEXT("auraBurnMultiplier"),.4f);
+            }
+            const float SlowPct=MireRank>=2?NodeParam(TEXT("magmaMire"),TEXT("slowRank2Percent"),50.f)
+                :NodeParam(TEXT("magmaMire"),TEXT("slowRank1Percent"),30.f);
+            C.AuraSlowPercent=FMath::Clamp(SlowPct/100.f,0.f,.90f);
+            C.AuraSlowSeconds=NodeParam(TEXT("magmaMire"),TEXT("slowSeconds"),1.2f);
+        }
+
+        // 3. Orbit tempo line: 急坠星轨 (shorter fall + longer cast range) & 星能回涌 (CD/MP refund per hit)
+        const int32 OrbitRank=SpecRank(TEXT("meteor"),TEXT("swiftOrbit"));
+        if(OrbitRank>0)
+        {
+            C.FallSeconds=FMath::Max(.25f,C.FallSeconds-SpecStat(TEXT("meteor"),TEXT("fallReductionSeconds")));
+            C.Range+=OrbitRank*NodeParam(TEXT("swiftOrbit"),TEXT("rangeMetersPerRank"),3.5f)*100.f;
+        }
+        const int32 RefluxRank=SpecRank(TEXT("meteor"),TEXT("astralReflux"));
+        if(RefluxRank>0)
+        {
+            C.CooldownRefundPerHit=RefluxRank>=2?NodeParam(TEXT("astralReflux"),TEXT("cooldownRank2"),1.5f)
+                :NodeParam(TEXT("astralReflux"),TEXT("cooldownRank1"),1.f);
+            C.ManaRefundPerHit=RefluxRank>=2?NodeParam(TEXT("astralReflux"),TEXT("manaRank2"),8.f)
+                :NodeParam(TEXT("astralReflux"),TEXT("manaRank1"),5.f);
+            C.RefluxMaxHits=FMath::Max(1,FMath::RoundToInt(NodeParam(TEXT("astralReflux"),TEXT("maxCountedHits"),6.f)));
+        }
+
+        // 4. Capstone core: 星陨连雨 (3 satellite meteor shards + 1.5s molten field extension)
+        if(SpecRank(TEXT("meteor"),TEXT("starfallCore"))>0)
+        {
+            C.bStarfallCore=true;
+            C.StarfallCount=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("starfallCore"),TEXT("shardCount"),3.f)),1,6);
+            C.StarfallInterval=FMath::Max(.15f,NodeParam(TEXT("starfallCore"),TEXT("shardInterval"),.35f));
+            C.StarfallDamageRatio=FMath::Clamp(NodeParam(TEXT("starfallCore"),TEXT("shardDamagePercent"),35.f)/100.f,.05f,1.5f);
+            C.StarfallRadiusRatio=FMath::Clamp(NodeParam(TEXT("starfallCore"),TEXT("shardRadiusPercent"),50.f)/100.f,.2f,1.f);
+            C.StarfallStunSeconds=FMath::Max(0.f,NodeParam(TEXT("starfallCore"),TEXT("shardStunSeconds"),.8f));
+            C.StarfallToughness=FMath::Max(0.f,NodeParam(TEXT("starfallCore"),TEXT("shardToughness"),150.f));
+            C.StarfallExtendDuration=FMath::Max(0.f,NodeParam(TEXT("starfallCore"),TEXT("extendDurationSeconds"),1.5f));
+        }
+    }
+    else if(bApplySpecs&&Id==TEXT("dragonBreath"))
+    {
+        const auto* Spec=ColdSteelSkillTree::FindSpec(TEXT("dragonBreath"));
+        auto NodeParam=[Spec](FName NodeId,const TCHAR* Key,float Default)
+        {
+            const auto* N=Spec?Spec->Find(NodeId):nullptr;
+            return N?N->Param(Key,Default):Default;
+        };
+
+        // 1. Scorch line: 炽热升温 (per-target hit ramp + 1 burn stack/tick) & 龙焰熔抗 (>=3 hits -> magic shred + bonus crit)
+        const int32 RampRank=SpecRank(TEXT("dragonBreath"),TEXT("thermalRamp"));
+        if(RampRank>0)
+        {
+            const float RampPct=RampRank>=3?NodeParam(TEXT("thermalRamp"),TEXT("rampPercentRank3"),10.f)
+                :RampRank==2?NodeParam(TEXT("thermalRamp"),TEXT("rampPercentRank2"),7.f)
+                :NodeParam(TEXT("thermalRamp"),TEXT("rampPercentRank1"),4.f);
+            C.DragonRampPerStack=FMath::Clamp(RampPct/100.f,0.f,.5f);
+            C.DragonRampMaxStacks=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("thermalRamp"),TEXT("maxStacks"),6.f)),1,20);
+            C.DragonRampDecaySeconds=FMath::Max(.5f,NodeParam(TEXT("thermalRamp"),TEXT("decaySeconds"),1.5f));
+            C.BurnStacks+=FMath::Max(1,FMath::RoundToInt(NodeParam(TEXT("thermalRamp"),TEXT("burnStacks"),1.f)));
+            C.BurnSeconds=FMath::Max(.5f,NodeParam(TEXT("thermalRamp"),TEXT("burnSeconds"),2.5f));
+            C.BurnMultiplier=RampRank>=3?NodeParam(TEXT("thermalRamp"),TEXT("burnMulRank3"),.40f)
+                :RampRank==2?NodeParam(TEXT("thermalRamp"),TEXT("burnMulRank2"),.32f)
+                :NodeParam(TEXT("thermalRamp"),TEXT("burnMulRank1"),.25f);
+        }
+        const int32 MeltRank=SpecRank(TEXT("dragonBreath"),TEXT("armorMelt"));
+        if(MeltRank>0)
+        {
+            C.DragonMeltTriggerHits=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("armorMelt"),TEXT("triggerHits"),3.f)),1,10);
+            const float ShredPct=MeltRank>=3?NodeParam(TEXT("armorMelt"),TEXT("shredRank3"),38.f)
+                :MeltRank==2?NodeParam(TEXT("armorMelt"),TEXT("shredRank2"),28.f)
+                :NodeParam(TEXT("armorMelt"),TEXT("shredRank1"),18.f);
+            C.DragonMeltShredRatio=FMath::Clamp(ShredPct/100.f,0.f,.90f);
+            C.DragonMeltShredSeconds=FMath::Max(.5f,NodeParam(TEXT("armorMelt"),TEXT("shredSeconds"),4.f));
+            C.DragonMeltCritBonus=MeltRank>=3?NodeParam(TEXT("armorMelt"),TEXT("critRank3"),18.f)
+                :MeltRank==2?NodeParam(TEXT("armorMelt"),TEXT("critRank2"),12.f)
+                :NodeParam(TEXT("armorMelt"),TEXT("critRank1"),6.f);
+        }
+
+        // 2. Dominion line: 宽域炎流 (+arc & +radius) & 龙威热压 (toughness + slow + close-range pushback)
+        const int32 WideRank=SpecRank(TEXT("dragonBreath"),TEXT("wideSweeping"));
+        if(WideRank>0)
+        {
+            C.ArcDegrees=FMath::Clamp(C.ArcDegrees+SpecStat(TEXT("dragonBreath"),TEXT("arcDegrees")),30.f,160.f);
+            const float RadiusPct=WideRank*NodeParam(TEXT("wideSweeping"),TEXT("radiusPercentPerRank"),8.f);
+            C.Radius*=1.f+RadiusPct/100.f;
+        }
+        const int32 PressureRank=SpecRank(TEXT("dragonBreath"),TEXT("dragonPressure"));
+        if(PressureRank>0)
+        {
+            C.DragonTickToughness=PressureRank>=2?NodeParam(TEXT("dragonPressure"),TEXT("toughnessRank2"),90.f)
+                :NodeParam(TEXT("dragonPressure"),TEXT("toughnessRank1"),50.f);
+            const float SlowPct=PressureRank>=2?NodeParam(TEXT("dragonPressure"),TEXT("slowRank2"),42.f)
+                :NodeParam(TEXT("dragonPressure"),TEXT("slowRank1"),25.f);
+            C.DragonSlowPercent=FMath::Clamp(SlowPct/100.f,0.f,.90f);
+            C.DragonSlowSeconds=FMath::Max(.3f,NodeParam(TEXT("dragonPressure"),TEXT("slowSeconds"),1.2f));
+            C.DragonPushRangeCM=FMath::Max(100.f,NodeParam(TEXT("dragonPressure"),TEXT("pushRangeMeters"),8.f)*100.f);
+            C.DragonPushCM=PressureRank>=2?NodeParam(TEXT("dragonPressure"),TEXT("pushRank2CM"),100.f)
+                :NodeParam(TEXT("dragonPressure"),TEXT("pushRank1CM"),60.f);
+        }
+
+        // 3. Endurance line: 深息绵延 (+duration & -mana) & 龙鳞护息 (DR + light-stagger immunity + early-stop CD refund)
+        const int32 DeepRank=SpecRank(TEXT("dragonBreath"),TEXT("deepBreath"));
+        if(DeepRank>0)
+        {
+            C.Duration+=SpecStat(TEXT("dragonBreath"),TEXT("durationSeconds"));
+        }
+        const int32 ScaleRank=SpecRank(TEXT("dragonBreath"),TEXT("dragonScale"));
+        if(ScaleRank>0)
+        {
+            const float DrPct=ScaleRank>=2?NodeParam(TEXT("dragonScale"),TEXT("damageReductionRank2"),30.f)
+                :NodeParam(TEXT("dragonScale"),TEXT("damageReductionRank1"),18.f);
+            C.DragonDamageReduction=FMath::Clamp(DrPct/100.f,0.f,.75f);
+            C.bDragonLightStaggerResist=true;
+            const float RefundPct=ScaleRank>=2?NodeParam(TEXT("dragonScale"),TEXT("earlyStopRefundRank2"),60.f)
+                :NodeParam(TEXT("dragonScale"),TEXT("earlyStopRefundRank1"),35.f);
+            C.DragonEarlyStopMaxRefund=FMath::Clamp(RefundPct/100.f,0.f,.85f);
+        }
+
+        // 4. Capstone core: 炽核贯息 (central +-18 deg core: 0.35s tick, +25% dmg, +20% magic pen, 2x ramp & +4 cap)
+        if(SpecRank(TEXT("dragonBreath"),TEXT("focusedCore"))>0)
+        {
+            C.bDragonFocusedCore=true;
+            C.DragonCoreHalfAngleDeg=FMath::Clamp(NodeParam(TEXT("focusedCore"),TEXT("halfAngleDegrees"),18.f),5.f,45.f);
+            C.DragonCoreTickSeconds=FMath::Clamp(NodeParam(TEXT("focusedCore"),TEXT("coreTickSeconds"),.35f),.15f,C.TickSeconds);
+            C.DragonCoreDamageBonus=FMath::Clamp(NodeParam(TEXT("focusedCore"),TEXT("damageBonusPercent"),25.f)/100.f,0.f,1.5f);
+            C.DragonCoreMagicPen=FMath::Clamp(NodeParam(TEXT("focusedCore"),TEXT("magicPenPercent"),20.f)/100.f,0.f,.90f);
+            C.DragonCoreRampGain=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("focusedCore"),TEXT("stackGain"),2.f)),1,4);
+            if(C.DragonRampMaxStacks>0)
+                C.DragonRampMaxStacks+=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("focusedCore"),TEXT("extraMaxStacks"),4.f)),0,10);
+        }
+    }
     C.ManaCost=SpellManaCost(Id,L);
+    if(bApplySpecs&&Id==TEXT("dragonBreath"))
+    {
+        const int32 DeepRank=SpecRank(TEXT("dragonBreath"),TEXT("deepBreath"));
+        if(DeepRank>0)
+        {
+            const auto* Spec=ColdSteelSkillTree::FindSpec(TEXT("dragonBreath"));
+            const auto* N=Spec?Spec->Find(TEXT("deepBreath")):nullptr;
+            const float Discount=FMath::Clamp(DeepRank*(N?N->Param(TEXT("manaDiscountPercentPerRank"),8.f):8.f)/100.f,0.f,.75f);
+            C.ManaCost=FMath::Max(1.f,FMath::FloorToFloat(C.ManaCost*(1.f-Discount)));
+        }
+    }
     C.Cooldown*=FMath::Max(.2,double(1-CooldownReduction)*(1-SetEffect(TEXT("cooldown"))));C.Cooldown*=Rune.SkillCooldown*Rune.MagicCooldown;
     ApplySpellCastSpeed(C.CastSpeed);
     return C;
@@ -91,7 +280,7 @@ bool UColdSteelStatusModel::CommitDragonBreathRelease()
     if(Released)NotifyMagicReleased();return Released;
 }
 
-bool UColdSteelStatusModel::ApplyFireMagicHit(APawn* Shooter,AActor* Target,const FFireMagicCast& Spell,float Damage,FFireMagicRewards& Batch)
+bool UColdSteelStatusModel::ApplyFireMagicHit(APawn* Shooter,AActor* Target,const FFireMagicCast& Spell,float Damage,FFireMagicRewards& Batch,float BonusToughness)
 {
     if(UnknownSpell::IsCaster(Shooter))
     {
@@ -102,7 +291,8 @@ bool UColdSteelStatusModel::ApplyFireMagicHit(APawn* Shooter,AActor* Target,cons
         return Applied;
     }
     auto* Combat=IsValid(Target)?Target->FindComponentByClass<UMonsterCombatComponent>():nullptr;
-    if(!Shooter||!Shooter->IsPlayerControlled()||!Shooter->HasAuthority()||Target==Shooter||!Combat||Combat->IsDead()||HolyLightTargets::IsFriendly(Target))return false;
+    const bool bFriendlyNpc=Shooter&&!Shooter->IsPlayerControlled()&&Shooter->ActorHasTag(TEXT("Friendly"));
+    if(!Shooter||(!Shooter->IsPlayerControlled()&&!bFriendlyNpc)||!Shooter->HasAuthority()||Target==Shooter||!Combat||Combat->IsDead()||HolyLightTargets::IsFriendly(Target))return false;
     // Weapon-triggered bonus hits must not claim a weapon mastery kill, recurse
     // through the weapon hook, or defer character XP for the entire buff duration.
     TGuardValue<FTrainingHit*> TrainingScope(ActiveTrainingHit,nullptr);
@@ -111,7 +301,8 @@ bool UColdSteelStatusModel::ApplyFireMagicHit(APawn* Shooter,AActor* Target,cons
     const CombatFormulaRuntime::MagicHit Context{Spell.CriticalChance,Spell.CriticalDamageBonus,Spell.MagicPenetration,Spell.MagicDamageBonus,&Critical,false};
     TGuardValue<const CombatFormulaRuntime::MagicHit*> MagicScope(CombatFormulaRuntime::ActiveMagicHit,&Context);
     StarMarrow::FHitRecovery CrystalRecovery(Shooter,Target,Spell.StarMarrow);
-    const float Applied=UGameplayStatics::ApplyDamage(Target,Damage,Shooter->GetController(),Shooter,UFireMagicDamage::StaticClass());
+    auto Deal=[&](){return UGameplayStatics::ApplyDamage(Target,Damage,Shooter->GetController(),Shooter,UFireMagicDamage::StaticClass());};
+    const float Applied=BonusToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,BonusToughness):Deal();
     CrystalRecovery.Finish(Applied);
     if(Applied<=0)return false;
     // Keep the pendant's burn separate from the meteor's native burn stacks.
@@ -119,11 +310,58 @@ bool UColdSteelStatusModel::ApplyFireMagicHit(APawn* Shooter,AActor* Target,cons
         UCombatStatusFormula::GetOrAdd(Target)->AddBurn(Shooter,Spell.MagicAttack,1,
             Spell.PendantBurnSeconds,Spell.PendantBurnMultiplier,Spell.PendantBurnTick);
     ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical);
+    if(bFriendlyNpc)
+    {
+        ++Batch.Hits;
+        return true;
+    }
     if(!Target->ActorHasTag(TEXT("Summoned"))&&!Target->ActorHasTag(TEXT("NoSkillTraining")))
     {
         ColdSteelSpellRewards::RecordTrainingHit(Batch,*Combat,Critical);
     }
     return true;
+}
+
+void UColdSteelStatusModel::ApplyMeteorReflux(int32 HitCount,const FFireMagicCast& Spell)
+{
+    const int32 Counted=FMath::Min(FMath::Max(0,HitCount),FMath::Max(0,Spell.RefluxMaxHits));
+    if(Counted<=0)return;
+    const float CdRefund=Counted*FMath::Max(0.f,Spell.CooldownRefundPerHit);
+    const float MpRefund=Counted*FMath::Max(0.f,Spell.ManaRefundPerHit);
+    if(CdRefund<=0.f&&MpRefund<=0.f)return;
+    if(CdRefund>0.f&&!HasNoAbilityCooldown())
+    {
+        SyncRuntime();
+        auto P=Snapshot();
+        const float BeforeCd=P.MeteorCooldown;
+        if(BeforeCd>0.f)
+        {
+            P.MeteorCooldown=FMath::Max(0.f,BeforeCd-CdRefund);
+            if(P.MeteorCooldown<BeforeCd)
+            {
+                ++CooldownReductionRevisions.FindOrAdd(TEXT("meteor"));
+                StageTraining(MoveTemp(P));
+            }
+        }
+    }
+    if(MpRefund>0.f&&!HasInfiniteMana())
+        if(auto* Pawn=RuntimePawn();Pawn&&Pawn->HasAuthority())
+            RestoreMagicCrystalResources(Pawn,0.f,MpRefund);
+}
+
+void UColdSteelStatusModel::ApplyDragonBreathCooldownRefund(float RefundSeconds)
+{
+    if(RefundSeconds<=0.f||HasNoAbilityCooldown())return;
+    SyncRuntime();
+    auto P=Snapshot();
+    const float BeforeCd=P.DragonBreathCooldown;
+    if(BeforeCd<=0.f)return;
+    P.DragonBreathCooldown=FMath::Max(0.f,P.DragonBreathCooldown-RefundSeconds);
+    if(P.DragonBreathCooldown<BeforeCd)
+    {
+        ++CooldownReductionRevisions.FindOrAdd(TEXT("dragonBreath"));
+        StageTraining(MoveTemp(P));
+    }
 }
 
 void UColdSteelStatusModel::FinishFireMagicCast(FName Id,const FFireMagicRewards& Batch)

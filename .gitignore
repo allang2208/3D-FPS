@@ -6657,3 +6657,7 @@ __pycache__/
 !/Content/ColdSteelData/Icons/HorseAffixes/
 /Content/ColdSteelData/Icons/HorseAffixes/*
 !/Content/ColdSteelData/Icons/HorseAffixes/*.png
+!/Content/ColdSteelData/Skills/fire_tornado_cold_steel.png
+!/Content/ColdSteelData/Skills/Specs/
+/Content/ColdSteelData/Skills/Specs/*
+!/Content/ColdSteelData/Skills/Specs/*.png

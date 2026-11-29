@@ -280,6 +280,14 @@ void UFPSAbsoluteZeroComponent::ReleaseNova()
     ActiveNovas.RemoveAll([](const auto& N){return !N.IsValid();});
     ActiveNovas.Add(Nova);
     Nova->ActivateNova();
+    // 霜甲反哺：释放瞬间延长既有坚冰铠甲或赋临时「霜甲庇护」减伤。
+    if(CastSnapshot.BastionArmorSeconds>0.f&&P->HasAuthority())
+    {
+        auto* Armor=P->FindComponentByClass<UFPSIceArmorComponent>();
+        if(!(Armor&&Armor->ExtendDuration(CastSnapshot.BastionArmorSeconds))&&CastSnapshot.BastionWardReduction>0.f)
+            if(auto* Status=UCombatStatusFormula::GetOrAdd(P))
+                Status->AddFrostBastion(CastSnapshot.BastionWardReduction,CastSnapshot.BastionArmorSeconds);
+    }
     CompleteRelease();
 }
 
@@ -378,6 +386,13 @@ bool UFPSAbsoluteZeroComponent::NetCommitNova(APawn* Caster,const FColdSteelNetC
     ActiveNovas.RemoveAll([](const auto& N){return !N.IsValid();});
     ActiveNovas.Add(Nova);
     Nova->ActivateNova();
+    if(Spell.BastionArmorSeconds>0.f)
+    {
+        auto* Armor=Caster->FindComponentByClass<UFPSIceArmorComponent>();
+        if(!(Armor&&Armor->ExtendDuration(Spell.BastionArmorSeconds))&&Spell.BastionWardReduction>0.f)
+            if(auto* Status=UCombatStatusFormula::GetOrAdd(Caster))
+                Status->AddFrostBastion(Spell.BastionWardReduction,Spell.BastionArmorSeconds);
+    }
     if(auto* Status=UCombatStatusFormula::GetOrAdd(Caster))
     {
         if(Spell.bGrantChain)Status->AddChainSpell();

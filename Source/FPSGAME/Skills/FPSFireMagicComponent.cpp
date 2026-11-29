@@ -662,12 +662,16 @@ void UFPSFireMagicComponent::GetCameraMotion(FVector& Location,FRotator& Rotatio
 {
     if(ImpactTime<0||!GetWorld())return;
     const float Age=GetWorld()->GetTimeSeconds()-ImpactTime;
-    if(Age<0||Age>=.28f)return;
-    const float Kick=Age<.08f?FMath::Sin(UE_PI*Age/.08f):0.f;
-    const float Rebound=Age>=.06f&&Age<.26f?FMath::Sin(UE_PI*(Age-.06f)/.20f):0.f;
-    const float Rattle=FMath::Sin(Age*76.f)*FMath::Exp(-Age*24.f);
-    Location+=FVector(0,Rattle*.10f,-1.4f*Kick+.42f*Rebound)*ImpactStrength;
-    Rotation+=FRotator(.85f*Kick-.24f*Rebound,Rattle*.06f,Rattle*.08f)*ImpactStrength;
+    if(Age<0||Age>=.48f)return;
+    const auto* Setting=IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Camera.Shake"));
+    const float Scale=Setting?FMath::Clamp(Setting->GetFloat(),0.f,2.f):1.f;
+    if(Scale<=0.f)return;
+    const float Kick=Age<.09f?FMath::Sin(UE_PI*Age/.09f):0.f;
+    const float Rebound=Age>=.07f&&Age<.32f?FMath::Sin(UE_PI*(Age-.07f)/.25f):0.f;
+    const float Rattle=FMath::Sin(Age*64.f)*FMath::Exp(-Age*11.f);
+    const float S=ImpactStrength*Scale;
+    Location+=FVector(0,Rattle*.18f,-2.4f*Kick+.75f*Rebound)*S;
+    Rotation+=FRotator(1.35f*Kick-.38f*Rebound,Rattle*.12f,Rattle*.16f)*S;
 }
 void UFPSFireMagicComponent::TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Tick)
 {

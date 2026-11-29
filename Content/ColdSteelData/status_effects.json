@@ -64,6 +64,15 @@
       "group": "combat"
     },
     {
+      "type": "fireVulnerability",
+      "icon": "灼",
+      "name": "火焰易伤",
+      "color": "#ff6b35",
+      "description": "受到陨星「碎甲震荡」冲击影响：受到的火焰魔法与灼烧伤害提高，持续4秒。重复命中刷新持续时间并保留更高易伤比例。",
+      "kind": "debuff",
+      "group": "combat"
+    },
+    {
       "type": "tigerRoar",
       "icon": "虎",
       "name": "虎啸",
@@ -1349,6 +1358,24 @@
       "description": "跃击起跳后免疫眩晕、恐惧、束缚、冻结、石化、失明、抓取与强制位移，触地解除；减速仍生效。",
       "kind": "buff",
       "group": "triggered"
+    },
+    {
+      "type": "iceWallCover",
+      "name": "冰堡庇护",
+      "icon": "堡",
+      "color": "#7dd3f8",
+      "description": "身处己方冰墙 2.5 m 掩体范围内：受到的伤害降低 12%～20%，并持续回复魔法。离开范围 1.5 秒后消散。",
+      "kind": "buff",
+      "group": "combat"
+    },
+    {
+      "type": "frostBastion",
+      "name": "霜甲庇护",
+      "icon": "霜",
+      "color": "#58c4ff",
+      "description": "绝对零度·霜甲反哺生成的瞬时极寒霜护：持续期间受到的全部伤害降低 20%～32%。",
+      "kind": "buff",
+      "group": "combat"
     }
   ]
 }

@@ -182,6 +182,7 @@ void UColdSteelStatusModel::Initialize(FSubsystemCollectionBase& Collection)
     PistolSkill=ColdSteelSkills::LoadDefinition(TEXT("pistolMastery"));
     CriticalStrikeSkill=ColdSteelSkills::LoadDefinition(TEXT("criticalStrike"));
     FireballSkill=ColdSteelSkills::LoadDefinition(TEXT("fireball"));
+    FireTornadoSkill=ColdSteelSkills::LoadDefinition(TEXT("fireTornado"));
     IceSpikeSkill=ColdSteelSkills::LoadDefinition(TEXT("iceSpike"));
     IceWallSkill=ColdSteelSkills::LoadDefinition(TEXT("iceWall"));
     BlizzardSkill=ColdSteelSkills::LoadDefinition(TEXT("blizzard"));
@@ -274,6 +275,7 @@ UColdSteelStatusModel* UColdSteelStatusModel::CreateEquipmentModel(const FColdSt
     Shadow->PistolSkill=PistolSkill;
     Shadow->CriticalStrikeSkill=CriticalStrikeSkill;
     Shadow->FireballSkill=FireballSkill;
+    Shadow->FireTornadoSkill=FireTornadoSkill;
     Shadow->IceSpikeSkill=IceSpikeSkill;
     Shadow->IceWallSkill=IceWallSkill;
     Shadow->BlizzardSkill=BlizzardSkill;

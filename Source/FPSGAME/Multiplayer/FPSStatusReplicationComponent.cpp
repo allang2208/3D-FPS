@@ -86,6 +86,9 @@ void UFPSStatusReplicationComponent::CaptureAuthorityState()
         Next.MineTime=C->MineTime>0.f?Quantize(Now+C->MineTime):0.;
         Next.TigerRoarEndsAt=C->TigerRoarEndsAt>0.?Quantize(C->TigerRoarEndsAt):0.;
         Next.PhysicalVulnerabilityEndsAt=C->PhysicalVulnerabilityEndsAt>0.?Quantize(C->PhysicalVulnerabilityEndsAt):0.;
+        Next.FireVulnerabilityEndsAt=C->FireVulnerabilityEndsAt>0.?Quantize(C->FireVulnerabilityEndsAt):0.;
+        Next.IceWallCoverEndsAt=C->IceWallCoverEndsAt>0.?Quantize(C->IceWallCoverEndsAt):0.;
+        Next.FrostBastionEndsAt=C->FrostBastionEndsAt>0.?Quantize(C->FrostBastionEndsAt):0.;
         Next.BerserkDecayAt=C->BerserkDecayAt>0.?Quantize(C->BerserkDecayAt):0.;
         Next.WagerEndsAt=C->WagerEndsAt>0.?Quantize(C->WagerEndsAt):0.;
         Next.ComposureEndsAt=C->ComposureEndsAt>0.?Quantize(C->ComposureEndsAt):0.;
@@ -100,6 +103,9 @@ void UFPSStatusReplicationComponent::CaptureAuthorityState()
         Next.RuneVulnerability=C->RuneVulnerability;
         Next.TigerRoarBonus=C->TigerRoarBonus;
         Next.PhysicalVulnerabilityBonus=C->PhysicalVulnerabilityBonus;
+        Next.FireVulnerabilityBonus=C->FireVulnerabilityBonus;
+        Next.IceWallCoverReduction=C->IceWallCoverReduction;
+        Next.FrostBastionReduction=C->FrostBastionReduction;
         Next.RiposteSpeed=C->RiposteSpeed;
         Next.RiposteStamina=C->RiposteStamina;
         Next.SlowPct=C->SlowPct;
@@ -188,6 +194,9 @@ void UFPSStatusReplicationComponent::ApplyState(bool bPublishDisplay)
         C->MineTime=State.MineTime>0.?FMath::Max(0.,State.MineTime-Now):0.f;
         C->TigerRoarEndsAt=State.TigerRoarEndsAt>0.?LocalNow+State.TigerRoarEndsAt-Now:0.;
         C->PhysicalVulnerabilityEndsAt=State.PhysicalVulnerabilityEndsAt>0.?LocalNow+State.PhysicalVulnerabilityEndsAt-Now:0.;
+        C->FireVulnerabilityEndsAt=State.FireVulnerabilityEndsAt>0.?LocalNow+State.FireVulnerabilityEndsAt-Now:0.;
+        C->IceWallCoverEndsAt=State.IceWallCoverEndsAt>0.?LocalNow+State.IceWallCoverEndsAt-Now:0.;
+        C->FrostBastionEndsAt=State.FrostBastionEndsAt>0.?LocalNow+State.FrostBastionEndsAt-Now:0.;
         C->BerserkDecayAt=State.BerserkDecayAt>0.?LocalNow+State.BerserkDecayAt-Now:0.;
         C->WagerEndsAt=State.WagerEndsAt>0.?LocalNow+State.WagerEndsAt-Now:0.;
         C->ComposureEndsAt=State.ComposureEndsAt>0.?LocalNow+State.ComposureEndsAt-Now:0.;
@@ -202,6 +211,9 @@ void UFPSStatusReplicationComponent::ApplyState(bool bPublishDisplay)
         C->RuneVulnerability=State.RuneVulnerability;
         C->TigerRoarBonus=State.TigerRoarBonus;
         C->PhysicalVulnerabilityBonus=State.PhysicalVulnerabilityBonus;
+        C->FireVulnerabilityBonus=State.FireVulnerabilityBonus;
+        C->IceWallCoverReduction=State.IceWallCoverReduction;
+        C->FrostBastionReduction=State.FrostBastionReduction;
         C->RiposteSpeed=State.RiposteSpeed;
         C->RiposteStamina=State.RiposteStamina;
         C->SlowPct=State.SlowPct;

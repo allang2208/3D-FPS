@@ -3,6 +3,7 @@
 #include "../Combat/CombatStatusFormula.h"
 #include "../Movement/PlayerGuardBreakComponent.h"
 #include "../Skills/FPSAbsoluteZeroComponent.h"
+#include "../Skills/FPSFireMagicComponent.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "Engine/World.h"
 #include "Camera/CameraTypes.h"
@@ -24,7 +25,9 @@ void UFPSPlayerBodyComponent::RecordAcceptedHit(AActor* Attacker,float Damage,fl
     if(Direction.IsNearlyZero())Direction=-GetOwner()->GetActorForwardVector();
     ++Reactions.HitSerial;Reactions.HitAt=ServerClock();Reactions.HitDirection=Direction;
     float Strength=FMath::Clamp(.3f+Damage/FMath::Max(1.f,MaxHealth)*2.f,.3f,1.f);
-    if(const auto* AZ=GetOwner()->FindComponentByClass<UFPSAbsoluteZeroComponent>();AZ&&AZ->HasLightStaggerResistance())
+    const auto* AZ=GetOwner()->FindComponentByClass<UFPSAbsoluteZeroComponent>();
+    const auto* Fire=GetOwner()->FindComponentByClass<UFPSFireMagicComponent>();
+    if((AZ&&AZ->HasLightStaggerResistance())||(Fire&&Fire->HasDragonLightStaggerResistance()))
         Strength*=.25f;
     Reactions.HitStrength=Strength;
     GetOwner()->ForceNetUpdate();
@@ -34,7 +37,9 @@ void UFPSPlayerBodyComponent::RecordKnockback(const FVector& Direction,float Dis
 {
     if(!GetOwner()->HasAuthority()||Distance<=.1f||Direction.ContainsNaN())return;
     float PushScale=1.f;
-    if(const auto* AZ=GetOwner()->FindComponentByClass<UFPSAbsoluteZeroComponent>();AZ&&AZ->HasLightStaggerResistance())
+    const auto* AZ=GetOwner()->FindComponentByClass<UFPSAbsoluteZeroComponent>();
+    const auto* Fire=GetOwner()->FindComponentByClass<UFPSFireMagicComponent>();
+    if((AZ&&AZ->HasLightStaggerResistance())||(Fire&&Fire->HasDragonLightStaggerResistance()))
     {
         if(Distance<180.f)return;
         PushScale=.30f;

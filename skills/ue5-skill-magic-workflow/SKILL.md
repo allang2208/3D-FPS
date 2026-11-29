@@ -10,7 +10,7 @@ description: 开发和迁移 FPSGAME 的主动、被动技能与魔法，贯通�
 
 **第一条（FPSGAME）　文件位置与引用路径。** 从当前工程的[制作目录与功能索引](../../Docs/Production/README.md)和[存储规则第 4.1 节](../../WORKFLOW.md#41-存储分配与文件操作边界)查找对应功能。先确定制作源、正式资产和输出目录，再创建或引入文件。工程 Content 资产用 `/Game/...` 包名引用，制作脚本从工程根或已配置的制作源根解析相对路径。交付时在同一功能条目登记实际位置、引用及备份状态。
 
-技能树（习得、前置、存档迁移、施放拦截）与子专精（火球、元素箭）读取 [技能树与子专精](references/skill-tree-and-specializations.md)；新增技能要同时登记 `Content/ColdSteelData/skill-tree.json`。 为什么：「技能树与子专精」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
+技能树（习得、前置、存档迁移、施放拦截）与子专精（火冰 8 技 7 节点专精标准、冷钢图标、联机单调回蓝与 `StageTraining` 防卡顿护栏、元素箭）读取 [技能树与子专精](references/skill-tree-and-specializations.md)；新增技能要同时登记 `Content/ColdSteelData/skill-tree.json`。 为什么：「技能树与子专精」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
 
 弓专属技能的搭箭、持续费用、元素 CD、标记及队友表现，读取 [弓系准备技能](references/bow-prepared-skills.md)。 为什么：「弓系准备技能」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
 
@@ -24,7 +24,7 @@ description: 开发和迁移 FPSGAME 的主动、被动技能与魔法，贯通�
 
 - 雷暴领域当前法杖门槛、等级范围、室内落雷与密云作者见 [领域落雷与蓄力贯穿](references/electric-magic-migration.md) 顶部规则；覆盖旧的空手释放说明。 为什么：「领域落雷与蓄力贯穿」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
 - 持法杖左键统一发射快捷键/轮盘积蓄魔法、右键纯归副手与预览归属防卡死，读取 [持法杖左键统一发射与轮盘防线](references/staff-cast-left-click-and-wheel.md)。 为什么：左键与快捷栏共享预览和实体占用状态，集中约定可避免跨入口抢占与空轮盘误挥杖。
-- 2K 4 通道矢量法阵（`never_stream` / 径向分带随层辉光 / 3D 视差实测缩放）与 UE 5.8 寒冰晶柱/粒子避坑（`DepthFade` `'Opacity'` 引脚、ISM 标志与无锁新建版本），读取 [矢量法阵与写实寒冰 VFX 规范](references/arcane-circle-and-frost-vfx.md)。 为什么：贴图流送、引脚名错连与单位半径误判均会导致首帧发糊、灰方块粒子或瞄准区被遮挡。
+- 2K 4 通道矢量法阵（`never_stream` / 径向分带随层辉光 / 3D 视差实测缩放 / 暴风雪台风眼悬挂定位与无头 D3D12 截帧）、UE 5.8 寒冰晶柱/粒子避坑（`DepthFade` `'Opacity'` 引脚、ISM 标志与无锁新建版本）及写实火焰体积云/热油同源火海/洁净 1P 龙息，读取 [矢量法阵与写实寒冰 VFX 规范](references/arcane-circle-and-frost-vfx.md)。 为什么：贴图流送、引脚名错连、云底遮挡与单位半径误判均会导致首帧发糊、灰方块粒子或法阵/瞄准区不可见。
 
 ## 上挑强制击飞
 

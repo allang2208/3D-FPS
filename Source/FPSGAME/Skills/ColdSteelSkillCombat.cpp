@@ -286,7 +286,11 @@ void ColdSteelSkills::NotifyKillByOwner(UGameInstance* GameInstance,AController*
     const auto* Killer=Cast<AFPSGAMECharacter>(Instigator?Instigator->GetPawn():nullptr);
     if(!Killer||Killer==Victim)return;
     UColdSteelStatusModel* Model=ColdSteelAuthority::ForPawn(Killer);
-    if(Model)Model->ApplyKillStaminaRecovery(Victim);
+    if(Model)
+    {
+        Model->ApplyKillStaminaRecovery(Victim);
+        Model->TriggerFireballWildfire(const_cast<AFPSGAMECharacter*>(Killer),Victim);
+    }
     if(auto* Haste=Killer->FindComponentByClass<UFPSLightningHasteComponent>())Haste->ObserveKill(Victim);
     if(auto* Mark=Victim->FindComponentByClass<UIlluminationMarkComponent>())Mark->ObserveKill(Killer);
 }

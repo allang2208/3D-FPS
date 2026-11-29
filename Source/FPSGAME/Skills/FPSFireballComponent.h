@@ -109,6 +109,12 @@ public:
     UPROPERTY(EditDefaultsOnly,Category="Skills|Fireball") TSoftObjectPtr<UNiagaraSystem> ExplosionAsset;
     UPROPERTY(EditDefaultsOnly,Category="Skills|Fireball") TSoftObjectPtr<UMaterialInterface> ShockwaveAsset;
     UPROPERTY(EditDefaultsOnly,Category="Skills|Fireball") TSoftObjectPtr<USoundBase> ImpactSoundAsset;
+    UPROPERTY(EditDefaultsOnly,Category="Skills|Fireball") TSoftObjectPtr<UNiagaraSystem> MoltenUpgradeAsset;
+    UPROPERTY(EditDefaultsOnly,Category="Skills|Fireball") TSoftObjectPtr<UNiagaraSystem> MoltenCoreAsset;
+    UPROPERTY(EditDefaultsOnly,Category="Skills|Fireball") TSoftObjectPtr<USoundBase> MoltenSoundAsset;
+    UNiagaraSystem* GetExplosionFX() const { return Explosion; }
+    UMaterialInterface* GetShockwaveMaterial() const { return Shockwave; }
+    USoundBase* GetImpactSound() const { return ImpactSound; }
 protected:
     virtual void BeginPlay() override;
     virtual void TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Tick) override;
@@ -119,6 +125,9 @@ private:
     UPROPERTY(Transient) TObjectPtr<UNiagaraSystem> Explosion;
     UPROPERTY(Transient) TObjectPtr<UMaterialInterface> Shockwave;
     UPROPERTY(Transient) TObjectPtr<USoundBase> ImpactSound;
+    UPROPERTY(Transient) TObjectPtr<UNiagaraSystem> MoltenUpgrade;
+    UPROPERTY(Transient) TObjectPtr<UNiagaraSystem> MoltenCore;
+    UPROPERTY(Transient) TObjectPtr<USoundBase> MoltenSound;
     UPROPERTY(Transient) TObjectPtr<UFPSCastingMeshComponent> FallbackHands;
     FFireballHandPose PoseSettings;
     FLeftHandPowerFistMotion PowerFistSettings;

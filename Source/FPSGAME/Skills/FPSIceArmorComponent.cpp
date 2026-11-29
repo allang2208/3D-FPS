@@ -38,6 +38,15 @@ double UFPSIceArmorComponent::Clock() const
 const FIceArmorState& UFPSIceArmorComponent::View() const{return bAwaiting?Prediction:State;}
 float UFPSIceArmorComponent::Remaining() const
 {const auto& S=View();return S.bActive?FMath::Max(0.,S.StartedAt+S.Cast.Duration-Clock()):0.f;}
+bool UFPSIceArmorComponent::ExtendDuration(float ExtraSeconds)
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority()||ExtraSeconds<=0.f||!State.bActive||Remaining()<=0.f)return false;
+    State.Cast.Duration+=ExtraSeconds;
+    GetOwner()->ForceNetUpdate();
+    RefreshStatus();
+    UpdateVisuals();
+    return true;
+}
 float UFPSIceArmorComponent::DefenseBonus(bool Magic) const
 {
     if(Remaining()<=0)return 0;

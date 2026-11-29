@@ -8,6 +8,7 @@ class UDecalComponent;
 class UDynamicMeshComponent;
 class UMaterialInstanceDynamic;
 class UInstancedStaticMeshComponent;
+class UStaticMeshComponent;
 class USoundBase;
 class UParticleSystemComponent;
 class UColdSteelStatusModel;
@@ -25,6 +26,24 @@ struct FBlizzardVisualLayer
     bool bActive=false;
 };
 
+USTRUCT()
+struct FBlizzardSpireNet
+{
+    GENERATED_BODY()
+    UPROPERTY() int32 Sequence=0;
+    UPROPERTY() FVector_NetQuantize ImpactPoint=FVector::ZeroVector;
+    UPROPERTY() float StartZ=0.f;
+    UPROPERTY() float ImpactAge=0.f;
+};
+
+USTRUCT()
+struct FBlizzardHailBurstNet
+{
+    GENERATED_BODY()
+    UPROPERTY() int32 Sequence=0;
+    UPROPERTY() FVector_NetQuantize Point=FVector::ZeroVector;
+};
+
 UCLASS()
 class FPSGAME_API AFPSBlizzardZone : public AActor
 {
@@ -35,7 +54,7 @@ public:
     void ActivateZone();
     void FinishForRemoval();
     /** 组件预热、技能预载与远端副本共用同一张清单。 */
-    static constexpr int32 AssetCount=17;
+    static constexpr int32 AssetCount=24;
     static const TCHAR* const* ZoneAssetPaths();
     static bool HasBasicAssets(const TArray<TObjectPtr<UObject>>& Assets);
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -46,6 +65,8 @@ private:
     UPROPERTY(Transient) TArray<FBlizzardVisualLayer> VisualLayers;
     UPROPERTY(Transient) TObjectPtr<UDynamicMeshComponent> FrostSurface;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> FrostSurfaceMID;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> TyphoonEyeSigil;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> TyphoonEyeSigilMID;
     TArray<FVector> CloudRoomCells;
     UPROPERTY(Transient) TObjectPtr<UInstancedStaticMeshComponent> Hail;
     UPROPERTY(Transient) TObjectPtr<UInstancedStaticMeshComponent> Spikes;
@@ -58,15 +79,39 @@ private:
         bool bActive=false,bFragment=false;
     };
     FChunk Chunks[48];
+    struct FSpireVisual
+    {
+        int32 Sequence=0;
+        FVector ImpactPoint=FVector::ZeroVector;
+        float StartZ=0.f,ImpactAge=0.f,Yaw=0.f;
+        bool bImpacted=false,bActive=false;
+        TObjectPtr<UStaticMeshComponent> CoreMesh;
+        TObjectPtr<UStaticMeshComponent> ShellMesh;
+        TObjectPtr<UDynamicMeshComponent> ShockRing;
+        TObjectPtr<UMaterialInstanceDynamic> ShockRingMID;
+    };
+    TArray<FSpireVisual> ActiveSpires;
+    struct FPendingSpireDamage
+    {
+        FVector ImpactPoint=FVector::ZeroVector;
+        float ImpactAge=0.f;
+    };
+    TArray<FPendingSpireDamage> PendingSpireDamages;
     TWeakObjectPtr<APawn> Caster;
     TWeakObjectPtr<UColdSteelStatusModel> RewardModel;
     FBlizzardCast CastSnapshot;
     FBlizzardRewards Rewards;
     FVector Center=FVector::ZeroVector,SurfaceNormal=FVector::UpVector,AxisX=FVector::ForwardVector,AxisY=FVector::RightVector,Wind=FVector::ZeroVector;
     FRandomStream Random;
-    float Age=0,NextDamage=0,CloudHeight=0,CloudThickness=0,NextCloudProbe=0,CosmeticClock=0,SpawnClock=0,Detail=1,NextLandingSound=0;
+    float Age=0,NextDamage=0,NextSpireAt=.70f,CloudHeight=0,CloudThickness=0,NextCloudProbe=0,CosmeticClock=0,SpawnClock=0,Detail=1,NextLandingSound=0,LastSpirePulseAge=-10.f,LastSigilEyeZ=-1.f,LastSigilScale=-1.f;
+    int32 RefluxTriggeredCount=0,SpireSequenceCounter=0,HailBurstSequenceCounter=0,LastRenderedHailBurstSeq=0;
     bool bActivated=false,bFinished=false,bRoomGridDirty=true,bHasIce=false;
     void DamageTick();
+    void TryGrantReflux(int32 Count);
+    void SpawnEyeSpireAuthority();
+    void ProcessPendingSpireDamages();
+    void SyncSpireVisuals(float Delta);
+    void PlayHailBurstFX(const FVector& Point);
     void Finish();
     void UpdatePresentation(float Delta);
     void UpdateCloudClearance(bool bForce=false);
@@ -77,6 +122,7 @@ private:
     float NextShatter=0,FragmentMeshLength=100;
     UPROPERTY(Transient) TObjectPtr<USoundBase> HitSound;
     UPROPERTY(Transient) TObjectPtr<USoundBase> LandingSound;
+    UPROPERTY(Transient) TArray<TObjectPtr<UObject>> CachedAssets;
     void PlayLandingSound(const FVector& Point,bool bSnowball);
     UPROPERTY(Transient) TArray<TObjectPtr<UInstancedStaticMeshComponent>> SpikeHearts;
     UPROPERTY(Transient) TArray<TObjectPtr<UInstancedStaticMeshComponent>> SpikeShells;
@@ -90,6 +136,9 @@ private:
     UPROPERTY(Replicated) float NetCloudThickness=0;
     UPROPERTY(ReplicatedUsing=OnRep_RoomCells) TArray<FVector> NetRoomCells;
     UFUNCTION() void OnRep_RoomCells(){bRoomGridDirty=true;}
+    UPROPERTY(Replicated) TArray<FBlizzardSpireNet> NetSpireStrikes;
+    UPROPERTY(Replicated) FBlizzardHailBurstNet NetHailBurst;
+    UPROPERTY(Replicated) float NetSigilColorSeed=0.f;
     UPROPERTY(Replicated) double NetStartedAt=0;
     UPROPERTY(Replicated) bool bNetFinished=false;
     UPROPERTY(Replicated) bool bNetActivated=false;

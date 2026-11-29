@@ -54,4 +54,14 @@ namespace FrostSurfaceMesh
         UMaterialInterface* Material,
         TObjectPtr<UMaterialInstanceDynamic>& OutMID,
         int32 NumAngles = 64);
+
+    /** Diamond-beveled crystalline halo ring in XY plane around +Z (unit radius 100 cm,
+     *  used for Glacial Lance orbiting energy rings and fusion lock rings). */
+    UDynamicMeshComponent* BuildLanceHaloRing(
+        AActor* Owner,
+        USceneComponent* AttachParent,
+        UMaterialInterface* Material,
+        TObjectPtr<UMaterialInstanceDynamic>& OutMID,
+        float TubeRadius = 11.f,
+        int32 NumAngles = 48);
 }

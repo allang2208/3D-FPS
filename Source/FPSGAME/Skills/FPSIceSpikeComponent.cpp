@@ -3,6 +3,7 @@
 #include "PlayerSkillPreparation.h"
 #include "../Monsters/BoundCongregateCaptureComponent.h"
 #include "FPSIceSpikeVolley.h"
+#include "FPSFrostSurfaceMesh.h"
 #include "FPSFireballComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -39,6 +40,10 @@ void UFPSIceSpikeComponent::BeginPlay()
     ImpactSound=PlayerSkillAssets::Resolve<USoundBase>(TEXT("/Game/Skills/IceSpike/S_IceImpact.S_IceImpact"));
     Motes=PlayerSkillAssets::Resolve<UNiagaraSystem>(TEXT("/Game/Skills/IceSpike/FrostV2/NS_FrostCrystalsV2.NS_FrostCrystalsV2"));
     ColdMist=PlayerSkillAssets::Resolve<UNiagaraSystem>(TEXT("/Game/Skills/IceSpike/FrostV2/NS_ColdMist.NS_ColdMist"));
+    LanceInwardMist=PlayerSkillAssets::Resolve<UNiagaraSystem>(FrostSurfaceMesh::InwardMistPath);
+    LanceShockRingMaterial=PlayerSkillAssets::Resolve<UMaterialInterface>(FrostSurfaceMesh::ShockRingMaterialPath);
+    LanceMergeSound=PlayerSkillAssets::Resolve<USoundBase>(TEXT("/Game/Skills/IceWall/BlockV1/S_IceWallCast.S_IceWallCast"));
+    LanceLockSound=PlayerSkillAssets::Resolve<USoundBase>(TEXT("/Game/Skills/Blizzard/StormV2/S_BlizzardIceLanding.S_BlizzardIceLanding"));
     }));
 }
 UColdSteelStatusModel* UFPSIceSpikeComponent::Model() const
@@ -73,7 +78,7 @@ FString UFPSIceSpikeComponent::StatusText() const
         if(H->GetHandPhase()==EFireballHandPhase::Raising)return TEXT("凝聚");
         if(H->GetHandPhase()==EFireballHandPhase::ReadyingRelease||H->GetHandPhase()==EFireballHandPhase::Releasing)return TEXT("齐射");
     }
-    if(IsPrepared())return TEXT("齐射");if(Active.IsValid())return TEXT("飞行");
+    if(IsPrepared())return Active.IsValid()&&Active->IsGlacialLanceFused()?TEXT("极冰贯星"):TEXT("齐射");if(Active.IsValid())return TEXT("飞行");
     if(auto* M=Model();M&&M->IceSpikeCooldown()>0)return FString::Printf(TEXT("%.1f"),M->IceSpikeCooldown());return TEXT("");
 }
 float UFPSIceSpikeComponent::CooldownFraction() const
@@ -135,6 +140,7 @@ void UFPSIceSpikeComponent::ServiceQueue()
         H->RecordGesturePayment(BeforeMana,M->Snapshot().Mana);
         if(auto* Status=Player->FindComponentByClass<UCombatStatusFormula>())Status->ConsumeChainSpell();
         Active=Volley;Volley->Prepare(this,Player,Snapshot,SpikeMeshes,ShardMesh,IceMaterial,IceShellMaterial,ImpactFX,ImpactSound,Motes,ColdMist);
+        Volley->SetGlacialLanceAssets(LanceInwardMist,LanceShockRingMaterial,LanceMergeSound,LanceLockSound);
         MessageUntil=0;return;
     }
     if(bQueuedRelease)
@@ -154,7 +160,8 @@ void UFPSIceSpikeComponent::LaunchAtContact()
     {
         auto* Pawn=Cast<APawn>(GetOwner());
         const FVector AimPoint=Active.IsValid()?Active->CommittedAimPoint(Pawn):FPSMagicPreview::AimPoint(Pawn,nullptr);
-        NetCast::Send(GetOwner(),TEXT("iceSpike"),1,AimPoint);
+        const uint8 LanceVariant=(Active.IsValid()&&Active->IsGlacialLanceFused())?1:0;
+        NetCast::Send(GetOwner(),TEXT("iceSpike"),1,AimPoint,FVector::UpVector,LanceVariant);
         return;
     }
     Active->Launch();
@@ -172,6 +179,8 @@ void UFPSIceSpikeComponent::SetAimPreview(bool bActive)
     if(bActive&&(!Active.IsValid()||!IsPrepared()||bQueuedRelease||bCastInProgress))return;
     bAimPreview=bActive;
     if(auto* V=Active.Get())V->SetAimPreviewActive(bAimPreview);
+    if(GetWorld()&&GetWorld()->GetNetMode()==NM_Client&&Active.IsValid()&&Active->HasGlacialLanceCore())
+        NetCast::Send(GetOwner(),TEXT("iceSpike"),4,FVector::ZeroVector,FVector::UpVector,bAimPreview?1:0);
 }
 void UFPSIceSpikeComponent::ReleaseAimPreview()
 {
@@ -229,12 +238,14 @@ AFPSIceSpikeVolley* UFPSIceSpikeComponent::SpawnVolleyForCast(APawn* Caster,cons
     auto* Volley=GetWorld()->SpawnActor<AFPSIceSpikeVolley>(Caster->GetActorLocation(),FRotator::ZeroRotator,Params);
     if(!Volley)return nullptr;
     Active=Volley;Volley->Prepare(this,Caster,Snapshot,SpikeMeshes,ShardMesh,IceMaterial,IceShellMaterial,ImpactFX,ImpactSound,Motes,ColdMist);
+    Volley->SetGlacialLanceAssets(LanceInwardMist,LanceShockRingMaterial,LanceMergeSound,LanceLockSound);
     return Volley;
 }
 void UFPSIceSpikeComponent::AdoptNetVolley(AFPSIceSpikeVolley* Volley)
 {
     if(!Volley||Volley->IsFlying())return;
     Active=Volley;bNetExpect=false;
+    Volley->SetGlacialLanceAssets(LanceInwardMist,LanceShockRingMaterial,LanceMergeSound,LanceLockSound);
     if(bAimPreview)Volley->SetAimPreviewActive(true);
 }
 void UFPSIceSpikeComponent::NetCastPrepared(uint8 /*Phase*/)

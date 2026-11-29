@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "recipe": "FireTornado20261128 AudioR1 user-approved layered mix",
+  "sources": {
+    "cast": [
+      "D:\\FPS3D\\FPSGAME\\SourceAssets\\FireTornado20261128\\AudioR1\\Cast_MM\\Candidates\\fire_tornado_cast_mm_03_s403.wav"
+    ],
+    "loop": [
+      "D:\\FPS3D\\FPSGAME\\SourceAssets\\FireTornado20261128\\AudioR1\\Loop_MM\\Candidates\\fire_tornado_loop_mm_01_s501.wav",
+      "D:\\FPS3D\\FPSGAME\\SourceAssets\\FireTornado20261128\\AudioR1\\Loop_MM\\Candidates\\fire_tornado_loop_mm_02_s502.wav"
+    ],
+    "end": [
+      "D:\\FPS3D\\FPSGAME\\SourceAssets\\FireTornado20261128\\AudioR1\\End\\Candidates\\fire_tornado_end_01_s301.wav",
+      "D:\\FPS3D\\FPSGAME\\SourceAssets\\FireTornado20261128\\AudioR1\\End_MM\\Candidates\\fire_tornado_end_mm_03_s603.wav"
+    ]
+  },
+  "outputs": {
+    "cast": {
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\FireTornado20261128\\AudioR1\\Mixed\\fire_tornado_cast_prepared.wav",
+      "sha256": "91faf0e08d2f777bffd92d1be49a621221c10f53a2ccc3c074da4dceaacd7867",
+      "duration_sec": 1.85,
+      "rms_dbfs": -21.25,
+      "peak_dbfs": -4.55,
+      "bands_pct": {
+        "sub_30_150": 33.9,
+        "low_150_500": 32.8,
+        "mid_500_2000": 8.0,
+        "hi_2000_plus": 21.1
+      }
+    },
+    "loop": {
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\FireTornado20261128\\AudioR1\\Mixed\\fire_tornado_loop_prepared.wav",
+      "sha256": "8cb58ad481c52f6e10f2baeb06b882e7d489514bf37bb848ddc7048541d4df4b",
+      "duration_sec": 6.8,
+      "rms_dbfs": -18.15,
+      "peak_dbfs": -0.92,
+      "bands_pct": {
+        "sub_30_150": 17.8,
+        "low_150_500": 41.3,
+        "mid_500_2000": 25.2,
+        "hi_2000_plus": 15.6
+      }
+    },
+    "end": {
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\FireTornado20261128\\AudioR1\\Mixed\\fire_tornado_end_prepared.wav",
+      "sha256": "32b98aa7e6f6683a59087e87f80b8e234f4cbbe3a513e7d7260b0ec47c1a5d00",
+      "duration_sec": 1.95,
+      "rms_dbfs": -20.44,
+      "peak_dbfs": -0.92,
+      "bands_pct": {
+        "sub_30_150": 34.9,
+        "low_150_500": 31.9,
+        "mid_500_2000": 17.0,
+        "hi_2000_plus": 12.9
+      }
+    }
+  }
+}

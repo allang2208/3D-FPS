@@ -29,7 +29,7 @@ namespace ColdSteelSkillTree
     {
         FName Id, Row;
         int32 Column = 0, MaxRank = 1, Cost = 1;
-        FString Name, Glyph, Tone, Text;
+        FString Name, Glyph, Icon, Tone, Text;
         TArray<FRequirement> Requires;
         FString Stat;          // declarative effect id (radiusPercent, burnStacks, ...); empty for mechanics
         float PerRank = 0.f;
@@ -74,6 +74,9 @@ namespace ColdSteelSkillTree
 
     /** SkillTreeVersion 0 -> 1. Legacy saves: every tree skill learned. Fresh profiles: roots and tier-I starts. */
     FPSGAME_API bool Migrate(FColdSteelProfile& Profile);
+    /** Reconciles saved specialization ranks against rebalanced MaxRank/Cost/Prerequisites before full-profile validation.
+        Leaves negative/corrupt ranks untouched so Validate still rejects tampered saves. Returns true when modified. */
+    FPSGAME_API bool ReconcileSpecs(FColdSteelProfile& Profile);
     FPSGAME_API bool Validate(const FColdSteelProfile& Profile, FString& Reason);
     /** Host-side sanitizing of a guest upload: drops learned skills whose requirements are unmet and
         spec ranks that are unknown, over cap, unimplemented or exceed the earned points. */

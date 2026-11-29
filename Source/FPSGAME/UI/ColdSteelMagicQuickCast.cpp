@@ -2,6 +2,7 @@
 #include "ColdSteelStatusModel.h"
 #include "../FPSGAMECharacter.h"
 #include "../Skills/FPSFireballComponent.h"
+#include "../Skills/FPSFireTornadoComponent.h"
 #include "../Skills/FPSIceSpikeComponent.h"
 #include "../Skills/FPSIceWallComponent.h"
 #include "../Skills/FPSBlizzardComponent.h"
@@ -11,7 +12,7 @@ namespace ColdSteelMagicQuickCast
 {
 bool IsMagic(FName Skill)
 {
-    return ElectricMagic::IsSkill(Skill)||FireMagic::IsSkill(Skill)||Skill==TEXT("fireball")||
+    return ElectricMagic::IsSkill(Skill)||FireMagic::IsSkill(Skill)||Skill==TEXT("fireball")||Skill==TEXT("fireTornado")||
         Skill==TEXT("iceSpike")||Skill==TEXT("iceWall")||Skill==TEXT("blizzard")||Skill==TEXT("absoluteZero")||
         Skill==TEXT("holyLight")||Skill==TEXT("lightningHaste")||Skill==TEXT("iceArmor")||Skill==TEXT("lightningStrike");
 }
@@ -47,6 +48,7 @@ float UColdSteelStatusModel::MagicCooldownRemaining(FName Skill) const
     if(ElectricMagic::IsSkill(Skill))return ElectricMagicCooldown(Skill);
     if(FireMagic::IsSkill(Skill))return FireMagicCooldown(Skill);
     if(Skill==TEXT("fireball"))return FireballCooldown();
+    if(Skill==TEXT("fireTornado"))return FireTornadoCooldown();
     if(Skill==TEXT("iceSpike"))return IceSpikeCooldown();
     if(Skill==TEXT("iceWall"))return IceWallCooldown();
     if(Skill==TEXT("blizzard"))return BlizzardCooldown();
@@ -108,6 +110,8 @@ FName UColdSteelStatusModel::PreparedStaffMagicSkill() const
     if(!Player)return NAME_None;
     if(const auto* Fireball=Player->FindComponentByClass<UFPSFireballComponent>();Fireball&&Fireball->HasPreparedCast())
         return TEXT("fireball");
+    if(const auto* FireTornado=Player->FindComponentByClass<UFPSFireTornadoComponent>();FireTornado&&FireTornado->HasPreparedCast())
+        return TEXT("fireTornado");
     if(const auto* IceSpike=Player->FindComponentByClass<UFPSIceSpikeComponent>();IceSpike&&IceSpike->IsPrepared())
         return TEXT("iceSpike");
     if(const auto* IceWall=Player->FindComponentByClass<UFPSIceWallComponent>();IceWall&&IceWall->HasUnreleasedCast())

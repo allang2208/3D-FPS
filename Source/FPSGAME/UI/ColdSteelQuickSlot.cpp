@@ -25,6 +25,7 @@
 #include "SColdSteelCooldownMask.h"
 #include "../FPSGAMECharacter.h"
 #include "../Skills/FPSFireballComponent.h"
+#include "../Skills/FPSFireTornadoComponent.h"
 #include "../Skills/FPSIceSpikeComponent.h"
 #include "../Skills/FPSIceWallComponent.h"
 #include "../Skills/FPSBlizzardComponent.h"
@@ -146,6 +147,11 @@ void UColdSteelQuickSlot::NativeTick(const FGeometry& Geometry,float DeltaTime)
         else if(Displayed.Skill==TEXT("fireball"))
         {
             if(const auto* Ability=Player->FindComponentByClass<UFPSFireballComponent>())
+            {Notice=Ability->IsHandOccupiedNotice();NoticeAlpha=Ability->HandNoticeAlpha();NoticeRise=Ability->HandNoticeRise();}
+        }
+        else if(Displayed.Skill==TEXT("fireTornado"))
+        {
+            if(const auto* Ability=Player->FindComponentByClass<UFPSFireTornadoComponent>())
             {Notice=Ability->IsHandOccupiedNotice();NoticeAlpha=Ability->HandNoticeAlpha();NoticeRise=Ability->HandNoticeRise();}
         }
         else if(Displayed.Skill==TEXT("lightningHaste"))
@@ -327,6 +333,15 @@ void UColdSteelQuickSlot::Refresh()
         // The refusal notice answers the press itself, so it outranks the countdown.
         if(Fraction>0&&!(Ability&&Ability->IsHandOccupiedNotice()))Remaining=Model->FireballCooldown();
         Dim=!Model->CanSpendMana(Model->SpellManaCost(Binding.Skill))&&(!Ability||(!Ability->IsPrepared()&&!Ability->IsFlying()));
+    }
+    else if(Binding.Skill==TEXT("fireTornado"))
+    {
+        const auto* Player=GetOwningPlayerPawn();const auto* Ability=Player?Player->FindComponentByClass<UFPSFireTornadoComponent>():nullptr;
+        if(Ability){Message=Ability->StatusText();Fraction=Ability->CooldownFraction();bGoldPrepared=Ability->IsPrepared();}
+        if(Fraction>0&&!(Ability&&Ability->IsHandOccupiedNotice()))Remaining=Model->FireTornadoCooldown();
+        Dim=!Model->CanSpendMana(Model->SpellManaCost(Binding.Skill))&&(!Ability||!Ability->HasUnreleasedCast());
+        if(Model->FireTornadoDefinition().FireTornado.bRequiresStaff&&!Model->HasEquippedStaff())
+        {Dim=true;bGoldPrepared=false;Remaining=0;Message=TEXT("需要法杖");}
     }
     else if(Binding.Skill==TEXT("blizzard"))
     {

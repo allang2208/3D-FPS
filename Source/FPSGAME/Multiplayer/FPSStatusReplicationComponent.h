@@ -62,6 +62,9 @@ struct FFPSStatusNetState
     UPROPERTY() double MineTime=0.;
     UPROPERTY() double TigerRoarEndsAt=0.;
     UPROPERTY() double PhysicalVulnerabilityEndsAt=0.;
+    UPROPERTY() double FireVulnerabilityEndsAt=0.;
+    UPROPERTY() double IceWallCoverEndsAt=0.;
+    UPROPERTY() double FrostBastionEndsAt=0.;
     UPROPERTY() double BerserkDecayAt=0.;
     UPROPERTY() double WagerEndsAt=0.;
     UPROPERTY() double ComposureEndsAt=0.;
@@ -76,6 +79,9 @@ struct FFPSStatusNetState
     UPROPERTY() float RuneVulnerability=0.f;
     UPROPERTY() float TigerRoarBonus=0.f;
     UPROPERTY() float PhysicalVulnerabilityBonus=0.f;
+    UPROPERTY() float FireVulnerabilityBonus=0.f;
+    UPROPERTY() float IceWallCoverReduction=0.f;
+    UPROPERTY() float FrostBastionReduction=0.f;
     UPROPERTY() float RiposteSpeed=0.f;
     UPROPERTY() float RiposteStamina=0.f;
     UPROPERTY() float SlowPct=0.f;

@@ -30,7 +30,7 @@ FElementalArrowCast UColdSteelStatusModel::ElementalArrowStats(EArrowElement Ele
     if(Element==EArrowElement::Fire){C.Fire.Damage=FMath::FloorToFloat(C.Fire.Damage*Multiplier);C.ManaCost=C.Fire.ManaCost;C.Cooldown=C.Fire.Cooldown;}
     else if(Element==EArrowElement::Ice)
     {
-        C.Ice=IceSpikeStats();C.Ice.Damage=FMath::FloorToFloat(C.Ice.Damage*Multiplier);
+        C.Ice=IceSpikeStats(-1,false);C.Ice.Damage=FMath::FloorToFloat(C.Ice.Damage*Multiplier);
         C.Ice.ChillDuration=T.ChillSeconds+SpecStat(TEXT("elementalArrow"),TEXT("chillSeconds"));C.Ice.ChillSlow=T.ChillSlow;C.Ice.bRefreshChillDuration=true;
         C.ManaCost=C.Ice.ManaCost;C.Cooldown=C.Ice.Cooldown;
     }

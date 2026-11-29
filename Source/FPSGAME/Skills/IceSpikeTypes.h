@@ -28,9 +28,32 @@ struct FIceSpikeCast
     UPROPERTY() int32 CastHasteStacks=0;
     UPROPERTY() float CastHasteDuration=5; UPROPERTY() float ChillDuration=3; UPROPERTY() float ChillSlow=0;
     UPROPERTY() bool bGrantChain=false;
+    // Ice Spike specialization snapshot fields (skill-tree.json:specializations.iceSpike, 2026-11-28)
+    UPROPERTY() int32 ChillStacks=0;
+    UPROPERTY() float BrittleBonusPerStack=0.f;
+    UPROPERTY() int32 BrittleChillCap=15;
+    UPROPERTY() float FrozenMagicPen=0.f;
+    UPROPERTY() float FrozenSplashRadiusCM=250.f;
+    UPROPERTY() float FrozenSplashRatio=0.f;
+    UPROPERTY() int32 PierceCount=0;
+    UPROPERTY() float PierceDamageRatio=.75f;
+    UPROPERTY() float HeadshotCritDamageBonus=0.f;
+    UPROPERTY() float HeadshotToughness=0.f;
+    UPROPERTY() float HeadshotCooldownRefund=0.f;
+    UPROPERTY() float HeadshotManaRefund=0.f;
+    UPROPERTY() bool bGlacialLanceCore=false;
+    UPROPERTY() float GlacialLanceChargeSeconds=1.2f;
+    UPROPERTY() float GlacialLanceDamageMultiplier=1.25f;
+    UPROPERTY() float GlacialLanceSpeed=4500.f;
+    UPROPERTY() float GlacialLanceMinRange=3600.f;
+    UPROPERTY() float GlacialLanceToughness=320.f;
+    UPROPERTY() int32 GlacialLanceChillStacks=8;
+    UPROPERTY() float GlacialLanceHeadshotFreezeSeconds=1.8f;
 };
 struct FIceSpikeRewards
 {
     int32 Hits=0, Kills=0, CriticalHits=0, CriticalKills=0;
+    bool bAnyHeadshot=false;
+    float HeadshotCooldownRefund=0.f, HeadshotManaRefund=0.f;
     TMap<TWeakObjectPtr<AActor>,int64> KillRewards;
 };

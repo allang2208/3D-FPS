@@ -178,16 +178,31 @@ void AColdSteelPlayerState::Tick(float DeltaSeconds)
             if(!Pawn||PendingCastPawn.Get()!=Pawn||(Health&&Health->IsDead())||MissingOrb)
             {const FName Cancelled=PendingCastSkill;const uint32 CastId=PendingIdentifiedCastId;auto* CastPawn=PendingCastPawn.Get();CancelPendingNetworkCast();ClientCastResult(Cancelled,1,5,CastPawn,ProcessedCastSequence,CastId);}
         }
-        if (PendingCastSkill == TEXT("blizzard"))
+        if (PendingCastSkill == TEXT("blizzard") || PendingCastSkill == TEXT("fireTornado"))
         {
+            const bool bTornado=PendingCastSkill==TEXT("fireTornado");
             const auto* Health=Pawn?Pawn->FindComponentByClass<UFPSCombatHealthComponent>():nullptr;
             const auto* Hands=Pawn?Pawn->FindComponentByClass<UFPSFireballComponent>():nullptr;
-            const double Lifetime=35.0+(Hands?Hands->RaiseDuration+Hands->ReleaseEntryDuration+Hands->ReleaseDuration:1.55f)/FMath::Max(.1f,PendingBlizzardStats.CastSpeed);
-            if(!Pawn||(Health&&Health->IsDead())||World->GetTimeSeconds()-PendingCastAt>Lifetime)
+            const float CastSpeed=bTornado?PendingFireTornadoStats.CastSpeed:PendingBlizzardStats.CastSpeed;
+            const double Lifetime=35.0+(Hands?Hands->RaiseDuration+Hands->ReleaseEntryDuration+Hands->ReleaseDuration:1.55f)/FMath::Max(.1f,CastSpeed);
+            const bool MissingStaff=bTornado&&PendingFireTornadoStats.bRequiresStaff&&ShadowModel&&!ShadowModel->HasEquippedStaff();
+            if(!Pawn||(Health&&Health->IsDead())||MissingStaff||World->GetTimeSeconds()-PendingCastAt>Lifetime)
             {
-                if(ShadowModel)ShadowModel->RefundUnreleasedCast(PendingCastPaidMana,TEXT("blizzard"));
+                const FName Cancelled=PendingCastSkill;
+                if(ShadowModel)ShadowModel->RefundUnreleasedCast(PendingCastPaidMana,Cancelled);
                 PendingCastSkill=NAME_None;PendingCastPaidMana=0.f;
-                ClientCastResult(TEXT("blizzard"),1,5,PendingCastPawn.Get(),ProcessedCastSequence);
+                ClientCastResult(Cancelled,1,5,PendingCastPawn.Get(),ProcessedCastSequence);
+            }
+        }
+        if(PendingCastSkill==TEXT("absoluteZero"))
+        {
+            const auto* Health=Pawn?Pawn->FindComponentByClass<UFPSCombatHealthComponent>():nullptr;
+            const bool MissingStaff=PendingAbsoluteZeroStats.bRequiresStaff&&ShadowModel&&!ShadowModel->HasEquippedStaff();
+            if(!Pawn||(Health&&Health->IsDead())||!ShadowModel||MissingStaff||World->GetTimeSeconds()-PendingCastAt>8.)
+            {
+                auto* CastPawn=PendingCastPawn.Get();
+                CancelPendingNetworkCast();
+                ClientCastResult(TEXT("absoluteZero"),1,5,CastPawn,ProcessedCastSequence);
             }
         }
         TickInventoryReply();

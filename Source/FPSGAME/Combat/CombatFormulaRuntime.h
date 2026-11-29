@@ -36,6 +36,7 @@ struct WeaponHit
 extern thread_local WeaponHit* ActiveWeaponHit;
 extern thread_local const double* ActivePhysicalPenetration;
 bool IsMagic(const UDamageType* Type);
+bool IsFire(const UDamageType* Type);
 float MonsterDefense(const AActor* Target,bool Magic);
 float MonsterCriticalResistance(const AActor* Target);
 float MitigateMonster(AActor* Target,float Damage,const UDamageType* Type,AActor* Source);

@@ -39,6 +39,10 @@ TSharedRef<SWidget> UColdSteelSkillTreeScreen::RebuildWidget()
     KeyChipEmpty = RoundedBrush(FLinearColor::Transparent, 5, Gray(222, 18), 1);
     KeyChipOn = RoundedBrush(FLinearColor(HUDGold.R, HUDGold.G, HUDGold.B, .18f), 5, HUDGoldLight, 1.2f);
     GoldDot = RoundedBrush(HUDGoldLight, 3, FLinearColor::Transparent, 0);
+    SpecGlowBrush = RoundedBrush(FLinearColor::White, ButtonRadius + 3.f, FLinearColor::Transparent, 0);
+    SpecFrameBrush = RoundedBrush(FLinearColor::White, ButtonRadius + 1.f, FLinearColor::Transparent, 0);
+    SpecFillBrush = RoundedBrush(FLinearColor::White, ButtonRadius, FLinearColor::Transparent, 0);
+    SpecBadgeBrush = RoundedBrush(FLinearColor::White, 5.f, FLinearColor::Transparent, 0);
     SAssignNew(TreeCanvas, SColdSteelSkillTreeCanvas).OnCardClicked_Lambda([this](FName Id) { Select(Id); });
     SAssignNew(SpecCanvas, SColdSteelSkillTreeCanvas).bFitWidth(false).bPannable(false).OnCardClicked_Lambda([this](FName Id) { SelectSpecNode(Id); });
     Relayout();
@@ -77,6 +81,7 @@ void UColdSteelSkillTreeScreen::NativeDestruct()
 void UColdSteelSkillTreeScreen::NativeTick(const FGeometry& Geometry, float Delta)
 { using namespace ColdSteelUI;
     Super::NativeTick(Geometry, Delta);
+    SpecPulseTime += Delta;
     // Text wrap widths and the embedded skill page are built for one column width; rebuild after a resize.
     if(DetailHost && !bWheelOpen && !FMath::IsNearlyEqual(DetailWidth(), BuiltDetailWidth, .5f)) ShowDetail();
 }

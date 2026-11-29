@@ -2,6 +2,7 @@
 #include "FPSFrostSurfaceMesh.h"
 #include "../Monsters/UnknownSpellCombat.h"
 #include "../Combat/RangedAttackQuery.h"
+#include "../Combat/CombatStatusFormula.h"
 #include "BlizzardEnvironment.h"
 #include "FireMagicArea.h"
 #include "HolyLightTargets.h"
@@ -14,6 +15,7 @@
 #include "Components/DecalComponent.h"
 #include "Components/DynamicMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
@@ -32,21 +34,43 @@
 #include "Net/UnrealNetwork.h"
 #include "NetCastUtils.h"
 
+namespace
+{
+constexpr float SpirePlungeSeconds=.22f;
+constexpr float SpireHoldSeconds=.20f;
+constexpr float SpireFadeSeconds=.36f;
+constexpr int32 MaxConcurrentSpires=4;
+}
+
 // 组件预热与远端副本自载共用同一张资产清单（顺序固定——InitializeZone 按下标取用）。
 const TCHAR* const* AFPSBlizzardZone::ZoneAssetPaths()
 {
-    // 2026-11-15：用户选定对比 GIF 的 B 版区域乌云；其余表现继续沿用当前资产。
-    static const TCHAR* Paths[]={TEXT("/Game/Skills/Blizzard/ChargedV3/NS_BlizzardStormCloud.NS_BlizzardStormCloud"),TEXT("/Game/Skills/Blizzard/IndoorV5/NS_BlizzardPrecipitation.NS_BlizzardPrecipitation"),
-        TEXT("/Game/Skills/Blizzard/IndoorV5/NS_BlizzardBoundaryMist.NS_BlizzardBoundaryMist"),TEXT("/Game/Skills/Blizzard/ChargedV3/M_BlizzardIceHeart.M_BlizzardIceHeart"),
-        TEXT("/Game/Skills/IceSpike/SM_IceShard.SM_IceShard"),TEXT("/Game/Skills/IceSpike/FrostV2/SM_IceSpike_01.SM_IceSpike_01"),
-        TEXT("/Game/Skills/Blizzard/ChargedV3/M_BlizzardIceShell.M_BlizzardIceShell"),TEXT("/Game/Skills/Blizzard/IndoorV5/M_BlizzardGroundFrost.M_BlizzardGroundFrost"),
-        TEXT("/Game/Skills/IceWall/BlockV1/S_IceWallCast.S_IceWallCast"),TEXT("/Game/Skills/IceSpike/S_IceImpact.S_IceImpact"),
+    // 2026-11-28：升级为 TyphoonV6 旋转台风眼云幕（保持整片圆形区域判定）并追加风眼冰陨巨型冰棱柱复用资产。
+    static const TCHAR* Paths[AssetCount]={
+        TEXT("/Game/Skills/Blizzard/TyphoonV6/NS_BlizzardTyphoonCloud.NS_BlizzardTyphoonCloud"),
+        TEXT("/Game/Skills/Blizzard/IndoorV5/NS_BlizzardPrecipitation.NS_BlizzardPrecipitation"),
+        TEXT("/Game/Skills/Blizzard/IndoorV5/NS_BlizzardBoundaryMist.NS_BlizzardBoundaryMist"),
+        TEXT("/Game/Skills/Blizzard/ChargedV3/M_BlizzardIceHeart.M_BlizzardIceHeart"),
+        TEXT("/Game/Skills/IceSpike/SM_IceShard.SM_IceShard"),
+        TEXT("/Game/Skills/IceSpike/FrostV2/SM_IceSpike_01.SM_IceSpike_01"),
+        TEXT("/Game/Skills/Blizzard/ChargedV3/M_BlizzardIceShell.M_BlizzardIceShell"),
+        TEXT("/Game/Skills/Blizzard/IndoorV5/M_BlizzardGroundFrost.M_BlizzardGroundFrost"),
+        TEXT("/Game/Skills/IceWall/BlockV1/S_IceWallCast.S_IceWallCast"),
+        TEXT("/Game/Skills/IceSpike/S_IceImpact.S_IceImpact"),
         TEXT("/Game/Skills/Blizzard/StormV2/S_BlizzardIceLanding.S_BlizzardIceLanding"),
         TEXT("/Game/Skills/StormClouds/RollingV1/NS_BlizzardGatherCloud.NS_BlizzardGatherCloud"),
         TEXT("/Game/Skills/Blizzard/IndoorV5/M_BlizzardAimPreview.M_BlizzardAimPreview"),
-        TEXT("/Game/Skills/IceSpike/FrostV2/SM_IceSpike_02.SM_IceSpike_02"),TEXT("/Game/Skills/IceSpike/FrostV2/SM_IceSpike_03.SM_IceSpike_03"),
+        TEXT("/Game/Skills/IceSpike/FrostV2/SM_IceSpike_02.SM_IceSpike_02"),
+        TEXT("/Game/Skills/IceSpike/FrostV2/SM_IceSpike_03.SM_IceSpike_03"),
         TEXT("/Game/Skills/IceSpike/P_IceSpikeImpact.P_IceSpikeImpact"),
-        FrostSurfaceMesh::SheetMaterialPath};
+        FrostSurfaceMesh::SheetMaterialPath,
+        TEXT("/Game/Skills/AbsoluteZero/SM_AZ_GlacierSpire_01.SM_AZ_GlacierSpire_01"),
+        FrostSurfaceMesh::SpireMaterialPath,
+        FrostSurfaceMesh::SpireShellMaterialPath,
+        FrostSurfaceMesh::ShockRingMaterialPath,
+        FrostSurfaceMesh::BurstWavePath,
+        TEXT("/Game/Skills/Blizzard/TyphoonV6/M_BlizzardEyeSigil.M_BlizzardEyeSigil"),
+        TEXT("/Engine/BasicShapes/Plane.Plane")};
     return Paths;
 }
 bool AFPSBlizzardZone::HasBasicAssets(const TArray<TObjectPtr<UObject>>& Assets)
@@ -72,6 +96,9 @@ void AFPSBlizzardZone::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
     DOREPLIFETIME(AFPSBlizzardZone,NetCloudHeight);
     DOREPLIFETIME(AFPSBlizzardZone,NetCloudThickness);
     DOREPLIFETIME(AFPSBlizzardZone,NetRoomCells);
+    DOREPLIFETIME(AFPSBlizzardZone,NetSpireStrikes);
+    DOREPLIFETIME(AFPSBlizzardZone,NetHailBurst);
+    DOREPLIFETIME(AFPSBlizzardZone,NetSigilColorSeed);
     DOREPLIFETIME(AFPSBlizzardZone,NetStartedAt);
     DOREPLIFETIME(AFPSBlizzardZone,bNetFinished);
     DOREPLIFETIME(AFPSBlizzardZone,bNetActivated);
@@ -79,15 +106,18 @@ void AFPSBlizzardZone::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 bool AFPSBlizzardZone::InitializeZone(APawn* Shooter,const FBlizzardCast& Spell,const FVector& Point,const FVector& Normal,const FVector& LongAxis,const TArray<TObjectPtr<UObject>>& Assets)
 {
     if((HasAuthority()&&!Shooter)||!HasBasicAssets(Assets))return false;
+    CachedAssets=Assets;
     HitSound=Cast<USoundBase>(Assets[9]);
     LandingSound=Cast<USoundBase>(Assets[10]);
     Caster=Shooter;CastSnapshot=Spell;Center=Point;SurfaceNormal=FVector::UpVector;AxisX=FVector::VectorPlaneProject(LongAxis,SurfaceNormal).GetSafeNormal();AxisY=FVector::CrossProduct(SurfaceNormal,AxisX).GetSafeNormal();
     Random.Initialize(int32(GetUniqueID()));
+    NextSpireAt=.70f;
     // 联机：权威侧把表现所需的口径写进复制态。
     if(HasAuthority())
     {
         RewardModel=NetCast::AuthorityModel(Shooter,GetGameInstance());
         NetCaster=Shooter;NetCast=Spell;NetCenter=Center;NetNormal=SurfaceNormal;NetAxis=AxisX;
+        NetSigilColorSeed=Random.FRandRange(0.f,97.f);
         UpdateCloudClearance(true);
     }
     else {CloudHeight=NetCloudHeight;CloudThickness=NetCloudThickness;}
@@ -113,6 +143,7 @@ bool AFPSBlizzardZone::InitializeZone(APawn* Shooter,const FBlizzardCast& Spell,
     };
     VisualLayers.SetNum(BlizzardEnvironment::MaxLayers);
     if(FrostSurface){FrostSurface->DestroyComponent();FrostSurface=nullptr;FrostSurfaceMID=nullptr;}
+    if(TyphoonEyeSigil){TyphoonEyeSigil->DestroyComponent();TyphoonEyeSigil=nullptr;TyphoonEyeSigilMID=nullptr;}
     for(auto& Layer:VisualLayers)
     {
         Layer.Cloud=MakeFX(0);Layer.Snow=MakeFX(1);Layer.Mist=MakeFX(2);
@@ -136,6 +167,39 @@ bool AFPSBlizzardZone::InitializeZone(APawn* Shooter,const FBlizzardCast& Spell,
             }
             if(FrostSurface)FrostSurface->SetVisibility(false);
         }
+    // ArcaneV3 3-layer counter-rotating typhoon-eye magic circle (replaces thin ring on 风眼冰陨 capstone).
+    if(CastSnapshot.bEyeOfStormCore&&Assets.IsValidIndex(22)&&Assets.IsValidIndex(23))
+        if(auto* SigilMat=Cast<UMaterialInterface>(Assets[22]))
+            if(auto* PlaneMesh=Cast<UStaticMesh>(Assets[23]))
+            {
+                TyphoonEyeSigil=NewObject<UStaticMeshComponent>(this,TEXT("TyphoonEyeSigil"));
+                AddInstanceComponent(TyphoonEyeSigil);
+                TyphoonEyeSigil->SetupAttachment(RootComponent);
+                TyphoonEyeSigil->SetStaticMesh(PlaneMesh);
+                TyphoonEyeSigil->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                TyphoonEyeSigil->SetGenerateOverlapEvents(false);
+                TyphoonEyeSigil->SetCastShadow(false);
+                TyphoonEyeSigil->SetCanEverAffectNavigation(false);
+                TyphoonEyeSigil->SetReceivesDecals(false);
+                TyphoonEyeSigil->SetTranslucentSortPriority(2);
+                TyphoonEyeSigilMID=UMaterialInstanceDynamic::Create(SigilMat,this);
+                TyphoonEyeSigil->SetMaterial(0,TyphoonEyeSigilMID?static_cast<UMaterialInterface*>(TyphoonEyeSigilMID):SigilMat);
+                // Unit BasicShapes/Plane has half-extent 50 cm; suspend at lower mouth of the typhoon eye (1.02*Thickness below top)
+                // so first-person ground view sees the entire glowing rune circle cleanly beneath the storm belly while high view frames the eye.
+                const float SigilScale=FMath::Max(1.05f,FMath::Min(CastSnapshot.RadiusX,CastSnapshot.RadiusY)*.62f/50.f);
+                const float EyeZ=FMath::Max(160.f,CloudHeight-CloudThickness*1.02f);
+                TyphoonEyeSigil->SetWorldLocationAndRotation(Center+SurfaceNormal*EyeZ,FRotator::ZeroRotator);
+                TyphoonEyeSigil->SetWorldScale3D(FVector(SigilScale,SigilScale,1.f));
+                TyphoonEyeSigil->RegisterComponent();
+                TyphoonEyeSigil->SetVisibility(false);
+                if(TyphoonEyeSigilMID)
+                {
+                    TyphoonEyeSigilMID->SetScalarParameterValue(TEXT("Progress"),0.f);
+                    TyphoonEyeSigilMID->SetScalarParameterValue(TEXT("Fade"),0.f);
+                    TyphoonEyeSigilMID->SetScalarParameterValue(TEXT("SpirePulse"),0.f);
+                    TyphoonEyeSigilMID->SetScalarParameterValue(TEXT("ColorSeed"),NetSigilColorSeed);
+                }
+            }
     auto MakeMesh=[&](const FString& Name,int32 MeshIndex,int32 MaterialIndex,int32 Count)
     {
         auto* Mesh=NewObject<UInstancedStaticMeshComponent>(this,FName(*Name));AddInstanceComponent(Mesh);Mesh->SetupAttachment(RootComponent);Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);Mesh->SetGenerateOverlapEvents(false);
@@ -175,10 +239,21 @@ bool AFPSBlizzardZone::InitializeZone(APawn* Shooter,const FBlizzardCast& Spell,
 }
 void AFPSBlizzardZone::ActivateZone()
 {
-    NetStartedAt=GetWorld()->GetTimeSeconds();
+    const auto* GS=GetWorld()->GetGameState();
+    NetStartedAt=GS?GS->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds();
     bActivated=true;bNetActivated=true;UpdatePresentation(0);
     ForceNetUpdate();
     DamageTick();NextDamage=CastSnapshot.TickSeconds;
+}
+void AFPSBlizzardZone::TryGrantReflux(int32 Count)
+{
+    if(!HasAuthority()||Count<=0||CastSnapshot.RefluxMaxTriggers<=0)return;
+    auto* Model=RewardModel.Get();if(!Model)return;
+    const int32 Remaining=FMath::Max(0,CastSnapshot.RefluxMaxTriggers-RefluxTriggeredCount);
+    const int32 Grant=FMath::Min(Count,Remaining);
+    if(Grant<=0)return;
+    RefluxTriggeredCount+=Grant;
+    Model->ApplyBlizzardReflux(CastSnapshot.RefluxCooldownSeconds*Grant,CastSnapshot.RefluxManaAmount*Grant);
 }
 void AFPSBlizzardZone::DamageTick()
 {
@@ -191,18 +266,273 @@ void AFPSBlizzardZone::DamageTick()
     GetWorld()->OverlapMultiByObjectType(Overlaps,Center,Orientation,Objects,
         FCollisionShape::MakeBox(FVector(CastSnapshot.RadiusX,CastSnapshot.RadiusY,Height)),Query);
     TArray<FVector,TInlineAllocator<3>> Origins;BlizzardEnvironment::SightOrigins(Shooter,Center,Origins);
-    TSet<AActor*> Seen;int32 Hits=0,AudibleHits=0;
+    TSet<AActor*> Seen;int32 Hits=0,AudibleHits=0,RefluxTriggers=0;
     for(const auto& Overlap:Overlaps)
     {
         AActor* Target=Overlap.GetActor();if(!IsValid(Target)||Target==Shooter||Seen.Contains(Target))continue;Seen.Add(Target);
         auto* Combat=Target->FindComponentByClass<UMonsterCombatComponent>();if(UnknownSpell::IsCaster(Shooter)?!UnknownSpell::IsTarget(Shooter,Target):(!Combat||Combat->IsDead()||RangedAttackQuery::IsFriendlyUnit(Shooter,Target)))continue;
-        // Gameplay is a bounded 3D volume. It is independent of cosmetic floor
-        // grids, feet touching ground, particle collisions and visual budgets.
+        // Full-circle 3D volume judgment (including beneath the typhoon eye).
         if(!BlizzardEnvironment::VolumeExposure(Shooter,Target,Center,AxisX,CastSnapshot.RadiusX,CastSnapshot.RadiusY,Origins))continue;
-        const int32 Before=Rewards.Hits;if(Model->ApplyBlizzardHit(Shooter,Target,CastSnapshot,Rewards))++AudibleHits;Hits+=Rewards.Hits-Before;
+        const int32 Before=Rewards.Hits;
+        bool bCritical=false,bFreezeOrKill=false;
+        if(Model->ApplyBlizzardHit(Shooter,Target,CastSnapshot,Rewards,&bCritical,&bFreezeOrKill))
+        {
+            ++AudibleHits;
+            if(bFreezeOrKill)++RefluxTriggers;
+            // 重雹砸落: critical hit triggers a local 2.4 m hail burst splash.
+            if(bCritical&&CastSnapshot.HailBurstDamageRatio>0.f&&CastSnapshot.HailBurstRadiusCM>0.f)
+            {
+                const FVector BurstPoint=Target->GetActorLocation();
+                int32 BurstReflux=0;
+                Model->ApplyBlizzardHailBurst(Shooter,Target,BurstPoint,CastSnapshot,Rewards,BurstReflux);
+                RefluxTriggers+=BurstReflux;
+                NetHailBurst.Sequence=++HailBurstSequenceCounter;
+                NetHailBurst.Point=BurstPoint;
+                ForceNetUpdate();
+                if(GetNetMode()!=NM_DedicatedServer)PlayHailBurstFX(BurstPoint);
+            }
+            // 风眼冰陨: gentle centripetal typhoon pull on ordinary & toughness-broken monsters.
+            if(CastSnapshot.bEyeOfStormCore&&CastSnapshot.EyePullCM>0.f&&Combat&&!Combat->IsDead())
+            {
+                const auto* Status=Target->FindComponentByClass<UCombatStatusFormula>();
+                if((!Status||!Status->IsImmune())&&FVector::Dist2D(Center,Target->GetActorLocation())>75.f)
+                    Combat->ReceiveFormationPull(Shooter,Center,CastSnapshot.EyePullCM);
+            }
+        }
+        Hits+=Rewards.Hits-Before;
     }
+    if(RefluxTriggers>0)TryGrantReflux(RefluxTriggers);
     Rewards.bMultiHit|=Hits>=2;
     if(AudibleHits>0&&HitSound)UGameplayStatics::PlaySoundAtLocation(this,HitSound,Center,.45f);
+}
+void AFPSBlizzardZone::SpawnEyeSpireAuthority()
+{
+    if(!HasAuthority()||bFinished||!CastSnapshot.bEyeOfStormCore)return;
+    auto* Shooter=Caster.Get();if(!Shooter)return;
+    // Choose highest-priority living exposed target inside the circular storm, or fall back to an eye-region ground point.
+    FCollisionObjectQueryParams Objects;Objects.AddObjectTypesToQuery(ECC_Pawn);Objects.AddObjectTypesToQuery(ECC_WorldDynamic);Objects.AddObjectTypesToQuery(ECC_PhysicsBody);
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(BlizzardSpireTarget),false,Shooter);TArray<FOverlapResult> Overlaps;
+    const float Height=BlizzardEnvironment::VerticalReach(CastSnapshot.RadiusY);
+    const FQuat Orientation=FRotationMatrix::MakeFromX(AxisX).ToQuat();
+    GetWorld()->OverlapMultiByObjectType(Overlaps,Center,Orientation,Objects,
+        FCollisionShape::MakeBox(FVector(CastSnapshot.RadiusX,CastSnapshot.RadiusY,Height)),Query);
+    TArray<FVector,TInlineAllocator<3>> Origins;BlizzardEnvironment::SightOrigins(Shooter,Center,Origins);
+    TArray<AActor*> Candidates;TSet<AActor*> Seen;
+    for(const auto& O:Overlaps)
+    {
+        AActor* Target=O.GetActor();if(!IsValid(Target)||Target==Shooter||Seen.Contains(Target))continue;Seen.Add(Target);
+        auto* Combat=Target->FindComponentByClass<UMonsterCombatComponent>();
+        if(!Combat||Combat->IsDead()||RangedAttackQuery::IsFriendlyUnit(Shooter,Target))continue;
+        if(!BlizzardEnvironment::VolumeExposure(Shooter,Target,Center,AxisX,CastSnapshot.RadiusX,CastSnapshot.RadiusY,Origins))continue;
+        Candidates.Add(Target);
+    }
+
+    FVector ImpactPoint=Center;
+    bool bFoundGround=false;
+    if(Candidates.Num()>0)
+    {
+        AActor* Pick=Candidates[Random.RandRange(0,Candidates.Num()-1)];
+        ImpactPoint=Pick->GetActorLocation();
+        FHitResult FloorHit;
+        if(BlizzardEnvironment::Floor(Shooter,ImpactPoint,90.f,260.f,FloorHit))
+            ImpactPoint=FloorHit.ImpactPoint;
+        bFoundGround=true;
+    }
+    else if(NetRoomCells.Num()==BlizzardEnvironment::VolumeCellCount)
+    {
+        // Dramatic solo/ambient strike right near the typhoon eye rim (0.12R..0.55R)
+        const float Angle=Random.FRandRange(0.f,2.f*PI);
+        const float DistFrac=Random.FRandRange(.10f,.52f);
+        const FVector Probe=Center+(AxisX*FMath::Cos(Angle)*CastSnapshot.RadiusX+AxisY*FMath::Sin(Angle)*CastSnapshot.RadiusY)*DistFrac;
+        FHitResult FloorHit;
+        if(BlizzardEnvironment::Floor(Shooter,Probe,140.f,240.f,FloorHit))
+            ImpactPoint=FloorHit.ImpactPoint;
+        else ImpactPoint=Probe;
+        bFoundGround=true;
+    }
+    if(!bFoundGround)return;
+
+    const float EffectiveCloudZ=Center.Z+FMath::Max(360.f,CloudHeight);
+    FHitResult RoofHit;
+    float StartZ=EffectiveCloudZ;
+    if(BlizzardEnvironment::Trace(Shooter,ImpactPoint+FVector(0,0,20.f),FVector(ImpactPoint.X,ImpactPoint.Y,EffectiveCloudZ),RoofHit,true)&&!RoofHit.bStartPenetrating)
+        StartZ=FMath::Max(ImpactPoint.Z+260.f,float(RoofHit.ImpactPoint.Z)-20.f);
+
+    FBlizzardSpireNet Ev;
+    Ev.Sequence=++SpireSequenceCounter;
+    Ev.ImpactPoint=ImpactPoint;
+    Ev.StartZ=StartZ;
+    Ev.ImpactAge=Age+SpirePlungeSeconds;
+    if(NetSpireStrikes.Num()<MaxConcurrentSpires)NetSpireStrikes.Add(Ev);
+    else NetSpireStrikes[(Ev.Sequence-1)%MaxConcurrentSpires]=Ev;
+    PendingSpireDamages.Add({ImpactPoint,Ev.ImpactAge});
+    ForceNetUpdate();
+}
+void AFPSBlizzardZone::ProcessPendingSpireDamages()
+{
+    if(!HasAuthority()||PendingSpireDamages.IsEmpty())return;
+    auto* Shooter=Caster.Get();auto* Model=RewardModel.Get();
+    for(int32 I=PendingSpireDamages.Num()-1;I>=0;--I)
+    {
+        if(Age<PendingSpireDamages[I].ImpactAge)continue;
+        const FVector Point=PendingSpireDamages[I].ImpactPoint;
+        PendingSpireDamages.RemoveAtSwap(I);
+        if(Shooter&&Model)
+        {
+            int32 RefluxCount=0;
+            const int32 HitCount=Model->ApplyBlizzardSpireStrike(Shooter,Point,CastSnapshot,Rewards,RefluxCount);
+            if(HitCount>=2)Rewards.bMultiHit=true;
+            if(RefluxCount>0)TryGrantReflux(RefluxCount);
+        }
+    }
+}
+void AFPSBlizzardZone::PlayHailBurstFX(const FVector& Point)
+{
+    if(GetNetMode()==NM_DedicatedServer)return;
+    PlayIceShatter(Point+FVector(0,0,40.f),SurfaceNormal,75.f);
+    ScatterFragments(Point+FVector(0,0,24.f),SurfaceNormal,0);
+    if(HitSound)UGameplayStatics::PlaySoundAtLocation(this,HitSound,Point,.65f,Random.FRandRange(1.05f,1.22f));
+}
+void AFPSBlizzardZone::SyncSpireVisuals(float Delta)
+{
+    if(GetNetMode()==NM_DedicatedServer)return;
+    // Trigger replicated heavyHail crit burst FX on remote clients too.
+    if(NetHailBurst.Sequence>LastRenderedHailBurstSeq)
+    {
+        LastRenderedHailBurstSeq=NetHailBurst.Sequence;
+        if(!HasAuthority())PlayHailBurstFX(NetHailBurst.Point);
+    }
+    // Spawn newly replicated glacier spire strikes.
+    UStaticMesh* SpireMesh=CachedAssets.IsValidIndex(17)?Cast<UStaticMesh>(CachedAssets[17]):nullptr;
+    UMaterialInterface* CoreMat=CachedAssets.IsValidIndex(18)?Cast<UMaterialInterface>(CachedAssets[18]):(CachedAssets.IsValidIndex(3)?Cast<UMaterialInterface>(CachedAssets[3]):nullptr);
+    UMaterialInterface* ShellMat=CachedAssets.IsValidIndex(19)?Cast<UMaterialInterface>(CachedAssets[19]):(CachedAssets.IsValidIndex(6)?Cast<UMaterialInterface>(CachedAssets[6]):nullptr);
+    UMaterialInterface* ShockMat=CachedAssets.IsValidIndex(20)?Cast<UMaterialInterface>(CachedAssets[20]):nullptr;
+    for(const FBlizzardSpireNet& Ev:NetSpireStrikes)
+    {
+        if(Ev.Sequence<=0)continue;
+        if(Age>Ev.ImpactAge+SpireHoldSeconds+SpireFadeSeconds+.15f)continue;
+        bool bKnown=false;
+        for(const FSpireVisual& Existing:ActiveSpires)if(Existing.Sequence==Ev.Sequence){bKnown=true;break;}
+        if(bKnown)continue;
+        // Allocate or recycle an inactive slot.
+        int32 Slot=INDEX_NONE;
+        for(int32 I=0;I<ActiveSpires.Num();++I)if(!ActiveSpires[I].bActive){Slot=I;break;}
+        if(Slot==INDEX_NONE&&ActiveSpires.Num()<MaxConcurrentSpires){Slot=ActiveSpires.AddDefaulted();}
+        if(Slot==INDEX_NONE)continue;
+        FSpireVisual& V=ActiveSpires[Slot];
+        V.Sequence=Ev.Sequence;
+        V.ImpactPoint=Ev.ImpactPoint;
+        V.StartZ=Ev.StartZ;
+        V.ImpactAge=Ev.ImpactAge;
+        V.Yaw=Random.FRandRange(0.f,360.f);
+        V.bImpacted=Age>=Ev.ImpactAge+.08f; // Skip late-join impact boom if already long passed
+        V.bActive=true;
+        if(!V.bImpacted)LastSpirePulseAge=Age;
+        if(SpireMesh&&CoreMat&&!V.CoreMesh)
+        {
+            V.CoreMesh=NewObject<UStaticMeshComponent>(this);AddInstanceComponent(V.CoreMesh);V.CoreMesh->SetupAttachment(RootComponent);
+            V.CoreMesh->SetStaticMesh(SpireMesh);V.CoreMesh->SetMaterial(0,CoreMat);
+            V.CoreMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);V.CoreMesh->SetGenerateOverlapEvents(false);
+            V.CoreMesh->SetCastShadow(false);V.CoreMesh->SetCanEverAffectNavigation(false);V.CoreMesh->SetReceivesDecals(false);
+            V.CoreMesh->RegisterComponent();
+        }
+        if(SpireMesh&&ShellMat&&!V.ShellMesh)
+        {
+            V.ShellMesh=NewObject<UStaticMeshComponent>(this);AddInstanceComponent(V.ShellMesh);V.ShellMesh->SetupAttachment(RootComponent);
+            V.ShellMesh->SetStaticMesh(SpireMesh);V.ShellMesh->SetMaterial(0,ShellMat);
+            V.ShellMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);V.ShellMesh->SetGenerateOverlapEvents(false);
+            V.ShellMesh->SetCastShadow(false);V.ShellMesh->SetCanEverAffectNavigation(false);V.ShellMesh->SetReceivesDecals(false);
+            V.ShellMesh->RegisterComponent();
+        }
+        if(ShockMat&&!V.ShockRing)
+        {
+            V.ShockRing=FrostSurfaceMesh::BuildShockRing(this,RootComponent,Ev.ImpactPoint+FVector(0,0,4.f),ShockMat,V.ShockRingMID,48);
+            if(V.ShockRing)V.ShockRing->SetVisibility(false);
+        }
+        if(V.CoreMesh)V.CoreMesh->SetVisibility(true);
+        if(V.ShellMesh)V.ShellMesh->SetVisibility(true);
+        if(V.ShockRing)V.ShockRing->SetVisibility(false);
+    }
+
+    // Update all active giant glacier spires (plunge -> impact shockwave -> shatter dissolve).
+    const float TotalPost=SpireHoldSeconds+SpireFadeSeconds;
+    for(FSpireVisual& V:ActiveSpires)
+    {
+        if(!V.bActive)continue;
+        const float PostAge=Age-V.ImpactAge;
+        if(PostAge>=TotalPost)
+        {
+            V.bActive=false;
+            if(V.CoreMesh)V.CoreMesh->SetVisibility(false);
+            if(V.ShellMesh)V.ShellMesh->SetVisibility(false);
+            if(V.ShockRing)V.ShockRing->SetVisibility(false);
+            continue;
+        }
+        // SM_AZ_GlacierSpire_01 has base at Z=0 and tip at +Z=100 cm; Roll=180 points tip straight down (-Z).
+        const float SpireHeight=235.f;
+        const float GroundCrownZ=V.ImpactPoint.Z+SpireHeight-25.f;
+        const float StartCrownZ=FMath::Max(GroundCrownZ+240.f,V.StartZ);
+        const float PlungeT=FMath::Clamp((Age-(V.ImpactAge-SpirePlungeSeconds))/SpirePlungeSeconds,0.f,1.f);
+        const float EasedPlunge=PlungeT*PlungeT;
+        float CrownZ=FMath::Lerp(StartCrownZ,GroundCrownZ,EasedPlunge);
+        float ScaleXY=.78f,ScaleZ=SpireHeight/100.f;
+        if(PostAge>SpireHoldSeconds)
+        {
+            const float FadeT=FMath::Clamp((PostAge-SpireHoldSeconds)/SpireFadeSeconds,0.f,1.f);
+            const float Shrink=1.f-FadeT*FadeT;
+            ScaleXY*=.45f+.55f*Shrink;
+            ScaleZ*=Shrink;
+            CrownZ=FMath::Lerp(GroundCrownZ,V.ImpactPoint.Z+18.f,FadeT);
+        }
+        const FRotator Rot(0.f,V.Yaw,180.f);
+        const FVector Pos(V.ImpactPoint.X,V.ImpactPoint.Y,CrownZ);
+        if(V.CoreMesh)
+        {
+            V.CoreMesh->SetWorldLocationAndRotation(Pos,Rot);
+            V.CoreMesh->SetWorldScale3D(FVector(ScaleXY*.95f,ScaleXY*.95f,FMath::Max(.01f,ScaleZ*.97f)));
+        }
+        if(V.ShellMesh)
+        {
+            V.ShellMesh->SetWorldLocationAndRotation(Pos,Rot);
+            V.ShellMesh->SetWorldScale3D(FVector(ScaleXY*1.04f,ScaleXY*1.04f,FMath::Max(.01f,ScaleZ)));
+        }
+        if(PostAge>=0.f&&!V.bImpacted)
+        {
+            V.bImpacted=true;
+            if(auto* Fluid=GetWorld()->GetSubsystem<UFluidPresentationSubsystem>())
+                Fluid->EmitColdImpact(V.ImpactPoint,SurfaceNormal);
+            PlayIceShatter(V.ImpactPoint+FVector(0,0,18.f),SurfaceNormal,105.f);
+            ScatterFragments(V.ImpactPoint,SurfaceNormal,0);
+            ScatterFragments(V.ImpactPoint+FVector(0,0,36.f),SurfaceNormal,0);
+            if(LandingSound)
+                UGameplayStatics::PlaySoundAtLocation(this,LandingSound,V.ImpactPoint,.95f,Random.FRandRange(.74f,.86f));
+            if(CachedAssets.IsValidIndex(21))
+                if(auto* BurstSys=Cast<UNiagaraSystem>(CachedAssets[21]))
+                    if(auto* BurstFX=UNiagaraFunctionLibrary::SpawnSystemAtLocation(this,BurstSys,V.ImpactPoint+FVector(0,0,12.f),FRotator::ZeroRotator,FVector::OneVector,true,false,ENCPoolMethod::AutoRelease))
+                    {
+                        BurstFX->SetCastShadow(false);
+                        BurstFX->SetVariableFloat(TEXT("User.Radius"),FMath::Max(160.f,CastSnapshot.SpireRadiusCM));
+                        BurstFX->Activate(true);
+                    }
+        }
+        if(V.ShockRing&&V.ShockRingMID)
+        {
+            const float RingDur=.36f;
+            if(PostAge>=0.f&&PostAge<RingDur)
+            {
+                const float RT=FMath::Clamp(PostAge/RingDur,0.f,1.f);
+                const float EasedR=1.f-FMath::Pow(1.f-RT,2.2f);
+                const float RingScale=FMath::Lerp(.45f,FMath::Max(1.6f,CastSnapshot.SpireRadiusCM*1.06f/100.f),EasedR);
+                V.ShockRing->SetWorldLocation(V.ImpactPoint+FVector(0,0,4.f));
+                V.ShockRing->SetWorldScale3D(FVector(RingScale,RingScale,FMath::Lerp(.85f,.35f,RT)));
+                V.ShockRing->SetVisibility(true);
+                V.ShockRingMID->SetScalarParameterValue(TEXT("WaveProgress"),RT);
+                V.ShockRingMID->SetScalarParameterValue(TEXT("Fade"),FMath::Clamp(1.f-RT*RT,0.f,1.f));
+                V.ShockRingMID->SetScalarParameterValue(TEXT("Intensity"),FMath::Lerp(2.4f,.5f,RT));
+            }
+            else V.ShockRing->SetVisibility(false);
+        }
+    }
 }
 void AFPSBlizzardZone::Finish()
 {
@@ -227,7 +557,7 @@ void AFPSBlizzardZone::UpdateCloudClearance(bool bForce)
     auto* Shooter=Caster.Get();if(!Shooter)return;
     BlizzardEnvironment::BuildVolumeCells(Shooter,Center,AxisX,CastSnapshot.RadiusX,CastSnapshot.RadiusY,NetRoomCells);
     CloudHeight=BlizzardEnvironment::VerticalReach(CastSnapshot.RadiusY);
-    CloudThickness=FMath::Clamp(CloudHeight*.46f,8.f,240.f);
+    CloudThickness=FMath::Clamp(CloudHeight*.42f,16.f,240.f);
     NetCloudHeight=CloudHeight;NetCloudThickness=CloudThickness;
     bRoomGridDirty=true;
 }
@@ -275,7 +605,7 @@ void AFPSBlizzardZone::PlayIceShatter(const FVector& Point,const FVector& Normal
         if(Fluid&&Fluid->AllocateDetail(Point,1)<1)return;
         NextShatter=Age+.14f;
         FX->SetWorldLocationAndRotation(Point+Normal*2,Normal.Rotation());
-        FX->SetWorldScale3D(FVector(.7f*FMath::Clamp(SpikeSize/54.f,.65f,1.15f)));
+        FX->SetWorldScale3D(FVector(.7f*FMath::Clamp(SpikeSize/54.f,.65f,1.45f)));
         FX->ActivateSystem(true);
         return;
     }
@@ -349,6 +679,32 @@ void AFPSBlizzardZone::UpdatePresentation(float Delta)
         if(FrostSurfaceMID)FrostSurfaceMID->SetScalarParameterValue(TEXT("Fade"),SheetFade);
         FrostSurface->SetVisibility(SheetFade>.005f);
     }
+    if(TyphoonEyeSigil)
+    {
+        const float EyeZ=FMath::Max(160.f,CloudHeight-CloudThickness*1.02f);
+        const float SigilScale=FMath::Max(1.05f,FMath::Min(CastSnapshot.RadiusX,CastSnapshot.RadiusY)*.62f/50.f);
+        const float SigilProg=FMath::Clamp(Age/.55f,0.f,1.f);
+        const float SpirePulse=FMath::Clamp(FMath::Exp(-FMath::Max(0.f,Age-LastSpirePulseAge)*3.8f),0.f,1.f);
+        if(FMath::Abs(EyeZ-LastSigilEyeZ)>.5f)
+        {
+            LastSigilEyeZ=EyeZ;
+            TyphoonEyeSigil->SetWorldLocation(Center+SurfaceNormal*EyeZ);
+        }
+        if(FMath::Abs(SigilScale-LastSigilScale)>.005f)
+        {
+            LastSigilScale=SigilScale;
+            TyphoonEyeSigil->SetWorldScale3D(FVector(SigilScale,SigilScale,1.f));
+        }
+        const float SigilFade=Fade*.95f;
+        if(TyphoonEyeSigilMID)
+        {
+            TyphoonEyeSigilMID->SetScalarParameterValue(TEXT("Progress"),SigilProg);
+            TyphoonEyeSigilMID->SetScalarParameterValue(TEXT("Fade"),SigilFade);
+            TyphoonEyeSigilMID->SetScalarParameterValue(TEXT("SpirePulse"),SpirePulse);
+            TyphoonEyeSigilMID->SetScalarParameterValue(TEXT("ColorSeed"),NetSigilColorSeed);
+        }
+        TyphoonEyeSigil->SetVisibility(SigilFade>.01f);
+    }
     for(auto& Layer:VisualLayers)if(Layer.bActive)
     {
         if(Layer.Cloud){Layer.Cloud->SetVariableFloat(TEXT("User.Strength"),Fade);Layer.Cloud->SetVariableFloat(TEXT("User.CloudEmission"),bFinished?0.f:1.f);}
@@ -415,6 +771,7 @@ void AFPSBlizzardZone::UpdatePresentation(float Delta)
     }
     if(DirtyHail)Hail->MarkRenderStateDirty();
     for(int32 V=0;V<3;++V)if(DirtyVariant[V]){SpikeHearts[V]->MarkRenderStateDirty();SpikeShells[V]->MarkRenderStateDirty();}
+    SyncSpireVisuals(Delta);
 }
 void AFPSBlizzardZone::Tick(float Delta)
 {
@@ -436,11 +793,23 @@ void AFPSBlizzardZone::Tick(float Delta)
     const auto* Shooter=Caster.Get();const auto* Health=Shooter?Shooter->FindComponentByClass<UFPSCombatHealthComponent>():nullptr;
     if(!Shooter||(Health&&Health->IsDead())){Destroy();return;}
     if(!bActivated)return;
-    Age=FMath::Max(Age,float(GetWorld()->GetTimeSeconds()-NetStartedAt));
+    const auto* GS=GetWorld()->GetGameState();
+    const double ServerNow=GS?GS->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds();
+    Age=FMath::Max(Age,float(ServerNow-NetStartedAt));
     UpdateCloudClearance();
     // Match GroundZone's immediate tick and exclude the exact duration endpoint.
     while(NextDamage<CastSnapshot.Duration-UE_KINDA_SMALL_NUMBER&&NextDamage<=Age&&!bFinished)
     {DamageTick();NextDamage+=CastSnapshot.TickSeconds;}
+    // 风眼冰陨: summon falling giant glacier spire every SpireIntervalSeconds.
+    if(CastSnapshot.bEyeOfStormCore&&CastSnapshot.SpireIntervalSeconds>0.f&&!bFinished)
+    {
+        while(NextSpireAt<CastSnapshot.Duration-SpirePlungeSeconds&&NextSpireAt<=Age)
+        {
+            SpawnEyeSpireAuthority();
+            NextSpireAt+=CastSnapshot.SpireIntervalSeconds;
+        }
+    }
+    ProcessPendingSpireDamages();
     if(Age>=CastSnapshot.Duration)Finish();
     UpdatePresentation(Delta);if(Age>=CastSnapshot.Duration+.6f)Destroy();
 }
@@ -474,9 +843,17 @@ void AFPSBlizzardZone::EndPlay(EEndPlayReason::Type Reason)
     // Finish retains the existing policy of discarding the batch on caster death.
     FinishForRemoval();
     if(FrostSurface){FrostSurface->DestroyComponent();FrostSurface=nullptr;FrostSurfaceMID=nullptr;}
+    if(TyphoonEyeSigil){TyphoonEyeSigil->DestroyComponent();TyphoonEyeSigil=nullptr;TyphoonEyeSigilMID=nullptr;}
+    for(auto& V:ActiveSpires)
+    {
+        if(V.CoreMesh)V.CoreMesh->DestroyComponent();
+        if(V.ShellMesh)V.ShellMesh->DestroyComponent();
+        if(V.ShockRing)V.ShockRing->DestroyComponent();
+    }
+    ActiveSpires.Reset();
     for(auto& Layer:VisualLayers)
         for(auto* FX:{Layer.Cloud.Get(),Layer.Snow.Get(),Layer.Mist.Get()})if(FX)FX->DestroyComponent();
     for(UParticleSystemComponent* FX:ShatterPool)if(FX)FX->DestroyComponent();
-    if(NetAssetLoad)NetAssetLoad->CancelHandle();NetAssetLoad.Reset();NetAssets.Reset();
+    if(NetAssetLoad)NetAssetLoad->CancelHandle();NetAssetLoad.Reset();NetAssets.Reset();CachedAssets.Reset();
     Super::EndPlay(Reason);
 }

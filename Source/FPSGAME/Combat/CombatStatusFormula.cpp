@@ -1,5 +1,6 @@
 #include "CombatStatusFormula.h"
 #include "../Skills/FPSAbsoluteZeroComponent.h"
+#include "../Skills/FPSFireMagicComponent.h"
 #include "../WorldGeneration/VillageDefenseCombat.h"
 #include "../WorldGeneration/VillageHotOil.h"
 #include "../Monsters/UnknownSpellCombat.h"
@@ -131,6 +132,7 @@ void UCombatStatusFormula::AddMagicResistanceShred(float Ratio,float Seconds)
 {
     if(IsImmune()||Seconds<=0||Ratio<=0)return;
     Shred=FMath::Max(ShredTime>0?Shred:0,FMath::Clamp(Ratio,0.f,.95f));ShredTime=FMath::Max(ShredTime,Seconds);
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("magicResistanceShred"),ShredTime,1);
 }
 void UCombatStatusFormula::AddHolyWard(float Multiplier,float Seconds)
 {
@@ -176,6 +178,54 @@ float UCombatStatusFormula::PhysicalVulnerabilityMultiplier() const
 {
     const float Other=PhysicalVulnerabilityRemaining()>0.f?1.f+PhysicalVulnerabilityBonus:1.f;
     return Other*(BreakingSealRemaining()>0.f?1.f+AncientSealSeat::PhysicalBonus:1.f);
+}
+void UCombatStatusFormula::AddFireVulnerability(float Bonus,float Seconds)
+{
+    if(!GetOwner()->HasAuthority()||IsImmune()||!GetWorld()||Bonus<=0.f||Seconds<=0.f)return;
+    const bool bActive=FireVulnerabilityRemaining()>0.f;
+    FireVulnerabilityBonus=bActive?FMath::Max(FireVulnerabilityBonus,Bonus):Bonus;
+    FireVulnerabilityEndsAt=FMath::Max(bActive?FireVulnerabilityEndsAt:0.,GetWorld()->GetTimeSeconds()+Seconds);
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("fireVulnerability"),FireVulnerabilityRemaining(),1);
+}
+float UCombatStatusFormula::FireVulnerabilityRemaining() const
+{
+    return GetWorld()?float(FMath::Max(0.,FireVulnerabilityEndsAt-GetWorld()->GetTimeSeconds())):0.f;
+}
+float UCombatStatusFormula::FireVulnerabilityMultiplier() const
+{
+    return FireVulnerabilityRemaining()>0.f?1.f+FireVulnerabilityBonus:1.f;
+}
+void UCombatStatusFormula::AddIceWallCover(float Reduction,float Seconds)
+{
+    if(!GetOwner()->HasAuthority()||!GetWorld()||Reduction<=0.f||Seconds<=0.f)return;
+    const bool bActive=IceWallCoverRemaining()>0.f;
+    IceWallCoverReduction=bActive?FMath::Max(IceWallCoverReduction,FMath::Clamp(Reduction,0.f,.75f)):FMath::Clamp(Reduction,0.f,.75f);
+    IceWallCoverEndsAt=FMath::Max(bActive?IceWallCoverEndsAt:0.,GetWorld()->GetTimeSeconds()+Seconds);
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("iceWallCover"),IceWallCoverRemaining(),1);
+}
+float UCombatStatusFormula::IceWallCoverRemaining() const
+{
+    return GetWorld()?float(FMath::Max(0.,IceWallCoverEndsAt-GetWorld()->GetTimeSeconds())):0.f;
+}
+float UCombatStatusFormula::IceWallCoverDamageMultiplier() const
+{
+    return IceWallCoverRemaining()>0.f?FMath::Clamp(1.f-IceWallCoverReduction,.25f,1.f):1.f;
+}
+void UCombatStatusFormula::AddFrostBastion(float Reduction,float Seconds)
+{
+    if(!GetOwner()->HasAuthority()||!GetWorld()||Reduction<=0.f||Seconds<=0.f)return;
+    const bool bActive=FrostBastionRemaining()>0.f;
+    FrostBastionReduction=bActive?FMath::Max(FrostBastionReduction,FMath::Clamp(Reduction,0.f,.75f)):FMath::Clamp(Reduction,0.f,.75f);
+    FrostBastionEndsAt=FMath::Max(bActive?FrostBastionEndsAt:0.,GetWorld()->GetTimeSeconds()+Seconds);
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("frostBastion"),FrostBastionRemaining(),1);
+}
+float UCombatStatusFormula::FrostBastionRemaining() const
+{
+    return GetWorld()?float(FMath::Max(0.,FrostBastionEndsAt-GetWorld()->GetTimeSeconds())):0.f;
+}
+float UCombatStatusFormula::FrostBastionDamageMultiplier() const
+{
+    return FrostBastionRemaining()>0.f?FMath::Clamp(1.f-FrostBastionReduction,.25f,1.f):1.f;
 }
 void UCombatStatusFormula::AddBleeding(AActor* Source,int32 Stacks)
 {if(!IsImmune()&&Stacks>0){BleedStacks+=Stacks;BleedTime=10;if(BleedTick<=0)BleedTick=1;BleedSource=Source;
@@ -257,10 +307,14 @@ void UCombatStatusFormula::AddStunWithExtension(float BaseSeconds,float ExtraSec
 void UCombatStatusFormula::AddStun(float Seconds)
 {
     if(CombatControl::IsImmune(GetOwner())||Seconds<=0)return;
-    // Absolute Zero channeling grants light-stagger resistance (micro-stuns <=0.35s); hard CC still interrupts.
+    // Absolute Zero & Dragon Scale channeling grant light-stagger resistance (micro-stuns <=0.35s); hard CC still interrupts.
     if(Seconds<=.35f)
+    {
         if(const auto* AZ=GetOwner()->FindComponentByClass<UFPSAbsoluteZeroComponent>();AZ&&AZ->HasLightStaggerResistance())
             return;
+        if(const auto* Fire=GetOwner()->FindComponentByClass<UFPSFireMagicComponent>();Fire&&Fire->HasDragonLightStaggerResistance())
+            return;
+    }
     // 玩家装备的眩晕抵抗按加法叠加，作为 0–100% 的免控概率；
     // 100% 必晕的攻击在 25% 抵抗下仍有 75% 概率生效。
     if(auto* Character=Cast<ACharacter>(GetOwner());Character&&Character->IsPlayerControlled()&&Character->HasAuthority())
@@ -471,7 +525,8 @@ void UCombatStatusFormula::TickComponent(float Delta,ELevelTick Type,FActorCompo
     if(WeaknessStacks>0&&WeaknessCount()==0)ClearWeakness();
     if(CriticalVulnerabilityStacks>0&&CriticalVulnerabilityCount()==0)ClearCriticalVulnerability();
     if(ArmorCorrosionStacks>0&&ArmorCorrosionCount()==0)ClearArmorCorrosion();
-    const bool WardWas=WardTime>0;ShredTime=FMath::Max(0.f,ShredTime-Delta);WardTime=FMath::Max(0.f,WardTime-Delta);
+    const bool ShredWas=ShredTime>0,WardWas=WardTime>0;ShredTime=FMath::Max(0.f,ShredTime-Delta);WardTime=FMath::Max(0.f,WardTime-Delta);
+    if(ShredWas&&ShredTime<=0)UStatusEffectsComponent::GetOrCreate(GetOwner())->Remove(TEXT("magicResistanceShred"));
     if(WardWas&&WardTime<=0)UStatusEffectsComponent::GetOrCreate(GetOwner())->Remove(TEXT("holyWard"));
     auto Expire=[&](float& Time,int32& Stacks,FName Name){if(Time<=0)return;Time=FMath::Max(0.f,Time-Delta);if(Time==0){Stacks=0;UStatusEffectsComponent::GetOrCreate(GetOwner())->Remove(Name);}};
     auto ExpireT=[&](float& Time,FName Name){if(Time<=0)return;Time=FMath::Max(0.f,Time-Delta);if(Time==0)UStatusEffectsComponent::GetOrCreate(GetOwner())->Remove(Name);};
@@ -601,6 +656,13 @@ void UCombatStatusFormula::AddChill(int32 Stacks,float Seconds,bool bRefreshDura
         UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("frozen"),Seconds,1);
     }
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("chill"),ChillTime,ChillStacks);
+}
+void UCombatStatusFormula::AddFreeze(float Seconds)
+{
+    if(!GetOwner()->HasAuthority()||IsImmune()||CombatControl::IsImmune(GetOwner())||Seconds<=0.f)return;
+    FrozenTime=FMath::Max(FrozenTime,Seconds);
+    InterruptOwnerActions(Seconds);
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("frozen"),FrozenTime,1);
 }
 void UCombatStatusFormula::ConsumeFrostForShatter(int32 ChillCost)
 {
@@ -741,6 +803,9 @@ void UCombatStatusFormula::PurgeTransient()
     WeaknessStacks=0;WeaknessEndsAt=0.;
     CriticalVulnerabilityStacks=0;CriticalVulnerabilityEndsAt=0.;
     PhysicalVulnerabilityBonus=0.f;PhysicalVulnerabilityEndsAt=0.;
+    FireVulnerabilityBonus=0.f;FireVulnerabilityEndsAt=0.;
+    IceWallCoverReduction=0.f;IceWallCoverEndsAt=0.;
+    FrostBastionReduction=0.f;FrostBastionEndsAt=0.;
     if(ArmorCorrosionStacks>0)ClearArmorCorrosion();
     if(auto* Seal=GetOwner()->FindComponentByClass<UAncientBreakingSealComponent>())Seal->Clear();
     ChillTime=HasteTime=ChainTime=ElectrifiedTime=CorrosionTime=VulnerabilityTime=BleedTime=BurnTick=0;
@@ -753,7 +818,7 @@ void UCombatStatusFormula::PurgeTransient()
         for(FName Type:{TEXT("chill"),TEXT("frozen"),TEXT("haste"),TEXT("chainSpell"),TEXT("electrified"),TEXT("corrosion"),
             TEXT("bleed"),TEXT("burn"),TEXT("stun"),TEXT("bind"),TEXT("slow"),TEXT("exhaustion"),TEXT("waxSealSlow"),TEXT("weaponHaste"),
             TEXT("petrified"),TEXT("marked"),TEXT("inspire"),TEXT("camelFright"),TEXT("weakness"),TEXT("criticalVulnerability"),TEXT("statusImmune"),TEXT("minePoison"),
-            TEXT("droneVulnerability"),TEXT("holyWard"),TEXT("holyRenewal"),TEXT("runeMagicVulnerability"),TEXT("riposteInspiration"),TEXT("magicInspiration"),TEXT("tigerRoar"),TEXT("physicalVulnerability")})Display->Remove(Type);
+            TEXT("droneVulnerability"),TEXT("holyWard"),TEXT("holyRenewal"),TEXT("runeMagicVulnerability"),TEXT("riposteInspiration"),TEXT("magicInspiration"),TEXT("tigerRoar"),TEXT("physicalVulnerability"),TEXT("fireVulnerability")})Display->Remove(Type);
     // In-place revival clears the actual controllers as well as their status
     // clocks. Their existing replication paths release the owning client too.
     if(auto* Fear=GetOwner()->FindComponentByClass<UHandBrainFearComponent>())Fear->Cleanse();
@@ -787,6 +852,7 @@ int32 UCombatStatusFormula::CleanseDebuffs(int32 Count)
     if(Take()&&CriticalVulnerabilityCount()>0){ClearCriticalVulnerability();++Cleansed;}
     if(Take()&&ArmorCorrosionCount()>0){ClearArmorCorrosion();++Cleansed;}
     if(Take()&&PhysicalVulnerabilityRemaining()>0.f){PhysicalVulnerabilityBonus=0.f;PhysicalVulnerabilityEndsAt=0.;Clear(TEXT("physicalVulnerability"));++Cleansed;}
+    if(Take()&&FireVulnerabilityRemaining()>0.f){FireVulnerabilityBonus=0.f;FireVulnerabilityEndsAt=0.;Clear(TEXT("fireVulnerability"));++Cleansed;}
     if(Take()&&BreakingSealRemaining()>0.f){if(auto* Seal=GetOwner()->FindComponentByClass<UAncientBreakingSealComponent>())Seal->Clear();++Cleansed;}
     if(Take()&&UIlluminationMarkComponent::IsMarked(Owner)){Owner->FindComponentByClass<UIlluminationMarkComponent>()->Clear();++Cleansed;}
     return Cleansed;

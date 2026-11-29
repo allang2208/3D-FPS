@@ -159,12 +159,14 @@ SColdSteelSkillTreeCanvas::FSource UColdSteelSkillTreeScreen::SpecSource() const
         const FName Cur = Stack.Pop(); if(S.Path.Contains(Cur)) continue; S.Path.Add(Cur);
         if(const FSpecNode* N = Spec->Find(Cur)) for(const auto& R : N->Requires) if(R.Kind == EReqKind::Skill) Stack.Append(R.Skills);
     }
-    S.Card = [this, Spec, P, Skill](FName Id)
+    UColdSteelSkillTreeScreen* Mutable = const_cast<UColdSteelSkillTreeScreen*>(this);
+    S.Card = [this, Mutable, Spec, P, Skill](FName Id)
     {
         SColdSteelSkillTreeCanvas::FCardView V; const FSpecNode* N = Spec->Find(Id); if(!N) return V;
         const int32 Rank = SpecRank(*P, Skill, Id);
         bool bReq = true; int32 Met = 0; for(const auto& R : N->Requires) { const bool bOk = SpecRequirementMet(*P, Skill, R); bReq &= bOk; Met += bOk; }
-        V.Name = N->Name; V.Glyph = N->Name.Left(1); V.GlyphColor = ToneColor(N->Tone); V.bLockedIcon = false;
+        V.Name = N->Name; V.Icon = N->Icon.IsEmpty() ? nullptr : Mutable->Icon(N->Icon);
+        V.Glyph = N->Name.Left(1); V.GlyphColor = ToneColor(N->Tone); V.bLockedIcon = true;
         V.Status = Rank >= N->MaxRank ? EStatus::Maxed : Rank > 0 ? EStatus::Learned : bReq && N->bImplemented ? EStatus::Available : EStatus::Locked;
         V.Side = FString::FromInt(Rank); V.SideSmall = FString::Printf(TEXT("/%d"), N->MaxRank);
         V.Progress = float(Rank) / N->MaxRank;

@@ -37,6 +37,30 @@ struct FIceWallCast
     UPROPERTY() bool bGrantChain=false;
     UPROPERTY() float PendantChillSlow=0;
     UPROPERTY() float PendantChillSeconds=3;
+    // Ice Wall specialization snapshot fields (skill-tree.json:specializations.iceWall, 2026-11-28)
+    UPROPERTY() float SlamToughness=0.f;
+    UPROPERTY() float SlamExtraRadiusCM=0.f;
+    UPROPERTY() float SlamStunSeconds=0.f;
+    UPROPERTY() int32 SlamExtraChillStacks=0;
+    UPROPERTY() float SlamChillSeconds=4.f;
+    UPROPERTY() float ThornDamageRatio=0.f;
+    UPROPERTY() int32 ThornChillStacks=0;
+    UPROPERTY() float ThornChillSeconds=3.5f;
+    UPROPERTY() float ThornToughness=0.f;
+    UPROPERTY() float CoverRadiusCM=250.f;
+    UPROPERTY() float CoverDamageReduction=0.f;
+    UPROPERTY() float CoverManaPerSecond=0.f;
+    UPROPERTY() float CoverLingerSeconds=1.5f;
+    UPROPERTY() bool bShatterBastionCore=false;
+    UPROPERTY() float ShatterRadiusCM=400.f;
+    UPROPERTY() float ShatterDamageRatio=1.5f;
+    UPROPERTY() float ShatterToughness=220.f;
+    UPROPERTY() int32 ShatterChillStacks=6;
+    UPROPERTY() float ShatterChillSeconds=4.5f;
+    UPROPERTY() float ShatterCasterRadiusCM=500.f;
+    UPROPERTY() float ShatterCasterDamageRatio=2.f;
+    UPROPERTY() int32 ShatterFreezeChillThreshold=8;
+    UPROPERTY() float ShatterFreezeSeconds=1.5f;
     float Width() const { return Count*SegmentSpacing; }
     float Height(EIceWallShape Shape) const { return Shape==EIceWallShape::Low?LowHeight:HighHeight; }
 };
