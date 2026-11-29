@@ -211,6 +211,12 @@ void UColdSteelAmmoReadout::PresentStaff(const FColdSteelItem& Staff,const UCold
     SetColorIfChanged(StaffMagicCooldown,Remaining>0.f?ColdSteelUI::Warning:ColdSteelUI::TextSecondary);
     UpdateStaffMagicIcon(Definition?SelectedSkill:NAME_None,Definition?Definition->Icon:FString());
     SetReserveStatusText(false);
+    SetCurrentLargeMode(false);
+    SetCapacityReadout(FString());
+    const float StaffRatio=Readout.bInfinite?1.f:Readout.Current/FMath::Max(1.f,Readout.Maximum);
+    const uint8 StaffAlert=Readout.bInfinite?0u:Readout.Current<=0.f?2u:StaffRatio<=0.2f?1u:0u;
+    SetAmmoProgress(!Readout.bInfinite,StaffRatio,StaffAlert,false);
+    SetModeBadge(TEXT("法杖"),ColdSteelUI::HUDGoldLight,ColdSteelUI::HUDGoldRim);
     SetTextIfChanged(Weapon,(bHasOffhand?FString(TEXT("主手 · ")):FString())+ColdSteelInventory::Text(Staff,TEXT("name")));
     const FString Hint=PreparedDef
         ?(SelectedSkill.IsNone()?FString::Printf(TEXT("左键释放：%s · 长按 R 选择魔法"),*PreparedDef->Name)

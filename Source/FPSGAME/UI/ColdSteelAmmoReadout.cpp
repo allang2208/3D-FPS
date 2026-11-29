@@ -4,15 +4,18 @@
 #include "../Weapons/PojunGrip.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelHUDGlass.h"
 #include "../Weapons/WeaponStatEvaluation.h"
 #include "../FPSGAMECharacter.h"
 #include "../Weapons/PistolDualWieldComponent.h"
 #include "../Weapons/FullAutoTrigger.h"
 #include "../Weapons/Bow/BowWeaponComponent.h"
 #include "Blueprint/WidgetTree.h"
+#include "Components/BackgroundBlur.h"
 #include "Components/Border.h"
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
+#include "Components/NativeWidgetHost.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
 #include "Components/TextBlock.h"
@@ -21,325 +24,738 @@
 #include "GameFramework/PlayerController.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "Rendering/DrawElements.h"
+#include "Widgets/SLeafWidget.h"
+
+namespace
+{
+class SColdSteelAmmoDivider final : public SLeafWidget
+{
+public:
+    SLATE_BEGIN_ARGS(SColdSteelAmmoDivider) {}
+    SLATE_END_ARGS()
+    void Construct(const FArguments&) { SetVisibility(EVisibility::HitTestInvisible); }
+    virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(40.f, 7.f); }
+    virtual int32 OnPaint(const FPaintArgs&, const FGeometry& G, const FSlateRect&,
+        FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool) const override
+    {
+        const FVector2D Sz = G.GetLocalSize();
+        const float W = float(Sz.X), H = float(Sz.Y);
+        if (W <= 12.f || H <= 1.f) return Layer;
+        const float TintA = Style.GetColorAndOpacityTint().A;
+        const float MidY = H * 0.5f;
+        const FLinearColor EdgeCol(ColdSteelUI::HUDGold.R, ColdSteelUI::HUDGold.G, ColdSteelUI::HUDGold.B, 0.12f * TintA);
+        const FLinearColor MidCol(ColdSteelUI::HUDGold.R, ColdSteelUI::HUDGold.G, ColdSteelUI::HUDGold.B, 0.58f * TintA);
+        TArray<FSlateGradientStop> Stops;
+        Stops.Emplace(FVector2f(0.f, 0.f), EdgeCol);
+        Stops.Emplace(FVector2f(W * 0.5f, 0.f), MidCol);
+        Stops.Emplace(FVector2f(W, 0.f), EdgeCol);
+        FSlateDrawElement::MakeGradient(Out, Layer,
+            G.ToPaintGeometry(FVector2D(W, 1.f), FSlateLayoutTransform(FVector2D(0.f, MidY - 0.5f))),
+            Stops, Orient_Vertical, ESlateDrawEffect::None, FVector4f(0.f));
+
+        const float Cx = W * 0.5f;
+        const float R = FMath::Min(2.4f, H * 0.42f);
+        const FLinearColor PipCol = ColdSteelUI::HUDGoldLight.CopyWithNewOpacity(0.86f * TintA);
+        FSlateDrawElement::MakeLines(Out, Layer + 1, G.ToPaintGeometry(),
+            { FVector2D(Cx, MidY - R), FVector2D(Cx + R, MidY), FVector2D(Cx, MidY + R),
+              FVector2D(Cx - R, MidY), FVector2D(Cx, MidY - R) },
+            ESlateDrawEffect::None, PipCol, true, 1.15f);
+        return Layer + 1;
+    }
+};
+
+class SColdSteelAmmoProgressBar final : public SLeafWidget
+{
+public:
+    SLATE_BEGIN_ARGS(SColdSteelAmmoProgressBar) {}
+    SLATE_END_ARGS()
+    void Construct(const FArguments&) { SetVisibility(EVisibility::HitTestInvisible); }
+
+    void SetState(float InRatio, uint8 InAlert, bool bInReloading)
+    {
+        const float Clamped = FMath::Clamp(InRatio, 0.f, 1.f);
+        if (FMath::IsNearlyEqual(Ratio, Clamped, 0.002f) && Alert == InAlert && bReloading == bInReloading) return;
+        Ratio = Clamped;
+        Alert = InAlert;
+        bReloading = bInReloading;
+        Invalidate(EInvalidateWidgetReason::Paint);
+    }
+
+    virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(120.f, 4.f); }
+
+    virtual int32 OnPaint(const FPaintArgs&, const FGeometry& G, const FSlateRect&,
+        FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool) const override
+    {
+        const FVector2D Sz = G.GetLocalSize();
+        if (Sz.X <= 4.f || Sz.Y <= 1.f) return Layer;
+        const FLinearColor Tint = Style.GetColorAndOpacityTint();
+        const float Radius = FMath::Min(2.f, float(Sz.Y) * 0.5f);
+
+        const FSlateBrush Track = ColdSteelUI::RoundedBrush(FLinearColor::White, Radius,
+            FLinearColor(1.f, 1.f, 1.f, 0.08f) * Tint, 1.f);
+        FSlateDrawElement::MakeBox(Out, Layer, G.ToPaintGeometry(), &Track, ESlateDrawEffect::None,
+            FLinearColor::FromSRGBColor(FColor(12, 13, 16, 224)) * Tint);
+
+        const float FillW = (float(Sz.X) - 2.f) * Ratio;
+        if (FillW > 0.5f)
+        {
+            const FLinearColor LeftCol = bReloading
+                ? FLinearColor::FromSRGBColor(FColor(92, 118, 138, 255))
+                : Alert >= 2 ? FLinearColor::FromSRGBColor(FColor(156, 54, 68, 255))
+                : Alert == 1 ? FLinearColor::FromSRGBColor(FColor(166, 109, 40, 255))
+                : FLinearColor::FromSRGBColor(FColor(138, 114, 68, 255));
+            const FLinearColor RightCol = bReloading
+                ? FLinearColor::FromSRGBColor(FColor(186, 214, 232, 255))
+                : Alert >= 2 ? ColdSteelUI::Danger
+                : Alert == 1 ? ColdSteelUI::Warning
+                : ColdSteelUI::HUDGoldLight;
+
+            TArray<FSlateGradientStop> Stops;
+            Stops.Emplace(FVector2f(0.f, 0.f), LeftCol * Tint);
+            Stops.Emplace(FVector2f(FillW, 0.f), RightCol * Tint);
+            FSlateDrawElement::MakeGradient(Out, Layer + 1,
+                G.ToPaintGeometry(FVector2D(FillW, FMath::Max(1.f, float(Sz.Y) - 2.f)),
+                    FSlateLayoutTransform(FVector2D(1.f, 1.f))),
+                Stops, Orient_Vertical, ESlateDrawEffect::None, FVector4f(FMath::Max(0.f, Radius - 0.5f)));
+
+            if (Ratio > 0.02f && Ratio < 0.995f)
+            {
+                const float FlareW = FMath::Min(FillW, 3.f);
+                TArray<FSlateGradientStop> Flare;
+                Flare.Emplace(FVector2f(0.f, 0.f), FLinearColor(1.f, 0.96f, 0.86f, 0.f));
+                Flare.Emplace(FVector2f(FlareW, 0.f), FLinearColor(1.f, 0.97f, 0.88f, 0.90f) * Tint);
+                FSlateDrawElement::MakeGradient(Out, Layer + 2,
+                    G.ToPaintGeometry(FVector2D(FlareW, FMath::Max(1.f, float(Sz.Y) - 2.f)),
+                        FSlateLayoutTransform(FVector2D(1.f + FillW - FlareW, 1.f))),
+                    Flare, Orient_Vertical, ESlateDrawEffect::None, FVector4f(0.f));
+            }
+        }
+        return Layer + 2;
+    }
+
+private:
+    float Ratio = 0.f;
+    uint8 Alert = 0;
+    bool bReloading = false;
+};
+
+TMap<TWeakObjectPtr<const UColdSteelAmmoReadout>, TWeakPtr<SColdSteelAmmoProgressBar>> GAmmoProgressBars;
+
+USizeBox* MakeGoldDivider(UWidgetTree* Tree, UVerticalBox* Parent)
+{
+    auto* Box = Tree->ConstructWidget<USizeBox>();
+    auto* Host = Tree->ConstructWidget<UNativeWidgetHost>();
+    Host->SetVisibility(ESlateVisibility::HitTestInvisible);
+    Host->SetContent(SNew(SColdSteelAmmoDivider));
+    Box->SetContent(Host);
+    Parent->AddChildToVerticalBox(Box);
+    return Box;
+}
+}
 
 void UColdSteelAmmoReadout::NativeOnInitialized()
 {
-    Super::NativeOnInitialized();SetIsFocusable(false);SetVisibility(ESlateVisibility::HitTestInvisible);
-    bPreview=FParse::Param(FCommandLine::Get(),TEXT("AmmoReadoutAudit"));
-    LayoutBox=WidgetTree->ConstructWidget<USizeBox>();WidgetTree->RootWidget=LayoutBox;
-    Surface=WidgetTree->ConstructWidget<UBorder>();LayoutBox->SetContent(Surface);
-    Surface->SetHorizontalAlignment(HAlign_Fill);Surface->SetVerticalAlignment(VAlign_Fill);
-    auto* Content=WidgetTree->ConstructWidget<UVerticalBox>();Surface->SetContent(Content);
-    BuildWeaponSection(Content,false);
-    HandSeparator=WidgetTree->ConstructWidget<USizeBox>();
-    auto* Rule=WidgetTree->ConstructWidget<UBorder>();Rule->SetPadding(FMargin(0));
-    Rule->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::Border,0,FLinearColor::Transparent,0));
-    HandSeparator->SetContent(Rule);Content->AddChildToVerticalBox(HandSeparator);
-    BuildWeaponSection(Content,true);
+    Super::NativeOnInitialized();
+    SetIsFocusable(false);
+    SetVisibility(ESlateVisibility::HitTestInvisible);
+    bPreview = FParse::Param(FCommandLine::Get(), TEXT("AmmoReadoutAudit"));
+
+    LayoutBox = WidgetTree->ConstructWidget<USizeBox>();
+    WidgetTree->RootWidget = LayoutBox;
+
+    SurfaceBlur = WidgetTree->ConstructWidget<UBackgroundBlur>();
+    SurfaceBlur->SetPadding(FMargin(0));
+    SurfaceBlur->SetBlurStrength(ColdSteelHUDGlass::BlurStrength(false));
+    SurfaceBlur->SetOverrideAutoRadiusCalculation(true);
+    SurfaceBlur->SetBlurRadius(ColdSteelHUDGlass::BlurRadius(false));
+    SurfaceBlur->SetApplyAlphaToBlur(true);
+    LayoutBox->SetContent(SurfaceBlur);
+
+    Surface = WidgetTree->ConstructWidget<UBorder>();
+    SurfaceBlur->SetContent(Surface);
+    Surface->SetHorizontalAlignment(HAlign_Fill);
+    Surface->SetVerticalAlignment(VAlign_Fill);
+
+    auto* Content = WidgetTree->ConstructWidget<UVerticalBox>();
+    Surface->SetContent(Content);
+    BuildWeaponSection(Content, false);
+    HandSeparator = MakeGoldDivider(WidgetTree, Content);
+    BuildWeaponSection(Content, true);
     SetDualVisible(false);
-    UpdateLayout(PreferredWidth,20.f);
-    Present(TEXT("未装备武器"),TEXT(""),0,0,0,false,false);
+    UpdateLayout(PreferredWidth, ColdSteelUI::HUDGap);
+    Present(TEXT("未装备武器"), TEXT(""), 0, 0, 0, false, false);
 }
 
-void UColdSteelAmmoReadout::BuildWeaponSection(UVerticalBox* Parent,bool bOffhand)
+void UColdSteelAmmoReadout::BuildWeaponSection(UVerticalBox* Parent, bool bOffhand)
 {
-    const float S=ColdSteelUI::PixelScale(this);
-    auto Text=[&](float Pixels,bool Numeric=false,bool Bold=false){auto* T=WidgetTree->ConstructWidget<UTextBlock>();T->SetFont(Numeric?ColdSteelUI::NumberFont(Pixels*.75f/S,Bold):ColdSteelUI::TextFont(Pixels*.75f/S,Bold));T->SetColorAndOpacity(ColdSteelUI::TextSecondary);return T;};
-    auto& Name=bOffhand?OffhandName:Weapon;
-    auto& Detail=bOffhand?OffhandCalibre:Calibre;
-    auto& Rounds=bOffhand?OffhandAmmo:Current;
-    auto& Reserve=bOffhand?OffhandSpare:Spare;
-    auto& RoundLabel=bOffhand?OffhandMagazineLabel:MagazineLabel;
-    auto& SpareLabel=bOffhand?OffhandReserveLabel:ReserveLabel;
-    auto& Divider=bOffhand?OffhandSeparator:Separator;
-    auto& Values=bOffhand?OffhandNumbers:Numbers;
-    auto* Content=WidgetTree->ConstructWidget<UVerticalBox>();Parent->AddChildToVerticalBox(Content);
-    if(bOffhand)OffhandSection=Content;
-    Name=Text(16,false,true);Name->SetColorAndOpacity(ColdSteelUI::TextPrimary);
-    Name->SetAutoWrapText(false);Content->AddChildToVerticalBox(Name);
-    Detail=Text(12);Detail->SetAutoWrapText(false);Content->AddChildToVerticalBox(Detail);
-    Divider=WidgetTree->ConstructWidget<USizeBox>();
-    auto* Rule=WidgetTree->ConstructWidget<UBorder>();Rule->SetPadding(FMargin(0));
-    Rule->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::Border,0,FLinearColor::Transparent,0));
-    Divider->SetContent(Rule);Content->AddChildToVerticalBox(Divider);
-    Values=WidgetTree->ConstructWidget<UHorizontalBox>();Content->AddChildToVerticalBox(Values);
-    auto* MagazineColumn=WidgetTree->ConstructWidget<UVerticalBox>();
-    auto* MagazineSlot=Values->AddChildToHorizontalBox(MagazineColumn);MagazineSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
-    RoundLabel=Text(12);RoundLabel->SetText(FText::FromString(TEXT("弹匣")));MagazineColumn->AddChildToVerticalBox(RoundLabel);
-    Rounds=Text(24,true,true);Rounds->SetAutoWrapText(false);MagazineColumn->AddChildToVerticalBox(Rounds);
-    auto* ReserveColumn=WidgetTree->ConstructWidget<UVerticalBox>();
-    Values->AddChildToHorizontalBox(ReserveColumn)->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
-    SpareLabel=Text(12);SpareLabel->SetText(FText::FromString(TEXT("备弹")));SpareLabel->SetJustification(ETextJustify::Right);ReserveColumn->AddChildToVerticalBox(SpareLabel);
-    Reserve=Text(24,true);Reserve->SetAutoWrapText(false);Reserve->SetJustification(ETextJustify::Right);ReserveColumn->AddChildToVerticalBox(Reserve);
-    if(!bOffhand)BuildStaffDetails(Content);
+    const float S = ColdSteelUI::PixelScale(this);
+    auto Text = [&](float Pixels, bool Numeric = false, bool Bold = false)
+    {
+        auto* T = WidgetTree->ConstructWidget<UTextBlock>();
+        T->SetFont(Numeric ? ColdSteelUI::NumberFont(Pixels * .75f / S, Bold) : ColdSteelUI::TextFont(Pixels * .75f / S, Bold));
+        T->SetColorAndOpacity(ColdSteelUI::TextSecondary);
+        return T;
+    };
+
+    auto& Name = bOffhand ? OffhandName : Weapon;
+    auto& Detail = bOffhand ? OffhandCalibre : Calibre;
+    auto& Rounds = bOffhand ? OffhandAmmo : Current;
+    auto& Reserve = bOffhand ? OffhandSpare : Spare;
+    auto& RoundLabel = bOffhand ? OffhandMagazineLabel : MagazineLabel;
+    auto& SpareLabel = bOffhand ? OffhandReserveLabel : ReserveLabel;
+    auto& Divider = bOffhand ? OffhandSeparator : Separator;
+    auto& Values = bOffhand ? OffhandNumbers : Numbers;
+
+    auto* Content = WidgetTree->ConstructWidget<UVerticalBox>();
+    Parent->AddChildToVerticalBox(Content);
+    if (bOffhand) OffhandSection = Content;
+
+    Name = Text(16, false, true);
+    Name->SetColorAndOpacity(ColdSteelUI::TextPrimary);
+    Name->SetAutoWrapText(false);
+    if (!bOffhand)
+    {
+        auto* HeaderRow = WidgetTree->ConstructWidget<UHorizontalBox>();
+        Content->AddChildToVerticalBox(HeaderRow);
+        auto* NameSlot = HeaderRow->AddChildToHorizontalBox(Name);
+        NameSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+        NameSlot->SetVerticalAlignment(VAlign_Center);
+
+        ModeBadge = WidgetTree->ConstructWidget<UBorder>();
+        ModeBadge->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::HUDChipFill, 4.f / S, ColdSteelUI::HUDGoldRim, 1.f / S));
+        ModeBadgeText = Text(11, false, true);
+        ModeBadgeText->SetColorAndOpacity(ColdSteelUI::HUDGoldLight);
+        ModeBadgeText->SetAutoWrapText(false);
+        ModeBadge->SetContent(ModeBadgeText);
+        ModeBadge->SetVisibility(ESlateVisibility::Collapsed);
+        auto* BadgeSlot = HeaderRow->AddChildToHorizontalBox(ModeBadge);
+        BadgeSlot->SetVerticalAlignment(VAlign_Center);
+    }
     else
     {
-        FocusEffects=Text(12);FocusEffects->SetAutoWrapText(false);
-        Content->AddChildToVerticalBox(FocusEffects);FocusEffects->SetVisibility(ESlateVisibility::Collapsed);
+        Content->AddChildToVerticalBox(Name);
+    }
+
+    Detail = Text(12);
+    Detail->SetAutoWrapText(false);
+    Content->AddChildToVerticalBox(Detail);
+
+    Divider = MakeGoldDivider(WidgetTree, Content);
+
+    Values = WidgetTree->ConstructWidget<UHorizontalBox>();
+    Content->AddChildToVerticalBox(Values);
+
+    auto* MagazineColumn = WidgetTree->ConstructWidget<UVerticalBox>();
+    auto* MagazineSlot = Values->AddChildToHorizontalBox(MagazineColumn);
+    MagazineSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+    RoundLabel = Text(12);
+    RoundLabel->SetText(FText::FromString(TEXT("弹匣")));
+    MagazineColumn->AddChildToVerticalBox(RoundLabel);
+
+    Rounds = Text(bOffhand ? 22 : 28, true, true);
+    Rounds->SetAutoWrapText(false);
+    if (!bOffhand)
+    {
+        auto* MagNumRow = WidgetTree->ConstructWidget<UHorizontalBox>();
+        MagazineColumn->AddChildToVerticalBox(MagNumRow);
+        auto* RSlot = MagNumRow->AddChildToHorizontalBox(Rounds);
+        RSlot->SetVerticalAlignment(VAlign_Bottom);
+
+        CapacityText = Text(13, true, true);
+        CapacityText->SetColorAndOpacity(ColdSteelUI::TextTertiary);
+        CapacityText->SetAutoWrapText(false);
+        CapacityText->SetVisibility(ESlateVisibility::Collapsed);
+        auto* CapSlot = MagNumRow->AddChildToHorizontalBox(CapacityText);
+        CapSlot->SetVerticalAlignment(VAlign_Bottom);
+    }
+    else
+    {
+        MagazineColumn->AddChildToVerticalBox(Rounds);
+    }
+
+    auto* ReserveColumn = WidgetTree->ConstructWidget<UVerticalBox>();
+    auto* ResColSlot = Values->AddChildToHorizontalBox(ReserveColumn);
+    ResColSlot->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
+    ResColSlot->SetVerticalAlignment(VAlign_Bottom);
+    SpareLabel = Text(12);
+    SpareLabel->SetText(FText::FromString(TEXT("备弹")));
+    SpareLabel->SetJustification(ETextJustify::Right);
+    ReserveColumn->AddChildToVerticalBox(SpareLabel);
+    Reserve = Text(20, true, true);
+    Reserve->SetAutoWrapText(false);
+    Reserve->SetJustification(ETextJustify::Right);
+    ReserveColumn->AddChildToVerticalBox(Reserve);
+
+    if (!bOffhand)
+    {
+        AmmoBarSize = WidgetTree->ConstructWidget<USizeBox>();
+        AmmoBarHost = WidgetTree->ConstructWidget<UNativeWidgetHost>();
+        AmmoBarHost->SetVisibility(ESlateVisibility::HitTestInvisible);
+        TSharedRef<SColdSteelAmmoProgressBar> Bar = SNew(SColdSteelAmmoProgressBar);
+        AmmoBarHost->SetContent(Bar);
+        if (GAmmoProgressBars.Num() > 4)
+            for (auto It = GAmmoProgressBars.CreateIterator(); It; ++It)
+                if (!It.Key().IsValid() || !It.Value().IsValid()) It.RemoveCurrent();
+        GAmmoProgressBars.Add(this, Bar);
+        AmmoBarSize->SetContent(AmmoBarHost);
+        AmmoBarSize->SetVisibility(ESlateVisibility::Collapsed);
+        Content->AddChildToVerticalBox(AmmoBarSize);
+        BuildStaffDetails(Content);
+    }
+    else
+    {
+        FocusEffects = Text(12);
+        FocusEffects->SetAutoWrapText(false);
+        Content->AddChildToVerticalBox(FocusEffects);
+        FocusEffects->SetVisibility(ESlateVisibility::Collapsed);
     }
 }
 
-void UColdSteelAmmoReadout::SetTextIfChanged(UTextBlock* Block,const FString& Value)
+void UColdSteelAmmoReadout::SetTextIfChanged(UTextBlock* Block, const FString& Value)
 {
-    if(Block&&Block->GetText().ToString()!=Value)Block->SetText(FText::FromString(Value));
+    if (Block && Block->GetText().ToString() != Value) Block->SetText(FText::FromString(Value));
 }
 
-void UColdSteelAmmoReadout::SetColorIfChanged(UTextBlock* Block,const FLinearColor& Color)
+void UColdSteelAmmoReadout::SetColorIfChanged(UTextBlock* Block, const FLinearColor& Color)
 {
-    if(!Block)return;
-    if(const FLinearColor* Prev=CachedTextColors.Find(Block);Prev&&Prev->Equals(Color,1e-4f))return;
-    CachedTextColors.Add(Block,Color);
+    if (!Block) return;
+    if (const FLinearColor* Prev = CachedTextColors.Find(Block); Prev && Prev->Equals(Color, 1e-4f)) return;
+    CachedTextColors.Add(Block, Color);
     Block->SetColorAndOpacity(Color);
+}
+
+void UColdSteelAmmoReadout::SetModeBadge(const FString& Label, const FLinearColor& TextCol, const FLinearColor& BorderCol)
+{
+    if (!ModeBadge || !ModeBadgeText) return;
+    const ESlateVisibility TargetVis = Label.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible;
+    if (ModeBadge->GetVisibility() != TargetVis) ModeBadge->SetVisibility(TargetVis);
+    if (Label.IsEmpty()) return;
+    if (LastModeBadgeText != Label)
+    {
+        LastModeBadgeText = Label;
+        ModeBadgeText->SetText(FText::FromString(Label));
+    }
+    SetColorIfChanged(ModeBadgeText, TextCol);
+    if (!LastModeBadgeBorder.Equals(BorderCol, 1e-3f))
+    {
+        LastModeBadgeBorder = BorderCol;
+        const float S = ColdSteelUI::PixelScale(this);
+        ModeBadge->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::HUDChipFill, 4.f / S, BorderCol, 1.f / S));
+    }
+}
+
+void UColdSteelAmmoReadout::SetCapacityReadout(const FString& Suffix)
+{
+    if (!CapacityText) return;
+    const ESlateVisibility TargetVis = Suffix.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible;
+    if (CapacityText->GetVisibility() != TargetVis) CapacityText->SetVisibility(TargetVis);
+    if (!Suffix.IsEmpty()) SetTextIfChanged(CapacityText, Suffix);
+}
+
+void UColdSteelAmmoReadout::SetAmmoProgress(bool bShow, float Ratio, uint8 InAlertLevel, bool bReloading)
+{
+    AlertLevel = InAlertLevel;
+    if (!AmmoBarSize) return;
+    const ESlateVisibility TargetVis = bShow ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed;
+    if (AmmoBarSize->GetVisibility() != TargetVis) AmmoBarSize->SetVisibility(TargetVis);
+    if (!bShow) return;
+    if (const TWeakPtr<SColdSteelAmmoProgressBar>* Found = GAmmoProgressBars.Find(this))
+    {
+        if (const TSharedPtr<SColdSteelAmmoProgressBar> Bar = Found->Pin())
+        {
+            Bar->SetState(Ratio, InAlertLevel, bReloading);
+        }
+    }
+}
+
+void UColdSteelAmmoReadout::SetCurrentLargeMode(bool bLarge)
+{
+    if (bCurrentLargeNumber == bLarge || !Current) return;
+    bCurrentLargeNumber = bLarge;
+    const float S = ColdSteelUI::PixelScale(this);
+    Current->SetFont(ColdSteelUI::NumberFont((bLarge ? 28.f : 22.f) * .75f / S, true));
 }
 
 void UColdSteelAmmoReadout::SetDualVisible(bool Visible)
 {
-    if(LastDualVisible.IsSet()&&LastDualVisible.GetValue()==Visible)return;
-    LastDualVisible=Visible;
-    const auto SectionVisibility=Visible?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed;
-    OffhandSection->SetVisibility(SectionVisibility);HandSeparator->SetVisibility(SectionVisibility);
+    if (LastDualVisible.IsSet() && LastDualVisible.GetValue() == Visible) return;
+    LastDualVisible = Visible;
+    const auto SectionVisibility = Visible ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed;
+    OffhandSection->SetVisibility(SectionVisibility);
+    HandSeparator->SetVisibility(SectionVisibility);
 }
 
-void UColdSteelAmmoReadout::UpdateLayout(float WidthPixels,float BottomPixels)
+void UColdSteelAmmoReadout::UpdateLayout(float WidthPixels, float BottomPixels)
 {
-    const float S=ColdSteelUI::PixelScale(this);
-    if(auto* CanvasSlot=Cast<UCanvasPanelSlot>(Slot))
+    const float S = ColdSteelUI::PixelScale(this);
+    if (auto* CanvasSlot = Cast<UCanvasPanelSlot>(Slot))
     {
-        if(!bSlotAutoSizeSet){CanvasSlot->SetAutoSize(true);bSlotAutoSizeSet=true;}
-        const FVector2D TargetPos(-20.f/S,-BottomPixels/S);
-        if(!LastSlotPosition.Equals(TargetPos,0.05f)){CanvasSlot->SetPosition(TargetPos);LastSlotPosition=TargetPos;}
+        if (!bSlotAutoSizeSet) { CanvasSlot->SetAutoSize(true); bSlotAutoSizeSet = true; }
+        const FVector2D TargetPos(-ColdSteelUI::HUDGap / S, -BottomPixels / S);
+        if (!LastSlotPosition.Equals(TargetPos, 0.05f)) { CanvasSlot->SetPosition(TargetPos); LastSlotPosition = TargetPos; }
     }
-    if(!LayoutBox||(FMath::IsNearlyEqual(LayoutWidth,WidthPixels)&&FMath::IsNearlyEqual(LayoutScale,S)))return;
-    LayoutWidth=WidthPixels;LayoutScale=S;
-    LayoutBox->SetWidthOverride(WidthPixels/S);LayoutBox->SetMinDesiredHeight(124/S);
-    Surface->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::GlassTint,8/S,ColdSteelUI::Border,1/S));
-    Surface->SetPadding(FMargin(14/S,12/S));
-    UTextBlock* Names[]={Weapon,OffhandName};UTextBlock* Details[]={Calibre,OffhandCalibre};
-    UTextBlock* Rounds[]={Current,OffhandAmmo};UTextBlock* Reserves[]={Spare,OffhandSpare};
-    UTextBlock* RoundLabels[]={MagazineLabel,OffhandMagazineLabel};UTextBlock* SpareLabels[]={ReserveLabel,OffhandReserveLabel};
-    USizeBox* Dividers[]={Separator,OffhandSeparator};UHorizontalBox* ValueRows[]={Numbers,OffhandNumbers};
-    for(int32 Index=0;Index<2;++Index)
+    const float TargetBlur = ColdSteelHUDGlass::BlurStrength(false);
+    const bool bBlurChanged = SurfaceBlur && !FMath::IsNearlyEqual(SurfaceBlur->GetBlurStrength(), TargetBlur, 1e-2f);
+    if (!LayoutBox || (FMath::IsNearlyEqual(LayoutWidth, WidthPixels) && FMath::IsNearlyEqual(LayoutScale, S) && !bBlurChanged)) return;
+    LayoutWidth = WidthPixels;
+    LayoutScale = S;
+
+    LayoutBox->SetWidthOverride(WidthPixels / S);
+    LayoutBox->SetMinDesiredHeight(124 / S);
+    if (SurfaceBlur)
     {
-        Names[Index]->SetFont(ColdSteelUI::TextFont(16*.75f/S,true));Names[Index]->SetWrapTextAt(FMath::Max(1.f,WidthPixels-28)/S);
-        Details[Index]->SetFont(ColdSteelUI::TextFont(12*.75f/S));Details[Index]->SetWrapTextAt(FMath::Max(1.f,WidthPixels-28)/S);
-        Cast<UVerticalBoxSlot>(Details[Index]->Slot)->SetPadding(FMargin(0,4/S,0,0));
-        Dividers[Index]->SetHeightOverride(1/S);Cast<UVerticalBoxSlot>(Dividers[Index]->Slot)->SetPadding(FMargin(0,8/S,0,8/S));
-        RoundLabels[Index]->SetFont(ColdSteelUI::TextFont(12*.75f/S));SpareLabels[Index]->SetFont(ColdSteelUI::TextFont(12*.75f/S));
-        Rounds[Index]->SetFont(ColdSteelUI::NumberFont(24*.75f/S,true));
-        Reserves[Index]->SetFont(Index==0&&bReserveStatusText?ColdSteelUI::TextFont(16*.75f/S):ColdSteelUI::NumberFont(24*.75f/S));
-        Cast<UVerticalBoxSlot>(Rounds[Index]->Slot)->SetPadding(FMargin(0,2/S,0,0));
-        Cast<UVerticalBoxSlot>(Reserves[Index]->Slot)->SetPadding(FMargin(0,2/S,0,0));
-        Cast<UHorizontalBoxSlot>(ValueRows[Index]->GetChildAt(0)->Slot)->SetPadding(FMargin(0,0,8/S,0));
-        Cast<UHorizontalBoxSlot>(ValueRows[Index]->GetChildAt(1)->Slot)->SetPadding(FMargin(8/S,0,0,0));
+        SurfaceBlur->SetBlurStrength(ColdSteelHUDGlass::BlurStrength(false));
+        SurfaceBlur->SetBlurRadius(ColdSteelHUDGlass::BlurRadius(false));
+        SurfaceBlur->SetCornerRadius(FVector4(10.f / S));
+        SurfaceBlur->SetLowQualityFallbackBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::GlassFallback, 10.f / S));
     }
-    HandSeparator->SetHeightOverride(1/S);Cast<UVerticalBoxSlot>(HandSeparator->Slot)->SetPadding(FMargin(0,10/S,0,10/S));
-    CooldownLabel->SetFont(ColdSteelUI::TextFont(12*.75f/S));
-    RecoveryLabel->SetFont(ColdSteelUI::TextFont(12*.75f/S));
-    CooldownValue->SetFont(ColdSteelUI::NumberFont(24*.75f/S,true));
-    RecoveryValue->SetFont(bRecoveryStatusText?ColdSteelUI::TextFont(16*.75f/S):ColdSteelUI::NumberFont(24*.75f/S));
-    Cast<UVerticalBoxSlot>(StaffDetails->Slot)->SetPadding(FMargin(0,10/S,0,0));
-    Cast<UVerticalBoxSlot>(CooldownValue->Slot)->SetPadding(FMargin(0,2/S,0,0));
-    Cast<UVerticalBoxSlot>(RecoveryValue->Slot)->SetPadding(FMargin(0,2/S,0,0));
-    Cast<UHorizontalBoxSlot>(StaffDetails->GetChildAt(0)->Slot)->SetPadding(FMargin(0,0,8/S,0));
-    Cast<UHorizontalBoxSlot>(StaffDetails->GetChildAt(1)->Slot)->SetPadding(FMargin(8/S,0,0,0));
+    Surface->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelHUDGlass::SurfaceTint(false), 10.f / S, ColdSteelUI::HUDGlassBorder, 1.f / S));
+    Surface->SetPadding(FMargin(14.f / S, 11.f / S, 14.f / S, 12.f / S));
+
+    if (ModeBadge && ModeBadgeText)
+    {
+        ModeBadge->SetPadding(FMargin(6.f / S, 1.5f / S));
+        const FLinearColor BadgeEdge = LastModeBadgeBorder.A > 0.01f ? LastModeBadgeBorder : ColdSteelUI::HUDGoldRim;
+        ModeBadge->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::HUDChipFill, 4.f / S, BadgeEdge, 1.f / S));
+        ModeBadgeText->SetFont(ColdSteelUI::TextFont(11.f * .75f / S, true));
+        if (auto* BSlot = Cast<UHorizontalBoxSlot>(ModeBadge->Slot)) BSlot->SetPadding(FMargin(8.f / S, 0, 0, 0));
+    }
+
+    UTextBlock* Names[] = { Weapon, OffhandName };
+    UTextBlock* Details[] = { Calibre, OffhandCalibre };
+    UTextBlock* Rounds[] = { Current, OffhandAmmo };
+    UTextBlock* Reserves[] = { Spare, OffhandSpare };
+    UTextBlock* RoundLabels[] = { MagazineLabel, OffhandMagazineLabel };
+    UTextBlock* SpareLabels[] = { ReserveLabel, OffhandReserveLabel };
+    USizeBox* Dividers[] = { Separator, OffhandSeparator };
+    UHorizontalBox* ValueRows[] = { Numbers, OffhandNumbers };
+
+    for (int32 Index = 0; Index < 2; ++Index)
+    {
+        Names[Index]->SetFont(ColdSteelUI::TextFont(16.f * .75f / S, true));
+        Names[Index]->SetWrapTextAt(FMath::Max(1.f, WidthPixels - 28.f) / S);
+        Details[Index]->SetFont(ColdSteelUI::TextFont(12.f * .75f / S));
+        Details[Index]->SetWrapTextAt(FMath::Max(1.f, WidthPixels - 28.f) / S);
+        Cast<UVerticalBoxSlot>(Details[Index]->Slot)->SetPadding(FMargin(0, 3.f / S, 0, 0));
+        Dividers[Index]->SetHeightOverride(7.f / S);
+        Cast<UVerticalBoxSlot>(Dividers[Index]->Slot)->SetPadding(FMargin(0, 5.f / S, 0, 5.f / S));
+        RoundLabels[Index]->SetFont(ColdSteelUI::TextFont(11.5f * .75f / S));
+        SpareLabels[Index]->SetFont(ColdSteelUI::TextFont(11.5f * .75f / S));
+        const float MagPx = Index == 0 ? (bCurrentLargeNumber ? 28.f : 22.f) : 22.f;
+        Rounds[Index]->SetFont(ColdSteelUI::NumberFont(MagPx * .75f / S, true));
+        Reserves[Index]->SetFont(Index == 0 && bReserveStatusText
+            ? ColdSteelUI::TextFont(15.f * .75f / S)
+            : ColdSteelUI::NumberFont(20.f * .75f / S, true));
+        if (Index == 0 && CapacityText)
+        {
+            CapacityText->SetFont(ColdSteelUI::NumberFont(13.f * .75f / S, true));
+            if (auto* CapSlot = Cast<UHorizontalBoxSlot>(CapacityText->Slot))
+                CapSlot->SetPadding(FMargin(5.f / S, 0, 0, 3.f / S));
+        }
+        if (auto* MagRowSlot = Index == 0 && Rounds[0]->GetParent() ? Cast<UVerticalBoxSlot>(Rounds[0]->GetParent()->Slot) : Cast<UVerticalBoxSlot>(Rounds[Index]->Slot))
+            MagRowSlot->SetPadding(FMargin(0, 2.f / S, 0, 0));
+        Cast<UVerticalBoxSlot>(Reserves[Index]->Slot)->SetPadding(FMargin(0, 3.f / S, 0, 0));
+        Cast<UHorizontalBoxSlot>(ValueRows[Index]->GetChildAt(0)->Slot)->SetPadding(FMargin(0, 0, 8.f / S, 0));
+        Cast<UHorizontalBoxSlot>(ValueRows[Index]->GetChildAt(1)->Slot)->SetPadding(FMargin(8.f / S, 0, 0, 0));
+    }
+    if (AmmoBarSize)
+    {
+        AmmoBarSize->SetHeightOverride(4.f / S);
+        if (auto* BarSlot = Cast<UVerticalBoxSlot>(AmmoBarSize->Slot))
+            BarSlot->SetPadding(FMargin(0, 7.f / S, 0, 0));
+    }
+    HandSeparator->SetHeightOverride(7.f / S);
+    Cast<UVerticalBoxSlot>(HandSeparator->Slot)->SetPadding(FMargin(0, 7.f / S, 0, 7.f / S));
+    CooldownLabel->SetFont(ColdSteelUI::TextFont(12.f * .75f / S));
+    RecoveryLabel->SetFont(ColdSteelUI::TextFont(12.f * .75f / S));
+    CooldownValue->SetFont(ColdSteelUI::NumberFont(22.f * .75f / S, true));
+    RecoveryValue->SetFont(bRecoveryStatusText ? ColdSteelUI::TextFont(15.f * .75f / S) : ColdSteelUI::NumberFont(20.f * .75f / S, true));
+    Cast<UVerticalBoxSlot>(StaffDetails->Slot)->SetPadding(FMargin(0, 10.f / S, 0, 0));
+    Cast<UVerticalBoxSlot>(CooldownValue->Slot)->SetPadding(FMargin(0, 2.f / S, 0, 0));
+    Cast<UVerticalBoxSlot>(RecoveryValue->Slot)->SetPadding(FMargin(0, 2.f / S, 0, 0));
+    Cast<UHorizontalBoxSlot>(StaffDetails->GetChildAt(0)->Slot)->SetPadding(FMargin(0, 0, 8.f / S, 0));
+    Cast<UHorizontalBoxSlot>(StaffDetails->GetChildAt(1)->Slot)->SetPadding(FMargin(8.f / S, 0, 0, 0));
     UpdateStaffMagicLayout(S);
-    FocusEffects->SetFont(ColdSteelUI::TextFont(12*.75f/S));
-    Cast<UVerticalBoxSlot>(FocusEffects->Slot)->SetPadding(FMargin(0,6/S,0,0));
+    FocusEffects->SetFont(ColdSteelUI::TextFont(12.f * .75f / S));
+    Cast<UVerticalBoxSlot>(FocusEffects->Slot)->SetPadding(FMargin(0, 6.f / S, 0, 0));
 }
 
-void UColdSteelAmmoReadout::Present(const FString& Name,const FString& Ammo,int32 Magazine,int32 Reserve,int32 Capacity,bool Reloading,bool Equipped)
+void UColdSteelAmmoReadout::Present(const FString& Name, const FString& Ammo, int32 Magazine, int32 Reserve, int32 Capacity, bool Reloading, bool Equipped)
 {
-    SetReserveStatusText(false);SetTextIfChanged(ReserveLabel,TEXT("备弹"));
-    const int32 M=FMath::Max(0,Magazine),R=FMath::Max(0,Reserve),C=FMath::Max(1,Capacity);
-    const bool Low=M>0&&M<=FMath::Max(1,FMath::CeilToInt(C*.2f));
-    const FLinearColor Color=!Equipped?ColdSteelUI::TextTertiary:Reloading?ColdSteelUI::Accent:M==0?ColdSteelUI::Danger:Low?ColdSteelUI::Warning:ColdSteelUI::TextPrimary;
-    SetTextIfChanged(Weapon,Equipped?Name:TEXT("未装备武器"));SetTextIfChanged(Calibre,Equipped?Ammo:TEXT(""));
-    // Never abbreviate reserves: displayed values remain exact, including large stacks.
-    SetTextIfChanged(Current,Equipped?FString::Printf(TEXT("%02d"),M):TEXT("--"));SetColorIfChanged(Current,Color);
-    SetTextIfChanged(Spare,Equipped?FString::FromInt(R):TEXT("--"));SetColorIfChanged(Spare,Equipped&&R==0?ColdSteelUI::Warning:ColdSteelUI::TextSecondary);
+    SetReserveStatusText(false);
+    SetCurrentLargeMode(true);
+    SetTextIfChanged(ReserveLabel, TEXT("备弹"));
+    const int32 M = FMath::Max(0, Magazine), R = FMath::Max(0, Reserve), C = FMath::Max(1, Capacity);
+    const bool Low = M > 0 && M <= FMath::Max(1, FMath::CeilToInt(C * .2f));
+    const uint8 Level = !Equipped ? 0u : Reloading ? 0u : M == 0 ? 2u : Low ? 1u : 0u;
+    const FLinearColor Color = !Equipped ? ColdSteelUI::TextTertiary : Reloading ? ColdSteelUI::Accent : M == 0 ? ColdSteelUI::Danger : Low ? ColdSteelUI::Warning : ColdSteelUI::TextPrimary;
+    SetTextIfChanged(Weapon, Equipped ? Name : TEXT("未装备武器"));
+    SetTextIfChanged(Calibre, Equipped ? Ammo : TEXT(""));
+    // Never abbreviate reserves; keep Current strictly "%02d" so audit fixtures remain compatible.
+    SetTextIfChanged(Current, Equipped ? FString::Printf(TEXT("%02d"), M) : TEXT("--"));
+    SetColorIfChanged(Current, Color);
+    SetCapacityReadout(Equipped && Capacity > 0 ? FString::Printf(TEXT("/ %d"), C) : FString());
+    SetTextIfChanged(Spare, Equipped ? FString::FromInt(R) : TEXT("--"));
+    SetColorIfChanged(Spare, Equipped && R == 0 ? ColdSteelUI::Warning : ColdSteelUI::TextSecondary);
+    SetAmmoProgress(Equipped && Capacity > 0, float(M) / float(C), Level, Reloading);
+    if (!Equipped)
+    {
+        SetModeBadge(FString(), ColdSteelUI::HUDGoldLight, ColdSteelUI::HUDGoldRim);
+    }
+    else if (Reloading)
+    {
+        SetModeBadge(TEXT("换弹中"), ColdSteelUI::HUDGoldLight, ColdSteelUI::HUDGold);
+    }
+    else if (M == 0)
+    {
+        SetModeBadge(TEXT("弹匣空"), ColdSteelUI::Danger, FLinearColor::FromSRGBColor(FColor(255, 129, 147, 165)));
+    }
+    else if (Low)
+    {
+        SetModeBadge(TEXT("低弹量"), ColdSteelUI::Warning, FLinearColor::FromSRGBColor(FColor(240, 190, 113, 165)));
+    }
+    else
+    {
+        SetModeBadge(FString(), ColdSteelUI::HUDGoldLight, ColdSteelUI::HUDGoldRim);
+    }
 }
 
 void UColdSteelAmmoReadout::SetReserveStatusText(bool Enabled)
 {
-    if(bReserveStatusText==Enabled)return;
-    bReserveStatusText=Enabled;
-    const float S=ColdSteelUI::PixelScale(this);
-    Spare->SetFont(Enabled?ColdSteelUI::TextFont(16*.75f/S):ColdSteelUI::NumberFont(24*.75f/S));
+    if (bReserveStatusText == Enabled) return;
+    bReserveStatusText = Enabled;
+    const float S = ColdSteelUI::PixelScale(this);
+    Spare->SetFont(Enabled ? ColdSteelUI::TextFont(15.f * .75f / S) : ColdSteelUI::NumberFont(20.f * .75f / S, true));
 }
 
-void UColdSteelAmmoReadout::PresentDual(const UPistolDualWieldComponent& Dual,const UColdSteelStatusModel& Model,bool InfiniteReserve)
+void UColdSteelAmmoReadout::PresentDual(const UPistolDualWieldComponent& Dual, const UColdSteelStatusModel& Model, bool InfiniteReserve)
 {
     SetReserveStatusText(false);
-    UTextBlock* Names[]={Weapon,OffhandName};UTextBlock* Details[]={Calibre,OffhandCalibre};
-    UTextBlock* Rounds[]={Current,OffhandAmmo};UTextBlock* Reserves[]={Spare,OffhandSpare};
-    UTextBlock* RoundLabels[]={MagazineLabel,OffhandMagazineLabel};UTextBlock* SpareLabels[]={ReserveLabel,OffhandReserveLabel};
-    for(int32 Index=0;Index<2;++Index)
+    SetCurrentLargeMode(false);
+    SetCapacityReadout(FString());
+    UTextBlock* Names[] = { Weapon, OffhandName };
+    UTextBlock* Details[] = { Calibre, OffhandCalibre };
+    UTextBlock* Rounds[] = { Current, OffhandAmmo };
+    UTextBlock* Reserves[] = { Spare, OffhandSpare };
+    UTextBlock* RoundLabels[] = { MagazineLabel, OffhandMagazineLabel };
+    UTextBlock* SpareLabels[] = { ReserveLabel, OffhandReserveLabel };
+    uint8 WorstAlert = 0;
+    float MainRatio = 1.f;
+    bool bMainReload = false;
+    for (int32 Index = 0; Index < 2; ++Index)
     {
-        const auto& Hand=Dual.Hand(Index);
-        const bool Unlimited=Dual.InfiniteReserve(Index);
-        const int32 Count=FMath::Max(0,Hand.Rounds),Capacity=FMath::Max(1,Hand.Stats.Capacity),Reserve=FMath::Max(0,Dual.Reserve(Index));
-        const bool Low=Count>0&&Count<=FMath::Max(1,FMath::CeilToInt(Capacity*.2f));
-        SetTextIfChanged(Names[Index],FString(Index==0?TEXT("主手 · "):TEXT("副手 · "))+ColdSteelInventory::Text(Hand.Item,TEXT("name")));
-        FString Detail=FString(Index==0?TEXT("左键 · "):TEXT("右键 · "))+Model.AmmoLabel(Model.AmmoDefinitionFor(Hand.Item));
-        if(Hand.SelectableAutomatic)Detail+=TEXT("\n")+FullAutoTrigger::Hint(Hand.Automatic,Index);
-        if(!Hand.PendingAmmoType.IsEmpty())if(const auto* Target=Model.AmmoType(Hand.PendingAmmoType))Detail+=TEXT(" → ")+Target->Name;
-        if(Hand.Reloading)Detail+=TEXT(" · 换弹中");
-        SetTextIfChanged(Details[Index],Detail);
-        SetColorIfChanged(Details[Index],ColdSteelUI::TextSecondary);
-        SetTextIfChanged(RoundLabels[Index],TEXT("弹匣"));SetTextIfChanged(SpareLabels[Index],TEXT("备弹"));
-        SetTextIfChanged(Rounds[Index],FString::Printf(TEXT("%02d / %d"),Count,Capacity));
-        SetColorIfChanged(Rounds[Index],Hand.Reloading?ColdSteelUI::Accent:Count==0?ColdSteelUI::Danger:Low?ColdSteelUI::Warning:ColdSteelUI::TextPrimary);
-        SetTextIfChanged(Reserves[Index],Unlimited?TEXT("∞"):FString::Printf(TEXT("%lld"),Model.PouchCount(Model.AmmoDefinitionFor(Hand.Item))));
-        SetColorIfChanged(Reserves[Index],!Unlimited&&Reserve==0?ColdSteelUI::Warning:ColdSteelUI::TextSecondary);
+        const auto& Hand = Dual.Hand(Index);
+        const bool Unlimited = Dual.InfiniteReserve(Index);
+        const int32 Count = FMath::Max(0, Hand.Rounds), Capacity = FMath::Max(1, Hand.Stats.Capacity), Reserve = FMath::Max(0, Dual.Reserve(Index));
+        const bool Low = Count > 0 && Count <= FMath::Max(1, FMath::CeilToInt(Capacity * .2f));
+        const uint8 HandAlert = Hand.Reloading ? 0u : Count == 0 ? 2u : Low ? 1u : 0u;
+        WorstAlert = FMath::Max(WorstAlert, HandAlert);
+        if (Index == 0) { MainRatio = float(Count) / float(Capacity); bMainReload = Hand.Reloading; }
+        SetTextIfChanged(Names[Index], FString(Index == 0 ? TEXT("主手 · ") : TEXT("副手 · ")) + ColdSteelInventory::Text(Hand.Item, TEXT("name")));
+        FString Detail = FString(Index == 0 ? TEXT("左键 · ") : TEXT("右键 · ")) + Model.AmmoLabel(Model.AmmoDefinitionFor(Hand.Item));
+        if (Hand.SelectableAutomatic) Detail += TEXT("\n") + FullAutoTrigger::Hint(Hand.Automatic, Index);
+        if (!Hand.PendingAmmoType.IsEmpty()) if (const auto* Target = Model.AmmoType(Hand.PendingAmmoType)) Detail += TEXT(" → ") + Target->Name;
+        if (Hand.Reloading) Detail += TEXT(" · 换弹中");
+        SetTextIfChanged(Details[Index], Detail);
+        SetColorIfChanged(Details[Index], ColdSteelUI::TextSecondary);
+        SetTextIfChanged(RoundLabels[Index], TEXT("弹匣"));
+        SetTextIfChanged(SpareLabels[Index], TEXT("备弹"));
+        SetTextIfChanged(Rounds[Index], FString::Printf(TEXT("%02d / %d"), Count, Capacity));
+        SetColorIfChanged(Rounds[Index], Hand.Reloading ? ColdSteelUI::Accent : Count == 0 ? ColdSteelUI::Danger : Low ? ColdSteelUI::Warning : ColdSteelUI::TextPrimary);
+        SetTextIfChanged(Reserves[Index], Unlimited ? TEXT("∞") : FString::Printf(TEXT("%lld"), Model.PouchCount(Model.AmmoDefinitionFor(Hand.Item))));
+        SetColorIfChanged(Reserves[Index], !Unlimited && Reserve == 0 ? ColdSteelUI::Warning : ColdSteelUI::TextSecondary);
     }
+    SetAmmoProgress(true, MainRatio, WorstAlert, bMainReload);
+    SetModeBadge(TEXT("双持"), ColdSteelUI::HUDGoldLight, ColdSteelUI::HUDGoldRim);
 }
 
-void UColdSteelAmmoReadout::PresentStaffPistol(const FColdSteelItem& Staff,const UPistolDualWieldComponent& Dual,const UColdSteelStatusModel& Model)
+void UColdSteelAmmoReadout::PresentStaffPistol(const FColdSteelItem& Staff, const UPistolDualWieldComponent& Dual, const UColdSteelStatusModel& Model)
 {
-    PresentStaff(Staff,Model,Model.RuntimePawn(),true);SetDualVisible(true);
-    PresentOffhandPistol(Dual,Model);
+    PresentStaff(Staff, Model, Model.RuntimePawn(), true);
+    SetDualVisible(true);
+    PresentOffhandPistol(Dual, Model);
 }
 
-void UColdSteelAmmoReadout::PresentOffhandPistol(const UPistolDualWieldComponent& Dual,const UColdSteelStatusModel& Model)
+void UColdSteelAmmoReadout::PresentOffhandPistol(const UPistolDualWieldComponent& Dual, const UColdSteelStatusModel& Model)
 {
-    const auto& Hand=Dual.Hand(1);
-    SetTextIfChanged(OffhandName,FString(TEXT("副手 · "))+ColdSteelInventory::Text(Hand.Item,TEXT("name")));
-    FString Detail=TEXT("右键 · ")+Model.AmmoLabel(Model.AmmoDefinitionFor(Hand.Item));
-    if(Hand.SelectableAutomatic)Detail+=TEXT("\n")+FullAutoTrigger::Hint(Hand.Automatic,1);
-    if(!Hand.PendingAmmoType.IsEmpty())if(const auto* Target=Model.AmmoType(Hand.PendingAmmoType))Detail+=TEXT(" → ")+Target->Name;
-    if(Hand.Reloading)Detail+=TEXT(" · 换弹中");
-    else if(Dual.IsMeleePairBlocked())Detail+=Hand.ReloadQueued?TEXT(" · 避让中，待换弹"):TEXT(" · 避让中");
-    SetTextIfChanged(OffhandCalibre,Detail);
-    SetColorIfChanged(OffhandCalibre,ColdSteelUI::TextSecondary);
-    SetTextIfChanged(OffhandMagazineLabel,TEXT("弹匣"));
-    SetTextIfChanged(OffhandReserveLabel,TEXT("备弹"));
-    const bool Unlimited=Dual.InfiniteReserve(1);
-    const int32 Count=FMath::Max(0,Hand.Rounds),Capacity=FMath::Max(1,Hand.Stats.Capacity),Reserve=FMath::Max(0,Dual.Reserve(1));
-    const bool Low=Count>0&&Count<=FMath::Max(1,FMath::CeilToInt(Capacity*.2f));
-    SetTextIfChanged(OffhandAmmo,FString::Printf(TEXT("%02d / %d"),Count,Capacity));
-    SetColorIfChanged(OffhandAmmo,Hand.Reloading?ColdSteelUI::Accent:Count==0?ColdSteelUI::Danger:Low?ColdSteelUI::Warning:ColdSteelUI::TextPrimary);
-    SetTextIfChanged(OffhandSpare,Unlimited?TEXT("∞"):FString::FromInt(Reserve));
-    SetColorIfChanged(OffhandSpare,!Unlimited&&Reserve==0?ColdSteelUI::Warning:ColdSteelUI::TextSecondary);
+    const auto& Hand = Dual.Hand(1);
+    SetTextIfChanged(OffhandName, FString(TEXT("副手 · ")) + ColdSteelInventory::Text(Hand.Item, TEXT("name")));
+    FString Detail = TEXT("右键 · ") + Model.AmmoLabel(Model.AmmoDefinitionFor(Hand.Item));
+    if (Hand.SelectableAutomatic) Detail += TEXT("\n") + FullAutoTrigger::Hint(Hand.Automatic, 1);
+    if (!Hand.PendingAmmoType.IsEmpty()) if (const auto* Target = Model.AmmoType(Hand.PendingAmmoType)) Detail += TEXT(" → ") + Target->Name;
+    if (Hand.Reloading) Detail += TEXT(" · 换弹中");
+    else if (Dual.IsMeleePairBlocked()) Detail += Hand.ReloadQueued ? TEXT(" · 避让中，待换弹") : TEXT(" · 避让中");
+    SetTextIfChanged(OffhandCalibre, Detail);
+    SetColorIfChanged(OffhandCalibre, ColdSteelUI::TextSecondary);
+    SetTextIfChanged(OffhandMagazineLabel, TEXT("弹匣"));
+    SetTextIfChanged(OffhandReserveLabel, TEXT("备弹"));
+    const bool Unlimited = Dual.InfiniteReserve(1);
+    const int32 Count = FMath::Max(0, Hand.Rounds), Capacity = FMath::Max(1, Hand.Stats.Capacity), Reserve = FMath::Max(0, Dual.Reserve(1));
+    const bool Low = Count > 0 && Count <= FMath::Max(1, FMath::CeilToInt(Capacity * .2f));
+    const uint8 OffhandAlert = Hand.Reloading ? 0u : Count == 0 ? 2u : Low ? 1u : 0u;
+    AlertLevel = FMath::Max(AlertLevel, OffhandAlert);
+    SetTextIfChanged(OffhandAmmo, FString::Printf(TEXT("%02d / %d"), Count, Capacity));
+    SetColorIfChanged(OffhandAmmo, Hand.Reloading ? ColdSteelUI::Accent : Count == 0 ? ColdSteelUI::Danger : Low ? ColdSteelUI::Warning : ColdSteelUI::TextPrimary);
+    SetTextIfChanged(OffhandSpare, Unlimited ? TEXT("∞") : FString::FromInt(Reserve));
+    SetColorIfChanged(OffhandSpare, !Unlimited && Reserve == 0 ? ColdSteelUI::Warning : ColdSteelUI::TextSecondary);
 }
 
-void UColdSteelAmmoReadout::PresentMelee(const FColdSteelItem& Item,const UColdSteelStatusModel& Model,const AFPSGAMECharacter* Character)
+void UColdSteelAmmoReadout::PresentMelee(const FColdSteelItem& Item, const UColdSteelStatusModel& Model, const AFPSGAMECharacter* Character)
 {
-    const auto Readout=Model.MeleeStaminaReadout(Character);
-    SetTextIfChanged(Weapon,ColdSteelInventory::Text(Item,TEXT("name")));
-    SetTextIfChanged(Calibre,PojunGrip::Installed(Item)?TEXT("破军长柄 · 双手锤式挥击"):ColdSteelInventory::IsTwoHandedBlunt(Item)?TEXT("双手钝器 · 左键挥击"):
-        ColdSteelInventory::IsOneHandedMelee(Item)?TEXT("单手近战 · 左键挥砍"):TEXT("双手近战 · 左键挥砍"));
-    SetTextIfChanged(MagazineLabel,TEXT("可普通攻击次数"));SetTextIfChanged(ReserveLabel,TEXT("体力回满时间"));
-    SetTextIfChanged(Current,Readout.bUnlimitedAttacks?TEXT("∞"):FString::FromInt(Readout.AvailableAttacks));
-    SetColorIfChanged(Current,Readout.bUnlimitedAttacks?ColdSteelUI::TextPrimary:Readout.AvailableAttacks==0?ColdSteelUI::Danger:Readout.AvailableAttacks==1?ColdSteelUI::Warning:ColdSteelUI::TextPrimary);
-    SetReserveStatusText(Readout.bRecoveryPaused||Readout.bRecoveryDisabled);
-    if(Readout.bRecoveryDisabled)SetTextIfChanged(Spare,TEXT("不恢复"));
-    else if(Readout.bRecoveryPaused)SetTextIfChanged(Spare,TEXT("暂停恢复"));
-    else SetTextIfChanged(Spare,FString::Printf(TEXT("%.1f s"),FMath::CeilToDouble(double(Readout.FullRecoverySeconds)*10.)/10.));
-    SetColorIfChanged(Spare,Readout.bRecoveryDisabled?ColdSteelUI::Warning:ColdSteelUI::TextSecondary);
+    const auto Readout = Model.MeleeStaminaReadout(Character);
+    SetCurrentLargeMode(true);
+    SetCapacityReadout(FString());
+    SetAmmoProgress(false, 1.f, Readout.bUnlimitedAttacks ? 0u : Readout.AvailableAttacks == 0 ? 2u : Readout.AvailableAttacks == 1 ? 1u : 0u);
+    SetModeBadge(TEXT("近战"), ColdSteelUI::HUDGoldLight, ColdSteelUI::HUDGoldRim);
+    SetTextIfChanged(Weapon, ColdSteelInventory::Text(Item, TEXT("name")));
+    SetTextIfChanged(Calibre, PojunGrip::Installed(Item) ? TEXT("破军长柄 · 双手锤式挥击") : ColdSteelInventory::IsTwoHandedBlunt(Item) ? TEXT("双手钝器 · 左键挥击") :
+        ColdSteelInventory::IsOneHandedMelee(Item) ? TEXT("单手近战 · 左键挥砍") : TEXT("双手近战 · 左键挥砍"));
+    SetTextIfChanged(MagazineLabel, TEXT("可普通攻击次数"));
+    SetTextIfChanged(ReserveLabel, TEXT("体力回满时间"));
+    SetTextIfChanged(Current, Readout.bUnlimitedAttacks ? TEXT("∞") : FString::FromInt(Readout.AvailableAttacks));
+    SetColorIfChanged(Current, Readout.bUnlimitedAttacks ? ColdSteelUI::TextPrimary : Readout.AvailableAttacks == 0 ? ColdSteelUI::Danger : Readout.AvailableAttacks == 1 ? ColdSteelUI::Warning : ColdSteelUI::TextPrimary);
+    SetReserveStatusText(Readout.bRecoveryPaused || Readout.bRecoveryDisabled);
+    if (Readout.bRecoveryDisabled) SetTextIfChanged(Spare, TEXT("不恢复"));
+    else if (Readout.bRecoveryPaused) SetTextIfChanged(Spare, TEXT("暂停恢复"));
+    else SetTextIfChanged(Spare, FString::Printf(TEXT("%.1f s"), FMath::CeilToDouble(double(Readout.FullRecoverySeconds) * 10.) / 10.));
+    SetColorIfChanged(Spare, Readout.bRecoveryDisabled ? ColdSteelUI::Warning : ColdSteelUI::TextSecondary);
     SetDualVisible(false);
 }
 
-void UColdSteelAmmoReadout::Refresh(const AFPSGAMECharacter* Character,const UColdSteelStatusModel* Model,bool MenuOpen)
+void UColdSteelAmmoReadout::Refresh(const AFPSGAMECharacter* Character, const UColdSteelStatusModel* Model, bool MenuOpen)
 {
-    if(!Current)return;
-    const ESlateVisibility RootVis=MenuOpen?ESlateVisibility::Collapsed:ESlateVisibility::HitTestInvisible;
-    if(GetVisibility()!=RootVis)SetVisibility(RootVis);
-    const auto* Item=Model?Model->ActiveFirearm():nullptr;
-    const auto* ActiveTool=Model?Model->ActiveProductionTool():nullptr;
-    const bool StaffEquipped=Item&&Model&&!ActiveTool&&ColdSteelInventory::Text(*Item,TEXT("weaponType"))==TEXT("staff");
+    if (!Current) return;
+    const ESlateVisibility RootVis = MenuOpen ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible;
+    if (GetVisibility() != RootVis) SetVisibility(RootVis);
+    const auto* Item = Model ? Model->ActiveFirearm() : nullptr;
+    const auto* ActiveTool = Model ? Model->ActiveProductionTool() : nullptr;
+    const bool StaffEquipped = Item && Model && !ActiveTool && ColdSteelInventory::Text(*Item, TEXT("weaponType")) == TEXT("staff");
     SetStaffVisible(StaffEquipped);
-    const auto* Book=StaffEquipped?Model->ActiveSpellbook():nullptr;
-    const ESlateVisibility FocusVis=Book?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed;
-    if(FocusEffects&&FocusEffects->GetVisibility()!=FocusVis)FocusEffects->SetVisibility(FocusVis);
-    if(StaffEquipped)
+    const auto* Book = StaffEquipped ? Model->ActiveSpellbook() : nullptr;
+    const ESlateVisibility FocusVis = Book ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed;
+    if (FocusEffects && FocusEffects->GetVisibility() != FocusVis) FocusEffects->SetVisibility(FocusVis);
+    if (StaffEquipped)
     {
-        const auto* StaffOffhand=Character?Character->DualPistols.Get():nullptr;
-        if(StaffOffhand&&StaffOffhand->IsOffhandOnly())PresentStaffPistol(*Item,*StaffOffhand,*Model);
+        const auto* StaffOffhand = Character ? Character->DualPistols.Get() : nullptr;
+        if (StaffOffhand && StaffOffhand->IsOffhandOnly()) PresentStaffPistol(*Item, *StaffOffhand, *Model);
         else
         {
-            PresentStaff(*Item,*Model,Character,Book!=nullptr);SetDualVisible(Book!=nullptr);
-            if(Book)PresentSpellbook(*Book,*Model,Character);
+            PresentStaff(*Item, *Model, Character, Book != nullptr);
+            SetDualVisible(Book != nullptr);
+            if (Book) PresentSpellbook(*Book, *Model, Character);
         }
         return;
     }
-    if(Character)
+    if (Character)
     {
-        const int32 CompCount=Character->GetComponents().Num();
-        if(CachedPawn.Get()!=Character||CachedPawnComponents!=CompCount)
+        const int32 CompCount = Character->GetComponents().Num();
+        if (CachedPawn.Get() != Character || CachedPawnComponents != CompCount)
         {
-            CachedPawn=Character;
-            CachedPawnComponents=CompCount;
-            CachedBow=Character->FindComponentByClass<UBowWeaponComponent>();
-            CachedTorch=Character->FindComponentByClass<UWoodenTorchComponent>();
+            CachedPawn = Character;
+            CachedPawnComponents = CompCount;
+            CachedBow = Character->FindComponentByClass<UBowWeaponComponent>();
+            CachedTorch = Character->FindComponentByClass<UWoodenTorchComponent>();
         }
     }
-    const auto* Bow=Character?CachedBow.Get():nullptr;
-    if(Item&&Model&&Bow&&Bow->IsEquipped()&&!ActiveTool&&ColdSteelInventory::IsBow(*Item))
+    const auto* Bow = Character ? CachedBow.Get() : nullptr;
+    if (Item && Model && Bow && Bow->IsEquipped() && !ActiveTool && ColdSteelInventory::IsBow(*Item))
     {
-        SetReserveStatusText(false);SetDualVisible(false);
-        SetTextIfChanged(Weapon,ColdSteelInventory::Text(*Item,TEXT("name")));
-        SetTextIfChanged(Calibre,Model->AmmoLabel(Bow->ArrowDefinition())+(Bow->HasArrowNocked()?TEXT(" · 已搭箭"):TEXT(" · 未搭箭")));
-        SetTextIfChanged(MagazineLabel,TEXT("拉距"));SetTextIfChanged(ReserveLabel,TEXT("箭袋"));
-        // Do not round a sub-threshold draw up to the 50% firing gate.
-        SetTextIfChanged(Current,FString::Printf(TEXT("%d%%"),FMath::FloorToInt(Bow->DrawFraction()*100.f)));
-        const bool Infinite=Character->HasInfiniteReserveAmmoFor(Bow->ArrowDefinition());
-        SetTextIfChanged(Spare,Infinite?TEXT("∞"):FString::Printf(TEXT("%lld"),Model->PouchCount(Bow->ArrowDefinition())));
-        SetColorIfChanged(Current,Bow->IsDrawing()?ColdSteelUI::Accent:ColdSteelUI::TextPrimary);
-        SetColorIfChanged(Spare,!Infinite&&Bow->ArrowsInPouch()==0?ColdSteelUI::Warning:ColdSteelUI::TextSecondary);
+        SetReserveStatusText(false);
+        SetDualVisible(false);
+        SetCurrentLargeMode(true);
+        SetCapacityReadout(FString());
+        SetTextIfChanged(Weapon, ColdSteelInventory::Text(*Item, TEXT("name")));
+        SetTextIfChanged(Calibre, Model->AmmoLabel(Bow->ArrowDefinition()));
+        SetTextIfChanged(MagazineLabel, TEXT("拉距"));
+        SetTextIfChanged(ReserveLabel, TEXT("箭袋"));
+        const float DrawFrac = FMath::Clamp(Bow->DrawFraction(), 0.f, 1.f);
+        SetTextIfChanged(Current, FString::Printf(TEXT("%d%%"), FMath::FloorToInt(DrawFrac * 100.f)));
+        const bool Infinite = Character->HasInfiniteReserveAmmoFor(Bow->ArrowDefinition());
+        SetTextIfChanged(Spare, Infinite ? TEXT("∞") : FString::Printf(TEXT("%lld"), Model->PouchCount(Bow->ArrowDefinition())));
+        SetColorIfChanged(Current, Bow->IsDrawing() ? ColdSteelUI::HUDGoldLight : ColdSteelUI::TextPrimary);
+        SetColorIfChanged(Spare, !Infinite && Bow->ArrowsInPouch() == 0 ? ColdSteelUI::Warning : ColdSteelUI::TextSecondary);
+        SetAmmoProgress(true, DrawFrac, !Infinite && Bow->ArrowsInPouch() == 0 ? 1u : 0u, false);
+        SetModeBadge(Bow->HasArrowNocked() ? TEXT("已搭箭") : TEXT("未搭箭"),
+            Bow->HasArrowNocked() ? ColdSteelUI::HUDGoldLight : ColdSteelUI::TextSecondary,
+            Bow->HasArrowNocked() ? ColdSteelUI::HUDGoldRim : ColdSteelUI::HUDGlassBorder);
         return;
     }
-    if(Model&&!ActiveTool)
+    if (Model && !ActiveTool)
     {
-        const auto* LeftOnly=!Item&&Character?CachedTorch.Get():nullptr;
-        if((Item&&ColdSteelInventory::IsWoodenTorch(*Item))||(LeftOnly&&LeftOnly->HoldsLeft()))
+        const auto* LeftOnly = !Item && Character ? CachedTorch.Get() : nullptr;
+        if ((Item && ColdSteelInventory::IsWoodenTorch(*Item)) || (LeftOnly && LeftOnly->HoldsLeft()))
         {
-            SetTextIfChanged(Weapon,TEXT("火把"));SetTextIfChanged(Calibre,TEXT("照明"));
-            for(auto* Block:{MagazineLabel.Get(),ReserveLabel.Get(),Current.Get(),Spare.Get()})SetTextIfChanged(Block,FString());
-            const auto* Dual=Character?Character->DualPistols.Get():nullptr;
-            SetDualVisible(Dual&&Dual->IsMeleePair());
-            if(Dual&&Dual->IsMeleePair())PresentOffhandPistol(*Dual,*Model);
+            SetCapacityReadout(FString());
+            SetAmmoProgress(false, 0.f, 0u);
+            SetModeBadge(TEXT("照明"), ColdSteelUI::Warning, FLinearColor::FromSRGBColor(FColor(240, 190, 113, 140)));
+            SetTextIfChanged(Weapon, TEXT("火把"));
+            SetTextIfChanged(Calibre, TEXT("手持火源 · 可副手配枪"));
+            for (auto* Block : { MagazineLabel.Get(), ReserveLabel.Get(), Current.Get(), Spare.Get() }) SetTextIfChanged(Block, FString());
+            const auto* Dual = Character ? Character->DualPistols.Get() : nullptr;
+            SetDualVisible(Dual && Dual->IsMeleePair());
+            if (Dual && Dual->IsMeleePair()) PresentOffhandPistol(*Dual, *Model);
             return;
         }
     }
-    // Blunt weapons share the tool motion executor but still use melee stamina.
-    // A backpack tool override must not expose the stowed main-hand readout.
-    if(Item&&Model&&(!ActiveTool||ActiveTool==Item)&&
-        (ColdSteelInventory::IsTwoHandedSword(*Item)||ColdSteelInventory::IsTwoHandedBlunt(*Item)||
+    if (Item && Model && (!ActiveTool || ActiveTool == Item) &&
+        (ColdSteelInventory::IsTwoHandedSword(*Item) || ColdSteelInventory::IsTwoHandedBlunt(*Item) ||
             ColdSteelInventory::IsOneHandedMelee(*Item)))
     {
-        PresentMelee(*Item,*Model,Character);
-        if(const auto* Offhand=Character?Character->DualPistols.Get():nullptr;Offhand&&Offhand->IsMeleePair())
+        PresentMelee(*Item, *Model, Character);
+        if (const auto* Offhand = Character ? Character->DualPistols.Get() : nullptr; Offhand && Offhand->IsMeleePair())
         {
-            SetDualVisible(true);PresentOffhandPistol(*Offhand,*Model);
+            SetDualVisible(true);
+            PresentOffhandPistol(*Offhand, *Model);
         }
         return;
     }
-    const auto* Dual=Character?Character->DualPistols.Get():nullptr;
-    const bool Akimbo=Dual&&Dual->IsPair()&&Model;
+    const auto* Dual = Character ? Character->DualPistols.Get() : nullptr;
+    const bool Akimbo = Dual && Dual->IsPair() && Model;
     SetDualVisible(Akimbo);
-    if(Akimbo)PresentDual(*Dual,*Model,Character->HasInfiniteReserveAmmo());
+    if (Akimbo)
+    {
+        PresentDual(*Dual, *Model, Character->HasInfiniteReserveAmmo());
+    }
     else
     {
-        FString AmmoName=Model?Model->AmmoLabel(Model->AmmoDefinition()):FString();
-        if(Character)
+        FString AmmoName = Model ? Model->AmmoLabel(Model->AmmoDefinition()) : FString();
+        FString FireModeHint;
+        if (Character)
         {
-            const FString BipodHint=Character->GetBipodDeploymentHint();
-            const FString FireModeHint=Character->GetFireModeHint();
-            if(!FireModeHint.IsEmpty())AmmoName+=TEXT("\n")+FireModeHint;
-            if(!BipodHint.IsEmpty())AmmoName+=TEXT("\n")+BipodHint;
+            const FString BipodHint = Character->GetBipodDeploymentHint();
+            FireModeHint = Character->GetFireModeHint();
+            if (!BipodHint.IsEmpty()) AmmoName += TEXT("\n") + BipodHint;
         }
-        if(Character&&Model&&!Character->GetPendingAmmoType().IsEmpty())if(const auto* Target=Model->AmmoType(Character->GetPendingAmmoType()))AmmoName+=TEXT(" → ")+Target->Name+TEXT(" · 换弹中");
-        Present(Item?ColdSteelInventory::Text(*Item,TEXT("name")):TEXT(""),AmmoName,Character?Character->GetMagazineAmmo():0,Character?Character->GetReserveAmmo():0,Character?Character->GetMagazineCapacity():0,Character&&Character->IsReloading(),Character&&Character->HasInventoryWeapon()&&Item);
-        SetTextIfChanged(MagazineLabel,TEXT("弹匣"));
-        if(Character&&Item&&Character->HasInventoryWeapon()&&Character->HasInfiniteReserveAmmo())
+        if (Character && Model && !Character->GetPendingAmmoType().IsEmpty())
         {
-            SetTextIfChanged(Spare,TEXT("∞"));
-            SetColorIfChanged(Spare,ColdSteelUI::TextSecondary);
+            if (const auto* Target = Model->AmmoType(Character->GetPendingAmmoType()))
+                AmmoName += TEXT(" → ") + Target->Name + TEXT(" · 换弹中");
         }
-        else if(Character&&Item&&Model&&Character->HasInventoryWeapon())
+        const bool bEquipped = Character && Character->HasInventoryWeapon() && Item;
+        Present(Item ? ColdSteelInventory::Text(*Item, TEXT("name")) : TEXT(""),
+            AmmoName,
+            Character ? Character->GetMagazineAmmo() : 0,
+            Character ? Character->GetReserveAmmo() : 0,
+            Character ? Character->GetMagazineCapacity() : 0,
+            Character && Character->IsReloading(),
+            bEquipped);
+        // Surface selectable fire mode cleanly in the header badge when no higher-priority alert overrides it.
+        if (bEquipped && !FireModeHint.IsEmpty() && AlertLevel == 0 && !(Character && Character->IsReloading()))
         {
-            SetTextIfChanged(Spare,FString::Printf(TEXT("%lld"),Model->PouchCount(Model->AmmoDefinitionFor(*Item))));
+            const FString CompactHint = FireModeHint.Replace(TEXT(" 切换"), TEXT(""));
+            SetModeBadge(CompactHint, ColdSteelUI::HUDGoldLight, ColdSteelUI::HUDGoldRim);
+        }
+        SetTextIfChanged(MagazineLabel, TEXT("弹匣"));
+        if (Character && Item && Character->HasInventoryWeapon() && Character->HasInfiniteReserveAmmo())
+        {
+            SetTextIfChanged(Spare, TEXT("∞"));
+            SetColorIfChanged(Spare, ColdSteelUI::TextSecondary);
+        }
+        else if (Character && Item && Model && Character->HasInventoryWeapon())
+        {
+            SetTextIfChanged(Spare, FString::Printf(TEXT("%lld"), Model->PouchCount(Model->AmmoDefinitionFor(*Item))));
         }
     }
-    if(bPreview&&Model&&Model->IsAudit())Preview(Character,Model);
+    if (bPreview && Model && Model->IsAudit()) Preview(Character, Model);
 }

@@ -96,13 +96,13 @@ void UColdSteelHUDWidget::RefreshAmmo()
         if(View.X<100)View=UWidgetLayoutLibrary::GetViewportSize(this)/S;
         if(View.X>0)
         {
-            const float Width=FMath::Min(UColdSteelAmmoReadout::PreferredWidth,FMath::Max(1.f,float(View.X)*S-40.f));
+            const float Width=FMath::Min(UColdSteelAmmoReadout::PreferredWidth,FMath::Max(1.f,float(View.X)*S-2.f*ColdSteelUI::HUDGap));
             const FVector2D HotbarSize=HotbarCanvasSlot?HotbarCanvasSlot->GetSize():FVector2D::ZeroVector;
             const bool HintsVisible=BottomHintsSlot&&BottomHintsSlot->GetSize().Y>0;
             const float CentralWidth=FMath::Max(FMath::Max(float(HotbarSize.X),424/S),HintsVisible?float(BottomHintsSlot->GetSize().X):0.f);
             const float HotbarRight=View.X*.5f+CentralWidth*.5f;
-            float Bottom=20/S;
-            if(View.X-20/S-Width/S<HotbarRight+12/S)
+            float Bottom=ColdSteelUI::HUDGap/S;
+            if(View.X-ColdSteelUI::HUDGap/S-Width/S<HotbarRight+12/S)
             {
                 const float HotbarBottom=HotbarCanvasSlot?-HotbarCanvasSlot->GetPosition().Y:12/S;
                 const float HotbarTop=HotbarBottom+FMath::Max(float(HotbarSize.Y),66/S);

@@ -1,5 +1,6 @@
 #include "ColdSteelWorldClock.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelHUDGlass.h"
 #include "Rendering/DrawElementTypes.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/SCompoundWidget.h"
@@ -42,11 +43,17 @@ public:
             TArray<FVector2f> Points;for(int32 I=0;I<=32;++I){const float A=FMath::Lerp(Start,End,I/32.f);Points.Add(FVector2f(24+20*FMath::Cos(A),24+20*FMath::Sin(A)));}
             Line(Points,Color,2.8f,1);
         };
-        const FLinearColor Face=ColdSteelUI::Content.CopyWithNewOpacity(1);
+        const FLinearColor Face=FLinearColor::FromSRGBColor(FColor(14,16,20,226));
         Disc(FVector2f(24),22,Face,0);
+        // Subtle antique-gold outer bezel ring
+        {
+            TArray<FVector2f> Bezel;Bezel.Reserve(49);
+            for(int32 I=0;I<=48;++I){const float A=I*2*PI/48.f;Bezel.Add(FVector2f(24+22.2f*FMath::Cos(A),24+22.2f*FMath::Sin(A)));}
+            Line(Bezel,ColdSteelUI::HUDGold.CopyWithNewOpacity(0.52f),1.0f,1);
+        }
         Arc(PI,2*PI,ColdSteelUI::Warning);
         Arc(0,PI,ColdSteelUI::Enchanted);
-        Line({FVector2f(4,24),FVector2f(44,24)},ColdSteelUI::Border,.7f,1);
+        Line({FVector2f(4,24),FVector2f(44,24)},ColdSteelUI::HUDGlassBorder,.7f,1);
         for(int32 I=0;I<24;++I)
         {
             const bool Major=I%6==0;const float A=I*2*PI/24-PI/2;
@@ -59,13 +66,15 @@ public:
             const float A=Fraction*2*PI+PI/2;
             const FVector2f Direction(FMath::Cos(A),FMath::Sin(A));
             const FVector2f Tip=FVector2f(24)+Direction*15,Tail=FVector2f(24)-Direction*3;
+            const FLinearColor GoldTip=FLinearColor::FromSRGBColor(FColor(255,232,163,255));
+            const FLinearColor GoldHot=FLinearColor::FromSRGBColor(FColor(255,245,204,255));
             Line({Tail,Tip},Face,5.8f,3);
             Disc(Tip,4,Face,3);
-            Line({Tail,Tip},ColdSteelUI::TextPrimary,3.2f,4);
-            Disc(Tip,2.7f,ColdSteelUI::TextPrimary,5);
+            Line({Tail,Tip},GoldTip,3.0f,4);
+            Disc(Tip,2.7f,GoldHot,5);
         }
-        Disc(FVector2f(24),3.2f,Face,5);
-        Disc(FVector2f(24),1.8f,ColdSteelUI::Accent,6);
+        Disc(FVector2f(24),3.4f,Face,5);
+        Disc(FVector2f(24),2.0f,ColdSteelUI::HUDGoldLight,6);
         return Layer+6;
     }
 };
@@ -113,7 +122,8 @@ public:
             +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
             [SAssignNew(TimeText,STextBlock).ColorAndOpacity(ColdSteelUI::TextPrimary)]
             +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-            [SAssignNew(DayText,STextBlock).ColorAndOpacity(ColdSteelUI::TextSecondary)];
+            [SAssignNew(DayBadge,SBorder).BorderImage(&DayBadgeBrush)
+                [SAssignNew(DayText,STextBlock).ColorAndOpacity(ColdSteelUI::HUDGoldLight)]];
         const auto PeriodRow=SNew(SHorizontalBox)
             +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
             [SAssignNew(SymbolBox,SBox)[SAssignNew(Symbol,SColdSteelTimeSymbol)]]
@@ -129,22 +139,27 @@ public:
             +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
             [SAssignNew(TextPadding,SBorder).BorderImage(FCoreStyle::Get().GetBrush("NoBrush"))[Readout]];
         ChildSlot
-        [SAssignNew(Blur,SBackgroundBlur).Padding(0).BlurStrength(ColdSteelUI::GlassBlurStrength).BlurRadius(ColdSteelUI::GlassBlurRadius)
+        [SAssignNew(Blur,SBackgroundBlur).Padding(0).BlurStrength(ColdSteelHUDGlass::BlurStrength(false)).BlurRadius(ColdSteelHUDGlass::BlurRadius(false))
             [SAssignNew(Surface,SBorder).BorderImage(&GlassBrush)[ContentRow]]];
         SetScale(1);SetTime(0,0,false);
     }
     void SetScale(float S)
     {
-        GlassBrush=ColdSteelUI::RoundedBrush(ColdSteelUI::GlassTint,10/S,ColdSteelUI::Border,1/S);
+        CurrentScale=S;LastGlassMode=ColdSteelHUDGlass::BlurMode();
+        GlassBrush=ColdSteelUI::RoundedBrush(ColdSteelHUDGlass::SurfaceTint(false),10/S,ColdSteelUI::HUDGlassBorder,1/S);
+        DayBadgeBrush=ColdSteelUI::RoundedBrush(ColdSteelUI::HUDChipFill,4/S,ColdSteelUI::HUDGoldRim,1/S);
         FallbackBrush=ColdSteelUI::RoundedBrush(ColdSteelUI::GlassFallback,10/S);
+        Blur->SetBlurStrength(ColdSteelHUDGlass::BlurStrength(false));Blur->SetBlurRadius(ColdSteelHUDGlass::BlurRadius(false));
         Blur->SetCornerRadius(FVector4(10/S));Blur->SetLowQualityBackgroundBrush(&FallbackBrush);
-        Surface->SetPadding(FMargin(12/S,9/S));TextPadding->SetPadding(FMargin(10/S,0,0,0));PeriodPadding->SetPadding(FMargin(0,2/S,0,0));
+        Surface->SetPadding(FMargin(12/S,9/S));TextPadding->SetPadding(FMargin(10/S,0,0,0));PeriodPadding->SetPadding(FMargin(0,3/S,0,0));
+        if(DayBadge)DayBadge->SetPadding(FMargin(6/S,1.5f/S));
         DialBox->SetWidthOverride(52/S);DialBox->SetHeightOverride(52/S);SymbolBox->SetWidthOverride(22/S);SymbolBox->SetHeightOverride(16/S);
-        TimeText->SetFont(ColdSteelUI::NumberFont(20*.75f/S,true));DayText->SetFont(ColdSteelUI::NumberFont(14*.75f/S));PeriodText->SetFont(ColdSteelUI::TextFont(12*.75f/S));
+        TimeText->SetFont(ColdSteelUI::NumberFont(20*.75f/S,true));DayText->SetFont(ColdSteelUI::NumberFont(12*.75f/S,true));PeriodText->SetFont(ColdSteelUI::TextFont(12*.75f/S));
         Invalidate(EInvalidateWidgetReason::Layout|EInvalidateWidgetReason::Paint);
     }
     void SetTime(int32 Day,float Fraction,bool Available)
     {
+        if(ColdSteelHUDGlass::BlurMode()!=LastGlassMode)SetScale(CurrentScale);
         const int32 DialStep=Available?FMath::Clamp(FMath::FloorToInt(Fraction*720.f),0,719):-1;
         if(DialStep!=LastDialStep||Dial->Available!=Available){LastDialStep=DialStep;Dial->Fraction=Fraction;Dial->Available=Available;Dial->Invalidate(EInvalidateWidgetReason::Paint);}
         const int32 Minutes=Available?FMath::Clamp(FMath::FloorToInt(Fraction*1440.f),0,1439):-1;
@@ -160,14 +175,15 @@ public:
         Symbol->Period=Period;Symbol->Invalidate(EInvalidateWidgetReason::Paint);
     }
 private:
-    FSlateBrush GlassBrush,FallbackBrush;
+    FSlateBrush GlassBrush,DayBadgeBrush,FallbackBrush;
     TSharedPtr<SBackgroundBlur> Blur;
-    TSharedPtr<SBorder> Surface,TextPadding,PeriodPadding;
+    TSharedPtr<SBorder> Surface,DayBadge,TextPadding,PeriodPadding;
     TSharedPtr<SBox> DialBox,SymbolBox;
     TSharedPtr<SColdSteelSunDial> Dial;
     TSharedPtr<SColdSteelTimeSymbol> Symbol;
     TSharedPtr<STextBlock> TimeText,DayText,PeriodText;
-    int32 LastMinute=INDEX_NONE-1,LastDay=INDEX_NONE,LastDialStep=INDEX_NONE-1;
+    float CurrentScale=1.f;
+    int32 LastMinute=INDEX_NONE-1,LastDay=INDEX_NONE,LastDialStep=INDEX_NONE-1,LastGlassMode=-1;
     bool LastAvailable=false;
 };
 

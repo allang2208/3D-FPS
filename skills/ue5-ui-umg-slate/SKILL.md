@@ -42,7 +42,9 @@ description: Plan and implement UE5.6-UE5.8 panels, tabs, sections, cards and po
 
 全界面按钮、栏位、下拉与拖拽组件统一交互音效（视口隔离、隐藏焦点防误触与 FPS 战斗 O(1) 零遍历快返）参见[全界面交互音效规范](references/ui-audio-feedback.md)。
 
-使用 `UInvalidationBox` 隔离主 HUD 重绘、防止文本/颜色/显隐/日晷/时间轴/进度条泄漏缓存以及状态模型版本键缓存，参见[HUD InvalidationBox 缓存与防击穿规范](references/hud-invalidation-caching.md)。
+使用 `UInvalidationBox` 隔离主 HUD 重绘（`HUDInvalidationBox` 设 `HitTestInvisible` 仅包裹纯展示型 `DisplayRoot`、可交互 HUD 与全屏遮罩直挂 `OuterRoot` 以根治 UE 5.8 慢路径 `FHittestGrid` 残留）、防止文本/颜色/显隐/日晷/时间轴/进度条泄漏缓存以及状态模型版本键缓存，参见[HUD InvalidationBox 缓存与防击穿规范](references/hud-invalidation-caching.md)。
+
+主 HUD 冷钢透玻分级模糊（`fps.HUD.GlassBlur` + `BlurRadius=10` 2×降采样）、`SBackgroundBlur` `++PostFXLayerId` 命中层翻转防坑、`LeftAlt` HUD 按钮 `IsFocusable=false` 与缝隙透传、拖拽透玻恢复及 `-RenderOffScreen` 离屏命中核验，参见[HUD 毛玻璃分级、命中层隔离与无焦点规范](references/hud-glass-blur-and-hittest.md)。为什么：可见模糊层与缓存箱内交互控件会在 UE 5.8 中制造跨层点击拦截，不关焦点或硬编码旧画刷会引发悬停/拖拽回归。
 
 世界地图路线采用 `FRouteSilkCanvas` / `MakeCustomVerts` 7 站高斯羽化鎏金丝带替代硬边 `MakeLines`（含实车分段与局部红警盾），参见[Slate 自定义顶点丝带与冷钢地图路线](references/slate-custom-verts-supply-route.md)。
 

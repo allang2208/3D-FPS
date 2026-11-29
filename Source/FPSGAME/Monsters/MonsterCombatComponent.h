@@ -75,6 +75,10 @@ public:
  float ApplyHitWithReactionScale(float Multiplier,TFunctionRef<float()> ApplyDamage);
  float ApplyHitWithToughnessScale(float Multiplier,TFunctionRef<float()> ApplyDamage,float FixedBaseDamage=-1.f,float BonusBaseDamage=0.f);
  void ReceiveParry(APawn* Defender,float Seconds,float KnockbackCM);
+ /** Unified synchronous attack-interruption dispatch for parry, stun and toughness break across all monster types. */
+ void InterruptOwnerAttack(float Seconds,bool bAllowHandBrain=true);
+ /** Optional per-monster custom interrupt hook for future species without extending class cast lists. */
+ void RegisterInterruptHandler(TFunction<void(float)> Handler) { CustomInterruptHandler=MoveTemp(Handler); }
  void ReceiveMeleeKnockback(APawn* Attacker,float DistanceCM);
  /** Ground pull with collision, impact resistance and explicit boss immunity. */
  void ReceiveDirectedPull(APawn* Attacker,const FVector& Destination,float MaximumDistanceCM);
@@ -134,6 +138,7 @@ public:
  EMonsterToughnessPhase GetToughnessPhase() const { return ToughnessState.Phase; }
  float DisplayToughness() const;
  float ToughnessPhaseSecondsRemaining() const;
+ float ToughnessPhaseDuration() const { return ToughnessState.PhaseDuration; }
  void ConfigureToughnessBar(const FMonsterToughnessBarTuning& Tuning);
  void ResetToughnessOnReturnHome();
  bool CanReceiveLaunchOrKnockdown();
@@ -158,6 +163,7 @@ private:
  float FormationPullDistance=0.f,FormationPullAge=0.f;
  float FormationPullSeconds=.4f,FormationPullWindup=0.f;
  bool StartFormationPull(APawn* Attacker,const FVector& Destination,float MaximumDistanceCM,bool bFalcon);
+ TFunction<void(float)> CustomInterruptHandler;
  void TickFalconLean(float Delta);
  float FalconLeanAge=-1.f,FalconLeanSide=0.f;
  FVector FalconLeanAxis=FVector::RightVector;

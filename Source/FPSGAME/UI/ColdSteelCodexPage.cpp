@@ -38,8 +38,8 @@ using namespace ColdSteelCodexPrivate;
 namespace ColdSteelCodexPrivate
 {
     /** 武器分类索引：与原项目 codex-manager 的 equipCategories 同序（去掉本工程没有的防具／饰品）。 */
-    const TCHAR* WeaponCategoryKeys[] = {TEXT("all"), TEXT("weapon_ranged"), TEXT("weapon_melee"), TEXT("weapon_magic"), TEXT("tool"), TEXT("equipment")};
-    const TCHAR* WeaponCategoryLabels[] = {TEXT("全部"), TEXT("枪械"), TEXT("近战武器"), TEXT("魔法武器"), TEXT("生产工具"), TEXT("装备")};
+    const TCHAR* WeaponCategoryKeys[] = {TEXT("all"), TEXT("weapon_ranged"), TEXT("weapon_melee"), TEXT("weapon_shield"), TEXT("weapon_magic"), TEXT("tool"), TEXT("equipment")};
+    const TCHAR* WeaponCategoryLabels[] = {TEXT("全部"), TEXT("枪械"), TEXT("近战武器"), TEXT("盾牌"), TEXT("魔法武器"), TEXT("生产工具"), TEXT("装备")};
     const int32 WeaponCategoryCount = UE_ARRAY_COUNT(WeaponCategoryKeys);
 
     /** 怪物分类按品阶。页签刻意不列 Minor（本工程九只身份没有一只用它），
@@ -435,7 +435,7 @@ TSharedRef<SWidget> UColdSteelCodexPage::BuildPage()
     }
     Content->AddSlot().AutoHeight().Padding(Pad, 0.f, Pad, Pad)
         [ SNew(SBox).HAlign(HAlign_Center)
-          [ LeftLabel(TEXT("N 收起  ·  Caps 状态  ·  Tab 背包  ·  P 技能"), 12, ColdSteelUI::TextTertiary) ] ];
+          [ LeftLabel(TEXT("N 收起  ·  P 状态  ·  I 背包  ·  T 技能  ·  Q 任务  ·  U 马匹"), 12, ColdSteelUI::TextTertiary) ] ];
     return Content;
 }
 

@@ -80,6 +80,27 @@ int32 UColdSteelAcquisitionFeed::NativePaint(const FPaintArgs& Args,const FGeome
         const auto& Line=Timeline.Lines[Index];
         const float Alpha=FMath::Min(FMath::Clamp(Line.Age/.16f,0.f,1.f),FMath::Clamp((FeedLife-Line.Age)/FeedFade,0.f,1.f));
         const float Y=Height-22.f+Line.Y;
+        const float RowH=22.f;
+        const float PillW=FMath::Max(120.f,Width);
+        // Subtle left-solid to right-fade Cold Steel gradient backing for legibility over bright skies/snow.
+        {
+            const FLinearColor DarkBase=FLinearColor::FromSRGBColor(FColor(16,19,24,255))*Tint;
+            TArray<FSlateGradientStop> Stops;
+            Stops.Emplace(FVector2f(0.f,0.f),DarkBase.CopyWithNewOpacity(0.74f*Alpha*Tint.A));
+            Stops.Emplace(FVector2f((PillW*0.68f)/Scale,0.f),DarkBase.CopyWithNewOpacity(0.42f*Alpha*Tint.A));
+            Stops.Emplace(FVector2f(PillW/Scale,0.f),DarkBase.CopyWithNewOpacity(0.f));
+            FSlateDrawElement::MakeGradient(Out,Layer,
+                G.ToPaintGeometry(FVector2D(PillW,RowH)/Scale,FSlateLayoutTransform(FVector2D(0.f,Y-1.f)/Scale)),
+                Stops,Orient_Vertical,ESlateDrawEffect::None,FVector4f(3.f/Scale,0.f,0.f,3.f/Scale));
+            // 2px vertical accent pip (rarity color when chromatic, Cold Steel gold when neutral).
+            const FLinearColor& ItemCol=Line.Notice.Color;
+            const bool bNeutral=FMath::Abs(ItemCol.R-ItemCol.G)<0.04f && FMath::Abs(ItemCol.G-ItemCol.B)<0.04f;
+            const FLinearColor AccentCol=(bNeutral?ColdSteelUI::HUDGold:ItemCol)*Tint;
+            const auto PipBrush=ColdSteelUI::RoundedBrush(FLinearColor::White,1.f/Scale,FLinearColor::Transparent,0.f);
+            FSlateDrawElement::MakeBox(Out,Layer+1,
+                G.ToPaintGeometry(FVector2D(2.f,RowH-2.f)/Scale,FSlateLayoutTransform(FVector2D(0.f,Y)/Scale)),
+                &PipBrush,ESlateDrawEffect::None,AccentCol.CopyWithNewOpacity(0.92f*Alpha*Tint.A));
+        }
         DrawText(TEXT("获得"),10,Y,TextFont,ColdSteelUI::HUDGoldLight,Alpha);
         DrawText(Line.DisplayName,Line.NameX,Y,TextFont,Line.Notice.Color,Alpha);
         DrawText(Line.Quantity,Line.QuantityX,Y,NumberFont,ColdSteelUI::HUDGoldLight,Alpha);

@@ -135,7 +135,7 @@ int32 FSiegeDrawerReview::Run(const FString& Output)
     };
     Reveal();
     if(!Capture(TEXT("01-dialogue"),1440,900))return 5;
-    Dialogue->ChooseMerchantAction(2);
+    Dialogue->ChooseMerchantAction(1);
     if(!Dialogue->WorkshopMarket || !Capture(TEXT("01b-opening"),1440,900,2) || !Capture(TEXT("02-trebuchet"),1440,900))return 6;
     auto Market=Dialogue->WorkshopMarket;
     const auto& Frame=Market->Drawer->GetCachedGeometry();
@@ -164,6 +164,10 @@ int32 FSiegeDrawerReview::Run(const FString& Output)
     SeedAll=SetRank(SeedAll,Index(SmartTurret,TurretWeakpoint),2);
     SeedAll=SetRank(SeedAll,Index(SmartTurret,TurretMagExpand),1);
     SeedAll=SetRank(SeedAll,Index(SmartTurret,TurretPierce),2);
+    SeedAll=SetRank(SeedAll,Index(Fortification,FortWallDurability),5);
+    SeedAll=SetRank(SeedAll,Index(Fortification,FortGateDurability),4);
+    SeedAll=SetRank(SeedAll,Index(Fortification,FortArmor),2);
+    SeedAll=SetRank(SeedAll,Index(Fortification,FortRepairDiscount),1);
     Conversation->ConfirmedWorkshopExtraRanks=SeedAll.High;
     Dialogue->Refresh();
     Click(Market->Tabs[4]);
@@ -171,6 +175,10 @@ int32 FSiegeDrawerReview::Run(const FString& Output)
     if(Market->Selected!=4 || !Capture(TEXT("03e-smart-turret"),1440,900))return 27;
     Market->OffersScroll->ScrollToEnd();
     if(!Capture(TEXT("03f-smart-turret-bottom"),1440,900))return 28;
+    if(Market->Tabs.Num()<6)return 29;
+    Click(Market->Tabs[5]);
+    Market->OffersScroll->ScrollToStart();
+    if(Market->Selected!=5 || !Capture(TEXT("03g-fortification"),1440,900))return 30;
     Market->OffersScroll->ScrollToStart();
     Click(Market->Tabs[3]);
     Conversation->bPending=true;Dialogue->Refresh();
@@ -192,7 +200,7 @@ int32 FSiegeDrawerReview::Run(const FString& Output)
     Dialogue->NativeOnPreviewKeyDown(FGeometry(),Escape);
     if(!Market->bClosing || !Capture(TEXT("04d-closing"),800,450,2))return 16;
     if(!Capture(TEXT("05-return"),1440,900) || Dialogue->WorkshopMarket || Dialogue->Page!=0 || !Dialogue->DefaultChoice)return 9;
-    Dialogue->ChooseMerchantAction(2);
+    Dialogue->ChooseMerchantAction(1);
     if(!Capture(TEXT("06-reopen"),1440,900) || !Dialogue->WorkshopMarket || Dialogue->WorkshopMarket->OpenFraction<1.f)return 17;
     TFunction<TSharedPtr<SButton>(const TSharedRef<SWidget>&)> FindClose=[&](const TSharedRef<SWidget>& Node)->TSharedPtr<SButton>
     {

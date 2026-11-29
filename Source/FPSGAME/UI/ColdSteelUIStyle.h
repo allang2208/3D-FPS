@@ -12,6 +12,11 @@ namespace ColdSteelUI
     // Authoritative palette: Docs/UI/ui-cold-steel-design-system.md (2026-09-12).
     inline FLinearColor Gray(uint8 Value,uint8 Alpha=255){return FLinearColor::FromSRGBColor(FColor(Value,Value,Value,Alpha));}
     inline const FLinearColor GlassTint = Gray(26,248);
+    // Translucent frosted glass tokens for constant main-HUD cards (2026-11-29 P0 unification, matches right nav cards).
+    inline const FLinearColor HUDGlassTint = FLinearColor::FromSRGBColor(FColor(20,22,27,198));
+    inline const FLinearColor HUDGlassBorder = FLinearColor::FromSRGBColor(FColor(222,222,222,50));
+    inline const FLinearColor HUDChipFill = FLinearColor::FromSRGBColor(FColor(14,16,20,196));
+    inline const FLinearColor HUDGoldRim = FLinearColor::FromSRGBColor(FColor(199,170,112,115));
     inline const FLinearColor GlassFallback = Gray(29);
     inline const FLinearColor HeaderTint = Gray(100,22);
     inline const FLinearColor Content = Gray(18,235);

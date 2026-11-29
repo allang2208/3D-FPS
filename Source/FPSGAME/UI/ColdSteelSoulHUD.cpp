@@ -15,6 +15,7 @@
 void UColdSteelHUDWidget::BuildSoulHUD(UCanvasPanel* Root)
 {
     SoulHUD=CreateWidget<UColdSteelSoulCounter>(GetOwningPlayer());
+    SoulHUD->SetCompactHUDMode(true);
     SoulHUDSlot=Root->AddChildToCanvas(SoulHUD);SoulHUDSlot->SetAnchors(FAnchors(0,1));SoulHUDSlot->SetAlignment(FVector2D(0,1));SoulHUDSlot->SetZOrder(28);
     AcquisitionFeed=CreateWidget<UColdSteelAcquisitionFeed>(GetOwningPlayer());
     AcquisitionFeedSlot=Root->AddChildToCanvas(AcquisitionFeed);AcquisitionFeedSlot->SetAnchors(FAnchors(0,1));
@@ -31,10 +32,11 @@ void UColdSteelHUDWidget::BuildSoulWallet(UVerticalBox* Body)
 
 void UColdSteelHUDWidget::LayoutSoulHUD(float S,float Left,float Bottom,float Width)
 {
+    const float HudSoulHeight=UColdSteelSoulCounter::CompactPixelHeight;
     if(SoulHUDSlot)
     {
         SoulHUDSlot->SetPosition(FVector2D(Left,-Bottom)/S);
-        SoulHUDSlot->SetSize(FVector2D(FMath::Min(360.f,Width),UColdSteelSoulCounter::PixelHeight)/S);
+        SoulHUDSlot->SetSize(FVector2D(FMath::Min(380.f,Width),HudSoulHeight)/S);
         SoulHUD->SetDisplayScale(S);
     }
     if(SoulWallet)
@@ -45,7 +47,7 @@ void UColdSteelHUDWidget::LayoutSoulHUD(float S,float Left,float Bottom,float Wi
     if(AcquisitionFeedSlot)
     {
         const float ViewHeight=TopHUDViewport.Y*S;
-        const float FeedBottom=Bottom+UColdSteelSoulCounter::PixelHeight+8.f;
+        const float FeedBottom=Bottom+HudSoulHeight+8.f;
         const float Available=FMath::Max(0.f,ViewHeight-FeedBottom-220.f);
         const float FeedHeight=FMath::Min(UColdSteelAcquisitionFeed::PreferredHeight,Available);
         AcquisitionFeedSlot->SetPosition(FVector2D(Left,-FeedBottom)/S);

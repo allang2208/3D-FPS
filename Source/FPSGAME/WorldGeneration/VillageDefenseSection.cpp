@@ -1,4 +1,6 @@
 #include "VillageDefenseSection.h"
+#include "VillageDefenseStairs.h"
+#include "VillageSiegeUpgrades.h"
 #include "../FPSGAMECharacter.h"
 #include "GameFramework/PlayerController.h"
 #include "VillageMasonry.h"
@@ -57,12 +59,78 @@ void AVillageDefenseSection::AddAssetPaths(TArray<FSoftObjectPath>& Paths)
     Paths.AddUnique(VillageMasonry::Mesh(TEXT("SM_StoneChunkA")));
     Paths.AddUnique(VillageMasonry::Mesh(TEXT("SM_StoneChunkB")));
 }
+EVillageFortificationKind AVillageDefenseSection::GetFortificationKind() const
+{
+    if(IsA<AHighVillageGate>() || IsA<AVillageDefenseGate>()) return EVillageFortificationKind::Gate;
+    if(IsA<AHighVillageWall>() || IsA<AVillageDefenseStairs>() || GetClass()==AVillageDefenseSection::StaticClass())
+        return EVillageFortificationKind::Wall;
+    return EVillageFortificationKind::None;
+}
+
+int32 AVillageDefenseSection::GetRepairSoulCost() const
+{
+    if(GetFortificationKind()==EVillageFortificationKind::None) return RepairSoulCost;
+    const auto* Hills=Cast<ATemperateHillsWorld>(GetOwner());
+    if(!Hills) return RepairSoulCost;
+    const int32 DiscountRank=VillageSiegeUpgrades::Rank(
+        Hills->GetAllSiegeRanks(),
+        VillageSiegeUpgrades::Index(VillageSiegeUpgrades::Fortification,VillageSiegeUpgrades::FortRepairDiscount));
+    return VillageSiegeUpgrades::FortificationDiscountedRepairCost(RepairSoulCost,DiscountRank);
+}
+
 void AVillageDefenseSection::Initialize(ATemperateHillsWorld* Hills,int32 Id,const FSoftObjectPath& Mesh,float Maximum,const FGuid& BuiltId)
 {
-    SetOwner(Hills);WorldId=Hills->WorldId;SectionId=Id;MeshPath=Mesh;MaximumHealth=Maximum;
+    SetOwner(Hills);WorldId=Hills->WorldId;SectionId=Id;MeshPath=Mesh;BaseMaximumHealth=Maximum;
+    const auto Ranks=Hills?Hills->GetAllSiegeRanks():VillageSiegeUpgrades::FRanks{};
+    const EVillageFortificationKind Kind=GetFortificationKind();
+    if(Kind==EVillageFortificationKind::Wall)
+    {
+        const int32 WallRank=VillageSiegeUpgrades::Rank(Ranks,VillageSiegeUpgrades::Index(VillageSiegeUpgrades::Fortification,VillageSiegeUpgrades::FortWallDurability));
+        MaximumHealth=FMath::RoundToFloat(float(double(BaseMaximumHealth)*VillageSiegeUpgrades::FortificationWallMultiplier(WallRank)));
+    }
+    else if(Kind==EVillageFortificationKind::Gate)
+    {
+        const int32 GateRank=VillageSiegeUpgrades::Rank(Ranks,VillageSiegeUpgrades::Index(VillageSiegeUpgrades::Fortification,VillageSiegeUpgrades::FortGateDurability));
+        MaximumHealth=FMath::RoundToFloat(float(double(BaseMaximumHealth)*VillageSiegeUpgrades::FortificationGateMultiplier(GateRank)));
+    }
+    else MaximumHealth=BaseMaximumHealth;
     PlacedId=BuiltId;
-    Health=GetWorld()->GetSubsystem<UVillageDefenseState>()->Restore(WorldId,SectionId,Maximum,PlacedId);
+    Health=GetWorld()->GetSubsystem<UVillageDefenseState>()->Restore(WorldId,SectionId,MaximumHealth,PlacedId);
     OnRep_Setup();
+}
+
+void AVillageDefenseSection::RefreshFortificationDurability(const VillageSiegeUpgrades::FRanks& Ranks)
+{
+    if(!HasAuthority() || IsActorBeingDestroyed()) return;
+    const EVillageFortificationKind Kind=GetFortificationKind();
+    if(Kind==EVillageFortificationKind::None) return;
+    const double Mult=Kind==EVillageFortificationKind::Wall
+        ? VillageSiegeUpgrades::FortificationWallMultiplier(VillageSiegeUpgrades::Rank(Ranks,VillageSiegeUpgrades::Index(VillageSiegeUpgrades::Fortification,VillageSiegeUpgrades::FortWallDurability)))
+        : VillageSiegeUpgrades::FortificationGateMultiplier(VillageSiegeUpgrades::Rank(Ranks,VillageSiegeUpgrades::Index(VillageSiegeUpgrades::Fortification,VillageSiegeUpgrades::FortGateDurability)));
+    const float OldMax=MaximumHealth;
+    const float NewMax=FMath::RoundToFloat(float(double(BaseMaximumHealth)*Mult));
+    if(FMath::IsNearlyEqual(OldMax,NewMax,.5f)) return;
+
+    FlushNetDormancy();
+    MaximumHealth=NewMax;
+    if(Health>0.f)
+    {
+        const bool bWasDamaged=Health<OldMax-KINDA_SMALL_NUMBER;
+        if(bWasDamaged)
+        {
+            Health=FMath::Clamp(Health+FMath::Max(0.f,NewMax-OldMax),1.f,NewMax);
+            if(Health<NewMax-KINDA_SMALL_NUMBER)
+            {
+                if(auto* State=GetWorld()?GetWorld()->GetSubsystem<UVillageDefenseState>():nullptr)
+                    State->Record(WorldId,SectionId,Health,PlacedId);
+            }
+            else Health=NewMax;
+        }
+        else Health=NewMax;
+    }
+    ApplyHealth();
+    ForceNetUpdate();
+    if(!IsActorTickEnabled()) SetNetDormancy(DORM_DormantAll);
 }
 bool AVillageDefenseSection::IsRepairedCurtain() const
 {
@@ -121,7 +189,7 @@ void AVillageDefenseSection::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
     DOREPLIFETIME_CONDITION(AVillageDefenseSection,FixedScale,COND_InitialOnly);
     DOREPLIFETIME_CONDITION(AVillageDefenseSection,WorldId,COND_InitialOnly);
     DOREPLIFETIME_CONDITION(AVillageDefenseSection,PlacedId,COND_InitialOnly);
-    DOREPLIFETIME_CONDITION(AVillageDefenseSection,MaximumHealth,COND_InitialOnly);
+    DOREPLIFETIME(AVillageDefenseSection,MaximumHealth);
     DOREPLIFETIME(AVillageDefenseSection,Health);
     DOREPLIFETIME(AVillageDefenseSection,WallInterval);
 }
@@ -311,7 +379,7 @@ bool AVillageDefenseSection::TryRepair(APawn* Payer,FText& Failure)
     const bool bRebuilding=Health<=0.f;
     if(bRebuilding && !IsRepairSiteClear())
     {Failure=FText::FromString(TEXT("请让人员和动物离开修复位置。"));return false;}
-    if(!GetWorld()->GetSubsystem<UVillageDefenseState>()->PurchaseRepair(WorldId,SectionId,Payer,RepairSoulCost,Failure,PlacedId,Health))return false;
+    if(!GetWorld()->GetSubsystem<UVillageDefenseState>()->PurchaseRepair(WorldId,SectionId,Payer,GetRepairSoulCost(),Failure,PlacedId,Health))return false;
     FlushNetDormancy();
     if (auto* Status=FindComponentByClass<UCombatStatusFormula>()) Status->PurgeTransient();
     if (auto* Effects=FindComponentByClass<UStatusEffectsComponent>()) Effects->Clear();
@@ -341,7 +409,18 @@ float AVillageDefenseSection::TakeDamage(float Amount,const FDamageEvent&,AContr
         if(const APawn* Pawn=Cast<APawn>(Source);Pawn && (Pawn->IsPlayerControlled() || Pawn->IsA<AFPSGAMECharacter>()))return 0.f;
         if(const APawn* Shooter=Source->GetInstigator();Shooter && (Shooter->IsPlayerControlled() || Shooter->IsA<AFPSGAMECharacter>()))return 0.f;
     }
-    const float Applied=FMath::Min(Health,Amount);FlushNetDormancy();Health-=Applied;
+    float EffectiveAmount=Amount;
+    if(GetFortificationKind()!=EVillageFortificationKind::None)
+    {
+        if(const auto* Hills=Cast<ATemperateHillsWorld>(GetOwner()))
+        {
+            const int32 ArmorRank=VillageSiegeUpgrades::Rank(
+                Hills->GetAllSiegeRanks(),
+                VillageSiegeUpgrades::Index(VillageSiegeUpgrades::Fortification,VillageSiegeUpgrades::FortArmor));
+            EffectiveAmount=FMath::Max(0.f,float(double(Amount)*VillageSiegeUpgrades::FortificationDamageTakenScale(ArmorRank)));
+        }
+    }
+    const float Applied=FMath::Min(Health,EffectiveAmount);FlushNetDormancy();Health-=Applied;
     if(Health<=0.f)
     {
         const FVector Direction=Causer?(GetActorLocation()-Causer->GetActorLocation()).GetSafeNormal2D():GetActorRightVector();

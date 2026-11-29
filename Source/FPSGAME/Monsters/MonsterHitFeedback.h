@@ -21,4 +21,8 @@ struct FMonsterHitFeedback
     bool bKilled = false;
     EMonsterToughnessPhase ToughnessPhase=EMonsterToughnessPhase::Legacy;
     float ToughnessPhaseRemaining=0.f;
+    float ToughnessPhaseDuration=0.f;
+    bool bFriendly=false;
+    bool bAimPreview=false;
+    float DistanceMeters=0.f;
 };

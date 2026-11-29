@@ -108,6 +108,6 @@ FReply UColdSteelInventoryPopup::NativeOnMouseButtonDown(const FGeometry&,const 
 FReply UColdSteelInventoryPopup::NativeOnPreviewKeyDown(const FGeometry& G,const FKeyEvent& E)
 {
     if(E.GetKey()==EKeys::Escape){Close();return FReply::Handled();}
-    if((E.GetKey()==EKeys::Tab||E.GetKey()==EKeys::CapsLock||E.GetKey()==EKeys::P||E.GetKey()==EKeys::U||E.GetKey()==EKeys::O||E.GetKey()==EKeys::I)&&OwnerBoard.IsValid())if(auto* HUD=OwnerBoard->TooltipHUD()){HUD->HandlePanelShortcut(E.GetKey(),E.IsRepeat());return FReply::Handled();}
+    if((E.GetKey()==EKeys::Tab||E.GetKey()==EKeys::CapsLock||E.GetKey()==EKeys::P||E.GetKey()==EKeys::I||E.GetKey()==EKeys::T||E.GetKey()==EKeys::N||E.GetKey()==EKeys::Q||E.GetKey()==EKeys::U||E.GetKey()==EKeys::O)&&OwnerBoard.IsValid())if(auto* HUD=OwnerBoard->TooltipHUD()){HUD->HandlePanelShortcut(E.GetKey(),E.IsRepeat());return FReply::Handled();}
     return Super::NativeOnPreviewKeyDown(G,E);
 }

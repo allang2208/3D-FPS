@@ -1,7 +1,9 @@
 #include "VillageMechanicalWorkshop.h"
 #include "TemperateHillsWorld.h"
 #include "SmithYardLamp.h"
+#include "VillageDefenseSection.h"
 #include "VillageDefenseState.h"
+#include "EngineUtils.h"
 #include "../Building/VillageBuildDefense.h"
 #include "../NPC/VillageMasterArtisan.h"
 #include "../Building/BuildingDaylight.h"
@@ -204,6 +206,11 @@ bool ATemperateHillsWorld::PurchaseSiegeUpgrade(APawn* Payer,int32 Index,int32 E
     const auto Loaded=State->SelectGeneration(WorldId,VillageDefenseGeneration);
     SiegeRanks=Loaded.Low;
     SiegeExtraRanks=Loaded.High;
+    if(Bought && VillageSiegeUpgrades::FacilityOf(Index)==VillageSiegeUpgrades::Fortification)
+    {
+        for(TActorIterator<AVillageDefenseSection> It(GetWorld());It;++It)
+            if(It->GetOwner()==this) It->RefreshFortificationDurability(Loaded);
+    }
     ForceNetUpdate();
     return Bought;
 }

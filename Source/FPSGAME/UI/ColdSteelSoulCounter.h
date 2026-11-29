@@ -16,12 +16,17 @@ class FPSGAME_API UColdSteelSoulCounter : public UUserWidget
     GENERATED_BODY()
 public:
     static constexpr float PixelHeight=80.f;
+    static constexpr float CompactPixelHeight=36.f;
+    static constexpr float CompactPillWidth=204.f;
+    void SetCompactHUDMode(bool bInCompact);
     void SetBalance(int64 Value,bool Animate=true);
     void SetDisplayScale(float Value);
 
 protected:
     virtual void NativeOnInitialized() override;
     virtual void NativeTick(const FGeometry&,float DeltaTime) override;
+    virtual int32 NativePaint(const FPaintArgs& Args, const FGeometry& Geometry, const FSlateRect& Clip,
+        FSlateWindowElementList& Elements, int32 Layer, const FWidgetStyle& Style, bool Enabled) const override;
 
 private:
     UPROPERTY(Transient) TObjectPtr<UCanvasPanel> Root;
@@ -40,4 +45,5 @@ private:
     void RefreshDeltas();
     UPROPERTY(Transient) TObjectPtr<UImage> SoulIcon;
     void LoadSoulIcon();
+    bool bCompactHUD=false;
 };

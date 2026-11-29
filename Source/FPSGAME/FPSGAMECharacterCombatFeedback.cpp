@@ -29,6 +29,7 @@ void AFPSGAMECharacter::NotifyConfirmedWeaponHit(AActor* Target, float AppliedDa
     LastMonsterHit.ToughnessThreshold = Combat->ToughnessThreshold;
     LastMonsterHit.ToughnessPhase = Combat->GetToughnessPhase();
     LastMonsterHit.ToughnessPhaseRemaining = Combat->ToughnessPhaseSecondsRemaining();
+    LastMonsterHit.ToughnessPhaseDuration = Combat->ToughnessPhaseDuration();
     LastMonsterHit.Target = Target;
     LastMonsterHit.Damage = AppliedDamage;
     if(DamageResult)LastMonsterHit.DamageResult=*DamageResult;
@@ -96,6 +97,7 @@ bool AFPSGAMECharacter::GetMonsterHitFeedback(FMonsterHitFeedback& Out) const
             Out.ToughnessThreshold = Combat->ToughnessThreshold;
             Out.ToughnessPhase = Combat->GetToughnessPhase();
             Out.ToughnessPhaseRemaining = Combat->ToughnessPhaseSecondsRemaining();
+            Out.ToughnessPhaseDuration = Combat->ToughnessPhaseDuration();
             // Keep the authoritative receipt kill through replicated-health lag.
             Out.bKilled = Out.bKilled || Combat->IsDead();
         }

@@ -6,12 +6,14 @@
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelResourceMeter.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelVitalsSlate.h"
 #include "Blueprint/WidgetTree.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/GridPanel.h"
 #include "Components/GridSlot.h"
+#include "Components/NativeWidgetHost.h"
 #include "Components/SizeBox.h"
 #include "Components/ScaleBox.h"
 #include "Components/VerticalBox.h"
@@ -42,16 +44,27 @@ void UColdSteelHUDWidget::BuildStamina(UCanvasPanel* Root)
 {
     auto* Tracks=WidgetTree->ConstructWidget<UGridPanel>();
     Tracks->SetVisibility(ESlateVisibility::HitTestInvisible);
-    Tracks->SetColumnFill(0,1.f);
+    Tracks->SetColumnFill(0,0.f);
+    Tracks->SetColumnFill(1,1.f);
     Tracks->SetRowFill(1,1.f);
     StaminaSlot=Root->AddChildToCanvas(Tracks);
     StaminaSlot->SetAnchors(FAnchors(.5f,1));StaminaSlot->SetAlignment(FVector2D(.5f,1));StaminaSlot->SetZOrder(29);
 
-    // Both tracks share a flexible meter column and the width of the widest number.
-    const auto AddTrack=[&](int32 Row,TObjectPtr<USizeBox>& TrackSize,TObjectPtr<UColdSteelResourceMeter>& Meter,TObjectPtr<UTextBlock>& Value)
+    // Plate-less stamina tracks (user rule 2026-11-29: no background container).
+    // Column 0: shadowed vector glyph, Column 1: flexible sculpted meter, Column 2: numeric readout.
+    const auto AddTrack=[&](int32 Row,const TCHAR* GlyphName,EColdSteelVitalsGlyphKind GlyphKind,
+        TObjectPtr<USizeBox>& TrackSize,TObjectPtr<UColdSteelResourceMeter>& Meter,TObjectPtr<UTextBlock>& Value)
     {
+        auto* GlyphSize=WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(),GlyphName);
+        auto* GlyphHost=WidgetTree->ConstructWidget<UNativeWidgetHost>();
+        GlyphHost->SetContent(SNew(SColdSteelVitalsGlyph).Kind(GlyphKind));
+        GlyphSize->SetContent(GlyphHost);
+        auto* GlyphSlot=Tracks->AddChildToGrid(GlyphSize,Row,0);
+        GlyphSlot->SetHorizontalAlignment(HAlign_Center);
+        GlyphSlot->SetVerticalAlignment(VAlign_Center);
+
         TrackSize=WidgetTree->ConstructWidget<USizeBox>();
-        auto* TrackSlot=Tracks->AddChildToGrid(TrackSize,Row,0);
+        auto* TrackSlot=Tracks->AddChildToGrid(TrackSize,Row,1);
         TrackSlot->SetHorizontalAlignment(HAlign_Fill);
         TrackSlot->SetVerticalAlignment(VAlign_Center);
         Meter=WidgetTree->ConstructWidget<UColdSteelResourceMeter>();
@@ -61,13 +74,15 @@ void UColdSteelHUDWidget::BuildStamina(UCanvasPanel* Root)
         Value->SetJustification(ETextJustify::Right);
         Value->SetAutoWrapText(false);
         Value->SetShadowOffset(FVector2D(1,1));
-        Value->SetShadowColorAndOpacity(FLinearColor(0,0,0,.8f));
-        auto* NumberSlot=Tracks->AddChildToGrid(Value,Row,1);
+        Value->SetShadowColorAndOpacity(FLinearColor(0,0,0,.85f));
+        auto* NumberSlot=Tracks->AddChildToGrid(Value,Row,2);
         NumberSlot->SetHorizontalAlignment(HAlign_Right);
         NumberSlot->SetVerticalAlignment(VAlign_Center);
     };
-    AddTrack(0,MountStaminaMeterSize,MountStaminaMeter,MountStaminaText);
-    AddTrack(1,StaminaMeterSize,StaminaMeter,StaminaValue);
+    AddTrack(0,TEXT("MountStaminaGlyphSize"),EColdSteelVitalsGlyphKind::MountStamina,MountStaminaMeterSize,MountStaminaMeter,MountStaminaText);
+    AddTrack(1,TEXT("PlayerStaminaGlyphSize"),EColdSteelVitalsGlyphKind::Stamina,StaminaMeterSize,StaminaMeter,StaminaValue);
+    if(auto* MountGlyph=Cast<USizeBox>(WidgetTree->FindWidget(TEXT("MountStaminaGlyphSize"))))
+        MountGlyph->SetVisibility(ESlateVisibility::Collapsed);
     MountStaminaMeterSize->SetVisibility(ESlateVisibility::Collapsed);
     MountStaminaText->SetVisibility(ESlateVisibility::Collapsed);
     DisplayedStaminaMount.Reset();
@@ -102,7 +117,8 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
     if(View.X<100)return;
     const float HotbarHeight=HotbarCanvasSlot?HotbarCanvasSlot->GetSize().Y:66/S;
     const float Bottom=HotbarCanvasSlot?-HotbarCanvasSlot->GetPosition().Y:12/S;
-    StaminaSlot->SetPosition(FVector2D(0,-Bottom-FMath::Max(HotbarHeight,66/S)-10/S));
+    const FVector2D StaminaPos(0,-Bottom-FMath::Max(HotbarHeight,66/S)-10/S);
+    if(!StaminaSlot->GetPosition().Equals(StaminaPos,.05f))StaminaSlot->SetPosition(StaminaPos);
     const auto* HintPawn=GetOwningPlayerPawn();
     const auto* HintHealth=HintPawn?HintPawn->FindComponentByClass<UFPSCombatHealthComponent>():nullptr;
     const bool ShowCombatHints=HintPawn&&!(HintHealth&&HintHealth->IsDead())&&!bInventoryOpen&&!bExternalDrawerOpen;
@@ -124,10 +140,9 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
         {
             if(Station->GetReloadProgress(PreparationProgress))
             {
-                const TCHAR* Name=Station->IsTrebuchet()?TEXT("投石机"):TEXT("弩炮");
                 Complete=PreparationProgress>=1.f;
-                ActionHint=Complete?FString::Printf(TEXT("%s装填完成"),Name):
-                    FString::Printf(TEXT("%s装填  %d%%"),Name,FMath::FloorToInt(PreparationProgress*100.f));
+                ActionHint=Complete?FString::Printf(TEXT("%s完成"),Station->ReloadActionName()):
+                    FString::Printf(TEXT("%s  %d%%"),Station->ReloadActionName(),FMath::FloorToInt(PreparationProgress*100.f));
             }
         }
         else if(bChargingLance)
@@ -172,13 +187,18 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
                         :FString::Printf(TEXT("冲刺攻击准备  %.0f%%"),Ready*100.f);
             }
         }
-        DashAttackReadyText->SetVisibility(!ShowCombatHints||ActionHint.IsEmpty()?ESlateVisibility::Collapsed:ESlateVisibility::HitTestInvisible);
-        DashAttackReadyText->SetRenderOpacity(!Station&&!bChargingLance&&CowboyHintOpacity>0.f?CowboyHintOpacity:1.f);
-        const FText Hint=FText::FromString(ActionHint);
-        if(!DashAttackReadyText->GetText().EqualTo(Hint))DashAttackReadyText->SetText(Hint);
-        // Shared readiness ramp: red -> yellow -> blue -> green at equal progress intervals.
-        DashAttackReadyText->SetColorAndOpacity(ColdSteelUI::ActionProgressColor(PreparationProgress));
-        DashAttackReadyText->SetFont(ColdSteelUI::TextFont(16*.75f/S));
+        const ESlateVisibility DashVis=!ShowCombatHints||ActionHint.IsEmpty()?ESlateVisibility::Collapsed:ESlateVisibility::HitTestInvisible;
+        if(DashAttackReadyText->GetVisibility()!=DashVis)DashAttackReadyText->SetVisibility(DashVis);
+        if(DashVis!=ESlateVisibility::Collapsed)
+        {
+            const float DashAlpha=!Station&&!bChargingLance&&CowboyHintOpacity>0.f?CowboyHintOpacity:1.f;
+            if(!FMath::IsNearlyEqual(DashAttackReadyText->GetRenderOpacity(),DashAlpha,1e-3f))DashAttackReadyText->SetRenderOpacity(DashAlpha);
+            const FText Hint=FText::FromString(ActionHint);
+            if(!DashAttackReadyText->GetText().EqualTo(Hint))DashAttackReadyText->SetText(Hint);
+            // Shared readiness ramp: red -> yellow -> blue -> green at equal progress intervals.
+            const FLinearColor DashColor=ColdSteelUI::ActionProgressColor(PreparationProgress);
+            if(!DashAttackReadyText->GetColorAndOpacity().GetSpecifiedColor().Equals(DashColor,1e-3f))DashAttackReadyText->SetColorAndOpacity(DashColor);
+        }
     }
     const auto* Pendant=HintPawn?HintPawn->FindComponentByClass<UKukriDecisiveComponent>():nullptr;
     for(int32 Hand=0;Hand<2;++Hand)
@@ -186,22 +206,24 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
         auto* Text=Hand==0?DecisiveMainHint.Get():DecisiveOffhandHint.Get();if(!Text)continue;
         float Progress=0.f;
         const bool Show=ShowCombatHints&&Pendant&&Pendant->PreparationForHand(Hand!=0,Progress);
-        Text->SetVisibility(Show?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
+        const ESlateVisibility ShowVis=Show?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed;
+        if(Text->GetVisibility()!=ShowVis)Text->SetVisibility(ShowVis);
         if(!Show)continue;
         const TCHAR* HandName=Hand==0?TEXT("主手"):TEXT("副手");
         const FText Hint=FText::FromString(Progress>=1.f
             ?FString::Printf(TEXT("%s · 藏锋就绪 · 一决待发"),HandName)
             :FString::Printf(TEXT("%s · 藏锋蓄势  %d%%"),HandName,FMath::Clamp(FMath::FloorToInt(Progress*100.f),0,99)));
         if(!Text->GetText().EqualTo(Hint))Text->SetText(Hint);
-        Text->SetColorAndOpacity(FMath::Lerp(FLinearColor(.25f,.75f,.85f),FLinearColor(.3f,.56f,1.f),Progress));
-        Text->SetFont(ColdSteelUI::TextFont(16*.75f/S));
+        const FLinearColor DecisiveColor=FMath::Lerp(FLinearColor(.25f,.75f,.85f),FLinearColor(.3f,.56f,1.f),Progress);
+        if(!Text->GetColorAndOpacity().GetSpecifiedColor().Equals(DecisiveColor,1e-3f))Text->SetColorAndOpacity(DecisiveColor);
     }
     if(CaptureEscapeHint)
     {
         const auto* Pawn=GetOwningPlayerPawn();
         const auto* Capture=Pawn?Pawn->FindComponentByClass<UBoundCongregateCaptureComponent>():nullptr;
         const bool Show=ShowCombatHints&&Capture&&Capture->IsHeld();
-        CaptureEscapeHint->SetVisibility(Show?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
+        const ESlateVisibility CaptureVis=Show?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed;
+        if(CaptureEscapeHint->GetVisibility()!=CaptureVis)CaptureEscapeHint->SetVisibility(CaptureVis);
         if(Show)
         {
             const int32 Hits=Capture->GetEscapeHits();
@@ -212,7 +234,6 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
                 FText::AsNumber(FMath::CeilToInt(Capture->GetTentacleHealth())),
                 FText::AsNumber(FMath::CeilToInt(Capture->GetTentacleMaxHealth())));
             if(!CaptureEscapeHint->GetText().EqualTo(Hint))CaptureEscapeHint->SetText(Hint);
-            CaptureEscapeHint->SetFont(ColdSteelUI::TextFont(18*.75f/S));
         }
         else DisplayedCaptureEscapeHits=INDEX_NONE;
     }
@@ -221,6 +242,8 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
     if(ShowMount!=(MountStaminaMeterSize->GetVisibility()!=ESlateVisibility::Collapsed))
     {
         const auto MountRowVisibility=ShowMount?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed;
+        if(auto* MountGlyph=Cast<USizeBox>(WidgetTree->FindWidget(TEXT("MountStaminaGlyphSize"))))
+            MountGlyph->SetVisibility(MountRowVisibility);
         MountStaminaMeterSize->SetVisibility(MountRowVisibility);
         MountStaminaText->SetVisibility(MountRowVisibility);
         CastChecked<UGridPanel>(MountStaminaText->GetParent())->SetRowFill(0,ShowMount?1.f:0.f);
@@ -252,8 +275,8 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
     {
         auto* Row=BottomHintRows[I].Get();
         const bool Visible=HintTexts[I]&&HintTexts[I]->GetVisibility()!=ESlateVisibility::Collapsed;
-        Row->SetVisibility(Visible?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
-        Row->SetHeightOverride(22/S);Cast<UVerticalBoxSlot>(Row->Slot)->SetPadding(FMargin(0,0,0,6/S));
+        const ESlateVisibility RowVis=Visible?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed;
+        if(Row->GetVisibility()!=RowVis)Row->SetVisibility(RowVis);
         VisibleRows+=Visible?1:0;
     }
     const float TrackHeight=22.f/S;
@@ -261,18 +284,36 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
     if(StaminaSlot->GetSize()!=TracksSize)StaminaSlot->SetSize(TracksSize);
     if(BottomHintsSlot)
     {
-        BottomHintsSlot->SetPosition(StaminaSlot->GetPosition()-FVector2D(0,TracksSize.Y+3.f/S));
-        BottomHintsSlot->SetSize(FVector2D(FMath::Min(600.f/S,FMath::Max(1.f,View.X-24/S)),VisibleRows*28/S));
+        const FVector2D HintsPos=StaminaSlot->GetPosition()-FVector2D(0,TracksSize.Y+3.f/S);
+        if(!BottomHintsSlot->GetPosition().Equals(HintsPos,.05f))BottomHintsSlot->SetPosition(HintsPos);
+        const FVector2D HintsSize(FMath::Min(600.f/S,FMath::Max(1.f,View.X-24/S)),VisibleRows*28/S);
+        if(!BottomHintsSlot->GetSize().Equals(HintsSize,.05f))BottomHintsSlot->SetSize(HintsSize);
     }
     if(StaminaLayoutView.Equals(View,.1f)&&FMath::IsNearlyEqual(S,StaminaLayoutScale,.0001f))return;
     StaminaLayoutView=View;StaminaLayoutScale=S;
+    const auto HintFont=ColdSteelUI::TextFont(16*.75f/S);
+    for(auto* HintText:{DashAttackReadyText.Get(),DecisiveMainHint.Get(),DecisiveOffhandHint.Get()})
+        if(HintText)HintText->SetFont(HintFont);
+    if(CaptureEscapeHint)CaptureEscapeHint->SetFont(ColdSteelUI::TextFont(18*.75f/S));
+    for(USizeBox* Row:BottomHintRows)
+        if(Row){Row->SetHeightOverride(22/S);Cast<UVerticalBoxSlot>(Row->Slot)->SetPadding(FMargin(0,0,0,6/S));}
     const auto NumberFont=ColdSteelUI::NumberFont(16*.75f/S);
     for(auto* Value:{StaminaValue.Get(),MountStaminaText.Get()})
     {
         Value->SetFont(NumberFont);
         CastChecked<UGridSlot>(Value->Slot)->SetPadding(FMargin(10/S,0,0,0));
     }
-    for(auto* Track:{StaminaMeterSize.Get(),MountStaminaMeterSize.Get()})Track->SetHeightOverride(9/S);
+    for(const TCHAR* GlyphName:{TEXT("MountStaminaGlyphSize"),TEXT("PlayerStaminaGlyphSize")})
+    {
+        if(auto* GSize=Cast<USizeBox>(WidgetTree->FindWidget(GlyphName)))
+        {
+            GSize->SetWidthOverride(13.f/S);
+            GSize->SetHeightOverride(13.f/S);
+            if(auto* GSlot=Cast<UGridSlot>(GSize->Slot))GSlot->SetPadding(FMargin(0,0,7.f/S,0));
+        }
+    }
+    if(StaminaMeterSize)StaminaMeterSize->SetHeightOverride(11/S);
+    if(MountStaminaMeterSize)MountStaminaMeterSize->SetHeightOverride(10/S);
 }
 void UColdSteelHUDWidget::RefreshStamina()
 {

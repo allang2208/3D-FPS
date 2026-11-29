@@ -33,6 +33,16 @@ FSlateFontInfo Font(float Px, ColdSteelUI::ETextWeight Weight = ColdSteelUI::ETe
 const TCHAR* StatTitle(VillageSiegeUpgrades::EFacility F, int32 Stat)
 {
     using namespace VillageSiegeUpgrades;
+    if(F==Fortification)
+    {
+        switch(Stat)
+        {
+        case FortWallDurability: return TEXT("城墙加固");
+        case FortGateDurability: return TEXT("城门锻铁");
+        case FortArmor:          return TEXT("厚石护甲");
+        default:                 return TEXT("修缮工艺");
+        }
+    }
     if(F==SmartTurret)
     {
         switch(Stat)
@@ -79,6 +89,16 @@ const TCHAR* StatTitle(VillageSiegeUpgrades::EFacility F, int32 Stat)
 const TCHAR* SummaryKey(VillageSiegeUpgrades::EFacility F, int32 Stat)
 {
     using namespace VillageSiegeUpgrades;
+    if(F==Fortification)
+    {
+        switch(Stat)
+        {
+        case FortWallDurability: return TEXT("城墙");
+        case FortGateDurability: return TEXT("城门");
+        case FortArmor:          return TEXT("减伤");
+        default:                 return TEXT("修缮");
+        }
+    }
     if(F==SmartTurret)
     {
         switch(Stat)
@@ -123,6 +143,25 @@ FString StatValue(VillageSiegeUpgrades::EFacility F, int32 Stat, int32 Level, bo
 {
     using namespace VillageSiegeUpgrades;
     const double V=Value(F, Stat, Level);
+    if(F==Fortification)
+    {
+        switch(Stat)
+        {
+        case FortWallDurability:
+        case FortGateDurability:
+            return FString::FromInt(FMath::RoundToInt(V));
+        case FortArmor:
+            return FString::Printf(TEXT("%d%%"), FMath::RoundToInt(V*100.));
+        default:
+        {
+            const int32 WallCost=FortificationDiscountedRepairCost(FortificationBaseWallRepairCost, Level);
+            const int32 GateCost=FortificationDiscountedRepairCost(FortificationBaseGateRepairCost, Level);
+            return CompactSpace
+                ? FString::Printf(TEXT("-%d%%"), FMath::RoundToInt(V*100.))
+                : FString::Printf(TEXT("%d / %d 魂"), WallCost, GateCost);
+        }
+        }
+    }
     if(F==SmartTurret)
     {
         switch(Stat)
@@ -189,6 +228,19 @@ FString StatDeltaText(VillageSiegeUpgrades::EFacility F, int32 Stat, int32 Rank)
     const int32 Max=MaxRank(FacilityStatIndex(F, Stat));
     const bool Done=Rank>=Max;
     const int32 Mult=Done ? Max : 1;
+    if(F==Fortification)
+    {
+        switch(Stat)
+        {
+        case FortWallDurability:
+        case FortGateDurability:
+            return Done ? FString::Printf(TEXT("+%d%% 累计"), 10*Mult) : TEXT("+10%");
+        case FortArmor:
+            return Done ? FString::Printf(TEXT("%d%% 满级"), 10*Mult) : TEXT("+10% 减伤");
+        default:
+            return Done ? FString::Printf(TEXT("-%d%% 累计"), 15*Mult) : TEXT("-15% 耗魂");
+        }
+    }
     if(F==SmartTurret)
     {
         switch(Stat)
@@ -235,6 +287,16 @@ FString StatDeltaText(VillageSiegeUpgrades::EFacility F, int32 Stat, int32 Rank)
 const TCHAR* StatDetailDescription(VillageSiegeUpgrades::EFacility F, int32 Stat)
 {
     using namespace VillageSiegeUpgrades;
+    if(F==Fortification)
+    {
+        switch(Stat)
+        {
+        case FortWallDurability: return TEXT("按比例提升全村石砌高墙、转角墙、石阶及自建围墙与高塔楼的最大耐久，已建墙体即时生效。");
+        case FortGateDurability: return TEXT("按比例提升东西城门升降铁闸、村庄木门及自建城门的最大耐久，已建城门即时生效。");
+        case FortArmor:          return TEXT("按比例减免敌方攻击对全村城墙与城门造成的耐久伤害，与耐久上限叠加提升承伤。");
+        default:                 return TEXT("降低受损或坍塌城墙与城门的修复灵魂费用（左侧高墙 / 右侧铁闸，满级 55 / 83 魂）。");
+        }
+    }
     if(F==Trebuchet && Stat==4)
         return TEXT("攻击 3 次后，第 4 次攻击在命中位置地面形成热油，效果实时匹配热油锅当前等级与数值；投石机形成的热油地面不会对友方单位造成伤害。");
     if(F==SmartTurret)
@@ -317,6 +379,12 @@ void SSiegeWorkshopMarket::Construct(const FArguments& Args)
         F.Id=TEXT("smart_turret"); F.Name=TEXT("智能机枪塔"); F.ShortName=TEXT("机枪塔");
         F.Subtitle=TEXT("长枪挂架 · 智控索敌"); F.ShortSub=TEXT("智控索敌");
         F.PortraitFile=TEXT("SmartTurret.jpg"); F.UpgradeOffset=VillageSiegeUpgrades::SmartTurretBaseIdx; F.bUnlocked=true;
+    }
+    {
+        FFacilityEntry& F=Facilities.AddDefaulted_GetRef();
+        F.Id=TEXT("fortification"); F.Name=TEXT("城墙城门"); F.ShortName=TEXT("城墙城门");
+        F.Subtitle=TEXT("墙门耐久 · 护甲修缮"); F.ShortSub=TEXT("耐久护甲");
+        F.PortraitFile=TEXT("Fortification.jpg"); F.UpgradeOffset=VillageSiegeUpgrades::FortificationBaseIdx; F.bUnlocked=true;
     }
 
     for(FFacilityEntry& F : Facilities)

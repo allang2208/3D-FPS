@@ -253,73 +253,84 @@ int32 UColdSteelAmmoWheel::NativePaint(const FPaintArgs& Args,const FGeometry& G
         const float CellRho=Rim-0.7071f*CellSide-2.f/Scale;         // 图标中心半径
         const float CellNameRho=CellRho-CellSide*.5f-NameDrop;      // 名称中心半径
         const float CellCountRho=CellNameRho-CountDrop;             // 数量中心半径
-        // 图标凹槽：中性深底，不掺等级色；照片自带的色场是这一格唯一的彩色来源。
-        FLinearColor SlotFill=ColdSteelUI::Content;SlotFill.A=150.f;
+        // 图标凹槽：中性半透深底（修复原 150.f 未归一化导致的实黑溢出），不掺等级色。
+        FLinearColor SlotFill=ColdSteelUI::HUDChipFill;SlotFill.A=165.f/255.f;
+        const FLinearColor WheelDeep=FLinearColor::FromSRGBColor(FColor(14,16,21,196));
+        const FLinearColor WheelGlass=ColdSteelUI::HUDGlassTint;
         const double Step=2*PI/Count;
         // 发丝缝取代原来的明显缺口：缝隙里露的是连续底盘，扇区因此看起来是一整盘。
         const float Seam=FMath::Min(AmmoWheelSeam,float(Step)*.012f);
         const int32 Segments=FMath::Max(6,FMath::CeilToInt(288.f/Count));
-        // ① 外沿柔和阴影：整盘从世界里浮起来；向外的暗环，不是彩色装饰边框。
-        Ribbon(Layer+1,Center,0.f,2.f*PI,{R,R*1.055f},{FLinearColor(0,0,0,.34f*Dim),FLinearColor(0,0,0,0)},AmmoWheelRingSegments);
-        // ② 连续玻璃底盘：整盘一圈的中性玻璃底（深底 + 玻璃），把扇区连成一块面。
-        Ribbon(Layer+1,Center,0.f,2.f*PI,{Inner*.92f,R},{Dimmed(ColdSteelUI::Content,Dim),Dimmed(ColdSteelUI::GlassTint,Dim)},AmmoWheelRingSegments);
-        // ③ 扇区：中性玻璃 + 径向渐变做厚度。银白只给悬停，等级色不作整片染色。
+        // ① 外沿柔和阴影 + 24 刻冷钢精雕罗盘外环。
+        Ribbon(Layer+1,Center,0.f,2.f*PI,{R,R*1.055f},{FLinearColor(0,0,0,.38f*Dim),FLinearColor(0,0,0,0)},AmmoWheelRingSegments);
+        for(int32 T=0;T<24;++T)
+        {
+            const float A=T*2.f*PI/24.f;
+            const bool Major=(T%6==0);
+            const FVector2f Dir(FMath::Cos(A),FMath::Sin(A));
+            const float R0=R*1.015f,R1=R*(Major?1.045f:1.032f);
+            FSlateDrawElement::MakeLines(Out,Layer+1,G.ToPaintGeometry(),{Center+Dir*R0,Center+Dir*R1},
+                ESlateDrawEffect::None,Dimmed((Major?ColdSteelUI::HUDGoldLight:ColdSteelUI::HUDGold).CopyWithNewOpacity(Major?.56f:.30f),Dim),true,(Major?1.4f:1.f)/Scale);
+        }
+        // ② 连续玻璃底盘：通透冷钢玻璃底，把扇区连成一块面。
+        Ribbon(Layer+1,Center,0.f,2.f*PI,{Inner*.92f,R},{Dimmed(WheelDeep,Dim),Dimmed(WheelGlass,Dim)},AmmoWheelRingSegments);
+        // ③ 扇区：中性通透玻璃 + 径向渐变；悬停聚焦改用冷钢淡金微光（保留等级色在内弧）。
         for(int32 I=0;I<Count;++I)
         {
             const auto& Choice=Disc.Choices[I];
             const bool Selected=I==Hover,Available=Choice.Count>0;
             const float Middle=-HALF_PI+I*Step,Start=Middle-Step*.5f+Seam,End=Middle+Step*.5f-Seam;
             const float Outer=Selected?R*AmmoWheelHoverLift:R;
-            FLinearColor Low=ColdSteelUI::Content,High=ColdSteelUI::GlassTint;
-            if(Selected){Low=FMath::Lerp(Low,ColdSteelUI::Accent,.18f);High=FMath::Lerp(High,ColdSteelUI::Accent,.26f);}
+            FLinearColor Low=WheelDeep,High=WheelGlass;
+            if(Selected){Low=FMath::Lerp(Low,ColdSteelUI::HUDGold,.14f);High=FMath::Lerp(High,ColdSteelUI::HUDGoldLight,.26f);}
             if(!Available){Low=FMath::Lerp(Low,ColdSteelUI::ButtonDisabled,.55f);High=FMath::Lerp(High,ColdSteelUI::ButtonDisabled,.45f);}
             Low.A*=.92f*Dim;High.A*=.96f*Dim;
-            // 中圈高光带：内暗—中亮—外略收，模拟玻璃厚度与顶面反光。
-            FLinearColor Shine=FMath::Lerp(Low,High,.5f);Shine.A=FMath::Min(255.f,High.A*1.12f);
+            // 中圈高光带（修复原 FMath::Min(255.f,...) 未归一化上限）。
+            FLinearColor Shine=FMath::Lerp(Low,High,.5f);Shine.A=FMath::Min(1.f,High.A*1.12f);
             Ribbon(Layer+2,Center,Start,End,{Inner,Outer*.74f,Outer},{Low,Shine,High},Segments);
-            // 扇区细边：中性 1px 收口，悬停换银白；不做等级色描边。
+            // 扇区细边：常规冷钢细边，悬停升级为冷钢淡金亮边。
             FSlateDrawElement::MakeLines(Out,Layer+3,G.ToPaintGeometry(),Ring(Center,Outer,Start,End,Segments),ESlateDrawEffect::None,
-                Selected?ColdSteelUI::Accent:Dimmed(ColdSteelUI::Border,Dim),true,(Selected?1.6f:1.f)/Scale);
+                Selected?ColdSteelUI::HUDGoldLight:Dimmed(ColdSteelUI::HUDGlassBorder,Dim),true,(Selected?1.8f:1.f)/Scale);
         }
-        // ④ 内圈环：把每个扇区的内沿连成一整圈，盘心缺口变成"凹陷的玻璃中心"而不是断开的缝。
+        // ④ 内圈环：把每个扇区的内沿连成一整圈，盘心形成凹陷玻璃中心。
         Ribbon(Layer+3,Center,0.f,2.f*PI,{Inner*.94f,Inner*1.03f,Inner*1.12f},
-            {Dimmed(ColdSteelUI::Content,Dim),Dimmed(ColdSteelUI::GlassTint,Dim),Dimmed(ColdSteelUI::Content,Dim)},AmmoWheelRingSegments);
-        FSlateDrawElement::MakeLines(Out,Layer+3,G.ToPaintGeometry(),Ring(Center,Inner*.94f,0.f,2.f*PI,AmmoWheelRingSegments),ESlateDrawEffect::None,Dimmed(ColdSteelUI::Border,Dim),true,1.f/Scale);
-        FSlateDrawElement::MakeLines(Out,Layer+3,G.ToPaintGeometry(),Ring(Center,Inner*1.12f,0.f,2.f*PI,AmmoWheelRingSegments),ESlateDrawEffect::None,Dimmed(ColdSteelUI::Border,Dim),true,1.f/Scale);
-        // ⑤ 等级标识：每个扇区在内圈环上占自己那段弧。等级色只出现在这条弧与图标底板上。
+            {Dimmed(WheelDeep,Dim),Dimmed(WheelGlass,Dim),Dimmed(WheelDeep,Dim)},AmmoWheelRingSegments);
+        FSlateDrawElement::MakeLines(Out,Layer+3,G.ToPaintGeometry(),Ring(Center,Inner*.94f,0.f,2.f*PI,AmmoWheelRingSegments),ESlateDrawEffect::None,Dimmed(ColdSteelUI::HUDGoldRim,Dim),true,1.f/Scale);
+        FSlateDrawElement::MakeLines(Out,Layer+3,G.ToPaintGeometry(),Ring(Center,Inner*1.12f,0.f,2.f*PI,AmmoWheelRingSegments),ESlateDrawEffect::None,Dimmed(ColdSteelUI::HUDGlassBorder,Dim),true,1.f/Scale);
+        // ⑤ 等级标识：每个扇区在内圈环上占自己那段弧；当前装填用亮金，悬停满不透明点亮（修复 255.f -> 1.f）。
         for(int32 I=0;I<Count;++I)
         {
             const auto& Choice=Disc.Choices[I];
             const auto* Type=Model->AmmoType(Choice.Id);
-            FLinearColor Marker=Type?Type->TierColor:ColdSteelUI::Border;
+            FLinearColor Marker=Type?Type->TierColor:ColdSteelUI::HUDGlassBorder;
             const float Middle=-HALF_PI+I*Step;
-            if(Choice.Current)Marker=ColdSteelUI::Accent;          // 当前装填：银白
-            else if(Choice.Count==0)Marker.A*=.35f;                // 已用尽：只留淡淡标识
-            if(I==Hover)Marker.A=255.f;                            // 悬停：标识点亮
+            if(Choice.Current)Marker=ColdSteelUI::HUDGoldLight;
+            else if(Choice.Count==0)Marker.A*=.35f;
+            if(I==Hover)Marker.A=1.f;
             Ribbon(Layer+3,Center,Middle-float(Step)*.34f,Middle+float(Step)*.34f,{Inner*.99f,Inner*1.07f},
                 {Dimmed(Marker,Dim),Dimmed(Marker,.35f*Dim)},FMath::Max(4,Segments/3));
         }
-        // ⑥ 外沿收口：一整圈细边；双盘时活动盘再描一圈银白，一眼看出鼠标在哪个盘。
-        FSlateDrawElement::MakeLines(Out,Layer+3,G.ToPaintGeometry(),Ring(Center,R,0.f,2.f*PI,AmmoWheelRingSegments),ESlateDrawEffect::None,Dimmed(ColdSteelUI::Border,Dim),true,1.f/Scale);
+        // ⑥ 外沿收口：冷钢微金外圈；双盘时活动盘加亮金外环。
+        FSlateDrawElement::MakeLines(Out,Layer+3,G.ToPaintGeometry(),Ring(Center,R,0.f,2.f*PI,AmmoWheelRingSegments),ESlateDrawEffect::None,Dimmed(ColdSteelUI::HUDGoldRim,Dim),true,1.1f/Scale);
         if(bDualDiscs)FSlateDrawElement::MakeLines(Out,Layer+3,G.ToPaintGeometry(),Ring(Center,R*1.02f,0.f,2.f*PI,AmmoWheelRingSegments),ESlateDrawEffect::None,
-            Dimmed(Active?ColdSteelUI::Accent:ColdSteelUI::Border,Dim),true,(Active?2.f:1.f)/Scale);
-        // ⑦ 盘心：深底 + 玻璃面的凹陷中心；指针在死区时描银白，提示松开 R 取消。
+            Dimmed(Active?ColdSteelUI::HUDGoldLight:ColdSteelUI::HUDGlassBorder,Dim),true,(Active?2.f:1.f)/Scale);
+        // ⑦ 盘心：通透深底 + 冷钢金圈；指针在取消死区时高亮淡金环。
         const bool InHub=Active&&FVector2D(Pointer-FVector2D(Layout.Offsets[D])).SizeSquared()<AmmoWheelDeadZone*AmmoWheelDeadZone;
-        const auto HubBase=ColdSteelUI::RoundedBrush(FLinearColor::White,Inner*.94f,InHub?ColdSteelUI::Accent:ColdSteelUI::Border,InHub?1.4f/Scale:1.f/Scale);
+        const auto HubBase=ColdSteelUI::RoundedBrush(FLinearColor::White,Inner*.94f,InHub?ColdSteelUI::HUDGoldLight:ColdSteelUI::HUDGold,InHub?1.6f/Scale:1.15f/Scale);
         FSlateDrawElement::MakeBox(Out,Layer+3,G.ToPaintGeometry(FVector2D(Inner*1.88f),FSlateLayoutTransform(FVector2D(Center)-FVector2D(Inner*.94f))),&HubBase,
-            ESlateDrawEffect::None,Dimmed(ColdSteelUI::Content,Dim));
-        const auto HubGlass=ColdSteelUI::RoundedBrush(FLinearColor::White,Inner*.78f,ColdSteelUI::Border,1.f/Scale);
+            ESlateDrawEffect::None,Dimmed(WheelDeep,Dim));
+        const auto HubGlass=ColdSteelUI::RoundedBrush(FLinearColor::White,Inner*.78f,ColdSteelUI::HUDGlassBorder,1.f/Scale);
         FSlateDrawElement::MakeBox(Out,Layer+3,G.ToPaintGeometry(FVector2D(Inner*1.56f),FSlateLayoutTransform(FVector2D(Center)-FVector2D(Inner*.78f))),&HubGlass,
-            ESlateDrawEffect::None,Dimmed(ColdSteelUI::GlassTint,Dim));
+            ESlateDrawEffect::None,Dimmed(WheelGlass,Dim));
         const auto* Selected=Disc.Choices.IsValidIndex(Hover)?&Disc.Choices[Hover]:nullptr;
         // 非活动盘没有待切换目标，盘心显示这只手当前装填什么，提示把鼠标移过来。
         const FColdSteelAmmoChoice* Loaded=nullptr;
         for(const auto& Choice:Disc.Choices)if(Choice.Current){Loaded=&Choice;break;}
         const TCHAR* SelectionLabel=Disc.bBow?TEXT("选择箭种"):TEXT("切换弹种");
-        TextAt(Active?(Selected?Selected->Name:SelectionLabel):Loaded?Loaded->Name:SelectionLabel,Center-FVector2f(0,18*Fit/Scale),16*Fit,ColdSteelUI::TextPrimary,false,Active&&Selected!=nullptr);
+        TextAt(Active?(Selected?Selected->Name:SelectionLabel):Loaded?Loaded->Name:SelectionLabel,Center-FVector2f(0,18*Fit/Scale),16*Fit,Active&&Selected?ColdSteelUI::HUDGoldLight:ColdSteelUI::TextPrimary,false,Active&&Selected!=nullptr);
         TextAt(Active?(Selected?FString::Printf(TEXT("%lld %s"),Selected->Count,Disc.bBow?TEXT("支"):TEXT("发")):TEXT("移动鼠标选择")):TEXT("移动鼠标至此"),Center+FVector2f(0,5*Fit/Scale),12*Fit,ColdSteelUI::TextSecondary);
         TextAt(Active?(Selected&&Selected->Count>0&&!Selected->Current?(Disc.bBow?TEXT("松开 R 换箭"):TEXT("松开 R 换弹")):TEXT("松开 R 取消")):FString(),Center+FVector2f(0,26*Fit/Scale),12*Fit,ColdSteelUI::TextSecondary);
-        TextAt(Disc.Caption,Center-FVector2f(0,R+47/Scale),16*Fit,ColdSteelUI::TextPrimary);
+        TextAt(Disc.Caption,Center-FVector2f(0,R+47/Scale),16*Fit,ColdSteelUI::HUDGoldLight,false,true);
         const FString EffectId=Selected?Selected->Id:Disc.LoadedId;
         TextAt(Model->AmmoEffectSummary(EffectId),Center-FVector2f(0,R+24/Scale),12*Fit,ColdSteelUI::TextSecondary);
         // ⑧ 扇区内容：图标底板（等级色标记）+ 名称 / 数量 / 状态，字号遵循 24/20/16/14/12 档位。
@@ -327,46 +338,33 @@ int32 UColdSteelAmmoWheel::NativePaint(const FPaintArgs& Args,const FGeometry& G
         {
             const auto& Choice=Disc.Choices[I];const bool SelectedSector=I==Hover;
             const float Middle=-HALF_PI+float(I)*float(Step);
-            // 扇区内容沿**半径方向**排布：外段放图标，内段依次是名称 / 数量 / 状态，全部落在扇区中线上。
-            // 以前把偏移量加在屏幕竖直方向（+(0,26/49/73)、-(0,24)），只有 12 点那个扇区碰巧居中；
-            // 30°/150° 的扇区整组内容会被推向一侧，图标就不在扇形格子中间（用户 2026-09-22 反馈）。
             const FVector2f Dir(FMath::Cos(Middle),FMath::Sin(Middle));
             auto Along=[&](float Rho){return Center+Dir*Rho;};
             const FVector2f TextAt2=Along(R*.67f);
-            const auto Color=Choice.Count==0?ColdSteelUI::TextTertiary:ColdSteelUI::TextPrimary;
+            const auto Color=Choice.Count==0?ColdSteelUI::TextTertiary:SelectedSector?ColdSteelUI::HUDGoldLight:ColdSteelUI::TextPrimary;
             if(Count<=8)
             {
-                // 等级图是整张照片：主体在中间，四周是画面自带的底板色（7.62 甚至是整块不透明等级色）。
-                // 所以轮盘上用中心裁切版本把主体放大，底板只做中性凹槽，不再叠加等级色——
-                // 以前"照片自带色场 + 等级色底板"两层色块叠在一起，主体被淹没。等级色只留在内圈标识弧上。
                 const auto* Icon=Count<=6?FramedIcon(Choice.Id):nullptr;
-                // Three-choice shotgun wheels have room for vertical image/label columns.
-                // Lift the lower two images to keep their captions inside the circular rim.
                 const FVector2f CellCenter=Along(CellRho)+(Count==3&&Dir.Y>0?FVector2f(0,-18.f*Fit/Scale):FVector2f::ZeroVector);
                 if(Icon)
                 {
-                    // 悬停放大只向内长：外沿与四角留在原处，不会因为悬停而戳出盘沿。
                     const float Side=CellSide*(SelectedSector?1.06f:1.f);
                     const FVector2D IconSize(Side);
                     const FVector2D IconAt=FVector2D(CellCenter-Dir*((Side-CellSide)*.5f))-IconSize*.5;
                     const float Pad=4.f/Scale;
-                    const auto IconSlot=ColdSteelUI::RoundedBrush(FLinearColor::White,ColdSteelUI::CardRadius/Scale,ColdSteelUI::Border,1.f/Scale);
+                    const auto IconSlot=ColdSteelUI::RoundedBrush(FLinearColor::White,ColdSteelUI::CardRadius/Scale,
+                        SelectedSector?ColdSteelUI::HUDGoldLight:ColdSteelUI::HUDGlassBorder,1.f/Scale);
                     FSlateDrawElement::MakeBox(Out,Layer+4,G.ToPaintGeometry(IconSize+FVector2D(Pad*2),FSlateLayoutTransform(IconAt-FVector2D(Pad))),&IconSlot,
                         ESlateDrawEffect::None,Dimmed(SlotFill,Dim));
-                    // A separate layer prevents the opaque slot batch from covering the image.
                     FSlateDrawElement::MakeBox(Out,Layer+5,G.ToPaintGeometry(IconSize,FSlateLayoutTransform(IconAt)),Icon,
                         ESlateDrawEffect::None,Choice.Count==0?FLinearColor(.55f,.55f,.55f,1):FLinearColor::White);
                 }
-                // 名称与数量留在格内；"当前装填／已用尽／待切换"不再占格——盘心已经显示悬停项的名称、
-                // 剩余发数与动作提示，当前装填另有内圈银白标识弧，状态行是冗余的，去掉它才腾出图标的位置。
                 const FVector2f NameAt=Icon&&Count==3?CellCenter+FVector2f(0,CellSide*.5f+NameDrop):Along(Icon?CellNameRho:R*.67f+21.f*Fit/Scale);
                 const FVector2f CountAt=Icon&&Count==3?NameAt+FVector2f(0,CountDrop):Along(Icon?CellCountRho:R*.67f-2.f*Fit/Scale);
                 TextAt(Choice.Name,NameAt,14*Fit,Color,false,SelectedSector);
                 TextAt(FString::Printf(TEXT("%lld"),Choice.Count),CountAt,20*Fit,Color,true);
             }
             else if(Count<=24)TextAt(FString::FromInt(I+1),TextAt2,14*Fit,Color,true);
-            // Dense wheels still split equally; full hovered names/counts live in the
-            // hub, rather than shrinking or overlapping sector text.
         }
     }
     if(bDualDiscs)
@@ -379,15 +377,15 @@ int32 UColdSteelAmmoWheel::NativePaint(const FPaintArgs& Args,const FGeometry& G
         TextAt(!Discs.IsEmpty()&&Discs[0].bBow?TEXT("移动鼠标选箭 · 松开 R 换箭"):TEXT("移动鼠标选择 · 松开 R 换弹"),Mid+FVector2f(0,R+24/Scale),14,ColdSteelUI::TextPrimary);
         TextAt(TEXT("移回中心取消 · Esc 取消"),Mid+FVector2f(0,R+46/Scale),12,ColdSteelUI::TextSecondary);
     }
-    // ⑨ 指针：银白圆点 + 深色描边；悬停在可提交弹种上时加一圈淡淡银白光晕。
+    // ⑨ 指针：亮金中心点 + 深色描边；悬停在可提交弹种上时加一圈暖金光晕。
     const FVector2f Point=Mid+FVector2f(Pointer)*R;
     if(!SelectedAmmo().IsEmpty())
     {
         const auto Glow=ColdSteelUI::RoundedBrush(FLinearColor::White,7.f/Scale,FLinearColor::Transparent,0.f);
         FSlateDrawElement::MakeBox(Out,Layer+7,G.ToPaintGeometry(FVector2D(14/Scale),FSlateLayoutTransform(FVector2D(Point)-FVector2D(7/Scale))),&Glow,
-            ESlateDrawEffect::None,FLinearColor(ColdSteelUI::Accent.R,ColdSteelUI::Accent.G,ColdSteelUI::Accent.B,.28f));
+            ESlateDrawEffect::None,FLinearColor(ColdSteelUI::HUDGoldLight.R,ColdSteelUI::HUDGoldLight.G,ColdSteelUI::HUDGoldLight.B,.36f));
     }
     const auto Dot=ColdSteelUI::RoundedBrush(FLinearColor::White,4/Scale,FLinearColor::Black,1/Scale);
-    FSlateDrawElement::MakeBox(Out,Layer+7,G.ToPaintGeometry(FVector2D(8/Scale),FSlateLayoutTransform(FVector2D(Point)-FVector2D(4/Scale))),&Dot,ESlateDrawEffect::None,ColdSteelUI::TextPrimary);
+    FSlateDrawElement::MakeBox(Out,Layer+7,G.ToPaintGeometry(FVector2D(8/Scale),FSlateLayoutTransform(FVector2D(Point)-FVector2D(4/Scale))),&Dot,ESlateDrawEffect::None,ColdSteelUI::HUDGoldLight);
     return Layer+7;
 }

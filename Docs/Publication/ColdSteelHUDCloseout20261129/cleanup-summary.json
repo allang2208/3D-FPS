@@ -1,0 +1,32 @@
+{
+  "task": "ColdSteelHUDCloseout-20261129",
+  "generated_at": "2026-11-29T17:48:00.434308+08:00",
+  "total_files": 641,
+  "total_bytes": 39427623,
+  "total_mb": 37.6,
+  "by_category": {
+    "d_work_previews_and_profiles": {
+      "count": 588,
+      "bytes": 16186980
+    },
+    "d_saved_build_logs": {
+      "count": 23,
+      "bytes": 5643642
+    },
+    "f_art_reviews": {
+      "count": 30,
+      "bytes": 17597001
+    }
+  },
+  "trash_destination": "D:/FPS3D/FPSGAME/trash/ColdSteelHUDCloseout-20261129",
+  "local_manifest": "F:/FPSGAMEData/ArtProduction/ColdSteelUI/HUDCloseout20261129/cleanup-manifest.json",
+  "preserved": [
+    "Content/ColdSteelUI/SiegeWorkshop/Fortification.jpg + Fortification.uasset (active 6th siege card runtime asset)",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/ColdSteelUI/SiegeWorkshop/fortification_gatehouse_raw_20261129.jpg (editable raw art source)",
+    "F:/FPSGAMEData/ArtProduction/ColdSteelUI/FortificationCard20261129/publish-receipt.json (formal asset publish receipt)",
+    "Docs/UI/{monster-target-hud-upgrade-plan-20261128,bottom-left-vitals-upgrade-plan-20261128,npc-dialogue-upgrade-plan-20261128,ui-cold-steel-design-system}.md",
+    "Docs/Gameplay/world-lore-transit-plane-20261128.md",
+    "All active Source/FPSGAME/**/*.h/.cpp and skills/ue5-ui-umg-slate/**"
+  ],
+  "errors": []
+}

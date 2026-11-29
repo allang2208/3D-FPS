@@ -7,6 +7,7 @@
 #include "TimerManager.h"
 #include "ColdSteelScrollBar.h"
 #include "ColdSteelUIStyle.h"
+#include "ColdSteelHUDGlass.h"
 #include "ColdSteelStatusModel.h"
 #include "../FPSGAMEPlayerController.h"
 #include "../Building/VoxelBuildWorld.h"
@@ -15,11 +16,13 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Framework/Application/IInputProcessor.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/GameUserSettings.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Misc/ConfigCacheIni.h"
+#include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SSlider.h"
@@ -29,12 +32,92 @@
 #include "Widgets/Layout/SDPIScaler.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SLeafWidget.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 
 namespace
 {
     constexpr const TCHAR* SettingsSection = TEXT("ColdSteel.GameMenu");
+
+    /** Top-of-pipeline Slate preprocessor active ONLY while the world map is open.
+     *  Guarantees M and ESC always close the map cleanly regardless of child widget focus,
+     *  scrollboxes, dropdowns, or PIE's default Escape-stops-PIE binding, without blocking WASD. */
+    class FColdSteelWorldMapInputProcessor final : public IInputProcessor
+    {
+    public:
+        explicit FColdSteelWorldMapInputProcessor(UColdSteelGameMenuWidget* InOwner)
+            : Owner(InOwner) {}
+
+        virtual void Tick(const float, FSlateApplication&, TSharedRef<ICursor>) override {}
+
+        static bool IsForMyWindow(const FSlateApplication& SlateApp, const UColdSteelGameMenuWidget* Menu)
+        {
+            const TSharedPtr<SWindow> ActiveWin = SlateApp.GetActiveTopLevelWindow();
+            const TSharedPtr<SWidget> MenuWidget = Menu ? Menu->GetCachedWidget() : nullptr;
+            if (ActiveWin.IsValid() && MenuWidget.IsValid())
+            {
+                const TSharedPtr<SWindow> MyWin = SlateApp.FindWidgetWindow(MenuWidget.ToSharedRef());
+                if (MyWin.IsValid() && ActiveWin != MyWin && ActiveWin->GetType() != EWindowType::Menu)
+                    return false;
+            }
+            return true;
+        }
+
+        virtual bool HandleKeyDownEvent(FSlateApplication& SlateApp, const FKeyEvent& Event) override
+        {
+            UColdSteelGameMenuWidget* Menu = Owner.Get();
+            if (!Menu || !Menu->IsWorldMapOpen()) return false;
+            const FKey Key = Event.GetKey();
+            if (Key != EKeys::M && Key != EKeys::Escape) return false;
+            if (!IsForMyWindow(SlateApp, Menu)) return false;
+            return Menu->HandleMapShortcut(Key, !Event.IsRepeat());
+        }
+
+        virtual bool HandleKeyUpEvent(FSlateApplication& SlateApp, const FKeyEvent& Event) override
+        {
+            UColdSteelGameMenuWidget* Menu = Owner.Get();
+            if (!Menu || !Menu->IsWorldMapOpen()) return false;
+            const FKey Key = Event.GetKey();
+            if (Key == EKeys::M || Key == EKeys::Escape)
+            {
+                if (!IsForMyWindow(SlateApp, Menu)) return false;
+                return Menu->HandleMapShortcut(Key, false);
+            }
+            return false;
+        }
+
+    private:
+        TWeakObjectPtr<UColdSteelGameMenuWidget> Owner;
+    };
+
+    TMap<const UColdSteelGameMenuWidget*, TSharedPtr<IInputProcessor>>& ActiveMapInputProcessors()
+    {
+        static TMap<const UColdSteelGameMenuWidget*, TSharedPtr<IInputProcessor>> Processors;
+        return Processors;
+    }
+
+    void RegisterMapInputProcessorFor(UColdSteelGameMenuWidget* Menu)
+    {
+        if (!Menu || IsEngineExitRequested() || !FSlateApplication::IsInitialized()) return;
+        auto& Map = ActiveMapInputProcessors();
+        if (Map.Contains(Menu)) return;
+        TSharedPtr<IInputProcessor> Proc = MakeShared<FColdSteelWorldMapInputProcessor>(Menu);
+        FSlateApplication::Get().RegisterInputPreProcessor(Proc, 0);
+        Map.Add(Menu, MoveTemp(Proc));
+    }
+
+    void UnregisterMapInputProcessorFor(const UColdSteelGameMenuWidget* Menu)
+    {
+        if (!Menu) return;
+        auto& Map = ActiveMapInputProcessors();
+        TSharedPtr<IInputProcessor> Proc;
+        if (!Map.RemoveAndCopyValue(Menu, Proc)) return;
+        if (!IsEngineExitRequested() && FSlateApplication::IsInitialized() && Proc.IsValid())
+        {
+            FSlateApplication::Get().UnregisterInputPreProcessor(Proc);
+        }
+    }
     FText Text(const FString& Value) { return FText::FromString(Value); }
     void ApplyFrameSettings(UGameUserSettings* Settings)
     {
@@ -52,6 +135,109 @@ namespace
             .Font(Number ? ColdSteelUI::NumberFont(Pixels * .75f, Emphasized) : ColdSteelUI::TextFont(Pixels * .75f, Emphasized))
             .ColorAndOpacity(Color);
     }
+
+    /** Frosted Cold Steel glass surface with 4 rounded gold corner arcs & top shimmer for the top-left Menu button. */
+    class SColdSteelMenuPillSurface final : public SLeafWidget
+    {
+    public:
+        SLATE_BEGIN_ARGS(SColdSteelMenuPillSurface) {}
+            SLATE_ATTRIBUTE(bool, IsHovered)
+            SLATE_ATTRIBUTE(bool, IsPressed)
+        SLATE_END_ARGS()
+        void Construct(const FArguments& Args)
+        {
+            bHoveredAttr = Args._IsHovered;
+            bPressedAttr = Args._IsPressed;
+            SetVisibility(EVisibility::HitTestInvisible);
+        }
+        virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D::ZeroVector; }
+        virtual int32 OnPaint(const FPaintArgs&, const FGeometry& G, const FSlateRect&,
+            FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool) const override
+        {
+            const FVector2D Sz = G.GetLocalSize();
+            if (Sz.X < 10.f || Sz.Y < 10.f) return Layer;
+            const bool bHov = bHoveredAttr.Get(false);
+            const bool bPrs = bPressedAttr.Get(false);
+            const FLinearColor Tint = Style.GetColorAndOpacityTint();
+            const float R = 8.f;
+            const FLinearColor Fill = bPrs ? ColdSteelUI::HUDChipFill
+                : bHov ? FLinearColor::FromSRGBColor(FColor(34, 38, 45, 224))
+                : ColdSteelHUDGlass::SurfaceTint(true);
+            const FLinearColor Edge = bHov ? ColdSteelUI::HUDGold : ColdSteelUI::HUDGlassBorder;
+            const FSlateBrush BaseBrush = ColdSteelUI::RoundedBrush(FLinearColor::White, R, Edge * Tint, 1.f);
+            FSlateDrawElement::MakeBox(Out, Layer, G.ToPaintGeometry(), &BaseBrush, ESlateDrawEffect::None, Fill * Tint);
+
+            // Top-center antique-gold shimmer hairline
+            const float InsetX = float(Sz.X) * 0.16f;
+            const float LineW = float(Sz.X) - InsetX * 2.f;
+            if (LineW > 8.f)
+            {
+                const FLinearColor Peak = ColdSteelUI::HUDGoldLight.CopyWithNewOpacity((bHov ? 0.85f : 0.58f) * Tint.A);
+                TArray<FSlateGradientStop> Stops;
+                Stops.Emplace(FVector2f(0.f, 0.f), Peak.CopyWithNewOpacity(0.f));
+                Stops.Emplace(FVector2f(LineW * 0.5f, 0.f), Peak);
+                Stops.Emplace(FVector2f(LineW, 0.f), Peak.CopyWithNewOpacity(0.f));
+                FSlateDrawElement::MakeGradient(Out, Layer + 1,
+                    G.ToPaintGeometry(FVector2D(LineW, 1.15f), FSlateLayoutTransform(FVector2D(InsetX, 0.f))),
+                    Stops, Orient_Vertical, ESlateDrawEffect::None, FVector4f(0.f));
+            }
+
+            // 4 rounded Cold Steel gold corner arcs
+            const float Inset = 0.75f;
+            const float ArcR = FMath::Max(0.f, R - Inset);
+            const FLinearColor CornerCol = (bHov ? ColdSteelUI::HUDGoldLight : ColdSteelUI::HUDGold) * Tint;
+            for (int32 X : {0, 1})
+            {
+                for (int32 Y : {0, 1})
+                {
+                    TArray<FVector2D> Pts;
+                    Pts.Reserve(11);
+                    auto Pt = [&](FVector2D P)
+                    {
+                        if (X) P.X = Sz.X - P.X;
+                        if (Y) P.Y = Sz.Y - P.Y;
+                        Pts.Add(P);
+                    };
+                    Pt(FVector2D(R + 5.f, Inset));
+                    for (int32 I = 0; I <= 8; ++I)
+                    {
+                        const float Ang = -PI * 0.5f - I * (PI * 0.5f / 8.f);
+                        Pt(FVector2D(R + ArcR * FMath::Cos(Ang), R + ArcR * FMath::Sin(Ang)));
+                    }
+                    Pt(FVector2D(Inset, R + 4.f));
+                    FSlateDrawElement::MakeLines(Out, Layer + 2, G.ToPaintGeometry(), Pts, ESlateDrawEffect::None, CornerCol, true, 1.2f);
+                }
+            }
+            return Layer + 2;
+        }
+    private:
+        TAttribute<bool> bHoveredAttr, bPressedAttr;
+    };
+
+    /** Compact 3-bar Cold Steel menu icon glyph. */
+    class SColdSteelMenuBarsGlyph final : public SLeafWidget
+    {
+    public:
+        SLATE_BEGIN_ARGS(SColdSteelMenuBarsGlyph) {}
+        SLATE_END_ARGS()
+        void Construct(const FArguments&) { SetVisibility(EVisibility::HitTestInvisible); }
+        virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(13.f, 11.f); }
+        virtual int32 OnPaint(const FPaintArgs&, const FGeometry& G, const FSlateRect&,
+            FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool) const override
+        {
+            const FLinearColor Tint = Style.GetColorAndOpacityTint();
+            const float Ys[3] = { 1.5f, 5.5f, 9.5f };
+            const float Ws[3] = { 12.f, 9.f, 12.f };
+            for (int32 I = 0; I < 3; ++I)
+            {
+                const FLinearColor Col = (I == 1 ? ColdSteelUI::HUDGold : ColdSteelUI::HUDGoldLight) * Tint;
+                FSlateDrawElement::MakeLines(Out, Layer, G.ToPaintGeometry(),
+                    { FVector2D(0.5f, Ys[I]), FVector2D(0.5f + Ws[I], Ys[I]) },
+                    ESlateDrawEffect::None, Col, true, 1.5f);
+            }
+            return Layer;
+        }
+    };
 }
 
 void UColdSteelGameMenuWidget::NativeOnInitialized()
@@ -66,7 +252,7 @@ void UColdSteelGameMenuWidget::NativeOnInitialized()
     SetNavigationRuleBase(EUINavigation::Next, EUINavigationRule::Wrap);
     SetNavigationRuleBase(EUINavigation::Previous, EUINavigationRule::Wrap);
     SetVisibility(ESlateVisibility::SelfHitTestInvisible);
-    PanelBrush = ColdSteelUI::RoundedBrush(ColdSteelUI::GlassTint, ColdSteelUI::PanelRadius);
+    PanelBrush = ColdSteelUI::RoundedBrush(ColdSteelUI::HUDGlassTint, ColdSteelUI::PanelRadius, ColdSteelUI::HUDGlassBorder, 1.f);
     HeaderBrush = ColdSteelUI::RoundedBrush(ColdSteelUI::HeaderTint, ColdSteelUI::CardRadius, FLinearColor::Transparent, 0);
     DimBrush = ColdSteelUI::RoundedBrush(ColdSteelUI::Gray(0,110), 0, FLinearColor::Transparent, 0);
     ActionStyle = ColdSteelUI::ButtonStyle();
@@ -101,22 +287,63 @@ TSharedRef<SWidget> UColdSteelGameMenuWidget::RebuildWidget()
 {
     Body = SNew(SVerticalBox);
     const auto ModalVisibility = [this]() { return bOpen ? EVisibility::Visible : EVisibility::Collapsed; };
+    static FButtonStyle TransparentMenuBtnStyle = []()
+    {
+        FSlateBrush Empty;
+        Empty.DrawAs = ESlateBrushDrawType::NoDrawType;
+        return FButtonStyle().SetNormal(Empty).SetHovered(Empty).SetPressed(Empty).SetDisabled(Empty)
+            .SetNormalPadding(FMargin(0.f)).SetPressedPadding(FMargin(0.f));
+    }();
+    static const FSlateBrush EscKeycapBrush = ColdSteelUI::RoundedBrush(ColdSteelUI::HUDChipFill, 4.f, ColdSteelUI::HUDGoldRim, 1.f);
+    static const FSlateBrush MenuBlurFallback = ColdSteelUI::RoundedBrush(ColdSteelUI::GlassFallback, 8.f);
+
+    TSharedPtr<SButton> CornerMenuButton;
+    TSharedRef<TWeakPtr<SButton>> WeakMenuBtnHolder = MakeShared<TWeakPtr<SButton>>();
     auto Root = SNew(SOverlay)
         + SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(12)
         [
-            SNew(SBox).WidthOverride(124).HeightOverride(ColdSteelUI::ActionHeight)
+            SNew(SBox).WidthOverride(126).HeightOverride(ColdSteelUI::ActionHeight)
             .Visibility_Lambda([this]()
             {
                 const auto* PC = GetOwningPlayer<AFPSGAMEPlayerController>();
-                return !bOpen && PC && PC->CanOpenGameMenu() ? EVisibility::Visible : EVisibility::Collapsed;
+                return !bOpen && PC && PC->CanOpenGameMenu() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;
             })
             [
-                SNew(SButton).ButtonStyle(&ActionStyle).IsFocusable(false).ContentPadding(FMargin(12,0))
+                SAssignNew(CornerMenuButton, SButton)
+                .ButtonStyle(&TransparentMenuBtnStyle)
+                .IsFocusable(false)
+                .ContentPadding(FMargin(0))
                 .OnClicked_Lambda([this]() { if (auto* PC=GetOwningPlayer<AFPSGAMEPlayerController>()) PC->OpenGameMenu(); return FReply::Handled(); })
                 [
-                    SNew(SHorizontalBox)
-                    + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[Label(TEXT("菜单"),14,ColdSteelUI::HUDGoldLight,false,true)]
-                    + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(TEXT("Esc"),14,ColdSteelUI::TextSecondary,true)]
+                    SNew(SBackgroundBlur)
+                    .Visibility(EVisibility::HitTestInvisible)
+                    .BlurStrength_Lambda([]() { return ColdSteelHUDGlass::BlurStrength(true); })
+                    .BlurRadius(ColdSteelHUDGlass::BlurRadius(true))
+                    .CornerRadius(FVector4(8.f))
+                    .LowQualityFallbackBrush(&MenuBlurFallback)
+                    .Padding(0)
+                    [
+                        SNew(SOverlay)
+                        + SOverlay::Slot()
+                        [
+                            SNew(SColdSteelMenuPillSurface)
+                            .IsHovered_Lambda([WeakMenuBtnHolder]() { auto B = WeakMenuBtnHolder->Pin(); return B.IsValid() && B->IsHovered(); })
+                            .IsPressed_Lambda([WeakMenuBtnHolder]() { auto B = WeakMenuBtnHolder->Pin(); return B.IsValid() && B->IsPressed(); })
+                        ]
+                        + SOverlay::Slot().Padding(FMargin(11, 0, 9, 0))
+                        [
+                            SNew(SHorizontalBox)
+                            + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 7, 0)
+                            [ SNew(SColdSteelMenuBarsGlyph) ]
+                            + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
+                            [ Label(TEXT("菜单"), 13.5f, ColdSteelUI::HUDGoldLight, false, true) ]
+                            + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+                            [
+                                SNew(SBorder).BorderImage(&EscKeycapBrush).Padding(FMargin(6, 1.5f))
+                                [ Label(TEXT("Esc"), 11.f, ColdSteelUI::TextPrimary, true, true) ]
+                            ]
+                        ]
+                    ]
                 ]
             ]
         ]
@@ -179,6 +406,7 @@ TSharedRef<SWidget> UColdSteelGameMenuWidget::RebuildWidget()
         [
             SAssignNew(MapHost,SBox).Visibility(EVisibility::Collapsed)
         ];
+    *WeakMenuBtnHolder = CornerMenuButton;
     BuildPage();
     // Match the buff HUD's physical-pixel placement rather than applying DPI twice.
     return SNew(SDPIScaler).DPIScale_Lambda([this]() { return 1.f/FMath::Max(.1f,UWidgetLayoutLibrary::GetViewportScale(this)); })[Root];
@@ -301,9 +529,9 @@ void UColdSteelGameMenuWidget::BuildPage()
         KeyRow(TEXT("G"),TEXT("长剑特殊攻击 / 法杖特殊功能"));
         KeyRow(TEXT("滚轮 / G"),TEXT("切换武器（铁铲装备在主手后同样经滚轮切换）"));
         AddSection(TEXT("交互与界面"));
-        KeyRow(TEXT("E / Z"),TEXT("交互 / 拾取附近掉落")); KeyRow(TEXT("Tab"),TEXT("背包"));
-        KeyRow(TEXT("Caps / P / N"),TEXT("人物状态 / 技能 / 图鉴")); KeyRow(TEXT("J / K"),TEXT("改造台 / 强化台"));
-        KeyRow(TEXT("M"),TEXT("打开或关闭区域地图"));
+        KeyRow(TEXT("E / Z"),TEXT("交互 / 拾取附近掉落")); KeyRow(TEXT("I / Tab"),TEXT("背包"));
+        KeyRow(TEXT("P / T / N"),TEXT("状态 / 技能 / 图鉴")); KeyRow(TEXT("Q / U"),TEXT("任务 / 马匹"));
+        KeyRow(TEXT("J / K"),TEXT("改造台 / 强化台")); KeyRow(TEXT("M"),TEXT("打开或关闭区域地图"));
         KeyRow(TEXT("Left Alt"),TEXT("显示或收起交互光标")); KeyRow(TEXT("Esc"),TEXT("关闭当前界面 / 打开菜单"));
         Add(Label(TEXT("技能与快捷物品以底部栏显示的绑定为准。"),12,ColdSteelUI::TextTertiary));
         Add(Action(TEXT("返回菜单"),[this]() { GoBack(); },TEXT("Esc")));
@@ -365,6 +593,7 @@ void UColdSteelGameMenuWidget::ShowMenu()
 
 void UColdSteelGameMenuWidget::HideMenu()
 {
+    UnregisterMapInputProcessorFor(this);
     if (bMapOpen && MapHost)
     {
         MapHost->SetContent(SNullWidget::NullWidget);
@@ -409,6 +638,7 @@ void UColdSteelGameMenuWidget::ShowWorldMap()
     MapHost->SetContent(MakeColdSteelWorldMap(GetOwningPlayer(),MapSession.ToSharedRef(),
         FSimpleDelegate::CreateUObject(this,&UColdSteelGameMenuWidget::GoBack)));
     MapHost->SetVisibility(EVisibility::Visible);
+    RegisterMapInputProcessorFor(this);
 }
 
 void UColdSteelGameMenuWidget::GoBack()
@@ -466,6 +696,7 @@ FReply UColdSteelGameMenuWidget::NativeOnPreviewKeyDown(const FGeometry& Geometr
 
 void UColdSteelGameMenuWidget::ReleaseSlateResources(bool bReleaseChildren)
 {
+    UnregisterMapInputProcessorFor(this);
     MapHost.Reset();
     Super::ReleaseSlateResources(bReleaseChildren); Body.Reset(); DefaultFocus.Reset(); VerticalScroll.Reset(); HorizontalScroll.Reset();
 }

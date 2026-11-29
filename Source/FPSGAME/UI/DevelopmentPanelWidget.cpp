@@ -518,7 +518,12 @@ void UDevelopmentPanelWidget::ResetVillageUpgradesClicked()
         {
             bReset = Hills->ResetVillageUpgrades(Message);
             if (bReset)
-                Message = FText::FromString(TEXT("村庄升级已重置。围墙和已修复的建筑均已恢复为破败形态。"));
+            {
+                if (UGameInstance* GI = Player->GetGameInstance())
+                    if (UColdSteelStatusModel* Model = GI->GetSubsystem<UColdSteelStatusModel>())
+                        Model->SetHeardNunWorldIntro(false);
+                Message = FText::FromString(TEXT("村庄升级已重置。围墙、建筑及修女初次世界观对话均已恢复为初始状态。"));
+            }
         }
     }
     VillageResetHelp->SetText(Message);

@@ -14,10 +14,17 @@
 #include "Engine/UserInterfaceSettings.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "HAL/IConsoleManager.h"
 #include "UnrealClient.h"
 
 namespace
 {
+    TAutoConsoleVariable<int32> CVarColdSteelHUDGlassBlur(
+        TEXT("fps.HUD.GlassBlur"),
+        1,
+        TEXT("Cold Steel HUD frosted-glass blur tier: 0 = off, 1 = major cards only (default), 2 = all HUD cards."),
+        ECVF_Default);
+
     const FName RegularFace(TEXT("Regular"));
     const FName SemiBoldFace(TEXT("SemiBold"));
     const FName BoldFace(TEXT("Bold"));

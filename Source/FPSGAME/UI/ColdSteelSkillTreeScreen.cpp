@@ -97,7 +97,7 @@ FReply UColdSteelSkillTreeScreen::NativeOnKeyDown(const FGeometry& Geometry, con
     const FKey Key = Event.GetKey();
     if(Key == EKeys::Escape && bWheelOpen) { ToggleWheel(false); return FReply::Handled(); }
     if(Key == EKeys::Escape && bSpec) { CloseSpec(); return FReply::Handled(); }
-    if(Key == EKeys::Escape || Key == EKeys::P || Key == EKeys::Tab) { Close(); return FReply::Handled(); }
+    if(Key == EKeys::Escape || Key == EKeys::T || Key == EKeys::Tab) { Close(); return FReply::Handled(); }
     return Super::NativeOnKeyDown(Geometry, Event);
 }
 void UColdSteelSkillTreeScreen::SetHUD(UColdSteelHUDWidget* Owner) { using namespace ColdSteelUI; HUD = Owner; }
@@ -169,7 +169,7 @@ TSharedRef<SWidget> UColdSteelSkillTreeScreen::BuildHeader()
         TAttribute<FName>::CreateLambda([this] { return Group; }), TAttribute<bool>::CreateLambda([this] { return !bSpec; }),
         [this](FName G) { Group = G; if(bSpec) CloseSpec(); Relayout(); });
     ColdSteelTreePanel::FHeader Header;
-    Header.Title = TEXT("技能"); Header.SearchHint = TEXT("搜索技能"); Header.CloseKey = TEXT("P");
+    Header.Title = TEXT("技能"); Header.SearchHint = TEXT("搜索技能"); Header.CloseKey = TEXT("T");
     Header.Breadcrumb = TAttribute<FText>::CreateLambda([this] { return FText::FromString(bSpec ? TEXT("技能树  /  ") + SkillName(SpecSkill) + TEXT("专精") : TEXT("技能树")); });
     Header.Summary = TAttribute<FText>::CreateLambda([this]
     {

@@ -6,6 +6,9 @@
 class UStaticMeshComponent;
 class ATemperateHillsWorld;
 struct FStreamableHandle;
+namespace VillageSiegeUpgrades { struct FRanks; }
+
+enum class EVillageFortificationKind : uint8 { None, Wall, Gate };
 
 /** A dormant, server-owned masonry bay. No AI controller or per-frame work. */
 UCLASS()
@@ -28,7 +31,9 @@ public:
     bool IsGateCovered() const {return WallInterval.Y-WallInterval.X<=.01;}
     void SetWallInterval(FVector2D Interval);
     int32 GetSectionId() const {return SectionId;}
-    int32 GetRepairSoulCost() const {return RepairSoulCost;}
+    int32 GetRepairSoulCost() const;
+    EVillageFortificationKind GetFortificationKind() const;
+    void RefreshFortificationDurability(const VillageSiegeUpgrades::FRanks& Ranks);
     /** Briefly cached for the viewer's repair prompt. Purchases always query the current scene. */
     bool HasNearbyRepairEnemy(APawn* Viewer) const;
     virtual bool NeedsRepair() const { return Health<=0.f && !IsGateCovered(); }
@@ -51,6 +56,7 @@ protected:
     UPROPERTY(Replicated) FGuid WorldId;
     UPROPERTY(ReplicatedUsing=OnRep_Setup) FGuid PlacedId;
     UPROPERTY(Replicated) float MaximumHealth=1200.f;
+    float BaseMaximumHealth=1200.f;
     UPROPERTY(ReplicatedUsing=OnRep_Health) float Health=1200.f;
     UPROPERTY(EditDefaultsOnly,Category="Village Defense",meta=(ClampMin="1")) int32 RepairSoulCost=100;
     /** Gate travel at impact, in the concrete gate's native units (degrees or cm). */

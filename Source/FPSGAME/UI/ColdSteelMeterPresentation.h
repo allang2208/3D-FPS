@@ -114,5 +114,6 @@ namespace ColdSteelUI
         int32 Layer, FVector2D Offset, FVector2D Size, float DisplayRatio,
         const FLinearColor& Fill, const FLinearColor& Deep, const FLinearColor& BorderColor,
         const FLinearColor& Tint, float GhostRatio = -1.f, const FLinearColor& GhostColor = FLinearColor::Transparent,
-        float PendingCostRatio = 0.f, float ShieldRatio = 0.f, float TickSpacingRatio = 0.f);
+        float PendingCostRatio = 0.f, float ShieldRatio = 0.f, float TickSpacingRatio = 0.f,
+        float FlashAlpha = 0.f, bool bPulseBorder = false, bool bMajorTicks = true);
 }

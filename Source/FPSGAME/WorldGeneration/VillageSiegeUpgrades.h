@@ -4,13 +4,14 @@
 
 namespace VillageSiegeUpgrades
 {
-    enum class EFacility : uint8 { Trebuchet = 0, Ballista = 1, HotOil = 2, LightningSpire = 3, SmartTurret = 4 };
+    enum class EFacility : uint8 { Trebuchet = 0, Ballista = 1, HotOil = 2, LightningSpire = 3, SmartTurret = 4, Fortification = 5 };
     inline constexpr EFacility Trebuchet = EFacility::Trebuchet;
     inline constexpr EFacility Ballista = EFacility::Ballista;
     inline constexpr EFacility HotOil = EFacility::HotOil;
     inline constexpr EFacility LightningSpire = EFacility::LightningSpire;
     inline constexpr EFacility SmartTurret = EFacility::SmartTurret;
-    inline constexpr int32 FacilityCount = 5;
+    inline constexpr EFacility Fortification = EFacility::Fortification;
+    inline constexpr int32 FacilityCount = 6;
     enum EStat : uint8 { Damage = 0, Reload = 1, Special = 2, Reach = 3 };
     enum EOilStat : uint8 { OilDamage = 0, OilRadius = 1, OilDuration = 2, OilBurnStacks = 3 };
     enum ESpireStat : uint8 { SpireDamage = 0, SpireCooldown = 1, SpireElectrify = 2, SpireReach = 3 };
@@ -23,6 +24,13 @@ namespace VillageSiegeUpgrades
         TurretMagExpand = 4, // 弹链扩容：弹匣容量 +25% / +50% / +75%（3级）
         TurretPierce = 5     // 穿甲贯通：额外穿透 +1 / +2 / +3 目标（3级）
     };
+    enum EFortificationStat : uint8
+    {
+        FortWallDurability = 0, // 城墙加固：耐久倍率 1.00x -> 2.50x (+10%/级，15级；石砌高墙 2600 -> 6500)
+        FortGateDurability = 1, // 城门锻铁：耐久倍率 1.00x -> 2.50x (+10%/级，15级；升降铁闸 2000 -> 5000)
+        FortArmor = 2,          // 厚石护甲：承伤减免 0% -> 30% (+10%/级，3级)
+        FortRepairDiscount = 3  // 修缮工艺：修复耗魂减免 0% -> -45% (-15%/级，3级)
+    };
 
     constexpr int32 StatsPerFacility = 4;
     // Keep CoreCount = 16 fixed (4*4 legacy 64-bit Low mask for Trebuchet/Ballista/HotOil/Spire).
@@ -31,11 +39,14 @@ namespace VillageSiegeUpgrades
     constexpr int32 TrebuchetHotOilIdx = 16;
     constexpr int32 SmartTurretBaseIdx = 17;
     constexpr int32 SmartTurretStatCount = 6;
-    constexpr int32 Count = SmartTurretBaseIdx + SmartTurretStatCount; // 23 total stats
+    constexpr int32 FortificationBaseIdx = SmartTurretBaseIdx + SmartTurretStatCount; // 23
+    constexpr int32 FortificationStatCount = 4;
+    constexpr int32 Count = FortificationBaseIdx + FortificationStatCount; // 27 total stats
     constexpr int32 MaxStatsPerFacility = 6;
     inline constexpr const TCHAR* TrebuchetHotOilBlueprintId = TEXT("siege_blueprint_insulated_oil_pack");
     constexpr int32 BitsPerStat = 4;
     constexpr uint64 StatMask = 0xFULL;
+    static_assert(Count <= CoreCount * 2, "VillageSiegeUpgrades::FRanks fits at most 32 4-bit stats");
 
     struct FRanks
     {
@@ -47,23 +58,32 @@ namespace VillageSiegeUpgrades
 
     constexpr int32 Index(EFacility Facility, int32 Stat)
     {
+        if (Facility == Fortification) return FortificationBaseIdx + Stat;
         if (Facility == SmartTurret) return SmartTurretBaseIdx + Stat;
         if (Facility == Trebuchet && Stat == 4) return TrebuchetHotOilIdx;
         return static_cast<int32>(Facility) * StatsPerFacility + Stat;
     }
     constexpr int32 Index(bool Stone, EStat Stat) { return Index(Stone ? Trebuchet : Ballista, static_cast<int32>(Stat)); }
-    constexpr int32 FacilityStatCount(EFacility F) { return F == SmartTurret ? SmartTurretStatCount : (F == Trebuchet ? 5 : 4); }
+    constexpr int32 FacilityStatCount(EFacility F)
+    {
+        if (F == SmartTurret) return SmartTurretStatCount;
+        if (F == Trebuchet) return 5;
+        if (F == Fortification) return FortificationStatCount;
+        return 4;
+    }
     constexpr int32 FacilityStatIndex(EFacility F, int32 Slot) { return Index(F, Slot); }
     constexpr bool Valid(int32 Idx) { return Idx >= 0 && Idx < Count; }
     constexpr EFacility FacilityOf(int32 Idx)
     {
-        if (Idx >= SmartTurretBaseIdx && Idx < Count) return SmartTurret;
+        if (Idx >= FortificationBaseIdx && Idx < Count) return Fortification;
+        if (Idx >= SmartTurretBaseIdx && Idx < FortificationBaseIdx) return SmartTurret;
         if (Idx == TrebuchetHotOilIdx) return Trebuchet;
         return static_cast<EFacility>(FMath::Clamp(Idx / StatsPerFacility, 0, 3));
     }
     constexpr int32 StatOf(int32 Idx)
     {
-        if (Idx >= SmartTurretBaseIdx && Idx < Count) return Idx - SmartTurretBaseIdx;
+        if (Idx >= FortificationBaseIdx && Idx < Count) return Idx - FortificationBaseIdx;
+        if (Idx >= SmartTurretBaseIdx && Idx < FortificationBaseIdx) return Idx - SmartTurretBaseIdx;
         if (Idx == TrebuchetHotOilIdx) return 4;
         return Idx % StatsPerFacility;
     }
@@ -76,6 +96,7 @@ namespace VillageSiegeUpgrades
         if (Idx == TrebuchetHotOilIdx) return 1;
         const EFacility F = FacilityOf(Idx);
         const int32 S = StatOf(Idx);
+        if (F == Fortification) return (S == FortWallDurability || S == FortGateDurability) ? 15 : 3;
         if (F == SmartTurret) return (S <= TurretOptics) ? 15 : 3;
         if (F == HotOil) return (S == OilDamage || S == OilRadius) ? 15 : 3;
         if (F == LightningSpire) return (S == SpireElectrify) ? 3 : 15;
@@ -190,8 +211,36 @@ namespace VillageSiegeUpgrades
     }
     constexpr int32 TurretBonusPierce(int32 CurrentRank) { return CurrentRank < 0 ? 0 : (CurrentRank > 3 ? 3 : CurrentRank); }
 
+    constexpr double FortificationBaseHighWallHp = 2600.0;
+    constexpr double FortificationBaseHighGateHp = 2000.0;
+    constexpr int32 FortificationBaseWallRepairCost = 100;
+    constexpr int32 FortificationBaseGateRepairCost = 150;
+
+    constexpr double FortificationWallMultiplier(int32 CurrentRank) { return 1.0 + 0.10 * CurrentRank; }
+    constexpr double FortificationGateMultiplier(int32 CurrentRank) { return 1.0 + 0.10 * CurrentRank; }
+    constexpr double FortificationArmorReduction(int32 CurrentRank) { return 0.10 * CurrentRank; }
+    constexpr double FortificationDamageTakenScale(int32 CurrentRank) { return 1.0 - 0.10 * CurrentRank; }
+    constexpr double FortificationRepairDiscountRate(int32 CurrentRank) { return 0.15 * CurrentRank; }
+    constexpr double FortificationRepairCostScale(int32 CurrentRank) { return 1.0 - 0.15 * CurrentRank; }
+    inline int32 FortificationDiscountedRepairCost(int32 BaseCost, int32 CurrentRank)
+    {
+        if (BaseCost <= 0) return 0;
+        return FMath::Max(1, FMath::RoundToInt(static_cast<double>(BaseCost) * FortificationRepairCostScale(CurrentRank)));
+    }
+
     constexpr double Value(EFacility Facility, int32 Stat, int32 CurrentRank)
     {
+        if (Facility == Fortification)
+        {
+            switch (Stat)
+            {
+            case FortWallDurability: return FortificationBaseHighWallHp * FortificationWallMultiplier(CurrentRank);
+            case FortGateDurability: return FortificationBaseHighGateHp * FortificationGateMultiplier(CurrentRank);
+            case FortArmor:          return FortificationArmorReduction(CurrentRank);
+            case FortRepairDiscount: return FortificationRepairDiscountRate(CurrentRank);
+            default: return 0.;
+            }
+        }
         if (Facility == SmartTurret)
         {
             switch (Stat)

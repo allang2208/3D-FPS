@@ -57,11 +57,12 @@ int32 UColdSteelHUDWidget::QuickBarDropIndex(FVector2D Position) const
 void UColdSteelHUDWidget::HighlightQuickBar(int32 Index,bool Valid)
 {
     const float Scale=ColdSteelUI::PixelScale(this);
+    const FLinearColor SlotFill=FLinearColor::FromSRGBColor(FColor(14,16,21,214));
     for(int32 I=0;I<QuickSlotSurfaces.Num();++I)
     {
         const bool Hover=I==Index;
-        QuickSlotSurfaces[I]->SetBrush(ColdSteelUI::RoundedBrush(Hover?ColdSteelUI::ButtonHover:ColdSteelUI::Content,7.f/Scale,
-            Hover?(Valid?ColdSteelUI::Success:ColdSteelUI::Danger):ColdSteelUI::Border,(Hover?2.f:1.f)/Scale));
+        QuickSlotSurfaces[I]->SetBrush(ColdSteelUI::RoundedBrush(Hover?ColdSteelUI::ButtonHover:SlotFill,7.f/Scale,
+            Hover?(Valid?ColdSteelUI::Success:ColdSteelUI::Danger):ColdSteelUI::HUDGlassBorder,(Hover?2.f:1.f)/Scale));
     }
 }
 void UColdSteelHUDWidget::UpdateQuickDrag(UColdSteelQuickDrag* Drag,FVector2D Position)

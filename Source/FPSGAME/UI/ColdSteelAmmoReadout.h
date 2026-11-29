@@ -21,6 +21,7 @@ public:
     static constexpr float PreferredWidth = 360.f;
     void Refresh(const AFPSGAMECharacter* Character,const UColdSteelStatusModel* Model,bool MenuOpen);
     void UpdateLayout(float WidthPixels,float BottomPixels);
+    uint8 GetAlertLevel() const { return AlertLevel; }
 protected:
     virtual void NativeOnInitialized() override;
     virtual void NativeDestruct() override;
@@ -95,4 +96,19 @@ private:
 
     void SetTextIfChanged(UTextBlock* Block,const FString& Value);
     void SetColorIfChanged(UTextBlock* Block,const FLinearColor& Color);
+    void SetModeBadge(const FString& Label,const FLinearColor& TextCol,const FLinearColor& BorderCol);
+    void SetCapacityReadout(const FString& Suffix);
+    void SetAmmoProgress(bool bShow,float Ratio,uint8 InAlertLevel,bool bReloading=false);
+    void SetCurrentLargeMode(bool bLarge);
+    // Appended transient widgets for P0 Cold Steel frosted glass & hierarchy upgrade.
+    UPROPERTY(Transient) TObjectPtr<class UBackgroundBlur> SurfaceBlur;
+    UPROPERTY(Transient) TObjectPtr<UBorder> ModeBadge;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> ModeBadgeText;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> CapacityText;
+    UPROPERTY(Transient) TObjectPtr<class USizeBox> AmmoBarSize;
+    UPROPERTY(Transient) TObjectPtr<class UNativeWidgetHost> AmmoBarHost;
+    FString LastModeBadgeText;
+    FLinearColor LastModeBadgeBorder=FLinearColor::Transparent;
+    uint8 AlertLevel=0;
+    bool bCurrentLargeNumber=true;
 };

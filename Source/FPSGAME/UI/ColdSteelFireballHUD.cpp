@@ -17,16 +17,31 @@ void UColdSteelHUDWidget::BuildQuickSlot(UOverlay* Overlay,int32 Index,FName Fix
 }
 void UColdSteelHUDWidget::RefreshQuickBar()
 {
-    for(const auto& QuickSlotWidget:QuickSlots)if(QuickSlotWidget)QuickSlotWidget->Refresh();
+    for(int32 Index=0;Index<QuickSlots.Num();++Index)
+    {
+        if(QuickSlotSurfaces.IsValidIndex(Index)&&QuickSlotSurfaces[Index]&&QuickSlotSurfaces[Index]->GetVisibility()==ESlateVisibility::Collapsed)continue;
+        if(QuickSlots[Index])QuickSlots[Index]->Refresh();
+    }
     // The fixed G slot follows the equipped weapon; it never consumes a learned-skill binding.
     if(RuneBladesSlotSurface&&RuneBladesDivider)
     {
-        const auto* Blades=GetOwningPlayerPawn()?GetOwningPlayerPawn()->FindComponentByClass<URuneOrbBladesComponent>():nullptr;
-        const auto* Staff=GetOwningPlayerPawn()?GetOwningPlayerPawn()->FindComponentByClass<UStaffWeaponComponent>():nullptr;
-        const auto* Charge=GetOwningPlayerPawn()?GetOwningPlayerPawn()->FindComponentByClass<UStarMarrowComponent>():nullptr;
+        const APawn* OwningPawn=GetOwningPlayerPawn();
+        const int32 CompCount=OwningPawn?OwningPawn->GetComponents().Num():0;
+        if(CachedQuickBarPawn.Get()!=OwningPawn||CachedQuickBarPawnComponents!=CompCount)
+        {
+            CachedQuickBarPawn=OwningPawn;
+            CachedQuickBarPawnComponents=CompCount;
+            CachedQuickBarBlades=OwningPawn?OwningPawn->FindComponentByClass<URuneOrbBladesComponent>():nullptr;
+            CachedQuickBarStaff=OwningPawn?OwningPawn->FindComponentByClass<UStaffWeaponComponent>():nullptr;
+            CachedQuickBarStarCharge=OwningPawn?OwningPawn->FindComponentByClass<UStarMarrowComponent>():nullptr;
+        }
+        const auto* Blades=CachedQuickBarBlades.Get();
+        const auto* Staff=CachedQuickBarStaff.Get();
+        const auto* Charge=CachedQuickBarStarCharge.Get();
         const bool bShow=(Blades&&Blades->SwordEquipped())||(Staff&&Staff->HasIlluminationSpecial())||(Charge&&Charge->IsEquipped());
-        const auto Visible=bShow?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed;
-        if(RuneBladesSlotSurface->GetVisibility()!=Visible)
-        {RuneBladesSlotSurface->SetVisibility(Visible);RuneBladesDivider->SetVisibility(Visible);}
+        const auto SlotVisible=bShow?ESlateVisibility::SelfHitTestInvisible:ESlateVisibility::Collapsed;
+        const auto DividerVisible=bShow?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed;
+        if(RuneBladesSlotSurface->GetVisibility()!=SlotVisible)
+        {RuneBladesSlotSurface->SetVisibility(SlotVisible);RuneBladesDivider->SetVisibility(DividerVisible);}
     }
 }

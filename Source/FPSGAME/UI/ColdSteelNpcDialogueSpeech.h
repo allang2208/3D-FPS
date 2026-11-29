@@ -5,48 +5,89 @@
 #include "Widgets/SCompoundWidget.h"
 
 class SBox;
+class SScrollBox;
 class STextBlock;
+
+enum class EColdSteelSpeechKind : uint8
+{
+    Dialogue = 0,
+    Appearance,
+    System
+};
 
 struct FColdSteelSpokenPassage
 {
     FString Text;
     FString Heading;
     TSharedPtr<SWidget> Illustration;
+    EColdSteelSpeechKind Kind = EColdSteelSpeechKind::Dialogue;
+    /** Keep the entire passage as one beat instead of splitting on sentence punctuation. */
+    bool bKeepWhole = false;
+    /** Reserved for Phase 3 NPC voice assets (/Game/Audio/NpcVoice/...). */
+    FString VoiceAsset;
 };
 
-/** Plays the authored passages in order, keeping one spoken sentence on screen. */
+/**
+ * Plays authored passages in sequence with clean Cold Steel typography, scrollable overflow,
+ * unboxed appearance accent bar, manual advance, and previous-beat backtrack.
+ */
 class SColdSteelNpcSpeech : public SCompoundWidget
 {
 public:
-    SLATE_BEGIN_ARGS(SColdSteelNpcSpeech) {}
+    SLATE_BEGIN_ARGS(SColdSteelNpcSpeech)
+        : _bAutoAdvance(false)
+    {}
         SLATE_ARGUMENT(TArray<FColdSteelSpokenPassage>, Passages)
+        SLATE_ARGUMENT(bool, bAutoAdvance)
         SLATE_EVENT(FSimpleDelegate, OnFinished)
+        SLATE_EVENT(FSimpleDelegate, OnStateChanged)
     SLATE_END_ARGS()
 
     void Construct(const FArguments& Args);
     bool IsRevealing() const { return VisibleCharacters < CharacterEnds.Num(); }
     bool HasMore() const { return IsRevealing() || Lines.IsValidIndex(Line + 1); }
+    bool HasNextLine() const { return Lines.IsValidIndex(Line + 1); }
+    bool CanGoBack() const { return Line > 0; }
+    bool IsAutoAdvanceEnabled() const { return bAutoAdvance; }
+    int32 LineCount() const { return Lines.Num(); }
+    int32 CurrentLineIndex() const { return Line; }
+    EColdSteelSpeechKind CurrentKind() const;
+
     bool RevealOrAdvance();
+    bool GoPrevious();
+    void SetAutoAdvance(bool bEnable);
     void Stop();
 
 private:
     struct FLine
     {
         FString Text;
-        int32 Passage;
+        int32 Passage = 0;
     };
+
     TArray<FColdSteelSpokenPassage> Passages;
     TArray<FLine> Lines;
     TArray<int32> CharacterEnds;
     int32 Line = INDEX_NONE;
     int32 VisibleCharacters = 0;
-    double StartedAt = 0., NextLineAt = 0.;
-    TSharedPtr<STextBlock> Heading, FullSentence, SpokenText;
+    double StartedAt = 0.;
+    double NextLineAt = 0.;
+    bool bAutoAdvance = false;
+    bool bNotifiedFinished = false;
+
+    TSharedPtr<SScrollBox> ScrollContainer;
+    TSharedPtr<SBox> AppearanceBar;
+    TSharedPtr<SBox> TextIndentBox;
+    TSharedPtr<STextBlock> Heading;
+    TSharedPtr<STextBlock> FullSentence;
+    TSharedPtr<STextBlock> SpokenText;
     TSharedPtr<SBox> Illustration;
     TWeakPtr<FActiveTimerHandle> Playback;
     FSimpleDelegate OnFinished;
+    FSimpleDelegate OnStateChanged;
 
-    void StartLine(int32 Index, double Now);
+    void StartLine(int32 Index, double Now, bool bInstantReveal = false);
     void Reveal(int32 Count, double Now);
+    void EnsurePlaybackTimer();
     EActiveTimerReturnType TickPlayback(double Now, float Delta);
 };
