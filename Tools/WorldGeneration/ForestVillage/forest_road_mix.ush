@@ -1,7 +1,11 @@
 float exteriorMix=0.;
+float4 r48Plan=0.;
+float4 r48Flow=float4(0.,.5,.5,0.);
 [branch] if(Look>=2.5)
 {
-    exteriorMix=Texture2DSampleLevel(RoadMixField,GetMaterialSharedSampler(RoadMixFieldSampler,Material.Clamp_WorldGroupSettings),roadFieldUV,0.).r;
+    r48Plan=Texture2DSampleLevel(RoadMixField,GetMaterialSharedSampler(RoadMixFieldSampler,Material.Clamp_WorldGroupSettings),roadFieldUV,0.);
+    r48Flow=Texture2DSampleLevel(TrackFrames,GetMaterialSharedSampler(TrackFramesSampler,Material.Clamp_WorldGroupSettings),roadFieldUV,0.);
+    exteriorMix=r48Plan.r;
 }
 [branch] if(exteriorMix<.999)
 {
@@ -30,92 +34,176 @@ float exteriorMix=0.;
         }
     };
     FRoadCrop crop;
-    const float pitch=1.04;
-    const float2 fieldOrigin=float2(-480.,224.),fieldSize=float2(640.,160.);
-    // Warp the boundaries only. Project every scan in isotropic metres.
-    float2 patchXY=terrain+.58*(float2(crop.Noise(terrain*.53),crop.Noise(terrain*.41+21.71))-.5);
+    const float pitch=1.18;
+    const float2 fieldOrigin=float2(-544.,24.),fieldSize=float2(768.,936.);
+    float roadDist=distance(P,Eye);
+    float extRelief=(1.-smoothstep(350.,1550.,roadDist))*.014;
+    // Two-octave domain warp eliminates any hexagonal lattice trace while keeping isotropic metric sampling.
+    float2 warpA=float2(crop.Noise(terrain*.43),crop.Noise(terrain*.37+21.71))-.5;
+    float2 warpB=float2(crop.Noise(terrain*1.15+7.3),crop.Noise(terrain*1.07-13.9))-.5;
+    float2 patchXY=terrain+.68*warpA+.22*warpB;
     float2 grid=float2(patchXY.x-.57735027*patchXY.y,1.15470054*patchXY.y)/pitch;
     float2 cell=floor(grid),f=frac(grid);
     bool upper=f.x+f.y>1.;
     float3 bary=upper?float3(f.x+f.y-1.,1.-f.y,1.-f.x):float3(1.-f.x-f.y,f.x,f.y);
     float3 weights=bary*bary*bary;
+    weights/=max(dot(weights,1.),.00001);
+    float cornerCut=smoothstep(2200.,4800.,roadDist)*.22;
     float3 tint=0.,tangent=0.,properties=0.;
     float mass=0.;
+    // 6-material organic selection across Pal (ChapelEarth/RockyRoad) + 2x2 Stony atlas (FineStony/GravelDirt/DarkMud/GroundRoots).
     [unroll] for(int corner=0;corner<3;++corner)
     {
-        float w=weights[corner];
+        float w=max(0.,weights[corner]-cornerCut);
         [branch] if(w>.00005)
         {
             float2 key=cell+(corner==0?(upper?float2(1,1):float2(0,0)):(corner==1?float2(1,0):float2(0,1)));
             float2 centre=float2(key.x+.5*key.y,.8660254*key.y)*pitch;
-            float2 plan=Texture2DSampleLevel(RoadMixField,GetMaterialSharedSampler(RoadMixFieldSampler,Material.Clamp_WorldGroupSettings),(centre-fieldOrigin)/fieldSize,0.).gb;
+            float2 cUV=clamp((centre-fieldOrigin)/fieldSize,0.,1.);
+            float4 cPlan=Texture2DSampleLevel(RoadMixField,GetMaterialSharedSampler(RoadMixFieldSampler,Material.Clamp_WorldGroupSettings),cUV,0.);
+            float4 cFlow=Texture2DSampleLevel(TrackFrames,GetMaterialSharedSampler(TrackFramesSampler,Material.Clamp_WorldGroupSettings),cUV,0.);
             float3 seed=crop.Hash(key+37.27),variant=crop.Hash(key-83.19);
-            bool stony=seed.x<plan.x;
-            // A stable choice per shared vertex keeps either side of an edge identical.
-            float index=variant.x<(stony?plan.y:plan.y*.52)?1.:0.;
+            // Probabilities by local road topology: roots at wooded shoulders, dark mud in hollows/ruts, coarse gravel on slopes/quarry.
+            // Pure limestone quarry pit floor (cPlan.g > 0.91, only present inside quarry) shifts smoothly to pale crushed gravel + rocky stone!
+            float quarryPure=smoothstep(.91,.99,cPlan.g);
+            float pRoots=cPlan.b*.82*(1.-quarryPure);
+            float pMud=saturate(cFlow.a*.88+cFlow.r*.26)*.72*(1.-.88*quarryPure);
+            float pGravel=lerp(cPlan.g*.86,1.45,quarryPure);
+            float pFine=(.24+.22*cPlan.g)*lerp(1.,.10,quarryPure);
+            float pBase=.42*(1.-.55*cPlan.g);
+            float pick=seed.x*(pRoots+pMud+pGravel+pFine+pBase);
+            bool useAtlas=true;
+            float2 tile=float2(0.,0.);
+            float physM=2.0;
+            if(pick<pRoots){tile=float2(1.,1.);physM=2.0;}
+            else if(pick<pRoots+pMud){tile=float2(0.,1.);physM=2.0;}
+            else if(pick<pRoots+pMud+pGravel){tile=float2(1.,0.);physM=2.0;}
+            else if(pick<pRoots+pMud+pGravel+pFine){tile=float2(0.,0.);physM=.44;}
+            else {useAtlas=false;tile=float2(variant.x<saturate(cPlan.g*.65+quarryPure*.45)?1.:0.,1.);physM=2.0;}
             float sn,cs;sincos(6.2831853*variant.y,sn,cs);
             float2 ax=float2(cs,sn),ay=float2(-sn,cs);
-            float scale=lerp(.96,1.04,variant.z)/(stony?.39:2.);
+            float scale=lerp(.92,1.08,variant.z)/physM;
             float2 coord=crop.Project(terrain-centre,ax,ay)*scale+seed.yz;
-            float2 invAtlas=stony?float2(.5,1.):float2(.5,.5);
-            float2 tile=float2(index,stony?0.:1.);
-            float2 gx=crop.Project(dx,ax,ay)*scale*span*invAtlas;
-            float2 gy=crop.Project(dy,ax,ay)*scale*span*invAtlas;
-            float2 uv=(tile+.015625+frac(coord)*span)*invAtlas;
+            float2 gx=crop.Project(dx,ax,ay)*scale*span*.5;
+            float2 gy=crop.Project(dy,ax,ay)*scale*span*.5;
+            float2 uv=(tile+.015625+frac(coord)*span)*.5;
             float3 a,rgb,micro;
-            [branch] if(stony)
+            [branch] if(useAtlas)
             {
                 a=Texture2DSampleGrad(StonyARH,GetMaterialSharedSampler(StonyARHSampler,Material.Clamp_WorldGroupSettings),uv,gx,gy).rgb;
-                uv=(tile+.015625+frac(coord+crop.Project(view,ax,ay)*scale*relief*(a.b-.5))*span)*invAtlas;
+                [branch] if(extRelief>.0001)
+                {
+                    uv=(tile+.015625+frac(coord+crop.Project(view,ax,ay)*scale*extRelief*(a.b-.5))*span)*.5;
+                }
                 rgb=Texture2DSampleGrad(StonyColor,GetMaterialSharedSampler(StonyColorSampler,Material.Clamp_WorldGroupSettings),uv,gx,gy).rgb;
                 micro=UnpackNormalMap(Texture2DSampleGrad(StonyNormal,GetMaterialSharedSampler(StonyNormalSampler,Material.Clamp_WorldGroupSettings),uv,gx,gy));
             }
             else
             {
                 a=Texture2DSampleGrad(PalData,GetMaterialSharedSampler(PalDataSampler,Material.Clamp_WorldGroupSettings),uv,gx,gy).rgb;
-                uv=(tile+.015625+frac(coord+crop.Project(view,ax,ay)*scale*relief*(a.b-.5))*span)*invAtlas;
+                [branch] if(extRelief>.0001)
+                {
+                    uv=(tile+.015625+frac(coord+crop.Project(view,ax,ay)*scale*extRelief*(a.b-.5))*span)*.5;
+                }
                 rgb=Texture2DSampleGrad(PalColor,GetMaterialSharedSampler(PalColorSampler,Material.Clamp_WorldGroupSettings),uv,gx,gy).rgb;
                 micro=UnpackNormalMap(Texture2DSampleGrad(PalNormal,GetMaterialSharedSampler(PalNormalSampler,Material.Clamp_WorldGroupSettings),uv,gx,gy));
             }
             float2 normalXY=ax*micro.x+ay*micro.y;
-#if PIXELSHADER
+#if (PIXELSHADER || COMPUTESHADER) && !RAYHITGROUPSHADER
             normalXY=TransformWorldVectorToTangent(Parameters.TangentToWorld,float3(normalXY,0.)).xy;
 #endif
-            w*=lerp(.78,1.22,a.b);
+            // Height-contrast weighting lets pebbles, roots and mud ridges pop cleanly instead of soft linear fog.
+            w*=pow(lerp(.55,1.55,a.b),1.35);
             tint+=w*rgb;tangent+=w*float3(normalXY,micro.z);properties+=w*a;mass+=w;
         }
     }
     float invMass=rcp(max(mass,.00001));
     tint*=invMass;tangent=normalize(tangent);properties*=invMass;
-    // The point ID selects a single road-aligned crop. Interpolating IDs would create false tracks.
-    int2 fieldPx=clamp((int2)floor(roadFieldUV*float2(2048,512)),int2(0,0),int2(2047,511));
-    int id=(int)round(RoadMixField.Load(int3(fieldPx,0)).a*255.);
-    [branch] if(id>0)
+
+    // Continuous flow-aligned twin wheel ruts using a 3-tap anchor lattice so road curves never shear UVs.
+    float rutFade=1.-smoothstep(2600.,4500.,roadDist);
+    float rutMask=r48Flow.r*rutFade;
+    [branch] if(rutMask>.02)
     {
-        float4 bytes=round(TrackFrames.Load(int3(id,0,0))*255.);
-        float2 centre=fieldOrigin+float2(dot(bytes.rg,float2(256,1)),dot(bytes.ba,float2(256,1)))*(fieldSize/65535.);
-        float4 frame=TrackFrames.Load(int3(id,1,0)),shape=TrackFrames.Load(int3(id,2,0));
-        float2 ax=normalize(frame.rg*2.-1.),ay=float2(-ax.y,ax.x);
-        float2 local=crop.Project(terrain-centre,ax,ay);
-        float ellipse=length(local/float2(shape.r*2.,shape.g));
-        float edgeNoise=crop.Noise(local*4.7+shape.b*39.);
-        float holes=crop.Noise(local*3.15-shape.b*52.);
-        float opacity=(1.-smoothstep(.52,.96,ellipse+(edgeNoise-.5)*.31))*smoothstep(.10,.52,holes)*shape.a;
-        [branch] if(opacity>.002)
+        const float rPitch=2.45;
+        float2 rGrid=float2(terrain.x-.57735027*terrain.y,1.15470054*terrain.y)/rPitch;
+        float2 rCell=floor(rGrid),rf=frac(rGrid);
+        bool rUp=rf.x+rf.y>1.;
+        float3 rBary=rUp?float3(rf.x+rf.y-1.,1.-rf.y,1.-rf.x):float3(1.-rf.x-rf.y,rf.x,rf.y);
+        float3 rW=rBary*rBary;
+        float3 tRgb=0.,tNrm=0.,tArh=0.;
+        float tMass=0.;
+        [unroll] for(int k=0;k<3;++k)
         {
-            float2 uv=local/2.7+frame.ba;
-            float2 gx=crop.Project(dx,ax,ay)/2.7,gy=crop.Project(dy,ax,ay)/2.7;
-            float3 a=Texture2DSampleGrad(TireARH,GetMaterialSharedSampler(TireARHSampler,Material.Wrap_WorldGroupSettings),uv,gx,gy).rgb;
-            uv+=crop.Project(view,ax,ay)*(relief/2.7)*(a.b-.5);
-            float3 rgb=Texture2DSampleGrad(TireColor,GetMaterialSharedSampler(TireColorSampler,Material.Wrap_WorldGroupSettings),uv,gx,gy).rgb;
-            float3 micro=UnpackNormalMap(Texture2DSampleGrad(TireNormal,GetMaterialSharedSampler(TireNormalSampler,Material.Wrap_WorldGroupSettings),uv,gx,gy));
-            float2 normalXY=ax*micro.x+ay*micro.y;
-#if PIXELSHADER
-            normalXY=TransformWorldVectorToTangent(Parameters.TangentToWorld,float3(normalXY,0.)).xy;
+            float w=rW[k];
+            [branch] if(w>.002)
+            {
+                float2 key=rCell+(k==0?(rUp?float2(1,1):float2(0,0)):(k==1?float2(1,0):float2(0,1)));
+                float2 anchor=float2(key.x+.5*key.y,.8660254*key.y)*rPitch;
+                float2 aUV=clamp((anchor-fieldOrigin)/fieldSize,0.,1.);
+                float4 aFlow=Texture2DSampleLevel(TrackFrames,GetMaterialSharedSampler(TrackFramesSampler,Material.Clamp_WorldGroupSettings),aUV,0.);
+                float2 rawT=aFlow.gb*2.-1.;
+                float tLen=length(rawT);
+                float2 ax=tLen>.05?rawT/tLen:float2(1.,0.);
+                float2 ay=float2(-ax.y,ax.x);
+                float3 rSeed=crop.Hash(key+191.7);
+                // Pick Mud Tire Tracks (tile 1) in damp/muddy stretches, Dry Soil Tire Tracks (tile 0) on dry gravel.
+                float mudTrack=step(rSeed.x,saturate(aFlow.a*1.15+RainWetness*.45+.18));
+                float phys=mudTrack>.5?2.0:2.7;
+                float2 local=crop.Project(terrain-anchor,ax,ay)/phys+float2(rSeed.y,rSeed.z*.25);
+                float2 invT=float2(.5,1.);
+                float2 tileT=float2(mudTrack,0.);
+                float2 gxT=crop.Project(dx,ax,ay)*(span/phys)*invT;
+                float2 gyT=crop.Project(dy,ax,ay)*(span/phys)*invT;
+                float2 uvT=(tileT+.015625+frac(local)*span)*invT;
+                float3 ta=Texture2DSampleGrad(TireARH,GetMaterialSharedSampler(TireARHSampler,Material.Clamp_WorldGroupSettings),uvT,gxT,gyT).rgb;
+                [branch] if(extRelief>.0001)
+                {
+                    uvT=(tileT+.015625+frac(local+crop.Project(view,ax,ay)*(extRelief/phys)*(ta.b-.5))*span)*invT;
+                }
+                float3 tc=Texture2DSampleGrad(TireColor,GetMaterialSharedSampler(TireColorSampler,Material.Clamp_WorldGroupSettings),uvT,gxT,gyT).rgb;
+                float3 tn=UnpackNormalMap(Texture2DSampleGrad(TireNormal,GetMaterialSharedSampler(TireNormalSampler,Material.Clamp_WorldGroupSettings),uvT,gxT,gyT));
+                float2 nXY=ax*tn.x+ay*tn.y;
+#if (PIXELSHADER || COMPUTESHADER) && !RAYHITGROUPSHADER
+                nXY=TransformWorldVectorToTangent(Parameters.TangentToWorld,float3(nXY,0.)).xy;
 #endif
-            tint=lerp(tint,rgb,opacity);tangent=normalize(lerp(tangent,float3(normalXY,micro.z),opacity));
-            properties=lerp(properties,a,opacity);
+                w*=lerp(.68,1.32,ta.b);
+                tRgb+=w*tc;tNrm+=w*float3(nXY,tn.z);tArh+=w*ta;tMass+=w;
+            }
         }
+        float invT=rcp(max(tMass,.00001));
+        tRgb*=invT;tNrm=normalize(tNrm);tArh*=invT;
+        float hEdge=smoothstep(.04,.82,rutMask+(tArh.b-properties.b)*.28);
+        // Compacted wheel track darkening + slight cavity AO deepen
+        tRgb*=lerp(1.,.84,rutMask);
+        tArh.r*=lerp(1.,.86,rutMask);
+        tint=lerp(tint,tRgb,hEdge);
+        tangent=normalize(lerp(tangent,tNrm,hEdge));
+        properties=lerp(properties,tArh,hEdge);
     }
-    c=lerp(c,tint,exteriorMix);n=lerp(n,tangent,exteriorMix);packed=lerp(packed,properties,exteriorMix);
+    tint*=lerp(1.,.88,r48Flow.r*(1.-rutFade));
+
+    // Macro organic tint variation (8-28m) breaks long-range uniformity across bends.
+    float macroV=r48Plan.a;
+    float3 warmShift=lerp(float3(.90,.91,.93),float3(1.07,1.03,.96),macroV);
+    tint*=warmShift;
+
+    // Concave moisture & micro-puddle water film (deep hollows/ruts darken and glint realistically; rain expands puddles!).
+    float localMoist=saturate(r48Flow.a+RainWetness*(.32+.45*r48Flow.r));
+    float dampTint=smoothstep(.16,.78,localMoist);
+    tint*=lerp(1.,.64,dampTint);
+    properties.g=lerp(properties.g,min(properties.g,.42),dampTint);
+    float puddleLevel=saturate(localMoist*1.12-.52+(.46-properties.b)*.72);
+    float puddle=smoothstep(.10,.42,puddleLevel);
+    [branch] if(puddle>.002)
+    {
+        // Standing water film in depressed rut pockets: darkened muddy water, flattened normal, specular sky glint.
+        tint=lerp(tint,tint*.62,puddle);
+        tangent=normalize(lerp(tangent,float3(0.,0.,1.),puddle*.92));
+        properties.g=lerp(properties.g,lerp(.09,.17,crop.Noise(terrain*2.3)),puddle);
+    }
+
+    c=lerp(c,tint,exteriorMix);
+    n=normalize(lerp(n,tangent,exteriorMix));
+    packed=lerp(packed,properties,exteriorMix);
 }

@@ -32,3 +32,29 @@ protected:
     virtual TArray<FPCGPinProperties> OutputPinProperties() const override;
     virtual FPCGElementPtr CreateElement() const override;
 };
+
+// One temporary streaming PCG cell per 16m x 16m high-grassland plains patch.
+UCLASS(NotBlueprintable, Transient)
+class AForestPlainsGrassCell : public AActor
+{
+    GENERATED_BODY()
+public:
+    AForestPlainsGrassCell();
+    FIntPoint Cell = FIntPoint::ZeroValue;
+    UPROPERTY() TObjectPtr<UPCGComponent> PCG;
+};
+
+UCLASS()
+class UPlainsGrassSitesSettings : public UPCGSettings
+{
+    GENERATED_BODY()
+public:
+#if WITH_EDITOR
+    virtual FName GetDefaultNodeName() const override { return TEXT("PlainsGrassSites"); }
+    virtual FText GetDefaultNodeTitle() const override { return NSLOCTEXT("ForestVillage","PlainsGrassSites","Nearby plains high-grass & wildflower sites"); }
+#endif
+protected:
+    virtual TArray<FPCGPinProperties> InputPinProperties() const override { return {}; }
+    virtual TArray<FPCGPinProperties> OutputPinProperties() const override;
+    virtual FPCGElementPtr CreateElement() const override;
+};

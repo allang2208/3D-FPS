@@ -62,11 +62,30 @@ namespace
                 FVector Sample = FMath::Lerp(Start, Target, double(I)/Count);
                 Sample.Z = Floor.Z;
                 FHitResult Hit;
-                if (!World.LineTraceSingleByChannel(Hit, Sample+Reach, Sample-Reach, Capsule.GetCollisionObjectType(), Query, Response)
-                    || !Move.IsWalkable(Hit) || (Hit.GetActor() && Hit.GetActor()->IsA<APawn>()))
-                    return false;
+                const auto IsValidFloorHit=[&](const FHitResult& Candidate)
+                {
+                    return !Candidate.bStartPenetrating
+                        && Move.IsWalkable(Candidate)
+                        && (!Candidate.GetActor() || !Candidate.GetActor()->IsA<APawn>())
+                        && FMath::Abs(Candidate.ImpactPoint.Z-Floor.Z) <= Step + UE_KINDA_SMALL_NUMBER;
+                };
+                bool bFound=World.LineTraceSingleByChannel(Hit, Sample+Reach, Sample-Reach, Capsule.GetCollisionObjectType(), Query, Response)
+                    && IsValidFloorHit(Hit);
+                if (!bFound)
+                {
+                    // Fallback to a 5 cm hoof-width sphere sweep so narrow bridge plank seams or cobble cracks
+                    // cannot falsely abort horizontal riding movement.
+                    FHitResult FootHit;
+                    const FCollisionShape FootSphere=FCollisionShape::MakeSphere(5.f);
+                    if (World.SweepSingleByChannel(FootHit, Sample+Reach, Sample-Reach, FQuat::Identity, Capsule.GetCollisionObjectType(), FootSphere, Query, Response)
+                        && IsValidFloorHit(FootHit))
+                    {
+                        Hit=FootHit;
+                        bFound=true;
+                    }
+                }
+                if (!bFound) return false;
                 const FVector Next = Hit.ImpactPoint;
-                if (FMath::Abs(Next.Z-Floor.Z) > Step + UE_KINDA_SMALL_NUMBER) return false;
                 const FVector& N = Hit.ImpactNormal;
                 const double RampRise = -(N.X*(Next.X-Floor.X) + N.Y*(Next.Y-Floor.Y))/N.Z;
                 if (Next.Z-Floor.Z > FMath::Max(0., RampRise) + UCharacterMovementComponent::MAX_FLOOR_DIST
@@ -100,13 +119,16 @@ bool AStableRidingHorse::ClearBody(const FVector& Delta, const FRotator& Rotatio
         if (N.Z > UE_KINDA_SMALL_NUMBER) Travel.Z = -(N.X*Delta.X + N.Y*Delta.Y)/N.Z;
     }
 
-    constexpr float BodyRadius=30.f, BodyHalf=56.f;
+    constexpr float BodyRadius=30.f, GroundBodyHalf=56.f, AirJumpBodyHalf=40.f;
+    const bool bAirJumpTucked = !Grounded && InJump();
+    const float BodyHalf = bAirJumpTucked ? AirJumpBodyHalf : GroundBodyHalf;
+    const FVector AirLiftOffset = bAirJumpTucked ? FVector(0.f, 0.f, 24.f) : FVector::ZeroVector;
     const auto Body = FCollisionShape::MakeCapsule(BodyRadius, BodyHalf);
     bool UsedGround = false;
     for (const float Offset : {-53.f, 56.f})
     {
-        const FVector Start = Centre + Forward*Offset;
-        const FVector End = Centre + Travel + Facing*Offset;
+        const FVector Start = Centre + AirLiftOffset + Forward*Offset;
+        const FVector End = Centre + AirLiftOffset + Travel + Facing*Offset;
         FHitResult Obstacle;
         if (!Trace.Blocked(Start, End, Body, &Obstacle)) continue;
         if (!Grounded || Obstacle.ImpactNormal.Z < -UE_KINDA_SMALL_NUMBER) return false;

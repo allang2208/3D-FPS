@@ -1,5 +1,6 @@
 #include "RiverPilotFXSubsystem.h"
 #include "FluidPresentationSubsystem.h"
+#include "ForestVillageRegion.h"
 #include "TemperateHillsWorld.h"
 #include "WaterImpactFootprints.h"
 #include "Components/StaticMeshComponent.h"
@@ -157,6 +158,23 @@ void URiverPilotFXSubsystem::BindForestWater(ATemperateHillsWorld* River,Tempera
 }
 UMaterialInterface* URiverPilotFXSubsystem::GetForestWaterMaterial() const{return ForestWaterMID.Get();}
 
+void URiverPilotFXSubsystem::BindForestRiverLake(ATemperateHillsWorld* River,AForestVillageRegion* Region,
+    UMaterialInterface* Material,UNiagaraSystem* Splash)
+{
+    if(!River||!Region||(!Region->HasRiverLake()&&!Region->HasPlainsPonds())||!Material||GetWorld()->GetNetMode()==NM_DedicatedServer)return;
+    if(!OwnerRiver.IsValid()) OwnerRiver=River;
+    ForestRiverLakeRegion=Region;
+    if(!WaterMID)
+    {
+        WaterMID=UMaterialInstanceDynamic::Create(Material,this);
+        WaterMID->SetScalarParameterValue(TEXT("WaterImpactEnabled"),1.f);
+        for(int32 I=0;I<RippleSlots;++I)
+            WaterMID->SetVectorParameterValue(FName(*FString::Printf(TEXT("WaterHit%d"),I)),FLinearColor(0,0,-10000,0));
+    }
+    if(Splash) PrepareSplashPool(Splash);
+    UE_LOG(LogTemp,Display,TEXT("WATER_IMPACTS forest river-lake bound (mat=%s)"),*Material->GetPathName());
+}
+
 bool URiverPilotFXSubsystem::FindStaticCrossing(const FVector& Start,const FVector& End,FVector& Position,
     FVector& Normal,UMaterialInstanceDynamic*& Material,float& Scale) const
 {
@@ -197,6 +215,12 @@ bool URiverPilotFXSubsystem::FindWaterCrossing(const FVector& Start,const FVecto
     if(OwnerRiver.IsValid()&&WaterMID&&RiverPlan&&RiverPlan->IntersectWaterSegment(Start,End,
         0.,RiverPlan->Points.Last().Distance,Position,Normal,Along)
         &&OwnerRiver->Height(Position.X,Position.Y)<Position.Z-1.)Material=WaterMID;
+    if(ForestRiverLakeRegion.IsValid()&&WaterMID)
+    {
+        FVector RLPos,RLNorm;
+        if(ForestRiverLakeRegion->IntersectRiverLakeSegment(Start,Material?Position:End,RLPos,RLNorm))
+        {Position=RLPos;Normal=RLNorm;Material=WaterMID;Scale=1.f;}
+    }
     if(ForestWaterPlan&&ForestWaterMID&&OwnerRiver.IsValid())
     {
         FVector PoolPoint;
@@ -302,6 +326,11 @@ bool URiverPilotFXSubsystem::IsSubmergedRiverbed(const FHitResult& Hit) const
         const auto Sample=RiverPlan->Sample(Hit.ImpactPoint.X,Hit.ImpactPoint.Y);
         if(Sample.Distance<Sample.HalfWidth&&Hit.ImpactPoint.Z<Sample.WaterZ-1.)return true;
     }
+    if(const auto* Region=ForestRiverLakeRegion.Get())
+    {
+        FForestRiverLakeSample S;
+        if(Region->SampleRiverLake(Hit.ImpactPoint.X,Hit.ImpactPoint.Y,S)&&Hit.ImpactPoint.Z<S.WaterZCm-1.)return true;
+    }
     // Only the thin wet floor directly below a registered surface suppresses dry dust.
     FVector Position,Normal;UMaterialInstanceDynamic* Material=nullptr;float Scale=1.f;
     return FindStaticCrossing(Hit.ImpactPoint+FVector(0,0,3),Hit.ImpactPoint,Position,Normal,Material,Scale);
@@ -311,6 +340,7 @@ void URiverPilotFXSubsystem::UnbindRiver(ATemperateHillsWorld* River)
 {
     if(River&&River!=OwnerRiver.Get())return;
     WaterMID=nullptr;RiverPlan.Reset();OwnerRiver.Reset();
+    ForestRiverLakeRegion.Reset();
     ForestWaterMID=nullptr;ForestWaterPlan.Reset();
 }
 

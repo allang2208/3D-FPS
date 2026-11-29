@@ -1,6 +1,6 @@
 ---
 name: ue5-landscape-authoring
-description: FPSGAME 户外地编构建入口，用于丘陵景观、道路景观、高度图、地表衔接、森林 PCG 分层与林雾。按主题定位制作源、地图组件和恢复版本。
+description: FPSGAME 户外地编构建入口，用于丘陵景观、道路景观、河流湖泊景观、平原/草原景观（Plains-R6-Standard-v1.0）、高度图、地表衔接、森林与草原 PCG 分层、野花防闪与林雾。按主题定位制作源、地图组件和恢复版本。
 ---
 
 # FPSGAME 户外地编
@@ -12,7 +12,8 @@ description: FPSGAME 户外地编构建入口，用于丘陵景观、道路景�
 ## 本工程的入口与依据
 
 - 复用录像中的搭建方法，先查[逐章时间码与原始资料](../../Docs/Production/HillsForestPathStudy.md#按视频定位)。原创高度图、作者测试图和正式地图分别登记在[高度图制作记录](../../Docs/Production/HillsForestPathStudy.md#fpsgame-独立制作的丘陵高度图)。
-- 以[双主题操作说明](../../Docs/WorldGeneration/hills-landscape-themes.md)、[主题注册表](../../Tools/WorldGeneration/ForestVillage/landscape_themes.json)和[制作入口](../../Tools/WorldGeneration/ForestVillage/landscape_themes.py)决定写哪个组件。生态层、分页及组合示例见[林地 PCG 分层](../../Docs/WorldGeneration/forest-village-ecology.md)。
+- 以[四主题操作说明](../../Docs/WorldGeneration/hills-landscape-themes.md)、[主题注册表](../../Tools/WorldGeneration/ForestVillage/landscape_themes.json)和[制作与校验入口](../../Tools/WorldGeneration/ForestVillage/landscape_themes.py)决定写哪个组件（`丘陵景观` / `道路景观` / `河流湖泊景观` / `平原景观·草原景观`）。生态层、分页及组合示例见[林地 PCG 分层](../../Docs/WorldGeneration/forest-village-ecology.md)。
+- 复用草原标准主题（`Plains-R6-Standard-v1.0`）、搭建 0–1,080 m 双层草海、处理有机生态交界、根治 UE 5.8 野花 TSR 闪动/模糊、二次开发 Megaplants 阔叶树或修复木桥骑马碰撞，读[草原标准主题与野花防闪规范](references/plains-grassland-and-anti-shimmer-standard.md)。
 - 做出可行走的凹凸，参考[路床残差](../../Docs/Production/HillsForestPathStudy.md#trail-cover-r21)、[自然地表起伏和水坑](../../Docs/Production/HillsForestPathStudy.md#hill-relief-pools-r28)、[村墙及山脚等高线](../../Docs/Production/HillsForestPathStudy.md#village-loess-r32)。露岩与碎石分用[岩壁和岩架](../../Docs/Production/HillsForestPathStudy.md#cliff-exposure-r35)、[坡脚堆积](../../Docs/Production/HillsForestPathStudy.md#cliff-talus-r36)。
 - 地表表现按[默认 B full 和全图草皮](../../Docs/Production/HillsForestPathStudy.md#continuous-meadow-r26)、[R27 细叶草替换](../../Docs/Production/HillsForestPathStudy.md#fine-meadow-r27)、[落叶随机边缘](../../Docs/Production/HillsForestPathStudy.md#road-leaf-edges-r34)复用。照明与时段按[林雾实装参数](../../Docs/Production/HillsForestPathStudy.md#forest-mist-r22)。
 - 联机与运行成本参照[正式图审查记录](../../Docs/WorldGeneration/forest-village-network-performance.md)。涉及角色档案、采伐或世界时钟时沿用现有权威实现。

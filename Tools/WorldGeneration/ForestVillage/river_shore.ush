@@ -1,0 +1,153 @@
+// RiverLake-R1 near-field POM bump-mapped & height-interlocked PBR river/lake shore shader.
+// Runs ONLY on M_ForestRiverTile (outer tiles TileY in {5,6,7}); early-outs identically to MI_ForestTilePacked when shoreMask<=0.002.
+#if (PIXELSHADER || COMPUTESHADER) && !RAYHITGROUPSHADER
+{
+    float rlShoreKeep = 1.0;
+    float2 rlUV = (P.xy * 0.01 - float2(-624., 320.)) / float2(1024., 384.);
+    [branch] if (rlUV.x >= 0. && rlUV.x <= 1. && rlUV.y >= 0. && rlUV.y <= 1.)
+    {
+        float4 sf = Texture2DSampleLevel(RiverShoreField, GetMaterialSharedSampler(RiverShoreFieldSampler, Material.Clamp_WorldGroupSettings), rlUV, 0.);
+        rlShoreKeep = 1.0 - smoothstep(0.05, 0.38, sf.r);
+        [branch] if (sf.r > 0.002)
+        {
+            float2 wXY = P.xy * 0.01;
+            float2 wDx = ddx(wXY), wDy = ddy(wXY);
+            float camDist = distance(CliffEye, P);
+            float pomFade = 1. - smoothstep(950., 1700., camDist);
+            float fineFade = 1. - smoothstep(2200., 5200., camDist);
+
+            // Macro organic anti-tiling domain warp (breaks repetition across 50m gravel beaches)
+            float2 warp = float2(
+                sin(wXY.x * 0.23 + wXY.y * 0.17) + 0.5 * cos(wXY.x * 0.61 - wXY.y * 0.43),
+                cos(wXY.x * 0.19 - wXY.y * 0.29) + 0.5 * sin(wXY.x * 0.53 + wXY.y * 0.47)
+            ) * 0.14;
+
+            float pitchStone = 1.55;
+            float pitchMud   = 2.15;
+            float2 uvStone = (wXY + warp) / pitchStone;
+            float2 uvMud   = (wXY - warp * 0.8) / pitchMud;
+            float2 dxStone = wDx / pitchStone, dyStone = wDy / pitchStone;
+            float2 dxMud   = wDx / pitchMud,   dyMud   = wDy / pitchMud;
+
+            // Surface weights from T_RiverLakeShoreField (R=shoreMask, G=waterlineWet, B=cobbleVsSilt, A=bankRock)
+            float rockMask = saturate(sf.a);
+            float wCob = smoothstep(0.46, 0.92, sf.b) * (1. - rockMask * 0.85);
+            float wPeb = smoothstep(0.16, 0.54, sf.b) * (1. - smoothstep(0.64, 0.95, sf.b)) * (1. - rockMask * 0.85);
+            float wMud = (1. - smoothstep(0.18, 0.64, sf.b)) * (1. - rockMask * 0.88);
+            float wRck = rockMask;
+
+            // Near-field 4-step Parallax Occlusion Mapping (POM) for crisp 3D cobble/pebble/rock bump relief!
+            float2 pomOff = float2(0., 0.);
+#if PIXELSHADER
+            [branch] if (pomFade > 0.02)
+            {
+                float3 vWS = normalize(CliffEye - P);
+                float3 vTS = TransformWorldVectorToTangent(Parameters.TangentToWorld, vWS);
+                // Select dominant relief quadrant for crisp POM raymarch (0,0=Cobbles, 1,0=Pebbles, 1,1=MossRock)
+                float2 domQ = (wRck > max(wCob, wPeb)) ? float2(1., 1.) : ((wCob >= wPeb) ? float2(0., 0.) : float2(1., 0.));
+                float pomScale = (0.044 * pomFade) * saturate(wCob + wPeb + wRck + 0.25 * wMud);
+                float2 maxShift = -(vTS.xy / max(abs(vTS.z), 0.38)) * pomScale;
+                float2 stepUV = maxShift / 4.0;
+                float2 curUV = uvStone;
+                float curLayer = 1.0;
+                float prevH = 1.0, curH = 1.0;
+                [unroll] for (int st = 0; st < 4; ++st)
+                {
+                    float2 qUV = 0.5 * (domQ + clamp(frac(curUV), 0.005, 0.995));
+                    curH = Texture2DSampleLevel(RiverShoreARH, GetMaterialSharedSampler(RiverShoreARHSampler, Material.Clamp_WorldGroupSettings), qUV, 0.).b;
+                    if (curH >= curLayer)
+                    {
+                        float denom = max(0.001, (curH - curLayer) - (prevH - (curLayer + 0.25)));
+                        float fracT = saturate((curH - curLayer) / denom);
+                        curUV -= stepUV * fracT;
+                        break;
+                    }
+                    prevH = curH;
+                    curUV += stepUV;
+                    curLayer -= 0.25;
+                }
+                pomOff = curUV - uvStone;
+            }
+#endif
+            uvStone += pomOff;
+            uvMud   += pomOff * 0.55;
+
+            // Rotated secondary layer on stone UVs to eliminate directional tiling on wide beaches
+            float2 uvStone2 = float2(uvStone.x * 0.80 - uvStone.y * 0.60, uvStone.x * 0.60 + uvStone.y * 0.80) * 0.77 + float2(0.37, 0.61);
+            float2 dxStone2 = float2(dxStone.x * 0.80 - dxStone.y * 0.60, dxStone.x * 0.60 + dxStone.y * 0.80) * 0.77;
+            float2 dyStone2 = float2(dyStone.x * 0.80 - dyStone.y * 0.60, dyStone.x * 0.60 + dyStone.y * 0.80) * 0.77;
+            float macroMix = smoothstep(-0.35, 0.45, sin(wXY.x * 0.14 - wXY.y * 0.19) * cos(wXY.x * 0.09 + wXY.y * 0.13));
+
+            float3 colSum = float3(0., 0., 0.);
+            float3 nrmSum = float3(0., 0., 0.);
+            float aoSum = 0., rghSum = 0., hSum = 0., wTot = 0.;
+
+            // Sample active quadrants with height-contrast interlocking (skip negligible quadrants!)
+            // Q(0,0)=Cobbles, Q(1,0)=Pebbles, Q(0,1)=WetMud, Q(1,1)=MossRock
+            [branch] if (wCob > 0.01)
+            {
+                float2 qA = 0.5 * (float2(0., 0.) + clamp(frac(uvStone), 0.004, 0.996));
+                float2 qB = 0.5 * (float2(0., 0.) + clamp(frac(uvStone2), 0.004, 0.996));
+                float3 arhA = Texture2DSampleGrad(RiverShoreARH, GetMaterialSharedSampler(RiverShoreARHSampler, Material.Clamp_WorldGroupSettings), qA, dxStone * 0.5, dyStone * 0.5).rgb;
+                float3 arhB = Texture2DSampleGrad(RiverShoreARH, GetMaterialSharedSampler(RiverShoreARHSampler, Material.Clamp_WorldGroupSettings), qB, dxStone2 * 0.5, dyStone2 * 0.5).rgb;
+                float3 arh = lerp(arhA, arhB, macroMix * 0.45);
+                float3 colA = Texture2DSampleGrad(RiverShoreColor, GetMaterialSharedSampler(RiverShoreColorSampler, Material.Clamp_WorldGroupSettings), qA, dxStone * 0.5, dyStone * 0.5).rgb;
+                float3 colB = Texture2DSampleGrad(RiverShoreColor, GetMaterialSharedSampler(RiverShoreColorSampler, Material.Clamp_WorldGroupSettings), qB, dxStone2 * 0.5, dyStone2 * 0.5).rgb;
+                float3 col = lerp(colA, colB, macroMix * 0.45);
+                float3 nrm = (fineFade > 0.01) ? UnpackNormalMap(Texture2DSampleGrad(RiverShoreNormal, GetMaterialSharedSampler(RiverShoreNormalSampler, Material.Clamp_WorldGroupSettings), qA, dxStone * 0.5, dyStone * 0.5)) : float3(0., 0., 1.);
+                float hw = wCob * pow(arh.b + 0.16, 2.2);
+                colSum += col * hw; nrmSum += nrm * hw; aoSum += arh.r * hw; rghSum += arh.g * hw; hSum += arh.b * hw; wTot += hw;
+            }
+            [branch] if (wPeb > 0.01)
+            {
+                float2 qA = 0.5 * (float2(1., 0.) + clamp(frac(uvStone * 1.15), 0.004, 0.996));
+                float3 arh = Texture2DSampleGrad(RiverShoreARH, GetMaterialSharedSampler(RiverShoreARHSampler, Material.Clamp_WorldGroupSettings), qA, dxStone * 0.575, dyStone * 0.575).rgb;
+                float3 col = Texture2DSampleGrad(RiverShoreColor, GetMaterialSharedSampler(RiverShoreColorSampler, Material.Clamp_WorldGroupSettings), qA, dxStone * 0.575, dyStone * 0.575).rgb;
+                float3 nrm = (fineFade > 0.01) ? UnpackNormalMap(Texture2DSampleGrad(RiverShoreNormal, GetMaterialSharedSampler(RiverShoreNormalSampler, Material.Clamp_WorldGroupSettings), qA, dxStone * 0.575, dyStone * 0.575)) : float3(0., 0., 1.);
+                float hw = wPeb * pow(arh.b + 0.15, 2.1);
+                colSum += col * hw; nrmSum += nrm * hw; aoSum += arh.r * hw; rghSum += arh.g * hw; hSum += arh.b * hw; wTot += hw;
+            }
+            [branch] if (wMud > 0.01)
+            {
+                float2 qM = 0.5 * (float2(0., 1.) + clamp(frac(uvMud), 0.004, 0.996));
+                float3 arh = Texture2DSampleGrad(RiverShoreARH, GetMaterialSharedSampler(RiverShoreARHSampler, Material.Clamp_WorldGroupSettings), qM, dxMud * 0.5, dyMud * 0.5).rgb;
+                float3 col = Texture2DSampleGrad(RiverShoreColor, GetMaterialSharedSampler(RiverShoreColorSampler, Material.Clamp_WorldGroupSettings), qM, dxMud * 0.5, dyMud * 0.5).rgb;
+                float3 nrm = (fineFade > 0.01) ? UnpackNormalMap(Texture2DSampleGrad(RiverShoreNormal, GetMaterialSharedSampler(RiverShoreNormalSampler, Material.Clamp_WorldGroupSettings), qM, dxMud * 0.5, dyMud * 0.5)) : float3(0., 0., 1.);
+                float hw = wMud * pow(arh.b + 0.22, 1.4);
+                colSum += col * hw; nrmSum += nrm * hw; aoSum += arh.r * hw; rghSum += arh.g * hw; hSum += arh.b * hw; wTot += hw;
+            }
+            [branch] if (wRck > 0.01)
+            {
+                float2 qR = 0.5 * (float2(1., 1.) + clamp(frac(uvMud * 0.92), 0.004, 0.996));
+                float3 arh = Texture2DSampleGrad(RiverShoreARH, GetMaterialSharedSampler(RiverShoreARHSampler, Material.Clamp_WorldGroupSettings), qR, dxMud * 0.46, dyMud * 0.46).rgb;
+                float3 col = Texture2DSampleGrad(RiverShoreColor, GetMaterialSharedSampler(RiverShoreColorSampler, Material.Clamp_WorldGroupSettings), qR, dxMud * 0.46, dyMud * 0.46).rgb;
+                float3 nrm = (fineFade > 0.01) ? UnpackNormalMap(Texture2DSampleGrad(RiverShoreNormal, GetMaterialSharedSampler(RiverShoreNormalSampler, Material.Clamp_WorldGroupSettings), qR, dxMud * 0.46, dyMud * 0.46)) : float3(0., 0., 1.);
+                float hw = wRck * pow(arh.b + 0.20, 2.0);
+                colSum += col * hw; nrmSum += nrm * hw; aoSum += arh.r * hw; rghSum += arh.g * hw; hSum += arh.b * hw; wTot += hw;
+            }
+
+            float invW = rcp(max(0.0001, wTot));
+            float3 sCol = colSum * invW;
+            float sAO   = clamp(aoSum * invW, 0.25, 1.0);
+            float sRgh  = clamp(rghSum * invW, 0.20, 0.95);
+            float sH    = saturate(hSum * invW);
+            float3 sNrm = normalize(lerp(float3(0., 0., 1.), normalize(nrmSum * invW + float3(0., 0., 0.001)), fineFade * 1.15));
+
+            // Macro organic riverbank color breakup (moss/silt patches) + capillary waterline & rain wetness!
+            float macroTone = 0.90 + 0.16 * sin(wXY.x * 0.11 + wXY.y * 0.08) * cos(wXY.x * 0.06 - wXY.y * 0.13);
+            float totalWet = max(sf.g, saturate(Wet) * 0.85);
+            // Physical porous darkening & specular gloss along waterline & rain (keeps submerged cobbles clearly readable!)
+            sCol *= macroTone * lerp(0.80, 1.0, sAO) * lerp(1.0, 0.58, totalWet);
+            sRgh  = lerp(sRgh, lerp(0.14, 0.24, 1. - sH), totalWet);
+
+            // Height-interlocking transition into surrounding forest meadow/cliff (stones poke cleanly through grass edge!)
+            float shoreBlend = smoothstep(0.02, 0.98, sf.r + (sH - 0.46) * 1.45 * sf.r * (1. - sf.r));
+            GroundColor     = lerp(GroundColor, sCol, shoreBlend);
+            MeadowNormal    = normalize(lerp(MeadowNormal, sNrm, shoreBlend));
+            LitterRoughness = lerp(LitterRoughness, sRgh, shoreBlend);
+        }
+    }
+    // PLAINS_ECOTONE_HOOK
+}
+#endif
+return GroundColor;

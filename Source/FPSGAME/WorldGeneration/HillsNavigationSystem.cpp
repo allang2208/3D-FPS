@@ -1,5 +1,6 @@
 #include "HillsNavigationSystem.h"
 #include "ForestVillageMap.h"
+#include "ForestVillageRegion.h"
 #include "AI/NavigationSystemConfig.h"
 #include "GameFramework/WorldSettings.h"
 #include "Engine/Engine.h"
@@ -103,9 +104,23 @@ bool UHillsNavigationSystem::InstallOnMap(UObject* Context)
         Bounds->Brush=NewObject<UModel>(Bounds,NAME_None,RF_Transactional);Bounds->Brush->Initialize(Bounds,false);
         Bounds->Brush->Polys=NewObject<UPolys>(Bounds->Brush,NAME_None,RF_Transactional);Bounds->GetBrushComponent()->Brush=Bounds->Brush;
     }
-    auto* Cube=NewObject<UCubeBuilder>(Bounds);Cube->X=102400.;Cube->Y=102400.;Cube->Z=60000.;
+    FBox2D NavBox(FVector2D(-51200., -51200.), FVector2D(51200., 51200.));
+    if(ForestVillageMap::Is(World))
+    {
+        NavBox=ForestVillageMap::Bounds();
+        for(TActorIterator<AForestVillageRegion> RegIt(World);RegIt;++RegIt)
+        {
+            if(RegIt->HasGround()){ NavBox=RegIt->GetWorldBounds(); break; }
+        }
+    }
+    const FVector2D NavSize=NavBox.GetSize();
+    auto* Cube=NewObject<UCubeBuilder>(Bounds);
+    Cube->X=FMath::Max(102400., NavSize.X);
+    Cube->Y=FMath::Max(102400., NavSize.Y);
+    Cube->Z=60000.;
     if(!Cube->Build(World,Bounds))return false;
-    Bounds->GetBrushComponent()->BuildSimpleBrushCollision();Bounds->SetActorLocation(ForestVillageMap::Is(World)?FVector(ForestVillageMap::Bounds().GetCenter(),0.):FVector::ZeroVector);
+    Bounds->GetBrushComponent()->BuildSimpleBrushCollision();
+    Bounds->SetActorLocation(ForestVillageMap::Is(World)?FVector(NavBox.GetCenter(),0.):FVector::ZeroVector);
     Bounds->ReregisterAllComponents();Bounds->MarkPackageDirty();
     return true;
 #else

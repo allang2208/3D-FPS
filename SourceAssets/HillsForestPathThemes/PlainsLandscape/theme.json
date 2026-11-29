@@ -1,0 +1,240 @@
+{
+  "name": "平原景观",
+  "id": "PlainsLandscape",
+  "aliases": [
+    "平原",
+    "草原",
+    "草原景观",
+    "高草原",
+    "青原旷野",
+    "旷野"
+  ],
+  "status": "standard_approved",
+  "standard_version": "Plains-R6-Standard-v1.0",
+  "approved_at": "2026-11-29",
+  "pie_verified": true,
+  "component": "PlainsLandscapePCG",
+  "graph": "/Game/ForestPathStudy/VillageRegion/Themes/PCG_PlainsLandscape",
+  "owns": [
+    "东溪东侧 +1024m 扩图（Y∈[704..1728]m，64 块 5-UV 轻量水密带防裂切平裙边地形瓦片，总图 1024×2048m）及 Y∈[594..835]m 过桥自然草海漏斗与域扭曲无缝生态过渡带（大地图/3D 地表/近草/远景草五端同源）",
+    "M_PlainsMeadowTile（克隆自 M_ForestReferenceMesh 共享 plains_meadow_blend.ush 与 768×936m R48 统一森林碎石道路、无细分曲面、MPC_FPS_Weather 雨湿）与 2x2 2K 草皮图集",
+    "PCG_PlainsGrassNear 15 槽位流送齐胸高草原（4,384 活跃格、6,241,686 位点、视距 88–102m）与 11 种 Quixel 防闪防糊野花（M_PlainsTallGrass 纯标准节点顶点 WPO、0.70–0.95cm 微风 5.5–12m 渐隐、世界朝上法线、哑光 Spec=0.16/Rough=0.88、Clip=0.30、2 采样器、全部 1024px BC7 + Alpha 覆盖率 Mipmap + 3 级 LOD）",
+    "36,377 簇 48m–1,080m 零 WPO/零投影/零 RT 超轻全视野远景草穹丘层（SM_PlainsFarGrassPatch + M_PlainsFarGrassCard，同步过桥漏斗、根部 AO 与雨湿压暗）",
+    "3 处自然浅洼草甸水池（镜影草池/鸢尾浅洼池/睡莲林缘池，水深 0.6–1.27m 全域可涉水，SM_PlainsPondsWater 复用 M_RiverPilot 水体/涉水涟漪/脚步水花/轻波音效与 M 键地图蓝水地标）",
+    "宽冠阔叶多树种林带与 28 处岛林（英国橡树 37.8% / 银桦 27.2% / 欧洲桤木 25.3% / 鹅耳枥 9.1% / 池畔垂枝柳 0.6%）、501 株开花林缘与池岸灌木（白花接骨木 283 + 粉花海滨玫瑰/野蔷薇 218）、陡坡灰岩露头与独立湿岸子图（Themes/Plains/PCG_Wetland），合计 46,354 处烘焙实例"
+  ],
+  "reads": [
+    "Y=704m 既有东岸边界高程与斜率",
+    "东溪木桥道路终点、R48 统一森林道路中心线与东溪/翠影湖水岸保护区"
+  ],
+  "entrypoints": {
+    "acquire": "acquire_quixel_plains_r1.py",
+    "acquire_r3_flowers_ponds": "acquire_quixel_plains_r3.py",
+    "acquire_r6_megaplants": "acquire_quixel_megaplants_ue58_r6.py",
+    "acquire_r6_shrubs": "acquire_quixel_plains_r6.py",
+    "build_r6_elder_bloom": "build_plains_elder_bloom_r6.py",
+    "import_r6_woodland": "import_plains_woodland_r6.py",
+    "far_grass_r4": "build_plains_far_grass_r4.py",
+    "meadow_atlas": "build_plains_atlas_r1.py",
+    "terrain": "prepare_plains_r1.py",
+    "import_assets": "import_plains_r1.py",
+    "author": "author_plains_r1.py",
+    "capture": "capture_plains_r1.py",
+    "publish": "publish_plains_r1.py",
+    "export_standard": "export_plains_standard_theme.py",
+    "pcg": "landscape_themes.build"
+  },
+  "resources": {
+    "terrain_source": "Plains-R1/Terrain/plains.bin",
+    "ponds_source": "Plains-R1/Terrain/plains-ponds.bin",
+    "field_source": "Plains-R1/Terrain/T_PlainsField.png",
+    "pond_field_source": "Plains-R1/Terrain/T_PlainsPondField.png",
+    "grass_mask_source": "Plains-R1/Terrain/plains_grass.u8",
+    "grass_graph": "/Game/ForestPathStudy/VillageRegion/Plains/PCG_PlainsGrassNear",
+    "grass_slots_spec": "SourceAssets/HillsForestPathThemes/PlainsLandscape/grass-slots.json",
+    "standard_recipe": "SourceAssets/HillsForestPathThemes/PlainsLandscape/theme-standard-recipe.json",
+    "standard_snapshot": "F:/FPSGAMEData/ArtProduction/HillsForestPath/StandardThemes/PlainsLandscape-v1.0",
+    "meadow_atlas_source": "Plains-R1/MeadowAtlas",
+    "terrain_material": "/Game/ForestPathStudy/VillageRegion/Plains/M_PlainsMeadowTile",
+    "tall_grass_material": "/Game/ForestPathStudy/VillageRegion/Plains/M_PlainsTallGrass",
+    "far_grass_material": "/Game/ForestPathStudy/VillageRegion/Plains/M_PlainsFarGrassCard",
+    "far_grass_mesh": "/Game/ForestPathStudy/VillageRegion/Plains/FarGrass/SM_PlainsFarGrassPatch",
+    "ponds_water_mesh": "/Game/ForestPathStudy/VillageRegion/Plains/SM_PlainsPondsWater",
+    "water_material": "/Game/Fluids/RiverPilot20260923/M_RiverPilot",
+    "plains_assets": "/Game/ForestPathStudy/VillageRegion/Plains",
+    "megaplants_closure": "Plains-R1/r6-megaplant-deps.json",
+    "plains_catalog": "Plains-R1/plains-asset-catalog.json"
+  },
+  "layers": {
+    "terrain": {
+      "source": "Plains-R1/Terrain",
+      "owns": "Y∈[704..1728]m 64 块 2m 精度水密起伏平原地形（含 3 处自然草甸水池凹盆 SM_PlainsGround_00_00..07_07）与统一 M_PlainsMeadowTile 材质",
+      "shared": false,
+      "materials": [
+        "/Game/ForestPathStudy/VillageRegion/Plains/M_PlainsMeadowTile",
+        "/Game/ForestPathStudy/VillageRegion/Plains/MI_PlainsMeadowTilePacked"
+      ]
+    },
+    "Trees": {
+      "graph": "/Game/ForestPathStudy/VillageRegion/Themes/Plains/PCG_Trees",
+      "uses": "宽冠阔叶多树种群落（英国橡树 1,933 / 银桦 1,390 / 欧洲桤木 1,291 / 鹅耳枥 465 / 池畔与湿谷垂枝柳 32，共 5,111 株），覆盖林带、28 处草甸岛林与水池东北荫林（960–1200m 地平线视距、Nanite 体素植被、RIGID VSM、WPO 35m 截断）"
+    },
+    "Shrubs": {
+      "graph": "/Game/ForestPathStudy/VillageRegion/Themes/Plains/PCG_Shrubs",
+      "uses": "2,506 株林缘与池岸阶梯灌丛，含 501 株开花灌木（白花接骨木 SM_PlainsElderBloom 283 + 粉花海滨玫瑰/野蔷薇 SM_PlainsBeachRose & SM_vk3leazja 218）及榛/赤杨/矮桦绿灌丛（260–380m 剔除、WPO 22m 截断）"
+    },
+    "Grass": {
+      "graph": "/Game/ForestPathStudy/VillageRegion/Themes/Plains/PCG_Grass",
+      "uses": "36,377 簇 48m–1,080m 全视野超轻远景草穹丘（SM_PlainsFarGrassPatch，36→18→10 面/簇、世界空间朝上法线、过桥漏斗全覆、IGN 平滑交接、0 WPO/0 阴影/0 RT/0 Lumen）+ 1,218 株林荫蕨类/铃兰；近中景 0–102m 齐胸高草原与 11 种防闪野花海由 PCG_PlainsGrassNear 15 槽位流送驱动（6,241,686 位点）",
+      "near_graph": "/Game/ForestPathStudy/VillageRegion/Plains/PCG_PlainsGrassNear"
+    },
+    "Rocks": {
+      "graph": "/Game/ForestPathStudy/VillageRegion/Themes/Plains/PCG_Rocks",
+      "members": [
+        "Quixel 草原花岗岩露头（Granite Rock）",
+        "Quixel 草原地衣岩块（Lichen Rock）"
+      ]
+    },
+    "Wetland": {
+      "graph": "/Game/ForestPathStudy/VillageRegion/Themes/Plains/PCG_Wetland",
+      "uses": "995 处平原草甸水池与湿岸生态（可随 PlainsLandscape 整体复用至新地图）：水面平贴浮莲（Carolana/Rembrandt 睡莲 182）、浅滩慈姑（127）与水田芥（132）、半开敞袋状芦苇/莎草带（338，保留约 60% 开阔涉水观景岸）与平缓水蚀岸石/鹅卵石（219）"
+    }
+  },
+  "theme": "PlainsLandscape",
+  "points": 46354,
+  "total_instances": 46354,
+  "planting_sha256": "d3e2d31238a2b4572f6194d327ffbe604b80270eafbf3a2fe3ab6ed899d06895",
+  "mesh_palette_count": 41,
+  "streaming_grass_active_tiles": 4384,
+  "streaming_grass_total_sites": 6241686,
+  "streaming_flower_sites": 876150,
+  "far_grass_patch_count": 36377,
+  "tree_species_counts": {
+    "EnglishOak": 1933,
+    "SilverBirch": 1390,
+    "FieldAlder": 1291,
+    "Hornbeam": 465,
+    "Willow": 32,
+    "total": 5111
+  },
+  "flowering_shrub_counts": {
+    "ElderBloom": 283,
+    "WildRoseAndBeachRose": 218,
+    "total": 501
+  },
+  "meadow_ponds": [
+    {
+      "name": "MirrorMeadowPond",
+      "center_m": [
+        110.0,
+        878.0
+      ],
+      "water_z_m": 8.82,
+      "max_depth_m": 1.18,
+      "area_m2": 1140.0
+    },
+    {
+      "name": "IrisSwalePond",
+      "center_m": [
+        -48.0,
+        1105.0
+      ],
+      "water_z_m": 13.72,
+      "max_depth_m": 1.27,
+      "area_m2": 1516.0
+    },
+    {
+      "name": "WaterLilyGrovePool",
+      "center_m": [
+        162.0,
+        1230.0
+      ],
+      "water_z_m": 19.74,
+      "max_depth_m": 1.05,
+      "area_m2": 880.0
+    }
+  ],
+  "counts_by_group": {
+    "EnglishOakCanopy": 1919,
+    "SilverBirchCanopy": 1389,
+    "FieldAlderCanopy": 1287,
+    "HornbeamAccent": 465,
+    "SwaleGoatWillow": 26,
+    "HazelDomeSkirt": 1229,
+    "ElderBloomShrub": 258,
+    "BeachRoseShrub": 114,
+    "RoseHipShrub": 86,
+    "CompactHazelBush": 316,
+    "DwarfBirchShrub": 154,
+    "AlderBush": 238,
+    "SwaleGreenBush": 46,
+    "SpecimenEnglishOak": 14,
+    "SpecimenSkirt": 19,
+    "SwaleElderBloom": 14,
+    "SpecimenFieldAlder": 4,
+    "SpecimenSilverBirch": 1,
+    "SwaleWildRose": 12,
+    "SlopeOutcropRock": 147,
+    "GroveLilyOfValley": 499,
+    "GroveFern": 719,
+    "PondWaterLily": 182,
+    "PondCobble": 81,
+    "PondShoreSlab": 31,
+    "PondPebble": 83,
+    "PondGiantReed": 225,
+    "PondArrowhead": 127,
+    "PondMarshcress": 132,
+    "PondMossBoulder": 24,
+    "PondReedGrass": 46,
+    "PondSwampGrass": 34,
+    "PondSwordSedge": 33,
+    "PondsideWillow": 6,
+    "PondsideElderBloom": 11,
+    "PondsideWildRose": 6,
+    "FarGrassPatch": 36377
+  },
+  "reference_meshes": [
+    "/Game/ForestPathStudy/VillageRegion/Plains/Trees/SM_PlainsFieldAlder.SM_PlainsFieldAlder",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Trees/SM_PlainsEnglishOak_A.SM_PlainsEnglishOak_A",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Trees/SM_PlainsEnglishOak_B.SM_PlainsEnglishOak_B",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Trees/SM_PlainsSilverBirch_A.SM_PlainsSilverBirch_A",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Trees/SM_PlainsSilverBirch_B.SM_PlainsSilverBirch_B",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Trees/SM_PlainsGoatWillow_A.SM_PlainsGoatWillow_A",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Trees/SM_PlainsPondWillow_B.SM_PlainsPondWillow_B",
+    "/Game/WorldGeneration/TemperateHills/WetBank/SM_ShoreAlderSapling_01.SM_ShoreAlderSapling_01",
+    "/Game/WorldGeneration/TemperateHills/WetBank/SM_ShoreAlderSapling_03.SM_ShoreAlderSapling_03",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Shrubs/plains_dwarf_birch/xblnaabqx_tier_2/StaticMeshes/SM_xblnaabqx_VarA.SM_xblnaabqx_VarA",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Shrubs/plains_dwarf_birch/xblnaabqx_tier_2/StaticMeshes/SM_xblnaabqx_VarB.SM_xblnaabqx_VarB",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Shrubs/SM_PlainsBeachRose_A.SM_PlainsBeachRose_A",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Shrubs/SM_PlainsBeachRose_B.SM_PlainsBeachRose_B",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Shrubs/plains_shrub_rose_hip/vk3leazja_tier_2/StaticMeshes/SM_vk3leazja_VarA.SM_vk3leazja_VarA",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Shrubs/plains_shrub_rose_hip/vk3leazja_tier_2/StaticMeshes/SM_vk3leazja_VarF.SM_vk3leazja_VarF",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Shrubs/plains_shrub_elder_bloom/SM_PlainsElderBloom_A/StaticMeshes/SM_PlainsElderBloom_A.SM_PlainsElderBloom_A",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Shrubs/plains_shrub_elder_bloom/SM_PlainsElderBloom_B/StaticMeshes/SM_PlainsElderBloom_B.SM_PlainsElderBloom_B",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Rocks/plains_rock_granite/pjtsT_tier_2/StaticMeshes/pjtsT_tier_2.pjtsT_tier_2",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Rocks/plains_rock_lichen/rcjsg_tier_2/StaticMeshes/rcjsg_tier_2.rcjsg_tier_2",
+    "/Game/ForestPathStudy/VillageRegion/RiverLake/Flora/wetland_glade_fern/xf5lebcqx_tier_2/StaticMeshes/SM_xf5lebcqx_VarA.SM_xf5lebcqx_VarA",
+    "/Game/ForestPathStudy/VillageRegion/RoadUpgrade/Foliage/seEoW/seEoW_tier_2/StaticMeshes/SM_seEoW_VarA.SM_seEoW_VarA",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Flowers/plains_fl_lily_valley/tkehfifia_tier_2/StaticMeshes/SM_tkehfifia_VarA.SM_tkehfifia_VarA",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Flowers/plains_fl_lily_valley/tkehfifia_tier_2/StaticMeshes/SM_tkehfifia_VarB.SM_tkehfifia_VarB",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Ponds/plains_pond_lily_carolana/uc2jdibia_tier_2/StaticMeshes/SM_uc2jdibia_VarA.SM_uc2jdibia_VarA",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Ponds/plains_pond_lily_carolana/uc2jdibia_tier_2/StaticMeshes/SM_uc2jdibia_VarB.SM_uc2jdibia_VarB",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Ponds/plains_pond_lily_rembrandt/uc2kajgia_tier_2/StaticMeshes/SM_uc2kajgia_VarA.SM_uc2kajgia_VarA",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Ponds/plains_pond_lily_rembrandt/uc2kajgia_tier_2/StaticMeshes/SM_uc2kajgia_VarB.SM_uc2kajgia_VarB",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Ponds/plains_pond_lily_rembrandt/uc2kajgia_tier_2/StaticMeshes/SM_uc2kajgia_VarD.SM_uc2kajgia_VarD",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Ponds/plains_pond_arrowhead/sjsmD_tier_2/StaticMeshes/SM_sjsmD_VarA.SM_sjsmD_VarA",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Ponds/plains_pond_arrowhead/sjsmD_tier_2/StaticMeshes/SM_sjsmD_VarB.SM_sjsmD_VarB",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Ponds/plains_pond_marshcress/theqfivr_tier_2/StaticMeshes/SM_theqfivr_VarA.SM_theqfivr_VarA",
+    "/Game/ForestPathStudy/VillageRegion/Plains/Ponds/plains_pond_marshcress/theqfivr_tier_2/StaticMeshes/SM_theqfivr_VarB.SM_theqfivr_VarB",
+    "/Game/ForestPathStudy/VillageRegion/Plains/FarGrass/SM_PlainsFarGrassPatch/StaticMeshes/SM_PlainsFarGrassPatch.SM_PlainsFarGrassPatch",
+    "/Game/ForestPathStudy/VillageRegion/RiverLake/Flora/wetland_giant_reed/sjllX_tier_2/StaticMeshes/SM_sjllX_VarA.SM_sjllX_VarA",
+    "/Game/ForestPathStudy/VillageRegion/RiverLake/Flora/wetland_reed_grass/slBjG_tier_2/StaticMeshes/SM_slBjG_VarA.SM_slBjG_VarA",
+    "/Game/ForestPathStudy/VillageRegion/RiverLake/Flora/wetland_swamp_grass/tefocd1r_tier_2/StaticMeshes/SM_tefocd1r_VarA.SM_tefocd1r_VarA",
+    "/Game/ForestPathStudy/VillageRegion/RiverLake/Flora/wetland_sword_sedge/ueyoebmia_tier_2/StaticMeshes/SM_ueyoebmia_VarA.SM_ueyoebmia_VarA",
+    "/Game/ForestPathStudy/VillageRegion/RiverLake/Rocks/shore_rock_shelf/wepoefs_tier_2/StaticMeshes/wepoefs_tier_2.wepoefs_tier_2",
+    "/Game/ForestPathStudy/VillageRegion/RiverLake/Rocks/river_cobble_b/vgincgwmw_tier_2/StaticMeshes/vgincgwmw_tier_2.vgincgwmw_tier_2",
+    "/Game/ForestPathStudy/VillageRegion/RiverLake/Rocks/river_cobble_a/uknmedo_tier_2/StaticMeshes/uknmedo_tier_2.uknmedo_tier_2",
+    "/Game/ForestPathStudy/VillageRegion/RiverLake/Rocks/river_pebbles_pack/ukhkbediw_tier_2/StaticMeshes/ukhkbediw_LOD0_TIER2_000.ukhkbediw_LOD0_TIER2_000"
+  ],
+  "frozen_at": "2026-11-29T18:34:23"
+}

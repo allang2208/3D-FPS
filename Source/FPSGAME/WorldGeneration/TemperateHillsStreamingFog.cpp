@@ -1,5 +1,6 @@
 #include "TemperateHillsWorld.h"
 #include "ForestVillageMap.h"
+#include "ForestVillageRegion.h"
 #include "HillsNightRaidSubsystem.h"
 #include "VT/RuntimeVirtualTexture.h"
 #include "TemperateHillsChapel.h"
@@ -156,15 +157,19 @@ void ATemperateHillsWorld::BuildValleyFog()
         }
     }
     if(S.Fog.Num()>=4)return;
-    const double Side=IsForestVillage()?double(ForestVillageMap::SideMeters):double(SizeMeters);
-    const double Half=Side*50.;const int32 Count=FMath::RoundToInt(Side/64.);
-    const FVector2D Origin=IsForestVillage()?ForestVillageMap::Bounds().Min:FVector2D(-Half,-Half);
+    const FBox2D FogBounds=IsForestVillage()
+        ? (S.ForestRegion.IsValid()?S.ForestRegion->GetWorldBounds():ForestVillageMap::Bounds())
+        : FBox2D(FVector2D(-double(SizeMeters)*50.,-double(SizeMeters)*50.),FVector2D(double(SizeMeters)*50.,double(SizeMeters)*50.));
+    const FVector2D FogSizeM=FogBounds.GetSize()*.01;
+    const int32 CountX=FMath::Max(1,FMath::RoundToInt(FogSizeM.X/64.));
+    const int32 CountY=FMath::Max(1,FMath::RoundToInt(FogSizeM.Y/64.));
+    const FVector2D Origin=FogBounds.Min;
     const int32 CX=FMath::FloorToInt((Center.X-Origin.X)/6400),CY=FMath::FloorToInt((Center.Y-Origin.Y)/6400);
     int32 Best=-1;double BestScore=DBL_MAX;FVector Position=FVector::ZeroVector;
-    for(int32 Y=FMath::Max(0,CY-3);Y<=FMath::Min(Count-1,CY+3);++Y)
-    for(int32 X=FMath::Max(0,CX-3);X<=FMath::Min(Count-1,CX+3);++X)
+    for(int32 Y=FMath::Max(0,CY-3);Y<=FMath::Min(CountY-1,CY+3);++Y)
+    for(int32 X=FMath::Max(0,CX-3);X<=FMath::Min(CountX-1,CX+3);++X)
     {
-        const int32 ID=Y*Count+X;if(S.Fog.Contains(ID))continue;
+        const int32 ID=Y*CountX+X;if(S.Fog.Contains(ID))continue;
         const uint32 Key=TemperateHillsSurface::Key(X,Y,Seed,1731);
         const double WX=Origin.X+(X+.5)*6400+(TemperateHillsSurface::Unit(Key)-.5)*3000;
         const double WY=Origin.Y+(Y+.5)*6400+(TemperateHillsSurface::Unit(Key+1)-.5)*3000;

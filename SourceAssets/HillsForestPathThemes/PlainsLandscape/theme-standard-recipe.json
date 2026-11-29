@@ -1,0 +1,121 @@
+{
+  "schema": "fpsgame.landscape_theme.standard_recipe.v1",
+  "id": "PlainsLandscape",
+  "name": "平原景观",
+  "aliases": [
+    "平原",
+    "草原",
+    "草原景观",
+    "高草原",
+    "青原旷野",
+    "旷野"
+  ],
+  "standard_version": "Plains-R6-Standard-v1.0",
+  "approved_at": "2026-11-29",
+  "pie_verified": true,
+  "visual_style": "Chlorophyll Engine high-meadow rolling plains: 0-1,080 m continuous grass sea, 11 anti-shimmer wildflower species, broad-crown oak/birch/alder/willow copses, white elderberry & pink rose woodland skirts, and 3 wadeable mirror meadow ponds.",
+  "required_ue_roots": [
+    "/Game/ForestPathStudy/VillageRegion/Themes/PCG_PlainsLandscape",
+    "/Game/ForestPathStudy/VillageRegion/Themes/Plains",
+    "/Game/ForestPathStudy/VillageRegion/Plains",
+    "/Game/Megaplant_Library (93-asset dependency closure listed in r6-megaplant-deps.json)",
+    "/Game/WorldGeneration/TemperateHills/WetForest/CarpetGrass (resident 4-LOD SM_RainforestGrass{Low,Spreading,Tall})",
+    "/Game/Fluids/RiverPilot20260923/M_RiverPilot (pond water optics)"
+  ],
+  "composition_layers": {
+    "1_terrain_and_ecotone": {
+      "material": "/Game/ForestPathStudy/VillageRegion/Plains/M_PlainsMeadowTile",
+      "shared_hlsl": "Tools/WorldGeneration/ForestVillage/plains_meadow_blend.ush",
+      "bridge_gateway_funnel": "bridgePull = -112 * exp(-((x - 52) / 175)^2), eastRamp = smoothstep(594, 622, y)",
+      "enable_tessellation": false,
+      "tile_seam_apron": "tangent-plane outward overlap (-3.5 cm) -> 0 cm gap, 0 Nanite edge crease"
+    },
+    "2_near_mid_streaming_grass_and_flowers": {
+      "graph": "/Game/ForestPathStudy/VillageRegion/Plains/PCG_PlainsGrassNear",
+      "slots_spec": "grass-slots.json",
+      "range_m": [
+        0,
+        88
+      ],
+      "grass_slots": "0..3 (SM_RainforestGrass elevated 74-180 cm, +0 MB extra VRAM)",
+      "flower_slots": "4..14 (11 Quixel wildflowers, 1024 px BC7 alpha-cov mips, 3 LODs, pure-node calm WPO <=0.95 cm, WpoCap=14 m)"
+    },
+    "3_far_horizon_grass_domes": {
+      "mesh": "/Game/ForestPathStudy/VillageRegion/Plains/FarGrass/SM_PlainsFarGrassPatch",
+      "material": "/Game/ForestPathStudy/VillageRegion/Plains/M_PlainsFarGrassCard",
+      "range_m": [
+        48,
+        1080
+      ],
+      "count": 36377,
+      "gpu_flags": "CastShadow=False, WPO=0, VisibleInRayTracing=False, AffectDistanceField=False, AffectDynamicIndirect=False, ReceivesDecals=False"
+    },
+    "4_clustered_broadleaf_groves_and_flowering_skirts": {
+      "trees_graph": "/Game/ForestPathStudy/VillageRegion/Themes/Plains/PCG_Trees",
+      "shrubs_graph": "/Game/ForestPathStudy/VillageRegion/Themes/Plains/PCG_Shrubs",
+      "tree_ratios_pct": {
+        "EnglishOak": 37.8,
+        "SilverBirch": 27.2,
+        "FieldAlder": 25.3,
+        "Hornbeam": 9.1,
+        "Willow": 0.6
+      },
+      "flowering_shrub_count": 501,
+      "tree_cull_m": [
+        960,
+        1200
+      ],
+      "shrub_cull_m": [
+        260,
+        380
+      ],
+      "vsm_rule": "ShadowCacheInvalidationBehavior=RIGID, VisibleInRayTracing=False, WpoCap=35m(trees)/22m(shrubs)"
+    },
+    "5_meadow_ponds_and_wetland": {
+      "wetland_graph": "/Game/ForestPathStudy/VillageRegion/Themes/Plains/PCG_Wetland",
+      "water_mesh": "/Game/ForestPathStudy/VillageRegion/Plains/SM_PlainsPondsWater",
+      "depth_range_m": [
+        0.6,
+        1.27
+      ],
+      "open_wading_shore_pct": 60,
+      "plants": [
+        "WaterLily Carolana/Rembrandt",
+        "Arrowhead",
+        "Marshcress",
+        "GiantReed",
+        "ReedGrass",
+        "SwampGrass",
+        "SwordSedge",
+        "PondsideWillow"
+      ]
+    },
+    "6_outcrop_rocks": {
+      "rocks_graph": "/Game/ForestPathStudy/VillageRegion/Themes/Plains/PCG_Rocks",
+      "count": 147,
+      "members": [
+        "Granite Rock (Nanite)",
+        "Lichen Rock (Nanite)"
+      ]
+    }
+  },
+  "rebuild_and_reuse_commands": {
+    "verify_theme_cli": "python -c \"import sys; sys.path.insert(0, 'D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage'); import landscape_themes as t; print(t.verify('平原景观'))\"",
+    "rebuild_pcg_only_in_ue": "import landscape_themes as themes; themes.build('平原景观')",
+    "fast_flowers_refresh": "FPS_PLAINS_FAST_FLOWERS=1 FPS_PLAINS_SKIP_PREP=1 author_plains_r1.py",
+    "fast_meadow_seam_refresh": "FPS_PLAINS_FAST_MEADOW_SEAM=1 author_plains_r1.py",
+    "full_pipeline_rebuild": "prepare_plains_r1.py -> author_plains_r1.py -> capture_plains_r1.py -> publish_plains_r1.py -> export_plains_standard_theme.py"
+  },
+  "multiplayer_and_cook_contract": {
+    "build_cs_hashed_dirs": [
+      "Content/ForestPathStudy/VillageRegion/Plains",
+      "Content/ForestPathStudy/VillageRegion/Themes/Plains",
+      "Content/Megaplant_Library/Tree_English_Oak",
+      "Content/Megaplant_Library/Tree_Silver_Birch",
+      "Content/Megaplant_Library/Tree_Goat_Willow",
+      "Content/Megaplant_Library/Shrub_Beach_Rose"
+    ],
+    "megaplant_closure_count": 93,
+    "navmesh_bounds_max_y_cm": 172800.0
+  }
+}

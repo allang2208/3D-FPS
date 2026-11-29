@@ -1,0 +1,153 @@
+// Shared Chlorophyll-Engine sunlit grassland & organic forest-to-plains ecotone blend.
+// Injected IDENTICALLY into BOTH M_ForestRiverTile (Y <= 704 m) and M_PlainsMeadowTile (Y >= 704 m)
+// inside 'R26 continuous ground cover' (cloned from M_ForestReferenceMesh), guaranteeing:
+//   1. Mathematically 0.000000 seam discontinuity across Y = 704.000 m in sun, overcast, and rain!
+//   2. 100% pure Forest R48 Road (MF_TrailDirt + roadside_leaves.ush) all the way from Village Gate to Y = 922 m!
+//   3. Zero extra hardware texture samplers (strictly uses Material.Clamp_WorldGroupSettings shared sampler).
+{
+    float2 pmPl = P.xy * 0.01;
+    [branch] if (pmPl.y >= 592.0)
+    {
+        // Organic domain-warped meandering forest-to-plains ecotone + Bridge-Gateway Meadow Funnel (matches ForestVillagePlains & M-key Map 1:1!)
+        float dxBrPl = (pmPl.x - 52.0) / 175.0;
+        float bridgePullPl = -112.0 * exp(-(dxBrPl * dxBrPl));
+        float yEdgePl = 696.0 + bridgePullPl
+                      + 46.0 * sin(pmPl.x * 0.0115 + 0.65)
+                      + 28.0 * cos(pmPl.x * 0.0245 - 1.15)
+                      + 16.0 * sin(pmPl.x * 0.0530 + 2.10)
+                      +  9.0 * cos(pmPl.x * 0.0970 - 0.45);
+        float patchPl = 24.0 * sin(pmPl.x * 0.029 + pmPl.y * 0.025) * cos(pmPl.x * 0.021 - pmPl.y * 0.033)
+                      + 14.0 * sin(pmPl.x * 0.063 - pmPl.y * 0.055 + 1.4)
+                      +  8.0 * cos(pmPl.x * 0.115 + pmPl.y * 0.095 - 0.7);
+        float lakeGuardPl = smoothstep(-275.0, -185.0, pmPl.x);
+        float eastRampPl  = smoothstep(594.0, 622.0, pmPl.y);
+        float intrPl = smoothstep(-32.0, 38.0, (pmPl.y - yEdgePl) + patchPl)
+                     * lerp(lakeGuardPl, 1.0, smoothstep(704.0, 775.0, pmPl.y))
+                     * eastRampPl;
+        float plainsBlend = lerp(intrPl, 1.0, smoothstep(735.0, 835.0, pmPl.y));
+
+        // Keep 100% pure Forest R48 Road (MF_TrailDirt + shoulder leaves) untouched everywhere along Y in [462..922] m!
+        float2 ruvPl = (pmPl - float2(-544.0, 24.0)) / float2(768.0, 936.0);
+        float r48RoadPl = (ruvPl.x >= 0.0 && ruvPl.x <= 1.0 && ruvPl.y >= 0.0 && ruvPl.y <= 1.0)
+            ? Texture2DSampleLevel(PlainsRoadMix, GetMaterialSharedSampler(PlainsRoadMixSampler, Material.Clamp_WorldGroupSettings), ruvPl, 0.0).r
+            : 0.0;
+        float meadowW = plainsBlend * (1.0 - smoothstep(0.03, 0.42, r48RoadPl)) * rlShoreKeep;
+
+        [branch] if (meadowW > 0.002)
+        {
+            float2 fuvPl = saturate((pmPl - float2(-624.0, 592.0)) / float2(1024.0, 1136.0));
+            float2 puvPl = saturate((pmPl - float2(-624.0, 704.0)) / float2(1024.0, 1024.0));
+            float4 fldPl  = Texture2DSampleLevel(PlainsField,     GetMaterialSharedSampler(PlainsFieldSampler,     Material.Clamp_WorldGroupSettings), fuvPl, 0.0);
+            float4 pfldPl = Texture2DSampleLevel(PlainsPondField, GetMaterialSharedSampler(PlainsPondFieldSampler, Material.Clamp_WorldGroupSettings), puvPl, 0.0);
+
+            float openW    = saturate(fldPl.r);
+            float yellowW  = saturate(fldPl.g);
+            float whiteW   = saturate(fldPl.b);
+            float inNewY   = step(704.0, pmPl.y);
+            float pondWet  = saturate(pfldPl.r) * inNewY;
+            float purpleW  = saturate(pfldPl.g) * inNewY;
+            float redPinkW = saturate(pfldPl.b) * inNewY;
+            float pondBed  = saturate((pfldPl.a - 0.20) / 0.80) * inNewY;
+
+            // Multi-scale sunlit pasture macro variation (eliminates tiling across 1 km plain)
+            float mA = sin(pmPl.x * 0.019 + sin(pmPl.y * 0.014) * 1.6) * cos(pmPl.y * 0.017 - 0.7);
+            float mB = sin(pmPl.x * 0.047 - pmPl.y * 0.039 + 1.2) * cos(pmPl.x * 0.031 + pmPl.y * 0.043);
+            float macroVar = saturate(0.50 + 0.34 * mA + 0.16 * mB);
+
+            float2 uvNear = float2(0.9397 * pmPl.x + 0.3420 * pmPl.y, -0.3420 * pmPl.x + 0.9397 * pmPl.y) / 4.6;
+            float2 uvFar  = float2(0.8192 * pmPl.x - 0.5736 * pmPl.y,  0.5736 * pmPl.x + 0.8192 * pmPl.y) / 17.5;
+
+            float2 q00_n = float2(0.0, 0.0) + (frac(uvNear) * 0.492 + 0.004);
+            float2 q10_n = float2(0.5, 0.0) + (frac(uvNear) * 0.492 + 0.004);
+            float2 q01_n = float2(0.0, 0.5) + (frac(uvNear) * 0.492 + 0.004);
+            float2 q11_n = float2(0.5, 0.5) + (frac(uvNear) * 0.492 + 0.004);
+
+            float2 q00_f = float2(0.0, 0.0) + (frac(uvFar) * 0.492 + 0.004);
+            float2 q10_f = float2(0.5, 0.0) + (frac(uvFar) * 0.492 + 0.004);
+            float2 q01_f = float2(0.0, 0.5) + (frac(uvFar) * 0.492 + 0.004);
+
+            float2 gxN = ddx(uvNear) * 0.492, gyN = ddy(uvNear) * 0.492;
+            float2 gxF = ddx(uvFar)  * 0.492, gyF = ddy(uvFar)  * 0.492;
+
+            float3 cSunN  = Texture2DSampleGrad(PlainsAtlasColor, GetMaterialSharedSampler(PlainsAtlasColorSampler, Material.Clamp_WorldGroupSettings), q00_n, gxN, gyN).rgb;
+            float3 cClovN = Texture2DSampleGrad(PlainsAtlasColor, GetMaterialSharedSampler(PlainsAtlasColorSampler, Material.Clamp_WorldGroupSettings), q10_n, gxN, gyN).rgb;
+            float3 cGrvN  = Texture2DSampleGrad(PlainsAtlasColor, GetMaterialSharedSampler(PlainsAtlasColorSampler, Material.Clamp_WorldGroupSettings), q01_n, gxN, gyN).rgb;
+            float3 cSunF  = Texture2DSampleGrad(PlainsAtlasColor, GetMaterialSharedSampler(PlainsAtlasColorSampler, Material.Clamp_WorldGroupSettings), q00_f, gxF, gyF).rgb;
+            float3 cClovF = Texture2DSampleGrad(PlainsAtlasColor, GetMaterialSharedSampler(PlainsAtlasColorSampler, Material.Clamp_WorldGroupSettings), q10_f, gxF, gyF).rgb;
+            float3 cGrvF  = Texture2DSampleGrad(PlainsAtlasColor, GetMaterialSharedSampler(PlainsAtlasColorSampler, Material.Clamp_WorldGroupSettings), q01_f, gxF, gyF).rgb;
+
+            float3 nSun   = UnpackNormalMap(Texture2DSampleGrad(PlainsAtlasNormal, GetMaterialSharedSampler(PlainsAtlasNormalSampler, Material.Clamp_WorldGroupSettings), q00_n, gxN, gyN));
+            float3 nGrv   = UnpackNormalMap(Texture2DSampleGrad(PlainsAtlasNormal, GetMaterialSharedSampler(PlainsAtlasNormalSampler, Material.Clamp_WorldGroupSettings), q01_n, gxN, gyN));
+            float3 arhSun = Texture2DSampleGrad(PlainsAtlasARH,    GetMaterialSharedSampler(PlainsAtlasARHSampler,    Material.Clamp_WorldGroupSettings), q00_n, gxN, gyN).rgb;
+            float3 arhGrv = Texture2DSampleGrad(PlainsAtlasARH,    GetMaterialSharedSampler(PlainsAtlasARHSampler,    Material.Clamp_WorldGroupSettings), q01_n, gxN, gyN).rgb;
+
+            float camDistPl = distance(CliffEye, P);
+            float farMixPl  = smoothstep(2600.0, 13000.0, camDistPl);
+
+            float3 cSun  = lerp(lerp(cSunN, cSunF, 0.38), lerp(cSunN, cSunF, 0.76), farMixPl);
+            float3 cClov = lerp(lerp(cClovN, cClovF, 0.38), lerp(cClovN, cClovF, 0.76), farMixPl);
+            float3 cGrv  = lerp(lerp(cGrvN, cGrvF, 0.38), lerp(cGrvN, cGrvF, 0.76), farMixPl);
+
+            float3 meadowCol = lerp(cClov * float3(0.76, 0.84, 0.72), cSun * float3(0.82, 0.90, 0.68), saturate(0.22 + 0.72 * macroVar));
+#if (PIXELSHADER || COMPUTESHADER) && !RAYHITGROUPSHADER
+            float upZPl = saturate(Parameters.TangentToWorld[2].z);
+#else
+            float upZPl = 1.0;
+#endif
+            float ridgeGlow = lerp(0.90, 1.08, saturate(upZPl * 0.85 + 0.15) * (0.55 + 0.45 * macroVar));
+            meadowCol *= ridgeGlow;
+
+            // Synchronized traveling wind-wave shimmer sweeping across the rolling grassland
+            float wPhase = dot(pmPl, float2(0.76, 0.65)) * 0.135 - PlainsTime * 1.55
+                         + sin(dot(pmPl, float2(-0.52, 0.85)) * 0.062 + PlainsTime * 0.38) * 1.35;
+            float windWave = 0.5 + 0.5 * sin(wPhase);
+            float windStr  = openW * (1.0 - pondBed);
+            meadowCol *= lerp(1.0, lerp(0.93, 1.10, windWave), windStr * 0.80);
+
+            // Subtle painterly multi-species meadow floral wash beyond 3D flower cull
+            float farFlFade = smoothstep(3800.0, 12500.0, camDistPl) * (1.0 - pondWet);
+            float flWashA = 0.5 + 0.5 * sin(pmPl.x * 0.16 + sin(pmPl.y * 0.11) * 1.4) * cos(pmPl.y * 0.14 - 0.5);
+            float flWashB = 0.5 + 0.5 * cos(pmPl.x * 0.19 - pmPl.y * 0.13 + 0.9) * sin(pmPl.y * 0.17 + 0.4);
+            meadowCol = lerp(meadowCol, float3(0.46, 0.39, 0.08), yellowW  * openW * farFlFade * (0.04 + 0.08 * flWashA));
+            meadowCol = lerp(meadowCol, float3(0.42, 0.46, 0.34), whiteW   * openW * farFlFade * (0.02 + 0.05 * flWashA));
+            meadowCol = lerp(meadowCol, float3(0.24, 0.28, 0.46), purpleW  * openW * farFlFade * (0.02 + 0.06 * flWashB));
+            meadowCol = lerp(meadowCol, float3(0.44, 0.22, 0.18), redPinkW * openW * farFlFade * (0.02 + 0.05 * flWashB));
+
+            float3 groveCol = cGrv * float3(0.84, 0.90, 0.82);
+            float3 plCol = lerp(groveCol, meadowCol, smoothstep(0.06, 0.88, openW));
+            float3 plNrm = normalize(lerp(nGrv, nSun, openW));
+            float3 plARH = lerp(arhGrv, arhSun, openW);
+
+            // Sunlit Meadow Pond Basin (submerged sandy-gravel bed + capillary wet shoreline rim)
+            float bedMix = smoothstep(0.08, 0.85, pondBed);
+            [branch] if (bedMix > 0.002)
+            {
+                float3 cBedN   = Texture2DSampleGrad(PlainsAtlasColor,  GetMaterialSharedSampler(PlainsAtlasColorSampler,  Material.Clamp_WorldGroupSettings), q11_n, gxN, gyN).rgb;
+                float3 nBed    = UnpackNormalMap(Texture2DSampleGrad(PlainsAtlasNormal, GetMaterialSharedSampler(PlainsAtlasNormalSampler, Material.Clamp_WorldGroupSettings), q11_n, gxN, gyN));
+                float3 arhBed  = Texture2DSampleGrad(PlainsAtlasARH,    GetMaterialSharedSampler(PlainsAtlasARHSampler,    Material.Clamp_WorldGroupSettings), q11_n, gxN, gyN).rgb;
+                float bedNoise = 0.5 + 0.5 * sin(pmPl.x * 2.1 + sin(pmPl.y * 1.9)) * cos(pmPl.y * 2.3 - 0.4);
+                float3 pondSandCol = cBedN * lerp(float3(0.62, 0.64, 0.54), float3(0.46, 0.50, 0.42), bedNoise);
+                plCol = lerp(plCol, pondSandCol, bedMix);
+                plNrm = normalize(lerp(plNrm, nBed, bedMix * 0.85));
+                plARH = lerp(plARH, arhBed, bedMix);
+            }
+            float shoreDark = saturate(pondWet * (1.0 - 0.30 * bedMix));
+            plCol *= lerp(1.0, 0.58, shoreDark);
+
+            // Far-field grass-grain micro-sheen beyond 140 m
+            float grain = 0.5 + 0.5 * sin(pmPl.x * 2.8 + sin(pmPl.y * 1.9) * 1.4) * cos(pmPl.y * 3.1 - pmPl.x * 0.9);
+            plCol *= lerp(1.0, lerp(0.95, 1.05, grain), farMixPl * openW * (1.0 - pondBed));
+
+            // Rain wetness & pond shoreline wetness (100% consistent with M_ForestReferenceMesh wet darkening!)
+            float dampPl = max(saturate(Wet), pondWet * 0.92);
+            plCol *= lerp(1.0, 0.72, saturate(Wet) * (1.0 - shoreDark * 0.5));
+            float plRgh = clamp(lerp(plARH.g, 0.22, dampPl * 0.78) - windWave * windStr * 0.04, 0.16, 0.96);
+            float nFadePl = (1.0 - farMixPl * 0.58);
+            plNrm = normalize(float3(plNrm.xy * (0.64 * nFadePl), max(0.38, plNrm.z)));
+
+            GroundColor     = lerp(GroundColor, plCol, meadowW);
+            MeadowNormal    = normalize(lerp(MeadowNormal, plNrm, meadowW));
+            LitterRoughness = lerp(LitterRoughness, plRgh, meadowW);
+        }
+    }
+}

@@ -110,9 +110,9 @@
       "component": "RoadLandscapePCG",
       "graph": "/Game/ForestPathStudy/VillageRegion/Themes/PCG_RoadLandscape",
       "owns": [
-        "东门林道和采石场道路的路线、路床和路肩",
-        "B full 泥路、碎石过渡和路肩落叶",
-        "道路带内普通植被与装饰、沿路生成的倒木和松枝"
+        "东门林道和采石场道路的路线、路床、微起伏高度与路肩",
+        "6 材质随机混合路面、曲线双车辙、微洼水膜反光和 8 块路肩落叶碎屑",
+        "道路五分区生态植被、干净枯木、切坡岩块与路边中世纪乡土装饰"
       ],
       "reads": [
         "丘陵最终高度和地形法线",
@@ -121,42 +121,62 @@
       ],
       "entrypoints": {
         "pcg": "landscape_themes.build",
+        "lumber_mill_r49": "author_lumber_mill_r49.py",
+        "prepare_lumber_terrain": "prepare_lumber_mill_terrain_r49.py",
+        "prepare_lumber_dressing": "prepare_lumber_road_dressing_r49.py",
+        "build_lumber_arch": "build_lumber_mill_arch.py",
+        "import_lumber_assets": "import_lumber_mill_r49.py",
+        "road_upgrade_r48": "author_road_upgrade_r48.py",
+        "prepare_relief": "prepare_road_relief_r48.py",
+        "prepare_exterior_surface": "prepare_road_mix_r48.py",
+        "prepare_roadside_dressing": "prepare_road_dressing_r48.py",
+        "import_road_assets": "import_road_upgrade_r48.py",
         "surface": "author_gate_road_surface.py",
         "leaf_material": "author_roadside_leaves.py/install",
         "roadside_dressing": "prepare_forest_litter.py",
         "prepare_leaves": "prepare_forest_litter.py --leaves-only",
         "cliff_material": "author_cliff_exposure.py/rock_assets",
         "talus": "author_cliff_talus.install",
-        "exterior_surface": "author_forest_road_mix.install",
-        "prepare_exterior_surface": "prepare_forest_road_mix.py"
+        "exterior_surface": "author_forest_road_mix.install"
       },
       "resources": {
         "guides": [
           "HillReliefPools-R28/gate-road.csv",
-          "HillReliefPools-R28/quarry-road.csv"
+          "HillReliefPools-R28/quarry-road.csv",
+          "LumberMill-R49/Terrain/lumber-road.csv"
         ],
         "verge_width_m": 13.3,
-        "road_look": "B full",
+        "road_look": "B full R49",
         "road_function": "/Game/ForestPathStudy/VillageRegion/Reference/MF_TrailDirt",
         "road_settings": "/Game/ForestPathStudy/VillageRegion/Reference/GateRoad/MPC_GateRoad",
+        "relief_source": "LumberMill-R49/Terrain/region.i16",
+        "road_topology": "LumberMill-R49/Terrain/road-topo.npz",
+        "lumber_mill_yard": "LumberMill-R49/Terrain/lumber-yard.json",
+        "lumber_mill_assets": "/Game/ForestPathStudy/VillageRegion/LumberMill",
+        "lumber_mill_catalog": "LumberMill-R49/lumber-asset-catalog.json",
         "leaf_field": "/Game/ForestPathStudy/VillageRegion/WoodlandDressing/Leaves/T_ShoulderLeafField",
-        "leaf_source": "LeafEdges-R34",
-        "leaf_scans": "ForestLitter-R29",
+        "leaf_source": "LumberMill-R49/RoadMix/Leaves",
+        "leaf_scans": "RoadUpgrade-R48/Fab",
         "cliff_exposure": "CliffExposure-R35",
         "talus_source": "CliffTalus-R36",
         "talus_rock_catalog": "VillageFlora-R20/rock-pool.json",
-        "exterior_surface_source": "ForestRoadMix-R45",
+        "exterior_surface_source": "LumberMill-R49/RoadMix",
         "exterior_surface_field": "/Game/ForestPathStudy/VillageRegion/Reference/GateRoad/RoadMix/T_RoadMixField",
         "exterior_surface_scans": [
           "sbhjy2p0",
-          "sbhjzfp0",
-          "vl0iad3g"
-        ]
+          "ukgjeadew",
+          "sfrobjxa",
+          "smuqcifp",
+          "vl0iad3g",
+          "uhqndfvdy"
+        ],
+        "road_upgrade_assets": "/Game/ForestPathStudy/VillageRegion/RoadUpgrade",
+        "road_upgrade_catalog": "RoadUpgrade-R48/road-asset-catalog.json"
       },
       "layers": {
         "terrain": {
-          "source": "CliffExposure-R35",
-          "owns": "道路切坡范围与岩壁过渡",
+          "source": "RoadUpgrade-R48/Terrain",
+          "owns": "道路切坡、双车辙微起伏、路拱与积水浅洼及岩壁过渡",
           "shared": true,
           "edit_layer": "Forest cliff relief",
           "materials": [
@@ -171,21 +191,24 @@
             "NordicLedge",
             "BareShelf",
             "TalusFine",
-            "TalusFragment"
+            "TalusFragment",
+            "RoadUpgrade/Rocks (切坡角岩/苔岩/小石)",
+            "Mossy Stone Wall (护坡矮石墙)"
           ],
           "source_files": [
             "CliffExposure-R35/ledge-sites.bin",
-            "CliffTalus-R36/RoadLandscape/Rocks/talus-sites.bin"
+            "CliffTalus-R36/RoadLandscape/Rocks/talus-sites.bin",
+            "RoadUpgrade-R48/Themes/RoadLandscape/planting.bin"
           ]
         },
         "Grass": {
           "graph": "/Game/ForestPathStudy/VillageRegion/Themes/Road/PCG_Grass",
-          "uses": "露岩权重退草，保留根部土草斑",
+          "uses": "露岩权重退草 + 五分区路心草脊/干枯荒草/野草杂草/三叶草/林缘蕨类",
           "near_graph": "/Game/ForestPathStudy/VillageRegion/GrassCover/PCG_ForestGrassNear"
         },
         "Floor": {
           "graph": "/Game/ForestPathStudy/VillageRegion/Themes/Road/PCG_Floor",
-          "uses": "苔斑、泥斑；路肩落叶由地表材质绘制",
+          "uses": "苔斑、泥斑、采石场石灰岩碎屑、路边木篱笆/橡木桩/旧梁/木柴堆/木桶/木箱/断车轮；8 块路肩落叶与树皮松针由地表材质绘制",
           "leaf_field": "/Game/ForestPathStudy/VillageRegion/WoodlandDressing/Leaves/T_ShoulderLeafField"
         },
         "Trees": {
@@ -194,11 +217,196 @@
         },
         "Shrubs": {
           "graph": "/Game/ForestPathStudy/VillageRegion/Themes/Road/PCG_Shrubs",
-          "uses": "按主题边界分配的林缘和林下灌木"
+          "uses": "林缘榛灌木 + R43 Normandy 三系九款路缘灌木"
         },
         "Deadwood": {
           "graph": "/Game/ForestPathStudy/VillageRegion/Themes/Road/PCG_Deadwood",
-          "uses": "独立木体的倒木、木段和细枝；退役带土底座的扫描件"
+          "uses": "无泥土底座的独立树桩、苔藓倒木、桦木段和细枝（沿用 15 点贴地拟合）"
+        }
+      }
+    },
+    {
+      "name": "河流湖泊景观",
+      "id": "RiverLakeLandscape",
+      "aliases": [
+        "河流湖泊",
+        "河湖",
+        "水系"
+      ],
+      "component": "RiverLakeLandscapePCG",
+      "graph": "/Game/ForestPathStudy/VillageRegion/Themes/PCG_RiverLakeLandscape",
+      "owns": [
+        "东部 732m 可涉水自然河谷、三角洲浅滩（Shoal 1）与东南 5.5 万 m² 深水湖区（含湖心礁岛 Shoal 2）的 1m 高凹凸地形与水文栅格",
+        "M_ForestRiverTile 2x2 2K 岸线材质图集与近景 4 步 POM 视差凹凸着色器（含水线浸湿与 MPC_FPS_Weather 雨湿）",
+        "M_RiverPilot SingleLayerWater 水面网格、湖心 1.25m 透明 Pawn 专属防溺水屏障、空间化溪流/湖波环境音效及 M 键地图蓝水地标",
+        "Quixel 岸线苔藓巨石/下游砾石尾、平坦岸岩台、多尺度卵石滩、巨芦苇/沼泽草/河岸蕨、干净漂木与湿岸赤杨灌木 PCG"
+      ],
+      "reads": [
+        "丘陵既有高度场与森林边界",
+        "村庄、采石场与三条林道零变更保护区"
+      ],
+      "entrypoints": {
+        "acquire": "acquire_quixel_river_lake_r1.py",
+        "shore_atlas": "build_river_shore_atlas_r1.py",
+        "terrain": "prepare_river_lake_r1.py",
+        "import_assets": "import_river_lake_r1.py",
+        "pcg_plan": "prepare_river_lake_pcg_r1.py",
+        "author": "author_river_lake_r1.py",
+        "capture": "capture_river_lake_r1.py",
+        "publish": "publish_river_lake_r1.py",
+        "pcg": "landscape_themes.build"
+      },
+      "resources": {
+        "terrain_source": "RiverLake-R1/Terrain/region.i16",
+        "hydrology_source": "RiverLake-R1/Terrain/river-lake.bin",
+        "shore_atlas_source": "RiverLake-R1/ShoreAtlas",
+        "shore_material": "/Game/ForestPathStudy/VillageRegion/RiverLake/M_ForestRiverTile",
+        "water_material": "/Game/Fluids/RiverPilot20260923/M_RiverPilot",
+        "water_mesh": "/Game/ForestPathStudy/VillageRegion/RiverLake/SM_ForestRiverLakeWater",
+        "deep_barrier_mesh": "/Game/ForestPathStudy/VillageRegion/RiverLake/SM_ForestLakeDeepBarrier",
+        "river_lake_assets": "/Game/ForestPathStudy/VillageRegion/RiverLake",
+        "river_lake_catalog": "RiverLake-R1/river-lake-asset-catalog.json"
+      },
+      "layers": {
+        "terrain": {
+          "source": "RiverLake-R1/Terrain",
+          "owns": "Y>=320m 1m 级高凹凸河谷/滩涂/切坡/湖盆地形与 M_ForestRiverTile POM 岸线材质",
+          "shared": true,
+          "materials": [
+            "/Game/ForestPathStudy/VillageRegion/RiverLake/M_ForestRiverTile",
+            "/Game/ForestPathStudy/VillageRegion/RiverLake/MI_ForestRiverTilePacked"
+          ]
+        },
+        "Rocks": {
+          "graph": "/Game/ForestPathStudy/VillageRegion/Themes/RiverLake/PCG_Rocks",
+          "members": [
+            "Quixel 苔藓河石/湿岸巨石/北欧海岸巨岩与礁岛岩群",
+            "Quixel 平坦潮湿岸岩台",
+            "下游冲积砾石尾与多尺度河滩卵石（4 变体）"
+          ]
+        },
+        "Wetland": {
+          "graph": "/Game/ForestPathStudy/VillageRegion/Themes/RiverLake/PCG_Wetland",
+          "members": [
+            "Quixel 巨芦苇/河岸芦苇草/沼泽草/海岸剑莎草",
+            "Quixel 溪岸银叶林蕨（严禁启用退役 SM_BankSedge）"
+          ]
+        },
+        "Deadwood": {
+          "graph": "/Game/ForestPathStudy/VillageRegion/Themes/RiverLake/PCG_Deadwood",
+          "members": [
+            "无泥裙 Quixel 海岸漂木与苔藓河岸倒木"
+          ]
+        },
+        "Shrubs": {
+          "graph": "/Game/ForestPathStudy/VillageRegion/Themes/RiverLake/PCG_Shrubs",
+          "members": [
+            "SM_ShoreAlderSapling_01/03 湿岸赤杨幼树",
+            "Normandy 河岸过渡灌木"
+          ]
+        }
+      }
+    },
+    {
+      "name": "平原景观",
+      "id": "PlainsLandscape",
+      "aliases": [
+        "平原",
+        "草原",
+        "草原景观",
+        "高草原",
+        "青原旷野",
+        "旷野"
+      ],
+      "status": "standard_approved",
+      "standard_version": "Plains-R6-Standard-v1.0",
+      "approved_at": "2026-11-29",
+      "pie_verified": true,
+      "component": "PlainsLandscapePCG",
+      "graph": "/Game/ForestPathStudy/VillageRegion/Themes/PCG_PlainsLandscape",
+      "owns": [
+        "东溪东侧 +1024m 扩图（Y∈[704..1728]m，64 块 5-UV 轻量水密带防裂切平裙边地形瓦片，总图 1024×2048m）及 Y∈[594..835]m 过桥自然草海漏斗与域扭曲无缝生态过渡带（大地图/3D 地表/近草/远景草五端同源）",
+        "M_PlainsMeadowTile（克隆自 M_ForestReferenceMesh 共享 plains_meadow_blend.ush 与 768×936m R48 统一森林碎石道路、无细分曲面、MPC_FPS_Weather 雨湿）与 2x2 2K 草皮图集",
+        "PCG_PlainsGrassNear 15 槽位流送齐胸高草原（4,384 活跃格、6,241,686 位点、视距 88–102m）与 11 种 Quixel 防闪防糊野花（M_PlainsTallGrass 纯标准节点顶点 WPO、0.70–0.95cm 微风 5.5–12m 渐隐、世界朝上法线、哑光 Spec=0.16/Rough=0.88、Clip=0.30、2 采样器、全部 1024px BC7 + Alpha 覆盖率 Mipmap + 3 级 LOD）",
+        "36,377 簇 48m–1,080m 零 WPO/零投影/零 RT 超轻全视野远景草穹丘层（SM_PlainsFarGrassPatch + M_PlainsFarGrassCard，同步过桥漏斗、根部 AO 与雨湿压暗）",
+        "3 处自然浅洼草甸水池（镜影草池/鸢尾浅洼池/睡莲林缘池，水深 0.6–1.27m 全域可涉水，SM_PlainsPondsWater 复用 M_RiverPilot 水体/涉水涟漪/脚步水花/轻波音效与 M 键地图蓝水地标）",
+        "宽冠阔叶多树种林带与 28 处岛林（英国橡树 37.8% / 银桦 27.2% / 欧洲桤木 25.3% / 鹅耳枥 9.1% / 池畔垂枝柳 0.6%）、501 株开花林缘与池岸灌木（白花接骨木 283 + 粉花海滨玫瑰/野蔷薇 218）、陡坡灰岩露头与独立湿岸子图（Themes/Plains/PCG_Wetland），合计 46,354 处烘焙实例"
+      ],
+      "reads": [
+        "Y=704m 既有东岸边界高程与斜率",
+        "东溪木桥道路终点、R48 统一森林道路中心线与东溪/翠影湖水岸保护区"
+      ],
+      "entrypoints": {
+        "acquire": "acquire_quixel_plains_r1.py",
+        "acquire_r3_flowers_ponds": "acquire_quixel_plains_r3.py",
+        "acquire_r6_megaplants": "acquire_quixel_megaplants_ue58_r6.py",
+        "acquire_r6_shrubs": "acquire_quixel_plains_r6.py",
+        "build_r6_elder_bloom": "build_plains_elder_bloom_r6.py",
+        "import_r6_woodland": "import_plains_woodland_r6.py",
+        "far_grass_r4": "build_plains_far_grass_r4.py",
+        "meadow_atlas": "build_plains_atlas_r1.py",
+        "terrain": "prepare_plains_r1.py",
+        "import_assets": "import_plains_r1.py",
+        "author": "author_plains_r1.py",
+        "capture": "capture_plains_r1.py",
+        "publish": "publish_plains_r1.py",
+        "export_standard": "export_plains_standard_theme.py",
+        "pcg": "landscape_themes.build"
+      },
+      "resources": {
+        "terrain_source": "Plains-R1/Terrain/plains.bin",
+        "ponds_source": "Plains-R1/Terrain/plains-ponds.bin",
+        "field_source": "Plains-R1/Terrain/T_PlainsField.png",
+        "pond_field_source": "Plains-R1/Terrain/T_PlainsPondField.png",
+        "grass_mask_source": "Plains-R1/Terrain/plains_grass.u8",
+        "grass_graph": "/Game/ForestPathStudy/VillageRegion/Plains/PCG_PlainsGrassNear",
+        "grass_slots_spec": "SourceAssets/HillsForestPathThemes/PlainsLandscape/grass-slots.json",
+        "standard_recipe": "SourceAssets/HillsForestPathThemes/PlainsLandscape/theme-standard-recipe.json",
+        "standard_snapshot": "F:/FPSGAMEData/ArtProduction/HillsForestPath/StandardThemes/PlainsLandscape-v1.0",
+        "meadow_atlas_source": "Plains-R1/MeadowAtlas",
+        "terrain_material": "/Game/ForestPathStudy/VillageRegion/Plains/M_PlainsMeadowTile",
+        "tall_grass_material": "/Game/ForestPathStudy/VillageRegion/Plains/M_PlainsTallGrass",
+        "far_grass_material": "/Game/ForestPathStudy/VillageRegion/Plains/M_PlainsFarGrassCard",
+        "far_grass_mesh": "/Game/ForestPathStudy/VillageRegion/Plains/FarGrass/SM_PlainsFarGrassPatch",
+        "ponds_water_mesh": "/Game/ForestPathStudy/VillageRegion/Plains/SM_PlainsPondsWater",
+        "water_material": "/Game/Fluids/RiverPilot20260923/M_RiverPilot",
+        "plains_assets": "/Game/ForestPathStudy/VillageRegion/Plains",
+        "megaplants_closure": "Plains-R1/r6-megaplant-deps.json",
+        "plains_catalog": "Plains-R1/plains-asset-catalog.json"
+      },
+      "layers": {
+        "terrain": {
+          "source": "Plains-R1/Terrain",
+          "owns": "Y∈[704..1728]m 64 块 2m 精度水密起伏平原地形（含 3 处自然草甸水池凹盆 SM_PlainsGround_00_00..07_07）与统一 M_PlainsMeadowTile 材质",
+          "shared": false,
+          "materials": [
+            "/Game/ForestPathStudy/VillageRegion/Plains/M_PlainsMeadowTile",
+            "/Game/ForestPathStudy/VillageRegion/Plains/MI_PlainsMeadowTilePacked"
+          ]
+        },
+        "Trees": {
+          "graph": "/Game/ForestPathStudy/VillageRegion/Themes/Plains/PCG_Trees",
+          "uses": "宽冠阔叶多树种群落（英国橡树 1,933 / 银桦 1,390 / 欧洲桤木 1,291 / 鹅耳枥 465 / 池畔与湿谷垂枝柳 32，共 5,111 株），覆盖林带、28 处草甸岛林与水池东北荫林（960–1200m 地平线视距、Nanite 体素植被、RIGID VSM、WPO 35m 截断）"
+        },
+        "Shrubs": {
+          "graph": "/Game/ForestPathStudy/VillageRegion/Themes/Plains/PCG_Shrubs",
+          "uses": "2,506 株林缘与池岸阶梯灌丛，含 501 株开花灌木（白花接骨木 SM_PlainsElderBloom 283 + 粉花海滨玫瑰/野蔷薇 SM_PlainsBeachRose & SM_vk3leazja 218）及榛/赤杨/矮桦绿灌丛（260–380m 剔除、WPO 22m 截断）"
+        },
+        "Grass": {
+          "graph": "/Game/ForestPathStudy/VillageRegion/Themes/Plains/PCG_Grass",
+          "uses": "36,377 簇 48m–1,080m 全视野超轻远景草穹丘（SM_PlainsFarGrassPatch，36→18→10 面/簇、世界空间朝上法线、过桥漏斗全覆、IGN 平滑交接、0 WPO/0 阴影/0 RT/0 Lumen）+ 1,218 株林荫蕨类/铃兰；近中景 0–102m 齐胸高草原与 11 种防闪野花海由 PCG_PlainsGrassNear 15 槽位流送驱动（6,241,686 位点）",
+          "near_graph": "/Game/ForestPathStudy/VillageRegion/Plains/PCG_PlainsGrassNear"
+        },
+        "Rocks": {
+          "graph": "/Game/ForestPathStudy/VillageRegion/Themes/Plains/PCG_Rocks",
+          "members": [
+            "Quixel 草原花岗岩露头（Granite Rock）",
+            "Quixel 草原地衣岩块（Lichen Rock）"
+          ]
+        },
+        "Wetland": {
+          "graph": "/Game/ForestPathStudy/VillageRegion/Themes/Plains/PCG_Wetland",
+          "uses": "995 处平原草甸水池与湿岸生态（可随 PlainsLandscape 整体复用至新地图）：水面平贴浮莲（Carolana/Rembrandt 睡莲 182）、浅滩慈姑（127）与水田芥（132）、半开敞袋状芦苇/莎草带（338，保留约 60% 开阔涉水观景岸）与平缓水蚀岸石/鹅卵石（219）"
         }
       }
     }

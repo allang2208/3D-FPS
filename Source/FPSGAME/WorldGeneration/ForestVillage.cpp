@@ -28,6 +28,7 @@
 #include "EngineUtils.h"
 #include "LandscapeProxy.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "NiagaraSystem.h"
 #include "VT/RuntimeVirtualTexture.h"
 
 namespace
@@ -114,7 +115,8 @@ void ATemperateHillsWorld::BeginForestVillage()
     auto& S=*Streaming;
     HillsStreaming::AcquireStreamingBudget();
     bTerrainDestructionEnabled=false;
-    TArray<FSoftObjectPath> Paths{Assets->GroundMaterial.ToSoftObjectPath(),ForestPondMaterial.ToSoftObjectPath()};
+    TArray<FSoftObjectPath> Paths{Assets->GroundMaterial.ToSoftObjectPath(),ForestPondMaterial.ToSoftObjectPath(),
+        ForestRiverLakeMaterial.ToSoftObjectPath(),ForestRiverLakeSplash.ToSoftObjectPath()};
     if(GetNetMode()!=NM_DedicatedServer)
     {
         Paths.Add(ForestVillageRoadMaterial.ToSoftObjectPath());
@@ -231,8 +233,9 @@ void ATemperateHillsWorld::TickForestVillage()
                 if(Hazel)
                 {
                     Part->SetVisibleInRayTracing(false);
-                    if(Part->InstanceEndCullDistance==0 || Part->InstanceEndCullDistance>16000)
-                        Part->SetCullDistances(12000,16000);
+                    const int32 HazelCap = Part->Bounds.Origin.Y > 68000. ? 28000 : 16000;
+                    if(Part->InstanceEndCullDistance==0 || Part->InstanceEndCullDistance>HazelCap)
+                        Part->SetCullDistances(HazelCap*3/4,HazelCap);
                 }
             }
             else if(!Part->CastShadow)
@@ -242,12 +245,20 @@ void ATemperateHillsWorld::TickForestVillage()
             }
         }
         ForestWaterPlan=S.ForestRegion->GetWoodlandWater();
-        if(!ForestWaterPlan->Pools.IsEmpty() && GetNetMode()!=NM_DedicatedServer)
+        if(GetNetMode()!=NM_DedicatedServer)
             if(auto* FX=GetWorld()->GetSubsystem<URiverPilotFXSubsystem>())
             {
-                FX->BindForestWater(this,ForestWaterPlan,ForestPondMaterial.Get());
-                for(TActorIterator<AForestVillagePoolSurface> It(GetWorld());It;++It)
-                    It->UseWaterMaterial(FX->GetForestWaterMaterial());
+                if(!ForestWaterPlan->Pools.IsEmpty())
+                {
+                    FX->BindForestWater(this,ForestWaterPlan,ForestPondMaterial.Get());
+                    for(TActorIterator<AForestVillagePoolSurface> It(GetWorld());It;++It)
+                        It->UseWaterMaterial(FX->GetForestWaterMaterial());
+                }
+                if(S.ForestRegion->HasRiverLake() || S.ForestRegion->HasPlainsPonds())
+                {
+                    FX->BindForestRiverLake(this,S.ForestRegion.Get(),ForestRiverLakeMaterial.Get(),ForestRiverLakeSplash.Get());
+                    S.ForestRegion->ApplyRiverLakeWaterMaterial(FX->GetRiverMaterial());
+                }
             }
         S.ForestLandscape=Land;
         S.ForestBorderHeights.Reset(Columns);
@@ -289,7 +300,7 @@ void ATemperateHillsWorld::TickForestVillage()
             Wall->SetCanEverAffectNavigation(false);
             Wall->RegisterComponent();
         };
-        const auto B=ForestVillageMap::Bounds();
+        const auto B=S.ForestRegion->GetWorldBounds();
         Boundary(B.Min,{B.Max.X,B.Min.Y});
         Boundary({B.Max.X,B.Min.Y},B.Max);
         Boundary(B.Max,{B.Min.X,B.Max.Y});
@@ -348,7 +359,10 @@ FColor ATemperateHillsWorld::ForestMapLayers(double X,double Y,double GroundZ) c
 {
     const auto* Region=Streaming?Streaming->ForestRegion.Get():nullptr;
     double Road=Region?Region->MapRoadWeight(X,Y):0.;
-    const bool Wet=SampleForestWater(X,Y).Wet;
+    const bool bOnEastBridge = Region && Region->HasRiverLake()
+        && FMath::Abs(X - 5850.0) <= 275.0 && Y >= 56550.0 && Y <= 58450.0;
+    if (bOnEastBridge) Road = 1.0;
+    const bool Wet = !bOnEastBridge && (SampleForestWater(X,Y).Wet || (Region && Region->IsRiverLakeWet(X,Y)));
     bool Building=false;
     const FVector2D Local=VillageSite.Local(X,Y);
     if(VillageSite.bPlaced && FMath::Abs(Local.X)<=VillageSite.PadHalfX && FMath::Abs(Local.Y)<=VillageSite.PadHalfY)

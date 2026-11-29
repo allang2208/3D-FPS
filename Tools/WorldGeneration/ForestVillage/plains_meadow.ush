@@ -1,0 +1,180 @@
+// M_PlainsMeadowTile custom surface shader (Chlorophyll-Engine sunlit rolling grassland + wind shimmer + swale meadow ponds)
+// Inputs:
+//   P (float3 WorldPos cm), CamPos (float3 CameraPos cm), BaseN (float3 WorldNormal), Time (float), Wet (float WeatherWetness),
+//   FieldTex (Texture2D T_PlainsField), PondFieldTex (Texture2D T_PlainsPondField), AtlasColor, AtlasNormal, AtlasARH
+// Additional Outputs: OutNormal (float3), OutRoughness (float), OutAO (float)
+//
+// T_PlainsField RGBA layout (Alpha strictly >= 0.20 so PNG importer NEVER zeroes RGB!):
+//   R: openW   (1.0 = sunlit open tall-grass meadow, 0.0 = shaded broadleaf woodland floor)
+//   G: yellowW (0..1 golden meadow wildflower colony density)
+//   B: whiteW  (0..1 creamy-white daisy/chamomile/windflower colony density)
+//   A: 0.20 + 0.80 * trailW (meadow footpath weight)
+//
+// T_PlainsPondField RGBA layout (512x512, Alpha strictly >= 0.20):
+//   R: pondWet    (0..1 wet pond basin & capillary shoreline rim darkening)
+//   G: purpleBlue (0..1 Blue Lupin / Wall Iris / Native Violet distant meadow drift)
+//   B: redPink    (0..1 Field Poppy / Herb Robert crimson-rose distant meadow drift)
+//   A: 0.20 + 0.80 * pondBed (0..1 submerged sandy-gravel pond basin floor)
+
+float2 pm = P.xy * 0.01;
+float2 fuv = saturate((pm - float2(-624.0, 704.0)) / float2(1024.0, 1024.0));
+float4 fld  = Texture2DSampleLevel(FieldTex,     GetMaterialSharedSampler(FieldTexSampler,     Material.Clamp_WorldGroupSettings), fuv, 0.0);
+float4 pfld = Texture2DSampleLevel(PondFieldTex, GetMaterialSharedSampler(PondFieldTexSampler, Material.Clamp_WorldGroupSettings), fuv, 0.0);
+
+float openW      = saturate(fld.r);
+float yellowW    = saturate(fld.g);
+float whiteW     = saturate(fld.b);
+float trailW     = saturate((fld.a - 0.20) / 0.80);
+
+float pondWet    = saturate(pfld.r);
+float purpleW    = saturate(pfld.g);
+float redPinkW   = saturate(pfld.b);
+float pondBed    = saturate((pfld.a - 0.20) / 0.80);
+
+// Procedural multi-scale sunlit pasture macro variation (eliminates tiling & matches Chlorophyll Engine undulating light!)
+float mA = sin(pm.x * 0.019 + sin(pm.y * 0.014) * 1.6) * cos(pm.y * 0.017 - 0.7);
+float mB = sin(pm.x * 0.047 - pm.y * 0.039 + 1.2) * cos(pm.x * 0.031 + pm.y * 0.043);
+float macroVar = saturate(0.50 + 0.34 * mA + 0.16 * mB);
+
+// Anti-tiling dual-scale world-space UVs (rotated slightly to eliminate grid streaks across 1 km plain!)
+float2 uvNear = float2(0.9397 * pm.x + 0.3420 * pm.y, -0.3420 * pm.x + 0.9397 * pm.y) / 4.6;
+float2 uvFar  = float2(0.8192 * pm.x - 0.5736 * pm.y,  0.5736 * pm.x + 0.8192 * pm.y) / 17.5;
+
+// 2x2 atlas quad coordinates with 2-texel inset guard
+float2 q00_n = float2(0.0, 0.0) + (frac(uvNear) * 0.492 + 0.004);
+float2 q10_n = float2(0.5, 0.0) + (frac(uvNear) * 0.492 + 0.004);
+float2 q01_n = float2(0.0, 0.5) + (frac(uvNear) * 0.492 + 0.004);
+float2 q11_n = float2(0.5, 0.5) + (frac(uvNear) * 0.492 + 0.004);
+
+float2 q00_f = float2(0.0, 0.0) + (frac(uvFar) * 0.492 + 0.004);
+float2 q10_f = float2(0.5, 0.0) + (frac(uvFar) * 0.492 + 0.004);
+float2 q01_f = float2(0.0, 0.5) + (frac(uvFar) * 0.492 + 0.004);
+
+#if (PIXELSHADER || COMPUTESHADER) && !RAYHITGROUPSHADER
+float2 gxN = ddx(uvNear) * 0.492, gyN = ddy(uvNear) * 0.492;
+float2 gxF = ddx(uvFar)  * 0.492, gyF = ddy(uvFar)  * 0.492;
+float3 cSunN  = Texture2DSampleGrad(AtlasColor, AtlasColorSampler, q00_n, gxN, gyN).rgb;
+float3 cClovN = Texture2DSampleGrad(AtlasColor, AtlasColorSampler, q10_n, gxN, gyN).rgb;
+float3 cGrvN  = Texture2DSampleGrad(AtlasColor, AtlasColorSampler, q01_n, gxN, gyN).rgb;
+float3 cTrlN  = Texture2DSampleGrad(AtlasColor, AtlasColorSampler, q11_n, gxN, gyN).rgb;
+
+float3 cSunF  = Texture2DSampleGrad(AtlasColor, AtlasColorSampler, q00_f, gxF, gyF).rgb;
+float3 cClovF = Texture2DSampleGrad(AtlasColor, AtlasColorSampler, q10_f, gxF, gyF).rgb;
+float3 cGrvF  = Texture2DSampleGrad(AtlasColor, AtlasColorSampler, q01_f, gxF, gyF).rgb;
+
+float3 nSun   = UnpackNormalMap(Texture2DSampleGrad(AtlasNormal, AtlasNormalSampler, q00_n, gxN, gyN));
+float3 nGrv   = UnpackNormalMap(Texture2DSampleGrad(AtlasNormal, AtlasNormalSampler, q01_n, gxN, gyN));
+float3 nTrl   = UnpackNormalMap(Texture2DSampleGrad(AtlasNormal, AtlasNormalSampler, q11_n, gxN, gyN));
+
+float3 arhSun = Texture2DSampleGrad(AtlasARH, AtlasARHSampler, q00_n, gxN, gyN).rgb;
+float3 arhGrv = Texture2DSampleGrad(AtlasARH, AtlasARHSampler, q01_n, gxN, gyN).rgb;
+float3 arhTrl = Texture2DSampleGrad(AtlasARH, AtlasARHSampler, q11_n, gxN, gyN).rgb;
+#else
+float3 cSunN  = Texture2DSampleLevel(AtlasColor, AtlasColorSampler, q00_n, 2.0).rgb;
+float3 cClovN = Texture2DSampleLevel(AtlasColor, AtlasColorSampler, q10_n, 2.0).rgb;
+float3 cGrvN  = Texture2DSampleLevel(AtlasColor, AtlasColorSampler, q01_n, 2.0).rgb;
+float3 cTrlN  = Texture2DSampleLevel(AtlasColor, AtlasColorSampler, q11_n, 2.0).rgb;
+float3 cSunF  = cSunN;
+float3 cClovF = cClovN;
+float3 cGrvF  = cGrvN;
+float3 nSun   = float3(0.0, 0.0, 1.0);
+float3 nGrv   = float3(0.0, 0.0, 1.0);
+float3 nTrl   = float3(0.0, 0.0, 1.0);
+float3 arhSun = float3(0.85, 0.84, 0.5);
+float3 arhGrv = float3(0.80, 0.88, 0.5);
+float3 arhTrl = float3(0.82, 0.84, 0.5);
+#endif
+
+// Distance blend from detailed near grass blades -> velvety smooth far pasture (eliminates 100-900m tiling!)
+float camDist = distance(CamPos, P);
+float farMix = smoothstep(2600.0, 13000.0, camDist);
+
+float3 cSun  = lerp(lerp(cSunN, cSunF, 0.38), lerp(cSunN, cSunF, 0.76), farMix);
+float3 cClov = lerp(lerp(cClovN, cClovF, 0.38), lerp(cClovN, cClovF, 0.76), farMix);
+float3 cGrv  = lerp(lerp(cGrvN, cGrvF, 0.38), lerp(cGrvN, cGrvF, 0.76), farMix);
+
+// Rich natural late-spring Chlorophyll Engine meadow palette
+float3 meadowCol = lerp(cClov * float3(0.76, 0.84, 0.72), cSun * float3(0.82, 0.90, 0.68), saturate(0.22 + 0.72 * macroVar));
+float ridgeGlow = lerp(0.90, 1.08, saturate(BaseN.z * 0.85 + 0.15) * (0.55 + 0.45 * macroVar));
+meadowCol *= ridgeGlow;
+
+// Synchronized traveling wind-wave shimmer sweeping visibly across the rolling grassland!
+float wPhase = dot(pm, float2(0.76, 0.65)) * 0.135 - Time * 1.55
+             + sin(dot(pm, float2(-0.52, 0.85)) * 0.062 + Time * 0.38) * 1.35;
+float windWave = 0.5 + 0.5 * sin(wPhase);
+float windStrength = openW * (1.0 - trailW) * (1.0 - pondBed);
+meadowCol *= lerp(1.0, lerp(0.93, 1.10, windWave), windStrength * 0.80);
+
+// Subtle painterly multi-species meadow floral wash beyond 3D flower cull (smooth organic swells, ZERO blocky dots!)
+float farFlFade = smoothstep(3800.0, 12500.0, camDist) * (1.0 - pondWet);
+float flWashA = 0.5 + 0.5 * sin(pm.x * 0.16 + sin(pm.y * 0.11) * 1.4) * cos(pm.y * 0.14 - 0.5);
+float flWashB = 0.5 + 0.5 * cos(pm.x * 0.19 - pm.y * 0.13 + 0.9) * sin(pm.y * 0.17 + 0.4);
+meadowCol = lerp(meadowCol, float3(0.46, 0.39, 0.08), yellowW  * openW * farFlFade * (0.04 + 0.08 * flWashA));
+meadowCol = lerp(meadowCol, float3(0.42, 0.46, 0.34), whiteW   * openW * farFlFade * (0.02 + 0.05 * flWashA));
+meadowCol = lerp(meadowCol, float3(0.24, 0.28, 0.46), purpleW  * openW * farFlFade * (0.02 + 0.06 * flWashB));
+meadowCol = lerp(meadowCol, float3(0.44, 0.22, 0.18), redPinkW * openW * farFlFade * (0.02 + 0.05 * flWashB));
+
+// Soft organic blend: sunlit open pasture <-> shaded deep woodland floor strictly beneath actual tree canopies!
+float3 groveCol = cGrv * float3(0.84, 0.90, 0.82);
+float3 baseCol = lerp(groveCol, meadowCol, smoothstep(0.06, 0.88, openW));
+float3 baseNrm = normalize(lerp(nGrv, nSun, openW));
+float3 baseARH = lerp(arhGrv, arhSun, openW);
+
+// Blend Meadow Footpath (harmonized 1:1 with EastBridge R48 dusty pale gravel at Y=704m -> natural meadow track east of Y=785m!)
+float roadSeamT = smoothstep(704.0, 785.0, pm.y);
+float lumaTrl = dot(cTrlN, float3(0.30, 0.59, 0.11));
+float3 paleGravel = lerp(cTrlN, float3(lumaTrl, lumaTrl * 0.96, lumaTrl * 0.84), 0.58) * float3(1.18, 1.14, 1.08);
+float3 meadowTrailTone = cTrlN * float3(0.92, 0.90, 0.84);
+float3 roadCol = lerp(paleGravel, meadowTrailTone, roadSeamT);
+baseCol = lerp(baseCol, roadCol, trailW);
+baseNrm = normalize(lerp(baseNrm, nTrl, trailW));
+baseARH = lerp(baseARH, arhTrl, trailW);
+
+// Blend Sunlit Meadow Pond Basin (cool natural submerged sandy-gravel/silt bed + capillary wet shoreline rim!)
+float bedNoise = 0.5 + 0.5 * sin(pm.x * 2.1 + sin(pm.y * 1.9)) * cos(pm.y * 2.3 - 0.4);
+float3 pondSandCol = cTrlN * lerp(float3(0.62, 0.64, 0.54), float3(0.46, 0.50, 0.42), bedNoise);
+float bedMix = smoothstep(0.08, 0.85, pondBed);
+baseCol = lerp(baseCol, pondSandCol, bedMix);
+baseNrm = normalize(lerp(baseNrm, nTrl, bedMix * 0.85));
+baseARH = lerp(baseARH, arhTrl, bedMix);
+// Capillary shoreline darkening & glossy wet shore sheen
+float shoreDark = saturate(pondWet * (1.0 - 0.30 * bedMix));
+baseCol *= lerp(1.0, 0.58, shoreDark);
+
+// Organic meandering biome-intrusion ecotone across Y in [598..835] m (matches river_shore.ush & M-key Map 1:1!)
+// Eliminates ANY straight north-south seam line in BOTH clear sun and rainy weather!
+float dxBrM = (pm.x - 52.0) / 175.0;
+float bridgePullM = -112.0 * exp(-(dxBrM * dxBrM));
+float yEdge = 696.0 + bridgePullM
+            + 46.0 * sin(pm.x * 0.0115 + 0.65)
+            + 28.0 * cos(pm.x * 0.0245 - 1.15)
+            + 16.0 * sin(pm.x * 0.0530 + 2.10)
+            +  9.0 * cos(pm.x * 0.0970 - 0.45);
+float patchIntr = 24.0 * sin(pm.x * 0.029 + pm.y * 0.025) * cos(pm.x * 0.021 - pm.y * 0.033)
+                + 14.0 * sin(pm.x * 0.063 - pm.y * 0.055 + 1.4)
+                +  8.0 * cos(pm.x * 0.115 + pm.y * 0.095 - 0.7);
+float lakeSouthGuard = smoothstep(-275.0, -185.0, pm.x);
+float intrudeW = smoothstep(-32.0, 38.0, (pm.y - yEdge) + patchIntr)
+               * lerp(lakeSouthGuard, 1.0, smoothstep(704.0, 775.0, pm.y));
+float farEastW = smoothstep(735.0, 835.0, pm.y);
+float plainsSeam = lerp(intrudeW, 1.0, farEastW);
+// Match M_ForestRiverTile warm sunlit olive-meadow luminance [137,153,67] seamlessly across Y=704m (ZERO sharp edge!)
+float3 forestEdgeTint = lerp(float3(0.84, 0.90, 0.80), float3(1.0, 1.0, 1.0), plainsSeam);
+baseCol *= lerp(forestEdgeTint, float3(1.0, 1.0, 1.0), trailW * 0.96);
+
+// Subtle far-field directional grass-grain micro-sheen beyond 140m (keeps horizon ridges richly textured under/past 580m grass!)
+float grain = 0.5 + 0.5 * sin(pm.x * 2.8 + sin(pm.y * 1.9) * 1.4) * cos(pm.y * 3.1 - pm.x * 0.9);
+baseCol *= lerp(1.0, lerp(0.95, 1.05, grain), farMix * openW * (1.0 - trailW) * (1.0 - pondBed));
+
+// MPC_FPS_Weather dynamic rain wetness + pond shoreline wetness (wet road gets crisp puddle sheen matching R48 road!)
+float damp = max(saturate(Wet), pondWet * 0.92);
+baseCol *= lerp(1.0, 0.72, saturate(Wet) * (1.0 - shoreDark * 0.5));
+float roadWetRgh = lerp(0.24, 0.14, saturate(Wet) * (1.0 - roadSeamT * 0.5));
+float targetRgh = lerp(lerp(baseARH.g, 0.18, damp * 0.80), roadWetRgh, trailW * saturate(Wet));
+OutRoughness = clamp(targetRgh - windWave * windStrength * 0.04, 0.14, 0.96);
+OutAO = clamp(baseARH.r, 0.28, 1.0);
+// Preserve gentle grass micro-normal out to mid-far distance so rolling hills read lush & grassy!
+float nFade = (1.0 - farMix * 0.58);
+OutNormal = normalize(float3(baseNrm.xy * (0.64 * nFade), max(0.38, baseNrm.z)));
+
+return baseCol;

@@ -26,7 +26,7 @@ struct FMistSite
 
 TArray<FMistSite> SelectSites(const AForestVillageRegion& Region)
 {
-    const FBox2D Map=ForestVillageMap::Bounds();
+    const FBox2D Map=Region.GetWorldBounds();
     const FVector2D VillageMin=FVector2D(Region.GetSettlementMinM())*100.;
     const FBox2D Village(VillageMin,VillageMin+100.*FVector2D(ForestVillageRelief::Columns-1,ForestVillageRelief::Rows-1));
     const auto Water=Region.GetWoodlandWater();
@@ -50,19 +50,37 @@ TArray<FMistSite> SelectSites(const AForestVillageRegion& Region)
             for(int32 J=-2;J<=2;++J)
                 for(int32 I=-2;I<=2;++I)
                     Trees+=Region.HarvestTreeSite(Cell+FIntPoint(I,J))!=nullptr;
-            if(Trees<4) continue;
+
+            // Boost mist affinity along river valley, sheltered lake coves, and Eastern Plains meadow ponds within existing 12-pocket budget!
+            double RiverLakeShore=0.;
+            double WaterZCm=-760.;
+            if(Region.HasRiverLake() || Region.HasPlainsPonds())
+            {
+                FForestRiverLakeSample WetS;
+                bool bNearWet=Region.SampleRiverLake(PX,PY,WetS);
+                if(bNearWet) WaterZCm=WetS.WaterZCm;
+                if(!bNearWet)
+                {
+                    static const FVector2D Offs[]={{1800,0},{-1800,0},{0,1800},{0,-1800},{2800,2800},{-2800,2800},{2800,-2800},{-2800,-2800}};
+                    for(const FVector2D& O:Offs)
+                        if(Region.SampleRiverLake(PX+O.X,PY+O.Y,WetS)) { bNearWet=true; WaterZCm=WetS.WaterZCm; break; }
+                }
+                if(bNearWet) RiverLakeShore=0.92;
+            }
+            if(Trees<4 && RiverLakeShore<=0.) continue;
 
             const double Z=Region.GroundHeight(PX,PY);
             const double E=Region.GroundHeight(PX+1800.,PY),W=Region.GroundHeight(PX-1800.,PY);
             const double N=Region.GroundHeight(PX,PY+1800.),S=Region.GroundHeight(PX,PY-1800.);
             const double Slope=FMath::Sqrt(FMath::Square(E-W)+FMath::Square(N-S))/3600.;
             const double Hollow=(E+W+N+S)*.25-Z;
-            if(Slope>.28 || Hollow<-65.) continue;
-            double Shore=0.;
+            if(Slope>.28 || (Hollow<-65. && RiverLakeShore<=0.)) continue;
+            double Shore=RiverLakeShore;
             for(const auto& Pool:Water->Pools)
                 Shore=FMath::Max(Shore,1.-FMath::SmoothStep(1400.,4800.,FMath::Sqrt(Pool.Bounds.ComputeSquaredDistanceToPoint(XY))));
-            const float Score=float(.38*FMath::Clamp(Trees/10.,0.,1.)+.38*FMath::SmoothStep(-30.,170.,Hollow)+.24*Shore);
-            Candidates.Add({FVector(PX,PY,Z+45.),Radius,Score});
+            const float Score=float(.34*FMath::Clamp(Trees/10.,0.,1.)+.34*FMath::SmoothStep(-30.,170.,Hollow)+.32*Shore);
+            const double MistZ=RiverLakeShore>0. ? (FMath::Max(Z,WaterZCm)+45.) : (Z+45.);
+            Candidates.Add({FVector(PX,PY,MistZ),Radius,Score});
         }
     }
     Candidates.Sort([](const FMistSite& A,const FMistSite& B){return A.Score>B.Score;});

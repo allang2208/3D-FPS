@@ -125,7 +125,7 @@ void ApplyQualityPreset(bool bForce=false)
         {TEXT("r.RayTracing.Geometry.LandscapeGrass"), true, 0, 0.f},
         {TEXT("r.LocalFogVolume.HalfResolution"), true, 1, 0.f},
         {TEXT("r.TSR.History.UpdateQuality"), true, 2, 0.f},
-        {TEXT("r.TSR.RejectionAntiAliasingQuality"), true, 1, 0.f},
+        {TEXT("r.TSR.RejectionAntiAliasingQuality"), true, 2, 0.f},
     };
     if(Preset == 2)
     {

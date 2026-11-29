@@ -156,14 +156,20 @@ void AForestVillageRegion::BeginPlay()
         GetWorldTimerManager().SetTimer(QuarryTimer,this,&AForestVillageRegion::UpdateQuarryStreaming,.5f,true,.01f);
     if (GetNetMode()!=NM_DedicatedServer && NearGrassGraph && HasGround() && OccupiedGrassTiles.Num()==Tiles*Tiles)
         GetWorldTimerManager().SetTimer(GrassTimer,this,&AForestVillageRegion::UpdateGrassCells,.075f,true,.01f);
+    if (GetNetMode()!=NM_DedicatedServer && PlainsGrassGraph && HasGround() && !OccupiedPlainsGrassTiles.IsEmpty())
+        GetWorldTimerManager().SetTimer(PlainsGrassTimer,this,&AForestVillageRegion::UpdatePlainsGrassCells,.06f,true,.02f);
+    StartRiverLakeAudio();
 }
 
 void AForestVillageRegion::EndPlay(const EEndPlayReason::Type Reason)
 {
     GetWorldTimerManager().ClearTimer(QuarryTimer);
     if(QuarryStreaming) QuarryStreaming->SetIsRequestingUnloadAndRemoval(true);
+    StopRiverLakeAudio();
     GetWorldTimerManager().ClearTimer(GrassTimer);
     ReleaseGrassCells();
+    GetWorldTimerManager().ClearTimer(PlainsGrassTimer);
+    ReleasePlainsGrassCells();
     Super::EndPlay(Reason);
 }
 
@@ -204,18 +210,23 @@ void AForestVillageRegion::ReleaseGrassCells()
 #if WITH_EDITOR
 bool AForestVillageRegion::ShouldTickIfViewportsOnly() const
 {
-    return !IsRunningCommandlet() && NearGrassGraph && GetWorld() && GetWorld()->WorldType==EWorldType::Editor;
+    return !IsRunningCommandlet() && (NearGrassGraph || PlainsGrassGraph) && GetWorld() && GetWorld()->WorldType==EWorldType::Editor;
 }
 
 void AForestVillageRegion::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    if (ShouldTickIfViewportsOnly()) UpdateGrassCells();
+    if (ShouldTickIfViewportsOnly())
+    {
+        if (NearGrassGraph) UpdateGrassCells();
+        if (PlainsGrassGraph) UpdatePlainsGrassCells();
+    }
 }
 
 void AForestVillageRegion::Destroyed()
 {
     ReleaseGrassCells();
+    ReleasePlainsGrassCells();
     Super::Destroyed();
 }
 #endif

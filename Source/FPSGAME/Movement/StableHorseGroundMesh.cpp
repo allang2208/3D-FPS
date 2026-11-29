@@ -195,6 +195,8 @@ void UStableHorseGroundMesh::FitToGround(AStableRidingHorse& Horse,TArray<FTrans
         }
         Cached.Until=-1.;
         // Look near the predicted ground first, below any roof or overhead rail.
+        // Bridge narrow plank gaps and micro-bevels (e.g. wooden bridges, cobbles) with a 5 cm horseshoe-width
+        // sphere sweep before falling back to a deep vertical trace or accepting a sharp chamfer normal.
         FHitResult Hit;
         const auto Trace=[&](double Range)
         {
@@ -202,7 +204,37 @@ void UStableHorseGroundMesh::FitToGround(AStableRidingHorse& Horse,TArray<FTrans
             return GetWorld()->LineTraceSingleByChannel(Hit,P+Span,P-Span,Cap->GetCollisionObjectType(),Q,Responses) &&
                 !Hit.bStartPenetrating && Hit.ImpactNormal.Z>=.46 && !Cast<APawn>(Hit.GetActor());
         };
-        if(!Trace(12.) && !Trace(Reach))return false;
+        const auto SweepFoot=[&](double Range,FHitResult& OutHit)
+        {
+            const FVector Span(0,0,Range);
+            const FCollisionShape FootSphere=FCollisionShape::MakeSphere(5.f);
+            return GetWorld()->SweepSingleByChannel(OutHit,P+Span,P-Span,FQuat::Identity,Cap->GetCollisionObjectType(),FootSphere,Q,Responses) &&
+                !OutHit.bStartPenetrating && OutHit.ImpactNormal.Z>=.46 && !Cast<APawn>(OutHit.GetActor());
+        };
+        bool bHit=Trace(12.);
+        if(!bHit)
+        {
+            FHitResult FootHit;
+            if(SweepFoot(16.,FootHit))
+            {
+                Hit=FootHit;
+                bHit=true;
+            }
+            else
+            {
+                bHit=Trace(Reach);
+            }
+        }
+        else if(Hit.ImpactNormal.Z<.86)
+        {
+            // Guard against zero-width rays hitting a 0.5-1.0 cm 45-deg plank/curb chamfer bevel.
+            FHitResult FootHit;
+            if(SweepFoot(14.,FootHit) && FootHit.ImpactNormal.Z>Hit.ImpactNormal.Z+.08 && FMath::Abs(FootHit.ImpactPoint.Z-Hit.ImpactPoint.Z)<6.)
+            {
+                Hit=FootHit;
+            }
+        }
+        if(!bHit)return false;
         Out={Hit.ImpactPoint,Hit.ImpactNormal};
         if(Parked && Hit.Component.IsValid() && Hit.Component->Mobility==EComponentMobility::Static)
         {
@@ -459,6 +491,11 @@ void UStableHorseGroundMesh::FitToGround(AStableRidingHorse& Horse,TArray<FTrans
         {
             const FVector P=Extremes[J];
             if(!ProbeGround(P,Plane.At(P),Bed.Ends[J]))Bed.Ends[J]=Plane;
+            // Reject steep single-point micro-bevel spikes on flat surfaces so hoof clearance cannot jump wildly.
+            if(Plane.Normal.Z>.92 && Bed.Ends[J].Normal.Z<.72 && FMath::Abs(Bed.Ends[J].Point.Z-Plane.At(P))<8.)
+            {
+                Bed.Ends[J].Normal=Plane.Normal;
+            }
         }
         Bed.bRidge=Bed.Ends[0].At(Bed.Ends[1].Point)>Bed.Ends[1].Point.Z;
         const auto Depth=[&Bed](const FVector& P)

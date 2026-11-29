@@ -1,5 +1,6 @@
 #include "RiverPilotFXSubsystem.h"
 #include "FluidPresentationSubsystem.h"
+#include "ForestVillageRegion.h"
 #include "TemperateHillsWorld.h"
 #include "WaterImpactFootprints.h"
 #include "Components/DirectionalLightComponent.h"
@@ -73,6 +74,23 @@ bool URiverPilotFXSubsystem::FindNativeImmersion(const FVector& View,FFluidWater
             NearestDepth=Depth;Found=true;
         }
     }
+    if(const auto* Region=ForestRiverLakeRegion.Get(); Region && WaterMID)
+    {
+        FForestRiverLakeSample S;
+        if(Region->SampleRiverLake(View.X,View.Y,S))
+        {
+            const double Depth=S.WaterZCm-View.Z;
+            if(Depth>0.&&Depth<=420.&&Depth<NearestDepth&&View.Z>Region->GroundHeight(View.X,View.Y))
+            {
+                Contact.Position=FVector(View.X,View.Y,S.WaterZCm);
+                Contact.Normal=FVector::UpVector;
+                Contact.Material=WaterMID;
+                Contact.Depth=Depth;
+                Contact.Static=false;
+                NearestDepth=Depth;Found=true;
+            }
+        }
+    }
     if(ForestWaterPlan&&ForestWaterMID&&OwnerRiver.IsValid())
     {
         const auto Pool=ForestWaterPlan->Sample(View.X,View.Y);const double Depth=Pool.WaterZ-View.Z;
@@ -116,7 +134,13 @@ bool URiverPilotFXSubsystem::FindNativeImmersion(const FVector& View,FFluidWater
 void URiverPilotFXSubsystem::UpdateNativeOptics()
 {
     UWorld* World=GetWorld();
-    auto* PC=World?World->GetFirstPlayerController():nullptr;
+    APlayerController* PC=nullptr;
+    if(World)
+    {
+        for(auto It=World->GetPlayerControllerIterator();It;++It)
+            if(auto* Candidate=It->Get(); Candidate && Candidate->IsLocalController()) { PC=Candidate; break; }
+        if(!PC) PC=World->GetFirstPlayerController();
+    }
     if(!PC)
     {
         if(NativeUnderwaterVolume)NativeUnderwaterVolume->BlendWeight=0;

@@ -1,0 +1,57 @@
+{
+  "task": "PlainsStandardCloseout-20261129",
+  "timestamp": "2026-11-29T18:45:11.125164+08:00",
+  "verified_sha256_readback": true,
+  "total_files": 264,
+  "total_bytes": 159957011,
+  "total_mb": 152.55,
+  "buckets": {
+    "conversation_scratch": {
+      "count": 78,
+      "bytes": 14888989
+    },
+    "retired_tools": {
+      "count": 1,
+      "bytes": 3001
+    },
+    "pycache": {
+      "count": 49,
+      "bytes": 2445320
+    },
+    "f_art_reviews_plains": {
+      "count": 48,
+      "bytes": 89834906
+    },
+    "f_art_reviews_east_bridge": {
+      "count": 15,
+      "bytes": 28740934
+    },
+    "f_prod_plains_logs": {
+      "count": 43,
+      "bytes": 15583108
+    },
+    "f_prod_east_bridge_logs": {
+      "count": 30,
+      "bytes": 8460753
+    }
+  },
+  "trash_destinations": {
+    "d_drive_root": "D:/FPS3D/FPSGAME/trash/PlainsStandardCloseout-20261129",
+    "f_drive_root": "F:/FPSGAMEData/trash/PlainsStandardCloseout-20261129"
+  },
+  "preserved_protected_paths": [
+    "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/{Plains,Themes,RiverBridge,RiverLake}",
+    "F:/FPSGAMEData/Content/Megaplant_Library/{Tree_English_Oak,Tree_Silver_Birch,Tree_Goat_Willow,Shrub_Beach_Rose}",
+    "F:/FPSGAMEData/ArtProduction/HillsForestPath/StandardThemes/PlainsLandscape-v1.0",
+    "F:/FPSGAMEData/ArtProduction/HillsForestPath/{Plains-R1,EastBridge-R1}/{Before,Stage/Content,*-audit.json,published.json,r6-megaplant-deps.json}",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/{Plains-R1,EastBridge-R1}"
+  ],
+  "full_manifest_local_path": "F:/FPSGAMEData/ArtProduction/HillsForestPath/Plains-R1/cleanup-manifest-20261129.json",
+  "orphan_content_textures_cleaned": {
+    "count": 46,
+    "bytes": 187716608,
+    "mb": 179.02,
+    "stage_also_cleaned_mb": 179.02,
+    "scope": "Unbound flower/grass/pond *_N and *_ORT textures removed from Content/ForestPathStudy/VillageRegion/Plains and Stage"
+  }
+}

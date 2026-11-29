@@ -393,6 +393,10 @@ private:
         TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/ForestPathStudy/VillageRegion/Reference/MI_ForestVillageMudRoad.MI_ForestVillageMudRoad")));
     UPROPERTY(EditDefaultsOnly,Category="Forest|Water") TSoftObjectPtr<UMaterialInterface> ForestPondMaterial =
         TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/WorldGeneration/TemperateHills/WetForest/M_ForestPond.M_ForestPond")));
+    UPROPERTY(EditDefaultsOnly,Category="Forest|Water") TSoftObjectPtr<UMaterialInterface> ForestRiverLakeMaterial =
+        TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Fluids/RiverPilot20260923/M_RiverPilot.M_RiverPilot")));
+    UPROPERTY(EditDefaultsOnly,Category="Forest|Water") TSoftObjectPtr<class UNiagaraSystem> ForestRiverLakeSplash =
+        TSoftObjectPtr<class UNiagaraSystem>(FSoftObjectPath(TEXT("/Game/Fluids/RiverPilot20260923/NS_RiverBulletSplash.NS_RiverBulletSplash")));
     TemperateForestWater::FPlanPtr ForestWaterPlan;
     UPROPERTY() TObjectPtr<UBoxComponent> GenerationBounds;
     UPROPERTY() TArray<TObjectPtr<UPCGComponent>> PCGLayers;

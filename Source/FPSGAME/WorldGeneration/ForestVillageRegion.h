@@ -11,11 +11,26 @@ class UMaterialInterface;
 class UMaterial;
 class UMaterialExpression;
 class AForestGrassCell;
+class AForestPlainsGrassCell;
 struct FPCGContext;
 class UPCGGraph;
 class UStaticMesh;
 
 class UDynamicMeshComponent;
+class UAudioComponent;
+
+USTRUCT()
+struct FForestRiverLakeSample
+{
+    GENERATED_BODY()
+    bool bWet = false;
+    bool bIsLake = false;
+    bool bDeepBarrier = false;
+    double WaterZCm = 0.;
+    double DepthCm = 0.;
+    FVector2D FlowDir = FVector2D(1., 0.);
+    float SpeedCmS = 0.f;
+};
 
 USTRUCT()
 struct FForestVillagePoolSite
@@ -116,6 +131,36 @@ public:
     bool InstallGrassCover(const FString& MaskFile, bool bMaskOnly=false);
     UFUNCTION(BlueprintCallable, Category="Forest village|Authoring")
     bool BakeWoodlandPools(const FString& Directory,int32 Seed);
+    UFUNCTION(BlueprintCallable, Category="Forest village|Authoring")
+    void SetRiverSurface(UMaterialInterface* Material);
+    UMaterialInterface* GetRiverSurface() const { return RiverSurface; }
+    UFUNCTION(BlueprintCallable, Category="Forest village|Authoring")
+    bool InstallRiverLake(const FString& Directory, UMaterialInterface* WaterMaterial);
+    bool HasRiverLake() const { return RiverLakeSize.X > 1 && RiverLakeSize.Y > 1 && RiverLakeDepthCm.Num() == RiverLakeSize.X * RiverLakeSize.Y; }
+    bool SampleRiverLake(double X, double Y, FForestRiverLakeSample& Out) const;
+    bool IsRiverLakeWet(double X, double Y) const;
+    bool IntersectRiverLakeSegment(const FVector& Start, const FVector& End, FVector& OutPos, FVector& OutNormal) const;
+    void ApplyRiverLakeWaterMaterial(UMaterialInterface* Material);
+    FVector2D GetRiverLabelXYCm() const { return RiverLabelXYCm; }
+    FVector2D GetLakeLabelXYCm() const { return LakeLabelXYCm; }
+    // Eastern High-Grassland Plains Expansion (Plains-R1/R3, Y in [704..1728] m + Swale Meadow Ponds)
+    FBox2D GetWorldBounds() const;
+    bool HasPlains() const { return PlainsSizeM.X > 0 && PlainsSizeM.Y > 0 && PlainsGridW > 1 && PlainsGridH > 1 && PlainsHeightCm.Num() == PlainsGridW * PlainsGridH; }
+    bool HasPlainsPonds() const { return HasPlains() && PlainsPondDepthCm.Num() == PlainsGridW * PlainsGridH && PlainsPondWaterZCm.Num() == PlainsGridW * PlainsGridH; }
+    bool SamplePlainsPond(double X, double Y, FForestRiverLakeSample& Out) const;
+    double PlainsOpenWeight(double X, double Y) const;
+    FVector2D GetPlainsLabelXYCm() const { return PlainsLabelXYCm; }
+    FVector2D GetPlainsPondLabelXYCm() const { return PlainsPondLabelXYCm; }
+    UFUNCTION(BlueprintCallable, Category="Forest village|Authoring")
+    bool InstallPlainsTerrain(const FString& Directory, UMaterialInterface* Material);
+    UFUNCTION(BlueprintCallable, Category="Forest village|Authoring")
+    bool InstallPlainsPonds(const FString& Directory, UMaterialInterface* WaterMaterial);
+    UFUNCTION(BlueprintCallable, Category="Forest village|Authoring")
+    bool InstallPlainsGrassCover(const FString& MaskFile, const TArray<UStaticMesh*>& Meshes,
+        const TArray<UMaterialInterface*>& Materials, int32 OriginXM, int32 OriginYM, int32 TilesX, int32 TilesY);
+    UFUNCTION(BlueprintCallable, Category="Forest village|Authoring")
+    int32 WarmPlainsGrassAt(FVector Location, float RadiusCm = 8600.f);
+    void BuildPlainsGrassPoints(FIntPoint Cell, FPCGContext& Context) const;
     TemperateForestWater::FPlanPtr GetWoodlandWater() const;
     void BuildNearGrassPoints(FIntPoint Cell,FPCGContext& Context) const;
 protected:
@@ -165,4 +210,52 @@ private:
     UPROPERTY() TArray<int16> SettlementOffsets;
     UPROPERTY() TArray<uint8> GatePaint;
     UPROPERTY() TObjectPtr<UMaterialInterface> GateSurface;
+    UPROPERTY() TObjectPtr<UMaterialInterface> RiverSurface;
+    // Serialized RiverLake-R1 1m hydrology grid (Y in [320..704]m) + ambient audio anchors
+    UPROPERTY() FIntPoint RiverLakeOriginM = FIntPoint(-624, 320);
+    UPROPERTY() FIntPoint RiverLakeSize = FIntPoint::ZeroValue;
+    UPROPERTY() float RiverLakeWaterZCm = -760.f;
+    UPROPERTY() TArray<int16> RiverLakeWaterZGrid;
+    UPROPERTY() TArray<int16> RiverLakeDepthCm;
+    UPROPERTY() TArray<int8> RiverLakeFlowX;
+    UPROPERTY() TArray<int8> RiverLakeFlowY;
+    UPROPERTY() TArray<uint8> RiverLakeSpeedCmS;
+    UPROPERTY() TArray<uint8> RiverLakeFlags;
+    UPROPERTY() TArray<FVector3f> RiverAudioPoints;
+    UPROPERTY() TArray<FVector3f> LakeAudioPoints;
+    UPROPERTY() FVector2D RiverLabelXYCm = FVector2D(2500., 57900.);
+    UPROPERTY() FVector2D LakeLabelXYCm = FVector2D(-44500., 51500.);
+    FTimerHandle RiverLakeAudioTimer;
+    UPROPERTY(Transient) TObjectPtr<UAudioComponent> RiverAudioComp;
+    UPROPERTY(Transient) TObjectPtr<UAudioComponent> LakeAudioComp;
+    void StartRiverLakeAudio();
+    void UpdateRiverLakeAudio();
+    void StopRiverLakeAudio();
+    // Serialized Plains-R1 east expansion heightfield, biome mask & streaming high-grassland PCG
+    UPROPERTY() FIntPoint PlainsOriginM = FIntPoint(-624, 704);
+    UPROPERTY() FIntPoint PlainsSizeM = FIntPoint::ZeroValue;
+    UPROPERTY() int32 PlainsStepM = 2;
+    UPROPERTY() int32 PlainsGridW = 0;
+    UPROPERTY() int32 PlainsGridH = 0;
+    UPROPERTY() TArray<int16> PlainsHeightCm;
+    UPROPERTY() TArray<uint8> PlainsRoadPaint;
+    UPROPERTY() TArray<uint8> PlainsOpenMask;
+    UPROPERTY() TObjectPtr<UMaterialInterface> PlainsSurface;
+    UPROPERTY() FVector2D PlainsLabelXYCm = FVector2D(-4000., 116000.);
+    UPROPERTY() FVector2D PlainsPondLabelXYCm = FVector2D(11000., 87500.);
+    UPROPERTY() TArray<int16> PlainsPondWaterZCm;
+    UPROPERTY() TArray<int16> PlainsPondDepthCm;
+    UPROPERTY() TArray<uint8> PlainsPondFlags;
+    UPROPERTY() TArray<FVector3f> PlainsPondAudioPoints;
+    UPROPERTY() TObjectPtr<UPCGGraph> PlainsGrassGraph;
+    UPROPERTY() FIntPoint PlainsGrassOriginM = FIntPoint(-624, 592);
+    UPROPERTY() FIntPoint PlainsGrassTiles = FIntPoint::ZeroValue;
+    UPROPERTY() TArray<uint8> PlainsGrassMask;
+    UPROPERTY() TArray<uint8> OccupiedPlainsGrassTiles;
+    UPROPERTY() TArray<FVector2f> PlainsGrassRestZ;
+    FTimerHandle PlainsGrassTimer;
+    TArray<FVector2D,TInlineAllocator<2>> SettledPlainsGrassViews;
+    TMap<FIntPoint,TWeakObjectPtr<AForestPlainsGrassCell>> PlainsGrassCells;
+    void UpdatePlainsGrassCells();
+    void ReleasePlainsGrassCells();
 };

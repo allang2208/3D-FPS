@@ -7,6 +7,7 @@
 #include "RiverPilotFXSubsystem.generated.h"
 
 class ATemperateHillsWorld;
+class AForestVillageRegion;
 class UMaterialInterface;
 class UMaterialInstanceDynamic;
 class UNiagaraSystem;
@@ -47,6 +48,7 @@ public:
     UMaterialInterface* GetRiverMaterial() const;
     void BindForestWater(ATemperateHillsWorld* River,TemperateForestWater::FPlanPtr Plan,UMaterialInterface* Material);
     UMaterialInterface* GetForestWaterMaterial() const;
+    void BindForestRiverLake(ATemperateHillsWorld* River,AForestVillageRegion* Region,UMaterialInterface* Material,UNiagaraSystem* Splash);
     bool TryBulletCrossing(const FVector& Start,const FVector& End,float SpeedCM);
     bool FindWaterCrossing(const FVector& Start,const FVector& End,FFluidWaterContact& Contact) const;
     bool SampleWater(const FVector& Feet,float MaxDepth,FFluidWaterContact& Contact) const;
@@ -81,6 +83,7 @@ private:
         FSoftObjectPath(TEXT("/Game/Fluids/FluidInteractions20260924/NS_WaterImpactSteam.NS_WaterImpactSteam")));
     TSharedPtr<FStreamableHandle> SteamLoad;
     TWeakObjectPtr<ATemperateHillsWorld> OwnerRiver;
+    TWeakObjectPtr<AForestVillageRegion> ForestRiverLakeRegion;
     TemperateRiver::FPlanPtr RiverPlan;
     UPROPERTY() TSoftObjectPtr<UNiagaraSystem> ImpactTemplate = TSoftObjectPtr<UNiagaraSystem>(
         FSoftObjectPath(TEXT("/Game/Fluids/RiverPilot20260923/NS_RiverBulletSplash.NS_RiverBulletSplash")));
