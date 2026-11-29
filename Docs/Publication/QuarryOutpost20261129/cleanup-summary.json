@@ -1,0 +1,63 @@
+{
+  "task": "QuarryOutpostCloseout-20261129",
+  "timestamp": "2026-11-29T12:59:04.751986+08:00",
+  "total_files": 252,
+  "total_bytes": 227120811,
+  "total_mb": 216.6,
+  "buckets": {
+    "conversation_scratch": {
+      "count": 32,
+      "bytes": 945820
+    },
+    "d_saved_logs": {
+      "count": 7,
+      "bytes": 451119
+    },
+    "pycache": {
+      "count": 1,
+      "bytes": 105819
+    },
+    "f_art_reviews_quarry": {
+      "count": 94,
+      "bytes": 126956532
+    },
+    "f_art_reviews_outpost_ui": {
+      "count": 1,
+      "bytes": 649565
+    },
+    "f_art_reviews_cavern_rejected": {
+      "count": 38,
+      "bytes": 71939316
+    },
+    "f_prod_quarry_logs": {
+      "count": 42,
+      "bytes": 14454469
+    },
+    "f_prod_cavern_logs": {
+      "count": 37,
+      "bytes": 11618171
+    }
+  },
+  "trash_destinations": {
+    "conversation_scratch": "D:/FPS3D/FPSGAME/trash/QuarryOutpostCloseout-20261129/ConversationScratch",
+    "d_saved_logs": "D:/FPS3D/FPSGAME/trash/QuarryOutpostCloseout-20261129/SavedLogs",
+    "pycache": "D:/FPS3D/FPSGAME/trash/QuarryOutpostCloseout-20261129/PyCache",
+    "f_art_reviews_quarry": "F:/FPSGAMEData/trash/QuarryOutpostCloseout-20261129/ArtReviews/HillsForestPath",
+    "f_art_reviews_outpost_ui": "F:/FPSGAMEData/trash/QuarryOutpostCloseout-20261129/ArtReviews/ColdSteelUI",
+    "f_art_reviews_cavern_rejected": "F:/FPSGAMEData/trash/QuarryOutpostCloseout-20261129/ArtReviews/QuarryCavernDungeon20261128",
+    "f_prod_quarry_logs": "F:/FPSGAMEData/trash/QuarryOutpostCloseout-20261129/ArtProduction-Quarry*-Logs",
+    "f_prod_cavern_logs": "F:/FPSGAMEData/trash/QuarryOutpostCloseout-20261129/ArtProduction-QuarryCavern-Logs"
+  },
+  "local_manifest": "F:/FPSGAMEData/ArtProduction/HillsForestPath/QuarryOutpostCloseout-20261129/cleanup-manifest.json",
+  "preserved": [
+    "F:/FPSGAMEData/ArtProduction/HillsForestPath/QuarryCamp-R1/{Before,Stage,Release,published.json,quarry-bake-r1.json,authored-quarry-ops-r1.json,publish_quarry_r1.ps1,run_stage_quarry_r1.ps1}",
+    "F:/FPSGAMEData/ArtProduction/HillsForestPath/QuarryPerimeter-R3/{Before,Stage,published.json,quarry-perimeter-r3-audit.json}",
+    "F:/FPSGAMEData/ArtProduction/ColdSteelUI/OutpostUpgrades20261128/publish-receipt.json",
+    "F:/FPSGAMEData/ArtProduction/QuarryCavern/R1/Before/L_ForestQuarry.umap (rollback backup)",
+    "F:/FPSGAMEData/ArtProduction/QuarryCavern/R2/reusable_props_bounds.json",
+    "D:/FPS3D/FPSGAME/SourceAssets/QuarryCavernDungeon20261128/Concept01/设计与资产清单.md + Config/cavern-catalog.json",
+    "D:/FPS3D/FPSGAME/Saved/BuildEditor/quarry-lumber-mp-perf-20261129.{log,json}",
+    "All Stage junctions untouched (zero modification to F:/FPSGAMEData/Content)"
+  ],
+  "errors": []
+}

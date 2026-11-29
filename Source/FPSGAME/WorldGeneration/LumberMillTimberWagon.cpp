@@ -448,19 +448,29 @@ void ALumberMillTimberWagon::SetAuthoritativeState(ELumberWagonPhase InPhase, bo
 {
     if (!HasAuthority()) return;
     EnsureRouteAndTerrain();
-    const double Now = GetWorld() && GetWorld()->GetGameState()
-        ? GetWorld()->GetGameState()->GetServerWorldTimeSeconds()
-        : (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0);
-    const bool bPhaseChanged = (NetState.Phase != static_cast<uint8>(InPhase)) || (NetState.bLoaded != bInLoaded);
-    NetState.Phase = static_cast<uint8>(InPhase);
+    const uint8 NextPhase = static_cast<uint8>(InPhase);
+    const float ClampedDist = FMath::Clamp(InDistanceCm, 0.f, float(FMath::Max(1.0, RouteTotalCm)));
+    const bool bPhaseChanged = (NetState.Phase != NextPhase) || (NetState.bLoaded != bInLoaded);
+    const bool bMovingState = (InPhase == ELumberWagonPhase::OutboundToVillage || InPhase == ELumberWagonPhase::ReturningToMill);
+    const bool bDistChanged = !FMath::IsNearlyEqual(NetState.DistanceCm, ClampedDist, 0.25f)
+        || !FMath::IsNearlyEqual(NetState.SpeedCmPerSec, InSpeedCmPerSec, 0.5f);
+
+    NetState.Phase = NextPhase;
     NetState.bLoaded = bInLoaded;
-    NetState.DistanceCm = FMath::Clamp(InDistanceCm, 0.f, float(FMath::Max(1.0, RouteTotalCm)));
+    NetState.DistanceCm = ClampedDist;
     NetState.SpeedCmPerSec = InSpeedCmPerSec;
-    NetState.ServerWorldTime = Now;
+    // Only stamp ServerWorldTime when moving or state actually changed so parked wagons stay silent on the wire!
+    if (bPhaseChanged || bMovingState || bDistChanged)
+    {
+        const double Now = GetWorld() && GetWorld()->GetGameState()
+            ? GetWorld()->GetGameState()->GetServerWorldTimeSeconds()
+            : (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0);
+        NetState.ServerWorldTime = Now;
+    }
     UpdateWalkDeckForLoadState(bInLoaded);
 
-    // Crisp 12 Hz sync while players may be riding in transit; drop to 1 Hz when parked to save network bandwidth!
-    const float DesiredNetHz = IsInTransit() ? 12.f : 1.f;
+    // Crisp 12 Hz sync while players may be riding in transit; drop to 0.5 Hz when parked to save network bandwidth!
+    const float DesiredNetHz = IsInTransit() ? 12.f : 0.5f;
     if (!FMath::IsNearlyEqual(GetNetUpdateFrequency(), DesiredNetHz, 0.1f))
     {
         SetNetUpdateFrequency(DesiredNetHz);
@@ -492,6 +502,7 @@ void ALumberMillTimberWagon::SetSupplyBlockState(bool bInBlocked, bool bInNightI
 void ALumberMillTimberWagon::SetDriverWorker(AActor* InDriver)
 {
     if (!HasAuthority()) return;
+    if (DriverWorker.Get() == InDriver) return;
     DriverWorker = InDriver;
     ForceNetUpdate();
 }
@@ -798,17 +809,25 @@ void ALumberMillTimberWagon::UpdateHorseAnimation(bool bMoving, float SpeedCmPer
 
 void ALumberMillTimberWagon::UpdateDynamicReins()
 {
+    if (GetNetMode() == NM_DedicatedServer) return;
     AActor* Driver = DriverWorker.Get();
     const bool bDriverSeated = IsValid(Driver) && IsInTransit();
     const bool bShowReins = bDriverSeated && HorseMesh && HorseMesh->GetSkeletalMeshAsset();
     if (!bShowReins)
     {
-        for (UStaticMeshComponent* Comp : { ReinLeftRearMesh.Get(), ReinLeftFrontMesh.Get(), ReinRightRearMesh.Get(), ReinRightFrontMesh.Get() })
+        if (bReinsVisible)
         {
-            if (Comp && Comp->IsVisible()) Comp->SetVisibility(false);
+            for (UStaticMeshComponent* Comp : { ReinLeftRearMesh.Get(), ReinLeftFrontMesh.Get(), ReinRightRearMesh.Get(), ReinRightFrontMesh.Get() })
+            {
+                if (Comp && Comp->IsVisible()) Comp->SetVisibility(false);
+            }
+            bReinsVisible = false;
         }
         return;
     }
+
+    // Frustum/distance cull: skip per-frame bone socket queries & 4 rein SetWorldTransform calls when off-screen!
+    if (!WasRecentlyRendered(0.5f) && bReinsVisible) return;
 
     const USkeletalMeshComponent* DriverBody = Driver->FindComponentByClass<USkeletalMeshComponent>();
     if (!DriverBody || !DriverBody->GetSkeletalMeshAsset()) return;
@@ -826,10 +845,10 @@ void ALumberMillTimberWagon::UpdateDynamicReins()
         const float Len = Delta.Size();
         if (Len < 4.f)
         {
-            Comp->SetVisibility(false);
+            if (Comp->IsVisible()) Comp->SetVisibility(false);
             return;
         }
-        Comp->SetVisibility(true);
+        if (!Comp->IsVisible()) Comp->SetVisibility(true);
         const FVector Mid = 0.5 * (A + B); // Exact endpoint-to-endpoint coupling (0.0 cm floating offset!)
         const FQuat Rot = FRotationMatrix::MakeFromZ(Delta / Len).ToQuat();
         Comp->SetWorldLocationAndRotation(Mid, Rot);
@@ -852,6 +871,7 @@ void ALumberMillTimberWagon::UpdateDynamicReins()
 
     PlaceReinPair(ReinLeftRearMesh.Get(), ReinLeftFrontMesh.Get(), TEXT("hand_l"), -1.f);
     PlaceReinPair(ReinRightRearMesh.Get(), ReinRightFrontMesh.Get(), TEXT("hand_r"), +1.f);
+    bReinsVisible = true;
 }
 
 void ALumberMillTimberWagon::TryPlayHoofSound(float SpeedCmPerSec)

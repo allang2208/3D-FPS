@@ -141,6 +141,7 @@ private:
     bool bWalkDeckLoaded = false;
     bool bParkedPoseSettled = false;
     bool bLastAppliedReturning = false;
+    bool bReinsVisible = false;
 
     float VisualDistanceCm = 0.f;
     float LastAppliedDistanceCm = -1.f;

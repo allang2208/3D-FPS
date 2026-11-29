@@ -34,3 +34,5 @@ PIE、原工程与独立包性能对照，或资源不全/无怪但帧率更高�
 ## 温带丘陵与村庄 GPU / 光照 / 骨骼专项优化
 
 开放世界丘陵预设分级切换、关闭 CAS VRS、半分辨率局部体积雾与雾袋封顶、VSM 时钟步进与路灯/火把滞回阴影预算、远景接地夜灯剪影及 NPC/马匹 URO/RT 代理规范，读取[温带丘陵与村庄性能优化规范](references/hills-village-gpu-hud-perf.md)。
+
+外围据点（采石场/伐木场等）停泊载具零计算、动态缰绳/工具视锥裁剪、夜间静坐零物理射线快路径、玩家距离门控扫描及 `DefaultGame.ini` Cook 打包清单，读取[外围据点营地 CPU 与打包规范](references/outpost-camp-cpu-and-cook-hygiene.md)。

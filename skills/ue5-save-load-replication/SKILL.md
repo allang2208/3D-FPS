@@ -103,3 +103,5 @@ FPSGAME 持续魔法的施法身份、预测确认、权威奖励模型及断线
 伙伴名册与装备归属参见[伙伴名册与装备归属](references/owned-equipment-and-roster.md)。
 
 丘陵林图的远端树干碰撞、采伐重连和原档隔离，见[林图联机预算](../_shared/ue5-landscape-authoring/references/ecology-and-atmosphere.md#迁移林图的渲染和联机预算)。
+
+外围据点 `uint64` 位包纯魂升级、每日复合交货副产品优先入仓防吞与 19:00 入村收尾免没收规则，见[外围据点升级与满仓防吞结算](references/outpost-daily-delivery-and-upgrade-settlement.md)。

@@ -55,6 +55,10 @@ public:
     void InitializeRole(ELumberWorkerRole InRole);
     void SetServerPresentation(ELumberjackAnimState InAnim, ELumberWorkerTool InTool, float InSpeedCmPerSec,
         bool bInRestingIndoors, const FVector& InImpactPoint, ALumberMillTimberWagon* InMountedWagon);
+    void SetWorkTempoScale(float InTempo)
+    {
+        if (HasAuthority()) ReplicatedWorkTempo = FMath::Clamp(InTempo, 0.85f, 1.35f);
+    }
 
     ELumberWorkerRole GetWorkerRole() const { return static_cast<ELumberWorkerRole>(WorkerRole); }
     USkeletalMeshComponent* GetBodyMesh() const { return BodyMesh; }
@@ -71,6 +75,7 @@ private:
     UPROPERTY(ReplicatedUsing=OnRep_WorkState) uint8 ReplicatedAnimState = 0;
     UPROPERTY(ReplicatedUsing=OnRep_WorkState) uint8 ReplicatedTool = 0;
     UPROPERTY(Replicated) float ReplicatedMoveSpeed = 0.f;
+    UPROPERTY(Replicated) float ReplicatedWorkTempo = 1.f;
     UPROPERTY(ReplicatedUsing=OnRep_WorkState) bool bRestingIndoors = false;
     UPROPERTY(Replicated) FVector_NetQuantize10 ImpactPoint = FVector::ZeroVector;
     UPROPERTY(ReplicatedUsing=OnRep_WorkState) TWeakObjectPtr<ALumberMillTimberWagon> MountedWagon;
@@ -119,6 +124,7 @@ private:
     FVector ClientRepTargetLoc = FVector::ZeroVector;
     FRotator ClientRepTargetRot = FRotator::ZeroRotator;
     bool bHasClientRepTarget = false;
+    bool bWasMountedOnClient = false;
 
     bool bAppearanceApplied = false;
     uint8 AppliedRole = 255;

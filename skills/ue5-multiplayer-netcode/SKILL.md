@@ -32,4 +32,6 @@ description: FPSGAME 联机源码入口、服务器权威、档案传输、动�
 
 22. 玩家把背包物品挂进世界设施（机枪塔等）时：高频数值不写复制物品结构体、`OnRep` 按外观指纹防重建、倒计时只复制服务器结束时刻；记录挂载者并在打爆／拆除／坍塌 `BeginFall`／`EndPlay` 四处退回原主；客机本地射线补曳光，服务端缓存与闲置降频。参见 [挂载物品的城防设施联机同步](references/mounted-item-defense-facility-sync.md)。为什么：逐发改复制结构体会整包重发并使客机重建枪模，按主机控制器退回会把客机物品寄给主机。
 
+23. 距离流送外围据点（采石场/伐木场等）的营地门须生成在 `PersistentLevel` 防 NetGUID 失配，子关卡卸载重入须清 `bAppliedCompoundState`；停泊马车禁每帧无条件 `ForceNetUpdate()` 与刷脏 `ServerWorldTime`（空闲降 `0.5 Hz`、工人降 `1 Hz`）；随车 NPC 需在 `OnRep_WorkState()` 兜底同包下车坐标，客机需异步预载据点资产。参见 [外围据点流送、马车与门同步](references/outpost-streaming-wagon-and-door-sync.md)。为什么：流送边界与停泊网络风暴会造成客机丢门、下车闪回与空载带宽浪费。
+
 当前源码入口：`Source/FPSGAME/Multiplayer/`、`Movement/FPSCharacterMovementComponent.*`、`Movement/FPSDodgeRootMotionSource.*`、`Characters/FPSPlayerBodyNetwork.cpp`、`Plugins/ColdSteelNet/Source/`。 为什么：把查阅范围限定在连接、移动和权威实现，避免从历史类名推断现有架构。

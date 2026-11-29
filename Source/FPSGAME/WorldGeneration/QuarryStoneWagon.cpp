@@ -1,0 +1,689 @@
+#include "QuarryStoneWagon.h"
+#include "QuarrySupplyRoute.h"
+#include "TemperateHillsWorld.h"
+#include "VillagePresentationView.h"
+#include "HAL/IConsoleManager.h"
+#include "Animation/AnimSequence.h"
+#include "Components/SceneComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/GameStateBase.h"
+#include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInterface.h"
+#include "Net/UnrealNetwork.h"
+#include "Sound/SoundAttenuation.h"
+#include "Sound/SoundBase.h"
+
+namespace QuarryWagonGeom
+{
+    constexpr float RearWheelRadiusCm = 52.f;
+    constexpr float FrontWheelScale = 0.72f;
+    constexpr float FrontWheelRadiusCm = RearWheelRadiusCm * FrontWheelScale; // 37.44 cm
+    constexpr float RearAxleX = -105.f;
+    constexpr float RearTrackHalfY = 76.f;
+    constexpr float FrontAxleX = 105.f;
+    constexpr float FrontTrackHalfY = 72.f;
+    constexpr float HorseOffsetFromFrontAxleX = 218.f;
+    constexpr float DriverSeatX = 108.f;
+    constexpr float DriverSeatZ = 136.f;
+    constexpr float ReinTerretX = -8.f;
+    constexpr float ReinTerretHalfY = 14.f;
+    constexpr float ReinTerretZ = 177.5f;
+    constexpr float MaxDrawDistCm = 18000.f;
+}
+
+AQuarryStoneWagon::AQuarryStoneWagon()
+{
+    PrimaryActorTick.bCanEverTick = true;
+    bReplicates = true;
+    bAlwaysRelevant = true;
+    SetReplicateMovement(false);
+    SetCanBeDamaged(false);
+    SetNetUpdateFrequency(4.f);
+
+    WagonRoot = CreateDefaultSubobject<USceneComponent>(TEXT("WagonRoot"));
+    SetRootComponent(WagonRoot);
+
+    auto SetupMesh = [](UStaticMeshComponent* Comp, bool bSolid)
+    {
+        Comp->SetCollisionEnabled(bSolid ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+        if (bSolid)
+        {
+            Comp->SetCollisionObjectType(ECC_WorldDynamic);
+            Comp->SetCollisionResponseToAllChannels(ECR_Block);
+            Comp->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+        }
+        else
+        {
+            Comp->SetCollisionResponseToAllChannels(ECR_Ignore);
+        }
+        Comp->SetCanEverAffectNavigation(false);
+        Comp->SetGenerateOverlapEvents(false);
+        Comp->SetReceivesDecals(false);
+        Comp->LDMaxDrawDistance = QuarryWagonGeom::MaxDrawDistCm;
+    };
+
+    ChassisMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ChassisMesh"));
+    ChassisMesh->SetupAttachment(WagonRoot);
+    SetupMesh(ChassisMesh, true);
+
+    StoneLoadMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("StoneLoadMesh"));
+    StoneLoadMesh->SetupAttachment(WagonRoot);
+    SetupMesh(StoneLoadMesh, false);
+    StoneLoadMesh->SetVisibility(false);
+
+    RearLeftWheel = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RearLeftWheel"));
+    RearLeftWheel->SetupAttachment(WagonRoot);
+    RearLeftWheel->SetRelativeLocation(FVector(QuarryWagonGeom::RearAxleX, -QuarryWagonGeom::RearTrackHalfY, QuarryWagonGeom::RearWheelRadiusCm));
+    RearLeftWheel->SetRelativeRotation(FRotator(0.f, 180.f, 0.f));
+    SetupMesh(RearLeftWheel, false);
+
+    RearRightWheel = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RearRightWheel"));
+    RearRightWheel->SetupAttachment(WagonRoot);
+    RearRightWheel->SetRelativeLocation(FVector(QuarryWagonGeom::RearAxleX, QuarryWagonGeom::RearTrackHalfY, QuarryWagonGeom::RearWheelRadiusCm));
+    SetupMesh(RearRightWheel, false);
+
+    FrontAxlePivot = CreateDefaultSubobject<USceneComponent>(TEXT("FrontAxlePivot"));
+    FrontAxlePivot->SetupAttachment(WagonRoot);
+    FrontAxlePivot->SetRelativeLocation(FVector(QuarryWagonGeom::FrontAxleX, 0.f, QuarryWagonGeom::FrontWheelRadiusCm));
+
+    FrontAxleMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FrontAxleMesh"));
+    FrontAxleMesh->SetupAttachment(FrontAxlePivot);
+    SetupMesh(FrontAxleMesh, false);
+
+    FrontLeftWheel = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FrontLeftWheel"));
+    FrontLeftWheel->SetupAttachment(FrontAxlePivot);
+    FrontLeftWheel->SetRelativeLocation(FVector(0.f, -QuarryWagonGeom::FrontTrackHalfY, 0.f));
+    FrontLeftWheel->SetRelativeRotation(FRotator(0.f, 180.f, 0.f));
+    FrontLeftWheel->SetRelativeScale3D(FVector(QuarryWagonGeom::FrontWheelScale));
+    SetupMesh(FrontLeftWheel, false);
+
+    FrontRightWheel = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FrontRightWheel"));
+    FrontRightWheel->SetupAttachment(FrontAxlePivot);
+    FrontRightWheel->SetRelativeLocation(FVector(0.f, QuarryWagonGeom::FrontTrackHalfY, 0.f));
+    FrontRightWheel->SetRelativeScale3D(FVector(QuarryWagonGeom::FrontWheelScale));
+    SetupMesh(FrontRightWheel, false);
+
+    HorseRoot = CreateDefaultSubobject<USceneComponent>(TEXT("HorseRoot"));
+    HorseRoot->SetupAttachment(FrontAxlePivot);
+    HorseRoot->SetRelativeLocation(FVector(QuarryWagonGeom::HorseOffsetFromFrontAxleX, 0.f, -QuarryWagonGeom::FrontWheelRadiusCm));
+
+    HorseMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("HorseMesh"));
+    HorseMesh->SetupAttachment(HorseRoot);
+    HorseMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    HorseMesh->SetGenerateOverlapEvents(false);
+    HorseMesh->SetReceivesDecals(false);
+    HorseMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
+    HorseMesh->bEnableUpdateRateOptimizations = true;
+    HorseMesh->LDMaxDrawDistance = QuarryWagonGeom::MaxDrawDistCm;
+
+    HorseManeMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("HorseManeMesh"));
+    HorseManeMesh->SetupAttachment(HorseMesh);
+    HorseManeMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    HorseManeMesh->SetGenerateOverlapEvents(false);
+    HorseManeMesh->SetReceivesDecals(false);
+    HorseManeMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
+    HorseManeMesh->bEnableUpdateRateOptimizations = true;
+    HorseManeMesh->LDMaxDrawDistance = QuarryWagonGeom::MaxDrawDistCm;
+
+    HarnessMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HarnessMesh"));
+    HarnessMesh->SetupAttachment(HorseRoot);
+    SetupMesh(HarnessMesh, false);
+
+    DriverSeatAnchor = CreateDefaultSubobject<USceneComponent>(TEXT("DriverSeatAnchor"));
+    DriverSeatAnchor->SetupAttachment(WagonRoot);
+    DriverSeatAnchor->SetRelativeLocation(FVector(QuarryWagonGeom::DriverSeatX, 0.f, QuarryWagonGeom::DriverSeatZ));
+
+    UStaticMesh* ReinUnit = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    UMaterialInterface* ReinMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/PropsR43/Materials/M_StableHarnessLeather.M_StableHarnessLeather"));
+    auto InitRein = [&](TObjectPtr<UStaticMeshComponent>& Comp, const TCHAR* Name)
+    {
+        Comp = CreateDefaultSubobject<UStaticMeshComponent>(Name);
+        Comp->SetupAttachment(WagonRoot);
+        if (ReinUnit) Comp->SetStaticMesh(ReinUnit);
+        if (ReinMat) Comp->SetMaterial(0, ReinMat);
+        SetupMesh(Comp, false);
+        Comp->SetVisibility(false);
+    };
+    InitRein(ReinLeftRearMesh, TEXT("ReinLeftRearMesh"));
+    InitRein(ReinLeftFrontMesh, TEXT("ReinLeftFrontMesh"));
+    InitRein(ReinRightRearMesh, TEXT("ReinRightRearMesh"));
+    InitRein(ReinRightFrontMesh, TEXT("ReinRightFrontMesh"));
+}
+
+void AQuarryStoneWagon::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME(AQuarryStoneWagon, NetState);
+    DOREPLIFETIME(AQuarryStoneWagon, DriverWorker);
+}
+
+void AQuarryStoneWagon::BeginPlay()
+{
+    Super::BeginPlay();
+    EnsureRouteAndTerrain();
+    if (!bAssetsBound)
+    {
+        auto* ChassisSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_StoneWagon_Chassis.SM_QRY_StoneWagon_Chassis"));
+        auto* FrontAxleSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_FrontAxle.SM_LM_TimberWagon_FrontAxle"));
+        auto* WheelSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_Wheel.SM_LM_TimberWagon_Wheel"));
+        auto* LoadSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_StoneWagon_StoneLoad.SM_QRY_StoneWagon_StoneLoad"));
+        auto* HarnessSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_HorseHarness.SM_LM_HorseHarness"));
+        auto* HorseSK = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/SK_StableWarhorse.SK_StableWarhorse"));
+        auto* ManeSK = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/ManeR16/SK_Warhorse_Mane.SK_Warhorse_Mane"));
+        auto* HIdle = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Animations/A_Warhorse_Idle.A_Warhorse_Idle"));
+        auto* HWalk = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Animations/A_Warhorse_Walk.A_Warhorse_Walk"));
+        TArray<USoundBase*> Hooves;
+        for (int32 I = 1; I <= 4; ++I)
+        {
+            if (auto* S = LoadObject<USoundBase>(nullptr, *FString::Printf(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Audio/SW_Hoof_Walk_%02d.SW_Hoof_Walk_%02d"), I, I)))
+                Hooves.Add(S);
+        }
+        auto* Atten = LoadObject<USoundAttenuation>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Audio/ATT_StableHoof_Walk.ATT_StableHoof_Walk"));
+        ApplyArtAssets(ChassisSM, FrontAxleSM, WheelSM, LoadSM, HarnessSM, HorseSK, ManeSK, HIdle, HWalk, Hooves, Atten);
+    }
+    VisualDistanceCm = NetState.DistanceCm;
+    bHasInitialNetSync = HasAuthority() || NetState.ServerWorldTime > 0.0;
+    const bool bRet = (GetPhase() == EQuarryWagonPhase::ReturningToQuarry);
+    ApplyRoutePose(VisualDistanceCm, bRet, 0.f);
+    LastAppliedDistanceCm = VisualDistanceCm;
+    bLastAppliedReturning = bRet;
+    bParkedPoseSettled = !IsInTransit();
+    UpdateRayTracingVisibility(true);
+}
+
+void AQuarryStoneWagon::ApplyArtAssets(
+    UStaticMesh* ChassisSM, UStaticMesh* FrontAxleSM, UStaticMesh* WheelSM, UStaticMesh* StoneLoadSM,
+    UStaticMesh* HarnessSM, USkeletalMesh* HorseSK, USkeletalMesh* HorseManeSK,
+    UAnimSequence* HorseIdleAnim, UAnimSequence* HorseWalkAnim,
+    const TArray<USoundBase*>& HoofSounds, USoundAttenuation* HoofAtten)
+{
+    if (ChassisSM) ChassisMesh->SetStaticMesh(ChassisSM);
+    if (FrontAxleSM) FrontAxleMesh->SetStaticMesh(FrontAxleSM);
+    if (WheelSM)
+    {
+        RearLeftWheel->SetStaticMesh(WheelSM);
+        RearRightWheel->SetStaticMesh(WheelSM);
+        FrontLeftWheel->SetStaticMesh(WheelSM);
+        FrontRightWheel->SetStaticMesh(WheelSM);
+    }
+    if (StoneLoadSM) StoneLoadMesh->SetStaticMesh(StoneLoadSM);
+    if (HarnessSM) HarnessMesh->SetStaticMesh(HarnessSM);
+
+    if (HorseSK)
+    {
+        HorseMesh->SetSkeletalMeshAsset(HorseSK);
+        const auto& Ref = HorseSK->GetRefSkeleton();
+        const int32 Mouth = Ref.FindBoneIndex(TEXT("mouth_socket"));
+        const int32 Hip = Ref.FindBoneIndex(TEXT("pelvis"));
+        if (Mouth != INDEX_NONE && Hip != INDEX_NONE)
+        {
+            const FVector Heading = Ref.GetBoneAbsoluteTransform(Mouth).GetLocation() - Ref.GetBoneAbsoluteTransform(Hip).GetLocation();
+            HorseMesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator(0.f, -Heading.Rotation().Yaw, 0.f));
+        }
+        if (HorseManeSK)
+        {
+            HorseManeMesh->SetSkeletalMeshAsset(HorseManeSK);
+            HorseManeMesh->SetLeaderPoseComponent(HorseMesh);
+            HorseManeMesh->SetComponentTickEnabled(false);
+        }
+    }
+
+    HorseIdleClip = HorseIdleAnim;
+    HorseWalkClip = HorseWalkAnim;
+    HoofWalkSounds = HoofSounds;
+    HoofAttenuation = HoofAtten;
+    bAssetsBound = true;
+
+    StoneLoadMesh->SetVisibility(NetState.bLoaded);
+    bHorseWalking = false;
+    if (HorseIdleClip && HorseMesh->GetSkeletalMeshAsset())
+    {
+        HorseMesh->PlayAnimation(HorseIdleClip, true);
+    }
+}
+
+void AQuarryStoneWagon::EnsureRouteAndTerrain()
+{
+    if (bRouteBuilt && Hills.IsValid()) return;
+    UWorld* World = GetWorld();
+    if (!World) return;
+    if (!Hills.IsValid())
+    {
+        for (TActorIterator<ATemperateHillsWorld> It(World); It; ++It)
+        {
+            if (It->IsForestVillage())
+            {
+                Hills = *It;
+                break;
+            }
+        }
+    }
+    if (Hills.IsValid() && Hills->GetVillageSite().bPlaced)
+    {
+        QuarrySupplyRoute::BuildWorldPolyline(Hills->GetVillageSite(), RoutePoints, RouteCumulativeCm, RouteTotalCm);
+        bRouteBuilt = (RoutePoints.Num() >= 2 && RouteTotalCm > 100.0);
+    }
+}
+
+bool AQuarryStoneWagon::IsInTransit() const
+{
+    const EQuarryWagonPhase P = GetPhase();
+    return P == EQuarryWagonPhase::OutboundToVillage || P == EQuarryWagonPhase::ReturningToQuarry;
+}
+
+void AQuarryStoneWagon::SetAuthoritativeState(EQuarryWagonPhase InPhase, bool bInLoaded, float InDistanceCm, float InSpeedCmPerSec)
+{
+    if (!HasAuthority()) return;
+    EnsureRouteAndTerrain();
+    const uint8 NextPhase = static_cast<uint8>(InPhase);
+    const float ClampedDist = FMath::Clamp(InDistanceCm, 0.f, float(FMath::Max(1.0, RouteTotalCm)));
+    const bool bPhaseChanged = (NetState.Phase != NextPhase) || (NetState.bLoaded != bInLoaded);
+    const bool bInTransit = (InPhase == EQuarryWagonPhase::OutboundToVillage || InPhase == EQuarryWagonPhase::ReturningToQuarry);
+
+    // Avoid dirtying ServerWorldTime every tick while parked motionless (eliminates 4 Hz idle replication storm!).
+    if (!bPhaseChanged && !bInTransit &&
+        FMath::IsNearlyEqual(NetState.DistanceCm, ClampedDist, 0.5f) &&
+        FMath::IsNearlyEqual(NetState.SpeedCmPerSec, InSpeedCmPerSec, 0.5f))
+    {
+        const float IdleNetHz = 0.5f;
+        if (!FMath::IsNearlyEqual(GetNetUpdateFrequency(), IdleNetHz, 0.1f))
+        {
+            SetNetUpdateFrequency(IdleNetHz);
+        }
+        return;
+    }
+
+    const double Now = GetWorld() && GetWorld()->GetGameState()
+        ? GetWorld()->GetGameState()->GetServerWorldTimeSeconds()
+        : (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0);
+    NetState.Phase = NextPhase;
+    NetState.bLoaded = bInLoaded;
+    NetState.DistanceCm = ClampedDist;
+    NetState.SpeedCmPerSec = InSpeedCmPerSec;
+    NetState.ServerWorldTime = Now;
+    StoneLoadMesh->SetVisibility(bInLoaded);
+
+    const float DesiredNetHz = bInTransit ? 10.f : 0.5f;
+    if (!FMath::IsNearlyEqual(GetNetUpdateFrequency(), DesiredNetHz, 0.1f))
+    {
+        SetNetUpdateFrequency(DesiredNetHz);
+    }
+
+    if (bPhaseChanged)
+    {
+        bParkedPoseSettled = false;
+        ForceNetUpdate();
+    }
+}
+
+void AQuarryStoneWagon::SetSupplyBlockState(bool bInBlocked, bool bInNightInvasion, int32 InRemainingRaiders)
+{
+    if (!HasAuthority()) return;
+    const uint16 ClampedRaiders = uint16(FMath::Clamp(InRemainingRaiders, 0, 65535));
+    const bool bChanged = (NetState.bSupplyBlocked != bInBlocked) ||
+        (NetState.bNightInvasion != bInNightInvasion) ||
+        (NetState.RemainingRaiders != ClampedRaiders);
+    NetState.bSupplyBlocked = bInBlocked;
+    NetState.bNightInvasion = bInNightInvasion;
+    NetState.RemainingRaiders = ClampedRaiders;
+    if (bChanged)
+    {
+        ForceNetUpdate();
+    }
+}
+
+void AQuarryStoneWagon::SetDriverWorker(AActor* InDriver)
+{
+    if (!HasAuthority()) return;
+    if (DriverWorker.Get() == InDriver) return;
+    DriverWorker = InDriver;
+    ForceNetUpdate();
+}
+
+void AQuarryStoneWagon::RefreshDynamicReins()
+{
+    UpdateDynamicReins();
+}
+
+void AQuarryStoneWagon::OnRep_NetState()
+{
+    StoneLoadMesh->SetVisibility(NetState.bLoaded);
+    EnsureRouteAndTerrain();
+    bParkedPoseSettled = false;
+
+    float SnapTarget = NetState.DistanceCm;
+    const bool bMoving = IsInTransit() && FMath::Abs(NetState.SpeedCmPerSec) > 5.f;
+    if (bMoving && bRouteBuilt && GetWorld())
+    {
+        const double Now = GetWorld()->GetGameState()
+            ? GetWorld()->GetGameState()->GetServerWorldTimeSeconds()
+            : GetWorld()->GetTimeSeconds();
+        const float ExtrapDt = FMath::Clamp(float(Now - NetState.ServerWorldTime), 0.f, 1.5f);
+        SnapTarget = FMath::Clamp(NetState.DistanceCm + NetState.SpeedCmPerSec * ExtrapDt, 0.f, float(RouteTotalCm));
+    }
+
+    if (!bHasInitialNetSync || FMath::Abs(VisualDistanceCm - SnapTarget) > 900.f)
+    {
+        VisualDistanceCm = SnapTarget;
+        if (bRouteBuilt)
+        {
+            bHasInitialNetSync = true;
+            const bool bRet = (GetPhase() == EQuarryWagonPhase::ReturningToQuarry);
+            ApplyRoutePose(VisualDistanceCm, bRet, 0.f);
+            LastAppliedDistanceCm = VisualDistanceCm;
+            bLastAppliedReturning = bRet;
+            bParkedPoseSettled = !bMoving;
+        }
+    }
+}
+
+double AQuarryStoneWagon::SampleGroundZ(const FVector2D& XY) const
+{
+    if (const ATemperateHillsWorld* Terrain = Hills.Get())
+    {
+        return Terrain->Height(XY.X, XY.Y);
+    }
+    return GetActorLocation().Z;
+}
+
+void AQuarryStoneWagon::UpdateRayTracingVisibility(bool bForce)
+{
+    if (GetNetMode() == NM_DedicatedServer) return;
+    UWorld* World = GetWorld();
+    if (!World) return;
+    const double Now = World->GetTimeSeconds();
+    if (!bForce && Now < NextWagonRTCheckAt) return;
+    NextWagonRTCheckAt = Now + 0.5;
+
+    static const auto* RTDistCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Hills.HorseRayTracingDistCm"));
+    const float LimitCm = RTDistCVar ? RTDistCVar->GetFloat() : 2200.f;
+    bool bWantRT = LimitCm <= 0.f;
+    if (!bWantRT)
+    {
+        bool bHasView = false;
+        const FVector HorseLoc = HorseMesh ? HorseMesh->GetComponentLocation() : GetActorLocation();
+        const double Dist = VillagePresentationView::Distance(*World, HorseLoc, 0., &bHasView);
+        const double Cutoff = bWagonRTVisible ? (double(LimitCm) + 300.) : double(LimitCm);
+        bWantRT = bHasView && Dist <= Cutoff;
+    }
+    if (bForce || bWantRT != bWagonRTVisible)
+    {
+        bWagonRTVisible = bWantRT;
+        if (HorseMesh) HorseMesh->SetVisibleInRayTracing(bWantRT);
+        if (HorseManeMesh) HorseManeMesh->SetVisibleInRayTracing(bWantRT);
+    }
+}
+
+void AQuarryStoneWagon::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+    UpdateRayTracingVisibility(false);
+    EnsureRouteAndTerrain();
+    if (!bRouteBuilt) return;
+
+    const float Dt = FMath::Clamp(DeltaSeconds, 0.f, 0.25f);
+    const EQuarryWagonPhase Phase = GetPhase();
+    const bool bMoving = IsInTransit() && FMath::Abs(NetState.SpeedCmPerSec) > 5.f;
+    const bool bReturning = (Phase == EQuarryWagonPhase::ReturningToQuarry);
+
+    float TargetDist = NetState.DistanceCm;
+    if (!HasAuthority() && bMoving)
+    {
+        const double Now = GetWorld() && GetWorld()->GetGameState()
+            ? GetWorld()->GetGameState()->GetServerWorldTimeSeconds()
+            : GetWorld()->GetTimeSeconds();
+        const float ExtrapDt = FMath::Clamp(float(Now - NetState.ServerWorldTime), 0.f, 1.5f);
+        TargetDist = FMath::Clamp(NetState.DistanceCm + NetState.SpeedCmPerSec * ExtrapDt, 0.f, float(RouteTotalCm));
+    }
+
+    const float PrevDist = VisualDistanceCm;
+    bool bJustSnapped = false;
+    if (HasAuthority())
+    {
+        VisualDistanceCm = TargetDist;
+        bHasInitialNetSync = true;
+    }
+    else if (!bHasInitialNetSync)
+    {
+        VisualDistanceCm = TargetDist;
+        bHasInitialNetSync = true;
+        bJustSnapped = true;
+    }
+    else if (bMoving)
+    {
+        const float Predicted = FMath::Clamp(VisualDistanceCm + NetState.SpeedCmPerSec * Dt, 0.f, float(RouteTotalCm));
+        VisualDistanceCm = FMath::FInterpTo(Predicted, TargetDist, Dt, 8.f);
+    }
+    else
+    {
+        VisualDistanceCm = FMath::FInterpTo(VisualDistanceCm, TargetDist, Dt, 12.f);
+    }
+
+    const float DeltaTravelCm = bJustSnapped ? 0.f : FMath::Abs(VisualDistanceCm - PrevDist);
+    WheelRollCm += DeltaTravelCm;
+
+    // Skip redundant 8-sample terrain & 10-component transform dirtying once parked and fully settled (~100% parked CPU saved!).
+    const bool bNeedsPoseUpdate = bMoving || bJustSnapped || !bParkedPoseSettled ||
+        !FMath::IsNearlyEqual(VisualDistanceCm, LastAppliedDistanceCm, 0.05f) ||
+        (bReturning != bLastAppliedReturning);
+    if (bNeedsPoseUpdate)
+    {
+        ApplyRoutePose(VisualDistanceCm, bReturning, bJustSnapped ? 0.f : Dt);
+        LastAppliedDistanceCm = VisualDistanceCm;
+        bLastAppliedReturning = bReturning;
+        bParkedPoseSettled = !bMoving && FMath::IsNearlyEqual(VisualDistanceCm, TargetDist, 0.05f);
+    }
+
+    UpdateHorseAnimation(bMoving, FMath::Abs(NetState.SpeedCmPerSec));
+    if (bMoving || bReinsVisible)
+    {
+        UpdateDynamicReins();
+    }
+    if (bMoving)
+    {
+        TryPlayHoofSound(FMath::Abs(NetState.SpeedCmPerSec));
+    }
+}
+
+void AQuarryStoneWagon::ApplyRoutePose(float DistanceCm, bool bFacingReturn, float DeltaSeconds)
+{
+    if (!bRouteBuilt) return;
+    const float Sign = bFacingReturn ? -1.f : 1.f;
+    const double CenterD = FMath::Clamp<double>(DistanceCm, 160.0, FMath::Max(161.0, RouteTotalCm - 360.0));
+    const double RearD = FMath::Clamp(CenterD - Sign * double(QuarryWagonGeom::FrontAxleX), 0.0, RouteTotalCm);
+    const double FrontD = FMath::Clamp(CenterD + Sign * double(QuarryWagonGeom::FrontAxleX), 0.0, RouteTotalCm);
+    const double HorseD = FMath::Clamp(FrontD + Sign * double(QuarryWagonGeom::HorseOffsetFromFrontAxleX), 0.0, RouteTotalCm);
+
+    FVector2D RearXY, FrontXY, HorseXY, UnusedTan;
+    QuarrySupplyRoute::SampleAtDistance(RoutePoints, RouteCumulativeCm, RearD, RearXY, UnusedTan);
+    QuarrySupplyRoute::SampleAtDistance(RoutePoints, RouteCumulativeCm, FrontD, FrontXY, UnusedTan);
+    QuarrySupplyRoute::SampleAtDistance(RoutePoints, RouteCumulativeCm, HorseD, HorseXY, UnusedTan);
+
+    const FVector RearP(RearXY.X, RearXY.Y, SampleGroundZ(RearXY));
+    const FVector FrontP(FrontXY.X, FrontXY.Y, SampleGroundZ(FrontXY));
+    const FVector CenterP = 0.5 * (RearP + FrontP);
+
+    FVector Forward = (FrontP - RearP).GetSafeNormal();
+    if (Forward.IsNearlyZero()) Forward = FVector(1.0, 0.0, 0.0);
+    FVector RightFlat(-Forward.Y, Forward.X, 0.0);
+    RightFlat = RightFlat.GetSafeNormal();
+    if (RightFlat.IsNearlyZero()) RightFlat = FVector::RightVector;
+    const FVector2D LeftSampleXY(CenterP.X - RightFlat.X * 72.0, CenterP.Y - RightFlat.Y * 72.0);
+    const FVector2D RightSampleXY(CenterP.X + RightFlat.X * 72.0, CenterP.Y + RightFlat.Y * 72.0);
+    const FVector RightSlope = (FVector(RightSampleXY, SampleGroundZ(RightSampleXY)) - FVector(LeftSampleXY, SampleGroundZ(LeftSampleXY))).GetSafeNormal();
+    const FVector Up = FVector::CrossProduct(RightSlope, Forward).GetSafeNormal();
+    const FRotator ChassisRot = FRotationMatrix::MakeFromXZ(Forward, Up.Z > 0.3 ? Up : FVector::UpVector).Rotator();
+
+    SetActorLocationAndRotation(CenterP, ChassisRot);
+
+    FVector2D HorseVec = HorseXY - FrontXY;
+    const float ChassisYaw = ChassisRot.Yaw;
+    float TargetSteerYaw = 0.f;
+    if (HorseVec.SizeSquared() > 25.0)
+    {
+        const float HorseYaw = FMath::RadiansToDegrees(FMath::Atan2(HorseVec.Y, HorseVec.X));
+        TargetSteerYaw = FMath::Clamp(FRotator::NormalizeAxis(HorseYaw - ChassisYaw), -30.f, 30.f);
+    }
+    CurrentSteerYawDeg = (DeltaSeconds > 0.f)
+        ? FMath::FInterpTo(CurrentSteerYawDeg, TargetSteerYaw, DeltaSeconds, 5.5f)
+        : TargetSteerYaw;
+
+    FrontAxlePivot->SetRelativeRotation(FRotator(0.f, CurrentSteerYawDeg, 0.f));
+    const FVector FlatHorseBase = HorseRoot->GetComponentLocation();
+    const double HorseGroundZ = SampleGroundZ(FVector2D(FlatHorseBase.X, FlatHorseBase.Y));
+    const float TargetShaftPitchDeg = FMath::Clamp(
+        FMath::RadiansToDegrees(FMath::Atan2(float(HorseGroundZ - FlatHorseBase.Z), QuarryWagonGeom::HorseOffsetFromFrontAxleX)),
+        -12.f, 12.f);
+    CurrentShaftPitchDeg = (DeltaSeconds > 0.f)
+        ? FMath::FInterpTo(CurrentShaftPitchDeg, TargetShaftPitchDeg, DeltaSeconds, 7.f)
+        : TargetShaftPitchDeg;
+    FrontAxlePivot->SetRelativeRotation(FRotator(CurrentShaftPitchDeg, CurrentSteerYawDeg, 0.f));
+
+    const FVector HorseLoc = HorseRoot->GetComponentLocation();
+    FVector HorseFwdXY = HorseRoot->GetForwardVector();
+    HorseFwdXY.Z = 0.0;
+    HorseFwdXY = HorseFwdXY.GetSafeNormal();
+    if (HorseFwdXY.IsNearlyZero()) HorseFwdXY = FVector(1.0, 0.0, 0.0);
+    const double HindZ = SampleGroundZ(FVector2D(HorseLoc.X - HorseFwdXY.X * 75.0, HorseLoc.Y - HorseFwdXY.Y * 75.0));
+    const double ForeZ = SampleGroundZ(FVector2D(HorseLoc.X + HorseFwdXY.X * 65.0, HorseLoc.Y + HorseFwdXY.Y * 65.0));
+    const float DesiredHorseWorldPitch = FMath::RadiansToDegrees(FMath::Atan2(float(ForeZ - HindZ), 140.f));
+    const float CurrentHorseParentPitch = FrontAxlePivot->GetComponentRotation().Pitch;
+    const float ResidualHorsePitch = FMath::Clamp(FRotator::NormalizeAxis(DesiredHorseWorldPitch - CurrentHorseParentPitch), -10.f, 10.f);
+    HorseRoot->SetRelativeRotation(FRotator(ResidualHorsePitch, 0.f, 0.f));
+
+    const double PostHingeGroundZ = SampleGroundZ(FVector2D(HorseLoc.X, HorseLoc.Y));
+    const float MicroZAdj = FMath::Clamp(float(PostHingeGroundZ - HorseLoc.Z), -3.f, 3.f);
+    HorseMesh->SetRelativeLocation(FVector(0.f, 0.f, MicroZAdj));
+    HarnessMesh->SetRelativeLocation(FVector(0.f, 0.f, MicroZAdj));
+
+    const float RearAngleDeg = FMath::Fmod((WheelRollCm / QuarryWagonGeom::RearWheelRadiusCm) * (180.f / PI), 360.f);
+    const float FrontAngleDeg = FMath::Fmod((WheelRollCm / QuarryWagonGeom::FrontWheelRadiusCm) * (180.f / PI), 360.f);
+    RearRightWheel->SetRelativeRotation(FRotator(-RearAngleDeg, 0.f, 0.f));
+    RearLeftWheel->SetRelativeRotation(FRotator(RearAngleDeg, 180.f, 0.f));
+    FrontRightWheel->SetRelativeRotation(FRotator(-FrontAngleDeg, 0.f, 0.f));
+    FrontLeftWheel->SetRelativeRotation(FRotator(FrontAngleDeg, 180.f, 0.f));
+}
+
+void AQuarryStoneWagon::UpdateHorseAnimation(bool bMoving, float SpeedCmPerSec)
+{
+    if (!HorseMesh || !HorseMesh->GetSkeletalMeshAsset()) return;
+    if (bMoving != bHorseWalking)
+    {
+        bHorseWalking = bMoving;
+        UAnimSequence* Clip = bMoving ? HorseWalkClip : HorseIdleClip;
+        if (Clip)
+        {
+            HorseMesh->PlayAnimation(Clip, true);
+        }
+    }
+    if (bMoving && HorseWalkClip)
+    {
+        const float Rate = FMath::Clamp(SpeedCmPerSec / 185.f, 0.75f, 1.85f);
+        HorseMesh->SetPlayRate(Rate);
+    }
+    else
+    {
+        HorseMesh->SetPlayRate(1.f);
+    }
+}
+
+void AQuarryStoneWagon::UpdateDynamicReins()
+{
+    if (GetNetMode() == NM_DedicatedServer) return;
+    AActor* Driver = DriverWorker.Get();
+    const bool bDriverSeated = IsValid(Driver) && IsInTransit();
+    const bool bShowReins = bDriverSeated && HorseMesh && HorseMesh->GetSkeletalMeshAsset();
+    if (!bShowReins)
+    {
+        if (bReinsVisible)
+        {
+            for (UStaticMeshComponent* Comp : { ReinLeftRearMesh.Get(), ReinLeftFrontMesh.Get(), ReinRightRearMesh.Get(), ReinRightFrontMesh.Get() })
+            {
+                if (Comp && Comp->IsVisible()) Comp->SetVisibility(false);
+            }
+            bReinsVisible = false;
+        }
+        return;
+    }
+    if (bReinsVisible && !HorseMesh->WasRecentlyRendered(0.5f))
+    {
+        return;
+    }
+    bReinsVisible = true;
+
+    const USkeletalMeshComponent* DriverBody = Driver->FindComponentByClass<USkeletalMeshComponent>();
+    if (!DriverBody || !DriverBody->GetSkeletalMeshAsset()) return;
+
+    const FVector MouthPos = HorseMesh->DoesSocketExist(TEXT("mouth_socket"))
+        ? HorseMesh->GetSocketLocation(TEXT("mouth_socket"))
+        : HorseRoot->GetComponentTransform().TransformPosition(FVector(126.0, 0.0, 152.0));
+    const FVector HorseRight = HorseRoot->GetRightVector();
+    const FTransform HarnessTf = HarnessMesh->GetComponentTransform();
+
+    auto PlaceSegment = [](UStaticMeshComponent* Comp, const FVector& A, const FVector& B)
+    {
+        if (!Comp) return;
+        const FVector Delta = B - A;
+        const float Len = Delta.Size();
+        if (Len < 4.f)
+        {
+            Comp->SetVisibility(false);
+            return;
+        }
+        Comp->SetVisibility(true);
+        const FVector Mid = 0.5 * (A + B);
+        const FQuat Rot = FRotationMatrix::MakeFromZ(Delta / Len).ToQuat();
+        Comp->SetWorldLocationAndRotation(Mid, Rot);
+        Comp->SetWorldScale3D(FVector(0.014f, 0.014f, Len / 100.f));
+    };
+
+    auto PlaceReinPair = [&](UStaticMeshComponent* RearComp, UStaticMeshComponent* FrontComp, FName HandBone, float SideSign)
+    {
+        const FVector HandPos = DriverBody->DoesSocketExist(HandBone)
+            ? DriverBody->GetSocketLocation(HandBone)
+            : DriverSeatAnchor->GetComponentTransform().TransformPosition(FVector(22.0, SideSign * 14.5, 42.0));
+        const FVector TerretPos = HarnessTf.TransformPosition(FVector(
+            QuarryWagonGeom::ReinTerretX, SideSign * QuarryWagonGeom::ReinTerretHalfY, QuarryWagonGeom::ReinTerretZ));
+        const FVector BitPos = MouthPos + HorseRight * (SideSign * 8.0);
+        PlaceSegment(RearComp, HandPos, TerretPos);
+        PlaceSegment(FrontComp, TerretPos, BitPos);
+    };
+
+    PlaceReinPair(ReinLeftRearMesh.Get(), ReinLeftFrontMesh.Get(), TEXT("hand_l"), -1.f);
+    PlaceReinPair(ReinRightRearMesh.Get(), ReinRightFrontMesh.Get(), TEXT("hand_r"), +1.f);
+}
+
+void AQuarryStoneWagon::TryPlayHoofSound(float SpeedCmPerSec)
+{
+    if (HoofWalkSounds.IsEmpty() || GetNetMode() == NM_DedicatedServer) return;
+    UWorld* World = GetWorld();
+    if (!World) return;
+    const float Now = World->GetTimeSeconds();
+    if (Now < NextHoofSoundAt) return;
+
+    bool bNearListener = false;
+    if (APlayerController* LocalPC = World->GetFirstPlayerController())
+    {
+        if (APawn* P = LocalPC->GetPawn())
+        {
+            bNearListener = FVector::DistSquared(P->GetActorLocation(), GetActorLocation()) < FMath::Square(4500.f);
+        }
+    }
+    const float StepInterval = FMath::Clamp(115.f / FMath::Max(120.f, SpeedCmPerSec), 0.24f, 0.52f);
+    NextHoofSoundAt = Now + StepInterval;
+    if (!bNearListener) return;
+
+    USoundBase* Clip = HoofWalkSounds[HoofStepIndex % HoofWalkSounds.Num()];
+    ++HoofStepIndex;
+    if (Clip)
+    {
+        UGameplayStatics::PlaySoundAtLocation(
+            World, Clip, HorseRoot->GetComponentLocation(), 0.55f,
+            FMath::FRandRange(0.92f, 1.08f), 0.f, HoofAttenuation);
+    }
+}

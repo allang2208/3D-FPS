@@ -133,6 +133,7 @@ void ALumberMillWorker::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
     DOREPLIFETIME(ALumberMillWorker, ReplicatedAnimState);
     DOREPLIFETIME(ALumberMillWorker, ReplicatedTool);
     DOREPLIFETIME(ALumberMillWorker, ReplicatedMoveSpeed);
+    DOREPLIFETIME(ALumberMillWorker, ReplicatedWorkTempo);
     DOREPLIFETIME(ALumberMillWorker, bRestingIndoors);
     DOREPLIFETIME(ALumberMillWorker, ImpactPoint);
     DOREPLIFETIME(ALumberMillWorker, MountedWagon);
@@ -181,13 +182,19 @@ void ALumberMillWorker::SetServerPresentation(ELumberjackAnimState InAnim, ELumb
 
     ReplicatedAnimState = NextAnim;
     ReplicatedTool = NextTool;
-    ReplicatedMoveSpeed = InSpeedCmPerSec;
+    if (!FMath::IsNearlyEqual(ReplicatedMoveSpeed, InSpeedCmPerSec, 1.f))
+    {
+        ReplicatedMoveSpeed = InSpeedCmPerSec;
+    }
     bRestingIndoors = bInRestingIndoors;
-    ImpactPoint = InImpactPoint;
+    if (FVector::DistSquared(FVector(ImpactPoint), InImpactPoint) > 4.0)
+    {
+        ImpactPoint = InImpactPoint;
+    }
     MountedWagon = InMountedWagon;
 
-    // Crisp 10 Hz movement replication only while walking freely; drop to 2 Hz when stationary/mounted/resting to save bandwidth!
-    const float DesiredNetHz = (!bInRestingIndoors && !InMountedWagon && InSpeedCmPerSec > 5.f) ? 10.f : 2.f;
+    // Crisp 10 Hz movement replication only while walking freely; drop to 1 Hz when stationary/mounted/resting to save bandwidth!
+    const float DesiredNetHz = (!bInRestingIndoors && !InMountedWagon && InSpeedCmPerSec > 5.f) ? 10.f : 1.f;
     if (!FMath::IsNearlyEqual(GetNetUpdateFrequency(), DesiredNetHz, 0.1f))
     {
         SetNetUpdateFrequency(DesiredNetHz);
@@ -212,6 +219,7 @@ void ALumberMillWorker::OnRep_ReplicatedMovement()
     if (MountedWagon.IsValid())
     {
         bHasClientRepTarget = false;
+        bWasMountedOnClient = true;
         return;
     }
     const FRepMovement& Rep = GetReplicatedMovement();
@@ -234,6 +242,23 @@ void ALumberMillWorker::OnRep_WorkerRole()
 void ALumberMillWorker::OnRep_WorkState()
 {
     ApplyToolAndVisibility();
+    // Guard same-bunch dismount ordering: if ReplicatedMovement arrived before MountedWagon cleared, sync now!
+    if (!HasAuthority())
+    {
+        const bool bNowMounted = MountedWagon.IsValid();
+        if (bWasMountedOnClient && !bNowMounted)
+        {
+            const FRepMovement& Rep = GetReplicatedMovement();
+            if (!Rep.Location.IsNearlyZero())
+            {
+                ClientRepTargetLoc = Rep.Location;
+                ClientRepTargetRot = Rep.Rotation;
+                SetActorLocationAndRotation(ClientRepTargetLoc, ClientRepTargetRot);
+                bHasClientRepTarget = true;
+            }
+        }
+        bWasMountedOnClient = bNowMounted;
+    }
 }
 
 void ALumberMillWorker::ApplyAppearanceAndAnims()
@@ -406,10 +431,11 @@ void ALumberMillWorker::Tick(float DeltaSeconds)
 
     if (auto* Anim = Cast<ULumberjackAnimInstance>(BodyMesh->GetAnimInstance()))
     {
-        Anim->SetAnimInputs(static_cast<ELumberjackAnimState>(ReplicatedAnimState), ReplicatedMoveSpeed, ActionRateScale);
+        const float EffectiveRate = ActionRateScale * FMath::Clamp(ReplicatedWorkTempo, 0.85f, 1.35f);
+        Anim->SetAnimInputs(static_cast<ELumberjackAnimState>(ReplicatedAnimState), ReplicatedMoveSpeed, EffectiveRate);
     }
 
-    if (GetNetMode() != NM_DedicatedServer)
+    if (GetNetMode() != NM_DedicatedServer && BodyMesh && BodyMesh->WasRecentlyRendered(0.35f))
     {
         UpdateDynamicToolTransform();
     }
@@ -439,7 +465,10 @@ void ALumberMillWorker::UpdateMountedSeatTransform()
     const FVector WorldPos = SeatTf.TransformPosition(FVector(-6.0, 0.0, 37.0));
     SetActorLocationAndRotation(WorldPos, SeatTf.Rotator());
     // Refresh reins immediately after updating seated driver pose to guarantee 0.0 mm hand-to-rein lag!
-    Wagon->RefreshDynamicReins();
+    if (GetNetMode() != NM_DedicatedServer && BodyMesh && BodyMesh->WasRecentlyRendered(0.35f))
+    {
+        Wagon->RefreshDynamicReins();
+    }
 }
 
 FVector ALumberMillWorker::ComputePalmGripCenter(FName HandBone, FName MiddleBone, FName IndexBone, FName PinkyBone, bool bIsRight) const
