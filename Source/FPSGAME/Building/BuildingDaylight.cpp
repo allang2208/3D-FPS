@@ -18,6 +18,12 @@ TAutoConsoleVariable<float> CVarInteriorVisionExposureBoost(
 TAutoConsoleVariable<float> CVarInteriorVisionDarkAdaptationBoost(
     TEXT("fps.InteriorVision.DarkAdaptationBoost"), .5f,
     TEXT("Additional dark-adaptation range inside authored rooms, in stops."));
+TAutoConsoleVariable<int32> CVarInteriorVisionNightSmoothTransition(
+    TEXT("fps.InteriorVision.NightSmoothTransition"), 1,
+    TEXT("1 = smooth eye-adaptation & bilateral local exposure when stepping between lit interiors and dark night streets (default), 0 = disable."));
+TAutoConsoleVariable<int32> CVarInteriorVisionDaylightRebalance(
+    TEXT("fps.InteriorVision.DaylightRebalance"), 1,
+    TEXT("1 = rebalance daytime interior exposure compensation & bilateral highlights so sunlit windows do not blow out alongside lit indoor fixtures (default), 0 = legacy unlit-era boost."));
 }
 
 ABuildingDaylight::ABuildingDaylight()
@@ -94,7 +100,9 @@ void ABuildingDaylight::Tick(float DeltaSeconds)
 
 void ABuildingDaylight::OverrideBlendableSettings(FSceneView& View, float Weight) const
 {
-    if (View.bIsSceneCapture || DaylightStrength <= 0.f) return;
+    if (View.bIsSceneCapture) return;
+    const bool bNightSmooth = CVarInteriorVisionNightSmoothTransition.GetValueOnGameThread() != 0;
+    if (DaylightStrength <= 0.f && !bNightSmooth) return;
     const FTransform Placement = GetActorTransform();
     const FVector Eye = Placement.InverseTransformPosition(View.ViewMatrices.GetViewOrigin());
     if (!FBox(RoomMinimum, RoomMaximum).IsInsideOrOn(Eye)) return;
@@ -102,32 +110,55 @@ void ABuildingDaylight::OverrideBlendableSettings(FSceneView& View, float Weight
     const double Depth = FMath::Min(
         FMath::Min(Eye.X - RoomMinimum.X, RoomMaximum.X - Eye.X) * Scale.X,
         FMath::Min(Eye.Y - RoomMinimum.Y, RoomMaximum.Y - Eye.Y) * Scale.Y);
-    const float Alpha = FMath::Clamp(Weight, 0.f, 1.f) * DaylightStrength
-        * FMath::SmoothStep(0.f, EntranceTransitionCm, float(Depth));
-    if (Alpha <= KINDA_SMALL_NUMBER) return;
+    const bool bDayRebalance = CVarInteriorVisionDaylightRebalance.GetValueOnGameThread() != 0;
+    const float EffEntranceCm = bDayRebalance ? FMath::Max(EntranceTransitionCm, 125.f) : EntranceTransitionCm;
+    const float BaseWeight = FMath::Clamp(Weight, 0.f, 1.f)
+        * FMath::SmoothStep(0.f, EffEntranceCm, float(Depth));
+    if (BaseWeight <= KINDA_SMALL_NUMBER) return;
 
-    // Compose with the sky/weather's current exposure, independently for each view.
-    // Widen dark adaptation only; retain the outdoor bright limit and colour grading.
     auto& S = View.FinalPostProcessSettings;
-    const auto* Range = IConsoleManager::Get().FindConsoleVariable(TEXT("r.DefaultFeature.AutoExposure.ExtendDefaultLuminanceRange"));
-    const float Stops = (AdditionalDarkAdaptationStops
-        + FMath::Clamp(CVarInteriorVisionDarkAdaptationBoost.GetValueOnGameThread(), 0.f, 2.f)) * Alpha;
-    S.AutoExposureMethod = AEM_Histogram;
-    S.AutoExposureMinBrightness = Range && Range->GetInt() != 0
-        ? FMath::Max(-10.f, S.AutoExposureMinBrightness - Stops)
-        : FMath::Max(.0001f, S.AutoExposureMinBrightness / FMath::Exp2(Stops));
-    S.AutoExposureBias += (ExposureCompensation
-        + FMath::Clamp(CVarInteriorVisionExposureBoost.GetValueOnGameThread(), 0.f, 2.f)) * Alpha;
-    // Meter room midtones rather than allowing the bright windows to dominate.
-    S.AutoExposureLowPercent = FMath::Lerp(S.AutoExposureLowPercent, 35.f, Alpha);
-    S.AutoExposureHighPercent = FMath::Lerp(S.AutoExposureHighPercent, 80.f, Alpha);
-    S.AutoExposureSpeedUp = FMath::Lerp(S.AutoExposureSpeedUp, 6.f, Alpha);
-    S.AutoExposureSpeedDown = FMath::Lerp(S.AutoExposureSpeedDown, 2.f, Alpha);
-    S.LocalExposureMethod = ELocalExposureMethod::Bilateral;
-    S.LocalExposureShadowContrastScale = FMath::Lerp(S.LocalExposureShadowContrastScale,
-        FMath::Clamp(ShadowContrast - .1f, .4f, 1.f), Alpha);
-    S.LocalExposureHighlightContrastScale = FMath::Lerp(S.LocalExposureHighlightContrastScale,
-        FMath::Clamp(HighlightContrast - .1f, .4f, 1.f), Alpha);
+    const float DayAlpha = BaseWeight * FMath::Clamp(DaylightStrength, 0.f, 1.f);
+    if (DayAlpha > KINDA_SMALL_NUMBER)
+    {
+        // Compose with the sky/weather's current exposure, independently for each view.
+        // Widen dark adaptation only; retain the outdoor bright limit and colour grading.
+        const auto* Range = IConsoleManager::Get().FindConsoleVariable(TEXT("r.DefaultFeature.AutoExposure.ExtendDefaultLuminanceRange"));
+        const float RawStops = AdditionalDarkAdaptationStops
+            + FMath::Clamp(CVarInteriorVisionDarkAdaptationBoost.GetValueOnGameThread(), 0.f, 2.f);
+        const float RawComp = ExposureCompensation
+            + FMath::Clamp(CVarInteriorVisionExposureBoost.GetValueOnGameThread(), 0.f, 2.f);
+        // Illuminated interiors no longer need +1.7..+2.4 EV unlit-era exposure lift; compress into
+        // +0.42..+0.98 EV with bilateral highlight protection so deep rooms stay clear & sunlit windows never clip.
+        const float Stops = (bDayRebalance ? RawStops * 0.65f : RawStops) * DayAlpha;
+        const float Comp = (bDayRebalance ? FMath::Clamp(0.32f + 0.30f * RawComp, 0.42f, 0.98f) : RawComp) * DayAlpha;
+        S.AutoExposureMethod = AEM_Histogram;
+        S.AutoExposureMinBrightness = Range && Range->GetInt() != 0
+            ? FMath::Max(-10.f, S.AutoExposureMinBrightness - Stops)
+            : FMath::Max(.0001f, S.AutoExposureMinBrightness / FMath::Exp2(Stops));
+        S.AutoExposureBias += Comp;
+        // Meter room midtones while letting sunlit windows participate so exterior streets never clip solid white.
+        S.AutoExposureLowPercent = FMath::Lerp(S.AutoExposureLowPercent, bDayRebalance ? 40.f : 35.f, DayAlpha);
+        S.AutoExposureHighPercent = FMath::Lerp(S.AutoExposureHighPercent, bDayRebalance ? 88.f : 80.f, DayAlpha);
+        S.AutoExposureSpeedUp = FMath::Lerp(S.AutoExposureSpeedUp, bDayRebalance ? 4.5f : 6.f, DayAlpha);
+        S.AutoExposureSpeedDown = FMath::Lerp(S.AutoExposureSpeedDown, bDayRebalance ? 2.2f : 2.f, DayAlpha);
+        S.LocalExposureMethod = ELocalExposureMethod::Bilateral;
+        S.LocalExposureShadowContrastScale = FMath::Lerp(S.LocalExposureShadowContrastScale,
+            bDayRebalance ? 0.72f : FMath::Clamp(ShadowContrast - .1f, .4f, 1.f), DayAlpha);
+        S.LocalExposureHighlightContrastScale = FMath::Lerp(S.LocalExposureHighlightContrastScale,
+            bDayRebalance ? 0.65f : FMath::Clamp(HighlightContrast - .1f, .4f, 1.f), DayAlpha);
+    }
+
+    const float NightAlpha = bNightSmooth ? BaseWeight * (1.f - FMath::Clamp(DaylightStrength, 0.f, 1.f)) : 0.f;
+    if (NightAlpha > KINDA_SMALL_NUMBER)
+    {
+        // Smooth night interior/exterior adaptation & highlight-preserving bilateral local exposure.
+        S.AutoExposureMethod = AEM_Histogram;
+        S.AutoExposureSpeedUp = FMath::Lerp(S.AutoExposureSpeedUp, 4.5f, NightAlpha);
+        S.AutoExposureSpeedDown = FMath::Lerp(S.AutoExposureSpeedDown, 2.2f, NightAlpha);
+        S.LocalExposureMethod = ELocalExposureMethod::Bilateral;
+        S.LocalExposureHighlightContrastScale = FMath::Lerp(S.LocalExposureHighlightContrastScale, 0.62f, NightAlpha);
+        S.LocalExposureShadowContrastScale = FMath::Lerp(S.LocalExposureShadowContrastScale, 0.88f, NightAlpha);
+    }
 }
 
 void ABuildingDaylight::EndPlay(const EEndPlayReason::Type EndPlayReason)

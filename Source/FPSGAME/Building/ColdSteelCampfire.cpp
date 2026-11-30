@@ -1,6 +1,7 @@
 #include "ColdSteelCampfire.h"
 #include "CampfireCookingPresentation.h"
 #include "../WorldGeneration/FluidPresentationSubsystem.h"
+#include "../WorldGeneration/VillageInteriorLighting.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SphereComponent.h"
@@ -142,14 +143,39 @@ void AColdSteelCampfire::SetPresentationActive(bool bActive)
         FireLight->SetupAttachment(GetRootComponent());
         FireLight->SetMobility(EComponentMobility::Movable);
         FireLight->SetRelativeLocation(FVector(0,0,55));
-        FireLight->SetIntensityUnits(ELightUnits::Lumens);
-        FireLight->SetIntensity(350.f);
         FireLight->SetLightColor(FLinearColor(1.f,.60f,.26f));
-        FireLight->SetAttenuationRadius(500.f);
-        FireLight->SetSourceRadius(12.f);
         FireLight->SetCastShadows(false);
-        FireLight->SetVolumetricScatteringIntensity(.08f);
+        FireLight->SetCastVolumetricShadow(false);
+        if (UVillageInteriorLighting::IsNaturalFalloffEnabled())
+        {
+            FireLight->SetUseInverseSquaredFalloff(false);
+            FireLight->SetIntensityUnits(ELightUnits::Unitless);
+            FireLight->SetLightFalloffExponent(8.0f);
+            FireLight->SetInverseExposureBlend(0.76f);
+            FireLight->SetIntensity(3.45f);
+            FireLight->SetAttenuationRadius(880.f);
+            FireLight->SetSourceRadius(18.f);
+            FireLight->SetSoftSourceRadius(32.f);
+            FireLight->SetSpecularScale(0.22f);
+            FireLight->SetVolumetricScatteringIntensity(0.f);
+            FireLight->SetMaxDrawDistance(4200.f);
+            FireLight->SetMaxDistanceFadeRange(850.f);
+        }
+        else
+        {
+            FireLight->SetIntensityUnits(ELightUnits::Lumens);
+            FireLight->SetIntensity(350.f);
+            FireLight->SetAttenuationRadius(500.f);
+            FireLight->SetSourceRadius(12.f);
+            FireLight->SetVolumetricScatteringIntensity(.08f);
+            FireLight->SetMaxDrawDistance(4200.f);
+            FireLight->SetMaxDistanceFadeRange(850.f);
+        }
         FireLight->RegisterComponent();
+        if (UVillageInteriorLighting::IsNaturalFalloffEnabled())
+        {
+            UVillageInteriorLighting::RegisterHearthLight(FireLight, 0.095f, 1.75f);
+        }
     }
 
     const FVector Center = GetActorTransform().TransformPosition(FVector(0,0,20));

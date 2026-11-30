@@ -48,6 +48,7 @@ public:
     /** Configure a placed scene fixture without changing the shared torch defaults. */
     void EnableExteriorClockSleep() { bExteriorClockSleep = true; }
     void ConfigureSceneLight(float Lumens,float RadiusCm,bool bShadows);
+    void ConfigureSoftSceneLight(float UnitlessIntensity,float RadiusCm,float FalloffExponent,float SourceRadiusCm,float SoftSourceRadiusCm,float InverseExposureBlend,bool bShadows);
     void SetSceneSpecularScale(float Scale);
     void ConfigureShopInterior(UNiagaraSystem* InteriorFlame);
 
@@ -72,6 +73,8 @@ protected:
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     virtual void OnConstruction(const FTransform& Transform) override;
     virtual bool ManagesOwnShadowBudget() const { return false; }
+    virtual void GetClockStaggerBounds(float& OutDuskMin, float& OutDuskMax, float& OutDawnMin, float& OutDawnMax) const;
+    AFPSWeatherManager* GetCachedWeatherManager() const { return WeatherManager.Get(); }
 
     UPROPERTY(VisibleAnywhere, Category="Torch")
     TObjectPtr<USceneComponent> SceneRoot;
@@ -133,6 +136,21 @@ protected:
     UPROPERTY(EditAnywhere, Category="Torch|Light")
     bool bLightCastsShadows = false;
 
+    UPROPERTY(EditAnywhere, Category="Torch|Light")
+    bool bLightUseInverseSquaredFalloff = true;
+
+    UPROPERTY(EditAnywhere, Category="Torch|Light", meta=(ClampMin="1.0", ClampMax="16.0"))
+    float LightFalloffExponent = 8.0f;
+
+    UPROPERTY(EditAnywhere, Category="Torch|Light", meta=(ClampMin="0.0"))
+    float LightSourceRadius = 6.0f;
+
+    UPROPERTY(EditAnywhere, Category="Torch|Light", meta=(ClampMin="0.0"))
+    float LightSoftSourceRadius = 8.0f;
+
+    UPROPERTY(EditAnywhere, Category="Torch|Light", meta=(ClampMin="0.0", ClampMax="1.0"))
+    float LightInverseExposureBlend = 0.0f;
+
     UPROPERTY(EditAnywhere, Category="Torch|Light", meta=(ClampMin="0.0", ClampMax="1.0"))
     float FlickerAmplitude = 0.04f;
 
@@ -185,6 +203,8 @@ private:
 
     TWeakObjectPtr<AFPSWeatherManager> WeatherManager;
     float FlickerPhase = 0.0f;
+    float DuskStaggerHours = 0.0f;
+    float DawnStaggerHours = 0.0f;
     float ClockRefreshCountdown = 0.0f;
     float CachedHour = 12.0f;
     bool bCachedClockValid = false;

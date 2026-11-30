@@ -12,6 +12,7 @@
 #include "TemperateHillsWorld.h"
 #include "TemperateForestHabitat.h"
 #include "../Building/BronzeTorch.h"
+#include "VillageInteriorLighting.h"
 #include "VillageShopTorches.h"
 #include "../Building/BuildingDaylight.h"
 #include "../Building/ColdSteelDoor.h"
@@ -315,8 +316,19 @@ void ATemperateHillsWorld::AssembleOldChapel()
         if(auto* Torch=Cast<ABronzeTorch>(Socket->GetChildActor()))
         {
             Torch->SetSceneSpecularScale(VillageShopTorches::FixtureSpecular);
-            // Interior flames stay lit independently of the world's day/night clock.
-            if(bAlwaysLit)Torch->SetLit(true);
+            // Interior flames stay lit independently of the world's day/night clock with soft wide stone-nave fill.
+            if(bAlwaysLit)
+            {
+                if(UVillageInteriorLighting::IsNaturalFalloffEnabled())
+                {
+                    Torch->ConfigureSoftSceneLight(3.80f, 920.f, 7.5f, 20.f, 36.f, 0.75f, false);
+                }
+                else
+                {
+                    Torch->ConfigureSoftSceneLight(3.2f, 1150.f, 3.5f, 22.f, 38.f, 0.75f, false);
+                }
+                Torch->SetLit(true);
+            }
             if(GetNetMode()==NM_DedicatedServer)Torch->SetActorTickEnabled(false);
         }
     };
@@ -362,4 +374,3 @@ void ATemperateHillsWorld::AssembleOldChapel()
         }
     }
 }
-

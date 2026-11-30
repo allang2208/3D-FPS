@@ -17,6 +17,19 @@
 
 namespace HillsAtmosphere
 {
+static float GHillsVolumetricFogDistanceCm = 18000.f;
+static FAutoConsoleVariableRef CVarHillsVolumetricFogDistanceCm(
+    TEXT("fps.Hills.VolumetricFogDistanceCm"),
+    GHillsVolumetricFogDistanceCm,
+    TEXT("Volumetric fog froxel range (cm) on temperate hills main map (default 18000 cm / 180 m, tightened from 600 m for sharper near-field mist and lower GPU froxel cost)."),
+    ECVF_Default);
+static float GHillsNightExposureBias = -0.32f;
+static FAutoConsoleVariableRef CVarHillsNightExposureBias(
+    TEXT("fps.Hills.NightExposureBias"),
+    GHillsNightExposureBias,
+    TEXT("Default UDS Night Exposure Bias on hills/village maps (default -0.32, keeps night skies dark and lamp pools warm & soft without washout)."),
+    ECVF_Default);
+
 FNumericProperty* Number(AActor* Sky,const TCHAR* Name)
 {
     auto* P=CastField<FNumericProperty>(Sky->GetClass()->FindPropertyByName(Name));
@@ -125,8 +138,9 @@ void UFPSUDSBridgeComponent::ConfigureHillsAtmosphere()
     auto* Sky=SkyActor.Get();
     if(!Sky||!Sky->HasActorBegunPlay())return;
     const FString Map=UGameplayStatics::GetCurrentLevelName(this,true);
-    if(!ForestVillageMap::HasVillage(Map)) { bHillsAtmosphereConfigured=true; return; }
-    if(!ForestVillageMap::Is(GetWorld())) HillsAtmosphere::ReleaseStudyLighting(Sky);
+    const bool bDayNightMap=Map==TEXT("DayNight_Lighting");
+    if(!ForestVillageMap::HasVillage(Map) && !bDayNightMap) { bHillsAtmosphereConfigured=true; return; }
+    if(!ForestVillageMap::Is(GetWorld()) && !bDayNightMap) HillsAtmosphere::ReleaseStudyLighting(Sky);
 
     auto* Custom=CastField<FObjectPropertyBase>(Sky->GetClass()->FindPropertyByName(TEXT("Custom Height Fog Actor")));
     auto* Component=CastField<FObjectPropertyBase>(Sky->GetClass()->FindPropertyByName(TEXT("Height Fog Component")));
@@ -156,6 +170,7 @@ void UFPSUDSBridgeComponent::ConfigureHillsAtmosphere()
     HillsAtmosphere::SetDefaultNumber(Sky,TEXT("Exposure Bias Day"),-.12);
     HillsAtmosphere::SetDefaultNumber(Sky,TEXT("Exposure Bias Dawn/Dusk"),-.18);
     HillsAtmosphere::SetDefaultNumber(Sky,TEXT("Exposure Bias Cloudy"),-.05);
+    HillsAtmosphere::SetDefaultNumber(Sky,TEXT("Exposure Bias Night"),double(HillsAtmosphere::GHillsNightExposureBias));
     const bool bForestVillage=ForestVillageMap::Is(GetWorld());
     if(!bForestVillage)
     {
@@ -163,8 +178,10 @@ void UFPSUDSBridgeComponent::ConfigureHillsAtmosphere()
         HillsAtmosphere::SetDefaultNumber(Sky,TEXT("Base Height Fog Falloff"),.24);
         HillsAtmosphere::SetDefaultNumber(Sky,TEXT("Fog Density Daytime Mutliplier"),.85);
         HillsAtmosphere::SetDefaultNumber(Sky,TEXT("Max Fog Start Distance"),10000.);
-        HillsAtmosphere::SetDefaultNumber(Sky,TEXT("Volumetric Fog Distance"),60000.);
-        HillsAtmosphere::SetDefaultNumber(Sky,TEXT("Volumetric Fog Extinction"),.75);
+        // Tighten froxel depth from 600 m -> 180 m (3.3x sharper near-field mist & lower GPU cost; village lamp cones handled by VolumetricConeISM).
+        const double TargetVolDist = FMath::Clamp(double(HillsAtmosphere::GHillsVolumetricFogDistanceCm), 6000., 60000.);
+        HillsAtmosphere::SetDefaultNumber(Sky,TEXT("Volumetric Fog Distance"),TargetVolDist);
+        HillsAtmosphere::SetDefaultNumber(Sky,TEXT("Volumetric Fog Extinction"),.85);
     }
     HillsAtmosphere::SetDefaultNumber(Sky,TEXT("Fog Density Nighttime Multiplier"),1.10);
     HillsAtmosphere::SetBool(Sky,TEXT("Use Volumetric Fog"),true);

@@ -33,6 +33,26 @@ namespace
     const TCHAR* TorchFlameAsset = TEXT("/Game/Props/RomanColumn20260915/NS_TorchFlame.NS_TorchFlame");
     // 时钟读取节流：点火窗口以分钟计，每秒读 5 次足够，闪烁仍按帧走。
     constexpr float ClockRefreshSeconds = 0.2f;
+
+    int32 GStaggeredDuskIgnition = 1;
+    FAutoConsoleVariableRef CVarStaggeredDuskIgnition(
+        TEXT("fps.Hills.StaggeredDuskIgnition"),
+        GStaggeredDuskIgnition,
+        TEXT("1 = stagger exterior torch/sconce/road-lamp dusk ignition and dawn extinguish progressively across the village (default), 0 = simultaneous."),
+        ECVF_Default);
+
+    float HashPositionUnit(const FVector& Pos, uint32 Salt)
+    {
+        const int32 IX = FMath::RoundToInt(Pos.X * 0.05);
+        const int32 IY = FMath::RoundToInt(Pos.Y * 0.05);
+        uint32 H = HashCombineFast(HashCombineFast(GetTypeHash(IX), GetTypeHash(IY)), Salt);
+        H ^= H >> 16;
+        H *= 0x7feb352dU;
+        H ^= H >> 15;
+        H *= 0x846ca68bU;
+        H ^= H >> 16;
+        return float(H & 0xFFFFu) / 65535.0f;
+    }
 }
 
 ABronzeTorch::ABronzeTorch(const FObjectInitializer& ObjectInitializer) : Super(ObjectInitializer)
@@ -109,6 +129,18 @@ void ABronzeTorch::BeginPlay()
     const FVector TorchPosition = GetActorLocation();
     const float PhaseSeed = FMath::Sin(TorchPosition.X * 0.017f + TorchPosition.Y * 0.031f + TorchPosition.Z * 0.013f) * 43758.5453f;
     FlickerPhase = (PhaseSeed - FMath::FloorToFloat(PhaseSeed)) * 2.0f * PI;
+    if (bExteriorClockSleep)
+    {
+        float DuskMin = 0.f, DuskMax = 0.f, DawnMin = 0.f, DawnMax = 0.f;
+        GetClockStaggerBounds(DuskMin, DuskMax, DawnMin, DawnMax);
+        const float U1 = HashPositionUnit(TorchPosition, 0x9E3779B9u);
+        const float U2 = HashPositionUnit(TorchPosition, 0x517CC1B7u);
+        // Subtle spatial progression + deterministic per-fixture variation so dusk lights ripple naturally down the lane.
+        const float SpatialWave = FMath::Clamp(float((TorchPosition.X + 7000.0) / 14000.0), 0.f, 1.f);
+        const float DuskT = FMath::Clamp(0.45f * SpatialWave + 0.55f * U1, 0.f, 1.f);
+        DuskStaggerHours = FMath::Lerp(DuskMin, DuskMax, DuskT);
+        DawnStaggerHours = FMath::Lerp(DawnMin, DawnMax, U2);
+    }
     ApplyComponentOffsets();
     ResolveWeatherManager();
     RefreshClock(0.0f);
@@ -139,12 +171,16 @@ void ABronzeTorch::ApplyComponentOffsets()
     if (TorchLight)
     {
         TorchLight->SetRelativeLocation(LightOffset);
+        TorchLight->SetUseInverseSquaredFalloff(bLightUseInverseSquaredFalloff);
+        TorchLight->SetIntensityUnits(bLightUseInverseSquaredFalloff ? ELightUnits::Lumens : ELightUnits::Unitless);
+        TorchLight->SetLightFalloffExponent(LightFalloffExponent);
+        TorchLight->SetInverseExposureBlend(LightInverseExposureBlend);
         TorchLight->SetLightColor(LightColor);
         TorchLight->SetAttenuationRadius(LightRadiusCm);
         TorchLight->SetCastShadows(bLightCastsShadows);
-        // Give the flame a finite source; keep sharp glints and fog halos subdued.
-        TorchLight->SetSourceRadius(6.0f);
-        TorchLight->SetSoftSourceRadius(8.0f);
+        // Give the flame/lantern a finite soft source; keep sharp glints and fog halos subdued.
+        TorchLight->SetSourceRadius(LightSourceRadius);
+        TorchLight->SetSoftSourceRadius(LightSoftSourceRadius);
         TorchLight->SetSpecularScale(SceneSpecularScale);
         TorchLight->SetVolumetricScatteringIntensity(bLightCastsShadows ? 0.04f : 0.0f);
         if (TorchLight->MaxDrawDistance <= 0.0f)
@@ -188,6 +224,15 @@ void ABronzeTorch::RefreshClock(float DeltaSeconds)
     CachedHour = Weather ? FMath::Frac(Weather->NormalizedDayTime) * 24.0f : 12.0f;
 }
 
+void ABronzeTorch::GetClockStaggerBounds(float& OutDuskMin, float& OutDuskMax, float& OutDawnMin, float& OutDawnMax) const
+{
+    // Exterior bronze torches (chapel/gates): ignite early-mid dusk, extinguish gently before sunrise.
+    OutDuskMin = 0.15f;
+    OutDuskMax = 0.55f;
+    OutDawnMin = -0.35f;
+    OutDawnMax = 0.05f;
+}
+
 bool ABronzeTorch::ShouldBeLitNow() const
 {
     if (!bAutomaticIgnition)
@@ -199,10 +244,13 @@ bool ABronzeTorch::ShouldBeLitNow() const
         // 没有天气管理器的关卡（纯光照图/资产预览）回落到固定状态。
         return bStartLit;
     }
-    // 窗口跨午夜（默认 17:00 -> 次日 05:30）时按"或"判断。
-    return IgniteHour <= ExtinguishHour
-        ? (CachedHour >= IgniteHour && CachedHour < ExtinguishHour)
-        : (CachedHour >= IgniteHour || CachedHour < ExtinguishHour);
+    const bool bUseStagger = bExteriorClockSleep && (GStaggeredDuskIgnition != 0);
+    const float EffIgnite = FMath::Clamp(IgniteHour + (bUseStagger ? DuskStaggerHours : 0.f), 0.f, 23.95f);
+    const float EffExtinguish = FMath::Clamp(ExtinguishHour + (bUseStagger ? DawnStaggerHours : 0.f), 0.05f, 23.95f);
+    // 窗口跨午夜（默认 16:30+错峰 -> 次日 06:00+错峰）时按"或"判断。
+    return EffIgnite <= EffExtinguish
+        ? (CachedHour >= EffIgnite && CachedHour < EffExtinguish)
+        : (CachedHour >= EffIgnite || CachedHour < EffExtinguish);
 }
 
 void ABronzeTorch::Tick(float DeltaSeconds)
@@ -408,23 +456,49 @@ void ABronzeTorch::SetLit(bool bLit)
 
 void ABronzeTorch::ConfigureSceneLight(float Lumens,float RadiusCm,bool bShadows)
 {
+    bLightUseInverseSquaredFalloff=true;
     LightLumens=Lumens;LightRadiusCm=RadiusCm;bLightCastsShadows=bShadows;
     bInteriorLightingManaged=false;
     NextTorchBudgetCheck=-1.;
+    TorchLight->SetUseInverseSquaredFalloff(true);
+    TorchLight->SetIntensityUnits(ELightUnits::Lumens);
     TorchLight->SetAttenuationRadius(LightRadiusCm);
     TorchLight->SetCastShadows(bLightCastsShadows);
     TorchLight->SetIntensity(LightLumens*IgnitionAmount);
     UpdateTorchShadowBudget();
 }
 
+void ABronzeTorch::ConfigureSoftSceneLight(float UnitlessIntensity,float RadiusCm,float FalloffExponent,float SourceRadiusCm,float SoftSourceRadiusCm,float InverseExposureBlend,bool bShadows)
+{
+    bLightUseInverseSquaredFalloff=false;
+    LightLumens=UnitlessIntensity;
+    LightRadiusCm=RadiusCm;
+    LightFalloffExponent=FalloffExponent;
+    LightSourceRadius=SourceRadiusCm;
+    LightSoftSourceRadius=SoftSourceRadiusCm;
+    LightInverseExposureBlend=InverseExposureBlend;
+    bLightCastsShadows=bShadows;
+    bInteriorLightingManaged=false;
+    NextTorchBudgetCheck=-1.;
+    ApplyComponentOffsets();
+    TorchLight->SetIntensity(LightLumens*IgnitionAmount);
+    UpdateTorchShadowBudget();
+}
+
 void ABronzeTorch::ConfigureShopInterior(UNiagaraSystem* InteriorFlame)
 {
+    const bool bNatural = UVillageInteriorLighting::IsNaturalFalloffEnabled();
     bInteriorLightingManaged = true;
+    bLightUseInverseSquaredFalloff = false;
+    LightFalloffExponent = bNatural ? UVillageInteriorLighting::InteriorFalloffExponent : 3.6f;
+    LightSourceRadius = bNatural ? UVillageInteriorLighting::InteriorSourceRadiusCm : 28.f;
+    LightSoftSourceRadius = bNatural ? UVillageInteriorLighting::InteriorSoftSourceRadiusCm : 48.f;
+    LightInverseExposureBlend = 0.78f;
     LightColor = UVillageInteriorLighting::GlowTint();
     LightLumens = UVillageInteriorLighting::FullLumens();
-    LightRadiusCm = UStaffIlluminationProfile::RadiusCm;
-    bLightCastsShadows = true;
-    SceneSpecularScale = 1.f;
+    LightRadiusCm = bNatural ? UVillageInteriorLighting::InteriorRadiusCm : 1450.f;
+    bLightCastsShadows = false;
+    SceneSpecularScale = UVillageInteriorLighting::InteriorSpecularScale;
     FlickerAmplitude = 0.f;
     UVillageInteriorLighting::Configure(TorchLight, IgnitionAmount);
     if (InteriorFlame)

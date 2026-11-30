@@ -113,10 +113,19 @@ void UStaffWeaponComponent::PublishIllumination()
     const bool Visible=Pawn&&Pawn->IsLocallyControlled()&&!Pawn->IsHidden()&&Staff&&Staff->IsVisible()&&(!Body||!Body->IsThirdPersonViewEnabled())&&!UVillageOilCarry::IsStowingEquipment(Pawn);
     const float Level=Visible?StaffCastMotion::Ease(IlluminationBlend):0.f;
     // Stable on/off states do not continually dirty the light or material proxies.
-    if(Level==PublishedIllumination)return;
+    if(Level==PublishedIllumination)
+    {
+        if(Level>0.f)
+        {
+            UStaffIlluminationProfile::SyncLiveFalloff(CrystalLight, Level);
+            UStaffIlluminationProfile::UpdateOutdoorDaytimeExposure(CrystalLight, 0.80f, 0.45f);
+        }
+        return;
+    }
     PublishedIllumination=Level;
-    CrystalLight->SetIntensity(UStaffIlluminationProfile::FullLumens*Level);
+    UStaffIlluminationProfile::SetLevel(CrystalLight, Level);
     CrystalLight->SetVisibility(Level>0.f);
+    if(Level>0.f) UStaffIlluminationProfile::UpdateOutdoorDaytimeExposure(CrystalLight, 0.80f, 0.45f);
     for(const auto& Material:CrystalLightMaterials)
         if(Material)Material->SetScalarParameterValue(StaffIllumination::AmountParameter,UStaffIlluminationProfile::EmissionStrength*Level);
 }

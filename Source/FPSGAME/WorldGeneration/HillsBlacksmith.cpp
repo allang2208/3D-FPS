@@ -46,17 +46,30 @@ void UpdateForgeLight(AHillsBlacksmith& Shop, bool bRepaired)
         Fuel->SetRelativeScale3D(FVector(.58, .58, .30));
         Light->SetRelativeLocation(Grate + FVector(0,0,7));
         Light->SetMobility(EComponentMobility::Movable);
-        UVillageInteriorLighting::Configure(Light, .32f);
-        Light->SetLightColor(FLinearColor(1.f, .24f, .052f));
-        Light->SetAttenuationRadius(240.f);
-        Light->SetSourceRadius(5.f);
-        Light->SetSoftSourceRadius(9.f);
-        Light->SetSpecularScale(.32f);
-        Light->SetVolumetricScatteringIntensity(.035f);
-        Light->SetMaxDrawDistance(2200.f);
-        Light->SetMaxDistanceFadeRange(450.f);
+        const bool bNatural = UVillageInteriorLighting::IsNaturalFalloffEnabled();
+        UVillageInteriorLighting::Configure(Light, .36f);
+        Light->ComponentTags.Add(TEXT("VillageInterior.NoIES"));
+        Light->SetIESTexture(nullptr);
+        Light->SetLightColor(FLinearColor(1.f, .30f, .08f));
+        if (bNatural)
+        {
+            Light->SetLightFalloffExponent(8.0f);
+            Light->SetIntensity(2.60f);
+            Light->SetAttenuationRadius(460.f);
+        }
+        else
+        {
+            Light->SetAttenuationRadius(420.f);
+        }
+        Light->SetSourceRadius(14.f);
+        Light->SetSoftSourceRadius(24.f);
+        Light->SetSpecularScale(.28f);
+        Light->SetVolumetricScatteringIntensity(0.f);
+        Light->SetMaxDrawDistance(bNatural ? 2400.f : 2600.f);
+        Light->SetMaxDistanceFadeRange(500.f);
         Shop.AddInstanceComponent(Light);
         Light->RegisterComponent();
+        UVillageInteriorLighting::RegisterHearthLight(Light, 0.115f, 1.95f);
         return;
     }
 }

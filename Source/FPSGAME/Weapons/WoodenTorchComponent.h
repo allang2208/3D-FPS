@@ -47,6 +47,7 @@ private:
     FString Instances[2];
     float RaiseAge[2]{};
     float GaitWeight[2]{};
+    float FlameFlickerPhase[2]{0.f, 2.3f};
     float SprintBlend = 0.f;
     bool bPresented[2]{};
     bool bFullFire[2]{true,true};

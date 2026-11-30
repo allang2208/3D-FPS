@@ -1,10 +1,14 @@
 #include "SmithYardLamp.h"
 #include "VillageInteriorLighting.h"
+#include "../FPSWeatherManager.h"
 #include "../Weapons/Staff/StaffIlluminationProfile.h"
 #include "Components/ChildActorComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/TextureLightProfile.h"
+#include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -18,6 +22,7 @@ AVillageShopChainLamp::AVillageShopChainLamp()
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Bar(TEXT("/Engine/BasicShapes/Cylinder"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> WickMaterial(TEXT("/Game/WorldGeneration/TemperateHills/ShopLighting/MI_StaffLampWick"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> Iron(TEXT("/Game/WorldGeneration/TemperateHills/VillageCarpenter/Props/Surfaces/M_CarpenterIron"));
+    static ConstructorHelpers::FObjectFinder<UTextureLightProfile> SconceIES(TEXT("/Game/WorldGeneration/TemperateHills/ShopLighting/IES/IES_SconceWash.IES_SconceWash"));
 
     auto MakeIronwork=[&](FName Name,UStaticMesh* Mesh)
     {
@@ -30,7 +35,10 @@ AVillageShopChainLamp::AVillageShopChainLamp()
         Part->SetCanEverAffectNavigation(false);
         Part->SetReceivesDecals(false);
         Part->SetCastShadow(false);
-        Part->SetCullDistances(0,2600);
+        Part->SetVisibleInRayTracing(false);
+        Part->SetAffectDistanceFieldLighting(false);
+        Part->bAffectDynamicIndirectLighting=false;
+        Part->SetCullDistances(0,4000);
         return Part;
     };
     auto* Bracket=MakeIronwork(TEXT("RivetedBracket"),Bar.Object);
@@ -67,7 +75,9 @@ AVillageShopChainLamp::AVillageShopChainLamp()
     TorchBody->SetGenerateOverlapEvents(false);
     TorchBody->SetReceivesDecals(false);
     TorchBody->SetCastShadow(false);
-    TorchBody->SetCullDistance(2600.f);
+    TorchBody->SetVisibleInRayTracing(false);
+    TorchBody->SetAffectDistanceFieldLighting(false);
+    TorchBody->SetCullDistance(4800.f);
     if (BodyMesh)
     {
         const FBox Box=BodyMesh->GetBoundingBox();
@@ -78,42 +88,190 @@ AVillageShopChainLamp::AVillageShopChainLamp()
     FlameSystem=nullptr;
     bEnableFlame=false;
     LightOffset=FVector(39,0,-68.+.46*32.);
+    bLightUseInverseSquaredFalloff=false;
+    LightFalloffExponent=UVillageInteriorLighting::InteriorFalloffExponent;
+    LightSourceRadius=UVillageInteriorLighting::InteriorSourceRadiusCm;
+    LightSoftSourceRadius=UVillageInteriorLighting::InteriorSoftSourceRadiusCm;
+    LightInverseExposureBlend=0.80f;
     LightLumens=UVillageInteriorLighting::FullLumens();
     LightColor=UVillageInteriorLighting::GlowTint();
-    LightRadiusCm=UStaffIlluminationProfile::RadiusCm;
-    bLightCastsShadows=true;
+    LightRadiusCm=UVillageInteriorLighting::InteriorRadiusCm;
+    bLightCastsShadows=false;
     FlickerAmplitude=0.f;
     PrimaryActorTick.TickInterval=.1f;
-    TorchLight->SetMaxDrawDistance(2400.f);
-    TorchLight->SetMaxDistanceFadeRange(450.f);
+    TorchLight->SetMaxDrawDistance(3800.f);
+    TorchLight->SetMaxDistanceFadeRange(850.f);
+    if (SconceIES.Object)
+    {
+        TorchLight->SetIESTexture(SconceIES.Object);
+        TorchLight->bUseIESBrightness=false;
+        TorchLight->SetRelativeRotation(FRotator(-90.f,0.f,0.f));
+    }
+}
+
+void AVillageShopChainLamp::ApplyFalloffProfile(bool bNatural, bool bExteriorSconce)
+{
+    LastNaturalFalloffCvar = bNatural ? 1 : 0;
+    if (bExteriorSconce)
+    {
+        if (bNatural)
+        {
+            LightLumens = 2.85f;
+            LightRadiusCm = 1050.f;
+            LightFalloffExponent = 7.5f;
+            LightSourceRadius = 22.f;
+            LightSoftSourceRadius = 40.f;
+            LightInverseExposureBlend = 0.76f;
+        }
+        else
+        {
+            LightLumens = 3.6f * 0.62f;
+            LightRadiusCm = 1450.f;
+            LightFalloffExponent = 3.8f;
+            LightSourceRadius = 28.f;
+            LightSoftSourceRadius = 48.f;
+            LightInverseExposureBlend = 0.78f;
+        }
+        if (TorchLight)
+        {
+            TorchLight->SetAttenuationRadius(LightRadiusCm);
+            TorchLight->SetLightFalloffExponent(LightFalloffExponent);
+            TorchLight->SetSourceRadius(LightSourceRadius);
+            TorchLight->SetSoftSourceRadius(LightSoftSourceRadius);
+            TorchLight->SetInverseExposureBlend(LightInverseExposureBlend);
+            TorchLight->SetMaxDrawDistance(bNatural ? 3800.f : 4800.f);
+            TorchLight->SetMaxDistanceFadeRange(bNatural ? 850.f : 1000.f);
+            TorchLight->SetIntensity(LightLumens * GetIgnitionAmount());
+        }
+    }
+    else
+    {
+        LightLumens = UVillageInteriorLighting::FullLumens();
+        LightRadiusCm = bNatural ? UVillageInteriorLighting::InteriorRadiusCm : 1450.f;
+        LightFalloffExponent = bNatural ? UVillageInteriorLighting::InteriorFalloffExponent : 3.6f;
+        LightSourceRadius = bNatural ? UVillageInteriorLighting::InteriorSourceRadiusCm : 28.f;
+        LightSoftSourceRadius = bNatural ? UVillageInteriorLighting::InteriorSoftSourceRadiusCm : 48.f;
+        LightInverseExposureBlend = 0.78f;
+        if (TorchLight)
+        {
+            UVillageInteriorLighting::Configure(TorchLight, GetIgnitionAmount());
+            TorchLight->SetMaxDrawDistance(bNatural ? 2600.f : 3200.f);
+            TorchLight->SetMaxDistanceFadeRange(bNatural ? 550.f : 650.f);
+        }
+    }
 }
 
 void AVillageShopChainLamp::BeginPlay()
 {
+    if (GetNetMode() == NM_DedicatedServer)
+    {
+        AActor::BeginPlay();
+        if (TorchLight)
+        {
+            TorchLight->SetIntensity(0.f);
+            TorchLight->SetVisibility(false);
+            TorchLight->SetCastShadows(false);
+        }
+        SetActorTickEnabled(false);
+        return;
+    }
     const UChildActorComponent* Mount=GetParentComponent();
     const bool FixedOn=Mount && Mount->ComponentHasTag(AlwaysLit);
     const bool FixedOff=Mount && Mount->ComponentHasTag(Unlit);
+    const bool bExteriorSconce = !FixedOn && !FixedOff;
+    const bool bNatural = UVillageInteriorLighting::IsNaturalFalloffEnabled();
     if (FixedOn || FixedOff) SetLit(FixedOn);
-    else EnableExteriorClockSleep();
+    else
+    {
+        EnableExteriorClockSleep();
+    }
+    ApplyFalloffProfile(bNatural, bExteriorSconce);
     Super::BeginPlay();
-    UVillageInteriorLighting::Configure(TorchLight,GetIgnitionAmount());
+    UVillageInteriorLighting::Configure(TorchLight, GetIgnitionAmount());
+    ApplyFalloffProfile(bNatural, bExteriorSconce);
+    if (TorchLight)
+    {
+        const auto* UseIES=IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Hills.UseIESProfiles"));
+        if (!UseIES || UseIES->GetInt()!=0)
+        {
+            if (auto* Profile=LoadObject<UTextureLightProfile>(
+                nullptr,TEXT("/Game/WorldGeneration/TemperateHills/ShopLighting/IES/IES_SconceWash.IES_SconceWash")))
+            {
+                TorchLight->SetIESTexture(Profile);
+                TorchLight->bUseIESBrightness=false;
+                TorchLight->SetWorldRotation(FRotator(-90.f,GetActorRotation().Yaw,0.f));
+            }
+        }
+        else
+        {
+            TorchLight->SetIESTexture(nullptr);
+        }
+    }
     Wick=TorchBody->CreateDynamicMaterialInstance(0);
     UpdateWick();
     if (FixedOn || FixedOff) SetActorTickEnabled(false);
+    else UpdateWetSpecular(true);
+}
+
+void AVillageShopChainLamp::GetClockStaggerBounds(float& OutDuskMin, float& OutDuskMax, float& OutDawnMin, float& OutDawnMax) const
+{
+    // Exterior shop sconces ignite earliest at dusk (16:30-16:51) so shops welcome travelers first.
+    OutDuskMin = 0.00f;
+    OutDuskMax = 0.35f;
+    OutDawnMin = 0.05f;
+    OutDawnMax = 0.30f;
 }
 
 void AVillageShopChainLamp::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     UpdateWick();
+    UpdateWetSpecular(false);
+}
+
+void AVillageShopChainLamp::UpdateWetSpecular(bool bForce)
+{
+    if (!TorchLight || GetNetMode()==NM_DedicatedServer) return;
+    UWorld* World=GetWorld();
+    if (!World) return;
+    const double Now=World->GetTimeSeconds();
+    if (!bForce && Now<NextWetSpecularAt) return;
+    NextWetSpecularAt=Now+0.5;
+    const int32 CurNatural = UVillageInteriorLighting::IsNaturalFalloffEnabled() ? 1 : 0;
+    if (CurNatural != LastNaturalFalloffCvar)
+    {
+        ApplyFalloffProfile(CurNatural != 0, true);
+    }
+    static const auto* CVarWetSpec=IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Hills.RainWetSpecular"));
+    const bool bWetEnabled=!CVarWetSpec || CVarWetSpec->GetInt()!=0;
+    const AFPSWeatherManager* WM=GetCachedWeatherManager();
+    const float Wetness=(bWetEnabled && WM) ? FMath::Clamp(WM->GetSurfaceWetness(),0.f,1.f) : 0.f;
+    const float TargetSpec=FMath::Lerp(UVillageInteriorLighting::InteriorSpecularScale,0.32f,Wetness);
+    if (bForce || FMath::Abs(TargetSpec-LastWetSpecular)>0.01f)
+    {
+        SetSceneSpecularScale(TargetSpec);
+        LastWetSpecular=TargetSpec;
+    }
+}
+
+void AVillageShopChainLamp::SetDaytimeWickScale(float Scale)
+{
+    const float Clamped = FMath::Clamp(Scale, 0.15f, 1.f);
+    if (FMath::Abs(Clamped - DaytimeWickScale) > 0.02f)
+    {
+        DaytimeWickScale = Clamped;
+        UpdateWick();
+    }
 }
 
 void AVillageShopChainLamp::UpdateWick()
 {
     const float Level=GetIgnitionAmount();
-    if (Wick && Level!=LastIgnition)
+    const float Effective=Level*DaytimeWickScale;
+    if (Wick && (Level!=LastIgnition || FMath::Abs(Effective-LastAppliedWick)>0.015f))
     {
-        Wick->SetScalarParameterValue(TEXT("StaffLightAmount"),UVillageInteriorLighting::GetEmissionStrength()*Level);
+        Wick->SetScalarParameterValue(TEXT("StaffLightAmount"),UVillageInteriorLighting::GetEmissionStrength()*Effective);
         LastIgnition=Level;
+        LastAppliedWick=Effective;
     }
 }

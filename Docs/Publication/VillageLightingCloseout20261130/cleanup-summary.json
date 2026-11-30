@@ -1,0 +1,33 @@
+{
+  "batch": "VillageLightingCloseout20261130",
+  "archived_at": "2026-11-30 09:20:06",
+  "trash_dir": "trash/VillageLightingCloseout-20261130",
+  "full_manifest_local": "F:/FPSGAMEData/ArtProduction/VillageLightingCloseout20261130/cleanup-manifest.json",
+  "total_files_archived": 165,
+  "total_bytes_archived": 165588334,
+  "total_mb_archived": 157.92,
+  "categories": {
+    "art_reviews_captures_and_logs": 122,
+    "superseded_qa_and_compose_scripts": 15,
+    "build_editor_logs": 28
+  },
+  "sha256_readback_verified": true,
+  "kept_reusable_tools": [
+    "Tools/WorldGeneration/ForestVillage/author_atmosphere_opt_20261129.py",
+    "Tools/WorldGeneration/ForestVillage/upgrade_distant_shop_glow_20261129.py",
+    "Tools/WorldGeneration/ForestVillage/upgrade_living_night_shaders_20261129.py",
+    "Tools/WorldGeneration/ForestVillage/upgrade_soft_night_shaders_20261129.py",
+    "Tools/WorldGeneration/ForestVillage/capture_natural_falloff_qa_20261130.py",
+    "Tools/WorldGeneration/ForestVillage/make_natural_falloff_sheet_20261130.py",
+    "Tools/WorldGeneration/ForestVillage/capture_outpost_lighting_qa_20261129.py",
+    "Tools/WorldGeneration/ForestVillage/capture_daytime_full_qa_20261129.py",
+    "Tools/WorldGeneration/ForestVillage/capture_soft_night_qa_20261129.py",
+    "Tools/WorldGeneration/VillageWallRoots/author_wall_root_plinths.py",
+    "Tools/WorldGeneration/VillageWallRoots/import_wall_root_plinths.py",
+    "Tools/WorldGeneration/VillageWallRoots/patch_gunshop_ground_20261129.py",
+    "Tools/WorldGeneration/VillageWallRoots/audit_wall_roots_interior_clearance.py",
+    "Tools/WorldGeneration/VillageWallRoots/capture_wall_roots_fix_qa_20261130.py",
+    "Tools/WorldGeneration/AbandonedVillage/rebalance_village_lights_20261129.py",
+    "Tools/WorldGeneration/AbandonedVillage/Publish-VillageLighting20261129.ps1"
+  ]
+}

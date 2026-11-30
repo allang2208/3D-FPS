@@ -18,6 +18,7 @@
 #include "../Weapons/WeaponBipodDeploymentComponent.h"
 #include "../Weapons/RuneSwordComponent.h"
 #include "../Weapons/Staff/StaffWeaponComponent.h"
+#include "../Weapons/Staff/StaffIlluminationProfile.h"
 #include "../Weapons/Staff/StaffArmsMeshComponent.h"
 #include "../Weapons/Staff/StaffOffhandMeleeComponent.h"
 #include "../Weapons/Unarmed/FPSUnarmedIdleComponent.h"
@@ -357,12 +358,17 @@ void UFPSPlayerBodyComponent::ApplyMotion(float Delta)
     UpdateFloatingBook(Incoming,Alpha);
     if(WorldStaffLight&&LastWorldLight!=Incoming.Light)
     {
-        LastWorldLight=Incoming.Light;WorldStaffLight->SetIntensity(1000.f*Incoming.Light);
-        for(const auto& Material:WorldStaffMaterials)if(Material)Material->SetScalarParameterValue(TEXT("StaffLightAmount"),3.f*Incoming.Light);
+        LastWorldLight=Incoming.Light;UStaffIlluminationProfile::SetLevel(WorldStaffLight, Incoming.Light);
+        for(const auto& Material:WorldStaffMaterials)if(Material)Material->SetScalarParameterValue(TEXT("StaffLightAmount"),UStaffIlluminationProfile::EmissionStrength*Incoming.Light);
     }
     if(WorldStaffLight)
     {
         const bool Visible=Incoming.Light>0.f&&(!Local||IsThirdPersonViewEnabled())&&!IsWorldBodyPresentationHidden();
         if(WorldStaffLight->IsVisible()!=Visible)WorldStaffLight->SetVisibility(Visible);
+        if(Visible)
+        {
+            UStaffIlluminationProfile::SyncLiveFalloff(WorldStaffLight, Incoming.Light);
+            UStaffIlluminationProfile::UpdateOutdoorDaytimeExposure(WorldStaffLight, 0.80f, 0.45f);
+        }
     }
 }

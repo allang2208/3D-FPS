@@ -22,15 +22,30 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/StreamableManager.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
 
 namespace WoodenTorch
 {
+    static int32 GLivingFireFlicker = 1;
+    static FAutoConsoleVariableRef CVarLivingFireFlicker(
+        TEXT("fps.Hills.LivingFireFlicker"),
+        GLivingFireFlicker,
+        TEXT("1 = enable organic breathing & wind-reactive flicker + warmth modulation on player handheld wooden torches and shop hearths (default), 0 = static light."),
+        ECVF_Default);
     const FSoftObjectPath Fire(TEXT("/Game/Weapons/WoodenTorch20261122/WindResponseR10/NS_HearthWrap.NS_HearthWrap"));
     const FSoftObjectPath Volume(TEXT("/Game/Weapons/WoodenTorch20261122/WindResponseR10/SM_HearthFlameVolume.SM_HearthFlameVolume"));
     constexpr float RaiseSeconds = .5f;
     constexpr float BreathSeconds = 2.5f;
+    constexpr float BaseLightIntensity = 2.80f;
+    constexpr float LegacyLightIntensity = 2.30f;
+
+    bool IsNaturalTorchFalloff()
+    {
+        static const IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Hills.NaturalLightFalloff"));
+        return !CVar || CVar->GetInt() != 0;
+    }
 
     void ApplyCarryMotion(UWoodenTorchArmsComponent& Hand, int32 Side, float Phase, float Weight, float Sprint, float Age)
     {
@@ -242,14 +257,20 @@ void UWoodenTorchComponent::SetFire(int32 Side,UStaticMeshComponent* Parent,bool
         Glow->SetRelativeLocation(FVector(0.f,0.f,23.f));
         Glow->SetMobility(EComponentMobility::Movable);
         Glow->SetCastShadows(false);
-        Glow->SetIntensityUnits(ELightUnits::Lumens);
-        Glow->SetIntensity(130.f);
-        Glow->SetLightColor(FLinearColor(1.f,.51f,.21f));
-        Glow->SetAttenuationRadius(UStaffIlluminationProfile::RadiusCm);
-        Glow->SetSourceRadius(6.5f);
-        Glow->SetSpecularScale(.22f);
-        Glow->SetVolumetricScatteringIntensity(.08f);
-        Glow->SetMaxDrawDistance(3600.f);
+        const bool bNatural = WoodenTorch::IsNaturalTorchFalloff();
+        Glow->SetUseInverseSquaredFalloff(false);
+        Glow->SetIntensityUnits(ELightUnits::Unitless);
+        Glow->SetLightFalloffExponent(bNatural ? 7.5f : 3.6f);
+        Glow->SetInverseExposureBlend(0.72f);
+        Glow->SetIntensity(bNatural ? WoodenTorch::BaseLightIntensity : WoodenTorch::LegacyLightIntensity);
+        Glow->SetLightColor(FLinearColor(1.f,.58f,.27f));
+        Glow->SetAttenuationRadius(bNatural ? 1200.f : 1600.f);
+        Glow->SetSourceRadius(bNatural ? 15.f : 18.f);
+        Glow->SetSoftSourceRadius(bNatural ? 26.f : 32.f);
+        Glow->SetSpecularScale(.14f);
+        Glow->SetVolumetricScatteringIntensity(.015f);
+        Glow->SetMaxDrawDistance(bNatural ? 4400.f : 5600.f);
+        Glow->SetMaxDistanceFadeRange(bNatural ? 950.f : 1200.f);
         Glow->RegisterComponent();
         Lights[Side] = Glow;
     }
@@ -343,6 +364,45 @@ void UWoodenTorchComponent::UpdateFlameWind(float DeltaSeconds)
                                  FMath::Clamp(Up.Y / Vertical, -.58, .58) * .84);
         FVector2D Slope = (Buoyancy + FVector2D(Air.X, Air.Y)) / FMath::Max(.65, 1. + Air.Z);
         Slope = Slope.GetClampedToMaxSize(.98);
+        if (Lights[Side] && Lights[Side]->IsVisible())
+        {
+            const bool bNatural = WoodenTorch::IsNaturalTorchFalloff();
+            const float ActiveBase = bNatural ? WoodenTorch::BaseLightIntensity : WoodenTorch::LegacyLightIntensity;
+            const float TargetFalloff = bNatural ? 7.5f : 3.6f;
+            const float TargetRadius = bNatural ? 1200.f : 1600.f;
+            if (FMath::Abs(Lights[Side]->LightFalloffExponent - TargetFalloff) > 0.05f)
+            {
+                Lights[Side]->SetLightFalloffExponent(TargetFalloff);
+            }
+            if (FMath::Abs(Lights[Side]->AttenuationRadius - TargetRadius) > 5.0f)
+            {
+                Lights[Side]->SetAttenuationRadius(TargetRadius);
+            }
+            UStaffIlluminationProfile::UpdateOutdoorDaytimeExposure(Lights[Side], 0.72f, 0.38f);
+            if (WoodenTorch::GLivingFireFlicker != 0)
+            {
+                const float AirStrength = FMath::Clamp(float(Slope.Size()), 0.f, 1.f);
+                FlameFlickerPhase[Side] = FMath::Fmod(
+                    FlameFlickerPhase[Side] + DeltaSeconds * (5.2f + 4.4f * AirStrength),
+                    2.0f * PI * 100.0f);
+                const float P = FlameFlickerPhase[Side];
+                const float Wave = 0.62f * FMath::Sin(P)
+                    + 0.28f * FMath::Sin(1.73f * P + 1.1f)
+                    + 0.10f * FMath::Sin(3.11f * P + 2.4f);
+                const float Amp = 0.055f + 0.065f * AirStrength;
+                Lights[Side]->SetIntensity(ActiveBase * (1.0f + Amp * Wave));
+                const float WarmT = FMath::Clamp(0.5f + 0.5f * Wave, 0.f, 1.f);
+                Lights[Side]->SetLightColor(FMath::Lerp(
+                    FLinearColor(1.0f, 0.51f, 0.20f),
+                    FLinearColor(1.0f, 0.64f, 0.33f),
+                    WarmT));
+            }
+            else
+            {
+                Lights[Side]->SetIntensity(ActiveBase);
+                Lights[Side]->SetLightColor(FLinearColor(1.f, .58f, .27f));
+            }
+        }
         const double Now=GetWorld()->GetTimeSeconds();
         if(bFullFire[Side]&&Now>=NextShedAt[Side])
         {

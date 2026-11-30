@@ -38,6 +38,7 @@
 - 多会话／多子代理并行开发遵守 [WORKFLOW.md 第 7 节「构建串行化与并行编码」](WORKFLOW.md)：子代理默认只写码、不各自触发构建，合并点统一构建一次；任务按模块／文件切分，避免同批文件被并行写；已有构建在跑时等其结束再提交，不依赖 `-WaitMutex` 轮询抢锁。 为什么：共享引擎构建锁和 DLL 占用使重复并发构建相互阻塞。
 - 枪械读 [ue5-weapon-workflow](skills/ue5-weapon-workflow/SKILL.md)，手臂和 MAT 读 [ue5-fps-arms-animation](skills/ue5-fps-arms-animation/SKILL.md)。先参考现有动作与当前资产引用，再修改；运行加载检查仅在用户要求时进行。 为什么：「ue5-weapon-workflow」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
 - 天气读 [ue5-weather-workflow](skills/ue5-weather-workflow/SKILL.md)，调试读 [ue5-debug-validation](skills/ue5-debug-validation/SKILL.md)。 为什么：「ue5-weather-workflow」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
+- 场景与角色光源（无刺眼自然距离衰减 `k=6.5–8.0`、紧缩 GPU 半径、昼夜/雨天曝光与柔和后处理、IES/HISM 伪体积光锥、联机与专用服安全红线及 D3D12 实拍门禁）读 [ue5-lighting-workflow](skills/ue5-lighting-workflow/SKILL.md)。 为什么：统一衰减曲线、曝光基线与联机阴影预算可避免夜间过曝、平亮无层次和多人阴影风暴。
 - 流体特效（枪口烟、火焰／爆燃烟、水花／涟漪、毒液／毒池、血液及冷雾）的新增、优化与针对性修复，先读 [流体特效工作流](skills/ue5-fluid-vfx-workflow/SKILL.md)。后续同类任务按此标准制作，复用离线流体源、共享调度与有界池，保留已认可的水花方块修复；技能数值、枪械动作和怪物 AI 仍走对应领域技能。执行后台制作／必要编译／资产保存，不自动测试或验收。 为什么：「流体特效工作流」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
 - 新建或改造面板、页签、栏目、卡片与弹窗，先读 [面板与栏目工作流](UI-WORKFLOW.md) 和 [UE UI 技能](skills/ue5-ui-umg-slate/SKILL.md)，按 [规划模板](Docs/UI/panel-column-plan-template.md) 明确结构、响应布局、数据范围、状态和交互，再按授权阶段制作／接入。 为什么：「面板与栏目工作流」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
 - 冷钢 UI 以 [正式设计规则](Docs/UI/ui-cold-steel-design-system.md) 为准：黑灰低透明度玻璃、Noto Sans SC／JetBrains Mono、统一按钮；冲突的旧字体、配色和抽屉条款由该文替换。共享 `ColdSteelUIStyle`，不再复制近似主题。 为什么：「正式设计规则」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。

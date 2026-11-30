@@ -304,10 +304,40 @@ void LightFixture(AActor& Host, USceneComponent& Root, const FPlacement& Fixture
     // The ember bed is recessed in the west-facing firebox, beneath the suspended pot.
     const FVector Offset = bHearth ? FVector(-52.,0.,39.) : FVector(0.,0.,FMath::Abs(Fixture.FitCm)*.44);
     Light->SetRelativeLocation(Fixture.Contact+Offset);
-    UVillageInteriorLighting::Configure(Light);
-    Light->MaxDrawDistance=2200.f;
-    Light->MaxDistanceFadeRange=450.f;
+    const bool bNatural = UVillageInteriorLighting::IsNaturalFalloffEnabled();
+    UVillageInteriorLighting::Configure(Light, bHearth ? .52f : .68f);
+    if (bHearth)
+    {
+        Light->ComponentTags.Add(TEXT("VillageInterior.NoIES"));
+        Light->SetIESTexture(nullptr);
+        Light->SetLightColor(FLinearColor(1.f, .54f, .24f));
+        if (bNatural)
+        {
+            Light->SetLightFalloffExponent(7.5f);
+            Light->SetIntensity(3.15f);
+            Light->SetAttenuationRadius(640.f);
+            Light->SetSourceRadius(18.f);
+            Light->SetSoftSourceRadius(32.f);
+        }
+        else
+        {
+            Light->SetAttenuationRadius(680.f);
+            Light->SetSourceRadius(20.f);
+            Light->SetSoftSourceRadius(34.f);
+        }
+    }
+    else if (bNatural)
+    {
+        Light->SetLightFalloffExponent(7.0f);
+        Light->SetAttenuationRadius(780.f);
+    }
+    Light->SetMaxDrawDistance(bNatural ? 2400.f : 3200.f);
+    Light->SetMaxDistanceFadeRange(bNatural ? 500.f : 650.f);
     Light->RegisterComponent();
+    if (bHearth)
+    {
+        UVillageInteriorLighting::RegisterHearthLight(Light, 0.095f, 1.55f);
+    }
 }
 
 const FSoftObjectPath WickPath(TEXT("/Game/WorldGeneration/TemperateHills/ShopLighting/MI_StaffLampWick.MI_StaffLampWick"));

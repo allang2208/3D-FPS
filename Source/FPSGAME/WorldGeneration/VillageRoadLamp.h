@@ -19,12 +19,16 @@ protected:
     virtual void PreRegisterAllComponents() override;
     virtual void BeginPlay() override;
     virtual bool ManagesOwnShadowBudget() const override { return true; }
+    virtual void GetClockStaggerBounds(float& OutDuskMin, float& OutDuskMax, float& OutDawnMin, float& OutDawnMax) const override;
 
 private:
     void UpdateWick();
     void UpdateShadowBudget(bool bForce = false);
+    void ApplyFalloffProfile(bool bNatural);
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> Wick;
     float LastIgnition = -1.f;
+    float LastAppliedSpecular = -1.f;
     bool bShadowBudgetActive = true;
     double NextShadowBudgetAt = -1.;
+    int32 LastNaturalFalloffCvar = -1;
 };
