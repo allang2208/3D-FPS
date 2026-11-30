@@ -1,12 +1,17 @@
 #include "FPSBackpackMotionComponent.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
 #include "Dom/JsonObject.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "RHI.h"
 #include <cmath>
 
 namespace FPSBackpackMotion
@@ -48,7 +53,7 @@ void UFPSBackpackMotionComponent::Clear()
     if(auto* Target=Pack.Get())
     {const float Zero[30]={};Target->SetCustomPrimitiveDataFloatArray(0,MakeArrayView(Zero));}
     if(auto* Rigid=RigidBody.Get())Rigid->SetRelativeTransform(RigidReference*InverseBind);
-    Body.Reset();Pack.Reset();RigidBody.Reset();Spine=INDEX_NONE;bSent=false;Hanging=FFPSHangingPack();
+    Body.Reset();Pack.Reset();RigidBody.Reset();Spine=INDEX_NONE;bSent=false;bRigidSent=false;Hanging=FFPSHangingPack();
     SetComponentTickEnabled(false);ResetMotion();
 }
 
@@ -64,14 +69,15 @@ void UFPSBackpackMotionComponent::Configure(USkeletalMeshComponent* InBody,USkel
     InverseBind=Bind.Inverse();Body=InBody;Pack=InPack;
     using namespace FPSBackpackMotion;
     Pivot=Vector(*Json,TEXT("pivot"),Pivot);BoundsMin=Vector(*Json,TEXT("bounds_min"),BoundsMin);BoundsMax=Vector(*Json,TEXT("bounds_max"),BoundsMax);
-    Frequency=FMath::Clamp(Number(*Json,TEXT("frequency_hz"),3.5f),2.f,6.f);
-    Damping=FMath::Clamp(Number(*Json,TEXT("damping"),.85f),.7f,1.2f);
-    MaxAngle=FMath::Clamp(Number(*Json,TEXT("max_angle_degrees"),2.5f),0.f,3.5f);
-    MaxBounce=FMath::Clamp(Number(*Json,TEXT("max_bounce_cm"),.35f),0.f,.6f);
-    ResponseScale=FMath::Clamp(Number(*Json,TEXT("response_scale"),1.f),.25f,6.f);
-    MaxDisplacement=FMath::Clamp(Number(*Json,TEXT("max_displacement_cm"),0.f),0.f,6.f);
-    GravitySag=FMath::Clamp(Number(*Json,TEXT("gravity_sag_cm"),.45f),0.f,.8f);
-    MaxSeparation=FMath::Clamp(Number(*Json,TEXT("max_separation_cm"),.8f),.1f,1.5f);
+    Frequency=FMath::Clamp(Number(*Json,TEXT("frequency_hz"),2.8f),1.6f,6.f);
+    Damping=FMath::Clamp(Number(*Json,TEXT("damping"),.5f),.32f,1.2f);
+    MaxAngle=FMath::Clamp(Number(*Json,TEXT("max_angle_degrees"),4.6f),0.f,9.f);
+    MaxBounce=FMath::Clamp(Number(*Json,TEXT("max_bounce_cm"),1.35f),0.f,3.2f);
+    ResponseScale=FMath::Clamp(Number(*Json,TEXT("response_scale"),2.4f),.25f,8.f);
+    MaxDisplacement=FMath::Clamp(Number(*Json,TEXT("max_displacement_cm"),3.6f),0.f,5.6f);
+    GravitySag=FMath::Clamp(Number(*Json,TEXT("gravity_sag_cm"),.55f),0.f,1.6f);
+    MaxSeparation=FMath::Clamp(Number(*Json,TEXT("max_separation_cm"),.75f),.1f,2.f);
+    PadCompression=FMath::Clamp(Number(*Json,TEXT("pad_compression_cm"),.28f),0.f,.55f);
     const TSharedPtr<FJsonObject>* Support=nullptr;const TSharedPtr<FJsonObject>* Supports=nullptr;
     if(!Shirt.IsNone()&&(*Json)->TryGetObjectField(TEXT("support_by_shirt"),Supports))
         (*Supports)->TryGetObjectField(Shirt.ToString(),Support);
@@ -88,16 +94,17 @@ void UFPSBackpackMotionComponent::Configure(USkeletalMeshComponent* InBody,USkel
 
 void UFPSBackpackMotionComponent::ResetMotion()
 {
-    Angles=AngularVelocity=Offset=OffsetVelocity=LastVelocity=FVector::ZeroVector;
-    AnchorVelocity=FrameAngularVelocity=FVector::ZeroVector;bInitialized=false;
+    Angles=AngularVelocity=Offset=OffsetVelocity=LastVelocity=SmoothedCarrierVelocity=FVector::ZeroVector;
+    AnchorVelocity=FrameAngularVelocity=LastMotionTrans=FVector::ZeroVector;
+    LastMotionRot=FQuat::Identity;SettledTicks=0;bInitialized=false;bRigidSent=false;bSleeping=false;
     FMemory::Memzero(PreviousField);
-    Hanging.Initialized=false;
+    Hanging.Initialized=false;Hanging.SettledTicks=0;
 }
 
 void UFPSBackpackMotionComponent::AttachRigidBody(UStaticMeshComponent* InRigid,const FTransform& ReferencePose)
 {
     if(!Body.IsValid()||Spine==INDEX_NONE||!InRigid)return;
-    RigidBody=InRigid;RigidReference=ReferencePose;
+    RigidBody=InRigid;RigidReference=ReferencePose;bRigidSent=false;
     InRigid->SetRelativeTransform(RigidReference*InverseBind);
 }
 
@@ -108,9 +115,14 @@ void UFPSBackpackMotionComponent::Push(const FTransform& Frame,const FQuat& Rota
     // strap is skinned. Both receive the same pivot/rotation/translation.
     if(auto* Rigid=RigidBody.Get())
     {
-        const FTransform Motion(Rotation,Pivot-Rotation.RotateVector(Pivot)+Translation);
-        Rigid->SetRelativeTransform(RigidReference*Motion*InverseBind);
+        if(bResetPrevious||!bRigidSent||!Rotation.Equals(LastMotionRot,.0001f)||!Translation.Equals(LastMotionTrans,.0005f))
+        {
+            const FTransform Motion(Rotation,Pivot-Rotation.RotateVector(Pivot)+Translation);
+            Rigid->SetRelativeTransform(RigidReference*Motion*InverseBind);
+            LastMotionRot=Rotation;LastMotionTrans=Translation;bRigidSent=true;
+        }
     }
+    else {LastMotionRot=Rotation;LastMotionTrans=Translation;}
     const FQuat Q=Frame.GetRotation()*Rotation*Frame.GetRotation().Inverse();
     const FVector X=Q.RotateVector(FVector::ForwardVector)-FVector::ForwardVector;
     const FVector Y=Q.RotateVector(FVector::RightVector)-FVector::RightVector;
@@ -119,9 +131,13 @@ void UFPSBackpackMotionComponent::Push(const FTransform& Frame,const FQuat& Rota
     // Store R-I so zero custom primitive data is an exact stationary mesh.
     const FVector Values[]={P,FVector(X.X,Y.X,Z.X),FVector(X.Y,Y.Y,Z.Y),FVector(X.Z,Y.Z,Z.Z),T};
     float Data[30];for(int32 I=0;I<5;++I)for(int32 J=0;J<3;++J)Data[I*3+J]=float(Values[I][J]);
+    // When R-I is effectively zero (pure gravity sag / stationary idle), world-space Pivot P
+    // is multiplied by zero in the shader; keep LastSent[0..2] so idle breathing triggers 0 dirty uploads.
+    const bool bZeroRot=X.SizeSquared()<1e-9&&Y.SizeSquared()<1e-9&&Z.SizeSquared()<1e-9;
+    if(bSent&&!bResetPrevious&&bZeroRot)for(int32 K=0;K<3;++K)Data[K]=LastSent[K];
     FMemory::Memcpy(Data+15,bResetPrevious?Data:PreviousField,sizeof(PreviousField));
     bool bChanged=!bSent;
-    for(int32 I=0;I<30&&!bChanged;++I)bChanged=!FMath::IsNearlyEqual(Data[I],LastSent[I],.00001f);
+    for(int32 I=0;I<30&&!bChanged;++I)bChanged=!FMath::IsNearlyEqual(Data[I],LastSent[I],.0004f);
     if(bChanged){Target->SetCustomPrimitiveDataFloatArray(0,MakeArrayView(Data));FMemory::Memcpy(LastSent,Data,sizeof(Data));bSent=true;}
     FMemory::Memcpy(PreviousField,Data,sizeof(PreviousField));
 }
@@ -132,10 +148,20 @@ void UFPSBackpackMotionComponent::TickComponent(float Delta,ELevelTick Type,FAct
     auto* Leader=Body.Get();auto* Target=Pack.Get();auto* Character=Cast<ACharacter>(GetOwner());
     if(!Leader||!Target||!Character){Clear();return;}
     const FTransform Frame=InverseBind*Leader->GetBoneTransform(Spine);
-    // Simulated proxies can correct the capsule immediately while CMC keeps
-    // the visible mesh smooth. Reset from that rendered carrier, otherwise a
-    // network correction can snap the bag to rest on an unmoved torso.
-    const FVector Position=Leader->GetComponentLocation(),Velocity=Character->GetVelocity();
+    // Resolve true carrier velocity: when mounted on a horse/vehicle, Pawn->GetVelocity() is zero
+    // while the mount carries the skeleton; on remote simulated proxies, filter discrete net-packet steps.
+    FVector RawVelocity=Character->GetVelocity();
+    if(const AActor* Mount=Character->GetAttachParentActor())
+    {
+        const FVector MountVel=Mount->GetVelocity();
+        if(MountVel.SizeSquared()>RawVelocity.SizeSquared())RawVelocity=MountVel;
+    }
+    const bool bRemoteProxy=GetNetMode()!=NM_Standalone&&!Character->IsLocallyControlled();
+    const FVector Position=Leader->GetComponentLocation();
+    const FVector Velocity=(!bInitialized||!bRemoteProxy||Delta>.35f)
+        ?RawVelocity
+        :FMath::Lerp(SmoothedCarrierVelocity,RawVelocity,1.f-FMath::Exp(-22.f*Delta));
+    SmoothedCarrierVelocity=Velocity;
     const FVector Anchor=Frame.TransformPosition(Pivot);
     const float Gain=FMath::Clamp(FPSBackpackMotion::Strength.GetValueOnGameThread(),0.f,1.f);
     if(Delta<=UE_SMALL_NUMBER)return;
@@ -145,78 +171,133 @@ void UFPSBackpackMotionComponent::TickComponent(float Delta,ELevelTick Type,FAct
     if(!bInitialized||Delta>.35f||FVector::DistSquared(Position,LastPosition)>MaxTravel*MaxTravel
        ||!Target->IsVisible()||Target->bHiddenInGame||Gain<=0||Leader->IsSimulatingPhysics())
     {
-        ResetMotion();LastPosition=Position;LastVelocity=Velocity;LastAnchor=Anchor;LastFrame=Frame.GetRotation();bInitialized=true;
+        ResetMotion();SmoothedCarrierVelocity=RawVelocity;
+        LastPosition=Position;LastVelocity=RawVelocity;LastAnchor=Anchor;LastFrame=Frame.GetRotation();bInitialized=true;
         Push(Frame,FQuat::Identity,FVector::ZeroVector,true);
-        if(Hanging.Enabled&&RigidBody.IsValid())UpdateHanging(Frame,0.f,Gain,true);
+        if(Hanging.Enabled&&RigidBody.IsValid())UpdateHanging(Frame,RawVelocity,0.f,Gain,true,false);
         return;
     }
+    // Performance & 1P sleep gate:
+    // 1) Local 1st-person owner has bOwnerNoSee=true (invisible to self): run half-rate while moving,
+    //    and sleep completely once stationary & settled under gravity (~0.6 s) while keeping split seams locked.
+    // 2) Remote multiplayer proxies that are occluded/off-screen or >38 m away sleep once settled;
+    //    proxies at 18..38 m run half-rate substeps.
+    const bool bLocalHiddenOwner=Character->IsLocallyControlled()&&Target->bOwnerNoSee;
+    bool bLowDetail=bLocalHiddenOwner;
+    bool bRemoteSleep=false;
+    if(bRemoteProxy&&!GUsingNullRHI)
+    {
+        static const bool bWireAudit=FParse::Param(FCommandLine::Get(),TEXT("BackpackWireAudit"));
+        if(!bWireAudit)if(const UWorld* W=GetWorld())if(const APlayerController* PC=W->GetFirstPlayerController())if(const APlayerCameraManager* Cam=PC->PlayerCameraManager)
+        {
+            const double DistSq=FVector::DistSquared(Cam->GetCameraLocation(),Position);
+            if(!Leader->WasRecentlyRendered(.35f)||DistSq>FMath::Square(3800.))bRemoteSleep=true;
+            else if(DistSq>FMath::Square(1800.))bLowDetail=true;
+        }
+    }
+    const double TurnCos=FMath::Abs(LastFrame|Frame.GetRotation());
+    const double MaxIdleAnchorStep=FMath::Max(.25,18.*Delta);
+    const bool bCarrierStationary=RawVelocity.SizeSquared()<9.&&TurnCos>=.999995
+        &&FVector::DistSquared(Anchor,LastAnchor)<=MaxIdleAnchorStep*MaxIdleAnchorStep;
+    if(!bCarrierStationary){SettledTicks=0;Hanging.SettledTicks=0;}
+    const int32 ActiveSettled=Hanging.Enabled?Hanging.SettledTicks:SettledTicks;
+    if((bRemoteSleep&&ActiveSettled>=36)||(bLocalHiddenOwner&&bCarrierStationary&&ActiveSettled>=36))
+    {
+        AnchorVelocity=FrameAngularVelocity=FVector::ZeroVector;
+        LastPosition=Position;LastVelocity=Velocity;LastAnchor=Anchor;LastFrame=Frame.GetRotation();
+        if(Hanging.Enabled)
+        {
+            Hanging.Position=Frame.TransformPosition(Pivot+LastMotionTrans);
+            Hanging.Rotation=(Frame.GetRotation()*LastMotionRot).GetNormalized();
+            Hanging.Velocity=Hanging.FilteredCarrierVelocity=Velocity;
+            Hanging.AngularVelocity=FVector::ZeroVector;
+            Hanging.PreviousCarrier=Frame;
+        }
+        if(!bRemoteSleep&&RigidBody.IsValid())Push(Frame,LastMotionRot,LastMotionTrans);
+        bSleeping=true;
+        return;
+    }
+    const bool bWokeFromSleep=bSleeping;bSleeping=false;
     if(Hanging.Enabled&&RigidBody.IsValid())
     {
         LastPosition=Position;LastVelocity=Velocity;LastAnchor=Anchor;LastFrame=Frame.GetRotation();
-        UpdateHanging(Frame,Delta,Gain,false);return;
+        UpdateHanging(Frame,Velocity,Delta,Gain,false,bLowDetail,bWokeFromSleep);return;
     }
-    // Sample the evaluated torso: walking/running cadence comes from the
-    // actual native animation, rather than an independent sine-wave clock.
-    const FVector RelativeVelocity=((Anchor-LastAnchor)/Delta-(LastVelocity+Velocity)*.5).GetClampedToMaxSize(300.f);
-    const FVector Filtered=FMath::Lerp(AnchorVelocity,RelativeVelocity,1.f-FMath::Exp(-24.f*Delta));
-    const float Moving=FMath::Clamp(Velocity.Size2D()/90.f,0.f,1.f);
-    const FVector Acceleration=Frame.InverseTransformVectorNoScale((Velocity-LastVelocity)/Delta
-        +(Filtered-AnchorVelocity)/Delta*Moving).GetClampedToMaxSize(2200.f);
+    // Sample both capsule acceleration (starts, stops, jumps, landings) and the
+    // evaluated spine_03 gait cadence (footsteps, crouch dips, melee torso whip).
+    const FVector CapsuleAccelWorld=((Velocity-LastVelocity)/Delta).GetClampedToMaxSize(4200.f);
+    const FVector RelativeVelocity=((Anchor-LastAnchor)/Delta-(LastVelocity+Velocity)*.5).GetClampedToMaxSize(360.f);
+    const FVector Filtered=FMath::Lerp(AnchorVelocity,RelativeVelocity,1.f-FMath::Exp(-28.f*Delta));
+    const FVector GaitAccelWorld=((Filtered-AnchorVelocity)/Delta).GetClampedToMaxSize(3200.f);
+    const FVector CapsuleAccel=Frame.InverseTransformVectorNoScale(CapsuleAccelWorld);
+    const FVector GaitAccel=Frame.InverseTransformVectorNoScale(GaitAccelWorld);
     FVector Axis;double Angle;
     (LastFrame.Inverse()*Frame.GetRotation()).ToAxisAndAngle(Axis,Angle);
     Angle=FMath::UnwindRadians(Angle);
-    FrameAngularVelocity=FMath::Lerp(FrameAngularVelocity,(Axis*FMath::RadiansToDegrees(Angle)/Delta).GetClampedToMaxSize(360.f),1.f-FMath::Exp(-18.f*Delta));
+    const FVector RawAngVel=(Axis*FMath::RadiansToDegrees(Angle)/Delta).GetClampedToMaxSize(480.f);
+    const FVector NextAngVel=FMath::Lerp(FrameAngularVelocity,RawAngVel,1.f-FMath::Exp(-22.f*Delta));
+    const FVector AngAccel=((NextAngVel-FrameAngularVelocity)/Delta).GetClampedToMaxSize(3600.f);
+    FrameAngularVelocity=NextAngVel;
     AnchorVelocity=Filtered;LastPosition=Position;LastVelocity=Velocity;LastAnchor=Anchor;LastFrame=Frame.GetRotation();
-    const float Response=Gain*MaxAngle/2.4f*ResponseScale;
-    const FVector AngleTarget=(FVector(-Acceleration.Y*.0012f,Acceleration.X*.0012f,0.)-FrameAngularVelocity*.02f)*Response;
-    // The shoulder straps support a loaded pack. Gravity takes up their small
-    // elastic slack; its normal component is reacted by the torso/harness.
-    // Express world gravity in the evaluated torso frame, not a global bob.
+    const float AngleResponse=Gain*(MaxAngle/4.2f)*(ResponseScale/2.2f);
+    const float BounceResponse=Gain*(FMath::Max(MaxBounce,.25f)/1.25f)*(ResponseScale/2.2f);
+    // Express world gravity in the evaluated torso frame. Upright reference pose
+    // keeps Gravity.Y == 0 so static contact calibration is exact; forward lean in
+    // sprint, crouch or melee lets the overhanging load hang naturally on its straps.
     const FVector Gravity=Frame.InverseTransformVectorNoScale(FVector(0,0,GetWorld()->GetGravityZ()))*(GravitySag/980.f);
     const FVector GravityTarget=FVector(Gravity.X,0.,Gravity.Z)*Gain;
-    const FVector OffsetTarget=FVector(-Acceleration.X*.00015f,0.,-Acceleration.Z*.00045f)*Response+GravityTarget;
-    const int32 Steps=FMath::Clamp(FMath::CeilToInt(Delta*120.f),1,42);const float Step=Delta/Steps,W=2.f*UE_PI*Frequency;
+    const float LeanPitch=FMath::Clamp(float(Gravity.Y)*1.6f,-2.2f,.35f)*Gain;
+    const double PitchDrive=-(CapsuleAccel.Y*.0024+GaitAccel.Y*.0034)-(CapsuleAccel.Z*.0017+GaitAccel.Z*.0027)
+        -FrameAngularVelocity.X*.036-AngAccel.X*.0011;
+    const double RollDrive=(CapsuleAccel.X*.0026+GaitAccel.X*.0038)
+        -FrameAngularVelocity.Y*.034+FrameAngularVelocity.Z*.018-AngAccel.Y*.0010;
+    const double YawDrive=(CapsuleAccel.X*.0010+GaitAccel.X*.0015)
+        -FrameAngularVelocity.Z*.042-AngAccel.Z*.0013;
+    const FVector AngleTarget(PitchDrive*AngleResponse+LeanPitch,RollDrive*AngleResponse,YawDrive*AngleResponse);
+    const FVector OffsetTarget=FVector(
+        -(CapsuleAccel.X*.00075+GaitAccel.X*.00115)*BounceResponse,
+        0.,
+        -(CapsuleAccel.Z*.00165+GaitAccel.Z*.00265)*BounceResponse)+GravityTarget;
+    const int32 Steps=FMath::Clamp(FMath::CeilToInt(Delta*(bLowDetail?60.f:120.f)),1,bLowDetail?16:42);const float Step=Delta/Steps,W=2.f*UE_PI*Frequency;
+    const float MaxLateral=FMath::Clamp(MaxBounce*.55f,.22f,.9f);
     for(int32 I=0;I<Steps;++I)
     {
         FPSBackpackMotion::Spring(Angles,AngularVelocity,AngleTarget,W,Damping,Step);
-        FPSBackpackMotion::Spring(Offset,OffsetVelocity,OffsetTarget,W,Damping,Step);
-        FPSBackpackMotion::Limit(Angles,AngularVelocity,FVector(MaxAngle,MaxAngle*.8f,MaxAngle*.7f)*Gain);
-        const FVector ElasticLimit=FVector(.3f,0.f,MaxBounce)*Gain;
+        FPSBackpackMotion::Spring(Offset,OffsetVelocity,OffsetTarget,W*1.08f,FMath::Max(Damping*.92f,.34f),Step);
+        FPSBackpackMotion::Limit(Angles,AngularVelocity,FVector(MaxAngle,MaxAngle*.85f,MaxAngle*.72f)*Gain);
+        const FVector ElasticLimit=FVector(MaxLateral,0.f,MaxBounce)*Gain;
         for(int32 AxisIndex=0;AxisIndex<3;++AxisIndex)
         {
             const double Low=FMath::Min(0.,GravityTarget[AxisIndex])-ElasticLimit[AxisIndex];
             const double High=FMath::Max(0.,GravityTarget[AxisIndex])+ElasticLimit[AxisIndex];
             if(Offset[AxisIndex]<Low||Offset[AxisIndex]>High)
-            {Offset[AxisIndex]=FMath::Clamp(Offset[AxisIndex],Low,High);OffsetVelocity[AxisIndex]=0.;}
+            {Offset[AxisIndex]=FMath::Clamp(Offset[AxisIndex],Low,High);if(OffsetVelocity[AxisIndex]*(Offset[AxisIndex]-GravityTarget[AxisIndex])>0.)OffsetVelocity[AxisIndex]*=-.2f;}
         }
     }
     FQuat Rotation=FQuat(FVector::UpVector,FMath::DegreesToRadians(Angles.Z))
         *FQuat(FVector::RightVector,FMath::DegreesToRadians(Angles.Y))*FQuat(FVector::ForwardVector,FMath::DegreesToRadians(Angles.X));
-    // The support box is measured on the rigid pack, excluding fitted straps.
-    // Shift rearward by the worst forward advance: rotation cannot reduce the
-    // calibrated body clearance, even for tall packs and quick direction changes.
-    float ForwardAdvance=0.f;
+    // Padded back panels compress slightly under dynamic nod/roll before pushing
+    // the rigid shell outward, avoiding artificial mid-air pop while preventing deep clip.
+    float RawAdvance=0.f;
     for(int32 I=0;I<8;++I)
     {
         const FVector P((I&1)?BoundsMax.X:BoundsMin.X,(I&2)?BoundsMax.Y:BoundsMin.Y,(I&4)?BoundsMax.Z:BoundsMin.Z);
-        ForwardAdvance=FMath::Max(ForwardAdvance,float((Rotation.RotateVector(P-Pivot)-(P-Pivot)).Y));
+        RawAdvance=FMath::Max(RawAdvance,float((Rotation.RotateVector(P-Pivot)-(P-Pivot)).Y));
     }
-    // A conservative support-box correction must not leave the pack hovering
-    // behind the wearer. Reduce rotation before applying an excessive retreat.
+    float ForwardAdvance=FMath::Max(0.f,RawAdvance-PadCompression*Gain);
     if(ForwardAdvance>MaxSeparation)
     {
-        Rotation=FQuat::Slerp(FQuat::Identity,Rotation,MaxSeparation/ForwardAdvance).GetNormalized();
-        ForwardAdvance=0.f;
+        const float TargetRaw=MaxSeparation+PadCompression*Gain;
+        Rotation=FQuat::Slerp(FQuat::Identity,Rotation,FMath::Clamp(TargetRaw/FMath::Max(RawAdvance,UE_SMALL_NUMBER),0.f,1.f)).GetNormalized();
+        RawAdvance=0.f;
         for(int32 I=0;I<8;++I)
         {
             const FVector P((I&1)?BoundsMax.X:BoundsMin.X,(I&2)?BoundsMax.Y:BoundsMin.Y,(I&4)?BoundsMax.Z:BoundsMin.Z);
-            ForwardAdvance=FMath::Max(ForwardAdvance,float((Rotation.RotateVector(P-Pivot)-(P-Pivot)).Y));
+            RawAdvance=FMath::Max(RawAdvance,float((Rotation.RotateVector(P-Pivot)-(P-Pivot)).Y));
         }
+        ForwardAdvance=FMath::Max(0.f,RawAdvance-PadCompression*Gain);
     }
     FVector Translation=Offset;Translation.Y=-ForwardAdvance;
-    // Taut sewn straps limit the total travel, including simultaneous yaw,
-    // roll and bounce. Axis limits alone allow their diagonal sum to stretch
-    // the short rear strap spans. Ease into the last 30% of available travel.
     float PeakTravel=0.f;
     for(int32 I=0;MaxDisplacement>0.f&&I<8;++I)
     {
@@ -229,15 +310,18 @@ void UFPSBackpackMotionComponent::TickComponent(float Delta,ELevelTick Type,FAct
         const float LimitedTravel=SoftStart+(MaxDisplacement-SoftStart)*std::tanh((PeakTravel-SoftStart)/(MaxDisplacement-SoftStart));
         const float Ratio=LimitedTravel/PeakTravel;
         Rotation=FQuat::Slerp(FQuat::Identity,Rotation,Ratio).GetNormalized();Translation*=Ratio;
-        // Re-evaluate support after limiting rotation; the outward correction
-        // must correspond to the final rigid pose, not a scaled old estimate.
-        ForwardAdvance=0.f;
+        RawAdvance=0.f;
         for(int32 I=0;I<8;++I)
         {
             const FVector P((I&1)?BoundsMax.X:BoundsMin.X,(I&2)?BoundsMax.Y:BoundsMin.Y,(I&4)?BoundsMax.Z:BoundsMin.Z);
-            ForwardAdvance=FMath::Max(ForwardAdvance,float((Rotation.RotateVector(P-Pivot)-(P-Pivot)).Y));
+            RawAdvance=FMath::Max(RawAdvance,float((Rotation.RotateVector(P-Pivot)-(P-Pivot)).Y));
         }
+        ForwardAdvance=FMath::Max(0.f,RawAdvance-PadCompression*Gain);
         Translation.Y=-ForwardAdvance;
     }
-    Push(Frame,Rotation,Translation);
+    if(bCarrierStationary&&AngularVelocity.SizeSquared()<1.5&&OffsetVelocity.SizeSquared()<.25
+        &&(Angles-AngleTarget).SizeSquared()<.25&&(Offset-OffsetTarget).SizeSquared()<.06)
+        SettledTicks=FMath::Min(SettledTicks+1,1000);
+    else SettledTicks=0;
+    Push(Frame,Rotation,Translation,bWokeFromSleep);
 }

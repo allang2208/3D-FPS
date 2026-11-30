@@ -16,7 +16,7 @@ struct FStableHorseTraits
     int32 MarketPrice(const FStableHorseTraits& PerLevel) const;
     float HealthLimit() const { return 300.f+12.f*(Constitution-10); }
     float StaminaLimit() const { return 300.f+8.f*(Constitution-10)+4.f*(Spirit-10); }
-    float JumpRise() const { return 220.f+5.f*(Strength-10); }
+    float JumpRise() const { return 188.f+4.5f*(Strength-10); }
     float SpeedScale() const { return 1.f+.025f*(Agility-10); }
     float TurnScale() const { return 1.f+.035f*(Intelligence-10); }
     float RecoveryScale() const { return 1.f+.05f*(Spirit-10); }

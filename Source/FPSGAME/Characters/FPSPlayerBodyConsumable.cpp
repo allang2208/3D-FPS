@@ -124,23 +124,30 @@ void UFPSPlayerBodyComponent::OnBodyPoseFinalized()
         auto* Kukri=Character->FindComponentByClass<UKukriWeaponComponent>();
         if(Kukri&&Kukri->SkillRift==EKukriSkillRift::Whirlwind&&Kukri->bWhirlwind)
         {
-            bool Found=false;
-            for(const auto& Binding:MotionBindings)
+            if(Kukri->IsDual())
             {
-                const auto& W=Binding.Definition;
-                if(Kukri->bStaffOffhandWhirlwind)
-                {if(W.AttachHand!=1||W.ItemInstance!=Kukri->Shot.ItemInstance)continue;}
-                // Lone off-hand blade: the body blade is the acting weapon but hangs on hand_l.
-                else if(W.bLoneBlade)
-                {if(W.PoseFamily!=TEXT("Kukri")||W.ItemInstance!=Kukri->InstanceId)continue;}
-                else if(W.PoseFamily!=TEXT("Kukri")||W.AttachHand!=0||W.ItemInstance!=Kukri->InstanceId)continue;
-                auto* Blade=Binding.Static.Get();
-                if(!Blade||!Blade->IsVisible()||Blade->bHiddenInGame||IsWorldWeaponStowed(Blade))break;
-                auto* Parent=Blade->GetAttachParent();if(!Parent)break;
-                const FTransform Knife=Blade->GetRelativeTransform()*Parent->GetSocketTransform(Blade->GetAttachSocketName(),RTS_World);
-                Kukri->UpdateWhirlwindRiftPose(Knife);Found=true;break;
+                if(Kukri->SkillRiftVisual)Kukri->SkillRiftVisual->SetVisibility(false);
             }
-            if(!Found&&Kukri->SkillRiftVisual)Kukri->SkillRiftVisual->SetVisibility(false);
+            else
+            {
+                bool Found=false;
+                for(const auto& Binding:MotionBindings)
+                {
+                    const auto& W=Binding.Definition;
+                    if(Kukri->bStaffOffhandWhirlwind)
+                    {if(W.AttachHand!=1||W.ItemInstance!=Kukri->Shot.ItemInstance)continue;}
+                    // Lone off-hand blade: the body blade is the acting weapon but hangs on hand_l.
+                    else if(W.bLoneBlade)
+                    {if(W.PoseFamily!=TEXT("Kukri")||W.ItemInstance!=Kukri->InstanceId)continue;}
+                    else if(W.PoseFamily!=TEXT("Kukri")||W.AttachHand!=0||W.ItemInstance!=Kukri->InstanceId)continue;
+                    auto* Blade=Binding.Static.Get();
+                    if(!Blade||!Blade->IsVisible()||Blade->bHiddenInGame||IsWorldWeaponStowed(Blade))break;
+                    auto* Parent=Blade->GetAttachParent();if(!Parent)break;
+                    const FTransform Knife=Blade->GetRelativeTransform()*Parent->GetSocketTransform(Blade->GetAttachSocketName(),RTS_World);
+                    Kukri->UpdateWhirlwindRiftPose(Knife);Found=true;break;
+                }
+                if(!Found&&Kukri->SkillRiftVisual)Kukri->SkillRiftVisual->SetVisibility(false);
+            }
         }
     }
     UpdateNativeBowContacts();

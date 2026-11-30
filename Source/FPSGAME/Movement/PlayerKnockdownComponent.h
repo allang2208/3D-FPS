@@ -39,6 +39,12 @@ public:
     /** Authority only. Ignored while a knockdown runs or waits, while dead, in water, flying or resting. The body
      *  clip falls on the back, away from the current facing; a hit from another side needs its own clip first. */
     bool Apply();
+    /** Authority: starts airborne buck-off back-fall immediately upon leaving saddle, seamlessly continuing into ground impact on touchdown. */
+    bool BeginBuckOff(const FVector& FallDirection);
+    /** Authority: commits ground impact timing (0.58s -> 0.62s back slam) and wall clearance when a bucked rider touches down. */
+    void CommitBuckOffLanding();
+    /** Local/remote immediate airborne visual lead-in driven from replicated ThrowVelocity before/alongside component replication. */
+    void StartBuckOffAirborneLocal(const FVector& FallDirection, float InitialAirAge = 0.f);
     bool IsRunning() const { return bActive; }
     /** Seconds since the knockdown started, on the shared clock. */
     float Age() const;
@@ -70,10 +76,17 @@ private:
     UPROPERTY(Transient) TObjectPtr<USceneComponent> ViewmodelDropRoot;
     TArray<TWeakObjectPtr<USceneComponent>> DroppedViewmodels;
     UFUNCTION() void OnRep_StartedAt();
+    UFUNCTION() void OnRep_BuckOffStartedAt();
+    void PushClearOfBackWall();
     /** Server world time of the last knockdown start; < 0 before the first one. */
     UPROPERTY(ReplicatedUsing=OnRep_StartedAt) double StartedAt=-1.;
+    UPROPERTY(ReplicatedUsing=OnRep_BuckOffStartedAt) double BuckOffStartedAt=-1.;
+    UPROPERTY(Replicated) FVector_NetQuantizeNormal BuckOffDirection=FVector::ZeroVector;
     double LocalStartedAt=0.;
+    double BuckOffAirLocalStart=0.;
+    float BuckOffStartYaw=0.f, BuckOffTargetYaw=0.f;
     bool bActive=false;
+    bool bBuckOffAirborne=false;
     /** Server: knocked down in the air; starts on landing (or gives up after PlayerKnockdownMotion::LandingWait). */
     bool bPendingLanding=false;
     double PendingSince=0.;

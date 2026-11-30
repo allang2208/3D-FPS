@@ -18,6 +18,7 @@
 #include "../../Skills/ColdSteelSkillRules.h"
 #include "../../Skills/LightningHasteSpeed.h"
 #include "../../Skills/SwordUppercutTuning.h"
+#include "../../Characters/FPSPlayerBodyComponent.h"
 #include "../../FPSGAMECharacter.h"
 #include "../../FPSGAMEPlayerController.h"
 #include "../../UI/ColdSteelStatusModel.h"
@@ -461,7 +462,8 @@ void UOffhandKukriComponent::StartQuickRift()
     const float Reveal=FMath::Clamp((QuickElapsed-OffhandAxeQuickMotion::RiftStart)/(OffhandAxeQuickMotion::RiftEnd-OffhandAxeQuickMotion::RiftStart),0.f,1.f);
     UpperRiftMID->SetScalarParameterValue(TEXT("SweepProgress"),Reveal*1.06f);
     UpperRiftVisual->SetWorldTransform(UpperRiftOrigin);
-    UpperRiftVisual->SetVisibility(true);
+    const auto* Body=GetOwner()?GetOwner()->FindComponentByClass<UFPSPlayerBodyComponent>():nullptr;
+    UpperRiftVisual->SetVisibility(!Body||!Body->IsThirdPersonViewEnabled());
 }
 
 void UOffhandKukriComponent::StartUpperRift()
@@ -479,7 +481,8 @@ void UOffhandKukriComponent::StartUpperRift()
     UpperRiftMID->SetScalarParameterValue(TEXT("RiftFade"),1.f);
     UpperRiftMID->SetScalarParameterValue(TEXT("SweepProgress"),0.f);
     UpperRiftVisual->SetWorldTransform(UpperRiftOrigin);
-    UpperRiftVisual->SetVisibility(true);
+    const auto* Body=GetOwner()?GetOwner()->FindComponentByClass<UFPSPlayerBodyComponent>():nullptr;
+    UpperRiftVisual->SetVisibility(!Body||!Body->IsThirdPersonViewEnabled());
 }
 
 void UOffhandKukriComponent::TickUpperRift(float Delta)
@@ -518,6 +521,8 @@ void UOffhandKukriComponent::TickUpperRift(float Delta)
     const float DriftAge=bQuickDrift?UpperRiftAge:FMath::Max(0.f,UpperRiftFadeAge);
     FTransform Pose=UpperRiftOrigin;Pose.AddToTranslation(UpperRiftDirection*(DriftAge*DriftCM));
     UpperRiftVisual->SetWorldTransform(Pose);
+    const auto* Body=GetOwner()?GetOwner()->FindComponentByClass<UFPSPlayerBodyComponent>():nullptr;
+    UpperRiftVisual->SetVisibility(!Body||!Body->IsThirdPersonViewEnabled());
 }
 
 void UOffhandKukriComponent::StopUpperRift()

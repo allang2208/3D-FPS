@@ -49,3 +49,7 @@
 ## 整理与源码交付
 
 详见[维护源](../../_shared/ue5-item-asset-workflow/references/backpack-equipment.md)中的同名章节。
+
+## 全 7 款 112 路由无累积贴背重制与联机/光追休眠优化（PhysicsContactFitR5，2026-11-30）
+
+详见[维护源](../../_shared/ue5-item-asset-workflow/references/backpack-equipment.md)中的同名章节。

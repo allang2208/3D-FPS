@@ -20,10 +20,15 @@
 
 namespace PlayerKnockdownRuntime
 {
+constexpr float BuckOffTouchdownClipTime=.58f;
 double ServerNow(const UWorld* World)
 {
     const auto* State=World?World->GetGameState():nullptr;
     return State?State->GetServerWorldTimeSeconds():(World?World->GetTimeSeconds():0.);
+}
+float BuckOffAirSampleTime(float AirAge)
+{
+    return .18f+.38f*(1.f-FMath::Exp(-FMath::Max(0.f,AirAge)/.22f));
 }
 /** Owner -> component. Read every frame by the body animation, camera and first-person body: no component scans. */
 TMap<TObjectKey<AActor>,TWeakObjectPtr<UPlayerKnockdownComponent>>& Registry()
@@ -36,7 +41,7 @@ TMap<TObjectKey<AActor>,TWeakObjectPtr<UPlayerKnockdownComponent>>& Registry()
 UPlayerKnockdownComponent::UPlayerKnockdownComponent()
 {
     SetIsReplicatedByDefault(true);
-    // Only the server's wait for a landing ticks; everything else runs on timers and the readers' frames.
+    // Only the server's wait for a landing or airborne buck-off alignment ticks; everything else runs on timers and the readers' frames.
     PrimaryComponentTick.bCanEverTick=true;PrimaryComponentTick.bStartWithTickEnabled=false;
 }
 
@@ -94,6 +99,29 @@ void UPlayerKnockdownComponent::GetLifetimeReplicatedProps(TArray<FLifetimePrope
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     // Everyone receives the start: the world body of every observer plays the same clock.
     DOREPLIFETIME(UPlayerKnockdownComponent,StartedAt);
+    DOREPLIFETIME(UPlayerKnockdownComponent,BuckOffStartedAt);
+    DOREPLIFETIME(UPlayerKnockdownComponent,BuckOffDirection);
+}
+
+void UPlayerKnockdownComponent::PushClearOfBackWall()
+{
+    auto* Pawn=Cast<ACharacter>(GetOwner());
+    UWorld* World=GetWorld();
+    const auto* Cap=Pawn?Pawn->GetCapsuleComponent():nullptr;
+    if(!Pawn||!World||!Cap)return;
+    const FVector Origin=Pawn->GetActorLocation();
+    const FVector Back=-Pawn->GetActorForwardVector().GetSafeNormal2D();
+    if(Back.IsNearlyZero())return;
+    // J_Knockdown_Standing places the head/shoulders ~90 cm behind the capsule along -ActorForward.
+    constexpr float RequiredBackRoomCm=94.f;
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(KnockdownBackClearance),false,Pawn);
+    FHitResult Hit;
+    if(!World->SweepSingleByChannel(Hit,Origin,Origin+Back*RequiredBackRoomCm,FQuat::Identity,ECC_Pawn,
+        FCollisionShape::MakeSphere(FMath::Min(24.f,Cap->GetScaledCapsuleRadius()*.6f)),Query))
+        return;
+    const float HitDist=Hit.bStartPenetrating?0.f:Hit.Time*RequiredBackRoomCm;
+    const float PushCm=FMath::Clamp(RequiredBackRoomCm-HitDist,0.f,76.f);
+    if(PushCm>1.f)Pawn->AddActorWorldOffset((-Back)*PushCm,true);
 }
 
 bool UPlayerKnockdownComponent::Apply()
@@ -110,15 +138,123 @@ bool UPlayerKnockdownComponent::Apply()
         bPendingLanding=true;PendingSince=GetWorld()->GetTimeSeconds();SetComponentTickEnabled(true);
         return true;
     }
+    PushClearOfBackWall();
     StartedAt=PlayerKnockdownRuntime::ServerNow(GetWorld());
     Pawn->ForceNetUpdate();
     Begin(0.f);
     return true;
 }
 
+bool UPlayerKnockdownComponent::BeginBuckOff(const FVector& FallDirection)
+{
+    auto* Pawn=Cast<ACharacter>(GetOwner());
+    if(!Pawn||!Pawn->HasAuthority()||IsOwnerDead()||UFPSFurnitureRestComponent::IsResting(Pawn))return false;
+    const FVector Dir=FVector(FallDirection.X,FallDirection.Y,0.f).GetSafeNormal2D();
+    BuckOffDirection=Dir.IsNearlyZero()?-Pawn->GetActorForwardVector().GetSafeNormal2D():Dir;
+    BuckOffStartedAt=PlayerKnockdownRuntime::ServerNow(GetWorld());
+    bPendingLanding=false;
+    Pawn->ForceNetUpdate();
+    StartBuckOffAirborneLocal(BuckOffDirection,0.f);
+    return true;
+}
+
+void UPlayerKnockdownComponent::StartBuckOffAirborneLocal(const FVector& FallDirection,float InitialAirAge)
+{
+    auto* Pawn=Cast<AFPSGAMECharacter>(GetOwner());
+    UWorld* World=GetWorld();
+    if(!Pawn||!World||IsOwnerDead())return;
+    if(bBuckOffAirborne)return;
+    CachedHealth=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
+    CachedBody=Pawn->FindComponentByClass<UFPSPlayerBodyComponent>();
+    const FVector Dir=FVector(FallDirection.X,FallDirection.Y,0.f).GetSafeNormal2D();
+    BuckOffStartYaw=Pawn->GetActorRotation().Yaw;
+    BuckOffTargetYaw=Dir.IsNearlyZero()?BuckOffStartYaw:(-Dir).Rotation().Yaw;
+    BuckOffAirLocalStart=World->GetTimeSeconds()-FMath::Max(0.f,InitialAirAge);
+    bBuckOffAirborne=true;
+    bActive=true;
+    bDeathLatched=false;
+    World->GetTimerManager().ClearTimer(Timer);
+
+    if((Pawn->HasAuthority()||Pawn->IsLocallyControlled())&&Pawn->bIsCrouched)Pawn->UnCrouch();
+    if(auto* PC=Cast<APlayerController>(Pawn->GetController()))
+    {
+        if(Pawn->IsLocallyControlled())
+        {
+            Pawn->InterruptActionsForPriority(false);
+            Pawn->SuspendWeaponForMenu();
+        }
+        else Pawn->InterruptActionsForPriority(true);
+        Pawn->StopJumping();Pawn->ConsumeMovementInputVector();
+        if(!LockedController.IsValid())
+        {
+            LockedController=PC;PC->SetIgnoreMoveInput(true);PC->SetIgnoreLookInput(true);Pawn->DisableInput(PC);
+        }
+    }
+    if(Pawn->IsLocallyControlled())
+    {
+        if(auto* Sword=Pawn->FindComponentByClass<URuneSwordComponent>())Sword->PresentKnockdown(.18f);
+        BeginViewmodelDrop();
+    }
+    SetComponentTickEnabled(true);
+}
+
+void UPlayerKnockdownComponent::CommitBuckOffLanding()
+{
+    auto* Pawn=Cast<ACharacter>(GetOwner());
+    UWorld* World=GetWorld();
+    if(!Pawn||!World)return;
+    bPendingLanding=false;
+    bBuckOffAirborne=false;
+    Pawn->SetActorRotation(FRotator(0.f,BuckOffTargetYaw,0.f));
+    if(Pawn->IsLocallyControlled())
+        if(auto* PC=Cast<APlayerController>(Pawn->GetController()))
+        {
+            FRotator Look=PC->GetControlRotation();
+            Look.Yaw=BuckOffTargetYaw;
+            PC->SetControlRotation(Look);
+        }
+    if(Pawn->HasAuthority())
+    {
+        PushClearOfBackWall();
+        BuckOffStartedAt=-1.;
+        StartedAt=PlayerKnockdownRuntime::ServerNow(World)-PlayerKnockdownRuntime::BuckOffTouchdownClipTime;
+        Pawn->ForceNetUpdate();
+    }
+    Begin(PlayerKnockdownRuntime::BuckOffTouchdownClipTime);
+    SetComponentTickEnabled(false);
+}
+
 void UPlayerKnockdownComponent::TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Tick)
 {
     Super::TickComponent(Delta,Type,Tick);
+    if(bBuckOffAirborne)
+    {
+        auto* Pawn=Cast<ACharacter>(GetOwner());
+        const auto* Move=Pawn?Pawn->GetCharacterMovement():nullptr;
+        const float AirAge=float(GetWorld()->GetTimeSeconds()-BuckOffAirLocalStart);
+        if(!Pawn||!Move||IsOwnerDead()||AirAge>PlayerKnockdownMotion::LandingWait||Move->IsSwimming()||Move->IsFlying())
+        {
+            bBuckOffAirborne=false;
+            SetComponentTickEnabled(false);
+            Release();
+            return;
+        }
+        // Smoothly rotate body & locked view over 0.16s so -ActorForward aligns with flight momentum before touchdown.
+        const float AlignAlpha=FMath::SmoothStep(0.f,.16f,AirAge);
+        const float CurYaw=BuckOffStartYaw+FMath::FindDeltaAngleDegrees(BuckOffStartYaw,BuckOffTargetYaw)*AlignAlpha;
+        Pawn->SetActorRotation(FRotator(0.f,CurYaw,0.f));
+        if(Pawn->IsLocallyControlled())
+            if(auto* PC=Cast<APlayerController>(Pawn->GetController()))
+            {
+                FRotator Look=PC->GetControlRotation();
+                Look.Yaw=CurYaw;
+                PC->SetControlRotation(Look);
+            }
+        // On non-authority peers, transition immediately on local ground contact; authority commits via HorseRiderComponent (-20% HP) or here as fallback.
+        if(Move->IsMovingOnGround() && AirAge>.05f && !Pawn->HasAuthority())
+            CommitBuckOffLanding();
+        return;
+    }
     if(!bPendingLanding){SetComponentTickEnabled(false);return;}
     const auto* Pawn=Cast<ACharacter>(GetOwner());
     const auto* Move=Pawn?Pawn->GetCharacterMovement():nullptr;
@@ -130,18 +266,33 @@ void UPlayerKnockdownComponent::TickComponent(float Delta,ELevelTick Type,FActor
     Apply();
 }
 
+void UPlayerKnockdownComponent::OnRep_BuckOffStartedAt()
+{
+    if(BuckOffStartedAt<0.||GetOwner()->HasAuthority())return;
+    const float AirAge=float(PlayerKnockdownRuntime::ServerNow(GetWorld())-BuckOffStartedAt);
+    if(AirAge<PlayerKnockdownMotion::LandingWait && !bActive)
+        StartBuckOffAirborneLocal(BuckOffDirection,FMath::Max(0.f,AirAge));
+}
+
 void UPlayerKnockdownComponent::OnRep_StartedAt()
 {
     if(StartedAt<0.||GetOwner()->HasAuthority())return;
     // A late or repeated receipt of a finished knockdown does nothing.
     const float Seconds=float(PlayerKnockdownRuntime::ServerNow(GetWorld())-StartedAt);
-    if(Seconds<PlayerKnockdownMotion::Duration-.05f)Begin(FMath::Max(0.f,Seconds));
+    if(Seconds<PlayerKnockdownMotion::Duration-.05f)
+    {
+        bBuckOffAirborne=false;
+        SetComponentTickEnabled(false);
+        Begin(FMath::Max(0.f,Seconds));
+    }
 }
 
 float UPlayerKnockdownComponent::Age() const
 {
-    return bActive?FMath::Clamp(float(GetWorld()->GetTimeSeconds()-LocalStartedAt),0.f,PlayerKnockdownMotion::Duration)
-        :PlayerKnockdownMotion::Duration;
+    if(!bActive)return PlayerKnockdownMotion::Duration;
+    if(bBuckOffAirborne)
+        return PlayerKnockdownRuntime::BuckOffAirSampleTime(float(GetWorld()->GetTimeSeconds()-BuckOffAirLocalStart));
+    return FMath::Clamp(float(GetWorld()->GetTimeSeconds()-LocalStartedAt),0.f,PlayerKnockdownMotion::Duration);
 }
 
 bool UPlayerKnockdownComponent::IsOwnerDead() const
@@ -173,6 +324,13 @@ void UPlayerKnockdownComponent::BodyAnimationSample(float& Seconds,float& Weight
     if(const float Hold=DeathHoldTime();Hold>=0.f){Seconds=Hold;Weight=1.f;return;}
     // Died (almost) upright: the standing death owns the body from here.
     if(!bActive||bDeathLatched)return;
+    if(bBuckOffAirborne)
+    {
+        const float AirAge=FMath::Max(0.f,float(GetWorld()->GetTimeSeconds()-BuckOffAirLocalStart));
+        Seconds=PlayerKnockdownRuntime::BuckOffAirSampleTime(AirAge);
+        Weight=FMath::SmoothStep(0.f,.11f,AirAge);
+        return;
+    }
     Seconds=Age();Weight=PlayerKnockdownMotion::BodyWeight(Seconds);
 }
 
@@ -203,6 +361,7 @@ void UPlayerKnockdownComponent::Begin(float InitialAge)
 {
     auto* Pawn=Cast<AFPSGAMECharacter>(GetOwner());
     if(!Pawn)return;
+    const bool bWasAlreadyActive=bActive;
     CachedHealth=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
     CachedBody=Pawn->FindComponentByClass<UFPSPlayerBodyComponent>();
     bActive=true;bDeathLatched=false;LocalStartedAt=GetWorld()->GetTimeSeconds()-InitialAge;
@@ -211,19 +370,17 @@ void UPlayerKnockdownComponent::Begin(float InitialAge)
     // Same lock as the guard-break stun: no movement, look or action input until the character stands.
     if(auto* PC=Cast<APlayerController>(Pawn->GetController()))
     {
-        // Every weapon family: the shared priority interrupt cancels swings, draws, casts, tool use, reloads,
-        // dodge, slide and traversal. Only the owning machine may sync/re-apply the profile (`false`): that path
-        // reads the game instance's local status model, which on a listen server is the HOST's profile. The
-        // server's copy of a remote player cancels without touching any profile, like death does (`true`).
-        // The menu suspension (aim previews, pending spells) is owner-local presentation.
-        if(Pawn->IsLocallyControlled())
+        if(!bWasAlreadyActive)
         {
-            Pawn->InterruptActionsForPriority(false);
-            Pawn->SuspendWeaponForMenu();
+            if(Pawn->IsLocallyControlled())
+            {
+                Pawn->InterruptActionsForPriority(false);
+                Pawn->SuspendWeaponForMenu();
+            }
+            else Pawn->InterruptActionsForPriority(true);
         }
-        else Pawn->InterruptActionsForPriority(true);
         Pawn->StopJumping();Pawn->ConsumeMovementInputVector();
-        if(auto* Move=Pawn->GetCharacterMovement())Move->StopMovementImmediately();
+        if(auto* Move=Pawn->GetCharacterMovement();Move && !Move->IsFalling())Move->StopMovementImmediately();
         if(!LockedController.IsValid())
         {
             LockedController=PC;PC->SetIgnoreMoveInput(true);PC->SetIgnoreLookInput(true);Pawn->DisableInput(PC);
@@ -246,6 +403,7 @@ void UPlayerKnockdownComponent::Release()
     UpdateDeathLatch();
     if(UWorld* World=GetWorld())World->GetTimerManager().ClearTimer(Timer);
     bActive=false;
+    bBuckOffAirborne=false;
     EndViewmodelDrop();
     auto* Pawn=Cast<AFPSGAMECharacter>(GetOwner());
     if(auto* PC=LockedController.Get())
@@ -262,6 +420,7 @@ void UPlayerKnockdownComponent::Release()
 void UPlayerKnockdownComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
     bPendingLanding=false;
+    bBuckOffAirborne=false;
     Release();Super::EndPlay(Reason);
 }
 
@@ -289,27 +448,30 @@ void UPlayerKnockdownComponent::ApplyCamera(UCameraComponent& Camera)
     // The observation camera keeps its own view of the falling body; only the first-person eye falls.
     if(Body&&Body->IsThirdPersonViewEnabled())return;
     const auto S=PlayerKnockdownMotion::Camera(T,Base.Z-FloorZ,FRotator::NormalizeAxis(View.Pitch));
-    FVector Desired;
+    FVector Desired=Base;
     FVector EyeInMesh;
     if(Body&&Body->GetBodyMesh()&&Body->SampleFurnitureEye(PlayerKnockdownMotion::BodyClipRole,T,EyeInMesh))
     {
-        // Position follows the world body's authored head (it lands where the body really lies); rotation keeps
-        // the bounded first-person curve instead of every head-bone turn.
         const FVector Head=Body->GetBodyMesh()->GetComponentTransform().TransformPosition(EyeInMesh);
-        Desired=FMath::Lerp(Base,Head,PlayerKnockdownMotion::EyeTrackWeight(T));
+        const float TrackW=bBuckOffAirborne
+            ? FMath::SmoothStep(0.f,.24f,float(GetWorld()->GetTimeSeconds()-BuckOffAirLocalStart))*.65f
+            : PlayerKnockdownMotion::EyeTrackWeight(T);
+        Desired=FMath::Lerp(Base,Head,TrackW);
     }
-    else
+    else if(!bBuckOffAirborne)
     {
         Desired=Base+FRotator(0.f,View.Yaw,0.f).RotateVector(FVector(S.BackCm,S.SideCm,0.f));
         Desired.Z=FloorZ+S.EyeHeightCm;
     }
     UWorld* World=GetWorld();
     FCollisionQueryParams Query(SCENE_QUERY_STAT(PlayerKnockdownCamera),false,Pawn);
-    FHitResult Floor;
-    if(World->LineTraceSingleByChannel(Floor,Desired+FVector(0.f,0.f,30.f),Desired-FVector(0.f,0.f,80.f),ECC_Camera,Query)
-        &&Floor.ImpactNormal.Z>.3f)
-        Desired.Z=FMath::Max(Desired.Z,Floor.ImpactPoint.Z+PlayerKnockdownMotion::MinFloorClearanceCm);
-    // Swept from inside the capsule: a wall or prop behind the player stops the head instead of the view.
+    if(!bBuckOffAirborne)
+    {
+        FHitResult Floor;
+        if(World->LineTraceSingleByChannel(Floor,Desired+FVector(0.f,0.f,30.f),Desired-FVector(0.f,0.f,80.f),ECC_Camera,Query)
+            &&Floor.ImpactNormal.Z>.3f)
+            Desired.Z=FMath::Max(Desired.Z,Floor.ImpactPoint.Z+PlayerKnockdownMotion::MinFloorClearanceCm);
+    }
     const FVector Pivot=Pawn->GetActorLocation();
     FHitResult Hit;
     if(World->SweepSingleByChannel(Hit,Pivot,Desired,FQuat::Identity,ECC_Camera,FCollisionShape::MakeSphere(10.f),Query))

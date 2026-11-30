@@ -1,0 +1,21 @@
+{
+  "batch": "CombatHorseBackpackCloseout-20261130",
+  "generated_at": "2026-11-30T10:18:00+08:00",
+  "file_count": 1110,
+  "total_bytes": 1017662610,
+  "total_mb": 970.52,
+  "sha256_verify_errors": 0,
+  "trash_roots": [
+    "D:/FPS3D/FPSGAME/trash/CombatHorseBackpackCloseout-20261130",
+    "F:/FPSGAMEData/trash/CombatHorseBackpackCloseout-20261130"
+  ],
+  "full_manifest_path": "F:/FPSGAMEData/ArtProduction/StorageLayout/CombatHorseBackpackCloseout-20261130/cleanup-manifest.json",
+  "scope": [
+    "Warhammer 3P Combo rejected V19/V20/GitHubReference candidates, scripts, logs & skin-review PNGs (accepted V21 retained)",
+    "Horse BuckOff R53 & Horse Jump R54 isolated DerivedDataCache, install logs, comparison PNGs & review GIFs (active uassets & ContactAudit retained)",
+    "ShadowStep 3P inspection GIF & keyframe sheet",
+    "Dual-Wield 3P 14 unreferenced R1/R2/R3 intermediate uassets, authored JSONs, save logs & D3D12 review GIFs/PNGs (active 32 packages & audit receipts retained)",
+    "Backpack PhysicsContactFitR5 VisualReviewD3D12 frames/GIF/sheet & transient commandlet logs (active 160 packages, stage caches & receipts retained)",
+    "Session scratch probes, superseded intermediate BuildEditor logs & brain review GIFs/PNGs (reusable motion profile publisher promoted to Tools/BackpackFit/publish_motion_profiles.py)"
+  ]
+}

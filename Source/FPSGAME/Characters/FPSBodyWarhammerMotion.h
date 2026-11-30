@@ -14,9 +14,24 @@ inline bool UsesQuickMeleeWrists(const FFPSBodyState& State)
         (State.ActionVariant==PommelStrike||State.ActionVariant==SpikeThrust);
 }
 
+inline bool IsNormalRecoverClip(FName Key)
+{
+    return Key==TEXT("Warhammer.FullBody.Slash1Recover")||
+        Key==TEXT("Warhammer.FullBody.Slash2Recover")||
+        Key==TEXT("Warhammer.FullBody.Slash3Recover");
+}
 inline bool IsNormalClip(FName Key)
 {
-    return Key==TEXT("Warhammer.FullBody.Slash1")||Key==TEXT("Warhammer.FullBody.Slash2")||Key==TEXT("Warhammer.FullBody.Slash3");
+    return Key==TEXT("Warhammer.FullBody.Slash1")||
+        Key==TEXT("Warhammer.FullBody.Slash2")||
+        Key==TEXT("Warhammer.FullBody.Slash3")||
+        IsNormalRecoverClip(Key);
+}
+inline bool IsMatchedRecover(FName From,FName To)
+{
+    return (From==TEXT("Warhammer.FullBody.Slash1")&&To==TEXT("Warhammer.FullBody.Slash1Recover"))||
+        (From==TEXT("Warhammer.FullBody.Slash2")&&To==TEXT("Warhammer.FullBody.Slash2Recover"))||
+        (From==TEXT("Warhammer.FullBody.Slash3")&&To==TEXT("Warhammer.FullBody.Slash3Recover"));
 }
 inline bool IsCarry(const FFPSBodyState& S)
 {
@@ -43,9 +58,10 @@ inline FName Clip(const FFPSBodyState& S)
         // CaptureMotion maps both wrists and the weapon from the continuous
         // Pojun performance. A full-body override here freezes those samples.
         if(ChainSlashMotion::IsVariant(S.ActionVariant))return NAME_None;
-        if(S.ActionVariant==TEXT("WarhammerSlash1"))return TEXT("Warhammer.FullBody.Slash1");
-        if(S.ActionVariant==TEXT("WarhammerSlash2"))return TEXT("Warhammer.FullBody.Slash2");
-        if(S.ActionVariant==TEXT("WarhammerSlash3"))return TEXT("Warhammer.FullBody.Slash3");
+        const bool Recover=S.Action==EFPSBodyAction::ToolRecover;
+        if(S.ActionVariant==TEXT("WarhammerSlash1"))return Recover?TEXT("Warhammer.FullBody.Slash1Recover"):TEXT("Warhammer.FullBody.Slash1");
+        if(S.ActionVariant==TEXT("WarhammerSlash2"))return Recover?TEXT("Warhammer.FullBody.Slash2Recover"):TEXT("Warhammer.FullBody.Slash2");
+        if(S.ActionVariant==TEXT("WarhammerSlash3"))return Recover?TEXT("Warhammer.FullBody.Slash3Recover"):TEXT("Warhammer.FullBody.Slash3");
         if(S.ActionVariant==TEXT("WarhammerThrow"))return TEXT("Warhammer.FullBody.Slash3");
         if(S.ActionVariant==TEXT("WarhammerFinalToll"))return TEXT("Warhammer.FullBody.FinalTollHeavy");
         if(S.ActionVariant==TEXT("WarhammerSlam"))return TEXT("Warhammer.FullBody.Slam");

@@ -130,3 +130,13 @@
 退役先检查制作链的导入和输入引用：例如 `SimpleSlingBag/author.py`、`save_assets.py` 虽属于早期阶段，仍被 GravityFitR3 和新包导入器复用，不能仅按版本名归档。旧发布器、一次性脚本、失败概念和回退快照可移入 `trash`，保留逐文件原路径、目标、字节数、SHA-256、理由与替代入口；不要移动仍被生产脚本读取的原模型、贴图、身体快照和中间母版。 原因：早期作者与导入器仍可供新版本复用，退役需按真实调用而非日期或版本名判断。
 
 公开源码清单应同时包含当前七款目录项、对应 `player_body.outfits`、Cook 目录、容量迁移、表现消费者和制作脚本。混合共享文件按当前索引构造本功能差量；尚未公开的联机宿主前置需列明并保留具名前置补丁，不能复制其他功能来凑完整构建。模型、纹理、UE 包和玩家／测试存档默认不公开；完整本机检查不等于干净检出构建。工程交付参考 `Docs/Publication/Backpacks20261023/README.md`，该历史清单未包含后增远界及特勤款。
+
+## 全 7 款 112 路由无累积贴背重制与联机/光追休眠优化（PhysicsContactFitR5，2026-11-30）
+
+1. **禁止在已形变修订上叠算 `contact_warp`（防侧袋前拉畸变）**：迭代修背板间隙时，始终从原初无形变母版（`ContactAuditR1` 捕获源）读取网格并执行单次重算（`Tools/BackpackFit/prepare.py` + `author_contact.py`）。先绕双肩承重锚点做刚体 `SO(3)` 脊柱倾角坐姿旋转（`+4.3°~+5.8°`），再仅对中央背垫窗口（`|X| <= PadHalfWidth`）施加有界贴背推进，侧袋保持 `0.000 cm` 拉伸变形。 原因：对已变形包体重复叠加深度推进会把外侧附包一并向前拉长。
+2. **表面采样剔除袖管污染并补三维肩鞍场**：上衣／裸身表面提取（`surfaces.py`）剔除下垂袖管三角面、纳入头颈斜方肌并采用由外向内射线，配合三维肩顶高度场 `sh_top(x, y)` 与腰侧收束（`fit_geometry.py`、`fit_sling.py`），可同时消除防弹衣背垫 `5.9~15.1 cm` 悬空、`ST6` 袖套 `14.3 cm` 腰带外扩及斜挎包悬空。
+3. **躯干步频耦合、骑乘父速度与远端代理滤波**：`UFPSBackpackMotionComponent` 同时采样胶囊体起停/落地震动与 `spine_03` 步态/挥砍角速度，加入背垫微压缩裕度（`0.26~0.30 cm`）防硬弹；当角色附着于坐骑/载具（`GetAttachParentActor()`）时必须取用更快一侧的真实载具速度（否则 `Pawn->GetVelocity()==0` 会使斜挎/弹簧顶死行程上限），且非本机模拟代理需做 `22/s` 速度平滑过滤消除 `~20 Hz` 网络包离散阶跃尖峰。
+4. **门禁兼容的分级休眠、闲置零脏提交与 1P 光追剔除**：
+   - 本地 1P（`bOwnerNoSee`）移动时以 `60 Hz` / `2` 次系带迭代半频运行（切 `F6` 零跳变），静止且完成初始重力沉降（`SettledTicks >= 36`）后进入休眠（分体包仅锁死 `spine_03` 接缝以保持 `SeamError < 0.25 cm`）；必须先完成初始沉降再休眠，确保 `-LifecycleOnly` 瞬移归零断言与 `-BackpackWireAudit` `drop_cm > 0.02` 成立。
+   - 多人远端代理在 `!GUsingNullRHI && !bWireAudit` 下按 `18~38 m` 半频、离屏（`!WasRecentlyRendered(0.35f)`）或 `>38 m` 休眠；唤醒首帧传 `bResetPrevious = true` 同步 `PreviousField` 与系带 `PreviousAnchor`，杜绝 TSR 动态模糊拉丝。
+   - `Push()` 对刚体 `SetRelativeTransform` 与无旋转时的世界枢轴 `Data[0..2]` 做阈值脏守卫；背包跟随骨骼/静态组件（`FPSPlayerBodyEquipment.cpp`）注册后置 `SetComponentTickEnabled(false)` 并关闭 GI/DF，本地 1P 隐藏态同步关闭 `bVisibleInRayTracing`（`FPSPlayerBodyCamera.cpp`），将 `14.8 万` 顶点高模背包移出光追动态 BLAS。

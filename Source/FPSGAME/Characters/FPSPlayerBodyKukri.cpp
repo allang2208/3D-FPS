@@ -221,6 +221,7 @@ void UFPSPlayerBodyComponent::SampleKukriState(const UKukriWeaponComponent& K,FF
         S.ContactFraction=K.StrikeProfile().At/Length;
         S.ReleaseFraction=(DualThrust?KukriRhythm::DualThrustContactEnd:DualHeavy?KukriRhythm::DualHeavyContactEnd:
             Swing.ContactEnd+(K.bAttacking&&K.bDualSweep?KukriRhythm::DualSweepOffset(Stage):0.f))/Length;
+        S.bUppercutLungeBlocked=K.bUppercut?K.bUppercutLungeBlocked:(DualThrust?K.bDualThrustLungeBlocked:false);
     }
     else if(K.bEquipping)Timed(EFPSBodyAction::Equip,Length,SkillRate);
 }

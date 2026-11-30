@@ -49,10 +49,11 @@ private:
     bool AcquireNearbyThreat(double Now);
     bool CanSee(AActor* Other) const;
     void ShootArrow(AActor* Other);
+    void StartHammerStage(uint8 Stage, AActor* Target, double Now);
     void StepHammerSwing(AActor* Target, float Dt, double Now);
     bool SweepHammer(float FromTime, float ToTime);
     UPROPERTY(Replicated) float HammerPitch = 0.f;
-    UPROPERTY(Replicated) bool bCloseHammer = false;
+    UPROPERTY(Replicated) uint8 HammerStage = 0;
     float HammerTraceTime = 0.f;
     UFUNCTION(NetMulticast, Unreliable) void MulticastHammerSound(bool bImpact, FVector_NetQuantize Location);
     UPROPERTY(Transient) TObjectPtr<USoundAttenuation> HammerAttenuation;
@@ -74,7 +75,7 @@ private:
     UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> Strings;
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> NockedArrow;
     UPROPERTY(Transient) TMap<EArtisanGuardState, TObjectPtr<UAnimSequence>> Clips;
-    UPROPERTY(Transient) TObjectPtr<UAnimSequence> HammerCloseClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> HammerComboClips[3];
     TWeakObjectPtr<AActor> Threat;
     FVector Station = FVector::ZeroVector;
     FRotator StationRotation = FRotator::ZeroRotator;

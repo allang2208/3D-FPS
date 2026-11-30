@@ -147,6 +147,7 @@ void UHorseRiderComponent::BuildContactPose(USkeletalMeshComponent& Mesh,TArray<
     if(Weight<=0.f)return;
     const bool Seated=State.Phase==ERiderPhase::Seated;
     const auto& Horse=*State.Horse;
+    const float RearP=(Seated && Horse.IsRetreating())?FMath::Clamp(Horse.GetRearProgress()/.40f,0.f,1.f):0.f;
     const FTransform& BodyFrame=Mesh.GetComponentTransform();
     FTransform Frame=BodyFrame;
     const FQuat Ground=Seated?Horse.GroundTilt():FQuat::Identity;
@@ -218,13 +219,55 @@ void UHorseRiderComponent::BuildContactPose(USkeletalMeshComponent& Mesh,TArray<
             +Out*(Support?0.f:.75f*Flight)+(F*.30f+Z*.45f)*StepUp;
         RiderPose::Leg(ReferenceCS,A,B,C,Goal(Foot),Axis(Pole),RefFront,
             BootTurn*ReferenceCS[C].GetRotation(),ReferenceCS[C].GetRotation().UnrotateVector(Toe),
-            Support?.82f*S(.06f,.20f)*(1.f-S(.48f,.72f)):Flight,Joints);
+            Seated?(.78f*FMath::SmoothStep(.55f,1.f,RearP)):(Support?.82f*S(.06f,.20f)*(1.f-S(.48f,.72f)):Flight),Joints);
     }
     if(Seated)
     {
         const FTransform SaddleToBody=Frame.GetRelativeTransform(BodyFrame);
-        const FVector HipInBody=SaddleToBody.TransformPosition(HipGoal);
+        FVector HipInBody=SaddleToBody.TransformPosition(HipGoal);
+        const FVector BodyHorseFwd=BodyFrame.InverseTransformVectorNoScale(F).GetSafeNormal();
+        const FVector BodyHorseRight=BodyFrame.InverseTransformVectorNoScale(R).GetSafeNormal();
+        float JumpLandShock=0.f;
+        const float JumpTwoPoint=RearP<=.001f ? Horse.GetJumpPoseAlpha(&JumpLandShock) : 0.f;
+        if(RearP>.001f)
+            HipInBody+=BodyHorseFwd*(-9.f*FMath::SmoothStep(.12f,1.f,RearP))
+                +BodyHorseRight*((State.bFromRight?6.5f:-6.5f)*FMath::SmoothStep(.35f,1.f,RearP));
+        else if(JumpTwoPoint>.001f || JumpLandShock>.001f)
+            HipInBody+=BodyHorseFwd*(5.5f*JumpTwoPoint-3.0f*JumpLandShock);
         const FVector OffsetToSeat=HipInBody-Bones[Hip].GetLocation();
+        const float PelvisBackDeg=RearP>.001f?15.f*FMath::SmoothStep(.12f,1.f,RearP):(-10.f*JumpTwoPoint+5.f*JumpLandShock);
+        const float PelvisSlipRollDeg=RearP>.001f?(State.bFromRight?7.f:-7.f)*FMath::SmoothStep(.32f,1.f,RearP):0.f;
+        const FQuat PelvisTilt=(RearP>.001f || JumpTwoPoint>.001f || JumpLandShock>.001f)
+            ? FQuat(BodyHorseRight,FMath::DegreesToRadians(-PelvisBackDeg))*FQuat(BodyHorseFwd,FMath::DegreesToRadians(-PelvisSlipRollDeg))
+            : FQuat::Identity;
+
+        // Subtle live riding upper-body banking, Two-Point equestrian jump fold & Rear balance-loss lean-back around spine_01.
+        const int32 Spine1=Ref.FindBoneIndex(TEXT("spine_01"));
+        FQuat UpperTilt=FQuat::Identity;
+        if(RearP>.001f)
+        {
+            const float BrakeJolt=FMath::SmoothStep(0.f,.18f,RearP)*(1.f-FMath::SmoothStep(.18f,.38f,RearP));
+            const float TorsoPitchDeg=5.5f*BrakeJolt-27.f*FMath::SmoothStep(.12f,1.f,RearP);
+            const float TorsoRollDeg=(State.bFromRight?12.5f:-12.5f)*FMath::SmoothStep(.30f,1.f,RearP);
+            UpperTilt=FQuat(BodyHorseRight,FMath::DegreesToRadians(TorsoPitchDeg))
+                *FQuat(BodyHorseFwd,FMath::DegreesToRadians(-TorsoRollDeg));
+        }
+        else
+        {
+            const float Speed2D=float(Horse.GetVelocity().Size2D());
+            const float TurnRate=Horse.GetTurnRateDegrees();
+            const float JumpTorsoPitch=21.f*JumpTwoPoint-7.5f*JumpLandShock;
+            if(Speed2D>5.f || FMath::Abs(TurnRate)>1.f || FMath::Abs(JumpTorsoPitch)>.05f)
+            {
+                const float BankDeg=FMath::Clamp(TurnRate*FMath::Clamp(Speed2D/1160.f,0.f,1.f)*.042f,-3.8f,3.8f);
+                const float SurgePitchDeg=(Horse.InJump()?0.f:FMath::Clamp(Horse.GetForwardAccel()/950.f,-1.f,1.f)*2.0f)+JumpTorsoPitch;
+                UpperTilt=FQuat(BodyHorseFwd,FMath::DegreesToRadians(-BankDeg))
+                    *FQuat(BodyHorseRight,FMath::DegreesToRadians(SurgePitchDeg));
+            }
+        }
+        const bool bApplyUpperTilt=!UpperTilt.IsIdentity(1e-5f) && Spine1!=INDEX_NONE;
+        const FVector SpinePivot=bApplyUpperTilt?(Bones[Spine1].GetLocation()+OffsetToSeat):FVector::ZeroVector;
+
         // Keep the complete evaluated weapon pose (including root-space weapon/hand IK,
         // spine correctives and melee windup). All of it receives the same seat translation.
         for(int32 I=1;I<Bones.Num();++I)
@@ -232,6 +275,7 @@ void UHorseRiderComponent::BuildContactPose(USkeletalMeshComponent& Mesh,TArray<
             if(I==Hip)
             {
                 Bones[I]=ReferenceCS[I]*SaddleToBody;
+                Bones[I].SetRotation((PelvisTilt*Bones[I].GetRotation()).GetNormalized());
                 Bones[I].SetLocation(HipInBody);
             }
             else if(SaddleLegBones[I])
@@ -244,7 +288,58 @@ void UHorseRiderComponent::BuildContactPose(USkeletalMeshComponent& Mesh,TArray<
                         break;
                     }
             }
-            else Bones[I].AddToTranslation(OffsetToSeat);
+            else
+            {
+                Bones[I].AddToTranslation(OffsetToSeat);
+                if(bApplyUpperTilt)
+                {
+                    Bones[I].SetLocation(SpinePivot+UpperTilt.RotateVector(Bones[I].GetLocation()-SpinePivot));
+                    Bones[I].SetRotation((UpperTilt*Bones[I].GetRotation()).GetNormalized());
+                }
+            }
+        }
+        // During Rear buck-off, blend arms toward frantic rein-pull / balance reach so hands don't stay frozen on ADS.
+        if(RearP>.06f)
+        {
+            const float ArmPull=FMath::SmoothStep(.06f,.52f,RearP);
+            const float SlipFlail=FMath::SmoothStep(.55f,1.f,RearP);
+            const FVector LeftGoalW=Seat+F*(18.f-24.f*RearP)-R*(14.f+18.f*SlipFlail)+Z*(24.f+16.f*RearP);
+            const FVector RightGoalW=Seat+F*(18.f-24.f*RearP)+R*(14.f+18.f*SlipFlail)+Z*(24.f+16.f*RearP);
+            TArray<RiderPose::FJoint,TInlineAllocator<16>> ArmJoints;
+            RiderPose::Solve(Ref,Bones,TEXT("upperarm_l"),TEXT("lowerarm_l"),TEXT("hand_l"),
+                BodyFrame.InverseTransformPosition(LeftGoalW),BodyFrame.InverseTransformVectorNoScale(-F-R),ArmJoints);
+            RiderPose::Solve(Ref,Bones,TEXT("upperarm_r"),TEXT("lowerarm_r"),TEXT("hand_r"),
+                BodyFrame.InverseTransformPosition(RightGoalW),BodyFrame.InverseTransformVectorNoScale(-F+R),ArmJoints);
+            TArray<FTransform> PullCS=Bones;
+            for(int32 I=1;I<PullCS.Num();++I)
+            {
+                if(SaddleLegBones[I] || I==Hip)continue;
+                bool bSolved=false;
+                for(const auto& AJ:ArmJoints)
+                    if(AJ.Index==I)
+                    {
+                        PullCS[I]=Local[I]*PullCS[Ref.GetParentIndex(I)];
+                        PullCS[I].SetRotation(AJ.Orientation.GetNormalized());
+                        bSolved=true;
+                        break;
+                    }
+                if(!bSolved && Ref.BoneIsChildOf(I,Ref.FindBoneIndex(TEXT("clavicle_l"))))
+                    PullCS[I]=Local[I]*PullCS[Ref.GetParentIndex(I)];
+                else if(!bSolved && Ref.BoneIsChildOf(I,Ref.FindBoneIndex(TEXT("clavicle_r"))))
+                    PullCS[I]=Local[I]*PullCS[Ref.GetParentIndex(I)];
+            }
+            for(int32 I=Bones.Num()-1;I>=1;--I)
+            {
+                if(SaddleLegBones[I] || I==Hip)continue;
+                const int32 Parent=Ref.GetParentIndex(I);
+                FTransform BaseLoc=Bones[I].GetRelativeTransform(Bones[Parent]);
+                const FTransform PullLoc=PullCS[I].GetRelativeTransform(PullCS[Parent]);
+                BaseLoc.BlendWith(PullLoc,ArmPull);
+                Bones[I]=BaseLoc;
+            }
+            for(int32 I=1;I<Bones.Num();++I)
+                if(!SaddleLegBones[I] && I!=Hip)
+                    Bones[I]=Bones[I]*Bones[Ref.GetParentIndex(I)];
         }
         return;
     }

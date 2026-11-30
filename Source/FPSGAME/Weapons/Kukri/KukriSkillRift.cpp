@@ -133,7 +133,8 @@ void UKukriWeaponComponent::StartDashRift()
     SkillRiftMID->SetScalarParameterValue(TEXT("RiftFade"),1.f);
     SkillRiftMID->SetScalarParameterValue(TEXT("SweepProgress"),0.f);
     SkillRiftVisual->SetWorldTransform(SkillRiftOrigin);
-    SkillRiftVisual->SetVisibility(true);
+    const auto* Body=P->FindComponentByClass<UFPSPlayerBodyComponent>();
+    SkillRiftVisual->SetVisibility(!Body||!Body->IsThirdPersonViewEnabled());
 }
 
 void UKukriWeaponComponent::StartShadowStepRift(bool bStage2,bool bDualCast)
@@ -172,7 +173,8 @@ void UKukriWeaponComponent::StartShadowStepRift(bool bStage2,bool bDualCast)
     SkillRiftMID->SetScalarParameterValue(TEXT("RiftFade"),1.f);
     SkillRiftMID->SetScalarParameterValue(TEXT("SweepProgress"),0.f);
     SkillRiftVisual->SetWorldTransform(SkillRiftOrigin);
-    SkillRiftVisual->SetVisibility(true);
+    const auto* Body=P->FindComponentByClass<UFPSPlayerBodyComponent>();
+    SkillRiftVisual->SetVisibility(!Body||!Body->IsThirdPersonViewEnabled());
 }
 
 void UKukriWeaponComponent::StartWhirlwindRift()
@@ -301,6 +303,13 @@ void UKukriWeaponComponent::TickSkillRift(float Delta)
         Pose.SetScale3D(FVector(Spread,Spread,1.f));
     }
     SkillRiftVisual->SetWorldTransform(Pose);
+    if(const auto* P=Pawn())
+    {
+        const auto* Body=P->FindComponentByClass<UFPSPlayerBodyComponent>();
+        const bool HideThirdPerson=Body&&Body->IsThirdPersonViewEnabled()&&(SkillRift!=EKukriSkillRift::Whirlwind||IsDual());
+        if(HideThirdPerson)SkillRiftVisual->SetVisibility(false);
+        else if(SkillRift!=EKukriSkillRift::Whirlwind)SkillRiftVisual->SetVisibility(true);
+    }
 }
 
 void UKukriWeaponComponent::StopSkillRift()

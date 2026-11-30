@@ -42,6 +42,7 @@ struct FStableHorseJump
     UPROPERTY() EStableJumpPhase Phase=EStableJumpPhase::Grounded;
     UPROPERTY() double Since=0.;
     UPROPERTY() float TimeToApex=0.f;
+    UPROPERTY() bool bMovingLanding=false;
 };
 
 /** The placed stable resident is the mount throughout its lifetime. */
@@ -58,8 +59,16 @@ public:
     void Tick(float Delta) override;
     void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Props) const override;
     bool PlayingCanter() const { return CanterAnimation && CurrentClip==CanterAnimation; }
+    bool IsPlayingRear() const { return RearAnimation && CurrentClip==RearAnimation; }
     bool InJump() const { return JumpState.Phase!=EStableJumpPhase::Grounded; }
     float GetPivotWeight() const { return PivotWeight; }
+    float GetTurnRateDegrees() const { return SmoothedTurnRate; }
+    float GetForwardAccel() const { return SmoothedForwardAccel; }
+    float GetRearProgress() const;
+    float GetJumpPoseAlpha(float* OutLandingImpact = nullptr, float* OutPitchPhase = nullptr) const;
+    UCapsuleComponent* GetForebodyCapsule() const { return ForebodyCollision.Get(); }
+    UCapsuleComponent* GetHindbodyCapsule() const { return HindbodyCollision.Get(); }
+    static double PointToHorseSegmentDistSq2D(const FVector& Point, const AStableRidingHorse& Horse);
     bool IsSteppingInPlace() const { return FMath::Abs(PivotWeight)>.12f; }
     float GetHealth() const { return Health; }
     float GetStamina() const { return Stamina; }
@@ -184,9 +193,15 @@ private:
     float EscapeYaw=0.f;
     double NextEscapeTurn=0.;
     bool bEscapeRunning=false,bFadeMaterialsApplied=false;
+    FVector RetreatEntryVelocity=FVector::ZeroVector;
     void TickRetreat(float Delta);
     void RunFromDanger(float Delta);
     UPROPERTY(Replicated) FStableHorseJump JumpState;
+    EStableJumpPhase LastAudioJumpPhase=EStableJumpPhase::Grounded;
+    FTimerHandle SecondHoofAudioTimer;
+    UPROPERTY(Transient) TArray<TObjectPtr<class USoundWave>> JumpHoofWaves;
+    UPROPERTY(Transient) TObjectPtr<class USoundAttenuation> JumpHoofAttenuation;
+    void PlayJumpHoofBurst(bool bLanding);
     double JumpClock() const;
     void SetJumpPhase(EStableJumpPhase Next);
     void AdvanceJump(float Delta);
@@ -200,14 +215,17 @@ private:
     UPROPERTY(Replicated) bool bLeftStall=false;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> CurrentClip;
     int32 LastHoofVariation=INDEX_NONE;
-    float Throttle=0.f, Steering=0.f;
+    float Throttle=0.f, Steering=0.f, SmoothedSteering=0.f;
+    float SmoothedTurnRate=0.f, SmoothedForwardAccel=0.f;
+    float LastSignedFwdSpeed=0.f, LastMotionYaw=0.f;
+    bool bHasMotionHistory=false, bUsingCanterGait=false;
+    void UpdateSecondaryMotionTelemetry(float Delta);
     bool bWantsForwardCanter=false;
     UPROPERTY(ReplicatedUsing=OnRep_RiddenCanter) bool bRiddenCanter=false;
     UFUNCTION() void OnRep_RiddenCanter();
     void RefreshRiddenCanter();
     bool ClearBody(const FVector& Delta, const FRotator& DestinationRotation) const;
     bool IsBlockedByAnotherHorse(const FVector& MoveDir, bool bIncludeShowcase, const AStableRidingHorse** OutBlocker = nullptr) const;
-    static double PointToHorseSegmentDistSq2D(const FVector& Point, const AStableRidingHorse& Horse);
     static bool SegmentClearsHorse2D(const FVector& From, const FVector& To, const AStableRidingHorse& Horse, double MinClearanceCm);
     void UpdateGait(float Delta);
     void Follow(float Delta,float MovementScale);

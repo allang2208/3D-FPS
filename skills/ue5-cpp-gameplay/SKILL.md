@@ -30,4 +30,4 @@ description: UE5.6-UE5.8 gameplay C++ implementation for Actors, Components, Dat
 
 铁匠和木匠共用身体、独立头与工装的装配见[Jason R4 工匠身体](references/native-body-variants.md#铁匠与木匠共用-jason-r4)。
 
-骑乘视点与交谈注视参见[骑乘视点与交谈注视](references/mounted-view-and-resident-gaze.md)。
+骑乘视点、战马扬蹄甩落／跨栏跳跃去滑行与交谈注视参见[骑乘视点与交谈注视](references/mounted-view-and-resident-gaze.md)。

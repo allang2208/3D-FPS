@@ -29,6 +29,14 @@ namespace StableRide
     constexpr float MountTime=1.7f, DismountTime=1.4f;
     constexpr float HoldSeconds=.45f;
     static float Ease(float P,float A,float B){return FMath::SmoothStep(A,B,P);}
+    static void SetIgnoreHorseCapsules(AFPSGAMECharacter& Pawn,AStableRidingHorse* Horse,bool bIgnore)
+    {
+        auto* Cap=Pawn.GetCapsuleComponent();
+        if(!Cap||!IsValid(Horse))return;
+        Cap->IgnoreActorWhenMoving(Horse,bIgnore);
+        if(auto* Fore=Horse->GetForebodyCapsule())Cap->IgnoreComponentWhenMoving(Fore,bIgnore);
+        if(auto* Hind=Horse->GetHindbodyCapsule())Cap->IgnoreComponentWhenMoving(Hind,bIgnore);
+    }
 }
 UHorseRiderComponent::UHorseRiderComponent()
 {
@@ -169,14 +177,16 @@ void UHorseRiderComponent::HandleHold()
     bHoldHandled=true;
     if(CanCompleteUse())ServerUse(PressedHorse.Get(),true);
 }
-bool UHorseRiderComponent::ReleaseUse()
+bool UHorseRiderComponent::ReleaseUse(bool* OutShortTapMounted)
 {
+    if(OutShortTapMounted)*OutShortTapMounted=false;
     if(!bUsePressed)return false;
     GetWorld()->GetTimerManager().ClearTimer(HoldTimer);
     if(!bHoldHandled&&CanCompleteUse())
     {
         const bool LongPress=GetWorld()->GetTimeSeconds()-UseStarted>=StableRide::HoldSeconds;
         if(LongPress||!Active())ServerUse(PressedHorse.Get(),LongPress);
+        else if(Active() && OutShortTapMounted)*OutShortTapMounted=true;
     }
     bUsePressed=false;PressedHorse.Reset();
     return true;
@@ -274,7 +284,7 @@ void UHorseRiderComponent::ApplyState()
         {
             RemoveTickPrerequisiteComponent(Previous->GetCharacterMovement());
             RemoveTickPrerequisiteComponent(Previous->GetMesh());
-            Pawn->GetCapsuleComponent()->IgnoreActorWhenMoving(Previous,false);
+            StableRide::SetIgnoreHorseCapsules(*Pawn,Previous,false);
         }
         Pawn->bUseControllerRotationYaw=bSavedControllerYaw;
         bApplied=false;
@@ -293,7 +303,7 @@ void UHorseRiderComponent::ApplyState()
             false,nullptr,ETeleportType::TeleportPhysics);
         Pawn->GetCharacterMovement()->StopMovementImmediately();
         Pawn->GetCharacterMovement()->DisableMovement();
-        Pawn->GetCapsuleComponent()->IgnoreActorWhenMoving(State.Horse,true);
+        StableRide::SetIgnoreHorseCapsules(*Pawn,State.Horse.Get(),true);
         AddTickPrerequisiteComponent(State.Horse->GetCharacterMovement());
         AddTickPrerequisiteComponent(State.Horse->GetMesh());
         Pawn->GetMesh()->AddTickPrerequisiteComponent(this);
@@ -307,29 +317,38 @@ void UHorseRiderComponent::ApplyState()
             RemoveTickPrerequisiteComponent(AppliedHorse->GetCharacterMovement());
             RemoveTickPrerequisiteComponent(AppliedHorse->GetMesh());
             if(State.bLeapExit)DepartedHorse=AppliedHorse;
-            else Pawn->GetCapsuleComponent()->IgnoreActorWhenMoving(AppliedHorse.Get(),false);
+            else StableRide::SetIgnoreHorseCapsules(*Pawn,AppliedHorse.Get(),false);
         }
         Pawn->GetMesh()->RemoveTickPrerequisiteComponent(this);
         AppliedHorse.Reset();
         Pawn->bUseControllerRotationYaw=bSavedControllerYaw;
         const auto* Health=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
-        if(!State.bLeapExit&&(!Health||!Health->IsDead()))
+        const bool bAlive=!Health||!Health->IsDead();
+        auto* Move=Pawn->GetCharacterMovement();
+        if(!State.bLeapExit && bAlive)
         {
             Pawn->SetActorLocation(State.Ground,false,nullptr,ETeleportType::TeleportPhysics);
-            Pawn->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+            Move->SetMovementMode(MOVE_Walking);
         }
-        if(!State.ThrowVelocity.IsNearlyZero() && (!Health||!Health->IsDead()) &&
-            (Pawn->HasAuthority()||Pawn->IsLocallyControlled()))
+        else if(State.bLeapExit && bAlive && Move->MovementMode==MOVE_None)
         {
-            // Autonomous riders also leave MOVE_None locally. A delayed state packet
-            // must not replay an old launch after a server movement correction.
-            auto* Move=Pawn->GetCharacterMovement();
-            if(Pawn->HasAuthority() || Clock()-State.Since<.35f)
+            // Ensure simulated proxies as well as authority/autonomous peers leave MOVE_None on leap/buck-off exit.
+            Move->SetMovementMode(MOVE_Falling);
+        }
+        if(!State.ThrowVelocity.IsNearlyZero() && bAlive)
+        {
+            const float Lag=FMath::Max(0.f,Clock()-State.Since);
+            if(Pawn->HasAuthority() || (Pawn->IsLocallyControlled() && Lag<.85f))
             {
                 Move->SetMovementMode(MOVE_Falling);
-                Pawn->LaunchCharacter(State.ThrowVelocity,true,true);
+                FVector LaunchVel=State.ThrowVelocity;
+                if(!Pawn->HasAuthority() && Lag>.02f)
+                    LaunchVel.Z+=Move->GetGravityZ()*FMath::Min(Lag,.35f);
+                Pawn->LaunchCharacter(LaunchVel,true,true);
             }
-            else if(Move->MovementMode==MOVE_None)Move->SetMovementMode(MOVE_Falling);
+            if(!Pawn->HasAuthority())
+                if(auto* Down=UPlayerKnockdownComponent::Find(Pawn))
+                    Down->StartBuckOffAirborneLocal(State.ThrowVelocity,FMath::Min(Lag,.35f));
         }
         SetComponentTickEnabled(bAwaitingHorseImpact||DepartedHorse.IsValid());
         ViewSeatHorse.Reset();ViewSeatCorrection=FVector::ZeroVector;ViewStrideWeight=0.f;
@@ -429,12 +448,30 @@ void UHorseRiderComponent::LeaveSeatForLeap()
         ApplyState();
     }
 }
+void UHorseRiderComponent::AbortLowTransferOnRetreat(AStableRidingHorse& Horse)
+{
+    auto* Pawn=Player.Get();
+    if(!Pawn||!Pawn->HasAuthority()||State.Horse!=&Horse||!Transferring()||MountAmount()>=.55f)return;
+    if(!ClearGround(Horse,State.Ground))
+    {
+        if(!SideSpot(Horse,State.Ground,State.bFromRight,false) && !SideSpot(Horse,State.Ground,!State.bFromRight,false))
+            State.Ground=Pawn->GetActorLocation();
+    }
+    State.bLeapExit=false;
+    State.ThrowVelocity=FVector::ZeroVector;
+    bAwaitingHorseImpact=false;
+    Release();
+}
 void UHorseRiderComponent::ThrowFromHorse(AStableRidingHorse& Horse)
 {
     auto* Pawn=Player.Get();
     if(!Pawn||!Pawn->HasAuthority()||State.Horse!=&Horse||Horse.GetRider()!=Pawn||!Active())return;
-    // Prefer the side the rider came from; when a wall is close, throw into
-    // the clearest available lane. Character movement sweeps the actual fall.
+    if(Transferring() && MountAmount()<.55f)
+    {
+        AbortLowTransferOnRetreat(Horse);
+        return;
+    }
+    // Prefer the clear lateral-back lane (including ~90 cm lying head clearance after touchdown), avoiding pure Back into HindbodyCollision.
     const FVector Side=Horse.GetActorRightVector()*(State.bFromRight?1.f:-1.f);
     const FVector Back=-Horse.GetActorForwardVector();
     const FVector At=Pawn->GetActorLocation();
@@ -442,20 +479,28 @@ void UHorseRiderComponent::ThrowFromHorse(AStableRidingHorse& Horse)
     const auto Shape=FCollisionShape::MakeCapsule(Capsule->GetScaledCapsuleRadius(),Capsule->GetScaledCapsuleHalfHeight());
     FCollisionQueryParams Query(SCENE_QUERY_STAT(HorseThrow),false,Pawn);
     Query.AddIgnoredActor(&Horse);
-    FVector Direction=Side;
+    FVector Direction=(Side+.42f*Back).GetSafeNormal2D();
     float Best=-1.f;
-    for(const FVector& Option:{(Side+.45f*Back).GetSafeNormal2D(),(-Side+.45f*Back).GetSafeNormal2D(),Back,-Back})
+    for(const FVector& Option:{
+        (Side+.42f*Back).GetSafeNormal2D(),
+        (-Side+.42f*Back).GetSafeNormal2D(),
+        Side.GetSafeNormal2D(),
+        (-Side).GetSafeNormal2D(),
+        (Side-.25f*Back).GetSafeNormal2D(),
+        (-Side-.25f*Back).GetSafeNormal2D(),
+        Back.GetSafeNormal2D()})
     {
         FHitResult Hit;
-        const bool Blocked=GetWorld()->SweepSingleByChannel(Hit,At,At+Option*140.f,FQuat::Identity,ECC_Pawn,Shape,Query);
+        const bool Blocked=GetWorld()->SweepSingleByChannel(Hit,At,At+Option*225.f,FQuat::Identity,ECC_Pawn,Shape,Query);
         const float Room=Blocked?Hit.Time:1.f;
         if(Room>Best){Best=Room;Direction=Option;}
         if(!Blocked)break;
     }
     State.Ground=At;
     State.bLeapExit=true;
-    State.ThrowVelocity=Direction*290.f+FVector(0,0,125.f);
+    State.ThrowVelocity=Direction*305.f+FVector(0,0,115.f);
     bAwaitingHorseImpact=true;
+    if(auto* Down=UPlayerKnockdownComponent::GetOrCreate(Pawn))Down->BeginBuckOff(Direction);
     Release();
 }
 void UHorseRiderComponent::Release()
@@ -477,14 +522,16 @@ void UHorseRiderComponent::TickComponent(float Delta,ELevelTick Type,FActorCompo
     auto* Pawn=Player.Get();
     if(DepartedHorse.IsValid())
     {
-        const auto* Former=DepartedHorse.Get();
+        auto* Former=DepartedHorse.Get();
         const auto* A=Pawn->GetCapsuleComponent();const auto* B=Former->GetCapsuleComponent();
         const FVector Gap=A->GetComponentLocation()-B->GetComponentLocation();
+        const double MinBodySegDistSq=FMath::Square(double(A->GetScaledCapsuleRadius())+48.);
         if(Former==State.Horse)DepartedHorse.Reset();
-        else if(Gap.Size2D()>A->GetScaledCapsuleRadius()+B->GetScaledCapsuleRadius()+2.f ||
-            FMath::Abs(Gap.Z)>A->GetScaledCapsuleHalfHeight()+B->GetScaledCapsuleHalfHeight()+2.f)
+        else if(!UPlayerKnockdownComponent::IsKnockedDown(Pawn) &&
+            (AStableRidingHorse::PointToHorseSegmentDistSq2D(A->GetComponentLocation(),*Former)>MinBodySegDistSq ||
+             FMath::Abs(Gap.Z)>A->GetScaledCapsuleHalfHeight()+B->GetScaledCapsuleHalfHeight()+6.f))
         {
-            Pawn->GetCapsuleComponent()->IgnoreActorWhenMoving(DepartedHorse.Get(),false);
+            StableRide::SetIgnoreHorseCapsules(*Pawn,Former,false);
             DepartedHorse.Reset();
         }
     }
@@ -501,7 +548,7 @@ void UHorseRiderComponent::TickComponent(float Delta,ELevelTick Type,FActorCompo
                 // The same fixed environmental HP loss as other survival impacts:
                 // one fifth of CURRENT HP, after the triggering hit, without armor or a second horse hit.
                 Health->ApplySurvivalDamage(Health->Health*.20f);
-                if(auto* Down=UPlayerKnockdownComponent::GetOrCreate(Pawn))Down->Apply();
+                if(auto* Down=UPlayerKnockdownComponent::GetOrCreate(Pawn))Down->CommitBuckOffLanding();
             }
         }
         SetComponentTickEnabled(bAwaitingHorseImpact||DepartedHorse.IsValid());
@@ -521,9 +568,15 @@ void UHorseRiderComponent::TickComponent(float Delta,ELevelTick Type,FActorCompo
     }
     if(!IsValid(Horse))return;
     float P=MountAmount();
-    if(Pawn->HasAuthority()&&!Horse->IsRetreating()&&State.Phase==ERiderPhase::Dismounting&&P<=0.f)
+    if(Pawn->HasAuthority() && Horse->IsRetreating() && Transferring() && P<.55f)
+    {
+        AbortLowTransferOnRetreat(*Horse);
+        return;
+    }
+    if(Pawn->HasAuthority()&&State.Phase==ERiderPhase::Dismounting&&P<=0.f)
     {
         if(ClearGround(*Horse,State.Ground)){Release();return;}
+        if(Horse->IsRetreating()){State.Ground=Pawn->GetActorLocation();Release();return;}
         DismissAfterDismount.Reset();
         SetPhase(ERiderPhase::Seated);P=1.f;
     }
@@ -562,7 +615,7 @@ void UHorseRiderComponent::TickComponent(float Delta,ELevelTick Type,FActorCompo
     const bool bWalking=State.Phase==ERiderPhase::Seated&&!Canter&&!Horse->InJump()&&(Speed>10.f||Horse->IsSteppingInPlace())&&Cycle>0.f;
     // The capsule follows the animated saddle. Remove the requested share of its local
     // stride only from the rendered view. Terrain elevation, jumps and the rider's seat stay physical.
-    if (Pawn->IsLocallyControlled() && State.Phase==ERiderPhase::Seated && !Horse->InJump())
+    if (Pawn->IsLocallyControlled() && State.Phase==ERiderPhase::Seated)
     {
         const FTransform& MeshWorld=Horse->GetMesh()->GetComponentTransform();
         const FVector FittedSeatLocal=Horse->GetMesh()->GetSocketTransform(TEXT("saddle_socket"),RTS_Component).GetLocation();
@@ -576,9 +629,9 @@ void UHorseRiderComponent::TickComponent(float Delta,ELevelTick Type,FActorCompo
             RestSeatLocal=SeatLocal;
             ViewStrideWeight=0.f;
         }
-        const bool bStride=bWalking || Canter;
-        ViewStrideWeight=FMath::FInterpConstantTo(ViewStrideWeight,bStride?1.f:0.f,Delta,6.f);
-        if (!bStride && ViewStrideWeight<=0.f) RestSeatLocal=SeatLocal;
+        const bool bStride=!Horse->InJump() && (bWalking || Canter);
+        ViewStrideWeight=FMath::FInterpConstantTo(ViewStrideWeight,bStride?1.f:0.f,Delta,7.5f);
+        if (!bStride && ViewStrideWeight<=0.f && !Horse->InJump()) RestSeatLocal=SeatLocal;
         ViewSeatCorrection=Horse->GroundTilt().RotateVector(MeshWorld.TransformVector(RestSeatLocal-SeatLocal))*((1.f-GaitViewScale)*ViewStrideWeight);
     }
     else
@@ -593,16 +646,42 @@ void UHorseRiderComponent::TickComponent(float Delta,ELevelTick Type,FActorCompo
     const float Walk=bWalking?FMath::Max(FMath::Clamp(Speed/220.f,0.f,1.f),.35f*FMath::Abs(Horse->GetPivotWeight())):0.f;
     const float Bounce=FMath::Sin(Phase-.42f);
     const float Run=Canter?CanterEnvelope:0.f;
-    SeatCompression=FMath::Lerp(SeatCompression,Run*1.85f*Bounce+Walk*.5f*FMath::Sin(2.f*Phase),Alpha);
+    const float RearP=(State.Phase==ERiderPhase::Seated && Horse->IsRetreating())
+        ? FMath::Clamp(Horse->GetRearProgress()/.40f,0.f,1.f) : 0.f;
+    float JumpLandShock=0.f, JumpPitchPhase=0.f;
+    const float JumpTwoPoint=(State.Phase==ERiderPhase::Seated && RearP<=0.f)
+        ? Horse->GetJumpPoseAlpha(&JumpLandShock,&JumpPitchPhase) : 0.f;
+    SeatCompression=FMath::Lerp(SeatCompression,
+        Run*1.85f*Bounce+Walk*.5f*FMath::Sin(2.f*Phase)+6.5f*JumpTwoPoint-8.5f*JumpLandShock,Alpha);
+    const FVector RearEyeOffset=RearP>0.f
+        ? (-Horse->GetActorForwardVector()*(15.f*FMath::SmoothStep(.10f,1.f,RearP))
+           +Horse->GetActorRightVector()*((State.bFromRight?7.f:-7.f)*FMath::SmoothStep(.35f,1.f,RearP))
+           +FVector::UpVector*(5.f*FMath::SmoothStep(.15f,1.f,RearP)))
+        : FVector::ZeroVector;
+    const FVector JumpEyeOffset=(JumpTwoPoint>.001f || JumpLandShock>.001f)
+        ? (Horse->GetActorForwardVector()*(8.5f*JumpTwoPoint-3.5f*JumpLandShock)
+           +FVector::UpVector*(4.0f*JumpTwoPoint-6.5f*JumpLandShock))
+        : FVector::ZeroVector;
     const FVector RelativeEye=Horse->GetActorForwardVector()*(Run*.95f*FMath::Cos(Phase))
         +Horse->GetActorRightVector()*(Run*.65f*FMath::Sin(Phase)+Walk*.4f*FMath::Cos(Phase))
-        +FVector::UpVector*(Run*2.35f*Bounce+Walk*.72f*FMath::Sin(2.f*Phase));
+        +FVector::UpVector*(Run*2.35f*Bounce+Walk*.72f*FMath::Sin(2.f*Phase))
+        +RearEyeOffset+JumpEyeOffset;
     EyeInertia=FMath::Lerp(EyeInertia,RelativeEye,1.f-FMath::Exp(-26.f*Delta));
     // The native canter reaches its lowest saddle at 1/4 cycle, highest at 3/4.
-    // The pelvis and eye already follow that socket. Add only the rider's settling motion.
+    // The pelvis and eye already follow that socket. Add only the rider's settling motion, plus rear/jump pitch/roll.
+    const float BrakeJolt=FMath::SmoothStep(0.f,.18f,RearP)*(1.f-FMath::SmoothStep(.18f,.38f,RearP));
+    const FRotator RearKick=RearP>0.f
+        ? FRotator(-4.5f*BrakeJolt+18.5f*FMath::SmoothStep(.12f,1.f,RearP),0.f,
+            (State.bFromRight?8.f:-8.f)*FMath::SmoothStep(.28f,1.f,RearP))
+        : FRotator::ZeroRotator;
+    const FRotator JumpKick=(FMath::Abs(JumpPitchPhase)>.001f || JumpLandShock>.001f)
+        ? FRotator(5.5f*JumpPitchPhase-3.8f*JumpLandShock,0.f,0.f)
+        : FRotator::ZeroRotator;
+    const float TurnBankView=State.Phase==ERiderPhase::Seated && RearP<=0.f
+        ? FMath::Clamp(Horse->GetTurnRateDegrees()*FMath::Clamp(Speed/1160.f,0.f,1.f)*.035f,-2.8f,2.8f) : 0.f;
     const FRotator Beat=Canter?FRotator(.72f*FMath::Cos(Phase)-.18f*FMath::Sin(2.f*Phase),0,
         .30f*FMath::Sin(Phase)):FRotator::ZeroRotator;
-    CanterRotation=FMath::Lerp(CanterRotation,Beat*CanterEnvelope,Alpha);
+    CanterRotation=FMath::Lerp(CanterRotation,Beat*CanterEnvelope+FRotator(0.f,0.f,TurnBankView)+RearKick+JumpKick,Alpha);
 }
 void UHorseRiderComponent::EndPlay(EEndPlayReason::Type Reason)
 {

@@ -60,45 +60,18 @@ namespace SmithHammerAnimation
 
     struct FAimedSwing : FAnimNode_SequenceEvaluator_Standalone
     {
-        FBone Spine{INDEX_NONE}, Right{INDEX_NONE}, Left{INDEX_NONE};
+        FBone Spine{INDEX_NONE};
         float Pitch = 0.f;
         FVector PitchAxis = -FVector::ForwardVector;
-        bool bClose = false;
         virtual void CacheBones_AnyThread(const FAnimationCacheBonesContext& Context) override
         {
             FAnimNode_SequenceEvaluator_Standalone::CacheBones_AnyThread(Context);
             const FBoneContainer& Bones = Context.AnimInstanceProxy->GetRequiredBones();
             Spine = FindBone(Bones, TEXT("spine_01"));
-            Right = FindBone(Bones, TEXT("hand_r"));
-            Left = FindBone(Bones, TEXT("hand_l"));
-        }
-        void SmoothFrontalHead(FCompactPose& Pose, float Time) const
-        {
-            // The hand twists interpolate in opposing directions on frames 13–15.
-            // At their half frames the equipped head departs the strike by 17–25 cm.
-            const float Frame = Time * 60.f;
-            if (bClose || Frame <= 13.f || Frame >= 15.f || Right == INDEX_NONE || Left == INDEX_NONE) return;
-            const int32 Index = FMath::FloorToInt(Frame) - 10;
-            const auto& Keys = SmithHammerTiming::FrontHeadKeys;
-            const FVector Goal = FMath::Lerp(Keys[Index].Head, Keys[Index + 1].Head, FMath::Frac(Frame))
-                .RotateAngleAxis(90.f, FVector::UpVector);
-            const FTransform Palm = ComponentTransform(Pose, Right);
-            const FTransform Hammer = USmithHammerAnimInstance::HammerInRightHand * Palm;
-            const FVector Current = Hammer.TransformPosition(FVector(-.09, .10, 93.54));
-            const FQuat Correction = FQuat::FindBetweenNormals((Current - Palm.GetLocation()).GetSafeNormal(),
-                (Goal - Palm.GetLocation()).GetSafeNormal());
-            const FBone Parent = Pose.GetBoneContainer().GetParentBoneIndex(Right);
-            const FQuat ParentRotation = ComponentTransform(Pose, Parent).GetRotation();
-            Pose[Right].SetRotation((ParentRotation.Inverse() * Correction * Palm.GetRotation()).GetNormalized());
-            FTransform Support = ComponentTransform(Pose, Left);
-            Support.SetLocation(Palm.GetLocation() + Correction.RotateVector(Support.GetLocation() - Palm.GetLocation()));
-            Support.SetRotation((Correction * Support.GetRotation()).GetNormalized());
-            FitSupportPalm(Pose, Left, Support);
         }
         virtual void Evaluate_AnyThread(FPoseContext& Output) override
         {
             FAnimNode_SequenceEvaluator_Standalone::Evaluate_AnyThread(Output);
-            SmoothFrontalHead(Output.Pose, GetExplicitTime());
             if (Spine == INDEX_NONE || FMath::IsNearlyZero(Pitch)) return;
             const FBone Parent = Output.Pose.GetBoneContainer().GetParentBoneIndex(Spine);
             const FQuat ParentRotation = ComponentTransform(Output.Pose, Parent).GetRotation();
@@ -109,8 +82,8 @@ namespace SmithHammerAnimation
         }
     };
 
-    // Each donor already has fitted fingers and a sliding/rolling support palm. During a
-    // crossfade the arm chains alone would move that palm off the interpolated hammer.
+    // Each V21 combo stage already has fitted fingers and two-hand grip. During locomotion or
+    // stage-to-stage crossfades, lock the support palm onto the cylindrical warhammer haft.
     struct FHeldBlend : FAnimNode_TwoWayBlend
     {
         FBone Right{INDEX_NONE}, Left{INDEX_NONE};
@@ -147,7 +120,6 @@ namespace SmithHammerAnimation
             const FTransform From = SupportGrip(Output.Pose), To = SupportGrip(Other.Pose);
             FTransform Grip;
             Grip.Blend(From, To, Weight);
-            // Travel around the cylindrical haft, retaining the donor radius and axial slide.
             const FVector P = From.GetLocation(), Q = To.GetLocation();
             const double Start = FMath::Atan2(P.Y, P.X);
             const double Angle = Start + Weight * FMath::FindDeltaAngleRadians(Start, FMath::Atan2(Q.Y, Q.X));
@@ -166,33 +138,40 @@ namespace SmithHammerAnimation
 struct FSmithHammerAnimProxy : FAnimInstanceProxy
 {
     FAnimNode_SequenceEvaluator_Standalone Ready, Walk;
-    SmithHammerAnimation::FAimedSwing Swing;
-    SmithHammerAnimation::FHeldBlend Locomotion, Action;
+    SmithHammerAnimation::FAimedSwing SwingPrev, SwingCurr;
+    SmithHammerAnimation::FHeldBlend Locomotion, ComboBlend, Action;
     FUnknownTurnPose TurnFeet;
     TWeakObjectPtr<UArtisanDefenseComponent> Defense;
     TOptional<FPSBodyAnimation::FStrideTiming> Stride;
-    float WalkCycles = 0.f, LastSwingStart = 0.f;
+    float WalkCycles = 0.f, LastSwingStart = -1.f, ComboBlendAge = 1.f, PrevClipTime = 0.f;
+    int32 ActiveStage = -1;
+    bool bChainedEntry = false;
 
     explicit FSmithHammerAnimProxy(UAnimInstance* Instance) : FAnimInstanceProxy(Instance)
     {
         Locomotion.A.SetLinkNode(&Ready);
         Locomotion.B.SetLinkNode(&Walk);
+        ComboBlend.A.SetLinkNode(&SwingPrev);
+        ComboBlend.B.SetLinkNode(&SwingCurr);
         Action.A.SetLinkNode(&Locomotion);
-        Action.B.SetLinkNode(&Swing);
+        Action.B.SetLinkNode(&ComboBlend);
         TurnFeet.Source.SetLinkNode(&Action);
         Locomotion.Alpha = Action.Alpha = 0.f;
+        ComboBlend.Alpha = 1.f;
         Ready.SetShouldLoop(true);
         Walk.SetShouldLoop(true);
-        Swing.SetShouldLoop(false);
+        SwingPrev.SetShouldLoop(false);
+        SwingCurr.SetShouldLoop(false);
         Ready.SetTeleportToExplicitTime(true);
         Walk.SetTeleportToExplicitTime(true);
-        Swing.SetTeleportToExplicitTime(true);
+        SwingPrev.SetTeleportToExplicitTime(true);
+        SwingCurr.SetTeleportToExplicitTime(true);
     }
 
     virtual FAnimNode_Base* GetCustomRootNode() override { return &TurnFeet; }
     virtual void GetCustomNodes(TArray<FAnimNode_Base*>& Nodes) override
     {
-        Nodes.Append({&Ready, &Walk, &Swing, &Locomotion, &Action, &TurnFeet});
+        Nodes.Append({&Ready, &Walk, &SwingPrev, &SwingCurr, &ComboBlend, &Locomotion, &Action, &TurnFeet});
     }
 
     virtual void PreUpdate(UAnimInstance* Instance, float DeltaSeconds) override
@@ -204,8 +183,6 @@ struct FSmithHammerAnimProxy : FAnimInstanceProxy
         const auto* Guard = Defense.Get();
         if (!Guard) return;
 
-        // Replication, movement and streaming are sampled on the game thread. The graph
-        // evaluates only sequences and times prepared here, even when it runs in parallel.
         const bool bFirstPose = !Stride.IsSet();
         if (bFirstPose)
         {
@@ -215,7 +192,8 @@ struct FSmithHammerAnimProxy : FAnimInstanceProxy
             if (!Gait || !Idle || !Attack) return;
             Ready.SetSequence(Idle);
             Walk.SetSequence(Gait);
-            Swing.SetSequence(Attack);
+            SwingPrev.SetSequence(Attack);
+            SwingCurr.SetSequence(Attack);
             Stride.Emplace(Gait);
         }
         const float Dt = FMath::Max(DeltaSeconds, 0.f);
@@ -230,10 +208,7 @@ struct FSmithHammerAnimProxy : FAnimInstanceProxy
         const bool bAttack = Guard->State == EArtisanGuardState::Attack;
         if (const auto* Mesh = Instance->GetSkelMeshComponent())
             TurnFeet.Prepare(*Mesh, Speed, true, !bAttack, Dt);
-        // This in-place take has three footfall pairs and a measured 441 cm/s planted toe speed.
         const float SourceSpeed = Stride->Speed(441.f);
-        // At low speed shorten the visible step before slowing its cadence. Distance still
-        // advances the feet, including while braking on the return to the work station.
         const float DesiredStride = FMath::Clamp(Speed / (.68f * SourceSpeed), 0.f, 1.f);
         Locomotion.Alpha = bFirstPose ? DesiredStride : FMath::FInterpConstantTo(Locomotion.Alpha, DesiredStride, Dt, 1.f / .13f);
         const float DistancePerPair = SourceSpeed * Stride->Duration() * FMath::Max(.12f, Locomotion.Alpha);
@@ -244,24 +219,61 @@ struct FSmithHammerAnimProxy : FAnimInstanceProxy
         if (!GS && !Pawn->HasAuthority()) return;
         if (bAttack)
         {
-            LastSwingStart = Guard->StateStartedAt;
-            UAnimSequence* Clip = Guard->bCloseHammer ? Guard->HammerCloseClip.Get() : Guard->Clips.FindRef(EArtisanGuardState::Attack).Get();
-            if (Swing.GetSequence() != Clip) Swing.SetSequence(Clip);
-            Swing.Pitch = Guard->HammerPitch;
-            Swing.bClose = Guard->bCloseHammer;
-            Swing.PitchAxis = SmithHammerTiming::AimAxis(Guard->bCloseHammer).RotateAngleAxis(90.f, FVector::UpVector);
+            const int32 Stage = SmithHammerTiming::SafeStage(int32(Guard->HammerStage));
+            UAnimSequence* NextClip = Guard->HammerComboClips[Stage].Get();
+            if (!NextClip) NextClip = Guard->Clips.FindRef(EArtisanGuardState::Attack).Get();
+            if (NextClip && (!FMath::IsNearlyEqual(LastSwingStart, Guard->StateStartedAt, 1e-3f) || ActiveStage != Stage))
+            {
+                if (Action.Alpha > .25f && SwingCurr.GetSequence() != nullptr)
+                {
+                    SwingPrev.SetSequence(SwingCurr.GetSequence());
+                    PrevClipTime = SwingCurr.GetExplicitTime();
+                    SwingPrev.Pitch = SwingCurr.Pitch;
+                    SwingPrev.PitchAxis = SwingCurr.PitchAxis;
+                    ComboBlendAge = 0.f;
+                    bChainedEntry = true;
+                }
+                else
+                {
+                    SwingPrev.SetSequence(NextClip);
+                    PrevClipTime = 0.f;
+                    ComboBlendAge = 1.f;
+                    bChainedEntry = false;
+                }
+                SwingCurr.SetSequence(NextClip);
+                LastSwingStart = Guard->StateStartedAt;
+                ActiveStage = Stage;
+            }
+            SwingCurr.Pitch = Guard->HammerPitch;
+            SwingCurr.PitchAxis = SmithHammerTiming::AimAxis(Stage).RotateAngleAxis(90.f, FVector::UpVector);
         }
-        if (bAttack || Action.Alpha > 0.f)
+        if ((bAttack || Action.Alpha > 0.f) && SwingCurr.GetSequence())
         {
+            ComboBlendAge = FMath::Min(1.f, ComboBlendAge + Dt / .18f);
+            ComboBlend.Alpha = FMath::SmoothStep(0.f, 1.f, ComboBlendAge);
+            if (SwingPrev.GetSequence() && ComboBlendAge < 1.f)
+            {
+                PrevClipTime = FMath::Min(SwingPrev.GetSequence()->GetPlayLength(), PrevClipTime + Dt * .85f);
+                SwingPrev.SetExplicitTime(PrevClipTime);
+            }
             const float Age = FMath::Max(0.f, float(Now - LastSwingStart));
-            Swing.SetExplicitTime(SmithHammerTiming::SampleClip(Age, Guard->HammerClipContact, Swing.GetSequence()->GetPlayLength()));
+            const float MaxLen = SwingCurr.GetSequence()->GetPlayLength();
+            SwingCurr.SetExplicitTime(FMath::Clamp(SmithHammerTiming::SampleClip(Age), 0.f, MaxLen));
             if (bAttack)
             {
-                const float Entry = FMath::SmoothStep(0.f, .10f, Age);
-                const float Recovery = FMath::SmoothStep(0.f, .12f, SmithHammerTiming::End - Age);
+                const float Entry = bChainedEntry ? 1.f : FMath::SmoothStep(0.f, .10f, Age);
+                const float Recovery = FMath::SmoothStep(0.f, .14f, SmithHammerTiming::End - Age);
                 Action.Alpha = Entry * Recovery;
             }
-            else Action.Alpha = FMath::FInterpConstantTo(Action.Alpha, 0.f, Dt, 1.f / .10f);
+            else
+            {
+                Action.Alpha = FMath::FInterpConstantTo(Action.Alpha, 0.f, Dt, 1.f / .12f);
+                if (Action.Alpha <= 0.f)
+                {
+                    bChainedEntry = false;
+                    ActiveStage = -1;
+                }
+            }
         }
     }
 };

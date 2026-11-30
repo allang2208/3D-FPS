@@ -798,7 +798,10 @@ void UFPSPlayerBodyComponent::ApplyOutfit(const TArray<FFPSBodyOutfitSlot>& Outf
         {
             auto* Part=NewObject<USkeletalMeshComponent>(GetOwner(),NAME_None,RF_Transient);
             GetOwner()->AddInstanceComponent(Part);Part->SetSkeletalMeshAsset(Asset);Part->SetupAttachment(Body);
+            Part->SetReceivesDecals(false);
+            Part->bAffectDynamicIndirectLighting=false;Part->bAffectDistanceFieldLighting=false;
             FPSBodyEquipment::WorldVisibility(Part);Part->RegisterComponent();Part->SetLeaderPoseComponent(Body);
+            Part->SetComponentTickEnabled(false);
             OutfitMeshes.Add(Part);
             bHasSkeletalOutfit=true;
             if((*Settings)->HasTypedField<EJson::Object>(TEXT("backpack_motion"))&&GetNetMode()!=NM_DedicatedServer)
@@ -827,7 +830,10 @@ void UFPSPlayerBodyComponent::ApplyOutfit(const TArray<FFPSBodyOutfitSlot>& Outf
                             auto* Rigid=NewObject<UStaticMeshComponent>(GetOwner(),NAME_None,RF_Transient);
                             GetOwner()->AddInstanceComponent(Rigid);Rigid->SetStaticMesh(RigidAsset);
                             Rigid->SetupAttachment(Body,TEXT("spine_03"));
+                            Rigid->SetReceivesDecals(false);
+                            Rigid->bAffectDynamicIndirectLighting=false;Rigid->bAffectDistanceFieldLighting=false;
                             FPSBodyEquipment::WorldVisibility(Rigid);Rigid->RegisterComponent();
+                            Rigid->SetComponentTickEnabled(false);
                             OutfitStaticMeshes.Add(Rigid);
                             BackpackMotion->AttachRigidBody(Rigid,FTransform(Rotation,Location));
                         }
@@ -848,7 +854,10 @@ void UFPSPlayerBodyComponent::ApplyOutfit(const TArray<FFPSBodyOutfitSlot>& Outf
             const FVector R=FPSBodyEquipment::JsonVector(*Settings,TEXT("attach_rotation"),FVector::ZeroVector);
             const FVector S=FPSBodyEquipment::JsonVector(*Settings,TEXT("attach_scale"),FVector::OneVector);
             Part->SetRelativeTransform(FTransform(FRotator(R.X,R.Y,R.Z).Quaternion(),L,S));
+            Part->SetReceivesDecals(false);
+            Part->bAffectDynamicIndirectLighting=false;Part->bAffectDistanceFieldLighting=false;
             FPSBodyEquipment::WorldVisibility(Part);Part->RegisterComponent();
+            Part->SetComponentTickEnabled(false);
             OutfitStaticMeshes.Add(Part);
         }
         const TArray<TSharedPtr<FJsonValue>>* Hidden=nullptr;

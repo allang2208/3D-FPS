@@ -46,11 +46,11 @@ namespace ArtisanPatrol
         const auto* Capsule = Cast<UCapsuleComponent>(Actor.GetRootComponent());
         return FVector(0, 0, Capsule ? Capsule->GetScaledCapsuleHalfHeight() : 91.f);
     }
-    float AimHammerPitch(const AActor& Guard, const AActor& Target, bool bClose)
+    float AimHammerPitch(const AActor& Guard, const AActor& Target, int32 Stage)
     {
         const auto* Root = Cast<UPrimitiveComponent>(Target.GetRootComponent());
         if (!Root) return 0.f;
-        const auto& Contact = SmithHammerTiming::HeadKeys(bClose)[3];
+        const auto& Contact = SmithHammerTiming::HeadKeys(Stage)[4];
         const float Scale = FMath::Max(.01f, float(FMath::Abs(Guard.GetActorScale3D().Z)));
         const double Feet = Guard.GetActorLocation().Z - GroundOffset(Guard).Z;
         const double Mid = (Root->Bounds.Origin.Z - Feet) / Scale;
@@ -58,7 +58,7 @@ namespace ArtisanPatrol
         const double Band = Half - FMath::Min(16., .2 * Half);
         const double Height = FMath::Clamp(Contact.Head.Z, Mid - Band, Mid + Band);
         const FVector Arm = Contact.Head - Contact.Spine;
-        const FVector Forward = FVector::CrossProduct(SmithHammerTiming::AimAxis(bClose), FVector::UpVector);
+        const FVector Forward = FVector::CrossProduct(SmithHammerTiming::AimAxis(Stage), FVector::UpVector);
         const double Reach = FVector::DotProduct(Arm, Forward);
         const double Span = FMath::Sqrt(Reach * Reach + Arm.Z * Arm.Z);
         const double Tilt = FMath::Atan2(Arm.Z, Reach) - FMath::Asin(FMath::Clamp((Height - Contact.Spine.Z) / Span, -1., 1.));
@@ -181,7 +181,7 @@ void UArtisanDefenseComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProper
     DOREPLIFETIME(UArtisanDefenseComponent, State);
     DOREPLIFETIME(UArtisanDefenseComponent, StateStartedAt);
     DOREPLIFETIME(UArtisanDefenseComponent, HammerPitch);
-    DOREPLIFETIME(UArtisanDefenseComponent, bCloseHammer);
+    DOREPLIFETIME(UArtisanDefenseComponent, HammerStage);
 }
 
 void UArtisanDefenseComponent::SetDowned(bool bDowned)
@@ -206,6 +206,7 @@ void UArtisanDefenseComponent::SetDowned(bool bDowned)
 void UArtisanDefenseComponent::ChangeState(EArtisanGuardState NewState)
 {
     if (State == NewState) return;
+    if (NewState != EArtisanGuardState::Attack) HammerStage = 0;
     const bool bSmith = !IsBow();
     if (bSmith && NewState == EArtisanGuardState::Approach)
     {
@@ -404,26 +405,24 @@ void UArtisanDefenseComponent::StepGuard(float Dt, double Now)
     if (bInReach && bSees && (!bClosing || ArtisanPatrol::InWeaponReach(false, *GetOwner(), *Other, ArtisanPatrol::SmithReachInset)))
     {
         ClearRoute();
-        const float Scale = FMath::Abs(GetOwner()->GetActorScale3D().X);
-        const bool bUseClose = !bBow && Distance - ArtisanPatrol::Radius(*Other) <= (bCloseHammer ? 82.f : 76.f) * Scale;
-        const FVector Stance = (LastSeen - Here).RotateAngleAxis(bUseClose ? SmithHammerTiming::CloseStanceYaw : 0.f, FVector::UpVector);
+        const FVector Stance = (LastSeen - Here).RotateAngleAxis(!bBow ? SmithHammerTiming::StanceYaw(0) : 0.f, FVector::UpVector);
         TurnToward(Stance, Dt);
         ChangeState(EArtisanGuardState::Ready);
         const double Facing = FVector::DotProduct(GetOwner()->GetActorForwardVector(), Stance.GetSafeNormal2D());
         const bool bFeetSet = bBow || GetOwner()->GetVelocity().SizeSquared2D() < FMath::Square(26.f);
         if (bFeetSet && Now >= NextAttack && (Facing >= (bBow ? .9 : .992) || Distance < 10.))
         {
-            AttackStarted = Now;
-            if (!bBow)
+            if (bBow)
             {
-                bCloseHammer = bUseClose;
-                HammerPitch = ArtisanPatrol::AimHammerPitch(*GetOwner(), *Other, bUseClose);
-                HammerTraceTime = SmithHammerTiming::FirstHeadTime;
+                AttackStarted = Now;
+                NextAttack = Now + 2.45;
+                bStruck = false;
+                ChangeState(EArtisanGuardState::Attack);
             }
-            NextAttack = Now + (bBow ? 2.45 : SmithHammerTiming::AttackInterval);
-            bPlayedHammerSwing = false;
-            bStruck = false;
-            ChangeState(EArtisanGuardState::Attack);
+            else
+            {
+                StartHammerStage(0, Other, Now);
+            }
         }
         return;
     }
@@ -445,11 +444,27 @@ void UArtisanDefenseComponent::TurnToward(const FVector& Direction, float Dt)
     float Speed = 360.f;
     if (!IsBow())
     {
-        const float Limit = State == EArtisanGuardState::Attack ? 115.f : State == EArtisanGuardState::Returning ? 205.f : 260.f;
+        const float Limit = State == EArtisanGuardState::Attack ? 155.f : State == EArtisanGuardState::Returning ? 205.f : 260.f;
         Speed = FMath::Clamp(FMath::Abs(FMath::FindDeltaAngleDegrees(Current, Target)) * 7.f, 20.f, Limit);
     }
     const float Next = FMath::FixedTurn(Current, Target, Speed * Dt);
     GetOwner()->SetActorRotation(FRotator(0.f, Next, 0.f));
+}
+
+void UArtisanDefenseComponent::StartHammerStage(uint8 Stage, AActor* Target, double Now)
+{
+    if (auto* Character = Cast<ACharacter>(GetOwner()))
+        Character->ConsumeMovementInputVector();
+    HammerStage = uint8(SmithHammerTiming::SafeStage(int32(Stage)));
+    HammerPitch = Target ? ArtisanPatrol::AimHammerPitch(*GetOwner(), *Target, int32(HammerStage)) : 0.f;
+    HammerTraceTime = SmithHammerTiming::FirstHeadTime;
+    AttackStarted = Now;
+    StateStartedAt = float(Now);
+    bPlayedHammerSwing = false;
+    bStruck = false;
+    State = EArtisanGuardState::Attack;
+    OnRep_State();
+    GetOwner()->ForceNetUpdate();
 }
 
 void UArtisanDefenseComponent::StepHammerSwing(AActor* Target, float Dt, double Now)
@@ -461,7 +476,7 @@ void UArtisanDefenseComponent::StepHammerSwing(AActor* Target, float Dt, double 
         && FVector::DistSquared2D(Station, Here) <= FMath::Square(ArtisanPatrol::SmithLeash);
     if (bTrackTarget && Age < SmithHammerTiming::Swing)
         TurnToward((Target->GetActorLocation() - Here).RotateAngleAxis(
-            bCloseHammer ? SmithHammerTiming::CloseStanceYaw : 0.f, FVector::UpVector), Dt);
+            SmithHammerTiming::StanceYaw(int32(HammerStage)), FVector::UpVector), Dt);
     if (!bPlayedHammerSwing && Age >= SmithHammerTiming::Swing)
     {
         bPlayedHammerSwing = true;
@@ -470,18 +485,29 @@ void UArtisanDefenseComponent::StepHammerSwing(AActor* Target, float Dt, double 
     }
     if (!bStruck && HammerTraceTime < SmithHammerTiming::LastHeadTime)
     {
-        const float Time = FMath::Min(SmithHammerTiming::LastHeadTime, SmithHammerTiming::SampleClip(
-            float(Age), SmithHammerTiming::AuthoredContact, SmithHammerTiming::ClipLengthSeconds(bCloseHammer)));
+        const float Time = FMath::Min(SmithHammerTiming::LastHeadTime, SmithHammerTiming::SampleClip(float(Age)));
         if (Time > HammerTraceTime)
         {
             bStruck = SweepHammer(HammerTraceTime, Time);
             HammerTraceTime = Time;
         }
     }
-    // A killing blow or a missed target still carries the head past contact.
-    // Re-enter the existing search/watch path only when the swing is over.
+    // Seamless 3-hit combo chain (Slash1 -> Slash2 -> Slash3) when the enemy remains alive and within combo reach.
+    if (HammerStage + 1 < SmithHammerTiming::ComboCount && Age >= SmithHammerTiming::ChainAge(int32(HammerStage)))
+    {
+        if (bTrackTarget && CanSee(Target) && ArtisanPatrol::InWeaponReach(false, *GetOwner(), *Target, -14.f))
+        {
+            LastSeen = Target->GetActorLocation();
+            LastSeenAt = Now;
+            StartHammerStage(HammerStage + 1, Target, Now);
+            return;
+        }
+    }
+    // Unchained cuts and the 3rd-hit finisher carry smoothly through their V21 settle back to Idle before exiting.
     if (Age >= SmithHammerTiming::End)
     {
+        HammerStage = 0;
+        NextAttack = Now + SmithHammerTiming::PostComboCooldown;
         if (bTrackTarget && UFPSMeleeLightningComponent::IsEnemy(Target, GetOwner()))
             ChangeState(EArtisanGuardState::Ready);
         else
@@ -522,8 +548,8 @@ bool UArtisanDefenseComponent::SweepHammer(float FromTime, float ToTime)
     const AActor* Guard = GetOwner();
     FTransform Frame = Guard->GetActorTransform();
     Frame.AddToTranslation(-ArtisanPatrol::GroundOffset(*Guard));
-    const FQuat Tilt(AimAxis(bCloseHammer), FMath::DegreesToRadians(HammerPitch));
-    const auto Keys = HeadKeys(bCloseHammer);
+    const FQuat Tilt(AimAxis(int32(HammerStage)), FMath::DegreesToRadians(HammerPitch));
+    const auto Keys = HeadKeys(int32(HammerStage));
     auto Head = [&](const FHeadKey& Key)
     {
         return Frame.TransformPosition(Key.Spine + Tilt.RotateVector(Key.Head - Key.Spine));
@@ -532,7 +558,7 @@ bool UArtisanDefenseComponent::SweepHammer(float FromTime, float ToTime)
     const FCollisionQueryParams Query(SCENE_QUERY_STAT(SmithHammerContact), false, Guard);
     for (int32 I = 0; I + 1 < Keys.Num(); ++I)
     {
-        const float KeyStart = (10 + I) / 60.f, KeyEnd = (11 + I) / 60.f;
+        const float KeyStart = FirstHeadTime + I * HeadKeyStep, KeyEnd = KeyStart + HeadKeyStep;
         if (KeyStart >= ToTime || KeyEnd <= FromTime) continue;
         const FVector A = Head(Keys[I]), B = Head(Keys[I + 1]);
         const FVector From = FMath::Lerp(A, B, FMath::Max(0.f, (FromTime - KeyStart) / (KeyEnd - KeyStart)));
@@ -548,7 +574,8 @@ bool UArtisanDefenseComponent::SweepHammer(float FromTime, float ToTime)
                 && Cover.GetActor() != Hit.GetActor()) return true;
             const MonsterToughness::FScopedForm Form(EMonsterAttackForm::Blunt);
             const auto* Pawn = Cast<APawn>(Guard);
-            const float Damage = UGameplayStatics::ApplyPointDamage(Hit.GetActor(), AttackDamage, (B - A).GetSafeNormal(),
+            const float StageDamage = AttackDamage * DamageMultiplier(int32(HammerStage));
+            const float Damage = UGameplayStatics::ApplyPointDamage(Hit.GetActor(), StageDamage, (B - A).GetSafeNormal(),
                 Hit, Pawn ? Pawn->GetController() : nullptr, GetOwner(), UBluntToughnessDamage::StaticClass());
             if (Damage > 0.f) MulticastHammerSound(true, Hit.ImpactPoint);
         }

@@ -16,8 +16,10 @@ if(-not $ResumeSave){
     & python (Join-Path $fitProject 'Tools/BackpackFit/classify_cargo.py')
     if($LASTEXITCODE -ne 0){throw 'Backpack cargo/strap separation stopped'}
     foreach($fitScript in @('surfaces','sample_shells')){
-        & $fitBlender -b -t 6 --python-exit-code 1 --python (Join-Path $fitProject ('Tools/BackpackFit/'+$fitScript+'.py')) *> (Join-Path $fitRoot ($fitScript+'.log'))
-        if($LASTEXITCODE -ne 0){throw ('Backpack authoring stopped: '+$fitScript)}
+        $prevEAP=$ErrorActionPreference;$ErrorActionPreference='Continue'
+        & $fitBlender -b --factory-startup -t 6 --python-exit-code 1 --python (Join-Path $fitProject ('Tools/BackpackFit/'+$fitScript+'.py')) > (Join-Path $fitRoot ($fitScript+'.log')) 2>&1
+        $fitCode=$LASTEXITCODE;$ErrorActionPreference=$prevEAP
+        if($fitCode -ne 0){throw ('Backpack authoring stopped: '+$fitScript)}
     }
     & python (Join-Path $fitProject 'Tools/BackpackFit/author_contact.py') *> (Join-Path $fitRoot 'author.log')
     if($LASTEXITCODE -ne 0){throw 'Backpack contact authoring stopped'}

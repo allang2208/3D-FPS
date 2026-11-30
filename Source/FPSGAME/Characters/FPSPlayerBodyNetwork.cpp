@@ -44,7 +44,9 @@ bool IsTransition(const FFPSBodyState& A,const FFPSBodyState& B)
         ||(A.BowClip==TEXT("QuickCombat")&&B.BowClip==A.BowClip
             &&FMath::IsNearlyZero(A.BowClipRate)!=FMath::IsNearlyZero(B.BowClipRate))
         ||(FPSBodyKukriMotion::HasExecutorClock(A)&&FPSBodyKukriMotion::HasExecutorClock(B)
-            &&FMath::IsNearlyZero(A.ActionProgressRate)!=FMath::IsNearlyZero(B.ActionProgressRate))
+            &&(FMath::IsNearlyZero(A.ActionProgressRate)!=FMath::IsNearlyZero(B.ActionProgressRate)
+                ||((A.ActionVariant==TEXT("FalconRelease")||A.ActionVariant==TEXT("FalconDualRelease"))
+                    &&A.ActionVariant==B.ActionVariant&&!FMath::IsNearlyEqual(A.ActionProgressRate,B.ActionProgressRate,.02f))))
         ||(FPSBodyHighlandMotion::IsSweep(A.ActionVariant)&&FPSBodyHighlandMotion::IsSweep(B.ActionVariant)
             &&FMath::IsNearlyZero(A.ActionProgressRate)!=FMath::IsNearlyZero(B.ActionProgressRate))
         ||(ChainSlashMotion::IsVariant(A.ActionVariant)&&A.ActionVariant==B.ActionVariant
@@ -130,10 +132,17 @@ void UFPSPlayerBodyComponent::SendBodyPresentation(float Delta)
             ||DisplayState.Family==TEXT("Bow")||Now-DisplayState.LastShotAt<.15f;
         // Melee downswings now last ~0.15 s: sample the release and contact
         // densely so other players see the arc and impact, not two endpoints.
+        // DualAttack/DualAttack2 swing the left blade near ReleaseFraction (~0.47-0.50 s later),
+        // and FalconRelease/FalconDualRelease execute a second pull cut ending at ReleaseFraction.
+        const bool PrimaryCut=DisplayState.ActionProgress>=DisplayState.ContactFraction-.09f
+            &&DisplayState.ActionProgress<=DisplayState.ContactFraction+.04f;
+        const bool SecondaryCut=(DisplayState.ActionVariant==TEXT("DualAttack")||DisplayState.ActionVariant==TEXT("DualAttack2")
+            ||DisplayState.ActionVariant==TEXT("FalconRelease")||DisplayState.ActionVariant==TEXT("FalconDualRelease"))
+            &&DisplayState.ActionProgress>=DisplayState.ReleaseFraction-.13f
+            &&DisplayState.ActionProgress<=DisplayState.ReleaseFraction+.03f;
         const bool MeleeRelease=(DisplayState.Action==EFPSBodyAction::Strike||DisplayState.Action==EFPSBodyAction::HeavyStrike||
             (DisplayState.Family==TEXT("Kukri")&&DisplayState.Action==EFPSBodyAction::Thrust))
-            &&DisplayState.bHasActionProgress&&DisplayState.ActionProgress>=DisplayState.ContactFraction-.09f
-            &&DisplayState.ActionProgress<=DisplayState.ContactFraction+.04f;
+            &&DisplayState.bHasActionProgress&&(PrimaryCut||SecondaryCut);
         PresentationSendCountdown=MeleeRelease?.016f:Active?.04f:.08f;
     }
     if(GetOwner()->HasAuthority()&&(Edge||Shot||(Continuous&&PresentationSendCountdown<=0.f)))

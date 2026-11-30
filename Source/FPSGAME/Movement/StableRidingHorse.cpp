@@ -24,6 +24,9 @@
 #include "GameFramework/PlayerController.h"
 #include "TimerManager.h"
 #include "Net/UnrealNetwork.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundAttenuation.h"
+#include "Sound/SoundWave.h"
 #include "UObject/ConstructorHelpers.h"
 
 namespace StableGround
@@ -42,8 +45,8 @@ namespace StableJump
 {
     // The highest stable hinge pier tops out at 172 cm. Height is the rise
     // of the capsule bottom above its own takeoff floor.
-    constexpr float GatherSeconds=.20f, LandSeconds=.30f;
-    constexpr float PushFrame=9.f, ApexFrame=18.f, ContactFrame=30.f, LastFrame=45.f;
+    constexpr float GatherSeconds=.18f, DynamicLandSeconds=.16f, StationaryLandSeconds=.28f;
+    constexpr float PushFrame=8.f, ApexFrame=19.f, ContactFrame=30.f, DynamicEndFrame=37.f, LastFrame=45.f;
 }
 
 AStableRidingHorse::AStableRidingHorse(const FObjectInitializer& ObjectInitializer)
@@ -140,7 +143,7 @@ AStableRidingHorse::AStableRidingHorse(const FObjectInitializer& ObjectInitializ
     Move->MaxStepHeight=40.f;
     Move->SetWalkableFloorAngle(StableGround::WalkAngle);
     Move->GetNavAgentPropertiesRef().AgentStepHeight=Move->MaxStepHeight;
-    Move->GravityScale=1.55f;
+    Move->GravityScale=1.82f;
     Move->bEnablePhysicsInteraction=false;
     static ConstructorHelpers::FObjectFinder<UAnimSequence> Hurdle(
         TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Animations/A_Warhorse_HurdleJump.A_Warhorse_HurdleJump"));
@@ -277,7 +280,7 @@ void AStableRidingHorse::OnRep_Rider(AFPSGAMECharacter* PreviousRider)
         if(IsValid(RecentlyClearedRider.Get()) && RecentlyClearedRider.Get()!=PreviousRider)
             SetIgnore(RecentlyClearedRider.Get(),false);
         RecentlyClearedRider=PreviousRider;
-        RecentlyClearedUntil=(GetWorld()?GetWorld()->GetTimeSeconds():0.)+0.65;
+        RecentlyClearedUntil=(GetWorld()?GetWorld()->GetTimeSeconds():0.)+2.85;
         SetIgnore(PreviousRider,true);
     }
     else
@@ -353,8 +356,114 @@ void AStableRidingHorse::OnRep_RiddenCanter()
 void AStableRidingHorse::Halt()
 {
     Drive(0,0,false);
+    SmoothedSteering=0.f;
     ConsumeMovementInputVector();
     GetCharacterMovement()->StopMovementImmediately();
+}
+float AStableRidingHorse::GetRearProgress() const
+{
+    if(!IsRetreating() || RetreatStartedAt<0.)return 0.f;
+    const float RearTime=RearAnimation?FMath::Max(RearAnimation->GetPlayLength(),.1f):1.4f;
+    return FMath::Clamp(float(JumpClock()-RetreatStartedAt)/RearTime,0.f,1.f);
+}
+void AStableRidingHorse::UpdateSecondaryMotionTelemetry(float Delta)
+{
+    const float CurYaw=GetActorRotation().Yaw;
+    const FVector Fwd=GetActorForwardVector().GetSafeNormal2D();
+    const float SignedSpeed=float(FVector::DotProduct(GetVelocity(),Fwd));
+    if(!bHasMotionHistory || Delta<=SMALL_NUMBER || Delta>.25f)
+    {
+        bHasMotionHistory=true;
+        LastMotionYaw=CurYaw;
+        LastSignedFwdSpeed=SignedSpeed;
+        return;
+    }
+    const float RawYawRate=FMath::Clamp(FMath::FindDeltaAngleDegrees(LastMotionYaw,CurYaw)/Delta,-180.f,180.f);
+    const float RawAccel=FMath::Clamp((SignedSpeed-LastSignedFwdSpeed)/Delta,-2400.f,1900.f);
+    LastMotionYaw=CurYaw;
+    LastSignedFwdSpeed=SignedSpeed;
+    SmoothedTurnRate=FMath::Lerp(SmoothedTurnRate,RawYawRate,1.f-FMath::Exp(-14.f*Delta));
+    SmoothedForwardAccel=FMath::Lerp(SmoothedForwardAccel,RawAccel,1.f-FMath::Exp(-9.5f*Delta));
+}
+float AStableRidingHorse::GetJumpPoseAlpha(float* OutLandingImpact,float* OutPitchPhase) const
+{
+    if(OutLandingImpact)*OutLandingImpact=0.f;
+    if(OutPitchPhase)*OutPitchPhase=0.f;
+    if(!InJump())return 0.f;
+    const float Age=FMath::Max(0.f,float(JumpClock()-JumpState.Since));
+    switch(JumpState.Phase)
+    {
+    case EStableJumpPhase::Gathering:
+    {
+        const float U=FMath::Clamp(Age/StableJump::GatherSeconds,0.f,1.f);
+        if(OutPitchPhase)*OutPitchPhase=.45f*FMath::SmoothStep(0.f,1.f,U);
+        return .58f*FMath::SmoothStep(0.f,1.f,U);
+    }
+    case EStableJumpPhase::Airborne:
+    {
+        const float Half=Age/FMath::Max(JumpState.TimeToApex,.05f);
+        const float Rise=Half<1.f ? FMath::Lerp(.58f,1.f,FMath::SmoothStep(0.f,.85f,Half))
+            : (1.f-FMath::SmoothStep(1.10f,1.95f,Half));
+        if(OutPitchPhase)
+            *OutPitchPhase=Half<1.f ? FMath::Sin(PI*FMath::Clamp(Half,0.f,1.f))
+                : -.82f*FMath::Sin(PI*FMath::Clamp(Half-1.f,0.f,1.f));
+        return FMath::Clamp(Rise,0.f,1.f);
+    }
+    case EStableJumpPhase::Landing:
+    {
+        const float Dur=JumpState.bMovingLanding?StableJump::DynamicLandSeconds:StableJump::StationaryLandSeconds;
+        const float U=FMath::Clamp(Age/FMath::Max(Dur,.05f),0.f,1.f);
+        const float Shock=FMath::SmoothStep(0.f,.32f,U)*(1.f-FMath::SmoothStep(.35f,1.f,U));
+        if(OutLandingImpact)*OutLandingImpact=Shock;
+        return 0.f;
+    }
+    default:
+        return 0.f;
+    }
+}
+void AStableRidingHorse::PlayJumpHoofBurst(bool bLanding)
+{
+    if(GetNetMode()==NM_DedicatedServer || !GetWorld() || !GetMesh())return;
+    if(JumpHoofWaves.IsEmpty())
+    {
+        for(int32 I=1;I<=4;++I)
+        {
+            const FString Path=FString::Printf(
+                TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Audio/SW_Hoof_Canter_%02d.SW_Hoof_Canter_%02d"),I,I);
+            if(auto* Wave=LoadObject<USoundWave>(nullptr,*Path))JumpHoofWaves.Add(Wave);
+        }
+        JumpHoofAttenuation=LoadObject<USoundAttenuation>(nullptr,
+            TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Audio/ATT_StableHoof_Canter.ATT_StableHoof_Canter"));
+    }
+    if(JumpHoofWaves.IsEmpty())return;
+    auto PlayAtHoof=[this](FName HoofBone,float Gain,float PitchMin,float PitchMax)
+    {
+        if(JumpHoofWaves.IsEmpty() || !GetMesh())return;
+        const int32 Count=JumpHoofWaves.Num();
+        int32 Index=FMath::RandRange(0,Count-1);
+        if(Count>1 && Index==LastHoofVariation)Index=(Index+1)%Count;
+        LastHoofVariation=Index;
+        if(USoundWave* Wave=JumpHoofWaves[Index])
+            UGameplayStatics::PlaySoundAtLocation(this,Wave,GetMesh()->GetSocketLocation(HoofBone),
+                FRotator::ZeroRotator,Gain,FMath::FRandRange(PitchMin,PitchMax),0.f,JumpHoofAttenuation.Get(),nullptr,this);
+    };
+    GetWorldTimerManager().ClearTimer(SecondHoofAudioTimer);
+    if(!bLanding)
+    {
+        PlayAtHoof(TEXT("toe_R"),.88f,.96f,1.03f);
+        GetWorldTimerManager().SetTimer(SecondHoofAudioTimer,FTimerDelegate::CreateWeakLambda(this,[PlayAtHoof]()
+        {
+            PlayAtHoof(TEXT("toe_L"),.96f,.95f,1.02f);
+        }),.045f,false);
+    }
+    else
+    {
+        PlayAtHoof(TEXT("finger_R"),1.05f,.92f,.99f);
+        GetWorldTimerManager().SetTimer(SecondHoofAudioTimer,FTimerDelegate::CreateWeakLambda(this,[PlayAtHoof]()
+        {
+            PlayAtHoof(TEXT("finger_L"),1.00f,.93f,1.00f);
+        }),.055f,false);
+    }
 }
 double AStableRidingHorse::JumpClock() const
 {
@@ -381,6 +490,16 @@ void AStableRidingHorse::AdvanceJump(float Delta)
     const double Age=JumpClock()-JumpState.Since;
     if(JumpState.Phase==EStableJumpPhase::Gathering)
     {
+        if(Throttle>0.f && Move->IsMovingOnGround())
+        {
+            const FVector Forward=GetActorForwardVector().GetSafeNormal2D();
+            const float FwdSpeed=float(FVector::DotProduct(Move->Velocity,Forward));
+            if(FwdSpeed<520.f)
+            {
+                const FVector Boost=Forward*FMath::Min(520.f-FwdSpeed,1850.f*Delta);
+                if(ClearBody((Move->Velocity+Boost)*Delta,GetActorRotation()))Move->Velocity+=Boost;
+            }
+        }
         if(Age<StableJump::GatherSeconds)return;
         const float Gravity=-Move->GetGravityZ();
         if(!Rider||bExhausted||IsRetreating()||!Move->IsMovingOnGround()||Gravity<=0.f||
@@ -389,16 +508,23 @@ void AStableRidingHorse::AdvanceJump(float Delta)
             SetJumpPhase(EStableJumpPhase::Grounded);
             return;
         }
-        const float JumpHeight=Traits.JumpRise()*(1.f+TackBonuses().JumpBonus);
+        const FVector Forward=GetActorForwardVector().GetSafeNormal2D();
+        FVector Launch=FVector::VectorPlaneProject(Move->Velocity,FVector::UpVector);
+        const bool bStationaryHop=(Throttle<=.05f && Launch.SizeSquared2D()<FMath::Square(85.f));
+        const float BaseJumpHeight=Traits.JumpRise()*(1.f+TackBonuses().JumpBonus);
+        const float JumpHeight=BaseJumpHeight*(bStationaryHop?.68f:1.f);
         const float Lift=FMath::Sqrt(2.f*Gravity*JumpHeight);
         JumpState.TimeToApex=Lift/Gravity;
-        FVector Launch=FVector::VectorPlaneProject(Move->Velocity,FVector::UpVector);
+        JumpState.bMovingLanding=!bStationaryHop;
         if(Throttle>0.f)
         {
-            // A walking approach needs a forward push to carry the entire horse
-            // across a rail. A cantering horse carries its existing momentum.
-            const FVector Forward=GetActorForwardVector().GetSafeNormal2D();
-            Launch+=Forward*FMath::Max(0.,500.-FVector::DotProduct(Launch,Forward));
+            // A walking approach carries smoothly across a rail; a cantering horse keeps its momentum.
+            Launch+=Forward*FMath::Max(0.,520.-FVector::DotProduct(Launch,Forward));
+        }
+        else if(bStationaryHop && ClearBody(Forward*78.f+FVector::UpVector*36.f,GetActorRotation()))
+        {
+            // Give a standstill jump a natural forward equine hop instead of hovering vertically in place.
+            Launch=Forward*185.f;
         }
         Move->SetMovementMode(MOVE_Falling);
         Move->Velocity=Launch+FVector::UpVector*Lift;
@@ -419,17 +545,24 @@ void AStableRidingHorse::AdvanceJump(float Delta)
         if(!Across.IsNearlyZero()&&!ClearBody(Across+Rise,Facing))
             Move->Velocity.X=Move->Velocity.Y=0.;
     }
-    else if(JumpState.Phase==EStableJumpPhase::Landing&&Age>=StableJump::LandSeconds)
+    else if(JumpState.Phase==EStableJumpPhase::Landing)
     {
-        SetJumpPhase(EStableJumpPhase::Grounded);
-        if(!Rider&&!Leader)Move->DisableMovement();
+        const float LandDur=JumpState.bMovingLanding?StableJump::DynamicLandSeconds:StableJump::StationaryLandSeconds;
+        if(Age>=LandDur)
+        {
+            SetJumpPhase(EStableJumpPhase::Grounded);
+            if(!Rider&&!Leader)Move->DisableMovement();
+        }
     }
 }
 void AStableRidingHorse::Landed(const FHitResult& Hit)
 {
     Super::Landed(Hit);
     if(HasAuthority()&&JumpState.Phase==EStableJumpPhase::Airborne)
+    {
+        JumpState.bMovingLanding=(GetVelocity().SizeSquared2D()>FMath::Square(85.f)) || !FMath::IsNearlyZero(Throttle,.05f);
         SetJumpPhase(EStableJumpPhase::Landing);
+    }
 }
 void AStableRidingHorse::PoseJump()
 {
@@ -446,18 +579,22 @@ void AStableRidingHorse::PoseJump()
     switch(JumpState.Phase)
     {
     case EStableJumpPhase::Gathering:
-        Frame=StableJump::PushFrame*FMath::Min(Age/StableJump::GatherSeconds,1.f);
+        Frame=StableJump::PushFrame*FMath::SmoothStep(0.f,1.f,FMath::Min(Age/StableJump::GatherSeconds,1.f));
         break;
     case EStableJumpPhase::Airborne:
     {
         const float Half=Age/FMath::Max(JumpState.TimeToApex,.01f);
         Frame=Half<1.f?FMath::Lerp(StableJump::PushFrame,StableJump::ApexFrame,Half):
-            FMath::Lerp(StableJump::ApexFrame,StableJump::ContactFrame-1.f,FMath::Min(Half-1.f,1.f));
+            FMath::Lerp(StableJump::ApexFrame,StableJump::ContactFrame-.5f,FMath::Min(Half-1.f,1.f));
         break;
     }
     case EStableJumpPhase::Landing:
-        Frame=FMath::Lerp(StableJump::ContactFrame,StableJump::LastFrame,FMath::Min(Age/StableJump::LandSeconds,1.f));
+    {
+        const float LandDur=JumpState.bMovingLanding?StableJump::DynamicLandSeconds:StableJump::StationaryLandSeconds;
+        const float EndFrame=JumpState.bMovingLanding?StableJump::DynamicEndFrame:StableJump::LastFrame;
+        Frame=FMath::Lerp(StableJump::ContactFrame,EndFrame,FMath::Min(Age/LandDur,1.f));
         break;
+    }
     default: break;
     }
     Skin->SetPosition(JumpAnimation->GetPlayLength()*Frame/StableJump::LastFrame,false);
@@ -495,6 +632,7 @@ void AStableRidingHorse::Tick(float Delta)
     {
         UpdateHorseRayTracingVisibility(false);
         TickShowcase(Delta);
+        UpdateSecondaryMotionTelemetry(Delta);
         if(Mane)Mane->UpdateMotion(Delta);
         return;
     }
@@ -504,9 +642,10 @@ void AStableRidingHorse::Tick(float Delta)
     if(IsRetreating())
     {
         TickRetreat(Delta);
+        UpdateSecondaryMotionTelemetry(Delta);
         return;
     }
-    if(VisitState!=EStableHorseVisit::Present){TickVisit(Delta);return;}
+    if(VisitState!=EStableHorseVisit::Present){TickVisit(Delta);UpdateSecondaryMotionTelemetry(Delta);return;}
     const float PriorYaw=GetActorRotation().Yaw;
     if(HasAuthority())
     {
@@ -548,10 +687,11 @@ void AStableRidingHorse::Tick(float Delta)
         const float BaseSpeed=Throttle<0.f?125.f:(bRiddenCanter?1160.f:220.f);
         const float AffixSpeed=AffixBonuses.BaseMoveMultiplier*(bRiddenCanter?AffixBonuses.CanterSpeedMultiplier:1.f);
         Move->MaxWalkSpeed=BaseSpeed*Traits.SpeedScale()*AffixSpeed*(1.f+Tack.SpeedBonus)*MovementScale;
-        if(!FMath::IsNearlyZero(Steering))
+        SmoothedSteering=FMath::Lerp(SmoothedSteering,Steering,1.f-FMath::Exp(-13.f*Delta));
+        if(FMath::Abs(SmoothedSteering)>.005f)
         {
             FRotator Target=GetActorRotation();
-            Target.Yaw+=Steering*(bRiddenCanter?68.f:88.f)*Traits.TurnScale()*AffixBonuses.TurnMultiplier*(1.f+Tack.TurnBonus)*Delta*MovementScale;
+            Target.Yaw+=SmoothedSteering*(bRiddenCanter?68.f:88.f)*Traits.TurnScale()*AffixBonuses.TurnMultiplier*(1.f+Tack.TurnBonus)*Delta*MovementScale;
             if(ClearBody(FVector::ZeroVector,Target))SetActorRotation(Target);
         }
         if(!FMath::IsNearlyZero(Throttle))
@@ -562,6 +702,22 @@ void AStableRidingHorse::Tick(float Delta)
             else Move->StopMovementImmediately();
         }
     }
+    else if(HasAuthority()&&Rider&&MovementScale>0.f&&JumpState.Phase==EStableJumpPhase::Airborne)
+    {
+        SmoothedSteering=FMath::Lerp(SmoothedSteering,Steering,1.f-FMath::Exp(-8.f*Delta));
+        if(FMath::Abs(SmoothedSteering)>.01f)
+        {
+            FRotator AirTarget=GetActorRotation();
+            AirTarget.Yaw+=SmoothedSteering*22.f*Traits.TurnScale()*Delta*MovementScale;
+            if(ClearBody(FVector::ZeroVector,AirTarget))SetActorRotation(AirTarget);
+        }
+    }
+    if(JumpState.Phase!=LastAudioJumpPhase)
+    {
+        if(JumpState.Phase==EStableJumpPhase::Airborne)PlayJumpHoofBurst(false);
+        else if(JumpState.Phase==EStableJumpPhase::Landing)PlayJumpHoofBurst(true);
+        LastAudioJumpPhase=JumpState.Phase;
+    }
     if(HasAuthority()&&!bLeftStall&&(Rider||Leader)&&GetVelocity().SizeSquared2D()>100.)
     {bLeftStall=true;ForceNetUpdate();}
     if(HasAuthority())
@@ -571,6 +727,7 @@ void AStableRidingHorse::Tick(float Delta)
             ? int8(4*FMath::RoundToInt(FMath::Clamp(YawRate,-108.f,108.f)/4.f)) : 0;
         if(Turn!=PivotDegreesPerSecond){PivotDegreesPerSecond=Turn;ForceNetUpdate();}
     }
+    UpdateSecondaryMotionTelemetry(Delta);
     UpdateGait(Delta);
     Mane->UpdateMotion(Delta);
 }
@@ -696,14 +853,16 @@ void AStableRidingHorse::UpdateGait(float Delta)
         }
     }
     const bool bBacking=FVector::DotProduct(GetVelocity(),GetActorForwardVector())<-8.f;
-    UAnimSequence* Clip=Speed>325.f&&!bBacking?CanterAnimation.Get():Speed>8.f||IsSteppingInPlace()?WalkAnimation.Get():
+    if(bBacking || Speed<275.f)bUsingCanterGait=false;
+    else if(Speed>335.f)bUsingCanterGait=true;
+    UAnimSequence* Clip=bUsingCanterGait?CanterAnimation.Get():(Speed>8.f||IsSteppingInPlace())?WalkAnimation.Get():
         (!Rider&&!Leader&&!bLeftStall?StallAnimation.Get():IdleAnimation.Get());
     if(!Clip)return;
     if(CurrentClip!=Clip){GetMesh()->SetAnimation(Clip);GetMesh()->Play(true);CurrentClip=Clip;}
     float Rate=1.f;
     if(Clip==WalkAnimation||Clip==CanterAnimation)
     {
-        Rate=FMath::Clamp(Speed/(Clip==WalkAnimation?220.f:660.f),.45f,Clip==CanterAnimation?2.f:1.35f);
+        Rate=FMath::Clamp(Speed/(Clip==WalkAnimation?220.f:660.f),Clip==CanterAnimation?.60f:.45f,Clip==CanterAnimation?2.f:1.52f);
         if(Clip==WalkAnimation)
         {
             const float StepRate=WalkAnimation->GetPlayLength()*FMath::Abs(int(PivotDegreesPerSecond))/60.f;

@@ -61,7 +61,17 @@ void FControls::BlendSword(FPoseContext& Out,FCSPose<FCompactPose>& Pose)
     if(bMixedPairAlt)
     {
         FPoseContext Alt(Out);SwordAlt.Evaluate(Alt);
-        for(int32 I=0;I<LeftArmBones.Num();++I)if(LeftArmBones[I])Authored.Pose[FCompactPoseBoneIndex(I)]=Alt.Pose[FCompactPoseBoneIndex(I)];
+        FCSPose<FCompactPose> AuthCS,AltCS;AuthCS.InitPose(Authored.Pose);AltCS.InitPose(Alt.Pose);
+        for(int32 I=0;I<LeftArmBones.Num();++I)if(LeftArmBones[I])
+        {
+            const FCompactPoseBoneIndex B(I),Parent=Bones.GetParentBoneIndex(B);
+            Authored.Pose[B]=Alt.Pose[B];
+            // Re-express clavicle_l in the main take's chest (spine_05) so the
+            // complementary left chop / thrust keeps its world aim without torso skew.
+            if(Parent!=INDEX_NONE&&!LeftArmBones[Parent.GetInt()])
+                Authored.Pose[B].SetRotation((AuthCS.GetComponentSpaceTransform(Parent).GetRotation().Inverse()*
+                    AltCS.GetComponentSpaceTransform(B).GetRotation()).GetNormalized());
+        }
     }
     FTransform CarrySupportGrip=FTransform::Identity,SourceSupportGrip=FTransform::Identity;
     if(PairedNative&&Hands[0].IsValidToEvaluate(Bones)&&Hands[1].IsValidToEvaluate(Bones))

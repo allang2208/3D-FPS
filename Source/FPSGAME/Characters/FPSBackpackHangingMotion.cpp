@@ -141,7 +141,7 @@ void UFPSBackpackMotionComponent::ConfigureHanging(const TSharedPtr<FJsonObject>
     Data.Enabled=true;Hanging=MoveTemp(Data);Pivot=Center;
 }
 
-void UFPSBackpackMotionComponent::UpdateHanging(const FTransform& Frame,float Delta,float Gain,bool Reset)
+void UFPSBackpackMotionComponent::UpdateHanging(const FTransform& Frame,const FVector& CarrierVelocityIn,float Delta,float Gain,bool Reset,bool bLowDetail,bool bWokeFromSleep)
 {
     auto* Leader=Body.Get();if(!Leader)return;
     auto& S=Hanging;
@@ -152,20 +152,39 @@ void UFPSBackpackMotionComponent::UpdateHanging(const FTransform& Frame,float De
     const FVector Center=Frame.TransformPosition(Pivot);
     if(Reset||!S.Initialized)
     {
-        S.Position=Center;S.Rotation=Frame.GetRotation();S.Velocity=GetOwner()->GetVelocity();S.AngularVelocity=FVector::ZeroVector;
+        S.Position=Center;S.Rotation=Frame.GetRotation();
+        S.Velocity=S.FilteredCarrierVelocity=CarrierVelocityIn;
+        S.AngularVelocity=FVector::ZeroVector;S.SettledTicks=0;
         S.PreviousCarrier=Frame;
         for(int32 I=0;I<S.Tethers.Num();++I)S.Tethers[I].PreviousAnchor=Anchors[I];
         for(int32 I=0;I<S.Hulls.Num();++I)S.Hulls[I].PreviousFrame=Frames[I];
         S.Initialized=true;return;
     }
-    const int32 Steps=FMath::Clamp(FMath::CeilToInt(Delta*120.f),1,24);
+    if(bWokeFromSleep)
+    {
+        S.PreviousCarrier=Frame;S.FilteredCarrierVelocity=CarrierVelocityIn;
+        for(int32 I=0;I<S.Tethers.Num();++I)S.Tethers[I].PreviousAnchor=Anchors[I];
+        for(int32 I=0;I<S.Hulls.Num();++I)S.Hulls[I].PreviousFrame=Frames[I];
+    }
+    const FVector OwnerVelocity=CarrierVelocityIn;
+    const FVector PrevCenter=S.PreviousCarrier.TransformPosition(Pivot);
+    const FVector RawFrameVel=(Center-PrevCenter)/Delta;
+    const FVector TargetCarrierVel=FVector::DistSquared(Center,PrevCenter)>1e-6
+        ?(OwnerVelocity+(RawFrameVel-OwnerVelocity).GetClampedToMaxSize(320.f))
+        :OwnerVelocity;
+    const FVector NextCarrierVel=FMath::Lerp(S.FilteredCarrierVelocity,TargetCarrierVel,1.f-FMath::Exp(-26.f*Delta));
+    const FVector CarrierImpulse=(-(NextCarrierVel-S.FilteredCarrierVelocity)*.35f*Gain).GetClampedToMaxSize(220.f*Delta*60.f);
+    S.FilteredCarrierVelocity=NextCarrierVel;
+    const int32 Steps=FMath::Clamp(FMath::CeilToInt(Delta*(bLowDetail?60.f:120.f)),1,bLowDetail?10:24);
+    const int32 SolverIters=bLowDetail?2:5;
     const float Dt=Delta/Steps;
+    const FVector StepImpulse=CarrierImpulse/Steps;
     const FVector Gravity(0,0,GetWorld()->GetGravityZ());
     for(int32 Step=0;Step<Steps;++Step)
     {
         const FVector OldPosition=S.Position;const FQuat OldRotation=S.Rotation;
-        const FVector CarrierVelocity=GetOwner()->GetVelocity();
-        S.Velocity=CarrierVelocity+(S.Velocity-CarrierVelocity)*FMath::Exp(-S.LinearDamping*Dt/FMath::Max(Gain,.1f));
+        const FVector CarrierVelocity=S.FilteredCarrierVelocity;
+        S.Velocity=CarrierVelocity+(S.Velocity-CarrierVelocity)*FMath::Exp(-S.LinearDamping*Dt/FMath::Max(Gain,.1f))+StepImpulse;
         S.AngularVelocity*=FMath::Exp(-S.AngularDamping*Dt);
         S.Velocity+=Gravity*Dt;S.Position+=S.Velocity*Dt;
         FPSHangingPack::Rotate(S,S.AngularVelocity*Dt);
@@ -179,7 +198,7 @@ void UFPSBackpackMotionComponent::UpdateHanging(const FTransform& Frame,float De
             ContactHulls.Add(FPSHangingPack::TransformHull(S.Hulls[I],F));
         }
         bool Contacted=false;
-        for(int32 Iteration=0;Iteration<5;++Iteration)
+        for(int32 Iteration=0;Iteration<SolverIters;++Iteration)
         {
             FPSHangingPack::LimitPose(S,Carrier,StepCenter);
             for(int32 I=0;I<S.Tethers.Num();++I)
@@ -196,15 +215,18 @@ void UFPSBackpackMotionComponent::UpdateHanging(const FTransform& Frame,float De
         S.Velocity=(S.Position-OldPosition)/Dt;
         FQuat Turn=S.Rotation*OldRotation.Inverse();if(Turn.W<0)Turn=Turn*-1.;
         FVector Axis;double Angle;Turn.ToAxisAndAngle(Axis,Angle);
-        S.AngularVelocity=(Axis*(Angle/Dt)).GetClampedToMaxSize(5.);
-        FVector Relative=(S.Velocity-CarrierVelocity).GetClampedToMaxSize(180.);
-        if(Contacted){Relative*=FMath::Exp(-10.f*Dt);S.AngularVelocity*=FMath::Exp(-6.f*Dt);}
+        S.AngularVelocity=(Axis*(Angle/Dt)).GetClampedToMaxSize(7.5);
+        FVector Relative=(S.Velocity-CarrierVelocity).GetClampedToMaxSize(220.);
+        if(Contacted){Relative*=FMath::Exp(-3.4f*Dt);S.AngularVelocity*=FMath::Exp(-2.8f*Dt);}
         S.Velocity=CarrierVelocity+Relative;
     }
     for(int32 I=0;I<S.Tethers.Num();++I)S.Tethers[I].PreviousAnchor=Anchors[I];
     for(int32 I=0;I<S.Hulls.Num();++I)S.Hulls[I].PreviousFrame=Frames[I];
     S.PreviousCarrier=Frame;
+    if(CarrierVelocityIn.SizeSquared()<9.&&(S.Velocity-S.FilteredCarrierVelocity).SizeSquared()<6.&&S.AngularVelocity.SizeSquared()<.08)
+        S.SettledTicks=FMath::Min(S.SettledTicks+1,1000);
+    else S.SettledTicks=0;
     const FQuat Rotation=Frame.GetRotation().Inverse()*S.Rotation;
     const FVector Translation=Frame.InverseTransformPosition(S.Position)-Pivot;
-    Push(Frame,Rotation,Translation);
+    Push(Frame,Rotation,Translation,bWokeFromSleep);
 }

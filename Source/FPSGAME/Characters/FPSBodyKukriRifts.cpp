@@ -8,6 +8,8 @@
 #include "../Weapons/Kukri/SwiftFalconHeavy.h"
 #include "../Weapons/Kukri/SwiftFalconRibbons.h"
 #include "../Weapons/Kukri/HatchetDualChopRhythm.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/DynamicMeshComponent.h"
 #include "DynamicMesh/DynamicMesh3.h"
@@ -15,9 +17,11 @@
 #include "Engine/AssetManager.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "RHI.h"
 
 namespace BodyKukriRift
 {
@@ -71,6 +75,7 @@ void FFPSBodyKukriRifts::Sample(AActor* Owner,int32 Hand,const FString& Weapon,F
     if(!T.Mesh.IsValid())
     {
         auto* Base=Cast<UMaterialInterface>(FSoftObjectPath(KukriRhythm::RiftMaterial).ResolveObject());
+        if(!Base)Base=LoadObject<UMaterialInterface>(nullptr,KukriRhythm::RiftMaterial);
         if(!Base)return;
         auto* Mesh=NewObject<UDynamicMeshComponent>(Owner);Owner->AddInstanceComponent(Mesh);
         Mesh->ComponentTags.Add(Hand?TEXT("KukriObserverRiftLeft"):TEXT("KukriObserverRiftRight"));
@@ -102,9 +107,10 @@ void FFPSBodyKukriRifts::Advance(double Now)
 {
     for(auto& T:Trails)
     {
+        if(!T.Mesh.IsValid()||!T.Mesh->IsVisible())continue;
         const float Fade=FMath::Clamp(float(Now-T.LastSample)/(T.Whirlwind?.12f:.20f),0.f,1.f);
         if(T.Material.IsValid())T.Material->SetScalarParameterValue(TEXT("RiftFade"),1.f-FMath::SmoothStep(0.f,1.f,Fade));
-        if(Fade>=1.f){T.Points.Reset();if(T.Mesh.IsValid())T.Mesh->SetVisibility(false);}
+        if(Fade>=1.f){T.Points.Reset();T.Mesh->SetVisibility(false);}
     }
 }
 void FFPSBodyKukriRifts::SampleWindow(AActor* Owner,int32 Hand,const FString& Weapon,FName Action,float Progress,
@@ -156,8 +162,12 @@ void FFPSBodyKukriRifts::Clear(AActor* Owner)
 }
 void UFPSPlayerBodyComponent::UpdateObserverKukriRifts()
 {
-    if(!Character.IsValid()||Character->IsLocallyControlled()||GetNetMode()==NM_DedicatedServer||!BodyAnimation)return;
+    const bool WorldView=Character.IsValid()&&(!Character->IsLocallyControlled()||IsThirdPersonViewEnabled())&&!IsWorldBodyPresentationHidden();
+    if(!WorldView||GetNetMode()==NM_DedicatedServer||!BodyAnimation)
+    {if(ObserverKukriRifts){ObserverKukriRifts->Clear(GetOwner());ObserverKukriRifts.Reset();}return;}
     const auto& S=BodyAnimation->BodyState;
+    if(S.Action==EFPSBodyAction::Whirlwind&&Character->IsLocallyControlled()&&S.ActionVariant!=TEXT("DualWhirlwind"))
+    {if(ObserverKukriRifts){ObserverKukriRifts->Clear(GetOwner());ObserverKukriRifts.Reset();}return;}
     bool CarriesKnife=S.Family==TEXT("Kukri");
     for(const auto& B:MotionBindings)CarriesKnife|=B.Definition.PoseFamily==TEXT("OffhandKukri")&&B.Definition.ItemInstance==S.OffhandInstance;
     if(!CarriesKnife)
@@ -175,6 +185,19 @@ void UFPSPlayerBodyComponent::UpdateObserverKukriRifts()
     }
     if(S.Action==EFPSBodyAction::Dead||FPSBodyPoses::Traversing(S.Motion))
     {R.Clear(GetOwner());ObserverKukriRifts.Reset();return;}
+    // Skip DynamicMesh vertex deformation & blade socket chains for occluded or >45 m remote fighters.
+    if(!Character->IsLocallyControlled()&&!GUsingNullRHI)
+    {
+        static const bool bTrace=FParse::Param(FCommandLine::Get(),TEXT("KukriRiftTrace"));
+        if(!bTrace)
+        {
+            const auto* BodyMesh=GetBodyMesh();
+            bool bCull=!BodyMesh||!BodyMesh->WasRecentlyRendered(.25f);
+            if(!bCull)if(const UWorld* W=GetWorld())if(const APlayerController* PC=W->GetFirstPlayerController())if(const APlayerCameraManager* Cam=PC->PlayerCameraManager)
+                bCull=FVector::DistSquared(Cam->GetCameraLocation(),Character->GetActorLocation())>FMath::Square(4500.);
+            if(bCull)return;
+        }
+    }
     const float P=FPSBodyPoses::Progress(S,BodyAnimation->Clock);
     const bool Spin=S.Action==EFPSBodyAction::Whirlwind;
     const bool Attack=S.Action==EFPSBodyAction::Strike||S.Action==EFPSBodyAction::Thrust||S.Action==EFPSBodyAction::HeavyStrike||Spin;

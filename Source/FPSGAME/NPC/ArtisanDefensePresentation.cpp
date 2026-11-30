@@ -1,6 +1,7 @@
 #include "ArtisanDefenseComponent.h"
 #include "ArtisanDefenseArrow.h"
 #include "SmithHammerAnimInstance.h"
+#include "SmithHammerTiming.h"
 #include "VillageArtisanMerchant.h"
 #include "../Characters/FPSBodyBowMotion.h"
 #include "../Weapons/Bow/BowFlexMeshComponent.h"
@@ -28,8 +29,9 @@ namespace ArtisanEquipment
     const FSoftObjectPath Cord(TEXT("/Game/Weapons/DarkBow20260925/ArmsV2/Materials/M_BowString.M_BowString"));
     const FSoftObjectPath SmithWalk(TEXT("/Game/Characters/JasonPlayer20261003/WarhammerSevarog20261016/SourceGripV16/Animations/J_Hammer_Gait_Fwd.J_Hammer_Gait_Fwd"));
     const FSoftObjectPath SmithReady(TEXT("/Game/Characters/JasonPlayer20261003/WarhammerSevarog20261016/SourceGripV16/Animations/J_Hammer_Idle.J_Hammer_Idle"));
-    const FSoftObjectPath SmithSwing(TEXT("/Game/Characters/JasonPlayer20261003/WarhammerSevarog20261016/NaturalComboV17/Animations/J_Hammer_Natural_Slash2.J_Hammer_Natural_Slash2"));
-    const FSoftObjectPath SmithClose(TEXT("/Game/Characters/JasonPlayer20261003/WarhammerSevarog20261016/NaturalComboV17/Animations/J_Hammer_Natural_Slash1.J_Hammer_Natural_Slash1"));
+    const FSoftObjectPath SmithSlash1(TEXT("/Game/Characters/JasonPlayer20261003/WarhammerSevarog20261016/ComboBaselineV21/Animations/J_Hammer_V21_Slash1.J_Hammer_V21_Slash1"));
+    const FSoftObjectPath SmithSlash2(TEXT("/Game/Characters/JasonPlayer20261003/WarhammerSevarog20261016/ComboBaselineV21/Animations/J_Hammer_V21_Slash2.J_Hammer_V21_Slash2"));
+    const FSoftObjectPath SmithSlash3(TEXT("/Game/Characters/JasonPlayer20261003/WarhammerSevarog20261016/ComboBaselineV21/Animations/J_Hammer_V21_Slash3.J_Hammer_V21_Slash3"));
     const FSoftObjectPath Walk(TEXT("/Game/Characters/JasonPlayer20261003/Animations/J_MF_Unarmed_Walk_Fwd.J_MF_Unarmed_Walk_Fwd"));
     const FSoftObjectPath BowCarry(TEXT("/Game/Characters/JasonPlayer20261003/BowSparrow20261018/AnimationsV3/J_SparrowBowV3_Carry.J_SparrowBowV3_Carry"));
     const FSoftObjectPath BowDraw(TEXT("/Game/Characters/JasonPlayer20261003/BowSparrow20261018/AnimationsV3/J_SparrowBowV3_Draw.J_SparrowBowV3_Draw"));
@@ -65,7 +67,7 @@ void UArtisanDefenseComponent::WarmPresentation()
     using namespace ArtisanEquipment;
     const TArray<FSoftObjectPath> Paths = IsBow()
         ? TArray<FSoftObjectPath>{ArtisanEquipment::Bow, Grip, Rest, Sight, Arrow, Cylinder, Cord, Walk, BowCarry, BowDraw, BowRelease}
-        : TArray<FSoftObjectPath>{ArtisanEquipment::Hammer, SmithWalk, SmithReady, SmithSwing, SmithClose};
+        : TArray<FSoftObjectPath>{ArtisanEquipment::Hammer, SmithWalk, SmithReady, SmithSlash1, SmithSlash2, SmithSlash3};
     PresentationAssets = UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths,
         FStreamableDelegate::CreateUObject(this, &UArtisanDefenseComponent::RefreshPresentation));
 }
@@ -109,14 +111,19 @@ void UArtisanDefenseComponent::RefreshPresentation()
         {
             auto* Gait = Cast<UAnimSequence>(SmithWalk.ResolveObject());
             auto* Ready = Cast<UAnimSequence>(SmithReady.ResolveObject());
-            auto* Swing = Cast<UAnimSequence>(SmithSwing.ResolveObject());
-            HammerCloseClip = Cast<UAnimSequence>(SmithClose.ResolveObject());
+            auto* S1 = Cast<UAnimSequence>(SmithSlash1.ResolveObject());
+            auto* S2 = Cast<UAnimSequence>(SmithSlash2.ResolveObject());
+            auto* S3 = Cast<UAnimSequence>(SmithSlash3.ResolveObject());
             // Dressing, asset streaming and the guard state can arrive in any order.
-            if (!Gait || !Ready || !Swing || !HammerCloseClip) return;
+            if (!Gait || !Ready || !S1 || !S2 || !S3) return;
+            HammerComboClips[0] = S1;
+            HammerComboClips[1] = S2;
+            HammerComboClips[2] = S3;
             Clips.Add(EArtisanGuardState::Approach, Gait);
             Clips.Add(EArtisanGuardState::Ready, Ready);
-            Clips.Add(EArtisanGuardState::Attack, Swing);
-            for (const auto& Marker : Swing->AuthoredSyncMarkers)
+            Clips.Add(EArtisanGuardState::Attack, S1);
+            HammerClipContact = SmithHammerTiming::AuthoredContact;
+            for (const auto& Marker : S1->AuthoredSyncMarkers)
                 if (Marker.MarkerName == TEXT("Contact")) { HammerClipContact = Marker.Time; break; }
         }
         if (!Cast<USmithHammerAnimInstance>(Body->GetAnimInstance()))

@@ -49,7 +49,7 @@ public:
     static AStableRidingHorse* MountOf(const AActor* Actor);
     static bool UsesSaddleHands(const AActor* Actor);
     bool PressUse(AStableRidingHorse* Horse);
-    bool ReleaseUse();
+    bool ReleaseUse(bool* OutShortTapMounted=nullptr);
     void RequestHorseJump();
     void ToggleOwnedHorse();
     UFUNCTION(Client,Reliable) void ClientMountRoster(FGuid Profile,const FStableMountRoster& Roster);
@@ -71,6 +71,7 @@ public:
     static bool IsSeated(const AActor* Actor);
     FRotator CanterCameraRotation() const { return CanterRotation*GaitViewScale; }
     void LeaveSeatForLeap();
+    void AbortLowTransferOnRetreat(AStableRidingHorse& Horse);
     void ThrowFromHorse(AStableRidingHorse& Horse);
     AStableRidingHorse* GetMount() const { return State.Horse.Get(); }
     AStableRidingHorse* NearbyForDisplay();

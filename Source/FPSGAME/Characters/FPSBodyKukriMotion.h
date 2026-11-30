@@ -83,6 +83,8 @@ inline FName Clip(const FFPSBodyState& S)
         TEXT("Kukri.FullBody.Slash2"):TEXT("Kukri.FullBody.Slash1");
     case EFPSBodyAction::Thrust:
         if(S.ActionVariant==TEXT("HatchetDualAttack3"))return TEXT("Kukri.Hatchet.DualChop");
+        if(S.ActionVariant==TEXT("HatchetPairAttack3HK"))return TEXT("Kukri.Hatchet.DualChop");
+        if(S.ActionVariant==TEXT("HatchetPairAttack3KH"))return TEXT("Kukri.FullBody.Dual.Thrust");
         return TEXT("Kukri.FullBody.Thrust");
     case EFPSBodyAction::Charge:
         if(S.ActionVariant==TEXT("FalconCharge"))return TEXT("Kukri.Falcon.Charge");
@@ -124,14 +126,26 @@ inline bool UsesAuthoredClock(FName Key)
         Key==TEXT("Kukri.Falcon.DualCharge")||Key==TEXT("Kukri.Falcon.DualRelease")||
         Key==TEXT("Kukri.FullBody.Dual.Slash1")||Key==TEXT("Kukri.FullBody.Dual.Slash2")||
         Key==TEXT("Kukri.FullBody.Dual.Thrust")||Key==TEXT("Kukri.FullBody.Dual.Charge")||Key==TEXT("Kukri.FullBody.Dual.Heavy")||
+        Key==TEXT("Kukri.FullBody.Dual.Uppercut")||
         Key==TEXT("Pistol.KukriUppercut")||Key==TEXT("Kukri.FullBody.Dual.Pommel");
+}
+inline bool IsDualComboClip(FName Key)
+{
+    return Key==TEXT("Kukri.FullBody.Dual.Slash1")||Key==TEXT("Kukri.FullBody.Dual.Slash2")||
+        Key==TEXT("Kukri.FullBody.Dual.Thrust")||Key==TEXT("Kukri.Hatchet.DualChop")||
+        Key==TEXT("Kukri.FullBody.Dual.Recover1")||Key==TEXT("Kukri.FullBody.Dual.Recover2");
+}
+inline bool IsDualRecoverClip(FName Key)
+{
+    return Key==TEXT("Kukri.FullBody.Dual.Recover1")||Key==TEXT("Kukri.FullBody.Dual.Recover2");
 }
 inline uint8 PreserveHands(const FFPSBodyState& S,bool bOffhandKukriEquipment)
 {
     if(IsOffhandUppercut(S)&&bOffhandKukriEquipment)return 0;
     if(S.Family==TEXT("Kukri")&&(S.ActionVariant==TEXT("FalconDualCharge")||S.ActionVariant==TEXT("FalconDualRelease")))return 0;
     if(S.Family==TEXT("Kukri")&&S.Action==EFPSBodyAction::Thrust&&
-        S.ActionVariant==TEXT("HatchetDualAttack3")&&bOffhandKukriEquipment)return 0;
+        (S.ActionVariant==TEXT("HatchetDualAttack3")||S.ActionVariant==TEXT("HatchetPairAttack3HK")||
+         S.ActionVariant==TEXT("HatchetPairAttack3KH"))&&bOffhandKukriEquipment)return 0;
     // The dual whirlwind owns both weapon arms. The generic offhand-preserve
     // mask would otherwise discard the authored left-arm extension.
     if(S.Family==TEXT("Kukri")&&S.Action==EFPSBodyAction::Whirlwind&&S.ActionVariant==TEXT("DualWhirlwind"))return 0;

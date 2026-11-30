@@ -7,7 +7,7 @@
 #include "HatchetDualChopRhythm.h"
 #include "SwiftFalconHeavy.h"
 #include "SwiftFalconRibbons.h"
-#include "../../FPSGAMECharacter.h"
+#include "../../Characters/FPSPlayerBodyComponent.h"
 #include "../../FPSGAMECharacter.h"
 #include "Camera/CameraComponent.h"
 #include "Components/DynamicMeshComponent.h"
@@ -137,12 +137,16 @@ void UKukriWeaponComponent::StartRift()
     RiftMID->SetScalarParameterValue(TEXT("RiftFade"),1.f);
     RiftMID->SetScalarParameterValue(TEXT("SweepProgress"),0.f);
     RiftVisual->SetWorldTransform(RiftOrigin);
-    RiftVisual->SetVisibility(true);
+    const auto* Body=P->FindComponentByClass<UFPSPlayerBodyComponent>();
+    RiftVisual->SetVisibility(!Body||!Body->IsThirdPersonViewEnabled());
 }
 
 void UKukriWeaponComponent::TickRift(float Delta)
 {
     if(!bRiftActive||!RiftVisual||!RiftMID)return;
+    const auto* P=Pawn();
+    const auto* Body=P?P->FindComponentByClass<UFPSPlayerBodyComponent>():nullptr;
+    RiftVisual->SetVisibility(!Body||!Body->IsThirdPersonViewEnabled());
     const auto& R=RiftFalconPhase>=0?FalconTrails[RiftFalconPhase]:bRiftDual&&bRiftChop?HatchetDualChopRhythm::Rift:bRiftDual?KukriRhythm::DualHeavyRift:
         bRiftChop?HatchetChopRhythm::Rift:KukriRhythm::Rifts[RiftStage==INDEX_NONE?Stage:RiftStage];
     RiftAge+=Delta;

@@ -4,62 +4,96 @@
 
 namespace SmithHammerTiming
 {
-    // Seconds from committing to a strike (on the server).
-    constexpr float Swing = .21f;
-    constexpr float Contact = .38f;
-    constexpr float End = 1.10f;
-    constexpr float AttackInterval = 1.70f;
-    // Natural_Slash2 is 76 frame intervals at 60 Hz. The authored marker is
-    // on the incoming side. One frame later the head reaches the frontal lane.
-    inline float ClipLengthSeconds(bool bClose) { return (bClose ? 72.f : 76.f) / 60.f; }
-    constexpr float AuthoredContact = 12.f / 60.f;
+    constexpr int32 ComboCount = 3;
+    // Authoritative V21 clip clock (1.75s @ 120 Hz, contact at 0.97s) mapped to brisk master-smith cadence.
+    constexpr float ClipLength = 1.75f;
+    constexpr float AuthoredContact = .97f;
+    constexpr float Swing = .58f;
+    constexpr float Contact = .70f;
+    constexpr float End = 1.32f;
+    constexpr float PostComboCooldown = .45f;
     constexpr float HeadRadius = 14.f;
-    constexpr float CloseStanceYaw = 55.f;
-    struct FHeadKey { FVector Head; FVector Spine; };
-    // Equipped steel head centre and spine_01, actor axes in cm from the feet.
-    // Frames 10..15 of the unblended strike. The authority needs no rendered bones.
-    inline const FHeadKey FrontHeadKeys[] = {
-        {{74.21,-84.23,99.00}, {2.98,6.23,75.03}},
-        {{100.32,-58.61,99.27}, {2.45,5.10,76.88}},
-        {{113.93,-33.57,107.42}, {1.96,3.97,78.72}},
-        {{118.42,-8.85,126.74}, {1.78,2.84,80.72}},
-        {{114.83,8.00,147.88}, {1.61,1.73,82.72}},
-        {{97.71,19.38,177.74}, {1.81,1.00,84.52}}
-    };
-    // Natural_Slash1 travels across the lead side, inside the long strike's arc.
-    inline const FHeadKey CloseHeadKeys[] = {
-        {{1.29,22.46,37.41}, {-3.46,-10.02,74.36}},
-        {{21.77,-8.02,43.71}, {-2.91,-9.87,76.39}},
-        {{28.65,-42.52,62.59}, {-2.31,-9.72,78.42}},
-        {{34.95,-61.84,83.23}, {-1.32,-9.58,80.43}},
-        {{29.98,-78.94,108.80}, {-.31,-9.47,82.44}},
-        {{20.70,-89.09,133.39}, {1.22,-9.50,84.80}}
-    };
-    inline TConstArrayView<FHeadKey> HeadKeys(bool bClose)
-    {
-        return bClose ? MakeArrayView(CloseHeadKeys) : MakeArrayView(FrontHeadKeys);
-    }
-    inline FVector AimAxis(bool bClose)
-    {
-        return bClose ? FVector::RightVector.RotateAngleAxis(-CloseStanceYaw, FVector::UpVector) : FVector::RightVector;
-    }
-    constexpr float FirstHeadTime = 10.f / 60.f;
-    constexpr float LastHeadTime = 15.f / 60.f;
 
-    inline float SampleClip(float Age, float ContactMarker, float ClipLength)
+    inline int32 SafeStage(int32 Stage) { return FMath::Clamp(Stage, 0, ComboCount - 1); }
+
+    // Real-time age at which an active swing chains seamlessly into the next combo stage:
+    // Stage 0 -> Stage 1 at clip 1.064s (2.87 cm handoff); Stage 1 -> Stage 2 at clip 1.334s (2.20 cm handoff).
+    inline float ChainAge(int32 Stage)
     {
-        if (ClipLength <= 0.f) return 0.f;
-        const float Marker = FMath::Clamp((ContactMarker > 0.f ? ContactMarker : AuthoredContact)
-            + 1.f / 60.f, 0.f, ClipLength);
-        const float LiftRate = Marker / Contact;
-        const float ReturnRate = (ClipLength - Marker) / (End - Contact);
-        const float ImpactRate = FMath::Min(1.9f * LiftRate, 2.f * ReturnRate);
-        // Accelerate into contact, then carry that same velocity through the
-        // marker. Ease out during recovery instead of pausing on the hit frame.
+        return Stage == 0 ? .78f : Stage == 1 ? .99f : End;
+    }
+
+    inline float DamageMultiplier(int32 Stage)
+    {
+        return SafeStage(Stage) == 2 ? 1.25f : 1.f;
+    }
+
+    inline float StanceYaw(int32 Stage)
+    {
+        const int32 S = SafeStage(Stage);
+        return S == 0 ? 62.f : S == 1 ? 0.f : 18.f;
+    }
+
+    struct FHeadKey { FVector Head; FVector Spine; };
+
+    // Equipped steel warhammer head centre and spine_01 in actor axes (cm from feet, Mesh RestYaw = -90 deg),
+    // sampled from J_Hammer_V21_Slash1..3 at frames 110..124 (0.9167s .. 1.0333s, 1/60s step).
+    inline const FHeadKey Slash1HeadKeys[] = {
+        {{-55.35f,  57.30f,  71.40f}, {-3.71f, -9.34f, 69.15f}},
+        {{-19.28f,  45.19f,  43.55f}, {-3.56f, -9.78f, 72.39f}},
+        {{ 15.18f,   6.57f,  39.43f}, {-3.15f, -9.93f, 75.53f}},
+        {{ 31.75f, -37.21f,  59.89f}, {-2.31f, -9.73f, 78.27f}},
+        {{ 35.81f, -67.16f,  90.73f}, {-0.99f, -9.54f, 81.08f}},
+        {{ 25.94f, -86.30f, 125.31f}, { 0.75f, -9.49f, 84.07f}},
+        {{  4.20f, -93.11f, 151.94f}, { 2.70f, -9.62f, 87.01f}},
+        {{-11.68f, -91.17f, 166.89f}, { 4.36f, -9.98f, 89.12f}}
+    };
+
+    inline const FHeadKey Slash2HeadKeys[] = {
+        {{ 36.41f, -88.30f, 140.56f}, { 4.14f,  7.87f, 71.86f}},
+        {{ 54.46f, -93.53f, 113.42f}, { 3.44f,  6.94f, 73.67f}},
+        {{ 88.00f, -73.40f, 100.08f}, { 2.71f,  5.66f, 75.96f}},
+        {{112.94f, -36.35f, 108.19f}, { 2.04f,  4.06f, 78.60f}},
+        {{118.61f,   5.56f, 135.37f}, { 1.73f,  2.52f, 81.30f}},
+        {{107.50f,  27.94f, 161.73f}, { 1.71f,  1.36f, 83.64f}},
+        {{ 85.24f,  22.93f, 191.07f}, { 1.96f,  0.60f, 85.60f}},
+        {{ 64.20f,  24.35f, 206.92f}, { 2.25f,  0.03f, 87.33f}}
+    };
+
+    inline const FHeadKey Slash3HeadKeys[] = {
+        {{-24.16f,  45.79f, 171.86f}, {-5.07f, -1.17f, 81.04f}},
+        {{  5.40f,  58.72f, 164.64f}, {-4.97f, -0.70f, 81.79f}},
+        {{ 43.95f,  55.74f, 153.44f}, {-4.44f, -0.09f, 83.34f}},
+        {{ 82.62f,  26.07f, 137.44f}, {-3.33f,  0.63f, 85.25f}},
+        {{ 95.99f, -31.84f, 115.34f}, {-1.27f,  1.28f, 84.70f}},
+        {{ 68.60f, -85.41f, 107.85f}, { 1.00f,  1.77f, 83.16f}},
+        {{ 17.79f, -111.82f, 105.87f}, { 3.31f,  2.08f, 80.94f}},
+        {{-25.68f, -108.68f, 107.48f}, { 5.38f,  2.28f, 78.65f}}
+    };
+
+    inline TConstArrayView<FHeadKey> HeadKeys(int32 Stage)
+    {
+        const int32 S = SafeStage(Stage);
+        return S == 0 ? MakeArrayView(Slash1HeadKeys) : S == 1 ? MakeArrayView(Slash2HeadKeys) : MakeArrayView(Slash3HeadKeys);
+    }
+
+    inline FVector AimAxis(int32 Stage)
+    {
+        return FVector::RightVector.RotateAngleAxis(-StanceYaw(Stage), FVector::UpVector);
+    }
+
+    constexpr float FirstHeadTime = 110.f / 120.f;
+    constexpr float HeadKeyStep = 2.f / 120.f;
+    constexpr float LastHeadTime = 124.f / 120.f;
+
+    inline float SampleClip(float Age)
+    {
+        if (Age <= 0.f) return 0.f;
         if (Age <= Contact)
-            return FMath::CubicInterp(0.f, .35f * Marker, Marker, Contact * ImpactRate,
+            return FMath::CubicInterp(0.f, Contact * 1.45f, AuthoredContact, Contact * 1.15f,
                 FMath::Clamp(Age / Contact, 0.f, 1.f));
-        return FMath::CubicInterp(Marker, (End - Contact) * ImpactRate, ClipLength,
-            .5f * (ClipLength - Marker), FMath::Clamp((Age - Contact) / (End - Contact), 0.f, 1.f));
+        const float Post = End - Contact;
+        return FMath::CubicInterp(AuthoredContact, Post * 1.15f, ClipLength, Post * 1.10f,
+            FMath::Clamp((Age - Contact) / Post, 0.f, 1.f));
     }
 }

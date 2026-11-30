@@ -26,11 +26,13 @@ struct FFPSHangingPack
 {
     bool Enabled=false,Initialized=false;
     FVector Position=FVector::ZeroVector,Velocity=FVector::ZeroVector,AngularVelocity=FVector::ZeroVector;
+    FVector FilteredCarrierVelocity=FVector::ZeroVector;
     FQuat Rotation=FQuat::Identity;
     FTransform PreviousCarrier;
     TArray<FFPSHangingTether> Tethers;
     TArray<FFPSHangingHull> Hulls;
     TArray<FVector> Probes;
-    float InverseInertia=1.f/180.f,LinearDamping=3.2f,AngularDamping=8.f;
-    float ContactRadius=.2f,MaxTravel=6.f,MaxAngle=28.f;
+    float InverseInertia=1.f/145.f,LinearDamping=2.1f,AngularDamping=4.2f;
+    float ContactRadius=.16f,MaxTravel=6.f,MaxAngle=28.f;
+    int32 SettledTicks=0;
 };

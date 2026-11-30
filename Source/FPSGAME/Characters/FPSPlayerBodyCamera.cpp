@@ -193,13 +193,37 @@ void UFPSPlayerBodyComponent::UpdateWorldOwnerVisibility(bool bHideFromOwner)
     // CalcCamera runs on every camera update, so this must be a no-op when the
     // answer has not changed: SetOwnerNoSee dirties the render state.
     FPSBodyEquipment::ApplyOwnerVisibilityFlags(GetBodyMesh(),/*bOnlyOwnerSee=*/false,bHideFromOwner);
-    for (auto Weapon : WorldWeapons) FPSBodyEquipment::ApplyOwnerVisibilityFlags(Weapon,/*bOnlyOwnerSee=*/false,bHideFromOwner);
+    auto SetRayTracingVisible=[](UPrimitiveComponent* Primitive,bool bEnable)
+    {
+        if(Primitive&&Primitive->bVisibleInRayTracing!=bEnable)
+        {
+            Primitive->bVisibleInRayTracing=bEnable;
+            Primitive->MarkRenderStateDirty();
+        }
+    };
+    for (auto Weapon : WorldWeapons)
+    {
+        FPSBodyEquipment::ApplyOwnerVisibilityFlags(Weapon,/*bOnlyOwnerSee=*/false,bHideFromOwner);
+        SetRayTracingVisible(Weapon,!bHideFromOwner);
+    }
     for (auto Part : WorldParts) FPSBodyEquipment::ApplyOwnerVisibilityFlags(Part,/*bOnlyOwnerSee=*/false,bHideFromOwner);
-    for (auto Prop : WorldReloadProps) FPSBodyEquipment::ApplyOwnerVisibilityFlags(Prop,/*bOnlyOwnerSee=*/false,bHideFromOwner);
+    for (auto Prop : WorldReloadProps)
+    {
+        FPSBodyEquipment::ApplyOwnerVisibilityFlags(Prop,/*bOnlyOwnerSee=*/false,bHideFromOwner);
+        SetRayTracingVisible(Prop,!bHideFromOwner);
+    }
     UpdateBowVisibility(bHideFromOwner);
     FPSBodyEquipment::ApplyOwnerVisibilityFlags(WorldFloatingBook,false,bHideFromOwner);
-    for (auto Outfit : OutfitMeshes) FPSBodyEquipment::ApplyOwnerVisibilityFlags(Outfit,/*bOnlyOwnerSee=*/false,bHideFromOwner);
-    for (auto Outfit : OutfitStaticMeshes) FPSBodyEquipment::ApplyOwnerVisibilityFlags(Outfit,/*bOnlyOwnerSee=*/false,bHideFromOwner);
+    for (auto Outfit : OutfitMeshes)
+    {
+        FPSBodyEquipment::ApplyOwnerVisibilityFlags(Outfit,/*bOnlyOwnerSee=*/false,bHideFromOwner);
+        SetRayTracingVisible(Outfit,!bHideFromOwner);
+    }
+    for (auto Outfit : OutfitStaticMeshes)
+    {
+        FPSBodyEquipment::ApplyOwnerVisibilityFlags(Outfit,/*bOnlyOwnerSee=*/false,bHideFromOwner);
+        SetRayTracingVisible(Outfit,!bHideFromOwner);
+    }
     // Owner visibility must not re-enable shadows on hidden or stowed equipment.
     ApplyWorldBodyShadow();
 }
