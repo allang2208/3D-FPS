@@ -35,6 +35,7 @@ namespace LumberWagonGeom
     constexpr float HorseOffsetFromFrontAxleX = 218.f; // Singletree @ +66 => Horse X=-152 (+19 cm clear of walk tail, +24 cm clear of hind hooves)
     constexpr float DriverSeatX = 108.f;
     constexpr float DriverSeatZ = 136.f;
+    constexpr float DualSeatHalfSpacingY = 26.f; // 116 cm bench (Y in [-58..+58]): Driver left (-26), Researcher right (+26)
     constexpr float ReinTerretX = -8.f;
     constexpr float ReinTerretHalfY = 14.f;
     constexpr float ReinTerretZ = 177.5f;
@@ -173,6 +174,18 @@ ALumberMillTimberWagon::ALumberMillTimberWagon()
     DriverSeatAnchor->SetupAttachment(WagonRoot);
     DriverSeatAnchor->SetRelativeLocation(FVector(LumberWagonGeom::DriverSeatX, 0.f, LumberWagonGeom::DriverSeatZ));
 
+    PassengerSeatAnchor = CreateDefaultSubobject<USceneComponent>(TEXT("PassengerSeatAnchor"));
+    PassengerSeatAnchor->SetupAttachment(WagonRoot);
+    PassengerSeatAnchor->SetRelativeLocation(FVector(LumberWagonGeom::DriverSeatX, LumberWagonGeom::DualSeatHalfSpacingY, LumberWagonGeom::DriverSeatZ));
+
+    // Compact wooden specimen crate carried cleanly on the rear oak deck when Witch's Hut Researcher rides outbound!
+    HerbCargoCrateMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HerbCargoCrateMesh"));
+    HerbCargoCrateMesh->SetupAttachment(WagonRoot);
+    HerbCargoCrateMesh->SetRelativeLocation(FVector(-124.f, 22.f, 95.f));
+    HerbCargoCrateMesh->SetRelativeScale3D(FVector(0.62f));
+    SetupMesh(HerbCargoCrateMesh, false);
+    HerbCargoCrateMesh->SetVisibility(false);
+
     // 2-segment articulated leather reins per side: Driver Hand -> Harness Brass ReinTerret Ring -> Horse Mouth Bit (0.0 cm detachment!).
     UStaticMesh* ReinUnit = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
     UMaterialInterface* ReinMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/PropsR43/Materials/M_StableHarnessLeather.M_StableHarnessLeather"));
@@ -196,6 +209,8 @@ void ALumberMillTimberWagon::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(ALumberMillTimberWagon, NetState);
     DOREPLIFETIME(ALumberMillTimberWagon, DriverWorker);
+    DOREPLIFETIME(ALumberMillTimberWagon, PassengerWorker);
+    DOREPLIFETIME(ALumberMillTimberWagon, bHasHerbCargo);
 }
 
 void ALumberMillTimberWagon::BeginPlay()
@@ -226,6 +241,7 @@ void ALumberMillTimberWagon::BeginPlay()
     VisualDistanceCm = NetState.DistanceCm;
     bHasInitialNetSync = HasAuthority() || NetState.ServerWorldTime > 0.0;
     UpdateWalkDeckForLoadState(NetState.bLoaded);
+    RefreshDualSeatLayout();
     ApplyRoutePose(VisualDistanceCm, GetPhase() == ELumberWagonPhase::ReturningToMill, 0.f);
     LastAppliedDistanceCm = VisualDistanceCm;
     bLastAppliedReturning = (GetPhase() == ELumberWagonPhase::ReturningToMill);
@@ -451,26 +467,33 @@ void ALumberMillTimberWagon::SetAuthoritativeState(ELumberWagonPhase InPhase, bo
     const uint8 NextPhase = static_cast<uint8>(InPhase);
     const float ClampedDist = FMath::Clamp(InDistanceCm, 0.f, float(FMath::Max(1.0, RouteTotalCm)));
     const bool bPhaseChanged = (NetState.Phase != NextPhase) || (NetState.bLoaded != bInLoaded);
-    const bool bMovingState = (InPhase == ELumberWagonPhase::OutboundToVillage || InPhase == ELumberWagonPhase::ReturningToMill);
-    const bool bDistChanged = !FMath::IsNearlyEqual(NetState.DistanceCm, ClampedDist, 0.25f)
-        || !FMath::IsNearlyEqual(NetState.SpeedCmPerSec, InSpeedCmPerSec, 0.5f);
+    const bool bInTransit = (InPhase == ELumberWagonPhase::OutboundToVillage || InPhase == ELumberWagonPhase::ReturningToMill);
 
+    // Avoid dirtying ServerWorldTime every tick while parked motionless!
+    if (!bPhaseChanged && !bInTransit &&
+        FMath::IsNearlyEqual(NetState.DistanceCm, ClampedDist, 0.5f) &&
+        FMath::IsNearlyEqual(NetState.SpeedCmPerSec, InSpeedCmPerSec, 0.5f))
+    {
+        const float IdleNetHz = 0.5f;
+        if (!FMath::IsNearlyEqual(GetNetUpdateFrequency(), IdleNetHz, 0.1f))
+        {
+            SetNetUpdateFrequency(IdleNetHz);
+        }
+        return;
+    }
+
+    const double Now = GetWorld() && GetWorld()->GetGameState()
+        ? GetWorld()->GetGameState()->GetServerWorldTimeSeconds()
+        : (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0);
     NetState.Phase = NextPhase;
     NetState.bLoaded = bInLoaded;
     NetState.DistanceCm = ClampedDist;
     NetState.SpeedCmPerSec = InSpeedCmPerSec;
-    // Only stamp ServerWorldTime when moving or state actually changed so parked wagons stay silent on the wire!
-    if (bPhaseChanged || bMovingState || bDistChanged)
-    {
-        const double Now = GetWorld() && GetWorld()->GetGameState()
-            ? GetWorld()->GetGameState()->GetServerWorldTimeSeconds()
-            : (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0);
-        NetState.ServerWorldTime = Now;
-    }
+    NetState.ServerWorldTime = Now;
     UpdateWalkDeckForLoadState(bInLoaded);
 
     // Crisp 12 Hz sync while players may be riding in transit; drop to 0.5 Hz when parked to save network bandwidth!
-    const float DesiredNetHz = IsInTransit() ? 12.f : 0.5f;
+    const float DesiredNetHz = bInTransit ? 12.f : 0.5f;
     if (!FMath::IsNearlyEqual(GetNetUpdateFrequency(), DesiredNetHz, 0.1f))
     {
         SetNetUpdateFrequency(DesiredNetHz);
@@ -504,12 +527,73 @@ void ALumberMillTimberWagon::SetDriverWorker(AActor* InDriver)
     if (!HasAuthority()) return;
     if (DriverWorker.Get() == InDriver) return;
     DriverWorker = InDriver;
+    RefreshDualSeatLayout();
     ForceNetUpdate();
+}
+
+void ALumberMillTimberWagon::SetPassengerWorker(AActor* InPassenger)
+{
+    if (!HasAuthority()) return;
+    if (PassengerWorker.Get() != InPassenger)
+    {
+        PassengerWorker = InPassenger;
+        RefreshDualSeatLayout();
+        ForceNetUpdate();
+    }
+}
+
+void ALumberMillTimberWagon::SetHasHerbCargo(bool bInHasHerbCargo)
+{
+    if (!HasAuthority()) return;
+    if (bHasHerbCargo != bInHasHerbCargo)
+    {
+        bHasHerbCargo = bInHasHerbCargo;
+        RefreshDualSeatLayout();
+        ForceNetUpdate();
+    }
+}
+
+void ALumberMillTimberWagon::OnRep_PassengerState()
+{
+    RefreshDualSeatLayout();
+}
+
+void ALumberMillTimberWagon::RefreshDualSeatLayout()
+{
+    const bool bHasPassenger = PassengerWorker.IsValid();
+    if (DriverSeatAnchor)
+    {
+        DriverSeatAnchor->SetRelativeLocation(FVector(
+            LumberWagonGeom::DriverSeatX,
+            bHasPassenger ? -LumberWagonGeom::DualSeatHalfSpacingY : 0.f,
+            LumberWagonGeom::DriverSeatZ));
+    }
+    if (PassengerSeatAnchor)
+    {
+        PassengerSeatAnchor->SetRelativeLocation(FVector(
+            LumberWagonGeom::DriverSeatX,
+            LumberWagonGeom::DualSeatHalfSpacingY,
+            LumberWagonGeom::DriverSeatZ));
+    }
+    if (HerbCargoCrateMesh)
+    {
+        if (bHasHerbCargo && !HerbCargoCrateMesh->GetStaticMesh())
+        {
+            if (auto* CrateSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageWarehouse/Props/SM_xchoej3_tier_2/StaticMeshes/SM_WarehouseQuixel_CrateA.SM_WarehouseQuixel_CrateA")))
+            {
+                HerbCargoCrateMesh->SetStaticMesh(CrateSM);
+            }
+        }
+        // Sit neatly behind the timber logs when loaded, or centered on empty oak deck!
+        HerbCargoCrateMesh->SetRelativeLocation(NetState.bLoaded ? FVector(-136.f, 22.f, 95.f) : FVector(-118.f, 22.f, 95.f));
+        HerbCargoCrateMesh->SetVisibility(bHasHerbCargo);
+    }
 }
 
 void ALumberMillTimberWagon::OnRep_NetState()
 {
     UpdateWalkDeckForLoadState(NetState.bLoaded);
+    RefreshDualSeatLayout();
     EnsureRouteAndTerrain();
     bParkedPoseSettled = false;
 
@@ -825,9 +909,11 @@ void ALumberMillTimberWagon::UpdateDynamicReins()
         }
         return;
     }
-
-    // Frustum/distance cull: skip per-frame bone socket queries & 4 rein SetWorldTransform calls when off-screen!
-    if (!WasRecentlyRendered(0.5f) && bReinsVisible) return;
+    if (bReinsVisible && !HorseMesh->WasRecentlyRendered(0.5f))
+    {
+        return;
+    }
+    bReinsVisible = true;
 
     const USkeletalMeshComponent* DriverBody = Driver->FindComponentByClass<USkeletalMeshComponent>();
     if (!DriverBody || !DriverBody->GetSkeletalMeshAsset()) return;
@@ -845,10 +931,10 @@ void ALumberMillTimberWagon::UpdateDynamicReins()
         const float Len = Delta.Size();
         if (Len < 4.f)
         {
-            if (Comp->IsVisible()) Comp->SetVisibility(false);
+            Comp->SetVisibility(false);
             return;
         }
-        if (!Comp->IsVisible()) Comp->SetVisibility(true);
+        Comp->SetVisibility(true);
         const FVector Mid = 0.5 * (A + B); // Exact endpoint-to-endpoint coupling (0.0 cm floating offset!)
         const FQuat Rot = FRotationMatrix::MakeFromZ(Delta / Len).ToQuat();
         Comp->SetWorldLocationAndRotation(Mid, Rot);
@@ -871,7 +957,6 @@ void ALumberMillTimberWagon::UpdateDynamicReins()
 
     PlaceReinPair(ReinLeftRearMesh.Get(), ReinLeftFrontMesh.Get(), TEXT("hand_l"), -1.f);
     PlaceReinPair(ReinRightRearMesh.Get(), ReinRightFrontMesh.Get(), TEXT("hand_r"), +1.f);
-    bReinsVisible = true;
 }
 
 void ALumberMillTimberWagon::TryPlayHoofSound(float SpeedCmPerSec)

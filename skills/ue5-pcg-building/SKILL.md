@@ -54,3 +54,7 @@ description: UE5 模块化建筑与场景搭建。适用于设计图到建筑灰
 [石砌高塔楼的制作源、UE 包和恢复版本](../../Docs/Production/README.md#hills-high-watchtower)与高城门共用墙材、压顶和铺地。城墙步道和塔楼两侧门槛的本地标高均为 360 cm。调整塔身尺寸时，同步调整模型门槛和 `VillageWallStairs.cpp` 的对接点，以实际步道的世界位置和朝向对齐。自由放置与吸附放置都沿用建筑系统的精确变换存档。
 
 固定建筑与共享玩家建造预制件（塔楼、门楼）相贴合为一体时，只裁切与补强附属建筑侧，按 [附属建筑贴合共享预制件](references/annex-joined-to-shared-prefab.md) 完成坐标换算、角石／护坡／拱石净距、屋面泛水与封门、家具与运行时道具迁移，以及 0 穿透／0 共面离线审计。为什么：共享预制件被所有建造实例复用，改它会波及全部玩家建筑。
+
+## UE5 Python 场景组装、0 悬空落地与空组件清理
+
+使用 UE5 Python 批量搭建建筑或室内外陈设时，阅读 [UE5 Python 场景组装、0 悬空落地与空组件清理规范](references/ue5-python-prop-grounding-and-cleanup.md)：严禁对 `unreal.Rotator` 使用位置参数（必须写关键字 `pitch=/yaw=/roll=`），统一做 0 悬空包围盒核验、清理 `static_mesh is None` 僵尸组件、补齐小件剔除距离并同步更新 C++ 据点寻路锚点。为什么：`Rotator` 位置参数误写会把偏航当作俯仰造成悬空，迭代重建遗留的空组件和旧锚点会拖累渲染并破坏 NPC 寻路。

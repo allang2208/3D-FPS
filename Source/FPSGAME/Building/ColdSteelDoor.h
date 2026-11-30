@@ -39,6 +39,8 @@ public:
     /** 尝试开门：返回 false 表示被拒（两侧摆动空间都被实体挡住时不开门，2026-10-04 用户拍板）。 */
     virtual bool OpenDoorFrom(const APawn* InstigatorPawn);
     virtual void ToggleDoorFrom(const APawn* InstigatorPawn);
+    /** Server-authoritative automatic open/close (bypasses player-side lookup for scripted/raid sync). */
+    bool SetDoorOpenAuto(bool bWantOpen, float PreferredLocalXSign = 1.f, bool bPlaySound = false);
     /** 拖拽门（子类）用：松开 E 时在当前角度停住。基类默认无操作。 */
     virtual void ReleaseDoor() {}
 

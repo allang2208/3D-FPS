@@ -61,10 +61,12 @@ public:
     virtual void Tick(float DeltaSeconds) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
-    // Server-side authoritative drive API (called by ULumberMillOperationsSubsystem).
+    // Server-side authoritative drive API (called by ULumberMillOperationsSubsystem & UWitchHutOutpostSubsystem).
     void SetAuthoritativeState(ELumberWagonPhase InPhase, bool bInLoaded, float InDistanceCm, float InSpeedCmPerSec);
     void SetSupplyBlockState(bool bInBlocked, bool bInNightInvasion, int32 InRemainingRaiders);
     void SetDriverWorker(AActor* InDriver);
+    void SetPassengerWorker(AActor* InPassenger);
+    void SetHasHerbCargo(bool bInHasHerbCargo);
     void RefreshDynamicReins();
 
     ELumberWagonPhase GetPhase() const { return static_cast<ELumberWagonPhase>(NetState.Phase); }
@@ -77,6 +79,8 @@ public:
     bool IsInTransit() const;
 
     USceneComponent* GetDriverSeatAnchor() const { return DriverSeatAnchor; }
+    USceneComponent* GetPassengerSeatAnchor() const { return PassengerSeatAnchor; }
+    AActor* GetPassengerWorker() const { return PassengerWorker.Get(); }
     void ApplyArtAssets(
         class UStaticMesh* ChassisSM,
         class UStaticMesh* FrontAxleSM,
@@ -115,6 +119,8 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<USkeletalMeshComponent> HorseManeMesh;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> HarnessMesh;
     UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> DriverSeatAnchor;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> PassengerSeatAnchor;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> HerbCargoCrateMesh;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> ReinLeftRearMesh;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> ReinLeftFrontMesh;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> ReinRightRearMesh;
@@ -124,6 +130,10 @@ private:
     UFUNCTION() void OnRep_NetState();
 
     UPROPERTY(Replicated) TWeakObjectPtr<AActor> DriverWorker;
+    UPROPERTY(ReplicatedUsing=OnRep_PassengerState) TWeakObjectPtr<AActor> PassengerWorker;
+    UPROPERTY(ReplicatedUsing=OnRep_PassengerState) bool bHasHerbCargo = false;
+    UFUNCTION() void OnRep_PassengerState();
+    void RefreshDualSeatLayout();
 
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> HorseIdleClip;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> HorseWalkClip;

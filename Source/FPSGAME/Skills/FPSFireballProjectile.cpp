@@ -83,9 +83,12 @@ void AFPSFireballProjectile::Prepare(UFPSFireballComponent* Ability,APawn* Caste
     NetHoverDuration=Snapshot.HoverDuration;NetSpeed=Snapshot.Speed;NetDropDelay=Snapshot.DropDelay;NetGravity=Snapshot.Gravity;NetRange=Snapshot.Range;NetRadius=Snapshot.Radius;
     NetAftershockDelay=Snapshot.AftershockDelay;NetAftershockDamage=Snapshot.AftershockDamage;
     bNetMoltenCoreEnabled=Snapshot.bMoltenCoreEnabled?1:0;NetMoltenChargeSeconds=Snapshot.MoltenChargeSeconds;
-    Core->SetAsset(CoreFX);Core->SetVariableFloat(TEXT("User.Flight"),0.f);Core->SetVariableFloat(TEXT("User.FlightAge"),0.f);
-    Core->SetRelativeScale3D(FVector(.01f));Core->Activate(true);Trail->SetAsset(TrailFX);
-    Core->AddTickPrerequisiteActor(this);Trail->AddTickPrerequisiteActor(this);MoltenCoreFX->AddTickPrerequisiteActor(this);
+    if(GetNetMode()!=NM_DedicatedServer)
+    {
+        Core->SetAsset(CoreFX);Core->SetVariableFloat(TEXT("User.Flight"),0.f);Core->SetVariableFloat(TEXT("User.FlightAge"),0.f);
+        Core->SetRelativeScale3D(FVector(.01f));Core->Activate(true);Trail->SetAsset(TrailFX);
+        Core->AddTickPrerequisiteActor(this);Trail->AddTickPrerequisiteActor(this);MoltenCoreFX->AddTickPrerequisiteActor(this);
+    }
     AddTickPrerequisiteActor(Caster);
     if(Ability)AddTickPrerequisiteComponent(Ability);
 }
@@ -95,7 +98,7 @@ void AFPSFireballProjectile::PrepareAutonomous(APawn* Caster,const FFireballCast
     SetActorLocation(SpawnLocation,false,nullptr,ETeleportType::TeleportPhysics);
     Prepare(nullptr,Caster,Snapshot,CoreFX,TrailFX,ImpactFX,WaveMaterial,HitSound);
     bAssetsAttached=1;
-    UThermalTargetSubsystem::RegisterFire(Core,FVector(22));
+    if(GetNetMode()!=NM_DedicatedServer)UThermalTargetSubsystem::RegisterFire(Core,FVector(22));
 }
 void AFPSFireballProjectile::SetMoltenAssets(UNiagaraSystem* UpgradeFX,UNiagaraSystem* MoltenFX,USoundBase* UpgradeSound)
 {
@@ -112,10 +115,21 @@ FVector AFPSFireballProjectile::HoverPosition(APawn* Caster)
 }
 void AFPSFireballProjectile::SetPresentationAssets(UNiagaraSystem* CoreFX,UNiagaraSystem* TrailFX,UNiagaraSystem* ImpactFX,UMaterialInterface* WaveMaterial,USoundBase* HitSound)
 {
+    if(GetNetMode()==NM_DedicatedServer){bAssetsAttached=1;return;}
     UThermalTargetSubsystem::RegisterFire(Core,FVector(22));
     Explosion=ImpactFX;Wave=WaveMaterial;ImpactSound=HitSound;bAssetsAttached=1;
-    if(CoreFX){Core->SetAsset(CoreFX);Core->SetVariableFloat(TEXT("User.Flight"),0.f);Core->SetVariableFloat(TEXT("User.FlightAge"),0.f);Core->Activate(true);}
-    if(TrailFX)Trail->SetAsset(TrailFX);
+    if(CoreFX){Core->SetAsset(CoreFX);Core->SetVariableFloat(TEXT("User.Flight"),bFlying?1.f:0.f);Core->SetVariableFloat(TEXT("User.FlightAge"),FlightAge);Core->Activate(true);}
+    if(TrailFX)
+    {
+        Trail->SetAsset(TrailFX);
+        if(bFlying)
+        {
+            const FVector CurPos=GetActorLocation();
+            Trail->SetVariablePosition(TEXT("User.PreviousPosition"),CurPos);
+            Trail->SetVariablePosition(TEXT("User.CurrentPosition"),CurPos);
+            Trail->Activate(true);
+        }
+    }
 }
 void AFPSFireballProjectile::ResolveNetState()
 {
@@ -168,8 +182,12 @@ void AFPSFireballProjectile::LaunchFromHover(const APawn* LeadTarget)
     LaunchPosition=GetActorLocation();
     LaunchVelocity=FPSMagicPreview::LaunchVelocity(LaunchPosition,AimPoint,Cast.Speed,Shooter->GetActorForwardVector());
     Velocity=LaunchVelocity;
-    Core->SetVariableFloat(TEXT("User.Flight"),1.f);
-    UpdateFlightFX(GetActorLocation());Trail->Activate(true);
+    if(GetNetMode()!=NM_DedicatedServer)
+    {
+        Core->SetVariableFloat(TEXT("User.Flight"),1.f);
+        UpdateFlightFX(GetActorLocation());Trail->Activate(true);
+    }
+    if(HasAuthority())ForceNetUpdate();
 }
 void AFPSFireballProjectile::SetAimPreviewActive(bool bActive)
 {
@@ -229,6 +247,7 @@ void AFPSFireballProjectile::UpdateFlightFX(const FVector& PreviousPosition)
     // Core flames use local -X; trail particles keep their world-space birth
     // direction and position, so later actor/camera movement cannot lift them.
     SetActorRotation(Velocity.Rotation());
+    if(GetNetMode()==NM_DedicatedServer)return;
     Core->SetVariableFloat(TEXT("User.FlightAge"),FlightAge);
     Trail->SetVariableVec3(TEXT("User.FlightDirection"),Velocity.GetSafeNormal());
     Trail->SetVariableFloat(TEXT("User.FlightSpeed"),Velocity.Size());
@@ -237,6 +256,7 @@ void AFPSFireballProjectile::UpdateFlightFX(const FVector& PreviousPosition)
 }
 void AFPSFireballProjectile::UpdateOrbVisuals(float Delta,float Grow)
 {
+    if(GetNetMode()==NM_DedicatedServer)return;
     const float Glow=.97f+.02f*FMath::Sin(Age*2.3f)+.01f*FMath::Sin(Age*3.7f+1.1f);
     if(bMoltenOvercharged)
     {
@@ -301,11 +321,28 @@ void AFPSFireballProjectile::Tick(float Delta)
         UpdateOrbVisuals(Delta,Grow);
         if(bFlying)
         {
+            if(Core && Core->GetAsset())Core->SetVariableFloat(TEXT("User.Flight"),1.f);
+            if(Trail && Trail->GetAsset() && !Trail->IsActive())
+            {
+                const FVector CurPos=GetActorLocation();
+                Trail->SetVariablePosition(TEXT("User.PreviousPosition"),ClientPrevPos.IsNearlyZero()?CurPos:ClientPrevPos);
+                Trail->SetVariablePosition(TEXT("User.CurrentPosition"),CurPos);
+                Trail->Activate(true);
+            }
             FlightAge+=Delta;
-            if(ClientPrevPos.IsNearlyZero())ClientPrevPos=GetActorLocation();
-            Velocity=(GetActorLocation()-ClientPrevPos)/FMath::Max(Delta,1e-4f);
-            UpdateFlightFX(ClientPrevPos);
-            ClientPrevPos=GetActorLocation();
+            const FVector CurPos=GetActorLocation();
+            if(ClientPrevPos.IsNearlyZero())ClientPrevPos=CurPos;
+            const FVector StepDelta=CurPos-ClientPrevPos;
+            if(StepDelta.SizeSquared()>1e-4f)
+            {
+                Velocity=StepDelta/FMath::Max(Delta,1e-4f);
+                UpdateFlightFX(ClientPrevPos);
+                ClientPrevPos=CurPos;
+            }
+            else if(Core && Core->GetAsset())
+            {
+                Core->SetVariableFloat(TEXT("User.FlightAge"),FlightAge);
+            }
         }
         else if(bAimPreview)RefreshAimPreview();
         return;
@@ -362,6 +399,7 @@ void AFPSFireballProjectile::Tick(float Delta)
 void AFPSFireballProjectile::PresentMoltenUpgrade()
 {
     if(bMoltenPresented || bFinished)return;
+    if(GetNetMode()==NM_DedicatedServer){bMoltenPresented=1;return;}
     if(!MoltenCoreAsset && !MoltenUpgradeAsset && !MoltenSound)return;
     bMoltenPresented=1;
     MoltenUpgradeAge=0.f;
@@ -384,6 +422,7 @@ void AFPSFireballProjectile::PresentAftershock()
 {
     if(bAftershockPresented || !GetWorld())return;
     bAftershockPresented=1;
+    if(GetNetMode()==NM_DedicatedServer){AftershockLightAge=1.f;return;}
     SetActorTickEnabled(true);
     const FVector Contact=NetExplodePoint;
     const FVector Normal=NetExplodeNormal.IsNearlyZero()?FVector::UpVector:FVector(NetExplodeNormal).GetSafeNormal();
@@ -419,6 +458,7 @@ void AFPSFireballProjectile::PresentAftershock()
 void AFPSFireballProjectile::PresentExplosion(const FVector& Contact,const FVector& Normal,bool bSurfaceHit)
 {
     Core->DeactivateImmediate();if(MoltenCoreFX)MoltenCoreFX->DeactivateImmediate();Light->SetIntensity(0);Trail->Deactivate();
+    if(GetNetMode()==NM_DedicatedServer)return;
     const FRotator ImpactRotation=FRotationMatrix::MakeFromZ(Normal).Rotator();
     const float EffectScale=Cast.Radius/FireballImpactVisuals::BaselineRadius;
     // Same event, same foot: the grass flatten is stamped on the contact the crater used, so
@@ -500,6 +540,7 @@ void AFPSFireballProjectile::Explode(const FHitResult* Hit)
     if(Source.IsValid())Source->ProjectileFinished(this);Source.Reset();
     const bool bHasAftershock=Cast.AftershockDamage>0.f;
     SetLifeSpan(bHasAftershock?FMath::Max(1.6f,Cast.AftershockDelay+.85f):1.2f); // Let the world-space trail and optional aftershock finish cleanly.
+    if(HasAuthority())ForceNetUpdate();
 }
 void AFPSFireballProjectile::EndPlay(const EEndPlayReason::Type Reason)
 { if(Source.IsValid())Source->ProjectileFinished(this);Source.Reset();Super::EndPlay(Reason); }
@@ -569,6 +610,7 @@ void AFireballWildfireBurst::Present()
 {
     if(bPresented || NetRadius<=0.f || !GetWorld())return;
     bPresented=1;
+    if(GetNetMode()==NM_DedicatedServer){SetActorTickEnabled(false);return;}
     const auto* Comp=GetOwner()?GetOwner()->FindComponentByClass<UFPSFireballComponent>():nullptr;
     UNiagaraSystem* ExplosionFX=Comp?Comp->GetExplosionFX():nullptr;
     UMaterialInterface* WaveMat=Comp?Comp->GetShockwaveMaterial():nullptr;

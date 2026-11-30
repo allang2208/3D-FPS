@@ -38,3 +38,5 @@ description: UE5.6-UE5.8 debugging and validation workflow for logs, asset check
 丘陵截图宿主、材质包装引脚与落盘回执，读取 [丘陵截图宿主、材质包装引脚与落盘回执](references/hills-capture-and-material-receipts.md)。
 
 用户要求村庄主客机联测时，读取 [村庄对话与防御联机边界](../ue5-save-load-replication/references/village-dialogue-and-defenses.md)，区分真实拒绝、随机施工占位与测试环境问题。
+
+UE 5.8 无头离线脚本与 D3D12 截帧优先纯 Commandlet `-run=pythonscript` 规避 SemanticSearch/Turnkey 挂起，并传入 `-NoTextureStreaming` 防止近景贴图退化为 32×32 尾 Mip，读取 [UE 5.8 无头 Commandlet 渲染与全 Mip0 独拍规范](references/ue58-headless-commandlet-mip0-qa.md)。

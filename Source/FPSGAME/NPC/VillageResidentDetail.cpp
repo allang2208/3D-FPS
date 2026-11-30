@@ -1,6 +1,7 @@
 #include "VillageResidentDetail.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "ArtisanDefenseComponent.h"
+#include "VillageElfMage.h"
 #include "../WorldGeneration/TemperateHillsWorld.h"
 #include "../WorldGeneration/VillagePresentationView.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -117,10 +118,11 @@ void UVillageResidentDetail::Refresh()
     bool bHasCamera = false;
     const double Distance = VillagePresentationView::Distance(*World, Body->GetComponentLocation(), 0., &bHasCamera);
     const auto* Defense = Owner->FindComponentByClass<UArtisanDefenseComponent>();
+    const auto* ElfMage = Cast<AVillageElfMage>(Owner);
     // Active guard actions need authoritative sockets even for offscreen raids.
     // Prewarm idle guards for approaching remote players independently of the host camera.
-    bool bGameplayPose = Defense && !Defense->IsAtWork();
-    if (Defense && !bGameplayPose && Owner->GetNetMode() == NM_ListenServer)
+    bool bGameplayPose = (Defense && !Defense->IsAtWork()) || (ElfMage && ElfMage->IsDefending());
+    if ((Defense || (ElfMage && !ElfMage->IsCaptive())) && !bGameplayPose && Owner->GetNetMode() == NM_ListenServer)
         for (auto It = World->GetPlayerControllerIterator(); It; ++It)
         {
             const auto* PC = It->Get();

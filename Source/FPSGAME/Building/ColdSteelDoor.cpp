@@ -372,6 +372,47 @@ void AColdSteelDoor::CloseDoor()
     MulticastDoorSound(false);
 }
 
+bool AColdSteelDoor::SetDoorOpenAuto(bool bWantOpen, float PreferredLocalXSign, bool bPlaySound)
+{
+    if (GetNetMode() == NM_Client || !HasAuthority()) return false;
+    if (!bWantOpen)
+    {
+        if (!bOpen) return true;
+        bOpen = false;
+        TargetAngle = 0.f;
+        AutoCloseRemaining = 0.f;
+        PublishSwing();
+        if (bPlaySound) MulticastDoorSound(false);
+        return true;
+    }
+    if (bOpen) return true;
+
+    const float SideSign = bInwardOnly ? 1.f : ((PreferredLocalXSign >= 0.f) ? 1.f : -1.f);
+    const float Preferred = AngleSignForWorldSide(SideSign);
+    OpenDirection = Preferred;
+    bOpenFlipped = false;
+    if (IsSwingBlocked(Preferred))
+    {
+        const float Other = -Preferred;
+        if (!bInwardOnly && !IsSwingBlocked(Other))
+        {
+            OpenDirection = Other;
+            bOpenFlipped = true;
+        }
+        else
+        {
+            UE_LOG(LogTemp, Display, TEXT("ColdSteelDoor %s auto-open blocked on both sides"), *GetName());
+            return false;
+        }
+    }
+    bOpen = true;
+    TargetAngle = FMath::Abs(OpenAngleDegrees) * OpenDirection;
+    AutoCloseRemaining = AutoCloseSeconds;
+    PublishSwing();
+    if (bPlaySound) MulticastDoorSound(true);
+    return true;
+}
+
 void AColdSteelDoor::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);

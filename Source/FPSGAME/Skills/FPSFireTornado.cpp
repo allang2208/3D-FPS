@@ -46,6 +46,7 @@ const TCHAR* const* AFPSFireTornado::AssetPaths() { return FireTornadoAssets::Pa
 
 bool AFPSFireTornado::HasBasicAssets(const TArray<TObjectPtr<UObject>>& Assets)
 {
+    if (IsRunningDedicatedServer()) return true;
     return Assets.Num() >= 6 && (Cast<UNiagaraSystem>(Assets[1]) != nullptr || Cast<UStaticMesh>(Assets[2]) != nullptr);
 }
 
@@ -84,7 +85,7 @@ bool AFPSFireTornado::IsDedicatedServerHost() const
 bool AFPSFireTornado::InitializeTornado(APawn* Shooter, const FFireTornadoCast& Spell, const FVector& InOrigin,
     const FVector& InForward, const TArray<TObjectPtr<UObject>>& Assets)
 {
-    if ((HasAuthority() && !Shooter) || !HasBasicAssets(Assets)) return false;
+    if ((HasAuthority() && !Shooter) || (!IsDedicatedServerHost() && !HasBasicAssets(Assets))) return false;
     Caster = Shooter;
     CastSnapshot = Spell;
     Origin = InOrigin;

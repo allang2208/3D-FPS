@@ -34,4 +34,6 @@ description: FPSGAME 联机源码入口、服务器权威、档案传输、动�
 
 23. 距离流送外围据点（采石场/伐木场等）的营地门须生成在 `PersistentLevel` 防 NetGUID 失配，子关卡卸载重入须清 `bAppliedCompoundState`；停泊马车禁每帧无条件 `ForceNetUpdate()` 与刷脏 `ServerWorldTime`（空闲降 `0.5 Hz`、工人降 `1 Hz`）；随车 NPC 需在 `OnRep_WorkState()` 兜底同包下车坐标，客机需异步预载据点资产。参见 [外围据点流送、马车与门同步](references/outpost-streaming-wagon-and-door-sync.md)。为什么：流送边界与停泊网络风暴会造成客机丢门、下车闪回与空载带宽浪费。
 
+24. 施法防御 NPC 与独立投射物须在 `NM_DedicatedServer` 零视觉/音频预载并同时兼容 `IsRunningDedicatedServer()` 与 `NM_DedicatedServer`（覆盖 PIE DS）；客机投射物须按 `StepDelta.SizeSquared() > 1e-4f` 守卫帧间零位移防旋转/尾焰归零抖动，关键跃迁立即 `ForceNetUpdate()`；网络剔除半径大于警戒扫描半径、双态标志必用 `OnRep`、多播音效/粒子 RPC 需做 JIP `LoadObject` 兜底。参见 [施法防御 NPC、投射物平滑与专用服零视觉预载](references/caster-npc-balcony-and-ds-zero-vfx.md)。为什么：缺少专用服视觉隔离与帧间位移守卫会导致服务端浪费内存、PIE DS 停摆和客机投射物周期抖动。
+
 当前源码入口：`Source/FPSGAME/Multiplayer/`、`Movement/FPSCharacterMovementComponent.*`、`Movement/FPSDodgeRootMotionSource.*`、`Characters/FPSPlayerBodyNetwork.cpp`、`Plugins/ColdSteelNet/Source/`。 为什么：把查阅范围限定在连接、移动和权威实现，避免从历史类名推断现有架构。

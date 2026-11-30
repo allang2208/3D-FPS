@@ -36,3 +36,5 @@ PIE、原工程与独立包性能对照，或资源不全/无怪但帧率更高�
 开放世界丘陵预设分级切换、关闭 CAS VRS、半分辨率局部体积雾与雾袋封顶、VSM 时钟步进与路灯/火把滞回阴影预算、远景接地夜灯剪影及 NPC/马匹 URO/RT 代理规范，读取[温带丘陵与村庄性能优化规范](references/hills-village-gpu-hud-perf.md)。
 
 外围据点（采石场/伐木场等）停泊载具零计算、动态缰绳/工具视锥裁剪、夜间静坐零物理射线快路径、玩家距离门控扫描及 `DefaultGame.ini` Cook 打包清单，读取[外围据点营地 CPU 与打包规范](references/outpost-camp-cpu-and-cook-hygiene.md)。
+
+常驻 NPC 保持 `BLEND_OPAQUE` 仅在淡出窗口瞬态切换共享溶解主材质、禁止对 Meshy 头模执行 Blender `DECIMATE` 以及 8K 皮肤法线降尺瘦身规范，读取[NPC 常驻不透明材质、瞬态溶解与 8K 贴图瘦身规范](references/npc-opaque-dissolve-and-texture-slimming.md)。
