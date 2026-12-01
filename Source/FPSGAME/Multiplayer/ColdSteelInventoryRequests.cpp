@@ -66,7 +66,7 @@ bool AColdSteelPlayerState::RequestInventoryAction(FColdSteelInventoryRequest Re
     auto* PC=Cast<APlayerController>(GetOwner());
     auto* Model=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr;
     if(GetNetMode()==NM_Standalone||!PC||!PC->IsLocalController()||!PC->GetPawn()||!Model
-        ||bInventoryRequestPending||bCampfirePending)return false;
+        ||bInventoryRequestPending||bCampfirePending||(!WeaponLoadoutQueue.IsEmpty()&&Request.Action!=EColdSteelInventoryAction::WeaponLoadout))return false;
     if(TeamTravelId.IsValid()){Model->PostNotice(TEXT("队伍换图"),TEXT("正在保存档案，请稍候"));return false;}
     Request.Sequence=++InventoryRequestSequence;
     if(!Request.Sequence)Request.Sequence=++InventoryRequestSequence;
@@ -225,12 +225,18 @@ void AColdSteelPlayerState::ProcessInventoryAction(const FColdSteelInventoryRequ
     auto* Model=PC->IsLocalController()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():ShadowModel.Get();
     if(Model)Model->SyncRuntime();
     const auto Before=Model?Model->Snapshot():FColdSteelProfile{};
-    FString Reason;bool Success=false;
+    FString Reason;bool Success=false;bool RetryLoadout=false;
     const auto* Health=Pawn?Pawn->FindComponentByClass<UFPSCombatHealthComponent>():nullptr;
     if(!Pawn||Request.Pawn!=Pawn||!Health||Health->IsDead())Reason=TEXT("角色已变化或无法操作");
     else if(!Model)Reason=TEXT("角色档案正在同步，请稍后重试");
     else if(Model->HasUnconfirmedTransactionSave())Reason=TEXT("交易保存结果待恢复，当前不能继续扣费或领取");
-    else if(Request.Revision!=Before.CampfireInventoryRevision)Reason=TEXT("库存正在更新，请稍后重试");
+    else if(Request.Revision!=Before.CampfireInventoryRevision)
+    {
+        RetryLoadout=Request.Action==EColdSteelInventoryAction::WeaponLoadout && Request.Revision<Before.CampfireInventoryRevision;
+        Reason=RetryLoadout?TEXT("正在更新库存并继续换装"):TEXT("库存正在更新，请稍后重试");
+    }
+    else if(Request.Action==EColdSteelInventoryAction::WeaponLoadout)
+        Success=CommitWeaponLoadout(Request,*Model,Reason);
     else if(Request.Action==EColdSteelInventoryAction::MountGear)
     {
         if(Request.Mode==TEXT("equip") || Request.Mode==TEXT("remove"))
@@ -337,7 +343,7 @@ void AColdSteelPlayerState::ProcessInventoryAction(const FColdSteelInventoryRequ
     if(Request.Action==EColdSteelInventoryAction::Consume && Request.ConsumableUseId==ConsumableUseId)ConsumableUseId.Invalidate();
     if(Reason.IsEmpty())Reason=TEXT("物品已变化或当前无法使用");
     const auto After=Model?Model->Snapshot():Before;
-    QueueInventoryReply(Request,Success,Reason,Before,After);
+    QueueInventoryReply(Request,Success,Reason,Before,After,RetryLoadout);
     if(Success)
     {
         bServerDirty=true;ServerSaveTimer=20.f;
@@ -347,10 +353,12 @@ void AColdSteelPlayerState::ProcessInventoryAction(const FColdSteelInventoryRequ
 }
 
 void AColdSteelPlayerState::QueueInventoryReply(const FColdSteelInventoryRequest& Request,bool Success,
-    const FString& Reason,const FColdSteelProfile& Before,const FColdSteelProfile& After)
+    const FString& Reason,const FColdSteelProfile& Before,const FColdSteelProfile& After,bool RetryLoadout)
 {
     auto* Reply=NewObject<UColdSteelInventoryReply>();
     Reply->Sequence=Request.Sequence;Reply->Revision=After.CampfireInventoryRevision;
+    Reply->bRetryLoadoutAfterMirror=RetryLoadout;
+    bMirrorAfterLoadoutReply=RetryLoadout;
     Reply->bSuccess=Success;Reply->Message=Reason;Reply->WorldReceipts=After.CampfireWorldReceipts;
     if(Request.Action==EColdSteelInventoryAction::BowShot)
     {
@@ -426,7 +434,7 @@ void AColdSteelPlayerState::QueueInventoryReply(const FColdSteelInventoryRequest
             }
         }
         if(Request.Action==EColdSteelInventoryAction::BowShot||Request.Action==EColdSteelInventoryAction::Harvest)Reply->StaminaSpent=FMath::Max(0.f,Before.Stamina-After.Stamina);
-        Reply->bEquipmentChanged=Before.ActiveWeaponSlot!=After.ActiveWeaponSlot||Before.ActiveProductionTool!=After.ActiveProductionTool;
+        Reply->bEquipmentChanged=Request.Action==EColdSteelInventoryAction::WeaponLoadout||Before.ActiveWeaponSlot!=After.ActiveWeaponSlot||Before.ActiveProductionTool!=After.ActiveProductionTool;
         Reply->ActiveWeaponSlot=After.ActiveWeaponSlot;Reply->ActiveProductionTool=After.ActiveProductionTool;
     }
     InventoryReplyOutgoing.Reset();InventoryReplyChunk=0;ReplySequence=Request.Sequence;
@@ -471,7 +479,18 @@ void AColdSteelPlayerState::TickInventoryReply()
     Chunk.Append(InventoryReplyOutgoing.GetData()+Start,FMath::Min(ProfileChunkSize,InventoryReplyOutgoing.Num()-Start));
     ClientInventoryReplyChunk(ReplySequence,InventoryReplyChunk,Total,Chunk);
     LastInventoryReplyAt=Now;
-    if(++InventoryReplyChunk==Total)InventoryReplyOutgoing.Reset();
+    if(++InventoryReplyChunk==Total)
+    {
+        InventoryReplyOutgoing.Reset();
+        if(bMirrorAfterLoadoutReply)
+        {
+            // Both messages use the same reliable actor channel. Release the owner inventory
+            // lock with the rejection before transmitting the baseline for its retry.
+            bMirrorAfterLoadoutReply=false;
+            bForceOwnerMirror=true;
+            ShadowMirrorTimer=3.f;
+        }
+    }
 }
 
 void AColdSteelPlayerState::ClientInventoryReplyChunk_Implementation(uint32 Sequence,int32 Index,int32 Total,const TArray<uint8>& Chunk)
@@ -485,6 +504,14 @@ void AColdSteelPlayerState::ClientInventoryReplyChunk_Implementation(uint32 Sequ
     auto* Reply=NewObject<UColdSteelInventoryReply>();
     const bool Decoded=ColdSteelProfileTransfer::BlobToSaveObject(InventoryReplyIncoming,Reply)&&Reply->Sequence==Sequence;
     InventoryReplyIncoming.Reset();bInventoryRequestPending=bInventoryWaitingUpload=false;
+    if(PendingInventoryRequest.Action==EColdSteelInventoryAction::WeaponLoadout && !WeaponLoadoutQueue.IsEmpty()
+        && WeaponLoadoutPawn.IsValid() && WeaponLoadoutPawn==InventoryRequestPawn)
+    {
+        if(Decoded && Reply->bRetryLoadoutAfterMirror)
+            LoadoutWaitRevision=Reply->Revision;
+        else
+            WeaponLoadoutQueue.RemoveAt(0);
+    }
     bool OwnerAppliedReceipt=false;
     if(auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())
     {
@@ -530,7 +557,8 @@ void AColdSteelPlayerState::ClientInventoryReplyChunk_Implementation(uint32 Sequ
         const bool InitialOpen=PendingInventoryRequest.Action==EColdSteelInventoryAction::ContainerOpen&&PendingInventoryRequest.Count==0;
         if(Decoded&&InventoryRequestPawn.Get()==GetPawn()&&(InitialOpen||Model->bWarehouseOpen))
             Model->ApplyNetworkContainerView(Reply,PendingInventoryRequest.Target);
-        if(!Applied||!Reply->bSuccess||PendingInventoryRequest.Action!=EColdSteelInventoryAction::ContainerOpen||PendingInventoryRequest.Count!=-1)
+        const bool QuietSwitch=PendingInventoryRequest.Action==EColdSteelInventoryAction::WeaponLoadout && PendingInventoryRequest.Item.IsEmpty();
+        if(!Applied||!Reply->bSuccess||(!QuietSwitch&&(PendingInventoryRequest.Action!=EColdSteelInventoryAction::ContainerOpen||PendingInventoryRequest.Count!=-1)))
             Model->PostNotice(PendingInventoryRequest.Action==EColdSteelInventoryAction::Building?TEXT("建造"):TEXT("联机物品操作"),
                 Applied?Reply->Message:TEXT("结果正在重新同步"));
     }

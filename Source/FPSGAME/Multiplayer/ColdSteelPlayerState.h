@@ -210,6 +210,8 @@ public:
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     bool RequestInventoryAction(EColdSteelInventoryAction Action,const FString& Item=FString(),AActor* Target=nullptr);
     bool RequestInventoryAction(FColdSteelInventoryRequest Request);
+    bool RequestWeaponLoadout(const FString& Item,int32 TargetSlot);
+    int32 RequestedWeaponSlot(int32 ConfirmedSlot) const;
     bool RequestArtisanLesson(class AVillageArtisanMerchant* Teacher,uint32 ConversationSession);
     UFUNCTION(Server,Reliable) void ServerBeginConsumableUse(APawn* SourcePawn,FGuid UseId,const FString& Item,FName Definition);
     UFUNCTION(Server,Reliable) void ServerCancelConsumableUse(FGuid UseId);
@@ -508,6 +510,17 @@ private:
     TArray<uint8> InventoryReplyOutgoing,InventoryReplyIncoming;
     int32 InventoryReplyChunk=0,InventoryReplyTotal=0;
     double LastInventoryReplyAt=0.;
+    struct FQueuedWeaponLoadout
+    {
+        FString Item;
+        int32 Slot;
+    };
+    TArray<FQueuedWeaponLoadout> WeaponLoadoutQueue;
+    TWeakObjectPtr<APawn> WeaponLoadoutPawn;
+    int64 LoadoutWaitRevision=0;
+    bool bMirrorAfterLoadoutReply=false;
+    void TickWeaponLoadout();
+    bool CommitWeaponLoadout(const FColdSteelInventoryRequest& Request,UColdSteelStatusModel& Model,FString& Reason);
     void TickInventoryReply();
     void ProcessInventoryAction(const FColdSteelInventoryRequest& Request);
     TWeakObjectPtr<APawn> ConsumablePawn;
@@ -520,7 +533,7 @@ private:
     bool CanAuthorityBeginConsumable(const APawn* Pawn) const;
     FTimerHandle ConsumableContactTimer;
     void QueueInventoryReply(const FColdSteelInventoryRequest& Request,bool Success,const FString& Reason,
-        const FColdSteelProfile& Before,const FColdSteelProfile& After);
+        const FColdSteelProfile& Before,const FColdSteelProfile& After,bool RetryLoadout=false);
     uint32 Super90LocalSequence=0,Super90ProcessedSequence=0,Super90Revision=0,Super90AppliedRevision=0;
     uint32 PendingSuper90Revision=0,IncomingSuper90Revision=0;
     TArray<FSuper90PredictedShot> Super90PredictedShots;
@@ -714,7 +727,7 @@ private:
     uint32 LocalGunsmithSequence=0,ProcessedGunsmithSequence=0,UploadedGunsmithSequence=0;
     uint32 PendingUploadGunsmithSequence=0,IncomingGunsmithSequence=0;
     uint32 PendingMirrorGunsmithSequence=0,ReceivingMirrorGunsmithSequence=0;
-    bool bGunsmithReplyPending=false;
+    bool bForceOwnerMirror=false;
     TMap<FString,TSet<FString>> PendingGunsmithInstances;
     bool bHasLastSent = false;
     /** 最近分片发送的真实时间；整块完成后也作为 30s 生命体征补传的基准。 */

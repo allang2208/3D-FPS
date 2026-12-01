@@ -178,18 +178,18 @@ void AColdSteelPlayerState::TickShadowMirror(float DeltaSeconds)
         for(auto& Item:Save->Profile.Items)if(Item.TorchBurnedSeconds>0.)
             Item.TorchBurnedSeconds=60.*FMath::FloorToInt(Item.TorchBurnedSeconds/60.);
         TArray<uint8> WithoutFoodTime;
-        if(!SaveToBlob(Save,WithoutFoodTime)||(!bGunsmithReplyPending&&WithoutFoodTime==LastMirrorWithoutFoodTime))return;
+        if(!SaveToBlob(Save,WithoutFoodTime)||(!bForceOwnerMirror&&WithoutFoodTime==LastMirrorWithoutFoodTime))return;
         Save->Profile.FoodClockDay=FoodDay;
         Save->Profile.MountRoster=ShadowModel->ProfileView().MountRoster;
         const auto& LiveItems=ShadowModel->Items();
         for(int32 I=0;I<LiveItems.Num();++I)
             Save->Profile.Items[I].TorchBurnedSeconds=LiveItems[I].TorchBurnedSeconds;
         TArray<uint8> Blob;
-        if (!SaveToBlob(Save, Blob) || (!bGunsmithReplyPending&&(Blob == LastAppliedBlob || Blob == LastMirrorBlob))) return;
+        if (!SaveToBlob(Save, Blob) || (!bForceOwnerMirror&&(Blob == LastAppliedBlob || Blob == LastMirrorBlob))) return;
         LastMirrorWithoutFoodTime=MoveTemp(WithoutFoodTime);
         PendingMirrorBlob = MoveTemp(Blob);
         PendingMirrorPawn=GetPawn();PendingMirrorCastSequence=ProcessedCastSequence;
-        PendingMirrorGunsmithSequence=ProcessedGunsmithSequence;bGunsmithReplyPending=false;
+        PendingMirrorGunsmithSequence=ProcessedGunsmithSequence;bForceOwnerMirror=false;
         const auto* GS=GetWorld()->GetGameState();
         PendingMirrorCapturedAt=GS?GS->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds();
         NextMirrorChunk = 0;
@@ -764,7 +764,7 @@ void AColdSteelPlayerState::ServerSubmitProfileChunk_Implementation(int32 Upload
         auto ResolveGunsmith=[&]()
         {
             if(ProcessedGunsmithSequence==GunsmithSequence)return;
-            ProcessedGunsmithSequence=GunsmithSequence;bGunsmithReplyPending=true;ShadowMirrorTimer=3.f;
+            ProcessedGunsmithSequence=GunsmithSequence;bForceOwnerMirror=true;ShadowMirrorTimer=3.f;
         };
         if (Completed == LastAppliedBlob&&ProcessedGunsmithSequence==GunsmithSequence) {LastAcceptedUploadId=UploadId;SendInventoryBaseline();return;}
         if (UColdSteelProfileSave* Save = BlobToSave(Completed))

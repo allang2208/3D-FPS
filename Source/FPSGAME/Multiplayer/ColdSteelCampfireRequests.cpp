@@ -31,7 +31,7 @@ bool AColdSteelPlayerState::RequestCampfire(AColdSteelCampfire* Fire,uint8 Actio
 {
     auto* PC=Cast<APlayerController>(GetOwner());
     auto* M=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr;
-    if(!PC||!PC->IsLocalController()||!IsValid(Fire)||!M||bCampfirePending||bInventoryRequestPending||Action>2)return false;
+    if(!PC||!PC->IsLocalController()||!IsValid(Fire)||!M||bCampfirePending||bInventoryRequestPending||!WeaponLoadoutQueue.IsEmpty()||Action>2)return false;
     bCampfireResultSucceeded=false;
     if(TeamTravelId.IsValid()){CampfireResultText=TEXT("队伍正在保存档案，请稍候");return false;}
     if(!Fire->CanOperate(PC)){CampfireResultText=TEXT("请靠近篝火后操作");return false;}

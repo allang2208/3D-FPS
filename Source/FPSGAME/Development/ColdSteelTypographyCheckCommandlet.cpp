@@ -83,6 +83,10 @@ int32 UColdSteelTypographyCheckCommandlet::Main(const FString& Params)
         Check(UsesFace(Font,0x88C5,File) && UsesFace(Font,'M',File) && UsesFace(Font,'2',File),TEXT("Chinese, Latin and digits resolve to the requested weight"));
         Check(UsesFace(Font,0x1F4A7,TEXT("NotoColorEmoji.ttf")) && UsesFace(Font,0x1F9B4,TEXT("NotoColorEmoji.ttf")),
             TEXT("water drop and bone resolve to a staged color font"));
+        Check(UsesFace(Font,0x230A,TEXT("NotoSansSymbols-VF.ttf")) && UsesFace(Font,0x230B,TEXT("NotoSansSymbols-VF.ttf")),
+            TEXT("shield formula floor brackets resolve to the text symbol face"));
+        Check(UsesFace(Font,0x2717,TEXT("NotoSansSymbols2-Regular.ttf")) && UsesFace(Font,0x25B8,TEXT("NotoSansSymbols2-Regular.ttf"))
+            && UsesFace(Font,0x25BE,TEXT("NotoSansSymbols2-Regular.ttf")),TEXT("workshop and disclosure marks resolve to the symbol face"));
         Check(UsesFace(Font,0x26E8,TEXT("NotoSansSymbols-VF.ttf")) && UsesFace(Font,0x2726,TEXT("NotoSansSymbols2-Regular.ttf"))
             && UsesFace(Font,0x27A4,TEXT("NotoSansSymbols2-Regular.ttf")),TEXT("shield, star and arrow resolve to their symbol faces"));
         Check(Measure->Measure(TEXT("111,111"),Font).X == Measure->Measure(TEXT("888,888"),Font).X,TEXT("same-length balances have equal widths"));

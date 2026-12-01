@@ -235,6 +235,7 @@ void AColdSteelPlayerState::Tick(float DeltaSeconds)
     else
     {
         if(bMirrorReady)OnRep_MirrorBlob();
+        TickWeaponLoadout();
         TickUpload(DeltaSeconds);
         TickClientDiagnostics(DeltaSeconds);
     }

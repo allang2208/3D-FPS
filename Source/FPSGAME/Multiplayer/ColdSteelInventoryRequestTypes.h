@@ -36,7 +36,8 @@ enum class EColdSteelInventoryAction : uint8
     ArtisanLesson,
     MountPotion,
     MountGear,
-    MountRelease
+    MountRelease,
+    WeaponLoadout
 };
 
 USTRUCT()
@@ -105,6 +106,7 @@ public:
     UPROPERTY() uint32 Sequence = 0;
     UPROPERTY() int64 Revision = 0;
     UPROPERTY() bool bSuccess = false;
+    UPROPERTY() bool bRetryLoadoutAfterMirror = false;
     // Explicit outcome even when the replicated perfect flag did not change.
     UPROPERTY() bool bBowPerfect=false;
     UPROPERTY() bool bBowPiercing=false;

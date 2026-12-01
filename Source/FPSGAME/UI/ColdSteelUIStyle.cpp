@@ -43,10 +43,15 @@ namespace
         Font->FallbackTypeface.Typeface.Fonts.Emplace(RegularFace, Emoji, EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
 
         // These catalogue symbols have text presentation and are absent from both SC and Color Emoji.
-        auto& Shield = Font->SubTypefaces.AddDefaulted_GetRef();
-        Shield.CharacterRanges.Emplace(0x26E8);
-        Shield.Typeface.Fonts.Emplace(RegularFace, Directory / TEXT("NotoSansSymbols-VF.ttf"), EFontHinting::AutoLight, EFontLoadingPolicy::LazyLoad);
+        auto& TextSymbols = Font->SubTypefaces.AddDefaulted_GetRef();
+        TextSymbols.CharacterRanges.Emplace(0x230A); // ⌊
+        TextSymbols.CharacterRanges.Emplace(0x230B); // ⌋
+        TextSymbols.CharacterRanges.Emplace(0x26E8);
+        TextSymbols.Typeface.Fonts.Emplace(RegularFace, Directory / TEXT("NotoSansSymbols-VF.ttf"), EFontHinting::AutoLight, EFontLoadingPolicy::LazyLoad);
         auto& Marks = Font->SubTypefaces.AddDefaulted_GetRef();
+        Marks.CharacterRanges.Emplace(0x25B8); // ▸
+        Marks.CharacterRanges.Emplace(0x25BE); // ▾
+        Marks.CharacterRanges.Emplace(0x2717); // ✗
         Marks.CharacterRanges.Emplace(0x2726);
         Marks.CharacterRanges.Emplace(0x27A4);
         Marks.Typeface.Fonts.Emplace(RegularFace, Directory / TEXT("NotoSansSymbols2-Regular.ttf"), EFontHinting::AutoLight, EFontLoadingPolicy::LazyLoad);

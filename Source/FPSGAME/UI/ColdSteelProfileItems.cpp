@@ -71,6 +71,14 @@ bool UColdSteelStatusModel::CycleWeapon()
     if(auto* Pawn=RuntimePawn())if(auto* Tool=Pawn->FindComponentByClass<UProductionToolComponent>();Tool&&Tool->QueueThunderWeaponSwitch())
     {Message=TEXT("接锤后切换武器");return true;}
     if(!Current.ActiveProductionTool.IsEmpty())return StowProductionTool();
+    if(auto* Pawn=RuntimePawn();Pawn && Pawn->GetNetMode()==NM_Client)
+    {
+        auto* PS=Pawn->GetPlayerState<AColdSteelPlayerState>();
+        if(!PS)return false;
+        const bool Queued=PS->RequestWeaponLoadout(FString(),INDEX_NONE);
+        Message=Queued?TEXT("正在切换武器组"):TEXT("暂时无法切换武器组");
+        return Queued;
+    }
     SyncRuntime();auto P=Snapshot();
     // Cycle the two equipment loadouts even when the destination has no weapon.
     // CommitState saves the selected slot and applies the existing unarmed path.
@@ -276,6 +284,18 @@ bool UColdSteelStatusModel::MoveItem(const FString& Id,int32 Place,int32 Cell,in
     // 与 TransferWarehouse 同口径：拖拽把储物箱里的弹药物品放进背包/夹层＝转弹药池。
     if(const FColdSteelItem* Prev=FindItem(Id);(Place==0||Place==ColdSteelCompartment::Place)&&Prev&&Prev->Place==ColdSteelWarehouse::Place&&!Prev->Container.IsEmpty()&&AmmoType(Prev->Definition))
         return ConvertChestAmmoToPool(Id);
+    if(Place==1 && IsLoadoutSlot(Cell))
+    {
+        const auto* Item=FindItem(Id);
+        auto* Pawn=RuntimePawn();
+        if(Item && (Item->Place==0 || Item->Place==ColdSteelCompartment::Place) && Pawn && Pawn->GetNetMode()==NM_Client)
+        {
+            auto* PS=Pawn->GetPlayerState<AColdSteelPlayerState>();
+            const bool Queued=PS && PS->RequestWeaponLoadout(Id,Cell);
+            Message=Queued?TEXT("正在同步装备"):TEXT("暂时无法换装");
+            return Queued;
+        }
+    }
     return CommitProposal(ProposeMove(Id,Place,Cell,Orientation));
 }
 bool UColdSteelStatusModel::AddItem(const FString& Def,int64 Count){if(ColdSteelCurrency::IsCurrency(Def))return GrantSouls(Count);if(AmmoType(Def))return GrantAmmo(Def,Count);if(Count<=0||Count>9007199254740991ll||!Definitions.Contains(ColdSteelStaff::CanonicalDefinition(Def)))return false;SyncRuntime();auto P=Snapshot();if(!Insert(P.Items,CreateItem(Def,Count))){Message=TEXT("背包空间不足");return false;}return CommitState(P);}
@@ -397,9 +417,9 @@ bool UColdSteelStatusModel::UseConsumableAtContact(const FString& Id,bool bPotio
     }
     return CommitState(P);
 }
-ColdSteelInventory::FQuickWeaponTarget ColdSteelInventory::ActiveWeaponTarget(const UColdSteelStatusModel& Model,const FColdSteelItem& Item)
+static ColdSteelInventory::FQuickWeaponTarget WeaponTargetInGroup(const UColdSteelStatusModel& Model,const FColdSteelItem& Item,int32 Active)
 {
-    const int32 Active=Model.ProfileView().ActiveWeaponSlot,Off=Model.ActiveOffhandSlot();
+    const int32 Off=Active==6?8:11;
     const auto* Main=Model.Equipped(Active);
     const auto* Left=Model.Equipped(Off);
     if(IsWoodenTorch(Item) && Main && IsAlchemySpellbook(*Main) && CanEquip(Item,Off))
@@ -414,6 +434,35 @@ ColdSteelInventory::FQuickWeaponTarget ColdSteelInventory::ActiveWeaponTarget(co
     if(CanEquip(Item,Active))return {Active,false};
     if(CanEquip(Item,Off))return {Off,IsShield(Item) && !Locked(Model.Items(),Off)};
     return {};
+}
+
+ColdSteelInventory::FQuickWeaponTarget ColdSteelInventory::ActiveWeaponTarget(const UColdSteelStatusModel& Model,const FColdSteelItem& Item)
+{
+    int32 Active=Model.ProfileView().ActiveWeaponSlot;
+    if(auto* Pawn=Model.RuntimePawn();Pawn && Pawn->GetNetMode()==NM_Client)
+        if(auto* PS=Pawn->GetPlayerState<AColdSteelPlayerState>())Active=PS->RequestedWeaponSlot(Active);
+    return WeaponTargetInGroup(Model,Item,Active);
+}
+
+int32 ColdSteelInventory::QuickEquipSlot(const UColdSteelStatusModel& Model,const FColdSteelItem& I)
+{
+    const auto Target=WeaponTargetInGroup(Model,I,Model.ProfileView().ActiveWeaponSlot);
+    if(Target.Slot!=INDEX_NONE)
+    {
+        const bool BothLoadoutsInUse=(Model.Equipped(6)||Model.Equipped(8)) && (Model.Equipped(9)||Model.Equipped(11));
+        if(Target.bPreferPairing || BothLoadoutsInUse)
+            return Target.Slot;
+    }
+    const auto AutoSlot=[&](int32 S)
+    {
+        if(!CanEquip(I,S)||Locked(Model.Items(),S))return false;
+        if((!UsesKukriMoveset(I)&&!IsWoodenTorch(I))||(S!=8&&S!=11))return true;
+        const auto* Paired=Model.Equipped(S==8?6:9);
+        return Paired&&(IsDualPistol(*Paired)||UsesKukriMoveset(*Paired)||UsesStaffMelee(*Paired)||(IsWoodenTorch(I)&&IsAlchemySpellbook(*Paired)));
+    };
+    for(int32 S=0;S<SlotNames().Num();++S)if(AutoSlot(S)&&!Model.Equipped(S))return S;
+    for(int32 S=0;S<SlotNames().Num();++S)if(AutoSlot(S))return S;
+    return INDEX_NONE;
 }
 
 bool UColdSteelStatusModel::DefaultAction(const FString& Id)
@@ -435,21 +484,14 @@ bool UColdSteelStatusModel::DefaultAction(const FString& Id)
         Message=I.Definition.StartsWith(TEXT("enchant_scroll_"))?TEXT("附魔卷轴请在强化台的附魔页使用"):TEXT("强化道具请在强化台使用");
         return false;
     }
-    const auto Target=ActiveWeaponTarget(*this,I);
-    if(Target.Slot!=INDEX_NONE)
+    if(auto* Pawn=RuntimePawn();Pawn && Pawn->GetNetMode()==NM_Client && (CanEquip(I,6)||CanEquip(I,8)))
     {
-        const bool BothLoadoutsInUse=(Equipped(6)||Equipped(8)) && (Equipped(9)||Equipped(11));
-        if(Target.bPreferPairing || BothLoadoutsInUse)
-            return MoveItem(Id,1,Target.Slot);
+        auto* PS=Pawn->GetPlayerState<AColdSteelPlayerState>();
+        const bool Queued=PS && PS->RequestWeaponLoadout(Id,INDEX_NONE);
+        Message=Queued?TEXT("正在同步装备"):TEXT("暂时无法换装");
+        return Queued;
     }
-    const auto AutoSlot=[&](int32 S)
-    {
-        if(!CanEquip(I,S)||Locked(Current.Items,S))return false;
-        if((!UsesKukriMoveset(I)&&!IsWoodenTorch(I))||(S!=8&&S!=11))return true;
-        const auto* Paired=Equipped(S==8?6:9);
-        return Paired&&(IsDualPistol(*Paired)||UsesKukriMoveset(*Paired)||UsesStaffMelee(*Paired)||(IsWoodenTorch(I)&&IsAlchemySpellbook(*Paired)));
-    };
-    for(int32 S=0;S<SlotNames().Num();++S)if(AutoSlot(S)&&!Equipped(S))return MoveItem(Id,1,S);
-    for(int32 S=0;S<SlotNames().Num();++S)if(AutoSlot(S))return MoveItem(Id,1,S);
+    const int32 Slot=QuickEquipSlot(*this,I);
+    if(Slot!=INDEX_NONE)return MoveItem(Id,1,Slot);
     Message=TEXT("该物品不能穿戴或使用");return false;
 }
