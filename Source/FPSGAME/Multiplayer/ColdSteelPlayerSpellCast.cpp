@@ -57,6 +57,7 @@
 #include "../Skills/FPSIceWallComponent.h"
 #include "../Skills/FPSBlizzardComponent.h"
 #include "../Skills/FPSAbsoluteZeroComponent.h"
+#include "../Skills/FPSThunderJudgmentComponent.h"
 #include "../Skills/FPSHolyLightComponent.h"
 #include "../Skills/FPSIceArmorComponent.h"
 #include "../Skills/FPSLightningHasteComponent.h"
@@ -69,6 +70,7 @@
 #include "../Skills/IceWallTypes.h"
 #include "../Skills/BlizzardTypes.h"
 #include "../Skills/AbsoluteZeroTypes.h"
+#include "../Skills/ThunderJudgmentTypes.h"
 #include "../Skills/HolyLightTypes.h"
 #include "../Skills/LightningTypes.h"
 #include "../Skills/FireMagicTypes.h"
@@ -126,6 +128,7 @@ void AColdSteelPlayerState::CancelPendingNetworkCast()
     if(PendingCastOrb.IsValid())PendingCastOrb->Destroy();
     PendingCastOrb.Reset();
     if(Skill==TEXT("absoluteZero"))if(auto* Pawn=GetPawn())if(auto* AZ=Pawn->FindComponentByClass<UFPSAbsoluteZeroComponent>())AZ->NetCancelChannel();
+    if(Skill==TEXT("thunderLance"))if(auto* Pawn=GetPawn())if(auto* E=Pawn->FindComponentByClass<UFPSElectricMagicComponent>())E->NetEndLanceCharge();
     if(ShadowModel)ShadowModel->RefundUnreleasedCast(Paid,Skill);
     bServerDirty=true;
 }
@@ -164,7 +167,7 @@ struct FNetCastSkill { FName Id; };
 const FNetCastSkill NetCastSkills[] = {
     { TEXT("fireball") }, { TEXT("fireTornado") }, { TEXT("iceSpike") }, { TEXT("iceWall") }, { TEXT("blizzard") }, { TEXT("absoluteZero") },
     { TEXT("holyLight") }, { TEXT("lightning") }, { TEXT("meteor") }, { TEXT("flameArmor") }, { TEXT("iceArmor") }, { TEXT("lightningHaste") }, { TEXT("dragonBreath") },
-    { TEXT("stormDomain") }, { TEXT("thunderLance") }, { TEXT("starMarrowCharge") },
+    { TEXT("stormDomain") }, { TEXT("thunderLance") }, { TEXT("thunderJudgment") }, { TEXT("starMarrowCharge") },
 };
 bool IsNetCastSkill(FName Id)
 {
@@ -223,7 +226,9 @@ void AColdSteelPlayerState::ExecuteCastRequest(const FColdSteelNetCastRequest& R
             if (PendingCastOrb.IsValid()) { PendingCastOrb->Destroy(); PendingCastOrb.Reset(); }
             if (Request.SkillId == TEXT("absoluteZero") && Pawn)
                 if (auto* AZ = Pawn->FindComponentByClass<UFPSAbsoluteZeroComponent>()) AZ->NetCancelChannel();
-            if (Request.Phase == 2||Request.SkillId==TEXT("blizzard")||Request.SkillId==TEXT("fireTornado")||Request.SkillId==TEXT("absoluteZero")) ShadowModel->RefundUnreleasedCast(PendingCastPaidMana, Request.SkillId);
+            if (Request.SkillId == TEXT("thunderLance") && Pawn)
+                if (auto* E = Pawn->FindComponentByClass<UFPSElectricMagicComponent>()) E->NetEndLanceCharge();
+            if (Request.Phase == 2||Request.SkillId==TEXT("blizzard")||Request.SkillId==TEXT("fireTornado")||Request.SkillId==TEXT("absoluteZero")||Request.SkillId==TEXT("thunderJudgment")) ShadowModel->RefundUnreleasedCast(PendingCastPaidMana, Request.SkillId);
             else
             {
                 if (Request.SkillId == TEXT("fireball")) ShadowModel->FinishFireballCast();
@@ -311,6 +316,14 @@ void AColdSteelPlayerState::ExecuteCastRequest(const FColdSteelNetCastRequest& R
             if (!A || !A->NetCommitNova(Pawn, Request, ShadowModel, PendingAbsoluteZeroStats)) { Reject(7); return; }
             PendingCastSkill = NAME_None; PendingCastPaidMana = 0.f;
             Accept(); return;
+        }
+        if (Request.SkillId == TEXT("thunderJudgment"))
+        {
+            if (PendingCastSkill != TEXT("thunderJudgment")) { Reject(3); return; }
+            auto* TJ = Pawn->FindComponentByClass<UFPSThunderJudgmentComponent>();
+            if (!TJ || !TJ->NetCommitZone(Pawn, Request, ShadowModel, PendingThunderJudgmentStats)) { Reject(7); return; }
+            PendingCastSkill = NAME_None; PendingCastPaidMana = 0.f;
+            Accept(false); return;
         }
         if(Request.SkillId==TEXT("lightningHaste"))
         {
@@ -419,6 +432,13 @@ void AColdSteelPlayerState::ExecuteCastRequest(const FColdSteelNetCastRequest& R
         PendingCastPaidMana = Stats.ManaCost;
         PendingAbsoluteZeroStats = Stats;
     }
+    else if (Request.SkillId == TEXT("thunderJudgment"))
+    {
+        const FThunderJudgmentCast Stats = ShadowModel->ThunderJudgmentStats();
+        if (!ShadowModel->BeginThunderJudgmentCast(Stats)) { Reject(6); return; }
+        PendingCastPaidMana = Stats.ManaCost;
+        PendingThunderJudgmentStats = Stats;
+    }
     else if(Request.SkillId==TEXT("lightningHaste"))
     {
         const auto Stats=ShadowModel->LightningHasteStats();const float Before=ShadowModel->Snapshot().Mana;
@@ -461,6 +481,8 @@ void AColdSteelPlayerState::ExecuteCastRequest(const FColdSteelNetCastRequest& R
     {
         const FElectricMagicCast Stats = ShadowModel->ElectricMagicStats(Request.SkillId);
         if (!ShadowModel->BeginElectricMagicCast(Request.SkillId, Stats)) { Reject(6); return; }
+        if (Request.SkillId == TEXT("thunderLance"))
+            if (auto* E = Pawn->FindComponentByClass<UFPSElectricMagicComponent>()) E->NetBeginLanceCharge(Stats);
         PendingCastPaidMana = Stats.Hit.ManaCost;
         PendingElectricMagicStats = Stats;
     }
@@ -529,6 +551,12 @@ void AColdSteelPlayerState::ClientCastResult_Implementation(FName SkillId, uint8
         auto* AZ=Pawn->FindComponentByClass<UFPSAbsoluteZeroComponent>();
         if(AZ&&Code==0&&Phase<2)AZ->NetCastAccepted(Phase);
         else Receipt(AZ);
+    }
+    else if (SkillId == TEXT("thunderJudgment"))
+    {
+        auto* TJ=Pawn->FindComponentByClass<UFPSThunderJudgmentComponent>();
+        if(TJ&&Code==0&&Phase<2)TJ->NetCastAccepted(Phase);
+        else Receipt(TJ);
     }
     else if (SkillId == TEXT("holyLight"))
     {

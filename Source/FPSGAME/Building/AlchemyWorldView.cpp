@@ -1,4 +1,5 @@
 #include "AlchemyWorldView.h"
+#include "../PostProcessShaderGuardSubsystem.h"
 #include "AlchemyInteractionAssets.h"
 #include "Materials/MaterialInterface.h"
 #include "PotionWorkbenchVisualComponent.h"
@@ -40,7 +41,7 @@ void AAlchemyWorldView::Loaded()
 {
     bLoadFinished=true;
     auto* Outline=Cast<UMaterialInterface>(AlchemyInteraction::Asset(TEXT("M_AlchemyHoverOutline")).ResolveObject());if(!Outline)return;
-    Camera->AddOrUpdateBlendable(Outline,1.f);
+    UFPSPostProcessShaderGuardSubsystem::SetCameraBlendable(GetWorld(),Camera,Outline,1.f);
     auto* Mesh=Cast<USkeletalMesh>(ArmPath.ResolveObject());if(!Mesh)return;Arms->SetSkinnedAssetAndUpdate(Mesh);
     const auto& Ref=Mesh->GetRefSkeleton();LocalReference=Ref.GetRefBonePose();Reference=LocalReference;
     for(int32 I=0;I<Reference.Num();++I)if(Ref.GetParentIndex(I)>=0)Reference[I]*=Reference[Ref.GetParentIndex(I)];
@@ -169,4 +170,4 @@ void AAlchemyWorldView::Solve(int32 Side,const FTransform& Target,const FTransfo
     }
 }
 void AAlchemyWorldView::EndPlay(const EEndPlayReason::Type R)
-{Leave();if(Loading)Loading->CancelHandle();Super::EndPlay(R);}
+{Leave();if(Loading)Loading->CancelHandle();UFPSPostProcessShaderGuardSubsystem::ClearCameraBlendables(GetWorld(),Camera);Super::EndPlay(R);}

@@ -8,6 +8,7 @@
 #include "../Weapons/StarMarrowComponent.h"
 #include "../Weapons/RuneSwordComponent.h"
 #include "../Skills/FPSIceArmorComponent.h"
+#include "../Skills/FPSFireMagicComponent.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
 #include "../Weapons/Spellbook/SpellbookComponent.h"
 #include "../Weapons/JingangRuneComponent.h"
@@ -223,6 +224,18 @@ void UFPSCombatHealthComponent::OnDamage(AActor* Actor, float Damage, const UDam
         IsInvulnerable() && (!(Type&&Type->IsA<UCombatDirectDamage>())||UDevelopmentTuningSubsystem::IsPlayerOptionEnabled(Cast<APawn>(Actor),EDevelopmentTuningOption::Invincible)))return;
     AActor* Attacker=Causer?Causer:(Instigator?Instigator->GetPawn():nullptr);
     if(!Actor->IsA<AFPSGAMECharacter>())Damage=DamageAfterArmor(Damage,Type,Attacker);
+    if(!bSurvivalLoss&&Damage>0.f)
+        if(auto* Status=Actor->FindComponentByClass<UCombatStatusFormula>())
+        {
+            Damage=Status->AbsorbHolyAegis(Damage);
+            if(Damage<=0.f){if(AcceptedDamageReceipt)*AcceptedDamageReceipt=0.f;return;}
+        }
+    if(!bSurvivalLoss&&Damage>0.f)
+        if(auto* Ice=Actor->FindComponentByClass<UFPSIceArmorComponent>())
+        {
+            Damage=Ice->AbsorbFrostShield(Damage,Instigator&&Instigator->GetPawn()?Instigator->GetPawn():Attacker,Type);
+            if(Damage<=0.f){if(AcceptedDamageReceipt)*AcceptedDamageReceipt=0.f;return;}
+        }
     const float AcceptedDamage=FMath::Min(Health,Damage);
     if(AcceptedDamageReceipt)*AcceptedDamageReceipt=AcceptedDamage;
     Health = FMath::Max(0.f, Health - Damage);
@@ -230,6 +243,8 @@ void UFPSCombatHealthComponent::OnDamage(AActor* Actor, float Damage, const UDam
         if(auto* Mount=UHorseRiderComponent::MountOf(Actor))Mount->ShareRiderHealthLoss(AcceptedDamage);
     if(!bSurvivalLoss)if(auto* Ice=Actor->FindComponentByClass<UFPSIceArmorComponent>())
         Ice->ObserveAcceptedDamage(Instigator&&Instigator->GetPawn()?Instigator->GetPawn():Attacker,Type,AcceptedDamage);
+    if(!bSurvivalLoss)if(auto* Fire=Actor->FindComponentByClass<UFPSFireMagicComponent>())
+        Fire->ObserveArmorAcceptedDamage(Instigator&&Instigator->GetPawn()?Instigator->GetPawn():Attacker,Type,AcceptedDamage);
     // Only accepted damage interrupts focus; dodge, guard and immunity have
     // already rejected their hits. Hunger/dehydration are not weapon impacts.
     if(!bSurvivalLoss)if(auto* Book=Actor->FindComponentByClass<USpellbookComponent>())Book->InterruptFocusFromDamage();

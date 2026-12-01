@@ -32,6 +32,37 @@ struct FIceArmorCast
     UPROPERTY() int32 MeleeExperience=3;
     UPROPERTY() int32 RangedExperience=2;
     UPROPERTY() int32 ExperienceCap=36;
+    // Ice Armor specialization snapshot fields (skill-tree.json:specializations.iceArmor, 2026-11-30; authority/local only)
+    float MagicAttack=0.f;
+    float CriticalChance=0.f;
+    float CriticalDamageBonus=0.f;
+    float MagicDamageBonus=0.f;
+    float DamageReduction=0.f;
+    float ThornsMagicRatio=0.f;
+    float ThornsDefRatio=0.f;
+    float ThornsToughness=0.f;
+    float ThornsIcd=.8f;
+    int32 ThornsExtraMeleeChill=0;
+    int32 ThornsRangedChill=0;
+    float PulseBaseDamage=0.f;
+    float PulseMagicRatio=0.f;
+    float DeepChillToughness=0.f;
+    int32 PulseWeaknessStacks=0;
+    int32 DeepChillThreshold=5;
+    int32 DeepExtraChill=0;
+    float ManaRegenPerSecond=0.f;
+    float HpRegenPerSecond=0.f;
+    float CooldownRefundPerTrigger=0.f;
+    int32 MaxCooldownRefundTriggers=0;
+    bool bShatterAegisCore=false;
+    float FrostShieldMax=0.f;
+    float NovaRadiusCM=550.f;
+    float NovaMagicRatio=1.1f;
+    float NovaDefRatio=1.5f;
+    float NovaToughness=260.f;
+    float NovaFreezeSeconds=1.5f;
+    int32 NovaChillStacks=4;
+    int32 NovaFreezeThreshold=4;
 };
 USTRUCT()
 struct FIceArmorState
@@ -87,4 +118,5 @@ struct FIceArmorImpact
     UPROPERTY() uint32 CastSerial=0;
     UPROPERTY() double At=0;
     UPROPERTY() FVector_NetQuantizeNormal LocalDirection=FVector::ForwardVector;
+    UPROPERTY() bool bShatterNova=false;
 };

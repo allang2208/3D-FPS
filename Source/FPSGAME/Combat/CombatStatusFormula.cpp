@@ -1,6 +1,8 @@
 #include "CombatStatusFormula.h"
 #include "../Skills/FPSAbsoluteZeroComponent.h"
 #include "../Skills/FPSFireMagicComponent.h"
+#include "../Skills/FPSHolyLightComponent.h"
+#include "../Skills/HolyLightTargets.h"
 #include "../WorldGeneration/VillageDefenseCombat.h"
 #include "../WorldGeneration/VillageHotOil.h"
 #include "../Monsters/UnknownSpellCombat.h"
@@ -139,6 +141,66 @@ void UCombatStatusFormula::AddHolyWard(float Multiplier,float Seconds)
     if(Seconds>0){Ward=FMath::Min(WardTime>0?Ward:1,FMath::Clamp(Multiplier,.05f,1.f));WardTime=FMath::Max(WardTime,Seconds);
         UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("holyWard"),WardTime);}
 }
+void UCombatStatusFormula::AddHolyAegis(APawn* Caster,float AddAmount,float MaxAmount,float Seconds,
+    float NovaRadiusCM,float NovaDamage,float NovaZombieMul,float NovaStunSeconds,float NovaKnockbackCM,
+    float NovaToughness,float NovaMagicPen,float NovaCritChance,float NovaCritDamage,float NovaMagicDamageBonus)
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority()||!GetWorld()||AddAmount<=0.f||MaxAmount<=0.f||Seconds<=0.f)return;
+    const bool bActive=HolyAegisRemaining()>0.f&&HolyAegisAmount>0.f;
+    const float Base=bActive?HolyAegisAmount:0.f;
+    HolyAegisAmount=FMath::Min(MaxAmount,Base+AddAmount);
+    HolyAegisEndsAt=FMath::Max(bActive?HolyAegisEndsAt:0.,GetWorld()->GetTimeSeconds()+Seconds);
+    HolyAegisCaster=Caster;
+    HolyAegisNovaRadiusCM=NovaRadiusCM;
+    HolyAegisNovaDamage=NovaDamage;
+    HolyAegisNovaZombieMul=NovaZombieMul;
+    HolyAegisNovaStunSeconds=NovaStunSeconds;
+    HolyAegisNovaKnockbackCM=NovaKnockbackCM;
+    HolyAegisNovaToughness=NovaToughness;
+    HolyAegisNovaMagicPen=NovaMagicPen;
+    HolyAegisNovaCritChance=NovaCritChance;
+    HolyAegisNovaCritDamage=NovaCritDamage;
+    HolyAegisNovaMagicDamageBonus=NovaMagicDamageBonus;
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("holyAegis"),HolyAegisRemaining(),FMath::Max(1,FMath::CeilToInt(HolyAegisAmount)));
+    GetOwner()->ForceNetUpdate();
+}
+float UCombatStatusFormula::HolyAegisRemaining() const
+{
+    return (GetWorld()&&HolyAegisAmount>0.f)?float(FMath::Max(0.,HolyAegisEndsAt-GetWorld()->GetTimeSeconds())):0.f;
+}
+void UCombatStatusFormula::ClearHolyAegis(bool bDetonate)
+{
+    const bool bWasActive=HolyAegisAmount>0.f||HolyAegisEndsAt>0.;
+    APawn* Caster=HolyAegisCaster.Get();
+    const float Radius=HolyAegisNovaRadiusCM,Damage=HolyAegisNovaDamage,ZombieMul=HolyAegisNovaZombieMul;
+    const float Stun=HolyAegisNovaStunSeconds,Knockback=HolyAegisNovaKnockbackCM,Toughness=HolyAegisNovaToughness;
+    const float MagicPen=HolyAegisNovaMagicPen,CritChance=HolyAegisNovaCritChance,CritDamage=HolyAegisNovaCritDamage,MagicBonus=HolyAegisNovaMagicDamageBonus;
+    HolyAegisCaster.Reset();
+    HolyAegisAmount=0.f;HolyAegisEndsAt=0.;
+    HolyAegisNovaDamage=0.f;
+    if(auto* Display=GetOwner()?GetOwner()->FindComponentByClass<UStatusEffectsComponent>():nullptr)
+        Display->Remove(TEXT("holyAegis"));
+    if(bDetonate&&bWasActive&&GetOwner()&&GetOwner()->HasAuthority()&&HolyLightTargets::IsAlive(GetOwner()))
+    {
+        GetOwner()->ForceNetUpdate();
+        UFPSHolyLightComponent::DetonateAegisNova(Caster,GetOwner(),Radius,Damage,ZombieMul,Stun,Knockback,Toughness,MagicPen,CritChance,CritDamage,MagicBonus);
+    }
+}
+float UCombatStatusFormula::AbsorbHolyAegis(float IncomingDamage)
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority()||IncomingDamage<=0.f)return IncomingDamage;
+    if(HolyAegisAmount<=0.f||HolyAegisRemaining()<=0.f)return IncomingDamage;
+    const float Absorbed=FMath::Min(IncomingDamage,HolyAegisAmount);
+    HolyAegisAmount=FMath::Max(0.f,HolyAegisAmount-Absorbed);
+    if(HolyAegisAmount<.5f)
+        ClearHolyAegis(true);
+    else
+    {
+        UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("holyAegis"),HolyAegisRemaining(),FMath::Max(1,FMath::CeilToInt(HolyAegisAmount)));
+        GetOwner()->ForceNetUpdate();
+    }
+    return FMath::Max(0.f,IncomingDamage-Absorbed);
+}
 void UCombatStatusFormula::AddMagicVulnerability(int32 Stacks)
 {if(!IsImmune()&&Stacks>0){VulnerabilityStacks=FMath::Min(20,VulnerabilityStacks+Stacks);VulnerabilityTime=5;}}
 void UCombatStatusFormula::AddRuneMagicVulnerability(float Ratio,float Seconds)
@@ -227,6 +289,46 @@ float UCombatStatusFormula::FrostBastionDamageMultiplier() const
 {
     return FrostBastionRemaining()>0.f?FMath::Clamp(1.f-FrostBastionReduction,.25f,1.f):1.f;
 }
+void UCombatStatusFormula::AddThunderJudgmentWard(float Reduction,float Seconds)
+{
+    if(!GetOwner()->HasAuthority()||!GetWorld()||Reduction<=0.f||Seconds<=0.f)return;
+    const bool bActive=ThunderJudgmentWardRemaining()>0.f;
+    ThunderJudgmentWardReduction=bActive?FMath::Max(ThunderJudgmentWardReduction,FMath::Clamp(Reduction,0.f,.75f)):FMath::Clamp(Reduction,0.f,.75f);
+    ThunderJudgmentWardEndsAt=FMath::Max(bActive?ThunderJudgmentWardEndsAt:0.,GetWorld()->GetTimeSeconds()+Seconds);
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("thunderJudgmentWard"),ThunderJudgmentWardRemaining(),1);
+}
+float UCombatStatusFormula::ThunderJudgmentWardRemaining() const
+{
+    return GetWorld()?float(FMath::Max(0.,ThunderJudgmentWardEndsAt-GetWorld()->GetTimeSeconds())):0.f;
+}
+float UCombatStatusFormula::ThunderJudgmentWardDamageMultiplier() const
+{
+    return ThunderJudgmentWardRemaining()>0.f?FMath::Clamp(1.f-ThunderJudgmentWardReduction,.25f,1.f):1.f;
+}
+void UCombatStatusFormula::AddThunderJudgmentResonance(float Seconds,float ChargeSpeedBonus,float CallRadiusCM)
+{
+    if(!GetOwner()->HasAuthority()||!GetWorld()||Seconds<=0.f)return;
+    const bool bActive=ThunderJudgmentResonanceRemaining()>0.f;
+    ThunderJudgmentResonanceChargeSpeed=FMath::Clamp(ChargeSpeedBonus,0.f,2.f);
+    ThunderJudgmentResonanceCallRadius=FMath::Max(300.f,CallRadiusCM);
+    ThunderJudgmentResonanceEndsAt=FMath::Max(bActive?ThunderJudgmentResonanceEndsAt:0.,GetWorld()->GetTimeSeconds()+Seconds);
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("thunderJudgmentResonance"),ThunderJudgmentResonanceRemaining(),1);
+    GetOwner()->ForceNetUpdate();
+}
+float UCombatStatusFormula::ThunderJudgmentResonanceRemaining() const
+{
+    return GetWorld()?float(FMath::Max(0.,ThunderJudgmentResonanceEndsAt-GetWorld()->GetTimeSeconds())):0.f;
+}
+void UCombatStatusFormula::AddJudgmentFreeHeavy(float Seconds)
+{
+    if(!GetOwner()->HasAuthority()||!GetWorld()||Seconds<=0.f)return;
+    JudgmentFreeHeavyEndsAt=FMath::Max(JudgmentFreeHeavyEndsAt,GetWorld()->GetTimeSeconds()+Seconds);
+    GetOwner()->ForceNetUpdate();
+}
+bool UCombatStatusFormula::HasJudgmentFreeHeavy() const
+{
+    return GetWorld()&&JudgmentFreeHeavyEndsAt>GetWorld()->GetTimeSeconds();
+}
 void UCombatStatusFormula::AddBleeding(AActor* Source,int32 Stacks)
 {if(!IsImmune()&&Stacks>0){BleedStacks+=Stacks;BleedTime=10;if(BleedTick<=0)BleedTick=1;BleedSource=Source;
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("bleed"),BleedTime,BleedStacks);
@@ -243,6 +345,32 @@ void UCombatStatusFormula::GrantRiposteGuard(float Seconds,float AttackSpeed,flo
     if(Seconds<=0)return;
     RiposteTime=Seconds;RiposteSpeed=AttackSpeed;RiposteStamina=Stamina;
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("riposteInspiration"),Seconds,1);
+}
+int32 UCombatStatusFormula::ConsumeBurnStacks(int32 MaxConsume)
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority()||MaxConsume<=0||Burns.IsEmpty())return 0;
+    const int32 Take=FMath::Min(MaxConsume,Burns.Num());
+    // Prefer removing shortest-remaining stacks first so longer burns persist.
+    for(int32 Removed=0;Removed<Take;++Removed)
+    {
+        int32 Shortest=0;
+        for(int32 I=1;I<Burns.Num();++I)
+            if(Burns[I].Remaining<Burns[Shortest].Remaining)Shortest=I;
+        Burns.RemoveAtSwap(Shortest);
+    }
+    auto* Display=UStatusEffectsComponent::GetOrCreate(GetOwner());
+    if(Burns.IsEmpty())
+    {
+        BurnTick=0.f;
+        Display->Remove(TEXT("burn"));
+    }
+    else
+    {
+        float Longest=0.f;
+        for(const auto& B:Burns)Longest=FMath::Max(Longest,B.Remaining);
+        Display->SetTimed(TEXT("burn"),Longest,Burns.Num());
+    }
+    return Take;
 }
 void UCombatStatusFormula::AddBurn(AActor* Source,float Matk,int32 Stacks,float Seconds,float Multiplier,float TickSeconds)
 {
@@ -528,6 +656,11 @@ void UCombatStatusFormula::TickComponent(float Delta,ELevelTick Type,FActorCompo
     const bool ShredWas=ShredTime>0,WardWas=WardTime>0;ShredTime=FMath::Max(0.f,ShredTime-Delta);WardTime=FMath::Max(0.f,WardTime-Delta);
     if(ShredWas&&ShredTime<=0)UStatusEffectsComponent::GetOrCreate(GetOwner())->Remove(TEXT("magicResistanceShred"));
     if(WardWas&&WardTime<=0)UStatusEffectsComponent::GetOrCreate(GetOwner())->Remove(TEXT("holyWard"));
+    if(HolyAegisAmount>0.f)
+    {
+        if(!HolyLightTargets::IsAlive(GetOwner()))ClearHolyAegis(false);
+        else if(GetWorld()&&GetWorld()->GetTimeSeconds()>=HolyAegisEndsAt)ClearHolyAegis(true);
+    }
     auto Expire=[&](float& Time,int32& Stacks,FName Name){if(Time<=0)return;Time=FMath::Max(0.f,Time-Delta);if(Time==0){Stacks=0;UStatusEffectsComponent::GetOrCreate(GetOwner())->Remove(Name);}};
     auto ExpireT=[&](float& Time,FName Name){if(Time<=0)return;Time=FMath::Max(0.f,Time-Delta);if(Time==0)UStatusEffectsComponent::GetOrCreate(GetOwner())->Remove(Name);};
     Expire(ChillTime,ChillStacks,TEXT("chill"));Expire(HasteTime,HasteStacks,TEXT("haste"));Expire(ChainTime,ChainStacks,TEXT("chainSpell"));
@@ -664,6 +797,15 @@ void UCombatStatusFormula::AddFreeze(float Seconds)
     InterruptOwnerActions(Seconds);
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("frozen"),FrozenTime,1);
 }
+bool UCombatStatusFormula::TryApplyElementalArrowFreeze(float FreezeSeconds,float CooldownSeconds)
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority()||!GetWorld()||FreezeSeconds<=0.f||IsImmune()||CombatControl::IsImmune(GetOwner()))return false;
+    const double Now=GetWorld()->GetTimeSeconds();
+    if(Now<ElementalFreezeCooldownUntil)return false;
+    ElementalFreezeCooldownUntil=Now+FMath::Max(0.f,CooldownSeconds);
+    AddFreeze(FreezeSeconds);
+    return true;
+}
 void UCombatStatusFormula::ConsumeFrostForShatter(int32 ChillCost)
 {
     if(!GetOwner()->HasAuthority())return;
@@ -694,6 +836,24 @@ bool UCombatStatusFormula::AddElectrified(int32 Stacks,float Seconds,int32 Overl
         return true;
     }
     Display->SetTimed(TEXT("electrified"),ElectrifiedTime,ElectrifiedStacks);return false;
+}
+int32 UCombatStatusFormula::ConsumeElectrified(int32 RetainedStacks)
+{
+    const int32 Prior=ElectrifiedCount();
+    if(Prior<=0)return 0;
+    auto* Display=GetOwner()->FindComponentByClass<UStatusEffectsComponent>();
+    const int32 Keep=FMath::Clamp(RetainedStacks,0,FMath::Max(0,Prior-1));
+    if(Keep>0)
+    {
+        ElectrifiedStacks=Keep;
+        if(Display)Display->SetTimed(TEXT("electrified"),FMath::Max(.5f,ElectrifiedTime),ElectrifiedStacks);
+    }
+    else
+    {
+        ElectrifiedStacks=0;ElectrifiedTime=0.f;
+        if(Display)Display->Remove(TEXT("electrified"));
+    }
+    return Prior;
 }
 void UCombatStatusFormula::AddHaste(int32 Stacks,float Seconds)
 {
@@ -806,6 +966,10 @@ void UCombatStatusFormula::PurgeTransient()
     FireVulnerabilityBonus=0.f;FireVulnerabilityEndsAt=0.;
     IceWallCoverReduction=0.f;IceWallCoverEndsAt=0.;
     FrostBastionReduction=0.f;FrostBastionEndsAt=0.;
+    ThunderJudgmentWardReduction=0.f;ThunderJudgmentWardEndsAt=0.;
+    ThunderJudgmentResonanceEndsAt=0.;ThunderJudgmentResonanceChargeSpeed=.5f;ThunderJudgmentResonanceCallRadius=450.f;
+    JudgmentFreeHeavyEndsAt=0.;
+    ClearHolyAegis(false);
     if(ArmorCorrosionStacks>0)ClearArmorCorrosion();
     if(auto* Seal=GetOwner()->FindComponentByClass<UAncientBreakingSealComponent>())Seal->Clear();
     ChillTime=HasteTime=ChainTime=ElectrifiedTime=CorrosionTime=VulnerabilityTime=BleedTime=BurnTick=0;
@@ -818,7 +982,7 @@ void UCombatStatusFormula::PurgeTransient()
         for(FName Type:{TEXT("chill"),TEXT("frozen"),TEXT("haste"),TEXT("chainSpell"),TEXT("electrified"),TEXT("corrosion"),
             TEXT("bleed"),TEXT("burn"),TEXT("stun"),TEXT("bind"),TEXT("slow"),TEXT("exhaustion"),TEXT("waxSealSlow"),TEXT("weaponHaste"),
             TEXT("petrified"),TEXT("marked"),TEXT("inspire"),TEXT("camelFright"),TEXT("weakness"),TEXT("criticalVulnerability"),TEXT("statusImmune"),TEXT("minePoison"),
-            TEXT("droneVulnerability"),TEXT("holyWard"),TEXT("holyRenewal"),TEXT("runeMagicVulnerability"),TEXT("riposteInspiration"),TEXT("magicInspiration"),TEXT("tigerRoar"),TEXT("physicalVulnerability"),TEXT("fireVulnerability")})Display->Remove(Type);
+            TEXT("droneVulnerability"),TEXT("holyWard"),TEXT("holyAegis"),TEXT("holyRenewal"),TEXT("runeMagicVulnerability"),TEXT("riposteInspiration"),TEXT("magicInspiration"),TEXT("tigerRoar"),TEXT("physicalVulnerability"),TEXT("fireVulnerability"),TEXT("iceWallCover"),TEXT("frostBastion"),TEXT("thunderJudgmentWard"),TEXT("thunderJudgmentResonance")})Display->Remove(Type);
     // In-place revival clears the actual controllers as well as their status
     // clocks. Their existing replication paths release the owning client too.
     if(auto* Fear=GetOwner()->FindComponentByClass<UHandBrainFearComponent>())Fear->Cleanse();
@@ -834,6 +998,7 @@ int32 UCombatStatusFormula::CleanseDebuffs(int32 Count)
     if(Take())if(auto* Infection=Owner->FindComponentByClass<UProgressiveInfectionComponent>();Infection&&Infection->GetState().bActive){Infection->Cure();++Cleansed;}
     if(Take())if(auto* P=Owner->FindComponentByClass<UMaggotPoisonComponent>();P&&P->Stacks>0){P->ClearPoison();++Cleansed;}
     if(Take())if(BleedStacks>0){BleedStacks=0;BleedTime=BleedTick=0;BleedSource.Reset();BleedSurface.Reset();BleedBone=NAME_None;Clear(TEXT("bleed"));++Cleansed;}
+    if(Take()&&!Burns.IsEmpty()){Burns.Empty();BurnTick=0;Clear(TEXT("burn"));++Cleansed;}
     if(Take())if(auto* F=Owner->FindComponentByClass<UHandBrainFearComponent>();F&&F->Stacks>0){F->Cleanse();++Cleansed;}
     if(Take())if(ChillStacks>0||ChillTime>0){ChillStacks=0;ChillTime=0;Clear(TEXT("chill"));++Cleansed;}
     if(Take())if(auto* P=GetOwner()->FindComponentByClass<UColdSteelPoisonComponent>();P&&P->GetStacks()>0){P->ClearPoison();++Cleansed;}

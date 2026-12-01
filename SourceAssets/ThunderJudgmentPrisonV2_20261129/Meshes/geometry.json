@@ -1,0 +1,47 @@
+[
+  {
+    "name": "SM_TJ_PrisonPylon_01",
+    "tris": 9536,
+    "materials": [
+      "Mat_BasaltStone",
+      "Mat_ForgedBronze",
+      "Mat_ThunderCrystal"
+    ],
+    "fbx": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Meshes\\SM_TJ_PrisonPylon_01.fbx"
+  },
+  {
+    "name": "SM_TJ_PrisonPylon_02",
+    "tris": 9716,
+    "materials": [
+      "Mat_BasaltStone",
+      "Mat_ForgedBronze",
+      "Mat_ThunderCrystal"
+    ],
+    "fbx": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Meshes\\SM_TJ_PrisonPylon_02.fbx"
+  },
+  {
+    "name": "SM_TJ_PylonCrownRing",
+    "tris": 4776,
+    "materials": [
+      "Mat_ForgedBronze",
+      "Mat_ThunderCrystal"
+    ],
+    "fbx": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Meshes\\SM_TJ_PylonCrownRing.fbx"
+  },
+  {
+    "name": "SM_TJ_SingularityCore",
+    "tris": 1280,
+    "materials": [
+      "Mat_ThunderCrystal"
+    ],
+    "fbx": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Meshes\\SM_TJ_SingularityCore.fbx"
+  },
+  {
+    "name": "SM_TJ_RubbleDebris",
+    "tris": 180,
+    "materials": [
+      "Mat_BasaltStone"
+    ],
+    "fbx": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Meshes\\SM_TJ_RubbleDebris.fbx"
+  }
+]

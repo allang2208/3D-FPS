@@ -19,6 +19,7 @@
 #include "FPSIceWallComponent.h"
 #include "FPSBlizzardComponent.h"
 #include "FPSAbsoluteZeroComponent.h"
+#include "FPSThunderJudgmentComponent.h"
 #include "FPSLightningComponent.h"
 #include "FPSElectricMagicComponent.h"
 #include "FPSHolyLightComponent.h"
@@ -99,6 +100,7 @@ bool UFPSFireballComponent::HasOtherPreparedSpell(const UActorComponent* Request
     if(const auto* Blizzard=Owner->FindComponentByClass<UFPSBlizzardComponent>();Blizzard&&Requester!=Blizzard&&Blizzard->HasUnreleasedCast())return true;
     if(const auto* FireTornado=Owner->FindComponentByClass<UFPSFireTornadoComponent>();FireTornado&&Requester!=FireTornado&&FireTornado->HasUnreleasedCast())return true;
     if(const auto* AbsoluteZero=Owner->FindComponentByClass<UFPSAbsoluteZeroComponent>();AbsoluteZero&&Requester!=AbsoluteZero&&AbsoluteZero->HasUnreleasedCast())return true;
+    if(const auto* ThunderJudgment=Owner->FindComponentByClass<UFPSThunderJudgmentComponent>();ThunderJudgment&&Requester!=ThunderJudgment&&ThunderJudgment->HasUnreleasedCast())return true;
     if(const auto* Electric=Owner->FindComponentByClass<UFPSElectricMagicComponent>();Electric&&Requester!=Electric&&Electric->IsCharging())return true;
     return false;
 }
@@ -557,6 +559,7 @@ void UFPSFireballComponent::InterruptForPriority()
     if(auto* Blizzard=GetOwner()->FindComponentByClass<UFPSBlizzardComponent>())Blizzard->InterruptPending(Spell==Blizzard&&PendingContact);
     if(auto* FireTornado=GetOwner()->FindComponentByClass<UFPSFireTornadoComponent>())FireTornado->InterruptPending(Spell==FireTornado&&PendingContact);
     if(auto* AbsoluteZero=GetOwner()->FindComponentByClass<UFPSAbsoluteZeroComponent>())AbsoluteZero->InterruptPending(Spell==AbsoluteZero||AbsoluteZero->IsChanneling());
+    if(auto* ThunderJudgment=GetOwner()->FindComponentByClass<UFPSThunderJudgmentComponent>())ThunderJudgment->InterruptPending(Spell==ThunderJudgment&&PendingContact);
     if(auto* Blades=GetOwner()->FindComponentByClass<URuneOrbBladesComponent>())Blades->InterruptPending(Spell==Blades&&Gathering);
     if(!Spell && PendingContact && (IsPrepared()||bNetExpectOrb)){ReleaseOrb();Feedback(TEXT("施法中断"));}
     bLaunchCommitted=false;

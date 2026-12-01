@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "../Weapons/StarMarrowSpell.h"
+#include "Engine/NetSerialization.h"
 #include "FireMagicTypes.generated.h"
 
 namespace FireMagic
@@ -78,6 +79,35 @@ struct FFireMagicCast
     UPROPERTY() float DragonCoreDamageBonus=0.f;
     UPROPERTY() float DragonCoreMagicPen=0.f;
     UPROPERTY() int32 DragonCoreRampGain=1;
+    // Flame Armor specialization snapshot fields (skill-tree.json:specializations.flameArmor, 2026-11-30; authority/local only, zero extra net bloat)
+    float ArmorWeaponBurnSeconds=0.f;
+    float ArmorWeaponBurnMultiplier=0.f;
+    float ArmorWeaponBurnIcd=.6f;
+    float ArmorSunderFireVuln=0.f;
+    float ArmorSunderFireVulnSeconds=4.f;
+    float ArmorSunderToughness=0.f;
+    float ArmorSunderIcd=.8f;
+    int32 ArmorAuraBurnEveryTicks=0;
+    float ArmorAuraSlowPercent=0.f;
+    float ArmorAuraSlowSeconds=1.2f;
+    float ArmorCrowdBonusPerTarget=0.f;
+    int32 ArmorCrowdMaxTargets=5;
+    float ArmorDamageReduction=0.f;
+    float ArmorRetaliateRatio=0.f;
+    float ArmorRetaliateIcd=1.f;
+    float ArmorKillCooldownRefund=0.f;
+    float ArmorKillManaRefund=0.f;
+    int32 ArmorKillRefluxMax=0;
+    bool bArmorCinderDetonateCore=false;
+    int32 ArmorDetonateMinStacks=3;
+    int32 ArmorDetonateConsumeMax=3;
+    float ArmorDetonateRadiusCM=320.f;
+    float ArmorDetonateWeaponRatio=1.4f;
+    float ArmorDetonateMagicPerStack=.25f;
+    float ArmorDetonateToughness=180.f;
+    float ArmorDetonateTargetIcd=2.5f;
+    float ArmorDetonateExtendSeconds=1.f;
+    float ArmorDetonateMaxExtendSeconds=6.f;
 };
 
 USTRUCT()
@@ -89,6 +119,15 @@ struct FFlameArmorNetState
     UPROPERTY() uint32 Serial=0;
     UPROPERTY() uint32 CastId=0;
     UPROPERTY() bool bActive=false;
+};
+
+USTRUCT()
+struct FFlameArmorBurst
+{
+    GENERATED_BODY()
+    UPROPERTY() uint32 Serial=0;
+    UPROPERTY() FVector_NetQuantize Point=FVector::ZeroVector;
+    UPROPERTY() bool bDetonation=false;
 };
 
 USTRUCT()

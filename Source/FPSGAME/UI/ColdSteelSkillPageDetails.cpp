@@ -196,7 +196,9 @@ FString UColdSteelSkillPage::EffectValue(int32 Index,bool bNext) const
         {
         case 0:return FString::Printf(TEXT("%.0f"),C.Damage);
         case 1:return FString::Printf(TEXT("%.0f"),C.Healing);
-        case 2:return FString::Printf(TEXT("%.0f ×"),C.ZombieMultiplier);
+        case 2:return C.bMartyrAegisCore
+            ?FString::Printf(TEXT("%.1f ×（+%.0f%%）"),C.ZombieMultiplier,C.BlindZombieBonusRatio*100.f)
+            :FString::Printf(TEXT("%.1f ×"),C.ZombieMultiplier);
         case 3:return FString::Printf(TEXT("%.0f"),C.ManaCost);
         case 4:return FString::Printf(TEXT("%.1f s"),C.Cooldown);
         case 5:return FString::Printf(TEXT("%.1f m"),C.Range/100);
@@ -213,12 +215,19 @@ FString UColdSteelSkillPage::EffectValue(int32 Index,bool bNext) const
         const bool Storm=SelectedSkill==TEXT("stormDomain");const auto& H=C.Hit;
         switch(Index)
         {
-        case 0:return FString::Printf(TEXT("%.0f"),Storm?H.Damage:FMath::FloorToFloat(H.Damage*C.ChargeBonus));
+        case 0:
+        {
+            if(Storm)return FString::Printf(TEXT("%.0f"),H.Damage);
+            const float Full=FMath::FloorToFloat(H.Damage*C.ChargeBonus);
+            return C.bMobileOverchargeCore
+                ?FString::Printf(TEXT("%.0f（过充 %.0f）"),Full,FMath::FloorToFloat(Full*(1.f+C.OverchargeDamageBonus)))
+                :FString::Printf(TEXT("%.0f"),Full);
+        }
         case 1:return FString::Printf(TEXT("%.0f"),H.ManaCost);
         case 2:return FString::Printf(TEXT("%.1f s"),H.Cooldown);
         case 3:return FString::Printf(TEXT("%.2f m"),(Storm?C.Radius:H.Range)/100);
-        case 4:return FString::Printf(TEXT("%.1f s"),Storm?C.Duration:C.MaxCharge);
-        case 5:return Storm?FString::FromInt(H.Count):FString::Printf(TEXT("%.2f m"),C.Knockback/100);
+        case 4:return Storm?FString::Printf(TEXT("%.1f s（%.2f s/拍）"),C.Duration,C.StrikeSeconds):FString::Printf(TEXT("%.1f s"),C.MaxCharge);
+        case 5:return Storm?(C.DomainExtraBolts>0?FString::Printf(TEXT("%d（+%d 副雷）"),H.Count,C.DomainExtraBolts):FString::FromInt(H.Count)):FString::Printf(TEXT("%.2f m"),C.Knockback/100);
         case 6:return Storm?FString::Printf(TEXT("%.2f m"),H.ChainRange/100):FString::Printf(TEXT("%.2f ×"),C.ChargeBonus);
         case 7:return FString::Printf(TEXT("%.0f%%"),(Storm?H.ChainDecay:C.StackDamage)*100);
         case 8:return FString::Printf(TEXT("%.2f s"),Storm?H.StunSeconds+H.StunExtensionSeconds:C.MinCharge);
@@ -234,7 +243,7 @@ FString UColdSteelSkillPage::EffectValue(int32 Index,bool bNext) const
         {
         case 0:return FString::Printf(TEXT("%.0f"),C.Damage);
         case 1:return FString::Printf(TEXT("%d"),C.Count);
-        case 2:return FString::Printf(TEXT("%.0f%%"),C.ChainDecay*100);
+        case 2:return C.ChainRampPerHop>0.f?FString::Printf(TEXT("增压 +%.0f%%"),C.ChainRampPerHop*100):FString::Printf(TEXT("%.0f%%"),C.ChainDecay*100);
         case 3:return FString::Printf(TEXT("%.2f s"),C.StunSeconds+C.StunExtensionSeconds);
         case 4:return FString::Printf(TEXT("%.0f"),C.ManaCost);
         case 5:return FString::Printf(TEXT("%.1f s"),C.Cooldown);
@@ -357,6 +366,23 @@ FString UColdSteelSkillPage::EffectValue(int32 Index,bool bNext) const
         case 7:return FString::Printf(TEXT("+%d / +%d 层"),C.InnerChillStacks,C.OuterChillStacks);
         case 8:return FString::Printf(TEXT("+%.1f%% / +%.0f%%"),C.ChillBonusPerStack*100.f,C.ChillBonusCap*100.f);
         default:return FString::Printf(TEXT("%d 面 · %d 枚"),C.MaxDetonatedWalls,C.MaxShardsPerWall);
+        }
+    }
+    if(SelectedSkill==TEXT("thunderJudgment"))
+    {
+        const auto C=Model->ThunderJudgmentStats(Model->ThunderJudgmentProgress().Level+(bNext?1:0));
+        switch(Index)
+        {
+        case 0:return FString::Printf(TEXT("%.0f"),C.BarrageDamage);
+        case 1:return FString::Printf(TEXT("%.0f"),C.VerdictDamage);
+        case 2:return FString::Printf(TEXT("%.1f m（核心 %.1f m）"),C.Radius/100.f,C.InnerRadius/100.f);
+        case 3:return FString::Printf(TEXT("%.1f m"),C.Range/100.f);
+        case 4:return FString::Printf(TEXT("%d 波 × %d 道"),C.WaveCount,C.BoltsPerWave);
+        case 5:return FString::Printf(TEXT("%.2f / %.2f / %.2f s（%.2f s）"),C.WarningSeconds,C.WaveIntervalSeconds,C.CollapseSeconds,C.VerdictTime());
+        case 6:return FString::Printf(TEXT("+%.0f%%/层（限 %d 层）"),C.DetonationBonusPerStack*100.f,C.DetonationMaxStacks);
+        case 7:return FString::Printf(TEXT("%.0f"),C.VerdictToughness);
+        case 8:return FString::Printf(TEXT("%.0f"),C.ManaCost);
+        default:return FString::Printf(TEXT("%.1f s"),C.Cooldown);
         }
     }
     if(SelectedSkill==TEXT("iceSpike"))
@@ -622,6 +648,14 @@ TSharedRef<SWidget> UColdSteelSkillPage::TrainingCard()
         AddReward(TEXT("同次命中至少两个"),T.MultiHitExperience);AddReward(TEXT("同次击杀至少两个"),T.MultiKillExperience);
         AddReward(TEXT("引爆己方冰墙命中额外奖励"),T.WallComboExperience);
         Content->AddSlot().AutoHeight().Padding(0,12/Scale,0,0)[Note(TEXT("环爆与冰墙碎冰弹幕全部结束后统一结算；多目标、多杀与炸墙组合奖励每次施放各计一次。随机暴击同时修炼暴击技能；空放、尸体、友方与召唤物不计经验。升级所需经验 = 当前等级 × 150，最高 20 级。"),12,ColdSteelUI::TextTertiary,PageWidth-76)];
+    }
+    else if(SelectedSkill==TEXT("thunderJudgment"))
+    {
+        const auto& T=D.ThunderJudgment;
+        AddReward(TEXT("每有效命中一个目标"),T.HitExperience);AddReward(TEXT("每直接击杀一个目标"),T.KillExperience);
+        AddReward(TEXT("同次命中至少两个"),T.MultiHitExperience);AddReward(TEXT("同次击杀至少两个"),T.MultiKillExperience);
+        AddReward(TEXT("终末引爆感电额外奖励"),T.DetonationExperience);
+        Content->AddSlot().AutoHeight().Padding(0,12/Scale,0,0)[Note(TEXT("三段天劫与永劫磁核全部结束后统一结算；多目标、多杀与感电引爆奖励每次施放各计一次。随机暴击同时修炼暴击技能；过载保留角色击杀经验，不重复刷技能修炼。升级所需经验 = 当前等级 × 150，最高 20 级。"),12,ColdSteelUI::TextTertiary,PageWidth-76)];
     }
     else if(SelectedSkill==TEXT("lightningHaste"))
     {

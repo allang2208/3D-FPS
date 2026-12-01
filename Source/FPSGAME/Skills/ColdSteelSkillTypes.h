@@ -6,6 +6,7 @@
 #include "IceWallTypes.h"
 #include "BlizzardTypes.h"
 #include "AbsoluteZeroTypes.h"
+#include "ThunderJudgmentTypes.h"
 #include "LightningTypes.h"
 #include "ElectricMagicTypes.h"
 #include "HolyLightTypes.h"
@@ -108,6 +109,7 @@ struct FColdSteelSkillDefinition
     FIceWallTuning IceWall;
     FBlizzardTuning Blizzard;
     FAbsoluteZeroTuning AbsoluteZero;
+    FThunderJudgmentTuning ThunderJudgment;
     FHeartPiercingArrowTuning HeartPiercingArrow;
     FMagicArrowRainTuning MagicArrowRain;
 };

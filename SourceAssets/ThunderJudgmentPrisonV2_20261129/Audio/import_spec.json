@@ -1,0 +1,114 @@
+{
+  "attenuations": {
+    "tj_prison_3d": {
+      "destination_path": "/Game/Skills/ThunderJudgment/Audio",
+      "name": "ATT_TJ_Prison",
+      "attenuate": true,
+      "spatialize": true,
+      "inner_radius": 1600.0,
+      "falloff_distance": 9000.0
+    }
+  },
+  "concurrencies": {
+    "tj_prison_limit": {
+      "destination_path": "/Game/Skills/ThunderJudgment/Audio",
+      "name": "CON_TJ_Prison",
+      "max_count": 8,
+      "limit_to_owner": false,
+      "resolution_rule": "STOP_OLDEST"
+    }
+  },
+  "sounds": [
+    {
+      "wav_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\FinalMasters\\S_TJ_Stage1_PrisonErupt.wav",
+      "destination_path": "/Game/Skills/ThunderJudgment/Audio",
+      "asset_name": "S_TJ_Stage1_PrisonErupt",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 90,
+      "loading_behavior": "FORCE_INLINE",
+      "attenuation": "tj_prison_3d",
+      "concurrency": "tj_prison_limit",
+      "force_reimport": true,
+      "source_provenance": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\provenance.json"
+    },
+    {
+      "wav_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\FinalMasters\\S_TJ_Stage2_RicochetCrack_01.wav",
+      "destination_path": "/Game/Skills/ThunderJudgment/Audio",
+      "asset_name": "S_TJ_Stage2_RicochetCrack_01",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 90,
+      "loading_behavior": "FORCE_INLINE",
+      "attenuation": "tj_prison_3d",
+      "concurrency": "tj_prison_limit",
+      "force_reimport": true,
+      "source_provenance": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\provenance.json"
+    },
+    {
+      "wav_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\FinalMasters\\S_TJ_Stage2_RicochetCrack_02.wav",
+      "destination_path": "/Game/Skills/ThunderJudgment/Audio",
+      "asset_name": "S_TJ_Stage2_RicochetCrack_02",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 90,
+      "loading_behavior": "FORCE_INLINE",
+      "attenuation": "tj_prison_3d",
+      "concurrency": "tj_prison_limit",
+      "force_reimport": true,
+      "source_provenance": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\provenance.json"
+    },
+    {
+      "wav_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\FinalMasters\\S_TJ_Stage2_RicochetCrack_03.wav",
+      "destination_path": "/Game/Skills/ThunderJudgment/Audio",
+      "asset_name": "S_TJ_Stage2_RicochetCrack_03",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 90,
+      "loading_behavior": "FORCE_INLINE",
+      "attenuation": "tj_prison_3d",
+      "concurrency": "tj_prison_limit",
+      "force_reimport": true,
+      "source_provenance": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\provenance.json"
+    },
+    {
+      "wav_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\FinalMasters\\S_TJ_Stage3_VacuumInhale.wav",
+      "destination_path": "/Game/Skills/ThunderJudgment/Audio",
+      "asset_name": "S_TJ_Stage3_VacuumInhale",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 90,
+      "loading_behavior": "FORCE_INLINE",
+      "attenuation": "tj_prison_3d",
+      "concurrency": "tj_prison_limit",
+      "force_reimport": true,
+      "source_provenance": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\provenance.json"
+    },
+    {
+      "wav_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\FinalMasters\\S_TJ_Stage3_SingularityDetonate.wav",
+      "destination_path": "/Game/Skills/ThunderJudgment/Audio",
+      "asset_name": "S_TJ_Stage3_SingularityDetonate",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 90,
+      "loading_behavior": "RETAIN_ON_LOAD",
+      "attenuation": "tj_prison_3d",
+      "concurrency": "tj_prison_limit",
+      "force_reimport": true,
+      "source_provenance": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\provenance.json"
+    },
+    {
+      "wav_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\FinalMasters\\S_TJ_EternalCore_Hum.wav",
+      "destination_path": "/Game/Skills/ThunderJudgment/Audio",
+      "asset_name": "S_TJ_EternalCore_Hum",
+      "looping": true,
+      "volume": 1.0,
+      "compression_quality": 90,
+      "loading_behavior": "RETAIN_ON_LOAD",
+      "attenuation": "tj_prison_3d",
+      "concurrency": "tj_prison_limit",
+      "force_reimport": true,
+      "source_provenance": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\provenance.json"
+    }
+  ]
+}

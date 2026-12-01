@@ -1,6 +1,7 @@
 #include "ProductionToolComponent.h"
 #include "ThunderHammerTuning.h"
 #include "ThunderHammerCallIntent.h"
+#include "../Combat/CombatStatusFormula.h"
 #include "../FPSGAMECharacter.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
@@ -10,6 +11,21 @@
 #include "Sound/SoundBase.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Engine/World.h"
+
+bool UProductionToolComponent::IsHeavyChargeConsumingStamina() const
+{
+    const bool bCharging=bThunderCallSeat?IsThunderCalling():IsHeavyCharging();
+    if(!bCharging)return false;
+    if(const auto* Status=GetOwner()?GetOwner()->FindComponentByClass<UCombatStatusFormula>():nullptr;Status&&Status->HasJudgmentFreeHeavy())
+        return false;
+    return true;
+}
+
+void UProductionToolComponent::TriggerJudgmentCallPose()
+{
+    if(bThunderCallSeat&&Motions.Contains(TEXT("ThunderCallRelease")))
+        ThunderCallReleaseAge=0.f;
+}
 
 bool UProductionToolComponent::IsThunderCalling() const
 {
@@ -105,7 +121,9 @@ void UProductionToolComponent::TickThunderCall(float Delta)
         }
     }
     if(!IsThunderCalling()&&bThunderCallResourcesDirty)FinishThunderCallResources();
-    if(IsThunderCalling()&&Profile&&!Profile->HasInfiniteMana()&&Profile->Mana()<=0.f)
+    const auto* Status=Pawn->FindComponentByClass<UCombatStatusFormula>();
+    const bool bResonance=Status&&Status->HasThunderJudgmentResonance();
+    if(IsThunderCalling()&&Profile&&!Profile->HasInfiniteMana()&&!bResonance&&Profile->Mana()<=0.f)
     {CancelHeavyCharge();return;}
     TickThunderCallAudio();
     if(!Pawn->IsLocallyControlled())return;
@@ -115,15 +133,21 @@ void UProductionToolComponent::TickThunderCall(float Delta)
     FHitResult Ground;
     if(!ThunderHammerCall::SelectGround(Pawn,Ground))
     {if(ThunderCallDecal)ThunderCallDecal->SetHiddenInGame(true);return;}
+    const float CallRadius=bResonance?Status->ThunderJudgmentResonanceCallRadiusCM():ThunderHammerCall::RadiusCM;
     if(!ThunderCallDecal)
     {
         auto* Material=Cast<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Weapons/ThunderGodHammer20261028/JiLeiSeatV1/M_JiLeiAim.M_JiLeiAim")).ResolveObject());
         if(!Material)return;
         ThunderCallDecal=NewObject<UDecalComponent>(Pawn,TEXT("JiLeiAreaPreview"));Pawn->AddInstanceComponent(ThunderCallDecal);
-        ThunderCallDecal->SetDecalMaterial(Material);ThunderCallDecal->DecalSize=FVector(104.f,ThunderHammerCall::RadiusCM+16.f,ThunderHammerCall::RadiusCM+16.f);
+        ThunderCallDecal->SetDecalMaterial(Material);ThunderCallDecal->DecalSize=FVector(104.f,CallRadius+16.f,CallRadius+16.f);
         ThunderCallDecal->SetFadeScreenSize(0.f);ThunderCallDecal->RegisterComponent();ThunderCallAimMID=ThunderCallDecal->CreateDynamicMaterialInstance();
-        ThunderCallAimMID->SetScalarParameterValue(TEXT("ImpactRadius"),ThunderHammerCall::RadiusCM);
-        ThunderCallAimMID->SetScalarParameterValue(TEXT("FieldRadius"),ThunderHammerCall::RadiusCM);
+    }
+    const FVector TargetSize(104.f,CallRadius+16.f,CallRadius+16.f);
+    if(ThunderCallDecal->DecalSize!=TargetSize){ThunderCallDecal->DecalSize=TargetSize;ThunderCallDecal->MarkRenderStateDirty();}
+    if(ThunderCallAimMID)
+    {
+        ThunderCallAimMID->SetScalarParameterValue(TEXT("ImpactRadius"),CallRadius);
+        ThunderCallAimMID->SetScalarParameterValue(TEXT("FieldRadius"),CallRadius);
     }
     ThunderCallDecal->SetWorldLocationAndRotation(Ground.ImpactPoint+Ground.ImpactNormal*4.f,FRotationMatrix::MakeFromX(-Ground.ImpactNormal).Rotator());
     ThunderCallAimMID->SetVectorParameterValue(TEXT("Center"),FLinearColor(Ground.ImpactPoint));

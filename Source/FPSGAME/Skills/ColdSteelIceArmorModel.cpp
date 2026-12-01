@@ -3,11 +3,13 @@
 #include "../Weapons/MeleeWeaponStats.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "../FPSGAMECharacter.h"
+#include "../Multiplayer/ColdSteelPlayerState.h"
 #include "ColdSteelSkillRules.h"
+#include "ColdSteelSkillTree.h"
 #include "ColdSteelSpellCrafting.h"
 #include "Engine/GameInstance.h"
 
-FIceArmorCast UColdSteelStatusModel::IceArmorStats(int32 AtLevel) const
+FIceArmorCast UColdSteelStatusModel::IceArmorStats(int32 AtLevel,bool bApplySpecs) const
 {
     const auto& T=IceArmorSkill.IceArmor;
     const int32 L=FMath::Clamp(AtLevel<0?MasteryProgress(TEXT("iceArmor")).Level:AtLevel,1,IceArmorSkill.MaxLevel);
@@ -18,9 +20,106 @@ FIceArmorCast UColdSteelStatusModel::IceArmorStats(int32 AtLevel) const
     C.PulseSeconds=T.PulseSeconds;C.ChillSeconds=T.ChillSeconds+G*T.ChillGrowth;C.SlowPerStack=T.SlowPerStack;
     C.Cooldown=T.Cooldown-FMath::FloorToFloat(T.CooldownReduction*G);C.ManaCost=SpellManaCost(TEXT("iceArmor"),L);
     const auto Rune=ColdSteelMelee::EquippedModifiers(this);float Reduction=0;
+    C.MagicAttack=M;
+    C.CriticalChance=Derived(TEXT("crit"));
+    C.CriticalDamageBonus=CriticalStrikeEffect().CriticalDamageBonus;
+    C.MagicDamageBonus=(1.f+SetEffect(TEXT("magicDamage")))*Rune.MagicDamage-1.f;
     if(const auto* Item=Equipped();Item&&ColdSteelInventory::Text(*Item,TEXT("weaponType"))==TEXT("staff"))
         if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
         {Reduction=E->CraftEffect(*Item,TEXT("magicCooldownPercent"));C.CastSpeed=FMath::Max(.1f,1.f+float(E->CraftEffect(*Item,TEXT("castSpeedPercent"))));}
+
+    if(bApplySpecs)
+    {
+        const auto* Spec=ColdSteelSkillTree::FindSpec(TEXT("iceArmor"));
+        auto NodeParam=[Spec](FName NodeId,const TCHAR* Key,float Default)
+        {
+            const auto* N=Spec?Spec->Find(NodeId):nullptr;
+            return N?N->Param(Key,Default):Default;
+        };
+
+        // 1. Bastion line: 永冻重铠 (+defense & DR) & 寒刺反噬 (melee thorns + extra chill + ranged chill)
+        const int32 PlateRank=SpecRank(TEXT("iceArmor"),TEXT("permafrostPlate"));
+        if(PlateRank>0)
+        {
+            const float DefScale=1.f+SpecStat(TEXT("iceArmor"),TEXT("defensePercent"))/100.f;
+            C.PhysicalDefense=FMath::FloorToFloat(C.PhysicalDefense*DefScale);
+            C.MagicDefense=FMath::FloorToFloat(C.MagicDefense*DefScale);
+            C.DamageReduction=FMath::Clamp(float(PlateRank)*NodeParam(TEXT("permafrostPlate"),TEXT("damageReductionPerRank"),5.f)/100.f,0.f,.50f);
+        }
+        const int32 ThornsRank=SpecRank(TEXT("iceArmor"),TEXT("glacialThorns"));
+        if(ThornsRank>0)
+        {
+            C.ThornsMagicRatio=(ThornsRank>=2?NodeParam(TEXT("glacialThorns"),TEXT("magicRatioRank2"),60.f)
+                :NodeParam(TEXT("glacialThorns"),TEXT("magicRatioRank1"),35.f))/100.f;
+            C.ThornsDefRatio=(ThornsRank>=2?NodeParam(TEXT("glacialThorns"),TEXT("defRatioRank2"),65.f)
+                :NodeParam(TEXT("glacialThorns"),TEXT("defRatioRank1"),40.f))/100.f;
+            C.ThornsExtraMeleeChill=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("glacialThorns"),TEXT("extraMeleeChill"),1.f)),0,5);
+            C.ThornsToughness=ThornsRank>=2?NodeParam(TEXT("glacialThorns"),TEXT("toughnessRank2"),130.f)
+                :NodeParam(TEXT("glacialThorns"),TEXT("toughnessRank1"),70.f);
+            C.ThornsRangedChill=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("glacialThorns"),TEXT("rangedChillStacks"),1.f)),0,5);
+            C.ThornsIcd=FMath::Max(.15f,NodeParam(TEXT("glacialThorns"),TEXT("icdSeconds"),.8f));
+        }
+
+        // 2. Frost line: 凛寒扩域 (+radius, faster pulse, +chill duration) & 极寒压制 (pulse damage, weakness, deep chill bonus)
+        const int32 AuraRank=SpecRank(TEXT("iceArmor"),TEXT("bitterAura"));
+        if(AuraRank>0)
+        {
+            C.Radius*=1.f+SpecStat(TEXT("iceArmor"),TEXT("auraRadiusPercent"))/100.f;
+            C.PulseSeconds=FMath::Max(.6f,C.PulseSeconds-float(AuraRank)*NodeParam(TEXT("bitterAura"),TEXT("pulseReductionPerRank"),.2f));
+            C.ChillSeconds+=float(AuraRank)*NodeParam(TEXT("bitterAura"),TEXT("chillDurationPerRank"),.6f);
+        }
+        const int32 BindRank=SpecRank(TEXT("iceArmor"),TEXT("frostbindChill"));
+        if(BindRank>0)
+        {
+            C.PulseBaseDamage=BindRank>=2?NodeParam(TEXT("frostbindChill"),TEXT("baseDamageRank2"),16.f)
+                :NodeParam(TEXT("frostbindChill"),TEXT("baseDamageRank1"),8.f);
+            C.PulseMagicRatio=(BindRank>=2?NodeParam(TEXT("frostbindChill"),TEXT("magicRatioRank2"),36.f)
+                :NodeParam(TEXT("frostbindChill"),TEXT("magicRatioRank1"),20.f))/100.f;
+            C.PulseWeaknessStacks=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("frostbindChill"),TEXT("weaknessStacks"),1.f)),0,5);
+            C.DeepChillThreshold=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("frostbindChill"),TEXT("deepChillThreshold"),5.f)),1,10);
+            C.DeepExtraChill=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("frostbindChill"),TEXT("deepExtraChill"),1.f)),0,5);
+            C.DeepChillToughness=BindRank>=2?NodeParam(TEXT("frostbindChill"),TEXT("deepToughnessRank2"),110.f)
+                :NodeParam(TEXT("frostbindChill"),TEXT("deepToughnessRank1"),60.f);
+        }
+
+        // 3. Flow line: 凝霜绵延 (+duration, -cooldown, -mana) & 冰心回涌 (MP/HP regen + CD refund)
+        const int32 EndureRank=SpecRank(TEXT("iceArmor"),TEXT("enduringFrost"));
+        if(EndureRank>0)
+        {
+            C.Duration+=SpecStat(TEXT("iceArmor"),TEXT("durationSeconds"));
+            C.Cooldown=FMath::Max(4.f,C.Cooldown-float(EndureRank)*NodeParam(TEXT("enduringFrost"),TEXT("cooldownReductionPerRank"),2.5f));
+            const float ManaCut=FMath::Clamp(float(EndureRank)*NodeParam(TEXT("enduringFrost"),TEXT("manaReductionPercentPerRank"),8.f)/100.f,0.f,.75f);
+            C.ManaCost=FMath::Max(1.f,FMath::FloorToFloat(C.ManaCost*(1.f-ManaCut)));
+        }
+        const int32 RecRank=SpecRank(TEXT("iceArmor"),TEXT("frostRecovery"));
+        if(RecRank>0)
+        {
+            C.ManaRegenPerSecond=RecRank>=2?NodeParam(TEXT("frostRecovery"),TEXT("manaPerSecRank2"),4.5f)
+                :NodeParam(TEXT("frostRecovery"),TEXT("manaPerSecRank1"),2.5f);
+            C.HpRegenPerSecond=RecRank>=2?NodeParam(TEXT("frostRecovery"),TEXT("hpPerSecRank2"),5.5f)
+                :NodeParam(TEXT("frostRecovery"),TEXT("hpPerSecRank1"),3.f);
+            C.CooldownRefundPerTrigger=RecRank>=2?NodeParam(TEXT("frostRecovery"),TEXT("cooldownRefundRank2"),1.4f)
+                :NodeParam(TEXT("frostRecovery"),TEXT("cooldownRefundRank1"),.8f);
+            C.MaxCooldownRefundTriggers=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("frostRecovery"),TEXT("maxRefundTriggers"),6.f)),0,16);
+        }
+
+        // 4. Capstone core: 碎甲寒爆 (Frost Shield + 5.5m shatter nova on shield break / expiry / recast)
+        if(SpecRank(TEXT("iceArmor"),TEXT("shatterAegisCore"))>0)
+        {
+            C.bShatterAegisCore=true;
+            const float HpRatio=FMath::Clamp(NodeParam(TEXT("shatterAegisCore"),TEXT("shieldHpPercent"),18.f)/100.f,0.f,1.f);
+            const float DefRatio=FMath::Clamp(NodeParam(TEXT("shatterAegisCore"),TEXT("shieldDefPercent"),120.f)/100.f,0.f,5.f);
+            C.FrostShieldMax=FMath::Max(1.f,FMath::FloorToFloat(Derived(TEXT("maxHp"))*HpRatio+C.PhysicalDefense*DefRatio));
+            C.NovaRadiusCM=FMath::Max(150.f,NodeParam(TEXT("shatterAegisCore"),TEXT("novaRadiusMeters"),5.5f)*100.f);
+            C.NovaMagicRatio=FMath::Clamp(NodeParam(TEXT("shatterAegisCore"),TEXT("novaMagicPercent"),110.f)/100.f,.1f,5.f);
+            C.NovaDefRatio=FMath::Clamp(NodeParam(TEXT("shatterAegisCore"),TEXT("novaDefPercent"),150.f)/100.f,0.f,5.f);
+            C.NovaToughness=FMath::Max(0.f,NodeParam(TEXT("shatterAegisCore"),TEXT("novaToughness"),260.f));
+            C.NovaChillStacks=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("shatterAegisCore"),TEXT("novaChillStacks"),4.f)),0,10);
+            C.NovaFreezeThreshold=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("shatterAegisCore"),TEXT("freezeThreshold"),4.f)),1,10);
+            C.NovaFreezeSeconds=FMath::Max(0.f,NodeParam(TEXT("shatterAegisCore"),TEXT("freezeSeconds"),1.5f));
+        }
+    }
+
     C.Cooldown*=ColdSteelSpellCrafting::AuraCooldownMultiplier(Reduction,float(SetEffect(TEXT("cooldown"))),
         Rune.SkillCooldown,Rune.MagicCooldown);
     ApplySpellCastSpeed(C.CastSpeed);
@@ -33,6 +132,22 @@ bool UColdSteelStatusModel::BeginIceArmorCast(const FIceArmorCast& Spell)
     if(const auto* P=RuntimePawn())if(const auto* S=P->FindComponentByClass<UCombatStatusFormula>();S&&S->IsImmune())return false;
     SyncRuntime();auto P=Snapshot();if(!HasInfiniteMana())P.Mana-=Spell.ManaCost;
     P.IceArmorCooldown=P.IceArmorCooldownDuration=HasNoAbilityCooldown()?0.f:Spell.Cooldown;return CommitState(MoveTemp(P));
+}
+void UColdSteelStatusModel::ApplyIceArmorReflux(float CooldownSeconds)
+{
+    if(CooldownSeconds<=0.f||HasNoAbilityCooldown())return;
+    SyncRuntime();auto P=Snapshot();
+    const float Before=P.IceArmorCooldown;
+    if(Before<=0.f)return;
+    P.IceArmorCooldown=FMath::Max(0.f,Before-CooldownSeconds);
+    if(P.IceArmorCooldown<Before)
+    {
+        ++CooldownReductionRevisions.FindOrAdd(TEXT("iceArmor"));
+        StageTraining(MoveTemp(P));
+        if(bNetShadowProfile)
+            if(auto* Pawn=RuntimePawn())
+                if(auto* PS=Pawn->GetPlayerState<AColdSteelPlayerState>())PS->MarkGuestProfileDirty();
+    }
 }
 void UColdSteelStatusModel::FinishIceArmorTraining(int32 Experience)
 {

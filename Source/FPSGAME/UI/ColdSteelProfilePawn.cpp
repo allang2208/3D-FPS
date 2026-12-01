@@ -3,6 +3,7 @@
 #include "../Skills/ColdSteelSkillTree.h"
 #include "../Dungeon/DungeonLayout.h"
 #include "../Weapons/JingangRuneComponent.h"
+#include "../Combat/CombatStatusFormula.h"
 #include "../Production/ProductionToolComponent.h"
 #include "ColdSteelStatusModel.h"
 #include "../Movement/HorseRiderComponent.h"
@@ -143,6 +144,7 @@ void UColdSteelStatusModel::ReduceMagicCooldowns(float Seconds,bool bNotifyReduc
     if(!Current.bIceWallReserved)Reduce(Current.IceWallCooldown,TEXT("iceWall"));
     if(!Current.bBlizzardReserved)Reduce(Current.BlizzardCooldown,TEXT("blizzard"));
     if(!Current.bAbsoluteZeroReserved)Reduce(Current.AbsoluteZeroCooldown,TEXT("absoluteZero"));
+    if(!Current.bThunderJudgmentReserved)Reduce(Current.ThunderJudgmentCooldown,TEXT("thunderJudgment"));
     Reduce(Current.LightningCooldown,TEXT("lightningStrike"));
     Reduce(Current.HolyLightCooldown,TEXT("holyLight"));
     Reduce(Current.IceArmorCooldown,TEXT("iceArmor"));
@@ -265,6 +267,8 @@ void UColdSteelStatusModel::TickRuntime(float Delta,AFPSGAMECharacter* Pawn)
     else if(!Current.bBlizzardReserved)Current.BlizzardCooldown=FMath::Max(0.f,Current.BlizzardCooldown-Delta);
     if(HasNoAbilityCooldown())Current.AbsoluteZeroCooldown=0.f;
     else if(!Current.bAbsoluteZeroReserved)Current.AbsoluteZeroCooldown=FMath::Max(0.f,Current.AbsoluteZeroCooldown-Delta);
+    if(HasNoAbilityCooldown())Current.ThunderJudgmentCooldown=0.f;
+    else if(!Current.bThunderJudgmentReserved)Current.ThunderJudgmentCooldown=FMath::Max(0.f,Current.ThunderJudgmentCooldown-Delta);
     if(HasNoAbilityCooldown())Current.IceWallCooldown=0.f;
     else if(!Current.bIceWallReserved)Current.IceWallCooldown=FMath::Max(0.f,Current.IceWallCooldown-Delta);
     Current.LightningCooldown=HasNoAbilityCooldown()?0.f:FMath::Max(0.f,Current.LightningCooldown-Delta);
@@ -301,7 +305,9 @@ void UColdSteelStatusModel::TickRuntime(float Delta,AFPSGAMECharacter* Pawn)
     const bool AuroraDrawing=TickStamina(Delta,Pawn,BowSkillMana);
     if(const auto* Health=Pawn->FindComponentByClass<UFPSCombatHealthComponent>())Current.Health=Health->Health;
     if(Delta>0)if(auto* Health=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();Health&&!Health->IsDead()){
-        const float HoldCost=ThunderDrawing?ThunderHammerCall::ManaPerSecond:BowSkillMana;
+        const auto* PawnStatus=Pawn->FindComponentByClass<UCombatStatusFormula>();
+        const bool bJudgmentResonance=PawnStatus&&PawnStatus->HasThunderJudgmentResonance();
+        const float HoldCost=ThunderDrawing?(bJudgmentResonance?0.f:ThunderHammerCall::ManaPerSecond):BowSkillMana;
         const float ManaDelta=AuroraDrawing?0.f:(ThunderDrawing||RainDrawing||ElementDrawing)
             ?(HasInfiniteMana()?0.f:-HoldCost):float(Derived(TEXT("mpRegen")));
         Current.Mana=FMath::Clamp(Current.Mana+ManaDelta*Delta,0.f,float(Derived(TEXT("maxMp"))));

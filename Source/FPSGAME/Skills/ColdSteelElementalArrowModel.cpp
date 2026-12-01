@@ -4,44 +4,117 @@
 #include "ColdSteelSkillRules.h"
 #include "ColdSteelSpellRewards.h"
 
-FElementalArrowCast UColdSteelStatusModel::ElementalArrowStats(EArrowElement Element,int32 AtLevel) const
+FElementalArrowCast UColdSteelStatusModel::ElementalArrowStats(EArrowElement Element,int32 AtLevel,bool bApplySpecs) const
 {
     const auto& D=MasteryDefinition(TEXT("elementalArrow"));const auto& T=D.ElementalArrow;
     const int32 L=FMath::Clamp(AtLevel<0?MasteryProgress(D.Id).Level:AtLevel,1,D.MaxLevel);
-    // Own specializations (2026-11-15): 爆燃箭 fire multiplier, 霜凝 chill, 导电 stun; 节能 in ElementalArrowManaCost.
-    const float Multiplier=ElementalArrow::DamageMultiplier(T,Element,L)+(Element==EArrowElement::Fire?SpecStat(TEXT("elementalArrow"),TEXT("fireMultiplier")):0.f);
+    const auto* Spec=ColdSteelSkillTree::FindSpec(TEXT("elementalArrow"));
+    auto NodeParam=[Spec](FName NodeId,const TCHAR* Key,float Default)
+    {
+        const auto* N=Spec?Spec->Find(NodeId):nullptr;
+        return N?N->Param(Key,Default):Default;
+    };
+    // Own specializations: 爆燃箭 fire multiplier, 霜凝 chill, 导电 stun; 节能 in ElementalArrowManaCost.
+    const float Multiplier=ElementalArrow::DamageMultiplier(T,Element,L)+(bApplySpecs&&Element==EArrowElement::Fire?SpecStat(TEXT("elementalArrow"),TEXT("fireMultiplier")):0.f);
     // Fireball specs are NOT applied in full here; fire arrows take the inherited 50% share below,
     // and the shared burst radius of ice/lightning arrows stays unaffected by fireball specs.
     FElementalArrowCast C;C.Element=Element;C.Fire=FireballStats(-1,false);
     C.Fire.Radius*=T.RadiusMultiplier;
-    if(Element==EArrowElement::Fire)
+    if(bApplySpecs&&Element==EArrowElement::Fire)
     {
         C.Fire.Radius*=1.f+InheritedFireSpecStat(TEXT("radiusPercent"))/100.f;
-        if(const auto* Arrow=ColdSteelSkillTree::FindSpec(TEXT("elementalArrow"));Arrow&&Arrow->InheritNodes.Contains(FName(TEXT("ignite"))))
+        if(Spec&&Spec->InheritNodes.Contains(FName(TEXT("ignite"))))
             if(const int32 Stacks=FMath::RoundToInt(SpecStat(TEXT("fireball"),TEXT("burnStacks")));Stacks>0)
             {
                 const auto* Ignite=ColdSteelSkillTree::FindSpec(TEXT("fireball"))->Find(TEXT("ignite"));
                 C.Fire.SpecBurnStacks=Stacks;C.Fire.SpecBurnMagicAttack=Derived(TEXT("matk"));
                 C.Fire.SpecBurnSeconds=Ignite?Ignite->Param(TEXT("burnSeconds"),3.5f):3.5f;
-                C.Fire.SpecBurnMultiplier=(Ignite?Ignite->Param(TEXT("burnMultiplier"),.5f):.5f)*Arrow->InheritScale;
+                C.Fire.SpecBurnMultiplier=(Ignite?Ignite->Param(TEXT("burnMultiplier"),.5f):.5f)*Spec->InheritScale;
             }
+        if(SpecRank(TEXT("elementalArrow"),TEXT("embers"))>0)
+        {
+            C.bEmbers=true;
+            C.EmbersRadiusCM=FMath::Max(50.f,NodeParam(TEXT("embers"),TEXT("radiusMeters"),2.f)*100.f);
+            C.EmbersSeconds=FMath::Max(.5f,NodeParam(TEXT("embers"),TEXT("seconds"),3.f));
+            C.EmbersStacks=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("embers"),TEXT("stacks"),1.f)),1,5);
+            C.EmbersBurnMagicAttack=Derived(TEXT("matk"));
+        }
     }
     C.Radius=C.Fire.Radius;
     if(Element==EArrowElement::Fire){C.Fire.Damage=FMath::FloorToFloat(C.Fire.Damage*Multiplier);C.ManaCost=C.Fire.ManaCost;C.Cooldown=C.Fire.Cooldown;}
     else if(Element==EArrowElement::Ice)
     {
         C.Ice=IceSpikeStats(-1,false);C.Ice.Damage=FMath::FloorToFloat(C.Ice.Damage*Multiplier);
-        C.Ice.ChillDuration=T.ChillSeconds+SpecStat(TEXT("elementalArrow"),TEXT("chillSeconds"));C.Ice.ChillSlow=T.ChillSlow;C.Ice.bRefreshChillDuration=true;
+        C.Ice.ChillDuration=T.ChillSeconds+(bApplySpecs?SpecStat(TEXT("elementalArrow"),TEXT("chillSeconds")):0.f);
+        C.Ice.ChillSlow=T.ChillSlow;C.Ice.bRefreshChillDuration=true;
+        if(bApplySpecs&&SpecRank(TEXT("elementalArrow"),TEXT("freeze"))>0)
+        {
+            C.FreezeSeconds=FMath::Max(.1f,NodeParam(TEXT("freeze"),TEXT("seconds"),.8f));
+            C.FreezePerTargetCooldown=FMath::Max(0.f,NodeParam(TEXT("freeze"),TEXT("perTargetCooldown"),8.f));
+        }
         C.ManaCost=C.Ice.ManaCost;C.Cooldown=C.Ice.Cooldown;
     }
     else if(Element==EArrowElement::Lightning)
     {
-        C.Lightning=LightningStats();C.Lightning.Damage=FMath::FloorToFloat(C.Lightning.Damage*Multiplier);
-        C.Lightning.StunSeconds=T.StunSeconds+SpecStat(TEXT("elementalArrow"),TEXT("stunSeconds"));C.Lightning.StunExtensionSeconds=0;
+        C.Lightning=LightningStats(-1,true,false);C.Lightning.Damage=FMath::FloorToFloat(C.Lightning.Damage*Multiplier);
+        C.Lightning.StunSeconds=T.StunSeconds+(bApplySpecs?SpecStat(TEXT("elementalArrow"),TEXT("stunSeconds")):0.f);
+        C.Lightning.StunExtensionSeconds=0;
+        if(bApplySpecs&&SpecRank(TEXT("elementalArrow"),TEXT("arc"))>0)
+        {
+            C.ArcBounceRadiusCM=FMath::Max(100.f,NodeParam(TEXT("arc"),TEXT("radiusMeters"),6.f)*100.f);
+            C.ArcBounceDamageRatio=FMath::Clamp(NodeParam(TEXT("arc"),TEXT("damagePercent"),50.f)/100.f,.05f,1.5f);
+        }
         C.ManaCost=C.Lightning.ManaCost;C.Cooldown=C.Lightning.Cooldown;
     }
-    C.ManaCost=ElementalArrowManaCost(C.ManaCost);
+    if(bApplySpecs&&SpecRank(TEXT("elementalArrow"),TEXT("volley"))>0)
+    {
+        C.bTripleVolley=true;
+        C.VolleyDamageRatio=FMath::Clamp(NodeParam(TEXT("volley"),TEXT("damagePercent"),50.f)/100.f,.1f,1.f);
+    }
+    if(bApplySpecs)C.ManaCost=ElementalArrowManaCost(C.ManaCost);
+    else C.ManaCost=ElementalArrow::ManaCost(T,C.ManaCost);
     return C;
+}
+bool UColdSteelStatusModel::BuildTripleVolleyCasts(const FElementalArrowCast& Primary,float DrawCharge,float ExtraManaRequired,TArray<FElementalArrowCast>& OutCasts,float& OutDamageScale) const
+{
+    OutCasts.Reset();
+    OutDamageScale=1.f;
+    if(!Primary.bTripleVolley||DrawCharge<1.f-.01f||!ElementalArrow::IsElement(Primary.Element))return false;
+    const EArrowElement Order[3]={
+        Primary.Element,
+        Primary.Element==EArrowElement::Fire?EArrowElement::Ice:EArrowElement::Fire,
+        Primary.Element==EArrowElement::Lightning?EArrowElement::Ice:EArrowElement::Lightning
+    };
+    FElementalArrowCast Built[3];
+    float TotalMana=FMath::Max(0.f,ExtraManaRequired);
+    for(int32 I=0;I<3;++I)
+    {
+        const EArrowElement E=Order[I];
+        if(I==0)
+        {
+            Built[I]=Primary;
+        }
+        else
+        {
+            FString UnusedReason;
+            if(!CanPrepareElementalArrow(E,UnusedReason))return false;
+            Built[I]=ElementalArrowStats(E);
+        }
+        TotalMana+=Built[I].ManaCost;
+    }
+    if(!CanSpendMana(TotalMana))return false;
+    const float Ratio=FMath::Clamp(Primary.VolleyDamageRatio,.1f,1.f);
+    for(int32 I=0;I<3;++I)
+    {
+        Built[I].Fire.Damage=FMath::Max(1.f,FMath::FloorToFloat(Built[I].Fire.Damage*Ratio));
+        Built[I].Ice.Damage=FMath::Max(1.f,FMath::FloorToFloat(Built[I].Ice.Damage*Ratio));
+        Built[I].Lightning.Damage=FMath::Max(1.f,FMath::FloorToFloat(Built[I].Lightning.Damage*Ratio));
+        OutCasts.Add(Built[I]);
+    }
+    // Single fused arrow retains 100% of the bow's own physical arrow damage;
+    // only the three fused elemental magic damages above are reduced by 50% each.
+    OutDamageScale=1.f;
+    return true;
 }
 float UColdSteelStatusModel::ElementalArrowManaCost(float SpellCost) const
 {

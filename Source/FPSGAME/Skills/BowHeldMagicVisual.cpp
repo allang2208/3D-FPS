@@ -15,14 +15,14 @@
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInterface.h"
 
-uint8 UBowHeldMagicVisual::KindFor(const APawn* Pawn)
+uint8 UBowHeldMagicVisual::KindFor(const APawn* Pawn,bool bRemoteFullDraw)
 {
     if(!Pawn)return None;
     const bool Local=Pawn->IsLocallyControlled();
     if(const auto* E=Pawn->FindComponentByClass<UFPSElementalArrowComponent>())
     {
         const auto Element=Local?E->ShotElement():E->PreparedElement();
-        if(ElementalArrow::IsElement(Element))return uint8(Element);
+        if(ElementalArrow::IsElement(Element))return E->IsTriElementArmed(bRemoteFullDraw)?TriFused:uint8(Element);
     }
     if(const auto* R=Pawn->FindComponentByClass<UFPSMagicArrowRainComponent>();R&&(Local?R->IsPrepared():R->HasPreparedArrow()))return Rain;
     if(const auto* L=Pawn->FindComponentByClass<UFPSIlluminationArrowComponent>();L&&(Local?L->ShotPrepared():L->IsPrepared()))return Illumination;
@@ -49,11 +49,11 @@ void UBowHeldMagicVisual::Update(uint8 Kind,const FVector& Tail,const FVector& T
     if(GetNetMode()==NM_DedicatedServer)return;
     if(const auto* PC=GetWorld()->GetFirstPlayerController();PC&&PC->PlayerCameraManager)
         if(FVector::DistSquared(PC->PlayerCameraManager->GetCameraLocation(),Tip)>FMath::Square(6000.f))Kind=None;
-    if(Kind>Illumination)Kind=None;
+    if(Kind>TriFused)Kind=None;
     if(Kind!=Current)
     {
         Clear();Current=Kind;
-        if(Kind>=Fire&&Kind<=Lightning)
+        if((Kind>=Fire&&Kind<=Lightning)||Kind==TriFused)
         {
             ElementVisual=NewObject<UElementalArrowVisual>(GetOwner(),NAME_None,RF_Transient);
             GetOwner()->AddInstanceComponent(ElementVisual);ElementVisual->RegisterComponent();
@@ -74,7 +74,7 @@ void UBowHeldMagicVisual::Update(uint8 Kind,const FVector& Tail,const FVector& T
     if(Current==None)return;
     const double Now=GetWorld()->GetTimeSeconds();
     const float Delta=LastUpdate<0.?0.f:FMath::Max(0.f,float(Now-LastUpdate));LastUpdate=Now;
-    if(ElementVisual)ElementVisual->Update(EArrowElement(Current),Tail,Tip,Delta,false,true,ArrowSource);
+    if(ElementVisual)ElementVisual->Update(Current==TriFused?EArrowElement::Fire:EArrowElement(Current),Tail,Tip,Delta,false,true,ArrowSource,Current==TriFused);
     if(LightVisual)LightVisual->Update(Tail,Tip,Delta,false);
     if(Current==Rain&&bRainReady)
     {

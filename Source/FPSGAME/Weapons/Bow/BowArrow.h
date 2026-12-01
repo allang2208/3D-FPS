@@ -37,6 +37,7 @@ struct FBowArrowPresentation
     UPROPERTY() FVector_NetQuantize10 AuroraOrigin=FVector::ZeroVector;
     UPROPERTY() bool bFlameArmor=false;
     UPROPERTY() EArrowElement Element=EArrowElement::None;
+    UPROPERTY() bool bTriElementFused=false;
     UPROPERTY() bool bIllumination=false;
     UPROPERTY() bool bHeartPiercingArrow=false;
     UPROPERTY() bool bMountainEcho=false;
@@ -73,6 +74,7 @@ public:
     void ResolveLaunchObstruction(const FVector& CameraOrigin);
     void SetIlluminationCast(const FIlluminationArrowCast& Snapshot);
     void SetElementalCast(const FElementalArrowCast& Snapshot);
+    void SetElementalCasts(const TArray<FElementalArrowCast>& Snapshots);
     void ArmMountainEcho(UBowMountainEchoComponent* Source,uint32 Epoch,bool Gain,bool Release,const FVector& Eye);
     bool CanRecover() const { return bStuck && bRecoverable && !IsActorBeingDestroyed(); }
     FString RecoveryPrompt() const;
@@ -107,6 +109,7 @@ private:
     void ApplyIlluminationImpact(const FHitResult& Hit);
     void UpdateIlluminationVisual(float Delta);
     FElementalArrowCast ElementalCast;
+    TArray<FElementalArrowCast> ExtraElementalCasts;
     UPROPERTY(Transient) TObjectPtr<class UElementalArrowVisual> ElementVisual;
     UPROPERTY(Replicated) bool bElementBurst=false;
     void UpdateElementVisual(float Delta);

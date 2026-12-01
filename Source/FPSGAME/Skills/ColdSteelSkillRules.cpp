@@ -44,6 +44,7 @@ FColdSteelSkillDefinition ColdSteelSkills::LoadDefinition(FName Id)
     }
     if(Id==TEXT("blizzard")){D.Name=TEXT("暴风雪");D.Description=TEXT("需要装备法杖才能施放的高级寒冰魔法，在准星地面召唤持续伤害与寒冷的暴风雪区域。");D.Icon=TEXT("Skills/blizzard_cold_steel.png");}
     if(Id==TEXT("absoluteZero")){D.Name=TEXT("绝对零度");D.Description=TEXT("仅装备法杖时可施放的终极寒冰魔法，原地蓄寒后向四周爆发极寒环浪，引爆冻结目标并震碎己方冰墙化作碎冰弹幕。");D.Icon=TEXT("Skills/absolute_zero_cold_steel.png");D.ExperiencePerLevel=150;}
+    if(Id==TEXT("thunderJudgment")){D.Name=TEXT("天罚神雷");D.Description=TEXT("装备法杖或雷神之锤时可施放的终极雷电魔法，锁定地面范围降下雷网、万雷齐落与终末裁决神雷，并可引爆感电及与雷神之锤传说锤座联动。");D.Icon=TEXT("Skills/thunder_judgment_cold_steel.png");D.ExperiencePerLevel=150;}
     if(Id==TEXT("staffLight"))
     {D.Name=TEXT("水晶照明");D.Description=TEXT("学徒长杖的特殊功能：按 G 切换水晶照明，无冷却、无消耗。抬杖动作只播放一次，照明持续至再次按 G 或卸下法杖。");D.Icon=TEXT("Skills/staff_light_cold_steel.png");return D;}
     if(Id==TEXT("dodge")){D.Name=TEXT("闪避");D.Description=TEXT("短按左 Shift 后松开，朝输入方向快速闪避；无输入时沿朝向。动作期间无敌。");D.Icon=TEXT("Skills/dodge_cold_steel.png");}
@@ -332,6 +333,71 @@ FColdSteelSkillDefinition ColdSteelSkills::LoadDefinition(FName Id)
         F.MultiHitExperience=FMath::Clamp(int32(Num(TEXT("multiHitExperience"),F.MultiHitExperience)),0,10000);
         F.MultiKillExperience=FMath::Clamp(int32(Num(TEXT("multiKillExperience"),F.MultiKillExperience)),0,10000);
         F.WallComboExperience=FMath::Clamp(int32(Num(TEXT("wallComboExperience"),F.WallComboExperience)),0,10000);
+    }
+    if(Id==TEXT("thunderJudgment"))
+    {
+        auto& F=D.ThunderJudgment;
+        O->TryGetBoolField(TEXT("requiresStaff"),F.bRequiresStaff);
+        O->TryGetBoolField(TEXT("allowsThunderHammer"),F.bAllowsThunderHammer);
+        F.BarrageDamageBase=Num(TEXT("barrageDamageBase"),F.BarrageDamageBase);F.BarrageDamagePerLevel=Num(TEXT("barrageDamagePerLevel"),F.BarrageDamagePerLevel);
+        F.BarrageMagicBase=Num(TEXT("barrageMagicBase"),F.BarrageMagicBase);F.BarrageMagicPerLevel=Num(TEXT("barrageMagicPerLevel"),F.BarrageMagicPerLevel);
+        F.VerdictDamageBase=Num(TEXT("verdictDamageBase"),F.VerdictDamageBase);F.VerdictDamagePerLevel=Num(TEXT("verdictDamagePerLevel"),F.VerdictDamagePerLevel);
+        F.VerdictMagicBase=Num(TEXT("verdictMagicBase"),F.VerdictMagicBase);F.VerdictMagicPerLevel=Num(TEXT("verdictMagicPerLevel"),F.VerdictMagicPerLevel);
+        F.RadiusBaseCM=FMath::Clamp(float(Num(TEXT("radiusBaseCM"),F.RadiusBaseCM)),200.f,4000.f);
+        F.RadiusMaxCM=FMath::Clamp(float(Num(TEXT("radiusMaxCM"),F.RadiusMaxCM)),F.RadiusBaseCM,4000.f);
+        F.RangeCM=FMath::Clamp(float(Num(TEXT("rangeCM"),F.RangeCM)),500.f,8000.f);
+        F.InnerRadiusCM=FMath::Clamp(float(Num(TEXT("innerRadiusCM"),F.InnerRadiusCM)),100.f,F.RadiusBaseCM);
+        F.OuterDamageRatio=FMath::Clamp(float(Num(TEXT("outerDamageRatio"),F.OuterDamageRatio)),.1f,1.f);
+        F.BarrageSplashRadiusCM=FMath::Clamp(float(Num(TEXT("barrageSplashRadiusCM"),F.BarrageSplashRadiusCM)),80.f,1000.f);
+        F.ManaBase=FMath::Max(0.f,float(Num(TEXT("manaBase"),F.ManaBase)));F.ManaPerLevel=FMath::Max(0.f,float(Num(TEXT("manaPerLevel"),F.ManaPerLevel)));
+        F.Cooldown=FMath::Clamp(float(Num(TEXT("cooldown"),F.Cooldown)),1.f,300.f);
+        F.CooldownReduction=FMath::Clamp(float(Num(TEXT("cooldownReduction"),F.CooldownReduction)),0.f,F.Cooldown-1.f);
+        F.HoverDuration=FMath::Clamp(float(Num(TEXT("hoverDuration"),F.HoverDuration)),5.f,120.f);
+        F.WarningSeconds=FMath::Clamp(float(Num(TEXT("warningSeconds"),F.WarningSeconds)),.2f,3.f);
+        F.WaveCount=FMath::Clamp(int32(Num(TEXT("waveCount"),F.WaveCount)),1,12);
+        F.JiLeiWaveCount=FMath::Clamp(int32(Num(TEXT("jiLeiWaveCount"),F.JiLeiWaveCount)),F.WaveCount,12);
+        F.WaveIntervalSeconds=FMath::Clamp(float(Num(TEXT("waveIntervalSeconds"),F.WaveIntervalSeconds)),.1f,2.f);
+        F.HasteWaveIntervalSeconds=FMath::Clamp(float(Num(TEXT("hasteWaveIntervalSeconds"),F.HasteWaveIntervalSeconds)),.1f,F.WaveIntervalSeconds);
+        F.JiLeiWaveIntervalSeconds=FMath::Clamp(float(Num(TEXT("jiLeiWaveIntervalSeconds"),F.JiLeiWaveIntervalSeconds)),.1f,F.WaveIntervalSeconds);
+        F.CollapseSeconds=FMath::Clamp(float(Num(TEXT("collapseSeconds"),F.CollapseSeconds)),.1f,1.5f);
+        F.BoltsBase=FMath::Clamp(int32(Num(TEXT("boltsBase"),F.BoltsBase)),1,10);
+        F.BoltsMax=FMath::Clamp(int32(Num(TEXT("boltsMax"),F.BoltsMax)),F.BoltsBase,10);
+        F.WebSlowSeconds=FMath::Clamp(float(Num(TEXT("webSlowSeconds"),F.WebSlowSeconds)),0.f,5.f);
+        F.WebSlowPercent=FMath::Clamp(float(Num(TEXT("webSlowPercent"),F.WebSlowPercent)),0.f,.9f);
+        F.WebToughness=FMath::Clamp(float(Num(TEXT("webToughness"),F.WebToughness)),0.f,1000.f);
+        F.WebElectrifyStacks=FMath::Clamp(int32(Num(TEXT("webElectrifyStacks"),F.WebElectrifyStacks)),0,10);
+        F.BarrageElectrifyStacks=FMath::Clamp(int32(Num(TEXT("barrageElectrifyStacks"),F.BarrageElectrifyStacks)),0,10);
+        F.ElectrifySeconds=FMath::Clamp(float(Num(TEXT("electrifySeconds"),F.ElectrifySeconds)),.5f,20.f);
+        F.VerdictToughness=FMath::Clamp(float(Num(TEXT("verdictToughness"),F.VerdictToughness)),0.f,2000.f);
+        F.VerdictStunSeconds=FMath::Clamp(float(Num(TEXT("verdictStunSeconds"),F.VerdictStunSeconds)),0.f,6.f);
+        F.DetonationBonusPerStack=FMath::Clamp(float(Num(TEXT("detonationBonusPerStack"),F.DetonationBonusPerStack)),0.f,.5f);
+        F.DetonationMaxStacks=FMath::Clamp(int32(Num(TEXT("detonationMaxStacks"),F.DetonationMaxStacks)),1,30);
+        F.DetonationOverloadThreshold=FMath::Clamp(int32(Num(TEXT("detonationOverloadThreshold"),F.DetonationOverloadThreshold)),1,10);
+        F.HasteWarningReduction=FMath::Clamp(float(Num(TEXT("hasteWarningReduction"),F.HasteWarningReduction)),0.f,.7f);
+        F.HasteVerdictCritBonus=FMath::Clamp(float(Num(TEXT("hasteVerdictCritBonus"),F.HasteVerdictCritBonus)),0.f,100.f);
+        F.StormDomainExtraBolts=FMath::Clamp(int32(Num(TEXT("stormDomainExtraBolts"),F.StormDomainExtraBolts)),0,4);
+        F.StormDomainRadiusBonus=FMath::Clamp(float(Num(TEXT("stormDomainRadiusBonus"),F.StormDomainRadiusBonus)),0.f,1.f);
+        F.HammerVerdictToughnessBonus=FMath::Clamp(float(Num(TEXT("hammerVerdictToughnessBonus"),F.HammerVerdictToughnessBonus)),0.f,500.f);
+        F.GuanLeiSnapRadiusCM=FMath::Clamp(float(Num(TEXT("guanLeiSnapRadiusCM"),F.GuanLeiSnapRadiusCM)),50.f,1500.f);
+        F.GuanLeiRadiusBonus=FMath::Clamp(float(Num(TEXT("guanLeiRadiusBonus"),F.GuanLeiRadiusBonus)),0.f,1.f);
+        F.GuanLeiBarrageBonus=FMath::Clamp(float(Num(TEXT("guanLeiBarrageBonus"),F.GuanLeiBarrageBonus)),0.f,1.f);
+        F.GuanLeiShockwaveRadiusCM=FMath::Clamp(float(Num(TEXT("guanLeiShockwaveRadiusCM"),F.GuanLeiShockwaveRadiusCM)),150.f,1500.f);
+        F.GuanLeiShockwaveMultiplier=FMath::Clamp(float(Num(TEXT("guanLeiShockwaveMultiplier"),F.GuanLeiShockwaveMultiplier)),.5f,4.f);
+        F.GuanLeiShockwaveToughness=FMath::Clamp(float(Num(TEXT("guanLeiShockwaveToughness"),F.GuanLeiShockwaveToughness)),0.f,1000.f);
+        F.GuanLeiEmpowerSeconds=FMath::Clamp(float(Num(TEXT("guanLeiEmpowerSeconds"),F.GuanLeiEmpowerSeconds)),1.f,20.f);
+        F.GuanLeiRecallMultiplier=FMath::Clamp(float(Num(TEXT("guanLeiRecallMultiplier"),F.GuanLeiRecallMultiplier)),1.f,5.f);
+        F.GuanLeiRecallElectrifyStacks=FMath::Clamp(int32(Num(TEXT("guanLeiRecallElectrifyStacks"),F.GuanLeiRecallElectrifyStacks)),0,10);
+        F.GuanLeiFreeHeavySeconds=FMath::Clamp(float(Num(TEXT("guanLeiFreeHeavySeconds"),F.GuanLeiFreeHeavySeconds)),0.f,15.f);
+        F.JiLeiWarningReduction=FMath::Clamp(float(Num(TEXT("jiLeiWarningReduction"),F.JiLeiWarningReduction)),0.f,.75f);
+        F.JiLeiManaReduction=FMath::Clamp(float(Num(TEXT("jiLeiManaReduction"),F.JiLeiManaReduction)),0.f,.5f);
+        F.JiLeiResonanceSeconds=FMath::Clamp(float(Num(TEXT("jiLeiResonanceSeconds"),F.JiLeiResonanceSeconds)),1.f,30.f);
+        F.JiLeiChargeSpeedBonus=FMath::Clamp(float(Num(TEXT("jiLeiChargeSpeedBonus"),F.JiLeiChargeSpeedBonus)),0.f,2.f);
+        F.JiLeiCallRadiusCM=FMath::Clamp(float(Num(TEXT("jiLeiCallRadiusCM"),F.JiLeiCallRadiusCM)),300.f,1000.f);
+        F.HitExperience=FMath::Clamp(int32(Num(TEXT("hitExperience"),F.HitExperience)),0,10000);
+        F.KillExperience=FMath::Clamp(int32(Num(TEXT("killExperience"),F.KillExperience)),0,10000);
+        F.MultiHitExperience=FMath::Clamp(int32(Num(TEXT("multiHitExperience"),F.MultiHitExperience)),0,10000);
+        F.MultiKillExperience=FMath::Clamp(int32(Num(TEXT("multiKillExperience"),F.MultiKillExperience)),0,10000);
+        F.DetonationExperience=FMath::Clamp(int32(Num(TEXT("detonationExperience"),F.DetonationExperience)),0,10000);
     }
     if(Id==TEXT("iceWall"))
     {

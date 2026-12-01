@@ -89,6 +89,10 @@ void UFPSStatusReplicationComponent::CaptureAuthorityState()
         Next.FireVulnerabilityEndsAt=C->FireVulnerabilityEndsAt>0.?Quantize(C->FireVulnerabilityEndsAt):0.;
         Next.IceWallCoverEndsAt=C->IceWallCoverEndsAt>0.?Quantize(C->IceWallCoverEndsAt):0.;
         Next.FrostBastionEndsAt=C->FrostBastionEndsAt>0.?Quantize(C->FrostBastionEndsAt):0.;
+        Next.ThunderJudgmentWardEndsAt=C->ThunderJudgmentWardEndsAt>0.?Quantize(C->ThunderJudgmentWardEndsAt):0.;
+        Next.ThunderJudgmentResonanceEndsAt=C->ThunderJudgmentResonanceEndsAt>0.?Quantize(C->ThunderJudgmentResonanceEndsAt):0.;
+        Next.JudgmentFreeHeavyEndsAt=C->JudgmentFreeHeavyEndsAt>0.?Quantize(C->JudgmentFreeHeavyEndsAt):0.;
+        Next.HolyAegisEndsAt=C->HolyAegisEndsAt>0.?Quantize(C->HolyAegisEndsAt):0.;
         Next.BerserkDecayAt=C->BerserkDecayAt>0.?Quantize(C->BerserkDecayAt):0.;
         Next.WagerEndsAt=C->WagerEndsAt>0.?Quantize(C->WagerEndsAt):0.;
         Next.ComposureEndsAt=C->ComposureEndsAt>0.?Quantize(C->ComposureEndsAt):0.;
@@ -106,6 +110,10 @@ void UFPSStatusReplicationComponent::CaptureAuthorityState()
         Next.FireVulnerabilityBonus=C->FireVulnerabilityBonus;
         Next.IceWallCoverReduction=C->IceWallCoverReduction;
         Next.FrostBastionReduction=C->FrostBastionReduction;
+        Next.ThunderJudgmentWardReduction=C->ThunderJudgmentWardReduction;
+        Next.ThunderJudgmentResonanceChargeSpeed=C->ThunderJudgmentResonanceChargeSpeed;
+        Next.ThunderJudgmentResonanceCallRadius=C->ThunderJudgmentResonanceCallRadius;
+        Next.HolyAegisAmount=C->HolyAegisAmount;
         Next.RiposteSpeed=C->RiposteSpeed;
         Next.RiposteStamina=C->RiposteStamina;
         Next.SlowPct=C->SlowPct;
@@ -197,6 +205,10 @@ void UFPSStatusReplicationComponent::ApplyState(bool bPublishDisplay)
         C->FireVulnerabilityEndsAt=State.FireVulnerabilityEndsAt>0.?LocalNow+State.FireVulnerabilityEndsAt-Now:0.;
         C->IceWallCoverEndsAt=State.IceWallCoverEndsAt>0.?LocalNow+State.IceWallCoverEndsAt-Now:0.;
         C->FrostBastionEndsAt=State.FrostBastionEndsAt>0.?LocalNow+State.FrostBastionEndsAt-Now:0.;
+        C->ThunderJudgmentWardEndsAt=State.ThunderJudgmentWardEndsAt>0.?LocalNow+State.ThunderJudgmentWardEndsAt-Now:0.;
+        C->ThunderJudgmentResonanceEndsAt=State.ThunderJudgmentResonanceEndsAt>0.?LocalNow+State.ThunderJudgmentResonanceEndsAt-Now:0.;
+        C->JudgmentFreeHeavyEndsAt=State.JudgmentFreeHeavyEndsAt>0.?LocalNow+State.JudgmentFreeHeavyEndsAt-Now:0.;
+        C->HolyAegisEndsAt=State.HolyAegisEndsAt>0.?LocalNow+State.HolyAegisEndsAt-Now:0.;
         C->BerserkDecayAt=State.BerserkDecayAt>0.?LocalNow+State.BerserkDecayAt-Now:0.;
         C->WagerEndsAt=State.WagerEndsAt>0.?LocalNow+State.WagerEndsAt-Now:0.;
         C->ComposureEndsAt=State.ComposureEndsAt>0.?LocalNow+State.ComposureEndsAt-Now:0.;
@@ -214,6 +226,10 @@ void UFPSStatusReplicationComponent::ApplyState(bool bPublishDisplay)
         C->FireVulnerabilityBonus=State.FireVulnerabilityBonus;
         C->IceWallCoverReduction=State.IceWallCoverReduction;
         C->FrostBastionReduction=State.FrostBastionReduction;
+        C->ThunderJudgmentWardReduction=State.ThunderJudgmentWardReduction;
+        C->ThunderJudgmentResonanceChargeSpeed=State.ThunderJudgmentResonanceChargeSpeed;
+        C->ThunderJudgmentResonanceCallRadius=State.ThunderJudgmentResonanceCallRadius;
+        C->HolyAegisAmount=State.HolyAegisAmount;
         C->RiposteSpeed=State.RiposteSpeed;
         C->RiposteStamina=State.RiposteStamina;
         C->SlowPct=State.SlowPct;

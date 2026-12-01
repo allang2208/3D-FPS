@@ -38,6 +38,9 @@ public:
     float HandNoticeAlpha() const;
     float HandNoticeRise() const;
     float ArmorRemaining() const{return ArmorTime;}
+    float FlameArmorDamageTakenMultiplier() const;
+    void ObserveArmorAcceptedDamage(AActor* Source,const class UDamageType* Type,float Damage);
+    void ObserveArmorKill(AActor* Victim);
     UNiagaraSystem* GetArmorArrowSystem() const{return ArrowSystem;}
     void OnWeaponHit(AActor* Target,const FVector& Point);
     void NotifyMeteorImpact(const FVector& Point);
@@ -135,6 +138,10 @@ private:
     FFPSLeftHandNotice HandNotice;
     FVector LockedPoint,LockedNormal;
     float ArmorTime=0,AuraTimer=0;
+    int32 ArmorAuraTickCount=0,ArmorKillRefluxCount=0;
+    float ArmorExtendedSeconds=0.f;
+    TMap<TWeakObjectPtr<AActor>,double> ArmorWeaponBurnAt,ArmorSunderAt,ArmorRetaliateAt,ArmorDetonateAt;
+    TSet<TWeakObjectPtr<AActor>> ArmorKillRefluxVictims;
     double MessageUntil=0;
     double ImpactTime=-1;
     float ImpactStrength=0;
@@ -159,6 +166,7 @@ private:
     void EndArmor(bool bTrain);
     void ClearEffects();
     void Sparks(const FVector& Point);
+    void EmitArmorBurst(const FVector& Point,bool bDetonation);
     FFlameArmorHistory WeaponHistory[FlameArmorAttachments::MaxLayers];
     FVector PreviousArmorFeet=FVector::ZeroVector;
     bool bArmorFeetValid=false;
@@ -166,8 +174,10 @@ private:
     void UpdateArmorWeaponFX(float Delta,float Fade);
     // ── 联机：焰甲激活态复制——远端副本仅演火环/武器火，伤害结算留在服务端 ──
     UPROPERTY(ReplicatedUsing=OnRep_Armor) FFlameArmorNetState NetArmor;
-    uint32 AppliedArmorSerial=0;
+    UPROPERTY(ReplicatedUsing=OnRep_ArmorBurst) FFlameArmorBurst NetArmorBurst;
+    uint32 AppliedArmorSerial=0,AppliedBurstSerial=0;
     UFUNCTION() void OnRep_Armor();
+    UFUNCTION() void OnRep_ArmorBurst();
     bool bNetPaid=false;
     void SpawnArmorFX();
 };

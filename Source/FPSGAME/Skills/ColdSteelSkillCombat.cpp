@@ -14,6 +14,7 @@
 #include "../Weapons/AncientSealSeat.h"
 #include "../Monsters/MonsterCombatComponent.h"
 #include "FPSLightningHasteComponent.h"
+#include "FPSFireMagicComponent.h"
 #include "IlluminationMarkComponent.h"
 #include "../Monsters/RootCrownRigPreview.h"
 #include "../Monsters/HeQueMonster.h"
@@ -133,7 +134,7 @@ FColdSteelSkillShot ColdSteelSkills::Snapshot(AActor* Shooter,const FColdSteelIt
             if(Shot.ItemInstance.IsEmpty())Shot.ItemInstance=I->InstanceId;
             if(I->Definition==ThunderHammer::Definition)
             {
-                Shot.HammerLightning=M->LightningStats();ThunderHammerRunes::Configure(Shot.HammerLightning,I);
+                Shot.HammerLightning=M->LightningStats(-1,true,false);ThunderHammerRunes::Configure(Shot.HammerLightning,I);
                 Shot.bHammerRuneContact=Shot.HammerLightning.RuneElectrifyChance>0.f;
             }
             const auto Wager=ColdSteelCombat::BigBlind(Shooter->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>(),I);
@@ -292,6 +293,7 @@ void ColdSteelSkills::NotifyKillByOwner(UGameInstance* GameInstance,AController*
         Model->TriggerFireballWildfire(const_cast<AFPSGAMECharacter*>(Killer),Victim);
     }
     if(auto* Haste=Killer->FindComponentByClass<UFPSLightningHasteComponent>())Haste->ObserveKill(Victim);
+    if(auto* Fire=Killer->FindComponentByClass<UFPSFireMagicComponent>())Fire->ObserveArmorKill(Victim);
     if(auto* Mark=Victim->FindComponentByClass<UIlluminationMarkComponent>())Mark->ObserveKill(Killer);
 }
 void ColdSteelSkills::GrantBerserkOnWeaponHit(AActor* Shooter,const FColdSteelSkillShot& Shot)

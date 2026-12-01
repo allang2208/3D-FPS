@@ -1,4 +1,5 @@
 #include "EnhancementWorldView.h"
+#include "../PostProcessShaderGuardSubsystem.h"
 #include "EnhancementRitualEffect.h"
 #include "AlchemyInteractionAssets.h"
 #include "Components/MeshComponent.h"
@@ -55,7 +56,7 @@ bool AEnhancementWorldView::Begin(APlayerController* Controller,AVoxelBuildPrefa
     OutlineLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(OutlinePath,FStreamableDelegate::CreateWeakLambda(this,[this,OutlinePath]()
     {
         if(bEntered)if(auto* Material=Cast<UMaterialInterface>(OutlinePath.ResolveObject()))
-            Camera->AddOrUpdateBlendable(Material,1.f);
+            UFPSPostProcessShaderGuardSubsystem::SetCameraBlendable(GetWorld(),Camera,Material,1.f);
     }));
     FActorSpawnParameters EffectSpawn;EffectSpawn.Owner=Controller;EffectSpawn.ObjectFlags=RF_Transient;
     EffectSpawn.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -207,7 +208,7 @@ void AEnhancementWorldView::End()
 {
     StopPlacement();SetActorTickEnabled(false);bItemHovered=false;
     if(OutlineLoad){OutlineLoad->CancelHandle();OutlineLoad.Reset();}
-    Camera->PostProcessSettings.WeightedBlendables.Array.Reset();
+    UFPSPostProcessShaderGuardSubsystem::ClearCameraBlendables(GetWorld(),Camera);
     if(RitualEffect){RitualEffect->Destroy();RitualEffect=nullptr;}
     if(Display){Display->Destroy();Display=nullptr;}SelectedId.Reset();SelectedData.Reset();
     if(bEntered)

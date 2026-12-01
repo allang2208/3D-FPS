@@ -1,4 +1,5 @@
 #include "FPSIlluminationArrowComponent.h"
+#include "../PostProcessShaderGuardSubsystem.h"
 #include "BowHeldMagicVisual.h"
 #include "IlluminationArrowVisual.h"
 #include "IlluminationMarkComponent.h"
@@ -37,13 +38,15 @@ void UFPSIlluminationArrowComponent::PreparePresentation()
     AssetLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(FSoftObjectPath(IlluminationArrow::Outline),FStreamableDelegate::CreateWeakLambda(this,[this]
     {
         Outline=Cast<UMaterialInterface>(FSoftObjectPath(IlluminationArrow::Outline).ResolveObject());
-        if(auto* C=Cast<AFPSGAMECharacter>(GetOwner());Outline&&C&&C->FirstPersonCamera)C->FirstPersonCamera->AddOrUpdateBlendable(Outline,0.f);
+        if(auto* C=Cast<AFPSGAMECharacter>(GetOwner());Outline&&C&&C->FirstPersonCamera)
+            UFPSPostProcessShaderGuardSubsystem::SetCameraBlendable(GetWorld(),C->FirstPersonCamera,Outline,0.f);
     }));
 }
 void UFPSIlluminationArrowComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
     FlushTraining();if(AssetLoad)AssetLoad->CancelHandle();if(Visual)Visual->DestroyComponent();
-    if(auto* C=Cast<AFPSGAMECharacter>(GetOwner());Outline&&C&&C->FirstPersonCamera)C->FirstPersonCamera->RemoveBlendable(Outline);
+    if(auto* C=Cast<AFPSGAMECharacter>(GetOwner());Outline&&C&&C->FirstPersonCamera)
+        UFPSPostProcessShaderGuardSubsystem::RemoveCameraBlendable(GetWorld(),C->FirstPersonCamera,Outline);
     Super::EndPlay(Reason);
 }
 bool UFPSIlluminationArrowComponent::OtherArrowPrepared() const
@@ -158,7 +161,8 @@ void UFPSIlluminationArrowComponent::TickComponent(float Delta,ELevelTick Type,F
     if(Outline&&ShowOutline!=bOutlineEnabled)
     {
         bOutlineEnabled=ShowOutline;
-        if(auto* C=Cast<AFPSGAMECharacter>(GetOwner());C&&C->FirstPersonCamera)C->FirstPersonCamera->AddOrUpdateBlendable(Outline,bOutlineEnabled?1.f:0.f);
+        if(auto* C=Cast<AFPSGAMECharacter>(GetOwner());C&&C->FirstPersonCamera)
+            UFPSPostProcessShaderGuardSubsystem::SetCameraBlendable(GetWorld(),C->FirstPersonCamera,Outline,bOutlineEnabled?1.f:0.f);
     }
     const double Now=GetWorld()->GetTimeSeconds();
     for(auto It=Training.CreateIterator();It;++It)if(It.Value().EndsAt<Now)It.RemoveCurrent();

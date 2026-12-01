@@ -65,6 +65,10 @@ struct FFPSStatusNetState
     UPROPERTY() double FireVulnerabilityEndsAt=0.;
     UPROPERTY() double IceWallCoverEndsAt=0.;
     UPROPERTY() double FrostBastionEndsAt=0.;
+    UPROPERTY() double ThunderJudgmentWardEndsAt=0.;
+    UPROPERTY() double ThunderJudgmentResonanceEndsAt=0.;
+    UPROPERTY() double JudgmentFreeHeavyEndsAt=0.;
+    UPROPERTY() double HolyAegisEndsAt=0.;
     UPROPERTY() double BerserkDecayAt=0.;
     UPROPERTY() double WagerEndsAt=0.;
     UPROPERTY() double ComposureEndsAt=0.;
@@ -82,6 +86,10 @@ struct FFPSStatusNetState
     UPROPERTY() float FireVulnerabilityBonus=0.f;
     UPROPERTY() float IceWallCoverReduction=0.f;
     UPROPERTY() float FrostBastionReduction=0.f;
+    UPROPERTY() float ThunderJudgmentWardReduction=0.f;
+    UPROPERTY() float ThunderJudgmentResonanceChargeSpeed=.5f;
+    UPROPERTY() float ThunderJudgmentResonanceCallRadius=450.f;
+    UPROPERTY() float HolyAegisAmount=0.f;
     UPROPERTY() float RiposteSpeed=0.f;
     UPROPERTY() float RiposteStamina=0.f;
     UPROPERTY() float SlowPct=0.f;

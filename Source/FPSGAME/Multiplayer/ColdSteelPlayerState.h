@@ -7,6 +7,7 @@
 #include "../Skills/FireTornadoTypes.h"
 #include "../Skills/BlizzardTypes.h"
 #include "../Skills/AbsoluteZeroTypes.h"
+#include "../Skills/ThunderJudgmentTypes.h"
 #include "../Skills/HolyLightTypes.h"
 #include "../Skills/IceArmorTypes.h"
 #include "../Skills/LightningHasteTypes.h"
@@ -681,6 +682,7 @@ private:
     FIceWallCast PendingIceWallStats;
     FBlizzardCast PendingBlizzardStats;
     FAbsoluteZeroCast PendingAbsoluteZeroStats;
+    FThunderJudgmentCast PendingThunderJudgmentStats;
     FFireTornadoCast PendingFireTornadoStats;
     FHolyLightCast PendingHolyLightStats;
     FIceArmorCast PendingIceArmorStats;

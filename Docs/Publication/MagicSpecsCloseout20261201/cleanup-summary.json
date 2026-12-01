@@ -1,0 +1,53 @@
+{
+  "task": "MagicSpecsCloseout-20261201",
+  "generated_at": "2026-12-01T10:30:51+08:00",
+  "total_files": 294,
+  "total_bytes": 211521849,
+  "total_mb": 201.72,
+  "sha256_verify_errors": 0,
+  "by_category": {
+    "conversation_scratch_and_temp_objs": {
+      "count": 55,
+      "bytes": 82529759
+    },
+    "d_saved_build_logs": {
+      "count": 40,
+      "bytes": 26389243
+    },
+    "d_saved_transient_audits": {
+      "count": 53,
+      "bytes": 4377353
+    },
+    "d_superseded_tools_and_pycache": {
+      "count": 29,
+      "bytes": 589597
+    },
+    "d_thunder_judgment_superseded_drafts_hlsl_wav": {
+      "count": 23,
+      "bytes": 10059792
+    },
+    "f_art_production_logs": {
+      "count": 30,
+      "bytes": 10278977
+    },
+    "f_art_reviews_qa_screenshots": {
+      "count": 64,
+      "bytes": 77297128
+    }
+  },
+  "trash_destinations": {
+    "d_trash": "D:/FPS3D/FPSGAME/trash/MagicSpecsCloseout-20261201",
+    "f_trash": "F:/FPSGAMEData/trash/MagicSpecsCloseout-20261201"
+  },
+  "local_manifest": "F:/FPSGAMEData/ArtProduction/StorageLayout/MagicSpecsCloseout-20261201/cleanup-manifest.json",
+  "preserved": [
+    "Content/ColdSteelData/Skills/thunder_judgment_cold_steel.png + Content/ColdSteelData/Skills/Specs/*.png (66 new active runtime spec icons) + Content/ColdSteelData/{skills,skill-tree,status_effects,thunder-god-hammer-gunsmith}.json",
+    "Content/Skills/ThunderJudgment/**/*.uasset (active UE runtime meshes, materials, 10 streaming textures, 7 mastered audio assets)",
+    "SourceAssets/{StormSpecs20261129,HolySpecs20261129,BuffArmorSpecs20261130,ElementalArrowSpecs20261130}/Icons/{Raw/*.png,make_*_spec_icons.py}",
+    "SourceAssets/ThunderJudgmentPrisonV2_20261129/{Audio/{CC0_Scout,FinalMasters,*.py,*.json},HLSL/*.hlsl (15 active),Meshes/{TJ_PrisonV2_HeroMeshes.blend,SM_TJ_*.fbx,geometry.json},Textures/* (10 active 2K/4K PNGs)}",
+    "Tools/Skills/{author_thunder_judgment_v2_meshes,generate_thunder_judgment_v2_textures,generate_thunder_judgment_marble_textures,generate_thunder_judgment_gold_textures,author_thunder_judgment_v2_assets,apply_thunder_judgment_gold_r6,author_thunder_judgment_verdict_seam_r9}.py + run_author_thunder_judgment_v2.ps1",
+    "F:/FPSGAMEData/ArtProduction/ThunderJudgmentV2_20261129/**/*receipt*.json (all 9 formal authoring receipts)",
+    "Saved/BuildEditor/build_audit_hardening_r2_20261130.{log,json} (final passing build receipt)"
+  ],
+  "errors": []
+}

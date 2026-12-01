@@ -1,4 +1,5 @@
 #include "VillageDefenseFocusVisual.h"
+#include "../PostProcessShaderGuardSubsystem.h"
 #include "VillageDefenseSection.h"
 #include "HighVillageDefense.h"
 #include "../FPSGAMECharacter.h"
@@ -64,9 +65,9 @@ void UVillageDefenseFocusVisual::SetFocus(AVillageDefenseSection* Aimed, AVillag
     UCameraComponent* DesiredCamera = Aimed && Outline ? Camera : nullptr;
     if (BoundCamera.Get() != DesiredCamera)
     {
-        if (BoundCamera.IsValid() && Outline) BoundCamera->RemoveBlendable(Outline);
+        if (BoundCamera.IsValid() && Outline) UFPSPostProcessShaderGuardSubsystem::RemoveCameraBlendable(GetWorld(), BoundCamera.Get(), Outline);
         BoundCamera = DesiredCamera;
-        if (DesiredCamera) DesiredCamera->AddOrUpdateBlendable(Outline, 1.f);
+        if (DesiredCamera) UFPSPostProcessShaderGuardSubsystem::SetCameraBlendable(GetWorld(), DesiredCamera, Outline, 1.f);
     }
     if (Aimed && Outline && DepthParts.IsEmpty()) BuildParts(Aimed, false, bClosed);
     if (NearbyDestroyed && Ghost && GhostParts.IsEmpty()) BuildParts(NearbyDestroyed, true, true);

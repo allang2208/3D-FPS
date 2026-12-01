@@ -298,6 +298,8 @@ static void NormalizeProfileForCompare(FColdSteelProfile& P)
     P.bAbsoluteZeroReserved = false;
     P.FireTornadoCooldown = P.FireTornadoCooldownDuration = P.FireTornadoReservedMana = 0.f;
     P.bFireTornadoReserved = false;
+    P.ThunderJudgmentCooldown = P.ThunderJudgmentCooldownDuration = P.ThunderJudgmentReservedMana = 0.f;
+    P.bThunderJudgmentReserved = false;
     P.ElectricCooldowns.Empty();
     P.ElectricCooldownDurations.Empty();
     P.ElectricReservedMana.Empty();

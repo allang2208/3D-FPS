@@ -23,6 +23,40 @@ struct FLightningHasteCast
     UPROPERTY() int32 KillExperience=3;
     UPROPERTY() int32 Kill6Bonus=15;
     UPROPERTY() int32 Kill11Bonus=40;
+    // Replicated client-predicted spec fields (skill-tree.json:specializations.lightningHaste, 2026-11-30)
+    UPROPERTY() float DodgeDistanceBonusCM=0.f;
+    UPROPERTY() float StaminaCostMultiplier=1.f;
+    UPROPERTY() float StaminaRegenMultiplier=1.f;
+    UPROPERTY() float CritChanceBonus=0.f;
+    UPROPERTY() float CritDamageBonus=0.f;
+    UPROPERTY() float MomentumActionPerStack=0.f;
+    UPROPERTY() float MomentumMovePerStack=0.f;
+    // Authority/local-only spec fields (non-UPROPERTY, zero extra net bandwidth)
+    float MagicAttack=0.f;
+    float MagicDamageBonus=0.f;
+    float ElectrifyDuration=8.f;
+    float ElectricBonusPerStack=.03f;
+    int32 OverloadStacks=5;
+    int32 MomentumMaxStacks=0;
+    float MomentumKillStamina=0.f;
+    float MomentumKillMana=0.f;
+    float DamageReduction=0.f;
+    float DodgeCooldownRefund=0.f;
+    float DodgeStaminaRefund=0.f;
+    int32 MaxDodgeRefundTriggers=0;
+    bool bBlinkArcCore=false;
+    float DodgeArcRadiusCM=380.f;
+    float DodgeArcBaseDamage=45.f;
+    float DodgeArcMagicRatio=.75f;
+    float DodgeArcStunSeconds=.6f;
+    float DodgeArcIcd=1.2f;
+    int32 DodgeArcElectrifyStacks=2;
+    float KillExtendSeconds=1.5f;
+    float KillMaxExtendSeconds=9.f;
+    float KillArcRangeCM=550.f;
+    float KillArcBaseDamage=35.f;
+    float KillArcMagicRatio=.65f;
+    int32 KillArcElectrifyStacks=1;
 };
 
 USTRUCT()
@@ -33,6 +67,7 @@ struct FLightningHasteState
     UPROPERTY() double StartedAt=0;
     UPROPERTY() uint32 CastId=0;
     UPROPERTY() uint32 Serial=0;
+    UPROPERTY() uint8 MomentumStacks=0;
     UPROPERTY() bool bActive=false;
 };
 

@@ -79,3 +79,18 @@
   - **服务端待施放防锁死**：新增蓄力/前置阶段法术接入 `ColdSteelPlayerState` `PendingCastSkill` 时，必须同时配置服务端超时兜底与卸杖 `CancelPendingNetworkCast()` 清理分支；投射物蓄力参数（如冰锥合枪 `LanceChargeAge`）须在服务端二次钳制校验。
   - **新增专精状态与音效去重**：状态同步登记 `status_effects.json`、`CombatStatusFormula.*`、`FPSStatusReplicationComponent.*`、`FPSPlayerDodge.cpp`、`StatusEffectIconPainter.cpp` 与 `PurgeTransient()`；延寿刷新仅在剩余时长由 `≤0` 跃迁为正时触发开启音效，避免旁观者重复播音；晚入场客户端按阶段跳过已过期的首段闪光并保留对应二段闪光。
   - **零资产膨胀与渲染脏标缓存**：专精机制优先复用现役高清 Niagara / ShockRing / 材质参数（如冰锥 4 阶合枪、绝对零度 `CollapseShockRing` 二段坍缩）；每帧驱动法阵或附属网格前缓存上次 `(Location, Radius, Scale)`，未变化时跳过 `SetWorldLocationAndRotation / SetWorldScale3D` 避免多余 RenderState 脏标。
+
+## 全 16 魔法 + 元素箭专精闭环、双核心互斥与联机/三元融合铁律（2026-11-29/30）
+
+补齐雷系 4 技（`lightningStrike`、`stormDomain`、`thunderLance`、`thunderJudgment`）、圣光（`holyLight`）、护甲/增益 3 技（`flameArmor`、`iceArmor`、`lightningHaste`）及弓术元素箭（`elementalArrow` 9 节点）后，全项目 16/16 魔法 + 元素箭专精 100% 闭环；以下约束为后续新增武技/魔法专精与联机同步通用标准：
+
+- **原生 `exclusiveGroup` 双核心互斥引擎**：`FSpecNode::ExclusiveGroup` 贯通 `CanInvest`、`Validate`、`ReconcileSpecs`、`Sanitize` 与 `FSpec::TotalCost()`（同互斥组按最大点耗计一次，不重复计入总耗）；UI 在 `ColdSteelSkillTreeSources.cpp` 自动呈现「核心二选一 / 互斥锁头 / 虚灰连线」，并在 `ColdSteelSkillTreeDetail.cpp` 提供一键跳转对比互斥核心。
+- **零联机带宽膨胀与隔离口径**：`FFireMagicCast`、`FIceArmorCast`、`FElectricMagicCast`、`FHolyLightCast`、`FLightningCast` 新增纯权威/本地专精字段统一使用**非 `UPROPERTY`**，不膨胀核心施法 RPC 结构；仅在独立小结构（如 `FStormDomainState` 锚定字段、`FFlameArmorBurst` 火花/爆燃点、`FIceArmorImpact::bShatterNova`）做最小增量复制。跨技能借用（如元素箭读火球、雷锤读闪电）、NPC 与审计调用必须传 `bApplySpecs = false`。
+- **联机战斗回体、客机回涌脏标与到期同帧爆发防吞**：
+  - **禁止战斗路径直接调 `RestoreCombatStamina`**：客机影子档不会下发且会被下次档案镜像覆盖；必须走单调账本 `RefundOathStamina(Amount)` + 可靠 Client RPC（如 `UFPSLightningHasteComponent::ClientStaminaRefund` → `ApplyOathRefundReceipt`）。
+  - **客机回涌必须标脏且套权威作用域**：`Apply*Reflux` 经 `StageTraining()` 修改客机影子档冷却后，若 `bNetShadowProfile` 为真必须同步调用 `PS->MarkGuestProfileDirty()`，调用侧统一包 `ColdSteelAuthority::FScope Scope(M)`，避免下游回调解析错模型或客机档未落盘。
+  - **到期/破盾同帧爆发防吞**：当 `End()` 内触发终末爆发（如 `UFPSIceArmorComponent::TriggerShatterNova()`）并紧接着置 `State.bActive = false` 时，客机 `OnRep_Impact()` 必须对 `bShatterNova` 放行 `Remaining() <= 0 || !State.bActive`，仅按 `Impact.CastSerial == State.Serial` 与时间窗守卫，防止客机丢失碎冰特效与音效。
+- **元素箭三元单箭融合与火焰箭体积活火预算**：
+  - 单箭融合保持 `100%` 箭矢物理伤 + 火/冰/雷各 `50%` 元素魔法伤，`UColdSteelInventoryReply` 必须显式携带 `bTriElementFused` 与三系独立冷却回执；3P 队友满拉预览通过 `UBowHeldMagicVisual::TriFused = 6` + 服务端 `IsBowDrawActive` 权威校验防伪造；`AElementalArrowBurst` 权威与客户端统一使用 `GetServerWorldTimeSeconds()`。
+  - 火焰箭复用 `SM_HearthFlameVolume` 3D 体积活火（热浮力朝上 + 风场/位移/拉弓惯性 `CustomPrimitiveDataVector2(1)`）与飞行彗星尾焰 `NS_FireballTorchTrail`；**点光源仅在本地 1P 持箭生成**（飞行箭与远端 3P 队友零点光）、飞行态禁用次级 `FireCollarVolume` 减少 50% Raymarch 过绘、队友火星限距 `≤12 m`，火爆发点光采用 `k = 7.5` 自然柔光与零强自动熄隐。
+- **新技能登记与控制免疫护栏**：新增主动技能同步登记 `ColdSteelDevelopmentTools.cpp` 的 `SkillCatalog()` / `DevelopmentSkillDefinition()`（防卡片与拖拽回退步枪精通）；双前置（直连 + `anyOf` 门）由 `ColdSteelSkillTreeLayout.cpp` 垂直错位防标签重叠；所有强晕/冻结类专精效果必须经 `!CombatControl::IsImmune(...)` 守卫。

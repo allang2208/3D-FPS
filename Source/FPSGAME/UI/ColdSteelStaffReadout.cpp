@@ -8,6 +8,7 @@
 #include "../Skills/FPSIceWallComponent.h"
 #include "../Skills/FPSBlizzardComponent.h"
 #include "../Skills/FPSAbsoluteZeroComponent.h"
+#include "../Skills/FPSThunderJudgmentComponent.h"
 #include "../Skills/FPSFireMagicComponent.h"
 #include "../Skills/FPSElectricMagicComponent.h"
 #include "../Skills/FPSHolyLightComponent.h"
@@ -24,6 +25,7 @@
 #include "Engine/AssetManager.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/Texture2D.h"
+#include "ImageUtils.h"
 #include "Misc/Paths.h"
 
 namespace ColdSteelStaffReadoutUI
@@ -53,6 +55,7 @@ FString SkillStatusText(const AFPSGAMECharacter* Character,FName Skill)
     else if(Skill==TEXT("iceWall")){if(const auto* A=Character->FindComponentByClass<UFPSIceWallComponent>())return A->StatusText();}
     else if(Skill==TEXT("blizzard")){if(const auto* A=Character->FindComponentByClass<UFPSBlizzardComponent>())return A->StatusText();}
     else if(Skill==TEXT("absoluteZero")){if(const auto* A=Character->FindComponentByClass<UFPSAbsoluteZeroComponent>())return A->StatusText();}
+    else if(Skill==TEXT("thunderJudgment")){if(const auto* A=Character->FindComponentByClass<UFPSThunderJudgmentComponent>())return A->StatusText();}
     else if(FireMagic::IsSkill(Skill)){if(const auto* A=Character->FindComponentByClass<UFPSFireMagicComponent>())return A->StatusText(Skill);}
     else if(ElectricMagic::IsSkill(Skill)){if(const auto* A=Character->FindComponentByClass<UFPSElectricMagicComponent>())return A->StatusText(Skill);}
     else if(Skill==TEXT("holyLight")){if(const auto* A=Character->FindComponentByClass<UFPSHolyLightComponent>())return A->StatusText();}
@@ -70,7 +73,8 @@ bool IsPositiveStatus(const FString& Status)
         ||Status.StartsWith(TEXT("迅捷"))||Status.StartsWith(TEXT("雷云"))||Status.StartsWith(TEXT("喷吐"))
         ||Status.StartsWith(TEXT("高墙"))||Status.StartsWith(TEXT("矮墙"))||Status.StartsWith(TEXT("引雷"))
         ||Status.StartsWith(TEXT("凝结"))||Status.StartsWith(TEXT("飞行"))||Status.StartsWith(TEXT("收手"))
-        ||Status.StartsWith(TEXT("圣光"))||Status.StartsWith(TEXT("已积蓄"));
+        ||Status.StartsWith(TEXT("圣光"))||Status.StartsWith(TEXT("已积蓄"))
+        ||Status.StartsWith(TEXT("待降雷"))||Status.StartsWith(TEXT("降雷"))||Status.StartsWith(TEXT("雷锚锁定"));
 }
 }
 
@@ -155,10 +159,12 @@ void UColdSteelAmmoReadout::UpdateStaffMagicIcon(FName Skill,const FString& Rela
     const FString Package=TEXT("/Game/ColdSteelData/")+FPaths::GetPath(RelativeIcon)/FPaths::GetBaseFilename(RelativeIcon);
     const FSoftObjectPath Path(Package+TEXT(".")+FPaths::GetBaseFilename(Package));
     // One request per selection; the finite spell catalog bounds the retained icon cache.
-    StaffMagicIconLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(Path,FStreamableDelegate::CreateWeakLambda(this,[this,Skill,Path]()
+    StaffMagicIconLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(Path,FStreamableDelegate::CreateWeakLambda(this,[this,Skill,Path,RelativeIcon]()
     {
         if(StaffMagicIconSkill!=Skill)return;
-        if(auto* Texture=Cast<UTexture2D>(Path.ResolveObject()))
+        auto* Texture=Cast<UTexture2D>(Path.ResolveObject());
+        if(!Texture)Texture=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/RelativeIcon);
+        if(Texture)
         {
             StaffMagicIcons.Add(Skill,Texture);StaffMagicIcon->SetBrushFromTexture(Texture);
             StaffMagicIcon->SetVisibility(ESlateVisibility::HitTestInvisible);

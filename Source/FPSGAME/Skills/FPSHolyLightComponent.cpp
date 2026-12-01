@@ -8,16 +8,20 @@
 #include "../Dungeons/WardBreakableGlass.h"
 #include "FPSHolyLightEffect.h"
 #include "HolyLightTargets.h"
+#include "MagicOcclusion.h"
 #include "FPSFireballComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "../UI/ColdSteelStatusModel.h"
+#include "../Combat/CombatControlImmunity.h"
 #include "../Combat/CombatStatusFormula.h"
+#include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "../Monsters/MonsterCombatComponent.h"
 #include "../Weapons/RuneSwordComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/GameInstance.h"
+#include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
@@ -25,6 +29,173 @@
 #include "NiagaraSystem.h"
 #include "Sound/SoundBase.h"
 #include "NetCastUtils.h"
+
+namespace
+{
+void ExecuteOffensiveSmite(APawn* Caster,AActor* Target,const FVector& Origin,UColdSteelStatusModel* Model,const FHolyLightCast& Spell,FHolyLightRewards& Rewards)
+{
+    if(!IsValid(Caster)||!IsValid(Target)||!Model)return;
+    const FVector Center=Target->GetActorLocation();
+    bool bPrimaryKilled=false;
+    const bool bPrimaryHit=Model->ApplyHolyLightHit(Caster,Target,Origin,Spell,Spell.Damage,Rewards,true,Spell.SmiteToughness,&bPrimaryKilled);
+    auto GrantKillReflux=[&]()
+    {
+        if(Spell.RefluxCooldownRefund>0.f||Spell.RefluxManaRefund>0.f)
+        {
+            Rewards.RefluxCooldownRefund=FMath::Max(Rewards.RefluxCooldownRefund,Spell.RefluxCooldownRefund);
+            Rewards.RefluxManaRefund=FMath::Max(Rewards.RefluxManaRefund,Spell.RefluxManaRefund);
+        }
+    };
+    if(bPrimaryKilled)GrantKillReflux();
+    if(UnknownSpell::IsCaster(Caster)||!Caster->HasAuthority()||!Caster->IsPlayerControlled())return;
+    if(bPrimaryHit&&!bPrimaryKilled&&IsValid(Target))
+    {
+        if(auto* Combat=Target->FindComponentByClass<UMonsterCombatComponent>();Combat&&!Combat->IsDead())
+        {
+            if(auto* S=UCombatStatusFormula::GetOrAdd(Target);S&&!S->IsImmune())
+            {
+                if(Spell.MagicShredRatio>0.f&&Spell.MagicShredSeconds>0.f)
+                    S->AddMagicResistanceShred(Spell.MagicShredRatio,Spell.MagicShredSeconds);
+                if(Spell.WeaknessStacks>0)
+                    S->AddWeakness(Spell.WeaknessStacks);
+            }
+            if(Spell.bMartyrAegisCore&&Spell.BlindStunSeconds>0.f&&!CombatControl::IsImmune(Target))
+            {
+                Combat->ReceiveStun(Caster,Spell.BlindStunSeconds,0.f);
+                if(auto* S=UCombatStatusFormula::GetOrAdd(Target))S->AddStun(Spell.BlindStunSeconds);
+            }
+        }
+    }
+    const float SplashRadius=Spell.SplashDamageRatio>0.f?Spell.SplashRadiusCM:0.f;
+    const float BlindRadius=(Spell.bMartyrAegisCore&&Spell.BlindStunSeconds>0.f)?Spell.BlindRadiusCM:0.f;
+    const float MaxRadius=FMath::Max(SplashRadius,BlindRadius);
+    UWorld* World=Caster->GetWorld();
+    if(MaxRadius<=0.f||!World)return;
+    if(SplashRadius>0.f)UWardBreakableGlass::BreakInRadius(World,Center,SplashRadius,Caster);
+    FCollisionObjectQueryParams Objects;
+    Objects.AddObjectTypesToQuery(ECC_Pawn);
+    Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(HolyLightSplash),false,Caster);
+    Query.AddIgnoredActor(Caster);
+    if(IsValid(Target))Query.AddIgnoredActor(Target);
+    TArray<FOverlapResult> Overlaps;
+    World->OverlapMultiByObjectType(Overlaps,Center,FQuat::Identity,Objects,FCollisionShape::MakeSphere(MaxRadius),Query);
+    TSet<AActor*> Seen;
+    for(const auto& Ov:Overlaps)
+    {
+        AActor* Enemy=Ov.GetActor();
+        if(!IsValid(Enemy)||Enemy==Target||Enemy==Caster||Seen.Contains(Enemy)||HolyLightTargets::IsFriendly(Enemy))continue;
+        Seen.Add(Enemy);
+        auto* Combat=Enemy->FindComponentByClass<UMonsterCombatComponent>();
+        if(!Combat||Combat->IsDead())continue;
+        float Dist=0.f;
+        if(!MagicOcclusion::BlastExposure(World,Caster,Enemy,Center,MaxRadius,Query,Dist))continue;
+        if(SplashRadius>0.f&&Dist<=SplashRadius)
+        {
+            const float SplashDmg=FMath::Max(1.f,FMath::FloorToFloat(Spell.Damage*Spell.SplashDamageRatio));
+            bool bSplashKill=false;
+            if(Model->ApplyHolyLightHit(Caster,Enemy,Center,Spell,SplashDmg,Rewards,false,Spell.SmiteToughness*.5f,&bSplashKill))
+            {
+                if(bSplashKill)GrantKillReflux();
+                else if(IsValid(Enemy)&&!Combat->IsDead())
+                {
+                    if(auto* S=UCombatStatusFormula::GetOrAdd(Enemy);S&&!S->IsImmune())
+                    {
+                        if(Spell.MagicShredRatio>0.f&&Spell.MagicShredSeconds>0.f)
+                            S->AddMagicResistanceShred(Spell.MagicShredRatio,Spell.MagicShredSeconds);
+                        if(Spell.WeaknessStacks>0)
+                            S->AddWeakness(Spell.WeaknessStacks);
+                    }
+                }
+            }
+        }
+        if(BlindRadius>0.f&&Dist<=BlindRadius&&IsValid(Enemy)&&!Combat->IsDead()&&!CombatControl::IsImmune(Enemy))
+        {
+            Combat->ReceiveStun(Caster,Spell.BlindStunSeconds,0.f);
+            if(auto* S=UCombatStatusFormula::GetOrAdd(Enemy))S->AddStun(Spell.BlindStunSeconds);
+        }
+    }
+}
+}
+
+void UFPSHolyLightComponent::DetonateAegisNova(APawn* Caster,AActor* ShieldedOwner,float RadiusCM,float BaseDamage,
+    float ZombieMul,float StunSeconds,float KnockbackCM,float Toughness,
+    float MagicPen,float CritChance,float CritDamage,float MagicDamageBonus)
+{
+    if(!IsValid(ShieldedOwner)||!ShieldedOwner->HasAuthority()||RadiusCM<=0.f)return;
+    UWorld* World=ShieldedOwner->GetWorld();
+    if(!World)return;
+    const FVector Center=ShieldedOwner->GetActorLocation();
+    FHolyLightCast NovaVisual;
+    NovaVisual.Duration=.65f;
+    NovaVisual.Fade=.55f;
+    NovaVisual.BottomWidth=RadiusCM*1.35f;
+    NovaVisual.TopWidth=RadiusCM*.65f;
+    NovaVisual.Height=1400.f;
+    NovaVisual.DissolveRatio=.32f;
+    NovaVisual.Damage=BaseDamage;
+    NovaVisual.ZombieMultiplier=ZombieMul;
+    NovaVisual.MagicPenetration=MagicPen;
+    NovaVisual.CriticalChance=CritChance;
+    NovaVisual.CriticalDamageBonus=CritDamage;
+    NovaVisual.MagicDamageBonus=MagicDamageBonus;
+    NovaVisual.bMartyrAegisCore=false; // ZombieMul already includes BlindZombieBonusRatio from AddHolyAegis.
+
+    FActorSpawnParameters P;
+    P.Owner=IsValid(Caster)?static_cast<AActor*>(Caster):ShieldedOwner;
+    P.Instigator=Caster;
+    P.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    if(auto* Effect=World->SpawnActor<AFPSHolyLightEffect>(Center,FRotator::ZeroRotator,P))
+        Effect->InitializeLight(ShieldedOwner,LoadObject<UNiagaraSystem>(nullptr,TEXT("/Game/Skills/HolyLight/NS_HolyLightMotes.NS_HolyLightMotes")),NovaVisual);
+    if(auto* Sound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Skills/HolyLight/S_HolyLightCast.S_HolyLightCast")))
+        UGameplayStatics::PlaySoundAtLocation(World,Sound,Center);
+    UWardBreakableGlass::BreakInRadius(World,Center,RadiusCM,IsValid(Caster)?static_cast<AActor*>(Caster):ShieldedOwner);
+
+    if(!IsValid(Caster)||!Caster->IsPlayerControlled()||BaseDamage<=0.f)return;
+    UColdSteelStatusModel* Model=ColdSteelAuthority::ForPawn(Caster);
+    if(!Model&&Caster->IsLocallyControlled())
+        if(auto* GI=Caster->GetGameInstance())
+            Model=GI->GetSubsystem<UColdSteelStatusModel>();
+    if(!Model)return;
+
+    ColdSteelAuthority::FScope Scope(Model);
+    StarMarrow::CaptureSpell(Caster,NovaVisual.StarMarrow);
+    FHolyLightRewards Rewards;
+    APawn* PushOrigin=Cast<APawn>(ShieldedOwner)?Cast<APawn>(ShieldedOwner):Caster;
+
+    FCollisionObjectQueryParams Objects;
+    Objects.AddObjectTypesToQuery(ECC_Pawn);
+    Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(HolyAegisNova),false,ShieldedOwner);
+    Query.AddIgnoredActor(ShieldedOwner);
+    if(Caster!=ShieldedOwner)Query.AddIgnoredActor(Caster);
+    TArray<FOverlapResult> Overlaps;
+    World->OverlapMultiByObjectType(Overlaps,Center,FQuat::Identity,Objects,FCollisionShape::MakeSphere(RadiusCM),Query);
+    TSet<AActor*> Seen;
+    for(const auto& Ov:Overlaps)
+    {
+        AActor* Enemy=Ov.GetActor();
+        if(!IsValid(Enemy)||Enemy==ShieldedOwner||Enemy==Caster||Seen.Contains(Enemy)||HolyLightTargets::IsFriendly(Enemy))continue;
+        Seen.Add(Enemy);
+        auto* Combat=Enemy->FindComponentByClass<UMonsterCombatComponent>();
+        if(!Combat||Combat->IsDead())continue;
+        float Dist=0.f;
+        if(!MagicOcclusion::BlastExposure(World,Caster,Enemy,Center,RadiusCM,Query,Dist))continue;
+        bool bKilled=false;
+        Model->ApplyHolyLightHit(Caster,Enemy,Center,NovaVisual,BaseDamage,Rewards,false,Toughness,&bKilled);
+        if(!bKilled&&IsValid(Enemy)&&!Combat->IsDead())
+        {
+            if(StunSeconds>0.f&&!CombatControl::IsImmune(Enemy))
+            {
+                Combat->ReceiveStun(PushOrigin,StunSeconds,KnockbackCM);
+                if(auto* S=UCombatStatusFormula::GetOrAdd(Enemy))S->AddStun(StunSeconds);
+            }
+            else if(KnockbackCM>0.f)
+                Combat->ReceiveMeleeKnockback(PushOrigin,KnockbackCM);
+        }
+    }
+    Model->FinishHolyLightCast(Rewards);
+}
 
 UFPSHolyLightComponent::UFPSHolyLightComponent(){PrimaryComponentTick.bCanEverTick=true;}
 void UFPSHolyLightComponent::BeginPlay()
@@ -158,11 +329,11 @@ void UFPSHolyLightComponent::ReleaseAtContact()
     for(const auto& Sound:CastSounds)if(Sound)UGameplayStatics::PlaySoundAtLocation(this,Sound.Get(),Target->GetActorLocation());
     FHolyLightRewards Rewards;
     if(HolyLightTargets::IsFriendly(Target))
-    {M->ApplyHolyLightHealing(Target,CastSnapshot,Rewards);Feedback(TEXT("圣光治疗"));}
+    {M->ApplyHolyLightHealing(Target,CastSnapshot,Rewards,Player);Feedback(TEXT("圣光治疗"));}
     else
     {
         StarMarrow::CaptureSpell(Player,CastSnapshot.StarMarrow);
-        M->ApplyHolyLightHit(Player,Target,Camera->GetComponentLocation(),CastSnapshot,CastSnapshot.Damage,Rewards);
+        ExecuteOffensiveSmite(Player,Target,Camera->GetComponentLocation(),M,CastSnapshot,Rewards);
     }
     FActorSpawnParameters P;P.Owner=Player;P.Instigator=Player;P.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
     if(auto* Effect=GetWorld()->SpawnActor<AFPSHolyLightEffect>(Target->GetActorLocation(),FRotator::ZeroRotator,P))
@@ -211,12 +382,12 @@ bool UFPSHolyLightComponent::NetRelease(APawn* Caster,const FColdSteelNetCastReq
         if(Spell.HealHasteStacks>0)UCombatStatusFormula::GetOrAdd(Monster)->AddHaste(Spell.HealHasteStacks,Spell.HealHasteSeconds);
     }
     else if(!UnknownSpell::IsCaster(Caster)&&(HolyLightTargets::IsFriendly(Target)||bSelf))
-        Shadow->ApplyHolyLightHealing(Target,Spell,Rewards);
+        Shadow->ApplyHolyLightHealing(Target,Spell,Rewards,Caster);
     else
-        {
+    {
         auto ReleasedSpell=Spell;
         StarMarrow::CaptureSpell(Caster,ReleasedSpell.StarMarrow);
-        Shadow->ApplyHolyLightHit(Caster,Target,Caster->GetPawnViewLocation(),ReleasedSpell,ReleasedSpell.Damage,Rewards);
+        ExecuteOffensiveSmite(Caster,Target,Caster->GetPawnViewLocation(),Shadow,ReleasedSpell,Rewards);
     }
     Shadow->FinishHolyLightCast(Rewards);
     FActorSpawnParameters P;P.Owner=Caster;P.Instigator=Caster;P.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;

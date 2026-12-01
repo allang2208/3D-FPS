@@ -49,6 +49,17 @@ private:
     float NetPaidMana=0.f;
     FString Message;
     double MessageUntil=0;
+    struct FPendingSkyThunder
+    {
+        TWeakObjectPtr<APawn> Caster;
+        TWeakObjectPtr<UColdSteelStatusModel> Model;
+        TWeakObjectPtr<AActor> Target;
+        FLightningCast Spell;
+        int32 RemainingHops=0;
+        int32 RefluxUsed=0;
+        float DelayRemaining=0.f;
+    };
+    TArray<FPendingSkyThunder> PendingSkyThunders;
     UColdSteelStatusModel* Model() const;
     UFPSFireballComponent* Hands() const;
     bool IsTarget(AActor* Target) const;
@@ -57,9 +68,11 @@ private:
     void ServiceQueue();
     void ReleaseAtContact();
     /** 链式结算主体：本地释放与服务端权威释放共用——Model/起点可换。 */
-    void RunChain(APawn* Player,UColdSteelStatusModel* M,AActor* First,const FVector& Start,FLightningRewards& Rewards);
-    void SpawnArc(const FVector& Start,const FVector& End,float Width=1.f,bool bOverload=false);
-    void Overload(AActor* Origin,FLightningRewards& Rewards,UColdSteelStatusModel* M);
+    void RunChain(APawn* Player,UColdSteelStatusModel* M,AActor* First,const FVector& Start,const FLightningCast& Spell,FLightningRewards& Rewards);
+    void SpawnArc(const FVector& Start,const FVector& End,const FLightningCast& Spell,float Width=1.f,bool bOverload=false,bool bContactLight=true,float Brightness=50.f);
+    void Overload(AActor* Origin,const FLightningCast& Spell,FLightningRewards& Rewards,UColdSteelStatusModel* M,int32& OverloadCount,int32& RefluxUsed);
+    void TickSkyThunders(float Delta);
+    void ExecuteSkyThunder(const FPendingSkyThunder& Pending);
     void Feedback(const FString& Text);
     void RejectHeldHand();
 };

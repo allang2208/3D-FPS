@@ -1,4 +1,5 @@
 #include "HandBrainFearComponent.h"
+#include "../PostProcessShaderGuardSubsystem.h"
 #include "HeQueMonster.h"
 #include "Camera/CameraComponent.h"
 #include "Components/AudioComponent.h"
@@ -20,7 +21,7 @@ void UHandBrainFearComponent::UpdatePsychicFeedback(float Dt)
             PsychicView=UMaterialInstanceDynamic::Create(Source->PsychicFearViewMaterial,this);
             TInlineComponentArray<UCameraComponent*> Cameras(GetOwner());
             for(auto* Camera:Cameras)if(Camera->IsActive())
-            {Camera->AddOrUpdateBlendable(PsychicView,1.f);PsychicCamera=Camera;break;}
+            {UFPSPostProcessShaderGuardSubsystem::SetCameraBlendable(GetWorld(),Camera,PsychicView,1.f);PsychicCamera=Camera;break;}
         }
         if(Source->PsychicFearSound)
         {
@@ -43,7 +44,8 @@ void UHandBrainFearComponent::UpdatePsychicFeedback(float Dt)
 }
 void UHandBrainFearComponent::StopPsychicFeedback()
 {
-    if(PsychicCamera.IsValid()&&PsychicView)PsychicCamera->RemoveBlendable(PsychicView);
+    if(PsychicCamera.IsValid()&&PsychicView)
+        UFPSPostProcessShaderGuardSubsystem::RemoveCameraBlendable(GetWorld(),PsychicCamera.Get(),PsychicView);
     PsychicCamera.Reset();PsychicView=nullptr;PsychicFeedbackSource.Reset();PsychicFeedbackAge=0.f;
     if(PsychicEarVoice)PsychicEarVoice->Stop();
 }

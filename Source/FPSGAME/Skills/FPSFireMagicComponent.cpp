@@ -13,7 +13,13 @@
 #include "FPSMeteorStrike.h"
 #include "FPSFireballComponent.h"
 #include "FireMagicArea.h"
+#include "EnemyAttackDamage.h"
+#include "HolyLightTargets.h"
+#include "../Combat/CombatFormulaRuntime.h"
+#include "../Combat/RangedAttackQuery.h"
+#include "../Monsters/MonsterCombatComponent.h"
 #include "../FPSGAMECharacter.h"
+#include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../FPSGAMEPlayerController.h"
 #include "../Building/VoxelBuildComponent.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -395,6 +401,8 @@ void UFPSFireMagicComponent::ReleaseAtContact()
 void UFPSFireMagicComponent::StartArmor(UColdSteelStatusModel* RewardModel,uint32 CastId)
 {
     EndArmor(true);ArmorSnapshot=CastSnapshot;ArmorTime=ArmorSnapshot.Duration;AuraTimer=0;
+    ArmorAuraTickCount=0;ArmorKillRefluxCount=0;ArmorExtendedSeconds=0.f;
+    ArmorWeaponBurnAt.Reset();ArmorSunderAt.Reset();ArmorRetaliateAt.Reset();ArmorDetonateAt.Reset();ArmorKillRefluxVictims.Reset();
     StarMarrow::CaptureSpell(GetOwner(),ArmorSnapshot.StarMarrow);
     if(GetOwner()->HasAuthority())ArmorRewardModel=RewardModel?RewardModel:NetCast::AuthorityModel(Cast<APawn>(GetOwner()),GetWorld()->GetGameInstance());
     else bArmorAwaitingReplication=ArmorLocalCastId!=0;
@@ -458,12 +466,164 @@ void UFPSFireMagicComponent::OnRep_Armor()
     TickArmor(0.f);
 }
 void UFPSFireMagicComponent::Sparks(const FVector& Point)
-{if(SparkSystem)UNiagaraFunctionLibrary::SpawnSystemAtLocation(this,SparkSystem,Point,FRotator::ZeroRotator,FVector(1),true,true,ENCPoolMethod::AutoRelease);}
+{if(GetNetMode()!=NM_DedicatedServer&&SparkSystem)UNiagaraFunctionLibrary::SpawnSystemAtLocation(this,SparkSystem,Point,FRotator::ZeroRotator,FVector(1),true,true,ENCPoolMethod::AutoRelease);}
+void UFPSFireMagicComponent::EmitArmorBurst(const FVector& Point,bool bDetonation)
+{
+    if(GetOwner()->HasAuthority())
+    {
+        ++NetArmorBurst.Serial;NetArmorBurst.Point=Point;NetArmorBurst.bDetonation=bDetonation;
+        AppliedBurstSerial=NetArmorBurst.Serial;
+        GetOwner()->ForceNetUpdate();
+    }
+    if(GetNetMode()!=NM_DedicatedServer)
+    {
+        Sparks(Point);
+        if(bDetonation)
+        {
+            Sparks(Point+FVector(0,0,36.f));
+            if(CastSound)UGameplayStatics::PlaySoundAtLocation(this,CastSound,Point,.78f,1.18f);
+        }
+    }
+}
+void UFPSFireMagicComponent::OnRep_ArmorBurst()
+{
+    if(GetNetMode()==NM_DedicatedServer||!NetArmorBurst.Serial||NetArmorBurst.Serial==AppliedBurstSerial)return;
+    AppliedBurstSerial=NetArmorBurst.Serial;
+    Sparks(NetArmorBurst.Point);
+    if(NetArmorBurst.bDetonation)
+    {
+        Sparks(NetArmorBurst.Point+FVector(0,0,36.f));
+        if(CastSound)UGameplayStatics::PlaySoundAtLocation(this,CastSound,NetArmorBurst.Point,.78f,1.18f);
+    }
+}
+float UFPSFireMagicComponent::FlameArmorDamageTakenMultiplier() const
+{
+    return ArmorTime>0.f&&ArmorSnapshot.ArmorDamageReduction>0.f
+        ?FMath::Clamp(1.f-ArmorSnapshot.ArmorDamageReduction,.25f,1.f):1.f;
+}
+void UFPSFireMagicComponent::ObserveArmorAcceptedDamage(AActor* Source,const UDamageType* Type,float Damage)
+{
+    if(ArmorTime<=0.f||!GetOwner()->HasAuthority()||Damage<=0.f||!IsValid(Source)||Source==GetOwner()||!Type)return;
+    if(ArmorSnapshot.ArmorRetaliateRatio<=0.f)return;
+    const auto* WeaponHit=CombatFormulaRuntime::ActiveWeaponHit;
+    const bool bHostileMelee=Type->IsA<UEnemyMeleeDamage>()||(WeaponHit&&WeaponHit->Target==GetOwner()&&WeaponHit->bMelee);
+    if(!bHostileMelee)return;
+    auto* Combat=Source->FindComponentByClass<UMonsterCombatComponent>();
+    if(!Combat||Combat->IsDead()||HolyLightTargets::IsFriendly(Source)||RangedAttackQuery::IsFriendlyUnit(GetOwner(),Source))return;
+    const double Now=GetWorld()?GetWorld()->GetTimeSeconds():0.;
+    const TWeakObjectPtr<AActor> Key(Source);
+    if(const auto* Last=ArmorRetaliateAt.Find(Key);Last&&Now-*Last<ArmorSnapshot.ArmorRetaliateIcd)return;
+    if(ArmorRetaliateAt.Num()>=48)ArmorRetaliateAt.Reset();
+    ArmorRetaliateAt.Add(Key,Now);
+    auto* Player=Cast<APawn>(GetOwner());
+    auto* M=ArmorRewardModel.Get();
+    const float RetDmg=FMath::Max(1.f,FMath::FloorToFloat(ArmorSnapshot.AuraDamage*ArmorSnapshot.ArmorRetaliateRatio));
+    if(M&&M->ApplyFireMagicHit(Player,Source,ArmorSnapshot,RetDmg,ArmorRewards))
+    {
+        EmitArmorBurst(Source->GetActorLocation(),false);
+        if(!Combat->IsDead())
+        {
+            const float BurnSec=ArmorSnapshot.ArmorWeaponBurnSeconds>0.f?ArmorSnapshot.ArmorWeaponBurnSeconds:3.f;
+            const float BurnMul=ArmorSnapshot.ArmorWeaponBurnMultiplier>0.f?ArmorSnapshot.ArmorWeaponBurnMultiplier:.35f;
+            UCombatStatusFormula::GetOrAdd(Source)->AddBurn(Player,ArmorSnapshot.MagicAttack,1,BurnSec,BurnMul,.5f);
+        }
+    }
+}
+void UFPSFireMagicComponent::ObserveArmorKill(AActor* Victim)
+{
+    if(ArmorTime<=0.f||!GetOwner()->HasAuthority()||!IsValid(Victim)||Victim==GetOwner())return;
+    if(ArmorSnapshot.ArmorKillRefluxMax<=0||ArmorKillRefluxCount>=ArmorSnapshot.ArmorKillRefluxMax)return;
+    if(Victim->ActorHasTag(TEXT("NoSkillTraining"))||Victim->ActorHasTag(TEXT("Summoned"))||
+        HolyLightTargets::IsFriendly(Victim)||RangedAttackQuery::IsFriendlyUnit(GetOwner(),Victim))return;
+    const TWeakObjectPtr<AActor> Key(Victim);
+    if(ArmorKillRefluxVictims.Contains(Key))return;
+    ArmorKillRefluxVictims.Add(Key);
+    ++ArmorKillRefluxCount;
+    if(auto* M=ArmorRewardModel.Get())
+    {
+        ColdSteelAuthority::FScope Scope(M);
+        M->ApplyFlameArmorReflux(ArmorSnapshot.ArmorKillCooldownRefund,ArmorSnapshot.ArmorKillManaRefund);
+    }
+}
 void UFPSFireMagicComponent::OnWeaponHit(AActor* Target,const FVector& Point)
 {
-    if(ArmorTime<=0||!GetOwner()->HasAuthority())return;
+    if(ArmorTime<=0||!GetOwner()->HasAuthority()||!IsValid(Target))return;
     auto* Player=Cast<APawn>(GetOwner());auto* M=ArmorRewardModel.Get();
-    if(M&&M->ApplyFireMagicHit(Player,Target,ArmorSnapshot,ArmorSnapshot.Damage,ArmorRewards))Sparks(Point);
+    if(!Player||!M)return;
+    const double Now=GetWorld()?GetWorld()->GetTimeSeconds():0.;
+    const TWeakObjectPtr<AActor> Key(Target);
+    auto* TargetStatus=Target->FindComponentByClass<UCombatStatusFormula>();
+    const int32 ExistingBurns=TargetStatus?TargetStatus->BurnCount():0;
+    float BonusToughness=0.f;
+    bool bApplySunderVuln=false;
+    if(ExistingBurns>0&&(ArmorSnapshot.ArmorSunderToughness>0.f||ArmorSnapshot.ArmorSunderFireVuln>0.f))
+    {
+        const double* LastSunder=ArmorSunderAt.Find(Key);
+        if(!LastSunder||Now-*LastSunder>=ArmorSnapshot.ArmorSunderIcd)
+        {
+            if(ArmorSunderAt.Num()>=48)ArmorSunderAt.Reset();
+            ArmorSunderAt.Add(Key,Now);
+            BonusToughness=ArmorSnapshot.ArmorSunderToughness;
+            bApplySunderVuln=ArmorSnapshot.ArmorSunderFireVuln>0.f;
+        }
+    }
+    if(!M->ApplyFireMagicHit(Player,Target,ArmorSnapshot,ArmorSnapshot.Damage,ArmorRewards,BonusToughness))return;
+    Sparks(Point);
+    auto* Combat=Target->FindComponentByClass<UMonsterCombatComponent>();
+    if(Combat&&Combat->IsDead())return;
+    TargetStatus=UCombatStatusFormula::GetOrAdd(Target);
+    if(!TargetStatus)return;
+    if(bApplySunderVuln)
+        TargetStatus->AddFireVulnerability(ArmorSnapshot.ArmorSunderFireVuln,ArmorSnapshot.ArmorSunderFireVulnSeconds);
+    if(ArmorSnapshot.ArmorWeaponBurnMultiplier>0.f&&ArmorSnapshot.ArmorWeaponBurnSeconds>0.f)
+    {
+        const double* LastBurn=ArmorWeaponBurnAt.Find(Key);
+        if(!LastBurn||Now-*LastBurn>=ArmorSnapshot.ArmorWeaponBurnIcd)
+        {
+            if(ArmorWeaponBurnAt.Num()>=48)ArmorWeaponBurnAt.Reset();
+            ArmorWeaponBurnAt.Add(Key,Now);
+            TargetStatus->AddBurn(Player,ArmorSnapshot.MagicAttack,1,ArmorSnapshot.ArmorWeaponBurnSeconds,ArmorSnapshot.ArmorWeaponBurnMultiplier,.5f);
+        }
+    }
+    // Capstone core: 焚锋引爆 (weapon hit on >=3 burn stacks -> consume & 3.2m fiery detonation + extend Flame Armor)
+    if(ArmorSnapshot.bArmorCinderDetonateCore&&TargetStatus->BurnCount()>=ArmorSnapshot.ArmorDetonateMinStacks)
+    {
+        const double* LastDet=ArmorDetonateAt.Find(Key);
+        if(!LastDet||Now-*LastDet>=ArmorSnapshot.ArmorDetonateTargetIcd)
+        {
+            const int32 Consumed=TargetStatus->ConsumeBurnStacks(ArmorSnapshot.ArmorDetonateConsumeMax);
+            if(Consumed>0)
+            {
+                if(ArmorDetonateAt.Num()>=48)ArmorDetonateAt.Reset();
+                ArmorDetonateAt.Add(Key,Now);
+                const float BlastDmg=FMath::Max(1.f,FMath::FloorToFloat(
+                    ArmorSnapshot.Damage*ArmorSnapshot.ArmorDetonateWeaponRatio+
+                    ArmorSnapshot.MagicAttack*ArmorSnapshot.ArmorDetonateMagicPerStack*float(Consumed)));
+                const FVector BlastCenter=Target->GetActorLocation();
+                TSet<AActor*> HitVictims;
+                if(M->ApplyFireMagicHit(Player,Target,ArmorSnapshot,BlastDmg,ArmorRewards,ArmorSnapshot.ArmorDetonateToughness))
+                {HitVictims.Add(Target);EmitArmorBurst(BlastCenter,true);}
+                for(AActor* Victim:FireMagic::GroundTargets(Player,BlastCenter,FVector::UpVector,ArmorSnapshot.ArmorDetonateRadiusCM))
+                {
+                    if(!Victim||HitVictims.Contains(Victim))continue;
+                    HitVictims.Add(Victim);
+                    if(M->ApplyFireMagicHit(Player,Victim,ArmorSnapshot,BlastDmg,ArmorRewards,ArmorSnapshot.ArmorDetonateToughness))
+                        Sparks(Victim->GetActorLocation());
+                }
+                const float Budget=FMath::Max(0.f,ArmorSnapshot.ArmorDetonateMaxExtendSeconds-ArmorExtendedSeconds);
+                const float Extend=FMath::Min(ArmorSnapshot.ArmorDetonateExtendSeconds,Budget);
+                if(Extend>0.f)
+                {
+                    ArmorTime+=Extend;
+                    ArmorExtendedSeconds+=Extend;
+                    ArmorSnapshot.Duration+=Extend;
+                    NetArmor.Cast.Duration+=Extend;
+                    GetOwner()->ForceNetUpdate();
+                    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("flameArmor"),ArmorTime);
+                }
+            }
+        }
+    }
 }
 void UFPSFireMagicComponent::TickArmor(float Delta)
 {
@@ -482,11 +642,34 @@ void UFPSFireMagicComponent::TickArmor(float Delta)
     while(Authority&&AuraTimer+UE_KINDA_SMALL_NUMBER>=ArmorSnapshot.TickSeconds)
     {
         AuraTimer-=ArmorSnapshot.TickSeconds;int32 Hits=0;
+        ++ArmorAuraTickCount;
         if(ArmorSnapshot.AuraDamage>0)UWardBreakableGlass::BreakInRadius(GetWorld(),Feet,ArmorSnapshot.AuraRadius,Player);
-        for(AActor* Target:FireMagic::GroundTargets(Player,Feet,FVector::UpVector,ArmorSnapshot.AuraRadius))
+        const TArray<AActor*> Targets=FireMagic::GroundTargets(Player,Feet,FVector::UpVector,ArmorSnapshot.AuraRadius);
+        const int32 CrowdCount=FMath::Min(Targets.Num(),ArmorSnapshot.ArmorCrowdMaxTargets);
+        const float CrowdMul=1.f+float(CrowdCount)*ArmorSnapshot.ArmorCrowdBonusPerTarget;
+        const float TickDmg=CrowdMul>1.0001f?FMath::FloorToFloat(ArmorSnapshot.AuraDamage*CrowdMul):ArmorSnapshot.AuraDamage;
+        const bool bMirePulse=ArmorSnapshot.ArmorAuraBurnEveryTicks>0&&(ArmorAuraTickCount%ArmorSnapshot.ArmorAuraBurnEveryTicks)==0;
+        for(AActor* Target:Targets)
         {
             const int32 Before=ArmorRewards.Hits;
-            if(M->ApplyFireMagicHit(Player,Target,ArmorSnapshot,ArmorSnapshot.AuraDamage,ArmorRewards))Sparks(Target->GetActorLocation());
+            if(M->ApplyFireMagicHit(Player,Target,ArmorSnapshot,TickDmg,ArmorRewards))
+            {
+                Sparks(Target->GetActorLocation());
+                if(bMirePulse)
+                {
+                    if(const auto* Combat=Target->FindComponentByClass<UMonsterCombatComponent>();!Combat||!Combat->IsDead())
+                    {
+                        auto* TargetStatus=UCombatStatusFormula::GetOrAdd(Target);
+                        if(TargetStatus)
+                        {
+                            if(ArmorSnapshot.AuraBurnStacks>0&&ArmorSnapshot.AuraBurnMultiplier>0.f)
+                                TargetStatus->AddBurn(Player,ArmorSnapshot.MagicAttack,ArmorSnapshot.AuraBurnStacks,ArmorSnapshot.AuraBurnSeconds,ArmorSnapshot.AuraBurnMultiplier,.5f);
+                            if(ArmorSnapshot.ArmorAuraSlowPercent>0.f)
+                                TargetStatus->AddSlow(ArmorSnapshot.ArmorAuraSlowSeconds,ArmorSnapshot.ArmorAuraSlowPercent);
+                        }
+                    }
+                }
+            }
             Hits+=ArmorRewards.Hits-Before;
         }
         ArmorRewards.bMultiHit|=Hits>=2;
@@ -504,6 +687,8 @@ void UFPSFireMagicComponent::EndArmor(bool bTrain)
     ArmorRewardModel.Reset();bArmorAwaitingReplication=false;
     if(auto* Status=GetOwner()->FindComponentByClass<UStatusEffectsComponent>())Status->Remove(TEXT("flameArmor"));
     ArmorTime=0;AuraTimer=0;ArmorRewards={};
+    ArmorAuraTickCount=0;ArmorKillRefluxCount=0;ArmorExtendedSeconds=0.f;
+    ArmorWeaponBurnAt.Reset();ArmorSunderAt.Reset();ArmorRetaliateAt.Reset();ArmorDetonateAt.Reset();ArmorKillRefluxVictims.Reset();
     if(AuraFX){AuraFX->DestroyComponent();AuraFX=nullptr;}
     for(auto& FX:WeaponFX)if(FX)FX->DestroyComponent();WeaponFX.Reset();
     for(auto& History:WeaponHistory)History=FFlameArmorHistory();
@@ -533,6 +718,7 @@ void UFPSFireMagicComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(UFPSFireMagicComponent,NetArmor);
+    DOREPLIFETIME(UFPSFireMagicComponent,NetArmorBurst);
     DOREPLIFETIME(UFPSFireMagicComponent,DragonState);
 }
 // ── 联机服务端入口：陨星定点生成（复制各端）/焰甲服务端权威激活 ──

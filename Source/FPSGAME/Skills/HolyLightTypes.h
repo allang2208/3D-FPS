@@ -23,9 +23,36 @@ struct FHolyLightCast
     UPROPERTY() int32 RenewalStacks=0; UPROPERTY() int32 HealHasteStacks=0; UPROPERTY() int32 CastHasteStacks=0;
     UPROPERTY() float RenewalSeconds=3; UPROPERTY() float HealHasteSeconds=5; UPROPERTY() float CastHasteDuration=5;
     UPROPERTY() bool bGrantChain=false;
+    // Holy Light 7-node specialization parameters (plain C++, non-UPROPERTY: zero NetSpell bandwidth overhead).
+    int32 CleanseCount=0;
+    float WardReduction=0.f;
+    float WardSeconds=0.f;
+    float CleanseHealPercent=0.f;
+    int32 CleanseHealMaxCount=3;
+    float SmiteToughness=0.f;
+    float SplashRadiusCM=0.f;
+    float SplashDamageRatio=0.f;
+    float MagicShredRatio=0.f;
+    float MagicShredSeconds=5.f;
+    int32 WeaknessStacks=0;
+    float EmergencyHpRatio=0.f;
+    float RefluxCooldownRefund=0.f;
+    float RefluxManaRefund=0.f;
+    bool bMartyrAegisCore=false;
+    float ShieldConvertRatio=1.f;
+    float ShieldMaxHpRatio=.35f;
+    float ShieldDurationSeconds=8.f;
+    float NovaRadiusCM=450.f;
+    float NovaDamageRatio=1.2f;
+    float NovaStunSeconds=1.5f;
+    float NovaKnockbackCM=180.f;
+    float BlindRadiusCM=350.f;
+    float BlindStunSeconds=1.6f;
+    float BlindZombieBonusRatio=.35f;
 };
 struct FHolyLightRewards
 {
     int32 Hits=0,Kills=0,CriticalHits=0,CriticalKills=0;
+    float RefluxCooldownRefund=0.f,RefluxManaRefund=0.f;
     TMap<TWeakObjectPtr<AActor>,int64> KillRewards;
 };

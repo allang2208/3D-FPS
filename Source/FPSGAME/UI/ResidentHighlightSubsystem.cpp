@@ -1,4 +1,5 @@
 #include "ResidentHighlightSubsystem.h"
+#include "../PostProcessShaderGuardSubsystem.h"
 #include "../NPC/VillageResidentStatus.h"
 #include "ColdSteelWorldInteraction.h"
 #include "ResidentHairStencil.h"
@@ -109,8 +110,7 @@ void UResidentHighlightSubsystem::UpdateShopkeepers()
 
     Shopkeepers.RemoveAllSwap([](const TWeakObjectPtr<AActor>& Actor){ return !Actor.IsValid(); });
     // The engine's pending-shader material would draw its own screen overlay.
-    const auto* Resource = ShopResponse && World->Scene ? ShopResponse->GetMaterialResource(World->Scene->GetShaderPlatform()) : nullptr;
-    const bool bReady = Resource && Resource->GetGameThreadShaderMap() && Resource->IsGameThreadShaderMapComplete();
+    const bool bReady = UFPSPostProcessShaderGuardSubsystem::IsMaterialReady(World, ShopResponse);
     uint32 ActiveSlots = 0;
     for (const auto& Weak : Shopkeepers)
     {
@@ -237,6 +237,7 @@ void UResidentHighlightSubsystem::Release(int32 Slot)
 void UResidentHighlightSubsystem::ApplyFocus(FVector Eye, FSceneView* View)
 {
     if (!FocusParameters || !View || View->bIsSceneCapture || View->bIsReflectionCapture || View->bIsPlanarReflection) return;
+    if (!UFPSPostProcessShaderGuardSubsystem::IsMaterialReady(GetWorld(), FocusParameters)) return;
     for (const auto& Pair : Viewers)
     {
         auto* Player = Pair.Key.Get();

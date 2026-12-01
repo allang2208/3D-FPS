@@ -3,12 +3,14 @@
 #include "../Weapons/MeleeWeaponStats.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "../FPSGAMECharacter.h"
+#include "../Multiplayer/ColdSteelPlayerState.h"
 #include "FPSLightningHasteComponent.h"
 #include "ColdSteelSkillRules.h"
+#include "ColdSteelSkillTree.h"
 #include "ColdSteelSpellCrafting.h"
 #include "Engine/GameInstance.h"
 
-FLightningHasteCast UColdSteelStatusModel::LightningHasteStats(int32 AtLevel) const
+FLightningHasteCast UColdSteelStatusModel::LightningHasteStats(int32 AtLevel,bool bApplySpecs) const
 {
     const auto& T=LightningHasteSkill.LightningHaste;
     const int32 L=FMath::Clamp(AtLevel<0?MasteryProgress(TEXT("lightningHaste")).Level:AtLevel,1,LightningHasteSkill.MaxLevel);
@@ -20,6 +22,103 @@ FLightningHasteCast UColdSteelStatusModel::LightningHasteStats(int32 AtLevel) co
         if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
         {Reduction=E->CraftEffect(*Item,TEXT("magicCooldownPercent"));C.CastSpeed=FMath::Max(.1f,1.f+float(E->CraftEffect(*Item,TEXT("castSpeedPercent"))));}
     const auto Rune=ColdSteelMelee::EquippedModifiers(this);
+    C.MagicAttack=Derived(TEXT("matk"));
+    C.MagicDamageBonus=(1.f+SetEffect(TEXT("magicDamage")))*Rune.MagicDamage-1.f;
+    C.ElectrifyDuration=LightningSkill.Lightning.ElectrifyDuration;
+    C.ElectricBonusPerStack=LightningSkill.Lightning.ElectricBonusPerStack;
+    C.OverloadStacks=LightningSkill.Lightning.OverloadStacks;
+
+    if(bApplySpecs)
+    {
+        const auto* Spec=ColdSteelSkillTree::FindSpec(TEXT("lightningHaste"));
+        auto NodeParam=[Spec](FName NodeId,const TCHAR* Key,float Default)
+        {
+            const auto* N=Spec?Spec->Find(NodeId):nullptr;
+            return N?N->Param(Key,Default):Default;
+        };
+
+        // 1. Velocity line: 电驰疾影 (+move & +action speed) & 雷闪轻身 (+dodge dist, -dodge/sprint stamina, +stamina regen)
+        const int32 VelRank=SpecRank(TEXT("lightningHaste"),TEXT("voltVelocity"));
+        if(VelRank>0)
+        {
+            C.MoveBonus+=SpecStat(TEXT("lightningHaste"),TEXT("moveBonusPercent"))/100.f;
+            C.ActionBonus+=float(VelRank)*NodeParam(TEXT("voltVelocity"),TEXT("actionBonusPerRank"),3.f)/100.f;
+        }
+        const int32 FlashRank=SpecRank(TEXT("lightningHaste"),TEXT("flashStep"));
+        if(FlashRank>0)
+        {
+            C.DodgeDistanceBonusCM=FlashRank>=2?NodeParam(TEXT("flashStep"),TEXT("dodgeDistanceRank2CM"),110.f)
+                :NodeParam(TEXT("flashStep"),TEXT("dodgeDistanceRank1CM"),55.f);
+            const float CostCut=(FlashRank>=2?NodeParam(TEXT("flashStep"),TEXT("staminaCostCutRank2"),35.f)
+                :NodeParam(TEXT("flashStep"),TEXT("staminaCostCutRank1"),20.f))/100.f;
+            C.StaminaCostMultiplier=FMath::Clamp(1.f-CostCut,.25f,1.f);
+            const float RegenAdd=(FlashRank>=2?NodeParam(TEXT("flashStep"),TEXT("staminaRegenRank2"),45.f)
+                :NodeParam(TEXT("flashStep"),TEXT("staminaRegenRank1"),25.f))/100.f;
+            C.StaminaRegenMultiplier=1.f+FMath::Max(0.f,RegenAdd);
+        }
+
+        // 2. Surge line: 静电充盈 (+crit chance & +crit dmg) & 奔雷连势 (kill momentum stacks + stamina/mana refund)
+        const int32 StaticRank=SpecRank(TEXT("lightningHaste"),TEXT("staticWeapon"));
+        if(StaticRank>0)
+        {
+            C.CritChanceBonus=SpecStat(TEXT("lightningHaste"),TEXT("critChancePercent"));
+            C.CritDamageBonus=float(StaticRank)*NodeParam(TEXT("staticWeapon"),TEXT("critDamagePercentPerRank"),8.f)/100.f;
+        }
+        const int32 MomRank=SpecRank(TEXT("lightningHaste"),TEXT("thunderMomentum"));
+        if(MomRank>0)
+        {
+            C.MomentumMaxStacks=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("thunderMomentum"),TEXT("maxStacks"),5.f)),1,10);
+            C.MomentumActionPerStack=(MomRank>=2?NodeParam(TEXT("thunderMomentum"),TEXT("actionPerStackRank2"),3.5f)
+                :NodeParam(TEXT("thunderMomentum"),TEXT("actionPerStackRank1"),2.f))/100.f;
+            C.MomentumMovePerStack=(MomRank>=2?NodeParam(TEXT("thunderMomentum"),TEXT("movePerStackRank2"),3.f)
+                :NodeParam(TEXT("thunderMomentum"),TEXT("movePerStackRank1"),2.f))/100.f;
+            C.MomentumKillStamina=MomRank>=2?NodeParam(TEXT("thunderMomentum"),TEXT("killStaminaRank2"),14.f)
+                :NodeParam(TEXT("thunderMomentum"),TEXT("killStaminaRank1"),8.f);
+            C.MomentumKillMana=MomRank>=2?NodeParam(TEXT("thunderMomentum"),TEXT("killManaRank2"),9.f)
+                :NodeParam(TEXT("thunderMomentum"),TEXT("killManaRank1"),5.f);
+        }
+
+        // 3. Current line: 恒流蓄电 (+duration, -cooldown, -mana) & 电弧护体 (DR + evaded dodge CD/stamina refund)
+        const int32 CurRank=SpecRank(TEXT("lightningHaste"),TEXT("sustainedCurrent"));
+        if(CurRank>0)
+        {
+            C.Duration+=SpecStat(TEXT("lightningHaste"),TEXT("durationSeconds"));
+            C.Cooldown=FMath::Max(4.f,C.Cooldown-float(CurRank)*NodeParam(TEXT("sustainedCurrent"),TEXT("cooldownReductionPerRank"),4.f));
+            const float ManaCut=FMath::Clamp(float(CurRank)*NodeParam(TEXT("sustainedCurrent"),TEXT("manaReductionPercentPerRank"),8.f)/100.f,0.f,.75f);
+            C.ManaCost=FMath::Max(1.f,FMath::FloorToFloat(C.ManaCost*(1.f-ManaCut)));
+        }
+        const int32 ShieldRank=SpecRank(TEXT("lightningHaste"),TEXT("phaseShield"));
+        if(ShieldRank>0)
+        {
+            const float DrPct=ShieldRank>=2?NodeParam(TEXT("phaseShield"),TEXT("damageReductionRank2"),15.f)
+                :NodeParam(TEXT("phaseShield"),TEXT("damageReductionRank1"),8.f);
+            C.DamageReduction=FMath::Clamp(DrPct/100.f,0.f,.50f);
+            C.DodgeCooldownRefund=ShieldRank>=2?NodeParam(TEXT("phaseShield"),TEXT("dodgeCooldownRank2"),4.5f)
+                :NodeParam(TEXT("phaseShield"),TEXT("dodgeCooldownRank1"),2.5f);
+            C.DodgeStaminaRefund=ShieldRank>=2?NodeParam(TEXT("phaseShield"),TEXT("dodgeStaminaRank2"),20.f)
+                :NodeParam(TEXT("phaseShield"),TEXT("dodgeStaminaRank1"),12.f);
+            C.MaxDodgeRefundTriggers=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("phaseShield"),TEXT("maxDodgeTriggers"),5.f)),0,16);
+        }
+
+        // 4. Capstone core: 瞬雷残影 (dodge lightning burst + kill duration extend & pursuit arc)
+        if(SpecRank(TEXT("lightningHaste"),TEXT("blinkArcCore"))>0)
+        {
+            C.bBlinkArcCore=true;
+            C.DodgeArcRadiusCM=FMath::Max(120.f,NodeParam(TEXT("blinkArcCore"),TEXT("dodgeArcRadiusMeters"),3.8f)*100.f);
+            C.DodgeArcBaseDamage=FMath::Max(0.f,NodeParam(TEXT("blinkArcCore"),TEXT("dodgeArcBaseDamage"),45.f));
+            C.DodgeArcMagicRatio=FMath::Clamp(NodeParam(TEXT("blinkArcCore"),TEXT("dodgeArcMagicPercent"),75.f)/100.f,0.f,4.f);
+            C.DodgeArcElectrifyStacks=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("blinkArcCore"),TEXT("dodgeArcElectrifyStacks"),2.f)),0,5);
+            C.DodgeArcStunSeconds=FMath::Max(0.f,NodeParam(TEXT("blinkArcCore"),TEXT("dodgeArcStunSeconds"),.6f));
+            C.DodgeArcIcd=FMath::Max(.25f,NodeParam(TEXT("blinkArcCore"),TEXT("dodgeArcCooldownSeconds"),1.2f));
+            C.KillExtendSeconds=FMath::Max(0.f,NodeParam(TEXT("blinkArcCore"),TEXT("killExtendSeconds"),1.5f));
+            C.KillMaxExtendSeconds=FMath::Max(0.f,NodeParam(TEXT("blinkArcCore"),TEXT("killMaxExtendSeconds"),9.f));
+            C.KillArcRangeCM=FMath::Max(150.f,NodeParam(TEXT("blinkArcCore"),TEXT("killArcRangeMeters"),5.5f)*100.f);
+            C.KillArcBaseDamage=FMath::Max(0.f,NodeParam(TEXT("blinkArcCore"),TEXT("killArcBaseDamage"),35.f));
+            C.KillArcMagicRatio=FMath::Clamp(NodeParam(TEXT("blinkArcCore"),TEXT("killArcMagicPercent"),65.f)/100.f,0.f,4.f);
+            C.KillArcElectrifyStacks=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("blinkArcCore"),TEXT("killArcElectrifyStacks"),1.f)),0,5);
+        }
+    }
+
     C.Cooldown*=ColdSteelSpellCrafting::AuraCooldownMultiplier(Reduction,float(SetEffect(TEXT("cooldown"))),
         Rune.SkillCooldown,Rune.MagicCooldown);
     ApplySpellCastSpeed(C.CastSpeed);
@@ -44,6 +143,41 @@ void UColdSteelStatusModel::CommitLightningHasteCast(const FLightningHasteCast& 
     SyncRuntime();auto P=Snapshot();
     P.LightningHasteCooldown=P.LightningHasteCooldownDuration=HasNoAbilityCooldown()?0.f:Spell.Cooldown;
     if(CommitState(MoveTemp(P)))NotifyMagicReleased();
+}
+void UColdSteelStatusModel::ApplyLightningHasteReflux(float CooldownSeconds,float ManaAmount,float StaminaAmount)
+{
+    if(CooldownSeconds>0.f&&!HasNoAbilityCooldown())
+    {
+        SyncRuntime();auto P=Snapshot();
+        const float Before=P.LightningHasteCooldown;
+        if(Before>0.f)
+        {
+            P.LightningHasteCooldown=FMath::Max(0.f,Before-CooldownSeconds);
+            if(P.LightningHasteCooldown<Before)
+            {
+                ++CooldownReductionRevisions.FindOrAdd(TEXT("lightningHaste"));
+                StageTraining(MoveTemp(P));
+                if(bNetShadowProfile)
+                    if(auto* Pawn=RuntimePawn())
+                        if(auto* PS=Pawn->GetPlayerState<AColdSteelPlayerState>())PS->MarkGuestProfileDirty();
+            }
+        }
+    }
+    if(ManaAmount>0.f&&!HasInfiniteMana())
+        if(auto* Pawn=RuntimePawn();Pawn&&Pawn->HasAuthority())
+            RestoreMagicCrystalResources(Pawn,0.f,ManaAmount);
+    if(StaminaAmount>0.f)
+    {
+        const double Total=RefundOathStamina(StaminaAmount);
+        if(auto* Pawn=RuntimePawn();Pawn&&Pawn->HasAuthority())
+        {
+            if(bNetShadowProfile)
+                if(auto* PS=Pawn->GetPlayerState<AColdSteelPlayerState>())PS->MarkGuestProfileDirty();
+            if(!Pawn->IsLocallyControlled())
+                if(auto* Haste=Pawn->FindComponentByClass<UFPSLightningHasteComponent>())
+                    Haste->ClientStaminaRefund(Total);
+        }
+    }
 }
 void UColdSteelStatusModel::FinishLightningHasteTraining(int32 Experience)
 {

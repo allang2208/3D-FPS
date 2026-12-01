@@ -373,6 +373,10 @@ struct FColdSteelProfile
     UPROPERTY() float FireTornadoCooldownDuration = 0;
     UPROPERTY() bool bFireTornadoReserved = false;
     UPROPERTY() float FireTornadoReservedMana = 0;
+    UPROPERTY() float ThunderJudgmentCooldown = 0;
+    UPROPERTY() float ThunderJudgmentCooldownDuration = 0;
+    UPROPERTY() bool bThunderJudgmentReserved = false;
+    UPROPERTY() float ThunderJudgmentReservedMana = 0;
     // Schema v19: persist electric cooldowns and refund abandoned windups on load.
     UPROPERTY() TMap<FName,float> ElectricCooldowns;
     UPROPERTY() TMap<FName,float> ElectricCooldownDurations;

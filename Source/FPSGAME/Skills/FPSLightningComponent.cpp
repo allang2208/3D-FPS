@@ -1,11 +1,13 @@
 #include "FPSLightningComponent.h"
 #include "../Monsters/UnknownSpellCombat.h"
+#include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../Production/ThunderHammerRunes.h"
 #include "PlayerSkillPreparation.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "../Monsters/BoundCongregateCaptureComponent.h"
 #include "../Dungeons/WardBreakableGlass.h"
 #include "FPSLightningArc.h"
+#include "FPSElectricMagicComponent.h"
 #include "MagicOcclusion.h"
 #include "FPSFireballComponent.h"
 #include "../FPSGAMECharacter.h"
@@ -132,32 +134,58 @@ void UFPSLightningComponent::ServiceQueue()
     // 联机客人：凝聚扣账上报；链式结算由服务端在释放相位权威执行。
     if(GetWorld()->GetNetMode()==NM_Client){bNetPaid=true;bNetResultPending=true;NetPaidMana=FMath::Max(0.f,BeforeMana-M->Snapshot().Mana);NetCast::Send(Player,TEXT("lightning"),0);}
 }
-void UFPSLightningComponent::SpawnArc(const FVector& Start,const FVector& End,float Width,bool bOverload)
+void UFPSLightningComponent::SpawnArc(const FVector& Start,const FVector& End,const FLightningCast& Spell,float Width,bool bOverload,bool bContactLight,float Brightness)
 {
     FActorSpawnParameters P;P.Owner=GetOwner();P.Instigator=Cast<APawn>(GetOwner());P.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
     if(auto* Arc=GetWorld()->SpawnActor<AFPSLightningArc>(Start,FRotator::ZeroRotator,P))
     {
-        auto Visual=CastSnapshot;if(bOverload){Visual.Duration=.45f;Visual.Fade=.22f;Visual.Segments=8;Visual.Jitter=.11f;}
-        Arc->InitializeArc(ArcSystem,Start,End,Visual,Width);Arcs.Add(Arc);
+        auto Visual=Spell;if(bOverload){Visual.Duration=.45f;Visual.Fade=.22f;Visual.Segments=8;Visual.Jitter=.11f;}
+        Arc->InitializeArc(ArcSystem,Start,End,Visual,Width,bContactLight,Brightness);Arcs.Add(Arc);
     }
 }
-void UFPSLightningComponent::Overload(AActor* Origin,FLightningRewards& Rewards,UColdSteelStatusModel* M)
+static void AwardLightningReflux(const FLightningCast& Spell,FLightningRewards& Rewards,int32& RefluxUsed)
 {
-    auto* Player=Cast<APawn>(GetOwner());if(!Origin||!Player||!M)return;
-    if(auto* C=Origin->FindComponentByClass<UMonsterCombatComponent>())C->ReceiveStun(Player,CastSnapshot.OverloadStun,0);
-    if(auto* S=UCombatStatusFormula::GetOrAdd(Origin))S->AddStun(CastSnapshot.OverloadStun); // 过载眩晕 1.2s：旧 applyStun 口径
+    if(Spell.RefluxMaxTriggers<=0||RefluxUsed>=Spell.RefluxMaxTriggers)return;
+    ++RefluxUsed;
+    ++Rewards.RefluxTriggers;
+    Rewards.RefluxCooldownRefund+=Spell.RefluxCooldownRefund;
+    Rewards.RefluxManaRefund+=Spell.RefluxManaRefund;
+}
+void UFPSLightningComponent::Overload(AActor* Origin,const FLightningCast& Spell,FLightningRewards& Rewards,UColdSteelStatusModel* M,int32& OverloadCount,int32& RefluxUsed)
+{
+    constexpr int32 MaxOverloadsPerCast=12;
+    auto* Player=Cast<APawn>(GetOwner());if(!Origin||!Player||!M||OverloadCount>=MaxOverloadsPerCast)return;
+    ++OverloadCount;
+    AwardLightningReflux(Spell,Rewards,RefluxUsed);
+    if(auto* C=Origin->FindComponentByClass<UMonsterCombatComponent>())C->ReceiveStun(Player,Spell.OverloadStun,0);
+    if(auto* S=UCombatStatusFormula::GetOrAdd(Origin))
+    {
+        S->AddStun(Spell.OverloadStun); // 过载眩晕 1.2s：旧 applyStun 口径
+        if(Spell.OverloadMagicShredRatio>0.f&&Spell.OverloadMagicShredSeconds>0.f)
+            S->AddMagicResistanceShred(Spell.OverloadMagicShredRatio,Spell.OverloadMagicShredSeconds);
+    }
     const FVector Start=Origin->GetActorLocation();
-    if(CastSnapshot.OverloadDamage>0)UWardBreakableGlass::BreakInRadius(GetWorld(),Start,CastSnapshot.OverloadRange,Player);
+    if(Spell.OverloadDamage>0)UWardBreakableGlass::BreakInRadius(GetWorld(),Start,Spell.OverloadRange,Player);
     // Source intent is hostile-to-caster. The old target-faction comparison could shock the player.
     for(TActorIterator<AActor> It(GetWorld());It;++It)
     {
         AActor* Target=*It;
-        if(Target==Origin||!IsTarget(Target)||UWardBreakableGlass::IntactPane(Target)||FVector::Dist(Start,Target->GetActorLocation())>CastSnapshot.OverloadRange||!VisibleFrom(Origin,Target,Start))continue;
-        SpawnArc(Start,Target->GetActorLocation(),.45f,true);
-        M->ApplyLightningHit(Player,Target,Start,CastSnapshot,CastSnapshot.OverloadDamage,Rewards,false);
-        // 旧 _triggerElectrifiedOverload：传导电击给每个被链到的敌人 +1 感电层（其自身满层可再过载，级联同旧行为）。
-        if(auto* S=UCombatStatusFormula::GetOrAdd(Target))
-            if(!S->IsImmune()&&S->AddElectrified(ThunderHammerRunes::Stacks(CastSnapshot,1),CastSnapshot.ElectrifyDuration,CastSnapshot.OverloadStacks,CastSnapshot.ElectricBonusPerStack,CastSnapshot.OverloadRetainedStacks))Overload(Target,Rewards,M);
+        if(Target==Origin||!IsTarget(Target)||UWardBreakableGlass::IntactPane(Target)||FVector::Dist(Start,Target->GetActorLocation())>Spell.OverloadRange||!VisibleFrom(Origin,Target,Start))continue;
+        SpawnArc(Start,Target->GetActorLocation(),Spell,.45f,true);
+        bool bKilled=false;
+        if(M->ApplyLightningHit(Player,Target,Start,Spell,Spell.OverloadDamage,Rewards,false,nullptr,nullptr,0.f,&bKilled))
+        {
+            if(bKilled)AwardLightningReflux(Spell,Rewards,RefluxUsed);
+            // 旧 _triggerElectrifiedOverload：传导电击给每个被链到的敌人 +1 感电层（其自身满层可再过载，级联同旧行为）。
+            if(!bKilled)
+                if(auto* S=UCombatStatusFormula::GetOrAdd(Target);S&&!S->IsImmune())
+                {
+                    if(Spell.OverloadMagicShredRatio>0.f&&Spell.OverloadMagicShredSeconds>0.f)
+                        S->AddMagicResistanceShred(Spell.OverloadMagicShredRatio,Spell.OverloadMagicShredSeconds);
+                    if(S->AddElectrified(ThunderHammerRunes::Stacks(Spell,1),Spell.ElectrifyDuration,Spell.OverloadStacks,Spell.ElectricBonusPerStack,Spell.OverloadRetainedStacks))
+                        Overload(Target,Spell,Rewards,M,OverloadCount,RefluxUsed);
+                }
+        }
     }
 }
 void UFPSLightningComponent::ReleaseAtContact()
@@ -193,46 +221,161 @@ void UFPSLightningComponent::ReleaseAtContact()
             {Start=Skel->GetSocketLocation(TEXT("hand_l"));break;}
     }
     FLightningRewards Rewards;
-    RunChain(Player,M,First,Start,Rewards);
+    RunChain(Player,M,First,Start,CastSnapshot,Rewards);
     M->FinishLightningCast(Rewards);
     M->NotifyMagicReleased();
     if(auto* Status=UCombatStatusFormula::GetOrAdd(Player))
     {if(CastSnapshot.bGrantChain)Status->AddChainSpell();if(CastSnapshot.CastHasteStacks>0)Status->AddHaste(CastSnapshot.CastHasteStacks,CastSnapshot.CastHasteDuration);}
 }
 // 链式结算主体：本地释放与服务端权威释放共用（M 可为影子档案，Start 可来自服务端视角位）。
-void UFPSLightningComponent::RunChain(APawn* Player,UColdSteelStatusModel* M,AActor* First,const FVector& Start,FLightningRewards& Rewards)
+void UFPSLightningComponent::RunChain(APawn* Player,UColdSteelStatusModel* M,AActor* First,const FVector& Start,const FLightningCast& InSpell,FLightningRewards& Rewards)
 {
-    StarMarrow::CaptureSpell(Player,CastSnapshot.StarMarrow);
-    TArray<TWeakObjectPtr<AActor>> Chain;Chain.Add(First);AActor* Cursor=First;
-    while(!UWardBreakableGlass::IntactPane(First) && Chain.Num()<CastSnapshot.Count)
-    {
-        AActor* Best=nullptr;float Distance=CastSnapshot.ChainRange;
-        for(TActorIterator<AActor> It(GetWorld());It;++It)
-        {
-            AActor* Target=*It;if(!IsTarget(Target)||UWardBreakableGlass::IntactPane(Target)||Chain.Contains(Target))continue;
-            const float D=FVector::Dist(Cursor->GetActorLocation(),Target->GetActorLocation());
-            if(D<=Distance&&VisibleFrom(Cursor,Target,Cursor->GetActorLocation())){Distance=D;Best=Target;}
-        }
-        if(!Best)break;Chain.Add(Best);Cursor=Best;
-    }
+    FLightningCast Spell=InSpell;
+    StarMarrow::CaptureSpell(Player,Spell.StarMarrow);
+    const bool bGlassFirst=UWardBreakableGlass::IntactPane(First)!=nullptr;
+    const int32 MaxHops=bGlassFirst?1:FMath::Max(1,Spell.Count);
+    TSet<AActor*> Visited;
+    AActor* Cursor=nullptr;
     FVector From=Start;
-    for(int32 I=0;I<Chain.Num();++I)
+    int32 HopsExecuted=0;
+    int32 OverloadCount=0;
+    int32 RefluxUsed=0;
+    for(int32 Hop=0;Hop<MaxHops;++Hop)
     {
-        AActor* Target=Chain[I].Get();if(!IsTarget(Target))continue;
-        const FVector End=UWardBreakableGlass::TargetPoint(Target);const float Decay=FMath::Pow(1-CastSnapshot.ChainDecay,I);
-        SpawnArc(From,End,.75f+.25f*Decay);
-        if(M->ApplyLightningHit(Player,Target,From,CastSnapshot,FMath::FloorToFloat(CastSnapshot.Damage*Decay),Rewards))
+        AActor* Target=nullptr;
+        if(Hop==0)
+        {
+            Target=First;
+        }
+        else if(IsValid(Cursor))
+        {
+            const FVector CursorLoc=Cursor->GetActorLocation();
+            float BestUnvisitedDist=Spell.ChainRange;
+            AActor* BestUnvisited=nullptr;
+            float BestBounceDist=Spell.ChainRange;
+            AActor* BestBounce=nullptr;
+            for(TActorIterator<AActor> It(GetWorld());It;++It)
+            {
+                AActor* Candidate=*It;
+                if(Candidate==Cursor||!IsTarget(Candidate)||UWardBreakableGlass::IntactPane(Candidate))continue;
+                const float D=FVector::Dist(CursorLoc,Candidate->GetActorLocation());
+                if(D>Spell.ChainRange||!VisibleFrom(Cursor,Candidate,CursorLoc))continue;
+                if(!Visited.Contains(Candidate))
+                {
+                    if(D<=BestUnvisitedDist){BestUnvisitedDist=D;BestUnvisited=Candidate;}
+                }
+                else if(Spell.bVoltaicBounceCore&&D<=BestBounceDist)
+                {
+                    BestBounceDist=D;BestBounce=Candidate;
+                }
+            }
+            Target=BestUnvisited?BestUnvisited:BestBounce;
+        }
+        if(!IsTarget(Target))break;
+        const bool bRepeatBounce=Visited.Contains(Target);
+        Visited.Add(Target);
+        const FVector End=UWardBreakableGlass::TargetPoint(Target);
+        float HopMul=Spell.ChainRampPerHop>0.f
+            ?(1.f+FMath::Min(Hop,Spell.ChainRampMaxHops)*Spell.ChainRampPerHop)
+            :FMath::Pow(1.f-Spell.ChainDecay,Hop);
+        if(bRepeatBounce)HopMul*=Spell.BounceRepeatDamageRatio;
+        const float ArcWidth=FMath::Clamp(.75f+.25f*FMath::Min(HopMul,1.6f),.75f,1.15f);
+        SpawnArc(From,End,Spell,ArcWidth);
+        bool bKilled=false;
+        if(M->ApplyLightningHit(Player,Target,From,Spell,FMath::FloorToFloat(Spell.Damage*HopMul),Rewards,true,nullptr,nullptr,Spell.HopToughness,&bKilled))
+        {
+            if(bKilled)AwardLightningReflux(Spell,Rewards,RefluxUsed);
             if(auto* C=Target->FindComponentByClass<UMonsterCombatComponent>();(C&&!C->IsDead())||UnknownSpell::IsTarget(Player,Target))
             {
                 auto* Status=UCombatStatusFormula::GetOrAdd(Target);
                 if(!Status->IsImmune())
                 {
                     // Native stun and bell extension were applied once with damage.
-                    if(Status->AddElectrified(ThunderHammerRunes::Stacks(CastSnapshot,CastSnapshot.ElectrifyStacks),CastSnapshot.ElectrifyDuration,CastSnapshot.OverloadStacks,CastSnapshot.ElectricBonusPerStack,CastSnapshot.OverloadRetainedStacks))Overload(Target,Rewards,M);
+                    if(Status->AddElectrified(ThunderHammerRunes::Stacks(Spell,Spell.ElectrifyStacks),Spell.ElectrifyDuration,Spell.OverloadStacks,Spell.ElectricBonusPerStack,Spell.OverloadRetainedStacks))
+                        Overload(Target,Spell,Rewards,M,OverloadCount,RefluxUsed);
                 }
+                if(auto* Electric=Player->FindComponentByClass<UFPSElectricMagicComponent>())
+                    Electric->TryTriggerStormResonance(Target);
             }
+        }
+        Cursor=Target;
         From=End;
+        ++HopsExecuted;
     }
+    // 核心「孤雷回弹」：若范围内仅余首目标一名存活敌人，将剩余传导次数凝聚为 0.28s 后的高空天雷劈击。
+    if(Spell.bVoltaicBounceCore&&!bGlassFirst&&HopsExecuted==1&&MaxHops>1&&IsTarget(First))
+    {
+        const int32 RemainingHops=FMath::Min(Spell.SkyThunderMaxHops,MaxHops-1);
+        if(RemainingHops>0)
+        {
+            FPendingSkyThunder Pending;
+            Pending.Caster=Player;
+            Pending.Model=M;
+            Pending.Target=First;
+            Pending.Spell=Spell;
+            Pending.RemainingHops=RemainingHops;
+            Pending.RefluxUsed=RefluxUsed;
+            Pending.DelayRemaining=Spell.SkyThunderDelaySeconds;
+            PendingSkyThunders.Add(MoveTemp(Pending));
+        }
+    }
+}
+void UFPSLightningComponent::TickSkyThunders(float Delta)
+{
+    if(PendingSkyThunders.IsEmpty())return;
+    for(int32 I=PendingSkyThunders.Num()-1;I>=0;--I)
+    {
+        PendingSkyThunders[I].DelayRemaining-=Delta;
+        if(PendingSkyThunders[I].DelayRemaining<=0.f)
+        {
+            FPendingSkyThunder Ready=MoveTemp(PendingSkyThunders[I]);
+            PendingSkyThunders.RemoveAtSwap(I);
+            ExecuteSkyThunder(Ready);
+        }
+    }
+}
+void UFPSLightningComponent::ExecuteSkyThunder(const FPendingSkyThunder& Pending)
+{
+    UWorld* World=GetWorld();
+    if(!World||!GetOwner()||!GetOwner()->HasAuthority())return;
+    APawn* Caster=Pending.Caster.Get();
+    UColdSteelStatusModel* M=Pending.Model.Get();
+    AActor* Target=Pending.Target.Get();
+    if(!IsValid(Caster)||!IsValid(M)||!IsTarget(Target))return;
+    if(const auto* Health=Caster->FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead())return;
+    ColdSteelAuthority::FScope AuthorityScope(M);
+    const FVector TargetLoc=Target->GetActorLocation();
+    float SkyZ=TargetLoc.Z+1100.f;
+    FHitResult CeilHit;
+    FCollisionQueryParams CeilQuery(SCENE_QUERY_STAT(LightningSkyThunder),false,Caster);
+    CeilQuery.AddIgnoredActor(Target);
+    if(World->LineTraceSingleByChannel(CeilHit,TargetLoc+FVector(0,0,60.f),FVector(TargetLoc.X,TargetLoc.Y,SkyZ),ECC_WorldStatic,CeilQuery))
+        SkyZ=FMath::Max(TargetLoc.Z+260.f,float(CeilHit.ImpactPoint.Z)-12.f);
+    const FVector SkyStart(TargetLoc.X,TargetLoc.Y,SkyZ);
+    FLightningCast SkyVisual=Pending.Spell;
+    SkyVisual.Duration=.58f;SkyVisual.Fade=.30f;SkyVisual.Segments=12;SkyVisual.Jitter=.055f;
+    SpawnArc(SkyStart,TargetLoc,SkyVisual,1.85f,false,true,85.f);
+    SpawnArc(SkyStart+FVector(28.f,-22.f,0.f),TargetLoc+FVector(-14.f,12.f,0.f),SkyVisual,.85f,false,false,65.f);
+    for(const auto& Sound:CastSounds)if(Sound)UGameplayStatics::PlaySoundAtLocation(this,Sound.Get(),TargetLoc);
+
+    FLightningRewards SkyRewards;
+    int32 OverloadCount=0;
+    int32 RefluxUsed=Pending.RefluxUsed;
+    const float SkyDamage=FMath::FloorToFloat(Pending.Spell.Damage*(Pending.RemainingHops*Pending.Spell.SkyThunderPerHopRatio));
+    bool bKilled=false;
+    if(SkyDamage>0.f&&M->ApplyLightningHit(Caster,Target,SkyStart,Pending.Spell,SkyDamage,SkyRewards,true,nullptr,nullptr,Pending.Spell.SkyThunderToughness,&bKilled))
+    {
+        if(bKilled)AwardLightningReflux(Pending.Spell,SkyRewards,RefluxUsed);
+        if(!bKilled&&Pending.Spell.SkyThunderElectrifyStacks>0)
+            if(auto* C=Target->FindComponentByClass<UMonsterCombatComponent>();(C&&!C->IsDead())||UnknownSpell::IsTarget(Caster,Target))
+                if(auto* Status=UCombatStatusFormula::GetOrAdd(Target);Status&&!Status->IsImmune())
+                    if(Status->AddElectrified(ThunderHammerRunes::Stacks(Pending.Spell,Pending.Spell.SkyThunderElectrifyStacks),Pending.Spell.ElectrifyDuration,Pending.Spell.OverloadStacks,Pending.Spell.ElectricBonusPerStack,Pending.Spell.OverloadRetainedStacks))
+                        Overload(Target,Pending.Spell,SkyRewards,M,OverloadCount,RefluxUsed);
+        if(!bKilled)
+            if(auto* Electric=Caster->FindComponentByClass<UFPSElectricMagicComponent>())
+                Electric->TryTriggerStormResonance(Target);
+    }
+    M->FinishLightningCast(SkyRewards);
 }
 // ── 联机服务端入口：首目标重验→权威跑链→伤害/感电/过载全在服务端 ──
 bool UFPSLightningComponent::NetRelease(APawn* Caster,const FColdSteelNetCastRequest& Req,UColdSteelStatusModel* Shadow,const FLightningCast& Spell)
@@ -244,7 +387,7 @@ bool UFPSLightningComponent::NetRelease(APawn* Caster,const FColdSteelNetCastReq
     if(!VisibleFrom(Caster,First,Eye))return false;
     CastSnapshot=Spell;
     FLightningRewards Rewards;
-    RunChain(Caster,Shadow,First,Eye+FVector(0,0,-12),Rewards);
+    RunChain(Caster,Shadow,First,Eye+FVector(0,0,-12),Spell,Rewards);
     Shadow->FinishLightningCast(Rewards);
     for(const auto& Sound:CastSounds)if(Sound)UGameplayStatics::PlaySoundAtLocation(this,Sound.Get(),Caster->GetActorLocation());
     if(auto* Status=UCombatStatusFormula::GetOrAdd(Caster))
@@ -277,6 +420,7 @@ void UFPSLightningComponent::Cancel()
     bNetPaid=false;NetPaidMana=0.f;bNetResultPending=false;
     bQueued=false;bCommitted=false;LockedTarget.Reset();
     if(auto* H=Hands())H->CancelSpellGesture(this);
+    PendingSkyThunders.Reset();
     for(auto& Arc:Arcs)if(Arc.IsValid())Arc->Destroy();Arcs.Reset();
 }
 void UFPSLightningComponent::InterruptPending()
@@ -293,6 +437,7 @@ void UFPSLightningComponent::TickComponent(float Delta,ELevelTick Type,FActorCom
     if(const auto* Health=GetOwner()->FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead())
     {if(bCommitted)if(auto* M=Model())M->RefundUnreleasedCast(Hands()?Hands()->TakeGesturePayment():0.f,TEXT("lightning"));Cancel();return;}
     if(bCommitted&&(!Hands()||!Hands()->IsSpellGesture(this))){bCommitted=false;LockedTarget.Reset();}
+    TickSkyThunders(Delta);
     Arcs.RemoveAll([](const auto& A){return !A.IsValid();});ServiceQueue();
 }
 void UFPSLightningComponent::EndPlay(EEndPlayReason::Type Reason){Cancel();Super::EndPlay(Reason);}

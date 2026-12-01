@@ -4,6 +4,7 @@
 #include "../Monsters/BoundCongregateCaptureComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "../Combat/CombatStatusFormula.h"
+#include "../Skills/FPSElectricMagicComponent.h"
 #include "../Weapons/WeaponBipodDeploymentComponent.h"
 #include "Components/SceneComponent.h"
 #include "GameFramework/Character.h"
@@ -143,10 +144,21 @@ void UFPSCharacterMovementComponent::UpdateFromCompressedFlags(uint8 Flags)
             Player->ApplyNetSlideFlag(bNewSlide, CharacterOwner->HasAuthority());
         }
     }
+    if(const auto* Electric=CharacterOwner?CharacterOwner->FindComponentByClass<UFPSElectricMagicComponent>():nullptr;
+        Electric&&Electric->IsMobileChargingLance()&&bWantsToSprint)
+    {
+        bWantsToSprint=false;
+    }
     // 速度档在同一帧移动包内生效，不等角色 Tick——消除两端一档之差的 rubber-band 窗口。
     if (auto* Player = Cast<AFPSGAMECharacter>(CharacterOwner))
     {
         MaxWalkSpeed = bWantsToSprint ? Player->SprintSpeed : (bWantsToAim ? Player->ADSWalkSpeed : Player->WalkSpeed);
+        if(const auto* Electric=Player->FindComponentByClass<UFPSElectricMagicComponent>();Electric&&Electric->IsMobileChargingLance())
+        {
+            const float Scale=Electric->LanceChargeMoveSpeedMultiplier();
+            MaxWalkSpeed=FMath::Min(MaxWalkSpeed,Player->WalkSpeed)*Scale;
+            MaxWalkSpeedCrouched*=Scale;
+        }
     }
 }
 
@@ -217,7 +229,9 @@ float UFPSCharacterMovementComponent::GetMaxSpeed() const
     if (const auto* Player = Cast<AFPSGAMECharacter>(CharacterOwner); Player && Player->IsMeleeSkillMovementLocked()) return 0.f;
     const auto* Status=GetOwner()?GetOwner()->FindComponentByClass<UCombatStatusFormula>():nullptr;
     const auto* Fear=CharacterOwner?CharacterOwner->FindComponentByClass<UHandBrainFearComponent>():nullptr;
-    return Super::GetMaxSpeed()*(Status?Status->MovementMultiplier():1.f)*(Fear?FMath::Max(.01f,1.f-.33f*Fear->Stacks):1.f);
+    const auto* Electric=CharacterOwner?CharacterOwner->FindComponentByClass<UFPSElectricMagicComponent>():nullptr;
+    const float StormSpeed=Electric?Electric->StormStrideMoveSpeedMultiplier():1.f;
+    return Super::GetMaxSpeed()*StormSpeed*(Status?Status->MovementMultiplier():1.f)*(Fear?FMath::Max(.01f,1.f-.33f*Fear->Stacks):1.f);
 }
 
 bool UFPSCharacterMovementComponent::StepUp(const FVector& GravDir, const FVector& Delta,

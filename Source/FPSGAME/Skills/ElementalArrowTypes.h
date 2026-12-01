@@ -27,6 +27,18 @@ struct FElementalArrowCast
     FIceSpikeCast Ice;
     FLightningCast Lightning;
     float Radius=0, ManaCost=0, Cooldown=0;
+    // Elemental Arrow specialization snapshot fields (skill-tree.json:specializations.elementalArrow, 2026-11-30)
+    bool bEmbers=false;
+    float EmbersRadiusCM=200.f;
+    float EmbersSeconds=3.f;
+    float EmbersBurnMagicAttack=0.f;
+    int32 EmbersStacks=1;
+    float FreezeSeconds=0.f;
+    float FreezePerTargetCooldown=8.f;
+    float ArcBounceRadiusCM=0.f;
+    float ArcBounceDamageRatio=0.f;
+    bool bTripleVolley=false;
+    float VolleyDamageRatio=.5f;
     TSharedPtr<struct FEclipseBowShot> EclipseShot;
 };
 
@@ -49,7 +61,9 @@ inline const TCHAR* Name(EArrowElement E){return E==EArrowElement::Fire?TEXT("ÁÅ
 inline FString Icon(EArrowElement E){return E==EArrowElement::Fire?TEXT("Skills/elemental_arrow_fire.png"):E==EArrowElement::Ice?TEXT("Skills/elemental_arrow_ice.png"):TEXT("Skills/elemental_arrow_lightning.png");}
 inline FLinearColor Color(EArrowElement E){return E==EArrowElement::Fire?FLinearColor(1,.25f,.035f):E==EArrowElement::Ice?FLinearColor(.25f,.8f,1):FLinearColor(.55f,.3f,1);}
 inline constexpr float HoldSeconds=.30f, ChillSeconds=5.f, ChillSlow=CombatChill::SlowPerStack, StunSeconds=1.5f;
-    inline constexpr const TCHAR* Flame=TEXT("/Game/Skills/ElementalArrow20261109/WarmFireV2/NS_ElementalArrowFire.NS_ElementalArrowFire");
+inline constexpr const TCHAR* Flame=TEXT("/Game/Skills/ElementalArrow20261109/WarmFireV2/NS_ElementalArrowFire.NS_ElementalArrowFire");
+inline constexpr const TCHAR* FireVolumeMesh=TEXT("/Game/Weapons/WoodenTorch20261122/WindResponseR10/SM_HearthFlameVolume.SM_HearthFlameVolume");
+inline constexpr const TCHAR* FireTrail=TEXT("/Game/Skills/Fireball/TorchBurn20260921/NS_FireballTorchTrail.NS_FireballTorchTrail");
 inline constexpr const TCHAR* Mist=TEXT("/Game/Skills/ElementalArrow20261109/ColdMistV2/NS_ArrowColdMist.NS_ArrowColdMist");
 inline constexpr const TCHAR* IceImpact=TEXT("/Game/Skills/ElementalArrow20261109/ColdMistV2/NS_ArrowColdBurst.NS_ArrowColdBurst");
 inline constexpr const TCHAR* IceSound=TEXT("/Game/Skills/IceSpike/S_IceImpact.S_IceImpact");
@@ -58,5 +72,6 @@ inline constexpr const TCHAR* Blade=TEXT("/Game/Weapons/ElectrifiedMelee/NS_Elec
 inline constexpr const TCHAR* Explosion=TEXT("/Game/Skills/Fireball/ImpactRealistic20260914/NS_FireballImpactRealistic.NS_FireballImpactRealistic");
 inline constexpr const TCHAR* Wave=TEXT("/Game/Skills/Fireball/ImpactRealistic20260914/M_FireballHeatShockwave.M_FireballHeatShockwave");
 inline constexpr const TCHAR* FireSound=TEXT("/Game/Skills/Fireball/ImpactRealistic20260914/S_FireballImpactLayered.S_FireballImpactLayered");
-inline TArray<FSoftObjectPath> Assets(){TArray<FSoftObjectPath> R;for(const auto* P:{Flame,Mist,IceImpact,IceSound,Chain,Blade,Explosion,Wave,FireSound})R.Emplace(P);return R;}
+inline constexpr const TCHAR* EmbersGround=TEXT("/Game/Skills/FireMagic20260921/MeteorCataclysmR8/NS_MeteorGroundFireR8.NS_MeteorGroundFireR8");
+inline TArray<FSoftObjectPath> Assets(){TArray<FSoftObjectPath> R;for(const auto* P:{FireVolumeMesh,FireTrail,Mist,IceImpact,IceSound,Chain,Blade,Explosion,Wave,FireSound,EmbersGround})R.Emplace(P);return R;}
 }

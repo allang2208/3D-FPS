@@ -28,6 +28,10 @@ public:
     float HandNoticeRise() const;
     // ── 联机 ──
     bool NetRelease(APawn* Caster,const struct FColdSteelNetCastRequest& Req,UColdSteelStatusModel* Shadow,const FHolyLightCast& Spell);
+    /** 光盾圣耀（martyrAegisCore）护盾破灭或自然到期时在受盾者脚下引爆 4.5 m 圣爆。 */
+    static void DetonateAegisNova(APawn* Caster,AActor* ShieldedOwner,float RadiusCM,float BaseDamage,
+        float ZombieMul,float StunSeconds,float KnockbackCM,float Toughness,
+        float MagicPen,float CritChance,float CritDamage,float MagicDamageBonus);
     void NetCastAccepted(uint8 Phase);
     void NetCastRejected(uint8 Phase,uint8 Code);
     void NetCastCancelled(uint8 Phase);

@@ -147,8 +147,18 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
         }
         else if(bChargingLance)
         {
-            PreparationProgress=Electric->LanceChargeFraction();Complete=PreparationProgress>=1.f;
-            ActionHint=Complete?TEXT("已充能完毕"):FString::Printf(TEXT("雷枪充能  %d%%"),FMath::FloorToInt(PreparationProgress*100.f));
+            const float Over=Electric->LanceOverchargeFraction();
+            if(Over>0.f)
+            {
+                PreparationProgress=Over;Complete=Over>=1.f;
+                const int32 Pct=FMath::RoundToInt(Electric->LanceOverchargeDamageMultiplier()*100.f);
+                ActionHint=Complete?FString::Printf(TEXT("过充完毕  %d%%（穿墙·强晕）"),Pct):FString::Printf(TEXT("雷枪过充  %d%%"),Pct);
+            }
+            else
+            {
+                PreparationProgress=Electric->LanceChargeFraction();Complete=PreparationProgress>=1.f;
+                ActionHint=Complete?(Electric->HasOverchargeCore()?TEXT("满充就绪 · 继续蓄力过充"):TEXT("已充能完毕")):FString::Printf(TEXT("雷枪充能  %d%%"),FMath::FloorToInt(PreparationProgress*100.f));
+            }
         }
         else if(CowboyHintOpacity>0.f)
         {

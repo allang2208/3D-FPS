@@ -125,6 +125,13 @@ public:
     UPROPERTY() bool bIlluminationArrow=false;
     UPROPERTY() float ElementCooldown=0.f;
     UPROPERTY() double ElementCooldownEnd=0.;
+    UPROPERTY() bool bTriElementFused=false;
+    UPROPERTY() float FireCooldown=0.f;
+    UPROPERTY() double FireCooldownEnd=0.;
+    UPROPERTY() float IceCooldown=0.f;
+    UPROPERTY() double IceCooldownEnd=0.;
+    UPROPERTY() float LightningCooldown=0.f;
+    UPROPERTY() double LightningCooldownEnd=0.;
     UPROPERTY() float StaminaSpent = 0.f;
     UPROPERTY() bool bEquipmentChanged=false;
     UPROPERTY() int32 ActiveWeaponSlot=6;

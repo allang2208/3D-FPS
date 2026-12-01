@@ -30,6 +30,7 @@ public:
     bool IsPending() const{return bWaiting||bCancelPending||bShotReplyPending;}
     EArrowElement Selected() const{return SelectedElement;}
     EArrowElement ShotElement() const{return bPrepared?SelectedElement:EArrowElement::None;}
+    bool IsTriElementArmed(bool bRemoteFullDraw=false) const;
     FString StatusText() const;
     bool BuildShot(EArrowElement Requested,FElementalArrowCast& Out,FString& Reason) const;
     void ShotCommitted();

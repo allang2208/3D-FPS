@@ -1376,6 +1376,33 @@
       "description": "绝对零度·霜甲反哺生成的瞬时极寒霜护：持续期间受到的全部伤害降低 20%～32%。",
       "kind": "buff",
       "group": "combat"
+    },
+    {
+      "type": "thunderJudgmentWard",
+      "name": "瞬凝雷护",
+      "icon": "雷",
+      "color": "#96b8ff",
+      "description": "天罚神雷·瞬凝雷护生成的瞬时雷盾：持续期间受到的全部伤害降低 10%～26%。",
+      "kind": "buff",
+      "group": "combat"
+    },
+    {
+      "type": "thunderJudgmentResonance",
+      "name": "神雷共鸣",
+      "icon": "鸣",
+      "color": "#b38eff",
+      "description": "疾雷锤座施放天罚神雷后获得 8 秒共鸣：疾雷引雷蓄力速度+50%、蓄力期间不消耗魔法，且疾雷落雷影响半径扩大至 4.5 m（震霆追加落雷同步继承）。",
+      "kind": "buff",
+      "group": "triggered"
+    },
+    {
+      "type": "holyAegis",
+      "name": "光盾圣耀",
+      "icon": "盾",
+      "color": "#f6c968",
+      "description": "圣光·光盾圣耀由溢出治疗转化的金光护盾（上限最大生命 35%，持续 8 秒）：优先吸收受到的伤害；破盾或结束时引爆 4.5 m 圣爆（120% 圣光伤 + 1.5 s 眩晕击退）。",
+      "kind": "buff",
+      "group": "combat"
     }
   ]
 }

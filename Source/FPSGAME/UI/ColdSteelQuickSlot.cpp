@@ -30,6 +30,7 @@
 #include "../Skills/FPSIceWallComponent.h"
 #include "../Skills/FPSBlizzardComponent.h"
 #include "../Skills/FPSAbsoluteZeroComponent.h"
+#include "../Skills/FPSThunderJudgmentComponent.h"
 #include "../Skills/FPSLightningComponent.h"
 #include "../Skills/FPSElectricMagicComponent.h"
 #include "../Skills/FPSHolyLightComponent.h"
@@ -182,6 +183,11 @@ void UColdSteelQuickSlot::NativeTick(const FGeometry& Geometry,float DeltaTime)
         else if(Displayed.Skill==TEXT("absoluteZero"))
         {
             if(const auto* Ability=Player->FindComponentByClass<UFPSAbsoluteZeroComponent>())
+            {Notice=Ability->IsHandOccupiedNotice();NoticeAlpha=Ability->HandNoticeAlpha();NoticeRise=Ability->HandNoticeRise();}
+        }
+        else if(Displayed.Skill==TEXT("thunderJudgment"))
+        {
+            if(const auto* Ability=Player->FindComponentByClass<UFPSThunderJudgmentComponent>())
             {Notice=Ability->IsHandOccupiedNotice();NoticeAlpha=Ability->HandNoticeAlpha();NoticeRise=Ability->HandNoticeRise();}
         }
         else if(ElectricMagic::IsSkill(Displayed.Skill))
@@ -360,6 +366,15 @@ void UColdSteelQuickSlot::Refresh()
         Dim=!Model->CanSpendMana(Model->SpellManaCost(Binding.Skill))&&(!Ability||!Ability->HasUnreleasedCast());
         if(Model->AbsoluteZeroDefinition().AbsoluteZero.bRequiresStaff&&!Model->HasEquippedStaff())
         {Dim=true;bGoldPrepared=false;Remaining=0;Message=TEXT("需要法杖");}
+    }
+    else if(Binding.Skill==TEXT("thunderJudgment"))
+    {
+        const auto* Player=GetOwningPlayerPawn();const auto* Ability=Player?Player->FindComponentByClass<UFPSThunderJudgmentComponent>():nullptr;
+        if(Ability){Message=Ability->StatusText();Fraction=Ability->CooldownFraction();bGoldPrepared=Ability->IsPrepared();}
+        if(Fraction>0&&!(Ability&&Ability->IsHandOccupiedNotice()))Remaining=Model->ThunderJudgmentCooldown();
+        Dim=!Model->CanSpendMana(Model->ThunderJudgmentStats().ManaCost)&&(!Ability||!Ability->HasUnreleasedCast());
+        if(!Model->HasThunderJudgmentWeapon())
+        {Dim=true;bGoldPrepared=false;Remaining=0;Message=TEXT("需法杖/雷锤");}
     }
     else if(Binding.Skill==TEXT("iceWall"))
     {

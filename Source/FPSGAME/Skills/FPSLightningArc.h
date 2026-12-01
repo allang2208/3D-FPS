@@ -22,6 +22,8 @@ public:
     void InitializeArc(UNiagaraSystem* System,const FVector& Start,const FVector& End,const FLightningCast& Spell,float Width=1.f,bool bContactLight=true,float Brightness=50.f);
     /** 雷枪柱：悬钟射线同款交叉 ribbon + 首尾虹膜光斑；环绕闪电由组件侧电弧承载。 */
     void InitializeColumn(UStaticMesh* RibbonMesh,UStaticMesh* IrisMesh,UMaterialInterface* BeamMaterial,UMaterialInterface* IrisMaterial,const FVector& Start,const FVector& End,const FLightningCast& Spell,float ChargeRatio=1.f,float WidthScale=1.f);
+    /** 天罚神雷终结天柱：三层错角体积化交叉 ribbon + 顶部云眼自然羽化融合材质（无浮空虹膜环、无平切三角帽）。 */
+    void InitializeJudgmentColumn(UStaticMesh* RibbonMesh,UMaterialInterface* BeamMaterial,const FVector& Start,const FVector& End,const FLightningCast& Spell,float WidthScale=1.f);
     void InitializeBladeArc(UNiagaraSystem* System,USceneComponent* BladeAnchor,float Length,int32 Seed);
     /** 雷云附着闪电：复刻闪电魔法 NS_LightningChain，本地非复制挂接云底，随角色 XYZ 同步移动且不随镜头偏航旋转。 */
     void InitializeCloudArc(UNiagaraSystem* System,USceneComponent* CloudAnchor,const FVector& LocalStart,const FVector& LocalEnd,const FLightningCast& Spell,float Width=.55f,float Brightness=52.f,bool bDetail=true,float DownBow=0.f);
@@ -38,7 +40,7 @@ private:
     TWeakObjectPtr<USceneComponent> BoundBlade;
     bool bBladeAttached=false;
     // ── 联机复制态：服务端生成电弧/雷柱，远端副本自载素材重演表现 ──
-    UPROPERTY(Replicated) uint8 NetKind=0; // 0=链式电弧 1=雷枪柱
+    UPROPERTY(Replicated) uint8 NetKind=0; // 0=链式电弧 1=雷枪柱 2=天罚终结天柱
     UPROPERTY(Replicated) FVector_NetQuantize NetStart;
     UPROPERTY(Replicated) FVector_NetQuantize NetEnd;
     UPROPERTY(Replicated) FLightningCast NetSpell;

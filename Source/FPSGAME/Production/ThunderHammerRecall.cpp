@@ -1,4 +1,6 @@
 #include "ThunderHammerThrown.h"
+#include "ThunderHammerRunes.h"
+#include "../Combat/CombatStatusFormula.h"
 #include "../Combat/FPSAttackQuery.h"
 #include "ThunderHammerThrow.h"
 #include "ProductionToolStats.h"
@@ -36,6 +38,12 @@ void AThunderHammerThrown::Recall()
     // One ordinary physical attack, never the launch's heavy multiplier,
     // lightning, magic panel, or ground-stun payload.
     RecallShot.DamagePanel.BaseMagic=RecallShot.DamagePanel.AddedMagic=0.;
+    bRecallJudgmentEmpowered=IsJudgmentEmpowered();
+    if(bRecallJudgmentEmpowered&&JudgmentRecallMultiplier>1.f)
+    {
+        RecallShot.DamagePanel.BasePhysical*=JudgmentRecallMultiplier;
+        RecallShot.DamagePanel.AddedPhysical*=JudgmentRecallMultiplier;
+    }
     RecallShot.ToughnessDamageMultiplier=float(Stats.ToughnessDamage);
     RecallShot.CriticalChance=float(FMath::Clamp(double(RecallShot.CriticalChance)+Stats.CriticalChanceAdd,0.,100.));
     // A distant retrieval is transport only for this entire recall. Clearing
@@ -84,6 +92,9 @@ void AThunderHammerThrown::AdvanceRecall(float Delta)
         HitRecallSegment(From,Next);SetActorLocation(Next,false);
         if(T>=1.f)
         {
+            if(bRecallJudgmentEmpowered&&JudgmentFreeHeavySeconds>0.f)
+                if(auto* Status=UCombatStatusFormula::GetOrAdd(Pawn))
+                    Status->AddJudgmentFreeHeavy(JudgmentFreeHeavySeconds);
             // Phase 3 lasts only 100 ms. A replicated property can be coalesced
             // with destruction under packet loss; this ordered reliable receipt
             // reaches existing actor channels before their destruction message.
@@ -138,5 +149,7 @@ void AThunderHammerThrown::HitRecallSegment(const FVector& From,const FVector& T
         const float Damage=ColdSteelSkills::ApplyHit(Pawn,Contact,float(Shot.DamagePanel.Total()),Direction,Shot,&Result);
         if(Eligible&&(Damage>0.f||Result.bKilled))++RecallMasteryHits;
         if(Damage>0.f||Result.bKilled)Pawn->NotifyConfirmedWeaponHit(Target,Damage,&Result);
+        if(bRecallJudgmentEmpowered&&JudgmentRecallElectrifyStacks>0&&Damage>0.f&&!Combat->IsDead())
+            ThunderHammerRunes::ApplyStacks(Pawn,Target,DamageShot,JudgmentRecallElectrifyStacks);
     }
 }

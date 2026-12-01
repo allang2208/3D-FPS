@@ -1,0 +1,10 @@
+float h = saturate(VA);
+float d = saturate(Dissolve);
+float n1 = Texture2DSample(NT, NTSampler, UV * 2.1).r;
+float n2 = Texture2DSample(NT, NTSampler, UV * 4.8 + float2(0.41, 0.19)).r;
+float fracN = n1 * 0.65 + n2 * 0.35;
+float cutHeight = 1.18 - d * 1.48;
+float distToCut = h - (cutHeight + (fracN - 0.5) * 0.26);
+float mask = (d <= 0.001) ? 1.0 : saturate(0.5 - distToCut * 18.0);
+float burnEdge = (d <= 0.001) ? 0.0 : exp(-pow(distToCut / 0.052, 2.0)) * saturate(d * 5.0);
+return float2(mask, burnEdge);

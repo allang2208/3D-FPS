@@ -1,0 +1,87 @@
+{
+  "feature": "ThunderJudgmentPrisonV2_R2_20261129",
+  "license": "CC0-1.0 Public Domain (Freesound studio recordings) + Project-owned FPSGAME studio stems (ZERO synthetic sweeps)",
+  "cc0_sources": {
+    "close_strike": {
+      "title": "Closeup Thunder Strike 01 by loganzsound",
+      "url": "https://freesound.org/people/loganzsound/sounds/840628/",
+      "license": "CC0-1.0",
+      "file": "SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\CC0_Scout\\01_thunder_crack\\Wav48k\\fs_840628_loganzsound.wav",
+      "sha256": "c1592b0c9cc1ce235750373dddcc5c6f5b04ab77c31903348c26ad03729f93cf"
+    },
+    "thunderclap": {
+      "title": "Thunderclap by Fission9",
+      "url": "https://freesound.org/people/Fission9/sounds/534023/",
+      "license": "CC0-1.0",
+      "file": "SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\CC0_Scout\\01_thunder_crack\\Wav48k\\fs_534023_Fission9.wav",
+      "sha256": "90309b66624381cd670175272d80ce01dc0a0538ce64bd5a4e27a1bccc9e3f75"
+    },
+    "dry_crack": {
+      "title": "thunder dry crack rumble by cognito perceptu",
+      "url": "https://freesound.org/people/cognito%20perceptu/sounds/536903/",
+      "license": "CC0-1.0",
+      "file": "SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\CC0_Scout\\01_thunder_crack\\Wav48k\\fs_536903_cognito%20perceptu.wav",
+      "sha256": "89ae7b41d90d4a3fee29ed692ddd1d103737da287256789497f46acc803a0d02"
+    },
+    "rock_crumble": {
+      "title": "Heavy rock crumble by TheMinkman",
+      "url": "https://freesound.org/people/TheMinkman/sounds/199803/",
+      "license": "CC0-1.0",
+      "file": "SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\CC0_Scout\\02_earth_rock_erupt\\Wav48k\\fs_199803_TheMinkman.wav",
+      "sha256": "437376e7146035255b44ef68e0bf998f1bc22af62ea68fffe294c642cfd1f4bc"
+    },
+    "quake_metal": {
+      "title": "Sounds For Earthquakes - Radiator Metal Rumbling by RutgerMuller",
+      "url": "https://freesound.org/people/RutgerMuller/sounds/51097/",
+      "license": "CC0-1.0",
+      "file": "SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\CC0_Scout\\02_earth_rock_erupt\\Wav48k\\fs_51097_RutgerMuller.wav",
+      "sha256": "274acd09a9444e2ad45ed1c029bb1ef3b2af263262dd8ea95f5e70c0be1bc4e1"
+    },
+    "boom_rumble": {
+      "title": "Boom with Rumble by Qvantor",
+      "url": "https://freesound.org/people/Qvantor/sounds/879263/",
+      "license": "CC0-1.0",
+      "file": "SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\CC0_Scout\\02_earth_rock_erupt\\Wav48k\\fs_879263_Qvantor.wav",
+      "sha256": "812b5916ea11c27ace641066ee00e945f14a19d087dd301369200e8a64ac3ba5"
+    },
+    "sub_impact": {
+      "title": "Sub bass impact explosion by ROHHSADOTCOM",
+      "url": "https://freesound.org/people/ROHHSADOTCOM/sounds/826217/",
+      "license": "CC0-1.0",
+      "file": "SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\CC0_Scout\\03_explosion_boom\\Wav48k\\fs_826217_ROHHSADOTCOM.wav",
+      "sha256": "0b071d764c30416cfc4ca74040e2c7b81715c6062b81cf9eebd18035ed5a19cc"
+    },
+    "deep_blast": {
+      "title": "Explosion deep boom by Za-Games",
+      "url": "https://freesound.org/people/Za-Games/sounds/539968/",
+      "license": "CC0-1.0",
+      "file": "SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\CC0_Scout\\03_explosion_boom\\Wav48k\\fs_539968_Za-Games.wav",
+      "sha256": "8ae6ae08e698c0afae62acec009ff3c428f683df83c7bf4a54208f3f6f02fffe"
+    }
+  },
+  "project_sources": {
+    "SourceAssets\\Weather\\Thunder\\S_Thunder_I.wav": "dd018cbd8b588e389b3653c7a58e79bac1474efeb6547b2fa6b2ff2362c90c9c",
+    "SourceAssets\\Weather\\Thunder\\S_Thunder_II.wav": "a7b7bf527d53cc7826190227a6849725f6cc6f07ddae0af64b448b87fd67a846",
+    "SourceAssets\\Weather\\Thunder\\S_Thunder_III.wav": "dd8fdeba2d3736210ff8fef5069a77bac93e112d52b139be40cab99b82d50005",
+    "SourceAssets\\ThunderGodHammer20261028\\JiLeiRecordedCurrentV2\\Waves\\S_JiLei_Current_01.wav": "5880eb5404df3850e03963e8949708e52c71f891af250e441065a3b8882ef6f2",
+    "SourceAssets\\ThunderGodHammer20261028\\JiLeiRecordedCurrentV2\\Waves\\S_JiLei_Current_02.wav": "646dcb37bd6a512f103bb0dc54f380d9cb38dd3ada62b2a3ddca334a558137ae",
+    "SourceAssets\\ThunderGodHammer20261028\\JiLeiRecordedCurrentV2\\Waves\\S_JiLei_Current_03.wav": "993d207ca58951827b9797b720a56e5d125ad0c08686e44b1b83d2e125b172a4",
+    "SourceAssets\\ThunderGodHammer20261028\\JiLeiRecordedCurrentV2\\Waves\\S_JiLei_Current_04.wav": "ca4fffa030e74d51017572a3eace9bf08d99a0634780648d9ec41dea89de415a",
+    "SourceAssets\\ThunderGodHammer20261028\\JiLeiRecordedCurrentV2\\Waves\\S_JiLei_Current_05.wav": "e6afd75b84c583c4e33dc281ed9a47f45edc837a6dfa0a95d7fa2ffc59d23b30",
+    "SourceAssets\\ThunderGodHammer20261028\\JiLeiRecordedCurrentV2\\Waves\\S_JiLei_Current_06.wav": "f8be7c70dbc2f560841d7219b9d7f11f97159af38b84eb38a80c0dd4ed0ca0ee",
+    "SourceAssets\\Lightning20260920\\S_LightningCast1.wav": "d4b27370aae0afd001a5985932755824b681fe16f71d6a1fc3145941af00fa18",
+    "SourceAssets\\Lightning20260920\\S_LightningCast2.wav": "a5307ac420ca2fa09542a1128dc7509e06fec5f578b3f77af01d6bd7ebe95003",
+    "SourceAssets\\FireMagic20260921\\S_MeteorLand.wav": "de6b8154efc8e56eb36eb63903ad76d7c3c364b33e424c3ebceeef75e8fa7657"
+  },
+  "outputs": [
+    "S_TJ_Stage1_PrisonErupt",
+    "S_TJ_Stage2_RicochetCrack_01",
+    "S_TJ_Stage2_RicochetCrack_02",
+    "S_TJ_Stage2_RicochetCrack_03",
+    "S_TJ_Stage3_VacuumInhale",
+    "S_TJ_Stage3_SingularityDetonate",
+    "S_TJ_EternalCore_Hum"
+  ],
+  "auditioned": false,
+  "runtime_tested": false
+}

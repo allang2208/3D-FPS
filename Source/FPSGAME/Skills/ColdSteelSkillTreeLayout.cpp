@@ -72,6 +72,20 @@ FResult Build(const TArray<FRow>& Rows, const FConfig& C)
         const FString Key = R.Entries[I].Gate.IsNone() ? TEXT("c:") + R.Entries[I].To.ToString() : TEXT("g:") + R.Entries[I].Gate.ToString();
         if(!Groups.Contains(Key)) GroupOrder.Add(Key); Groups.FindOrAdd(Key).Add(I);
     }
+    TMap<FName,bool> DualDirectUpper;
+    for(FGateGeo& G : GateGeo)
+    {
+        const TArray<int32>* Direct = Groups.Find(TEXT("c:") + G.To.ToString());
+        if(!Direct || Direct->IsEmpty()) continue;
+        float AvgApproach = 0.f;
+        for(int32 I : *Direct) AvgApproach += Approach(I);
+        AvgApproach /= float(Direct->Num());
+        const FVector2D B = P(G.To).Pos;
+        const bool bDirectUpper = AvgApproach <= B.Y + C.H / 2.f + 1.f;
+        DualDirectUpper.Add(G.To, bDirectUpper);
+        // Offset the OR gate away from direct incoming links so arrows and Lv labels never collide.
+        G.GY = bDirectUpper ? (B.Y + C.H - 20.f) : (B.Y + 26.f);
+    }
     TMap<int32,FTarget> Target;
     for(const FString& Key : GroupOrder)
     {
@@ -85,8 +99,23 @@ FResult Build(const TArray<FRow>& Rows, const FConfig& C)
         }
         else
         {
-            const FVector2D B = P(R.Entries[List[0]].To).Pos;
-            for(int32 K = 0; K < List.Num(); ++K) Target.Add(List[K], { FVector2D(B.X, B.Y + C.H * (K + 1) / (List.Num() + 1)), false });
+            const FName ToId = R.Entries[List[0]].To;
+            const FVector2D B = P(ToId).Pos;
+            if(const bool* bUpper = DualDirectUpper.Find(ToId))
+            {
+                const float BandTop = *bUpper ? (B.Y + 12.f) : (B.Y + C.H - 22.f);
+                const float BandSpan = 12.f;
+                for(int32 K = 0; K < List.Num(); ++K)
+                {
+                    const float Y = List.Num() == 1 ? (*bUpper ? B.Y + 16.f : B.Y + C.H - 16.f)
+                        : (BandTop + BandSpan * float(K) / float(List.Num() - 1));
+                    Target.Add(List[K], { FVector2D(B.X, Y), false });
+                }
+            }
+            else
+            {
+                for(int32 K = 0; K < List.Num(); ++K) Target.Add(List[K], { FVector2D(B.X, B.Y + C.H * (K + 1) / (List.Num() + 1)), false });
+            }
         }
     }
     // Sources with 2+ targets draw one bus: a short stub, then a vertical trunk the branches leave from.
@@ -122,8 +151,21 @@ FResult Build(const TArray<FRow>& Rows, const FConfig& C)
         TArray<int32> Order = Up; Order.Append(Down);
         if(Order.IsEmpty()) continue;
         const bool bGate = Key.StartsWith(TEXT("g:"));
+        const FName ToId = R.Entries[Order[0]].To;
+        const bool* DualUpper = bGate ? nullptr : DualDirectUpper.Find(ToId);
         const float TX = Target[Order[0]].At.X, Zone = bGate ? FMath::Max(6.f, C.Gap - 62 - 16) : C.Gap / 2 - 8;
-        for(int32 K = 0; K < Order.Num(); ++K) ArrivalX.Add(Order[K], TX - (bGate ? 4 : 8) - Zone * float(Order.Num() - K) / Order.Num());
+        for(int32 K = 0; K < Order.Num(); ++K)
+        {
+            float X = TX - (bGate ? 4 : 8) - Zone * float(Order.Num() - K) / Order.Num();
+            if(DualUpper)
+            {
+                if(*DualUpper && Delta(R.Entries[Order[K]]) == 1)
+                    X = P(R.Entries[Order[K]].From).Pos.X + C.W + 14.f + float(K) * 6.f;
+                else if(!*DualUpper)
+                    X = TX - 14.f - float(K) * 8.f;
+            }
+            ArrivalX.Add(Order[K], X);
+        }
     }
     for(int32 I = 0; I < R.Entries.Num(); ++I)
     {

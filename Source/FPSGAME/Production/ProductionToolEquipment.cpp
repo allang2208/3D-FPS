@@ -1,4 +1,5 @@
 #include "ProductionToolComponent.h"
+#include "../Combat/CombatStatusFormula.h"
 #include "../Weapons/PojunGrip.h"
 #include "../Weapons/BeiweiSwordTrailComponent.h"
 #include "../Weapons/MeleeRuneVisual.h"
@@ -170,6 +171,9 @@ void UProductionToolComponent::ApplyToolStats(const FColdSteelItem* Item,UColdSt
     {
         SwingSeconds=float(ToolStats.SwingSeconds*RateScale);ContactSeconds=float(ToolStats.ContactSeconds*RateScale);
         BluntChargeSeconds=float(ToolStats.HeavyChargeSeconds);
+        if(bThunderCallSeat)
+            if(const auto* Status=GetOwner()?GetOwner()->FindComponentByClass<UCombatStatusFormula>():nullptr;Status&&Status->HasThunderJudgmentResonance())
+                BluntChargeSeconds/=FMath::Max(1.f,1.f+Status->ThunderJudgmentResonanceChargeSpeedBonus());
         BluntHeavyMultiplier=float(ToolStats.HeavyDamageMultiplier);
         BluntHeavyStunSeconds=FMath::Max(0.f,float(ColdSteelInventory::Number(*Item,TEXT("heavy_stun_seconds"),WarhammerCombat::HeavyStunSeconds)));
         BluntWaveRadius=WarhammerCombat::ShockwaveRadius(*Item,Profile);

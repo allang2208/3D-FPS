@@ -405,10 +405,25 @@ void AColdSteelPlayerState::QueueInventoryReply(const FColdSteelInventoryRequest
         }
         if(Request.Action==EColdSteelInventoryAction::BowShot&&ElementalArrow::IsElement(Request.ArrowElement))
         {
+            const auto* GS=GetWorld()->GetGameState();
+            const double Now=GS?GS->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds();
             Reply->ArrowElement=Request.ArrowElement;
             Reply->ElementCooldown=Request.ArrowElement==EArrowElement::Fire?After.FireballCooldownDuration:Request.ArrowElement==EArrowElement::Ice?After.IceSpikeCooldownDuration:After.LightningCooldownDuration;
             const float Remaining=Request.ArrowElement==EArrowElement::Fire?After.FireballCooldown:Request.ArrowElement==EArrowElement::Ice?After.IceSpikeCooldown:After.LightningCooldown;
-            Reply->ElementCooldownEnd=GetWorld()->GetTimeSeconds()+Remaining;
+            Reply->ElementCooldownEnd=Now+Remaining;
+            const bool bFusedFire=Request.ArrowElement!=EArrowElement::Fire&&After.FireballCooldown>Before.FireballCooldown+KINDA_SMALL_NUMBER;
+            const bool bFusedIce=Request.ArrowElement!=EArrowElement::Ice&&After.IceSpikeCooldown>Before.IceSpikeCooldown+KINDA_SMALL_NUMBER;
+            const bool bFusedLightning=Request.ArrowElement!=EArrowElement::Lightning&&After.LightningCooldown>Before.LightningCooldown+KINDA_SMALL_NUMBER;
+            if(bFusedFire||bFusedIce||bFusedLightning)
+            {
+                Reply->bTriElementFused=true;
+                Reply->FireCooldown=After.FireballCooldownDuration;
+                Reply->FireCooldownEnd=Now+After.FireballCooldown;
+                Reply->IceCooldown=After.IceSpikeCooldownDuration;
+                Reply->IceCooldownEnd=Now+After.IceSpikeCooldown;
+                Reply->LightningCooldown=After.LightningCooldownDuration;
+                Reply->LightningCooldownEnd=Now+After.LightningCooldown;
+            }
         }
         if(Request.Action==EColdSteelInventoryAction::BowShot||Request.Action==EColdSteelInventoryAction::Harvest)Reply->StaminaSpent=FMath::Max(0.f,Before.Stamina-After.Stamina);
         Reply->bEquipmentChanged=Before.ActiveWeaponSlot!=After.ActiveWeaponSlot||Before.ActiveProductionTool!=After.ActiveProductionTool;

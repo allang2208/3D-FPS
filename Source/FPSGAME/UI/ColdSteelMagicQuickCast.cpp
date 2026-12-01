@@ -6,6 +6,7 @@
 #include "../Skills/FPSIceSpikeComponent.h"
 #include "../Skills/FPSIceWallComponent.h"
 #include "../Skills/FPSBlizzardComponent.h"
+#include "../Skills/FPSThunderJudgmentComponent.h"
 #include "Kismet/GameplayStatics.h"
 
 namespace ColdSteelMagicQuickCast
@@ -14,7 +15,7 @@ bool IsMagic(FName Skill)
 {
     return ElectricMagic::IsSkill(Skill)||FireMagic::IsSkill(Skill)||Skill==TEXT("fireball")||Skill==TEXT("fireTornado")||
         Skill==TEXT("iceSpike")||Skill==TEXT("iceWall")||Skill==TEXT("blizzard")||Skill==TEXT("absoluteZero")||
-        Skill==TEXT("holyLight")||Skill==TEXT("lightningHaste")||Skill==TEXT("iceArmor")||Skill==TEXT("lightningStrike");
+        Skill==TEXT("thunderJudgment")||Skill==TEXT("holyLight")||Skill==TEXT("lightningHaste")||Skill==TEXT("iceArmor")||Skill==TEXT("lightningStrike");
 }
 bool Migrate(FColdSteelProfile& Profile)
 {
@@ -53,6 +54,7 @@ float UColdSteelStatusModel::MagicCooldownRemaining(FName Skill) const
     if(Skill==TEXT("iceWall"))return IceWallCooldown();
     if(Skill==TEXT("blizzard"))return BlizzardCooldown();
     if(Skill==TEXT("absoluteZero"))return AbsoluteZeroCooldown();
+    if(Skill==TEXT("thunderJudgment"))return ThunderJudgmentCooldown();
     if(Skill==TEXT("holyLight"))return HolyLightCooldown();
     if(Skill==TEXT("iceArmor"))return IceArmorCooldown();
     if(Skill==TEXT("lightningHaste"))return LightningHasteCooldown();
@@ -118,5 +120,7 @@ FName UColdSteelStatusModel::PreparedStaffMagicSkill() const
         return TEXT("iceWall");
     if(const auto* Blizzard=Player->FindComponentByClass<UFPSBlizzardComponent>();Blizzard&&Blizzard->HasPreparedCast())
         return TEXT("blizzard");
+    if(const auto* ThunderJudgment=Player->FindComponentByClass<UFPSThunderJudgmentComponent>();ThunderJudgment&&ThunderJudgment->HasPreparedCast())
+        return TEXT("thunderJudgment");
     return NAME_None;
 }

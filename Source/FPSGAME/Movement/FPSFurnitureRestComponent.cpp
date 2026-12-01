@@ -1,4 +1,5 @@
 #include "FPSFurnitureRestComponent.h"
+#include "../PostProcessShaderGuardSubsystem.h"
 #include "../FPSGAMECharacter.h"
 #include "../FPSGAMEPlayerController.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
@@ -136,7 +137,7 @@ void UFPSFurnitureRestComponent::OutlineLoaded()
 {
     OutlineMaterial=Cast<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Materials/M_Staff_ContainerOutline_V4.M_Staff_ContainerOutline_V4")).ResolveObject());
     if(OutlineMaterial&&Character.IsValid()&&Character->FirstPersonCamera)
-        Character->FirstPersonCamera->AddOrUpdateBlendable(OutlineMaterial,1.f);
+        UFPSPostProcessShaderGuardSubsystem::SetCameraBlendable(GetWorld(),Character->FirstPersonCamera,OutlineMaterial,1.f);
 }
 bool UFPSFurnitureRestComponent::IsResting(const AActor* Actor)
 {const auto* Rest=Actor?Actor->FindComponentByClass<UFPSFurnitureRestComponent>():nullptr;return Rest&&Rest->IsResting();}
@@ -560,6 +561,6 @@ void UFPSFurnitureRestComponent::EndPlay(const EEndPlayReason::Type Reason)
     State.Phase=0;ApplyState();ClearFocus();if(Outline)Outline->DestroyComponent();
     if(OutlineLoad)OutlineLoad->CancelHandle();
     if(OutlineMaterial&&Character.IsValid()&&Character->FirstPersonCamera)
-        Character->FirstPersonCamera->RemoveBlendable(OutlineMaterial);
+        UFPSPostProcessShaderGuardSubsystem::RemoveCameraBlendable(GetWorld(),Character->FirstPersonCamera,OutlineMaterial);
     Super::EndPlay(Reason);
 }

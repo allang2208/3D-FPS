@@ -24,6 +24,10 @@ public:
     bool IsGrounded() const {return Phase==1;}
     bool IsReturning() const {return Phase==2;}
     bool IsCatching() const {return Phase==3;}
+    bool IsJudgmentEmpowered() const {return JudgmentEmpoweredUntil>0.&&Clock()<JudgmentEmpoweredUntil;}
+    const FColdSteelItem& WeaponItem() const {return Weapon;}
+    void EmpowerByJudgment(float ShockwaveRadiusCM,float ShockwaveMultiplier,float ShockwaveToughness,float EmpowerSeconds,
+        float RecallMultiplier,int32 RecallElectrifyStacks,float FreeHeavySeconds);
     float RecallAge() const;
     float CatchAge() const;
     const FString& Instance() const {return Weapon.InstanceId;}
@@ -49,6 +53,12 @@ private:
     UPROPERTY(Replicated) FQuat InitialRotation=FQuat::Identity;
     UPROPERTY(Replicated) float FlightYaw=0.f;
     UPROPERTY(Replicated) FQuat GroundRotation=FQuat::Identity;
+    UPROPERTY(Replicated) double JudgmentEmpoweredUntil=-1.;
+    float JudgmentRecallMultiplier=2.f;
+    int32 JudgmentRecallElectrifyStacks=3;
+    float JudgmentFreeHeavySeconds=3.f;
+    bool bRecallJudgmentEmpowered=false;
+    UPROPERTY(Transient) TObjectPtr<class UPointLightComponent> JudgmentGlow;
     FColdSteelSkillShot DamageShot;
     FColdSteelSkillShot RecallShot;
     TSet<TWeakObjectPtr<AActor>> RecallHits;

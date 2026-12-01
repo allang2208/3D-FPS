@@ -178,15 +178,17 @@ void AColdSteelPlayerState::Tick(float DeltaSeconds)
             if(!Pawn||PendingCastPawn.Get()!=Pawn||(Health&&Health->IsDead())||MissingOrb)
             {const FName Cancelled=PendingCastSkill;const uint32 CastId=PendingIdentifiedCastId;auto* CastPawn=PendingCastPawn.Get();CancelPendingNetworkCast();ClientCastResult(Cancelled,1,5,CastPawn,ProcessedCastSequence,CastId);}
         }
-        if (PendingCastSkill == TEXT("blizzard") || PendingCastSkill == TEXT("fireTornado"))
+        if (PendingCastSkill == TEXT("blizzard") || PendingCastSkill == TEXT("fireTornado") || PendingCastSkill == TEXT("thunderJudgment"))
         {
             const bool bTornado=PendingCastSkill==TEXT("fireTornado");
+            const bool bJudgment=PendingCastSkill==TEXT("thunderJudgment");
             const auto* Health=Pawn?Pawn->FindComponentByClass<UFPSCombatHealthComponent>():nullptr;
             const auto* Hands=Pawn?Pawn->FindComponentByClass<UFPSFireballComponent>():nullptr;
-            const float CastSpeed=bTornado?PendingFireTornadoStats.CastSpeed:PendingBlizzardStats.CastSpeed;
+            const float CastSpeed=bTornado?PendingFireTornadoStats.CastSpeed:(bJudgment?PendingThunderJudgmentStats.CastSpeed:PendingBlizzardStats.CastSpeed);
             const double Lifetime=35.0+(Hands?Hands->RaiseDuration+Hands->ReleaseEntryDuration+Hands->ReleaseDuration:1.55f)/FMath::Max(.1f,CastSpeed);
-            const bool MissingStaff=bTornado&&PendingFireTornadoStats.bRequiresStaff&&ShadowModel&&!ShadowModel->HasEquippedStaff();
-            if(!Pawn||(Health&&Health->IsDead())||MissingStaff||World->GetTimeSeconds()-PendingCastAt>Lifetime)
+            const bool MissingWeapon=(bTornado&&PendingFireTornadoStats.bRequiresStaff&&ShadowModel&&!ShadowModel->HasEquippedStaff())
+                ||(bJudgment&&ShadowModel&&!ShadowModel->HasThunderJudgmentWeapon());
+            if(!Pawn||(Health&&Health->IsDead())||MissingWeapon||World->GetTimeSeconds()-PendingCastAt>Lifetime)
             {
                 const FName Cancelled=PendingCastSkill;
                 if(ShadowModel)ShadowModel->RefundUnreleasedCast(PendingCastPaidMana,Cancelled);

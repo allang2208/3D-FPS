@@ -118,7 +118,7 @@ int32 UMonsterDamageAuditCommandlet::Main(const FString& Params)
                 const auto Blizzard=M->BlizzardStats(Rank);Spell(TEXT("blizzard_tick"),Blizzard,FMath::CeilToFloat(Blizzard.Duration/Blizzard.TickSeconds));
                 auto L=M->LightningStats(Rank),OldL=L;UnknownDamageBalance::Tune(Level,L);Magic(TEXT("lightning"),OldL,L);
                 Add(Row(Id,Level,TEXT("lightning_overload"),OldL.OverloadDamage,L.OverloadDamage,OldL.CriticalDamageBonus,L.CriticalDamageBonus));
-                Spell(TEXT("holyLight"),M->HolyLightStats(Rank));
+                Spell(TEXT("holyLight"),M->HolyLightStats(Rank,false));
                 Add(Row(Id,Level,TEXT("lightningHaste_no_damage"),0,0));Add(Row(Id,Level,TEXT("iceArmor_no_damage"),0,0));
                 for(FName Skill:{FName(TEXT("meteor")),FName(TEXT("flameArmor")),FName(TEXT("dragonBreath"))})
                 {
@@ -130,7 +130,7 @@ int32 UMonsterDamageAuditCommandlet::Main(const FString& Params)
                 for(bool Lance:{false,true})
                 {
                     const FName Skill=Lance?TEXT("thunderLance"):TEXT("stormDomain");
-                    auto C=M->ElectricMagicStats(Skill,Rank),Before=C;UnknownDamageBalance::Tune(Level,C,Lance);
+                    auto C=M->ElectricMagicStats(Skill,Rank,false),Before=C;UnknownDamageBalance::Tune(Level,C,Lance);
                     if(Lance){Before.Hit.Damage*=Before.ChargeBonus*(1+4*Before.StackDamage);C.Hit.Damage*=C.ChargeBonus*(1+4*C.StackDamage);}
                     Magic(Skill.ToString(),Before.Hit,C.Hit,Lance?1:FMath::CeilToFloat(C.Duration/C.StrikeSeconds));
                     Add(Row(Id,Level,Skill.ToString()+TEXT("_overload"),Before.Hit.OverloadDamage,C.Hit.OverloadDamage,Before.Hit.CriticalDamageBonus,C.Hit.CriticalDamageBonus));

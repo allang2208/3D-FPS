@@ -31,6 +31,31 @@ bool UFPSElementalArrowComponent::IsManaDraining() const
     const auto* PS=P->GetPlayerState<AColdSteelPlayerState>();
     return P->HasAuthority()&&bServerPrepared&&PS&&PS->IsBowDrawActive(P);
 }
+bool UFPSElementalArrowComponent::IsTriElementArmed(bool bRemoteFullDraw) const
+{
+    const auto* P=Cast<AFPSGAMECharacter>(GetOwner());
+    const auto* M=Model();
+    if(!P||!M)return false;
+    EArrowElement Elem=EArrowElement::None;
+    float Charge=0.f;
+    if(P->IsLocallyControlled())
+    {
+        const auto* B=Bow();
+        if(!bPrepared||bShotReplyPending||!B||!B->IsDrawing()||B->DrawFraction()<1.f-.01f)return false;
+        Elem=SelectedElement;
+        Charge=B->DrawFraction();
+    }
+    else
+    {
+        const auto* PS=P->GetPlayerState<AColdSteelPlayerState>();
+        if(!P->HasAuthority()||!bServerPrepared||!bRemoteFullDraw||!PS||!PS->IsBowDrawActive(P))return false;
+        Elem=ServerElement;
+        Charge=1.f;
+    }
+    if(!ElementalArrow::IsElement(Elem))return false;
+    TArray<FElementalArrowCast> PreviewCasts;float UnusedScale=1.f;
+    return M->BuildTripleVolleyCasts(M->ElementalArrowStats(Elem),Charge,0.f,PreviewCasts,UnusedScale);
+}
 void UFPSElementalArrowComponent::BeginPlay()
 {
     Super::BeginPlay();if(auto* B=Bow())AddTickPrerequisiteComponent(B);
@@ -254,7 +279,7 @@ void UFPSElementalArrowComponent::TickComponent(float Delta,ELevelTick Type,FAct
         if(bPrepared&&UBowHeldMagicVisual::ShowFirstPerson(Cast<APawn>(GetOwner()))&&Bow()&&Bow()->GetMagicArrowEndpoints(Tail,Tip))
         {
             auto* Part=Bow()->FindPart(TEXT("arrow"));
-            Visual->Update(SelectedElement,Tail,Tip,Delta,false,false,Part?Part->RodVisual(0):nullptr);
+            Visual->Update(SelectedElement,Tail,Tip,Delta,false,false,Part?Part->RodVisual(0):nullptr,IsTriElementArmed(false));
         }
         else Visual->Clear();
     }

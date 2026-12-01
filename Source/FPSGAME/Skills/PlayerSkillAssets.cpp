@@ -12,6 +12,7 @@
 #include "LightningHasteTypes.h"
 #include "FPSBlizzardZone.h"
 #include "FPSAbsoluteZeroNova.h"
+#include "FPSThunderJudgmentZone.h"
 #include "FPSFireTornado.h"
 #include "../UI/ColdSteelInventoryTypes.h"
 #include "../Weapons/ModularSwordVisual.h"
@@ -217,6 +218,11 @@ void PlayerSkillAssets::Gather(FName Skill, const FColdSteelProfile& Profile, TA
     {
         const TCHAR* const* Paths = AFPSAbsoluteZeroNova::AssetPaths();
         for (int32 I = 0; I < AFPSAbsoluteZeroNova::AssetCount; ++I) AddSkillAsset(Out, Paths[I]);
+    }
+    if (Skill == TEXT("thunderJudgment"))
+    {
+        const TCHAR* const* Paths = AFPSThunderJudgmentZone::AssetPaths();
+        for (int32 I = 0; I < AFPSThunderJudgmentZone::AssetCount; ++I) AddSkillAsset(Out, Paths[I]);
     }
     if (Skill == TEXT("fireTornado"))
     {

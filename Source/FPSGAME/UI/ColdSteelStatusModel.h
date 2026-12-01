@@ -209,28 +209,30 @@ public:
     const FColdSteelSkillDefinition& LightningDefinition() const { return LightningSkill; }
     const FColdSteelSkillDefinition& ElectricMagicDefinition(FName Id) const;
     FColdSteelSkillProgress ElectricMagicProgress(FName Id) const;
-    FElectricMagicCast ElectricMagicStats(FName Id,int32 AtLevel=-1) const;
+    FElectricMagicCast ElectricMagicStats(FName Id,int32 AtLevel=-1,bool bApplySpecs=true) const;
     float ElectricMagicCooldown(FName Id) const;
     float ElectricMagicCooldownDuration(FName Id) const;
     bool BeginElectricMagicCast(FName Id,const FElectricMagicCast& Spell);
     bool CommitElectricMagicRelease(FName Id);
+    void ApplyStormDomainReflux(float CooldownSeconds,float ManaAmount);
     void FinishElectricMagicCast(FName Id,const FElectricMagicRewards& Rewards);
     FColdSteelSkillProgress LightningProgress() const;
-    FLightningCast LightningStats(int32 AtLevel=-1,bool bApplyFocus=true) const;
+    FLightningCast LightningStats(int32 AtLevel=-1,bool bApplyFocus=true,bool bApplySpecs=true) const;
     float LightningCooldown() const { return HasNoAbilityCooldown()?0.f:Current.LightningCooldown; }
     float LightningCooldownDuration() const { return Current.LightningCooldownDuration; }
     bool BeginLightningCast(const FLightningCast& Cast);
-    bool ApplyLightningHit(APawn* Shooter,AActor* Target,const FVector& Origin,const FLightningCast& Cast,float Damage,FLightningRewards& Rewards,bool bTrain=true,const FHitResult* DirectHit=nullptr,struct FEclipseBowShot* EclipseShot=nullptr);
+    bool ApplyLightningHit(APawn* Shooter,AActor* Target,const FVector& Origin,const FLightningCast& Cast,float Damage,FLightningRewards& Rewards,bool bTrain=true,const FHitResult* DirectHit=nullptr,struct FEclipseBowShot* EclipseShot=nullptr,float BonusToughness=0.f,bool* bOutKill=nullptr);
+    void ApplyLightningReflux(float CooldownSeconds,float ManaAmount);
     void FinishLightningCast(const FLightningRewards& Rewards,bool bElementalArrow=false);
     const FColdSteelSkillDefinition& HolyLightDefinition() const { return HolyLightSkill; }
     FColdSteelSkillProgress HolyLightProgress() const;
-    FHolyLightCast HolyLightStats(int32 AtLevel=-1) const;
+    FHolyLightCast HolyLightStats(int32 AtLevel=-1,bool bApplySpecs=true) const;
     float HolyLightCooldown() const { return HasNoAbilityCooldown()?0.f:Current.HolyLightCooldown; }
     float HolyLightCooldownDuration() const { return Current.HolyLightCooldownDuration; }
     bool BeginHolyLightCast(const FHolyLightCast& Cast);
-    bool ApplyHolyLightHit(APawn* Shooter,AActor* Target,const FVector& Origin,const FHolyLightCast& Cast,float Damage,FHolyLightRewards& Rewards,bool bTrain=true);
+    bool ApplyHolyLightHit(APawn* Shooter,AActor* Target,const FVector& Origin,const FHolyLightCast& Cast,float Damage,FHolyLightRewards& Rewards,bool bTrain=true,float BonusToughness=0.f,bool* bOutKill=nullptr);
     void FinishHolyLightCast(const FHolyLightRewards& Rewards);
-    bool ApplyHolyLightHealing(AActor* Target,const FHolyLightCast& Cast,FHolyLightRewards& Rewards);
+    bool ApplyHolyLightHealing(AActor* Target,const FHolyLightCast& Cast,FHolyLightRewards& Rewards,APawn* Caster=nullptr);
     FIceSpikeCast IceSpikeStats(int32 AtLevel=-1,bool bApplySpecs=true) const;
     const FColdSteelSkillDefinition& IceWallDefinition() const { return IceWallSkill; }
     FColdSteelSkillProgress IceWallProgress() const;
@@ -254,6 +256,19 @@ public:
     int32 ApplyAbsoluteZeroWallDetonationBlast(APawn* Shooter,const FVector& WallCenter,const FAbsoluteZeroCast& Spell,FAbsoluteZeroRewards& Rewards,int32& OutShatterOrKillCount);
     void ApplyAbsoluteZeroReflux(float CooldownSeconds,float ManaAmount);
     void FinishAbsoluteZeroCast(const FAbsoluteZeroRewards& Rewards);
+    const FColdSteelSkillDefinition& ThunderJudgmentDefinition() const { return ThunderJudgmentSkill; }
+    FColdSteelSkillProgress ThunderJudgmentProgress() const;
+    FThunderJudgmentCast ThunderJudgmentStats(int32 AtLevel=-1,bool bApplySpecs=true) const;
+    float ThunderJudgmentCooldown() const;
+    float ThunderJudgmentCooldownDuration() const;
+    bool HasEquippedThunderHammer() const;
+    bool HasThunderJudgmentWeapon() const;
+    bool BeginThunderJudgmentCast(const FThunderJudgmentCast& Spell);
+    bool CommitThunderJudgmentRelease();
+    bool ApplyThunderJudgmentHit(APawn* Shooter,AActor* Target,const FVector& Origin,const FThunderJudgmentCast& Spell,
+        float RawDamage,float ToughnessDamage,float CritChance,float MagicPen,FThunderJudgmentRewards& Rewards,bool bTrain=true,bool* bOutKill=nullptr);
+    void ApplyThunderJudgmentReflux(float CooldownSeconds,float ManaAmount);
+    void FinishThunderJudgmentCast(const FThunderJudgmentRewards& Rewards);
     const FColdSteelSkillDefinition& FireTornadoDefinition() const { return FireTornadoSkill; }
     FColdSteelSkillProgress FireTornadoProgress() const;
     FFireTornadoCast FireTornadoStats(int32 AtLevel=-1,bool bApplySpecs=true) const;
@@ -270,7 +285,8 @@ public:
     bool CanPrepareIlluminationArrow(FString& Reason) const;
     void StageIlluminationArrowCost(FColdSteelProfile& Profile,const FIlluminationArrowCast& Cast,float StaminaCost=0.f) const;
     void TrainIlluminationArrow(int32 Experience);
-    FElementalArrowCast ElementalArrowStats(EArrowElement Element,int32 AtLevel=-1) const;
+    FElementalArrowCast ElementalArrowStats(EArrowElement Element,int32 AtLevel=-1,bool bApplySpecs=true) const;
+    bool BuildTripleVolleyCasts(const FElementalArrowCast& Primary,float DrawCharge,float ExtraManaRequired,TArray<FElementalArrowCast>& OutCasts,float& OutDamageScale) const;
     void StageElementalArrowTraining(FColdSteelProfile& Profile,int32 Hits,int32 Kills) const;
     float ElementalArrowCooldown(EArrowElement Element) const;
     float ElementalArrowCooldownDuration(EArrowElement Element) const;
@@ -670,17 +686,19 @@ public:
     FString ProfileSlot() const { return SaveSlot; }
     const FColdSteelSkillDefinition& FireMagicDefinition(FName Id) const;
     const FColdSteelSkillDefinition& IceArmorDefinition() const{return IceArmorSkill;}
-    FIceArmorCast IceArmorStats(int32 AtLevel=-1) const;
+    FIceArmorCast IceArmorStats(int32 AtLevel=-1,bool bApplySpecs=true) const;
     float IceArmorCooldown() const{return HasNoAbilityCooldown()?0.f:Current.IceArmorCooldown;}
     float IceArmorCooldownDuration() const{return Current.IceArmorCooldownDuration;}
     bool BeginIceArmorCast(const FIceArmorCast& Spell);
+    void ApplyIceArmorReflux(float CooldownSeconds);
     void FinishIceArmorTraining(int32 Experience);
     const FColdSteelSkillDefinition& LightningHasteDefinition() const{return LightningHasteSkill;}
-    FLightningHasteCast LightningHasteStats(int32 AtLevel=-1) const;
+    FLightningHasteCast LightningHasteStats(int32 AtLevel=-1,bool bApplySpecs=true) const;
     float LightningHasteCooldown() const{return HasNoAbilityCooldown()?0.f:Current.LightningHasteCooldown;}
     float LightningHasteCooldownDuration() const{return Current.LightningHasteCooldownDuration;}
     bool BeginLightningHasteCast(const FLightningHasteCast& Spell);
     void CommitLightningHasteCast(const FLightningHasteCast& Spell);
+    void ApplyLightningHasteReflux(float CooldownSeconds,float ManaAmount,float StaminaAmount);
     void FinishLightningHasteTraining(int32 Experience);
     bool CommitDragonBreathRelease();
     FColdSteelSkillProgress FireMagicProgress(FName Id) const;
@@ -691,6 +709,7 @@ public:
     bool ApplyFireMagicHit(APawn* Shooter,AActor* Target,const FFireMagicCast& Spell,float Damage,FFireMagicRewards& Rewards,float BonusToughness=0.f);
     void ApplyMeteorReflux(int32 HitCount,const FFireMagicCast& Spell);
     void ApplyDragonBreathCooldownRefund(float RefundSeconds);
+    void ApplyFlameArmorReflux(float CooldownSeconds,float ManaAmount);
     void FinishFireMagicCast(FName Id,const FFireMagicRewards& Rewards);
 private:
     TWeakObjectPtr<AActor> NetworkContainerAnchor;
@@ -812,6 +831,7 @@ private:
     FColdSteelSkillDefinition BlizzardSkill;
     FColdSteelSkillDefinition AbsoluteZeroSkill;
     FColdSteelSkillDefinition FireTornadoSkill;
+    FColdSteelSkillDefinition ThunderJudgmentSkill;
     TSet<TWeakObjectPtr<AActor>> KillStaminaVictims;
     struct FStatCacheKey
     {

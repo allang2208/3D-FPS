@@ -6,6 +6,7 @@
 #include "../Weapons/MeleeWeaponStats.h"
 #include "../Monsters/MonsterCombatComponent.h"
 #include "../FPSGAMECharacter.h"
+#include "../Multiplayer/ColdSteelPlayerState.h"
 #include "ColdSteelSpellRewards.h"
 #include "ColdSteelSpellCrafting.h"
 #include "ColdSteelSpellFeedback.h"
@@ -241,7 +242,119 @@ FFireMagicCast UColdSteelStatusModel::FireMagicStats(FName Id,int32 AtLevel,bool
                 C.DragonRampMaxStacks+=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("focusedCore"),TEXT("extraMaxStacks"),4.f)),0,10);
         }
     }
+    else if(bApplySpecs&&Id==TEXT("flameArmor"))
+    {
+        const auto* Spec=ColdSteelSkillTree::FindSpec(TEXT("flameArmor"));
+        auto NodeParam=[Spec](FName NodeId,const TCHAR* Key,float Default)
+        {
+            const auto* N=Spec?Spec->Find(NodeId):nullptr;
+            return N?N->Param(Key,Default):Default;
+        };
+
+        // 1. Enchant line: 炽锋淬火 (weapon damage + weapon burn) & 焰蚀破防 (magic pen + fire vuln + toughness on burning targets)
+        const int32 EdgeRank=SpecRank(TEXT("flameArmor"),TEXT("blazingEdge"));
+        if(EdgeRank>0)
+        {
+            const float WeaponPct=SpecStat(TEXT("flameArmor"),TEXT("weaponDamagePercent"));
+            C.Damage=FMath::FloorToFloat(C.Damage*(1.f+WeaponPct/100.f));
+            C.ArmorWeaponBurnSeconds=FMath::Max(.5f,NodeParam(TEXT("blazingEdge"),TEXT("burnSeconds"),3.f));
+            C.ArmorWeaponBurnMultiplier=EdgeRank>=3?NodeParam(TEXT("blazingEdge"),TEXT("burnMulRank3"),.45f)
+                :EdgeRank==2?NodeParam(TEXT("blazingEdge"),TEXT("burnMulRank2"),.35f)
+                :NodeParam(TEXT("blazingEdge"),TEXT("burnMulRank1"),.25f);
+            C.ArmorWeaponBurnIcd=FMath::Max(.1f,NodeParam(TEXT("blazingEdge"),TEXT("burnIcdSeconds"),.6f));
+        }
+        const int32 SunderRank=SpecRank(TEXT("flameArmor"),TEXT("cinderSunder"));
+        if(SunderRank>0)
+        {
+            const float PenPct=SunderRank>=2?NodeParam(TEXT("cinderSunder"),TEXT("ignoreResistRank2"),32.f)
+                :NodeParam(TEXT("cinderSunder"),TEXT("ignoreResistRank1"),18.f);
+            C.MagicPenetration=FMath::Clamp(C.MagicPenetration+PenPct/100.f,0.f,.95f);
+            const float VulnPct=SunderRank>=2?NodeParam(TEXT("cinderSunder"),TEXT("fireVulnRank2"),18.f)
+                :NodeParam(TEXT("cinderSunder"),TEXT("fireVulnRank1"),10.f);
+            C.ArmorSunderFireVuln=FMath::Clamp(VulnPct/100.f,0.f,1.f);
+            C.ArmorSunderFireVulnSeconds=FMath::Max(.5f,NodeParam(TEXT("cinderSunder"),TEXT("fireVulnSeconds"),4.f));
+            C.ArmorSunderToughness=SunderRank>=2?NodeParam(TEXT("cinderSunder"),TEXT("toughnessRank2"),80.f)
+                :NodeParam(TEXT("cinderSunder"),TEXT("toughnessRank1"),45.f);
+            C.ArmorSunderIcd=FMath::Max(.1f,NodeParam(TEXT("cinderSunder"),TEXT("sunderIcdSeconds"),.8f));
+        }
+
+        // 2. Aura line: 烈焰扩环 (+aura radius & +aura damage) & 余烬压迫 (aura burn/slow + crowd scaling)
+        const int32 RingRank=SpecRank(TEXT("flameArmor"),TEXT("searingRing"));
+        if(RingRank>0)
+        {
+            C.AuraRadius*=1.f+SpecStat(TEXT("flameArmor"),TEXT("auraRadiusPercent"))/100.f;
+            const float AuraDmgPct=RingRank*NodeParam(TEXT("searingRing"),TEXT("auraDamagePercentPerRank"),15.f);
+            C.AuraDamage=FMath::FloorToFloat(C.AuraDamage*(1.f+AuraDmgPct/100.f));
+        }
+        const int32 MireRank=SpecRank(TEXT("flameArmor"),TEXT("emberMire"));
+        if(MireRank>0)
+        {
+            C.ArmorAuraBurnEveryTicks=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("emberMire"),TEXT("burnEveryTicks"),2.f)),1,8);
+            C.AuraBurnStacks=FMath::Max(C.AuraBurnStacks,1);
+            C.AuraBurnSeconds=FMath::Max(.5f,NodeParam(TEXT("emberMire"),TEXT("burnSeconds"),3.f));
+            C.AuraBurnMultiplier=MireRank>=2?NodeParam(TEXT("emberMire"),TEXT("burnMulRank2"),.42f)
+                :NodeParam(TEXT("emberMire"),TEXT("burnMulRank1"),.30f);
+            const float SlowPct=MireRank>=2?NodeParam(TEXT("emberMire"),TEXT("slowRank2"),32.f)
+                :NodeParam(TEXT("emberMire"),TEXT("slowRank1"),20.f);
+            C.ArmorAuraSlowPercent=FMath::Clamp(SlowPct/100.f,0.f,.85f);
+            C.ArmorAuraSlowSeconds=FMath::Max(.3f,NodeParam(TEXT("emberMire"),TEXT("slowSeconds"),1.2f));
+            const float CrowdPct=MireRank>=2?NodeParam(TEXT("emberMire"),TEXT("crowdBonusRank2"),8.f)
+                :NodeParam(TEXT("emberMire"),TEXT("crowdBonusRank1"),5.f);
+            C.ArmorCrowdBonusPerTarget=FMath::Clamp(CrowdPct/100.f,0.f,.25f);
+            C.ArmorCrowdMaxTargets=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("emberMire"),TEXT("crowdMaxTargets"),5.f)),1,12);
+        }
+
+        // 3. Sustain line: 长明薪火 (+duration, -cooldown, -mana) & 火衣护体 (DR, melee retaliate, kill reflux)
+        const int32 LastingRank=SpecRank(TEXT("flameArmor"),TEXT("lastingEmber"));
+        if(LastingRank>0)
+        {
+            C.Duration+=SpecStat(TEXT("flameArmor"),TEXT("durationSeconds"));
+            C.Cooldown=FMath::Max(4.f,C.Cooldown-float(LastingRank)*NodeParam(TEXT("lastingEmber"),TEXT("cooldownReductionPerRank"),4.f));
+        }
+        const int32 WardRank=SpecRank(TEXT("flameArmor"),TEXT("flameWard"));
+        if(WardRank>0)
+        {
+            const float DrPct=WardRank>=2?NodeParam(TEXT("flameWard"),TEXT("damageReductionRank2"),18.f)
+                :NodeParam(TEXT("flameWard"),TEXT("damageReductionRank1"),10.f);
+            C.ArmorDamageReduction=FMath::Clamp(DrPct/100.f,0.f,.60f);
+            const float RetPct=WardRank>=2?NodeParam(TEXT("flameWard"),TEXT("retaliateRatioRank2"),180.f)
+                :NodeParam(TEXT("flameWard"),TEXT("retaliateRatioRank1"),120.f);
+            C.ArmorRetaliateRatio=FMath::Clamp(RetPct/100.f,0.f,4.f);
+            C.ArmorRetaliateIcd=FMath::Max(.2f,NodeParam(TEXT("flameWard"),TEXT("retaliateIcdSeconds"),1.f));
+            C.ArmorKillCooldownRefund=WardRank>=2?NodeParam(TEXT("flameWard"),TEXT("killCooldownRank2"),2.f)
+                :NodeParam(TEXT("flameWard"),TEXT("killCooldownRank1"),1.2f);
+            C.ArmorKillManaRefund=WardRank>=2?NodeParam(TEXT("flameWard"),TEXT("killManaRank2"),10.f)
+                :NodeParam(TEXT("flameWard"),TEXT("killManaRank1"),6.f);
+            C.ArmorKillRefluxMax=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("flameWard"),TEXT("killRefluxMax"),6.f)),0,16);
+        }
+
+        // 4. Capstone core: 焚锋引爆 (weapon hit on >=3 burn detonates 3.2m AoE & extends Flame Armor)
+        if(SpecRank(TEXT("flameArmor"),TEXT("cinderDetonateCore"))>0)
+        {
+            C.bArmorCinderDetonateCore=true;
+            C.ArmorDetonateMinStacks=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("cinderDetonateCore"),TEXT("minBurnStacks"),3.f)),1,10);
+            C.ArmorDetonateConsumeMax=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("cinderDetonateCore"),TEXT("consumeMaxStacks"),3.f)),1,10);
+            C.ArmorDetonateRadiusCM=FMath::Max(100.f,NodeParam(TEXT("cinderDetonateCore"),TEXT("blastRadiusMeters"),3.2f)*100.f);
+            C.ArmorDetonateWeaponRatio=FMath::Clamp(NodeParam(TEXT("cinderDetonateCore"),TEXT("weaponDamagePercent"),140.f)/100.f,.2f,4.f);
+            C.ArmorDetonateMagicPerStack=FMath::Clamp(NodeParam(TEXT("cinderDetonateCore"),TEXT("magicPerStackPercent"),25.f)/100.f,0.f,1.5f);
+            C.ArmorDetonateToughness=FMath::Max(0.f,NodeParam(TEXT("cinderDetonateCore"),TEXT("blastToughness"),180.f));
+            C.ArmorDetonateTargetIcd=FMath::Max(.3f,NodeParam(TEXT("cinderDetonateCore"),TEXT("targetCooldownSeconds"),2.5f));
+            C.ArmorDetonateExtendSeconds=FMath::Max(0.f,NodeParam(TEXT("cinderDetonateCore"),TEXT("extendSeconds"),1.f));
+            C.ArmorDetonateMaxExtendSeconds=FMath::Max(0.f,NodeParam(TEXT("cinderDetonateCore"),TEXT("maxExtendSeconds"),6.f));
+        }
+    }
     C.ManaCost=SpellManaCost(Id,L);
+    if(bApplySpecs&&Id==TEXT("flameArmor"))
+    {
+        const int32 LastingRank=SpecRank(TEXT("flameArmor"),TEXT("lastingEmber"));
+        if(LastingRank>0)
+        {
+            const auto* Spec=ColdSteelSkillTree::FindSpec(TEXT("flameArmor"));
+            const auto* N=Spec?Spec->Find(TEXT("lastingEmber")):nullptr;
+            const float Discount=FMath::Clamp(LastingRank*(N?N->Param(TEXT("manaReductionPercentPerRank"),6.f):6.f)/100.f,0.f,.75f);
+            C.ManaCost=FMath::Max(1.f,FMath::FloorToFloat(C.ManaCost*(1.f-Discount)));
+        }
+    }
     if(bApplySpecs&&Id==TEXT("dragonBreath"))
     {
         const int32 DeepRank=SpecRank(TEXT("dragonBreath"),TEXT("deepBreath"));
@@ -362,6 +475,32 @@ void UColdSteelStatusModel::ApplyDragonBreathCooldownRefund(float RefundSeconds)
         ++CooldownReductionRevisions.FindOrAdd(TEXT("dragonBreath"));
         StageTraining(MoveTemp(P));
     }
+}
+
+void UColdSteelStatusModel::ApplyFlameArmorReflux(float CooldownSeconds,float ManaAmount)
+{
+    if(CooldownSeconds<=0.f&&ManaAmount<=0.f)return;
+    if(CooldownSeconds>0.f&&!HasNoAbilityCooldown())
+    {
+        SyncRuntime();
+        auto P=Snapshot();
+        const float BeforeCd=P.FlameArmorCooldown;
+        if(BeforeCd>0.f)
+        {
+            P.FlameArmorCooldown=FMath::Max(0.f,BeforeCd-CooldownSeconds);
+            if(P.FlameArmorCooldown<BeforeCd)
+            {
+                ++CooldownReductionRevisions.FindOrAdd(TEXT("flameArmor"));
+                StageTraining(MoveTemp(P));
+                if(bNetShadowProfile)
+                    if(auto* Pawn=RuntimePawn())
+                        if(auto* PS=Pawn->GetPlayerState<AColdSteelPlayerState>())PS->MarkGuestProfileDirty();
+            }
+        }
+    }
+    if(ManaAmount>0.f&&!HasInfiniteMana())
+        if(auto* Pawn=RuntimePawn();Pawn&&Pawn->HasAuthority())
+            RestoreMagicCrystalResources(Pawn,0.f,ManaAmount);
 }
 
 void UColdSteelStatusModel::FinishFireMagicCast(FName Id,const FFireMagicRewards& Batch)

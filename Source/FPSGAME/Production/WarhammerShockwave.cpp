@@ -12,6 +12,7 @@
 #include "ThunderHammerCoil.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "../Skills/FPSLightningArc.h"
+#include "../Skills/FPSElectricMagicComponent.h"
 #include "NiagaraSystem.h"
 #include "../FPSGAMECharacter.h"
 #include "../Monsters/MonsterCombatComponent.h"
@@ -167,13 +168,21 @@ void AWarhammerShockwave::ApplyWave(float Radius)
         FWeaponDamageResult Result;
         const bool Eligible=ColdSteelSkills::IsMasteryTrainingTarget(Pawn,Target);
         auto HitShot=Shot;HitShot.ExtraMasteryExperience=Eligible&&MasteryHits==1&&Profile?Profile->MasteryDefinition(Shot.MasteryId).MultiHitExperience:0;
-        if(bThunder)if(const auto* Status=Target->FindComponentByClass<UCombatStatusFormula>())
-            HitShot.DamagePanel=DamageWithElectricMultiplier(Status->ElectricMultiplier());
+        if(bThunder)
+        {
+            if(const auto* Status=Target->FindComponentByClass<UCombatStatusFormula>())
+                HitShot.DamagePanel=DamageWithElectricMultiplier(Status->ElectricMultiplier());
+            if(const auto* Electric=Pawn->FindComponentByClass<UFPSElectricMagicComponent>())
+                HitShot.CriticalChance=FMath::Clamp(HitShot.CriticalChance+Electric->StormResonanceCritChanceBonus(),0.f,100.f);
+        }
         const float Damage=ColdSteelSkills::ApplyHit(Pawn,Hit,HitShot.DamagePanel.Total(),(Point-Origin).GetSafeNormal(),HitShot,&Result);
         if(Eligible&&Result.bKilled&&LeapRewardModel.IsValid())++LeapKills;
         if(Eligible&&(Damage>0.f||Result.bKilled))++MasteryHits;
         if(Damage>0.f||Combat->IsDead())Pawn->NotifyConfirmedWeaponHit(Target,Damage,&Result);
         if(Damage>0.f)WarhammerCombat::ApplyHeavyStun(Target,HeavyStunSeconds);
+        if(bThunder&&Damage>0.f&&!Combat->IsDead())
+            if(auto* Electric=Pawn->FindComponentByClass<UFPSElectricMagicComponent>())
+                Electric->TryTriggerStormResonance(Target);
     }
 }
 void AWarhammerShockwave::Tick(float Delta)

@@ -1,4 +1,5 @@
 #include "FPSElectricMagicComponent.h"
+#include "ColdSteelSkillRules.h"
 #include "../Combat/FPSAttackQuery.h"
 #include "../Monsters/UnknownSpellCombat.h"
 #include "../Production/ThunderHammerRunes.h"
@@ -17,6 +18,7 @@
 #include "../UI/ColdSteelStatusModel.h"
 #include "../Monsters/MonsterCombatComponent.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
+#include "../Combat/CombatControlImmunity.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "../Weapons/RuneSwordComponent.h"
 #include "../Dungeons/WardBreakableGlass.h"
@@ -48,6 +50,7 @@
 #include "Sound/SoundBase.h"
 #include "Net/UnrealNetwork.h"
 #include "NetCastUtils.h"
+#include "../Multiplayer/ColdSteelAuthorityContext.h"
 
 namespace
 {
@@ -169,11 +172,12 @@ void UFPSElectricMagicComponent::UpdateChargeVisual()
     const FVector Right=Camera->GetRightVector(),Up=Camera->GetUpVector();
     const FRotator Facing=FRotationMatrix::MakeFromZX(Fwd,Right).Rotator();
     const float Charge=LanceChargeFraction();
+    const float Overcharge=LanceOverchargeFraction();
     // Enlarged aim-centered arcane aperture: frames the outer viewport (83-91% height) while keeping
     // the central r < 0.60 crosshair corridor 100% glass-clear for crisp aiming.
     const FVector CircleCenter=Camera->GetComponentLocation()+Fwd*66.f;
-    const float CircleScale=FMath::Lerp(.70f,.78f,Charge);
-    if(ChargeFX){ChargeFX->SetWorldLocationAndRotation(Origin,Facing);ChargeFX->SetVariableFloat(TEXT("User.Charge"),Charge);}
+    const float CircleScale=FMath::Lerp(.70f,.78f,Charge)+Overcharge*.08f;
+    if(ChargeFX){ChargeFX->SetWorldLocationAndRotation(Origin,Facing);ChargeFX->SetVariableFloat(TEXT("User.Charge"),Charge+Overcharge*.4f);}
     if(ChargeCircle)
     {
         ChargeCircle->SetWorldLocationAndRotation(CircleCenter,Facing);
@@ -181,26 +185,26 @@ void UFPSElectricMagicComponent::UpdateChargeVisual()
     }
     if(ChargeCircleMaterial)
     {
-        ChargeCircleMaterial->SetScalarParameterValue(TEXT("Charge"),Charge);
+        ChargeCircleMaterial->SetScalarParameterValue(TEXT("Charge"),Charge+Overcharge*.35f);
         ChargeCircleMaterial->SetScalarParameterValue(TEXT("ColorSeed"),ChargeColorSeed);
     }
     // Peripheral gathering particles aligned around the outer aperture ring (leaving center aim clear).
     if(GatherFX)
     {
         GatherFX->SetWorldLocationAndRotation(CircleCenter,FRotationMatrix::MakeFromX(Fwd).Rotator());
-        GatherFX->SetVariableFloat(TEXT("User.Charge"),Charge);
+        GatherFX->SetVariableFloat(TEXT("User.Charge"),Charge+Overcharge*.5f);
     }
     // Secondary receding 3D holographic parallax seal (+16 cm deeper along Fwd, 1.07x angular framing so its
     // r < 0.562 clean aperture stays strictly outside the primary aiming corridor while adding true 3D depth).
     if(ChargeIris)
     {
-        const float IrisRadius=FMath::Lerp(46.5f,52.f,Charge);
+        const float IrisRadius=FMath::Lerp(46.5f,52.f,Charge)+Overcharge*5.f;
         ChargeIris->SetWorldTransform(FTransform(FRotationMatrix::MakeFromZ(-Fwd).ToQuat(),CircleCenter+Fwd*16.f,FVector(IrisRadius)));
         if(ChargeIrisMID)
         {
-            ChargeIrisMID->SetScalarParameterValue(TEXT("Strength"),.22f+.26f*Charge);
+            ChargeIrisMID->SetScalarParameterValue(TEXT("Strength"),.22f+.26f*Charge+.36f*Overcharge);
             ChargeIrisMID->SetScalarParameterValue(TEXT("Clock"),ChargeAge);
-            ChargeIrisMID->SetScalarParameterValue(TEXT("FirePower"),Charge*.65f);
+            ChargeIrisMID->SetScalarParameterValue(TEXT("FirePower"),Charge*.65f+Overcharge*.75f);
             ChargeIrisMID->SetScalarParameterValue(TEXT("ColorSeed"),ChargeColorSeed);
         }
     }
@@ -208,15 +212,227 @@ void UFPSElectricMagicComponent::UpdateChargeVisual()
     const float Now=float(GetWorld()->GetTimeSeconds());
     if(Charge>=.08f&&Now>=NextChargeArc)
     {
-        NextChargeArc=Now+.18f;
+        NextChargeArc=Now+FMath::Lerp(.18f,.09f,Overcharge);
         const float RimR=CircleScale*50.f*.84f;
         const float A1=FMath::FRandRange(0.f,2.f*PI);
         const float A2=A1+(FMath::RandBool()?1.f:-1.f)*FMath::FRandRange(.42f,.82f);
         const FVector From=CircleCenter+(Right*FMath::Cos(A1)+Up*FMath::Sin(A1))*RimR;
         const FVector To=CircleCenter+(Right*FMath::Cos(A2)+Up*FMath::Sin(A2))*RimR;
         FLightningCast Tendril;Tendril.Duration=.09f;Tendril.Fade=.16f;Tendril.Segments=6;Tendril.Jitter=.14f;
-        SpawnArc(From,To,Tendril,false,1.f,.28f,false,14.f);
+        SpawnArc(From,To,Tendril,false,1.f,.28f+Overcharge*.22f,false,14.f+Overcharge*20.f);
     }
+}
+float UFPSElectricMagicComponent::LanceChargeMoveSpeedMultiplier() const
+{
+    if(IsCharging()&&PendingCast.bMobileOverchargeCore)return FMath::Clamp(PendingCast.MobileMoveSpeedScale,.25f,1.f);
+    if(bServerLanceCharging&&bServerLanceMobile)return FMath::Clamp(ServerLanceMoveScale,.25f,1.f);
+    return 1.f;
+}
+float UFPSElectricMagicComponent::LanceChargeDamageTakenMultiplier() const
+{
+    if(IsCharging()&&PendingCast.bMobileOverchargeCore&&PendingCast.ChargeDamageReduction>0.f)
+        return FMath::Clamp(1.f-PendingCast.ChargeDamageReduction,.25f,1.f);
+    if(bServerLanceCharging&&bServerLanceMobile&&ServerLanceDamageReduction>0.f)
+        return FMath::Clamp(1.f-ServerLanceDamageReduction,.25f,1.f);
+    return 1.f;
+}
+float UFPSElectricMagicComponent::StormStrideMoveSpeedMultiplier() const
+{
+    return IsDomainActive()?FMath::Clamp(ActiveDomainMoveScale,1.f,2.f):1.f;
+}
+float UFPSElectricMagicComponent::StormStrideDamageTakenMultiplier() const
+{
+    return (IsDomainActive()&&DomainCast.DomainDamageReduction>0.f)
+        ?FMath::Clamp(1.f-DomainCast.DomainDamageReduction,.25f,1.f):1.f;
+}
+float UFPSElectricMagicComponent::StormResonanceCritChanceBonus() const
+{
+    return (IsDomainActive()&&DomainCast.bConduitResonanceCore)
+        ?FMath::Clamp(DomainCast.ResonanceCritChanceBonus,0.f,100.f):0.f;
+}
+FVector UFPSElectricMagicComponent::DomainOrigin() const
+{
+    if(bDomainActive&&bDomainAnchored)return DomainAnchorLocation;
+    return GetOwner()?GetOwner()->GetActorLocation():FVector::ZeroVector;
+}
+void UFPSElectricMagicComponent::GrantDomainReflux(int32 Count)
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority()||Count<=0||DomainCast.DomainRefluxMaxTriggers<=0)return;
+    const int32 Grant=FMath::Min(Count,FMath::Max(0,DomainCast.DomainRefluxMaxTriggers-DomainRefluxUsed));
+    if(Grant<=0)return;
+    DomainRefluxUsed+=Grant;
+    if(auto* M=DomainRewardModel.Get())
+    {
+        ColdSteelAuthority::FScope Scope(M);
+        M->ApplyStormDomainReflux(DomainCast.DomainRefluxCooldownRefund*float(Grant),DomainCast.DomainRefluxManaRefund*float(Grant));
+    }
+}
+void UFPSElectricMagicComponent::TryTriggerStormResonance(AActor* Target)
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority()||!bDomainActive||bDomainFading||!DomainCast.bConduitResonanceCore||bInResonanceStrike||!Enemy(Target))return;
+    const double Now=DomainClock();
+    if(Now<NextResonanceAt)return;
+    auto* P=Cast<APawn>(GetOwner());auto* M=DomainRewardModel.Get();
+    if(!P||!M)return;
+    NextResonanceAt=Now+FMath::Max(.1f,DomainCast.ResonanceCooldown);
+    TGuardValue<bool> ResonanceGuard(bInResonanceStrike,true);
+    ColdSteelAuthority::FScope Scope(M);
+
+    const FVector Start=DomainStrikeOrigin(Target);
+    const FVector End=UWardBreakableGlass::TargetPoint(Target);
+    FLightningCast ResArc=DomainCast.Hit;
+    ResArc.Duration=.34f;ResArc.Fade=.24f;ResArc.Segments=10;ResArc.Jitter=.085f;
+    SpawnBurst(Start,.40f);
+    SpawnArc(Start,End,ResArc,false,1.f,1.25f,true,78.f);
+    SpawnBurst(End,.85f);
+    MulticastDomainStrikeSound(End);
+
+    const float ResDamage=FMath::FloorToFloat(DomainCast.Hit.Damage*DomainCast.ResonanceDamageRatio);
+    bool bKilled=false;
+    if(M->ApplyLightningHit(P,Target,Start,DomainCast.Hit,ResDamage,DomainRewards.Hit,true,nullptr,nullptr,DomainCast.DomainToughness,&bKilled))
+    {
+        if(bKilled)GrantDomainReflux(1);
+        else
+        {
+            FLightningCast ResStatus=DomainCast.Hit;
+            ResStatus.ElectrifyStacks=DomainCast.ResonanceElectrifyStacks;
+            int32 Overloads=0;
+            ApplyStatus(Target,ResStatus,DomainRewards,&Overloads);
+            GrantDomainReflux(Overloads);
+        }
+    }
+
+    ++ResonanceTriggerCount;
+    if(DomainCast.ResonanceExtendEvery>0&&(ResonanceTriggerCount%DomainCast.ResonanceExtendEvery)==0&&DomainCast.ResonanceExtendSeconds>0.f)
+    {
+        const float RemainingCap=FMath::Max(0.f,DomainCast.ResonanceMaxExtendSeconds-ResonanceExtendedTotal);
+        const float AddSec=FMath::Min(RemainingCap,DomainCast.ResonanceExtendSeconds);
+        if(AddSec>0.f)
+        {
+            ResonanceExtendedTotal+=AddSec;
+            DomainCast.Duration+=AddSec;
+            NetDomain.Cast.Duration=DomainCast.Duration;
+            GetOwner()->ForceNetUpdate();
+        }
+    }
+}
+void UFPSElectricMagicComponent::AnchorActiveDomain()
+{
+    if(!bDomainActive||bDomainFading||!bActiveDomainBeaconCore||bDomainAnchored||!GetOwner())return;
+    if(GetNetMode()==NM_Client)
+    {
+        bDomainAnchored=true;
+        DomainAnchorLocation=GetOwner()->GetActorLocation();
+        ClearCloudArcs();
+        UpdateDomainCloud(0.f,true);
+        SpawnBurst(DomainAnchorLocation,1.2f);
+        if(Assets.IsValidIndex(5)&&Assets[5])UGameplayStatics::PlaySoundAtLocation(this,Cast<USoundBase>(Assets[5]),DomainAnchorLocation,.65f);
+        Feedback(TEXT("stormDomain"),TEXT("信标已锚定"));
+        ServerAnchorStormDomain(DomainCastId);
+        return;
+    }
+    ApplyBeaconAnchorAuthority(DomainCastId);
+}
+void UFPSElectricMagicComponent::ServerAnchorStormDomain_Implementation(uint32 CastId)
+{
+    ApplyBeaconAnchorAuthority(CastId);
+}
+void UFPSElectricMagicComponent::ApplyBeaconAnchorAuthority(uint32 ExpectedCastId)
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority()||!bDomainActive||bDomainFading||!DomainCast.bStormBeaconCore||bDomainAnchored)return;
+    if(ExpectedCastId!=0&&ExpectedCastId!=DomainCastId)return;
+    if(const auto* H=GetOwner()->FindComponentByClass<UFPSCombatHealthComponent>();H&&H->IsDead())return;
+
+    bDomainAnchored=true;
+    DomainAnchorLocation=GetOwner()->GetActorLocation();
+    DomainCast.Duration+=DomainCast.BeaconExtendSeconds;
+    DomainCast.Radius*=1.f+DomainCast.BeaconRadiusBonus;
+    DomainCast.StrikeSeconds=FMath::Max(.18f,DomainCast.StrikeSeconds/FMath::Max(1.f,1.f+DomainCast.BeaconStrikeRateBonus));
+    NextStrike=FMath::Min(NextStrike,DomainAge+DomainCast.StrikeSeconds);
+
+    NetDomain.bAnchored=true;
+    NetDomain.AnchorLocation=DomainAnchorLocation;
+    NetDomain.Cast.Duration=DomainCast.Duration;
+    NetDomain.Cast.Radius=DomainCast.Radius;
+    NetDomain.Cast.StrikeSeconds=DomainCast.StrikeSeconds;
+    GetOwner()->ForceNetUpdate();
+
+    ClearCloudArcs();
+    UpdateDomainCloud(0.f,true);
+    const FVector CloudPos=DomainAnchorLocation+FVector(0,0,CloudTop-CloudThickness*.55f);
+    FLightningCast AnchorArc=DomainCast.Hit;
+    AnchorArc.Duration=.35f;AnchorArc.Fade=.25f;AnchorArc.Segments=10;AnchorArc.Jitter=.07f;
+    SpawnArc(CloudPos,DomainAnchorLocation,AnchorArc,false,1.f,1.35f,true,78.f);
+    SpawnBurst(DomainAnchorLocation,1.35f);
+    MulticastDomainStrikeSound(DomainAnchorLocation);
+    if(const auto* Pawn=Cast<APawn>(GetOwner());Pawn&&Pawn->IsLocallyControlled())
+        Feedback(TEXT("stormDomain"),TEXT("信标已锚定"));
+}
+void UFPSElectricMagicComponent::TriggerBeaconFinale()
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority()||!bDomainAnchored||!DomainCast.bStormBeaconCore||bBeaconFinaleTriggered)return;
+    bBeaconFinaleTriggered=true;
+    auto* P=Cast<APawn>(GetOwner());auto* M=DomainRewardModel.Get();
+    if(!P||!M)return;
+    ColdSteelAuthority::FScope Scope(M);
+
+    const FVector Center=DomainOrigin();
+    const FVector CloudPos=Center+FVector(0,0,CloudTop-CloudThickness*.55f);
+    FLightningCast CoreBolt=DomainCast.Hit;
+    CoreBolt.Duration=.55f;CoreBolt.Fade=.32f;CoreBolt.Segments=12;CoreBolt.Jitter=.065f;
+    SpawnArc(CloudPos,Center,CoreBolt,false,1.f,2.0f,true,95.f);
+    for(int32 I=0;I<6;++I)
+    {
+        const float Ang=float(I)*PI/3.f;
+        const FVector Rim=Center+FVector(FMath::Cos(Ang)*DomainCast.BeaconFinaleRadiusCM*.65f,FMath::Sin(Ang)*DomainCast.BeaconFinaleRadiusCM*.65f,12.f);
+        SpawnArc(CloudPos,Rim,CoreBolt,false,1.f,1.15f,I==0,74.f);
+    }
+    SpawnBurst(Center,2.5f);
+    MulticastDomainStrikeSound(Center);
+    UWardBreakableGlass::BreakInRadius(GetWorld(),Center,DomainCast.BeaconFinaleRadiusCM,P);
+
+    const float FinaleDamage=FMath::FloorToFloat(DomainCast.Hit.Damage*DomainCast.BeaconFinaleDamageRatio);
+    int32 FinaleHits=0;
+    for(auto* Target:Nearby(Center,DomainCast.BeaconFinaleRadiusCM))
+    {
+        if(!Enemy(Target)||!Visible(P,Target,Center+FVector(0,0,40.f)))continue;
+        const FVector End=UWardBreakableGlass::TargetPoint(Target);
+        SpawnBurst(End,.9f);
+        bool bKilled=false;
+        if(M->ApplyLightningHit(P,Target,Center,DomainCast.Hit,FinaleDamage,DomainRewards.Hit,true,nullptr,nullptr,DomainCast.BeaconFinaleToughness,&bKilled))
+        {
+            ++FinaleHits;
+            if(bKilled)GrantDomainReflux(1);
+            else
+            {
+                if(DomainCast.BeaconFinaleStunSeconds>0.f&&!CombatControl::IsImmune(Target))
+                {
+                    if(auto* C=Target->FindComponentByClass<UMonsterCombatComponent>())
+                        C->ReceiveStun(P,DomainCast.BeaconFinaleStunSeconds,0.f);
+                    if(auto* S=UCombatStatusFormula::GetOrAdd(Target);S&&!S->IsImmune())
+                        S->AddStunWithExtension(DomainCast.BeaconFinaleStunSeconds,DomainCast.Hit.StunExtensionSeconds);
+                }
+                int32 Overloads=0;
+                ApplyStatus(Target,DomainCast.Hit,DomainRewards,&Overloads);
+                GrantDomainReflux(Overloads);
+            }
+        }
+    }
+    DomainRewards.bMultiHit|=FinaleHits>=2;
+}
+void UFPSElectricMagicComponent::NetBeginLanceCharge(const FElectricMagicCast& Spell)
+{
+    bServerLanceCharging=true;
+    bServerLanceMobile=Spell.bMobileOverchargeCore;
+    ServerLanceMoveScale=Spell.MobileMoveSpeedScale;
+    ServerLanceDamageReduction=Spell.ChargeDamageReduction;
+}
+void UFPSElectricMagicComponent::NetEndLanceCharge()
+{
+    bServerLanceCharging=false;
+    bServerLanceMobile=false;
+    ServerLanceMoveScale=1.f;
+    ServerLanceDamageReduction=0.f;
 }
 void UFPSElectricMagicComponent::DestroyChargeVisual()
 {
@@ -237,8 +453,24 @@ FString UFPSElectricMagicComponent::StatusText(FName Skill) const
     if(IsHandOccupiedNotice(Skill))return TEXT("左手占用");
     if(MessageSkill==Skill&&GetWorld()->GetTimeSeconds()<MessageUntil)return Message;
     if(QueuedSkill==Skill)return TEXT("等待施法");
-    if(CommittedSkill==Skill)return IsCharging()?(LanceChargeFraction()>=1.f?TEXT("已充能完毕"):FString::Printf(TEXT("充能 %d%%"),FMath::FloorToInt(LanceChargeFraction()*100.f))):TEXT("施法");
-    if(Skill==TEXT("stormDomain")&&bDomainActive)return FString::Printf(TEXT("雷云 %.1f"),FMath::Max(0.f,DomainCast.Duration-DomainAge));
+    if(CommittedSkill==Skill)
+    {
+        if(!IsCharging())return TEXT("施法");
+        const float Over=LanceOverchargeFraction();
+        if(Over>0.f)
+        {
+            const int32 Pct=FMath::RoundToInt((1.f+Over*PendingCast.OverchargeDamageBonus)*100.f);
+            return Over>=1.f?FString::Printf(TEXT("过充完毕 %d%%"),Pct):FString::Printf(TEXT("过充 %d%%"),Pct);
+        }
+        return LanceChargeFraction()>=1.f?TEXT("已充能完毕"):FString::Printf(TEXT("充能 %d%%"),FMath::FloorToInt(LanceChargeFraction()*100.f));
+    }
+    if(Skill==TEXT("stormDomain")&&bDomainActive)
+    {
+        const float Left=FMath::Max(0.f,DomainCast.Duration-DomainAge);
+        if(bDomainAnchored)return FString::Printf(TEXT("信标 %.1f"),Left);
+        if(bActiveDomainBeaconCore)return FString::Printf(TEXT("雷云 %.1f·可锚"),Left);
+        return FString::Printf(TEXT("雷云 %.1f"),Left);
+    }
     const auto* M=Model();return M&&M->ElectricMagicCooldown(Skill)>0?FString::Printf(TEXT("%.1f"),M->ElectricMagicCooldown(Skill)):TEXT("");
 }
 void UFPSElectricMagicComponent::Trigger(FName Skill)
@@ -249,6 +481,11 @@ void UFPSElectricMagicComponent::Trigger(FName Skill)
     if(CommittedSkill==TEXT("thunderLance")&&Skill==CommittedSkill){ReleaseLance();return;}
     if(!CommittedSkill.IsNone())return;
     if(const auto* H=P->FindComponentByClass<UFPSCombatHealthComponent>();H&&H->IsDead())return;
+    if(Skill==TEXT("stormDomain")&&bDomainActive&&!bDomainFading&&bActiveDomainBeaconCore&&!bDomainAnchored)
+    {
+        AnchorActiveDomain();
+        return;
+    }
     if(M->ElectricMagicDefinition(Skill).ElectricMagic.bRequiresStaff&&!M->HasEquippedStaff())
     {QueuedSkill=NAME_None;Feedback(Skill,TEXT("需要法杖"));return;}
     if(const auto* H=Hands();H&&H->HasOtherPreparedSpell(this))
@@ -279,7 +516,11 @@ void UFPSElectricMagicComponent::ServiceQueue()
     H->RecordGesturePayment(Before,M->Snapshot().Mana,true);
     CommittedSkill=QueuedSkill;QueuedSkill=NAME_None;PendingCast=C;bChargeAtContact=false;ChargeAge=0;
     if(auto* S=P->FindComponentByClass<UCombatStatusFormula>())S->ConsumeChainSpell();
-    if(IsCharging())P->StopMovementForMeleeSkill();
+    if(IsCharging())
+    {
+        if(!PendingCast.bMobileOverchargeCore)P->StopMovementForMeleeSkill();
+        else P->ExitSprintForWeapon();
+    }
     // 联机客人：凝聚扣账上报；雷云域/雷枪结算由服务端在释放相位执行。
     if(GetWorld()->GetNetMode()==NM_Client)
     {
@@ -358,7 +599,7 @@ void UFPSElectricMagicComponent::ConfigureVolumeCloud(UNiagaraComponent* FX,floa
     const float RX=FMath::Clamp(BaseVisualRadius,180.f,340.f);
     const float RY=RX*.83f;
     const FVector Domain(RX*2.50f,RY*2.50f,190.f);
-    const FVector Base=GetOwner()?GetOwner()->GetActorLocation():FVector::ZeroVector;
+    const FVector Base=DomainOrigin();
     const auto* Capsule=GetOwner()?GetOwner()->FindComponentByClass<UCapsuleComponent>():nullptr;
     const float Head=Capsule?Capsule->GetScaledCapsuleHalfHeight():96.f;
     const float CenterZ=Head+24.f+48.f;
@@ -488,7 +729,7 @@ void UFPSElectricMagicComponent::SpawnDomainFX()
     CloudTop=220.f;CloudThickness=96.f;CloudRadiusX=BaseVisualRadius;CloudRadiusY=BaseVisualRadius*.83f;NextCloudArc=DomainVisualAge;
     CloudCeilingZ=TNumericLimits<double>::Max();
     CloudFlashPulse[0]=CloudFlashPulse[1]=0.f;
-    const FVector Base=GetOwner()->GetActorLocation();
+    const FVector Base=DomainOrigin();
     CloudFlashPos[0]=CloudFlashPos[1]=Base+FVector(0,0,CloudTop-CloudThickness*.5f);
 
     const bool bUseVol=IsVolumeCloudReady();
@@ -527,7 +768,7 @@ void UFPSElectricMagicComponent::SpawnDomainFX()
 }
 void UFPSElectricMagicComponent::UpdateDomainCloud(float Delta,bool bForce)
 {
-    const FVector Base=GetOwner()->GetActorLocation();
+    const FVector Base=DomainOrigin();
     const auto* Capsule=GetOwner()->FindComponentByClass<UCapsuleComponent>();
     const float Head=Capsule?Capsule->GetScaledCapsuleHalfHeight():96.f;
     constexpr float HeadGap=24.f,MaxThickness=96.f;
@@ -617,8 +858,9 @@ void UFPSElectricMagicComponent::UpdateDomainCloudArcs()
     if(GetNetMode()==NM_DedicatedServer||!CloudFX||DomainVisualAge<NextCloudArc)return;
     auto* ArcSystem=Assets.IsValidIndex(16)&&Assets[16]?Cast<UNiagaraSystem>(Assets[16]):
         (Assets.IsValidIndex(1)?Cast<UNiagaraSystem>(Assets[1]):nullptr);
-    USceneComponent* Anchor=GetOwner()?GetOwner()->GetRootComponent():nullptr;
+    USceneComponent* Anchor=bDomainAnchored?static_cast<USceneComponent*>(CloudFX.Get()):(GetOwner()?GetOwner()->GetRootComponent():nullptr);
     if(!ArcSystem||!Anchor)return;
+    const FVector Origin=DomainOrigin();
     NextCloudArc=DomainVisualAge+FMath::FRandRange(.055f,.115f);
     CloudArcs.RemoveAll([](const auto& A){return !A.IsValid();});
     constexpr int32 MaxCloudArcs=16;
@@ -637,7 +879,7 @@ void UFPSElectricMagicComponent::UpdateDomainCloudArcs()
     auto SpawnCloudBolt=[&](const FVector& Start,const FVector& End,float Hold,float Fade,int32 Segments,float Jitter,float Width,float Brightness,bool bDetail,float DownBow)
     {
         if(CloudArcs.Num()>=MaxCloudArcs||FVector::DistSquared(Start,End)<FMath::Square(28.f))return;
-        const FTransform SpawnXform(GetOwner()->GetActorLocation());
+        const FTransform SpawnXform(Origin);
         if(auto* Arc=GetWorld()->SpawnActorDeferred<AFPSLightningArc>(AFPSLightningArc::StaticClass(),SpawnXform,GetOwner(),Cast<APawn>(GetOwner()),ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
         {
             Arc->SetReplicates(false);
@@ -656,7 +898,7 @@ void UFPSElectricMagicComponent::UpdateDomainCloudArcs()
     const float MainHold=FMath::FRandRange(.08f,.15f),MainFade=FMath::FRandRange(.11f,.18f);
     SpawnCloudBolt(P0,P1,MainHold,MainFade,FMath::RandRange(9,13),FMath::FRandRange(.14f,.19f),
         FMath::FRandRange(.48f,.80f),FMath::FRandRange(44.f,64.f),true,bRim?0.f:Band*.08f);
-    PulseCloudFlash(GetOwner()->GetActorLocation()+(P0+P1)*.5f,1.f);
+    PulseCloudFlash(Origin+(P0+P1)*.5f,1.f);
     // 2. Branching fork sprouting from an interior point of the primary bolt (70% chance).
     if(CloudArcs.Num()<MaxCloudArcs&&FMath::FRand()<.70f)
     {
@@ -681,13 +923,14 @@ void UFPSElectricMagicComponent::UpdateDomainCloudArcs()
         const FVector Q1=SamplePoint(.36f,.86f,.08f,.54f,B0+BSweep);
         SpawnCloudBolt(Q0,Q1,FMath::FRandRange(.07f,.12f),FMath::FRandRange(.10f,.15f),
             FMath::RandRange(8,11),.16f,FMath::FRandRange(.36f,.62f),FMath::FRandRange(38.f,56.f),true,Band*.05f);
-        PulseCloudFlash(GetOwner()->GetActorLocation()+(Q0+Q1)*.5f,.85f);
+        PulseCloudFlash(Origin+(Q0+Q1)*.5f,.85f);
     }
 }
 FVector UFPSElectricMagicComponent::DomainStrikeOrigin(AActor* Target) const
 {
     const FVector End=UWardBreakableGlass::TargetPoint(Target);
-    const FVector Cloud=GetOwner()->GetActorLocation()+FVector(0,0,CloudTop-CloudThickness*.55f);
+    const FVector Base=DomainOrigin();
+    const FVector Cloud=Base+FVector(0,0,CloudTop-CloudThickness*.55f);
     FCollisionQueryParams Q(SCENE_QUERY_STAT(StormStrikeClearance),false,GetOwner());Q.AddIgnoredActor(Target);
     const FCollisionShape Clearance=FCollisionShape::MakeSphere(8.f);
     FHitResult Block;
@@ -698,7 +941,7 @@ FVector UFPSElectricMagicComponent::DomainStrikeOrigin(AActor* Target) const
     if(!RangedAttackQuery::SweepSingle(GetWorld(), GetOwner(), Block,End,Above,FQuat::Identity,ECC_Visibility,Clearance,Q))return Above;
     if(!Block.bStartPenetrating&&Block.Distance>20.f)return Block.Location-FVector(0,0,10.f);
     // Virtually no headroom: use the same body-height route used to select this target.
-    return GetOwner()->GetActorLocation();
+    return Base;
 }
 void UFPSElectricMagicComponent::SpawnArc(const FVector& Start,const FVector& End,const FLightningCast& Spell,bool bBeam,float ChargeRatio,float Width,bool bContactLight,float Brightness)
 {
@@ -706,7 +949,7 @@ void UFPSElectricMagicComponent::SpawnArc(const FVector& Start,const FVector& En
     FActorSpawnParameters P;P.Owner=GetOwner();P.Instigator=Cast<APawn>(GetOwner());P.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
     if(auto* A=GetWorld()->SpawnActor<AFPSLightningArc>(Start,FRotator::ZeroRotator,P))
     {
-        if(bBeam)A->InitializeColumn(Cast<UStaticMesh>(Assets[9]),Cast<UStaticMesh>(Assets[10]),Cast<UMaterialInterface>(Assets[2]),Cast<UMaterialInterface>(Assets[11]),Start,End,Spell,ChargeRatio);
+        if(bBeam)A->InitializeColumn(Cast<UStaticMesh>(Assets[9]),Cast<UStaticMesh>(Assets[10]),Cast<UMaterialInterface>(Assets[2]),Cast<UMaterialInterface>(Assets[11]),Start,End,Spell,ChargeRatio,Width);
         else A->InitializeArc(Cast<UNiagaraSystem>(Assets[1]),Start,End,Spell,Width,bContactLight,Brightness);
         Arcs.Add(A);
     }
@@ -737,14 +980,21 @@ void UFPSElectricMagicComponent::MuzzleFlashFX(const FVector& Start,const FVecto
     if(Assets.IsValidIndex(15))SpawnBurst(Start,1.15f*Visual,FRotationMatrix::MakeFromX(Dir).Rotator(),Assets[15]);
     else SpawnBurst(Start,1.2f*Visual);
 }
-void UFPSElectricMagicComponent::Overload(AActor* Origin,const FLightningCast& Spell,FElectricMagicRewards& Rewards)
+void UFPSElectricMagicComponent::Overload(AActor* Origin,const FLightningCast& Spell,FElectricMagicRewards& Rewards,int32* OutOverloads)
 {
     auto* P=Cast<APawn>(GetOwner());
-    auto* M=&Rewards==&DomainRewards?DomainRewardModel.Get():NetCast::AuthorityModel(P,GetWorld()?GetWorld()->GetGameInstance():nullptr);
+    const bool bIsDomain=&Rewards==&DomainRewards;
+    auto* M=bIsDomain?DomainRewardModel.Get():NetCast::AuthorityModel(P,GetWorld()?GetWorld()->GetGameInstance():nullptr);
     if(!M||!P)return;
+    if(OutOverloads)++(*OutOverloads);
     // The overloaded victim is stunned; the discharge damages nearby enemies.
     if(auto* S=UCombatStatusFormula::GetOrAdd(Origin);!S->IsImmune())
-    {S->AddStun(Spell.OverloadStun);if(auto* C=Origin->FindComponentByClass<UMonsterCombatComponent>())C->ReceiveStun(P,Spell.OverloadStun,0);}
+    {
+        S->AddStun(Spell.OverloadStun);
+        if(auto* C=Origin->FindComponentByClass<UMonsterCombatComponent>())C->ReceiveStun(P,Spell.OverloadStun,0);
+        if(bIsDomain&&DomainCast.DomainOverloadShredRatio>0.f&&DomainCast.DomainOverloadShredSeconds>0.f)
+            S->AddMagicResistanceShred(DomainCast.DomainOverloadShredRatio,DomainCast.DomainOverloadShredSeconds);
+    }
     SpawnBurst(UWardBreakableGlass::TargetPoint(Origin),.8f);
     UGameplayStatics::PlaySoundAtLocation(this,Cast<USoundBase>(Assets[5]),Origin->GetActorLocation(),.4f);
     if(Spell.OverloadDamage>0)UWardBreakableGlass::BreakInRadius(GetWorld(),Origin->GetActorLocation(),Spell.OverloadRange,P);
@@ -752,50 +1002,101 @@ void UFPSElectricMagicComponent::Overload(AActor* Origin,const FLightningCast& S
         if(Target!=Origin&&Visible(Origin,Target,UWardBreakableGlass::TargetPoint(Origin)))
         {
             SpawnArc(UWardBreakableGlass::TargetPoint(Origin),UWardBreakableGlass::TargetPoint(Target),Spell);
-            M->ApplyLightningHit(P,Target,Origin->GetActorLocation(),Spell,Spell.OverloadDamage,Rewards.Hit,false);
+            bool bSplashKilled=false;
+            if(M->ApplyLightningHit(P,Target,Origin->GetActorLocation(),Spell,Spell.OverloadDamage,Rewards.Hit,false,nullptr,nullptr,0.f,&bSplashKilled))
+            {
+                if(bIsDomain&&bSplashKilled)GrantDomainReflux(1);
+                if(bIsDomain&&!bSplashKilled&&DomainCast.DomainOverloadShredRatio>0.f&&DomainCast.DomainOverloadShredSeconds>0.f)
+                    if(auto* TS=UCombatStatusFormula::GetOrAdd(Target);TS&&!TS->IsImmune())
+                        TS->AddMagicResistanceShred(DomainCast.DomainOverloadShredRatio,DomainCast.DomainOverloadShredSeconds);
+            }
         }
 }
-void UFPSElectricMagicComponent::ApplyStatus(AActor* Target,const FLightningCast& Spell,FElectricMagicRewards& Rewards)
+void UFPSElectricMagicComponent::ApplyStatus(AActor* Target,const FLightningCast& Spell,FElectricMagicRewards& Rewards,int32* OutOverloads)
 {
     auto* C=Target->FindComponentByClass<UMonsterCombatComponent>();if((!C||C->IsDead())&&!UnknownSpell::IsTarget(GetOwner(),Target))return;
     auto* S=UCombatStatusFormula::GetOrAdd(Target);if(S->IsImmune())return;
     // Native stun and bell extension are shared by all electric damage hits.
-    if(S->AddElectrified(ThunderHammerRunes::Stacks(Spell,Spell.ElectrifyStacks),Spell.ElectrifyDuration,Spell.OverloadStacks,Spell.ElectricBonusPerStack,Spell.OverloadRetainedStacks))Overload(Target,Spell,Rewards);
+    if(S->AddElectrified(ThunderHammerRunes::Stacks(Spell,Spell.ElectrifyStacks),Spell.ElectrifyDuration,Spell.OverloadStacks,Spell.ElectricBonusPerStack,Spell.OverloadRetainedStacks))Overload(Target,Spell,Rewards,OutOverloads);
 }
 void UFPSElectricMagicComponent::Strike()
 {
     // 权威端结算；客户端 bDomainActive 仅驱动云层与倒计时——电弧经复制到达。
     if(!GetOwner()->HasAuthority())return;
     auto* P=Cast<APawn>(GetOwner());auto* M=DomainRewardModel.Get();if(!M||!P)return;
-    TArray<AActor*> Chain;AActor* Cursor=nullptr;
-    for(int32 I=0;I<DomainCast.Hit.Count;++I)
+    const FVector Origin=DomainOrigin();
+    TArray<AActor*> Candidates=Nearby(Origin,DomainCast.Radius);
+    Candidates.RemoveAll([&](AActor* T){return !Enemy(T)||!Visible(P,T,Origin);});
+    Candidates.Sort([&](const AActor& A,const AActor& B)
+    {return FVector::DistSquared(Origin,A.GetActorLocation())<FVector::DistSquared(Origin,B.GetActorLocation());});
+    if(Candidates.IsEmpty())return;
+
+    const int32 BoltCount=1+FMath::Clamp(DomainCast.DomainExtraBolts,0,4);
+    TSet<AActor*> UsedPrimaries;
+    int32 Hits=0;
+    FVector LastSoundPoint=Origin;
+
+    for(int32 Bolt=0;Bolt<BoltCount;++Bolt)
     {
-        const FVector Center=Cursor?Cursor->GetActorLocation():P->GetActorLocation();const float Radius=Cursor?DomainCast.Hit.ChainRange:DomainCast.Radius;
-        AActor* Best=nullptr;double BestDistance=Radius*Radius;
-        for(auto* T:Nearby(Center,Radius))
+        AActor* Primary=nullptr;
+        for(auto* Cand:Candidates)if(!UsedPrimaries.Contains(Cand)&&Enemy(Cand)){Primary=Cand;break;}
+        if(!Primary)break;
+        UsedPrimaries.Add(Primary);
+
+        TArray<AActor*> Chain;
+        Chain.Add(Primary);
+        AActor* Cursor=Primary;
+        for(int32 I=1;I<DomainCast.Hit.Count;++I)
         {
-            const double D=FVector::DistSquared(Center,T->GetActorLocation());
-            if(!Chain.Contains(T)&&D<=BestDistance&&Visible(Cursor?Cursor:P,T,Cursor?UWardBreakableGlass::TargetPoint(Cursor):P->GetActorLocation())){Best=T;BestDistance=D;}
+            const FVector Center=Cursor->GetActorLocation();
+            const float Radius=DomainCast.Hit.ChainRange;
+            AActor* Best=nullptr;double BestDistance=Radius*Radius;
+            for(auto* T:Nearby(Center,Radius))
+            {
+                const double D=FVector::DistSquared(Center,T->GetActorLocation());
+                if(!Chain.Contains(T)&&D<=BestDistance&&Visible(Cursor,T,UWardBreakableGlass::TargetPoint(Cursor))){Best=T;BestDistance=D;}
+            }
+            if(!Best)break;
+            Chain.Add(Best);Cursor=Best;
         }
-        if(!Best)break;Chain.Add(Best);Cursor=Best;
-    }
-    FVector Start=Chain.IsEmpty()?P->GetActorLocation():DomainStrikeOrigin(Chain[0]);int32 Hits=0;
-    for(int32 I=0;I<Chain.Num();++I)
-    {
-        auto* Target=Chain[I];if(!Enemy(Target))continue;const auto End=UWardBreakableGlass::TargetPoint(Target);
-        if(I==0)SpawnBurst(Start,.32f);
-        SpawnArc(Start,End,DomainCast.Hit);SpawnBurst(End,.6f);
-        if(M->ApplyLightningHit(P,Target,Start,DomainCast.Hit,FMath::FloorToFloat(DomainCast.Hit.Damage*FMath::Pow(1-DomainCast.Hit.ChainDecay,I)),DomainRewards.Hit))
-        {++Hits;ApplyStatus(Target,DomainCast.Hit,DomainRewards);}Start=End;
+
+        const float BoltScale=Bolt==0?1.f:DomainCast.DomainSubBoltDamageRatio;
+        const float PrimaryToughness=Bolt==0?DomainCast.DomainToughness:0.f;
+        FVector Start=DomainStrikeOrigin(Chain[0]);
+        for(int32 I=0;I<Chain.Num();++I)
+        {
+            auto* Target=Chain[I];if(!Enemy(Target))continue;
+            const auto End=UWardBreakableGlass::TargetPoint(Target);
+            if(I==0)SpawnBurst(Start,Bolt==0?.32f:.24f);
+            SpawnArc(Start,End,DomainCast.Hit,false,1.f,Bolt==0?1.f:.82f);
+            SpawnBurst(End,Bolt==0?.6f:.48f);
+            const float Dmg=FMath::FloorToFloat(DomainCast.Hit.Damage*BoltScale*FMath::Pow(1.f-DomainCast.Hit.ChainDecay,I));
+            bool bKilled=false;
+            if(M->ApplyLightningHit(P,Target,Start,DomainCast.Hit,Dmg,DomainRewards.Hit,true,nullptr,nullptr,I==0?PrimaryToughness:0.f,&bKilled))
+            {
+                ++Hits;LastSoundPoint=End;
+                if(bKilled)GrantDomainReflux(1);
+                else
+                {
+                    int32 Overloads=0;
+                    ApplyStatus(Target,DomainCast.Hit,DomainRewards,&Overloads);
+                    GrantDomainReflux(Overloads);
+                }
+            }
+            Start=End;
+        }
     }
     DomainRewards.bMultiHit|=Hits>=2;
-    if(Hits>0)MulticastDomainStrikeSound(Start);
+    if(Hits>0)MulticastDomainStrikeSound(LastSoundPoint);
 }
 void UFPSElectricMagicComponent::FireLance()
 {
     auto* P=Cast<AFPSGAMECharacter>(GetOwner());auto* M=Model();const auto* Camera=GetOwner()->FindComponentByClass<UCameraComponent>();
     if(!P||!M||!Camera||!M->CommitElectricMagicRelease(TEXT("thunderLance"))){CancelPending();return;}
-    const auto Spell=PendingCast;const float Ratio=FMath::Clamp(ChargeAge/Spell.MaxCharge,.2f,1.f);
+    const auto Spell=PendingCast;
+    const float Ratio=FMath::Clamp(ChargeAge/FMath::Max(.01f,Spell.MaxCharge),.2f,1.f);
+    const float Overcharge=(Spell.bMobileOverchargeCore&&Spell.OverchargeSeconds>0.f)
+        ?FMath::Clamp((ChargeAge-Spell.MaxCharge)/Spell.OverchargeSeconds,0.f,1.f):0.f;
     // Uniform disk sampling matches the actual projected crosshair boundary.
     const float Radius=FMath::Sqrt(FMath::FRand())*LanceSpreadTangent(),Angle=FMath::FRand()*2.f*PI;
     const FVector Eye=Camera->GetComponentLocation(),Dir=(Camera->GetForwardVector()+Camera->GetRightVector()*Radius*FMath::Cos(Angle)
@@ -807,28 +1108,93 @@ void UFPSElectricMagicComponent::FireLance()
         M->FinishElectricMagicCast(TEXT("thunderLance"),FElectricMagicRewards());
         // Local release crack — the server-side discharge sound does not reach clients.
         if(Assets.IsValidIndex(14)&&Assets[14])UGameplayStatics::PlaySoundAtLocation(this,Cast<USoundBase>(Assets[14]),CastOrigin(),1.f);
-        MuzzleFlashFX(CastOrigin(),Dir,FMath::Lerp(.55f,1.f,Ratio));
+        MuzzleFlashFX(CastOrigin(),Dir,FMath::Lerp(.55f,1.f,Ratio)*(1.f+Overcharge*.35f));
         bNetPaid=false;
         DestroyChargeVisual();if(Hands()){Hands()->TakeGesturePayment();Hands()->CancelSpellGesture(this);}
         CommittedSkill=NAME_None;bChargeAtContact=false;ChargeAge=0;
         if(auto* S=UCombatStatusFormula::GetOrAdd(P))if(Spell.Hit.CastHasteStacks>0)S->AddHaste(Spell.Hit.CastHasteStacks,Spell.Hit.CastHasteDuration);
         return;
     }
-    FireLanceBody(P,M,Eye,Dir,Ratio,Spell);
+    FireLanceBody(P,M,Eye,Dir,Ratio,Overcharge,Spell);
     DestroyChargeVisual();if(Hands()){Hands()->TakeGesturePayment();Hands()->CancelSpellGesture(this);}
     CommittedSkill=NAME_None;bChargeAtContact=false;ChargeAge=0;
 }
 // 雷枪命中结算主体——本地/服务端共用；表现特效（柱/侧弧/爆点）经 AFPSLightningArc 复制到各端。
-void UFPSElectricMagicComponent::FireLanceBody(APawn* P,UColdSteelStatusModel* M,const FVector& Eye,const FVector& Dir,float Ratio,const FElectricMagicCast& Spell)
+void UFPSElectricMagicComponent::FireLanceBody(APawn* P,UColdSteelStatusModel* M,const FVector& Eye,const FVector& Dir,float Ratio,float Overcharge,const FElectricMagicCast& Spell)
 {
-    const float Visual=FMath::Lerp(.55f,1.f,Ratio);
+    const bool bOvercharged=Spell.bMobileOverchargeCore&&Overcharge>0.f;
+    const float OverchargeMul=1.f+Overcharge*Spell.OverchargeDamageBonus;
+    const float Visual=FMath::Lerp(.55f,1.f,Ratio)*(bOvercharged?FMath::Lerp(1.1f,1.45f,Overcharge):1.f);
+    const float BeamWidthScale=FMath::Max(.5f,Spell.BeamVisualWidthScale)*(bOvercharged?FMath::Lerp(1.15f,Spell.OverchargeBeamWidthScale,Overcharge):1.f);
     const FVector Start=CastOrigin();
-    const auto Targets=Nearby(Eye+Dir*Spell.Hit.Range*.5f,Spell.Hit.Range*.5f+Spell.HalfWidth+120);
+    const auto Targets=Nearby(Eye+Dir*Spell.Hit.Range*.5f,Spell.Hit.Range*.5f+Spell.HalfWidth+140.f);
     FFPSAttackQuery Walls(SCENE_QUERY_STAT(ThunderLanceWalls),true,P);for(auto* T:Targets)Walls.AddIgnoredActor(T);
-    FHitResult EndHit;const bool Blocked=MagicOcclusion::TraceBlocker(GetWorld(),Eye,Eye+Dir*Spell.Hit.Range,Walls,EndHit,P);
-    const FVector End=Blocked?EndHit.ImpactPoint:Eye+Dir*Spell.Hit.Range;
+
+    // Trace beam segments: when Overcharged, punch cleanly through up to 2.0 m of cover / thin walls / IceWalls.
+    TArray<TPair<float,FVector>> Segments;
+    Segments.Emplace(0.f,Eye);
+    FHitResult EndHit;
+    bool Blocked=false;
+    FVector CurStart=Eye;
+    FVector End=Eye+Dir*Spell.Hit.Range;
+    float RemainingPierceCM=bOvercharged?Spell.OverchargeWallPierceCM:0.f;
+    const FCollisionShape PierceProbe=FCollisionShape::MakeSphere(2.f);
+    for(int32 Step=0;Step<3;++Step)
+    {
+        FHitResult Hit;
+        if(!MagicOcclusion::TraceBlocker(GetWorld(),CurStart,Eye+Dir*Spell.Hit.Range,Walls,Hit,P))
+        {
+            Blocked=false;
+            End=Eye+Dir*Spell.Hit.Range;
+            break;
+        }
+        EndHit=Hit;
+        End=Hit.ImpactPoint;
+        Blocked=true;
+        if(!bOvercharged)break;
+        if(auto* Pane=Cast<UWardBreakableGlass>(Hit.GetComponent()))
+        {
+            Pane->BreakAt(Hit.ImpactPoint,Dir);
+            SpawnBurst(Hit.ImpactPoint,.85f,Dir.Rotation());
+            CurStart=Hit.ImpactPoint+Dir*6.f;
+            if(FVector::DotProduct(CurStart-Eye,Dir)>=Spell.Hit.Range-10.f)break;
+            continue;
+        }
+        if(RemainingPierceCM<=8.f)break;
+        bool bFoundExit=false;
+        FVector ExitPoint=FVector::ZeroVector;
+        float UsedDepth=0.f;
+        for(float Depth=12.f;Depth<=RemainingPierceCM;Depth+=8.f)
+        {
+            const FVector Probe=Hit.ImpactPoint+Dir*Depth;
+            if(FVector::DotProduct(Probe-Eye,Dir)>=Spell.Hit.Range-8.f)break;
+            if(!GetWorld()->OverlapBlockingTestByChannel(Probe,FQuat::Identity,ECC_Visibility,PierceProbe,Walls))
+            {
+                bFoundExit=true;
+                ExitPoint=Probe;
+                UsedDepth=Depth;
+                break;
+            }
+        }
+        if(!bFoundExit)break;
+        if(Cast<AFPSIceWall>(Hit.GetActor()))
+            UGameplayStatics::ApplyPointDamage(Hit.GetActor(),Spell.Hit.Damage*Ratio*Spell.ChargeBonus*OverchargeMul,Dir,Hit,P->GetController(),P,ULightningDamage::StaticClass());
+        SpawnBurst(Hit.ImpactPoint,.95f,(-Dir).Rotation());
+        SpawnBurst(ExitPoint,1.15f,Dir.Rotation());
+        RemainingPierceCM-=UsedDepth;
+        CurStart=ExitPoint;
+        Segments.Emplace(FVector::DotProduct(ExitPoint-Eye,Dir),ExitPoint);
+        Blocked=false;
+    }
+
     const float Reach=FVector::DotProduct(End-Eye,Dir);
-    SpawnArc(Start,End,Spell.Hit,true,Ratio);MuzzleFlashFX(Start,Dir,Visual);FElectricMagicRewards Rewards;
+    SpawnArc(Start,End,Spell.Hit,true,Ratio,BeamWidthScale);MuzzleFlashFX(Start,Dir,Visual);FElectricMagicRewards Rewards;
+    int32 RefluxTriggers=0;
+    auto AddReflux=[&](int32 Count)
+    {
+        if(Count<=0||Spell.RefluxMaxTriggers<=0)return;
+        RefluxTriggers=FMath::Min(Spell.RefluxMaxTriggers,RefluxTriggers+Count);
+    };
     // Radial lightning fan in the plane perpendicular to the launch axis —
     // the same real-arc language as the beam coils, not sprite shrapnel.
     {
@@ -838,54 +1204,121 @@ void UFPSElectricMagicComponent::FireLanceBody(APawn* P,UColdSteelStatusModel* M
         {
             const float A=float(I)*1.0472f+FMath::FRandRange(-.35f,.35f);
             const FVector Out=(T1*FMath::Cos(A)+T2*FMath::Sin(A)).GetSafeNormal();
-            SpawnArc(Start+Dir*8.f,Start+Dir*8.f+Out*FMath::FRandRange(150.f,260.f)*Visual,Fan,false,1.f,.85f,false,42.f);
+            SpawnArc(Start+Dir*8.f,Start+Dir*8.f+Out*FMath::FRandRange(150.f,260.f)*Visual,Fan,false,1.f,.85f*BeamWidthScale,false,42.f);
         }
     }
     // Discharge crack at the muzzle; the existing tail plays at the endpoint below.
-    if(Assets.IsValidIndex(14)&&Assets[14])UGameplayStatics::PlaySoundAtLocation(this,Cast<USoundBase>(Assets[14]),Start,1.f);
+    if(Assets.IsValidIndex(14)&&Assets[14])UGameplayStatics::PlaySoundAtLocation(this,Cast<USoundBase>(Assets[14]),Start,bOvercharged?1.2f:1.f);
     // Real lightning bolts coiling the column: the same chain-arc renderer as
     // target-contact arcs, with a tight jitter envelope hugging the beam.
     {
         FLightningCast Wrap=Spell.Hit;Wrap.Duration=Spell.Hit.Duration+.1f;Wrap.Fade=FMath::Max(Spell.Hit.Fade,.5f);
         Wrap.Segments=26;Wrap.Jitter=.042f;
-        for(int32 I=0;I<4;++I)SpawnArc(Start,End,Wrap,false,1.f,1.2f,false,52.f);
+        const int32 CoilCount=bOvercharged?6:4;
+        for(int32 I=0;I<CoilCount;++I)SpawnArc(Start,End,Wrap,false,1.f,1.2f*BeamWidthScale,false,bOvercharged?68.f:52.f);
     }
+    auto SegmentOriginFor=[&](float Along)
+    {
+        FVector Origin=Eye;
+        for(const auto& Seg:Segments)if(Seg.Key<=Along)Origin=Seg.Value;else break;
+        return Origin;
+    };
     TArray<TPair<float,AActor*>> Ordered;
     for(auto* T:Targets)
     {
         const FVector Offset=UWardBreakableGlass::TargetPoint(T)-Eye;const float Along=FVector::DotProduct(Offset,Dir);
         FVector BoundsOrigin,Extent;T->GetActorBounds(true,BoundsOrigin,Extent);
         const float BodyRadius=FMath::Min(Extent.X,Extent.Y)*.6f;
-        if(Along>0&&Along<=Reach&&(Offset-Dir*Along).Size()<=Spell.HalfWidth+BodyRadius&&MagicOcclusion::HasExposure(GetWorld(),T,Eye,Walls,P))Ordered.Emplace(Along,T);
+        const FVector SegOrigin=SegmentOriginFor(Along);
+        if(Along>0&&Along<=Reach&&(Offset-Dir*Along).Size()<=Spell.HalfWidth+BodyRadius&&MagicOcclusion::HasExposure(GetWorld(),T,SegOrigin,Walls,P))Ordered.Emplace(Along,T);
     }
     Ordered.Sort([](const auto& A,const auto& B){return A.Key<B.Key;});
+    int32 PierceIndex=0;
     for(const auto& Entry:Ordered)
     {
-        auto* T=Entry.Value;if(!Enemy(T))continue;const auto* Status=T->FindComponentByClass<UCombatStatusFormula>();const int32 Stacks=Status?Status->ElectrifiedCount():0;
+        auto* T=Entry.Value;if(!Enemy(T))continue;
+        const auto* Status=T->FindComponentByClass<UCombatStatusFormula>();
+        const int32 RawStacks=Status?Status->ElectrifiedCount():0;
+        const int32 EffectiveStacks=Spell.MaxElectrifyBonusStacks>0?FMath::Min(RawStacks,Spell.MaxElectrifyBonusStacks):RawStacks;
+        const FVector SegOrigin=SegmentOriginFor(Entry.Key);
         FFPSAttackQuery Direct(SCENE_QUERY_STAT(ThunderLanceWeakpoint),true,P);for(auto* Other:Targets)if(Other!=T)Direct.AddIgnoredActor(Other);
-        FHitResult BoneHit;const bool DirectContact=RangedAttackQuery::LineTraceSingle(GetWorld(), GetOwner(), BoneHit,Eye,End,ECC_Visibility,Direct)&&BoneHit.GetActor()==T;
-        const float Damage=FMath::FloorToFloat(Spell.Hit.Damage*Ratio*Spell.ChargeBonus*(1+Stacks*Spell.StackDamage));
-        if(M->ApplyLightningHit(P,T,Eye,Spell.Hit,Damage,Rewards.Hit,true,DirectContact?&BoneHit:nullptr))
+        FHitResult BoneHit;const bool DirectContact=RangedAttackQuery::LineTraceSingle(GetWorld(), GetOwner(), BoneHit,SegOrigin,End,ECC_Visibility,Direct)&&BoneHit.GetActor()==T;
+        const bool bHeadshot=DirectContact&&ColdSteelSkills::IsCriticalHit(BoneHit);
+        const float PierceMul=1.f+float(FMath::Min(PierceIndex,Spell.PierceRampMaxStacks))*Spell.PierceRampPerTarget;
+        const float Damage=FMath::FloorToFloat(Spell.Hit.Damage*Ratio*Spell.ChargeBonus*OverchargeMul*PierceMul*(1.f+EffectiveStacks*Spell.StackDamage));
+        FLightningCast HitSpell=Spell.Hit;
+        if(bHeadshot&&Spell.HeadshotCritDamageBonus>0.f)HitSpell.CriticalDamageBonus+=Spell.HeadshotCritDamageBonus;
+        bool bKilled=false;
+        if(M->ApplyLightningHit(P,T,SegOrigin,HitSpell,Damage,Rewards.Hit,true,DirectContact?&BoneHit:nullptr,nullptr,Spell.LanceToughness,&bKilled))
         {
+            ++PierceIndex;
             const FVector HitPoint=UWardBreakableGlass::TargetPoint(T);
             // A short snapped bolt ties the beam to each pierced target.
             FLightningCast Side=Spell.Hit;Side.Duration=.10f;Side.Fade=.25f;Side.Segments=5;Side.Jitter=.22f;
-            SpawnArc(Eye+Dir*Entry.Key,HitPoint,Side,false,1.f,1.1f,false,40.f);
-            SpawnBurst(HitPoint,(1+FMath::Min(5,Stacks)*.08f)*Visual);
-            if(auto* C=T->FindComponentByClass<UMonsterCombatComponent>();C&&!C->IsDead())C->ReceiveMeleeKnockback(P,Spell.Knockback);
-            if(UnknownSpell::IsTarget(P,T))
-                if(auto* Character=Cast<ACharacter>(T))Character->LaunchCharacter(Dir*Spell.Knockback,false,false);
-            ApplyStatus(T,Spell.Hit,Rewards);
+            SpawnArc(Eye+Dir*Entry.Key,HitPoint,Side,false,1.f,1.1f*BeamWidthScale,false,40.f);
+            SpawnBurst(HitPoint,(1+FMath::Min(5,RawStacks)*.08f)*Visual);
+            if(bHeadshot)AddReflux(1);
+            if(bKilled)AddReflux(1);
+            if(!bKilled)
+            {
+                if(auto* C=T->FindComponentByClass<UMonsterCombatComponent>();C&&!C->IsDead())
+                {
+                    C->ReceiveMeleeKnockback(P,Spell.Knockback);
+                    if(bOvercharged&&Spell.OverchargeStunSeconds>0.f&&!CombatControl::IsImmune(T))C->ReceiveStun(P,Spell.OverchargeStunSeconds,0.f);
+                }
+                if(UnknownSpell::IsTarget(P,T))
+                    if(auto* Character=Cast<ACharacter>(T))Character->LaunchCharacter(Dir*Spell.Knockback,false,false);
+                if(auto* S=UCombatStatusFormula::GetOrAdd(T);S&&!S->IsImmune())
+                {
+                    if(bOvercharged&&Spell.OverchargeStunSeconds>0.f)
+                        S->AddStunWithExtension(Spell.OverchargeStunSeconds,Spell.Hit.StunExtensionSeconds);
+                    if(Spell.MagicShredRatio>0.f&&Spell.MagicShredSeconds>0.f&&(Ratio>=.99f||RawStacks>=Spell.MagicShredMinElectrify))
+                        S->AddMagicResistanceShred(Spell.MagicShredRatio,Spell.MagicShredSeconds);
+                }
+                int32 Overloads=0;
+                ApplyStatus(T,Spell.Hit,Rewards,&Overloads);
+                AddReflux(Overloads);
+                TryTriggerStormResonance(T);
+            }
         }
     }
-    Rewards.bMultiHit=Rewards.Hit.Hits>=2;
     if(Blocked)
     {
         if(auto* Pane=Cast<UWardBreakableGlass>(EndHit.GetComponent()))Pane->BreakAt(EndHit.ImpactPoint,Dir);
-        else if(Cast<AFPSIceWall>(EndHit.GetActor()))UGameplayStatics::ApplyPointDamage(EndHit.GetActor(),Spell.Hit.Damage*Ratio*Spell.ChargeBonus,Dir,EndHit,P->GetController(),P,ULightningDamage::StaticClass());
+        else if(Cast<AFPSIceWall>(EndHit.GetActor()))UGameplayStatics::ApplyPointDamage(EndHit.GetActor(),Spell.Hit.Damage*Ratio*Spell.ChargeBonus*OverchargeMul,Dir,EndHit,P->GetController(),P,ULightningDamage::StaticClass());
     }
     const FVector ExitDir=Blocked?EndHit.ImpactNormal:-Dir;
-    SpawnBurst(End,Spell.EndRadius/135.f*1.875f*Visual,ExitDir.Rotation());
+    const float VisualEndRadius=FMath::Max(Spell.EndRadius,Spell.EndBlastRadiusCM);
+    SpawnBurst(End,VisualEndRadius/135.f*1.875f*Visual,ExitDir.Rotation());
+    // Endpoint electromagnetic shock detonation (pierceSurge specialization).
+    if(Spell.EndBlastRadiusCM>0.f&&Spell.EndBlastDamageRatio>0.f)
+    {
+        UWardBreakableGlass::BreakInRadius(GetWorld(),End,Spell.EndBlastRadiusCM,P);
+        const FVector BlastOrigin=End+ExitDir*14.f;
+        const float BlastDamage=FMath::FloorToFloat(Spell.Hit.Damage*Ratio*Spell.ChargeBonus*OverchargeMul*Spell.EndBlastDamageRatio);
+        FLightningCast BlastStatus=Spell.Hit;
+        BlastStatus.ElectrifyStacks=Spell.EndBlastElectrifyStacks;
+        FCollisionQueryParams BlastQ(SCENE_QUERY_STAT(ThunderLanceEndBlast),false,P);
+        for(auto* Target:Nearby(End,Spell.EndBlastRadiusCM))
+        {
+            if(!Enemy(Target)||!MagicOcclusion::HasExposure(GetWorld(),Target,BlastOrigin,BlastQ,P))continue;
+            const FVector TargetPt=UWardBreakableGlass::TargetPoint(Target);
+            FLightningCast BlastArc=Spell.Hit;BlastArc.Duration=.14f;BlastArc.Fade=.28f;BlastArc.Segments=6;BlastArc.Jitter=.26f;
+            SpawnArc(End,TargetPt,BlastArc,false,1.f,1.05f,true,58.f);
+            bool bBlastKilled=false;
+            if(M->ApplyLightningHit(P,Target,BlastOrigin,Spell.Hit,BlastDamage,Rewards.Hit,true,nullptr,nullptr,Spell.LanceToughness*.5f,&bBlastKilled))
+            {
+                if(bBlastKilled)AddReflux(1);
+                else if(Spell.EndBlastElectrifyStacks>0)
+                {
+                    int32 Overloads=0;
+                    ApplyStatus(Target,BlastStatus,Rewards,&Overloads);
+                    AddReflux(Overloads);
+                }
+            }
+        }
+    }
+    Rewards.bMultiHit=Rewards.Hit.Hits>=2;
     // Residual discharge arcs scatter off the endpoint: along the wall on a
     // block, or sprayed back down the flight cone on an air end.
     {
@@ -899,7 +1332,9 @@ void UFPSElectricMagicComponent::FireLanceBody(APawn* P,UColdSteelStatusModel* M
     }
     UGameplayStatics::PlaySoundAtLocation(this,Cast<USoundBase>(Assets[5]),End,.8f);
     if(auto* PC=Cast<APlayerController>(P->GetController());PC&&PC->PlayerCameraManager)
-    {const auto* Setting=IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Camera.Shake"));const float Scale=Setting?Setting->GetFloat():1.f;if(Scale>0)PC->PlayerCameraManager->StartCameraShake(UIceWallLandingCameraShake::StaticClass(),.7f*Scale);}
+    {const auto* Setting=IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Camera.Shake"));const float Scale=Setting?Setting->GetFloat():1.f;if(Scale>0)PC->PlayerCameraManager->StartCameraShake(UIceWallLandingCameraShake::StaticClass(),(bOvercharged?1.05f:.7f)*Scale);}
+    Rewards.RefluxCooldownRefund=Spell.RefluxCooldownRefund*float(RefluxTriggers);
+    Rewards.RefluxManaRefund=Spell.RefluxManaRefund*float(RefluxTriggers);
     GrantCastBuffs(Spell.Hit);M->FinishElectricMagicCast(TEXT("thunderLance"),Rewards);
 }
 void UFPSElectricMagicComponent::ReleaseLance()
@@ -908,7 +1343,7 @@ void UFPSElectricMagicComponent::ReleaseLance()
     if(!IsCharging())return;
     if(PendingCast.bRequiresStaff)if(auto* M=Model();M&&!M->HasEquippedStaff()){CancelPending();Feedback(TEXT("thunderLance"),TEXT("需要法杖"));return;}
     if(bChargeAtContact&&ChargeAge>=PendingCast.MinCharge)FireLance();
-    else{CancelPending();Feedback(TEXT("thunderLance"),TEXT("蓄力不足 0.5秒"));}
+    else{CancelPending();Feedback(TEXT("thunderLance"),FString::Printf(TEXT("蓄力不足 %.2f 秒"),PendingCast.MinCharge));}
 }
 void UFPSElectricMagicComponent::CancelPending(bool bRefund)
 {
@@ -939,13 +1374,17 @@ bool UFPSElectricMagicComponent::NetRelease(APawn* Caster,const FColdSteelNetCas
         return true;
     }
     // thunderLance：客人上报充能量+视线方向，服务端重算命中链。
+    NetEndLanceCharge();
     if((GetNetMode()!=NM_DedicatedServer&&!bAssetsReady)||(!UnknownSpell::IsCaster(Caster)&&!Shadow->CommitElectricMagicRelease(Req.SkillId)))return false;
-    const float Charge=FMath::Clamp(Req.Charge,0.f,Spell.MaxCharge);
-    const float Ratio=FMath::Clamp(Charge/Spell.MaxCharge,.2f,1.f);
+    const float MaxHold=Spell.MaxCharge+(Spell.bMobileOverchargeCore?Spell.OverchargeSeconds:0.f);
+    const float Charge=FMath::Clamp(Req.Charge,0.f,MaxHold);
+    const float Ratio=FMath::Clamp(Charge/FMath::Max(.01f,Spell.MaxCharge),.2f,1.f);
+    const float Overcharge=(Spell.bMobileOverchargeCore&&Spell.OverchargeSeconds>0.f)
+        ?FMath::Clamp((Charge-Spell.MaxCharge)/Spell.OverchargeSeconds,0.f,1.f):0.f;
     const FVector Eye=Caster->GetPawnViewLocation();
     const FVector Dir=Req.AimNormal.IsNearlyZero()?Caster->GetViewRotation().Vector():Req.AimNormal.GetSafeNormal();
     PendingCast=Spell;
-    FireLanceBody(Caster,Shadow,Eye,Dir,Ratio,Spell);
+    FireLanceBody(Caster,Shadow,Eye,Dir,Ratio,Overcharge,Spell);
     return true;
 }
 void UFPSElectricMagicComponent::NetCastRejected(uint8 /*Phase*/,uint8 /*Code*/)
@@ -965,6 +1404,7 @@ void UFPSElectricMagicComponent::NetCastCancelled(uint8 /*Phase*/)
 }
 void UFPSElectricMagicComponent::ClearEffects()
 {
+    NetEndLanceCharge();
     CancelPending();FinishDomain(false);ClearCloudArcs();ReleaseVolumeCloud(true);
     for(auto& A:Arcs)if(A.IsValid())A->Destroy();Arcs.Reset();
     for(auto& B:Bursts)if(B.IsValid())B->DestroyComponent();Bursts.Reset();
@@ -994,8 +1434,9 @@ void UFPSElectricMagicComponent::TickComponent(float Delta,ELevelTick Type,FActo
     }
     if(IsCharging()&&bChargeAtContact)
     {
-        ChargeAge=FMath::Min(ChargeAge+Delta,PendingCast.MaxCharge);
-        // Refresh the existing gesture endpoint hold; full charge waits for release.
+        const float MaxHold=PendingCast.MaxCharge+(PendingCast.bMobileOverchargeCore?PendingCast.OverchargeSeconds:0.f);
+        ChargeAge=FMath::Min(ChargeAge+Delta,MaxHold);
+        // Refresh the existing gesture endpoint hold; full charge / overcharge waits for release.
         if(Hands())Hands()->ContinueSpellRelease(this,.75f,false);
         UpdateChargeVisual();
     }

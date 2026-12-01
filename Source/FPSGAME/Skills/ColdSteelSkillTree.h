@@ -28,6 +28,7 @@ namespace ColdSteelSkillTree
     struct FSpecNode
     {
         FName Id, Row;
+        FName ExclusiveGroup;  // optional mutual-exclusion group (e.g. dual core 2-choose-1)
         int32 Column = 0, MaxRank = 1, Cost = 1;
         FString Name, Glyph, Icon, Tone, Text;
         TArray<FRequirement> Requires;
@@ -88,6 +89,8 @@ namespace ColdSteelSkillTree
     FPSGAME_API int32 SpecPointsSpent(const FColdSteelProfile& Profile, FName Skill);
     FPSGAME_API int32 SpecPointsEarned(const FColdSteelProfile& Profile, FName Skill);
     FPSGAME_API bool SpecRequirementMet(const FColdSteelProfile& Profile, FName Skill, const FRequirement& Requirement);
+    /** Returns the invested conflicting node id in the same ExclusiveGroup, or NAME_None if none. */
+    FPSGAME_API FName ExclusiveConflict(const FColdSteelProfile& Profile, FName Skill, const FSpecNode& Node);
     FPSGAME_API bool CanInvest(const FColdSteelProfile& Profile, FName Skill, FName Node, FString* Reason = nullptr);
     /** Sum of PerRank x rank over implemented nodes with this stat; ScaleInherited applies the fire-arrow share. */
     FPSGAME_API float SpecStat(const FColdSteelProfile& Profile, FName Skill, const TCHAR* Stat);

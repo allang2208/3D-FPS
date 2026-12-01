@@ -85,6 +85,7 @@ namespace
                 {
                     const auto N = V->AsObject(); if(!N) continue;
                     FSpecNode Node; Node.Id = *N->GetStringField(TEXT("id")); Node.Row = *N->GetStringField(TEXT("row"));
+                    FString Exclusive; if(N->TryGetStringField(TEXT("exclusiveGroup"), Exclusive) && !Exclusive.IsEmpty()) Node.ExclusiveGroup = *Exclusive;
                     double D = 0; N->TryGetNumberField(TEXT("column"), D); Node.Column = FMath::Clamp(int32(D), 0, 3);
                     D = 1; N->TryGetNumberField(TEXT("maxRank"), D); Node.MaxRank = FMath::Clamp(int32(D), 1, 20);
                     D = 1; N->TryGetNumberField(TEXT("cost"), D); Node.Cost = FMath::Clamp(int32(D), 1, 20);
@@ -115,7 +116,23 @@ namespace
     }
 }
 
-int32 FSpec::TotalCost() const { int32 Sum = 0; for(const auto& N : Nodes) Sum += N.MaxRank * N.Cost; return Sum; }
+int32 FSpec::TotalCost() const
+{
+    int32 Sum = 0;
+    TMap<FName, int32> GroupMax;
+    for(const auto& N : Nodes)
+    {
+        const int32 NodeCost = N.MaxRank * N.Cost;
+        if(N.ExclusiveGroup.IsNone()) Sum += NodeCost;
+        else
+        {
+            int32& Best = GroupMax.FindOrAdd(N.ExclusiveGroup);
+            Best = FMath::Max(Best, NodeCost);
+        }
+    }
+    for(const auto& Pair : GroupMax) Sum += Pair.Value;
+    return Sum;
+}
 const FSpecNode* FSpec::Find(FName Node) const { return Nodes.FindByPredicate([Node](const FSpecNode& N) { return N.Id == Node; }); }
 const FNode* FTree::Find(FName Id) const { return Nodes.FindByPredicate([Id](const FNode& N) { return N.Id == Id; }); }
 const FBranch* FTree::FindBranch(FName Id) const { return Branches.FindByPredicate([Id](const FBranch& B) { return B.Id == Id; }); }
@@ -223,6 +240,27 @@ bool ReconcileSpecs(FColdSteelProfile& P)
             }
         }
         if(bHasNegative) continue;
+        // Enforce mutual exclusion within any ExclusiveGroup (keep the first node in definition order).
+        {
+            TSet<FName> KeptGroups;
+            for(const FSpecNode& DefNode : S->Nodes)
+            {
+                if(DefNode.ExclusiveGroup.IsNone()) continue;
+                const int32* FoundRank = It.Value().Ranks.Find(DefNode.Id);
+                if(!FoundRank || *FoundRank <= 0) continue;
+                if(KeptGroups.Contains(DefNode.ExclusiveGroup))
+                {
+                    UE_LOG(LogTemp, Display, TEXT("ColdSteelSkillTree: removing conflicting exclusive spec %s.%s (group=%s)"),
+                        *It.Key().ToString(), *DefNode.Id.ToString(), *DefNode.ExclusiveGroup.ToString());
+                    It.Value().Ranks.Remove(DefNode.Id);
+                    bChanged = true;
+                }
+                else
+                {
+                    KeptGroups.Add(DefNode.ExclusiveGroup);
+                }
+            }
+        }
         // Prune dependent nodes whose prerequisites or invested-point thresholds became unmet after a rebalance.
         for(bool bPruned = true; bPruned;)
         {
@@ -280,10 +318,16 @@ bool Validate(const FColdSteelProfile& P, FString& Reason)
         const FSpec* S = FindSpec(Pair.Key);
         if(!S) continue; // retired spec trees are kept but ignored
         int32 Spent = 0;
+        TSet<FName> SeenExclusiveGroups;
         for(const auto& Rank : Pair.Value.Ranks)
         {
             const FSpecNode* Node = S->Find(Rank.Key);
             if(Rank.Value < 0 || (Node && Rank.Value > Node->MaxRank)) { Reason = TEXT("专精等级无效"); return false; }
+            if(Rank.Value > 0 && Node && !Node->ExclusiveGroup.IsNone())
+            {
+                if(SeenExclusiveGroups.Contains(Node->ExclusiveGroup)) { Reason = TEXT("互斥核心专精不可同时激活"); return false; }
+                SeenExclusiveGroups.Add(Node->ExclusiveGroup);
+            }
             Spent += Node ? Rank.Value * Node->Cost : 0;
         }
         const auto* Progress = P.Skills.Find(Pair.Key);
@@ -321,11 +365,17 @@ void Sanitize(FColdSteelProfile& P)
     {
         const FSpec* S = FindSpec(It.Key());
         if(!S || !IsLearned(P, It.Key())) { It.RemoveCurrent(); continue; }
+        TSet<FName> SeenExclusiveGroups;
         for(auto Rank = It.Value().Ranks.CreateIterator(); Rank; ++Rank)
         {
             const FSpecNode* N = S->Find(Rank.Key());
             if(!N || !N->bImplemented || Rank.Value() <= 0) { Rank.RemoveCurrent(); continue; }
             Rank.Value() = FMath::Min(Rank.Value(), N->MaxRank);
+            if(!N->ExclusiveGroup.IsNone())
+            {
+                if(SeenExclusiveGroups.Contains(N->ExclusiveGroup)) { Rank.RemoveCurrent(); continue; }
+                SeenExclusiveGroups.Add(N->ExclusiveGroup);
+            }
         }
         if(SpecPointsSpent(P, It.Key()) > SpecPointsEarned(P, It.Key())) It.Value().Ranks.Reset();
     }
@@ -355,6 +405,16 @@ bool SpecRequirementMet(const FColdSteelProfile& P, FName Skill, const FRequirem
     default: return RequirementMet(P, R);
     }
 }
+FName ExclusiveConflict(const FColdSteelProfile& P, FName Skill, const FSpecNode& Node)
+{
+    if(Node.ExclusiveGroup.IsNone()) return NAME_None;
+    const FSpec* S = FindSpec(Skill);
+    if(!S) return NAME_None;
+    for(const FSpecNode& Other : S->Nodes)
+        if(Other.Id != Node.Id && Other.ExclusiveGroup == Node.ExclusiveGroup && SpecRank(P, Skill, Other.Id) > 0)
+            return Other.Id;
+    return NAME_None;
+}
 bool CanInvest(const FColdSteelProfile& P, FName Skill, FName NodeId, FString* Reason)
 {
     auto Fail = [Reason](const TCHAR* Text) { if(Reason) *Reason = Text; return false; };
@@ -363,6 +423,12 @@ bool CanInvest(const FColdSteelProfile& P, FName Skill, FName NodeId, FString* R
     if(!IsLearned(P, Skill)) return Fail(TEXT("技能尚未习得"));
     if(!N->bImplemented) return Fail(TEXT("该专精仍在开发中"));
     if(SpecRank(P, Skill, NodeId) >= N->MaxRank) return Fail(TEXT("已满级"));
+    if(const FName Conflict = ExclusiveConflict(P, Skill, *N); !Conflict.IsNone())
+    {
+        const FSpecNode* Other = S->Find(Conflict);
+        if(Reason) *Reason = FString::Printf(TEXT("已选互斥核心「%s」，需先重置专精才能切换"), Other ? *Other->Name : *Conflict.ToString());
+        return false;
+    }
     for(const auto& R : N->Requires) if(!SpecRequirementMet(P, Skill, R)) return Fail(TEXT("前置条件未满足"));
     if(SpecPointsEarned(P, Skill) - SpecPointsSpent(P, Skill) < N->Cost) return Fail(TEXT("专精点不足"));
     return true;

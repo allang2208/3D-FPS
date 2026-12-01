@@ -31,6 +31,8 @@ public:
     /** Authority hook (e.g. Absolute Zero 霜甲反哺): extend active Ice Armor duration and replicate. */
     bool ExtendDuration(float ExtraSeconds);
     float DefenseBonus(bool bMagic) const;
+    float DamageTakenMultiplier() const;
+    float AbsorbFrostShield(float IncomingDamage,AActor* Source,const class UDamageType* Type);
     FString StatusText() const;
     float CooldownFraction() const;
     bool IsHandOccupiedNotice() const;
@@ -68,7 +70,10 @@ private:
     FFPSLeftHandNotice HandNotice;
     TWeakObjectPtr<UColdSteelStatusModel> RewardModel;
     int32 Experience=0;
-    TMap<TWeakObjectPtr<AActor>,double> TrainingSources;
+    float FrostShieldRemaining=0.f,RegenAccum=0.f;
+    int32 CooldownRefundCount=0;
+    bool bShatterNovaTriggered=false;
+    TMap<TWeakObjectPtr<AActor>,double> TrainingSources,ThornsLastAt;
     UPROPERTY(Transient) TArray<TObjectPtr<USkeletalMesh>> ShellMeshes;
     UPROPERTY(Transient) TObjectPtr<UStaticMesh> LensMesh;
     UPROPERTY(Transient) TObjectPtr<UMaterialInterface> ArmorMaterial;
@@ -93,7 +98,10 @@ private:
     void ServiceQueue();
     void Release();
     void Start(const FIceArmorCast& Spell,uint32 CastId,UColdSteelStatusModel* OwnerModel);
-    void End(bool bTrain);
+    void End(bool bTrain,bool bAllowNova=true);
+    bool ApplyIceMagicDamage(AActor* Target,float RawDamage,float BonusToughness=0.f);
+    void TriggerCooldownRefund();
+    void TriggerShatterNova();
     void Pulse();
     void RefreshStatus();
     void UpdateVisuals(float Delta=0.f);

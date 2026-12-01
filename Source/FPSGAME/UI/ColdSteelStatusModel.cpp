@@ -1,5 +1,6 @@
 #include "ColdSteelStatusModel.h"
 #include "../Skills/FPSIceArmorComponent.h"
+#include "../Skills/LightningHasteSpeed.h"
 #include "../Weapons/JingangRuneComponent.h"
 #include "../Weapons/MeleeWeaponStats.h"
 #include "../Production/RuneboundHammerTuning.h"
@@ -179,10 +180,10 @@ float UColdSteelStatusModel::Derived(FName Key) const
     if (Key == TEXT("matk")) return AdjustCombatStat(Key,S.Matk+CoreCombatFormula::Round(EquipmentBonus(Key))+EquipmentMagicAttack())*RuneboundHammer::AttackMultiplier(Current);
     if (Key == TEXT("mdef")) {float Equipment=0;if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())for(const auto& Item:Current.Items)if(Item.Place==1&&(ColdSteelInventory::Text(Item,TEXT("weaponType"))!=TEXT("shield")||Item.Cell==(Current.ActiveWeaponSlot==6?8:11)))Equipment+=E->MagicDefense(Item);return AdjustCombatStat(Key,S.Mdef+Equipment)*JingangDefense+IceDefense;}
     if (Key == TEXT("critRes")) return S.CritRes+CoreCombatFormula::Round(EquipmentBonus(Key));
-    if (Key == TEXT("crit")) return AdjustCombatStat(Key,S.Crit+CoreCombatFormula::Round(EquipmentBonus(Key)))+ColdSteelMelee::EquippedModifiers(this).CriticalChanceAdd;
+    if (Key == TEXT("crit")) return AdjustCombatStat(Key,S.Crit+CoreCombatFormula::Round(EquipmentBonus(Key)))+ColdSteelMelee::EquippedModifiers(this).CriticalChanceAdd+LightningHaste::CritChanceBonus(RuntimePawn());
     if (Key == TEXT("speed")) return std::floor(S.Speed*CombatMoveMultiplier());
     if (Key == TEXT("mpRegen")) return Resources.MpRegen*TributeEffect(TEXT("mpRegenPercent"))*(1+DungeonEffect(TEXT("mpRegenPercent"))/100.)*(1.+ActiveMountAura().PlayerManaRegenBonus);
     if (Key == TEXT("aspd")) return S.AttackSpeed*(1.+EquipmentBonus(TEXT("meleeAttackSpeed")))*BerserkAttackSpeedMultiplier()*MagicInspirationAttackSpeedMultiplier()*(Jingang?Jingang->AttackSpeedMultiplier():1.f);
-    if (Key == TEXT("staminaRegen")) return Resources.StaminaRegen*SetEffect(Key)*TributeEffect(TEXT("staminaRegenPercent"))*(1+DungeonEffect(TEXT("staminaRegenPercent"))/100.);
+    if (Key == TEXT("staminaRegen")) return Resources.StaminaRegen*SetEffect(Key)*TributeEffect(TEXT("staminaRegenPercent"))*(1+DungeonEffect(TEXT("staminaRegenPercent"))/100.)*LightningHaste::StaminaRegenMultiplier(RuntimePawn());
     return 0;
 }

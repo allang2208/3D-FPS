@@ -1,4 +1,5 @@
 #include "SlagMistViewComponent.h"
+#include "../PostProcessShaderGuardSubsystem.h"
 #include "../Combat/CombatControlImmunity.h"
 #include "SlagBlackMist.h"
 #include "FPSCombatHealthComponent.h"
@@ -60,7 +61,8 @@ void USlagMistViewComponent::RefreshBlindness(float Seconds)
 }
 void USlagMistViewComponent::RemoveViewLayer()
 {
-    if (auto* Camera = BoundCamera.Get(); Camera && ViewInstance) Camera->RemoveBlendable(ViewInstance);
+    if (auto* Camera = BoundCamera.Get(); Camera && ViewInstance)
+        UFPSPostProcessShaderGuardSubsystem::RemoveCameraBlendable(GetWorld(), Camera, ViewInstance);
     BoundCamera.Reset();
 }
 void USlagMistViewComponent::EndPlay(const EEndPlayReason::Type Reason)
@@ -111,7 +113,7 @@ void USlagMistViewComponent::TickComponent(float Dt, ELevelTick Type, FActorComp
             if (!ViewInstance || ActiveViewMaterial != SelectedMaterial)
                 ViewInstance = UMaterialInstanceDynamic::Create(SelectedMaterial, this);
             ActiveViewMaterial = SelectedMaterial;
-            Camera->AddOrUpdateBlendable(ViewInstance, 1.f); BoundCamera = Camera;
+            UFPSPostProcessShaderGuardSubsystem::SetCameraBlendable(GetWorld(), Camera, ViewInstance, 1.f); BoundCamera = Camera;
         }
         if (BoundCamera.IsValid() && ViewInstance)
         {

@@ -6,6 +6,7 @@
 #include "RuneSwordComponent.h"
 #include "../Production/ProductionToolComponent.h"
 #include "../Skills/FPSLightningArc.h"
+#include "../Skills/FPSElectricMagicComponent.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../UI/ColdSteelEnhancementSystem.h"
 #include "../Combat/CombatStatusFormula.h"
@@ -70,7 +71,7 @@ void UFPSMeleeLightningComponent::QueueDischarge(const FHitResult& Hit,float Rad
     if(!M||!Pawn||!Pawn->HasAuthority()||!Pawn->IsPlayerControlled()||RadiusCM<=0.f||MinimumLevel<=0)return;
     // Called only after a confirmed melee hit. The original victim may already be dead.
     FWave Wave;Wave.Chain=MakeShared<FChain>();Wave.Chain->Radius=RadiusCM;
-    Wave.Chain->Spell=M->LightningStats(FMath::Max(MinimumLevel,M->LightningProgress().Level));
+    Wave.Chain->Spell=M->LightningStats(FMath::Max(MinimumLevel,M->LightningProgress().Level),true,false);
     auto& Spell=Wave.Chain->Spell;
     Spell.OverloadStun+=(RuneSource.bEchoRune?.25f:0.f)-(Spell.bEchoRune?.25f:0.f);
     Spell.bEchoRune=RuneSource.bEchoRune;Spell.OverloadRetainedStacks=RuneSource.OverloadRetainedStacks;
@@ -160,6 +161,8 @@ void UFPSMeleeLightningComponent::ProcessWave(const FWave& Wave)
         // It is separate from the existing enchant's overload-only continuation.
         if(Wave.Chain->bSkillChain&&!Wave.bOverload&&Next.Depth<Spell.Count)Waves.Add(Next);
         if(Killed){if(!Wave.Chain->bSkillChain)Waves.Add(MoveTemp(Next));continue;}
+        if(auto* Electric=Pawn->FindComponentByClass<UFPSElectricMagicComponent>())
+            Electric->TryTriggerStormResonance(Target);
         if(!Combat)continue;
         auto* Status=UCombatStatusFormula::GetOrAdd(Target);
         if(Status->IsImmune())continue;

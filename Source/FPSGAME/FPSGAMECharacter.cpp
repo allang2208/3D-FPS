@@ -49,6 +49,7 @@
 #include "Skills/FPSIceWallComponent.h"
 #include "Skills/FPSBlizzardComponent.h"
 #include "Skills/FPSAbsoluteZeroComponent.h"
+#include "Skills/FPSThunderJudgmentComponent.h"
 #include "Skills/FPSLightningComponent.h"
 #include "Skills/FPSElectricMagicComponent.h"
 #include "Weapons/FPSMeleeLightningComponent.h"
@@ -268,6 +269,7 @@ AFPSGAMECharacter::AFPSGAMECharacter(const FObjectInitializer& ObjectInitializer
     CreateDefaultSubobject<UFPSIceWallComponent>(TEXT("IceWallSkill"));
     CreateDefaultSubobject<UFPSBlizzardComponent>(TEXT("BlizzardSkill"));
     CreateDefaultSubobject<UFPSAbsoluteZeroComponent>(TEXT("AbsoluteZeroSkill"));
+    CreateDefaultSubobject<UFPSThunderJudgmentComponent>(TEXT("ThunderJudgmentSkill"));
     CreateDefaultSubobject<UFPSLightningComponent>(TEXT("LightningSkill"));
     CreateDefaultSubobject<UFPSElectricMagicComponent>(TEXT("ElectricMagicSkills"));
     CreateDefaultSubobject<UFPSMeleeLightningComponent>(TEXT("MeleeLightningEnchantment"));
@@ -990,7 +992,7 @@ bool AFPSGAMECharacter::IsMeleeSkillMovementLocked() const
     const auto* Electric=FindComponentByClass<UFPSElectricMagicComponent>();
     const auto* AbsoluteZero=FindComponentByClass<UFPSAbsoluteZeroComponent>();
     const auto* Kukri=FindComponentByClass<UKukriWeaponComponent>();
-    return UBoundCongregateCaptureComponent::IsCaptured(this)||(Electric&&Electric->IsCharging())||(AbsoluteZero&&AbsoluteZero->IsChanneling())||
+    return UBoundCongregateCaptureComponent::IsCaptured(this)||(Electric&&Electric->IsLanceMovementLocked())||(AbsoluteZero&&AbsoluteZero->IsChanneling())||
         (RuneSword && (RuneSword->IsWhirlwindActive() || RuneSword->IsDashAttackActive()))||
         (Kukri && (Kukri->IsDashAttackActive() || Kukri->IsWhirlwindActive()));
 }
@@ -1176,7 +1178,10 @@ void AFPSGAMECharacter::FirePressed()
     }
     if(Bow&&Bow->IsEquipped()){ExitSprintForWeapon();Bow->SetTriggerHeld(true);Bow->BeginPrimaryAttack();return;}
     if(auto* Tools=FindComponentByClass<UProductionToolComponent>();Tools&&Tools->IsEquipped())
-    {ExitSprintForWeapon();Tools->BeginUse();return;}
+    {
+        if(auto* TJ=FindComponentByClass<UFPSThunderJudgmentComponent>();TJ&&TJ->IsPrepared()){TJ->SetAimPreview(true);return;}
+        ExitSprintForWeapon();Tools->BeginUse();return;
+    }
     if(UnarmedIdle&&UnarmedIdle->IsEquipped()){UnarmedIdle->SetTriggerHeld(true);return;}
     if(IsTubeShotgunWeapon()&&IsReloading())bSuper90CancelReload=true;
     if (bUseM16)
@@ -1216,6 +1221,10 @@ void AFPSGAMECharacter::FireInputReleased()
     if(RuneSword && RuneSword->IsEquipped()){RuneSword->ReleasePrimaryAttack();return;}
     // 松手是弓唯一的发射入口；菜单／翻越等打断走 FireReleased，不放箭。
     if(Bow&&Bow->IsEquipped()){Bow->SetTriggerHeld(false);Bow->ReleasePrimaryAttack();return;}
+    if(auto* Tools=FindComponentByClass<UProductionToolComponent>();Tools&&Tools->IsEquipped())
+    {
+        if(auto* TJ=FindComponentByClass<UFPSThunderJudgmentComponent>();TJ&&TJ->IsAimPreviewActive()){TJ->ReleaseAimPreview();return;}
+    }
     if (bUseM16) { bBurstTriggerHeld = false; return; }
     FireReleased();
 }
@@ -1223,6 +1232,7 @@ void AFPSGAMECharacter::FireInputReleased()
 void AFPSGAMECharacter::FireReleased()
 {
     if(IsLocallyControlled())if(auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())Model->CancelStaffMagic();
+    if(auto* TJ=FindComponentByClass<UFPSThunderJudgmentComponent>();TJ&&TJ->IsAimPreviewActive())TJ->SuspendPreview();
     if(UnarmedIdle)UnarmedIdle->CancelAttack();
     if(Spellbook)Spellbook->CancelFocus();
     if(Staff)Staff->CancelAction();
@@ -3701,6 +3711,7 @@ void AFPSGAMECharacter::SuspendWeaponForMenu()
     if(auto* Blizzard=FindComponentByClass<UFPSBlizzardComponent>())Blizzard->SuspendPreview();
     if(auto* FireTornado=FindComponentByClass<UFPSFireTornadoComponent>())FireTornado->SuspendPreview();
     if(auto* AbsoluteZero=FindComponentByClass<UFPSAbsoluteZeroComponent>())AbsoluteZero->CancelPending();
+    if(auto* ThunderJudgment=FindComponentByClass<UFPSThunderJudgmentComponent>())ThunderJudgment->SuspendPreview();
     if(IsLocallyControlled())if(auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())Model->CancelSpellAimPreview();
 }
 bool AFPSGAMECharacter::IsCastBlockingLeftHandAction(bool bIgnoreDoorPush) const
@@ -3731,6 +3742,7 @@ bool AFPSGAMECharacter::IsSpellGestureBlocking(bool bIgnoreDoorPush) const
     if(const auto* Blizzard=FindComponentByClass<UFPSBlizzardComponent>();Blizzard&&Blizzard->HasQueuedAction())return true;
     if(const auto* FireTornado=FindComponentByClass<UFPSFireTornadoComponent>();FireTornado&&FireTornado->HasQueuedAction())return true;
     if(const auto* AbsoluteZero=FindComponentByClass<UFPSAbsoluteZeroComponent>();AbsoluteZero&&AbsoluteZero->HasQueuedAction())return true;
+    if(const auto* ThunderJudgment=FindComponentByClass<UFPSThunderJudgmentComponent>();ThunderJudgment&&ThunderJudgment->HasQueuedAction())return true;
     return (Magic && Magic->BlocksNewLeftHandAction())||(Ice&&Ice->HasQueuedAction())||(Lightning&&Lightning->HasQueuedAction())||(HolyLight&&HolyLight->HasQueuedAction());
 }
 void AFPSGAMECharacter::ServiceReloadAfterCasting()

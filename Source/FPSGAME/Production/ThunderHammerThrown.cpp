@@ -16,6 +16,7 @@
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Engine/AssetManager.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/World.h"
@@ -60,6 +61,59 @@ void AThunderHammerThrown::Launch(const FColdSteelItem& Item,const FColdSteelSki
     {
         PulseCoil();
         GetWorld()->GetTimerManager().SetTimer(CoilTimer,this,&AThunderHammerThrown::PulseCoil,ThunderHammerCoil::PulseSeconds,true);
+    }
+}
+void AThunderHammerThrown::EmpowerByJudgment(float ShockwaveRadiusCM,float ShockwaveMultiplier,float ShockwaveToughness,float EmpowerSeconds,
+    float RecallMultiplier,int32 RecallElectrifyStacks,float FreeHeavySeconds)
+{
+    if(!HasAuthority()||Phase!=1||!GetWorld())return;
+    JudgmentEmpoweredUntil=Clock()+FMath::Max(.5f,EmpowerSeconds);
+    JudgmentRecallMultiplier=FMath::Max(1.f,RecallMultiplier);
+    JudgmentRecallElectrifyStacks=FMath::Max(0,RecallElectrifyStacks);
+    JudgmentFreeHeavySeconds=FMath::Max(0.f,FreeHeavySeconds);
+    ForceNetUpdate();
+
+    // 1) Extra 5 m 1.5x physical weapon shockwave + 200 toughness centered on the grounded hammer.
+    auto* Pawn=Cast<AFPSGAMECharacter>(GetOwner());
+    auto* Profile=ColdSteelAuthority::ForPawn(Pawn);
+    if(Pawn&&Profile)
+    {
+        ColdSteelAuthority::FScope Scope(Profile);
+        FColdSteelSkillShot SlamShot=DamageShot;
+        SlamShot.ZhenTingForward=FVector::ZeroVector;
+        SlamShot.bHammerStaticField=false;
+        SlamShot.bHammerCoil=false;
+        SlamShot.DamagePanel.BasePhysical*=ShockwaveMultiplier;
+        SlamShot.DamagePanel.AddedPhysical*=ShockwaveMultiplier;
+        SlamShot.DamagePanel.BaseMagic=0.;
+        SlamShot.DamagePanel.AddedMagic=0.;
+        SlamShot.ToughnessDamageMultiplier=FMath::Max(.25f,ShockwaveToughness/400.f);
+        FVector GroundPos=GetActorLocation();
+        FVector GroundNorm=FVector::UpVector;
+        FHitResult FloorHit;
+        FCollisionQueryParams Q(SCENE_QUERY_STAT(ThunderJudgmentAnchorWave),false,this);
+        Q.AddIgnoredActor(Pawn);
+        if(GetWorld()->LineTraceSingleByChannel(FloorHit,GroundPos+FVector(0,0,80.f),GroundPos-FVector(0,0,180.f),ECC_Visibility,Q))
+        {
+            GroundPos=FloorHit.ImpactPoint;
+            if(!FloorHit.ImpactNormal.IsNearlyZero())GroundNorm=FloorHit.ImpactNormal.GetSafeNormal();
+        }
+        FActorSpawnParameters Params;
+        Params.Owner=Pawn;
+        Params.Instigator=Pawn;
+        Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        if(auto* Wave=GetWorld()->SpawnActor<AWarhammerShockwave>(GroundPos+GroundNorm*2.f,FRotationMatrix::MakeFromZ(GroundNorm).Rotator(),Params))
+            Wave->Setup(SlamShot,FMath::Max(200.f,ShockwaveRadiusCM),0.f,-1.f,false);
+
+        // 2) Immediately pulse installed grip module: static_field_grip (+3 electrified) or coil_grip (3 lightning bolts).
+        const auto* Item=Profile->FindItem(Weapon.InstanceId);
+        if(Item&&Item->Place==1&&Item->Definition==Weapon.Definition)
+        {
+            if(ThunderHammerStaticField::Installed(Item))
+                ThunderHammerStaticField::Pulse(Pawn,GroundPos,DamageShot,ThunderHammerStaticField::RadiusCM,3);
+            if(ThunderHammerCoil::Installed(Item))
+                ThunderHammerCoil::Discharge(Pawn,GroundPos,DamageShot,ThunderHammerCoil::RadiusCM,3);
+        }
     }
 }
 void AThunderHammerThrown::PulseCoil()
@@ -225,6 +279,32 @@ void AThunderHammerThrown::Tick(float Delta)
         if(FVector::DistSquared(GetActorLocation(),Frame.GetLocation())<FMath::Square(20.f))Visual->SetWorldLocation(Frame.GetLocation());
     }
     Visual->SetWorldRotation(Rotation);
+    if(GetNetMode()!=NM_DedicatedServer)
+    {
+        const bool bGlowActive=IsJudgmentEmpowered()||(Phase==2&&JudgmentEmpoweredUntil>0.&&RecallAt<=JudgmentEmpoweredUntil);
+        if(bGlowActive)
+        {
+            if(!JudgmentGlow)
+            {
+                JudgmentGlow=NewObject<UPointLightComponent>(this,TEXT("JudgmentEmpowerGlow"));
+                AddInstanceComponent(JudgmentGlow);
+                JudgmentGlow->SetupAttachment(RootComponent);
+                JudgmentGlow->SetLightColor(FLinearColor(.52f,.38f,1.f));
+                JudgmentGlow->SetAttenuationRadius(340.f);
+                JudgmentGlow->SetCastShadows(false);
+                JudgmentGlow->SetVolumetricScatteringIntensity(0.f);
+                JudgmentGlow->RegisterComponent();
+            }
+            const float Pulse=.72f+.28f*FMath::Sin(float(Clock())*16.f);
+            JudgmentGlow->SetIntensity(3600.f*Pulse);
+            JudgmentGlow->SetVisibility(true);
+        }
+        else if(JudgmentGlow)
+        {
+            JudgmentGlow->SetVisibility(false);
+            JudgmentGlow->SetIntensity(0.f);
+        }
+    }
     TickRecallAudio();
 }
 void AThunderHammerThrown::EndPlay(const EEndPlayReason::Type Reason)
@@ -246,4 +326,5 @@ void AThunderHammerThrown::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
     DOREPLIFETIME(AThunderHammerThrown,GroundRotation);
     DOREPLIFETIME(AThunderHammerThrown,RecallAt);DOREPLIFETIME(AThunderHammerThrown,RecallDuration);DOREPLIFETIME(AThunderHammerThrown,RecallFrom);
     DOREPLIFETIME(AThunderHammerThrown,CaughtAt);DOREPLIFETIME(AThunderHammerThrown,RecallAxis);
+    DOREPLIFETIME(AThunderHammerThrown,JudgmentEmpoweredUntil);
 }

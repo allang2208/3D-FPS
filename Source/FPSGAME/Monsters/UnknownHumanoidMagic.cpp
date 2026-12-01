@@ -69,13 +69,13 @@ void AUnknownHumanoid::PrepareMagic()
     Spell=Sheet->FireballStats(Rank);
     B.Spikes=Sheet->IceSpikeStats(Rank); B.Wall=Sheet->IceWallStats(Rank);
     B.Blizzard=Sheet->BlizzardStats(Rank); B.Lightning=Sheet->LightningStats(Rank);
-    B.Holy=Sheet->HolyLightStats(Rank); B.Haste=Sheet->LightningHasteStats(Rank);
+    B.Holy=Sheet->HolyLightStats(Rank,false); B.Haste=Sheet->LightningHasteStats(Rank);
     B.IceArmor=Sheet->IceArmorStats(Rank);
     B.Meteor=Sheet->FireMagicStats(TEXT("meteor"),Rank);
     B.FlameArmor=Sheet->FireMagicStats(TEXT("flameArmor"),Rank);
     B.Breath=Sheet->FireMagicStats(TEXT("dragonBreath"),Rank);
-    B.Domain=Sheet->ElectricMagicStats(TEXT("stormDomain"),Rank);
-    B.Lance=Sheet->ElectricMagicStats(TEXT("thunderLance"),Rank);
+    B.Domain=Sheet->ElectricMagicStats(TEXT("stormDomain"),Rank,false);
+    B.Lance=Sheet->ElectricMagicStats(TEXT("thunderLance"),Rank,false);
     UnknownDamageBalance::Tune(Loadout.Level,Spell);
     UnknownDamageBalance::Tune(Loadout.Level,B.Spikes);
     UnknownDamageBalance::Tune(Loadout.Level,B.Wall);

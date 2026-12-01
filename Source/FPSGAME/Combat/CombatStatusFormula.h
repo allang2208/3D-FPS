@@ -14,6 +14,7 @@ class FPSGAME_API UStatusMagicDamage : public UDamageType { GENERATED_BODY() };
 
 class UZhenmoRuneComponent;
 class UPrimitiveComponent;
+class APawn;
 /** Target-owned temporary reductions; seconds in UE, milliseconds in gamedev. */
 UCLASS(ClassGroup=(Combat),meta=(BlueprintSpawnableComponent))
 class FPSGAME_API UCombatStatusFormula : public UActorComponent
@@ -50,6 +51,13 @@ public:
     static constexpr int32 ArmorCorrosionMaxStacks=12;
     UFUNCTION(BlueprintCallable) void AddMagicResistanceShred(float Ratio,float Seconds);
     UFUNCTION(BlueprintCallable) void AddHolyWard(float Multiplier,float Seconds);
+    /** 光盾圣耀（圣光核心）：溢疗护盾吸收承伤，破盾或到期时引爆 4.5 m 圣爆。 */
+    void AddHolyAegis(APawn* Caster,float AddAmount,float MaxAmount,float Seconds,
+        float NovaRadiusCM,float NovaDamage,float NovaZombieMul,float NovaStunSeconds,float NovaKnockbackCM,
+        float NovaToughness,float NovaMagicPen,float NovaCritChance,float NovaCritDamage,float NovaMagicDamageBonus);
+    float HolyAegisRemaining() const;
+    float HolyAegisShieldAmount() const { return HolyAegisRemaining()>0.f?HolyAegisAmount:0.f; }
+    float AbsorbHolyAegis(float IncomingDamage);
     UFUNCTION(BlueprintCallable) void AddMagicVulnerability(int32 Stacks=1);
     void AddRuneMagicVulnerability(float Ratio,float Seconds);
     void AddZhenmoSource(UZhenmoRuneComponent* Source);
@@ -76,6 +84,19 @@ public:
     void AddFrostBastion(float Reduction,float Seconds);
     float FrostBastionRemaining() const;
     float FrostBastionDamageMultiplier() const;
+    /** 瞬凝雷护（天罚神雷·瞬凝雷护）：落锁施放获瞬时雷盾减伤，刷新时长并取较高比例。 */
+    void AddThunderJudgmentWard(float Reduction,float Seconds);
+    float ThunderJudgmentWardRemaining() const;
+    float ThunderJudgmentWardDamageMultiplier() const;
+    /** 神雷共鸣（天罚神雷 × 疾雷锤座）：8s 疾雷蓄力提速、免蓝耗、落雷扩域。 */
+    void AddThunderJudgmentResonance(float Seconds,float ChargeSpeedBonus=.5f,float CallRadiusCM=450.f);
+    float ThunderJudgmentResonanceRemaining() const;
+    bool HasThunderJudgmentResonance() const { return ThunderJudgmentResonanceRemaining()>0.f; }
+    float ThunderJudgmentResonanceChargeSpeedBonus() const { return HasThunderJudgmentResonance()?ThunderJudgmentResonanceChargeSpeed:0.f; }
+    float ThunderJudgmentResonanceCallRadiusCM() const { return HasThunderJudgmentResonance()?ThunderJudgmentResonanceCallRadius:0.f; }
+    /** 贯雷余雷接锤：接回天劫充能锤后 3s 免重击蓄力体力消耗。 */
+    void AddJudgmentFreeHeavy(float Seconds);
+    bool HasJudgmentFreeHeavy() const;
     float BreakingSealRemaining() const;
     void GrantMagicInspiration();
     float MagicInspirationAttackSpeed() const{return MagicInspirationTime>0.f?1.25f:1.f;}
@@ -86,6 +107,7 @@ public:
     void AddBleedingHit(AActor* Source,int32 Stacks,const FHitResult& Hit);
     void AddOilBurn(AActor* Source,float MagicAttack,int32 Stacks=1);
     int32 BurnCount() const { return Burns.Num(); }
+    int32 ConsumeBurnStacks(int32 MaxConsume);
     UFUNCTION(BlueprintCallable) void AddBurn(AActor* Source,float MagicAttack,int32 Stacks=1,float Seconds=3,float DamageMultiplier=.5f,float TickSeconds=.5f);
     UFUNCTION(BlueprintCallable) void SetStatusImmune(bool Immune);
     bool IsImmune()const{return bImmune||ImmuneTime>0;}
@@ -93,6 +115,8 @@ public:
     UFUNCTION(BlueprintCallable) void AddStatusImmune(float Seconds);
     // Returns true once at the overload threshold. The spell owns the resulting chain.
     bool AddElectrified(int32 Stacks,float Seconds,int32 OverloadThreshold,float BonusPerStack,int32 RetainedStacks=0);
+    /** Detonate hook (Thunder Judgment): returns prior stack count and clears (or keeps RetainedStacks). */
+    int32 ConsumeElectrified(int32 RetainedStacks=0);
     float ElectricMultiplier()const{return ElectrifiedTime>0?1+ElectrifiedStacks*ElectrifiedBonus:1.f;}
     int32 ElectrifiedCount()const{return ElectrifiedTime>0?ElectrifiedStacks:0;}
 
@@ -137,6 +161,8 @@ public:
     void AddChill(int32 Stacks,float Seconds,bool bRefreshDuration=false);
     /** Direct freeze (e.g. Ice Spike Glacial Lance headshot); respects control immunity. */
     void AddFreeze(float Seconds);
+    /** Elemental Arrow Freeze spec: freezes chilled target once per perTargetCooldown seconds. */
+    bool TryApplyElementalArrowFreeze(float FreezeSeconds,float CooldownSeconds);
     /** Shatter hook: breaks Frozen first; otherwise consumes up to ChillCost chill stacks. */
     void ConsumeFrostForShatter(int32 ChillCost);
     int32 ChillCount() const{return ChillTime>0.f?ChillStacks:0;}
@@ -222,6 +248,20 @@ private:
     double IceWallCoverEndsAt=0.;
     float FrostBastionReduction=0.f;
     double FrostBastionEndsAt=0.;
+    float ThunderJudgmentWardReduction=0.f;
+    double ThunderJudgmentWardEndsAt=0.;
+    double ThunderJudgmentResonanceEndsAt=0.;
+    float ThunderJudgmentResonanceChargeSpeed=.5f;
+    float ThunderJudgmentResonanceCallRadius=450.f;
+    double JudgmentFreeHeavyEndsAt=0.;
+    double ElementalFreezeCooldownUntil=0.;
+    void ClearHolyAegis(bool bDetonate);
+    TWeakObjectPtr<APawn> HolyAegisCaster;
+    float HolyAegisAmount=0.f;
+    double HolyAegisEndsAt=0.;
+    float HolyAegisNovaRadiusCM=450.f,HolyAegisNovaDamage=0.f,HolyAegisNovaZombieMul=2.f;
+    float HolyAegisNovaStunSeconds=1.5f,HolyAegisNovaKnockbackCM=180.f,HolyAegisNovaToughness=0.f;
+    float HolyAegisNovaMagicPen=0.f,HolyAegisNovaCritChance=0.f,HolyAegisNovaCritDamage=0.f,HolyAegisNovaMagicDamageBonus=0.f;
     float MagicInspirationTime=0.f;
     float RiposteTime=0,RiposteSpeed=1,RiposteStamina=1;
     TWeakObjectPtr<AActor> BleedSource;

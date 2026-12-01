@@ -61,10 +61,23 @@ bool UColdSteelStatusModel::ApplyNetworkInventoryReply(const UColdSteelInventory
     if(SameLivingPawn&&ElementalArrow::IsElement(Reply->ArrowElement))
     {
         const auto* GS=GetWorld()->GetGameState();
-        const float Remaining=FMath::Clamp(float(Reply->ElementCooldownEnd-(GS?GS->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds())),0.f,Reply->ElementCooldown);
-        if(Reply->ArrowElement==EArrowElement::Fire){Next.FireballCooldown=Remaining;Next.FireballCooldownDuration=Reply->ElementCooldown;}
-        else if(Reply->ArrowElement==EArrowElement::Ice){Next.IceSpikeCooldown=Remaining;Next.IceSpikeCooldownDuration=Reply->ElementCooldown;}
-        else {Next.LightningCooldown=Remaining;Next.LightningCooldownDuration=Reply->ElementCooldown;}
+        const double Now=GS?GS->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds();
+        if(Reply->bTriElementFused)
+        {
+            Next.FireballCooldown=FMath::Clamp(float(Reply->FireCooldownEnd-Now),0.f,Reply->FireCooldown);
+            Next.FireballCooldownDuration=Reply->FireCooldown;
+            Next.IceSpikeCooldown=FMath::Clamp(float(Reply->IceCooldownEnd-Now),0.f,Reply->IceCooldown);
+            Next.IceSpikeCooldownDuration=Reply->IceCooldown;
+            Next.LightningCooldown=FMath::Clamp(float(Reply->LightningCooldownEnd-Now),0.f,Reply->LightningCooldown);
+            Next.LightningCooldownDuration=Reply->LightningCooldown;
+        }
+        else
+        {
+            const float Remaining=FMath::Clamp(float(Reply->ElementCooldownEnd-Now),0.f,Reply->ElementCooldown);
+            if(Reply->ArrowElement==EArrowElement::Fire){Next.FireballCooldown=Remaining;Next.FireballCooldownDuration=Reply->ElementCooldown;}
+            else if(Reply->ArrowElement==EArrowElement::Ice){Next.IceSpikeCooldown=Remaining;Next.IceSpikeCooldownDuration=Reply->ElementCooldown;}
+            else {Next.LightningCooldown=Remaining;Next.LightningCooldownDuration=Reply->ElementCooldown;}
+        }
     }
     if(Reply->bResourcesChanged&&SameLivingPawn)
     {Next.Mana=FMath::Min(float(ResourceMaximum(Next,true)),Next.Mana+Reply->ManaRestored);}

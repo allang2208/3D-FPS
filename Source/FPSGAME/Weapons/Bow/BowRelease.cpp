@@ -289,6 +289,10 @@ bool UBowWeaponComponent::LooseArrow(float Ratio,bool bPerfect)
     {
         FString Reason;
         bool bSpentOwnedArrow = false;
+        TArray<FElementalArrowCast> VolleyCasts;
+        float VolleyDamageScale = 1.f;
+        const bool bTripleVolley = !bIllumination && ArrowElement != EArrowElement::None
+            && Profile->BuildTripleVolleyCasts(ElementCast, Clamped, BeamMana, VolleyCasts, VolleyDamageScale);
         if(bAurora||ArrowElement!=EArrowElement::None||bIllumination)
         {
             bSpentOwnedArrow=!Pawn->HasInfiniteReserveAmmoFor(ArrowId);
@@ -299,6 +303,7 @@ bool UBowWeaponComponent::LooseArrow(float Ratio,bool bPerfect)
             After.StaminaRecoveryDelay=Profile->StaminaSettings().RecoveryDelay;
             if(!Profile->HasInfiniteMana())After.Mana-=BeamMana;
             if(bIllumination)Profile->StageIlluminationArrowCost(After,LightCast);
+            else if(bTripleVolley)for(const auto& VC:VolleyCasts)Profile->StageElementalArrowCost(After,VC);
             else if(ArrowElement!=EArrowElement::None)Profile->StageElementalArrowCost(After,ElementCast);
             if(!Profile->CommitCampfireState(After,TEXT("Inventory"))){Arrow->Destroy();ShowFeedback(TEXT("箭支消耗未保存，未发射"));return false;}
         }
@@ -312,17 +317,20 @@ bool UBowWeaponComponent::LooseArrow(float Ratio,bool bPerfect)
         Shot.DamageContext = FMath::Clamp(Ratio, 0.f, 1.f); // 联机上报：拉弦比，服务端按影子档案复算箭伤
         const auto* Item = Profile->ActiveBow();
         const float BaseDamage = Shot.DamagePanel.Total() > 0.f ? Shot.DamagePanel.Total() : FullDamage;
+        // Elemental arrows always separate full physical arrow damage + attached elemental magic damage
+        // (Tri-Elemental Fusion keeps 100% physical arrow damage on the single fused arrow and halves each of the 3 elements).
         const float Damage = BaseDamage * ChargeDamage * (bPiercing?Piercing.DamageMultiplier:1.f)
             * (Item ? Profile->AmmoDamageMultiplier(*Item) : 1.f);
         if (CriticalChance >= 0.f) Shot.CriticalChance = FMath::Max(Shot.CriticalChance, CriticalChance);
         if (ToughnessMultiplier > 0.f) Shot.ToughnessDamageMultiplier = ToughnessMultiplier;
+        const float RecoverySec = Item ? ColdSteelInventory::Number(*Item, TEXT("arrow_recovery_seconds"), 120.f) : 120.f;
         // 箭模取自 arrow 部件：已选箭种的弦上网格与飞行网格一致，箭台保持独立。
         Arrow->Configure(Damage, Speed, GravityCM, RangeCM, Shot,
                          ArrowPart ? ArrowPart->GetMesh() : nullptr,
                          ArrowHeadMesh ? ArrowHeadMesh.Get() : nullptr,
-                         ArrowRadiusCM, ArrowLengthCM, ArrowId, bSpentOwnedArrow,
-                         Item ? ColdSteelInventory::Number(*Item, TEXT("arrow_recovery_seconds"), 120.f) : 120.f);
-        Arrow->SetElementalCast(ElementCast);
+                         ArrowRadiusCM, ArrowLengthCM, ArrowId, bSpentOwnedArrow, RecoverySec);
+        if(bTripleVolley) Arrow->SetElementalCasts(VolleyCasts);
+        else Arrow->SetElementalCast(ElementCast);
         if(bIllumination){Arrow->SetIlluminationCast(LightCast);Light->ShotCommitted();}
         if(Element&&ArrowElement!=EArrowElement::None)Element->ShotCommitted();
         if(Profile&&(bAurora||bIllumination||ArrowElement!=EArrowElement::None))Profile->NotifyMagicReleased();

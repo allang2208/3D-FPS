@@ -1,0 +1,90 @@
+{
+  "manifest_out": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\master_manifest.json",
+  "items": [
+    {
+      "name": "S_TJ_Stage1_PrisonErupt",
+      "preset": "sfx_spatial",
+      "input": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\Prepared\\S_TJ_Stage1_PrisonErupt.wav",
+      "output": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\FinalMasters\\S_TJ_Stage1_PrisonErupt.wav",
+      "dsp": {
+        "target_rms_db": -12.0,
+        "true_peak_db": -0.5,
+        "trim_head": false,
+        "trim_tail": false
+      }
+    },
+    {
+      "name": "S_TJ_Stage2_RicochetCrack_01",
+      "preset": "sfx_spatial",
+      "input": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\Prepared\\S_TJ_Stage2_RicochetCrack_01.wav",
+      "output": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\FinalMasters\\S_TJ_Stage2_RicochetCrack_01.wav",
+      "dsp": {
+        "target_rms_db": -12.0,
+        "true_peak_db": -0.4,
+        "trim_head": false,
+        "trim_tail": false
+      }
+    },
+    {
+      "name": "S_TJ_Stage2_RicochetCrack_02",
+      "preset": "sfx_spatial",
+      "input": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\Prepared\\S_TJ_Stage2_RicochetCrack_02.wav",
+      "output": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\FinalMasters\\S_TJ_Stage2_RicochetCrack_02.wav",
+      "dsp": {
+        "target_rms_db": -12.0,
+        "true_peak_db": -0.4,
+        "trim_head": false,
+        "trim_tail": false
+      }
+    },
+    {
+      "name": "S_TJ_Stage2_RicochetCrack_03",
+      "preset": "sfx_spatial",
+      "input": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\Prepared\\S_TJ_Stage2_RicochetCrack_03.wav",
+      "output": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\FinalMasters\\S_TJ_Stage2_RicochetCrack_03.wav",
+      "dsp": {
+        "target_rms_db": -12.0,
+        "true_peak_db": -0.4,
+        "trim_head": false,
+        "trim_tail": false
+      }
+    },
+    {
+      "name": "S_TJ_Stage3_VacuumInhale",
+      "preset": "sfx_spatial",
+      "input": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\Prepared\\S_TJ_Stage3_VacuumInhale.wav",
+      "output": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\FinalMasters\\S_TJ_Stage3_VacuumInhale.wav",
+      "dsp": {
+        "target_rms_db": -13.0,
+        "true_peak_db": -0.8,
+        "trim_head": false,
+        "trim_tail": false
+      }
+    },
+    {
+      "name": "S_TJ_Stage3_SingularityDetonate",
+      "preset": "sfx_spatial",
+      "input": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\Prepared\\S_TJ_Stage3_SingularityDetonate.wav",
+      "output": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\FinalMasters\\S_TJ_Stage3_SingularityDetonate.wav",
+      "dsp": {
+        "target_rms_db": -11.0,
+        "true_peak_db": -0.3,
+        "trim_head": false,
+        "trim_tail": false
+      }
+    },
+    {
+      "name": "S_TJ_EternalCore_Hum",
+      "preset": "sfx_spatial",
+      "input": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\Prepared\\S_TJ_EternalCore_Hum.wav",
+      "output": "D:\\FPS3D\\FPSGAME\\SourceAssets\\ThunderJudgmentPrisonV2_20261129\\Audio\\FinalMasters\\S_TJ_EternalCore_Hum.wav",
+      "dsp": {
+        "target_rms_db": -15.0,
+        "true_peak_db": -1.5,
+        "trim_head": false,
+        "trim_tail": false,
+        "loop_crossfade_sec": 0.45
+      }
+    }
+  ]
+}

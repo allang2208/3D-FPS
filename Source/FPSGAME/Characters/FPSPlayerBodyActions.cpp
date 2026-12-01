@@ -17,6 +17,7 @@
 #include "../Movement/FPSTraversalComponent.h"
 #include "../Skills/FPSFireballComponent.h"
 #include "../Skills/FPSAbsoluteZeroComponent.h"
+#include "../Skills/BowHeldMagicVisual.h"
 #include "../Skills/FPSQuickCombatComponent.h"
 #include "../Weapons/DualPistolQuickCombatMotion.h"
 #include "../Weapons/Unarmed/FPSUnarmedIdleComponent.h"
@@ -389,6 +390,10 @@ FFPSBodyState UFPSPlayerBodyComponent::SampleRemoteAuthorityState() const
     {State.ConsumeHands=0;State.ConsumeStowWeight=0.f;State.bConsumeWeaponsHidden=false;}
     if(State.Action==EFPSBodyAction::Dead||State.Action==EFPSBodyAction::Traverse)
     {State.OffhandReloadPhase=0;State.OffhandReloadLowerWeight=0.f;State.OffhandReloadProgress=State.OffhandReloadProgressRate=0.f;State.bOffhandReloadReturnFromReload=false;}
+    // The owner's packet supplies the pose; only the server selects its magic kind.
+    const bool bRemoteFullDraw=State.Family==TEXT("Bow")&&(State.BowClip==TEXT("Hold")
+        ||(State.BowClip==TEXT("Draw")&&State.BowClipLength>.01f&&State.BowClipTime>=State.BowClipLength-.03f));
+    State.BowMagic=State.Family==TEXT("Bow")?UBowHeldMagicVisual::KindFor(Pawn,bRemoteFullDraw):0;
     return State;
 }
 

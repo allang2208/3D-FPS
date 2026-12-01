@@ -106,7 +106,8 @@ public:
     bool IsHeavyCharging() const;
     bool IsThunderCalling() const;
     bool OwnsThunderCallResources() const {return IsThunderCalling()||bThunderCallResourcesDirty;}
-    bool IsHeavyChargeConsumingStamina() const {return bThunderCallSeat?IsThunderCalling():IsHeavyCharging();}
+    bool IsHeavyChargeConsumingStamina() const;
+    void TriggerJudgmentCallPose();
     void NoteThunderCallResourcesSpent(){bThunderCallResourcesDirty=true;}
     void CancelHeavyCharge();
     float DashReadyFraction() const;

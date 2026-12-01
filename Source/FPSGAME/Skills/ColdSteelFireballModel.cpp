@@ -194,6 +194,7 @@ bool UColdSteelStatusModel::RefundUnreleasedCast(float PaidMana,FName Skill)
     if(Skill==TEXT("blizzard"))PaidMana=P.bBlizzardReserved?P.BlizzardReservedMana:0.f;
     if(Skill==TEXT("fireTornado"))PaidMana=P.bFireTornadoReserved?P.FireTornadoReservedMana:0.f;
     if(Skill==TEXT("absoluteZero"))PaidMana=P.bAbsoluteZeroReserved?P.AbsoluteZeroReservedMana:0.f;
+    if(Skill==TEXT("thunderJudgment"))PaidMana=P.bThunderJudgmentReserved?P.ThunderJudgmentReservedMana:0.f;
     if(Skill==TEXT("dragonBreath"))PaidMana=P.bDragonBreathReserved?P.DragonBreathReservedMana:0.f;
     if(ElectricMagic::IsSkill(Skill))PaidMana=P.ElectricReservedMana.FindRef(Skill);
     if(Skill==TEXT("iceWall"))PaidMana=P.bIceWallReserved?P.IceWallReservedMana:0.f;
@@ -211,6 +212,7 @@ bool UColdSteelStatusModel::RefundUnreleasedCast(float PaidMana,FName Skill)
     else if(Skill==TEXT("fireTornado")){P.bFireTornadoReserved=false;P.FireTornadoReservedMana=0;Clear(P.FireTornadoCooldown,P.FireTornadoCooldownDuration);}
     else if(Skill==TEXT("blizzard")){P.bBlizzardReserved=false;P.BlizzardReservedMana=0;Clear(P.BlizzardCooldown,P.BlizzardCooldownDuration);}
     else if(Skill==TEXT("absoluteZero")){P.bAbsoluteZeroReserved=false;P.AbsoluteZeroReservedMana=0;Clear(P.AbsoluteZeroCooldown,P.AbsoluteZeroCooldownDuration);}
+    else if(Skill==TEXT("thunderJudgment")){P.bThunderJudgmentReserved=false;P.ThunderJudgmentReservedMana=0;Clear(P.ThunderJudgmentCooldown,P.ThunderJudgmentCooldownDuration);}
     else if(Skill==TEXT("iceSpike"))Clear(P.IceSpikeCooldown,P.IceSpikeCooldownDuration);
     else if(Skill==TEXT("iceWall")){P.bIceWallReserved=false;P.IceWallReservedMana=0;Clear(P.IceWallCooldown,P.IceWallCooldownDuration);}
     return CommitState(MoveTemp(P));

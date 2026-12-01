@@ -54,3 +54,18 @@
 - **龙息 3D 体积火焰（`VolumeV8R8`）与洁净第一人称**：密度/色温/消光/卷曲采用真随机 3D FBM HLSL（`SourceAssets/DragonBreath20261013/VolumeV8R8_20261128/*.hlsl`），保持 `Strength = 0` 后台非阻塞材质预热契约不变；1P 近镜头喷焰剥离贴脸烟片与大密度遮挡火星，仅保留洁净边缘余烬。
 - **陨星天灾级火海与热油同源（`MeteorCataclysmR8/R9`）**：陨星持续火海复用热油火场写实火焰着色与地面燃烧层，避免卡通橙色发光球；离线调整并固化于 `Tools/Skills/author_meteor_cataclysm_r8.py`。
 - **火龙卷程序化漏斗与分层音频（`FireTornado20261128`）**：程序化漏斗/热浪双网格（`SM_FireTornadoFunnel / SM_FireTornadoHeatHaze`）配分频分层 48kHz/24-bit 单声道空间音效（`S_FireTornado_{Cast,Loop,End}`），作者入口见 `Tools/Skills/author_fire_tornado_assets.py` 与 `SourceAssets/FireTornado20261128/`。
+
+---
+
+## 4. 终极雷狱 4K SDF 符文、顶口云眼衔接与流式显存规范（`ThunderJudgment V2 R5–R10`，2026-11-30）
+
+- **4K 精确欧氏 SDF 雕刻符文与贴图流式红线**：
+  - 碑体雕刻发光符文使用 4K 精确欧氏距离场（`T_TJ_PylonRunes_4K`）配合 HLSL `Texture2DSampleGrad` + 解析 `fwidth()` 抗锯齿，远近视距均无锯齿糊边；**严禁对 SDF 或法线贴图应用 `TMGS_SHARPEN*` 锐化 mip**（会畸变距离场阈值），统一使用 `TMGS_SIMPLE_AVERAGE`。
+  - **4K PBR 与大场景 VFX 贴图禁止常驻 `never_stream = True`**：`never_stream = True` 仅限第 0 帧即需满清的短时蓄力 2K 矢量法阵（~4 MB）；天罚神雷 7×4K 大理石/黄金/符文 + 3×2K 地印/漩涡贴图统一 `never_stream = False`（实测离场释放约 `165 MB` 显存，近景仍流式满清 4K），并同步固化在离线导入脚本（`Tools/Skills/author_thunder_judgment_v2_assets.py`）防重导回退。
+- **天空漩涡与垂直终结天柱顶口无缝衔接（`NetKind = 2`）**：
+  - 垂直天柱顶部**禁止叠加水平虹膜光环**（`RayIrisTail` 会在高空云眼下方形成浮空青环穿帮），也**禁止覆盖大面积泛白 3D 漏斗罩**（会洗白深蓝风暴暗眼层次）。
+  - 正确做法：保留 2 层错角纯净白蓝交叉条片（`0°/30°`、`1.0×/0.72×`）并由世界高度 `TopZ/BotZ` 驱动顶部 `4%` 严零圆顶羽化（`M_TJ_VerdictBeam`），配合 `M_TJ_SkyVortex` 深暗旋云封眼 + 落雷瞬间 `r < 0.15` 紧致入口电浆核 + 6 道云眼馈电根弧；所有二次坍缩柱（如永劫磁核二爆）统一走 `SpawnReplicatedJudgmentColumn`，彻底消除平切三角 V 缺口与废弃旧柱槽位。
+- **专用服短路与冗余资产清理**：
+  - 终极技能组件 `BeginPlay()` 在 `NM_DedicatedServer` 直接置 `bAssetsReady = true; return;`，区域 `InitializeZone()` 仅在 `ShouldRenderCosmetics()` 为真时校验表现资产；复演电弧/天柱通过 `AFPSLightningArc` 复制纯几何参数由客户端自载表现。废弃资产（如移除的烟雾团/漏斗材质）须同步移出 `AssetPaths()`、`PlayerSkillAssets` 并经 AssetRegistry 零引用确认后删除孤立包。
+
+入口参考：`Tools/Skills/author_thunder_judgment_v2_meshes.py`、`generate_thunder_judgment_marble_textures.py`、`generate_thunder_judgment_gold_textures.py`、`author_thunder_judgment_v2_assets.py`、`apply_thunder_judgment_gold_r6.py`、`author_thunder_judgment_verdict_seam_r9.py`、`SourceAssets/ThunderJudgmentPrisonV2_20261129/`。

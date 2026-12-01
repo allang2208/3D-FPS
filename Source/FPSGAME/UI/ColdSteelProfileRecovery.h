@@ -46,6 +46,7 @@ inline void NetworkSpells(FColdSteelProfile& Into,const FColdSteelProfile& From,
     Into.BlizzardCooldown=Remaining(From.BlizzardCooldown,From.bBlizzardReserved);Into.BlizzardCooldownDuration=From.BlizzardCooldownDuration;
     Into.AbsoluteZeroCooldown=Remaining(From.AbsoluteZeroCooldown,From.bAbsoluteZeroReserved);Into.AbsoluteZeroCooldownDuration=From.AbsoluteZeroCooldownDuration;
     Into.FireTornadoCooldown=Remaining(From.FireTornadoCooldown,From.bFireTornadoReserved);Into.FireTornadoCooldownDuration=From.FireTornadoCooldownDuration;
+    Into.ThunderJudgmentCooldown=Remaining(From.ThunderJudgmentCooldown,From.bThunderJudgmentReserved);Into.ThunderJudgmentCooldownDuration=From.ThunderJudgmentCooldownDuration;
     Into.bFireballReserved=From.bFireballReserved;
     Into.bIceSpikeReserved=From.bIceSpikeReserved;
     Into.bDragonBreathReserved=From.bDragonBreathReserved;
@@ -53,11 +54,13 @@ inline void NetworkSpells(FColdSteelProfile& Into,const FColdSteelProfile& From,
     Into.bBlizzardReserved=From.bBlizzardReserved;
     Into.bAbsoluteZeroReserved=From.bAbsoluteZeroReserved;
     Into.bFireTornadoReserved=From.bFireTornadoReserved;
+    Into.bThunderJudgmentReserved=From.bThunderJudgmentReserved;
     Into.DragonBreathReservedMana=From.DragonBreathReservedMana;
     Into.IceWallReservedMana=From.IceWallReservedMana;
     Into.BlizzardReservedMana=From.BlizzardReservedMana;
     Into.AbsoluteZeroReservedMana=From.AbsoluteZeroReservedMana;
     Into.FireTornadoReservedMana=From.FireTornadoReservedMana;
+    Into.ThunderJudgmentReservedMana=From.ThunderJudgmentReservedMana;
     Into.IlluminationArrowCooldown=Remaining(From.IlluminationArrowCooldown);
     Into.IlluminationArrowCooldownDuration=From.IlluminationArrowCooldownDuration;
     Into.MagicArrowRainCooldown=Remaining(From.MagicArrowRainCooldown);
@@ -103,6 +106,13 @@ inline bool InterruptedSpells(FColdSteelProfile& Clean,float MaxMana)
         Clean.FireTornadoCooldown=Clean.FireTornadoCooldownDuration=0;
     }
     Clean.FireTornadoReservedMana=0;
+    const bool AbandonedThunderJudgment=Clean.bThunderJudgmentReserved;Clean.bThunderJudgmentReserved=false;
+    if(AbandonedThunderJudgment)
+    {
+        Clean.Mana=FMath::Min(MaxMana,Clean.Mana+Clean.ThunderJudgmentReservedMana);
+        Clean.ThunderJudgmentCooldown=Clean.ThunderJudgmentCooldownDuration=0;
+    }
+    Clean.ThunderJudgmentReservedMana=0;
     const bool AbandonedElectric=!Clean.ElectricReservedMana.IsEmpty();
     for(const auto& Reserved:Clean.ElectricReservedMana)
     {
@@ -119,7 +129,7 @@ inline bool InterruptedSpells(FColdSteelProfile& Clean,float MaxMana)
     Clean.bDragonBreathReserved=false;Clean.DragonBreathReservedMana=0;
     const bool AbandonedQuick=Clean.bQuickCombatReserved||Clean.QuickCombatCooldown>0.f||Clean.QuickCombatCooldownDuration>0.f;
     Clean.bQuickCombatReserved=false;Clean.QuickCombatCooldown=Clean.QuickCombatCooldownDuration=0.f;
-    return AbandonedRain||AbandonedFireball||AbandonedIce||AbandonedIceWall||AbandonedBlizzard||AbandonedAbsoluteZero||AbandonedFireTornado||AbandonedElectric||AbandonedDragon||AbandonedQuick;
+    return AbandonedRain||AbandonedFireball||AbandonedIce||AbandonedIceWall||AbandonedBlizzard||AbandonedAbsoluteZero||AbandonedFireTornado||AbandonedThunderJudgment||AbandonedElectric||AbandonedDragon||AbandonedQuick;
 }
 
 inline void AlchemyProgress(FColdSteelProfile& Into,const FColdSteelProfile& Other)

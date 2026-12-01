@@ -184,12 +184,17 @@ bool AColdSteelPlayerState::ExecuteBowShot(const FColdSteelInventoryRequest& Req
     Spawn.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
     auto* Arrow=GetWorld()->SpawnActor<ABowArrow>(Request.Origin,Direction.Rotation(),Spawn);
     if(!Arrow)return Reject(TEXT("箭支生成失败"));
+    TArray<FElementalArrowCast> VolleyCasts;
+    float VolleyDamageScale=1.f;
+    const bool bTripleVolley=!Request.bIlluminationArrow&&ElementCast.Element!=EArrowElement::None
+        &&Model->BuildTripleVolleyCasts(ElementCast,Request.Charge,BeamMana,VolleyCasts,VolleyDamageScale);
     const auto Before=Model->Snapshot();auto After=Before;
     if(!Model->HasInfiniteMana())After.Mana-=BeamMana;
     if(Owned)After.AmmoPouch.FindOrAdd(Ammo)-=1;
     After.Stamina=FMath::Max(0.f,After.Stamina-Cost);
     After.StaminaRecoveryDelay=Model->StaminaTuning.RecoveryDelay;
-    if(ElementCast.Element!=EArrowElement::None)Model->StageElementalArrowCost(After,ElementCast);
+    if(bTripleVolley)for(const auto& VC:VolleyCasts)Model->StageElementalArrowCost(After,VC);
+    else if(ElementCast.Element!=EArrowElement::None)Model->StageElementalArrowCost(After,ElementCast);
     if(Request.bIlluminationArrow)Model->StageIlluminationArrowCost(After,LightCast);
     if(!Model->CommitCampfireState(After,TEXT("Inventory"),SlotName))
     {Arrow->Destroy();Reason=TEXT("箭支扣除未保存，未发射");return Reject(TEXT("箭支扣除未保存，未发射"));}
@@ -200,14 +205,20 @@ bool AColdSteelPlayerState::ExecuteBowShot(const FColdSteelInventoryRequest& Req
     Shot.BowTargetPenetration=bPiercing?Piercing.TargetPenetration:0;
     if(N(TEXT("critical_chance"),-1)>=0)Shot.CriticalChance=FMath::Max(Shot.CriticalChance,N(TEXT("critical_chance"),-1));
     if(N(TEXT("toughness_multiplier"),0)>0)Shot.ToughnessDamageMultiplier=N(TEXT("toughness_multiplier"),0);
+    // Elemental arrows retain 100% physical arrow damage; Tri-Elemental Fusion fuses all 3 elements onto the single arrow at 50% elemental damage each.
     const float Damage=(Shot.DamagePanel.Total()>0?Shot.DamagePanel.Total():N(TEXT("full_damage"),69))
         *ColdSteelBow::DrawDamageMultiplier(Request.Charge)*Model->AmmoDamageMultiplier(Fired)
         *(bPiercing?Piercing.DamageMultiplier:1.f);
-    Arrow->Configure(Damage,float(Stats.Speed)*100.f*FMath::Lerp(FMath::Clamp(N(TEXT("min_speed_ratio"),.35f),0.f,1.f),1.f,Request.Charge)
-        *(bPiercing?Piercing.SpeedMultiplier:1.f),
-        N(TEXT("arrow_gravity_cm"),980),float(Stats.Range)*100.f,Shot,Shaft,Head,
-        N(TEXT("arrow_radius_cm"),.3f),N(TEXT("arrow_length_cm"),76),Ammo,Owned,N(TEXT("arrow_recovery_seconds"),120));
-    Arrow->SetElementalCast(ElementCast);
+    const float LaunchSpeed=float(Stats.Speed)*100.f*FMath::Lerp(FMath::Clamp(N(TEXT("min_speed_ratio"),.35f),0.f,1.f),1.f,Request.Charge)
+        *(bPiercing?Piercing.SpeedMultiplier:1.f);
+    const float GravityCM=N(TEXT("arrow_gravity_cm"),980);
+    const float RangeCM=float(Stats.Range)*100.f;
+    const float RadiusCM=N(TEXT("arrow_radius_cm"),.3f);
+    const float LengthCM=N(TEXT("arrow_length_cm"),76);
+    const float RecoverySec=N(TEXT("arrow_recovery_seconds"),120);
+    Arrow->Configure(Damage,LaunchSpeed,GravityCM,RangeCM,Shot,Shaft,Head,RadiusCM,LengthCM,Ammo,Owned,RecoverySec);
+    if(bTripleVolley)Arrow->SetElementalCasts(VolleyCasts);
+    else Arrow->SetElementalCast(ElementCast);
     if(Request.bIlluminationArrow){Arrow->SetIlluminationCast(LightCast);Light->ShotCommitted();}
     if(Element&&ElementCast.Element!=EArrowElement::None)Element->ShotCommitted();
     if(bAurora||Request.bIlluminationArrow||ElementCast.Element!=EArrowElement::None)Model->NotifyMagicReleased();

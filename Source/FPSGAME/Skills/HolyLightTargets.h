@@ -6,5 +6,6 @@ namespace HolyLightTargets
     bool IsAlive(AActor* Target);
     bool IsZombie(const AActor* Target);
     float Heal(AActor* Target,float Amount);
+    float CurrentHealth(AActor* Target);
     float MaximumHealth(AActor* Target);
 }

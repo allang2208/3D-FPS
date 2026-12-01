@@ -31,3 +31,5 @@ description: UE5.6-UE5.8 gameplay C++ implementation for Actors, Components, Dat
 铁匠和木匠共用身体、独立头与工装的装配见[Jason R4 工匠身体](references/native-body-variants.md#铁匠与木匠共用-jason-r4)。
 
 骑乘视点、战马扬蹄甩落／跨栏跳跃去滑行与交谈注视参见[骑乘视点与交谈注视](references/mounted-view-and-resident-gaze.md)。
+
+- 新增或修改运行时 `MD_PostProcess` 相机/体积后处理混合项（防冷编译期引擎默认黄色四边边框）读取 [全局后处理着色器就绪守卫](references/postprocess-shader-guard.md)。 为什么：未就绪的后处理材质以 `Weight > 0` 挂入后会回退默认黄框，统一走 `UFPSPostProcessShaderGuardSubsystem` 可保证零黄框且常态零 Tick。

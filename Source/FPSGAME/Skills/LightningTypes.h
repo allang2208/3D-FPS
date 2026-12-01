@@ -33,9 +33,28 @@ struct FLightningCast
     UPROPERTY() float ElectrifyDuration=4; UPROPERTY() float ElectricBonusPerStack=.03f; UPROPERTY() float OverloadStun=1.2f; UPROPERTY() float OverloadRange=225; UPROPERTY() float CastHasteDuration=5;
     UPROPERTY() bool bGrantChain=false;
     UPROPERTY() float StunExtensionSeconds=0;
+    // Lightning Strike specialization snapshot fields (skill-tree.json:specializations.lightningStrike, 2026-11-29).
+    // Kept non-UPROPERTY so AFPSLightningArc::NetSpell does not replicate gameplay-only fields.
+    float ChainRampPerHop=0.f;
+    int32 ChainRampMaxHops=6;
+    float HopToughness=0.f;
+    float OverloadMagicShredRatio=0.f;
+    float OverloadMagicShredSeconds=0.f;
+    float RefluxCooldownRefund=0.f;
+    float RefluxManaRefund=0.f;
+    int32 RefluxMaxTriggers=0;
+    bool bVoltaicBounceCore=false;
+    float BounceRepeatDamageRatio=.75f;
+    float SkyThunderDelaySeconds=.28f;
+    float SkyThunderPerHopRatio=.35f;
+    int32 SkyThunderMaxHops=4;
+    int32 SkyThunderElectrifyStacks=1;
+    float SkyThunderToughness=180.f;
 };
 struct FLightningRewards
 {
     int32 Hits=0, Kills=0, CriticalHits=0, CriticalKills=0;
+    int32 RefluxTriggers=0;
+    float RefluxCooldownRefund=0.f, RefluxManaRefund=0.f;
     TMap<TWeakObjectPtr<AActor>,int64> KillRewards;
 };

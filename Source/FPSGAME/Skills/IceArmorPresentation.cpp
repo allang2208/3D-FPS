@@ -13,6 +13,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
 #include "SceneView.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "NiagaraComponent.h"
@@ -51,11 +52,17 @@ void UFPSIceArmorComponent::UpdateOutfit()
 }
 void UFPSIceArmorComponent::OnRep_Impact()
 {
-    if(GetNetMode()==NM_DedicatedServer||!Impact.Serial||Impact.Serial==LastImpactSerial||Remaining()<=0)return;
-    // Hit and cast state can arrive in different updates. Tick consumes the hit once both exist.
-    if(Impact.CastSerial!=State.Serial||!State.bActive)return;
-    LastImpactSerial=Impact.Serial;if(Clock()-Impact.At>.4||Impact.At<State.StartedAt)return;
-    VisualHitAt=Impact.At;VisualHitDirection=GetOwner()->GetActorTransform().TransformVectorNoScale(Impact.LocalDirection).GetSafeNormal();EmitChips(VisualHitDirection,5);
+    if(GetNetMode()==NM_DedicatedServer||!Impact.Serial||Impact.Serial==LastImpactSerial)return;
+    // Shatter Nova may fire right as duration expires (State.bActive flips false in the same bunch);
+    // normal impacts still require active armor.
+    if(!Impact.bShatterNova&&(Remaining()<=0||!State.bActive))return;
+    if(Impact.CastSerial!=State.Serial)return;
+    LastImpactSerial=Impact.Serial;
+    const double Window=Impact.bShatterNova?.6:.4;
+    if(Clock()-Impact.At>Window||Impact.At<State.StartedAt)return;
+    VisualHitAt=Impact.At;VisualHitDirection=GetOwner()->GetActorTransform().TransformVectorNoScale(Impact.LocalDirection).GetSafeNormal();
+    EmitChips(VisualHitDirection,Impact.bShatterNova?14:5);
+    if(Impact.bShatterNova&&CastSound)UGameplayStatics::PlaySoundAtLocation(this,CastSound,GetOwner()->GetActorLocation(),.9f,.82f);
 }
 void UFPSIceArmorComponent::UpdateVisuals(float Delta)
 {

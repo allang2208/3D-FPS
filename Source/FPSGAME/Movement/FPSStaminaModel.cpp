@@ -14,6 +14,7 @@
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "FPSExhaustionComponent.h"
 #include "../Skills/FPSMagicArrowRainComponent.h"
+#include "../Skills/LightningHasteSpeed.h"
 #include "../Survival/FPSSurvivalComponent.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "Dom/JsonObject.h"
@@ -123,7 +124,7 @@ float UColdSteelStatusModel::SprintStaminaPerSecond() const
     // 装备的 sprintStaminaCost 为负时降低奔跑消耗；下限 0，避免出现负消耗。
     // 套装效果（ST6 战术套）与装备同口径叠加，角色面板与实机消耗读同一处。
     const float Equipment=FMath::Max(0.f,1.f+float(EquipmentBonus(TEXT("sprintStaminaCost"))+SetEffect(TEXT("sprintStaminaCost"))));
-    return StaminaTuning.SprintPerSecond*SwordCost*(Guard?Guard->SprintStaminaMultiplier():1.f)*Equipment*ActionStaminaMultiplier();
+    return StaminaTuning.SprintPerSecond*SwordCost*(Guard?Guard->SprintStaminaMultiplier():1.f)*Equipment*LightningHaste::StaminaCostMultiplier(RuntimePawn())*ActionStaminaMultiplier();
 }
 FColdSteelMeleeStaminaReadout UColdSteelStatusModel::MeleeStaminaReadout(const AFPSGAMECharacter* Pawn) const
 {

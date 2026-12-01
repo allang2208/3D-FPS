@@ -72,6 +72,7 @@ FColdSteelSkillEffect UColdSteelStatusModel::CriticalStrikeEffect(int32 AtLevel)
     // critDamageBonus and are added in the weapon shot path). Set-level crit damage
     // is a separate five-piece effect.
     E.CriticalDamageBonus+=float(EquipmentBonus(TEXT("critDamageBonus"))+SetEffect(TEXT("critDamage")));
+    if(AtLevel<0)E.CriticalDamageBonus+=LightningHaste::CritDamageBonus(RuntimePawn());
     return E;
 }
 FColdSteelSkillProgress UColdSteelStatusModel::PistolProgress() const
@@ -109,7 +110,7 @@ float UColdSteelStatusModel::DodgeStaminaCost(int32 AtLevel) const
 {
     const auto* Guard=CurrentPawn.IsValid()?CurrentPawn->FindComponentByClass<UTangDaoGuardComponent>():nullptr;
     const auto* Charms=CurrentPawn.IsValid()?CurrentPawn->HatchetCharms.Get():nullptr;
-    return (Charms&&Charms->StepReady()?.76f:1.f)*StaminaTuning.DodgeCost*(1.f-DodgeEffect(AtLevel).DodgeCostReduction)*(Guard?Guard->DodgeStaminaMultiplier():1.f)*ActionStaminaMultiplier();
+    return (Charms&&Charms->StepReady()?.76f:1.f)*StaminaTuning.DodgeCost*(1.f-DodgeEffect(AtLevel).DodgeCostReduction)*(Guard?Guard->DodgeStaminaMultiplier():1.f)*(AtLevel<0?LightningHaste::StaminaCostMultiplier(RuntimePawn()):1.f)*ActionStaminaMultiplier();
 }
 bool UColdSteelStatusModel::TrainDodge(int32 Amount)
 {
@@ -771,7 +772,7 @@ void UColdSteelStatusModel::QueueProgressNotices(const FColdSteelProfile& Before
         N.Detail=FString::Printf(TEXT("获得 %d 点属性点 · 打开角色状态进行分配"),After.Points-Before.Points);
         ProgressNotices.Add(MoveTemp(N));
     }
-    const FColdSteelSkillDefinition* NoticeDefinitions[]={&StormDomainSkill,&ThunderLanceSkill,&RifleSkill,&PistolSkill,&CriticalStrikeSkill,&FireballSkill,&FireTornadoSkill,&IceSpikeSkill,&IceWallSkill,&BlizzardSkill,&AbsoluteZeroSkill,&LightningSkill,&HolyLightSkill,&MeteorSkill,&FlameArmorSkill,&IceArmorSkill,&LightningHasteSkill,&DragonBreathSkill,&DodgeSkill,&DexterousHandsSkill,&QuickCombatSkill,&MasteryDefinition(TEXT("twoHandedMastery")),&MasteryDefinition(TEXT("oneHandedMastery")),&MasteryDefinition(TEXT("swordMastery")),&MasteryDefinition(TEXT("bluntMastery")),&MasteryDefinition(TEXT("machineGunMastery")),&MasteryDefinition(TEXT("shotgunMastery")),&MasteryDefinition(TEXT("bowMastery")),&MasteryDefinition(TEXT("heartPiercingArrow")),&MasteryDefinition(TEXT("magicArrowRain")),&MasteryDefinition(TEXT("elementalArrow")),&MasteryDefinition(TEXT("illuminationArrow")),&MasteryDefinition(TEXT("heavyStrike")),&MasteryDefinition(TEXT("swordUppercut")),&MasteryDefinition(TEXT("chainSlash")),&MasteryDefinition(TEXT("leapStrike")),&MasteryDefinition(TEXT("shadowStepSlash")),&MasteryDefinition(TEXT("whirlwind")),&MasteryDefinition(TEXT("dashAttack"))};
+    const FColdSteelSkillDefinition* NoticeDefinitions[]={&StormDomainSkill,&ThunderLanceSkill,&ThunderJudgmentSkill,&RifleSkill,&PistolSkill,&CriticalStrikeSkill,&FireballSkill,&FireTornadoSkill,&IceSpikeSkill,&IceWallSkill,&BlizzardSkill,&AbsoluteZeroSkill,&LightningSkill,&HolyLightSkill,&MeteorSkill,&FlameArmorSkill,&IceArmorSkill,&LightningHasteSkill,&DragonBreathSkill,&DodgeSkill,&DexterousHandsSkill,&QuickCombatSkill,&MasteryDefinition(TEXT("twoHandedMastery")),&MasteryDefinition(TEXT("oneHandedMastery")),&MasteryDefinition(TEXT("swordMastery")),&MasteryDefinition(TEXT("bluntMastery")),&MasteryDefinition(TEXT("machineGunMastery")),&MasteryDefinition(TEXT("shotgunMastery")),&MasteryDefinition(TEXT("bowMastery")),&MasteryDefinition(TEXT("heartPiercingArrow")),&MasteryDefinition(TEXT("magicArrowRain")),&MasteryDefinition(TEXT("elementalArrow")),&MasteryDefinition(TEXT("illuminationArrow")),&MasteryDefinition(TEXT("heavyStrike")),&MasteryDefinition(TEXT("swordUppercut")),&MasteryDefinition(TEXT("chainSlash")),&MasteryDefinition(TEXT("leapStrike")),&MasteryDefinition(TEXT("shadowStepSlash")),&MasteryDefinition(TEXT("whirlwind")),&MasteryDefinition(TEXT("dashAttack"))};
     for(const auto* Definition:NoticeDefinitions)
     {
     const auto* Old=Before.Skills.Find(Definition->Id); const auto* New=After.Skills.Find(Definition->Id);
@@ -819,6 +820,7 @@ void UColdSteelStatusModel::QueueProgressNotices(const FColdSteelProfile& Before
         if(Definition->Id==TEXT("iceWall"))N.Detail=FString::Printf(TEXT("冰墙成长 · %d 段 · %.1f 秒"),IceWallStats(New->Level).Count,IceWallStats(New->Level).Duration);
         if(Definition->Id==TEXT("blizzard")){const auto C=BlizzardStats(New->Level);N.Detail=FString::Printf(TEXT("暴风雪成长 · 范围 %.2f × %.2f 米 · 持续 %.0f 秒"),C.RadiusX*.02f,C.RadiusY*.02f,C.Duration);}
         if(Definition->Id==TEXT("absoluteZero")){const auto C=AbsoluteZeroStats(New->Level);N.Detail=FString::Printf(TEXT("绝对零度成长 · 半径 %.1f 米 · 环爆 %.0f 伤害 · 冷却 %.1f 秒"),C.Radius/100.f,C.Damage,C.Cooldown);}
+        if(Definition->Id==TEXT("thunderJudgment")){const auto C=ThunderJudgmentStats(New->Level);N.Detail=FString::Printf(TEXT("天罚神雷成长 · 半径 %.1f 米 · 终末 %.0f 伤害 · 冷却 %.1f 秒"),C.Radius/100.f,C.VerdictDamage,C.Cooldown);}
         if(FireMagic::IsSkill(Definition->Id))N.Detail=FString::Printf(TEXT("火系魔法提升 · 持续 %.0f 秒"),FireMagicStats(Definition->Id,New->Level).Duration);
         if(Definition->Id==TEXT("dragonBreath")){const auto C=FireMagicStats(Definition->Id,New->Level);N.Detail=FString::Printf(TEXT("龙息成长 · 半径 %.2f 米 · 每跳 %.0f 伤害"),C.Radius/100,C.Damage);}
         if(Definition->Id==TEXT("holyLight"))N.Detail=TEXT("圣光伤害与治疗提升");

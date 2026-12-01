@@ -10,6 +10,7 @@ FLinearColor UColdSteelSkillTreeScreen::ToneColor(const FString& Tone) const
 { using namespace ColdSteelSkillTree; using EStatus = SColdSteelSkillTreeCanvas::EStatus; using EEdge = SColdSteelSkillTreeCanvas::EEdge;
     if(Tone == TEXT("ice")) return FLinearColor::FromSRGBColor(FColor(143, 208, 255));
     if(Tone == TEXT("storm")) return FLinearColor::FromSRGBColor(FColor(185, 178, 255));
+    if(Tone == TEXT("holy")) return FLinearColor::FromSRGBColor(FColor(255, 214, 118));
     if(Tone == TEXT("steel")) return ColdSteelUI::Gray(222);
     return FLinearColor::FromSRGBColor(FColor(255, 138, 76));
 }
@@ -102,7 +103,7 @@ SColdSteelSkillTreeCanvas::FSource UColdSteelSkillTreeScreen::TreeSource() const
             else V.State = V.Status == EStatus::Maxed ? TEXT("已满级") : Kind;
         }
         if(Id==TEXT("holyLight")&&!Model->IsSkillLearned(Id)) V.State=TEXT("教堂修女传授");
-        if(N->Requires.Num() > 1) V.TabRight = FString::Printf(TEXT("全部 %d/%d"), Met, N->Requires.Num());
+        if(!Model->IsSkillLearned(Id) && N->Requires.Num() > 1) V.TabRight = FString::Printf(TEXT("全部 %d/%d"), Met, N->Requires.Num());
         for(const auto& R : N->Requires)
         {
             if(R.Kind == EReqKind::CharacterLevel) { V.TabLeft = FString::Printf(TEXT("角色 Lv%d"), R.Level); V.bTabLeftMet = RequirementMet(*P, R); }
@@ -164,25 +165,45 @@ SColdSteelSkillTreeCanvas::FSource UColdSteelSkillTreeScreen::SpecSource() const
     {
         SColdSteelSkillTreeCanvas::FCardView V; const FSpecNode* N = Spec->Find(Id); if(!N) return V;
         const int32 Rank = SpecRank(*P, Skill, Id);
+        const FName Conflict = ExclusiveConflict(*P, Skill, *N);
+        const bool bConflict = !Conflict.IsNone();
         bool bReq = true; int32 Met = 0; for(const auto& R : N->Requires) { const bool bOk = SpecRequirementMet(*P, Skill, R); bReq &= bOk; Met += bOk; }
         V.Name = N->Name; V.Icon = N->Icon.IsEmpty() ? nullptr : Mutable->Icon(N->Icon);
         V.Glyph = N->Name.Left(1); V.GlyphColor = ToneColor(N->Tone); V.bLockedIcon = true;
-        V.Status = Rank >= N->MaxRank ? EStatus::Maxed : Rank > 0 ? EStatus::Learned : bReq && N->bImplemented ? EStatus::Available : EStatus::Locked;
-        V.Side = FString::FromInt(Rank); V.SideSmall = FString::Printf(TEXT("/%d"), N->MaxRank);
-        V.Progress = float(Rank) / N->MaxRank;
-        if(!N->bImplemented) V.State = TEXT("开发中");
-        else if(Rank > 0) V.State = Rank >= N->MaxRank ? TEXT("已满级") : FString::Printf(TEXT("已投入 %d 级"), Rank);
-        else if(bReq) { V.State = FString::Printf(TEXT("可投入 · %d 点"), N->Cost); V.bStateHighlight = true; }
-        else V.State = TEXT("前置未满足");
-        if(N->Requires.Num() > 1) V.TabRight = FString::Printf(TEXT("全部 %d/%d"), Met, N->Requires.Num());
+        V.Status = Rank >= N->MaxRank ? EStatus::Maxed : Rank > 0 ? EStatus::Learned : (!bConflict && bReq && N->bImplemented) ? EStatus::Available : EStatus::Locked;
+        if(bConflict)
+        {
+            V.Side.Reset(); V.SideSmall.Reset(); V.Progress = 0.f;
+            V.State = TEXT("已选另一核心 · 互斥");
+            V.TabRight = TEXT("二选一 · 互斥");
+        }
+        else
+        {
+            V.Side = FString::FromInt(Rank); V.SideSmall = FString::Printf(TEXT("/%d"), N->MaxRank);
+            V.Progress = float(Rank) / N->MaxRank;
+            if(!N->bImplemented) V.State = TEXT("开发中");
+            else if(Rank > 0) V.State = Rank >= N->MaxRank ? (N->ExclusiveGroup.IsNone() ? TEXT("已满级") : TEXT("已选核心")) : FString::Printf(TEXT("已投入 %d 级"), Rank);
+            else if(bReq) { V.State = FString::Printf(TEXT("可投入 · %d 点"), N->Cost); V.bStateHighlight = true; }
+            else V.State = TEXT("前置未满足");
+            if(!N->ExclusiveGroup.IsNone())
+            {
+                if(Rank > 0) V.TabRight = TEXT("已选核心");
+                else V.TabRight = bReq ? TEXT("核心二选一") : FString::Printf(TEXT("二选一 · %d/%d"), Met, N->Requires.Num());
+            }
+            else if(Rank == 0 && N->Requires.Num() > 1)
+            {
+                V.TabRight = FString::Printf(TEXT("全部 %d/%d"), Met, N->Requires.Num());
+            }
+        }
         for(const auto& R : N->Requires) if(R.Kind == EReqKind::PointsInvested)
-        { V.TabLeft = FString::Printf(TEXT("已投入 %d/%d 点"), SpecPointsSpent(*P, Skill), R.Level); V.bTabLeftMet = SpecRequirementMet(*P, Skill, R); }
+        { V.TabLeft = FString::Printf(TEXT("已投入 %d/%d 点"), SpecPointsSpent(*P, Skill), R.Level); V.bTabLeftMet = !bConflict && SpecRequirementMet(*P, Skill, R); }
         return V;
     };
     auto Need = [Spec](const ColdSteelSkillTreeLayout::FEntry& E) { const FSpecNode* N = Spec->Find(E.To); return N && N->Requires.IsValidIndex(E.Requirement) ? N->Requires[E.Requirement].Level : 1; };
-    S.Edge = [this, P, Skill, Need](int32 I)
+    S.Edge = [this, Spec, P, Skill, Need](int32 I)
     {
         const auto& E = SpecCanvas->GetLayout().Entries[I];
+        if(const FSpecNode* ToNode = Spec->Find(E.To); ToNode && !ExclusiveConflict(*P, Skill, *ToNode).IsNone()) return EEdge::Unmet;
         if(SpecRank(*P, Skill, E.From) < Need(E)) return EEdge::Unmet;
         return SpecRank(*P, Skill, E.To) > 0 ? EEdge::Lit : EEdge::Met;
     };
@@ -194,7 +215,7 @@ SColdSteelSkillTreeCanvas::FSource UColdSteelSkillTreeScreen::SpecSource() const
     S.Gate = [this, Spec, P, Skill](int32 I)
     {
         const auto& G = SpecCanvas->GetLayout().Gates[I]; const FSpecNode* N = Spec->Find(G.To);
-        if(!N || !N->Requires.IsValidIndex(G.Requirement) || !SpecRequirementMet(*P, Skill, N->Requires[G.Requirement])) return EEdge::Unmet;
+        if(!N || !ExclusiveConflict(*P, Skill, *N).IsNone() || !N->Requires.IsValidIndex(G.Requirement) || !SpecRequirementMet(*P, Skill, N->Requires[G.Requirement])) return EEdge::Unmet;
         return SpecRank(*P, Skill, G.To) > 0 ? EEdge::Lit : EEdge::Met;
     };
     S.GateLabel = [this, Spec](int32 I) { const auto& G = SpecCanvas->GetLayout().Gates[I]; const FSpecNode* N = Spec->Find(G.To);

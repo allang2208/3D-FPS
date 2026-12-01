@@ -232,9 +232,10 @@ int32 UColdSteelHUDWidget::NativePaint(const FPaintArgs& Args,const FGeometry& G
     // Delayed projectiles and magic can confirm a hit after the weapon is put away.
     if(const auto* Electric=Character->FindComponentByClass<UFPSElectricMagicComponent>();Electric&&Electric->IsCharging())
     {
-        const float Charge=Electric->LanceChargeFraction();const auto Extent=Electric->LanceCrosshairExtent(Geometry.GetLocalSize());
-        const auto Color=ColdSteelUI::ActionProgressColor(Charge);
-        const float DotSize=FMath::Max(2.f,3.f*Scale);
+        const float Charge=Electric->LanceChargeFraction();const float Overcharge=Electric->LanceOverchargeFraction();
+        const auto Extent=Electric->LanceCrosshairExtent(Geometry.GetLocalSize());
+        const auto Color=Overcharge>0.f?FMath::Lerp(ColdSteelUI::ActionProgressColor(1.f),FLinearColor(1.f,.85f,.35f,1.f),Overcharge):ColdSteelUI::ActionProgressColor(Charge);
+        const float DotSize=FMath::Max(2.f,3.f*Scale)*(1.f+Overcharge*.65f);
         const auto* Brush=FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
         auto Bar=[&](FVector2D Position,FVector2D Size)
         {

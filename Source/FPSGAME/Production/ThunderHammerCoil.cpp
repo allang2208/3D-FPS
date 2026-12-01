@@ -22,7 +22,7 @@ void ThunderHammerCoil::Commit(FColdSteelSkillShot& Shot,const FColdSteelItem* I
     if(!Shot.bHammerCoil)return;
     // Keep this weapon's level/damage/runes through delayed strikes and weapon swaps.
     // A passive proc neither changes the saved skill level nor consumes a cast focus.
-    Shot.HammerCoilLightning=Profile->LightningStats(FMath::Max(10,Profile->LightningProgress().Level),false);
+    Shot.HammerCoilLightning=Profile->LightningStats(FMath::Max(10,Profile->LightningProgress().Level),false,false);
     ThunderHammerRunes::Configure(Shot.HammerCoilLightning,Item);
     Shot.HammerCoilLightning.ElectrifyStacks=ThunderHammer::ElectrifyStacks;
 }

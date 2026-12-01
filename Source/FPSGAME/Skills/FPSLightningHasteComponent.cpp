@@ -4,10 +4,15 @@
 #include "PlayerSkillPreparation.h"
 #include "NetCastUtils.h"
 #include "LightningHasteSpeed.h"
+#include "LightningDamage.h"
+#include "FPSLightningArc.h"
+#include "FireMagicArea.h"
+#include "ColdSteelSpellFeedback.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "EnemyAttackDamage.h"
 #include "HolyLightTargets.h"
 #include "../FPSGAMECharacter.h"
+#include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../UI/StatusEffectsComponent.h"
@@ -40,9 +45,29 @@ const FLightningHasteState& UFPSLightningHasteComponent::View() const{return bAw
 float UFPSLightningHasteComponent::Remaining() const
 {const auto& S=View();return S.bActive?FMath::Max(0.,S.StartedAt+S.Cast.Duration-Clock()):0.f;}
 float UFPSLightningHasteComponent::ActionMultiplier() const
-{return Remaining()>0?1.f+View().Cast.ActionBonus:1.f;}
+{
+    if(Remaining()<=0.f)return 1.f;
+    const auto& S=View();
+    return 1.f+S.Cast.ActionBonus+float(S.MomentumStacks)*S.Cast.MomentumActionPerStack;
+}
 float UFPSLightningHasteComponent::MoveMultiplier() const
-{return Remaining()>0?1.f+View().Cast.MoveBonus:1.f;}
+{
+    if(Remaining()<=0.f)return 1.f;
+    const auto& S=View();
+    return 1.f+S.Cast.MoveBonus+float(S.MomentumStacks)*S.Cast.MomentumMovePerStack;
+}
+float UFPSLightningHasteComponent::DodgeDistanceBonusCM() const
+{return Remaining()>0.f?View().Cast.DodgeDistanceBonusCM:0.f;}
+float UFPSLightningHasteComponent::StaminaCostMultiplier() const
+{return Remaining()>0.f?FMath::Clamp(View().Cast.StaminaCostMultiplier,.25f,1.f):1.f;}
+float UFPSLightningHasteComponent::StaminaRegenMultiplier() const
+{return Remaining()>0.f?FMath::Max(1.f,View().Cast.StaminaRegenMultiplier):1.f;}
+float UFPSLightningHasteComponent::CritChanceBonus() const
+{return Remaining()>0.f?View().Cast.CritChanceBonus:0.f;}
+float UFPSLightningHasteComponent::CritDamageBonus() const
+{return Remaining()>0.f?View().Cast.CritDamageBonus:0.f;}
+float UFPSLightningHasteComponent::DamageTakenMultiplier() const
+{return Remaining()>0.f&&View().Cast.DamageReduction>0.f?FMath::Clamp(1.f-View().Cast.DamageReduction,.25f,1.f):1.f;}
 void UFPSLightningHasteComponent::Feedback(const TCHAR* Text){Message=Text;MessageUntil=Clock()+2.;}
 bool UFPSLightningHasteComponent::IsHandOccupiedNotice() const
 {const auto* P=Cast<AFPSGAMECharacter>(GetOwner());return P&&P->IsSpellHandHeld()&&HandNotice.Active(GetWorld()->GetTimeSeconds());}
@@ -65,6 +90,7 @@ void UFPSLightningHasteComponent::BeginPlay()
     PlayerSkillAssets::Defer(GetOwner(),TEXT("lightningHaste"),FSimpleDelegate::CreateWeakLambda(this,[this]()
     {
         ArcSystem=PlayerSkillAssets::Resolve<UNiagaraSystem>(LightningHasteAssets::Arc);
+        ChainArcSystem=PlayerSkillAssets::Resolve<UNiagaraSystem>(TEXT("/Game/Skills/Lightning/NS_LightningChain.NS_LightningChain"));
         CastSound=PlayerSkillAssets::Resolve<USoundBase>(LightningHasteAssets::CastSound);
         EndSound=PlayerSkillAssets::Resolve<USoundBase>(LightningHasteAssets::EndSound);UpdateVisuals();
     }));
@@ -116,15 +142,15 @@ void UFPSLightningHasteComponent::Cancel()
 void UFPSLightningHasteComponent::Start(const FLightningHasteCast& Spell,uint32 CastId,UColdSteelStatusModel* OwnerModel)
 {
     UCombatStatusFormula::GetOrAdd(GetOwner());
-    RewardCast=Spell;Kills=0;CountedVictims.Reset();
+    RewardCast=Spell;Kills=0;DodgeRefundCount=0;ExtendedSeconds=0.f;LastDodgeArcAt=-10.;LastDodgeRefundAt=-10.;CountedVictims.Reset();
     if(GetOwner()->HasAuthority())
     {
-        RewardModel=OwnerModel;State.Cast=Spell;State.CastId=CastId;++State.Serial;State.StartedAt=Clock();State.bActive=true;
+        RewardModel=OwnerModel;State.Cast=Spell;State.CastId=CastId;++State.Serial;State.StartedAt=Clock();State.MomentumStacks=0;State.bActive=true;
         if(OwnerModel)OwnerModel->CommitLightningHasteCast(Spell);GetOwner()->ForceNetUpdate();
     }
     else
     {
-        Prediction.Cast=Spell;Prediction.CastId=CastId;Prediction.StartedAt=Clock();Prediction.bActive=true;bAwaiting=true;
+        Prediction.Cast=Spell;Prediction.CastId=CastId;Prediction.StartedAt=Clock();Prediction.MomentumStacks=0;Prediction.bActive=true;bAwaiting=true;
         if(auto* M=Model())M->CommitLightningHasteCast(Spell);
     }
     RefreshStatus();UpdateVisuals();
@@ -169,19 +195,145 @@ void UFPSLightningHasteComponent::RefreshStatus()
     }
 }
 
+bool UFPSLightningHasteComponent::ApplyElectricArcHit(AActor* Target,const FVector& Origin,float RawDamage,int32 ElectrifyStacks,float StunSeconds)
+{
+    auto* Caster=Cast<APawn>(GetOwner());
+    if(!Caster||!Caster->HasAuthority()||RawDamage<=0.f||!IsValid(Target)||Target==Caster)return false;
+    auto* Combat=Target->FindComponentByClass<UMonsterCombatComponent>();
+    if(!Combat||Combat->IsDead()||HolyLightTargets::IsFriendly(Target)||RangedAttackQuery::IsFriendlyUnit(Caster,Target))return false;
+    TGuardValue<bool> ArcScope(bInArcStrike,true);
+    const auto& C=State.Cast;
+    bool Critical=false;
+    const float CritChance=RewardModel.IsValid()?RewardModel->Derived(TEXT("crit")):C.CritChanceBonus;
+    const float CritDmg=RewardModel.IsValid()?RewardModel->CriticalStrikeEffect().CriticalDamageBonus:C.CritDamageBonus;
+    const CombatFormulaRuntime::MagicHit Context{CritChance,CritDmg,0.f,C.MagicDamageBonus,&Critical,false};
+    TGuardValue<const CombatFormulaRuntime::MagicHit*> MagicScope(CombatFormulaRuntime::ActiveMagicHit,&Context);
+    const float Applied=UGameplayStatics::ApplyDamage(Target,RawDamage,Caster->GetController(),Caster,ULightningDamage::StaticClass());
+    if(Applied<=0.f)return false;
+    ColdSteelSpellFeedback::NotifyHit(Caster,Target,Applied,*Combat,Critical);
+    if(!Combat->IsDead())
+    {
+        if(auto* Status=UCombatStatusFormula::GetOrAdd(Target))
+        {
+            if(ElectrifyStacks>0)Status->AddElectrified(ElectrifyStacks,C.ElectrifyDuration,C.OverloadStacks,C.ElectricBonusPerStack);
+            if(StunSeconds>0.f)Status->AddStun(StunSeconds);
+        }
+    }
+    return true;
+}
+void UFPSLightningHasteComponent::SpawnBlinkArcVFX(const FVector& Start,const FVector& End,float Width,float Brightness)
+{
+    if(!GetWorld()||!GetOwner()||!GetOwner()->HasAuthority())return;
+    FActorSpawnParameters P;P.Owner=GetOwner();P.Instigator=Cast<APawn>(GetOwner());
+    P.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    if(auto* Arc=GetWorld()->SpawnActor<AFPSLightningArc>(Start,FRotator::ZeroRotator,P))
+    {
+        FLightningCast Visual;Visual.Duration=.26f;Visual.Fade=.18f;Visual.Segments=7;Visual.Jitter=.12f;
+        Arc->InitializeArc(ChainArcSystem,Start,End,Visual,Width,true,Brightness);
+    }
+}
+void UFPSLightningHasteComponent::OnDodgeStarted(const FVector& Origin,const FVector& Direction,float DistanceCM)
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority()||Remaining()<=0.f)return;
+    const auto& C=State.Cast;
+    if(!C.bBlinkArcCore)return;
+    const double Now=Clock();
+    if(Now-LastDodgeArcAt<C.DodgeArcIcd)return;
+    LastDodgeArcAt=Now;
+    const FVector Dir2D=Direction.GetSafeNormal2D(SMALL_NUMBER,GetOwner()->GetActorForwardVector().GetSafeNormal2D());
+    const FVector Mid=Origin+Dir2D*(DistanceCM*.5f);
+    const FVector End=Origin+Dir2D*DistanceCM;
+    SpawnBlinkArcVFX(Origin+FVector(0,0,15),End+FVector(0,0,15),.78f,48.f);
+    const float ArcDmg=FMath::Max(1.f,FMath::FloorToFloat(C.DodgeArcBaseDamage+C.MagicAttack*C.DodgeArcMagicRatio));
+    auto* OwnerChar=Cast<ACharacter>(GetOwner());
+    if(!OwnerChar)return;
+    const FVector FeetOffset(0,0,-(OwnerChar->GetCapsuleComponent()?OwnerChar->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()-5.f:80.f));
+    for(AActor* Target:FireMagic::GroundTargets(OwnerChar,Mid+FeetOffset,FVector::UpVector,C.DodgeArcRadiusCM))
+    {
+        if(ApplyElectricArcHit(Target,Mid,ArcDmg,C.DodgeArcElectrifyStacks,C.DodgeArcStunSeconds))
+            SpawnBlinkArcVFX(Mid+FVector(0,0,15),Target->GetActorLocation()+FVector(0,0,35),.62f,44.f);
+    }
+    if(CastSound&&GetNetMode()!=NM_DedicatedServer)UGameplayStatics::PlaySoundAtLocation(this,CastSound,Origin,.42f,1.35f);
+}
+void UFPSLightningHasteComponent::ClientStaminaRefund_Implementation(double Total)
+{
+    if(auto* M=Model())M->ApplyOathRefundReceipt(Total);
+}
+void UFPSLightningHasteComponent::ObserveDodgedAttack(AActor* Source)
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority()||Remaining()<=0.f||!IsValid(Source))return;
+    const auto& C=State.Cast;
+    if(C.MaxDodgeRefundTriggers<=0||DodgeRefundCount>=C.MaxDodgeRefundTriggers)return;
+    const double Now=Clock();
+    if(Now-LastDodgeRefundAt<.4)return;
+    LastDodgeRefundAt=Now;
+    ++DodgeRefundCount;
+    if(auto* M=RewardModel.Get())
+    {
+        ColdSteelAuthority::FScope Scope(M);
+        M->ApplyLightningHasteReflux(C.DodgeCooldownRefund,0.f,C.DodgeStaminaRefund);
+    }
+}
 void UFPSLightningHasteComponent::ObserveKill(AActor* Victim)
 {
     if(!GetOwner()->HasAuthority()||Remaining()<=0||!IsValid(Victim)||Victim==GetOwner()||
        Victim->ActorHasTag(TEXT("NoSkillTraining"))||Victim->ActorHasTag(TEXT("Summoned"))||
        RangedAttackQuery::IsFriendlyUnit(GetOwner(),Victim)||CountedVictims.Contains(Victim))return;
     CountedVictims.Add(Victim);++Kills;
+    const auto& C=State.Cast;
+    bool bNetDirty=false;
+    if(C.MomentumMaxStacks>0)
+    {
+        if(int32(State.MomentumStacks)<C.MomentumMaxStacks)
+        {
+            ++State.MomentumStacks;
+            bNetDirty=true;
+        }
+        if(auto* M=RewardModel.Get())
+        {
+            ColdSteelAuthority::FScope Scope(M);
+            M->ApplyLightningHasteReflux(0.f,C.MomentumKillMana,C.MomentumKillStamina);
+        }
+    }
+    if(C.bBlinkArcCore)
+    {
+        const float Budget=FMath::Max(0.f,C.KillMaxExtendSeconds-ExtendedSeconds);
+        const float Extend=FMath::Min(C.KillExtendSeconds,Budget);
+        if(Extend>0.f)
+        {
+            ExtendedSeconds+=Extend;
+            State.Cast.Duration+=Extend;
+            bNetDirty=true;
+        }
+        if(!bInArcStrike)
+        {
+            if(auto* OwnerChar=Cast<ACharacter>(GetOwner()))
+            {
+                const FVector KillPos=Victim->GetActorLocation();
+                AActor* Closest=nullptr;float BestDistSq=FLT_MAX;
+                for(AActor* Candidate:FireMagic::GroundTargets(OwnerChar,KillPos,FVector::UpVector,C.KillArcRangeCM))
+                {
+                    if(!Candidate||Candidate==Victim)continue;
+                    const float D=FVector::DistSquared(KillPos,Candidate->GetActorLocation());
+                    if(D<BestDistSq){BestDistSq=D;Closest=Candidate;}
+                }
+                if(Closest)
+                {
+                    const float PursuitDmg=FMath::Max(1.f,FMath::FloorToFloat(C.KillArcBaseDamage+C.MagicAttack*C.KillArcMagicRatio));
+                    if(ApplyElectricArcHit(Closest,KillPos,PursuitDmg,C.KillArcElectrifyStacks,0.f))
+                        SpawnBlinkArcVFX(KillPos+FVector(0,0,40),Closest->GetActorLocation()+FVector(0,0,40),.68f,50.f);
+                }
+            }
+        }
+    }
+    if(bNetDirty){GetOwner()->ForceNetUpdate();RefreshStatus();}
 }
 void UFPSLightningHasteComponent::End(bool bTrain)
 {
     const bool Had=State.bActive||Prediction.bActive||RewardModel.IsValid();auto* M=RewardModel.Get();
     const int32 XP=RewardCast.CastExperience+Kills*RewardCast.KillExperience+(Kills>10?RewardCast.Kill11Bonus:Kills>5?RewardCast.Kill6Bonus:0);
-    RewardModel.Reset();Kills=0;CountedVictims.Reset();bAwaiting=false;Prediction.bActive=false;
-    if(State.bActive){State.bActive=false;if(GetOwner()->HasAuthority())GetOwner()->ForceNetUpdate();}
+    RewardModel.Reset();Kills=0;DodgeRefundCount=0;ExtendedSeconds=0.f;LastDodgeArcAt=-10.;LastDodgeRefundAt=-10.;CountedVictims.Reset();bAwaiting=false;Prediction.bActive=false;Prediction.MomentumStacks=0;
+    if(State.bActive){State.bActive=false;State.MomentumStacks=0;if(GetOwner()->HasAuthority())GetOwner()->ForceNetUpdate();}
     if(!bTrain)ClearVisuals();
     if(auto* S=GetOwner()->FindComponentByClass<UStatusEffectsComponent>())S->Remove(TEXT("lightningHaste"));
     if(bTrain&&Had&&GetOwner()->HasAuthority()&&M)M->FinishLightningHasteTraining(XP);
@@ -212,4 +364,29 @@ float LightningHaste::MoveSpeed(const AActor* Actor)
 {
     const auto* P=Cast<AFPSGAMECharacter>(Actor);
     const auto* C=P?P->GetLightningHaste():(UnknownSpell::IsCaster(Actor)?Actor->FindComponentByClass<UFPSLightningHasteComponent>():nullptr);return C?C->MoveMultiplier():1.f;
+}
+float LightningHaste::DodgeDistanceBonusCM(const AActor* Actor)
+{
+    const auto* P=Cast<AFPSGAMECharacter>(Actor);
+    const auto* C=P?P->GetLightningHaste():nullptr;return C?C->DodgeDistanceBonusCM():0.f;
+}
+float LightningHaste::StaminaCostMultiplier(const AActor* Actor)
+{
+    const auto* P=Cast<AFPSGAMECharacter>(Actor);
+    const auto* C=P?P->GetLightningHaste():nullptr;return C?C->StaminaCostMultiplier():1.f;
+}
+float LightningHaste::StaminaRegenMultiplier(const AActor* Actor)
+{
+    const auto* P=Cast<AFPSGAMECharacter>(Actor);
+    const auto* C=P?P->GetLightningHaste():nullptr;return C?C->StaminaRegenMultiplier():1.f;
+}
+float LightningHaste::CritChanceBonus(const AActor* Actor)
+{
+    const auto* P=Cast<AFPSGAMECharacter>(Actor);
+    const auto* C=P?P->GetLightningHaste():nullptr;return C?C->CritChanceBonus():0.f;
+}
+float LightningHaste::CritDamageBonus(const AActor* Actor)
+{
+    const auto* P=Cast<AFPSGAMECharacter>(Actor);
+    const auto* C=P?P->GetLightningHaste():nullptr;return C?C->CritDamageBonus():0.f;
 }

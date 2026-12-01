@@ -190,6 +190,7 @@ void UColdSteelStatusModel::Initialize(FSubsystemCollectionBase& Collection)
     LightningSkill=ColdSteelSkills::LoadDefinition(TEXT("lightningStrike"));
     StormDomainSkill=ColdSteelSkills::LoadDefinition(TEXT("stormDomain"));
     ThunderLanceSkill=ColdSteelSkills::LoadDefinition(TEXT("thunderLance"));
+    ThunderJudgmentSkill=ColdSteelSkills::LoadDefinition(TEXT("thunderJudgment"));
     HolyLightSkill=ColdSteelSkills::LoadDefinition(TEXT("holyLight"));
     MeteorSkill=ColdSteelSkills::LoadDefinition(TEXT("meteor"));
     FlameArmorSkill=ColdSteelSkills::LoadDefinition(TEXT("flameArmor"));
@@ -283,6 +284,7 @@ UColdSteelStatusModel* UColdSteelStatusModel::CreateEquipmentModel(const FColdSt
     Shadow->LightningSkill=LightningSkill;
     Shadow->StormDomainSkill=StormDomainSkill;
     Shadow->ThunderLanceSkill=ThunderLanceSkill;
+    Shadow->ThunderJudgmentSkill=ThunderJudgmentSkill;
     Shadow->HolyLightSkill=HolyLightSkill;
     Shadow->MeteorSkill=MeteorSkill;
     Shadow->FlameArmorSkill=FlameArmorSkill;

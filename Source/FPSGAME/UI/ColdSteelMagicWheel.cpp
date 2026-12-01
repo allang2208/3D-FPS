@@ -11,6 +11,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/Texture2D.h"
+#include "ImageUtils.h"
 #include "Fonts/FontMeasure.h"
 #include "Framework/Application/SlateApplication.h"
 #include "HAL/IConsoleManager.h"
@@ -74,11 +75,17 @@ void UColdSteelMagicWheel::RequestIcons()
     IconLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(Pending,FStreamableDelegate::CreateWeakLambda(this,[this]()
     {
         for(const auto& Entry:IconPaths)
-            if(auto* Texture=Cast<UTexture2D>(Entry.Value.ResolveObject()))
+        {
+            auto* Texture=Cast<UTexture2D>(Entry.Value.ResolveObject());
+            if(!Texture&&Model)
+                if(const auto* Def=Model->QuickSkillDefinition(Entry.Key);Def&&!Def->Icon.IsEmpty())
+                    Texture=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Def->Icon);
+            if(Texture)
             {
                 Textures.Add(Entry.Key,Texture);FSlateBrush Brush;Brush.SetResourceObject(Texture);
                 Brush.ImageSize=FVector2D(64);Brush.DrawAs=ESlateBrushDrawType::Image;Brushes.Add(Entry.Key,Brush);
             }
+        }
         Repaint();
     }));
 }

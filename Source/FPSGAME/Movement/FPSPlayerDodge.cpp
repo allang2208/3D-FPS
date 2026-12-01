@@ -14,7 +14,10 @@
 #include "../Monsters/PoisonMaggotMonster.h"
 #include "../Skills/EnemyAttackDamage.h"
 #include "../Skills/FPSAbsoluteZeroComponent.h"
+#include "../Skills/FPSElectricMagicComponent.h"
 #include "../Skills/FPSFireMagicComponent.h"
+#include "../Skills/FPSIceArmorComponent.h"
+#include "../Skills/FPSLightningHasteComponent.h"
 #include "../Weapons/RuneSwordComponent.h"
 #include "../Weapons/TangDaoGuardComponent.h"
 #include "../Weapons/PanChiGuardComponent.h"
@@ -54,10 +57,11 @@ bool AFPSGAMECharacter::TryDodgeInDirection(const FVector& Direction)
     if(HatchetCharms)HatchetCharms->Configure(Profile);
     const float Cost=Profile?Profile->DodgeStaminaCost():0;
     if(Profile&&!Profile->CanSpendStamina(Cost)){Profile->SpendStamina(Cost);return false;}
-    const float Distance=DodgeDistance+(Profile?Profile->DodgeEffect().DodgeDistanceCM:0.f);
+    const float Distance=DodgeDistance+(Profile?Profile->DodgeEffect().DodgeDistanceCM:0.f)+LightningHaste::DodgeDistanceBonusCM(this);
     if (!Movement->StartDodge(Direction,Distance,DodgeDuration/LightningHaste::ActionSpeed(this))) return false;
     if(Profile&&!Profile->SpendStamina(Cost)){Movement->CancelDodge();return false;}
     if(HatchetCharms)HatchetCharms->SpendStep();
+    if(HasAuthority())if(auto* Haste=GetLightningHaste())Haste->OnDodgeStarted(GetActorLocation(),Direction,Distance);
     if(GetLocalRole()==ROLE_AutonomousProxy)Movement->QueueDodgeRequest(Direction);
     bDodgeMeleeRewarded=bDodgeRangedRewarded=false;
     ExitSprintForWeapon();
@@ -103,7 +107,10 @@ float AFPSGAMECharacter::TakeDamage(float DamageAmount, const FDamageEvent& Dama
         // Actual hostile contact during dodge, not pressing dodge in empty space.
         if(DamageAmount>0.f&&Enemy&&!Enemy->IsDead()&&!Source->ActorHasTag(TEXT("Summoned"))
             &&!(Type&&Type->IsA<UMaggotPoisonDamage>())&&(Melee||Ranged))
+        {
             if(auto* Guard=FindComponentByClass<UTangDaoGuardComponent>())Guard->GrantPhoenix();
+            if(auto* Haste=GetLightningHaste())Haste->ObserveDodgedAttack(Source);
+        }
         if(Eligible&&((Melee&&!bDodgeMeleeRewarded)||(Ranged&&!bDodgeRangedRewarded)))
         {
             // 联机：远端玩家的闪避奖励记到影子档案，不是主机 GI 单例。
@@ -129,9 +136,14 @@ float AFPSGAMECharacter::TakeDamage(float DamageAmount, const FDamageEvent& Dama
     // Independent multiplier after existing armor, status and block reductions.
     if(const auto* Guard=FindComponentByClass<UTangDaoGuardComponent>())DamageAmount*=Guard->DamageTakenMultiplier();
     if(const auto* Nova=FindComponentByClass<UFPSAbsoluteZeroComponent>())DamageAmount*=Nova->ChannelDamageTakenMultiplier();
-    if(const auto* Fire=FindComponentByClass<UFPSFireMagicComponent>())DamageAmount*=Fire->DragonBreathDamageTakenMultiplier();
+    if(const auto* Electric=FindComponentByClass<UFPSElectricMagicComponent>())
+        DamageAmount*=Electric->LanceChargeDamageTakenMultiplier()*Electric->StormStrideDamageTakenMultiplier();
+    if(const auto* Fire=FindComponentByClass<UFPSFireMagicComponent>())
+        DamageAmount*=Fire->DragonBreathDamageTakenMultiplier()*Fire->FlameArmorDamageTakenMultiplier();
+    if(const auto* Ice=FindComponentByClass<UFPSIceArmorComponent>())DamageAmount*=Ice->DamageTakenMultiplier();
+    if(const auto* Haste=GetLightningHaste())DamageAmount*=Haste->DamageTakenMultiplier();
     if(const auto* CoverStatus=FindComponentByClass<UCombatStatusFormula>())
-        DamageAmount*=CoverStatus->IceWallCoverDamageMultiplier()*CoverStatus->FrostBastionDamageMultiplier();
+        DamageAmount*=CoverStatus->IceWallCoverDamageMultiplier()*CoverStatus->FrostBastionDamageMultiplier()*CoverStatus->ThunderJudgmentWardDamageMultiplier();
     if(DebugInvincible)return 0.f;
     // A parry returns zero to the attack caller before damage events or its
     // on-hit status effects are emitted. Armor has already been applied once.

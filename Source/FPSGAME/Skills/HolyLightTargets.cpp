@@ -43,5 +43,7 @@ float HolyLightTargets::Heal(AActor* Target,float Amount)
     float* Health=nullptr,Maximum=0;if(!Vitals(Target,Health,Maximum))return 0;
     const float Before=*Health;*Health=FMath::Min(Maximum,Before+Amount);return FMath::Max(0.f,*Health-Before);
 }
+float HolyLightTargets::CurrentHealth(AActor* Target)
+{float* Health=nullptr,Maximum=0;return Vitals(Target,Health,Maximum)?FMath::Max(0.f,*Health):0.f;}
 float HolyLightTargets::MaximumHealth(AActor* Target)
 {float* Health=nullptr,Maximum=0;return Vitals(Target,Health,Maximum)?Maximum:0;}

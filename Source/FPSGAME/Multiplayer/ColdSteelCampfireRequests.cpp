@@ -8,6 +8,7 @@
 #include "../Skills/FPSBlizzardComponent.h"
 #include "../Skills/FPSFireTornadoComponent.h"
 #include "../Skills/FPSAbsoluteZeroComponent.h"
+#include "../Skills/FPSThunderJudgmentComponent.h"
 #include "../Skills/BowSkillLifecycle.h"
 #include "../FPSGAMECharacter.h"
 #include "ColdSteelNetWorldSubsystem.h"
@@ -149,6 +150,7 @@ void AColdSteelPlayerState::PrepareForDisconnect()
     if(CastPawn)if(auto* Blizzard=CastPawn->FindComponentByClass<UFPSBlizzardComponent>())Blizzard->FinishZonesForRemoval();
     if(CastPawn)if(auto* Tornado=CastPawn->FindComponentByClass<UFPSFireTornadoComponent>())Tornado->FinishTornadoesForRemoval();
     if(CastPawn)if(auto* AZ=CastPawn->FindComponentByClass<UFPSAbsoluteZeroComponent>())AZ->FinishNovasForRemoval();
+    if(CastPawn)if(auto* TJ=CastPawn->FindComponentByClass<UFPSThunderJudgmentComponent>())TJ->FinishZonesForRemoval();
     BowSkillLifecycle::FinishForRemoval(CastPawn);
     const bool Closed=CloseStationSessions();
     // Preserve unfinished paid jobs too when closing cannot complete (e.g. pawn already gone).

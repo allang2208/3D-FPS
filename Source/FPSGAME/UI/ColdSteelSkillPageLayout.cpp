@@ -32,7 +32,7 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
     Scroll.Reset();
     ElectricDetailButtons.Reset();LightningDetailButton.Reset();HolyLightDetailButton.Reset();
     LightningHasteDetailButton.Reset();IceArmorDetailButton.Reset();IceSpikeDetailButton.Reset();
-    BlizzardDetailButton.Reset();AbsoluteZeroDetailButton.Reset();FireTornadoDetailButton.Reset();IceWallDetailButton.Reset();
+    BlizzardDetailButton.Reset();AbsoluteZeroDetailButton.Reset();ThunderJudgmentDetailButton.Reset();FireTornadoDetailButton.Reset();IceWallDetailButton.Reset();
     ChainSlashDetailButton.Reset();LeapStrikeDetailButton.Reset();ShadowStepDetailButton.Reset();UppercutDetailButton.Reset();DetailButton.Reset();PistolDetailButton.Reset();CriticalDetailButton.Reset();FireballDetailButton.Reset();HeavyDetailButton.Reset();DodgeDetailButton.Reset();DexterousHandsDetailButton.Reset();BackButton.Reset();FilterButtons.Reset();
     if (!Model) return Label(TEXT("技能数据暂不可用"),14,ColdSteelUI::TextSecondary);
     auto Column=SNew(SVerticalBox);
@@ -107,6 +107,9 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,Id)[Overview(true,Id)];
             ElectricDetailButtons.Add(Id,Button);Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Button];
         }
+        if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
+            [SAssignNew(ThunderJudgmentDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+                .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("thunderJudgment")))[Overview(true,TEXT("thunderJudgment"))]];
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
             [SAssignNew(LightningDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("lightningStrike")))[Overview(true,TEXT("lightningStrike"))]];
@@ -252,7 +255,7 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
                     +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[Paragraph(FString::Printf(TEXT("%s · %s\n射出 %.0f MP · %.1f 秒冷却"),ElementalArrow::Name(E),Learned?TEXT("可使用"):TEXT("对应魔法未学习"),C.ManaCost,C.Cooldown),14,ColdSteelUI::TextSecondary,PageWidth-152)]]];
             }
             Scroll->AddSlot().Padding(16/Scale,12/Scale)[Note(TEXT("短按绑定键搭上一支元素箭；长按 0.3 秒打开圆盘，冷却中仍可切换。三元素独立倒计时，只与各自原魔法共用冷却。移向元素后松键确认，已就绪则搭箭；选中冷却元素会保留选择，待就绪后短按搭箭。盘心或 Esc 取消选择。按住左键正常拉弓，松手射出；再次短按技能键取消附魔。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
-            Scroll->AddSlot().Padding(16/Scale,8/Scale)[Note(TEXT("保留正常弓箭物理伤害、节拍奖励及穿心箭的伤害／箭速／穿透。元素爆发每支箭只触发一次；贯穿后的后续命中继续造成物理伤害。元素附伤不再乘穿心箭倍率。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,8/Scale)[Note(TEXT("元素箭伤害分为「箭矢本身的物理伤害」＋「附带的元素魔法伤害」：完整保留正常弓箭物理伤害、节拍奖励及穿心箭的伤害／箭速／穿透；附带魔法伤害按元素独立走魔防与魔法暴击结算（不乘穿心箭倍率）。元素爆发每支箭只触发一次，贯穿后的后续命中继续造成箭矢物理伤害。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
             if(!bEmbedded)Scroll->AddSlot().Padding(16/Scale,8/Scale)[SNew(SBorder).BorderImage(&CardBrush).Padding(16/Scale)[Paragraph(FString::Printf(TEXT("射出蓝耗：对应魔法 ×%g，向上取整。\n持续拉弓：%g MP / 秒，同时沿用弓的持续体力消耗，停止自然回蓝。搭箭待机不扣维持蓝量。魔法不足以支付射出费用时自动收弓；取消不消耗箭支、不进入冷却，已发生的维持消耗不返还。"),T.ManaCostMultiplier,T.ManaPerSecond),14,ColdSteelUI::TextSecondary,PageWidth-76)]];
             Scroll->AddSlot().Padding(16/Scale,8/Scale)[Note(FString::Printf(TEXT("火焰：原火球伤害乘上方调用倍率，半径 ×%g，直击全伤，范围伤害沿用距离衰减。寒冰：向范围内可见敌人各发射一枚冰锥，原冰锥伤害乘调用倍率，附加 %.1f 秒寒冷。闪电：范围内可见敌人各承受一道放大后的闪电及 %.1f 秒眩晕。首目标同样受到元素伤害与控制。"),T.RadiusMultiplier,T.ChillSeconds,T.StunSeconds),14,ColdSteelUI::TextSecondary,PageWidth-44)];
             Scroll->AddSlot().Padding(16/Scale,8/Scale)[Note(TEXT("三元素共用上方波及半径，各自独立冷却，并分别与原魔法共用冷却；未学习对应魔法时不可用。实体墙与楼板遮挡波及，冰锥途中可被障碍截断。每个目标同次最多受一次元素伤害，控制遵守已有免疫规则。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
@@ -453,6 +456,15 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("终极寒冰魔法，仅当前装备法杖可施放。原地顿杖蓄寒期间获得高额全伤减免（若已激活坚冰铠甲，蓄寒更短且减伤提至 50%），随后以自身为中心 360° 爆发贴地极寒环浪，击退并重削韧、大额叠寒；实墙与楼板阻挡。目标已有每层寒冷均提升环爆主伤（免冻领主同样生效）；对已冻结或寒冷 ≥10 层的目标额外触发「绝对脆裂」物理碎冰爆（冻结享 ×1.5 物理易伤）并消耗冻结或 10 层寒气。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
             const auto& T=Definition(SelectedSkill).AbsoluteZero;
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(FString::Printf(TEXT("冰墙组合技：寒潮扫过半径内己方实体冰墙时直接引爆（最多 %d 面），沿向外 ±%.0f° 扇面轰射物理碎冰弹幕（每面最多 %d 枚，随剩余耐久缩放，单目标前 %d 枚全伤、超出按 %.0f%% 递减）。令 K＝等级−1：主波＝%.0f+%.0f×K+魔攻×(%.2f+%.2f×K)；脆裂＝%.0f+%.0f×K+魔攻×(%.2f+%.2f×K)。未爆发前被打断或切走法杖全额退蓝并清冷却。"),T.MaxDetonatedWalls,T.WallShardConeDegrees,T.MaxShardsPerWall,T.MaxFullShardsPerTarget,T.OverflowShardScale*100.f,T.DamageBase,T.DamagePerLevel,T.MagicBase,T.MagicPerLevel,T.ShatterDamageBase,T.ShatterDamagePerLevel,T.ShatterMagicBase,T.ShatterMagicPerLevel),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+        }
+        else if(SelectedSkill==TEXT("thunderJudgment"))
+        {
+            const TCHAR* Rows[]={TEXT("单波万雷齐落伤害"),TEXT("终末裁决神雷伤害"),TEXT("天劫法阵 / 核心半径"),TEXT("最大锁定距离"),TEXT("落雷波次 × 道数"),TEXT("预警 / 波次 / 聚能（总）"),TEXT("感电总爆增伤"),TEXT("终末裁决削韧"),TEXT("消耗魔法"),TEXT("释放后冷却")};
+            for(int32 I=0;I<UE_ARRAY_COUNT(Rows);++I)Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(Rows[I],I)];
+            Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("终极雷电魔法，装备法杖或雷神之锤均可施放。凝聚后长按快捷键或左键锁定地面落点，松手后脱手降下三段天劫：先破土升起六柱封魔雷狱（+2 感电、1.35 s 60% 减速、120 削韧），再连降多波六柱弹射万雷（优先锁定感电/精英目标），最后向半空超临界球状闪电奇点聚能引爆终末裁决神雷并引爆全阵感电（≥3 层强制触发过载；核心满伤与强晕区随扩域同步放大）。雷电迅捷缩短预警并令终末暴击率+15%；雷暴领域使每波追加+1 道落雷且半径+15%。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            const auto& T=Definition(SelectedSkill).ThunderJudgment;
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(FString::Printf(TEXT("雷神之锤联动：持锤终末额外+%.0f 削韧并继承锤柄符文；搭配传说「贯雷锤座」投锤落地后对其 %.1f m 内施放自动锁锚（范围与落雷伤+%.0f%%，终末击锤额外爆发 %.1f m %.1f× 物理冲击波并触发握柄放电，锤体获 %.0f s 余雷令召回×%.1f 伤害+3 层感电）；搭配传说「疾雷锤座」预警−%.0f%%、6 波极速天雷、蓝耗−%.0f%% 并获 %.0f s「神雷共鸣」。令 K＝等级−1：落雷＝%.0f+%.0f×K+魔攻×(%.2f+%.2f×K)；终末＝%.0f+%.0f×K+魔攻×(%.2f+%.2f×K)。"),T.HammerVerdictToughnessBonus,T.GuanLeiSnapRadiusCM/100.f,T.GuanLeiRadiusBonus*100.f,T.GuanLeiShockwaveRadiusCM/100.f,T.GuanLeiShockwaveMultiplier,T.GuanLeiEmpowerSeconds,T.GuanLeiRecallMultiplier,T.JiLeiWarningReduction*100.f,T.JiLeiManaReduction*100.f,T.JiLeiResonanceSeconds,T.BarrageDamageBase,T.BarrageDamagePerLevel,T.BarrageMagicBase,T.BarrageMagicPerLevel,T.VerdictDamageBase,T.VerdictDamagePerLevel,T.VerdictMagicBase,T.VerdictMagicPerLevel),12,ColdSteelUI::TextTertiary,PageWidth-44)];
         }
         else if(SelectedSkill==TEXT("iceWall"))
         {

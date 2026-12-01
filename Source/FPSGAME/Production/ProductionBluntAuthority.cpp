@@ -1,4 +1,5 @@
 #include "ProductionToolComponent.h"
+#include "../Combat/CombatStatusFormula.h"
 #include "../Weapons/PojunGrip.h"
 #include "ProductionBluntCombo.h"
 #include "WarhammerHeavyMotion.h"
@@ -90,8 +91,10 @@ void UProductionToolComponent::ServerConfirmThunderCall_Implementation(uint32 At
     auto* Pawn=Cast<AFPSGAMECharacter>(GetOwner());auto* Profile=ColdSteelAuthority::ForPawn(Pawn);
     const auto* Item=Profile?Profile->ActiveProductionTool():nullptr;
     if(!bBluntServerCharging||AttackId!=BluntServerAttackId)return;
+    const auto* Status=Pawn?Pawn->FindComponentByClass<UCombatStatusFormula>():nullptr;
+    const bool bResonance=Status&&Status->HasThunderJudgmentResonance();
     if(!CanCommitBlunt(Pawn,Profile,true)||!Item||Item->InstanceId!=BluntServerChargeInstance||
-        !ThunderHammerCall::Installed(*Item)||Profile->Stamina()<=0.f||(!Profile->HasInfiniteMana()&&Profile->Mana()<=0.f))
+        !ThunderHammerCall::Installed(*Item)||Profile->Stamina()<=0.f||(!Profile->HasInfiniteMana()&&!bResonance&&Profile->Mana()<=0.f))
     {
         ServerCancelBluntAttack_Implementation(AttackId);
         ClientBluntAttackResult(AttackId,0,false,false,false);return;
@@ -317,7 +320,9 @@ void UProductionToolComponent::ServerReleaseThunderCall_Implementation(uint32 At
         {ServerReleaseThunderCall_Implementation(AttackId,Point);}),Remaining+.005f,false);
         return;
     }
-    if(Held<BluntChargeSeconds||Profile->Stamina()<=0.f||(!Profile->HasInfiniteMana()&&Profile->Mana()<=0.f)||
+    const auto* Status=Pawn->FindComponentByClass<UCombatStatusFormula>();
+    const bool bResonance=Status&&Status->HasThunderJudgmentResonance();
+    if(Held<BluntChargeSeconds||Profile->Stamina()<=0.f||(!Profile->HasInfiniteMana()&&!bResonance&&Profile->Mana()<=0.f)||
         !MeteorGround::Validate(Pawn,ThunderHammerCall::RangeCM,GroundPoint,GroundNormal,true,GroundFailure))
     {if(FParse::Param(FCommandLine::Get(),TEXT("ThunderHammerClosureAudit")))UE_LOG(LogTemp,Display,TEXT("THUNDER_CLOSURE_RELEASE_REJECT ground=%s"),*GroundFailure);Reject();return;}
     BluntLastServerRequestId=BluntServerAttackId=AttackId;
@@ -335,8 +340,9 @@ void UProductionToolComponent::ServerReleaseThunderCall_Implementation(uint32 At
     const float Magic=ThunderHammer::LightningMagic(*Item,Profile);
     FActorSpawnParameters Params;Params.Owner=Pawn;Params.Instigator=Pawn;
     Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    const float CallRadius=bResonance?Status->ThunderJudgmentResonanceCallRadiusCM():ThunderHammerCall::RadiusCM;
     if(auto* Wave=GetWorld()->SpawnActor<AWarhammerShockwave>(GroundPoint+GroundNormal*2.f,FRotationMatrix::MakeFromZ(GroundNormal).Rotator(),Params))
-    {Wave->Setup(Shot,ThunderHammerCall::RadiusCM,ThunderHammer::StunSeconds,Magic,true);ClientThunderCallResult(AttackId,true);}
+    {Wave->Setup(Shot,CallRadius,ThunderHammer::StunSeconds,Magic,true);ClientThunderCallResult(AttackId,true);}
     else ClientThunderCallResult(AttackId,false);
     FinishThunderCallResources();Pawn->ForceNetUpdate();
 }

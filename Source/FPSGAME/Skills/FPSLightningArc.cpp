@@ -56,6 +56,61 @@ void AFPSLightningArc::InitializeColumn(UStaticMesh* RibbonMesh,UStaticMesh* Iri
     BaseLight=3600.f*Visual;ImpactLight->SetIntensity(BaseLight);SetLifeSpan(Hold+Fade*1.55f+.05f);
 }
 
+void AFPSLightningArc::InitializeJudgmentColumn(UStaticMesh* RibbonMesh,UMaterialInterface* BeamMaterial,const FVector& Start,const FVector& End,const FLightningCast& Spell,float WidthScale)
+{
+    Tags.Add(TEXT("ThunderLanceColumn"));
+    Tags.Add(TEXT("ThunderJudgmentColumn"));
+    Age=0;Hold=Spell.Duration;Fade=FMath::Max(.01f,Spell.Fade);bInitialized=true;
+    if(HasAuthority()){NetKind=2;NetStart=Start;NetEnd=End;NetSpell=Spell;NetWidth=FMath::Max(.01f,WidthScale);NetBrightness=50.f;NetChargeRatio=1.f;NetContactLight=true;}
+    if(GetNetMode()==NM_DedicatedServer){SetLifeSpan(Hold+Fade*1.55f+.05f);return;}
+    if(!RibbonMesh||!BeamMaterial){Destroy();return;}
+
+    const float Visual=FMath::Max(.01f,WidthScale);
+    const FVector Delta=End-Start;const float Length=FMath::Max(1.f,float(Delta.Size()));
+    SetActorLocationAndRotation(Start,Delta.Rotation());
+    Path->ClearSplinePoints(false);Path->AddSplinePoint(FVector::ZeroVector,ESplineCoordinateSpace::Local,false);
+    Path->AddSplinePoint(FVector(Length,0,0),ESplineCoordinateSpace::Local,false);Path->UpdateSpline();
+    FX->DeactivateImmediate();FX->SetAsset(nullptr);
+
+    const float BeamWidth=115.f*Visual;
+    const float TopZ=FMath::Max(float(Start.Z),float(End.Z));
+    const float BotZ=FMath::Min(float(Start.Z),float(End.Z));
+
+    // Exact classic 2-stack crossed ribbons (0/30 deg, 1.0x / 0.72x) with seamless top cloud-eye merge shader
+    // (preserves the crisp v1 bolt silhouette while eliminating the floating hollow cyan iris ring & flat top V-cut!).
+    auto MakeVerdictRibbon=[&](const FString& Name,float HalfWidth,float Spin,int32 SortPrio)
+    {
+        auto* Mesh=NewObject<UStaticMeshComponent>(this,*Name);AddInstanceComponent(Mesh);Mesh->SetupAttachment(Path);
+        Mesh->SetStaticMesh(RibbonMesh);Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);Mesh->SetCanEverAffectNavigation(false);
+        Mesh->SetCastShadow(false);Mesh->SetReceivesDecals(false);
+        Mesh->SetRelativeRotation(FRotator(90.f,0.f,0.f).Quaternion()*FQuat(FVector(0,0,1),FMath::DegreesToRadians(Spin)));
+        Mesh->SetRelativeLocation(FVector(Length*.5f,0,0));
+        Mesh->SetRelativeScale3D(FVector(HalfWidth,HalfWidth,Length/100.f));Mesh->SetBoundsScale(1.75f);
+        auto* MID=UMaterialInstanceDynamic::Create(BeamMaterial,Mesh);
+        if(MID)
+        {
+            MID->SetScalarParameterValue(TEXT("TopZ"),TopZ);
+            MID->SetScalarParameterValue(TEXT("BotZ"),BotZ);
+            MID->SetScalarParameterValue(TEXT("Strength"),0.f);
+            MID->SetScalarParameterValue(TEXT("Clock"),0.f);
+            MID->SetScalarParameterValue(TEXT("FirePower"),1.f);
+            Mesh->SetMaterial(0,MID);
+        }
+        Mesh->SetTranslucentSortPriority(SortPrio);
+        Mesh->RegisterComponent();
+        return Mesh;
+    };
+    MakeVerdictRibbon(TEXT("VerdictBeamA"),BeamWidth,0.f,3);
+    MakeVerdictRibbon(TEXT("VerdictBeamB"),BeamWidth*.72f,30.f,4);
+
+    ImpactLight->SetRelativeLocation(FVector(Length,0,0));
+    ImpactLight->SetLightColor(FLinearColor(.4f,.7f,1.f));
+    ImpactLight->SetAttenuationRadius(260.f);
+    BaseLight=3600.f*Visual;
+    ImpactLight->SetIntensity(BaseLight);
+    SetLifeSpan(Hold+Fade*1.55f+.05f);
+}
+
 AFPSLightningArc::AFPSLightningArc()
 {
     PrimaryActorTick.bCanEverTick=true;
@@ -208,11 +263,18 @@ void AFPSLightningArc::InitializeCloudArc(UNiagaraSystem* System,USceneComponent
     FX->AddTickPrerequisiteActor(this);
     SetLifeSpan(Hold+Fade+.05f);
 }
-// 远端副本：复制字段就位后自载素材重演。kind0=链式电弧(闪电链资产)；kind1=雷枪柱(悬钟同款 ribbon+丝束+虹膜)。
+// 远端副本：复制字段就位后自载素材重演。kind0=链式电弧(闪电链资产)；kind1=雷枪柱；kind2=天罚终结天柱。
 void AFPSLightningArc::NetInit()
 {
     if(bNetInit||NetSpell.Duration<=0)return;
-    if(NetKind==1)
+    if(NetKind==2)
+    {
+        auto* Ribbon=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Skills/ElectricMagic/LanceRay/FX/SM_ThunderLanceRibbon.SM_ThunderLanceRibbon"));
+        auto* Beam=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Skills/ThunderJudgment/M_TJ_VerdictBeam.M_TJ_VerdictBeam"));
+        if(!Ribbon||!Beam)return;
+        InitializeJudgmentColumn(Ribbon,Beam,NetStart,NetEnd,NetSpell,NetWidth);
+    }
+    else if(NetKind==1)
     {
         auto* Ribbon=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Skills/ElectricMagic/LanceRay/FX/SM_ThunderLanceRibbon.SM_ThunderLanceRibbon"));
         auto* IrisMesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Skills/ElectricMagic/LanceRay/FX/SM_ThunderLanceIris.SM_ThunderLanceIris"));
@@ -251,14 +313,18 @@ void AFPSLightningArc::Tick(float Delta)
         // M09-style discharge envelope: a fast attack, a held burn, then the
         // warning profile takes over as FirePower eases out — the column
         // disperses wide and pale instead of blinking off.
+        const bool bJudgment=Tags.Contains(TEXT("ThunderJudgmentColumn"));
         const float RampIn=FMath::Min(1.f,Age/.10f);
         const float Discharge=FMath::Min(1.f,Age/.05f)*(1.f-FMath::Clamp((Age-Hold)/.12f,0.f,1.f));
-        static const float LayerDelay[]={0.f,.06f,.12f,.12f,.45f};
+        static const float LanceDelay[]={0.f,.06f,.12f,.12f,.45f};
+        static const float JudgmentDelay[]={0.f,.06f};
         TInlineComponentArray<UStaticMeshComponent*> Meshes(this);
         for(auto* Mesh:Meshes)
         {
-            const int32 Layer=FMath::Clamp(Mesh->TranslucencySortPriority-1,0,4);
-            const float T=FMath::Clamp((Age-Hold-LayerDelay[Layer]*Fade)/Fade,0.f,1.f);
+            const float DelayFrac=bJudgment
+                ?JudgmentDelay[FMath::Clamp(Mesh->TranslucencySortPriority-3,0,1)]
+                :LanceDelay[FMath::Clamp(Mesh->TranslucencySortPriority-1,0,4)];
+            const float T=FMath::Clamp((Age-Hold-DelayFrac*Fade)/Fade,0.f,1.f);
             const float Alpha=RampIn*FMath::Pow(1.f-T,1.7f);
             if(auto* Material=Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(0)))
             {Material->SetScalarParameterValue(TEXT("Strength"),Alpha);Material->SetScalarParameterValue(TEXT("Clock"),Age);Material->SetScalarParameterValue(TEXT("FirePower"),Discharge);}
