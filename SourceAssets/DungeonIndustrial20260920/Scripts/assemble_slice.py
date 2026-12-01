@@ -99,6 +99,7 @@ def sign(text,loc,room,yaw=180,size=24):
     a=name_actor(AA.spawn_actor_from_class(u.TextRenderActor,u.Vector(*loc),rot((0,0,yaw))),
                  'Wayfinding_'+str(len(placements)),room)
     c=a.get_component_by_class(u.TextRenderComponent)
+    c.set_font(u.load_asset('/Game/UI/GunsmithWorkbench/WorldText/F_ColdSteelWorldText'))
     c.set_text(text)
     c.set_world_size(size)
     c.set_text_render_color(u.Color(196,172,116,255))

@@ -22,7 +22,7 @@ description: Plan and implement UE5.6-UE5.8 panels, tabs, sections, cards and po
 
 物理书本、纸面文字/图片、长按拖动与书签跳转，读取 [物理书本阅读器](references/physical-book-reader.md)。 为什么：「物理书本阅读器」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
 
-装备缩略浮窗的增益/减益分组、金/黑语义色与中性细线，读取 [装备浮窗增益/减益分组](references/equipment-tooltip-tone.md)。 为什么：「装备浮窗增益/减益分组」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
+装备缩略摘要的原有分组与细线见[缩略浮窗分组](references/equipment-tooltip-tone.md)。
 
 装备缩略浮窗的套装进度段（件数 `（4/5）`、凑齐后属性、未凑齐降色）及其三个实现坑（分组分支提前 return、行不要进 RowViews、耗时类要显示负号），读取 [装备浮窗套装进度](references/equipment-set-progress.md)。 为什么：「装备浮窗套装进度」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
 
@@ -49,3 +49,5 @@ description: Plan and implement UE5.6-UE5.8 panels, tabs, sections, cards and po
 世界地图路线采用 `FRouteSilkCanvas` / `MakeCustomVerts` 7 站高斯羽化鎏金丝带替代硬边 `MakeLines`（含实车分段与局部红警盾），参见[Slate 自定义顶点丝带与冷钢地图路线](references/slate-custom-verts-supply-route.md)。
 
 滚动区统一接入 `ColdSteelScrollBar` 金色脉冲滚动条（Slate `ApplyGoldScroll`／UMG `UColdSteelScrollBox`，专服跳过、祖先链可见性与几何尺寸门控），以及实时数值抽屉的逐项脏检查，参见[冷钢金色脉冲滚动条与实时面板脏检查](references/gold-pulse-scrollbar-and-live-panels.md)。为什么：各面板复制样式会分叉，未门控的 30 Hz 失效会让隐藏面板持续重绘。
+
+装备固定详情的栏目、脉冲箭头和符号字体覆盖（[操作参考](references/pinned-equipment-and-glyphs.md)）。

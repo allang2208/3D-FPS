@@ -1,5 +1,7 @@
 """Author deterministic reception layout and original sign/PBR artwork. No tests/renders."""
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[2])) / 'Content/UI/GunsmithWorkbench/Fonts'
 import json,math,shutil
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
@@ -59,7 +61,7 @@ cards=[('welcome','设施接待大厅','FACILITY RECEPTION  /  01'),('registrati
  ('desk1','登记 01','REGISTRATION'),('desk2','登记 02','REGISTRATION'),('files','访客记录','VISITOR RECORDS'),('meeting','会客与洽谈','MEETING LOUNGE'),
  ('restricted','仅限授权人员','AUTHORIZED PERSONNEL'),('return','入口 · 返回','ENTRANCE / RETURN')]
 atlas=Image.new('RGB',(4096,4096),(27,44,40));draw=ImageDraw.Draw(atlas);rects={}
-fontpath='C:/Windows/Fonts/msyh.ttc';enpath='C:/Windows/Fonts/consola.ttf'
+fontpath=str(UI_FONTS / 'NotoSansSC-Regular.otf');enpath=str(UI_FONTS / 'NotoSansSC-Regular.otf')
 for i,(key,cn,en) in enumerate(cards):
     x=16+(i%4)*1024;y=16+(i//4)*512;w=984;hh=304
     rects[key]=[x,y,x+w,y+hh]

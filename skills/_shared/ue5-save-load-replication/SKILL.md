@@ -124,3 +124,5 @@ FPSGAME 持续魔法的施法身份、预测确认、权威奖励模型及断线
 - 持有态的中断跟随实际装备变更或已执行的占手动作。取用资格、临时菜单光标和未执行的按键需与持续持有判定分开。
 
 丘陵林图的远端树干碰撞、采伐重连和原档隔离，见[林图联机预算](../ue5-landscape-authoring/references/ecology-and-atmosphere.md#迁移林图的渲染和联机预算)。
+
+背包右键替换当前武器组与客机库存回滚（[操作参考](references/active-loadout-inventory-revision.md)）。

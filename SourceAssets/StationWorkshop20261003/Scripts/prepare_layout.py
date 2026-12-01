@@ -1,6 +1,8 @@
 """Bounded author placements, three dressing states and native-aspect print atlas."""
 import json,math,copy
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[3])) / 'Content/UI/GunsmithWorkbench/Fonts'
 from PIL import Image,ImageDraw,ImageFont
 ROOT=Path(__file__).resolve().parents[1];PROJECT=ROOT.parents[1];BASE='/Game/Dungeons/StationWorkshop20261003'
 read=lambda p:json.loads(p.read_text('utf8'))
@@ -86,8 +88,8 @@ if refine_v3_receipt.exists() and read(refine_v3_receipt).get('stage')=='maps_sa
 (ROOT/'Config/workshop.json').write_text(json.dumps(rules,ensure_ascii=False,indent=2),encoding='utf8')
 
 im=Image.new('RGB',(2048,2048),(198,201,188));draw=ImageDraw.Draw(im)
-def font(n):return ImageFont.truetype('C:/Windows/Fonts/simsun.ttc',n)
-def mono(n):return ImageFont.truetype('C:/Windows/Fonts/consola.ttf',n)
+def font(n):return ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-Regular.otf'),n)
+def mono(n):return ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-Regular.otf'),n)
 def panel(key,color=(219,219,197)):
     x,y,w,h=manifest['regions'][key];draw.rectangle((x,y,x+w-1,y+h-1),fill=color)
     draw.rectangle((x+3,y+3,x+w-4,y+h-4),outline=(40,61,58),width=5)

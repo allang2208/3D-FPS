@@ -1,6 +1,8 @@
 """Original labels and dimension drawings used as authoring sources, never stretched."""
 import json
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[3])) / 'Content/UI/GunsmithWorkbench/Fonts'
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -9,8 +11,8 @@ for folder in ('Config','Receipts'):(ROOT/folder).mkdir(parents=True,exist_ok=Tr
 labels=[('检修工具','MAINTENANCE TOOLS'),('防护用品','PROTECTIVE EQUIPMENT'),('耐热器材','HEAT SERVICE EQUIPMENT'),
         ('停尸档案','MORTUARY RECORDS'),('滤芯备件','FILTER CARTRIDGES')]
 image=Image.new('RGB',(800,2000),(216,213,192));draw=ImageDraw.Draw(image)
-cn_font=ImageFont.truetype('C:/Windows/Fonts/simsun.ttc',62)
-en_font=ImageFont.truetype('C:/Windows/Fonts/consola.ttf',26)
+cn_font=ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-Regular.otf'),62)
+en_font=ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-Regular.otf'),26)
 for row,(cn,en) in enumerate(labels):
     y=row*400
     draw.rectangle((18,y+18,781,y+381),outline=(55,66,59),width=5)

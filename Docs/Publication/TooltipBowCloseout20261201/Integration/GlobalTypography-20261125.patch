@@ -1,0 +1,22 @@
+diff --git a/SourceAssets/FacilityAtmosphere20261107/textures.py b/SourceAssets/FacilityAtmosphere20261107/textures.py
+--- a/SourceAssets/FacilityAtmosphere20261107/textures.py
++++ b/SourceAssets/FacilityAtmosphere20261107/textures.py
+@@ -1,5 +1,7 @@
+ """Original deterministic worn industrial paint atlas; production output, no preview."""
+ from pathlib import Path
++import os
++UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[2])) / 'Content/UI/GunsmithWorkbench/Fonts'
+ import random
+ ROOT=Path(__file__).resolve().parent
+ OUT=ROOT/'Authored';OUT.mkdir(parents=True,exist_ok=True)
+@@ -11,8 +13,8 @@
+     import numpy as np
+     from PIL import Image, ImageDraw, ImageFont, ImageFilter
+     atlas=Image.new('RGBA',(2048,4096),(0,0,0,0))
+-    font=ImageFont.truetype('C:/Windows/Fonts/consolab.ttf',83)
+-    small=ImageFont.truetype('C:/Windows/Fonts/consolab.ttf',44)
++    font=ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-Bold.otf'),83)
++    small=ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-Bold.otf'),44)
+     labels={'Cargo':('CARGO','01'),'Medical':('MEDICAL','02'),'Processing':('PROCESS','03'),
+         'Power':('POWER','04'),'Staff':('CREW','05'),'Ecology':('BIO LAB','06'),
+         'Archive':('ARCHIVE','07'),'Pump':('PUMPS','08'),'Maintenance':('SERVICE','M-09'),

@@ -1,8 +1,10 @@
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[2])) / 'Content/UI/GunsmithWorkbench/Fonts'
 from PIL import Image, ImageDraw, ImageFont
 out=Path(__file__).parent/'Textures';out.mkdir(exist_ok=True)
 image=Image.new('RGB',(2048,512),(231,235,226));d=ImageDraw.Draw(image)
-cn='C:/Windows/Fonts/msyh.ttc';en='C:/Windows/Fonts/consola.ttf'
+cn=str(UI_FONTS / 'NotoSansSC-Regular.otf');en=str(UI_FONTS / 'NotoSansSC-Regular.otf')
 font=lambda size:ImageFont.truetype(cn,size)
 mono=lambda size:ImageFont.truetype(en,size)
 d.rectangle((0,0,2048,34),fill=(20,83,68))

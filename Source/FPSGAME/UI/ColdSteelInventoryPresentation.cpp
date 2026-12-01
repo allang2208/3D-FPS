@@ -107,9 +107,16 @@ int32 UColdSteelInventoryWidget::NativePaint(const FPaintArgs& A,const FGeometry
         if(W<=0||H<=0)return;Fill.A*=Opacity;Edge.A*=Opacity;if(Edge.A<=0)Stroke=0;auto B=ColdSteelUI::RoundedBrush(Fill,Radius/Scale,Edge,Stroke/Scale);
         FSlateDrawElement::MakeBox(Out,Layer+Z,G.ToPaintGeometry(FVector2D(W,H)/Scale,FSlateLayoutTransform(FVector2D(X,Y)/Scale)),&B,ESlateDrawEffect::None,Fill);
     };
-    auto Label=[&](FString Text,float X,float Y,float Size,FLinearColor Color,float MaxWidth,bool Numeric=false){
-        if(MaxWidth<=0)return;const auto Font=Numeric?GunsmithUI::NumberFont(Size/Scale):GunsmithUI::TextFont(Size/Scale,Size>=16);
-        if(Measure->Measure(Text,Font).X*Scale>MaxWidth){while(!Text.IsEmpty()&&Measure->Measure(Text+TEXT("…"),Font).X*Scale>MaxWidth)Text.LeftChopInline(1);Text+=TEXT("…");}
+    using ColdSteelUI::ETextWeight;
+    const auto LabelFont = [this](float Pixels, ETextWeight Weight = ETextWeight::Regular)
+    {
+        return ColdSteelUI::TextFont(Pixels * .75f / Scale, Weight);
+    };
+    auto Label=[&](FString Text,float X,float Y,float Size,FLinearColor Color,float MaxWidth,ETextWeight Weight=ETextWeight::Regular){
+        if(MaxWidth<=0)return;
+        const auto Font = LabelFont(Size, Weight);
+        Text=ColdSteelUI::Ellipsize(Text,Font,MaxWidth/Scale,*Measure);
+        if(Text.IsEmpty())return;
         Color.A*=Opacity;FSlateDrawElement::MakeText(Out,Layer+4,G.ToPaintGeometry(FVector2D(MaxWidth,Size+4)/Scale,FSlateLayoutTransform(FVector2D(X,Y)/Scale)),Text,Font,ESlateDrawEffect::None,Color);
     };
     const FString HoverId=IdAt(HoverPlace,PointerCell);
@@ -137,11 +144,15 @@ int32 UColdSteelInventoryWidget::NativePaint(const FPaintArgs& A,const FGeometry
         if(SelectedItem)Box(X+2,Y+9,2,H-18,GunsmithUI::Silver,FLinearColor::Transparent,0,0,3);
         if(Name){for(int32 N=1;N<I.Width;++N)Box(X+N*L.Cell,Y+2,1,H-4,GunsmithUI::Gray(220,10),FLinearColor::Transparent,0);for(int32 N=1;N<I.Height;++N)Box(X+2,Y+N*L.Cell,W-4,1,GunsmithUI::Gray(220,10),FLinearColor::Transparent,0);}
         const float Left=4,Right=4;
+        const FString& DisplayName=P?P->Name:I.Definition;
+        // Let longer equipped names borrow space from the preview, up to two thirds of the card.
+        const float ArtLeft=GearSlot<0?Left:FMath::Clamp(
+            float(Measure->Measure(DisplayName,LabelFont(14,ETextWeight::SemiBold)).X)*Scale+18.f,W*.48f,W*2.f/3.f);
         const float CornerInset=Stroke-ColdSteelUI::ProcessingCornerUnderlap;
         const float CornerRadius=FMath::Max(0.f,CardRadius-CornerInset);
         const float CornerSize=FMath::Max(CornerRadius,FMath::Min(FMath::Clamp(H*.28f,7.f,18.f),(W-6)/3));
         if(const auto* Brush=ItemBrush(I)){
-            const float ImageX=GearSlot>=0?W*.48f:Left,ImageWidth=W-ImageX-Right,ImageHeight=H-(Name?20:8);
+            const float ImageX=ArtLeft,ImageWidth=W-ImageX-Right,ImageHeight=H-(Name?20:8);
             // A turned bag item draws upright and rotates about its centre, so the fit is transposed.
             const bool Turned=GearSlot<0&&I.bRotated;
             // 装备栏卡片左边 48% 是槽名与物品名，图区只剩右边那条横长条；近战与工具的
@@ -163,23 +174,23 @@ int32 UColdSteelInventoryWidget::NativePaint(const FPaintArgs& A,const FGeometry
             // 把朝上的刃尖转到朝左。
             if(Turned||Lay)FSlateDrawElement::MakeRotatedBox(Out,Layer+2,Geometry,Brush,ESlateDrawEffect::None,Turned?PI*.5f:-PI*.5f,TOptional<FVector2f>(),FSlateDrawElement::RelativeToElement,FLinearColor(1,1,1,Opacity));
             else FSlateDrawElement::MakeBox(Out,Layer+2,Geometry,Brush,ESlateDrawEffect::None,FLinearColor(1,1,1,Opacity));
-        }else if(GearSlot<0)Label(P?P->Name:I.Definition,X+Left,Y+H/2-6,12,GunsmithUI::Text,W-Left-Right);
+        }else if(GearSlot<0&&!Name)Label(DisplayName,X+Left,Y+H/2-6,12,GunsmithUI::Text,W-Left-Right,ETextWeight::SemiBold);
         if(GearSlot>=0){
-            const float TextWidth=W*.48f-18;const bool Active=Model->Equipped()&&Model->Equipped()->InstanceId==I.InstanceId;
+            const float TextWidth=ArtLeft-18;const bool Active=Model->Equipped()&&Model->Equipped()->InstanceId==I.InstanceId;
             Label(SlotNames()[GearSlot],X+10,Y+6,12,GunsmithUI::Muted,TextWidth);
-            Label(P?P->Name:I.Definition,X+10,Y+23,14,GunsmithUI::Text,TextWidth);
+            Label(P?P->Name:I.Definition,X+10,Y+23,14,GunsmithUI::Text,TextWidth,ETextWeight::SemiBold);
             if(H>=66)Label(Active?TEXT("当前使用"):TEXT("已装备"),X+10,Y+H-20,12,Active?GunsmithUI::Silver:GunsmithUI::Secondary,TextWidth);
         }
         // Names show in the item's top-left cell at any width; narrow cells truncate with an ellipsis.
         if(Name){
             const float TitleSpace=W-Left-Right-(P&&P->Enhancement>0?CornerSize:0);
-            const FString Title=P?P->Name:I.Definition;const auto Font=GunsmithUI::TextFont(12/Scale);const float Width=FMath::Min(float(Measure->Measure(Title,Font).X*Scale)+8,TitleSpace);
-            Box(X+Left,Y+3,Width,16,GunsmithUI::Gray(20,190),FLinearColor::Transparent,3,0,3);Label(Title,X+Left+3,Y+3,12,GunsmithUI::Text,TitleSpace-6);
+            const FString Title=P?P->Name:I.Definition;const auto Font=LabelFont(12,ETextWeight::SemiBold);const float Width=FMath::Min(float(Measure->Measure(Title,Font).X*Scale)+8,TitleSpace);
+            Box(X+Left,Y+3,Width,16,GunsmithUI::Gray(20,190),FLinearColor::Transparent,3,0,3);Label(Title,X+Left+3,Y+3,12,GunsmithUI::Text,TitleSpace-6,ETextWeight::SemiBold);
         }
-        if(I.Count>1||I.Definition==TEXT("mineral_water")){const FString Count=I.Definition==TEXT("mineral_water")?FString::Printf(TEXT("%d/2"),FMath::Clamp(int32(Number(I,TEXT("remainingUses"),2)),1,2)):FString::Printf(TEXT("%lld"),I.Count);const float FontSize=12;const float Width=FMath::Min(W-4-(!Hotbar&&P&&P->Crafted?CornerSize+1:0),float(Measure->Measure(Count,GunsmithUI::NumberFont(FontSize/Scale)).X*Scale)+5);
+        if(I.Count>1||I.Definition==TEXT("mineral_water")){const FString Count=I.Definition==TEXT("mineral_water")?FString::Printf(TEXT("%d/2"),FMath::Clamp(int32(Number(I,TEXT("remainingUses"),2)),1,2)):FString::Printf(TEXT("%lld"),I.Count);const float FontSize=12;const float Width=FMath::Min(W-4-(!Hotbar&&P&&P->Crafted?CornerSize+1:0),float(Measure->Measure(Count,LabelFont(FontSize)).X*Scale)+5);
             const float CountX=Hotbar?X+(W-Width)/2:X+W-Width-2-(P&&P->Crafted?CornerSize+1:0),CountY=Hotbar?Y+2:Y+H-FontSize-4;
-            Box(CountX,CountY,Width,FontSize+2,GunsmithUI::Gray(10,220),FLinearColor::Transparent,2,0,3);Label(Count,CountX+2,CountY,FontSize,GunsmithUI::Text,Width-2,true);}
-        if(I.Cooldown>0){DrawCard(Fade(ColdSteelUI::GlassTint,.65f),FLinearColor::Transparent,3);Label(FString::Printf(TEXT("%.1f"),I.Cooldown),X+4,Y+H/2-6,12,ColdSteelUI::Warning,W-8,true);}
+            Box(CountX,CountY,Width,FontSize+2,GunsmithUI::Gray(10,220),FLinearColor::Transparent,2,0,3);Label(Count,CountX+2,CountY,FontSize,GunsmithUI::Text,Width-2);}
+        if(I.Cooldown>0){DrawCard(Fade(ColdSteelUI::GlassTint,.65f),FLinearColor::Transparent,3);Label(FString::Printf(TEXT("%.1f"),I.Cooldown),X+4,Y+H/2-6,12,ColdSteelUI::Warning,W-8);}
         if(P&&!Hotbar){
             const float Time=GlintSeconds+float(GetTypeHash(I.InstanceId)%1000)/1000.f;
             // 工具强化复用右上加工光晕：只在 ≥2 级点亮，色统一走 ColdSteelUI::Enhanced。
@@ -191,9 +202,9 @@ int32 UColdSteelInventoryWidget::NativePaint(const FPaintArgs& A,const FGeometry
             // 工具不可堆叠（Count 恒 1），与右下数量芯片不会重叠。
             if(P->ToolEnhanceLevel>0){
                 const FString LevelText=FString::Printf(TEXT("Lv.%d"),P->ToolEnhanceLevel);const float FontSize=12;
-                const float Width=FMath::Min(W-4,float(Measure->Measure(LevelText,GunsmithUI::NumberFont(FontSize/Scale)).X*Scale)+5);
+                const float Width=FMath::Min(W-4,float(Measure->Measure(LevelText,LabelFont(FontSize)).X*Scale)+5);
                 Box(X+2,Y+H-FontSize-4,Width,FontSize+2,GunsmithUI::Gray(10,220),FLinearColor::Transparent,2,0,3);
-                Label(LevelText,X+4,Y+H-FontSize-4,FontSize,GunsmithUI::Text,Width-2,true);
+                Label(LevelText,X+4,Y+H-FontSize-4,FontSize,GunsmithUI::Text,Width-2);
             }
         }
         DrawCard(FLinearColor::Transparent,SelectedItem?GunsmithUI::Silver:GunsmithUI::Edge,5);
@@ -203,23 +214,23 @@ int32 UColdSteelInventoryWidget::NativePaint(const FPaintArgs& A,const FGeometry
     if(!bWarehouse){
     Box(4,4,L.Width-8,L.BagY-36,GunsmithUI::Gray(120,9),GunsmithUI::Gray(220,22),10);
     Box(16,5,L.Width-32,1,GunsmithUI::Gray(255,32),FLinearColor::Transparent,0);
-    Box(12,11,2,16,GunsmithUI::Silver);Label(TEXT("随身装备"),23,9,16,GunsmithUI::Text,100);
+    Box(12,11,2,16,GunsmithUI::Silver);Label(TEXT("随身装备"),23,9,16,GunsmithUI::Text,100,ETextWeight::SemiBold);
     int32 Equipped=0;for(const auto& I:Model->Items())if(I.Place==1)++Equipped;
-    Label(FString::Printf(TEXT("%d / %d"),Equipped,SlotNames().Num()),L.Width-92,12,12,GunsmithUI::Secondary,80,true);
+    Label(FString::Printf(TEXT("%d / %d"),Equipped,SlotNames().Num()),L.Width-92,12,12,GunsmithUI::Secondary,80);
     for(int32 N=0;N<SlotNames().Num();++N){const int32 DisplayCell=ColdSteelEquipmentLayout::CellForSlot(N);const float X=12+(DisplayCell%3)*(L.GearWidth+6),Y=L.GearY+(DisplayCell/3)*L.GearPitch;const int32 Index=Owner(Model->Items(),1,N);
         if(Index>=0)Item(Model->Items()[Index],X,Y,L.GearWidth,L.GearHeight,false,false,N);
         else {const bool Lock=Locked(Model->Items(),N),Hover=HoverPlace==1&&PointerCell==N;
             Box(X,Y,L.GearWidth,L.GearHeight,GunsmithUI::Gray(Hover?65:18,Hover?120:90),Hover?GunsmithUI::Gray(230,95):GunsmithUI::Gray(220,28),ColdSteelUI::InventoryItemRadius);
             Label(SlotNames()[N],X+12,Y+(L.GearHeight>=66?15:9),14,GunsmithUI::Secondary,L.GearWidth-40);
             Label(Lock?TEXT("双手占用"):TEXT("未装备"),X+12,Y+(L.GearHeight>=66?38:30),12,GunsmithUI::Muted,L.GearWidth-40);
-            Label(Lock?TEXT("—"):TEXT("+"),X+L.GearWidth-28,Y+(L.GearHeight-16)/2,16,GunsmithUI::Gray(Lock?100:145),18);}
+            Label(Lock?TEXT("—"):TEXT("+"),X+L.GearWidth-28,Y+(L.GearHeight-16)/2,16,GunsmithUI::Gray(Lock?100:145),18,ETextWeight::Bold);}
     }
     }
     int32 Cells=0,Count=0;for(const auto& I:Model->Items())if(I.Place==Container&&(!bWarehouse||I.Container==Model->ActiveContainer)&&I.Cell>=Start&&I.Cell<Start+Rows*18){Cells+=I.Width*I.Height;++Count;}
     Box(4,L.BagY-36,L.Width-8,Rows*L.Cell+42,GunsmithUI::Gray(120,8),GunsmithUI::Gray(220,22),10);
     const FString BagCaption=Rows>4?FString::Printf(TEXT("空间背包 · %d 行（+%d）"),Rows,Rows-4):TEXT("空间背包 · 4 行");
-    Label(bWarehouse?(Model->ActiveContainer.IsEmpty()?TEXT("仓储空间"):*Model->ActiveStorageCaption):BagCaption,12,L.BagY-28,16,GunsmithUI::Text,FMath::Max(150.f,L.Width-276));
-    Label(FString::Printf(TEXT("%d / %d 格 · %d 件"),Cells,Rows*18,Count),L.Width-246,L.BagY-25,12,Cells>=Rows*18?ColdSteelUI::Warning:GunsmithUI::Secondary,180,true);
+    Label(bWarehouse?(Model->ActiveContainer.IsEmpty()?TEXT("仓储空间"):*Model->ActiveStorageCaption):BagCaption,12,L.BagY-28,16,GunsmithUI::Text,FMath::Max(150.f,L.Width-276),ETextWeight::SemiBold);
+    Label(FString::Printf(TEXT("%d / %d 格 · %d 件"),Cells,Rows*18,Count),L.Width-246,L.BagY-25,12,Cells>=Rows*18?ColdSteelUI::Warning:GunsmithUI::Secondary,180);
     Box(L.Width-60,L.BagY-30,48,24,bSortHovered?GunsmithUI::Gray(75,200):GunsmithUI::Gray(43,160),bSortHovered?GunsmithUI::Silver:GunsmithUI::Edge,4);Label(TEXT("整理"),L.Width-50,L.BagY-25,12,GunsmithUI::Text,38);
     // 容量横线走设计系统 2.22 暗金身份层：轨道 ItemTooltipGoldRule、填充 HUDGold（与经验条同源），满仓保留 Warning 语义色。
     Box(12,L.BagY-5,L.Width-24,2,ColdSteelUI::ItemTooltipGoldRule);Box(12,L.BagY-5,(L.Width-24)*FMath::Clamp(Cells/float(Rows*18),0.f,1.f),2,Cells>=Rows*18?ColdSteelUI::Warning:ColdSteelUI::HUDGold);
@@ -240,8 +251,8 @@ int32 UColdSteelInventoryWidget::NativePaint(const FPaintArgs& A,const FGeometry
         const FIntPoint CG=L.CompGrid;const int32 Cap=CG.X*CG.Y;int32 Used=0,CompCount=0;
         for(const auto& I:Model->Items())if(I.Place==ColdSteelCompartment::Place){Used+=I.Width*I.Height;++CompCount;}
         Box(4,L.CompY-36,L.Width-8,CG.Y*L.Cell+42,GunsmithUI::Gray(120,8),GunsmithUI::Gray(220,22),10);
-        Label(TEXT("夹层"),12,L.CompY-28,16,GunsmithUI::Text,150);
-        Label(FString::Printf(TEXT("%d / %d 格 · %d 件"),Used,Cap,CompCount),L.Width-246,L.CompY-25,12,Used>=Cap?ColdSteelUI::Warning:GunsmithUI::Secondary,180,true);
+        Label(TEXT("夹层"),12,L.CompY-28,16,GunsmithUI::Text,150,ETextWeight::SemiBold);
+        Label(FString::Printf(TEXT("%d / %d 格 · %d 件"),Used,Cap,CompCount),L.Width-246,L.CompY-25,12,Used>=Cap?ColdSteelUI::Warning:GunsmithUI::Secondary,180);
         Box(L.Width-60,L.CompY-30,48,24,bCompSortHovered?GunsmithUI::Gray(75,200):GunsmithUI::Gray(43,160),bCompSortHovered?GunsmithUI::Silver:GunsmithUI::Edge,4);Label(TEXT("整理"),L.Width-50,L.CompY-25,12,GunsmithUI::Text,38);
         Box(12,L.CompY-5,L.Width-24,2,ColdSteelUI::ItemTooltipGoldRule);Box(12,L.CompY-5,(L.Width-24)*FMath::Clamp(Used/float(Cap),0.f,1.f),2,Used>=Cap?ColdSteelUI::Warning:ColdSteelUI::HUDGold);
         Box(12,L.CompY,CG.X*L.Cell,CG.Y*L.Cell,GunsmithUI::Gray(15,95),GunsmithUI::Edge,0);

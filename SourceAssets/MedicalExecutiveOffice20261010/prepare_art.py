@@ -1,11 +1,13 @@
 """Original fictional medical book covers, document forms and computer UI textures."""
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[2])) / 'Content/UI/GunsmithWorkbench/Fonts'
 import json
 from PIL import Image,ImageDraw,ImageFont
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/'Authored/Textures';OUT.mkdir(parents=True,exist_ok=True)
-font=lambda n:ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',n)
-mono=lambda n:ImageFont.truetype('C:/Windows/Fonts/consola.ttf',n)
+font=lambda n:ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-Regular.otf'),n)
+mono=lambda n:ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-Regular.otf'),n)
 im=Image.new('RGB',(2048,2048),(215,219,212));d=ImageDraw.Draw(im);regions={}
 for i,(title,sub,col) in enumerate([('临床医学','CLINICAL MEDICINE',(32,74,84)),('诊断学','DIAGNOSTIC ATLAS',(83,50,49)),('内科学','INTERNAL MEDICINE',(52,72,62))]):
  x=16+i*512;y=16;w=480;h=640;regions['Book'+str(i)]=[x,y,w,h]

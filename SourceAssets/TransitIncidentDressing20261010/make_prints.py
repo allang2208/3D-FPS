@@ -1,5 +1,7 @@
 """Original facility paperwork and safety print artwork; no scene preview."""
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[2])) / 'Content/UI/GunsmithWorkbench/Fonts'
 import random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -11,7 +13,7 @@ W=2048
 noise=rng.normal(0,1.8,(W,W,1))
 rgb=np.clip(np.array([211,208,188])[None,None,:]+noise,0,255).astype('uint8')
 image=Image.fromarray(rgb);draw=ImageDraw.Draw(image)
-font=lambda size:ImageFont.truetype('C:/Windows/Fonts/consola.ttf',size)
+font=lambda size:ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-Regular.otf'),size)
 # Four legible A4 forms use their own UV quadrant, not a repeated fake text texture.
 for k,(title,sub) in enumerate((('TRANSFER REGISTER','CONCOURSE / SHIFT B'),('MAINTENANCE RECORD','SERVICE / MECHANICAL'),('EVACUATION ROSTER','CHECKPOINT / PERSONNEL'),('CLEANING LOG','LOWER GALLERY / ROUTE 02'))):
     x=(k%2)*1024;y=(k//2)*1024

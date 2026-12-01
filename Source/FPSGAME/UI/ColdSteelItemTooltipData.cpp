@@ -44,18 +44,19 @@
 
 #include "ColdSteelTooltipFormatPrivate.h"
 using namespace ColdSteelTooltipPrivate;
+namespace DF = ColdSteelDetail::Fields;
 
 namespace
 {
 FString Value(const TSharedPtr<FJsonValue>& V){if(!V)return TEXT("");if(V->Type==EJson::String)return V->AsString();if(V->Type==EJson::Number)return N(V->AsNumber());if(V->Type==EJson::Boolean)return V->AsBool()?TEXT("是"):TEXT("否");return TEXT("");}
 void DamageRows(FColdSteelTooltipCard& C,const FWeaponDamageParts& D)
 {
-    Row(C,ColdSteelWeaponText::TotalDamage,N(D.Total()));
-    Row(C,ColdSteelWeaponText::BasePhysical,N(D.BasePhysical));
-    if(D.AddedPhysical>0)Row(C,ColdSteelWeaponText::AddedPhysical,N(D.AddedPhysical));
-    if(D.AddedMagic>0)Row(C,ColdSteelWeaponText::AddedMagic,N(D.AddedMagic));
+    Row(C,DF::Damage,N(D.Total()));
+    Row(C,DF::BasePhysical,N(D.BasePhysical));
+    if(D.AddedPhysical>0)Row(C,DF::AddedPhysical,N(D.AddedPhysical));
+    if(D.AddedMagic>0)Row(C,DF::AddedMagic,N(D.AddedMagic));
 }
-void Section(FColdSteelTooltipCard& C,const FString& Label){C.Rows.Add({Label,TEXT(""),0,true});}
+void Section(FColdSteelTooltipCard& C,const FString& Label,FName Id=NAME_None){auto& R=C.Rows.Add_GetRef({Label,TEXT(""),0,true});R.FieldId=Id;}
 // 附魔说明用整行宽行：标签折进内容前缘（标签：内容），文字从最左开始，尽量一行读完。
 // 分类与槽位的英文键必须在目录值域内全部有中文名；新增 category／equipSlot
 // 先在这里补映射，否则浮窗会把内部标识原样显示（浮窗标准第二节）。
@@ -132,10 +133,10 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
     ForgeSummary=ColdSteelTooltipPrivate::AppendCraftQuality(I,Model,O,Out);
     const J Enchant=Object(O,TEXT("_enchantData"));const J EE=Object(O,TEXT("_enchantEffects"));
     if(Enchant&&(Object(Enchant,TEXT("prefix"))||Object(Enchant,TEXT("suffix")))){
-        auto& C=Out.Cards.AddDefaulted_GetRef();C.Title=TEXT("附魔效果");C.MinimumWidth=300;
+        auto& C=Out.Cards.AddDefaulted_GetRef();C.Role=FColdSteelTooltipCard::ERole::Enchantment;C.Title=TEXT("附魔效果");C.MinimumWidth=300;
         FString Name=String(Object(Enchant,TEXT("prefix")),TEXT("name"));
         const FString Suffix=String(Object(Enchant,TEXT("suffix")),TEXT("name"));if(!Suffix.IsEmpty()){if(!Name.IsEmpty())Name+=TEXT(" · ");Name+=Suffix;}
-        Row(C,TEXT("当前词缀"),Name);
+        Row(C,DF::Affix,Name);
         if(EE){Delta(C,TEXT("伤害"),Number(EE,TEXT("damagePercent"))*100,TEXT("%"));
             Delta(C,TEXT("物理伤害"),Number(EE,TEXT("bloodWolfPhysicalBonus"))*100,TEXT("%"));
             Delta(C,TEXT("暴击率"),Number(EE,TEXT("frostHawkCriticalChanceAdd")),TEXT("%"));
@@ -148,7 +149,7 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
                     if(const auto* Rule=Rules?Rules->Scroll(Id):nullptr)
                     {Section(C,Rule->Name);Note(C,TEXT("效果"),Rule->Description);}
                 }
-            if(EE->HasField(TEXT("attackIntervalMul")))Row(C,ColdSteelWeaponText::AttackInterval,TEXT("×")+N(Number(EE,TEXT("attackIntervalMul"))),Number(EE,TEXT("attackIntervalMul"))<1?1:-1);
+            if(EE->HasField(TEXT("attackIntervalMul")))Row(C,DF::AttackInterval,TEXT("×")+N(Number(EE,TEXT("attackIntervalMul"))),Number(EE,TEXT("attackIntervalMul"))<1?1:-1);
             Delta(C,TEXT("暴击率"),Number(EE,TEXT("critRate"))*100,TEXT("%"));Delta(C,TEXT("穿透目标"),Number(EE,TEXT("piercingBonus")),TEXT("个"));
             Delta(C,TEXT("力量"),Number(EE,TEXT("str")),TEXT("点"));
             Delta(C,TEXT("精神"),Number(EE,TEXT("wis")),TEXT("点"));
@@ -166,7 +167,7 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
             }
             else if(const double ChargeBonus=Number(EE,TEXT("heavyChargeSpeedBonus"));ChargeBonus!=0.)
                 Note(C,TEXT("重击蓄力速度"),Signed(ChargeBonus*100.,TEXT("%"))+TEXT(" · 与改造件相加，蓄力 ÷(1+总和)"),1);
-            bool Poison=false;if(EE->TryGetBoolField(TEXT("poisonOnHit"),Poison)&&Poison)Row(C,TEXT("特殊效果"),TEXT("攻击叠加中毒"),1);
+            bool Poison=false;if(EE->TryGetBoolField(TEXT("poisonOnHit"),Poison)&&Poison)Row(C,DF::Special,TEXT("攻击叠加中毒"),1);
             const double TurboStart=Number(EE,TEXT("turboRampStartMul")),TurboPeak=Number(EE,TEXT("turboRampPeakMul")),TurboSeconds=Number(EE,TEXT("turboRampSeconds"));
             if(TurboStart>0.&&TurboPeak>0.&&TurboSeconds>0.)
                 Note(C,TEXT("射速倍率"),RateMultiplier(TurboStart)+TEXT(" → ")+RateMultiplier(TurboPeak)+TEXT(" 倍 · ")+N(TurboSeconds)+TEXT(" 秒加速，停火复位"),1);
@@ -257,7 +258,7 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
     bool Installed=false;for(const auto& P:Parts)if(G->Option(I.Definition,P.Key,P.Value))Installed=true;
     const J Craft=Object(O,TEXT("_craftData")),CE=Object(O,TEXT("_craftEffects"));
     if(Installed||(Craft&&!Craft->Values.IsEmpty())){
-        auto& C=Out.Cards.AddDefaulted_GetRef();C.Title=TEXT("改造项目");C.MinimumWidth=600;
+        auto& C=Out.Cards.AddDefaulted_GetRef();C.Role=FColdSteelTooltipCard::ERole::Modification;C.Title=TEXT("改造项目");C.MinimumWidth=600;
         if(Installed){for(const auto& Slot:G->Slots(I.Definition))if(const auto* Id=Parts.Find(Slot))if(const auto* P=G->Option(I.Definition,Slot,*Id)){
                 Section(C,P->Name);
                 if(G->IsStaff(I.Definition))
@@ -291,7 +292,7 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
                     else Note(C,TEXT(""),Effect);
                 }
                 C.Rows.Last().bDashedAfter=true;}
-            const auto S=G->CalculateItem(I,Parts),B=G->CalculateItem(I,{});Section(C,TEXT("合计改造数值"));
+            const auto S=G->CalculateItem(I,Parts),B=G->CalculateItem(I,{});Section(C,TEXT("合计改造数值"),TEXT("section:mod_total"));
             if(G->IsStaff(I.Definition))
             {
                 const auto Resolved=ColdSteelStaff::Resolve(I,&Parts);
@@ -398,7 +399,7 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
             for(const auto& P:Craft->Values){const TArray<TSharedPtr<FJsonValue>>* List=nullptr;if(!Options||!Options->TryGetArrayField(FString(*P.Key),List))continue;
                 for(const auto& V:*List){const auto Option=V->AsObject();if(String(Option,TEXT("id"))==Value(P.Value)){Section(C,String(Option,TEXT("name")));Row(C,TEXT(""),String(Option,TEXT("desc")));C.Rows.Last().bDashedAfter=true;break;}}}}
         if(CE&&!CE->Values.IsEmpty()&&!(Installed&&G->IsStaff(I.Definition))){
-            Section(C,TEXT("合计改造数值"));
+            Section(C,TEXT("合计改造数值"),TEXT("section:mod_total"));
             struct FEffect{const TCHAR* Key;const TCHAR* Label;const TCHAR* Unit;double Scale;bool Lower;};
             const FEffect Effects[]={{TEXT("damagePercent"),TEXT("伤害"),TEXT("%"),100,false},{TEXT("piercingBonus"),TEXT("穿透目标"),TEXT("个"),1,false},{TEXT("critChancePercent"),TEXT("暴击率"),TEXT("%"),100,false},{TEXT("rangeDelta"),TEXT("攻击距离"),TEXT("px"),1,false},{TEXT("projectileSpeedPercent"),ColdSteelWeaponText::ProjectileSpeed,TEXT("%"),100,false},{TEXT("moveSpeedPercent"),TEXT("移速"),TEXT("%"),100,false},{TEXT("attackIntervalDelta"),ColdSteelWeaponText::AttackInterval,TEXT("ms"),1,true},{TEXT("magazineDelta"),ColdSteelWeaponText::Capacity,TEXT("发"),1,false},{TEXT("magazinePercent"),ColdSteelWeaponText::Capacity,TEXT("%"),100,false},{TEXT("reloadTimeDelta"),TEXT("换弹耗时"),TEXT("ms"),1,true},{TEXT("maxSpreadAngleDelta"),TEXT("最大散布"),TEXT("°"),1,true},{TEXT("defensePercent"),TEXT("防御"),TEXT("%"),100,false},{TEXT("staminaCostDelta"),ColdSteelWeaponText::StaminaCost,TEXT(""),1,true},{TEXT("knockbackDelta"),TEXT("击退距离"),TEXT("px"),1,false}};
             for(const auto& E:Effects)Delta(C,E.Label,Number(CE,E.Key)*E.Scale,E.Unit,E.Lower);
@@ -428,9 +429,9 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
             else Row(Main,R.Label,R.Value,R.Tone);
         }
     }
-    Section(Main,TEXT("物品信息"));Row(Main,TEXT("分类"),Category(String(O,TEXT("category"))));
+    Section(Main,TEXT("物品信息"),TEXT("section:item_info"));Row(Main,DF::ItemType,Category(String(O,TEXT("category"))));
     const FString WeaponType=String(O,TEXT("weaponTypeTag"),String(O,TEXT("weaponType")));
-    Row(Main,TEXT("武器类型"),WeaponType==TEXT("spellbook")?TEXT("魔法书"):WeaponType);Row(Main,TEXT("装备槽位"),EquipSlotLabel(String(O,TEXT("equipSlot"))));
+    Row(Main,DF::WeaponType,WeaponType==TEXT("spellbook")?TEXT("魔法书"):WeaponType);Row(Main,DF::EquipSlot,EquipSlotLabel(String(O,TEXT("equipSlot"))));
     const J Defense=Object(O,TEXT("defense"));
     const bool HammerMotion=PojunGrip::UsesHammerMotion(I);
     if(!HammerMotion&&ColdSteelInventory::IsTwoHandedSword(I)){
@@ -456,19 +457,19 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
         if(Melee.Modifiers.MagicDamage!=1)Row(Main,TEXT("魔法伤害倍率"),N(Melee.Modifiers.MagicDamage)+TEXT("×"));
         if(Melee.Modifiers.CooldownReduceSecondsPerHit>0)Row(Main,ColdSteelWeaponText::CooldownReducePerHit,N(.5f+Melee.Modifiers.CooldownReduceSecondsPerHit)+TEXT(" s / 挥"));
         if(Melee.Modifiers.RuneVulnerability>0)Row(Main,ColdSteelWeaponText::RuneVulnerability,N(Melee.Modifiers.RuneVulnerability*100)+TEXT("% · ")+N(Melee.Modifiers.RuneVulnerabilitySeconds)+TEXT(" s"));
-        Row(Main,ColdSteelWeaponText::AttackInterval,N(FMath::RoundToInt(Melee.AttackSeconds*1000))+TEXT(" ms"));
+        Row(Main,DF::AttackInterval,N(FMath::RoundToInt(Melee.AttackSeconds*1000))+DF::AttackInterval.Unit);
         Row(Main,TEXT("重击蓄力速度加成"),N(Melee.HeavyChargeSpeedBonus*100.)+TEXT("%"));
         Row(Main,TEXT("重击蓄力时间"),N(Melee.HeavyChargeSeconds)+TEXT(" s"));
         Row(Main,RisingDragon?TEXT("升龙时间"):OverheadFinisher?TEXT("竖劈时间"):TEXT("突刺时间"),N(Melee.ThrustSeconds)+TEXT(" s"));
         if(OverheadFinisher)Row(Main,TEXT("第三段命中区域"),TEXT("前方矩形"));
         if(RisingDragon)Row(Main,TEXT("第三段效果"),TEXT("升龙 · 准备时间减半 · 强制击飞"));
-        Row(Main,ColdSteelWeaponText::AttackDistance,N(Melee.ThrustReach/100)+TEXT(" m"));
-        Row(Main,TEXT("普通挥砍距离"),N(Melee.SlashReach/100)+TEXT(" m"));
+        Row(Main,DF::AttackDistance,N(Melee.ThrustReach/100)+DF::AttackDistance.Unit);
+        Row(Main,DF::SlashReach,N(Melee.SlashReach/100)+DF::SlashReach.Unit);
         Row(Main,ColdSteelWeaponText::StaminaCost,N(Melee.AttackStamina));
         Row(Main,TEXT("命中硬直时间倍率"),N(Melee.Modifiers.HitReaction)+TEXT("×"));
         if(!FMath::IsNearlyEqual(Melee.Modifiers.ToughnessDamage,1.))Row(Main,ColdSteelWeaponText::ToughnessMultiplier,N(Melee.Modifiers.ToughnessDamage)+TEXT("×"));
         if(Melee.Modifiers.PhysicalArmorPenetration>0)Row(Main,TEXT("改造物理防御穿透"),N(Melee.Modifiers.PhysicalArmorPenetration*100)+TEXT("%"));
-        Row(Main,TEXT("格挡伤害减免"),N(Melee.BlockReduction*100)+TEXT("%"));
+        Row(Main,DF::BlockReduction,N(Melee.BlockReduction*100)+DF::BlockReduction.Unit);
         if(Melee.Modifiers.DamageTaken!=1)Row(Main,TEXT("所受伤害倍率（乘法叠加）"),N(Melee.Modifiers.DamageTaken)+TEXT("×"));
         if(Melee.Modifiers.DodgeStamina!=1)Row(Main,TEXT("闪避体力消耗倍率"),N(Melee.Modifiers.DodgeStamina)+TEXT("×"));
         if(Melee.Modifiers.SprintStamina!=1)Row(Main,TEXT("奔跑体力消耗倍率"),N(Melee.Modifiers.SprintStamina)+TEXT("×"));
@@ -493,16 +494,16 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
             Row(Main,ColdSteelWeaponText::ClovenPhysicalDamage,TEXT("+")+N((Melee.Modifiers.ClovenPhysical-1)*100)+TEXT("%"));
             Row(Main,ColdSteelWeaponText::ClovenToughnessDamage,TEXT("+")+N((Melee.Modifiers.ClovenToughness-1)*100)+TEXT("%"));
         }
-        Row(Main,ColdSteelWeaponText::BlockStaminaCost,N(Melee.BlockStamina));
+        Row(Main,DF::BlockStaminaCost,N(Melee.BlockStamina));
         Row(Main,TEXT("握持"),TEXT("双手 · 占用副手槽"));
     }else if(HammerMotion){
         const auto Blunt=ColdSteelTool::Evaluate(I,Model);
         Section(Main,ColdSteelWeaponText::CombatParameters);
         AppendColdSteelTooltipAttackFormula(I,Model,Number(O,TEXT("melee_damage"),55),Main);
         if(PojunGrip::Installed(I))DamageRows(Main,Blunt.Damage);
-        else Row(Main,ColdSteelWeaponText::TotalDamage,N(Blunt.Damage.Total()));
-        Row(Main,ColdSteelWeaponText::AttackInterval,N(FMath::RoundToInt(Blunt.SwingSeconds*1000))+TEXT(" ms"));
-        Row(Main,ColdSteelWeaponText::AttackDistance,N(Blunt.CombatReachCM/100)+TEXT(" m"));
+        else Row(Main,DF::Damage,N(Blunt.Damage.Total()));
+        Row(Main,DF::AttackInterval,N(FMath::RoundToInt(Blunt.SwingSeconds*1000))+DF::AttackInterval.Unit);
+        Row(Main,DF::AttackDistance,N(Blunt.CombatReachCM/100)+DF::AttackDistance.Unit);
         Row(Main,ColdSteelWeaponText::StaminaCost,N(Blunt.StaminaCost));
         if(I.Definition==ThunderHammer::Definition)
         {
@@ -548,8 +549,8 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
         Section(Main,ColdSteelWeaponText::CombatParameters);
         AppendColdSteelTooltipAttackFormula(I,Model,Number(O,TEXT("melee_damage"),30),Main);
         DamageRows(Main,Melee.DamageParts);
-        Row(Main,ColdSteelWeaponText::AttackInterval,N(FMath::RoundToInt(Melee.AttackSeconds*1000))+TEXT(" ms"));
-        Row(Main,ColdSteelWeaponText::AttackDistance,N(Melee.BaseReach/100)+TEXT(" m"));
+        Row(Main,DF::AttackInterval,N(FMath::RoundToInt(Melee.AttackSeconds*1000))+DF::AttackInterval.Unit);
+        Row(Main,DF::AttackDistance,N(Melee.BaseReach/100)+DF::AttackDistance.Unit);
         Row(Main,ColdSteelWeaponText::StaminaCost,N(Melee.AttackStamina));
         Row(Main,TEXT("命中类型"),TEXT("斩击"));
         Row(Main,TEXT("握持"),TEXT("单手 · 可另持副手"));
@@ -565,8 +566,8 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
         DamageRows(Main,Tool.Damage);
         if(Tool.CriticalChanceAdd>0)Row(Main,TEXT("暴击率"),TEXT("+")+N(Tool.CriticalChanceAdd)+TEXT("%"));
         if(!FMath::IsNearlyEqual(Tool.ToughnessDamage,1.))Row(Main,ColdSteelWeaponText::ToughnessMultiplier,N(Tool.ToughnessDamage)+TEXT("×"));
-        Row(Main,ColdSteelWeaponText::AttackInterval,N(FMath::RoundToInt(Tool.SwingSeconds*1000))+TEXT(" ms"));
-        Row(Main,ColdSteelWeaponText::AttackDistance,N(Tool.CombatReachCM/100)+TEXT(" m"));
+        Row(Main,DF::AttackInterval,N(FMath::RoundToInt(Tool.SwingSeconds*1000))+DF::AttackInterval.Unit);
+        Row(Main,DF::AttackDistance,N(Tool.CombatReachCM/100)+DF::AttackDistance.Unit);
         Row(Main,ColdSteelWeaponText::StaminaCost,N(Tool.StaminaCost));
         Row(Main,TEXT("握持"),TEXT("双手 · 占用同组主手与副手槽"));
         Section(Main,TEXT("采集参数"));
@@ -608,28 +609,28 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
         AppendColdSteelTooltipAttackFormula(I,Model,Base,Main);
         DamageRows(Main,BowDamage);
         if(const double CritBonus=Bow.CriticalDamageBonus;CritBonus>0)
-            Row(Main,ColdSteelWeaponText::CriticalBonus,TEXT("+")+N(CritBonus*100)+TEXT("%"));
-        Row(Main,ColdSteelWeaponText::DrawTime,N(Bow.Draw)+TEXT(" s"));
+            Row(Main,DF::CriticalBonus,TEXT("+")+N(CritBonus*100)+DF::CriticalBonus.Unit);
+        Row(Main,DF::DrawTime,N(Bow.Draw)+DF::DrawTime.Unit);
         Row(Main,TEXT("拉弓速度加成"),N(Bow.DrawSpeedBonus*100.)+TEXT("%"));
-        Row(Main,ColdSteelWeaponText::NockTime,N(Bow.Nock)+TEXT(" s"));
-        Row(Main,ColdSteelWeaponText::ProjectileSpeed,N(Bow.Speed)+TEXT(" m/s"));
-        Row(Main,ColdSteelWeaponText::EffectiveRange,N(Bow.Range)+TEXT(" m"));
+        Row(Main,DF::NockTime,N(Bow.Nock)+DF::NockTime.Unit);
+        Row(Main,DF::ProjectileSpeed,N(Bow.Speed)+DF::ProjectileSpeed.Unit);
+        Row(Main,DF::EffectiveRange,N(Bow.Range)+DF::EffectiveRange.Unit);
         Row(Main,ColdSteelWeaponText::StaminaCost,N(Bow.Stamina));
-        Row(Main,ColdSteelWeaponText::BowChargeStamina,N(Bow.ChargeStamina)+TEXT(" /s"));
+        Row(Main,DF::BowChargeStamina,N(Bow.ChargeStamina)+DF::BowChargeStamina.Unit);
         Row(Main,ColdSteelWeaponText::Sway,N(Bow.Sway));
         Row(Main,ColdSteelWeaponText::HipSpreadAngle,N(FMath::RadiansToDegrees(FMath::Atan(Bow.Spread)))+TEXT("°"));
-        Row(Main,ColdSteelWeaponText::ADS,N(FMath::RoundToInt(Bow.ADS*1000*(Model?Model->ADSTimeMultiplier():1.)))+TEXT(" ms"));
+        Row(Main,DF::ADS,N(FMath::RoundToInt(Bow.ADS*1000*(Model?Model->ADSTimeMultiplier():1.)))+DF::ADS.Unit);
         if(Model)
         {
-            Row(Main,ColdSteelWeaponText::Ammo,Model->AmmoLabel(Model->AmmoDefinitionFor(I)));
+            Row(Main,DF::Ammo,Model->AmmoLabel(Model->AmmoDefinitionFor(I)));
             Note(Main,ColdSteelWeaponText::AmmoEffect,Model->AmmoEffectSummary(Model->AmmoDefinitionFor(I)));
-            Row(Main,ColdSteelWeaponText::AmmoAdjustedDamage,N(BowDamage.Total()*Model->AmmoDamageMultiplier(I)));
+            Row(Main,DF::AmmoAdjustedDamage,N(BowDamage.Total()*Model->AmmoDamageMultiplier(I)));
         }
         Note(Main,TEXT("握持"),TEXT("双手 · 占用副手槽"));
     }else if(I.Definition==TEXT("ue_alchemy_spellbook")){
         Section(Main,TEXT("魔攻与强化"));AppendColdSteelTooltipMagicFormula(I,Model,Main);
         if(const auto* Enhancement=Model?Model->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>():nullptr)
-            Row(Main,ColdSteelWeaponText::EnhancementLimit,TEXT("+")+FString::FromInt(Enhancement->MaxLevel(I)));
+            Row(Main,DF::EnhancementLimit,TEXT("+")+FString::FromInt(Enhancement->MaxLevel(I)));
         if(const auto Focus=Object(O,TEXT("focusEffects")))
         {
             const int32 PreviewStart=Main.Rows.Num();
@@ -648,7 +649,7 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
     }else if(ColdSteelInventory::Text(I,TEXT("weaponType"))==TEXT("staff")){
         Section(Main,ColdSteelWeaponText::CombatParameters);AppendColdSteelTooltipAttackFormula(I,Model,3,Main);
         DamageRows(Main,ColdSteelWeaponStats::DamageParts(I,Model,3));
-        Row(Main,ColdSteelWeaponText::AttackInterval,N(FMath::RoundToInt(ColdSteelWeaponStats::Interval(&I,Model,.5)*1000))+TEXT(" ms"));
+        Row(Main,DF::AttackInterval,N(FMath::RoundToInt(ColdSteelWeaponStats::Interval(&I,Model,.5)*1000))+DF::AttackInterval.Unit);
         AppendColdSteelTooltipMagicFormula(I,Model,Main);
         Note(Main,TEXT("握持"),TEXT("单手主手；左键挥杖，技能快捷键施法"));
     }else if(Weapon){Section(Main,ColdSteelWeaponText::CombatParameters);AppendColdSteelTooltipAttackFormula(I,Model,S.Damage,Main);
@@ -656,15 +657,15 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
             Row(Main,TEXT("射击模式"),FullAutoTrigger::Automatic(I,true)?TEXT("全自动（可切换半自动）"):TEXT("半自动（可切换全自动）"));
         const auto DamageParts=ColdSteelWeaponStats::DamageParts(I,Model,S.Damage);
         DamageRows(Main,DamageParts);
-        Row(Main,TEXT("子弹数"),FString::Printf(TEXT("%d / %d 发"),I.Magazine,S.Capacity));Row(Main,ColdSteelWeaponText::Ammo,Model?Model->AmmoLabel(Model->AmmoDefinitionFor(I)):ColdSteelWeaponStats::AmmoName(Weapon->Ammo));
+        Row(Main,DF::Rounds,FString::Printf(TEXT("%d / %d 发"),I.Magazine,S.Capacity));Row(Main,DF::Ammo,Model?Model->AmmoLabel(Model->AmmoDefinitionFor(I)):ColdSteelWeaponStats::AmmoName(Weapon->Ammo));
         if(Model)
         {
-            Row(Main,ColdSteelWeaponText::AmmoEffect,Model->AmmoEffectSummary(Model->AmmoDefinitionFor(I)));
-            Row(Main,ColdSteelWeaponText::AmmoAdjustedDamage,N(DamageParts.Total()*Model->AmmoDamageMultiplier(I)));
+            Row(Main,DF::AmmoEffect,Model->AmmoEffectSummary(Model->AmmoDefinitionFor(I)));
+            Row(Main,DF::AmmoAdjustedDamage,N(DamageParts.Total()*Model->AmmoDamageMultiplier(I)));
         }
-        Row(Main,S.BurstCount>1?TEXT("组内射击间隔"):ColdSteelWeaponText::AttackInterval,N(FMath::RoundToInt(ColdSteelWeaponStats::Interval(&I,Model,S.Interval)*1000))+TEXT(" ms"));
+        Row(Main,S.BurstCount>1?DF::BurstInterval:DF::AttackInterval,N(FMath::RoundToInt(ColdSteelWeaponStats::Interval(&I,Model,S.Interval)*1000))+TEXT(" ms"));
         const double FireInterval=ColdSteelWeaponStats::Interval(&I,Model,S.Interval);
-        Row(Main,S.BurstCount>1?TEXT("组内理论射速"):TEXT("理论射速"),FireInterval>0?N(60./FireInterval)+TEXT(" 发/分"):TEXT("—"));
+        Row(Main,S.BurstCount>1?DF::BurstRate:DF::Rate,FireInterval>0?N(60./FireInterval)+TEXT(" 发/分"):TEXT("—"));
         // 涡轮增压：理论射速是不开火的静态值，实战读数是起步与峰值两档。
         const double TurboStart=Number(EE,TEXT("turboRampStartMul")),TurboPeak=Number(EE,TEXT("turboRampPeakMul")),TurboSeconds=Number(EE,TEXT("turboRampSeconds"));
         if(FireInterval>0.&&TurboStart>0.&&TurboPeak>0.&&TurboSeconds>0.)
@@ -690,24 +691,24 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
             Row(Main,TEXT("连发组末发后间隔"),N(FMath::RoundToInt(BurstDelay*1000))+TEXT(" ms"));
             Row(Main,TEXT("含组间隔理论射速"),N(60.*S.BurstCount/Cycle)+TEXT(" 发/分"));
         }
-        Row(Main,ColdSteelWeaponText::Reload,N(ColdSteelWeaponStats::Reload(&I,Model,S.Reload))+TEXT(" s"));Row(Main,ColdSteelWeaponText::EmptyReload,N(ColdSteelWeaponStats::Reload(&I,Model,S.EmptyReload))+TEXT(" s"));
-        Row(Main,ColdSteelWeaponText::ADS,N(FMath::RoundToInt(S.ADS*1000*(Model?Model->ADSTimeMultiplier():1.)))+TEXT(" ms"));Row(Main,ColdSteelWeaponText::RecoilIndex,N(S.Recoil));Row(Main,ColdSteelWeaponText::Stability,N(S.Handling.Stability)+TEXT(" /100"));
+        Row(Main,DF::Reload,N(ColdSteelWeaponStats::Reload(&I,Model,S.Reload))+DF::Reload.Unit);Row(Main,DF::EmptyReload,N(ColdSteelWeaponStats::Reload(&I,Model,S.EmptyReload))+DF::EmptyReload.Unit);
+        Row(Main,DF::ADS,N(FMath::RoundToInt(S.ADS*1000*(Model?Model->ADSTimeMultiplier():1.)))+DF::ADS.Unit);Row(Main,DF::RecoilIndex,N(S.Recoil));Row(Main,DF::Stability,N(S.Handling.Stability)+DF::Stability.Unit);
         if(!FMath::IsNearlyZero(S.EquipSpeedBonus))Row(Main,ColdSteelWeaponText::EquipSpeedBonus,N(S.EquipSpeedBonus*100.)+TEXT("%"));
-        Row(Main,TEXT("首发上跳"),FString::Printf(TEXT("%.3f°"),S.Handling.FirstShotDegrees()));
-        Row(Main,TEXT("连射上跳/发"),FString::Printf(TEXT("%.3f°"),S.Handling.MaxVerticalDegrees()));
-        Row(Main,TEXT("ADS首发水平/发"),FString::Printf(TEXT("%.3f°"),S.Handling.FirstHorizontalDegrees()));
-        Row(Main,TEXT("ADS水平上限/发"),FString::Printf(TEXT("%.3f°"),S.Handling.MaxHorizontalDegrees()));
-        Row(Main,TEXT("枪械稳定性·回稳90%"),N(FMath::RoundToInt(S.Handling.ADSRecoveryMilliseconds()))+TEXT(" ms"));
-        Row(Main,ColdSteelWeaponText::EffectiveRange,N(S.Range*(Model?Model->AmmoRangeMultiplier(I):1.f))+TEXT(" m"));
-        Row(Main,ColdSteelWeaponText::ProjectileSpeed,S.Speed<=0?TEXT("即时命中"):N(S.Speed)+TEXT(" m/s"));
-        Row(Main,ColdSteelWeaponText::HipSpreadMultiplier,N(S.Spread)+TEXT("×"));
+        Row(Main,DF::FirstJump,FString::Printf(TEXT("%.3f°"),S.Handling.FirstShotDegrees()));
+        Row(Main,DF::FollowJump,FString::Printf(TEXT("%.3f°"),S.Handling.MaxVerticalDegrees()));
+        Row(Main,DF::ADSFirst,FString::Printf(TEXT("%.3f°"),S.Handling.FirstHorizontalDegrees()));
+        Row(Main,DF::ADSLimit,FString::Printf(TEXT("%.3f°"),S.Handling.MaxHorizontalDegrees()));
+        Row(Main,DF::Recovery,N(FMath::RoundToInt(S.Handling.ADSRecoveryMilliseconds()))+DF::Recovery.Unit);
+        Row(Main,DF::EffectiveRange,N(S.Range*(Model?Model->AmmoRangeMultiplier(I):1.f))+DF::EffectiveRange.Unit);
+        Row(Main,DF::ProjectileSpeed,S.Speed<=0?TEXT("即时命中"):N(S.Speed)+DF::ProjectileSpeed.Unit);
+        Row(Main,DF::HipSpreadMultiplier,N(S.Spread)+DF::HipSpreadMultiplier.Unit);
         // 稳定型武器的两个专属系数（1 = 参考枪），只在偏离参考值时显示。
-        if(S.Handling.SpreadGrowthScale<0.999f)Row(Main,TEXT("连点扩散增速"),N(S.Handling.SpreadGrowthScale*100)+TEXT("%"));
-        if(S.Handling.RecoilLoadScale<0.999f)Row(Main,TEXT("移动/滞空后坐"),N(S.Handling.RecoilLoadScale*100)+TEXT("%"));
+        if(S.Handling.SpreadGrowthScale<0.999f)Row(Main,DF::SpreadGrowth,N(S.Handling.SpreadGrowthScale*100)+DF::SpreadGrowth.Unit);
+        if(S.Handling.RecoilLoadScale<0.999f)Row(Main,DF::MobileRecoil,N(S.Handling.RecoilLoadScale*100)+DF::MobileRecoil.Unit);
         if(Weapon->Ammo==TEXT("ammo_12g"))
-            Row(Main,ColdSteelWeaponText::PelletSpreadMultiplier,N(G->PelletSpreadMultiplier(I.Definition,Parts))+TEXT("×"));
+            Row(Main,DF::PelletSpreadMultiplier,N(G->PelletSpreadMultiplier(I.Definition,Parts))+DF::PelletSpreadMultiplier.Unit);
         if(const double CritBonus=ColdSteelInventory::Number(I,TEXT("critDamageBonus"))+S.FirearmCriticalDamageBonus;CritBonus>0)
-            Row(Main,ColdSteelWeaponText::CriticalBonus,TEXT("+")+N(CritBonus*100)+TEXT("%"));
+            Row(Main,DF::CriticalBonus,TEXT("+")+N(CritBonus*100)+DF::CriticalBonus.Unit);
         // 武器自带护甲穿透（物品定义 innate_armor_penetration）：与弹种穿透分开显示，
         // 结算时按「改造 + 附魔 + 自带 + 弹种」相加后 clamp 到 100%。
         if(const double InnatePenetration=ColdSteelInventory::Number(I,TEXT("innate_armor_penetration"));InnatePenetration>0)
@@ -732,10 +733,10 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
             if(Compartment>0)Row(Main,TEXT("独立夹层"),FString::Printf(TEXT("%d×%d · 共 %d 格"),Cols,Rows,Cols*Rows));
         }
     }
-    if(Defense){Section(Main,TEXT("防御参数"));const double Base=Number(Defense,TEXT("base")),Per=Number(Defense,TEXT("perEnhance"));const auto* E=Model?Model->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>():nullptr;Row(Main,TEXT("防御力"),N(E?E->Defense(I):Base+Enhance*Per));Row(Main,TEXT("防御基础"),N(Base));Row(Main,TEXT("每级强化防御"),N(Per));
+    if(Defense){Section(Main,TEXT("防御参数"));const double Base=Number(Defense,TEXT("base")),Per=Number(Defense,TEXT("perEnhance"));const auto* E=Model?Model->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>():nullptr;Row(Main,DF::Defense,N(E?E->Defense(I):Base+Enhance*Per));Row(Main,TEXT("防御基础"),N(Base));Row(Main,DF::DefenseGrowth,N(Per));
         // 魔法防御：只有声明了 magicBase / magicPerEnhance 的装备才出这两行（法师套）。
         const double MagicBase=Number(Defense,TEXT("magicBase")),MagicPer=Number(Defense,TEXT("magicPerEnhance"));
-        if(MagicBase>0.||MagicPer>0.){Row(Main,TEXT("魔法防御力"),N(E?E->MagicDefense(I):MagicBase+Enhance*MagicPer));Row(Main,TEXT("魔法防御基础"),N(MagicBase));Row(Main,TEXT("每级强化魔法防御"),N(MagicPer));}
+        if(MagicBase>0.||MagicPer>0.){Row(Main,DF::MagicDefense,N(E?E->MagicDefense(I):MagicBase+Enhance*MagicPer));Row(Main,TEXT("魔法防御基础"),N(MagicBase));Row(Main,DF::MagicDefenseGrowth,N(MagicPer));}
         if(Defense->HasField(TEXT("damageReduction")))Row(Main,TEXT("防御减伤"),N(Number(Defense,TEXT("damageReduction"))*100)+TEXT("%"));if(Defense->HasField(TEXT("staminaCost")))Row(Main,TEXT("防御受击体力"),N(Number(Defense,TEXT("staminaCost"))));}
     const J BonusGrowth=Object(O,TEXT("bonusPerEnhance"));
     const double BonusLevel=CombatItemFormula::EquipmentEnhancementLevel(O);
@@ -743,7 +744,7 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
         Section(Main,TEXT("属性加成"));const TMap<FString,FString> Names={{TEXT("str"),TEXT("力量")},{TEXT("dex"),TEXT("敏捷")},{TEXT("int"),TEXT("智力")},{TEXT("con"),TEXT("体质")},{TEXT("wis"),TEXT("精神")},{TEXT("luck"),TEXT("幸运")},{TEXT("atk"),TEXT("物理攻击")},{TEXT("matk"),TEXT("魔法攻击")},{TEXT("crit"),TEXT("暴击率")},{TEXT("critDamageBonus"),TEXT("暴击伤害")},{TEXT("critRes"),TEXT("暴击抵抗")},{TEXT("stunResist"),TEXT("眩晕抵抗")},{TEXT("meleeDamagePercent"),TEXT("近战物理攻击")},{TEXT("maxHp"),TEXT("最大生命")},{TEXT("maxHpPercent"),TEXT("最大生命")},{TEXT("maxMp"),TEXT("最大魔法")},{TEXT("meleeAttackSpeed"),TEXT("近战攻击速度")},{TEXT("meleeStaminaCost"),TEXT("近战体力消耗")},{TEXT("moveSpeedPercent"),TEXT("移动速度")},{TEXT("reloadSpeed"),TEXT("换弹速度")},{TEXT("firearmRecoilPercent"),TEXT("枪械后坐力")},{TEXT("firearmStabilityPercent"),TEXT("枪械稳定性")},{TEXT("bowNockSpeed"),TEXT("搭箭速度")},{TEXT("bowDrawSpeed"),TEXT("拉弓速度")},{TEXT("adsPercent"),TEXT("ADS 瞄准时间")},{TEXT("sprintStaminaCost"),TEXT("奔跑体力消耗")},{TEXT("magicAttackPercent"),TEXT("魔法攻击力")},{TEXT("castRangePercent"),TEXT("施法距离")},{TEXT("castSpeedPercent"),TEXT("施法速度")},{TEXT("magicCooldownPercent"),TEXT("魔法冷却")},{TEXT("magicCostPercent"),TEXT("魔法消耗")}};
         for(const auto& P:Bonuses->Values){FString Key(*P.Key);if(const auto* Label=Names.Find(Key)){const bool Percent=Key==TEXT("crit")||Key==TEXT("critDamageBonus")||Key==TEXT("critRes")||Key==TEXT("stunResist")||Key==TEXT("meleeAttackSpeed")||Key==TEXT("meleeStaminaCost")||Key==TEXT("maxHpPercent")||Key==TEXT("meleeDamagePercent")||Key==TEXT("moveSpeedPercent")||Key==TEXT("reloadSpeed")||Key==TEXT("firearmRecoilPercent")||Key==TEXT("firearmStabilityPercent")||Key==TEXT("bowNockSpeed")||Key==TEXT("bowDrawSpeed")||Key==TEXT("adsPercent")||Key==TEXT("sprintStaminaCost")||Key==TEXT("magicAttackPercent")||Key==TEXT("castRangePercent")||Key==TEXT("castSpeedPercent")||Key==TEXT("magicCooldownPercent")||Key==TEXT("magicCostPercent");const bool PointPercent=Key==TEXT("crit")||Key==TEXT("critRes")||Key==TEXT("stunResist");const bool Lower=Key==TEXT("firearmRecoilPercent")||Key==TEXT("meleeStaminaCost")||Key==TEXT("adsPercent")||Key==TEXT("sprintStaminaCost")||Key==TEXT("magicCooldownPercent")||Key==TEXT("magicCostPercent");const double PerLevel=Number(BonusGrowth,*Key),Scale=Percent&&!PointPercent?100.:1.;
             Delta(Main,*Label,(P.Value->AsNumber()+PerLevel*BonusLevel)*Scale,Percent?TEXT("%"):TEXT(""),Lower);
-            if(PerLevel!=0){Row(Main,TEXT("基础")+*Label,Signed(P.Value->AsNumber()*Scale,Percent?TEXT("%"):TEXT("")));Row(Main,TEXT("每级强化")+*Label,Signed(PerLevel*Scale,Percent?TEXT("%"):TEXT("")));}
+            if(PerLevel!=0){Row(Main,TEXT("基础")+*Label,Signed(P.Value->AsNumber()*Scale,Percent?TEXT("%"):TEXT("")));Main.Rows.Add(FColdSteelTooltipRow::Metric(FName(*(TEXT("growth:")+Key)),TEXT("每级强化")+*Label,Signed(PerLevel*Scale,Percent?TEXT("%"):TEXT(""))));}
         }}
         const double Limit=Number(Object(O,TEXT("enhancement")),TEXT("maxLevel"));
         if(Limit>0)Row(Main,TEXT("强化上限"),FString::Printf(TEXT("+%d"),int32(Limit)));
@@ -801,13 +802,23 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
     if(ColdSteelInventory::IsWoodenTorch(I))
     {
         Out.bTorchFuel=true;
-        Out.Summary.Add({TEXT("剩余燃时"),FString()});
+        Out.Summary.Add(FColdSteelTooltipRow::Metric(FName(DF::Fuel.Id),DF::Fuel.Label,FString()));
         RefreshColdSteelFoodTooltip(I,Model,Out);
     }
     if(!ForgeSummary.IsEmpty())
     {
         Out.Summary.Append(MoveTemp(ForgeSummary));
         Out.ValueScope+=TEXT(" 工艺修正已计入当前属性，无需再次相乘。");
+    }
+    if(Out.bEquipment)
+    {
+        auto AssignLegacyFields=[](TArray<FColdSteelTooltipRow>& Rows)
+        {
+            for(auto& R:Rows)if(R.FieldId.IsNone() && !R.bSection && !R.Label.IsEmpty())
+                R.FieldId=ColdSteelDetail::LegacyFieldId(R.Label);
+        };
+        AssignLegacyFields(Out.Summary);
+        for(auto& Card:Out.Cards)AssignLegacyFields(Card.Rows);
     }
     return Out;
 }

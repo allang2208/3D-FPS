@@ -1,9 +1,11 @@
 import json,random
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[3])) / 'Content/UI/GunsmithWorkbench/Fonts'
 from PIL import Image,ImageDraw,ImageFont
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'Authored'
 im=Image.new('RGB',(2048,2048),(178,177,157));d=ImageDraw.Draw(im)
-font='C:/Windows/Fonts/msyh.ttc';rects={}
+font=str(UI_FONTS / 'NotoSansSC-Regular.otf');rects={}
 labels=[('Main','货运仓库','CARGO STORAGE / WH-04','停用仓储区 · 保持运输通道畅通'),
  ('Entry','货运转运间','TRANSFER GATE / INBOUND','唯一货运入口'),
  ('Exit','设施出口','ONWARD ACCESS / EXIT','沿黄线前进'),

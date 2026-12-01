@@ -1,9 +1,11 @@
 """Redraw existing wording with native glyphs at each plate's physical aspect."""
 import json,math
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[3])) / 'Content/UI/GunsmithWorkbench/Fonts'
 from PIL import Image,ImageDraw,ImageFont
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'WallInsetV6/Authored';OUT.mkdir(parents=True,exist_ok=True)
-FONT='C:/Windows/Fonts/msyh.ttc';metrics=[]
+FONT=str(UI_FONTS / 'NotoSansSC-Regular.otf');metrics=[]
 labels=[('Dormitory','生活宿舍区','STAFF DORMITORY',1.10,.40),
  ('Changing','员工更衣区','CHANGING / DRY AREA',1.25,.42),('Showers','员工淋浴区','SHOWERS / WET AREA',1.35,.42),
  ('Recreation','员工活动区','STAFF RECREATION',1.65,.56),('Meals','茶水与用餐区','MEALS / REFRESHMENTS',1.25,.40),

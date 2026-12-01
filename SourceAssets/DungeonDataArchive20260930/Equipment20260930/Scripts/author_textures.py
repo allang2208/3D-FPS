@@ -1,5 +1,7 @@
 """Original 4K shared PBR atlas, with edge-biased wear and readable instrument printing."""
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[4])) / 'Content/UI/GunsmithWorkbench/Fonts'
 import json,math
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
@@ -42,7 +44,7 @@ for i,name,c in [(8,'red',(.40,.016,.009)),(9,'amber',(.65,.31,.035)),(10,'jade'
 tile(11,'screen',(.014+cloud*.0005)[:,:,None]*np.array((.76,1.2,1.)),fine*.0001,.22+cloud*.012,0)
 for i,name in [(12,'labels'),(13,'meters'),(14,'tape_art'),(15,'keys')]:tile(i,name,np.ones((N,N,3))*.48,np.zeros((N,N)),.64,0)
 art=Image.fromarray(base);d=ImageDraw.Draw(art)
-def font(n,bold=False):return ImageFont.truetype('C:/Windows/Fonts/'+('consolab.ttf' if bold else 'consola.ttf'),n)
+def font(n,bold=False):return ImageFont.truetype((str(UI_FONTS / 'NotoSansSC-Bold.otf') if bold else str(UI_FONTS / 'NotoSansSC-Regular.otf')),n)
 def panel(tile_i,name,r,bg=(201,195,168),border=True):
  X=(tile_i%4)*N;Y=(tile_i//4)*N;r=[X+r[0],Y+r[1],X+r[2],Y+r[3]];rects[name]=r
  d.rectangle(r,fill=bg)

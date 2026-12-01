@@ -1,5 +1,7 @@
 """Authoring data and original, aspect-preserved facility wayfinding artwork."""
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[2])) / 'Content/UI/GunsmithWorkbench/Fonts'
 import json,math,shutil
 from PIL import Image,ImageDraw,ImageFont
 ROOT=Path(__file__).resolve().parent;PROJECT=ROOT.parents[1]
@@ -46,7 +48,7 @@ cards.extend([
  ('rules','内部通行制度','INTERNAL ACCESS PROCEDURE','佩戴证件 / 遵从引导 / 保持通道畅通',[157,157,131],'i'),
  ('closed','通道样板终点','END OF SUBJECT CORRIDOR','主题房间在正式接入阶段连接',[157,157,131],'—')])
 im=Image.new('RGB',(4096,4096),(25,33,33));d=ImageDraw.Draw(im);rects={}
-def font(n):return ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',n)
+def font(n):return ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-Regular.otf'),n)
 def fitted(s,n,maxw):
  while d.textbbox((0,0),s,font=font(n))[2]>maxw:n-=1
  return font(n)

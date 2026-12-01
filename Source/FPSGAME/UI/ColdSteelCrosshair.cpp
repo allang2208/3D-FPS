@@ -105,10 +105,8 @@ int32 UColdSteelHUDWidget::NativePaint(const FPaintArgs& Args,const FGeometry& G
         const auto LabelFont=ColdSteelUI::TextFont(12.f*.75f*S);
         const auto NumberFont=ColdSteelUI::NumberFont(12.f*.75f*S);
         const auto DamageFont=ColdSteelUI::NumberFont(14.f*.75f*S);
-        auto Fit=[&](FString Value,const FSlateFontInfo& Font,float Available){
-            if(Measure->Measure(Value,Font).X<=Available)return Value;
-            while(!Value.IsEmpty()&&Measure->Measure(Value+TEXT("…"),Font).X>Available)Value.LeftChopInline(1);
-            return Value+TEXT("…");
+        auto Fit=[&](const FString& Value,const FSlateFontInfo& Font,float Available){
+            return ColdSteelUI::Ellipsize(Value,Font,Available,*Measure);
         };
         auto Tint=[&](FLinearColor Color){Color*=Style.GetColorAndOpacityTint();Color.A*=Feedback.Opacity;return Color;};
         auto Box=[&](FVector2D Offset,FVector2D Size,FLinearColor Color,float Radius=0.f,FLinearColor Edge=FLinearColor::Transparent){
@@ -269,7 +267,7 @@ int32 UColdSteelHUDWidget::NativePaint(const FPaintArgs& Args,const FGeometry& G
         const FVector2D Size=Geometry.GetLocalSize();
         FSlateDrawElement::MakeBox(Elements,Result+1,Geometry.ToPaintGeometry(FVector2D(150,24),FSlateLayoutTransform(FVector2D(Size.X*.5f-75,Size.Y*.87f-3))),FCoreStyle::Get().GetBrush(TEXT("WhiteBrush")),ESlateDrawEffect::None,FLinearColor(0,0,0,.65f));
         FSlateDrawElement::MakeText(Elements,Result+2,Geometry.ToPaintGeometry(FVector2D(220,24),FSlateLayoutTransform(FVector2D(Size.X*.5f-65,Size.Y*.87f))),
-            bKVScope?FString::Printf(TEXT("%.0f×  |  滚轮切倍率"),Character->GetOpticMagnification()):FString::Printf(TEXT("%.1f×  |  滚轮调倍率"),Character->GetOpticMagnification()),FCoreStyle::GetDefaultFontStyle("Regular",12),ESlateDrawEffect::None,FLinearColor::White);
+            bKVScope?FString::Printf(TEXT("%.0f×  |  滚轮切倍率"),Character->GetOpticMagnification()):FString::Printf(TEXT("%.1f×  |  滚轮调倍率"),Character->GetOpticMagnification()),ColdSteelUI::TextFont(12),ESlateDrawEffect::None,FLinearColor::White);
         return Result+2;
     }
     if(!bBow&&Character->IsAiming())return Result+2;

@@ -1,10 +1,12 @@
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[2])) / 'Content/UI/GunsmithWorkbench/Fonts'
 from PIL import Image, ImageDraw, ImageFont
 import json
 ROOT=Path(__file__).resolve().parent;OUT=ROOT/'Authored';OUT.mkdir(exist_ok=True)
 names={'freight':'货运车站','medical':'医疗区','treatment':'焚化通风区','staff_living':'生活区','ecology':'生态区','power':'发电区'}
 image=Image.new('RGB',(4096,2048),(28,39,35));draw=ImageDraw.Draw(image)
-font=ImageFont.truetype('C:/Windows/Fonts/simhei.ttf',53);small=ImageFont.truetype('C:/Windows/Fonts/simhei.ttf',31)
+font=ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-SemiBold.ttf'),53);small=ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-SemiBold.ttf'),31)
 rows=[]
 for a in names:
     for b in names:

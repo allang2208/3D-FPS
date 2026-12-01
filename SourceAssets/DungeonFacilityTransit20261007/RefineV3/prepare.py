@@ -1,5 +1,7 @@
 """Shared near-view PPE fabric maps and proportional package labels."""
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[3])) / 'Content/UI/GunsmithWorkbench/Fonts'
 import json
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
@@ -18,7 +20,7 @@ dy,dx=np.gradient(height,.24/n);norm=np.stack([-dx,-dy,np.ones_like(x)],axis=-1)
 for key,v in [('Fabric_Tone',tone),('Fabric_Roughness',rough)]:Image.fromarray((v*255).astype('uint8')).save(ROOT/'Authored/Textures'/('T_FT3_'+key+'.png'))
 Image.fromarray(((norm*.5+.5)*255).astype('uint8')).save(ROOT/'Authored/Textures/T_FT3_Fabric_NormalDX.png')
 im=Image.new('RGB',(1024,512),(192,189,160));d=ImageDraw.Draw(im)
-font=lambda n:ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',n)
+font=lambda n:ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-Regular.otf'),n)
 for i,(cn,en) in enumerate([('防护套装','PROTECTION KIT / 01'),('过滤元件','FILTER CARTRIDGE / P3')]):
     oy=i*256;d.rectangle((14,oy+14,1009,oy+241),outline=(50,64,52),width=5);d.text((40,oy+30),cn,font=font(76),fill=(33,48,38));d.text((42,oy+149),en,font=font(44),fill=(43,57,45))
     for j in range(39):

@@ -446,6 +446,12 @@ namespace ColdSteelInventory
     {
         return Text(Item,TEXT("weaponType"))==TEXT("staff");
     }
+    inline bool IsShield(const FColdSteelItem& Item)
+    {
+        return Text(Item,TEXT("weaponType"))==TEXT("shield")
+            || Text(Item,TEXT("offhandType"))==TEXT("shield")
+            || Text(Item,TEXT("category"))==TEXT("weapon_shield");
+    }
     inline bool HasMeleeCategory(const FColdSteelItem& Item)
     {
         return Text(Item,TEXT("category"))==TEXT("weapon_melee") && !IsStaff(Item);

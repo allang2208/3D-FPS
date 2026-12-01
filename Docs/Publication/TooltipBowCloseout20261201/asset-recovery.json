@@ -1,0 +1,447 @@
+[
+ {
+  "path": "Content/Dungeons/CargoWarehouse20261001/Textures/T_CargoWarehouse_Labels_BaseColor.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "10bec55b3c9da3c901cb04b291e4cc0619ffff077402796c4b26714f83878724"
+ },
+ {
+  "path": "Content/Dungeons/DataArchive20260930/EquipmentV1/Textures/T_ArchiveEquipment_BaseColor.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "27dcf9e396a77c130c9af118995c1fe717eb5d53f2a719366a688e4be3e44345"
+ },
+ {
+  "path": "Content/Dungeons/DataArchive20260930/EquipmentV2/Textures/T_ArchiveEquipment_BaseColor.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "913ff66e88084c2c07ec2f7b0043a441fb318c9272bde2dbce48bcc2e2e23bc0"
+ },
+ {
+  "path": "Content/Dungeons/Ecology20261004/Textures/T_Eco_Labels_BaseColor.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "b8dd9c2b920f3f8faf04ce452edc1ce9e592d796a6d9a386f6ee0964e79d059d"
+ },
+ {
+  "path": "Content/Dungeons/FacilityAtmosphere20261107/Textures/T_Facility_WornMarks.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "8080b6e5de4c51603afc21e70d37194db3bdd06aa5b509d899e9da012619dd1e"
+ },
+ {
+  "path": "Content/Dungeons/FacilityDetailRepair20261010/Textures/T_FacilityDetail_Plates.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "f3afcd5c69ca81205ea2ebb263985a5d953ac8ee6a1912b8b3c63401dc5c67b9"
+ },
+ {
+  "path": "Content/Dungeons/FacilityFlow20261007/Textures/T_FacilityRoutePairs.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "680b55b41b115e5d9781a12e924af4c345372b314b0bda5e34d588cb8c9c1001"
+ },
+ {
+  "path": "Content/Dungeons/FacilityTransit20261007/BotanicalDisplay/Textures/T_BotanicalDisplay_Label.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "3cbe73d9f8fc05eed5538605c10ba193e1d9b2dc59978f346d41cd22f6be9d39"
+ },
+ {
+  "path": "Content/Dungeons/FacilityTransit20261007/RefineV2/Textures/T_FT2_EquipmentLabels.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "e8ca0e42f70f31792722188031cc47e36b6ce95605cf40dc32693a6021a94a40"
+ },
+ {
+  "path": "Content/Dungeons/FacilityTransit20261007/RefineV3/Textures/T_FT3_PPELabels.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "6c1b748ee3e394cdf7e5f70313455a008a55ccad8baf41290b72731d7f616e7c"
+ },
+ {
+  "path": "Content/Dungeons/FacilityTransit20261007/Textures/T_FT_Wayfinding.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "1823f60a495f3770752ef4cb06f4de6e6bb2bc8f88bf9a0aeccd1d037aaab8a9"
+ },
+ {
+  "path": "Content/Dungeons/FlueGasStation20261001/RefineV2/Textures/T_FlueGas_Labels_V2.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "c0fe6d72ff1a966ef8171aa4a3e925287e32983ddd83d69b4206d2bcf5ae2878"
+ },
+ {
+  "path": "Content/Dungeons/HospitalContainers20261003/Textures/T_Hospital_Labels.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "8b0dd8f475f6faf4f153e766e01f2efd3f9225db5fe9effe8ef03683bb9021a9"
+ },
+ {
+  "path": "Content/Dungeons/IncineratorContainers20261003/Textures/T_Treatment_Labels.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "2bebc68f7f4b55570bd9b8e74ecc9b078dd99f14d1a3c6370ad99ebc873ad050"
+ },
+ {
+  "path": "Content/Dungeons/IncineratorHall20260929/MorgueOpenPlanV2/Textures/T_MorgueSigns_BaseColor.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "9d6b939ca41804cc0045744b157df6d105795dca5e6bf02546cff89c44666646"
+ },
+ {
+  "path": "Content/Dungeons/IncineratorHall20260929/SignageV1/Textures/T_IncineratorPaint_Loading01.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "c56cdf81766019a128870f95e3c7e8f98aeb760d6e48887982f430e3d2b21d75"
+ },
+ {
+  "path": "Content/Dungeons/IncineratorHall20260929/SignageV1/Textures/T_IncineratorPaint_Loading02.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "01cb48d99788a0014dd7aeb14f44b296e21479a4f3d6777a16568538921dab94"
+ },
+ {
+  "path": "Content/Dungeons/IncineratorHall20260929/SignageV1/Textures/T_IncineratorPaint_Loading03.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "4e7cdc5d9c8ac8b2700be2e3d4cdd14507c4c9c249237716b4bdd787e7d23b3e"
+ },
+ {
+  "path": "Content/Dungeons/IncineratorHall20260929/SignageV1/Textures/T_IncineratorPaint_MainAisle.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "cf6f0a16956431c2a39d175dad669811bd843b1e0810dafc87bc7481e094b6e2"
+ },
+ {
+  "path": "Content/Dungeons/IncineratorHall20260929/SignageV1/Textures/T_IncineratorPaint_WasteBay.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "351ad12424c5ab458d60466253f3479194276e826c71e7b76f65b4028d349447"
+ },
+ {
+  "path": "Content/Dungeons/IncineratorHall20260929/SignageV1/Textures/T_IncineratorSigns_BaseColor.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "605a8a3977865c805b1f399459c976a251d021792d4fdfd40dd98e197b1bcc08"
+ },
+ {
+  "path": "Content/Dungeons/MedicalExecutiveOffice20261010/Textures/T_MedicalOffice_Print.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "3318ba03e43e6dcc91a5f457cae36ff16bff3571586c2ddae12ce2903e34fdcd"
+ },
+ {
+  "path": "Content/Dungeons/MedicalExecutiveOffice20261010/Textures/T_MedicalOffice_Screen.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "743ba3ef401b66df6f50a8c853d24b88a559d30164027212c74f86cbd727643a"
+ },
+ {
+  "path": "Content/Dungeons/ReceptionHall20261006/Refine20261007/Textures/T_RH2_Boards.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "6ad70876d5ad72e5ab3f6096390d908f5325bfcceee0172c35e5ee3741adb8e7"
+ },
+ {
+  "path": "Content/Dungeons/ReceptionHall20261006/Refine20261007/Textures/T_RH2_OfficePrint.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "2a933370cf554353bf055d0d0b44dcbecad78af38f9f51c58edd4fda198017c0"
+ },
+ {
+  "path": "Content/Dungeons/ReceptionHall20261006/Textures/T_Reception_Signs.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "63afa2f9b415532cd887ba5ce2f2c2e9e283b81aebb4204661f833231a021afd"
+ },
+ {
+  "path": "Content/Dungeons/StaffLiving20261002/WallInsetV6/Textures/T_Staff_Labels_V6.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "056c04bc2f0fda27859503471c1442b34bf4aba3e8781a45af94f2289f785156"
+ },
+ {
+  "path": "Content/Dungeons/StaffLiving20261002/WallInsetV6/Textures/T_Staff_Notices_V6.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "68cdbb442b2b4bbef5fdd0a0fd4a1b3fcaad29649689168d7c86284df605bb38"
+ },
+ {
+  "path": "Content/Dungeons/StationWorkshop20261003/RefineV2/Textures/T_Office_KeyLegends.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "a1bef641d89595f4294aa307c7693c592c4c707a8b2ec1da684f31bc1d7bac47"
+ },
+ {
+  "path": "Content/Dungeons/StationWorkshop20261003/Textures/T_Workshop_PrintAtlas.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "69b890a423b448159a65afce5b6b4f77084548d911948dc449585876393e525e"
+ },
+ {
+  "path": "Content/Dungeons/TransitIncidentDetail20261010/Textures/T_IncidentDetail_Caution_BC.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "3c52d19eb5c964c81ce246acb82bd35912e69aff2cc2a77218d71cd5d8a56079"
+ },
+ {
+  "path": "Content/Dungeons/TransitIncidentDetail20261010/Textures/T_IncidentDetail_Forms_BC.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "84bc438d129d1c3434d97902d9681a62ceef10fe5aa7e70d59e02c98057c940e"
+ },
+ {
+  "path": "Content/Dungeons/TransitIncidentDressing20261010/Textures/T_Incident_Caution.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "4397ba3481d7a8e36ad99ee4473cf6c869c0e9614198e63cd785fcc833ae2863"
+ },
+ {
+  "path": "Content/Dungeons/TransitIncidentDressing20261010/Textures/T_Incident_Forms.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "9b653d75b35c9ed7f2837fd1960077de51a84a93a871da05ada12ef64f7d00cd"
+ },
+ {
+  "path": "Content/Dungeons/WallUpgrade20260924/Preview/L_WallMaterialComparison.umap",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "ccd82108114bf4686f1e2c8393e6edd6e13e12a8d7f29d466328ddb2d9488f38"
+ },
+ {
+  "path": "Content/Dungeons/WarehouseContainers20261002/Textures/T_Warehouse_Labels.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "17248c86f3959368c175e3728c46ed7454bac21cb95bb6c4d162bfa58d858307"
+ },
+ {
+  "path": "Content/Items/Consumables/MineralWater20261003/Textures/T_MineralWater_Label.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "116640ab779d29b494fe7b982e4e12b9379548d0627af403809a58060d009ff9"
+ },
+ {
+  "path": "Content/Tests/HangingBellM09/L_M09CeilingTest.umap",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "649d3ba621690fec13b1ee4fb186636572dd4d09c9bb3e4287e531d94808a32f"
+ },
+ {
+  "path": "Content/Tests/MonsterStairs/L_MonsterStairs.umap",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "40e68bdb1b7d13928c49403325d6dfd6030247fe599d567ae38af42d0d429d77"
+ },
+ {
+  "path": "Content/UI/GunsmithWorkbench/EquipmentTooltip/T_EquipmentEffectPulse.uasset",
+  "last_batch": "EquipmentTooltipPulse-20261125",
+  "published_sha256": "2811c9f0eee68a640f238b7ccb869882903ce336b57954c36c8b0266eb2c576f"
+ },
+ {
+  "path": "Content/UI/GunsmithWorkbench/Fonts/JetBrainsMono-Bold.ttf",
+  "last_batch": "GameDevTypography-20261125",
+  "published_sha256": "d22c4f3821d725eb01210d278d95dfcfcaadc34699a06658d47c8a5cc5830ada"
+ },
+ {
+  "path": "Content/UI/GunsmithWorkbench/Fonts/NotoColorEmoji.ttf",
+  "last_batch": "FontCoverage-20261125",
+  "published_sha256": "72a635cb3d2f3524c51620cdde406b217204e8a6a06c6a096ff8ed4b5fd6e27b"
+ },
+ {
+  "path": "Content/UI/GunsmithWorkbench/Fonts/NotoSansSC-Bold.otf",
+  "last_batch": "UnifiedTypography-20261125",
+  "published_sha256": "c6cb5a93abaa9edc8ee7463b7ebb7f42d618d40e6ed2f7a5371c97b0b64767c0"
+ },
+ {
+  "path": "Content/UI/GunsmithWorkbench/Fonts/NotoSansSC-Regular.otf",
+  "last_batch": "UnifiedTypography-20261125",
+  "published_sha256": "faa6c9df652116dde789d351359f3d7e5d2285a2b2a1f04a2d7244df706d5ea9"
+ },
+ {
+  "path": "Content/UI/GunsmithWorkbench/Fonts/NotoSansSC-SemiBold.ttf",
+  "last_batch": "UnifiedTypography-20261125",
+  "published_sha256": "2be07554c3c036fa2516e76d8a5e5b270207a2f96a973b4f401af12acb4ea8d3"
+ },
+ {
+  "path": "Content/UI/GunsmithWorkbench/Fonts/NotoSansSymbols-VF.ttf",
+  "last_batch": "FontCoverage-20261125",
+  "published_sha256": "f7e7e04b4a24b6c78893d50cbfd2b2f6cae49617ab047bfef668d252adb128f7"
+ },
+ {
+  "path": "Content/UI/GunsmithWorkbench/Fonts/NotoSansSymbols2-Regular.ttf",
+  "last_batch": "FontCoverage-20261125",
+  "published_sha256": "7d5fb73b7ca67a6798101741f5d280a3d016a56a197afcd4199dbb57b4b82a21"
+ },
+ {
+  "path": "Content/UI/GunsmithWorkbench/WorldText/F_ColdSteelCanvas10.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "56c6b76f75f9ce8671e39d49ce85659f996925169576b549d3e697e7ecaf4566"
+ },
+ {
+  "path": "Content/UI/GunsmithWorkbench/WorldText/F_ColdSteelCanvas8.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "fde59a29c018ad3a01f3d69a26545ea1f4ea2f4916b6ee8f33c999c431140b4f"
+ },
+ {
+  "path": "Content/UI/GunsmithWorkbench/WorldText/F_ColdSteelWorldText.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "40f1ffa40f89f69a6f0bb72195ab09cf9054a0a4e17a5337adeecfaa60abbb73"
+ },
+ {
+  "path": "Content/Weapons/SharedPhysicalOptics20261030/T_OpticNumerals.uasset",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "b51769fe1dbf0044fd89f9e7788824e2f4e0385200f268e68abc2d8e702bf196"
+ },
+ {
+  "path": "SourceAssets/DungeonCargoWarehouse20261001/Authored/T_CargoWarehouse_Labels_BaseColor.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "7f1c3d556b7889ba7c99faba7f14ffbf75b07e176198e9c700a703dce75afa5b"
+ },
+ {
+  "path": "SourceAssets/DungeonDataArchive20260930/Equipment20260930/Authored/Textures/T_ArchiveEquipment_BaseColor.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "1bd2ef613a97b08f600ea93ce93c6c72c239f4e313710457d6c32bc28b03ec62"
+ },
+ {
+  "path": "SourceAssets/DungeonDataArchive20260930/EquipmentRefine20260930/Authored/Textures/T_ArchiveEquipment_BaseColor.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "96e66d20aaaa69070d54d1714a9b985446d7da23a77bfdbff3b799fe945eee11"
+ },
+ {
+  "path": "SourceAssets/DungeonEcology20261004/Authored/T_Eco_Labels_BaseColor.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "236f5378c2b130540ba968cf0397032c9ee0b60b28138e85fc6115319eb895c7"
+ },
+ {
+  "path": "SourceAssets/DungeonFacilityFlow20261007/Authored/T_FacilityRoutePairs.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "c38bd018f4fbb19e55d43fe97587411a865348ef8ced65b8552393ea7f013606"
+ },
+ {
+  "path": "SourceAssets/DungeonFacilityTransit20261007/Authored/Textures/T_FT_Wayfinding.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "c9a1cb76d9dc08d5cd376ce29a84e7e1ccc2faac352daae6deeec903af827386"
+ },
+ {
+  "path": "SourceAssets/DungeonFacilityTransit20261007/BotanicalDisplay/Authored/Textures/T_BotanicalDisplay_Label.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "f18ca28b0fb9949f8fce8eb2318df679b4f3827afccaaa5cf8b7b177bebe2c35"
+ },
+ {
+  "path": "SourceAssets/DungeonFacilityTransit20261007/RefineV2/Authored/Textures/T_FT2_EquipmentLabels.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "4cdc1d39182a3177c63c03dd7c8eed8cb46fa99ca364017bbd95c3bbf0fa8d3d"
+ },
+ {
+  "path": "SourceAssets/DungeonFacilityTransit20261007/RefineV3/Authored/Textures/T_FT3_PPELabels.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "76ccc7d30cb331160cfac6b83f23d5e6efa3f1878eea41ec632c60317aa9a7da"
+ },
+ {
+  "path": "SourceAssets/DungeonFlueGasStation20261001/RefineV2/Authored/T_FlueGas_Labels_BaseColor.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "79a6a99ae96c88aec7683679bffed03a0c938b7da048fe651c60254de114755c"
+ },
+ {
+  "path": "SourceAssets/DungeonIncineratorHall20260929/MorgueOpenPlan20260930/Authored/Textures/T_MorgueSigns_BaseColor.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "90acf52b5e7be77705ab0ce1fadb4bb08b14833663d113e4162a8e2b0911edcc"
+ },
+ {
+  "path": "SourceAssets/DungeonIncineratorHall20260929/Signage20260930/Authored/Textures/T_IncineratorPaint_Loading01.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "ddca36eae42afaf50c28a1b13755b73c7ef0dc83d7774d8cd1205ab95a83e86f"
+ },
+ {
+  "path": "SourceAssets/DungeonIncineratorHall20260929/Signage20260930/Authored/Textures/T_IncineratorPaint_Loading02.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "8266ba84f1b1daafbe7953f7bfca99bdd9913d401309cf9333288c9c28f1cc23"
+ },
+ {
+  "path": "SourceAssets/DungeonIncineratorHall20260929/Signage20260930/Authored/Textures/T_IncineratorPaint_Loading03.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "750627a28a013f31f04b203db906824af597f0108c9934425ee0e2bef1a8e0d6"
+ },
+ {
+  "path": "SourceAssets/DungeonIncineratorHall20260929/Signage20260930/Authored/Textures/T_IncineratorPaint_MainAisle.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "35674376d026e66179900112666d6b5a3acac7388f624cc6f66e915d248db835"
+ },
+ {
+  "path": "SourceAssets/DungeonIncineratorHall20260929/Signage20260930/Authored/Textures/T_IncineratorPaint_WasteBay.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "6781894d0307b6409d246e31fb851a443eefcdf7c0ac1ee46a220eaede12ec21"
+ },
+ {
+  "path": "SourceAssets/DungeonIncineratorHall20260929/Signage20260930/Authored/Textures/T_IncineratorSigns_BaseColor.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "48a329812ee37b57598cdd3f8f814756d1d14d4a6e8ba46122280d406c93219e"
+ },
+ {
+  "path": "SourceAssets/DungeonReceptionHall20261006/Authored/Textures/T_Reception_Signs.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "0b9f6b1fa1460767f0f013827706cf8fe16ddecd47358cff76fc0ee7e3f7dba0"
+ },
+ {
+  "path": "SourceAssets/DungeonReceptionHall20261006/Refine20261007/Authored/Textures/T_RH2_Boards.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "43d33bd3d83f92deeacb870f2ccaa84452e8de31211028dd4ebb0b5b13ef2cd9"
+ },
+ {
+  "path": "SourceAssets/DungeonReceptionHall20261006/Refine20261007/Authored/Textures/T_RH2_OfficePrint.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "8d371bcf672395ef945ea0079dca29023efb36a189329f2c4e3c4a60d6081143"
+ },
+ {
+  "path": "SourceAssets/DungeonStaffLiving20261002/WallInsetV6/Authored/T_Staff_Labels_V6.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "823094c56a8a635aaeb5500c199a27d2c7e351a976e59e2d09af86de63695b09"
+ },
+ {
+  "path": "SourceAssets/DungeonStaffLiving20261002/WallInsetV6/Authored/T_Staff_Notices_V6.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "e1a07ed21e603e911813a41cb3601c1ce11f2af015e1e341f3a7c677d760dcf5"
+ },
+ {
+  "path": "SourceAssets/EquipmentTooltipPulse20261125/T_EquipmentEffectPulse.png",
+  "last_batch": "EquipmentTooltipPulse-20261125",
+  "published_sha256": "944dfa0b12ba4b37c42788d855ea0b417cad6781d4f1ab55f83b8a8ec9be7d0b"
+ },
+ {
+  "path": "SourceAssets/FacilityAtmosphere20261107/Authored/T_Facility_WornMarks.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "f640b80854bee2940321ee2ad7210f656313a68cbe80c9c17878b438e1284538"
+ },
+ {
+  "path": "SourceAssets/FacilityDetailRepair20261010/Authored/Textures/T_FacilityDetail_Plates.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "889ac0c45464e9da4e6b4ec191c7d7fc1a9f12006038c76184e3c57648046293"
+ },
+ {
+  "path": "SourceAssets/HospitalContainers20261003/Authored/T_Hospital_Labels.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "17c8895f464414c988e8ab408ea82f3e8bc484a9e6a383a2ec851038af62aa7a"
+ },
+ {
+  "path": "SourceAssets/IncineratorContainers20261003/Authored/T_Treatment_Labels.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "e7fb727a7c8292212335017b77fe52c33c65cac50e5c30db7905bd2e2cf55b87"
+ },
+ {
+  "path": "SourceAssets/MedicalExecutiveOffice20261010/Authored/Textures/T_MedicalOffice_Print.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "9f9cb0d1632678a2ec2fd9b4094df5a44603a6884266b244bd993e7c183f2099"
+ },
+ {
+  "path": "SourceAssets/MedicalExecutiveOffice20261010/Authored/Textures/T_MedicalOffice_Screen.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "8972668f505a98e14fba86909717397c28702131ace0137c044ec31b65258732"
+ },
+ {
+  "path": "SourceAssets/MineralWater20261003/Textures/T_MineralWater_Label.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "99d8e440e43ae73062eb32694a9f028af60ea47935bac95973d6c2a96bf81ab2"
+ },
+ {
+  "path": "SourceAssets/SharedPhysicalOptics20261030/T_OpticNumerals.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "3d0a54103da965cca62243fb7fe946ff8c1da6b3586350c481cec9bd62a6fa5b"
+ },
+ {
+  "path": "SourceAssets/StationWorkshop20261003/Authored/T_Workshop_PrintAtlas.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "58ae2f6f3ba98ed50a945e3c7fb8366cf795c76ffe1ee6295800aa0fd27c337c"
+ },
+ {
+  "path": "SourceAssets/StationWorkshop20261003/RefineV2/Authored/T_Office_KeyLegends.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "59a97355beeb6140c60f059e9b28670f061e3de128b322b6b94550712526af31"
+ },
+ {
+  "path": "SourceAssets/TransitIncidentDetail20261010/Authored/Textures/T_IncidentDetail_Caution_BC.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "3eff83149ffb456135f71c104143b2db57ab36c6ef73293bb2d472df06ed0ee5"
+ },
+ {
+  "path": "SourceAssets/TransitIncidentDetail20261010/Authored/Textures/T_IncidentDetail_Forms_BC.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "ce4e406d109c2084fd19170af3daa23216ef2d1975fcc72232ce8e6ba4de41b9"
+ },
+ {
+  "path": "SourceAssets/TransitIncidentDressing20261010/Authored/Textures/T_Incident_Caution.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "16aa33a912f4975eb35b81d89c7b2a39e099aaf71eab40ed845769ae1d3270af"
+ },
+ {
+  "path": "SourceAssets/TransitIncidentDressing20261010/Authored/Textures/T_Incident_Forms.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "49cd1801e92a9c9a338e10877c0cfc2c4b53e5560b445da896e64982213bb0fb"
+ },
+ {
+  "path": "SourceAssets/WarehouseContainers20261002/Authored/T_Warehouse_Labels.png",
+  "last_batch": "GlobalTypography-20261125",
+  "published_sha256": "ed3573acb21391a52123e1fd95cc6458c1c51df9347c3354c53029cc4ff126f2"
+ }
+]

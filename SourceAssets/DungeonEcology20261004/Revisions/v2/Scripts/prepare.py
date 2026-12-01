@@ -2,6 +2,8 @@
 No runtime, preview rendering or production-catalog mutation.
 """
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[3])) / 'Content/UI/GunsmithWorkbench/Fonts'
 import json, copy, random, math
 from PIL import Image, ImageDraw, ImageFont
 ROOT=Path(__file__).resolve().parents[1]; PROJECT=ROOT.parents[1]
@@ -104,14 +106,14 @@ cfg=dict(id='EcologyTheme',revision='ecology_subject_v1_20261004',layout_revisio
 write(ROOT/'Config/room.json',cfg)
 # Each atlas cell has an explicit physical aspect ratio; text is never stretched.
 entries=[('Nursery','育苗温室','01  /  PROPAGATION'),('Hydro','循环水培厅','02  /  WATER RECLAMATION'),('Biosphere','生态实验舱','03  /  BIOSPHERE'),('Exit','出口  →','EXIT'),('Seed','种子样本','SEED BANK'),('Records','实验记录','RESEARCH RECORDS'),('PPE','防护用品','PERSONAL PROTECTION'),('Filter','循环过滤','RETURN / FILTER'),('Supply','营养液供给','NUTRIENT SUPPLY'),('Warning','注意湿滑','CAUTION / WET FLOOR'),('Specimen','样本 B-07','SPECIMEN / BIO-07'),('Control','环境监测','ENVIRONMENT CONTROL'),('Tray','培育批次 014','GERMINATION / 014'),('Shutdown','系统停机检修','SERVICE ISOLATION'),('Pump','循环泵 P-02','RECIRCULATION P-02'),('Quarantine','禁止触碰样本','DO NOT TOUCH')]
-im=Image.new('RGB',(2048,2048),(22,29,26));d=ImageDraw.Draw(im);font='C:/Windows/Fonts/msyh.ttc'
+im=Image.new('RGB',(2048,2048),(22,29,26));d=ImageDraw.Draw(im);font=str(UI_FONTS / 'NotoSansSC-Regular.otf')
 rects={}
 for i,(key,zh,en) in enumerate(entries):
     x=(i%2)*1024;y=(i//2)*256;rects[key]=[x,y,x+1024,y+256]
     d.rounded_rectangle((x+6,y+6,x+1017,y+249),radius=13,fill=(42,57,50),outline=(166,178,161),width=4)
     d.rectangle((x+26,y+22,x+38,y+234),fill=(199,175,94))
     d.text((x+65,y+40),zh,font=ImageFont.truetype(font,72),fill=(230,230,213))
-    d.text((x+68,y+150),en,font=ImageFont.truetype('C:/Windows/Fonts/consola.ttf',36),fill=(173,190,174))
+    d.text((x+68,y+150),en,font=ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-Regular.otf'),36),fill=(173,190,174))
 im.save(ROOT/'Authored/T_Eco_Labels_BaseColor.png');write(ROOT/'Authored/atlas.json',dict(size=[2048,2048],rects=rects))
 write(ROOT/'Config/provenance.json',dict(original=['Architecture, horticulture equipment, pipes, root paths and labels by this author','Seed and records inserts derived from project-original treatment cabinet'],reused=[dict(source='PN_tropicalGroundPlants',use='Existing installed meshes and their materials; retained locally'),dict(source='UnrealNormandy',use='Installed scanned bark textures'),dict(source='Existing FPSGAME dungeon assets',use='Concrete, industrial metal, ceramic surface authors and interactive containers')],distribution='Third-party binaries remain local; no new download or license acquisition.'))
 print('ECOLOGY_DESIGN_SAVED',len(rooms),sum(len(r['containers']) for r in rooms))

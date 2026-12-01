@@ -79,3 +79,7 @@ Docs/Publication/ForgeSmith20261124/Integration/*.patch text eol=lf whitespace=-
 Docs/Publication/HillsVillageStable20261125/Integration/**/*.patch text eol=lf whitespace=-blank-at-eol,-blank-at-eof
 
 Docs/Publication/VillageDefense20261126/Integration/**/*.patch text eol=lf whitespace=-blank-at-eol,-blank-at-eof
+
+Docs/Publication/TooltipBowCloseout20261201/Integration/*.patch text eol=lf whitespace=-blank-at-eol,-blank-at-eof
+Content/UI/GunsmithWorkbench/Fonts/NotoSansSymbols-OFL.txt text whitespace=-blank-at-eol
+Content/UI/GunsmithWorkbench/Fonts/NotoSansSymbols2-OFL.txt text whitespace=-blank-at-eol

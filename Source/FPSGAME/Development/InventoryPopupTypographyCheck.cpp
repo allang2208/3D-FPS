@@ -104,7 +104,9 @@ int32 UColdSteelTypographyCheckCommandlet::CheckInventoryPopups()
     Card->ShowItem(Gun.InstanceId,Anchor,false,Board);
     Inspect(Card,TEXT("weapon-hover"),{{GunName,Bold},{TEXT("核心属性"),SemiBold}});
     Card->ShowItem(Gun.InstanceId,Anchor,true,Board);
-    Inspect(Card,TEXT("weapon-details-and-comparison"),{{TEXT("详细参数"),SemiBold},{TEXT("完整装备对比"),SemiBold},{TEXT("差值（已装备 → 当前查看）"),Regular}});
+    Inspect(Card,TEXT("weapon-pinned-overview"),{{TEXT("概览"),SemiBold},{TEXT("战斗参数"),Regular},{TEXT("装备说明"),Regular}});
+    Card->OpenCombatParameters();
+    Inspect(Card,TEXT("weapon-combat-parameters"),{{TEXT("战斗参数"),SemiBold},{TEXT("伤害公式"),SemiBold}});
     FColdSteelItemTooltipPreview Updated;
     Updated.Item=Gun; Updated.Item.Magazine=9;
     Card->ShowItem(Gun.InstanceId,Anchor,true,Board,&Updated);
@@ -113,7 +115,7 @@ int32 UColdSteelTypographyCheckCommandlet::CheckInventoryPopups()
     if(Data.Cards.IsEmpty()) return 2;
     const auto* Rounds=Data.Cards.Last().Rows.FindByPredicate([](const auto& R){return R.Label==TEXT("子弹数");});
     if(!Rounds || !Rounds->Value.StartsWith(TEXT("9 / "))) return 2;
-    Inspect(Card,TEXT("weapon-refreshed"),{{Rounds->Value,Regular},{TEXT("详细参数"),SemiBold}});
+    Inspect(Card,TEXT("weapon-refreshed"),{{Rounds->Value,SemiBold},{TEXT("战斗参数"),SemiBold}});
     Card->Hide(true);
     Card->ShowItem(Armor.InstanceId,Anchor,false,Board);
     Inspect(Card,TEXT("armor-set-hover"),{{ColdSteelInventory::Text(Armor,TEXT("name")),Bold},{TEXT("增益"),SemiBold}});

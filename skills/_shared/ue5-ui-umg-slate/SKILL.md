@@ -117,3 +117,5 @@ description: Plan and implement UE5.6-UE5.8 panels, tabs, sections, cards and po
 地图系统的实景底图、输入焦点和冷钢标记表现，读取 [实景底图、地图输入与标记表现](references/world-map-navigation.md)。
 
 名册卡片与并排装备详情参见[名册卡片与并排装备详情](references/roster-cards-and-equipment-detail.md)。
+
+装备固定详情的栏目、脉冲箭头和符号字体覆盖（[操作参考](references/pinned-equipment-and-glyphs.md)）。

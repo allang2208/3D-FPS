@@ -1,10 +1,12 @@
 """Original printable industrial labels and dial markings; source textures, no render."""
 import json,math
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[3])) / 'Content/UI/GunsmithWorkbench/Fonts'
 from PIL import Image,ImageDraw,ImageFont
 ROOT=Path(__file__).resolve().parents[1];OUT=Path(globals().get('EXPORT_OUT',ROOT/'Authored'));OUT.mkdir(parents=True,exist_ok=True)
 im=Image.new('RGB',(2048,2048),(175,176,159));d=ImageDraw.Draw(im)
-font='C:/Windows/Fonts/msyh.ttc'
+font=str(UI_FONTS / 'NotoSansSC-Regular.otf')
 def f(size):return ImageFont.truetype(font,size)
 def centre(text,x,y,size,color=(30,38,36)):
     d.text((x,y),text,font=f(size),fill=color,anchor='mm')

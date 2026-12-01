@@ -1,12 +1,14 @@
 """Original directional, mortuary and equipment identification artwork."""
 import json
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[4])) / 'Content/UI/GunsmithWorkbench/Fonts'
 from PIL import Image,ImageDraw,ImageFont
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'Authored/Textures';OUT.mkdir(parents=True,exist_ok=True)
 im=Image.new('RGB',(2048,2048),(166,178,173));d=ImageDraw.Draw(im);rects={}
 def text(x,y,t,size,width=920):
     while True:
-        font=ImageFont.truetype('C:/Windows/Fonts/msyhbd.ttc',size)
+        font=ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-Bold.otf'),size)
         if d.textlength(t,font=font)<=width:break
         size-=1
     d.text((x,y),t,font=font,anchor='mm',fill=(24,39,37))

@@ -1,5 +1,7 @@
 """Author the reusable central botanical display assembly and its printed nameplate."""
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[3])) / 'Content/UI/GunsmithWorkbench/Fonts'
 import json, math, random
 from PIL import Image, ImageDraw, ImageFont
 
@@ -13,7 +15,7 @@ roles={k:roles[k] for k in keep}
 roles['Labels']=dict(existing_ue_path=BASE+'/Materials/M_BotanicalDisplay_Label',basecolor_linear=[.05,.09,.065],roughness=.65,metallic=.12,uv_meters=1)
 (ROOT/'materials.json').write_text(json.dumps(roles,indent=2),encoding='utf8')
 im=Image.new('RGB',(2048,512),(20,36,29));d=ImageDraw.Draw(im)
-font=lambda n:ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',n)
+font=lambda n:ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-Regular.otf'),n)
 d.rounded_rectangle((16,16,2031,495),radius=12,outline=(155,145,104),width=4)
 d.rectangle((48,52,59,460),fill=(183,162,106))
 d.text((100,62),'植物生态展柜',font=font(106),fill=(229,229,211))

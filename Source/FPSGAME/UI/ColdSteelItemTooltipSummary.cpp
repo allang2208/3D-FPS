@@ -1,3 +1,5 @@
+#include "ColdSteelDetailRules.h"
+#include "ColdSteelQuickEquip.h"
 #include "../Weapons/WoodenTorchItem.h"
 #include "ColdSteelWeaponText.h"
 #include "../Weapons/PojunGrip.h"
@@ -146,8 +148,9 @@ bool BuildSetInfo(const FColdSteelItem& Item,UColdSteelStatusModel* Model,FColdS
         // 表里存的是显示量级（正值）；但「耗时／消耗」类指标变快变省本身就是
         // 收益，写成「ADS 瞄准时间 +10%」会读成更慢更费。所以按语义给符号：
         // bLowerValue 的项目显示负号，其余显示正号。
-        const TCHAR* Sign=B.bLowerValue?TEXT("-"):TEXT("+");
-        Out.Bonuses.Add({B.Label,FString::Printf(TEXT("%s%.*f%s"),Sign,B.bPercent?0:2,B.Value,B.bPercent?TEXT("%"):TEXT(""))});
+        const double Delta=B.bLowerValue?-B.Value:B.Value;
+        const FString Display=FString::Printf(TEXT("%s%.*f%s"),Delta>0?TEXT("+"):TEXT(""),B.bPercent?0:2,Delta,B.bPercent?TEXT("%"):TEXT(""));
+        Out.Bonuses.Add(FColdSteelTooltipRow::Metric(FName(B.Key),B.Label,Display,B.Value>0?1:B.Value<0?-1:0));
     }
     return true;
 }
@@ -157,24 +160,26 @@ TArray<FMetric> Metrics(const FColdSteelItem& Item,UColdSteelStatusModel* Model,
     if(ColdSteelInventory::IsWoodenTorch(Item))return Result;
     auto Add=[&](const TCHAR* Key,const TCHAR* Label,double Value,const TCHAR* Unit,int32 Digits=0,bool Lower=false,bool Core=true,int32 Tone=0)
         {Result.Add({FName(Key),Label,Unit,Value,Digits,Lower,Core,Tone});};
+    auto AddField=[&](const ColdSteelDetail::FField& Field,double Value,int32 Digits=0,bool Lower=false,bool Core=true,int32 Tone=0)
+        {Add(Field.Id,Field.Label,Value,Field.Unit,Digits,Lower,Core,Tone);};
     if(G&&G->Weapon(Item.Definition))
     {
         auto S=G->CalculateItem(Item,G->Installed(Item));
         ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(S,Model);
         const auto Damage=ColdSteelWeaponStats::DamageParts(Item,Model,S.Damage);
-        Add(TEXT("damage"),ColdSteelWeaponText::TotalDamage,Damage.Total(),TEXT(""),2);
-        Add(TEXT("base_physical_damage"),ColdSteelWeaponText::BasePhysical,Damage.BasePhysical,TEXT(""),2,false,false);
-        if(Damage.AddedPhysical>0)Add(TEXT("added_physical_damage"),ColdSteelWeaponText::AddedPhysical,Damage.AddedPhysical,TEXT(""),2,false,false);
-        if(Damage.AddedMagic>0)Add(TEXT("added_magic_damage"),ColdSteelWeaponText::AddedMagic,Damage.AddedMagic,TEXT(""),2,false,false);
-        Add(S.BurstCount>1?TEXT("burst_interval"):TEXT("attack_interval"),S.BurstCount>1?TEXT("组内射击间隔"):ColdSteelWeaponText::AttackInterval,ColdSteelWeaponStats::Interval(&Item,Model,S.Interval)*1000,TEXT(" ms"),0,true);
-        Add(TEXT("reload"),ColdSteelWeaponText::Reload,ColdSteelWeaponStats::Reload(&Item,Model,S.Reload),TEXT(" s"),2,true);
-        Add(TEXT("capacity"),ColdSteelWeaponText::Capacity,S.Capacity,TEXT(" 发"));
-        Add(TEXT("ads"),ColdSteelWeaponText::ADS,S.ADS*1000*(Model?Model->ADSTimeMultiplier():1.),TEXT(" ms"),0,true,false);
+        AddField(ColdSteelDetail::Fields::Damage,Damage.Total(),2);
+        AddField(ColdSteelDetail::Fields::BasePhysical,Damage.BasePhysical,2,false,false);
+        if(Damage.AddedPhysical>0)AddField(ColdSteelDetail::Fields::AddedPhysical,Damage.AddedPhysical,2,false,false);
+        if(Damage.AddedMagic>0)AddField(ColdSteelDetail::Fields::AddedMagic,Damage.AddedMagic,2,false,false);
+        AddField(S.BurstCount>1?ColdSteelDetail::Fields::BurstInterval:ColdSteelDetail::Fields::AttackInterval,ColdSteelWeaponStats::Interval(&Item,Model,S.Interval)*1000,0,true);
+        AddField(ColdSteelDetail::Fields::Reload,ColdSteelWeaponStats::Reload(&Item,Model,S.Reload),2,true);
+        AddField(ColdSteelDetail::Fields::Capacity,S.Capacity);
+        AddField(ColdSteelDetail::Fields::ADS,S.ADS*1000*(Model?Model->ADSTimeMultiplier():1.),0,true,false);
         if(Item.Definition==TEXT("ue_rsh12"))Add(TEXT("equip_speed_bonus"),ColdSteelWeaponText::EquipSpeedBonus,S.EquipSpeedBonus*100.,TEXT("%"),0,false,false);
-        Add(TEXT("empty_reload"),ColdSteelWeaponText::EmptyReload,ColdSteelWeaponStats::Reload(&Item,Model,S.EmptyReload),TEXT(" s"),2,true);
-        Add(TEXT("recoil"),ColdSteelWeaponText::RecoilIndex,S.Recoil,TEXT(""),1,true,false);
-        Add(TEXT("stability"),ColdSteelWeaponText::Stability,S.Handling.Stability,TEXT(" /100"),1,false,false);
-        Add(TEXT("effective_range"),ColdSteelWeaponText::EffectiveRange,S.Range,TEXT(" m"),2);
+        AddField(ColdSteelDetail::Fields::EmptyReload,ColdSteelWeaponStats::Reload(&Item,Model,S.EmptyReload),2,true);
+        AddField(ColdSteelDetail::Fields::RecoilIndex,S.Recoil,1,true,false);
+        AddField(ColdSteelDetail::Fields::Stability,S.Handling.Stability,1,false,false);
+        AddField(ColdSteelDetail::Fields::EffectiveRange,S.Range,2);
         // 自带护甲穿透（innate_armor_penetration）不进核心对比行，作为次要指标展示。
         if(const double InnatePenetration=ColdSteelInventory::Number(Item,TEXT("innate_armor_penetration"));InnatePenetration>0)
             Add(TEXT("armor_penetration"),TEXT("护甲穿透"),InnatePenetration*100,TEXT("%"),0,false,false);
@@ -185,31 +190,31 @@ TArray<FMetric> Metrics(const FColdSteelItem& Item,UColdSteelStatusModel* Model,
     else if(ColdSteelInventory::IsBow(Item))
     {
         const auto Bow=ColdSteelBow::Evaluate(Item,Model);const auto& Damage=Bow.Damage;
-        Add(TEXT("damage"),ColdSteelWeaponText::TotalDamage,Damage.Total(),TEXT(""),2);
-        Add(TEXT("draw_seconds"),ColdSteelWeaponText::DrawTime,Bow.Draw,TEXT(" s"),2,true);
+        AddField(ColdSteelDetail::Fields::Damage,Damage.Total(),2);
+        AddField(ColdSteelDetail::Fields::DrawTime,Bow.Draw,2,true);
         Add(TEXT("draw_speed_bonus"),TEXT("拉弓速度加成"),Bow.DrawSpeedBonus*100.,TEXT("%"),1,false,false);
-        Add(TEXT("rhythm_window"),ColdSteelWeaponText::RhythmWindow,Bow.RhythmWindow,TEXT(" s"),2,false,false);
-        Add(TEXT("nock_seconds"),ColdSteelWeaponText::NockTime,Bow.Nock,TEXT(" s"),2,true);
-        Add(TEXT("effective_range"),ColdSteelWeaponText::EffectiveRange,Bow.Range,TEXT(" m"),2);
-        Add(TEXT("projectile_speed"),ColdSteelWeaponText::ProjectileSpeed,Bow.Speed,TEXT(" m/s"),2,false,false);
+        AddField(ColdSteelDetail::Fields::RhythmWindow,Bow.RhythmWindow,2,false,false);
+        AddField(ColdSteelDetail::Fields::NockTime,Bow.Nock,2,true);
+        AddField(ColdSteelDetail::Fields::EffectiveRange,Bow.Range,2);
+        AddField(ColdSteelDetail::Fields::ProjectileSpeed,Bow.Speed,2,false,false);
         Add(TEXT("bow_stamina"),ColdSteelWeaponText::StaminaCost,Bow.Stamina,TEXT(""),2,true,false);
-        Add(TEXT("bow_charge_stamina"),ColdSteelWeaponText::BowChargeStamina,Bow.ChargeStamina,TEXT(" /s"),2,true,false);
+        AddField(ColdSteelDetail::Fields::BowChargeStamina,Bow.ChargeStamina,2,true,false);
         Add(TEXT("bow_sway"),ColdSteelWeaponText::Sway,Bow.Sway,TEXT(""),2,true,false);
-        Add(TEXT("ads"),ColdSteelWeaponText::ADS,Bow.ADS*1000*(Model?Model->ADSTimeMultiplier():1.),TEXT(" ms"),0,true,false);
-        Add(TEXT("base_physical_damage"),ColdSteelWeaponText::BasePhysical,Damage.BasePhysical,TEXT(""),2,false,false);
-        if(Damage.AddedPhysical>0)Add(TEXT("added_physical_damage"),ColdSteelWeaponText::AddedPhysical,Damage.AddedPhysical,TEXT(""),2,false,false);
-        if(Damage.AddedMagic>0)Add(TEXT("added_magic_damage"),ColdSteelWeaponText::AddedMagic,Damage.AddedMagic,TEXT(""),2,false,false);
+        AddField(ColdSteelDetail::Fields::ADS,Bow.ADS*1000*(Model?Model->ADSTimeMultiplier():1.),0,true,false);
+        AddField(ColdSteelDetail::Fields::BasePhysical,Damage.BasePhysical,2,false,false);
+        if(Damage.AddedPhysical>0)AddField(ColdSteelDetail::Fields::AddedPhysical,Damage.AddedPhysical,2,false,false);
+        if(Damage.AddedMagic>0)AddField(ColdSteelDetail::Fields::AddedMagic,Damage.AddedMagic,2,false,false);
     }
     else if(ColdSteelInventory::IsTwoHandedSword(Item)&&!PojunGrip::Installed(Item))
     {
         const auto S=ColdSteelMelee::Evaluate(Item,Model);
         const bool OverheadFinisher=ColdSteelModularSword::UsesOverheadFinisher(Item);
         const bool RisingDragon=ColdSteelModularSword::UsesRisingDragonFinisher(Item);
-        Add(TEXT("damage"),ColdSteelWeaponText::TotalDamage,S.Damage,TEXT(""),2);
+        AddField(ColdSteelDetail::Fields::Damage,S.Damage,2);
         Add(TEXT("combo_second_damage"),TEXT("三连击第二段伤害"),S.ComboSecondDamage,TEXT(""),2,false,false);
-        Add(TEXT("base_physical_damage"),ColdSteelWeaponText::BasePhysical,S.DamageParts.BasePhysical,TEXT(""),2,false,false);
-        if(S.DamageParts.AddedPhysical>0)Add(TEXT("added_physical_damage"),ColdSteelWeaponText::AddedPhysical,S.DamageParts.AddedPhysical,TEXT(""),2,false,false);
-        if(S.DamageParts.AddedMagic>0)Add(TEXT("added_magic_damage"),ColdSteelWeaponText::AddedMagic,S.DamageParts.AddedMagic,TEXT(""),2,false,false);
+        AddField(ColdSteelDetail::Fields::BasePhysical,S.DamageParts.BasePhysical,2,false,false);
+        if(S.DamageParts.AddedPhysical>0)AddField(ColdSteelDetail::Fields::AddedPhysical,S.DamageParts.AddedPhysical,2,false,false);
+        if(S.DamageParts.AddedMagic>0)AddField(ColdSteelDetail::Fields::AddedMagic,S.DamageParts.AddedMagic,2,false,false);
         if(S.Modifiers.SkillCooldown!=1)Add(TEXT("rune_skill_cooldown"),TEXT("所有技能冷却倍率"),S.Modifiers.SkillCooldown,TEXT("×"),2,true,false);
         if(S.Modifiers.MartialCooldown!=1)Add(TEXT("martial_cooldown"),TEXT("武技冷却倍率"),S.Modifiers.MartialCooldown,TEXT("×"),2,true,false);
         if(S.Modifiers.MagicCooldown!=1)Add(TEXT("rune_magic_cooldown"),TEXT("魔法技能冷却倍率"),S.Modifiers.MagicCooldown,TEXT("×"),2,true,false);
@@ -231,11 +236,11 @@ TArray<FMetric> Metrics(const FColdSteelItem& Item,UColdSteelStatusModel* Model,
         Add(TEXT("cloven_toughness"),ColdSteelWeaponText::ClovenToughnessDamage,(S.Modifiers.ClovenToughness-1)*100,TEXT("%"),0,false,false);
         Add(TEXT("combo_third_damage"),TEXT("三连击第三段伤害"),S.ComboThirdDamage,TEXT(""),2,false,false);
         Add(TEXT("combo_third_toughness"),RisingDragon?TEXT("第三段升龙韧性伤害倍率"):OverheadFinisher?TEXT("第三段竖劈韧性伤害倍率"):TEXT("第三段突刺韧性伤害倍率"),S.Modifiers.ThirdThrustToughnessMultiplier(),TEXT("×"),2,false,false);
-        Add(TEXT("attack_interval"),ColdSteelWeaponText::AttackInterval,S.AttackSeconds*1000,TEXT(" ms"),0,true);
+        AddField(ColdSteelDetail::Fields::AttackInterval,S.AttackSeconds*1000,0,true);
         Add(TEXT("melee_stamina"),ColdSteelWeaponText::StaminaCost,S.AttackStamina,TEXT(""),2,true);
-        Add(TEXT("block_stamina"),ColdSteelWeaponText::BlockStaminaCost,S.BlockStamina,TEXT(""),2,true,false);
-        Add(TEXT("melee_reach"),ColdSteelWeaponText::AttackDistance,S.ThrustReach/100,TEXT(" m"),2);
-        Add(TEXT("block_reduction"),TEXT("格挡伤害减免"),S.BlockReduction*100,TEXT("%"),2);
+        AddField(ColdSteelDetail::Fields::BlockStaminaCost,S.BlockStamina,2,true,false);
+        AddField(ColdSteelDetail::Fields::AttackDistance,S.ThrustReach/100,2);
+        AddField(ColdSteelDetail::Fields::BlockReduction,S.BlockReduction*100,2);
         Add(TEXT("hit_reaction"),TEXT("命中硬直时间倍率"),S.Modifiers.HitReaction,TEXT("×"),2,false,false);
         Add(TEXT("toughness_damage"),ColdSteelWeaponText::ToughnessMultiplier,S.Modifiers.ToughnessDamage,TEXT("×"),2,false,false);
         Add(TEXT("melee_armor_penetration"),TEXT("改造物理防御穿透"),S.Modifiers.PhysicalArmorPenetration*100,TEXT("%"),0,false,false);
@@ -247,12 +252,12 @@ TArray<FMetric> Metrics(const FColdSteelItem& Item,UColdSteelStatusModel* Model,
     else if(PojunGrip::UsesHammerMotion(Item))
     {
         const auto S=ColdSteelTool::Evaluate(Item,Model);
-        Add(TEXT("damage"),ColdSteelWeaponText::TotalDamage,S.Damage.Total(),TEXT(""),2);
-        Add(TEXT("attack_interval"),ColdSteelWeaponText::AttackInterval,S.SwingSeconds*1000,TEXT(" ms"),0,true);
+        AddField(ColdSteelDetail::Fields::Damage,S.Damage.Total(),2);
+        AddField(ColdSteelDetail::Fields::AttackInterval,S.SwingSeconds*1000,0,true);
         Add(TEXT("melee_stamina"),ColdSteelWeaponText::StaminaCost,S.StaminaCost,TEXT(""),2,true);
         if(!FMath::IsNearlyEqual(S.HeavyReleaseStaminaCost,S.StaminaCost))
             Add(TEXT("heavy_release_stamina"),TEXT("重击出手体力消耗"),S.HeavyReleaseStaminaCost,TEXT(""),2,true,false);
-        Add(TEXT("melee_reach"),ColdSteelWeaponText::AttackDistance,S.CombatReachCM/100,TEXT(" m"),2);
+        AddField(ColdSteelDetail::Fields::AttackDistance,S.CombatReachCM/100,2);
         Add(TEXT("toughness_damage"),ColdSteelWeaponText::ToughnessMultiplier,S.ToughnessDamage,TEXT("×"),2,false,false);
         if(!FMath::IsNearlyZero(S.HeavyChargeSpeedBonus))Add(TEXT("heavy_charge_speed_bonus"),TEXT("重击蓄力速度加成"),S.HeavyChargeSpeedBonus*100.,TEXT("%"),0,false,false);
         if(G){const auto Rune=G->Calculate(Item.Definition,G->Installed(Item)).Melee;
@@ -267,10 +272,10 @@ TArray<FMetric> Metrics(const FColdSteelItem& Item,UColdSteelStatusModel* Model,
         // 距离取 BaseReach：弯刀组件直接用 BaseReach 做命中范围，不走剑类的
         // ScaledReach（×2）扩展；用 SlashReach 会把 220 cm 报成 440 cm。
         const auto S=ColdSteelMelee::Evaluate(Item,Model);
-        Add(TEXT("damage"),ColdSteelWeaponText::TotalDamage,S.Damage,TEXT(""),2);
-        Add(TEXT("attack_interval"),ColdSteelWeaponText::AttackInterval,S.AttackSeconds*1000,TEXT(" ms"),0,true);
+        AddField(ColdSteelDetail::Fields::Damage,S.Damage,2);
+        AddField(ColdSteelDetail::Fields::AttackInterval,S.AttackSeconds*1000,0,true);
         Add(TEXT("melee_stamina"),ColdSteelWeaponText::StaminaCost,S.AttackStamina,TEXT(""),2,true);
-        Add(TEXT("melee_reach"),ColdSteelWeaponText::AttackDistance,S.BaseReach/100,TEXT(" m"),2);
+        AddField(ColdSteelDetail::Fields::AttackDistance,S.BaseReach/100,2);
     }
     else if(ColdSteelInventory::IsEquippedProductionTool(Item))
     {
@@ -278,14 +283,14 @@ TArray<FMetric> Metrics(const FColdSteelItem& Item,UColdSteelStatusModel* Model,
         // only values that genuinely apply to a single-swing production tool are listed.
         // 改造实值走工具评估入口：摘要、提示栏正文与工作台总览读同一份结果。
         const auto S=ColdSteelTool::Evaluate(Item,Model);
-        Add(TEXT("damage"),ColdSteelWeaponText::TotalDamage,S.Damage.Total(),TEXT(""),2);
-        Add(TEXT("base_physical_damage"),ColdSteelWeaponText::BasePhysical,S.Damage.BasePhysical,TEXT(""),2,false,false);
-        if(S.Damage.AddedPhysical>0)Add(TEXT("added_physical_damage"),ColdSteelWeaponText::AddedPhysical,S.Damage.AddedPhysical,TEXT(""),2,false,false);
-        if(S.Damage.AddedMagic>0)Add(TEXT("added_magic_damage"),ColdSteelWeaponText::AddedMagic,S.Damage.AddedMagic,TEXT(""),2,false,false);
-        Add(TEXT("attack_interval"),ColdSteelWeaponText::AttackInterval,S.SwingSeconds*1000,TEXT(" ms"),0,true);
+        AddField(ColdSteelDetail::Fields::Damage,S.Damage.Total(),2);
+        AddField(ColdSteelDetail::Fields::BasePhysical,S.Damage.BasePhysical,2,false,false);
+        if(S.Damage.AddedPhysical>0)AddField(ColdSteelDetail::Fields::AddedPhysical,S.Damage.AddedPhysical,2,false,false);
+        if(S.Damage.AddedMagic>0)AddField(ColdSteelDetail::Fields::AddedMagic,S.Damage.AddedMagic,2,false,false);
+        AddField(ColdSteelDetail::Fields::AttackInterval,S.SwingSeconds*1000,0,true);
         // A tool swing spends the harvest cost whether it hits a tree, rock or enemy.
         Add(TEXT("melee_stamina"),ColdSteelWeaponText::StaminaCost,S.StaminaCost,TEXT(""),2,true);
-        Add(TEXT("melee_reach"),ColdSteelWeaponText::AttackDistance,S.CombatReachCM/100,TEXT(" m"),2);
+        AddField(ColdSteelDetail::Fields::AttackDistance,S.CombatReachCM/100,2);
         Add(TEXT("harvest_yield"),ColdSteelWeaponText::HarvestYieldMultiplier,S.HarvestYield,TEXT("×"),2,false,false);
         // Trees and rocks both settle on health (2026-09-30 rocks unified): expose per-swing damage only.
         Add(TEXT("harvest_damage"),ColdSteelInventory::Text(Item,TEXT("tool_kind"))==TEXT("pickaxe")?TEXT("采矿伤害"):TEXT("伐木伤害"),
@@ -296,24 +301,24 @@ TArray<FMetric> Metrics(const FColdSteelItem& Item,UColdSteelStatusModel* Model,
     }
     else if(Item.Definition==TEXT("ue_alchemy_spellbook"))
     {
-        if(Model)Add(TEXT("equipment_magic_attack"),ColdSteelWeaponText::EquipmentMagicAttack,Model->ItemMagicAttack(Item),TEXT(""),2,false,true,1);
+        if(Model)AddField(ColdSteelDetail::Fields::EquipmentMagicAttack,Model->ItemMagicAttack(Item),2,false,true,1);
     }
     else if(ColdSteelInventory::Text(Item,TEXT("weaponType"))==TEXT("staff"))
     {
         const auto Damage=ColdSteelWeaponStats::DamageParts(Item,Model,3);
-        Add(TEXT("damage"),ColdSteelWeaponText::TotalDamage,Damage.Total(),TEXT(""),2);
-        if(Model)Add(TEXT("equipment_magic_attack"),ColdSteelWeaponText::EquipmentMagicAttack,Model->ItemMagicAttack(Item),TEXT(""),2,false,true,1);
-        Add(TEXT("base_physical_damage"),ColdSteelWeaponText::BasePhysical,Damage.BasePhysical,TEXT(""),2,false,false);
-        if(Damage.AddedPhysical>0)Add(TEXT("added_physical_damage"),ColdSteelWeaponText::AddedPhysical,Damage.AddedPhysical,TEXT(""),2,false,false);
-        if(Damage.AddedMagic>0)Add(TEXT("added_magic_damage"),ColdSteelWeaponText::AddedMagic,Damage.AddedMagic,TEXT(""),2,false,false);
-        Add(TEXT("attack_interval"),ColdSteelWeaponText::AttackInterval,ColdSteelWeaponStats::Interval(&Item,Model,.5)*1000,TEXT(" ms"),0,true);
+        AddField(ColdSteelDetail::Fields::Damage,Damage.Total(),2);
+        if(Model)AddField(ColdSteelDetail::Fields::EquipmentMagicAttack,Model->ItemMagicAttack(Item),2,false,true,1);
+        AddField(ColdSteelDetail::Fields::BasePhysical,Damage.BasePhysical,2,false,false);
+        if(Damage.AddedPhysical>0)AddField(ColdSteelDetail::Fields::AddedPhysical,Damage.AddedPhysical,2,false,false);
+        if(Damage.AddedMagic>0)AddField(ColdSteelDetail::Fields::AddedMagic,Damage.AddedMagic,2,false,false);
+        AddField(ColdSteelDetail::Fields::AttackInterval,ColdSteelWeaponStats::Interval(&Item,Model,.5)*1000,0,true);
     }
     if(Model)
     {
         const auto* E=Model->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>();
-        if(E&&E->Defense(Item)>0)Add(TEXT("defense"),TEXT("防御力"),E->Defense(Item),TEXT(""),2,false,true,1);
+        if(E&&E->Defense(Item)>0)AddField(ColdSteelDetail::Fields::Defense,E->Defense(Item),2,false,true,1);
         // 魔法防御只在装备声明了 magicBase/magicPerEnhance 时出现，与主卡同源。
-        if(E&&E->MagicDefense(Item)>0)Add(TEXT("magic_defense"),TEXT("魔法防御力"),E->MagicDefense(Item),TEXT(""),2,false,true,1);
+        if(E&&E->MagicDefense(Item)>0)AddField(ColdSteelDetail::Fields::MagicDefense,E->MagicDefense(Item),2,false,true,1);
     }
     if(const auto Data=CombatItemFormula::ReadOnly(Item))
     {
@@ -353,6 +358,13 @@ void CompleteColdSteelTooltipSummary(const FColdSteelItem& Item,UColdSteelStatus
 {
     using namespace ColdSteelInventory;
     const auto* Weapon=G?G->Weapon(Item.Definition):nullptr;
+    using ColdSteelDetail::EKind;
+    if(Weapon)Out.DetailKind=EKind::Firearm;
+    else if(IsBow(Item))Out.DetailKind=EKind::Bow;
+    else if(IsStaff(Item)||Item.Definition==TEXT("ue_alchemy_spellbook"))Out.DetailKind=EKind::Magic;
+    else if(Text(Item,TEXT("category"))==TEXT("tool"))Out.DetailKind=EKind::Tool;
+    else if(IsMeleeWeapon(Item))Out.DetailKind=EKind::Melee;
+    else if(Out.bEquipment)Out.DetailKind=EKind::Armor;
     // All production tools share the wide presentation, not just axe/pickaxe;
     // the shovel's terrain rules need the same room the harvest tools get.
     Out.bWideIcon=Weapon||ColdSteelInventory::IsBow(Item)||ColdSteelInventory::IsStaff(Item)||ColdSteelInventory::IsMeleeWeapon(Item)||ColdSteelInventory::Text(Item,TEXT("category"))==TEXT("tool");
@@ -389,30 +401,30 @@ void CompleteColdSteelTooltipSummary(const FColdSteelItem& Item,UColdSteelStatus
     {
         const bool Burst=Values.ContainsByPredicate([](const auto& V){return V.Key==TEXT("burst_interval");});
         for(const TCHAR* Key:{TEXT("damage"),Burst?TEXT("burst_interval"):TEXT("attack_interval"),TEXT("capacity"),TEXT("effective_range"),TEXT("reload"),TEXT("empty_reload")})
-            if(const auto* V=Values.FindByPredicate([&](const auto& Entry){return Entry.Key==Key;}))Out.Summary.Add({V->Label,Format(V->Value,V->Digits)+V->Unit});
+            if(const auto* V=Values.FindByPredicate([&](const auto& Entry){return Entry.Key==Key;}))Out.Summary.Add(FColdSteelTooltipRow::Metric(V->Key,V->Label,Format(V->Value,V->Digits)+V->Unit));
     }
     else if(ColdSteelInventory::IsBow(Item))
     {
         for(const TCHAR* Key:{TEXT("damage"),TEXT("draw_seconds"),TEXT("nock_seconds"),TEXT("effective_range"),TEXT("bow_stamina"),TEXT("ads")})
-            if(const auto* V=Values.FindByPredicate([&](const auto& Entry){return Entry.Key==Key;}))Out.Summary.Add({V->Label,Format(V->Value,V->Digits)+V->Unit});
+            if(const auto* V=Values.FindByPredicate([&](const auto& Entry){return Entry.Key==Key;}))Out.Summary.Add(FColdSteelTooltipRow::Metric(V->Key,V->Label,Format(V->Value,V->Digits)+V->Unit));
     }
     else if(ColdSteelInventory::IsTwoHandedSword(Item)||ColdSteelInventory::IsTwoHandedBlunt(Item))
     {
         // Shared melee order in hover and pinned views. Blunt weapons omit the
         // sword-only block metric because their evaluator does not provide it.
         for(const TCHAR* Key:{TEXT("damage"),TEXT("attack_interval"),TEXT("melee_stamina"),TEXT("melee_reach"),TEXT("block_reduction")})
-            if(const auto* V=Values.FindByPredicate([&](const auto& Entry){return Entry.Key==Key;}))Out.Summary.Add({V->Label,Format(V->Value,V->Digits)+V->Unit});
+            if(const auto* V=Values.FindByPredicate([&](const auto& Entry){return Entry.Key==Key;}))Out.Summary.Add(FColdSteelTooltipRow::Metric(V->Key,V->Label,Format(V->Value,V->Digits)+V->Unit));
     }
     else if(ColdSteelInventory::IsOneHandedMelee(Item))
     {
         // 单手刀沿用近战字段顺序，但没有格挡与连段分段：缺机制就不造字段。
         for(const TCHAR* Key:{TEXT("damage"),TEXT("attack_interval"),TEXT("melee_stamina"),TEXT("melee_reach")})
-            if(const auto* V=Values.FindByPredicate([&](const auto& Entry){return Entry.Key==Key;}))Out.Summary.Add({V->Label,Format(V->Value,V->Digits)+V->Unit});
+            if(const auto* V=Values.FindByPredicate([&](const auto& Entry){return Entry.Key==Key;}))Out.Summary.Add(FColdSteelTooltipRow::Metric(V->Key,V->Label,Format(V->Value,V->Digits)+V->Unit));
     }
     else if(ColdSteelInventory::IsEquippedProductionTool(Item))
     {
         for(const TCHAR* Key:{TEXT("damage"),TEXT("attack_interval"),TEXT("melee_stamina"),TEXT("melee_reach")})
-            if(const auto* V=Values.FindByPredicate([&](const auto& Entry){return Entry.Key==Key;}))Out.Summary.Add({V->Label,Format(V->Value,V->Digits)+V->Unit});
+            if(const auto* V=Values.FindByPredicate([&](const auto& Entry){return Entry.Key==Key;}))Out.Summary.Add(FColdSteelTooltipRow::Metric(V->Key,V->Label,Format(V->Value,V->Digits)+V->Unit));
     }
     else
     {
@@ -431,15 +443,15 @@ void CompleteColdSteelTooltipSummary(const FColdSteelItem& Item,UColdSteelStatus
             if(!Buffs.IsEmpty())
             {
                 Out.Summary.Add({TEXT("增益"),FString(),1,true});
-                for(const auto& V:Buffs)Out.Summary.Add({V.Label,Signed(V),V.Tone});
+                for(const auto& V:Buffs)Out.Summary.Add(FColdSteelTooltipRow::Metric(V.Key,V.Label,Signed(V),V.Tone));
             }
             if(!Debuffs.IsEmpty())
             {
                 Out.Summary.Add({TEXT("减益"),FString(),-1,true});
-                for(const auto& V:Debuffs)Out.Summary.Add({V.Label,Signed(V),V.Tone});
+                for(const auto& V:Debuffs)Out.Summary.Add(FColdSteelTooltipRow::Metric(V.Key,V.Label,Signed(V),V.Tone));
             }
         }
-        else for(const auto& V:Values)if(V.Core&&Out.Summary.Num()<4)Out.Summary.Add({V.Label,Format(V.Value,V.Digits)+V.Unit});
+        else for(const auto& V:Values)if(V.Core&&Out.Summary.Num()<4)Out.Summary.Add(FColdSteelTooltipRow::Metric(V.Key,V.Label,Format(V.Value,V.Digits)+V.Unit));
     }
     if(Item.Definition==TEXT("ue_alchemy_spellbook"))Out.ValueScope=TEXT("装备魔攻按当前智力、精神与强化等级计算；装备于当前副手时生效。");
     else if(ColdSteelInventory::IsBow(Item))Out.ValueScope=ColdSteelWeaponText::BowScope;
@@ -511,10 +523,9 @@ void CompleteColdSteelTooltipSummary(const FColdSteelItem& Item,UColdSteelStatus
     if(Item.Place==1)CompareSlot=Item.Cell;
     else
     {
-        const int32 Active=Model->Snapshot().ActiveWeaponSlot;
-        if(CanEquip(Item,Active))CompareSlot=Active;
-        else if(CanEquip(Item,Active+2))CompareSlot=Active+2;
-        else for(int32 Index=0;Index<SlotNames().Num();++Index)if(CanEquip(Item,Index)){CompareSlot=Index;break;}
+        CompareSlot=ActiveWeaponTarget(*Model,Item).Slot;
+        if(CompareSlot==INDEX_NONE)
+            for(int32 Index=0;Index<SlotNames().Num();++Index)if(CanEquip(Item,Index)){CompareSlot=Index;break;}
     }
     if(CompareSlot==INDEX_NONE)return;
     const auto* Other=Model->Equipped(CompareSlot);
@@ -527,7 +538,7 @@ void CompleteColdSteelTooltipSummary(const FColdSteelItem& Item,UColdSteelStatus
         const bool AreaBefore=ColdSteelMelee::Evaluate(*Other,Model).QuickCombat.bAreaHit;
         const bool AreaAfter=ColdSteelMelee::Evaluate(Item,Model).QuickCombat.bAreaHit;
         if(AreaBefore!=AreaAfter)
-            Out.Comparison.Add({TEXT("快速近战命中方式"),AreaAfter?TEXT("单目标 → 范围多目标（范围不变）"):TEXT("范围多目标 → 单目标"),AreaAfter?1:-1});
+            Out.Comparison.Add(FColdSteelTooltipRow::Metric(TEXT("quick_hit_mode"),TEXT("快速近战命中方式"),AreaAfter?TEXT("单目标 → 范围多目标（范围不变）"):TEXT("范围多目标 → 单目标"),AreaAfter?1:-1));
     }
     const auto Before=Metrics(*Other,Model,G);
     for(const auto& B:Before)if(B.Key.ToString().StartsWith(TEXT("bonus:"))&&!Values.ContainsByPredicate([&](const auto& V){return V.Key==B.Key;}))
@@ -539,6 +550,7 @@ void CompleteColdSteelTooltipSummary(const FColdSteelItem& Item,UColdSteelStatus
         const double Base=B?B->Value:0,Delta=V.Value-Base;
         const int32 Tone=Format(Delta,V.Digits)==TEXT("0")?0:((Delta>0)!=V.Lower?1:-1);
         const FString Difference=(Tone!=0&&Delta>0?TEXT("+"):TEXT(""))+Format(Delta,V.Digits)+V.Unit;
-        Out.Comparison.Add({V.Label,Difference+TEXT("  (")+Format(Base,V.Digits)+TEXT(" → ")+Format(V.Value,V.Digits)+TEXT(")"),Tone,false,false,Difference});
+        auto& Change=Out.Comparison.Add_GetRef({V.Label,Difference+TEXT("  (")+Format(Base,V.Digits)+TEXT(" → ")+Format(V.Value,V.Digits)+TEXT(")"),Tone,false,false,Difference});
+        Change.FieldId=V.Key;
     }
 }

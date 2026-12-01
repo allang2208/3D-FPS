@@ -1,5 +1,7 @@
 """Original reception print artwork and physically scaled textile/wood maps."""
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[3])) / 'Content/UI/GunsmithWorkbench/Fonts'
 import json,math,shutil
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
@@ -14,7 +16,7 @@ office.write_text(code,encoding='utf8')
 for source in ('Config/layout.json','manifest.json'):
     dest=ROOT/'Snapshots'/Path(source).name
     if not dest.exists():shutil.copy2(PARENT/source,dest)
-cn='C:/Windows/Fonts/msyh.ttc';en='C:/Windows/Fonts/consola.ttf'
+cn=str(UI_FONTS / 'NotoSansSC-Regular.otf');en=str(UI_FONTS / 'NotoSansSC-Regular.otf')
 def font(n):return ImageFont.truetype(cn,n)
 im=Image.new('RGB',(4096,2048),(32,46,43));d=ImageDraw.Draw(im);rects={}
 panels=[('roster','值班排班表','DUTY ROSTER  /  RECEPTION OPERATIONS'),('rules','接待工作制度','VISITOR SERVICES  /  STANDARD PROCEDURES'),('handover','交接班与应急联络','HANDOVER & EMERGENCY CONTACTS'),('visitors','访客服务须知','VISITOR INFORMATION')]

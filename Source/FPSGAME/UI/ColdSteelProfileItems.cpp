@@ -1,4 +1,5 @@
 #include "../Weapons/WoodenTorchItem.h"
+#include "ColdSteelQuickEquip.h"
 #include "../Weapons/MagicCrystalMana.h"
 #include "../Weapons/Staff/StaffCatalog.h"
 #include "../Skills/ColdSteelSkillTree.h"
@@ -396,6 +397,25 @@ bool UColdSteelStatusModel::UseConsumableAtContact(const FString& Id,bool bPotio
     }
     return CommitState(P);
 }
+ColdSteelInventory::FQuickWeaponTarget ColdSteelInventory::ActiveWeaponTarget(const UColdSteelStatusModel& Model,const FColdSteelItem& Item)
+{
+    const int32 Active=Model.ProfileView().ActiveWeaponSlot,Off=Model.ActiveOffhandSlot();
+    const auto* Main=Model.Equipped(Active);
+    const auto* Left=Model.Equipped(Off);
+    if(IsWoodenTorch(Item) && Main && IsAlchemySpellbook(*Main) && CanEquip(Item,Off))
+        return {Off,!Left};
+    if(IsAlchemySpellbook(Item))
+    {
+        if(!Main && Left && IsWoodenTorch(*Left))return {Active,true};
+        if(!Locked(Model.Items(),Off) && (!Left || (Main && UsesStaffMelee(*Main)) ||
+            (Left && IsAlchemySpellbook(*Left) && Main && !IsAlchemySpellbook(*Main))))
+            return {Off,!Left};
+    }
+    if(CanEquip(Item,Active))return {Active,false};
+    if(CanEquip(Item,Off))return {Off,IsShield(Item) && !Locked(Model.Items(),Off)};
+    return {};
+}
+
 bool UColdSteelStatusModel::DefaultAction(const FString& Id)
 {
     const auto* Found=FindItem(Id);if(!Found)return false;
@@ -415,16 +435,12 @@ bool UColdSteelStatusModel::DefaultAction(const FString& Id)
         Message=I.Definition.StartsWith(TEXT("enchant_scroll_"))?TEXT("附魔卷轴请在强化台的附魔页使用"):TEXT("强化道具请在强化台使用");
         return false;
     }
-    // Quick equip keeps the kukri a main-hand weapon unless that set already holds a dual-capable pistol or a
-    // kukri (dual kukri).
-    const int32 Active=Current.ActiveWeaponSlot,Off=Active==6?8:11;
-    const auto* Main=Equipped(Active);
-    const auto* Left=Equipped(Off);
-    if(IsWoodenTorch(I)&&Main&&IsAlchemySpellbook(*Main)&&!Left)return MoveItem(Id,1,Off);
-    if(IsAlchemySpellbook(I))
+    const auto Target=ActiveWeaponTarget(*this,I);
+    if(Target.Slot!=INDEX_NONE)
     {
-        if(!Main&&Left&&IsWoodenTorch(*Left))return MoveItem(Id,1,Active);
-        if(!Left&&!Locked(Current.Items,Off))return MoveItem(Id,1,Off);
+        const bool BothLoadoutsInUse=(Equipped(6)||Equipped(8)) && (Equipped(9)||Equipped(11));
+        if(Target.bPreferPairing || BothLoadoutsInUse)
+            return MoveItem(Id,1,Target.Slot);
     }
     const auto AutoSlot=[&](int32 S)
     {

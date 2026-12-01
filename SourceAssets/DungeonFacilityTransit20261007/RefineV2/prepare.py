@@ -1,5 +1,7 @@
 """Portal-only PBR/detail authoring; retain existing room and sign identities."""
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[3])) / 'Content/UI/GunsmithWorkbench/Fonts'
 import json,shutil,math
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
@@ -38,7 +40,7 @@ for k in ('Steel','Rubber','Dark','White','Red','Yellow','Ceramic'):
  roles[k]=dict(roles[dict(Steel='Brushed',Rubber='Gasket',Dark='Graphite',White='Ivory',Red='SafetyRed',Yellow='SafetyYellow',Ceramic='Porcelain')[k]])
 write('materials.json',roles)
 im=Image.new('RGB',(2048,2048),(25,29,28));d=ImageDraw.Draw(im);rects={}
-F=lambda n:ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',n)
+F=lambda n:ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-Regular.otf'),n)
 cards=[('switch','三相隔离开关','QS-03  /  400 V  /  630 A'),('danger','高压危险','AUTHORIZED ELECTRICAL STAFF ONLY'),('load','通道限载标识','BAY 03  /  PERSONNEL ACCESS'),('filter','高效空气过滤','H13 FILTER  /  SERVICE PANEL'),('wash','手部清洁','PRESS DISPENSER / KEEP DRY'),('hot','高温排风管','EXHAUST  /  INSULATION JACKET'),('ppe','进入前佩戴防护','THERMAL AREA  /  PPE REQUIRED'),('keys','员工钥匙与信件','STAFF MAIL / KEY RETURN'),('supply','供水  →','SUPPLY  /  DN 80'),('return','回水  ←','RETURN  /  DN 50'),('valve','循环水总阀','V-201  /  CLOSE CLOCKWISE'),('serial','设施运维资产','ASSET 02-071 / INSPECT EACH SHIFT')]
 for i,(key,cn,en) in enumerate(cards):
  x=16+(i%2)*1024;y=16+(i//2)*256;w=992;h=224;rects[key]=[x,y,x+w,y+h]

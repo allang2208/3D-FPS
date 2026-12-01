@@ -3,6 +3,8 @@ import copy
 import json
 import math
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[3])) / 'Content/UI/GunsmithWorkbench/Fonts'
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -84,8 +86,8 @@ layout=dict(revision=2,groups=groups,ward_cart_reservations=cart_reserves,bedsid
 (ROOT/'Config/layout.json').write_text(json.dumps(layout,ensure_ascii=False,indent=2),encoding='utf8')
 
 image=Image.new('RGB',(800,2400),(222,226,217));draw=ImageDraw.Draw(image)
-large=ImageFont.truetype('C:/Windows/Fonts/simsun.ttc',62)
-small=ImageFont.truetype('C:/Windows/Fonts/consola.ttf',25)
+large=ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-Regular.otf'),62)
+small=ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-Regular.otf'),25)
 title=[('医疗耗材','MEDICAL SUPPLIES'),('个人物品','PATIENT BELONGINGS'),('急救用品','FIRST AID'),
        ('消毒器械','STERILE INSTRUMENTS'),('标本转运','SPECIMEN TRANSPORT'),('检修工具','MAINTENANCE TOOLS')]
 for row,(cn,en) in enumerate(title):

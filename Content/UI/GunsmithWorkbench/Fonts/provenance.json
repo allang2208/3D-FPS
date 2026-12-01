@@ -1,0 +1,139 @@
+[
+  {
+    "file": "NotoSansSC-Regular.otf",
+    "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/SC/NotoSansSC-Regular.otf",
+    "commit": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+    "bytes": 8331336,
+    "sha256": "faa6c9df652116dde789d351359f3d7e5d2285a2b2a1f04a2d7244df706d5ea9",
+    "license": "SIL OFL 1.1",
+    "modified": false
+  },
+  {
+    "file": "NotoSansSC-Medium.otf",
+    "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/SC/NotoSansSC-Medium.otf",
+    "commit": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+    "bytes": 8345436,
+    "sha256": "7633f5a016d4dd95e685a69633d818aabc4644c4b08e26bd35b1b30c45ed5dda",
+    "license": "SIL OFL 1.1",
+    "modified": false
+  },
+  {
+    "file": "NotoSansSC-Bold.otf",
+    "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/SC/NotoSansSC-Bold.otf",
+    "commit": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+    "bytes": 8543168,
+    "sha256": "c6cb5a93abaa9edc8ee7463b7ebb7f42d618d40e6ed2f7a5371c97b0b64767c0",
+    "license": "SIL OFL 1.1",
+    "modified": false
+  },
+  {
+    "file": "NotoSansSC-OFL.txt",
+    "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/LICENSE",
+    "commit": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+    "bytes": 4301,
+    "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2",
+    "license": "SIL OFL 1.1",
+    "modified": false
+  },
+  {
+    "file": "JetBrainsMono-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/19371302b95d218af43299bce79ddbddd0bc364d/fonts/ttf/JetBrainsMono-Regular.ttf",
+    "commit": "19371302b95d218af43299bce79ddbddd0bc364d",
+    "bytes": 270224,
+    "sha256": "e6fd0d7e91550b3ed2b735d4312474362c4716edc4fc0577a0f61ed782d5aed1",
+    "license": "SIL OFL 1.1",
+    "modified": false
+  },
+  {
+    "file": "JetBrainsMono-Medium.ttf",
+    "url": "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/19371302b95d218af43299bce79ddbddd0bc364d/fonts/ttf/JetBrainsMono-Medium.ttf",
+    "commit": "19371302b95d218af43299bce79ddbddd0bc364d",
+    "bytes": 270316,
+    "sha256": "d16e6dc99672734698d629705f617c79f6eb6040f5113efe3a145204dc988109",
+    "license": "SIL OFL 1.1",
+    "modified": false
+  },
+  {
+    "file": "JetBrainsMono-Bold.ttf",
+    "url": "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/19371302b95d218af43299bce79ddbddd0bc364d/fonts/ttf/JetBrainsMono-Bold.ttf",
+    "commit": "19371302b95d218af43299bce79ddbddd0bc364d",
+    "bytes": 274096,
+    "sha256": "d22c4f3821d725eb01210d278d95dfcfcaadc34699a06658d47c8a5cc5830ada",
+    "license": "SIL OFL 1.1",
+    "modified": false
+  },
+  {
+    "file": "JetBrainsMono-OFL.txt",
+    "url": "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/19371302b95d218af43299bce79ddbddd0bc364d/OFL.txt",
+    "commit": "19371302b95d218af43299bce79ddbddd0bc364d",
+    "bytes": 4399,
+    "sha256": "a76abf002c49097d146e86740a3105a5d00450b1592e820a1109a8c5680cd697",
+    "license": "SIL OFL 1.1",
+    "modified": false
+  },
+  {
+    "file": "NotoSansSC-SemiBold.ttf",
+    "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/Variable/TTF/Subset/NotoSansSC-VF.ttf",
+    "commit": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+    "source_sha256": "d68bafcb48a2707749396aa12bbbd833cb70401f3a9a689fd2902c7e0d295964",
+    "weight": 600,
+    "bytes": 10585836,
+    "sha256": "2be07554c3c036fa2516e76d8a5e5b270207a2f96a973b4f401af12acb4ea8d3",
+    "license": "SIL OFL 1.1",
+    "modified": true
+  },
+  {
+    "file": "NotoColorEmoji.ttf",
+    "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/8998f5dd683424a73e2314a8c1f1e359c19e8742/fonts/NotoColorEmoji.ttf",
+    "commit": "8998f5dd683424a73e2314a8c1f1e359c19e8742",
+    "bytes": 10673480,
+    "sha256": "72a635cb3d2f3524c51620cdde406b217204e8a6a06c6a096ff8ed4b5fd6e27b",
+    "license": "SIL OFL 1.1",
+    "modified": false
+  },
+  {
+    "file": "NotoColorEmoji-OFL.txt",
+    "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/8998f5dd683424a73e2314a8c1f1e359c19e8742/fonts/LICENSE",
+    "commit": "8998f5dd683424a73e2314a8c1f1e359c19e8742",
+    "bytes": 4301,
+    "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2",
+    "license": "SIL OFL 1.1",
+    "modified": false
+  },
+  {
+    "file": "NotoSansSymbols-VF.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/83c62e30d87daa70216dab6b984d00d20d96d585/ofl/notosanssymbols/NotoSansSymbols%5Bwght%5D.ttf",
+    "commit": "83c62e30d87daa70216dab6b984d00d20d96d585",
+    "bytes": 372684,
+    "sha256": "f7e7e04b4a24b6c78893d50cbfd2b2f6cae49617ab047bfef668d252adb128f7",
+    "license": "SIL OFL 1.1",
+    "modified": false
+  },
+  {
+    "file": "NotoSansSymbols-OFL.txt",
+    "url": "https://raw.githubusercontent.com/google/fonts/83c62e30d87daa70216dab6b984d00d20d96d585/ofl/notosanssymbols/OFL.txt",
+    "commit": "83c62e30d87daa70216dab6b984d00d20d96d585",
+    "bytes": 4383,
+    "sha256": "b118dd41337806a5d4797052c77caf3bd096aed783e5eb21b4d11154351e1ac0",
+    "license": "SIL OFL 1.1",
+    "modified": false
+  },
+  {
+    "file": "NotoSansSymbols2-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/83c62e30d87daa70216dab6b984d00d20d96d585/ofl/notosanssymbols2/NotoSansSymbols2-Regular.ttf",
+    "commit": "83c62e30d87daa70216dab6b984d00d20d96d585",
+    "bytes": 1233128,
+    "sha256": "7d5fb73b7ca67a6798101741f5d280a3d016a56a197afcd4199dbb57b4b82a21",
+    "license": "SIL OFL 1.1",
+    "modified": false
+  },
+  {
+    "file": "NotoSansSymbols2-OFL.txt",
+    "url": "https://raw.githubusercontent.com/google/fonts/83c62e30d87daa70216dab6b984d00d20d96d585/ofl/notosanssymbols2/OFL.txt",
+    "commit": "83c62e30d87daa70216dab6b984d00d20d96d585",
+    "bytes": 4383,
+    "sha256": "b118dd41337806a5d4797052c77caf3bd096aed783e5eb21b4d11154351e1ac0",
+    "license": "SIL OFL 1.1",
+    "modified": false
+  }
+]

@@ -1,6 +1,8 @@
 """Connect the authored revision to fixed furniture and seeded dressing states."""
 import copy,json,random
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[4])) / 'Content/UI/GunsmithWorkbench/Fonts'
 from PIL import Image,ImageDraw,ImageFont
 ROOT=Path(__file__).resolve().parents[1];PARENT=ROOT.parent;PROJECT=PARENT.parents[1]
 BASE='/Game/Dungeons/StationWorkshop20261003/RefineV2'
@@ -8,7 +10,7 @@ read=lambda p:json.loads(p.read_text('utf-8-sig'))
 manifest=read(ROOT/'Authored/manifest.json')
 im=Image.new('RGB',(2048,1024),(36,36,36));draw=ImageDraw.Draw(im)
 for e in manifest['keylabels']:
-    i=e['index'];text=e['text'];font=ImageFont.truetype('C:/Windows/Fonts/consola.ttf',31 if len(text)<3 else 24 if len(text)<5 else 19)
+    i=e['index'];text=e['text'];font=ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-Regular.otf'),31 if len(text)<3 else 24 if len(text)<5 else 19)
     draw.text((i%16*128+64,i//16*128+64),text,font=font,fill=(214,219,212),anchor='mm')
 im.save(ROOT/'Authored/T_Office_KeyLegends.png')
 

@@ -1,3 +1,4 @@
+#include "ColdSteelDetailRules.h"
 #include "ColdSteelItemTooltip.h"
 #include "ColdSteelDisclosureIndicator.h"
 #include "ColdSteelStatusModel.h"
@@ -8,6 +9,7 @@
 #include "Blueprint/WidgetLayoutLibrary.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
+#include "Components/Button.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/ExpandableArea.h"
 #include "Components/HorizontalBox.h"
@@ -18,6 +20,7 @@
 #include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
+#include "Components/VerticalBoxSlot.h"
 #include "Engine/GameInstance.h"
 #include "Engine/Texture2D.h"
 #include "ImageUtils.h"
@@ -58,6 +61,9 @@ void UColdSteelItemTooltip::NativeDestruct()
 }
 FString UColdSteelItemTooltip::StructureSignature()const
 {
+    // Equipment pages refresh their own rows. Only the header shape requires a new frame.
+    if(bPinned && Presentation.bEquipment)
+        return FString::Printf(TEXT("equipment-tabs:%d:%d"),Presentation.bWideIcon,Presentation.EnhancementLevel>0);
     FString Result=bPinned?TEXT("detail"):TEXT("summary");
     if(Presentation.bEquipment)Result+=TEXT("|equipment");
     if(Presentation.EnhancementLevel>0)Result+=TEXT("|enhanced");
@@ -102,20 +108,28 @@ void UColdSteelItemTooltip::ShowItem(const FString& Id,FVector2D Anchor,bool Pin
     if(IsPinned()&&!Pin)return;
     const bool Changed=InstanceId!=Id||ReturnFocus.Get()!=Source,ModeChanged=bPinned!=Pin;
     if(Preview)PreviewInstance=*Preview;else PreviewInstance.Reset();
-    if(Changed||ModeChanged||!IsVisible()){bPlacementLocked=false;bStartDisclosureIntro=Pin;}
+    const bool Opening=Changed||ModeChanged||!IsVisible();
+    if(Pin && ReadingItemId!=Id)
+    {
+        ReadingItemId=Id;ReadingDrawerKey.Reset();
+        for(float& Offset:PageScrollPixels)Offset=0.f;
+    }
+    if(Opening){bPlacementLocked=false;bStartDisclosureIntro=Pin;}
     InstanceId=Id;ReturnFocus=Source;bPinned=Pin;
     if(Changed||ModeChanged||!IsVisible())At=Anchor;
+    if(Changed || (Pin && (ModeChanged || !IsVisible())))DetailPage=EDetailPage::Overview;
     if(Changed){Expanded.Reset();Signature.Empty();IconKey.Empty();}
     if(ModeChanged)Signature.Empty();
     const float NewScale=ColdSteelUI::PixelScale(this);
-    const float Width=FMath::Min(Pin?520.f:400.f,FMath::Max(1.f,float(UWidgetLayoutLibrary::GetViewportSize(this).X)-24.f));
+    const float Width=FMath::Min(Pin?ColdSteelDetail::Layout::Width:400.f,FMath::Max(1.f,float(UWidgetLayoutLibrary::GetViewportSize(this).X)-24.f));
     if(!FMath::IsNearlyEqual(NewScale,Scale)||!FMath::IsNearlyEqual(Width,WidthPixels))Signature.Empty();
     Scale=NewScale;WidthPixels=Width;
     SetVisibility(Pin?ESlateVisibility::SelfHitTestInvisible:ESlateVisibility::HitTestInvisible);
     Refresh();
-    if(Changed&&Vertical)Vertical->SetScrollOffset(0);
+    if(Opening && DetailBody)Vertical->SetScrollOffset(PageScrollPixels[int32(DetailPage)]/Scale);
+    else if(Changed&&Vertical)Vertical->SetScrollOffset(0);
     FitAndPlace(Changed);
-    if(Pin)SetKeyboardFocus();
+    if(Pin && (Opening || (!HasKeyboardFocus() && !HasFocusedDescendants())))SetKeyboardFocus();
 }
 const FColdSteelItem* UColdSteelItemTooltip::DisplayedItem() const
 {
@@ -132,11 +146,17 @@ void UColdSteelItemTooltip::Refresh()
     if(!IsVisible()||!Model)return;
     const auto* Item=DisplayedItem();
     if(!Item||Item->Place==2){Hide(true);return;}
-    Presentation=BuildColdSteelItemTooltip(*Item,Model,GetGameInstance()->GetSubsystem<UGunsmithSystem>(),PreviewInstance.IsSet()?PreviewInstance->Location:FString());
+    auto NextContent=BuildColdSteelItemTooltip(*Item,Model,GetGameInstance()->GetSubsystem<UGunsmithSystem>(),PreviewInstance.IsSet()?PreviewInstance->Location:FString());
+    const bool HadDetail=DetailBody && bPinned && NextContent.bEquipment;
+    const bool RefreshPage=HadDetail && !(NextContent==Presentation) && !CanPatchDetailValues(NextContent);
+    auto Previous=MoveTemp(Presentation);
+    Presentation=MoveTemp(NextContent);
     FoodRefreshSeconds=0;
     const FString Next=StructureSignature();
-    if(Next!=Signature){Signature=Next;BuildCards();}
-    UpdateRows();RefreshIcon();SettleSeconds=.15f;
+    const bool NewFrame=Next!=Signature;
+    if(NewFrame){Signature=Next;BuildCards();}
+    else if(RefreshPage)BuildDetailPage();
+    UpdateRows(HadDetail && !NewFrame && !RefreshPage?&Previous:nullptr);RefreshIcon();SettleSeconds=.15f;
 }
 void UColdSteelItemTooltip::OnWeaponIconReady(const FString& Recipe)
 {
@@ -179,13 +199,15 @@ void UColdSteelItemTooltip::FitAndPlace(bool)
     if(!Cards||!Header)return;
     const FVector2D View=UWidgetLayoutLibrary::GetViewportSize(this)/Scale;LastViewport=View;
     Frame->SetWidthOverride(WidthPixels/Scale);RootColumn->ForceLayoutPrepass();
-    const float Fixed=Header->GetDesiredSize().Y+FooterFrame->GetDesiredSize().Y+12/Scale;
+    const FMargin BodyPadding=CastChecked<UVerticalBoxSlot>(BodyHeight->Slot)->GetPadding();
+    const float Fixed=Header->GetDesiredSize().Y+(FooterFrame->GetVisibility()==ESlateVisibility::Collapsed?0.f:FooterFrame->GetDesiredSize().Y)+BodyPadding.Top+BodyPadding.Bottom;
     const bool Locked=bPinned&&bPlacementLocked;
     FVector2D Point=PlacedAt;
     if(Locked)
     {
         Point.X=FMath::Clamp(Point.X,12/Scale,FMath::Max(12.f/Scale,float(View.X-WidthPixels/Scale-12/Scale)));
-        Point.Y=FMath::Clamp(Point.Y,12/Scale,FMath::Max(12.f/Scale,float(View.Y-Fixed-1-12/Scale)));
+        const float MinBody=DetailBody?FMath::Min(float(Cards->GetDesiredSize().Y),150.f/Scale):1.f;
+        Point.Y=FMath::Clamp(Point.Y,12/Scale,FMath::Max(12.f/Scale,float(View.Y-Fixed-MinBody-12/Scale)));
     }
     const float Available=FMath::Max(1.f,float(View.Y)-(Locked?float(Point.Y)+12/Scale:24/Scale));
     const float Natural=Cards->GetDesiredSize().Y;
@@ -223,10 +245,12 @@ void UColdSteelItemTooltip::NativeTick(const FGeometry& Geometry,float Delta)
     }
     const float NewScale=ColdSteelUI::PixelScale(this);
     const FVector2D Pixels=UWidgetLayoutLibrary::GetViewportSize(this);
-    const float Width=FMath::Min(bPinned?520.f:400.f,FMath::Max(1.f,float(Pixels.X)-24.f));
+    const float Width=FMath::Min(bPinned?ColdSteelDetail::Layout::Width:400.f,FMath::Max(1.f,float(Pixels.X)-24.f));
     if(!FMath::IsNearlyEqual(NewScale,Scale)||!FMath::IsNearlyEqual(Width,WidthPixels))
     {
+        const float ScrollPixels=DetailBody && Vertical?Vertical->GetScrollOffset()*Scale:0.f;
         At*=Scale/NewScale;PlacedAt*=Scale/NewScale;Scale=NewScale;WidthPixels=Width;BuildCards();UpdateRows();RefreshIcon();SettleSeconds=.15f;
+        if(DetailBody)Vertical->SetScrollOffset(ScrollPixels/Scale);
     }
     if(SettleSeconds>0||!LastViewport.Equals(Pixels/Scale))
     {SettleSeconds=FMath::Max(0.f,SettleSeconds-Delta);FitAndPlace(false);}
@@ -234,6 +258,7 @@ void UColdSteelItemTooltip::NativeTick(const FGeometry& Geometry,float Delta)
 void UColdSteelItemTooltip::Hide(bool Force)
 {
     if(IsPinned()&&!Force)return;
+    if(bPinned && DetailBody && Vertical)PageScrollPixels[int32(DetailPage)]=Vertical->GetScrollOffset()*Scale;
     const bool Restore=HasKeyboardFocus()||HasFocusedDescendants();bPinned=false;
     PreviewInstance.Reset();
     SetVisibility(ESlateVisibility::Collapsed);
@@ -242,6 +267,19 @@ void UColdSteelItemTooltip::Hide(bool Force)
 void UColdSteelItemTooltip::CloseClicked(){Hide(true);if(ReturnFocus.IsValid())ReturnFocus->SetKeyboardFocus();}
 void UColdSteelItemTooltip::ShowEnhancementDetails()
 {
+    if(DetailBody)
+    {
+        OpenCombatParameters();
+        UExpandableArea* Target=Sections.FindRef(TEXT("damage-formula"));
+        if(!Target)Target=Sections.FindRef(TEXT("enhancement"));
+        if(Target)
+        {
+            Target->SetIsExpanded(true);
+            Vertical->ScrollWidgetIntoView(Target,false,EDescendantScrollDestination::TopOrLeft);
+            SettleSeconds=.3f;
+        }
+        return;
+    }
     if(UExpandableArea* Details=Sections.FindRef(TEXT("main:details")))
     {
         Details->SetIsExpanded(true);
@@ -251,15 +289,45 @@ void UColdSteelItemTooltip::ShowEnhancementDetails()
 }
 void UColdSteelItemTooltip::ExpansionChanged(UExpandableArea* Area,bool Open)
 {
-    for(const auto& Pair:Sections)if(Pair.Value==Area){Expanded.Add(Pair.Key,Open);if(auto Arrow=Disclosures.FindRef(Pair.Key))Arrow->SetExpanded(Open);break;}
+    for(const auto& Pair:Sections)if(Pair.Value==Area)
+    {
+        if(DetailBody)
+        {
+            if(Open)ReadingDrawerKey=Pair.Key;
+            else if(ReadingDrawerKey==Pair.Key)ReadingDrawerKey.Reset();
+        }
+        else Expanded.Add(Pair.Key,Open);
+        if(auto Arrow=Disclosures.FindRef(Pair.Key))Arrow->SetExpanded(Open);
+        break;
+    }
+    if(DetailBody && Open)for(const auto& Pair:Sections)
+        if(Pair.Value!=Area && Pair.Value->GetIsExpanded())Pair.Value->SetIsExpanded(false);
     SettleSeconds=.3f;
 }
 void UColdSteelItemTooltip::ScrollToSideCards()
 {
+    if(DetailBody){OpenEquipmentOverview();Vertical->ScrollToEnd();return;}
     UExpandableArea* First=nullptr;
     for(const auto& Pair:Sections)if(Pair.Key.StartsWith(TEXT("extra:")))
     {Pair.Value->SetIsExpanded(true);Expanded.Add(Pair.Key,true);if(!First)First=Pair.Value;}
     if(First)Vertical->ScrollWidgetIntoView(First,false);SettleSeconds=.15f;
+}
+FReply UColdSteelItemTooltip::NativeOnPreviewKeyDown(const FGeometry& G,const FKeyEvent& E)
+{
+    if(DetailBody && (HasKeyboardFocus() || DetailTabs.ContainsByPredicate([](const auto& Tab){return Tab->HasKeyboardFocus();})))
+    {
+        int32 Next=INDEX_NONE;
+        if(E.GetKey()==EKeys::Left || E.GetKey()==EKeys::Right)Next=(int32(DetailPage)+(E.GetKey()==EKeys::Right?1:2))%3;
+        else if(!HasKeyboardFocus() && E.GetKey()==EKeys::Home)Next=0;
+        else if(!HasKeyboardFocus() && E.GetKey()==EKeys::End)Next=2;
+        if(Next!=INDEX_NONE)
+        {
+            SelectDetailPage(static_cast<EDetailPage>(Next));
+            DetailTabs[Next]->SetKeyboardFocus();
+            return FReply::Handled();
+        }
+    }
+    return Super::NativeOnPreviewKeyDown(G,E);
 }
 FReply UColdSteelItemTooltip::NativeOnKeyDown(const FGeometry& G,const FKeyEvent& E)
 {

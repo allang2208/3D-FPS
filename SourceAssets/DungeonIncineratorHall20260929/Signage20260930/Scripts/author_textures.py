@@ -1,13 +1,15 @@
 """Typeset original signs and worn floor paint; no preview/render or runtime work."""
 import json, math
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[4])) / 'Content/UI/GunsmithWorkbench/Fonts'
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'Authored/Textures';OUT.mkdir(parents=True,exist_ok=True)
 CFG=json.loads((ROOT/'Config/layout.json').read_text(encoding='utf-8'))
-FONT='C:/Windows/Fonts/msyhbd.ttc'
+FONT=str(UI_FONTS / 'NotoSansSC-Bold.otf')
 INK=(34,39,36);IVORY=(198,194,172);YELLOW=(191,151,47);RED=(145,45,34)
 
 def lettering(draw,xy,text,maxwidth,height,color=INK,font=FONT):
@@ -55,7 +57,7 @@ orm=np.zeros((2048,2048,3),dtype=np.uint8);orm[:]=[255,172,0]
 orm[1960:2021,32:201]=[255,135,210]
 Image.fromarray(orm).save(OUT/'T_IncineratorSigns_ORM.png')
 (ROOT/'Authored/sign_atlas.json').write_text(json.dumps({'size':[2048,2048],'rects':rects,
-    'source':'Original typesetting; Windows fonts rendered to artwork, font files not distributed'},ensure_ascii=False,indent=2),encoding='utf-8')
+    'source':'Original typesetting in Noto Sans SC; original hazard pictogram'},ensure_ascii=False,indent=2),encoding='utf-8')
 
 def floor_texture(spec,index):
     w,h=spec['pixels'];x0,y0,x1,y1=spec['rect_m'];sx=w/(x1-x0);sy=h/(y1-y0)

@@ -35,7 +35,9 @@ def camera(label,pos,target):
     records['cameras'].append(label);return a
 def label(text,pos):
     a=actor(u.TextRenderActor,pos,u.Rotator(pitch=0,yaw=90,roll=0),text)
-    c=a.get_component_by_class(u.TextRenderComponent);c.set_text(text);c.set_world_size(20)
+    c=a.get_component_by_class(u.TextRenderComponent)
+    c.set_font(u.load_asset('/Game/UI/GunsmithWorkbench/WorldText/F_ColdSteelWorldText'))
+    c.set_text(text);c.set_world_size(20)
 for group,new,ox,oy,neutral in [('A_ORIGINAL',False,0,0,False),('B_UPGRADE',True,700,0,False),
                                  ('C_ORIGINAL_SIDE_LIGHT',False,0,-1100,True),('D_UPGRADE_SIDE_LIGHT',True,700,-1100,True)]:
     bound=[]

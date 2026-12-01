@@ -1,6 +1,8 @@
 """Author bounded warehouse slots using the existing cargo supports and blank wall bays."""
 import json,math,copy
 from pathlib import Path
+import os
+UI_FONTS = Path(os.environ.get('FPSGAME_PROJECT_ROOT', Path(__file__).absolute().parents[3])) / 'Content/UI/GunsmithWorkbench/Fonts'
 from PIL import Image,ImageDraw,ImageFont
 ROOT=Path(__file__).resolve().parents[1];PROJECT=ROOT.parents[1];BASE='/Game/Dungeons/WarehouseContainers20261002'
 for key in ('Config','Receipts','Backup'): (ROOT/key).mkdir(parents=True,exist_ok=True)
@@ -48,7 +50,7 @@ if saved.exists() and json.loads(saved.read_text('utf8')).get('stage')=='maps_sa
 (ROOT/'Config/containers.json').write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf8')
 
 im=Image.new('RGB',(800,2400),(214,211,186));draw=ImageDraw.Draw(im)
-font=ImageFont.truetype('C:/Windows/Fonts/simsun.ttc',58);small=ImageFont.truetype('C:/Windows/Fonts/consola.ttf',29)
+font=ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-Regular.otf'),58);small=ImageFont.truetype(str(UI_FONTS / 'NotoSansSC-Regular.otf'),29)
 panels=[('货运物资 / 木箱','WH-04 | KEEP DRY | THIS SIDE UP'),('周转物资 / 配件','RETURNABLE BIN | A-12'),
  ('精密设备 / 小心搬运','FRAGILE | SEALED TRANSPORT CASE'),('设备维护 / 工具','MAINTENANCE | RETURN AFTER USE'),
  ('手工具 / 紧固件','HAND TOOLS | M6 / M8 / M10'),('装卸登记 / 批次','RECEIVING LOG | DOCK 02')]

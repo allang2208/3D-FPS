@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "ColdSteelInventoryTypes.h"
+namespace ColdSteelDetail { enum class EKind : uint8 { Other, Firearm, Bow, Melee, Magic, Armor, Tool }; }
 class UColdSteelStatusModel;
 class UGunsmithSystem;
 /** A read-only instance supplied by a view which owns its own item list. */
@@ -22,13 +23,22 @@ struct FColdSteelTooltipRow
     // Its source stays in the main card for other item-detail consumers.
     bool bPreview=false;
     bool bInlineStatModifier=false;
+    FName FieldId=NAME_None; // Unregistered catalogue rows retain their authored section.
+    static FColdSteelTooltipRow Metric(FName Id,const FString& Name,const FString& Text,int32 SemanticTone=0)
+    {
+        FColdSteelTooltipRow R{Name,Text,SemanticTone};R.FieldId=Id;return R;
+    }
     bool ShowsEffectArrow() const;
+    bool operator==(const FColdSteelTooltipRow&) const = default;
 };
 struct FColdSteelTooltipCard
 {
     FString Title;
+    enum class ERole : uint8 { Other, Enchantment, Modification };
     float MinimumWidth=460;
     TArray<FColdSteelTooltipRow> Rows;
+    ERole Role=ERole::Other;
+    bool operator==(const FColdSteelTooltipCard&) const = default;
 };
 /**
  * 「特殊性质」段的一行。Icon 只是语义标签，由 UI 层映射成颜色，
@@ -37,6 +47,7 @@ struct FColdSteelTooltipCard
 struct FColdSteelTooltipTrait
 {
     FString Icon, Text;
+    bool operator==(const FColdSteelTooltipTrait&) const = default;
 };
 /**
  * 套装在缩略浮窗里的显示数据：先报「锁子甲套装（4/5）」，再列出
@@ -51,6 +62,7 @@ struct FColdSteelTooltipSetInfo
     bool bComplete = false;
     /** 凑齐后生效的属性，已按语义判好正负；显示占用同一套增益/减益色。 */
     TArray<FColdSteelTooltipRow> Bonuses;
+    bool operator==(const FColdSteelTooltipSetInfo&) const = default;
 };
 struct FColdSteelTooltipContent
 {
@@ -59,6 +71,7 @@ struct FColdSteelTooltipContent
     int32 Level=0;
     int32 EnhancementLevel=0;
     bool bEquipment=false;
+    ColdSteelDetail::EKind DetailKind=ColdSteelDetail::EKind::Other;
     double FoodLifetimeDays=0;
     float FoodProgress=0;
     bool bTorchFuel=false;
@@ -71,6 +84,7 @@ struct FColdSteelTooltipContent
     /** 装备所属套装；不是套装件时用 bHasSet=false，浮窗不渲染该段。 */
     FColdSteelTooltipSetInfo Set;
     bool bHasSet=false;
+    bool operator==(const FColdSteelTooltipContent&) const = default;
 };
 FPSGAME_API FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& Item,UColdSteelStatusModel* Model,UGunsmithSystem* Gunsmith,const FString& Location = FString());
 /** Updates food progress and existing freshness rows; no widget rebuild, catalog parse or icon load. */
