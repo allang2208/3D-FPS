@@ -17,7 +17,7 @@ enum class EQuickCombatBashPhase : uint8 { None, Release, Cock, Smash, Follow, R
 // 单一绝对时钟 ActionAge 驱动阶段/镜头/接触点，全部由 clip 长度换算，不逐段累计。
 // 两种武器的动作本体都在作者源 clip 里（手枪 DW715、步枪 M4 六个握把配置），
 // 本组件不参与姿态——只给出命中探针来源、结算时机与镜头语言。
-enum class EQuickCombatStyle : uint8 { Pistol, Rifle, M4ReferenceRifle, DualPistol, Bow, StaffPunch, StaffOffhandPistol, UnarmedPunch, SpellbookPush, Warhammer, TorchStrike };
+enum class EQuickCombatStyle : uint8 { Pistol, Rifle, M4ReferenceRifle, DualPistol, Bow, StaffPunch, StaffOffhandPistol, UnarmedPunch, SpellbookPush, ShieldBash, Warhammer, TorchStrike };
 
 UCLASS(ClassGroup=(Skills),meta=(BlueprintSpawnableComponent))
 class FPSGAME_API UFPSQuickCombatComponent : public UActorComponent
@@ -50,6 +50,7 @@ public:
     void ConfigureForTorchStrike();
     void ConfirmTorchContact(const FVector& Point);
     void ConfigureForSpellbookPush();
+    void ConfigureForShieldBash();
     void ConfigureForWarhammer(bool bHeadThrust=false);
     bool UsesWarhammerHeadThrust() const { return Style==EQuickCombatStyle::Warhammer&&bWarhammerHeadThrust; }
     // Ordinary primary punches share the contact clock, without casting/training the F skill.
@@ -65,6 +66,8 @@ public:
     float GetContactFraction() const { return ClipLength>0.f?ContactTime/ClipLength:.45f; }
     float GetBowRecoilCM() const;
     float GetBowSourcePlaybackRate() const;
+    FVector GetShieldBashRecoilOffset() const;
+    FRotator GetShieldBashRecoilRotation() const;
 protected:
     virtual void BeginPlay() override;
     virtual void TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Tick) override;
@@ -87,6 +90,8 @@ private:
     bool bContactDone=false,bKillPending=false;
     UPROPERTY(Transient) TObjectPtr<USoundBase> ImpactSound;
     UPROPERTY(Transient) TObjectPtr<USoundBase> SwingSound;
+    UPROPERTY(Transient) TObjectPtr<USoundBase> ShieldImpactThudSound;
+    UPROPERTY(Transient) TObjectPtr<USoundBase> ShieldBossImpactSound;
     void ContactHit();
     void ContactWarhammer(AFPSGAMECharacter* Player,UColdSteelStatusModel* Profile);
     void FinishAction();

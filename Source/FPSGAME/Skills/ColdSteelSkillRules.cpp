@@ -97,6 +97,42 @@ FColdSteelSkillDefinition ColdSteelSkills::LoadDefinition(FName Id)
         T.ToughnessStage1=Num(TEXT("toughnessStage1"),T.ToughnessStage1);T.ToughnessStage2=Num(TEXT("toughnessStage2"),T.ToughnessStage2);
         T.MultiKillExperience=Num(TEXT("multiKillExperience"),T.MultiKillExperience);
     }
+    if(Id==TEXT("shieldSlam"))
+    {
+        auto& T=D.ShieldSlam;
+        T.DamageBase=Num(TEXT("damageBase"),T.DamageBase);T.DamageMax=Num(TEXT("damageMax"),T.DamageMax);
+        T.StrengthFactorBase=Num(TEXT("strengthFactorBase"),T.StrengthFactorBase);T.StrengthFactorMax=Num(TEXT("strengthFactorMax"),T.StrengthFactorMax);
+        T.ShieldDefenseFactorBase=Num(TEXT("shieldDefenseFactorBase"),T.ShieldDefenseFactorBase);T.ShieldDefenseFactorMax=Num(TEXT("shieldDefenseFactorMax"),T.ShieldDefenseFactorMax);
+        T.KnockbackBaseCM=FMath::Clamp(float(Num(TEXT("knockbackBaseCM"),T.KnockbackBaseCM)),100.f,1200.f);
+        T.KnockbackMaxCM=FMath::Clamp(float(Num(TEXT("knockbackMaxCM"),T.KnockbackMaxCM)),T.KnockbackBaseCM,1200.f);
+        T.RangeBaseCM=FMath::Clamp(float(Num(TEXT("rangeBaseCM"),T.RangeBaseCM)),100.f,800.f);
+        T.RangeMaxCM=FMath::Clamp(float(Num(TEXT("rangeMaxCM"),T.RangeMaxCM)),T.RangeBaseCM,800.f);
+        T.FanHalfAngleDegrees=FMath::Clamp(float(Num(TEXT("fanHalfAngleDegrees"),T.FanHalfAngleDegrees)),20.f,90.f);
+        T.ToughnessBase=Num(TEXT("toughnessBase"),T.ToughnessBase);T.ToughnessMax=Num(TEXT("toughnessMax"),T.ToughnessMax);
+        T.CooldownBase=Num(TEXT("cooldownBase"),T.CooldownBase);T.CooldownMin=Num(TEXT("cooldownMin"),T.CooldownMin);
+        T.StaminaBase=Num(TEXT("staminaBase"),T.StaminaBase);T.StaminaMax=Num(TEXT("staminaMax"),T.StaminaMax);
+        T.MultiKillExperience=Num(TEXT("multiKillExperience"),T.MultiKillExperience);
+    }
+    if(Id==TEXT("shieldCharge"))
+    {
+        auto& T=D.ShieldCharge;
+        T.DamageBase=Num(TEXT("damageBase"),T.DamageBase);T.DamageMax=Num(TEXT("damageMax"),T.DamageMax);
+        T.StrengthFactorBase=Num(TEXT("strengthFactorBase"),T.StrengthFactorBase);T.StrengthFactorMax=Num(TEXT("strengthFactorMax"),T.StrengthFactorMax);
+        T.ShieldDefenseFactorBase=Num(TEXT("shieldDefenseFactorBase"),T.ShieldDefenseFactorBase);T.ShieldDefenseFactorMax=Num(TEXT("shieldDefenseFactorMax"),T.ShieldDefenseFactorMax);
+        T.ChargeDistanceBaseCM=FMath::Clamp(float(Num(TEXT("chargeDistanceBaseCM"),T.ChargeDistanceBaseCM)),200.f,1400.f);
+        T.ChargeDistanceMaxCM=FMath::Clamp(float(Num(TEXT("chargeDistanceMaxCM"),T.ChargeDistanceMaxCM)),T.ChargeDistanceBaseCM,1400.f);
+        T.HitWidthCM=FMath::Clamp(float(Num(TEXT("hitWidthCM"),T.HitWidthCM)),60.f,220.f);
+        T.DamageReductionBase=FMath::Clamp(float(Num(TEXT("damageReductionBase"),T.DamageReductionBase)),0.f,1.f);
+        T.DamageReductionMax=FMath::Clamp(float(Num(TEXT("damageReductionMax"),T.DamageReductionMax)),T.DamageReductionBase,1.f);
+        T.StunBaseSeconds=FMath::Clamp(float(Num(TEXT("stunBaseSeconds"),T.StunBaseSeconds)),0.3f,6.f);
+        T.StunMaxSeconds=FMath::Clamp(float(Num(TEXT("stunMaxSeconds"),T.StunMaxSeconds)),T.StunBaseSeconds,6.f);
+        T.KnockbackBaseCM=FMath::Clamp(float(Num(TEXT("knockbackBaseCM"),T.KnockbackBaseCM)),80.f,900.f);
+        T.KnockbackMaxCM=FMath::Clamp(float(Num(TEXT("knockbackMaxCM"),T.KnockbackMaxCM)),T.KnockbackBaseCM,900.f);
+        T.ToughnessBase=Num(TEXT("toughnessBase"),T.ToughnessBase);T.ToughnessMax=Num(TEXT("toughnessMax"),T.ToughnessMax);
+        T.CooldownBase=Num(TEXT("cooldownBase"),T.CooldownBase);T.CooldownMin=Num(TEXT("cooldownMin"),T.CooldownMin);
+        T.StaminaBase=Num(TEXT("staminaBase"),T.StaminaBase);T.StaminaMax=Num(TEXT("staminaMax"),T.StaminaMax);
+        T.MultiKillExperience=Num(TEXT("multiKillExperience"),T.MultiKillExperience);
+    }
     if(Id==TEXT("illuminationArrow"))
     {
         auto& T=D.IlluminationArrow;

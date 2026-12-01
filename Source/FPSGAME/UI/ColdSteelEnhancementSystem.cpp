@@ -13,6 +13,7 @@
 #include "ColdSteelItemReadCache.h"
 #include "../Weapons/GunsmithSystem.h"
 #include "../Weapons/WoodenTorchItem.h"
+#include "../Weapons/ShieldStats.h"
 #include "../Weapons/Bow/BowDamageTuning.h"
 #include "Engine/GameInstance.h"
 #include "Serialization/JsonSerializer.h"
@@ -48,7 +49,7 @@ void UColdSteelEnhancementSystem::Initialize(FSubsystemCollectionBase& C)
 bool UColdSteelEnhancementSystem::Supports(const FColdSteelItem& I)const
 {
     if(!Ready||I.Count!=1||(I.Place!=0&&I.Place!=1&&I.Place!=ColdSteelInventory::ColdSteelCompartment::Place))return false;
-    if(ColdSteelInventory::IsMeleeWeapon(I)||ColdSteelInventory::Text(I,TEXT("weaponType"))==TEXT("staff")||I.Definition==TEXT("ue_alchemy_spellbook")||ColdSteelInventory::IsBow(I)||GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Weapon(I.Definition))return true;
+    if(ColdSteelInventory::IsMeleeWeapon(I)||ColdSteelInventory::IsShield(I)||ColdSteelInventory::Text(I,TEXT("weaponType"))==TEXT("staff")||I.Definition==TEXT("ue_alchemy_spellbook")||ColdSteelInventory::IsBow(I)||GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Weapon(I.Definition))return true;
     const auto Data=CombatItemFormula::ReadOnly(I);
     return Num(ReadObj(Data,TEXT("enhancement")),TEXT("maxLevel"))>0
         ||Num(ReadObj(Data,TEXT("defense")),TEXT("perEnhance"))>0;
@@ -79,7 +80,7 @@ int32 UColdSteelEnhancementSystem::MaxLevel(const FColdSteelItem& I)const
 {
     const int32 ItemMax=int32(Num(ReadObj(CombatItemFormula::ReadOnly(I),TEXT("enhancement")),TEXT("maxLevel")));
     if(ItemMax>0)return FMath::Clamp(ItemMax,1,100);
-    return (ColdSteelInventory::IsMeleeWeapon(I)||ColdSteelInventory::Text(I,TEXT("weaponType"))==TEXT("staff")||I.Definition==TEXT("ue_alchemy_spellbook")||ColdSteelInventory::IsBow(I)||GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Weapon(I.Definition))?WeaponMax:ArmorMax;
+    return (ColdSteelInventory::IsMeleeWeapon(I)||ColdSteelInventory::IsShield(I)||ColdSteelInventory::Text(I,TEXT("weaponType"))==TEXT("staff")||I.Definition==TEXT("ue_alchemy_spellbook")||ColdSteelInventory::IsBow(I)||GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Weapon(I.Definition))?WeaponMax:ArmorMax;
 }
 double UColdSteelEnhancementSystem::Effect(const FColdSteelItem& I,const TCHAR* Key,double Default)const
 {
@@ -173,19 +174,15 @@ double UColdSteelEnhancementSystem::ProcessedDamage(const FColdSteelItem& I,doub
 }
 double UColdSteelEnhancementSystem::Defense(const FColdSteelItem& I)const
 {
-    const auto D=ReadObj(CombatItemFormula::ReadOnly(I),TEXT("defense"));return FMath::FloorToDouble(Num(D,TEXT("base"))+Num(D,TEXT("perEnhance"))*FMath::Clamp(ColdSteelInventory::Number(I,TEXT("enhanceLevel")),0.,double(ArmorMax)));
+    return ColdSteelShield::PhysicalDefense(I,MaxLevel(I));
 }
 /**
- * 装备魔法防御：与物理防御同一份 `defense` 块，读 `magicBase` / `magicPerEnhance`。
- * 未声明这两项的装备返回 0，因此旧存档与其它套装行为不变。
- * 强化上限沿用护甲的 ArmorMax，不单独引入第二个上限。
+ * 装备魔法防御：与物理防御同一份 `defense` 块，读 `magicBase` / `magicPerEnhance` / `magicEnhanceCurve`。
+ * 未声明这两项的装备返回 0，因此旧存档与其它套装行为不变；盾牌等自带 enhancement.maxLevel 时按自身上限封顶。
  */
 double UColdSteelEnhancementSystem::MagicDefense(const FColdSteelItem& I)const
 {
-    const auto D=ReadObj(CombatItemFormula::ReadOnly(I),TEXT("defense"));
-    const double Base=Num(D,TEXT("magicBase")),Per=Num(D,TEXT("magicPerEnhance"));
-    if(Base<=0.&&Per<=0.)return 0.;
-    return FMath::FloorToDouble(Base+Per*FMath::Clamp(ColdSteelInventory::Number(I,TEXT("enhanceLevel")),0.,double(ArmorMax)));
+    return ColdSteelShield::MagicDefense(I,MaxLevel(I));
 }
 FString UColdSteelEnhancementSystem::Affix(const FColdSteelItem& I,const TCHAR* Slot)const{return Str(Obj(Obj(Read(I.Data),TEXT("_enchantData")),Slot),TEXT("name"));}
 int64 UColdSteelEnhancementSystem::BackpackScrollCount(const FString& Definition)const

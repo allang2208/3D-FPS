@@ -36,6 +36,8 @@ namespace Fields
     inline constexpr FField CastSpeed{TEXT("cast_speed"),ColdSteelWeaponText::CastSpeed,TEXT("%"),EGroup::Casting};
     inline constexpr FField Defense{TEXT("defense"),TEXT("防御力"),TEXT(""),EGroup::Defense};
     inline constexpr FField MagicDefense{TEXT("magic_defense"),TEXT("魔法防御力"),TEXT(""),EGroup::Defense};
+    inline constexpr FField ShieldGuardStamina{TEXT("shield_guard_stamina"),ColdSteelWeaponText::ShieldGuardStamina,TEXT("%"),EGroup::Defense};
+    inline constexpr FField ShieldParryWindow{TEXT("shield_parry_window"),ColdSteelWeaponText::ShieldParryWindow,TEXT("%"),EGroup::Defense};
     inline constexpr FField BasePhysical{TEXT("base_physical_damage"),ColdSteelWeaponText::BasePhysical,TEXT(""),EGroup::Ballistics};
     inline constexpr FField AddedPhysical{TEXT("added_physical_damage"),ColdSteelWeaponText::AddedPhysical,TEXT(""),EGroup::Ballistics};
     inline constexpr FField AddedMagic{TEXT("added_magic_damage"),ColdSteelWeaponText::AddedMagic,TEXT(""),EGroup::Ballistics};
@@ -63,6 +65,8 @@ namespace Fields
     inline constexpr FField EnhancedAttackFormula{TEXT("formula_attack_enhanced"),TEXT("强化后攻击力公式 · L=强化等级"),TEXT(""),EGroup::Formula,TEXT("强化后攻击力")};
     inline constexpr FField MagicAttackFormula{TEXT("formula_magic"),ColdSteelWeaponText::MagicAttackFormula,TEXT(""),EGroup::Formula,TEXT("基础魔攻")};
     inline constexpr FField EnhancedMagicFormula{TEXT("formula_magic_enhanced"),ColdSteelWeaponText::EnhancedMagicAttackFormula,TEXT(""),EGroup::Formula,TEXT("强化后魔攻")};
+    inline constexpr FField PhysicalDefenseFormula{TEXT("formula_defense"),ColdSteelWeaponText::PhysicalDefenseFormula,TEXT(""),EGroup::Formula,TEXT("物理防御公式")};
+    inline constexpr FField MagicDefenseFormula{TEXT("formula_magic_defense"),ColdSteelWeaponText::MagicDefenseFormula,TEXT(""),EGroup::Formula,TEXT("魔法防御公式")};
     inline constexpr FField Damage{TEXT("damage"),ColdSteelWeaponText::TotalDamage,TEXT(""),EGroup::Other};
     inline constexpr FField AttackInterval{TEXT("attack_interval"),ColdSteelWeaponText::AttackInterval,TEXT(" ms"),EGroup::Other};
     inline constexpr FField BurstInterval{TEXT("burst_interval"),TEXT("组内射击间隔"),TEXT(" ms"),EGroup::Other};

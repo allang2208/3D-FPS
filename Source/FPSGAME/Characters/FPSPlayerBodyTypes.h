@@ -183,6 +183,9 @@ struct FFPSBodyState
     UPROPERTY() bool bBeiweiMartial=false;
     UPROPERTY() bool bChixiaoHeavyTrail=false;
     UPROPERTY() bool bZhufengWhirlwindTrail=false;
+    // Offhand shield 3P pose state (0=Carry, 1=Equip, 2=Yield, 3=Guard, 4=GuardHit, 5=GuardBreak).
+    UPROPERTY() uint8 ShieldPose=0;
+    UPROPERTY() float ShieldPoseProgress=0.f;
 };
 
 USTRUCT()

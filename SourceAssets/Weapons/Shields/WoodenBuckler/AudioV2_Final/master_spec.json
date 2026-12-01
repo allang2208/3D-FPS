@@ -1,0 +1,215 @@
+{
+  "manifest_out": "master_manifest.json",
+  "items": [
+    {
+      "name": "S_Shield_ParryTrigger_01",
+      "preset": "sfx_spatial",
+      "input": "SelectedRaw/S_Shield_ParryTrigger_01_raw.wav",
+      "output": "FinalMasters/S_Shield_ParryTrigger_01.wav",
+      "dsp": {
+        "highpass_hz": 30.0,
+        "target_rms_dbfs": -12.0,
+        "peak_ceiling_dbfs": -1.3,
+        "trim_threshold_db": -48.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 20.0
+      }
+    },
+    {
+      "name": "S_Shield_ParryTrigger_02",
+      "preset": "sfx_spatial",
+      "input": "SelectedRaw/S_Shield_ParryTrigger_02_raw.wav",
+      "output": "FinalMasters/S_Shield_ParryTrigger_02.wav",
+      "dsp": {
+        "highpass_hz": 28.0,
+        "target_rms_dbfs": -11.5,
+        "peak_ceiling_dbfs": -1.3,
+        "trim_threshold_db": -48.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 20.0
+      }
+    },
+    {
+      "name": "S_Shield_ParryTrigger_03",
+      "preset": "sfx_spatial",
+      "input": "SelectedRaw/S_Shield_ParryTrigger_03_raw.wav",
+      "output": "FinalMasters/S_Shield_ParryTrigger_03.wav",
+      "dsp": {
+        "highpass_hz": 30.0,
+        "target_rms_dbfs": -11.8,
+        "peak_ceiling_dbfs": -1.3,
+        "trim_threshold_db": -48.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 20.0
+      }
+    },
+    {
+      "name": "S_Shield_Brace_01",
+      "preset": "sfx_spatial",
+      "input": "SelectedRaw/S_Shield_Brace_01_raw.wav",
+      "output": "FinalMasters/S_Shield_Brace_01.wav",
+      "dsp": {
+        "highpass_hz": 35.0,
+        "target_rms_dbfs": -15.0,
+        "peak_ceiling_dbfs": -1.5,
+        "trim_threshold_db": -48.0,
+        "pre_pad_ms": 2.0,
+        "post_pad_ms": 25.0
+      }
+    },
+    {
+      "name": "S_Shield_GuardBreak_01",
+      "preset": "sfx_spatial",
+      "input": "SelectedRaw/S_Shield_GuardBreak_01_raw.wav",
+      "output": "FinalMasters/S_Shield_GuardBreak_01.wav",
+      "dsp": {
+        "highpass_hz": 32.0,
+        "target_rms_dbfs": -13.0,
+        "peak_ceiling_dbfs": -1.3,
+        "trim_threshold_db": -46.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 25.0
+      }
+    },
+    {
+      "name": "S_Shield_GuardBreak_02",
+      "preset": "sfx_spatial",
+      "input": "SelectedRaw/S_Shield_GuardBreak_02_raw.wav",
+      "output": "FinalMasters/S_Shield_GuardBreak_02.wav",
+      "dsp": {
+        "highpass_hz": 32.0,
+        "target_rms_dbfs": -13.0,
+        "peak_ceiling_dbfs": -1.3,
+        "trim_threshold_db": -46.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 25.0
+      }
+    },
+    {
+      "name": "S_Shield_Whoosh_01",
+      "preset": "sfx_spatial",
+      "input": "SelectedRaw/S_Shield_Whoosh_01_raw.wav",
+      "output": "FinalMasters/S_Shield_Whoosh_01.wav",
+      "dsp": {
+        "highpass_hz": 38.0,
+        "target_rms_dbfs": -13.5,
+        "peak_ceiling_dbfs": -1.5,
+        "trim_threshold_db": -48.0,
+        "pre_pad_ms": 2.0,
+        "post_pad_ms": 20.0
+      }
+    },
+    {
+      "name": "S_Shield_BashHit_01",
+      "preset": "sfx_spatial",
+      "input": "SelectedRaw/S_Shield_BashHit_01_raw.wav",
+      "output": "FinalMasters/S_Shield_BashHit_01.wav",
+      "dsp": {
+        "highpass_hz": 30.0,
+        "target_rms_dbfs": -11.5,
+        "peak_ceiling_dbfs": -1.3,
+        "trim_threshold_db": -48.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 25.0
+      }
+    },
+    {
+      "name": "S_Shield_ChargeLaunch_01",
+      "preset": "sfx_spatial",
+      "input": "SelectedRaw/S_Shield_ChargeLaunch_01_raw.wav",
+      "output": "FinalMasters/S_Shield_ChargeLaunch_01.wav",
+      "dsp": {
+        "highpass_hz": 32.0,
+        "target_rms_dbfs": -13.5,
+        "peak_ceiling_dbfs": -1.5,
+        "trim_threshold_db": -46.0,
+        "pre_pad_ms": 2.0,
+        "post_pad_ms": 25.0
+      }
+    },
+    {
+      "name": "S_Shield_ChargeBrake_01",
+      "preset": "sfx_spatial",
+      "input": "SelectedRaw/S_Shield_ChargeBrake_01_raw.wav",
+      "output": "FinalMasters/S_Shield_ChargeBrake_01.wav",
+      "dsp": {
+        "highpass_hz": 40.0,
+        "target_rms_dbfs": -14.5,
+        "peak_ceiling_dbfs": -1.5,
+        "trim_threshold_db": -46.0,
+        "pre_pad_ms": 2.0,
+        "post_pad_ms": 25.0
+      }
+    },
+    {
+      "name": "S_Shield_ChargeBrake_02",
+      "preset": "sfx_spatial",
+      "input": "SelectedRaw/S_Shield_ChargeBrake_02_raw.wav",
+      "output": "FinalMasters/S_Shield_ChargeBrake_02.wav",
+      "dsp": {
+        "highpass_hz": 40.0,
+        "target_rms_dbfs": -14.5,
+        "peak_ceiling_dbfs": -1.5,
+        "trim_threshold_db": -46.0,
+        "pre_pad_ms": 2.0,
+        "post_pad_ms": 25.0
+      }
+    },
+    {
+      "name": "S_Shield_ChargeImpact_01",
+      "preset": "sfx_spatial",
+      "input": "SelectedRaw/S_Shield_ChargeImpact_01_raw.wav",
+      "output": "FinalMasters/S_Shield_ChargeImpact_01.wav",
+      "dsp": {
+        "highpass_hz": 28.0,
+        "target_rms_dbfs": -12.0,
+        "peak_ceiling_dbfs": -1.3,
+        "trim_threshold_db": -46.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 25.0
+      }
+    },
+    {
+      "name": "S_Shield_ChargeImpact_02",
+      "preset": "sfx_spatial",
+      "input": "SelectedRaw/S_Shield_ChargeImpact_02_raw.wav",
+      "output": "FinalMasters/S_Shield_ChargeImpact_02.wav",
+      "dsp": {
+        "highpass_hz": 28.0,
+        "target_rms_dbfs": -11.8,
+        "peak_ceiling_dbfs": -1.3,
+        "trim_threshold_db": -48.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 30.0
+      }
+    },
+    {
+      "name": "S_Shield_WallBossStop_01",
+      "preset": "sfx_spatial",
+      "input": "SelectedRaw/S_Shield_WallBossStop_01_raw.wav",
+      "output": "FinalMasters/S_Shield_WallBossStop_01.wav",
+      "dsp": {
+        "highpass_hz": 28.0,
+        "target_rms_dbfs": -12.0,
+        "peak_ceiling_dbfs": -1.3,
+        "trim_threshold_db": -48.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 30.0
+      }
+    },
+    {
+      "name": "S_Shield_Shockwave_01",
+      "preset": "sfx_spatial",
+      "input": "SelectedRaw/S_Shield_Shockwave_01_raw.wav",
+      "output": "FinalMasters/S_Shield_Shockwave_01.wav",
+      "dsp": {
+        "highpass_hz": 28.0,
+        "target_rms_dbfs": -12.0,
+        "peak_ceiling_dbfs": -1.3,
+        "trim_threshold_db": -48.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 30.0
+      }
+    }
+  ]
+}

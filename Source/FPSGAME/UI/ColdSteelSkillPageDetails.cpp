@@ -67,6 +67,50 @@ FString UColdSteelSkillPage::EffectValue(int32 Index,bool bNext) const
         default:{const int32 Need=ColdSteelSkills::ExperienceRequired(Definition(SelectedSkill),L);return Need?FString::Printf(TEXT("%d XP"),Need):TEXT("MAX");}
         }
     }
+    if(SelectedSkill==TEXT("shieldSlam"))
+    {
+        const int32 L=Progress(SelectedSkill).Level+(bNext?1:0);const auto C=Model->ShieldSlamStats(L);
+        switch(Index)
+        {
+        case 0:return FString::Printf(TEXT("%.0f"),C.Damage);
+        case 1:return FString::Printf(TEXT("%.1f m / %.0f°"),C.RangeCM/100.f,C.FanHalfAngleDegrees*2.f);
+        case 2:return FString::Printf(TEXT("%.1f m"),C.KnockbackCM/100.f);
+        case 3:return FString::Printf(TEXT("%.0f"),C.ToughnessDamage);
+        case 4:return FString::Printf(TEXT("%.1f s"),C.CooldownSeconds);
+        case 5:return FString::Printf(TEXT("%.1f"),C.StaminaCost);
+        default:{const int32 Need=ColdSteelSkills::ExperienceRequired(Definition(SelectedSkill),L);return Need?FString::Printf(TEXT("%d XP"),Need):TEXT("MAX");}
+        }
+    }
+    if(SelectedSkill==TEXT("shieldCharge"))
+    {
+        const int32 L=Progress(SelectedSkill).Level+(bNext?1:0);const auto C=Model->ShieldChargeStats(L);
+        switch(Index)
+        {
+        case 0:return FString::Printf(TEXT("%.0f"),C.Damage);
+        case 1:return FString::Printf(TEXT("%.1f m"),C.ChargeDistanceCM/100.f);
+        case 2:return C.FrontalDamageReduction>=0.999f
+            ?TEXT("100%（免疫）")
+            :FString::Printf(TEXT("%.0f%%"),C.FrontalDamageReduction*100.f);
+        case 3:return FString::Printf(TEXT("%.1f s / %.1f m"),C.StunSeconds,C.KnockbackCM/100.f);
+        case 4:return FString::Printf(TEXT("%.0f"),C.ToughnessDamage);
+        case 5:return FString::Printf(TEXT("%.1f s"),C.CooldownSeconds);
+        case 6:return FString::Printf(TEXT("%.1f"),C.StaminaCost);
+        default:{const int32 Need=ColdSteelSkills::ExperienceRequired(Definition(SelectedSkill),L);return Need?FString::Printf(TEXT("%d XP"),Need):TEXT("MAX");}
+        }
+    }
+    if(SelectedSkill==TEXT("shieldMastery"))
+    {
+        const int32 L=Progress(SelectedSkill).Level+(bNext?1:0);
+        const auto E=Model->MasteryEffect(SelectedSkill,L);
+        switch(Index)
+        {
+        case 0:return FString::Printf(TEXT("+%.1f%%"),E.DamagePercent*100.f);
+        case 1:return FString::Printf(TEXT("+%.1f%%"),E.DamagePercent*100.f);
+        case 2:return FString::Printf(TEXT("−%.0f%%"),E.CooldownReduction*100.f);
+        case 3:return FString::Printf(TEXT("+%.0f%%"),E.CooldownReduction*100.f);
+        default:{const int32 Need=ColdSteelSkills::ExperienceRequired(Definition(SelectedSkill),L);return Need?FString::Printf(TEXT("%d XP"),Need):TEXT("MAX");}
+        }
+    }
     if(SelectedSkill==TEXT("illuminationArrow"))
     {
         const int32 L=Progress(SelectedSkill).Level+(bNext?1:0);const auto C=Model->IlluminationArrowStats(L);
@@ -516,6 +560,36 @@ TSharedRef<SWidget> UColdSteelSkillPage::TrainingCard()
         Content->AddSlot().AutoHeight().Padding(0,12/Scale,0,0)[Note(FString::Printf(
             TEXT("奖励叠加，多杀额外奖励每次限一次。升级需当前等级 × %d XP，最高 %d 级。"),D.ExperiencePerLevel,D.MaxLevel),12,ColdSteelUI::TextTertiary,PageWidth-76)];
         Content->AddSlot().AutoHeight().Padding(0,8/Scale,0,0)[Note(SelectedSkill==TEXT("leapStrike")?TEXT("按整次跃击结算，空砸或起手后中断仍获释放经验，选点与释放失败不计；只计落地重砸直接击杀的有效敌人。"):SelectedSkill==TEXT("shadowStepSlash")?TEXT("按整次瞬步掠影斩（含二段追斩）统一结算，空挥可获释放经验；只计技能直接击杀的存活敌人，召唤物与无修炼目标不计。"):TEXT("按整次连斩结算，空挥可获释放经验；只计技能直接击杀的存活敌人，召唤物与无修炼目标不计。"),12,ColdSteelUI::TextTertiary,PageWidth-76)];
+    }
+    else if(SelectedSkill==TEXT("shieldSlam"))
+    {
+        AddReward(TEXT("释放盾牌猛击"),D.UseExperience);
+        AddReward(TEXT("扇形命中敌方单位"),D.HitExperience);
+        AddReward(TEXT("同次扇形命中至少两个目标"),D.MultiHitExperience);
+        AddReward(TEXT("直接击杀敌方单位"),D.KillExperience);
+        AddReward(TEXT("同次直接击杀至少两个目标"),D.ShieldSlam.MultiKillExperience);
+        Content->AddSlot().AutoHeight().Padding(0,12/Scale,0,0)[Note(FString::Printf(
+            TEXT("整次横扫结算，命中与击杀奖励叠加（多目标与多杀档每次各计一次），并同步修炼盾牌精通；升级需当前等级 × %d XP，最高 %d 级。"),D.ExperiencePerLevel,D.MaxLevel),12,ColdSteelUI::TextTertiary,PageWidth-76)];
+    }
+    else if(SelectedSkill==TEXT("shieldCharge"))
+    {
+        AddReward(TEXT("发动盾牌冲撞"),D.UseExperience);
+        AddReward(TEXT("冲撞命中敌方单位"),D.HitExperience);
+        AddReward(TEXT("同次冲撞命中至少两个目标"),D.MultiHitExperience);
+        AddReward(TEXT("直接击杀敌方单位"),D.KillExperience);
+        AddReward(TEXT("同次直接击杀至少两个目标"),D.ShieldCharge.MultiKillExperience);
+        Content->AddSlot().AutoHeight().Padding(0,12/Scale,0,0)[Note(FString::Printf(
+            TEXT("整次破阵突进结算，每个途经敌方目标独立结算一次，命中与击杀奖励叠加并同步修炼盾牌精通；升级需当前等级 × %d XP，最高 %d 级。"),D.ExperiencePerLevel,D.MaxLevel),12,ColdSteelUI::TextTertiary,PageWidth-76)];
+    }
+    else if(SelectedSkill==TEXT("shieldMastery"))
+    {
+        AddReward(TEXT("盾牌格挡敌方攻击"),3);
+        AddReward(TEXT("盾牌完美招架"),8);
+        AddReward(TEXT("盾击／盾牌猛击命中"),D.HitExperience);
+        AddReward(TEXT("单次多目标盾击命中"),D.MultiHitExperience);
+        AddReward(TEXT("盾击／盾牌猛击击杀"),D.KillExperience);
+        Content->AddSlot().AutoHeight().Padding(0,12/Scale,0,0)[Note(FString::Printf(
+            TEXT("使用副手盾牌格挡、完美招架或发动快速近战盾击、盾牌猛击命中与击杀敌方单位均可积累经验。升下一级需当前等级 × %d XP，最高 %d 级。"),D.ExperiencePerLevel,D.MaxLevel),12,ColdSteelUI::TextTertiary,PageWidth-76)];
     }
     else if(SelectedSkill==TEXT("illuminationArrow"))
     {

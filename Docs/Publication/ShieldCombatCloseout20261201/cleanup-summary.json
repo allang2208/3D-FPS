@@ -1,0 +1,80 @@
+{
+  "batch": "ShieldCombatCloseout20261201",
+  "archived_at": "2026-12-01 23:36:38",
+  "runtime_tested": false,
+  "editor_build_verified": {
+    "target": "FPSGAMEEditor Win64 Development",
+    "actions": "181/181",
+    "exit_code": 0,
+    "dll_timestamp": "2026-12-01 23:29:37",
+    "dll_bytes": 63485440,
+    "stale_sources": 0,
+    "missing_symbols": 0,
+    "local_log": "D:/FPS3D/FPSGAME/Saved/BuildEditor/shield-audio-mp-perf-20261201.log"
+  },
+  "total_files_archived": 626,
+  "total_bytes_archived": 514175978,
+  "total_mb_archived": 490.36,
+  "sha256_verify_errors": 0,
+  "waves": [
+    {
+      "wave": "WoodenBucklerAudioV2_20261201",
+      "d_trash_dir": "D:/FPS3D/FPSGAME/trash/WoodenBucklerAudioV2_20261201",
+      "full_manifest_local": "F:/FPSGAMEData/ArtProduction/WoodenBucklerAudioV2_20261201/cleanup-manifest.json",
+      "files": 409,
+      "bytes": 425319408,
+      "mb": 405.62,
+      "sha256_verify_errors": 0
+    },
+    {
+      "wave": "WoodenBucklerAudioV2_20261201_R7Shockwave",
+      "d_trash_dir": "D:/FPS3D/FPSGAME/trash/WoodenBucklerAudioV2_20261201",
+      "full_manifest_local": "F:/FPSGAMEData/ArtProduction/WoodenBucklerAudioV2_20261201/cleanup-manifest-r7.json",
+      "files": 4,
+      "bytes": 417776,
+      "mb": 0.40,
+      "sha256_verify_errors": 0
+    },
+    {
+      "wave": "ShieldCombatCloseout20261201",
+      "d_trash_dir": "D:/FPS3D/FPSGAME/trash/ShieldCombatCloseout20261201",
+      "f_trash_dir": "F:/FPSGAMEData/trash/ShieldCombatCloseout20261201",
+      "full_manifest_local": "F:/FPSGAMEData/ArtProduction/StorageLayout/ShieldCombatCloseout20261201/cleanup-manifest.json",
+      "files": 213,
+      "bytes": 88438794,
+      "mb": 84.34,
+      "by_drive": {
+        "D:": { "files": 88, "bytes": 17516069, "mb": 16.70 },
+        "F:": { "files": 125, "bytes": 70922725, "mb": 67.64 }
+      },
+      "categories": {
+        "art_reviews_wooden_buckler": 100,
+        "art_reviews_kukri_guard": 15,
+        "art_reviews_chain_slash_r2": 6,
+        "art_reviews_m24_bipod": 4,
+        "work_chain_slash_r2": 29,
+        "saved_shield_review_json": 23,
+        "pycache_bytecode": 11,
+        "unused_cc0_audio_scout": 10,
+        "work_wooden_buckler_temp": 8,
+        "wooden_buckler_work_and_blend1": 5,
+        "kukri_guard_work": 1,
+        "other_temp": 1
+      },
+      "sha256_verify_errors": 0
+    }
+  ],
+  "dual_archive_audio_v2": {
+    "f_dir": "F:/FPSGAMEData/ArtProduction/WoodenBucklerAudioV2_20261201",
+    "y_dir": "Y:/备份/20261201/WoodenBucklerAudioV2_20261201",
+    "files": 66,
+    "fy_mismatches": 0
+  },
+  "distilled_skills": [
+    "skills/ue5-audio-workflow/references/melee-shield-combat-audio.md",
+    "skills/ue5-audio-workflow/SKILL.md",
+    "skills/_shared/ue5-audio-workflow/SKILL.md",
+    "skills/ue5-weapon-workflow/references/offhand-shield-and-universal-guard.md",
+    "skills/ue5-weapon-workflow/SKILL.md"
+  ]
+}

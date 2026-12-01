@@ -7,6 +7,7 @@
 #include "SpellbookBookOrientation.h"
 #include "../../Skills/FPSQuickCombatComponent.h"
 #include "../Staff/StaffWeaponComponent.h"
+#include "../Shield/OffhandShieldComponent.h"
 #include "../Staff/StaffCatalog.h"
 #include "../../FPSGAMECharacter.h"
 #include "../../FPSGAMEPlayerController.h"
@@ -192,8 +193,20 @@ void USpellbookArmsMeshComponent::FinalizeBoneTransform()
         if(Spellbook&&Spellbook->IsMainHandEquipped())
         {
             const FTransform FromMesh=ToMesh.Inverse();
+            FVector BashOffset=FVector::ZeroVector,BashPivot=FVector::ZeroVector;
+            FQuat BashTurn=FQuat::Identity;
+            const auto* Shield=UOffhandShieldComponent::Find(GetOwner());
+            const bool bBashClear=Shield&&Shield->GetSpellbookBashClearance(BashOffset,BashTurn,BashPivot);
             for(const auto& Pair:MirrorBones)
-                Pose[Pair.Right]=SpellbookHandMirror::CameraBone(Pose[Pair.Left]*FromMesh,Pair)*ToMesh;
+            {
+                FTransform CamBone=SpellbookHandMirror::CameraBone(Pose[Pair.Left]*FromMesh,Pair);
+                if(bBashClear)
+                {
+                    CamBone.SetLocation(BashPivot+BashTurn.RotateVector(CamBone.GetLocation()-BashPivot)+BashOffset);
+                    CamBone.SetRotation((BashTurn*CamBone.GetRotation()).GetNormalized());
+                }
+                Pose[Pair.Right]=CamBone*ToMesh;
+            }
             for(const auto& Pair:MirrorBones)Pose[Pair.Left]=Hidden;
         }
         else for(const int32 I:RightBones)Pose[I]=Hidden;

@@ -3,6 +3,7 @@
 #include "KukriDecisiveComponent.h"
 #include "OffhandKukriAuthoredPose.h"
 #include "OffhandKukriAuthoredStrike.h"
+#include "OffhandQuickTransition.h"
 #include "OffhandKukriAuthoredUppercut.h"
 #include "OffhandShadowStepMotion.h"
 #include "OffhandAxeQuickMotion.h"
@@ -133,20 +134,27 @@ bool UOffhandKukriComponent::BeginQuickCombat()
     QuickEndTime=Length+(SwitchStaffRig?StaffOffhandQuickMotion::Return:0.f);
     QuickTotalDuration=Total;
     if(auto* Pendant=P->FindComponentByClass<UKukriDecisiveComponent>())Pendant->BeginLocal(QuickShot,true);
-    // The accepted strike owns the hands immediately, including the first frame
-    // after reload, consumable stow or draw recovery. Discard the interrupted
-    // stance-entry and native reload-arm transitions before sampling either rig.
+    // Capture the live pistol framing and arm weights before clearing interrupted states so
+    // entry from ADS, sprint, draw or stow glides into the strike with zero 1-frame snap.
+    QuickEntryFramingWeight=bHasAppliedPistolFraming?LastAppliedPistolFramingWeight:PistolFramingWeight();
+    QuickEntryAimWeight=AimWeight;
+    QuickEntryRightWeight=RightWeight;
+    QuickAxeEntryRelOffset=AxeArms?AxeArms->GetRelativeLocation():FVector::ZeroVector;
+    bQuickReturning=false;QuickReturnAge=-1.f;
     EntryAge=-1.f;bWasPresenting=true;NativeReloadEnteredAt=-1.;
-    if(Hatchet){DrawTime=-1.f;PendingDraw=EDrawEntry::None;}
-    RightWeight=1.f;AimWeight=0.f;bHold=false;
+    DrawTime=-1.f;PendingDraw=EDrawEntry::None;
+    bHold=false;
     if(!StaffPair&&Arms)
-        QuickNativePistolHand=OffhandKukriPose::HipFraming.InverseTransformPosition(Arms->RightHandInCamera);
-    QuickElapsed=SwitchStaffRig?-StaffOffhandQuickMotion::Entry:0.f;
-    if(Hatchet&&!StaffPair)
     {
-        AxeArms->CaptureLeftEntry(OffhandAxeQuickMotion::Entry,-OffhandAxeQuickMotion::EntryLead/OffhandAxeQuickMotion::Entry);
-        AxeArms->SetRelativeLocation(FVector::ZeroVector);
-        AxeIdleAge=0.f;
+        const FTransform EntryApplied=bHasAppliedPistolFraming?LastAppliedPistolFraming:OffhandKukriPose::HipFraming;
+        QuickNativePistolHand=EntryApplied.InverseTransformPosition(Arms->RightHandInCamera);
+        if(!Hatchet)Arms->BeginPoseBlend(OffhandQuickTransition::PistolKukriEntryBlend);
+    }
+    QuickElapsed=SwitchStaffRig?-StaffOffhandQuickMotion::Entry:0.f;
+    if(Hatchet&&!StaffPair&&AxeArms)
+    {
+        // Begin blending on frame 1 (no negative-phase freeze) from the live crossed-carry pose.
+        AxeArms->CaptureLeftEntry(OffhandAxeQuickMotion::Entry);
     }
     if(StaffPair)StaffPair->BeginActionPresentation(false,Hatchet);
     QuickHitStop=0.f;QuickImpactAge=-1.f;QuickStrikeAge=-1.f;QuickImpactKick=0.f;
@@ -253,7 +261,7 @@ void UOffhandKukriComponent::QuickContact()
     else
     {
         FVector Wrist,Shoulder,Pole;FQuat Hand;FTransform Framing;
-        OffhandKukriStrike::SamplePose(QuickElapsed,Wrist,Hand,Shoulder,Pole,Framing);
+        OffhandQuickTransition::SampleStrikePose(QuickElapsed,Wrist,Hand,Shoulder,Pole,Framing);
         const FTransform HandFrame(Hand,Framing.TransformPosition(QuickNativePistolHand)+Wrist);
         BladeFrame=OffhandKukriPose::KukriInHand*HandFrame*Camera->GetComponentTransform();
     }
@@ -359,19 +367,32 @@ void UOffhandKukriComponent::SpawnContactFX(const FHitResult& Hit,bool bWorld) c
 
 void UOffhandKukriComponent::FinishQuickCombat()
 {
+    const bool Interrupted=QuickElapsed<QuickEndTime-UE_KINDA_SMALL_NUMBER;
     if(bStaffQuickCombat)
         if(auto* Pair=GetOwner()->FindComponentByClass<UStaffOffhandMeleeComponent>())
-            Pair->EndActionPresentation(QuickElapsed<QuickEndTime-UE_KINDA_SMALL_NUMBER);
-    if(bHatchetQuickCombat)
+            Pair->EndActionPresentation(Interrupted);
+    if(!bStaffQuickCombat)
     {
-        const bool Interrupted=QuickElapsed<QuickEndTime-UE_KINDA_SMALL_NUMBER;
-        if(!bStaffQuickCombat&&AxeArms)
+        if(bHatchetQuickCombat)
         {
-            if(Interrupted)AxeArms->CaptureLeftEntry(.12f);
-            else AxeArms->ClearEntry();
+            if(AxeArms)
+                AxeArms->CaptureLeftEntry(Interrupted?OffhandQuickTransition::PistolAxeCancelBlend:OffhandQuickTransition::PistolAxeExitBlend);
+            if(Interrupted)StopUpperRift();
         }
-        if(Interrupted)StopUpperRift();
+        else if(Arms)
+        {
+            Arms->BeginPoseBlend(Interrupted?OffhandQuickTransition::PistolKukriCancelBlend:OffhandQuickTransition::PistolKukriExitBlend);
+        }
+        if(Interrupted||QuickEntryFramingWeight<1.f-UE_KINDA_SMALL_NUMBER)
+        {
+            const float Length=FMath::Max(GetQuickCombatLength(),1e-4f);
+            QuickReturnAppliedFraming=bHasAppliedPistolFraming?LastAppliedPistolFraming:
+                OffhandQuickClearance::PistolFrame(OffhandKukriPose::HipFraming,FMath::Clamp(QuickElapsed/Length,0.f,1.f),bHatchetQuickCombat);
+            QuickReturnClearanceOffset=OffhandQuickClearance::Sample(FMath::Clamp(QuickElapsed/Length,0.f,1.f),bHatchetQuickCombat).Offset;
+            bQuickReturning=true;QuickReturnAge=0.f;
+        }
     }
+    else if(bHatchetQuickCombat&&Interrupted)StopUpperRift();
     bStaffQuickCombat=false;bHatchetQuickCombat=false;
     auto* Profile=Model.Get();
     if(Profile)
@@ -395,10 +416,10 @@ void UOffhandKukriComponent::CancelQuickCombat()
 bool UOffhandKukriComponent::GetStrikeFraming(FTransform& Out) const
 {
     FVector Wrist,Shoulder,Pole;FQuat Hand;
-    if(bQuickCombat)
+    if(bQuickCombat&&!bStaffQuickCombat)
     {
         Out=OffhandQuickClearance::PistolFrame(OffhandKukriPose::HipFraming,
-            QuickElapsed/GetQuickCombatLength(),bHatchetQuickCombat);
+            FMath::Clamp(QuickElapsed/FMath::Max(GetQuickCombatLength(),1e-4f),0.f,1.f),bHatchetQuickCombat);
         return true;
     }
     if(bUppercut)
@@ -413,6 +434,56 @@ bool UOffhandKukriComponent::GetStrikeFraming(FTransform& Out) const
         return true;
     }
     return false;
+}
+
+void UOffhandKukriComponent::EvaluatePistolFraming(float WeaponADSFactor,FTransform& OutFraming,float& OutWeight) const
+{
+    const float LiveCarryWeight=PistolFramingWeight()*(1.f-FMath::SmoothStep(0.f,OffhandKukriPose::CantUnwindAim,WeaponADSFactor));
+    auto ComposeApplied=[](const FTransform& Pose,float Weight)
+    {
+        return FTransform(FQuat::Slerp(FQuat::Identity,Pose.GetRotation(),Weight).GetNormalized(),Pose.GetLocation()*Weight);
+    };
+    if(bQuickCombat&&!bStaffQuickCombat)
+    {
+        const float EntryAlpha=OffhandQuickTransition::Quintic(FMath::Max(0.f,QuickElapsed)/OffhandQuickTransition::PistolFramingBlendIn);
+        OutWeight=FMath::Lerp(QuickEntryFramingWeight,1.f,EntryAlpha);
+        OutFraming=OffhandQuickClearance::PistolFrame(OffhandKukriPose::HipFraming,
+            FMath::Clamp(QuickElapsed/FMath::Max(GetQuickCombatLength(),1e-4f),0.f,1.f),bHatchetQuickCombat);
+        LastAppliedPistolFraming=ComposeApplied(OutFraming,OutWeight);
+        LastAppliedPistolFramingWeight=OutWeight;
+        bHasAppliedPistolFraming=true;
+        return;
+    }
+    FTransform Strike;
+    if(GetStrikeFraming(Strike))
+    {
+        OutFraming=Strike;
+        OutWeight=1.f;
+        LastAppliedPistolFraming=Strike;
+        LastAppliedPistolFramingWeight=1.f;
+        bHasAppliedPistolFraming=true;
+        return;
+    }
+    if(bQuickReturning&&QuickReturnAge>=0.f)
+    {
+        const float Alpha=OffhandQuickTransition::Quintic(QuickReturnAge/OffhandQuickTransition::PistolReturnBlend);
+        const FTransform TargetApplied=ComposeApplied(OffhandKukriPose::HipFraming,LiveCarryWeight);
+        FQuat FromQ=QuickReturnAppliedFraming.GetRotation().GetNormalized();
+        FQuat ToQ=TargetApplied.GetRotation().GetNormalized();
+        if((FromQ|ToQ)<0.f)ToQ=ToQ*-1.f;
+        OutFraming=FTransform(FQuat::Slerp(FromQ,ToQ,Alpha).GetNormalized(),
+            FMath::Lerp(QuickReturnAppliedFraming.GetLocation(),TargetApplied.GetLocation(),Alpha));
+        OutWeight=1.f;
+        LastAppliedPistolFraming=OutFraming;
+        LastAppliedPistolFramingWeight=FMath::Lerp(1.f,LiveCarryWeight,Alpha);
+        bHasAppliedPistolFraming=true;
+        return;
+    }
+    OutFraming=OffhandKukriPose::HipFraming;
+    OutWeight=LiveCarryWeight;
+    LastAppliedPistolFraming=ComposeApplied(OutFraming,OutWeight);
+    LastAppliedPistolFramingWeight=OutWeight;
+    bHasAppliedPistolFraming=true;
 }
 
 void UOffhandKukriComponent::GetCameraMotion(FVector& Location,FRotator& Rotation,float& FovDelta) const

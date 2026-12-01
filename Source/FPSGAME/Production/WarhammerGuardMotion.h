@@ -15,5 +15,5 @@ namespace WarhammerGuard
     inline constexpr const TCHAR* Sounds[]={
         TEXT("/Game/Audio/MeleeBlock20260927/S_MeleeBlock_01.S_MeleeBlock_01"),
         TEXT("/Game/Audio/MeleeBlock20260927/S_MeleeBlock_02.S_MeleeBlock_02"),
-        TEXT("/Game/Weapons/AzureRunesword20260913/S_RuneSword_Parry.S_RuneSword_Parry")};
+        TEXT("/Game/Audio/MeleeBlock20260927/S_SwordParry.S_SwordParry")};
 }

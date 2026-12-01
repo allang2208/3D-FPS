@@ -3,7 +3,7 @@
 #include "../FPSGAMECharacter.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "../UI/StatusEffectsComponent.h"
-#include "../Weapons/RuneSwordComponent.h"
+#include "../Weapons/MeleeGuardComponent.h"
 #include "PlayerKnockdownComponent.h"
 #include "InputCoreTypes.h"
 #include "GameFramework/PlayerController.h"
@@ -43,7 +43,7 @@ void UPlayerGuardBreakComponent::ApplyInputLock(float Seconds)
     auto* PC=Pawn?Cast<APlayerController>(Pawn->GetController()):nullptr;
     if(!PC||Seconds<=0.f)return;
     Pawn->SuspendWeaponForMenu();
-    if(Pawn->IsLocallyControlled())if(auto* Sword=Pawn->FindComponentByClass<URuneSwordComponent>())Sword->PresentGuardBreak();
+    if(Pawn->IsLocallyControlled())if(auto* Guard=UMeleeGuardComponent::Find(Pawn))Guard->PresentGuardBreak();
     Pawn->StopJumping();Pawn->ConsumeMovementInputVector();Pawn->GetCharacterMovement()->StopMovementImmediately();
     if(!LockedController.IsValid())
     {
@@ -71,7 +71,7 @@ void UPlayerGuardBreakComponent::Release()
         }
     }
     LockedController.Reset();
-    if(ResumeGuard)if(auto* Sword=Pawn->FindComponentByClass<URuneSwordComponent>())Sword->BeginGuard();
+    if(ResumeGuard)if(auto* Guard=UMeleeGuardComponent::Find(Pawn))Guard->BeginGuard();
 }
 void UPlayerGuardBreakComponent::EndPlay(const EEndPlayReason::Type Reason)
 {

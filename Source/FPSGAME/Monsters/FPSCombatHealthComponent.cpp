@@ -228,6 +228,7 @@ void UFPSCombatHealthComponent::OnDamage(AActor* Actor, float Damage, const UDam
         if(auto* Status=Actor->FindComponentByClass<UCombatStatusFormula>())
         {
             Damage=Status->AbsorbHolyAegis(Damage);
+            if(Damage>0.f)Damage=Status->AbsorbShieldSlamAegis(Damage);
             if(Damage<=0.f){if(AcceptedDamageReceipt)*AcceptedDamageReceipt=0.f;return;}
         }
     if(!bSurvivalLoss&&Damage>0.f)

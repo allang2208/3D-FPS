@@ -1,0 +1,101 @@
+{
+  "pipeline": "AudioR7_ChargeShockwave",
+  "format": "48kHz 24-bit PCM Mono",
+  "entries": [
+    {
+      "name": "R7_ChargeShockwave_V1_InstantRef03Trim",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR7_ChargeShockwave\\Audition\\R7_ChargeShockwave_V1_InstantRef03Trim.wav",
+      "sources": [
+        "S_Warhammer_GroundImpact",
+        "S_DoorPushImpact",
+        "E_HeavySnap",
+        "S_Shield_Shockwave_01(trimmed_no_inhale)"
+      ],
+      "metrics": {
+        "dur": 0.72,
+        "cent_hz": 972,
+        "rms_db": -12.9,
+        "peak_win_s": 0.25,
+        "peak_win_db": -8.2,
+        "sub": 64.1,
+        "low": 17.3,
+        "mid": 15.3,
+        "hi": 3.1,
+        "gt4k": 0.0
+      }
+    },
+    {
+      "name": "R7_ChargeShockwave_V2_HeavyGroundQuake",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR7_ChargeShockwave\\Audition\\R7_ChargeShockwave_V2_HeavyGroundQuake.wav",
+      "sources": [
+        "S_M66_SlamImpact_V19",
+        "S_HeQue_JumpImpactV02",
+        "S_Warhammer_GroundImpact",
+        "S_DoorPushImpact",
+        "gate"
+      ],
+      "metrics": {
+        "dur": 0.74,
+        "cent_hz": 674,
+        "rms_db": -13.9,
+        "peak_win_s": 0.0,
+        "peak_win_db": -7.4,
+        "sub": 41.1,
+        "low": 36.5,
+        "mid": 21.5,
+        "hi": 0.8,
+        "gt4k": 0.0
+      }
+    },
+    {
+      "name": "R7_ChargeShockwave_V3_AirShockBurst",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR7_ChargeShockwave\\Audition\\R7_ChargeShockwave_V3_AirShockBurst.wav",
+      "sources": [
+        "S_DoorPushImpact",
+        "P3_ShockwaveSubBoom_03",
+        "S_Warhammer_GroundImpact",
+        "S_HeQue_PressureImpactV02",
+        "S_M08_AirRelease",
+        "P2_SupersonicAirTear_01"
+      ],
+      "metrics": {
+        "dur": 0.7,
+        "cent_hz": 950,
+        "rms_db": -14.0,
+        "peak_win_s": 0.05,
+        "peak_win_db": -8.4,
+        "sub": 70.1,
+        "low": 11.9,
+        "mid": 14.8,
+        "hi": 2.9,
+        "gt4k": 0.0
+      }
+    },
+    {
+      "name": "R7_ChargeShockwave_V4_GravelCrackWave",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR7_ChargeShockwave\\Audition\\R7_ChargeShockwave_V4_GravelCrackWave.wav",
+      "sources": [
+        "S_M66_SlamImpact_V19",
+        "S_Warhammer_GroundImpact",
+        "S_DoorPushImpact",
+        "S_HeQue_PressureImpactV02",
+        "S_Warhammer_Uppercut",
+        "Impact_Stone_0",
+        "Impact_Dirt_0",
+        "B4_TrebImpactDebris_01"
+      ],
+      "metrics": {
+        "dur": 0.74,
+        "cent_hz": 875,
+        "rms_db": -13.7,
+        "peak_win_s": 0.0,
+        "peak_win_db": -8.7,
+        "sub": 26.2,
+        "low": 46.2,
+        "mid": 25.2,
+        "hi": 2.4,
+        "gt4k": 0.0
+      }
+    }
+  ]
+}

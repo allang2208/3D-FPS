@@ -9,6 +9,7 @@
 #include "A762Attachments.h"
 #include "SVDAttachments.h"
 #include "PKMAttachments.h"
+#include "WeaponBipodDeploymentComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "PistolDualWieldComponent.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
@@ -194,6 +195,8 @@ void UTacticalDeviceComponent::ConfigureWorld(const FString& Variant,USkeletalMe
         AddTickPrerequisiteComponent(WorldBody);
         if(auto* WorldMesh=WorldBody->GetBodyMesh())AddTickPrerequisiteComponent(WorldMesh);
     }
+    if(auto* Bipod=GetOwner()->FindComponentByClass<UWeaponBipodDeploymentComponent>())
+        AddTickPrerequisiteComponent(Bipod);
     AddTickPrerequisiteComponent(Rifle);
     InitializeEffects();
 }
@@ -210,6 +213,8 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
         AddTickPrerequisiteComponent(WorldBody);
         if(auto* WorldMesh=WorldBody->GetBodyMesh())AddTickPrerequisiteComponent(WorldMesh);
     }
+    if(auto* Bipod=GetOwner()->FindComponentByClass<UWeaponBipodDeploymentComponent>())
+        AddTickPrerequisiteComponent(Bipod);
     if(Body)Body->SetVisibility(false);
     const bool Active=Enabled&&Rifle&&Rifle->GetSkeletalMeshAsset()&&(Variant==TEXT("laser")||Variant==TEXT("flashlight"));
     SetComponentTickEnabled(Active);
@@ -334,7 +339,7 @@ void UTacticalDeviceComponent::TickComponent(float Delta,ELevelTick Type,FActorC
     // Preview and dropped-weapon rigs keep geometry, never illuminate the live world.
     if(!C||C->IsHidden()||!Host||!Host->IsVisible()||Host->bHiddenInGame||!Body||!Body->IsVisible()||Body->bHiddenInGame||!Body->GetStaticMesh()){HideEffects();return;}
     if(!bWorldPresentation&&(!C->GetController()||!C->FirstPersonCamera||!C->IsLocallyControlled()||(!C->HasInventoryWeapon()&&!C->HasOffhandPistol())||C->IsTraversing())){HideEffects();return;}
-    if(!bWorldPresentation)if(auto* G=C->GetGameInstance()->GetSubsystem<UGunsmithSystem>();G&&G->IsOpen()){HideEffects();return;}
+    if(!bWorldPresentation)if(auto* GI=C->GetGameInstance())if(auto* G=GI->GetSubsystem<UGunsmithSystem>();G&&G->IsOpen()){HideEffects();return;}
     USkeletalMeshComponent* VisibleHost=Host;
     UStaticMeshComponent* VisibleDevice=Body;
     const auto* WorldBody=C->FindComponentByClass<UFPSPlayerBodyComponent>();
@@ -414,7 +419,6 @@ void UTacticalDeviceComponent::TickComponent(float Delta,ELevelTick Type,FActorC
     FFPSBodyLaserSample WorldSample;
     if(bWorldPresentation&&(!WorldBody||!WorldBody->ResolveLaserSample(WorldRigIndex,WorldPartIndex,WorldSchema,WorldSample)))
     {HideEffects();return;}
-    const bool ContinuousPistolAim=!C->HasOffhandPistol()&&C->IsPistolWeapon();
     bool Ready=!bFollowM24Action&&!bWorldPresentation&&!C->IsSprinting()&&!C->IsDodging()
         &&!C->IsDoorPushActive()&&C->NearWallAlpha<.01f;
     if(Ready&&C->HasOffhandPistol())
@@ -435,16 +439,16 @@ void UTacticalDeviceComponent::TickComponent(float Delta,ELevelTick Type,FActorC
     }
     else if(Ready)
     {
-        const bool HipReady=!C->IsAiming()&&C->WeaponADSFactor<.001f;
-        const bool ADSReady=C->WeaponADSFactor>=ADSSettleThreshold;
-        // A single pistol is still ready while being raised/lowered. Releasing
-        // zero here made its beam sweep to the barrel and then back to the sight.
-        // Retain the rifles' deliberately delayed ADS convergence.
+        // Keep single weapons continuously zeroed across Hip<->ADS transitions
+        // (matching pistols), so slow-ADS weapons like PKM never whip onto the
+        // hip-offset optic or swing to the un-zeroed barrel mid-raise.
+        // Hand-deployed bipod unfolding/folding (M24/M249) temporarily releases
+        // zero so the beam follows the physical barrel while the left hand moves.
         // M870 pumping blocks another shot, but its established ADS gate keeps
-        // aiming active. The laser must use that same gate throughout the pump.
+        // aiming active. The laser uses that same gate throughout the pump.
+        const bool bHandDeployingBipod=C->BipodDeployment&&C->BipodDeployment->IsHandDeploying();
         Ready=C->GetWeaponState()==EAKMWeaponState::Idle&&!C->IsWeaponBusyForAim()
-            &&FMath::SmoothStep(0.f,1.f,C->SprintPoseFactor)<.01f
-            &&(ContinuousPistolAim||HipReady||ADSReady);
+            &&!bHandDeployingBipod&&FMath::SmoothStep(0.f,1.f,C->SprintPoseFactor)<.01f;
     }
     if(bFollowM24Action)ResetLaserAim();
     else LaserAimBlend=LaserConvergeSeconds>KINDA_SMALL_NUMBER
@@ -452,33 +456,21 @@ void UTacticalDeviceComponent::TickComponent(float Delta,ELevelTick Type,FActorC
         :(Ready?1.f:0.f);
     if(LaserAimBlend>0.f&&TacticalDeviceVariants::IsLaser(Kind))
     {
-        FVector Sight;
-        if(ContinuousPistolAim)
-        {
-            const FVector Forward=C->FirstPersonCamera->GetForwardVector();
-            FVector ADSSight=Forward;
-            if(C->bHolographicOptic)
-                ADSSight=(C->HolographicAimPoint()-Eye).GetSafeNormal();
-            else if(Host->DoesSocketExist(TEXT("WPN_FrontSight")))
-                ADSSight=(Host->GetSocketLocation(TEXT("WPN_FrontSight"))-Eye).GetSafeNormal();
-            // Keep the hip centre during the initial lift, then smoothly pick up
-            // the actual sight as it arrives. The pose clock works in both
-            // directions, including reversing ADS midway; input state does not.
-            // At full ADS, retain the same sight/recoil direction as the shot.
-            const float SightWeight=FMath::SmoothStep(.65f,1.f,C->WeaponADSFactor)
-                *(1.f-C->GetScopePresentationAlpha());
-            Sight=FMath::Lerp(Forward,ADSSight,SightWeight).GetSafeNormal();
-        }
-        else Sight=C->ComputeWeaponAimDirection();
+        const FVector Sight=C->ComputeLaserAimDirection();
         FVector Target=Eye+Sight*Range;
         if(GetWorld()->LineTraceSingleByChannel(Hit,Eye,Target,ECC_Visibility,Params))Target=Hit.ImpactPoint;
         const FVector ToTarget=Target-Origin;
-        // A close surface behind the emitter cannot be reached by bending the
-        // beam backwards. The physical emitter ray/occlusion below stays active.
-        if(FVector::DotProduct(ToTarget,Sight)>1.f)
+        // Near-emitter surfaces (e.g. cover lip or parapet just ahead of PKM's
+        // +58.8 cm emitter) would bend the ray sharply across the optic. Ease
+        // convergence by both forward clearance and deviation from the barrel.
+        const float ForwardDist=FVector::DotProduct(ToTarget,Sight);
+        const float DistWeight=FMath::SmoothStep(20.f,75.f,ForwardDist);
+        if(DistWeight>UE_SMALL_NUMBER&&!ToTarget.IsNearlyZero())
         {
-            const float Blend=LaserAimBlend*LaserAimBlend*(3.f-2.f*LaserAimBlend);
-            Direction=FMath::Lerp(Direction,ToTarget.GetSafeNormal(),Blend).GetSafeNormal();
+            const FVector Converged=ToTarget.GetSafeNormal();
+            const float AngleWeight=FMath::SmoothStep(.75f,.92f,static_cast<float>(FVector::DotProduct(Direction,Converged)));
+            const float Blend=LaserAimBlend*LaserAimBlend*(3.f-2.f*LaserAimBlend)*DistWeight*AngleWeight;
+            Direction=FMath::Lerp(Direction,Converged,Blend).GetSafeNormal();
         }
     }
     bool bShowDot=false;

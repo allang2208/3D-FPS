@@ -443,22 +443,7 @@ void UMonsterCombatComponent::ReceiveHit(float Damage,APawn* Attacker,EMonsterAt
  // 破韧按破韧时长失能；可选的次阈值硬直沿用原短硬直时长。
  if(!bStunned)bParryReaction=false;
  const float Duration=(bBreak?ToughnessBreakSeconds:StaggerDuration)*IncomingHitReactionMultiplier;
- if(auto* Unknown=Cast<AUnknownHumanoid>(GetOwner()))Unknown->Interrupt(FMath::Max(Remaining,Duration));
-
- if(auto* HeQue=Cast<AHeQueMonster>(GetOwner()))HeQue->InterruptAttack(FMath::Max(Remaining,Duration));
- if(auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))M66->InterruptAttack(FMath::Max(Remaining,Duration));
- if(auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))Crown->InterruptAttack(FMath::Max(Remaining,Duration));
- if(auto* BC=Cast<ABoundCongregate>(GetOwner()))BC->InterruptAttack(FMath::Max(Remaining,Duration));
- if(auto* M25=Cast<AVortexCofferM25>(GetOwner()))M25->InterruptAttack(FMath::Max(Remaining,Duration));
- if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))M14->InterruptAttack(FMath::Max(Remaining,Duration));
- if(auto* M09=Cast<AHangingBellM09>(GetOwner()))M09->InterruptAttack(FMath::Max(Remaining,Duration));
- if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))M10->InterruptAttack(FMath::Max(Remaining,Duration));
- if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))S->InterruptAttack(FMath::Max(Remaining,Duration));
- if(auto* F=Cast<AFleshHandMonster>(GetOwner()))F->InterruptAttack(FMath::Max(Remaining,Duration));
- if(auto* W=Cast<AWolfMonster>(GetOwner()))W->InterruptAttack(FMath::Max(Remaining,Duration));
- if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))M->InterruptAttack(FMath::Max(Remaining,Duration));
- if(auto* N=Cast<ANurseZombie>(GetOwner()))N->InterruptAttack(FMath::Max(Remaining,Duration));
- else if(auto* H=Cast<AHandBrainMonster>(GetOwner())){if(bBreak)H->InterruptAttack(FMath::Max(Remaining,Duration));}
+ InterruptOwnerAttack(FMath::Max(Remaining,Duration),bBreak);
  UE_LOG(LogTemp,Log,TEXT("MONSTER_TOUGHNESS_BREAK target=%s form=%s damage=%.2f toughness_damage=%.2f duration=%.2f breaks=%d"),
   *GetOwner()->GetName(),MonsterToughness::FormName(Form),Damage,ToughnessDamage,Duration,Breaks);
 }
@@ -473,22 +458,7 @@ void UMonsterCombatComponent::ApplyToughnessReaction(float Seconds)
  // Only the additional poise reaction is bounded by the broken window.
  TGuardValue<bool> Scope(bApplyingToughnessReaction,true);
  ToughnessReactionUntil=ToughnessClock()+Seconds;
- if(auto* Unknown=Cast<AUnknownHumanoid>(GetOwner()))Unknown->Interrupt(Seconds);
-
- if(auto* HeQue=Cast<AHeQueMonster>(GetOwner()))HeQue->InterruptAttack(Seconds);
- else if(auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))M66->InterruptAttack(Seconds);
- else if(auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))Crown->InterruptAttack(Seconds);
- else if(auto* BC=Cast<ABoundCongregate>(GetOwner()))BC->InterruptAttack(Seconds);
- else if(auto* M25=Cast<AVortexCofferM25>(GetOwner()))M25->InterruptAttack(Seconds);
- else if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))M14->InterruptAttack(Seconds);
- else if(auto* M09=Cast<AHangingBellM09>(GetOwner()))M09->InterruptAttack(Seconds);
- else if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))M10->InterruptAttack(Seconds);
- else if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))S->InterruptAttack(Seconds);
- else if(auto* F=Cast<AFleshHandMonster>(GetOwner()))F->InterruptAttack(Seconds);
- else if(auto* W=Cast<AWolfMonster>(GetOwner()))W->InterruptAttack(Seconds);
- else if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))M->InterruptAttack(Seconds);
- else if(auto* N=Cast<ANurseZombie>(GetOwner()))N->InterruptAttack(Seconds);
- else if(auto* H=Cast<AHandBrainMonster>(GetOwner()))H->InterruptAttack(Seconds);
+ InterruptOwnerAttack(Seconds,true);
  // Some species impose an animation minimum; the gameplay deadline still wins.
  ReactionDuration=Seconds;
 }
@@ -561,6 +531,7 @@ void UMonsterCombatComponent::TickComponent(float Dt,ELevelTick Type,FActorCompo
 {
  Super::TickComponent(Dt,Type,Tick);
  if(FalconLeanAge>=0.f)TickFalconLean(Dt);
+ if(KnockbackLeanAge>=0.f)TickKnockbackLean(Dt);
  if(!GetOwner()->HasAuthority())
  {
   bStunned=StunSecondsRemaining()>0.f;

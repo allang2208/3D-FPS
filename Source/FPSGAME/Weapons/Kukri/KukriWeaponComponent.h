@@ -20,6 +20,7 @@ class UColdSteelStatusModel;
 class UDynamicMeshComponent;
 class UMaterialInstanceDynamic;
 class UPrimitiveComponent;
+class UMeleeGuardComponent;
 namespace KukriRhythm{struct FStrike;}
 
 /** Which skill rift (KukriSkillRift.cpp) is showing / built in the skill rift mesh. */
@@ -50,7 +51,20 @@ public:
     /** Main hand empty: the off-hand kukri / hatchet acts alone in the left hand, the single moveset mirrored
      *  (UColdSteelStatusModel::ActiveKukriWeapon, the right arm hidden). */
     bool IsLoneOffhand() const { return IsEquipped()&&bLoneOffhand; }
-    UFUNCTION(BlueprintPure, Category="Kukri") bool IsBusy() const { return bAttacking||bEquipping||bDashAttack||bQuickCombat||bUppercut||bHeavyCharging||bHeavyAttack||bWhirlwind||bShadowStep; }
+    bool IsAttackBusy() const { return bAttacking||bEquipping||bDashAttack||bQuickCombat||bUppercut||bHeavyCharging||bHeavyAttack||bWhirlwind||bShadowStep; }
+    bool IsGuardActive() const;
+    UFUNCTION(BlueprintPure, Category="Kukri") bool IsBusy() const;
+    bool CanPresentGuard() const;
+    bool CanUseGuardPresentation() const;
+    bool CanQueueGuard() const;
+    bool CanStartGuard() const;
+    void PrepareGuard();
+    const UAnimSequence* GuardAnimation(FName Clip) const;
+    float GuardClipLength(FName Clip,float Fallback) const;
+    void CaptureGuardBlend(float Seconds);
+    void EnterGuardPresentation(FName Clip,float Age,bool bBreak=false);
+    void SampleGuardPresentation(FName Clip,float Age);
+    void ExitGuardPresentation(float BlendSeconds=-1.f);
     bool IsEquipping() const { return bEquipping; }
     bool IsAttacking() const { return bAttacking; }
     bool IsPendantAttackActive(const FString& Weapon) const
@@ -118,6 +132,7 @@ public:
     float GetWhirlwindFirstPersonYawOffset() const;
 private:
     friend class UFPSPlayerBodyComponent;
+    friend class UMeleeGuardComponent;
     friend class UKukriNetworkAuditCommandlet;
     friend class UFPSConsumableAuditCommandlet;
     friend class USwiftFalconMotionAuditCommandlet;

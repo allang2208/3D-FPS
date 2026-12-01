@@ -81,12 +81,12 @@ public:
     { return !(bChainSlash || bUppercut || bWhirlwind || bAttacking || bEquipping || bCharging || bReturningCharge || bGuardReacting || bGuardBreakPose || bKnockdownPose); }
     USkeletalMeshComponent* ArmsMesh() const { return Viewmodel; }
     bool IsQuickCombatActive() const { return bQuickCombatStrike; }
-    UFUNCTION(BlueprintPure, Category="Rune Sword") bool IsGuarding() const { return bGuarding; }
-    /** Shared sword/warhammer defence; the hammer keeps its own tool rig. */
-    bool IsGuardWeaponEquipped() const { return IsEquipped()||!ToolGuardInstance.IsEmpty(); }
-    bool IsToolGuardPoseActive() const { return !ToolGuardInstance.IsEmpty()&&(bGuarding||bReturningGuard||bGuardReacting||bGuardBreakPose); }
-    bool IsToolGuardBreakActive() const { return !ToolGuardInstance.IsEmpty()&&bGuardBreakPose; }
-    bool IsToolGuardRequested() const { return !ToolGuardInstance.IsEmpty()&&(bGuardHeld||IsToolGuardPoseActive()); }
+    UFUNCTION(BlueprintPure, Category="Rune Sword") bool IsGuarding() const;
+    /** Shared defence delegated to UMeleeGuardComponent (two-handed swords, warhammers, one-handed blades). */
+    bool IsGuardWeaponEquipped() const;
+    bool IsToolGuardPoseActive() const;
+    bool IsToolGuardBreakActive() const;
+    bool IsToolGuardRequested() const;
     bool GetToolGuardPose(FName& Clip,float& Seconds,float& Age) const;
     void AdvanceToolGuard(float Delta);
     void CancelToolGuard();
@@ -250,6 +250,7 @@ private:
     FString TimeSandTrailInstance;
     UPROPERTY(Transient) TObjectPtr<class UBeiweiSwordTrailComponent> BeiweiTrail;
     friend class URuneSwordAuditCommandlet;
+    friend class UMeleeGuardComponent;
     friend struct FRingChainWireProbe;
     friend class USkillNetworkAuditCommandlet;
     friend class UWarhammerNetworkAuditCommandlet;

@@ -100,6 +100,7 @@ description: UE5 游戏音频全流程工作流。通过用户 Google Colab Ultr
 ## 领域专项衔接
 
 具体游戏玩法挂载、网络复制与动画时序继续遵守各领域参考，不另建冲突规范：
+- 近战与副手盾牌战斗音频（`UShieldAudioSubsystem` 范式、0 ms 冲击波、联机多播与距离早筛）：[melee-shield-combat-audio.md](../../ue5-audio-workflow/references/melee-shield-combat-audio.md)
 - UI 全界面按钮与栏位音效：[ui-audio-feedback.md](../../ue5-ui-umg-slate/references/ui-audio-feedback.md)
 - 枪械开火/消音/换弹预卷与去噪：[weapon-audio.md](../ue5-weapon-workflow/references/weapon-audio.md)
 - 怪物状态边沿、声部预算与循环：[monster-audio.md](../ue5-monster-workflow/references/monster-audio.md)

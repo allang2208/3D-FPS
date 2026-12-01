@@ -925,6 +925,102 @@ TSharedRef<SWidget> UColdSteelSkillTreeScreen::BuildSpecPreview()
                 : (Now.bConduitResonanceCore ? FString(TEXT("已选雷脉共鸣（互斥）")) : FString(TEXT("未激活"))),
             Now.bStormBeaconCore });
     }
+    else if(SpecSkill == TEXT("shieldCharge"))
+    {
+        const auto Base = Model->ShieldChargeStats(-1, false), Now = Model->ShieldChargeStats(-1, true);
+        Rows.Add({ TEXT("冲撞伤害 / 削韧 / 横扫宽度"),
+            FString::Printf(TEXT("%.0f · %.0f · %.2f m"), Base.Damage, Base.ToughnessDamage, Base.HitWidthCM / 100.f),
+            FString::Printf(TEXT("%.0f · %.0f · %.2f m"), Now.Damage, Now.ToughnessDamage, Now.HitWidthCM / 100.f),
+            Now.Damage > Base.Damage + .5f || Now.ToughnessDamage > Base.ToughnessDamage + .5f || Now.HitWidthCM > Base.HitWidthCM + .5f });
+        Rows.Add({ TEXT("碎甲重震（物易伤 / 暴易伤 / 撞墙领主）"),
+            TEXT("无"),
+            Now.PhysicalVulnerabilityBonus > 0.f || Now.ArrestWallBonusDamageRatio > 0.f
+                ? FString::Printf(TEXT("+%.0f%% / %d 层 · +%.0f%% 伤 +%s s 晕"), Now.PhysicalVulnerabilityBonus * 100.f, Now.CritVulnerabilityStacks, Now.ArrestWallBonusDamageRatio * 100.f, *FString::SanitizeFloat(Now.ArrestWallBonusStunSeconds, 0))
+                : FString(TEXT("无")),
+            Now.PhysicalVulnerabilityBonus > 0.f || Now.ArrestWallBonusDamageRatio > 0.f });
+        Rows.Add({ TEXT("正面减伤 / 格挡扇区 / 铁壁余势"),
+            FString::Printf(TEXT("%.0f%% · %.0f° · 无"), Base.FrontalDamageReduction * 100.f, Base.GuardHalfAngleDegrees * 2.f),
+            Now.PostWardSeconds > 0.f
+                ? FString::Printf(TEXT("%.0f%% · %.0f° · −%.0f%%（%s s）"), Now.FrontalDamageReduction * 100.f, Now.GuardHalfAngleDegrees * 2.f, Now.PostWardDamageReduction * 100.f, *FString::SanitizeFloat(Now.PostWardSeconds, 0))
+                : FString::Printf(TEXT("%.0f%% · %.0f° · 无"), Now.FrontalDamageReduction * 100.f, Now.GuardHalfAngleDegrees * 2.f),
+            Now.FrontalDamageReduction > Base.FrontalDamageReduction + .001f || Now.GuardHalfAngleDegrees > Base.GuardHalfAngleDegrees + 1.f || Now.PostWardSeconds > 0.f });
+        Rows.Add({ TEXT("逆势蓄震（挡击增伤 / 气浪虚弱 / 回体）"),
+            TEXT("无"),
+            Now.CounterShockMaxStacks > 0
+                ? FString::Printf(TEXT("+%.0f%%/层（限 %d）· %.1f m %d 层虚弱 · +%.0f 体"), Now.CounterShockDamageBonusPerStack * 100.f, Now.CounterShockMaxStacks, Now.CounterShockRadiusCM / 100.f, Now.CounterShockWeaknessStacks, Now.CounterShockStaminaRefund)
+                : FString(TEXT("无")),
+            Now.CounterShockMaxStacks > 0 });
+        Rows.Add({ TEXT("突进距离 / 击退距离 / 体力消耗"),
+            FString::Printf(TEXT("%.2f m · %.2f m · %.0f 体"), Base.ChargeDistanceCM / 100.f, Base.KnockbackCM / 100.f, Base.StaminaCost),
+            FString::Printf(TEXT("%.2f m · %.2f m · %.0f 体"), Now.ChargeDistanceCM / 100.f, Now.KnockbackCM / 100.f, Now.StaminaCost),
+            Now.ChargeDistanceCM > Base.ChargeDistanceCM + .5f || Now.KnockbackCM > Base.KnockbackCM + .5f || Now.StaminaCost < Base.StaminaCost - .5f });
+        Rows.Add({ TEXT("冷却 / 破阵回涌（击杀翻倍，限 5 次）"),
+            FString::Printf(TEXT("%.1f s · 无"), Base.CooldownSeconds),
+            Now.RefluxMaxTriggers > 0
+                ? FString::Printf(TEXT("%.1f s · −%s s / +%.0f 体"), Now.CooldownSeconds, *FString::SanitizeFloat(Now.RefluxCooldownRefund, 0), Now.RefluxStaminaRefund)
+                : FString::Printf(TEXT("%.1f s · 无"), Now.CooldownSeconds),
+            Now.CooldownSeconds < Base.CooldownSeconds - .05f || Now.RefluxMaxTriggers > 0 });
+        Rows.Add({ TEXT("核心 A · 撼地终结（二选一）"),
+            TEXT("未激活"),
+            Now.bEarthshatterCore
+                ? FString::Printf(TEXT("刹停 %.1f m %.0f%%（撞墙/领主 %.1f m %.0f%%）+%.0f 削韧"), Now.EarthshatterRadiusCM / 100.f, Now.EarthshatterDamageRatio * 100.f, Now.EarthshatterArrestRadiusCM / 100.f, Now.EarthshatterArrestDamageRatio * 100.f, Now.EarthshatterToughness)
+                : (Now.bVanguardComboCore ? FString(TEXT("已选战阵连击（互斥）")) : FString(TEXT("未激活"))),
+            Now.bEarthshatterCore });
+        Rows.Add({ TEXT("核心 B · 战阵连击（二选一）"),
+            TEXT("未激活"),
+            Now.bVanguardComboCore
+                ? FString::Printf(TEXT("240° 格挡免减速 · %.0f s 乘胜：重置免体盾击 +%.0f%% 伤 +%.0f 削韧 +%.0f%% 攻速"), Now.MomentumSeconds, Now.MomentumDamageBonus * 100.f, Now.MomentumToughnessBonus, Now.MomentumAttackSpeedBonus * 100.f)
+                : (Now.bEarthshatterCore ? FString(TEXT("已选撼地终结（互斥）")) : FString(TEXT("未激活"))),
+            Now.bVanguardComboCore });
+    }
+    else if(SpecSkill == TEXT("shieldSlam"))
+    {
+        const auto Base = Model->ShieldSlamStats(-1, false), Now = Model->ShieldSlamStats(-1, true);
+        Rows.Add({ TEXT("扇形半径 / 角度 / 削韧"),
+            FString::Printf(TEXT("%.2f m · %.0f° · %.0f"), Base.RangeCM / 100.f, Base.FanHalfAngleDegrees * 2.f, Base.ToughnessDamage),
+            FString::Printf(TEXT("%.2f m · %.0f° · %.0f"), Now.RangeCM / 100.f, Now.FanHalfAngleDegrees * 2.f, Now.ToughnessDamage),
+            Now.RangeCM > Base.RangeCM + .5f || Now.FanHalfAngleDegrees > Base.FanHalfAngleDegrees + .5f || Now.ToughnessDamage > Base.ToughnessDamage + .5f });
+        Rows.Add({ TEXT("猛击伤害 / 眩晕 / 破甲腐蚀 / 撞墙"),
+            FString::Printf(TEXT("%.0f · 无 · 无"), Base.Damage),
+            Now.ArmorCorrosionStacks > 0 || Now.StunSeconds > 0.f
+                ? FString::Printf(TEXT("%.0f · %s s 晕 · %d 层破甲 · 撞墙 +%.0f%%"), Now.Damage, *FString::SanitizeFloat(Now.StunSeconds, 0), Now.ArmorCorrosionStacks, Now.WallSlamBonusRatio * 100.f)
+                : FString::Printf(TEXT("%.0f · 无 · 无"), Now.Damage),
+            Now.Damage > Base.Damage + .5f || Now.ArmorCorrosionStacks > 0 || Now.StunSeconds > 0.f });
+        Rows.Add({ TEXT("起手减伤 / 磐石钢护（每敌 / 上限）"),
+            TEXT("0% · 无"),
+            Now.CastFrontalDamageReduction > 0.f || Now.AegisDefenseMultiplier > 0.f
+                ? FString::Printf(TEXT("−%.0f%% · 盾防×%s（上限 %.0f%% HP · %.0f s）"), Now.CastFrontalDamageReduction * 100.f, *FString::SanitizeFloat(Now.AegisDefenseMultiplier, 0), Now.AegisMaxHpCapRatio * 100.f, Now.AegisSeconds)
+                : FString(TEXT("0% · 无")),
+            Now.CastFrontalDamageReduction > 0.f || Now.AegisDefenseMultiplier > 0.f });
+        Rows.Add({ TEXT("招架瞬扫（格挡 / 招架减 CD · 反扫）"),
+            TEXT("无"),
+            Now.ParryCooldownRefund > 0.f
+                ? FString::Printf(TEXT("−%s / −%s s · 免体 +%.0f%% 伤 +%.0f 削韧"), *FString::SanitizeFloat(Now.BlockCooldownRefund, 0), *FString::SanitizeFloat(Now.ParryCooldownRefund, 0), Now.ParryCounterDamageBonus * 100.f, Now.ParryCounterToughnessBonus)
+                : FString(TEXT("无")),
+            Now.ParryCooldownRefund > 0.f });
+        Rows.Add({ TEXT("击退距离 / 体力消耗 / 基础冷却"),
+            FString::Printf(TEXT("%.2f m · %.0f 体 · %.1f s"), Base.KnockbackCM / 100.f, Base.StaminaCost, Base.CooldownSeconds),
+            FString::Printf(TEXT("%.2f m · %.0f 体 · %.1f s"), Now.KnockbackCM / 100.f, Now.StaminaCost, Now.CooldownSeconds),
+            Now.KnockbackCM > Base.KnockbackCM + .5f || Now.StaminaCost < Base.StaminaCost - .5f || Now.CooldownSeconds < Base.CooldownSeconds - .05f });
+        Rows.Add({ TEXT("横扫回涌（每敌回体 / 双减 CD / 疾行）"),
+            TEXT("无"),
+            Now.RefluxMaxTriggers > 0
+                ? FString::Printf(TEXT("+%.0f 体 · 猛击/冲撞 −%s s · ≥%d 敌移速 +%.0f%%"), Now.RefluxStaminaRefund, *FString::SanitizeFloat(Now.RefluxCooldownRefund, 0), Now.SwiftMinHits, Now.SwiftMoveSpeedBonus * 100.f)
+                : FString(TEXT("无")),
+            Now.RefluxMaxTriggers > 0 });
+        Rows.Add({ TEXT("核心 A · 气浪重锤（二选一）"),
+            TEXT("未激活"),
+            Now.bGaleBlastCore
+                ? FString::Printf(TEXT("%.1f m 穿透气浪 %.0f%% 伤 + 碎弹 · 破韧处决 +%.0f%% 击飞"), Now.GaleWaveRangeCM / 100.f, Now.GaleWaveDamageRatio * 100.f, Now.BrokenExecuteBonus * 100.f)
+                : (Now.bBastionCounterCore ? FString(TEXT("已选铁壁反杀（互斥）")) : FString(TEXT("未激活"))),
+            Now.bGaleBlastCore });
+        Rows.Add({ TEXT("核心 B · 铁壁反杀（二选一）"),
+            TEXT("未激活"),
+            Now.bBastionCounterCore
+                ? FString::Printf(TEXT("%.1f m 360° 回震 %.0f%% 满盾 · %.0f s 格挡−%.0f%% 招架+%.0f%% 自动反击波"), Now.AftershockRadiusCM / 100.f, Now.AftershockDamageRatio * 100.f, Now.BastionSeconds, Now.BastionGuardStaminaReduction * 100.f, Now.BastionParryWindowBonus * 100.f)
+                : (Now.bGaleBlastCore ? FString(TEXT("已选气浪重锤（互斥）")) : FString(TEXT("未激活"))),
+            Now.bBastionCounterCore });
+    }
     else if(SpecSkill == TEXT("flameArmor"))
     {
         const auto Base = Model->FireMagicStats(TEXT("flameArmor"), -1, false), Now = Model->FireMagicStats(TEXT("flameArmor"), -1, true);

@@ -22,7 +22,7 @@ void FControls::BlendOffhandKukriCarry(FPoseContext& Out,FCSPose<FCompactPose>& 
     {
         KukriSupportFit.Reset();
         KukriCarryAge=0.f;
-        KukriCarryBlendSeconds=bKukriQuickActive?.065f:bHadKukriQuick?.10f:.24f;
+        KukriCarryBlendSeconds=bKukriQuickActive?.09f:bHadKukriQuick?.14f:.24f;
         KukriCarryEntryPose.SetNum(Count);
         for(int32 I=0;I<Count;++I)if(ArmBone(I))KukriCarryEntryPose[I]=
             bHadKukriCarry&&KukriCarryLastPose.Num()==Count?KukriCarryLastPose[I]:Out.Pose[FCompactPoseBoneIndex(I)];

@@ -25,8 +25,6 @@ public:
     UPanChiGuardComponent();
     void Configure(const UColdSteelStatusModel* InProfile);
     void ConfirmGuard(bool bPerfect);
-    void SetGuardIntent(bool bRaised);
-    float ResolveRemoteGuard(float Damage,const UDamageType* Type,AController* Instigator,AActor* Causer);
     static void StampBladeAttack(AActor* Owner,FColdSteelSkillShot& Shot);
     bool CanEmpowerUppercut() const;
     float UppercutToughnessMultiplier(const FColdSteelSkillShot& Shot) const;
@@ -55,7 +53,6 @@ private:
     void BuildLaunchCircle();
     void TickLaunchCircle(float Age);
     UFUNCTION() void OnRep_Charges();
-    UFUNCTION(Server,Reliable) void ServerSetGuardIntent(bool bRaised);
     UFUNCTION(Server,Reliable) void ServerReleaseDragon(uint32 Serial,const FString& SourceInstance,FRotator AimRotation);
     UFUNCTION(NetMulticast,Reliable) void MulticastRelease(FVector_NetQuantize Origin,FRotator Rotation,double At,uint8 SpentCharges,float RangeCM,float SpeedCM);
     UFUNCTION(NetMulticast,Reliable) void MulticastStopDragon(double ReleasedAt,float TravelCM,double StoppedAt);
@@ -64,9 +61,8 @@ private:
     FMeleeModifiers Modifiers;
     uint32 AttackSerial=0,ConsumedAttackSerial=0;
     float ConsumedToughness=1.f;
-    bool bRemoteGuard=false,bVisualsRequested=false;
-    double RemoteGuardStarted=0.,RemoteGuardLoweredAt=-100.,ReleaseAt=-100.;
-    bool bRemoteGuardParried=false;
+    bool bVisualsRequested=false;
+    double ReleaseAt=-100.;
     FVector ReleaseOrigin=FVector::ZeroVector;
     FRotator ReleaseRotation=FRotator::ZeroRotator;
     TSharedPtr<FStreamableHandle> VisualLoad;

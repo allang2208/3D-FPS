@@ -1,0 +1,32 @@
+{
+  "Standard": {
+    "keys": 325,
+    "bones": 103,
+    "seconds": 2.700000047683716,
+    "markers": {
+      "Cut1": 0.30000001192092896,
+      "Cut2": 0.8500000238418579,
+      "Cut3": 1.350000023841858,
+      "Cut4": 1.7000000476837158,
+      "Recover": 2.2200000286102295
+    },
+    "source_position_error_cm": 0.0,
+    "source_rotation_error_deg": 7.8e-05,
+    "source_scale_error": 5e-06
+  },
+  "LongGrip": {
+    "keys": 325,
+    "bones": 103,
+    "seconds": 2.700000047683716,
+    "markers": {
+      "Cut1": 0.30000001192092896,
+      "Cut2": 0.8500000238418579,
+      "Cut3": 1.350000023841858,
+      "Cut4": 1.7000000476837158,
+      "Recover": 2.2200000286102295
+    },
+    "source_position_error_cm": 0.0,
+    "source_rotation_error_deg": 7.8e-05,
+    "source_scale_error": 5e-06
+  }
+}

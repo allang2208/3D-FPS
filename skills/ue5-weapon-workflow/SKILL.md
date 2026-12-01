@@ -70,3 +70,5 @@ description: 开发和维护 UE5 枪械与近战武器，包括双手剑、轻�
 - M249 六槽改造、侧插供弹、脚架、瞄具瞳距和逐件材质，读取[M249 模块化接入](references/m249-modular-integration.md)。区分当前资产与已退役方案，手部精修转对应手臂参考。 为什么：「M249 模块化接入」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
 
 - 武器放到工作台后散架、配件错位或展示未就绪，读取 [工作台冻结姿态](references/workbench-frozen-pose.md)。 为什么：「工作台冻结姿态」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
+
+- 副手盾牌（建模/动画/主手避让/猛击与冲撞专精/4 阶段池化特效/3P 姿态步态）、`UMeleeGuardComponent` 统一多武器格挡弹反及脚架稳定拉栓换弹，读取 [副手盾牌与统一近战格挡](references/offhand-shield-and-universal-guard.md)；盾战多人空间音频见 [近战与副手盾牌战斗音频](../ue5-audio-workflow/references/melee-shield-combat-audio.md)。 为什么：集中约束格挡扇区、避让信封与联机多播边界可避免各近战武器重复造轮子与双播漏播。

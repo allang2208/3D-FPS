@@ -57,7 +57,7 @@ double UColdSteelStatusModel::EquipmentBonusFor(const FColdSteelProfile& State,F
     static const FString BonusFields[3]={TEXT("bonusStats"),TEXT("bonusPerEnhance"),TEXT("_enchantEffects")};
     for(const auto& Item:State.Items)if(Item.Place==1)
     {
-        if(ColdSteelInventory::Text(Item,TEXT("weaponType"))==TEXT("shield")&&Item.Cell!=(State.ActiveWeaponSlot==6?8:11))continue;
+        if(ColdSteelInventory::IsShield(Item)&&(!State.ActiveProductionTool.IsEmpty()||Item.Cell!=(State.ActiveWeaponSlot==6?8:11)||ColdSteelInventory::Locked(State.Items,Item.Cell)))continue;
         const auto O=CombatItemFormula::ReadOnly(Item);if(!O)continue;
         const double L=CombatItemFormula::EquipmentEnhancementLevel(O);
         const double Scales[3]={1.,L,1.};
@@ -176,9 +176,16 @@ float UColdSteelStatusModel::Derived(FName Key) const
         const double Attack=AdjustCombatStat(Key,S.Atk+CoreCombatFormula::Round(EquipmentBonus(Key)))*RuneboundHammer::AttackMultiplier(Current);
         return (Attack+Melee.PhysicalAttackAdd)*Melee.PhysicalAttackMultiplier;
     }
-    if (Key == TEXT("def")) {float Equipment=0;if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())for(const auto& Item:Current.Items)if(Item.Place==1&&(ColdSteelInventory::Text(Item,TEXT("weaponType"))!=TEXT("shield")||Item.Cell==(Current.ActiveWeaponSlot==6?8:11)))Equipment+=E->Defense(Item);double Value=S.Def+Equipment;if(const auto* I=Equipped())if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())Value=std::floor(Value*(1+E->CraftEffect(*I,TEXT("defensePercent"))));return (AdjustCombatStat(Key,Value)*JingangDefense+IceDefense)*ColdSteelMelee::EquippedModifiers(this).PhysicalDefenseMultiplier;}
+    const auto IsDefenseItemActive=[&](const FColdSteelItem& Item)
+    {
+        if(Item.Place!=1)return false;
+        if(!ColdSteelInventory::IsShield(Item))return true;
+        return !ActiveProductionTool()&&Item.Cell==(Current.ActiveWeaponSlot==6?8:11)&&!ColdSteelInventory::Locked(Current.Items,Item.Cell);
+    };
+    const double ShieldDefMul=1.+ShieldDefenseBonusRatio();
+    if (Key == TEXT("def")) {float Equipment=0;if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())for(const auto& Item:Current.Items)if(IsDefenseItemActive(Item)){const double D=E->Defense(Item);Equipment+=float(ColdSteelInventory::IsShield(Item)?FMath::FloorToDouble(D*ShieldDefMul):D);}double Value=S.Def+Equipment;if(const auto* I=Equipped())if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())Value=std::floor(Value*(1+E->CraftEffect(*I,TEXT("defensePercent"))));return (AdjustCombatStat(Key,Value)*JingangDefense+IceDefense)*ColdSteelMelee::EquippedModifiers(this).PhysicalDefenseMultiplier;}
     if (Key == TEXT("matk")) return AdjustCombatStat(Key,S.Matk+CoreCombatFormula::Round(EquipmentBonus(Key))+EquipmentMagicAttack())*RuneboundHammer::AttackMultiplier(Current);
-    if (Key == TEXT("mdef")) {float Equipment=0;if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())for(const auto& Item:Current.Items)if(Item.Place==1&&(ColdSteelInventory::Text(Item,TEXT("weaponType"))!=TEXT("shield")||Item.Cell==(Current.ActiveWeaponSlot==6?8:11)))Equipment+=E->MagicDefense(Item);return AdjustCombatStat(Key,S.Mdef+Equipment)*JingangDefense+IceDefense;}
+    if (Key == TEXT("mdef")) {float Equipment=0;if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())for(const auto& Item:Current.Items)if(IsDefenseItemActive(Item)){const double D=E->MagicDefense(Item);Equipment+=float(ColdSteelInventory::IsShield(Item)?FMath::FloorToDouble(D*ShieldDefMul):D);}return AdjustCombatStat(Key,S.Mdef+Equipment)*JingangDefense+IceDefense;}
     if (Key == TEXT("critRes")) return S.CritRes+CoreCombatFormula::Round(EquipmentBonus(Key));
     if (Key == TEXT("crit")) return AdjustCombatStat(Key,S.Crit+CoreCombatFormula::Round(EquipmentBonus(Key)))+ColdSteelMelee::EquippedModifiers(this).CriticalChanceAdd+LightningHaste::CritChanceBonus(RuntimePawn());
     if (Key == TEXT("speed")) return std::floor(S.Speed*CombatMoveMultiplier());

@@ -169,6 +169,8 @@ void AColdSteelPlayerState::Tick(float DeltaSeconds)
         TickPistolAuthority();
         TickSwordUppercut();
         TickShadowStep();
+        TickShieldSlam();
+        TickShieldCharge();
         TickSwordWhirlwind(DeltaSeconds);
         TickKukriAuthority(DeltaSeconds);
         if(!PendingCastSkill.IsNone())

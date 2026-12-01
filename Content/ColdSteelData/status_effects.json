@@ -1403,6 +1403,60 @@
       "description": "圣光·光盾圣耀由溢出治疗转化的金光护盾（上限最大生命 35%，持续 8 秒）：优先吸收受到的伤害；破盾或结束时引爆 4.5 m 圣爆（120% 圣光伤 + 1.5 s 眩晕击退）。",
       "kind": "buff",
       "group": "combat"
+    },
+    {
+      "type": "shieldChargeWard",
+      "name": "铁壁余势",
+      "icon": "盾",
+      "color": "#a8c4e0",
+      "description": "盾牌冲撞·铁壁余势生成的护体钢壁：持续期间受到的全部伤害降低 15%～30%，且免疫轻度打断。",
+      "kind": "buff",
+      "group": "combat"
+    },
+    {
+      "type": "shieldChargeMomentum",
+      "name": "破阵乘胜",
+      "icon": "势",
+      "color": "#e8c068",
+      "description": "盾牌冲撞·战阵连击撞敌触发：4 秒内近战攻速 +25%，下一次盾牌猛击免体力且伤害 +55%、削韧 +180，或使下一次单手近战重击获得同等强化。",
+      "kind": "buff",
+      "group": "triggered"
+    },
+    {
+      "type": "shieldSlamAegis",
+      "name": "磐石钢护",
+      "icon": "钢",
+      "color": "#8cb8e8",
+      "description": "盾牌猛击·磐石护盾凝成的钢壁护盾：持续期间吸收所受伤害，数字显示当前剩余护盾量。",
+      "kind": "buff",
+      "group": "combat"
+    },
+    {
+      "type": "shieldSlamParryCounter",
+      "name": "格挡反扫",
+      "icon": "反",
+      "color": "#f0c868",
+      "description": "盾牌完美招架触发：4 秒内下一次盾牌猛击免体力释放、伤害 +35%～60%、削韧 +160～280。",
+      "kind": "buff",
+      "group": "triggered"
+    },
+    {
+      "type": "shieldSlamSwiftStride",
+      "name": "横扫疾行",
+      "icon": "风",
+      "color": "#7ed4d8",
+      "description": "盾牌猛击·横扫回涌扫中 3 名以上敌人触发：4 秒内移动速度提高 15%～25%。",
+      "kind": "buff",
+      "group": "triggered"
+    },
+    {
+      "type": "shieldSlamBastion",
+      "name": "铁壁反杀",
+      "icon": "壁",
+      "color": "#d8c490",
+      "description": "盾牌猛击·铁壁反杀核心激活：5 秒内持盾格挡耗体 −40%、招架窗口 +25%，每次完美招架自动向前方 3.2 m 震出 70% 猛击伤的反击盾波。",
+      "kind": "buff",
+      "group": "combat"
     }
   ]
 }

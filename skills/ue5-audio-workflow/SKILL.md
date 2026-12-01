@@ -14,6 +14,7 @@ description: FPSGAME 音频制作与 Colab Ultra 自动生成入口。用于游�
 - **Colab 服务端与 Notebook**：[colab_audio_worker.ipynb](../../Tools/AudioPipeline/colab_audio_worker.ipynb)（源码 [colab_audio_server.py](../../Tools/AudioPipeline/colab_audio_server.py)，构建器 [build_notebook.py](../../Tools/AudioPipeline/build_notebook.py)）。
 - **本地调用与母带/导入链**：[colab_audio_client.py](../../Tools/AudioPipeline/colab_audio_client.py)（默认走代理 `127.0.0.1:7897` + Google Drive `FPSGAME_AudioBridge` 自动发现/队列兜底）、[master_audio.py](../../Tools/AudioPipeline/master_audio.py)、[import_audio_ue.py](../../Tools/AudioPipeline/import_audio_ue.py)、[run_ue_import.ps1](../../Tools/AudioPipeline/run_ue_import.ps1)。
 - **领域专项音频规则**：
+  - 近战与副手盾牌战斗音频（拟音母带、多人子系统、距离早筛与零双播多播）：[melee-shield-combat-audio.md](references/melee-shield-combat-audio.md)
   - 全界面按钮与栏位交互音效：[ui-audio-feedback.md](../ue5-ui-umg-slate/references/ui-audio-feedback.md)
   - 枪械开火/消音/换弹：[weapon-audio.md](../ue5-weapon-workflow/references/weapon-audio.md)
   - 怪物状态音与循环：[monster-audio.md](../ue5-monster-workflow/references/monster-audio.md)

@@ -438,6 +438,15 @@ void UFPSPlayerBodyComponent::UpdateOwnerVisibility()
             ||(BowOptics&&BowOptics->HidesPrimitive(Primitive));
         FPSBodyEquipment::ApplyOwnerVisibilityFlags(Primitive,/*bOnlyOwnerSee=*/true,/*bOwnerNoSee=*/bHideFromOwner);
         FPSBodyEquipment::ApplyShadowFlags(Primitive,false);
+        // Owner-only 1P camera viewmodels never belong in the world ray-tracing TLAS/BLAS
+        // or GI/DF cache (e.g. 443k-vert SK_LMG201_Cover10 skinning every frame).
+        if(Primitive->bVisibleInRayTracing||Primitive->bAffectDynamicIndirectLighting||Primitive->bAffectDistanceFieldLighting)
+        {
+            Primitive->bVisibleInRayTracing=false;
+            Primitive->bAffectDynamicIndirectLighting=false;
+            Primitive->bAffectDistanceFieldLighting=false;
+            Primitive->MarkRenderStateDirty();
+        }
     };
     TArray<USceneComponent*> Children;Character->FirstPersonCamera->GetChildrenComponents(true,Children);
     for(auto* Child:Children)ApplyFirstPersonVisibility(Child,ViewmodelType);
@@ -475,7 +484,7 @@ void UFPSPlayerBodyComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
         if(DisplayState.ActionDuration<=0.f)DisplayState.ActionStartedAt=UnclockedActionStartedAt;
         RefreshCountdown-=Delta;
         if(RefreshCountdown<=0.f||bEquipmentDirty)
-        {RefreshCountdown=.2f;CaptureEquipment();bEquipmentDirty=false;}
+        {RefreshCountdown=1.0f;CaptureEquipment();bEquipmentDirty=false;}
         CaptureMotion(DisplayState);
         SendBodyPresentation(Delta);
         if(GetOwner()->HasAuthority())ReplicatedState=DisplayState;
@@ -530,7 +539,7 @@ void UFPSPlayerBodyComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
         if(DisplayState.ConsumeHands&2)OffhandWeaponHiddenUntil=Now+.1f;
     }
     VisibilityCountdown-=Delta;
-    if(VisibilityCountdown<=0.f){VisibilityCountdown=.2f;UpdateOwnerVisibility();}
+    if(VisibilityCountdown<=0.f){VisibilityCountdown=1.0f;UpdateOwnerVisibility();}
     UpdateFirstPersonLowerBodyVisibility();
     UpdateWorldWeaponPresentation();
     UpdateBow();
@@ -551,12 +560,14 @@ void UFPSPlayerBodyComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
         const bool HammerSprint=DisplayState.Family==TEXT("Tool")&&DisplayState.Weapon==TEXT("warhammer")&&
             (DisplayState.ActionVariant==TEXT("WarhammerSprintLift")||DisplayState.ActionVariant==TEXT("WarhammerSprintSlam"));
         const bool RidgeDash=FPSBodyHighlandMotion::IsDash(DisplayState);
-        if((HammerSprint||RidgeDash)&&!BodyAnimation->bFalling&&bHasSprintBodyLocation&&Delta>SMALL_NUMBER)
+        const bool ShieldChargeRush=DisplayState.ShieldPose==8&&DisplayState.ShieldPoseProgress>=.20f&&DisplayState.ShieldPoseProgress<=.72f;
+        if((HammerSprint||RidgeDash||ShieldChargeRush)&&!BodyAnimation->bFalling&&bHasSprintBodyLocation&&Delta>SMALL_NUMBER)
         {
             // Capsule sweeps and observer network smoothing do not populate
             // locomotion Velocity. Drive both owner and observer feet by travel.
             const FVector Travel=Character->GetActorQuat().UnrotateVector(Location-PreviousSprintBodyLocation);
-            BodyAnimation->Speed=Travel.Size2D()<400.f?FMath::Min(float(Travel.Size2D()/Delta),1800.f):0.f;
+            const float MaxLegSpeed=ShieldChargeRush?1350.f:1800.f;
+            BodyAnimation->Speed=Travel.Size2D()<400.f?FMath::Min(float(Travel.Size2D()/Delta),MaxLegSpeed):0.f;
             if(BodyAnimation->Speed>3.f)BodyAnimation->Direction=FMath::RadiansToDegrees(FMath::Atan2(Travel.Y,Travel.X));
         }
         PreviousSprintBodyLocation=Location;bHasSprintBodyLocation=true;

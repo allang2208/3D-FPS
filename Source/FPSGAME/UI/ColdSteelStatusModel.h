@@ -66,6 +66,24 @@ public:
     bool CommitShadowStepCast(const FShadowStepCast& Cast);
     void ApplyShadowStepReceipt(double TotalSpent,float Cooldown,float Duration,int64 Revision,double ServerAt);
     void TrainShadowStep(int32 Kills);
+    FShieldSlamCast ShieldSlamStats(int32 AtLevel=-1,bool bApplySpecs=true) const;
+    float ShieldSlamCooldown() const { return HasNoAbilityCooldown()?0.f:Current.ShieldSlamCooldown; }
+    float ShieldSlamCooldownDuration() const { return Current.ShieldSlamCooldownDuration; }
+    bool CommitShieldSlamCast(const FShieldSlamCast& Cast);
+    void ApplyShieldSlamReceipt(double TotalSpent,float Cooldown,float Duration,int64 Revision,double ServerAt);
+    void ApplyShieldSlamReflux(float SlamCooldownSeconds,float ChargeCooldownSeconds,float StaminaAmount);
+    void ResetShieldSlamCooldown();
+    void TrainShieldSlam(int32 Hits,int32 Kills);
+    FShieldChargeCast ShieldChargeStats(int32 AtLevel=-1,bool bApplySpecs=true) const;
+    float ShieldChargeCooldown() const { return HasNoAbilityCooldown()?0.f:Current.ShieldChargeCooldown; }
+    float ShieldChargeCooldownDuration() const { return Current.ShieldChargeCooldownDuration; }
+    bool CommitShieldChargeCast(const FShieldChargeCast& Cast);
+    void ApplyShieldChargeReceipt(double TotalSpent,float Cooldown,float Duration,int64 Revision,double ServerAt);
+    void ApplyShieldChargeReflux(float CooldownSeconds,float StaminaAmount);
+    void RestoreShieldChargeStamina(float StaminaAmount);
+    void TrainShieldCharge(int32 Hits,int32 Kills);
+    void TrainShieldMastery(int32 Experience);
+    double ShieldDefenseBonusRatio() const { return double(MasteryEffect(TEXT("shieldMastery")).DamagePercent); }
     FWhirlwindCast ZhufengWhirlwindStats() const;
     float WhirlwindCooldown() const;
     float WhirlwindCooldownDuration() const { return Current.WhirlwindCooldownDuration; }
@@ -414,6 +432,8 @@ public:
     /** 弯刀族招式（UKukriWeaponComponent 与其服务端回执）出手的武器：主手装备；主手空置时是独自出手的副手弯刀/斧头
      *  （见 LoneOffhandBlade）。主手有物品时与 Equipped() 相同。 */
     const FColdSteelItem* ActiveKukriWeapon() const;
+    /** 当前武器组激活中的副手盾牌（双手工具激活或副手槽被双手武器锁定时返回 nullptr）。 */
+    const FColdSteelItem* ActiveShield() const;
     bool HasEquippedStaff() const;
     UFUNCTION(BlueprintCallable, Category="Inventory") bool CycleWeapon();
     const FColdSteelItem* ResolveHotbar(int32 Index) const;

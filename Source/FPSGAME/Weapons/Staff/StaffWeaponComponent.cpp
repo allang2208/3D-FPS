@@ -1,4 +1,5 @@
 #include "StaffWeaponComponent.h"
+#include "../Shield/OffhandShieldComponent.h"
 #include "../../Dungeons/WardBreakableGlass.h"
 #include "StaffArmsMeshComponent.h"
 #include "StaffAssembly.h"

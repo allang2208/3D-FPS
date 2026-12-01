@@ -1,0 +1,36 @@
+{
+  "attenuations": {
+    "shield_3d": {
+      "destination_path": "/Game/Weapons/Shields/WoodenBuckler20261128/Audio",
+      "name": "ATT_ShieldCombat_3D",
+      "attenuate": true,
+      "spatialize": true,
+      "inner_radius": 320.0,
+      "falloff_distance": 2600.0
+    }
+  },
+  "concurrencies": {
+    "shield_con": {
+      "destination_path": "/Game/Weapons/Shields/WoodenBuckler20261128/Audio",
+      "name": "CON_ShieldCombat",
+      "max_count": 4,
+      "limit_to_owner": false,
+      "resolution_rule": "STOP_OLDEST"
+    }
+  },
+  "sounds": [
+    {
+      "wav_path": "SourceAssets/Weapons/Shields/WoodenBuckler/AudioV2_Final/FinalMasters/S_Shield_Shockwave_01.wav",
+      "destination_path": "/Game/Weapons/Shields/WoodenBuckler20261128/Audio",
+      "asset_name": "S_Shield_Shockwave_01",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 90,
+      "loading_behavior": "FORCE_INLINE",
+      "attenuation": "shield_3d",
+      "concurrency": "shield_con",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/Weapons/Shields/WoodenBuckler/AudioV2_Final/provenance.json"
+    }
+  ]
+}

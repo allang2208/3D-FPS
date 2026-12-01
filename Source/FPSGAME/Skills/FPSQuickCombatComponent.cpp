@@ -13,6 +13,9 @@
 #include "../Weapons/Staff/StaffWeaponComponent.h"
 #include "../Weapons/WoodenTorchComponent.h"
 #include "../Weapons/Spellbook/SpellbookComponent.h"
+#include "../Weapons/Shield/OffhandShieldComponent.h"
+#include "../Weapons/Shield/OffhandShieldAssets.h"
+#include "../Weapons/Shield/ShieldAudioSubsystem.h"
 #include "../Weapons/Unarmed/FPSUnarmedIdleComponent.h"
 #include "../Weapons/Unarmed/UnarmedPunchTuning.h"
 #include "../Weapons/MeleeWeaponStats.h"
@@ -51,10 +54,14 @@ void UFPSQuickCombatComponent::BeginPlay()
     SwingSound=PlayerSkillAssets::Resolve<USoundBase>(TEXT("/Game/Audio/QuickCombat20260918/S_QuickCombatSwing.S_QuickCombatSwing"));
     // 命中音：保持与符文剑配重锤共用同一枚钝器音（用户本轮只要求换挥击音时机）。
     ImpactSound=PlayerSkillAssets::Resolve<USoundBase>(TEXT("/Game/Audio/WeaponHit20260916/S_MeleeHit_Quick.S_MeleeHit_Quick"));
+    ShieldImpactThudSound=PlayerSkillAssets::Resolve<USoundBase>(TEXT("/Game/Weapons/AzureRunesword20260913/S_RuneSword_Parry.S_RuneSword_Parry"));
+    ShieldBossImpactSound=PlayerSkillAssets::Resolve<USoundBase>(TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/Audio/S_WoodenShield_Parry.S_WoodenShield_Parry"));
     // 判定用：一行说清两个音各加载到了什么（"声音没换"类问题先看这行）。
-    UE_LOG(LogTemp,Log,TEXT("[QuickCombat] 音效资产 挥击音=%s 命中音=%s"),
+    UE_LOG(LogTemp,Log,TEXT("[QuickCombat] 音效资产 挥击音=%s 命中音=%s 盾击闷响=%s 盾脐共振=%s"),
         SwingSound?*SwingSound->GetName():TEXT("未加载"),
-        ImpactSound?*ImpactSound->GetName():TEXT("未加载"));
+        ImpactSound?*ImpactSound->GetName():TEXT("未加载"),
+        ShieldImpactThudSound?*ShieldImpactThudSound->GetName():TEXT("未加载"),
+        ShieldBossImpactSound?*ShieldBossImpactSound->GetName():TEXT("未加载"));
     }));
 }
 
@@ -94,6 +101,8 @@ bool UFPSQuickCombatComponent::BeginAction()
 
 float UFPSQuickCombatComponent::ActionSourceDuration() const
 {
+    if(Style==EQuickCombatStyle::ShieldBash)
+        return AttackEnd+(IsOccupyingLeftHand()?OffhandShieldAssets::BashHitStopFor(ImpactStrength):0.f);
     if(UsesWarhammerHeadThrust())
         return AttackEnd+(IsOccupyingLeftHand()&&ImpactStrength>0.f?WarhammerConicalThrust::HitStopSeconds:0.f);
     if(Style==EQuickCombatStyle::Bow)
@@ -109,6 +118,9 @@ float UFPSQuickCombatComponent::ActionSourceDuration() const
 
 float UFPSQuickCombatComponent::ActionSourceRemaining() const
 {
+    if(Style==EQuickCombatStyle::ShieldBash)
+        return FMath::Max(0.f,AttackEnd-ActionAge)
+            +FMath::Max(0.f,OffhandShieldAssets::BashHitStopFor(ImpactStrength)-ImpactAge);
     if(UsesWarhammerHeadThrust())
         return FMath::Max(0.f,AttackEnd-ActionAge)
             +(ImpactStrength>0.f?FMath::Max(0.f,WarhammerConicalThrust::HitStopSeconds-ImpactAge):0.f);
@@ -132,6 +144,8 @@ void UFPSQuickCombatComponent::Cancel()
 
 bool UFPSQuickCombatComponent::IsImpactPaused() const
 {
+    if(Style==EQuickCombatStyle::ShieldBash)
+        return IsOccupyingLeftHand()&&ImpactAge<OffhandShieldAssets::BashHitStopFor(ImpactStrength);
     if(UsesWarhammerHeadThrust())
         return IsOccupyingLeftHand()&&ImpactStrength>0.f&&ImpactAge<WarhammerConicalThrust::HitStopSeconds;
     if(Style==EQuickCombatStyle::Bow)
@@ -151,6 +165,7 @@ void UFPSQuickCombatComponent::TickComponent(float Delta,ELevelTick Type,FActorC
     const auto* Player=Cast<AFPSGAMECharacter>(GetOwner());
     if(Style==EQuickCombatStyle::UnarmedPunch&&Player)return; // advanced once before the character camera
     if(Style==EQuickCombatStyle::SpellbookPush&&Player)return;
+    if(Style==EQuickCombatStyle::ShieldBash&&Player)return;
     if(Style==EQuickCombatStyle::Warhammer&&Player&&IsOccupyingLeftHand())return;
     if(Player&&Player->HasOffhandPistol()&&(Style==EQuickCombatStyle::DualPistol||Style==EQuickCombatStyle::StaffOffhandPistol))return;
     if((Style==EQuickCombatStyle::StaffPunch||Style==EQuickCombatStyle::TorchStrike)&&Player)return; // advanced before camera sampling
@@ -173,15 +188,20 @@ void UFPSQuickCombatComponent::AdvanceAction(float Delta)
     const auto* Dual=Player?Player->FindComponentByClass<UPistolDualWieldComponent>():nullptr;
     const auto* Hands=Player?Player->FindComponentByClass<UFPSUnarmedIdleComponent>():nullptr;
     const auto* Book=Player?Player->FindComponentByClass<USpellbookComponent>():nullptr;
+    const auto* Shield=Player?UOffhandShieldComponent::Find(Player):nullptr;
     const bool bStaff=Style==EQuickCombatStyle::StaffPunch||Style==EQuickCombatStyle::StaffOffhandPistol;
     const bool bTorch=Style==EQuickCombatStyle::TorchStrike;
     const auto* Torch=bTorch&&Player?Player->FindComponentByClass<UWoodenTorchComponent>():nullptr;
     const bool bUnarmed=Style==EQuickCombatStyle::UnarmedPunch;
     const bool bBook=Style==EQuickCombatStyle::SpellbookPush;
+    const bool bShield=Style==EQuickCombatStyle::ShieldBash;
     const bool bWarhammer=Style==EQuickCombatStyle::Warhammer;
     const auto* Tool=bWarhammer&&Player?Player->FindComponentByClass<UProductionToolComponent>():nullptr;
     const bool bWeaponMatches=Player&&(bWarhammer
         ?(Tool&&Tool->IsWarhammerEquipped()&&!Player->IsTraversing()&&!Player->IsDoorPushActive()
+            &&!AFPSGAMEPlayerController::BlocksActionContinuation(Cast<APlayerController>(Player->GetController())))
+        :bShield
+        ?(Shield&&Shield->CanOperateLeftHand()&&!Player->IsDoorPushActive()
             &&!AFPSGAMEPlayerController::BlocksActionContinuation(Cast<APlayerController>(Player->GetController())))
         :bBook
         ?(Book&&Book->OwnsLeftHand()&&!Player->IsDoorPushActive()
@@ -293,6 +313,38 @@ void UFPSQuickCombatComponent::AdvanceAction(float Delta)
         }
         else if(ImpactStrength>0.f)
             Remaining-=FMath::Clamp(WarhammerConicalThrust::HitStopSeconds-PreviousImpactAge,0.f,Remaining);
+        ActionAge+=Remaining;
+        Phase=PhaseForAge(ActionAge);
+    }
+    else if(bShield)
+    {
+        float Remaining=Delta;
+        if(ActionAge<CockEnd&&ActionAge+Remaining>=CockEnd)
+        {
+            if(UWorld* World=GetWorld())
+                if(auto* ShieldAudio=World->GetSubsystem<UShieldAudioSubsystem>())
+                    ShieldAudio->PlayCue(Player,EShieldAudioCue::Whoosh,Player->GetActorLocation(),true,0.92f,1.0f);
+        }
+        if(!bContactDone)
+        {
+            const float UntilContact=FMath::Max(0.f,ContactTime-ActionAge);
+            if(Remaining<UntilContact)
+            {
+                ActionAge+=Remaining;
+                Remaining=0.f;
+            }
+            else
+            {
+                Remaining-=UntilContact;
+                ActionAge=ContactTime;Phase=PhaseForAge(ActionAge);
+                bContactDone=true;ContactHit();
+                ImpactAge=Remaining;
+                const float Stop=OffhandShieldAssets::BashHitStopFor(ImpactStrength);
+                if(Stop>0.f)Remaining=FMath::Max(0.f,Remaining-Stop);
+            }
+        }
+        else if(const float Stop=OffhandShieldAssets::BashHitStopFor(ImpactStrength);Stop>0.f)
+            Remaining-=FMath::Clamp(Stop-PreviousImpactAge,0.f,Remaining);
         ActionAge+=Remaining;
         Phase=PhaseForAge(ActionAge);
     }

@@ -3,6 +3,7 @@
 #include "../Skills/LightningHasteSpeed.h"
 #include "../Skills/SwordUppercutWeapon.h"
 #include "../Skills/ShadowStepWeapon.h"
+#include "../Skills/ShieldChargeTypes.h"
 #include "../Weapons/Staff/StaffOffhandQuickMotion.h"
 #include "../FPSGAMECharacter.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -64,6 +65,8 @@ bool UFPSCharacterMovementComponent::AuthorizeMeleeMove(const FFPSMeleeMoveReque
     const auto ShadowGrip=R.Kind==EFPSMeleeMove::ShadowStep?ShadowStepWeapon::ResolveGrip(Profile):ShadowStepWeapon::FResolvedGrip{};
     const bool bShadowStep=ShadowGrip.IsValid();
     if(bShadowStep)Item=ShadowGrip.Primary;
+    const bool bShieldCharge=R.Kind==EFPSMeleeMove::ShieldCharge&&Profile&&!Tool&&Profile->ActiveShield()!=nullptr;
+    if(bShieldCharge)Item=Profile->ActiveShield();
     // The dual thrust uses the same active pair and authored clock as the owner.
     const auto* KukriOffhand=Item&&!Tool&&R.Kind==EFPSMeleeMove::Thrust&&ColdSteelInventory::IsOneHandedMelee(*Item)?
         ColdSteelMelee::PairedOneHandedWeapon(Item,Profile):nullptr;
@@ -75,7 +78,7 @@ bool UFPSCharacterMovementComponent::AuthorizeMeleeMove(const FFPSMeleeMoveReque
         if(!PS||!PS->GetKukriMovement(R.KukriAttackId,uint8(R.Kind),Direction,Limit,Recovery))return false;
         if(KukriDash&&R.Distance!=0.f)return false;
     }
-    if(!Player||!Item||(!HammerUppercut&&!HammerSprint&&!KukriUppercut&&!KukriDash&&!KukriThrust&&!bShadowStep&&(Tool||!ColdSteelInventory::IsTwoHandedSword(*Item)))
+    if(!Player||!Item||(!HammerUppercut&&!HammerSprint&&!KukriUppercut&&!KukriDash&&!KukriThrust&&!bShadowStep&&!bShieldCharge&&(Tool||!ColdSteelInventory::IsTwoHandedSword(*Item)))
         ||Player->IsTraversing()||Player->IsSliding()||IsDodging()||IsBipodMovementLocked())return false;
     if(R.Direction.ContainsNaN()||R.Direction.GetSafeNormal2D().IsNearlyZero()||!FMath::IsFinite(R.Distance)
         ||R.Distance<0.f||R.Momentum.ContainsNaN())return false;
@@ -134,6 +137,16 @@ bool UFPSCharacterMovementComponent::AuthorizeMeleeMove(const FFPSMeleeMoveReque
         if(PS&&!PS->IsShadowStepDashOpen(Player))return false;
         Budget=Profile->ShadowStepStats().DashDistanceCM+20.f;
         Recovery=(ShadowStep::Stage1Duration-ShadowStep::Stage1DashStart)/ActionRate;
+        break;
+    }
+    case EFPSMeleeMove::ShieldCharge:
+    {
+        if(!bShieldCharge||Profile->MasteryProgress(ShieldCharge::SkillId).Level<1)return false;
+        const auto* PS=Player->GetPlayerState<AColdSteelPlayerState>();
+        if(PS&&!PS->IsShieldChargeDashOpen(Player))return false;
+        const float ChargeDist=Profile->ShieldChargeStats().ChargeDistanceCM;
+        Budget=ChargeDist+24.f;
+        Recovery=(ShieldCharge::TotalDurationForDistance(ChargeDist)-ShieldCharge::BraceSeconds)/ActionRate;
         break;
     }
     default:return false;
@@ -257,7 +270,7 @@ void UFPSCharacterMovementComponent::ProcessMeleeNetworkMove(const FFPSNetworkMo
     }
     if(Distance<=0.f||Player->IsTraversing()||IsDodging())return;
     const FVector Before=UpdatedComponent->GetComponentLocation();
-    if(R.Kind==EFPSMeleeMove::ShadowStep)ApplyShadowStepDashStep(Direction,Distance,false);
+    if(R.Kind==EFPSMeleeMove::ShadowStep||R.Kind==EFPSMeleeMove::ShieldCharge)ApplyShadowStepDashStep(Direction,Distance,false);
     else if((R.Kind==EFPSMeleeMove::Dash||R.Kind==EFPSMeleeMove::HammerDash||R.Kind==EFPSMeleeMove::Zhufeng)&&IsFalling())
     {
         FHitResult Hit;SafeMoveUpdatedComponent(Direction*Distance,UpdatedComponent->GetComponentQuat(),true,Hit);

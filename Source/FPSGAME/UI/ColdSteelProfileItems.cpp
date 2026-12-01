@@ -91,7 +91,7 @@ FColdSteelItem UColdSteelStatusModel::CreateItem(const FString& Def,int64 Count)
     if(const FString* Data=Definitions.Find(I.Definition))I.Data=*Data;
     ColdSteelItemRarity::Normalize(I);
     I.LoadedAmmoType=AmmoGroupFor(I);
-    const bool HasNoMagazine=IsMeleeWeapon(I)||IsBow(I)||ColdSteelInventory::IsStaff(I);
+    const bool HasNoMagazine=IsMeleeWeapon(I)||IsBow(I)||ColdSteelInventory::IsStaff(I)||ColdSteelInventory::IsShield(I);
     I.Magazine=HasNoMagazine?0:Number(I,TEXT("gunsmith_base_mag"),30);
     if(HasNoMagazine)I.Reserve=0;
     I.StackMax=Number(I,TEXT("maxStack"),Number(I,TEXT("stack_max"),1));
@@ -129,9 +129,36 @@ bool UColdSteelStatusModel::SanitizeNetworkItem(FColdSteelItem& Item) const
     bool Changed=false;
     FString CatalogType;
     const bool Staff=Catalog->TryGetStringField(TEXT("weaponType"),CatalogType)&&CatalogType==TEXT("staff");
+    const bool Shield=(Catalog->TryGetStringField(TEXT("weaponType"),CatalogType)&&CatalogType==TEXT("shield"))
+        ||(Catalog->TryGetStringField(TEXT("category"),CatalogType)&&CatalogType==TEXT("weapon_shield"));
     if(Staff)
     {
         ColdSteelStaff::ApplyEquipmentDefinition(*Data,*Catalog);
+        Item.Magazine=Item.Reserve=Item.VirtualMagazineAmmo=0;
+        Item.LoadedAmmoType.Reset();
+        Changed=true;
+    }
+    if(Shield)
+    {
+        for(const TCHAR* Key:{TEXT("category"),TEXT("type"),TEXT("weaponType"),TEXT("offhandType"),TEXT("weaponTypeTag"),TEXT("equipSlot")})
+        {
+            FString Value;
+            if(Catalog->TryGetStringField(Key,Value)){Data->SetStringField(Key,Value);Changed=true;}
+        }
+        bool TwoHanded=false;
+        if(Catalog->TryGetBoolField(TEXT("isTwoHanded"),TwoHanded)){Data->SetBoolField(TEXT("isTwoHanded"),TwoHanded);Changed=true;}
+        for(const TCHAR* ObjectKey:{TEXT("defense"),TEXT("shield"),TEXT("enhancement")})
+        {
+            const TSharedPtr<FJsonObject>* Obj=nullptr;
+            if(Catalog->TryGetObjectField(ObjectKey,Obj)&&*Obj)
+            {
+                FString Serialized;
+                FJsonSerializer::Serialize((*Obj).ToSharedRef(),TJsonWriterFactory<TCHAR,TCondensedJsonPrintPolicy<TCHAR>>::Create(&Serialized));
+                TSharedPtr<FJsonObject> Copy;
+                if(FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Serialized),Copy)&&Copy)
+                {Data->SetObjectField(ObjectKey,Copy);Changed=true;}
+            }
+        }
         Item.Magazine=Item.Reserve=Item.VirtualMagazineAmmo=0;
         Item.LoadedAmmoType.Reset();
         Changed=true;
@@ -232,7 +259,7 @@ bool UColdSteelStatusModel::SanitizeNetworkItem(FColdSteelItem& Item) const
     if(!Catalog->TryGetNumberField(TEXT("gunsmith_base_mag"),CatalogMag)||CatalogMag<=0.)
         if(!Catalog->TryGetNumberField(TEXT("capacity"),CatalogMag)||CatalogMag<=0.)CatalogMag=30.;
     const int32 MaxMagazine=FMath::Clamp(int32(FMath::Max(1.,CatalogMag*4.)),1,1000);
-    if(!Staff&&!IsMeleeWeapon(Item)&&!IsBow(Item))
+    if(!Staff&&!Shield&&!IsMeleeWeapon(Item)&&!IsBow(Item))
     {
         if(Item.Magazine<0||Item.Magazine>MaxMagazine){Item.Magazine=FMath::Clamp(Item.Magazine,0,MaxMagazine);Changed=true;}
         if(Item.VirtualMagazineAmmo<0||Item.VirtualMagazineAmmo>Item.Magazine)
@@ -424,6 +451,7 @@ static ColdSteelInventory::FQuickWeaponTarget WeaponTargetInGroup(const UColdSte
     const auto* Left=Model.Equipped(Off);
     if(IsWoodenTorch(Item) && Main && IsAlchemySpellbook(*Main) && CanEquip(Item,Off))
         return {Off,!Left};
+    if(IsShield(Item)&&!Locked(Current.Items,Off))return MoveItem(Id,1,Off);
     if(IsAlchemySpellbook(Item))
     {
         if(!Main && Left && IsWoodenTorch(*Left))return {Active,true};

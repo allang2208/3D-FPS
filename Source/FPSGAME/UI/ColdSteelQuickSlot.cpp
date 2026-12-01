@@ -9,6 +9,7 @@
 #include "../Weapons/Kukri/KukriWeaponComponent.h"
 #include "../Weapons/Kukri/OffhandKukriComponent.h"
 #include "../Weapons/Staff/StaffOffhandMeleeComponent.h"
+#include "../Weapons/Shield/OffhandShieldComponent.h"
 #include "../Production/ProductionToolComponent.h"
 #include "../Weapons/RuneOrbBladesComponent.h"
 #include "../Weapons/StarMarrowComponent.h"
@@ -464,6 +465,24 @@ void UColdSteelQuickSlot::Refresh()
             Message=bKukriHeld?Kukri->ShadowStepStatusText():bOffhandHeld?Offhand->ShadowStepStatusText():TEXT("需单手刀斧");
             Dim=!Message.IsEmpty();
         }
+    }
+    else if(Binding.Skill==TEXT("shieldSlam"))
+    {
+        Remaining=Model->ShieldSlamCooldown();
+        const float Duration=Model->ShieldSlamCooldownDuration();
+        Fraction=Duration>0.f?Remaining/Duration:0.f;
+        const auto* Shield=FindComp.template operator()<UOffhandShieldComponent>();
+        Message=Shield?Shield->ShieldSlamStatusText():TEXT("需装备盾牌");
+        Dim=!Message.IsEmpty();
+    }
+    else if(Binding.Skill==TEXT("shieldCharge"))
+    {
+        Remaining=Model->ShieldChargeCooldown();
+        const float Duration=Model->ShieldChargeCooldownDuration();
+        Fraction=Duration>0.f?Remaining/Duration:0.f;
+        const auto* Shield=FindComp.template operator()<UOffhandShieldComponent>();
+        Message=Shield?Shield->ShieldChargeStatusText():TEXT("需装备盾牌");
+        Dim=!Message.IsEmpty();
     }
     else if(Binding.Skill==TEXT("swordUppercut"))
     {

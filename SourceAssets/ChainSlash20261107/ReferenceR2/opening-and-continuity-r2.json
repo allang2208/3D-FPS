@@ -1,0 +1,126 @@
+{
+  "Standard": {
+    "frames": 325,
+    "grip_drift": {
+      "r": {
+        "pos_mm": 0.00231,
+        "rot_deg": 0.0003
+      },
+      "l": {
+        "pos_mm": 0.00017,
+        "rot_deg": 3e-05
+      }
+    },
+    "seam_pos_cm": 0.0,
+    "seam_rot_deg": 2e-06,
+    "max_arm_step_deg": 10.75,
+    "max_arm_step_at": [
+      "upperarm_r",
+      129,
+      1.075
+    ],
+    "bare_opening_frames": 0,
+    "sides": {
+      "r": {
+        "opening_verts": 61,
+        "shoulder_travel_cm": 12.27,
+        "unique_fits": 3,
+        "cases": {
+          "game_75_16x9": {
+            "frame_count": 0,
+            "bottom_gap_cm": 4.61
+          },
+          "expanded_85_21x9": {
+            "frame_count": 0,
+            "bottom_gap_cm": 2.63
+          },
+          "sprint_entry": {
+            "frame_count": 0,
+            "bottom_gap_cm": null
+          }
+        }
+      },
+      "l": {
+        "opening_verts": 61,
+        "shoulder_travel_cm": 11.88,
+        "unique_fits": 4,
+        "cases": {
+          "game_75_16x9": {
+            "frame_count": 0,
+            "bottom_gap_cm": 1.74
+          },
+          "expanded_85_21x9": {
+            "frame_count": 3,
+            "bottom_gap_cm": -0.48
+          },
+          "sprint_entry": {
+            "frame_count": 0,
+            "bottom_gap_cm": null
+          }
+        }
+      }
+    }
+  },
+  "LongGrip": {
+    "frames": 325,
+    "grip_drift": {
+      "r": {
+        "pos_mm": 0.00229,
+        "rot_deg": 0.0003
+      },
+      "l": {
+        "pos_mm": 0.00019,
+        "rot_deg": 3e-05
+      }
+    },
+    "seam_pos_cm": 0.0,
+    "seam_rot_deg": 2e-06,
+    "max_arm_step_deg": 11.19,
+    "max_arm_step_at": [
+      "upperarm_r",
+      128,
+      1.067
+    ],
+    "bare_opening_frames": 0,
+    "sides": {
+      "r": {
+        "opening_verts": 61,
+        "shoulder_travel_cm": 12.27,
+        "unique_fits": 3,
+        "cases": {
+          "game_75_16x9": {
+            "frame_count": 0,
+            "bottom_gap_cm": 4.58
+          },
+          "expanded_85_21x9": {
+            "frame_count": 0,
+            "bottom_gap_cm": 2.61
+          },
+          "sprint_entry": {
+            "frame_count": 0,
+            "bottom_gap_cm": null
+          }
+        }
+      },
+      "l": {
+        "opening_verts": 61,
+        "shoulder_travel_cm": 11.96,
+        "unique_fits": 3,
+        "cases": {
+          "game_75_16x9": {
+            "frame_count": 0,
+            "bottom_gap_cm": 1.72
+          },
+          "expanded_85_21x9": {
+            "frame_count": 3,
+            "bottom_gap_cm": -0.43
+          },
+          "sprint_entry": {
+            "frame_count": 0,
+            "bottom_gap_cm": null
+          }
+        }
+      }
+    }
+  }
+}

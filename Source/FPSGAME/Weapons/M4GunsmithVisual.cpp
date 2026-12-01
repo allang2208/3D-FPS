@@ -17,6 +17,7 @@
 #include "SVDAttachments.h"
 #include "SVCHWeaponAssets.h"
 #include "PKMAttachments.h"
+#include "WeaponBipodDeploymentComponent.h"
 #include "PSO1AttachmentAssets.h"
 #include "M16Attachments.h"
 #include "A762WeaponAssets.h"
@@ -416,9 +417,11 @@ float AFPSGAMECharacter::GetScopePresentationAlpha() const
     // Peakwatch shares the owner-local lens capture. Other bow sights retain
     // their existing presentation; this alpha never hides the combat HUD.
     if(Bow && Bow->IsEquipped())return Bow->PhysicalScopeAlpha();
-    if(!UsesPhysicalScope()||!bInventoryWeaponReady||IsTraversing()||(IsM24Weapon()?IsWeaponBusyForAim():IsWeaponBusy()))return 0.f;
+    const bool bMountedReload = BipodDeployment && BipodDeployment->KeepsMountDuringReload();
+    if(!UsesPhysicalScope()||!bInventoryWeaponReady||IsTraversing()||(!bMountedReload&&(IsM24Weapon()?IsWeaponBusyForAim():IsWeaponBusy())))return 0.f;
     const float ScopeWeight=HasM24FactoryScope()?FMath::SmoothStep(.35f,.90f,1.f-GetM24UpperSightAlpha()):1.f;
-    return FMath::SmoothStep(.65f,.98f,CameraADSFactor)*ScopeWeight;
+    const float ReloadScopeMask=bMountedReload?(1.f-BipodDeployment->MountedReloadFramingWeight()):1.f;
+    return FMath::SmoothStep(.65f,.98f,CameraADSFactor)*ScopeWeight*ReloadScopeMask;
 }
 
 // Seconds since the last shot, or a large value so callers can treat it as

@@ -17,6 +17,7 @@
 #include "KukriHeavyRhythm.h"
 #include "SwiftFalconHeavy.h"
 #include "../MeleeWeaponStats.h"
+#include "../MeleeGuardComponent.h"
 #include "../MeleeSmallTargetQuery.h"
 #include "../RuneSwordRhythm.h"
 #include "../../Combat/WeaponDamageTypes.h"
@@ -253,6 +254,8 @@ void UKukriWeaponComponent::GetCameraMotion(FVector& Location,FRotator& Rotation
     if(bQuickCombat){GetQuickCameraMotion(Location,Rotation,FovDelta);MirrorLone();return;}
     if(bShadowStep){GetShadowStepCameraMotion(Location,Rotation,FovDelta);MirrorLone();return;}
     if(bWhirlwind){GetWhirlwindCameraMotion(Location,Rotation,FovDelta);return;}
+    if(const auto* Guard=UMeleeGuardComponent::Find(GetOwner());Guard&&Guard->IsKukriGuard()&&Guard->GetGuardCameraMotion(Location,Rotation))
+    {MirrorLone();return;}
     // Toss-and-catch draw: the reference camera on the draw clip's own clock (KukriDrawRhythm; the hatchet's vertical toss
     // has its own curve in HatchetDrawRhythm).
     if(bEquipping&&OffhandBladeDraw::IsClip(CurrentClip))OffhandBladeDraw::Camera(IsLeftHatchetDraw(CurrentClip),Elapsed,Rotation,FovDelta);

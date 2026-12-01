@@ -4,6 +4,8 @@
 #include "../FPSGAMECharacter.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../Weapons/RuneSwordComponent.h"
+#include "../Weapons/MeleeGuardComponent.h"
+#include "../Movement/PlayerGuardBreakComponent.h"
 #include "../Weapons/Kukri/KukriWeaponComponent.h"
 #include "../Weapons/RuneSwordUppercutMotion.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
@@ -49,7 +51,10 @@ void AColdSteelPlayerState::ServerSwordUppercut_Implementation(uint32 Sequence,A
         ClientSwordUppercutResult(Sequence,ActionPawn,Accepted,State.UppercutStaminaSpent,State.SwordUppercutCooldown,
             State.SwordUppercutCooldownDuration,State.MartialCooldownRevision,Clock);
     };
+    const auto* Guard=UMeleeGuardComponent::Find(Pawn);
+    const auto* Broken=Pawn?Pawn->FindComponentByClass<UPlayerGuardBreakComponent>():nullptr;
     if(UppercutActiveSequence||IsSwordWhirlwindExecuting(Pawn)||!Pawn||Pawn!=ActionPawn||!ShadowModel||!Health||Health->IsDead()
+        ||(Guard&&Guard->IsGuarding())||(Broken&&Broken->IsActive())
         ||!Item||Item->InstanceId!=Weapon||!(ColdSteelInventory::IsTwoHandedSword(*Item)||ColdSteelInventory::IsOneHandedMelee(*Item))
         ||ShadowModel->ActiveProductionTool()
         ||Pawn->IsTraversing()||Pawn->IsDodging()||Pawn->IsSliding()||UBoundCongregateCaptureComponent::IsCaptured(Pawn))

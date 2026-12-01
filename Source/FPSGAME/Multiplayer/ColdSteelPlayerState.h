@@ -15,6 +15,8 @@
 #include "../Skills/FireMagicTypes.h"
 #include "../Skills/WhirlwindTypes.h"
 #include "../Skills/ShadowStepTypes.h"
+#include "../Skills/ShieldSlamTypes.h"
+#include "../Skills/ShieldChargeTypes.h"
 #include "../Weapons/Kukri/KukriAttackReceipt.h"
 #include "../Skills/ElectricMagicTypes.h"
 #include "Super90NetworkTypes.h"
@@ -368,6 +370,9 @@ public:
     void FinishSwordWhirlwind();
     void SettleSwordWhirlwind();
     bool IsSwordWhirlwindExecuting(const APawn* Pawn) const;
+    bool IsSwordUppercutExecuting(const APawn* Pawn) const { return UppercutActiveSequence!=0&&UppercutPawn.Get()==Pawn; }
+    bool IsShadowStepExecuting(const APawn* Pawn) const { return ShadowStepActiveSequence!=0&&ShadowStepPawn.Get()==Pawn; }
+    bool IsKukriAttackExecuting(const APawn* Pawn) const { return KukriAttack.Serial!=0&&KukriAttack.Pawn.Get()==Pawn; }
     bool SwordWhirlwindMove(uint32 MoveSequence,FVector& Direction,float& DistanceLimit) const;
     UFUNCTION(Server,Reliable) void ServerSwordWhirlwind(uint32 Sequence,APawn* Pawn,const FString& Weapon,bool Zhufeng,
         uint32 MoveSequence,FVector_NetQuantizeNormal Direction,bool Finish);
@@ -385,6 +390,27 @@ public:
     UFUNCTION(Client,Reliable) void ClientShadowStepResult(uint32 Sequence,APawn* Pawn,bool Accepted,double TotalSpent,float Cooldown,float Duration,int64 Revision,double ServerAt);
     UFUNCTION(Client,Reliable) void ClientShadowStepFollowupWindow(uint32 Sequence,APawn* Pawn,float WindowSeconds);
     UFUNCTION(Client,Reliable) void ClientShadowStepFollowupResult(uint32 Sequence,APawn* Pawn,bool Accepted);
+    uint32 RequestShieldSlam(const FString& ShieldId,const FVector& Origin,const FVector& Forward);
+    bool IsShieldSlamBracing(const APawn* Pawn) const;
+    float GetShieldSlamCastDamageReduction(const APawn* Pawn) const;
+    UFUNCTION(Server,Reliable) void ServerShieldSlam(uint32 Sequence,APawn* Pawn,const FString& ShieldId,FVector_NetQuantize Origin,FVector_NetQuantizeNormal Forward);
+    UFUNCTION(Client,Reliable) void ClientShieldSlamResult(uint32 Sequence,APawn* Pawn,bool Accepted,int32 HitCount,double TotalSpent,float Cooldown,float Duration,int64 Revision,double ServerAt);
+    uint32 RequestShieldCharge(const FString& ShieldId,const FVector& Origin,const FVector& Direction);
+    void ReportShieldChargeHit(uint32 Sequence,AActor* Target,const FVector& ContactOrigin,const FVector& Direction);
+    void ReportShieldChargeWallArrest(uint32 Sequence,const FVector& ImpactOrigin);
+    void FinishShieldCharge(uint32 Sequence);
+    bool IsShieldChargeDashOpen(const APawn* Pawn) const;
+    bool IsShieldChargeBracing(const APawn* Pawn) const;
+    float GetShieldChargeDamageReduction(const APawn* Pawn) const;
+    float GetShieldChargeGuardHalfAngleDegrees(const APawn* Pawn) const;
+    bool IsShieldChargeSlowImmune(const APawn* Pawn) const;
+    void HandleServerShieldChargeBlock(const AActor* Attacker);
+    FVector GetShieldChargeDirection(const APawn* Pawn) const;
+    UFUNCTION(Server,Reliable) void ServerShieldChargeStart(uint32 Sequence,APawn* Pawn,const FString& ShieldId,FVector_NetQuantize Origin,FVector_NetQuantizeNormal Direction);
+    UFUNCTION(Server,Reliable) void ServerShieldChargeHit(uint32 Sequence,APawn* Pawn,AActor* Target,FVector_NetQuantize ContactOrigin,FVector_NetQuantizeNormal Direction);
+    UFUNCTION(Server,Reliable) void ServerShieldChargeWallArrest(uint32 Sequence,APawn* Pawn,FVector_NetQuantize ImpactOrigin);
+    UFUNCTION(Server,Reliable) void ServerShieldChargeFinish(uint32 Sequence,APawn* Pawn);
+    UFUNCTION(Client,Reliable) void ClientShieldChargeResult(uint32 Sequence,APawn* Pawn,bool Accepted,bool bArrested,bool bResetSlamCooldown,int32 HitCount,FVector_NetQuantize CuePos,double TotalSpent,float Cooldown,float Duration,int64 Revision,double ServerAt);
     UFUNCTION(Server,Reliable) void ServerQuickCombat(uint32 Sequence,APawn* Pawn,float Duration,bool Finish,const FString& Equipment);
     UFUNCTION(Client,Reliable) void ClientQuickCombatRejected(uint32 Sequence);
     UFUNCTION(Server,Reliable) void ServerInventoryAction(const FColdSteelInventoryRequest& Request);
@@ -464,6 +490,31 @@ private:
     int32 ShadowStepKills=0;
     TSet<TWeakObjectPtr<AActor>> ShadowStepTargets[2];
     TSet<TWeakObjectPtr<AActor>> ShadowStepFollowTargets[2];
+    uint32 ShieldSlamSequence=0,ShieldSlamReceivedSequence=0,ShieldSlamReceiptSequence=0;
+    void TickShieldSlam();
+    void TickShieldCharge();
+    void SettleShieldCharge();
+    TWeakObjectPtr<APawn> ShieldSlamPawn;
+    UPROPERTY(Transient) TObjectPtr<UColdSteelStatusModel> ShieldSlamRewardModel;
+    FShieldSlamCast ServerShieldSlamCast;
+    double ShieldSlamBraceUntil=0.;
+    bool bShieldSlamAftershockPending=false;
+    double ShieldSlamAftershockAt=0.;
+    FVector ShieldSlamAftershockOrigin=FVector::ZeroVector;
+    uint32 ShieldChargeSequence=0,ShieldChargeReceivedSequence=0,ShieldChargeActiveSequence=0,ShieldChargeReceiptSequence=0;
+    TWeakObjectPtr<APawn> ShieldChargePawn;
+    UPROPERTY(Transient) TObjectPtr<UColdSteelStatusModel> ShieldChargeRewardModel;
+    FString ShieldChargeItemId;
+    FShieldChargeCast ServerShieldChargeCast;
+    FVector ShieldChargeStartOrigin=FVector::ZeroVector;
+    FVector ShieldChargeDirection=FVector::ForwardVector;
+    double ShieldChargeUntil=0.,ShieldChargeDashUntil=0.;
+    bool bShieldChargeArrested=false;
+    bool bShieldChargeEarthshatterFired=false;
+    bool bShieldChargeMomentumGranted=false;
+    int32 ShieldChargeHits=0,ShieldChargeKills=0;
+    int32 ShieldChargeCounterStacks=0,ShieldChargeRefluxUsed=0;
+    TSet<TWeakObjectPtr<AActor>> ShieldChargeTargets;
     void TickContainerRefresh();
     uint32 QuickCombatSequence=0,QuickCombatServerSequence=0,QuickCombatRequestSequence=0;
     double QuickCombatUntil=0.;

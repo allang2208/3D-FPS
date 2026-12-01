@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "mastered_at": "2026-11-28T15:14:27Z",
+  "spec_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR1\\master_spec.json",
+  "user_auditioned": false,
+  "gameplay_tested": false,
+  "items": [
+    {
+      "source_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR1\\CuratedCandidates\\SP_01_V2.wav",
+      "source_sha256": "476b2cac408147f90e801cd9e45b4b173ab18ae1d211794ac456a48fb887e261",
+      "master_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR1\\Masters\\S_SwordParry.wav",
+      "master_sha256": "bf4dd6201f8081c507c55d77e17eb32b19e4360fbd3b45419b96d0a9da17ed19",
+      "orig_sample_rate": 44100,
+      "sample_rate": 48000,
+      "bit_depth": 24,
+      "channels": 1,
+      "duration_sec": 0.7,
+      "trimmed_lead_ms": 0.0,
+      "applied_gain_db": -0.69,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -18.55,
+      "seamless_loop": false,
+      "dsp": {
+        "mono": true,
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -48.0,
+        "pre_pad_ms": 1.0,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.0,
+        "fade_out_ms": 25.0,
+        "loop_crossfade_sec": 0.0,
+        "target_rms_dbfs": -15.5,
+        "peak_ceiling_dbfs": -1.5
+      },
+      "name": "S_SwordParry",
+      "preset": "sfx_spatial"
+    },
+    {
+      "source_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR1\\CuratedCandidates\\WSP_01.wav",
+      "source_sha256": "ecc07dd29f2a5bdeab4dc96f7adbba9c634aed2cb5f211a412a0172c57033de3",
+      "master_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR1\\Masters\\S_WoodenShield_Parry.wav",
+      "master_sha256": "3e88603ddfcbc5fc9d0e9ac9abcc5a8c8db0054d031b54adfd5d76b9cba8a80f",
+      "orig_sample_rate": 44100,
+      "sample_rate": 48000,
+      "bit_depth": 24,
+      "channels": 1,
+      "duration_sec": 1.047,
+      "trimmed_lead_ms": 0.0,
+      "applied_gain_db": -0.01,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -19.49,
+      "seamless_loop": false,
+      "dsp": {
+        "mono": true,
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -48.0,
+        "pre_pad_ms": 1.0,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.0,
+        "fade_out_ms": 30.0,
+        "loop_crossfade_sec": 0.0,
+        "target_rms_dbfs": -15.5,
+        "peak_ceiling_dbfs": -1.5
+      },
+      "name": "S_WoodenShield_Parry",
+      "preset": "sfx_spatial"
+    }
+  ]
+}

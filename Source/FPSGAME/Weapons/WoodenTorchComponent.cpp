@@ -11,6 +11,7 @@
 #include "../UI/ColdSteelStatusModel.h"
 #include "../Building/VoxelBuildComponent.h"
 #include "WoodenTorchArmsComponent.h"
+#include "Shield/OffhandShieldComponent.h"
 #include "Staff/StaffGripPose.h"
 #include "Staff/StaffIlluminationProfile.h"
 #include "Staff/StaffWeaponComponent.h"
@@ -503,6 +504,22 @@ void UWoodenTorchComponent::TickComponent(float Delta,ELevelTick Type,FActorComp
                 * FMath::SmoothStep(.18f, WoodenTorch::RaiseSeconds, PoseTime);
             GaitWeight[Side] = bDrawProp ? FMath::Lerp(GaitWeight[Side], Target, GaitFollow) : 0.f;
             WoodenTorch::ApplyCarryMotion(*Hand, Side, Pawn->M4SprintPhase, GaitWeight[Side], SprintBlend, PoseTime);
+            if (!Side && bDrawProp)
+            {
+                if (const auto* Shield = UOffhandShieldComponent::Find(Pawn); Shield && Shield->HasMainHandBashClearance())
+                {
+                    FVector QuickOffset; FQuat QuickTurn;
+                    if (Shield->GetStaffBashClearance(QuickOffset, QuickTurn))
+                    {
+                        const FVector Pivot = StaffGripPose::RestContactInCamera().GetLocation();
+                        const FVector CurLoc = Hand->GetRelativeLocation();
+                        const FQuat CurRot = Hand->GetRelativeRotation().Quaternion();
+                        Hand->SetRelativeLocationAndRotation(
+                            Pivot + QuickTurn.RotateVector(CurLoc - Pivot) + QuickOffset,
+                            (QuickTurn * CurRot).GetNormalized());
+                    }
+                }
+            }
             if (Side && bDrawProp)
             {
                 const float UseLower = Potion && Potion->IsStowingOffhand() && !Potion->IsTwoHanded() ? Potion->OffhandLowerWeight() : 0.f;

@@ -255,6 +255,14 @@ const FColdSteelItem* UColdSteelStatusModel::ActiveSpellbook()const
     const auto* Book=Equipped(Slot);
     return Book&&Book->Definition==TEXT("ue_alchemy_spellbook")?Book:nullptr;
 }
+const FColdSteelItem* UColdSteelStatusModel::ActiveShield()const
+{
+    if(ActiveProductionTool())return nullptr;
+    const int32 Slot=Current.ActiveWeaponSlot==6?8:11;
+    if(ColdSteelInventory::Locked(Current.Items,Slot))return nullptr;
+    const auto* Shield=Equipped(Slot);
+    return Shield&&ColdSteelInventory::IsShield(*Shield)?Shield:nullptr;
+}
 double UColdSteelStatusModel::EquipmentMagicAttack()const
 {
     const auto* Main=Equipped();const auto* Book=ActiveSpellbook();

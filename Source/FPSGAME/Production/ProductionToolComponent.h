@@ -57,6 +57,7 @@ class FPSGAME_API UProductionToolComponent : public UActorComponent
     friend class AThunderHammerWireGameMode;
     friend class AThunderHammerClosureController;
     friend class AThunderHammerClosureGameMode;
+    friend class UMeleeGuardComponent;
 public:
     UProductionToolComponent();
     virtual void BeginPlay() override;

@@ -4,6 +4,8 @@
 #include "../FPSGAMECharacter.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../Weapons/RuneSwordComponent.h"
+#include "../Weapons/MeleeGuardComponent.h"
+#include "../Movement/PlayerGuardBreakComponent.h"
 #include "../Weapons/Kukri/KukriWeaponComponent.h"
 #include "../Weapons/ModularSwordVisual.h"
 #include "../Weapons/MeleeWeaponStats.h"
@@ -61,6 +63,8 @@ void AColdSteelPlayerState::ServerSwordWhirlwind_Implementation(uint32 Sequence,
     const auto* HP=Pawn?Pawn->FindComponentByClass<UFPSCombatHealthComponent>():nullptr;
     const auto* Status=Pawn?Pawn->FindComponentByClass<UCombatStatusFormula>():nullptr;
     const auto* Sword=Pawn?Pawn->FindComponentByClass<URuneSwordComponent>():nullptr;
+    const auto* Guard=UMeleeGuardComponent::Find(Pawn);
+    const auto* Broken=Pawn?Pawn->FindComponentByClass<UPlayerGuardBreakComponent>():nullptr;
     const auto* GS=GetWorld()->GetGameState();
     const double Clock=GS?GS->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds();
     const auto Reply=[&](bool Accepted)
@@ -72,7 +76,7 @@ void AColdSteelPlayerState::ServerSwordWhirlwind_Implementation(uint32 Sequence,
     if(WhirlwindActiveSequence||UppercutActiveSequence||!Pawn||Pawn!=ActionPawn||!ShadowModel||!HP||HP->IsDead()||
         !Item||Item->InstanceId!=Weapon||!(ColdSteelInventory::IsTwoHandedSword(*Item)||(!Zhufeng&&ColdSteelInventory::IsOneHandedMelee(*Item)))||ShadowModel->ActiveProductionTool()||
         Pawn->IsTraversing()||Pawn->IsDodging()||(!Zhufeng&&Pawn->IsSliding())||Pawn->IsCastBlockingLeftHandAction()||
-        IsQuickCombatExecuting(Pawn)||!PendingCastSkill.IsNone()||(Sword&&Sword->IsGuarding())||
+        IsQuickCombatExecuting(Pawn)||!PendingCastSkill.IsNone()||(Guard&&Guard->IsGuarding())||(Broken&&Broken->IsActive())||
         UBoundCongregateCaptureComponent::IsCaptured(Pawn)||(Status&&Status->BlocksMovement()))
     {Reply(false);return;}
     if(Zhufeng&&(!ColdSteelModularSword::UsesZhufengWhirlwind(*Item)||!MoveSequence||Direction.ContainsNaN()||

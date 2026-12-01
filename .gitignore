@@ -6685,3 +6685,9 @@ __pycache__/
 !/SourceAssets/ThunderJudgmentPrisonV2_20261129/Audio/master_spec.json
 !/SourceAssets/ThunderJudgmentPrisonV2_20261129/Audio/provenance.json
 !/SourceAssets/ThunderJudgmentPrisonV2_20261129/Meshes/geometry.json
+
+# WoodenBuckler / KukriGuard / M24Bipod / ChainSlashR2 (2026-11-27..2026-12-01): text recipes/scripts/manifests only; baked keyframe dumps, raw audio/PNG/FBX/blend stay local.
+/SourceAssets/Weapons/Shields/WoodenBuckler/Clips/
+/SourceAssets/KukriGuard20261127/Clips/
+/SourceAssets/ChainSlash20261107/ReferenceR2/Standard.json
+/SourceAssets/ChainSlash20261107/ReferenceR2/LongGrip.json

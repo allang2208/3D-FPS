@@ -291,6 +291,10 @@ struct FColdSteelProfile
     UPROPERTY() float LeapStrikeCooldownDuration = 0;
     UPROPERTY() float ShadowStepCooldown = 0;
     UPROPERTY() float ShadowStepCooldownDuration = 0;
+    UPROPERTY() float ShieldSlamCooldown = 0;
+    UPROPERTY() float ShieldSlamCooldownDuration = 0;
+    UPROPERTY() float ShieldChargeCooldown = 0;
+    UPROPERTY() float ShieldChargeCooldownDuration = 0;
     // Confirmed network uppercut costs travel with stamina snapshots.
     UPROPERTY() double UppercutStaminaSpent = 0.;
     /** Confirmed oath refunds; cumulative so mirror/RPC reordering cannot pay twice. */
@@ -452,6 +456,12 @@ namespace ColdSteelInventory
     inline bool IsStaff(const FColdSteelItem& Item)
     {
         return Text(Item,TEXT("weaponType"))==TEXT("staff");
+    }
+    inline bool IsShield(const FColdSteelItem& Item)
+    {
+        return Text(Item,TEXT("weaponType"))==TEXT("shield")
+            || Text(Item,TEXT("offhandType"))==TEXT("shield")
+            || Text(Item,TEXT("category"))==TEXT("weapon_shield");
     }
     inline bool IsShield(const FColdSteelItem& Item)
     {

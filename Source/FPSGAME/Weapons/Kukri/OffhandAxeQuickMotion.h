@@ -17,10 +17,10 @@ namespace OffhandAxeQuickMotion
     inline constexpr float SwingAt = HatchetDualChopRhythm::SwingSound / ClipRate;
     inline constexpr float ContactAt = HatchetDualChopRhythm::Strike.At / ClipRate;
     inline constexpr float ReleaseAt = KukriRhythm::DualThrustContactEnd / ClipRate;
-    // Finish the crossed carry inside the action, then give the gun its own
-    // short return. Neither hand starts a second recovery after the cast ends.
-    inline constexpr float CarryStart=.48f,CarryEnd=1.08f;
-    inline constexpr float Entry=.16f,EntryLead=.04f;
+    // Let the chop clear the target pull-out before sweeping smoothly back into the
+    // carry pose; eliminate the 40 ms entry freeze so both hands move together on frame 1.
+    inline constexpr float CarryStart=.54f,CarryEnd=1.20f;
+    inline constexpr float Entry=.18f,EntryLead=0.f;
     inline float Ease(float A,float B,float T)
     {const float X=FMath::Clamp((T-A)/(B-A),0.f,1.f);return X*X*X*(X*(X*6.f-15.f)+10.f);}
     inline float Carry(float T){return Ease(CarryStart,CarryEnd,T);}

@@ -43,6 +43,7 @@
 #include "../Weapons/RuneSwordRisingDragon.h"
 #include "../Weapons/Bow/BowWeaponComponent.h"
 #include "../Weapons/Bow/BowStats.h"
+#include "../Weapons/Shield/OffhandShieldComponent.h"
 #include "../Weapons/Staff/StaffWeaponComponent.h"
 #include "../Weapons/WoodenTorchItem.h"
 #include "../Weapons/WoodenTorchItem.h"
@@ -254,6 +255,7 @@ bool UColdSteelStatusModel::TriggerQuickCombat()
     if(!Player)return false;
     if(UBoundCongregateCaptureComponent::IsCaptured(Player))
         if(auto* Hands=Player->FindComponentByClass<UFPSUnarmedIdleComponent>();Hands&&Hands->IsEquipped())return Hands->BeginPunch();
+    if(auto* Shield=UOffhandShieldComponent::Find(Player);Shield&&Shield->IsEquipped())return Shield->BeginQuickCombat();
     if(!ActiveProductionTool()&&ColdSteelInventory::QuickTorch(Equipped(),Equipped(ActiveOffhandSlot())))
     {
         auto* Staff=Player->FindComponentByClass<UStaffWeaponComponent>();
@@ -317,7 +319,8 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
     // contacts previously trained bow mastery while correctly rejecting Hands.
     Training.bEligible=Combat && !Combat->IsDead() && !Victim->ActorHasTag(TEXT("Summoned")) && !Victim->ActorHasTag(TEXT("NoSkillTraining"))
         && (Mastery!=TEXT("bowMastery") || bBowEnemy)
-        && (!ColdSteelSkills::IsMeleeMastery(Mastery)||ColdSteelSkills::IsMasteryTrainingTarget(Shooter,Victim));
+        && (!ColdSteelSkills::IsMeleeMastery(Mastery)||ColdSteelSkills::IsMasteryTrainingTarget(Shooter,Victim))
+        && (!ColdSteelSkills::IsShieldMastery(Mastery)||ColdSteelSkills::IsMasteryTrainingTarget(Shooter,Victim));
     Training.bPerfectBowHit=Shot.bPerfectBowRelease && bBowEnemy && !Shot.bRicochet
         && Shooter && Shooter->HasAuthority();
     Training.bHeartPiercingArrow=Shot.bHeartPiercingArrow && bBowEnemy && !Shot.bRicochet
@@ -772,7 +775,7 @@ void UColdSteelStatusModel::QueueProgressNotices(const FColdSteelProfile& Before
         N.Detail=FString::Printf(TEXT("获得 %d 点属性点 · 打开角色状态进行分配"),After.Points-Before.Points);
         ProgressNotices.Add(MoveTemp(N));
     }
-    const FColdSteelSkillDefinition* NoticeDefinitions[]={&StormDomainSkill,&ThunderLanceSkill,&ThunderJudgmentSkill,&RifleSkill,&PistolSkill,&CriticalStrikeSkill,&FireballSkill,&FireTornadoSkill,&IceSpikeSkill,&IceWallSkill,&BlizzardSkill,&AbsoluteZeroSkill,&LightningSkill,&HolyLightSkill,&MeteorSkill,&FlameArmorSkill,&IceArmorSkill,&LightningHasteSkill,&DragonBreathSkill,&DodgeSkill,&DexterousHandsSkill,&QuickCombatSkill,&MasteryDefinition(TEXT("twoHandedMastery")),&MasteryDefinition(TEXT("oneHandedMastery")),&MasteryDefinition(TEXT("swordMastery")),&MasteryDefinition(TEXT("bluntMastery")),&MasteryDefinition(TEXT("machineGunMastery")),&MasteryDefinition(TEXT("shotgunMastery")),&MasteryDefinition(TEXT("bowMastery")),&MasteryDefinition(TEXT("heartPiercingArrow")),&MasteryDefinition(TEXT("magicArrowRain")),&MasteryDefinition(TEXT("elementalArrow")),&MasteryDefinition(TEXT("illuminationArrow")),&MasteryDefinition(TEXT("heavyStrike")),&MasteryDefinition(TEXT("swordUppercut")),&MasteryDefinition(TEXT("chainSlash")),&MasteryDefinition(TEXT("leapStrike")),&MasteryDefinition(TEXT("shadowStepSlash")),&MasteryDefinition(TEXT("whirlwind")),&MasteryDefinition(TEXT("dashAttack"))};
+    const FColdSteelSkillDefinition* NoticeDefinitions[]={&StormDomainSkill,&ThunderLanceSkill,&ThunderJudgmentSkill,&RifleSkill,&PistolSkill,&CriticalStrikeSkill,&FireballSkill,&FireTornadoSkill,&IceSpikeSkill,&IceWallSkill,&BlizzardSkill,&AbsoluteZeroSkill,&LightningSkill,&HolyLightSkill,&MeteorSkill,&FlameArmorSkill,&IceArmorSkill,&LightningHasteSkill,&DragonBreathSkill,&DodgeSkill,&DexterousHandsSkill,&QuickCombatSkill,&MasteryDefinition(TEXT("twoHandedMastery")),&MasteryDefinition(TEXT("oneHandedMastery")),&MasteryDefinition(TEXT("swordMastery")),&MasteryDefinition(TEXT("bluntMastery")),&MasteryDefinition(TEXT("shieldMastery")),&MasteryDefinition(TEXT("machineGunMastery")),&MasteryDefinition(TEXT("shotgunMastery")),&MasteryDefinition(TEXT("bowMastery")),&MasteryDefinition(TEXT("heartPiercingArrow")),&MasteryDefinition(TEXT("magicArrowRain")),&MasteryDefinition(TEXT("elementalArrow")),&MasteryDefinition(TEXT("illuminationArrow")),&MasteryDefinition(TEXT("heavyStrike")),&MasteryDefinition(TEXT("swordUppercut")),&MasteryDefinition(TEXT("chainSlash")),&MasteryDefinition(TEXT("leapStrike")),&MasteryDefinition(TEXT("shadowStepSlash")),&MasteryDefinition(TEXT("shieldSlam")),&MasteryDefinition(TEXT("shieldCharge")),&MasteryDefinition(TEXT("whirlwind")),&MasteryDefinition(TEXT("dashAttack"))};
     for(const auto* Definition:NoticeDefinitions)
     {
     const auto* Old=Before.Skills.Find(Definition->Id); const auto* New=After.Skills.Find(Definition->Id);
@@ -830,6 +833,9 @@ void UColdSteelStatusModel::QueueProgressNotices(const FColdSteelProfile& Before
         if(Definition->Id==TEXT("chainSlash")){const auto C=ChainSlashStats(New->Level);N.Detail=FString::Printf(TEXT("每段 %.1f%% · 冷却 %.1f s · 体力 %.1f"),C.DamageMultiplier*100.f,C.CooldownSeconds,C.StaminaCost);}
         if(Definition->Id==TEXT("leapStrike")){const auto C=LeapStrikeStats(New->Level);N.Detail=FString::Printf(TEXT("伤害 %.1f%% · 半径 %.1f m · 跳距 %.1f m"),C.DamageMultiplier*100.f,C.RadiusCM/100.f,C.ReachCM/100.f);}
         if(Definition->Id==TEXT("shadowStepSlash")){const auto C=ShadowStepStats(New->Level);N.Detail=FString::Printf(TEXT("一段 %.0f%% / 二段 %.0f%% · 突进 %.1f m · 冷却 %.1f s"),C.Stage1DamageMultiplier*100.f,C.Stage2DamageMultiplier*100.f,C.DashDistanceCM/100.f,C.CooldownSeconds);}
+        if(Definition->Id==TEXT("shieldMastery")){const auto E=ColdSteelSkills::Effect(*Definition,New->Level);N.Detail=FString::Printf(TEXT("盾防 +%.1f%% · 盾击伤害 +%.1f%% · 格挡耗体 −%.0f%% · 招架窗口 +%.0f%%"),E.DamagePercent*100.f,E.DamagePercent*100.f,E.CooldownReduction*100.f,E.CooldownReduction*100.f);}
+        if(Definition->Id==TEXT("shieldSlam")){const auto C=ShieldSlamStats(New->Level);N.Detail=FString::Printf(TEXT("扇形 %.1f m · 击退 %.1f m · 削韧 %.0f · 冷却 %.1f s"),C.RangeCM/100.f,C.KnockbackCM/100.f,C.ToughnessDamage,C.CooldownSeconds);}
+        if(Definition->Id==TEXT("shieldCharge")){const auto C=ShieldChargeStats(New->Level);N.Detail=FString::Printf(TEXT("突进 %.1f m · 正面减伤 %.0f%% · 眩晕 %.1f s · 冷却 %.1f s"),C.ChargeDistanceCM/100.f,C.FrontalDamageReduction*100.f,C.StunSeconds,C.CooldownSeconds);}
         if(Definition->Id==TEXT("whirlwind"))N.Detail=FString::Printf(TEXT("大旋风 ×%.1f · 力量 +%d"),WhirlwindStats(New->Level).DamageMultiplier,New->Level);
         if(Definition->Id==TEXT("quickCombat")){const auto C=QuickCombatStats(New->Level);N.Detail=FString::Printf(TEXT("快速打击 %.0f · 体力 %.2f"),C.Damage,C.StaminaCost);}
         ProgressNotices.Add(MoveTemp(N));

@@ -5,6 +5,7 @@
 #include "../Diagnostics/FPSResourceLifecycle.h"
 #include "FPSFireMagicComponent.h"
 #include "../Production/WarhammerSlamFXSubsystem.h"
+#include "../Weapons/Shield/ShieldImpactFXSubsystem.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../UI/ColdSteelMagicQuickCast.h"
 #include "../UI/TransitLoadingSubsystem.h"
@@ -315,6 +316,20 @@ void FPlayerSkillPreparation::Tick()
                     Job.bHadFailures=true;
                 }
             }
+            if(Job.Skill==TEXT("shieldSlam")||Job.Skill==TEXT("quickCombat"))
+            {
+                const auto& Profile=Model->Snapshot();
+                const bool HasShield=Profile.Items.ContainsByPredicate([](const FColdSteelItem& Item)
+                {return (Item.Place==0||Item.Place==1||Item.Place==5)&&ColdSteelInventory::IsShield(Item);});
+                auto* ShieldFX=HasShield?Model->GetWorld()->GetSubsystem<UShieldImpactFXSubsystem>():nullptr;
+                if(ShieldFX&&!CanPrepareRender()) bShieldFXPreparationPending=true;
+                else if(ShieldFX&&!ShieldFX->PrepareBackground())
+                {
+                    if(FPlatformTime::Seconds()-BindingsStartedAt<10.)return;
+                    UE_LOG(LogTemp,Warning,TEXT("PlayerSkillBackground: shield FX pool still preparing; continue without holding entry"));
+                    Job.bHadFailures=true;
+                }
+            }
             UE_LOG(LogTemp,Display,TEXT("PlayerSkillBackground: %s %d/%d %s (optional render backlog=%d)"),Job.bHadFailures?TEXT("finished with skipped preparation"):TEXT("assets bound"),Cursor+1,Jobs.Num(),*Job.Skill.ToString(),DeferredRenderPaths.Num());
             ++Cursor;AssetCursor=0;bBindingsDelivered=false;Progress=float(Cursor)/Jobs.Num();continue;
         }
@@ -372,7 +387,7 @@ bool FPlayerSkillPreparation::CanPrepareRender()
 
 void FPlayerSkillPreparation::TickDeferredRender()
 {
-    if(DeferredRenderPaths.IsEmpty()&&!bWarhammerPreparationPending)return;
+    if(DeferredRenderPaths.IsEmpty()&&!bWarhammerPreparationPending&&!bShieldFXPreparationPending)return;
     const double Now=FPlatformTime::Seconds();
     if(Now<NextRenderAdmissionSeconds)return;
     if(!CanPrepareRender())
@@ -410,5 +425,16 @@ void FPlayerSkillPreparation::TickDeferredRender()
         auto* FX=Model->GetWorld()->GetSubsystem<UWarhammerSlamFXSubsystem>();
         if(!FX||FX->PrepareBackground()||Now-DeferredRenderStartedAt>10.)
         {bWarhammerPreparationPending=false;DeferredRenderStartedAt=0.;}
+        return;
+    }
+    if(bShieldFXPreparationPending)
+    {
+        const bool HasShield=Model->Items().ContainsByPredicate([](const FColdSteelItem& Item)
+            {return (Item.Place==0||Item.Place==1||Item.Place==5)&&ColdSteelInventory::IsShield(Item);});
+        if(!HasShield){bShieldFXPreparationPending=false;DeferredRenderStartedAt=0.;return;}
+        if(DeferredRenderStartedAt==0.)DeferredRenderStartedAt=Now;
+        auto* ShieldFX=Model->GetWorld()->GetSubsystem<UShieldImpactFXSubsystem>();
+        if(!ShieldFX||ShieldFX->PrepareBackground()||Now-DeferredRenderStartedAt>10.)
+        {bShieldFXPreparationPending=false;DeferredRenderStartedAt=0.;}
     }
 }

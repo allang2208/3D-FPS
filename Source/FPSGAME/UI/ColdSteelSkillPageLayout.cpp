@@ -33,7 +33,7 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
     ElectricDetailButtons.Reset();LightningDetailButton.Reset();HolyLightDetailButton.Reset();
     LightningHasteDetailButton.Reset();IceArmorDetailButton.Reset();IceSpikeDetailButton.Reset();
     BlizzardDetailButton.Reset();AbsoluteZeroDetailButton.Reset();ThunderJudgmentDetailButton.Reset();FireTornadoDetailButton.Reset();IceWallDetailButton.Reset();
-    ChainSlashDetailButton.Reset();LeapStrikeDetailButton.Reset();ShadowStepDetailButton.Reset();UppercutDetailButton.Reset();DetailButton.Reset();PistolDetailButton.Reset();CriticalDetailButton.Reset();FireballDetailButton.Reset();HeavyDetailButton.Reset();DodgeDetailButton.Reset();DexterousHandsDetailButton.Reset();BackButton.Reset();FilterButtons.Reset();
+    ChainSlashDetailButton.Reset();LeapStrikeDetailButton.Reset();ShadowStepDetailButton.Reset();ShieldSlamDetailButton.Reset();ShieldChargeDetailButton.Reset();UppercutDetailButton.Reset();DetailButton.Reset();PistolDetailButton.Reset();CriticalDetailButton.Reset();FireballDetailButton.Reset();HeavyDetailButton.Reset();DodgeDetailButton.Reset();DexterousHandsDetailButton.Reset();BackButton.Reset();FilterButtons.Reset();
     if (!Model) return Label(TEXT("技能数据暂不可用"),14,ColdSteelUI::TextSecondary);
     auto Column=SNew(SVerticalBox);
     // 2026-11-17: 配置快捷魔法 removed; the skill tree header's 魔法轮盘 button configures the staff wheel.
@@ -48,7 +48,7 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
         Column->AddSlot().AutoHeight().Padding(16/Scale,12/Scale)[Filters];
         SAssignNew(Scroll,SScrollBox).AllowOverscroll(EAllowOverscroll::No);
         ColdSteelUI::ApplyGoldScroll(Scroll.ToSharedRef(),FVector2D(5.5f/Scale,5.5f/Scale),FMargin(4/Scale,0,0,0),true);
-        if(Category<=1)for(FName Id:{FName(TEXT("twoHandedMastery")),FName(TEXT("oneHandedMastery")),FName(TEXT("swordMastery")),FName(TEXT("bluntMastery")),FName(TEXT("machineGunMastery")),FName(TEXT("shotgunMastery")),FName(TEXT("bowMastery")),FName(TEXT("heartPiercingArrow"))})
+        if(Category<=1)for(FName Id:{FName(TEXT("twoHandedMastery")),FName(TEXT("oneHandedMastery")),FName(TEXT("swordMastery")),FName(TEXT("bluntMastery")),FName(TEXT("shieldMastery")),FName(TEXT("machineGunMastery")),FName(TEXT("shotgunMastery")),FName(TEXT("bowMastery")),FName(TEXT("heartPiercingArrow"))})
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[SNew(SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale).OnClicked_UObject(this,&ThisClass::OpenDetail,Id)[Overview(true,Id)]];
         if(Category<=1) Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
             [SAssignNew(DetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
@@ -146,6 +146,12 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
         if(Category==0||Category==2)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
             [SAssignNew(ShadowStepDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("shadowStepSlash")))[Overview(true,TEXT("shadowStepSlash"))]];
+        if(Category==0||Category==2)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
+            [SAssignNew(ShieldSlamDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+                .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("shieldSlam")))[Overview(true,TEXT("shieldSlam"))]];
+        if(Category==0||Category==2)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
+            [SAssignNew(ShieldChargeDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+                .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("shieldCharge")))[Overview(true,TEXT("shieldCharge"))]];
         Column->AddSlot().FillHeight(1)[Scroll.ToSharedRef()];
         Column->AddSlot().AutoHeight().Padding(16/Scale,8/Scale)[Paragraph(TEXT("拖动主动技能卡到 Q/E/X/1–0；空槽移动，占用槽交换，拖出解绑。F 为快速进战，G 为当前武器特殊功能，专属槽不可替换。E 优先交互；左 Shift 短按仍可闪避。"),12,ColdSteelUI::TextTertiary,PageWidth-32)];
     }
@@ -202,6 +208,34 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
                 T.Stage1DamageBase*100.f,T.Stage1DamageMax*100.f,T.Stage2DamageBase*100.f,T.Stage2DamageMax*100.f,
                 T.DashDistanceBaseCM/100.f,T.DashDistanceMaxCM/100.f,T.CooldownBase,T.CooldownMin,T.StaminaBase,T.StaminaMax),14,ColdSteelUI::TextSecondary,PageWidth-44)];
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("单手近战限定（单持、双持、手枪/法杖配副手弯刀或手斧皆可，不含火把与生产工具）。一段穿身穿透普通/精英敌人，遇领主/首领或墙体停止；整条突进轨迹矩形范围内的所有敌人均会受击并挂上掠影印记，终点瞬斩定格顿帧并解锁 0.9 秒追斩窗口。再按技能键或左键零体力挥出二段宽幅反手追斩，同步斩击前方与周身近身并引爆所有已标记的穿身目标（无需强转镜头，背身或破韧目标暴击率 +25%）。双持分左右手各 60%（合计 120%）分别触发暴击与附魔。起手扣体并开始冷却，中断不返还。"),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[TrainingCard()];
+        }
+        else if(SelectedSkill==TEXT("shieldSlam"))
+        {
+            const TCHAR* Labels[]={TEXT("扇形重钝击伤害"),TEXT("扇形半径 / 角度"),TEXT("极大击退距离"),TEXT("韧性伤害"),TEXT("冷却时间"),TEXT("体力消耗"),TEXT("升级所需修炼")};
+            for(int32 I=0;I<7;++I)Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(Labels[I],I)];
+            const auto& T=Definition(SelectedSkill).ShieldSlam;
+            Scroll->AddSlot().Padding(16/Scale,12/Scale)[Note(FString::Printf(
+                TEXT("1–20级线性成长：基础伤害 %.0f→%.0f（力量系数 %.1f→%.1f + 盾牌物防系数 %.1f→%.1f，并受盾牌精通加成），扇形半径 %.1f→%.1f m（%.0f°），击退 %.1f→%.1f m，削韧 %.0f→%.0f，冷却 %.0f→%.0f s，体力 %.0f→%.0f。"),
+                T.DamageBase,T.DamageMax,T.StrengthFactorBase,T.StrengthFactorMax,T.ShieldDefenseFactorBase,T.ShieldDefenseFactorMax,
+                T.RangeBaseCM/100.f,T.RangeMaxCM/100.f,T.FanHalfAngleDegrees*2.f,T.KnockbackBaseCM/100.f,T.KnockbackMaxCM/100.f,
+                T.ToughnessBase,T.ToughnessMax,T.CooldownBase,T.CooldownMin,T.StaminaBase,T.StaminaMax),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("盾牌限定（含单持副手盾及搭配单手近战、手枪或法杖）。持盾左手向身体外侧大幅横扫，前方120°扇区内所有敌方单位均受重钝击伤害、高额削韧及极大击退（击退不受韧性限制）。起手扣除体力并开始冷却，中断不返还。"),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[TrainingCard()];
+        }
+        else if(SelectedSkill==TEXT("shieldCharge"))
+        {
+            const TCHAR* Labels[]={TEXT("冲撞重钝击伤害"),TEXT("破阵突进距离"),TEXT("冲锋正面减伤"),TEXT("眩晕 / 击退距离"),TEXT("韧性伤害"),TEXT("冷却时间"),TEXT("体力消耗"),TEXT("升级所需修炼")};
+            for(int32 I=0;I<8;++I)Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(Labels[I],I)];
+            const auto& T=Definition(SelectedSkill).ShieldCharge;
+            Scroll->AddSlot().Padding(16/Scale,12/Scale)[Note(FString::Printf(
+                TEXT("1–20级线性成长：基础伤害 %.0f→%.0f（力量系数 %.1f→%.1f + 盾牌物防系数 %.1f→%.1f，并受盾牌精通加成），突进距离 %.1f→%.1f m，冲锋正面减伤 %.0f%%→%.0f%%（满级正面免伤），眩晕 %.1f→%.1f s，击退 %.1f→%.1f m，削韧 %.0f→%.0f，冷却 %.1f→%.1f s，体力 %.0f→%.0f。"),
+                T.DamageBase,T.DamageMax,T.StrengthFactorBase,T.StrengthFactorMax,T.ShieldDefenseFactorBase,T.ShieldDefenseFactorMax,
+                T.ChargeDistanceBaseCM/100.f,T.ChargeDistanceMaxCM/100.f,
+                T.DamageReductionBase*100.f,T.DamageReductionMax*100.f,
+                T.StunBaseSeconds,T.StunMaxSeconds,
+                T.KnockbackBaseCM/100.f,T.KnockbackMaxCM/100.f,T.ToughnessBase,T.ToughnessMax,T.CooldownBase,T.CooldownMin,T.StaminaBase,T.StaminaMax),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("盾牌限定（含单持副手盾及搭配单手近战、手枪或法杖）。将盾牌沉肩护在身前向前高速破阵突进，冲锋期间正面140°受击减伤随等级升至100%免伤；沿途撞开并眩晕所有普通/精英敌人（每目标结算一次），撞击领主、首领或实墙时急停震爆。起手扣除体力并开始冷却，中断不返还。"),12,ColdSteelUI::TextTertiary,PageWidth-44)];
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[TrainingCard()];
         }
         else if(SelectedSkill==TEXT("illuminationArrow"))
@@ -374,6 +408,21 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
             Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(TEXT("力量加成"),2)];
             Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(TEXT("仅近战武器可施放。持双手剑、战锤或尼泊尔弯刀按住左键蓄满后松开；双手剑与弯刀也可拖入快捷栏，按一次自动蓄满释放。1 级倍率 2.5、蓄力 2 秒、力量 +1；每升一级倍率 +0.1、蓄力 −0.05 秒、力量 +1。蓄力期间持续消耗体力并暂停自然恢复，蓄满后继续按住仍会扣除；松手或取消后停止，已消耗体力不返还。体力耗尽自动取消蓄力，双手与武器平滑收回至待机，不触发攻击。释放时另消耗当前重击的出手体力，体力不足则取消出手；无额外冷却，收招结束才能再次使用。力量常驻并参与武器属性伤害；中途换装、死亡或动作冲突取消蓄力，不保存进行中的动作。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+        }
+        else if(SelectedSkill==TEXT("shieldMastery"))
+        {
+            Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(TEXT("盾牌物防 / 魔防提升"),0)];
+            Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(TEXT("盾击与盾牌猛击伤害"),1)];
+            Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(TEXT("盾牌格挡体力消耗"),2)];
+            Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(TEXT("盾牌招架窗口延长"),3)];
+            Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(TEXT("升级所需修炼"),4)];
+            Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
+            const auto& D=Definition(SelectedSkill);
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(FString::Printf(
+                TEXT("适用所有副手盾牌（单持副手盾及搭配单手近战、手枪或法杖皆生效）。每级提升装备盾牌物理与魔法防御+%.1f%%、盾击与盾牌猛击伤害+%.1f%%、盾牌格挡体力消耗−%.0f%%、盾牌招架窗口+%.0f%%；%d级盾防+%.0f%%、盾击伤害+%.0f%%、格挡耗体−%.0f%%、招架窗口+%.0f%%。"),
+                D.DamagePercentPerLevel*100.f,D.DamagePercentPerLevel*100.f,D.CooldownReductionPerLevel*100.f,D.CooldownReductionPerLevel*100.f,
+                D.MaxLevel,D.DamagePercentPerLevel*D.MaxLevel*100.f,D.DamagePercentPerLevel*D.MaxLevel*100.f,
+                D.CooldownReductionPerLevel*D.MaxLevel*100.f,D.CooldownReductionPerLevel*D.MaxLevel*100.f),12,ColdSteelUI::TextTertiary,PageWidth-44)];
         }
         else if(Additional(SelectedSkill))
         {

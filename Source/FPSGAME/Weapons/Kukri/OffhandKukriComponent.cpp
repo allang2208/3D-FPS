@@ -6,6 +6,7 @@
 #include "../../Skills/LightningHasteSpeed.h"
 #include "Sound/SoundBase.h"
 #include "OffhandKukriAuthoredStrike.h"
+#include "OffhandQuickTransition.h"
 #include "OffhandKukriAuthoredUppercut.h"
 #include "OffhandShadowStepMotion.h"
 #include "OffhandAxeQuickMotion.h"
@@ -80,26 +81,48 @@ void UPistolHatchetArmsMeshComponent::FinalizeBoneTransform()
 {
     auto& Pose=GetEditableComponentSpaceTransforms();
     const auto* Mesh=GetSkeletalMeshAsset();
-    if(bCrossedCarry&&Mesh&&!CarryBones.IsEmpty()&&Pose.Num()==Mesh->GetRefSkeleton().GetNum())
+    if(bCrossedCarry&&CarryWeight>UE_SMALL_NUMBER&&Mesh&&!CarryBones.IsEmpty()&&Pose.Num()==Mesh->GetRefSkeleton().GetNum())
     {
         namespace K=OffhandKukriPose;
+        const auto& Ref=Mesh->GetRefSkeleton();
         const float A=K::Ease(AimWeight);
-        // Keep the accepted crossed-arm shoulder and elbow. A small wrist dip
-        // leaves clearance for the newly rotated axe fist beneath the gun hand.
+        // Solve the full crossed-carry target, then blend in parent-space local transforms
+        // by CarryWeight. This avoids any 1-frame reach-clamp or forearm-twist snap when
+        // CarryWeight first leaves zero during the hatchet chop recovery.
         const FVector Wrist=CarryAnchorInCamera+PistolLeftWristOffset(A)+FVector(0.,0.,-FMath::Lerp(5.f,2.f,A));
         const FVector Shoulder=FMath::Lerp(K::Hip.LeftShoulder,K::Aim.LeftShoulder,A);
         const FVector Pole=FMath::Lerp(K::Hip.LeftPole,K::Aim.LeftPole,A);
         const FQuat ToMesh=GetRelativeRotation().Quaternion().Inverse();
-        const FVector TargetWrist=FMath::Lerp(Pose[Hand].GetLocation(),ToMesh.RotateVector(Wrist),CarryWeight);
-        const FVector TargetShoulder=FMath::Lerp(Pose[Upper].GetLocation(),ToMesh.RotateVector(Shoulder),CarryWeight);
-        const FVector TargetPole=FMath::Lerp(Pose[Lower].GetLocation(),ToMesh.RotateVector(Pole),CarryWeight);
-        const FQuat TargetHand=FQuat::Slerp(Pose[Hand].GetRotation(),ToMesh*CarryHandInCamera,CarryWeight).GetNormalized();
+        const FVector TargetWrist=ToMesh.RotateVector(Wrist);
+        const FVector TargetShoulder=ToMesh.RotateVector(Shoulder);
+        const FVector TargetPole=ToMesh.RotateVector(Pole);
+        const FQuat TargetHand=(ToMesh*CarryHandInCamera).GetNormalized();
         const SpellbookPistolArm::FJoints J{Clavicle,Upper,Lower,Hand,Twist01,Twist02};
-        // Keep the fitted fist closed as the elbow follows the wrist into the crossed hold.
-        SpellbookPistolArm::Solve(Mesh->GetRefSkeleton(),Pose,Pose,CarryBones,J,
-            TargetShoulder,TargetWrist,TargetPole,TargetHand,0.f,CarryWeight,CarryPose);
-        PistolHatchetCarry::FitFingers(Mesh->GetRefSkeleton(),CarryPose,CarryWeight);
-        for(const int32 I:CarryBones)Pose[I]=CarryPose[I];
+        SpellbookPistolArm::Solve(Ref,Pose,Pose,CarryBones,J,
+            TargetShoulder,TargetWrist,TargetPole,TargetHand,0.f,1.f,CarryPose);
+        PistolHatchetCarry::FitFingers(Ref,CarryPose,1.f);
+        if(CarryWeight>=1.f-UE_KINDA_SMALL_NUMBER)
+        {
+            for(const int32 I:CarryBones)Pose[I]=CarryPose[I];
+        }
+        else
+        {
+            TArray<FTransform> BlendedLocal;BlendedLocal.SetNum(CarryBones.Num());
+            for(int32 KIdx=0;KIdx<CarryBones.Num();++KIdx)
+            {
+                const int32 I=CarryBones[KIdx];
+                const int32 Parent=Ref.GetParentIndex(I);
+                const FTransform Src=Parent>=0?Pose[I].GetRelativeTransform(Pose[Parent]):Pose[I];
+                const FTransform Dst=Parent>=0?CarryPose[I].GetRelativeTransform(CarryPose[Parent]):CarryPose[I];
+                BlendedLocal[KIdx].Blend(Src,Dst,CarryWeight);
+            }
+            for(int32 KIdx=0;KIdx<CarryBones.Num();++KIdx)
+            {
+                const int32 I=CarryBones[KIdx];
+                const int32 Parent=Ref.GetParentIndex(I);
+                Pose[I]=Parent>=0?BlendedLocal[KIdx]*Pose[Parent]:BlendedLocal[KIdx];
+            }
+        }
     }
     Super::FinalizeBoneTransform();
 }
@@ -163,6 +186,22 @@ void UOffhandKukriArmsMeshComponent::CacheRig()
     Target=Source;
 }
 
+void UOffhandKukriArmsMeshComponent::BeginPoseBlend(float Seconds)
+{
+    if(!LastEvaluatedPose.bValid){ClearPoseBlend();return;}
+    BlendFromPose=LastEvaluatedPose;
+    PoseBlendTime=0.f;
+    PoseBlendDuration=FMath::Max(.01f,Seconds);
+    bPoseBlending=true;
+}
+
+void UOffhandKukriArmsMeshComponent::AdvancePoseBlend(float Delta)
+{
+    if(!bPoseBlending)return;
+    PoseBlendTime+=FMath::Max(0.f,Delta);
+    if(PoseBlendTime>=PoseBlendDuration)ClearPoseBlend();
+}
+
 void UOffhandKukriArmsMeshComponent::FinalizeBoneTransform()
 {
     CacheRig();
@@ -171,22 +210,35 @@ void UOffhandKukriArmsMeshComponent::FinalizeBoneTransform()
     if(Camera&&GetSkeletalMeshAsset()&&Pose.Num()==Reference.Num()&&Clavicle>=0&&Upper>=0&&Lower>=0&&Hand>=0)
     {
         const auto& Ref=GetSkeletalMeshAsset()->GetRefSkeleton();
-        FVector Offset,Shoulder,Pole;FQuat HandRotation;
-        bool ForwardGrip=false;
+        FVector WristPos,Shoulder,Pole;FQuat HandRotation;
+        float ForwardGripWeight=0.f;
         bool UseShadowDigits=false;
         float ClavicleShare=0.f;
-        if(StrikeTime>=0.f)
+        if(bUseDirectPose&&DirectPose.bValid)
         {
-            // The quick-melee flourish: its key table replaces the stance lerp outright.
-            FTransform Framing;
-            OffhandKukriStrike::SamplePose(StrikeTime,Offset,HandRotation,Shoulder,Pole,Framing);
-            ClavicleShare=OffhandKukriStrike::SampleClavicle(StrikeTime);
+            WristPos=DirectPose.Wrist;
+            HandRotation=DirectPose.Hand.GetNormalized();
+            Shoulder=DirectPose.Shoulder;
+            Pole=DirectPose.Pole;
+            ClavicleShare=DirectPose.Clavicle;
+            ForwardGripWeight=FMath::Clamp(DirectPose.ForwardGripWeight,0.f,1.f);
+        }
+        else if(StrikeTime>=0.f)
+        {
+            // Smooth monotone-Hermite sampling preserves every authored keyframe (including contact)
+            // while removing piecewise-linear velocity kinks at entry and exit.
+            FVector Offset;FTransform Framing;
+            OffhandQuickTransition::SampleStrikePose(StrikeTime,Offset,HandRotation,Shoulder,Pole,Framing);
+            WristPos=RightHandInCamera+Offset;
+            ClavicleShare=OffhandQuickTransition::SampleStrikeClavicle(StrikeTime);
         }
         else if(ShadowStepTime>=0.f)
         {
-            FTransform Framing;
+            FVector Offset;FTransform Framing;
             OffhandShadowStepMotion::SamplePose(bShadowStepStage2,ShadowStepTime,Offset,HandRotation,Shoulder,Pole,Framing);
-            ForwardGrip=OffhandShadowStepMotion::UsesForwardGrip(bShadowStepStage2,ShadowStepTime);
+            WristPos=RightHandInCamera+Offset;
+            const bool ForwardGrip=OffhandShadowStepMotion::UsesForwardGrip(bShadowStepStage2,ShadowStepTime);
+            ForwardGripWeight=ForwardGrip?1.f:0.f;
             UseShadowDigits=ForwardGrip;
             ClavicleShare=OffhandShadowStepMotion::SampleClavicle(bShadowStepStage2,ShadowStepTime);
         }
@@ -194,16 +246,17 @@ void UOffhandKukriArmsMeshComponent::FinalizeBoneTransform()
         {
             // The mirrored uppercut: same key-table sampling; the forward grip only
             // exists inside its window (entry and exit hold the reversed grip).
-            FTransform Framing;
+            FVector Offset;FTransform Framing;
             OffhandKukriUpper::SamplePose(UppercutTime,Offset,HandRotation,Shoulder,Pole,Framing);
-            ForwardGrip=UppercutTime>=OffhandKukriUpper::DigitsAt&&UppercutTime<=OffhandKukriUpper::DigitsEnd;
+            WristPos=RightHandInCamera+Offset;
+            ForwardGripWeight=(UppercutTime>=OffhandKukriUpper::DigitsAt&&UppercutTime<=OffhandKukriUpper::DigitsEnd)?1.f:0.f;
             ClavicleShare=OffhandKukriUpper::SampleClavicle(UppercutTime);
         }
         else
         {
             namespace K=OffhandKukriPose;
             const float A=K::Ease(AimWeight);
-            Offset=PistolLeftWristOffset(A);
+            FVector Offset=PistolLeftWristOffset(A);
             Shoulder=FMath::Lerp(K::Hip.LeftShoulder,K::Aim.LeftShoulder,A);
             Pole=FMath::Lerp(K::Hip.LeftPole,K::Aim.LeftPole,A);
             HandRotation=FQuat::Slerp(K::Hip.LeftHand,K::Aim.LeftHand,A).GetNormalized();
@@ -218,11 +271,51 @@ void UOffhandKukriArmsMeshComponent::FinalizeBoneTransform()
                 Offset+=PistolOffhandRaise::WristOffset(S);
                 HandRotation=(FQuat::Slerp(FQuat::Identity,LowerHandTurn,S)*HandRotation).GetNormalized();
             }
+            WristPos=RightHandInCamera+Offset;
         }
+        if(bPoseBlending&&BlendFromPose.bValid&&PoseBlendDuration>0.f&&!bUseDirectPose)
+        {
+            // Blend in absolute camera space with Quintic C2 ease: matches live Idle/ADS/Draw/Strike
+            // to 0.00 cm / 0.00 deg even when RightHandInCamera shifts between framings.
+            const float Alpha=OffhandQuickTransition::Quintic(PoseBlendTime/PoseBlendDuration);
+            const FVector FromWrist=BlendFromPose.Wrist-PresentationOffset;
+            const FVector FromShoulder=BlendFromPose.Shoulder-PresentationOffset;
+            const FVector FromPole=BlendFromPose.Pole-PresentationOffset;
+            WristPos=FMath::Lerp(FromWrist,WristPos,Alpha);
+            Shoulder=FMath::Lerp(FromShoulder,Shoulder,Alpha);
+            Pole=FMath::Lerp(FromPole,Pole,Alpha);
+            FQuat FromQ=BlendFromPose.Hand.GetNormalized();
+            FQuat ToQ=HandRotation.GetNormalized();
+            if((FromQ|ToQ)<0.f)ToQ=ToQ*-1.f;
+            HandRotation=FQuat::Slerp(FromQ,ToQ,Alpha).GetNormalized();
+            ClavicleShare=FMath::Lerp(BlendFromPose.Clavicle,ClavicleShare,Alpha);
+            ForwardGripWeight=FMath::Lerp(BlendFromPose.ForwardGripWeight,ForwardGripWeight,Alpha);
+        }
+        LastEvaluatedPose.Wrist=WristPos+PresentationOffset;
+        LastEvaluatedPose.Hand=HandRotation;
+        LastEvaluatedPose.Shoulder=Shoulder+PresentationOffset;
+        LastEvaluatedPose.Pole=Pole+PresentationOffset;
+        LastEvaluatedPose.Clavicle=ClavicleShare;
+        LastEvaluatedPose.ForwardGripWeight=ForwardGripWeight;
+        LastEvaluatedPose.bValid=true;
+
+        const TArray<FTransform>& DigitSource=UseShadowDigits?SourceShadowStep:(ForwardGripWeight>=.5f?SourceUpper:Source);
         const SpellbookPistolArm::FJoints J{Clavicle,Upper,Lower,Hand,Twist01,Twist02};
-        SpellbookPistolArm::Solve(Ref,Reference,UseShadowDigits?SourceShadowStep:(ForwardGrip?SourceUpper:Source),LeftBones,J,Shoulder,
-            RightHandInCamera+Offset,Pole,HandRotation,0.f,1.f,Target);
-        if(DrawTime>=0.f&&StrikeTime<0.f&&UppercutTime<0.f&&ShadowStepTime<0.f)
+        SpellbookPistolArm::Solve(Ref,Reference,DigitSource,LeftBones,J,Shoulder,
+            WristPos,Pole,HandRotation,0.f,1.f,Target);
+        if(!UseShadowDigits&&ForwardGripWeight>UE_SMALL_NUMBER&&ForwardGripWeight<1.f-UE_SMALL_NUMBER)
+        {
+            for(const int32 I:LeftBones)if(Ref.BoneIsChildOf(I,Hand))
+            {
+                const int32 Parent=Ref.GetParentIndex(I);
+                const FTransform RevLocal=Source[I].GetRelativeTransform(Source[Parent]);
+                const FTransform FwdLocal=SourceUpper[I].GetRelativeTransform(SourceUpper[Parent]);
+                FTransform Local=RevLocal;
+                Local.SetRotation(FQuat::Slerp(RevLocal.GetRotation(),FwdLocal.GetRotation(),ForwardGripWeight).GetNormalized());
+                Target[I]=Local*Target[Parent];
+            }
+        }
+        if(DrawTime>=0.f&&StrikeTime<0.f&&UppercutTime<0.f&&ShadowStepTime<0.f&&!bUseDirectPose)
         {
             const float Open=OffhandBladeDraw::OpenHand(false,DrawTime);
             for(const int32 I:LeftBones)if(Ref.BoneIsChildOf(I,Hand))
@@ -344,6 +437,8 @@ void UOffhandKukriComponent::RefreshEquipment()
     if(bUppercut)CancelUppercut();
     if(bShadowStep)CancelShadowStep();
     bEquipped=Active;RightWeight=AimWeight=0.f;bPair=bHold=false;
+    bQuickReturning=false;QuickReturnAge=-1.f;bHasAppliedPistolFraming=false;
+    if(Arms){Arms->ClearPoseBlend();Arms->bUseDirectPose=false;}
     if(!Arms||!Blade)return;
     if(!Active)
     {
@@ -553,10 +648,21 @@ void UOffhandKukriComponent::AdvanceActionBeforeCamera(float Delta)
         RightWeight=Presenting?1.f-EntryLowerWeight():0.f;
     else if(Pawn->IsOffhandReloadActive())RightWeight=1.f-Pawn->GetOffhandReloadLowerWeight();
     if(bHold)return;
+    if(bQuickReturning)
+    {
+        QuickReturnAge+=FMath::Max(0.f,Delta);
+        if(QuickReturnAge>=OffhandQuickTransition::PistolReturnBlend){bQuickReturning=false;QuickReturnAge=-1.f;}
+    }
     const bool Aim=Ready&&Pawn->IsAiming();
     AimWeight=FMath::FInterpConstantTo(AimWeight,Aim?1.f:0.f,Delta,1.f/(Aim?K::AimInSeconds:K::AimOutSeconds));
-    // The flourish, uppercut and shadow step hold the authored gun framing for their whole clock.
-    if(bQuickCombat||bUppercut||bShadowStep){RightWeight=1.f;AimWeight=0.f;}
+    // Smooth entry from ADS/sprint/draw into quick melee (no 1-frame snap); uppercut/shadow step keep full framing.
+    if(bQuickCombat)
+    {
+        const float EntryAlpha=OffhandQuickTransition::Quintic(FMath::Max(0.f,QuickElapsed)/OffhandQuickTransition::PistolFramingBlendIn);
+        RightWeight=FMath::Lerp(QuickEntryRightWeight,1.f,EntryAlpha);
+        AimWeight=FMath::Lerp(QuickEntryAimWeight,0.f,EntryAlpha);
+    }
+    else if(bUppercut||bShadowStep){RightWeight=1.f;AimWeight=0.f;}
 }
 
 void UOffhandKukriComponent::TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Tick)
@@ -577,14 +683,15 @@ void UOffhandKukriComponent::TickComponent(float Delta,ELevelTick Type,FActorCom
             Arms->RightHandInCamera=Camera->GetComponentTransform().InverseTransformPosition(Gun->GetBoneTransform(Index).GetLocation());
             if(bQuickCombat&&!bStaffQuickCombat)
             {
-                const FTransform Presented=OffhandQuickClearance::PistolFrame(OffhandKukriPose::HipFraming,
-                    QuickElapsed/GetQuickCombatLength(),bHatchetQuickCombat);
+                const FTransform Presented=bHasAppliedPistolFraming?LastAppliedPistolFraming:
+                    OffhandQuickClearance::PistolFrame(OffhandKukriPose::HipFraming,
+                        FMath::Clamp(QuickElapsed/GetQuickCombatLength(),0.f,1.f),bHatchetQuickCombat);
                 QuickNativePistolHand=Presented.InverseTransformPosition(Arms->RightHandInCamera);
                 FTransform BladeReference=OffhandKukriPose::HipFraming;
                 if(!bHatchetQuickCombat)
                 {
                     FVector Wrist,Shoulder,Pole;FQuat Hand;
-                    OffhandKukriStrike::SamplePose(QuickElapsed,Wrist,Hand,Shoulder,Pole,BladeReference);
+                    OffhandQuickTransition::SampleStrikePose(QuickElapsed,Wrist,Hand,Shoulder,Pole,BladeReference);
                 }
                 // The left blade retains its authored lane while the right
                 // gun uses a smaller independent arc. Axe carry stays at idle.
@@ -599,12 +706,16 @@ void UOffhandKukriComponent::TickComponent(float Delta,ELevelTick Type,FActorCom
         // Reload and consumables lower the whole rig. During equip the shoulder
         // stays in place and the wrist covers the remainder of the below-frame arc.
         const float EntryLower=Striking?0.f:FMath::Max(0.f,EntryLowerWeight()-Stow);
-        AxeArms->SetRelativeLocation(PistolOffhandRaise::LowerEnd*(Striking?0.f:Stow));
+        const FVector StrikeRel=QuickAxeEntryRelOffset*(1.f-OffhandQuickTransition::Quintic(
+            FMath::Max(0.f,QuickElapsed)/OffhandQuickTransition::PistolAxeEntryRelBlend));
+        AxeArms->SetRelativeLocation(Striking?StrikeRel:(PistolOffhandRaise::LowerEnd*Stow));
         if(!bQuickCombat||QuickHitStop<=0.f)AxeArms->AdvanceEntry(Delta*LightningHaste::ActionSpeed(Pawn));
-        if(!Striking)AxeIdleAge=FMath::Fmod(AxeIdleAge+Delta,FMath::Max(.01f,AxeIdle->GetPlayLength()));
+        if(!Striking||QuickElapsed>=OffhandAxeQuickMotion::CarryStart)
+            AxeIdleAge=FMath::Fmod(AxeIdleAge+Delta,FMath::Max(.01f,AxeIdle->GetPlayLength()));
         Blade->SetWorldTransform(SampleAxeBlade(QuickElapsed,Striking,EntryLower));
         return;
     }
+    if(!bQuickCombat||QuickHitStop<=0.f)Arms->AdvancePoseBlend(Delta*LightningHaste::ActionSpeed(Pawn));
     Arms->LowerWeight=FMath::Max(Stow,EntryLowerWeight());Arms->AimWeight=AimWeight;
     Arms->DrawTime=DrawTime;
     Arms->StrikeTime=bQuickCombat?QuickElapsed:-1.f;
@@ -686,6 +797,14 @@ void UOffhandKukriComponent::ApplyPistolRightArm(USkeletalMeshComponent& Gun,TAr
         const float Support=FMath::Clamp(float(Clearance.Offset.Y)/22.f,0.f,1.f);
         Shoulder+=Clearance.Offset*.12;
         Pole+=Clearance.Offset*.45+FVector(-1,1,-2)*Support;
+    }
+    else if(bQuickReturning&&!QuickReturnClearanceOffset.IsNearlyZero())
+    {
+        const float Fade=1.f-OffhandQuickTransition::Quintic(QuickReturnAge/OffhandQuickTransition::PistolReturnBlend);
+        const FVector Offset=QuickReturnClearanceOffset*Fade;
+        const float Support=FMath::Clamp(float(Offset.Y)/22.f,0.f,1.f);
+        Shoulder+=Offset*.12;
+        Pole+=Offset*.45+FVector(-1,1,-2)*Support;
     }
     const auto& Ref=Gun.GetSkeletalMeshAsset()->GetRefSkeleton();
     const SpellbookPistolArm::FJoints J{RightClavicle,RightUpper,RightLower,RightHand,RightTwist01,RightTwist02};

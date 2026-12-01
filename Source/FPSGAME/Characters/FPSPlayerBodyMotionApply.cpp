@@ -43,17 +43,19 @@ using namespace FPSBodyMotionPrivate;
 
 namespace
 {
-void ApplyRigSections(UFPSBodyWeaponMeshComponent* Mesh,FFPSBodyMotionBinding& Binding,uint32 Sections)
+void ApplyRigSections(UFPSBodyWeaponMeshComponent* Mesh,FFPSBodyMotionBinding& Binding,uint32 Sections,bool bShowHighIncoming)
 {
-    if(Binding.bHasSections&&Binding.LastSections==Sections)return;
+    if(Binding.bHasSections&&Binding.LastSections==Sections&&Binding.bLastHighFeedVisible==bShowHighIncoming)return;
     const auto* Render=Mesh->GetSkeletalMeshAsset()->GetResourceForRendering();if(!Render)return;
     for(int32 L=0;L<Render->LODRenderData.Num();++L)
         for(int32 S=0;S<Render->LODRenderData[L].RenderSections.Num();++S)
         {
             const int32 M=Render->LODRenderData[L].RenderSections[S].MaterialIndex;
-            Mesh->ShowMaterialSection(M,S,!Binding.Definition.HiddenMaterials.Contains(M)&&(M>=32||(Sections&(1u<<M))),L);
+            const bool bHighHidden=M>=32&&!bShowHighIncoming&&Binding.IncomingFeedHighMaterials.Contains(M);
+            const bool bShow=!Binding.Definition.HiddenMaterials.Contains(M)&&!bHighHidden&&(M>=32||(Sections&(1u<<M)));
+            if(Mesh->IsMaterialSectionShown(M,L)!=bShow)Mesh->ShowMaterialSection(M,S,bShow,L);
         }
-    Binding.bHasSections=true;Binding.LastSections=Sections;
+    Binding.bHasSections=true;Binding.LastSections=Sections;Binding.bLastHighFeedVisible=bShowHighIncoming;
 }
 }
 
@@ -222,8 +224,8 @@ void UFPSPlayerBodyComponent::ApplyMotion(float Delta)
                 if(auto* Mesh=Binding.Mesh.Get())
                 {
                     Mesh->PublishMechanicalPose(Binding.FrozenPose);
-                    if(Binding.bHasSections&&Binding.IncomingFeedSections)
-                        ApplyRigSections(Mesh,Binding,Binding.LastSections&~Binding.IncomingFeedSections);
+                    if(Binding.bHasSections&&(Binding.IncomingFeedSections||!Binding.IncomingFeedHighMaterials.IsEmpty()))
+                        ApplyRigSections(Mesh,Binding,Binding.LastSections&~Binding.IncomingFeedSections,false);
                     if(TubeShotgunAssets::MatchesMesh(Binding.Definition.Mesh.ToSoftObjectPath().ToString()))
                         Super90WeaponAssets::SetLooseShellVisible(Mesh,false);
                 }
@@ -265,14 +267,23 @@ void UFPSPlayerBodyComponent::ApplyMotion(float Delta)
         FPSBodyEquipment::ApplyShadowFlags(Root,Visible&&ShouldWorldBodyCastShadow());
         if(auto* Mesh=Binding.Mesh.Get())
         {
-            auto Pose=Binding.FrozenPose;
-            for(int32 B=0;B<R.Bones.Num();++B)if(Pose.IsValidIndex(Binding.Definition.MotionBones[B]))Pose[Binding.Definition.MotionBones[B]]=Smooth.Bones[B];
-            UpdatePistolMagazine(Binding,Pose,Visible);
-            UpdateRevolverReload(Binding,Pose,Visible,Delta);
-            Mesh->PublishMechanicalPose(Pose);
-            if(auto* Prop=Binding.ReloadProp.Get())Prop->MarkRenderDynamicDataDirty();
+            // In local 1P the world rifle is owner-hidden (floor shadow only) and already
+            // tracks the hand via Root->SetRelativeTransform(Smooth.Root). Skip per-frame
+            // high-poly mechanical bone skinning (e.g. 443k-vert LMG201 cloth-box reload)
+            // while preserving full live poses for F6 3P and remote observers.
+            const bool bHiddenFirstPersonGun=Local&&!IsThirdPersonViewEnabled()&&!IsDeathViewActive()
+                &&Binding.Definition.PoseFamily==TEXT("Gun")&&!Binding.Definition.bGunPistol;
+            if(!bHiddenFirstPersonGun)
+            {
+                auto Pose=Binding.FrozenPose;
+                for(int32 B=0;B<R.Bones.Num();++B)if(Pose.IsValidIndex(Binding.Definition.MotionBones[B]))Pose[Binding.Definition.MotionBones[B]]=Smooth.Bones[B];
+                UpdatePistolMagazine(Binding,Pose,Visible);
+                UpdateRevolverReload(Binding,Pose,Visible,Delta);
+                Mesh->PublishMechanicalPose(Pose);
+                if(auto* Prop=Binding.ReloadProp.Get())Prop->MarkRenderDynamicDataDirty();
+            }
             const bool Reloading=DisplayState.Action==EFPSBodyAction::Reload||DisplayState.Action==EFPSBodyAction::ReloadEmpty;
-            ApplyRigSections(Mesh,Binding,Reloading?R.Sections:R.Sections&~Binding.IncomingFeedSections);
+            ApplyRigSections(Mesh,Binding,Reloading?R.Sections:R.Sections&~Binding.IncomingFeedSections,!bHiddenFirstPersonGun&&Reloading);
         }
         for(int32 P=0;P<Binding.Parts.Num();++P)if(auto* Part=Binding.Parts[P].Get())
         {

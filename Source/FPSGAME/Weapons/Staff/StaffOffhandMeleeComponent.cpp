@@ -256,12 +256,23 @@ void UStaffOffhandMeleeComponent::AdvanceBeforeCamera(float Delta)
     if(ActionReturnAge>=0.f)
     {
         ActionReturnAge+=FMath::Max(0.f,Delta)*LightningHaste::ActionSpeed(GetOwner());
-        if(ActionReturnAge>=StaffOffhandQuickMotion::CancelReturn)ActionReturnAge=-1.f;
+        if(ActionReturnAge>=StaffOffhandQuickMotion::CancelReturn)
+        {
+            ActionReturnAge=-1.f;
+            if(StrikeArms)StrikeArms->bUseDirectPose=false;
+        }
     }
     const bool Presenting=OwnsLeftHand();
     PairWeight=FMath::FInterpConstantTo(PairWeight,Presenting?1.f:0.f,FMath::Max(0.f,Delta),1.f/PairBlendSeconds);
     if(!Presenting){bWasPresenting=false;return;}
-    if(IsActionPresentationActive())return;
+    if(IsActionPresentationActive())
+    {
+        // Keep the idle breathing phase advancing softly during quick-melee recovery
+        // so both hatchet and direct-kukri returns land on live motion instead of freezing.
+        if(Idle&&!bDrawing&&!bWhirlwindPresentation&&!bUpperPresentation&&!bShadowStepPresentation)
+            Age=FMath::Fmod(Age+FMath::Max(0.f,Delta),FMath::Max(.01f,Idle->GetPlayLength()));
+        return;
+    }
     if(!bWasPresenting){StartDraw();bWasPresenting=true;return;}
     const float Before=Age;
     Age+=FMath::Max(0.f,Delta)*LightningHaste::ActionSpeed(GetOwner());

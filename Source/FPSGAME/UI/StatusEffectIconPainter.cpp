@@ -40,7 +40,7 @@ FIcon ResolveIcon(const FStatusEffectView& V)
         {TEXT("holyWard"),{EGlyph::Shield,1}}, {TEXT("holyAegis"),{EGlyph::Shield,0}}, {TEXT("chainSpell"),{EGlyph::Chain,0}},
         {TEXT("weaponHaste"),{EGlyph::Arrow,0}}, {TEXT("chill"),{EGlyph::Snow,0}},
         {TEXT("burn"),{EGlyph::Flame,0}}, {TEXT("frozen"),{EGlyph::Crystal,0}},
-        {TEXT("petrified"),{EGlyph::Stone,1}}, {TEXT("flameArmor"),{EGlyph::Armor,2}}, {TEXT("iceArmor"),{EGlyph::Armor,4}}, {TEXT("iceWallCover"),{EGlyph::Shield,4}}, {TEXT("frostBastion"),{EGlyph::Shield,4}}, {TEXT("thunderJudgmentWard"),{EGlyph::Shield,0}}, {TEXT("thunderJudgmentResonance"),{EGlyph::Lightning,1}}, {TEXT("lightningHaste"),{EGlyph::Lightning,0}},
+        {TEXT("petrified"),{EGlyph::Stone,1}}, {TEXT("flameArmor"),{EGlyph::Armor,2}}, {TEXT("iceArmor"),{EGlyph::Armor,4}}, {TEXT("iceWallCover"),{EGlyph::Shield,4}}, {TEXT("frostBastion"),{EGlyph::Shield,4}}, {TEXT("thunderJudgmentWard"),{EGlyph::Shield,0}}, {TEXT("shieldChargeWard"),{EGlyph::Shield,3}}, {TEXT("shieldChargeMomentum"),{EGlyph::Arrow,2}}, {TEXT("shieldSlamAegis"),{EGlyph::Shield,1}}, {TEXT("shieldSlamParryCounter"),{EGlyph::Arrow,1}}, {TEXT("shieldSlamSwiftStride"),{EGlyph::Stride,0}}, {TEXT("shieldSlamBastion"),{EGlyph::Shield,2}}, {TEXT("thunderJudgmentResonance"),{EGlyph::Lightning,1}}, {TEXT("lightningHaste"),{EGlyph::Lightning,0}},
         {TEXT("riposteInspiration"),{EGlyph::Arrow,1}}, {TEXT("runeMagicVulnerability"),{EGlyph::Crystal,2}},
         {TEXT("electrified"),{EGlyph::Lightning,0}}, {TEXT("haste"),{EGlyph::Stride,0}},
         {TEXT("inspire"),{EGlyph::Sun,2}}, {TEXT("statusImmune"),{EGlyph::Shield,2}},

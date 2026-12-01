@@ -5,6 +5,8 @@
 #include "../FPSGAMECharacter.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "../Skills/FPSElectricMagicComponent.h"
+#include "../Weapons/MeleeGuardComponent.h"
+#include "../Weapons/RuneSwordGuardTuning.h"
 #include "../Weapons/WeaponBipodDeploymentComponent.h"
 #include "Components/SceneComponent.h"
 #include "GameFramework/Character.h"
@@ -153,6 +155,12 @@ void UFPSCharacterMovementComponent::UpdateFromCompressedFlags(uint8 Flags)
     if (auto* Player = Cast<AFPSGAMECharacter>(CharacterOwner))
     {
         MaxWalkSpeed = bWantsToSprint ? Player->SprintSpeed : (bWantsToAim ? Player->ADSWalkSpeed : Player->WalkSpeed);
+        MaxWalkSpeedCrouched = bWantsToAim ? 220.f * Player->PistolMoveSpeedMultiplier : Player->CrouchSpeed;
+        if(const auto* Guard=UMeleeGuardComponent::Find(Player);Guard&&Guard->IsGuarding())
+        {
+            MaxWalkSpeed*=RuneSwordGuardTuning::MoveMultiplier;
+            MaxWalkSpeedCrouched*=RuneSwordGuardTuning::MoveMultiplier;
+        }
         if(const auto* Electric=Player->FindComponentByClass<UFPSElectricMagicComponent>();Electric&&Electric->IsMobileChargingLance())
         {
             const float Scale=Electric->LanceChargeMoveSpeedMultiplier();

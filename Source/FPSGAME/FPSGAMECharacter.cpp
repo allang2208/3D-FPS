@@ -31,11 +31,13 @@
 #include "Development/DevelopmentTuningSubsystem.h"
 #include "Production/ProductionToolComponent.h"
 #include "Weapons/RuneSwordComponent.h"
+#include "Weapons/MeleeGuardComponent.h"
 #include "Weapons/RuneOrbBladesComponent.h"
 #include "Weapons/Bow/BowWeaponComponent.h"
 #include "Weapons/Staff/StaffWeaponComponent.h"
 #include "Weapons/Kukri/KukriWeaponComponent.h"
 #include "Weapons/Spellbook/SpellbookComponent.h"
+#include "Weapons/Shield/OffhandShieldComponent.h"
 #include "Weapons/Spellbook/SpellbookPistolSupportTuning.h"
 #include "Weapons/Unarmed/FPSUnarmedIdleComponent.h"
 #include "Movement/FPSDoorPushComponent.h"
@@ -193,6 +195,17 @@ namespace M1911Source
     constexpr float SlideRelease = 192.f / 120.f;
 }
 
+USoundBase* AFPSGAMECharacter::GetCachedMechanicalSound(const FString& Path)
+{
+    if (Path.IsEmpty()) return nullptr;
+    const FName Key(*Path);
+    if (const TObjectPtr<USoundBase>* Cached = PreloadedMechanicalSounds.Find(Key))
+        return Cached->Get();
+    USoundBase* Loaded = LoadObject<USoundBase>(nullptr, *Path);
+    if (Loaded) PreloadedMechanicalSounds.Add(Key, Loaded);
+    return Loaded;
+}
+
 namespace PKMReloadAudio
 {
     USoundBase* LoadContact(const TCHAR* Name)
@@ -246,6 +259,8 @@ AFPSGAMECharacter::AFPSGAMECharacter(const FObjectInitializer& ObjectInitializer
     CreateDefaultSubobject<UWeaponActionCameraComponent>(TEXT("WeaponActionCamera"));
     BipodDeployment=CreateDefaultSubobject<UWeaponBipodDeploymentComponent>(TEXT("BipodDeployment"));
     RuneSword=CreateDefaultSubobject<URuneSwordComponent>(TEXT("RuneSword"));
+    // Shared weapon-agnostic melee guard & parry controller (swords, warhammers, single/dual kukri & hatchet).
+    CreateDefaultSubobject<UMeleeGuardComponent>(TEXT("MeleeGuard"));
     CreateDefaultSubobject<UStarMarrowComponent>(TEXT("StarMarrow"));
     CreateDefaultSubobject<UTangDaoGuardComponent>(TEXT("TangDaoGuardEffects"));
     CreateDefaultSubobject<UPanChiGuardComponent>(TEXT("PanChiGuardEffects"));
@@ -259,6 +274,8 @@ AFPSGAMECharacter::AFPSGAMECharacter(const FObjectInitializer& ObjectInitializer
     CreateDefaultSubobject<UKukriWeaponComponent>(TEXT("Kukri"));
     UnarmedIdle=CreateDefaultSubobject<UFPSUnarmedIdleComponent>(TEXT("UnarmedIdle"));
     Spellbook=CreateDefaultSubobject<USpellbookComponent>(TEXT("OffhandSpellbook"));
+    // 副手盾牌：按组件类查找，不新增角色成员，避免改变 AFPSGAMECharacter 内存布局。
+    CreateDefaultSubobject<UOffhandShieldComponent>(TEXT("OffhandShield"));
     DoorPush=CreateDefaultSubobject<UFPSDoorPushComponent>(TEXT("SprintDoorPush"));
     CreateDefaultSubobject<UFPSCombatHealthComponent>(TEXT("CombatHealth"));
     CreateDefaultSubobject<UFPSSurvivalComponent>(TEXT("SurvivalResources"));
@@ -311,6 +328,9 @@ AFPSGAMECharacter::AFPSGAMECharacter(const FObjectInitializer& ObjectInitializer
     AKMViewmodel->SetRelativeScale3D(ViewmodelScale);
     AKMViewmodel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     AKMViewmodel->SetCastShadow(false);
+    AKMViewmodel->bVisibleInRayTracing = false;
+    AKMViewmodel->bAffectDynamicIndirectLighting = false;
+    AKMViewmodel->bAffectDistanceFieldLighting = false;
     AKMViewmodel->SetOnlyOwnerSee(false);
     AKMViewmodel->SetOwnerNoSee(false);
     AKMViewmodel->bReceivesDecals = false;
@@ -864,6 +884,35 @@ void AFPSGAMECharacter::InitializeWeaponVisuals(bool bPresentationOnly)
     CriticalHitSound = LoadAKMSound(TEXT("S_AKM_CriticalHit"));
     BoltReleaseSound = IsTubeShotgunWeapon() ? ChargeReleaseSound.Get() : bUsingM4Infima ? LoadObject<USoundBase>(nullptr, TEXT("/Game/Weapons/M4AnimationAuditFinal/S_HK416_BoltRelease.S_HK416_BoltRelease")) : nullptr;
 
+    // Preload reload/bipod/ADS mechanical cues for the equipped weapon so starting
+    // a reload or seating a bipod never triggers synchronous LoadObject/FlushAsyncLoading.
+    PreloadedMechanicalSounds.Reset();
+    if (LMG201WeaponAssets::Matches(AKMViewmodel))
+    {
+        for (const TCHAR* Contact : {TEXT("CoverOpen"), TEXT("BoxOut"), TEXT("BoxInsert"), TEXT("BeltSeat"), TEXT("CoverClose"), TEXT("BeltLift")})
+            GetCachedMechanicalSound(PKMReloadAudio::ContactPath(Contact));
+        GetCachedMechanicalSound(TEXT("/Game/Weapons/AKM/VideoAudio20260921/S_AKM_ChargePull.S_AKM_ChargePull"));
+        GetCachedMechanicalSound(TEXT("/Game/Weapons/AKM/VideoAudio20260921/S_AKM_ChargeRelease.S_AKM_ChargeRelease"));
+    }
+    if (PKMLowpolyWeaponAssets::SharesFeedMotion(AKMViewmodel))
+    {
+        for (const TCHAR* Contact : {TEXT("CoverOpen"), TEXT("BeltLift"), TEXT("BoxOut"), TEXT("BoxInsert"), TEXT("BeltSeat"), TEXT("CoverClose"),
+            TEXT("ChargePullMove"), TEXT("ChargeRearStop"), TEXT("ChargePushMove"), TEXT("ChargeFrontStop")})
+        {
+            GetCachedMechanicalSound(PKMReloadAudio::ContactPath(Contact));
+            if (bM249Audio) GetCachedMechanicalSound(M249WeaponAssets::ReloadSoundPath(Contact));
+        }
+        if (bM249Audio)
+        {
+            for (const TCHAR* Contact : {TEXT("SideMagOut"), TEXT("SideMagInsert"), TEXT("SideMagSeat")})
+                GetCachedMechanicalSound(M249WeaponAssets::ReloadSoundPath(Contact));
+            GetCachedMechanicalSound(TEXT("/Game/Weapons/M4HK416Audio/S_HK416_MagOut"));
+            GetCachedMechanicalSound(TEXT("/Game/Weapons/M4HK416Audio/S_HK416_MagInsert"));
+            GetCachedMechanicalSound(TEXT("/Game/Weapons/M4HK416Audio/S_HK416_MagSeat"));
+            GetCachedMechanicalSound(M249WeaponAssets::ADSSoundPath(true));
+            GetCachedMechanicalSound(M249WeaponAssets::ADSSoundPath(false));
+        }
+    }
 }
 
 void AFPSGAMECharacter::SetupPlayerInputComponent(UInputComponent* Input)
@@ -1280,7 +1329,7 @@ void AFPSGAMECharacter::AimReleased()
     if(Staff&&Staff->IsEquipped()){bAimHeld=false;return;}
     if(const auto* Kukri=FindComponentByClass<UKukriWeaponComponent>();Kukri&&Kukri->IsEquipped()){bAimHeld=false;return;}
     bAimHeld=false;
-    if(RuneSword && RuneSword->IsEquipped()){RuneSword->ReleaseGuard();return;}
+    if(auto* Guard=UMeleeGuardComponent::Find(this);Guard&&Guard->IsGuardWeaponEquipped()){Guard->ReleaseGuard();return;}
     if(Bow&&Bow->IsEquipped()){Bow->SetSteadyHeld(false);return;}
     SetAimingState(false);if(!IsWeaponBusy())ResumeWeaponPose();
 }
@@ -3050,6 +3099,36 @@ FVector AFPSGAMECharacter::ComputeWeaponAimDirection() const
     return Forward;
 }
 
+FVector AFPSGAMECharacter::ComputeLaserAimDirection() const
+{
+    const FVector Forward = FirstPersonCamera->GetForwardVector();
+    if (HasOffhandPistol() && !IsLoneLeftHandRig()) return Forward;
+    if (UsesPhysicalScope()) return Forward;
+    // Drive laser sight convergence strictly from the ADS pose clock, never the
+    // raw bIsAiming input flag: on ADS entry the sight mesh still sits near the
+    // hip anchor (e.g. PKM's optic is ~28 deg off-center at hip), so reading
+    // bIsAiming immediately whips the laser downward/sideways.
+    const float BlendStart = IsPistolWeapon() ? 0.65f : 0.92f;
+    const float SightWeight = FMath::SmoothStep(BlendStart, 1.0f, WeaponADSFactor)
+        * (1.0f - GetScopePresentationAlpha());
+    if (SightWeight <= UE_SMALL_NUMBER) return Forward;
+    const FVector Eye = FirstPersonCamera->GetComponentLocation();
+    FVector ADSSight = Forward;
+    if (IsLoneLeftHandRig())
+        ADSSight = DualPistols->LoneAimDirection();
+    else if (bHolographicOptic)
+        ADSSight = (HolographicAimPoint() - Eye).GetSafeNormal();
+    else if (IsSaiga12KWeapon())
+        ADSSight = (AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformPosition(Saiga12KWeaponAssets::Front) - Eye).GetSafeNormal();
+    else if (AKMSoviet::Matches(AKMViewmodel))
+        ADSSight = (AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformPosition(AKMSoviet::Front) - Eye).GetSafeNormal();
+    else if (SVCHWeaponAssets::Matches(AKMViewmodel))
+        ADSSight = (AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformPosition(SVCHWeaponAssets::FrontSight) - Eye).GetSafeNormal();
+    else if (AKMViewmodel->DoesSocketExist(TEXT("WPN_FrontSight")))
+        ADSSight = (AKMViewmodel->GetSocketLocation(TEXT("WPN_FrontSight")) - Eye).GetSafeNormal();
+    return FMath::Lerp(Forward, ADSSight, SightWeight).GetSafeNormal();
+}
+
 FVector AFPSGAMECharacter::ComputeShotDirection() const
 {
     const FVector Forward=ComputeWeaponAimDirection();
@@ -3674,6 +3753,8 @@ bool AFPSGAMECharacter::IsCastingWithLeftHand() const
     return (Magic && Magic->IsOccupyingLeftHand())||(Bash&&Bash->IsOccupyingLeftHand());
 }
 bool AFPSGAMECharacter::HasOffhandSpellbook() const {return Spellbook&&Spellbook->IsEquipped();}
+bool AFPSGAMECharacter::HasOffhandShield() const {return UOffhandShieldComponent::IsEquippedOn(this);}
+bool AFPSGAMECharacter::IsOffhandShieldPresented() const {return UOffhandShieldComponent::PresentsLeftHand(this);}
 bool AFPSGAMECharacter::IsOffhandSpellbookPresented() const {return Spellbook&&Spellbook->OwnsLeftHand();}
 bool AFPSGAMECharacter::IsLeftHandHeldForCast() const { return HasOffhandPistol()||HasOffhandSpellbook(); }
 void AFPSGAMECharacter::PrepareForPanelInput()

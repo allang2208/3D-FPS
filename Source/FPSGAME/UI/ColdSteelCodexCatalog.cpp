@@ -82,6 +82,7 @@ FString UColdSteelCodexPage::WeaponCategoryOf(const FColdSteelItem& Item) const
     if (CategoryField == TEXT("equipment")) return TEXT("equipment");
     if (CategoryField == TEXT("tool")) return TEXT("tool");
     if (CategoryField == TEXT("weapon_magic") || ColdSteelInventory::IsStaff(Item)) return TEXT("weapon_magic");
+    if (CategoryField == TEXT("weapon_shield") || ColdSteelInventory::IsShield(Item)) return TEXT("weapon_shield");
     if (CategoryField == TEXT("weapon_melee")) return TEXT("weapon_melee");
     if (CategoryField == TEXT("weapon") || CategoryField == TEXT("weapon_ranged")) return TEXT("weapon_ranged");
     // 类别缺失时以 weaponType 兜底（近战三类归近战，其余武器归枪械）。

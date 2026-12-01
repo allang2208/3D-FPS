@@ -1,5 +1,7 @@
 #include "FPSPlayerBodyComponent.h"
 #include "../Weapons/Kukri/KukriWeaponComponent.h"
+#include "../Weapons/Shield/ShieldAudioSubsystem.h"
+#include "../Weapons/Shield/ShieldImpactFXSubsystem.h"
 #include "Components/DynamicMeshComponent.h"
 #include "FPSPlayerBodyAnimInstance.h"
 #include "../FPSGAMECharacter.h"
@@ -117,6 +119,74 @@ void UFPSPlayerBodyComponent::OnBodyPoseFinalized()
     PresentSwordSweepRift();
     PresentRidgeGather();
     PresentOathRune();
+    // Remote 3P Shield audio & FX triggers via replicated ShieldPose edge (zero extra RPC/Actor; DS suppressed inside subsystems).
+    if(Character.IsValid()&&!Character->IsLocallyControlled())
+    {
+        UWorld* World=GetWorld();
+        auto* ShieldFX=World?World->GetSubsystem<UShieldImpactFXSubsystem>():nullptr;
+        auto* ShieldAudio=World?World->GetSubsystem<UShieldAudioSubsystem>():nullptr;
+        const uint8 PoseMode=ReplicatedState.ShieldPose;
+        const FVector Loc=Character->GetActorLocation();
+        // Always release active charge wake & prep latch on any exit from ShieldCharge (including 8 -> 7 Slam combo cancel).
+        if(PoseMode!=8)
+        {
+            if(RemoteShieldChargeWakeSlot!=INDEX_NONE)
+            {
+                if(ShieldFX) ShieldFX->EndShieldChargeWake(RemoteShieldChargeWakeSlot,true);
+                RemoteShieldChargeWakeSlot=INDEX_NONE;
+            }
+            bRemoteShieldChargePrepSent=false;
+        }
+        if(PoseMode==7&&ReplicatedState.ShieldPoseProgress>=.11f&&LastRemoteShieldFxMode!=7)
+        {
+            LastRemoteShieldFxMode=7;
+            if(ShieldFX)
+            {
+                const FVector Fwd=Character->GetActorForwardVector().GetSafeNormal2D(SMALL_NUMBER,FVector::ForwardVector);
+                ShieldFX->EmitShieldSlamSweep(Loc+FVector(0.f,0.f,48.f)+Fwd*18.f,
+                    Fwd,320.f,60.f,nullptr,false);
+            }
+            if(ShieldAudio)
+                ShieldAudio->PlayCue(Character.Get(),EShieldAudioCue::Whoosh,Loc,true,0.92f,0.92f);
+        }
+        else if(PoseMode==8)
+        {
+            const float Prog=ReplicatedState.ShieldPoseProgress;
+            const FVector Fwd=Character->GetActorForwardVector().GetSafeNormal2D(SMALL_NUMBER,FVector::ForwardVector);
+            const float HalfH=Character->GetSimpleCollisionHalfHeight();
+            if(Prog>=.05f&&Prog<.21f&&!bRemoteShieldChargePrepSent)
+            {
+                bRemoteShieldChargePrepSent=true;
+                if(ShieldFX) ShieldFX->EmitShieldChargePrep(Loc,Fwd,Loc.Z-HalfH,nullptr);
+                if(ShieldAudio) ShieldAudio->PlayCue(Character.Get(),EShieldAudioCue::GuardBrace,Loc,true,0.80f,1.0f);
+            }
+            else if(Prog>=.21f&&Prog<.69f&&LastRemoteShieldFxMode!=8)
+            {
+                LastRemoteShieldFxMode=8;
+                if(ShieldFX) RemoteShieldChargeWakeSlot=ShieldFX->BeginShieldChargeWake(Character.Get(),Fwd,HalfH,nullptr,false);
+                if(ShieldAudio) ShieldAudio->PlayCue(Character.Get(),EShieldAudioCue::ChargeLaunch,Loc,true,0.96f,1.0f);
+            }
+            else if(Prog>=.69f&&RemoteShieldChargeWakeSlot!=INDEX_NONE)
+            {
+                if(ShieldFX) ShieldFX->EndShieldChargeWake(RemoteShieldChargeWakeSlot,false);
+                RemoteShieldChargeWakeSlot=INDEX_NONE;
+                if(ShieldAudio) ShieldAudio->PlayCue(Character.Get(),EShieldAudioCue::ChargeBrake,Loc,true,0.85f,1.0f);
+            }
+        }
+        else if(PoseMode!=7&&PoseMode!=8)
+        {
+            if(ShieldAudio&&PoseMode!=LastRemoteShieldFxMode)
+            {
+                if(PoseMode==3&&LastRemoteShieldFxMode!=4)
+                    ShieldAudio->PlayCue(Character.Get(),EShieldAudioCue::GuardBrace,Loc,true,0.76f,1.0f);
+                else if(PoseMode==5)
+                    ShieldAudio->PlayCue(Character.Get(),EShieldAudioCue::GuardBreak,Loc,true,0.92f,1.0f);
+                else if(PoseMode==6)
+                    ShieldAudio->PlayCue(Character.Get(),EShieldAudioCue::Whoosh,Loc,true,0.80f,1.0f);
+            }
+            LastRemoteShieldFxMode=PoseMode;
+        }
+    }
     // The owner-view whirlwind uses the actual world blade after this frame's
     // hand pose is finalized, alongside the other post-pose weapon effects.
     if(Character.IsValid()&&Character->IsLocallyControlled()&&IsThirdPersonViewEnabled())

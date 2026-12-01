@@ -93,7 +93,7 @@ bool UColdSteelStatusModel::ReloadProfile()
         // The hardknuckle gloves and ST6 sleeves, trousers and boots switched from an icon display
         // mesh to catalog PNGs; without the refresh their stored instances keep
         // routing through the mesh path and render blank.
-        if(I.Definition==TEXT("ue_alchemy_spellbook")||I.Definition==TEXT("ue_hardknuckle_gloves")||I.Definition==TEXT("ue_st6_sleeves")||
+        if(I.Definition==TEXT("ue_wooden_buckler")||I.Definition==TEXT("ue_alchemy_spellbook")||I.Definition==TEXT("ue_hardknuckle_gloves")||I.Definition==TEXT("ue_st6_sleeves")||
             I.Definition==TEXT("ue_st6_tactical_helmet")||I.Definition==TEXT("ue_st6_tactical_pants")||
             I.Definition==TEXT("ue_st6_tactical_boots")||I.Definition==TEXT("ue_field_hat")||
             I.Definition==TEXT("ue_work_jacket")||I.Definition==TEXT("ue_cargo_pants")||
@@ -118,9 +118,9 @@ bool UColdSteelStatusModel::ReloadProfile()
                     if(Defaults->TryGetNumberField(Key,Value)&&(!Data->TryGetNumberField(Key,Old)||Value!=Old))
                     {Data->SetNumberField(Key,Value);Updated=true;}
                 }
-                // Existing ST6 instances follow the upgraded catalog appearance,
+                // Existing ST6 and shield instances follow the upgraded catalog appearance,
                 // including equipment kept in storage or on the ground.
-                if(I.Definition==TEXT("ue_st6_tactical_helmet")||I.Definition==TEXT("ue_st6_tactical_pants")||
+                if(I.Definition==TEXT("ue_wooden_buckler")||I.Definition==TEXT("ue_st6_tactical_helmet")||I.Definition==TEXT("ue_st6_tactical_pants")||
                     I.Definition==TEXT("ue_st6_tactical_boots")||I.Definition==TEXT("ue_field_hat")||
                     I.Definition==TEXT("ue_work_jacket"))
                     for(const TCHAR* Key:{TEXT("world_mesh"),TEXT("world_material")})
@@ -318,7 +318,7 @@ bool UColdSteelStatusModel::ReloadProfile()
             // defense/bonusStats 与 weaponTypeTag 同类：目录权威数值，实例自身
             // 从不演化（强化走实例的 enhanceLevel，两者只存基础值），所以老存档
             // 里先于数值上表的装备实例也照目录补齐。
-            for(const TCHAR* NumericKey:{TEXT("defense"),TEXT("bonusStats"),TEXT("bonusPerEnhance"),TEXT("enhancement")})
+            for(const TCHAR* NumericKey:{TEXT("defense"),TEXT("bonusStats"),TEXT("bonusPerEnhance"),TEXT("enhancement"),TEXT("shield")})
             {
                 const TSharedPtr<FJsonObject>* CatalogNumeric=nullptr;
                 if(!CatalogData->TryGetObjectField(NumericKey,CatalogNumeric)||!*CatalogNumeric)continue;
@@ -363,7 +363,7 @@ bool UColdSteelStatusModel::ReloadProfile()
             // Existing modular gloves retain their original catalog snapshot.
             // Refresh appearance when loading, including gloves left on the
             // ground, while keeping instance stats and equipment state intact.
-            if((I.Definition==TEXT("ue_field_gloves")||I.Definition==TEXT("ue_original_gloves"))&&CatalogData&&
+            if((I.Definition==TEXT("ue_field_gloves")||I.Definition==TEXT("ue_original_gloves")||ColdSteelInventory::IsShield(I))&&CatalogData&&
                 FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(I.Data),ItemData)&&ItemData)
             {
                 bool AppearanceUpdated=false;

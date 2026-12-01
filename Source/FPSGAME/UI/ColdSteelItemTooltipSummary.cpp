@@ -16,6 +16,7 @@
 #include "../Weapons/RuneSwordThrustRhythm.h"
 #include "../Weapons/RuneSwordCombatTuning.h"
 #include "../Weapons/RuneSwordGuardTuning.h"
+#include "../Weapons/ShieldStats.h"
 #include "../Movement/FPSStaminaTuning.h"
 #include "../Production/ProductionToolStats.h"
 #include "../Production/ProductionResource.h"
@@ -299,6 +300,16 @@ TArray<FMetric> Metrics(const FColdSteelItem& Item,UColdSteelStatusModel* Model,
         if(S.HarvestRadiusCM>0)Add(TEXT("harvest_radius"),ColdSteelWeaponText::HarvestRadius,S.HarvestRadiusCM,TEXT(" cm"),0,false,false);
         if(S.BonusHarvestChance>0)Add(TEXT("bonus_harvest"),TEXT("额外产出几率"),S.BonusHarvestChance*100,TEXT("%"),0,false,false);
     }
+    else if(ColdSteelInventory::IsShield(Item))
+    {
+        const FShieldStats Shield=ColdSteelShield::Evaluate(Item,Model);
+        if(Shield.PhysicalDefense>0.)AddField(ColdSteelDetail::Fields::Defense,Shield.PhysicalDefense,0,false,true,1);
+        if(Shield.MagicDefense>0.)AddField(ColdSteelDetail::Fields::MagicDefense,Shield.MagicDefense,0,false,true,1);
+        const double StaminaPct=Shield.GuardStaminaDeltaRatio()*100.;
+        if(!FMath::IsNearlyZero(StaminaPct))AddField(ColdSteelDetail::Fields::ShieldGuardStamina,StaminaPct,0,true,true,StaminaPct<0.?1:-1);
+        const double ParryPct=Shield.ParryWindowDeltaRatio()*100.;
+        if(!FMath::IsNearlyZero(ParryPct))AddField(ColdSteelDetail::Fields::ShieldParryWindow,ParryPct,0,false,true,ParryPct>0.?1:-1);
+    }
     else if(Item.Definition==TEXT("ue_alchemy_spellbook"))
     {
         if(Model)AddField(ColdSteelDetail::Fields::EquipmentMagicAttack,Model->ItemMagicAttack(Item),2,false,true,1);
@@ -313,7 +324,7 @@ TArray<FMetric> Metrics(const FColdSteelItem& Item,UColdSteelStatusModel* Model,
         if(Damage.AddedMagic>0)AddField(ColdSteelDetail::Fields::AddedMagic,Damage.AddedMagic,2,false,false);
         AddField(ColdSteelDetail::Fields::AttackInterval,ColdSteelWeaponStats::Interval(&Item,Model,.5)*1000,0,true);
     }
-    if(Model)
+    if(Model&&!ColdSteelInventory::IsShield(Item))
     {
         const auto* E=Model->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>();
         if(E&&E->Defense(Item)>0)AddField(ColdSteelDetail::Fields::Defense,E->Defense(Item),2,false,true,1);
@@ -372,6 +383,7 @@ void CompleteColdSteelTooltipSummary(const FColdSteelItem& Item,UColdSteelStatus
         Out.Location=Item.Place==1?TEXT("已装备"):Item.Place==4?TEXT("仓库"):Item.Place==ColdSteelCompartment::Place?TEXT("夹层"):TEXT("背包");
     if(Item.Place==1&&SlotNames().IsValidIndex(Item.Cell))Out.Location+=TEXT(" · ")+SlotNames()[Item.Cell];
     if(Model&&Model->Equipped()&&Model->Equipped()->InstanceId==Item.InstanceId)Out.Location+=TEXT(" · 当前武器");
+    if(Model&&Model->ActiveShield()&&Model->ActiveShield()->InstanceId==Item.InstanceId)Out.Location+=TEXT(" · 当前副手");
     if(Weapon)Out.Location+=TEXT(" · ")+ColdSteelWeaponStats::AmmoName(Weapon->Ammo);
     if(ColdSteelInventory::Text(Item,TEXT("equipSlot"))==TEXT("backpack"))
     {
@@ -453,7 +465,8 @@ void CompleteColdSteelTooltipSummary(const FColdSteelItem& Item,UColdSteelStatus
         }
         else for(const auto& V:Values)if(V.Core&&Out.Summary.Num()<4)Out.Summary.Add(FColdSteelTooltipRow::Metric(V.Key,V.Label,Format(V.Value,V.Digits)+V.Unit));
     }
-    if(Item.Definition==TEXT("ue_alchemy_spellbook"))Out.ValueScope=TEXT("装备魔攻按当前智力、精神与强化等级计算；装备于当前副手时生效。");
+    if(ColdSteelInventory::IsShield(Item))Out.ValueScope=TEXT("物理防御与魔法防御随强化等级成长，仅装备于当前武器组副手槽时生效；防御体力与弹反窗口加成在持盾格挡时生效。");
+    else if(Item.Definition==TEXT("ue_alchemy_spellbook"))Out.ValueScope=TEXT("装备魔攻按当前智力、精神与强化等级计算；装备于当前副手时生效。");
     else if(ColdSteelInventory::IsBow(Item))Out.ValueScope=ColdSteelWeaponText::BowScope;
     else if(PojunGrip::Installed(Item))Out.ValueScope=TEXT("按破军长柄的双手锤式普通挥击计算攻击距离和单次攻击体力。");
     else if(ColdSteelInventory::IsTwoHandedSword(Item))Out.ValueScope=TEXT("按当前角色、强化和改造计算，以普通攻击为准；伤害未计暴击、要害和目标防御。体力为单次攻击消耗；最大攻击距离含突刺。");

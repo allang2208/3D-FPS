@@ -74,6 +74,10 @@
       "name": "通用",
       "lanes": 1,
       "note": "根基 · 默认习得"
+    },
+    "shield": {
+      "name": "盾牌",
+      "lanes": 1
     }
   },
   "skills": {
@@ -613,6 +617,40 @@
       "kind": "general",
       "active": false,
       "requires": []
+    },
+    "shieldMastery": {
+      "branch": "shield",
+      "lane": 0,
+      "column": 0,
+      "kind": "mastery",
+      "active": false,
+      "requires": []
+    },
+    "shieldSlam": {
+      "branch": "shield",
+      "lane": 0,
+      "column": 1,
+      "kind": "martial",
+      "active": true,
+      "requires": [
+        {
+          "skill": "shieldMastery",
+          "level": 3
+        }
+      ]
+    },
+    "shieldCharge": {
+      "branch": "shield",
+      "lane": 0,
+      "column": 2,
+      "kind": "martial",
+      "active": true,
+      "requires": [
+        {
+          "skill": "shieldSlam",
+          "level": 3
+        }
+      ]
     }
   },
   "specializations": {
@@ -4402,6 +4440,553 @@
             "cooldownRefundRank2": 4.0,
             "manaRefundRank1": 12,
             "manaRefundRank2": 20,
+            "implemented": true
+          }
+        }
+      ]
+    },
+    "shieldSlam": {
+      "title": "盾牌猛击 · 专精",
+      "pointsPerLevel": 1,
+      "columns": [
+        "第一层",
+        "第二层",
+        "核心"
+      ],
+      "resetCost": "none (F6 development panel only, 2026-11-29)",
+      "rows": [
+        {
+          "id": "sweep",
+          "name": "阔扫",
+          "note": "破阵"
+        },
+        {
+          "id": "bastion",
+          "name": "御守",
+          "note": "反制"
+        },
+        {
+          "id": "gale",
+          "name": "疾挥",
+          "note": "连转"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "wideSweep",
+          "row": "sweep",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "裂风阔扫",
+          "glyph": "sweep",
+          "icon": "Skills/Specs/shield_slam_wide_sweep.png",
+          "tone": "steel",
+          "text": "扇形半径 +12% / +24% / +36%，扇形角度 +12° / +24° / +36°（最高 156°），削韧 +80 / +160 / +240",
+          "requires": [],
+          "effect": {
+            "stat": "wideSweepRank",
+            "perRank": 1,
+            "rangePercentPerRank": 12,
+            "fanAngleDegreesPerRank": 12,
+            "toughnessBonusPerRank": 80,
+            "implemented": true
+          }
+        },
+        {
+          "id": "boneCrusher",
+          "row": "sweep",
+          "column": 1,
+          "maxRank": 3,
+          "cost": 2,
+          "name": "震骨碎阵",
+          "glyph": "crush",
+          "icon": "Skills/Specs/shield_slam_bone_crusher.png",
+          "tone": "steel",
+          "text": "猛击伤害 +12% / +22% / +32%，命中附加 0.8 / 1.1 / 1.4 s 眩晕与 2 / 4 / 6 层破甲腐蚀（物理护甲 −10% / −20% / −30%）；击退撞墙额外爆发 +30% / +55% / +80% 震骨伤并延长眩晕 +0.4 / +0.7 / +1.0 s",
+          "requires": [
+            {
+              "skill": "wideSweep",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "boneCrusherRank",
+            "perRank": 1,
+            "damageRank1": 12,
+            "damageRank2": 22,
+            "damageRank3": 32,
+            "stunRank1": 0.8,
+            "stunRank2": 1.1,
+            "stunRank3": 1.4,
+            "armorCorrosionRank1": 2,
+            "armorCorrosionRank2": 4,
+            "armorCorrosionRank3": 6,
+            "wallSlamBonusRank1": 30,
+            "wallSlamBonusRank2": 55,
+            "wallSlamBonusRank3": 80,
+            "wallSlamStunRank1": 0.4,
+            "wallSlamStunRank2": 0.7,
+            "wallSlamStunRank3": 1.0,
+            "implemented": true
+          }
+        },
+        {
+          "id": "galeBlastCore",
+          "row": "sweep",
+          "column": 2,
+          "exclusiveGroup": "shieldSlamCore",
+          "maxRank": 1,
+          "cost": 3,
+          "name": "气浪重锤",
+          "glyph": "core",
+          "icon": "Skills/Specs/shield_slam_gale_blast_core.png",
+          "tone": "steel",
+          "text": "【核心二选一 · 与铁壁反杀互斥】横扫向前方压缩迸发 8.0 m 远距穿透气浪，对远端扇区敌人造成 105% 猛击伤 + 320 削韧 + 2.6 m 击退并震碎沿途敌方投射物；近距扇区中已破韧目标承受 +45% 处决增伤并强制击飞",
+          "requires": [
+            {
+              "anyOf": [
+                "boneCrusher",
+                "parryRetaliation",
+                "sweepReflux"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "galeBlastCore",
+            "perRank": 1,
+            "waveRangeMeters": 8.0,
+            "waveDamagePercent": 105,
+            "waveToughness": 320,
+            "waveKnockbackCM": 260,
+            "brokenExecuteBonusPercent": 45,
+            "implemented": true
+          }
+        },
+        {
+          "id": "aegisSweep",
+          "row": "bastion",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "磐石护盾",
+          "glyph": "aegis",
+          "icon": "Skills/Specs/shield_slam_aegis_sweep.png",
+          "tone": "steel",
+          "text": "猛击起手期间正面减伤 30% / 50% / 70%；每扫中 1 名敌人获得盾牌物防 × 1.5 / 2.2 / 3.0 的 6.0 s 磐石钢护（吸收上限 20% / 28% / 36% 最大生命）",
+          "requires": [],
+          "effect": {
+            "stat": "aegisSweepRank",
+            "perRank": 1,
+            "castDrRank1": 30,
+            "castDrRank2": 50,
+            "castDrRank3": 70,
+            "aegisDefMulRank1": 1.5,
+            "aegisDefMulRank2": 2.2,
+            "aegisDefMulRank3": 3.0,
+            "aegisCapHpRank1": 20,
+            "aegisCapHpRank2": 28,
+            "aegisCapHpRank3": 36,
+            "aegisSeconds": 6.0,
+            "implemented": true
+          }
+        },
+        {
+          "id": "parryRetaliation",
+          "row": "bastion",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "招架瞬扫",
+          "glyph": "parry",
+          "icon": "Skills/Specs/shield_slam_parry_retaliation.png",
+          "tone": "steel",
+          "text": "盾牌普通格挡缩减猛击冷却 1.0 / 1.8 s；盾牌完美招架缩减猛击冷却 3.5 / 7.0 s 并获 4.0 s 格挡反扫：下一次盾牌猛击免体力、伤害 +35% / +60%、削韧 +160 / +280",
+          "requires": [
+            {
+              "skill": "aegisSweep",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "parryRetaliationRank",
+            "perRank": 1,
+            "blockCdRefundRank1": 1.0,
+            "blockCdRefundRank2": 1.8,
+            "parryCdRefundRank1": 3.5,
+            "parryCdRefundRank2": 7.0,
+            "counterSeconds": 4.0,
+            "counterDamageRank1": 35,
+            "counterDamageRank2": 60,
+            "counterToughnessRank1": 160,
+            "counterToughnessRank2": 280,
+            "implemented": true
+          }
+        },
+        {
+          "id": "swiftSweep",
+          "row": "gale",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "疾扫收势",
+          "glyph": "swift",
+          "icon": "Skills/Specs/shield_slam_swift_sweep.png",
+          "tone": "steel",
+          "text": "体力消耗 −12% / −24% / −36%，基础冷却 −0.8 / −1.6 / −2.4 s，击退距离 +10% / +20% / +30%",
+          "requires": [],
+          "effect": {
+            "stat": "swiftSweepRank",
+            "perRank": 1,
+            "staminaReductionPercentPerRank": 12,
+            "cooldownBonusPerRank": 0.8,
+            "knockbackPercentPerRank": 10,
+            "implemented": true
+          }
+        },
+        {
+          "id": "sweepReflux",
+          "row": "gale",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "横扫回涌",
+          "glyph": "reflux",
+          "icon": "Skills/Specs/shield_slam_sweep_reflux.png",
+          "tone": "steel",
+          "text": "每扫中 1 名敌人返还 5 / 9 点体力，并缩短盾牌猛击与盾牌冲撞冷却 0.5 / 0.9 s（击杀翻倍，单次上限 5 次）；命中 ≥3 名敌人额外获得 4.0 s 移动速度 +15% / +25%",
+          "requires": [
+            {
+              "skill": "swiftSweep",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "sweepRefluxRank",
+            "perRank": 1,
+            "staminaRefundRank1": 5,
+            "staminaRefundRank2": 9,
+            "cooldownRefundRank1": 0.5,
+            "cooldownRefundRank2": 0.9,
+            "maxTriggersPerCast": 5,
+            "swiftMinHits": 3,
+            "swiftSeconds": 4.0,
+            "swiftMoveSpeedRank1": 15,
+            "swiftMoveSpeedRank2": 25,
+            "implemented": true
+          }
+        },
+        {
+          "id": "bastionCounterCore",
+          "row": "gale",
+          "column": 2,
+          "exclusiveGroup": "shieldSlamCore",
+          "maxRank": 1,
+          "cost": 3,
+          "name": "铁壁反杀",
+          "glyph": "core",
+          "icon": "Skills/Specs/shield_slam_bastion_counter_core.png",
+          "tone": "steel",
+          "text": "【核心二选一 · 与气浪重锤互斥】横扫落地 0.28 s 后自动爆发 4.2 m 360° 铁壁回震（95% 猛击伤 + 260 削韧 + 2 层虚弱并叠满磐石钢护）；同时获 5.0 s 铁壁反杀：持盾格挡耗体 −40%、招架窗口 +25%，每次完美招架自动迸发 3.2 m 零消耗反击盾波（70% 猛击伤 + 240 削韧 + 1.8 m 击退）",
+          "requires": [
+            {
+              "anyOf": [
+                "boneCrusher",
+                "parryRetaliation",
+                "sweepReflux"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "bastionCounterCore",
+            "perRank": 1,
+            "aftershockDelaySeconds": 0.28,
+            "aftershockRadiusMeters": 4.2,
+            "aftershockDamagePercent": 95,
+            "aftershockToughness": 260,
+            "aftershockWeaknessStacks": 2,
+            "bastionSeconds": 5.0,
+            "bastionGuardStaminaReductionPercent": 40,
+            "bastionParryWindowBonusPercent": 25,
+            "parryWaveRadiusMeters": 3.2,
+            "parryWaveDamagePercent": 70,
+            "parryWaveToughness": 240,
+            "parryWaveKnockbackCM": 180,
+            "implemented": true
+          }
+        }
+      ]
+    },
+    "shieldCharge": {
+      "title": "盾牌冲撞 · 专精",
+      "pointsPerLevel": 1,
+      "columns": [
+        "第一层",
+        "第二层",
+        "核心"
+      ],
+      "resetCost": "none (F6 development panel only, 2026-11-29)",
+      "rows": [
+        {
+          "id": "impact",
+          "name": "破阵",
+          "note": "重撞"
+        },
+        {
+          "id": "bulwark",
+          "name": "铁壁",
+          "note": "反震"
+        },
+        {
+          "id": "tempo",
+          "name": "迅袭",
+          "note": "连战"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "heavyImpact",
+          "row": "impact",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "重盾冲击",
+          "glyph": "impact",
+          "icon": "Skills/Specs/shield_charge_heavy_impact.png",
+          "tone": "steel",
+          "text": "冲撞伤害 +12% / +24% / +36%，削韧 +60 / +120 / +180，横扫宽度 +15 / +30 / +45 cm",
+          "requires": [],
+          "effect": {
+            "stat": "damagePercent",
+            "perRank": 12,
+            "toughnessBonusPerRank": 60,
+            "hitWidthBonusPerRank": 15,
+            "implemented": true
+          }
+        },
+        {
+          "id": "armorShatter",
+          "row": "impact",
+          "column": 1,
+          "maxRank": 3,
+          "cost": 2,
+          "name": "碎甲重震",
+          "glyph": "shatter",
+          "icon": "Skills/Specs/shield_charge_armor_shatter.png",
+          "tone": "steel",
+          "text": "命中附加 5.0 s 物理易伤（+10% / +18% / +26%）与 1 / 2 / 3 层暴击易伤（被暴击率 +5% / +10% / +15%）；撞击领主或将敌人顶撞上墙时额外爆发 +35% / +60% / +85% 震荡伤害并延长眩晕 +0.3 / +0.5 / +0.8 s",
+          "requires": [
+            {
+              "skill": "heavyImpact",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "armorShatterRank",
+            "perRank": 1,
+            "physVulnRank1": 10,
+            "physVulnRank2": 18,
+            "physVulnRank3": 26,
+            "physVulnSeconds": 5.0,
+            "critVulnStacksPerRank": 1,
+            "slamBonusRank1": 35,
+            "slamBonusRank2": 60,
+            "slamBonusRank3": 85,
+            "slamStunRank1": 0.3,
+            "slamStunRank2": 0.5,
+            "slamStunRank3": 0.8,
+            "implemented": true
+          }
+        },
+        {
+          "id": "earthshatterCore",
+          "row": "impact",
+          "column": 2,
+          "exclusiveGroup": "shieldChargeCore",
+          "maxRank": 1,
+          "cost": 3,
+          "name": "撼地终结",
+          "glyph": "core",
+          "icon": "Skills/Specs/shield_charge_earthshatter_core.png",
+          "tone": "steel",
+          "text": "【核心二选一 · 与战阵连击互斥】冲撞刹停或撞击领主、实墙急停时，盾面砸地爆发 3.6 m 360° 撼地冲击波（135% 冲撞伤 + 300 削韧 + 1.5 s 眩晕）；若由撞墙或撞击领主触发，升级为重锤震爆（4.2 m / 180% 伤 + 420 削韧 + 强力击退压制）",
+          "requires": [
+            {
+              "anyOf": [
+                "armorShatter",
+                "counterShock",
+                "breakthroughReflux"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "earthshatterCore",
+            "perRank": 1,
+            "waveRadiusMeters": 3.6,
+            "waveDamagePercent": 135,
+            "waveToughness": 300,
+            "waveStunSeconds": 1.5,
+            "waveKnockbackCM": 180,
+            "arrestRadiusMeters": 4.2,
+            "arrestDamagePercent": 180,
+            "arrestToughness": 420,
+            "arrestStunSeconds": 1.8,
+            "arrestKnockbackCM": 280,
+            "implemented": true
+          }
+        },
+        {
+          "id": "bulwarkMomentum",
+          "row": "bulwark",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "铁壁余势",
+          "glyph": "bulwark",
+          "icon": "Skills/Specs/shield_charge_bulwark_momentum.png",
+          "tone": "steel",
+          "text": "冲锋正面减伤额外提前 +12% / +24% / +36%（封顶 100% 免疫）；冲撞结束后保留 2.5 / 3.5 / 4.5 s 铁壁余势（全向减伤 15% / 22% / 30%，免疫轻度打断）",
+          "requires": [],
+          "effect": {
+            "stat": "bulwarkMomentumRank",
+            "perRank": 1,
+            "drBonusPerRank": 12,
+            "wardSecondsRank1": 2.5,
+            "wardSecondsRank2": 3.5,
+            "wardSecondsRank3": 4.5,
+            "wardReductionRank1": 15,
+            "wardReductionRank2": 22,
+            "wardReductionRank3": 30,
+            "implemented": true
+          }
+        },
+        {
+          "id": "counterShock",
+          "row": "bulwark",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "逆势蓄震",
+          "glyph": "counter",
+          "icon": "Skills/Specs/shield_charge_counter_shock.png",
+          "tone": "steel",
+          "text": "冲锋正面挡下敌方攻击时积蓄反震势能（上限 2 层）：每层使本次冲撞伤害 +25% / +45%，并向周围 2.8 m 震出反震气浪（附 1 / 2 层虚弱 −10% / −20% 敌攻）与返还 8 / 14 点体力",
+          "requires": [
+            {
+              "skill": "bulwarkMomentum",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "counterShockRank",
+            "perRank": 1,
+            "damageBonusRank1": 25,
+            "damageBonusRank2": 45,
+            "maxStacks": 2,
+            "waveRadiusMeters": 2.8,
+            "weaknessStacksRank1": 1,
+            "weaknessStacksRank2": 2,
+            "staminaRefundRank1": 8,
+            "staminaRefundRank2": 14,
+            "implemented": true
+          }
+        },
+        {
+          "id": "galeRush",
+          "row": "tempo",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "疾风突进",
+          "glyph": "gale",
+          "icon": "Skills/Specs/shield_charge_gale_rush.png",
+          "tone": "steel",
+          "text": "突进距离 +12% / +24% / +36%，体力消耗 −10% / −20% / −30%，击退距离 +10% / +20% / +30%",
+          "requires": [],
+          "effect": {
+            "stat": "galeRushRank",
+            "perRank": 1,
+            "distancePercentPerRank": 12,
+            "staminaReductionPercentPerRank": 10,
+            "knockbackPercentPerRank": 10,
+            "implemented": true
+          }
+        },
+        {
+          "id": "breakthroughReflux",
+          "row": "tempo",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "破阵回涌",
+          "glyph": "reflux",
+          "icon": "Skills/Specs/shield_charge_breakthrough_reflux.png",
+          "tone": "steel",
+          "text": "基础冷却 −1.2 / −2.4 s；每撞中 1 名敌人缩减冷却 0.7 / 1.2 s 并返还 5 / 9 点体力（击杀翻倍，单次冲锋上限 5 次）",
+          "requires": [
+            {
+              "skill": "galeRush",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "breakthroughRefluxRank",
+            "perRank": 1,
+            "cooldownBonusRank1": 1.2,
+            "cooldownBonusRank2": 2.4,
+            "cooldownRefundRank1": 0.7,
+            "cooldownRefundRank2": 1.2,
+            "staminaRefundRank1": 5,
+            "staminaRefundRank2": 9,
+            "maxTriggersPerCast": 5,
+            "implemented": true
+          }
+        },
+        {
+          "id": "vanguardComboCore",
+          "row": "tempo",
+          "column": 2,
+          "exclusiveGroup": "shieldChargeCore",
+          "maxRank": 1,
+          "cost": 3,
+          "name": "战阵连击",
+          "glyph": "core",
+          "icon": "Skills/Specs/shield_charge_vanguard_combo_core.png",
+          "tone": "steel",
+          "text": "【核心二选一 · 与撼地终结互斥】冲锋正面格挡扇区拓宽至 240° 且冲锋全程免疫减速；撞中任意敌人即获得 4.0 s 破阵乘胜：立即重置盾牌猛击冷却并免体释放，且下一次盾牌猛击或单手近战重击伤害 +55%、削韧 +180、近战攻速 +25%",
+          "requires": [
+            {
+              "anyOf": [
+                "armorShatter",
+                "counterShock",
+                "breakthroughReflux"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "vanguardComboCore",
+            "perRank": 1,
+            "guardArcDegrees": 240,
+            "comboSeconds": 4.0,
+            "comboDamageBonusPercent": 55,
+            "comboToughnessBonus": 180,
+            "comboAttackSpeedPercent": 25,
             "implemented": true
           }
         }

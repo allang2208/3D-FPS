@@ -6,6 +6,7 @@
 #include "Weapons/Staff/StaffWeaponComponent.h"
 #include "Weapons/Staff/StaffOffhandMeleeComponent.h"
 #include "Weapons/Spellbook/SpellbookComponent.h"
+#include "Weapons/Shield/OffhandShieldComponent.h"
 #include "Weapons/Kukri/OffhandKukriComponent.h"
 #include "Weapons/Kukri/KukriWeaponComponent.h"
 #include "Weapons/Kukri/KukriArmsMeshComponent.h"
@@ -68,6 +69,7 @@ USkeletalMeshComponent* AFPSGAMECharacter::ConsumableHands() const
     if(const auto* Torch=FindComponentByClass<UWoodenTorchComponent>();Torch&&Torch->HoldsLeft())return Torch->HandForMotion(1);
     if(const auto* Pair=FindComponentByClass<UStaffOffhandMeleeComponent>();Pair&&Pair->IsEquipped())return Pair->ArmsMesh();
     if(HasOffhandSpellbook())return Spellbook->ArmsMesh();
+    if(const auto* Shield=UOffhandShieldComponent::Find(this);Shield&&Shield->IsEquipped())return Shield->ArmsMesh();
     if(const auto* OffhandKukri=FindComponentByClass<UOffhandKukriComponent>();OffhandKukri&&OffhandKukri->IsEquipped())return OffhandKukri->ArmsMesh();
     if(HasOffhandPistol())return DualPistols->Hand(1).Mesh.Get();
     if(const auto* Blade=FindComponentByClass<UKukriWeaponComponent>();Blade&&Blade->IsEquipped())return Blade->ArmsMesh();

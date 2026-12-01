@@ -1,6 +1,9 @@
 #include "FPSPlayerBodyComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "../Weapons/Kukri/KukriWeaponComponent.h"
+#include "../Weapons/Kukri/KukriGuardMotion.h"
+#include "../Weapons/MeleeGuardComponent.h"
+#include "../Weapons/RuneSwordGuardTuning.h"
 #include "../Weapons/Kukri/KukriRhythm.h"
 #include "../Weapons/Kukri/KukriDashRhythm.h"
 #include "../Weapons/Kukri/KukriQuickRhythm.h"
@@ -224,4 +227,34 @@ void UFPSPlayerBodyComponent::SampleKukriState(const UKukriWeaponComponent& K,FF
         S.bUppercutLungeBlocked=K.bUppercut?K.bUppercutLungeBlocked:(DualThrust?K.bDualThrustLungeBlocked:false);
     }
     else if(K.bEquipping)Timed(EFPSBodyAction::Equip,Length,SkillRate);
+    else if(const auto* Guard=UMeleeGuardComponent::Find(Character.Get());Guard&&Guard->IsKukriGuard()&&Guard->IsGuardPoseActive())
+    {
+        FName GuardClip=NAME_None;float GuardSec=0.f,GuardAge=0.f;
+        Guard->GetKukriGuardPose(GuardClip,GuardSec,GuardAge);
+        S.ActionVariant=Guard->IsDualKukriGuard()?TEXT("DualGuard"):TEXT("Guard");
+        const float GuardLen=K.GuardClipLength(GuardClip,KukriGuardMotion::BreakSeconds);
+        const auto GuardTimed=[&](EFPSBodyAction Action,float Age,float Dur,float Rate)
+        {
+            Dur=FMath::Max(.01f,Dur);Rate=FMath::Max(.01f,Rate);
+            S.Action=Action;S.bHasActionProgress=true;
+            S.ActionDuration=Dur/Rate;S.ActionStartedAt=Now-Age/Rate;
+            S.ActionProgress=FMath::Clamp(Age/Dur,0.f,1.f);
+            S.ActionProgressRate=Rate/Dur;
+        };
+        if(Guard->IsGuardBreakActive())
+        {
+            GuardTimed(EFPSBodyAction::GuardBreak,GuardAge,GuardLen,1.f);
+            S.ActionWeight=1.f;
+        }
+        else if(Guard->IsGuardReacting())
+        {
+            GuardTimed(EFPSBodyAction::GuardHit,GuardAge,GuardLen,Guard->ReactionRate());
+            S.ActionWeight=1.f;
+        }
+        else
+        {
+            GuardTimed(EFPSBodyAction::Guard,Guard->PoseTime(),Guard->GuardRaiseSeconds(),1.f);
+            S.ActionWeight=S.ActionProgress;
+        }
+    }
 }

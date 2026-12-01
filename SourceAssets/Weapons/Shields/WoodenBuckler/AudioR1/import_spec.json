@@ -1,0 +1,53 @@
+{
+  "attenuations": {
+    "melee_parry_3d": {
+      "destination_path": "/Game/Weapons/Shields/WoodenBuckler20261128/Audio",
+      "name": "ATT_MeleeParry_3D",
+      "attenuate": true,
+      "spatialize": true,
+      "inner_radius": 160.0,
+      "falloff_distance": 2600.0
+    }
+  },
+  "concurrencies": {
+    "melee_parry_limit": {
+      "destination_path": "/Game/Weapons/Shields/WoodenBuckler20261128/Audio",
+      "name": "CON_MeleeParry",
+      "max_count": 6,
+      "limit_to_owner": false,
+      "resolution_rule": "STOP_OLDEST"
+    }
+  },
+  "sounds": [
+    {
+      "wav_path": "SourceAssets/Weapons/Shields/WoodenBuckler/AudioR1/Masters/S_SwordParry.wav",
+      "destination_path": "/Game/Audio/MeleeBlock20260927",
+      "asset_name": "S_SwordParry",
+      "looping": false,
+      "volume": 1.0,
+      "pitch": 1.0,
+      "compression_quality": 90,
+      "loading_behavior": "FORCE_INLINE",
+      "sound_class_from": "/Game/Audio/MeleeBlock20260927/S_MeleeBlock_01",
+      "attenuation": "melee_parry_3d",
+      "concurrency": "melee_parry_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/Weapons/Shields/WoodenBuckler/AudioR1/curated_manifest.json"
+    },
+    {
+      "wav_path": "SourceAssets/Weapons/Shields/WoodenBuckler/AudioR1/Masters/S_WoodenShield_Parry.wav",
+      "destination_path": "/Game/Weapons/Shields/WoodenBuckler20261128/Audio",
+      "asset_name": "S_WoodenShield_Parry",
+      "looping": false,
+      "volume": 1.0,
+      "pitch": 1.0,
+      "compression_quality": 90,
+      "loading_behavior": "FORCE_INLINE",
+      "sound_class_from": "/Game/Audio/MeleeBlock20260927/S_MeleeBlock_01",
+      "attenuation": "melee_parry_3d",
+      "concurrency": "melee_parry_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/Weapons/Shields/WoodenBuckler/AudioR1/curated_manifest.json"
+    }
+  ]
+}

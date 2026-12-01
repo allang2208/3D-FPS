@@ -25,6 +25,7 @@ private:
     TWeakObjectPtr<USkeletalMesh> CachedMesh;
     TArray<FTransform> Reference,Keys[2];
     TArray<int32> ArmBones;
+    TArray<uint8> RightArmMask;
     TArray<FTransform> WalkKeys,RunKeys;
     TArray<int32> GaitBones;
     int32 GaitSamples=0,CachedRevision=0;

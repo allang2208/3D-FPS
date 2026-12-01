@@ -13,6 +13,7 @@
 #include "Weapons/PistolDualWieldComponent.h"
 #include "Production/ProductionToolComponent.h"
 #include "Weapons/RuneSwordComponent.h"
+#include "Weapons/MeleeGuardComponent.h"
 #include "Weapons/TangDaoGuardComponent.h"
 #include "Weapons/PanChiGuardComponent.h"
 #include "Weapons/ZhenmoRuneComponent.h"
@@ -26,6 +27,7 @@
 #include "Weapons/Staff/StaffOffhandMeleeComponent.h"
 #include "Weapons/WoodenTorchComponent.h"
 #include "Weapons/Kukri/KukriWeaponComponent.h"
+#include "Weapons/Shield/OffhandShieldComponent.h"
 #include "UI/ColdSteelStatusModel.h"
 #include "UI/ColdSteelEnhancementSystem.h"
 #include "Monsters/FPSCombatHealthComponent.h"
@@ -171,6 +173,8 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
     if(Bow)Bow->RefreshEquipment(Profile);
     if(Staff)Staff->RefreshEquipment(Profile);
     if(auto* Kukri=FindComponentByClass<UKukriWeaponComponent>())Kukri->RefreshEquipment(Profile);
+    if(auto* Shield=UOffhandShieldComponent::Find(this))Shield->RefreshEquipment(Profile);
+    if(auto* Guard=UMeleeGuardComponent::Find(this))Guard->RefreshEquipment(Profile);
     if(auto* Torch=FindComponentByClass<UWoodenTorchComponent>())Torch->RefreshEquipment(*Profile,P.ActiveWeaponSlot);
     // Handling stays in UE units; damage resolves through the canonical gamedev weapon formula below.
     const auto* Defaults=GetClass()->GetDefaultObject<AFPSGAMECharacter>();

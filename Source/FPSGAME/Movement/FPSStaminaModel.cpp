@@ -2,6 +2,7 @@
 #include "../FPSGAMECharacter.h"
 #include "../FPSGAMEPlayerController.h"
 #include "../Weapons/RuneSwordComponent.h"
+#include "../Weapons/MeleeGuardComponent.h"
 #include "../Weapons/EagleTalonGuardComponent.h"
 #include "../Weapons/RavenQuillChargeComponent.h"
 #include "../Weapons/Kukri/KukriWeaponComponent.h"
@@ -39,7 +40,7 @@ EStaminaActivity StaminaActivity(const AFPSGAMECharacter* Pawn,const FColdSteelS
     const auto* Rain=Pawn->FindComponentByClass<UFPSMagicArrowRainComponent>();
     if((Rain&&Rain->IsManaDraining())||(Bow&&Bow->IsDrawing())||(PS&&PS->IsBowDrawActive(Pawn)))return EStaminaActivity::Charging;
     if((Sword&&Sword->IsHeavyCharging())||(Tool&&Tool->IsHeavyChargeConsumingStamina())||(Kukri&&Kukri->IsHeavyCharging()))return EStaminaActivity::Charging;
-    if(Sword&&Sword->IsGuarding())return EStaminaActivity::Guarding;
+    if(const auto* Guard=UMeleeGuardComponent::Find(Pawn);Guard&&Guard->IsGuarding())return EStaminaActivity::Guarding;
     const auto* PC=Cast<APlayerController>(Pawn->GetController());
     bool Sprint=Pawn->IsSprinting();
     if(Pawn->HasAuthority()&&!Pawn->IsLocallyControlled())

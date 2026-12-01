@@ -5,6 +5,7 @@
 #include "KukriOffhandDraw.h"
 #include "OffhandBladeDraw.h"
 #include "SwiftFalconHeavy.h"
+#include "KukriGuardMotion.h"
 namespace KukriWeaponPrivate
 {
     inline const TCHAR* KukriPommelHitPath=TEXT("/Game/Audio/WeaponHit20260916/S_MeleeHit_Quick.S_MeleeHit_Quick");
@@ -31,6 +32,11 @@ namespace KukriWeaponPrivate
     // ShadowStepSlash (瞬步掠影斩): Stage 1 dash-through slash + Stage 2 reverse backhand follow-up (single & dual).
     inline const FName KukriShadowStep(TEXT("ShadowStep")), KukriShadowStepFollow(TEXT("ShadowStepFollow"));
     inline const FName KukriDualShadowStep(TEXT("DualShadowStep")), KukriDualShadowStepFollow(TEXT("DualShadowStepFollow"));
+    // Guard / parry clips (SourceAssets/KukriGuard20261127).
+    inline const FName KukriGuard=KukriGuardMotion::SingleGuard, KukriGuardHit=KukriGuardMotion::SingleGuardHit,
+        KukriGuardBreak=KukriGuardMotion::SingleGuardBreak;
+    inline const FName KukriDualGuard=KukriGuardMotion::DualGuard, KukriDualGuardHit=KukriGuardMotion::DualGuardHit,
+        KukriDualGuardBreak=KukriGuardMotion::DualGuardBreak;
     inline bool IsDualEquipClip(FName Clip)
     {
         return Clip==KukriDualEquip||Clip==KukriHatchetDualEquip||Clip==KukriPairEquipHK||Clip==KukriPairEquipKH||OffhandBladeDraw::IsClip(Clip);
@@ -59,6 +65,7 @@ namespace KukriWeaponPrivate
             Clip==KukriDualThrust||Clip==KukriHeavyRhythm::DualChargeClip||Clip==KukriHeavyRhythm::DualReleaseClip||
             IsDualEquipClip(Clip)||Clip==KukriPairAttack3HK||Clip==KukriPairAttack3KH||Clip==KukriDualDash||
             Clip==KukriDualShadowStep||Clip==KukriDualShadowStepFollow||
+            Clip==KukriDualGuard||Clip==KukriDualGuardHit||Clip==KukriDualGuardBreak||
             Clip==SwiftFalconHeavy::DualCharge||Clip==SwiftFalconHeavy::DualRelease;
     }
     inline bool IsRunClip(FName Clip){return Clip==KukriRun||Clip==KukriDualRun||Clip==KukriHatchetReadyEnter||

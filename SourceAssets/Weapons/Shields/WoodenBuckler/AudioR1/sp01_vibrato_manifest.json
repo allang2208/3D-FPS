@@ -1,0 +1,23 @@
+[
+  {
+    "id": "SP_01_V1",
+    "path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR1\\CuratedCandidates\\SP_01_V1.wav",
+    "duration_sec": 0.7,
+    "rms_dbfs": -17.34,
+    "desc": "紧凑细腻冷钢颤音（0.70 s，自然剑身微颤 + 清脆拍频，最贴近写实冷钢）"
+  },
+  {
+    "id": "SP_01_V2",
+    "path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR1\\CuratedCandidates\\SP_01_V2.wav",
+    "duration_sec": 0.74,
+    "rms_dbfs": -18.1,
+    "desc": "鲜明高张力弹反颤鸣（0.74 s，颤音更明显、金属泛音震颤辨识度更强）"
+  },
+  {
+    "id": "SP_01_V3",
+    "path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR1\\CuratedCandidates\\SP_01_V3.wav",
+    "duration_sec": 0.6,
+    "rms_dbfs": -17.55,
+    "desc": "极速干脆短颤弹反（0.60 s，收得最短最利落，带紧促金属高频抖颤）"
+  }
+]

@@ -10,6 +10,8 @@
 #include "../Weapons/Kukri/KukriDashRhythm.h"
 #include "../Weapons/Kukri/KukriAttackTiming.h"
 #include "../Weapons/MeleeWeaponStats.h"
+#include "../Weapons/MeleeGuardComponent.h"
+#include "../Movement/PlayerGuardBreakComponent.h"
 #include "../Movement/FPSCharacterMovementComponent.h"
 #include "../Movement/FPSExhaustionComponent.h"
 #include "../Combat/CombatStatusFormula.h"
@@ -99,6 +101,8 @@ void AColdSteelPlayerState::ServerBeginKukriAttack_Implementation(uint32 Serial,
     const auto* Off=ColdSteelMelee::PairedOneHandedWeapon(Main,ShadowModel);
     const auto* HP=Pawn?Pawn->FindComponentByClass<UFPSCombatHealthComponent>():nullptr;
     const auto* Status=Pawn?Pawn->FindComponentByClass<UCombatStatusFormula>():nullptr;
+    const auto* Guard=UMeleeGuardComponent::Find(Pawn);
+    const auto* Broken=Pawn?Pawn->FindComponentByClass<UPlayerGuardBreakComponent>():nullptr;
     const double Now=GetWorld()->GetTimeSeconds();
     const auto Reply=[&](bool Accepted,const TCHAR* Reason=TEXT("accepted"))
     {
@@ -117,8 +121,8 @@ void AColdSteelPlayerState::ServerBeginKukriAttack_Implementation(uint32 Serial,
         Main->InstanceId!=MainId||(Off?Off->InstanceId:FString())!=OffId||Stage>=KukriRhythm::SwingCount||
         !MasterySerial||!HP||HP->IsDead()||Pawn->IsTraversing()||Pawn->IsDodging()||(!Dash&&Pawn->IsSliding())||
         Pawn->IsCastBlockingLeftHandAction()||UBoundCongregateCaptureComponent::IsCaptured(Pawn)||
-        (Status&&Status->BlocksMovement())||IsQuickCombatExecuting(Pawn)||IsSwordWhirlwindExecuting(Pawn)||
-        UppercutActiveSequence||!PendingCastSkill.IsNone()||Direction.ContainsNaN()||FVector(Direction).GetSafeNormal2D().IsNearlyZero())
+        (Status&&Status->BlocksMovement())||(Guard&&Guard->IsGuarding())||(Broken&&Broken->IsActive())||IsQuickCombatExecuting(Pawn)||IsSwordWhirlwindExecuting(Pawn)||
+        UppercutActiveSequence||ShadowStepActiveSequence||!PendingCastSkill.IsNone()||Direction.ContainsNaN()||FVector(Direction).GetSafeNormal2D().IsNearlyZero())
     {Reply(false,TEXT("identity_or_action_gate"));return;}
     const FString Key=MainId+TEXT("|")+OffId;
     if(Key==KukriChainKey&&StartedAt+.08<KukriReadyAt){Reply(false,TEXT("cadence"));return;}
@@ -177,10 +181,13 @@ void AColdSteelPlayerState::TickKukriAuthority(float Delta)
     auto* Pawn=Cast<AFPSGAMECharacter>(GetPawn());
     const auto* HP=Pawn?Pawn->FindComponentByClass<UFPSCombatHealthComponent>():nullptr;
     const auto* Status=Pawn?Pawn->FindComponentByClass<UCombatStatusFormula>():nullptr;
+    const auto* Guard=UMeleeGuardComponent::Find(Pawn);
+    const auto* Broken=Pawn?Pawn->FindComponentByClass<UPlayerGuardBreakComponent>():nullptr;
     const double Now=GetWorld()->GetTimeSeconds();
     if(KukriAttack.Serial&&(!MatchesKukriEquipment()||!HP||HP->IsDead()||Now>KukriAttack.Until||
         Pawn->IsTraversing()||Pawn->IsDodging()||Pawn->IsCastBlockingLeftHandAction()||
-        UBoundCongregateCaptureComponent::IsCaptured(Pawn)||(Status&&Status->BlocksMovement())))
+        UBoundCongregateCaptureComponent::IsCaptured(Pawn)||(Status&&Status->BlocksMovement())||
+        (Guard&&Guard->IsGuarding())||(Broken&&Broken->IsActive())))
     {ClearKukriAttack();KukriChainUntil=0.;KukriNextStage=0;}
     const auto* Main=ShadowModel&&!ShadowModel->ActiveProductionTool()?ShadowModel->ActiveKukriWeapon():nullptr;
     const auto* Off=ColdSteelMelee::PairedOneHandedWeapon(Main,ShadowModel);
@@ -188,6 +195,7 @@ void AColdSteelPlayerState::TickKukriAuthority(float Delta)
     const auto* Move=Pawn?Cast<UFPSCharacterMovementComponent>(Pawn->GetCharacterMovement()):nullptr;
     const bool Eligible=Move&&HP&&!HP->IsDead()&&Main&&ColdSteelInventory::UsesKukriMoveset(*Main)&&
         !KukriAttack.Serial&&!IsSwordWhirlwindExecuting(Pawn)&&!UppercutActiveSequence&&!IsQuickCombatExecuting(Pawn)&&
+        !(Guard&&Guard->IsGuarding())&&!(Broken&&Broken->IsActive())&&
         !Pawn->IsTraversing()&&!Pawn->IsDodging()&&!Pawn->IsCastBlockingLeftHandAction()&&
         !UBoundCongregateCaptureComponent::IsCaptured(Pawn)&&!(Status&&Status->BlocksMovement());
     if(KukriSprintPawn.Get()!=Pawn){KukriReadyAt=KukriChainUntil=0.;KukriNextStage=0;KukriChainKey.Reset();}
@@ -208,12 +216,15 @@ bool AColdSteelPlayerState::ValidateKukriHit(const FColdSteelNetHitReport& R,con
     const auto& A=KukriAttack;const int32 Hand=R.ItemInstance==A.Main?0:1;
     const auto* HP=Pawn?Pawn->FindComponentByClass<UFPSCombatHealthComponent>():nullptr;
     const auto* Status=Pawn?Pawn->FindComponentByClass<UCombatStatusFormula>():nullptr;
+    const auto* Guard=UMeleeGuardComponent::Find(Pawn);
+    const auto* Broken=Pawn?Pawn->FindComponentByClass<UPlayerGuardBreakComponent>():nullptr;
     const double Now=GetWorld()->GetTimeSeconds();
     const double ContactAt=R.ClientFireTime>0.?R.ClientFireTime:Now;
     const double Age=ContactAt-A.Started;
     if(!A.Serial||R.KukriAttackSerial!=A.Serial||R.MasteryAttackSerial!=A.MasterySerial||A.Pawn.Get()!=Pawn||!MatchesKukriEquipment()||
         !HP||HP->IsDead()||Pawn->IsTraversing()||Pawn->IsDodging()||Pawn->IsCastBlockingLeftHandAction()||
         UBoundCongregateCaptureComponent::IsCaptured(Pawn)||(Status&&Status->BlocksMovement())||
+        (Guard&&Guard->IsGuarding())||(Broken&&Broken->IsActive())||
         R.AttackMeta!=(A.Dash?0x16:0)||!(R.Flags&(1<<3))||(R.Flags&(1<<4))||
         (Hand==1&&(A.Offhand.IsEmpty()||R.ItemInstance!=A.Offhand||A.Dash))||
         !FMath::IsFinite(R.ClientFireTime)||R.ClientFireTime<0.||ContactAt>Now+.1||Now-ContactAt>.9||

@@ -10,15 +10,18 @@
 #include "GameFramework/PlayerController.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
+#include "../Multiplayer/ColdSteelPlayerState.h"
 #include "../Monsters/MonsterCombatComponent.h"
 #include "../Monsters/PoisonMaggotMonster.h"
 #include "../Skills/EnemyAttackDamage.h"
+#include "../Skills/ShieldChargeTypes.h"
 #include "../Skills/FPSAbsoluteZeroComponent.h"
 #include "../Skills/FPSElectricMagicComponent.h"
 #include "../Skills/FPSFireMagicComponent.h"
 #include "../Skills/FPSIceArmorComponent.h"
 #include "../Skills/FPSLightningHasteComponent.h"
 #include "../Weapons/RuneSwordComponent.h"
+#include "../Weapons/MeleeGuardComponent.h"
 #include "../Weapons/TangDaoGuardComponent.h"
 #include "../Weapons/PanChiGuardComponent.h"
 #include "Engine/DamageEvents.h"
@@ -43,7 +46,7 @@ bool AFPSGAMECharacter::TryDodgeInDirection(const FVector& Direction)
 {
     if(Direction.ContainsNaN()||Direction.GetSafeNormal2D().IsNearlyZero())return false;
     if(IsMeleeSkillMovementLocked())return false;
-    if(RuneSword && RuneSword->IsGuarding())return false;
+    if(const auto* Guard=UMeleeGuardComponent::Find(this);Guard&&Guard->IsGuarding())return false;
     auto* Movement=Cast<UFPSCharacterMovementComponent>(GetCharacterMovement());
     const auto* PC=Cast<APlayerController>(Controller);
     const auto* Health=FindComponentByClass<UFPSCombatHealthComponent>();
@@ -88,7 +91,8 @@ float AFPSGAMECharacter::TakeDamage(float DamageAmount, const FDamageEvent& Dama
     const bool DebugInvincible=UDevelopmentTuningSubsystem::IsPlayerOptionEnabled(this,EDevelopmentTuningOption::Invincible);
     // Retain guard/parry reactions under the existing invincibility option,
     // as in gamedev; the health result still remains zero.
-    if(DebugInvincible && !(RuneSword && RuneSword->IsGuarding()))return 0.f;
+    auto* Guard=UMeleeGuardComponent::Find(this);
+    if(DebugInvincible && !(Guard && Guard->IsGuarding()))return 0.f;
     // Reject before point/radial/any-damage events and their feedback are emitted.
     const bool Direct=DamageEvent.DamageTypeClass&&DamageEvent.DamageTypeClass->IsChildOf(UCombatDirectDamage::StaticClass());
     if (IsDodging()&&!Direct)
@@ -131,10 +135,82 @@ float AFPSGAMECharacter::TakeDamage(float DamageAmount, const FDamageEvent& Dama
     if(Health)DamageAmount=Health->DamageAfterArmor(DamageAmount,Type,Attacker);
     if(!Direct)
     {
-        if(RuneSword&&RuneSword->IsGuarding())DamageAmount=RuneSword->ResolveGuardDamage(DamageAmount,Type,EventInstigator,DamageCauser);
+        if(Guard&&Guard->IsGuarding())DamageAmount=Guard->ResolveGuardDamage(DamageAmount,Type,EventInstigator,DamageCauser);
+        auto* Shield=UOffhandShieldComponent::Find(this);
+        auto* PS=GetPlayerState<AColdSteelPlayerState>();
+        const bool bLocalChargeBrace=Shield&&Shield->IsShieldChargeBracing();
+        const bool bServerChargeBrace=!bLocalChargeBrace&&PS&&PS->IsShieldChargeBracing(this);
+        if(bLocalChargeBrace||bServerChargeBrace)
+        {
+            const AActor* Src=Attacker?Attacker:DamageCauser;
+            bool bFrontal=true;
+            if(Src&&Src!=this)
+            {
+                const FVector ToSrc=(Src->GetActorLocation()-GetActorLocation()).GetSafeNormal2D();
+                if(!ToSrc.IsNearlyZero())
+                {
+                    const FVector Fwd=bLocalChargeBrace
+                        ?Shield->GetShieldChargeDirection()
+                        :(PS?PS->GetShieldChargeDirection(this):GetActorForwardVector().GetSafeNormal2D());
+                    const float HalfAngle=bLocalChargeBrace
+                        ?Shield->GetShieldChargeGuardHalfAngleDegrees()
+                        :(PS?PS->GetShieldChargeGuardHalfAngleDegrees(this):70.f);
+                    const float CosThreshold=FMath::Cos(FMath::DegreesToRadians(FMath::Clamp(HalfAngle,10.f,180.f)));
+                    bFrontal=FVector::DotProduct(Fwd.GetSafeNormal2D(SMALL_NUMBER,GetActorForwardVector().GetSafeNormal2D()),ToSrc)>=CosThreshold;
+                }
+            }
+            if(bFrontal)
+            {
+                const float Reduction=FMath::Clamp(
+                    bLocalChargeBrace?Shield->GetShieldChargeDamageReduction():(PS?PS->GetShieldChargeDamageReduction(this):0.f),
+                    0.f,1.f);
+                DamageAmount*=(1.f-Reduction);
+                if(Reduction>0.f)
+                {
+                    if(bLocalChargeBrace&&Shield)
+                    {
+                        Shield->NotifyShieldChargeBlockedHit(Reduction>=0.999f);
+                        if(HasAuthority())
+                        {
+                            UMeleeGuardComponent::BroadcastShieldCombatEvent(this,9,GetActorLocation(),GetActorForwardVector().GetSafeNormal2D(),Reduction>=0.999f?1.f:0.f,true);
+                            Shield->HandleAuthoritativeShieldChargeBlock(Src);
+                        }
+                    }
+                    else if(bServerChargeBrace&&PS&&HasAuthority())
+                    {
+                        UMeleeGuardComponent::BroadcastShieldCombatEvent(this,9,GetActorLocation(),GetActorForwardVector().GetSafeNormal2D(),Reduction>=0.999f?1.f:0.f,false);
+                        PS->HandleServerShieldChargeBlock(Src);
+                    }
+                }
+            }
+        }
+        // Shield Slam Path 2 Col 0 (磐石护盾): cast-time frontal damage reduction (30%/50%/70%) during active sweep!
+        const bool bLocalSlamBrace=Shield&&Shield->IsShieldSlamBracing();
+        const bool bServerSlamBrace=!bLocalSlamBrace&&PS&&PS->IsShieldSlamBracing(this);
+        if((bLocalSlamBrace||bServerSlamBrace)&&DamageAmount>0.f)
+        {
+            const AActor* Src=Attacker?Attacker:DamageCauser;
+            bool bFrontal=true;
+            if(Src&&Src!=this)
+            {
+                const FVector ToSrc=(Src->GetActorLocation()-GetActorLocation()).GetSafeNormal2D();
+                if(!ToSrc.IsNearlyZero())
+                {
+                    const FVector Fwd=GetActorForwardVector().GetSafeNormal2D();
+                    bFrontal=FVector::DotProduct(Fwd,ToSrc)>=0.34f;
+                }
+            }
+            if(bFrontal)
+            {
+                const float SlamDR=FMath::Clamp(
+                    bLocalSlamBrace?Shield->GetShieldSlamCastDamageReduction():(PS?PS->GetShieldSlamCastDamageReduction(this):0.f),
+                    0.f,0.9f);
+                DamageAmount*=(1.f-SlamDR);
+            }
+        }
     }
     // Independent multiplier after existing armor, status and block reductions.
-    if(const auto* Guard=FindComponentByClass<UTangDaoGuardComponent>())DamageAmount*=Guard->DamageTakenMultiplier();
+    if(const auto* TangGuard=FindComponentByClass<UTangDaoGuardComponent>())DamageAmount*=TangGuard->DamageTakenMultiplier();
     if(const auto* Nova=FindComponentByClass<UFPSAbsoluteZeroComponent>())DamageAmount*=Nova->ChannelDamageTakenMultiplier();
     if(const auto* Electric=FindComponentByClass<UFPSElectricMagicComponent>())
         DamageAmount*=Electric->LanceChargeDamageTakenMultiplier()*Electric->StormStrideDamageTakenMultiplier();
@@ -143,7 +219,7 @@ float AFPSGAMECharacter::TakeDamage(float DamageAmount, const FDamageEvent& Dama
     if(const auto* Ice=FindComponentByClass<UFPSIceArmorComponent>())DamageAmount*=Ice->DamageTakenMultiplier();
     if(const auto* Haste=GetLightningHaste())DamageAmount*=Haste->DamageTakenMultiplier();
     if(const auto* CoverStatus=FindComponentByClass<UCombatStatusFormula>())
-        DamageAmount*=CoverStatus->IceWallCoverDamageMultiplier()*CoverStatus->FrostBastionDamageMultiplier()*CoverStatus->ThunderJudgmentWardDamageMultiplier();
+        DamageAmount*=CoverStatus->IceWallCoverDamageMultiplier()*CoverStatus->FrostBastionDamageMultiplier()*CoverStatus->ThunderJudgmentWardDamageMultiplier()*CoverStatus->ShieldChargeWardDamageMultiplier();
     if(DebugInvincible)return 0.f;
     // A parry returns zero to the attack caller before damage events or its
     // on-hit status effects are emitted. Armor has already been applied once.

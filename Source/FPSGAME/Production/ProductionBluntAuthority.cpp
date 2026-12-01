@@ -446,5 +446,7 @@ void UProductionToolComponent::ClientBluntMartialCommitted_Implementation(uint32
     State.ChainSlashCooldown=Profile->ChainSlashCooldown();State.ChainSlashCooldownDuration=Profile->ChainSlashCooldownDuration();
     State.LeapStrikeCooldown=Profile->LeapStrikeCooldown();State.LeapStrikeCooldownDuration=Profile->LeapStrikeCooldownDuration();
     State.ShadowStepCooldown=Profile->ShadowStepCooldown();State.ShadowStepCooldownDuration=Profile->ShadowStepCooldownDuration();
+    State.ShieldSlamCooldown=Profile->ShieldSlamCooldown();State.ShieldSlamCooldownDuration=Profile->ShieldSlamCooldownDuration();
+    State.ShieldChargeCooldown=Profile->ShieldChargeCooldown();State.ShieldChargeCooldownDuration=Profile->ShieldChargeCooldownDuration();
     Profile->AdoptNetMirror(State);Profile->OnStaminaChanged.Broadcast();
 }

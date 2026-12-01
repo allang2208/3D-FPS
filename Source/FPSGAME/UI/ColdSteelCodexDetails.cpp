@@ -14,6 +14,8 @@
 #include "../Development/DevelopmentSpawnComponent.h"
 #include "../Weapons/GunsmithSystem.h"
 #include "../Weapons/WeaponStatEvaluation.h"
+#include "../Weapons/ShieldStats.h"
+#include "../Weapons/RuneSwordGuardTuning.h"
 #include "../Production/ProductionToolStats.h"
 #include "../Production/ProductionToolEnhance.h"
 #include "../Production/ProductionResource.h"
@@ -45,8 +47,10 @@ TArray<TSharedRef<SWidget>> UColdSteelCodexPage::WeaponDetailRows(const FString&
         TArray<TSharedRef<SWidget>> Rows;
         Rows.Add(DetailRow(TEXT("名称"), ColdSteelInventory::Text(Probe, TEXT("name")), ColdSteelUI::TextPrimary));
         Rows.Add(DetailRow(TEXT("类型"), ColdSteelInventory::Text(Probe, TEXT("type")), ColdSteelUI::TextPrimary));
-        Rows.Add(DetailRow(TEXT("持握"), ColdSteelInventory::Flag(Probe, TEXT("isTwoHanded")) ? TEXT("双手") : TEXT("单手"), ColdSteelUI::TextPrimary));
-        Rows.Add(DetailRow(TEXT("装备槽"), ColdSteelInventory::Text(Probe, TEXT("equipSlot")), ColdSteelUI::TextPrimary));
+        Rows.Add(DetailRow(TEXT("持握"), ColdSteelInventory::IsShield(Probe) ? TEXT("副手单持") : (ColdSteelInventory::Flag(Probe, TEXT("isTwoHanded")) ? TEXT("双手") : TEXT("单手")), ColdSteelUI::TextPrimary));
+        const FString RawSlot = ColdSteelInventory::Text(Probe, TEXT("equipSlot"));
+        const FString SlotLabel = RawSlot == TEXT("offhand") ? TEXT("副手槽") : RawSlot == TEXT("weapon") ? TEXT("武器槽") : RawSlot;
+        Rows.Add(DetailRow(TEXT("装备槽"), SlotLabel, ColdSteelUI::TextPrimary));
         Cards.Add(SectionCard(TEXT("基本信息"), Rows));
     }
 
@@ -80,6 +84,27 @@ TArray<TSharedRef<SWidget>> UColdSteelCodexPage::WeaponDetailRows(const FString&
             DescRows.Add(Label(Desc, 14, ColdSteelUI::TextSecondary));
             Cards.Add(SectionCard(TEXT("物品说明"), DescRows));
         }
+    }
+    else if (ColdSteelInventory::IsShield(Probe))
+    {
+        const FShieldStats Shield = ColdSteelShield::Evaluate(Probe, Model);
+        TArray<TSharedRef<SWidget>> Rows;
+        Rows.Add(DetailRow(TEXT("物理防御"), FormatNumber(Shield.PhysicalDefense, 0), ColdSteelUI::TextPrimary));
+        if (Shield.MagicDefense > 0. || Shield.BaseMagicDefense > 0.)
+            Rows.Add(DetailRow(TEXT("魔法防御"), FormatNumber(Shield.MagicDefense, 0), ColdSteelUI::TextPrimary));
+        Rows.Add(DetailRow(ColdSteelWeaponText::EnhancementLimit, FString::Printf(TEXT("+%d"), Shield.MaxEnhanceLevel), ColdSteelUI::TextSecondary));
+        Rows.Add(DetailRow(TEXT("物理防御公式"), ColdSteelShield::FormatPhysicalFormula(Shield), ColdSteelUI::TextSecondary));
+        if (Shield.BaseMagicDefense > 0. || Shield.MagicPerEnhance > 0. || Shield.MagicEnhanceCurve > 0.)
+            Rows.Add(DetailRow(TEXT("魔法防御公式"), ColdSteelShield::FormatMagicFormula(Shield), ColdSteelUI::TextSecondary));
+        Rows.Add(DetailRow(ColdSteelWeaponText::ShieldGuardStamina,
+            FString::Printf(TEXT("%+.0f%%"), Shield.GuardStaminaDeltaRatio() * 100.), ColdSteelUI::Success));
+        Rows.Add(DetailRow(ColdSteelWeaponText::ShieldParryWindow,
+            FString::Printf(TEXT("%+.0f%%"), Shield.ParryWindowDeltaRatio() * 100.), ColdSteelUI::Success));
+        Rows.Add(DetailRow(TEXT("基础格挡减免"), FormatNumber((1. - RuneSwordGuardTuning::DamageTakenRatio) * 100., 0) + TEXT("%"), ColdSteelUI::TextSecondary));
+        Rows.Add(DetailRow(ColdSteelWeaponText::BlockStaminaCost, FormatNumber(RuneSwordGuardTuning::BlockStamina * Shield.GuardStaminaMultiplier, 1), ColdSteelUI::TextSecondary));
+        Rows.Add(DetailRow(TEXT("弹反判定时间"), FormatNumber(RuneSwordGuardTuning::ParrySeconds * Shield.ParryWindowMultiplier, 3) + TEXT(" s"), ColdSteelUI::TextSecondary));
+        Rows.Add(DetailRow(TEXT("生效规则"), TEXT("仅限副手槽，当前武器组激活时生效"), ColdSteelUI::TextTertiary));
+        Cards.Add(SectionCard(TEXT("盾牌数值"), Rows));
     }
     else if (Gunsmith && Gunsmith->IsTool(Definition))
     {

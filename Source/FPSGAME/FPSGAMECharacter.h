@@ -76,6 +76,7 @@ class FPSGAME_API AFPSGAMECharacter : public ACharacter
     friend class UFPSUnarmedIdleComponent;
     friend class USpellbookComponent;
     friend class UOffhandKukriComponent;
+    friend class UOffhandShieldComponent;
     friend class UFPSElectricMagicComponent;
     friend class UFPSAbsoluteZeroComponent;
     friend struct FStaffLocomotion;
@@ -142,6 +143,8 @@ public:
     const FString& GetActiveWeaponInstance() const { return ActiveInventoryWeapon; }
     bool HasOffhandSpellbook() const;
     bool IsOffhandSpellbookPresented() const;
+    bool HasOffhandShield() const;
+    bool IsOffhandShieldPresented() const;
     // Shared handoff contract for every non-pistol offhand presentation adapter.
     bool IsOffhandReloadActive() const {return OffhandReload.Active();}
     bool IsOffhandReloadTransition() const {return OffhandReload.Transition();}
@@ -349,6 +352,10 @@ public:
     bool StartAmmoSwitch(const FString& WeaponId,const FString& Target);
     const FString& GetPendingAmmoType() const { return PendingAmmoType; }
     UFUNCTION(BlueprintPure, Category = "AKM") EAKMWeaponState GetWeaponState() const { return WeaponState; }
+    /** Preloaded/cached mechanical audio lookup; prevents synchronous LoadObject hitches on reload or bipod seat. */
+    USoundBase* GetCachedMechanicalSound(const FString& Path);
+    /** Continuous pose-clock laser sight direction (never snaps on raw bIsAiming input). */
+    FVector ComputeLaserAimDirection() const;
 
 protected:
     UPROPERTY(VisibleAnywhere, Category="FPS Movement") TObjectPtr<class UFPSTraversalComponent> Traversal;
@@ -1046,4 +1053,6 @@ private:
     bool bSelectableAutoTrigger = false;
     bool bAutomaticTrigger = false;
     UPROPERTY(VisibleAnywhere, Category="Weapon") TObjectPtr<class USpellbookComponent> Spellbook;
+    /** Strong references to weapon-specific mechanical/reload/bipod cues preloaded on equip. */
+    UPROPERTY(Transient) TMap<FName, TObjectPtr<USoundBase>> PreloadedMechanicalSounds;
 };

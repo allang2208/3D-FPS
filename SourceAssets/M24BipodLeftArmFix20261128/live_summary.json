@@ -1,0 +1,331 @@
+{
+  "mesh": "/Game/Weapons/M24/MotionMagazine20261027/SK_M24_MotionV9",
+  "morph_count": 125,
+  "bipod_morphs": [
+    "JC_ElbowFlex20_L",
+    "JC_ElbowFlex75_L",
+    "JC_ElbowFlex110_L",
+    "JC_ElbowFlex135_L",
+    "JC_ElbowFlex20_R",
+    "JC_ElbowFlex75_R",
+    "JC_ElbowFlex110_R",
+    "JC_ElbowFlex135_R",
+    "M24_BipodElbow30_04",
+    "M24_BipodElbow30_08",
+    "M24_BipodElbow30_12",
+    "M24_BipodElbow30_16",
+    "M24_BipodElbow30_20",
+    "M24_BipodElbow30_24",
+    "M24_BipodElbow30_28",
+    "M24_BipodElbow30_32",
+    "M24_BipodElbow30_36",
+    "M24_BipodElbow30_40"
+  ],
+  "profiles": {
+    "base": [
+      "/Game/Weapons/M24/Hold20261027/Animations/A_M24_idle.A_M24_idle",
+      "/Game/Weapons/M24/Hold20261027/Animations/A_M24_aim.A_M24_aim",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_equip.A_M24_equip",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_fire.A_M24_fire",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_cycle.A_M24_cycle",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_reload.A_M24_reload",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_reload_empty.A_M24_reload_empty",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_inspect.A_M24_inspect",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_quick_melee.A_M24_quick_melee",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_enter.A_M24_sprint_enter",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_loop.A_M24_sprint_loop",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_exit.A_M24_sprint_exit",
+      "/Game/Weapons/M24/Bipod20261029/A_M24_Bipod_base.A_M24_Bipod_base",
+      "/Game/Weapons/M24/ContactRepair20261101/A_M24_Bipod_base.A_M24_Bipod_base",
+      "/Game/Weapons/M24/EquipConditional20261104/A_M24_equip_ready.A_M24_equip_ready"
+    ],
+    "mag10": [
+      "/Game/Weapons/M24/Hold20261027/Animations/A_M24_idle.A_M24_idle",
+      "/Game/Weapons/M24/Hold20261027/Animations/A_M24_aim.A_M24_aim",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_equip.A_M24_equip",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_fire.A_M24_fire",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_cycle.A_M24_cycle",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_reload.A_M24_reload",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_reload_empty.A_M24_reload_empty",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_inspect.A_M24_inspect",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_quick_melee.A_M24_quick_melee",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_enter.A_M24_sprint_enter",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_loop.A_M24_sprint_loop",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_exit.A_M24_sprint_exit",
+      "/Game/Weapons/M24/Bipod20261029/A_M24_Bipod_mag10.A_M24_Bipod_mag10",
+      "/Game/Weapons/M24/ContactRepair20261101/A_M24_Bipod_mag10.A_M24_Bipod_mag10",
+      "/Game/Weapons/M24/EquipConditional20261104/A_M24_equip_ready.A_M24_equip_ready"
+    ],
+    "skeleton_base": [
+      "/Game/Weapons/M24/Hold20261027/Animations/A_M24_idle.A_M24_idle",
+      "/Game/Weapons/M24/Hold20261027/Animations/A_M24_aim.A_M24_aim",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_equip.A_M24_equip",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_fire.A_M24_fire",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_cycle.A_M24_cycle",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_reload.A_M24_reload",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_reload_empty.A_M24_reload_empty",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_inspect.A_M24_inspect",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_quick_melee.A_M24_quick_melee",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_enter.A_M24_sprint_enter",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_loop.A_M24_sprint_loop",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_exit.A_M24_sprint_exit",
+      "/Game/Weapons/M24/Bipod20261029/A_M24_Bipod_base.A_M24_Bipod_base",
+      "/Game/Weapons/M24/ContactRepair20261101/A_M24_Bipod_base.A_M24_Bipod_base",
+      "/Game/Weapons/M24/EquipConditional20261104/A_M24_equip_ready.A_M24_equip_ready"
+    ],
+    "skeleton_base_balanced": [
+      "/Game/Weapons/M24/Hold20261027/Animations/A_M24_idle.A_M24_idle",
+      "/Game/Weapons/M24/Hold20261027/Animations/A_M24_aim.A_M24_aim",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_equip.A_M24_equip",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_fire.A_M24_fire",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_cycle.A_M24_cycle",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_reload.A_M24_reload",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_reload_empty.A_M24_reload_empty",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_inspect.A_M24_inspect",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_quick_melee.A_M24_quick_melee",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_enter.A_M24_sprint_enter",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_loop.A_M24_sprint_loop",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_exit.A_M24_sprint_exit",
+      "/Game/Weapons/M24/Bipod20261029/A_M24_Bipod_base.A_M24_Bipod_base",
+      "/Game/Weapons/M24/ContactRepair20261101/A_M24_Bipod_base.A_M24_Bipod_base",
+      "/Game/Weapons/M24/EquipConditional20261104/A_M24_equip_ready.A_M24_equip_ready"
+    ],
+    "skeleton_base_phantom": [
+      "/Game/Weapons/M24/Hold20261027/Animations/A_M24_idle.A_M24_idle",
+      "/Game/Weapons/M24/Hold20261027/Animations/A_M24_aim.A_M24_aim",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_equip.A_M24_equip",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_fire.A_M24_fire",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_cycle.A_M24_cycle",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_reload.A_M24_reload",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_reload_empty.A_M24_reload_empty",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_inspect.A_M24_inspect",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_quick_melee.A_M24_quick_melee",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_enter.A_M24_sprint_enter",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_loop.A_M24_sprint_loop",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_exit.A_M24_sprint_exit",
+      "/Game/Weapons/M24/Bipod20261029/A_M24_Bipod_base.A_M24_Bipod_base",
+      "/Game/Weapons/M24/ContactRepair20261101/A_M24_Bipod_base.A_M24_Bipod_base",
+      "/Game/Weapons/M24/EquipConditional20261104/A_M24_equip_ready.A_M24_equip_ready"
+    ],
+    "skeleton_base_stable": [
+      "/Game/Weapons/M24/Hold20261027/Animations/A_M24_idle.A_M24_idle",
+      "/Game/Weapons/M24/Hold20261027/Animations/A_M24_aim.A_M24_aim",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_equip.A_M24_equip",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_fire.A_M24_fire",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_cycle.A_M24_cycle",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_reload.A_M24_reload",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_reload_empty.A_M24_reload_empty",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_inspect.A_M24_inspect",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_quick_melee.A_M24_quick_melee",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_enter.A_M24_sprint_enter",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_loop.A_M24_sprint_loop",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_exit.A_M24_sprint_exit",
+      "/Game/Weapons/M24/Bipod20261029/A_M24_Bipod_base.A_M24_Bipod_base",
+      "/Game/Weapons/M24/ContactRepair20261101/A_M24_Bipod_base.A_M24_Bipod_base",
+      "/Game/Weapons/M24/EquipConditional20261104/A_M24_equip_ready.A_M24_equip_ready"
+    ],
+    "skeleton_mag10": [
+      "/Game/Weapons/M24/Hold20261027/Animations/A_M24_idle.A_M24_idle",
+      "/Game/Weapons/M24/Hold20261027/Animations/A_M24_aim.A_M24_aim",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_equip.A_M24_equip",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_fire.A_M24_fire",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_cycle.A_M24_cycle",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_reload.A_M24_reload",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_reload_empty.A_M24_reload_empty",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_inspect.A_M24_inspect",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_quick_melee.A_M24_quick_melee",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_enter.A_M24_sprint_enter",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_loop.A_M24_sprint_loop",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_exit.A_M24_sprint_exit",
+      "/Game/Weapons/M24/Bipod20261029/A_M24_Bipod_mag10.A_M24_Bipod_mag10",
+      "/Game/Weapons/M24/ContactRepair20261101/A_M24_Bipod_mag10.A_M24_Bipod_mag10",
+      "/Game/Weapons/M24/EquipConditional20261104/A_M24_equip_ready.A_M24_equip_ready"
+    ],
+    "skeleton_mag10_balanced": [
+      "/Game/Weapons/M24/Hold20261027/Animations/A_M24_idle.A_M24_idle",
+      "/Game/Weapons/M24/Hold20261027/Animations/A_M24_aim.A_M24_aim",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_equip.A_M24_equip",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_fire.A_M24_fire",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_cycle.A_M24_cycle",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_reload.A_M24_reload",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_reload_empty.A_M24_reload_empty",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_inspect.A_M24_inspect",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_quick_melee.A_M24_quick_melee",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_enter.A_M24_sprint_enter",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_loop.A_M24_sprint_loop",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_exit.A_M24_sprint_exit",
+      "/Game/Weapons/M24/Bipod20261029/A_M24_Bipod_mag10.A_M24_Bipod_mag10",
+      "/Game/Weapons/M24/ContactRepair20261101/A_M24_Bipod_mag10.A_M24_Bipod_mag10",
+      "/Game/Weapons/M24/EquipConditional20261104/A_M24_equip_ready.A_M24_equip_ready"
+    ],
+    "skeleton_mag10_phantom": [
+      "/Game/Weapons/M24/Hold20261027/Animations/A_M24_idle.A_M24_idle",
+      "/Game/Weapons/M24/Hold20261027/Animations/A_M24_aim.A_M24_aim",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_equip.A_M24_equip",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_fire.A_M24_fire",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_cycle.A_M24_cycle",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_reload.A_M24_reload",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_reload_empty.A_M24_reload_empty",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_inspect.A_M24_inspect",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_quick_melee.A_M24_quick_melee",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_enter.A_M24_sprint_enter",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_loop.A_M24_sprint_loop",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_exit.A_M24_sprint_exit",
+      "/Game/Weapons/M24/Bipod20261029/A_M24_Bipod_mag10.A_M24_Bipod_mag10",
+      "/Game/Weapons/M24/ContactRepair20261101/A_M24_Bipod_mag10.A_M24_Bipod_mag10",
+      "/Game/Weapons/M24/EquipConditional20261104/A_M24_equip_ready.A_M24_equip_ready"
+    ],
+    "skeleton_mag10_stable": [
+      "/Game/Weapons/M24/Hold20261027/Animations/A_M24_idle.A_M24_idle",
+      "/Game/Weapons/M24/Hold20261027/Animations/A_M24_aim.A_M24_aim",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_equip.A_M24_equip",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_fire.A_M24_fire",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_cycle.A_M24_cycle",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_reload.A_M24_reload",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_reload_empty.A_M24_reload_empty",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_inspect.A_M24_inspect",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_quick_melee.A_M24_quick_melee",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_enter.A_M24_sprint_enter",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_loop.A_M24_sprint_loop",
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_sprint_exit.A_M24_sprint_exit",
+      "/Game/Weapons/M24/Bipod20261029/A_M24_Bipod_mag10.A_M24_Bipod_mag10",
+      "/Game/Weapons/M24/ContactRepair20261101/A_M24_Bipod_mag10.A_M24_Bipod_mag10",
+      "/Game/Weapons/M24/EquipConditional20261104/A_M24_equip_ready.A_M24_equip_ready"
+    ]
+  },
+  "bipod_profile_clips": [
+    "/Game/Weapons/M24/ContactRepair20261101/A_M24_Bipod_base.A_M24_Bipod_base",
+    "/Game/Weapons/M24/ContactRepair20261101/A_M24_Bipod_mag10.A_M24_Bipod_mag10"
+  ],
+  "carbon_audit": {
+    "skeleton_base": [
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_quick_melee.A_M24_quick_melee"
+    ],
+    "skeleton_base_balanced": [
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_quick_melee.A_M24_quick_melee"
+    ],
+    "skeleton_base_phantom": [
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_quick_melee.A_M24_quick_melee"
+    ],
+    "skeleton_base_stable": [
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_quick_melee.A_M24_quick_melee"
+    ],
+    "skeleton_mag10": [
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_quick_melee.A_M24_quick_melee"
+    ],
+    "skeleton_mag10_balanced": [
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_quick_melee.A_M24_quick_melee"
+    ],
+    "skeleton_mag10_phantom": [
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_quick_melee.A_M24_quick_melee"
+    ],
+    "skeleton_mag10_stable": [
+      "/Game/Weapons/M24/MotionMagazine20261027/Animations/A_M24_quick_melee.A_M24_quick_melee"
+    ]
+  },
+  "clips": {
+    "/Game/Weapons/M24/Bipod20261029/A_M24_Bipod_base": {
+      "path": "/Game/Weapons/M24/Bipod20261029/A_M24_Bipod_base",
+      "full_path": "/Game/Weapons/M24/Bipod20261029/A_M24_Bipod_base.A_M24_Bipod_base",
+      "fps": 200.0,
+      "keys": 97,
+      "play_length": 0.47999998927116394,
+      "float_curves": [
+        "m24_bipodelbow30_04",
+        "m24_bipodelbow30_08",
+        "m24_bipodelbow30_12",
+        "m24_bipodelbow30_16",
+        "m24_bipodelbow30_20",
+        "m24_bipodelbow30_24",
+        "m24_bipodelbow30_28",
+        "m24_bipodelbow30_32",
+        "m24_bipodelbow30_36",
+        "m24_bipodelbow30_40",
+        "M24_BipodElbow30_06",
+        "M24_BipodElbow30_17",
+        "M24_BipodElbow30_18",
+        "M24_BipodElbow30_29",
+        "M24_BipodElbow30_30",
+        "M24_BipodElbow30_31",
+        "M24_BipodElbow30_38"
+      ]
+    },
+    "/Game/Weapons/M24/Bipod20261029/A_M24_Bipod_mag10": {
+      "path": "/Game/Weapons/M24/Bipod20261029/A_M24_Bipod_mag10",
+      "full_path": "/Game/Weapons/M24/Bipod20261029/A_M24_Bipod_mag10.A_M24_Bipod_mag10",
+      "fps": 200.0,
+      "keys": 97,
+      "play_length": 0.47999998927116394,
+      "float_curves": [
+        "m24_bipodelbow30_04",
+        "m24_bipodelbow30_08",
+        "m24_bipodelbow30_12",
+        "m24_bipodelbow30_16",
+        "m24_bipodelbow30_20",
+        "m24_bipodelbow30_24",
+        "m24_bipodelbow30_28",
+        "m24_bipodelbow30_32",
+        "m24_bipodelbow30_36",
+        "m24_bipodelbow30_40",
+        "M24_BipodElbow30_06",
+        "M24_BipodElbow30_17",
+        "M24_BipodElbow30_18",
+        "M24_BipodElbow30_29",
+        "M24_BipodElbow30_30",
+        "M24_BipodElbow30_31",
+        "M24_BipodElbow30_38"
+      ]
+    },
+    "/Game/Weapons/M24/ContactRepair20261101/A_M24_Bipod_base": {
+      "path": "/Game/Weapons/M24/ContactRepair20261101/A_M24_Bipod_base",
+      "full_path": "/Game/Weapons/M24/ContactRepair20261101/A_M24_Bipod_base.A_M24_Bipod_base",
+      "fps": 200.0,
+      "keys": 97,
+      "play_length": 0.47999998927116394,
+      "float_curves": []
+    },
+    "/Game/Weapons/M24/ContactRepair20261101/A_M24_Bipod_mag10": {
+      "path": "/Game/Weapons/M24/ContactRepair20261101/A_M24_Bipod_mag10",
+      "full_path": "/Game/Weapons/M24/ContactRepair20261101/A_M24_Bipod_mag10.A_M24_Bipod_mag10",
+      "fps": 200.0,
+      "keys": 97,
+      "play_length": 0.47999998927116394,
+      "float_curves": []
+    },
+    "/Game/Weapons/M24/Hold20261027/Animations/A_M24_idle": {
+      "path": "/Game/Weapons/M24/Hold20261027/Animations/A_M24_idle",
+      "full_path": "/Game/Weapons/M24/Hold20261027/Animations/A_M24_idle.A_M24_idle",
+      "fps": 30.0,
+      "keys": 121,
+      "play_length": 4.0,
+      "float_curves": []
+    }
+  },
+  "hashes": {
+    "/Game/Weapons/M24/MotionMagazine20261027/SK_M24_MotionV9": "96b644d3aad56a59d1a81dee20306943b2de75b50dc4e77c96a35201b57bf4f2",
+    "/Game/Weapons/M24/MotionPolish20261027/DA_M24_SupportGrip": "131c296c4038726441a52920c372c7016cdf4354a231ee9eb8079661d1591f5e",
+    "/Game/Weapons/M24/MotionPolish20261027/DA_M24_Mag10": "9ed5a25d2d2ed04d17bbd9fc8e80c4b67da3147ba55e452f9ae766b78e8c2590",
+    "/Game/Weapons/M24/ReceiverGripRebuild20261031/Profiles/DA_M24_skeleton_base": "e0793c07545a54b4454ae46a7cba5e7afe6a3ef4dad02d318149871aec927335",
+    "/Game/Weapons/M24/ReceiverGripRebuild20261031/Profiles/DA_M24_skeleton_base_balanced": "57af6b46ecc220bc490fec8b13b5ad9b0280dd9c9bdae767e795bae7bf35314a",
+    "/Game/Weapons/M24/ReceiverGripRebuild20261031/Profiles/DA_M24_skeleton_base_phantom": "8467a938d6925b4c6cc71436d6f4d9877720810b42ec6fd1d547703b0dcaa0d2",
+    "/Game/Weapons/M24/ReceiverGripRebuild20261031/Profiles/DA_M24_skeleton_base_stable": "b646f32adcf0a9c79ad70597685f032043c619b85070e4802b78042985a42f29",
+    "/Game/Weapons/M24/ReceiverGripRebuild20261031/Profiles/DA_M24_skeleton_mag10": "a0e6d91aa2ddff406a9a212f27adb0d76d39e0b9ee7d0e13554da08a0961a06a",
+    "/Game/Weapons/M24/ReceiverGripRebuild20261031/Profiles/DA_M24_skeleton_mag10_balanced": "15c725251d4e489fb36c605027520a28f13918b34f27ee298c8002c3644617fe",
+    "/Game/Weapons/M24/ReceiverGripRebuild20261031/Profiles/DA_M24_skeleton_mag10_phantom": "0d2313e0815351ac2c6ac6ff410927ef85724ed2bb8ace30ce11bd7808dd7b39",
+    "/Game/Weapons/M24/ReceiverGripRebuild20261031/Profiles/DA_M24_skeleton_mag10_stable": "5dab56ee1ab056d0559c00198a8ef8d41dfd47858c337ce8c0d5c63d5cd9c875",
+    "/Game/Weapons/M24/ContactRepair20261101/DA_M24_Bipod": "defa0e2e9f8f2d2f3f2442c554a50d01eacd3c7cccbdfc45f8eeb0ccdb76fee2",
+    "/Game/Weapons/M24/ReceiverGripRebuild20261031/Profiles/CarbonMelee/DA_M24_skeleton_base": "4d9b1c9b3ad40e7a2f469a002144b4340818d33ec2aef4aa642f5cc1ac16bcb0",
+    "/Game/Weapons/M24/ReceiverGripRebuild20261031/Profiles/CarbonMelee/DA_M24_skeleton_base_balanced": "b9edea6e732a87e9f7a6d798828d2c6462d6544b9d0c74bd00fad725e6f182ce",
+    "/Game/Weapons/M24/ReceiverGripRebuild20261031/Profiles/CarbonMelee/DA_M24_skeleton_base_phantom": "410dfe97c711eb7287282861034409ba4ea1d64550980cfc6bfad15a807a138e",
+    "/Game/Weapons/M24/ReceiverGripRebuild20261031/Profiles/CarbonMelee/DA_M24_skeleton_base_stable": "ad55072cbab16fce6279747ba67e70bdd92e0a5016dbedb8c00c39aa729c60d6",
+    "/Game/Weapons/M24/ReceiverGripRebuild20261031/Profiles/CarbonMelee/DA_M24_skeleton_mag10": "5b9886ec68b317f16032ea2ea490313a8b3ced51bbc5af5a9fe53ff26c80542e",
+    "/Game/Weapons/M24/ReceiverGripRebuild20261031/Profiles/CarbonMelee/DA_M24_skeleton_mag10_balanced": "a447cdf2d0590d2767bdc61f45196cf5b85bd53c2c30c4a0f131e73e4ce90d7f",
+    "/Game/Weapons/M24/ReceiverGripRebuild20261031/Profiles/CarbonMelee/DA_M24_skeleton_mag10_phantom": "2fdb437b0e08e9c61ff470814bf1292665dd3f0490014928dd7c2e9809b098c0",
+    "/Game/Weapons/M24/ReceiverGripRebuild20261031/Profiles/CarbonMelee/DA_M24_skeleton_mag10_stable": "1dc88810555b3dc59a605ec2da14f1b94cf6c8af6ce61c1834621cd389937f8f",
+    "/Game/Weapons/M24/Bipod20261029/A_M24_Bipod_base": "b6d2ae8829358b94a9eef004616adb5057c22d309bfdd52f3d1626a1576d599c",
+    "/Game/Weapons/M24/Bipod20261029/A_M24_Bipod_mag10": "8730ca6463cea98bfa10a477c7785401d04d99dc02f6493aaa9baaa51d134eae",
+    "/Game/Weapons/M24/ContactRepair20261101/A_M24_Bipod_base": "42a01425a5c726ab01d2cf7c895e41a00bbf54045f26c545379bae6817dd9e9c",
+    "/Game/Weapons/M24/ContactRepair20261101/A_M24_Bipod_mag10": "902a781f573a98799f95c87b25d8a2bb26f6d3f4b9d0070ba5034f1f9ccfbb09",
+    "/Game/Weapons/M24/Hold20261027/Animations/A_M24_idle": "6a28e8a8532eb3896b103123cb96a3cf183bc6c6b0cbeac54a4ebfa95352e004"
+  }
+}

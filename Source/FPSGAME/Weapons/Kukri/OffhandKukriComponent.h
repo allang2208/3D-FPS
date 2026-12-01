@@ -24,6 +24,17 @@ class FPSGAME_API UOffhandKukriArmsMeshComponent : public UFPSCastingMeshCompone
 {
     GENERATED_BODY()
 public:
+    /** Camera-space IK snapshot used for C2 continuity across Idle/ADS/Draw <-> Quick Melee and Staff direct transitions. */
+    struct FCameraArmPose
+    {
+        FVector Wrist=FVector::ZeroVector;
+        FQuat Hand=FQuat::Identity;
+        FVector Shoulder=FVector::ZeroVector;
+        FVector Pole=FVector::ZeroVector;
+        float Clavicle=0.f;
+        float ForwardGripWeight=0.f; // 0 = reverse kukri digits, 1 = forward kukri digits
+        bool bValid=false;
+    };
     FVector RightHandInCamera=FVector::ZeroVector;
     // Whole native arm translation for the staff's below-frame grip handoff; zero for the pistol pair.
     FVector PresentationOffset=FVector::ZeroVector;
@@ -39,12 +50,22 @@ public:
     /** >= 0: ShadowStepSlash (Stage 1 / Stage 2) samples OffhandShadowStepMotion. */
     float ShadowStepTime=-1.f;
     bool bShadowStepStage2=false;
+    /** Direct camera-space override (used by Staff + Offhand Kukri direct in-frame transitions). */
+    bool bUseDirectPose=false;
+    FCameraArmPose DirectPose;
+    const FCameraArmPose& LastCameraPose() const {return LastEvaluatedPose;}
+    void BeginPoseBlend(float Seconds);
+    void AdvancePoseBlend(float Delta);
+    void ClearPoseBlend(){bPoseBlending=false;PoseBlendTime=PoseBlendDuration=0.f;}
     virtual void FinalizeBoneTransform() override;
 private:
     TWeakObjectPtr<USkeletalMesh> CachedMesh;
     TArray<FTransform> Reference,Source,SourceUpper,SourceShadowStep,Target;
     TArray<int32> LeftBones,RightBones;
     int32 Clavicle=INDEX_NONE,Upper=INDEX_NONE,Lower=INDEX_NONE,Hand=INDEX_NONE,Twist01=INDEX_NONE,Twist02=INDEX_NONE;
+    FCameraArmPose LastEvaluatedPose,BlendFromPose;
+    bool bPoseBlending=false;
+    float PoseBlendTime=0.f,PoseBlendDuration=0.f;
     void CacheRig();
 };
 
@@ -133,6 +154,8 @@ public:
     void GetCameraMotion(FVector& Location,FRotator& Rotation,float& FovDelta) const;
     /** Authored gun framing replacing OffhandKukriPose::HipFraming while striking. */
     bool GetStrikeFraming(FTransform& Out) const;
+    /** Continuous camera-space framing for the paired pistol across Hip/ADS/Sprint <-> Quick Melee <-> Recovery. */
+    void EvaluatePistolFraming(float WeaponADSFactor,FTransform& OutFraming,float& OutWeight) const;
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     virtual void TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Tick) override;
@@ -200,6 +223,18 @@ private:
     float QuickElapsed=0.f,QuickHitStop=0.f,QuickImpactAge=-1.f,QuickStrikeAge=-1.f,QuickImpactKick=0.f;
     // Unframed native gun palm: blade sampling is independent of gun clearance.
     FVector QuickNativePistolHand=FVector::ZeroVector;
+    // Continuous pistol framing & stow-offset transitions across Quick Melee entry and exit/cancel.
+    mutable FTransform LastAppliedPistolFraming=FTransform::Identity;
+    mutable float LastAppliedPistolFramingWeight=1.f;
+    mutable bool bHasAppliedPistolFraming=false;
+    float QuickEntryFramingWeight=1.f;
+    float QuickEntryAimWeight=0.f;
+    float QuickEntryRightWeight=1.f;
+    FVector QuickAxeEntryRelOffset=FVector::ZeroVector;
+    bool bQuickReturning=false;
+    float QuickReturnAge=-1.f;
+    FTransform QuickReturnAppliedFraming=FTransform::Identity;
+    FVector QuickReturnClearanceOffset=FVector::ZeroVector;
     int32 QuickSwingsPlayed=0,QuickContactsDone=0,QuickMasteryHits=0;
     float StrikeDamage=0.f;
     FQuickCombatCast QuickCast;

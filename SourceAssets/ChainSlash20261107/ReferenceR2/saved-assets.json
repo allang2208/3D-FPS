@@ -1,0 +1,64 @@
+{
+  "Standard": {
+    "asset": "/Game/Skills/ChainSlash20261107/Animations/A_ChainSlash_Standard.A_ChainSlash_Standard",
+    "frames": 325,
+    "fps": 120,
+    "seconds": 2.7,
+    "markers": [
+      [
+        "Cut1",
+        0.3
+      ],
+      [
+        "Cut2",
+        0.85
+      ],
+      [
+        "Cut3",
+        1.35
+      ],
+      [
+        "Cut4",
+        1.7
+      ],
+      [
+        "Recover",
+        2.22
+      ]
+    ]
+  },
+  "LongGrip": {
+    "asset": "/Game/Skills/ChainSlash20261107/Animations/A_ChainSlash_LongGrip.A_ChainSlash_LongGrip",
+    "frames": 325,
+    "fps": 120,
+    "seconds": 2.7,
+    "markers": [
+      [
+        "Cut1",
+        0.3
+      ],
+      [
+        "Cut2",
+        0.85
+      ],
+      [
+        "Cut3",
+        1.35
+      ],
+      [
+        "Cut4",
+        1.7
+      ],
+      [
+        "Recover",
+        2.22
+      ]
+    ]
+  },
+  "ribbons": [
+    "/Game/Skills/ChainSlash20261107/Feedback/SM_ChainSlash_Cut1.SM_ChainSlash_Cut1",
+    "/Game/Skills/ChainSlash20261107/Feedback/SM_ChainSlash_Cut2.SM_ChainSlash_Cut2",
+    "/Game/Skills/ChainSlash20261107/Feedback/SM_ChainSlash_Cut3.SM_ChainSlash_Cut3",
+    "/Game/Skills/ChainSlash20261107/Feedback/SM_ChainSlash_Cut4.SM_ChainSlash_Cut4"
+  ]
+}

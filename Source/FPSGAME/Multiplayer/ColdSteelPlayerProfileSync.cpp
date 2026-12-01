@@ -279,6 +279,8 @@ static void NormalizeProfileForCompare(FColdSteelProfile& P)
     P.ChainSlashCooldown = P.ChainSlashCooldownDuration = 0.f;
     P.LeapStrikeCooldown = P.LeapStrikeCooldownDuration = 0.f;
     P.ShadowStepCooldown = P.ShadowStepCooldownDuration = 0.f;
+    P.ShieldSlamCooldown = P.ShieldSlamCooldownDuration = 0.f;
+    P.ShieldChargeCooldown = P.ShieldChargeCooldownDuration = 0.f;
     P.QuickCombatCooldown = P.QuickCombatCooldownDuration = 0.f;
     P.MeteorCooldown = P.MeteorCooldownDuration = 0.f;
     P.FlameArmorCooldown = P.FlameArmorCooldownDuration = 0.f;
@@ -632,6 +634,8 @@ void AColdSteelPlayerState::OnRep_MirrorBlob()
     Save->Profile.ChainSlashCooldown=MartialState.ChainSlashCooldown;Save->Profile.ChainSlashCooldownDuration=MartialState.ChainSlashCooldownDuration;
     Save->Profile.LeapStrikeCooldown=MartialState.LeapStrikeCooldown;Save->Profile.LeapStrikeCooldownDuration=MartialState.LeapStrikeCooldownDuration;
     Save->Profile.ShadowStepCooldown=MartialState.ShadowStepCooldown;Save->Profile.ShadowStepCooldownDuration=MartialState.ShadowStepCooldownDuration;
+    Save->Profile.ShieldSlamCooldown=MartialState.ShieldSlamCooldown;Save->Profile.ShieldSlamCooldownDuration=MartialState.ShieldSlamCooldownDuration;
+    Save->Profile.ShieldChargeCooldown=MartialState.ShieldChargeCooldown;Save->Profile.ShieldChargeCooldownDuration=MartialState.ShieldChargeCooldownDuration;
 
     auto CurrencyState=Model->Snapshot();
     if(!ColdSteelCurrency::MergeServerCredits(CurrencyState,Save->Profile))return;

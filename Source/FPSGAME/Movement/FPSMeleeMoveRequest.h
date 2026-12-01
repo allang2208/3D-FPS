@@ -2,7 +2,7 @@
 #include "CoreMinimal.h"
 #include "Engine/NetSerialization.h"
 
-enum class EFPSMeleeMove : uint8 {None,Thrust,Pommel,OverheadFinisher,Uppercut,RisingDragon,Dash,AirMomentum,Zhufeng,HammerDash,HammerAirMomentum,ShadowStep};
+enum class EFPSMeleeMove : uint8 {None,Thrust,Pommel,OverheadFinisher,Uppercut,RisingDragon,Dash,AirMomentum,Zhufeng,HammerDash,HammerAirMomentum,ShadowStep,ShieldCharge};
 inline bool IsHammerSprintMove(EFPSMeleeMove Kind){return Kind==EFPSMeleeMove::HammerDash||Kind==EFPSMeleeMove::HammerAirMomentum;}
 inline bool IsMeleeMomentumMove(EFPSMeleeMove Kind){return Kind==EFPSMeleeMove::AirMomentum||Kind==EFPSMeleeMove::HammerAirMomentum;}
 struct FFPSMeleeMoveRequest

@@ -40,6 +40,7 @@ public:
     // Game-thread equipment adapter; the proxy copies these before evaluation.
     TArray<FTransform> EquipmentFingers;
     uint8 EquipmentGripHands = 0;
+    bool bShieldEquipment = false;
     int32 SpellbookEquipmentIndex = INDEX_NONE;
     bool bBowPose = false;
     FTransform BowHands[2];

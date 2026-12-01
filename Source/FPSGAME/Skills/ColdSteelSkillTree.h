@@ -73,7 +73,10 @@ namespace ColdSteelSkillTree
     FPSGAME_API bool CanLearn(const FColdSteelProfile& Profile, FName Skill, FString* Reason = nullptr);
     FPSGAME_API FString RequirementText(const FRequirement& Requirement);
 
-    /** SkillTreeVersion 0 -> 1. Legacy saves: every tree skill learned. Fresh profiles: roots and tier-I starts. */
+    /** Latest SkillTreeVersion written by Migrate and accepted by Validate/Sanitize. */
+    inline constexpr int32 CurrentVersion = 3;
+
+    /** SkillTreeVersion 0 -> CurrentVersion. Legacy saves: every tree skill learned; v2->v3 adds shieldMastery root. */
     FPSGAME_API bool Migrate(FColdSteelProfile& Profile);
     /** Reconciles saved specialization ranks against rebalanced MaxRank/Cost/Prerequisites before full-profile validation.
         Leaves negative/corrupt ranks untouched so Validate still rejects tampered saves. Returns true when modified. */

@@ -221,6 +221,9 @@ private:
     FName PreviousSweepVariant;
     float PreviousSweepProgress=0.f;
     double PreviousSweepTime=-1.;
+    uint8 LastRemoteShieldFxMode=0;
+    bool bRemoteShieldChargePrepSent=false;
+    int32 RemoteShieldChargeWakeSlot=INDEX_NONE;
     void PresentRidgeGather();
     void PresentOathRune();
     UPROPERTY(Transient) TObjectPtr<class UOathJudgmentVisualComponent> WorldOathVisual;

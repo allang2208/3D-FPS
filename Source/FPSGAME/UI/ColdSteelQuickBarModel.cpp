@@ -26,6 +26,7 @@
 #include "../Weapons/Kukri/KukriWeaponComponent.h"
 #include "../Weapons/Kukri/OffhandKukriComponent.h"
 #include "../Weapons/Staff/StaffOffhandMeleeComponent.h"
+#include "../Weapons/Shield/OffhandShieldComponent.h"
 #include "../Production/ProductionToolComponent.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
@@ -95,7 +96,7 @@ bool Validate(const FColdSteelProfile& P,FString& Reason)
     {
         if(!B.Skill.IsNone())
         {
-            if((!ElectricMagic::IsSkill(B.Skill)&&!FireMagic::IsSkill(B.Skill)&&B.Skill!=TEXT("fireball")&&B.Skill!=TEXT("fireTornado")&&B.Skill!=TEXT("iceSpike")&&B.Skill!=TEXT("iceWall")&&B.Skill!=TEXT("blizzard")&&B.Skill!=TEXT("absoluteZero")&&B.Skill!=TEXT("thunderJudgment")&&B.Skill!=TEXT("magicArrowRain")&&B.Skill!=TEXT("elementalArrow")&&B.Skill!=TEXT("illuminationArrow")&&B.Skill!=TEXT("lightningStrike")&&B.Skill!=TEXT("holyLight")&&B.Skill!=TEXT("lightningHaste")&&B.Skill!=TEXT("iceArmor")&&B.Skill!=TEXT("dodge")&&B.Skill!=TEXT("heavyStrike")&&B.Skill!=TEXT("quickCombat")&&B.Skill!=TEXT("whirlwind")&&B.Skill!=TEXT("swordUppercut")&&B.Skill!=TEXT("chainSlash")&&B.Skill!=TEXT("leapStrike")&&B.Skill!=TEXT("shadowStepSlash"))||!B.ItemId.IsEmpty()||!B.ItemDefinition.IsEmpty()||Skills.Contains(B.Skill))return false;
+            if((!ElectricMagic::IsSkill(B.Skill)&&!FireMagic::IsSkill(B.Skill)&&B.Skill!=TEXT("fireball")&&B.Skill!=TEXT("fireTornado")&&B.Skill!=TEXT("iceSpike")&&B.Skill!=TEXT("iceWall")&&B.Skill!=TEXT("blizzard")&&B.Skill!=TEXT("absoluteZero")&&B.Skill!=TEXT("thunderJudgment")&&B.Skill!=TEXT("magicArrowRain")&&B.Skill!=TEXT("elementalArrow")&&B.Skill!=TEXT("illuminationArrow")&&B.Skill!=TEXT("lightningStrike")&&B.Skill!=TEXT("holyLight")&&B.Skill!=TEXT("lightningHaste")&&B.Skill!=TEXT("iceArmor")&&B.Skill!=TEXT("dodge")&&B.Skill!=TEXT("heavyStrike")&&B.Skill!=TEXT("quickCombat")&&B.Skill!=TEXT("whirlwind")&&B.Skill!=TEXT("swordUppercut")&&B.Skill!=TEXT("chainSlash")&&B.Skill!=TEXT("leapStrike")&&B.Skill!=TEXT("shadowStepSlash")&&B.Skill!=TEXT("shieldSlam")&&B.Skill!=TEXT("shieldCharge"))||!B.ItemId.IsEmpty()||!B.ItemDefinition.IsEmpty()||Skills.Contains(B.Skill))return false;
             Skills.Add(B.Skill);
         }
         else if(!B.ItemDefinition.IsEmpty())
@@ -112,7 +113,7 @@ bool Validate(const FColdSteelProfile& P,FString& Reason)
 FColdSteelQuickBinding UColdSteelStatusModel::QuickBinding(int32 Index) const
 { return Current.QuickBindings.IsValidIndex(Index)?Current.QuickBindings[Index]:FColdSteelQuickBinding(); }
 const FColdSteelSkillDefinition* UColdSteelStatusModel::QuickSkillDefinition(FName Id) const
-{ if(Id==TEXT("illuminationArrow")||Id==TEXT("magicArrowRain")||Id==TEXT("elementalArrow"))return &MasteryDefinition(Id);if(Id==TEXT("leapStrike")||Id==TEXT("chainSlash")||Id==TEXT("shadowStepSlash")||Id==TEXT("swordUppercut"))return &MasteryDefinition(Id);if(ElectricMagic::IsSkill(Id))return &ElectricMagicDefinition(Id);if(Id==TEXT("fireTornado"))return &FireTornadoSkill;if(Id==TEXT("blizzard"))return &BlizzardSkill;if(Id==TEXT("absoluteZero"))return &AbsoluteZeroSkill;if(Id==TEXT("thunderJudgment"))return &ThunderJudgmentSkill;if(Id==TEXT("iceWall"))return &IceWallSkill;if(Id==TEXT("staffLight"))return &StaffLightSkill;if(FireMagic::IsSkill(Id))return &FireMagicDefinition(Id);if(Id==TEXT("holyLight"))return &HolyLightSkill;if(Id==TEXT("lightningHaste"))return &LightningHasteSkill;if(Id==TEXT("iceArmor"))return &IceArmorSkill;if(Id==TEXT("lightningStrike"))return &LightningSkill;if(Id==TEXT("iceSpike"))return &IceSpikeSkill;if(Id==TEXT("heavyStrike")||Id==TEXT("whirlwind"))return &MasteryDefinition(Id);if(Id==TEXT("quickCombat"))return &QuickCombatSkill;if(Id==TEXT("runeBlades"))return &RuneBladesSkill;return Id==TEXT("fireball")?&FireballSkill:Id==TEXT("dodge")?&DodgeSkill:nullptr; }
+{ if(Id==TEXT("illuminationArrow")||Id==TEXT("magicArrowRain")||Id==TEXT("elementalArrow"))return &MasteryDefinition(Id);if(Id==TEXT("leapStrike")||Id==TEXT("chainSlash")||Id==TEXT("shadowStepSlash")||Id==TEXT("shieldSlam")||Id==TEXT("shieldCharge")||Id==TEXT("swordUppercut"))return &MasteryDefinition(Id);if(ElectricMagic::IsSkill(Id))return &ElectricMagicDefinition(Id);if(Id==TEXT("fireTornado"))return &FireTornadoSkill;if(Id==TEXT("blizzard"))return &BlizzardSkill;if(Id==TEXT("absoluteZero"))return &AbsoluteZeroSkill;if(Id==TEXT("thunderJudgment"))return &ThunderJudgmentSkill;if(Id==TEXT("iceWall"))return &IceWallSkill;if(Id==TEXT("staffLight"))return &StaffLightSkill;if(FireMagic::IsSkill(Id))return &FireMagicDefinition(Id);if(Id==TEXT("holyLight"))return &HolyLightSkill;if(Id==TEXT("lightningHaste"))return &LightningHasteSkill;if(Id==TEXT("iceArmor"))return &IceArmorSkill;if(Id==TEXT("lightningStrike"))return &LightningSkill;if(Id==TEXT("iceSpike"))return &IceSpikeSkill;if(Id==TEXT("heavyStrike")||Id==TEXT("whirlwind"))return &MasteryDefinition(Id);if(Id==TEXT("quickCombat"))return &QuickCombatSkill;if(Id==TEXT("runeBlades"))return &RuneBladesSkill;return Id==TEXT("fireball")?&FireballSkill:Id==TEXT("dodge")?&DodgeSkill:nullptr; }
 bool UColdSteelStatusModel::CanBindQuickSkill(FName Id) const
 { if(Id==TEXT("runeBlades")||Id==TEXT("staffLight"))return false;if(!IsSkillLearned(Id))return false;if(Id==TEXT("swordUppercut"))return true;const auto* P=Current.Skills.Find(Id);return QuickSkillDefinition(Id)&&P&&P->Level>0; }
 const FColdSteelItem* UColdSteelStatusModel::ResolveQuickItem(int32 Index) const
@@ -247,6 +248,16 @@ bool UColdSteelStatusModel::UseQuickSkill(FName Skill)
         if(auto* Offhand=Player->FindComponentByClass<UOffhandKukriComponent>();
             Offhand&&(Offhand->IsEquipped()||UStaffOffhandMeleeComponent::IsEquippedOn(Player)))return Offhand->BeginShadowStep();
         return false;
+    }
+    if(Skill==TEXT("shieldSlam"))
+    {
+        auto* Shield=UOffhandShieldComponent::Find(Player);
+        return Shield&&Shield->BeginShieldSlam();
+    }
+    if(Skill==TEXT("shieldCharge"))
+    {
+        auto* Shield=UOffhandShieldComponent::Find(Player);
+        return Shield&&Shield->BeginShieldCharge();
     }
     if(Skill==TEXT("swordUppercut"))
     {

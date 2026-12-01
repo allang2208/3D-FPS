@@ -308,6 +308,8 @@ bool AColdSteelPlayerState::ApplyGuestProfile(const FColdSteelProfile& GuestProf
         Adopted.ChainSlashCooldown=Prev.ChainSlashCooldown;Adopted.ChainSlashCooldownDuration=Prev.ChainSlashCooldownDuration;
         Adopted.LeapStrikeCooldown=Prev.LeapStrikeCooldown;Adopted.LeapStrikeCooldownDuration=Prev.LeapStrikeCooldownDuration;
         Adopted.ShadowStepCooldown=Prev.ShadowStepCooldown;Adopted.ShadowStepCooldownDuration=Prev.ShadowStepCooldownDuration;
+        Adopted.ShieldSlamCooldown=Prev.ShieldSlamCooldown;Adopted.ShieldSlamCooldownDuration=Prev.ShieldSlamCooldownDuration;
+        Adopted.ShieldChargeCooldown=Prev.ShieldChargeCooldown;Adopted.ShieldChargeCooldownDuration=Prev.ShieldChargeCooldownDuration;
         Adopted.WhirlwindCooldown=Prev.WhirlwindCooldown;
         Adopted.WhirlwindCooldownDuration=Prev.WhirlwindCooldownDuration;
         Adopted.CampfireWorldReceipts=Prev.CampfireWorldReceipts;

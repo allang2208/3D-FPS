@@ -18,6 +18,11 @@
 #include "../Weapons/Staff/StaffQuickCombatMotion.h"
 #include "../Weapons/Spellbook/SpellbookComponent.h"
 #include "../Weapons/Spellbook/SpellbookAuthoredStrike.h"
+#include "../Weapons/Shield/OffhandShieldComponent.h"
+#include "../Weapons/Shield/OffhandShieldAssets.h"
+#include "../Weapons/Shield/ShieldAudioSubsystem.h"
+#include "../Weapons/Shield/ShieldImpactFXSubsystem.h"
+#include "../Weapons/MeleeGuardComponent.h"
 #include "../Weapons/Unarmed/FPSUnarmedIdleComponent.h"
 #include "../Weapons/Unarmed/UnarmedPunchTuning.h"
 #include "Engine/World.h"
@@ -79,6 +84,7 @@ void UFPSQuickCombatComponent::ContactHit()
     // 手枪：握把底（手骨 + 相机空间偏移）；步枪：枪身前段（枪口沿枪轴回撤，跟随实际挥击姿态）。
     const bool bBow=Style==EQuickCombatStyle::Bow;
     const bool bBook=Style==EQuickCombatStyle::SpellbookPush;
+    const bool bShield=Style==EQuickCombatStyle::ShieldBash;
     const bool bPunch=Style==EQuickCombatStyle::StaffPunch||bUnarmed;
     const bool bTorch=Style==EQuickCombatStyle::TorchStrike;
     const auto* TorchItem=bTorch?ColdSteelInventory::QuickTorch(Profile->Equipped(),Profile->Equipped(Profile->ActiveOffhandSlot())):nullptr;
@@ -91,7 +97,10 @@ void UFPSQuickCombatComponent::ContactHit()
     auto* Staff=Player->FindComponentByClass<UStaffWeaponComponent>();
     auto* Hands=Player->FindComponentByClass<UFPSUnarmedIdleComponent>();
     auto* Book=Player->FindComponentByClass<USpellbookComponent>();
-    const bool bProbe=bTorch?(Staff&&Staff->GetTorchQuickContact(TorchGrip,ProbeOrigin)):bBook
+    auto* Shield=UOffhandShieldComponent::Find(Player);
+    const bool bProbe=bTorch?(Staff&&Staff->GetTorchQuickContact(TorchGrip,ProbeOrigin)):bShield
+        ?(Shield&&Shield->GetQuickCombatStrikeProbe(ProbeOrigin))
+        :bBook
         ?(Book&&Book->GetQuickCombatStrikeProbe(ProbeOrigin))
         :bUnarmed
         ?(Hands&&Hands->GetStrikeProbe(ProbeOrigin))
@@ -104,12 +113,123 @@ void UFPSQuickCombatComponent::ContactHit()
         :(bRifle
             ?(Viewmodel&&Viewmodel->GetRifleStockMeleeProbe(ProbeOrigin,Style==EQuickCombatStyle::M4ReferenceRifle))
             :(Viewmodel&&Viewmodel->GetQuickCombatStrikeProbe(ProbeOrigin)));
-    if((bBook||bTorch)&&!bProbe)return;
+    if((bBook||bTorch||bShield)&&!bProbe)return;
     if(bProbe)Start=ProbeOrigin;
+    const float Radius=bShield?OffhandShieldAssets::BashQueryRadiusCM:bBook?SpellbookAuthoredStrike::QueryRadiusCM:(bPunch||bTorch)?StaffQuickCombatMotion::QueryRadiusCM:bBow?BowQuickCombatMotion::QueryRadiusCM
+        :bRifle?QuickCombatRifleMotion::QueryRadiusCM:QuickCombatPistolMotion::QueryRadiusCM;
+    if(bShield)
+    {
+        TArray<FHitResult> ShieldHits;
+        if(Stats.bAreaHit)
+            ShieldHits=MeleeSmallTargets::QueryQuickAreaContacts(GetWorld(),Player,Aim,Start,Stats.RangeCM,Radius);
+        else
+        {
+            FHitResult SingleHit;
+            if(MeleeSmallTargets::QueryQuickContact(GetWorld(),Player,Aim,Start,Stats.RangeCM,Radius,SingleHit))
+                ShieldHits.Add(SingleHit);
+        }
+        ImpactAge=0.f;
+        Player->RefreshQuickCombatCamera();
+        const bool bAudioAllowed=GetNetMode()!=NM_DedicatedServer&&!IsRunningDedicatedServer();
+        TSet<AActor*> HitTargets;
+        bool bAnyFleshHit=false,bAnyGlassHit=false;
+        FHitResult FirstWallHit;
+        FHitResult FirstFleshHit;
+        float TotalApplied=0.f;
+        FString FirstTargetName(TEXT("无"));
+        for(const FHitResult& SH:ShieldHits)
+        {
+            AActor* T=SH.GetActor();
+            if(!IsValid(T)||T->ActorHasTag(TEXT("Friendly"))||HitTargets.Contains(T))continue;
+            if(UWardBreakableGlass::BreakHit(SH,Direction))
+            {
+                HitTargets.Add(T);bAnyGlassHit=true;
+                if(FirstTargetName==TEXT("无"))FirstTargetName=T->GetName();
+                continue;
+            }
+            auto* MC=T->FindComponentByClass<UMonsterCombatComponent>();
+            if(!MC)
+            {
+                if(!FirstWallHit.bBlockingHit&&SH.bBlockingHit&&!Cast<APawn>(T))FirstWallHit=SH;
+                continue;
+            }
+            if(MC->IsDead())continue;
+            HitTargets.Add(T);
+            if(!bAnyFleshHit){bAnyFleshHit=true;FirstFleshHit=SH;FirstTargetName=T->GetName();}
+            ImpactAge=0.f;ImpactStrength=1.f;
+            const bool Eligible=!T->ActorHasTag(TEXT("Summoned"))&&!T->ActorHasTag(TEXT("NoSkillTraining"));
+            FColdSteelSkillShot ShieldShot=ColdSteelSkills::Snapshot(Player,Profile->ActiveShield(),false);
+            ShieldShot.bRifle=false;ShieldShot.bPistol=false;ShieldShot.WeakpointPercent=0;
+            ShieldShot.AttackForm=EMonsterAttackForm::Blunt;ShieldShot.bMeleeStrike=true;
+            ShieldShot.AttackMeta=uint8(ShieldShot.AttackMeta|0x80);
+            ShieldShot.ToughnessDamageMultiplier=Stats.ToughnessMultiplier;
+            const float ShieldMasteryMul=1.f+Profile->MasteryEffect(TEXT("shieldMastery")).DamagePercent;
+            FWeaponDamageResult DamageResult;
+            const float Applied=ColdSteelSkills::ApplyHit(Player,SH,Stats.Damage*ShieldMasteryMul,Direction,ShieldShot,&DamageResult);
+            TotalApplied+=Applied;
+            const bool bKilled=MC->IsDead();
+            if(Applied>0.f||bKilled)
+            {
+                Player->NotifyConfirmedWeaponHit(T,Applied,&DamageResult,false);
+                MC->ReceiveMeleeKnockback(Player,Stats.KnockbackCM);
+                if(Eligible&&bKilled)bKillPending=true;
+            }
+            if(auto* ShieldFX=GetWorld()->GetSubsystem<UShieldImpactFXSubsystem>())
+            {
+                ShieldFX->EmitShieldBashImpact(SH,Direction,false,.95f,Player->FirstPersonCamera);
+                if(!bKilled&&Stats.KnockbackCM<120.f)ShieldFX->EmitKnockbackWake(T,Direction,Stats.KnockbackCM,Player->FirstPersonCamera);
+            }
+        }
+        if(!bAnyFleshHit&&!bAnyGlassHit&&!FirstWallHit.bBlockingHit&&Stats.bAreaHit)
+        {
+            FHitResult WallFallback;
+            if(MeleeSmallTargets::QueryQuickContact(GetWorld(),Player,Aim,Start,Stats.RangeCM,Radius,WallFallback)
+                &&WallFallback.bBlockingHit&&WallFallback.GetActor()
+                &&!WallFallback.GetActor()->FindComponentByClass<UMonsterCombatComponent>()
+                &&!Cast<APawn>(WallFallback.GetActor()))
+                FirstWallHit=WallFallback;
+        }
+        UE_LOG(LogTemp,Log,TEXT("[QuickCombat] 接触 武器=盾牌挥击 射线=盾脐前缘 起点=%s 方向=%s 距离=%.0f AOE=%d 目标=%s 命中数=%d"),
+            *Start.ToCompactString(),*Direction.ToCompactString(),Stats.RangeCM,Stats.bAreaHit?1:0,*FirstTargetName,HitTargets.Num());
+        if(bAnyFleshHit||bAnyGlassHit)
+        {
+            ImpactAge=0.f;ImpactStrength=1.f;
+            Player->RefreshQuickCombatCamera();
+            const FVector CuePos=bAnyFleshHit?FirstFleshHit.ImpactPoint:Start;
+            if(bAudioAllowed)
+            {
+                if(auto* ShieldAudio=GetWorld()->GetSubsystem<UShieldAudioSubsystem>())
+                {
+                    const float CrowdGain=FMath::Lerp(1.0f,1.15f,FMath::Clamp(float(HitTargets.Num()-1)/2.f,0.f,1.f));
+                    ShieldAudio->PlayCue(Player,EShieldAudioCue::BashHit,CuePos,false,CrowdGain,1.0f);
+                }
+            }
+            if(Player->HasAuthority())
+                UMeleeGuardComponent::BroadcastShieldCombatEvent(Player,0,CuePos,Direction,0.95f,true);
+            return;
+        }
+        if(FirstWallHit.bBlockingHit)
+        {
+            ImpactAge=0.f;ImpactStrength=.8f;
+            Player->RefreshQuickCombatCamera();
+            if(auto* ShieldFX=GetWorld()->GetSubsystem<UShieldImpactFXSubsystem>())
+            {
+                ShieldFX->EmitShieldBashImpact(FirstWallHit,Direction,true,.85f,Player->FirstPersonCamera);
+            }
+            if(bAudioAllowed)
+            {
+                if(auto* ShieldAudio=GetWorld()->GetSubsystem<UShieldAudioSubsystem>())
+                {
+                    ShieldAudio->PlayCue(Player,EShieldAudioCue::WallBossStop,FirstWallHit.ImpactPoint,false,0.92f,1.02f);
+                }
+            }
+            if(Player->HasAuthority())
+                UMeleeGuardComponent::BroadcastShieldCombatEvent(Player,2,FirstWallHit.ImpactPoint,Direction,0.85f,true);
+        }
+        return;
+    }
     FHitResult Hit;
     // 单目标：实际接触优先；小手低位范围补充共用同一次伤害结算。
-    const float Radius=bBook?SpellbookAuthoredStrike::QueryRadiusCM:(bPunch||bTorch)?StaffQuickCombatMotion::QueryRadiusCM:bBow?BowQuickCombatMotion::QueryRadiusCM
-        :bRifle?QuickCombatRifleMotion::QueryRadiusCM:QuickCombatPistolMotion::QueryRadiusCM;
     const bool bHit=MeleeSmallTargets::QueryQuickContact(GetWorld(),Player,Aim,Start,Stats.RangeCM,Radius,Hit);
     // Other quick-melee styles retain their query-frame impulse. Bow collision
     // feedback is gated by physical contact or damage, never by a free swing.
@@ -166,7 +286,8 @@ void UFPSQuickCombatComponent::ContactHit()
         Shot=ColdSteelSkills::StaffQuickStrike(*Profile,TorchItem);
         if(bTorch)Shot.ToughnessDamageMultiplier=Stats.ToughnessMultiplier;
     }
-    else Shot=ColdSteelSkills::Snapshot(Player,bBook?Profile->Equipped(Profile->Snapshot().ActiveWeaponSlot==6?8:11)
+    else Shot=ColdSteelSkills::Snapshot(Player,
+        bBook?Profile->Equipped(Profile->Snapshot().ActiveWeaponSlot==6?8:11)
         :bOffhand&&Dual?&Dual->Hand(1).Item:bBow?Profile->ActiveBow():Profile->Equipped(),false);
     // 步枪版走 rifleMastery 修炼（与枪械命中同一口径），手枪版走 pistolMastery。
     Shot.bRifle=bRifle;Shot.bPistol=IsPistolStyle();Shot.WeakpointPercent=0;

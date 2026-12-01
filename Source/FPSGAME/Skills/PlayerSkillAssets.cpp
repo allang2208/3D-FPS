@@ -20,6 +20,7 @@
 #include "../Production/WarhammerConicalThrustMotion.h"
 #include "../Weapons/Kukri/KukriRhythm.h"
 #include "../Weapons/Kukri/KukriDrawRhythm.h"
+#include "../Weapons/Shield/ShieldAudioSubsystem.h"
 #include "Misc/Paths.h"
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonSerializer.h"
@@ -54,10 +55,13 @@ void PlayerSkillAssets::Gather(FName Skill, const FColdSteelProfile& Profile, TA
     if(Skill==TEXT("magicArrowRain")){for(const auto* Name:MagicArrowRainAssets::Names)AddSkillAsset(Out,MagicArrowRainAssets::Path(Name));AddSkillAsset(Out,MagicArrowRainAssets::Path(TEXT("ATT_ArrowRain")));AddSkillAsset(Out,TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));}
     if(Skill==TEXT("lightningHaste"))for(const TCHAR* Path:{LightningHasteAssets::Arc,LightningHasteAssets::CastSound,LightningHasteAssets::EndSound})AddSkillAsset(Out,Path);
     if (Skill == TEXT("quickCombat"))
+    {
         for (const TCHAR* Path : {
             TEXT("/Game/Audio/QuickCombat20260918/S_QuickCombatSwing.S_QuickCombatSwing"),
             TEXT("/Game/Audio/WeaponHit20260916/S_MeleeHit_Quick.S_MeleeHit_Quick"),
             TEXT("/Game/Weapons/DanWesson715/QuickCombat20260918/Animations/A_DW715_quickcombat.A_DW715_quickcombat")}) AddSkillAsset(Out, Path);
+        UShieldAudioSubsystem::GatherPreloadPaths(Out);
+    }
     if (Skill == TEXT("chainSlash"))
     {
         AddSkillAsset(Out, ChainSlash::Standard);
@@ -92,6 +96,20 @@ void PlayerSkillAssets::Gather(FName Skill, const FColdSteelProfile& Profile, TA
             AddSkillAsset(Out, ColdSteelInventory::Text(Item, TEXT("swing_sound")));
             AddSkillAsset(Out, ColdSteelInventory::Text(Item, TEXT("hit_sound")));
         }
+    }
+    if (Skill == TEXT("shieldSlam") || Skill == TEXT("shieldCharge"))
+    {
+        for (const TCHAR* Path : {
+            TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/Animations/A_Shield_Slam.A_Shield_Slam"),
+            TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/Animations/A_Shield_Charge.A_Shield_Charge"),
+            TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/FX/SM_ShieldSlam_FanArc.SM_ShieldSlam_FanArc"),
+            TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/FX/SM_ShieldBash_Dome.SM_ShieldBash_Dome"),
+            TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/FX/M_ShieldKineticWave.M_ShieldKineticWave"),
+            TEXT("/Game/Weapons/SteelWarhammer20261014/SlamFXV2/M_WarhammerDust.M_WarhammerDust"),
+            TEXT("/Game/Weapons/SteelWarhammer20261014/SlamFXV2/SM_WarhammerDebris.SM_WarhammerDebris"),
+            TEXT("/Game/Weapons/SteelWarhammer20261014/SlamFXV2/M_WarhammerDebris.M_WarhammerDebris"),
+            TEXT("/Game/Weapons/AzureRunesword20260913/S_RuneSword_Parry.S_RuneSword_Parry")}) AddSkillAsset(Out, Path);
+        UShieldAudioSubsystem::GatherPreloadPaths(Out);
     }
     if (Skill == TEXT("fireball"))
         for (const TCHAR* Path : {
@@ -234,6 +252,11 @@ void PlayerSkillAssets::Gather(FName Skill, const FColdSteelProfile& Profile, TA
     if (bSwordSkill)
     {
         AddSkillAsset(Out, TEXT("/Game/Audio/SwordAttack20260914/S_Sword_Attack.S_Sword_Attack"));
+        if (Skill == TEXT("quickCombat"))
+        {
+            AddSkillAsset(Out, TEXT("/Game/Weapons/AzureRunesword20260913/S_RuneSword_Parry.S_RuneSword_Parry"));
+            AddSkillAsset(Out, TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/Audio/S_WoodenShield_Parry.S_WoodenShield_Parry"));
+        }
         const bool HasWarhammer=Profile.Items.ContainsByPredicate([](const FColdSteelItem& Item)
         {return (Item.Place==0||Item.Place==1||Item.Place==5)&&PojunGrip::UsesHammerMotion(Item);});
         if(HasWarhammer)

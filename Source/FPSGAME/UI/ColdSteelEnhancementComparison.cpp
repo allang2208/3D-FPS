@@ -6,6 +6,7 @@
 #include "../Weapons/GunsmithSystem.h"
 #include "../Weapons/WeaponStatEvaluation.h"
 #include "../Weapons/MeleeWeaponStats.h"
+#include "../Weapons/ShieldStats.h"
 #include "../Weapons/PojunGrip.h"
 #include "../Weapons/Bow/BowStats.h"
 #include "../Production/ProductionToolStats.h"
@@ -122,6 +123,21 @@ void UColdSteelEnhancementWidget::BuildStatComparison(const FColdSteelItem& Befo
             ColdSteelWeaponStats::Reload(&After,P,Final.EmptyReload),2,true,TEXT("s"));
         Row(ColdSteelWeaponText::Capacity,Old.Capacity,Final.Capacity,0);
         Note(TEXT("按当前角色与枪械配件计算，未计弹药倍率、暴击、距离衰减和目标防御。"));
+    }
+    else if(IsShield(Before))
+    {
+        const auto OldShield=ColdSteelShield::Evaluate(Comparison,P),FinalShield=ColdSteelShield::Evaluate(After,P);
+        Gain(TEXT("物理防御"),OldShield.PhysicalDefense,FinalShield.PhysicalDefense);
+        Row(TEXT("物理防御"),OldShield.PhysicalDefense,FinalShield.PhysicalDefense,0);
+        if(OldShield.MagicDefense!=0||FinalShield.MagicDefense!=0)
+        {
+            Gain(TEXT("魔法防御"),OldShield.MagicDefense,FinalShield.MagicDefense);
+            Row(TEXT("魔法防御"),OldShield.MagicDefense,FinalShield.MagicDefense,0);
+        }
+        Note(FString::Printf(TEXT("副手持盾特效：防御体力消耗 %+.0f%% · 弹反窗口时间 %+.0f%%（仅限副手槽，当前武器组激活时生效）。"),
+            FinalShield.GuardStaminaDeltaRatio()*100.,FinalShield.ParryWindowDeltaRatio()*100.),ColdSteelUI::Success);
+        Note(FString::Printf(TEXT("强化公式（L=强化等级）：物防 %s · 魔防 %s"),
+            *ColdSteelShield::FormatPhysicalFormula(FinalShield),*ColdSteelShield::FormatMagicFormula(FinalShield)));
     }
     else
     {

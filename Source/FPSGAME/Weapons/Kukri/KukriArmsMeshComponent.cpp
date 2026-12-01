@@ -156,7 +156,7 @@ void UKukriArmsMeshComponent::FinalizeBoneTransform()
     const auto* Mesh=GetSkeletalMeshAsset();
     auto& Pose=GetEditableComponentSpaceTransforms();
     const auto* Player=Cast<AFPSGAMECharacter>(GetOwner());
-    const bool OffhandLeft=!bLeftHandOnly&&(bRightHandOnly||(Player&&(Player->HasOffhandPistol()||Player->IsOffhandSpellbookPresented())));
+    const bool OffhandLeft=!bLeftHandOnly&&(bRightHandOnly||(Player&&(Player->HasOffhandPistol()||Player->IsOffhandSpellbookPresented()||Player->IsOffhandShieldPresented())));
     bApplyLeftHandCast=!OffhandLeft;
     if(Mesh&&Pose.Num()==Mesh->GetRefSkeleton().GetNum())
     {

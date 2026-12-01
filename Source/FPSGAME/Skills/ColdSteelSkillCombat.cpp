@@ -1,4 +1,5 @@
 #include "ColdSteelSkillRules.h"
+#include "MeleeToughnessTuning.h"
 #include "../Weapons/Bow/EclipseBowMark.h"
 #include "../Weapons/PojunGrip.h"
 #include "../Weapons/Kukri/KukriWeaponComponent.h"
@@ -366,7 +367,30 @@ float ColdSteelSkills::ApplyHit(AActor* Shooter,const FHitResult& Hit,float Dama
         if (Shot.bMeleeStrike && (Shot.AttackMeta & 0x80) && Shot.ItemDefinition == TEXT("bow_frontier_compound"))
             BowBash = FEclipseBowShot::Capture(Cast<APawn>(Shooter));
         FEclipseBowImpact BashImpact(BowBash.Get(), Hit.GetActor());
-        const float Applied=M->ApplySkillWeaponHit(Shooter,Hit,Damage,Direction,Shot,Result?Result:&Receipt,PairedHeavy);
+        FColdSteelSkillShot EffectiveShot = Shot;
+        float EffectiveDamage = Damage;
+        if (Shooter->HasAuthority() && Shot.bMelee && Shot.AttackMeta == 0x10 && !Shot.bRicochet
+            && UFPSMeleeLightningComponent::IsEnemy(Hit.GetActor(), Shooter))
+        {
+            const FColdSteelItem* HeavyItem = M->Equipped();
+            if (!HeavyItem || HeavyItem->InstanceId != Shot.ItemInstance)
+                HeavyItem = M->ActiveKukriWeapon();
+            if (HeavyItem && ColdSteelInventory::IsOneHandedMelee(*HeavyItem))
+            {
+                if (auto* ShooterStatus = Shooter->FindComponentByClass<UCombatStatusFormula>())
+                {
+                    const uint32 HeavySerial = Shot.GenericMeleeSerial ? Shot.GenericMeleeSerial
+                        : (Shot.GuardAttackSerial ? Shot.GuardAttackSerial : 1u);
+                    float MomDmg = 0.f, MomTough = 0.f;
+                    if (ShooterStatus->ConsumeShieldChargeMomentum(HeavySerial, &MomDmg, &MomTough))
+                    {
+                        EffectiveDamage *= (1.f + MomDmg);
+                        EffectiveShot.ToughnessDamageMultiplier += MomTough / MeleeToughness::Heavy;
+                    }
+                }
+            }
+        }
+        const float Applied=M->ApplySkillWeaponHit(Shooter,Hit,EffectiveDamage,Direction,EffectiveShot,Result?Result:&Receipt,PairedHeavy);
         BashImpact.Confirm(Applied);
         if(bTorchContact)
         {

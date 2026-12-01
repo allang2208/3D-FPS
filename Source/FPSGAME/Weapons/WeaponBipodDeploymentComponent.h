@@ -48,8 +48,15 @@ public:
     float RecoilMultiplier() const { return FMath::Lerp(1.f,MountedRecoilScale,HandlingBlend()); }
     float SpreadMultiplier() const { return FMath::Lerp(1.f,MountedSpreadScale,HandlingBlend()); }
     float MotionMultiplier() const { return FMath::Lerp(1.f,.16f,PlacementBlend()); }
+    float BoltStabilizeWeight() const { return IsM24() && (bRequested || Blend > UE_SMALL_NUMBER) ? PlacementBlend() : 0.f; }
+    // Keeps bipod deployed while reloading as long as the player holds aim; releasing aim dismounts cleanly.
+    bool KeepsMountDuringReload() const;
+    float MountedReloadWeight() const;
+    float MountedReloadFramingWeight() const;
+    bool IsMountedReloading() const { return MountedReloadWeight() > UE_SMALL_NUMBER; }
     FWeaponHandling ApplyStability(const FWeaponHandling& Base) const;
     bool BlocksFire() const;
+    bool IsHandDeploying() const { return HasHandDeployment() && BlocksFire(); }
     float AimPresentationWeight() const;
     void ApplyHandPose(UFPSGunplayAnimInstance& Animation) const;
     bool DeferReload();

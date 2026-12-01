@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "StaffCastMotion.h"
+#include "../Kukri/OffhandKukriComponent.h"
 #include "StaffOffhandMeleeComponent.generated.h"
 
 class UKukriArmsMeshComponent;
@@ -59,6 +60,8 @@ private:
     void SampleActionPose();
     void SampleWhirlwindPose();
     bool UsesStrikeRig() const;
+    bool UsesDirectQuickKukri() const;
+    UOffhandKukriArmsMeshComponent::FCameraArmPose SampleLiveIdleCameraPose() const;
     void RefreshEquipment();
     void ApplyAssets(const FString& Key,const FColdSteelItem& Item,const FSoftObjectPath& BladePath,bool NewInstance);
     void StartDraw();
@@ -93,4 +96,7 @@ private:
     bool bQuickSupportReturn=false;
     FVector QuickSupportReturnOffset=FVector::ZeroVector;
     FQuat QuickSupportReturnRotation=FQuat::Identity;
+    // Continuous in-frame transitions for Staff/Torch + Offhand Kukri / Hatchet quick melee.
+    UOffhandKukriArmsMeshComponent::FCameraArmPose QuickIdleEntry,QuickCancelPose;
+    FVector QuickArmsEntryRelLoc=FVector::ZeroVector;
 };

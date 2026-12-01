@@ -14,6 +14,7 @@
 #include "WeaponGripProfile.h"
 #include "WeaponGripProfileNode.h"
 #include "WeaponArmIdleHandoffNode.h"
+#include "M24BipodBoltStabilizeNode.h"
 #include "Super90SupportArmNode.h"
 
 // Apply cartridge visibility after blending so a partially loaded cylinder
@@ -155,6 +156,7 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
     FAnimNode_TwoWayBlend SprintBlend;
     FAnimNode_TwoWayBlend AimBlend;
     FAnimNode_TwoWayBlend ActionBlend;
+    FM24BipodBoltStabilizeNode M24BipodBoltStabilize;
     FWeaponArmIdleHandoffNode ArmIdleHandoff;
     FDW715CartridgePose CartridgePose;
     FAnimNode_SequenceEvaluator_Standalone DualAimReference;
@@ -185,7 +187,9 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
         ActionBlend.A.SetLinkNode(&AimBlend);
         ActionGrip.Source.SetLinkNode(&Action);
         ActionProfile.Source.SetLinkNode(&ActionGrip);
-        ActionBlend.B.SetLinkNode(&ActionProfile);
+        M24BipodBoltStabilize.Source.SetLinkNode(&ActionProfile);
+        M24BipodBoltStabilize.Reference.SetLinkNode(&AimBlend);
+        ActionBlend.B.SetLinkNode(&M24BipodBoltStabilize);
         ArmIdleHandoff.Source.SetLinkNode(&ActionBlend);
         ArmIdleHandoff.Reference.SetLinkNode(&IdleProfile);
         CartridgePose.Source.SetLinkNode(&ArmIdleHandoff);
@@ -200,7 +204,7 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
     virtual FAnimNode_Base* GetCustomRootNode() override { return &LoneLeftHandMirror; }
     virtual void GetCustomNodes(TArray<FAnimNode_Base*>& Nodes) override
     {
-        Nodes.Append({&Idle, &Sprint, &SprintLoop, &SprintMotionBlend, &SprintBlend, &Aim, &Action, &AimBlend, &ActionBlend, &CartridgePose, &DualAimReference, &DualAimReferenceProfile, &DualAim, &SteelGauntletPose, &Super90SupportArm, &LoneLeftHandMirror,
+        Nodes.Append({&Idle, &Sprint, &SprintLoop, &SprintMotionBlend, &SprintBlend, &Aim, &Action, &AimBlend, &ActionBlend, &M24BipodBoltStabilize, &CartridgePose, &DualAimReference, &DualAimReferenceProfile, &DualAim, &SteelGauntletPose, &Super90SupportArm, &LoneLeftHandMirror,
             &ArmIdleHandoff, &IdleGrip, &SprintGrip, &AimGrip, &ActionGrip,
             &IdleProfile, &AimProfile, &ActionProfile, &SprintProfile, &SprintLoopProfile});
     }
@@ -256,6 +260,10 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
         Action.SetExplicitTime(Data->ActionTime);
         AimBlend.Alpha = Data->AimAlpha;
         ActionBlend.Alpha = Data->ActionClip ? Data->ActionAlpha : 0.0f;
+        M24BipodBoltStabilize.Alpha = Data->ActionClip ? Data->M24BipodBoltStabilizeAlpha : 0.0f;
+        M24BipodBoltStabilize.SourceTime = Data->M24BipodBoltTime;
+        M24BipodBoltStabilize.Mode = static_cast<EBipodStabilizeMode>(Data->BipodStabilizeMode);
+        M24BipodBoltStabilize.BipodHingeForwardCM = Data->BipodHingeForwardCM;
         ArmIdleHandoff.Alpha=Data->ArmIdleHandoffAlpha;
         const auto Grip = [](FGripPoseLayerNode& Node, bool bEnabled, UAnimSequence* Base, UAnimSequence* Family, UAnimSequence* Clip)
         {

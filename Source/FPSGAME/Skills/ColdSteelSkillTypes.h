@@ -17,6 +17,8 @@
 #include "ChainSlashTypes.h"
 #include "LeapStrikeTypes.h"
 #include "ShadowStepTypes.h"
+#include "ShieldSlamTypes.h"
+#include "ShieldChargeTypes.h"
 #include "DashAttackTypes.h"
 #include "HeartPiercingArrowTypes.h"
 #include "MagicArrowRainTypes.h"
@@ -92,6 +94,8 @@ struct FColdSteelSkillDefinition
     FChainSlashTuning ChainSlash;
     FLeapStrikeTuning LeapStrike;
     FShadowStepTuning ShadowStep;
+    FShieldSlamTuning ShieldSlam;
+    FShieldChargeTuning ShieldCharge;
     float UppercutRangeMultiplier=1.25f,UppercutReachGrowthPerLevel=.01f;
     int32 HeavyHit2Experience=5,HeavyKill2Experience=12,HeavyHit5Experience=25,HeavyKill5Experience=60;
     FFireballTuning Fireball;

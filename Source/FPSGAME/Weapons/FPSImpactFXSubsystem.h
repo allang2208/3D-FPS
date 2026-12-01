@@ -26,6 +26,14 @@ public:
     /** bPlaySound/bDecal: melee contacts (kukri stab) bring their own hit cue and leave no bullet-hole decal. */
     void SpawnImpact(const FHitResult& Hit, UCameraComponent* ViewCamera, bool bPlaySound = true, bool bDecal = true);
     void SpawnBladeContact(const FHitResult& Hit,UCameraComponent* ViewCamera,bool bWorld);
+    /** Metal block sparks / golden parry burst; zero per-call allocation (reuses preallocated spark pools). */
+    void SpawnGuardClash(const FVector& Point,const FVector& Normal,bool bParried,UCameraComponent* ViewCamera);
+    /** Heavy blunt shield-bash impact: delegates to pooled UShieldImpactFXSubsystem (zero allocation). */
+    void SpawnShieldBashImpact(const FVector& Point,const FVector& Normal,const FVector& StrikeDir,bool bWorld,UCameraComponent* ViewCamera);
+    /** Wide 120-deg frontal fan shockwave burst for Shield Slam: delegates to pooled UShieldImpactFXSubsystem. */
+    void SpawnShieldSlamFanWave(const FVector& Origin,const FVector& Forward,float RangeCM,float HalfAngleDeg,UCameraComponent* ViewCamera);
+    /** Crisp restrained iron-rim sparks ONLY on verified metal/stone/armored shield strikes (zero air/flesh welding sparks). */
+    void SpawnShieldRimSparks(const FVector& Point,const FVector& Normal,int32 Count,UCameraComponent* ViewCamera);
     void SpawnTorchEmbers(const FVector& Point,const FVector& Normal,UCameraComponent* ViewCamera);
     void ShedTorchEmbers(const FVector& Point,const FVector& Airflow,UCameraComponent* ViewCamera);
     void SpawnBleedingBurst(const FVector& Position,const FVector& Normal,int32 Stacks,AActor* BleedingActor);

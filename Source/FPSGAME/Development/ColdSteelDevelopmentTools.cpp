@@ -20,7 +20,7 @@ namespace
         const FString& WeaponTag,FColdSteelCatalogEntry& Entry)
     {
         if(Category==TEXT("weapon")||Category==TEXT("weapon_melee")||Category==TEXT("weapon_ranged")||
-            Category==TEXT("weapon_magic")||Category==TEXT("weapon_bow"))
+            Category==TEXT("weapon_magic")||Category==TEXT("weapon_bow")||Category==TEXT("weapon_shield"))
         {
             Entry.Group=TEXT("武器");Entry.GroupOrder=0;
             Entry.Subgroup=TEXT("其他武器");Entry.SubgroupOrder=8;
@@ -32,6 +32,7 @@ namespace
             else if(WeaponType==TEXT("sword")||Category==TEXT("weapon_melee")){Entry.Subgroup=TEXT("近战武器");Entry.SubgroupOrder=4;}
             else if(WeaponType==TEXT("bow")||Category==TEXT("weapon_bow")){Entry.Subgroup=TEXT("弓");Entry.SubgroupOrder=5;}
             else if(WeaponType==TEXT("staff")||Category==TEXT("weapon_magic")){Entry.Subgroup=TEXT("魔法武器");Entry.SubgroupOrder=6;}
+            else if(WeaponType==TEXT("shield")||Category==TEXT("weapon_shield")){Entry.Subgroup=TEXT("盾牌");Entry.SubgroupOrder=7;}
             if(!WeaponTag.IsEmpty()&&Category!=TEXT("weapon_magic"))Entry.Subgroup=WeaponTag;
             return;
         }
@@ -59,9 +60,9 @@ const TArray<FName>& UColdSteelStatusModel::SkillCatalog() const
 {
     // 顺序即开发面板的技能下拉顺序；与 ColdSteelSkills::Migrate 建立的存档键一一对应。
     static const TArray<FName> Ids={
-        TEXT("rifleMastery"),TEXT("pistolMastery"),TEXT("twoHandedMastery"),TEXT("oneHandedMastery"),TEXT("swordMastery"),TEXT("bluntMastery"),
+        TEXT("rifleMastery"),TEXT("pistolMastery"),TEXT("twoHandedMastery"),TEXT("oneHandedMastery"),TEXT("swordMastery"),TEXT("bluntMastery"),TEXT("shieldMastery"),
         TEXT("machineGunMastery"),TEXT("shotgunMastery"),TEXT("bowMastery"),TEXT("heartPiercingArrow"),TEXT("illuminationArrow"),TEXT("magicArrowRain"),TEXT("elementalArrow"),
-        TEXT("heavyStrike"),TEXT("swordUppercut"),TEXT("leapStrike"),TEXT("chainSlash"),TEXT("shadowStepSlash"),TEXT("whirlwind"),TEXT("dashAttack"),TEXT("criticalStrike"),TEXT("dodge"),
+        TEXT("heavyStrike"),TEXT("swordUppercut"),TEXT("leapStrike"),TEXT("chainSlash"),TEXT("shadowStepSlash"),TEXT("shieldSlam"),TEXT("shieldCharge"),TEXT("whirlwind"),TEXT("dashAttack"),TEXT("criticalStrike"),TEXT("dodge"),
         TEXT("dexterousHands"),TEXT("fireball"),TEXT("fireTornado"),TEXT("iceSpike"),TEXT("iceWall"),TEXT("blizzard"),TEXT("absoluteZero"),TEXT("meteor"),TEXT("flameArmor"),TEXT("iceArmor"),TEXT("lightningHaste"),TEXT("dragonBreath"),TEXT("lightningStrike"),TEXT("stormDomain"),TEXT("thunderLance"),TEXT("thunderJudgment"),TEXT("holyLight"),TEXT("quickCombat")};
     return Ids;
 }

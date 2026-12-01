@@ -12,6 +12,8 @@
 #include "../Skills/SwordUppercutTuning.h"
 #include "../Weapons/GunsmithSystem.h"
 #include "../Weapons/MeleeWeaponStats.h"
+#include "../Weapons/MeleeGuardComponent.h"
+#include "../Movement/PlayerGuardBreakComponent.h"
 #include "../Weapons/WeaponStatEvaluation.h"
 #include "../Weapons/ModularSwordVisual.h"
 #include "../Weapons/RuneSwordRhythm.h"
@@ -72,11 +74,14 @@ void AColdSteelPlayerState::ServerRememberGenericMeleeStart_Implementation(APawn
     LastGenericMeleeSequence=Serial;
     auto* Model=ColdSteelAuthority::ForPawn(Pawn);
     const auto* HP=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
+    const auto* Guard=UMeleeGuardComponent::Find(Pawn);
+    const auto* Broken=Pawn->FindComponentByClass<UPlayerGuardBreakComponent>();
     const double Now=GetWorld()->GetTimeSeconds();
     if(!Model||!HP||HP->IsDead()||HasAuthorityConsumableReservation(Pawn)
+        ||(Guard&&Guard->IsGuarding())||(Broken&&Broken->IsActive())
         ||Pawn->IsCastBlockingLeftHandAction()||Pawn->IsTraversing()||Pawn->IsDodging()||(Pawn->IsSliding()&&Family!=SwordDash)
         ||UBoundCongregateCaptureComponent::IsCaptured(Pawn)||!PendingCastSkill.IsNone()
-        ||UppercutActiveSequence||IsQuickCombatExecuting(Pawn)||IsSwordWhirlwindExecuting(Pawn)
+        ||UppercutActiveSequence||ShadowStepActiveSequence||IsQuickCombatExecuting(Pawn)||IsSwordWhirlwindExecuting(Pawn)
         ||Now+.08<GenericMeleeReadyAt)return;
     const auto* Smith=GetGameInstance()?GetGameInstance()->GetSubsystem<UGunsmithSystem>():nullptr;
     const FColdSteelItem* Item=Family==Tool?Model->ActiveProductionTool():Model->Equipped();

@@ -1,0 +1,65 @@
+{
+  "revision": "WoodenBucklerAnim20261128-R2",
+  "source_glb": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\MeshyRaw\\Meshy_AI_Ironbound_Wooden_Shield_20261128_texture_remesh_quad.glb",
+  "fbx_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\SM_WoodenBuckler.fbx",
+  "orig_tris": 196944,
+  "lod0_tris": 20003,
+  "lod0_verts": 9998,
+  "components": 1,
+  "boundary_edges": 49,
+  "signed_volume_m3": 0.006753,
+  "backface_raycast_bad": {
+    "front": 0,
+    "back": 0
+  },
+  "scale_factor": 0.276261,
+  "diameter_cm": 52.498,
+  "bounds_m_blender": {
+    "min": [
+      -0.07245,
+      -0.26261,
+      -0.26217
+    ],
+    "max": [
+      0.14505,
+      0.26236,
+      0.26281
+    ],
+    "size": [
+      0.2175,
+      0.52497,
+      0.52498
+    ]
+  },
+  "bounds_cm_ue": {
+    "min": [
+      -7.245,
+      -26.236,
+      -26.217
+    ],
+    "max": [
+      14.505,
+      26.261,
+      26.281
+    ],
+    "size": [
+      21.75,
+      52.497,
+      52.498
+    ]
+  },
+  "boss_front_x_cm": 14.505,
+  "handle_back_x_cm": -7.245,
+  "wood_rear_x_cm": 3.67,
+  "strap_ue_y_cm": -15.4,
+  "strap_outer_x_cm": -6.8,
+  "strap_inner_x_cm": -6.16,
+  "strap_tunnel_depth_cm": 9.83,
+  "radius_cm": 26.249,
+  "textures": {
+    "base_color": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Textures\\T_WoodenBuckler_BaseColor.png",
+    "orm": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Textures\\T_WoodenBuckler_ORM.png",
+    "normal": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Textures\\T_WoodenBuckler_Normal.png",
+    "resolution": 2048
+  }
+}

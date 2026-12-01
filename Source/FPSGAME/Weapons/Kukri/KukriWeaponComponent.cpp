@@ -18,6 +18,8 @@
 #include "KukriHeavyRhythm.h"
 #include "SwiftFalconHeavy.h"
 #include "../MeleeWeaponStats.h"
+#include "../MeleeGuardComponent.h"
+#include "../Shield/OffhandShieldComponent.h"
 #include "../MeleeSmallTargetQuery.h"
 #include "../RuneSwordRhythm.h"
 #include "../../Combat/WeaponDamageTypes.h"
@@ -119,6 +121,11 @@ void UKukriWeaponComponent::BeginPrimaryAttack()
     }
     if(!IsEquipped()||!P||!Viewmodel||!CanUse()||bEquipping||bDashAttack||bQuickCombat||bUppercut||bHeavyCharging||bHeavyAttack||bWhirlwind||bShadowStep||
         P->IsSpellGestureBlocking()||UFPSPotionUseComponent::BlocksWeaponAttack(P))return;
+    if(auto* Guard=UMeleeGuardComponent::Find(P);Guard&&(Guard->IsKukriGuard()||Guard->Host()==EMeleeGuardHost::KukriShield))
+    {
+        if(Guard->IsGuarding()||Guard->IsGuardBreakActive()||Guard->IsGuardReacting())return;
+        if(Guard->IsReturningGuard())Guard->ClearGuard();
+    }
     if(const auto* Health=P->FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead())return;
     if(bAttacking)
     {
@@ -239,6 +246,7 @@ void UKukriWeaponComponent::CancelAction()
     FlushPairedHeavyContacts(true);
     if(bFalconHeavy)ResetFalconHooks();
     FinishNetworkAttack(true);
+    if(auto* Guard=UMeleeGuardComponent::Find(GetOwner());Guard&&(Guard->IsKukriGuard()||Guard->Host()==EMeleeGuardHost::KukriShield))Guard->ClearGuard();
     const bool WasActive=bAttacking||bEquipping||bDashAttack||bQuickCombat||bUppercut||bHeavyCharging||bHeavyAttack||bWhirlwind||bShadowStep;
     // A cancelled whirlwind keeps its paid stamina and cooldown; hits that already landed still train (one exit path).
     FinishWhirlwind();
@@ -505,6 +513,13 @@ void UKukriWeaponComponent::TickComponent(float Delta,ELevelTick Type,FActorComp
         // Impact kick is a camera-aligned rotation of the presentation parent only.
         const FTransform Kick(ViewmodelKick(),StrikeViewmodelOffset());
         FTransform Presentation=Kick*P->GetWeaponJumpTransform(EFirstPersonJumpRig::Sword);
+        if(!bLoneOffhand)
+            if(const auto* Shield=UOffhandShieldComponent::Find(P);Shield&&Shield->HasMainHandBashClearance())
+            {
+                FTransform BashClearance;
+                if(Shield->EvaluateKukriBashClearance(BashClearance))
+                    Presentation=Presentation*BashClearance;
+            }
         if(bLoneOffhand)
         {
             // The lone off-hand blade's mirrored moveset: every kick, press and jump sway mirrors about the view's vertical
@@ -517,6 +532,8 @@ void UKukriWeaponComponent::TickComponent(float Delta,ELevelTick Type,FActorComp
     const bool Present=CanPresent();
     FPSComponentVisibility::SetVisibilityTree(Viewmodel,Present&&Viewmodel->GetSkeletalMeshAsset());
     if(!Present){if(IsBusy())CancelAction();return;}
+    auto* Guard=UMeleeGuardComponent::Find(P);
+    if(Guard&&Guard->TickKukriGuardBreak(Delta))return;
     if(bPendingOffhandDraw&&!IsBusy()&&!P->IsCastBlockingLeftHandAction())
     {
         const auto* Potion=P->FindComponentByClass<UFPSPotionUseComponent>();
@@ -586,6 +603,7 @@ void UKukriWeaponComponent::TickComponent(float Delta,ELevelTick Type,FActorComp
         return;
     }
     if(bAttacking){AdvanceAttack(Delta);return;}
+    if(Guard&&Guard->TickKukriGuard(Delta))return;
     // Dual hatchets' sprint-ready run set (enter / raised loop / exit) owns the locomotion while it plays.
     if(TickReadyRun(Delta))return;
     const FName Want=LocomotionClip();

@@ -46,6 +46,21 @@
 
 `save_motion.py` 保存 UE 原生动画。`Review/asset_batch.ps1` 在共享互斥下选择已有编辑器桥或无界面 commandlet。`saved-assets.json` 记录两套已保存资产。
 
+## ReferenceR2 参考视频还原与防穿模优化（2026-11-27）
+
+排查当前游戏内已装包（`A_ChainSlash_Standard` / `A_ChainSlash_LongGrip`，2026-11-07 11:11 版本）发现：原动作将左右肩根拖离待机位达 `120.1 / 137.8 cm`，前臂在换向与三、四斩中距镜头近至 `5.6–6.2 cm` 并大面积遮挡剑柄与画面。
+
+本轮新建独立可重建配方 `SourceAssets/ChainSlash20261107/ReferenceR2/`（`freeze_base.py` → `r2_rig.py` → `r2_solve.py` → `bake_blend.py` → `save_r2.py`），沿用原 2.70 秒 / 120 Hz / 325 帧与四段命中标记（`0.30 / 0.85 / 1.35 / 1.70 s`、`Recover 2.22 s`），在锁定原双手握姿（握点漂移 `≤ 0.0023 mm`、`≤ 0.0003°`）前提下重解：
+- 沿原参考画面视线重新求解剑柄深度与离屏收敛，并引入 `±28°` 胸椎转向配合锁骨球铰限位，使肩部位移由 `120.1–137.8 cm` 降至 `11.88–12.27 cm`；
+- 动态规划联合求解剑身姿态与双肘极角，加入双前臂/上臂胶囊互斥与剑身避让，并按 V7/V9 裸手实测蒙皮站位（`lowerarm_twist_02 = 0.274`、`lowerarm_twist_01 = 0.863`）分配前臂旋前扭转，消除折腕与前臂塌陷；
+- 离线定量审计（`ReferenceR2/audit-r2.json`、`ReferenceR2/opening-and-continuity-r2.json`）：
+  - 手臂穿模帧数：`0`；最近入镜手臂距镜头由 `5.65–6.15 cm` 提升至 `14.92–15.30 cm`；
+  - 120 Hz 最大手臂相邻帧转角：`10.75°`（标准柄）/ `11.19°`（长柄），首尾待机误差 `0.0 cm / 0.000002°`；
+  - 默认 75° 16:9（裸臂及全部双手剑 `hand_fit` 配置）与冲刺接招模拟：肩根截口入镜 `0` 帧（85° 21:9 左肩极值 3 帧 `-0.48 cm`）；
+  - 肘/臂蒙皮边塌陷率峰值 `0.59–0.60%`（前版 RootClearance 肘部最差 `8.9%`）。
+
+制作产物：可编辑 `ReferenceR2/ChainSlash_{Standard,LongGrip}.{blend,fbx,json}` 已落盘；已通过无头 UE5 写入正式包 `/Game/Skills/ChainSlash20261107/Animations/A_ChainSlash_{Standard,LongGrip}`（全 325 帧读回位置误差 `0.0 cm`、旋转误差 `7.8e-5°`，见 `ReferenceR2/ue-readback.json`）并同步重建四道折射网格 `/Game/Skills/ChainSlash20261107/Feedback/SM_ChainSlash_Cut1..4`（0 错误）。改前 7 份正式 `.uasset` 备份与发布散列回执位于 `F:/FPSGAMEData/ArtProduction/ChainSlash20261107/ReferenceR2/`（`Before/`、`published.json`）；对照视频与帧条位于 `F:/FPSGAMEData/ArtReviews/ChainSlash20261107/ReferenceR2/`。未实机测试。
+
 ## 技能栏与正式成长
 
 在技能页「全部」或「主动」分类中点击「连斩」可查看等级、当前／下一级效果和修炼。将技能卡拖到快捷槽，装备双手剑后按绑定键发动。旧档迁移为1级，保留其他技能进度；单手弯刀、法杖和双手锤不满足装备条件。

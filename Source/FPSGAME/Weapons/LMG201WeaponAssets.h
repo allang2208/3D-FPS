@@ -68,12 +68,15 @@ inline void SetMagazineSections(USkeletalMeshComponent* Mesh,int32& CachedVisibi
         {
             const int32 M=Render->LODRenderData[L].RenderSections[S].MaterialIndex;
             const FString Name=Asset->GetMaterials()[M].MaterialSlotName.ToString();
-            if(Name.StartsWith(TEXT("M_LMG201_Magazine")))Mesh->ShowMaterialSection(M,S,!Cloth&&!Drum,L);
-            else if(Name.StartsWith(TEXT("M_LMG201_Cloth33__OldBox")))Mesh->ShowMaterialSection(M,S,OldBox,L);
-            else if(Name.StartsWith(TEXT("M_LMG201_Cloth33__NewBox")))Mesh->ShowMaterialSection(M,S,NewBox,L);
-            else if(Name.StartsWith(TEXT("M_LMG201_Cloth33__OldBelt")))Mesh->ShowMaterialSection(M,S,OldBelt,L);
-            else if(Name.StartsWith(TEXT("M_LMG201_Cloth33__NewBelt")))Mesh->ShowMaterialSection(M,S,NewBox,L);
-            else if(Name.StartsWith(TEXT("M_LMG201_Feed__")))Mesh->ShowMaterialSection(M,S,false,L);
+            bool Visible=false;
+            if(Name.StartsWith(TEXT("M_LMG201_Magazine")))Visible=!Cloth&&!Drum;
+            else if(Name.StartsWith(TEXT("M_LMG201_Cloth33__OldBox")))Visible=OldBox;
+            else if(Name.StartsWith(TEXT("M_LMG201_Cloth33__NewBox")))Visible=NewBox;
+            else if(Name.StartsWith(TEXT("M_LMG201_Cloth33__OldBelt")))Visible=OldBelt;
+            else if(Name.StartsWith(TEXT("M_LMG201_Cloth33__NewBelt")))Visible=NewBox;
+            else if(Name.StartsWith(TEXT("M_LMG201_Feed__")))Visible=false;
+            else continue;
+            if(Mesh->IsMaterialSectionShown(M,L)!=Visible)Mesh->ShowMaterialSection(M,S,Visible,L);
         }
     CachedVisibility=State;
 }

@@ -8,6 +8,7 @@
 #include "../UI/ColdSteelStatusModel.h"
 #include "../Skills/FPSQuickCombatComponent.h"
 #include "../Weapons/RuneSwordComponent.h"
+#include "../Weapons/MeleeGuardComponent.h"
 #include "../Weapons/Kukri/KukriWeaponComponent.h"
 #include "../Weapons/Kukri/OffhandKukriComponent.h"
 #include "../Production/ProductionToolComponent.h"
@@ -99,6 +100,8 @@ void AColdSteelPlayerState::ServerQuickCombat_Implementation(uint32 Sequence,APa
         // Only cancel this pawn's hammer. The general local-input interrupt
         // also reapplies the GameInstance profile, which belongs to the host.
         if(auto* Tool=Pawn->FindComponentByClass<UProductionToolComponent>())Tool->CancelUse();
+    // Quick melee priority clears authoritative guard immediately across all guard weapon families.
+    if(auto* Guard=UMeleeGuardComponent::Find(Pawn);Guard&&Guard->IsGuarding())Guard->ClearGuard();
     if(const auto* Item=ShadowModel->Equipped())
         if(auto* Sword=Pawn->FindComponentByClass<URuneSwordComponent>();Sword && Sword->HasGaleGuard(Item))
             Sword->RecordGalePayment(GaleWing::Key(GaleWing::EAttack::Quick,Sequence),Item->InstanceId,Before-ShadowModel->Stamina());

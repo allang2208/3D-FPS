@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "engine": "mmaudio (hkchengrex/MMAudio:large_44k_v2)",
+  "license": "MIT",
+  "reference_block_sfx": [
+    "S_MeleeBlock_01 (5565Hz, 98%>3k)",
+    "S_MeleeBlock_02 (6044Hz, 99%>3k)"
+  ],
+  "preview_strips": {
+    "sword_parry": {
+      "path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR1\\PREVIEW_SwordParry_Top4.wav",
+      "duration_sec": 7.31,
+      "order": [
+        "SP_01",
+        "SP_02",
+        "SP_03",
+        "SP_04"
+      ]
+    },
+    "wooden_shield_parry": {
+      "path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR1\\PREVIEW_WoodenShieldParry_Top4.wav",
+      "duration_sec": 6.15,
+      "order": [
+        "WSP_01",
+        "WSP_02",
+        "WSP_03",
+        "WSP_04"
+      ]
+    }
+  },
+  "sword_parry": [
+    {
+      "filename": "SP_01.wav",
+      "local_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR1\\CuratedCandidates\\SP_01.wav",
+      "duration_sec": 1.25,
+      "sample_rate": 44100,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -17.99,
+      "lead_silence_ms": 0.02,
+      "attack_10_90_ms": 2.34,
+      "first_30ms_energy_pct": 9.2,
+      "hf_above_1500hz_pct": 97.5,
+      "hf_above_3000hz_pct": 96.9,
+      "lf_below_500hz_pct": 0.0,
+      "centroid_hz": 6073.0,
+      "sha256": "c254358d1f6fab435f1e5a1829a520f3f0703ac1e67b9a9d681fa9aa89a4b49f",
+      "id": "SP_01",
+      "style": "清亮冷钢高频弹反鸣响（与现行 S_MeleeBlock 同族，明快高亢）",
+      "sources": [
+        "SwordParry/Candidates/sword_parry_01_s1128.wav"
+      ],
+      "engine": "mmaudio (hkchengrex/MMAudio:large_44k_v2, MIT)"
+    },
+    {
+      "filename": "SP_02.wav",
+      "local_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR1\\CuratedCandidates\\SP_02.wav",
+      "duration_sec": 1.15,
+      "sample_rate": 44100,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -32.38,
+      "lead_silence_ms": 0.79,
+      "attack_10_90_ms": 2.38,
+      "first_30ms_energy_pct": 70.1,
+      "hf_above_1500hz_pct": 90.4,
+      "hf_above_3000hz_pct": 88.1,
+      "lf_below_500hz_pct": 0.0,
+      "centroid_hz": 5358.0,
+      "sha256": "093f0d027a10acdae886039b6e951f71a461622802dd3c9f00442fd7cddf78b0",
+      "id": "SP_02",
+      "style": "干脆单声一闪冷钢弹反（极快起音、30ms 冲击最集中）",
+      "sources": [
+        "SwordParry_R2/Candidates/sword_parry_r2_04_s5104.wav"
+      ],
+      "engine": "mmaudio (hkchengrex/MMAudio:large_44k_v2, MIT)"
+    },
+    {
+      "filename": "SP_03.wav",
+      "local_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR1\\CuratedCandidates\\SP_03.wav",
+      "duration_sec": 1.2,
+      "sample_rate": 44100,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -20.21,
+      "lead_silence_ms": 1.16,
+      "attack_10_90_ms": 6.89,
+      "first_30ms_energy_pct": 31.4,
+      "hf_above_1500hz_pct": 83.8,
+      "hf_above_3000hz_pct": 74.5,
+      "lf_below_500hz_pct": 0.6,
+      "centroid_hz": 3890.0,
+      "sha256": "4e8c3e4af74655437a542a2c195a175d9bb87f48c9361f291030def3d79f4ef9",
+      "id": "SP_03",
+      "style": "厚实重刃硬碰冷钢弹反（金属中频更饱满、偏重剑手感）",
+      "sources": [
+        "SwordParry/Candidates/sword_parry_03_s1130.wav"
+      ],
+      "engine": "mmaudio (hkchengrex/MMAudio:large_44k_v2, MIT)"
+    },
+    {
+      "filename": "SP_04.wav",
+      "local_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR1\\CuratedCandidates\\SP_04.wav",
+      "duration_sec": 1.014,
+      "sample_rate": 44100,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -29.36,
+      "lead_silence_ms": 1.36,
+      "attack_10_90_ms": 9.25,
+      "first_30ms_energy_pct": 71.1,
+      "hf_above_1500hz_pct": 98.3,
+      "hf_above_3000hz_pct": 77.7,
+      "lf_below_500hz_pct": 0.1,
+      "centroid_hz": 4813.0,
+      "sha256": "91fd0e7d2bda9ab179e0c12cc0100c98ab0ef2d5a1f732713d8a4d9d5df33f9a",
+      "id": "SP_04",
+      "style": "灵动清脆高音单发剑鸣（短促明锐、偏弯刀/快刃手感）",
+      "sources": [
+        "SwordParry_R2/Candidates/sword_parry_r2_01_s5101.wav"
+      ],
+      "engine": "mmaudio (hkchengrex/MMAudio:large_44k_v2, MIT)"
+    }
+  ],
+  "wooden_shield_parry": [
+    {
+      "filename": "WSP_01.wav",
+      "local_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR1\\CuratedCandidates\\WSP_01.wav",
+      "duration_sec": 1.053,
+      "sample_rate": 44100,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -19.44,
+      "lead_silence_ms": 0.7,
+      "attack_10_90_ms": 16.01,
+      "first_30ms_energy_pct": 26.0,
+      "hf_above_1500hz_pct": 56.2,
+      "hf_above_3000hz_pct": 28.9,
+      "lf_below_500hz_pct": 39.6,
+      "centroid_hz": 2667.0,
+      "sha256": "ecc07dd29f2a5bdeab4dc96f7adbba9c634aed2cb5f211a412a0172c57033de3",
+      "id": "WSP_01",
+      "style": "均衡木盾弹反（厚橡木沉撞 + 铁盾脐清脆弹反金鸣，层次最均衡）",
+      "sources": [
+        "WoodenShieldOak_Layer/Candidates/oak_shield_hit_03_s6203.wav",
+        "WoodenShieldParry/Candidates/wooden_shield_parry_01_s2228.wav"
+      ],
+      "engine": "mmaudio (hkchengrex/MMAudio:large_44k_v2, MIT)"
+    },
+    {
+      "filename": "WSP_02.wav",
+      "local_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR1\\CuratedCandidates\\WSP_02.wav",
+      "duration_sec": 0.952,
+      "sample_rate": 44100,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -21.49,
+      "lead_silence_ms": 0.82,
+      "attack_10_90_ms": 20.5,
+      "first_30ms_energy_pct": 44.3,
+      "hf_above_1500hz_pct": 2.8,
+      "hf_above_3000hz_pct": 2.5,
+      "lf_below_500hz_pct": 89.8,
+      "centroid_hz": 388.0,
+      "sha256": "04be174acb77009a27077cb80072c6947b5c4d90e609242035993df0ece0caca",
+      "id": "WSP_02",
+      "style": "利落脆裂木盾弹反（紧致硬木脆撞 + 锐利冷钢弹开，节奏最干脆）",
+      "sources": [
+        "WoodenShieldOak_Layer/Candidates/oak_shield_hit_03_s6203.wav",
+        "WoodenShieldOak_Layer/Candidates/oak_shield_hit_04_s6204.wav",
+        "SwordParry_R2/Candidates/sword_parry_r2_04_s5104.wav"
+      ],
+      "engine": "mmaudio (hkchengrex/MMAudio:large_44k_v2, MIT)"
+    },
+    {
+      "filename": "WSP_03.wav",
+      "local_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR1\\CuratedCandidates\\WSP_03.wav",
+      "duration_sec": 1.005,
+      "sample_rate": 44100,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -19.69,
+      "lead_silence_ms": 0.82,
+      "attack_10_90_ms": 20.66,
+      "first_30ms_energy_pct": 31.4,
+      "hf_above_1500hz_pct": 28.4,
+      "hf_above_3000hz_pct": 9.1,
+      "lf_below_500hz_pct": 65.8,
+      "centroid_hz": 1391.0,
+      "sha256": "2c4cb7bd1a22821e107346af17012b2b65c89d04b7739e86d5418fc415fc3b30",
+      "id": "WSP_03",
+      "style": "偏木质厚重圆盾弹反（厚实橡木主导 + 轻铁框余韵，木感最重）",
+      "sources": [
+        "WoodenShieldOak_Layer/Candidates/oak_shield_hit_03_s6203.wav",
+        "WoodenShieldOak_Layer/Candidates/oak_shield_hit_04_s6204.wav",
+        "WoodenShieldParry/Candidates/wooden_shield_parry_04_s2231.wav"
+      ],
+      "engine": "mmaudio (hkchengrex/MMAudio:large_44k_v2, MIT)"
+    },
+    {
+      "filename": "WSP_04.wav",
+      "local_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR1\\CuratedCandidates\\WSP_04.wav",
+      "duration_sec": 0.443,
+      "sample_rate": 44100,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -27.11,
+      "lead_silence_ms": 0.91,
+      "attack_10_90_ms": 1.41,
+      "first_30ms_energy_pct": 89.1,
+      "hf_above_1500hz_pct": 77.7,
+      "hf_above_3000hz_pct": 77.0,
+      "lf_below_500hz_pct": 9.2,
+      "centroid_hz": 7471.0,
+      "sha256": "d330407d11184e04893b55e74e0a3a5bd216bea768e5ed138264cf33a7ac4bc0",
+      "id": "WSP_04",
+      "style": "Colab 单轨直出轻快木盾磕碰弹反（原始木铁一体单轨）",
+      "sources": [
+        "WoodenShieldParry_R2/Candidates/wood_shield_parry_r2_01_s7301.wav"
+      ],
+      "engine": "mmaudio (hkchengrex/MMAudio:large_44k_v2, MIT)"
+    }
+  ],
+  "user_auditioned": false,
+  "gameplay_tested": false
+}

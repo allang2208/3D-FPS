@@ -7242,9 +7242,18 @@
     "icon_fallback": "📜",
     "world_mesh": "/Game/Items/MagicScroll/magic_scroll/SM_magic_scroll.SM_magic_scroll",
     "stats": [
-      { "name": "用途", "value": "解锁配重投石机「热油」升级" },
-      { "name": "交付地点", "value": "村庄东门 · 机械工坊" },
-      { "name": "强化效果", "value": "每第 4 发落点形成友方免伤热油" }
+      {
+        "name": "用途",
+        "value": "解锁配重投石机「热油」升级"
+      },
+      {
+        "name": "交付地点",
+        "value": "村庄东门 · 机械工坊"
+      },
+      {
+        "name": "强化效果",
+        "value": "每第 4 发落点形成友方免伤热油"
+      }
     ]
   }
 }

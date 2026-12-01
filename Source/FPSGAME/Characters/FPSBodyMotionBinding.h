@@ -22,6 +22,8 @@ struct FFPSBodyMotionBinding
     TOptional<FTransform> UppercutReverseMount;
     uint32 LastSections=0;
     uint32 IncomingFeedSections=0;
+    TArray<int32> IncomingFeedHighMaterials;
+    bool bLastHighFeedVisible=false;
     bool bHasSections=false;
     FFPSBodyMotionRig Smoothed;
     // World-only dual-pistol reload. Factory geometry is retained by the body

@@ -1,0 +1,316 @@
+{
+  "base": {
+    "max_reach_r": 0.9599917817812668,
+    "max_reach_l": 0.9323060620270125,
+    "max_wf_r": 61.631113854874165,
+    "max_wd_r": 60.07686308593087,
+    "src_wf_r": 61.317026449971415,
+    "src_wd_r": 59.632109321106036,
+    "max_gun_pos_cm": 0.31624949272993974,
+    "max_gun_deg": 0.6078048738610947,
+    "max_bolt_hand_err_mm": 3.0944585289500934e-05,
+    "frames": {
+      "0": {
+        "reach_r": 0.7796,
+        "elbow_r": 77.6,
+        "src_elbow_r": 77.6,
+        "wrist_r": [
+          18.6,
+          -17.2
+        ],
+        "src_wrist_r": [
+          18.6,
+          -17.2
+        ],
+        "roll_r": -85.5,
+        "src_roll_r": -85.5,
+        "bolt_err_mm": 2e-05
+      },
+      "2": {
+        "reach_r": 0.7551,
+        "elbow_r": 81.9,
+        "src_elbow_r": 77.6,
+        "wrist_r": [
+          20.3,
+          -18.1
+        ],
+        "src_wrist_r": [
+          18.6,
+          -17.2
+        ],
+        "roll_r": -85.1,
+        "src_roll_r": -85.5,
+        "bolt_err_mm": 1e-05
+      },
+      "10": {
+        "reach_r": 0.7987,
+        "elbow_r": 74.0,
+        "src_elbow_r": 74.0,
+        "wrist_r": [
+          21.3,
+          -12.6
+        ],
+        "src_wrist_r": [
+          21.3,
+          -12.6
+        ],
+        "roll_r": -89.0,
+        "src_roll_r": -89.0,
+        "bolt_err_mm": 2e-05
+      },
+      "20": {
+        "reach_r": 0.96,
+        "elbow_r": 32.5,
+        "src_elbow_r": 34.7,
+        "wrist_r": [
+          14.5,
+          35.7
+        ],
+        "src_wrist_r": [
+          15.5,
+          36.2
+        ],
+        "roll_r": -141.1,
+        "src_roll_r": -140.2,
+        "bolt_err_mm": 2e-05
+      },
+      "25": {
+        "reach_r": 0.7784,
+        "elbow_r": 77.8,
+        "src_elbow_r": 77.4,
+        "wrist_r": [
+          53.9,
+          16.6
+        ],
+        "src_wrist_r": [
+          53.7,
+          16.6
+        ],
+        "roll_r": -98.4,
+        "src_roll_r": -98.7,
+        "bolt_err_mm": 2e-05
+      },
+      "30": {
+        "reach_r": 0.718,
+        "elbow_r": 88.2,
+        "src_elbow_r": 87.3,
+        "wrist_r": [
+          61.6,
+          -39.4
+        ],
+        "src_wrist_r": [
+          61.3,
+          -38.7
+        ],
+        "roll_r": -52.3,
+        "src_roll_r": -52.9,
+        "bolt_err_mm": 2e-05
+      },
+      "35": {
+        "reach_r": 0.8453,
+        "elbow_r": 64.6,
+        "src_elbow_r": 64.7,
+        "wrist_r": [
+          48.3,
+          -50.3
+        ],
+        "src_wrist_r": [
+          48.3,
+          -50.3
+        ],
+        "roll_r": -19.2,
+        "src_roll_r": -19.6,
+        "bolt_err_mm": 2e-05
+      },
+      "40": {
+        "reach_r": 0.9116,
+        "elbow_r": 48.5,
+        "src_elbow_r": 49.4,
+        "wrist_r": [
+          45.7,
+          -17.5
+        ],
+        "src_wrist_r": [
+          46.0,
+          -17.9
+        ],
+        "roll_r": -53.1,
+        "src_roll_r": -52.8,
+        "bolt_err_mm": 1e-05
+      },
+      "50": {
+        "reach_r": 0.79,
+        "elbow_r": 75.6,
+        "src_elbow_r": 75.6,
+        "wrist_r": [
+          19.5,
+          -16.9
+        ],
+        "src_wrist_r": [
+          19.5,
+          -16.9
+        ],
+        "roll_r": -83.1,
+        "src_roll_r": -83.1,
+        "bolt_err_mm": 2e-05
+      }
+    }
+  },
+  "skeleton_base": {
+    "max_reach_r": 0.9599916682213958,
+    "max_reach_l": 0.9569089878258947,
+    "max_wf_r": 61.63110260997589,
+    "max_wd_r": 60.07685869941639,
+    "src_wf_r": 61.31702597990116,
+    "src_wd_r": 59.63212039155952,
+    "max_gun_pos_cm": 0.31624949272993974,
+    "max_gun_deg": 0.6078048738610947,
+    "max_bolt_hand_err_mm": 3.414284955677271e-05,
+    "frames": {
+      "0": {
+        "reach_r": 0.7971,
+        "elbow_r": 74.3,
+        "src_elbow_r": 74.3,
+        "wrist_r": [
+          18.7,
+          1.9
+        ],
+        "src_wrist_r": [
+          18.7,
+          1.9
+        ],
+        "roll_r": -97.9,
+        "src_roll_r": -97.9,
+        "bolt_err_mm": 1e-05
+      },
+      "2": {
+        "reach_r": 0.7708,
+        "elbow_r": 79.2,
+        "src_elbow_r": 74.8,
+        "wrist_r": [
+          20.2,
+          -2.4
+        ],
+        "src_wrist_r": [
+          18.5,
+          -1.9
+        ],
+        "roll_r": -94.3,
+        "src_roll_r": -95.2,
+        "bolt_err_mm": 2e-05
+      },
+      "10": {
+        "reach_r": 0.7987,
+        "elbow_r": 74.0,
+        "src_elbow_r": 74.0,
+        "wrist_r": [
+          21.3,
+          -12.6
+        ],
+        "src_wrist_r": [
+          21.3,
+          -12.6
+        ],
+        "roll_r": -89.0,
+        "src_roll_r": -89.0,
+        "bolt_err_mm": 2e-05
+      },
+      "20": {
+        "reach_r": 0.96,
+        "elbow_r": 32.5,
+        "src_elbow_r": 34.7,
+        "wrist_r": [
+          14.5,
+          35.7
+        ],
+        "src_wrist_r": [
+          15.5,
+          36.2
+        ],
+        "roll_r": -141.1,
+        "src_roll_r": -140.2,
+        "bolt_err_mm": 2e-05
+      },
+      "25": {
+        "reach_r": 0.7784,
+        "elbow_r": 77.8,
+        "src_elbow_r": 77.4,
+        "wrist_r": [
+          53.9,
+          16.6
+        ],
+        "src_wrist_r": [
+          53.7,
+          16.6
+        ],
+        "roll_r": -98.4,
+        "src_roll_r": -98.7,
+        "bolt_err_mm": 1e-05
+      },
+      "30": {
+        "reach_r": 0.718,
+        "elbow_r": 88.2,
+        "src_elbow_r": 87.3,
+        "wrist_r": [
+          61.6,
+          -39.4
+        ],
+        "src_wrist_r": [
+          61.3,
+          -38.7
+        ],
+        "roll_r": -52.3,
+        "src_roll_r": -52.9,
+        "bolt_err_mm": 2e-05
+      },
+      "35": {
+        "reach_r": 0.8453,
+        "elbow_r": 64.6,
+        "src_elbow_r": 64.7,
+        "wrist_r": [
+          48.3,
+          -50.3
+        ],
+        "src_wrist_r": [
+          48.3,
+          -50.3
+        ],
+        "roll_r": -19.2,
+        "src_roll_r": -19.6,
+        "bolt_err_mm": 2e-05
+      },
+      "40": {
+        "reach_r": 0.9116,
+        "elbow_r": 48.5,
+        "src_elbow_r": 49.4,
+        "wrist_r": [
+          45.7,
+          -17.5
+        ],
+        "src_wrist_r": [
+          46.0,
+          -17.9
+        ],
+        "roll_r": -53.1,
+        "src_roll_r": -52.8,
+        "bolt_err_mm": 1e-05
+      },
+      "50": {
+        "reach_r": 0.79,
+        "elbow_r": 75.6,
+        "src_elbow_r": 75.6,
+        "wrist_r": [
+          19.5,
+          -16.9
+        ],
+        "src_wrist_r": [
+          19.5,
+          -16.9
+        ],
+        "roll_r": -83.1,
+        "src_roll_r": -83.1,
+        "bolt_err_mm": 2e-05
+      }
+    }
+  }
+}

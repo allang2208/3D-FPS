@@ -1,6 +1,7 @@
 #include "FPSCastingMeshComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "../Weapons/Spellbook/SpellbookComponent.h"
+#include "../Weapons/Shield/OffhandShieldComponent.h"
 #include "../Weapons/Kukri/OffhandKukriComponent.h"
 #include "../Weapons/Staff/StaffOffhandMeleeComponent.h"
 #include "../Weapons/WoodenTorchComponent.h"
@@ -49,7 +50,9 @@ void UFPSCastingMeshComponent::FinalizeBoneTransform()
     auto* OffhandKukri=GetOwner()?GetOwner()->FindComponentByClass<UOffhandKukriComponent>():nullptr;
     const auto* StaffBlade=GetOwner()?GetOwner()->FindComponentByClass<UStaffOffhandMeleeComponent>():nullptr;
     const auto* Torch=GetOwner()?GetOwner()->FindComponentByClass<UWoodenTorchComponent>():nullptr;
+    const auto* Shield=GetOwner()?GetOwner()->FindComponentByClass<UOffhandShieldComponent>():nullptr;
     const bool OtherLeftRig=((Torch&&Torch->ShowsLeft(this))||(Book&&Book->ArmsMesh()!=this&&Book->OwnsLeftHand())||
+        (Shield&&Shield->ArmsMesh()!=this&&Shield->OwnsLeftHand())||
         (OffhandKukri&&OffhandKukri->ArmsMesh()!=this&&OffhandKukri->OwnsLeftHand())||
         (StaffBlade&&StaffBlade->ArmsMesh()!=this&&StaffBlade->OwnsLeftHand()))&&!(Consumable&&Consumable->IsTwoHanded());
     const bool ApplyLeft=bApplyLeftHandCast&&!OtherLeftRig;
@@ -90,7 +93,7 @@ void UFPSCastingMeshComponent::ApplyOffhandReloadExit()
 {
     const auto* Pawn=Cast<AFPSGAMECharacter>(GetOwner());
     const auto* Torch=Pawn&&Pawn->IsOffhandReloadActive()?Pawn->FindComponentByClass<UWoodenTorchComponent>():nullptr;
-    if(!Pawn||Pawn->AKMViewmodel.Get()!=this||!(Pawn->HasOffhandSpellbook()||UOffhandKukriComponent::IsEquippedOn(Pawn)||(Torch&&Torch->HoldsLeft()))||!Pawn->IsOffhandReloadActive())
+    if(!Pawn||Pawn->AKMViewmodel.Get()!=this||!(Pawn->HasOffhandSpellbook()||Pawn->HasOffhandShield()||UOffhandKukriComponent::IsEquippedOn(Pawn)||(Torch&&Torch->HoldsLeft()))||!Pawn->IsOffhandReloadActive())
     {OffhandReloadExitCameraPose.Reset();return;}
     const auto* Camera=Pawn->FirstPersonCamera.Get();if(!Camera)return;
     if(PoseMesh.Get()!=GetSkeletalMeshAsset())CacheCastSkeleton();

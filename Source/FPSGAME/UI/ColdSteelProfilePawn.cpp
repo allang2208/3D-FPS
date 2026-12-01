@@ -181,6 +181,8 @@ void UColdSteelStatusModel::ReduceAllAbilityCooldowns(float Seconds)
     Current.ChainSlashCooldown=FMath::Max(0.f,Current.ChainSlashCooldown-Seconds);
     Current.LeapStrikeCooldown=FMath::Max(0.f,Current.LeapStrikeCooldown-Seconds);
     Current.ShadowStepCooldown=FMath::Max(0.f,Current.ShadowStepCooldown-Seconds);
+    Current.ShieldSlamCooldown=FMath::Max(0.f,Current.ShieldSlamCooldown-Seconds);
+    Current.ShieldChargeCooldown=FMath::Max(0.f,Current.ShieldChargeCooldown-Seconds);
     SyncMartialCooldowns();
     if(CurrentPawn.IsValid())
         if(auto* Blades=CurrentPawn->FindComponentByClass<URuneOrbBladesComponent>())Blades->ReduceCooldown(Seconds);
@@ -286,6 +288,8 @@ void UColdSteelStatusModel::TickRuntime(float Delta,AFPSGAMECharacter* Pawn)
     Current.ChainSlashCooldown=HasNoAbilityCooldown()?0.f:FMath::Max(0.f,Current.ChainSlashCooldown-Delta);
     Current.LeapStrikeCooldown=HasNoAbilityCooldown()?0.f:FMath::Max(0.f,Current.LeapStrikeCooldown-Delta);
     Current.ShadowStepCooldown=HasNoAbilityCooldown()?0.f:FMath::Max(0.f,Current.ShadowStepCooldown-Delta);
+    Current.ShieldSlamCooldown=HasNoAbilityCooldown()?0.f:FMath::Max(0.f,Current.ShieldSlamCooldown-Delta);
+    Current.ShieldChargeCooldown=HasNoAbilityCooldown()?0.f:FMath::Max(0.f,Current.ShieldChargeCooldown-Delta);
     // Dynamic cooldown reduction stops on unequip and never shortens an attack recovery.
     if(const auto* Rune=UJingangRuneComponent::From(this))
         ReduceAllAbilityCooldowns(Delta*(1.f/Rune->CooldownMultiplier()-1.f));

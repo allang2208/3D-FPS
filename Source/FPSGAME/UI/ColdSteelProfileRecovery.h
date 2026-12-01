@@ -13,9 +13,13 @@ inline void MartialCooldowns(FColdSteelProfile& Into,const FColdSteelProfile& Fr
     const float ChainSlash=FMath::Max(0.f,From.ChainSlashCooldown-Age);
     const float LeapStrike=FMath::Max(0.f,From.LeapStrikeCooldown-Age);
     const float ShadowStep=FMath::Max(0.f,From.ShadowStepCooldown-Age);
+    const float ShieldSlam=FMath::Max(0.f,From.ShieldSlamCooldown-Age);
+    const float ShieldCharge=FMath::Max(0.f,From.ShieldChargeCooldown-Age);
     Into.ChainSlashCooldown=Newer?ChainSlash:FMath::Min(Into.ChainSlashCooldown,ChainSlash);
     Into.LeapStrikeCooldown=Newer?LeapStrike:FMath::Min(Into.LeapStrikeCooldown,LeapStrike);
     Into.ShadowStepCooldown=Newer?ShadowStep:FMath::Min(Into.ShadowStepCooldown,ShadowStep);
+    Into.ShieldSlamCooldown=Newer?ShieldSlam:FMath::Min(Into.ShieldSlamCooldown,ShieldSlam);
+    Into.ShieldChargeCooldown=Newer?ShieldCharge:FMath::Min(Into.ShieldChargeCooldown,ShieldCharge);
     Into.WhirlwindCooldown=Newer?Whirlwind:FMath::Min(Into.WhirlwindCooldown,Whirlwind);
     Into.SwordUppercutCooldown=Newer?Uppercut:FMath::Min(Into.SwordUppercutCooldown,Uppercut);
     if(Newer)
@@ -25,6 +29,8 @@ inline void MartialCooldowns(FColdSteelProfile& Into,const FColdSteelProfile& Fr
         Into.ChainSlashCooldownDuration=From.ChainSlashCooldownDuration;
         Into.LeapStrikeCooldownDuration=From.LeapStrikeCooldownDuration;
         Into.ShadowStepCooldownDuration=From.ShadowStepCooldownDuration;
+        Into.ShieldSlamCooldownDuration=From.ShieldSlamCooldownDuration;
+        Into.ShieldChargeCooldownDuration=From.ShieldChargeCooldownDuration;
         Into.MartialCooldownRevision=From.MartialCooldownRevision;
     }
 }

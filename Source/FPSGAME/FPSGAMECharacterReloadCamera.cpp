@@ -9,6 +9,7 @@
 #include "Weapons/Super90WeaponAssets.h"
 #include "Weapons/M870WeaponAssets.h"
 #include "Weapons/M24WeaponAssets.h"
+#include "Weapons/WeaponBipodDeploymentComponent.h"
 #include "Weapons/Super90SpeedloaderAssets.h"
 #include "Skills/FPSCastingMeshComponent.h"
 #include "Animation/AnimSequence.h"
@@ -58,6 +59,7 @@ void AFPSGAMECharacter::BuildReloadCameraTracks(FWeaponReloadCameraTracks& Track
         auto& Track=Tracks.AddDefaulted_GetRef();
         Track.Time=ActionStartPosition+float(GetWorld()->GetTimeSeconds()-LastShotWorldTime)*ActionPlayRate;
         Track.End=ActiveActionAnimation->GetPlayLength();
+        if(BipodDeployment)Track.FamilyScale=FMath::Lerp(1.f,.40f,BipodDeployment->BoltStabilizeWeight());
         Track.Add(M24WeaponAssets::BoltLift,E::BoltLift);
         Track.Add(M24WeaponAssets::BoltPull,E::BoltPull);
         Track.Add(M24WeaponAssets::BoltPush,E::BoltPush);
@@ -72,6 +74,8 @@ void AFPSGAMECharacter::BuildReloadCameraTracks(FWeaponReloadCameraTracks& Track
             (IsTubeShotgunWeapon()||bUseASH12||IsRSH12Weapon()||PKMLowpolyWeaponAssets::SharesFeedMotion(AKMViewmodel)||LMG201WeaponAssets::Matches(AKMViewmodel))
                 ?WeaponReloadCamera::HeavyScale:WeaponReloadCamera::RifleScale;
         if(IsRSH12Weapon())Track.FamilyScale=WeaponReloadCamera::RifleScale;
+        if(BipodDeployment&&BipodDeployment->MountedReloadWeight()>UE_SMALL_NUMBER)
+            Track.FamilyScale*=FMath::Lerp(1.f,.52f,BipodDeployment->MountedReloadWeight());
         if(M249WeaponAssets::Matches(AKMViewmodel))
         {
             // RC1 preparation and settling, retaining its shared output limits.

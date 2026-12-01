@@ -76,7 +76,7 @@ private:
     bool bStarted = false, bFailed = false, bAssetPreparationStarted = false, bPSORequested = false;
     bool bResidentCleanupPending = false;
     TArray<FSoftObjectPath> DeferredRenderPaths;
-    bool bWarhammerPreparationPending=false,bRenderAdmissionPaused=false;
+    bool bWarhammerPreparationPending=false,bShieldFXPreparationPending=false,bRenderAdmissionPaused=false;
     double NextRenderAdmissionSeconds=0.,DeferredRenderStartedAt=0.;
     TArray<FString> CarriedEquipmentSignature;
     bool bEquipmentCheckPending=false;

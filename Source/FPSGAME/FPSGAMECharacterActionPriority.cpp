@@ -8,6 +8,8 @@
 #include "Weapons/PistolDualWieldComponent.h"
 #include "Weapons/WeaponBipodDeploymentComponent.h"
 #include "Weapons/RuneSwordComponent.h"
+#include "Weapons/Shield/OffhandShieldComponent.h"
+#include "Weapons/MeleeGuardComponent.h"
 #include "Weapons/Bow/BowWeaponComponent.h"
 #include "Weapons/Staff/StaffWeaponComponent.h"
 #include "Weapons/Kukri/KukriWeaponComponent.h"
@@ -17,6 +19,7 @@
 #include "Movement/FPSTraversalComponent.h"
 #include "Movement/FPSDoorPushComponent.h"
 #include "Movement/FPSCharacterMovementComponent.h"
+#include "Movement/PlayerGuardBreakComponent.h"
 #include "Monsters/FPSCombatHealthComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -61,11 +64,14 @@ bool AFPSGAMECharacter::CanStartQuickCombatPriority() const
     if(IsDoorPushActive() || IsSwitchingWeapon() || bResolvingActionInterrupt || !IsLocallyControlled())return false;
     if(AFPSGAMEPlayerController::BlocksOngoingActions(Cast<APlayerController>(GetController())))return false;
     if(const auto* Health=FindComponentByClass<UFPSCombatHealthComponent>();Health && Health->IsDead())return false;
+    if(const auto* Broken=FindComponentByClass<UPlayerGuardBreakComponent>();Broken && Broken->IsActive())return false;
+    if(const auto* Guard=UMeleeGuardComponent::Find(this);Guard && Guard->IsGuardBreakActive())return false;
     if(QuickCombatPistol && QuickCombatPistol->IsOccupyingLeftHand())return false;
     if(RuneSword && RuneSword->IsQuickCombatActive())return false;
     const auto* Kukri=FindComponentByClass<UKukriWeaponComponent>();
     if(Kukri && Kukri->IsQuickCombatActive())return false;
-    return bInventoryWeaponReady || HasOffhandSpellbook() || (RuneSword && RuneSword->IsEquipped()) || (Bow && Bow->IsEquipped()) || (Staff && Staff->IsEquipped())
+    if(const auto* Shield=UOffhandShieldComponent::Find(this);Shield&&(Shield->IsShieldSlamActive()||Shield->IsShieldChargeActive()))return false;
+    return bInventoryWeaponReady || HasOffhandSpellbook() || HasOffhandShield() || (RuneSword && RuneSword->IsEquipped()) || (Bow && Bow->IsEquipped()) || (Staff && Staff->IsEquipped())
         || (Kukri && Kukri->IsEquipped());
 }
 
@@ -86,11 +92,13 @@ void AFPSGAMECharacter::InterruptActionsForPriority(bool bWeaponSwitch)
         if(auto* Potion=FindComponentByClass<UFPSPotionUseComponent>())Potion->Cancel();
         if(auto* Magic=FindComponentByClass<UFPSFireballComponent>())Magic->InterruptForPriority();
         if(QuickCombatPistol)QuickCombatPistol->Cancel();
+        if(auto* Shield=UOffhandShieldComponent::Find(this)){Shield->CancelShieldSlam();Shield->CancelShieldCharge();}
         // Cancel the draw before FireReleased: priority interrupts never loose an arrow.
         if(Bow && Bow->IsEquipped())Bow->CancelAction();
         if(Staff && Staff->IsEquipped())Staff->CancelAction();
         if(auto* Kukri=FindComponentByClass<UKukriWeaponComponent>();Kukri && Kukri->IsBusy())Kukri->CancelAction();
         if(RuneSword && (RuneSword->IsBusy() || RuneSword->IsInspecting()))RuneSword->CancelAction();
+        if(auto* Guard=UMeleeGuardComponent::Find(this))Guard->ClearGuard();
         if(bWeaponSwitch && RuneOrbBlades)RuneOrbBlades->EndOrbit();
         if(auto* Tool=FindComponentByClass<UProductionToolComponent>())Tool->CancelUse();
         if(Traversal && IsTraversing())Traversal->Cancel();

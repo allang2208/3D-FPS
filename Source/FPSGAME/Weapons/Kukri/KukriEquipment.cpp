@@ -156,6 +156,12 @@ void UKukriWeaponComponent::RefreshEquipment(UColdSteelStatusModel* Profile)
         const FString Name=FString(TEXT("A_Kukri_"))+Clip.ToString();
         Animations.Add(Clip,LoadObject<UAnimSequence>(nullptr,*(FString(KukriRhythm::Folder)+Name+TEXT(".")+Name)));
     }
+    // Optional: single & dual guard / hit / break clips (SourceAssets/KukriGuard20261127).
+    for(const FName Clip:{KukriGuard,KukriGuardHit,KukriGuardBreak,KukriDualGuard,KukriDualGuardHit,KukriDualGuardBreak})
+    {
+        const FString Name=FString(TEXT("A_Kukri_"))+Clip.ToString();
+        Animations.Add(Clip,LoadObject<UAnimSequence>(nullptr,*(FString(KukriRhythm::Folder)+Name+TEXT(".")+Name)));
+    }
     // Optional: dual kukri hold / walk / run, the two-blade first and second swings and the double thrust (a missing clip
     // falls back to the single one).
     for(const FName Clip:{KukriDualIdle,KukriDualWalk,KukriDualRun,KukriDualAttacks[0],KukriDualAttacks[1],KukriDualThrust,KukriDualEquip})

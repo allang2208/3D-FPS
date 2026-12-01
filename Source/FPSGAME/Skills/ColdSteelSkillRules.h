@@ -14,6 +14,7 @@ namespace ColdSteelSkills
     FPSGAME_API bool IsCriticalHit(const FHitResult& Hit);
     inline bool IsTwoHandedSubMastery(FName Id){return Id==TEXT("swordMastery")||Id==TEXT("bluntMastery");}
     inline bool IsMeleeMastery(FName Id){return Id==TEXT("twoHandedMastery")||Id==TEXT("oneHandedMastery")||Id==TEXT("swordMastery")||Id==TEXT("bluntMastery");}
+    inline bool IsShieldMastery(FName Id){return Id==TEXT("shieldMastery");}
     FPSGAME_API bool IsMasteryTrainingTarget(AActor* Shooter,AActor* Target);
     FPSGAME_API FColdSteelSkillEffect Effect(const FColdSteelSkillDefinition& Definition, int32 Level);
     FPSGAME_API int32 ExperienceRequired(const FColdSteelSkillDefinition& Definition, int32 Level);

@@ -193,7 +193,7 @@ void URuneSwordComponent::RefreshEquipment(UColdSteelStatusModel* Profile)
     PommelHitSound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Audio/WeaponHit20260916/S_MeleeHit_Quick.S_MeleeHit_Quick"));
     BlockSound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Audio/MeleeBlock20260927/S_MeleeBlock_01.S_MeleeBlock_01"));
     BlockSoundAlternate=LoadObject<USoundBase>(nullptr,TEXT("/Game/Audio/MeleeBlock20260927/S_MeleeBlock_02.S_MeleeBlock_02"));
-    ParrySound=LoadObject<USoundBase>(nullptr,*(SoundFolder+TEXT("/S_RuneSword_Parry")));
+    ParrySound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Audio/MeleeBlock20260927/S_SwordParry.S_SwordParry"));
     InspectAir.PrepareSounds(true);
     InspectCatchSound=LoadObject<USoundBase>(nullptr,RuneSwordInspectFeel::CatchSoundPath);
     if(!RiftMaterial||RiftMeshes.IsEmpty())

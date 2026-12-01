@@ -19,6 +19,7 @@
 #include "HighlandRidgeThrust.h"
 #include "RuneSwordCombatTuning.h"
 #include "RuneSwordGuardTuning.h"
+#include "ShieldStats.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../UI/ColdSteelEnhancementSystem.h"
 #include "Engine/GameInstance.h"
@@ -102,8 +103,17 @@ FMeleeWeaponStats ColdSteelMelee::Evaluate(const FColdSteelItem& Item,const UCol
         R.ThrustReach=R.BaseReach;
     }
     R.AttackStamina=AttackStamina(&Item,Profile,&R.Modifiers);
-    R.BlockStamina=BlockStamina(R.Modifiers,Profile);
-    R.BlockReduction=FMath::Clamp((1.-RuneSwordGuardTuning::DamageTakenRatio)*R.Modifiers.BlockReduction,0.,1.);
+    const bool bOneHanded=ColdSteelInventory::UsesKukriMoveset(Item);
+    const bool bPairedDual=bOneHanded&&Profile&&PairedOneHandedWeapon(&Item,Profile)!=nullptr;
+    const FColdSteelItem* PairedShield=bOneHanded&&!bPairedDual&&Profile?ColdSteelShield::PairedOffhandShield(&Item,Profile):nullptr;
+    const double GuardStatScale=(bOneHanded&&!bPairedDual&&!PairedShield)?RuneSwordGuardTuning::SingleHandStatScale:1.;
+    const double GuardStaminaMul=(bOneHanded&&!bPairedDual&&!PairedShield)
+        ?RuneSwordGuardTuning::SingleHandBlockStaminaMultiplier
+        :(PairedShield?ColdSteelShield::Evaluate(*PairedShield,Profile).GuardStaminaMultiplier:1.);
+    const double GuardParryMul=PairedShield?ColdSteelShield::Evaluate(*PairedShield,Profile).ParryWindowMultiplier:1.;
+    R.ParrySeconds=RuneSwordGuardTuning::ParrySeconds*GuardStatScale*R.Modifiers.ParryWindow*GuardParryMul;
+    R.BlockStamina=BlockStamina(R.Modifiers,Profile)*GuardStaminaMul;
+    R.BlockReduction=FMath::Clamp((1.-RuneSwordGuardTuning::DamageTakenRatio)*GuardStatScale*R.Modifiers.BlockReduction,0.,1.);
     return R;
 }
 
@@ -264,7 +274,11 @@ FMeleeModifiers ColdSteelMelee::TemporaryModifiers(const UColdSteelStatusModel* 
     FMeleeModifiers R;
     const auto* Pawn=Profile?Profile->RuntimePawn():nullptr;
     const auto* Status=Pawn?Pawn->FindComponentByClass<UCombatStatusFormula>():nullptr;
-    if(Status){R.AttackSpeed=Status->RiposteAttackSpeed();R.Stamina=Status->RiposteStaminaMultiplier();}
+    if(Status)
+    {
+        R.AttackSpeed=Status->RiposteAttackSpeed()*Status->ShieldChargeMomentumAttackSpeed();
+        R.Stamina=Status->RiposteStaminaMultiplier();
+    }
     if(const auto* Guard=Pawn?Pawn->FindComponentByClass<UTangDaoGuardComponent>():nullptr)R.AttackSpeed*=Guard->AttackSpeedMultiplier();
     return R;
 }

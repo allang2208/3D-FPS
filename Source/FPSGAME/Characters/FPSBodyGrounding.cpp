@@ -2,6 +2,7 @@
 #include "FPSPlayerBodyAnimInstance.h"
 #include "FPSPlayerBodyPoses.h"
 #include "FPSBodyMeleePose.h"
+#include "FPSBodyKukriMotion.h"
 #include "FPSModularOutfitComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -32,7 +33,11 @@ void FFPSBodyGrounding::Update(USkeletalMeshComponent& Mesh,const UFPSPlayerBody
     const bool Grounded=Move->IsMovingOnGround()&&!Anim.bFalling&&Anim.BodyState.Motion==EFPSBodyMotion::Ground
         &&Anim.BodyState.Action!=EFPSBodyAction::Dead&&AuthoredSlideWeight<=ZERO_ANIMWEIGHT_THRESH;
     const bool Pushed=Anim.Clock-Anim.Reactions.PushAt<Anim.Reactions.PushSeconds;
-    const bool Melee=FPSBodyMelee::Active(Anim.BodyState);
+    // The authored Kukri step and active shield bash/slam/charge are not ordinary idle/walk foot plants.
+    // Locking feet to the previous stance drags the boots behind an accelerating charge or erases the step-in.
+    const bool ShieldAction=Anim.BodyState.ShieldPose==6||Anim.BodyState.ShieldPose==7||Anim.BodyState.ShieldPose==8;
+    const bool Melee=FPSBodyMelee::Active(Anim.BodyState)||FPSBodyKukriMotion::IsAttack(Anim.BodyState)||
+        ShieldAction||Feet[0].bAuthoredAttackStep||Feet[1].bAuthoredAttackStep;
     const bool CanTurn=Grounded&&Anim.Speed<15.f&&!Anim.Reactions.bStunned&&!Pushed&&!Melee;
     constexpr float TurnSeconds=.48f;
     if(CanTurn)

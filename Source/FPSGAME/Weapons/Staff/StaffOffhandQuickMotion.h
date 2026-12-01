@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "../Kukri/OffhandKukriAuthoredStrike.h"
+#include "../Kukri/OffhandQuickTransition.h"
 #include "../Kukri/OffhandKukriAuthoredUppercut.h"
 #include "../Kukri/OffhandShadowStepMotion.h"
 #include "../Kukri/OffhandAxeQuickMotion.h"
@@ -43,7 +44,7 @@ namespace StaffOffhandQuickMotion
         static const FVector Native=OffhandKukriStrike::Keys[0].Framing.InverseTransformPosition(FVector(21.894,8.746,-10.291));
         FVector Wrist,Shoulder,Pole;FQuat Hand;FTransform Frame;
         if(Uppercut)OffhandKukriUpper::SamplePose(FMath::Clamp(T,0.f,OffhandKukriUpper::Length),Wrist,Hand,Shoulder,Pole,Frame);
-        else OffhandKukriStrike::SamplePose(FMath::Clamp(T,0.f,OffhandKukriStrike::Length),Wrist,Hand,Shoulder,Pole,Frame);
+        else OffhandQuickTransition::SampleStrikePose(FMath::Clamp(T,0.f,OffhandKukriStrike::Length),Wrist,Hand,Shoulder,Pole,Frame);
         return Frame.TransformPosition(Native);
     }
 }

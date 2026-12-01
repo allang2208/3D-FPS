@@ -1,0 +1,43 @@
+{
+  "manifest_out": "master_manifest.json",
+  "items": [
+    {
+      "name": "S_SwordParry",
+      "preset": "sfx_spatial",
+      "input": "CuratedCandidates/SP_01_V2.wav",
+      "output": "Masters/S_SwordParry.wav",
+      "dsp": {
+        "mono": true,
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -48.0,
+        "pre_pad_ms": 1.0,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.0,
+        "fade_out_ms": 25.0,
+        "target_rms_dbfs": -15.5,
+        "peak_ceiling_dbfs": -1.5
+      }
+    },
+    {
+      "name": "S_WoodenShield_Parry",
+      "preset": "sfx_spatial",
+      "input": "CuratedCandidates/WSP_01.wav",
+      "output": "Masters/S_WoodenShield_Parry.wav",
+      "dsp": {
+        "mono": true,
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -48.0,
+        "pre_pad_ms": 1.0,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.0,
+        "fade_out_ms": 30.0,
+        "target_rms_dbfs": -15.5,
+        "peak_ceiling_dbfs": -1.5
+      }
+    }
+  ]
+}

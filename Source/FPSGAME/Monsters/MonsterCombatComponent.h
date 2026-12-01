@@ -80,6 +80,8 @@ public:
  /** Optional per-monster custom interrupt hook for future species without extending class cast lists. */
  void RegisterInterruptHandler(TFunction<void(float)> Handler) { CustomInterruptHandler=MoveTemp(Handler); }
  void ReceiveMeleeKnockback(APawn* Attacker,float DistanceCM);
+ /** Explicit directional knockback (e.g. Shield Charge parting vector); unified terrain-aware cubic impulse push. */
+ void ReceiveDirectedKnockback(APawn* Attacker,const FVector& PushDirection,float DistanceCM);
  /** Ground pull with collision, impact resistance and explicit boss immunity. */
  void ReceiveDirectedPull(APawn* Attacker,const FVector& Destination,float MaximumDistanceCM);
  /** Formation release: ordinary ranks or a currently broken bar; no hit required. */
@@ -92,6 +94,15 @@ public:
  bool ReceiveForcedLaunch(APawn* Attacker,FVector LaunchVelocity,float ControlSeconds);
  /** 技能硬控：打断当前攻击进入眩晕反应，并沿受击方向推退。无招架表现标记。 */
  void ReceiveStun(APawn* Attacker,float Seconds,float KnockbackCM);
+ /** Explicit directional stun + knockback (Shield Charge bull-rush / directional shoves). */
+ void ReceiveDirectedStun(APawn* Attacker,float Seconds,const FVector& PushDirection,float KnockbackCM);
+ /** Server-side wall-slam bonus receipt for Shield Charge (碎甲重震): fires when knockback slams victim into a solid wall. */
+ void ArmShieldChargeWallSlam(APawn* Attacker,float BonusDamage,float ExtraStunSeconds);
+ /** Shared unified knockback duration scaling with push distance (0.15 s .. 0.30 s). */
+ static float ComputeKnockbackDuration(float DistanceCM);
+ /** Cosmetic-only unreliable multicast driving universal body recoil lean & skidding dust / wall-slam FX. */
+ UFUNCTION(NetMulticast,Unreliable)
+ void MulticastKnockbackFeedback(FVector_NetQuantizeNormal PushDir,float DistanceCM,bool bWallSlam);
  void ShowZhimingCritical(FVector ImpactPoint,float Seconds);
  UFUNCTION(NetMulticast,Reliable) void MulticastZhimingCritical(FVector_NetQuantize ImpactPoint,double ServerAt,float Seconds);
  bool IsParryReaction() const { return bParryReaction; }
@@ -120,14 +131,20 @@ private:
  void TickParryPush(float Delta);
  bool MoveParryPush(float Distance);
  FVector ParryPushDirection=FVector::ZeroVector;
- float ParryPushDistance=0.f,ParryPushAge=0.f;
+ float ParryPushDistance=0.f,ParryPushAge=0.f,ParryPushDuration=.16f;
  void TickMeleePush(float Delta);
  void TickForcedLaunch(float Delta);
  float SuspendedLaunchRemaining=0.f;
  uint8 SuspendedMovementMode=0;
  bool MoveMeleePush(float Distance);
  FVector MeleePushDirection=FVector::ZeroVector;
- float MeleePushDistance=0.f,MeleePushAge=0.f;
+ float MeleePushDistance=0.f,MeleePushAge=0.f,MeleePushDuration=.16f;
+ bool AdvanceKnockbackPush(FVector& InOutDir,float& InOutDistance,float& InOutAge,float Duration,float Delta,bool bAllowWallSlam);
+ void StartKnockbackLean(const FVector& PushDir,float Strength);
+ void TickKnockbackLean(float Delta);
+ float KnockbackLeanAge=-1.f,KnockbackLeanDuration=.28f,KnockbackLeanDegrees=0.f;
+ FVector KnockbackLeanAxis=FVector::RightVector;
+ FQuat KnockbackLeanBase=FQuat::Identity,KnockbackLeanLast=FQuat::Identity;
  // Uses world game time; no extra timer or Tick. Physical reactions cannot extend it.
  double ExplicitStunUntil=0.0;
  void RegisterExplicitStun(float Seconds);
@@ -178,4 +195,9 @@ private:
  FDelegateHandle NetworkHitPoseHandle;
  // Client presentation ceiling, keyed by the replicated server deadline.
  double ObservedStunServerEnd=0.;
+ // Server-only Shield Charge (碎甲重震) wall-slam bonus receipt (1.0 s expiry).
+ TWeakObjectPtr<APawn> ShieldChargeWallAttacker;
+ float ShieldChargeWallBonusDamage=0.f;
+ float ShieldChargeWallBonusStun=0.f;
+ double ShieldChargeWallExpiresAt=0.;
 };

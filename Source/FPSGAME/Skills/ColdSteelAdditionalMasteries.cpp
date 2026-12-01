@@ -7,7 +7,7 @@ const FColdSteelSkillDefinition& UColdSteelStatusModel::MasteryDefinition(FName 
 {
     if(Id==TEXT("rifleMastery"))return RifleDefinition();if(Id==TEXT("pistolMastery"))return PistolDefinition();
     static const TMap<FName,FColdSteelSkillDefinition> AdditionalDefinitions=[] {
-        TMap<FName,FColdSteelSkillDefinition> Out;for(FName Key:{FName(TEXT("twoHandedMastery")),FName(TEXT("oneHandedMastery")),FName(TEXT("swordMastery")),FName(TEXT("bluntMastery")),FName(TEXT("machineGunMastery")),FName(TEXT("shotgunMastery")),FName(TEXT("bowMastery")),FName(TEXT("heartPiercingArrow")),FName(TEXT("magicArrowRain")),FName(TEXT("elementalArrow")),FName(TEXT("illuminationArrow")),FName(TEXT("heavyStrike")),FName(TEXT("whirlwind")),FName(TEXT("dashAttack")),FName(TEXT("swordUppercut")),FName(TEXT("leapStrike")),FName(TEXT("chainSlash")),FName(TEXT("shadowStepSlash"))})Out.Add(Key,ColdSteelSkills::LoadDefinition(Key));return Out;}();
+        TMap<FName,FColdSteelSkillDefinition> Out;for(FName Key:{FName(TEXT("twoHandedMastery")),FName(TEXT("oneHandedMastery")),FName(TEXT("swordMastery")),FName(TEXT("bluntMastery")),FName(TEXT("shieldMastery")),FName(TEXT("machineGunMastery")),FName(TEXT("shotgunMastery")),FName(TEXT("bowMastery")),FName(TEXT("heartPiercingArrow")),FName(TEXT("magicArrowRain")),FName(TEXT("elementalArrow")),FName(TEXT("illuminationArrow")),FName(TEXT("heavyStrike")),FName(TEXT("whirlwind")),FName(TEXT("dashAttack")),FName(TEXT("swordUppercut")),FName(TEXT("leapStrike")),FName(TEXT("chainSlash")),FName(TEXT("shadowStepSlash")),FName(TEXT("shieldSlam")),FName(TEXT("shieldCharge"))})Out.Add(Key,ColdSteelSkills::LoadDefinition(Key));return Out;}();
     if(const auto* D=AdditionalDefinitions.Find(Id))return *D;return RifleDefinition();
 }
 FColdSteelSkillProgress UColdSteelStatusModel::MasteryProgress(FName Id)const
@@ -24,6 +24,7 @@ FName UColdSteelStatusModel::WeaponMastery(const FColdSteelItem* Item)const
     if(!Item)return NAME_None;const FString Type=ColdSteelInventory::Text(*Item,TEXT("weaponType"));
     if(Type==TEXT("rifle")||Type==TEXT("sniper"))return TEXT("rifleMastery");if(Type==TEXT("pistol"))return TEXT("pistolMastery");
     if(ColdSteelInventory::IsTwoHandedSword(*Item))return TEXT("swordMastery");
+    if(ColdSteelInventory::IsShield(*Item))return TEXT("shieldMastery");
     if(ColdSteelInventory::IsOneHandedMelee(*Item)&&!ColdSteelInventory::IsWoodenTorch(*Item))return TEXT("oneHandedMastery");
     if(Type==TEXT("blunt")&&ColdSteelInventory::Text(*Item,TEXT("category"))==TEXT("weapon_melee"))return TEXT("bluntMastery");
     if(Type==TEXT("machineGun")||Type==TEXT("machinegun")||Type==TEXT("lmg"))return TEXT("machineGunMastery");

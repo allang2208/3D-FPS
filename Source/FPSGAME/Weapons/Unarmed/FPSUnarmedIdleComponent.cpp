@@ -5,6 +5,7 @@
 #include "../../FPSGAMECharacter.h"
 #include "../../FPSGAMEPlayerController.h"
 #include "../../Skills/FPSQuickCombatComponent.h"
+#include "../Shield/OffhandShieldComponent.h"
 #include "../../Items/FPSPotionUseComponent.h"
 #include "../../Characters/FPSPlayerBodyComponent.h"
 #include "../../Monsters/FPSCombatHealthComponent.h"
@@ -58,11 +59,17 @@ void UFPSUnarmedArmsMeshComponent::CacheIdlePose()
     for(int32 I=0;I<Reference.Num();++I)
     {const int32 Parent=Skeleton.GetParentIndex(I);if(Parent>=0)Reference[I]=Reference[I]*Reference[Parent];}
     ArmBones.Reset();
+    RightArmMask.Init(0,Reference.Num());
     for(const TCHAR* RootName:{TEXT("clavicle_l"),TEXT("clavicle_r")})
     {
         const int32 Root=Skeleton.FindBoneIndex(RootName);
+        const bool bRight=FCString::Strcmp(RootName,TEXT("clavicle_r"))==0;
         if(Root>=0)for(int32 I=0;I<Reference.Num();++I)
-            if(I==Root||Skeleton.BoneIsChildOf(I,Root))ArmBones.Add(I);
+            if(I==Root||Skeleton.BoneIsChildOf(I,Root))
+            {
+                ArmBones.Add(I);
+                if(bRight)RightArmMask[I]=1;
+            }
     }
     for(int32 Key=0;Key<Motion::IdleKeyCount;++Key)
     {
@@ -144,10 +151,21 @@ void UFPSUnarmedArmsMeshComponent::FinalizeBoneTransform()
             }
             const FTransform CameraToMesh=ViewCamera->GetComponentTransform().GetRelativeTransform(GetComponentTransform());
             const FVector EnterOffset=FVector(-2.,0.,-6.)*(1.f-EntryWeight);
+            FVector BashOffset=FVector::ZeroVector,BashPivot=FVector::ZeroVector;
+            FQuat BashTurn=FQuat::Identity;
+            const auto* Shield=UOffhandShieldComponent::Find(GetOwner());
+            const bool bBashClear=Shield&&Shield->GetUnarmedBashClearance(BashOffset,BashTurn,BashPivot);
             for(const int32 I:ArmBones)
             {
-                Pose[I].SetLocation(CameraToMesh.TransformPosition(Pose[I].GetLocation()+EnterOffset));
-                Pose[I].SetRotation((CameraToMesh.GetRotation()*Pose[I].GetRotation()).GetNormalized());
+                FVector Loc=Pose[I].GetLocation()+EnterOffset;
+                FQuat Rot=Pose[I].GetRotation();
+                if(bBashClear&&RightArmMask.IsValidIndex(I)&&RightArmMask[I])
+                {
+                    Loc=BashPivot+BashTurn.RotateVector(Loc-BashPivot)+BashOffset;
+                    Rot=(BashTurn*Rot).GetNormalized();
+                }
+                Pose[I].SetLocation(CameraToMesh.TransformPosition(Loc));
+                Pose[I].SetRotation((CameraToMesh.GetRotation()*Rot).GetNormalized());
             }
         }
     }
@@ -199,7 +217,7 @@ void UFPSUnarmedIdleComponent::RefreshEquipment()
         // An off-hand kukri / hatchet with the main hand empty acts alone in the left hand (UKukriWeaponComponent,
         // ActiveKukriWeapon, 2026-11-04): no bare fists over it.
         bHandsEmpty=!OffhandPistol&&!Model->Equipped(State.ActiveWeaponSlot)&&!Left&&!Model->ActiveProductionTool();
-        bBookOffhandOnly=!Model->Equipped(State.ActiveWeaponSlot)&&Left&&Left->Definition==TEXT("ue_alchemy_spellbook")&&!Model->ActiveProductionTool();
+        bBookOffhandOnly=!Model->Equipped(State.ActiveWeaponSlot)&&Left&&(Left->Definition==TEXT("ue_alchemy_spellbook")||ColdSteelInventory::IsShield(*Left))&&!Model->ActiveProductionTool();
         bEquipmentResolved=true;
     }
     if(!IsEquipped()||WasBook!=bBookOffhandOnly)CancelAttack();

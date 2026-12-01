@@ -64,6 +64,7 @@ bool IsTransition(const FFPSBodyState& A,const FFPSBodyState& B)
         ||A.RightHand.bEquipping!=B.RightHand.bEquipping||A.LeftHand.bEquipping!=B.LeftHand.bEquipping
         ||A.AzureFlags!=B.AzureFlags||A.bBeiweiMartial!=B.bBeiweiMartial||A.bChixiaoHeavyTrail!=B.bChixiaoHeavyTrail
         ||A.bZhufengWhirlwindTrail!=B.bZhufengWhirlwindTrail
+        ||A.ShieldPose!=B.ShieldPose
         ||A.Contacts.FloatingBook!=B.Contacts.FloatingBook
         ||(A.bHasActionProgress&&A.Action!=EFPSBodyAction::Guard&&A.ActionProgress+.08f<B.ActionProgress)
         ||(A.Motion!=EFPSBodyMotion::Ground&&A.MotionProgress+.08f<B.MotionProgress)
@@ -126,7 +127,7 @@ void UFPSPlayerBodyComponent::SendBodyPresentation(float Delta)
         else ServerBodySnapshot(DisplayState,SentPresentationSequence);
         // A short wrist throw or bolt cycle can fit between the former 80 ms
         // samples. Active poses use 25 Hz; idle presentation retains 12.5 Hz.
-        const bool Active=Continuous||DisplayState.Action!=EFPSBodyAction::None||DisplayState.Contacts.Wrists!=0||DisplayState.OffhandReloadPhase!=0
+        const bool Active=Continuous||DisplayState.Action!=EFPSBodyAction::None||DisplayState.ShieldPose!=0||DisplayState.Contacts.Wrists!=0||DisplayState.OffhandReloadPhase!=0
             ||DisplayState.RightHand.bReloading||DisplayState.LeftHand.bReloading
             ||DisplayState.RightHand.bEquipping||DisplayState.LeftHand.bEquipping
             ||DisplayState.Family==TEXT("Bow")||Now-DisplayState.LastShotAt<.15f;
@@ -207,6 +208,8 @@ void UFPSPlayerBodyComponent::AcceptBodyPresentation(const FFPSBodyState& Incomi
     Next.WhirlwindTurns=FMath::IsFinite(Next.WhirlwindTurns)?FMath::Clamp(Next.WhirlwindTurns,-8.f,8.f):-2.f;
     Next.ZhufengForwardSpeed=FMath::IsFinite(Next.ZhufengForwardSpeed)?FMath::Clamp(Next.ZhufengForwardSpeed,0.f,1200.f):0.f;
     Next.ZhufengForwardYaw=FMath::IsFinite(Next.ZhufengForwardYaw)?FRotator::NormalizeAxis(Next.ZhufengForwardYaw):0.f;
+    Next.ShieldPose=FMath::Min<uint8>(Next.ShieldPose,8);
+    Next.ShieldPoseProgress=Unit(Next.ShieldPoseProgress);
     Next.AzureSourceLength=FMath::IsFinite(Next.AzureSourceLength)?FMath::Clamp(Next.AzureSourceLength,0.f,10.f):0.f;
     Next.AzureEntryTime=FMath::IsFinite(Next.AzureEntryTime)?FMath::Clamp(Next.AzureEntryTime,0.f,Next.AzureSourceLength):0.f;
     Next.AzureChargeStartedAt=FMath::IsFinite(Next.AzureChargeStartedAt)?FMath::Clamp(Next.AzureChargeStartedAt,Now-30.f,Now):Now;

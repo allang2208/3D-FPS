@@ -97,6 +97,9 @@ inline FName Clip(const FFPSBodyState& S)
         if(S.ActionVariant==TEXT("SprintAttack"))return TEXT("Kukri.FullBody.Dash");
         return TEXT("Kukri.FullBody.Heavy");
     case EFPSBodyAction::Pommel:return TEXT("Kukri.FullBody.Pommel");
+    case EFPSBodyAction::Guard:return TEXT("Melee.FullBody.Guard");
+    case EFPSBodyAction::GuardHit:return TEXT("Melee.FullBody.GuardHit");
+    case EFPSBodyAction::GuardBreak:return TEXT("Melee.FullBody.GuardBreak");
     case EFPSBodyAction::Whirlwind:
         if(S.ActionVariant==TEXT("DualWhirlwind"))
             return S.ActionProgress<S.ContactFraction?TEXT("Kukri.FullBody.Dual.Whirlwind.Start"):
@@ -149,6 +152,7 @@ inline uint8 PreserveHands(const FFPSBodyState& S,bool bOffhandKukriEquipment)
     // The dual whirlwind owns both weapon arms. The generic offhand-preserve
     // mask would otherwise discard the authored left-arm extension.
     if(S.Family==TEXT("Kukri")&&S.Action==EFPSBodyAction::Whirlwind&&S.ActionVariant==TEXT("DualWhirlwind"))return 0;
+    if(S.Family==TEXT("Kukri")&&(S.Action==EFPSBodyAction::Guard||S.Action==EFPSBodyAction::GuardHit||S.Action==EFPSBodyAction::GuardBreak)&&bOffhandKukriEquipment)return 0;
     const bool IndependentLeft=S.bOffhandPistol||S.Action==EFPSBodyAction::Cast||
         S.Action==EFPSBodyAction::DoorPush||(S.Action==EFPSBodyAction::Consume&&(S.ConsumeHands&2));
     // Dual whirlwind endpoints match the authored carry. Keep that left arm

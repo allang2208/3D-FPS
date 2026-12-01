@@ -31,6 +31,7 @@
 #include "../Weapons/RuneSwordThrustRhythm.h"
 #include "../Weapons/RuneSwordCombatTuning.h"
 #include "../Weapons/RuneSwordGuardTuning.h"
+#include "../Weapons/ShieldStats.h"
 #include "../Weapons/AzureDragonReach.h"
 #include "../Production/ProductionToolStats.h"
 #include "../Production/ProductionToolEnhance.h"
@@ -43,6 +44,7 @@
 #include "UObject/UnrealType.h"
 
 #include "ColdSteelTooltipFormatPrivate.h"
+#include "ColdSteelOneHandedGuardTooltip.h"
 using namespace ColdSteelTooltipPrivate;
 namespace DF = ColdSteelDetail::Fields;
 
@@ -60,7 +62,7 @@ void Section(FColdSteelTooltipCard& C,const FString& Label,FName Id=NAME_None){a
 // 附魔说明用整行宽行：标签折进内容前缘（标签：内容），文字从最左开始，尽量一行读完。
 // 分类与槽位的英文键必须在目录值域内全部有中文名；新增 category／equipSlot
 // 先在这里补映射，否则浮窗会把内部标识原样显示（浮窗标准第二节）。
-FString Category(const FString& K){static const TMap<FString,FString> M={{TEXT("weapon_ranged"),TEXT("远程武器")},{TEXT("weapon_bow"),TEXT("远程武器")},{TEXT("weapon_melee"),TEXT("近战武器")},{TEXT("weapon_magic"),TEXT("魔法武器")},{TEXT("magic_book"),TEXT("魔法书")},{TEXT("weapon"),TEXT("武器")},{TEXT("tool"),TEXT("生产工具")},{TEXT("armor"),TEXT("防具")},{TEXT("equipment"),TEXT("装备")},{TEXT("accessory"),TEXT("饰品")},{TEXT("consumable"),TEXT("消耗品")},{TEXT("material"),TEXT("材料")},{TEXT("ammo"),TEXT("弹药")},{TEXT("enhancement"),TEXT("强化道具")},{TEXT("tribute"),TEXT("贡品")},{TEXT("currency"),TEXT("货币")},{TEXT("gold"),TEXT("灵魂")}};const auto* V=M.Find(K);return V?*V:K;}
+FString Category(const FString& K){static const TMap<FString,FString> M={{TEXT("weapon_ranged"),TEXT("远程武器")},{TEXT("weapon_bow"),TEXT("远程武器")},{TEXT("weapon_melee"),TEXT("近战武器")},{TEXT("weapon_magic"),TEXT("魔法武器")},{TEXT("weapon_shield"),TEXT("盾牌")},{TEXT("magic_book"),TEXT("魔法书")},{TEXT("weapon"),TEXT("武器")},{TEXT("tool"),TEXT("生产工具")},{TEXT("armor"),TEXT("防具")},{TEXT("equipment"),TEXT("装备")},{TEXT("accessory"),TEXT("饰品")},{TEXT("consumable"),TEXT("消耗品")},{TEXT("material"),TEXT("材料")},{TEXT("ammo"),TEXT("弹药")},{TEXT("enhancement"),TEXT("强化道具")},{TEXT("tribute"),TEXT("贡品")},{TEXT("currency"),TEXT("货币")},{TEXT("gold"),TEXT("灵魂")}};const auto* V=M.Find(K);return V?*V:K;}
 FString EquipSlotLabel(const FString& K){static const TMap<FString,FString> M={{TEXT("weapon"),TEXT("武器槽")},{TEXT("offhand"),TEXT("副手槽")},{TEXT("armor"),TEXT("防具槽")},{TEXT("helmet"),TEXT("头部槽")},{TEXT("gloves"),TEXT("手套槽")},{TEXT("pants"),TEXT("裤子槽")},{TEXT("boots"),TEXT("鞋靴槽")},{TEXT("backpack"),TEXT("背包装备槽")}};const auto* V=M.Find(K);return V?*V:K;}
 void Delta(FColdSteelTooltipCard& C,const FString& Label,double V,const TCHAR* Unit,bool Lower=false)
 {
@@ -108,6 +110,7 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
     O=CombatItemFormula::Read(I);if(!O)return Out;
     Out.Name=String(O,TEXT("name"),I.Definition);Out.Type=String(O,TEXT("type"),Category(String(O,TEXT("category"))));
     if(ColdSteelInventory::IsBow(I))Out.Type=String(O,TEXT("weaponTypeTag"),TEXT("弓"));
+    else if(ColdSteelInventory::IsShield(I))Out.Type=String(O,TEXT("weaponTypeTag"),TEXT("盾牌"));
     else if(ColdSteelInventory::IsOneHandedMelee(I))Out.Type=String(O,TEXT("weaponTypeTag"),TEXT("单手近战"));
     Out.bEquipment=ColdSteelItemRarity::IsEquipment(*O);
     Out.Rarity=Out.bEquipment?FString():String(O,TEXT("rarity"),TEXT("common"));Out.Level=Number(O,TEXT("level"));Out.Icon=ColdSteelInventory::Text(I,TEXT("ue_icon"));Out.Description=String(O,TEXT("desc"));
@@ -431,7 +434,8 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
     }
     Section(Main,TEXT("物品信息"),TEXT("section:item_info"));Row(Main,DF::ItemType,Category(String(O,TEXT("category"))));
     const FString WeaponType=String(O,TEXT("weaponTypeTag"),String(O,TEXT("weaponType")));
-    Row(Main,DF::WeaponType,WeaponType==TEXT("spellbook")?TEXT("魔法书"):WeaponType);Row(Main,DF::EquipSlot,EquipSlotLabel(String(O,TEXT("equipSlot"))));
+    const FString WeaponTypeLabel=WeaponType==TEXT("spellbook")?TEXT("魔法书"):WeaponType==TEXT("shield")?TEXT("盾牌"):WeaponType;
+    Row(Main,DF::WeaponType,WeaponTypeLabel);Row(Main,DF::EquipSlot,EquipSlotLabel(String(O,TEXT("equipSlot"))));
     const J Defense=Object(O,TEXT("defense"));
     const bool HammerMotion=PojunGrip::UsesHammerMotion(I);
     if(!HammerMotion&&ColdSteelInventory::IsTwoHandedSword(I)){
@@ -553,6 +557,7 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
         Row(Main,DF::AttackDistance,N(Melee.BaseReach/100)+DF::AttackDistance.Unit);
         Row(Main,ColdSteelWeaponText::StaminaCost,N(Melee.AttackStamina));
         Row(Main,TEXT("命中类型"),TEXT("斩击"));
+        ColdSteelOneHandedGuardTooltip::Append(Main,I,Model,Melee);
         Row(Main,TEXT("握持"),TEXT("单手 · 可另持副手"));
     }else if(ColdSteelInventory::IsEquippedProductionTool(I)){
         const bool bPickaxe=I.Definition==TEXT("tool_pickaxe");
@@ -627,6 +632,41 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
             Row(Main,DF::AmmoAdjustedDamage,N(BowDamage.Total()*Model->AmmoDamageMultiplier(I)));
         }
         Note(Main,TEXT("握持"),TEXT("双手 · 占用副手槽"));
+    }else if(ColdSteelInventory::IsShield(I)){
+        const FShieldStats Shield=ColdSteelShield::Evaluate(I,Model);
+        Section(Main,TEXT("盾牌防御与强化"));
+        Row(Main,DF::Defense,N(Shield.PhysicalDefense));
+        Row(Main,TEXT("基础物理防御"),N(Shield.BasePhysicalDefense));
+        if(Shield.MagicDefense>0.||Shield.BaseMagicDefense>0.)
+        {
+            Row(Main,DF::MagicDefense,N(Shield.MagicDefense));
+            Row(Main,TEXT("基础魔法防御"),N(Shield.BaseMagicDefense));
+        }
+        Row(Main,DF::EnhancementLimit,TEXT("+")+FString::FromInt(Shield.MaxEnhanceLevel));
+        {
+            auto& R=Main.Rows.AddDefaulted_GetRef();
+            R.FieldId=FName(DF::PhysicalDefenseFormula.Id);R.Label=DF::PhysicalDefenseFormula.Label;
+            R.Value=ColdSteelShield::FormatPhysicalFormula(Shield);R.bStacked=true;
+        }
+        if(Shield.BaseMagicDefense>0.||Shield.MagicPerEnhance>0.||Shield.MagicEnhanceCurve>0.)
+        {
+            auto& R=Main.Rows.AddDefaulted_GetRef();
+            R.FieldId=FName(DF::MagicDefenseFormula.Id);R.Label=DF::MagicDefenseFormula.Label;
+            R.Value=ColdSteelShield::FormatMagicFormula(Shield);R.bStacked=true;
+        }
+        const int32 ShieldPreviewStart=Main.Rows.Num();
+        Section(Main,TEXT("持盾防御特性"));
+        Delta(Main,DF::ShieldGuardStamina.Label,Shield.GuardStaminaDeltaRatio()*100.,DF::ShieldGuardStamina.Unit,true);
+        Main.Rows.Last().FieldId=FName(DF::ShieldGuardStamina.Id);
+        Delta(Main,DF::ShieldParryWindow.Label,Shield.ParryWindowDeltaRatio()*100.,DF::ShieldParryWindow.Unit,false);
+        Main.Rows.Last().FieldId=FName(DF::ShieldParryWindow.Id);
+        const double ShieldStamina=RuneSwordGuardTuning::BlockStamina*Shield.GuardStaminaMultiplier*(Model?Model->ActionStaminaMultiplier():1.);
+        const double ShieldParry=RuneSwordGuardTuning::ParrySeconds*Shield.ParryWindowMultiplier;
+        Row(Main,DF::BlockReduction,N((1.-RuneSwordGuardTuning::DamageTakenRatio)*100.)+DF::BlockReduction.Unit);
+        Row(Main,DF::BlockStaminaCost,N(ShieldStamina));
+        Row(Main,TEXT("弹反判定时间"),ColdSteelOneHandedGuardTooltip::FormatSeconds(ShieldParry)+TEXT(" s"));
+        Note(Main,TEXT("握持"),TEXT("仅限副手槽 · 当前武器组激活时生效；主手装备双手武器时不可并用"));
+        for(int32 Index=ShieldPreviewStart;Index<Main.Rows.Num();++Index)Main.Rows[Index].bPreview=true;
     }else if(I.Definition==TEXT("ue_alchemy_spellbook")){
         Section(Main,TEXT("魔攻与强化"));AppendColdSteelTooltipMagicFormula(I,Model,Main);
         if(const auto* Enhancement=Model?Model->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>():nullptr)
@@ -733,7 +773,7 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
             if(Compartment>0)Row(Main,TEXT("独立夹层"),FString::Printf(TEXT("%d×%d · 共 %d 格"),Cols,Rows,Cols*Rows));
         }
     }
-    if(Defense){Section(Main,TEXT("防御参数"));const double Base=Number(Defense,TEXT("base")),Per=Number(Defense,TEXT("perEnhance"));const auto* E=Model?Model->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>():nullptr;Row(Main,DF::Defense,N(E?E->Defense(I):Base+Enhance*Per));Row(Main,TEXT("防御基础"),N(Base));Row(Main,DF::DefenseGrowth,N(Per));
+    if(Defense&&!ColdSteelInventory::IsShield(I)){Section(Main,TEXT("防御参数"));const double Base=Number(Defense,TEXT("base")),Per=Number(Defense,TEXT("perEnhance"));const auto* E=Model?Model->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>():nullptr;Row(Main,DF::Defense,N(E?E->Defense(I):Base+Enhance*Per));Row(Main,TEXT("防御基础"),N(Base));Row(Main,DF::DefenseGrowth,N(Per));
         // 魔法防御：只有声明了 magicBase / magicPerEnhance 的装备才出这两行（法师套）。
         const double MagicBase=Number(Defense,TEXT("magicBase")),MagicPer=Number(Defense,TEXT("magicPerEnhance"));
         if(MagicBase>0.||MagicPer>0.){Row(Main,DF::MagicDefense,N(E?E->MagicDefense(I):MagicBase+Enhance*MagicPer));Row(Main,TEXT("魔法防御基础"),N(MagicBase));Row(Main,DF::MagicDefenseGrowth,N(MagicPer));}

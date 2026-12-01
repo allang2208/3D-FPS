@@ -1,0 +1,86 @@
+{
+  "cloth_bundle": [
+    {
+      "id": "530618",
+      "author": "Lukeo135",
+      "title": "Backpack Shake by Lukeo135",
+      "url": "https://freesound.org/people/Lukeo135/sounds/530618/",
+      "license": "CC0 1.0",
+      "dur": 1.17,
+      "sha256": "9745aa26130c6ce23fe8226d6079e0b0260fbd6d9b162b02e5d4c511df3de35f",
+      "wav": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR6_FinalFill\\CC0_Scout\\01_ClothBundle\\Wav48k\\fs_530618_Lukeo135.wav"
+    },
+    {
+      "id": "428337",
+      "author": "zembacraftworks",
+      "title": "Canvas Dropcloth Snap 1 by zembacraftworks",
+      "url": "https://freesound.org/people/zembacraftworks/sounds/428337/",
+      "license": "CC0 1.0",
+      "dur": 0.84,
+      "sha256": "903c1e70b51eb2e67d8ab37ddd8adf9092923574e106f0ccffd00b71e93b14c0",
+      "wav": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR6_FinalFill\\CC0_Scout\\01_ClothBundle\\Wav48k\\fs_428337_zembacraftworks.wav"
+    },
+    {
+      "id": "428336",
+      "author": "zembacraftworks",
+      "title": "Canvas Dropcloth Snap 2 by zembacraftworks",
+      "url": "https://freesound.org/people/zembacraftworks/sounds/428336/",
+      "license": "CC0 1.0",
+      "dur": 0.64,
+      "sha256": "69ea80942b0bd2518c52c2d47dbb6fb4d05c0b15cb296c91e3da49745af8b8ee",
+      "wav": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR6_FinalFill\\CC0_Scout\\01_ClothBundle\\Wav48k\\fs_428336_zembacraftworks.wav"
+    },
+    {
+      "id": "493495",
+      "author": "Joao_Janz",
+      "title": "Clothes Shaking Movement 6_19 by Joao_Janz",
+      "url": "https://freesound.org/people/Joao_Janz/sounds/493495/",
+      "license": "CC0 1.0",
+      "dur": 0.49,
+      "sha256": "12e4457cea64539b1d3b7d8c5a496099966c5c52131962ecb792c587f2f63650",
+      "wav": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR6_FinalFill\\CC0_Scout\\01_ClothBundle\\Wav48k\\fs_493495_Joao_Janz.wav"
+    }
+  ],
+  "whoosh_low": [
+    {
+      "id": "475135",
+      "author": "bolkmar",
+      "title": "FX - Swoosh - Low Pitch by bolkmar",
+      "url": "https://freesound.org/people/bolkmar/sounds/475135/",
+      "license": "CC0 1.0",
+      "dur": 1.11,
+      "sha256": "f618f47f61005225e6442e2b0e385fd0b3950b307fd932fee4497bb663885278",
+      "wav": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR6_FinalFill\\CC0_Scout\\02_WhooshLow\\Wav48k\\fs_475135_bolkmar.wav"
+    },
+    {
+      "id": "485279",
+      "author": "Joao_Janz",
+      "title": "Wooden Stick Swing 1_4 by Joao_Janz",
+      "url": "https://freesound.org/people/Joao_Janz/sounds/485279/",
+      "license": "CC0 1.0",
+      "dur": 0.56,
+      "sha256": "fb23762a33f158488408aeba269daf6e3285da2f6cd1f2e63bff476a0332a76f",
+      "wav": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR6_FinalFill\\CC0_Scout\\02_WhooshLow\\Wav48k\\fs_485279_Joao_Janz.wav"
+    },
+    {
+      "id": "221083",
+      "author": "alexthegr81",
+      "title": "Alexthegr81_Punchy Snare_Evolution_2.wav by alexthegr81",
+      "url": "https://freesound.org/people/alexthegr81/sounds/221083/",
+      "license": "CC0 1.0",
+      "dur": 0.81,
+      "sha256": "df840e62410b579be7a79ac73c441e8dca812e6f0bbe9e0e2cc654f450146750",
+      "wav": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR6_FinalFill\\CC0_Scout\\02_WhooshLow\\Wav48k\\fs_221083_alexthegr81.wav"
+    },
+    {
+      "id": "855720",
+      "author": "Sadiquecat",
+      "title": "Whoosh - Long Bamboo stick - Slow low - OS ST by Sadiquecat",
+      "url": "https://freesound.org/people/Sadiquecat/sounds/855720/",
+      "license": "CC0 1.0",
+      "dur": 0.46,
+      "sha256": "21ade07540adc62b246b07c70a6d7b4abe5ece44d01221ef4c3df1e0e0052f53",
+      "wav": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR6_FinalFill\\CC0_Scout\\02_WhooshLow\\Wav48k\\fs_855720_Sadiquecat.wav"
+    }
+  ]
+}

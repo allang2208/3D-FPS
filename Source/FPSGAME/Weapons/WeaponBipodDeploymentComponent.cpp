@@ -151,13 +151,48 @@ void UWeaponBipodDeploymentComponent::ApplyHandPose(UFPSGunplayAnimInstance& Ani
         &&Animation.GripProfile->Find(Profile->Clips[Index].Base))
         Animation.ActionGripProfile=Animation.GripProfile;
     Animation.bGripAction=false;Animation.bGripActionAim=false;
+    Animation.M24BipodBoltStabilizeAlpha=0.f;Animation.M24BipodBoltTime=0.f;Animation.BipodStabilizeMode=0;
+}
+
+bool UWeaponBipodDeploymentComponent::KeepsMountDuringReload() const
+{
+    const auto* C=Character.Get();
+    return C&&C->IsLocallyControlled()&&bRequested&&C->IsReloading()&&C->bAimHeld;
+}
+
+float UWeaponBipodDeploymentComponent::MountedReloadWeight() const
+{
+    const auto* C=Character.Get();
+    return C&&C->IsReloading()&&(bRequested||Blend>UE_SMALL_NUMBER)?PlacementBlend():0.f;
+}
+
+float UWeaponBipodDeploymentComponent::MountedReloadFramingWeight() const
+{
+    const float Mount=MountedReloadWeight();
+    const auto* C=Character.Get();
+    if(Mount<=UE_SMALL_NUMBER||!C||C->WeaponStateDuration<=UE_SMALL_NUMBER)return 0.f;
+    const float ActiveElapsed=FMath::Max(0.f,C->WeaponStateElapsed-C->ReloadResumeElapsed);
+    const float ActiveDuration=FMath::Max(.05f,C->WeaponStateDuration-C->ReloadResumeElapsed);
+    const float In=FMath::SmoothStep(0.f,FMath::Min(.22f,ActiveDuration*.35f),ActiveElapsed);
+    // When RMB stays held, smoothly glide eye relief back onto the sights during the final hand return.
+    const float OutWindow=FMath::Min(.32f,ActiveDuration*.35f);
+    const float Out=C->bAimHeld?FMath::SmoothStep(0.f,OutWindow,FMath::Max(0.f,C->WeaponStateDuration-C->WeaponStateElapsed)):1.f;
+    return Mount*FMath::Min(In,Out);
 }
 
 bool UWeaponBipodDeploymentComponent::DeferReload()
 {
-    auto* C=Character.Get();if(!HasHandDeployment()||!C||(!bRequested&&Blend<=UE_SMALL_NUMBER))return false;
-    // The left hand finishes folding before it becomes the magazine hand.
-    C->bAimHeld=false;C->SetAimingState(false);Release();
+    auto* C=Character.Get();if(!C||(!bRequested&&Blend<=UE_SMALL_NUMBER))return false;
+    // Already deployed: stay mounted on the bipod and start the reload directly in place.
+    if(bRequested&&Blend>=.999f)return false;
+    if(!HasHandDeployment())return false;
+    // Unfolding hand-deployed bipod (M24/M249): finish unfolding without cancelling, then start mounted reload.
+    if(bRequested)
+    {
+        PendingReloadWeapon=C->ActiveInventoryWeapon;bPendingReaim=false;
+        return true;
+    }
+    // Already folding after aim release: finish folding the leg before the left hand reaches for the magazine.
     PendingReloadWeapon=C->ActiveInventoryWeapon;bPendingReaim=false;
     return true;
 }
@@ -180,7 +215,7 @@ void UWeaponBipodDeploymentComponent::FireDeployCue(bool bSeat)
     }
     // 复用 PKM 换弹处理弹链的两段录音：抬带（起手）与坐带咔哒（落位）。
     const FString Path=PKMLowpolyWeaponAssets::ReloadSoundPath(bSeat?TEXT("BeltSeat"):TEXT("BeltLift"));
-    auto* Sound=LoadObject<USoundBase>(nullptr,*Path);
+    auto* Sound=C->GetCachedMechanicalSound(Path);
     if(!Sound){UE_LOG(LogTemp,Warning,TEXT("PKM bipod %s cue missing: %s"),bSeat?TEXT("seat"):TEXT("lift"),*Path);return;}
     const FVector At=C->FirstPersonCamera?C->FirstPersonCamera->GetComponentLocation():C->GetActorLocation()+FVector(0,0,90);
     UGameplayStatics::PlaySoundAtLocation(this,Sound,At,bSeat?1.28f:.75f,FMath::FRandRange(.96f,1.05f));
@@ -217,7 +252,7 @@ bool UWeaponBipodDeploymentComponent::Eligible(bool bContinuing) const
     if(!PC || (bContinuing?AFPSGAMEPlayerController::BlocksActionContinuation(PC):AFPSGAMEPlayerController::BlocksOngoingActions(PC)))return false;
     if(const auto* Push=C->FindComponentByClass<UFPSDoorPushComponent>();Push&&Push->IsActive())return false;
     if(!EquippedBipod() || !C->GetCharacterMovement()->IsMovingOnGround() || C->GetVelocity().SizeSquared()>100.f)return false;
-    if(C->GetWeaponState()!=EAKMWeaponState::Idle || C->IsChoosingAmmo() || C->bSprintHeld || C->IsSprinting()
+    if((C->GetWeaponState()!=EAKMWeaponState::Idle && !(bContinuing&&C->IsReloading())) || C->IsAmmoWheelOpen() || C->bSprintHeld || C->IsSprinting()
         || C->IsSliding() || C->IsDodging() || C->IsTraversing() || C->IsCastBlockingLeftHandAction()
         || C->bGunsmithInspection)return false;
     // Actual velocity above determines whether the player is stationary. Holding
@@ -488,6 +523,7 @@ void UWeaponBipodDeploymentComponent::ClampAim()
 bool UWeaponBipodDeploymentComponent::TryDeployFromADS()
 {
     auto* C=Character.Get();auto* Part=EquippedBipod();
+    if(bRequested && C && C->bIsAiming && Part && Eligible(true))return true;
     if(!Eligible() || !C || !C->bIsAiming || C->bFireHeld || !Part)return false;
     if(HasHandDeployment()&&!C->WeaponGripProfiles.Contains(TEXT("bipod")))return false;
     if(IsM24()&&C->IsRevolverFireActionPlaying())return false;
@@ -557,7 +593,7 @@ void UWeaponBipodDeploymentComponent::Advance(float DeltaSeconds)
     if(!C->bAimHeld)bPendingReaim=false;
     const bool Probe=bRequested && Now>=NextSupportProbe;
     if(Probe)NextSupportProbe=Now+BipodSupportInterval;
-    if(bRequested && (!Allowed || !C->bIsAiming || Bipod.Get()!=EquippedBipod()
+    if(bRequested && (!Allowed || (!C->bIsAiming && !KeepsMountDuringReload()) || Bipod.Get()!=EquippedBipod()
         || FVector::DistSquared(C->GetActorLocation(),PawnAnchor)>4. || !SupportStillValid(Probe)))Release();
     // 锁定兜底：击退等外力给到的速度每帧掐掉，角色钉在架设点（>2cm 位移仍走解除）。
     if(bRequested){if(auto* M=C->GetCharacterMovement();!M->Velocity.IsNearlyZero())M->StopMovementImmediately();}
@@ -577,6 +613,11 @@ void UWeaponBipodDeploymentComponent::Advance(float DeltaSeconds)
     if(bRequested)ClampAim();
     // 完全落位的瞬间：坐弹链咔哒 + 起枪身衰减抖（表现"架在固体上"的沉降）。
     if(bRequested&&!bSeatFired&&Blend>=.999f){bSeatFired=true;SettleClock=0.f;if(!HasHandDeployment())FireDeployCue(true);}
+    if(bRequested&&Blend>=.999f&&!PendingReloadWeapon.IsEmpty()&&PendingReloadWeapon==C->ActiveInventoryWeapon)
+    {
+        PendingReloadWeapon.Reset();
+        C->ReloadPressed();
+    }
     if(SettleClock>=0.f){SettleClock+=DeltaSeconds;if(SettleClock>.9f)SettleClock=-1.f;}
     if(!bRequested && Blend<=UE_SMALL_NUMBER)
     {
@@ -617,7 +658,7 @@ void UWeaponBipodDeploymentComponent::ApplyPresentation(bool bAfterPose)
     if(Blend<=UE_SMALL_NUMBER && !bRequested)return;
     if(!C || !Part || Part!=EquippedBipod()){Release(true);return;}
     if(Blend<=UE_SMALL_NUMBER)return;
-    if(bRequested && (!C->bIsAiming || !Eligible(true)))Release();
+    if(bRequested && ((!C->bIsAiming && !KeepsMountDuringReload()) || !Eligible(true)))Release();
     const FVector Full=(Support.Anchor-Part->GetHingeWorld())*FMath::SmoothStep(0.f,1.f,PlacementBlend());
     const FVector Eye=C->FirstPersonCamera->GetComponentLocation();
     // 窗口内的视角旋转会带动枪体姿态：净空扫掠失败不是支撑失效，不能解除架枪
@@ -683,7 +724,8 @@ EWeaponBipodDeploymentState UWeaponBipodDeploymentComponent::GetDeploymentState(
 FString UWeaponBipodDeploymentComponent::GetHint() const
 {
     if(!EquippedBipod())return FString();
-    if(bRequested)return IsDeployed()?TEXT("脚架已部署 · 取消瞄准解除")
+    if(bRequested)return KeepsMountDuringReload()?TEXT("脚架已部署 · 换弹中 · 取消瞄准解除")
+        :IsDeployed()?TEXT("脚架已部署 · 取消瞄准解除")
         :TEXT("脚架部署中 · 取消瞄准解除");
     if(Blend>UE_SMALL_NUMBER)return TEXT("正在解除架设");
     if(bCandidate)

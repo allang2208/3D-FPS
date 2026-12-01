@@ -88,6 +88,41 @@ public:
     void AddThunderJudgmentWard(float Reduction,float Seconds);
     float ThunderJudgmentWardRemaining() const;
     float ThunderJudgmentWardDamageMultiplier() const;
+    /** 铁壁余势（盾牌冲撞·铁壁余势）：冲撞收招后获护体钢壁减伤与轻度抗打断。 */
+    void AddShieldChargeWard(float Reduction,float Seconds);
+    float ShieldChargeWardRemaining() const;
+    float ShieldChargeWardDamageMultiplier() const;
+    bool HasShieldChargePoise() const { return ShieldChargeWardRemaining()>0.f; }
+    /** 破阵乘胜（盾牌冲撞·战阵连击）：撞敌后 4s 内攻速提升，下一次盾牌猛击免体增伤破韧，或强化下一次单手近战重击。 */
+    void AddShieldChargeMomentum(float Seconds,float DamageBonus,float ToughnessBonus,float AttackSpeedBonus);
+    float ShieldChargeMomentumRemaining() const;
+    bool HasShieldChargeMomentum() const { return ShieldChargeMomentumRemaining()>0.f; }
+    float ShieldChargeMomentumDamageBonus() const { return HasShieldChargeMomentum()?ShieldChargeMomentumDamage:0.f; }
+    float ShieldChargeMomentumToughnessBonus() const { return HasShieldChargeMomentum()?ShieldChargeMomentumToughness:0.f; }
+    float ShieldChargeMomentumAttackSpeed() const { return HasShieldChargeMomentum()?1.f+ShieldChargeMomentumAttackSpeedBonus:1.f; }
+    bool ConsumeShieldChargeMomentum(uint32 AttackSerial=0,float* OutDamageBonus=nullptr,float* OutToughnessBonus=nullptr);
+    /** 磐石钢护（盾牌猛击·磐石护盾）：吸收承伤的临时钢盾。 */
+    void AddShieldSlamAegis(float AddAmount,float MaxCapAmount,float Seconds);
+    float ShieldSlamAegisRemaining() const;
+    float ShieldSlamAegisAmount() const { return ShieldSlamAegisRemaining()>0.f?ShieldSlamAegisShield:0.f; }
+    float AbsorbShieldSlamAegis(float IncomingDamage);
+    /** 格挡反扫（盾牌猛击·招架瞬扫）：完美招架后 4s 下一次盾牌猛击免体增伤破韧。 */
+    void AddShieldSlamParryCounter(float Seconds,float DamageBonus,float ToughnessBonus);
+    float ShieldSlamParryCounterRemaining() const;
+    bool HasShieldSlamParryCounter() const { return ShieldSlamParryCounterRemaining()>0.f; }
+    float ShieldSlamParryCounterDamageBonus() const { return HasShieldSlamParryCounter()?ShieldSlamParryCounterDamage:0.f; }
+    float ShieldSlamParryCounterToughnessBonus() const { return HasShieldSlamParryCounter()?ShieldSlamParryCounterToughness:0.f; }
+    bool ConsumeShieldSlamParryCounter();
+    /** 横扫疾行（盾牌猛击·横扫回涌）：命中 >=3 敌后 4s 移速提升。 */
+    void AddShieldSlamSwiftStride(float Seconds,float MoveSpeedBonus);
+    float ShieldSlamSwiftStrideRemaining() const;
+    float ShieldSlamSwiftStrideMultiplier() const { return ShieldSlamSwiftStrideRemaining()>0.f?1.f+ShieldSlamSwiftSpeedBonus:1.f; }
+    /** 铁壁反杀（盾牌猛击·核心 B）：5s 持盾格挡省体 -40%、招架窗口 +25%、完美招架自动反击波。 */
+    void AddShieldSlamBastion(float Seconds,float GuardStaminaReduction,float ParryWindowBonus);
+    float ShieldSlamBastionRemaining() const;
+    bool HasShieldSlamBastion() const { return ShieldSlamBastionRemaining()>0.f; }
+    float ShieldSlamBastionStaminaMultiplier() const { return HasShieldSlamBastion()?FMath::Clamp(1.f-ShieldSlamBastionGuardStamReduction,.2f,1.f):1.f; }
+    float ShieldSlamBastionParryMultiplier() const { return HasShieldSlamBastion()?1.f+ShieldSlamBastionParryBonus:1.f; }
     /** 神雷共鸣（天罚神雷 × 疾雷锤座）：8s 疾雷蓄力提速、免蓝耗、落雷扩域。 */
     void AddThunderJudgmentResonance(float Seconds,float ChargeSpeedBonus=.5f,float CallRadiusCM=450.f);
     float ThunderJudgmentResonanceRemaining() const;
@@ -250,6 +285,26 @@ private:
     double FrostBastionEndsAt=0.;
     float ThunderJudgmentWardReduction=0.f;
     double ThunderJudgmentWardEndsAt=0.;
+    float ShieldChargeWardReduction=0.f;
+    double ShieldChargeWardEndsAt=0.;
+    double ShieldChargeMomentumEndsAt=0.;
+    float ShieldChargeMomentumDamage=0.f;
+    float ShieldChargeMomentumToughness=0.f;
+    float ShieldChargeMomentumAttackSpeedBonus=0.f;
+    uint32 ShieldChargeMomentumConsumedSerial=0;
+    double ShieldChargeMomentumConsumedUntil=0.;
+    float ShieldChargeMomentumConsumedDamage=0.f;
+    float ShieldChargeMomentumConsumedToughness=0.f;
+    float ShieldSlamAegisShield=0.f;
+    double ShieldSlamAegisEndsAt=0.;
+    double ShieldSlamParryCounterEndsAt=0.;
+    float ShieldSlamParryCounterDamage=0.f;
+    float ShieldSlamParryCounterToughness=0.f;
+    double ShieldSlamSwiftEndsAt=0.;
+    float ShieldSlamSwiftSpeedBonus=0.f;
+    double ShieldSlamBastionEndsAt=0.;
+    float ShieldSlamBastionGuardStamReduction=0.f;
+    float ShieldSlamBastionParryBonus=0.f;
     double ThunderJudgmentResonanceEndsAt=0.;
     float ThunderJudgmentResonanceChargeSpeed=.5f;
     float ThunderJudgmentResonanceCallRadius=450.f;

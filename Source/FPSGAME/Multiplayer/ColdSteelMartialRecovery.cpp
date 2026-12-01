@@ -41,6 +41,10 @@ void AColdSteelPlayerState::ServerMartialCooldowns_Implementation(APawn* SourceP
     State.LeapStrikeCooldownDuration=ShadowModel->Current.LeapStrikeCooldownDuration;
     State.ShadowStepCooldown=ShadowModel->Current.ShadowStepCooldown;
     State.ShadowStepCooldownDuration=ShadowModel->Current.ShadowStepCooldownDuration;
+    State.ShieldSlamCooldown=ShadowModel->Current.ShieldSlamCooldown;
+    State.ShieldSlamCooldownDuration=ShadowModel->Current.ShieldSlamCooldownDuration;
+    State.ShieldChargeCooldown=ShadowModel->Current.ShieldChargeCooldown;
+    State.ShieldChargeCooldownDuration=ShadowModel->Current.ShieldChargeCooldownDuration;
     State.SwordUppercutCooldown=ShadowModel->Current.SwordUppercutCooldown;
     State.SwordUppercutCooldownDuration=ShadowModel->Current.SwordUppercutCooldownDuration;
     State.WhirlwindCooldown=ShadowModel->Current.WhirlwindCooldown;

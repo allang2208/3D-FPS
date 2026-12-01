@@ -88,9 +88,11 @@ bool PathFits(const ACharacter* Owner,const FMonsterObstaclePose& From,const FMo
 float LimitPush(const ACharacter* Owner,const FVector& Delta)
 {
     const auto* Mesh=Owner->GetMesh();
-    if (!Mesh || Delta.IsNearlyZero()) return 1.f;
-    TArray<FMonsterObstacleProbe> Probes;
+    if (!Mesh || Delta.SizeSquared() <= 0.01f) return 1.f;
+    // Reuse a tiny thread-local buffer so multi-substep knockbacks avoid per-step heap churn.
+    static thread_local TArray<FMonsterObstacleProbe> Probes;
     BuildProbes(Mesh,Probes);
+    if (Probes.IsEmpty()) return 1.f;
     const float FloorZ=Owner->GetActorLocation().Z-Owner->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
     const FCollisionQueryParams Query(SCENE_QUERY_STAT(MonsterPushBodySweep),false,Owner);
     const auto Responses=SceneResponses();
@@ -105,6 +107,7 @@ float LimitPush(const ACharacter* Owner,const FVector& Delta)
         // Permit motion out of an existing contact; never drive farther into it.
         if (Hit.bStartPenetrating && FVector::DotProduct(Delta,Hit.Normal)>0.f) continue;
         Fraction=FMath::Min(Fraction,FMath::Max(0.f,Hit.Time-2.f/float(Delta.Size())));
+        if (Fraction <= 0.f) break;
     }
     return Fraction;
 }

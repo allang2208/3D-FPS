@@ -1,0 +1,383 @@
+{
+  "pipeline": "AudioR5_RefDev_V2_OrganicFoley",
+  "format": "48kHz 24-bit PCM Mono",
+  "copyright_attestation": "100% original resynthesis from project-owned CC0/studio Foley stems + organic multiband sculpting. ZERO Vindictus audio samples copied or filtered; ZERO audible sine oscillators.",
+  "entries": [
+    {
+      "family": "01_ChargeImpact",
+      "name": "R5_01_ChargeImpact_V1_OakChestRam",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR5_RefDev\\Audition\\01_ChargeImpact\\R5_01_ChargeImpact_V1_OakChestRam.wav",
+      "blueprint_reference": "Ref01_Vindictus_ActiveGuardTrigger_Solo_t215.wav",
+      "clean_sources": [
+        "S_DoorPushImpact",
+        "S_MeleeHit_Quick",
+        "E_HeavySnap",
+        "oak_shield_hit_03",
+        "S_Warhammer_Uppercut",
+        "S_TwoHandInspect_Air_01"
+      ],
+      "metrics": {
+        "dur": 0.72,
+        "cent_hz": 662,
+        "rms_db": -10.8,
+        "sub": 72.0,
+        "low": 22.9,
+        "mid": 4.6,
+        "hi": 0.4,
+        "gt4k": 0.0
+      }
+    },
+    {
+      "family": "01_ChargeImpact",
+      "name": "R5_01_ChargeImpact_V2_HeavyArmorCrush",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR5_RefDev\\Audition\\01_ChargeImpact\\R5_01_ChargeImpact_V2_HeavyArmorCrush.wav",
+      "blueprint_reference": "Ref01_Vindictus_ActiveGuardTrigger_Solo_t215.wav",
+      "clean_sources": [
+        "S_DoorPushImpact",
+        "gate_iron",
+        "R3_08_ImpactBody_V4",
+        "E_HeavySnap",
+        "S_Warhammer_GroundImpact",
+        "gate"
+      ],
+      "metrics": {
+        "dur": 0.7,
+        "cent_hz": 838,
+        "rms_db": -11.2,
+        "sub": 72.0,
+        "low": 17.4,
+        "mid": 8.4,
+        "hi": 1.2,
+        "gt4k": 0.0
+      }
+    },
+    {
+      "family": "01_ChargeImpact",
+      "name": "R5_01_ChargeImpact_V3_DeepKnockbackSurge",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR5_RefDev\\Audition\\01_ChargeImpact\\R5_01_ChargeImpact_V3_DeepKnockbackSurge.wav",
+      "blueprint_reference": "Ref01_Vindictus_ActiveGuardTrigger_Solo_t215.wav",
+      "clean_sources": [
+        "S_DoorPushImpact",
+        "S_MeleeHit_Quick",
+        "oak_shield_hit_03",
+        "S_Warhammer_Uppercut",
+        "S_TwoHandInspect_Air_01"
+      ],
+      "metrics": {
+        "dur": 0.76,
+        "cent_hz": 605,
+        "rms_db": -10.6,
+        "sub": 76.0,
+        "low": 17.3,
+        "mid": 6.2,
+        "hi": 0.3,
+        "gt4k": 0.0
+      }
+    },
+    {
+      "family": "01_ChargeImpact",
+      "name": "R5_01_ChargeImpact_V4_WallBossHardStop",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR5_RefDev\\Audition\\01_ChargeImpact\\R5_01_ChargeImpact_V4_WallBossHardStop.wav",
+      "blueprint_reference": "Ref01_Vindictus_ActiveGuardTrigger_Solo_t215.wav",
+      "clean_sources": [
+        "S_Warhammer_GroundImpact",
+        "R3_03_GuardBreak_V1",
+        "E_HeavySnap",
+        "S_DoorPushImpact",
+        "gate"
+      ],
+      "metrics": {
+        "dur": 0.68,
+        "cent_hz": 1036,
+        "rms_db": -11.9,
+        "sub": 68.3,
+        "low": 17.3,
+        "mid": 12.5,
+        "hi": 1.7,
+        "gt4k": 0.1
+      }
+    },
+    {
+      "family": "02_ParryTrigger",
+      "name": "R5_02_ParryTrigger_V1_MuffledHeavyBrace",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR5_RefDev\\Audition\\02_ParryTrigger\\R5_02_ParryTrigger_V1_MuffledHeavyBrace.wav",
+      "blueprint_reference": "Ref02_Vindictus_HeavyStanderStance_t42.wav",
+      "clean_sources": [
+        "S_DoorPushImpact",
+        "fs_364704_alegemaate",
+        "S_MeleeHit_Quick",
+        "gate_iron",
+        "S_Warhammer_GroundImpact",
+        "S_TwoHandInspect_Air_01"
+      ],
+      "metrics": {
+        "dur": 0.39,
+        "cent_hz": 522,
+        "rms_db": -9.9,
+        "sub": 74.8,
+        "low": 15.3,
+        "mid": 9.4,
+        "hi": 0.3,
+        "gt4k": 0.0
+      }
+    },
+    {
+      "family": "02_ParryTrigger",
+      "name": "R5_02_ParryTrigger_V2_DarkIronRimLock",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR5_RefDev\\Audition\\02_ParryTrigger\\R5_02_ParryTrigger_V2_DarkIronRimLock.wav",
+      "blueprint_reference": "Ref02_Vindictus_HeavyStanderStance_t42.wav",
+      "clean_sources": [
+        "S_DoorPushImpact",
+        "oak_shield_hit_03",
+        "gate_iron",
+        "S_WoodenShield_Parry",
+        "S_Warhammer_GroundImpact"
+      ],
+      "metrics": {
+        "dur": 0.4,
+        "cent_hz": 621,
+        "rms_db": -9.5,
+        "sub": 75.9,
+        "low": 14.6,
+        "mid": 8.5,
+        "hi": 0.7,
+        "gt4k": 0.0
+      }
+    },
+    {
+      "family": "02_ParryTrigger",
+      "name": "R5_02_ParryTrigger_V3_DeepAirVacuumLock",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR5_RefDev\\Audition\\02_ParryTrigger\\R5_02_ParryTrigger_V3_DeepAirVacuumLock.wav",
+      "blueprint_reference": "Ref02_Vindictus_HeavyStanderStance_t42.wav",
+      "clean_sources": [
+        "S_Warhammer_NormalSwing",
+        "S_DoorPushImpact",
+        "S_MeleeHit_Quick",
+        "gate",
+        "S_Warhammer_GroundImpact"
+      ],
+      "metrics": {
+        "dur": 0.42,
+        "cent_hz": 557,
+        "rms_db": -10.6,
+        "sub": 65.1,
+        "low": 21.7,
+        "mid": 12.2,
+        "hi": 0.5,
+        "gt4k": 0.0
+      }
+    },
+    {
+      "family": "02_ParryTrigger",
+      "name": "R5_02_ParryTrigger_V4_CrispOakCounterSnap",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR5_RefDev\\Audition\\02_ParryTrigger\\R5_02_ParryTrigger_V4_CrispOakCounterSnap.wav",
+      "blueprint_reference": "Ref02_Vindictus_HeavyStanderStance_t42.wav",
+      "clean_sources": [
+        "S_Witch_StaffDrop",
+        "fs_364704_alegemaate",
+        "oak_shield_hit_03",
+        "S_Warhammer_GroundImpact"
+      ],
+      "metrics": {
+        "dur": 0.36,
+        "cent_hz": 283,
+        "rms_db": -11.3,
+        "sub": 82.9,
+        "low": 15.2,
+        "mid": 1.7,
+        "hi": 0.0,
+        "gt4k": 0.0
+      }
+    },
+    {
+      "family": "03_Shockwave",
+      "name": "R5_03_Shockwave_V1_GaleBlastWave",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR5_RefDev\\Audition\\03_Shockwave\\R5_03_Shockwave_V1_GaleBlastWave.wav",
+      "blueprint_reference": "Ref03_Vindictus_ActiveShieldEnhance_SilentRoom.wav",
+      "clean_sources": [
+        "S_DoorPushImpact",
+        "E_HeavySnap",
+        "S_Warhammer_NormalSwing",
+        "S_TwoHandInspect_Air_02",
+        "P2_SupersonicAirTear_01",
+        "S_Warhammer_Uppercut"
+      ],
+      "metrics": {
+        "dur": 1.12,
+        "cent_hz": 1226,
+        "rms_db": -10.4,
+        "sub": 64.9,
+        "low": 14.3,
+        "mid": 16.0,
+        "hi": 4.6,
+        "gt4k": 0.1
+      }
+    },
+    {
+      "family": "03_Shockwave",
+      "name": "R5_03_Shockwave_V2_EarthshatterBoom",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR5_RefDev\\Audition\\03_Shockwave\\R5_03_Shockwave_V2_EarthshatterBoom.wav",
+      "blueprint_reference": "Ref03_Vindictus_ActiveShieldEnhance_SilentRoom.wav",
+      "clean_sources": [
+        "S_Warhammer_GroundImpact",
+        "R3_03_GuardBreak_V1",
+        "S_Warhammer_Uppercut",
+        "gate",
+        "S_TwoHandInspect_Air_01"
+      ],
+      "metrics": {
+        "dur": 1.22,
+        "cent_hz": 865,
+        "rms_db": -10.1,
+        "sub": 69.0,
+        "low": 16.2,
+        "mid": 13.0,
+        "hi": 1.7,
+        "gt4k": 0.0
+      }
+    },
+    {
+      "family": "03_Shockwave",
+      "name": "R5_03_Shockwave_V3_BastionAftershock",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR5_RefDev\\Audition\\03_Shockwave\\R5_03_Shockwave_V3_BastionAftershock.wav",
+      "blueprint_reference": "Ref03_Vindictus_ActiveShieldEnhance_SilentRoom.wav",
+      "clean_sources": [
+        "S_TwoHandInspect_Air_01",
+        "R3_06_ChargeLaunch_V4",
+        "S_DoorPushImpact",
+        "P2_SupersonicAirTear_01",
+        "S_Warhammer_Uppercut"
+      ],
+      "metrics": {
+        "dur": 1.1,
+        "cent_hz": 1251,
+        "rms_db": -10.8,
+        "sub": 68.2,
+        "low": 9.4,
+        "mid": 16.8,
+        "hi": 5.4,
+        "gt4k": 0.1
+      }
+    },
+    {
+      "family": "03_Shockwave",
+      "name": "R5_03_Shockwave_V4_CounterShockSurge",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR5_RefDev\\Audition\\03_Shockwave\\R5_03_Shockwave_V4_CounterShockSurge.wav",
+      "blueprint_reference": "Ref03_Vindictus_ActiveShieldEnhance_SilentRoom.wav",
+      "clean_sources": [
+        "S_TwoHandInspect_Air_02",
+        "S_Warhammer_GroundImpact",
+        "S_Warhammer_Uppercut",
+        "P2_SupersonicAirTear_01"
+      ],
+      "metrics": {
+        "dur": 1.28,
+        "cent_hz": 1266,
+        "rms_db": -12.3,
+        "sub": 60.6,
+        "low": 16.0,
+        "mid": 17.8,
+        "hi": 5.3,
+        "gt4k": 0.2
+      }
+    },
+    {
+      "family": "04_ShieldBash",
+      "name": "R5_04_ShieldBash_V1_OakRimBash",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR5_RefDev\\Audition\\04_ShieldBash\\R5_04_ShieldBash_V1_OakRimBash.wav",
+      "blueprint_reference": "Ref04_Vindictus_PerfectGuardBlock_ClassicSFX.wav",
+      "clean_sources": [
+        "R3_03_GuardBreak_V2",
+        "S_DoorPushImpact",
+        "E_HeavySnap",
+        "S_MeleeHit_Quick",
+        "gate_iron",
+        "oak_shield_hit_03"
+      ],
+      "metrics": {
+        "dur": 0.42,
+        "cent_hz": 917,
+        "rms_db": -13.5,
+        "sub": 34.9,
+        "low": 39.2,
+        "mid": 24.6,
+        "hi": 1.1,
+        "gt4k": 0.1
+      }
+    },
+    {
+      "family": "04_ShieldBash",
+      "name": "R5_04_ShieldBash_V2_IronBossBash",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR5_RefDev\\Audition\\04_ShieldBash\\R5_04_ShieldBash_V2_IronBossBash.wav",
+      "blueprint_reference": "Ref04_Vindictus_PerfectGuardBlock_ClassicSFX.wav",
+      "clean_sources": [
+        "gate_iron",
+        "oak_shield_hit_03",
+        "E_HeavySnap",
+        "S_MeleeHit_Quick",
+        "S_WoodenShield_Parry",
+        "S_DoorPushImpact",
+        "S_Warhammer_GroundImpact"
+      ],
+      "metrics": {
+        "dur": 0.43,
+        "cent_hz": 564,
+        "rms_db": -10.0,
+        "sub": 75.4,
+        "low": 18.2,
+        "mid": 6.2,
+        "hi": 0.1,
+        "gt4k": 0.0
+      }
+    },
+    {
+      "family": "04_ShieldBash",
+      "name": "R5_04_ShieldBash_V3_HeavySlamBash",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR5_RefDev\\Audition\\04_ShieldBash\\R5_04_ShieldBash_V3_HeavySlamBash.wav",
+      "blueprint_reference": "Ref04_Vindictus_PerfectGuardBlock_ClassicSFX.wav",
+      "clean_sources": [
+        "R3_03_GuardBreak_V1",
+        "S_DoorPushImpact",
+        "E_HeavySnap",
+        "gate_iron",
+        "S_Warhammer_GroundImpact",
+        "oak_shield_hit_03"
+      ],
+      "metrics": {
+        "dur": 0.46,
+        "cent_hz": 936,
+        "rms_db": -11.8,
+        "sub": 55.6,
+        "low": 23.5,
+        "mid": 19.5,
+        "hi": 1.1,
+        "gt4k": 0.0
+      }
+    },
+    {
+      "family": "04_ShieldBash",
+      "name": "R5_04_ShieldBash_V4_QuickSnapBash",
+      "file": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\AudioR5_RefDev\\Audition\\04_ShieldBash\\R5_04_ShieldBash_V4_QuickSnapBash.wav",
+      "blueprint_reference": "Ref04_Vindictus_PerfectGuardBlock_ClassicSFX.wav",
+      "clean_sources": [
+        "S_Witch_StaffDrop",
+        "fs_513775_lartti",
+        "fs_364704_alegemaate",
+        "S_MeleeHit_Quick",
+        "E_HeavySnap",
+        "S_DoorPushImpact",
+        "oak_shield_hit_03"
+      ],
+      "metrics": {
+        "dur": 0.37,
+        "cent_hz": 553,
+        "rms_db": -12.7,
+        "sub": 50.7,
+        "low": 32.1,
+        "mid": 16.6,
+        "hi": 0.2,
+        "gt4k": 0.0
+      }
+    }
+  ]
+}

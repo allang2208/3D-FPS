@@ -7,6 +7,24 @@
 class UAnimSequence;
 class UWeaponGripProfile;
 
+enum class EBipodStabilizeMode : uint8
+{
+    None = 0,
+    M24Bolt,
+    M24Reload,
+    M24ReloadEmpty,
+    PKMReload,
+    PKMReloadEmpty,
+    M249BoxReload,
+    M249BoxReloadEmpty,
+    M249SideReload,
+    M249SideReloadEmpty,
+    LMG201MagReload,
+    LMG201MagReloadEmpty,
+    LMG201ClothReload,
+    LMG201ClothReloadEmpty
+};
+
 // Local first-person presentation. Gameplay owns the clock; the graph only blends poses.
 UCLASS(Transient)
 class FPSGAME_API UFPSGunplayAnimInstance : public UAnimInstance
@@ -27,6 +45,11 @@ public:
     float ActionTime = 0.0f;
     float ActionAlpha = 0.0f;
     float ArmIdleHandoffAlpha = 0.0f;
+    // Deployed bipod action stabilization (M24 firing bolt cycle + M24/PKM/LMG201/M249 mounted reloads).
+    float M24BipodBoltStabilizeAlpha = 0.0f;
+    float M24BipodBoltTime = 0.0f;
+    uint8 BipodStabilizeMode = 0;
+    float BipodHingeForwardCM = 45.0f;
     bool bRevolver = false;
     int32 RevolverLiveRounds = 6;
     int32 RevolverCartridges = 6;

@@ -1,0 +1,126 @@
+{
+  "installed_Standard": {
+    "penetrating_vertices": [
+      0,
+      0
+    ],
+    "collapsed_arm_edges_pct": [
+      0.0,
+      0.565
+    ],
+    "nearest_visible_arm_cm": [
+      6.154,
+      93.776
+    ],
+    "flex_l": [
+      26.146,
+      114.564
+    ],
+    "shoulder_shift_l": [
+      0.0,
+      137.787
+    ],
+    "flex_r": [
+      79.154,
+      143.633
+    ],
+    "shoulder_shift_r": [
+      0.0,
+      120.111
+    ],
+    "frames_with_penetration": 0
+  },
+  "R2_Standard": {
+    "penetrating_vertices": [
+      0,
+      0
+    ],
+    "collapsed_arm_edges_pct": [
+      0.0,
+      0.6
+    ],
+    "nearest_visible_arm_cm": [
+      15.295,
+      34.587
+    ],
+    "flex_l": [
+      27.961,
+      121.18
+    ],
+    "shoulder_shift_l": [
+      0.0,
+      11.88
+    ],
+    "flex_r": [
+      46.935,
+      127.913
+    ],
+    "shoulder_shift_r": [
+      0.0,
+      12.268
+    ],
+    "frames_with_penetration": 0
+  },
+  "installed_LongGrip": {
+    "penetrating_vertices": [
+      0,
+      0
+    ],
+    "collapsed_arm_edges_pct": [
+      0.0,
+      0.548
+    ],
+    "nearest_visible_arm_cm": [
+      5.648,
+      93.776
+    ],
+    "flex_l": [
+      25.872,
+      118.327
+    ],
+    "shoulder_shift_l": [
+      0.0,
+      137.389
+    ],
+    "flex_r": [
+      79.154,
+      143.633
+    ],
+    "shoulder_shift_r": [
+      0.0,
+      120.111
+    ],
+    "frames_with_penetration": 0
+  },
+  "R2_LongGrip": {
+    "penetrating_vertices": [
+      0,
+      0
+    ],
+    "collapsed_arm_edges_pct": [
+      0.0,
+      0.592
+    ],
+    "nearest_visible_arm_cm": [
+      14.918,
+      34.587
+    ],
+    "flex_l": [
+      17.838,
+      122.546
+    ],
+    "shoulder_shift_l": [
+      0.0,
+      11.965
+    ],
+    "flex_r": [
+      46.934,
+      127.913
+    ],
+    "shoulder_shift_r": [
+      0.0,
+      12.268
+    ],
+    "frames_with_penetration": 0
+  }
+}
