@@ -49,6 +49,18 @@ int32 UColdSteelProfileReadCommandlet::Main(const FString& Params)
         FString FinalReason;
         if(!ColdSteelInventory::Validate(GridAfter,FinalReason))
         {Report+=FString::Printf(TEXT("validate_after_failed reason=%s\n"),*FinalReason);++Failures;}
+        // Round-trip serialization check (in memory only) with non-default face customization.
+        auto* RoundTripSave=NewObject<UColdSteelProfileSave>();
+        RoundTripSave->Profile=GridAfter;
+        RoundTripSave->Profile.PlayerFaceCustomization.FaceShapeId=2;
+        RoundTripSave->Profile.PlayerFaceCustomization.JawWidth=25;
+        TArray<uint8> RoundTripBytes;
+        auto* Reloaded=UGameplayStatics::SaveGameToMemory(RoundTripSave,RoundTripBytes)
+            ?Cast<UColdSteelProfileSave>(UGameplayStatics::LoadGameFromMemory(RoundTripBytes)):nullptr;
+        FString RoundTripReason;
+        if(!Reloaded||Reloaded->Profile.PlayerFaceCustomization!=RoundTripSave->Profile.PlayerFaceCustomization
+            ||!ColdSteelInventory::Validate(Reloaded->Profile,RoundTripReason))
+        {Report+=FString::Printf(TEXT("roundtrip_failed reason=%s\n"),*RoundTripReason);++Failures;}
         for(const auto& SpecPair:GridAfter.SkillSpecs)
             for(const auto& RankPair:SpecPair.Value.Ranks)
                 Report+=FString::Printf(TEXT("spec %s.%s=%d\n"),*SpecPair.Key.ToString(),*RankPair.Key.ToString(),RankPair.Value);

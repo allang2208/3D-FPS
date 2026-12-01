@@ -9,6 +9,7 @@
 #include "../Combat/ProgressiveInfectionComponent.h"
 #include "../Survival/FPSSurvivalTypes.h"
 #include "../Building/ColdSteelPlantingTypes.h"
+#include "../Characters/FPSFaceCustomizationTypes.h"
 #include "ColdSteelInventoryTypes.generated.h"
 
 
@@ -385,10 +386,16 @@ struct FColdSteelProfile
     // Empty values in older saves select the player-body catalog defaults.
     UPROPERTY() FName PlayerHeadId;
     UPROPERTY() FName PlayerHairId;
+    UPROPERTY() FFPSFaceCustomization PlayerFaceCustomization;
     /** Stable save identity; PIE copies receive their own identity once. */
     UPROPERTY() FGuid NetworkProfileId;
     // Inventory and plants commit in the same checked save; old profiles start empty.
     UPROPERTY() TArray<FColdSteelCropPlant> PlantingCrops;
+    // Independent per-gender face/hair persistence (append-only; legacy saves default empty/zero).
+    UPROPERTY() FName SavedMaleHairId;
+    UPROPERTY() FFPSFaceCustomization SavedMaleFaceCustomization;
+    UPROPERTY() FName SavedFemaleHairId;
+    UPROPERTY() FFPSFaceCustomization SavedFemaleFaceCustomization;
 };
 
 UCLASS()

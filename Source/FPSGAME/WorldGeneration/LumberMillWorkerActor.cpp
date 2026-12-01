@@ -1,4 +1,5 @@
 #include "LumberMillWorkerActor.h"
+#include "FPSWorkerHeadAppearance.h"
 #include "LumberMillTimberWagon.h"
 #include "VillagePresentationView.h"
 #include "Animation/AnimSequence.h"
@@ -24,13 +25,7 @@ namespace LumberWorkerAssets
     const TCHAR* CoveredMat = TEXT("/Game/Characters/VillageBlacksmithNPC20261118/BodyOutfit/Materials/M_Smith_Covered.M_Smith_Covered");
     const TCHAR* HatSK = TEXT("/Game/Characters/ModularOutfit20260924/WorkwearSet20261024/Hat/SK_FieldHat.SK_FieldHat");
 
-    // 3 visually distinct complete head + workwear sets verified on disk, all sharing SKM_Jason_body_Skeleton.
-    // (SK_Smith_Body provides bare arms/neck/feet base; Workwear provides full shirt/trousers/boots; Head provides full face/hair.)
-    const TCHAR* RoleHeads[3] = {
-        TEXT("/Game/Characters/VillageMasterArtisan/SK_MasterArtisan_Head.SK_MasterArtisan_Head"),
-        TEXT("/Game/Characters/VillageCarpenterNPC/Head/SK_Carpenter_Head.SK_Carpenter_Head"),
-        TEXT("/Game/Characters/VillageGunsmith/SK_Gunsmith_Head.SK_Gunsmith_Head"),
-    };
+    // Workwear sets sharing SKM_Jason_body_Skeleton (heads are driven by FPSWorkerHeadAppearance via SKM_Jason_head_Customizable).
     const TCHAR* RoleWorkwear[3] = {
         TEXT("/Game/Characters/VillageCarpenterNPC/Outfit/SK_Carpenter_Workwear.SK_Carpenter_Workwear"),
         TEXT("/Game/Characters/VillageMasterArtisan/SK_MasterArtisan_Workwear.SK_MasterArtisan_Workwear"),
@@ -154,6 +149,7 @@ void ALumberMillWorker::EndPlay(const EEndPlayReason::Type EndPlayReason)
         RemoveTickPrerequisiteActor(OldWagon);
     }
     TickPrereqWagon.Reset();
+    FPSWorkerHeadAppearance::ClearWorkerHeadGrooms(HeadGrooms);
     RestoreCompoundWorkPropOverride();
     Super::EndPlay(EndPlayReason);
 }
@@ -267,7 +263,6 @@ void ALumberMillWorker::ApplyAppearanceAndAnims()
     if (bAppearanceApplied && AppliedRole == ClampedRole) return;
 
     USkeletalMesh* BodySK = LoadObject<USkeletalMesh>(nullptr, LumberWorkerAssets::BodySK);
-    USkeletalMesh* HeadSK = LoadObject<USkeletalMesh>(nullptr, LumberWorkerAssets::RoleHeads[ClampedRole]);
     USkeletalMesh* WearSK = LoadObject<USkeletalMesh>(nullptr, LumberWorkerAssets::RoleWorkwear[ClampedRole]);
     USkeletalMesh* HatSK = LumberWorkerAssets::RoleUsesHat[ClampedRole]
         ? LoadObject<USkeletalMesh>(nullptr, LumberWorkerAssets::HatSK) : nullptr;
@@ -278,24 +273,17 @@ void ALumberMillWorker::ApplyAppearanceAndAnims()
         return;
     }
     BodyMesh->SetSkeletalMeshAsset(BodySK);
-    // R59/R60 Armpit/Torso Masking: hide SK_Smith_Body slots 100% covered by the long-sleeve work shirts
-    // on ALL 3 worker roles (Slot 0 = DefaultSleeves, Slot 3 = SkinTorso Z=[100.1..140] — Role 1 V-neck throat is
-    // covered by HeadMesh + MasterArtisan Flax collar Z=[139.9..152.1], so Slot 3 is completely hidden under the shirt!).
+    // Mask covered SK_Smith_Body slots: Slot 0 (DefaultSleeves), Slot 3 (SkinTorso), and Slot 5 (NeckSeam)
+    // because SKM_Jason_head_Customizable provides a continuous MetaHuman neck down below every workwear collar.
     if (UMaterialInterface* Covered = LoadObject<UMaterialInterface>(nullptr, LumberWorkerAssets::CoveredMat))
     {
         BodyMesh->SetMaterial(0, Covered);
         BodyMesh->SetMaterial(3, Covered);
+        BodyMesh->SetMaterial(5, Covered);
     }
-    if (HeadSK)
-    {
-        HeadMesh->SetSkeletalMeshAsset(HeadSK);
-        HeadMesh->SetLeaderPoseComponent(BodyMesh);
-        HeadMesh->SetComponentTickEnabled(false);
-    }
-    else
-    {
-        UE_LOG(LogTemp, Error, TEXT("LUMBER_WORKER role=%u missing HeadSK: %s"), ClampedRole, LumberWorkerAssets::RoleHeads[ClampedRole]);
-    }
+    FPSWorkerHeadAppearance::ApplyWorkerHead(
+        this, BodyMesh, HeadMesh, HeadGrooms,
+        FPSWorkerHeadAppearance::EWorkerSite::LumberMill, ClampedRole, LumberWorkerAssets::MaxDrawDistCm);
     if (WearSK)
     {
         WorkwearMesh->SetSkeletalMeshAsset(WearSK);
@@ -350,7 +338,7 @@ void ALumberMillWorker::ApplyToolAndVisibility()
     SetActorHiddenInGame(!bVisible);
     Capsule->SetCollisionEnabled(bVisible ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
     BodyMesh->SetVisibility(bVisible);
-    HeadMesh->SetVisibility(bVisible);
+    FPSWorkerHeadAppearance::SetWorkerHeadVisibility(HeadMesh, HeadGrooms, bVisible, bWorkerRTVisible);
     WorkwearMesh->SetVisibility(bVisible);
     const uint8 ClampedRole = FMath::Clamp<uint8>(WorkerRole, 0, 2);
     HatMesh->SetVisibility(bVisible && LumberWorkerAssets::RoleUsesHat[ClampedRole]);
@@ -400,8 +388,9 @@ void ALumberMillWorker::UpdateRayTracingVisibility(bool bForce)
     if (bForce || bWantRT != bWorkerRTVisible)
     {
         bWorkerRTVisible = bWantRT;
-        for (USkeletalMeshComponent* Comp : { BodyMesh.Get(), HeadMesh.Get(), WorkwearMesh.Get(), HatMesh.Get() })
+        for (USkeletalMeshComponent* Comp : { BodyMesh.Get(), WorkwearMesh.Get(), HatMesh.Get() })
             if (Comp) Comp->SetVisibleInRayTracing(bWantRT);
+        FPSWorkerHeadAppearance::SetWorkerHeadRayTracing(HeadMesh, HeadGrooms, bWantRT);
     }
 }
 

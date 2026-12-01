@@ -1,4 +1,5 @@
 #include "FPSModularOutfitComponent.h"
+#include "FPSFaceCustomizationApply.h"
 #include "FPSPlayerBodyComponent.h"
 #include "FPSPlayerBodyMeshComponent.h"
 #include "FPSOutfitSecondaryMotion.h"
@@ -108,6 +109,22 @@ void UFPSModularOutfitComponent::RefreshSources(bool bDiscoverNow)
 {
     bDirty=true;DiscoverCountdown=0.f;
     if(bDiscoverNow&&Configuration&&!bEnding){bDirty=false;DiscoverCountdown=.1f;DiscoverSources();}
+}
+void UFPSModularOutfitComponent::SetFaceSkinTone(const FFPSFaceCustomization& InFace)
+{
+    FFPSFaceCustomization Next=InFace;
+    Next.Sanitize();
+    AppliedFaceSkinTone=Next;
+    for(const FFPSOutfitPresentation& Presentation:Presentations)
+    {
+        for(const TObjectPtr<USkeletalMeshComponent>& Part:Presentation.Parts)
+        {
+            if(IsValid(Part))
+            {
+                FPSFaceCustomizationApply::ApplySkinTone(nullptr,Part.Get(),AppliedFaceSkinTone);
+            }
+        }
+    }
 }
 bool UFPSModularOutfitComponent::IsSteelGauntletEquipped() const
 {
@@ -645,6 +662,8 @@ void UFPSModularOutfitComponent::UpdatePresentation(USkeletalMeshComponent* Sour
                 if(Data)for(int32 L=0;L<Data->LODRenderData.Num();++L)for(int32 M:Hidden)Section(Part,M,L,false);
             }
         }
+        if(AppliedFaceSkinTone.SkinToneLightness!=0||AppliedFaceSkinTone.SkinToneWarmth!=0)
+            FPSFaceCustomizationApply::ApplySkinTone(nullptr,Part,AppliedFaceSkinTone);
         NewParts.Add(Part);
     }
     // Cover the body only once the entire mesh/material recipe is resident.

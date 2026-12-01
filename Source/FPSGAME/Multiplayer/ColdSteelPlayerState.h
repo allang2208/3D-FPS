@@ -721,6 +721,7 @@ private:
     // Inventory-only receipts do not acknowledge cosmetics. Keep the selection
     // from the last complete upload separate from the rebased inventory blobs.
     FName UploadedHeadId,UploadedHairId,PendingUploadHeadId,PendingUploadHairId;
+    FFPSFaceCustomization UploadedFaceCustomization,PendingUploadFaceCustomization;
     bool bHasUploadedAppearance=false;
     // Freeze the customization identity with each upload and mirror. Sending
     // the last chunk is not acknowledgement that a paced mirror contains it.

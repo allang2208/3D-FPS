@@ -1,0 +1,59 @@
+{
+  "batch": "FaceCustomizerCloseout-20261201",
+  "archived_at": "2026-12-01 19:38:39",
+  "f_trash_dir": "F:/FPSGAMEData/trash/FaceCustomizerCloseout-20261201",
+  "d_trash_dir": "D:/FPS3D/FPSGAME/trash/FaceCustomizerCloseout-20261201",
+  "full_manifest_local": "F:/FPSGAMEData/ArtProduction/StorageLayout/FaceCustomizerCloseout-20261201/cleanup-manifest.json",
+  "total_files_archived": 648,
+  "total_bytes_archived": 516946399,
+  "total_mb_archived": 493.0,
+  "sha256_verify_errors": 0,
+  "by_drive": {
+    "F:": { "files": 605, "bytes": 500995682, "mb": 477.79 },
+    "D:": { "files": 43, "bytes": 15950717, "mb": 15.21 }
+  },
+  "categories": {
+    "art_reviews_male_face": 88,
+    "art_reviews_female_face": 328,
+    "art_reviews_worker_heads": 120,
+    "art_production_logs": 50,
+    "art_production_diagnostic_logs_and_json": 19,
+    "build_editor_logs": 24,
+    "superseded_probe_scripts": 14,
+    "pycache_bytecode": 4,
+    "temp_audit_map": 1
+  },
+  "kept_reusable_tools": [
+    "Tools/MaleFaceCustomizer/setup_author_host.py",
+    "Tools/MaleFaceCustomizer/extract_presets.py",
+    "Tools/MaleFaceCustomizer/compute_morphs.py",
+    "Tools/MaleFaceCustomizer/build_face_assets.py",
+    "Tools/MaleFaceCustomizer/publish_face_assets.py",
+    "Tools/MaleFaceCustomizer/bake_worker_collar_tuck.py",
+    "Tools/MaleFaceCustomizer/verify_worker_neck_seams_d3d12.py",
+    "Tools/MaleFaceCustomizer/compose_worker_seam_sheets.py",
+    "Tools/MaleFaceCustomizer/render_qa_live.py",
+    "Tools/MaleFaceCustomizer/render_10_new_presets.py",
+    "Tools/MaleFaceCustomizer/compose_10_new_presets.py",
+    "Tools/MaleFaceCustomizer/import_preset_portraits.py",
+    "Tools/FemaleFaceCustomizer/setup_author_host.py",
+    "Tools/FemaleFaceCustomizer/extract_presets.py",
+    "Tools/FemaleFaceCustomizer/extract_presets_lod1.py",
+    "Tools/FemaleFaceCustomizer/compute_morphs.py",
+    "Tools/FemaleFaceCustomizer/build_face_assets.py",
+    "Tools/FemaleFaceCustomizer/patch_head_and_updobuns.py",
+    "Tools/FemaleFaceCustomizer/publish_face_assets.py",
+    "Tools/FemaleFaceCustomizer/render_qa_author.py",
+    "Tools/FemaleFaceCustomizer/compose_qa_sheets.py",
+    "Tools/FemaleFaceCustomizer/render_all_16_presets.py",
+    "Tools/FemaleFaceCustomizer/compose_all_16_presets.py",
+    "Tools/FemaleFaceCustomizer/export_all_16_portraits.py",
+    "Tools/FemaleFaceCustomizer/import_preset_portraits.py"
+  ],
+  "distilled_skills": [
+    "skills/_shared/ue5-character-face-groom-workflow/SKILL.md",
+    "skills/_shared/ue5-character-face-groom-workflow/references/code-assets-and-calibration.md",
+    "skills/ue5-character-face-groom-workflow/SKILL.md",
+    "skills/ue5-ui-umg-slate/references/face-customizer-3d-studio.md"
+  ]
+}

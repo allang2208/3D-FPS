@@ -1,4 +1,5 @@
 #include "FPSPlayerBodyComponent.h"
+#include "FPSFaceCustomizationApply.h"
 #include "FPSBodyPoseAnchorComponent.h"
 #include "FPSPlayerBodyAnimInstance.h"
 #include "FPSModularOutfitComponent.h"
@@ -69,6 +70,8 @@ void UFPSPlayerBodyComponent::InitializeFirstPersonLowerBody()
             for(int32 S=0;S<Data->LODRenderData[L].RenderSections.Num();++S)
                 Lower->ShowMaterialSection(Data->LODRenderData[L].RenderSections[S].MaterialIndex,S,false,L);
     FirstPersonLowerBody=Lower;
+    if(FPSFaceCatalog::IsCustomizableHead(AppliedAppearance.HeadId))
+        FPSFaceCustomizationApply::ApplySkinTone(nullptr,FirstPersonLowerBody.Get(),AppliedAppearance.Face);
     UpdateFirstPersonLowerBodyVisibility();ApplyWorldBodyVisibility();
 }
 

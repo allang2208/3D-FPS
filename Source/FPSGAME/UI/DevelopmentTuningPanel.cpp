@@ -2,6 +2,7 @@
 #include "DevelopmentItemPicker.h"
 #include "ColdSteelUIStyle.h"
 #include "ColdSteelHUDWidget.h"
+#include "../FPSGAMEPlayerController.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Blueprint/WidgetTree.h"
@@ -111,6 +112,9 @@ void UDevelopmentPanelWidget::BuildTuningPage(UVerticalBox* Page)
     BodyTypeButton=AddButton(Page,TEXT("切换女性角色"),TEXT("DevelopmentBodyType"));
     BodyTypeButton->OnClicked.AddDynamic(this,&ThisClass::BodyTypeClicked);
     if(auto* Label=Cast<UTextBlock>(BodyTypeButton->GetContent()))Label->SetAutoWrapText(false);
+    FaceCustomizerButton=AddButton(Page,TEXT("自定义角色外观（捏脸）"),TEXT("DevelopmentFaceCustomizer"));
+    FaceCustomizerButton->OnClicked.AddDynamic(this,&ThisClass::FaceCustomizerClicked);
+    if(auto* Label=Cast<UTextBlock>(FaceCustomizerButton->GetContent()))Label->SetAutoWrapText(false);
     BodyTypeStatus=CreatePanelText(TEXT("角色外观选择随当前档案保存。"),12,ColdSteelUI::TextSecondary);
     Page->AddChildToVerticalBox(BodyTypeStatus)->SetPadding(FMargin(0,6.f/Scale,0,0));
     RefreshBodyTypeButton();
@@ -125,6 +129,13 @@ void UDevelopmentPanelWidget::RefreshBodyTypeButton()
     const FName Target=Female?TEXT("jason"):TEXT("kaitlin");
     const bool Loading=Body&&Body->IsAppearanceLoading();
     BodyTypeButton->SetIsEnabled(Body&&Body->CanUseBodyType(Target));
+    if(FaceCustomizerButton)
+    {
+        const bool bCanCustomize=Body&&!Loading;
+        FaceCustomizerButton->SetIsEnabled(bCanCustomize);
+        if(auto* FLabel=Cast<UTextBlock>(FaceCustomizerButton->GetContent()))
+            FLabel->SetText(FText::FromString(Female?TEXT("自定义女性外观（捏脸）"):TEXT("自定义男性外观（捏脸）")));
+    }
     if(auto* Label=Cast<UTextBlock>(BodyTypeButton->GetContent()))
         Label->SetText(FText::FromString(Loading?TEXT("正在切换角色…"):Female?TEXT("切换男性角色"):TEXT("切换女性角色")));
     if(BodyTypeStatus)BodyTypeStatus->SetText(FText::FromString(!Body?TEXT("控制角色后可切换外观。"):
@@ -144,6 +155,15 @@ void UDevelopmentPanelWidget::BodyTypeClicked()
         return;
     }
     RefreshBodyTypeButton();
+}
+
+void UDevelopmentPanelWidget::FaceCustomizerClicked()
+{
+    if(auto* PC=Cast<AFPSGAMEPlayerController>(GetOwningPlayer()))
+    {
+        SetPanelOpen(false);
+        PC->OpenFaceCustomizer();
+    }
 }
 
 void UDevelopmentPanelWidget::UpdateTuningLayout(float ContentWidth, float Scale)

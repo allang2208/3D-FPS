@@ -77,6 +77,9 @@ namespace
 #include "WorldGeneration/VillageOilCarry.h"
 #include "WorldGeneration/VillageSmartTurret.h"
 #include "UI/SSmartTurretDrawer.h"
+#include "UI/ColdSteelFaceCustomizerWidget.h"
+#include "Characters/FPSPlayerBodyComponent.h"
+#include "HAL/IConsoleManager.h"
 #include "InputCoreTypes.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Paths.h"
@@ -251,6 +254,7 @@ void AFPSGAMEPlayerController::ClientDefenseDamageNumber_Implementation(AActor* 
 
 void AFPSGAMEPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    CloseFaceCustomizer();
     CloseSmartTurretDrawer();
     Super::EndPlay(EndPlayReason);
 }
@@ -503,6 +507,11 @@ bool AFPSGAMEPlayerController::InputKey(const FInputKeyEventArgs& Params)
         const bool bLookAxis=Params.Key==EKeys::MouseX||Params.Key==EKeys::MouseY||Params.Key==EKeys::Mouse2D;
         if((Params.Key.IsMouseButton()&&!bLookAxis)||Params.Key==EKeys::MouseScrollUp||Params.Key==EKeys::MouseScrollDown||
             ColdSteelQuickBar::KeyIndex(Params.Key)>=0)return true;
+    }
+    if(FaceCustomizerPanel)
+    {
+        if(Params.Event==IE_Pressed&&Params.Key==EKeys::Escape)CloseFaceCustomizer();
+        return Params.Event==IE_Released?Super::InputKey(Params):true;
     }
     if(AlchemyPanel)
     {
@@ -786,7 +795,7 @@ void AFPSGAMEPlayerController::PlayerTick(float DeltaTime)
 void AFPSGAMEPlayerController::ToggleInventory()
 {
     if (IsGameMenuOpen()) return;
-    if(AlchemyPanel||WoodworkingPanel)return;
+    if(FaceCustomizerPanel||AlchemyPanel||WoodworkingPanel)return;
     if (WeatherPanel && WeatherPanel->IsPanelOpen()) WeatherPanel->SetPanelOpen(false);
     if (ColdSteelHUD)
     {
@@ -804,7 +813,7 @@ bool AFPSGAMEPlayerController::IsItemIconPanelOpen() const
 bool AFPSGAMEPlayerController::IsCursorOnlyInteraction() const
 {
     return bShowMouseCursor && !IsGameMenuOpen() && !IsMoveInputIgnored() && !IsLookInputIgnored() &&
-        !AlchemyPanel && !WoodworkingPanel && !GunsmithPanel && !EnhancementPanel && !ExpeditionPanel && !SmartTurretDrawer.IsValid() && (!WeatherPanel || !WeatherPanel->IsPanelOpen()) &&
+        !FaceCustomizerPanel && !AlchemyPanel && !WoodworkingPanel && !GunsmithPanel && !EnhancementPanel && !ExpeditionPanel && !SmartTurretDrawer.IsValid() && (!WeatherPanel || !WeatherPanel->IsPanelOpen()) &&
         ColdSteelHUD && !ColdSteelHUD->IsInventoryOpen() && (!VoxelBuilder || !VoxelBuilder->IsPanelOpen());
 }
 
@@ -820,7 +829,7 @@ bool AFPSGAMEPlayerController::BlocksOngoingActions(const APlayerController* Pla
 bool AFPSGAMEPlayerController::IsActionPreservingPanelOpen() const
 {
     if (GameMenu && GameMenu->IsWorldMapOpen()) return true;
-    if(IsGameMenuOpen()||AlchemyPanel||WoodworkingPanel||SmartTurretDrawer.IsValid())return false;
+    if(IsGameMenuOpen()||FaceCustomizerPanel||AlchemyPanel||WoodworkingPanel||SmartTurretDrawer.IsValid())return false;
     if(ColdSteelHUD&&(ColdSteelHUD->IsWorldForging()||ColdSteelHUD->IsGunAssembly()))return false;
     return (ColdSteelHUD&&(ColdSteelHUD->IsInventoryOpen()||ColdSteelHUD->IsSkillTreeOpen()))||GunsmithPanel||EnhancementPanel||ExpeditionPanel||
         (WeatherPanel&&WeatherPanel->IsPanelOpen());
@@ -838,7 +847,7 @@ void AFPSGAMEPlayerController::ToggleTimelineInteraction()
 {
     if (IsGameMenuOpen() || (ChapelDialogue && ChapelDialogue->IsOpen())) return;
     if(ColdSteelHUD&&(ColdSteelHUD->IsWorldForging()||ColdSteelHUD->IsGunAssembly()))return;
-    if (AlchemyPanel || WoodworkingPanel || GunsmithPanel || EnhancementPanel || ExpeditionPanel || SmartTurretDrawer.IsValid()) return;
+    if (FaceCustomizerPanel || AlchemyPanel || WoodworkingPanel || GunsmithPanel || EnhancementPanel || ExpeditionPanel || SmartTurretDrawer.IsValid()) return;
     if (WeatherPanel && WeatherPanel->IsPanelOpen()) return;
     if (!ColdSteelHUD || ColdSteelHUD->IsInventoryOpen()) return;
     if (bShowMouseCursor)
@@ -864,7 +873,7 @@ void AFPSGAMEPlayerController::ToggleWeatherPanel()
 void AFPSGAMEPlayerController::ToggleDevelopmentPanel()
 {
     if (IsGameMenuOpen()) return;
-    if(AlchemyPanel||WoodworkingPanel)return;
+    if(FaceCustomizerPanel||AlchemyPanel||WoodworkingPanel)return;
     if (!WeatherPanel) return;
     CloseExpedition();
     if (GunsmithPanel) CloseGunsmith();
@@ -1025,6 +1034,79 @@ void AFPSGAMEPlayerController::CloseSmartTurretDrawer()
             bShowMouseCursor=false;
             SetInputMode(FInputModeGameOnly());
         }
+    }
+}
+
+namespace
+{
+static FAutoConsoleCommandWithWorld GOpenFaceCustomizerCmd(
+    TEXT("fps.OpenFaceCustomizer"),
+    TEXT("Open the Cold Steel 3D face customizer panel for the local player."),
+    FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
+    {
+        if (!World) return;
+        if (auto* PC = Cast<AFPSGAMEPlayerController>(World->GetFirstPlayerController()))
+        {
+            PC->OpenFaceCustomizer();
+        }
+    }));
+}
+
+bool AFPSGAMEPlayerController::OpenFaceCustomizer()
+{
+    if(!IsLocalController()||GetNetMode()==NM_DedicatedServer||IsGameMenuOpen())return false;
+    if(FaceCustomizerPanel)return true;
+    APawn* ControlledPawn=GetPawn();
+    const auto* Health=ControlledPawn?ControlledPawn->FindComponentByClass<UFPSCombatHealthComponent>():nullptr;
+    const auto* Body=ControlledPawn?ControlledPawn->FindComponentByClass<UFPSPlayerBodyComponent>():nullptr;
+    if(!Body||(Health&&Health->IsDead())||Body->IsAppearanceLoading())
+    {
+        if(auto* Model=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr)
+            Model->PostNotice(TEXT("外观定制不可用"),
+                (Health&&Health->IsDead())
+                    ? TEXT("阵亡状态下无法打开外观定制。")
+                    : TEXT("当前状态暂不可打开外观定制，请稍后重试。"));
+        return false;
+    }
+    if(WeatherPanel&&WeatherPanel->IsPanelOpen())WeatherPanel->SetPanelOpen(false);
+    CloseExpedition();
+    if(GunsmithPanel)CloseGunsmith();
+    if(EnhancementPanel)CloseEnhancement();
+    if(AlchemyPanel)CloseAlchemy();
+    if(WoodworkingPanel)CloseWoodworking();
+    if(ColdSteelHUD&&ColdSteelHUD->IsInventoryOpen())ColdSteelHUD->ToggleInventory();
+    CloseSmartTurretDrawer();
+
+    FaceCustomizerPanel=CreateWidget<UColdSteelFaceCustomizerWidget>(this,UColdSteelFaceCustomizerWidget::StaticClass());
+    if(!FaceCustomizerPanel)return false;
+    FaceCustomizerPanel->OnRequestClose.BindUObject(this,&ThisClass::CloseFaceCustomizer);
+    FaceCustomizerPanel->AddToViewport(52);
+    FlushPressedKeys();
+    SetIgnoreMoveInput(true);
+    SetIgnoreLookInput(true);
+    bShowMouseCursor=true;
+    FInputModeGameAndUI Mode;
+    Mode.SetWidgetToFocus(FaceCustomizerPanel->TakeWidget());
+    Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+    Mode.SetHideCursorDuringCapture(false);
+    SetInputMode(Mode);
+    return true;
+}
+
+void AFPSGAMEPlayerController::CloseFaceCustomizer()
+{
+    if(!FaceCustomizerPanel)return;
+    FaceCustomizerPanel->OnRequestClose.Unbind();
+    FaceCustomizerPanel->ReleaseStudio();
+    FaceCustomizerPanel->RemoveFromParent();
+    FaceCustomizerPanel=nullptr;
+    if(IsLocalController()&&GetNetMode()!=NM_DedicatedServer)
+    {
+        FlushPressedKeys();
+        SetIgnoreMoveInput(false);
+        SetIgnoreLookInput(false);
+        bShowMouseCursor=false;
+        SetInputMode(FInputModeGameOnly());
     }
 }
 

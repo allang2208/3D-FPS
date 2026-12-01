@@ -325,7 +325,7 @@ void AColdSteelPlayerState::AcknowledgeInventoryProfile()
     if(!SaveToBlob(ScratchSave,LastSentBlob))return;
     NormalizeProfileForCompare(ScratchSave->Profile);if(!SaveToBlob(ScratchSave,LastSentNormBlob))return;
     bHasLastSent=true;LastUploadAt=GetWorld()->GetRealTimeSeconds();HeartbeatTimer=2.f;
-    if(!bHasUploadedAppearance||M->PlayerHeadId()!=UploadedHeadId||M->PlayerHairId()!=UploadedHairId)
+    if(!bHasUploadedAppearance||M->PlayerHeadId()!=UploadedHeadId||M->PlayerHairId()!=UploadedHairId||M->PlayerFaceCustomization()!=UploadedFaceCustomization)
     {bHasLastSent=false;HeartbeatTimer=0.f;}
 }
 void AColdSteelPlayerState::TickUpload(float DeltaSeconds)
@@ -379,6 +379,7 @@ void AColdSteelPlayerState::TickUpload(float DeltaSeconds)
                 PendingUploadHeadId=ScratchSave->Profile.PlayerHeadId;
                 PendingUploadGunsmithSequence=LocalGunsmithSequence;
                 PendingUploadHairId=ScratchSave->Profile.PlayerHairId;
+                PendingUploadFaceCustomization=ScratchSave->Profile.PlayerFaceCustomization;
                 PendingUploadPawn=PC->GetPawn();
                 PendingSuper90Revision=Super90AppliedRevision;
                 PendingPistolAmmoRevision=PistolAppliedAmmoRevision;PendingPistolIntent=PistolControlSequence;
@@ -414,7 +415,7 @@ void AColdSteelPlayerState::TickUpload(float DeltaSeconds)
         {
             LastSentBlob = MoveTemp(PendingUpload);
             LastSentNormBlob = MoveTemp(PendingNormBlob);
-            UploadedHeadId=PendingUploadHeadId;UploadedHairId=PendingUploadHairId;bHasUploadedAppearance=true;
+            UploadedHeadId=PendingUploadHeadId;UploadedHairId=PendingUploadHairId;UploadedFaceCustomization=PendingUploadFaceCustomization;bHasUploadedAppearance=true;
             UploadedGunsmithSequence=PendingUploadGunsmithSequence;
             bHasLastSent = true;
             LastUploadAt = Now;
@@ -526,6 +527,11 @@ void AColdSteelPlayerState::OnRep_MirrorBlob()
     // before the latest switch, even after its upload has finished sending.
     Save->Profile.PlayerHeadId=CurrentInventory.PlayerHeadId;
     Save->Profile.PlayerHairId=CurrentInventory.PlayerHairId;
+    Save->Profile.PlayerFaceCustomization=CurrentInventory.PlayerFaceCustomization;
+    Save->Profile.SavedMaleHairId=CurrentInventory.SavedMaleHairId;
+    Save->Profile.SavedMaleFaceCustomization=CurrentInventory.SavedMaleFaceCustomization;
+    Save->Profile.SavedFemaleHairId=CurrentInventory.SavedFemaleHairId;
+    Save->Profile.SavedFemaleFaceCustomization=CurrentInventory.SavedFemaleFaceCustomization;
     // Bindings belong to the local profile, including deliberate clearing/reordering.
     Save->Profile.QuickBarVersion=CurrentInventory.QuickBarVersion;
     Save->Profile.QuickBindings=CurrentInventory.QuickBindings;

@@ -4,6 +4,7 @@
 #include "Engine/NetSerialization.h"
 #include "UObject/SoftObjectPath.h"
 #include "FPSBodyMotionSample.h"
+#include "FPSFaceCustomizationTypes.h"
 #include "FPSPlayerBodyTypes.generated.h"
 
 class UPrimitiveComponent;
@@ -14,7 +15,8 @@ struct FFPSBodyAppearance
     GENERATED_BODY()
     UPROPERTY(EditAnywhere,BlueprintReadWrite) FName HeadId;
     UPROPERTY(EditAnywhere,BlueprintReadWrite) FName HairId;
-    bool operator==(const FFPSBodyAppearance& Other) const {return HeadId==Other.HeadId&&HairId==Other.HairId;}
+    UPROPERTY(EditAnywhere,BlueprintReadWrite) FFPSFaceCustomization Face;
+    bool operator==(const FFPSBodyAppearance& Other) const {return HeadId==Other.HeadId&&HairId==Other.HairId&&Face==Other.Face;}
 };
 
 /** Helpers shared by the world-body implementation files. */

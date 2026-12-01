@@ -47,7 +47,7 @@ bool AColdSteelPlayerState::RequestCampfire(AColdSteelCampfire* Fire,uint8 Actio
     // already belongs to the server; no full profile upload is needed per log/meal.
     const auto Baseline=InventoryBaseline(M->Snapshot());
     const auto& Profile=M->Snapshot();
-    const bool AppearanceReady=bHasUploadedAppearance&&Profile.PlayerHeadId==UploadedHeadId&&Profile.PlayerHairId==UploadedHairId;
+    const bool AppearanceReady=bHasUploadedAppearance&&Profile.PlayerHeadId==UploadedHeadId&&Profile.PlayerHairId==UploadedHairId&&Profile.PlayerFaceCustomization==UploadedFaceCustomization;
     if(AppearanceReady&&!Baseline.IsEmpty()&&Baseline==AcknowledgedInventoryBaseline)
     {
         PendingUpload.Reset();PendingNormBlob.Reset();bCampfireWaitingUpload=false;
@@ -59,7 +59,7 @@ bool AColdSteelPlayerState::RequestCampfire(AColdSteelCampfire* Fire,uint8 Actio
     if(!ScratchSave)ScratchSave=NewObject<UColdSteelProfileSave>();
     ScratchSave->Profile=M->Snapshot();PendingUpload.Reset();
     const bool Encoded=ColdSteelProfileTransfer::SaveToBlob(ScratchSave,PendingUpload);
-    PendingUploadHeadId=ScratchSave->Profile.PlayerHeadId;PendingUploadHairId=ScratchSave->Profile.PlayerHairId;
+    PendingUploadHeadId=ScratchSave->Profile.PlayerHeadId;PendingUploadHairId=ScratchSave->Profile.PlayerHairId;PendingUploadFaceCustomization=ScratchSave->Profile.PlayerFaceCustomization;
     PendingUploadGunsmithSequence=LocalGunsmithSequence;
     PendingNormBlob=PendingUpload;PendingUploadId=++UploadCounter;NextChunkIndex=0;
     PendingSuper90Revision=Super90AppliedRevision;PendingUploadPawn=PC->GetPawn();

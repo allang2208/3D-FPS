@@ -99,6 +99,9 @@ public:
     bool PresentConsumableDiscard(class UStaticMeshComponent* Source,const FVector& Velocity,float Lifetime);
     /** Only catalog IDs are accepted. Persists the owning player's choice. */
     UFUNCTION(BlueprintCallable, Category="Player Body") bool SetHeadAndHair(FName HeadId,FName HairId);
+    /** Persist modular face customization (morphs, eyebrows, beard/lashes, hair/eye/skin colors) and refresh appearance. */
+    UFUNCTION(BlueprintCallable, Category="Player Body") bool SetFaceCustomization(FName HeadId,FName HairId,const FFPSFaceCustomization& Face);
+    UFUNCTION(BlueprintPure, Category="Player Body") FFPSFaceCustomization GetFaceCustomization() const { return AppliedAppearance.Face; }
     /** Switch the complete authored body through the existing appearance save transaction. */
     UFUNCTION(BlueprintCallable, Category="Player Body") bool SetBodyType(FName BodyId);
     UFUNCTION(BlueprintPure, Category="Player Body") FName GetBodyType() const;

@@ -7848,32 +7848,180 @@
   "default_head": "jason",
   "heads": {
     "jason": {
-      "mesh": "/Game/AsianMale_Jason/Mesh/Head/SKM_Jason_head.SKM_Jason_head",
+      "mesh": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/SKM_Jason_head_Customizable.SKM_Jason_head_Customizable",
       "materials": {
-        "lambert1": "/Game/Characters/ModularOutfit20260924/JasonPlayer20261003/MI_Jason_FullFace.MI_Jason_FullFace"
+        "lambert1": "/Game/Characters/ModularOutfit20260924/JasonPlayer20261003/MI_Jason_FullFace.MI_Jason_FullFace",
+        "mat_eye": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Materials/MI_MFC_Eye.MI_MFC_Eye"
       },
       "default_hair": "curly_fade",
       "grooms": [
         {
-          "asset": "/Game/AsianMale_Jason/Character/Grooms/GA_Eyebrows_M_WideJason.GA_Eyebrows_M_WideJason",
-          "binding": "/Game/AsianMale_Jason/Character/Grooms/GB_Eyebrows_M_WideJason_SKM_Jason_head_Binding.GB_Eyebrows_M_WideJason_SKM_Jason_head_Binding"
-        },
-        {
           "asset": "/Game/AsianMale_Jason/Character/Grooms/GA_Eyelashes_S_Sparse_Jason.GA_Eyelashes_S_Sparse_Jason",
-          "binding": "/Game/AsianMale_Jason/Character/Grooms/GB_Eyelashes_S_Sparse_Jason_SKM_Jason_head_Binding.GB_Eyelashes_S_Sparse_Jason_SKM_Jason_head_Binding"
+          "binding": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Bindings/GB_MFC_Eyelashes_default.GB_MFC_Eyelashes_default"
         }
       ],
       "hair_styles": {
         "curly_fade": {
           "grooms": [
             {
-              "asset": "/Game/AsianMale_Jason/Character/Grooms/GA_Hair_S_CurlyFade_Jason.GA_Hair_S_CurlyFade_Jason",
-              "binding": "/Game/AsianMale_Jason/Character/Grooms/GB_Hair_S_CurlyFade_Jason_SKM_Jason_head_Binding.GB_Hair_S_CurlyFade_Jason_SKM_Jason_head_Binding"
+              "asset": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Grooms/Hair/GA_MFC_Hair_curly_fade.GA_MFC_Hair_curly_fade",
+              "binding": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Bindings/GB_MFC_Hair_curly_fade.GB_MFC_Hair_curly_fade"
             }
           ]
         },
         "bald": {
           "grooms": []
+        },
+        "side_swept": {
+          "grooms": [
+            {
+              "asset": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Grooms/Hair/GA_MFC_Hair_side_swept.GA_MFC_Hair_side_swept",
+              "binding": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Bindings/GB_MFC_Hair_side_swept.GB_MFC_Hair_side_swept"
+            }
+          ]
+        },
+        "clean": {
+          "grooms": [
+            {
+              "asset": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Grooms/Hair/GA_MFC_Hair_clean.GA_MFC_Hair_clean",
+              "binding": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Bindings/GB_MFC_Hair_clean.GB_MFC_Hair_clean"
+            }
+          ]
+        },
+        "slick_back": {
+          "grooms": [
+            {
+              "asset": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Grooms/Hair/GA_MFC_Hair_slick_back.GA_MFC_Hair_slick_back",
+              "binding": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Bindings/GB_MFC_Hair_slick_back.GB_MFC_Hair_slick_back"
+            }
+          ]
+        },
+        "messy": {
+          "grooms": [
+            {
+              "asset": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Grooms/Hair/GA_MFC_Hair_messy.GA_MFC_Hair_messy",
+              "binding": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Bindings/GB_MFC_Hair_messy.GB_MFC_Hair_messy"
+            }
+          ]
+        },
+        "casual": {
+          "grooms": [
+            {
+              "asset": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Grooms/Hair/GA_MFC_Hair_casual.GA_MFC_Hair_casual",
+              "binding": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Bindings/GB_MFC_Hair_casual.GB_MFC_Hair_casual"
+            }
+          ]
+        },
+        "swept_up": {
+          "grooms": [
+            {
+              "asset": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Grooms/Hair/GA_MFC_Hair_swept_up.GA_MFC_Hair_swept_up",
+              "binding": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Bindings/GB_MFC_Hair_swept_up.GB_MFC_Hair_swept_up"
+            }
+          ]
+        },
+        "layered": {
+          "grooms": [
+            {
+              "asset": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Grooms/Hair/GA_MFC_Hair_layered.GA_MFC_Hair_layered",
+              "binding": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Bindings/GB_MFC_Hair_layered.GB_MFC_Hair_layered"
+            }
+          ]
+        },
+        "buzz_cut": {
+          "grooms": [
+            {
+              "asset": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Grooms/Hair/GA_MFC_Hair_buzz_cut.GA_MFC_Hair_buzz_cut",
+              "binding": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Bindings/GB_MFC_Hair_buzz_cut.GB_MFC_Hair_buzz_cut"
+            }
+          ]
+        }
+      },
+      "eyebrow_styles": {
+        "default": {
+          "grooms": [
+            {
+              "asset": "/Game/AsianMale_Jason/Character/Grooms/GA_Eyebrows_M_WideJason.GA_Eyebrows_M_WideJason",
+              "binding": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Bindings/GB_MFC_Eyebrows_default.GB_MFC_Eyebrows_default"
+            }
+          ]
+        },
+        "natural": {
+          "grooms": [
+            {
+              "asset": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Grooms/Eyebrows/GA_MFC_Eyebrows_natural.GA_MFC_Eyebrows_natural",
+              "binding": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Bindings/GB_MFC_Eyebrows_natural.GB_MFC_Eyebrows_natural"
+            }
+          ]
+        },
+        "flat_thick": {
+          "grooms": [
+            {
+              "asset": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Grooms/Eyebrows/GA_MFC_Eyebrows_flat_thick.GA_MFC_Eyebrows_flat_thick",
+              "binding": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Bindings/GB_MFC_Eyebrows_flat_thick.GB_MFC_Eyebrows_flat_thick"
+            }
+          ]
+        },
+        "slight_arch": {
+          "grooms": [
+            {
+              "asset": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Grooms/Eyebrows/GA_MFC_Eyebrows_slight_arch.GA_MFC_Eyebrows_slight_arch",
+              "binding": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Bindings/GB_MFC_Eyebrows_slight_arch.GB_MFC_Eyebrows_slight_arch"
+            }
+          ]
+        },
+        "slit": {
+          "grooms": [
+            {
+              "asset": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Grooms/Eyebrows/GA_MFC_Eyebrows_slit.GA_MFC_Eyebrows_slit",
+              "binding": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Bindings/GB_MFC_Eyebrows_slit.GB_MFC_Eyebrows_slit"
+            }
+          ]
+        }
+      },
+      "beard_styles": {
+        "none": {
+          "grooms": []
+        },
+        "short_stubble": {
+          "grooms": [
+            {
+              "asset": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Grooms/Beards/GA_MFC_Beards_short_stubble.GA_MFC_Beards_short_stubble",
+              "binding": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Bindings/GB_MFC_Beards_short_stubble.GB_MFC_Beards_short_stubble"
+            }
+          ]
+        },
+        "mid_stubble": {
+          "grooms": [
+            {
+              "asset": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Grooms/Beards/GA_MFC_Beards_mid_stubble.GA_MFC_Beards_mid_stubble",
+              "binding": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Bindings/GB_MFC_Beards_mid_stubble.GB_MFC_Beards_mid_stubble"
+            }
+          ]
+        },
+        "goatee": {
+          "grooms": [
+            {
+              "asset": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Grooms/Beards/GA_MFC_Beards_goatee.GA_MFC_Beards_goatee",
+              "binding": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Bindings/GB_MFC_Beards_goatee.GB_MFC_Beards_goatee"
+            }
+          ]
+        },
+        "short_full": {
+          "grooms": [
+            {
+              "asset": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Grooms/Beards/GA_MFC_Beards_short_full.GA_MFC_Beards_short_full",
+              "binding": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Bindings/GB_MFC_Beards_short_full.GB_MFC_Beards_short_full"
+            }
+          ]
+        },
+        "long_full": {
+          "grooms": [
+            {
+              "asset": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Grooms/Beards/GA_MFC_Beards_long_full.GA_MFC_Beards_long_full",
+              "binding": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/Bindings/GB_MFC_Beards_long_full.GB_MFC_Beards_long_full"
+            }
+          ]
         }
       }
     }
@@ -16388,78 +16536,188 @@
       "default_head": "kaitlin",
       "heads": {
         "kaitlin": {
-          "mesh": "/Game/Characters/KaitlinPlayer20261023/Native/Kaitlin/Face/SKM_MHC_Kaitlin_FaceMesh.SKM_MHC_Kaitlin_FaceMesh",
+          "mesh": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/SKM_Kaitlin_head_Customizable.SKM_Kaitlin_head_Customizable",
           "default_hair": "long_straight",
-          "grooms": [
-            {
-              "asset": "/Game/Characters/KaitlinPlayer20261023/Native/Kaitlin/Grooms/Eyebrows_L_Shaded.Eyebrows_L_Shaded",
-              "binding": "/Game/Characters/KaitlinPlayer20261023/Native/Kaitlin/Grooms/Eyebrows_L_Shaded_Binding.Eyebrows_L_Shaded_Binding",
-              "materials": [
-                "/Game/Characters/KaitlinPlayer20261023/Native/Kaitlin/Grooms/MI_WI_Eyebrows_L_Shaded_Hair.MI_WI_Eyebrows_L_Shaded_Hair",
-                "/Game/Characters/KaitlinPlayer20261023/Native/Kaitlin/Grooms/MI_WI_Eyebrows_L_Shaded_Facial_Hair.MI_WI_Eyebrows_L_Shaded_Facial_Hair"
-              ],
-              "lod_mapping": [
-                1,
-                3,
-                5,
-                7
-              ],
-              "simulation_setup": {
-                "local_bone": "root",
-                "local_simulation": true,
-                "linear_velocity_scale": 1.0,
-                "angular_velocity_scale": 1.0
-              }
-            },
-            {
-              "asset": "/Game/Characters/KaitlinPlayer20261023/Native/Kaitlin/Grooms/Eyelashes_L_ThickCurl.Eyelashes_L_ThickCurl",
-              "binding": "/Game/Characters/KaitlinPlayer20261023/Native/Kaitlin/Grooms/Eyelashes_L_ThickCurl_Binding.Eyelashes_L_ThickCurl_Binding",
-              "materials": [
-                "/Game/Characters/KaitlinPlayer20261023/Native/Kaitlin/Grooms/MI_WI_Eyelashes_L_ThickCurl_Hair.MI_WI_Eyelashes_L_ThickCurl_Hair"
-              ],
-              "lod_mapping": [
-                1,
-                3,
-                5,
-                7
-              ],
-              "simulation_setup": {
-                "local_bone": "root",
-                "local_simulation": true,
-                "linear_velocity_scale": 1.0,
-                "angular_velocity_scale": 1.0
-              }
-            }
-          ],
+          "grooms": [],
           "hair_styles": {
             "long_straight": {
               "grooms": [
                 {
-                  "asset": "/Game/Characters/KaitlinPlayer20261023/Native/Kaitlin/Grooms/Hair_L_Straight.Hair_L_Straight",
-                  "binding": "/Game/Characters/KaitlinPlayer20261023/Native/Kaitlin/Grooms/Hair_L_Straight_Binding.Hair_L_Straight_Binding",
-                  "materials": [
-                    "/Game/Characters/KaitlinPlayer20261023/Native/Kaitlin/Grooms/MI_WI_Hair_L_Straight_Hair.MI_WI_Hair_L_Straight_Hair",
-                    "/Game/Characters/KaitlinPlayer20261023/Native/Kaitlin/Grooms/MI_WI_Hair_L_Straight_Hair_Cards.MI_WI_Hair_L_Straight_Hair_Cards",
-                    "/Game/Characters/KaitlinPlayer20261023/Native/Kaitlin/Grooms/MI_WI_Hair_L_Straight_Hair_Helmet.MI_WI_Hair_L_Straight_Hair_Helmet"
-                  ],
-                  "simulate": true,
-                  "lod_mapping": [
-                    1,
-                    3,
-                    5,
-                    7
-                  ],
-                  "simulation_setup": {
-                    "local_bone": "head",
-                    "local_simulation": true,
-                    "linear_velocity_scale": 0.5,
-                    "angular_velocity_scale": 0.5
-                  }
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Hair/GA_FFC_Hair_long_straight.GA_FFC_Hair_long_straight",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Hair_long_straight.GB_FFC_Hair_long_straight"
                 }
               ]
             },
             "bald": {
               "grooms": []
+            },
+            "long_bangs": {
+              "grooms": [
+                {
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Hair/GA_FFC_Hair_long_bangs.GA_FFC_Hair_long_bangs",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Hair_long_bangs.GB_FFC_Hair_long_bangs"
+                }
+              ]
+            },
+            "low_ponytail": {
+              "grooms": [
+                {
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Hair/GA_FFC_Hair_low_ponytail.GA_FFC_Hair_low_ponytail",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Hair_low_ponytail.GB_FFC_Hair_low_ponytail"
+                }
+              ]
+            },
+            "updo_bun": {
+              "grooms": [
+                {
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Hair/GA_FFC_Hair_updo_bun.GA_FFC_Hair_updo_bun",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Hair_updo_bun.GB_FFC_Hair_updo_bun"
+                }
+              ]
+            },
+            "updo_buns": {
+              "grooms": [
+                {
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Hair/GA_FFC_Hair_updo_buns.GA_FFC_Hair_updo_buns",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Hair_updo_buns.GB_FFC_Hair_updo_buns"
+                }
+              ]
+            },
+            "updo_braids": {
+              "grooms": [
+                {
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Hair/GA_FFC_Hair_updo_braids.GA_FFC_Hair_updo_braids",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Hair_updo_braids.GB_FFC_Hair_updo_braids"
+                }
+              ]
+            },
+            "bob_straight": {
+              "grooms": [
+                {
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Hair/GA_FFC_Hair_bob_straight.GA_FFC_Hair_bob_straight",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Hair_bob_straight.GB_FFC_Hair_bob_straight"
+                }
+              ]
+            },
+            "bob_bangs": {
+              "grooms": [
+                {
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Hair/GA_FFC_Hair_bob_bangs.GA_FFC_Hair_bob_bangs",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Hair_bob_bangs.GB_FFC_Hair_bob_bangs"
+                }
+              ]
+            },
+            "bob_curly": {
+              "grooms": [
+                {
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Hair/GA_FFC_Hair_bob_curly.GA_FFC_Hair_bob_curly",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Hair_bob_curly.GB_FFC_Hair_bob_curly"
+                }
+              ]
+            },
+            "pixie": {
+              "grooms": [
+                {
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Hair/GA_FFC_Hair_pixie.GA_FFC_Hair_pixie",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Hair_pixie.GB_FFC_Hair_pixie"
+                }
+              ]
+            }
+          },
+          "materials": {
+            "eyeLeft_shader_shader": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Materials/MI_FFC_EyeL.MI_FFC_EyeL",
+            "eyeRight_shader_shader": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Materials/MI_FFC_EyeR.MI_FFC_EyeR"
+          },
+          "eyebrow_styles": {
+            "default": {
+              "grooms": [
+                {
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Eyebrows/GA_FFC_Eyebrows_default.GA_FFC_Eyebrows_default",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Eyebrows_default.GB_FFC_Eyebrows_default"
+                }
+              ]
+            },
+            "slight_arch": {
+              "grooms": [
+                {
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Eyebrows/GA_FFC_Eyebrows_slight_arch.GA_FFC_Eyebrows_slight_arch",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Eyebrows_slight_arch.GB_FFC_Eyebrows_slight_arch"
+                }
+              ]
+            },
+            "fine": {
+              "grooms": [
+                {
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Eyebrows/GA_FFC_Eyebrows_fine.GA_FFC_Eyebrows_fine",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Eyebrows_fine.GB_FFC_Eyebrows_fine"
+                }
+              ]
+            },
+            "flat_thin": {
+              "grooms": [
+                {
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Eyebrows/GA_FFC_Eyebrows_flat_thin.GA_FFC_Eyebrows_flat_thin",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Eyebrows_flat_thin.GB_FFC_Eyebrows_flat_thin"
+                }
+              ]
+            },
+            "natural": {
+              "grooms": [
+                {
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Eyebrows/GA_FFC_Eyebrows_natural.GA_FFC_Eyebrows_natural",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Eyebrows_natural.GB_FFC_Eyebrows_natural"
+                }
+              ]
+            }
+          },
+          "eyelash_styles": {
+            "thick_curl": {
+              "grooms": [
+                {
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Eyelashes/GA_FFC_Eyelashes_thick_curl.GA_FFC_Eyelashes_thick_curl",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Eyelashes_thick_curl.GB_FFC_Eyelashes_thick_curl"
+                }
+              ]
+            },
+            "curl": {
+              "grooms": [
+                {
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Eyelashes/GA_FFC_Eyelashes_curl.GA_FFC_Eyelashes_curl",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Eyelashes_curl.GB_FFC_Eyelashes_curl"
+                }
+              ]
+            },
+            "slight_curl": {
+              "grooms": [
+                {
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Eyelashes/GA_FFC_Eyelashes_slight_curl.GA_FFC_Eyelashes_slight_curl",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Eyelashes_slight_curl.GB_FFC_Eyelashes_slight_curl"
+                }
+              ]
+            },
+            "fine": {
+              "grooms": [
+                {
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Eyelashes/GA_FFC_Eyelashes_fine.GA_FFC_Eyelashes_fine",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Eyelashes_fine.GB_FFC_Eyelashes_fine"
+                }
+              ]
+            },
+            "thin": {
+              "grooms": [
+                {
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Eyelashes/GA_FFC_Eyelashes_thin.GA_FFC_Eyelashes_thin",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Eyelashes_thin.GB_FFC_Eyelashes_thin"
+                }
+              ]
+            },
+            "sparse": {
+              "grooms": [
+                {
+                  "asset": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Grooms/Eyelashes/GA_FFC_Eyelashes_sparse.GA_FFC_Eyelashes_sparse",
+                  "binding": "/Game/Characters/ModularOutfit20260924/FemaleFaceCustomizer20261130/Bindings/GB_FFC_Eyelashes_sparse.GB_FFC_Eyelashes_sparse"
+                }
+              ]
             }
           }
         }

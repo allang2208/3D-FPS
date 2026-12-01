@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "FPSFaceCustomizationTypes.h"
 #include "FPSPlayerBodyTypes.h"
 #include "FPSOutfitStairVisibility.h"
 #include "FPSModularOutfitComponent.generated.h"
@@ -52,6 +53,8 @@ public:
     /** Release only this body's followers before changing its source skeleton. */
     void ResetBodyPresentation();
     void SetBodyType(FName BodyId);
+    /** Syncs face skin tone onto all exposed bare-skin modular body & 1P viewmodel parts. */
+    void SetFaceSkinTone(const FFPSFaceCustomization& InFace);
     void CollectBodyAssets(FName BodyId,const FString& BodyMesh,TArray<FSoftObjectPath>& Out) const;
     /** Readiness of this pawn's current world outfit only, excluding viewmodel loads. */
     bool IsWorldPresentationReady() const { return bWorldPresentationReady; }
@@ -100,6 +103,7 @@ private:
     bool bWorldPresentationReady = false;
     float RobeStairUntil = -1.f;
     bool bHideRobeCalves = false;
+    FFPSFaceCustomization AppliedFaceSkinTone;
     void UpdateRobeStairVisibility();
     void DiscoverSources();
     void UpdatePresentation(USkeletalMeshComponent* Source,const TSharedPtr<FJsonObject>& Profile,bool bWorld,bool bLowerBody=false);

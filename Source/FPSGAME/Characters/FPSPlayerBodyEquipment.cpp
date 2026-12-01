@@ -1,4 +1,5 @@
 #include "FPSPlayerBodyComponent.h"
+#include "FPSFaceCustomizationApply.h"
 #include "../Weapons/Kukri/KukriRhythm.h"
 #include "FPSBodyOutfitResources.h"
 #include "Engine/AssetManager.h"
@@ -885,4 +886,11 @@ void UFPSPlayerBodyComponent::ApplyOutfit(const TArray<FFPSBodyOutfitSlot>& Outf
         }
     }
     ApplyWorldBodyVisibility();
+    if(FPSFaceCatalog::IsCustomizableHead(AppliedAppearance.HeadId))
+    {
+        FPSFaceCustomizationApply::ApplySkinTone(HeadMesh.Get(),Body,AppliedAppearance.Face);
+        if(FirstPersonLowerBody)FPSFaceCustomizationApply::ApplySkinTone(nullptr,FirstPersonLowerBody.Get(),AppliedAppearance.Face);
+        if(auto* Modular=GetOwner()->FindComponentByClass<UFPSModularOutfitComponent>())
+            Modular->SetFaceSkinTone(AppliedAppearance.Face);
+    }
 }

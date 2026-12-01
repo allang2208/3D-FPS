@@ -395,9 +395,68 @@ bool UColdSteelStatusModel::CommitCampfireState(FColdSteelProfile State,const FS
 }
 bool UColdSteelStatusModel::SetPlayerAppearance(FName HeadId,FName HairId)
 {
-    if(Current.PlayerHeadId==HeadId&&Current.PlayerHairId==HairId)return true;
-    auto Next=Snapshot();Next.PlayerHeadId=HeadId;Next.PlayerHairId=HairId;
+    const bool bWasFemale=FPSFaceCatalog::IsFemaleHead(Current.PlayerHeadId);
+    const bool bNowFemale=FPSFaceCatalog::IsFemaleHead(HeadId);
+    auto Next=Snapshot();
+    // Preserve outgoing gender's face & hair in its dedicated slot before switching so neither overwrites the other.
+    if(bWasFemale)
+    {
+        Next.SavedFemaleHairId=Current.PlayerHairId.IsNone()?FPSFaceCatalog::DefaultHairIdFor(true):Current.PlayerHairId;
+        Next.SavedFemaleFaceCustomization=Current.PlayerFaceCustomization;
+    }
+    else
+    {
+        Next.SavedMaleHairId=Current.PlayerHairId.IsNone()?FPSFaceCatalog::DefaultHairIdFor(false):Current.PlayerHairId;
+        Next.SavedMaleFaceCustomization=Current.PlayerFaceCustomization;
+    }
+
+    FName TargetHair=HairId;
+    FFPSFaceCustomization TargetFace=Current.PlayerFaceCustomization;
+    if(bNowFemale!=bWasFemale)
+    {
+        if(bNowFemale)
+        {
+            TargetHair=!Next.SavedFemaleHairId.IsNone()?Next.SavedFemaleHairId:HairId;
+            TargetFace=Next.SavedFemaleFaceCustomization;
+        }
+        else
+        {
+            TargetHair=!Next.SavedMaleHairId.IsNone()?Next.SavedMaleHairId:HairId;
+            TargetFace=Next.SavedMaleFaceCustomization;
+        }
+        TargetFace.Sanitize();
+    }
+    else
+    {
+        if(bNowFemale)Next.SavedFemaleHairId=TargetHair;
+        else Next.SavedMaleHairId=TargetHair;
+    }
+
+    if(Current.PlayerHeadId==HeadId&&Current.PlayerHairId==TargetHair&&Current.PlayerFaceCustomization==TargetFace)return true;
+    Next.PlayerHeadId=HeadId;Next.PlayerHairId=TargetHair;Next.PlayerFaceCustomization=TargetFace;
     // A cosmetic change must not re-equip weapons or interrupt an active action.
+    return PersistState(MoveTemp(Next),false);
+}
+bool UColdSteelStatusModel::SetPlayerFaceCustomization(FName HeadId,FName HairId,FFPSFaceCustomization Face)
+{
+    Face.Sanitize();
+    const bool bFemale=FPSFaceCatalog::IsFemaleHead(HeadId);
+    auto Next=Snapshot();
+    if(bFemale)
+    {
+        Next.SavedFemaleHairId=HairId;
+        Next.SavedFemaleFaceCustomization=Face;
+    }
+    else
+    {
+        Next.SavedMaleHairId=HairId;
+        Next.SavedMaleFaceCustomization=Face;
+    }
+    if(Current.PlayerHeadId==HeadId&&Current.PlayerHairId==HairId&&Current.PlayerFaceCustomization==Face
+        &&Current.SavedMaleHairId==Next.SavedMaleHairId&&Current.SavedMaleFaceCustomization==Next.SavedMaleFaceCustomization
+        &&Current.SavedFemaleHairId==Next.SavedFemaleHairId&&Current.SavedFemaleFaceCustomization==Next.SavedFemaleFaceCustomization)
+        return true;
+    Next.PlayerHeadId=HeadId;Next.PlayerHairId=HairId;Next.PlayerFaceCustomization=Face;
     return PersistState(MoveTemp(Next),false);
 }
 bool UColdSteelStatusModel::PersistState(FColdSteelProfile State,bool bApplyPawn)

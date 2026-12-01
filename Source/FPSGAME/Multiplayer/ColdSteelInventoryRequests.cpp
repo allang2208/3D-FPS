@@ -89,7 +89,7 @@ bool AColdSteelPlayerState::RequestInventoryAction(FColdSteelInventoryRequest Re
         bInventoryRequestPending=false;InventoryRequestPawn.Reset();bHasLastSent=false;HeartbeatTimer=0.f;
         Model->PostNotice(TEXT("种植库存正在同步"),TEXT("请等待服务端确认当前库存后重试"));return false;
     }
-    const bool AppearanceUploaded=bHasUploadedAppearance&&Currency.PlayerHeadId==UploadedHeadId&&Currency.PlayerHairId==UploadedHairId;
+    const bool AppearanceUploaded=bHasUploadedAppearance&&Currency.PlayerHeadId==UploadedHeadId&&Currency.PlayerHairId==UploadedHairId&&Currency.PlayerFaceCustomization==UploadedFaceCustomization;
     if(TradeReady&&AppearanceUploaded&&!Baseline.IsEmpty()&&Baseline==AcknowledgedInventoryBaseline)
     {
         PendingUpload.Reset();PendingNormBlob.Reset();
@@ -106,7 +106,7 @@ bool AColdSteelPlayerState::RequestInventoryAction(FColdSteelInventoryRequest Re
     PendingUpload.Reset();PendingNormBlob.Reset();
     if(!ColdSteelProfileTransfer::SaveToBlob(ScratchSave,PendingUpload))
     {bInventoryRequestPending=false;InventoryRequestPawn.Reset();return false;}
-    PendingUploadHeadId=ScratchSave->Profile.PlayerHeadId;PendingUploadHairId=ScratchSave->Profile.PlayerHairId;
+    PendingUploadHeadId=ScratchSave->Profile.PlayerHeadId;PendingUploadHairId=ScratchSave->Profile.PlayerHairId;PendingUploadFaceCustomization=ScratchSave->Profile.PlayerFaceCustomization;
     PendingUploadGunsmithSequence=LocalGunsmithSequence;
     PendingNormBlob=PendingUpload;PendingUploadId=++UploadCounter;NextChunkIndex=0;
     PendingSuper90Revision=Super90AppliedRevision;PendingUploadPawn=PC->GetPawn();

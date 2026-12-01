@@ -75,6 +75,9 @@ public:
     void CloseEnhancement();
     UFUNCTION(BlueprintCallable, Category="Cold Steel UI") bool OpenExpedition();
     UFUNCTION(BlueprintCallable, Category="Cold Steel UI") void CloseExpedition();
+    UFUNCTION(BlueprintCallable, Category="Cold Steel UI") bool OpenFaceCustomizer();
+    UFUNCTION(BlueprintCallable, Category="Cold Steel UI") void CloseFaceCustomizer();
+    bool IsFaceCustomizerOpen() const { return FaceCustomizerPanel != nullptr; }
     void PrepareExpeditionEquipment();
     void ResumeExpeditionAfterEquipment();
     void RunEnhancementAudit();
@@ -146,6 +149,7 @@ private:
     bool bWoodworkingReturnToCursor=false;
     UPROPERTY(Transient) TObjectPtr<class UColdSteelAlchemyWidget> AlchemyPanel;
     bool bAlchemyReturnToCursor=false;
+    UPROPERTY(Transient) TObjectPtr<class UColdSteelFaceCustomizerWidget> FaceCustomizerPanel;
     TSharedPtr<class SSmartTurretDrawer> SmartTurretDrawer;
     TWeakObjectPtr<class AVillageSmartTurret> ActiveSmartTurret;
 };

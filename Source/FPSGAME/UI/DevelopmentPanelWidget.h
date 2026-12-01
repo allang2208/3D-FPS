@@ -107,6 +107,7 @@ private:
     UFUNCTION() void ThirdPersonViewClicked();
     UFUNCTION() void FixedThirdPersonViewClicked();
     UFUNCTION() void BodyTypeClicked();
+    UFUNCTION() void FaceCustomizerClicked();
     UFUNCTION() void DisableTuningClicked();
     UFUNCTION() void QuestSelected(const FString& Definition);
     UFUNCTION() void ResetQuestClicked();
@@ -197,6 +198,7 @@ private:
     UPROPERTY(Transient) TObjectPtr<UWidget> TuningActions;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> TuningStatus;
     UPROPERTY(Transient) TObjectPtr<UButton> BodyTypeButton;
+    UPROPERTY(Transient) TObjectPtr<UButton> FaceCustomizerButton;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> BodyTypeStatus;
     UPROPERTY(Transient) TObjectPtr<UButton> SpawnButton;
     UPROPERTY(Transient) TObjectPtr<UButton> ClearButton;

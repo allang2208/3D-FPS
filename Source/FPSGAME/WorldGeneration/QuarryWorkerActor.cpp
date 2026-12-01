@@ -1,4 +1,5 @@
 #include "QuarryWorkerActor.h"
+#include "FPSWorkerHeadAppearance.h"
 #include "QuarryStoneWagon.h"
 #include "VillagePresentationView.h"
 #include "Animation/AnimSequence.h"
@@ -21,12 +22,7 @@ namespace QuarryWorkerAssets
     const TCHAR* BodySK = TEXT("/Game/Characters/VillageBlacksmithNPC20261118/SK_Smith_Body.SK_Smith_Body");
     const TCHAR* CoveredMat = TEXT("/Game/Characters/VillageBlacksmithNPC20261118/BodyOutfit/Materials/M_Smith_Covered.M_Smith_Covered");
 
-    // 3 visually distinct complete head + workwear combinations sharing SKM_Jason_body_Skeleton.
-    const TCHAR* RoleHeads[3] = {
-        TEXT("/Game/Characters/VillageBlacksmithNPC20261118/SK_Smith_Head.SK_Smith_Head"),
-        TEXT("/Game/Characters/VillageMasterArtisan/SK_MasterArtisan_Head.SK_MasterArtisan_Head"),
-        TEXT("/Game/Characters/VillageCarpenterNPC/Head/SK_Carpenter_Head.SK_Carpenter_Head"),
-    };
+    // Workwear sets sharing SKM_Jason_body_Skeleton (heads are driven by FPSWorkerHeadAppearance via SKM_Jason_head_Customizable).
     const TCHAR* RoleWorkwear[3] = {
         TEXT("/Game/Characters/VillageBlacksmithNPC20261118/SK_Smith_Outfit.SK_Smith_Outfit"),
         TEXT("/Game/Characters/VillageMasterArtisan/SK_MasterArtisan_Workwear.SK_MasterArtisan_Workwear"),
@@ -146,6 +142,7 @@ void AQuarryWorker::EndPlay(const EEndPlayReason::Type EndPlayReason)
         RemoveTickPrerequisiteActor(OldWagon);
     }
     TickPrereqWagon.Reset();
+    FPSWorkerHeadAppearance::ClearWorkerHeadGrooms(HeadGrooms);
     Super::EndPlay(EndPlayReason);
 }
 
@@ -257,7 +254,6 @@ void AQuarryWorker::ApplyAppearanceAndAnims()
     if (bAppearanceApplied && AppliedRole == ClampedRole) return;
 
     USkeletalMesh* BodySK = LoadObject<USkeletalMesh>(nullptr, QuarryWorkerAssets::BodySK);
-    USkeletalMesh* HeadSK = LoadObject<USkeletalMesh>(nullptr, QuarryWorkerAssets::RoleHeads[ClampedRole]);
     USkeletalMesh* WearSK = LoadObject<USkeletalMesh>(nullptr, QuarryWorkerAssets::RoleWorkwear[ClampedRole]);
     if (!BodySK)
     {
@@ -266,22 +262,16 @@ void AQuarryWorker::ApplyAppearanceAndAnims()
     }
 
     BodyMesh->SetSkeletalMeshAsset(BodySK);
-    // Armpit/torso masking so bare SK_Smith_Body never pokes through long-sleeve work shirts during mining/chiseling!
+    // Mask covered SK_Smith_Body slots (Sleeves, Torso, NeckSeam) so SKM_Jason_head_Customizable provides a seamless neck.
     if (UMaterialInterface* Covered = LoadObject<UMaterialInterface>(nullptr, QuarryWorkerAssets::CoveredMat))
     {
         BodyMesh->SetMaterial(0, Covered);
         BodyMesh->SetMaterial(3, Covered);
+        BodyMesh->SetMaterial(5, Covered);
     }
-    if (HeadSK)
-    {
-        HeadMesh->SetSkeletalMeshAsset(HeadSK);
-        HeadMesh->SetLeaderPoseComponent(BodyMesh);
-        HeadMesh->SetComponentTickEnabled(false);
-    }
-    else
-    {
-        UE_LOG(LogTemp, Error, TEXT("QUARRY_WORKER role=%u missing HeadSK: %s"), ClampedRole, QuarryWorkerAssets::RoleHeads[ClampedRole]);
-    }
+    FPSWorkerHeadAppearance::ApplyWorkerHead(
+        this, BodyMesh, HeadMesh, HeadGrooms,
+        FPSWorkerHeadAppearance::EWorkerSite::Quarry, ClampedRole, QuarryWorkerAssets::MaxDrawDistCm);
     if (WearSK)
     {
         WorkwearMesh->SetSkeletalMeshAsset(WearSK);
@@ -323,7 +313,7 @@ void AQuarryWorker::ApplyToolAndVisibility()
     SetActorHiddenInGame(!bVisible);
     Capsule->SetCollisionEnabled(bVisible ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
     BodyMesh->SetVisibility(bVisible);
-    HeadMesh->SetVisibility(bVisible);
+    FPSWorkerHeadAppearance::SetWorkerHeadVisibility(HeadMesh, HeadGrooms, bVisible, bWorkerRTVisible);
     WorkwearMesh->SetVisibility(bVisible);
 
     const EQuarryWorkerTool Tool = static_cast<EQuarryWorkerTool>(ReplicatedTool);
@@ -389,8 +379,9 @@ void AQuarryWorker::UpdateRayTracingVisibility(bool bForce)
     if (bForce || bWantRT != bWorkerRTVisible)
     {
         bWorkerRTVisible = bWantRT;
-        for (USkeletalMeshComponent* Comp : { BodyMesh.Get(), HeadMesh.Get(), WorkwearMesh.Get() })
+        for (USkeletalMeshComponent* Comp : { BodyMesh.Get(), WorkwearMesh.Get() })
             if (Comp) Comp->SetVisibleInRayTracing(bWantRT);
+        FPSWorkerHeadAppearance::SetWorkerHeadRayTracing(HeadMesh, HeadGrooms, bWantRT);
     }
 }
 

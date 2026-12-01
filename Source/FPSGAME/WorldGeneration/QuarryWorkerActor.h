@@ -13,6 +13,7 @@ class UStaticMesh;
 class UAnimSequence;
 class UParticleSystem;
 class USoundBase;
+class UGroomComponent;
 class AQuarryStoneWagon;
 
 UENUM()
@@ -69,6 +70,7 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<USkeletalMeshComponent> WorkwearMesh;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> ToolMesh;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> OffhandToolMesh;
+    UPROPERTY(Transient) TArray<TObjectPtr<UGroomComponent>> HeadGrooms;
 
     UPROPERTY(ReplicatedUsing=OnRep_WorkerRole) uint8 WorkerRole = 0;
     UPROPERTY(ReplicatedUsing=OnRep_WorkState) uint8 ReplicatedAnimState = 0;

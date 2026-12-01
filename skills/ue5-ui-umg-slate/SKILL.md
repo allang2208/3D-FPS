@@ -51,3 +51,5 @@ description: Plan and implement UE5.6-UE5.8 panels, tabs, sections, cards and po
 滚动区统一接入 `ColdSteelScrollBar` 金色脉冲滚动条（Slate `ApplyGoldScroll`／UMG `UColdSteelScrollBox`，专服跳过、祖先链可见性与几何尺寸门控），以及实时数值抽屉的逐项脏检查，参见[冷钢金色脉冲滚动条与实时面板脏检查](references/gold-pulse-scrollbar-and-live-panels.md)。为什么：各面板复制样式会分叉，未门控的 30 Hz 失效会让隐藏面板持续重绘。
 
 装备固定详情的栏目、脉冲箭头和符号字体覆盖（[操作参考](references/pinned-equipment-and-glyphs.md)）。
+
+3D 实时捏脸工作室（单通道 Lit `FColdSteelPreviewScene` 与 360° 哑光背景罩避免双 Capture 破坏 HairStrands、`IsCompiling()/IsRenderStateDirty()` 毛发就绪门控、`UScaleBox(ScaleToFit)` 竖构图肖像防拉伸、`FontDPI=72`、规避 Texture Pool 红条与 `SColdSteelCenterSlider` 零中点双向滑条），参见[3D 实时捏脸工作室与肖像卡片规范](references/face-customizer-3d-studio.md)。为什么：双相机扣底会破坏 UE 5.8 发丝渲染，未控纹理流式预算与纵横比会造成显存红字与人脸拉伸。

@@ -1,4 +1,5 @@
 #include "FPSPlayerBodyComponent.h"
+#include "FPSFaceCustomizationApply.h"
 #include "../Movement/HorseRiderComponent.h"
 #include "FPSBodyOutfitResources.h"
 #include "FPSPlayerHeadAnimInstance.h"
@@ -15,6 +16,7 @@
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/SkinnedAssetCommon.h"
 #include "Engine/StreamableManager.h"
 #include "EngineUtils.h"
 #include "GroomComponent.h"
@@ -91,7 +93,11 @@ ULODSyncComponent* FPSBodyAppearance::AssembleHeadGrooms(USkeletalMeshComponent&
         auto* Binding=Cast<UGroomBindingAsset>(FSoftObjectPath(Text(Recipe,TEXT("binding"))).ResolveObject());
         if(!Asset||!Binding){UE_LOG(LogTemp,Error,TEXT("Groom unavailable for %s"),*Head.GetSkeletalMeshAsset()->GetName());continue;}
         auto* Groom=NewObject<UGroomComponent>(Body.GetOwner(),NAME_None,RF_Transient);
+        const FString AssetStr=Text(Recipe,TEXT("asset"));
         if(Scalp)Groom->ComponentTags.Add(TEXT("HeadScalpHair"));
+        if(AssetStr.Contains(TEXT("Eyelash")))Groom->ComponentTags.Add(TEXT("HeadEyelashes"));
+        if(AssetStr.Contains(TEXT("Eyebrow")))Groom->ComponentTags.Add(TEXT("HeadEyebrows"));
+        if(AssetStr.Contains(TEXT("Beard")))Groom->ComponentTags.Add(TEXT("HeadBeard"));
         Body.GetOwner()->AddInstanceComponent(Groom);Groom->SetupAttachment(&Head);
         Groom->SetGroomAsset(Asset,Binding,false);
         // MetaHuman assembly authors the local simulation frame separately
@@ -118,6 +124,7 @@ ULODSyncComponent* FPSBodyAppearance::AssembleHeadGrooms(USkeletalMeshComponent&
             Groom->SimulationSettings.bOverrideSettings=true;
             Groom->SimulationSettings.SolverSettings.bEnableSimulation=false;
         }
+        Groom->bUseAttachParentBound=true;
         Groom->SetCollisionEnabled(ECollisionEnabled::NoCollision);Groom->SetGenerateOverlapEvents(false);
         Groom->RegisterComponent();Groom->AddTickPrerequisiteComponent(&Head);HeadGrooms.Add(Groom);
         const TArray<TSharedPtr<FJsonValue>>* LODs=nullptr;
@@ -144,8 +151,15 @@ ULODSyncComponent* FPSBodyAppearance::AssembleHeadGrooms(USkeletalMeshComponent&
         return Result;
     };
     FLODMappingData BodyMapping=Mapping(BodyLODs);
+    FLODMappingData HeadMapping=Mapping(FaceLODs);
+    // Keep customizable heads (e.g. Kaitlin LOD0 18.6k verts with 40 morphs) on LOD0 at close/medium distances so face morphs stay crisp.
+    if(Head.GetSkeletalMeshAsset()->FindMorphTarget(TEXT("MFC_Face_1"))!=nullptr&&HeadMapping.Mapping.Num()>1)
+    {
+        HeadMapping.Mapping[0]=0;
+        HeadMapping.Mapping[1]=0;
+    }
     AppearanceLODSync->CustomLODMapping.Add(Body.GetFName(),BodyMapping);
-    AppearanceLODSync->CustomLODMapping.Add(Head.GetFName(),Mapping(FaceLODs));
+    AppearanceLODSync->CustomLODMapping.Add(Head.GetFName(),HeadMapping);
     for(auto Groom:HeadGrooms)
     {
         AppearanceLODSync->ComponentsToSync.Add(FComponentSync(Groom->GetFName(),ESyncOption::Passive));
@@ -253,6 +267,7 @@ void UFPSPlayerBodyComponent::FinishInitialAppearance()
 FFPSBodyAppearance UFPSPlayerBodyComponent::ResolveAppearance(FFPSBodyAppearance Value) const
 {
     using namespace FPSBodyAppearance;
+    Value.Face.Sanitize();
     const auto Selected=ConfigurationForHead(Value.HeadId);
     const auto Heads=Object(Selected,TEXT("heads"));
     if(!Object(Heads,Value.HeadId.ToString()))Value.HeadId=FName(*Text(Selected,TEXT("default_head")));
@@ -270,10 +285,21 @@ bool UFPSPlayerBodyComponent::SetHeadAndHair(FName HeadId,FName HairId)
     if(!Profile||!Profile->SetPlayerAppearance(HeadId,HairId))return false;
     RefreshAppearance(Profile);return true;
 }
+bool UFPSPlayerBodyComponent::SetFaceCustomization(FName HeadId,FName HairId,const FFPSFaceCustomization& Face)
+{
+    if(!Character.IsValid()||!Character->IsLocallyControlled()||!Character->GetGameInstance())return false;
+    FFPSBodyAppearance Requested;Requested.HeadId=HeadId;Requested.HairId=HairId;Requested.Face=Face;
+    Requested.Face.Sanitize();
+    const FFPSBodyAppearance Resolved=ResolveAppearance(Requested);
+    if(Resolved.HeadId!=HeadId)return false;
+    auto* Profile=Character->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
+    if(!Profile||!Profile->SetPlayerFaceCustomization(Resolved.HeadId,Resolved.HairId,Resolved.Face))return false;
+    RefreshAppearance(Profile);return true;
+}
 void UFPSPlayerBodyComponent::RefreshAppearance(UColdSteelStatusModel* Profile)
 {
     FFPSBodyAppearance Next;
-    if(Profile){Next.HeadId=Profile->PlayerHeadId();Next.HairId=Profile->PlayerHairId();}
+    if(Profile){Next.HeadId=Profile->PlayerHeadId();Next.HairId=Profile->PlayerHairId();Next.Face=Profile->PlayerFaceCustomization();}
     Next=ResolveAppearance(Next);
     if(GetOwner()->HasAuthority()&&!(Next==ReplicatedAppearance))
     {ReplicatedAppearance=Next;GetOwner()->ForceNetUpdate();}
@@ -292,6 +318,22 @@ void UFPSPlayerBodyComponent::ApplyAppearance(FFPSBodyAppearance Value)
     if(Value==AppliedAppearance&&(HeadMesh||AppearanceLoad.IsValid()||bAppearanceLoadFailed))return;
     const auto Selected=ConfigurationForHead(Value.HeadId);
     const bool bChangeBody=Selected!=Configuration;
+    // Fast path: when only morph targets or eye/hair/skin colors changed on the same head & grooms, update in-place with zero rebuild.
+    if(!bChangeBody&&HeadMesh&&!AppearanceLoad.IsValid()&&!bAppearanceLoadFailed
+        &&Value.HeadId==AppliedAppearance.HeadId&&Value.HairId==AppliedAppearance.HairId
+        &&Value.Face.EyebrowStyleId==AppliedAppearance.Face.EyebrowStyleId
+        &&Value.Face.BeardStyleId==AppliedAppearance.Face.BeardStyleId)
+    {
+        AppliedAppearance=Value;
+        if(FPSFaceCatalog::IsCustomizableHead(Value.HeadId))
+        {
+            FPSFaceCustomizationApply::ApplyAll(HeadMesh.Get(),Body,HeadGrooms,Value.Face);
+            if(FirstPersonLowerBody)FPSFaceCustomizationApply::ApplySkinTone(nullptr,FirstPersonLowerBody.Get(),Value.Face);
+            if(auto* Modular=GetOwner()->FindComponentByClass<UFPSModularOutfitComponent>())
+                Modular->SetFaceSkinTone(Value.Face);
+        }
+        return;
+    }
     const auto Head=Object(Object(Selected,TEXT("heads")),Value.HeadId.ToString());
     AppliedAppearance=Value;bAppearanceLoadFailed=false;
     const uint32 Request=++AppearanceRequest;
@@ -306,7 +348,27 @@ void UFPSPlayerBodyComponent::ApplyAppearance(FFPSBodyAppearance Value)
     {bAppearanceLoadFailed=true;UE_LOG(LogTemp,Error,TEXT("Player head recipe unavailable: %s; complete fallback retained"),*Value.HeadId.ToString());return;}
     const FString MeshPath=Text(Head,TEXT("mesh"));
     const auto MaterialOverrides=Object(Head,TEXT("materials"));
+    const bool bIsFemaleHead=FPSFaceCatalog::IsFemaleHead(Value.HeadId);
     TArray<TSharedPtr<FJsonObject>> GroomRecipes;Grooms(Head,GroomRecipes);
+    if(const auto Eyebrows=Object(Head,TEXT("eyebrow_styles")))
+    {
+        const FString BrowKey=FPSFaceCatalog::EyebrowKey(Value.Face.EyebrowStyleId,bIsFemaleHead).ToString();
+        auto BrowEntry=Object(Eyebrows,BrowKey);
+        if(!BrowEntry)BrowEntry=Object(Eyebrows,TEXT("default"));
+        Grooms(BrowEntry,GroomRecipes);
+    }
+    if(const auto Eyelashes=Object(Head,TEXT("eyelash_styles")))
+    {
+        const FString LashKey=FPSFaceCatalog::EyelashKey(Value.Face.BeardStyleId).ToString();
+        auto LashEntry=Object(Eyelashes,LashKey);
+        if(!LashEntry)LashEntry=Object(Eyelashes,TEXT("thick_curl"));
+        Grooms(LashEntry,GroomRecipes);
+    }
+    if(const auto Beards=Object(Head,TEXT("beard_styles")))
+    {
+        const FString BeardKey=FPSFaceCatalog::BeardKey(Value.Face.BeardStyleId).ToString();
+        Grooms(Object(Beards,BeardKey),GroomRecipes);
+    }
     const int32 ScalpStart=GroomRecipes.Num();
     Grooms(Object(Object(Head,TEXT("hair_styles")),Value.HairId.ToString()),GroomRecipes);
     TArray<FSoftObjectPath> Paths;Paths.Add(FSoftObjectPath(MeshPath));
@@ -387,6 +449,7 @@ void UFPSPlayerBodyComponent::ApplyAppearance(FFPSBodyAppearance Value)
         HeadMesh=NewObject<USkeletalMeshComponent>(GetOwner(),NAME_None,RF_Transient);
         GetOwner()->AddInstanceComponent(HeadMesh);HeadMesh->SetupAttachment(Parent);
         HeadMesh->SetSkeletalMeshAsset(Mesh);HeadMesh->SetRelativeTransform(FTransform::Identity);
+        HeadMesh->SkinCacheUsage.Init(ESkinCacheUsage::Enabled,FMath::Max(1,Mesh->GetLODNum()));
         for(const auto& Pair:Materials)
             if(auto* Material=Cast<UMaterialInterface>(Pair.Value.ResolveObject()))
                 HeadMesh->SetMaterialByName(Pair.Key,Material);
@@ -395,6 +458,13 @@ void UFPSPlayerBodyComponent::ApplyAppearance(FFPSBodyAppearance Value)
         HeadMesh->SetAnimInstanceClass(UFPSPlayerHeadAnimInstance::StaticClass());
         HeadMesh->RegisterComponent();HeadMesh->AddTickPrerequisiteComponent(Parent);
         AppearanceLODSync=AssembleHeadGrooms(*Parent,*HeadMesh,GroomRecipes,ScalpStart,HeadGrooms);
+        if(FPSFaceCatalog::IsCustomizableHead(Value.HeadId))
+        {
+            FPSFaceCustomizationApply::ApplyAll(HeadMesh.Get(),Parent,HeadGrooms,Value.Face);
+            if(FirstPersonLowerBody)FPSFaceCustomizationApply::ApplySkinTone(nullptr,FirstPersonLowerBody.Get(),Value.Face);
+            if(auto* Modular=GetOwner()->FindComponentByClass<UFPSModularOutfitComponent>())
+                Modular->SetFaceSkinTone(Value.Face);
+        }
         UpdateAppearanceVisibility();
         // Streaming completion alone does not mean CopyPose has evaluated. Reveal
         // the initial assembly from the head's first finalized pose, not a timer.
@@ -431,7 +501,8 @@ void UFPSPlayerBodyComponent::UpdateAppearanceVisibility()
     for(auto Groom:HeadGrooms)
     {
         if(!Groom)continue;
-        const bool bGroomVisible=Visible&&!bSuppressLocalFirstPersonGrooms&&!(bHeadEquipmentCoversHair&&Groom->ComponentHasTag(TEXT("HeadScalpHair")));
+        const bool bCoveredByHelmet=bHeadEquipmentCoversHair&&(Groom->ComponentHasTag(TEXT("HeadScalpHair"))||Groom->ComponentHasTag(TEXT("HeadBeard")));
+        const bool bGroomVisible=Visible&&!bSuppressLocalFirstPersonGrooms&&!bCoveredByHelmet;
         FPSBodyEquipment::ApplyOwnerVisibilityFlags(Groom,false,HideHead);
         FPSBodyEquipment::ApplyShadowFlags(Groom,!bSuppressLocalFirstPersonGrooms&&ShouldWorldBodyCastShadow()&&!bInitialAppearancePending);
         if(Groom->bVisibleInRayTracing!=bGroomVisible)
