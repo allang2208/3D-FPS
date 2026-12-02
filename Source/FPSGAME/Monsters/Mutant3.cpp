@@ -4,6 +4,7 @@
 #include "MonsterCombatComponent.h"
 #include "HumanoidKnockdownComponent.h"
 #include "MonsterCombatTuning.h"
+#include "MonsterRagdollPhysics.h"
 #include "AIController.h"
 #include "Animation/AnimSequence.h"
 #include "Components/CapsuleComponent.h"
@@ -42,10 +43,14 @@ AMutant3::AMutant3(const FObjectInitializer& ObjectInitializer) : Super(ObjectIn
     static ConstructorHelpers::FObjectFinder<UAnimSequence> Flight(TEXT("/Game/Monsters/Mutant3Meshy/KhaimeraV2/Animations/A_Mutant3_PounceFlight.A_Mutant3_PounceFlight"));
     static ConstructorHelpers::FObjectFinder<UAnimSequence> Land(TEXT("/Game/Monsters/Mutant3Meshy/KhaimeraV2/Animations/A_Mutant3_PounceLand.A_Mutant3_PounceLand"));
     static ConstructorHelpers::FObjectFinder<UAnimSequence> Death(TEXT("/Game/Monsters/Mutant3Meshy/Animations/A_Mutant3_Death.A_Mutant3_Death"));
+    static ConstructorHelpers::FObjectFinder<UAnimSequence> DeathV3(TEXT("/Game/Monsters/Mutant3Meshy/KhaimeraV2/Animations/A_Mutant3_Death_V3.A_Mutant3_Death_V3"));
     static ConstructorHelpers::FObjectFinder<UAnimSequence> Stagger(TEXT("/Game/Monsters/Mutant3Meshy/Animations/A_Mutant3_Stagger.A_Mutant3_Stagger"));
     static ConstructorHelpers::FClassFinder<AAIController> AI(TEXT("/Game/Monsters/AI/BP_MonsterAIController"));
     VisualMesh = Model.Object; IdleClip = Idle.Object; WalkClip = Run.Object;
     RunningClip = Run.Object; FastRunClip = Fast.Object; AttackClip = Attack.Object; DeathClip = Death.Object;
+    DeathClips.Reset();
+    if (Death.Object) DeathClips.Add(Death.Object);
+    if (DeathV3.Object) DeathClips.Add(DeathV3.Object);
     ClawClips = {Attack.Object, ClawB.Object, ClawC.Object};
     PounceWindupClip = Windup.Object; PounceFlightClip = Flight.Object; PounceLandClip = Land.Object;
     Combat->HitClip = Stagger.Object;
@@ -58,8 +63,16 @@ void AMutant3::BeginPlay()
     ConfigureFeralNavigation();
     if (!Combat->HitClip)
         Combat->HitClip = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/Mutant3Meshy/Animations/A_Mutant3_Stagger.A_Mutant3_Stagger"));
+    if (HasAuthority())
+    {
+        int32 ValidDeaths = 0;
+        for (const TObjectPtr<UAnimSequence>& Candidate : DeathClips)
+            if (Candidate) ++ValidDeaths;
+        DeathClipVariant = ValidDeaths > 1 ? static_cast<uint8>(FMath::RandRange(0, FMath::Min(ValidDeaths - 1, 255))) : 0;
+    }
     Super::BeginPlay();
-    OnCharacterMovementUpdated.AddDynamic(this, &ThisClass::UpdateFeralFloorOffset);
+    if (GetNetMode() != NM_DedicatedServer)
+        OnCharacterMovementUpdated.AddDynamic(this, &ThisClass::UpdateFeralFloorOffset);
     InitializeSurfaceStreaming();
 }
 
@@ -78,6 +91,7 @@ void AMutant3::ConfigureFeralNavigation()
 
 void AMutant3::UpdateFeralFloorOffset(float DeltaSeconds, FVector OldLocation, FVector OldVelocity)
 {
+    if (GetNetMode() == NM_DedicatedServer) return;
     auto* BodyMesh = GetMesh();
     auto* Move = GetCharacterMovement();
     if (State == ENurseState::Dead || BodyMesh->IsSimulatingPhysics() || BodyMesh->GetAttachParent() != GetCapsuleComponent() ||
@@ -134,6 +148,11 @@ void AMutant3::StartStateAnimation(UAnimSequence* Clip, bool bLoop)
     // State and the action record can arrive in either RepNotify order.
     if (!HasAuthority() && State == ENurseState::Attack && NetworkFeral.Phase != EMutant3FeralPhase::None)
     { PresentNetworkFeralPhase(); return; }
+    if (State != ENurseState::Attack)
+    {
+        PresentedNetworkFeralPhase = EMutant3FeralPhase::None;
+        PresentedNetworkFeralStartedAt = -1.;
+    }
     if (bLoop)
     {
         if (State == ENurseState::Chase) SetWalkAnimationRate(1.f);
@@ -161,19 +180,17 @@ void AMutant3::TransitionFeralLocomotion(UAnimSequence* Clip, float PlayRate, fl
     const UAnimSequence* Previous = Animation->ActiveClip;
     // V2 run contains three strides, sprint contains two. Normalizing by the
     // whole clip duration does not align feet; use their sampled gait map.
-    if (Previous && Previous->GetPathName().StartsWith(TEXT("/Game/Monsters/Mutant3Meshy/KhaimeraV2/")) &&
+    const bool bRunToSprint = Previous == RunningClip && Clip == FastRunClip;
+    const bool bSprintToRun = Previous == FastRunClip && Clip == RunningClip;
+    if ((bRunToSprint || bSprintToRun) && Previous &&
+        Previous->GetPathName().StartsWith(TEXT("/Game/Monsters/Mutant3Meshy/KhaimeraV2/")) &&
         Clip->GetPathName().StartsWith(TEXT("/Game/Monsters/Mutant3Meshy/KhaimeraV2/")))
     {
-        if (Previous == RunningClip && Clip == FastRunClip)
-        {
-            const int32 Frame = FMath::RoundToInt(Animation->ClipTime*60.f) % UE_ARRAY_COUNT(Mutant3GaitPhases::RunToSprint);
-            Settings.StartTime = Mutant3GaitPhases::RunToSprint[Frame]/60.f;
-        }
-        else if (Previous == FastRunClip && Clip == RunningClip)
-        {
-            const int32 Frame = FMath::RoundToInt(Animation->ClipTime*60.f) % UE_ARRAY_COUNT(Mutant3GaitPhases::SprintToRun);
-            Settings.StartTime = Mutant3GaitPhases::SprintToRun[Frame]/60.f;
-        }
+        const int32 RawFrame = FMath::Max(0, FMath::RoundToInt(Animation->ClipTime * 60.f));
+        if (bRunToSprint)
+            Settings.StartTime = Mutant3GaitPhases::RunToSprint[RawFrame % UE_ARRAY_COUNT(Mutant3GaitPhases::RunToSprint)] / 60.f;
+        else
+            Settings.StartTime = Mutant3GaitPhases::SprintToRun[RawFrame % UE_ARRAY_COUNT(Mutant3GaitPhases::SprintToRun)] / 60.f;
     }
     Animation->TransitionTo(Clip, true, false, BlendSeconds, Settings);
 }
@@ -218,6 +235,8 @@ float AMutant3::TakeDamage(float Damage, const FDamageEvent& Event, AController*
 
 void AMutant3::StartHitPresentation(UAnimSequence* Clip, float Duration)
 {
+    PresentedNetworkFeralPhase = EMutant3FeralPhase::None;
+    PresentedNetworkFeralStartedAt = -1.;
     CancelFeralAction();
     if (auto* Animation = GetBlendedAnimation())
         Animation->BeginHitReaction(Clip, Combat->IsParryReaction() ? Combat->GetParryDirection() : IncomingHitDirection, Combat->IsParryReaction(), .07f);
@@ -229,15 +248,32 @@ void AMutant3::SetHitPresentationTime(UAnimSequence* Clip, float Elapsed, float 
     if (auto* Animation = GetBlendedAnimation()) Animation->SetHitReactionTime(ReactionElapsed, Remaining);
 }
 
+UAnimSequence* AMutant3::ResolveDeathClip() const
+{
+    TArray<UAnimSequence*, TInlineAllocator<4>> Pool;
+    for (const TObjectPtr<UAnimSequence>& Candidate : DeathClips)
+        if (Candidate) Pool.Add(Candidate.Get());
+    if (DeathClip && !Pool.Contains(DeathClip.Get()))
+        return DeathClip.Get();
+    if (!Pool.IsEmpty())
+        return Pool[DeathClipVariant % Pool.Num()];
+    return DeathClip.Get();
+}
+
 void AMutant3::StartDeathPresentation()
 {
+    PresentedNetworkFeralPhase = EMutant3FeralPhase::None;
+    PresentedNetworkFeralStartedAt = -1.;
     CancelFeralAction();
+    GetWorldTimerManager().ClearTimer(DeathRagdollTimer);
+    if (bRagdollActive) return;
     GetMesh()->SetSimulatePhysics(false);
     GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    if (DeathClip)
-        if (auto* Animation = GetBlendedAnimation()) Animation->TransitionTo(DeathClip, false, false, AnimationBlendSeconds);
+    ActiveDeathClip = ResolveDeathClip();
+    if (ActiveDeathClip)
+        if (auto* Animation = GetBlendedAnimation()) Animation->TransitionTo(ActiveDeathClip, false, false, AnimationBlendSeconds);
     if (!bDeathRagdoll) return;
-    const float Delay = DeathClip ? DeathClip->GetPlayLength() * MonsterCombatTuning::DeathAnimationFraction : 0.f;
+    const float Delay = ActiveDeathClip ? ActiveDeathClip->GetPlayLength() * MonsterCombatTuning::DeathAnimationFraction : 0.f;
     if (Delay > 0.f) GetWorldTimerManager().SetTimer(DeathRagdollTimer, this, &ThisClass::StartDeathRagdoll, Delay, false);
     else StartDeathRagdoll();
 }
@@ -252,33 +288,56 @@ void AMutant3::StartDeathRagdoll()
         UE_LOG(LogTemp, Error, TEXT("MUTANT3_RAGDOLL_ASSET_MISSING %s"), *GetName());
         return;
     }
-    if (DeathClip)
+    UAnimSequence* ChosenDeath = ActiveDeathClip ? ActiveDeathClip.Get() : ResolveDeathClip();
+    if (ChosenDeath)
         if (auto* Animation = GetBlendedAnimation())
         {
-            Animation->HoldClipAtTime(DeathClip->GetPlayLength() * MonsterCombatTuning::DeathAnimationFraction);
+            Animation->HoldClipAtTime(ChosenDeath->GetPlayLength() * MonsterCombatTuning::DeathAnimationFraction);
             BodyMesh->TickAnimation(0.f, false);
         }
     BodyMesh->RefreshBoneTransforms();
-    if (Knockdown)
+    // Knockdown owns authoritative corpse physics; remote clients run a bounded
+    // local cosmetic ragdoll so they never freeze at the 60% handoff pose.
+    if (HasAuthority() && Knockdown)
     {
-        Knockdown->StartDeath(DeathClip,DeathClip?DeathClip->GetPlayLength()*MonsterCombatTuning::DeathAnimationFraction:0.f);
-        bRagdollActive=BodyMesh->IsSimulatingPhysics();
+        Knockdown->StartDeath(ChosenDeath, ChosenDeath ? ChosenDeath->GetPlayLength() * MonsterCombatTuning::DeathAnimationFraction : 0.f);
+        bRagdollActive = BodyMesh->IsSimulatingPhysics();
         return;
     }
     BodyMesh->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+    BodyMesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
     BodyMesh->SetCollisionProfileName(TEXT("Ragdoll"));
     BodyMesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
     BodyMesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+    BodyMesh->UpdateKinematicBonesToAnim(BodyMesh->GetComponentSpaceTransforms(),
+        ETeleportType::TeleportPhysics, false, EAllowKinematicDeferral::DisallowDeferral);
+    MonsterRagdollPhysics::AlignContainerRoot(BodyMesh, TEXT("Hips"));
+    MonsterRagdollPhysics::RelaxJointDrives(BodyMesh);
     BodyMesh->bPauseAnims = true;
     BodyMesh->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipAllBones;
     BodyMesh->SetAllBodiesSimulatePhysics(true);
     BodyMesh->SetSimulatePhysics(true);
     BodyMesh->SetAllPhysicsLinearVelocity(FVector::ZeroVector);
     BodyMesh->SetAllPhysicsAngularVelocityInRadians(FVector::ZeroVector);
-    if (auto* Root = BodyMesh->GetBodyInstance(TEXT("Mutant3Root"))) Root->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     BodyMesh->WakeAllRigidBodies();
-    if (!DeathClip) BodyMesh->AddImpulse(IncomingHitDirection.GetSafeNormal2D()*90.f, TEXT("Hips"), true);
-    bRagdollActive = true;
+    if (!ChosenDeath) BodyMesh->AddImpulse(IncomingHitDirection.GetSafeNormal2D()*90.f, TEXT("Hips"), true);
+    bRagdollActive = BodyMesh->IsSimulatingPhysics();
+    if (bRagdollActive)
+        GetWorldTimerManager().SetTimer(DeathRagdollTimer, this, &ThisClass::FreezeDeathRagdoll, 4.f, false);
+}
+
+void AMutant3::FreezeDeathRagdoll()
+{
+    if (State != ENurseState::Dead || !bRagdollActive) return;
+    auto* BodyMesh = GetMesh();
+    if (!BodyMesh) return;
+    BodyMesh->PutAllRigidBodiesToSleep();
+    BodyMesh->SetSimulatePhysics(false);
+    BodyMesh->SetAllBodiesSimulatePhysics(false);
+    BodyMesh->SetAllBodiesPhysicsBlendWeight(0.f);
+    GetCharacterMovement()->DisableMovement();
+    GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    MonsterRagdollPhysics::RetireCorpseTicks(BodyMesh);
 }
 
 void AMutant3::EndPlay(const EEndPlayReason::Type Reason)

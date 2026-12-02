@@ -37,3 +37,8 @@ FPSGAME 接入记录：`Docs/Monsters/humanoid-knockdown-20260926.md`。2026-09-
 - 保存完整 LOD0 姿势再允许已有自动 LOD。网格 Tick 已停时，仅 `SetForcedLOD(0)` 不会推进预测层级；共用弱引用列表低频调用 `UpdateLODStatus`，仅层级变化时零步长评估冻结快照并刷新骨骼，空列表停止调度。不要用低 LOD 采样覆盖完整快照，也不能把不存在的低 LOD 当成优化收益。 原因：异步结果可能晚于对象或世界生命周期，不能把旧引用重新写回当前状态。
 
 巫婆效果由用户认可；推广与预算改动只完成源码、资产保存及常规构建，未测帧率。发布／恢复及旧快照归档见工程 `Docs/Monsters/monster-ragdoll-publication-20261003.md`。
+
+## 远端客机死亡布娃娃交接与自动冻结（2026-12-01 突变体联机修复）
+
+- `UHumanoidKnockdownComponent::StartDeath()` 首行按 `HasAuthority()` 守卫且无网络复制属性。凡是在 `StartDeathPresentation()` 播放 60% 死亡动画后通过定时器触发 `StartDeathRagdoll()` 的怪物子类（如 `AMutant3`），若直接调用 `Knockdown->StartDeath()` 并提前 `return`，会导致**远端客机在 `HoldClipAtTime(60%)` 后永久僵死在半蹲半倒姿态**，并被服务端骨盆 `ReplicatedMovement` 在地面拖滑。
+- **标准收口**：仅在 `HasAuthority() && Knockdown` 时由权威 `Knockdown` 接管；远端客机走解绑本地装饰性布娃娃：先 `DetachFromComponent(KeepWorldTransform)`、显式 `SetCollisionEnabled(QueryAndPhysics)` 重建被死亡前段销毁的刚体、调用 `UpdateKinematicBonesToAnim(..., DisallowDeferral)` 写入 60% 姿态、用 `MonsterRagdollPhysics::AlignContainerRoot` + `RelaxJointDrives` 安全处理辅助根骨（绝不在遍历或初始化链中直接对辅助根调用会重建物理状态的 `SetCollisionEnabled(NoCollision)`），并在 **4.0 s 后定时执行 `FreezeDeathRagdoll()`** 休眠刚体且调用 `MonsterRagdollPhysics::RetireCorpseTicks(BodyMesh)` 接入冻结尸体 LOD 与阴影缓存。本轮已完成源码构建核验，待用户进 PIE 双人联机实测。

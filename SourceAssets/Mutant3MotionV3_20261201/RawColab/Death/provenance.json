@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-01T12:41:06Z",
+  "transport": "http",
+  "job_id": "mjob_20261201_124046_f7a5c4",
+  "engine": "hymotion_lite",
+  "model_id": "tencent/HY-Motion-1.0 (HY-Motion-1.0-Lite, 0.46B)",
+  "license": "Tencent-Hunyuan Community License",
+  "gpu": "NVIDIA L4",
+  "request": {
+    "engine": "hymotion_lite",
+    "prompt": "From a low hunched crouch, a person reels backward from a fatal blow, knees buckling inward, collapsing heavily onto their knees and then crashing sideways onto the ground motionless.",
+    "duration": 3.8,
+    "num_variants": 2,
+    "seed": 401,
+    "guidance_scale": 5.0,
+    "prefix": "m3_Death",
+    "extra": {},
+    "mirror_to_drive": false
+  },
+  "ref_video_local": null,
+  "previews": {
+    "sheet_png": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Mutant3MotionV3_20261201\\RawColab\\Death\\Candidates\\PREVIEW_m3_Death_sheet.png",
+    "preview_gif": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Mutant3MotionV3_20261201\\RawColab\\Death\\Candidates\\PREVIEW_m3_Death.gif"
+  },
+  "candidates": [
+    {
+      "variant_index": 1,
+      "seed": 401,
+      "elapsed_sec": 4.33,
+      "npz_filename": "m3_Death_v01.npz",
+      "bvh_filename": "m3_Death_v01.bvh",
+      "fbx_filename": null,
+      "html_filename": "m3_Death_preview.html",
+      "files": [
+        "m3_Death_v01.npz",
+        "m3_Death_v01.bvh"
+      ],
+      "sha256": "616733f29d711778b27bb6c2042f812dd1899e43995ec8ebc3b68bc32b3721ec",
+      "bytes": 58761,
+      "frames": 114,
+      "fps": 30.0,
+      "duration_sec": 3.767,
+      "root_displacement_m": 0.0,
+      "root_path_m": 0.0,
+      "min_foot_y_m": -0.9252,
+      "foot_contact_ratio": 0.002,
+      "foot_slide_cm_s": 79.48,
+      "mean_jerk_m_s3": 100.33
+    },
+    {
+      "variant_index": 2,
+      "seed": 402,
+      "elapsed_sec": 4.33,
+      "npz_filename": "m3_Death_v02.npz",
+      "bvh_filename": "m3_Death_v02.bvh",
+      "fbx_filename": null,
+      "html_filename": "m3_Death_preview.html",
+      "files": [
+        "m3_Death_v02.npz",
+        "m3_Death_v02.bvh"
+      ],
+      "sha256": "6edc682a12510056c7d8a28bc345475f597af7da87f0796c0e7ffa794c95a9a9",
+      "bytes": 58751,
+      "frames": 114,
+      "fps": 30.0,
+      "duration_sec": 3.767,
+      "root_displacement_m": 0.0,
+      "root_path_m": 0.0,
+      "min_foot_y_m": -0.8837,
+      "foot_contact_ratio": 0.042,
+      "foot_slide_cm_s": 84.12,
+      "mean_jerk_m_s3": 83.01
+    }
+  ],
+  "user_reviewed": false,
+  "gameplay_tested": false,
+  "note": "Objective kinematics metrics assist screening only; subjective selection requires visual review."
+}

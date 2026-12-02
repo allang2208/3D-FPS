@@ -1,0 +1,66 @@
+---
+name: ue5-motion-workflow
+description: UE5 游戏 3D 动作全流程工作流。通过用户 Google Colab Ultra GPU 运行 HY-Motion 1.0（纯文字生动作，零参考视频）与可选 FlowHMR（视频动捕）生成多候选 SMPL-H 3D 骨骼动作并输出预览图/GIF/交互式 3D HTML，在用户选定后经本地 Blender 5.1 完成 60fps 重定向、平滑、2-Bone IK 锁脚、二阶弹簧惯性与无缝循环精修，最后经 UE 5.8 后台无头导入。
+---
+
+# UE5 3D 动作生成、60fps 精修与后台导入工作流
+
+**第一条（FPSGAME）　文件落盘与引用路径。** 在包含 `FPSGAME.uproject` 的当前工作副本，先查[制作目录与功能索引](../../Docs/Production/README.md)与[存储规则第 4.1 节](../../WORKFLOW.md#41-存储分配与文件操作边界)确定制作源、正式资产、批次输出和工作目录。工程 `Content/` 动作资产使用 `/Game/...` 包名引用；制作脚本从工程根或已配置的制作源根拼接相对路径；候选 `.npz`/`.bvh`/`.fbx`/预览与精修母带落入 `SourceAssets/<功能>/<批次>/`，导入回执落入 `F:/FPSGAMEData/ArtProduction/<功能>/<批次>/`，交付时在同一功能条目登记来源、正式包、回执与恢复状态。
+
+## 边界与原则
+
+- **零参考视频为默认路线**：日常人形 NPC 与类人怪动作默认走 Colab **HY-Motion 1.0 纯文字直出 3D 骨骼**（`hymotion_1b` / `hymotion_lite`），无需用户找参考视频；常规移动可补充免费光学动捕库；仅在用户提供指定参考视频时调用可选 `flowhmr` 通道。
+- **选型权归用户**：Colab 阶段默认产出 **4 个种子候选** + `PREVIEW_<prefix>_sheet.png` 关键帧对比表 + `PREVIEW_<prefix>.gif` 同步动态预览 + `<prefix>_preview.html` 交互式 3D 预览 + 客观运动指标（位移、滑步速度 cm/s、接地占比、Jerk 平滑度）。**客观指标不代替视觉验收**，正式重定向和 UE5 导入以用户选定编号为准。
+- **遵守工程安全与默认规则**：默认后台生成、Blender 5.1 无头精修、`UnrealEditor-Cmd.exe -nullrhi` 后台导入与保存；不主动启动 UE 编辑器 GUI，不声称已做 PIE 实机验收。
+- **凭证绝不入库**：`MOTION_WORKER_TOKEN`、`HF_TOKEN` 与临时隧道 URL 仅存 Google Drive `FPSGAME_MotionBridge/config/token.txt`、Colab Secrets 或本机 `%LOCALAPPDATA%/FPSGAME/colab_motion.json`，严禁写入仓库、脚本或日志。
+- **非人形怪边界**：HY-Motion 1.0 与 SMPL-H 仅面向**人形角色与类人怪**（14 名村镇 NPC、女巫、人形丧尸等）。四足/多肢/蠕虫类非人形怪仍使用本地 Blender 骨架脚本 + 60fps 烘焙 + 二阶动力学跟随。
+
+## 引擎路由表（Colab Ultra GPU）
+
+| 动作需求 | 首选 `--engine` | 备用 / 补充 | 默认输出 | 适用要点 |
+|---|---|---|---|---|
+| 人形 NPC 对话手势、待机、职业动作、类人怪施法/受击/倒地 | `hymotion_1b` | `hymotion_lite` | 30fps SMPL-H `.npz` + `.bvh` + `.html`（可选 `.fbx`） | 1.0B Flow-Matching DiT，推荐 A100/H100；英文物理动作描述 `< 60` 词，时长 `1–12s` |
+| L4 24GB 显存或大批量快速探索 | `hymotion_lite` | `hymotion_1b` | 同上 | 0.46B 轻量化版本，速度更快、显存更省 |
+| 指定参考视频 1:1 复刻（可选） | `flowhmr` | — | 同上 | 需在 Colab Cell 2 勾选 `INSTALL_FLOWHMR=True` 并传 `--ref-video` |
+
+详细连接架构、提示词写法与排障见 [Colab 动作管线参考](references/colab-motion-pipeline.md)。
+
+## 四步标准执行流程
+
+### 1. 检查 Colab 动作工坊在线状态
+- 用户双击桌面快捷方式 **`FPSGAME Colab 动作工坊`**，在 Colab 选择 A100 / H100（或 L4 配 `hymotion_lite`）并点击「全部运行」：
+  ```powershell
+  python Tools/MotionPipeline/colab_motion_client.py health
+  ```
+- 客户端自动走本地代理 `127.0.0.1:7897` 并从 Google Drive `FPSGAME_MotionBridge/session.json` 同步最新隧道；隧道波动时自动回退 Drive `inbox/outbox` 队列。
+
+### 2. 纯文字生成多候选并落盘溯源与预览
+- 默认生成 4 个候选落入 `SourceAssets/<Feature>/<Batch>/Candidates/`，自动输出对比图、GIF 与 `provenance.json`：
+  ```powershell
+  python Tools/MotionPipeline/colab_motion_client.py generate `
+    --engine hymotion_1b `
+    --prompt "A calm woman stands upright, gently clasps her hands near her chest, nods warmly with a slight welcoming bow, then relaxes her arms." `
+    --duration 4.0 --num-variants 4 --seed 101 --prefix chapel_nun_greet `
+    --out-dir SourceAssets/<Feature>/<Batch>
+  ```
+- 将 `PREVIEW_<prefix>_sheet.png`、`PREVIEW_<prefix>.gif`、`*_preview.html` 与指标表发给用户选定编号。
+
+### 3. 本地 Blender 5.1 60fps 重定向与动作提质
+- 用户选定候选后，使用 `Tools/MotionPipeline/run_blender_polish.ps1` 完成 **30→60fps SLERP 重采样 + 高斯去抖 + 2-Bone IK 自动锁脚 + 二阶弹簧惯性 + 可选无缝循环 + UE5 骨架 FBX 导出**：
+  ```powershell
+  powershell -File Tools/MotionPipeline/run_blender_polish.ps1 `
+    -InputNpz SourceAssets/<Feature>/<Batch>/Candidates/chapel_nun_greet_v02.npz `
+    -TargetRig SourceAssets/ChapelNun/<RigBlend>.blend `
+    -OutputFbx SourceAssets/<Feature>/<Batch>/Masters/A_ChapelNun_Greet.fbx `
+    -Fps 60 -RootMode in_place -FootLock -SecondaryMotion
+  ```
+- 若是循环待机/行走/奔跑，追加 `-Loop -LoopBlendFrames 12`；若是位移突进/闪避攻击，改为 `-RootMode root_motion`。详细参数与 UE5 运行时流畅度配置见 [Blender 精修与 UE5 导入参考](references/ue5-motion-polish-and-import.md)。
+
+### 4. UE 5.8 后台导入与功能登记
+- 编写导入清单 JSON 并经互斥保护脚本调用 `UnrealEditor-Cmd.exe -nullrhi`：
+  ```powershell
+  powershell -File Tools/MotionPipeline/run_ue_import.ps1 `
+    -SpecPath SourceAssets/<Feature>/<Batch>/import_spec.json `
+    -ReceiptPath F:/FPSGAMEData/ArtProduction/<Feature>/<Batch>/motion_import_receipt.json
+  ```
+- 导入完成后，在 `Docs/Production/README.md` 对应功能条目登记制作源、正式 `/Game/...` 包路径、回执与恢复版本，未选候选移入 `trash/<task>/` 并保留隔离外 SHA-256 清单，如实注明 `runtime_tested=false`。

@@ -1,0 +1,34 @@
+{
+  "animations": [
+    {
+      "source_fbx": "D:/FPS3D/FPSGAME/SourceAssets/Mutant3MotionV3_20261201/Masters/A_Mutant3_FeralSprint_V3.fbx",
+      "destination_path": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/Animations",
+      "asset_name": "A_Mutant3_FeralSprint",
+      "skeleton": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/SK_Mutant3_Claw_Skeleton",
+      "preview_mesh": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/SK_Mutant3_Claw",
+      "fps": 60,
+      "loop": true,
+      "enable_root_motion": false,
+      "force_root_lock": true,
+      "metadata": {
+        "Feature": "Mutant3MotionV3_20261201",
+        "Revision": "V3 HY-Motion 1.0 Lite + Blender 60fps Polish + 30-Bone Claw"
+      }
+    },
+    {
+      "source_fbx": "D:/FPS3D/FPSGAME/SourceAssets/Mutant3MotionV3_20261201/Masters/A_Mutant3_Death_V3.fbx",
+      "destination_path": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/Animations",
+      "asset_name": "A_Mutant3_Death_V3",
+      "skeleton": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/SK_Mutant3_Claw_Skeleton",
+      "preview_mesh": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/SK_Mutant3_Claw",
+      "fps": 60,
+      "loop": false,
+      "enable_root_motion": false,
+      "force_root_lock": true,
+      "metadata": {
+        "Feature": "Mutant3MotionV3_20261201",
+        "Revision": "V3 HY-Motion 1.0 Lite + Blender 60fps Polish + 30-Bone Claw (Random Death Variant)"
+      }
+    }
+  ]
+}

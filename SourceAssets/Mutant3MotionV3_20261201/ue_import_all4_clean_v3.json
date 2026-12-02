@@ -1,0 +1,64 @@
+{
+  "animations": [
+    {
+      "source_fbx": "D:/FPS3D/FPSGAME/SourceAssets/Mutant3MotionV3_20261201/Masters/A_Mutant3_PounceWindup_HybridV3.fbx",
+      "destination_path": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/Animations",
+      "asset_name": "A_Mutant3_PounceWindup",
+      "skeleton": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/SK_Mutant3_Claw_Skeleton",
+      "preview_mesh": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/SK_Mutant3_Claw",
+      "fps": 60,
+      "loop": false,
+      "enable_root_motion": false,
+      "force_root_lock": true,
+      "metadata": {
+        "Feature": "Mutant3MotionV3_20261201",
+        "Revision": "HybridV3-R3 PounceWindup (clean wrists twist<=19deg + 0-deg seam to CleanWrists Flight)"
+      }
+    },
+    {
+      "source_fbx": "D:/FPS3D/FPSGAME/SourceAssets/Mutant3MotionV3_20261201/Masters/A_Mutant3_PounceFlight_CleanWrists.fbx",
+      "destination_path": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/Animations",
+      "asset_name": "A_Mutant3_PounceFlight",
+      "skeleton": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/SK_Mutant3_Claw_Skeleton",
+      "preview_mesh": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/SK_Mutant3_Claw",
+      "fps": 60,
+      "loop": false,
+      "enable_root_motion": false,
+      "force_root_lock": true,
+      "metadata": {
+        "Feature": "Mutant3MotionV3_20261201",
+        "Revision": "CleanWrists PounceFlight (100% original Flight body/legs/arms/claws; LeftHand/RightHand restored from ReferenceRake eliminating 149deg flip)"
+      }
+    },
+    {
+      "source_fbx": "D:/FPS3D/FPSGAME/SourceAssets/Mutant3MotionV3_20261201/Masters/A_Mutant3_PounceLand_HybridV3.fbx",
+      "destination_path": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/Animations",
+      "asset_name": "A_Mutant3_PounceLand",
+      "skeleton": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/SK_Mutant3_Claw_Skeleton",
+      "preview_mesh": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/SK_Mutant3_Claw",
+      "fps": 60,
+      "loop": false,
+      "enable_root_motion": false,
+      "force_root_lock": true,
+      "metadata": {
+        "Feature": "Mutant3MotionV3_20261201",
+        "Revision": "HybridV3-R3 PounceLand (reference staggered lunge legs + V3 upper slam + clean wrists twist<=18deg)"
+      }
+    },
+    {
+      "source_fbx": "D:/FPS3D/FPSGAME/SourceAssets/Mutant3MotionV3_20261201/Masters/A_Mutant3_Death_V3.fbx",
+      "destination_path": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/Animations",
+      "asset_name": "A_Mutant3_Death_V3",
+      "skeleton": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/SK_Mutant3_Claw_Skeleton",
+      "preview_mesh": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/SK_Mutant3_Claw",
+      "fps": 60,
+      "loop": false,
+      "enable_root_motion": false,
+      "force_root_lock": true,
+      "metadata": {
+        "Feature": "Mutant3MotionV3_20261201",
+        "Revision": "V3-R2 Death_V3 (anatomical wrist twist sanitized from 112.6deg -> 22.0deg)"
+      }
+    }
+  ]
+}

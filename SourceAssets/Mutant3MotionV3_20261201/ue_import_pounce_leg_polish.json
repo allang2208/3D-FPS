@@ -1,0 +1,34 @@
+{
+  "animations": [
+    {
+      "source_fbx": "D:/FPS3D/FPSGAME/SourceAssets/Mutant3MotionV3_20261201/Masters/A_Mutant3_PounceFlight_CleanWrists.fbx",
+      "destination_path": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/Animations",
+      "asset_name": "A_Mutant3_PounceFlight",
+      "skeleton": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/SK_Mutant3_Claw_Skeleton",
+      "preview_mesh": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/SK_Mutant3_Claw",
+      "fps": 60,
+      "loop": false,
+      "enable_root_motion": false,
+      "force_root_lock": true,
+      "metadata": {
+        "Feature": "Mutant3MotionV3_20261201",
+        "Revision": "CleanWrists-R4 PounceFlight (clean wrists + monotonic athletic pre-landing leg reach f15..f39, no 1.4deg lock or mid-air freeze)"
+      }
+    },
+    {
+      "source_fbx": "D:/FPS3D/FPSGAME/SourceAssets/Mutant3MotionV3_20261201/Masters/A_Mutant3_PounceLand_HybridV3.fbx",
+      "destination_path": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/Animations",
+      "asset_name": "A_Mutant3_PounceLand",
+      "skeleton": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/SK_Mutant3_Claw_Skeleton",
+      "preview_mesh": "/Game/Monsters/Mutant3Meshy/KhaimeraV2/SK_Mutant3_Claw",
+      "fps": 60,
+      "loop": false,
+      "enable_root_motion": false,
+      "force_root_lock": true,
+      "metadata": {
+        "Feature": "Mutant3MotionV3_20261201",
+        "Revision": "HybridV3-R4 PounceLand (0.000deg braced touchdown seam + 17cm IK-locked elastic impact squash + clean wrists)"
+      }
+    }
+  ]
+}

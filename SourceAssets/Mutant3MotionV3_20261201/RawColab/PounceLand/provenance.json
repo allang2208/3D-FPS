@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-01T12:40:28Z",
+  "transport": "http",
+  "job_id": "mjob_20261201_124009_c19551",
+  "engine": "hymotion_lite",
+  "model_id": "tencent/HY-Motion-1.0 (HY-Motion-1.0-Lite, 0.46B)",
+  "license": "Tencent-Hunyuan Community License",
+  "gpu": "NVIDIA L4",
+  "request": {
+    "engine": "hymotion_lite",
+    "prompt": "A person lands heavily from a forward leap into a deep crouched impact, slamming both hands downward toward the ground in front of their knees to absorb shock, then powerfully rises into a low predatory crouch.",
+    "duration": 2.4,
+    "num_variants": 2,
+    "seed": 381,
+    "guidance_scale": 5.0,
+    "prefix": "m3_PounceLand",
+    "extra": {},
+    "mirror_to_drive": false
+  },
+  "ref_video_local": null,
+  "previews": {
+    "sheet_png": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Mutant3MotionV3_20261201\\RawColab\\PounceLand\\Candidates\\PREVIEW_m3_PounceLand_sheet.png",
+    "preview_gif": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Mutant3MotionV3_20261201\\RawColab\\PounceLand\\Candidates\\PREVIEW_m3_PounceLand.gif"
+  },
+  "candidates": [
+    {
+      "variant_index": 1,
+      "seed": 381,
+      "elapsed_sec": 4.21,
+      "npz_filename": "m3_PounceLand_v01.npz",
+      "bvh_filename": "m3_PounceLand_v01.bvh",
+      "fbx_filename": null,
+      "html_filename": "m3_PounceLand_preview.html",
+      "files": [
+        "m3_PounceLand_v01.npz",
+        "m3_PounceLand_v01.bvh"
+      ],
+      "sha256": "1f622b4aac2e4b3a6124a0ee9e3e70398ad832349dfddf7d58620eaf0f0f02d4",
+      "bytes": 38050,
+      "frames": 72,
+      "fps": 30.0,
+      "duration_sec": 2.367,
+      "root_displacement_m": 0.0,
+      "root_path_m": 0.0,
+      "min_foot_y_m": -0.8548,
+      "foot_contact_ratio": 0.007,
+      "foot_slide_cm_s": 447.8,
+      "mean_jerk_m_s3": 317.01
+    },
+    {
+      "variant_index": 2,
+      "seed": 382,
+      "elapsed_sec": 4.21,
+      "npz_filename": "m3_PounceLand_v02.npz",
+      "bvh_filename": "m3_PounceLand_v02.bvh",
+      "fbx_filename": null,
+      "html_filename": "m3_PounceLand_preview.html",
+      "files": [
+        "m3_PounceLand_v02.npz",
+        "m3_PounceLand_v02.bvh"
+      ],
+      "sha256": "c6086e985283d1f93057b500c794aecc57adbe07f82a69738b9686cca7452c34",
+      "bytes": 37996,
+      "frames": 72,
+      "fps": 30.0,
+      "duration_sec": 2.367,
+      "root_displacement_m": 0.0,
+      "root_path_m": 0.0,
+      "min_foot_y_m": -0.8338,
+      "foot_contact_ratio": 0.004,
+      "foot_slide_cm_s": 1408.58,
+      "mean_jerk_m_s3": 324.36
+    }
+  ],
+  "user_reviewed": false,
+  "gameplay_tested": false,
+  "note": "Objective kinematics metrics assist screening only; subjective selection requires visual review."
+}

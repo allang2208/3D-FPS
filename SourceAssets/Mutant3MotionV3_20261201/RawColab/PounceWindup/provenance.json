@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-01T12:51:47Z",
+  "transport": "http",
+  "job_id": "mjob_20261201_125129_8055e5",
+  "engine": "hymotion_lite",
+  "model_id": "tencent/HY-Motion-1.0 (HY-Motion-1.0-Lite, 0.46B)",
+  "license": "Tencent-Hunyuan Community License",
+  "gpu": "NVIDIA L4",
+  "request": {
+    "engine": "hymotion_lite",
+    "prompt": "A person starts in a low hunched stance and rapidly drops into a very deep crouched coil with knees bent deeply, hips pushed low and back, chest angled low forward, head aimed straight ahead, and both arms pulled wide and tightly back behind the hips to coil power. Both feet stay planted firmly on the ground.",
+    "duration": 1.6,
+    "num_variants": 2,
+    "seed": 4123,
+    "guidance_scale": 5.0,
+    "prefix": "m3_PounceWindup_r3",
+    "extra": {
+      "out_format": "dict"
+    },
+    "mirror_to_drive": false
+  },
+  "ref_video_local": null,
+  "previews": {
+    "sheet_png": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Mutant3MotionV3_20261201\\RawColab\\PounceWindup\\Candidates\\PREVIEW_m3_PounceWindup_r3_sheet.png",
+    "preview_gif": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Mutant3MotionV3_20261201\\RawColab\\PounceWindup\\Candidates\\PREVIEW_m3_PounceWindup_r3.gif"
+  },
+  "candidates": [
+    {
+      "variant_index": 1,
+      "seed": 4123,
+      "elapsed_sec": 4.08,
+      "npz_filename": "m3_PounceWindup_r3_v01.npz",
+      "bvh_filename": "m3_PounceWindup_r3_v01.bvh",
+      "fbx_filename": null,
+      "html_filename": "m3_PounceWindup_r3_preview.html",
+      "files": [
+        "m3_PounceWindup_r3_v01.npz",
+        "m3_PounceWindup_r3_v01.bvh"
+      ],
+      "sha256": "60b7b641eb8b0f34dc1461b3a25d6754cceb2308b35347ceeb45a4668763abb4",
+      "bytes": 25999,
+      "frames": 48,
+      "fps": 30.0,
+      "duration_sec": 1.567,
+      "root_displacement_m": 0.0,
+      "root_path_m": 0.0,
+      "min_foot_y_m": -1.057,
+      "foot_contact_ratio": 0.011,
+      "foot_slide_cm_s": 14.84,
+      "mean_jerk_m_s3": 87.07
+    },
+    {
+      "variant_index": 2,
+      "seed": 4124,
+      "elapsed_sec": 4.08,
+      "npz_filename": "m3_PounceWindup_r3_v02.npz",
+      "bvh_filename": "m3_PounceWindup_r3_v02.bvh",
+      "fbx_filename": null,
+      "html_filename": "m3_PounceWindup_r3_preview.html",
+      "files": [
+        "m3_PounceWindup_r3_v02.npz",
+        "m3_PounceWindup_r3_v02.bvh"
+      ],
+      "sha256": "90675d281b79dbcff5300b3e3fcdedb6a3ffa51b833835c80ee3c58f8ca912c6",
+      "bytes": 25939,
+      "frames": 48,
+      "fps": 30.0,
+      "duration_sec": 1.567,
+      "root_displacement_m": 0.0,
+      "root_path_m": 0.0,
+      "min_foot_y_m": -1.0409,
+      "foot_contact_ratio": 0.027,
+      "foot_slide_cm_s": 16.7,
+      "mean_jerk_m_s3": 66.26
+    }
+  ],
+  "user_reviewed": false,
+  "gameplay_tested": false,
+  "note": "Objective kinematics metrics assist screening only; subjective selection requires visual review."
+}

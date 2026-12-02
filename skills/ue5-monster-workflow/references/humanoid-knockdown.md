@@ -13,3 +13,7 @@
 ## 巫婆接地与收尾的可复用经验（2026-10-03）
 
 详见[维护源](../../_shared/ue5-monster-workflow/references/humanoid-knockdown.md)中的同名章节。
+
+## 远端客机死亡布娃娃交接与自动冻结（2026-12-01 突变体联机修复）
+
+详见[维护源](../../_shared/ue5-monster-workflow/references/humanoid-knockdown.md)中的同名章节。

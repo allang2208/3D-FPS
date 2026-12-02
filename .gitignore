@@ -6691,3 +6691,10 @@ __pycache__/
 /SourceAssets/KukriGuard20261127/Clips/
 /SourceAssets/ChainSlash20261107/ReferenceR2/Standard.json
 /SourceAssets/ChainSlash20261107/ReferenceR2/LongGrip.json
+
+# Mutant3MotionV3_20261201: text authoring recipes & import specs only; local FBX/Blend/NPZ stay local.
+/SourceAssets/Mutant3MotionV3_20261201/**
+!/SourceAssets/Mutant3MotionV3_20261201/**/
+!/SourceAssets/Mutant3MotionV3_20261201/*.py
+!/SourceAssets/Mutant3MotionV3_20261201/*.json
+!/SourceAssets/Mutant3MotionV3_20261201/RawColab/*/provenance.json

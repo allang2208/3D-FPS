@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-01T12:38:39Z",
+  "transport": "http",
+  "job_id": "mjob_20261201_123820_4c8194",
+  "engine": "hymotion_lite",
+  "model_id": "tencent/HY-Motion-1.0 (HY-Motion-1.0-Lite, 0.46B)",
+  "license": "Tencent-Hunyuan Community License",
+  "gpu": "NVIDIA L4",
+  "request": {
+    "engine": "hymotion_lite",
+    "prompt": "A person sprints forward at maximum speed in a very low predatory forward lean, arms swinging violently back and forward like a charging beast, rapid explosive long strides driving hard off the ground.",
+    "duration": 3.5,
+    "num_variants": 2,
+    "seed": 321,
+    "guidance_scale": 5.0,
+    "prefix": "m3_FeralSprint",
+    "extra": {},
+    "mirror_to_drive": false
+  },
+  "ref_video_local": null,
+  "previews": {
+    "sheet_png": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Mutant3MotionV3_20261201\\RawColab\\FeralSprint\\Candidates\\PREVIEW_m3_FeralSprint_sheet.png",
+    "preview_gif": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Mutant3MotionV3_20261201\\RawColab\\FeralSprint\\Candidates\\PREVIEW_m3_FeralSprint.gif"
+  },
+  "candidates": [
+    {
+      "variant_index": 1,
+      "seed": 321,
+      "elapsed_sec": 4.04,
+      "npz_filename": "m3_FeralSprint_v01.npz",
+      "bvh_filename": "m3_FeralSprint_v01.bvh",
+      "fbx_filename": null,
+      "html_filename": "m3_FeralSprint_preview.html",
+      "files": [
+        "m3_FeralSprint_v01.npz",
+        "m3_FeralSprint_v01.bvh"
+      ],
+      "sha256": "c0dab1481d65d1736fd3349920336977a3681af5745a787880f42091a844f212",
+      "bytes": 54369,
+      "frames": 105,
+      "fps": 30.0,
+      "duration_sec": 3.467,
+      "root_displacement_m": 0.0,
+      "root_path_m": 0.0,
+      "min_foot_y_m": -1.1005,
+      "foot_contact_ratio": 0.034,
+      "foot_slide_cm_s": 317.52,
+      "mean_jerk_m_s3": 197.3
+    },
+    {
+      "variant_index": 2,
+      "seed": 322,
+      "elapsed_sec": 4.04,
+      "npz_filename": "m3_FeralSprint_v02.npz",
+      "bvh_filename": "m3_FeralSprint_v02.bvh",
+      "fbx_filename": null,
+      "html_filename": "m3_FeralSprint_preview.html",
+      "files": [
+        "m3_FeralSprint_v02.npz",
+        "m3_FeralSprint_v02.bvh"
+      ],
+      "sha256": "89e60f576f952a64c876332cf51370044d5b6899c208ee97e812db73f3ea1d81",
+      "bytes": 54288,
+      "frames": 105,
+      "fps": 30.0,
+      "duration_sec": 3.467,
+      "root_displacement_m": 0.0,
+      "root_path_m": 0.0,
+      "min_foot_y_m": -1.0183,
+      "foot_contact_ratio": 0.055,
+      "foot_slide_cm_s": 324.63,
+      "mean_jerk_m_s3": 193.41
+    }
+  ],
+  "user_reviewed": false,
+  "gameplay_tested": false,
+  "note": "Objective kinematics metrics assist screening only; subjective selection requires visual review."
+}

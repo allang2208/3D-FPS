@@ -33,3 +33,7 @@
 ## 手部修订恢复与废案边界（2026-10-03）
 
 详见[维护源](../../_shared/ue5-monster-workflow/references/feral-humanoid-pounce.md)中的同名章节。
+
+## V3 动作融合、随机死亡池与联机收口（2026-12-01）
+
+详见[维护源](../../_shared/ue5-monster-workflow/references/feral-humanoid-pounce.md)中的同名章节。

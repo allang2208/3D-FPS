@@ -54,3 +54,10 @@
 ## 手部修订恢复与废案边界（2026-10-03）
 
 当前恢复依赖为干净身体源 → V2 制作源 → V3 翻掌／空中 → V4 落地腕 → V5 蓄力臂链；安装依次覆盖 V3、V4 落地、V5 蓄力。V2 的手掌方向被否定，但其制作源仍被 V3 读取，不能按“旧版”整体移走。首版 PalmDown、旧 V2 安装入口、覆盖前包及自动备份已入 `trash/monster-ragdoll-retired-20261003`；正式重建不读 trash。用户只确认起跳和空中方向，落地与蓄力的后续修订未获认可。发布范围与恢复说明见工程 `Docs/Monsters/monster-ragdoll-publication-20261003.md`。 原因：归档存在只说明仍有恢复材料，并不撤销用户对该候选的否决。
+
+## V3 动作融合、随机死亡池与联机收口（2026-12-01）
+
+- 替换冲刺循环（`A_Mutant3_FeralSprint`）时，须同步重算 `Mutant3GaitPhases.inl` 60 Hz 步态相位映射表（如 `RunToSprint[120]` / `SprintToRun[50]`）并校准 `AnimationFastRunSpeed`；`TransitionFeralLocomotion` 先比对指针再判路径（避免 `Idle↔Run` 触发 `FString` 堆分配），并对帧索引加 `FMath::Max(0, ...)` 防负模越界。
+- 随机死亡变体池（`DeathClips` + `DeathClipVariant`）在权威 `BeginPlay` 随机一次并用 `DOREPLIFETIME_CONDITION(..., COND_InitialOnly)` 单次同步（双端一致、零后续差量开销）；`ResolveDeathClip()` 保留蓝图覆写 `DeathClip` 的优先兼容。
+- 远端客机 `PresentNetworkFeralPhase()` 须按 `(PresentedNetworkFeralPhase, PresentedNetworkFeralStartedAt)` 去重，防止 `OnRep_State` 与 `OnRep_FeralState` 同包到达时二次调用 `TransitionTo` 覆盖混合快照；`UpdateFeralFloorOffset` 在 `NM_DedicatedServer` 跳过回调绑定。
+- 本轮（`Mutant3MotionV3_20261201`）经用户审阅确认 5 份动作（冲刺、死亡 V3、飞扑蓄力/腾空清腕与落腿精修/弹性落地）作为备选方案入库，已完成 `FPSGAMEEditor` 构建与 Y 盘备份；`runtime_tested=false`，待用户 PIE 实机联机验收。

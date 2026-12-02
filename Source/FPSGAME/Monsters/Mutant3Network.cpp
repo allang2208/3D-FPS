@@ -10,6 +10,7 @@ void AMutant3::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetime
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(AMutant3, NetworkFeral);
+    DOREPLIFETIME_CONDITION(AMutant3, DeathClipVariant, COND_InitialOnly);
 }
 
 void AMutant3::PublishFeralPhase(UAnimSequence* Clip, float BlendSeconds)
@@ -26,6 +27,11 @@ void AMutant3::PublishFeralPhase(UAnimSequence* Clip, float BlendSeconds)
 void AMutant3::OnRep_FeralState()
 {
     FeralPhase=NetworkFeral.Phase;
+    if (NetworkFeral.Phase==EMutant3FeralPhase::None)
+    {
+        PresentedNetworkFeralPhase=EMutant3FeralPhase::None;
+        PresentedNetworkFeralStartedAt=-1.;
+    }
     PresentNetworkFeralPhase();
 }
 
@@ -33,6 +39,15 @@ void AMutant3::PresentNetworkFeralPhase()
 {
     if (HasAuthority() || State!=ENurseState::Attack || NetworkFeral.Phase==EMutant3FeralPhase::None
         || !NetworkFeral.Clip || (Knockdown && Knockdown->IsControlling())) return;
+    // State and NetworkFeral often replicate in the same bunch; avoid restarting
+    // the animation crossfade snapshot twice on the same phase edge.
+    if (PresentedNetworkFeralPhase==NetworkFeral.Phase && PresentedNetworkFeralStartedAt==NetworkFeral.StartedAt)
+    {
+        TickNetworkFeralPhase();
+        return;
+    }
+    PresentedNetworkFeralPhase=NetworkFeral.Phase;
+    PresentedNetworkFeralStartedAt=NetworkFeral.StartedAt;
     FeralPhase=NetworkFeral.Phase;
     AttackClip=NetworkFeral.Clip;
     if (FeralPhase==EMutant3FeralPhase::Recovery)
