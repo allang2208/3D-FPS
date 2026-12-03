@@ -29,8 +29,10 @@ static TAutoConsoleVariable<float> ResolutionScale(TEXT("fps.Scope.ResolutionSca
     TEXT("Scale applied to the projected ocular pixel diameter (0.40..1.50, default 1.0, automatically aligned with r.ScreenPercentage)."));
 static TAutoConsoleVariable<int32> Shadows(TEXT("fps.Scope.Shadows"),1,
     TEXT("1 = render dynamic shadows inside physical scope PiP capture (default), 0 = disable PiP dynamic shadows for maximum FPS."));
-static TAutoConsoleVariable<float> LODDistanceFactor(TEXT("fps.Scope.LODDistanceFactor"),0.f,
-    TEXT("LOD distance multiplier inside physical scope capture. <= 0 auto-scales with magnification (1.0..2.75) to counteract narrow telephoto FOV."));
+static TAutoConsoleVariable<int32> GlobalIllumination(TEXT("fps.Scope.GI"),1,
+    TEXT("1 = lean software Lumen GI & reflections inside optical PiP capture so dark/shadowed areas match the main camera (default), 0 = disable PiP GI for maximum FPS. Thermal always skips GI."));
+static TAutoConsoleVariable<float> LODDistanceFactor(TEXT("fps.Scope.LODDistanceFactor"),1.0f,
+    TEXT("LOD distance multiplier inside physical scope capture (default 1.0 = matches main camera; avoid >1.5 because UE scales light screen-size culling by LODDistanceFactor^2)."));
 static TAutoConsoleVariable<float> MaxViewDistanceCm(TEXT("fps.Scope.MaxViewDistanceCm"),0.f,
     TEXT("Optional primitive draw-distance override (cm) inside physical scope capture. <= 0 keeps world view distance intact."));
 static TAutoConsoleVariable<int32> UpdateInterval(TEXT("fps.Scope.UpdateInterval"),1,
@@ -66,6 +68,7 @@ struct FPhysicalScopeScene
     uint32 CaptureFrameCounter=0;
     float LastCapturePower=0.f;
     bool bLoadFinished=false,bWasActive=false,bThermalBlendableBound=false;
+    int8 AppliedLightingMode=-1;
 
     explicit FPhysicalScopeScene(APlayerController* PC):Controller(PC)
     {
@@ -98,7 +101,7 @@ struct FPhysicalScopeScene
         Lens=nullptr;
         Capture.Reset();Target.Reset();CapturedPawn.Reset();
         CachedBodyPawn.Reset();CachedBody.Reset();
-        BoundThermalMaterial.Reset();bThermalBlendableBound=false;
+        BoundThermalMaterial.Reset();bThermalBlendableBound=false;AppliedLightingMode=-1;
     }
     void Update(UWorld* World,ELevelTick TickType,float Delta)
     {
@@ -206,27 +209,23 @@ struct FPhysicalScopeScene
             Target.Reset(NewObject<UTextureRenderTarget2D>(GetTransientPackage(),NAME_None,RF_Transient));
             Target->ClearColor=FLinearColor::Black;
             Target->bAutoGenerateMips=false;Target->AddressX=TA_Clamp;Target->AddressY=TA_Clamp;
-            // 32-bit HDR (PF_FloatRGB -> DXGI_FORMAT_R11G11B10_FLOAT on DX12) halves VRAM and RT bandwidth
-            // vs 64-bit RTF_RGBA16f while preserving full linear HDR color (alpha is unused by lens/thermal).
-            // InitCustomFormat queues resource creation asynchronously without a render-thread flush hitch.
-            Target->InitCustomFormat(Size,Size,PF_FloatRGB,true);
+            // Keep full FP16 (PF_FloatRGBA, 10-bit mantissa per channel) so un-pre-exposed
+            // SCS_SceneColorHDRNoAlpha dark shadow values survive main-camera AutoExposure/LocalExposure
+            // without R11G11B10_FLOAT dark-end quantization/crushing. InitCustomFormat stays async.
+            Target->InitCustomFormat(Size,Size,PF_FloatRGBA,true);
             Capture.Reset(NewObject<USceneCaptureComponent2D>(Pawn,NAME_None,RF_Transient));
             Capture->bCaptureEveryFrame=false;Capture->bCaptureOnMovement=false;
             Capture->bAlwaysPersistRenderingState=true;Capture->TextureTarget=Target.Get();
-            Capture->bMainViewFamily=true;Capture->bInheritMainViewCameraPostProcessSettings=false;
+            Capture->bMainViewFamily=true;Capture->bInheritMainViewCameraPostProcessSettings=true;
             Capture->bMainViewCamera=false;Capture->bMainViewResolution=false;
+            // Keep HWRT disabled on the secondary view so Scope Lumen uses lightweight software SDF
+            // tracing without building a second HWRT TLAS.
             Capture->bUseRayTracingIfEnabled=false;
-            // Trim expensive secondary GPU passes (DFAO fallback when Lumen is off, SSAO,
-            // VolumetricFog 3D froxels, Groom hair, clouds, heterogeneous volumes, bloom/exposure,
-            // SSS/RTDF/capsule shadows and light profiles/functions that are imperceptible in PiP).
-            // Direct lighting, SkyLighting, Atmosphere and ExponentialHeightFog remain active.
-            Capture->ShowFlags.SetLumenGlobalIllumination(false);
-            Capture->ShowFlags.SetLumenReflections(false);
+            // Trim pure post-process & non-essential secondary passes while preserving lighting parity
+            // (Lumen GI/reflections, VolumetricFog, IES light profiles, LightFunctions, AO).
             Capture->ShowFlags.SetDistanceFieldAO(false);
-            Capture->ShowFlags.SetAmbientOcclusion(false);
             Capture->ShowFlags.SetScreenSpaceReflections(false);
             Capture->ShowFlags.SetContactShadows(false);
-            Capture->ShowFlags.SetVolumetricFog(false);
             Capture->ShowFlags.SetHeterogeneousVolumes(false);
             Capture->ShowFlags.SetCloud(false);
             Capture->ShowFlags.SetHair(false);
@@ -234,8 +233,6 @@ struct FPhysicalScopeScene
             Capture->ShowFlags.SetSubsurfaceScattering(false);
             Capture->ShowFlags.SetRayTracedDistanceFieldShadows(false);
             Capture->ShowFlags.SetCapsuleShadows(false);
-            Capture->ShowFlags.SetTexturedLightProfiles(false);
-            Capture->ShowFlags.SetLightFunctions(false);
             Capture->ShowFlags.SetMotionBlur(false);
             Capture->ShowFlags.SetDepthOfField(false);
             Capture->ShowFlags.SetScreenPercentage(false);
@@ -245,30 +242,70 @@ struct FPhysicalScopeScene
             Capture->ShowFlags.SetLensFlares(false);
             Capture->ShowFlags.SetBloom(false);
             Capture->ShowFlags.SetEyeAdaptation(false);
-            // Build lean post-process overrides once instead of deep-copying Camera->PostProcessSettings every frame.
             Capture->PostProcessSettings=FPostProcessSettings();
-            Capture->PostProcessSettings.bOverride_DynamicGlobalIlluminationMethod=true;
-            Capture->PostProcessSettings.DynamicGlobalIlluminationMethod=EDynamicGlobalIlluminationMethod::None;
-            Capture->PostProcessSettings.bOverride_ReflectionMethod=true;
-            Capture->PostProcessSettings.ReflectionMethod=EReflectionMethod::None;
-            Capture->PostProcessSettings.bOverride_MotionBlurAmount=true;
-            Capture->PostProcessSettings.MotionBlurAmount=0.f;
-            Capture->PostProcessSettings.bOverride_BloomIntensity=true;
-            Capture->PostProcessSettings.BloomIntensity=0.f;
-            Capture->PostProcessSettings.bOverride_AmbientOcclusionIntensity=true;
-            Capture->PostProcessSettings.AmbientOcclusionIntensity=0.f;
             Capture->PostProcessBlendWeight=1.f;
-            bThermalBlendableBound=false;BoundThermalMaterial.Reset();
+            bThermalBlendableBound=false;BoundThermalMaterial.Reset();AppliedLightingMode=-1;
             Capture->HiddenActors.Add(Pawn);Capture->RegisterComponentWithWorld(World);CapturedPawn=Pawn;
         }
         if(Target->SizeX!=Size){Target->ResizeTarget(Size,Size);bWasActive=false;}
         if(!bWasActive)Lens->SetTextureParameterValue(TEXT("ScopeScene"),Target.Get());
+        // Mode 2 = Optical + Lean Software Lumen GI/Reflections (matches dark/shadowed main view);
+        // Mode 1 = Optical without GI (fps.Scope.GI=0); Mode 0 = Thermal (BaseColor/Normal/Depth, skips GI/Fog).
+        const bool bWantScopeGI=!Thermal&&(PhysicalScopeScene::GlobalIllumination.GetValueOnGameThread()!=0);
+        const int8 DesiredLightingMode=Thermal?0:(bWantScopeGI?2:1);
+        if(DesiredLightingMode!=AppliedLightingMode)
+        {
+            AppliedLightingMode=DesiredLightingMode;
+            Capture->bInheritMainViewCameraPostProcessSettings=!Thermal;
+            Capture->ShowFlags.SetLumenGlobalIllumination(bWantScopeGI);
+            Capture->ShowFlags.SetLumenReflections(bWantScopeGI);
+            Capture->ShowFlags.SetVolumetricFog(!Thermal);
+            Capture->ShowFlags.SetAmbientOcclusion(!Thermal);
+            Capture->ShowFlags.SetTexturedLightProfiles(!Thermal);
+            Capture->ShowFlags.SetLightFunctions(!Thermal);
+            FPostProcessSettings& PP=Capture->PostProcessSettings;
+            PP.bOverride_DynamicGlobalIlluminationMethod=true;
+            PP.DynamicGlobalIlluminationMethod=bWantScopeGI?EDynamicGlobalIlluminationMethod::Lumen:EDynamicGlobalIlluminationMethod::None;
+            PP.bOverride_ReflectionMethod=true;
+            PP.ReflectionMethod=bWantScopeGI?EReflectionMethod::Lumen:EReflectionMethod::None;
+            PP.bOverride_LumenSurfaceCacheResolution=bWantScopeGI;
+            PP.LumenSurfaceCacheResolution=0.5f;
+            PP.bOverride_LumenSceneLightingQuality=bWantScopeGI;
+            PP.LumenSceneLightingQuality=0.25f;
+            PP.bOverride_LumenSceneDetail=bWantScopeGI;
+            PP.LumenSceneDetail=0.5f;
+            PP.bOverride_LumenSceneViewDistance=bWantScopeGI;
+            PP.LumenSceneViewDistance=12000.f;
+            PP.bOverride_LumenFinalGatherQuality=bWantScopeGI;
+            PP.LumenFinalGatherQuality=0.5f;
+            PP.bOverride_LumenFinalGatherScreenTraces=bWantScopeGI;
+            PP.LumenFinalGatherScreenTraces=1;
+            PP.bOverride_LumenMaxTraceDistance=bWantScopeGI;
+            PP.LumenMaxTraceDistance=8000.f;
+            PP.bOverride_LumenReflectionQuality=bWantScopeGI;
+            PP.LumenReflectionQuality=0.25f;
+            PP.bOverride_LumenReflectionsScreenTraces=bWantScopeGI;
+            PP.LumenReflectionsScreenTraces=1;
+            PP.bOverride_LumenFrontLayerTranslucencyReflections=bWantScopeGI;
+            PP.LumenFrontLayerTranslucencyReflections=0;
+            PP.bOverride_LumenMaxRoughnessToTraceReflections=bWantScopeGI;
+            PP.LumenMaxRoughnessToTraceReflections=0.35f;
+            PP.bOverride_LumenMaxReflectionBounces=bWantScopeGI;
+            PP.LumenMaxReflectionBounces=1;
+            PP.bOverride_LumenMaxRefractionBounces=bWantScopeGI;
+            PP.LumenMaxRefractionBounces=0;
+            PP.bOverride_MotionBlurAmount=true;
+            PP.MotionBlurAmount=0.f;
+            PP.bOverride_BloomIntensity=true;
+            PP.BloomIntensity=0.f;
+            PP.bOverride_AmbientOcclusionIntensity=!bWantScopeGI;
+            PP.AmbientOcclusionIntensity=0.f;
+        }
         Capture->ShowFlags.SetDynamicShadows(PhysicalScopeScene::Shadows.GetValueOnGameThread()!=0);
-        // Counteract narrow telephoto FOV forcing distant trees/buildings/props to LOD0.
+        // Default 1.0 matches the main camera so UE's LODDistanceFactor^2 light screen-size culling
+        // never extinguishes torches/lamps/interior lights inside high-magnification scopes.
         const float OverrideLOD=PhysicalScopeScene::LODDistanceFactor.GetValueOnGameThread();
-        Capture->LODDistanceFactor=OverrideLOD>0.f
-            ?FMath::Clamp(OverrideLOD,.5f,6.f)
-            :FMath::Clamp(1.f+.35f*FMath::Max(0.f,DisplayPower-1.f),1.f,2.75f);
+        Capture->LODDistanceFactor=OverrideLOD>0.f?FMath::Clamp(OverrideLOD,.5f,4.f):1.f;
         Capture->MaxViewDistanceOverride=FMath::Max(0.f,PhysicalScopeScene::MaxViewDistanceCm.GetValueOnGameThread());
         // Ordinary optics stay scene-linear. The thermal pass runs only in this
         // capture, whose final HDR output also remains linear for the mesh lens.

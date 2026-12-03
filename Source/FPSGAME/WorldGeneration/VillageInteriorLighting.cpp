@@ -166,11 +166,11 @@ void UVillageInteriorLighting::Configure(UPointLightComponent* Light, float Leve
     Light->SetIntensity((bNatural ? InteriorFullIntensity : 3.6f) * FMath::Clamp(Level, 0.f, 1.f));
     Light->SetCastShadows(GInteriorLightShadows != 0);
     Light->SetVolumetricScatteringIntensity(GInteriorLightVolumetric != 0 ? .025f : 0.f);
-    const float TargetMaxDraw = bNatural ? 2600.f : 3200.f;
+    const float TargetMaxDraw = bNatural ? 4800.f : 5600.f;
     if (Light->MaxDrawDistance <= 0.f || Light->MaxDrawDistance > TargetMaxDraw)
     {
         Light->SetMaxDrawDistance(TargetMaxDraw);
-        Light->SetMaxDistanceFadeRange(bNatural ? 550.f : 650.f);
+        Light->SetMaxDistanceFadeRange(bNatural ? 800.f : 900.f);
     }
     ApplyPendantIES(Light);
 }
@@ -576,11 +576,11 @@ void UVillageInteriorLighting::ApplyAppearance(UPointLightComponent* Light)
     Light->SetCastShadows(GInteriorLightShadows != 0);
     Light->SetVolumetricScatteringIntensity(GInteriorLightVolumetric != 0 ? .025f : 0.f);
     const bool bNatural = IsNaturalFalloffEnabled();
-    const float TargetMaxDraw = bNatural ? 2600.f : 3200.f;
+    const float TargetMaxDraw = bNatural ? 4800.f : 5600.f;
     if (Light->MaxDrawDistance <= 0.f || Light->MaxDrawDistance > TargetMaxDraw)
     {
         Light->SetMaxDrawDistance(TargetMaxDraw);
-        Light->SetMaxDistanceFadeRange(bNatural ? 550.f : 650.f);
+        Light->SetMaxDistanceFadeRange(bNatural ? 800.f : 900.f);
     }
     const FString Name = Light->GetName();
     const bool bFirebox = Name.Contains(TEXT("Hearth")) || Name.Contains(TEXT("Oven"))
