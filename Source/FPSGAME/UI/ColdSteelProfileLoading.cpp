@@ -45,8 +45,212 @@
 #include "Misc/SecureHash.h"
 
 using namespace ColdSteelInventory;
+#include "../Movement/StableHorseAffixes.h"
 #include "ColdSteelProfilePersistence.h"
 using namespace ColdSteelProfilePersistence;
+
+bool ColdSteelProfilePersistence::MigrateMultiUseConsumableStacks(
+    FColdSteelProfile& Profile,
+    const TMap<FString, FString>& Definitions,
+    int32* OutSplitCount,
+    int32* OutOverflowToWarehouse,
+    int32 MaxExtraPerItem)
+{
+    if (OutSplitCount) *OutSplitCount = 0;
+    if (OutOverflowToWarehouse) *OutOverflowToWarehouse = 0;
+    bool bChanged = false;
+    TArray<FColdSteelItem> OverflowSplitItems;
+    const int64 ExtraCap = FMath::Max<int64>(1, int64(MaxExtraPerItem));
+    for (FColdSteelItem& I : Profile.Items)
+    {
+        const FString* CatalogDefinition = Definitions.Find(I.Definition);
+        if (!CatalogDefinition) continue;
+        TSharedPtr<FJsonObject> CatalogData;
+        if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(*CatalogDefinition), CatalogData) || !CatalogData) continue;
+        double CatalogMaxUses = 1.;
+        if (!CatalogData->TryGetNumberField(TEXT("maxUses"), CatalogMaxUses) || CatalogMaxUses <= 1.) continue;
+        TSharedPtr<FJsonObject> ItemData;
+        if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(I.Data), ItemData) || !ItemData) continue;
+        const int32 MaxUses = FMath::Clamp(int32(FMath::RoundToInt(CatalogMaxUses)), 1, 100);
+        double StoredMaxUses = 0., StoredRem = 0.;
+        const bool bHasMax = ItemData->TryGetNumberField(TEXT("maxUses"), StoredMaxUses);
+        const int32 OldMax = bHasMax ? int32(FMath::RoundToInt(StoredMaxUses)) : 1;
+        const bool bHasRem = ItemData->TryGetNumberField(TEXT("remainingUses"), StoredRem);
+        bool UsesChanged = false;
+        if (!bHasMax || OldMax != MaxUses) { ItemData->SetNumberField(TEXT("maxUses"), double(MaxUses)); UsesChanged = true; }
+        const int32 TargetRem = (!bHasRem || OldMax < MaxUses) ? MaxUses : FMath::Clamp(int32(FMath::RoundToInt(StoredRem)), 1, MaxUses);
+        if (!bHasRem || int32(FMath::RoundToInt(StoredRem)) != TargetRem) { ItemData->SetNumberField(TEXT("remainingUses"), double(TargetRem)); UsesChanged = true; }
+        double CatStackMax = 1.;
+        if (!CatalogData->TryGetNumberField(TEXT("maxStack"), CatStackMax))
+            if (!CatalogData->TryGetNumberField(TEXT("stack_max"), CatStackMax)) CatStackMax = 1.;
+        const int64 TargetStack = FMath::Max<int64>(1, int64(FMath::RoundToInt(CatStackMax)));
+        if (I.StackMax != TargetStack) { I.StackMax = TargetStack; UsesChanged = true; }
+        double StoredStack = 0.;
+        if (!ItemData->TryGetNumberField(TEXT("stack_max"), StoredStack) || int64(FMath::RoundToInt(StoredStack)) != TargetStack)
+        { ItemData->SetNumberField(TEXT("stack_max"), double(TargetStack)); UsesChanged = true; }
+        if (!ItemData->TryGetNumberField(TEXT("maxStack"), StoredStack) || int64(FMath::RoundToInt(StoredStack)) != TargetStack)
+        { ItemData->SetNumberField(TEXT("maxStack"), double(TargetStack)); UsesChanged = true; }
+        if (UsesChanged)
+        {
+            for (const TCHAR* ArrKey : {TEXT("stats"), TEXT("buffs")})
+            {
+                const TArray<TSharedPtr<FJsonValue>>* CatArr = nullptr;
+                if (CatalogData->TryGetArrayField(ArrKey, CatArr) && CatArr) ItemData->SetArrayField(ArrKey, *CatArr);
+            }
+            I.Data.Reset();
+            FJsonSerializer::Serialize(ItemData.ToSharedRef(), TJsonWriterFactory<>::Create(&I.Data));
+            bChanged = true;
+        }
+        // 旧存档里的多瓶酒堆叠（如 beer_1999 Count=5, StackMax=6）在单堆叠上限收紧为 1 后，
+        // 统一拆分为独立满瓶实例，避免单机 ValidateProfile 拒载或联机 SanitizeNetworkItem 静默吞瓶。
+        if (I.Count > TargetStack)
+        {
+            int64 ExtraCount = FMath::Min<int64>(I.Count - TargetStack, ExtraCap);
+            I.Count = TargetStack;
+            bChanged = true;
+            while (ExtraCount > 0)
+            {
+                FColdSteelItem Split = I;
+                Split.InstanceId = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+                Split.Count = FMath::Min<int64>(ExtraCount, TargetStack);
+                ExtraCount -= Split.Count;
+                OverflowSplitItems.Add(MoveTemp(Split));
+            }
+        }
+    }
+    if (OverflowSplitItems.IsEmpty()) return bChanged;
+
+    const bool bHasModernWarehouse = Profile.WarehouseLayoutVersion >= 1;
+    auto TryPlaceBackpack = [&](const FColdSteelItem& Source) -> bool
+    {
+        const int32 Cells = BagRows(Profile.Items) * 18;
+        const int32 FirstOrient = Source.bRotated ? 1 : 0;
+        const int32 OrientCount = CanRotate(Source) ? 2 : 1;
+        for (int32 O = 0; O < OrientCount; ++O)
+        {
+            FColdSteelItem Candidate = Source;
+            ApplyOrientation(Candidate, O == 0 ? FirstOrient : (1 - FirstOrient));
+            for (int32 C = 0; C < Cells; ++C)
+            {
+                if (!Fits(Profile.Items, Candidate, C)) continue;
+                Candidate.Place = 0; Candidate.Cell = C; Candidate.Container.Reset();
+                Candidate.Map.Reset(); Candidate.Position = FVector::ZeroVector;
+                Profile.Items.Add(MoveTemp(Candidate));
+                return true;
+            }
+        }
+        return false;
+    };
+    auto TryPlaceCompartment = [&](const FColdSteelItem& Source) -> bool
+    {
+        const FIntPoint Grid = CompartmentGrid(Profile.Items);
+        if (Grid.X < 1 || Grid.Y < 1) return false;
+        const int32 Cells = Grid.X * Grid.Y;
+        const int32 FirstOrient = Source.bRotated ? 1 : 0;
+        const int32 OrientCount = CanRotate(Source) ? 2 : 1;
+        for (int32 O = 0; O < OrientCount; ++O)
+        {
+            FColdSteelItem Candidate = Source;
+            ApplyOrientation(Candidate, O == 0 ? FirstOrient : (1 - FirstOrient));
+            for (int32 C = 0; C < Cells; ++C)
+            {
+                if (!ColdSteelCompartment::Fits(Profile.Items, Candidate, C, Grid)) continue;
+                Candidate.Place = ColdSteelCompartment::Place; Candidate.Cell = C; Candidate.Container.Reset();
+                Candidate.Map.Reset(); Candidate.Position = FVector::ZeroVector;
+                Profile.Items.Add(MoveTemp(Candidate));
+                return true;
+            }
+        }
+        return false;
+    };
+    auto TryPlaceWarehouse = [&](const FColdSteelItem& Source, const FString& TargetContainer, bool bAllowExpand) -> bool
+    {
+        if (!bHasModernWarehouse) return false;
+        auto ComputeCap = [&]() -> int32
+        {
+            FGuid MountId;
+            if (StableHorseAffixes::TryParseBagContainer(TargetContainer, MountId))
+            {
+                const auto* Horse = Profile.MountRoster.Find(MountId);
+                return Horse ? Horse->BagRows() * ColdSteelWarehouse::Columns : 0;
+            }
+            if (!TargetContainer.IsEmpty())
+                return FMath::Max(1, Profile.StoragePages.FindRef(TargetContainer)) * ColdSteelWarehouse::CellsPerPage;
+            return Profile.WarehousePages * ColdSteelWarehouse::CellsPerPage;
+        };
+        const int32 FirstOrient = Source.bRotated ? 1 : 0;
+        const int32 OrientCount = CanRotate(Source) ? 2 : 1;
+        auto TryFitInCap = [&](int32 Cap, int32 StartCell) -> bool
+        {
+            if (Cap < 1) return false;
+            for (int32 O = 0; O < OrientCount; ++O)
+            {
+                FColdSteelItem Candidate = Source;
+                Candidate.Place = ColdSteelWarehouse::Place;
+                Candidate.Container = TargetContainer;
+                Candidate.Map.Reset(); Candidate.Position = FVector::ZeroVector;
+                ApplyOrientation(Candidate, O == 0 ? FirstOrient : (1 - FirstOrient));
+                for (int32 C = StartCell; C < Cap; ++C)
+                {
+                    if (!ColdSteelWarehouse::Fits(Profile.Items, Candidate, C, Cap)) continue;
+                    Candidate.Cell = C;
+                    Profile.Items.Add(MoveTemp(Candidate));
+                    return true;
+                }
+            }
+            return false;
+        };
+        const int32 InitialCap = ComputeCap();
+        if (TryFitInCap(InitialCap, 0)) return true;
+        if (bAllowExpand && TargetContainer.IsEmpty() && Profile.WarehousePages < ColdSteelWarehouse::MaxPages)
+        {
+            const int32 PrevCap = Profile.WarehousePages * ColdSteelWarehouse::CellsPerPage;
+            ++Profile.WarehousePages;
+            return TryFitInCap(Profile.WarehousePages * ColdSteelWarehouse::CellsPerPage, PrevCap);
+        }
+        return false;
+    };
+
+    int32 GroundScatterIdx = 0;
+    int32 OverflowToWarehouse = 0;
+    for (FColdSteelItem& Extra : OverflowSplitItems)
+    {
+        bool Placed = false;
+        if (Extra.Place == 0)
+        {
+            Placed = TryPlaceBackpack(Extra) || TryPlaceCompartment(Extra);
+            if (!Placed && TryPlaceWarehouse(Extra, FString(), true)) { Placed = true; ++OverflowToWarehouse; }
+        }
+        else if (Extra.Place == ColdSteelCompartment::Place)
+        {
+            Placed = TryPlaceCompartment(Extra) || TryPlaceBackpack(Extra);
+            if (!Placed && TryPlaceWarehouse(Extra, FString(), true)) { Placed = true; ++OverflowToWarehouse; }
+        }
+        else if (Extra.Place == ColdSteelWarehouse::Place)
+        {
+            Placed = TryPlaceWarehouse(Extra, Extra.Container, Extra.Container.IsEmpty());
+            if (!Placed && !Extra.Container.IsEmpty() && TryPlaceWarehouse(Extra, FString(), true)) { Placed = true; ++OverflowToWarehouse; }
+        }
+        else if (Extra.Place == 2 && !Extra.Map.IsEmpty() && !Extra.Position.ContainsNaN() && !Extra.WorldRotation.ContainsNaN())
+        {
+            const double Angle = 1.0471975511965976 * double(++GroundScatterIdx);
+            Extra.Position += FVector(12. * FMath::Cos(Angle), 12. * FMath::Sin(Angle), 0.);
+            Extra.Cell = INDEX_NONE; Extra.Container.Reset();
+            Profile.Items.Add(MoveTemp(Extra));
+            Placed = true;
+        }
+        else
+        {
+            Placed = TryPlaceBackpack(Extra) || TryPlaceCompartment(Extra);
+            if (!Placed && TryPlaceWarehouse(Extra, FString(), true)) { Placed = true; ++OverflowToWarehouse; }
+        }
+        if (!Placed)
+            UE_LOG(LogTemp, Warning, TEXT("ColdSteel profile migration could not place split multi-use item %s (all containers full)"), *Extra.Definition);
+    }
+    if (OutSplitCount) *OutSplitCount = OverflowSplitItems.Num();
+    if (OutOverflowToWarehouse) *OutOverflowToWarehouse = OverflowToWarehouse;
+    return true;
+}
 
 bool UColdSteelStatusModel::ReloadProfile()
 {
@@ -502,6 +706,14 @@ bool UColdSteelStatusModel::ReloadProfile()
         }
         if(Updated){I.Data.Empty();FJsonSerializer::Serialize(CurrentData.ToSharedRef(),TJsonWriterFactory<>::Create(&I.Data));Removed=true;}
     }
+    int32 SplitDrinkCount=0,SplitToWarehouseCount=0;
+    if(ColdSteelProfilePersistence::MigrateMultiUseConsumableStacks(Clean,Definitions,&SplitDrinkCount,&SplitToWarehouseCount))
+    {
+        Removed=true;
+        if(SplitDrinkCount>0)
+            UE_LOG(LogTemp,Display,TEXT("ColdSteel profile %s split %d legacy stacked multi-use bottle(s) (overflow_to_warehouse=%d)"),
+                *SaveSlot,SplitDrinkCount,SplitToWarehouseCount);
+    }
     Removed = NormalizeBowState(Clean) || Removed;
     NormalizeProductionState(Clean);
     Removed=NormalizeStaffState(Clean)||Removed;
@@ -509,12 +721,13 @@ bool UColdSteelStatusModel::ReloadProfile()
     if(!Clean.NetworkProfileId.IsValid()){Clean.NetworkProfileId=FGuid::NewGuid();Removed=true;}
     const auto Previous=Snapshot();bPersistenceBlocked=false;
     // Commit through the checked A/B transaction; never reset the player's save.
-    if(Removed){Publish(Best->Profile);if(!CommitState(Clean)){Publish(Previous);bPersistenceBlocked=true;return false;}}
+    if(Removed){Publish(Best->Profile);if(!CommitState(Clean)){UE_LOG(LogTemp,Error,TEXT("ColdSteel profile %s migration commit failed: %s"),*SaveSlot,*Message);Publish(Previous);bPersistenceBlocked=true;return false;}}
     else Publish(Clean);
     ApplyToPawn();
     if(CurrentPawn.IsValid())UProgressiveInfectionComponent::GetOrAdd(CurrentPawn.Get())->Restore(Current.Infection);
     RefreshDrops();OnChanged.Broadcast();
     if(RecoveredGroundAmmo>0)PostNotice(TEXT("旧版地面弹药已回收"),FString::Printf(TEXT("%lld 发已计入弹药袋"),RecoveredGroundAmmo));
+    if(SplitToWarehouseCount>0)PostNotice(TEXT("旧存档酒饮已拆瓶升级"),FString::Printf(TEXT("原容器已满，余下 %d 瓶已安全存入主仓库"),SplitToWarehouseCount));
     return true;
 }
 bool UColdSteelStatusModel::SaveNow()

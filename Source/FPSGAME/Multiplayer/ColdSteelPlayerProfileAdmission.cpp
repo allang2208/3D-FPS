@@ -1,6 +1,7 @@
 #include "ColdSteelPlayerState.h"
 #include "../Movement/StableHorseAffixes.h"
 #include "../UI/ColdSteelWarehouseRules.h"
+#include "../UI/ColdSteelProfilePersistence.h"
 #include "../Tasks/BlacksmithApprenticeship.h"
 #include "../Tasks/CarpenterApprenticeship.h"
 #include "ColdSteelMapMarkerSharing.h"
@@ -498,6 +499,9 @@ bool AColdSteelPlayerState::SanitizeGuestProfile(FColdSteelProfile& Profile,FStr
         {OutReason=TEXT("工作台暂存武器无效，请恢复原档案后重试");return false;}
         Profile.Items.RemoveAll([&](const auto& Item){return Item.InstanceId==Profile.EnhancementItem.InstanceId;});
     }
+    // 旧客户端或旧存档上传的多瓶堆叠酒饮先在 SanitizeNetworkItem 钳制 Count=1 前无损拆瓶，
+    // MaxExtraPerItem=12 限制单条旧堆叠拆瓶上限，防止恶意客机伪造超大 Count 刷瓶。
+    ColdSteelProfilePersistence::MigrateMultiUseConsumableStacks(Profile,Host->ItemDefinitions(),nullptr,nullptr,12);
     TSet<FString> KeptIds;
     int32 Dropped=0;
     for(int32 Index=Profile.Items.Num()-1;Index>=0;--Index)

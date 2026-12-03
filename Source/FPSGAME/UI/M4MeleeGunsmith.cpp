@@ -71,22 +71,26 @@ void UM4GunsmithWidget::AppendMeleeOverview(const FColdSteelItem& Item)
         Row(ColdSteelWeaponText::AttackInterval,Factory.SwingSeconds*1000,Draft.SwingSeconds*1000,0,TEXT(" ms"),true);
         if(Item.Definition==RuneboundHammer::Definition)
         {
-            const auto Mult=[](const FGunsmithParts& Runes)
-                {return Runes.FindRef(TEXT("rune"))==TEXT("destruction_mana_rune")?RuneboundHammer::DestructionAttributeMultiplier:1.;};
+            const auto Mult=[](const FGunsmithParts& Runes,FName Attr)
+                {return Runes.FindRef(TEXT("rune"))==TEXT("destruction_mana_rune")?(Attr==TEXT("wis")?RuneboundHammer::DestructionWisdomMultiplier():RuneboundHammer::DestructionIntelligenceMultiplier()):1.;};
             const auto* Held=Profile->Equipped();
-            const auto Power=[](const FGunsmithParts& Spec)
-                {return Spec.FindRef(TEXT("hammer_heads"))==RuneboundHammer::StarOathHead?RuneboundHammer::StarOathAttackMultiplier:1.;};
+            const auto Power=[](const FGunsmithParts& Spec,FName Stat)
+                {return Spec.FindRef(TEXT("hammer_heads"))==RuneboundHammer::StarOathHead?(Stat==TEXT("matk")?RuneboundHammer::StarOathMagicAttackMultiplier():RuneboundHammer::StarOathPhysicalAttackMultiplier()):1.;};
             const auto* Active=Profile->ActiveProductionTool();
-            const double InstalledPower=Active?RuneboundHammer::AttackMultiplier(*Active):1.;
-            if(Power(Parts)>1.||Power(Model()->Draft())>1.)for(FName Stat:{FName(TEXT("atk")),FName(TEXT("matk"))})
-                Row(Stat==TEXT("atk")?TEXT("物理攻击力"):TEXT("魔法攻击力"),
-                    Profile->Derived(Stat)/InstalledPower*Power(Parts),
-                    Profile->Derived(Stat)/InstalledPower*Power(Model()->Draft()),2,TEXT(""));
-            const double Installed=Held?RuneboundHammer::AttributeMultiplier(*Held):1.;
-            if(Mult(Parts)>1.||Mult(Model()->Draft())>1.)for(FName Attribute:{FName(TEXT("wis")),FName(TEXT("intt"))})
+            for(FName Stat:{FName(TEXT("atk")),FName(TEXT("matk"))})
             {
+                if(Power(Parts,Stat)<=1.&&Power(Model()->Draft(),Stat)<=1.)continue;
+                const double InstalledPower=Active?RuneboundHammer::AttackMultiplier(*Active,Stat):1.;
+                Row(Stat==TEXT("atk")?TEXT("物理攻击力"):TEXT("魔法攻击力"),
+                    Profile->Derived(Stat)/InstalledPower*Power(Parts,Stat),
+                    Profile->Derived(Stat)/InstalledPower*Power(Model()->Draft(),Stat),2,TEXT(""));
+            }
+            for(FName Attribute:{FName(TEXT("wis")),FName(TEXT("intt"))})
+            {
+                if(Mult(Parts,Attribute)<=1.&&Mult(Model()->Draft(),Attribute)<=1.)continue;
+                const double Installed=Held?RuneboundHammer::AttributeMultiplier(*Held,Attribute):1.;
                 const double Base=Profile->Attribute(Attribute)/Installed;
-                Row(Attribute==TEXT("wis")?TEXT("精神"):TEXT("智力"),Base*Mult(Parts),Base*Mult(Model()->Draft()),2,TEXT(""));
+                Row(Attribute==TEXT("wis")?TEXT("精神"):TEXT("智力"),Base*Mult(Parts,Attribute),Base*Mult(Model()->Draft(),Attribute),2,TEXT(""));
             }
         }
         Row(ColdSteelWeaponText::AttackDistance,Factory.CombatReachCM/100,Draft.CombatReachCM/100,2,TEXT(" m"));

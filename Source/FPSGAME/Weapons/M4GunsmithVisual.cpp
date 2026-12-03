@@ -418,7 +418,7 @@ float AFPSGAMECharacter::GetScopePresentationAlpha() const
     // their existing presentation; this alpha never hides the combat HUD.
     if(Bow && Bow->IsEquipped())return Bow->PhysicalScopeAlpha();
     const bool bMountedReload = BipodDeployment && BipodDeployment->KeepsMountDuringReload();
-    if(!UsesPhysicalScope()||!bInventoryWeaponReady||IsTraversing()||(!bMountedReload&&(IsM24Weapon()?IsWeaponBusyForAim():IsWeaponBusy())))return 0.f;
+    if(!HasPhysicalScopeOptic()||!bInventoryWeaponReady||IsTraversing()||(!bMountedReload&&(IsM24Weapon()?IsWeaponBusyForAim():IsWeaponBusy())))return 0.f;
     const float ScopeWeight=HasM24FactoryScope()?FMath::SmoothStep(.35f,.90f,1.f-GetM24UpperSightAlpha()):1.f;
     const float ReloadScopeMask=bMountedReload?(1.f-BipodDeployment->MountedReloadFramingWeight()):1.f;
     return FMath::SmoothStep(.65f,.98f,CameraADSFactor)*ScopeWeight*ReloadScopeMask;

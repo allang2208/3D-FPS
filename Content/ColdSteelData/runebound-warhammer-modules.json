@@ -40,7 +40,7 @@
           -0.0,
           0.0
         ],
-        "appearance": "原装中央锤座",
+        "appearance": "原装 · 中央锤座",
         "materials": {
           "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
         }
@@ -151,7 +151,7 @@
           -0.0,
           91.60000085830688
         ],
-        "appearance": "原装双侧锤头",
+        "appearance": "原装 · 双侧锤头",
         "materials": {
           "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
         }
@@ -239,7 +239,7 @@
           0.0,
           91.6
         ],
-        "appearance": "层叠暗铁锤甲 · 切面封印核心 · 嵌金符印与导能槽",
+        "appearance": "层叠暗铁甲 · 封印核心 · 嵌金符印",
         "interface": "runebound_warhammer_modular_v1",
         "model_revision": "HeadRunePBRV3",
         "exclusive_to": "ue_runebound_warhammer",
@@ -258,7 +258,7 @@
           0.0,
           91.6
         ],
-        "appearance": "厚壁三拱钟室 · 嵌合青铜纹饰 · 倒角黑铁平砧",
+        "appearance": "三拱青铜钟室 · 符文音柱 · 黑铁平砧",
         "interface": "runebound_warhammer_modular_v1",
         "model_revision": "HeadRunePBRV3",
         "exclusive_to": "ue_runebound_warhammer",
@@ -279,7 +279,7 @@
           -0.0,
           84.20000076293945
         ],
-        "appearance": "原装锤颈套箍",
+        "appearance": "原装 · 锤颈套箍",
         "materials": {
           "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
         }
@@ -293,7 +293,7 @@
           -0.0,
           77.99999713897705
         ],
-        "appearance": "原装金属长柄",
+        "appearance": "原装 · 金属长柄",
         "materials": {
           "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
         }
@@ -307,7 +307,7 @@
           -0.0,
           40.50000011920929
         ],
-        "appearance": "原装握持包覆",
+        "appearance": "原装 · 握持包覆",
         "materials": {
           "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
         }
@@ -369,7 +369,7 @@
           -0.0,
           -8.500000089406967
         ],
-        "appearance": "原装柄尾配重",
+        "appearance": "原装 · 柄尾配重",
         "materials": {
           "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
         }
@@ -445,7 +445,7 @@
           0.0,
           -8.5
         ],
-        "appearance": "外露紫晶球 · 雕刻黑银护爪 · 内部魔力旋流",
+        "appearance": "外露紫晶球 · 黑银护爪 · 魔力旋流",
         "interface": "runebound_warhammer_modular_v1",
         "exclusive_to": "ue_runebound_warhammer",
         "model_revision": "ManaOrbPommelV2",
@@ -467,7 +467,7 @@
           0.0,
           -8.5
         ],
-        "appearance": "深蓝晶球 · 交错弧架与蓝晶环轨 · 球内双螺旋光流",
+        "appearance": "深蓝晶球 · 交错弧架 · 蓝晶环轨",
         "interface": "runebound_warhammer_modular_v1",
         "exclusive_to": "ue_runebound_warhammer",
         "model_revision": "StarTideCoreV1",

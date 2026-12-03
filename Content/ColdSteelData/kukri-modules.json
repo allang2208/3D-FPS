@@ -36,7 +36,7 @@
           0.0,
           0.0
         ],
-        "appearance": "前倾弯曲钢刃，保留锤纹刃面与原有切削轮廓。",
+        "appearance": "前倾弯刃 · 锤纹刃面",
         "trace_base_cm": [
           0.6,
           0,
@@ -66,7 +66,7 @@
           0.0,
           0.0
         ],
-        "appearance": "窄弧刀身配连续浅槽，石墨灰刀面衔接银色刃口。",
+        "appearance": "窄弧刀身 · 连续浅槽 · 银刃",
         "trace_base_cm": [
           0.6,
           0,
@@ -96,7 +96,7 @@
           0.0,
           0.0
         ],
-        "appearance": "宽腹刀身与厚实脊面，深灰锻面衔接宽银色刃口。",
+        "appearance": "宽腹厚脊 · 深灰锻面 · 宽银刃",
         "trace_base_cm": [
           0.6,
           0,
@@ -126,7 +126,7 @@
           0.0,
           0.0
         ],
-        "appearance": "平顺弧腹配银灰百炼流纹，保留素面刃口。",
+        "appearance": "平顺弧腹 · 银灰百炼纹",
         "trace_base_cm": [
           0.6,
           0,
@@ -156,7 +156,7 @@
           0,
           0
         ],
-        "appearance": "加长弧形刀身，石墨灰缎面钢材配细磨银色刃口。",
+        "appearance": "加长弧刃 · 石墨缎面 · 银磨刃",
         "trace_base_cm": [
           0.6,
           0,
@@ -186,7 +186,7 @@
           0,
           0
         ],
-        "appearance": "弧形刃口开出连续犬牙锯齿，深灰钢面衬以银色齿刃。",
+        "appearance": "连续犬牙锯齿 · 深灰钢面",
         "trace_base_cm": [
           0.6,
           0,
@@ -218,7 +218,7 @@
           0.0,
           0.0
         ],
-        "appearance": "木质握面与固定铆钉成组装配，保留现有握持轮廓。"
+        "appearance": "木质握面 · 固定铆钉"
       },
       "knife_grip_checkered": {
         "mesh": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/SM_Kukri_GripCheckered.SM_Kukri_GripCheckered",
@@ -227,7 +227,7 @@
           0.0,
           0.0
         ],
-        "appearance": "石墨灰胶质握面布满细密棱纹，保留金属铆钉。"
+        "appearance": "石墨灰胶柄 · 细密棱纹"
       },
       "knife_grip_leather": {
         "mesh": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/SM_Kukri_GripLeather.SM_Kukri_GripLeather",
@@ -236,7 +236,7 @@
           0.0,
           0.0
         ],
-        "appearance": "深栗色皮革斜向包覆握面，浅缝衔接原有轮廓。"
+        "appearance": "深栗皮革 · 斜向包覆"
       },
       "knife_grip_laminate": {
         "mesh": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/SM_Kukri_GripLaminate.SM_Kukri_GripLaminate",
@@ -245,7 +245,7 @@
           0.0,
           0.0
         ],
-        "appearance": "深浅木层形成流动纹理，表面呈细腻缎光。"
+        "appearance": "深浅木层 · 缎光表面"
       }
     },
     "pommel": {
@@ -256,7 +256,7 @@
           0.0,
           -7.500000476837158
         ],
-        "appearance": "外扩木质尾座与内部刀茎末段，保留挂绳穿孔。"
+        "appearance": "外扩木尾座 · 挂绳穿孔"
       },
       "knife_pommel_steel": {
         "mesh": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/SM_Kukri_PommelSteel.SM_Kukri_PommelSteel",
@@ -265,7 +265,7 @@
           0.0,
           -7.500000476837158
         ],
-        "appearance": "包钢尾座衔接银灰边缘，保留原有穿绳孔。"
+        "appearance": "包钢尾座 · 银灰边缘"
       },
       "knife_pommel_faceted": {
         "mesh": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/SM_Kukri_PommelFaceted.SM_Kukri_PommelFaceted",
@@ -274,7 +274,7 @@
           0.0,
           -7.500000476837158
         ],
-        "appearance": "古铜色尾座采用宽阔棱面，保留原有穿绳孔。"
+        "appearance": "古铜尾座 · 宽阔棱面"
       },
       "knife_pommel_ringed": {
         "mesh": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/SM_Kukri_PommelRinged.SM_Kukri_PommelRinged",
@@ -283,7 +283,7 @@
           0.0,
           -7.500000476837158
         ],
-        "appearance": "深灰尾座下沿环绕三道浅纹，银灰边缘清晰分层。"
+        "appearance": "深灰尾座 · 三道浅纹"
       }
     },
     "lanyard": {
@@ -294,7 +294,7 @@
           -1.414446160197258e-06,
           -1.9326786994934082
         ],
-        "appearance": "穿过柄尾孔的短挂绳，安装位置跟随柄尾。",
+        "appearance": "短挂绳 · 穿过柄尾孔",
         "parent_slot": "pommel",
         "guides_cm": [
           [
@@ -392,7 +392,7 @@
           -1.414446160197258e-06,
           -1.9326786994934082
         ],
-        "appearance": "深橄榄色短绳呈交错编织纹理。",
+        "appearance": "深橄榄短绳 · 交错编织",
         "parent_slot": "pommel",
         "guides_cm": [
           [
@@ -486,7 +486,7 @@
           -1.414446160197258e-06,
           -1.9326786994934082
         ],
-        "appearance": "短绳连接古铜环，下垂四条短皮穗。",
+        "appearance": "古铜挂环 · 四条短皮穗",
         "parent_slot": "pommel",
         "guides_cm": [
           [
@@ -580,7 +580,7 @@
           -1.414446160197258e-06,
           -1.9326786994934082
         ],
-        "appearance": "短绳与金属扣环连接方牌，两道细银纹装饰牌面。",
+        "appearance": "金属扣环 · 方牌细银纹",
         "parent_slot": "pommel",
         "guides_cm": [
           [
@@ -675,7 +675,7 @@
           -1.9326787
         ],
         "parent_slot": "pommel",
-        "appearance": "十级暗钢叠片嵌入古铜边框，短编绳与闭合转环连接柄尾；细缝随连续命中逐层亮起。",
+        "appearance": "暗钢叠片 · 古铜边框 · 闭合转环",
         "guides_cm": [
           [
             0.06238,
@@ -770,7 +770,7 @@
           -1.9326787
         ],
         "parent_slot": "pommel",
-        "appearance": "菱形暗钢框嵌有旧银棱边，中央托爪扣住烟紫晶核；短编绳与闭环连接柄尾。",
+        "appearance": "镂空暗钢 · 旧银棱边 · 烟紫晶核",
         "guides_cm": [
           [
             0.06238,
@@ -864,10 +864,10 @@
     },
     "blade_2": {
       "factory": {
-        "appearance": "保留原有锤纹刀面，不添加额外符文。"
+        "appearance": "原厂锤纹刀面 · 无符文"
       },
       "knife_mark_wing": {
-        "appearance": "暖金色折翼纹样沿刀面展开。",
+        "appearance": "暖金折翼 · 沿刀面展开",
         "surface_materials": {
           "M_Kukri": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_Factory_RuneWing.MI_KukriMark_Factory_RuneWing",
           "M_Kukri_Swift": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_Swift_RuneWing.MI_KukriMark_Swift_RuneWing",
@@ -878,7 +878,7 @@
         }
       },
       "knife_mark_knot": {
-        "appearance": "银灰环结纹样交错排列，保留通透留白。",
+        "appearance": "银灰环结 · 交错留白",
         "surface_materials": {
           "M_Kukri": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_Factory_RuneKnot.MI_KukriMark_Factory_RuneKnot",
           "M_Kukri_Swift": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_Swift_RuneKnot.MI_KukriMark_Swift_RuneKnot",
@@ -889,7 +889,7 @@
         }
       },
       "knife_mark_peaks": {
-        "appearance": "深灰三峰纹样与小菱形印记点缀刀面。",
+        "appearance": "深灰三峰 · 小菱印记",
         "surface_materials": {
           "M_Kukri": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_Factory_RunePeaks.MI_KukriMark_Factory_RunePeaks",
           "M_Kukri_Swift": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_Swift_RunePeaks.MI_KukriMark_Swift_RunePeaks",
@@ -903,7 +903,7 @@
   },
   "enchantment_surfaces": {
     "bloodWolf": {
-      "appearance": "血红狼首与獠牙纹样沿刀面自然展开，细长血痕连接下缘，纹路带有微弱呼吸红光。",
+      "appearance": "血红狼首 · 獠牙血痕",
       "surface_materials": {
         "M_Kukri": "/Game/Weapons/Kukri20261020/Berserker20261028/Materials/MI_Berserker_Factory.MI_Berserker_Factory",
         "M_Kukri_Swift": "/Game/Weapons/Kukri20261020/Berserker20261028/Materials/MI_Berserker_Swift.MI_Berserker_Swift",
@@ -914,7 +914,7 @@
       }
     },
     "frostHawk": {
-      "appearance": "冰蓝鸟首与层叠羽纹沿刀面展开，细密刻线和镂空纹路交织成霜光。",
+      "appearance": "冰蓝鸟首 · 层叠羽纹",
       "surface_materials": {
         "M_Kukri": "/Game/Weapons/Kukri20261020/FrostRaven20261028/Materials/MI_FrostRaven_Factory.MI_FrostRaven_Factory",
         "M_Kukri_Swift": "/Game/Weapons/Kukri20261020/FrostRaven20261028/Materials/MI_FrostRaven_Swift.MI_FrostRaven_Swift",

@@ -261,22 +261,25 @@ void UM4GunsmithWidget::RefreshSelectedOption()
         if(!FMath::IsNearlyZero(M.PhysicalAttackAdd))AddValue(TEXT("物理攻击力"),Was.PhysicalAttack,Now.PhysicalAttack,0,TEXT(""));
         if(Item->Definition==RuneboundHammer::Definition&&Profile)
         {
-            const auto Mult=[](const FGunsmithParts& Parts)
-                {return Parts.FindRef(TEXT("rune"))==TEXT("destruction_mana_rune")?RuneboundHammer::DestructionAttributeMultiplier:1.;};
+            const auto Mult=[](const FGunsmithParts& Parts,FName Attr)
+                {return Parts.FindRef(TEXT("rune"))==TEXT("destruction_mana_rune")?(Attr==TEXT("wis")?RuneboundHammer::DestructionWisdomMultiplier():RuneboundHammer::DestructionIntelligenceMultiplier()):1.;};
             const auto* Held=Profile->Equipped();
-            const auto Power=[](const FGunsmithParts& Parts)
-                {return Parts.FindRef(TEXT("hammer_heads"))==RuneboundHammer::StarOathHead?RuneboundHammer::StarOathAttackMultiplier:1.;};
+            const auto Power=[](const FGunsmithParts& Parts,FName Stat)
+                {return Parts.FindRef(TEXT("hammer_heads"))==RuneboundHammer::StarOathHead?(Stat==TEXT("matk")?RuneboundHammer::StarOathMagicAttackMultiplier():RuneboundHammer::StarOathPhysicalAttackMultiplier()):1.;};
             const auto* Active=Profile->ActiveProductionTool();
-            const double InstalledPower=Active?RuneboundHammer::AttackMultiplier(*Active):1.;
             for(FName Stat:{FName(TEXT("atk")),FName(TEXT("matk"))})
-                AddValue(Stat==TEXT("atk")?TEXT("物理攻击力"):TEXT("魔法攻击力"),
-                    Profile->Derived(Stat)/InstalledPower*Power(WithoutPart),
-                    Profile->Derived(Stat)/InstalledPower*Power(Gunsmith->Draft()),2,TEXT(""),false,
-                    (Power(Gunsmith->Draft())/Power(WithoutPart)-1.)*100.);
-            const double InstalledAttributeMult=Held?RuneboundHammer::AttributeMultiplier(*Held):1.;
-            const double From=Mult(WithoutPart),To=Mult(Gunsmith->Draft());
-            if(!FMath::IsNearlyEqual(From,To))for(FName Attribute:{FName(TEXT("wis")),FName(TEXT("intt"))})
             {
+                const double InstalledPower=Active?RuneboundHammer::AttackMultiplier(*Active,Stat):1.;
+                AddValue(Stat==TEXT("atk")?TEXT("物理攻击力"):TEXT("魔法攻击力"),
+                    Profile->Derived(Stat)/InstalledPower*Power(WithoutPart,Stat),
+                    Profile->Derived(Stat)/InstalledPower*Power(Gunsmith->Draft(),Stat),2,TEXT(""),false,
+                    (Power(Gunsmith->Draft(),Stat)/Power(WithoutPart,Stat)-1.)*100.);
+            }
+            for(FName Attribute:{FName(TEXT("wis")),FName(TEXT("intt"))})
+            {
+                const double From=Mult(WithoutPart,Attribute),To=Mult(Gunsmith->Draft(),Attribute);
+                if(FMath::IsNearlyEqual(From,To))continue;
+                const double InstalledAttributeMult=Held?RuneboundHammer::AttributeMultiplier(*Held,Attribute):1.;
                 const double Base=Profile->Attribute(Attribute)/InstalledAttributeMult;
                 AddValue(Attribute==TEXT("wis")?TEXT("精神"):TEXT("智力"),Base*From,Base*To,2,TEXT(""),false,(To/From-1.)*100.);
             }

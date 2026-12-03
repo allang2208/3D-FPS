@@ -371,9 +371,8 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
                 Delta(C,ColdSteelInventory::IsTwoHandedBlunt(I)?TEXT("战锤命中魔法易伤"):ColdSteelWeaponText::RuneVulnerability,S.Melee.RuneVulnerability*100,TEXT("%"));
                 Delta(C,ColdSteelWeaponText::CooldownReducePerHit,S.Melee.CooldownReduceSecondsPerHit,TEXT(" s"));
                 Delta(C,ColdSteelWeaponText::AttackSpeed,(S.Melee.AttackSpeed-1)*100,TEXT("%"));
-                const double RuneAttribute=RuneboundHammer::AttributeMultiplier(I);
-                Delta(C,TEXT("精神"),(RuneAttribute-1.)*100,TEXT("%"));
-                Delta(C,TEXT("智力"),(RuneAttribute-1.)*100,TEXT("%"));
+                Delta(C,TEXT("精神"),(RuneboundHammer::AttributeMultiplier(I,TEXT("wis"))-1.)*100,TEXT("%"));
+                Delta(C,TEXT("智力"),(RuneboundHammer::AttributeMultiplier(I,TEXT("intt"))-1.)*100,TEXT("%"));
                 Delta(C,ColdSteelWeaponText::AttackDistance,(S.Melee.Range-1)*100,TEXT("%"));
                 Delta(C,ColdSteelWeaponText::StaminaCost,(S.Melee.Stamina-1)*100,TEXT("%"),true);
                 Delta(C,TEXT("造成硬直时间"),(S.Melee.HitReaction-1)*100,TEXT("%"));

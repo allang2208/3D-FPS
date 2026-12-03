@@ -167,7 +167,7 @@ void UVillageInteriorLighting::Configure(UPointLightComponent* Light, float Leve
     Light->SetCastShadows(GInteriorLightShadows != 0);
     Light->SetVolumetricScatteringIntensity(GInteriorLightVolumetric != 0 ? .025f : 0.f);
     const float TargetMaxDraw = bNatural ? 2600.f : 3200.f;
-    if (Light->MaxDrawDistance > 0.f && Light->MaxDrawDistance < TargetMaxDraw)
+    if (Light->MaxDrawDistance <= 0.f || Light->MaxDrawDistance > TargetMaxDraw)
     {
         Light->SetMaxDrawDistance(TargetMaxDraw);
         Light->SetMaxDistanceFadeRange(bNatural ? 550.f : 650.f);
@@ -577,7 +577,7 @@ void UVillageInteriorLighting::ApplyAppearance(UPointLightComponent* Light)
     Light->SetVolumetricScatteringIntensity(GInteriorLightVolumetric != 0 ? .025f : 0.f);
     const bool bNatural = IsNaturalFalloffEnabled();
     const float TargetMaxDraw = bNatural ? 2600.f : 3200.f;
-    if (Light->MaxDrawDistance > 0.f && Light->MaxDrawDistance < TargetMaxDraw)
+    if (Light->MaxDrawDistance <= 0.f || Light->MaxDrawDistance > TargetMaxDraw)
     {
         Light->SetMaxDrawDistance(TargetMaxDraw);
         Light->SetMaxDistanceFadeRange(bNatural ? 550.f : 650.f);
@@ -655,7 +655,7 @@ void UVillageHearthFlickerComponent::TickComponent(float DeltaTime, ELevelTick T
         NextRangeCheckAt = Now + 0.5;
         bool bHasView = false;
         const FVector Anchor = GetOwner() ? GetOwner()->GetActorLocation() : FVector::ZeroVector;
-        const double Dist = VillagePresentationView::Distance(*World, Anchor, 0., &bHasView);
+        const double Dist = VillagePresentationView::BudgetDistance(*World, Anchor, 0., &bHasView);
         bNearby = !bHasView || Dist <= 2800.0;
     }
     if (!bNearby) return;

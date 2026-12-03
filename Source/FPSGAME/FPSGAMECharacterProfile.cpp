@@ -87,6 +87,28 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
     if(Changed(TEXT("reargrip"))||Changed(TEXT("grip_body"))||(IsM24Weapon()&&(Changed(TEXT("stock"))||Changed(TEXT("body")))))SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),nullptr,Parts.FindRef(TEXT("grip_body")));
     if(Changed(TEXT("tactical"))||Changed(TEXT("tactical_secondary"))||(IsM24Weapon()&&Changed(TEXT("body"))))SetGunsmithTactical(Parts.FindRef(TEXT("tactical")),Parts.FindRef(TEXT("tactical_secondary")));
     if(Changed(TEXT("reload_device")))SetSuper90Speedloader(IsTubeShotgunWeapon()&&Parts.FindRef(TEXT("reload_device"))==Super90SpeedloaderAssets::Id);
+    if(AKMViewmodel)
+    {
+        // Keep all 1P gun attachments (optics, high-poly stocks, grips, muzzles, drums) out of
+        // HWRT TLAS/BLAS, Lumen surface cache and DF lighting from frame 0, matching AKMViewmodel.
+        TArray<USceneComponent*> Attached;
+        AKMViewmodel->GetChildrenComponents(true,Attached);
+        for(USceneComponent* Child:Attached)
+        {
+            if(auto* Primitive=Cast<UPrimitiveComponent>(Child))
+            {
+                if(Primitive->bVisibleInRayTracing||Primitive->bAffectDynamicIndirectLighting
+                    ||Primitive->bAffectDistanceFieldLighting||Primitive->bReceivesDecals)
+                {
+                    Primitive->bVisibleInRayTracing=false;
+                    Primitive->bAffectDynamicIndirectLighting=false;
+                    Primitive->bAffectDistanceFieldLighting=false;
+                    Primitive->bReceivesDecals=false;
+                    Primitive->MarkRenderStateDirty();
+                }
+            }
+        }
+    }
     AppliedWeaponVisualParts=Parts;
     bWeaponVisualPartsApplied=true;
 }

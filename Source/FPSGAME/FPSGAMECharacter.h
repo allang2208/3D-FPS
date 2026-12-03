@@ -252,7 +252,11 @@ public:
     bool AdjustOpticMagnification(float Delta);
     void SetLPVOMagnification(float Value);
     float GetScopePresentationAlpha() const;
+    float GetCameraADSFactor() const { return CameraADSFactor; }
+    /** True when the equipped weapon/bow carries a physical-lens optic family (independent of fps.Scope.Mode). */
+    bool HasPhysicalScopeOptic() const;
     bool UsesPhysicalScope() const;
+    static bool IsScopePerformanceMode();
     bool GetPhysicalScopeView(FPhysicalScopeView& Out) const;
     float GetPhysicalScopeMagnification() const;
     class UMaterialInterface* GetPhysicalThermalMaterial() const;
@@ -1055,4 +1059,6 @@ private:
     UPROPERTY(VisibleAnywhere, Category="Weapon") TObjectPtr<class USpellbookComponent> Spellbook;
     /** Strong references to weapon-specific mechanical/reload/bipod cues preloaded on equip. */
     UPROPERTY(Transient) TMap<FName, TObjectPtr<USoundBase>> PreloadedMechanicalSounds;
+    /** True while ThermalSceneMaterial is bound directly to FirstPersonCamera (fps.Scope.Mode=1). */
+    bool bThermalOnMainCamera = false;
 };

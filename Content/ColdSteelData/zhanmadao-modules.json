@@ -76,7 +76,7 @@
           3,
           138.00000476837158
         ],
-        "appearance": "延展刀身中段与长锋，保留原装刀根和弯曲刀尖",
+        "appearance": "延展刀身中段 · 保留弯曲刀尖",
         "materials": {
           "M_Zhanmadao_Surface_V1": "/Game/Weapons/Zhanmadao20261018/BeiweiRuneV1/Materials/M_TangDaoBladeRuneSurface_Zhanmadao_extended_edge_0_BeiweiV1.M_TangDaoBladeRuneSurface_Zhanmadao_extended_edge_0_BeiweiV1"
         },
@@ -105,7 +105,7 @@
           3,
           120.00000476837158
         ],
-        "appearance": "宽肩厚脊，保留原装刀根与单侧刃线",
+        "appearance": "宽肩厚脊 · 原装刀根 · 单侧刃线",
         "materials": {
           "M_Zhanmadao_Surface_V1": "/Game/Weapons/Zhanmadao20261018/BeiweiRuneV1/Materials/M_TangDaoBladeRuneSurface_Zhanmadao_heavy_spine_0_BeiweiV1.M_TangDaoBladeRuneSurface_Zhanmadao_heavy_spine_0_BeiweiV1"
         },
@@ -134,7 +134,7 @@
           3,
           120.00000476837158
         ],
-        "appearance": "收窄轻薄刀身，保留微弧刀尖与连续刀根",
+        "appearance": "收窄轻薄刀身 · 微弧刀尖",
         "materials": {
           "M_Zhanmadao_Surface_V1": "/Game/Weapons/Zhanmadao20261018/BeiweiRuneV1/Materials/M_TangDaoBladeRuneSurface_Zhanmadao_feather_edge_0_BeiweiV1.M_TangDaoBladeRuneSurface_Zhanmadao_feather_edge_0_BeiweiV1"
         },
@@ -167,7 +167,7 @@
           "M_TangDaoSurface": "/Game/Weapons/Zhanmadao20261018/BeiweiRuneV1/Materials/M_TangDaoBladeRuneSurface_Zhanmadao_yanling_edge_0_BeiweiV1.M_TangDaoBladeRuneSurface_Zhanmadao_yanling_edge_0_BeiweiV1",
           "M_TangDaoYanlingSteel": "/Game/Weapons/Zhanmadao20261018/BeiweiRuneV1/Materials/M_TangDaoBladeRuneSurface_Zhanmadao_yanling_edge_1_BeiweiV1.M_TangDaoBladeRuneSurface_Zhanmadao_yanling_edge_1_BeiweiV1"
         },
-        "appearance": "燕翎折面刀尖、双导槽与层叠锻钢纹；保留原有龙纹。",
+        "appearance": "燕翎折面刀尖 · 双导槽 · 龙纹",
         "combo_third_attack": "sprint_overhead_rectangle",
         "rotation_deg": [
           0,
@@ -208,7 +208,7 @@
         "materials": {
           "M_TangDaoTengyunSteel": "/Game/Weapons/Zhanmadao20261018/BeiweiRuneV1/Materials/M_TangDaoBladeRuneSurface_Zhanmadao_tengyun_dragon_0_BeiweiV1.M_TangDaoBladeRuneSurface_Zhanmadao_tengyun_dragon_0_BeiweiV1"
         },
-        "appearance": "弧形轻量刀尖、龙脊长导槽与鎏金游龙浮雕，流云暗纹融合水波锻钢纹。",
+        "appearance": "轻量弧尖 · 龙脊导槽 · 鎏金游龙",
         "rotation_deg": [
           0,
           0,
@@ -240,7 +240,7 @@
           0.0
         ],
         "interface": "zhanmadao_hilt_v1",
-        "appearance": "加宽加厚两翼，保留原厂刀座及柄口"
+        "appearance": "加宽加厚护翼 · 原厂刀座"
       },
       "riposte_guard": {
         "mesh": "/Game/Weapons/Zhanmadao20261018/CommonModsV2/Meshes/SM_Zhanmadao_Guard_riposte_guard_V2.SM_Zhanmadao_Guard_riposte_guard_V2",
@@ -250,7 +250,7 @@
           0.0
         ],
         "interface": "zhanmadao_hilt_v1",
-        "appearance": "上挑护翼，保留原厂刀座及柄口"
+        "appearance": "上挑护翼 · 原厂刀座"
       },
       "light_guard": {
         "mesh": "/Game/Weapons/Zhanmadao20261018/CommonModsV2/Meshes/SM_Zhanmadao_Guard_light_guard_V2.SM_Zhanmadao_Guard_light_guard_V2",
@@ -260,7 +260,7 @@
           0.0
         ],
         "interface": "zhanmadao_hilt_v1",
-        "appearance": "收束轻薄护翼，保留原厂刀座及柄口"
+        "appearance": "轻薄护翼 · 原厂刀座"
       }
     },
     "grip": {
@@ -351,23 +351,68 @@
       },
       "pojun_longhaft": {
         "mesh": "/Game/Weapons/Zhanmadao20261018/PojunLonghaft/SM_Zhanmadao_Grip_Pojun.SM_Zhanmadao_Grip_Pojun",
-        "location_cm": [0.0, 0.0, -1.2810103595256805],
+        "location_cm": [
+          0.0,
+          0.0,
+          -1.2810103595256805
+        ],
         "interface": "zhanmadao_hilt_v1",
-        "pommel_offset_cm": [0.0, 0.0, -61.15001344341226],
+        "pommel_offset_cm": [
+          0.0,
+          0.0,
+          -61.15001344341226
+        ],
         "strike_contacts_cm": {
-          "/Game/Weapons/Zhanmadao20261018/PojunLonghaft/SM_Zhanmadao_Grip_Pojun.SM_Zhanmadao_Grip_Pojun": [0.014632, -0.003694, -94.5],
-          "/Game/Weapons/Zhanmadao20261018/V1/Meshes/SM_Zhanmadao_Pommel_V1.SM_Zhanmadao_Pommel_V1": [-0.583288, 1.05802, -5.500391],
-          "/Game/Weapons/AzureRunesword20260913/Pommels20260920/Models/SM_RunePommel_Meteor.SM_RunePommel_Meteor": [0, 0, -10.599999],
-          "/Game/Weapons/AzureRunesword20260913/Pommels20260920/Models/SM_RunePommel_Swiftstar.SM_RunePommel_Swiftstar": [0, 0, -12.06],
-          "/Game/Weapons/FrostCrystalSword20260915/PommelsRepair20260915/ballast_hardened/SM_FrostPommel_ballast_hardened.SM_FrostPommel_ballast_hardened": [0.525392, 1.153147, -6.647619],
-          "/Game/Weapons/FrostCrystalSword20260915/PommelsRepair20260915/ballast_rune/SM_FrostPommel_ballast_rune.SM_FrostPommel_ballast_rune": [0.008041, -0.007865, -7.637666]
+          "/Game/Weapons/Zhanmadao20261018/PojunLonghaft/SM_Zhanmadao_Grip_Pojun.SM_Zhanmadao_Grip_Pojun": [
+            0.014632,
+            -0.003694,
+            -94.5
+          ],
+          "/Game/Weapons/Zhanmadao20261018/V1/Meshes/SM_Zhanmadao_Pommel_V1.SM_Zhanmadao_Pommel_V1": [
+            -0.583288,
+            1.05802,
+            -5.500391
+          ],
+          "/Game/Weapons/AzureRunesword20260913/Pommels20260920/Models/SM_RunePommel_Meteor.SM_RunePommel_Meteor": [
+            0,
+            0,
+            -10.599999
+          ],
+          "/Game/Weapons/AzureRunesword20260913/Pommels20260920/Models/SM_RunePommel_Swiftstar.SM_RunePommel_Swiftstar": [
+            0,
+            0,
+            -12.06
+          ],
+          "/Game/Weapons/FrostCrystalSword20260915/PommelsRepair20260915/ballast_hardened/SM_FrostPommel_ballast_hardened.SM_FrostPommel_ballast_hardened": [
+            0.525392,
+            1.153147,
+            -6.647619
+          ],
+          "/Game/Weapons/FrostCrystalSword20260915/PommelsRepair20260915/ballast_rune/SM_FrostPommel_ballast_rune.SM_FrostPommel_ballast_rune": [
+            0.008041,
+            -0.007865,
+            -7.637666
+          ]
         },
         "bone_mount": {
-          "location_cm": [0.0, 0.0, 0.8528101035952568],
-          "scale": [0.01, 0.01, 0.01],
-          "rotation_xyzw": [0.0, 0.0, 0.0, 1.0]
+          "location_cm": [
+            0.0,
+            0.0,
+            0.8528101035952568
+          ],
+          "scale": [
+            0.01,
+            0.01,
+            0.01
+          ],
+          "rotation_xyzw": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
         },
-        "appearance": "锻钢长杆、后段缠带、双手分握"
+        "appearance": "锻钢长杆 · 后段缠带 · 双手分握"
       }
     },
     "pommel": {

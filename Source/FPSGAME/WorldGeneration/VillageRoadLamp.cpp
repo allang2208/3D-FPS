@@ -310,7 +310,7 @@ void AVillageRoadLamp::UpdateShadowBudget(bool bForce)
         else
         {
             bool bHasView = false;
-            const double Dist = VillagePresentationView::Distance(*World, GetActorLocation(), 0., &bHasView);
+            const double Dist = VillagePresentationView::BudgetDistance(*World, GetActorLocation(), 0., &bHasView);
             const double Cutoff = bShadowBudgetActive ? (double(GRoadLampShadowDistCm) + 400.) : double(GRoadLampShadowDistCm);
             bWantShadow = bHasView && Dist <= Cutoff;
         }

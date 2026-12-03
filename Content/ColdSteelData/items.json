@@ -4136,7 +4136,8 @@
         "name": "弹巢容量",
         "value": "6"
       }
-    ]
+    ],
+    "innate_weakpoint_percent": 0.65
   },
   "ammo_357": {
     "id": "ammo_357",
@@ -4905,7 +4906,8 @@
         "name": "弹巢容量",
         "value": "5"
       }
-    ]
+    ],
+    "innate_weakpoint_percent": 0.8
   },
   "soda_can": {
     "id": "soda_can",
@@ -7051,7 +7053,8 @@
       }
     ],
     "desc": "源自雷明顿栓动步枪体系的军用狙击步枪。本款采用定制光学瞄具、消音器与可拆卸弹匣，击发后由右手完成抬栓、退壳和闭锁。适合稳定瞄准后逐发射击，换位与补枪需要留出操作枪栓的时间。",
-    "critDamageBonus": 1.0
+    "critDamageBonus": 1.0,
+    "innate_weakpoint_percent": 0.75
   },
   "ammo_m24_762x51": {
     "id": "ammo_m24_762x51",

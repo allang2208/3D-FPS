@@ -16,6 +16,10 @@ namespace
         Piece->SetCanEverAffectNavigation(false);
         Piece->SetCastShadow(false);
         Piece->SetOnlyOwnerSee(true);
+        Piece->SetVisibleInRayTracing(false);
+        Piece->SetAffectDynamicIndirectLighting(false);
+        Piece->SetAffectDistanceFieldLighting(false);
+        Piece->bReceivesDecals = false;
         Piece->SetVisibility(false);
     }
 
@@ -117,7 +121,10 @@ void UBowPartComponent::SetSkeletalMesh(USkeletalMesh* Mesh, bool bFitBeamToCams
     {
         FlexVisual=NewObject<UBowFlexMeshComponent>(GetOwner());GetOwner()->AddInstanceComponent(FlexVisual);
         FlexVisual->SetupAttachment(this);FlexVisual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        FlexVisual->SetCanEverAffectNavigation(false);FlexVisual->SetCastShadow(false);FlexVisual->SetOnlyOwnerSee(true);FlexVisual->RegisterComponent();
+        FlexVisual->SetCanEverAffectNavigation(false);FlexVisual->SetCastShadow(false);FlexVisual->SetOnlyOwnerSee(true);
+        FlexVisual->SetVisibleInRayTracing(false);FlexVisual->SetAffectDynamicIndirectLighting(false);
+        FlexVisual->SetAffectDistanceFieldLighting(false);FlexVisual->bReceivesDecals=false;
+        FlexVisual->RegisterComponent();
     }
     if(FlexVisual){FlexVisual->EmptyOverrideMaterials();FlexVisual->SetFlexMesh(Mesh);FlexVisual->SetVisibility(bPartVisible&&Mesh);}
     if (bFitBeamToCams && Mesh && RodMesh && Rods.Num() >= 2 && Rods[0] && Rods[1])

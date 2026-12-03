@@ -263,6 +263,40 @@ int32 UColdSteelHUDWidget::NativePaint(const FPaintArgs& Args,const FGeometry& G
         Result=PaintBowRhythm(*Bow,Geometry,Elements,Result+2,Style,1.f/ColdSteelUI::PixelScale(this));
     if(Character->IsTraversing() || (bBow ? !Bow->ShouldShowCrosshair() : !Character->HasInventoryWeapon()&&!Character->HasOffhandPistol()))return Result+2;
     const bool bKVScope=Character->GetGunsmithOpticVariant()==KVScopeAssets::Id;
+    // Lightweight single-camera performance scope mode (fps.Scope.Mode=1): draw a clean
+    // minimal optical crosshair when the physical scope housing is hidden at full zoom.
+    if(!bBow&&Character->HasPhysicalScopeOptic()&&!Character->UsesPhysicalScope()&&!bInventoryOpen&&!bWarehouseOpen&&!PC->bShowMouseCursor)
+    {
+        const float ScopeAlpha=Character->GetScopePresentationAlpha();
+        if(ScopeAlpha>0.5f)
+        {
+            const float RetAlpha=FMath::Clamp((ScopeAlpha-0.5f)*2.f,0.f,1.f);
+            const FSlateBrush* White=FCoreStyle::Get().GetBrush("WhiteBrush");
+            const float ShortAxis=FMath::Min(Geometry.GetLocalSize().X,Geometry.GetLocalSize().Y);
+            const float ArmLen=ShortAxis*0.24f;
+            const float Gap=FMath::Max(4.f,5.f*Scale);
+            const float LineW=FMath::Max(1.f,1.4f*Scale);
+            const float BorderW=LineW+2.f*FMath::Max(.6f,.8f*Scale);
+            const FLinearColor DarkCol(0.02f,0.02f,0.02f,0.78f*RetAlpha);
+            const FLinearColor WireCol=(Character->HasThermalScope()||Character->HasPSO1Scope())
+                ?FLinearColor(1.f,0.22f,0.14f,0.92f*RetAlpha)
+                :FLinearColor(0.92f,0.95f,0.97f,0.88f*RetAlpha);
+            auto DrawSeg=[&](FVector2D Pos,FVector2D Dim)
+            {
+                const float Pad=(BorderW-LineW)*0.5f;
+                FSlateDrawElement::MakeBox(Elements,Result+1,Geometry.ToPaintGeometry(Dim+FVector2D(Pad*2.f),FSlateLayoutTransform(Pos-FVector2D(Pad))),White,ESlateDrawEffect::None,DarkCol);
+                FSlateDrawElement::MakeBox(Elements,Result+2,Geometry.ToPaintGeometry(Dim,FSlateLayoutTransform(Pos)),White,ESlateDrawEffect::None,WireCol);
+            };
+            DrawSeg(FVector2D(Center.X-Gap-ArmLen,Center.Y-LineW*0.5f),FVector2D(ArmLen,LineW));
+            DrawSeg(FVector2D(Center.X+Gap,Center.Y-LineW*0.5f),FVector2D(ArmLen,LineW));
+            DrawSeg(FVector2D(Center.X-LineW*0.5f,Center.Y-Gap-ArmLen),FVector2D(LineW,ArmLen));
+            DrawSeg(FVector2D(Center.X-LineW*0.5f,Center.Y+Gap),FVector2D(LineW,ArmLen));
+            const float DotSz=FMath::Max(2.5f,3.2f*Scale);
+            const auto DotBrush=ColdSteelUI::RoundedBrush(FLinearColor::White,DotSz*0.5f,FLinearColor::Transparent,0.f);
+            FSlateDrawElement::MakeBox(Elements,Result+2,Geometry.ToPaintGeometry(FVector2D(DotSz),FSlateLayoutTransform(Center-FVector2D(DotSz*0.5f))),
+                &DotBrush,ESlateDrawEffect::None,FLinearColor(1.f,0.24f,0.14f,RetAlpha));
+        }
+    }
     if(!bBow&&Character->HasInventoryWeapon()&&Character->IsAiming()&&(Character->GetGunsmithOpticVariant()==TEXT("lpvo_1_6x")||bKVScope)&&!bInventoryOpen&&!bWarehouseOpen&&!PC->bShowMouseCursor){
         const FVector2D Size=Geometry.GetLocalSize();
         FSlateDrawElement::MakeBox(Elements,Result+1,Geometry.ToPaintGeometry(FVector2D(150,24),FSlateLayoutTransform(FVector2D(Size.X*.5f-75,Size.Y*.87f-3))),FCoreStyle::Get().GetBrush(TEXT("WhiteBrush")),ESlateDrawEffect::None,FLinearColor(0,0,0,.65f));

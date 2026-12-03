@@ -143,8 +143,9 @@ void UVillageResidentDetail::Refresh()
     const bool bNear = !Owner->IsHidden() && !bSheltered;
     if (bNear || bGameplayPose || bInView) LastNeeded = Now;
     ReducePoseWork(!bGameplayPose && (Owner->IsHidden() || !bHasCamera || Distance > 1400.));
+    const double RTBudgetDist = VillagePresentationView::BudgetDistance(*World, Body->GetComponentLocation(), 0., &bHasCamera);
     const bool bWantRT = GResidentRTDistCm <= 0.f
-        || (!Owner->IsHidden() && bHasCamera && Distance <= (bRTVisible ? (double(GResidentRTDistCm) + 300.) : double(GResidentRTDistCm)));
+        || (!Owner->IsHidden() && bHasCamera && RTBudgetDist <= (bRTVisible ? (double(GResidentRTDistCm) + 300.) : double(GResidentRTDistCm)));
     UpdateRayTracingVisibility(bWantRT);
     if ((bNear || bGameplayPose) && !Load)
         Load = ATemperateHillsWorld::RequestResidentAppearance(World, Paths, ApplyAppearance);

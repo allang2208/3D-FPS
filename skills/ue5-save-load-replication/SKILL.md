@@ -107,3 +107,5 @@ FPSGAME 持续魔法的施法身份、预测确认、权威奖励模型及断线
 外围据点 `uint64` 位包纯魂升级、每日复合交货副产品优先入仓防吞与 19:00 入村收尾免没收规则，见[外围据点升级与满仓防吞结算](references/outpost-daily-delivery-and-upgrade-settlement.md)。
 
 背包右键替换当前武器组与客机库存回滚（[操作参考](references/active-loadout-inventory-revision.md)）。
+
+目录收紧 `stack_max` 时的多段消耗品旧档无损拆瓶迁移（覆盖单机 `ReloadProfile` 与联机 `CreateShadowModel`/`AdoptNetMirror`/`SanitizeGuestProfile` 防拒载防吞瓶），读取 [多段消耗品旧档拆瓶迁移](references/multi-use-stack-migration.md)。

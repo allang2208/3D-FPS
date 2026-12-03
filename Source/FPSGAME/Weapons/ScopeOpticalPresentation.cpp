@@ -22,6 +22,8 @@
 
 namespace ScopeOpticalPresentation
 {
+static TAutoConsoleVariable<int32> ScopeMode(TEXT("fps.Scope.Mode"),0,
+    TEXT("High-magnification scope rendering mode: 0 = physical PiP lens capture (default), 1 = lightweight single-camera zoom (zero secondary render)."));
 static TAutoConsoleVariable<float> ZoomResponse(TEXT("fps.Scope.ZoomResponse"),24.f,
     TEXT("LPVO displayed magnification response per second; 0 snaps to the selected value."));
 static TAutoConsoleVariable<float> Refraction(TEXT("fps.Scope.EdgeRefraction"),.65f,
@@ -189,14 +191,23 @@ void AFPSGAMECharacter::UpdateThermalPresentation()
         Apply=ShaderMap&&ShaderMap->IsValidForRendering();
     }
     if(Apply)ThermalSceneMaterial->SetScalarParameterValue(TEXT("ThermalAlpha"),Alpha);
-    if(Apply!=bThermalApplied)
+    const bool bWantMainCamera=Apply&&!UsesPhysicalScope();
+    if(Apply!=bThermalApplied||bWantMainCamera!=bThermalOnMainCamera)
     {
-        // The thermal pass belongs to the magnified capture. Keep the owner's
-        // surrounding scene in its normal colour/exposure at every zoom level.
-        if(FirstPersonCamera)FirstPersonCamera->PostProcessSettings.RemoveBlendable(ThermalSceneMaterial);
+        // In physical PiP mode (default), the thermal pass runs exclusively inside
+        // the lens capture so the outer view retains normal colour/exposure. In
+        // performance single-camera mode (fps.Scope.Mode=1), bind it to the main camera.
+        if(FirstPersonCamera)
+        {
+            if(bWantMainCamera)FirstPersonCamera->PostProcessSettings.AddBlendable(ThermalSceneMaterial,1.f);
+            else FirstPersonCamera->PostProcessSettings.RemoveBlendable(ThermalSceneMaterial);
+        }
         bThermalApplied=Apply;
-        if(auto* Targets=GetWorld()->GetSubsystem<UThermalTargetSubsystem>())Targets->SetViewer(FirstPersonCamera,Apply);
-        UE_LOG(LogTemp,Display,TEXT("ThermalScope: lens heat targets %s (ADS=%.3f)"),Apply?TEXT("enabled"):TEXT("disabled"),Alpha);
+        bThermalOnMainCamera=bWantMainCamera;
+        if(auto* Targets=GetWorld()->GetSubsystem<UThermalTargetSubsystem>())
+            Targets->SetViewer(FirstPersonCamera,Apply,!bWantMainCamera);
+        UE_LOG(LogTemp,Display,TEXT("ThermalScope: heat targets %s (mode=%s ADS=%.3f)"),
+            Apply?TEXT("enabled"):TEXT("disabled"),bWantMainCamera?TEXT("single-cam"):TEXT("pip"),Alpha);
     }
 }
 void AFPSGAMECharacter::ReleaseThermalPresentation()
@@ -204,13 +215,25 @@ void AFPSGAMECharacter::ReleaseThermalPresentation()
     if(FirstPersonCamera&&ThermalSceneMaterial)FirstPersonCamera->PostProcessSettings.RemoveBlendable(ThermalSceneMaterial);
     if(GetWorld())if(auto* Targets=GetWorld()->GetSubsystem<UThermalTargetSubsystem>())Targets->SetViewer(FirstPersonCamera,false);
     bThermalApplied=false;
+    bThermalOnMainCamera=false;
+}
+
+bool AFPSGAMECharacter::IsScopePerformanceMode()
+{
+    return ScopeOpticalPresentation::ScopeMode.GetValueOnGameThread()!=0;
+}
+
+bool AFPSGAMECharacter::HasPhysicalScopeOptic() const
+{
+    if(Bow&&Bow->IsEquipped())return Bow->IsScopeOpticalPresentationEnabled();
+    return HasM24FactoryScope()||HasPSO1Scope()||HasHandgunScope()||HasThermalScope()
+        ||(bHolographicOptic&&(OpticVariant==TEXT("lpvo_1_6x")||OpticVariant==TEXT("prism_scope_2x")||OpticVariant==KVScopeAssets::Id));
 }
 
 bool AFPSGAMECharacter::UsesPhysicalScope() const
 {
     if(Bow&&Bow->IsEquipped())return Bow->IsScopeOpticalPresentationEnabled();
-    return HasM24FactoryScope()||HasPSO1Scope()||HasHandgunScope()||HasThermalScope()
-        ||(bHolographicOptic&&(OpticVariant==TEXT("lpvo_1_6x")||OpticVariant==TEXT("prism_scope_2x")||OpticVariant==KVScopeAssets::Id));
+    return !IsScopePerformanceMode()&&HasPhysicalScopeOptic();
 }
 
 float AFPSGAMECharacter::GetPhysicalScopeMagnification() const

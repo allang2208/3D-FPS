@@ -304,6 +304,7 @@ UColdSteelStatusModel* UColdSteelStatusModel::CreateShadowModel(const FColdSteel
     auto Migrated=GuestProfile;bool CurrencyChanged=false;FString CurrencyReason;
     RefreshWeaponTuning(Migrated,Definitions);
     RefreshBeltTuning(Migrated,Definitions);
+    MigrateMultiUseConsumableStacks(Migrated,Definitions);
     NormalizeStaffState(Migrated);
     RemoveRetiredItems(Migrated);
     if(!ColdSteelCurrency::Normalize(Migrated,CurrencyChanged,CurrencyReason))return nullptr;
@@ -328,6 +329,7 @@ void UColdSteelStatusModel::AdoptNetMirror(const FColdSteelProfile& External,boo
     }
     RefreshWeaponTuning(Migrated,Definitions);
     RefreshBeltTuning(Migrated,Definitions);
+    MigrateMultiUseConsumableStacks(Migrated,Definitions);
     NormalizeStaffState(Migrated);
     if(GetWorld()&&GetWorld()->GetNetMode()==NM_Client&&Migrated.FoodClockId==Current.FoodClockId)
         Migrated.FoodClockDay=FMath::Max(Migrated.FoodClockDay,Current.FoodClockDay);

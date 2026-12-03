@@ -19,8 +19,8 @@
         {
           "id": "strong_draw",
           "name": "强拉力弓胎",
-          "description": "紧束弓根与连续木纹承受绷紧的拉力，为持续蓄力的穿心箭调校。",
-          "appearance": "沿用原装弓胎形状；本项为拉力调校。",
+          "description": "紧束弓根与连续木纹，为持续蓄力调校。",
+          "appearance": "原装弓胎形状 · 强化拉力",
           "visual": {},
           "stats": {
             "piercing_damage_mult": 1.3,
@@ -29,14 +29,14 @@
             "physical_damage_mult": 1.05
           },
           "special_effects": [
-            "穿心蓄势｜学会穿心箭后，满拉并蓄力至穿心就绪，穿心箭伤害+30%。"
+            "穿心蓄势｜学会穿心箭后满拉蓄力至就绪，穿心箭伤害+30%。"
           ]
         },
         {
           "id": "swift_limb",
           "name": "游隼弓体",
-          "description": "削薄的轻弓臂与平滑反曲弓梢相接，保留轻巧的拉放手感。",
-          "appearance": "蜜金色窄薄弓臂，红褐薄层和平滑反曲弓梢。",
+          "description": "削薄轻弓臂接平滑反曲弓梢，拉放轻巧。",
+          "appearance": "蜜金窄薄弓臂 · 红褐薄层 · 反曲弓梢",
           "visual": {
             "bow_part_riser_mesh": "/Game/Weapons/DarkBow20260925/ElasticV15/SK_Bow_Flex_Swift.SK_Bow_Flex_Swift",
             "bow_part_riser_material": "",
@@ -47,19 +47,20 @@
             "bow_feedback_scale": 0.75
           },
           "stats": {
-            "draw_speed_bonus": 0.35,
+            "draw_speed_bonus": 0.4,
+            "spread_mult": 0.75,
             "stamina_mult": 0.7,
             "charge_stamina_mult": 0.7,
-            "shot_damage_mult": 0.8,
-            "range_mult": 0.75
+            "shot_damage_mult": 0.95,
+            "range_mult": 0.68
           },
           "special_effects": []
         },
         {
           "id": "heavy_limb",
           "name": "磐木弓体",
-          "description": "宽厚木芯压合深色背衬，弓梢收束成饱满的重箭轮廓。",
-          "appearance": "深栗木宽厚弓臂，饱满截面和自然嵌合的深色背衬。",
+          "description": "宽厚木芯压深色背衬，弓梢收成饱满重箭轮廓。",
+          "appearance": "深栗宽厚弓臂 · 饱满截面 · 深色背衬",
           "visual": {
             "bow_part_riser_mesh": "/Game/Weapons/DarkBow20260925/ElasticV15/SK_Bow_Flex_Heavy.SK_Bow_Flex_Heavy",
             "bow_part_riser_material": "",
@@ -70,20 +71,22 @@
             "bow_feedback_scale": 1.25
           },
           "stats": {
-            "range_mult": 1.2,
-            "shot_damage_mult": 1.15,
-            "speed_mult": 1.15,
-            "draw_speed_bonus": -0.3,
-            "stamina_mult": 1.5,
-            "charge_stamina_mult": 1.5
+            "shot_damage_mult": 1.22,
+            "crit_damage_bonus": 0.25,
+            "range_mult": 1.25,
+            "speed_mult": 1.2,
+            "draw_speed_bonus": -0.25,
+            "spread_mult": 1.2,
+            "stamina_mult": 1.4,
+            "charge_stamina_mult": 1.4
           },
           "special_effects": []
         },
         {
           "id": "steady_limb",
           "name": "细枝弓体",
-          "description": "层压弓臂与收束弓根相接，纵向木纹贯穿细长的弓身。",
-          "appearance": "浅白蜡木宽扁弓臂，深胡桃夹芯与细长层压线。",
+          "description": "层压弓臂接收束弓根，纵向木纹贯穿弓身。",
+          "appearance": "浅白蜡木弓臂 · 胡桃夹芯 · 细层压线",
           "visual": {
             "bow_part_riser_mesh": "/Game/Weapons/DarkBow20260925/ElasticV15/SK_Bow_Flex_Steady.SK_Bow_Flex_Steady",
             "bow_part_riser_material": "",
@@ -94,13 +97,13 @@
             "bow_feedback_scale": 0.8
           },
           "stats": {
-            "spread_mult": 0.6,
-            "draw_speed_bonus": 0.15,
-            "nock_mult": 0.75,
-            "shot_damage_mult": 0.85,
-            "range_mult": 0.75,
-            "stamina_mult": 1.2,
-            "charge_stamina_mult": 1.2
+            "spread_mult": 0.58,
+            "draw_speed_bonus": 0.25,
+            "nock_mult": 0.78,
+            "shot_damage_mult": 0.96,
+            "range_mult": 0.72,
+            "stamina_mult": 0.9,
+            "charge_stamina_mult": 0.9
           },
           "special_effects": []
         },
@@ -110,8 +113,8 @@
           "weapons": [
             "bow_woodsteel"
           ],
-          "description": "高地长弓专属重型弓体，厚实的弓臂与加固钢背组成完整轮廓。",
-          "appearance": "加厚层压木芯贴合分段暗钢背，铜色束箍压住护片，弓根饰有三重山峰纹。",
+          "description": "高地长弓专属。厚弓臂配加固钢背的完整轮廓。",
+          "appearance": "加厚木芯 · 分段暗钢背 · 三重峰纹",
           "visual": {
             "bow_part_riser_mesh": "/Game/Weapons/WoodSteelLongbow20261026/FarPeakV4/SK_HighlandLongbow_FarPeak.SK_HighlandLongbow_FarPeak",
             "bow_part_riser_material": "",
@@ -122,9 +125,12 @@
             "bow_feedback_scale": 1.25
           },
           "stats": {
-            "range_mult": 1.3,
-            "shot_damage_mult": 1.25,
+            "shot_damage_mult": 1.28,
+            "crit_damage_bonus": 0.35,
+            "range_mult": 1.35,
+            "speed_mult": 1.2,
             "draw_speed_bonus": -0.25,
+            "spread_mult": 1.25,
             "stamina_mult": 1.4,
             "charge_stamina_mult": 1.4
           },
@@ -136,8 +142,8 @@
           "weapons": [
             "bow_woodsteel"
           ],
-          "description": "高地长弓专属弓体，采用细长的反曲轮廓与一体式护脊。",
-          "appearance": "深烟褐层压木衬着浅色边线，连续银钢双脊收束于菱纹护片。",
+          "description": "高地长弓专属。细长反曲轮廓配一体护脊。",
+          "appearance": "烟褐层压木 · 浅色边线 · 银钢双脊",
           "visual": {
             "bow_part_riser_mesh": "/Game/Weapons/WoodSteelLongbow20261026/CloudpiercerV9/SK_HighlandLongbow_Cloudpiercer.SK_HighlandLongbow_Cloudpiercer",
             "bow_part_riser_material": "",
@@ -148,12 +154,14 @@
             "bow_feedback_scale": 1.2
           },
           "stats": {
+            "physical_damage_mult": 1.18,
+            "crit_damage_bonus": 0.55,
             "range_mult": 1.45,
-            "crit_damage_bonus": 0.75,
-            "physical_damage_mult": 1.1,
+            "speed_mult": 1.25,
             "draw_speed_bonus": -0.35,
-            "stamina_mult": 1.55,
-            "charge_stamina_mult": 1.55
+            "spread_mult": 1.3,
+            "stamina_mult": 1.5,
+            "charge_stamina_mult": 1.5
           },
           "special_effects": []
         },
@@ -163,8 +171,8 @@
           "weapons": [
             "bow_frontier_compound"
           ],
-          "description": "边境复合弓专属传说弓体。",
-          "appearance": "石墨色弓架从握把上方收腰展开。拉丝古铜月牙嵌入上部眼形镂空，下弓架以一段短弧呼应。",
+          "description": "边境复合弓专属。收腰弓架嵌古铜月牙。",
+          "appearance": "石墨弓架 · 古铜月牙 · 眼形镂空",
           "visual": {
             "bow_part_riser_mesh": "/Game/Weapons/FrontierCompoundBow/LegendaryFrameFitR2/SK_Frontier_Eclipse.SK_Frontier_Eclipse",
             "bow_part_riser_material": "",
@@ -176,7 +184,8 @@
             "charge_stamina_mult": 0.85
           },
           "special_effects": [
-            "食相｜弓系攻击与技能命中叠加1层，每层使目标受到的伤害提高3%，最多10层。命中刷新10秒，到期整组消失。目标死亡时将现有层数扩散给10米内的目标，并刷新其持续时间。"
+            "食相｜弓系攻击与技能命中叠1层，每层令目标受伤+3%，最多10层；命中刷新10秒，到期整组消失。",
+            "扩散｜目标死亡时把现有层数扩散给10米内目标，并刷新其持续时间。"
           ]
         },
         {
@@ -185,19 +194,23 @@
           "weapons": [
             "bow_frontier_compound"
           ],
-          "description": "边境复合弓专属传说弓体。",
-          "appearance": "镂空弓架从握把两端延伸到弓臂，拉丝银边沿外侧包住五块极光彩釉，釉下细纹由海绿过渡到冰蓝与淡紫。",
+          "description": "边境复合弓专属。五块极光彩釉嵌银边弓架。",
+          "appearance": "镂空弓架 · 拉丝银边 · 极光彩釉",
           "visual": {
             "bow_part_riser_mesh": "/Game/Weapons/FrontierCompoundBow/LegendaryFrameFitR2/SK_Frontier_Aurora.SK_Frontier_Aurora",
             "bow_part_riser_material": "",
             "bow_part_riser_scale": 1
           },
           "stats": {
-            "magic_damage_mult": 1.15,
-            "mana_cost_mult": 0.90
+            "magic_damage_mult": 1.2,
+            "crit_damage_bonus": 0.2,
+            "range_mult": 1.15,
+            "speed_mult": 1.15,
+            "mana_cost_mult": 0.88
           },
           "special_effects": [
-            "极光束｜射出的箭化为蓝色光束，箭伤转为魔法伤害。射击、持续拉弓与弓系技能每消耗1点体力，额外产生1点基础魔耗，享受魔耗减免。技能原有魔耗照常结算。"
+            "极光束｜箭化为蓝色光束，箭伤转为魔法伤害。",
+            "魔耗｜射击、持续拉弓与弓系技能每耗1点体力，额外生1点基础魔耗（享魔耗减免）；技能原有魔耗照常结算。"
           ]
         }
       ]
@@ -217,13 +230,13 @@
         {
           "id": "waxed_linen",
           "name": "棕色蜡麻缠带",
-          "description": "棕色蜡麻沿握持区紧密缠绕，纤维表面压出细密防滑纹。",
-          "appearance": "原有绳圈换为棕色哑光蜡麻。",
+          "description": "棕色蜡麻沿握持区缠绕，纤维压出防滑纹。",
+          "appearance": "棕色哑光蜡麻 · 紧密缠绕",
           "visual": {
             "bow_part_grip_material": "/Game/Weapons/DarkBow20260925/ModularV13/M_Bow_GripLinen.M_Bow_GripLinen"
           },
           "stats": {
-            "draw_speed_bonus": 0.10,
+            "draw_speed_bonus": 0.1,
             "ads_mult": 0.85,
             "charge_stamina_mult": 0.9
           },
@@ -232,8 +245,8 @@
         {
           "id": "woven_linen_grip",
           "name": "编织蜡麻握把",
-          "description": "交错编织的蜡麻包面贴合掌心，束线收住上下两端。",
-          "appearance": "暖棕编织包面，收束编绳和低凸交错纹。",
+          "description": "交错蜡麻包面贴合掌心，束线收住两端。",
+          "appearance": "暖棕编织包面 · 编绳收束 · 交错浅纹",
           "visual": {
             "bow_part_grip_mesh": "/Game/Weapons/DarkBow20260925/GripSeriesV20/SM_Bow_Grip_WovenLinen.SM_Bow_Grip_WovenLinen",
             "bow_part_grip_material": "",
@@ -241,17 +254,17 @@
             "bow_part_grip_scale": 1.0
           },
           "stats": {
-            "draw_speed_bonus": 0.10,
-            "spread_mult": 0.85,
-            "ads_mult": 1.05
+            "draw_speed_bonus": 0.12,
+            "spread_mult": 0.8,
+            "ads_mult": 1.08
           },
           "special_effects": []
         },
         {
           "id": "slim_leather_grip",
           "name": "薄革速握",
-          "description": "薄革斜绕握面，压边与收尾贴伏在弓根。",
-          "appearance": "深栗色薄革斜绕，细窄压边和贴伏的收尾。",
+          "description": "薄革斜绕握面，压边与收尾贴伏弓根。",
+          "appearance": "深栗薄革斜绕 · 细窄压边 · 贴伏收尾",
           "visual": {
             "bow_part_grip_mesh": "/Game/Weapons/DarkBow20260925/GripSeriesV20/SM_Bow_Grip_SlimLeather.SM_Bow_Grip_SlimLeather",
             "bow_part_grip_material": "",
@@ -259,17 +272,17 @@
             "bow_part_grip_scale": 1.0
           },
           "stats": {
-            "draw_speed_bonus": 0.20,
-            "ads_mult": 1.05,
-            "charge_stamina_mult": 1.1
+            "draw_speed_bonus": 0.22,
+            "nock_mult": 0.92,
+            "charge_stamina_mult": 1.12
           },
           "special_effects": []
         },
         {
           "id": "padded_leather_grip",
           "name": "软革稳握",
-          "description": "柔软皮革包裹内衬，掌心接触面圆润饱满。",
-          "appearance": "红褐软革包面、细缝合线、内收的上下收口。",
+          "description": "软革包裹内衬，掌心接触面圆润饱满。",
+          "appearance": "红褐软革包面 · 细缝合线 · 内收收口",
           "visual": {
             "bow_part_grip_mesh": "/Game/Weapons/DarkBow20260925/GripSeriesV20/SM_Bow_Grip_PaddedLeather.SM_Bow_Grip_PaddedLeather",
             "bow_part_grip_material": "",
@@ -278,8 +291,10 @@
           },
           "stats": {
             "range_mult": 1.15,
-            "spread_mult": 1.10,
-            "ads_mult": 1.10
+            "sway_mult": 0.82,
+            "crit_damage_bonus": 0.12,
+            "spread_mult": 1.15,
+            "ads_mult": 1.1
           },
           "special_effects": []
         }
@@ -301,41 +316,42 @@
         {
           "id": "fast_string",
           "name": "轻量快弦",
-          "description": "浅棕纤维捻成轻细弓弦，弓梢处以小圈固定。",
-          "appearance": "更细的浅棕色弦。",
+          "description": "浅棕纤维捻成轻细弓弦，弓梢小圈固定。",
+          "appearance": "浅棕细弦 · 轻量",
           "visual": {
             "bow_part_string_material": "/Game/Weapons/DarkBow20260925/ModularV13/M_Bow_FastString.M_Bow_FastString",
             "bow_part_string_radius_cm": 0.065
           },
           "stats": {
-            "draw_mult": 0.94,
-            "speed_mult": 1.04,
-            "charge_stamina_mult": 1.1
+            "draw_mult": 0.88,
+            "speed_mult": 1.05,
+            "charge_stamina_mult": 1.12
           },
           "special_effects": []
         },
         {
           "id": "steady_twist_string",
           "name": "紧捻稳弦",
-          "description": "炭灰双股纤维紧密绞合，灰麻细线沿弦身交错。",
-          "appearance": "炭灰双股紧捻纤维，夹入低对比灰麻细线，表面消光。",
+          "description": "炭灰双股纤维紧密绞合，灰麻细线交错弦身。",
+          "appearance": "炭灰双股紧捻 · 灰麻细线 · 消光表面",
           "visual": {
             "bow_part_string_material": "/Game/Weapons/DarkBow20260925/StringVariants20260927/MI_BowString_SteadyTwist.MI_BowString_SteadyTwist",
             "bow_part_string_radius_cm": 0.09
           },
           "stats": {
-            "sway_mult": 0.85,
-            "spread_mult": 0.9,
-            "damage_mult": 1.05,
-            "draw_mult": 1.1
+            "damage_mult": 1.12,
+            "crit_damage_bonus": 0.15,
+            "sway_mult": 0.82,
+            "speed_mult": 1.1,
+            "draw_mult": 1.15
           },
           "special_effects": []
         },
         {
           "id": "softcore_hold_string",
           "name": "柔芯长持弦",
-          "description": "柔芯外包深棕与暗橄榄纤维，编织表面带有柔和蜡光。",
-          "appearance": "深棕纤维与暗橄榄外层交编，疏织纹理带柔和蜡封光泽。",
+          "description": "柔芯外包深棕与暗橄榄纤维，编织带柔和蜡光。",
+          "appearance": "深棕柔芯 · 暗橄榄外层 · 疏织蜡封",
           "visual": {
             "bow_part_string_material": "/Game/Weapons/DarkBow20260925/StringVariants20260927/MI_BowString_SoftcoreHold.MI_BowString_SoftcoreHold",
             "bow_part_string_radius_cm": 0.09
@@ -350,8 +366,8 @@
         {
           "id": "highland_mountain_echo",
           "name": "光柱弓弦",
-          "description": "金白色光束连接两端弦扣，满弓命中积攒弦鸣，满层后的下一次满弓射击引出弦影箭。",
-          "appearance": "细亮的弦身随开弓拉紧，两端保留银套，中央炭黑护弦旁的三道山纹随弦鸣逐层点亮。",
+          "description": "弓弦特化件，山纹随弦鸣逐层点亮。",
+          "appearance": "细亮弦身 · 银套 · 三道山纹",
           "stats": {
             "draw_speed_bonus": 0.15,
             "speed_mult": 1.2,
@@ -359,9 +375,9 @@
             "charge_stamina_mult": 1.25
           },
           "special_effects": [
-            "弦鸣｜满弓箭命中敌人或训练靶积攒1层弦鸣，最多3层，持续10秒；再次积攒刷新持续时间，每次射击最多获得1层。切换武器、拆下弓弦或死亡时清空。",
-            "光柱回响｜3层弦鸣时，下一次满弓射击消耗全部层数。0.18秒后沿原方向补出一支弦影箭，造成原箭物理伤害的80%。装备极光弓体时，弦影化为蓝色光束，按原箭的魔法伤害结算。弦影不额外耗箭或体力。",
-            "弦影｜沿用原箭的暴击结果。触发回响的射击及弦影均不积攒弦鸣。弦影不复制贯穿、元素或照明效果，不可回收，也不额外获得技能修炼进度。"
+            "弦鸣｜满弓箭命中敌人或训练靶积1层，最多3层/10秒；再积刷新时长，每次射击最多1层。",
+            "光柱回响｜3层时下次满弓消耗全层，0.18秒后补出弦影箭，造原箭物伤80%（配极光弓改按魔伤结算）。",
+            "弦影规则｜沿用原箭暴击，不耗箭/体力、不积弦鸣、不复制贯穿/元素特效；换武器、拆弦或死亡清空弦鸣。"
           ],
           "visual": {
             "bow_part_string_mesh": "/Game/Weapons/WoodSteelLongbow20261026/BeamString20261121/SK_Highland_BeamString.SK_Highland_BeamString",
@@ -376,15 +392,15 @@
         {
           "id": "highland_cadence",
           "name": "疾律弓弦",
-          "description": "深蓝与石墨纤维交编银丝，以细密缠线标记节律。",
-          "appearance": "柔性弦环、平整护弦和五组银金缠线，合拍时泛起白金辉光。",
+          "description": "深蓝石墨纤维交编银丝，缠线标记节律。",
+          "appearance": "柔性弦环 · 平整护弦 · 银金缠线",
           "stats": {
             "rhythm_window_bonus": 1.0
           },
           "special_effects": [
-            "律动｜节拍放箭获得1层律动，每层拉弓速度+20%，最多5层（满层+100%），持续6秒；再次触发刷新持续时间，无需命中目标。",
-            "合拍｜律动达到5层后，腰射扩散−50%、物理伤害+20%，从后续箭矢生效。满层期间成功射出任意手动箭均视为节拍成功，刷新6秒持续时间并获得原节拍加速，不消耗层数，无需命中目标。",
-            "失拍｜未满层时非节拍箭射出后，或持续时间结束时清空律动。取消收弓不刷新持续时间；切换武器、拆下弓弦或死亡时清空。"
+            "律动｜节拍放箭得1层，每层拉弓速度+20%，最多5层满层+100%，持续6秒可刷新。",
+            "合拍｜满5层后腰射扩散-50%、物伤+20%，从后续箭矢生效；满层期射任意手动箭即算节拍成功，刷新6秒不耗层。",
+            "失拍｜未满层射出非节拍箭或持续结束即清空，取消收弓不刷新；换武器、拆弦或死亡也清空。"
           ],
           "visual": {
             "bow_part_string_mesh": "/Game/Weapons/WoodSteelLongbow20261026/CadenceV1/SK_Highland_CadenceString.SK_Highland_CadenceString",
@@ -414,7 +430,7 @@
           "id": "lined_rest",
           "name": "皮垫箭台",
           "description": "窄皮垫贴合箭台托面，接触边缘圆润收束。",
-          "appearance": "木托上增加一层深棕色皮垫。",
+          "appearance": "木托 · 深棕皮垫",
           "visual": {
             "bow_part_arrow_rest_mesh": "/Game/Weapons/DarkBow20260925/ModularV13/SM_Bow_ArrowRestLined.SM_Bow_ArrowRestLined"
           },
@@ -427,8 +443,8 @@
         {
           "id": "open_quick_rest",
           "name": "开口速搭箭台",
-          "description": "敞口短托配磨光滑片，便于箭杆落位和滑出，侧向导向较弱。",
-          "appearance": "贴合弓体的薄木座，配深色磨光角片和圆滑敞口。",
+          "description": "敞口短托配磨光滑片，便于落位与滑出。",
+          "appearance": "薄木座 · 磨光角片 · 圆滑敞口",
           "visual": {
             "bow_part_arrow_rest_mesh": "/Game/Weapons/DarkBow20260925/ArrowRestVariants20260927/SM_Bow_ArrowRest_OpenQuick.SM_Bow_ArrowRest_OpenQuick",
             "bow_part_arrow_rest_material": "",
@@ -436,18 +452,18 @@
             "bow_part_arrow_rest_scale": 1
           },
           "stats": {
-            "nock_mult": 0.2,
-            "draw_mult": 0.9,
-            "speed_mult": 1.05,
-            "spread_mult": 1.1
+            "nock_mult": 0.65,
+            "draw_mult": 0.92,
+            "spread_mult": 0.88,
+            "range_mult": 0.88
           },
           "special_effects": []
         },
         {
           "id": "fork_guide_rest",
           "name": "双叉导向箭台",
-          "description": "双叉托面配窄皮衬，为箭杆提供更明确的侧向导向，滑出阻力略高。",
-          "appearance": "深木色浅 V 形双叉托架，接触面覆窄皮衬，上方与出箭方向开放。",
+          "description": "双叉托面覆窄皮衬，侧向导向明确但阻力略高。",
+          "appearance": "深木双叉托架 · 窄皮衬",
           "visual": {
             "bow_part_arrow_rest_mesh": "/Game/Weapons/DarkBow20260925/ArrowRestVariants20260927/SM_Bow_ArrowRest_ForkGuide.SM_Bow_ArrowRest_ForkGuide",
             "bow_part_arrow_rest_material": "",
@@ -455,8 +471,10 @@
             "bow_part_arrow_rest_scale": 1
           },
           "stats": {
-            "spread_mult": 0.75,
-            "speed_mult": 0.95
+            "crit_damage_bonus": 0.15,
+            "sway_mult": 0.85,
+            "range_mult": 1.1,
+            "nock_mult": 1.12
           },
           "special_effects": []
         }
@@ -484,8 +502,8 @@
           "weapons": [
             "bow_dark"
           ],
-          "description": "移除瞄圈、准星及底座，保留原有弓身。",
-          "appearance": "移除瞄圈、准星及其底座。",
+          "description": "瞄具位空缺，仅留原有弓身。",
+          "appearance": "拆除瞄圈 · 准星 · 底座",
           "visual": {
             "bow_part_sight_mesh": "",
             "bow_ads_sight_cm": "",
@@ -500,8 +518,8 @@
         {
           "id": "bow_clearfield_2x",
           "name": "清野二倍镜",
-          "description": "薄框单片玻璃配细十字和中心点，提供固定 2 倍放大。",
-          "appearance": "贴合木座、轻巧黑钢弧臂与暗黄铜窄压圈，单片玻璃边缘呈浅青灰反光。",
+          "description": "薄框单片玻璃配细十字与中心点，固定2倍放大。",
+          "appearance": "木座 · 黑钢弧臂 · 暗黄铜压圈",
           "visual": {
             "bow_part_sight_mesh": "/Game/Weapons/DarkBow20260925/SingleLensOptics20260927/SM_Bow_Clearfield2x.SM_Bow_Clearfield2x",
             "bow_part_sight_material": "",
@@ -521,8 +539,8 @@
         {
           "id": "bow_farwatch_4x",
           "name": "远望四倍镜",
-          "description": "薄框单片玻璃提供固定 4 倍放大，细十字下方附两道无距离标注的参考刻线。",
-          "appearance": "贴合木座、带浅加强筋的黑钢弧臂与暗黄铜窄压圈，单片微凸玻璃边缘呈弱灰紫反光。",
+          "description": "薄框单片玻璃固定4倍放大，附两道参考刻线。",
+          "appearance": "木座 · 带筋黑钢弧臂 · 暗黄铜压圈",
           "visual": {
             "bow_part_sight_mesh": "/Game/Weapons/DarkBow20260925/SingleLensOptics20260927/SM_Bow_Farwatch4x.SM_Bow_Farwatch4x",
             "bow_part_sight_material": "",
@@ -535,7 +553,10 @@
             "bow_scope_magnification": 4
           },
           "stats": {
-            "ads_mult": 1.25
+            "ads_mult": 1.25,
+            "crit_damage_bonus": 0.15,
+            "sway_mult": 0.88,
+            "spread_mult": 1.12
           },
           "special_effects": []
         },
@@ -545,8 +566,8 @@
           "weapons": [
             "bow_woodsteel"
           ],
-          "description": "高地长弓专属。圆形镜片配银钢薄框，旧黄铜滚花环环绕镜缘。",
-          "appearance": "银钢薄框、旧黄铜滚花环与胡桃木饰片。镜片中央刻有细绿十字，交点微亮，变倍时刻线保持固定。",
+          "description": "高地长弓专属。圆形镜片配银钢薄框与滚花环。",
+          "appearance": "银钢薄框 · 黄铜滚花环 · 胡桃木饰片",
           "special_effects": [
             "变倍｜开镜时使用鼠标滚轮调节 3–6 倍放大，每格 0.5 倍。"
           ],
@@ -572,7 +593,10 @@
             "bow_scope_ring_degrees_per_power": -37
           },
           "stats": {
-            "ads_mult": 1.25
+            "ads_mult": 1.25,
+            "crit_damage_bonus": 0.22,
+            "sway_mult": 0.82,
+            "spread_mult": 1.15
           }
         }
       ]
@@ -587,8 +611,8 @@
         {
           "id": "shade_compact",
           "name": "掠影短稳杆",
-          "description": "短型稳定杆，外壳的三个长窗露出内层细脊。",
-          "appearance": "石墨灰短壳收成圆角端帽，尾缘的一圈青色与清野镜呼应。",
+          "description": "短型稳定杆，外壳三长窗露出内层细脊。",
+          "appearance": "石墨灰短壳 · 圆角端帽 · 青色尾缘",
           "weapons": [
             "bow_frontier_compound"
           ],
@@ -599,9 +623,10 @@
             "bow_part_stabilizer_rods": 0
           },
           "stats": {
+            "spread_mult": 0.8,
             "ads_mult": 0.85,
             "charge_stamina_mult": 0.85,
-            "spread_mult": 1.15
+            "range_mult": 0.88
           },
           "special_effects": [
             "弓技减耗｜弓类技能持续拉弓时也享受这项体力减免。"
@@ -610,8 +635,8 @@
         {
           "id": "far_ridge",
           "name": "远峙长稳杆",
-          "description": "长型稳定杆，细杆与分段端帽之间留有两道深色凹槽。",
-          "appearance": "深灰编织纹杆身接入三段金属端帽，前端以一道暗铜色细环收边。",
+          "description": "长型稳定杆，细杆与分段端帽间留两道凹槽。",
+          "appearance": "深灰编织杆身 · 三段金属端帽",
           "weapons": [
             "bow_frontier_compound"
           ],
@@ -622,9 +647,11 @@
             "bow_part_stabilizer_rods": 0
           },
           "stats": {
-            "sway_mult": 0.75,
-            "ads_mult": 1.1,
-            "range_mult": 1.15
+            "sway_mult": 0.72,
+            "range_mult": 1.18,
+            "crit_damage_bonus": 0.15,
+            "ads_mult": 1.12,
+            "spread_mult": 1.15
           },
           "special_effects": []
         }
@@ -644,6 +671,10 @@
           "text": "腰射散布−25%"
         },
         {
+          "icon": "special",
+          "text": "要害伤害+35%"
+        },
+        {
           "icon": "mechanic",
           "text": "无声射击：拉弓、放箭与箭矢命中不会通过声音引起怪物警觉"
         }
@@ -661,6 +692,10 @@
           "text": "原厂有效射程 320 米"
         },
         {
+          "icon": "special",
+          "text": "要害伤害+55%"
+        },
+        {
           "icon": "mechanic",
           "text": "无声射击：拉弓、放箭与箭矢命中不会通过声音引起怪物警觉"
         }
@@ -676,7 +711,7 @@
             },
             "name": "原装木钢弓体",
             "description": "原弓的长木弓胎与金属护片组合，保留叶形弓梢。",
-            "appearance": "修长木纹弓臂、暗金属护片与叶形弓梢。"
+            "appearance": "修长木纹弓臂 · 暗金属护片 · 叶形梢"
           },
           "strong_draw": {
             "visual": {
@@ -684,7 +719,7 @@
               "bow_part_riser_material": "",
               "bow_part_riser_scale": 1
             },
-            "appearance": "保留原装木钢弓体外形；本项调校拉力。"
+            "appearance": "原装木钢弓体 · 拉力调校"
           },
           "swift_limb": {
             "visual": {
@@ -692,7 +727,7 @@
               "bow_part_riser_material": "",
               "bow_part_riser_scale": 1
             },
-            "appearance": "收薄木钢弓臂，保留原有金属护片轮廓。"
+            "appearance": "收薄木钢弓臂 · 原金属护片轮廓"
           },
           "heavy_limb": {
             "visual": {
@@ -700,7 +735,7 @@
               "bow_part_riser_material": "",
               "bow_part_riser_scale": 1
             },
-            "appearance": "加厚木钢弓臂，保留叶形弓梢。"
+            "appearance": "加厚木钢弓臂 · 叶形弓梢"
           },
           "steady_limb": {
             "visual": {
@@ -708,7 +743,7 @@
               "bow_part_riser_material": "",
               "bow_part_riser_scale": 1
             },
-            "appearance": "略增厚的木钢弓臂，保留原有长弓轮廓。",
+            "appearance": "略增厚木钢弓臂 · 长弓轮廓",
             "name": "细枝弓体"
           }
         },
@@ -722,7 +757,7 @@
             },
             "name": "原装旧革缠带",
             "description": "旧革缠带沿掌心接触位置紧密包覆弓根。",
-            "appearance": "深色旧革斜绕握面。"
+            "appearance": "深色旧革 · 斜绕握面"
           },
           "waxed_linen": {
             "visual": {
@@ -731,7 +766,7 @@
               "bow_part_grip_scale": 1,
               "bow_part_grip_rods": 0
             },
-            "appearance": "深棕蜡麻包面，纤维细纹沿原有缠绕结构延伸。"
+            "appearance": "深棕蜡麻 · 沿原缠绕结构"
           },
           "woven_linen_grip": {
             "visual": {
@@ -740,7 +775,7 @@
               "bow_part_grip_scale": 1,
               "bow_part_grip_rods": 0
             },
-            "appearance": "暖棕麻布包面，交错织纹覆盖原有缠绕结构。"
+            "appearance": "暖棕麻布 · 交错织纹"
           },
           "slim_leather_grip": {
             "visual": {
@@ -749,7 +784,7 @@
               "bow_part_grip_scale": 1,
               "bow_part_grip_rods": 0
             },
-            "appearance": "略薄的旧革斜绕握面。"
+            "appearance": "略薄旧革 · 斜绕握面"
           },
           "padded_leather_grip": {
             "visual": {
@@ -758,7 +793,7 @@
               "bow_part_grip_scale": 1,
               "bow_part_grip_rods": 0
             },
-            "appearance": "略厚的软革握面，沿用原有斜绕纹路。"
+            "appearance": "略厚软革 · 沿用斜绕纹路"
           }
         },
         "arrow_rest": {
@@ -771,7 +806,7 @@
             },
             "name": "原装金属箭台",
             "description": "侧置金属箭台贴合弓身，托住箭杆。",
-            "appearance": "与握把上方护片贴合的侧置金属箭台。"
+            "appearance": "侧置金属箭台 · 贴合护片"
           },
           "lined_rest": {
             "visual": {
@@ -781,7 +816,7 @@
               "bow_part_arrow_rest_rods": 0,
               "arrow_rest_cm": "-0.4,-3.9,9.3328"
             },
-            "appearance": "原装金属箭台增加深棕皮垫。"
+            "appearance": "原装金属箭台 · 深棕皮垫"
           },
           "open_quick_rest": {
             "visual": {
@@ -791,7 +826,7 @@
               "bow_part_arrow_rest_rods": 0,
               "arrow_rest_cm": "-0.4,-3.9,9.3328"
             },
-            "appearance": "金属箭台增加敞口磨光滑片。"
+            "appearance": "金属箭台 · 敞口磨光滑片"
           },
           "fork_guide_rest": {
             "visual": {
@@ -801,7 +836,7 @@
               "bow_part_arrow_rest_rods": 0,
               "arrow_rest_cm": "-0.4,-3.9,9.3328"
             },
-            "appearance": "金属箭台增加带皮衬的双侧导向托面。"
+            "appearance": "金属箭台 · 双侧皮衬托面"
           }
         },
         "sight": {
@@ -817,7 +852,7 @@
             },
             "name": "不安装瞄具",
             "description": "沿箭杆方向瞄准。",
-            "appearance": "保留弓身原貌，不附加瞄圈和底座。"
+            "appearance": "保留弓身 · 无瞄圈底座"
           },
           "bow_clearfield_2x": {
             "visual": {
@@ -829,7 +864,7 @@
               "bow_scope_magnification": 2,
               "bow_ads_sight_distance_cm": 63.1
             },
-            "appearance": "贴合原弓金属护片的钢座与支臂，保留单片玻璃和原有刻线。"
+            "appearance": "钢座支臂 · 单片玻璃 · 原刻线"
           },
           "bow_farwatch_4x": {
             "visual": {
@@ -841,7 +876,7 @@
               "bow_scope_magnification": 4,
               "bow_ads_sight_distance_cm": 63.1
             },
-            "appearance": "贴合原弓金属护片的钢座与支臂，保留单片玻璃和原有刻线。"
+            "appearance": "钢座支臂 · 单片玻璃 · 原刻线"
           }
         }
       },
@@ -884,7 +919,7 @@
               "bow_part_riser_scale": 1,
               "bow_part_riser_material": ""
             },
-            "appearance": "上下弓臂、偏心轮与控制缆构成一套联动组件。",
+            "appearance": "上下弓臂 · 偏心轮 · 联动控制缆",
             "name": "原装双轮弓体",
             "description": "上下弓臂、偏心轮与控制缆构成一套联动组件。"
           },
@@ -894,7 +929,7 @@
               "bow_part_riser_scale": 1,
               "bow_part_riser_material": ""
             },
-            "appearance": "沿用原厂镂空轮廓，上下弓根两侧贴合深色加强片，护片外缘露出一线抛光金属。",
+            "appearance": "镂空弓架 · 深色加强片 · 抛光外缘",
             "name": "强拉力弓架",
             "description": "适合持续蓄力的穿心箭，提升物理伤害，并增加拉弓与维持蓄力的耐力消耗。"
           },
@@ -904,7 +939,7 @@
               "bow_part_riser_scale": 1,
               "bow_part_riser_material": ""
             },
-            "appearance": "细窄的石墨色弓架向外掠出，上下各留一条贯通长窗，弓臂根部贴着薄护片。",
+            "appearance": "细窄石墨弓架 · 贯通长窗 · 薄护片",
             "name": "游隼轻型弓架",
             "description": "轻型配置拉弓更快，耐力消耗更低，代价是射程和射击伤害下降。"
           },
@@ -914,7 +949,7 @@
               "bow_part_riser_scale": 1,
               "bow_part_riser_material": ""
             },
-            "appearance": "宽厚的箱形弓架内有斜向横撑，侧面叠着石墨色阶梯护板，转角露出暗铜色棱边。",
+            "appearance": "箱形弓架 · 斜向横撑 · 石墨阶梯护板",
             "name": "磐石重型弓架",
             "description": "重型配置提高箭速、射程与射击伤害，拉弓较慢，也更耗耐力。"
           },
@@ -924,7 +959,7 @@
               "bow_part_riser_scale": 1,
               "bow_part_riser_material": ""
             },
-            "appearance": "收腰的双轨弓架在中段平行延伸，灰钢轨面嵌有深色纵槽，箭台上方保持开阔。",
+            "appearance": "收腰双轨弓架 · 灰钢轨面 · 深色纵槽",
             "name": "巡猎稳持弓架",
             "description": "适合连续搭箭和腰射。搭箭更快，腰射散布更小，射程和射击伤害相应降低。"
           }
@@ -936,7 +971,7 @@
               "bow_part_grip_scale": 1,
               "bow_part_grip_material": ""
             },
-            "appearance": "贴合边境弓身的独立握把。",
+            "appearance": "独立握把 · 贴合边境弓身",
             "name": "原装边境握把",
             "description": "贴合边境弓身的独立握把。"
           },
@@ -949,7 +984,7 @@
               "bow_part_grip_location_cm": "0,0,0",
               "bow_part_grip_rotation_deg": "0,0,0"
             },
-            "appearance": "琥珀棕蜡麻带沿原厂握把斜绕，细压边收进上下端套。",
+            "appearance": "琥珀棕蜡麻 · 细压边端套",
             "description": "琥珀棕蜡麻带沿原厂握把斜绕，细压边收进上下端套。"
           },
           "woven_linen_grip": {
@@ -961,7 +996,7 @@
               "bow_part_grip_location_cm": "0,0,0",
               "bow_part_grip_rotation_deg": "0,0,0"
             },
-            "appearance": "石墨色编织面上穿过蓝灰交叉纹，两端压入深色包边。",
+            "appearance": "石墨编织面 · 蓝灰交叉纹 · 深色包边",
             "description": "石墨色编织面上穿过蓝灰交叉纹，两端压入深色包边。"
           },
           "slim_leather_grip": {
@@ -973,7 +1008,7 @@
               "bow_part_grip_location_cm": "0,0,0",
               "bow_part_grip_rotation_deg": "0,0,0"
             },
-            "appearance": "赤褐薄革顺着掌面收紧，侧面留有双排浅色短针脚。",
+            "appearance": "赤褐薄革 · 双排浅色短针脚",
             "description": "赤褐薄革顺着掌面收紧，侧面留有双排浅色短针脚。"
           },
           "padded_leather_grip": {
@@ -985,7 +1020,7 @@
               "bow_part_grip_location_cm": "0,0,0",
               "bow_part_grip_rotation_deg": "0,0,0"
             },
-            "appearance": "炭灰软革分成四道掌垫沟槽，侧边缝线接入端套。",
+            "appearance": "炭灰软革 · 四道掌垫沟槽",
             "description": "炭灰软革分成四道掌垫沟槽，侧边缝线接入端套。"
           }
         },
@@ -1008,7 +1043,7 @@
               "bow_part_string_rotation_deg": "0,0,0",
               "bow_part_string_hide_slot": ""
             },
-            "appearance": "琥珀色示踪纱与深灰细股交缠，搭箭区两侧各留一道识别环。",
+            "appearance": "琥珀示踪纱 · 深灰细股 · 识别环",
             "description": "琥珀色示踪纱与深灰细股交缠，搭箭区两侧各留一道识别环。"
           },
           "steady_twist_string": {
@@ -1021,7 +1056,7 @@
               "bow_part_string_rotation_deg": "0,0,0",
               "bow_part_string_hide_slot": ""
             },
-            "appearance": "蓝灰三股紧捻，搭箭区用炭黑护线收束，配成对的蓝灰识别环。",
+            "appearance": "蓝灰三股紧捻 · 炭黑护线 · 成对环",
             "description": "蓝灰三股紧捻，搭箭区用炭黑护线收束，配成对的蓝灰识别环。"
           },
           "softcore_hold_string": {
@@ -1034,7 +1069,7 @@
               "bow_part_string_rotation_deg": "0,0,0",
               "bow_part_string_hide_slot": ""
             },
-            "appearance": "橄榄灰和深灰四股交织，较长的中央护线与双道浅色标记相接。",
+            "appearance": "橄榄灰四股交编 · 中央护线 · 双浅标",
             "description": "橄榄灰和深灰四股交织，较长的中央护线与双道浅色标记相接。"
           }
         },
@@ -1046,7 +1081,7 @@
               "bow_part_arrow_rest_material": "",
               "arrow_rest_cm": "-6.25,-5.2,9.45"
             },
-            "appearance": "与边境弓身侧面贴合的箭台。",
+            "appearance": "侧贴箭台 · 贴合边境弓身",
             "name": "原装边境箭台",
             "description": "侧装座向持弓手一侧伸出独立托槽，托住就位的箭杆。"
           },
@@ -1057,7 +1092,7 @@
               "bow_part_arrow_rest_material": "",
               "arrow_rest_cm": "-6.25,-5.2,9.45"
             },
-            "appearance": "石墨灰宽托嵌着深棕皮衬，托口两侧露出浅钢色窄边。",
+            "appearance": "石墨宽托 · 深棕皮衬 · 浅钢窄边",
             "name": "皮垫箭台",
             "description": "宽皮衬覆盖整个弧形托面，前后缘顺着托槽收薄。"
           },
@@ -1068,7 +1103,7 @@
               "bow_part_arrow_rest_material": "",
               "arrow_rest_cm": "-6.25,-5.2,9.45"
             },
-            "appearance": "短托向外侧敞开，低矮的钢灰滑片旁留有一条青色识别线。",
+            "appearance": "外敞短托 · 钢灰滑片 · 青色识别线",
             "name": "开口速搭箭台",
             "description": "外侧托唇压低，内侧保留短挡边，搭箭侧的开口一眼可见。"
           },
@@ -1079,7 +1114,7 @@
               "bow_part_arrow_rest_material": "",
               "arrow_rest_cm": "-6.25,-5.2,9.45"
             },
-            "appearance": "两片石墨色托翼分列在箭杆两侧，内面嵌有炭灰衬条，外缘带细窄的金属倒角。",
+            "appearance": "石墨双托翼 · 炭灰衬条 · 金属倒角",
             "name": "双叉导向箭台",
             "description": "双叉从低位托座分开，中央留空，两翼分别承托箭杆。"
           }
@@ -1109,7 +1144,7 @@
               "bow_scope_magnification": 2,
               "bow_ads_rotation_deg": "0,5,0"
             },
-            "appearance": "短镜圈留出开阔视野，青色细环、浅刻度与双臂镂空侧座相接。",
+            "appearance": "短镜圈 · 青色细环 · 镂空侧座",
             "description": "短镜圈留出开阔视野，青色细环、浅刻度与双臂镂空侧座相接。"
           },
           "bow_farwatch_4x": {
@@ -1125,7 +1160,7 @@
               "bow_scope_magnification": 4,
               "bow_ads_rotation_deg": "0,5,0"
             },
-            "appearance": "纵槽长遮光罩接入深灰镜座，铜色标环与带筋护圈区分前后缘。",
+            "appearance": "纵槽遮光罩 · 深灰镜座 · 铜色标环",
             "description": "纵槽长遮光罩接入深灰镜座，铜色标环与带筋护圈区分前后缘。"
           }
         },
@@ -1133,7 +1168,7 @@
           "false": {
             "name": "原装稳定杆",
             "description": "边境复合弓出厂配备的前置杆件。",
-            "appearance": "深色直杆前端带有宽环形端帽。",
+            "appearance": "深色直杆 · 宽环形端帽",
             "visual": {
               "bow_part_stabilizer_mesh": "/Game/Weapons/FrontierCompoundBow/SM_Frontier_Stabilizer.SM_Frontier_Stabilizer",
               "bow_part_stabilizer_scale": 1,
@@ -1155,6 +1190,10 @@
         {
           "icon": "special",
           "text": "双轮联动：拉弓与缓收时，弓臂、轮组和弦缆同步运动。"
+        },
+        {
+          "icon": "special",
+          "text": "要害伤害+45%"
         },
         {
           "icon": "mechanic",

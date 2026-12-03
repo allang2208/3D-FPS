@@ -34,189 +34,189 @@
     ]
   },
   "ue_m4a1": {
-    "source": "M416_ITEM",
-    "base": 7,
-    "enhanceFlat": 0.5,
+    "source": "M416_ITEM_R2_20261202",
+    "base": 9.24,
+    "enhanceFlat": 0.66,
     "attrs": [
       {
         "key": "int",
-        "base": 0.27,
-        "perEnhance": 0.04
+        "base": 0.3564,
+        "perEnhance": 0.0528
       },
       {
         "key": "wis",
-        "base": 0.27,
-        "perEnhance": 0.04
+        "base": 0.3564,
+        "perEnhance": 0.0528
       }
     ]
   },
   "ue_akm": {
-    "source": "AKM_ITEM",
-    "base": 8,
-    "enhanceFlat": 0.6,
+    "source": "AKM_ITEM_R2_20261202",
+    "base": 10.56,
+    "enhanceFlat": 0.792,
     "attrs": [
       {
         "key": "int",
-        "base": 0.29,
-        "perEnhance": 0.045
+        "base": 0.3828,
+        "perEnhance": 0.0594
       },
       {
         "key": "wis",
-        "base": 0.29,
-        "perEnhance": 0.045
+        "base": 0.3828,
+        "perEnhance": 0.0594
       }
     ]
   },
   "ue_qbz191": {
-    "source": "QBZ191_ITEM",
-    "base": 7.5,
-    "enhanceFlat": 0.55,
+    "source": "QBZ191_ITEM_R2_20261202",
+    "base": 9.9,
+    "enhanceFlat": 0.726,
     "attrs": [
       {
         "key": "int",
-        "base": 0.28,
-        "perEnhance": 0.0425
+        "base": 0.3696,
+        "perEnhance": 0.0561
       },
       {
         "key": "wis",
-        "base": 0.28,
-        "perEnhance": 0.0425
+        "base": 0.3696,
+        "perEnhance": 0.0561
       }
     ]
   },
   "ue_m1911": {
-    "source": "M1911A1_COEFF_REBALANCE",
-    "base": 12,
-    "enhanceFlat": 0.6,
+    "source": "M1911A1_COEFF_REBALANCE_R2_20261202",
+    "base": 14.64,
+    "enhanceFlat": 0.732,
     "attrs": [
       {
         "key": "dex",
-        "base": 0.5,
-        "perEnhance": 0.075
+        "base": 0.61,
+        "perEnhance": 0.0915
       },
       {
         "key": "wis",
-        "base": 0.35,
-        "perEnhance": 0.065
+        "base": 0.427,
+        "perEnhance": 0.0793
       }
     ]
   },
   "ue_g18": {
-    "source": "G18_ITEM_REBALANCE",
-    "base": 5,
-    "enhanceFlat": 0.35,
+    "source": "G18_ITEM_REBALANCE_R2_20261202",
+    "base": 6.1,
+    "enhanceFlat": 0.427,
     "attrs": [
       {
         "key": "dex",
-        "base": 0.35,
-        "perEnhance": 0.035
+        "base": 0.427,
+        "perEnhance": 0.0427
       },
       {
         "key": "wis",
-        "base": 0.4,
-        "perEnhance": 0.04
+        "base": 0.488,
+        "perEnhance": 0.0488
       }
     ]
   },
   "ue_pit_viper2011": {
-    "source": "PITVIPER2011_DEX_REBALANCE_2X_20261019",
-    "base": 14,
-    "enhanceFlat": 0.8,
+    "source": "PITVIPER2011_DEX_REBALANCE_2X_20261019_R2_20261202",
+    "base": 17.08,
+    "enhanceFlat": 0.976,
     "attrs": [
       {
         "key": "dex",
-        "base": 0.66,
-        "perEnhance": 0.102
+        "base": 0.8052,
+        "perEnhance": 0.1244
       },
       {
         "key": "wis",
-        "base": 0.44,
-        "perEnhance": 0.068
+        "base": 0.5368,
+        "perEnhance": 0.083
       }
     ]
   },
   "ue_pkm_lowpoly": {
-    "source": "PKM_GROWTH_REBALANCE",
-    "base": 7,
-    "enhanceFlat": 0.72,
+    "source": "PKM_GROWTH_REBALANCE_110_20261128_R2_20261202",
+    "base": 9.625,
+    "enhanceFlat": 0.99,
     "attrs": [
       {
         "key": "str",
-        "base": 0.3,
-        "perEnhance": 0.072
+        "base": 0.4,
+        "perEnhance": 0.0725
       },
       {
         "key": "wis",
-        "base": 0.25,
-        "perEnhance": 0.06
+        "base": 0.3875,
+        "perEnhance": 0.1035
       }
     ]
   },
   "ue_lmg201": {
-    "source": "UE_LMG201_PKM_GROWTH_SYNC_0.94_20261019",
-    "base": 7,
-    "enhanceFlat": 0.6,
+    "source": "UE_LMG201_PKM_GROWTH_SYNC_0.94_20261019_R2_20261202",
+    "base": 8.75,
+    "enhanceFlat": 0.75,
     "attrs": [
       {
         "key": "str",
-        "base": 0.3,
-        "perEnhance": 0.068
+        "base": 0.375,
+        "perEnhance": 0.085
       },
       {
         "key": "wis",
-        "base": 0.25,
-        "perEnhance": 0.056
+        "base": 0.3125,
+        "perEnhance": 0.07
       }
     ]
   },
   "ue_ash12": {
-    "source": "ASH12_AKM_165_DESIGN",
-    "base": 13,
-    "enhanceFlat": 1,
+    "source": "ASH12_AKM_165_DESIGN_R2_20261202",
+    "base": 17.16,
+    "enhanceFlat": 1.32,
     "attrs": [
       {
         "key": "int",
-        "base": 0.48,
-        "perEnhance": 0.075
+        "base": 0.6336,
+        "perEnhance": 0.099
       },
       {
         "key": "wis",
-        "base": 0.48,
-        "perEnhance": 0.075
+        "base": 0.6336,
+        "perEnhance": 0.099
       }
     ]
   },
   "ue_hk416": {
-    "source": "HK416_M4A1_110_DESIGN",
-    "base": 7.7,
-    "enhanceFlat": 0.55,
+    "source": "HK416_M4A1_110_DESIGN_R2_20261202",
+    "base": 10.164,
+    "enhanceFlat": 0.726,
     "attrs": [
       {
         "key": "int",
-        "base": 0.297,
-        "perEnhance": 0.044
+        "base": 0.392,
+        "perEnhance": 0.0581
       },
       {
         "key": "wis",
-        "base": 0.297,
-        "perEnhance": 0.044
+        "base": 0.392,
+        "perEnhance": 0.0581
       }
     ]
   },
   "ue_dan_wesson715": {
-    "source": "REVOLVER357_3X_PISTOLS_20261019",
-    "base": 44.9,
-    "enhanceFlat": 1.7268,
+    "source": "REVOLVER357_3X_PISTOLS_20261019_R2_20261202",
+    "base": 57.472,
+    "enhanceFlat": 2.2103,
     "attrs": [
       {
         "key": "dex",
-        "base": 1.3815,
-        "perEnhance": 0.1727
+        "base": 1.7683,
+        "perEnhance": 0.2211
       },
       {
         "key": "wis",
-        "base": 2.7629,
-        "perEnhance": 0.259
+        "base": 3.5365,
+        "perEnhance": 0.3315
       }
     ]
   },
@@ -255,36 +255,36 @@
     ]
   },
   "ue_m16a2": {
-    "source": "M16A2_BURST_BALANCE",
-    "base": 9,
-    "enhanceFlat": 0.65,
+    "source": "M16A2_BURST_BALANCE_R2_20261202",
+    "base": 11.88,
+    "enhanceFlat": 0.858,
     "attrs": [
       {
         "key": "int",
-        "base": 0.32,
-        "perEnhance": 0.05
+        "base": 0.4224,
+        "perEnhance": 0.066
       },
       {
         "key": "wis",
-        "base": 0.32,
-        "perEnhance": 0.05
+        "base": 0.4224,
+        "perEnhance": 0.066
       }
     ]
   },
   "ue_a762": {
-    "source": "A762_ITEM",
-    "base": 7.6,
-    "enhanceFlat": 0.57,
+    "source": "A762_ITEM_R2_20261202",
+    "base": 10.032,
+    "enhanceFlat": 0.7524,
     "attrs": [
       {
         "key": "int",
-        "base": 0.2755,
-        "perEnhance": 0.04275
+        "base": 0.3637,
+        "perEnhance": 0.0564
       },
       {
         "key": "wis",
-        "base": 0.2755,
-        "perEnhance": 0.04275
+        "base": 0.3637,
+        "perEnhance": 0.0564
       }
     ]
   },
@@ -374,19 +374,19 @@
     ]
   },
   "ue_rsh12": {
-    "source": "RSH12_DW715_150_3X_20261019",
-    "base": 67.35,
-    "enhanceFlat": 2.5902,
+    "source": "RSH12_DW715_150_3X_20261019_R2_20261202",
+    "base": 86.208,
+    "enhanceFlat": 3.3155,
     "attrs": [
       {
         "key": "dex",
-        "base": 2.0722,
-        "perEnhance": 0.259
+        "base": 2.6524,
+        "perEnhance": 0.3315
       },
       {
         "key": "wis",
-        "base": 4.1444,
-        "perEnhance": 0.3885
+        "base": 5.3048,
+        "perEnhance": 0.4973
       }
     ]
   },
@@ -527,23 +527,41 @@
     ]
   },
   "ue_m24": {
-    "source": "M24_NATIVE_BALANCE_20261028",
-    "base": 40,
-    "enhanceFlat": 2.75,
+    "source": "M24_NATIVE_BALANCE_20261028_R2_20261202",
+    "base": 52.8,
+    "enhanceFlat": 3.63,
     "attrs": [
       {
         "key": "int",
-        "base": 2.5,
-        "perEnhance": 0.275
+        "base": 3.3,
+        "perEnhance": 0.363
       },
       {
         "key": "wis",
-        "base": 5.0,
-        "perEnhance": 0.4375
+        "base": 6.6,
+        "perEnhance": 0.5775
       }
     ]
   },
-  "ue_tactical_hatchet": {    "source": "TACTICAL_HATCHET_STR_DEX_20261102",    "base": 32,    "enhanceFlat": 4,    "attrs": [      {        "key": "str",        "base": 3.4,        "perEnhance": 0.68      },      {        "key": "dex",        "base": 3,        "perEnhance": 0.6      }    ]  },  "ue_thunder_god_hammer": {    "source": "THUNDER_GOD_HAMMER_STR_CON_20261028",
+  "ue_tactical_hatchet": {
+    "source": "TACTICAL_HATCHET_STR_DEX_20261102_R2_20261202",
+    "base": 28.8,
+    "enhanceFlat": 3.6,
+    "attrs": [
+      {
+        "key": "str",
+        "base": 3.06,
+        "perEnhance": 0.612
+      },
+      {
+        "key": "dex",
+        "base": 2.7,
+        "perEnhance": 0.54
+      }
+    ]
+  },
+  "ue_thunder_god_hammer": {
+    "source": "THUNDER_GOD_HAMMER_STR_CON_20261028",
     "base": 40.5,
     "enhanceFlat": 5.04,
     "attrs": [
@@ -560,53 +578,53 @@
     ]
   },
   "bow_frontier_compound": {
-    "source": "FRONTIER_COMPOUND_DEX_STR",
+    "source": "FRONTIER_COMPOUND_DEX_STR_R2_20261202",
     "base": 69.0,
-    "enhanceFlat": 2.4,
+    "enhanceFlat": 9.4,
     "attrs": [
       {
         "key": "dex",
-        "base": 1.2,
-        "perEnhance": 0.06
+        "base": 2.0,
+        "perEnhance": 0.64
       },
       {
         "key": "str",
-        "base": 0.6,
-        "perEnhance": 0.04
+        "base": 1.0,
+        "perEnhance": 0.32
       }
     ]
   },
   "bow_woodsteel": {
-    "source": "HIGHLAND_LONGBOW_DEX_STR",
+    "source": "HIGHLAND_LONGBOW_DEX_STR_R2_20261202",
     "base": 62.1,
-    "enhanceFlat": 2.16,
+    "enhanceFlat": 9.0,
     "attrs": [
       {
         "key": "dex",
-        "base": 1.08,
-        "perEnhance": 0.054
+        "base": 1.95,
+        "perEnhance": 0.62
       },
       {
         "key": "str",
-        "base": 0.54,
-        "perEnhance": 0.036
+        "base": 0.95,
+        "perEnhance": 0.31
       }
     ]
   },
   "bow_dark": {
-    "source": "HUNTER_LONGBOW_DEX_STR",
+    "source": "HUNTER_LONGBOW_DEX_STR_R2_20261202",
     "base": 58.65,
-    "enhanceFlat": 2.04,
+    "enhanceFlat": 8.2,
     "attrs": [
       {
         "key": "dex",
-        "base": 1.02,
-        "perEnhance": 0.051
+        "base": 1.8,
+        "perEnhance": 0.56
       },
       {
         "key": "str",
-        "base": 0.51,
-        "perEnhance": 0.034
+        "base": 0.9,
+        "perEnhance": 0.28
       }
     ]
   }

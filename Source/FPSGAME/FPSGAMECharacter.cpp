@@ -2141,11 +2141,84 @@ void AFPSGAMECharacter::SetAimingState(bool bNewAiming)
     }
 }
 
+namespace
+{
+static const UFPSPlayerBodyComponent* GetCachedPlayerBody(const AFPSGAMECharacter* Char)
+{
+    struct FBodySlot
+    {
+        TWeakObjectPtr<const AFPSGAMECharacter> Owner;
+        int32 CompCount = INDEX_NONE;
+        TWeakObjectPtr<const UFPSPlayerBodyComponent> Body;
+    };
+    static FBodySlot Slots[16];
+    static int32 NextEvict = 0;
+    if (!Char) return nullptr;
+    const int32 CompCount = Char->GetComponents().Num();
+    FBodySlot* FreeSlot = nullptr;
+    for (FBodySlot& Slot : Slots)
+    {
+        const AFPSGAMECharacter* Existing = Slot.Owner.Get();
+        if (Existing == Char)
+        {
+            if (Slot.CompCount != CompCount)
+            {
+                Slot.CompCount = CompCount;
+                Slot.Body = Char->FindComponentByClass<UFPSPlayerBodyComponent>();
+            }
+            return Slot.Body.Get();
+        }
+        if (!Existing && !FreeSlot) FreeSlot = &Slot;
+    }
+    FBodySlot& Target = FreeSlot ? *FreeSlot : Slots[NextEvict];
+    if (!FreeSlot) NextEvict = (NextEvict + 1) & 15;
+    Target.Owner = Char;
+    Target.CompCount = CompCount;
+    Target.Body = Char->FindComponentByClass<UFPSPlayerBodyComponent>();
+    return Target.Body.Get();
+}
+
+static const UVoxelBuildComponent* GetCachedVoxelBuilder(const APlayerController* PC)
+{
+    struct FPCBuilderSlot
+    {
+        TWeakObjectPtr<const APlayerController> Owner;
+        int32 CompCount = INDEX_NONE;
+        TWeakObjectPtr<const UVoxelBuildComponent> Builder;
+    };
+    static FPCBuilderSlot Slots[8];
+    static int32 NextEvict = 0;
+    if (!PC) return nullptr;
+    const int32 CompCount = PC->GetComponents().Num();
+    FPCBuilderSlot* FreeSlot = nullptr;
+    for (FPCBuilderSlot& Slot : Slots)
+    {
+        const APlayerController* Existing = Slot.Owner.Get();
+        if (Existing == PC)
+        {
+            if (Slot.CompCount != CompCount)
+            {
+                Slot.CompCount = CompCount;
+                Slot.Builder = PC->FindComponentByClass<UVoxelBuildComponent>();
+            }
+            return Slot.Builder.Get();
+        }
+        if (!Existing && !FreeSlot) FreeSlot = &Slot;
+    }
+    FPCBuilderSlot& Target = FreeSlot ? *FreeSlot : Slots[NextEvict];
+    if (!FreeSlot) NextEvict = (NextEvict + 1) & 7;
+    Target.Owner = PC;
+    Target.CompCount = CompCount;
+    Target.Builder = PC->FindComponentByClass<UVoxelBuildComponent>();
+    return Target.Builder.Get();
+}
+}
+
 FTransform AFPSGAMECharacter::GetMeleeAimTransform() const
 {
     FVector Eye=CameraRestLocation;
     Eye.Z=(bIsSliding || bIsCrouched)?SlidingCameraHeight:StandingCameraHeight;
-    if(const auto* Body=FindComponentByClass<UFPSPlayerBodyComponent>())Eye+=Body->GetOwnerCameraOffset();
+    if(const auto* Body=GetCachedPlayerBody(this))Eye+=Body->GetOwnerCameraOffset();
     const auto* Parent=FirstPersonCamera->GetAttachParent();
     const FTransform& ParentWorld=Parent?Parent->GetComponentTransform():GetActorTransform();
     const FQuat Aim=Controller?Controller->GetControlRotation().Quaternion():GetActorQuat();
@@ -3083,7 +3156,7 @@ FVector AFPSGAMECharacter::ComputeWeaponAimDirection() const
     if(HasOffhandPistol())return FirstPersonCamera->GetForwardVector();
     const bool bPreciseAim = bIsAiming || WeaponADSFactor > 0.98f;
     // The optical overlay is camera-centered, including recoil feedback.
-    if (bPreciseAim && GetScopePresentationAlpha() > .5f)
+    if (bPreciseAim && HasPhysicalScopeOptic())
         return FirstPersonCamera->GetForwardVector();
     if (bHolographicOptic && bPreciseAim)
         return (HolographicAimPoint() - FirstPersonCamera->GetComponentLocation()).GetSafeNormal();
@@ -3103,7 +3176,7 @@ FVector AFPSGAMECharacter::ComputeLaserAimDirection() const
 {
     const FVector Forward = FirstPersonCamera->GetForwardVector();
     if (HasOffhandPistol() && !IsLoneLeftHandRig()) return Forward;
-    if (UsesPhysicalScope()) return Forward;
+    if (HasPhysicalScopeOptic()) return Forward;
     // Drive laser sight convergence strictly from the ADS pose clock, never the
     // raw bIsAiming input flag: on ADS entry the sight mesh still sits near the
     // hip anchor (e.g. PKM's optic is ~28 deg off-center at hip), so reading
@@ -3897,7 +3970,7 @@ float AFPSGAMECharacter::LookSensitivityScale() const
     // aiming at. Scale the look down while build mode is active; tune live with the console variable.
     if (const auto* PC = Cast<APlayerController>(Controller))
     {
-        if (const auto* Builder = PC->FindComponentByClass<UVoxelBuildComponent>())
+        if (const auto* Builder = GetCachedVoxelBuilder(PC))
         {
             if (Builder->IsBuilding()) Scale *= FMath::Clamp(BuildLookSensitivity.GetValueOnGameThread(), .05f, 1.f);
         }
@@ -3997,7 +4070,7 @@ void AFPSGAMECharacter::UpdateADSPose()
             Root=Root*Local;
         }
         const FTransform Mount=HolographicMount*Root;
-        if ((HasThermalScope() || IsTubeShotgunWeapon() || IsRSH12Weapon() || IsHK416Weapon() || OpticVariant == TEXT("eoth_holographic") || OpticVariant == TEXT("kv_scope_4x")) && HolographicOptic && HolographicOptic->GetStaticMesh())
+        if ((HasPhysicalScopeOptic() || IsTubeShotgunWeapon() || IsRSH12Weapon() || IsHK416Weapon() || OpticVariant == TEXT("eoth_holographic") || OpticVariant == TEXT("kv_scope_4x")) && HolographicOptic && HolographicOptic->GetStaticMesh())
         {
             const UStaticMesh* OpticMesh=HolographicOptic->GetStaticMesh();
             const auto* R=OpticMesh->FindSocket(TEXT("SightRear"));

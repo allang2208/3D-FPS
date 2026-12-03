@@ -66,7 +66,7 @@ void UPistolDualWieldComponent::ConfigureLoneSight()
     }
     else if(H.Mesh->GetBoneIndex(TEXT("WPN_RearSight"))==INDEX_NONE
         || H.Mesh->GetBoneIndex(TEXT("WPN_FrontSight"))==INDEX_NONE)return;
-    H.Anim->LonePistolEyeDistance=Player->UsesPhysicalScope()
+    H.Anim->LonePistolEyeDistance=Player->HasPhysicalScopeOptic()
         ?ScopeADSEyeRelief::DistanceCM:Player->ADSRearEyeDistance;
     bLoneSightCalibrated=true;
 }
@@ -76,7 +76,7 @@ FVector UPistolDualWieldComponent::LoneAimDirection() const
     const FVector Forward=Player->FirstPersonCamera->GetForwardVector();
     if(!bLoneSightCalibrated || !Hands[1].Mesh)return Forward;
     // Magnified overlays are camera-centred, as in the right-hand single rig.
-    if(Player->UsesPhysicalScope())return Forward;
+    if(Player->HasPhysicalScopeOptic())return Forward;
     const auto* Optic=LeftOptic.Get();
     const FVector Point=Optic?Optic->GetComponentTransform().TransformPosition(LeftOpticFront)
         :Hands[1].Mesh->GetSocketLocation(TEXT("WPN_FrontSight"));

@@ -173,7 +173,7 @@ float UColdSteelStatusModel::Derived(FName Key) const
     if (Key == TEXT("atk"))
     {
         const auto Melee=ColdSteelMelee::EquippedModifiers(this);
-        const double Attack=AdjustCombatStat(Key,S.Atk+CoreCombatFormula::Round(EquipmentBonus(Key)))*RuneboundHammer::AttackMultiplier(Current);
+        const double Attack=AdjustCombatStat(Key,S.Atk+CoreCombatFormula::Round(EquipmentBonus(Key)))*RuneboundHammer::AttackMultiplier(Current,Key);
         return (Attack+Melee.PhysicalAttackAdd)*Melee.PhysicalAttackMultiplier;
     }
     const auto IsDefenseItemActive=[&](const FColdSteelItem& Item)
@@ -184,7 +184,7 @@ float UColdSteelStatusModel::Derived(FName Key) const
     };
     const double ShieldDefMul=1.+ShieldDefenseBonusRatio();
     if (Key == TEXT("def")) {float Equipment=0;if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())for(const auto& Item:Current.Items)if(IsDefenseItemActive(Item)){const double D=E->Defense(Item);Equipment+=float(ColdSteelInventory::IsShield(Item)?FMath::FloorToDouble(D*ShieldDefMul):D);}double Value=S.Def+Equipment;if(const auto* I=Equipped())if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())Value=std::floor(Value*(1+E->CraftEffect(*I,TEXT("defensePercent"))));return (AdjustCombatStat(Key,Value)*JingangDefense+IceDefense)*ColdSteelMelee::EquippedModifiers(this).PhysicalDefenseMultiplier;}
-    if (Key == TEXT("matk")) return AdjustCombatStat(Key,S.Matk+CoreCombatFormula::Round(EquipmentBonus(Key))+EquipmentMagicAttack())*RuneboundHammer::AttackMultiplier(Current);
+    if (Key == TEXT("matk")) return AdjustCombatStat(Key,S.Matk+CoreCombatFormula::Round(EquipmentBonus(Key))+EquipmentMagicAttack())*RuneboundHammer::AttackMultiplier(Current,Key);
     if (Key == TEXT("mdef")) {float Equipment=0;if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())for(const auto& Item:Current.Items)if(IsDefenseItemActive(Item)){const double D=E->MagicDefense(Item);Equipment+=float(ColdSteelInventory::IsShield(Item)?FMath::FloorToDouble(D*ShieldDefMul):D);}return AdjustCombatStat(Key,S.Mdef+Equipment)*JingangDefense+IceDefense;}
     if (Key == TEXT("critRes")) return S.CritRes+CoreCombatFormula::Round(EquipmentBonus(Key));
     if (Key == TEXT("crit")) return AdjustCombatStat(Key,S.Crit+CoreCombatFormula::Round(EquipmentBonus(Key)))+ColdSteelMelee::EquippedModifiers(this).CriticalChanceAdd+LightningHaste::CritChanceBonus(RuntimePawn());

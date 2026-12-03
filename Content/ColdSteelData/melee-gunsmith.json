@@ -10,19 +10,19 @@
         {
           "id": "extended_edge",
           "name": "延锋刃",
-          "description": "延展剑尖 · 修长刃形",
+          "description": "剑身延展，剑尖收细，换取更远打击距离。",
           "effects": [
             {
-              "text": "物理伤害+5%",
-              "benefit": 1
-            },
-            {
-              "text": "攻击距离+15%",
+              "text": "有效射程+15%",
               "benefit": 1
             },
             {
               "text": "体力消耗+5%",
               "benefit": -1
+            },
+            {
+              "text": "物理伤害+5%",
+              "benefit": 1
             }
           ],
           "stats": {
@@ -35,23 +35,23 @@
         {
           "id": "heavy_spine",
           "name": "重脊刃",
-          "description": "加厚剑脊 · 宽阔刃面",
+          "description": "剑脊加厚、刃面放宽，换取更重的直劈。",
           "effects": [
-            {
-              "text": "基础物理伤害+20%",
-              "benefit": 1
-            },
-            {
-              "text": "造成硬直时间+15%",
-              "benefit": 1
-            },
             {
               "text": "攻击速度-25%",
               "benefit": -1
+            },
+            {
+              "text": "基础物理伤害+14%",
+              "benefit": 1
+            },
+            {
+              "text": "硬直时间+15%",
+              "benefit": 1
             }
           ],
           "stats": {
-            "damage_mult": 1.2,
+            "damage_mult": 1.14,
             "hit_reaction_mult": 1.15,
             "attack_speed_mult": 0.75
           },
@@ -60,23 +60,23 @@
         {
           "id": "feather_edge",
           "name": "轻羽刃",
-          "description": "收窄削薄 · 轻巧刃形",
+          "description": "刃面收窄削薄，出招更轻快。",
           "effects": [
             {
-              "text": "攻击速度+15%",
-              "benefit": 1
-            },
-            {
-              "text": "体力消耗-10%",
+              "text": "攻击速度+8%",
               "benefit": 1
             },
             {
               "text": "格挡减伤-20%",
               "benefit": -1
+            },
+            {
+              "text": "体力消耗-10%",
+              "benefit": 1
             }
           ],
           "stats": {
-            "attack_speed_mult": 1.15,
+            "attack_speed_mult": 1.08,
             "stamina_mult": 0.9,
             "block_reduction_mult": 0.8
           },
@@ -86,23 +86,27 @@
           "id": "highland_broadblade",
           "name": "阔锋重刃",
           "tier": "legendary",
-          "description": "高地双手剑专属。宽肩钢刃配加厚剑脊，中央符文保持原有比例。",
+          "description": "高地双手剑专属。宽肩厚脊，宽刃直劈。",
           "effects": [
-            {
-              "text": "基础物理伤害+20%",
-              "benefit": 1
-            },
-            {
-              "text": "造成硬直时间+15%",
-              "benefit": 1
-            },
             {
               "text": "攻击速度-25%",
               "benefit": -1
+            },
+            {
+              "text": "基础物理伤害+19%",
+              "benefit": 1
+            },
+            {
+              "text": "硬直时间+15%",
+              "benefit": 1
+            },
+            {
+              "text": "基础伤害+18%",
+              "benefit": 1
             }
           ],
           "stats": {
-            "damage_mult": 1.2,
+            "damage_mult": 1.18,
             "hit_reaction_mult": 1.15,
             "attack_speed_mult": 0.75
           },
@@ -110,22 +114,22 @@
             "ue_highland_claymore"
           ],
           "special_effects": [
-            "破阵｜重击韧性伤害+50%。打出重击后4秒内，按鼠标左键可接一次横扫。重击挥空或打出裂角护手的反击重击也能接横扫。",
-            "横扫｜横斩前方180°，半径为普通斩击的125%。对每个目标造成首段普攻160%的物理伤害，并击飞无韧性或已破韧的怪物，本击破韧同样生效。消耗一次普攻体力。"
+            "破阵｜重击韧性伤害+50%；之后4秒内可按左键接一次横扫，重击挥空或裂角护手的反击重击同样可接。",
+            "横扫｜横斩前方180°、半径125%；每目标受首段普攻160%物伤，击飞无韧性或已破韧目标，耗一次普攻体力。"
           ]
         },
         {
           "id": "highland_ridge_piercer",
           "name": "棱脊穿甲刃",
           "tier": "legendary",
-          "description": "高地双手剑专属。宽刃肩间嵌着银色绳结，两道蓝黑浅槽沿菱脊收束，延伸至四面锥尖。",
+          "description": "高地双手剑专属。绳结嵌肩，蓝黑双槽收至锥尖。",
           "effects": [
             {
-              "text": "攻击距离+25%",
+              "text": "有效射程+25%",
               "benefit": 1
             },
             {
-              "text": "物理防御穿透+10%",
+              "text": "物理穿透+10%",
               "benefit": 1
             },
             {
@@ -145,8 +149,8 @@
             "ue_highland_claymore"
           ],
           "special_effects": [
-            "强化突刺｜普攻第三段和冲刺攻击改为正前方矩形突刺，各造成改动前该招150%的伤害，额外获得20%物理护甲穿透，判定距离+25%。",
-            "蓄力重刺｜蓄满后出刺，沿用重击伤害，额外获得80%物理护甲穿透，正前方矩形判定距离+25%。"
+            "强化突刺｜普攻三段与冲刺改为正前方矩形突刺：各造成原招150%伤害，附20%物甲穿透，判定距离+25%。",
+            "蓄力重刺｜蓄满出刺沿用重击伤害，额外+80%物甲穿透，矩形判定距离+25%。"
           ]
         },
         {
@@ -156,18 +160,14 @@
             "ue_tang_dao",
             "ue_zhanmadao"
           ],
-          "description": "燕翎折锋配双导槽与层叠锻钢纹，保留原有龙纹。",
+          "description": "燕翎式折锋刀尖，双导槽沿层叠锻纹延伸。",
           "effects": [
             {
-              "text": "连段收尾改为冲刺竖劈 · 前方矩形群体攻击",
-              "benefit": 0
-            },
-            {
-              "text": "攻击体力消耗+10%",
+              "text": "格挡减伤-10%",
               "benefit": -1
             },
             {
-              "text": "格挡减伤倍率 ×0.90",
+              "text": "体力消耗+10%",
               "benefit": -1
             }
           ],
@@ -187,19 +187,15 @@
             "ue_tang_dao",
             "ue_zhanmadao"
           ],
-          "description": "弧形刀尖接修长龙脊，鎏金游龙交织流云与水波锻纹。",
+          "description": "弧形刀尖接龙脊长槽，鎏金游龙压流云锻纹。",
           "effects": [
             {
-              "text": "攻击速度+10%",
-              "benefit": 1
-            },
-            {
-              "text": "连段收尾改为群体升龙 · 准备时间-50% · 无韧性或破韧时击飞",
+              "text": "攻击速度+5%",
               "benefit": 1
             }
           ],
           "stats": {
-            "attack_speed_mult": 1.1,
+            "attack_speed_mult": 1.05,
             "combo_third_damage_mult": 1.3
           },
           "special_effects": [
@@ -221,7 +217,7 @@
           },
           "effects": [
             {
-              "text": "攻击距离+25%",
+              "text": "有效射程+25%",
               "benefit": 1
             },
             {
@@ -230,7 +226,7 @@
             }
           ],
           "special_effects": [
-            "充能 [G]｜消耗最大魔法值的20%。接下来30秒，攻击伤害+30%，全部转为魔法伤害。换武器、卸下剑身或死亡时结束。"
+            "充能G｜耗最大魔法20%，30秒内攻击伤害+30%并全转为魔法伤害；换武器、卸剑身或死亡结束。"
           ]
         },
         {
@@ -243,15 +239,15 @@
           "description": "细长的晶脊贯通剑身。",
           "stats": {
             "range_mult": 1.1,
-            "attack_speed_mult": 1.2
+            "attack_speed_mult": 1.08
           },
           "effects": [
             {
-              "text": "攻击距离+10%",
+              "text": "有效射程+10%",
               "benefit": 1
             },
             {
-              "text": "攻击速度+20%",
+              "text": "攻击速度+8%",
               "benefit": 1
             }
           ],
@@ -267,20 +263,20 @@
           "weapons": [
             "ue_forged_steel_greatsword"
           ],
-          "description": "锻钢双手剑专属。原厂修长刃形的剑脊中央有一道贯穿孔，两侧保留银灰色的锻钢刃面。",
+          "description": "锻钢双手剑专属。剑脊开一道贯穿孔，两侧留银灰钢面。",
           "stats": {
-            "attack_speed_mult": 1.2,
+            "attack_speed_mult": 1.08,
             "stamina_mult": 0.85,
             "physical_attack_mult": 1.05,
             "melee_hit_bleed_stacks": 2
           },
           "effects": [
             {
-              "text": "攻击速度+20%",
+              "text": "攻击速度+8%",
               "benefit": 1
             },
             {
-              "text": "体力消耗−15%",
+              "text": "体力消耗-15%",
               "benefit": 1
             },
             {
@@ -299,17 +295,21 @@
           "weapons": [
             "ue_forged_steel_greatsword"
           ],
-          "description": "宽大的锻钢刃根贴合护手，深色长槽在前段收拢，两侧刃面汇成尖锋。",
+          "description": "宽大刃根贴合护手，深色长槽收成尖锋。",
           "stats": {
             "attack_speed_mult": 0.5,
             "stamina_mult": 1.3,
             "physical_attack_mult": 2.0,
-            "toughness_damage_mult": 1.5
+            "toughness_damage_mult": 1.32
           },
           "effects": [
             {
-              "text": "攻击速度−50%",
+              "text": "攻击速度-50%",
               "benefit": -1
+            },
+            {
+              "text": "削韧倍率+32%",
+              "benefit": 1
             },
             {
               "text": "体力消耗+30%",
@@ -317,10 +317,6 @@
             },
             {
               "text": "物理攻击+100%",
-              "benefit": 1
-            },
-            {
-              "text": "韧性伤害+50%",
               "benefit": 1
             }
           ],
@@ -367,17 +363,17 @@
           ],
           "effects": [
             {
-              "text": "物理伤害+10%",
-              "benefit": 1
+              "text": "体力消耗+4%",
+              "benefit": -1
             },
             {
-              "text": "攻击体力消耗-5%",
+              "text": "物理伤害+6%",
               "benefit": 1
             }
           ],
           "stats": {
-            "physical_damage_mult": 1.1,
-            "stamina_mult": 0.95
+            "physical_damage_mult": 1.06,
+            "stamina_mult": 1.04
           },
           "special_effects": []
         },
@@ -399,17 +395,22 @@
           ],
           "effects": [
             {
-              "text": "格挡体力消耗-20%",
+              "text": "攻击速度-3%",
+              "benefit": -1
+            },
+            {
+              "text": "削韧倍率+15%",
               "benefit": 1
             },
             {
-              "text": "韧性伤害+15%",
+              "text": "格挡体力-20%",
               "benefit": 1
             }
           ],
           "stats": {
             "block_stamina_mult": 0.8,
-            "toughness_damage_mult": 1.15
+            "toughness_damage_mult": 1.15,
+            "attack_speed_mult": 0.97
           },
           "special_effects": []
         },
@@ -431,11 +432,11 @@
           ],
           "effects": [
             {
-              "text": "近战攻击速度+10%",
+              "text": "攻击速度+4%",
               "benefit": 1
             },
             {
-              "text": "攻击体力消耗-10%",
+              "text": "体力消耗-4%",
               "benefit": 1
             },
             {
@@ -444,8 +445,8 @@
             }
           ],
           "stats": {
-            "attack_speed_mult": 1.1,
-            "stamina_mult": 0.9,
+            "attack_speed_mult": 1.04,
+            "stamina_mult": 0.96,
             "physical_damage_mult": 0.95
           },
           "special_effects": []
@@ -473,16 +474,16 @@
           },
           "effects": [
             {
+              "text": "体力消耗+10%",
+              "benefit": -1
+            },
+            {
+              "text": "近战暴伤+20%",
+              "benefit": 1
+            },
+            {
               "text": "暴击率+10%",
               "benefit": 1
-            },
-            {
-              "text": "暴击伤害+20%",
-              "benefit": 1
-            },
-            {
-              "text": "攻击体力消耗+10%",
-              "benefit": -1
             }
           ],
           "special_effects": []
@@ -490,7 +491,7 @@
         {
           "id": "meteoric_iron",
           "name": "陨铁",
-          "description": "深灰半精抛剑面浮现细密晶片，随光线转动显出银灰层次，刃口清亮。",
+          "description": "深灰半精抛剑面浮细密晶片，刃口清亮。",
           "tier": "special",
           "weapons": [
             "ue_rune_sword",
@@ -504,22 +505,22 @@
             "ue_forged_steel_greatsword"
           ],
           "stats": {
-            "physical_damage_mult": 1.15,
+            "physical_damage_mult": 1.1,
             "toughness_damage_mult": 1.25,
             "attack_speed_mult": 0.9
           },
           "effects": [
             {
-              "text": "物理伤害+15%",
-              "benefit": 1
-            },
-            {
-              "text": "韧性伤害+25%",
-              "benefit": 1
-            },
-            {
-              "text": "近战攻击速度-10%",
+              "text": "攻击速度-10%",
               "benefit": -1
+            },
+            {
+              "text": "削韧倍率+25%",
+              "benefit": 1
+            },
+            {
+              "text": "物理伤害+10%",
+              "benefit": 1
             }
           ],
           "special_effects": []
@@ -527,7 +528,7 @@
         {
           "id": "frost_crystal",
           "name": "魔晶",
-          "description": "符文长剑专属。冰蓝晶面保留魔晶纹理，剑身与剑根连成一体。",
+          "description": "符文长剑专属。冰蓝晶面连成一体，保留魔晶纹理。",
           "tier": "legendary",
           "weapons": [
             "ue_rune_sword"
@@ -536,12 +537,7 @@
             "rune_intelligence": 0.5,
             "rune_wisdom": 0.5
           },
-          "effects": [
-            {
-              "text": "魔晶侵蚀：本武器近战攻击附加智力×50%＋精神×50%的魔法伤害；随本次攻击倍率结算，并受目标魔法防御影响。",
-              "benefit": 1
-            }
-          ],
+          "effects": [],
           "special_effects": [
             "魔晶侵蚀｜本武器近战攻击附加智力×50%＋精神×50%的魔法伤害；随本次攻击倍率结算，并受目标魔法防御影响。",
             "符文兼容｜仅限符文长剑，不占用符文栏，可与符文效果叠加。"
@@ -550,7 +546,7 @@
         {
           "id": "time_sand_gold",
           "name": "时砂秘金",
-          "description": "符文长剑专属。香槟金剑面泛起细腻拉丝亮泽，精抛刃缘清亮，细砂在金属深处缓缓流动。",
+          "description": "符文长剑专属。香槟金拉丝剑面，细砂在金属中流动。",
           "tier": "legendary",
           "weapons": [
             "ue_rune_sword"
@@ -562,22 +558,14 @@
           },
           "effects": [
             {
-              "text": "时砂回响：剑刃命中后延迟0.6秒，追加本次实际伤害的30%。",
-              "benefit": 1
-            },
-            {
-              "text": "回响命中再次触发符文长剑的减冷却被动。",
-              "benefit": 1
-            },
-            {
-              "text": "攻击体力消耗+15%",
+              "text": "体力消耗+15%",
               "benefit": -1
             }
           ],
           "special_effects": [
-            "时砂回响｜剑刃命中后延迟0.6秒，追加本次实际伤害的30%；保留原命中的物理与魔法伤害比例，不重复判定暴击。",
-            "回响共鸣｜有效回响使魔法及G飞剑剩余冷却各减少0.5秒，装备金色符文时为1秒；同一次挥击的回响只结算一次减冷却。",
-            "触发范围｜仅剑刃命中触发，配重锤、剑气与飞剑不触发。回响不会生成新的回响，也不触发其他命中附效。"
+            "时砂回响｜剑刃命中延迟0.6秒追加本次实伤30%，保留原物理与魔法伤害比例，不重复判定暴击。",
+            "回响共鸣｜有效回响使魔法与G飞剑剩余冷却各-0.5秒（金色符文1秒）；同次挥击只结算一次。",
+            "触发范围｜仅剑刃命中触发，配重锤、剑气与飞剑不触发；不生成新回响，也不触发其他附效。"
           ]
         },
         {
@@ -631,7 +619,7 @@
           "weapons": [
             "ue_highland_claymore"
           ],
-          "description": "高地双手剑专属。深炭黑锻钢泛起冷蓝金属光泽，细密锤锻肌理衬托磨亮的银钢刃缘。",
+          "description": "高地双手剑专属。深炭黑锤锻面衬银亮刃缘。",
           "stats": {
             "melee_critical_chance_add": 25.0
           },
@@ -642,8 +630,8 @@
             }
           ],
           "special_effects": [
-            "黑棘诅咒｜使用本武器攻击暴击命中敌人时，施加1层虚弱，持续8秒；普通攻击、重击和武技均可触发。",
-            "虚弱｜每层使敌人造成的伤害降低10%，最多5层，满层降低50%。再次触发叠加1层，并将全部层数的剩余时间刷新为8秒；满层时仍刷新时间，到期全部清除。"
+            "黑棘诅咒｜本武器暴击命中施加1层虚弱，持续8秒；普攻、重击与武技均可触发。",
+            "虚弱｜每层令其造成伤害-10%，最多5层（满层-50%）；再触发叠1层并刷新全部至8秒，到期全清。"
           ]
         },
         {
@@ -653,19 +641,19 @@
           "weapons": [
             "ue_highland_claymore"
           ],
-          "description": "高地双手剑专属。银白秘银呈现丝缎刃面与精抛刃脊，反射清亮，掠射角浮现淡淡冰蓝光泽。",
+          "description": "高地双手剑专属。丝缎秘银刃面，掠射带冰蓝光泽。",
           "stats": {
             "melee_critical_damage_bonus": 0.5
           },
           "effects": [
             {
-              "text": "暴击伤害+50%",
+              "text": "近战暴伤+50%",
               "benefit": 1
             }
           ],
           "special_effects": [
-            "白鹿印记｜使用本武器攻击暴击命中敌人时，施加1层暴击易伤，持续8秒；普通攻击、重击和武技均可触发。",
-            "暴击易伤｜每层使目标被暴击率+5%，按加法叠加，最多5层，满层+25%；所有攻击者的可暴击攻击均可受益。再次触发叠加1层，并将全部层数的剩余时间刷新为8秒；满层时仍刷新时间，到期全部清除。"
+            "白鹿印记｜本武器暴击命中施加1层暴击易伤，持续8秒；普攻、重击与武技均可触发。",
+            "暴击易伤｜每层令目标被暴击率+5%，叠至5层满层+25%，全体可暴击攻击受益；再触发叠层并刷新至8秒。"
           ]
         }
       ]
@@ -680,14 +668,19 @@
           "id": "strength_rune",
           "name": "力量符文",
           "tier": "common",
-          "description": "中轴重印 · 赤红微光",
+          "description": "力量符文。中轴主印以赤红光纹固定。",
           "appearance": "中轴重印 · 赤红微光",
           "stats": {
-            "physical_damage_mult": 1.1
+            "physical_damage_mult": 1.06,
+            "stamina_mult": 1.05
           },
           "effects": [
             {
-              "text": "物理伤害+10%",
+              "text": "体力消耗+5%",
+              "benefit": -1
+            },
+            {
+              "text": "物理伤害+6%",
               "benefit": 1
             }
           ],
@@ -697,16 +690,21 @@
           "id": "haste_rune",
           "name": "急速符文",
           "tier": "common",
-          "description": "疾风折纹 · 黄色流光",
+          "description": "急速符文。疾风折纹横贯刃面生风。",
           "appearance": "疾风折纹 · 黄色流光",
           "effects": [
             {
-              "text": "攻击速度+10%",
+              "text": "攻击速度+6%",
               "benefit": 1
+            },
+            {
+              "text": "体力消耗+5%",
+              "benefit": -1
             }
           ],
           "stats": {
-            "attack_speed_mult": 1.1
+            "attack_speed_mult": 1.06,
+            "stamina_mult": 1.05
           },
           "special_effects": []
         },
@@ -716,7 +714,7 @@
           "description": "银白环纹交叠，微光明灭。",
           "effects": [
             {
-              "text": "所有技能冷却-15%",
+              "text": "技能冷却-15%",
               "benefit": 1
             }
           ],
@@ -739,12 +737,7 @@
             "ue_forged_steel_greatsword"
           ],
           "description": "紫色裂纹状符印沿金属表面延伸，刻纹间泛出微光。",
-          "effects": [
-            {
-              "text": "侵蚀附伤：本武器近战攻击附加智力×10%＋精神×10%的魔法伤害；随本次攻击倍率结算，并受目标魔法防御影响。",
-              "benefit": 1
-            }
-          ],
+          "effects": [],
           "stats": {
             "rune_intelligence": 0.1,
             "rune_wisdom": 0.1
@@ -794,16 +787,7 @@
             "ue_rune_sword"
           ],
           "description": "原生刻纹呈鎏金色。",
-          "effects": [
-            {
-              "text": "近战命中使魔法与G飞剑剩余冷却各减少1s，每次挥击触发一次。",
-              "benefit": 1
-            },
-            {
-              "text": "G飞剑造成伤害时，魔法剩余冷却减少1s。",
-              "benefit": 1
-            }
-          ],
+          "effects": [],
           "special_effects": [
             "近战回流｜近战命中使魔法与G飞剑剩余冷却各减少1s，每次挥击触发一次。",
             "飞剑回流｜G飞剑造成伤害时，魔法剩余冷却减少1s。"
@@ -822,11 +806,7 @@
           "description": "原生刻纹呈银白色。",
           "effects": [
             {
-              "text": "魔法冷却时间-20%",
-              "benefit": 1
-            },
-            {
-              "text": "主动施放魔法后，近战攻击速度+25%，持续10s；再次施法刷新，不叠加。",
+              "text": "魔法冷却-20%",
               "benefit": 1
             }
           ],
@@ -843,14 +823,14 @@
           "weapons": [
             "ue_highland_claymore"
           ],
-          "description": "高地双手剑专属。兽颚主印与破甲爪痕相连，赤红裂隙沿剑脊明灭。",
+          "description": "高地双手剑专属。兽颚主印连环破甲爪痕，赤红明灭。",
           "effects": [
             {
-              "text": "攻击韧性伤害+30%",
+              "text": "削韧倍率+30%",
               "benefit": 1
             },
             {
-              "text": "物理防御穿透+20%",
+              "text": "物理穿透+20%",
               "benefit": 1
             }
           ],
@@ -867,29 +847,29 @@
             "ue_tang_dao",
             "ue_xuanchi_zhenyue"
           ],
-          "description": "唐刀与玄螭镇岳限定。卷云主印向刃尖收束，淡金云纹间流转玉青微光。",
+          "description": "唐刀与玄螭镇岳限定。卷云主印收向刃尖，金纹流玉青光。",
           "appearance": "卷云主印 · 淡金云纹 · 玉青流光",
           "effects": [
             {
-              "text": "攻击速度+10%",
+              "text": "攻击速度+5%",
               "benefit": 1
             },
             {
-              "text": "攻击体力消耗-15%",
-              "benefit": 1
-            },
-            {
-              "text": "击杀任何目标后，恢复最大体力值的15%",
-              "benefit": 1
-            },
-            {
-              "text": "攻击韧性伤害-10%",
+              "text": "削韧倍率-10%",
               "benefit": -1
+            },
+            {
+              "text": "体力消耗-8%",
+              "benefit": 1
+            },
+            {
+              "text": "击杀回体力+15%",
+              "benefit": 1
             }
           ],
           "stats": {
-            "attack_speed_mult": 1.1,
-            "stamina_mult": 0.85,
+            "attack_speed_mult": 1.05,
+            "stamina_mult": 0.92,
             "toughness_damage_mult": 0.9,
             "kill_stamina_max_ratio": 0.15
           },
@@ -905,26 +885,26 @@
             "ue_tang_dao",
             "ue_xuanchi_zhenyue"
           ],
-          "description": "唐刀与玄螭镇岳限定。三峰主印与层叠岩脉沿刃身展开，土黄刻纹间浮起琥珀微光。",
+          "description": "唐刀与玄螭镇岳限定。三峰主印压层叠岩脉。",
           "appearance": "三峰山印 · 层岩刻纹 · 土黄微光",
           "effects": [
             {
-              "text": "全部近战攻击伤害+10%（含属性、附加伤害及快速近战）",
+              "text": "削韧倍率+30%",
               "benefit": 1
             },
             {
-              "text": "攻击时所有击退效果+50%（含快速近战、旋风、冲刺斩）",
+              "text": "近战伤害+6%",
               "benefit": 1
             },
             {
-              "text": "攻击韧性伤害+50%",
+              "text": "击退效果+50%",
               "benefit": 1
             }
           ],
           "stats": {
             "all_attack_knockback_mult": 1.5,
-            "toughness_damage_mult": 1.5,
-            "all_attack_damage_mult": 1.1
+            "toughness_damage_mult": 1.3,
+            "all_attack_damage_mult": 1.06
           },
           "tier": "special",
           "special_effects": []
@@ -936,26 +916,10 @@
           "weapons": [
             "ue_xuanchi_zhenyue"
           ],
-          "description": "镇岳专属传说符文。八卦镇印与凌厉篆符交织，折锋金线沿剑脊贯通。",
+          "description": "镇岳专属传说符文。八卦镇印连环篆符，折线贯通。",
           "effects": [
             {
               "text": "暴击率+25%",
-              "benefit": 1
-            },
-            {
-              "text": "攻击暴击触发镇魔阵，持续15秒；重复触发刷新，不叠加",
-              "benefit": 1
-            },
-            {
-              "text": "阵法随玩家移动，半径15米",
-              "benefit": 1
-            },
-            {
-              "text": "阵内怪物受到的全部伤害+25%",
-              "benefit": 1
-            },
-            {
-              "text": "阵内怪物移动速度-50%；离阵即解除",
               "benefit": 1
             }
           ],
@@ -978,7 +942,7 @@
           "weapons": [
             "ue_xuanchi_zhenyue"
           ],
-          "description": "玄螭镇岳专属。金刚经行草鎏入剑脊，随生命状态显现三种光纹。",
+          "description": "玄螭镇岳专属。金刚经行草鎏入剑脊，随血量显三纹。",
           "stats": {
             "jingang_bonus": 0.25,
             "jingang_high_threshold": 0.7,
@@ -986,38 +950,12 @@
             "jingang_leech_seconds": 10,
             "jingang_leech_ratio": 0.1
           },
-          "effects": [
-            {
-              "text": "持握时物理防御、魔法防御+25%",
-              "benefit": 1
-            },
-            {
-              "text": "生命值 ≥70%：物理伤害、魔法伤害+25%",
-              "benefit": 1
-            },
-            {
-              "text": "生命值 ≥30% 且 <70%：攻击速度+25%，技能冷却缩减 25%",
-              "benefit": 1
-            },
-            {
-              "text": "生命值 <30%：物理／魔法防御、物理／魔法伤害、攻击速度、技能冷却缩减均为+50%",
-              "benefit": 1
-            },
-            {
-              "text": "进入低血量获得10秒攻击吸血，实际伤害的10%转化为生命；低血量攻击命中刷新至10秒",
-              "benefit": 1
-            },
-            {
-              "text": "回血离开低血量保留剩余吸血时间；切换武器或卸下符文立即失去全部效果",
-              "benefit": 0
-            }
-          ],
+          "effects": [],
           "special_effects": [
-            "高血量 · 生命≥70%｜物理伤害、魔法伤害+25%。",
-            "中血量 · 30%≤生命<70%｜攻击速度+25%，技能冷却缩减25%。",
-            "低血量 · 生命<30%｜双防、双伤、攻速与冷却缩减均变为50%，替代上述加成，不额外叠加。",
-            "攻击吸血｜进入低血量获得10秒吸血，实际攻击伤害的10%转化为生命；低血量攻击命中刷新至10秒，回血脱离低血量保留剩余时间。",
-            "解除｜切换武器或卸下符文，立即清除全部加成及吸血。"
+            "高血线｜生命≥70%，物伤与魔伤+25%。",
+            "中血线｜30%≤生命<70%，攻速+25%、技能冷却缩减25%。",
+            "低血线｜生命<30%，双防、双伤、攻速与冷却缩减均变为50%，替代上述加成。",
+            "攻击吸血｜低血线获10秒吸血，实伤10%转生命并刷新至10秒；换武器或卸符文即清除。"
           ]
         },
         {
@@ -1027,7 +965,7 @@
           "weapons": [
             "ue_zhanmadao"
           ],
-          "description": "斩马刀专属特殊改造符文。精忠报国四字以秀雅行书鎏入刀身，笔锋顺着长刃微弧延展，暗金字底间游过暖金光。",
+          "description": "斩马刀专属。精忠报国四字以行书鎏入刀身。",
           "stats": {
             "martial_damage_mult": 1.5,
             "martial_range_mult": 1.25
@@ -1038,13 +976,12 @@
               "benefit": 1
             },
             {
-              "text": "武技判定范围+25%",
+              "text": "武技范围+25%",
               "benefit": 1
             }
           ],
           "special_effects": [
-            "武技剑气｜释放武技时，金色剑气沿刀刃轨迹展开并渐隐。",
-            "生效范围｜伤害与范围加成仅作用于武技，普通攻击与普通连段不受影响。"
+            "生效范围｜伤害与范围加成仅作用于武技，普攻与普通连段不受影响。"
           ]
         },
         {
@@ -1054,19 +991,10 @@
           "weapons": [
             "ue_highland_claymore"
           ],
-          "description": "高地骑士的誓剑刻印，以三重誓环约束蓄积的力量，在完成蓄力的刹那释放裁决。",
-          "effects": [
-            {
-              "text": "重击物理伤害+15%",
-              "benefit": 1
-            },
-            {
-              "text": "重击蓄力持续体力消耗-20%",
-              "benefit": 1
-            }
-          ],
+          "description": "高地誓剑刻印，三重誓环约束蓄力。",
+          "effects": [],
           "special_effects": [
-            "裁决时刻｜首次蓄满后的0.35秒内释放重击，本次重击物理伤害额外+35%，韧性伤害+50%；首次有效命中返还本次出手实际消耗体力的25%。每次蓄力只触发一次。"
+            "裁决时刻｜首次蓄满后0.35秒内放重击，该击物伤+35%、韧伤+50%，首命中返还实耗体力25%。"
           ],
           "stats": {
             "oath_heavy_physical_mult": 1.15,
@@ -1081,24 +1009,23 @@
           "weapons": [
             "ue_zhanmadao"
           ],
-          "description": "斩马刀专属传说符文。朱红的赤霄二字纵铭于刀身中段，重击时挥出两道赤色剑气。",
+          "description": "斩马刀专属。赤霄二字纵铭刀身，重击挥出双剑气。",
           "stats": {
-            "attack_speed_mult": 1.15,
-            "physical_damage_mult": 1.1
+            "attack_speed_mult": 1.06,
+            "physical_damage_mult": 1.06
           },
           "effects": [
             {
-              "text": "攻击速度+15%",
+              "text": "攻击速度+6%",
               "benefit": 1
             },
             {
-              "text": "物理伤害+10%",
+              "text": "物理伤害+6%",
               "benefit": 1
             }
           ],
           "special_effects": [
-            "赤霄双斩｜重击改为快速二连斩：先下斩，再从落刀处向右上方挑斩。两刀均造成完整重击伤害，属于武技。出手体力消耗翻倍，蓄力期间每秒体力消耗不变。",
-            "赤霄剑气｜重击双斩时，红色剑气沿刀刃实际挥过的轨迹展开并渐隐。"
+            "赤霄双斩｜重击改为快速二连斩：先下斩再右上挑，两刀各算完整重击伤害且属武技；出手体力翻倍，蓄力期每秒体力不变。"
           ]
         },
         {
@@ -1110,24 +1037,24 @@
           ],
           "stats": {
             "range_mult": 1.2,
-            "physical_damage_mult": 1.1,
+            "physical_damage_mult": 1.08,
             "whirlwind_damage_add": 0.5
           },
-          "description": "斩马刀专属传说符文。青碧的逐风二字纵铭于刀身中段，随旋风斩泛起青色剑气。",
+          "description": "斩马刀专属。逐风二字纵铭刀身，随旋风斩起剑气。",
           "effects": [
             {
-              "text": "攻击距离+20%",
+              "text": "有效射程+20%",
               "benefit": 1
             },
             {
-              "text": "物理伤害+10%",
+              "text": "物理伤害+8%",
               "benefit": 1
             }
           ],
           "special_effects": [
-            "逐风旋斩｜冲刺攻击释放向前匀速推进的次级旋风，只旋转一圈，旋转速度+50%；旋转结束或受阻时停止推进，每个目标仅命中一次。",
-            "次级旋风｜伤害与体力消耗沿用冲刺攻击，满足冲刺攻击释放条件即可施放；无冷却，与主动大旋风冷却独立。",
-            "旋风强化｜主动大旋风伤害倍率+0.5；主动与次级旋风均显现青色剑气。"
+            "逐风旋斩｜冲刺攻击释放向前匀速推进的次级旋风，只旋一圈，旋转速度+50%；旋完或受阻即停，每个目标仅命中一次。",
+            "次级旋风｜伤害与体力沿用冲刺攻击，满足冲刺攻击释放条件即可施放；无冷却，与主动大旋风冷却独立。",
+            "旋风强化｜主动大旋风伤害倍率+0.5。"
           ]
         }
       ]
@@ -1153,16 +1080,16 @@
           "description": "厚实的护翼向两侧展开。",
           "effects": [
             {
+              "text": "攻击速度-5%",
+              "benefit": -1
+            },
+            {
               "text": "格挡减伤+30%",
               "benefit": 1
             },
             {
-              "text": "防御时受击体力消耗-15%",
+              "text": "格挡体力-15%",
               "benefit": 1
-            },
-            {
-              "text": "攻击速度-5%",
-              "benefit": -1
             }
           ],
           "stats": {
@@ -1187,7 +1114,7 @@
           "description": "护翼上挑，内侧呈弧形。",
           "effects": [
             {
-              "text": "弹反判定时间+25%",
+              "text": "弹反窗口+25%",
               "benefit": 1
             }
           ],
@@ -1216,17 +1143,17 @@
           "description": "窄小的护翼微微上扬。",
           "effects": [
             {
-              "text": "攻击速度+5%",
+              "text": "攻击速度+4%",
               "benefit": 1
             },
             {
-              "text": "体力消耗-15%",
+              "text": "体力消耗-6%",
               "benefit": 1
             }
           ],
           "stats": {
-            "attack_speed_mult": 1.05,
-            "stamina_mult": 0.85
+            "attack_speed_mult": 1.04,
+            "stamina_mult": 0.94
           },
           "special_effects": []
         },
@@ -1236,23 +1163,11 @@
           "weapons": [
             "ue_highland_claymore"
           ],
-          "description": "高地双手剑专属。双角护翼向外分叉，根部与握柄牢固衔接。",
+          "description": "高地双手剑专属。双角护翼外分，根部扣住握柄。",
           "effects": [
             {
-              "text": "格挡体力消耗-10%",
+              "text": "格挡体力-10%",
               "benefit": 1
-            },
-            {
-              "text": "成功弹反后4秒内，下一次普通攻击替换为无需蓄力的重击",
-              "benefit": 1
-            },
-            {
-              "text": "该次重击物理伤害+25% · 韧性伤害+40%",
-              "benefit": 1
-            },
-            {
-              "text": "按重击消耗体力，发起即消耗；最多保留一次，弹反刷新时间",
-              "benefit": 0
             }
           ],
           "stats": {
@@ -1272,36 +1187,20 @@
           "weapons": [
             "ue_tang_dao"
           ],
-          "description": "唐刀专属。鎏金龙云浮雕嵌入暗铜底面，层叠边框沿护翼收束。",
-          "appearance": "璇云层叠边框 · 双面龙云浮雕 · 鎏金凸纹与暗铜凹底",
+          "description": "唐刀专属。鎏金龙云浮雕嵌入暗铜底，边框沿护翼收束。",
+          "appearance": "璇云边框 · 龙云浮雕 · 鎏金凸纹",
           "effects": [
             {
-              "text": "攻击体力消耗-10%",
+              "text": "格挡体力-20%",
               "benefit": 1
             },
             {
-              "text": "格挡体力消耗-20%",
+              "text": "体力消耗-8%",
               "benefit": 1
-            },
-            {
-              "text": "所受伤害-25%，在原有减伤结算后独立乘以0.75",
-              "benefit": 1
-            },
-            {
-              "text": "龙威反震：成功弹反获得龙威，持续6秒，触发冷却6秒",
-              "benefit": 1
-            },
-            {
-              "text": "龙威强化首次刀刃命中：伤害+50%，额外造成200基础韧性伤害；削韧受抗性、虎啸与削韧增益修正",
-              "benefit": 1
-            },
-            {
-              "text": "最多保留一次，首次命中一个敌人后消耗；挥空不消耗，超时或切换武器、护手时清除。快速近战、裂斩波与持续伤害不触发",
-              "benefit": 0
             }
           ],
           "stats": {
-            "stamina_mult": 0.9,
+            "stamina_mult": 0.92,
             "block_stamina_mult": 0.8,
             "damage_taken_mult": 0.75,
             "dragon_seconds": 6,
@@ -1310,8 +1209,8 @@
             "dragon_toughness_base": 200
           },
           "special_effects": [
-            "玄龙｜成功弹反后获得6秒龙威，触发冷却6秒。下一次刀刃命中伤害+50%，额外造成200基础韧性伤害。",
-            "消耗规则｜最多保留一次，首次命中即消耗，挥空不消耗。快速近战、裂空斩和持续伤害不触发；超时、换武器或卸下护手时清除。"
+            "玄龙｜成功弹反获6秒龙威（触发冷却6秒）；下次刀刃命中伤害+50%，额外造成200基础韧性伤害。",
+            "消耗规则｜最多留一次，首次命中即消耗，挥空不消耗；快速近战、裂空斩与持续伤害不触发，超时或换件清除。"
           ]
         },
         {
@@ -1320,28 +1219,16 @@
           "weapons": [
             "ue_tang_dao"
           ],
-          "description": "唐刀专属。层叠凤羽围住红石嵌饰，卷云镂空穿过双侧护翼。",
-          "appearance": "层叠凤羽护缘 · 双面凤纹浮雕 · 卷云镂空与红石嵌饰",
+          "description": "唐刀专属。双侧凤羽护翼围合红石嵌饰。",
+          "appearance": "层叠凤羽 · 卷云镂空 · 红石嵌饰",
           "effects": [
             {
-              "text": "闪避体力消耗-20%",
+              "text": "奔跑体力-25%",
               "benefit": 1
             },
             {
-              "text": "奔跑体力消耗-25%",
+              "text": "闪避体力-20%",
               "benefit": 1
-            },
-            {
-              "text": "凤舞回生：完美闪避触发6秒凤舞，攻击速度+50%，触发冷却10秒；空闪避不触发",
-              "benefit": 1
-            },
-            {
-              "text": "凤舞期间前3次刀刃攻击命中，每次恢复最大生命的2%，每轮最多恢复6%",
-              "benefit": 1
-            },
-            {
-              "text": "每次攻击最多回血一次，多目标旋风只计一次；快速近战、裂斩波与持续伤害不触发。切换武器或护手清除凤舞，冷却不重置",
-              "benefit": 0
             }
           ],
           "stats": {
@@ -1354,8 +1241,8 @@
             "phoenix_heal_hits": 3
           },
           "special_effects": [
-            "凤舞｜闪避中实际躲过敌方攻击后，获得6秒凤舞，攻击速度+50%，触发冷却10秒；空闪避不触发。",
-            "回复规则｜凤舞期间前3次刀刃攻击命中，各恢复最大生命的2%；每次出手最多回复一次。快速近战、裂空斩与持续伤害不触发；切换武器或卸下护手清除凤舞，冷却不重置。"
+            "凤舞｜闪避实际躲过攻击获6秒凤舞，攻击速度+50%，触发冷却10秒；空闪不触发。",
+            "回复规则｜凤舞期前3次刀刃命中各回最大生命2%（每次出手限1次）；快近/裂空斩/持续伤不触发；换武器或卸件清凤舞，冷却不重置。"
           ]
         },
         {
@@ -1366,18 +1253,10 @@
             "ue_xuanchi_zhenyue"
           ],
           "description": "玄螭镇岳专属。双螭环抱青玉，宽展铜翼间贯通卷云纹孔。",
-          "appearance": "宽展铜翼 · 贯通云孔 · 原厂青玉与刀根接座",
+          "appearance": "宽展铜翼 · 贯通云孔 · 青玉接座",
           "effects": [
             {
-              "text": "常驻效果｜格挡受击体力消耗-20%。",
-              "benefit": 1
-            },
-            {
-              "text": "触发条件｜格挡+1层，完美弹反+2层，上限3层、持续8秒。至少1层且冷却就绪时，主动上挑消耗全部蓄势，免准备释放强化升龙，冷却8秒。",
-              "benefit": 1
-            },
-            {
-              "text": "伤害与削韧｜金龙造成100%重击魔法伤害，每目标一次；本次上挑每层额外削韧+20%，最高+60%。释放时无需命中，将阵心半径10米内的普通或已破韧怪物向阵心拉近最多5米。",
+              "text": "格挡体力-20%",
               "benefit": 1
             }
           ],
@@ -1392,15 +1271,16 @@
             "panchi_magic_damage_scale": 1.0
           },
           "special_effects": [
-            "触发条件｜格挡+1层，完美弹反+2层，上限3层、持续8秒。至少1层且冷却就绪时，主动上挑消耗全部蓄势，免准备释放强化升龙，冷却8秒。",
-            "伤害与削韧｜金龙造成100%重击魔法伤害，每目标一次；本次上挑每层额外削韧+20%，最高+60%。释放时无需命中，将阵心半径10米内的普通或已破韧怪物向阵心拉近最多5米。"
+            "蓄势｜格挡+1层，完美弹反+2层，上限3层、持续8秒。",
+            "升龙｜至少1层且冷却就绪时主动上挑，消耗全部蓄势，免准备释放强化升龙，冷却8秒。",
+            "金龙｜100%重击魔伤（每目标1次），每层削韧+20%（最高+60%）；无需命中，10米内普通或已破韧目标向阵心拉近5米。"
           ]
         },
         {
           "id": "twin_star_guard",
           "name": "双曜星环",
           "tier": "legendary",
-          "description": "符文长剑专属护手。冷银镶边包覆深色锻钢，双翼星晶与中央晶核以细密光路相连。",
+          "description": "符文长剑专属。冷银镶边包深色锻钢，星晶汇入晶核。",
           "weapons": [
             "ue_rune_sword"
           ],
@@ -1427,13 +1307,8 @@
           "weapons": [
             "ue_rune_sword"
           ],
-          "description": "符文长剑专属。冷银护翼承托修长星晶，细金星轨汇入中央晶核。",
-          "effects": [
-            {
-              "text": "G键飞剑冷却时间+25%",
-              "benefit": -1
-            }
-          ],
+          "description": "符文长剑专属。冷银护翼托星晶，金轨汇入晶核。",
+          "effects": [],
           "stats": {
             "rune_blade_count_override": 1,
             "rune_blade_damage_multiplier": 8,
@@ -1451,25 +1326,25 @@
           "weapons": [
             "ue_highland_claymore"
           ],
-          "description": "高地双手剑专属。银钢双翼沿羽脊上扬，翼根的浅金结纹与风誓轻量配重锤相呼应。",
+          "description": "高地双手剑专属。银钢双翼上扬，翼根金结呼应配重。",
           "effects": [
             {
-              "text": "奔跑体力消耗-10%",
+              "text": "体力消耗-12%",
               "benefit": 1
             },
             {
-              "text": "攻击体力消耗-20%",
+              "text": "奔跑体力-10%",
               "benefit": 1
             }
           ],
           "stats": {
             "sprint_stamina_mult": 0.9,
-            "stamina_mult": 0.8
+            "stamina_mult": 0.88
           },
           "special_effects": [
-            "迅捷｜用此剑或其武技击杀敌人，返还本次攻击实际消耗的体力，含重击蓄力。每招返还一次。击杀后移动速度+25%，持续3秒，再次击杀刷新时间。"
+            "迅捷｜用此剑或其武技击杀返还本次实耗体力（含重击蓄力），每招一次；击杀后移速+25%，持续3秒可刷新。"
           ],
-          "appearance": "上扬银翼、香槟金嵌线与冰蓝菱形宝石"
+          "appearance": "上扬银翼 · 香槟金嵌线 · 冰蓝菱晶"
         },
         {
           "id": "raven_quill_guard",
@@ -1478,18 +1353,18 @@
           "weapons": [
             "ue_forged_steel_greatsword"
           ],
-          "description": "三层蓝黑钢羽从中央羽脊向两侧舒展，锤纹之间露出细窄的银边。",
+          "description": "三层蓝黑钢羽自羽脊向两侧舒展，露出银边。",
           "stats": {
-            "melee_critical_chance_add": 10,
+            "melee_critical_chance_add": 6,
             "sprint_stamina_mult": 0.9
           },
           "effects": [
             {
-              "text": "暴击率+10%",
+              "text": "奔跑体力-10%",
               "benefit": 1
             },
             {
-              "text": "奔跑体力消耗-10%",
+              "text": "暴击率+6%",
               "benefit": 1
             }
           ],
@@ -1512,11 +1387,7 @@
           },
           "effects": [
             {
-              "text": "防御力+10%",
-              "benefit": 1
-            },
-            {
-              "text": "格挡体力消耗-25%",
+              "text": "格挡体力-25%",
               "benefit": 1
             }
           ],
@@ -1539,16 +1410,16 @@
           "description": "防滑织带层层缠绕握柄。",
           "effects": [
             {
-              "text": "体力消耗-15%",
+              "text": "攻击速度+5%",
               "benefit": 1
             },
             {
-              "text": "攻击速度+5%",
+              "text": "体力消耗-10%",
               "benefit": 1
             }
           ],
           "stats": {
-            "stamina_mult": 0.85,
+            "stamina_mult": 0.9,
             "attack_speed_mult": 1.05
           },
           "special_effects": []
@@ -1559,16 +1430,24 @@
           "description": "握柄纤细，中段收窄。",
           "effects": [
             {
-              "text": "攻击速度+15%",
+              "text": "攻击速度+8%",
               "benefit": 1
             },
             {
               "text": "格挡减伤-10%",
               "benefit": -1
+            },
+            {
+              "text": "二段连段伤害+10%",
+              "benefit": 1
+            },
+            {
+              "text": "三段连段伤害+15%",
+              "benefit": 1
             }
           ],
           "stats": {
-            "attack_speed_mult": 1.15,
+            "attack_speed_mult": 1.08,
             "combo_second_damage_mult": 1.1,
             "combo_third_damage_mult": 1.15,
             "block_reduction_mult": 0.9
@@ -1581,21 +1460,25 @@
           "description": "加长的握柄拉开了双手间距。",
           "effects": [
             {
-              "text": "攻击距离+10%",
-              "benefit": 1
-            },
-            {
-              "text": "基础物理伤害+5%",
+              "text": "有效射程+10%",
               "benefit": 1
             },
             {
               "text": "体力消耗+10%",
               "benefit": -1
+            },
+            {
+              "text": "基础物理伤害+4%",
+              "benefit": 1
+            },
+            {
+              "text": "基础伤害+4%",
+              "benefit": 1
             }
           ],
           "stats": {
             "range_mult": 1.1,
-            "damage_mult": 1.05,
+            "damage_mult": 1.04,
             "stamina_mult": 1.1
           },
           "special_effects": []
@@ -1614,16 +1497,16 @@
           "description": "贴平钢脊 · 三段人字纹皮革",
           "effects": [
             {
+              "text": "攻击速度-8%",
+              "benefit": -1
+            },
+            {
               "text": "重击伤害+20%",
               "benefit": 1
             },
             {
-              "text": "重击韧性伤害+30%",
+              "text": "重击削韧+30%",
               "benefit": 1
-            },
-            {
-              "text": "攻击速度-8%",
-              "benefit": -1
             }
           ],
           "stats": {
@@ -1647,11 +1530,11 @@
           "description": "锁纹织带交错缠柄。",
           "effects": [
             {
-              "text": "格挡受击体力消耗-25%",
+              "text": "格挡减伤+10%",
               "benefit": 1
             },
             {
-              "text": "格挡减伤+10%",
+              "text": "格挡体力-25%",
               "benefit": 1
             }
           ],
@@ -1668,37 +1551,37 @@
           "weapons": [
             "ue_zhanmadao"
           ],
-          "description": "大幅加长的握柄，上段为钢杆，下段缠带，两手分握，柄尾承接所选配重。",
+          "description": "大幅加长握柄，上钢杆下缠带，双手分握。",
           "effects": [
             {
-              "text": "攻击距离+50%（含快速近战距离和重击震波半径）",
+              "text": "有效射程+50%",
               "benefit": 1
             },
             {
-              "text": "物理伤害+10%",
-              "benefit": 1
+              "text": "攻击速度-25%",
+              "benefit": -1
             },
             {
               "text": "体力消耗+25%",
               "benefit": -1
             },
             {
-              "text": "攻击速度-25%（快速近战除外）",
-              "benefit": -1
+              "text": "物理伤害+6%",
+              "benefit": 1
             }
           ],
           "stats": {
             "range_mult": 1.5,
             "quick_combat_range_mult": 1.5,
-            "physical_damage_mult": 1.1,
+            "physical_damage_mult": 1.06,
             "stamina_mult": 1.25,
             "attack_speed_mult": 0.75
           },
           "special_effects": [
-            "锤式分握｜持握、移动、连击、蓄力重击、冲刺攻击、格挡及武技均使用双手锤动作。",
-            "武技适配｜可施放已学会的跃击与连斩，连斩以双手锤握姿连续挥击四次。",
-            "刀身联动｜腾云第三段改为双手锤上挑，破锋第三段沿用双手锤劈砍。",
-            "符文联动｜赤霄满蓄重击以普攻首段斜劈起手，再接上挑；逐风冲刺攻击向前旋风横扫一周。"
+            "锤式分握｜持握、移动、连击、蓄力重击、冲刺攻击、格挡与武技均用双手锤动作。",
+            "武技适配｜可施放已学会的跃击与连斩，连斩以双手锤握姿连挥4次。",
+            "刀身联动｜腾云第三段改双手锤上挑，破锋第三段沿用双手锤劈砍。",
+            "符文联动｜赤霄满蓄重击以普攻首段斜劈起手再接上挑；逐风冲刺攻击向前旋风横扫一周。"
           ]
         }
       ]
@@ -1715,20 +1598,16 @@
           "description": "硬钢剑首棱面宽阔。",
           "effects": [
             {
-              "text": "重击伤害倍率 +0.25",
-              "benefit": 1
-            },
-            {
-              "text": "全部攻击击退距离+10%",
-              "benefit": 1
-            },
-            {
               "text": "攻击速度-10%",
               "benefit": -1
             },
             {
               "text": "体力消耗+10%",
               "benefit": -1
+            },
+            {
+              "text": "击退效果+10%",
+              "benefit": 1
             }
           ],
           "stats": {
@@ -1745,11 +1624,11 @@
           "description": "钢制剑首刻有苍蓝符文。",
           "effects": [
             {
-              "text": "魔法技能冷却时间-15%",
+              "text": "魔法冷却-15%",
               "benefit": 1
             },
             {
-              "text": "魔法值消耗-15%",
+              "text": "魔耗-15%",
               "benefit": 1
             }
           ],
@@ -1773,7 +1652,7 @@
               "benefit": 1
             },
             {
-              "text": "魔法值消耗+15%",
+              "text": "魔耗+15%",
               "benefit": -1
             }
           ],
@@ -1789,11 +1668,11 @@
           "description": "陨铁锤首厚重，端面宽平。",
           "effects": [
             {
-              "text": "快速近战伤害倍率 +0.25",
+              "text": "快速近战倍率+25%",
               "benefit": 1
             },
             {
-              "text": "快速近战击退距离+50%",
+              "text": "快近击退+50%",
               "benefit": 1
             }
           ],
@@ -1812,22 +1691,18 @@
           "weapons": [
             "ue_highland_claymore"
           ],
-          "description": "高地双手剑专属。银钢尖刺与编结纹包覆球体，两侧嵌有蓝宝石。",
+          "description": "高地双手剑专属。银钢尖刺包球体，两侧嵌蓝宝石。",
           "effects": [
             {
-              "text": "快速近战伤害倍率 +0.5",
+              "text": "快速近战倍率+50%",
               "benefit": 1
             },
             {
-              "text": "快速近战韧性伤害+50%",
+              "text": "快近削韧+50%",
               "benefit": 1
             },
             {
-              "text": "快速近战击退距离+50%",
-              "benefit": 1
-            },
-            {
-              "text": "快速近战命中有25%概率施加1层流血",
+              "text": "快近击退+50%",
               "benefit": 1
             }
           ],
@@ -1864,16 +1739,12 @@
           "description": "流线形金属配重，两侧镂空。",
           "effects": [
             {
-              "text": "攻击速度+15%",
+              "text": "攻击速度+8%",
               "benefit": 1
-            },
-            {
-              "text": "蓄力重击伤害倍率 −0.25",
-              "benefit": -1
             }
           ],
           "stats": {
-            "attack_speed_mult": 1.15,
+            "attack_speed_mult": 1.08,
             "heavy_damage_add": -0.25
           },
           "special_effects": []
@@ -1884,17 +1755,8 @@
           "weapons": [
             "ue_tang_dao"
           ],
-          "description": "唐刀专属。八面锥形柄尾配鎏金甲框，龙云浮雕与锻钢水波纹交错。",
-          "effects": [
-            {
-              "text": "快速近战命中敌人后施加物理易伤，持续15秒；重复命中刷新，不叠加",
-              "benefit": 1
-            },
-            {
-              "text": "物理易伤：目标受到的物理伤害+20%",
-              "benefit": 1
-            }
-          ],
+          "description": "唐刀专属。八面锥柄尾配鎏金甲框，龙云浮雕交错。",
+          "effects": [],
           "stats": {
             "quick_combat_physical_vulnerability_bonus": 0.2,
             "quick_combat_physical_vulnerability_seconds": 15
@@ -1909,23 +1771,14 @@
           "weapons": [
             "ue_tang_dao"
           ],
-          "description": "唐刀专属。虎首环抱穹顶红石，鬃纹向后收束，云环连接柄尾。",
-          "effects": [
-            {
-              "text": "快速近战命中敌人后施加虎啸，持续6秒；重复命中刷新，不叠加",
-              "benefit": 1
-            },
-            {
-              "text": "虎啸：冲击、利器、钝器的韧性抵抗归零，受到的韧性伤害+25%",
-              "benefit": 1
-            }
-          ],
+          "description": "唐刀专属。虎首环抱穹顶红石，云环连接柄尾。",
+          "effects": [],
           "stats": {
             "quick_combat_tiger_roar_toughness_bonus": 0.25,
             "quick_combat_tiger_roar_seconds": 6
           },
           "special_effects": [
-            "虎啸｜快速近战命中后，目标受到的韧性伤害+25%，冲击、利器、钝器的韧性抵抗归零，持续6秒；重复命中刷新，不叠加。"
+            "虎啸｜快速近战命中后目标韧伤+25%、冲击/利器/钝器韧性抵抗归零，持续6秒；重复命中刷新不叠加。"
           ]
         },
         {
@@ -1934,14 +1787,14 @@
           "weapons": [
             "ue_highland_claymore"
           ],
-          "description": "高地双手剑专属。镂空盾形银钢剑首饰以编结金边与浅蓝风星。",
+          "description": "高地双手剑专属。镂空盾形银钢剑首，编结金边。",
           "effects": [
             {
-              "text": "奔跑体力消耗-15%",
+              "text": "蓄力速度+20%",
               "benefit": 1
             },
             {
-              "text": "重击蓄力速度+20%",
+              "text": "奔跑体力-15%",
               "benefit": 1
             }
           ],
@@ -1958,27 +1811,26 @@
           "weapons": [
             "ue_forged_steel_greatsword"
           ],
-          "description": "深钢环首嵌在柄尾套筒下，七节铁链交错套接，随挥剑与收势回荡。",
+          "description": "深钢环首嵌于柄尾，七节铁链交错垂落。",
           "stats": {
-            "attack_speed_mult": 1.1,
-            "stamina_mult": 0.9
+            "attack_speed_mult": 1.05,
+            "stamina_mult": 0.95
           },
           "effects": [
             {
-              "text": "攻击速度+10%",
+              "text": "攻击速度+5%",
               "benefit": 1
             },
             {
-              "text": "攻击体力消耗−10%",
+              "text": "体力消耗-5%",
               "benefit": 1
             }
           ],
           "special_effects": [
-            "重击替换为横扫。点按左键普通攻击，长按蓄满后松开左键发动横扫。",
-            "普通重击｜沿剑刃挥过的轨迹命中身前目标，基础最远3.6米。",
-            "环链横扫｜从右向左扫过身前180°扇形，基础半径3.6米。两种重击的距离均受攻击范围加成影响。",
-            "回摆｜3秒内用两段普通攻击命中敌人，获得一次回摆。每段普通攻击命中多个目标只计一次。",
-            "蓄势横扫｜回摆就绪后的3秒内开始重击蓄力，蓄力时间缩短50%，本次重击体力消耗增加15%。开始蓄力时消耗回摆。"
+            "重击替换｜点按左键普攻，长按蓄满松开发动横扫。",
+            "普通重击｜沿刃轨命中身前目标，最远3.6米。",
+            "环链横扫｜自右向左扫身前180°扇形，半径3.6米；两种重击距离均受攻击范围加成。",
+            "回摆｜3秒内两段普攻命中获一次回摆；3秒内起手蓄力即消耗，蓄力-50%、体力+15%。"
           ]
         },
         {

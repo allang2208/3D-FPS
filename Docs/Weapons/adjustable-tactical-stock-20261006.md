@@ -99,7 +99,7 @@ V1 的源脚本、可编辑母版、导入记录及 UE 资产备份保存在 `So
 - 图标：`render_icon_source.py` 制作实际模型图标源，结合已保存提示词与框架参考生成成品；运行 `run_asset_stage.ps1 -ScriptName import_icon.py` 导入现有成品。
 - 原生构建：`build_native.ps1` 依次构建 Editor 与 Game，不主动关闭或打开编辑器。
 - 活动目录：构建与适配资产保存后执行 `install_catalog.py`，仅修改九个宿主的目标选项；安装前目录备份位于 `Integration/Before/gunsmith.json`。
-- 当前 V3 材质与网格更新：依次后台执行 `author_model.py`、`fit_models.py`，再运行 `run_asset_stage.ps1 -ScriptName import_refinement.py`，一次保存母版表面和九套运行网格；不必重新安装数值目录。
+- 当前 V5 材质、网格与图标更新：依次后台执行 `author_model.py`、`fit_models.py`、`render_icon_source.py`（合成灰阶方框图标并落盘 `Content/ColdSteelData/AttachmentIcons20260913/FramedFirearms/stock_legendary_adjustable_tactical_stock.png`），最后运行 `run_asset_stage.ps1 -ScriptName import_refinement.py`，单批次保存全部 28 份 UE 资产（母版表面/网格、九套运行网格与共用图标）；不必重新安装数值目录。
 
 模型源、导出、材质和资产身份记录在 `SourceAssets/LegendaryStock20261006/authoring.json`；逐枪适配记录在 `Integration/fitted-models.json`。既有枪械网格和其他后托资产保持原样，新后托使用独立资产路径。
 
@@ -112,3 +112,42 @@ V1 的源脚本、可编辑母版、导入记录及 UE 资产备份保存在 `So
 备份、源接口测量和本次保存回执位于 `SourceAssets/LegendaryStock20261006/HK416Fit20261008/`；`import-receipt.json` 记录实际保存结果。未运行游戏、测试或验收渲染，微调后的游戏观感交由用户测试。
 
 同日按用户要求对 HK416 非原厂改造件统一表面，本后托的石墨涂层、钢件、聚合物和橡胶接入 HK416 私有材质，香槟金与红色饰片保留。共用母版和其他枪的后托材质不改；标准导入器与本次接口微调导入器均恢复当前 HK416 绑定。制作和保存记录见 [HK416 改造件表面优化](hk416-accessory-finish-20261008.md)。
+
+## V4：按原设计图重构三维体块与造型精修（2026-12-02）
+
+用户反馈 V3 造型仍需改善并确认按原设定图 `Design/concept-02.png` 做忠实精修升级（方案 A）。本轮针对 V3 对比原图的 5 处主要差距完整重制母版网格与表面配方：
+
+1. **收浅尾部肩垫弧度**：将 V3 过深的 17.5 mm C 形内弯改为克制的 `4.4 mm` 解剖学微凹弧（峰值位于肩窝中上段），后端托架、香槟金领圈、暗槽背板与厚实橡胶肩垫共用原生曲面脊线；补全上下圆顶封口并雕刻 17 道横向防滑肋条，消除尖角与顶面压痕。
+2. **主体三维体块与双层阶梯镂空**：取消 V3 扁平直挤出板感，主托架按前后宽窄变化与多面倒角雕塑成型，三角镂空改为外圈 45° 大倒角凹槽 + 内圈圆角通孔的双层阶梯结构，并补齐中下腹斜向分模接缝与加厚下斜梁。
+3. **前端一体化阶梯接座**：重塑三层阶梯收口与斜切暗灰过渡领圈，移除 V3 侧面外凸旋钮与底部突兀齿块，同时完整保留 `fit_models.py` 前端接口契约（`d=0.4..18.5 mm`、`y=±12.7 mm`、`z=-15.2..9.5 mm`），九枪适配无缝衔接。
+4. **水平顶面贴腮与隐形托架**：压平并拉直贴腮垫顶面使其与肩垫顶部齐平，增加下缘车缝压槽与贴合型内嵌衬托，贴紧下方香槟金折线无外露灰框。
+5. **连续三维香槟金包边与真内凹暗红铭片**：香槟金升级为跨越前端顶桥（带顶槽）、沿侧腹弯折加粗并在尾部无缝汇入包顶包底的弧形 Y 型领圈；尾部 Y 型领圈直接切削出 1.4 mm 真凹槽，嵌装暗灰衬底与深酒红三角铭片。PBR 材质同步收深石墨灰/橡胶/暗红明度并微调香槟金金属度对比。
+
+V4 母版整体减至 80,326 个三角形（V3 为 98,454；分件 Body 2,955、Mount 1,775、CheekRest 31,500、ButtPad 41,236、Controls 2,860）。通过 `fit_models.py` 重建全部 9 把枪（`M4/AKM/QBZ191/M16/A762/SVD/PKM/LMG201/HK416`，保留 HK416 2026-10-08 原装缓冲管轴心校准与私有材质绑定），并按新版模型正交灰阶图更新共用金属方框图标。无 C++ 代码或属性数值变更，无需编译。
+
+V3 完整源文件、脚本、旧图标及 28 份旧 UE 资产备份于 `SourceAssets/LegendaryStock20261006/RefinementV4/Before/`；一次性离线四视角检查图已归档至 `trash/SessionCleanup20261203/`，UE 后台资产保存回执与图标导入回执分别位于 `RefinementV4/asset-install-receipt.json` 与 `RefinementV4/icon-import-receipt.json`。未启动交互式 UE 编辑器、PIE 或实机测试（`runtime_tested=false`），游戏内实装观感交由用户验收。
+
+## V5：全新写实特种紧凑骨架快调型重设（2026-12-02）
+
+用户确认原设计图 `concept-02.png` 本身造型偏平滑科幻、缺乏真实机械可调结构感，重新生成三款写实战术/精密机械候选方案后，用户拍板采用 **方案 B · 特种紧凑骨架快调型**（正稿归档于 `Design/concept-v5-B.jpg`，未入选候选已迁入 `trash/SessionCleanup20261203/`），要求尽可能 100% 还原结构细节与材质处理。
+
+本轮在 Blender 5.1 中从零高精度重建整套母版与程序 PBR 表面（完整保留 6 个既有材质槽名及 `fit_models.py` 前端接口契约，无 C++/数值变更）：
+
+1. **前端快拆接座与螺纹螺母（`Mount`）**：八角倒角哑黑快锁接座、侧置 S 型快拆拨杆、亮钢下铰链销、6 道横纹深酒红阳极氧化保险锁片、4 槽扳手口城堡螺母与 5 圈 V 型缓冲管细螺纹；内嵌封闭接座基准芯无缝承接全部九把枪的过渡颈。
+2. **丝绒阳极氧化缓冲管与外露钢齿窗（`Body`）**：`27.4 mm` 圆柱主轴、双侧浅铣平面与深药丸形调节视窗，窗内嵌装 6 齿拉丝精钢棘齿条；后端平滑过渡至带椭圆形防滑纹滑锁开关、顶部微槽与亮钢横销的斜切后壳。
+3. **5 轴 CNC 熏铜钛合金镂空下骨架与快调拨柄（`Body` / `Controls`）**：按原稿逐点还原全套 CNC 阶梯倒角轻量化结构——前三角镂空、大型主弧形镂空、下斜梁双药丸长孔、后立柱竖向药丸孔、后上带暗衬套减重环、嵌入式不锈钢 QD 枪背带座、下缘副手托钩、3 颗沉头六角螺栓，以及主窗内带 6 道指腹防滑齿的铰接快调拨柄。
+4. **一体成型颗粒聚合物贴腮垫（`CheekRest`）**：宽顶平滑拱面无缝包覆缓冲管双侧，切削贯通竖向高度调节槽（内见导轨条）、两侧双沉头内六角锁紧螺栓与正下方微雕深酒红竖向刻度线。
+5. **人体工学横纹橡胶肩垫（`ButtPad`）**：暗灰阳极氧化铝合金背板 + 暗缝垫圈 + 厚实圆顶封口橡胶肩垫，带 `3.0 mm` 柔和解剖学肩窝微凹弧与 18 道横向防滑肋条。
+6. **材质处理**：`Coating` 改为极细丝绒喷砂微法线消除橘皮感；`Rubber` 采用 `0.52 mm` 战术颗粒模压纹理；`Metal` 强化横向拉丝法线与粗糙度变化，呈现深熏铜钛青铜（`Stock_Champagne`）与亮拉丝精钢（`Stock_Steel`）的高对比军工质感；HK416 私有表面绑定由 `import_fitted.py` 自动恢复。
+
+V5 母版整体为 122,074 个三角形（分件 `Body 28,552 / Mount 11,698 / CheekRest 36,712 / ButtPad 40,468 / Controls 4,644`），九枪适配网格 `124,202–127,408` 面（保留 HK416 原装缓冲管轴心校准），同步更新 1254×1254 RGBA 灰阶金属方框图标。全部 28 份 UE5 资产单批次无错保存，V4 全套源文件与 28 份旧 UE 资产备份于 `SourceAssets/LegendaryStock20261006/RefinementV5/Before/`，一次性离线 5 视角微距核形图已归档至 `trash/SessionCleanup20261203/`，保存回执见 `RefinementV5/asset-install-receipt.json` 与 `RefinementV5/icon-import-receipt.json`。未启动游戏测试或实机验收（`runtime_tested=false`）。
+
+### V5 实装尺寸等比放大（`1.20×`，2026-12-02）
+
+用户实机反馈 V5 后托模型偏小。对照实盘测量发现 V5 原版（`27.00 × 4.30 × 11.69 cm`）较 V3 原版（`27.98 × 4.79 × 13.09 cm`）、`qr_performance`（高 `13.96 cm`）、`core_stock`（高 `14.72 cm`）及 HK416 原厂后托（高 `~14.2 cm`）明显偏矮且缓冲管偏细。
+
+本轮在 `author_model.py` 中以接座基准芯轴心 `(0, 0, -3.0 mm)` 为中心对 V5 母版执行 **`1.20×` 均匀等比放大**（保持 `Mount=(0,0,0)` 与全部圆孔/螺栓/棘齿比例零畸变，并同步放大曲面 UV 保持物理纹理颗粒尺寸），并在 `fit_models.py` 中将过渡颈截面按 `1.20×` 对齐至 `30.0 × 28.8 mm`、收紧过渡颈 `10 mm → 7 mm`，九把枪前端机匣接触面零偏移。通过新增轻量纯网格导入器 `Tools/Weapons/LegendaryStock20261006/import_meshes_only.py` 单批重导并保存全部 6 份母版网格与 9 份适配网格（保留既有 6 材质/6 贴图/图标及 HK416 私有材质绑定，无 C++ 或数值改动）：UE5 实盘包围盒验证母版 `32.40 × 5.16 × 14.03 cm`，九枪实装 `5.16 × 34.60–35.10 × 14.03 cm`。放大前清单备份于 `RefinementV5/Scale120_Before/`，最新保存与实盘包围盒回执更新于 `import-receipt.json`、`Integration/fitted-import-receipt.json` 与 `RefinementV5/asset-install-receipt.json`（`runtime_tested=false`）。
+
+### V5 四级静态网格 LOD 优化（2026-12-03）
+
+针对 V5 12 万面单 LOD 在 1P 渲染与高倍镜 PiP/3P 远处造成多余几何开销的问题，新增无头脚本 `Tools/Weapons/LegendaryStock20261006/add_stock_lods.py`，为 `SM_TacticalStock_Assembly` 及全部 9 套枪械适配后托统一生成 **4 级 LOD**（`100% / 35% / 12% / 4%`，约 `120k–123k → 4.8k–4.9k` 面，1P 近距零画质损失，中远距几何面数下降 65%–96%）。改前 10 份单 LOD `.uasset` 备份于 `F:/FPSGAMEData/ArtProduction/LegendaryStock20261006/BeforeLODs_20261203/`，更新回执位于 `SourceAssets/LegendaryStock20261006/RefinementV5/lod-update-receipt.json`。

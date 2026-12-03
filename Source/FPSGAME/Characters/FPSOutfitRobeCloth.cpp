@@ -54,7 +54,7 @@ void UpdateAtDistance(USkeletalMeshComponent* Garment,float DeltaSeconds,float D
     if(!Simulate&&Garment->ClothBlendWeight<=0.f)
     {
         if(!Garment->IsClothingSimulationSuspended())Garment->SuspendClothingSimulation();
-        Garment->SetForcedLOD(0);
+        if(Garment->GetForcedLOD()==1)Garment->SetForcedLOD(0);
     }
     // Keep the cloth-compatible LOD until fade-out is finished. Invisible
     // owner/world duplicates do not run a second cloth solve or pose copy.

@@ -105,7 +105,7 @@
           -0.02180346054956317,
           86.69518232345581
         ],
-        "appearance": "延展剑身，双刃在更远处收成细长剑尖",
+        "appearance": "延展剑身 · 细长剑尖",
         "visual_tip_cm": [
           0.015127680671866983,
           -0.02180346054956317,
@@ -141,7 +141,7 @@
           -0.02180346054956317,
           86.69518232345581
         ],
-        "appearance": "剑肩加宽，中央剑脊加厚",
+        "appearance": "加宽剑肩 · 加厚剑脊",
         "visual_tip_cm": [
           0.01785066319280304,
           -0.032705190824344754,
@@ -177,7 +177,7 @@
           -0.02180346054956317,
           86.69518232345581
         ],
-        "appearance": "收窄刃面，保留双刃与中脊",
+        "appearance": "收窄刃面 · 双刃中脊",
         "visual_tip_cm": [
           0.012102144537493587,
           -0.017006699228659272,
@@ -224,7 +224,7 @@
           14.487,
           58.929
         ],
-        "appearance": "沿原厂锻钢剑脊开出一道圆端细长透孔，剑肩和剑尖保留完整钢面。"
+        "appearance": "圆端透孔 · 完整钢面"
       },
       "executioner_blade": {
         "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/ExecutionerBlade/SM_ForgedSteelGreatsword_ExecutionerBlade.SM_ForgedSteelGreatsword_ExecutionerBlade",
@@ -255,7 +255,7 @@
           16.86,
           71.893
         ],
-        "appearance": "宽刃根贴合护手，两侧自下而上渐窄，中央长槽在尖锋下方收圆。",
+        "appearance": "宽刃根 · 渐窄长槽 · 尖锋",
         "visual_tip_cm": [
           0.00316,
           -0.00128,
@@ -290,7 +290,7 @@
           0.0
         ],
         "interface": "forged_steel_greatsword_hilt_v1",
-        "appearance": "加宽加厚两翼，保留原厂剑座及柄口",
+        "appearance": "加宽加厚护翼 · 原厂剑座",
         "mesh_by_blade": {
           "executioner_blade": "/Game/Weapons/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/SM_ForgedSteelGreatsword_Guard_bastion_guard_ExecutionerSeat.SM_ForgedSteelGreatsword_Guard_bastion_guard_ExecutionerSeat"
         },
@@ -309,7 +309,7 @@
           0.0
         ],
         "interface": "forged_steel_greatsword_hilt_v1",
-        "appearance": "上挑护翼，保留原厂剑座及柄口",
+        "appearance": "上挑护翼 · 原厂剑座",
         "mesh_by_blade": {
           "executioner_blade": "/Game/Weapons/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/SM_ForgedSteelGreatsword_Guard_riposte_guard_ExecutionerSeat.SM_ForgedSteelGreatsword_Guard_riposte_guard_ExecutionerSeat"
         },
@@ -328,7 +328,7 @@
           0.0
         ],
         "interface": "forged_steel_greatsword_hilt_v1",
-        "appearance": "收束轻薄护翼，保留原厂剑座及柄口",
+        "appearance": "轻薄护翼 · 原厂剑座",
         "mesh_by_blade": {
           "executioner_blade": "/Game/Weapons/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/SM_ForgedSteelGreatsword_Guard_light_guard_ExecutionerSeat.SM_ForgedSteelGreatsword_Guard_light_guard_ExecutionerSeat"
         },
@@ -406,7 +406,7 @@
           -5.000000074505806
         ],
         "interface": "forged_steel_greatsword_hilt_v1",
-        "appearance": "交错的吸震皮带包覆握区。",
+        "appearance": "交错吸震皮带 · 包覆握区",
         "pommel_offset_cm": [
           0,
           0,
@@ -431,7 +431,7 @@
           -5.000000074505806
         ],
         "interface": "forged_steel_greatsword_hilt_v1",
-        "appearance": "握区收细，浅钢脊沿柄身延伸。",
+        "appearance": "收细握区 · 浅钢脊",
         "pommel_offset_cm": [
           0,
           0,
@@ -456,7 +456,7 @@
           -5.000000074505806
         ],
         "interface": "forged_steel_greatsword_hilt_v1",
-        "appearance": "延长皮革握区，剑首随柄尾后移。",
+        "appearance": "延长皮革握区 · 后移剑首",
         "pommel_offset_cm": [
           0,
           0,
@@ -489,7 +489,7 @@
           -5.000000074505806
         ],
         "interface": "forged_steel_greatsword_hilt_v1",
-        "appearance": "钢脊与箍环分隔三段皮革握区。",
+        "appearance": "钢脊箍环 · 三段皮革",
         "pommel_offset_cm": [
           0,
           0,
@@ -514,7 +514,7 @@
           -5.000000074505806
         ],
         "interface": "forged_steel_greatsword_hilt_v1",
-        "appearance": "织带交叠成细密的菱纹。",
+        "appearance": "织带交叠 · 细密菱纹",
         "pommel_offset_cm": [
           0,
           0,
@@ -552,7 +552,7 @@
           -22.699999809265137
         ],
         "interface": "forged_steel_greatsword_hilt_v1",
-        "appearance": "锻钢椭圆环首下的七节铁链交错垂落。",
+        "appearance": "锻钢环首 · 七节铁链",
         "material_slot_names": [
           "M_RingChain_Socket",
           "M_RingChain_Links"
@@ -736,7 +736,7 @@
           -22.699999809265137
         ],
         "interface": "forged_steel_greatsword_hilt_v1",
-        "appearance": "原厂钢箍下接扁平鱼尾，两侧斜面在尾端连成浅弧。"
+        "appearance": "原厂钢箍 · 扁平鱼尾"
       }
     }
   },

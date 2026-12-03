@@ -433,7 +433,7 @@ void ABronzeTorch::UpdateTorchShadowBudget()
     if (bLightCastsShadows && ShadowDistCm > 0.f)
     {
         bool bHasView = false;
-        const double Range = VillagePresentationView::Distance(*World, GetActorLocation(), 0., &bHasView);
+        const double Range = VillagePresentationView::BudgetDistance(*World, GetActorLocation(), 0., &bHasView);
         const double Cutoff = bTorchShadowBudgetActive ? (double(ShadowDistCm) + 400.) : double(ShadowDistCm);
         bWantShadow = bHasView && Range <= Cutoff;
     }

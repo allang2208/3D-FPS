@@ -21,7 +21,7 @@ public:
     virtual void Deinitialize() override;
     void RegisterMonster(UMonsterCombatComponent* Combat);
     static void RegisterFire(UPrimitiveComponent* Source, FVector Extent, FVector Offset=FVector::ZeroVector,float Duration=-1.f);
-    void SetViewer(UCameraComponent* Camera,bool Active);
+    void SetViewer(UCameraComponent* Camera,bool Active,bool bCaptureOnly=true);
 private:
     struct FTarget
     {
@@ -30,16 +30,21 @@ private:
         TWeakObjectPtr<UPrimitiveComponent> Proxy;
         FVector Extent=FVector::ZeroVector,Offset=FVector::ZeroVector;
         bool Fire=false;
+        bool bProxyActive=false;
         double Expires=-1.;
     };
     TArray<FTarget> Targets;
-    TSet<TWeakObjectPtr<UCameraComponent>> Viewers;
+    TMap<TWeakObjectPtr<UCameraComponent>,bool> Viewers;
     TSharedPtr<FStreamableHandle> Resources;
     UPROPERTY(Transient) TObjectPtr<UStaticMesh> HeatMesh;
     UPROPERTY(Transient) TObjectPtr<UMaterialInterface> BodyMaterial;
     UPROPERTY(Transient) TObjectPtr<UMaterialInterface> FireMaterial;
     FTimerHandle RefreshTimer;
+    FTimerHandle IdleCleanupTimer;
+    bool bFastCatchupScheduled=false;
     void Refresh();
     void Release(FTarget& Target);
-    void CreateProxy(FTarget& Target);
+    void ReleaseAllProxies();
+    void SetProxyActive(FTarget& Target,bool bActive,bool bCaptureOnly);
+    void CreateProxy(FTarget& Target,bool bCaptureOnly);
 };

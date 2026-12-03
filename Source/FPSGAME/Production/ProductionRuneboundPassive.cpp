@@ -66,15 +66,18 @@ bool RuneboundHammer::HasDestructionRune(const FColdSteelItem& Item)
         (*Parts)->TryGetStringField(TEXT("rune"),Rune)&&Rune==ColdSteelFrostRunes::DestructionMana;
 }
 
-double RuneboundHammer::AttributeMultiplier(const FColdSteelItem& Item)
-{return HasDestructionRune(Item)?DestructionAttributeMultiplier:1.;}
+double RuneboundHammer::AttributeMultiplier(const FColdSteelItem& Item,FName Key)
+{
+    if(!HasDestructionRune(Item))return 1.;
+    return Key==TEXT("wis")?DestructionWisdomMultiplier():DestructionIntelligenceMultiplier();
+}
 
 double RuneboundHammer::AttributeMultiplier(const FColdSteelProfile& State,FName Key)
 {
     if(Key!=TEXT("intt")&&Key!=TEXT("int")&&Key!=TEXT("wis"))return 1.;
     const auto* Item=State.Items.FindByPredicate([&](const FColdSteelItem& I)
         {return I.Place==1&&I.Cell==State.ActiveWeaponSlot;});
-    return Item?AttributeMultiplier(*Item):1.;
+    return Item?AttributeMultiplier(*Item,Key):1.;
 }
 
 int32 RuneboundHammer::RequiredHits(const FColdSteelItem& Item)

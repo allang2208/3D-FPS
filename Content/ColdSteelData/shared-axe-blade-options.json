@@ -5,24 +5,24 @@
     {
       "id": "axe_swift_crescent",
       "name": "轻型钩月斧刃",
-      "description": "宽月牙沿外弧露出浅银磨刃，深灰石洗钢面在短后钩下收成一道浅叶脊。",
-      "appearance": "宽月牙沿外弧露出浅银磨刃，深灰石洗钢面在短后钩下收成一道浅叶脊。",
+      "description": "轻量月牙斧刃，外弧露银刃、后钩收成叶脊。",
+      "appearance": "宽月牙浅银磨刃 · 石洗钢面 · 短后钩",
       "effects": [
-        {
-          "text": "物理伤害+5%",
-          "benefit": 1
-        },
         {
           "text": "攻击速度+10%",
           "benefit": 1
         },
         {
-          "text": "攻击体力消耗-5%",
+          "text": "削韧倍率-5%",
+          "benefit": -1
+        },
+        {
+          "text": "体力消耗-5%",
           "benefit": 1
         },
         {
-          "text": "韧性伤害-5%",
-          "benefit": -1
+          "text": "物理伤害+5%",
+          "benefit": 1
         }
       ],
       "stats": {
@@ -36,28 +36,28 @@
     {
       "id": "axe_heavy_cleaver",
       "name": "厚背重劈斧刃",
-      "description": "宽腹厚背向刃口连续收薄，凸弧磨刃与主体自然衔接，柄颈圆顺过渡；原厂深灰石洗钢配同源浅银刃口。",
-      "appearance": "宽腹厚背向刃口连续收薄，凸弧磨刃与主体自然衔接，柄颈圆顺过渡；原厂深灰石洗钢配同源浅银刃口。",
+      "description": "重劈斧刃，厚背向刃口连续收薄，柄颈圆顺。",
+      "appearance": "宽腹厚背 · 凸弧磨刃 · 石洗钢面",
       "effects": [
-        {
-          "text": "物理伤害+30%",
-          "benefit": 1
-        },
         {
           "text": "攻击速度-15%",
           "benefit": -1
         },
         {
-          "text": "攻击体力消耗+20%",
+          "text": "削韧倍率+30%",
+          "benefit": 1
+        },
+        {
+          "text": "体力消耗+20%",
           "benefit": -1
         },
         {
-          "text": "韧性伤害+30%",
+          "text": "物理伤害+16%",
           "benefit": 1
         }
       ],
       "stats": {
-        "physical_damage_mult": 1.3,
+        "physical_damage_mult": 1.16,
         "attack_speed_mult": 0.85,
         "stamina_mult": 1.2,
         "toughness_damage_mult": 1.3
@@ -67,23 +67,23 @@
     {
       "id": "axe_folded_arc",
       "name": "百炼弧锋斧刃",
-      "description": "弧形斧身向锋缘连续收薄，细弧磨刃与柄颈平顺连接；原厂深灰钢保留低对比细密钢纹，搭配同源浅银刃口。",
-      "appearance": "弧形斧身向锋缘连续收薄，细弧磨刃与柄颈平顺连接；原厂深灰钢保留低对比细密钢纹，搭配同源浅银刃口。",
+      "description": "百炼弧锋，斧身向锋缘收薄，细弧刃接柄颈。",
+      "appearance": "弧形斧身 · 细弧磨刃 · 百炼细钢纹",
       "effects": [
-        {
-          "text": "物理伤害+15%",
-          "benefit": 1
-        },
         {
           "text": "攻击速度-5%",
           "benefit": -1
         },
         {
-          "text": "攻击体力消耗+5%",
+          "text": "削韧倍率+15%",
+          "benefit": 1
+        },
+        {
+          "text": "体力消耗+5%",
           "benefit": -1
         },
         {
-          "text": "韧性伤害+15%",
+          "text": "物理伤害+15%",
           "benefit": 1
         }
       ],

@@ -23,7 +23,7 @@ constexpr float LensRadiusCM=1.115f*1.75f;
 constexpr float ApertureFraction=.80f;
 }
 
-bool UBowScopeOptics::Enabled() { return BowScopeOptics::OpticalPresentation.GetValueOnGameThread()!=0; }
+bool UBowScopeOptics::Enabled() { return BowScopeOptics::OpticalPresentation.GetValueOnGameThread()!=0 && !AFPSGAMECharacter::IsScopePerformanceMode(); }
 
 bool UBowScopeOptics::OwnsPrimitive(const UPrimitiveComponent* Primitive) const
 {

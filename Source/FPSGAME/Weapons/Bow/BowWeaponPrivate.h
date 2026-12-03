@@ -11,6 +11,8 @@ extern const TCHAR* const GaitRoles[5];
 FSoftObjectPath BowAssetPath(const FString& Prefix, const TCHAR* Clip);
 bool ReadVector3Text(const FString& Text, FVector& Out);
 bool ReadVector3(const FColdSteelItem* Item, const TCHAR* Key, FVector& Out);
+FVector CachedBowLocationOffset();
+FRotator CachedBowRotationOffset();
 TArray<FName> BowSlotNames(const FString& Text);
 extern TAutoConsoleVariable<FString> CVarBowLocation;
 extern TAutoConsoleVariable<FString> CVarBowRotation;

@@ -6698,3 +6698,6 @@ __pycache__/
 !/SourceAssets/Mutant3MotionV3_20261201/*.py
 !/SourceAssets/Mutant3MotionV3_20261201/*.json
 !/SourceAssets/Mutant3MotionV3_20261201/RawColab/*/provenance.json
+
+# DSH delegate transient staging packs, backups and audit workspaces stay local.
+/Work/DshDelegate/

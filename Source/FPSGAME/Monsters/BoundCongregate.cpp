@@ -46,6 +46,7 @@ ABoundCongregate::ABoundCongregate(const FObjectInitializer& Initializer)
     GetMesh()->SetCollisionResponseToAllChannels(ECR_Ignore);GetMesh()->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);
     GetMesh()->SetAnimInstanceClass(UBoundCongregateAnimInstance::StaticClass());
     GetMesh()->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+    GetMesh()->bEnableUpdateRateOptimizations=true;
     auto* Move=CastChecked<UMonsterCharacterMovementComponent>(GetCharacterMovement());
     Move->ConfigureWideBodyStairs(225,450);Move->MaxWalkSpeed=WalkSpeed;
     Move->MaxAcceleration=150;Move->BrakingDecelerationWalking=240;Move->RotationRate=FRotator(0,50,0);
@@ -74,6 +75,7 @@ void ABoundCongregate::BeginPlay()
     CastChecked<UMonsterCharacterMovementComponent>(GetCharacterMovement())->ConfigureWideBodyStairs(225,450);
     GetCharacterMovement()->MaxWalkSpeed=WalkSpeed;
     if(HasAuthority()){MaxHealth*=float(MonsterCoreStats::HealthMultiplier());Health=MaxHealth;NetState.StartedAt=Clock();}
+    else{GetMesh()->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;}
     Combat->HitClip=HitClip;GetMesh()->AddTickPrerequisiteActor(this);GetMesh()->AddTickPrerequisiteComponent(Combat);
     if(GetNetMode()!=NM_DedicatedServer&&BreathSound){Voice->SetSound(BreathSound);Voice->Play();}
     PresentState();if(auto* AI=Cast<AMonsterAIController>(GetController()))AI->UpdateKnowledge();

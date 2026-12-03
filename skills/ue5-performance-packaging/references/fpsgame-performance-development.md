@@ -79,3 +79,21 @@
 ## 怪物倒地与尸体预算（2026-10-03）
 
 身体物理统一受活跃怪物／刚体总数／新尸体准入预算约束；尸体必须真实接地并持续稳定才定姿释放，不能为性能按期限冻结半空姿势。死亡定姿后关闭角色、战斗、移动、网格与布料的剩余计算；现有多 LOD 用共享低频、仅层级变化刷新保留的完整快照。无低 LOD 资产不承诺减面收益，法杖等独立道具另计。实施细节集中在 [怪物接地与收尾](../../ue5-monster-workflow/references/humanoid-knockdown.md)，本次来源为工程 `Docs/Monsters/monster-ragdoll-performance-20261003.md`；普通构建成功与实际性能测量分别报告。 原因：配置中的目标比例不等于实际渲染缓冲，运行选用的档位还受独立策略影响。
+
+## 高倍镜 PiP、ADS 视距防雪崩与 1P/联机零画质损失约束（2026-12-03）
+
+1. **物理高倍镜 PiP 捕获（`Source/FPSGAME/UI/PhysicalScopeScene.inl`）**：
+   - 分辨率按镜型屏幕开口占比 × 主屏 `r.ScreenPercentage` 预算并 64 对齐（默认上限 `fps.Scope.CaptureResolution=640`，观峰 `768`）；RT 使用 32-bit 线性 HDR `PF_FloatRGB`（`InitCustomFormat(Size, Size, PF_FloatRGB, true)`，DX12 `R11G11B10_FLOAT`，较 64-bit `RTF_RGBA16f` 省 50% 显存与带宽，常规镜与热像均适用）。
+   - 关闭镜内昂贵次级通道与光追参与（`bUseRayTracingIfEnabled=false`，禁 `LumenGI/Reflections`、`DistanceFieldAO`、`AmbientOcclusion`、`SSR`、`ContactShadows`、`VolumetricFog`、`HeterogeneousVolumes`、`Cloud`、`Hair`、`VolumetricLightmap`、`SubsurfaceScattering`、`RayTracedDistanceFieldShadows`、`CapsuleShadows`、`TexturedLightProfiles`、`LightFunctions`、`Bloom/EyeAdaptation/LocalExposure/LensFlares/MotionBlur/DoF/AA`）；注意 UE 5.8 不存在 `ShowFlags.LocalFogVolumes` 成员，`MaxViewDistanceOverride` 默认保持 `0` 避免裁剪远景雪山环。
+   - 随倍率自动提高 `LODDistanceFactor`（`1.0..2.75`）；切枪复用持久化 `Capture`/`Target`，禁止热路径 `UpdateResourceImmediate(true)` 同步刷渲染线程与每帧 `FPostProcessSettings` 深拷贝；同步保留轻量单相机缩放逃生开关 `fps.Scope.Mode 0/1`。
+2. **ADS / 倍镜村庄视距防雪崩（`WorldGeneration/VillagePresentationView.*`）**：
+   - 物理镜视距增益必须收紧到真实镜口半角 `+5°`（而非固定 `73.7°`），普通 ADS `FovScale` 仅作用于前方视锥。
+   - 将视觉 LOD 距离 `Distance()` 与 GPU 预算距离 `BudgetDistance()`（`fps.Hills.BudgetScopeAllowance=1.0`）解耦：路灯/火把 VSM 动态阴影、NPC HWRT BLAS、室内炉火闪烁必须读 `BudgetDistance()`，严禁开镜倍率反向引爆全村阴影灯与光追重建；林冠 `FCanopyView` 加 `FovScale` 滞回，禁止开镜瞬间 360° 全林解除降级。
+3. **热像代理与专用服隔离（`Weapons/ThermalTargetSubsystem.cpp`）**：
+   - PiP 模式下代理设 `SetVisibleInSceneCaptureOnly(true)` 跳过主视口 CustomDepth 重复蒙皮，并关 RT/DF/组件 Tick；退镜隐藏池化 15 s 复用、开镜优先前方视锥且每刷新限建 `≤12` 具；含 `SetViewer` 在内全部入口守卫 `NM_DedicatedServer`。
+4. **UE 5.8 Epic `@3` VSM 与体积雾收敛（`WorldGeneration/TemperateHillsStreaming.cpp`）**：
+   - Hills Preset 1/2 显式收敛 UE 5.8 Epic 超采样（`ResolutionLodBiasDirectional -0.5/0.0`、`DirectionalMoving 0.0/0.5`、`LocalMoving 2.0`、`SMRT.RayCountDirectional 4`、`VolumetricFog.GridPixelSize 16`、`GridSizeZ 64`），`Preset 0` 通过 `UnsetQualityPreset()` 无损恢复 Epic，`IsRunningDedicatedServer()` 跳过。
+5. **1P 隐藏 3P 阴影体、联机热路径缓存与高模配件 LOD**：
+   - 本地 1P 对不可见 3P 阴影体降 `LOD2`（`SetForcedLOD(Min(3, NumLODs))`）并跳过 `WorldSubAttachment` 子附件隐藏阴影时，**必须以 `BodyMesh && BodyMesh->bOwnerNoSee` 为门禁**（防止 1P 骑马 `UsesSaddleHands` 可见身体误降 LOD2）；`FPSOutfitRobeCloth` 停模拟时仅在 `GetForcedLOD()==1` 时复位 `0` 避免覆写；`UpdateWorldOwnerVisibility` 同步对 `GetBodyMesh()`、`WorldParts`、`WorldFloatingBook` 施加 `bVisibleInRayTracing=!bHideFromOwner`。
+   - 热路径用 `Owner + ComponentCount` 弱引用槽替代每帧 `FindComponentByClass` 时，**多人 Tick 路径（如 `FPSPlayerBodyComponent::TickComponent`、服务端 `GetMeleeAimTransform`）槽位须 `≥16` 且优先复用失效弱指针**，禁止把服务端查询混入客户端 14 组件相机缓存导致 5+ 人联机局抖动。
+   - 高面数（`>50k`）非 Nanite 模块化武器配件（如 120k+ 传说后托）必须在导入脚本生成 4 级 LOD（`100%/35%/12%/4%`，`ScreenSize 1.0/0.30/0.12/0.04`），保 1P/近景全细节同时压低 3P 与联机他人的远距面数。

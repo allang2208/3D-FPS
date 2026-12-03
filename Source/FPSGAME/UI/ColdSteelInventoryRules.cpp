@@ -516,7 +516,8 @@ static bool ValidateProfile(const FColdSteelProfile& P,FString& Reason,bool Allo
         // Rows are bounded per container by Fits below; a rotated instance may exceed the backpack's four.
         if(I.bIncineratorAmmo&&(I.Place!=4||!I.Container.StartsWith(TEXT("incinerator."))||I.Magazine!=0||I.Reserve!=0||I.Width!=1||I.Height!=1))
         {Reason=TEXT("弹药暂存归属无效，原档保留");return false;}
-        if(I.InstanceId.IsEmpty()||Ids.Contains(I.InstanceId)||I.Definition.IsEmpty()||!Object(I)||I.Count<=0||I.StackMax<1||I.Count>I.StackMax||I.StackMax>9007199254740991ll||I.Width<1||I.Width>18||I.Height<1||I.Height>ColdSteelWarehouse::Rows||I.Place<0||(I.Place>2&&I.Place!=4&&I.Place!=ColdSteelCompartment::Place)||!FMath::IsFinite(I.Cooldown)||I.Cooldown<0||I.Magazine<0||I.Reserve<0)return false;
+        if(I.InstanceId.IsEmpty()||Ids.Contains(I.InstanceId)||I.Definition.IsEmpty()||!Object(I)||I.Count<=0||I.StackMax<1||I.StackMax>9007199254740991ll||I.Width<1||I.Width>18||I.Height<1||I.Height>ColdSteelWarehouse::Rows||I.Place<0||(I.Place>2&&I.Place!=4&&I.Place!=ColdSteelCompartment::Place)||!FMath::IsFinite(I.Cooldown)||I.Cooldown<0||I.Magazine<0||I.Reserve<0)return false;
+        if(I.Count>I.StackMax){Reason=FString::Printf(TEXT("物品堆叠超限：%s (%lld/%lld)，保留原文件"),*I.Definition,I.Count,I.StackMax);return false;}
         Ids.Add(I.InstanceId);
         if(Footprint(I)!=FIntPoint(I.Width,I.Height)&&
             !(AllowLegacyWood&&I.Definition==TEXT("wood")&&I.Width==1&&I.Height==1))

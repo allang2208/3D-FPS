@@ -167,7 +167,7 @@ void UVillageCanopyDetail::TickComponent(float Dt, ELevelTick Type, FActorCompon
     if (Trees.IsEmpty()) return;
     bool bDiscontinuity = false;
     const bool bViewChanged = PreviousView.Update(*GetWorld(), bDiscontinuity);
-    bPendingView |= bDiscontinuity || (bViewChanged && !PreviousView.bScoped);
+    bPendingView |= bDiscontinuity || bViewChanged;
     const double Now = GetWorld()->GetTimeSeconds();
     if (!bTreesChanged && (!bPendingView || (!bDiscontinuity && Now < NextMovingUpdate))) return;
 
@@ -180,8 +180,9 @@ void UVillageCanopyDetail::TickComponent(float Dt, ELevelTick Type, FActorCompon
         auto& Group = It.Value();
         auto* Tree = Group.Tree.Get();
         if (!Tree) { It.RemoveCurrent(); continue; }
-        // A batch that crosses the near zone retains its authored static LOD thresholds.
-        const bool bReduce = !PreviousView.bScoped &&
+        // Only batches inside the narrow scope/view cone (or close around the player)
+        // restore full canopy detail, avoiding a 360-degree forest LOD spike on ADS.
+        const bool bReduce =
             VillagePresentationView::Distance(*GetWorld(), Tree->Bounds.Origin, Tree->Bounds.SphereRadius) >
             (Group.bReduced ? 5200. : 6400.);
         Group.Apply(bReduce);

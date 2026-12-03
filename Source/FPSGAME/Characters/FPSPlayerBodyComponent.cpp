@@ -1,4 +1,5 @@
 #include "FPSPlayerBodyComponent.h"
+#include "FPSBodyEquipmentPrivate.h"
 #include "../WorldGeneration/VillageOilCarry.h"
 #include "FPSBodyHighlandMotion.h"
 #include "../Weapons/BeiweiSwordTrailComponent.h"
@@ -106,6 +107,19 @@ static void OnWorldBodyShadowChanged(IConsoleVariable*)
                 if(auto* Body=It->FindComponentByClass<UFPSPlayerBodyComponent>())
                     Body->ApplyWorldBodyShadow();
 }
+static int32 GFirstPersonShadowOpt = 1;
+static FAutoConsoleVariableRef CVarFirstPersonShadowOpt(
+    TEXT("fps.body.FirstPersonShadowOpt"),
+    GFirstPersonShadowOpt,
+    TEXT("1 = in local first-person view, rasterize the invisible 3P body/outfits at LOD2 for shadow depth and skip hidden shadows on fine weapon sub-attachments (default).\n")
+    TEXT("0 = keep full LOD0 hidden shadow depth on all 3P parts."),
+    FConsoleVariableDelegate::CreateStatic(&OnWorldBodyShadowChanged),
+    ECVF_Default);
+}
+
+bool FPSBodyEquipment::FirstPersonShadowOptEnabled()
+{
+    return FPSPlayerBodyDiagnostics::GFirstPersonShadowOpt != 0;
 }
 
 bool FPSPlayerBodyWorldBodySuppressed()
@@ -146,6 +160,29 @@ void UFPSPlayerBodyComponent::ApplyWorldBodyShadow()
         FPSBodyEquipment::ApplyShadowFlags(Outfit,bCast&&!bInitialAppearancePending);
     for(const TObjectPtr<UStaticMeshComponent>& Outfit:OutfitStaticMeshes)
         FPSBodyEquipment::ApplyShadowFlags(Outfit,bCast&&!bInitialAppearancePending);
+    // In local 1P when the 3P body is actually hidden from the owner (bOwnerNoSee=true; e.g. NOT
+    // 1P horse-riding saddle-hands view where the 3P body is directly visible), dropping hidden shadow
+    // casters to LOD2 cuts VSM shadow skinning/rasterization ~4-8x with identical ground silhouette.
+    const auto* BodyMesh=GetBodyMesh();
+    const bool bOwnerHidden=BodyMesh&&BodyMesh->bOwnerNoSee;
+    const bool bFirstPersonHiddenShadowOpt=bCast&&!bInitialAppearancePending
+        &&FPSBodyEquipment::FirstPersonShadowOptEnabled()
+        &&Character->IsLocallyControlled()&&bOwnerHidden&&!IsThirdPersonViewEnabled()&&!IsDeathViewActive();
+    auto ApplyHiddenShadowLOD=[bFirstPersonHiddenShadowOpt](USkeletalMeshComponent* Mesh)
+    {
+        if(!Mesh)return;
+        if(Mesh->ComponentHasTag(TEXT("OutfitRobeDrape"))&&!Mesh->IsClothingSimulationSuspended())return;
+        int32 DesiredForcedLOD=0;
+        if(bFirstPersonHiddenShadowOpt)
+        {
+            const int32 NumLODs=Mesh->GetNumLODs();
+            // SetForcedLOD uses 1-based indexing (0=auto, 1=LOD0, 2=LOD1, 3=LOD2).
+            DesiredForcedLOD=NumLODs>=3?3:(NumLODs>=2?2:0);
+        }
+        if(Mesh->GetForcedLOD()!=DesiredForcedLOD)Mesh->SetForcedLOD(DesiredForcedLOD);
+    };
+    ApplyHiddenShadowLOD(GetBodyMesh());
+    for(const TObjectPtr<USkeletalMeshComponent>& Outfit:OutfitMeshes)ApplyHiddenShadowLOD(Outfit.Get());
     // Weapons use the same policy plus traversal / per-hand occupancy.
     UpdateWorldWeaponPresentation();
     UpdateAppearanceVisibility();
@@ -524,7 +561,41 @@ void UFPSPlayerBodyComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
     }
     // Keep weapons stowed through the short return from an interrupted hand pose.
     const float Now=ServerClock();
-    const auto* Oil=GetOwner()->FindComponentByClass<UVillageOilCarry>();
+    struct FBodyOilCache
+    {
+        TWeakObjectPtr<const AActor> Owner;
+        int32 CompCount = INDEX_NONE;
+        TWeakObjectPtr<const UVillageOilCarry> Oil;
+    };
+    // 16 slots support full multiplayer rooms without thrashing; prefer reclaiming stale slots first.
+    static FBodyOilCache BodyOilSlots[16];
+    static int32 BodyOilNextEvict = 0;
+    const AActor* BodyOwner = GetOwner();
+    const int32 BodyCompCount = BodyOwner ? BodyOwner->GetComponents().Num() : INDEX_NONE;
+    const UVillageOilCarry* Oil = nullptr;
+    {
+        FBodyOilCache* Slot = nullptr;
+        FBodyOilCache* FreeSlot = nullptr;
+        for (FBodyOilCache& Candidate : BodyOilSlots)
+        {
+            const AActor* Existing = Candidate.Owner.Get();
+            if (Existing == BodyOwner) { Slot = &Candidate; break; }
+            if (!Existing && !FreeSlot) FreeSlot = &Candidate;
+        }
+        if (!Slot)
+        {
+            Slot = FreeSlot ? FreeSlot : &BodyOilSlots[BodyOilNextEvict];
+            if (!FreeSlot) BodyOilNextEvict = (BodyOilNextEvict + 1) & 15;
+            Slot->Owner = BodyOwner;
+            Slot->CompCount = INDEX_NONE;
+        }
+        if (Slot->CompCount != BodyCompCount)
+        {
+            Slot->CompCount = BodyCompCount;
+            Slot->Oil = BodyOwner ? BodyOwner->FindComponentByClass<UVillageOilCarry>() : nullptr;
+        }
+        Oil = Slot->Oil.Get();
+    }
     if(FPSBodyPoses::Traversing(DisplayState.Motion) || (Oil && Oil->Occupied()))
     {WorldWeaponsHiddenUntil=Now+.1f;OffhandWeaponHiddenUntil=Now+.1f;}
     const bool StowableLeft=DisplayState.bDual||DisplayState.bOffhandPistol||

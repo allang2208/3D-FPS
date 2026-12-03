@@ -1,0 +1,18 @@
+{
+  "closeout_id": "ScopePerfDshCloseout20261203",
+  "date": "2026-12-03",
+  "trash_dir": "trash/SessionCleanup20261203",
+  "external_manifest": "F:/FPSGAMEData/ArtProduction/StorageLayout/SessionCleanup20261203/manifest.json",
+  "archived_files": 130,
+  "archived_mb": 21.65,
+  "sha256_mismatches": 0,
+  "categories": [
+    "SourceAssets/LegendaryStock20261006/Design/V5_Candidates (rejected concepts)",
+    "SourceAssets/LegendaryStock20261006/RefinementV4/Preview & RefinementV5/Preview (one-off Blender previews)",
+    "SourceAssets/LegendaryStock20261006/Integration/*.txt|*.log (2026-12-02..03 one-off commandlet logs)",
+    "Work/DshDelegate/gunsmith_stat_audit_r1 (superseded R1 audit pack)",
+    "Work/DshDelegate/{gunsmith_copy_v2_batch1_nonfirearms,gunsmith_copy_v2_batch2_firearms,gunsmith_rebalance_r2} disposable outputs/specs/prompts (backups & promote receipts preserved)",
+    "Saved/BuildEditor superseded intermediate build logs (final audit-mp-fixes-20261203.log preserved)"
+  ],
+  "runtime_tested": false
+}

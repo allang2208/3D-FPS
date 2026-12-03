@@ -8,22 +8,22 @@
       "description": "薄织带斜向缠绕，压平搭接边，以窄收口束紧两端。",
       "appearance": "灰褐织带 · 连续螺旋搭接 · 窄边收口",
       "stats": {
-        "attack_speed_mult": 1.15,
-        "stamina_mult": 0.9,
+        "attack_speed_mult": 1.06,
+        "stamina_mult": 0.92,
         "toughness_damage_mult": 0.85
       },
       "effects": [
         {
-          "text": "攻击速度+15%",
+          "text": "攻击速度+6%",
           "benefit": 1
         },
         {
-          "text": "体力消耗-10%",
-          "benefit": 1
-        },
-        {
-          "text": "韧性伤害-15%",
+          "text": "削韧倍率-15%",
           "benefit": -1
+        },
+        {
+          "text": "体力消耗-8%",
+          "benefit": 1
         }
       ],
       "special_effects": []
@@ -34,11 +34,11 @@
       "description": "深棕皮革包裹薄软垫，横向分节，缝线收在侧面凹槽。",
       "appearance": "棕色皮革 · 分节软垫 · 侧面缝线",
       "stats": {
-        "stamina_mult": 0.75
+        "stamina_mult": 0.94
       },
       "effects": [
         {
-          "text": "体力消耗-25%",
+          "text": "体力消耗-6%",
           "benefit": 1
         }
       ],
@@ -60,12 +60,12 @@
           "benefit": 1
         },
         {
-          "text": "体力消耗+10%",
-          "benefit": -1
+          "text": "蓄力速度+25%",
+          "benefit": 1
         },
         {
-          "text": "重击蓄力速度+25%",
-          "benefit": 1
+          "text": "体力消耗+10%",
+          "benefit": -1
         }
       ],
       "special_effects": []

@@ -25,30 +25,30 @@
         {
           "id": "meteor_core",
           "name": "陨星熔核",
-          "description": "八棱陨铁锤面嵌有星纹浮雕，青铜符箍束住承力笼架，暗橙熔光从内部陨石裂隙间缓缓流转。",
+          "description": "八棱陨铁锤面嵌星纹，青铜符箍束住承力笼架。",
           "appearance": "八棱星纹锤面 · 青铜符箍 · 熔岩裂隙",
           "stats": {
-            "physical_damage_mult": 1.4,
-            "attack_speed_mult": 0.85,
+            "physical_damage_mult": 1.18,
+            "attack_speed_mult": 0.88,
             "stamina_mult": 1.25,
-            "toughness_damage_mult": 1.4,
+            "toughness_damage_mult": 1.22,
             "shockwave_radius_mult": 1.5
           },
           "effects": [
             {
-              "text": "物理伤害+40%",
-              "benefit": 1
+              "text": "攻击速度-12%",
+              "benefit": -1
             },
             {
-              "text": "攻击速度-15%",
-              "benefit": -1
+              "text": "削韧倍率+22%",
+              "benefit": 1
             },
             {
               "text": "体力消耗+25%",
               "benefit": -1
             },
             {
-              "text": "韧性伤害+40%",
+              "text": "物理伤害+18%",
               "benefit": 1
             }
           ],

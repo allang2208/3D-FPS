@@ -245,13 +245,12 @@ FTransform UBowWeaponComponent::AnimatedRiserMount() const
 
 FTransform UBowWeaponComponent::RiserMountFromGrip(FTransform Mount) const
 {
-    FVector Offset = FVector::ZeroVector, RotationText = FVector::ZeroVector;
-    ReadVector3Text(CVarBowLocation.GetValueOnGameThread(), Offset);
-    ReadVector3Text(CVarBowRotation.GetValueOnGameThread(), RotationText);
+    const FVector Offset = CachedBowLocationOffset();
+    const FRotator RotationOffset = CachedBowRotationOffset();
     Mount.SetScale3D(FVector(BowScale));
     Mount.AddToTranslation(GripTrimCM + Offset);
-    Mount.SetRotation((FRotator(RotationText.X, RotationText.Y, RotationText.Z).Quaternion()
-        * Mount.GetRotation()).GetNormalized());
+    if (!RotationOffset.IsNearlyZero())
+        Mount.SetRotation((RotationOffset.Quaternion() * Mount.GetRotation()).GetNormalized());
     return Mount;
 }
 
@@ -437,10 +436,8 @@ void UBowWeaponComponent::UpdateBowGeometry()
         else
         {
             // 数据表是基准，两个 cvar 只做实机叠加对点（默认 0），不写回 JSON。
-            FVector Offset = FVector::ZeroVector, RotationText = FVector::ZeroVector;
-            ReadVector3Text(CVarBowLocation.GetValueOnGameThread(), Offset);
-            ReadVector3Text(CVarBowRotation.GetValueOnGameThread(), RotationText);
-            const FRotator RotationOffset(RotationText.X, RotationText.Y, RotationText.Z);
+            const FVector Offset = CachedBowLocationOffset();
+            const FRotator RotationOffset = CachedBowRotationOffset();
             Riser->SetMount(BowLocationCM + GripTrimCM + Offset, (BowRotation + RotationOffset).Clamp(), BowScale);
         }
         Riser->SetPartVisible(Riser->HasMesh());

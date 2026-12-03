@@ -11,7 +11,9 @@ namespace RuneboundHammer
     FPSGAME_API bool HasSwiftRune(const FColdSteelItem& Item);
     FPSGAME_API bool HasDestructionRune(const FColdSteelItem& Item);
     inline constexpr const TCHAR* StarOathHead=TEXT("star_oath_sealing_anvil");
-    inline constexpr double StarOathAttackMultiplier=1.1,DetonationMagicAttackScale=2.;
+    inline constexpr double StarOathDefaultAttackMultiplier=1.1,DetonationMagicAttackScale=2.;
+    FPSGAME_API double StarOathPhysicalAttackMultiplier();
+    FPSGAME_API double StarOathMagicAttackMultiplier();
     inline constexpr int32 DetonationHits=3,DetonationMotes=384;
     inline constexpr float DetonationRadiusCM=250.f;
     inline constexpr const TCHAR* FinalTollHead=TEXT("final_toll_soul_bell");
@@ -19,10 +21,12 @@ namespace RuneboundHammer
     inline constexpr const TCHAR* FinalTollLightning=TEXT("/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_FinalToll_YellowLightning.M_FinalToll_YellowLightning");
     FPSGAME_API bool HasFinalToll(const FColdSteelItem& Item);
     FPSGAME_API bool HasStarOath(const FColdSteelItem& Item);
-    FPSGAME_API double AttackMultiplier(const FColdSteelItem& Item);
-    FPSGAME_API double AttackMultiplier(const FColdSteelProfile& State);
-    inline constexpr double DestructionAttributeMultiplier=1.1,DestructionAwakeningMultiplier=2.;
-    FPSGAME_API double AttributeMultiplier(const FColdSteelItem& Item);
+    FPSGAME_API double AttackMultiplier(const FColdSteelItem& Item,FName Key=NAME_None);
+    FPSGAME_API double AttackMultiplier(const FColdSteelProfile& State,FName Key=NAME_None);
+    inline constexpr double DestructionDefaultAttributeMultiplier=1.1,DestructionAwakeningMultiplier=2.;
+    FPSGAME_API double DestructionIntelligenceMultiplier();
+    FPSGAME_API double DestructionWisdomMultiplier();
+    FPSGAME_API double AttributeMultiplier(const FColdSteelItem& Item,FName Key=NAME_None);
     FPSGAME_API double AttributeMultiplier(const FColdSteelProfile& State,FName Key);
     FPSGAME_API int32 RequiredHits(const FColdSteelItem& Item);
     inline constexpr float ActiveSeconds=20.f;

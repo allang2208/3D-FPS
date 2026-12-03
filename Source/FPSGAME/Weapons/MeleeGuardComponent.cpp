@@ -293,22 +293,26 @@ void UMeleeGuardComponent::SyncRuneSwordMirrors() const
 {
     auto* Sword=Character.IsValid()?Character->FindComponentByClass<URuneSwordComponent>():nullptr;
     if(!Sword)return;
-    Sword->bGuardHeld=bGuardHeld;
-    Sword->bGuarding=bGuarding;
-    Sword->bReturningGuard=bReturningGuard;
-    Sword->bGuardReacting=bGuardReacting;
-    Sword->bGuardBreakPose=bGuardBreakPose;
-    Sword->bNetworkGuardParried=bNetworkGuardParried;
-    Sword->GuardPoseTime=GuardPoseTime;
-    Sword->GuardReactionRate=GuardReactionRate;
-    Sword->GuardStartedAt=GuardStartedAt;
-    Sword->GuardReleasedAt=GuardReleasedAt;
-    Sword->GuardFeedbackAt=GuardFeedbackAt;
-    Sword->GuardFeedbackStrength=GuardFeedbackStrength;
-    Sword->NetworkGuardRaisedAt=NetworkGuardRaisedAt;
-    Sword->NetworkGuardLoweredAt=NetworkGuardLoweredAt;
-    Sword->GuardIntentSerial=GuardIntentSerial;
-    Sword->ServerGuardIntentSerial=ServerGuardIntentSerial;
+    // Only two-handed sword and warhammer share legacy URuneSwordComponent guard mirrors.
+    // Never mirror shield/kukri guard flags onto RuneSword, or RuneSword->IsBusy()
+    // will falsely mark non-sword weapons as busy and interrupt them.
+    const bool bMirrorSwordOrTool=ActiveHost==EMeleeGuardHost::TwoHandedSword||ActiveHost==EMeleeGuardHost::Warhammer;
+    Sword->bGuardHeld=bMirrorSwordOrTool&&bGuardHeld;
+    Sword->bGuarding=bMirrorSwordOrTool&&bGuarding;
+    Sword->bReturningGuard=bMirrorSwordOrTool&&bReturningGuard;
+    Sword->bGuardReacting=bMirrorSwordOrTool&&bGuardReacting;
+    Sword->bGuardBreakPose=bMirrorSwordOrTool&&bGuardBreakPose;
+    Sword->bNetworkGuardParried=bMirrorSwordOrTool&&bNetworkGuardParried;
+    Sword->GuardPoseTime=bMirrorSwordOrTool?GuardPoseTime:0.f;
+    Sword->GuardReactionRate=bMirrorSwordOrTool?GuardReactionRate:1.f;
+    Sword->GuardStartedAt=bMirrorSwordOrTool?GuardStartedAt:-100.f;
+    Sword->GuardReleasedAt=bMirrorSwordOrTool?GuardReleasedAt:-100.f;
+    Sword->GuardFeedbackAt=bMirrorSwordOrTool?GuardFeedbackAt:-100.f;
+    Sword->GuardFeedbackStrength=bMirrorSwordOrTool?GuardFeedbackStrength:0.f;
+    Sword->NetworkGuardRaisedAt=bMirrorSwordOrTool?NetworkGuardRaisedAt:-100.f;
+    Sword->NetworkGuardLoweredAt=bMirrorSwordOrTool?NetworkGuardLoweredAt:-100.f;
+    Sword->GuardIntentSerial=bMirrorSwordOrTool?GuardIntentSerial:0u;
+    Sword->ServerGuardIntentSerial=bMirrorSwordOrTool?ServerGuardIntentSerial:0u;
     Sword->ToolGuardInstance=ActiveHost==EMeleeGuardHost::Warhammer?ActiveWeaponInstance:FString();
     Sword->ToolGuardClip=ToolGuardClip;
     Sword->ToolGuardAge=ToolGuardAge;

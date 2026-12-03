@@ -118,7 +118,8 @@
     "bow_innate_hip_spread_mult": 0.75,
     "bow_traits_revision": 4,
     "bow_damage_coefficient_scale": 1.5,
-    "bow_damage_revision": 2
+    "bow_damage_revision": 2,
+    "innate_weakpoint_percent": 0.35
   },
   "bow_woodsteel": {
     "name": "高地长弓",
@@ -245,7 +246,8 @@
     "bow_scale": 1,
     "bow_fit_shared_contact": 1,
     "bow_reference_brace_cm": "-24.081,0.123,1.5",
-    "bow_reference_draw_cm": "-52.581,0.123,1.5"
+    "bow_reference_draw_cm": "-52.581,0.123,1.5",
+    "innate_weakpoint_percent": 0.55
   },
   "bow_frontier_compound": {
     "name": "边境复合弓",
@@ -376,6 +378,7 @@
     "bow_fit_shared_contact": 1,
     "bow_reference_brace_cm": "-24.081,0.123,1.5",
     "bow_reference_draw_cm": "-52.581,0.123,1.5",
-    "bow_scale": 1
+    "bow_scale": 1,
+    "innate_weakpoint_percent": 0.45
   }
 }

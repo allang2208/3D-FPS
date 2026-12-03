@@ -201,12 +201,17 @@ void UFPSPlayerBodyComponent::UpdateWorldOwnerVisibility(bool bHideFromOwner)
             Primitive->MarkRenderStateDirty();
         }
     };
+    SetRayTracingVisible(GetBodyMesh(),!bHideFromOwner);
     for (auto Weapon : WorldWeapons)
     {
         FPSBodyEquipment::ApplyOwnerVisibilityFlags(Weapon,/*bOnlyOwnerSee=*/false,bHideFromOwner);
         SetRayTracingVisible(Weapon,!bHideFromOwner);
     }
-    for (auto Part : WorldParts) FPSBodyEquipment::ApplyOwnerVisibilityFlags(Part,/*bOnlyOwnerSee=*/false,bHideFromOwner);
+    for (auto Part : WorldParts)
+    {
+        FPSBodyEquipment::ApplyOwnerVisibilityFlags(Part,/*bOnlyOwnerSee=*/false,bHideFromOwner);
+        SetRayTracingVisible(Part,!bHideFromOwner);
+    }
     for (auto Prop : WorldReloadProps)
     {
         FPSBodyEquipment::ApplyOwnerVisibilityFlags(Prop,/*bOnlyOwnerSee=*/false,bHideFromOwner);
@@ -214,6 +219,7 @@ void UFPSPlayerBodyComponent::UpdateWorldOwnerVisibility(bool bHideFromOwner)
     }
     UpdateBowVisibility(bHideFromOwner);
     FPSBodyEquipment::ApplyOwnerVisibilityFlags(WorldFloatingBook,false,bHideFromOwner);
+    SetRayTracingVisible(WorldFloatingBook,!bHideFromOwner);
     for (auto Outfit : OutfitMeshes)
     {
         FPSBodyEquipment::ApplyOwnerVisibilityFlags(Outfit,/*bOnlyOwnerSee=*/false,bHideFromOwner);

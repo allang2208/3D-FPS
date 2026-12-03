@@ -8,26 +8,26 @@
       "description": "整体承力芯外配阶梯加厚盖板，以嵌入铆钉固定。",
       "appearance": "厚壁方芯 · 阶梯盖板 · 嵌入铆钉",
       "stats": {
-        "physical_damage_mult": 1.1,
+        "physical_damage_mult": 1.05,
         "attack_speed_mult": 0.95,
         "stamina_mult": 1.1,
-        "toughness_damage_mult": 1.15
+        "toughness_damage_mult": 1.08
       },
       "effects": [
         {
-          "text": "物理伤害+10%",
-          "benefit": 1
-        },
-        {
           "text": "攻击速度-5%",
           "benefit": -1
+        },
+        {
+          "text": "削韧倍率+8%",
+          "benefit": 1
         },
         {
           "text": "体力消耗+10%",
           "benefit": -1
         },
         {
-          "text": "韧性伤害+15%",
+          "text": "物理伤害+5%",
           "benefit": 1
         }
       ],
@@ -36,29 +36,29 @@
     {
       "id": "ribbed_light",
       "name": "镂肋轻型座",
-      "description": "前后盖板开出三角减重窗，支撑肋连接连续的中央承力芯。",
+      "description": "锤座减重件，盖板开窗露支撑肋。",
       "appearance": "三角减重窗 · 交叉支撑肋 · 连续内芯",
       "stats": {
         "physical_damage_mult": 0.95,
         "attack_speed_mult": 1.1,
-        "stamina_mult": 0.9,
+        "stamina_mult": 0.92,
         "toughness_damage_mult": 0.9
       },
       "effects": [
-        {
-          "text": "物理伤害-5%",
-          "benefit": -1
-        },
         {
           "text": "攻击速度+10%",
           "benefit": 1
         },
         {
-          "text": "体力消耗-10%",
+          "text": "削韧倍率-10%",
+          "benefit": -1
+        },
+        {
+          "text": "体力消耗-8%",
           "benefit": 1
         },
         {
-          "text": "韧性伤害-10%",
+          "text": "物理伤害-5%",
           "benefit": -1
         }
       ],
@@ -77,20 +77,20 @@
       },
       "effects": [
         {
-          "text": "重击蓄力速度+20%",
-          "benefit": 1
-        },
-        {
-          "text": "重击出手体力消耗-25%",
-          "benefit": 1
-        },
-        {
           "text": "攻击速度-5%",
           "benefit": -1
         },
         {
-          "text": "韧性伤害-10%",
+          "text": "蓄力速度+20%",
+          "benefit": 1
+        },
+        {
+          "text": "削韧倍率-10%",
           "benefit": -1
+        },
+        {
+          "text": "重击体耗-25%",
+          "benefit": 1
         }
       ],
       "special_effects": []
@@ -99,7 +99,7 @@
       "id": "ancient_breaking_seal_seat",
       "name": "破势古印座",
       "tier": "special",
-      "description": "古铜包覆锻铁的八棱锤座，凹刻古印以暗朱砂嵌底，细银回纹沿铜壳收边。",
+      "description": "古铜包覆八棱锤座，凹刻古印嵌朱砂，银回纹收边。",
       "appearance": "古铜锻铁 · 凹刻古印 · 细银回纹",
       "stats": {
         "stamina_mult": 1.1,
@@ -109,16 +109,16 @@
       },
       "effects": [
         {
-          "text": "体力消耗+10%",
-          "benefit": -1
-        },
-        {
           "text": "攻击速度-5%",
           "benefit": -1
         },
         {
-          "text": "韧性伤害+5%",
+          "text": "削韧倍率+5%",
           "benefit": 1
+        },
+        {
+          "text": "体力消耗+10%",
+          "benefit": -1
         },
         {
           "text": "物理伤害+5%",
@@ -126,28 +126,28 @@
         }
       ],
       "special_effects": [
-        "破势印｜快速近战有效命中目标后施加破势印，持续8秒。目标受到的物理伤害+15%，受到的韧性伤害+25%。重复命中刷新时间，效果不叠加。",
-        "共击破势｜印记期间，后续攻击与队友的相应伤害均可受益；原有群体快速近战会分别给实际命中的目标施印。"
+        "破势印｜快速近战有效命中后施加破势印8秒：目标物伤承伤+15%、韧伤承伤+25%；重复命中刷新且不叠加。",
+        "共击破势｜印记期间后续攻击与队友的相应伤害均可受益；群体快速近战会给实际命中的目标分别施印。"
       ]
     },
     {
       "id": "storm_drive_seat",
       "name": "鸣雷疾驱座",
       "tier": "special",
-      "description": "黑铁尖拱包覆竖向导雷音板，暗青铜肋骨和嵌银刻纹收束金色电弧。",
+      "description": "黑铁尖拱包竖向导雷音板，暗铜肋骨收束金色电弧。",
       "appearance": "黑铁拱肋 · 青铜导雷 · 金色电弧",
       "stats": {
         "heavy_charge_speed_bonus": 0.35,
-        "attack_speed_mult": 1.2,
+        "attack_speed_mult": 1.06,
         "stamina_mult": 1.3
       },
       "effects": [
         {
-          "text": "重击蓄力速度+35%",
+          "text": "攻击速度+6%",
           "benefit": 1
         },
         {
-          "text": "攻击速度+20%",
+          "text": "蓄力速度+35%",
           "benefit": 1
         },
         {
@@ -164,7 +164,7 @@
       "id": "conical_seat",
       "name": "锥形锤座",
       "tier": "special",
-      "description": "切面钢锥从中央锤座向前伸出，阶梯承力肩与沉入式紧固件连接锻钢座体。",
+      "description": "锤座前伸件，锥体承力并起顶击作用。",
       "appearance": "切面钢锥 · 凹刻折纹 · 阶梯承力肩",
       "stats": {
         "physical_damage_mult": 1.05,
@@ -178,7 +178,7 @@
           "benefit": 1
         },
         {
-          "text": "快速近战伤害+20%",
+          "text": "快速近战倍率+20%",
           "benefit": 1
         }
       ],

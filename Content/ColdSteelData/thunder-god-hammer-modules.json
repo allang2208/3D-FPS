@@ -40,7 +40,7 @@
           -0.0,
           0.0
         ],
-        "appearance": "原装中央锤座"
+        "appearance": "原装 · 中央锤座"
       },
       "reinforced_block": {
         "mesh": "/Game/Weapons/ThunderGodHammer20261028/CommonSeatsStructuralV7/Meshes/SM_ThunderGodHammer_head_mount_reinforced_block_V7.SM_ThunderGodHammer_head_mount_reinforced_block_V7",
@@ -49,7 +49,7 @@
           0.0,
           0.0
         ],
-        "appearance": "原厂三结圆徽 · 双阶厚壁锻肩 · 加厚顶沿",
+        "appearance": "三结圆徽 · 双阶厚壁锻肩",
         "interface": "thunder_god_hammer_modular_v1",
         "shared_option_library": "common-hammer-seats.json",
         "model_revision": "CommonSeatsStructuralV7",
@@ -63,7 +63,7 @@
           0.0,
           0.0
         ],
-        "appearance": "原厂三结圆徽 · 双侧贯穿减重窗 · 连续承力锻肋",
+        "appearance": "三结圆徽 · 贯穿减重窗 · 承力锻肋",
         "interface": "thunder_god_hammer_modular_v1",
         "shared_option_library": "common-hammer-seats.json",
         "model_revision": "LightSeatWindowFixV8",
@@ -77,7 +77,7 @@
           0.0,
           0.0
         ],
-        "appearance": "原厂三结圆徽 · 三阶锻钢叠层 · 双道内嵌缓冲层",
+        "appearance": "三结圆徽 · 三阶锻钢层 · 内嵌缓冲",
         "interface": "thunder_god_hammer_modular_v1",
         "shared_option_library": "common-hammer-seats.json",
         "model_revision": "CommonSeatsStructuralV7",
@@ -91,7 +91,7 @@
           0,
           0
         ],
-        "appearance": "北境三结圆徽 · 圆弧闭冠 · 双侧回环导雷纹",
+        "appearance": "三结圆徽 · 圆弧闭冠 · 回环导雷纹",
         "interface": "thunder_god_hammer_modular_v1",
         "model_revision": "GuanLeiMeshyV13",
         "source_mesh": "SM_ThunderGodHammer_head_mount_factory",
@@ -104,7 +104,7 @@
           0,
           0
         ],
-        "appearance": "北境三结圆徽 · 聚雷折肩与短冠 · 蓝色内嵌导雷纹",
+        "appearance": "三结圆徽 · 聚雷折肩 · 蓝色导雷纹",
         "interface": "thunder_god_hammer_modular_v1",
         "model_revision": "JiLeiMeshyV15",
         "source_mesh": "SM_ThunderGodHammer_head_mount_factory",
@@ -134,7 +134,7 @@
           -0.0,
           91.60000085830688
         ],
-        "appearance": "原装双侧锤头"
+        "appearance": "原装 · 双侧锤头"
       },
       "heavy_forged": {
         "mesh": "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_hammer_heads_heavy_forged.SM_ThunderGodHammer_hammer_heads_heavy_forged",
@@ -197,7 +197,7 @@
           -0.0,
           84.20000076293945
         ],
-        "appearance": "原装锤颈套箍"
+        "appearance": "原装 · 锤颈套箍"
       }
     },
     "shaft": {
@@ -208,7 +208,7 @@
           -0.0,
           77.99999713897705
         ],
-        "appearance": "原装木柄与雕花护套"
+        "appearance": "原装 · 木柄雕花护套"
       }
     },
     "grip": {
@@ -219,7 +219,7 @@
           -0.0,
           40.50000011920929
         ],
-        "appearance": "原装握持包覆"
+        "appearance": "原装 · 握持包覆"
       },
       "bias_speed_wrap": {
         "mesh": "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_grip_bias_speed_wrap.SM_ThunderGodHammer_grip_bias_speed_wrap",
@@ -267,7 +267,7 @@
           -0.0,
           40.50000011920929
         ],
-        "appearance": "深棕缝合皮革 · 沉入式双向银纹 · 北欧编结环印",
+        "appearance": "深棕缝合皮革 · 银纹 · 编结环印",
         "interface": "thunder_god_hammer_modular_v1",
         "model_revision": "StaticFieldGripV3Game",
         "source_mesh": "SM_ThunderGodHammer_grip_factory",
@@ -280,7 +280,7 @@
           -0.0,
           40.50000011920929
         ],
-        "appearance": "分段绝缘握持 · 连续铜线圈 · 钛合金护肋与蓝白导光槽",
+        "appearance": "分段绝缘握持 · 铜线圈 · 蓝白导光槽",
         "interface": "thunder_god_hammer_modular_v1",
         "model_revision": "CoilGripV1",
         "source_mesh": "SM_ThunderGodHammer_grip_factory",
@@ -295,7 +295,7 @@
           -0.0,
           -8.500000089406967
         ],
-        "appearance": "原装柄尾配重"
+        "appearance": "原装 · 柄尾配重"
       },
       "octagonal_impact": {
         "mesh": "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_pommel_octagonal_impact.SM_ThunderGodHammer_pommel_octagonal_impact",
@@ -356,7 +356,7 @@
           0,
           -8.500000089406967
         ],
-        "appearance": "原厂接颈 · 四面菱形雷窗 · 嵌银回流编结",
+        "appearance": "编纹接颈 · 菱形雷核 · 嵌银回流",
         "interface": "thunder_god_hammer_modular_v1",
         "model_revision": "PommelClosedRefineV2/LeiXi"
       },
@@ -367,7 +367,7 @@
           0,
           -8.500000089406967
         ],
-        "appearance": "原厂接颈 · 三阶锻肩 · 三重折雷纹 · 底部雷印",
+        "appearance": "编纹接颈 · 三阶锻肩 · 三重折雷印",
         "interface": "thunder_god_hammer_modular_v1",
         "model_revision": "PommelClosedRefineV2/ZhenTing"
       }

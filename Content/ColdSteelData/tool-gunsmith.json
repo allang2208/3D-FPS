@@ -10,14 +10,10 @@
         {
           "id": "cushion_wrap",
           "name": "缓冲缠把",
-          "description": "握把缓冲调校。",
+          "description": "缓冲握把调校。",
           "effects": [
             {
               "text": "体力消耗-15%",
-              "benefit": 1
-            },
-            {
-              "text": "命中宽容半径 +8 cm",
               "benefit": 1
             }
           ],
@@ -26,7 +22,7 @@
             "harvest_radius_add_cm": 8
           },
           "special_effects": [],
-          "appearance": "沿用原装部件外形。"
+          "appearance": "原装部件外形 · 调校项"
         },
         {
           "id": "quick_hands",
@@ -38,11 +34,11 @@
               "benefit": 1
             },
             {
-              "text": "基础物理伤害-5%",
+              "text": "体力消耗+5%",
               "benefit": -1
             },
             {
-              "text": "体力消耗+5%",
+              "text": "基础物理伤害-5%",
               "benefit": -1
             }
           ],
@@ -52,7 +48,7 @@
             "stamina_mult": 1.05
           },
           "special_effects": [],
-          "appearance": "沿用原装部件外形。"
+          "appearance": "原装部件外形 · 调校项"
         },
         {
           "id": "firm_hands",
@@ -60,16 +56,12 @@
           "description": "握持稳定调校。",
           "effects": [
             {
-              "text": "命中宽容半径 +20 cm",
-              "benefit": 1
-            },
-            {
-              "text": "最大攻击距离+5%",
-              "benefit": 1
-            },
-            {
               "text": "攻击速度-5%",
               "benefit": -1
+            },
+            {
+              "text": "攻击距离+5%",
+              "benefit": 1
             }
           ],
           "stats": {
@@ -78,7 +70,7 @@
             "attack_speed_mult": 0.95
           },
           "special_effects": [],
-          "appearance": "沿用原装部件外形。"
+          "appearance": "原装部件外形 · 调校项"
         }
       ]
     },
@@ -91,20 +83,20 @@
         {
           "id": "long_haft",
           "name": "加长握柄",
-          "description": "柄杆施力与触及距离调校。",
-          "appearance": "沿用原装部件外形。",
+          "description": "柄杆施力与触及调校。",
+          "appearance": "原装部件外形 · 调校项",
           "effects": [
-            {
-              "text": "采集距离+20%",
-              "benefit": 1
-            },
-            {
-              "text": "最大攻击距离+10%",
-              "benefit": 1
-            },
             {
               "text": "体力消耗+10%",
               "benefit": -1
+            },
+            {
+              "text": "攻击距离+10%",
+              "benefit": 1
+            },
+            {
+              "text": "采集距离+20%",
+              "benefit": 1
             }
           ],
           "stats": {
@@ -138,7 +130,7 @@
             "damage_mult": 0.94
           },
           "special_effects": [],
-          "appearance": "沿用原装部件外形。"
+          "appearance": "原装部件外形 · 调校项"
         },
         {
           "id": "ironbound_haft",
@@ -146,16 +138,16 @@
           "description": "柄杆承力调校。",
           "effects": [
             {
-              "text": "基础物理伤害+15%",
-              "benefit": 1
-            },
-            {
-              "text": "韧性伤害+10%",
-              "benefit": 1
-            },
-            {
               "text": "攻击速度-6%",
               "benefit": -1
+            },
+            {
+              "text": "削韧倍率+10%",
+              "benefit": 1
+            },
+            {
+              "text": "基础物理伤害+15%",
+              "benefit": 1
             }
           ],
           "stats": {
@@ -164,7 +156,7 @@
             "attack_speed_mult": 0.94
           },
           "special_effects": [],
-          "appearance": "沿用原装部件外形。"
+          "appearance": "原装部件外形 · 调校项"
         }
       ]
     },
@@ -177,15 +169,15 @@
         {
           "id": "wedge_kit",
           "name": "楔紧件",
-          "description": "作业头部紧固调校。",
+          "description": "头部紧固调校。",
           "effects": [
-            {
-              "text": "采集伤害+50%",
-              "benefit": 1
-            },
             {
               "text": "基础物理伤害-5%",
               "benefit": -1
+            },
+            {
+              "text": "采集次数-1",
+              "benefit": 1
             }
           ],
           "stats": {
@@ -193,7 +185,7 @@
             "damage_mult": 0.95
           },
           "special_effects": [],
-          "appearance": "沿用原装部件外形。"
+          "appearance": "原装部件外形 · 调校项"
         },
         {
           "id": "whetstone_kit",
@@ -201,7 +193,7 @@
           "description": "刃口保养与采集调校。",
           "effects": [
             {
-              "text": "采集产出+15%",
+              "text": "采集产量+15%",
               "benefit": 1
             }
           ],
@@ -209,7 +201,7 @@
             "harvest_yield_mult": 1.15
           },
           "special_effects": [],
-          "appearance": "沿用原装部件外形。"
+          "appearance": "原装部件外形 · 调校项"
         },
         {
           "id": "lucky_charm",
@@ -217,7 +209,7 @@
           "description": "采集与战斗幸运调校。",
           "effects": [
             {
-              "text": "额外产出几率+15%",
+              "text": "额外产出+15%",
               "benefit": 1
             },
             {
@@ -230,7 +222,7 @@
             "crit_chance_add": 5
           },
           "special_effects": [],
-          "appearance": "沿用原装部件外形。"
+          "appearance": "原装部件外形 · 调校项"
         }
       ]
     },
@@ -249,7 +241,7 @@
           ],
           "effects": [
             {
-              "text": "采集产出+30%",
+              "text": "采集产量+30%",
               "benefit": 1
             },
             {
@@ -262,7 +254,7 @@
             "damage_mult": 0.9
           },
           "special_effects": [],
-          "appearance": "沿用原装部件外形。"
+          "appearance": "原装部件外形 · 调校项"
         },
         {
           "id": "hardened_head",
@@ -273,16 +265,16 @@
           ],
           "effects": [
             {
-              "text": "基础物理伤害+25%",
-              "benefit": 1
-            },
-            {
-              "text": "韧性伤害+15%",
-              "benefit": 1
-            },
-            {
               "text": "攻击速度-5%",
               "benefit": -1
+            },
+            {
+              "text": "削韧倍率+15%",
+              "benefit": 1
+            },
+            {
+              "text": "基础物理伤害+25%",
+              "benefit": 1
             }
           ],
           "stats": {
@@ -291,7 +283,7 @@
             "attack_speed_mult": 0.95
           },
           "special_effects": [],
-          "appearance": "沿用原装部件外形。"
+          "appearance": "原装部件外形 · 调校项"
         },
         {
           "id": "splitting_head",
@@ -302,16 +294,16 @@
           ],
           "effects": [
             {
-              "text": "额外产出几率+20%",
+              "text": "攻击速度-5%",
+              "benefit": -1
+            },
+            {
+              "text": "额外产出+20%",
               "benefit": 1
             },
             {
               "text": "基础物理伤害+10%",
               "benefit": 1
-            },
-            {
-              "text": "攻击速度-5%",
-              "benefit": -1
             }
           ],
           "stats": {
@@ -320,7 +312,7 @@
             "attack_speed_mult": 0.95
           },
           "special_effects": [],
-          "appearance": "沿用原装部件外形。"
+          "appearance": "原装部件外形 · 调校项"
         },
         {
           "id": "ore_head",
@@ -331,7 +323,7 @@
           ],
           "effects": [
             {
-              "text": "采集产出+30%",
+              "text": "采集产量+30%",
               "benefit": 1
             },
             {
@@ -344,7 +336,7 @@
             "damage_mult": 0.9
           },
           "special_effects": [],
-          "appearance": "沿用原装部件外形。"
+          "appearance": "原装部件外形 · 调校项"
         },
         {
           "id": "crushing_head",
@@ -355,16 +347,16 @@
           ],
           "effects": [
             {
-              "text": "基础物理伤害+25%",
-              "benefit": 1
-            },
-            {
-              "text": "韧性伤害+15%",
-              "benefit": 1
-            },
-            {
               "text": "攻击速度-5%",
               "benefit": -1
+            },
+            {
+              "text": "削韧倍率+15%",
+              "benefit": 1
+            },
+            {
+              "text": "基础物理伤害+25%",
+              "benefit": 1
             }
           ],
           "stats": {
@@ -373,7 +365,7 @@
             "attack_speed_mult": 0.95
           },
           "special_effects": [],
-          "appearance": "沿用原装部件外形。"
+          "appearance": "原装部件外形 · 调校项"
         },
         {
           "id": "flanged_head",
@@ -384,16 +376,16 @@
           ],
           "effects": [
             {
-              "text": "额外产出几率+20%",
+              "text": "攻击速度-5%",
+              "benefit": -1
+            },
+            {
+              "text": "额外产出+20%",
               "benefit": 1
             },
             {
               "text": "基础物理伤害+10%",
               "benefit": 1
-            },
-            {
-              "text": "攻击速度-5%",
-              "benefit": -1
             }
           ],
           "stats": {
@@ -402,7 +394,7 @@
             "attack_speed_mult": 0.95
           },
           "special_effects": [],
-          "appearance": "沿用原装部件外形。"
+          "appearance": "原装部件外形 · 调校项"
         }
       ]
     }

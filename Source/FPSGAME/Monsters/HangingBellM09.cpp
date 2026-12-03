@@ -129,6 +129,7 @@ AHangingBellM09::AHangingBellM09(const FObjectInitializer& Initializer)
  GetMesh()->SetCollisionResponseToAllChannels(ECR_Ignore);GetMesh()->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);
  GetMesh()->SetCanEverAffectNavigation(false);GetMesh()->SetAnimInstanceClass(UM09AnimInstance::StaticClass());
  GetMesh()->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+ GetMesh()->bEnableUpdateRateOptimizations=true;
  GetCharacterMovement()->GravityScale=0;GetCharacterMovement()->bOrientRotationToMovement=false;
  GetCharacterMovement()->DefaultLandMovementMode=MOVE_None;GetCharacterMovement()->DefaultWaterMovementMode=MOVE_None;
  bUseControllerRotationYaw=false;static ConstructorHelpers::FClassFinder<AMonsterAIController> AI(TEXT("/Game/Monsters/AI/BP_MonsterAIController"));AIControllerClass=AI.Class?AI.Class.Get():AMonsterAIController::StaticClass();
@@ -161,6 +162,7 @@ void AHangingBellM09::BeginPlay()
   for(const auto& W:Waves)WaveMaterials.Add(W->CreateDynamicMaterialInstance(0,ResonanceMaterial));
  InitializeGazeFX();
  GetMesh()->AddTickPrerequisiteActor(this);GetMesh()->AddTickPrerequisiteComponent(Combat);
+ if(!HasAuthority())GetMesh()->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
  if(HasAuthority())
  {
   MaxHealth*=float(MonsterCoreStats::HealthMultiplier());Health=MaxHealth;

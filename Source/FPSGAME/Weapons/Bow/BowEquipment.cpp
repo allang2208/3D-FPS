@@ -100,6 +100,9 @@ void UBowWeaponComponent::InitializePresentation()
     Viewmodel->SetCanEverAffectNavigation(false);
     Viewmodel->SetCastShadow(false);
     Viewmodel->SetOnlyOwnerSee(true);
+    Viewmodel->SetVisibleInRayTracing(false);
+    Viewmodel->SetAffectDynamicIndirectLighting(false);
+    Viewmodel->SetAffectDistanceFieldLighting(false);
     Viewmodel->bReceivesDecals = false;
     Viewmodel->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
     // 没有 AnimBP：手臂序列由本组件按动作时钟单节点播放（与采集工具一致）。

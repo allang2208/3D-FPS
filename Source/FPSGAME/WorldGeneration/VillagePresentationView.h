@@ -6,12 +6,15 @@ class UWorld;
 
 namespace VillagePresentationView
 {
-    // Distance at a 90 degree horizontal field of view, including the physical scope.
+    // Distance scaled by front-cone FOV and narrow physical-scope magnification (for geometry/appearance LOD).
     double Distance(UWorld& World, const FVector& Center, double Radius = 0., bool* HasView = nullptr);
+    // Physical distance guarded against ADS/scope magnification blow-up (for VSM shadows, HWRT BLAS, light flicker).
+    double BudgetDistance(UWorld& World, const FVector& Center, double Radius = 0., bool* HasView = nullptr);
     bool ClosestEye(UWorld& World,const FVector& Center,double Radius,FVector& Eye,double& FovScale);
     struct FCanopyView
     {
         TArray<FVector4d, TInlineAllocator<2>> EyesAndScales;
+        TArray<FVector, TInlineAllocator<2>> Forwards;
         bool bScoped = false;
         bool Update(UWorld& World, bool& bDiscontinuity);
     };

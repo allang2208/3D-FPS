@@ -97,6 +97,35 @@ namespace BowWeaponPrivate
         TEXT("Additive camera-space rotation (degrees, pitch,yaw,roll) on the bow viewmodel."));
     TAutoConsoleVariable<float> CVarBowSway(TEXT("fps.Bow.Sway"), 1.f,
         TEXT("Scale on the hold sway and the draw camera motion."));
+
+    FVector CachedBowLocationOffset()
+    {
+        static FString CachedText;
+        static FVector CachedValue = FVector::ZeroVector;
+        const FString Current = CVarBowLocation.GetValueOnGameThread();
+        if (Current != CachedText)
+        {
+            CachedText = Current;
+            CachedValue = FVector::ZeroVector;
+            ReadVector3Text(CachedText, CachedValue);
+        }
+        return CachedValue;
+    }
+
+    FRotator CachedBowRotationOffset()
+    {
+        static FString CachedText;
+        static FRotator CachedValue = FRotator::ZeroRotator;
+        const FString Current = CVarBowRotation.GetValueOnGameThread();
+        if (Current != CachedText)
+        {
+            CachedText = Current;
+            FVector Parsed = FVector::ZeroVector;
+            ReadVector3Text(CachedText, Parsed);
+            CachedValue = FRotator(Parsed.X, Parsed.Y, Parsed.Z);
+        }
+        return CachedValue;
+    }
 }
 
 const TCHAR* UBowWeaponComponent::ClipIdle = TEXT("Idle");
@@ -188,10 +217,41 @@ void UBowWeaponComponent::AdvanceActionBeforeCamera(float Delta)
     DisplayedOpticalMagnification = FMath::Lerp(DisplayedOpticalMagnification, OpticalMagnification, 1.f-FMath::Exp(-20.f*Delta));
     if (FMath::Abs(DisplayedOpticalMagnification-OpticalMagnification)<.001f) DisplayedOpticalMagnification=OpticalMagnification;
     UpdateScopeRing();
-    if(const auto* Health=GetOwner()->FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead())
+    struct FBowOwnerCompCache
+    {
+        TWeakObjectPtr<const AActor> Owner;
+        int32 CompCount = INDEX_NONE;
+        TWeakObjectPtr<UFPSCombatHealthComponent> Health;
+        TWeakObjectPtr<UFPSFireballComponent> Magic;
+        TWeakObjectPtr<UFPSPotionUseComponent> PotionUse;
+    };
+    static FBowOwnerCompCache BowCompSlots[4];
+    static int32 BowCompNextEvict = 0;
+    const AActor* OwnerActor = Character.Get();
+    const int32 OwnerCompCount = OwnerActor ? OwnerActor->GetComponents().Num() : INDEX_NONE;
+    FBowOwnerCompCache* BowCache = nullptr;
+    for (FBowOwnerCompCache& Slot : BowCompSlots)
+    {
+        if (Slot.Owner.Get() == OwnerActor) { BowCache = &Slot; break; }
+    }
+    if (!BowCache)
+    {
+        BowCache = &BowCompSlots[BowCompNextEvict];
+        BowCompNextEvict = (BowCompNextEvict + 1) & 3;
+        BowCache->Owner = OwnerActor;
+        BowCache->CompCount = INDEX_NONE;
+    }
+    if (BowCache->CompCount != OwnerCompCount)
+    {
+        BowCache->CompCount = OwnerCompCount;
+        BowCache->Health = OwnerActor ? OwnerActor->FindComponentByClass<UFPSCombatHealthComponent>() : nullptr;
+        BowCache->Magic = Character.IsValid() ? Character->FindComponentByClass<UFPSFireballComponent>() : nullptr;
+        BowCache->PotionUse = Character.IsValid() ? Character->FindComponentByClass<UFPSPotionUseComponent>() : nullptr;
+    }
+    if(const auto* Health=BowCache->Health.Get();Health&&Health->IsDead())
         {ClearPerfectSpeedPending();LastReleasedDrawId.Invalidate();}
-    const auto* Magic=Character->FindComponentByClass<UFPSFireballComponent>();
-    const auto* Use=Character->FindComponentByClass<UFPSPotionUseComponent>();
+    const auto* Magic=BowCache->Magic.Get();
+    const auto* Use=BowCache->PotionUse.Get();
     const bool CastCarry=(Magic&&Magic->IsOccupyingLeftHand())||(Use&&Use->UsesBowSupport())||Viewmodel->IsReturningLeftHand();
     const float PreviousTransfer=CastTransferAlpha;
     CastTransferAlpha=FMath::Clamp(CastTransferAlpha+Delta*(CastCarry?1.f:-1.f)/FBowCastHandPose::Seconds,0.f,1.f);

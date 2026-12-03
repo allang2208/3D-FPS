@@ -23,8 +23,18 @@ namespace PhysicalScopeScene
 // Registered only while the view actually replaces slots. Lookup follows the mesh
 // across unpossess/rejoin until its original surfaces have been restored.
 static TArray<const FPhysicalScopeScene*> BoundScenes;
-static TAutoConsoleVariable<int32> Resolution(TEXT("fps.Scope.CaptureResolution"),1024,
-    TEXT("Owner-local ADS capture resolution ceiling, 512..1536. Peakwatch allows up to twice this for its larger aperture."));
+static TAutoConsoleVariable<int32> Resolution(TEXT("fps.Scope.CaptureResolution"),640,
+    TEXT("Owner-local ADS capture resolution ceiling, 256..1536 (default 640). Peakwatch allows +128 (up to 1024) for its larger aperture."));
+static TAutoConsoleVariable<float> ResolutionScale(TEXT("fps.Scope.ResolutionScale"),1.0f,
+    TEXT("Scale applied to the projected ocular pixel diameter (0.40..1.50, default 1.0, automatically aligned with r.ScreenPercentage)."));
+static TAutoConsoleVariable<int32> Shadows(TEXT("fps.Scope.Shadows"),1,
+    TEXT("1 = render dynamic shadows inside physical scope PiP capture (default), 0 = disable PiP dynamic shadows for maximum FPS."));
+static TAutoConsoleVariable<float> LODDistanceFactor(TEXT("fps.Scope.LODDistanceFactor"),0.f,
+    TEXT("LOD distance multiplier inside physical scope capture. <= 0 auto-scales with magnification (1.0..2.75) to counteract narrow telephoto FOV."));
+static TAutoConsoleVariable<float> MaxViewDistanceCm(TEXT("fps.Scope.MaxViewDistanceCm"),0.f,
+    TEXT("Optional primitive draw-distance override (cm) inside physical scope capture. <= 0 keeps world view distance intact."));
+static TAutoConsoleVariable<int32> UpdateInterval(TEXT("fps.Scope.UpdateInterval"),1,
+    TEXT("Capture every Nth tick while settled in physical scope ADS (1..3, default 1 = every frame)."));
 static const FSoftObjectPath LensPath(TEXT("/Game/Weapons/SharedPhysicalOptics20261030/M_PhysicalScopeLens.M_PhysicalScopeLens"));
 static const FSoftObjectPath PeakwatchLensPath(TEXT("/Game/Weapons/SharedPhysicalOptics20261030/M_PeakwatchVariableLens.M_PeakwatchVariableLens"));
 static const FSoftObjectPath HidePath(TEXT("/Game/Weapons/SharedPhysicalOptics20261030/M_PhysicalScopeHideReticle.M_PhysicalScopeHideReticle"));
@@ -40,8 +50,11 @@ struct FPhysicalScopeScene
 {
     TWeakObjectPtr<APlayerController> Controller;
     TWeakObjectPtr<AFPSGAMECharacter> CapturedPawn;
+    TWeakObjectPtr<AFPSGAMECharacter> CachedBodyPawn;
+    TWeakObjectPtr<UFPSPlayerBodyComponent> CachedBody;
     TWeakObjectPtr<UMeshComponent> BoundOptic;
     TWeakObjectPtr<UObject> BoundAsset;
+    TWeakObjectPtr<UMaterialInterface> BoundThermalMaterial;
     TStrongObjectPtr<UMaterialInterface> OriginalGlass,OriginalReticle,HiddenReticle;
     TStrongObjectPtr<UMaterialInstanceDynamic> DefaultLens,PeakwatchLens;
     UMaterialInstanceDynamic* Lens=nullptr;
@@ -50,7 +63,9 @@ struct FPhysicalScopeScene
     TSharedPtr<FStreamableHandle> MaterialLoad;
     FDelegateHandle UpdateHandle;
     int32 GlassSlot=INDEX_NONE,ReticleSlot=INDEX_NONE;
-    bool bLoadFinished=false,bWasActive=false;
+    uint32 CaptureFrameCounter=0;
+    float LastCapturePower=0.f;
+    bool bLoadFinished=false,bWasActive=false,bThermalBlendableBound=false;
 
     explicit FPhysicalScopeScene(APlayerController* PC):Controller(PC)
     {
@@ -72,7 +87,7 @@ struct FPhysicalScopeScene
         }
         if(GlassSlot!=INDEX_NONE)PhysicalScopeScene::BoundScenes.RemoveSingleSwap(this);
         BoundOptic.Reset();BoundAsset.Reset();OriginalGlass.Reset();OriginalReticle.Reset();
-        GlassSlot=ReticleSlot=INDEX_NONE;bWasActive=false;
+        GlassSlot=ReticleSlot=INDEX_NONE;bWasActive=false;LastCapturePower=0.f;
     }
     void Release()
     {
@@ -82,6 +97,8 @@ struct FPhysicalScopeScene
         if(PeakwatchLens.IsValid())PeakwatchLens->SetTextureParameterValue(TEXT("ScopeScene"),nullptr);
         Lens=nullptr;
         Capture.Reset();Target.Reset();CapturedPawn.Reset();
+        CachedBodyPawn.Reset();CachedBody.Reset();
+        BoundThermalMaterial.Reset();bThermalBlendableBound=false;
     }
     void Update(UWorld* World,ELevelTick TickType,float Delta)
     {
@@ -97,10 +114,19 @@ struct FPhysicalScopeScene
             if(!DefaultLens.IsValid()||!PeakwatchLens.IsValid()||!HiddenReticle.IsValid())UE_LOG(LogTemp,Error,TEXT("Physical scope materials could not be loaded"));
         }
         auto* Pawn=Cast<AFPSGAMECharacter>(PC->GetPawn());
-        if(!Pawn||!PC->IsLocalController()||!Pawn->UsesPhysicalScope())
+        if(!Pawn||!PC->IsLocalController()||AFPSGAMECharacter::IsScopePerformanceMode())
         {if(Capture.IsValid()||BoundOptic.IsValid())Release();return;}
         if(Capture.IsValid()&&CapturedPawn.Get()!=Pawn)Release();
-        const auto* Body=Pawn->FindComponentByClass<UFPSPlayerBodyComponent>();
+        // Pool Capture & Target across weapon switches on the same pawn so re-equipping
+        // a scoped weapon does not destroy/recreate the RT and flush the render thread.
+        if(!Pawn->UsesPhysicalScope())
+        {RestoreGlass();return;}
+        if(CachedBodyPawn.Get()!=Pawn)
+        {
+            CachedBodyPawn=Pawn;
+            CachedBody=Pawn->FindComponentByClass<UFPSPlayerBodyComponent>();
+        }
+        const auto* Body=CachedBody.Get();
         const float Alpha=Pawn->GetScopePresentationAlpha();
         auto* Camera=Pawn->FirstPersonCamera.Get();FPhysicalScopeView Optic;
         if(!Camera||!HiddenReticle.IsValid()||PC->bShowMouseCursor||PC->GetViewTarget()!=Pawn
@@ -158,31 +184,92 @@ struct FPhysicalScopeScene
             OriginalGlass.Reset(Optic.Mesh->GetMaterial(GlassSlot));
             if(ReticleSlot!=INDEX_NONE)OriginalReticle.Reset(Optic.Mesh->GetMaterial(ReticleSlot));
         }
-        const int32 BaseSize=FMath::Clamp(PhysicalScopeScene::Resolution.GetValueOnGameThread(),512,1536);
-        // Budget for the glass in this player's viewport. Using a stable size
-        // avoids target reallocations during sway, ADS transitions and zoom.
+        // Size the capture to each optic's settled screen aperture and active render scale
+        // (stable across sway/ADS/zoom so ResizeTarget never thrashes while aiming).
+        static const auto* ScreenPctCVar=IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
+        const float MainScreenPct=ScreenPctCVar?FMath::Clamp(ScreenPctCVar->GetFloat()*.01f,.70f,1.f):1.f;
+        const float ResScale=FMath::Clamp(PhysicalScopeScene::ResolutionScale.GetValueOnGameThread(),.40f,1.50f);
+        const float ApertureFrac=Peakwatch?.80f
+            :Optic.Style==EPhysicalScopeStyle::M24?.68f
+            :(Optic.Style==EPhysicalScopeStyle::LPVO||Optic.Style==EPhysicalScopeStyle::KV
+                ||Optic.Style==EPhysicalScopeStyle::SVChKV||Optic.Style==EPhysicalScopeStyle::Thermal)?.54f
+            :.48f;
+        const int32 BaseSize=FMath::Clamp(PhysicalScopeScene::Resolution.GetValueOnGameThread(),256,1536);
+        const int32 MaxSize=Peakwatch?FMath::Min(1024,BaseSize+128):BaseSize;
+        const int32 MinSize=ResScale<.70f?256:384;
         const int32 ShortSide=FMath::Min(View.Width(),View.Height());
-        const int32 ViewBudget=64*FMath::DivideAndRoundUp(ShortSide*3,4*64);
-        const int32 Size=FMath::Clamp(ViewBudget,384,Peakwatch?FMath::Min(2560,2*BaseSize):BaseSize);
+        const int32 DesiredPx=FMath::RoundToInt(float(ShortSide)*ApertureFrac*MainScreenPct*ResScale);
+        const int32 ViewBudget=64*FMath::DivideAndRoundUp(FMath::Max(64,DesiredPx),64);
+        const int32 Size=FMath::Clamp(ViewBudget,MinSize,FMath::Max(MinSize,MaxSize));
         if(!Capture.IsValid())
         {
             Target.Reset(NewObject<UTextureRenderTarget2D>(GetTransientPackage(),NAME_None,RF_Transient));
-            Target->RenderTargetFormat=RTF_RGBA16f;Target->ClearColor=FLinearColor::Black;
-            Target->InitAutoFormat(Size,Size);Target->UpdateResourceImmediate(true);
+            Target->ClearColor=FLinearColor::Black;
+            Target->bAutoGenerateMips=false;Target->AddressX=TA_Clamp;Target->AddressY=TA_Clamp;
+            // 32-bit HDR (PF_FloatRGB -> DXGI_FORMAT_R11G11B10_FLOAT on DX12) halves VRAM and RT bandwidth
+            // vs 64-bit RTF_RGBA16f while preserving full linear HDR color (alpha is unused by lens/thermal).
+            // InitCustomFormat queues resource creation asynchronously without a render-thread flush hitch.
+            Target->InitCustomFormat(Size,Size,PF_FloatRGB,true);
             Capture.Reset(NewObject<USceneCaptureComponent2D>(Pawn,NAME_None,RF_Transient));
             Capture->bCaptureEveryFrame=false;Capture->bCaptureOnMovement=false;
             Capture->bAlwaysPersistRenderingState=true;Capture->TextureTarget=Target.Get();
             Capture->bMainViewFamily=true;Capture->bInheritMainViewCameraPostProcessSettings=false;
             Capture->bMainViewCamera=false;Capture->bMainViewResolution=false;
-            Capture->ShowFlags.SetMotionBlur(false);Capture->ShowFlags.SetDepthOfField(false);
-            Capture->ShowFlags.SetScreenPercentage(false);
+            Capture->bUseRayTracingIfEnabled=false;
+            // Trim expensive secondary GPU passes (DFAO fallback when Lumen is off, SSAO,
+            // VolumetricFog 3D froxels, Groom hair, clouds, heterogeneous volumes, bloom/exposure,
+            // SSS/RTDF/capsule shadows and light profiles/functions that are imperceptible in PiP).
+            // Direct lighting, SkyLighting, Atmosphere and ExponentialHeightFog remain active.
+            Capture->ShowFlags.SetLumenGlobalIllumination(false);
+            Capture->ShowFlags.SetLumenReflections(false);
+            Capture->ShowFlags.SetDistanceFieldAO(false);
+            Capture->ShowFlags.SetAmbientOcclusion(false);
             Capture->ShowFlags.SetScreenSpaceReflections(false);
             Capture->ShowFlags.SetContactShadows(false);
+            Capture->ShowFlags.SetVolumetricFog(false);
+            Capture->ShowFlags.SetHeterogeneousVolumes(false);
+            Capture->ShowFlags.SetCloud(false);
+            Capture->ShowFlags.SetHair(false);
+            Capture->ShowFlags.SetVolumetricLightmap(false);
+            Capture->ShowFlags.SetSubsurfaceScattering(false);
+            Capture->ShowFlags.SetRayTracedDistanceFieldShadows(false);
+            Capture->ShowFlags.SetCapsuleShadows(false);
+            Capture->ShowFlags.SetTexturedLightProfiles(false);
+            Capture->ShowFlags.SetLightFunctions(false);
+            Capture->ShowFlags.SetMotionBlur(false);
+            Capture->ShowFlags.SetDepthOfField(false);
+            Capture->ShowFlags.SetScreenPercentage(false);
+            Capture->ShowFlags.SetTemporalAA(false);
+            Capture->ShowFlags.SetAntiAliasing(false);
+            Capture->ShowFlags.SetLocalExposure(false);
+            Capture->ShowFlags.SetLensFlares(false);
+            Capture->ShowFlags.SetBloom(false);
+            Capture->ShowFlags.SetEyeAdaptation(false);
+            // Build lean post-process overrides once instead of deep-copying Camera->PostProcessSettings every frame.
+            Capture->PostProcessSettings=FPostProcessSettings();
+            Capture->PostProcessSettings.bOverride_DynamicGlobalIlluminationMethod=true;
+            Capture->PostProcessSettings.DynamicGlobalIlluminationMethod=EDynamicGlobalIlluminationMethod::None;
+            Capture->PostProcessSettings.bOverride_ReflectionMethod=true;
+            Capture->PostProcessSettings.ReflectionMethod=EReflectionMethod::None;
+            Capture->PostProcessSettings.bOverride_MotionBlurAmount=true;
+            Capture->PostProcessSettings.MotionBlurAmount=0.f;
+            Capture->PostProcessSettings.bOverride_BloomIntensity=true;
+            Capture->PostProcessSettings.BloomIntensity=0.f;
+            Capture->PostProcessSettings.bOverride_AmbientOcclusionIntensity=true;
+            Capture->PostProcessSettings.AmbientOcclusionIntensity=0.f;
+            Capture->PostProcessBlendWeight=1.f;
+            bThermalBlendableBound=false;BoundThermalMaterial.Reset();
             Capture->HiddenActors.Add(Pawn);Capture->RegisterComponentWithWorld(World);CapturedPawn=Pawn;
         }
         if(Target->SizeX!=Size){Target->ResizeTarget(Size,Size);bWasActive=false;}
         if(!bWasActive)Lens->SetTextureParameterValue(TEXT("ScopeScene"),Target.Get());
-        Capture->ShowFlags.SetTemporalAA(false);
+        Capture->ShowFlags.SetDynamicShadows(PhysicalScopeScene::Shadows.GetValueOnGameThread()!=0);
+        // Counteract narrow telephoto FOV forcing distant trees/buildings/props to LOD0.
+        const float OverrideLOD=PhysicalScopeScene::LODDistanceFactor.GetValueOnGameThread();
+        Capture->LODDistanceFactor=OverrideLOD>0.f
+            ?FMath::Clamp(OverrideLOD,.5f,6.f)
+            :FMath::Clamp(1.f+.35f*FMath::Max(0.f,DisplayPower-1.f),1.f,2.75f);
+        Capture->MaxViewDistanceOverride=FMath::Max(0.f,PhysicalScopeScene::MaxViewDistanceCm.GetValueOnGameThread());
         // Ordinary optics stay scene-linear. The thermal pass runs only in this
         // capture, whose final HDR output also remains linear for the mesh lens.
         Capture->CaptureSource=Thermal?SCS_FinalColorHDR:SCS_SceneColorHDRNoAlpha;
@@ -192,10 +279,23 @@ struct FPhysicalScopeScene
         const FRotator Rotation=FRotationMatrix::MakeFromXZ(ViewToWorld.TransformVector(FVector::UpVector),
             ViewToWorld.TransformVector(FVector::RightVector)).Rotator();
         Capture->SetWorldLocationAndRotation(Projection.ViewOrigin,Rotation);
-        Capture->PostProcessSettings=Camera->PostProcessSettings;
-        Capture->PostProcessBlendWeight=Thermal?1.f:Camera->PostProcessBlendWeight;
-        if(Thermal)Capture->PostProcessSettings.AddBlendable(ThermalMaterial,1.f);
-        Capture->bCameraCutThisFrame=!bWasActive;Capture->CaptureSceneDeferred();
+        if(Thermal!=bThermalBlendableBound||(Thermal&&BoundThermalMaterial.Get()!=ThermalMaterial))
+        {
+            Capture->PostProcessSettings.WeightedBlendables.Array.Reset();
+            if(Thermal&&ThermalMaterial)Capture->PostProcessSettings.AddBlendable(ThermalMaterial,1.f);
+            bThermalBlendableBound=Thermal;
+            BoundThermalMaterial=Thermal?ThermalMaterial:nullptr;
+        }
+        const int32 Interval=FMath::Clamp(PhysicalScopeScene::UpdateInterval.GetValueOnGameThread(),1,3);
+        const bool bZoomChanged=!FMath::IsNearlyEqual(LastCapturePower,DisplayPower,.01f);
+        const bool bShouldCapture=!bWasActive||bZoomChanged||Interval<=1||(CaptureFrameCounter%uint32(Interval))==0;
+        ++CaptureFrameCounter;
+        if(bShouldCapture)
+        {
+            LastCapturePower=DisplayPower;
+            Capture->bCameraCutThisFrame=!bWasActive;
+            Capture->CaptureSceneDeferred();
+        }
         // Store the capture FOV alongside its screen scale for the coverage readback.
         Lens->SetVectorParameterValue(TEXT("ScreenToLens"),FLinearColor(View.Width()/(2.f*Radius),View.Height()/(2.f*Radius),TanHalfFOV,0));
         // The animated mesh supplies each fragment's local position, including during

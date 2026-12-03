@@ -637,6 +637,7 @@ void UFPSPlayerBodyComponent::RebuildWeapons(const TArray<FFPSBodyWeapon>& Weapo
                 :DefinitionPart.RelativeTransform*Weapon->GetSocketTransform(DefinitionPart.Socket,RTS_Component));
             WorldEquipmentHands.Add(Part,static_cast<uint8>(Side));
             FPSBodyEquipment::WorldVisibility(Part);
+            Part->ComponentTags.AddUnique(TEXT("WorldSubAttachment"));
             for(int32 I=0;I<DefinitionPart.Materials.Num();++I)if(auto* Material=DefinitionPart.Materials[I].LoadSynchronous())Part->SetMaterial(I,Material);
             FPSBodyRuneVisual::Apply(Part,DefinitionPart);
             Part->RegisterComponent();WorldParts.Add(Part);
@@ -682,7 +683,11 @@ void UFPSPlayerBodyComponent::UpdateWorldWeaponPresentation()
 {
     const bool BodyVisible=!FPSPlayerBodyWorldBodyHidden();
     const bool BodyShadow=ShouldWorldBodyCastShadow();
-    const auto Apply=[&](UPrimitiveComponent* Mesh)
+    const auto* BodyMesh=GetBodyMesh();
+    const bool bOwnerHidden=BodyMesh&&BodyMesh->bOwnerNoSee;
+    const bool SkipFirstPersonSubAttachmentShadow=BodyShadow&&FPSBodyEquipment::FirstPersonShadowOptEnabled()
+        &&Character.IsValid()&&Character->IsLocallyControlled()&&bOwnerHidden&&!IsThirdPersonViewEnabled()&&!IsDeathViewActive();
+    const auto Apply=[&](UPrimitiveComponent* Mesh,bool bAllowShadow)
     {
         if(!Mesh)return;
         if(const auto* Index=MotionEquipmentIndices.Find(Mesh);Index&&HasMatchingMotionRig(*Index))return;
@@ -691,10 +696,14 @@ void UFPSPlayerBodyComponent::UpdateWorldWeaponPresentation()
         if(Mesh->IsVisible()!=Visible)Mesh->SetVisibility(Visible);
         if(Mesh->bHiddenInGame==Visible)Mesh->SetHiddenInGame(!Visible);
         // A stowed weapon must not leave a floating weapon-shaped shadow.
-        FPSBodyEquipment::ApplyShadowFlags(Mesh,BodyShadow&&!Stowed);
+        FPSBodyEquipment::ApplyShadowFlags(Mesh,BodyShadow&&bAllowShadow&&!Stowed);
     };
-    for(const auto& Weapon:WorldWeapons)Apply(Weapon.Get());
-    for(const auto& Part:WorldParts)Apply(Part.Get());
+    for(const auto& Weapon:WorldWeapons)Apply(Weapon.Get(),true);
+    for(const auto& Part:WorldParts)
+    {
+        const bool bSubAttachment=Part&&Part->ComponentHasTag(TEXT("WorldSubAttachment"));
+        Apply(Part.Get(),!(SkipFirstPersonSubAttachmentShadow&&bSubAttachment));
+    }
 }
 
 void UFPSPlayerBodyComponent::ClearOutfitPresentation()

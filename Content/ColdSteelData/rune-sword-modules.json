@@ -150,7 +150,7 @@
           0
         ],
         "interface": "azure_hilt_v1",
-        "appearance": "Meshy 双曜星环 · 镶金银翼与星晶"
+        "appearance": "镶金银翼 · 星晶护手"
       },
       "starfall_nexus_guard": {
         "mesh": "/Game/Weapons/AzureRunesword20260913/StarfallGuard20261030/MeshyV2/SM_RuneSword_Guard_Starfall_MeshyV2.SM_RuneSword_Guard_Starfall_MeshyV2",
@@ -160,7 +160,7 @@
           0
         ],
         "interface": "azure_hilt_v1",
-        "appearance": "Meshy 星陨天枢 · 银翼金纹与长菱星晶"
+        "appearance": "银翼金纹 · 长菱星晶"
       }
     },
     "grip": {
@@ -262,19 +262,19 @@
     "blade_material": {
       "factory": {
         "mode": 0,
-        "appearance": "原有金属与刃面纹理"
+        "appearance": "原厂金属 · 刃面纹理"
       },
       "folded_steel": {
         "mode": 1,
-        "appearance": "细密层叠锻纹沿刃面延伸，银灰钢面保留柔和高光。"
+        "appearance": "层叠锻纹 · 银灰钢面"
       },
       "dark_iron": {
         "mode": 2,
-        "appearance": "深灰黑金属配细拉丝，刃口呈现克制的银亮反光。"
+        "appearance": "深灰黑金属 · 细拉丝刃口"
       },
       "mithril": {
         "mode": 3,
-        "appearance": "银白刃面带细腻纵向纹理，光泽清透而柔和。"
+        "appearance": "银白刃面 · 细腻纵向纹"
       },
       "damascus_steel": {
         "mode": 4,
@@ -282,15 +282,15 @@
       },
       "meteoric_iron": {
         "mode": 5,
-        "appearance": "深灰半精抛剑面浮现细密晶片，随光线转动显出银灰层次，刃口清亮。"
+        "appearance": "半精抛剑面 · 细密晶片"
       },
       "frost_crystal": {
         "mode": 6,
-        "appearance": "符文长剑专属。冰蓝晶面保留魔晶纹理，剑身与剑根连成一体。"
+        "appearance": "冰蓝晶面 · 魔晶纹理"
       },
       "time_sand_gold": {
         "mode": 7,
-        "appearance": "符文长剑专属。香槟金剑面泛起细腻拉丝亮泽，精抛刃缘清亮，细砂在金属深处缓缓流动。"
+        "appearance": "香槟金拉丝 · 细砂流动"
       }
     }
   },

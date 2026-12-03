@@ -73,7 +73,7 @@
         ],
         "mesh": "/Game/Weapons/XuanChiZhenYue20261004/PanChiGuard20261006/Meshes/SM_XuanChi_Guard_PanChiZhanYue_V1.SM_XuanChi_Guard_PanChiZhanYue_V1",
         "interface": "xuanchi_hilt_v1",
-        "appearance": "原厂青玉中枢 · 左右舒展蟠螭云翼 · 双面铜色实体浮雕与贯通云孔",
+        "appearance": "青玉中枢 · 蟠螭云翼 · 铜色浮雕",
         "rotation_deg": [
           0,
           0,
@@ -263,7 +263,7 @@
               3.0
             ]
           ],
-          "appearance": "赤绳玉坠与柔性剑穗",
+          "appearance": "赤绳玉坠 · 柔性剑穗",
           "materials": {
             "M_XuanChi_Hilt": "/Game/Weapons/XuanChiZhenYue20261004/SurfaceV2/Materials/M_XuanChi_Tassel_V2.M_XuanChi_Tassel_V2"
           }
@@ -294,7 +294,7 @@
         ],
         "mesh": "/Game/Weapons/XuanChiZhenYue20261004/BladeV3/Meshes/SM_XuanChi_Blade_V3.SM_XuanChi_Blade_V3",
         "interface": "xuanchi_hilt_v1",
-        "appearance": "8 毫米等厚剑身 · 连续剑根 · 云螭浅刻槽与锻钢纹理",
+        "appearance": "8毫米等厚剑身 · 云螭刻槽",
         "materials": {
           "M_XuanChi_SteelRelief_V3": "/Game/Weapons/XuanChiZhenYue20261004/JingangRune20261006/Materials/M_XuanChiBladeRuneSurface_Zhenmo_Jingang.M_XuanChiBladeRuneSurface_Zhenmo_Jingang"
         }
@@ -322,7 +322,7 @@
         ],
         "mesh": "/Game/Weapons/XuanChiZhenYue20261004/CommonBlades20261005/Meshes/SM_XuanChi_Blade_extended_edge_V1.SM_XuanChi_Blade_extended_edge_V1",
         "interface": "xuanchi_hilt_v1",
-        "appearance": "延展中段与长锋，保留原装剑根及云螭浅刻纹",
+        "appearance": "延展中段长锋 · 云螭浅刻纹",
         "materials": {
           "M_XuanChi_SteelRelief_V3": "/Game/Weapons/XuanChiZhenYue20261004/JingangRune20261006/Materials/M_XuanChiBladeRuneSurface_Zhenmo_Jingang.M_XuanChiBladeRuneSurface_Zhenmo_Jingang"
         }
@@ -350,7 +350,7 @@
         ],
         "mesh": "/Game/Weapons/XuanChiZhenYue20261004/CommonBlades20261005/Meshes/SM_XuanChi_Blade_heavy_spine_V1.SM_XuanChi_Blade_heavy_spine_V1",
         "interface": "xuanchi_hilt_v1",
-        "appearance": "宽肩厚脊与双侧开刃，保留云螭浅刻纹及亮银金属",
+        "appearance": "宽肩厚脊 · 双侧开刃 · 亮银金属",
         "materials": {
           "M_XuanChi_SteelRelief_V3": "/Game/Weapons/XuanChiZhenYue20261004/JingangRune20261006/Materials/M_XuanChiBladeRuneSurface_Zhenmo_Jingang.M_XuanChiBladeRuneSurface_Zhenmo_Jingang"
         }
@@ -378,7 +378,7 @@
         ],
         "mesh": "/Game/Weapons/XuanChiZhenYue20261004/CommonBlades20261005/Meshes/SM_XuanChi_Blade_feather_edge_V1.SM_XuanChi_Blade_feather_edge_V1",
         "interface": "xuanchi_hilt_v1",
-        "appearance": "收窄剑身与轻薄剑脊，保留连续剑根及云螭浅刻纹",
+        "appearance": "收窄剑身 · 轻薄剑脊 · 连续剑根",
         "materials": {
           "M_XuanChi_SteelRelief_V3": "/Game/Weapons/XuanChiZhenYue20261004/JingangRune20261006/Materials/M_XuanChiBladeRuneSurface_Zhenmo_Jingang.M_XuanChiBladeRuneSurface_Zhenmo_Jingang"
         }

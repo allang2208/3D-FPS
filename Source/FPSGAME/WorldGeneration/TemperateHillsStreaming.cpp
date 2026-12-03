@@ -123,6 +123,16 @@ void ApplyQualityPreset(bool bForce=false)
         {TEXT("r.RayTracing.Culling.Radius"), false, 0, Preset == 2 ? 10000.f : 15000.f},
         {TEXT("r.RayTracing.Culling.Angle"), false, 0, Preset == 2 ? 3.0f : 2.0f},
         {TEXT("r.RayTracing.Geometry.LandscapeGrass"), true, 0, 0.f},
+        {TEXT("r.Shadow.Virtual.SMRT.RayCountLocal"), true, 4, 0.f},
+        // UE 5.8 Epic defaults (-1.5 directional VSM bias, 8 directional SMRT rays, 8px x 128z VolFog)
+        // oversample directional shadow pages (~4-8x) and 3D froxels (8x). Converge to crisp High/Sub-pixel
+        // budgets without losing shadow sharpness; Preset 0 restores Epic defaults via UnsetQualityPreset().
+        {TEXT("r.Shadow.Virtual.ResolutionLodBiasDirectional"), false, 0, Preset == 2 ? 0.0f : -0.5f},
+        {TEXT("r.Shadow.Virtual.ResolutionLodBiasDirectionalMoving"), false, 0, Preset == 2 ? 0.5f : 0.0f},
+        {TEXT("r.Shadow.Virtual.ResolutionLodBiasLocalMoving"), false, 0, 2.0f},
+        {TEXT("r.Shadow.Virtual.SMRT.RayCountDirectional"), true, 4, 0.f},
+        {TEXT("r.VolumetricFog.GridPixelSize"), true, 16, 0.f},
+        {TEXT("r.VolumetricFog.GridSizeZ"), true, 64, 0.f},
         {TEXT("r.LocalFogVolume.HalfResolution"), true, 1, 0.f},
         {TEXT("r.TSR.History.UpdateQuality"), true, 2, 0.f},
         {TEXT("r.TSR.RejectionAntiAliasingQuality"), true, 2, 0.f},
@@ -153,7 +163,11 @@ void ApplyQualityPreset(bool bForce=false)
     const auto* LFVHalf = IConsoleManager::Get().FindConsoleVariable(TEXT("r.LocalFogVolume.HalfResolution"));
     const auto* TSRUpdateQ = IConsoleManager::Get().FindConsoleVariable(TEXT("r.TSR.History.UpdateQuality"));
     const auto* NaniteEdge = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Nanite.MaxPixelsPerEdge"));
-    UE_LOG(LogTemp,Display,TEXT("HILLS_QUALITY preset=%d screen_pct=%.0f hwrt=%d downsample=%d cas=%d rt_rad=%.0f lfv_half=%d tsr_uq=%d nanite_edge=%.2f"),
+    const auto* VSMDirBias = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Shadow.Virtual.ResolutionLodBiasDirectional"));
+    const auto* VSMDirSMRT = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Shadow.Virtual.SMRT.RayCountDirectional"));
+    const auto* VFogPx = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricFog.GridPixelSize"));
+    const auto* VFogZ = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricFog.GridSizeZ"));
+    UE_LOG(LogTemp,Display,TEXT("HILLS_QUALITY preset=%d screen_pct=%.0f hwrt=%d downsample=%d cas=%d rt_rad=%.0f lfv_half=%d tsr_uq=%d nanite_edge=%.2f vsm_dir=%.1f smrt_dir=%d vfog=%dx%d"),
         Preset,
         ScreenPct ? ScreenPct->GetFloat() : 0.f,
         HWRT ? HWRT->GetInt() : -1,
@@ -162,7 +176,11 @@ void ApplyQualityPreset(bool bForce=false)
         RTCullRadius ? RTCullRadius->GetFloat() : -1.f,
         LFVHalf ? LFVHalf->GetInt() : -1,
         TSRUpdateQ ? TSRUpdateQ->GetInt() : -1,
-        NaniteEdge ? NaniteEdge->GetFloat() : -1.f);
+        NaniteEdge ? NaniteEdge->GetFloat() : -1.f,
+        VSMDirBias ? VSMDirBias->GetFloat() : 0.f,
+        VSMDirSMRT ? VSMDirSMRT->GetInt() : -1,
+        VFogPx ? VFogPx->GetInt() : -1,
+        VFogZ ? VFogZ->GetInt() : -1);
 }
 
 void UpdateStreamingBudget(bool Force=false)

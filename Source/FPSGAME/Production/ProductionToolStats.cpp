@@ -49,9 +49,9 @@ FProductionToolStats ColdSteelTool::Evaluate(const FColdSteelItem& Item,const UC
     if(Profile&&Preview&&Item.Definition==RuneboundHammer::Definition)
     {
         const auto* Active=Profile->ActiveProductionTool();
-        const double Installed=Active?RuneboundHammer::AttackMultiplier(*Active):1.;
+        const double Installed=Active?RuneboundHammer::AttackMultiplier(*Active,TEXT("atk")):1.;
         const double Draft=Preview->FindRef(TEXT("hammer_heads"))==RuneboundHammer::StarOathHead?
-            RuneboundHammer::StarOathAttackMultiplier:1.;
+            RuneboundHammer::StarOathPhysicalAttackMultiplier():1.;
         Attack=Attack/Installed*Draft;
     }
     R.PhysicalAttack=Attack;

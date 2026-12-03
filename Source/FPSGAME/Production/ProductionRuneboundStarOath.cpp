@@ -14,6 +14,63 @@
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Serialization/JsonSerializer.h"
+
+namespace
+{
+struct FRuneboundJsonMultipliers
+{
+    double StarOathPhysical=RuneboundHammer::StarOathDefaultAttackMultiplier;
+    double StarOathMagic=RuneboundHammer::StarOathDefaultAttackMultiplier;
+    double DestructionInt=RuneboundHammer::DestructionDefaultAttributeMultiplier;
+    double DestructionWis=RuneboundHammer::DestructionDefaultAttributeMultiplier;
+};
+
+const FRuneboundJsonMultipliers& LoadRuneboundJsonMultipliers()
+{
+    static const FRuneboundJsonMultipliers Cached=[]()
+    {
+        FRuneboundJsonMultipliers Out;
+        FString Text;TSharedPtr<FJsonObject> Root;
+        if(!FFileHelper::LoadFileToString(Text,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData/runebound-warhammer-gunsmith.json")))||
+            !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text),Root)||!Root)return Out;
+        const TArray<TSharedPtr<FJsonValue>>* Columns=nullptr;
+        if(!Root->TryGetArrayField(TEXT("columns"),Columns))return Out;
+        for(const auto& ColVal:*Columns)
+        {
+            const auto Col=ColVal?ColVal->AsObject():nullptr;if(!Col)continue;
+            const TArray<TSharedPtr<FJsonValue>>* Options=nullptr;
+            if(!Col->TryGetArrayField(TEXT("options"),Options))continue;
+            for(const auto& OptVal:*Options)
+            {
+                const auto Opt=OptVal?OptVal->AsObject():nullptr;if(!Opt)continue;
+                const FString Id=Opt->GetStringField(TEXT("id"));
+                const TSharedPtr<FJsonObject>* Stats=nullptr;
+                if(!Opt->TryGetObjectField(TEXT("stats"),Stats)||!Stats||!*Stats)continue;
+                if(Id==RuneboundHammer::StarOathHead)
+                {
+                    (*Stats)->TryGetNumberField(TEXT("physical_attack_mult"),Out.StarOathPhysical);
+                    (*Stats)->TryGetNumberField(TEXT("magic_attack_mult"),Out.StarOathMagic);
+                }
+                else if(Id==TEXT("destruction_mana_rune"))
+                {
+                    (*Stats)->TryGetNumberField(TEXT("intelligence_mult"),Out.DestructionInt);
+                    (*Stats)->TryGetNumberField(TEXT("wisdom_mult"),Out.DestructionWis);
+                }
+            }
+        }
+        return Out;
+    }();
+    return Cached;
+}
+}
+
+double RuneboundHammer::StarOathPhysicalAttackMultiplier(){return LoadRuneboundJsonMultipliers().StarOathPhysical;}
+double RuneboundHammer::StarOathMagicAttackMultiplier(){return LoadRuneboundJsonMultipliers().StarOathMagic;}
+double RuneboundHammer::DestructionIntelligenceMultiplier(){return LoadRuneboundJsonMultipliers().DestructionInt;}
+double RuneboundHammer::DestructionWisdomMultiplier(){return LoadRuneboundJsonMultipliers().DestructionWis;}
 
 bool RuneboundHammer::HasStarOath(const FColdSteelItem& Item)
 {
@@ -24,14 +81,17 @@ bool RuneboundHammer::HasStarOath(const FColdSteelItem& Item)
         (*Parts)->TryGetStringField(TEXT("hammer_heads"),Head)&&Head==StarOathHead;
 }
 
-double RuneboundHammer::AttackMultiplier(const FColdSteelItem& Item)
-{return HasStarOath(Item)?StarOathAttackMultiplier:1.;}
+double RuneboundHammer::AttackMultiplier(const FColdSteelItem& Item,FName Key)
+{
+    if(!HasStarOath(Item))return 1.;
+    return Key==TEXT("matk")?StarOathMagicAttackMultiplier():StarOathPhysicalAttackMultiplier();
+}
 
-double RuneboundHammer::AttackMultiplier(const FColdSteelProfile& State)
+double RuneboundHammer::AttackMultiplier(const FColdSteelProfile& State,FName Key)
 {
     const auto* Item=State.Items.FindByPredicate([&](const FColdSteelItem& I)
         {return I.Place==1&&I.Cell==State.ActiveWeaponSlot;});
-    return Item?AttackMultiplier(*Item):1.;
+    return Item?AttackMultiplier(*Item,Key):1.;
 }
 
 void UProductionToolComponent::QueueRuneboundDetonation(const FHitResult& Hit,const FColdSteelSkillShot& Shot)

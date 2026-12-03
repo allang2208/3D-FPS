@@ -115,7 +115,8 @@ for family,spec in sources.items():
   center=Vector((axis.dot(L),axis.dot(U)))
  # Match the front shape, then transition over a short solid neck to the
  # already-authored closed mount. Only the connecting surfaces are rebuilt.
- transition=.010
+ body_scale=float(json.loads((O/'authoring.json').read_text(encoding='utf-8')).get('uniform_scale',1.0))
+ transition=.007 if body_scale>1.05 else .010
  pivot=F*(cut-transition)+L*center.x+U*(center.y+.003)
  frame=B.copy();frame.translation=pivot
  for ob in originals:
@@ -133,7 +134,8 @@ for family,spec in sources.items():
   for poly in ob.data.polygons:poly.material_index=0
   surface(ob);retained.append(ob)
  source=[];target=[];n=64
- rectangle=[Vector((-.0125,-.012)),Vector((.0125,-.012)),Vector((.0125,.012)),Vector((-.0125,.012))]
+ rw,rh=.0125*body_scale,.012*body_scale
+ rectangle=[Vector((-rw,-rh)),Vector((rw,-rh)),Vector((rw,rh)),Vector((-rw,rh))]
  for j in range(n):
   angle=math.tau*j/n;p=radial(outline,center,angle);q=radial(rectangle,Vector((0,0)),angle)
   source.append(tuple(F*(cut+.0002)+L*p.x+U*p.y))
@@ -160,7 +162,7 @@ for family,spec in sources.items():
  ob.data.calc_loop_triangles()
  report['models'][family]={'name':ob.name,'fbx':str(file),'triangles':len(ob.data.loop_triangles),
    'host':spec['host'],'source_interface':spec['source'],'source_front':front,'interface_cut':cut,
-   'retained_depth':depth,'stock_mount_blender_m':list(pivot),'body_scale':1.0,
+   'retained_depth':depth,'stock_mount_blender_m':list(pivot),'body_scale':body_scale,
    'root_rest_scale':spec['bones']['WPN_root'][7:10],
    'materials':[m.name for m in ob.data.materials],
    'asset':'/Game/Weapons/LegendaryStock20261006/Fitted/'+ob.name}

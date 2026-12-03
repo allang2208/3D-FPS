@@ -120,6 +120,7 @@ void UGunsmithSystem::LoadWarhammerCatalog()
                 (*Stats)->TryGetNumberField(TEXT("attack_speed_mult"),Part.Melee.AttackSpeed);
                 (*Stats)->TryGetNumberField(TEXT("range_mult"),Part.Melee.Range);
                 (*Stats)->TryGetNumberField(TEXT("stamina_mult"),Part.Melee.Stamina);
+                (*Stats)->TryGetNumberField(TEXT("normal_attack_stamina_mult"),Part.Melee.NormalAttackStamina);
                 (*Stats)->TryGetNumberField(TEXT("kill_stamina_max_ratio"),Part.Melee.KillStaminaMaxRatio);
                 (*Stats)->TryGetNumberField(TEXT("critical_chance_add"),Part.Melee.CriticalChanceAdd);
                 (*Stats)->TryGetNumberField(TEXT("melee_critical_chance_add"),Part.Melee.MeleeCriticalChanceAdd);

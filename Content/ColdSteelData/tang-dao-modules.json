@@ -160,7 +160,7 @@
           "M_TangDaoSurface": "/Game/Weapons/TangDao20261002/Longitudinal20261110/M_TangDaoBladeRuneSurface_Longitudinal_yanling_edge_0_V2.M_TangDaoBladeRuneSurface_Longitudinal_yanling_edge_0_V2",
           "M_TangDaoYanlingSteel": "/Game/Weapons/TangDao20261002/Longitudinal20261110/M_TangDaoBladeRuneSurface_Longitudinal_yanling_edge_1_V2.M_TangDaoBladeRuneSurface_Longitudinal_yanling_edge_1_V2"
         },
-        "appearance": "燕翎折面刀尖、双导槽与层叠锻钢纹；保留原有龙纹。",
+        "appearance": "燕翎折面刀尖 · 双导槽 · 锻钢纹",
         "combo_third_attack": "sprint_overhead_rectangle"
       },
       "tengyun_dragon": {
@@ -190,7 +190,7 @@
         "materials": {
           "M_TangDaoTengyunSteel": "/Game/Weapons/TangDao20261002/Longitudinal20261110/M_TangDaoBladeRuneSurface_Longitudinal_tengyun_dragon_0_V2.M_TangDaoBladeRuneSurface_Longitudinal_tengyun_dragon_0_V2"
         },
-        "appearance": "弧形轻量刀尖、龙脊长导槽与鎏金游龙浮雕，流云暗纹融合水波锻钢纹。"
+        "appearance": "轻量弧尖 · 龙脊导槽 · 鎏金游龙"
       }
     },
     "guard": {
@@ -263,7 +263,7 @@
         "materials": {
           "M_TangDaoXuanCloudGuard": "/Game/Weapons/TangDao20261002/XuanCloudGuard20261002/Materials/M_TangDaoXuanCloudGuard.M_TangDaoXuanCloudGuard"
         },
-        "appearance": "四瓣璇云层叠轮廓，双面龙云实体浮雕、贯通云纹镂空与雕纹止滑环。"
+        "appearance": "四瓣璇云 · 龙云浮雕 · 贯通云孔"
       },
       "phoenix_feather": {
         "mesh": "/Game/Weapons/TangDao20261002/PhoenixFeatherGuard20261002/Meshes/SM_TangDao_Guard_phoenix_feather.SM_TangDao_Guard_phoenix_feather",
@@ -287,7 +287,7 @@
           "M_TangDaoPhoenixFeatherGuard_Gilt": "/Game/Weapons/TangDao20261002/PhoenixFeatherGuard20261002/Materials/M_TangDaoPhoenixFeatherGuard_Gilt.M_TangDaoPhoenixFeatherGuard_Gilt",
           "M_TangDaoPhoenixFeatherGuard_Garnet": "/Game/Weapons/TangDao20261002/PhoenixFeatherGuard20261002/Materials/M_TangDaoPhoenixFeatherGuard_Garnet.M_TangDaoPhoenixFeatherGuard_Garnet"
         },
-        "appearance": "凤羽层叠外缘、双面凤首与羽脊实体浮雕、卷云及羽隙贯通镂空，两处红石嵌饰与雕纹止滑环。"
+        "appearance": "凤羽层叠 · 凤首浮雕 · 红石嵌饰"
       }
     },
     "grip": {
@@ -404,7 +404,7 @@
           "M_TangDaoYanlingConeV3_Gilt": "/Game/Weapons/TangDao20261002/YanlingPommel20261002/ConeV3/Materials/M_TangDaoYanlingConeV3_Gilt.M_TangDaoYanlingConeV3_Gilt",
           "M_TangDaoYanlingConeV3_Lacquer": "/Game/Weapons/TangDao20261002/YanlingPommel20261002/ConeV3/Materials/M_TangDaoYanlingConeV3_Lacquer.M_TangDaoYanlingConeV3_Lacquer"
         },
-        "appearance": "环侧宽端直接收向尖端的八面锥；连续折线鎏金甲框、后段小型龙云浮雕、锻钢水波纹与磨亮棱线。"
+        "appearance": "八面锥柄尾 · 鎏金甲框 · 龙云浮雕"
       },
       "tiger_mountain": {
         "mesh": "/Game/Weapons/TangDao20261002/TigerPommel20261002/SideProfileV6/Meshes/SM_TangDao_Pommel_tiger_mountain_SideProfileV6.SM_TangDao_Pommel_tiger_mountain_SideProfileV6",
@@ -433,7 +433,7 @@
           "M_TangDaoTigerPommel_Connector": "/Game/Weapons/TangDao20261002/TigerPommel20261002/Materials/M_TangDaoTigerPommel_Connector.M_TangDaoTigerPommel_Connector",
           "M_TangDaoTigerPommel_ChasedCrown": "/Game/Weapons/TangDao20261002/TigerPommel20261002/Materials/M_TangDaoTigerPommel_ChasedBody.M_TangDaoTigerPommel_ChasedBody"
         },
-        "appearance": "饱满后脑与后鬃，短阔下颌鬃与侧颊连续衔接，虎口侧缘后退、虎目内嵌侧转，长鬃向后下方流转，保留穹顶红石冠与云环接座。"
+        "appearance": "虎首鬃纹 · 穹顶红石 · 云环接座"
       }
     }
   },
