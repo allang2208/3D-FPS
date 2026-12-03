@@ -196,6 +196,7 @@ struct FColdSteelSkillShot
     int32 BowTargetPenetration = 0;
     /** Installed sniper suppressor: reuse the bow's post-damage alarm deferral. */
     bool bSilentLethalShot = false;
+    bool bRedRidgeFireballOnKill = false;
     float FirearmCriticalStunSeconds = 0.f;
     float WeakpointPercent = 0;
     float CriticalDamageBonus = 0;

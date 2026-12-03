@@ -123,7 +123,7 @@ public:
     uint32 M870ShotSequence=0;
     TSet<FString> M870PendingCasingWeapons;
     bool IsHK416Weapon() const { return ActiveInventoryWeaponDefinition == TEXT("ue_hk416"); }
-    bool UsesSingleShotTrigger() const { return !IsG18Weapon() && !bAutomaticTrigger && (IsPistolWeapon() || bSingleShotTrigger); }
+    bool UsesSingleShotTrigger() const { return bAttachmentLocksSemiAuto || (!IsG18Weapon() && !bAutomaticTrigger && (IsPistolWeapon() || bSingleShotTrigger)); }
     FString GetFireModeHint(int32 HandIndex = 0) const;
     UPROPERTY(VisibleAnywhere, Category="Weapon") TObjectPtr<class UPistolDualWieldComponent> DualPistols;
     UPROPERTY(VisibleAnywhere, Category="Skills") TObjectPtr<class UFPSQuickCombatComponent> QuickCombatPistol;
@@ -267,6 +267,7 @@ public:
     void UpdateScopePresentation();
 private:
     TArray<TWeakObjectPtr<class UPrimitiveComponent>> ScopeHiddenParts;
+    void ConfigureMuzzleAttachment(const FString& Variant);
 public:
     void SetGunsmithMagazineAttachment(const FString& Id);
     void SetGunsmithMuzzle(const FString& Variant);
@@ -301,6 +302,9 @@ public:
     bool HasAngledForegrip() const;
     FTransform GetEffectiveMuzzleTransform() const;
     FTransform GetNativeMuzzleTransform() const;
+    // Visual callers can use the cosmetic outlet. Gameplay uses the native frame.
+    FTransform GetEffectiveMuzzleTransform(bool bVisual) const;
+    FTransform GetNativeMuzzleTransform(bool bVisual) const;
     FVector GetEffectiveMuzzleLocation() const;
     FVector GetEffectiveMuzzleForward() const;
     float GetShotgunPelletSpreadMultiplier() const;
@@ -1055,6 +1059,7 @@ private:
     float FirearmEquipRate = 1.f;
     // Cached from this inventory instance on profile publication, never per shot.
     bool bSelectableAutoTrigger = false;
+    bool bAttachmentLocksSemiAuto = false;
     bool bAutomaticTrigger = false;
     UPROPERTY(VisibleAnywhere, Category="Weapon") TObjectPtr<class USpellbookComponent> Spellbook;
     /** Strong references to weapon-specific mechanical/reload/bipod cues preloaded on equip. */

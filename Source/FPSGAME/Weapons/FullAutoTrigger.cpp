@@ -48,6 +48,7 @@ FString AFPSGAMECharacter::GetFireModeHint(int32 HandIndex) const
         const auto& Hand = DualPistols->Hand(HandIndex);
         return Hand.SelectableAutomatic ? FullAutoTrigger::Hint(Hand.Automatic, HandIndex) : FString();
     }
+    if (HandIndex == 0 && bInventoryWeaponReady && bAttachmentLocksSemiAuto) return TEXT("半自动");
     return HandIndex == 0 && bInventoryWeaponReady && bSelectableAutoTrigger
         ? FullAutoTrigger::Hint(bAutomaticTrigger, 0) : FString();
 }
@@ -76,7 +77,7 @@ void AFPSGAMECharacter::ToggleWeaponFireMode(int32 HandIndex)
     }
     else
     {
-        if (HandIndex != 0 || !bInventoryWeaponReady || !bSelectableAutoTrigger
+        if (HandIndex != 0 || !bInventoryWeaponReady || bAttachmentLocksSemiAuto || !bSelectableAutoTrigger
             || IsWeaponBusy(true) || IsCastBlockingLeftHandAction()) return;
         Instance = ActiveInventoryWeapon;
     }

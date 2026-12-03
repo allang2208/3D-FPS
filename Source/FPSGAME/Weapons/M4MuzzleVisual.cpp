@@ -14,6 +14,7 @@
 #include "M16Attachments.h"
 #include "A762WeaponAssets.h"
 #include "AKMSovietCalibration.h"
+#include "AKMRedRidge.h"
 #include "Saiga12KWeaponAssets.h"
 #include "AKMAttachmentVisual.h"
 #include "ASH12WeaponAssets.h"
@@ -48,7 +49,54 @@ bool AFPSGAMECharacter::IsMuzzleSuppressed() const
     return (IsM24Weapon()&&MuzzleVariant==TEXT("m24_factory_suppressor"))||MuzzleVariant==TEXT("true")||MuzzleVariant==TEXT("tactical_suppressor")||MuzzleVariant==TEXT("multi_caliber_suppressor")||((ActiveInventoryWeaponDefinition==TEXT("ue_svd")||ActiveInventoryWeaponDefinition==TEXT("ue_svch"))&&MuzzleVariant==TEXT("sniper_heavy_suppressor"))||(bUseASH12&&MuzzleVariant==TEXT("ash12_tactical_suppressor"))||(IsRSH12Weapon()&&MuzzleVariant==TEXT("rsh12_heavy_suppressor"))||((IsSuper90Weapon()||IsSaiga12KWeapon())&&MuzzleVariant==TEXT("shotgun_suppressor"));
 }
 
+namespace
+{
+const FVector AkmMultiCaliberInlet(.08,57.7,5.08883);
+
+FVector NativeAkmPartLocation(const FString& Variant)
+{
+    // Direct AKM meshes are registered in the rifle frame. The common mesh
+    // also has a local inlet frame on the same .01-scale original mount.
+    return Variant==CommonHK416Parts::Suppressor?AkmMultiCaliberInlet*.01:FVector::ZeroVector;
+}
+}
+
 void AFPSGAMECharacter::SetGunsmithMuzzle(const FString& Variant)
+{
+    // Restore the stock mount before the shared fitter runs. Some variants reuse
+    // their previous transform when the equipped part ID has not changed.
+    if (ActiveInventoryWeaponDefinition==AKMRedRidge::Weapon && !MuzzleVariant.IsEmpty() && MuzzleAttachment)
+        MuzzleAttachment->SetRelativeLocation(NativeAkmPartLocation(MuzzleVariant));
+    ConfigureMuzzleAttachment(Variant);
+
+    FVector SeatWorld;
+    if (ActiveInventoryWeaponDefinition != AKMRedRidge::Weapon || !AKMRedRidge::VisualMuzzleSeat(AKMViewmodel, SeatWorld))
+        return;
+    const FTransform Root = AKMViewmodel->GetSocketTransform(TEXT("WPN_root"));
+    const FVector SeatInRoot = Root.InverseTransformPosition(SeatWorld);
+    if (MuzzleVariant.IsEmpty() || !MuzzleAttachment)
+        return;
+
+    // The fitted AKM meshes bake their rear ring into +Y rifle coordinates.
+    // The multi-caliber mesh instead has a +X part frame and a separate collar.
+    FVector BackFace;
+    if (MuzzleVariant == CommonHK416Parts::Suppressor) BackFace = FVector(-.2, 0., 0.);
+    else
+    {
+        double RearY;
+        if (MuzzleVariant == TEXT("true")) RearY = 57.2;
+        else if (MuzzleVariant == TEXT("tactical_suppressor")) RearY = 57.3;
+        else if (MuzzleVariant == TEXT("brake")) RearY = 56.7;
+        else if (MuzzleVariant == TEXT("titanium_brake")) RearY = 57.5;
+        else return;
+        BackFace = FVector(.08, RearY, 5.08883);
+    }
+    // A 0.15 mm overlap keeps the two end polygons from sharing a depth plane.
+    const FTransform Mount = MuzzleAttachment->GetRelativeTransform();
+    MuzzleAttachment->SetRelativeLocation(SeatInRoot-Mount.TransformVector(BackFace+MuzzleLocalAxis*.015));
+}
+
+void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
 {
     if(M249WeaponAssets::Matches(AKMViewmodel)){SetM249Muzzle(Variant);return;}
     if(IsM24Weapon())
@@ -136,7 +184,7 @@ void AFPSGAMECharacter::SetGunsmithMuzzle(const FString& Variant)
     if(Variant==SniperSuppressorAssets::Part||Variant==SniperSuppressorAssets::Zhiming)
     {
         if(!SniperSuppressorAssets::Supports(ActiveInventoryWeaponDefinition)||!bInventoryWeaponReady)
-        {SetGunsmithMuzzle(TEXT("false"));return;}
+        {ConfigureMuzzleAttachment(TEXT("false"));return;}
         const bool Zhiming=Variant==SniperSuppressorAssets::Zhiming;
         auto* Part=LoadObject<UStaticMesh>(nullptr,Zhiming?SniperSuppressorAssets::ZhimingMesh:SniperSuppressorAssets::MeshPath);
         if(!Part||!AKMViewmodel||!AKMViewmodel->GetSkeletalMeshAsset())return;
@@ -204,19 +252,19 @@ void AFPSGAMECharacter::SetGunsmithMuzzle(const FString& Variant)
     }
     if (Variant == CommonHK416Parts::Suppressor)
     {
-        if (!bInventoryWeaponReady) { SetGunsmithMuzzle(TEXT("false")); return; }
+        if (!bInventoryWeaponReady) { ConfigureMuzzleAttachment(TEXT("false")); return; }
         if (MuzzleVariant == Variant && MuzzleAttachment && MuzzleAttachment->GetStaticMesh())
         { MuzzleAttachment->SetVisibility(true); return; }
         auto* SuppressorMesh = LoadObject<UStaticMesh>(nullptr, *CommonHK416Parts::MeshPath(ActiveInventoryWeaponDefinition, Variant));
         if (!SuppressorMesh) { UE_LOG(LogTemp, Error, TEXT("Multi-caliber suppressor: missing fitted part for %s"), *ActiveInventoryWeaponDefinition); return; }
         // The 715 uses its measured +X-forward muzzle interface. Other hosts
         // retain their normal suppressor's barrel parent and factory visibility.
-        SetGunsmithMuzzle(bUseDanWesson715 ? FString(DanWesson715FittedParts::Brake) : FString(TEXT("true")));
+        ConfigureMuzzleAttachment(bUseDanWesson715 ? FString(DanWesson715FittedParts::Brake) : FString(TEXT("true")));
         if (!MuzzleAttachment || !MuzzleAttachment->IsVisible()) return;
         if (!IsHK416Weapon())
         {
             FVector Inlet = FVector::ZeroVector;
-            if (AKMSoviet::Matches(AKMViewmodel)) Inlet = FVector(.08f, 57.7f, 5.08883f);
+            if (AKMSoviet::Matches(AKMViewmodel)) Inlet = AkmMultiCaliberInlet;
             else if (bUseQBZ191) Inlet = FVector(.0759f, 50.0835f, 6.0775f);
             const FTransform Interface(FRotationMatrix::MakeFromXZ(MuzzleLocalAxis, FVector::UpVector).ToQuat(), Inlet);
             MuzzleAttachment->SetRelativeTransform(Interface * MuzzleAttachment->GetRelativeTransform());
@@ -370,7 +418,9 @@ void AFPSGAMECharacter::SetGunsmithMuzzle(const FString& Variant)
         }
     }
 }
-FTransform AFPSGAMECharacter::GetNativeMuzzleTransform() const
+FTransform AFPSGAMECharacter::GetNativeMuzzleTransform() const { return GetNativeMuzzleTransform(false); }
+
+FTransform AFPSGAMECharacter::GetNativeMuzzleTransform(bool bVisual) const
 {
     FVector Position,Forward;
     const USceneComponent* Anchor=nullptr;
@@ -379,13 +429,24 @@ FTransform AFPSGAMECharacter::GetNativeMuzzleTransform() const
         Anchor=MuzzleAttachment;
         Position=Anchor->GetComponentTransform().TransformPosition(MuzzleLocalTip);
         Forward=Anchor->GetComponentQuat().RotateVector(MuzzleLocalAxis);
+        // Only the mesh was translated. Keep shot and clearance queries on
+        // their original attachment outlet as the animated weapon moves.
+        if (!bVisual && ActiveInventoryWeaponDefinition==AKMRedRidge::Weapon && AKMRedRidge::InstalledOn(AKMViewmodel))
+        {
+            const FVector VisualOffset=Anchor->GetRelativeLocation()-NativeAkmPartLocation(MuzzleVariant);
+            Position-=AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformVector(VisualOffset);
+        }
     }
     else
     {
         if(IsM24Weapon())Position=M24Attachments::BareMuzzle(AKMViewmodel);
         else if(bUseM16)Position=AKMViewmodel->GetSocketTransform(M16WeaponAssets::MuzzleMountBone).TransformPosition(FVector(0.f,M16WeaponAssets::FactoryMuzzleLengthCM*.01f,0.f));
         else if(IsSaiga12KWeapon())Position=AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformPosition(Saiga12KWeaponAssets::Muzzle);
-        else if(AKMSoviet::Matches(AKMViewmodel))Position=AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformPosition(AKMSoviet::Muzzle);
+        else if(AKMSoviet::Matches(AKMViewmodel))
+        {
+            if(!bVisual || !AKMRedRidge::VisualMuzzleSeat(AKMViewmodel,Position))
+                Position=AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformPosition(AKMSoviet::Muzzle);
+        }
         // The SVCh carries its own measured muzzle: the shared WPN_SOCKET_Muzzle bone
         // keeps the SVD's baked position.
         else if(SVCHWeaponAssets::Matches(AKMViewmodel))Position=AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformPosition(SVCHWeaponAssets::MuzzlePoint);
@@ -412,9 +473,11 @@ bool AFPSGAMECharacter::HasShotgunDuckbill() const
     // without loaded cosmetic meshes. Switching/removing the part clears it.
     return (IsSuper90Weapon()||IsSaiga12KWeapon())&&bShotgunDuckbillInstalled;
 }
-FTransform AFPSGAMECharacter::GetEffectiveMuzzleTransform() const
+FTransform AFPSGAMECharacter::GetEffectiveMuzzleTransform() const { return GetEffectiveMuzzleTransform(false); }
+
+FTransform AFPSGAMECharacter::GetEffectiveMuzzleTransform(bool bVisual) const
 {
-    FTransform Frame=GetNativeMuzzleTransform();
+    FTransform Frame=GetNativeMuzzleTransform(bVisual);
     const USceneComponent* Anchor=!MuzzleVariant.IsEmpty()?MuzzleAttachment.Get():nullptr;
     if(const auto* Body=FindComponentByClass<UFPSPlayerBodyComponent>();Body&&Body->IsThirdPersonViewEnabled())
     {

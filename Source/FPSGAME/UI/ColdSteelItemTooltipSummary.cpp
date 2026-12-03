@@ -175,7 +175,7 @@ TArray<FMetric> Metrics(const FColdSteelItem& Item,UColdSteelStatusModel* Model,
     {
         auto S=G->CalculateItem(Item,G->Installed(Item));
         ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(S,Model);
-        const auto Damage=ColdSteelWeaponStats::DamageParts(Item,Model,S.Damage);
+        const auto Damage=ColdSteelWeaponStats::DamageParts(Item,Model,S);
         AddField(ColdSteelDetail::Fields::Damage,Damage.Total(),2);
         AddField(ColdSteelDetail::Fields::BasePhysical,Damage.BasePhysical,2,false,false);
         if(Damage.AddedPhysical>0)AddField(ColdSteelDetail::Fields::AddedPhysical,Damage.AddedPhysical,2,false,false);

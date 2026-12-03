@@ -12,6 +12,7 @@ namespace ColdSteelWeaponStats
     void ApplyFirearmEquipmentHandling(FGunsmithStats& Stats,const UColdSteelStatusModel* Model);
     double Damage(const FColdSteelItem& Item,const UColdSteelStatusModel* Model,double WeaponBase);
     FWeaponDamageParts DamageParts(const FColdSteelItem& Item,const UColdSteelStatusModel* Model,double WeaponBase);
+    FWeaponDamageParts DamageParts(const FColdSteelItem& Item,const UColdSteelStatusModel* Model,const FGunsmithStats& Firearm);
     /** 拉弓速度增量 = 改造 + 装备 + 当前弓的附魔，各项相加。 */
     double BowDrawSpeedBonus(const FColdSteelItem* Item,const UColdSteelStatusModel* Model);
     double Interval(const FColdSteelItem* Item,const UColdSteelStatusModel* Model,double WeaponBase);

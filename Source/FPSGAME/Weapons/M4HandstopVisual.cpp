@@ -12,6 +12,7 @@
 #include "M249Attachments.h"
 #include "M16Attachments.h"
 #include "AKMAttachmentVisual.h"
+#include "AKMRedRidge.h"
 #include "QBZ191Attachments.h"
 #include "ASH12Attachments.h"
 #include "ASH12WeaponAssets.h"
@@ -177,7 +178,13 @@ void AFPSGAMECharacter::SetGunsmithHandstop(const FString& Variant)
     if(bUseM16){PrismHandstop=M16Attachments::Configure(this,AKMViewmodel,PrismHandstop,TEXT("prism"),Variant==TEXT("prism_handstop")&&bInventoryWeaponReady);return;}
     if(bUseASH12){PrismHandstop=ASH12Attachments::Configure(this,AKMViewmodel,PrismHandstop,TEXT("prism"),Variant==TEXT("prism_handstop")&&bInventoryWeaponReady);return;}
     if(bUseQBZ191){PrismHandstop=QBZ191Attachments::Configure(this,AKMViewmodel,PrismHandstop,TEXT("prism"),(Variant==TEXT("prism_handstop"))&&bInventoryWeaponReady);return;}
-    if(AKMSoviet::Matches(AKMViewmodel)){PrismHandstop=AKMAttachment::Configure(this,AKMViewmodel,PrismHandstop,TEXT("prism"),Variant==TEXT("prism_handstop")&&bInventoryWeaponReady);return;}
+    if(AKMSoviet::Matches(AKMViewmodel))
+    {
+        PrismHandstop=AKMAttachment::Configure(this,AKMViewmodel,PrismHandstop,TEXT("prism"),Variant==TEXT("prism_handstop")&&bInventoryWeaponReady);
+        for (auto* Grip : {AngledForegrip.Get(), CantedForegrip.Get(), VerticalForegrip.Get(), PrismHandstop.Get()})
+            AKMRedRidge::FitForegrip(AKMViewmodel,Grip);
+        return;
+    }
     const bool Enabled=Variant==TEXT("prism_handstop")&&bUsingM4Infima&&bInventoryWeaponReady;
     if(PrismHandstop)PrismHandstop->SetVisibility(false);
     if(!Enabled)return;

@@ -1,0 +1,499 @@
+{
+  "asset_root": "Content",
+  "scope": "两款枪身目录内的已存 UE 包（含历史复用依赖）及专属图标；共享原厂资产按项目原路径恢复。",
+  "current_black_falcon": "/Game/Weapons/AKMBlackFalcon/R3/SM_AKM_BlackFalcon_Exterior.SM_AKM_BlackFalcon_Exterior",
+  "finish_revision": "photo-window-02",
+  "active_falcon_stage": "0359991e31dc47e097861c7af6890263",
+  "files": [
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_receiver_black_falcon_chassis.png",
+      "bytes": 1386000,
+      "sha256": "85a824473969e3fb735185a84fec0073f21ba7c20abe9c7da046d42815ff8afa"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_receiver_black_falcon_chassis.uasset",
+      "bytes": 1360901,
+      "sha256": "24ea201f247666e72e88bf7f1eb2e85257ddece47295b4b9b370c48de12f1d8f"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_receiver_iron_sturgeon_red_ridge.png",
+      "bytes": 1423869,
+      "sha256": "1fb61e2960543a22e24011473053310b10595e465fbd55710669c4a8753eaae6"
+    },
+    {
+      "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_receiver_iron_sturgeon_red_ridge.uasset",
+      "bytes": 1398453,
+      "sha256": "2984799b5840b138cac9ec97a11c9233c15c18bf023b39f51e555e5011f34561"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R1/SM_AKM_BlackFalcon_Exterior.uasset",
+      "bytes": 1857652,
+      "sha256": "942cc96402e05697f336f7446156171295b25cd2dd2e26b70407b16bdd75135b"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R1/Surface/M_BF_Finish.uasset",
+      "bytes": 7310,
+      "sha256": "6fa2800b28c55ff7a82aad02084648d2e05801478124bee5b5cf9d788396e670"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R1/Surface/MI_BF_Coat.uasset",
+      "bytes": 4323,
+      "sha256": "e442eecbd544c4ce7b0651407884b094dc8de2c8f4b9d34c2a6b4683861e77f8"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R1/Surface/MI_BF_Polymer.uasset",
+      "bytes": 4356,
+      "sha256": "55dc5571b8a5f80ef184c08d585bafe2b94c32672b50d00e657c5d5d1f02c078"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R1/Surface/MI_BF_Steel.uasset",
+      "bytes": 4334,
+      "sha256": "8fbcd765576730bf6482ef0e4fc96fa23e4e2f19a832ad0acda4b940375770cc"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R1/Surface/T_BF_Coat_BaseColor.uasset",
+      "bytes": 346682,
+      "sha256": "6db87707348248f4a3f943216472251697cedcb960cd7994fce14e97403a11ee"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R1/Surface/T_BF_Coat_NormalGL.uasset",
+      "bytes": 2800549,
+      "sha256": "3b843b6088e4cafef8bf539a1d876a8b55d03348ef62a1a193d9e5e72ce1766f"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R1/Surface/T_BF_Coat_ORM.uasset",
+      "bytes": 1114067,
+      "sha256": "e0f946efaea63eba2e5d9daa894b86592a6603f339cf60a2b5d9d65c090a3b8b"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R1/Surface/T_BF_Polymer_BaseColor.uasset",
+      "bytes": 311929,
+      "sha256": "2a67130a95284ca12830eebe7e37f889765d918537644c31476252fc188c5bf3"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R1/Surface/T_BF_Polymer_NormalGL.uasset",
+      "bytes": 2699858,
+      "sha256": "759b445c8f6ef5f0a6d2d5e38c15b866ae0fdb9073b82aaaed28925816a9fc45"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R1/Surface/T_BF_Polymer_ORM.uasset",
+      "bytes": 851749,
+      "sha256": "2846a64c7e2e0bd35f1d9c25688319cb78f7fda80d95cd13ee0a8ffeb86b022c"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R1/Surface/T_BF_Steel_BaseColor.uasset",
+      "bytes": 236267,
+      "sha256": "55f85c44274ee76f9f92f102eade24215a280d1dd17f9dc770a487451fc3cf44"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R1/Surface/T_BF_Steel_NormalGL.uasset",
+      "bytes": 2130366,
+      "sha256": "fef0fda66a0e6cee17332c7fc419fb151de3a84a5207bfd4169a42ecb5b5fcc9"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R1/Surface/T_BF_Steel_ORM.uasset",
+      "bytes": 776378,
+      "sha256": "772ad594b7d2c9b2e953dfb7158fe18544fd260e5d8dc1d88520e81c23873ecf"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R2/Finish/MI_BF_Coat_R2.uasset",
+      "bytes": 4346,
+      "sha256": "2f349a8d712e279d73257f4d29f8b1f02355c10423a66291227f6fd1df36da0c"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R2/Finish/T_BF_Coat_R2_NormalGL.uasset",
+      "bytes": 1894883,
+      "sha256": "4c77cd02359e0f7e8caaa37693cc1f1357d1bc3466c2f13d8346e1b5e68a22b3"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R2/Finish/T_BF_Coat_R2_ORM.uasset",
+      "bytes": 1054650,
+      "sha256": "5f48316ffe86cd64301b8ee0e68a09dc7392eb9a1a647132e09493c0136d2d29"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R2/SK_AKM_BlackFalcon_FactoryIrons.uasset",
+      "bytes": 12655981,
+      "sha256": "c0208adfe5e1f6aeceb658ae004dc7ff279869043f766b64dbc8d4428fd804e7"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R2/SM_AKM_BlackFalcon_Exterior.uasset",
+      "bytes": 2174867,
+      "sha256": "dda5d894f0521ad26acba6d928d232f6bd21a2e25a3a7a1a1dc91f27bdf836f4"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R3/SM_AKM_BlackFalcon_Exterior.uasset",
+      "bytes": 3928124,
+      "sha256": "7fe86b5aff3c1795847c7177305ace459654e7b6db06fa4836be1c82811bdec5"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R4/Surface/MI_BF_Coat_R4.uasset",
+      "bytes": 4356,
+      "sha256": "de67bffce8254af7df3ef2c719081a63ce7ea3e489bfb6d2b74db59353f21bc4"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R4/Surface/MI_BF_ForeBand_R4.uasset",
+      "bytes": 4400,
+      "sha256": "6e2153621e99cce1a60778608b85c603a20997db9380c86b8e994e9c4aee9117"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R4/Surface/MI_BF_Liner_R4.uasset",
+      "bytes": 4367,
+      "sha256": "da576b63dd008f547a03464147cf41fa23fc6de3f768c63ed2e437ab8ef7e541"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R4/Surface/T_BF_Coat_R4_BaseColor.uasset",
+      "bytes": 299871,
+      "sha256": "941a42eb6453ee1270b770cbe7227c9a10925240d617c2317b94364ca839276a"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R4/Surface/T_BF_Coat_R4_NormalGL.uasset",
+      "bytes": 1722529,
+      "sha256": "6859f9aa8aac647294bcf17d3b97883c808a77608cf87f4be76e68cb797a0274"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R4/Surface/T_BF_Coat_R4_ORM.uasset",
+      "bytes": 1054658,
+      "sha256": "359eb788707b28b21e3840013664f8169d663b1464495237cedfcd947f9a573f"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R4/Surface/T_BF_ForeBand_R4_BaseColor.uasset",
+      "bytes": 299346,
+      "sha256": "4c7ba7c1dbdd41f5dfffc85b2fe8069af49f3d6475fb9307209de5e527dd798e"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R4/Surface/T_BF_ForeBand_R4_NormalGL.uasset",
+      "bytes": 1110091,
+      "sha256": "643a49949d0dbe2fe32b9f7c3b4fe37f182b35fc8e826ad342ea92c978f743cd"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R4/Surface/T_BF_ForeBand_R4_ORM.uasset",
+      "bytes": 997794,
+      "sha256": "6f6165bbd200dde8ec936d2ad48053440d7dcebef785354c6672656acd4e823f"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R4/Surface/T_BF_Liner_R4_BaseColor.uasset",
+      "bytes": 331118,
+      "sha256": "ffc8b61a62e2dc519f58c6a2e3393951a77a18231484005ae38cd79cd36e8732"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R4/Surface/T_BF_Liner_R4_NormalGL.uasset",
+      "bytes": 972094,
+      "sha256": "53a86bd24b71ba7813e0a385de834a0bc10c3d01ff882172124964a0e88fa876"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R4/Surface/T_BF_Liner_R4_ORM.uasset",
+      "bytes": 950643,
+      "sha256": "478d61e8fef1920cb1c7a6deedd92cec396c22104af0b866719fc192c6481f0b"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R15/SM_AKM_RedRidge_FactoryWoodStock.uasset",
+      "bytes": 332622,
+      "sha256": "ccd0234c2fe21e1a3478f72dc27b7c779f3410bb1165ef8552bd99bb74c7e09a"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R19/SM_AKM_RedRidge_OpticClear.uasset",
+      "bytes": 4800550,
+      "sha256": "978b174353bd34f76417843139fabd432f80343364b49160bda9b248fc249bc2"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R19/SM_AKM_RedRidge_PSO1.uasset",
+      "bytes": 433373,
+      "sha256": "78a9efb03dca9eeda0d4da1ba4d5430a2a822603abd9cdd7877fc596a0f35a48"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Materials/M_RR_Copper.uasset",
+      "bytes": 10259,
+      "sha256": "1edb6868d339649d8de3776a0b78009e177a33779b9eb0d5730d3b496eb02c1a"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Materials/M_RR_Garnet.uasset",
+      "bytes": 10259,
+      "sha256": "1fe81b0ac3f5eaf1099ab47ba84a5279c473fbbb345746547dc8cceebefceef9"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Materials/M_RR_Graphite.uasset",
+      "bytes": 10281,
+      "sha256": "34b1a5046c0e51e54d3f9f0b3fa34205a1b406ff7be741931cdf7f53c7f1525b"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Materials/M_RR_Pewter.uasset",
+      "bytes": 10259,
+      "sha256": "8f5cec6dcb7028d22b56b39a1bba84ca7fad411f22150f42db261583a456cb2a"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Materials/M_RR_Ruby.uasset",
+      "bytes": 10237,
+      "sha256": "f81fca8a0107caa3747579656c89ee760816f9bce2c675918aafff88660e821d"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Materials/M_RR_ScarletLip.uasset",
+      "bytes": 10303,
+      "sha256": "357ffa9100caaac4ce13083d0973a09553b50866cb374d33911d93715f80252c"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Materials/M_RR_Twill.uasset",
+      "bytes": 10248,
+      "sha256": "25ca9bdc7c7c33c54875a36647fd774de414777095b21c08985475f4e1056d75"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR10/M_RR_HexReliefFinish_R10.uasset",
+      "bytes": 9683,
+      "sha256": "1405265ad4de1c651f99faa03e7f22347f0ed89f5e08f74d066cfc6b46247e62"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR10/T_R10_BaseColor.uasset",
+      "bytes": 7899314,
+      "sha256": "990cbcd71a0c0172ae7c174585311a9917a983b6feb45f0272a1593f35450d83"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR10/T_R10_Coat.uasset",
+      "bytes": 5942128,
+      "sha256": "66334e25bbca033e534ae8d4757193b778aac0f5bb9d10729b32f2dba7ed58fe"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR10/T_R10_NormalGL.uasset",
+      "bytes": 10731947,
+      "sha256": "b9ac5bdc3fdaf0d773f3b0a3c95428f32c9ac5c2e5960a7df1b9b7ec07140cca"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR10/T_R10_ORM.uasset",
+      "bytes": 5753112,
+      "sha256": "7ef2741662237adbdc5b142917b9523ad4c7bd4c73030a56e46d2826b5f5a72f"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR13/M_RR_HexReliefFinish_R13.uasset",
+      "bytes": 11751,
+      "sha256": "f7337606932a16be890c3cf873941431cd24a0031f30512592526e3d114ac939"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR13/T_R13_BaseColor.uasset",
+      "bytes": 7179033,
+      "sha256": "981ef44af7f76981d234e882da97b4061b529020e9618fbfa90b26ec1629f2b8"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR13/T_R13_Coat.uasset",
+      "bytes": 5024903,
+      "sha256": "c28777cf3e7fb89a5d93db0f3ed9c2782cd099bac9601740c5fc00a30ba4d5b6"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR13/T_R13_NormalGL.uasset",
+      "bytes": 8292661,
+      "sha256": "9ef3abf52d096ff97457860298b6ea51e0ac078603f58fa3d8aeaaf94246b1ec"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR13/T_R13_ORM.uasset",
+      "bytes": 5631645,
+      "sha256": "a97a635e4fe42c160e4ca081b2e29aacdbf1d329e1423f825d9d30f86bd6bbf9"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR14/M_RR_HexReliefFinish_R14.uasset",
+      "bytes": 9683,
+      "sha256": "efbef46155067af1e74c0d4ae04e46a230d4ad96b735b910ad78cf3529192ba7"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR14/T_R14_BaseColor.uasset",
+      "bytes": 7234203,
+      "sha256": "e7d226901ac7915eb979e0a467c586b59514bf696bf19bd8638ea41db2cf4c68"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR14/T_R14_Coat.uasset",
+      "bytes": 5060796,
+      "sha256": "6e8ee7b1cc89c8d4b60396c271c4239801f9f10c7d017376c4d2f3fafbbb0e4c"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR14/T_R14_NormalGL.uasset",
+      "bytes": 8303806,
+      "sha256": "06693e961d01141c94d0c690a0c35641226db2b1b48e0d143e03c46a04aec8c8"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR14/T_R14_ORM.uasset",
+      "bytes": 5684204,
+      "sha256": "82a7c4074ca4b456274f5398bbd12ddf2361d2ccc1c9b37e14e81d560ea4128e"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR16/M_RR_ReferenceLayers_R16.uasset",
+      "bytes": 10746,
+      "sha256": "79caf958f8f79910ebd790e0842bace4f37ce11445de020f5ffb8b6b16871921"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR16/T_R16_BaseColor.uasset",
+      "bytes": 4589826,
+      "sha256": "eb6394ecbabb3dd416cdd741d008dbad31758f39a842f81f93ce722fb7973034"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR16/T_R16_Coat.uasset",
+      "bytes": 3024904,
+      "sha256": "5751db1525d4ecf3cb2685ca61657bb010952a9fe5e9865f2427e46c88621cc1"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR16/T_R16_NormalGL.uasset",
+      "bytes": 4788838,
+      "sha256": "616259d861832afef528b773b78d85097ab1855c2ffbdb3b3ea3b05bbf23c6cd"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR16/T_R16_ORM.uasset",
+      "bytes": 3238740,
+      "sha256": "55d96dea921ecb749e85e157f03a4c39488a3a17bf49181820d2c32e956dc31e"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR7/M_RR_ReferenceFinish_R7.uasset",
+      "bytes": 8350,
+      "sha256": "081f36896c15f2658e844d769432e3ae5b7bfb3610691b4f364fc04e46380813"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR7/T_R7_BaseColor.uasset",
+      "bytes": 4589806,
+      "sha256": "017fd4d1a0ed59fd0b2602838654003c1d5d5cccb9911438bb9eebd47b924173"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR7/T_R7_Coat.uasset",
+      "bytes": 1352471,
+      "sha256": "99ea95ccc59770f9daf1b6c94658d3bdaf0315b84d4507f8bc82dab63519ec9d"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR7/T_R7_NormalGL.uasset",
+      "bytes": 6137043,
+      "sha256": "a11da5f6c145339b1e337bbb85fb327b1a0aab6032e037d85ca4d6becd392b13"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR7/T_R7_ORM.uasset",
+      "bytes": 3238720,
+      "sha256": "5bb6555143b4f149aa80c27a5c616ed02bbcd4c2c3109aaa65a469fdfdadf5bb"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR8/M_RR_HexReliefFinish_R8.uasset",
+      "bytes": 9664,
+      "sha256": "f36e079760b19015a7ad34231eab081565ea604301e703ad4974e724ef1e79e2"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR8/T_R8_BaseColor.uasset",
+      "bytes": 8127970,
+      "sha256": "cc86625071c7b3267b7bcdb0270645578c938f0953787a5ed6ad9b25ade9c572"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR8/T_R8_Coat.uasset",
+      "bytes": 6325825,
+      "sha256": "b04d944ce9d05e977d3b71211094ca343ad3a71049392553500c71f131018e78"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR8/T_R8_NormalGL.uasset",
+      "bytes": 10905278,
+      "sha256": "29c92019089a645e593a7f372923014aad72346072941d0c737f4dce4a8497a7"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/ReferenceR8/T_R8_ORM.uasset",
+      "bytes": 6275892,
+      "sha256": "cf7b83a5fc8185f1ab267bd4028fc0d051fd930cb788a64bd92fbf9958d981a8"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/SM_AKM_RedRidge_Exterior.uasset",
+      "bytes": 4799672,
+      "sha256": "26eb4f55bbcd20ff4d58fda512207de69fbf92ee11b5434b05b8325b2822008e"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_Copper_BaseColor.uasset",
+      "bytes": 1129426,
+      "sha256": "17c36174eb8e4113ade7effcefe8e982c4531ae42745be9eacbd1feb730fed4f"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_Copper_NormalGL.uasset",
+      "bytes": 1624403,
+      "sha256": "83da1c13189230767ae38eff7843bd1b377d7336bae30e024c1cbe5a6ba8fdc4"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_Copper_ORM.uasset",
+      "bytes": 808287,
+      "sha256": "84612470342fd0afde2469ab66d47187333592ba123c9ac1c5999b70f0da149e"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_Garnet_BaseColor.uasset",
+      "bytes": 3766273,
+      "sha256": "088d5493d148698b1adffd6b8106021534bf0cb23129a79bf2cd1845bd120db5"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_Garnet_NormalGL.uasset",
+      "bytes": 4916682,
+      "sha256": "10f8e4647666d1e22fa85b1aa55b1e611e4b5422bcd5a5732fa2bb00860f693e"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_Garnet_ORM.uasset",
+      "bytes": 3158779,
+      "sha256": "ed433a65a90dbc0a2ab3fed846459bb196012a2c42fbc9f4877caebc275ddda3"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_Graphite_BaseColor.uasset",
+      "bytes": 721559,
+      "sha256": "b3da391163579eb4d83d68e1141aaef99431a8ebf4e923a73fad7c96c44383f0"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_Graphite_NormalGL.uasset",
+      "bytes": 1591369,
+      "sha256": "87a08a31ebb435b4a91f2d571b8797a2925162daa3fe71a443b1c45b5f18ef7b"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_Graphite_ORM.uasset",
+      "bytes": 802450,
+      "sha256": "0e01171bf838a681aa9016de1a879c7b95577076a60d75355f0be40a5d6686c4"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_Pewter_BaseColor.uasset",
+      "bytes": 1009702,
+      "sha256": "3a8bae691e4afe4fe1312190dad07a6481d260a541319cc2a3951b0aa9d1f13c"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_Pewter_NormalGL.uasset",
+      "bytes": 1707495,
+      "sha256": "f3aa07c5e6e1c6821ceb8caed1afaa92e436ab64af4bae2bdee93c05f29b0827"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_Pewter_ORM.uasset",
+      "bytes": 820750,
+      "sha256": "7059fd7ea46004f1d17c15cea7b05daedc85f214b4aede6e6e0dd553c7cead89"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_Ruby_BaseColor.uasset",
+      "bytes": 1545632,
+      "sha256": "741182946c45d3d45d590c98177dde2969f09b23c1f724dd1b39e88fe875899e"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_Ruby_NormalGL.uasset",
+      "bytes": 3779193,
+      "sha256": "572b4b39001673b123c11c779647e347336b3aacc9cb4edb9fdbbde6de2e51b3"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_Ruby_ORM.uasset",
+      "bytes": 2518712,
+      "sha256": "f30c0ed88a65cab72d9597dcd04bcdf7ef364a9968e5bad4134bae7be0a5f34f"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_ScarletLip_BaseColor.uasset",
+      "bytes": 1084320,
+      "sha256": "9ed5b49e74afeccdc2a6949a41ffbd22c6113d57699a968626b3a2914708e241"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_ScarletLip_NormalGL.uasset",
+      "bytes": 1346830,
+      "sha256": "7aa28a1f5dd8d7c76b347245cf36d45436c18752ab7bca3cb4c1695b4ad76c8a"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_ScarletLip_ORM.uasset",
+      "bytes": 811988,
+      "sha256": "2f9b18a3a5df43234d9f82e94b2508d12119ce0230228ac119afa8db1df520fa"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_Twill_BaseColor.uasset",
+      "bytes": 3337008,
+      "sha256": "014bdfe6a0f279e74bbe151c96559fcfcf2b3f02af725eb25444f231b8163dca"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_Twill_NormalGL.uasset",
+      "bytes": 9109771,
+      "sha256": "79302bbcacac5e115e3f8b476164671856334e7fd7a13fd936c15aec052efa0f"
+    },
+    {
+      "path": "Weapons/AKMIronSturgeon/R6/Textures/T_RR_Twill_ORM.uasset",
+      "bytes": 2694594,
+      "sha256": "e7c13a2a8d0e019073e4aa86ac5e5e4955d474365bd2c29bd9e7b6006aa67a73"
+    }
+  ]
+}

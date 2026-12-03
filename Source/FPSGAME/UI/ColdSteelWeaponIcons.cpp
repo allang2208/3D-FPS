@@ -18,6 +18,8 @@
 #include "../FPSGAMEPlayerController.h"
 #include "../Weapons/GunsmithSystem.h"
 #include "../Weapons/M24Attachments.h"
+#include "../Weapons/AKMRedRidge.h"
+#include "../Weapons/AKMBodyExterior.h"
 #include "../Weapons/RSH12MuzzleAssets.h"
 #include "../Weapons/Super90WeaponAssets.h"
 #include "../Weapons/M24WeaponAssets.h"
@@ -83,6 +85,8 @@ FString UColdSteelWeaponIcons::Key(const FColdSteelItem& I) const
     if(I.Definition==M870WeaponAssets::Definition)Result+=TEXT("|gun_only=2");
     if(I.Definition==TEXT("ue_rsh12"))Result+=TEXT("|barrel_frame=2|mechanism=1");
     if(I.Definition==TEXT("ue_m249"))Result+=TEXT("|icon_studio=4");
+    if(I.Definition==AKMRedRidge::Weapon && Parts.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id)
+        Result+=TEXT("|red_ridge_mounts=19");
     for(const auto& N:Names)Result+=TEXT("|")+N+TEXT("=")+Parts[N];return Result;
 }
 FString UColdSteelWeaponIcons::Request(const FColdSteelItem& I,bool bJustModified)
@@ -278,10 +282,14 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
     const auto Parts=bCatalogExport?(I.Definition==M24WeaponAssets::Definition?M24WeaponAssets::FactoryParts():FGunsmithParts()):GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Installed(I);
     // One fitting per tick; the game-thread component APIs are not thread safe.
     if(AttachmentStep<11){
-        const TCHAR* Slots[]={TEXT("underbarrel"),TEXT("optic"),TEXT("magazine"),TEXT("muzzle"),TEXT("stock"),TEXT("reargrip"),TEXT("tactical"),TEXT("bipod"),TEXT("reload_device"),TEXT("bolt"),TEXT("sights")};
+        const bool bAkm=I.Definition==AKMRedRidge::Weapon;
+        const TCHAR* Slots[]={bAkm?TEXT("body"):TEXT("underbarrel"),TEXT("optic"),TEXT("magazine"),TEXT("muzzle"),TEXT("stock"),TEXT("reargrip"),TEXT("tactical"),TEXT("bipod"),TEXT("reload_device"),bAkm?TEXT("underbarrel"):TEXT("bolt"),TEXT("sights")};
         FFPSPerformanceScope FitScope(bCatalogExport?nullptr:GetGameInstance(),TEXT("Icon.AttachmentSlice"),Slots[AttachmentStep]);
         switch(AttachmentStep++){
-        case 0:Rig->SetGunsmithHandstop(Parts.FindRef(I.Definition==M24WeaponAssets::Definition?TEXT("body"):TEXT("underbarrel")));break;
+        case 0:
+            if(bAkm)AKMBodyExterior::Apply(Mesh,Parts.FindRef(AKMRedRidge::Slot));
+            else Rig->SetGunsmithHandstop(Parts.FindRef(I.Definition==M24WeaponAssets::Definition?TEXT("body"):TEXT("underbarrel")));
+            break;
         case 1:Rig->SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));break;
         case 2:Rig->SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));break;
         case 3:Rig->SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));break;
@@ -291,7 +299,10 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
         case 7:Rig->SetGunsmithBipod(Parts.FindRef(TEXT("bipod")));break;
         case 8:Rig->SetSuper90Speedloader((I.Definition==Super90WeaponAssets::Definition||I.Definition==M870WeaponAssets::Definition)
             &&Parts.FindRef(TEXT("reload_device"))==Super90SpeedloaderAssets::Id);break;
-        case 9:if(I.Definition==M24WeaponAssets::Definition)M24Attachments::SetBoltMaterial(Mesh,Parts.FindRef(TEXT("bolt")));break;
+        case 9:
+            if(I.Definition==M24WeaponAssets::Definition)M24Attachments::SetBoltMaterial(Mesh,Parts.FindRef(TEXT("bolt")));
+            else if(bAkm)Rig->SetGunsmithHandstop(Parts.FindRef(TEXT("underbarrel")));
+            break;
         default:Rig->UpdateFoldingSights(1.f);break;
         }
         return true;

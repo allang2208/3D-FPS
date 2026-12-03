@@ -246,10 +246,21 @@ public:
     TWeakObjectPtr<APawn> GenericMeleePawn;
     uint32 GenericMeleeSequence=0,LastGenericMeleeSequence=0;
     double GenericMeleeReadyAt=0.;
+    struct FGunTrajectory
+    {
+        FVector Eye=FVector::ZeroVector,ViewForward=FVector::ForwardVector;
+        float TraceRange=0.f,EffectiveRange=0.f;
+        double Interval=0.;
+        int32 MaxTargets=1;
+        TSet<TWeakObjectPtr<AActor>> Targets;
+    };
+    void CaptureGunTrajectory(FGunTrajectory& Trajectory,AFPSGAMECharacter* Shooter,const FColdSteelItem& Item,double Interval);
+    const FGunTrajectory* FindGunTrajectory(const FColdSteelNetHitReport& Report,const APawn* Pawn) const;
     struct FGenericLaunch
     {
         FColdSteelItem Item;
         TWeakObjectPtr<APawn> Pawn;
+        TSharedPtr<FGunTrajectory> Trajectory;
         uint32 Sequence=0;
         int32 Rounds=1;
         double At=0.,Expires=0.,ReadyAt=0.;
@@ -670,15 +681,12 @@ private:
     };
     TMap<FString,FServerGunLedger> ServerGunLedgers;
     // Short-lived launch context for M24 bullets still in flight after a swap.
-    struct FM24Launch
+    struct FM24Launch : FGunTrajectory
     {
         FColdSteelItem Item;
         TWeakObjectPtr<APawn> Pawn;
-        FVector Eye,ViewForward;
-        float TraceRange=0.f,EffectiveRange=0.f;
-        double At=0.,Expires=0.,Interval=0.;
-        int32 Rounds=1,MaxTargets=1;
-        TSet<TWeakObjectPtr<AActor>> Targets;
+        double At=0.,Expires=0.;
+        int32 Rounds=1;
     };
     TMap<uint32,FM24Launch> M24Launches;
     uint32 LastM24LaunchSequence=0;

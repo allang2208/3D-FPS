@@ -179,7 +179,7 @@ TArray<TSharedRef<SWidget>> UColdSteelCodexPage::WeaponDetailRows(const FString&
         }
         else
         {
-            const FWeaponDamageParts Parts = ColdSteelWeaponStats::DamageParts(Probe, Model, Stats.Damage);
+            const FWeaponDamageParts Parts = ColdSteelWeaponStats::DamageParts(Probe, Model, Stats);
             Rows.Add(DetailRow(TEXT("武器总伤害"), FormatNumber(Parts.Total(), 1), ColdSteelUI::TextPrimary));
             Rows.Add(DetailRow(TEXT("攻击间隔"), FString::Printf(TEXT("%d ms"),
                 FMath::RoundToInt(ColdSteelWeaponStats::Interval(&Probe, Model, Stats.Interval) * 1000.)), ColdSteelUI::TextPrimary));

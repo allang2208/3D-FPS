@@ -5,6 +5,7 @@
 #include "FPSFireballProjectile.generated.h"
 class APawn;
 class UFPSFireballComponent;
+class UColdSteelStatusModel;
 class UNiagaraComponent;
 class UNiagaraSystem;
 class UPointLightComponent;
@@ -22,6 +23,8 @@ class FPSGAME_API AFPSFireballProjectile : public AActor
     friend class UFPSFireballComponent;
 public:
     AFPSFireballProjectile();
+    /** An equipment-triggered blast starts at impact, independently of the player's prepared spell. */
+    void DetonateAtRest(APawn* Caster, const FFireballCast& Snapshot);
     void Prepare(UFPSFireballComponent* Ability,APawn* Caster,const FFireballCast& Snapshot,UNiagaraSystem* CoreFX,UNiagaraSystem* TrailFX,UNiagaraSystem* ImpactFX,UMaterialInterface* WaveMaterial,USoundBase* HitSound);
     /** Autonomous NPC cast (e.g., Village Elf Archmage): no player UFPSFireballComponent required; self-loads presentation assets on clients. */
     void PrepareAutonomous(APawn* Caster,const FFireballCast& Snapshot,const FVector& SpawnLocation,UNiagaraSystem* CoreFX,UNiagaraSystem* TrailFX,UNiagaraSystem* ImpactFX,UMaterialInterface* WaveMaterial,USoundBase* HitSound);
@@ -79,6 +82,7 @@ private:
     UPROPERTY(Replicated) FVector_NetQuantize NetExplodeNormal=FVector::UpVector;
     UPROPERTY(Replicated) uint8 bNetSurfaceHit=0;
     UPROPERTY(Replicated) uint8 bNetAutonomous=0;
+    UPROPERTY(Replicated) bool bImpactOnly=false;
     FVector Velocity=FVector::ZeroVector;
     /** Ballistic launch state: the flight and the preview share this integration exactly. */
     FVector LaunchPosition=FVector::ZeroVector,LaunchVelocity=FVector::ZeroVector;
@@ -105,10 +109,12 @@ private:
     void TickFinished(float Delta);
     void RefreshAimPreview();
     void Explode(const FHitResult* Hit);
+    UColdSteelStatusModel* ImpactModel() const;
     /** 爆炸表现：FX/声音/草压/冲击环——服务端与远端副本共用，不含结算。 */
     void PresentExplosion(const FVector& Contact,const FVector& Normal,bool bSurfaceHit);
     void PresentMoltenUpgrade();
     void PresentAftershock();
+    void SpawnImpactEffects(const FVector& Contact,const FVector& Normal,bool bSurfaceHit,bool bAftershock);
     /** 客户副本的施法者侧字段回填（NetXxx→Cast），并懒绑 Source/Active。 */
     void ResolveNetState();
     /** 远端副本不跑 Prepare：FX 资产经 Source 组件侧装载好后回填。 */

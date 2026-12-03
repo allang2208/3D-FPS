@@ -1,4 +1,6 @@
 #include "../Weapons/GunsmithModificationTier.h"
+#include "../Weapons/AKMRedRidge.h"
+#include "../Weapons/AKMBodyExterior.h"
 #include "ColdSteelTextToolTip.h"
 #include "M4GunsmithWidget.h"
 #include "../Weapons/TacticalDeviceVariants.h"
@@ -373,6 +375,11 @@ TSharedRef<SWidget> UM4GunsmithWidget::BuildOption(const FString& SlotKey,const 
         if(const auto* Catalog=Model()->ModifiableWeapon(Model()->Definition());Catalog&&Catalog->Source)
             Catalog->Source->TryGetStringField(TEXT("shared_icon_weapon"),IconWeapon);
     FString WeaponIconKey=IconWeapon+TEXT("_")+IconSlot+TEXT("_")+IconId;
+    if(Weapon==AKMRedRidge::Weapon && SlotKey==AKMRedRidge::Slot)
+    {
+        if(Id==AKMRedRidge::Id || Id==AKMBlackFalcon::Id)WeaponIconKey=IconWeapon+TEXT("_receiver_")+Id;
+        else if(Id==TEXT("false"))WeaponIconKey=TEXT("category_body");
+    }
     if((IsBowWorkbench()||IsMeleeWorkbench())&&Id==TEXT("false"))
         if(const auto* Catalog=Model()->ModifiableWeapon(Model()->Definition());Catalog&&Catalog->Source)
         {

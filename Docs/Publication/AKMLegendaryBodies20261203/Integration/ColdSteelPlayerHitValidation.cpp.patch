@@ -1,0 +1,95 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp
+@@ -261,19 +261,21 @@
+     const auto* GenericLaunch=FindGenericLaunch(Report,Shooter);
+     const auto* M24Launch=FindM24Launch(Report,Shooter);
+-    if(M24Launch)
++    const FGunTrajectory* Trajectory=M24Launch;
++    if(GenericLaunch)Trajectory=GenericLaunch->Trajectory.Get();
++    if(Trajectory)
+     {
+         // A stowed weapon is an exception to the held-group check. Restrict
+         // that exception to the original view cone, with near-muzzle parallax.
+-        const FVector Travel=FVector(Report.ImpactPoint)-M24Launch->Eye;
++        const FVector Travel=FVector(Report.ImpactPoint)-Trajectory->Eye;
+         if(!OutDeclaredItem&&Travel.SizeSquared()>FMath::Square(200.f)
+-            &&FVector::DotProduct(Travel.GetSafeNormal(),M24Launch->ViewForward)<FMath::Cos(FMath::DegreesToRadians(25.f)))
++            &&FVector::DotProduct(Travel.GetSafeNormal(),Trajectory->ViewForward)<FMath::Cos(FMath::DegreesToRadians(25.f)))
+         {OutReason=TEXT("stowed gun launch direction mismatch");return false;}
+-        if(FVector::DistSquared(M24Launch->Eye,FVector(Report.AimOrigin))>FMath::Square(600.f))
++        if(FVector::DistSquared(Trajectory->Eye,FVector(Report.AimOrigin))>FMath::Square(600.f))
+         {OutReason=TEXT("gun launch origin mismatch");return false;}
+-        if(M24Launch->Targets.Num()>=M24Launch->MaxTargets||M24Launch->Targets.Contains(Report.Target.Get()))
++        if(Trajectory->Targets.Num()>=Trajectory->MaxTargets||Trajectory->Targets.Contains(Report.Target.Get()))
+         {OutReason=TEXT("round contacts exhausted");return false;}
+     }
+     if(M24Launch)OutDeclaredItem=&M24Launch->Item;
+-    if(GenericLaunch&&OutDeclaredItem)OutDeclaredItem=&GenericLaunch->Item;
++    if(GenericLaunch&&(OutDeclaredItem||Trajectory))OutDeclaredItem=&GenericLaunch->Item;
+     if(Report.FireSequence&&!(Report.AttackMeta&(0x20|0x80)))
+     {
+@@ -407,5 +409,5 @@
+     const bool PistolItem=OutDeclaredItem&&ColdSteelInventory::IsDualPistol(*OutDeclaredItem);
+     const double HeldInterval=PistolItem&&HitGunsmith?ColdSteelWeaponStats::Interval(OutDeclaredItem,ShadowModel,HitGunsmith->CalculateItem(*OutDeclaredItem,HitGunsmith->Installed(*OutDeclaredItem)).Interval)/LightningHaste::ActionSpeed(Shooter):Shooter->EffectiveFireInterval();
+-    const double Interval = bUnarmed?double(StaffQuickCombatMotion::Length)/LightningHaste::ActionSpeed(Shooter):FMath::Max(0.01,M24Launch?M24Launch->Interval:HeldInterval);
++    const double Interval = bUnarmed?double(StaffQuickCombatMotion::Length)/LightningHaste::ActionSpeed(Shooter):FMath::Max(0.01,Trajectory?Trajectory->Interval:HeldInterval);
+     FireTokenBucket = FMath::Min(6.f, FireTokenBucket + static_cast<float>((Now - LastFireTokenRefillAt) / Interval));
+     LastFireTokenRefillAt = Now;
+@@ -455,5 +457,5 @@
+     const bool bProjectile = !StaffSwing&&!bUnarmed&&!(Report.AttackMeta&(0x20|0x80))&&((Report.AttackMeta & 0x40) != 0
+         || (OutDeclaredItem && ColdSteelInventory::IsBow(*OutDeclaredItem))
+-        || M24Launch || Shooter->ProjectileSpeedCM > 0.f);
++        || Trajectory || Shooter->ProjectileSpeedCM > 0.f);
+     if (!bProjectile)
+     {
+@@ -466,5 +468,5 @@
+     }
+     float MaxRange = bUnarmed?UnarmedPunch::ReachCM+120.f:Shooter->TraceDistance*1.25f;
+-    if(M24Launch)MaxRange=M24Launch->TraceRange*1.25f;
++    if(Trajectory)MaxRange=Trajectory->TraceRange*1.25f;
+     if(PistolItem&&Gunsmith)MaxRange=FMath::Max(10000.f,float(Gunsmith->CalculateItem(*OutDeclaredItem,Gunsmith->Installed(*OutDeclaredItem)).Range)*300.f)*1.25f;
+     if(StaffSwing)MaxRange=ShadowModel->QuickCombatDefinition().QuickCombat.RangeCM+120.f;
+@@ -511,5 +513,5 @@
+             MaxRange=FMath::Max(MaxRange,AzureDragonReach::ClawReachCM*1.1f);
+     }
+-    if (FVector::Dist(M24Launch?M24Launch->Eye:Shooter->GetActorLocation(), FVector(Report.ImpactPoint)) > MaxRange)
++    if (FVector::Dist(Trajectory?Trajectory->Eye:Shooter->GetActorLocation(), FVector(Report.ImpactPoint)) > MaxRange)
+     { OutReason = TEXT("range"); return false; }
+     const float Range = FVector::Dist(FVector(Report.AimOrigin), FVector(Report.ImpactPoint));
+@@ -519,9 +521,12 @@
+     // 弹道武器也检查直线视线；宁可拒绝少数越障弧线，也不接受墙后伪报。
+     {
+-        const FVector ServerEye=M24Launch?M24Launch->Eye:Shooter->GetPawnViewLocation();
++        const FVector ServerEye=Trajectory?Trajectory->Eye:Shooter->GetPawnViewLocation();
+         if(FVector::Dist(ServerEye,FVector(Report.ImpactPoint))>MaxRange)
+         { OutReason=TEXT("range"); return false; }
+         FFPSAttackQuery LOSParams(SCENE_QUERY_STAT(NetHitLOS),true,Shooter);
+         if (Report.Target) LOSParams.AddIgnoredActor(Report.Target.Get());
++        if(GenericLaunch&&Trajectory)
++            for(const auto& Previous:Trajectory->Targets)
++                if(const auto* PiercedPawn=Cast<APawn>(Previous.Get()))LOSParams.AddIgnoredActor(PiercedPawn);
+         FHitResult LOSHit;
+         // Whirlwind, the heavy/dash family and third-stage area finishers must
+@@ -565,5 +570,5 @@
+             // The client-controlled AimOrigin cannot define the rewind segment;
+             // use the server's eye position and the reported impact point.
+-            FMath::SegmentDistToSegmentSafe(M24Launch?M24Launch->Eye:Shooter->GetPawnViewLocation(), FVector(Report.ImpactPoint),
++            FMath::SegmentDistToSegmentSafe(Trajectory?Trajectory->Eye:Shooter->GetPawnViewLocation(), FVector(Report.ImpactPoint),
+                 CapBottom, RewoundTop, OnShot, OnAxis);
+             const float MissDist = FVector::Dist(OnShot, OnAxis);
+@@ -655,6 +660,6 @@
+     // 弹种倍率对每种枪都生效（AP ×1.05、独头 ×0.75、箭形 ×0.9）；此前只有霰弹枪乘了它，
+     // 远端客户端打 AP 弹会比单机/主机少 5%。
+-    const auto* M24Launch=FindM24Launch(Report,Shooter);
+-    const float Distance = FVector::Dist(M24Launch?M24Launch->Eye:Shooter->GetPawnViewLocation(),FVector(Report.ImpactPoint));
++    const auto* Trajectory=FindGunTrajectory(Report,Shooter);
++    const float Distance = FVector::Dist(Trajectory?Trajectory->Eye:Shooter->GetPawnViewLocation(),FVector(Report.ImpactPoint));
+     const float AmmoDamage=Item?ShadowModel->AmmoDamageMultiplier(*Item):1.f;
+     const bool bShotgun=Item&&(TubeShotgunAssets::Supports(Item->Definition)||Item->Definition==TEXT("ue_saiga12k"));
+@@ -662,5 +667,5 @@
+         /ShadowModel->AmmoProjectileCount(*Item,Super90WeaponAssets::PelletCount):AmmoDamage;
+     return Panel * ConvergenceScale * PelletScale
+-        * WeaponDamageFalloff::Multiplier(Distance,M24Launch?M24Launch->EffectiveRange:
++        * WeaponDamageFalloff::Multiplier(Distance,Trajectory?Trajectory->EffectiveRange:
+             Item&&ColdSteelInventory::IsDualPistol(*Item)&&G?float(G->CalculateItem(*Item,G->Installed(*Item)).Range)*100.f:Shooter->EffectiveWeaponRangeCM);
+ }

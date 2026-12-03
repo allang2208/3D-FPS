@@ -172,9 +172,14 @@ void UGunsmithSystem::Initialize(FSubsystemCollectionBase& Collection)
                 A.ReadSpecialEffects(P);
                 const auto T=P->GetObjectField(TEXT("stats"));A.ADS=Num(T,TEXT("ads_percent"));A.Recoil=Num(T,TEXT("recoil_mult"),1);A.Shake=Num(T,TEXT("shake_mult"),1);A.Stability=Num(T,TEXT("stability_mult"),1);
                 A.EquipSpeedBonus=Num(T,TEXT("equip_speed_bonus"));
+                A.FirearmPhysicalDamageMultiplier=Num(T,TEXT("physical_damage_mult"),1.);
+                T->TryGetBoolField(TEXT("semi_auto_only"),A.bSemiAutoOnly);
                 A.FirearmCriticalDamageBonus=Num(T,TEXT("crit_damage_bonus"));
                 A.CriticalStunSeconds=Num(T,TEXT("critical_stun_seconds"));
-                A.ADSSeconds=Num(T,TEXT("ads_seconds"));A.Speed=Num(T,TEXT("bullet_speed_mult"),1);A.Interval=Num(T,TEXT("fire_interval_mult"),1);A.Spread=Num(T,TEXT("hip_spread_mult"),1);A.Range=Num(T,TEXT("range_mult"),1);A.Reload=Num(T,TEXT("reload_mult"),1);A.EmptyReload=Num(T,TEXT("empty_reload_mult"),A.Reload);A.Magazine=Num(T,TEXT("mag_delta"));Options.Add(A);
+                double IntervalSeconds=0.;
+                A.Interval=T->TryGetNumberField(TEXT("fire_interval_seconds"),IntervalSeconds) && IntervalSeconds>0. && W.Base.Interval>0.
+                    ?IntervalSeconds/W.Base.Interval:Num(T,TEXT("fire_interval_mult"),1);
+                A.ADSSeconds=Num(T,TEXT("ads_seconds"));A.Speed=Num(T,TEXT("bullet_speed_mult"),1);A.Spread=Num(T,TEXT("hip_spread_mult"),1);A.Range=Num(T,TEXT("range_mult"),1);A.Reload=Num(T,TEXT("reload_mult"),1);A.EmptyReload=Num(T,TEXT("empty_reload_mult"),A.Reload);A.Magazine=Num(T,TEXT("mag_delta"));Options.Add(A);
             }W.Options.Add(FString(*S.Key),Options);
         }Weapons.Add(W.Id,W);
     }
@@ -457,6 +462,8 @@ FGunsmithStats UGunsmithSystem::Calculate(const FString& D,const FGunsmithParts&
             A.EquipSpeedBonus=FMath::Min(0.,A.EquipSpeedBonus);
         }
         R.EquipSpeedBonus+=A.EquipSpeedBonus;
+        R.FirearmPhysicalDamageMultiplier*=A.FirearmPhysicalDamageMultiplier;
+        R.bSemiAutoOnly|=A.bSemiAutoOnly;
         R.FirearmCriticalDamageBonus+=A.FirearmCriticalDamageBonus;
         R.CriticalStunSeconds=FMath::Max(R.CriticalStunSeconds,A.CriticalStunSeconds);
         R.ADSPercent+=A.ADS;R.ADSSeconds+=A.ADSSeconds;R.RecoilMultiplier*=A.Recoil;R.ShakeMultiplier*=A.Shake;R.StabilityMultiplier*=A.Stability;R.Capacity+=A.Magazine;R.Interval*=A.Interval;R.Reload*=A.Reload;R.EmptyReload*=A.EmptyReload;R.Speed*=A.Speed;R.Range*=A.Range;R.Spread*=A.Spread;++R.ActiveParts;

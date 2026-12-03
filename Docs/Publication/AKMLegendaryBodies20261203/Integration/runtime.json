@@ -1,0 +1,403 @@
+{
+  "baseline": "d1380629a77ed064dbd045c8176d55b27aecc637",
+  "runtime": [
+    {
+      "path": "Source/FPSGAME/Characters/FPSBodyGunAim.cpp",
+      "base_sha256_lf": "1688fdce285a6b58033d6bbc6e3c216d21f9585147105cc6963109ec11df31a4",
+      "published_sha256_lf": "303ab53d88cf77771568eb4d37d0f87e41b9f56fa50dd9a34a06fbcf4a251e3a",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSBodyRifleStockContacts.h",
+      "base_sha256_lf": "74bb6e12dbbb7b2fbae88bfc3a1600927a7ae76dbbaff50347df9a9a1756b04a",
+      "published_sha256_lf": "fba0d2b82ae2eb54c7850be9fcdcddc86059430e33309cee1d762df1cc57f54d",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSGunPresentationTypes.h",
+      "base_sha256_lf": "633eb1a749c531e8ec5166ea48ce057ad9536ea0af2a5d2c888863d9cfaec245",
+      "published_sha256_lf": "b59458ca4aa3c7418e3335b5f0dffe182b5103da598c2ad7e33efabf2b20b830",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyComponent.h",
+      "base_sha256_lf": "f9d93e3203ab02819bbf1d268c41361643cc9454fd3feb61c4a416169a37b231",
+      "published_sha256_lf": "6f372a27d61e832eefe5c093077ea1fdfb292beea3a3becd408f346a913f760b",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp",
+      "base_sha256_lf": "3dbc25c495590cb8a29c802819f17ca0068dac18e79795cabf5b29b11ae64a6c",
+      "published_sha256_lf": "456031b86c2a4795e9655fb63cfb1b12015b0c6f7fc8b3a321885ec7c588a7b2",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyGunEffects.cpp",
+      "base_sha256_lf": "4ee157367711296a59c83c01b6ae59b39353d2ad49474eb93787d54c36c9a1e0",
+      "published_sha256_lf": "ce61b02a3fb3fcd7ac6a473cdd5be0af3a9d7b86fc05f7d39061528470ff6a2f",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacter.h",
+      "base_sha256_lf": "fbe95e24af9d4fb88449781a69b1c42b0699ba25bfdfcf700bb69bea7c1e117a",
+      "published_sha256_lf": "83f949e7f03d6a944ea362d03f485ba08e2c9e001d64f23a50aa73cbb2c8cdfb",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterProfile.cpp",
+      "base_sha256_lf": "a07d14d7849df677f7964db0e15979774e12370f595c139a58ae3c9bd253c5ca",
+      "published_sha256_lf": "46629fe622cc1b6688c2b4a6801a5afcbd8c8597d4fb61478ddffc1335ad22b5",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/UnknownHumanoidLoadout.cpp",
+      "base_sha256_lf": "d691684d9bea53f2cddb0915e8c24d70ef2cd9ad7535a72c76203acb896ead82",
+      "published_sha256_lf": "67048c4718eea95a0e9002d3490684f89bb389d828d7fb4972935b6ce9a5aab0",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Multiplayer/ColdSteelGenericLaunch.cpp",
+      "base_sha256_lf": "6292bdd008a090b17b69849ff1c8f90eccfd8037428a52ef64428b04a45c3e8e",
+      "published_sha256_lf": "d92837c3eaadf0f15715da30a480613018691ab3cb95e5c4ab1221b6938b89f6",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Multiplayer/ColdSteelPlayerState.h",
+      "base_sha256_lf": "5a1238697d73e89b7ebbddb51d10e44fc4a682c978aab185894bdbd8e4fdcc75",
+      "published_sha256_lf": "4edaed56b8678cd2b8f1d3b365c67b3abda775b3836bff30b7f60908efb8356b",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Multiplayer/ColdSteelM24Launch.cpp",
+      "base_sha256_lf": "1e29b3310e8be94b41e3f3d18830a41d8e612c2f679513956e1dcc0382f98669",
+      "published_sha256_lf": "f9401949986de87a6ff20da5ada8fa84c2756221a95f489243b44aa0a58f37e0",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Skills/ColdSteelSkillCombat.cpp",
+      "base_sha256_lf": "216849650fc99bc71688ed1032401e70dc9496c945089c4253d67250cb41fdfd",
+      "published_sha256_lf": "e600ed84e314f8321f1204d0d92c0f0a52fb671cf7a92391fcf4e49664564cdf",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Skills/ColdSteelSkillModel.cpp",
+      "base_sha256_lf": "7bf4bb2da68c20eca5c39cc9c30a0467f2a037f27a3ad7e600a254b1699681e9",
+      "published_sha256_lf": "741fc9cb23112e51b0d263086c7bd759ca56b1365cf312e3eb1143c092c8925a",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Skills/ColdSteelSkillTypes.h",
+      "base_sha256_lf": "8065501b87cff6e129c732d1f247cc4f86833eeea9763ac61f42220919d95a8b",
+      "published_sha256_lf": "f4f241c92382bc59fba49ca4430655f1c085eff6eb284201abf89f757453d9a8",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Skills/FireballTypes.h",
+      "base_sha256_lf": "e5edc7e7eb3092b4c401e9d58027d425e9eb1a684ad3d6e54ae5b3084840b3c5",
+      "published_sha256_lf": "8a47784845757d9ce46965e37724c71feb861c1043a7c67d8c7f235caf43c9ae",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Skills/FPSFireballProjectile.cpp",
+      "base_sha256_lf": "ba7409235e800ef1f5e88206e43dd3dd55e9ee1bf9c56b0436b93670048157ca",
+      "published_sha256_lf": "aa7112439309ce256a709870ae0cee41e7208987f7011c38020d6865023c84e1",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Skills/FPSFireballProjectile.h",
+      "base_sha256_lf": "eddcd3399ef4dc2fe128d44525c05ff6c81e633da6c95dfc9a02386405faeda0",
+      "published_sha256_lf": "fe8b583cf4abb21a1064c2232be2cf9f76b793b89e73081656ad7808048e61ec",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Skills/ColdSteelFireballModel.cpp",
+      "base_sha256_lf": "b38dccbbdc55b64e5757d9f4313d7b813a36a8ea8000ef34e4d291f93cb7d99b",
+      "published_sha256_lf": "1353765d850212053294da5494ea2e2350c13187540d235085461187a176e9de",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Skills/ElementalArrowBurst.cpp",
+      "base_sha256_lf": "e233385447e4e2ec8292757e8c211fc6970b99df22f9659e5ecf447f879c13ef",
+      "published_sha256_lf": "fa6ab2aef6f115831f59ec6cfa73f0bce8ef2e9b0e9a30b4993892b77bd56492",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelStatusModel.h",
+      "base_sha256_lf": "4d1f871ee9240c2eadec057c44a79189cc3431bbb5c9bfbd60389bed74d4700d",
+      "published_sha256_lf": "50a97a5644336682f5cea1286dd21f1c79e4ae1bea306078f769f37d898de559",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelIconResources.cpp",
+      "base_sha256_lf": "2f472a88261d8506c5713e22b129c3529eb7216677595f08d79d6d542eb85cb1",
+      "published_sha256_lf": "46a8f0ad1fe4a2335e48aacd672486e447e115de9ceb16b0eb9ebfd635770f68",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelItemTooltipData.cpp",
+      "base_sha256_lf": "c69f1e28240b09e661cd7a7255286905be60478f82ce18f69c717db3ef0c0b80",
+      "published_sha256_lf": "f9c642d0fe9bcedc81d19262c3d1b76c67f27ac98c9574958ef173d1216b8f37",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupWeapon.cpp",
+      "base_sha256_lf": "b9c02633969fd4be73f2199dc1630b3fc3b8818594ce93c439a90cfb0294c55a",
+      "published_sha256_lf": "5a5831c34785fc451d65732463de8236661683ca0bbc21367d719fd73c1cc2c9",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickup.h",
+      "base_sha256_lf": "7f0f5f19d83fef6f1b6510794ad7c0cadb86065538539bdda078c7eb86a330ba",
+      "published_sha256_lf": "8d6f103f11cd910eba2bbd384dfa1404a8a86fafb7ff242b4f721771b44a68cc",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelWeaponIcons.cpp",
+      "base_sha256_lf": "1aa9fe12261e6107ff6114b33cb9d909a938efe36dc595405f481809c42e9446",
+      "published_sha256_lf": "c427811f6ec60a60510c1b46de0d4cf075cb060390e8b3ffc044161e770c5654",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+      "base_sha256_lf": "b8fc440227ec968d22bbbd50f6d0403c93813a9e026eeb9ab0abfb69a522dc56",
+      "published_sha256_lf": "2937487b01266f2b5e649de5ebaafc52456ba75c29d073f85301814c018e07d5",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithOverview.cpp",
+      "base_sha256_lf": "b13e0bbfd66e52ea30edec21f24270f60e9c5da0c8af0f00922a8f23d6368752",
+      "published_sha256_lf": "dc4f6b82ff462e943cc1a0675a8abf1c4016f5302f4a1ad5835a6d1780b0228c",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithPreviewResources.cpp",
+      "base_sha256_lf": "4551f9248ed48c320233818fd3f20f37c5be51301db6709121e287cea6385c9d",
+      "published_sha256_lf": "02823b74e451ac0a552fbf731362db9fe16fb213de16af5ffa811b76cd230c10",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithSelectedDetails.cpp",
+      "base_sha256_lf": "0eef99ab2bb46494781d7e3cdf5a09667d8ff31ce582fd4d9ecbb8d6447cbfb8",
+      "published_sha256_lf": "89e5f12c6aca92f075c9a58c6fd23c1edfd6cfbbe115f139db3202973472e222",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4StandalonePreview.cpp",
+      "base_sha256_lf": "f6882f1b8a13d86eef606a9ef52e8cc9ec9216d29e1dce662634199a65c1d091",
+      "published_sha256_lf": "a5d7d6384bddb1f84c7cb9718334c62d7372d89f5118aa82bab35238e04d99db",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelCodexDetails.cpp",
+      "base_sha256_lf": "965bbcd9f952658e0c915f0bf2e0f11ff986deb29061122e5fd3df7cedf91bcb",
+      "published_sha256_lf": "5aa5985a50df0f07130024f04b1317bf6d6355ba8c44137412119f50e3ef9de8",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelEnhancementWidget.cpp",
+      "base_sha256_lf": "fce104176d6e87e182c16f35df02ac99663a03047d6b15ad5d0c9a761b8bc4c2",
+      "published_sha256_lf": "ed40b91acdf105c11d50b6528b6f80cb816322fad949869fad15446366ff9c9a",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelItemTooltipSummary.cpp",
+      "base_sha256_lf": "2492c6ae1784cb5841ed034979f354c33b3b74984d2b22e0871c59ea44eda698",
+      "published_sha256_lf": "22e0c3eb0e36855c2e0ed8c23927866e066b2c92abed22b3207885a81315402b",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/AKMSovietCalibration.h",
+      "base_sha256_lf": "37db4c38f46f73f978a26e1e0683f297d598946db70179275f00f4bc04893b2f",
+      "published_sha256_lf": "dbd91e4304db67fa1a22a16d1a69b18b00268503105ffe4c9d7fa0e8896c1a49",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/FPSBallisticsComponent.h",
+      "base_sha256_lf": "25d065183a818a8d4bb2d13a60d4a8f277268ab5d573c3b7e4c783de75435ea5",
+      "published_sha256_lf": "578dcf9f2281e5632a02e1c80719f72f65dc2cff0dfecba129a43a34afd148d0",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/FPSBallisticsComponent.cpp",
+      "base_sha256_lf": "565cc2089ca65084064a2f269b2c26d774b2f0c631b666f7191edb6f2dbf3f1e",
+      "published_sha256_lf": "c1dc9ef477784afb7add08237b04a16a19417d66052fbc7419c154566eb0b75c",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/FPSWeaponEmission.cpp",
+      "base_sha256_lf": "4e7234a0224f72b90923005abe33742ab42f955a7e3599bc005edcb5dccfa78c",
+      "published_sha256_lf": "aff1ba342b34b9fe0fc701ebb508b4695f08914653f7cd8aac4779d834ba8282",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/FPSWeaponFXComponent.h",
+      "base_sha256_lf": "b044eca8ff7e1dcc5bc1de4ecafe7832e62b3ae2f48445411cdba25039611e83",
+      "published_sha256_lf": "13c56fc149503504a392b6d126f7fbefb8823aa3537b5798da0f34756637c72c",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/FPSWeaponFXComponent.cpp",
+      "base_sha256_lf": "36013b93c1a096fe67b156bf8b528fb73fa6d61e32da1cc0aeda41c37b528454",
+      "published_sha256_lf": "1d7fd543f1002456029a795c2ee02b39ba8f4ec30714a0c2b2e6cbb2a7619c50",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/FPSWeaponTracers.cpp",
+      "base_sha256_lf": "c814fabe914a6c2dcad00dbb9b8f1dd391650bcf89b86080c3f78c6d5a1400d7",
+      "published_sha256_lf": "8bfc71cb92fbb58cfd0cbbfba3320781802034174b42ea8f235f8389a7ed841e",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/GunsmithModificationTier.h",
+      "base_sha256_lf": "b1f2905aa36ce6a1b7f3de800eb7458bca2771acac12a88cb7ff652a28918702",
+      "published_sha256_lf": "dcd450813f2785275dd91afdeb1edaeb717f12bcb19e2dcdff26ae8d59570cf4",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/GunsmithSystem.cpp",
+      "base_sha256_lf": "faa4ca0e2817150853b5b69e6877a6f92e5c9eda67d71e0476663d393b72a562",
+      "published_sha256_lf": "b9d6d92ec8ff1b3dfc61163f6afc11fed80a1514ebb3f42c3241b3ea6830235e",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/GunsmithSystem.h",
+      "base_sha256_lf": "c201407beabc7f4ab6a14e4677fe4c32aa2d1404867e477c4e179f80b8be3937",
+      "published_sha256_lf": "faa7609fa00fb964047c7ea74380692fe108117715e83f9b4f7f7b48231eb85a",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/FullAutoTrigger.cpp",
+      "base_sha256_lf": "16dde665bd9030ea2faf4aab72b92bfc798e87f1649b79945bd27638eafc60f2",
+      "published_sha256_lf": "2439e56cf1f4950d411052b45df660649e695a5f43ac591a63fd265df386d41b",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/M4GunsmithVisual.cpp",
+      "base_sha256_lf": "5ced5bda04722606527552bbe9cbe46b47ee440c1d35916637950da2834c1173",
+      "published_sha256_lf": "5abf2f9fbf0314a53de5226c5689dc7fcea76f4e0fac9d3af69fe5f8039135be",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/M4HandstopVisual.cpp",
+      "base_sha256_lf": "c650018074dbcb8da03406473656eaf56facc1022d6111b0e85603e2fb5a8607",
+      "published_sha256_lf": "053aad05bc7c112cbe35fd1274150decc4c5bd14ae8e1845e7daf6146ff90923",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/M4MuzzleVisual.cpp",
+      "base_sha256_lf": "52c43102824feb903e8aedc3b7bb638bbea43a6411c1ca91cd4ee9ed4c02d3cd",
+      "published_sha256_lf": "0fcdef5d5549363ac4fea22d97041d6ddef1ff118b545653fe8b0bc9c641d8b5",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/PhantomRearGripVisual.cpp",
+      "base_sha256_lf": "f9c9b3b3b6db2907f24490607c7a5fd61805f0777c2c43ae2841575e82c15f52",
+      "published_sha256_lf": "814f43592f48a027b3fcf8b09e4d299a0988642d20227ad24db81cff5009d92d",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/SkeletonStockVisual.cpp",
+      "base_sha256_lf": "270f99bad72d10fbdda96f6d4c57fc62739080df2810bf306ff1447fc0822641",
+      "published_sha256_lf": "1876fa2773792da1d5d50ca988399bf782566feaf11ddda00b3a4ae54e6c71b2",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/WeaponStatEvaluation.cpp",
+      "base_sha256_lf": "86f7b60cbe6d133c6a88c7fa09b40f8bf396407a4b574b552f18a9c74309e555",
+      "published_sha256_lf": "80c62a087fb99e3d6e41818719018c1bf3016a2d07be66dfc00a9fef2bf863f7",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/WeaponStatEvaluation.h",
+      "base_sha256_lf": "4c6639cc731ab8ea9cd3cb8adcfebad4e90100216c161931cc3e5f1fe65cea8c",
+      "published_sha256_lf": "babb89ed79c1b643210734cbf30359a24a9ba800834823ec237ea7165b181a0b",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/VillageSmartTurret.cpp",
+      "base_sha256_lf": "f9cd44aa4559a86bbe0bc2b39753046563269bca980fd54b185e1d56a1d56416",
+      "published_sha256_lf": "a6979200500b4d06787d959e7b103e5d85b555f426826d7cfb089501d8185929",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/VillageSmartTurret.h",
+      "base_sha256_lf": "641a3d7b22d8db8b8ddf998fab4b4f355b8cedf6b0fd97e9caf568d10aa5ccc7",
+      "published_sha256_lf": "fa83e978c327e80c5559e7f5514ba071b7a635af1bd8f068aa4b4be91cf21fe2",
+      "type": "direct-feature-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/AKMBodyExterior.h",
+      "published_sha256_lf": "d78c47b2b24c8804f45f619bf8072466dd086156875f0200be60a913168c69d9",
+      "type": "exclusive"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/AKMRedRidge.cpp",
+      "published_sha256_lf": "4008b86d85a2d149741bc58641e6afdbdfbf9ebede09de797e7d2bd67e2f790b",
+      "type": "exclusive"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/AKMRedRidge.h",
+      "published_sha256_lf": "ce631a1b054e2b8d45380df6ae5bf535363699b039cbe7046e54c7994447d058",
+      "type": "exclusive"
+    },
+    {
+      "path": "Source/FPSGAME/Skills/RedRidgeFireball.h",
+      "published_sha256_lf": "66a3a11830a86d2d989e2480cb5ce8030f8f8b99a56daead7da4d9c3bfb4c6fc",
+      "type": "exclusive"
+    },
+    {
+      "path": "Source/FPSGAME/Skills/RedRidgeFireball.cpp",
+      "published_sha256_lf": "3ff891b920ceeb771774cc4cbd16f4b32cdf22be58dcaca1bcdbb2a31084159b",
+      "type": "exclusive"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacter.cpp",
+      "base_sha256_lf": "a9ae0a5af8ede955bfb555ef1d4824cce5ad6300bf877922895e6eeebd796389",
+      "published_sha256_lf": "b99d08d071af93414b322b1d046360165db6ba7169d7ae60379bba38616362c0",
+      "type": "remote-host-port",
+      "local_units": [
+        "FPSGAMECharacterFiring.cpp",
+        "FPSGAMECharacterViewmodel.cpp"
+      ]
+    },
+    {
+      "path": "Content/ColdSteelData/gunsmith.json",
+      "type": "json-key-merge",
+      "keys": [
+        "weapons[id=ue_akm].allowed[body]",
+        "weapons[id=ue_akm].options.body"
+      ],
+      "option_ids": [
+        "false",
+        "iron_sturgeon_red_ridge",
+        "black_falcon_chassis"
+      ],
+      "published_sha256_lf": "43726520a26f673fb4b91416b936c44f9d0bdbbd553ff5b6198a2bed72c32239"
+    }
+  ],
+  "private_host_patches": [
+    {
+      "path": "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp",
+      "patch": "Docs/Publication/AKMLegendaryBodies20261203/Integration/ColdSteelPlayerHitValidation.cpp.patch",
+      "pre_sha256_lf": "a8d6a10f18c95b9327e489933fea1f9b48f31bb8a17f58a61e094acd7b980eb7",
+      "post_sha256_lf": "d9ebc7f90c554648ce47dc6a78a16d852a7dccf88b715e531fd816e70430e6ed",
+      "type": "private-host-hunks"
+    },
+    {
+      "path": "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp",
+      "patch": "Docs/Publication/AKMLegendaryBodies20261203/Integration/ColdSteelPlayerHitSettlement.cpp.patch",
+      "pre_sha256_lf": "889b66beeac79500ce81fe508a61f9ad3b26eb4db19be270146be0c93f90a600",
+      "post_sha256_lf": "e5a0511cb5971d81422fc61d1107853900f555631680321d8bb2fb39a4dde377",
+      "type": "private-host-hunks"
+    }
+  ],
+  "private_patch_basis": "UTF-8, optional BOM stripped, LF. The preimage is the current private translation unit with only this integration reversed, not an earlier historical snapshot.",
+  "native_host_mapping": {
+    "Source/FPSGAME/FPSGAMECharacter.cpp": [
+      "Source/FPSGAME/FPSGAMECharacterFiring.cpp",
+      "Source/FPSGAME/FPSGAMECharacterViewmodel.cpp"
+    ]
+  },
+  "engine_assets": "Install the formal local AKM exterior, sight, attachment, texture and item icon packages listed in the production index. Public Git tracks source and scoped catalog data.",
+  "verification": "Checked rebased content and reconstructed host patches. No new Unreal compile or gameplay run as part of publication."
+}

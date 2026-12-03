@@ -66,6 +66,7 @@
 #include "Skills/FPSCastingMeshComponent.h"
 #include "Perception/AISense_Hearing.h"
 #include "Weapons/AKMSovietCalibration.h"
+#include "Weapons/AKMRedRidge.h"
 #include "Weapons/A762WeaponAssets.h"
 #include "Weapons/PKMLowpolyWeaponAssets.h"
 #include "Weapons/PKMAttachments.h"
@@ -2754,6 +2755,7 @@ void AFPSGAMECharacter::ServiceHeldFire()
 
 void AFPSGAMECharacter::FireShot()
 {
+    if (bAttachmentLocksSemiAuto && !bPistolShotPending) return;
     if(IsDualWieldingPistols())return;
     if(BipodDeployment && BipodDeployment->BlocksFire())return;
     if (!bInventoryWeaponReady) return;
@@ -2797,7 +2799,7 @@ void AFPSGAMECharacter::FireShot()
     const double ShotInterval = EffectiveFireInterval();
     NextAllowedShotTime += ShotInterval;
     // Super90's minimum is an actual inter-shot gap, including after a hitch.
-    if(IsSuper90Weapon())NextAllowedShotTime=FMath::Max(NextAllowedShotTime,Now+ShotInterval);
+    if(IsSuper90Weapon() || bAttachmentLocksSemiAuto)NextAllowedShotTime=FMath::Max(NextAllowedShotTime,Now+ShotInterval);
     if (bUseM16 && (--BurstShotsRemaining == 0 || MagazineAmmo == 0))
     {
         BurstShotsRemaining=0;
@@ -2808,6 +2810,8 @@ void AFPSGAMECharacter::FireShot()
     const FVector TraceStart = FirstPersonCamera->GetComponentLocation();
     FVector TraceDirection = ComputeShotDirection();
     const FTransform ShotMuzzle=GetEffectiveMuzzleTransform();
+    const bool bRedRidgeShot=ActiveInventoryWeaponDefinition==AKMRedRidge::Weapon && AKMRedRidge::InstalledOn(AKMViewmodel);
+    const FTransform ShotVisualMuzzle=bRedRidgeShot?GetEffectiveMuzzleTransform(true):ShotMuzzle;
     const FVector Muzzle=ShotMuzzle.GetLocation()+ShotMuzzle.GetRotation().GetAxisX()*2.f; // 2 cm clearance beyond the visible exit, before animation.
     FRandomStream Super90Random;
     const bool PreciseSuper90Aim=bIsAiming||WeaponADSFactor>.98f;
@@ -2880,8 +2884,8 @@ void AFPSGAMECharacter::FireShot()
         M4FireVoice->Play();
     }
     else PlayFireVoice(ShotSound, AKMSource::FireVolume * (IsPistolWeapon() ? 1.5f : 1.0f) * WeaponAudioGain);
-    if(auto* Body=FindComponentByClass<UFPSPlayerBodyComponent>())
-        Body->ReportGunShot(0,ShotSound,AKMSource::FireVolume*(RifleVariants.IsEmpty()&&IsPistolWeapon()?1.5f:1.f)*WeaponAudioGain,ShotPitch,bIsAiming);
+    FVector RedRidgeEnd=FVector::ZeroVector;
+    const FVector* BeamEnd=bRedRidgeShot?&RedRidgeEnd:nullptr;
 
     // 汇聚把整匣伤害聚合到这一发；伤害类型仍由 Shot.DamagePanel 的比例决定，不因缩放改变。
     const auto* ShotProfile=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
@@ -2896,6 +2900,14 @@ void AFPSGAMECharacter::FireShot()
     ShotCriticalRoll=FMath::FRand();
     auto Training=ColdSteelSkills::Snapshot(this,nullptr,true);
     Training.CriticalRoll=ShotCriticalRoll;
+    if(bRedRidgeShot)
+    {
+        Training.FireSequence=uint32(ShotsFired);
+        Training.FiredRounds=ConvergenceRounds;
+        if(!HasAuthority() && ShotItem)
+            if(auto* PS=GetPlayerState<AColdSteelPlayerState>();PS && PS->IsGenericFirearm(*ShotItem))
+                PS->ServerRememberGenericLaunch(this,ShotItem->InstanceId,uint32(ShotsFired),ConvergenceRounds);
+    }
     const auto Effects=ColdSteelCombat::Snapshot(this);
     TArray<FVector_NetQuantizeNormal> ShotDirections;
     for(int32 Pellet=0;Pellet<PelletCount;++Pellet)
@@ -2919,13 +2931,25 @@ void AFPSGAMECharacter::FireShot()
         {
             const FVector Flight=(AimTarget-Muzzle).GetSafeNormal();
             if(IsTubeShotgunWeapon())ShotDirections.Add(Flight);
-            Ballistics->Launch(Muzzle,Flight,ProjectileSpeedCM,TraceDistance,ShotDamage,WeaponFX,CriticalHitSound,EffectiveWeaponRangeCM,ShotItem,ConvergenceParams.Enabled,PredictSuper90);
+            Ballistics->Launch(Muzzle,Flight,ProjectileSpeedCM,TraceDistance,ShotDamage,WeaponFX,CriticalHitSound,EffectiveWeaponRangeCM,ShotItem,ConvergenceParams.Enabled,PredictSuper90,bRedRidgeShot?uint32(ShotsFired):0,bRedRidgeShot?ConvergenceRounds:1,0,1.f,!bRedRidgeShot);
         }
         else
         {
             bHit=GetWorld()->LineTraceSingleByChannel(Hit,Muzzle,AimTarget+PelletDirection*2.f,ECC_Visibility,Params);
-            WeaponFX->OnTracerSegment(Muzzle,bHit?Hit.ImpactPoint:AimTarget,ConvergenceParams.Enabled);
+            if(!bRedRidgeShot)WeaponFX->OnTracerSegment(Muzzle,bHit?Hit.ImpactPoint:AimTarget,ConvergenceParams.Enabled);
         }
+    }
+    if(Pellet==0)
+    {
+        if(bRedRidgeShot)
+        {
+            RedRidgeEnd=bHit?Hit.ImpactPoint:AimTarget;
+            FHitResult Cover;
+            if(!bHit && ProjectileSpeedCM>0 && GetWorld()->LineTraceSingleByChannel(Cover,Muzzle,AimTarget,ECC_Visibility,Params))
+                RedRidgeEnd=Cover.ImpactPoint;
+        }
+        if(auto* Body=FindComponentByClass<UFPSPlayerBodyComponent>())
+            Body->ReportGunShot(0,ShotSound,AKMSource::FireVolume*(RifleVariants.IsEmpty()&&IsPistolWeapon()?1.5f:1.f)*WeaponAudioGain,ShotPitch,bIsAiming,BeamEnd);
     }
     if (bHit && Hit.GetActor()&&!PredictSuper90)
     {
@@ -2956,7 +2980,7 @@ void AFPSGAMECharacter::FireShot()
     }
     if(Super90PS&&HasAuthority()&&GetNetMode()!=NM_Standalone)
         Super90PS->MulticastSuper90Shot(this,Muzzle,ShotDirections,ProjectileSpeedCM,TraceDistance,PreciseSuper90Aim,bSuppressedNoise,ActiveInventoryWeapon,GetWorld()->GetTimeSeconds(),M870PumpPlayRate());
-    WeaponFX->OnShotAtMuzzle(bIsAiming,ShotMuzzle);
+    WeaponFX->OnShotAtMuzzle(bIsAiming,ShotVisualMuzzle,0.f,0.f,BeamEnd);
     ApplyShotFeedback();
     // 连点扩散按武器系数缩放（1 = 参考枪），上限同步缩放：耐用型武器连打不劣化。
     if(!bIsAiming){const float Growth=WeaponHandling.SpreadGrowthScale;CurrentSpread = FMath::Min(0.018f*Growth, CurrentSpread + 0.003f*Growth);}
@@ -3150,6 +3174,16 @@ FVector2D AFPSGAMECharacter::GetCrosshairHalfExtent(FVector2D LocalSize) const
         FMath::Abs(Up.Y-ScreenCenter.Y)*LocalSize.Y/Height);
 }
 
+namespace
+{
+FVector VisibleAKMFront(const USkeletalMeshComponent* Host)
+{
+    FVector Rear=AKMSoviet::Rear, Front=AKMSoviet::Front;
+    AKMBodyExterior::RaisedIronPoints(Host,Rear,Front);
+    return Host->GetSocketTransform(TEXT("WPN_root")).TransformPosition(Front);
+}
+}
+
 FVector AFPSGAMECharacter::ComputeWeaponAimDirection() const
 {
     // Both akimbo and staff/offhand pistols use the visible hip reticle.
@@ -3162,7 +3196,7 @@ FVector AFPSGAMECharacter::ComputeWeaponAimDirection() const
         return (HolographicAimPoint() - FirstPersonCamera->GetComponentLocation()).GetSafeNormal();
     const FVector Forward = FirstPersonCamera->GetForwardVector();
     if (bPreciseAim && AKMSoviet::Matches(AKMViewmodel))
-        return (AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformPosition(AKMSoviet::Front) - FirstPersonCamera->GetComponentLocation()).GetSafeNormal();
+        return (VisibleAKMFront(AKMViewmodel) - FirstPersonCamera->GetComponentLocation()).GetSafeNormal();
     // SVCH's visible iron sights use measured root-local points in UpdateADSPose.
     // The shared skeleton's WPN_FrontSight still belongs to the donor weapon.
     if (bPreciseAim && SVCHWeaponAssets::Matches(AKMViewmodel))
@@ -3194,7 +3228,7 @@ FVector AFPSGAMECharacter::ComputeLaserAimDirection() const
     else if (IsSaiga12KWeapon())
         ADSSight = (AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformPosition(Saiga12KWeaponAssets::Front) - Eye).GetSafeNormal();
     else if (AKMSoviet::Matches(AKMViewmodel))
-        ADSSight = (AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformPosition(AKMSoviet::Front) - Eye).GetSafeNormal();
+        ADSSight = (VisibleAKMFront(AKMViewmodel) - Eye).GetSafeNormal();
     else if (SVCHWeaponAssets::Matches(AKMViewmodel))
         ADSSight = (AKMViewmodel->GetSocketTransform(TEXT("WPN_root")).TransformPosition(SVCHWeaponAssets::FrontSight) - Eye).GetSafeNormal();
     else if (AKMViewmodel->DoesSocketExist(TEXT("WPN_FrontSight")))
@@ -4022,6 +4056,7 @@ void AFPSGAMECharacter::UpdateADSPose()
     FVector Rear = PositionAtRestAim(RearIndex);
     FVector Front = PositionAtRestAim(FrontIndex);
     FVector SightUp = FVector::UpVector;
+    bool bRaisedAKMIrons=false;
     if (AKMSoviet::Matches(AKMViewmodel))
     {
         FTransform Root = FTransform::Identity;
@@ -4032,8 +4067,11 @@ void AFPSGAMECharacter::UpdateADSPose()
             if(SightLayer)SightLayer->ApplyLocal(Ref.GetBoneName(Index),0.f,Local);
             Root=Root*Local;
         }
-        Rear=Root.TransformPosition(AKMSoviet::Rear)*ViewmodelScale;
-        Front=Root.TransformPosition(AKMSoviet::Front)*ViewmodelScale;
+        FVector RearLocal=AKMSoviet::Rear, FrontLocal=AKMSoviet::Front;
+        bRaisedAKMIrons=!bHolographicOptic && AKMBodyExterior::RaisedIronPoints(AKMViewmodel,RearLocal,FrontLocal);
+        Rear=Root.TransformPosition(RearLocal)*ViewmodelScale;
+        Front=Root.TransformPosition(FrontLocal)*ViewmodelScale;
+        SightUp=Root.GetRotation().RotateVector(FVector::UpVector);
     }
     if (SVDWeaponAssets::Matches(AKMViewmodel) || SVCHWeaponAssets::Matches(AKMViewmodel))
     {
@@ -4070,7 +4108,12 @@ void AFPSGAMECharacter::UpdateADSPose()
             Root=Root*Local;
         }
         const FTransform Mount=HolographicMount*Root;
-        if ((HasPhysicalScopeOptic() || IsTubeShotgunWeapon() || IsRSH12Weapon() || IsHK416Weapon() || OpticVariant == TEXT("eoth_holographic") || OpticVariant == TEXT("kv_scope_4x")) && HolographicOptic && HolographicOptic->GetStaticMesh())
+        const bool bRailHolographic=AKMSoviet::Matches(AKMViewmodel) && OpticVariant==TEXT("holographic") && AKMRedRidge::RailExterior(AKMViewmodel);
+        Rear=Mount.TransformPosition(OpticLocalAimPoint())*ViewmodelScale;
+        const bool bNativeHolo=AKMSoviet::Matches(AKMViewmodel) && OpticVariant==TEXT("holographic") && !bRailHolographic;
+        Front=Rear+Mount.GetRotation().RotateVector(bNativeHolo?FVector::RightVector:FVector::ForwardVector)*10.f;
+        SightUp=Mount.GetRotation().RotateVector(FVector::UpVector);
+        if ((HasPhysicalScopeOptic() || bRailHolographic || IsTubeShotgunWeapon() || IsRSH12Weapon() || IsHK416Weapon() || OpticVariant == TEXT("eoth_holographic") || OpticVariant == TEXT("kv_scope_4x")) && HolographicOptic && HolographicOptic->GetStaticMesh())
         {
             const UStaticMesh* OpticMesh=HolographicOptic->GetStaticMesh();
             const auto* R=OpticMesh->FindSocket(TEXT("SightRear"));
@@ -4083,12 +4126,7 @@ void AFPSGAMECharacter::UpdateADSPose()
                 SightUp=(Mount.TransformPosition(U->RelativeLocation)*ViewmodelScale-Rear).GetSafeNormal();
             }
         }
-        else
-        {
-        Rear=Mount.TransformPosition(OpticLocalAimPoint())*ViewmodelScale;
-        Front=Rear+Mount.GetRotation().RotateVector(AKMSoviet::Matches(AKMViewmodel)&&OpticVariant==TEXT("holographic")?FVector::RightVector:FVector::ForwardVector)*10.f;
-        SightUp=Mount.GetRotation().RotateVector(FVector::UpVector);
-        }
+
     }
     const FVector Axis = (Front - Rear).GetSafeNormal();
     if (Axis.IsNearlyZero() || Rear.ContainsNaN() || Front.ContainsNaN()) return;
@@ -4110,7 +4148,7 @@ void AFPSGAMECharacter::UpdateADSPose()
     // QBZ191's aim carries about 4.88 degrees of left roll. Its iron sights need
     // the gun-root up axis, just as hip framing does, while retaining their own
     // sight line and eye distance. The location below uses this corrected frame.
-    if(bHolographicOptic || IsTubeShotgunWeapon() || IsPistolWeapon() || IsHK416Weapon() || bUseQBZ191 || SVDWeaponAssets::Matches(AKMViewmodel) || SVCHWeaponAssets::Matches(AKMViewmodel))CalibratedADSRotation=FRotationMatrix::MakeFromXZ(Axis,SightUp).ToQuat().Inverse();
+    if(bRaisedAKMIrons || bHolographicOptic || IsTubeShotgunWeapon() || IsPistolWeapon() || IsHK416Weapon() || bUseQBZ191 || SVDWeaponAssets::Matches(AKMViewmodel) || SVCHWeaponAssets::Matches(AKMViewmodel))CalibratedADSRotation=FRotationMatrix::MakeFromXZ(Axis,SightUp).ToQuat().Inverse();
     // Keep the revolver at arm's length; its ocular is not a rifle eye box.
     const float EyeDistance = HasHandgunScope() ? 42.f : bHolographicOptic && !IsPistolWeapon() ? (OpticVariant==TEXT("lpvo_1_6x")?28.f:(GetOpticMagnification()>1.f?20.f:26.f)) : ADSRearEyeDistance;
     CalibratedADSLocation = FVector(EyeDistance, 0.0f, 0.0f) - CalibratedADSRotation.RotateVector(Rear);

@@ -63,7 +63,7 @@ void AElementalArrowBurst::Launch(APawn* Shooter,const FElementalArrowCast& Snap
     SeedTarget=Hit.GetActor();SetActorLocation(Origin);
     if(Element==EArrowElement::Fire)
     {
-        Model->ApplyFireballExplosion(Shooter,FVector(Origin)+FVector(Normal)*4,Snapshot.Fire,&Hit,true,Snapshot.EclipseShot.Get());
+        Model->ApplyFireballExplosion(Shooter,FVector(Origin)+FVector(Normal)*4,Snapshot.Fire,&Hit,EFireballOrigin::ElementalArrow,Snapshot.EclipseShot.Get());
         if(Snapshot.bEmbers&&Snapshot.EmbersSeconds>0.f&&Snapshot.EmbersRadiusCM>0.f)
         {
             FVector GroundLoc=Origin;FVector GroundNorm=FVector(Normal).GetSafeNormal();

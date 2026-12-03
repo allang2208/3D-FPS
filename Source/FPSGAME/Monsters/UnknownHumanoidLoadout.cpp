@@ -279,7 +279,7 @@ void AUnknownHumanoid::CacheStats()
         const auto* Guns = GetGameInstance()->GetSubsystem<UGunsmithSystem>();
         const auto Parts = Guns->Installed(Weapon);
         const auto Stats = Guns->CalculateItem(Weapon,Parts);
-        WeaponDamage = ColdSteelWeaponStats::DamageParts(Weapon,Sheet,Stats.Damage).Scaled(Sheet->AmmoDamageMultiplier(Weapon));
+        WeaponDamage = ColdSteelWeaponStats::DamageParts(Weapon,Sheet,Stats).Scaled(Sheet->AmmoDamageMultiplier(Weapon));
         PhysicalPenetration += Sheet->AmmoArmorPenetration(Weapon);
         BurstRecovery = Stats.BurstDelay;
         CriticalBonus += Stats.FirearmCriticalDamageBonus;
@@ -289,11 +289,11 @@ void AUnknownHumanoid::CacheStats()
         AimSeconds = FMath::Max(.08f,float(Stats.ADS*Sheet->ADSTimeMultiplier()));
         Capacity = FMath::Max(1,Stats.Capacity);
         Magazine = FMath::Clamp(Weapon.Magazine,0,Capacity);
-        const bool Automatic=WeaponType==TEXT("rifle") || WeaponType==TEXT("machineGun")
+        const bool Automatic=!Stats.bSemiAutoOnly && (WeaponType==TEXT("rifle") || WeaponType==TEXT("machineGun")
             || Weapon.Definition==Saiga12KWeaponAssets::Definition
-            || FullAutoTrigger::Automatic(Weapon,FullAutoTrigger::Installed(Weapon.Definition,Parts));
+            || FullAutoTrigger::Automatic(Weapon,FullAutoTrigger::Installed(Weapon.Definition,Parts)));
         ShotAccuracyPercent=(Automatic || Stats.BurstCount>1) ? 20 : 33;
-        BurstSize = Stats.BurstCount>1 ? Stats.BurstCount :
+        BurstSize = Stats.bSemiAutoOnly ? 1 : Stats.BurstCount>1 ? Stats.BurstCount :
             WeaponType==TEXT("machineGun") ? 6 : WeaponType==TEXT("rifle") ? 3 : 1;
         EffectiveRange = Stats.Range*100.f*Sheet->AmmoRangeMultiplier(Weapon);
         BulletSpeed = Stats.Speed*100.f;

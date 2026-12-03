@@ -42,6 +42,17 @@
 using namespace WeaponFXRuntime;
 namespace WeaponFX
 {
+    constexpr float RedRidgeHoldSeconds = .12f;
+    constexpr float RedRidgeFadeSeconds = .20f;
+    constexpr float RedRidgeLifetime = RedRidgeHoldSeconds + RedRidgeFadeSeconds;
+
+    void SetRedRidgeOpacity(FFPSWeaponFXTracer& Tracer)
+    {
+        const float Opacity=FMath::SmoothStep(0.f,1.f,(RedRidgeLifetime-Tracer.FlashAge)/RedRidgeFadeSeconds);
+        Tracer.Material->SetScalarParameterValue(TEXT("Opacity"),Opacity);
+        Tracer.TrailMaterial->SetScalarParameterValue(TEXT("Opacity"),.48f*Opacity);
+    }
+
     // 生成一次螺旋管（含法线与 UV）：法线必须正确，材质用 NormalWS 做侧面衰减。
     void SpiralVertex(UE::Geometry::FDynamicMesh3& Mesh,const FVector3d& Position,const FVector3f& Normal,const FVector2f& UV)
     {
@@ -178,6 +189,75 @@ void UFPSWeaponFXComponent::OnTracerSegment(int32 RoundId,const FVector& Start,c
     ApplyTracerTransform(*T);
 }
 
+void UFPSWeaponFXComponent::SpawnRedRidgeBeam(FVector Start,const FVector& End,float ShotAge)
+{
+    if(!TracerMaterial || !ConvergedMaterial || GetNetMode()==NM_DedicatedServer || ShotAge>=WeaponFX::RedRidgeLifetime)
+        return;
+    // A wall can be closer than the cosmetic muzzle, especially with a long
+    // muzzle attachment. In that pose there is no exposed forward beam.
+    if(FVector::DotProduct(End-Start,MuzzleForward())<=0.)return;
+    const auto* PC=UGameplayStatics::GetPlayerController(this,0);
+    const auto* Pawn=Cast<APawn>(GetOwner());
+    if(!bWorldGun && Pawn)
+        if(const auto* OwnerPC=Cast<APlayerController>(Pawn->GetController()))PC=OwnerPC;
+    const auto* Viewer=PC?PC->PlayerCameraManager.Get():nullptr;
+    const auto* Body=GetOwner()->FindComponentByClass<UFPSPlayerBodyComponent>();
+    if(!bWorldGun && Viewer && WeaponMesh && WeaponMesh->FirstPersonPrimitiveType==EFirstPersonPrimitiveType::FirstPerson
+        && !(Body && Body->IsThirdPersonViewEnabled()))
+    {
+        // The released beam lives in the world. Match its birth pixel to the
+        // rendered first-person muzzle once, then leave both endpoints fixed.
+        const auto& View=Viewer->GetCameraCacheView();
+        if(View.bUseFirstPersonParameters)Start=View.TransformWorldToFirstPerson(Start,true);
+    }
+    const FVector Span=End-Start;
+    const double Length=Span.Size();
+    if(!FMath::IsFinite(Length) || Length<.1)return;
+
+    auto* T=AcquireTracer(INDEX_NONE);
+    if(!T)return;
+    EnsureTrail(*T);
+    T->bFlash=true;
+    T->bRedRidgeBeam=true;
+    T->FlashAge=FMath::Max(0.f,ShotAge);
+    T->LastUpdateFrame=GFrameCounter;
+    T->Head=End;
+    T->Length=static_cast<float>(Length);
+    ++TracerSegments;
+    LastTracerEnd=End;
+
+    float CoreWidth=1.1f;
+    if(Viewer && PC)
+    {
+        int32 W=0,H=0;
+        PC->GetViewportSize(W,H);
+        const FVector Eye=Viewer->GetCameraLocation();
+        const double Depth=FVector::Dist(Eye,FMath::ClosestPointOnSegment(Eye,Start,End));
+        if(W>0)
+            CoreWidth=FMath::Clamp(static_cast<float>(2.3*Depth*FMath::Tan(FMath::DegreesToRadians(Viewer->GetFOVAngle()*.5f))/W),CoreWidth,6.f);
+    }
+    const auto Along=FRotationMatrix::MakeFromZ(Span).ToQuat();
+    const FVector Center=(Start+End)*.5;
+    if(T->Material->Parent!=ConvergedMaterial)
+    {
+        T->Material=UMaterialInstanceDynamic::Create(ConvergedMaterial,T->Mesh);
+        T->Mesh->SetMaterial(0,T->Material);
+    }
+    T->Mesh->SetWorldTransform(FTransform(Along,Center,FVector(CoreWidth,CoreWidth,Length)*.01));
+    T->Material->SetVectorParameterValue(TEXT("Tint"),FLinearColor(1.f,.022f,.014f));
+    T->Material->SetScalarParameterValue(TEXT("Emission"),4.f);
+    T->HaloMesh->SetVisibility(false);
+
+    const float GlowWidth=CoreWidth*2.8f;
+    T->TrailMesh->SetWorldTransform(FTransform(Along,Center,FVector(GlowWidth,GlowWidth,Length)*.01));
+    T->TrailMaterial->SetVectorParameterValue(TEXT("Tint"),FLinearColor(1.f,.002f,.007f));
+    T->TrailMaterial->SetScalarParameterValue(TEXT("Emission"),1.65f);
+    T->TrailMaterial->SetScalarParameterValue(TEXT("LengthCM"),T->Length);
+    T->TrailMaterial->SetScalarParameterValue(TEXT("NearFadeCM"),2.f);
+    WeaponFX::SetRedRidgeOpacity(*T);
+    T->TrailMesh->SetVisibility(true);
+}
+
 FFPSWeaponFXTracer* UFPSWeaponFXComponent::AcquireTracer(int32 RoundId)
 {
     if(RoundId!=INDEX_NONE)
@@ -255,6 +335,7 @@ void UFPSWeaponFXComponent::ReleaseTracer(FFPSWeaponFXTracer& T)
     T.bActive=false;
     T.bFlash=false;
     T.bConverged=false;
+    T.bRedRidgeBeam=false;
     T.LingerAge=0.f;
     T.RoundId=INDEX_NONE;
     if(T.Mesh)T.Mesh->SetVisibility(false);
@@ -575,6 +656,17 @@ void UFPSWeaponFXComponent::TickTracers(float DeltaTime)
     for (FFPSWeaponFXTracer& T : Tracers)
     {
         if (!T.bActive) continue;
+        if(T.bRedRidgeBeam)
+        {
+            if(T.LastUpdateFrame!=GFrameCounter)T.FlashAge+=DeltaTime;
+            if(T.FlashAge>=WeaponFX::RedRidgeLifetime)
+            {
+                ReleaseTracer(T);
+                ++ExpiredTracerSegments;
+            }
+            else WeaponFX::SetRedRidgeOpacity(T);
+            continue;
+        }
         // Hold and fade are separate phases, including the instantaneous branch.
         const float TrailLinger=T.bConverged&&TracerTrailOn.GetValueOnGameThread()!=0
             &&TracerTrailEmission.GetValueOnGameThread()>0.f

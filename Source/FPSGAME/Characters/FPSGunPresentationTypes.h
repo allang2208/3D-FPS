@@ -1,9 +1,33 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "Engine/NetSerialization.h"
 #include "FPSGunPresentationTypes.generated.h"
 
 UENUM()
 enum class EFPSGunEvent : uint8 { Shot, Mechanical, StopMechanical, Cartridge, M24BoltEject };
+
+/** Other gun events send only the presence bit. The world origin is a valid endpoint. */
+USTRUCT()
+struct FFPSRedRidgeBeamEnd
+{
+    GENERATED_BODY()
+    UPROPERTY() bool bPresent=false;
+    UPROPERTY() FVector_NetQuantize Position=FVector::ZeroVector;
+
+    bool NetSerialize(FArchive& Ar,UPackageMap* Map,bool& bSuccess)
+    {
+        uint8 Present=bPresent?1:0;
+        Ar.SerializeBits(&Present,1);
+        bPresent=Present!=0;
+        if(bPresent)return Position.NetSerialize(Ar,Map,bSuccess);
+        Position=FVector::ZeroVector;
+        bSuccess=!Ar.IsError();
+        return true;
+    }
+};
+
+template<> struct TStructOpsTypeTraits<FFPSRedRidgeBeamEnd> : TStructOpsTypeTraitsBase2<FFPSRedRidgeBeamEnd>
+{ enum { WithNetSerializer=true }; };
 
 /** Transient cosmetics only. Assets are checked against the server's equipped gun. */
 USTRUCT()
@@ -21,6 +45,7 @@ struct FFPSGunEvent
     UPROPERTY() float StartTime=0.f;
     UPROPERTY() bool bAiming=false;
     UPROPERTY() bool bSuppressed=false;
+    UPROPERTY() FFPSRedRidgeBeamEnd RedRidgeBeam;
     // The accepted tube-shot RPC supplies this; observer pawns do not own the
     // shooter's evaluated gunsmith stats. Start time accounts for queue latency.
     UPROPERTY() float PumpRate=1.f;

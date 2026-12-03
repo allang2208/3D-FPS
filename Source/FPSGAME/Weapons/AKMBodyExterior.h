@@ -1,0 +1,32 @@
+#pragma once
+
+#include "CoreMinimal.h"
+
+class USkeletalMeshComponent;
+class USkinnedAsset;
+
+namespace AKMBlackFalcon
+{
+    inline constexpr const TCHAR* Id = TEXT("black_falcon_chassis");
+    extern const TCHAR* const MeshPath;
+    inline constexpr const TCHAR* FactoryMeshPath = TEXT("/Game/Weapons/AKMIntegration/SovietFab/RearGrip20260913/SK_AKM_MannyNative.SK_AKM_MannyNative");
+    inline constexpr const TCHAR* RaisedMeshPath = TEXT("/Game/Weapons/AKMBlackFalcon/R2/SK_AKM_BlackFalcon_FactoryIrons.SK_AKM_BlackFalcon_FactoryIrons");
+    inline constexpr const TCHAR* FrontSightSocket = TEXT("BF_VisualIronFront");
+    inline constexpr const TCHAR* RearSightSocket = TEXT("BF_VisualIronRear");
+    inline constexpr const TCHAR* StockPath = TEXT("/Game/Weapons/TacticalTelescopicStock20260914/AKM/SM_TacticalTelescopicStock.SM_TacticalTelescopicStock");
+    inline constexpr const TCHAR* RearGripPath = TEXT("/Game/Weapons/StableAntiSlipRearGrip/Selected91727/AKM/SM_StableAntiSlipRearGrip.SM_StableAntiSlipRearGrip");
+
+    bool InstalledOn(const USkeletalMeshComponent* Host);
+    bool SetFactorySightPose(USkeletalMeshComponent* Host, bool bRaised);
+    bool RaisedIronPoints(const USkinnedAsset* Asset, FVector& Rear, FVector& Front);
+    inline bool IsFactoryOption(const FString& Option)
+    {
+        return Option.IsEmpty() || Option == TEXT("false") || Option == TEXT("none");
+    }
+}
+
+namespace AKMBodyExterior
+{
+    void Apply(USkeletalMeshComponent* Host, const FString& Body);
+    bool RaisedIronPoints(const USkeletalMeshComponent* Host, FVector& Rear, FVector& Front);
+}

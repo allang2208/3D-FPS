@@ -2,6 +2,7 @@
 #include "../FPSGAMECharacter.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../Weapons/GunsmithSystem.h"
+#include "../Weapons/AKMRedRidge.h"
 #include "../Weapons/SniperSuppressorAssets.h"
 #include "../Weapons/WeaponShotNoise.h"
 #include "../Weapons/TubeShotgunAssets.h"
@@ -64,7 +65,8 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
     // Match the existing generic ammo ledger: a completed reload can be newer
     // than the shadow item upload. Registration must not require that upload.
     const auto* G=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
-    const int32 Capacity=G?FMath::Clamp(G->CalculateItem(*Item,G->Installed(*Item)).Capacity,0,1000):Pawn->GetMagazineCapacity();
+    const auto Installed=G?G->Installed(*Item):TMap<FString,FString>();
+    const int32 Capacity=G?FMath::Clamp(G->CalculateItem(*Item,Installed).Capacity,0,1000):Pawn->GetMagazineCapacity();
     const auto* Ledger=ServerGunLedgers.Find(Instance);
     int32 Available=Ledger&&Ledger->Magazine>=0?Ledger->Magazine:Item->Magazine;
     if(Available<=0&&Ledger&&Now>=Ledger->ReloadReadyAt)Available=Capacity;
@@ -80,6 +82,11 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
     auto& Launch=GenericLaunches.Add(Sequence);
     Launch.Item=*Item;Launch.Item.Magazine=Available;Launch.Pawn=Pawn;Launch.Sequence=Sequence;Launch.Rounds=Rounds;Launch.At=Now;
     Launch.ReadyAt=Now+Interval;GenericLaunchReadyAt=Launch.ReadyAt;
+    if(Item->Definition==AKMRedRidge::Weapon&&Installed.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id)
+    {
+        Launch.Trajectory=MakeShared<FGunTrajectory>();
+        CaptureGunTrajectory(*Launch.Trajectory,Pawn,*Item,Interval);
+    }
     static const auto* Scale=IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Ballistics.SpeedScale"));
     const float Speed=Pawn->ProjectileSpeedCM*(Scale?FMath::Clamp(Scale->GetFloat(),.05f,10.f):1.f);
     Launch.Expires=Now+FMath::Clamp(Pawn->TraceDistance/FMath::Max(1.f,Speed)+1.f,1.f,60.f);
@@ -96,4 +103,21 @@ const AColdSteelPlayerState::FGenericLaunch* AColdSteelPlayerState::FindGenericL
     return Launch&&Launch->Pawn.Get()==Pawn&&Launch->Item.InstanceId==Report.ItemInstance
         &&Launch->Item.Definition==Report.ItemDefinition&&Launch->Rounds==Report.ConvergenceRounds
         &&GetWorld()->GetTimeSeconds()<=Launch->Expires?Launch:nullptr;
+}
+
+void AColdSteelPlayerState::CaptureGunTrajectory(FGunTrajectory& Trajectory,AFPSGAMECharacter* Shooter,const FColdSteelItem& Item,double Interval)
+{
+    Trajectory.Eye=Shooter->GetPawnViewLocation();
+    Trajectory.ViewForward=Shooter->GetBaseAimRotation().Vector();
+    Trajectory.TraceRange=Shooter->TraceDistance;
+    Trajectory.EffectiveRange=Shooter->EffectiveWeaponRangeCM;
+    Trajectory.Interval=Interval;
+    Trajectory.MaxTargets=1+FMath::Max(0,ColdSteelCombat::Snapshot(Shooter,&Item).Piercing);
+}
+
+const AColdSteelPlayerState::FGunTrajectory* AColdSteelPlayerState::FindGunTrajectory(const FColdSteelNetHitReport& Report,const APawn* Pawn) const
+{
+    if(const auto* Sniper=FindM24Launch(Report,Pawn))return Sniper;
+    const auto* Generic=FindGenericLaunch(Report,Pawn);
+    return Generic?Generic->Trajectory.Get():nullptr;
 }

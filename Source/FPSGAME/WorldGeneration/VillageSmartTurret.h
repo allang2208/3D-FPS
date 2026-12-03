@@ -143,6 +143,7 @@ private:
     mutable FName CachedHeadBone = NAME_None;
     mutable FName CachedTorsoBone = NAME_None;
     FTransform CachedMuzzleInWeapon = FTransform::Identity;
+    TOptional<FVector> CosmeticMuzzleInMesh;
     bool bHasMuzzleInWeapon = false;
     mutable TWeakObjectPtr<UStaticMeshComponent> MuzzleMarkerPart;
 

@@ -1,8 +1,9 @@
+#include "../Weapons/ColdSteelEnchantmentCombat.h"
 #include "ColdSteelPlayerState.h"
 #include "../FPSGAMECharacter.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
-#include "../Weapons/ColdSteelEnchantmentCombat.h"
+#include "../Weapons/SniperSuppressorAssets.h"
 #include "../Weapons/WeaponShotNoise.h"
 #include "../Weapons/WeaponReloadStages.h"
 #include "Engine/World.h"
@@ -31,11 +32,8 @@ void AColdSteelPlayerState::ServerRememberM24Launch_Implementation(APawn* Source
     LastM24LaunchSequence=Sequence;
     auto& Launch=M24Launches.Add(Sequence);
     Launch.Item=*Gun;Launch.Pawn=Shooter;Launch.Rounds=Rounds;Launch.At=Now;
-    Launch.Eye=Shooter->GetPawnViewLocation();Launch.TraceRange=Shooter->TraceDistance;
-    Launch.ViewForward=Shooter->GetBaseAimRotation().Vector();
-    Launch.EffectiveRange=Shooter->EffectiveWeaponRangeCM;Launch.Interval=Shooter->EffectiveFireInterval();
+    CaptureGunTrajectory(Launch,Shooter,*Gun,Shooter->EffectiveFireInterval());
     RecordAuthorityShotRecovery(Shooter,FastestAuthorityFireInterval(Shooter));
-    Launch.MaxTargets=1+FMath::Max(0,ColdSteelCombat::Snapshot(Shooter,Gun).Piercing);
     static const auto* Scale=IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Ballistics.SpeedScale"));
     const float Speed=Shooter->ProjectileSpeedCM*(Scale?FMath::Clamp(Scale->GetFloat(),.05f,10.f):1.f);
     Launch.Expires=Now+FMath::Clamp(Launch.TraceRange/FMath::Max(1.f,Speed)+1.f,1.f,60.f);

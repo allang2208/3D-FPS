@@ -421,7 +421,7 @@ FTransform UFPSWeaponFXComponent::MuzzleTransform() const
             WorldMuzzlePart->GetComponentTransform().TransformPosition(WorldMuzzleTip));
     if(bWorldGun)return IsValid(WeaponMesh)?WorldMuzzleInRoot*WeaponMesh->GetSocketTransform(TEXT("WPN_root")):MuzzleSnapshot;
     if(IsValid(IndependentExit))return PresentationFrame(IndependentExit->GetComponentTransform(),IndependentExit);
-    if(bUseCharacterMuzzle)if(const auto* C=Cast<AFPSGAMECharacter>(GetOwner()))return C->GetEffectiveMuzzleTransform();
+    if(bUseCharacterMuzzle)if(const auto* C=Cast<AFPSGAMECharacter>(GetOwner()))return C->GetEffectiveMuzzleTransform(true);
     if(!IsValid(WeaponMesh))return MuzzleSnapshot;
     // Imported WPN local Y lies along the bore; mirrored source rigs need a sign correction.
     FVector Forward;

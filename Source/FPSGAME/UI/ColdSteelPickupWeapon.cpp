@@ -8,6 +8,8 @@
 #include "../Weapons/WeaponPresentationMaterials.h"
 #include "../Weapons/Super90SpeedloaderAssets.h"
 #include "../Weapons/M24Attachments.h"
+#include "../Weapons/AKMRedRidge.h"
+#include "../Weapons/AKMBodyExterior.h"
 #include "PreviewScene.h"
 #include "Components/BoxComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -31,7 +33,7 @@ bool AColdSteelPickup::BuildWeapon(const FColdSteelItem& Item,UGameInstance* Con
     return Context && AssembleWorldGun(Item,*Context,*Weapon,Body);
 }
 
-bool AColdSteelPickup::AssembleWorldGun(const FColdSteelItem& Item,UGameInstance& Context,UPoseableMeshComponent& GunMesh,UBoxComponent* DropBody,FTransform* OutMuzzleInMesh)
+bool AColdSteelPickup::AssembleWorldGun(const FColdSteelItem& Item,UGameInstance& Context,UPoseableMeshComponent& GunMesh,UBoxComponent* DropBody,FTransform* OutMuzzleInMesh,FVector* OutVisualMuzzleInMesh)
 {
     const double Begin=FPlatformTime::Seconds();ON_SCOPE_EXIT { UE_LOG(LogTemp,Display,TEXT("DropTiming: model %.3f ms"),(FPlatformTime::Seconds()-Begin)*1000); };
     if(Item.Definition!=TEXT("ue_super90")&&Item.Definition!=TEXT("ue_m870")&&Item.Definition!=TEXT("ue_m4a1")&&Item.Definition!=TEXT("ue_hk416")&&Item.Definition!=TEXT("ue_akm")&&Item.Definition!=TEXT("ue_a762")&&Item.Definition!=TEXT("ue_lmg201")&&Item.Definition!=TEXT("ue_svd")&&Item.Definition!=TEXT("ue_svch")&&Item.Definition!=TEXT("ue_m24")&&Item.Definition!=TEXT("ue_saiga12k")&&Item.Definition!=TEXT("ue_pkm_lowpoly")&&Item.Definition!=TEXT("ue_m249")&&Item.Definition!=TEXT("ue_qbz191")&&Item.Definition!=TEXT("ue_ash12")&&Item.Definition!=TEXT("ue_m16a2")&&Item.Definition!=TEXT("ue_m1911")&&Item.Definition!=TEXT("ue_g18")&&Item.Definition!=TEXT("ue_pit_viper2011")&&(Item.Definition!=TEXT("ue_dan_wesson715")&&Item.Definition!=TEXT("ue_rsh12")))return false;
@@ -47,12 +49,15 @@ bool AColdSteelPickup::AssembleWorldGun(const FColdSteelItem& Item,UGameInstance
     auto* Source=Rig->AKMViewmodel.Get();if(!Source||!Source->GetSkeletalMeshAsset())return false;
     Source->SetWorldTransform(FTransform::Identity);if(!Rig->SampleRSH12Presentation(Rig->IdleAnimation)){Source->PlayAnimation(Rig->IdleAnimation,false);Source->SetPosition(0,false);}Source->TickAnimation(0,false);Source->RefreshBoneTransforms();Source->UpdateComponentToWorld();
     const auto Parts=Context.GetSubsystem<UGunsmithSystem>()->Installed(Item);
+    AKMBodyExterior::Apply(Source,Parts.FindRef(AKMRedRidge::Slot));
     ApplyUnderbarrel(Rig,Parts.FindRef(Item.Definition==TEXT("ue_m24")?TEXT("body"):TEXT("underbarrel")));Rig->SetGunsmithBipod(Parts.FindRef(TEXT("bipod")));Rig->SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));Rig->SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));Rig->SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));Rig->SetGunsmithStock(Parts.FindRef(TEXT("stock")));Rig->SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),Context.GetSubsystem<UGunsmithSystem>()->Weapon(Item.Definition),Parts.FindRef(TEXT("grip_body")));Rig->SetGunsmithTactical(Parts.FindRef(TEXT("tactical")),Parts.FindRef(TEXT("tactical_secondary")));Rig->UpdateFoldingSights(1);
     // Keep the complete visual recipe, including parts omitted by the old pickup path.
     Rig->SetSuper90Speedloader((Item.Definition==TEXT("ue_super90")||Item.Definition==TEXT("ue_m870"))
         &&Parts.FindRef(TEXT("reload_device"))==Super90SpeedloaderAssets::Id);
     if(Item.Definition==TEXT("ue_m24"))M24Attachments::SetBoltMaterial(Source,Parts.FindRef(TEXT("bolt")));
     Source->RefreshBoneTransforms();Source->UpdateChildTransforms();
+    if (OutVisualMuzzleInMesh)
+        *OutVisualMuzzleInMesh = Source->GetComponentTransform().InverseTransformPosition(Rig->GetNativeMuzzleTransform(true).GetLocation());
     if(OutMuzzleInMesh)
     {
         *OutMuzzleInMesh=Rig->GetNativeMuzzleTransform().GetRelativeTransform(Source->GetComponentTransform());

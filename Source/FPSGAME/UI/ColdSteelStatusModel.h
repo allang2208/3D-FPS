@@ -365,7 +365,7 @@ public:
     /** 手势已扣蓝并起冷却，但法术没有放出时退回。Skill 为空则只退蓝。 */
     bool RefundUnreleasedCast(float PaidMana, FName Skill);
     void FinishFireballCast();
-    void ApplyFireballExplosion(APawn* Shooter,const FVector& Center,const FFireballCast& Cast,const FHitResult* DirectHit=nullptr,bool bElementalArrow=false,struct FEclipseBowShot* EclipseShot=nullptr);
+    void ApplyFireballExplosion(APawn* Shooter,const FVector& Center,const FFireballCast& Cast,const FHitResult* DirectHit=nullptr,EFireballOrigin Origin=EFireballOrigin::Spell,struct FEclipseBowShot* EclipseShot=nullptr);
     void ApplyFireballAftershock(APawn* Shooter,const FVector& Center,const FFireballCast& Cast);
     void TriggerFireballWildfire(APawn* Killer,AActor* Victim);
     float ApplySkillWeaponHit(AActor* Shooter,const FHitResult& Hit,float Damage,const FVector& Direction,const FColdSteelSkillShot& Shot,FWeaponDamageResult* Result=nullptr,FKukriPairedHeavyHit* PairedHeavy=nullptr);

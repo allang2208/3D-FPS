@@ -2,6 +2,10 @@
 #include "FPSBodyWeaponMeshComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "../Weapons/FPSWeaponFXComponent.h"
+#include "../Weapons/AKMRedRidge.h"
+#include "../Weapons/GunsmithSystem.h"
+#include "../Multiplayer/ColdSteelAuthorityContext.h"
+#include "../UI/ColdSteelStatusModel.h"
 #include "../Weapons/PistolDualWieldComponent.h"
 #include "../Weapons/Super90WeaponAssets.h"
 #include "../Weapons/TubeShotgunAssets.h"
@@ -14,6 +18,7 @@
 #include "Components/AudioComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/AssetManager.h"
+#include "Engine/GameInstance.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/StaticMesh.h"
 #include "Sound/SoundAttenuation.h"
@@ -85,7 +90,7 @@ void UFPSPlayerBodyComponent::DescribeGun(FFPSBodyWeapon& W) const
     else
     {
         W.GunFireSound=C->FireSound.Get();W.GunSuppressedSound=C->SuppressedFireSound.Get();
-        Muzzle=C->GetNativeMuzzleTransform();
+        Muzzle=C->GetNativeMuzzleTransform(true);
         for(auto* S:{C->FireSound.Get(),C->SuppressedFireSound.Get(),C->BoltReleaseSound.Get(),C->EquipSound.Get(),
             C->MagOutSound.Get(),C->MagInsertSound.Get(),C->MagSeatSound.Get(),C->ChargePullSound.Get(),C->ChargeReleaseSound.Get(),C->DryClickSound.Get()})AddSound(S);
         const auto AddBank=[&AddSound](const auto& Bank){for(auto S:Bank)AddSound(S);};
@@ -103,9 +108,14 @@ void UFPSPlayerBodyComponent::DescribeGun(FFPSBodyWeapon& W) const
     W.GunSounds.Sort([](const auto& A,const auto& B){return A.ToSoftObjectPath().ToString()<B.ToSoftObjectPath().ToString();});
 }
 
-void UFPSPlayerBodyComponent::ReportGunShot(uint8 Hand,USoundBase* Sound,float Volume,float Pitch,bool Aiming)
+void UFPSPlayerBodyComponent::ReportGunShot(uint8 Hand,USoundBase* Sound,float Volume,float Pitch,bool Aiming,const FVector* RedRidgeEnd)
 {
     FFPSGunEvent E;E.Hand=Hand;E.Sound=Sound;E.Volume=Volume;E.Pitch=Pitch;E.bAiming=Aiming;
+    if(RedRidgeEnd && Hand==0 && !RedRidgeEnd->ContainsNaN())
+    {
+        E.RedRidgeBeam.bPresent=true;
+        E.RedRidgeBeam.Position=*RedRidgeEnd;
+    }
     if(Character.IsValid()&&Character->IsM24Weapon())E.PumpRate=Character->M24CyclePlayRate();
     SendGunEvent(E);
 }
@@ -160,6 +170,20 @@ bool UFPSPlayerBodyComponent::AcceptGunEvent(FFPSGunEvent& E)
         if(Valid)Received=E.Sequence;return Valid;
     }
     if(E.Kind!=EFPSGunEvent::Shot&&E.Kind!=EFPSGunEvent::Mechanical)return false;
+    if(E.RedRidgeBeam.bPresent)
+    {
+        const auto* Pawn=Character.Get();
+        const auto* Model=ColdSteelAuthority::ForPawn(Pawn);
+        const auto* Item=Model?Model->Equipped():nullptr;
+        const auto* Gunsmith=Pawn->GetGameInstance()->GetSubsystem<UGunsmithSystem>();
+        // The endpoint is cosmetic. Allow for movement between the shooter's sample and relay.
+        const double Reach=Pawn->TraceDistance+200.+Pawn->GetVelocity().Size()*FMath::Max(0.f,Age);
+        E.RedRidgeBeam.bPresent=E.Kind==EFPSGunEvent::Shot && E.Hand==0 && W.GunDefinition==AKMRedRidge::Weapon
+            && Item && Item->InstanceId==E.Instance && Item->Definition==AKMRedRidge::Weapon && Gunsmith
+            && Gunsmith->Installed(*Item).FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id
+            && !E.RedRidgeBeam.Position.ContainsNaN()
+            && FVector::DistSquared(E.RedRidgeBeam.Position,Pawn->GetPawnViewLocation())<=FMath::Square(Reach);
+    }
     // Equipment publication and the shot can arrive on different actor channels.
     if(E.Kind==EFPSGunEvent::Shot&&W.GunDefinition==M24WeaponAssets::Definition)
         E.Sound=W.bGunSuppressed?W.GunSuppressedSound:W.GunFireSound;
@@ -302,7 +326,11 @@ bool UFPSPlayerBodyComponent::PresentGunEvent(const FFPSGunEvent& E,float Age)
             SoundRef=E.bSuppressed&&!B.Definition.GunSuppressedSound.IsNull()?B.Definition.GunSuppressedSound:B.Definition.GunFireSound;
         if(!SoundRef.IsNull()&&!B.Definition.GunSounds.Contains(SoundRef))return true;
         auto* Sound=SoundRef.Get();if(!SoundRef.IsNull()&&!Sound)return false;
-        if(Shot){H.FX->SetWorldGunSuppressed(E.bSuppressed);H.FX->OnReplicatedShot(E.bAiming,E.PumpRate,Age);}
+        if(Shot)
+        {
+            H.FX->SetWorldGunSuppressed(E.bSuppressed);
+            H.FX->OnReplicatedShot(E.bAiming,E.PumpRate,Age,E.RedRidgeBeam.bPresent?&E.RedRidgeBeam.Position:nullptr);
+        }
         if(!Sound)return true;
         // Preserve short contact attacks across network latency. Source-clock
         // lateness/pre-roll is already supplied by the native cue executor.

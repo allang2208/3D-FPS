@@ -5,6 +5,8 @@
 #include "Items/FPSPotionUseComponent.h"
 #include "Weapons/StarMarrowComponent.h"
 #include "Weapons/M24Attachments.h"
+#include "Weapons/AKMRedRidge.h"
+#include "Weapons/AKMBodyExterior.h"
 #include "Weapons/LMGStabilityGrip.h"
 #include "Weapons/FullAutoTrigger.h"
 #include "Weapons/Saiga12KMagazineAssets.h"
@@ -77,14 +79,18 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
     {
         return !bWeaponVisualPartsApplied || Parts.FindRef(Slot)!=AppliedWeaponVisualParts.FindRef(Slot);
     };
-    if(Changed(TEXT("optic")))SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));
+    const bool bBodyChanged=Changed(AKMRedRidge::Slot);
+    const bool bAkmMountsChanged=bBodyChanged && ActiveInventoryWeaponDefinition==AKMRedRidge::Weapon;
+    if(bBodyChanged)AKMBodyExterior::Apply(AKMViewmodel,Parts.FindRef(AKMRedRidge::Slot));
+    if(bAkmMountsChanged)bSightCalibrated=false;
+    if(bAkmMountsChanged || Changed(TEXT("optic")))SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));
     if(Changed(TEXT("magazine")))SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));
-    if(Changed(TEXT("muzzle")))SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));
-    if(Changed(IsM24Weapon()?TEXT("body"):TEXT("underbarrel")))SetGunsmithHandstop(Parts.FindRef(IsM24Weapon()?TEXT("body"):TEXT("underbarrel")));
+    if(bAkmMountsChanged||Changed(TEXT("muzzle")))SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));
+    if(bAkmMountsChanged||Changed(IsM24Weapon()?TEXT("body"):TEXT("underbarrel")))SetGunsmithHandstop(Parts.FindRef(IsM24Weapon()?TEXT("body"):TEXT("underbarrel")));
     if(Changed(TEXT("bipod")))SetGunsmithBipod(Parts.FindRef(TEXT("bipod")));
     if(IsM24Weapon()&&Changed(TEXT("bolt")))M24Attachments::SetBoltMaterial(AKMViewmodel,Parts.FindRef(TEXT("bolt")));
-    if(Changed(TEXT("stock"))||(IsM24Weapon()&&Changed(TEXT("body"))))SetGunsmithStock(Parts.FindRef(TEXT("stock")));
-    if(Changed(TEXT("reargrip"))||Changed(TEXT("grip_body"))||(IsM24Weapon()&&(Changed(TEXT("stock"))||Changed(TEXT("body")))))SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),nullptr,Parts.FindRef(TEXT("grip_body")));
+    if(bAkmMountsChanged||Changed(TEXT("stock"))||(IsM24Weapon()&&bBodyChanged))SetGunsmithStock(Parts.FindRef(TEXT("stock")));
+    if(bAkmMountsChanged||Changed(TEXT("reargrip"))||Changed(TEXT("grip_body"))||(IsM24Weapon()&&(Changed(TEXT("stock"))||Changed(TEXT("body")))))SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),nullptr,Parts.FindRef(TEXT("grip_body")));
     if(Changed(TEXT("tactical"))||Changed(TEXT("tactical_secondary"))||(IsM24Weapon()&&Changed(TEXT("body"))))SetGunsmithTactical(Parts.FindRef(TEXT("tactical")),Parts.FindRef(TEXT("tactical_secondary")));
     if(Changed(TEXT("reload_device")))SetSuper90Speedloader(IsTubeShotgunWeapon()&&Parts.FindRef(TEXT("reload_device"))==Super90SpeedloaderAssets::Id);
     if(AKMViewmodel)
@@ -217,10 +223,11 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
     ShotgunPelletSpreadMultiplier=1.f;bShotgunDuckbillInstalled=false;
     FirearmEquipRate=1.f;
     M24GearBoltDurationScale=1.f;
-    DamagePerShot=Defaults->DamagePerShot+Profile->Derived(TEXT("atk"));
+    FGunsmithStats Stats;
+    Stats.Damage=Defaults->DamagePerShot;
     FireInterval=Defaults->FireInterval;
-    const bool PreviousSelectable=bSelectableAutoTrigger, PreviousAutomatic=bAutomaticTrigger;
-    bSelectableAutoTrigger=false;bAutomaticTrigger=false;
+    const bool PreviousSelectable=bSelectableAutoTrigger, PreviousAutomatic=bAutomaticTrigger, PreviouslyLocked=bAttachmentLocksSemiAuto;
+    bSelectableAutoTrigger=false;bAutomaticTrigger=false;bAttachmentLocksSemiAuto=false;
     BurstShotCount=1;BurstRecoverySeconds=0.f;
     ReloadDuration=Defaults->ReloadDuration;EmptyReloadDuration=Defaults->EmptyReloadDuration;
     const bool HadStabilityGrip = bStabilityGripInstalled;
@@ -248,7 +255,7 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
         ADSInDuration=Defaults->ADSInDuration;
         MagazineCapacity=Defaults->MagazineCapacity;ReloadDuration=Defaults->ReloadDuration;EmptyReloadDuration=Defaults->EmptyReloadDuration;
         if(I&&Gunsmith->Weapon(I->Definition))
-        {auto Stats=Gunsmith->CalculateItem(*I,Parts);ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(Stats,Profile);ADSInDuration=Stats.ADS*Profile->ADSTimeMultiplier();MagazineCapacity=Stats.Capacity;ReloadDuration=Stats.Reload;EmptyReloadDuration=Stats.EmptyReload;
+        {Stats=Gunsmith->CalculateItem(*I,Parts);ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(Stats,Profile);ADSInDuration=Stats.ADS*Profile->ADSTimeMultiplier();MagazineCapacity=Stats.Capacity;ReloadDuration=Stats.Reload;EmptyReloadDuration=Stats.EmptyReload;
             FirearmEquipRate=static_cast<float>(Stats.EquipRate());
             M24GearBoltDurationScale=float(Stats.M24BoltDurationScale);
             WeaponHandling=Stats.Handling;BallisticRecoilScale=FWeaponHandling::ReferenceBallisticScale*WeaponHandling.RecoilScale;ProjectileSpeedCM=Stats.Speed*100.f;
@@ -262,7 +269,8 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
             // Every catalog weapon, M4 included, drives cadence from the same
             // gunsmith data the panel and tooltips read. The old M4 exception
             // silently ignored the catalog fire interval.
-            DamagePerShot=Stats.Damage+Profile->Derived(TEXT("atk"));FireInterval=Stats.Interval;
+            FireInterval=Stats.Interval;
+            bAttachmentLocksSemiAuto=Stats.bSemiAutoOnly;
             BurstShotCount=Stats.BurstCount;BurstRecoverySeconds=Stats.BurstDelay;}
     }
     if (HadStabilityGrip != bStabilityGripInstalled || ChangedWeapon)
@@ -270,7 +278,7 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
         TriggerFirstShotWorldTime = -1.;
         LastShotGripRecoilMultiplier = 1.f;
     }
-    if(!ChangedWeapon && !WasDual && (PreviousSelectable!=bSelectableAutoTrigger || PreviousAutomatic!=bAutomaticTrigger))
+    if(!ChangedWeapon && !WasDual && (PreviousSelectable!=bSelectableAutoTrigger || PreviousAutomatic!=bAutomaticTrigger || PreviouslyLocked!=bAttachmentLocksSemiAuto))
         bFireHeld=bPistolShotPending=false;
     // Rebuild from weapon/attachment values on each publication; never compound
     // the passive bonus into the previous duration. Active action clocks stay fixed.
@@ -283,7 +291,8 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
     if(ChangedWeapon||!TurboRampParams.Enabled)TurboRampSeconds=0.0;
     // 汇聚（附魔）同样随档案缓存：开火时只按弹匣余弹算一次倍率。
     ConvergenceParams=ColdSteelCombat::Convergence(I?GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>():nullptr,I);
-    if(I)DamagePerShot=ColdSteelWeaponStats::Damage(*I,Profile,DamagePerShot-Profile->Derived(TEXT("atk")))*Profile->AmmoDamageMultiplier(*I);
+    DamagePerShot=I?ColdSteelWeaponStats::DamageParts(*I,Profile,Stats).Total()*Profile->AmmoDamageMultiplier(*I)
+                   :Defaults->DamagePerShot+Profile->Derived(TEXT("atk"));
     const bool HasNoAmmo=I&&(ColdSteelInventory::IsMeleeWeapon(*I)||ColdSteelInventory::IsStaff(*I));
     MagazineAmmo=I&&!HasNoAmmo?FMath::Clamp(I->Magazine,0,MagazineCapacity):0;
     ReserveAmmo=HasNoAmmo?0:Profile->AmmoCount();

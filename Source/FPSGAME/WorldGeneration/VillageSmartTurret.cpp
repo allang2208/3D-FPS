@@ -278,7 +278,7 @@ FSmartTurretWeaponStats AVillageSmartTurret::ComputeWeaponStats(const FColdSteel
     const double SpreadScale = TurretSpreadScale(ROptics);
 
     // Pass Model=nullptr so player personal skills never bleed into garrison turret damage/handling.
-    const double ItemPanelDmg = ColdSteelWeaponStats::DamageParts(Item, nullptr, GunStats.Damage).Total();
+    const double ItemPanelDmg = ColdSteelWeaponStats::DamageParts(Item, nullptr, GunStats).Total();
     Out.bValid = true;
     Out.bSuppressed = HasEquippedSuppressor(Item.Definition, Parts);
     Out.bShotgun = IsShotgunDefinition(Item.Definition);
@@ -459,6 +459,7 @@ void AVillageSmartTurret::ClearMountedGunVisual()
 {
     bHasMuzzleInWeapon = false;
     CachedMuzzleInWeapon = FTransform::Identity;
+    CosmeticMuzzleInMesh.Reset();
     if (MuzzleMarkerPart.IsValid())
     {
         MuzzleMarkerPart->DestroyComponent();
@@ -485,10 +486,14 @@ void AVillageSmartTurret::RebuildMountedGunVisual()
     if (!GI) return;
 
     FTransform NativeMuzzle = FTransform::Identity;
-    if (!AColdSteelPickup::AssembleWorldGun(MountedWeapon, *GI, *MountedGunMesh, nullptr, &NativeMuzzle))
+    FVector VisualMuzzle;
+    if (!AColdSteelPickup::AssembleWorldGun(MountedWeapon, *GI, *MountedGunMesh, nullptr, &NativeMuzzle, &VisualMuzzle))
     {
         return;
     }
+
+    if (!VisualMuzzle.Equals(NativeMuzzle.GetLocation()))
+        CosmeticMuzzleInMesh = VisualMuzzle;
 
     // Align assembled world gun purely in component space (+X barrel forward, +Z top rail up, centered inside U-clamp).
     MountedGunMesh->SetRelativeTransform(FTransform::Identity);
@@ -1117,7 +1122,10 @@ void AVillageSmartTurret::MulticastShotFX_Implementation(FVector_NetQuantize Muz
 
     if (WeaponFX)
     {
-        const FTransform ShotXform(AimDir.Rotation(), MuzzlePos);
+        const FVector VisualStart = CosmeticMuzzleInMesh.IsSet() && MountedGunMesh
+            ? MountedGunMesh->GetComponentTransform().TransformPosition(CosmeticMuzzleInMesh.GetValue())
+            : FVector(MuzzlePos);
+        const FTransform ShotXform(AimDir.Rotation(), VisualStart);
         WeaponFX->OnShotAtMuzzle(false, ShotXform, 1.f, 0.f);
         if (!HasAuthority())
         {
@@ -1134,7 +1142,7 @@ void AVillageSmartTurret::MulticastShotFX_Implementation(FVector_NetQuantize Muz
                     TracerEnd = Hit.ImpactPoint;
                 }
             }
-            WeaponFX->OnTracerSegment(FVector(MuzzlePos), TracerEnd, false);
+            WeaponFX->OnTracerSegment(VisualStart, TracerEnd, false);
         }
     }
     if (IsValid(CachedFireSound))

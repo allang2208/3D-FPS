@@ -1,5 +1,7 @@
 #include "ColdSteelSkillRules.h"
 #include "MeleeToughnessTuning.h"
+#include "RedRidgeFireball.h"
+#include "../Weapons/AKMRedRidge.h"
 #include "../Weapons/Bow/EclipseBowMark.h"
 #include "../Weapons/PojunGrip.h"
 #include "../Weapons/Kukri/KukriWeaponComponent.h"
@@ -249,12 +251,14 @@ FColdSteelSkillShot ColdSteelSkills::Snapshot(AActor* Shooter,const FColdSteelIt
                 const auto Stats=G->Calculate(I->Definition,Installed);
                 if(bFiredRound)
                 {
+                    Shot.bRedRidgeFireballOnKill=I->Definition==AKMRedRidge::Weapon
+                        &&Installed.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id;
                     Shot.CriticalDamageBonus+=float(Stats.FirearmCriticalDamageBonus);
                     Shot.FirearmCriticalStunSeconds=float(Stats.CriticalStunSeconds);
                 }
                 Shot.bSilentLethalShot=bFiredRound&&SniperSuppressorAssets::Supports(I->Definition)
                     &&Installed.FindRef(TEXT("muzzle"))==SniperSuppressorAssets::Part;
-                Shot.DamagePanel=ColdSteelWeaponStats::DamageParts(*I,M,Stats.Damage);
+                Shot.DamagePanel=ColdSteelWeaponStats::DamageParts(*I,M,Stats);
                 if(bFiredRound&&!G->IsMelee(I->Definition)&&!G->IsTool(I->Definition)&&!G->IsStaff(I->Definition)&&!G->IsBow(I->Definition))
                     if(const auto* E=Shooter->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
                     {
@@ -390,7 +394,18 @@ float ColdSteelSkills::ApplyHit(AActor* Shooter,const FHitResult& Hit,float Dama
                 }
             }
         }
-        const float Applied=M->ApplySkillWeaponHit(Shooter,Hit,EffectiveDamage,Direction,EffectiveShot,Result?Result:&Receipt,PairedHeavy);
+        auto* RedRidgeShooter=Shot.bRedRidgeFireballOnKill&&!Shot.bMelee&&!Shot.bMeleeStrike
+            &&Shooter->HasAuthority()&&Hit.GetActor()?Cast<AFPSGAMECharacter>(Shooter):nullptr;
+        // Some actors destroy their root during the lethal TakeDamage call.
+        const FVector LastVictimLocation=RedRidgeShooter?Hit.GetActor()->GetActorLocation():FVector::ZeroVector;
+        FWeaponDamageResult& Contact=Result?*Result:Receipt;
+        const float Applied=M->ApplySkillWeaponHit(Shooter,Hit,EffectiveDamage,Direction,EffectiveShot,&Contact,PairedHeavy);
+        if(RedRidgeShooter&&Contact.bCritical&&Contact.bKilled)
+        {
+            AActor* Victim=Hit.GetActor();
+            const FVector DeathLocation=IsValid(Victim)&&Victim->GetRootComponent()?Victim->GetActorLocation():LastVictimLocation;
+            RedRidgeFireball::ExplodeAtDeath(*RedRidgeShooter,DeathLocation,Victim);
+        }
         BashImpact.Confirm(Applied);
         if(bTorchContact)
         {

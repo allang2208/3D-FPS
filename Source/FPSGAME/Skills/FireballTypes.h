@@ -2,6 +2,8 @@
 #include "CoreMinimal.h"
 #include "../Weapons/StarMarrowSpell.h"
 
+enum class EFireballOrigin : uint8 { Spell, ElementalArrow, Weapon };
+
 struct FFireballTuning
 {
     float MagicBase=8.5f, MagicPerLevel=.5f;
@@ -17,6 +19,8 @@ struct FFireballTuning
 struct FFireballCast
 {
     FStarMarrowSpell StarMarrow;
+    // A corpse-centered blast can start inside the victim's ragdoll.
+    TWeakObjectPtr<AActor> BlastOriginActor;
     float CriticalChance=0, CriticalDamageBonus=0, MagicPenetration=0, MagicDamageBonus=0;
     // Radius is the single world-space extent shared by damage and impact presentation.
     float Damage=0, Radius=0, Speed=0, Range=0, MagicMultiplier=0;

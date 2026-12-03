@@ -38,7 +38,7 @@ float UFPSBallisticsComponent::ScaledBulletSpeed(float SpeedCM)
 {
     return SpeedCM*FMath::Clamp(CVarBulletSpeedScale.GetValueOnGameThread(),.05f,10.f);
 }
-void UFPSBallisticsComponent::Launch(FVector Start,FVector Direction,float SpeedCM,float RangeCM,float Damage,UFPSWeaponFXComponent* FX,USoundBase* Headshot,float EffectiveRangeCM,const FColdSteelItem* ShotItem,bool bConverged,bool bCosmeticOnly,uint32 FireSequence,int32 FiredRounds,int32 BonusPiercing,float TurretWeakpointCritMultiplier)
+void UFPSBallisticsComponent::Launch(FVector Start,FVector Direction,float SpeedCM,float RangeCM,float Damage,UFPSWeaponFXComponent* FX,USoundBase* Headshot,float EffectiveRangeCM,const FColdSteelItem* ShotItem,bool bConverged,bool bCosmeticOnly,uint32 FireSequence,int32 FiredRounds,int32 BonusPiercing,float TurretWeakpointCritMultiplier,bool bShowStandardTracer)
 {
     if(!GetWorld()||!FMath::IsFinite(SpeedCM)||SpeedCM<=0||RangeCM<=0||Direction.IsNearlyZero())return;
     LastLaunchStart=Start;
@@ -72,7 +72,7 @@ void UFPSBallisticsComponent::Launch(FVector Start,FVector Direction,float Speed
         Rounds.Last().Training.CriticalRoll=ShotOwner->ShotCriticalRoll;
     // Counter starts at zero, so the first round of a magazine always carries a tracer and
     // then every Nth one does — a burst reads as spaced streaks instead of a solid tube.
-    Rounds.Last().bShowTracer=(TracerRoundCounter++%TracerInterval)==0;
+    Rounds.Last().bShowTracer=(TracerRoundCounter++%TracerInterval)==0 && bShowStandardTracer;
     // 表现分支随弹丸一起走：命中或到射程回收前，这条段一直认这个标记。
     Rounds.Last().bConverged=bConverged;
     Rounds.Last().LaunchOrigin=Start;

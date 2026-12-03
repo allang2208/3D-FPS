@@ -1,0 +1,24 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
+@@ -388,9 +388,9 @@
+     // resolve an authoritative bone from the server mesh/pose after rewind.
+     Hit.BoneName = NAME_None;
+     Hit.HitObjectHandle = FActorInstanceHandle(Report.Target.Get());
+     Hit.bBlockingHit = true;
+-    const auto* ImpactLaunch=FindM24Launch(Report,Shooter);
++    const auto* ImpactLaunch=FindGunTrajectory(Report,Shooter);
+     Hit.TraceStart=ImpactLaunch?ImpactLaunch->Eye:Shooter->GetPawnViewLocation();Hit.TraceEnd=Report.ImpactPoint;
+     const bool bCrownTarget=Report.Target&&Cast<ARootCrownRigPreview>(Report.Target.Get());
+     // Organ-pool actors require a bone for their history lookup. Derive it from
+     // the authority mesh at the reported impact; the client's bone is ignored.
+@@ -510,8 +510,10 @@
+     Prepared.Report=Report;Prepared.Shooter=Shooter;Prepared.Model=Model;Prepared.Hit=Hit;Prepared.Damage=Damage;Prepared.Shot=MoveTemp(Shot);
+     Prepared.bHasItem=Declared!=nullptr;if(Declared)Prepared.Item=MoveTemp(DeclaredSnapshot);
+     Prepared.bFiredRound=bFiredRound;Prepared.NewMasteryTarget=NewMasteryTarget;Prepared.MasteryEligible=MasteryEligible;
+     if(FindM24Launch(Report,Shooter))M24Launches.FindChecked(Report.FireSequence).Targets.Add(Report.Target.Get());
++    else if(const auto* Generic=FindGenericLaunch(Report,Shooter);Generic&&Generic->Trajectory)
++        Generic->Trajectory->Targets.Add(Report.Target.Get());
+     return true;
+ }
+
+ void AColdSteelPlayerState::ServerReportHit_Implementation(const FColdSteelNetHitReport& Report)

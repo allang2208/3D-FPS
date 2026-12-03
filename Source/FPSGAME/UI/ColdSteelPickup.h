@@ -30,7 +30,8 @@ public:
     bool IsWorkbenchDisplayReady() const;
     // Copies the equipped gun pose and fitted parts into a world component. Only drops need centered physics bounds.
     static bool AssembleWorldGun(const FColdSteelItem& Item, UGameInstance& Context,
-        class UPoseableMeshComponent& GunMesh, class UBoxComponent* DropBody=nullptr,FTransform* OutMuzzleInMesh=nullptr);
+        class UPoseableMeshComponent& GunMesh, class UBoxComponent* DropBody=nullptr,
+        FTransform* OutMuzzleInMesh=nullptr, FVector* OutVisualMuzzleInMesh=nullptr);
     void InitializeSharedItem(const FColdSteelItem& Item);
     bool IsSharedPickup() const {return !SharedItem.InstanceId.IsEmpty();}
     const FColdSteelItem& GetSharedItem() const {return SharedItem;}

@@ -22,6 +22,7 @@
 #include "../Combat/CombatFormulaRuntime.h"
 #include "../Monsters/MonsterCombatComponent.h"
 #include "../Monsters/WildlifeAnimal.h"
+#include "../Monsters/FPSCombatHealthComponent.h"
 #include "../Monsters/WolfMonster.h"
 #include "../Monsters/BoundCongregate.h"
 #include "../Monsters/BoundCongregateCaptureComponent.h"
@@ -502,6 +503,12 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
                     &&!G->IsStaff(WeaponDefinition)&&!G->IsBow(WeaponDefinition);
             }
     auto* Animal = Cast<AColdSteelAnimal>(Victim);
+    // Wildlife and player-health actors settle their own HP outside MonsterCombat.
+    // A Red Ridge round can still deliver a lethal weak-point hit to such a target.
+    auto* OtherHealth=Shot.bRedRidgeFireballOnKill && !Combat && !Animal && IsValid(Victim)
+        ? Victim->FindComponentByClass<UFPSCombatHealthComponent>() : nullptr;
+    const bool bOtherTargetAlive=Shot.bRedRidgeFireballOnKill &&
+        ((Animal && !Animal->IsDead()) || (OtherHealth && !OtherHealth->IsDead()));
     auto ApplyDamage=[&](){ return UGameplayStatics::ApplyPointDamage(Victim,Amount,Direction,Hit,
         Pawn?Pawn->GetController():nullptr,Shooter,Animal && bFirearmContact ? UWildlifeGunDamage::StaticClass() : nullptr); };
     // 命中形式的唯一收口：所有武器命中都在这里标注，受击端据此折算削韧。
@@ -584,6 +591,8 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
         Applied+=MagicApplied;
     }
     const bool bDirectKill=bAliveBefore&&Applied>0.f&&(!IsValid(Victim)||Victim->IsActorBeingDestroyed()||Combat->IsDead());
+    const bool bOtherTargetKilled=bOtherTargetAlive&&Applied>0.f&&
+        (!IsValid(Victim)||Victim->IsActorBeingDestroyed()||(Animal?Animal->IsDead():OtherHealth->IsDead()));
     if(bDirectKill && GaleEnemy)
         if(auto* Sword=Shooter->FindComponentByClass<URuneSwordComponent>())
             Sword->ConfirmGaleKill(Shot.GalePaymentKey,Shot.ItemInstance);
@@ -735,7 +744,7 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
         Result->BeforeDefense=WeaponHit.Incoming;Result->AfterDefense=WeaponHit.Mitigated;
         Result->Applied=WeaponHit.bResolved?AppliedParts:FWeaponDamageParts::FromChannels(Applied,WeaponHit.Incoming.MagicPortion(Applied));
         Result->bResolved=WeaponHit.bResolved;Result->bCritical=Training.bCritical;
-        Result->bKilled=bDirectKill;
+        Result->bKilled=bDirectKill||bOtherTargetKilled;
     }
     // Lethal rewards are committed together with the monster's AwardKill transaction.
     if (Applied>0 && Training.bEligible && !Training.bKillAttempted)

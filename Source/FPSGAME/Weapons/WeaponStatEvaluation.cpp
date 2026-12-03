@@ -30,6 +30,14 @@ void ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(FGunsmithStats& Stats,c
 double ColdSteelWeaponStats::Damage(const FColdSteelItem& Item,const UColdSteelStatusModel* Model,double Base)
 {return DamageParts(Item,Model,Base).Total();}
 
+FWeaponDamageParts ColdSteelWeaponStats::DamageParts(const FColdSteelItem& Item,const UColdSteelStatusModel* Model,const FGunsmithStats& Firearm)
+{
+    auto Parts=DamageParts(Item,Model,Firearm.Damage);
+    Parts.BasePhysical*=Firearm.FirearmPhysicalDamageMultiplier;
+    Parts.AddedPhysical*=Firearm.FirearmPhysicalDamageMultiplier;
+    return Parts;
+}
+
 FWeaponDamageParts ColdSteelWeaponStats::DamageParts(const FColdSteelItem& Item,const UColdSteelStatusModel* Model,double Base)
 {
     double ShotDamage=1.,PhysicalDamage=1.;

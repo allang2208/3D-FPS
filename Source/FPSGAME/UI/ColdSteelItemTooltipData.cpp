@@ -388,6 +388,8 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
                 }
             }
             else {
+            Delta(C,TEXT("子弹物理伤害"),(S.FirearmPhysicalDamageMultiplier-1.)*100.,TEXT("%"));
+            Delta(C,ColdSteelWeaponText::CriticalBonus,S.FirearmCriticalDamageBonus*100.,TEXT("%"));
             Delta(C,ColdSteelWeaponText::BaseDamageModifier,S.Damage-B.Damage,TEXT(""));Delta(C,ColdSteelWeaponText::Capacity,S.Capacity-B.Capacity,TEXT("发"));
             Delta(C,ColdSteelWeaponText::ADS,(S.ADS-B.ADS)*1000,TEXT("ms"),true);Delta(C,TEXT("射击间隔"),(S.Interval-B.Interval)*1000,TEXT("ms"),true);
             Delta(C,ColdSteelWeaponText::EquipSpeedBonus,(S.EquipSpeedBonus-B.EquipSpeedBonus)*100.,TEXT("%"));
@@ -692,9 +694,10 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
         AppendColdSteelTooltipMagicFormula(I,Model,Main);
         Note(Main,TEXT("握持"),TEXT("单手主手；左键挥杖，技能快捷键施法"));
     }else if(Weapon){Section(Main,ColdSteelWeaponText::CombatParameters);AppendColdSteelTooltipAttackFormula(I,Model,S.Damage,Main);
-        if(FullAutoTrigger::Installed(I.Definition,Parts))
+        if(S.bSemiAutoOnly)Row(Main,TEXT("射击模式"),TEXT("半自动（锁定）"));
+        else if(FullAutoTrigger::Installed(I.Definition,Parts))
             Row(Main,TEXT("射击模式"),FullAutoTrigger::Automatic(I,true)?TEXT("全自动（可切换半自动）"):TEXT("半自动（可切换全自动）"));
-        const auto DamageParts=ColdSteelWeaponStats::DamageParts(I,Model,S.Damage);
+        const auto DamageParts=ColdSteelWeaponStats::DamageParts(I,Model,S);
         DamageRows(Main,DamageParts);
         Row(Main,DF::Rounds,FString::Printf(TEXT("%d / %d 发"),I.Magazine,S.Capacity));Row(Main,DF::Ammo,Model?Model->AmmoLabel(Model->AmmoDefinitionFor(I)):ColdSteelWeaponStats::AmmoName(Weapon->Ammo));
         if(Model)

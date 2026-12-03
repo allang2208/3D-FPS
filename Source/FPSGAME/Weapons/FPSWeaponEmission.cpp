@@ -199,8 +199,8 @@ void UFPSWeaponFXComponent::UpdateSmokeStream(float DeltaTime)
 void UFPSWeaponFXComponent::OnShot(bool bADS)
 {if(bReady)OnShotAtMuzzle(bADS,MuzzleTransform());}
 
-void UFPSWeaponFXComponent::OnReplicatedShot(bool bADS,float PumpRate,float ShotAge)
-{if(bReady)OnShotAtMuzzle(bADS,MuzzleTransform(),PumpRate,ShotAge);}
+void UFPSWeaponFXComponent::OnReplicatedShot(bool bADS,float PumpRate,float ShotAge,const FVector* RedRidgeEnd)
+{if(bReady)OnShotAtMuzzle(bADS,MuzzleTransform(),PumpRate,ShotAge,RedRidgeEnd);}
 
 void UFPSWeaponFXComponent::SchedulePumpEjection(float Rate,float ShotAge)
 {
@@ -214,7 +214,7 @@ void UFPSWeaponFXComponent::SchedulePumpEjection(float Rate,float ShotAge)
     {if(FiredMesh.IsValid()&&WeaponMesh==FiredMesh.Get())EjectPumpCasing();}),Delay,false);
 }
 
-void UFPSWeaponFXComponent::OnShotAtMuzzle(bool bADS,const FTransform& ShotMuzzle,float AcceptedPumpRate,float ShotAge)
+void UFPSWeaponFXComponent::OnShotAtMuzzle(bool bADS,const FTransform& ShotMuzzle,float AcceptedPumpRate,float ShotAge,const FVector* RedRidgeEnd)
 {
     if (!bReady) return;
     TGuardValue<FTransform> FrameGuard(MuzzleSnapshot,ShotMuzzle);
@@ -233,14 +233,15 @@ void UFPSWeaponFXComponent::OnShotAtMuzzle(bool bADS,const FTransform& ShotMuzzl
     LastFXShotTime=GetWorld()->GetTimeSeconds();
     const bool bScope = ShouldHideCasings();
     const float ShotVariation=FMath::FRandRange(bScope ? .76f : .86f,1.18f);
-    const bool Epic=SpawnEpicFX(MuzzleLocation(),MuzzleForward(),
+    if(RedRidgeEnd)SpawnRedRidgeBeam(ShotMuzzle.GetLocation(),*RedRidgeEnd,ShotAge);
+    const bool bDrawFallbackFlash=!RedRidgeEnd && !SpawnEpicFX(MuzzleLocation(),MuzzleForward(),
         Scale*ShotVariation*(Suppression<1.f?.085f:(bScope?.25f:.27f)));
     if (bTracersOnly)
     {
         if (SmokeImpulseSystem) SpawnSmokeImpulse(false);
         return;
     }
-    for (int32 Layer = 0; !Epic && Layer < 2; ++Layer)
+    for (int32 Layer = 0; bDrawFallbackFlash && Layer < 2; ++Layer)
     {
         if (FFPSWeaponFXParticle* P = Acquire(Layer == 0 ? WeaponFX::FlashCore : WeaponFX::FlashTongue, CardMesh, FlashMaterial))
         {
@@ -257,7 +258,7 @@ void UFPSWeaponFXComponent::OnShotAtMuzzle(bool bADS,const FTransform& ShotMuzzl
             ApplyParticleTransform(*P);
         }
     }
-    for (int32 I = 0; I < (Epic||Suppression<1.f||AttachmentFlashScale<1.f?0:2); ++I)
+    for (int32 I = 0; bDrawFallbackFlash && Suppression>=1.f && AttachmentFlashScale>=1.f && I<2; ++I)
     {
         if (FFPSWeaponFXParticle* P = Acquire(WeaponFX::Spark, CardMesh, FlashMaterial))
         {
@@ -290,13 +291,13 @@ void UFPSWeaponFXComponent::OnShotAtMuzzle(bool bADS,const FTransform& ShotMuzzl
         UpdateSmokeStream(0.f);
     }
     else SpawnSmoke(true, 0.0f, MuzzleLocation(), MuzzleForward(), FMath::Min(1.0f, BarrelHeat + PendingHeat));
-    FlashTime = Epic?0.f:0.045f;
+    FlashTime = bDrawFallbackFlash?0.045f:0.f;
     FlashBirthFrame = GFrameCounter;
     if (FlashLight)
     {
         FlashLight->SetWorldLocation(MuzzleLocation() + MuzzleForward() * 2.0f);
         FlashLight->SetIntensity(350.0f * Scale * LastSuppression);
-        FlashLight->SetVisibility(!Epic && Scale > 0.0f);
+        FlashLight->SetVisibility(bDrawFallbackFlash && Scale > 0.0f);
     }
     SetComponentTickEnabled(true);
 }

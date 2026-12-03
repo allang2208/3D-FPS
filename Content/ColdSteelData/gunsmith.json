@@ -1040,6 +1040,7 @@
       "model": "AKMSovietFab",
       "name": "AKM",
       "allowed": [
+        "body",
         "optic",
         "magazine",
         "muzzle",
@@ -1078,6 +1079,60 @@
         }
       ],
       "options": {
+        "body": [
+          {
+            "id": "false",
+            "name": "AKM 原厂枪身",
+            "description": "木质护木配发黑钢制机匣。",
+            "effects": [],
+            "stats": {},
+            "special_effects": []
+          },
+          {
+            "id": "iron_sturgeon_red_ridge",
+            "name": "铁鲟·赤脊",
+            "description": "AKM 专属枪身，黑色编织叠甲与酒红折面以窄铜斜边接入加长前罩。原厂木托配有沿木件轮廓收拢的双侧饰片。开火时，枪口射出一道短暂留在空中的红色光束。",
+            "effects": [
+              {
+                "text": "子弹物理伤害+250%",
+                "benefit": 1
+              },
+              {
+                "text": "有效射程+25%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力+50%",
+                "benefit": -1
+              },
+              {
+                "text": "基础射击间隔 430 ms",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 3.5,
+              "range_mult": 1.25,
+              "recoil_mult": 1.5,
+              "fire_interval_seconds": 0.43,
+              "semi_auto_only": true,
+              "crit_damage_bonus": 1.0
+            },
+            "special_effects": [
+              "单发半自动｜每次扣动扳机发射一发子弹，暴击伤害+100%。",
+              "暴击击杀｜子弹暴击击杀目标时，在其死亡位置引爆火球，造成范围魔法伤害。",
+              "继承｜火球伤害、范围与爆炸效果均继承你当前的火球术。"
+            ]
+          },
+          {
+            "id": "black_falcon_chassis",
+            "name": "玄隼",
+            "description": "AKM 专属枪身。细砂黑护木沿两侧开出成排长圆窗，机匣上盖的长折面在侧光下显出冷灰色高光。",
+            "effects": [],
+            "stats": {},
+            "special_effects": []
+          }
+        ],
         "underbarrel": [
           {
             "id": "false",

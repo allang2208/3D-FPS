@@ -14,6 +14,7 @@
 #include "M249Attachments.h"
 #include "M16Attachments.h"
 #include "AKMSovietCalibration.h"
+#include "AKMBodyExterior.h"
 #include "DanWesson715FittedParts.h"
 #include "PistolGripSurface.h"
 #include "RSH12HeavyGrip.h"
@@ -127,7 +128,8 @@ void AFPSGAMECharacter::SetGunsmithRearGrip(const FString& Variant, const FGunsm
     }
     auto* Rifle=AKMViewmodel.Get();auto* Asset=Rifle?Rifle->GetSkeletalMeshAsset():nullptr;
     if(!Asset)return;
-    const bool StableGrip=Variant==TEXT("stable_antislip_reargrip");
+    const bool Falcon=AKMBlackFalcon::InstalledOn(Rifle);
+    const bool StableGrip=Variant==TEXT("stable_antislip_reargrip") || (Falcon&&AKMBlackFalcon::IsFactoryOption(Variant));
     const bool BalancedGrip=Variant==TEXT("balanced_reargrip");
     const bool Grip416=Variant==HK416WeaponAssets::RearGripPart&&AR416Furniture::Supports(ActiveInventoryWeaponDefinition);
     bool Enabled=bInventoryWeaponReady&&(Grip416||Variant==TEXT("phantom_reargrip")||StableGrip||BalancedGrip);
@@ -154,6 +156,12 @@ void AFPSGAMECharacter::SetGunsmithRearGrip(const FString& Variant, const FGunsm
             }
             if(RearGripAttachment->GetStaticMesh()!=GripMesh)RearGripAttachment->EmptyOverrideMaterials();
             RearGripAttachment->SetStaticMesh(GripMesh);
+            if(Falcon)
+            {
+                RearGripAttachment->SetFirstPersonPrimitiveType(Rifle->FirstPersonPrimitiveType);
+                RearGripAttachment->SetOnlyOwnerSee(Rifle->bOnlyOwnerSee);
+                RearGripAttachment->SetOwnerNoSee(Rifle->bOwnerNoSee);
+            }
             // Each fitted FBX is authored in its rifle's root frame. Bone scale is 100x.
             RearGripAttachment->SetRelativeTransform(FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f)));
         }

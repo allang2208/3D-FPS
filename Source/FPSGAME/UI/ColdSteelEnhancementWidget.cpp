@@ -346,7 +346,7 @@ void UColdSteelEnhancementWidget::Refresh()
                 if(E->Effect(After,TEXT("convergenceShot"))>0.&&ConvergenceScale>0.&&G->Weapon(I->Definition))
                 {
                     const auto Stats=G->CalculateItem(*I,G->Installed(*I));
-                    const double PerShot=ColdSteelWeaponStats::DamageParts(*I,P,Stats.Damage).Total();
+                    const double PerShot=ColdSteelWeaponStats::DamageParts(*I,P,Stats).Total();
                     if(PerShot>0.&&Stats.Capacity>0)
                         Summary(FString::Printf(TEXT("打空 %d 发弹匣：合计 %.0f → 聚合 %.0f 伤害"),Stats.Capacity,PerShot*Stats.Capacity,PerShot*Stats.Capacity*ConvergenceScale),12,ColdSteelUI::TextSecondary);
                 }

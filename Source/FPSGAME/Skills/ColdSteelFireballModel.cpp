@@ -225,7 +225,7 @@ void UColdSteelStatusModel::FinishFireballCast()
     Current.bFireballReserved=false;SyncRuntime();CommitState(Snapshot());
 }
 
-void UColdSteelStatusModel::ApplyFireballExplosion(APawn* Shooter,const FVector& Center,const FFireballCast& Cast,const FHitResult* DirectHit,bool bElementalArrow,FEclipseBowShot* EclipseShot)
+void UColdSteelStatusModel::ApplyFireballExplosion(APawn* Shooter,const FVector& Center,const FFireballCast& Cast,const FHitResult* DirectHit,EFireballOrigin Origin,FEclipseBowShot* EclipseShot)
 {
     if(auto* Unknown=::Cast<AUnknownHumanoid>(Shooter)){Unknown->FireballImpact(Center,Cast,DirectHit);return;}
     const bool bFriendlyNpc=IsFriendlyNpcCaster(Shooter);
@@ -238,6 +238,7 @@ void UColdSteelStatusModel::ApplyFireballExplosion(APawn* Shooter,const FVector&
     AActor* DirectTarget=DirectHit?DirectHit->GetActor():nullptr;
     const bool DirectWeakpoint=DirectHit&&DirectHit->bBlockingHit&&ColdSteelSkills::IsCriticalHit(*DirectHit);
     FCollisionQueryParams Query(SCENE_QUERY_STAT(FireballBlast),false,Shooter);
+    if(const AActor* OriginActor=Cast.BlastOriginActor.Get())Query.AddIgnoredActor(OriginActor);
     TArray<FOverlapResult> Overlaps;
     GetWorld()->OverlapMultiByObjectType(Overlaps,Center,FQuat::Identity,FCollisionObjectQueryParams(ECC_Pawn),FCollisionShape::MakeSphere(Cast.Radius),Query);
     TSet<AActor*> Targets;
@@ -291,8 +292,9 @@ void UColdSteelStatusModel::ApplyFireballExplosion(APawn* Shooter,const FVector&
     else if(!bFriendlyNpc)if(const auto* Section=::Cast<AVillageDefenseSection>(DirectTarget);Section && Section->GetHealth()>0.f && Cast.Damage>0.f)
         ApplyFireballBurns(Cast,Shooter,DirectTarget);
     if(bFriendlyNpc)return;
-    SyncRuntime();auto P=Snapshot();if(!bElementalArrow)P.bFireballReserved=false;
-    if(bElementalArrow)StageElementalArrowTraining(P,HitCount,KillCount);
+    SyncRuntime();auto P=Snapshot();
+    if(Origin==EFireballOrigin::Spell)P.bFireballReserved=false;
+    if(Origin==EFireballOrigin::ElementalArrow)StageElementalArrowTraining(P,HitCount,KillCount);
     const auto& F=FireballSkill.Fireball;
     ColdSteelSkills::AddExperience(P,FireballSkill,HitCount*F.HitExperience+KillCount*FireballSkill.KillExperience+(HitCount>=2?F.MultiHitExperience:0)+(KillCount>=2?F.MultiKillExperience:0));
     ColdSteelSpellRewards::AccumulateCriticalTraining(P,CriticalStrikeSkill,CriticalHits,CriticalKills);
@@ -314,6 +316,7 @@ void UColdSteelStatusModel::ApplyFireballAftershock(APawn* Shooter,const FVector
     if(!Shooter || !GetWorld() || (!Shooter->IsPlayerControlled() && !bFriendlyNpc) || !Shooter->HasAuthority() || Cast.AftershockDamage<=0.f)return;
     UWardBreakableGlass::BreakInRadius(GetWorld(),Center,Cast.Radius,Shooter);
     FCollisionQueryParams Query(SCENE_QUERY_STAT(FireballAftershock),false,Shooter);
+    if(const AActor* OriginActor=Cast.BlastOriginActor.Get())Query.AddIgnoredActor(OriginActor);
     TArray<FOverlapResult> Overlaps;
     GetWorld()->OverlapMultiByObjectType(Overlaps,Center,FQuat::Identity,FCollisionObjectQueryParams(ECC_Pawn),FCollisionShape::MakeSphere(Cast.Radius),Query);
     TSet<AActor*> Targets;

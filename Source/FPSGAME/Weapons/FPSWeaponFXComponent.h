@@ -78,6 +78,7 @@ struct FFPSWeaponFXTracer
     /** Age since the owning round ended: the streak then holds still and fades out. */
     float LingerAge = 0.0f;
     bool bFlash = false;
+    bool bRedRidgeBeam = false;
     bool bActive = false;
     uint64 LastUpdateFrame = 0;
 };
@@ -115,8 +116,8 @@ public:
     bool bUseCharacterMuzzle=true;
     UFUNCTION(BlueprintCallable, Category="Weapon FX") void OnShot(bool bADS);
     /** The trigger captures this frame before restarting fire animation/recoil. */
-    void OnShotAtMuzzle(bool bADS,const FTransform& ShotMuzzle,float AcceptedPumpRate=0.f,float ShotAge=0.f);
-    void OnReplicatedShot(bool bADS,float PumpRate,float ShotAge);
+    void OnShotAtMuzzle(bool bADS,const FTransform& ShotMuzzle,float AcceptedPumpRate=0.f,float ShotAge=0.f,const FVector* RedRidgeEnd=nullptr);
+    void OnReplicatedShot(bool bADS,float PumpRate,float ShotAge,const FVector* RedRidgeEnd=nullptr);
     bool PausePumpEjection();
     void EjectPumpCasing();
     float MuzzleFlashVisualScale() const;
@@ -184,6 +185,7 @@ private:
     // Tracer streaks live in their own pool: a streak's primitive must keep a continuous
     // transform history (motion vectors) and must never be taken over by a casing or smoke puff.
     FFPSWeaponFXTracer* AcquireTracer(int32 RoundId);
+    void SpawnRedRidgeBeam(FVector Start,const FVector& End,float ShotAge);
     void ReleaseTracer(FFPSWeaponFXTracer& Tracer);
     void ApplyTracerTransform(FFPSWeaponFXTracer& Tracer);
     void TickTracers(float DeltaTime);

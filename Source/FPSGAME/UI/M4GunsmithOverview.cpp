@@ -80,6 +80,9 @@ void UM4GunsmithWidget::RefreshPresentation()
     const double AfterInterval=ColdSteelWeaponStats::Interval(I,P,S.Interval);
     Row(S.BurstCount>1?TEXT("组内射击间隔"):TEXT("射击间隔"),BeforeInterval*1000,AfterInterval*1000,0,TEXT(" ms"),true);
     Row(S.BurstCount>1?TEXT("组内理论射速"):TEXT("射速"),60/BeforeInterval,60/AfterInterval,0,TEXT(" /min"));
+    if(B.bSemiAutoOnly||S.bSemiAutoOnly)
+        Overview.Add({TEXT("开火模式"),B.bSemiAutoOnly?TEXT("半自动（锁定）"):TEXT("全自动"),
+            S.bSemiAutoOnly?TEXT("半自动（锁定）"):TEXT("全自动"),TEXT("—"),0});
     if(S.BurstCount>1)
     {
         Overview.Add({TEXT("开火模式"),TEXT("三连发"),TEXT("三连发"),TEXT("—"),0});
@@ -89,7 +92,7 @@ void UM4GunsmithWidget::RefreshPresentation()
         Row(TEXT("含组间隔理论射速"),60*B.BurstCount/((B.BurstCount-1)*BeforeInterval+FMath::Max(BeforeInterval,BeforeDelay)),60*S.BurstCount/((S.BurstCount-1)*AfterInterval+FMath::Max(AfterInterval,AfterDelay)),0,TEXT(" /min"));
     }
     auto* Enhancement=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>();
-    const auto BeforeDamage=ColdSteelWeaponStats::DamageParts(*I,P,B.Damage),AfterDamage=ColdSteelWeaponStats::DamageParts(*I,P,S.Damage);
+    const auto BeforeDamage=ColdSteelWeaponStats::DamageParts(*I,P,B),AfterDamage=ColdSteelWeaponStats::DamageParts(*I,P,S);
     Row(ColdSteelWeaponText::TotalDamage,BeforeDamage.Total(),AfterDamage.Total(),2,TEXT(""));
     Row(ColdSteelWeaponText::BasePhysical,BeforeDamage.BasePhysical,AfterDamage.BasePhysical,2,TEXT(""));
     if(BeforeDamage.AddedPhysical>0||AfterDamage.AddedPhysical>0)Row(ColdSteelWeaponText::AddedPhysical,BeforeDamage.AddedPhysical,AfterDamage.AddedPhysical,2,TEXT(""));

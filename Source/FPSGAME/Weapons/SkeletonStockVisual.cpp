@@ -15,6 +15,8 @@
 #include "PKMAttachments.h"
 #include "M249Attachments.h"
 #include "M16Attachments.h"
+#include "AKMRedRidge.h"
+#include "AKMBodyExterior.h"
 #include "AKMSovietCalibration.h"
 #include "QBZ191Attachments.h"
 #include "ASH12WeaponAssets.h"
@@ -24,6 +26,35 @@
 
 namespace
 {
+void FitRedRidgeStock(const USkeletalMeshComponent* Rifle, const FString& Variant, bool bFactoryWood, FTransform& Mount)
+{
+    // Existing artwork at its native mount, measured at the forward upper
+    // surface which emerges from the collar, in WPN_root units (metres).
+    FVector2D Upper(.087, .04933); // original wooden throat
+    if (!bFactoryWood)
+    {
+        if (Variant == TEXT("skeleton")) Upper = FVector2D(.089, .04720);
+        else if (Variant == TEXT("core_stock")) Upper = FVector2D(.093, .05474);
+        else if (Variant == TEXT("qr_performance")) Upper = FVector2D(.087, .05686);
+        // Both sources retain the same forward graphite/metal interface.
+        else if (Variant == TEXT("tactical_telescopic") || Variant == LegendaryTacticalStock::Part)
+            Upper = FVector2D(.090, .04761);
+        else return;
+    }
+    static const FName RoofSocket(TEXT("RR_VisualStockRoof"));
+    for (const USceneComponent* Child : Rifle->GetAttachChildren())
+    {
+        const auto* Exterior = Cast<UStaticMeshComponent>(Child);
+        if (!IsValid(Exterior) || !Exterior->DoesSocketExist(RoofSocket)) continue;
+        const FVector Roof = Exterior->GetRelativeTransform().TransformPosition(
+            Exterior->GetSocketTransform(RoofSocket, RTS_Component).GetLocation());
+        // In the UE root frame rearward is -Y. Keep the stock's lateral
+        // registration, silhouette, orientation and original physical scale.
+        Mount.AddToTranslation(FVector(0, Roof.Y + Upper.X, Roof.Z - Upper.Y));
+        return;
+    }
+}
+
 bool IsFactoryStock(FString Name)
 {
     Name.ReplaceInline(TEXT(" "),TEXT("_"));
@@ -138,6 +169,8 @@ void AFPSGAMECharacter::SetGunsmithStock(const FString& Variant)
         // All nine native root frames inherit 100x FBX scale. Fitting geometry
         // is already in that bone's local frame, including HK416's conversion.
         StockMount=FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f));
+        if(AKMRedRidge::InstalledOn(Rifle))
+            FitRedRidgeStock(Rifle,Variant,false,StockMount);
         StockAttachment->SetRelativeTransform(StockMount);StockAttachment->SetVisibility(true);bSkeletonStock=true;
         if(const auto* Render=Asset->GetResourceForRendering())
             for(int32 L=0;L<Render->LODRenderData.Num();++L)
@@ -166,15 +199,18 @@ void AFPSGAMECharacter::SetGunsmithStock(const FString& Variant)
     const bool PKM=PKMLowpolyWeaponAssets::Matches(Rifle);
     const bool QR=Variant==TEXT("qr_performance");
     const bool Core=Variant==TEXT("core_stock");
-    const bool Tactical=Variant==TEXT("tactical_telescopic");
+    const bool Falcon=AKM&&AKMBlackFalcon::InstalledOn(Rifle);
+    const bool Tactical=Variant==TEXT("tactical_telescopic") || (Falcon&&AKMBlackFalcon::IsFactoryOption(Variant));
     const bool CheekRest=bUseASH12&&Variant==TEXT("ash12_cheek_rest");
     const bool Stock416=Variant==HK416WeaponAssets::StockPart&&AR416Furniture::Supports(ActiveInventoryWeaponDefinition);
     const bool Enabled=(Stock416||CheekRest||(!bUseASH12&&(Variant==TEXT("skeleton")||QR||Core||Tactical)&&(bUsingM4Infima||AKM||bUseQBZ191||A762||PKM||SVD||LMG201)))&&bInventoryWeaponReady;
-    const bool ReplaceFactory=Enabled&&!CheekRest;
+    const bool RedRidge=AKM&&bInventoryWeaponReady&&AKMRedRidge::InstalledOn(Rifle);
+    const bool ShiftFactoryWood=RedRidge&&!Enabled;
+    const bool ReplaceFactory=(Enabled&&!CheekRest)||ShiftFactoryWood;
     bool HasSection=false;
     for(const auto& Material:Asset->GetMaterials())HasSection|=IsFactoryStock(Material.MaterialSlotName.ToString());
     if(ReplaceFactory&&!HasSection){UE_LOG(LogTemp,Error,TEXT("SKELETON_STOCK: factory stock section missing on %s"),*Asset->GetPathName());return;}
-    if(Enabled)
+    if(Enabled||ShiftFactoryWood)
     {
         const TCHAR* StockPath=AKM?TEXT("/Game/Weapons/ReferenceStock5080/AKM/SM_SkeletonStock.SM_SkeletonStock"):TEXT("/Game/Weapons/ReferenceStock5080/SM_SkeletonStock.SM_SkeletonStock");
         if(QR)
@@ -182,7 +218,8 @@ void AFPSGAMECharacter::SetGunsmithStock(const FString& Variant)
         else if(Core)
             StockPath=AKM?TEXT("/Game/Weapons/CoreStock20260914/Meshy0914005605/AKM/SM_CoreStock.SM_CoreStock"):TEXT("/Game/Weapons/CoreStock20260914/Meshy0914005605/M4/SM_CoreStock.SM_CoreStock");
         else if(Tactical)
-            StockPath=AKM?TEXT("/Game/Weapons/TacticalTelescopicStock20260914/AKM/SM_TacticalTelescopicStock.SM_TacticalTelescopicStock"):TEXT("/Game/Weapons/TacticalTelescopicStock20260914/M4/SM_TacticalTelescopicStock.SM_TacticalTelescopicStock");
+            StockPath=AKM?AKMBlackFalcon::StockPath:TEXT("/Game/Weapons/TacticalTelescopicStock20260914/M4/SM_TacticalTelescopicStock.SM_TacticalTelescopicStock");
+        if(ShiftFactoryWood)StockPath=AKMRedRidge::FactoryStockPath;
         auto* StockMesh=LoadObject<UStaticMesh>(nullptr,Stock416?*AR416Furniture::MeshPath(ActiveInventoryWeaponDefinition,Variant):LMG201?*LMG201Attachments::MeshPath(Variant):SVD?*SVDAttachments::MeshPath(Variant):PKM?*PKMAttachments::MeshPath(Variant):A762?*A762Attachments::MeshPath(Variant):bUseM16?*M16Attachments::MeshPath(Variant):CheekRest?ASH12WeaponAssets::CheekRestMeshPath:(bUseQBZ191?*QBZ191Attachments::MeshPath(Variant):StockPath));
         if(!StockMesh){UE_LOG(LogTemp,Error,TEXT("SKELETON_STOCK: mesh missing"));return;}
         if(!StockAttachment)
@@ -200,9 +237,18 @@ void AFPSGAMECharacter::SetGunsmithStock(const FString& Variant)
         StockMount=(Stock416||bUseM16||bUseQBZ191||A762||PKM||SVD||LMG201)?FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f)):
             FTransform(FQuat(FVector::UpVector,-PI*.5f),AKM?FVector(.0008f,-.083f,.035f):FVector(0,-.0385f,.0725f),FVector(.01f));
         if(CheekRest)StockMount=ASHCheekRestMount(Asset);
+        if(RedRidge||Falcon)
+        {
+            StockAttachment->AttachToComponent(Rifle,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));
+            StockAttachment->SetFirstPersonPrimitiveType(Rifle->FirstPersonPrimitiveType);
+            StockAttachment->SetOnlyOwnerSee(Rifle->bOnlyOwnerSee);
+            StockAttachment->SetOwnerNoSee(Rifle->bOwnerNoSee);
+            if(ShiftFactoryWood)StockMount=FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f));
+            if(RedRidge)FitRedRidgeStock(Rifle,Variant,ShiftFactoryWood,StockMount);
+        }
         StockAttachment->SetRelativeTransform(StockMount);
     }
-    bSkeletonStock=Enabled;if(StockAttachment)StockAttachment->SetVisibility(Enabled);
+    bSkeletonStock=Enabled;if(StockAttachment)StockAttachment->SetVisibility(Enabled||ShiftFactoryWood);
     if(const auto* Render=Asset->GetResourceForRendering())
         for(int32 L=0;L<Render->LODRenderData.Num();++L)
             for(int32 S=0;S<Render->LODRenderData[L].RenderSections.Num();++S)
@@ -215,12 +261,14 @@ bool AFPSGAMECharacter::HasSkeletonStock() const {return bSkeletonStock&&StockAt
 bool AFPSGAMECharacter::ValidateStockAttachment() const
 {
     auto* Rifle=AKMViewmodel.Get();const auto* Asset=Rifle?Rifle->GetSkeletalMeshAsset():nullptr;if(!Asset)return false;
+    const bool VisibleStock=HasSkeletonStock()||(StockAttachment&&StockAttachment->IsVisible()
+        &&StockAttachment->GetStaticMesh()&&StockAttachment->GetStaticMesh()->GetPathName()==AKMRedRidge::FactoryStockPath);
     bool Found=false;
     for(int32 M=0;M<Asset->GetMaterials().Num();++M)if(IsFactoryStock(Asset->GetMaterials()[M].MaterialSlotName.ToString()))
-    {Found=true;if(Rifle->IsMaterialSectionShown(M,0)==bSkeletonStock)return false;}
+    {Found=true;if(Rifle->IsMaterialSectionShown(M,0)==VisibleStock)return false;}
     if(!Found)return false;
-    if(!bSkeletonStock)return !StockAttachment||!StockAttachment->IsVisible();
-    if(!HasSkeletonStock()||StockAttachment->GetAttachSocketName()!=TEXT("WPN_root"))return false;
+    if(!VisibleStock)return !bSkeletonStock&&(!StockAttachment||!StockAttachment->IsVisible());
+    if(StockAttachment->GetAttachSocketName()!=TEXT("WPN_root"))return false;
     const FTransform Expected=StockMount*Rifle->GetSocketTransform(TEXT("WPN_root"));
     return StockAttachment->GetComponentLocation().Equals(Expected.GetLocation(),.025f)
         &&StockAttachment->GetComponentQuat().AngularDistance(Expected.GetRotation())<.002f

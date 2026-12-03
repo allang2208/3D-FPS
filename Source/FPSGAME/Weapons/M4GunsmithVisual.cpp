@@ -22,6 +22,9 @@
 #include "M16Attachments.h"
 #include "A762WeaponAssets.h"
 #include "AKMAttachmentVisual.h"
+#include "AKMRedRidge.h"
+#include "AKMBodyExterior.h"
+#include "Misc/ScopeExit.h"
 #include "ASH12WeaponAssets.h"
 #include "QBZ191Attachments.h"
 #include "M1911WeaponAssets.h"
@@ -39,6 +42,41 @@ void AFPSGAMECharacter::SetGunsmithOptic(bool bHolographic)
 }
 void AFPSGAMECharacter::SetGunsmithOpticVariant(const FString& Variant)
 {
+    auto* RidgeRail = ActiveInventoryWeaponDefinition == AKMRedRidge::Weapon
+        ? AKMRedRidge::RailExterior(AKMViewmodel) : nullptr;
+    static const FName RidgeOpticTag(TEXT("AKM.RedRidgeRailOptic"));
+    const bool bChangingSeat = ActiveInventoryWeaponDefinition == AKMRedRidge::Weapon && bHolographicOptic &&
+        HolographicOptic && HolographicOptic->ComponentHasTag(RidgeOpticTag) != (RidgeRail != nullptr);
+    const bool bRetainZoom = bChangingSeat && OpticVariant == Variant;
+    const float PreviousZoom = LPVOMagnification, PreviousDisplayZoom = DisplayedLPVOMagnification;
+    const int32 PreviousThermalIndex = ThermalZoomIndex;
+    if (bChangingSeat && !Variant.IsEmpty() && Variant != TEXT("false") && Variant != TEXT("none"))
+        SetGunsmithOpticVariant(TEXT("false"));
+    // Shared optics substitute their mesh after fitting a host optic. Read the
+    // actual installed variant at completion, including on nested installations.
+    ON_SCOPE_EXIT
+    {
+        if (ActiveInventoryWeaponDefinition != AKMRedRidge::Weapon) return;
+        if (RidgeRail) AKMRedRidge::SetIronSightPose(RidgeRail, bHolographicOptic);
+        if (AKMBlackFalcon::InstalledOn(AKMViewmodel) && AKMBlackFalcon::SetFactorySightPose(AKMViewmodel,!bHolographicOptic))
+            bSightCalibrated=false;
+        if (!HolographicOptic) return;
+        if (bHolographicOptic && RidgeRail)
+        {
+            HolographicOptic->ComponentTags.AddUnique(RidgeOpticTag);
+            HolographicMount = AKMRedRidge::OpticMount(RidgeRail, OpticVariant);
+            HolographicOptic->SetRelativeTransform(HolographicMount);
+        }
+        else HolographicOptic->ComponentTags.Remove(RidgeOpticTag);
+        if (bRetainZoom && bHolographicOptic && Variant == OpticVariant)
+        {
+            LPVOMagnification = PreviousZoom;
+            DisplayedLPVOMagnification = PreviousDisplayZoom;
+            ThermalZoomIndex = PreviousThermalIndex;
+            if (LPVORing && HasThermalScope()) LPVORing->SetRelativeRotation(FRotator(-70.f*ThermalZoomIndex,0,0));
+            if (LPVORing && Variant==TEXT("lpvo_1_6x")) LPVORing->SetRelativeRotation(FRotator(0,0,(PreviousDisplayZoom-1.f)*24.f));
+        }
+    };
     if(IsM24Weapon()){SetM24Optic(Variant);return;}
     if(M249WeaponAssets::Matches(AKMViewmodel)){SetM249Optic(Variant);return;}
     if (SVCHWeaponAssets::Matches(AKMViewmodel))
@@ -165,7 +203,10 @@ void AFPSGAMECharacter::SetGunsmithOpticVariant(const FString& Variant)
         const FTransform PSOMount=bPKMPSO?PKMAttachments::OpticMount(PSO1AttachmentAssets::Variant):PSO1AttachmentAssets::Mount();
         if(Enabled)
         {
-            auto* PSOMesh=LoadObject<UStaticMesh>(nullptr,*PSO1AttachmentAssets::MeshPath(ActiveInventoryWeaponDefinition));
+            const FString PSOPath=RidgeRail
+                ? AKMRedRidge::RailPSO1Path
+                : PSO1AttachmentAssets::MeshPath(ActiveInventoryWeaponDefinition);
+            auto* PSOMesh=LoadObject<UStaticMesh>(nullptr,*PSOPath);
             if(!PSOMesh){UE_LOG(LogTemp,Error,TEXT("PSO1: missing fitted optic for %s"),*ActiveInventoryWeaponDefinition);return;}
             if(!HolographicOptic)
             {
@@ -234,22 +275,22 @@ void AFPSGAMECharacter::SetGunsmithOpticVariant(const FString& Variant)
     }
     if(AKMSoviet::Matches(AKMViewmodel)){
         bHolographic=bHolographic&&bInventoryWeaponReady;
-        const bool Modern=bHolographic&&(Panoramic||Scope2X||LPVO);
+        const bool Modern=bHolographic&&(Panoramic||Scope2X||LPVO||RidgeRail);
         if(Modern){
-            const TCHAR* Path=LPVO?TEXT("/Game/Weapons/AKMIntegration/SovietFab/OpticSteel/SM_LPVO1to6X"):Scope2X?TEXT("/Game/Weapons/AKMIntegration/SovietFab/OpticSteel/SM_PrismScope2X"):TEXT("/Game/Weapons/AKMIntegration/SovietFab/OpticSteel/SM_PanoramicRedDot");
+            const TCHAR* Path=LPVO?TEXT("/Game/Weapons/AKMIntegration/SovietFab/OpticSteel/SM_LPVO1to6X"):Scope2X?TEXT("/Game/Weapons/AKMIntegration/SovietFab/OpticSteel/SM_PrismScope2X"):Panoramic?TEXT("/Game/Weapons/AKMIntegration/SovietFab/OpticSteel/SM_PanoramicRedDot"):AKMRedRidge::RailHolographicPath;
             auto* AKMOpticMesh=LoadObject<UStaticMesh>(nullptr,Path);
-            auto* Bridge=LoadObject<UStaticMesh>(nullptr,*(TEXT("/Game/Weapons/AKMIntegration/SovietFab/Optics/SM_AKM_Mount_")+Variant));
-            if(!AKMOpticMesh||!Bridge){UE_LOG(LogTemp,Error,TEXT("AKM_OPTIC missing model or bridge for %s"),*Variant);return;}
+            auto* Bridge=RidgeRail?nullptr:LoadObject<UStaticMesh>(nullptr,*(TEXT("/Game/Weapons/AKMIntegration/SovietFab/Optics/SM_AKM_Mount_")+Variant));
+            if(!AKMOpticMesh||(!RidgeRail&&!Bridge)){UE_LOG(LogTemp,Error,TEXT("AKM_OPTIC missing model or bridge for %s"),*Variant);return;}
             auto MakePart=[&](UStaticMeshComponent* Part){if(!Part){Part=NewObject<UStaticMeshComponent>(this);Part->SetupAttachment(AKMViewmodel,TEXT("WPN_root"));Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetCastShadow(false);Part->bReceivesDecals=false;Part->RegisterComponent();}return Part;};
             HolographicOptic=MakePart(HolographicOptic);HolographicOptic->EmptyOverrideMaterials();HolographicOptic->SetStaticMesh(AKMOpticMesh);
             HolographicMount=FTransform(FQuat(FVector::UpVector,PI*.5f),FVector(.0008f,LPVO?.16f:Scope2X?.105f:.06f,.113f),FVector(.01f));
             HolographicOptic->SetRelativeTransform(HolographicMount);
-            AKMOpticBridge=MakePart(AKMOpticBridge);AKMOpticBridge->SetStaticMesh(Bridge);AKMOpticBridge->SetRelativeTransform(FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f)));
+            if(Bridge){AKMOpticBridge=MakePart(AKMOpticBridge);AKMOpticBridge->SetStaticMesh(Bridge);AKMOpticBridge->SetRelativeTransform(FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f)));}
         }else{
             HolographicOptic=AKMAttachment::Configure(this,AKMViewmodel,HolographicOptic,TEXT("optic"),bHolographic);
             HolographicMount=FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f));
         }
-        if(AKMOpticBridge)AKMOpticBridge->SetVisibility(Modern);
+        if(AKMOpticBridge)AKMOpticBridge->SetVisibility(Modern && !RidgeRail);
         if(bHolographicOptic!=bHolographic||OpticVariant!=Variant)bSightCalibrated=false;
         if(OpticVariant!=Variant)LPVOMagnification=1.f;
         bHolographicOptic=bHolographic;OpticVariant=bHolographic?Variant:FString();
@@ -339,7 +380,13 @@ FVector AFPSGAMECharacter::OpticLocalAimPoint() const
     if(bUseM1911)return OpticVariant==TEXT("panoramic_red_dot")
         ?FVector(2.125f,0,3.25f)*M1911WeaponAssets::PanoramicBodyScale
         :FVector(-.653782f,0,5.175324f)*M1911WeaponAssets::HolographicBodyScale;
-    if(AKMSoviet::Matches(AKMViewmodel)&&OpticVariant==TEXT("holographic"))return AKMAttachment::HoloPointCM;
+    if(AKMSoviet::Matches(AKMViewmodel)&&OpticVariant==TEXT("holographic"))
+    {
+        if (!AKMRedRidge::RailExterior(AKMViewmodel)) return AKMAttachment::HoloPointCM;
+        if (HolographicOptic && HolographicOptic->GetStaticMesh())
+            if (const auto* Center=HolographicOptic->GetStaticMesh()->FindSocket(TEXT("SightRear")))
+                return Center->RelativeLocation;
+    }
     if(OpticVariant==TEXT("lpvo_1_6x"))return FVector(-12.15f,0,4.f);
     if(OpticVariant==TEXT("prism_scope_2x"))return FVector(-6.15f,0,4.f);
     return OpticVariant==TEXT("panoramic_red_dot")?FVector(2.125f,0,3.25f):FVector(-.653782f,0,5.175324f);

@@ -1,3 +1,5 @@
+#include "../Weapons/AKMRedRidge.h"
+#include "../Weapons/AKMBodyExterior.h"
 #include "FPSPlayerBodyComponent.h"
 #include "FPSFaceCustomizationApply.h"
 #include "../Weapons/Kukri/KukriRhythm.h"
@@ -161,6 +163,9 @@ FFPSBodyWeapon UFPSPlayerBodyComponent::CaptureWeapon(USkeletalMeshComponent* So
         Result.Materials.Add(EquippedMaterial(Source,I));
         const auto& NativeMaterial=Asset->GetMaterials()[I];
         const FName Slot=NativeMaterial.MaterialSlotName;
+        if((Slot==TEXT("M_AKM_FactoryStock") || Slot==TEXT("M_AKM_FactoryRearGrip")) && !Source->IsMaterialSectionShown(I,0)
+            && (AKMBlackFalcon::InstalledOn(Source) || (Slot==TEXT("M_AKM_FactoryStock") && AKMRedRidge::InstalledOn(Source))))
+            Result.HiddenMaterials.AddUnique(I);
         // Reload cartridge visibility is carried by the motion section mask.
         // Only arms and intentionally replaced factory parts stay hidden.
         // Use the authored material as well as the display slot: slot labels can

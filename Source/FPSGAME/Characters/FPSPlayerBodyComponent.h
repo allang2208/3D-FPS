@@ -84,7 +84,7 @@ public:
     void EndWorkstationIdle(AActor* View);
     bool IsWorkstationIdle() const;
     void PresentSuper90Shot(const FString& Instance,float FiredAt,bool bAiming,bool bSuppressed,float PumpRate);
-    void ReportGunShot(uint8 Hand, class USoundBase* Sound,float Volume,float Pitch,bool bAiming);
+    void ReportGunShot(uint8 Hand, class USoundBase* Sound,float Volume,float Pitch,bool bAiming,const FVector* RedRidgeEnd=nullptr);
     void ReportGunMechanical(uint8 Hand,class USoundBase* Sound,float Volume,float StartTime=0.f);
     void ReportGunMechanicalStop(uint8 Hand);
     void ReportM24BoltEject();

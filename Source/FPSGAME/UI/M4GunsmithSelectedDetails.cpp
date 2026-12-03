@@ -333,6 +333,13 @@ void UM4GunsmithWidget::RefreshSelectedOption()
     // Every row reports its own ratio, so stacked accessories stay truthful; the
     // ADS row reports the catalog's 开镜耗时 percent unchanged.
     auto Ratio=[&](double Was,double Now){return Was>.00001?(Now/Was-1.)*100.:0.;};
+    if(Item && !FMath::IsNearlyEqual(Before.FirearmPhysicalDamageMultiplier,After.FirearmPhysicalDamageMultiplier))
+    {
+        const auto Was=ColdSteelWeaponStats::DamageParts(*Item,Profile,Before);
+        const auto Now=ColdSteelWeaponStats::DamageParts(*Item,Profile,After);
+        AddValue(TEXT("子弹物理伤害"),Was.BasePhysical+Was.AddedPhysical,Now.BasePhysical+Now.AddedPhysical,2,TEXT(""),
+            false,(Option->FirearmPhysicalDamageMultiplier-1.)*100.);
+    }
     AddValue(ColdSteelWeaponText::ADS,Before.ADS*1000,After.ADS*1000,0,TEXT(" ms"),true,Option->ADS*100.);
     if(Before.FirearmCriticalDamageBonus!=0.||After.FirearmCriticalDamageBonus!=0.)
         AddValue(ColdSteelWeaponText::CriticalBonus,Before.FirearmCriticalDamageBonus*100.,After.FirearmCriticalDamageBonus*100.,0,TEXT("%"),false,Option->FirearmCriticalDamageBonus*100.);

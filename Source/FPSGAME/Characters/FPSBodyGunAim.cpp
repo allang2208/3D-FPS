@@ -26,12 +26,14 @@ bool FPSBodyGunAim::SightFrame(const USkinnedMeshComponent& Weapon,FTransform& F
     const FString Path=Asset->GetPathName();
     const bool SVCH=Path.StartsWith(TEXT("/Game/Weapons/SVCH/"));
     const bool Saiga=Path.StartsWith(TEXT("/Game/Weapons/Saiga12K/"));
-    const bool AKM=Path.Contains(TEXT("/AKMIntegration/SovietFab/"));
+    const bool AKM=AKMSoviet::MatchesPath(Path);
     const FTransform Root=Weapon.GetSocketTransform(TEXT("WPN_root"),RTS_Component);
+    FVector AKMRear=AKMSoviet::Rear, AKMFront=AKMSoviet::Front;
+    if(AKM)AKMBlackFalcon::RaisedIronPoints(Asset,AKMRear,AKMFront);
     const FVector Front=SVCH?Root.TransformPosition(SVCHWeaponAssets::FrontSight):Saiga?Root.TransformPosition(Saiga12KWeaponAssets::Front):
-        AKM?Root.TransformPosition(AKMSoviet::Front):Weapon.GetSocketTransform(TEXT("WPN_FrontSight"),RTS_Component).GetLocation();
+        AKM?Root.TransformPosition(AKMFront):Weapon.GetSocketTransform(TEXT("WPN_FrontSight"),RTS_Component).GetLocation();
     const FVector Rear=SVCH?Root.TransformPosition(SVCHWeaponAssets::RearSight):Saiga?Root.TransformPosition(Saiga12KWeaponAssets::Rear):
-        AKM?Root.TransformPosition(AKMSoviet::Rear):Weapon.GetSocketTransform(TEXT("WPN_RearSight"),RTS_Component).GetLocation();
+        AKM?Root.TransformPosition(AKMRear):Weapon.GetSocketTransform(TEXT("WPN_RearSight"),RTS_Component).GetLocation();
     const FVector Forward=(Front-Rear).GetSafeNormal();
     if(Forward.IsNearlyZero())return false;
     const FVector Up=Path==M24WeaponAssets::MeshPath?Root.TransformVectorNoScale(M24WeaponAssets::SightUp):

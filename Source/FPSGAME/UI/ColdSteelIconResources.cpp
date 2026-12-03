@@ -38,6 +38,8 @@
 #include "../Weapons/SVDWeaponAssets.h"
 #include "../Weapons/SVCHWeaponAssets.h"
 #include "../Weapons/M24WeaponAssets.h"
+#include "../Weapons/AKMRedRidge.h"
+#include "../Weapons/AKMBodyExterior.h"
 #include "../Weapons/M24Attachments.h"
 #include "../Weapons/M24Bipod.h"
 #include "../Weapons/M249Bipod.h"
@@ -221,6 +223,28 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
         for(const auto& Part:Parts)
         {
             FString Key=Part.Value;
+            if(D==AKMRedRidge::Weapon && Part.Key==AKMRedRidge::Slot && Key==AKMBlackFalcon::Id)
+            {
+                Add(AKMBlackFalcon::MeshPath,true);
+                if(AKMBlackFalcon::IsFactoryOption(Parts.FindRef(TEXT("optic"))))Add(AKMBlackFalcon::RaisedMeshPath,true);
+                if(AKMBlackFalcon::IsFactoryOption(Parts.FindRef(TEXT("stock"))))Add(AKMBlackFalcon::StockPath,true);
+                if(AKMBlackFalcon::IsFactoryOption(Parts.FindRef(TEXT("reargrip"))))Add(AKMBlackFalcon::RearGripPath,true);
+                continue;
+            }
+            if(D==AKMRedRidge::Weapon && Part.Key==AKMRedRidge::Slot && Key==AKMRedRidge::Id)
+            {
+                Add(AKMRedRidge::MeshPath,true);
+                const FString Optic=Parts.FindRef(TEXT("optic"));
+                if(!Optic.IsEmpty() && Optic!=TEXT("false") && Optic!=TEXT("none"))
+                {
+                    Add(AKMRedRidge::FoldedMeshPath,true);
+                    if(Optic==TEXT("holographic"))Add(AKMRedRidge::RailHolographicPath,true);
+                    if(Optic==PSO1AttachmentAssets::Variant)Add(AKMRedRidge::RailPSO1Path,true);
+                }
+                if (Parts.FindRef(TEXT("stock")).IsEmpty() || Parts.FindRef(TEXT("stock"))==TEXT("false"))
+                    Add(AKMRedRidge::FactoryStockPath,true);
+                continue;
+            }
             if(Part.Key==TEXT("underbarrel")&&Key==LMGStabilityGrip::Id&&LMGStabilityGrip::Supports(D))
             {
                 Add(LMGStabilityGrip::MeshPath(D),true);
