@@ -1,0 +1,83 @@
+{
+  "batch": "HeavyArmorFoley20261201",
+  "generated_at": "2026-12-01T12:39:25Z",
+  "style_reference": "Dark Souls 3 heavy plate armor movement (dry overlapping steel-plate friction, articulated lame shift, chainmail-on-steel rustle, dampened iron impact weight)",
+  "license": "CC0 1.0 Public Domain (100% Freesound CC0 1.0 studio recordings, voice-free & ring-free curated slices)",
+  "sources": [
+    {
+      "role": "armor_chinks",
+      "freesound_id": "707667",
+      "title": "Armor Chinks.WAV by lukabea",
+      "page_url": "https://freesound.org/people/lukabea/sounds/707667/",
+      "license": "CC0 1.0 Public Domain",
+      "raw_sha256": "329dd914bf9004b01511e2708a03b0005ad82cbaf963e3c93037d5667f1795b2"
+    },
+    {
+      "role": "lightmetal_armor",
+      "freesound_id": "506148",
+      "title": "Lightmetal_armor by mitchanary",
+      "page_url": "https://freesound.org/people/mitchanary/sounds/506148/",
+      "license": "CC0 1.0 Public Domain",
+      "raw_sha256": "c0fef293c7628ff031a1ef3c7439dd58d83704c607e0f13c284cce06a150dedb"
+    },
+    {
+      "role": "armor_juryduty",
+      "freesound_id": "180231",
+      "title": "armor.wav by juryduty",
+      "page_url": "https://freesound.org/people/juryduty/sounds/180231/",
+      "license": "CC0 1.0 Public Domain",
+      "raw_sha256": "b071cd81ee0f7c275d26fd013eee965e1d6637b9fadaacb6e7696410cc347eb0"
+    },
+    {
+      "role": "chainmail_metal",
+      "freesound_id": "740037",
+      "title": "chainmail on metal by itinerantmonk108",
+      "page_url": "https://freesound.org/people/itinerantmonk108/sounds/740037/",
+      "license": "CC0 1.0 Public Domain",
+      "raw_sha256": "93b50ea19d03028b95a469d4841c062b0c387a5191a99f11fc10879a78d2bcaf"
+    },
+    {
+      "role": "metal_scrape_clt",
+      "freesound_id": "830152",
+      "title": "Metal clatter, metal on metal, scraping by Wigglesworth",
+      "page_url": "https://freesound.org/people/Wigglesworth/sounds/830152/",
+      "license": "CC0 1.0 Public Domain",
+      "raw_sha256": "bde134d9a671774bdb1cf2c7084af6fe8d2a8fa3ac88403246c34da1777a5ca7"
+    },
+    {
+      "role": "small_metal_scr",
+      "freesound_id": "872051",
+      "title": "small metal scrapes &amp; hits by halojee",
+      "page_url": "https://freesound.org/people/halojee/sounds/872051/",
+      "license": "CC0 1.0 Public Domain",
+      "raw_sha256": "100557480687eb2288c4288ecc83cc6d22093123b3c10dee592d77b5d9a20132"
+    },
+    {
+      "role": "metal_clanks_rs",
+      "freesound_id": "545547",
+      "title": "metal clanks.wav by rsellick",
+      "page_url": "https://freesound.org/people/rsellick/sounds/545547/",
+      "license": "CC0 1.0 Public Domain",
+      "raw_sha256": "3a3086fd00dfb3b24da2dd2fba4cd4b20e992c5aa7a80b65f5342cb339fdfb80"
+    }
+  ],
+  "composed_assets": [
+    "SW_ArmorFoley_Walk_01",
+    "SW_ArmorFoley_Walk_02",
+    "SW_ArmorFoley_Walk_03",
+    "SW_ArmorFoley_Walk_04",
+    "SW_ArmorFoley_Run_01",
+    "SW_ArmorFoley_Run_02",
+    "SW_ArmorFoley_Run_03",
+    "SW_ArmorFoley_Run_04",
+    "SW_ArmorFoley_Crouch_01",
+    "SW_ArmorFoley_Crouch_02",
+    "SW_ArmorFoley_Crouch_03",
+    "SW_ArmorFoley_Land_01",
+    "SW_ArmorFoley_Land_02",
+    "SW_ArmorFoley_Land_03",
+    "SW_ArmorFoley_Dodge_01",
+    "SW_ArmorFoley_Dodge_02",
+    "SW_ArmorFoley_Dodge_03"
+  ]
+}

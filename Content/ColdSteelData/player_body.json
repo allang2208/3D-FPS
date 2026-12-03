@@ -55,7 +55,7 @@
         }
       },
       "covers_scalp_hair": true,
-      "first_person_overlay": "/Game/Characters/ModularOutfit20260924/SteelArmet20261019/BlackFrame20261020/M_SteelArmet_SoftBlackFrame.M_SteelArmet_SoftBlackFrame"
+      "first_person_overlay": "/Game/Characters/ModularOutfit20260924/HelmetVisor20261203/MI_HelmetVisor_SteelArmet.MI_HelmetVisor_SteelArmet"
     },
     "ue_ranger_feather_hat": {
       "skeletal_mesh": "/Game/Characters/ModularOutfit20260924/FieldRangerFeatherHat20261021/SK_FieldHat.SK_FieldHat",
@@ -192,6 +192,58 @@
           ]
         }
       }
+    },
+    "ue_knight_plate_helmet": {
+      "static_mesh": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Helmet/Wear/SM_KP_Helmet_Jason.SM_KP_Helmet_Jason",
+      "attach_bone": "head",
+      "covers_scalp_hair": true,
+      "fits": {
+        "jason": {
+          "location": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "hide_head_mesh": true,
+      "first_person_overlay": "/Game/Characters/ModularOutfit20260924/HelmetVisor20261203/MI_HelmetVisor_KnightPlate.MI_HelmetVisor_KnightPlate"
+    },
+    "ue_arcane_templar_helmet": {
+      "static_mesh": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Helmet/Wear/SM_AT_Helmet_Jason.SM_AT_Helmet_Jason",
+      "attach_bone": "head",
+      "covers_scalp_hair": true,
+      "hide_head_mesh": true,
+      "fits": {
+        "jason": {
+          "location": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "first_person_overlay": "/Game/Characters/ModularOutfit20260924/HelmetVisor20261203/MI_HelmetVisor_ArcaneTemplar.MI_HelmetVisor_ArcaneTemplar"
     }
   },
   "first_person_body": {
@@ -531,7 +583,9 @@
         "ue_blue_mage_robe": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_mountain_backpack_blue_mage_robe.SK_Jason_mountain_backpack_blue_mage_robe",
         "ue_st6_sleeves": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_mountain_backpack_st6_sleeves.SK_Jason_mountain_backpack_st6_sleeves",
         "ue_work_jacket": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_mountain_backpack_work_jacket.SK_Jason_mountain_backpack_work_jacket",
-        "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_mountain_backpack_modern_kevlar_vest.SK_Jason_mountain_backpack_modern_kevlar_vest"
+        "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_mountain_backpack_modern_kevlar_vest.SK_Jason_mountain_backpack_modern_kevlar_vest",
+        "ue_knight_plate_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Jason/SK_Jason_mountain_backpack_knight_plate_cuirass.SK_Jason_mountain_backpack_knight_plate_cuirass",
+        "ue_arcane_templar_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Jason/SK_Jason_mountain_backpack_arcane_templar_cuirass.SK_Jason_mountain_backpack_arcane_templar_cuirass"
       },
       "backpack_motion": {
         "frequency_hz": 3.0,
@@ -692,6 +746,40 @@
               18.833163590109617,
               -9.792465947430879,
               141.07755253112794
+            ]
+          },
+          "ue_knight_plate_cuirass": {
+            "pivot": [
+              1.4635956606261402e-08,
+              -10.454115686268503,
+              134.02297806845314
+            ],
+            "bounds_min": [
+              -20.788725556923694,
+              -33.91648894658784,
+              93.62107709691838
+            ],
+            "bounds_max": [
+              18.833159775788623,
+              -8.329999471401123,
+              140.99602638833068
+            ]
+          },
+          "ue_arcane_templar_cuirass": {
+            "pivot": [
+              2.7130253777952047e-08,
+              -13.078021691635557,
+              133.99863216448853
+            ],
+            "bounds_min": [
+              -20.788725569411877,
+              -34.17459273522082,
+              93.78416566950735
+            ],
+            "bounds_max": [
+              18.833159761750533,
+              -8.511979468958172,
+              141.13562056014803
             ]
           }
         },
@@ -877,6 +965,40 @@
               -9.055326268335676,
               144.09853407720078
             ]
+          },
+          "ue_knight_plate_cuirass": {
+            "pivot": [
+              3.369470181326501e-08,
+              -10.935557865749558,
+              133.77213872135957
+            ],
+            "bounds_min": [
+              -24.165105563759898,
+              -47.48855721757505,
+              96.33953896058004
+            ],
+            "bounds_max": [
+              24.165106003647473,
+              -7.94075008716715,
+              143.9757997304452
+            ]
+          },
+          "ue_arcane_templar_cuirass": {
+            "pivot": [
+              4.5610665323720216e-08,
+              -13.439395797970597,
+              133.76781477058245
+            ],
+            "bounds_min": [
+              -24.16510557678943,
+              -47.450812705614204,
+              96.52956594739547
+            ],
+            "bounds_max": [
+              24.16510599055365,
+              -7.943137817206165,
+              144.04885903007914
+            ]
           }
         },
         "pad_compression_cm": 0.26
@@ -889,7 +1011,9 @@
         "ue_blue_mage_robe": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_portable_backpack_blue_mage_robe.SK_Jason_portable_backpack_blue_mage_robe",
         "ue_st6_sleeves": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_portable_backpack_st6_sleeves.SK_Jason_portable_backpack_st6_sleeves",
         "ue_work_jacket": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_portable_backpack_work_jacket.SK_Jason_portable_backpack_work_jacket",
-        "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_portable_backpack_modern_kevlar_vest.SK_Jason_portable_backpack_modern_kevlar_vest"
+        "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_portable_backpack_modern_kevlar_vest.SK_Jason_portable_backpack_modern_kevlar_vest",
+        "ue_knight_plate_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Jason/SK_Jason_portable_backpack_knight_plate_cuirass.SK_Jason_portable_backpack_knight_plate_cuirass",
+        "ue_arcane_templar_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Jason/SK_Jason_portable_backpack_arcane_templar_cuirass.SK_Jason_portable_backpack_arcane_templar_cuirass"
       },
       "inventory_static_mesh": "/Game/Characters/BackpackFit20261024/InventoryFront20261025/SM_AliceBackpack_InventoryFront.SM_AliceBackpack_InventoryFront"
     },
@@ -903,7 +1027,9 @@
         "ue_blue_mage_robe": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_expedition_backpack_blue_mage_robe.SK_Jason_expedition_backpack_blue_mage_robe",
         "ue_st6_sleeves": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_expedition_backpack_st6_sleeves.SK_Jason_expedition_backpack_st6_sleeves",
         "ue_work_jacket": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_expedition_backpack_work_jacket.SK_Jason_expedition_backpack_work_jacket",
-        "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_expedition_backpack_modern_kevlar_vest.SK_Jason_expedition_backpack_modern_kevlar_vest"
+        "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_expedition_backpack_modern_kevlar_vest.SK_Jason_expedition_backpack_modern_kevlar_vest",
+        "ue_knight_plate_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Jason/SK_Jason_expedition_backpack_knight_plate_cuirass.SK_Jason_expedition_backpack_knight_plate_cuirass",
+        "ue_arcane_templar_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Jason/SK_Jason_expedition_backpack_arcane_templar_cuirass.SK_Jason_expedition_backpack_arcane_templar_cuirass"
       },
       "backpack_motion": {
         "frequency_hz": 2.45,
@@ -1065,6 +1191,40 @@
               -9.69033295989688,
               151.84680094364865
             ]
+          },
+          "ue_knight_plate_cuirass": {
+            "pivot": [
+              5.459061320063027e-08,
+              -12.527391200147449,
+              133.76482039999064
+            ],
+            "bounds_min": [
+              -19.703993733487525,
+              -36.43556962555157,
+              89.00144646922587
+            ],
+            "bounds_max": [
+              19.703995912734015,
+              -7.686348362563775,
+              151.52346033893627
+            ]
+          },
+          "ue_arcane_templar_cuirass": {
+            "pivot": [
+              6.707386593303664e-08,
+              -15.151602239881287,
+              133.77625427080386
+            ],
+            "bounds_min": [
+              -19.703993746800197,
+              -36.40684249436998,
+              89.259394084941
+            ],
+            "bounds_max": [
+              19.70399589942115,
+              -7.905038236608648,
+              151.7500175573358
+            ]
           }
         },
         "pad_compression_cm": 0.3
@@ -1080,7 +1240,9 @@
         "ue_blue_mage_robe": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_simple_sling_bag_blue_mage_robe.SK_Jason_simple_sling_bag_blue_mage_robe",
         "ue_st6_sleeves": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_simple_sling_bag_st6_sleeves.SK_Jason_simple_sling_bag_st6_sleeves",
         "ue_work_jacket": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_simple_sling_bag_work_jacket.SK_Jason_simple_sling_bag_work_jacket",
-        "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_simple_sling_bag_modern_kevlar_vest.SK_Jason_simple_sling_bag_modern_kevlar_vest"
+        "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_simple_sling_bag_modern_kevlar_vest.SK_Jason_simple_sling_bag_modern_kevlar_vest",
+        "ue_knight_plate_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Jason/SK_Jason_simple_sling_bag_knight_plate_cuirass.SK_Jason_simple_sling_bag_knight_plate_cuirass",
+        "ue_arcane_templar_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Jason/SK_Jason_simple_sling_bag_arcane_templar_cuirass.SK_Jason_simple_sling_bag_arcane_templar_cuirass"
       },
       "rigid_pack": {
         "mesh": "/Game/Characters/SimpleSlingBag20261022/SM_SimpleSlingPouch.SM_SimpleSlingPouch",
@@ -1130,6 +1292,16 @@
             4.724285314911919e-09,
             -18.787830707717067,
             122.99999997722108
+          ],
+          "ue_knight_plate_cuirass": [
+            1.8318855643637847e-09,
+            -18.179989125548857,
+            122.99999999116727
+          ],
+          "ue_arcane_templar_cuirass": [
+            1.1778168920772594e-09,
+            -18.042535740506224,
+            122.99999999432096
           ]
         },
         "mesh_by_shirt": {
@@ -1139,7 +1311,9 @@
           "ue_field_sweater": "/Game/Characters/SimpleSlingBag20261022/SM_SimpleSlingPouch.SM_SimpleSlingPouch",
           "ue_field_sweater_charcoal": "/Game/Characters/SimpleSlingBag20261022/SM_SimpleSlingPouch.SM_SimpleSlingPouch",
           "ue_chainmail_shirt": "/Game/Characters/SimpleSlingBag20261022/SM_SimpleSlingPouch.SM_SimpleSlingPouch",
-          "ue_st6_sleeves": "/Game/Characters/SimpleSlingBag20261022/SM_SimpleSlingPouch.SM_SimpleSlingPouch"
+          "ue_st6_sleeves": "/Game/Characters/SimpleSlingBag20261022/SM_SimpleSlingPouch.SM_SimpleSlingPouch",
+          "ue_knight_plate_cuirass": "/Game/Characters/SimpleSlingBag20261022/SM_SimpleSlingPouch.SM_SimpleSlingPouch",
+          "ue_arcane_templar_cuirass": "/Game/Characters/SimpleSlingBag20261022/SM_SimpleSlingPouch.SM_SimpleSlingPouch"
         }
       },
       "backpack_motion": {
@@ -7124,6 +7298,1496 @@
               115.39978473114104
             ]
           ]
+        },
+        "ue_knight_plate_cuirass": {
+          "center": [
+            1.8318855643637847e-09,
+            -18.179989125548857,
+            122.99999999116727
+          ],
+          "tethers": [
+            {
+              "point": [
+                -5.515536862449405,
+                -15.33610322695877,
+                138.80684436667428
+              ],
+              "support": [
+                {
+                  "bone": "clavicle_r",
+                  "local": [
+                    -7.359404975790118,
+                    10.626004926356682,
+                    -4.75645939384078
+                  ],
+                  "weight": 0.5584320858913305
+                },
+                {
+                  "bone": "spine_04",
+                  "local": [
+                    32.67631442485999,
+                    -10.186734586490108,
+                    10.216789260194
+                  ],
+                  "weight": 0.3484958997934477
+                },
+                {
+                  "bone": "upperarm_r",
+                  "local": [
+                    6.468323084619879,
+                    10.462967301964088,
+                    -1.11059529253752
+                  ],
+                  "weight": 0.09307201431522176
+                }
+              ],
+              "length": 8.648718643752597
+            },
+            {
+              "point": [
+                14.843246021325626,
+                -9.153188442780635,
+                114.78472145180025
+              ],
+              "support": [
+                {
+                  "bone": "spine_02",
+                  "local": [
+                    9.77733732396279,
+                    -9.51147556555131,
+                    -12.866772730469199
+                  ],
+                  "weight": 0.4360908335439279
+                },
+                {
+                  "bone": "spine_03",
+                  "local": [
+                    3.986895778035987,
+                    -8.881511756771733,
+                    -12.83492022513722
+                  ],
+                  "weight": 0.33084170969046306
+                },
+                {
+                  "bone": "spine_01",
+                  "local": [
+                    17.196981056756943,
+                    -9.258832796985246,
+                    -12.746272001165787
+                  ],
+                  "weight": 0.19526060687238048
+                },
+                {
+                  "bone": "pelvis",
+                  "local": [
+                    22.21186489438469,
+                    -6.3016290249260365,
+                    -13.14675686905388
+                  ],
+                  "weight": 0.02507889241404429
+                },
+                {
+                  "bone": "spine_04",
+                  "local": [
+                    -3.979891548984975,
+                    -9.403438077102003,
+                    -12.824158006214539
+                  ],
+                  "weight": 0.012727957479184279
+                }
+              ],
+              "length": 7.415531936982255
+            }
+          ],
+          "hulls": [
+            {
+              "bone": "spine_01",
+              "side_planes": 12,
+              "planes": [
+                [
+                  0.007705359944236987,
+                  0.00016921308315187564,
+                  -0.9999702989564552,
+                  -14.238687135202376
+                ],
+                [
+                  0.08818045414808083,
+                  0.49345783880251376,
+                  -0.8652881420836591,
+                  -16.11068410394625
+                ],
+                [
+                  0.14502766687473678,
+                  0.8545248351159349,
+                  -0.4987527263193201,
+                  -15.587609226821062
+                ],
+                [
+                  0.16301483338213713,
+                  0.9866225919477032,
+                  0.0014230796851015884,
+                  -14.671058797884811
+                ],
+                [
+                  0.1373223069304998,
+                  0.8543556220327831,
+                  0.501217572637135,
+                  -15.334875290901657
+                ],
+                [
+                  0.07483437923405628,
+                  0.4931647531451893,
+                  0.8667112217687607,
+                  -13.998562264602755
+                ],
+                [
+                  -0.007705359944236967,
+                  -0.0001692130831517548,
+                  0.9999702989564552,
+                  -10.854824136761907
+                ],
+                [
+                  -0.0881804541480808,
+                  -0.49345783880251354,
+                  0.8652881420836592,
+                  -14.15132095263684
+                ],
+                [
+                  -0.14502766687473675,
+                  -0.8545248351159348,
+                  0.49875272631932044,
+                  -15.119205315123411
+                ],
+                [
+                  -0.16301483338213713,
+                  -0.9866225919477032,
+                  -0.0014230796851014658,
+                  -14.178859207318496
+                ],
+                [
+                  -0.1373223069304998,
+                  -0.854355622032783,
+                  -0.5012175726371353,
+                  -15.192315103940668
+                ],
+                [
+                  -0.07483437923405636,
+                  -0.4931647531451898,
+                  -0.8667112217687604,
+                  -16.07638005764049
+                ],
+                [
+                  -0.9865935290308385,
+                  0.1630209570126754,
+                  -0.0075746979575170275,
+                  -4.507263183593735
+                ],
+                [
+                  0.9865935290308385,
+                  -0.1630209570126754,
+                  0.0075746979575170275,
+                  -7.02358500162809
+                ]
+              ]
+            },
+            {
+              "bone": "spine_03",
+              "side_planes": 12,
+              "planes": [
+                [
+                  0.0038366667485947303,
+                  -0.000562689827583748,
+                  -0.9999924816559463,
+                  -14.521307983034182
+                ],
+                [
+                  -0.011175376288973693,
+                  0.4993023458059515,
+                  -0.8663557458904939,
+                  -14.867927536044641
+                ],
+                [
+                  -0.0231929862747977,
+                  0.8653797211018169,
+                  -0.5005796876556206,
+                  -13.50245782429555
+                ],
+                [
+                  -0.028996054318223552,
+                  0.9995792989821803,
+                  -0.0006737063660000516,
+                  -13.149334809399193
+                ],
+                [
+                  -0.027029653023392435,
+                  0.8659424109294008,
+                  0.4994127940003257,
+                  -13.54217032349861
+                ],
+                [
+                  -0.017820678029249856,
+                  0.5002769531762288,
+                  0.8656820395244939,
+                  -13.288206252830285
+                ],
+                [
+                  -0.003836666748594734,
+                  0.0005626898275838704,
+                  0.9999924816559463,
+                  -10.98876585269614
+                ],
+                [
+                  0.011175376288973686,
+                  -0.4993023458059513,
+                  0.866355745890494,
+                  -13.946059650370803
+                ],
+                [
+                  0.023192986274797697,
+                  -0.8653797211018168,
+                  0.5005796876556209,
+                  -15.192638702695717
+                ],
+                [
+                  0.028996054318223552,
+                  -0.9995792989821803,
+                  0.000673706366000174,
+                  -14.03693785834231
+                ],
+                [
+                  0.02702965302339243,
+                  -0.8659424109294007,
+                  -0.499412794000326,
+                  -15.438898468863067
+                ],
+                [
+                  0.01782067802924987,
+                  -0.5002769531762292,
+                  -0.8656820395244935,
+                  -16.216893258449467
+                ],
+                [
+                  -0.9995721628888207,
+                  -0.028998421102723736,
+                  -0.003818736874183548,
+                  -8.677052815754735
+                ],
+                [
+                  0.9995721628888207,
+                  0.028998421102723736,
+                  0.003818736874183548,
+                  -2.8537953694670932
+                ]
+              ]
+            },
+            {
+              "bone": "spine_04",
+              "side_planes": 12,
+              "planes": [
+                [
+                  0.0002634371717912809,
+                  0.0002670989151643405,
+                  -0.9999999296295107,
+                  -14.60763144670546
+                ],
+                [
+                  -0.07283408463815699,
+                  0.4948644088823792,
+                  -0.8659124741776246,
+                  -15.39521106240546
+                ],
+                [
+                  -0.12641577228785106,
+                  0.8568632001266557,
+                  -0.49980447055380867,
+                  -14.377064650237182
+                ],
+                [
+                  -0.14612445584245876,
+                  0.9892661888730474,
+                  0.00022573732836526344,
+                  -13.523242628181896
+                ],
+                [
+                  -0.12667920945964237,
+                  0.8565961012114915,
+                  0.500195459075702,
+                  -14.312157603142746
+                ],
+                [
+                  -0.07329037120430174,
+                  0.494401779990668,
+                  0.8661382115059898,
+                  -13.774874842370687
+                ],
+                [
+                  -0.0002634371717912988,
+                  -0.0002670989151642193,
+                  0.9999999296295107,
+                  -11.099507351449722
+                ],
+                [
+                  0.07283408463815697,
+                  -0.49486440888237904,
+                  0.8659124741776247,
+                  -14.157795784166384
+                ],
+                [
+                  0.12641577228785106,
+                  -0.8568632001266556,
+                  0.499804470553809,
+                  -14.680270892276678
+                ],
+                [
+                  0.14612445584245876,
+                  -0.9892661888730474,
+                  -0.00022573732836514098,
+                  -13.479499460737964
+                ],
+                [
+                  0.12667920945964234,
+                  -0.8565961012114914,
+                  -0.5001954590757023,
+                  -14.606321516330922
+                ],
+                [
+                  0.07329037120430182,
+                  -0.49440177999066853,
+                  -0.8661382115059897,
+                  -15.603789889063217
+                ],
+                [
+                  -0.9892661795520971,
+                  -0.14612438609200595,
+                  -0.00029963917058001277,
+                  -7.139918009439185
+                ],
+                [
+                  0.9892661795520971,
+                  0.14612438609200595,
+                  0.00029963917058001277,
+                  -4.390930175782643
+                ]
+              ]
+            },
+            {
+              "bone": "spine_04",
+              "side_planes": 12,
+              "planes": [
+                [
+                  0.0002634371717912809,
+                  0.0002670989151643405,
+                  -0.9999999296295107,
+                  -14.993447015469107
+                ],
+                [
+                  -0.07283408463815699,
+                  0.4948644088823792,
+                  -0.8659124741776246,
+                  -15.807768974657519
+                ],
+                [
+                  -0.12641577228785106,
+                  0.8568632001266557,
+                  -0.49980447055380867,
+                  -15.024018514485627
+                ],
+                [
+                  -0.14612445584245876,
+                  0.9892661888730474,
+                  0.00022573732836526344,
+                  -12.903149105874983
+                ],
+                [
+                  -0.12667920945964237,
+                  0.8565961012114915,
+                  0.500195459075702,
+                  -15.069377786831799
+                ],
+                [
+                  -0.07329037120430174,
+                  0.494401779990668,
+                  0.8661382115059898,
+                  -14.091599809757042
+                ],
+                [
+                  -0.0002634371717912988,
+                  -0.0002670989151642193,
+                  0.9999999296295107,
+                  -11.212089482759188
+                ],
+                [
+                  0.07283408463815697,
+                  -0.49486440888237904,
+                  0.8659124741776247,
+                  -15.240876938496294
+                ],
+                [
+                  0.12641577228785106,
+                  -0.8568632001266556,
+                  0.499804470553809,
+                  -16.373750927462723
+                ],
+                [
+                  0.14612445584245876,
+                  -0.9892661888730474,
+                  -0.00022573732836514098,
+                  -15.167782739610054
+                ],
+                [
+                  0.12667920945964234,
+                  -0.8565961012114914,
+                  -0.5001954590757023,
+                  -17.530587415198955
+                ],
+                [
+                  0.07329037120430182,
+                  -0.49440177999066853,
+                  -0.8661382115059897,
+                  -17.14194374736511
+                ],
+                [
+                  -0.9892661795520971,
+                  -0.14612438609200595,
+                  -0.00029963917058001277,
+                  3.3909301757826427
+                ],
+                [
+                  0.9892661795520971,
+                  0.14612438609200595,
+                  0.00029963917058001277,
+                  -14.92177836100447
+                ]
+              ]
+            },
+            {
+              "bone": "spine_05",
+              "side_planes": 12,
+              "planes": [
+                [
+                  0.0002634371717912809,
+                  0.00026709891516435436,
+                  -0.9999999296295107,
+                  -13.741116188138836
+                ],
+                [
+                  -0.07283408463815703,
+                  0.49486440888237926,
+                  -0.8659124741776246,
+                  -16.340854787502323
+                ],
+                [
+                  -0.12641577228785114,
+                  0.8568632001266557,
+                  -0.49980447055380867,
+                  -16.82789807491783
+                ],
+                [
+                  -0.14612445584245884,
+                  0.9892661888730474,
+                  0.00022573732836526344,
+                  -14.373902989509087
+                ],
+                [
+                  -0.12667920945964245,
+                  0.8565961012114915,
+                  0.500195459075702,
+                  -14.790236257596419
+                ],
+                [
+                  -0.07329037120430178,
+                  0.4944017799906679,
+                  0.8661382115059898,
+                  -13.418004990524103
+                ],
+                [
+                  -0.0002634371717912988,
+                  -0.0002670989151642332,
+                  0.9999999296295107,
+                  -10.395175660227535
+                ],
+                [
+                  0.072834084638157,
+                  -0.49486440888237904,
+                  0.8659124741776247,
+                  -13.94089633924094
+                ],
+                [
+                  0.1264157722878511,
+                  -0.8568632001266556,
+                  0.499804470553809,
+                  -15.878283840843014
+                ],
+                [
+                  0.14612445584245884,
+                  -0.9892661888730474,
+                  -0.00022573732836514098,
+                  -13.957199622654356
+                ],
+                [
+                  0.12667920945964242,
+                  -0.8565961012114914,
+                  -0.5001954590757023,
+                  -16.997685833578664
+                ],
+                [
+                  0.07329037120430186,
+                  -0.49440177999066853,
+                  -0.8661382115059897,
+                  -16.867287838060353
+                ],
+                [
+                  -0.9892661795520971,
+                  -0.146124386092006,
+                  -0.00029963917058001277,
+                  -5.902409871419593
+                ],
+                [
+                  0.9892661795520971,
+                  0.146124386092006,
+                  0.00029963917058001277,
+                  -5.628438313802235
+                ]
+              ]
+            },
+            {
+              "bone": "spine_05",
+              "side_planes": 12,
+              "planes": [
+                [
+                  0.0002634371717912809,
+                  0.00026709891516435436,
+                  -0.9999999296295107,
+                  -12.485617820658176
+                ],
+                [
+                  -0.07283408463815703,
+                  0.49486440888237926,
+                  -0.8659124741776246,
+                  -10.75745308915996
+                ],
+                [
+                  -0.12641577228785114,
+                  0.8568632001266557,
+                  -0.49980447055380867,
+                  -10.33648848570524
+                ],
+                [
+                  -0.14612445584245884,
+                  0.9892661888730474,
+                  0.00022573732836526344,
+                  -9.592333717295414
+                ],
+                [
+                  -0.12667920945964245,
+                  0.8565961012114915,
+                  0.500195459075702,
+                  -9.852469053694243
+                ],
+                [
+                  -0.07329037120430178,
+                  0.4944017799906679,
+                  0.8661382115059898,
+                  -9.457569801835094
+                ],
+                [
+                  -0.0002634371717912988,
+                  -0.0002670989151642332,
+                  0.9999999296295107,
+                  -9.619345399179748
+                ],
+                [
+                  0.072834084638157,
+                  -0.49486440888237904,
+                  0.8659124741776247,
+                  -11.596145871847929
+                ],
+                [
+                  0.1264157722878511,
+                  -0.8568632001266556,
+                  0.499804470553809,
+                  -13.586310012557611
+                ],
+                [
+                  0.14612445584245884,
+                  -0.9892661888730474,
+                  -0.00022573732836514098,
+                  -12.928328302211883
+                ],
+                [
+                  0.12667920945964242,
+                  -0.8565961012114914,
+                  -0.5001954590757023,
+                  -14.609521298997917
+                ],
+                [
+                  0.07329037120430186,
+                  -0.49440177999066853,
+                  -0.8661382115059897,
+                  -13.936146534655904
+                ],
+                [
+                  -0.9892661795520971,
+                  -0.146124386092006,
+                  -0.00029963917058001277,
+                  4.628438313802235
+                ],
+                [
+                  0.9892661795520971,
+                  0.146124386092006,
+                  0.00029963917058001277,
+                  -16.159286499024063
+                ]
+              ]
+            }
+          ],
+          "probes": [
+            [
+              -10.549286760551414,
+              -15.19765665751602,
+              127.6220115952586
+            ],
+            [
+              -10.077387261591387,
+              -14.712289597808379,
+              117.06155207477485
+            ],
+            [
+              -9.849716549592422,
+              -17.011959578811187,
+              137.09897283912744
+            ],
+            [
+              -8.441054754276054,
+              -15.112094666778106,
+              137.74204095205062
+            ],
+            [
+              -7.834104755573535,
+              -16.764786031066436,
+              106.63777227289143
+            ],
+            [
+              -5.685515246742928,
+              -14.314670350371856,
+              105.44662145954688
+            ],
+            [
+              -2.1466521984109006,
+              -12.129846360503691,
+              116.47654474938379
+            ],
+            [
+              -1.7834974638013426,
+              -14.063495900451201,
+              105.77778123983728
+            ],
+            [
+              -1.848909069629807,
+              -12.392069127379912,
+              128.0460034275684
+            ],
+            [
+              -2.049727624603348,
+              -15.708052899657744,
+              139.1591580636666
+            ],
+            [
+              4.263120028485693,
+              -22.614019181548613,
+              136.40307805533797
+            ],
+            [
+              6.517980008186779,
+              -21.587157513915557,
+              107.55968552419685
+            ],
+            [
+              6.300489020979777,
+              -23.326669957458037,
+              133.98140829174326
+            ],
+            [
+              7.065564439414773,
+              -12.220549847899932,
+              116.64639606767244
+            ],
+            [
+              7.080022113249528,
+              -13.423273351012725,
+              127.91031138614902
+            ],
+            [
+              11.944895109714475,
+              -20.02793934565689,
+              124.56090128438181
+            ],
+            [
+              13.449557849141797,
+              -15.455924060164946,
+              110.38097841002596
+            ],
+            [
+              15.123403672827997,
+              -9.153188016234894,
+              113.26057400161974
+            ],
+            [
+              15.206279545143849,
+              -10.288878228484649,
+              116.71628586057857
+            ],
+            [
+              16.31370051136309,
+              -9.153188016234894,
+              115.39978474508723
+            ]
+          ]
+        },
+        "ue_arcane_templar_cuirass": {
+          "center": [
+            1.1778168920772594e-09,
+            -18.042535740506224,
+            122.99999999432096
+          ],
+          "tethers": [
+            {
+              "point": [
+                -5.515536863103474,
+                -15.198649841916136,
+                138.80684436982796
+              ],
+              "support": [
+                {
+                  "bone": "clavicle_r",
+                  "local": [
+                    -8.315136522963687,
+                    11.559864106840736,
+                    -4.7369823839753264
+                  ],
+                  "weight": 0.5584320858913305
+                },
+                {
+                  "bone": "spine_04",
+                  "local": [
+                    32.67230475931748,
+                    -11.206564507508581,
+                    11.080401423105174
+                  ],
+                  "weight": 0.3484958997934477
+                },
+                {
+                  "bone": "upperarm_r",
+                  "local": [
+                    5.73250085270766,
+                    11.419803736864372,
+                    -1.6841149460991498
+                  ],
+                  "weight": 0.09307201431522176
+                }
+              ],
+              "length": 8.64063301899474
+            },
+            {
+              "point": [
+                14.843246020671558,
+                -9.015735057738002,
+                114.78472145495394
+              ],
+              "support": [
+                {
+                  "bone": "spine_02",
+                  "local": [
+                    9.792190492515873,
+                    -9.43642378000967,
+                    -12.756204552086832
+                  ],
+                  "weight": 0.4360908335439279
+                },
+                {
+                  "bone": "spine_03",
+                  "local": [
+                    3.984254268629539,
+                    -8.805016615726192,
+                    -12.724375098495075
+                  ],
+                  "weight": 0.33084170969046306
+                },
+                {
+                  "bone": "spine_01",
+                  "local": [
+                    17.208593807112685,
+                    -9.18340933850868,
+                    -12.63556899695877
+                  ],
+                  "weight": 0.19526060687238048
+                },
+                {
+                  "bone": "pelvis",
+                  "local": [
+                    22.213175890628037,
+                    -6.224391807326144,
+                    -13.036705050776641
+                  ],
+                  "weight": 0.02507889241404429
+                },
+                {
+                  "bone": "spine_04",
+                  "local": [
+                    -3.9910941005894673,
+                    -9.32782330115209,
+                    -12.713543279819527
+                  ],
+                  "weight": 0.012727957479184279
+                }
+              ],
+              "length": 7.416645307371318
+            }
+          ],
+          "hulls": [
+            {
+              "bone": "spine_01",
+              "side_planes": 12,
+              "planes": [
+                [
+                  0.007705359944236987,
+                  0.00016921308315187564,
+                  -0.9999702989564552,
+                  -14.176331928776268
+                ],
+                [
+                  0.08818045414808083,
+                  0.49345783880251376,
+                  -0.8652881420836591,
+                  -16.140943312276235
+                ],
+                [
+                  0.14502766687473678,
+                  0.8545248351159349,
+                  -0.4987527263193201,
+                  -15.582542289429487
+                ],
+                [
+                  0.16301483338213713,
+                  0.9866225919477032,
+                  0.0014230796851015884,
+                  -14.393745687875256
+                ],
+                [
+                  0.1373223069304998,
+                  0.8543556220327831,
+                  0.501217572637135,
+                  -15.331992068072282
+                ],
+                [
+                  0.07483437923405628,
+                  0.4931647531451893,
+                  0.8667112217687607,
+                  -13.946382340196156
+                ],
+                [
+                  -0.007705359944236967,
+                  -0.0001692130831517548,
+                  0.9999702989564552,
+                  -10.90504994198405
+                ],
+                [
+                  -0.0881804541480808,
+                  -0.49345783880251354,
+                  0.8652881420836592,
+                  -13.758699809541676
+                ],
+                [
+                  -0.14502766687473675,
+                  -0.8545248351159348,
+                  0.49875272631932044,
+                  -14.416620759704847
+                ],
+                [
+                  -0.16301483338213713,
+                  -0.9866225919477032,
+                  -0.0014230796851014658,
+                  -13.194584031279433
+                ],
+                [
+                  -0.1373223069304998,
+                  -0.854355622032783,
+                  -0.5012175726371353,
+                  -14.566865909613293
+                ],
+                [
+                  -0.07483437923405636,
+                  -0.4931647531451898,
+                  -0.8667112217687604,
+                  -15.702368272191006
+                ],
+                [
+                  -0.9865935290308385,
+                  0.1630209570126754,
+                  -0.0075746979575170275,
+                  -4.507263183593735
+                ],
+                [
+                  0.9865935290308385,
+                  -0.1630209570126754,
+                  0.0075746979575170275,
+                  -7.02358500162809
+                ]
+              ]
+            },
+            {
+              "bone": "spine_03",
+              "side_planes": 12,
+              "planes": [
+                [
+                  0.0038366667485947303,
+                  -0.000562689827583748,
+                  -0.9999924816559463,
+                  -14.625315321131065
+                ],
+                [
+                  -0.011175376288973693,
+                  0.4993023458059515,
+                  -0.8663557458904939,
+                  -14.78565649251424
+                ],
+                [
+                  -0.0231929862747977,
+                  0.8653797211018169,
+                  -0.5005796876556206,
+                  -13.385820555378452
+                ],
+                [
+                  -0.028996054318223552,
+                  0.9995792989821803,
+                  -0.0006737063660000516,
+                  -13.0529107426694
+                ],
+                [
+                  -0.027029653023392435,
+                  0.8659424109294008,
+                  0.4994127940003257,
+                  -13.460034868118811
+                ],
+                [
+                  -0.017820678029249856,
+                  0.5002769531762288,
+                  0.8656820395244939,
+                  -13.282626567700504
+                ],
+                [
+                  -0.003836666748594734,
+                  0.0005626898275838704,
+                  0.9999924816559463,
+                  -10.98710209596353
+                ],
+                [
+                  0.011175376288973686,
+                  -0.4993023458059513,
+                  0.866355745890494,
+                  -13.938740867705445
+                ],
+                [
+                  0.023192986274797697,
+                  -0.8653797211018168,
+                  0.5005796876556209,
+                  -15.14866131852744
+                ],
+                [
+                  0.028996054318223552,
+                  -0.9995792989821803,
+                  0.000673706366000174,
+                  -14.00719024800727
+                ],
+                [
+                  0.02702965302339243,
+                  -0.8659424109294007,
+                  -0.499412794000326,
+                  -15.408741515573777
+                ],
+                [
+                  0.01782067802924987,
+                  -0.5002769531762292,
+                  -0.8656820395244935,
+                  -16.01299672195927
+                ],
+                [
+                  -0.9995721628888207,
+                  -0.028998421102723736,
+                  -0.003818736874183548,
+                  -8.677052815754735
+                ],
+                [
+                  0.9995721628888207,
+                  0.028998421102723736,
+                  0.003818736874183548,
+                  -2.8537953694670932
+                ]
+              ]
+            },
+            {
+              "bone": "spine_04",
+              "side_planes": 12,
+              "planes": [
+                [
+                  0.0002634371717912809,
+                  0.0002670989151643405,
+                  -0.9999999296295107,
+                  -14.873881286996289
+                ],
+                [
+                  -0.07283408463815699,
+                  0.4948644088823792,
+                  -0.8659124741776246,
+                  -15.407795636248176
+                ],
+                [
+                  -0.12641577228785106,
+                  0.8568632001266557,
+                  -0.49980447055380867,
+                  -14.332528939660241
+                ],
+                [
+                  -0.14612445584245876,
+                  0.9892661888730474,
+                  0.00022573732836526344,
+                  -13.514082536141922
+                ],
+                [
+                  -0.12667920945964237,
+                  0.8565961012114915,
+                  0.500195459075702,
+                  -14.290499689766873
+                ],
+                [
+                  -0.07329037120430174,
+                  0.494401779990668,
+                  0.8661382115059898,
+                  -13.664164620879475
+                ],
+                [
+                  -0.0002634371717912988,
+                  -0.0002670989151642193,
+                  0.9999999296295107,
+                  -10.971426065514374
+                ],
+                [
+                  0.07283408463815697,
+                  -0.49486440888237904,
+                  0.8659124741776247,
+                  -14.018643332556781
+                ],
+                [
+                  0.12641577228785106,
+                  -0.8568632001266556,
+                  0.499804470553809,
+                  -14.669557427515937
+                ],
+                [
+                  0.14612445584245876,
+                  -0.9892661888730474,
+                  -0.00022573732836514098,
+                  -13.472114399485623
+                ],
+                [
+                  0.12667920945964234,
+                  -0.8565961012114914,
+                  -0.5001954590757023,
+                  -14.577471669887604
+                ],
+                [
+                  0.07329037120430182,
+                  -0.49440177999066853,
+                  -0.8661382115059897,
+                  -15.519754019624274
+                ],
+                [
+                  -0.9892661795520971,
+                  -0.14612438609200595,
+                  -0.00029963917058001277,
+                  -7.139918009439185
+                ],
+                [
+                  0.9892661795520971,
+                  0.14612438609200595,
+                  0.00029963917058001277,
+                  -4.390930175782643
+                ]
+              ]
+            },
+            {
+              "bone": "spine_04",
+              "side_planes": 12,
+              "planes": [
+                [
+                  0.0002634371717912809,
+                  0.0002670989151643405,
+                  -0.9999999296295107,
+                  -14.984002067418789
+                ],
+                [
+                  -0.07283408463815699,
+                  0.4948644088823792,
+                  -0.8659124741776246,
+                  -16.087211678729894
+                ],
+                [
+                  -0.12641577228785106,
+                  0.8568632001266557,
+                  -0.49980447055380867,
+                  -15.059388913214365
+                ],
+                [
+                  -0.14612445584245876,
+                  0.9892661888730474,
+                  0.00022573732836526344,
+                  -12.904489059775782
+                ],
+                [
+                  -0.12667920945964237,
+                  0.8565961012114915,
+                  0.500195459075702,
+                  -15.100217400933575
+                ],
+                [
+                  -0.07329037120430174,
+                  0.494401779990668,
+                  0.8661382115059898,
+                  -14.180102157514712
+                ],
+                [
+                  -0.0002634371717912988,
+                  -0.0002670989151642193,
+                  0.9999999296295107,
+                  -11.183026532139058
+                ],
+                [
+                  0.07283408463815697,
+                  -0.49486440888237904,
+                  0.8659124741776247,
+                  -15.213042209662069
+                ],
+                [
+                  0.12641577228785106,
+                  -0.8568632001266556,
+                  0.499804470553809,
+                  -16.37415661627486
+                ],
+                [
+                  0.14612445584245876,
+                  -0.9892661888730474,
+                  -0.00022573732836514098,
+                  -15.175013076504785
+                ],
+                [
+                  0.12667920945964234,
+                  -0.8565961012114914,
+                  -0.5001954590757023,
+                  -17.494014812704
+                ],
+                [
+                  0.07329037120430182,
+                  -0.49440177999066853,
+                  -0.8661382115059897,
+                  -17.111429041919877
+                ],
+                [
+                  -0.9892661795520971,
+                  -0.14612438609200595,
+                  -0.00029963917058001277,
+                  3.3909301757826427
+                ],
+                [
+                  0.9892661795520971,
+                  0.14612438609200595,
+                  0.00029963917058001277,
+                  -14.92177836100447
+                ]
+              ]
+            },
+            {
+              "bone": "spine_05",
+              "side_planes": 12,
+              "planes": [
+                [
+                  0.0002634371717912809,
+                  0.00026709891516435436,
+                  -0.9999999296295107,
+                  -13.75019437385257
+                ],
+                [
+                  -0.07283408463815703,
+                  0.49486440888237926,
+                  -0.8659124741776246,
+                  -16.32584960424629
+                ],
+                [
+                  -0.12641577228785114,
+                  0.8568632001266557,
+                  -0.49980447055380867,
+                  -16.820970151019733
+                ],
+                [
+                  -0.14612445584245884,
+                  0.9892661888730474,
+                  0.00022573732836526344,
+                  -14.371846587869603
+                ],
+                [
+                  -0.12667920945964245,
+                  0.8565961012114915,
+                  0.500195459075702,
+                  -14.786241842312497
+                ],
+                [
+                  -0.07329037120430178,
+                  0.4944017799906679,
+                  0.8661382115059898,
+                  -13.408510953978915
+                ],
+                [
+                  -0.0002634371717912988,
+                  -0.0002670989151642332,
+                  0.9999999296295107,
+                  -10.39970322855848
+                ],
+                [
+                  0.072834084638157,
+                  -0.49486440888237904,
+                  0.8659124741776247,
+                  -13.918602020519291
+                ],
+                [
+                  0.1264157722878511,
+                  -0.8568632001266556,
+                  0.499804470553809,
+                  -15.776800824169815
+                ],
+                [
+                  0.14612445584245884,
+                  -0.9892661888730474,
+                  -0.00022573732836514098,
+                  -13.62689064152658
+                ],
+                [
+                  0.12667920945964242,
+                  -0.8565961012114914,
+                  -0.5001954590757023,
+                  -16.85557191142535
+                ],
+                [
+                  0.07329037120430186,
+                  -0.49440177999066853,
+                  -0.8661382115059897,
+                  -16.734173310945618
+                ],
+                [
+                  -0.9892661795520971,
+                  -0.146124386092006,
+                  -0.00029963917058001277,
+                  -5.902409871419593
+                ],
+                [
+                  0.9892661795520971,
+                  0.146124386092006,
+                  0.00029963917058001277,
+                  -5.628438313802235
+                ]
+              ]
+            },
+            {
+              "bone": "spine_05",
+              "side_planes": 12,
+              "planes": [
+                [
+                  0.0002634371717912809,
+                  0.00026709891516435436,
+                  -0.9999999296295107,
+                  -12.471714014484212
+                ],
+                [
+                  -0.07283408463815703,
+                  0.49486440888237926,
+                  -0.8659124741776246,
+                  -11.1123795832848
+                ],
+                [
+                  -0.12641577228785114,
+                  0.8568632001266557,
+                  -0.49980447055380867,
+                  -10.394454443710563
+                ],
+                [
+                  -0.14612445584245884,
+                  0.9892661888730474,
+                  0.00022573732836526344,
+                  -9.58681408315841
+                ],
+                [
+                  -0.12667920945964245,
+                  0.8565961012114915,
+                  0.500195459075702,
+                  -10.021850612413076
+                ],
+                [
+                  -0.07329037120430178,
+                  0.4944017799906679,
+                  0.8661382115059898,
+                  -9.584560440721964
+                ],
+                [
+                  -0.0002634371717912988,
+                  -0.0002670989151642332,
+                  0.9999999296295107,
+                  -9.766314943124717
+                ],
+                [
+                  0.072834084638157,
+                  -0.49486440888237904,
+                  0.8659124741776247,
+                  -11.419199416958485
+                ],
+                [
+                  0.1264157722878511,
+                  -0.8568632001266556,
+                  0.499804470553809,
+                  -12.7408798336414
+                ],
+                [
+                  0.14612445584245884,
+                  -0.9892661888730474,
+                  -0.00022573732836514098,
+                  -12.911059486394047
+                ],
+                [
+                  0.12667920945964242,
+                  -0.8565961012114914,
+                  -0.5001954590757023,
+                  -14.059092975018887
+                ],
+                [
+                  0.07329037120430186,
+                  -0.49440177999066853,
+                  -0.8661382115059897,
+                  -13.455856728045802
+                ],
+                [
+                  -0.9892661795520971,
+                  -0.146124386092006,
+                  -0.00029963917058001277,
+                  4.628438313802235
+                ],
+                [
+                  0.9892661795520971,
+                  0.146124386092006,
+                  0.00029963917058001277,
+                  -16.159286499024063
+                ]
+              ]
+            }
+          ],
+          "probes": [
+            [
+              -10.549286761205483,
+              -15.060203272473387,
+              127.62201159841229
+            ],
+            [
+              -10.077387262245455,
+              -14.574836212765746,
+              117.06155207792854
+            ],
+            [
+              -9.849716550246491,
+              -16.874506193768553,
+              137.0989728422811
+            ],
+            [
+              -8.441054754930123,
+              -14.974641281735472,
+              137.7420409552043
+            ],
+            [
+              -7.834104756227604,
+              -16.627332646023802,
+              106.63777227604511
+            ],
+            [
+              -5.685515247396997,
+              -14.177216965329222,
+              105.44662146270056
+            ],
+            [
+              -2.1466521990649694,
+              -11.992392975461058,
+              116.47654475253748
+            ],
+            [
+              -1.7834974644554111,
+              -13.926042515408568,
+              105.77778124299097
+            ],
+            [
+              -1.8489090702838755,
+              -12.254615742337279,
+              128.04600343072207
+            ],
+            [
+              -2.049727625257417,
+              -15.570599514615111,
+              139.15915806682028
+            ],
+            [
+              4.263120027831624,
+              -22.47656579650598,
+              136.40307805849164
+            ],
+            [
+              6.51798000753271,
+              -21.449704128872924,
+              107.55968552735054
+            ],
+            [
+              6.300489020325708,
+              -23.189216572415404,
+              133.98140829489694
+            ],
+            [
+              7.065564438760704,
+              -12.083096462857299,
+              116.64639607082613
+            ],
+            [
+              7.080022112595459,
+              -13.285819965970092,
+              127.9103113893027
+            ],
+            [
+              11.944895109060406,
+              -19.890485960614257,
+              124.5609012875355
+            ],
+            [
+              13.449557848487729,
+              -15.318470675122313,
+              110.38097841317965
+            ],
+            [
+              15.123403672173929,
+              -9.015734631192261,
+              113.26057400477343
+            ],
+            [
+              15.20627954448978,
+              -10.151424843442015,
+              116.71628586373225
+            ],
+            [
+              16.313700510709022,
+              -9.015734631192261,
+              115.39978474824092
+            ]
+          ]
         }
       }
     },
@@ -7137,7 +8801,9 @@
         "ue_blue_mage_robe": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_pathfinder_backpack_blue_mage_robe.SK_Jason_pathfinder_backpack_blue_mage_robe",
         "ue_st6_sleeves": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_pathfinder_backpack_st6_sleeves.SK_Jason_pathfinder_backpack_st6_sleeves",
         "ue_work_jacket": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_pathfinder_backpack_work_jacket.SK_Jason_pathfinder_backpack_work_jacket",
-        "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_pathfinder_backpack_modern_kevlar_vest.SK_Jason_pathfinder_backpack_modern_kevlar_vest"
+        "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_pathfinder_backpack_modern_kevlar_vest.SK_Jason_pathfinder_backpack_modern_kevlar_vest",
+        "ue_knight_plate_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Jason/SK_Jason_pathfinder_backpack_knight_plate_cuirass.SK_Jason_pathfinder_backpack_knight_plate_cuirass",
+        "ue_arcane_templar_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Jason/SK_Jason_pathfinder_backpack_arcane_templar_cuirass.SK_Jason_pathfinder_backpack_arcane_templar_cuirass"
       },
       "rigid_pack": {
         "mesh": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SM_Jason_ue_pathfinder_backpack_bare_Contact.SM_Jason_ue_pathfinder_backpack_bare_Contact",
@@ -7187,6 +8853,16 @@
             -1.9558338222813367e-08,
             -14.01431423995958,
             122.00000009430379
+          ],
+          "ue_knight_plate_cuirass": [
+            -1.982096765010337e-08,
+            -13.95912232308238,
+            122.0000000955701
+          ],
+          "ue_arcane_templar_cuirass": [
+            -2.1108433306516575e-08,
+            -13.688559735240528,
+            122.00000010177781
           ]
         },
         "mesh_by_shirt": {
@@ -7196,7 +8872,9 @@
           "ue_field_sweater_charcoal": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SM_Jason_ue_pathfinder_backpack_ue_field_sweater_charcoal_Contact.SM_Jason_ue_pathfinder_backpack_ue_field_sweater_charcoal_Contact",
           "ue_chainmail_shirt": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SM_Jason_ue_pathfinder_backpack_ue_chainmail_shirt_Contact.SM_Jason_ue_pathfinder_backpack_ue_chainmail_shirt_Contact",
           "ue_st6_sleeves": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SM_Jason_ue_pathfinder_backpack_ue_st6_sleeves_Contact.SM_Jason_ue_pathfinder_backpack_ue_st6_sleeves_Contact",
-          "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SM_Jason_ue_pathfinder_backpack_ue_modern_kevlar_vest_Contact.SM_Jason_ue_pathfinder_backpack_ue_modern_kevlar_vest_Contact"
+          "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SM_Jason_ue_pathfinder_backpack_ue_modern_kevlar_vest_Contact.SM_Jason_ue_pathfinder_backpack_ue_modern_kevlar_vest_Contact",
+          "ue_knight_plate_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Jason/SM_Jason_ue_pathfinder_backpack_ue_knight_plate_cuirass_Contact.SM_Jason_ue_pathfinder_backpack_ue_knight_plate_cuirass_Contact",
+          "ue_arcane_templar_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Jason/SM_Jason_ue_pathfinder_backpack_ue_arcane_templar_cuirass_Contact.SM_Jason_ue_pathfinder_backpack_ue_arcane_templar_cuirass_Contact"
         }
       },
       "backpack_motion": {
@@ -7359,6 +9037,40 @@
               -4.678589576045951,
               155.13310139059666
             ]
+          },
+          "ue_knight_plate_cuirass": {
+            "pivot": [
+              9.615473767717264e-10,
+              -8.114838520421888,
+              133.7915796093812
+            ],
+            "bounds_min": [
+              -25.999989891155977,
+              -37.86429033886509,
+              85.51047397065065
+            ],
+            "bounds_max": [
+              25.99999007247588,
+              -2.7104658366894014,
+              154.9175203805844
+            ]
+          },
+          "ue_arcane_templar_cuirass": {
+            "pivot": [
+              1.2449226816290926e-08,
+              -10.525999289223073,
+              133.75084001646297
+            ],
+            "bounds_min": [
+              -25.999989917373146,
+              -37.81575669796155,
+              85.73577237403289
+            ],
+            "bounds_max": [
+              25.999990046519507,
+              -2.9476042870648014,
+              155.06536000243085
+            ]
           }
         },
         "pad_compression_cm": 0.28
@@ -7374,7 +9086,9 @@
         "ue_blue_mage_robe": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_farreach_backpack_blue_mage_robe.SK_Jason_farreach_backpack_blue_mage_robe",
         "ue_st6_sleeves": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_farreach_backpack_st6_sleeves.SK_Jason_farreach_backpack_st6_sleeves",
         "ue_work_jacket": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_farreach_backpack_work_jacket.SK_Jason_farreach_backpack_work_jacket",
-        "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_farreach_backpack_modern_kevlar_vest.SK_Jason_farreach_backpack_modern_kevlar_vest"
+        "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_farreach_backpack_modern_kevlar_vest.SK_Jason_farreach_backpack_modern_kevlar_vest",
+        "ue_knight_plate_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Jason/SK_Jason_farreach_backpack_knight_plate_cuirass.SK_Jason_farreach_backpack_knight_plate_cuirass",
+        "ue_arcane_templar_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Jason/SK_Jason_farreach_backpack_arcane_templar_cuirass.SK_Jason_farreach_backpack_arcane_templar_cuirass"
       },
       "rigid_pack": {
         "mesh": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SM_Jason_ue_farreach_backpack_bare_Contact.SM_Jason_ue_farreach_backpack_bare_Contact",
@@ -7424,6 +9138,16 @@
             9.676189778776083e-09,
             -18.311599357892966,
             123.99999995334473
+          ],
+          "ue_knight_plate_cuirass": [
+            9.177762546395323e-09,
+            -18.20685422455909,
+            123.99999995574797
+          ],
+          "ue_arcane_templar_cuirass": [
+            8.806177321984351e-09,
+            -18.12876510472927,
+            123.99999995753963
           ]
         },
         "mesh_by_shirt": {
@@ -7433,7 +9157,9 @@
           "ue_field_sweater_charcoal": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SM_Jason_ue_farreach_backpack_ue_field_sweater_charcoal_Contact.SM_Jason_ue_farreach_backpack_ue_field_sweater_charcoal_Contact",
           "ue_chainmail_shirt": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SM_Jason_ue_farreach_backpack_ue_chainmail_shirt_Contact.SM_Jason_ue_farreach_backpack_ue_chainmail_shirt_Contact",
           "ue_st6_sleeves": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SM_Jason_ue_farreach_backpack_ue_st6_sleeves_Contact.SM_Jason_ue_farreach_backpack_ue_st6_sleeves_Contact",
-          "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SM_Jason_ue_farreach_backpack_ue_modern_kevlar_vest_Contact.SM_Jason_ue_farreach_backpack_ue_modern_kevlar_vest_Contact"
+          "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SM_Jason_ue_farreach_backpack_ue_modern_kevlar_vest_Contact.SM_Jason_ue_farreach_backpack_ue_modern_kevlar_vest_Contact",
+          "ue_knight_plate_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Jason/SM_Jason_ue_farreach_backpack_ue_knight_plate_cuirass_Contact.SM_Jason_ue_farreach_backpack_ue_knight_plate_cuirass_Contact",
+          "ue_arcane_templar_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Jason/SM_Jason_ue_farreach_backpack_ue_arcane_templar_cuirass_Contact.SM_Jason_ue_farreach_backpack_ue_arcane_templar_cuirass_Contact"
         }
       },
       "backpack_motion": {
@@ -7596,6 +9322,40 @@
               -10.81451360870714,
               158.4292380337638
             ]
+          },
+          "ue_knight_plate_cuirass": {
+            "pivot": [
+              4.0141535006668946e-08,
+              -12.11103555094246,
+              135.71638965655472
+            ],
+            "bounds_min": [
+              -25.99998792284426,
+              -42.1385209807942,
+              87.54246457257288
+            ],
+            "bounds_max": [
+              25.999988189952557,
+              -8.485771131617566,
+              158.04576357426635
+            ]
+          },
+          "ue_arcane_templar_cuirass": {
+            "pivot": [
+              5.2522964316127474e-08,
+              -14.713170165557415,
+              135.71858441375997
+            ],
+            "bounds_min": [
+              -25.99998794878617,
+              -42.099381111024954,
+              87.77222460876821
+            ],
+            "bounds_max": [
+              25.999988164018262,
+              -8.657301631095741,
+              158.22244665627204
+            ]
           }
         },
         "pad_compression_cm": 0.3
@@ -7611,7 +9371,9 @@
         "ue_blue_mage_robe": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_special_duty_backpack_blue_mage_robe.SK_Jason_special_duty_backpack_blue_mage_robe",
         "ue_st6_sleeves": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_special_duty_backpack_st6_sleeves.SK_Jason_special_duty_backpack_st6_sleeves",
         "ue_work_jacket": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_special_duty_backpack_work_jacket.SK_Jason_special_duty_backpack_work_jacket",
-        "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_special_duty_backpack_modern_kevlar_vest.SK_Jason_special_duty_backpack_modern_kevlar_vest"
+        "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SK_Jason_special_duty_backpack_modern_kevlar_vest.SK_Jason_special_duty_backpack_modern_kevlar_vest",
+        "ue_knight_plate_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Jason/SK_Jason_special_duty_backpack_knight_plate_cuirass.SK_Jason_special_duty_backpack_knight_plate_cuirass",
+        "ue_arcane_templar_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Jason/SK_Jason_special_duty_backpack_arcane_templar_cuirass.SK_Jason_special_duty_backpack_arcane_templar_cuirass"
       },
       "rigid_pack": {
         "mesh": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SM_Jason_ue_special_duty_backpack_bare_Contact.SM_Jason_ue_special_duty_backpack_bare_Contact",
@@ -7661,6 +9423,16 @@
             5.96999158410591e-09,
             -18.597957642102376,
             123.99999997121476
+          ],
+          "ue_knight_plate_cuirass": [
+            5.1908163539300444e-09,
+            -18.434212950654857,
+            123.99999997497169
+          ],
+          "ue_arcane_templar_cuirass": [
+            4.033109048299528e-09,
+            -18.190919249565034,
+            123.99999998055375
           ]
         },
         "mesh_by_shirt": {
@@ -7670,7 +9442,9 @@
           "ue_field_sweater_charcoal": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SM_Jason_ue_special_duty_backpack_ue_field_sweater_charcoal_Contact.SM_Jason_ue_special_duty_backpack_ue_field_sweater_charcoal_Contact",
           "ue_chainmail_shirt": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SM_Jason_ue_special_duty_backpack_ue_chainmail_shirt_Contact.SM_Jason_ue_special_duty_backpack_ue_chainmail_shirt_Contact",
           "ue_st6_sleeves": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SM_Jason_ue_special_duty_backpack_ue_st6_sleeves_Contact.SM_Jason_ue_special_duty_backpack_ue_st6_sleeves_Contact",
-          "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SM_Jason_ue_special_duty_backpack_ue_modern_kevlar_vest_Contact.SM_Jason_ue_special_duty_backpack_ue_modern_kevlar_vest_Contact"
+          "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Jason/SM_Jason_ue_special_duty_backpack_ue_modern_kevlar_vest_Contact.SM_Jason_ue_special_duty_backpack_ue_modern_kevlar_vest_Contact",
+          "ue_knight_plate_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Jason/SM_Jason_ue_special_duty_backpack_ue_knight_plate_cuirass_Contact.SM_Jason_ue_special_duty_backpack_ue_knight_plate_cuirass_Contact",
+          "ue_arcane_templar_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Jason/SM_Jason_ue_special_duty_backpack_ue_arcane_templar_cuirass_Contact.SM_Jason_ue_special_duty_backpack_ue_arcane_templar_cuirass_Contact"
         }
       },
       "backpack_motion": {
@@ -7832,6 +9606,40 @@
               22.20500238587522,
               -10.13497819758777,
               159.37464883586227
+            ]
+          },
+          "ue_knight_plate_cuirass": {
+            "pivot": [
+              4.895219473213057e-08,
+              -12.348365138330783,
+              135.60003939878027
+            ],
+            "bounds_min": [
+              -22.2049964214997,
+              -35.768328722693845,
+              86.47162332479397
+            ],
+            "bounds_max": [
+              22.204996653243086,
+              -8.295846927633825,
+              159.05472965654178
+            ]
+          },
+          "ue_arcane_templar_cuirass": {
+            "pivot": [
+              6.041995659682944e-08,
+              -14.758899782652273,
+              135.6077990966478
+            ],
+            "bounds_min": [
+              -22.20499644765445,
+              -35.69061886719781,
+              86.72138620045148
+            ],
+            "bounds_max": [
+              22.204996628670845,
+              -8.580904883502853,
+              159.25078533936994
             ]
           }
         },
@@ -8744,7 +10552,7 @@
             }
           },
           "covers_scalp_hair": true,
-          "first_person_overlay": "/Game/Characters/ModularOutfit20260924/SteelArmet20261019/BlackFrame20261020/M_SteelArmet_SoftBlackFrame.M_SteelArmet_SoftBlackFrame"
+          "first_person_overlay": "/Game/Characters/ModularOutfit20260924/HelmetVisor20261203/MI_HelmetVisor_SteelArmet.MI_HelmetVisor_SteelArmet"
         },
         "ue_ranger_feather_hat": {
           "skeletal_mesh": "/Game/Characters/ModularOutfit20260924/FieldRangerFeatherHat20261021/SK_FieldHat.SK_FieldHat",
@@ -8881,6 +10689,58 @@
               ]
             }
           }
+        },
+        "ue_knight_plate_helmet": {
+          "static_mesh": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Helmet/Wear/SM_KP_Helmet_Kaitlin.SM_KP_Helmet_Kaitlin",
+          "attach_bone": "head",
+          "covers_scalp_hair": true,
+          "fits": {
+            "kaitlin": {
+              "location": [
+                0,
+                0,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          },
+          "hide_head_mesh": true,
+          "first_person_overlay": "/Game/Characters/ModularOutfit20260924/HelmetVisor20261203/MI_HelmetVisor_KnightPlate.MI_HelmetVisor_KnightPlate"
+        },
+        "ue_arcane_templar_helmet": {
+          "static_mesh": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Helmet/Wear/SM_AT_Helmet_Kaitlin.SM_AT_Helmet_Kaitlin",
+          "attach_bone": "head",
+          "covers_scalp_hair": true,
+          "hide_head_mesh": true,
+          "fits": {
+            "kaitlin": {
+              "location": [
+                0,
+                0,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          },
+          "first_person_overlay": "/Game/Characters/ModularOutfit20260924/HelmetVisor20261203/MI_HelmetVisor_ArcaneTemplar.MI_HelmetVisor_ArcaneTemplar"
         }
       },
       "first_person_body": {
@@ -9219,7 +11079,9 @@
             "ue_blue_mage_robe": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_mountain_backpack_blue_mage_robe.SK_Kaitlin_mountain_backpack_blue_mage_robe",
             "ue_st6_sleeves": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_mountain_backpack_st6_sleeves.SK_Kaitlin_mountain_backpack_st6_sleeves",
             "ue_work_jacket": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_mountain_backpack_work_jacket.SK_Kaitlin_mountain_backpack_work_jacket",
-            "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_mountain_backpack_modern_kevlar_vest.SK_Kaitlin_mountain_backpack_modern_kevlar_vest"
+            "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_mountain_backpack_modern_kevlar_vest.SK_Kaitlin_mountain_backpack_modern_kevlar_vest",
+            "ue_knight_plate_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Kaitlin/SK_Kaitlin_mountain_backpack_knight_plate_cuirass.SK_Kaitlin_mountain_backpack_knight_plate_cuirass",
+            "ue_arcane_templar_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Kaitlin/SK_Kaitlin_mountain_backpack_arcane_templar_cuirass.SK_Kaitlin_mountain_backpack_arcane_templar_cuirass"
           },
           "backpack_motion": {
             "frequency_hz": 3.0,
@@ -9380,6 +11242,40 @@
                   18.80665642308894,
                   -6.822700276045129,
                   138.38983448023316
+                ]
+              },
+              "ue_knight_plate_cuirass": {
+                "pivot": [
+                  -0.030238837146797606,
+                  -9.875764878920348,
+                  132.21816374097642
+                ],
+                "bounds_min": [
+                  -20.809299152579232,
+                  -32.87079063170704,
+                  91.5397604978281
+                ],
+                "bounds_max": [
+                  18.80650479740841,
+                  -7.022640483366528,
+                  138.90370270077995
+                ]
+              },
+              "ue_arcane_templar_cuirass": {
+                "pivot": [
+                  -0.029631877502937554,
+                  -12.51915300980045,
+                  131.99548215839485
+                ],
+                "bounds_min": [
+                  -20.809306714059613,
+                  -32.8123318411453,
+                  91.53183053749291
+                ],
+                "bounds_max": [
+                  18.806492256038155,
+                  -7.018623511521579,
+                  138.89716389396347
                 ]
               }
             },
@@ -9565,6 +11461,40 @@
                   -5.6431448966973985,
                   141.76126825901588
                 ]
+              },
+              "ue_knight_plate_cuirass": {
+                "pivot": [
+                  -0.02951000186075179,
+                  -10.128730440981164,
+                  132.03179295899525
+                ],
+                "bounds_min": [
+                  -24.1824736361251,
+                  -44.81678313817946,
+                  92.68014635272402
+                ],
+                "bounds_max": [
+                  24.147262943502675,
+                  -5.249628511798013,
+                  141.62858843379706
+                ]
+              },
+              "ue_arcane_templar_cuirass": {
+                "pivot": [
+                  -0.028970509115847698,
+                  -12.434924335725801,
+                  131.80481991784296
+                ],
+                "bounds_min": [
+                  -24.182549816920066,
+                  -45.01083930384352,
+                  93.26440452970913
+                ],
+                "bounds_max": [
+                  24.147168705686944,
+                  -5.468373076777553,
+                  141.78386394209002
+                ]
               }
             },
             "pad_compression_cm": 0.26
@@ -9577,7 +11507,9 @@
             "ue_blue_mage_robe": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_portable_backpack_blue_mage_robe.SK_Kaitlin_portable_backpack_blue_mage_robe",
             "ue_st6_sleeves": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_portable_backpack_st6_sleeves.SK_Kaitlin_portable_backpack_st6_sleeves",
             "ue_work_jacket": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_portable_backpack_work_jacket.SK_Kaitlin_portable_backpack_work_jacket",
-            "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_portable_backpack_modern_kevlar_vest.SK_Kaitlin_portable_backpack_modern_kevlar_vest"
+            "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_portable_backpack_modern_kevlar_vest.SK_Kaitlin_portable_backpack_modern_kevlar_vest",
+            "ue_knight_plate_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Kaitlin/SK_Kaitlin_portable_backpack_knight_plate_cuirass.SK_Kaitlin_portable_backpack_knight_plate_cuirass",
+            "ue_arcane_templar_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Kaitlin/SK_Kaitlin_portable_backpack_arcane_templar_cuirass.SK_Kaitlin_portable_backpack_arcane_templar_cuirass"
           },
           "inventory_static_mesh": "/Game/Characters/BackpackFit20261024/InventoryFront20261025/SM_AliceBackpack_InventoryFront.SM_AliceBackpack_InventoryFront"
         },
@@ -9591,7 +11523,9 @@
             "ue_blue_mage_robe": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_expedition_backpack_blue_mage_robe.SK_Kaitlin_expedition_backpack_blue_mage_robe",
             "ue_st6_sleeves": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_expedition_backpack_st6_sleeves.SK_Kaitlin_expedition_backpack_st6_sleeves",
             "ue_work_jacket": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_expedition_backpack_work_jacket.SK_Kaitlin_expedition_backpack_work_jacket",
-            "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_expedition_backpack_modern_kevlar_vest.SK_Kaitlin_expedition_backpack_modern_kevlar_vest"
+            "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_expedition_backpack_modern_kevlar_vest.SK_Kaitlin_expedition_backpack_modern_kevlar_vest",
+            "ue_knight_plate_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Kaitlin/SK_Kaitlin_expedition_backpack_knight_plate_cuirass.SK_Kaitlin_expedition_backpack_knight_plate_cuirass",
+            "ue_arcane_templar_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Kaitlin/SK_Kaitlin_expedition_backpack_arcane_templar_cuirass.SK_Kaitlin_expedition_backpack_arcane_templar_cuirass"
           },
           "backpack_motion": {
             "frequency_hz": 2.45,
@@ -9753,6 +11687,40 @@
                   -6.438131610906346,
                   149.0038428190453
                 ]
+              },
+              "ue_knight_plate_cuirass": {
+                "pivot": [
+                  -0.029714254265135277,
+                  -11.80131107249151,
+                  131.92739397791212
+                ],
+                "bounds_min": [
+                  -19.728459204145448,
+                  -35.67447357212433,
+                  87.10149013174262
+                ],
+                "bounds_max": [
+                  19.679610882348168,
+                  -6.751303924776694,
+                  149.62121446011378
+                ]
+              },
+              "ue_arcane_templar_cuirass": {
+                "pivot": [
+                  -0.02908570640494136,
+                  -14.593634657098418,
+                  131.73357030941298
+                ],
+                "bounds_min": [
+                  -19.728430984516553,
+                  -35.62754772758778,
+                  86.91158528120445
+                ],
+                "bounds_max": [
+                  19.67964094058154,
+                  -6.6284276945189,
+                  149.45122918371396
+                ]
               }
             },
             "pad_compression_cm": 0.3
@@ -9768,7 +11736,9 @@
             "ue_blue_mage_robe": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_simple_sling_bag_blue_mage_robe.SK_Kaitlin_simple_sling_bag_blue_mage_robe",
             "ue_st6_sleeves": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_simple_sling_bag_st6_sleeves.SK_Kaitlin_simple_sling_bag_st6_sleeves",
             "ue_work_jacket": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_simple_sling_bag_work_jacket.SK_Kaitlin_simple_sling_bag_work_jacket",
-            "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_simple_sling_bag_modern_kevlar_vest.SK_Kaitlin_simple_sling_bag_modern_kevlar_vest"
+            "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_simple_sling_bag_modern_kevlar_vest.SK_Kaitlin_simple_sling_bag_modern_kevlar_vest",
+            "ue_knight_plate_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Kaitlin/SK_Kaitlin_simple_sling_bag_knight_plate_cuirass.SK_Kaitlin_simple_sling_bag_knight_plate_cuirass",
+            "ue_arcane_templar_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Kaitlin/SK_Kaitlin_simple_sling_bag_arcane_templar_cuirass.SK_Kaitlin_simple_sling_bag_arcane_templar_cuirass"
           },
           "rigid_pack": {
             "mesh": "/Game/Characters/SimpleSlingBag20261022/SM_SimpleSlingPouch.SM_SimpleSlingPouch",
@@ -9818,6 +11788,16 @@
                 -0.02436979510074711,
                 -17.5293149455252,
                 120.44097558281544
+              ],
+              "ue_knight_plate_cuirass": [
+                -0.02451812751823139,
+                -16.870094763588114,
+                120.48654670149395
+              ],
+              "ue_arcane_templar_cuirass": [
+                -0.024543146160238238,
+                -16.758906703585495,
+                120.4942330017876
               ]
             },
             "mesh_by_shirt": {
@@ -9827,7 +11807,9 @@
               "ue_blue_mage_robe": "/Game/Characters/SimpleSlingBag20261022/SM_SimpleSlingPouch.SM_SimpleSlingPouch",
               "ue_field_sweater": "/Game/Characters/SimpleSlingBag20261022/SM_SimpleSlingPouch.SM_SimpleSlingPouch",
               "ue_field_sweater_charcoal": "/Game/Characters/SimpleSlingBag20261022/SM_SimpleSlingPouch.SM_SimpleSlingPouch",
-              "ue_chainmail_shirt": "/Game/Characters/SimpleSlingBag20261022/SM_SimpleSlingPouch.SM_SimpleSlingPouch"
+              "ue_chainmail_shirt": "/Game/Characters/SimpleSlingBag20261022/SM_SimpleSlingPouch.SM_SimpleSlingPouch",
+              "ue_knight_plate_cuirass": "/Game/Characters/SimpleSlingBag20261022/SM_SimpleSlingPouch.SM_SimpleSlingPouch",
+              "ue_arcane_templar_cuirass": "/Game/Characters/SimpleSlingBag20261022/SM_SimpleSlingPouch.SM_SimpleSlingPouch"
             }
           },
           "backpack_motion": {
@@ -15812,6 +17794,1496 @@
                   113.48634963160312
                 ]
               ]
+            },
+            "ue_knight_plate_cuirass": {
+              "center": [
+                -0.02451812751823139,
+                -16.870094763588114,
+                120.48654670149395
+              ],
+              "tethers": [
+                {
+                  "point": [
+                    -5.545272311484648,
+                    -15.124212708000933,
+                    136.45020330344883
+                  ],
+                  "support": [
+                    {
+                      "bone": "clavicle_r",
+                      "local": [
+                        -7.714465626397125,
+                        6.894334464419526,
+                        -1.5648534266612097
+                      ],
+                      "weight": 0.5584320858913305
+                    },
+                    {
+                      "bone": "spine_04",
+                      "local": [
+                        30.20096895417748,
+                        -7.312415141374404,
+                        10.6702853361697
+                      ],
+                      "weight": 0.3484958997934477
+                    },
+                    {
+                      "bone": "upperarm_r",
+                      "local": [
+                        6.416592731463055,
+                        8.180816732763079,
+                        0.4997085551995224
+                      ],
+                      "weight": 0.09307201431522176
+                    }
+                  ],
+                  "length": 6.855489489721276
+                },
+                {
+                  "point": [
+                    14.819080573522568,
+                    -7.29519753142333,
+                    112.91787409416236
+                  ],
+                  "support": [
+                    {
+                      "bone": "spine_02",
+                      "local": [
+                        6.851909790770196,
+                        -9.095810535219034,
+                        -11.542452952151478
+                      ],
+                      "weight": 0.4360908335439279
+                    },
+                    {
+                      "bone": "spine_03",
+                      "local": [
+                        0.5508462393633193,
+                        -9.644533378029136,
+                        -12.074015745072552
+                      ],
+                      "weight": 0.33084170969046306
+                    },
+                    {
+                      "bone": "spine_01",
+                      "local": [
+                        14.804602254477395,
+                        -9.029373046813737,
+                        -11.92760633365553
+                      ],
+                      "weight": 0.19526060687238048
+                    },
+                    {
+                      "bone": "pelvis",
+                      "local": [
+                        19.826051539475678,
+                        -6.698312890314826,
+                        -12.511438520649603
+                      ],
+                      "weight": 0.02507889241404429
+                    },
+                    {
+                      "bone": "spine_04",
+                      "local": [
+                        -7.381112901603307,
+                        -10.962440041085106,
+                        -12.333474607274765
+                      ],
+                      "weight": 0.012727957479184279
+                    }
+                  ],
+                  "length": 7.4668902823104855
+                }
+              ],
+              "hulls": [
+                {
+                  "bone": "spine_01",
+                  "side_planes": 12,
+                  "planes": [
+                    [
+                      3.839991163434585e-06,
+                      1.3073365492943798e-07,
+                      -0.9999999999926188,
+                      -14.58539583095742
+                    ],
+                    [
+                      0.11250412043148937,
+                      0.48717931140580595,
+                      -0.8660249080852709,
+                      -15.579542916721593
+                    ],
+                    [
+                      0.19485901265702396,
+                      0.8438191890176209,
+                      -0.4999991414312374,
+                      -14.804399608590609
+                    ],
+                    [
+                      0.22500158980318308,
+                      0.9743583963742795,
+                      9.913855509245357e-07,
+                      -14.025166345437224
+                    ],
+                    [
+                      0.19485517266586055,
+                      0.8438190582839661,
+                      0.5000008585613813,
+                      -14.624694213899295
+                    ],
+                    [
+                      0.11249746937169365,
+                      0.4871790849684733,
+                      0.8660258994708218,
+                      -13.727785044016242
+                    ],
+                    [
+                      -3.8399911634070306e-06,
+                      -1.3073365481011348e-07,
+                      0.9999999999926188,
+                      -10.901831307768623
+                    ],
+                    [
+                      -0.11250412043148929,
+                      -0.48717931140580567,
+                      0.8660249080852709,
+                      -13.878606075514028
+                    ],
+                    [
+                      -0.1948590126570239,
+                      -0.8438191890176207,
+                      0.49999914143123764,
+                      -14.88247598025442
+                    ],
+                    [
+                      -0.22500158980318308,
+                      -0.9743583963742795,
+                      -9.91385550802071e-07,
+                      -14.160200044792932
+                    ],
+                    [
+                      -0.19485517266586053,
+                      -0.843819058283966,
+                      -0.5000008585613817,
+                      -15.492196980182824
+                    ],
+                    [
+                      -0.1124974693716938,
+                      -0.48717908496847384,
+                      -0.8660258994708215,
+                      -15.451180064969419
+                    ],
+                    [
+                      -0.9743583963672169,
+                      0.22500158980532914,
+                      -3.7121123518946125e-06,
+                      -3.0135148208428704
+                    ],
+                    [
+                      0.9743583963672169,
+                      -0.22500158980532914,
+                      3.7121123518946125e-06,
+                      -6.458974726169001
+                    ]
+                  ]
+                },
+                {
+                  "bone": "spine_03",
+                  "side_planes": 12,
+                  "planes": [
+                    [
+                      9.938370567785794e-06,
+                      1.2367476418320702e-06,
+                      -0.9999999999498497,
+                      -14.708566696365551
+                    ],
+                    [
+                      -0.033337492810891614,
+                      0.4988878694723437,
+                      -0.8660251181498314,
+                      -13.991446905340698
+                    ],
+                    [
+                      -0.05775216971599426,
+                      0.8640979004582479,
+                      -0.49999950531649834,
+                      -12.216464674341735
+                    ],
+                    [
+                      -0.0666921993845511,
+                      0.9977735968349358,
+                      5.711823514663005e-07,
+                      -11.500717475828262
+                    ],
+                    [
+                      -0.05776210808656206,
+                      0.8640966637106062,
+                      0.5000004946333513,
+                      -12.153829448833843
+                    ],
+                    [
+                      -0.03335470657365948,
+                      0.49888572736259196,
+                      0.8660256893321829,
+                      -12.25263978143556
+                    ],
+                    [
+                      -9.938370567793961e-06,
+                      -1.236747641709878e-06,
+                      0.9999999999498497,
+                      -10.856547280913215
+                    ],
+                    [
+                      0.0333374928108916,
+                      -0.4988878694723435,
+                      0.8660251181498315,
+                      -13.026180397544929
+                    ],
+                    [
+                      0.05775216971599425,
+                      -0.8640979004582476,
+                      0.4999995053164986,
+                      -13.520308224290288
+                    ],
+                    [
+                      0.0666921993845511,
+                      -0.9977735968349358,
+                      -5.711823513438358e-07,
+                      -11.809271854350358
+                    ],
+                    [
+                      0.05776210808656205,
+                      -0.864096663710606,
+                      -0.5000004946333516,
+                      -13.58613529626924
+                    ],
+                    [
+                      0.03335470657365951,
+                      -0.49888572736259246,
+                      -0.8660256893321827,
+                      -14.61857049635718
+                    ],
+                    [
+                      -0.9977735967856035,
+                      -0.06669219937552984,
+                      -9.99872516832534e-06,
+                      -5.287297544805185
+                    ],
+                    [
+                      0.9977735967856035,
+                      0.06669219937552984,
+                      9.99872516832534e-06,
+                      -4.185192002206676
+                    ]
+                  ]
+                },
+                {
+                  "bone": "spine_04",
+                  "side_planes": 12,
+                  "planes": [
+                    [
+                      9.64485496962597e-06,
+                      2.697682558103209e-06,
+                      -0.9999999999498498,
+                      -14.875623494905092
+                    ],
+                    [
+                      -0.10699191759749302,
+                      0.48841910722516146,
+                      -0.8660251181496917,
+                      -14.224617680816685
+                    ],
+                    [
+                      -0.18532508213305018,
+                      0.845964011418853,
+                      -0.49999950531625625,
+                      -12.559876242433146
+                    ],
+                    [
+                      -0.2140005405738251,
+                      0.9768335419270697,
+                      5.71182630937191e-07,
+                      -11.328581462995645
+                    ],
+                    [
+                      -0.1853347269880199,
+                      0.8459613137362951,
+                      0.5000004946335933,
+                      -12.461353179726817
+                    ],
+                    [
+                      -0.10700862297633204,
+                      0.48841443470190815,
+                      0.8660256893323227,
+                      -12.579621602361266
+                    ],
+                    [
+                      -9.644854969652177e-06,
+                      -2.697682557983581e-06,
+                      0.9999999999498498,
+                      -10.751661939438181
+                    ],
+                    [
+                      0.10699191759749298,
+                      -0.48841910722516124,
+                      0.8660251181496919,
+                      -12.836127560015576
+                    ],
+                    [
+                      0.18532508213305016,
+                      -0.8459640114188529,
+                      0.4999995053162566,
+                      -13.68790519045558
+                    ],
+                    [
+                      0.2140005405738251,
+                      -0.9768335419270697,
+                      -5.711826308147264e-07,
+                      -12.719128991364892
+                    ],
+                    [
+                      0.1853347269880198,
+                      -0.8459613137362949,
+                      -0.5000004946335935,
+                      -14.87174433829926
+                    ],
+                    [
+                      0.10700862297633217,
+                      -0.48841443470190876,
+                      -0.8660256893323225,
+                      -15.491902343161335
+                    ],
+                    [
+                      -0.9768335418796222,
+                      -0.2140005405575839,
+                      -9.998723367099503e-06,
+                      -5.3143130849047955
+                    ],
+                    [
+                      0.9768335418796222,
+                      0.2140005405575839,
+                      9.998723367099503e-06,
+                      -4.158176462107078
+                    ]
+                  ]
+                },
+                {
+                  "bone": "spine_05",
+                  "side_planes": 12,
+                  "planes": [
+                    [
+                      9.71355962331444e-06,
+                      2.438745171612356e-06,
+                      -0.9999999999498497,
+                      -14.960867219255181
+                    ],
+                    [
+                      -0.09388982732744602,
+                      0.49110609348513984,
+                      -0.8660251181496917,
+                      -15.858579229221053
+                    ],
+                    [
+                      -0.16263166480462862,
+                      0.8506182670777616,
+                      -0.49999950531625625,
+                      -16.85876284221061
+                    ],
+                    [
+                      -0.187796479033682,
+                      0.9822079629397359,
+                      5.711826309649469e-07,
+                      -16.04803696845675
+                    ],
+                    [
+                      -0.162641378364252,
+                      0.8506158283325901,
+                      0.5000004946335934,
+                      -16.64178874194813
+                    ],
+                    [
+                      -0.09390665170623595,
+                      0.49110186945459594,
+                      0.8660256893323227,
+                      -14.871307283094286
+                    ],
+                    [
+                      -9.713559623337439e-06,
+                      -2.43874517149207e-06,
+                      0.9999999999498497,
+                      -10.94604829387485
+                    ],
+                    [
+                      0.09388982732744598,
+                      -0.49110609348513967,
+                      0.8660251181496919,
+                      -13.546016171147851
+                    ],
+                    [
+                      0.1626316648046286,
+                      -0.8506182670777613,
+                      0.49999950531625653,
+                      -14.277830478519315
+                    ],
+                    [
+                      0.187796479033682,
+                      -0.9822079629397359,
+                      -5.711826308424823e-07,
+                      -11.914190814853395
+                    ],
+                    [
+                      0.16264137836425194,
+                      -0.8506158283325899,
+                      -0.5000004946335936,
+                      -13.639829347747966
+                    ],
+                    [
+                      0.09390665170623605,
+                      -0.49110186945459644,
+                      -0.8660256893323225,
+                      -15.597999746136422
+                    ],
+                    [
+                      -0.9822079628918708,
+                      -0.1877964790187157,
+                      -9.998723366932975e-06,
+                      -9.462273035010487
+                    ],
+                    [
+                      0.9822079628918708,
+                      0.1877964790187157,
+                      9.998723366932975e-06,
+                      -0.010216512001377968
+                    ]
+                  ]
+                },
+                {
+                  "bone": "spine_05",
+                  "side_planes": 12,
+                  "planes": [
+                    [
+                      9.71355962331444e-06,
+                      2.438745171612356e-06,
+                      -0.9999999999498497,
+                      -14.002032050496586
+                    ],
+                    [
+                      -0.09388982732744602,
+                      0.49110609348513984,
+                      -0.8660251181496917,
+                      -16.01188529061896
+                    ],
+                    [
+                      -0.16263166480462862,
+                      0.8506182670777616,
+                      -0.49999950531625625,
+                      -15.566093497184468
+                    ],
+                    [
+                      -0.187796479033682,
+                      0.9822079629397359,
+                      5.711826309649469e-07,
+                      -14.30686842264784
+                    ],
+                    [
+                      -0.162641378364252,
+                      0.8506158283325901,
+                      0.5000004946335934,
+                      -14.60553780257983
+                    ],
+                    [
+                      -0.09390665170623595,
+                      0.49110186945459594,
+                      0.8660256893323227,
+                      -13.343488988991147
+                    ],
+                    [
+                      -9.713559623337439e-06,
+                      -2.43874517149207e-06,
+                      0.9999999999498497,
+                      -10.809342525815818
+                    ],
+                    [
+                      0.09388982732744598,
+                      -0.49110609348513967,
+                      0.8660251181496919,
+                      -13.609803842765787
+                    ],
+                    [
+                      0.1626316648046286,
+                      -0.8506182670777613,
+                      0.49999950531625653,
+                      -15.073644160717004
+                    ],
+                    [
+                      0.187796479033682,
+                      -0.9822079629397359,
+                      -5.711826308424823e-07,
+                      -12.443904587200871
+                    ],
+                    [
+                      0.16264137836425194,
+                      -0.8506158283325899,
+                      -0.5000004946335936,
+                      -15.882699807950445
+                    ],
+                    [
+                      0.09390665170623605,
+                      -0.49110186945459644,
+                      -0.8660256893323225,
+                      -15.504030607502893
+                    ],
+                    [
+                      -0.9822079628918708,
+                      -0.1877964790187157,
+                      -9.998723366932975e-06,
+                      -0.9897834879986224
+                    ],
+                    [
+                      0.9822079628918708,
+                      0.1877964790187157,
+                      9.998723366932975e-06,
+                      -8.482706059013243
+                    ]
+                  ]
+                },
+                {
+                  "bone": "spine_05",
+                  "side_planes": 12,
+                  "planes": [
+                    [
+                      9.71355962331444e-06,
+                      2.438745171612356e-06,
+                      -0.9999999999498497,
+                      -10.966048877379668
+                    ],
+                    [
+                      -0.09388982732744602,
+                      0.49110609348513984,
+                      -0.8660251181496917,
+                      -8.902461527814387
+                    ],
+                    [
+                      -0.16263166480462862,
+                      0.8506182670777616,
+                      -0.49999950531625625,
+                      -7.827221036048372
+                    ],
+                    [
+                      -0.187796479033682,
+                      0.9822079629397359,
+                      5.711826309649469e-07,
+                      -6.854887470211937
+                    ],
+                    [
+                      -0.162641378364252,
+                      0.8506158283325901,
+                      0.5000004946335934,
+                      -7.551396155950131
+                    ],
+                    [
+                      -0.09390665170623595,
+                      0.49110186945459594,
+                      0.8660256893323227,
+                      -8.303404725306
+                    ],
+                    [
+                      -9.713559623337439e-06,
+                      -2.43874517149207e-06,
+                      0.9999999999498497,
+                      -9.329936288500923
+                    ],
+                    [
+                      0.09388982732744598,
+                      -0.49110609348513967,
+                      0.8660251181496919,
+                      -10.515934153176039
+                    ],
+                    [
+                      0.1626316648046286,
+                      -0.8506182670777613,
+                      0.49999950531625653,
+                      -11.287324632042692
+                    ],
+                    [
+                      0.187796479033682,
+                      -0.9822079629397359,
+                      -5.711826308424823e-07,
+                      -10.939086109166432
+                    ],
+                    [
+                      0.16264137836425194,
+                      -0.8506158283325899,
+                      -0.5000004946335936,
+                      -12.16275629415232
+                    ],
+                    [
+                      0.09390665170623605,
+                      -0.49110186945459644,
+                      -0.8660256893323225,
+                      -11.92620664804766
+                    ],
+                    [
+                      -0.9822079628918708,
+                      -0.1877964790187157,
+                      -9.998723366932975e-06,
+                      7.482706059013242
+                    ],
+                    [
+                      0.9822079628918708,
+                      0.1877964790187157,
+                      9.998723366932975e-06,
+                      -16.955195606025136
+                    ]
+                  ]
+                }
+              ],
+              "probes": [
+                [
+                  -10.575812662908604,
+                  -14.21576835897466,
+                  125.30001576012998
+                ],
+                [
+                  -10.100962746233261,
+                  -13.003166005345172,
+                  114.79831643610869
+                ],
+                [
+                  -9.878580738140668,
+                  -16.67918088803008,
+                  134.6295041889159
+                ],
+                [
+                  -8.470531814388385,
+                  -14.827900772024133,
+                  135.40249286659363
+                ],
+                [
+                  -7.854199843679689,
+                  -14.331449487021903,
+                  104.25848897924259
+                ],
+                [
+                  -5.705815395363676,
+                  -11.804582155396577,
+                  103.23979877266726
+                ],
+                [
+                  -2.170638438488484,
+                  -10.384909082037368,
+                  114.39521304420356
+                ],
+                [
+                  -1.8039501958000235,
+                  -11.576048053337793,
+                  103.58868028750797
+                ],
+                [
+                  -1.876188180818383,
+                  -11.444326361675987,
+                  125.91913251328118
+                ],
+                [
+                  -2.079481878461326,
+                  -15.518866973163977,
+                  136.77708226973593
+                ],
+                [
+                  4.23571403424781,
+                  -22.21703218280645,
+                  133.55322182013973
+                ],
+                [
+                  6.498699390647459,
+                  -19.20299120836758,
+                  104.85000622677595
+                ],
+                [
+                  6.2739444308562575,
+                  -22.760561914613767,
+                  131.08879079759672
+                ],
+                [
+                  7.0415487350384645,
+                  -10.485231327386767,
+                  114.56120973747171
+                ],
+                [
+                  7.053013195490898,
+                  -12.46189631005161,
+                  125.7153661494796
+                ],
+                [
+                  11.920338803440114,
+                  -18.818855339239605,
+                  121.91992631597023
+                ],
+                [
+                  13.428083100526177,
+                  -13.279510241739313,
+                  108.08952829283734
+                ],
+                [
+                  15.09967975718512,
+                  -7.190028208752327,
+                  111.39744084298555
+                ],
+                [
+                  15.181809429027371,
+                  -8.561318294823767,
+                  114.76662818378539
+                ],
+                [
+                  16.289356778631937,
+                  -7.337314592318638,
+                  113.53192075028163
+                ]
+              ]
+            },
+            "ue_arcane_templar_cuirass": {
+              "center": [
+                -0.024543146160238238,
+                -16.758906703585495,
+                120.4942330017876
+              ],
+              "tethers": [
+                {
+                  "point": [
+                    -5.545297330126655,
+                    -15.013024647998314,
+                    136.4578896037425
+                  ],
+                  "support": [
+                    {
+                      "bone": "clavicle_r",
+                      "local": [
+                        -9.003139297496194,
+                        8.35814450724725,
+                        -2.7103903544495136
+                      ],
+                      "weight": 0.5584320858913305
+                    },
+                    {
+                      "bone": "spine_04",
+                      "local": [
+                        28.509515682086334,
+                        -9.053203132043762,
+                        12.281608950416068
+                      ],
+                      "weight": 0.3484958997934477
+                    },
+                    {
+                      "bone": "upperarm_r",
+                      "local": [
+                        3.898055910417128,
+                        9.580413080275864,
+                        0.5914981755167572
+                      ],
+                      "weight": 0.09307201431522176
+                    }
+                  ],
+                  "length": 6.745349036361639
+                },
+                {
+                  "point": [
+                    14.81905555488056,
+                    -7.184009471420712,
+                    112.92556039445601
+                  ],
+                  "support": [
+                    {
+                      "bone": "spine_02",
+                      "local": [
+                        6.864808416736203,
+                        -9.0196683416099,
+                        -11.441750905870117
+                      ],
+                      "weight": 0.4360908335439279
+                    },
+                    {
+                      "bone": "spine_03",
+                      "local": [
+                        0.5509749490347091,
+                        -9.576868886418332,
+                        -11.989306454700733
+                      ],
+                      "weight": 0.33084170969046306
+                    },
+                    {
+                      "bone": "spine_01",
+                      "local": [
+                        14.81461640381287,
+                        -8.996469942180104,
+                        -11.866830280309566
+                      ],
+                      "weight": 0.19526060687238048
+                    },
+                    {
+                      "bone": "pelvis",
+                      "local": [
+                        19.82973927215201,
+                        -6.66309719778148,
+                        -12.449028255942286
+                      ],
+                      "weight": 0.02507889241404429
+                    },
+                    {
+                      "bone": "spine_04",
+                      "local": [
+                        -7.389996399641919,
+                        -10.902456946003436,
+                        -12.256222116528791
+                      ],
+                      "weight": 0.012727957479184279
+                    }
+                  ],
+                  "length": 7.491538236329472
+                }
+              ],
+              "hulls": [
+                {
+                  "bone": "spine_01",
+                  "side_planes": 12,
+                  "planes": [
+                    [
+                      3.839991163434585e-06,
+                      1.3073365492943798e-07,
+                      -0.9999999999926188,
+                      -14.385120804157063
+                    ],
+                    [
+                      0.11250412043148937,
+                      0.48717931140580595,
+                      -0.8660249080852709,
+                      -15.739508446612994
+                    ],
+                    [
+                      0.19485901265702396,
+                      0.8438191890176209,
+                      -0.4999991414312374,
+                      -14.888690860629657
+                    ],
+                    [
+                      0.22500158980318308,
+                      0.9743583963742795,
+                      9.913855509245357e-07,
+                      -14.081832861982072
+                    ],
+                    [
+                      0.19485517266586055,
+                      0.8438190582839661,
+                      0.5000008585613813,
+                      -14.703418022531261
+                    ],
+                    [
+                      0.11249746937169365,
+                      0.4871790849684733,
+                      0.8660258994708218,
+                      -13.61591612160482
+                    ],
+                    [
+                      -3.8399911634070306e-06,
+                      -1.3073365481011348e-07,
+                      0.9999999999926188,
+                      -10.746906984505173
+                    ],
+                    [
+                      -0.11250412043148929,
+                      -0.48717931140580567,
+                      0.8660249080852709,
+                      -13.275253508829007
+                    ],
+                    [
+                      -0.1948590126570239,
+                      -0.8438191890176207,
+                      0.49999914143123764,
+                      -13.529752202271139
+                    ],
+                    [
+                      -0.22500158980318308,
+                      -0.9743583963742795,
+                      -9.91385550802071e-07,
+                      -12.192279773581161
+                    ],
+                    [
+                      -0.19485517266586053,
+                      -0.843819058283966,
+                      -0.5000008585613817,
+                      -13.556856365837787
+                    ],
+                    [
+                      -0.1124974693716938,
+                      -0.48717908496847384,
+                      -0.8660258994708215,
+                      -15.194319532622771
+                    ],
+                    [
+                      -0.9743583963672169,
+                      0.22500158980532914,
+                      -3.7121123518946125e-06,
+                      -3.0135148208428704
+                    ],
+                    [
+                      0.9743583963672169,
+                      -0.22500158980532914,
+                      3.7121123518946125e-06,
+                      -6.458974726169001
+                    ]
+                  ]
+                },
+                {
+                  "bone": "spine_03",
+                  "side_planes": 12,
+                  "planes": [
+                    [
+                      9.938370567785794e-06,
+                      1.2367476418320702e-06,
+                      -0.9999999999498497,
+                      -14.708940802281834
+                    ],
+                    [
+                      -0.033337492810891614,
+                      0.4988878694723437,
+                      -0.8660251181498314,
+                      -13.873023409439726
+                    ],
+                    [
+                      -0.05775216971599426,
+                      0.8640979004582479,
+                      -0.49999950531649834,
+                      -12.220081323364807
+                    ],
+                    [
+                      -0.0666921993845511,
+                      0.9977735968349358,
+                      5.711823514663005e-07,
+                      -11.425873935546838
+                    ],
+                    [
+                      -0.05776210808656206,
+                      0.8640966637106062,
+                      0.5000004946333513,
+                      -12.13875635827726
+                    ],
+                    [
+                      -0.03335470657365948,
+                      0.49888572736259196,
+                      0.8660256893321829,
+                      -12.241600480973007
+                    ],
+                    [
+                      -9.938370567793961e-06,
+                      -1.236747641709878e-06,
+                      0.9999999999498497,
+                      -10.827582611890294
+                    ],
+                    [
+                      0.0333374928108916,
+                      -0.4988878694723435,
+                      0.8660251181498315,
+                      -12.992955539104177
+                    ],
+                    [
+                      0.05775216971599425,
+                      -0.8640979004582476,
+                      0.4999995053164986,
+                      -13.496766448674666
+                    ],
+                    [
+                      0.0666921993845511,
+                      -0.9977735968349358,
+                      -5.711823513438358e-07,
+                      -11.809135849988754
+                    ],
+                    [
+                      0.05776210808656205,
+                      -0.864096663710606,
+                      -0.5000004946333516,
+                      -13.585234355549083
+                    ],
+                    [
+                      0.03335470657365951,
+                      -0.49888572736259246,
+                      -0.8660256893321827,
+                      -14.568775176373128
+                    ],
+                    [
+                      -0.9977735967856035,
+                      -0.06669219937552984,
+                      -9.99872516832534e-06,
+                      -5.287297544805185
+                    ],
+                    [
+                      0.9977735967856035,
+                      0.06669219937552984,
+                      9.99872516832534e-06,
+                      -4.185192002206676
+                    ]
+                  ]
+                },
+                {
+                  "bone": "spine_04",
+                  "side_planes": 12,
+                  "planes": [
+                    [
+                      9.64485496962597e-06,
+                      2.697682558103209e-06,
+                      -0.9999999999498498,
+                      -14.854220595138576
+                    ],
+                    [
+                      -0.10699191759749302,
+                      0.48841910722516146,
+                      -0.8660251181496917,
+                      -14.225046799116972
+                    ],
+                    [
+                      -0.18532508213305018,
+                      0.845964011418853,
+                      -0.49999950531625625,
+                      -12.560082956345187
+                    ],
+                    [
+                      -0.2140005405738251,
+                      0.9768335419270697,
+                      5.71182630937191e-07,
+                      -11.328656311442922
+                    ],
+                    [
+                      -0.1853347269880199,
+                      0.8459613137362951,
+                      0.5000004946335933,
+                      -12.461417184593813
+                    ],
+                    [
+                      -0.10700862297633204,
+                      0.48841443470190815,
+                      0.8660256893323227,
+                      -12.58007834964322
+                    ],
+                    [
+                      -9.644854969652177e-06,
+                      -2.697682557983581e-06,
+                      0.9999999999498498,
+                      -10.752457571515642
+                    ],
+                    [
+                      0.10699191759749298,
+                      -0.48841910722516124,
+                      0.8660251181496919,
+                      -12.838764856061632
+                    ],
+                    [
+                      0.18532508213305016,
+                      -0.8459640114188529,
+                      0.4999995053162566,
+                      -13.688882765128398
+                    ],
+                    [
+                      0.2140005405738251,
+                      -0.9768335419270697,
+                      -5.711826308147264e-07,
+                      -12.711007102335314
+                    ],
+                    [
+                      0.1853347269880198,
+                      -0.8459613137362949,
+                      -0.5000004946335935,
+                      -14.871929523306898
+                    ],
+                    [
+                      0.10700862297633217,
+                      -0.48841443470190876,
+                      -0.8660256893323225,
+                      -15.488025768545675
+                    ],
+                    [
+                      -0.9768335418796222,
+                      -0.2140005405575839,
+                      -9.998723367099503e-06,
+                      -5.3143130849047955
+                    ],
+                    [
+                      0.9768335418796222,
+                      0.2140005405575839,
+                      9.998723367099503e-06,
+                      -4.158176462107078
+                    ]
+                  ]
+                },
+                {
+                  "bone": "spine_05",
+                  "side_planes": 12,
+                  "planes": [
+                    [
+                      9.71355962331444e-06,
+                      2.438745171612356e-06,
+                      -0.9999999999498497,
+                      -14.961808719040752
+                    ],
+                    [
+                      -0.09388982732744602,
+                      0.49110609348513984,
+                      -0.8660251181496917,
+                      -15.887387891942403
+                    ],
+                    [
+                      -0.16263166480462862,
+                      0.8506182670777616,
+                      -0.49999950531625625,
+                      -17.03690794715871
+                    ],
+                    [
+                      -0.187796479033682,
+                      0.9822079629397359,
+                      5.711826309649469e-07,
+                      -16.039604382809873
+                    ],
+                    [
+                      -0.162641378364252,
+                      0.8506158283325901,
+                      0.5000004946335934,
+                      -17.107998460116367
+                    ],
+                    [
+                      -0.09390665170623595,
+                      0.49110186945459594,
+                      0.8660256893323227,
+                      -14.916033398261256
+                    ],
+                    [
+                      -9.713559623337439e-06,
+                      -2.43874517149207e-06,
+                      0.9999999999498497,
+                      -10.946638593787217
+                    ],
+                    [
+                      0.09388982732744598,
+                      -0.49110609348513967,
+                      0.8660251181496919,
+                      -13.38680921297259
+                    ],
+                    [
+                      0.1626316648046286,
+                      -0.8506182670777613,
+                      0.49999950531625653,
+                      -14.142508729390888
+                    ],
+                    [
+                      0.187796479033682,
+                      -0.9822079629397359,
+                      -5.711826308424823e-07,
+                      -11.854368327574312
+                    ],
+                    [
+                      0.16264137836425194,
+                      -0.8506158283325899,
+                      -0.5000004946335936,
+                      -13.669088342739228
+                    ],
+                    [
+                      0.09390665170623605,
+                      -0.49110186945459644,
+                      -0.8660256893323225,
+                      -15.709551499165359
+                    ],
+                    [
+                      -0.9822079628918708,
+                      -0.1877964790187157,
+                      -9.998723366932975e-06,
+                      -9.462273035010487
+                    ],
+                    [
+                      0.9822079628918708,
+                      0.1877964790187157,
+                      9.998723366932975e-06,
+                      -0.010216512001377968
+                    ]
+                  ]
+                },
+                {
+                  "bone": "spine_05",
+                  "side_planes": 12,
+                  "planes": [
+                    [
+                      9.71355962331444e-06,
+                      2.438745171612356e-06,
+                      -0.9999999999498497,
+                      -14.11851339649519
+                    ],
+                    [
+                      -0.09388982732744602,
+                      0.49110609348513984,
+                      -0.8660251181496917,
+                      -16.103939560935956
+                    ],
+                    [
+                      -0.16263166480462862,
+                      0.8506182670777616,
+                      -0.49999950531625625,
+                      -15.529523228942123
+                    ],
+                    [
+                      -0.187796479033682,
+                      0.9822079629397359,
+                      5.711826309649469e-07,
+                      -14.304821789084514
+                    ],
+                    [
+                      -0.162641378364252,
+                      0.8506158283325901,
+                      0.5000004946335934,
+                      -14.563149812466007
+                    ],
+                    [
+                      -0.09390665170623595,
+                      0.49110186945459594,
+                      0.8660256893323227,
+                      -13.332736656607063
+                    ],
+                    [
+                      -9.713559623337439e-06,
+                      -2.43874517149207e-06,
+                      0.9999999999498497,
+                      -10.79202267105975
+                    ],
+                    [
+                      0.09388982732744598,
+                      -0.49110609348513967,
+                      0.8660251181496919,
+                      -13.324665155114701
+                    ],
+                    [
+                      0.1626316648046286,
+                      -0.8506182670777613,
+                      0.49999950531625653,
+                      -14.833850413582878
+                    ],
+                    [
+                      0.187796479033682,
+                      -0.9822079629397359,
+                      -5.711826308424823e-07,
+                      -12.30929536991665
+                    ],
+                    [
+                      0.16264137836425194,
+                      -0.8506158283325899,
+                      -0.5000004946335936,
+                      -15.795183005969406
+                    ],
+                    [
+                      0.09390665170623605,
+                      -0.49110186945459644,
+                      -0.8660256893323225,
+                      -15.872082443985393
+                    ],
+                    [
+                      -0.9822079628918708,
+                      -0.1877964790187157,
+                      -9.998723366932975e-06,
+                      -0.9897834879986224
+                    ],
+                    [
+                      0.9822079628918708,
+                      0.1877964790187157,
+                      9.998723366932975e-06,
+                      -8.482706059013243
+                    ]
+                  ]
+                },
+                {
+                  "bone": "spine_05",
+                  "side_planes": 12,
+                  "planes": [
+                    [
+                      9.71355962331444e-06,
+                      2.438745171612356e-06,
+                      -0.9999999999498497,
+                      -11.264376972270483
+                    ],
+                    [
+                      -0.09388982732744602,
+                      0.49110609348513984,
+                      -0.8660251181496917,
+                      -9.201728367142888
+                    ],
+                    [
+                      -0.16263166480462862,
+                      0.8506182670777616,
+                      -0.49999950531625625,
+                      -8.039763140181519
+                    ],
+                    [
+                      -0.187796479033682,
+                      0.9822079629397359,
+                      5.711826309649469e-07,
+                      -6.851517629516616
+                    ],
+                    [
+                      -0.162641378364252,
+                      0.8506158283325901,
+                      0.5000004946335934,
+                      -7.711004123779686
+                    ],
+                    [
+                      -0.09390665170623595,
+                      0.49110186945459594,
+                      0.8660256893323227,
+                      -8.239541912513427
+                    ],
+                    [
+                      -9.713559623337439e-06,
+                      -2.43874517149207e-06,
+                      0.9999999999498497,
+                      -9.266997309945163
+                    ],
+                    [
+                      0.09388982732744598,
+                      -0.49110609348513967,
+                      0.8660251181496919,
+                      -9.681178397271868
+                    ],
+                    [
+                      0.1626316648046286,
+                      -0.8506182670777613,
+                      0.49999950531625653,
+                      -10.390740916201866
+                    ],
+                    [
+                      0.187796479033682,
+                      -0.9822079629397359,
+                      -5.711826308424823e-07,
+                      -10.928236457347538
+                    ],
+                    [
+                      0.16264137836425194,
+                      -0.8506158283325899,
+                      -0.5000004946335936,
+                      -11.749695588875408
+                    ],
+                    [
+                      0.09390665170623605,
+                      -0.49110186945459644,
+                      -0.8660256893323225,
+                      -11.82814491346395
+                    ],
+                    [
+                      -0.9822079628918708,
+                      -0.1877964790187157,
+                      -9.998723366932975e-06,
+                      7.482706059013242
+                    ],
+                    [
+                      0.9822079628918708,
+                      0.1877964790187157,
+                      9.998723366932975e-06,
+                      -16.955195606025136
+                    ]
+                  ]
+                }
+              ],
+              "probes": [
+                [
+                  -10.575837681550611,
+                  -14.104580298972042,
+                  125.30770206042364
+                ],
+                [
+                  -10.100987764875269,
+                  -12.891977945342553,
+                  114.80600273640235
+                ],
+                [
+                  -9.878605756782676,
+                  -16.56799282802746,
+                  134.63719048920956
+                ],
+                [
+                  -8.470556833030393,
+                  -14.716712712021515,
+                  135.4101791668873
+                ],
+                [
+                  -7.854224862321696,
+                  -14.220261427019285,
+                  104.26617527953624
+                ],
+                [
+                  -5.705840414005683,
+                  -11.693394095393959,
+                  103.24748507296091
+                ],
+                [
+                  -2.1706634571304906,
+                  -10.27372102203475,
+                  114.40289934449721
+                ],
+                [
+                  -1.8039752144420305,
+                  -11.464859993335175,
+                  103.59636658780163
+                ],
+                [
+                  -1.8762131994603897,
+                  -11.333138301673369,
+                  125.92681881357484
+                ],
+                [
+                  -2.0795068971033324,
+                  -15.407678913161359,
+                  136.7847685700296
+                ],
+                [
+                  4.235689015605803,
+                  -22.105844122803827,
+                  133.5609081204334
+                ],
+                [
+                  6.498674372005452,
+                  -19.091803148364956,
+                  104.8576925270696
+                ],
+                [
+                  6.2739194122142505,
+                  -22.649373854611145,
+                  131.09647709789039
+                ],
+                [
+                  7.0415237163964575,
+                  -10.374043267384149,
+                  114.56889603776537
+                ],
+                [
+                  7.052988176848891,
+                  -12.350708250048992,
+                  125.72305244977326
+                ],
+                [
+                  11.920313784798106,
+                  -18.707667279236986,
+                  121.92761261626389
+                ],
+                [
+                  13.428058081884169,
+                  -13.168322181736695,
+                  108.097214593131
+                ],
+                [
+                  15.099654738543112,
+                  -7.078840148749709,
+                  111.4051271432792
+                ],
+                [
+                  15.181784410385363,
+                  -8.450130234821149,
+                  114.77431448407904
+                ],
+                [
+                  16.28933175998993,
+                  -7.2261265323160195,
+                  113.53960705057528
+                ]
+              ]
             }
           }
         },
@@ -15825,7 +19297,9 @@
             "ue_blue_mage_robe": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_pathfinder_backpack_blue_mage_robe.SK_Kaitlin_pathfinder_backpack_blue_mage_robe",
             "ue_st6_sleeves": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_pathfinder_backpack_st6_sleeves.SK_Kaitlin_pathfinder_backpack_st6_sleeves",
             "ue_work_jacket": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_pathfinder_backpack_work_jacket.SK_Kaitlin_pathfinder_backpack_work_jacket",
-            "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_pathfinder_backpack_modern_kevlar_vest.SK_Kaitlin_pathfinder_backpack_modern_kevlar_vest"
+            "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_pathfinder_backpack_modern_kevlar_vest.SK_Kaitlin_pathfinder_backpack_modern_kevlar_vest",
+            "ue_knight_plate_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Kaitlin/SK_Kaitlin_pathfinder_backpack_knight_plate_cuirass.SK_Kaitlin_pathfinder_backpack_knight_plate_cuirass",
+            "ue_arcane_templar_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Kaitlin/SK_Kaitlin_pathfinder_backpack_arcane_templar_cuirass.SK_Kaitlin_pathfinder_backpack_arcane_templar_cuirass"
           },
           "rigid_pack": {
             "mesh": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SM_Kaitlin_ue_pathfinder_backpack_bare_Contact.SM_Kaitlin_ue_pathfinder_backpack_bare_Contact",
@@ -15875,6 +19349,16 @@
                 -0.02397643227065606,
                 -13.42238277850401,
                 114.55284624726573
+              ],
+              "ue_knight_plate_cuirass": [
+                -0.02404056039003756,
+                -13.137384049008908,
+                114.57254787546358
+              ],
+              "ue_arcane_templar_cuirass": [
+                -0.024011728268418235,
+                -13.2655200072969,
+                114.56368998682164
               ]
             },
             "mesh_by_shirt": {
@@ -15884,7 +19368,9 @@
               "ue_field_sweater_charcoal": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SM_Kaitlin_ue_pathfinder_backpack_ue_field_sweater_charcoal_Contact.SM_Kaitlin_ue_pathfinder_backpack_ue_field_sweater_charcoal_Contact",
               "ue_chainmail_shirt": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SM_Kaitlin_ue_pathfinder_backpack_ue_chainmail_shirt_Contact.SM_Kaitlin_ue_pathfinder_backpack_ue_chainmail_shirt_Contact",
               "ue_st6_sleeves": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SM_Kaitlin_ue_pathfinder_backpack_ue_st6_sleeves_Contact.SM_Kaitlin_ue_pathfinder_backpack_ue_st6_sleeves_Contact",
-              "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SM_Kaitlin_ue_pathfinder_backpack_ue_modern_kevlar_vest_Contact.SM_Kaitlin_ue_pathfinder_backpack_ue_modern_kevlar_vest_Contact"
+              "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SM_Kaitlin_ue_pathfinder_backpack_ue_modern_kevlar_vest_Contact.SM_Kaitlin_ue_pathfinder_backpack_ue_modern_kevlar_vest_Contact",
+              "ue_knight_plate_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Kaitlin/SM_Kaitlin_ue_pathfinder_backpack_ue_knight_plate_cuirass_Contact.SM_Kaitlin_ue_pathfinder_backpack_ue_knight_plate_cuirass_Contact",
+              "ue_arcane_templar_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Kaitlin/SM_Kaitlin_ue_pathfinder_backpack_ue_arcane_templar_cuirass_Contact.SM_Kaitlin_ue_pathfinder_backpack_ue_arcane_templar_cuirass_Contact"
             }
           },
           "backpack_motion": {
@@ -16047,6 +19533,40 @@
                   -6.040146806254086,
                   148.14111219405407
                 ]
+              },
+              "ue_knight_plate_cuirass": {
+                "pivot": [
+                  -0.029178279318084747,
+                  -6.4579623809261,
+                  126.97119630010327
+                ],
+                "bounds_min": [
+                  -26.024077509058245,
+                  -36.95033968670662,
+                  79.02724415998532
+                ],
+                "bounds_max": [
+                  25.977059917188615,
+                  -2.8334151446320206,
+                  148.09332896522085
+                ]
+              },
+              "ue_arcane_templar_cuirass": {
+                "pivot": [
+                  -0.02856966917614393,
+                  -9.207215261342016,
+                  126.81399468106979
+                ],
+                "bounds_min": [
+                  -26.024102449053046,
+                  -36.98863208278174,
+                  79.15991742895511
+                ],
+                "bounds_max": [
+                  25.977027859440803,
+                  -2.750211189618307,
+                  148.2747141034132
+                ]
               }
             },
             "pad_compression_cm": 0.28
@@ -16062,7 +19582,9 @@
             "ue_blue_mage_robe": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_farreach_backpack_blue_mage_robe.SK_Kaitlin_farreach_backpack_blue_mage_robe",
             "ue_st6_sleeves": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_farreach_backpack_st6_sleeves.SK_Kaitlin_farreach_backpack_st6_sleeves",
             "ue_work_jacket": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_farreach_backpack_work_jacket.SK_Kaitlin_farreach_backpack_work_jacket",
-            "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_farreach_backpack_modern_kevlar_vest.SK_Kaitlin_farreach_backpack_modern_kevlar_vest"
+            "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_farreach_backpack_modern_kevlar_vest.SK_Kaitlin_farreach_backpack_modern_kevlar_vest",
+            "ue_knight_plate_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Kaitlin/SK_Kaitlin_farreach_backpack_knight_plate_cuirass.SK_Kaitlin_farreach_backpack_knight_plate_cuirass",
+            "ue_arcane_templar_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Kaitlin/SK_Kaitlin_farreach_backpack_arcane_templar_cuirass.SK_Kaitlin_farreach_backpack_arcane_templar_cuirass"
           },
           "rigid_pack": {
             "mesh": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SM_Kaitlin_ue_farreach_backpack_bare_Contact.SM_Kaitlin_ue_farreach_backpack_bare_Contact",
@@ -16112,6 +19634,16 @@
                 -0.02388388512289593,
                 -16.546625393624783,
                 116.34164402252465
+              ],
+              "ue_knight_plate_cuirass": [
+                -0.023881956168074314,
+                -16.55519807092636,
+                116.34105140338858
+              ],
+              "ue_arcane_templar_cuirass": [
+                -0.023865727751019035,
+                -16.6273205389962,
+                116.3360656616867
               ]
             },
             "mesh_by_shirt": {
@@ -16121,7 +19653,9 @@
               "ue_field_sweater_charcoal": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SM_Kaitlin_ue_farreach_backpack_ue_field_sweater_charcoal_Contact.SM_Kaitlin_ue_farreach_backpack_ue_field_sweater_charcoal_Contact",
               "ue_chainmail_shirt": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SM_Kaitlin_ue_farreach_backpack_ue_chainmail_shirt_Contact.SM_Kaitlin_ue_farreach_backpack_ue_chainmail_shirt_Contact",
               "ue_st6_sleeves": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SM_Kaitlin_ue_farreach_backpack_ue_st6_sleeves_Contact.SM_Kaitlin_ue_farreach_backpack_ue_st6_sleeves_Contact",
-              "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SM_Kaitlin_ue_farreach_backpack_ue_modern_kevlar_vest_Contact.SM_Kaitlin_ue_farreach_backpack_ue_modern_kevlar_vest_Contact"
+              "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SM_Kaitlin_ue_farreach_backpack_ue_modern_kevlar_vest_Contact.SM_Kaitlin_ue_farreach_backpack_ue_modern_kevlar_vest_Contact",
+              "ue_knight_plate_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Kaitlin/SM_Kaitlin_ue_farreach_backpack_ue_knight_plate_cuirass_Contact.SM_Kaitlin_ue_farreach_backpack_ue_knight_plate_cuirass_Contact",
+              "ue_arcane_templar_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Kaitlin/SM_Kaitlin_ue_farreach_backpack_ue_arcane_templar_cuirass_Contact.SM_Kaitlin_ue_farreach_backpack_ue_arcane_templar_cuirass_Contact"
             }
           },
           "backpack_motion": {
@@ -16284,6 +19818,40 @@
                   -9.660120483216433,
                   151.05936538432206
                 ]
+              },
+              "ue_knight_plate_cuirass": {
+                "pivot": [
+                  -0.02894758335857365,
+                  -9.904979941876073,
+                  128.52256353829767
+                ],
+                "bounds_min": [
+                  -26.02547585534727,
+                  -40.30257729153535,
+                  80.60461852152241
+                ],
+                "bounds_max": [
+                  25.973531794411876,
+                  -7.731589641423085,
+                  150.87588829977744
+                ]
+              },
+              "ue_arcane_templar_cuirass": {
+                "pivot": [
+                  -0.028287485953779917,
+                  -12.891929851450088,
+                  128.3554888716717
+                ],
+                "bounds_min": [
+                  -26.025459848161432,
+                  -40.3351236674686,
+                  80.56841329175023
+                ],
+                "bounds_max": [
+                  25.973528834068,
+                  -7.493525382769976,
+                  150.9359693522532
+                ]
               }
             },
             "pad_compression_cm": 0.3
@@ -16299,7 +19867,9 @@
             "ue_blue_mage_robe": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_special_duty_backpack_blue_mage_robe.SK_Kaitlin_special_duty_backpack_blue_mage_robe",
             "ue_st6_sleeves": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_special_duty_backpack_st6_sleeves.SK_Kaitlin_special_duty_backpack_st6_sleeves",
             "ue_work_jacket": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_special_duty_backpack_work_jacket.SK_Kaitlin_special_duty_backpack_work_jacket",
-            "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_special_duty_backpack_modern_kevlar_vest.SK_Kaitlin_special_duty_backpack_modern_kevlar_vest"
+            "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SK_Kaitlin_special_duty_backpack_modern_kevlar_vest.SK_Kaitlin_special_duty_backpack_modern_kevlar_vest",
+            "ue_knight_plate_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Kaitlin/SK_Kaitlin_special_duty_backpack_knight_plate_cuirass.SK_Kaitlin_special_duty_backpack_knight_plate_cuirass",
+            "ue_arcane_templar_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Kaitlin/SK_Kaitlin_special_duty_backpack_arcane_templar_cuirass.SK_Kaitlin_special_duty_backpack_arcane_templar_cuirass"
           },
           "rigid_pack": {
             "mesh": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SM_Kaitlin_ue_special_duty_backpack_bare_Contact.SM_Kaitlin_ue_special_duty_backpack_bare_Contact",
@@ -16349,6 +19919,16 @@
                 -0.02383801671643047,
                 -16.75046497545276,
                 116.32755284087868
+              ],
+              "ue_knight_plate_cuirass": [
+                -0.023842399490051,
+                -16.730987015931078,
+                116.32889932939541
+              ],
+              "ue_arcane_templar_cuirass": [
+                -0.023874347251923028,
+                -16.58900450293121,
+                116.33871441413868
               ]
             },
             "mesh_by_shirt": {
@@ -16358,7 +19938,9 @@
               "ue_field_sweater_charcoal": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SM_Kaitlin_ue_special_duty_backpack_ue_field_sweater_charcoal_Contact.SM_Kaitlin_ue_special_duty_backpack_ue_field_sweater_charcoal_Contact",
               "ue_chainmail_shirt": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SM_Kaitlin_ue_special_duty_backpack_ue_chainmail_shirt_Contact.SM_Kaitlin_ue_special_duty_backpack_ue_chainmail_shirt_Contact",
               "ue_st6_sleeves": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SM_Kaitlin_ue_special_duty_backpack_ue_st6_sleeves_Contact.SM_Kaitlin_ue_special_duty_backpack_ue_st6_sleeves_Contact",
-              "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SM_Kaitlin_ue_special_duty_backpack_ue_modern_kevlar_vest_Contact.SM_Kaitlin_ue_special_duty_backpack_ue_modern_kevlar_vest_Contact"
+              "ue_modern_kevlar_vest": "/Game/Characters/BackpackFit20261024/PhysicsContactFitR5/Kaitlin/SM_Kaitlin_ue_special_duty_backpack_ue_modern_kevlar_vest_Contact.SM_Kaitlin_ue_special_duty_backpack_ue_modern_kevlar_vest_Contact",
+              "ue_knight_plate_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Kaitlin/SM_Kaitlin_ue_special_duty_backpack_ue_knight_plate_cuirass_Contact.SM_Kaitlin_ue_special_duty_backpack_ue_knight_plate_cuirass_Contact",
+              "ue_arcane_templar_cuirass": "/Game/Characters/BackpackFit20261024/ArcaneTemplar20261202/Kaitlin/SM_Kaitlin_ue_special_duty_backpack_ue_arcane_templar_cuirass_Contact.SM_Kaitlin_ue_special_duty_backpack_ue_arcane_templar_cuirass_Contact"
             }
           },
           "backpack_motion": {
@@ -16520,6 +20102,40 @@
                   22.186236345087536,
                   -9.085928617803178,
                   151.9584029771433
+                ]
+              },
+              "ue_knight_plate_cuirass": {
+                "pivot": [
+                  -0.028855300997960714,
+                  -10.062072115142735,
+                  128.32478538777076
+                ],
+                "bounds_min": [
+                  -22.230062916983798,
+                  -34.24092584525054,
+                  79.54541680329781
+                ],
+                "bounds_max": [
+                  22.186179199873006,
+                  -7.9423114877371415,
+                  151.8944133787789
+                ]
+              },
+              "ue_arcane_templar_cuirass": {
+                "pivot": [
+                  -0.02824782856070615,
+                  -12.817826206276907,
+                  128.17567350071124
+                ],
+                "bounds_min": [
+                  -22.23010505932245,
+                  -33.958310062865046,
+                  79.48128667389544
+                ],
+                "bounds_max": [
+                  22.186067954414206,
+                  -7.489284682491782,
+                  151.91674440796754
                 ]
               }
             },

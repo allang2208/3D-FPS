@@ -52,6 +52,12 @@
         },
         "ue_modern_tactical_boots": {
           "Jason": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/FieldTrousersR2/Wear/Jason/SK_TS01_FieldTrousers_tactical_Jason.SK_TS01_FieldTrousers_tactical_Jason"
+        },
+        "ue_knight_plate_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/FieldTrousersR2/Wear/Jason/SK_TS01_FieldTrousers_high_Jason.SK_TS01_FieldTrousers_high_Jason"
+        },
+        "ue_arcane_templar_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/FieldTrousersR2/Wear/Jason/SK_TS01_FieldTrousers_high_Jason.SK_TS01_FieldTrousers_high_Jason"
         }
       }
     },
@@ -1282,6 +1288,12 @@
         },
         "ue_blue_mage_boots": {
           "Jason": "/Game/Characters/ModularOutfit20260924/BlueMagePants20261019/SK_Jason_BlueMagePants_HighBootsFit.SK_Jason_BlueMagePants_HighBootsFit"
+        },
+        "ue_knight_plate_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/BlueMagePants20261019/SK_Jason_BlueMagePants_HighBootsFit.SK_Jason_BlueMagePants_HighBootsFit"
+        },
+        "ue_arcane_templar_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/BlueMagePants20261019/SK_Jason_BlueMagePants_HighBootsFit.SK_Jason_BlueMagePants_HighBootsFit"
         }
       }
     },
@@ -1511,6 +1523,12 @@
         },
         "ue_blue_mage_boots": {
           "Jason": "/Game/Characters/ModularOutfit20260924/ST6LowerDetail20261024/Jason/SK_Jason_ST6Trousers_HighBootsFit.SK_Jason_ST6Trousers_HighBootsFit"
+        },
+        "ue_knight_plate_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ST6LowerDetail20261024/Jason/SK_Jason_ST6Trousers_HighBootsFit.SK_Jason_ST6Trousers_HighBootsFit"
+        },
+        "ue_arcane_templar_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ST6LowerDetail20261024/Jason/SK_Jason_ST6Trousers_HighBootsFit.SK_Jason_ST6Trousers_HighBootsFit"
         }
       }
     },
@@ -1544,6 +1562,12 @@
           "Jason": "/Game/Characters/ModularOutfit20260924/ST6LowerSet20261018/SK_Jason_CapriTailored_HighBootsFit.SK_Jason_CapriTailored_HighBootsFit"
         },
         "ue_blue_mage_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ST6LowerSet20261018/SK_Jason_CapriTailored_HighBootsFit.SK_Jason_CapriTailored_HighBootsFit"
+        },
+        "ue_knight_plate_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ST6LowerSet20261018/SK_Jason_CapriTailored_HighBootsFit.SK_Jason_CapriTailored_HighBootsFit"
+        },
+        "ue_arcane_templar_boots": {
           "Jason": "/Game/Characters/ModularOutfit20260924/ST6LowerSet20261018/SK_Jason_CapriTailored_HighBootsFit.SK_Jason_CapriTailored_HighBootsFit"
         }
       }
@@ -1581,6 +1605,12 @@
         },
         "ue_modern_tactical_boots": {
           "Jason": "/Game/Characters/ModularOutfit20260924/RangerLeatherPants20261021/RealisticCutV3/ue_leather_pants/Jason_ShortBootsFit/SK_Jason_ShortBootsFit_ue_leather_pants.SK_Jason_ShortBootsFit_ue_leather_pants"
+        },
+        "ue_knight_plate_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/RangerLeatherPants20261021/RealisticCutV3/ue_leather_pants/Jason_HighBootsFit/SK_Jason_HighBootsFit_ue_leather_pants.SK_Jason_HighBootsFit_ue_leather_pants"
+        },
+        "ue_arcane_templar_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/RangerLeatherPants20261021/RealisticCutV3/ue_leather_pants/Jason_HighBootsFit/SK_Jason_HighBootsFit_ue_leather_pants.SK_Jason_HighBootsFit_ue_leather_pants"
         }
       }
     },
@@ -1650,6 +1680,12 @@
           "Jason": "/Game/Characters/ModularOutfit20260924/TrouserFit20261018/SK_Jason_ChainmailPants_ArmoredBootsFit.SK_Jason_ChainmailPants_ArmoredBootsFit"
         },
         "ue_modern_tactical_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/TrouserFit20261018/SK_Jason_ChainmailPants_ArmoredBootsFit.SK_Jason_ChainmailPants_ArmoredBootsFit"
+        },
+        "ue_knight_plate_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/TrouserFit20261018/SK_Jason_ChainmailPants_ArmoredBootsFit.SK_Jason_ChainmailPants_ArmoredBootsFit"
+        },
+        "ue_arcane_templar_boots": {
           "Jason": "/Game/Characters/ModularOutfit20260924/TrouserFit20261018/SK_Jason_ChainmailPants_ArmoredBootsFit.SK_Jason_ChainmailPants_ArmoredBootsFit"
         }
       }
@@ -3355,6 +3391,12 @@
         },
         "ue_modern_tactical_boots": {
           "Jason": "/Game/Characters/ModularOutfit20260924/ArmoredBoots20261004/SK_Jason_Jeans_ArmoredBootsFit.SK_Jason_Jeans_ArmoredBootsFit"
+        },
+        "ue_knight_plate_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ArmoredBoots20261004/SK_Jason_Jeans_ArmoredBootsFit.SK_Jason_Jeans_ArmoredBootsFit"
+        },
+        "ue_arcane_templar_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ArmoredBoots20261004/SK_Jason_Jeans_ArmoredBootsFit.SK_Jason_Jeans_ArmoredBootsFit"
         }
       }
     },
@@ -3384,6 +3426,12 @@
           "Jason": "/Game/Characters/ModularOutfit20260924/ArmoredBoots20261004/SK_Jason_Cargo_ArmoredBootsFit.SK_Jason_Cargo_ArmoredBootsFit"
         },
         "ue_blue_mage_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ArmoredBoots20261004/SK_Jason_Cargo_ArmoredBootsFit.SK_Jason_Cargo_ArmoredBootsFit"
+        },
+        "ue_knight_plate_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ArmoredBoots20261004/SK_Jason_Cargo_ArmoredBootsFit.SK_Jason_Cargo_ArmoredBootsFit"
+        },
+        "ue_arcane_templar_boots": {
           "Jason": "/Game/Characters/ModularOutfit20260924/ArmoredBoots20261004/SK_Jason_Cargo_ArmoredBootsFit.SK_Jason_Cargo_ArmoredBootsFit"
         }
       }
@@ -3937,6 +3985,369 @@
         "owner_body_meshes": {
           "Jason": "/Game/Characters/ModularOutfit20260924/GarmentWaist20261023/default_48a7b45066cccc_aa67295360/ue_st6_sleeves/Owner_Jason/SK_Owner_Jason_ue_st6_sleeves.SK_Owner_Jason_ue_st6_sleeves"
         }
+      }
+    },
+    "ue_arcane_templar_boots": {
+      "slot": 13,
+      "part": "boots",
+      "material": "",
+      "appearance_family": "ArcaneTemplarSet20261202",
+      "rig_meshes": {
+        "Jason": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Boots/Wear/Jason/SK_AT_Boots_Jason.SK_AT_Boots_Jason"
+      },
+      "rig_world_covers": {
+        "Jason": [
+          4,
+          11,
+          13,
+          15,
+          16
+        ]
+      }
+    },
+    "ue_arcane_templar_legs": {
+      "slot": 15,
+      "part": "pants",
+      "material": "",
+      "appearance_family": "ArcaneTemplarSet20261202",
+      "rig_meshes": {
+        "Jason": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Jason/SK_AT_Legs_Jason.SK_AT_Legs_Jason"
+      },
+      "rig_world_covers": {
+        "Jason": [
+          8,
+          10,
+          12,
+          14,
+          16
+        ]
+      },
+      "shoe_fit_meshes": {
+        "ue_arcane_templar_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Jason/SK_AT_Legs_boot_Jason.SK_AT_Legs_boot_Jason"
+        },
+        "ue_knight_plate_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Jason/SK_AT_Legs_boot_Jason.SK_AT_Legs_boot_Jason"
+        },
+        "ue_armored_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Jason/SK_AT_Legs_boot_Jason.SK_AT_Legs_boot_Jason"
+        },
+        "ue_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Jason/SK_AT_Legs_short_Jason.SK_AT_Legs_short_Jason"
+        },
+        "ue_st6_tactical_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Jason/SK_AT_Legs_short_Jason.SK_AT_Legs_short_Jason"
+        },
+        "ue_leather_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Jason/SK_AT_Legs_high_Jason.SK_AT_Legs_high_Jason"
+        },
+        "ue_blue_mage_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Jason/SK_AT_Legs_high_Jason.SK_AT_Legs_high_Jason"
+        },
+        "ue_modern_tactical_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Jason/SK_AT_Legs_tactical_Jason.SK_AT_Legs_tactical_Jason"
+        }
+      }
+    },
+    "ue_arcane_templar_gauntlets": {
+      "slot": 3,
+      "part": "gloves",
+      "material": "",
+      "appearance_family": "ArcaneTemplarSet20261202",
+      "covers": [
+        2
+      ],
+      "rig_meshes": {
+        "Jason": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/Jason/SK_AT_Gauntlets_Jason.SK_AT_Gauntlets_Jason",
+        "A762": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/A762/SK_AT_Gauntlets_A762.SK_AT_Gauntlets_A762",
+        "AKM": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/AKM/SK_AT_Gauntlets_AKM.SK_AT_Gauntlets_AKM",
+        "ASH12": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/ASH12/SK_AT_Gauntlets_ASH12.SK_AT_Gauntlets_ASH12",
+        "Axe": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/Axe/SK_AT_Gauntlets_Axe.SK_AT_Gauntlets_Axe",
+        "Body": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/Body/SK_AT_Gauntlets_Body.SK_AT_Gauntlets_Body",
+        "Bow": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/Bow/SK_AT_Gauntlets_Bow.SK_AT_Gauntlets_Bow",
+        "DW715": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/DW715/SK_AT_Gauntlets_DW715.SK_AT_Gauntlets_DW715",
+        "DW715_l": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/DW715_l/SK_AT_Gauntlets_DW715_l.SK_AT_Gauntlets_DW715_l",
+        "DW715_r": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/DW715_r/SK_AT_Gauntlets_DW715_r.SK_AT_Gauntlets_DW715_r",
+        "FrostArms": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/FrostArms/SK_AT_Gauntlets_FrostArms.SK_AT_Gauntlets_FrostArms",
+        "FrostSword": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/FrostSword/SK_AT_Gauntlets_FrostSword.SK_AT_Gauntlets_FrostSword",
+        "LMG201": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/LMG201/SK_AT_Gauntlets_LMG201.SK_AT_Gauntlets_LMG201",
+        "M16": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/M16/SK_AT_Gauntlets_M16.SK_AT_Gauntlets_M16",
+        "M1911": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/M1911/SK_AT_Gauntlets_M1911.SK_AT_Gauntlets_M1911",
+        "M1911_l": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/M1911_l/SK_AT_Gauntlets_M1911_l.SK_AT_Gauntlets_M1911_l",
+        "M1911_r": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/M1911_r/SK_AT_Gauntlets_M1911_r.SK_AT_Gauntlets_M1911_r",
+        "M4": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/M4/SK_AT_Gauntlets_M4.SK_AT_Gauntlets_M4",
+        "Pickaxe": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/Pickaxe/SK_AT_Gauntlets_Pickaxe.SK_AT_Gauntlets_Pickaxe",
+        "PKM": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/PKM/SK_AT_Gauntlets_PKM.SK_AT_Gauntlets_PKM",
+        "QBZ191": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/QBZ191/SK_AT_Gauntlets_QBZ191.SK_AT_Gauntlets_QBZ191",
+        "RuneSword": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/RuneSword/SK_AT_Gauntlets_RuneSword.SK_AT_Gauntlets_RuneSword",
+        "Super90": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/Super90/SK_AT_Gauntlets_Super90.SK_AT_Gauntlets_Super90",
+        "SVD": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/SVD/SK_AT_Gauntlets_SVD.SK_AT_Gauntlets_SVD",
+        "Traversal": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/Traversal/SK_AT_Gauntlets_Traversal.SK_AT_Gauntlets_Traversal"
+      }
+    },
+    "ue_arcane_templar_cuirass": {
+      "slot": 7,
+      "part": "shirt",
+      "material": "",
+      "appearance_family": "ArcaneTemplarSet20261202",
+      "first_person_mode": "native_sleeves",
+      "wear_mode": "arcane_templar_plate_robe",
+      "cloth_simulation": "blue_mage_robe_v1",
+      "covers": [
+        0,
+        1,
+        3
+      ],
+      "world_covers": [
+        0,
+        1,
+        3,
+        8,
+        9
+      ],
+      "base_material_overrides": {
+        "Body": {
+          "0": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/Materials/M_PS_Ripstop.M_PS_Ripstop",
+          "1": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/Materials/M_PS_Ripstop.M_PS_Ripstop",
+          "3": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/Materials/M_PS_Jersey.M_PS_Jersey"
+        }
+      },
+      "bare_wrist_materials": {
+        "/Game/Characters/ModularOutfit20260924/ArmoredBoots20261004/SK_Jason_Base.SK_Jason_Base": {
+          "slot": 1,
+          "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Jason_Jason_ff362c9a20.MI_Wrist_Jason_Jason_ff362c9a20"
+        },
+        "/Game/Characters/ModularOutfit20260924/BarePalmV7/SVD/SK_SVD_BareArmsV7.SK_SVD_BareArmsV7": {
+          "slot": 1,
+          "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Jason_SVD_db865373cd.MI_Wrist_Jason_SVD_db865373cd"
+        },
+        "/Game/Characters/ModularOutfit20260924/JasonPlayer20261003/SK_Jason_Base.SK_Jason_Base": {
+          "slot": 1,
+          "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Jason_Jason_f239a9dbd1.MI_Wrist_Jason_Jason_f239a9dbd1"
+        },
+        "/Game/Characters/ModularOutfit20260924/NativeSkin/SK_Body_NativeBareSkin.SK_Body_NativeBareSkin": {
+          "slot": 1,
+          "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Jason_Body_0b23c88230.MI_Wrist_Jason_Body_0b23c88230"
+        },
+        "/Game/Characters/ModularOutfit20260924/Super90Source20261006/Super90/SK_Super90_BareArmsV7.SK_Super90_BareArmsV7": {
+          "slot": 1,
+          "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Jason_Super90_6d08540c7e.MI_Wrist_Jason_Super90_6d08540c7e"
+        },
+        "/Game/Weapons/M870/Arms20261016/SK_M870_BareArmsV7.SK_M870_BareArmsV7": {
+          "slot": 1,
+          "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Jason_Super90_a1f055f7c8.MI_Wrist_Jason_Super90_a1f055f7c8"
+        }
+      },
+      "rig_meshes": {
+        "Jason": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Wear/Jason/SK_AT_Cuirass_Jason_world.SK_AT_Cuirass_Jason_world",
+        "A762": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/A762/SK_AT_Sleeves_A762.SK_AT_Sleeves_A762",
+        "AKM": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/AKM/SK_AT_Sleeves_AKM.SK_AT_Sleeves_AKM",
+        "ASH12": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/ASH12/SK_AT_Sleeves_ASH12.SK_AT_Sleeves_ASH12",
+        "Axe": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/Axe/SK_AT_Sleeves_Axe.SK_AT_Sleeves_Axe",
+        "Body": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/Body/SK_AT_Sleeves_Body.SK_AT_Sleeves_Body",
+        "Bow": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/Bow/SK_AT_Sleeves_Bow.SK_AT_Sleeves_Bow",
+        "DW715": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/DW715/SK_AT_Sleeves_DW715.SK_AT_Sleeves_DW715",
+        "DW715_l": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/DW715_l/SK_AT_Sleeves_DW715_l.SK_AT_Sleeves_DW715_l",
+        "DW715_r": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/DW715_r/SK_AT_Sleeves_DW715_r.SK_AT_Sleeves_DW715_r",
+        "FrostArms": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/FrostArms/SK_AT_Sleeves_FrostArms.SK_AT_Sleeves_FrostArms",
+        "FrostSword": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/FrostSword/SK_AT_Sleeves_FrostSword.SK_AT_Sleeves_FrostSword",
+        "LMG201": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/LMG201/SK_AT_Sleeves_LMG201.SK_AT_Sleeves_LMG201",
+        "M16": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/M16/SK_AT_Sleeves_M16.SK_AT_Sleeves_M16",
+        "M1911": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/M1911/SK_AT_Sleeves_M1911.SK_AT_Sleeves_M1911",
+        "M1911_l": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/M1911_l/SK_AT_Sleeves_M1911_l.SK_AT_Sleeves_M1911_l",
+        "M1911_r": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/M1911_r/SK_AT_Sleeves_M1911_r.SK_AT_Sleeves_M1911_r",
+        "M4": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/M4/SK_AT_Sleeves_M4.SK_AT_Sleeves_M4",
+        "Pickaxe": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/Pickaxe/SK_AT_Sleeves_Pickaxe.SK_AT_Sleeves_Pickaxe",
+        "PKM": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/PKM/SK_AT_Sleeves_PKM.SK_AT_Sleeves_PKM",
+        "QBZ191": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/QBZ191/SK_AT_Sleeves_QBZ191.SK_AT_Sleeves_QBZ191",
+        "RuneSword": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/RuneSword/SK_AT_Sleeves_RuneSword.SK_AT_Sleeves_RuneSword",
+        "Super90": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/Super90/SK_AT_Sleeves_Super90.SK_AT_Sleeves_Super90",
+        "SVD": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/SVD/SK_AT_Sleeves_SVD.SK_AT_Sleeves_SVD",
+        "Traversal": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/Traversal/SK_AT_Sleeves_Traversal.SK_AT_Sleeves_Traversal"
+      },
+      "owner_body_meshes": {
+        "Jason": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Wear/Jason/SK_AT_Cuirass_Jason_owner.SK_AT_Cuirass_Jason_owner"
+      }
+    },
+    "ue_knight_plate_boots": {
+      "slot": 13,
+      "part": "boots",
+      "material": "",
+      "appearance_family": "KnightPlateSet20261201",
+      "rig_meshes": {
+        "Jason": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Boots/Wear/Jason/SK_KP_Boots_Jason.SK_KP_Boots_Jason"
+      },
+      "rig_world_covers": {
+        "Jason": [
+          4,
+          11,
+          13,
+          15,
+          16
+        ]
+      }
+    },
+    "ue_knight_plate_legs": {
+      "slot": 15,
+      "part": "pants",
+      "material": "",
+      "appearance_family": "KnightPlateSet20261201",
+      "rig_meshes": {
+        "Jason": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Jason/SK_KP_Legs_Jason.SK_KP_Legs_Jason"
+      },
+      "rig_world_covers": {
+        "Jason": [
+          8,
+          10,
+          12,
+          14,
+          16
+        ]
+      },
+      "shoe_fit_meshes": {
+        "ue_knight_plate_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Jason/SK_KP_Legs_boot_Jason.SK_KP_Legs_boot_Jason"
+        },
+        "ue_armored_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Jason/SK_KP_Legs_boot_Jason.SK_KP_Legs_boot_Jason"
+        },
+        "ue_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Jason/SK_KP_Legs_short_Jason.SK_KP_Legs_short_Jason"
+        },
+        "ue_st6_tactical_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Jason/SK_KP_Legs_short_Jason.SK_KP_Legs_short_Jason"
+        },
+        "ue_leather_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Jason/SK_KP_Legs_high_Jason.SK_KP_Legs_high_Jason"
+        },
+        "ue_blue_mage_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Jason/SK_KP_Legs_high_Jason.SK_KP_Legs_high_Jason"
+        },
+        "ue_modern_tactical_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Jason/SK_KP_Legs_tactical_Jason.SK_KP_Legs_tactical_Jason"
+        },
+        "ue_arcane_templar_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Jason/SK_KP_Legs_boot_Jason.SK_KP_Legs_boot_Jason"
+        }
+      }
+    },
+    "ue_knight_plate_gauntlets": {
+      "slot": 3,
+      "part": "gloves",
+      "material": "",
+      "appearance_family": "KnightPlateSet20261201",
+      "covers": [
+        2
+      ],
+      "rig_meshes": {
+        "Jason": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/Jason/SK_KP_Gauntlets_Jason.SK_KP_Gauntlets_Jason",
+        "A762": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/A762/SK_KP_Gauntlets_A762.SK_KP_Gauntlets_A762",
+        "AKM": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/AKM/SK_KP_Gauntlets_AKM.SK_KP_Gauntlets_AKM",
+        "ASH12": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/ASH12/SK_KP_Gauntlets_ASH12.SK_KP_Gauntlets_ASH12",
+        "Axe": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/Axe/SK_KP_Gauntlets_Axe.SK_KP_Gauntlets_Axe",
+        "Body": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/Body/SK_KP_Gauntlets_Body.SK_KP_Gauntlets_Body",
+        "Bow": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/Bow/SK_KP_Gauntlets_Bow.SK_KP_Gauntlets_Bow",
+        "DW715": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/DW715/SK_KP_Gauntlets_DW715.SK_KP_Gauntlets_DW715",
+        "DW715_l": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/DW715_l/SK_KP_Gauntlets_DW715_l.SK_KP_Gauntlets_DW715_l",
+        "DW715_r": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/DW715_r/SK_KP_Gauntlets_DW715_r.SK_KP_Gauntlets_DW715_r",
+        "FrostArms": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/FrostArms/SK_KP_Gauntlets_FrostArms.SK_KP_Gauntlets_FrostArms",
+        "FrostSword": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/FrostSword/SK_KP_Gauntlets_FrostSword.SK_KP_Gauntlets_FrostSword",
+        "LMG201": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/LMG201/SK_KP_Gauntlets_LMG201.SK_KP_Gauntlets_LMG201",
+        "M16": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/M16/SK_KP_Gauntlets_M16.SK_KP_Gauntlets_M16",
+        "M1911": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/M1911/SK_KP_Gauntlets_M1911.SK_KP_Gauntlets_M1911",
+        "M1911_l": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/M1911_l/SK_KP_Gauntlets_M1911_l.SK_KP_Gauntlets_M1911_l",
+        "M1911_r": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/M1911_r/SK_KP_Gauntlets_M1911_r.SK_KP_Gauntlets_M1911_r",
+        "M4": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/M4/SK_KP_Gauntlets_M4.SK_KP_Gauntlets_M4",
+        "Pickaxe": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/Pickaxe/SK_KP_Gauntlets_Pickaxe.SK_KP_Gauntlets_Pickaxe",
+        "PKM": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/PKM/SK_KP_Gauntlets_PKM.SK_KP_Gauntlets_PKM",
+        "QBZ191": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/QBZ191/SK_KP_Gauntlets_QBZ191.SK_KP_Gauntlets_QBZ191",
+        "RuneSword": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/RuneSword/SK_KP_Gauntlets_RuneSword.SK_KP_Gauntlets_RuneSword",
+        "Super90": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/Super90/SK_KP_Gauntlets_Super90.SK_KP_Gauntlets_Super90",
+        "SVD": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/SVD/SK_KP_Gauntlets_SVD.SK_KP_Gauntlets_SVD",
+        "Traversal": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/Traversal/SK_KP_Gauntlets_Traversal.SK_KP_Gauntlets_Traversal"
+      }
+    },
+    "ue_knight_plate_cuirass": {
+      "slot": 7,
+      "part": "shirt",
+      "material": "",
+      "appearance_family": "KnightPlateSet20261201",
+      "first_person_mode": "native_sleeves",
+      "wear_mode": "gothic_plate_cuirass_and_vambraces",
+      "covers": [
+        0,
+        1,
+        3
+      ],
+      "world_covers": [
+        0,
+        1,
+        3,
+        8,
+        9
+      ],
+      "base_material_overrides": {
+        "Body": {
+          "0": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/Materials/M_PS_Ripstop.M_PS_Ripstop",
+          "1": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/Materials/M_PS_Ripstop.M_PS_Ripstop",
+          "3": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/Materials/M_PS_Jersey.M_PS_Jersey"
+        }
+      },
+      "bare_wrist_materials": {
+        "/Game/Characters/ModularOutfit20260924/ArmoredBoots20261004/SK_Jason_Base.SK_Jason_Base": {
+          "slot": 1,
+          "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Jason_Jason_ff362c9a20.MI_Wrist_Jason_Jason_ff362c9a20"
+        },
+        "/Game/Characters/ModularOutfit20260924/BarePalmV7/SVD/SK_SVD_BareArmsV7.SK_SVD_BareArmsV7": {
+          "slot": 1,
+          "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Jason_SVD_db865373cd.MI_Wrist_Jason_SVD_db865373cd"
+        },
+        "/Game/Characters/ModularOutfit20260924/JasonPlayer20261003/SK_Jason_Base.SK_Jason_Base": {
+          "slot": 1,
+          "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Jason_Jason_f239a9dbd1.MI_Wrist_Jason_Jason_f239a9dbd1"
+        },
+        "/Game/Characters/ModularOutfit20260924/NativeSkin/SK_Body_NativeBareSkin.SK_Body_NativeBareSkin": {
+          "slot": 1,
+          "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Jason_Body_0b23c88230.MI_Wrist_Jason_Body_0b23c88230"
+        },
+        "/Game/Characters/ModularOutfit20260924/Super90Source20261006/Super90/SK_Super90_BareArmsV7.SK_Super90_BareArmsV7": {
+          "slot": 1,
+          "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Jason_Super90_6d08540c7e.MI_Wrist_Jason_Super90_6d08540c7e"
+        },
+        "/Game/Weapons/M870/Arms20261016/SK_M870_BareArmsV7.SK_M870_BareArmsV7": {
+          "slot": 1,
+          "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Jason_Super90_a1f055f7c8.MI_Wrist_Jason_Super90_a1f055f7c8"
+        }
+      },
+      "rig_meshes": {
+        "Jason": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Wear/Jason/SK_KP_Cuirass_Jason_world.SK_KP_Cuirass_Jason_world",
+        "A762": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/A762/SK_KP_Sleeves_A762.SK_KP_Sleeves_A762",
+        "AKM": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/AKM/SK_KP_Sleeves_AKM.SK_KP_Sleeves_AKM",
+        "ASH12": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/ASH12/SK_KP_Sleeves_ASH12.SK_KP_Sleeves_ASH12",
+        "Axe": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/Axe/SK_KP_Sleeves_Axe.SK_KP_Sleeves_Axe",
+        "Body": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/Body/SK_KP_Sleeves_Body.SK_KP_Sleeves_Body",
+        "Bow": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/Bow/SK_KP_Sleeves_Bow.SK_KP_Sleeves_Bow",
+        "DW715": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/DW715/SK_KP_Sleeves_DW715.SK_KP_Sleeves_DW715",
+        "DW715_l": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/DW715_l/SK_KP_Sleeves_DW715_l.SK_KP_Sleeves_DW715_l",
+        "DW715_r": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/DW715_r/SK_KP_Sleeves_DW715_r.SK_KP_Sleeves_DW715_r",
+        "FrostArms": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/FrostArms/SK_KP_Sleeves_FrostArms.SK_KP_Sleeves_FrostArms",
+        "FrostSword": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/FrostSword/SK_KP_Sleeves_FrostSword.SK_KP_Sleeves_FrostSword",
+        "LMG201": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/LMG201/SK_KP_Sleeves_LMG201.SK_KP_Sleeves_LMG201",
+        "M16": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/M16/SK_KP_Sleeves_M16.SK_KP_Sleeves_M16",
+        "M1911": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/M1911/SK_KP_Sleeves_M1911.SK_KP_Sleeves_M1911",
+        "M1911_l": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/M1911_l/SK_KP_Sleeves_M1911_l.SK_KP_Sleeves_M1911_l",
+        "M1911_r": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/M1911_r/SK_KP_Sleeves_M1911_r.SK_KP_Sleeves_M1911_r",
+        "M4": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/M4/SK_KP_Sleeves_M4.SK_KP_Sleeves_M4",
+        "Pickaxe": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/Pickaxe/SK_KP_Sleeves_Pickaxe.SK_KP_Sleeves_Pickaxe",
+        "PKM": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/PKM/SK_KP_Sleeves_PKM.SK_KP_Sleeves_PKM",
+        "QBZ191": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/QBZ191/SK_KP_Sleeves_QBZ191.SK_KP_Sleeves_QBZ191",
+        "RuneSword": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/RuneSword/SK_KP_Sleeves_RuneSword.SK_KP_Sleeves_RuneSword",
+        "Super90": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/Super90/SK_KP_Sleeves_Super90.SK_KP_Sleeves_Super90",
+        "SVD": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/SVD/SK_KP_Sleeves_SVD.SK_KP_Sleeves_SVD",
+        "Traversal": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/Traversal/SK_KP_Sleeves_Traversal.SK_KP_Sleeves_Traversal"
+      },
+      "owner_body_meshes": {
+        "Jason": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Wear/Jason/SK_KP_Cuirass_Jason_owner.SK_KP_Cuirass_Jason_owner"
       }
     }
   },
@@ -5586,6 +5997,12 @@
             },
             "ue_modern_tactical_boots": {
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/FieldTrousersR2/Wear/Kaitlin/SK_TS01_FieldTrousers_tactical_Kaitlin.SK_TS01_FieldTrousers_tactical_Kaitlin"
+            },
+            "ue_knight_plate_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/FieldTrousersR2/Wear/Kaitlin/SK_TS01_FieldTrousers_high_Kaitlin.SK_TS01_FieldTrousers_high_Kaitlin"
+            },
+            "ue_arcane_templar_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/FieldTrousersR2/Wear/Kaitlin/SK_TS01_FieldTrousers_high_Kaitlin.SK_TS01_FieldTrousers_high_Kaitlin"
             }
           }
         },
@@ -6808,6 +7225,12 @@
             },
             "ue_blue_mage_boots": {
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_BlueMagePants_HighBootsFit_c17dd520.SK_Kaitlin_BlueMagePants_HighBootsFit_c17dd520"
+            },
+            "ue_knight_plate_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_BlueMagePants_HighBootsFit_c17dd520.SK_Kaitlin_BlueMagePants_HighBootsFit_c17dd520"
+            },
+            "ue_arcane_templar_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_BlueMagePants_HighBootsFit_c17dd520.SK_Kaitlin_BlueMagePants_HighBootsFit_c17dd520"
             }
           }
         },
@@ -7037,6 +7460,12 @@
             },
             "ue_blue_mage_boots": {
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/ST6LowerDetail20261024/Kaitlin/SK_Kaitlin_ST6Trousers_HighBootsFit_244c033b.SK_Kaitlin_ST6Trousers_HighBootsFit_244c033b"
+            },
+            "ue_knight_plate_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/ST6LowerDetail20261024/Kaitlin/SK_Kaitlin_ST6Trousers_HighBootsFit_244c033b.SK_Kaitlin_ST6Trousers_HighBootsFit_244c033b"
+            },
+            "ue_arcane_templar_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/ST6LowerDetail20261024/Kaitlin/SK_Kaitlin_ST6Trousers_HighBootsFit_244c033b.SK_Kaitlin_ST6Trousers_HighBootsFit_244c033b"
             }
           }
         },
@@ -7070,6 +7499,12 @@
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_CapriTailored_HighBootsFit_6050edec.SK_Kaitlin_CapriTailored_HighBootsFit_6050edec"
             },
             "ue_blue_mage_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_CapriTailored_HighBootsFit_6050edec.SK_Kaitlin_CapriTailored_HighBootsFit_6050edec"
+            },
+            "ue_knight_plate_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_CapriTailored_HighBootsFit_6050edec.SK_Kaitlin_CapriTailored_HighBootsFit_6050edec"
+            },
+            "ue_arcane_templar_boots": {
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_CapriTailored_HighBootsFit_6050edec.SK_Kaitlin_CapriTailored_HighBootsFit_6050edec"
             }
           }
@@ -7107,6 +7542,12 @@
             },
             "ue_modern_tactical_boots": {
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_ShortBootsFit_ue_leather_pants_5d1359fe.SK_Kaitlin_ShortBootsFit_ue_leather_pants_5d1359fe"
+            },
+            "ue_knight_plate_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_HighBootsFit_ue_leather_pants_ba8a1022.SK_Kaitlin_HighBootsFit_ue_leather_pants_ba8a1022"
+            },
+            "ue_arcane_templar_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_HighBootsFit_ue_leather_pants_ba8a1022.SK_Kaitlin_HighBootsFit_ue_leather_pants_ba8a1022"
             }
           }
         },
@@ -7176,6 +7617,12 @@
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_ChainmailPants_ArmoredBootsFit_dfd23c4f.SK_Kaitlin_ChainmailPants_ArmoredBootsFit_dfd23c4f"
             },
             "ue_modern_tactical_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_ChainmailPants_ArmoredBootsFit_dfd23c4f.SK_Kaitlin_ChainmailPants_ArmoredBootsFit_dfd23c4f"
+            },
+            "ue_knight_plate_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_ChainmailPants_ArmoredBootsFit_dfd23c4f.SK_Kaitlin_ChainmailPants_ArmoredBootsFit_dfd23c4f"
+            },
+            "ue_arcane_templar_boots": {
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_ChainmailPants_ArmoredBootsFit_dfd23c4f.SK_Kaitlin_ChainmailPants_ArmoredBootsFit_dfd23c4f"
             }
           }
@@ -8881,6 +9328,12 @@
             },
             "ue_modern_tactical_boots": {
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_Jeans_ArmoredBootsFit_c09730b6.SK_Kaitlin_Jeans_ArmoredBootsFit_c09730b6"
+            },
+            "ue_knight_plate_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_Jeans_ArmoredBootsFit_c09730b6.SK_Kaitlin_Jeans_ArmoredBootsFit_c09730b6"
+            },
+            "ue_arcane_templar_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_Jeans_ArmoredBootsFit_c09730b6.SK_Kaitlin_Jeans_ArmoredBootsFit_c09730b6"
             }
           }
         },
@@ -8910,6 +9363,12 @@
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_Cargo_ArmoredBootsFit_5c21ff84.SK_Kaitlin_Cargo_ArmoredBootsFit_5c21ff84"
             },
             "ue_blue_mage_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_Cargo_ArmoredBootsFit_5c21ff84.SK_Kaitlin_Cargo_ArmoredBootsFit_5c21ff84"
+            },
+            "ue_knight_plate_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_Cargo_ArmoredBootsFit_5c21ff84.SK_Kaitlin_Cargo_ArmoredBootsFit_5c21ff84"
+            },
+            "ue_arcane_templar_boots": {
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_Cargo_ArmoredBootsFit_5c21ff84.SK_Kaitlin_Cargo_ArmoredBootsFit_5c21ff84"
             }
           }
@@ -9463,6 +9922,353 @@
             "owner_body_meshes": {
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/ST6FemaleCollar20261108/SK_Kaitlin_SK_Owner_Jason_ue_st6_sleeves_70f830d3_NeckFit.SK_Kaitlin_SK_Owner_Jason_ue_st6_sleeves_70f830d3_NeckFit"
             }
+          }
+        },
+        "ue_arcane_templar_boots": {
+          "slot": 13,
+          "part": "boots",
+          "material": "",
+          "appearance_family": "ArcaneTemplarSet20261202",
+          "rig_meshes": {
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Boots/Wear/Kaitlin/SK_AT_Boots_Kaitlin.SK_AT_Boots_Kaitlin"
+          },
+          "rig_world_covers": {
+            "Kaitlin": [
+              4,
+              11,
+              13,
+              15,
+              16
+            ]
+          }
+        },
+        "ue_arcane_templar_legs": {
+          "slot": 15,
+          "part": "pants",
+          "material": "",
+          "appearance_family": "ArcaneTemplarSet20261202",
+          "rig_meshes": {
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Kaitlin/SK_AT_Legs_Kaitlin.SK_AT_Legs_Kaitlin"
+          },
+          "rig_world_covers": {
+            "Kaitlin": [
+              8,
+              10,
+              12,
+              14,
+              16
+            ]
+          },
+          "shoe_fit_meshes": {
+            "ue_arcane_templar_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Kaitlin/SK_AT_Legs_boot_Kaitlin.SK_AT_Legs_boot_Kaitlin"
+            },
+            "ue_knight_plate_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Kaitlin/SK_AT_Legs_boot_Kaitlin.SK_AT_Legs_boot_Kaitlin"
+            },
+            "ue_armored_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Kaitlin/SK_AT_Legs_boot_Kaitlin.SK_AT_Legs_boot_Kaitlin"
+            },
+            "ue_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Kaitlin/SK_AT_Legs_short_Kaitlin.SK_AT_Legs_short_Kaitlin"
+            },
+            "ue_st6_tactical_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Kaitlin/SK_AT_Legs_short_Kaitlin.SK_AT_Legs_short_Kaitlin"
+            },
+            "ue_leather_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Kaitlin/SK_AT_Legs_high_Kaitlin.SK_AT_Legs_high_Kaitlin"
+            },
+            "ue_blue_mage_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Kaitlin/SK_AT_Legs_high_Kaitlin.SK_AT_Legs_high_Kaitlin"
+            },
+            "ue_modern_tactical_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Kaitlin/SK_AT_Legs_tactical_Kaitlin.SK_AT_Legs_tactical_Kaitlin"
+            }
+          }
+        },
+        "ue_arcane_templar_gauntlets": {
+          "slot": 3,
+          "part": "gloves",
+          "material": "",
+          "appearance_family": "ArcaneTemplarSet20261202",
+          "covers": [
+            2
+          ],
+          "rig_meshes": {
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/Kaitlin/SK_AT_Gauntlets_Kaitlin.SK_AT_Gauntlets_Kaitlin",
+            "A762": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/A762/SK_AT_Gauntlets_A762.SK_AT_Gauntlets_A762",
+            "AKM": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/AKM/SK_AT_Gauntlets_AKM.SK_AT_Gauntlets_AKM",
+            "ASH12": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/ASH12/SK_AT_Gauntlets_ASH12.SK_AT_Gauntlets_ASH12",
+            "Axe": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/Axe/SK_AT_Gauntlets_Axe.SK_AT_Gauntlets_Axe",
+            "Body": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/Body/SK_AT_Gauntlets_Body.SK_AT_Gauntlets_Body",
+            "Bow": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/Bow/SK_AT_Gauntlets_Bow.SK_AT_Gauntlets_Bow",
+            "DW715": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/DW715/SK_AT_Gauntlets_DW715.SK_AT_Gauntlets_DW715",
+            "DW715_l": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/DW715_l/SK_AT_Gauntlets_DW715_l.SK_AT_Gauntlets_DW715_l",
+            "DW715_r": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/DW715_r/SK_AT_Gauntlets_DW715_r.SK_AT_Gauntlets_DW715_r",
+            "FrostArms": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/FrostArms/SK_AT_Gauntlets_FrostArms.SK_AT_Gauntlets_FrostArms",
+            "FrostSword": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/FrostSword/SK_AT_Gauntlets_FrostSword.SK_AT_Gauntlets_FrostSword",
+            "LMG201": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/LMG201/SK_AT_Gauntlets_LMG201.SK_AT_Gauntlets_LMG201",
+            "M16": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/M16/SK_AT_Gauntlets_M16.SK_AT_Gauntlets_M16",
+            "M1911": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/M1911/SK_AT_Gauntlets_M1911.SK_AT_Gauntlets_M1911",
+            "M1911_l": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/M1911_l/SK_AT_Gauntlets_M1911_l.SK_AT_Gauntlets_M1911_l",
+            "M1911_r": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/M1911_r/SK_AT_Gauntlets_M1911_r.SK_AT_Gauntlets_M1911_r",
+            "M4": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/M4/SK_AT_Gauntlets_M4.SK_AT_Gauntlets_M4",
+            "Pickaxe": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/Pickaxe/SK_AT_Gauntlets_Pickaxe.SK_AT_Gauntlets_Pickaxe",
+            "PKM": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/PKM/SK_AT_Gauntlets_PKM.SK_AT_Gauntlets_PKM",
+            "QBZ191": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/QBZ191/SK_AT_Gauntlets_QBZ191.SK_AT_Gauntlets_QBZ191",
+            "RuneSword": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/RuneSword/SK_AT_Gauntlets_RuneSword.SK_AT_Gauntlets_RuneSword",
+            "Super90": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/Super90/SK_AT_Gauntlets_Super90.SK_AT_Gauntlets_Super90",
+            "SVD": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/SVD/SK_AT_Gauntlets_SVD.SK_AT_Gauntlets_SVD",
+            "Traversal": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Gauntlets/Wear/Traversal/SK_AT_Gauntlets_Traversal.SK_AT_Gauntlets_Traversal"
+          }
+        },
+        "ue_arcane_templar_cuirass": {
+          "slot": 7,
+          "part": "shirt",
+          "material": "",
+          "appearance_family": "ArcaneTemplarSet20261202",
+          "first_person_mode": "native_sleeves",
+          "wear_mode": "arcane_templar_plate_robe",
+          "cloth_simulation": "blue_mage_robe_v1",
+          "covers": [
+            0,
+            1,
+            3
+          ],
+          "world_covers": [
+            0,
+            1,
+            3,
+            8,
+            9
+          ],
+          "base_material_overrides": {
+            "Body": {
+              "0": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/Materials/M_PS_Ripstop.M_PS_Ripstop",
+              "1": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/Materials/M_PS_Ripstop.M_PS_Ripstop",
+              "3": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/Materials/M_PS_Jersey.M_PS_Jersey"
+            }
+          },
+          "bare_wrist_materials": {
+            "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/Body/SK_Kaitlin_Base.SK_Kaitlin_Base": {
+              "slot": 1,
+              "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Kaitlin_Kaitlin_2b73a92481.MI_Wrist_Kaitlin_Kaitlin_2b73a92481"
+            },
+            "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_SVD_d9b5ee5f40.SK_KaitlinView_SVD_d9b5ee5f40": {
+              "slot": 1,
+              "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Kaitlin_SVD_51c5d21ff8.MI_Wrist_Kaitlin_SVD_51c5d21ff8"
+            },
+            "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_Super90_1ccb27296f.SK_KaitlinView_Super90_1ccb27296f": {
+              "slot": 1,
+              "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Kaitlin_Super90_57232c39b0.MI_Wrist_Kaitlin_Super90_57232c39b0"
+            },
+            "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_Super90_3ca77250fe.SK_KaitlinView_Super90_3ca77250fe": {
+              "slot": 1,
+              "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Kaitlin_Super90_eb449332f9.MI_Wrist_Kaitlin_Super90_eb449332f9"
+            }
+          },
+          "rig_meshes": {
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Wear/Kaitlin/SK_AT_Cuirass_Kaitlin_world.SK_AT_Cuirass_Kaitlin_world",
+            "A762": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/A762/SK_AT_Sleeves_A762.SK_AT_Sleeves_A762",
+            "AKM": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/AKM/SK_AT_Sleeves_AKM.SK_AT_Sleeves_AKM",
+            "ASH12": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/ASH12/SK_AT_Sleeves_ASH12.SK_AT_Sleeves_ASH12",
+            "Axe": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/Axe/SK_AT_Sleeves_Axe.SK_AT_Sleeves_Axe",
+            "Body": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/Body/SK_AT_Sleeves_Body.SK_AT_Sleeves_Body",
+            "Bow": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/Bow/SK_AT_Sleeves_Bow.SK_AT_Sleeves_Bow",
+            "DW715": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/DW715/SK_AT_Sleeves_DW715.SK_AT_Sleeves_DW715",
+            "DW715_l": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/DW715_l/SK_AT_Sleeves_DW715_l.SK_AT_Sleeves_DW715_l",
+            "DW715_r": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/DW715_r/SK_AT_Sleeves_DW715_r.SK_AT_Sleeves_DW715_r",
+            "FrostArms": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/FrostArms/SK_AT_Sleeves_FrostArms.SK_AT_Sleeves_FrostArms",
+            "FrostSword": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/FrostSword/SK_AT_Sleeves_FrostSword.SK_AT_Sleeves_FrostSword",
+            "LMG201": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/LMG201/SK_AT_Sleeves_LMG201.SK_AT_Sleeves_LMG201",
+            "M16": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/M16/SK_AT_Sleeves_M16.SK_AT_Sleeves_M16",
+            "M1911": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/M1911/SK_AT_Sleeves_M1911.SK_AT_Sleeves_M1911",
+            "M1911_l": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/M1911_l/SK_AT_Sleeves_M1911_l.SK_AT_Sleeves_M1911_l",
+            "M1911_r": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/M1911_r/SK_AT_Sleeves_M1911_r.SK_AT_Sleeves_M1911_r",
+            "M4": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/M4/SK_AT_Sleeves_M4.SK_AT_Sleeves_M4",
+            "Pickaxe": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/Pickaxe/SK_AT_Sleeves_Pickaxe.SK_AT_Sleeves_Pickaxe",
+            "PKM": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/PKM/SK_AT_Sleeves_PKM.SK_AT_Sleeves_PKM",
+            "QBZ191": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/QBZ191/SK_AT_Sleeves_QBZ191.SK_AT_Sleeves_QBZ191",
+            "RuneSword": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/RuneSword/SK_AT_Sleeves_RuneSword.SK_AT_Sleeves_RuneSword",
+            "Super90": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/Super90/SK_AT_Sleeves_Super90.SK_AT_Sleeves_Super90",
+            "SVD": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/SVD/SK_AT_Sleeves_SVD.SK_AT_Sleeves_SVD",
+            "Traversal": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Sleeves/Traversal/SK_AT_Sleeves_Traversal.SK_AT_Sleeves_Traversal"
+          },
+          "owner_body_meshes": {
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Wear/Kaitlin/SK_AT_Cuirass_Kaitlin_owner.SK_AT_Cuirass_Kaitlin_owner"
+          }
+        },
+        "ue_knight_plate_boots": {
+          "slot": 13,
+          "part": "boots",
+          "material": "",
+          "appearance_family": "KnightPlateSet20261201",
+          "rig_meshes": {
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Boots/Wear/Kaitlin/SK_KP_Boots_Kaitlin.SK_KP_Boots_Kaitlin"
+          },
+          "rig_world_covers": {
+            "Kaitlin": [
+              4,
+              11,
+              13,
+              15,
+              16
+            ]
+          }
+        },
+        "ue_knight_plate_legs": {
+          "slot": 15,
+          "part": "pants",
+          "material": "",
+          "appearance_family": "KnightPlateSet20261201",
+          "rig_meshes": {
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Kaitlin/SK_KP_Legs_Kaitlin.SK_KP_Legs_Kaitlin"
+          },
+          "rig_world_covers": {
+            "Kaitlin": [
+              8,
+              10,
+              12,
+              14,
+              16
+            ]
+          },
+          "shoe_fit_meshes": {
+            "ue_knight_plate_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Kaitlin/SK_KP_Legs_boot_Kaitlin.SK_KP_Legs_boot_Kaitlin"
+            },
+            "ue_armored_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Kaitlin/SK_KP_Legs_boot_Kaitlin.SK_KP_Legs_boot_Kaitlin"
+            },
+            "ue_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Kaitlin/SK_KP_Legs_short_Kaitlin.SK_KP_Legs_short_Kaitlin"
+            },
+            "ue_st6_tactical_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Kaitlin/SK_KP_Legs_short_Kaitlin.SK_KP_Legs_short_Kaitlin"
+            },
+            "ue_leather_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Kaitlin/SK_KP_Legs_high_Kaitlin.SK_KP_Legs_high_Kaitlin"
+            },
+            "ue_blue_mage_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Kaitlin/SK_KP_Legs_high_Kaitlin.SK_KP_Legs_high_Kaitlin"
+            },
+            "ue_modern_tactical_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Kaitlin/SK_KP_Legs_tactical_Kaitlin.SK_KP_Legs_tactical_Kaitlin"
+            },
+            "ue_arcane_templar_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Kaitlin/SK_KP_Legs_boot_Kaitlin.SK_KP_Legs_boot_Kaitlin"
+            }
+          }
+        },
+        "ue_knight_plate_gauntlets": {
+          "slot": 3,
+          "part": "gloves",
+          "material": "",
+          "appearance_family": "KnightPlateSet20261201",
+          "covers": [
+            2
+          ],
+          "rig_meshes": {
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/Kaitlin/SK_KP_Gauntlets_Kaitlin.SK_KP_Gauntlets_Kaitlin",
+            "A762": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/A762/SK_KP_Gauntlets_A762.SK_KP_Gauntlets_A762",
+            "AKM": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/AKM/SK_KP_Gauntlets_AKM.SK_KP_Gauntlets_AKM",
+            "ASH12": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/ASH12/SK_KP_Gauntlets_ASH12.SK_KP_Gauntlets_ASH12",
+            "Axe": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/Axe/SK_KP_Gauntlets_Axe.SK_KP_Gauntlets_Axe",
+            "Body": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/Body/SK_KP_Gauntlets_Body.SK_KP_Gauntlets_Body",
+            "Bow": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/Bow/SK_KP_Gauntlets_Bow.SK_KP_Gauntlets_Bow",
+            "DW715": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/DW715/SK_KP_Gauntlets_DW715.SK_KP_Gauntlets_DW715",
+            "DW715_l": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/DW715_l/SK_KP_Gauntlets_DW715_l.SK_KP_Gauntlets_DW715_l",
+            "DW715_r": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/DW715_r/SK_KP_Gauntlets_DW715_r.SK_KP_Gauntlets_DW715_r",
+            "FrostArms": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/FrostArms/SK_KP_Gauntlets_FrostArms.SK_KP_Gauntlets_FrostArms",
+            "FrostSword": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/FrostSword/SK_KP_Gauntlets_FrostSword.SK_KP_Gauntlets_FrostSword",
+            "LMG201": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/LMG201/SK_KP_Gauntlets_LMG201.SK_KP_Gauntlets_LMG201",
+            "M16": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/M16/SK_KP_Gauntlets_M16.SK_KP_Gauntlets_M16",
+            "M1911": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/M1911/SK_KP_Gauntlets_M1911.SK_KP_Gauntlets_M1911",
+            "M1911_l": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/M1911_l/SK_KP_Gauntlets_M1911_l.SK_KP_Gauntlets_M1911_l",
+            "M1911_r": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/M1911_r/SK_KP_Gauntlets_M1911_r.SK_KP_Gauntlets_M1911_r",
+            "M4": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/M4/SK_KP_Gauntlets_M4.SK_KP_Gauntlets_M4",
+            "Pickaxe": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/Pickaxe/SK_KP_Gauntlets_Pickaxe.SK_KP_Gauntlets_Pickaxe",
+            "PKM": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/PKM/SK_KP_Gauntlets_PKM.SK_KP_Gauntlets_PKM",
+            "QBZ191": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/QBZ191/SK_KP_Gauntlets_QBZ191.SK_KP_Gauntlets_QBZ191",
+            "RuneSword": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/RuneSword/SK_KP_Gauntlets_RuneSword.SK_KP_Gauntlets_RuneSword",
+            "Super90": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/Super90/SK_KP_Gauntlets_Super90.SK_KP_Gauntlets_Super90",
+            "SVD": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/SVD/SK_KP_Gauntlets_SVD.SK_KP_Gauntlets_SVD",
+            "Traversal": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Gauntlets/Wear/Traversal/SK_KP_Gauntlets_Traversal.SK_KP_Gauntlets_Traversal"
+          }
+        },
+        "ue_knight_plate_cuirass": {
+          "slot": 7,
+          "part": "shirt",
+          "material": "",
+          "appearance_family": "KnightPlateSet20261201",
+          "first_person_mode": "native_sleeves",
+          "wear_mode": "gothic_plate_cuirass_and_vambraces",
+          "covers": [
+            0,
+            1,
+            3
+          ],
+          "world_covers": [
+            0,
+            1,
+            3,
+            8,
+            9
+          ],
+          "base_material_overrides": {
+            "Body": {
+              "0": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/Materials/M_PS_Ripstop.M_PS_Ripstop",
+              "1": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/Materials/M_PS_Ripstop.M_PS_Ripstop",
+              "3": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/Materials/M_PS_Jersey.M_PS_Jersey"
+            }
+          },
+          "bare_wrist_materials": {
+            "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/Body/SK_Kaitlin_Base.SK_Kaitlin_Base": {
+              "slot": 1,
+              "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Kaitlin_Kaitlin_2b73a92481.MI_Wrist_Kaitlin_Kaitlin_2b73a92481"
+            },
+            "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_SVD_d9b5ee5f40.SK_KaitlinView_SVD_d9b5ee5f40": {
+              "slot": 1,
+              "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Kaitlin_SVD_51c5d21ff8.MI_Wrist_Kaitlin_SVD_51c5d21ff8"
+            },
+            "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_Super90_1ccb27296f.SK_KaitlinView_Super90_1ccb27296f": {
+              "slot": 1,
+              "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Kaitlin_Super90_57232c39b0.MI_Wrist_Kaitlin_Super90_57232c39b0"
+            },
+            "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_Super90_3ca77250fe.SK_KaitlinView_Super90_3ca77250fe": {
+              "slot": 1,
+              "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Kaitlin_Super90_eb449332f9.MI_Wrist_Kaitlin_Super90_eb449332f9"
+            }
+          },
+          "rig_meshes": {
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Wear/Kaitlin/SK_KP_Cuirass_Kaitlin_world.SK_KP_Cuirass_Kaitlin_world",
+            "A762": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/A762/SK_KP_Sleeves_A762.SK_KP_Sleeves_A762",
+            "AKM": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/AKM/SK_KP_Sleeves_AKM.SK_KP_Sleeves_AKM",
+            "ASH12": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/ASH12/SK_KP_Sleeves_ASH12.SK_KP_Sleeves_ASH12",
+            "Axe": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/Axe/SK_KP_Sleeves_Axe.SK_KP_Sleeves_Axe",
+            "Body": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/Body/SK_KP_Sleeves_Body.SK_KP_Sleeves_Body",
+            "Bow": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/Bow/SK_KP_Sleeves_Bow.SK_KP_Sleeves_Bow",
+            "DW715": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/DW715/SK_KP_Sleeves_DW715.SK_KP_Sleeves_DW715",
+            "DW715_l": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/DW715_l/SK_KP_Sleeves_DW715_l.SK_KP_Sleeves_DW715_l",
+            "DW715_r": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/DW715_r/SK_KP_Sleeves_DW715_r.SK_KP_Sleeves_DW715_r",
+            "FrostArms": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/FrostArms/SK_KP_Sleeves_FrostArms.SK_KP_Sleeves_FrostArms",
+            "FrostSword": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/FrostSword/SK_KP_Sleeves_FrostSword.SK_KP_Sleeves_FrostSword",
+            "LMG201": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/LMG201/SK_KP_Sleeves_LMG201.SK_KP_Sleeves_LMG201",
+            "M16": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/M16/SK_KP_Sleeves_M16.SK_KP_Sleeves_M16",
+            "M1911": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/M1911/SK_KP_Sleeves_M1911.SK_KP_Sleeves_M1911",
+            "M1911_l": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/M1911_l/SK_KP_Sleeves_M1911_l.SK_KP_Sleeves_M1911_l",
+            "M1911_r": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/M1911_r/SK_KP_Sleeves_M1911_r.SK_KP_Sleeves_M1911_r",
+            "M4": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/M4/SK_KP_Sleeves_M4.SK_KP_Sleeves_M4",
+            "Pickaxe": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/Pickaxe/SK_KP_Sleeves_Pickaxe.SK_KP_Sleeves_Pickaxe",
+            "PKM": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/PKM/SK_KP_Sleeves_PKM.SK_KP_Sleeves_PKM",
+            "QBZ191": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/QBZ191/SK_KP_Sleeves_QBZ191.SK_KP_Sleeves_QBZ191",
+            "RuneSword": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/RuneSword/SK_KP_Sleeves_RuneSword.SK_KP_Sleeves_RuneSword",
+            "Super90": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/Super90/SK_KP_Sleeves_Super90.SK_KP_Sleeves_Super90",
+            "SVD": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/SVD/SK_KP_Sleeves_SVD.SK_KP_Sleeves_SVD",
+            "Traversal": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Sleeves/Traversal/SK_KP_Sleeves_Traversal.SK_KP_Sleeves_Traversal"
+          },
+          "owner_body_meshes": {
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Wear/Kaitlin/SK_KP_Cuirass_Kaitlin_owner.SK_KP_Cuirass_Kaitlin_owner"
           }
         }
       },

@@ -1,4 +1,5 @@
 #include "AncientBreakingSealComponent.h"
+#include "CombatStatusFormula.h"
 #include "../Weapons/AncientSealSeat.h"
 #include "../UI/ColdSteelItemReadCache.h"
 #include "../UI/ColdSteelInventoryTypes.h"
@@ -57,6 +58,7 @@ float UAncientBreakingSealComponent::Remaining() const{return float(FMath::Max(0
 UAncientBreakingSealComponent* UAncientBreakingSealComponent::Apply(AActor* Target,AActor* Source,const FVector& Point,float Seconds)
 {
     if(!IsValid(Target)||!Target->HasAuthority()||Seconds<=0.f)return nullptr;
+    Seconds=FMath::Max(.1f,Seconds*UCombatStatusFormula::DebuffDurationMultiplier(Target));
     auto* Seal=Target->FindComponentByClass<UAncientBreakingSealComponent>();
     if(!Seal){Seal=NewObject<UAncientBreakingSealComponent>(Target);Target->AddInstanceComponent(Seal);Seal->RegisterComponent();}
     Seal->SourceActor=Source;Seal->LocalPoint=Target->GetActorTransform().InverseTransformPosition(Point);

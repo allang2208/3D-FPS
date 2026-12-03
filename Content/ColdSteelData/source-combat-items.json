@@ -1,4 +1,218 @@
 {
+  "ue_knight_plate_helmet": {
+    "name": "骑士护面盔",
+    "defense": {
+      "base": 32,
+      "perEnhance": 2.8,
+      "enhanceCurve": 0.4
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.08,
+      "critRes": 10,
+      "castSpeedPercent": -0.06
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "knight_plate",
+    "setBonusDesc": "骑士重板甲五件套：集齐五件额外获得暴击抵抗 +25%、负面状态持续时间 -25%。"
+  },
+  "ue_knight_plate_cuirass": {
+    "name": "骑士板甲胸铠",
+    "defense": {
+      "base": 50,
+      "perEnhance": 4.4,
+      "enhanceCurve": 0.62
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.15,
+      "con": 6,
+      "critRes": 15,
+      "moveSpeedPercent": -0.06,
+      "meleeAttackSpeed": -0.05
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "knight_plate",
+    "setBonusDesc": "骑士重板甲五件套：集齐五件额外获得暴击抵抗 +25%、负面状态持续时间 -25%。"
+  },
+  "ue_knight_plate_gauntlets": {
+    "name": "骑士板甲护手",
+    "defense": {
+      "base": 15,
+      "perEnhance": 1.4,
+      "enhanceCurve": 0.18
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "meleeDamagePercent": 0.12,
+      "str": 4,
+      "reloadSpeed": -0.1,
+      "bowDrawSpeed": -0.1,
+      "castSpeedPercent": -0.06
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "knight_plate",
+    "setBonusDesc": "骑士重板甲五件套：集齐五件额外获得暴击抵抗 +25%、负面状态持续时间 -25%。"
+  },
+  "ue_knight_plate_legs": {
+    "name": "骑士腿甲衬裤",
+    "defense": {
+      "base": 30,
+      "perEnhance": 2.6,
+      "enhanceCurve": 0.36
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.07,
+      "stunResist": 35,
+      "moveSpeedPercent": -0.05
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "knight_plate",
+    "setBonusDesc": "骑士重板甲五件套：集齐五件额外获得暴击抵抗 +25%、负面状态持续时间 -25%。"
+  },
+  "ue_knight_plate_boots": {
+    "name": "骑士胫甲战靴",
+    "defense": {
+      "base": 18,
+      "perEnhance": 1.6,
+      "enhanceCurve": 0.24
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "stunResist": 35,
+      "meleeStaminaCost": -0.06,
+      "moveSpeedPercent": -0.05
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "knight_plate",
+    "setBonusDesc": "骑士重板甲五件套：集齐五件额外获得暴击抵抗 +25%、负面状态持续时间 -25%。"
+  },
+  "ue_arcane_templar_helmet": {
+    "name": "苍穹冠盔",
+    "defense": {
+      "base": 26,
+      "perEnhance": 2.2,
+      "enhanceCurve": 0.32,
+      "magicBase": 3,
+      "magicPerEnhance": 0.95,
+      "magicEnhanceCurve": 0.02
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.06,
+      "critRes": 8,
+      "castSpeedPercent": 0.06
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "arcane_templar",
+    "setBonusDesc": "苍穹秘典重铠五件套：集齐五件额外获得暴击抵抗 +15%、所有动作体力消耗 -15%。"
+  },
+  "ue_arcane_templar_cuirass": {
+    "name": "苍穹秘典法袍胸铠",
+    "defense": {
+      "base": 40,
+      "perEnhance": 3.5,
+      "enhanceCurve": 0.5,
+      "magicBase": 7,
+      "magicPerEnhance": 2.85,
+      "magicEnhanceCurve": 0.06
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.12,
+      "con": 4,
+      "critRes": 12,
+      "magicCooldownPercent": -0.08,
+      "moveSpeedPercent": -0.04
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "arcane_templar",
+    "setBonusDesc": "苍穹秘典重铠五件套：集齐五件额外获得暴击抵抗 +15%、所有动作体力消耗 -15%。"
+  },
+  "ue_arcane_templar_gauntlets": {
+    "name": "苍穹秘银护手",
+    "defense": {
+      "base": 12,
+      "perEnhance": 1.1,
+      "enhanceCurve": 0.14,
+      "magicBase": 2,
+      "magicPerEnhance": 0.75,
+      "magicEnhanceCurve": 0.02
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "meleeDamagePercent": 0.08,
+      "castSpeedPercent": 0.06,
+      "magicCostPercent": -0.05,
+      "reloadSpeed": -0.06
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "arcane_templar",
+    "setBonusDesc": "苍穹秘典重铠五件套：集齐五件额外获得暴击抵抗 +15%、所有动作体力消耗 -15%。"
+  },
+  "ue_arcane_templar_legs": {
+    "name": "苍穹纵槽腿甲",
+    "defense": {
+      "base": 24,
+      "perEnhance": 2.1,
+      "enhanceCurve": 0.28,
+      "magicBase": 3,
+      "magicPerEnhance": 1.0,
+      "magicEnhanceCurve": 0.02
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.06,
+      "stunResist": 25,
+      "magicCostPercent": -0.05,
+      "moveSpeedPercent": -0.03
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "arcane_templar",
+    "setBonusDesc": "苍穹秘典重铠五件套：集齐五件额外获得暴击抵抗 +15%、所有动作体力消耗 -15%。"
+  },
+  "ue_arcane_templar_boots": {
+    "name": "苍穹尖头战靴",
+    "defense": {
+      "base": 14,
+      "perEnhance": 1.3,
+      "enhanceCurve": 0.2,
+      "magicBase": 3,
+      "magicPerEnhance": 1.15,
+      "magicEnhanceCurve": 0.03
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "stunResist": 25,
+      "meleeStaminaCost": -0.05,
+      "castSpeedPercent": 0.04,
+      "moveSpeedPercent": -0.03
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "arcane_templar",
+    "setBonusDesc": "苍穹秘典重铠五件套：集齐五件额外获得暴击抵抗 +15%、所有动作体力消耗 -15%。"
+  },
   "ue_work_jacket": {
     "armorSet": "workwear",
     "setName": "户外工作套装",

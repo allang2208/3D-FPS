@@ -490,9 +490,10 @@ void UFPSPlayerBodyComponent::UpdateAppearanceVisibility()
     if(HeadEquipment)Parts.Add(HeadEquipment);
     for(auto* Part:Parts)
     {
+        const bool bHiddenByHelmet=(bHeadEquipmentHidesHead&&Part==HeadMesh)||(bHeadEquipmentCoversHair&&Part->ComponentHasTag(TEXT("HeadScalpHair")));
+        const bool PartVisible=Visible&&!bHiddenByHelmet;
         FPSBodyEquipment::ApplyOwnerVisibilityFlags(Part,false,HideHead);
-        FPSBodyEquipment::ApplyShadowFlags(Part,ShouldWorldBodyCastShadow()&&!bInitialAppearancePending);
-        const bool PartVisible=Visible&&!(bHeadEquipmentCoversHair&&Part->ComponentHasTag(TEXT("HeadScalpHair")));
+        FPSBodyEquipment::ApplyShadowFlags(Part,!bHiddenByHelmet&&ShouldWorldBodyCastShadow()&&!bInitialAppearancePending);
         if(Part->IsVisible()!=PartVisible)Part->SetVisibility(PartVisible);
         if(Part->bHiddenInGame==PartVisible)Part->SetHiddenInGame(!PartVisible);
         if(auto* Dynamic=Cast<UFPSHeadEquipmentMeshComponent>(Part))
@@ -501,7 +502,7 @@ void UFPSPlayerBodyComponent::UpdateAppearanceVisibility()
     for(auto Groom:HeadGrooms)
     {
         if(!Groom)continue;
-        const bool bCoveredByHelmet=bHeadEquipmentCoversHair&&(Groom->ComponentHasTag(TEXT("HeadScalpHair"))||Groom->ComponentHasTag(TEXT("HeadBeard")));
+        const bool bCoveredByHelmet=bHeadEquipmentHidesHead||(bHeadEquipmentCoversHair&&(Groom->ComponentHasTag(TEXT("HeadScalpHair"))||Groom->ComponentHasTag(TEXT("HeadBeard"))));
         const bool bGroomVisible=Visible&&!bSuppressLocalFirstPersonGrooms&&!bCoveredByHelmet;
         FPSBodyEquipment::ApplyOwnerVisibilityFlags(Groom,false,HideHead);
         FPSBodyEquipment::ApplyShadowFlags(Groom,!bSuppressLocalFirstPersonGrooms&&ShouldWorldBodyCastShadow()&&!bInitialAppearancePending);

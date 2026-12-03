@@ -53,6 +53,10 @@ const FSetBonusDef* SetBonusList(const FString& Set,int32& OutCount)
                                         {TEXT("crit"),TEXT("暴击率"),10.,true,false},
                                         {TEXT("critDamage"),TEXT("暴击伤害"),25.,true,false}};
     static const FSetBonusDef Steel[]={{TEXT("def"),TEXT("防御力"),15.,true,false}};
+    static const FSetBonusDef KnightPlate[]={{TEXT("critRes"),TEXT("暴击抵抗"),25.,true,false},
+                                             {TEXT("debuffDuration"),TEXT("负面状态持续时间"),25.,true,true}};
+    static const FSetBonusDef ArcaneTemplar[]={{TEXT("critRes"),TEXT("暴击抵抗"),15.,true,false},
+                                               {TEXT("actionStaminaCost"),TEXT("所有动作体力消耗"),15.,true,true}};
     static const FSetBonusDef BlueMage[]={{TEXT("castRange"),TEXT("施法距离"),50.,true,false},
                                           {TEXT("magicAttack"),TEXT("魔法攻击力"),10.,true,false}};
     static const FSetBonusDef St6[]={{TEXT("reloadSpeed"),TEXT("换弹速度"),15.,true,false},
@@ -67,6 +71,8 @@ const FSetBonusDef* SetBonusList(const FString& Set,int32& OutCount)
                                           {TEXT("survivalConsumption"),TEXT("饥饿／口渴下降速度"),25.,true,true}};
     if(Set==TEXT("ranger_field")){OutCount=UE_ARRAY_COUNT(Ranger);return Ranger;}
     if(Set==TEXT("steel_chainmail")){OutCount=UE_ARRAY_COUNT(Steel);return Steel;}
+    if(Set==TEXT("knight_plate")){OutCount=UE_ARRAY_COUNT(KnightPlate);return KnightPlate;}
+    if(Set==TEXT("arcane_templar")){OutCount=UE_ARRAY_COUNT(ArcaneTemplar);return ArcaneTemplar;}
     if(Set==TEXT("blue_mage")){OutCount=UE_ARRAY_COUNT(BlueMage);return BlueMage;}
     if(Set==TEXT("st6_tactical")){OutCount=UE_ARRAY_COUNT(St6);return St6;}
     if(Set==TEXT("modern_tactical")){OutCount=UE_ARRAY_COUNT(Modern);return Modern;}
@@ -78,6 +84,8 @@ FString SetDisplayName(const FString& Set)
 {
     if(Set==TEXT("ranger_field"))return TEXT("野行套装");
     if(Set==TEXT("steel_chainmail"))return TEXT("锁子甲套装");
+    if(Set==TEXT("knight_plate"))return TEXT("骑士重板甲套装");
+    if(Set==TEXT("arcane_templar"))return TEXT("苍穹秘典重铠套装");
     if(Set==TEXT("blue_mage"))return TEXT("法师套装");
     if(Set==TEXT("st6_tactical"))return TEXT("ST6 战术套装");
     if(Set==TEXT("modern_tactical"))return TEXT("现代战术套装");

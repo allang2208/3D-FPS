@@ -29,6 +29,8 @@ public:
     UFUNCTION(BlueprintCallable) static UCombatStatusFormula* GetOrAdd(AActor* Target);
     /** Resolve an attack actor back to its owning combatant (projectiles/hazards included). */
     static const UCombatStatusFormula* ForDamageSource(const AActor* Source);
+    /** Authoritative player debuff duration multiplier (e.g. 0.75 for Knight Plate -25% debuff duration). */
+    static float DebuffDurationMultiplier(const AActor* Target);
     /** 虚弱：每层输出-10%，上限5层；叠加刷新8秒，到期整组清除。 */
     UFUNCTION(BlueprintCallable) void AddWeakness(int32 Stacks=1);
     int32 WeaknessCount() const;
@@ -252,6 +254,7 @@ private:
     friend class UFPSStatusReplicationComponent;
     TArray<TWeakObjectPtr<UZhenmoRuneComponent>> ZhenmoSources;
     void InterruptOwnerActions(float Seconds);
+    float ScaleDebuffSeconds(float Seconds) const { return Seconds > 0.f ? Seconds * DebuffDurationMultiplier(GetOwner()) : Seconds; }
     bool bImmune=false;
     void ClearWeakness();
     int32 WeaknessStacks=0;
@@ -271,7 +274,7 @@ private:
     float CorrosionTime=0,CorrosionDuration=5,CorrosionReduction=.05f;
     float ShredTime=0,Shred=0,WardTime=0,Ward=1;
     int32 VulnerabilityStacks=0,BleedStacks=0;
-    float VulnerabilityTime=0,BleedTime=0,BleedTick=0,BurnTick=0,BurnInterval=.5f;
+    float VulnerabilityTime=0,VulnerabilityDuration=5.f,BleedTime=0,BleedDuration=10.f,BleedTick=0,BurnTick=0,BurnInterval=.5f;
     float RuneVulnerability=0,RuneVulnerabilityTime=0;
     float TigerRoarBonus=0.f;
     double TigerRoarEndsAt=0.;

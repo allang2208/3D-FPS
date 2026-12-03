@@ -1173,7 +1173,7 @@ float UMeleeGuardComponent::ResolveGuardDamage(float IncomingDamage,const UDamag
         if(!Stun){Stun=NewObject<UPlayerGuardBreakComponent>(Pawn);Pawn->AddInstanceComponent(Stun);Stun->RegisterComponent();}
         // P1-5 fix: UPlayerGuardBreakComponent::Apply owns PresentGuardBreak (once for local owner,
         // and skipped cleanly under control immunity). Do not invoke PresentGuardBreak a second time here.
-        Stun->Apply(RuneSwordGuardTuning::BreakStunSeconds);
+        Stun->Apply(RuneSwordGuardTuning::BreakStunSeconds*UCombatStatusFormula::DebuffDurationMultiplier(Pawn));
     }
     if(!Pawn->IsLocallyControlled())ClientGuardResult(ActiveWeaponInstance,Broken?2:0,Spent,Now,ServerGuardIntentSerial);
     SyncRuneSwordMirrors();

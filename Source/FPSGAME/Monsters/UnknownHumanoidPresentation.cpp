@@ -124,10 +124,18 @@ namespace UnknownAppearance
             Add(String(Headwear,TEXT("static_mesh")));
             Add(String(Headwear,TEXT("skeletal_mesh")));
             bool CoversHair = false;
-            if (Headwear) Headwear->TryGetBoolField(TEXT("covers_scalp_hair"),CoversHair);
-            AddGrooms(Head);
-            ScalpStart=Grooms.Num();
-            if (!CoversHair) AddGrooms(Object(Object(Head,TEXT("hair_styles")),String(Head,TEXT("default_hair"))));
+            bool HidesHead = false;
+            if (Headwear)
+            {
+                Headwear->TryGetBoolField(TEXT("covers_scalp_hair"),CoversHair);
+                Headwear->TryGetBoolField(TEXT("hide_head_mesh"),HidesHead);
+            }
+            if (!HidesHead)
+            {
+                AddGrooms(Head);
+                ScalpStart=Grooms.Num();
+                if (!CoversHair) AddGrooms(Object(Object(Head,TEXT("hair_styles")),String(Head,TEXT("default_hair"))));
+            }
             Weapon = ColdSteelInventory::Text(Item,TEXT("world_mesh"));
             Add(Weapon);
             if (Gear.Role==EUnknownRole::Bow)
@@ -362,7 +370,9 @@ namespace UnknownAppearance
     }
     void DressHead(AActor& Owner,USkeletalMeshComponent& Body,const FAppearance& Look,FName BodyType)
     {
-        if (auto* AssetMesh=Asset<USkeletalMesh>(String(Look.Head,TEXT("mesh"))))
+        bool bHideHead = false;
+        if (Look.Headwear) Look.Headwear->TryGetBoolField(TEXT("hide_head_mesh"),bHideHead);
+        if (!bHideHead) if (auto* AssetMesh=Asset<USkeletalMesh>(String(Look.Head,TEXT("mesh"))))
         {
             auto* Head = NewObject<USkeletalMeshComponent>(&Owner);
             Owner.AddInstanceComponent(Head);

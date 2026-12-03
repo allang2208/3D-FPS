@@ -117,6 +117,30 @@ void RefreshBeltTuning(FColdSteelProfile& State,const TMap<FString,FString>& Def
         if(Changed){Item.Data.Reset();FJsonSerializer::Serialize(Data.ToSharedRef(),TJsonWriterFactory<>::Create(&Item.Data));}
     }
 }
+// Heavy armor catalog icons & set labels belong to the active catalog definition
+// (including clearing legacy ue_equipment_icon_mesh so inventory/shared-chest items
+// use the calibrated catalog PNG instead of the untonemapped preview studio).
+void RefreshHeavyArmorPresentation(FColdSteelProfile& State,const TMap<FString,FString>& Definitions)
+{
+    for(auto& Item:State.Items)
+    {
+        if(!Item.Definition.StartsWith(TEXT("ue_knight_plate_"))
+            &&!Item.Definition.StartsWith(TEXT("ue_arcane_templar_")))continue;
+        const auto* Definition=Definitions.Find(Item.Definition);if(!Definition)continue;
+        TSharedPtr<FJsonObject> Catalog,Data;
+        if(!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(*Definition),Catalog)||!Catalog)continue;
+        if(!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Item.Data),Data)||!Data)continue;
+        bool Changed=false;
+        for(const TCHAR* Key:{TEXT("ue_icon"),TEXT("ue_equipment_icon_mesh"),TEXT("armorSet"),TEXT("setName"),TEXT("setBonusDesc")})
+        {
+            FString Expected,Previous;
+            Data->TryGetStringField(Key,Previous);
+            if(Catalog->TryGetStringField(Key,Expected)&&Expected!=Previous)
+            {Data->SetStringField(Key,Expected);Changed=true;}
+        }
+        if(Changed){Item.Data.Reset();FJsonSerializer::Serialize(Data.ToSharedRef(),TJsonWriterFactory<>::Create(&Item.Data));}
+    }
+}
 bool IsRetiredItem(const FString& Id)
 {
     static const TSet<FString> Retired = {TEXT("fps_akm"),TEXT("fps_hk416"),TEXT("fps_m16"),TEXT("fps_akm_classic"),TEXT("fps_qbz191"),TEXT("fps_p9"),TEXT("ue_pkm"),TEXT("ue_pkm_a"),TEXT("ammo_762x54r"),TEXT("quartz")};
@@ -304,6 +328,7 @@ UColdSteelStatusModel* UColdSteelStatusModel::CreateShadowModel(const FColdSteel
     auto Migrated=GuestProfile;bool CurrencyChanged=false;FString CurrencyReason;
     RefreshWeaponTuning(Migrated,Definitions);
     RefreshBeltTuning(Migrated,Definitions);
+    RefreshHeavyArmorPresentation(Migrated,Definitions);
     MigrateMultiUseConsumableStacks(Migrated,Definitions);
     NormalizeStaffState(Migrated);
     RemoveRetiredItems(Migrated);
@@ -329,6 +354,7 @@ void UColdSteelStatusModel::AdoptNetMirror(const FColdSteelProfile& External,boo
     }
     RefreshWeaponTuning(Migrated,Definitions);
     RefreshBeltTuning(Migrated,Definitions);
+    RefreshHeavyArmorPresentation(Migrated,Definitions);
     MigrateMultiUseConsumableStacks(Migrated,Definitions);
     NormalizeStaffState(Migrated);
     if(GetWorld()&&GetWorld()->GetNetMode()==NM_Client&&Migrated.FoodClockId==Current.FoodClockId)

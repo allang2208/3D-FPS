@@ -122,8 +122,9 @@ void UColdSteelPoisonComponent::AddStacks(AActor* Source,int32 Amount)
 {
     if(!GetOwner()->HasAuthority()||Amount<=0)return;
     if(const auto* Status=GetOwner()->FindComponentByClass<UCombatStatusFormula>();Status&&Status->IsImmune())return;
-    Stacks+=Amount;TicksLeft=5;Shooter=Source;
-    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("poison"),5.f,Stacks);
+    DecayTicks=FMath::Max(1,FMath::RoundToInt(5.f*UCombatStatusFormula::DebuffDurationMultiplier(GetOwner())));
+    Stacks+=Amount;TicksLeft=DecayTicks;Shooter=Source;
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("poison"),float(DecayTicks),Stacks);
     if(const auto* P=Cast<APawn>(Source))Instigator=P->GetController();
     if(!GetWorld()->GetTimerManager().IsTimerActive(Timer))GetWorld()->GetTimerManager().SetTimer(Timer,this,&ThisClass::Pulse,1.f,true);
 }
@@ -135,9 +136,9 @@ void UColdSteelPoisonComponent::Pulse()
     if(auto* Combat=GetOwner()->FindComponentByClass<UMonsterCombatComponent>())Combat->ApplyHitWithReactionScale(0.f,Deal);else Deal();
     if(--TicksLeft<=0)
     {
-        --Stacks;TicksLeft=5;
+        --Stacks;TicksLeft=DecayTicks;
         if(Stacks<=0){GetWorld()->GetTimerManager().ClearTimer(Timer);UStatusEffectsComponent::GetOrCreate(GetOwner())->Remove(TEXT("poison"));}
-        else UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("poison"),5.f,Stacks);
+        else UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("poison"),float(DecayTicks),Stacks);
     }
 }
 void UColdSteelPoisonComponent::EndPlay(const EEndPlayReason::Type R){if(GetWorld())GetWorld()->GetTimerManager().ClearTimer(Timer);Super::EndPlay(R);}

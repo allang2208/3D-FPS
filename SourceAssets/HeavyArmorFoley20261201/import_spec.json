@@ -1,0 +1,227 @@
+{
+  "attenuations": {
+    "armor_3d": {
+      "destination_path": "/Game/Audio/HeavyArmorFoley20261201",
+      "name": "ATT_ArmorFoley_3D",
+      "attenuate": true,
+      "spatialize": true,
+      "inner_radius": 140.0,
+      "falloff_distance": 2200.0
+    }
+  },
+  "concurrencies": {
+    "armor_limit": {
+      "destination_path": "/Game/Audio/HeavyArmorFoley20261201",
+      "name": "CON_ArmorFoley",
+      "max_count": 4,
+      "limit_to_owner": false,
+      "resolution_rule": "STOP_OLDEST"
+    }
+  },
+  "sounds": [
+    {
+      "wav_path": "SourceAssets/HeavyArmorFoley20261201/Masters/SW_ArmorFoley_Walk_01.wav",
+      "destination_path": "/Game/Audio/HeavyArmorFoley20261201",
+      "asset_name": "SW_ArmorFoley_Walk_01",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 85,
+      "loading_behavior": "FORCE_INLINE",
+      "concurrency": "armor_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/HeavyArmorFoley20261201/provenance.json"
+    },
+    {
+      "wav_path": "SourceAssets/HeavyArmorFoley20261201/Masters/SW_ArmorFoley_Walk_02.wav",
+      "destination_path": "/Game/Audio/HeavyArmorFoley20261201",
+      "asset_name": "SW_ArmorFoley_Walk_02",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 85,
+      "loading_behavior": "FORCE_INLINE",
+      "concurrency": "armor_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/HeavyArmorFoley20261201/provenance.json"
+    },
+    {
+      "wav_path": "SourceAssets/HeavyArmorFoley20261201/Masters/SW_ArmorFoley_Walk_03.wav",
+      "destination_path": "/Game/Audio/HeavyArmorFoley20261201",
+      "asset_name": "SW_ArmorFoley_Walk_03",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 85,
+      "loading_behavior": "FORCE_INLINE",
+      "concurrency": "armor_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/HeavyArmorFoley20261201/provenance.json"
+    },
+    {
+      "wav_path": "SourceAssets/HeavyArmorFoley20261201/Masters/SW_ArmorFoley_Walk_04.wav",
+      "destination_path": "/Game/Audio/HeavyArmorFoley20261201",
+      "asset_name": "SW_ArmorFoley_Walk_04",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 85,
+      "loading_behavior": "FORCE_INLINE",
+      "concurrency": "armor_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/HeavyArmorFoley20261201/provenance.json"
+    },
+    {
+      "wav_path": "SourceAssets/HeavyArmorFoley20261201/Masters/SW_ArmorFoley_Run_01.wav",
+      "destination_path": "/Game/Audio/HeavyArmorFoley20261201",
+      "asset_name": "SW_ArmorFoley_Run_01",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 85,
+      "loading_behavior": "FORCE_INLINE",
+      "concurrency": "armor_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/HeavyArmorFoley20261201/provenance.json"
+    },
+    {
+      "wav_path": "SourceAssets/HeavyArmorFoley20261201/Masters/SW_ArmorFoley_Run_02.wav",
+      "destination_path": "/Game/Audio/HeavyArmorFoley20261201",
+      "asset_name": "SW_ArmorFoley_Run_02",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 85,
+      "loading_behavior": "FORCE_INLINE",
+      "concurrency": "armor_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/HeavyArmorFoley20261201/provenance.json"
+    },
+    {
+      "wav_path": "SourceAssets/HeavyArmorFoley20261201/Masters/SW_ArmorFoley_Run_03.wav",
+      "destination_path": "/Game/Audio/HeavyArmorFoley20261201",
+      "asset_name": "SW_ArmorFoley_Run_03",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 85,
+      "loading_behavior": "FORCE_INLINE",
+      "concurrency": "armor_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/HeavyArmorFoley20261201/provenance.json"
+    },
+    {
+      "wav_path": "SourceAssets/HeavyArmorFoley20261201/Masters/SW_ArmorFoley_Run_04.wav",
+      "destination_path": "/Game/Audio/HeavyArmorFoley20261201",
+      "asset_name": "SW_ArmorFoley_Run_04",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 85,
+      "loading_behavior": "FORCE_INLINE",
+      "concurrency": "armor_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/HeavyArmorFoley20261201/provenance.json"
+    },
+    {
+      "wav_path": "SourceAssets/HeavyArmorFoley20261201/Masters/SW_ArmorFoley_Crouch_01.wav",
+      "destination_path": "/Game/Audio/HeavyArmorFoley20261201",
+      "asset_name": "SW_ArmorFoley_Crouch_01",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 85,
+      "loading_behavior": "FORCE_INLINE",
+      "concurrency": "armor_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/HeavyArmorFoley20261201/provenance.json"
+    },
+    {
+      "wav_path": "SourceAssets/HeavyArmorFoley20261201/Masters/SW_ArmorFoley_Crouch_02.wav",
+      "destination_path": "/Game/Audio/HeavyArmorFoley20261201",
+      "asset_name": "SW_ArmorFoley_Crouch_02",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 85,
+      "loading_behavior": "FORCE_INLINE",
+      "concurrency": "armor_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/HeavyArmorFoley20261201/provenance.json"
+    },
+    {
+      "wav_path": "SourceAssets/HeavyArmorFoley20261201/Masters/SW_ArmorFoley_Crouch_03.wav",
+      "destination_path": "/Game/Audio/HeavyArmorFoley20261201",
+      "asset_name": "SW_ArmorFoley_Crouch_03",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 85,
+      "loading_behavior": "FORCE_INLINE",
+      "concurrency": "armor_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/HeavyArmorFoley20261201/provenance.json"
+    },
+    {
+      "wav_path": "SourceAssets/HeavyArmorFoley20261201/Masters/SW_ArmorFoley_Land_01.wav",
+      "destination_path": "/Game/Audio/HeavyArmorFoley20261201",
+      "asset_name": "SW_ArmorFoley_Land_01",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 85,
+      "loading_behavior": "FORCE_INLINE",
+      "concurrency": "armor_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/HeavyArmorFoley20261201/provenance.json"
+    },
+    {
+      "wav_path": "SourceAssets/HeavyArmorFoley20261201/Masters/SW_ArmorFoley_Land_02.wav",
+      "destination_path": "/Game/Audio/HeavyArmorFoley20261201",
+      "asset_name": "SW_ArmorFoley_Land_02",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 85,
+      "loading_behavior": "FORCE_INLINE",
+      "concurrency": "armor_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/HeavyArmorFoley20261201/provenance.json"
+    },
+    {
+      "wav_path": "SourceAssets/HeavyArmorFoley20261201/Masters/SW_ArmorFoley_Land_03.wav",
+      "destination_path": "/Game/Audio/HeavyArmorFoley20261201",
+      "asset_name": "SW_ArmorFoley_Land_03",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 85,
+      "loading_behavior": "FORCE_INLINE",
+      "concurrency": "armor_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/HeavyArmorFoley20261201/provenance.json"
+    },
+    {
+      "wav_path": "SourceAssets/HeavyArmorFoley20261201/Masters/SW_ArmorFoley_Dodge_01.wav",
+      "destination_path": "/Game/Audio/HeavyArmorFoley20261201",
+      "asset_name": "SW_ArmorFoley_Dodge_01",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 85,
+      "loading_behavior": "FORCE_INLINE",
+      "concurrency": "armor_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/HeavyArmorFoley20261201/provenance.json"
+    },
+    {
+      "wav_path": "SourceAssets/HeavyArmorFoley20261201/Masters/SW_ArmorFoley_Dodge_02.wav",
+      "destination_path": "/Game/Audio/HeavyArmorFoley20261201",
+      "asset_name": "SW_ArmorFoley_Dodge_02",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 85,
+      "loading_behavior": "FORCE_INLINE",
+      "concurrency": "armor_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/HeavyArmorFoley20261201/provenance.json"
+    },
+    {
+      "wav_path": "SourceAssets/HeavyArmorFoley20261201/Masters/SW_ArmorFoley_Dodge_03.wav",
+      "destination_path": "/Game/Audio/HeavyArmorFoley20261201",
+      "asset_name": "SW_ArmorFoley_Dodge_03",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 85,
+      "loading_behavior": "FORCE_INLINE",
+      "concurrency": "armor_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/HeavyArmorFoley20261201/provenance.json"
+    }
+  ]
+}

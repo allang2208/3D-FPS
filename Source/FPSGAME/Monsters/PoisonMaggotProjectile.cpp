@@ -129,7 +129,8 @@ void UMaggotPoisonComponent::AddStack(AActor* Source)
  // Only hostile poison on player health gets the four-stack budget. Player
  // poison ammunition and any already-present stronger poison retain their values.
  const int32 Cap=H&&MonsterSource?4:20;
- if(Stacks==0)NextTick=1;Stacks=FMath::Max(Stacks,FMath::Min(Cap,Stacks+1));DecayLeft=5;DamageSource=Source;
+ DecayDuration=FMath::Max(.1f,5.f*UCombatStatusFormula::DebuffDurationMultiplier(GetOwner()));
+ if(Stacks==0)NextTick=1;Stacks=FMath::Max(Stacks,FMath::Min(Cap,Stacks+1));DecayLeft=DecayDuration;DamageSource=Source;
  const auto* Pawn=Cast<APawn>(Source);DamageInstigator=Pawn?Pawn->GetController():Source->GetInstigatorController();SetComponentTickEnabled(true);
  UStatusEffectsComponent::Notify(GetOwner());
 }
@@ -159,7 +160,7 @@ void UMaggotPoisonComponent::TickComponent(float Dt,ELevelTick Type,FActorCompon
    if(Combat)Combat->ApplyHitWithReactionScale(0.f,Deal);else Deal();
    ++TicksApplied;NextTick=1;
   }
-  if(DecayLeft<=UE_KINDA_SMALL_NUMBER){--Stacks;DecayLeft=5;}
+  if(DecayLeft<=UE_KINDA_SMALL_NUMBER){--Stacks;DecayLeft=DecayDuration;}
  }
  if(Dead())Stacks=0;if(Stacks==0)SetComponentTickEnabled(false);
  if(Stacks!=Before)UStatusEffectsComponent::Notify(GetOwner());

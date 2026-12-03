@@ -1,0 +1,311 @@
+{
+  "manifest_out": "master_manifest.json",
+  "items": [
+    {
+      "name": "SW_ArmorFoley_Walk_01",
+      "preset": "sfx_spatial",
+      "input": "Candidates/SW_ArmorFoley_Walk_01.wav",
+      "output": "Masters/SW_ArmorFoley_Walk_01.wav",
+      "dsp": {
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -50.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.5,
+        "fade_out_ms": 18.0,
+        "target_rms_dbfs": -16.8,
+        "peak_ceiling_dbfs": -1.5
+      }
+    },
+    {
+      "name": "SW_ArmorFoley_Walk_02",
+      "preset": "sfx_spatial",
+      "input": "Candidates/SW_ArmorFoley_Walk_02.wav",
+      "output": "Masters/SW_ArmorFoley_Walk_02.wav",
+      "dsp": {
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -50.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.5,
+        "fade_out_ms": 18.0,
+        "target_rms_dbfs": -16.8,
+        "peak_ceiling_dbfs": -1.5
+      }
+    },
+    {
+      "name": "SW_ArmorFoley_Walk_03",
+      "preset": "sfx_spatial",
+      "input": "Candidates/SW_ArmorFoley_Walk_03.wav",
+      "output": "Masters/SW_ArmorFoley_Walk_03.wav",
+      "dsp": {
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -50.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.5,
+        "fade_out_ms": 18.0,
+        "target_rms_dbfs": -16.8,
+        "peak_ceiling_dbfs": -1.5
+      }
+    },
+    {
+      "name": "SW_ArmorFoley_Walk_04",
+      "preset": "sfx_spatial",
+      "input": "Candidates/SW_ArmorFoley_Walk_04.wav",
+      "output": "Masters/SW_ArmorFoley_Walk_04.wav",
+      "dsp": {
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -50.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.5,
+        "fade_out_ms": 18.0,
+        "target_rms_dbfs": -16.8,
+        "peak_ceiling_dbfs": -1.5
+      }
+    },
+    {
+      "name": "SW_ArmorFoley_Run_01",
+      "preset": "sfx_spatial",
+      "input": "Candidates/SW_ArmorFoley_Run_01.wav",
+      "output": "Masters/SW_ArmorFoley_Run_01.wav",
+      "dsp": {
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -50.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.5,
+        "fade_out_ms": 18.0,
+        "target_rms_dbfs": -15.2,
+        "peak_ceiling_dbfs": -1.5
+      }
+    },
+    {
+      "name": "SW_ArmorFoley_Run_02",
+      "preset": "sfx_spatial",
+      "input": "Candidates/SW_ArmorFoley_Run_02.wav",
+      "output": "Masters/SW_ArmorFoley_Run_02.wav",
+      "dsp": {
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -50.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.5,
+        "fade_out_ms": 18.0,
+        "target_rms_dbfs": -15.2,
+        "peak_ceiling_dbfs": -1.5
+      }
+    },
+    {
+      "name": "SW_ArmorFoley_Run_03",
+      "preset": "sfx_spatial",
+      "input": "Candidates/SW_ArmorFoley_Run_03.wav",
+      "output": "Masters/SW_ArmorFoley_Run_03.wav",
+      "dsp": {
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -50.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.5,
+        "fade_out_ms": 18.0,
+        "target_rms_dbfs": -15.2,
+        "peak_ceiling_dbfs": -1.5
+      }
+    },
+    {
+      "name": "SW_ArmorFoley_Run_04",
+      "preset": "sfx_spatial",
+      "input": "Candidates/SW_ArmorFoley_Run_04.wav",
+      "output": "Masters/SW_ArmorFoley_Run_04.wav",
+      "dsp": {
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -50.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.5,
+        "fade_out_ms": 18.0,
+        "target_rms_dbfs": -15.2,
+        "peak_ceiling_dbfs": -1.5
+      }
+    },
+    {
+      "name": "SW_ArmorFoley_Crouch_01",
+      "preset": "sfx_spatial",
+      "input": "Candidates/SW_ArmorFoley_Crouch_01.wav",
+      "output": "Masters/SW_ArmorFoley_Crouch_01.wav",
+      "dsp": {
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -50.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.5,
+        "fade_out_ms": 18.0,
+        "target_rms_dbfs": -19.2,
+        "peak_ceiling_dbfs": -1.5
+      }
+    },
+    {
+      "name": "SW_ArmorFoley_Crouch_02",
+      "preset": "sfx_spatial",
+      "input": "Candidates/SW_ArmorFoley_Crouch_02.wav",
+      "output": "Masters/SW_ArmorFoley_Crouch_02.wav",
+      "dsp": {
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -50.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.5,
+        "fade_out_ms": 18.0,
+        "target_rms_dbfs": -19.2,
+        "peak_ceiling_dbfs": -1.5
+      }
+    },
+    {
+      "name": "SW_ArmorFoley_Crouch_03",
+      "preset": "sfx_spatial",
+      "input": "Candidates/SW_ArmorFoley_Crouch_03.wav",
+      "output": "Masters/SW_ArmorFoley_Crouch_03.wav",
+      "dsp": {
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -50.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.5,
+        "fade_out_ms": 18.0,
+        "target_rms_dbfs": -19.2,
+        "peak_ceiling_dbfs": -1.5
+      }
+    },
+    {
+      "name": "SW_ArmorFoley_Land_01",
+      "preset": "sfx_spatial",
+      "input": "Candidates/SW_ArmorFoley_Land_01.wav",
+      "output": "Masters/SW_ArmorFoley_Land_01.wav",
+      "dsp": {
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -50.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.5,
+        "fade_out_ms": 18.0,
+        "target_rms_dbfs": -14.5,
+        "peak_ceiling_dbfs": -1.5
+      }
+    },
+    {
+      "name": "SW_ArmorFoley_Land_02",
+      "preset": "sfx_spatial",
+      "input": "Candidates/SW_ArmorFoley_Land_02.wav",
+      "output": "Masters/SW_ArmorFoley_Land_02.wav",
+      "dsp": {
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -50.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.5,
+        "fade_out_ms": 18.0,
+        "target_rms_dbfs": -14.5,
+        "peak_ceiling_dbfs": -1.5
+      }
+    },
+    {
+      "name": "SW_ArmorFoley_Land_03",
+      "preset": "sfx_spatial",
+      "input": "Candidates/SW_ArmorFoley_Land_03.wav",
+      "output": "Masters/SW_ArmorFoley_Land_03.wav",
+      "dsp": {
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -50.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.5,
+        "fade_out_ms": 18.0,
+        "target_rms_dbfs": -14.5,
+        "peak_ceiling_dbfs": -1.5
+      }
+    },
+    {
+      "name": "SW_ArmorFoley_Dodge_01",
+      "preset": "sfx_spatial",
+      "input": "Candidates/SW_ArmorFoley_Dodge_01.wav",
+      "output": "Masters/SW_ArmorFoley_Dodge_01.wav",
+      "dsp": {
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -50.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.5,
+        "fade_out_ms": 18.0,
+        "target_rms_dbfs": -14.8,
+        "peak_ceiling_dbfs": -1.5
+      }
+    },
+    {
+      "name": "SW_ArmorFoley_Dodge_02",
+      "preset": "sfx_spatial",
+      "input": "Candidates/SW_ArmorFoley_Dodge_02.wav",
+      "output": "Masters/SW_ArmorFoley_Dodge_02.wav",
+      "dsp": {
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -50.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.5,
+        "fade_out_ms": 18.0,
+        "target_rms_dbfs": -14.8,
+        "peak_ceiling_dbfs": -1.5
+      }
+    },
+    {
+      "name": "SW_ArmorFoley_Dodge_03",
+      "preset": "sfx_spatial",
+      "input": "Candidates/SW_ArmorFoley_Dodge_03.wav",
+      "output": "Masters/SW_ArmorFoley_Dodge_03.wav",
+      "dsp": {
+        "highpass_hz": 45.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -50.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 20.0,
+        "fade_in_ms": 1.5,
+        "fade_out_ms": 18.0,
+        "target_rms_dbfs": -14.8,
+        "peak_ceiling_dbfs": -1.5
+      }
+    }
+  ]
+}

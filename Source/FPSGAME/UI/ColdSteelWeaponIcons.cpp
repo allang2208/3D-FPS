@@ -221,14 +221,14 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
         Capture->bCaptureEveryFrame=false;Capture->bCaptureOnMovement=false;Capture->ShowFlags.SetAtmosphere(false);Capture->ShowFlags.SetFog(false);Capture->ShowFlags.SetVolumetricFog(false);Capture->ShowFlags.SetMotionBlur(false);Capture->ShowFlags.SetBloom(false);
         Capture->PostProcessSettings.bOverride_AutoExposureMethod=true;Capture->PostProcessSettings.AutoExposureMethod=AEM_Manual;Studio->AddComponent(Capture,FTransform::Identity);
     }
-    // The M249's dark regional steel needs a brighter studio environment for
-    // readable small icons. Keep the actual weapon materials and restore the
-    // shared defaults for the next subject; live and catalog art use this path.
+    // Dark regional steel (M249, Knight Heavy Plate) needs a brighter studio cubemap
+    // for readable small icons. Keep actual materials and restore defaults for the next subject.
     const bool M249Icon=I.Definition==TEXT("ue_m249");
-    Studio->DirectionalLight->SetWorldRotation(M249Icon?FRotator(-18,0,0):FRotator(-35,-35,0));
+    const bool bKnightPlateIcon=I.Definition.StartsWith(TEXT("ue_knight_plate_"))||I.Definition.StartsWith(TEXT("ue_arcane_templar_"));
+    Studio->DirectionalLight->SetWorldRotation(M249Icon?FRotator(-18,0,0):(bKnightPlateIcon?FRotator(-20,-15,0):FRotator(-35,-35,0)));
     const bool bCompound=I.Definition==TEXT("bow_frontier_compound");
-    Studio->SetLightBrightness(M249Icon?12.f:(bCompound?8.5f:6.f));
-    Studio->SetSkyBrightness(M249Icon?6.f:(bCompound?2.5f:1.f));
+    Studio->SetLightBrightness(M249Icon?12.f:(bKnightPlateIcon?12.f:(bCompound?8.5f:6.f)));
+    Studio->SetSkyBrightness(M249Icon?6.f:(bKnightPlateIcon?6.5f:(bCompound?2.5f:1.f)));
     Studio->UpdateCaptureContents();
     PrepareStep=1;return true;
     }

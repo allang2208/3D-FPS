@@ -74,6 +74,32 @@ bool UColdSteelStatusModel::SteelChainmailSetComplete()const
     }
     return true;
 }
+bool UColdSteelStatusModel::KnightPlateSetComplete()const
+{
+    // Top-tier heavy plate set: helmet/armor/boots plus gauntlets and leg armor.
+    if(ArmorSet()!=TEXT("knight_plate"))return false;
+    for(int32 Slot:{3,15})
+    {
+        const auto* I=Equipped(Slot);if(!I)return false;
+        FString Id;const auto Data=CombatItemFormula::ReadOnly(*I);
+        if(Data)Data->TryGetStringField(TEXT("armorSet"),Id);
+        if(Id!=TEXT("knight_plate"))return false;
+    }
+    return true;
+}
+bool UColdSteelStatusModel::ArcaneTemplarSetComplete()const
+{
+    // Hybrid heavy plate-robe set: helmet/armor/boots plus gauntlets and leg armor.
+    if(ArmorSet()!=TEXT("arcane_templar"))return false;
+    for(int32 Slot:{3,15})
+    {
+        const auto* I=Equipped(Slot);if(!I)return false;
+        FString Id;const auto Data=CombatItemFormula::ReadOnly(*I);
+        if(Data)Data->TryGetStringField(TEXT("armorSet"),Id);
+        if(Id!=TEXT("arcane_templar"))return false;
+    }
+    return true;
+}
 bool UColdSteelStatusModel::RangerFieldSetComplete()const
 {
     // Light field set: the common 3-piece check covers helmet/armor/boots, plus gloves and pants.
@@ -112,7 +138,9 @@ double UColdSteelStatusModel::SetEffect(FName Key)const
         if(Key==TEXT("firearmStabilityPercent"))return .10;
         if(Key==TEXT("adsPercent"))return -.05;
     }
-    if(Key==TEXT("actionStaminaCost"))return S==TEXT("workwear")&&WorkwearComplete(*this)?.85:1.;
+    if(Key==TEXT("actionStaminaCost"))return ((S==TEXT("workwear")&&WorkwearComplete(*this))||ArcaneTemplarSetComplete())?.85:1.;
+    if(Key==TEXT("debuffDuration"))return KnightPlateSetComplete()?.75:1.;
+    if(Key==TEXT("critRes"))return KnightPlateSetComplete()?25.:(ArcaneTemplarSetComplete()?15.:0.);
     if(Key==TEXT("survivalConsumption"))return S==TEXT("workwear")&&WorkwearComplete(*this)?.75:1.;
     if(Key==TEXT("speed")&&S==TEXT("workwear"))return WorkwearComplete(*this)?1.10:1.;
     if(Key==TEXT("speed"))
@@ -151,6 +179,10 @@ double UColdSteelStatusModel::SetEffect(FName Key)const
     if(Key==TEXT("adsPercent"))return St6TacticalSetComplete()?-.10:0;
     if(Key==TEXT("sprintStaminaCost"))return St6TacticalSetComplete()?-.15:0;
     return 0;
+}
+float UColdSteelStatusModel::DebuffDurationMultiplier()const
+{
+    return float(FMath::Clamp(SetEffect(TEXT("debuffDuration")),.1,1.));
 }
 double UColdSteelStatusModel::TributeEffect(FName Key)const
 {

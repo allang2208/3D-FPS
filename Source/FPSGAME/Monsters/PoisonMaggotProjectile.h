@@ -42,9 +42,10 @@ public:
  UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Poison") int32 Stacks=0;
  UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Poison") int32 TicksApplied=0;
  float GetDecayRemaining() const {return Stacks>0?DecayLeft:0.f;}
+ float GetDecayDuration() const {return DecayDuration;}
 private:
  TWeakObjectPtr<AController> DamageInstigator;
  TWeakObjectPtr<AActor> DamageSource;
  friend class UFPSStatusReplicationComponent;
- float NextTick=1,DecayLeft=5;
+ float NextTick=1,DecayLeft=5,DecayDuration=5;
 };

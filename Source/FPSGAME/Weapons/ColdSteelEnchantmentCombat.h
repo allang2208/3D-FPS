@@ -66,7 +66,7 @@ public:
 protected:
     virtual void EndPlay(const EEndPlayReason::Type)override;
 private:
-    int32 Stacks=0,TicksLeft=0;
+    int32 Stacks=0,TicksLeft=0,DecayTicks=5;
     TWeakObjectPtr<AActor> Shooter;
     TWeakObjectPtr<AController> Instigator;
     FTimerHandle Timer;

@@ -96,6 +96,8 @@ public:
     FString ArmorSet() const;
     bool BlueMageSetComplete() const;
     bool SteelChainmailSetComplete() const;
+    bool KnightPlateSetComplete() const;
+    bool ArcaneTemplarSetComplete() const;
     bool RangerFieldSetComplete() const;
     /** ST6 战术五件套（枪械手感）。头盔目前是数据占位，凑齐前恒为 false。 */
     bool St6TacticalSetComplete() const;
@@ -162,6 +164,8 @@ public:
     bool SpendStamina(float Amount);
     // Cost producers apply this once; SpendStamina and network receipts take final costs.
     float ActionStaminaMultiplier() const;
+    /** Debuff duration multiplier (e.g. 0.75 for Knight Plate -25% debuff duration). */
+    float DebuffDurationMultiplier() const;
     float HeavyChargeStaminaPerSecond() const;
     void DelayStaminaRecovery();
     // Called on an attributed death, independently of experience/gold eligibility.

@@ -17,7 +17,8 @@ void UHandBrainFearComponent::Apply(AActor* Source)
  if(CombatControl::IsImmune(GetOwner()))return;
  Threat=Source;
  const double Now=GetWorld()->GetTimeSeconds();Expirations.RemoveAll([Now](double T){return T<=Now;});
- if(Expirations.Num()>=3)Expirations.RemoveAt(0);Expirations.Add(Now+3.0);Stacks=Expirations.Num();
+ LastDuration=FMath::Max(.1f,3.f*UCombatStatusFormula::DebuffDurationMultiplier(GetOwner()));
+ if(Expirations.Num()>=3)Expirations.RemoveAt(0);Expirations.Add(Now+LastDuration);Stacks=Expirations.Num();
  if(!LockedController.IsValid()&&C->GetController()){LockedController=C->GetController();LockedController->SetIgnoreMoveInput(true);}
  // Fear takes physical control; ordinary UI input locks do not drop the player.
  if(auto* Traversal=C->FindComponentByClass<UFPSTraversalComponent>())Traversal->Cancel();

@@ -57,6 +57,16 @@ const UCombatStatusFormula* UCombatStatusFormula::ForDamageSource(const AActor* 
     }
     return nullptr;
 }
+float UCombatStatusFormula::DebuffDurationMultiplier(const AActor* Target)
+{
+    const APawn* Pawn=Cast<APawn>(Target);
+    if(!Pawn||!Pawn->IsPlayerControlled())return 1.f;
+    const UColdSteelStatusModel* Model=ColdSteelAuthority::ForPawn(Pawn);
+    if(!Model&&Pawn->IsLocallyControlled())
+        if(const auto* GI=Pawn->GetGameInstance())
+            Model=GI->GetSubsystem<UColdSteelStatusModel>();
+    return Model?Model->DebuffDurationMultiplier():1.f;
+}
 int32 UCombatStatusFormula::WeaknessCount() const
 {
     if(WeaknessStacks<=0||!GetWorld()||GetWorld()->GetTimeSeconds()>=WeaknessEndsAt)return 0;
@@ -71,9 +81,10 @@ void UCombatStatusFormula::AddWeakness(int32 Stacks)
     if(!GetOwner()->HasAuthority()||!GetWorld()||IsImmune()||Stacks<=0)return;
     if(const auto* Combat=GetOwner()->FindComponentByClass<UMonsterCombatComponent>();Combat&&Combat->IsDead())return;
     if(const auto* Health=GetOwner()->FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead())return;
+    const float Duration=ScaleDebuffSeconds(WeaknessDuration);
     WeaknessStacks=FMath::Min(WeaknessMaxStacks,WeaknessCount()+FMath::Min(Stacks,WeaknessMaxStacks));
-    WeaknessEndsAt=GetWorld()->GetTimeSeconds()+WeaknessDuration;
-    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("weakness"),WeaknessDuration,WeaknessStacks);
+    WeaknessEndsAt=GetWorld()->GetTimeSeconds()+Duration;
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("weakness"),Duration,WeaknessStacks);
 }
 void UCombatStatusFormula::ClearWeakness()
 {
@@ -94,9 +105,10 @@ void UCombatStatusFormula::AddCriticalVulnerability(int32 Stacks)
     if(!GetOwner()->HasAuthority()||!GetWorld()||IsImmune()||Stacks<=0)return;
     if(const auto* Combat=GetOwner()->FindComponentByClass<UMonsterCombatComponent>();Combat&&Combat->IsDead())return;
     if(const auto* Health=GetOwner()->FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead())return;
+    const float Duration=ScaleDebuffSeconds(CriticalVulnerabilityDuration);
     CriticalVulnerabilityStacks=FMath::Min(CriticalVulnerabilityMaxStacks,CriticalVulnerabilityCount()+FMath::Min(Stacks,CriticalVulnerabilityMaxStacks));
-    CriticalVulnerabilityEndsAt=GetWorld()->GetTimeSeconds()+CriticalVulnerabilityDuration;
-    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("criticalVulnerability"),CriticalVulnerabilityDuration,CriticalVulnerabilityStacks);
+    CriticalVulnerabilityEndsAt=GetWorld()->GetTimeSeconds()+Duration;
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("criticalVulnerability"),Duration,CriticalVulnerabilityStacks);
 }
 void UCombatStatusFormula::ClearCriticalVulnerability()
 {
@@ -115,9 +127,10 @@ int32 UCombatStatusFormula::ArmorCorrosionCount() const
 void UCombatStatusFormula::AddArmorCorrosion(int32 Contacts)
 {
     if(!GetOwner()->HasAuthority()||!GetWorld()||Contacts<=0||IsImmune())return;
+    const float Duration=ScaleDebuffSeconds(ArmorCorrosionDuration);
     ArmorCorrosionStacks=FMath::Min(ArmorCorrosionMaxStacks,ArmorCorrosionCount()+Contacts);
-    ArmorCorrosionEndsAt=GetWorld()->GetTimeSeconds()+ArmorCorrosionDuration;
-    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("ghostArmorCorrosion"),ArmorCorrosionDuration,ArmorCorrosionStacks);
+    ArmorCorrosionEndsAt=GetWorld()->GetTimeSeconds()+Duration;
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("ghostArmorCorrosion"),Duration,ArmorCorrosionStacks);
 }
 void UCombatStatusFormula::ClearArmorCorrosion()
 {
@@ -128,13 +141,14 @@ void UCombatStatusFormula::ClearArmorCorrosion()
 void UCombatStatusFormula::AddCorrosion(int32 Stacks,float Seconds,float Reduction)
 {
     if(IsImmune()||Stacks<=0)return;
-    CorrosionStacks+=Stacks;CorrosionDuration=FMath::Max(.001f,Seconds);CorrosionTime=CorrosionDuration;
+    CorrosionStacks+=Stacks;CorrosionDuration=FMath::Max(.001f,ScaleDebuffSeconds(Seconds));CorrosionTime=CorrosionDuration;
     CorrosionReduction=FMath::Max(CorrosionReduction,Reduction);
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("corrosion"),CorrosionTime,CorrosionStacks);
 }
 void UCombatStatusFormula::AddMagicResistanceShred(float Ratio,float Seconds)
 {
     if(IsImmune()||Seconds<=0||Ratio<=0)return;
+    Seconds=ScaleDebuffSeconds(Seconds);
     Shred=FMath::Max(ShredTime>0?Shred:0,FMath::Clamp(Ratio,0.f,.95f));ShredTime=FMath::Max(ShredTime,Seconds);
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("magicResistanceShred"),ShredTime,1);
 }
@@ -204,16 +218,18 @@ float UCombatStatusFormula::AbsorbHolyAegis(float IncomingDamage)
     return FMath::Max(0.f,IncomingDamage-Absorbed);
 }
 void UCombatStatusFormula::AddMagicVulnerability(int32 Stacks)
-{if(!IsImmune()&&Stacks>0){VulnerabilityStacks=FMath::Min(20,VulnerabilityStacks+Stacks);VulnerabilityTime=5;}}
+{if(!IsImmune()&&Stacks>0){VulnerabilityDuration=FMath::Max(.001f,ScaleDebuffSeconds(5.f));VulnerabilityStacks=FMath::Min(20,VulnerabilityStacks+Stacks);VulnerabilityTime=VulnerabilityDuration;}}
 void UCombatStatusFormula::AddRuneMagicVulnerability(float Ratio,float Seconds)
 {
     if(IsImmune()||Ratio<=0||Seconds<=0)return;
+    Seconds=ScaleDebuffSeconds(Seconds);
     RuneVulnerability=Ratio;RuneVulnerabilityTime=Seconds;
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("runeMagicVulnerability"),Seconds,1);
 }
 void UCombatStatusFormula::AddTigerRoar(float ToughnessBonus,float Seconds)
 {
     if(!GetOwner()->HasAuthority()||IsImmune()||!GetWorld()||ToughnessBonus<=0.f||Seconds<=0.f)return;
+    Seconds=ScaleDebuffSeconds(Seconds);
     TigerRoarBonus=ToughnessBonus;
     TigerRoarEndsAt=GetWorld()->GetTimeSeconds()+Seconds;
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("tigerRoar"),Seconds,1);
@@ -225,6 +241,7 @@ float UCombatStatusFormula::TigerRoarRemaining() const
 void UCombatStatusFormula::AddPhysicalVulnerability(float Bonus,float Seconds)
 {
     if(!GetOwner()->HasAuthority()||IsImmune()||!GetWorld()||Bonus<=0.f||Seconds<=0.f)return;
+    Seconds=ScaleDebuffSeconds(Seconds);
     PhysicalVulnerabilityBonus=Bonus;
     PhysicalVulnerabilityEndsAt=GetWorld()->GetTimeSeconds()+Seconds;
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("physicalVulnerability"),Seconds,1);
@@ -246,6 +263,7 @@ float UCombatStatusFormula::PhysicalVulnerabilityMultiplier() const
 void UCombatStatusFormula::AddFireVulnerability(float Bonus,float Seconds)
 {
     if(!GetOwner()->HasAuthority()||IsImmune()||!GetWorld()||Bonus<=0.f||Seconds<=0.f)return;
+    Seconds=ScaleDebuffSeconds(Seconds);
     const bool bActive=FireVulnerabilityRemaining()>0.f;
     FireVulnerabilityBonus=bActive?FMath::Max(FireVulnerabilityBonus,Bonus):Bonus;
     FireVulnerabilityEndsAt=FMath::Max(bActive?FireVulnerabilityEndsAt:0.,GetWorld()->GetTimeSeconds()+Seconds);
@@ -479,7 +497,7 @@ bool UCombatStatusFormula::HasJudgmentFreeHeavy() const
     return GetWorld()&&JudgmentFreeHeavyEndsAt>GetWorld()->GetTimeSeconds();
 }
 void UCombatStatusFormula::AddBleeding(AActor* Source,int32 Stacks)
-{if(!IsImmune()&&Stacks>0){BleedStacks+=Stacks;BleedTime=10;if(BleedTick<=0)BleedTick=1;BleedSource=Source;
+{if(!IsImmune()&&Stacks>0){BleedDuration=FMath::Max(.001f,ScaleDebuffSeconds(10.f));BleedStacks+=Stacks;BleedTime=BleedDuration;if(BleedTick<=0)BleedTick=1;BleedSource=Source;
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("bleed"),BleedTime,BleedStacks);
     EmitBleedingBurst();}}
 void UCombatStatusFormula::GrantMagicInspiration()
@@ -524,6 +542,7 @@ int32 UCombatStatusFormula::ConsumeBurnStacks(int32 MaxConsume)
 void UCombatStatusFormula::AddBurn(AActor* Source,float Matk,int32 Stacks,float Seconds,float Multiplier,float TickSeconds)
 {
     if(IsImmune()||Stacks<=0||Seconds<=0||TickSeconds<=0)return;
+    Seconds=ScaleDebuffSeconds(Seconds);
     if(UnknownSpell::IsCaster(Source))
     {
         // A hostile lava/armor pulse refreshes this caster's burn, rather than
@@ -610,6 +629,7 @@ void UCombatStatusFormula::AddStun(float Seconds)
             if(Resist>0.&&FMath::FRand()*100.<Resist)return;
         }
     }
+    Seconds=ScaleDebuffSeconds(Seconds);
     StunTime=FMath::Max(StunTime,Seconds);
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("stun"),Seconds);
     if(auto* Character=Cast<ACharacter>(GetOwner()))
@@ -634,6 +654,7 @@ void UCombatStatusFormula::AddStun(float Seconds)
 void UCombatStatusFormula::AddBind(float Seconds)
 {
     if(CombatControl::IsImmune(GetOwner())||Seconds<=0)return;
+    Seconds=ScaleDebuffSeconds(Seconds);
     BindTime=FMath::Max(BindTime,Seconds);
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("bind"),Seconds);
 }
@@ -648,25 +669,29 @@ static bool IsOwnerShieldChargeSlowImmune(const AActor* Owner)
 void UCombatStatusFormula::AddSlow(float Seconds,float Percent)
 {
     if(IsImmune()||IsOwnerShieldChargeSlowImmune(GetOwner())||Seconds<=0)return;
+    Seconds=ScaleDebuffSeconds(Seconds);
     SlowPct=FMath::Max(SlowTime>0?SlowPct:0,FMath::Clamp(Percent,0.f,.95f));SlowTime=FMath::Max(SlowTime,Seconds);
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("slow"),Seconds);
 }
 void UCombatStatusFormula::AddExhaustion()
 {
     if(!GetOwner()->HasAuthority()||ExhaustionTime>0.f)return;
-    ExhaustionTime=ExhaustionDuration;
-    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("exhaustion"),ExhaustionDuration);
+    const float Duration=ScaleDebuffSeconds(ExhaustionDuration);
+    ExhaustionTime=Duration;
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("exhaustion"),Duration);
 }
 void UCombatStatusFormula::AddCripple(float Seconds)
 {
     // 旧 gamedev：致残复用 slow 计时语义，仅 HUD 显示借用 🦴/致残/#8a8a7a。
     if(IsImmune()||IsOwnerShieldChargeSlowImmune(GetOwner())||Seconds<=0)return;
+    Seconds=ScaleDebuffSeconds(Seconds);
     SlowPct=FMath::Max(SlowTime>0?SlowPct:0,.5f);SlowTime=FMath::Max(SlowTime,Seconds);
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimedDisplay(TEXT("slow"),Seconds,-1,TEXT("致残"),TEXT("🦴"),TEXT("#8a8a7a"));
 }
 void UCombatStatusFormula::AddWaxSeal(float Seconds,float Percent)
 {
     if(IsImmune()||IsOwnerShieldChargeSlowImmune(GetOwner())||Seconds<=0)return;
+    Seconds=ScaleDebuffSeconds(Seconds);
     WaxPct=FMath::Clamp(Percent,0.f,.9f);WaxTime=Seconds; // 重复命中只刷新时间，不叠层
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("waxSealSlow"),Seconds);
 }
@@ -679,6 +704,7 @@ void UCombatStatusFormula::AddWeaponHaste(float Seconds,float Percent)
 void UCombatStatusFormula::AddPetrify(float Seconds,float MagicTakenMul)
 {
     if(CombatControl::IsImmune(GetOwner())||Seconds<=0)return;
+    Seconds=ScaleDebuffSeconds(Seconds);
     PetrifyTime=FMath::Max(PetrifyTime,Seconds);PetrifyMul=FMath::Max(1.f,MagicTakenMul);
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("petrified"),Seconds,1);
     if(auto* Character=Cast<ACharacter>(GetOwner()))
@@ -691,6 +717,7 @@ float UCombatStatusFormula::MarkedMultiplier() const
 void UCombatStatusFormula::AddMarked(float Seconds,float Value)
 {
     if(IsImmune()||Seconds<=0)return;
+    Seconds=ScaleDebuffSeconds(Seconds);
     MarkedValue=FMath::Max(MarkedTime>0?MarkedValue:0,FMath::Max(0.f,Value));MarkedTime=FMath::Max(MarkedTime,Seconds);
 }
 void UCombatStatusFormula::AddInspire(float Seconds,float SpeedMul,float AtkMul)
@@ -705,18 +732,21 @@ void UCombatStatusFormula::AddInspire(float Seconds,float SpeedMul,float AtkMul)
 void UCombatStatusFormula::AddCamelFright(float Seconds,float Reduction)
 {
     if(IsImmune()||Seconds<=0)return;
+    Seconds=ScaleDebuffSeconds(Seconds);
     const float Value=FMath::Max(0.f,FMath::Min(.9f,Reduction));
     CamelReduction=FMath::Max(CamelTime>0?CamelReduction:0,Value);CamelTime=FMath::Max(CamelTime,Seconds);
 }
 void UCombatStatusFormula::AddMinePoison(float RefreshSeconds,float LingerSeconds)
 {
     if(IsImmune()||RefreshSeconds<=0)return;
-    MineTime=FMath::Max(MineTime,RefreshSeconds);MineLinger=FMath::Max(.001f,LingerSeconds);
+    const float ScaledLinger=FMath::Max(.001f,ScaleDebuffSeconds(LingerSeconds));
+    MineTime=FMath::Max(MineTime,ScaleDebuffSeconds(RefreshSeconds));MineLinger=ScaledLinger;
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("minePoison"),MineLinger);
 }
 void UCombatStatusFormula::AddDroneMark(FName SourceId,float DamageBonusPercent,float CritBonusPercent,float Seconds,AActor* MarkOwner)
 {
     if(IsImmune()||SourceId.IsNone()||Seconds<=0)return;
+    Seconds=ScaleDebuffSeconds(Seconds);
     FDroneMark* Existing=Drones.Find(SourceId);
     const FDroneMark Prev=Existing?*Existing:FDroneMark{};
     FDroneMark& Mark=Drones.FindOrAdd(SourceId);Mark.SourceId=SourceId;
@@ -848,7 +878,7 @@ void UCombatStatusFormula::TickComponent(float Delta,ELevelTick Type,FActorCompo
         if(const int32 Now2=CorrosionStacks;Now2!=Before) // 事件式刷新：只在层数变化时更新卡片，倒计时由 End 自然同步
         {auto* Display=UStatusEffectsComponent::GetOrCreate(GetOwner());
          if(Now2>0)Display->SetTimed(TEXT("corrosion"),CorrosionTime,Now2);else Display->Remove(TEXT("corrosion"));}}
-    if(VulnerabilityStacks>0){VulnerabilityTime-=Delta;while(VulnerabilityTime<=0&&VulnerabilityStacks>0){--VulnerabilityStacks;VulnerabilityTime+=5;}}
+    if(VulnerabilityStacks>0){VulnerabilityTime-=Delta;while(VulnerabilityTime<=0&&VulnerabilityStacks>0){--VulnerabilityStacks;VulnerabilityTime+=VulnerabilityDuration;}}
     if(!Drones.IsEmpty())
     {
         float MaxRemaining=0;TArray<FName> Dead;
@@ -889,7 +919,7 @@ void UCombatStatusFormula::TickComponent(float Delta,ELevelTick Type,FActorCompo
             BleedTick+=1;
         }
         const int32 Before=BleedStacks;
-        while(BleedTime<=0&&BleedStacks>0){--BleedStacks;BleedTime+=10;}
+        while(BleedTime<=0&&BleedStacks>0){--BleedStacks;BleedTime+=BleedDuration;}
         if(BleedStacks!=Before)
         {
             auto* Display=UStatusEffectsComponent::GetOrCreate(GetOwner());
@@ -949,6 +979,7 @@ void UCombatStatusFormula::TickComponent(float Delta,ELevelTick Type,FActorCompo
 void UCombatStatusFormula::AddChill(int32 Stacks,float Seconds,bool bRefreshDuration)
 {
     if(!GetOwner()->HasAuthority()||IsImmune()||FrozenTime>0||Stacks<=0||Seconds<=0)return;
+    Seconds=ScaleDebuffSeconds(Seconds);
     ChillStacks+=Stacks;ChillTime=bRefreshDuration?FMath::Max(ChillTime,Seconds):ChillTime+Seconds;
     // Keep the slowing stacks; an immune freeze attempt is not queued for landing.
     if(ChillStacks>=CombatChill::FreezeThreshold&&!CombatControl::IsImmune(GetOwner()))
@@ -962,6 +993,7 @@ void UCombatStatusFormula::AddChill(int32 Stacks,float Seconds,bool bRefreshDura
 void UCombatStatusFormula::AddFreeze(float Seconds)
 {
     if(!GetOwner()->HasAuthority()||IsImmune()||CombatControl::IsImmune(GetOwner())||Seconds<=0.f)return;
+    Seconds=ScaleDebuffSeconds(Seconds);
     FrozenTime=FMath::Max(FrozenTime,Seconds);
     InterruptOwnerActions(Seconds);
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("frozen"),FrozenTime,1);
@@ -995,6 +1027,7 @@ void UCombatStatusFormula::ConsumeFrostForShatter(int32 ChillCost)
 bool UCombatStatusFormula::AddElectrified(int32 Stacks,float Seconds,int32 OverloadThreshold,float BonusPerStack,int32 RetainedStacks)
 {
     if(IsImmune()||Stacks<=0||Seconds<=0)return false;
+    Seconds=ScaleDebuffSeconds(Seconds);
     ElectrifiedStacks+=Stacks;ElectrifiedTime+=Seconds;ElectrifiedBonus=BonusPerStack;
     auto* Display=UStatusEffectsComponent::GetOrCreate(GetOwner());
     if(ElectrifiedStacks>=FMath::Max(1,OverloadThreshold))

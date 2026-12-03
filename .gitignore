@@ -6701,3 +6701,21 @@ __pycache__/
 
 # DSH delegate transient staging packs, backups and audit workspaces stay local.
 /Work/DshDelegate/
+
+# KnightPlateSet20261201 / ArcaneTemplarSet20261202 / HeavyArmorFoley20261201 (2026-12-01..2026-12-03):
+# publish text design briefs, cloth collision recipes and audio provenance/scripts only; dense geometry, .blend, PBR textures, audio masters/raw and Before backups stay local.
+/SourceAssets/KnightHeavyArmorDesign20261201/**
+!/SourceAssets/KnightHeavyArmorDesign20261201/design-brief.md
+/SourceAssets/ArcanePlateRobeDesign20261202/**
+!/SourceAssets/ArcanePlateRobeDesign20261202/design-brief.md
+/SourceAssets/KnightPlateSet20261201/**
+/SourceAssets/ArcaneTemplarSet20261202/**
+!/SourceAssets/ArcaneTemplarSet20261202/at_robe_collision_jason.json
+!/SourceAssets/ArcaneTemplarSet20261202/at_robe_collision_kaitlin.json
+/SourceAssets/HeavyArmorFoley20261201/**
+!/SourceAssets/HeavyArmorFoley20261201/scout_armor_cc0.py
+!/SourceAssets/HeavyArmorFoley20261201/compose_armor_foley.py
+!/SourceAssets/HeavyArmorFoley20261201/provenance.json
+!/SourceAssets/HeavyArmorFoley20261201/import_spec.json
+!/SourceAssets/HeavyArmorFoley20261201/master_spec.json
+!/SourceAssets/HeavyArmorFoley20261201/master_manifest.json

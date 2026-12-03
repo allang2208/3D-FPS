@@ -63,6 +63,8 @@ public:
     /** Local F6 view only; keeps the first-person camera as the gameplay aim anchor. */
     bool IsThirdPersonViewEnabled() const;
     bool ShouldShowHelmetVisor() const;
+    /** Currently equipped head-armor definition id (local on owner, replicated on remote pawns). */
+    FName GetHeadEquipmentDefinition() const { return HeadEquipmentDefinition; }
     bool IsFixedThirdPersonViewEnabled() const;
     /** Resolve an existing world copy of one native weapon attachment. */
     bool ResolveWorldWeaponPart(const class USkeletalMeshComponent* Source,const class UStaticMeshComponent* SourcePart,
@@ -306,6 +308,7 @@ private:
     FString HeadEquipmentKey;
     uint32 HeadEquipmentRequest=0;
     bool bHeadEquipmentCoversHair=false;
+    bool bHeadEquipmentHidesHead=false;
     void UpdateHeadEquipment(FName Definition);
     void ClearHeadEquipment();
     FTransform HandRigOffsets[2] = {FTransform::Identity,FTransform::Identity};

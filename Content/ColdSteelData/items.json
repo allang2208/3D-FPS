@@ -1,4 +1,398 @@
 {
+  "ue_knight_plate_helmet": {
+    "id": "ue_knight_plate_helmet",
+    "name": "骑士护面盔",
+    "category": "equipment",
+    "type": "头部装备",
+    "equipSlot": "helmet",
+    "stack_max": 1,
+    "maxStack": 1,
+    "price": 110,
+    "grid_w": 2,
+    "grid_h": 2,
+    "defense": {
+      "base": 32,
+      "perEnhance": 2.8,
+      "enhanceCurve": 0.4
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.08,
+      "critRes": 10,
+      "castSpeedPercent": -0.06
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "knight_plate",
+    "setBonusDesc": "骑士重板甲五件套：集齐五件额外获得暴击抵抗 +25%、负面状态持续时间 -25%。",
+    "desc": "淬火暗钢锻造的实战哥特闭面护面盔。尖顶放射凹槽盔冠配窄视缝可掀面甲、做旧古铜眉边、呼吸孔与三层叠片护项，兼顾高防护与颈肩活动净空。",
+    "ue_icon": "Icons/KnightPlateSet20261201/ue_knight_plate_helmet.png",
+    "icon_fallback": "盔",
+    "world_mesh": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Display/SM_KP_Helmet_Pickup.SM_KP_Helmet_Pickup",
+    "world_material": "",
+    "ue_equipment_icon_mesh": "",
+    "ue_icon_pitch": 0,
+    "ue_icon_yaw": 0,
+    "ue_icon_roll": 0
+  },
+  "ue_knight_plate_cuirass": {
+    "id": "ue_knight_plate_cuirass",
+    "name": "骑士板甲胸铠",
+    "category": "equipment",
+    "type": "上衣",
+    "equipSlot": "armor",
+    "stack_max": 1,
+    "maxStack": 1,
+    "price": 180,
+    "grid_w": 3,
+    "grid_h": 3,
+    "defense": {
+      "base": 50,
+      "perEnhance": 4.4,
+      "enhanceCurve": 0.62
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.15,
+      "con": 6,
+      "critRes": 15,
+      "moveSpeedPercent": -0.06,
+      "meleeAttackSpeed": -0.05
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "knight_plate",
+    "setBonusDesc": "骑士重板甲五件套：集齐五件额外获得暴击抵抗 +25%、负面状态持续时间 -25%。",
+    "desc": "淬火暗钢哥特全板胸铠与铰接臂甲。鼓腹中脊胸甲饰放射锻纹与古铜卷边，平顺背甲兼容各类背包；紧凑叠片护肩、扇翼护肘、双片铰接前臂甲与三层腹甲胯甲全套配齐，内衬深棕菱格棉甲与腋肘黑化锁环。",
+    "ue_icon": "Icons/KnightPlateSet20261201/ue_knight_plate_cuirass.png",
+    "icon_fallback": "甲",
+    "world_mesh": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Display/SM_KP_Cuirass_Pickup.SM_KP_Cuirass_Pickup",
+    "world_material": "",
+    "ue_equipment_icon_mesh": "",
+    "ue_icon_pitch": 0,
+    "ue_icon_yaw": 0,
+    "ue_icon_roll": 0
+  },
+  "ue_knight_plate_gauntlets": {
+    "id": "ue_knight_plate_gauntlets",
+    "name": "骑士板甲护手",
+    "category": "equipment",
+    "type": "手套",
+    "equipSlot": "gloves",
+    "stack_max": 1,
+    "maxStack": 1,
+    "price": 65,
+    "grid_w": 2,
+    "grid_h": 2,
+    "defense": {
+      "base": 15,
+      "perEnhance": 1.4,
+      "enhanceCurve": 0.18
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "meleeDamagePercent": 0.12,
+      "str": 4,
+      "reloadSpeed": -0.1,
+      "bowDrawSpeed": -0.1,
+      "castSpeedPercent": -0.06
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "knight_plate",
+    "setBonusDesc": "骑士重板甲五件套：集齐五件额外获得暴击抵抗 +25%、负面状态持续时间 -25%。",
+    "desc": "沙漏阔口淬火暗钢分指板甲护手。古铜包边手腕套配双道深栗鞍革掌侧扣带、古铜指节防击棱与五指独立铰接叠片，掌面保留柔软鞍革以便持盾、握剑与瞄准操作。",
+    "ue_icon": "Icons/KnightPlateSet20261201/ue_knight_plate_gauntlets.png",
+    "icon_fallback": "手",
+    "world_mesh": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Display/SM_KP_Gauntlets_Pickup.SM_KP_Gauntlets_Pickup",
+    "world_material": "",
+    "ue_equipment_icon_mesh": "",
+    "ue_icon_pitch": 0,
+    "ue_icon_yaw": 0,
+    "ue_icon_roll": 0
+  },
+  "ue_knight_plate_legs": {
+    "id": "ue_knight_plate_legs",
+    "name": "骑士腿甲衬裤",
+    "category": "equipment",
+    "type": "裤装",
+    "equipSlot": "pants",
+    "stack_max": 1,
+    "maxStack": 1,
+    "price": 125,
+    "grid_w": 2,
+    "grid_h": 3,
+    "defense": {
+      "base": 30,
+      "perEnhance": 2.6,
+      "enhanceCurve": 0.36
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.07,
+      "stunResist": 35,
+      "moveSpeedPercent": -0.05
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "knight_plate",
+    "setBonusDesc": "骑士重板甲五件套：集齐五件额外获得暴击抵抗 +25%、负面状态持续时间 -25%。",
+    "desc": "深棕菱格棉甲衬裤配黑化锁环护裆、前侧暗钢大腿甲与哥特扇翼折片护膝。双道深栗鞍革腿带固定，小腿收口可与各类战靴独立衔接。",
+    "ue_icon": "Icons/KnightPlateSet20261201/ue_knight_plate_legs.png",
+    "icon_fallback": "腿",
+    "world_mesh": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Display/SM_KP_Legs_Pickup.SM_KP_Legs_Pickup",
+    "world_material": "",
+    "ue_equipment_icon_mesh": "",
+    "ue_icon_pitch": 0,
+    "ue_icon_yaw": 0,
+    "ue_icon_roll": 0
+  },
+  "ue_knight_plate_boots": {
+    "id": "ue_knight_plate_boots",
+    "name": "骑士胫甲战靴",
+    "category": "equipment",
+    "type": "鞋靴",
+    "equipSlot": "boots",
+    "stack_max": 1,
+    "maxStack": 1,
+    "price": 105,
+    "grid_w": 2,
+    "grid_h": 3,
+    "defense": {
+      "base": 18,
+      "perEnhance": 1.6,
+      "enhanceCurve": 0.24
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "stunResist": 35,
+      "meleeStaminaCost": -0.06,
+      "moveSpeedPercent": -0.05
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "knight_plate",
+    "setBonusDesc": "骑士重板甲五件套：集齐五件额外获得暴击抵抗 +25%、负面状态持续时间 -25%。",
+    "desc": "贴合小腿曲线的暗钢闭合胫甲配古铜滚边与双道深栗鞍革腿扣，踝部铜铆转轴衔接五层叠片铁靴与圆钝实战护头，下衬厚齿纹战底，可与多种长裤自由混搭。",
+    "ue_icon": "Icons/KnightPlateSet20261201/ue_knight_plate_boots.png",
+    "icon_fallback": "靴",
+    "world_mesh": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Display/SM_KP_Boots_Pickup.SM_KP_Boots_Pickup",
+    "world_material": "",
+    "ue_equipment_icon_mesh": "",
+    "ue_icon_pitch": 0,
+    "ue_icon_yaw": 0,
+    "ue_icon_roll": 0
+  },
+  "ue_arcane_templar_helmet": {
+    "id": "ue_arcane_templar_helmet",
+    "name": "苍穹冠盔",
+    "category": "equipment",
+    "type": "头部装备",
+    "equipSlot": "helmet",
+    "stack_max": 1,
+    "maxStack": 1,
+    "price": 125,
+    "grid_w": 2,
+    "grid_h": 2,
+    "defense": {
+      "base": 26,
+      "perEnhance": 2.2,
+      "enhanceCurve": 0.32,
+      "magicBase": 3,
+      "magicPerEnhance": 0.95,
+      "magicEnhanceCurve": 0.02
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.06,
+      "critRes": 8,
+      "castSpeedPercent": 0.06
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "arcane_templar",
+    "setBonusDesc": "苍穹秘典重铠五件套：集齐五件额外获得暴击抵抗 +15%、所有动作体力消耗 -15%。",
+    "desc": "秘银白钢与烤蓝纵槽锻造的圣殿闭面冠盔。高耸穹顶脊梁环绕锤揲古金哥特尖刺额冠，窄视缝配六道尖拱呼吸槽、锁环护喉与古金滚边V形护项，专为近战施法圣殿骑士打造。",
+    "ue_icon": "Icons/ArcaneTemplarSet20261202/ue_arcane_templar_helmet.png",
+    "icon_fallback": "盔",
+    "world_mesh": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Display/SM_AT_Helmet_Pickup.SM_AT_Helmet_Pickup",
+    "world_material": "",
+    "ue_equipment_icon_mesh": "",
+    "ue_icon_pitch": 0,
+    "ue_icon_yaw": 0,
+    "ue_icon_roll": 0
+  },
+  "ue_arcane_templar_cuirass": {
+    "id": "ue_arcane_templar_cuirass",
+    "name": "苍穹秘典法袍胸铠",
+    "category": "equipment",
+    "type": "上衣",
+    "equipSlot": "armor",
+    "stack_max": 1,
+    "maxStack": 1,
+    "price": 210,
+    "grid_w": 3,
+    "grid_h": 4,
+    "defense": {
+      "base": 40,
+      "perEnhance": 3.5,
+      "enhanceCurve": 0.5,
+      "magicBase": 7,
+      "magicPerEnhance": 2.85,
+      "magicEnhanceCurve": 0.06
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.12,
+      "con": 4,
+      "critRes": 12,
+      "magicCooldownPercent": -0.08,
+      "moveSpeedPercent": -0.04
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "arcane_templar",
+    "setBonusDesc": "苍穹秘典重铠五件套：集齐五件额外获得暴击抵抗 +15%、所有动作体力消耗 -15%。",
+    "desc": "法袍与哥特全板重铠融合的魔战大礼甲。深鸦曜石重磅绒呢立领内衬暗红酒丝绸，左肩耸立尖拱护颈挡板，右肩斜披古金几何织锦披肩并扣以圆形锤金徽章；白银烤蓝双色纵槽胸甲配中央菱形金徽、平顺纵脊背甲、双层折面胯甲与前开后叉真实物理摆动法袍下摆。",
+    "ue_icon": "Icons/ArcaneTemplarSet20261202/ue_arcane_templar_cuirass.png",
+    "icon_fallback": "袍",
+    "world_mesh": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Display/SM_AT_Cuirass_Pickup.SM_AT_Cuirass_Pickup",
+    "world_material": "",
+    "ue_equipment_icon_mesh": "",
+    "ue_icon_pitch": 0,
+    "ue_icon_yaw": 0,
+    "ue_icon_roll": 0
+  },
+  "ue_arcane_templar_gauntlets": {
+    "id": "ue_arcane_templar_gauntlets",
+    "name": "苍穹秘银护手",
+    "category": "equipment",
+    "type": "手套",
+    "equipSlot": "gloves",
+    "stack_max": 1,
+    "maxStack": 1,
+    "price": 75,
+    "grid_w": 2,
+    "grid_h": 2,
+    "defense": {
+      "base": 12,
+      "perEnhance": 1.1,
+      "enhanceCurve": 0.14,
+      "magicBase": 2,
+      "magicPerEnhance": 0.75,
+      "magicEnhanceCurve": 0.02
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "meleeDamagePercent": 0.08,
+      "castSpeedPercent": 0.06,
+      "magicCostPercent": -0.05,
+      "reloadSpeed": -0.06
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "arcane_templar",
+    "setBonusDesc": "苍穹秘典重铠五件套：集齐五件额外获得暴击抵抗 +15%、所有动作体力消耗 -15%。",
+    "desc": "秘银白钢纵槽沙漏阔口分指板甲护手。古金包边配双道哑光玄黑牛皮腕扣、古金指节护棱与五指独立铰接叠片，掌面保留贴合黑革便于持剑、结印与操控法书。",
+    "ue_icon": "Icons/ArcaneTemplarSet20261202/ue_arcane_templar_gauntlets.png",
+    "icon_fallback": "手",
+    "world_mesh": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Display/SM_AT_Gauntlets_Pickup.SM_AT_Gauntlets_Pickup",
+    "world_material": "",
+    "ue_equipment_icon_mesh": "",
+    "ue_icon_pitch": 0,
+    "ue_icon_yaw": 0,
+    "ue_icon_roll": 0
+  },
+  "ue_arcane_templar_legs": {
+    "id": "ue_arcane_templar_legs",
+    "name": "苍穹纵槽腿甲",
+    "category": "equipment",
+    "type": "裤装",
+    "equipSlot": "pants",
+    "stack_max": 1,
+    "maxStack": 1,
+    "price": 140,
+    "grid_w": 2,
+    "grid_h": 3,
+    "defense": {
+      "base": 24,
+      "perEnhance": 2.1,
+      "enhanceCurve": 0.28,
+      "magicBase": 3,
+      "magicPerEnhance": 1.0,
+      "magicEnhanceCurve": 0.02
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.06,
+      "stunResist": 25,
+      "magicCostPercent": -0.05,
+      "moveSpeedPercent": -0.03
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "arcane_templar",
+    "setBonusDesc": "苍穹秘典重铠五件套：集齐五件额外获得暴击抵抗 +15%、所有动作体力消耗 -15%。",
+    "desc": "炭黑金线菱格绗缝内裤配暗钢锁环护裆、秘银烤蓝双色纵槽大腿甲与哥特尖脊护膝。随前开法袍下摆展露锋锐钢甲线条，小腿收口兼容各类战靴。",
+    "ue_icon": "Icons/ArcaneTemplarSet20261202/ue_arcane_templar_legs.png",
+    "icon_fallback": "腿",
+    "world_mesh": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Display/SM_AT_Legs_Pickup.SM_AT_Legs_Pickup",
+    "world_material": "",
+    "ue_equipment_icon_mesh": "",
+    "ue_icon_pitch": 0,
+    "ue_icon_yaw": 0,
+    "ue_icon_roll": 0
+  },
+  "ue_arcane_templar_boots": {
+    "id": "ue_arcane_templar_boots",
+    "name": "苍穹尖头战靴",
+    "category": "equipment",
+    "type": "鞋靴",
+    "equipSlot": "boots",
+    "stack_max": 1,
+    "maxStack": 1,
+    "price": 115,
+    "grid_w": 2,
+    "grid_h": 3,
+    "defense": {
+      "base": 14,
+      "perEnhance": 1.3,
+      "enhanceCurve": 0.2,
+      "magicBase": 3,
+      "magicPerEnhance": 1.15,
+      "magicEnhanceCurve": 0.03
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "stunResist": 25,
+      "meleeStaminaCost": -0.05,
+      "castSpeedPercent": 0.04,
+      "moveSpeedPercent": -0.03
+    },
+    "bonusPerEnhance": {},
+    "armorSet": "arcane_templar",
+    "setBonusDesc": "苍穹秘典重铠五件套：集齐五件额外获得暴击抵抗 +15%、所有动作体力消耗 -15%。",
+    "desc": "修长贴腿的秘银烤蓝双色纵槽闭合胫甲配古金滚边、双道玄黑牛皮腿扣与踝部古金转轴，下接叠片哥特尖头铁靴与深齿战底，可与多种裤装自由混搭。",
+    "ue_icon": "Icons/ArcaneTemplarSet20261202/ue_arcane_templar_boots.png",
+    "icon_fallback": "靴",
+    "world_mesh": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Display/SM_AT_Boots_Pickup.SM_AT_Boots_Pickup",
+    "world_material": "",
+    "ue_equipment_icon_mesh": "",
+    "ue_icon_pitch": 0,
+    "ue_icon_yaw": 0,
+    "ue_icon_roll": 0
+  },
   "ue_modern_tactical_boots": {
     "setBonusDesc": "现代战术五件套：集齐五件额外获得防御力 +12%、枪械后坐力 -8%、枪械稳定性 +10%、ADS 瞄准时间 -5%。",
     "armorSet": "modern_tactical",

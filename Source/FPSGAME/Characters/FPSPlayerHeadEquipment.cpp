@@ -2,6 +2,8 @@
 #include "FPSHeadEquipmentMeshComponent.h"
 #include "../UI/FPSHelmetVisorWidget.h"
 #include "../FPSGAMECharacter.h"
+#include "../FPSGAMEPlayerController.h"
+#include "GameFramework/HUD.h"
 #include "GameFramework/PlayerController.h"
 #include "Engine/Texture2D.h"
 #include "Materials/MaterialInterface.h"
@@ -35,12 +37,19 @@ void UFPSPlayerBodyComponent::ClearHeadEquipment()
     if(HeadEquipmentLoad){HeadEquipmentLoad->CancelHandle();HeadEquipmentLoad.Reset();}
     if(HeadEquipment){HeadEquipment->DestroyComponent();HeadEquipment=nullptr;}
     if(HelmetVisor){HelmetVisor->RemoveFromParent();HelmetVisor=nullptr;}
-    HeadEquipmentKey.Reset();bHeadEquipmentCoversHair=false;
+    HeadEquipmentKey.Reset();bHeadEquipmentCoversHair=false;bHeadEquipmentHidesHead=false;
 }
 bool UFPSPlayerBodyComponent::ShouldShowHelmetVisor() const
 {
-    return HelmetVisor&&Character.IsValid()&&Character->IsLocallyControlled()&&
-        !IsThirdPersonViewEnabled()&&!IsDeathViewActive()&&!Character->IsHidden();
+    if(!HelmetVisor||!Character.IsValid()||!Character->IsLocallyControlled()||
+       IsThirdPersonViewEnabled()||IsDeathViewActive()||Character->IsHidden()||IsWorkstationIdle())
+        return false;
+    const auto* PC=Cast<AFPSGAMEPlayerController>(Character->GetController());
+    if(!PC||PC->GetViewTarget()!=Character.Get()||PC->IsFaceCustomizerOpen())
+        return false;
+    if(PC->MyHUD&&!PC->MyHUD->bShowHUD)
+        return false;
+    return true;
 }
 void UFPSPlayerBodyComponent::UpdateHeadEquipment(FName Definition)
 {
@@ -97,6 +106,7 @@ void UFPSPlayerBodyComponent::UpdateHeadEquipment(FName Definition)
         }
         if(HeadEquipment)HeadEquipment->DestroyComponent();HeadEquipment=Part;
         bHeadEquipmentCoversHair=false;Recipe->TryGetBoolField(TEXT("covers_scalp_hair"),bHeadEquipmentCoversHair);
+        bHeadEquipmentHidesHead=false;Recipe->TryGetBoolField(TEXT("hide_head_mesh"),bHeadEquipmentHidesHead);
         if(!VisorPath.IsEmpty()&&Character.IsValid()&&Character->IsLocallyControlled())
         {
             auto* PC=Cast<APlayerController>(Character->GetController());

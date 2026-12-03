@@ -1,0 +1,93 @@
+{
+  "batch": "HeavyArmorCloseout20261203",
+  "generated_at": "2026-12-03T20:55:50",
+  "trash_roots": {
+    "D": "D:/FPS3D/FPSGAME/trash/HeavyArmorCloseout20261203",
+    "F": "F:/FPSGAMEData/trash/HeavyArmorCloseout20261203"
+  },
+  "full_manifest": "F:/FPSGAMEData/ArtProduction/HeavyArmorCloseout20261203/cleanup-manifest.json",
+  "total_files": 1268,
+  "total_bytes": 1602763585,
+  "total_mb": 1528.51,
+  "sha256_mismatches": 0,
+  "categories": {
+    "art_reviews_arcane_templar": {
+      "files": 607,
+      "bytes": 798895111,
+      "reason": "Inspection D3D12/Blender QA screenshots & logs after final v25 delivery",
+      "replacement": "F:/FPSGAMEData/Content/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/ + Tools/ArcaneTemplarSet/"
+    },
+    "art_reviews_knight_plate": {
+      "files": 510,
+      "bytes": 720761150,
+      "reason": "Inspection D3D12/Blender QA screenshots & logs after final v25 delivery",
+      "replacement": "F:/FPSGAMEData/Content/Characters/ModularOutfit20260924/KnightPlateSet20261201/ + Tools/KnightPlateSet/"
+    },
+    "art_reviews_helmet_visor": {
+      "files": 9,
+      "bytes": 2076399,
+      "reason": "Inspection visor & scope cutout comparison sheets after final delivery",
+      "replacement": "F:/FPSGAMEData/Content/Characters/ModularOutfit20260924/HelmetVisor20261203/ + Tools/HelmetVisor/save_helmet_visor_assets.py"
+    },
+    "sourceassets_reviews_at": {
+      "files": 9,
+      "bytes": 3824401,
+      "reason": "Offline preview sheets superseded by saved UE5 assets",
+      "replacement": "Tools/ArcaneTemplarSet/at_standard_icons.py + UE5 assets"
+    },
+    "oneoff_sim_dump": {
+      "files": 1,
+      "bytes": 9665015,
+      "reason": "One-off 240-frame Chaos stair simulation trace (9.66 MB)",
+      "replacement": "SourceAssets/ArcaneTemplarSet20261202/saved-cloth.json + at_robe_collision_{jason,kaitlin}.json"
+    },
+    "sourceassets_reviews_kp": {
+      "files": 46,
+      "bytes": 52547149,
+      "reason": "Offline preview sheets superseded by saved UE5 assets",
+      "replacement": "Tools/KnightPlateSet/kp_standard_icons.py + UE5 assets"
+    },
+    "oneoff_logs_kp": {
+      "files": 8,
+      "bytes": 1552575,
+      "reason": "One-off UE5 QA/icon verification commandlet logs",
+      "replacement": "SourceAssets/KnightPlateSet20261201/saved-*.json + standard_icons_ue_receipt.json"
+    },
+    "retired_concept_drafts": {
+      "files": 6,
+      "bytes": 3949555,
+      "reason": "Retired V1/V2 hooded/early concept drafts replaced by user-approved V3",
+      "replacement": "SourceAssets/ArcanePlateRobeDesign20261202/arcane-templar-v3-*.jpg + design-brief.md"
+    },
+    "oneoff_scripts_visor": {
+      "files": 7,
+      "bytes": 51391,
+      "reason": "One-off visor preview/QA comparison scripts",
+      "replacement": "Tools/HelmetVisor/{helmet_visor_sdf.hlsl,save_helmet_visor_assets.py,publish_helmet_visor.py}"
+    },
+    "oneoff_scripts_at": {
+      "files": 3,
+      "bytes": 28639,
+      "reason": "One-off QA sheet / intermediate probe scripts",
+      "replacement": "Tools/ArcaneTemplarSet/{at_arms_and_gauntlets.py,at_robe_cloth_optimize.py,at_ue_d3d12_qa.py}"
+    },
+    "oneoff_scripts_kp": {
+      "files": 2,
+      "bytes": 41248,
+      "reason": "Retired procedural helmet prototype superseded by Blender sculpt pipeline",
+      "replacement": "Tools/KnightPlateSet/kp_helmet_blender.py"
+    },
+    "oneoff_logs_shoulderfit": {
+      "files": 52,
+      "bytes": 7591890,
+      "reason": "One-off headless UE5 import commandlet logs for AT/KP",
+      "replacement": "SourceAssets/{ArcaneTemplarSet20261202,KnightPlateSet20261201}/saved-*.json"
+    },
+    "oneoff_logs_saved": {
+      "files": 8,
+      "bytes": 1779062,
+      "reason": "One-off D3D12 QA logs for AT/KP",
+      "replacement": "Docs/Production/README.md"
+    }
+  }
+}

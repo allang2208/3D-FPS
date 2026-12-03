@@ -301,7 +301,8 @@ bool UColdSteelStatusModel::ReloadProfile()
             I.Definition==TEXT("ue_st6_tactical_helmet")||I.Definition==TEXT("ue_st6_tactical_pants")||
             I.Definition==TEXT("ue_st6_tactical_boots")||I.Definition==TEXT("ue_field_hat")||
             I.Definition==TEXT("ue_work_jacket")||I.Definition==TEXT("ue_cargo_pants")||
-            I.Definition==TEXT("ue_boots")||I.Definition==TEXT("ue_original_gloves"))
+            I.Definition==TEXT("ue_boots")||I.Definition==TEXT("ue_original_gloves")||
+            I.Definition.StartsWith(TEXT("ue_knight_plate_"))||I.Definition.StartsWith(TEXT("ue_arcane_templar_")))
         {
             // Refresh definition-owned presentation and balance fields; retain instance enhancement.
             const FString* Catalog=Definitions.Find(I.Definition);
