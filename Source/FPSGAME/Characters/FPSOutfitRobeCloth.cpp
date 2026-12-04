@@ -1,5 +1,6 @@
 #include "FPSOutfitRobeCloth.h"
 #include "FPSOutfitRobeAnimInstance.h"
+#include "FPSPlayerBodyComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/World.h"
@@ -40,7 +41,9 @@ void UpdateAtDistance(USkeletalMeshComponent* Garment,float DeltaSeconds,float D
     if(!Garment||!Garment->ComponentHasTag(RobeTag))return;
     const auto* Pawn=Cast<APawn>(Garment->GetOwner());
     const bool Local=Pawn&&Pawn->IsLocallyControlled();
-    const bool Visible=Garment->IsVisible()&&!Garment->bHiddenInGame&&!(Local&&Garment->bOwnerNoSee);
+    const auto* PlayerBody=Pawn?Pawn->FindComponentByClass<UFPSPlayerBodyComponent>():nullptr;
+    const bool bMirrorLive=PlayerBody&&PlayerBody->IsMirrorReflectionActive();
+    const bool Visible=Garment->IsVisible()&&!Garment->bHiddenInGame&&(!(Local&&Garment->bOwnerNoSee)||bMirrorLive);
     const bool Suspended=Garment->IsClothingSimulationSuspended();
     const float Radius=Suspended?1800.f:2200.f;
     const bool Simulate=Visible&&DistanceSquared<Radius*Radius;

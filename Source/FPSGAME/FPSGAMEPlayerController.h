@@ -23,6 +23,8 @@ public:
     bool IsGameMenuOpen() const;
     bool CanOpenGameMenu() const;
     void SetHubMusicUserVolume(float Volume);
+    float GetHubMusicUserVolume() const { return HubMusicUserVolume; }
+    void SetRegionMusicDuckMultiplier(float Multiplier);
     void RefreshRegionMusic();
     UFUNCTION(Server,Reliable) void ServerUseApartmentControl(class AApartmentDeviceControl* Control);
     UFUNCTION(Server,Reliable) void ServerUseHeQuePump(class AHeQuePumpControl* Control);
@@ -115,6 +117,7 @@ private:
     FString RegionMusicPath;
     uint32 RegionMusicSerial=0;
     float HubMusicUserVolume=1.f;
+    float RegionMusicDuckMultiplier=1.f;
     /** 主神空间测试宝箱（2026-10-02）：出生点旁生成一只地牢宝箱（DungeonTreasure.HubTest），仅 Hub 调用。 */
     void SpawnHubTestChest();
     /** 主神空间训练靶（2026-10-02）：出生点前方 5.5m 生成可命中木架靶（GodSpace.PracticeTarget），仅 Hub 调用。 */

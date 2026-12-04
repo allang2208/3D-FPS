@@ -60,6 +60,10 @@ description: FPSGAME UE 5.8 场景与角色光源标准工作流。定义无刺�
    - UE5 IES 贴图将天底（VAngle=0°）映射到组件 `+X`，应用后必须 `SetWorldRotation(FRotator(-90.f, Yaw, 0.f))` 且 `bUseIESBrightness = false`。
    - 跳过 IES：带子组件、`SourceLength > 1`、火膛/壁炉/锻炉/Bounce/远景承接灯。
    - 活火摇曳（`UVillageHearthFlickerComponent`，`13.3 Hz`，距离 `< 28 m` 门控）：仅当 `BaseColor.R >= BaseColor.G` 时做暖橙色相微移；冷绿/冷蓝奥术光仅做亮度微脉动，禁止染橙。
+6. **火焰资产复用硬约束（用户确定，2026-12-03）**：
+   - **无用户特别说明时，严格禁止二次开发火焰（禁止新建/改造体积火焰网格、自定义火焰着色器或重做火焰 Niagara 资产）**；所有篝火、壁炉、炖锅炉灶、铁匠锻炉与火把必须直接复用项目已认可的既有火焰资产：
+     - **柴火篝火 / 室内壁炉 / 悬吊炖锅火膛**：统一复用 `/Game/Building/Campfire20261013/TorchFire/NS_CampfireTorchFire.NS_CampfireTorchFire`（室内火膛运行时 `SetEmitterEnable("Smoke", false)` + `SetEmitterEnable("SparseNativeSmoke", false)`，并接入 `UFluidPresentationSubsystem::SetVillageHearthLit` 实现视锥/24.5 m 距离自动剔除与火星分级），禁止再用 `SM_HearthFlameVolume` 单独放大替代炉火（会产生浓白烟雾与死白火焰）；
+     - **墙面火把 / 铜火把**：复用 `/Game/Props/RomanColumn20260915/NS_TorchFlame.NS_TorchFlame`（或商铺曝光校准版 `/Game/WorldGeneration/TemperateHills/ShopLighting/NS_StaffTorchFire`）。
 
 ---
 

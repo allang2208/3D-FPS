@@ -56,3 +56,9 @@
 - **手腕轴向扭曲清理（Swing-Twist 分解 + 参考手轨还原）**：HY-Motion / SMPL-H 重定向到缺少前臂 Twist 骨的骨架时，极易在 `Hand` 骨产生 `110°–176°` 轴向拧转或侧视图反折。精修须对 `Hand` 做骨轴 Swing-Twist 分解，将超出解剖限值（`>22°`）的轴向扭转分摊回 `ForeArm` 旋前/旋后；若原动作的爪型/手型已被认可（如 `ReferenceRake`），优先直接还原原手骨轨迹并在衔接边界做平滑过渡。
 - **分段连招锚定真实在用资产与落地前腿部动力学**：替换多段动作中的部分段落（如蓄力→腾空→落地）时，必须先核对 `Content/` 中**当前实际在用版本**（切勿误读旧日期 `.blend`）；衔接首尾帧须对齐至 `0.00°` 连续。腾空末段严禁出现单膝 `1°` 僵直木桩、对侧膝 `>145°` 折夹、脚尖下戳或落地前提前悬空跪姿定格，应做骨盆单调下坠 + 微屈伸腿迎地，落地首段 `0.15–0.20s` 用 2-Bone IK 死锁双脚完成 `15–20 cm` 弹性下压缓冲，再衔接起身。
 - **UE 5.8 无头导入跨宿主互斥**：`Tools/MotionPipeline/run_ue_import.ps1` 须等待命令行匹配任意 `FPSGAME\.uproject` 的 `UnrealEditor-Cmd.exe`（包括 F 盘独立制作宿主），防止并发访问共享 DDC 或资产引起 Windows Error Code 32。
+
+## 5. Meshy / 自动绑定人形 NPC 的 72 骨重构、零串染权重与前臂分级扭转（2026-12-04 酒馆实战沉淀）
+
+- **零 UV 误差水密焊接与拓扑分区重建权重**：Meshy 等自动绑定人形网格常出现多壳缝裂（顶点数虚高 2×）、手臂/锁骨权重串染胸裙及 `50–90×` 边拉伸尖刺。修复前先做 UV/法向保护的流形焊接，按拓扑连通域严格隔离双臂、双靴与躯干/裙摆，再做反距离加权拉普拉斯平滑 + 连续 $C^0$ Top-4 单纯形投影，硬门禁验收：`arm_in_torso = 0`、`body_in_arm = 0`、`clav_cross = 0`、`max_inf <= 4`、`zero_w = 0`，动作全帧 `p99.9` 边拉伸 `<= 2.2×`。
+- **零破坏兼容旧骨名 + 6 根独立扭转子骨**：保留既有 `UAnimInstance` / IK 依赖的全部原骨名（如 66 原骨名），增补 6 根独立扭转子骨（`upperarm_twist_01_l/r`、`lowerarm_twist_01/02_l/r`，共 72 骨），对齐脊柱中线、臂轴与全 30 指骨局部轴向。
+- **前臂旋前/旋后分级与腕部防折弯硬钳位**：消除手腕「糖纸绞拧」与乐器/道具穿模的核心是统一上臂/前臂/手腕规范 T-Pose 零偏置基，将前臂轴向扭转按 `lowerarm 0–15% → lowerarm_twist_02 38–50% → lowerarm_twist_01 78–90% → hand 100%` 平滑分级（腕缝相对扭转 `<= 11°`），上臂 `upperarm_twist_01` 做 `-55%` 反扭护肩，腕关节摆动角硬钳位 `<= 32°`；手持道具类动作（如弹鲁特琴）须在 Blender 多关键帧跑 BVH 碰撞门禁确保 `hand_vs_prop = 0`。参考实现：`Tools/VillageTavernKeeper/RigFix20261204/{rebuild_keeper_rig_weights.py,polish_keeper_motions_v2.py}`、`Tools/WorldGeneration/VillageTavern/Bard20261201/assemble_bard_and_anim.py`。

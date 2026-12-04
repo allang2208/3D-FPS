@@ -44,14 +44,29 @@ void UColdSteelShopGrid::NativeDestruct()
     ClearHover();
     if(WeaponIcons)WeaponIcons->OnReady.Remove(IconHandle);
     IconHandle.Reset();
+    CatalogBrushes.Reset();
     Super::NativeDestruct();
 }
 void UColdSteelShopGrid::Configure(UColdSteelShopWidget* Owner,bool Sale){Shop=Owner;bSale=Sale;}
 void UColdSteelShopGrid::InvalidateGridPaint(){if(auto Widget=GetCachedWidget())Widget->Invalidate(EInvalidateWidgetReason::Paint);}
-void UColdSteelShopGrid::ResetPage(){Page=0;Selected.Empty();ClearHover();InvalidateGridPaint();}
+void UColdSteelShopGrid::ResetPage(){Page=0;Selected.Empty();bForceRefresh=true;ClearHover();InvalidateGridPaint();}
 void UColdSteelShopGrid::SetItems(const TArray<FColdSteelShopSaleLine>& Items)
 {
-    // Rebuild presentation only on model changes, never in Paint / Tick.
+    if(!bForceRefresh&&Items.Num()==Entries.Num())
+    {
+        bool bSame=true;
+        for(int32 I=0;I<Items.Num();++I)
+        {
+            const auto& A=Items[I];const auto& B=Entries[I].Line;
+            if(A.Item.InstanceId!=B.Item.InstanceId||A.Count!=B.Count||A.UnitPrice!=B.UnitPrice
+                ||A.Item.Width!=B.Item.Width||A.Item.Height!=B.Item.Height||A.Item.bRotated!=B.Item.bRotated
+                ||A.Item.Data!=B.Item.Data)
+            {bSame=false;break;}
+        }
+        if(bSame)return;
+    }
+    bForceRefresh=false;
+    // Rebuild presentation only on actual list changes, never in Paint / Tick or message-only updates.
     const FString Previous=Selected;Entries.Reset(Items.Num());
     for(const auto& Line:Items)
     {
@@ -139,16 +154,28 @@ void UColdSteelShopGrid::Pack()
 void UColdSteelShopGrid::PreparePageIcons()
 {
     if(Size.X<25||Size.Y<3)return;
-    TMap<FString,FSlateBrush> VisibleBrushes;
+    constexpr int32 MaxCachedCatalogBrushes=64;
+    TSet<FString> ActivePaths;
     const auto* Guns=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
     const auto LoadCatalog=[&](const FString& Path,const FColdSteelItem& Item)
     {
         if(Path.IsEmpty())return false;
-        if(const auto* Existing=VisibleBrushes.Find(Path))return Existing->GetResourceObject()!=nullptr;
-        auto& Brush=VisibleBrushes.Add(Path);
-        if(const auto* Existing=CatalogBrushes.Find(Path))
-            Brush=*Existing;
-        else if(auto* Texture=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Path))
+        ActivePaths.Add(Path);
+        if(const auto* Existing=CatalogBrushes.Find(Path))return Existing->GetResourceObject()!=nullptr;
+        if(CatalogBrushes.Num()>=MaxCachedCatalogBrushes)
+        {
+            for(auto It=CatalogBrushes.CreateIterator();It;++It)
+            {
+                if(!ActivePaths.Contains(It.Key()))
+                {
+                    It.RemoveCurrent();
+                    if(CatalogBrushes.Num()<MaxCachedCatalogBrushes)break;
+                }
+            }
+            if(CatalogBrushes.Num()>=MaxCachedCatalogBrushes)CatalogBrushes.Reset();
+        }
+        auto& Brush=CatalogBrushes.Add(Path);
+        if(auto* Texture=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/Path))
         {
             Brush.SetResourceObject(Texture);
             Brush.ImageSize=FVector2D(Texture->GetSizeX(),Texture->GetSizeY());
@@ -177,7 +204,6 @@ void UColdSteelShopGrid::PreparePageIcons()
         Entry.CatalogIcon=ColdSteelInventory::Text(Item,TEXT("ue_icon"));
         LoadCatalog(Entry.CatalogIcon,Item);
     }
-    CatalogBrushes=MoveTemp(VisibleBrushes);
 }
 void UColdSteelShopGrid::OnIconReady(const FString& Recipe)
 {
@@ -382,7 +408,7 @@ int32 UColdSteelShopGrid::NativePaint(const FPaintArgs& Args,const FGeometry& G,
     }
     if(Entries.IsEmpty())
     {
-        const FString Hint=bSale?TEXT("拖入物品，或右键背包物品加入待售栏"):TEXT("暂无可购买的物品");
+        const FString Hint=bSale?(Shop&&Shop->ShopModel()?Shop->ShopModel()->SaleEmptyHint():FString(TEXT("拖入物品，或右键背包物品加入待售栏"))):FString(TEXT("暂无可购买的物品"));
         const float HintWidth=FMath::Min(float(Extent.X-24),float(Measure->Measure(Hint,ColdSteelUI::TextFont(9)).X));
         const FVector2D At=Origin+FVector2D((Extent.X-HintWidth)*.5,FMath::Max(2.,Extent.Y*.5-8));
         Box(At-FVector2D(8,4),FVector2D(HintWidth+16,24),ColdSteelUI::Content,FLinearColor::Transparent,4,4);

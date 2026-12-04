@@ -97,3 +97,19 @@
    - 本地 1P 对不可见 3P 阴影体降 `LOD2`（`SetForcedLOD(Min(3, NumLODs))`）并跳过 `WorldSubAttachment` 子附件隐藏阴影时，**必须以 `BodyMesh && BodyMesh->bOwnerNoSee` 为门禁**（防止 1P 骑马 `UsesSaddleHands` 可见身体误降 LOD2）；`FPSOutfitRobeCloth` 停模拟时仅在 `GetForcedLOD()==1` 时复位 `0` 避免覆写；`UpdateWorldOwnerVisibility` 同步对 `GetBodyMesh()`、`WorldParts`、`WorldFloatingBook` 施加 `bVisibleInRayTracing=!bHideFromOwner`。
    - 热路径用 `Owner + ComponentCount` 弱引用槽替代每帧 `FindComponentByClass` 时，**多人 Tick 路径（如 `FPSPlayerBodyComponent::TickComponent`、服务端 `GetMeleeAimTransform`）槽位须 `≥16` 且优先复用失效弱指针**，禁止把服务端查询混入客户端 14 组件相机缓存导致 5+ 人联机局抖动。
    - 高面数（`>50k`）非 Nanite 模块化武器配件（如 120k+ 传说后托）必须在导入脚本生成 4 级 LOD（`100%/35%/12%/4%`，`ScreenSize 1.0/0.30/0.12/0.04`），保 1P/近景全细节同时压低 3P 与联机他人的远距面数。
+
+## 村庄室内模块（音频、墙镜、常驻 NPC 与商店网格）性能与内存边界（2026-12-04）
+
+1. **室内多轨环境音与 BGM 按需流式加载与释放（`WorldGeneration/HillsTavernAudio.*`）**：
+   - 严禁在 `BeginPlay` 一次性预载并永久钉死全部环境音与完整 BGM（酒馆 19 份音频合计 `68.37 MB`，其中 5 首 BGM 占 `56.93 MB`），导致未修复或玩家在数公里外仍白占内存与启动 I/O。
+   - 建筑未修复前关闭组件 Tick（`SetComponentTickEnabled(false)`）；远距（`>34 m`）将 Tick 间隔降至 `0.50 s`；在听觉区（`24 m`）外预留 `10 m` 缓冲（`≤34 m`）触发异步预载（零入屋卡顿）；玩家离开 `>45 m` 满 `20 s` 且全部声道淡出后，取消 `StreamableHandle`、对所有 `UAudioComponent` 调 `SetSound(nullptr)` 并清空 `TObjectPtr<USoundBase>` 引用归还 GC。
+2. **近距墙镜实时反射（`WorldGeneration/TavernMirrorReflection.*`）**：
+   - 使用单枚共享 RT（`224×320 RTF_RGBA16f`）+ 按需 `SceneCaptureComponent2D`，仅在玩家位于镜前 `≤3 m`、面向镜面、`WasRecentlyRendered` 且 `ECC_Visibility` 视线无遮挡时以 12 Hz 抓拍（静止时降为 1.5 Hz）；专用服零分配。
+   - 收集待隐藏的 1P 原语（含 `bOnlyOwnerSee`、相机挂载件、未挂载 1P 战术激光 `UTacticalDeviceComponent::CollectFirstPersonEffectPrimitives` 与 1P 态长袍布料同步）**严禁使用全图 `TActorIterator<APawn>`**（避免 12 Hz 遍历全图怪物/野生动物/马匹），应改遍历 `World->GetPlayerControllerIterator()`（`O(Players)`）并按 `12 m` 剔除远端玩家；1P 下才触发 `OutfitRobeDrape` 临时刷新，3P 下不重复刷新。
+   - 静态墙镜的 `MirrorRT / MirrorCenter / MirrorRight / MirrorSize` 仅在切镜或重建资源时写入 MID，避免每帧无意义刷脏渲染线程；玩家离建筑 `>24 m` 降频至 `0.65 s`，`>45 m` 满 `25 s` 自动清空 MID 纹理参数并释放 `SharedRT` 与 `CaptureComp`。
+3. **可卸载 NPC 自定义 AnimInstance 硬引用清理（`NPC/VillageTavernKeeper.cpp`）**：
+   - 接入 `UVillageResidentDetail` 动态卸载的 NPC，在 `ReleaseAppearance()` 回调中必须清空自定义 `UAnimInstance` 持有的所有 `UPROPERTY() TObjectPtr<UAnimSequence>`（如 `SetClips(nullptr, {}, INDEX_NONE)`）并调用 `Body->SetAnimInstanceClass(nullptr)`；仅清空弱指针会导致动画序列与骨架长期滞留内存。
+   - 室内无阴影 NPC 同步关闭 `SetReceivesDecals(false)`、`bAffectDistanceFieldLighting=false`、`SetVisibleInRayTracing(false)`、`SetCastShadow(false)`，默认从 `LOD1` 起步并启用 `URO + OnlyTickPoseWhenRendered`。
+4. **室内分层灯光监测与商店网格防主线程卡顿（`WorldGeneration/HillsTavernSite.*`、`UI/ColdSteelShopGrid.cpp`）**：
+   - 检测异步室内摆件是否增补光源时，用 `O(1)` `Actor->GetComponents().Num()` 比对替代周期性 `TInlineComponentArray<UPointLightComponent*>` 全组件遍历。
+   - `UColdSteelShopGrid::PreparePageIcons` 严禁在待售栏清空或翻页时将 `CatalogBrushes` 整表覆写为空（否则下次加物品会在主线程触发 `FImageUtils::ImportFileAsTexture2D` 同步读盘解码卡顿）；改用上限 64 项的会话缓存（超限时仅淘汰非当前页项，`NativeDestruct` 清空），并在 `SetItems` 中对未变化的列表短路跳过重排与重绘（`ResetPage` 置位 `bForceRefresh` 保证切店必刷新文案）。

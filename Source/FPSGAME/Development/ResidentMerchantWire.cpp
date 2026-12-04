@@ -27,7 +27,7 @@
 namespace ResidentMerchantWire
 {
 const TCHAR* const Products[] = {TEXT("bread"), TEXT("roasted_sausage"), TEXT("hp_potion")};
-constexpr int32 MenuSizes[] = {2, 4, 8};
+constexpr int32 MenuSizes[] = {2, 10, 12};
 
 UClass* SellerClass(int32 I)
 {

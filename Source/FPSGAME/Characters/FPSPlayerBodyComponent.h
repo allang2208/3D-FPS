@@ -62,6 +62,9 @@ public:
     bool UsesWarhammerFirstPersonPass() const;
     /** Local F6 view only; keeps the first-person camera as the gameplay aim anchor. */
     bool IsThirdPersonViewEnabled() const;
+    /** Temporarily keep local 3P body LOD0, hair grooms and robe cloth pose live while actively viewing an optical mirror (0 ms cost elsewhere). */
+    void SetMirrorReflectionActive(bool bActive);
+    bool IsMirrorReflectionActive() const { return bMirrorReflectionActive; }
     bool ShouldShowHelmetVisor() const;
     /** Currently equipped head-armor definition id (local on owner, replicated on remote pawns). */
     FName GetHeadEquipmentDefinition() const { return HeadEquipmentDefinition; }
@@ -397,6 +400,7 @@ private:
     UPROPERTY(Transient) TObjectPtr<class USkeletalMeshComponent> FirstPersonLowerBody;
     bool bLowerBodyRequested=false;
     bool bRideEyeOccluded=false;
+    bool bMirrorReflectionActive=false;
     FVector CloseCameraClearanceOffset=FVector::ZeroVector;
     FVector AppliedCloseCameraOffset=FVector::ZeroVector;
     void InitializeFirstPersonLowerBody();

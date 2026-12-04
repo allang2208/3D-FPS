@@ -1160,7 +1160,7 @@ void AFPSGAMEPlayerController::RefreshRegionMusic()
         HubMusic=NewObject<UAudioComponent>(this);HubMusic->bAutoActivate=false;HubMusic->bAutoDestroy=false;
         HubMusic->bStopWhenOwnerDestroyed=true;HubMusic->bAllowSpatialization=false;HubMusic->RegisterComponent();
     }
-    HubMusic->SetVolumeMultiplier(.6f*HubMusicUserVolume);
+    HubMusic->SetVolumeMultiplier(.6f*HubMusicUserVolume*RegionMusicDuckMultiplier);
     const FSoftObjectPath MusicPath(Path);
     UAssetManager::GetStreamableManager().RequestAsyncLoad(MusicPath,FStreamableDelegate::CreateWeakLambda(this,[this,MusicPath,Serial]()
     {

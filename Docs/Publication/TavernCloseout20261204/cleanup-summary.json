@@ -1,0 +1,122 @@
+{
+  "batch": "TavernCloseout20261204",
+  "created_at": "2026-12-04T12:35:39.691473",
+  "external_full_manifest": "F:/FPSGAMEData/ArtProduction/TavernCloseout20261204/cleanup-manifest.json",
+  "sha256_mismatches": 0,
+  "skipped_with_junctions": [
+    "F:/FPSGAMEData/ArtProduction/HillsVillageTavern/BardFaceMeshy20261203/Host (contains 2 junctions to live F:/FPSGAMEData/Content/)"
+  ],
+  "summary": {
+    "total_files": 280,
+    "total_bytes": 625604331,
+    "total_mb": 596.62,
+    "d_drive_files": 30,
+    "d_drive_mb": 26.55,
+    "f_drive_files": 250,
+    "f_drive_mb": 570.07
+  },
+  "groups": {
+    "One-off build logs & UBA JSON traces from BardFaceMeshy20261203": {
+      "count": 5,
+      "bytes": 536065,
+      "kept_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "mb": 0.51
+    },
+    "Python bytecode cache": {
+      "count": 1,
+      "bytes": 73881,
+      "kept_replacement": "Tools/WorldGeneration/VillageTavern/Bard20261201/*.py",
+      "mb": 0.07
+    },
+    "One-off hearth fire sim probe script": {
+      "count": 1,
+      "bytes": 8194,
+      "kept_replacement": "Source/FPSGAME/WorldGeneration/HillsTavernInterior.cpp (NS_CampfireTorchFire)",
+      "mb": 0.01
+    },
+    "One-off D3D12 hearth verification script": {
+      "count": 1,
+      "bytes": 12773,
+      "kept_replacement": "Tools/WorldGeneration/VillageTavern/KitchenHearth/{author,import_hearth,make_hearth_textures,run_hearth_ue5_host}.py",
+      "mb": 0.01
+    },
+    "One-off D3D12 3-fixes verification script": {
+      "count": 1,
+      "bytes": 13314,
+      "kept_replacement": "Formal assets in /Game/WorldGeneration/VillageTavern/ & Source/FPSGAME/",
+      "mb": 0.01
+    },
+    "One-off D3D12 Bard candlelight verification script": {
+      "count": 1,
+      "bytes": 9068,
+      "kept_replacement": "Tools/WorldGeneration/VillageTavern/Bard20261201/{assemble_bard_and_anim,assemble_bard_meshy,import_bard_meshy_ue,run_bard_meshy_ue5_host}.py",
+      "mb": 0.01
+    },
+    "One-off D3D12 Bard tavern verification script": {
+      "count": 1,
+      "bytes": 20819,
+      "kept_replacement": "Tools/WorldGeneration/VillageTavern/Bard20261201/{assemble_bard_and_anim,assemble_bard_meshy,import_bard_meshy_ue,run_bard_meshy_ue5_host}.py",
+      "mb": 0.02
+    },
+    "One-off D3D12 Keeper rigfix verification script": {
+      "count": 1,
+      "bytes": 13230,
+      "kept_replacement": "Tools/VillageTavernKeeper/RigFix20261204/{rebuild_keeper_rig_weights,polish_keeper_motions_v2,ue5_import_keeper_rigfix,run_keeper_rigfix_ue5_host}.py",
+      "mb": 0.01
+    },
+    "Completed QA screenshots & contact sheets from BardFaceMeshy20261203": {
+      "count": 101,
+      "bytes": 74197474,
+      "kept_replacement": "/Game/WorldGeneration/VillageTavern/BardMeshy/",
+      "mb": 70.76
+    },
+    "Completed QA screenshots & contact sheets from Tavern3Fixes20261203": {
+      "count": 11,
+      "bytes": 14506622,
+      "kept_replacement": "/Game/WorldGeneration/VillageTavern/ & TavernMirrorReflection.cpp",
+      "mb": 13.83
+    },
+    "Completed QA screenshots from KitchenHearth20261203": {
+      "count": 4,
+      "bytes": 1018006,
+      "kept_replacement": "/Game/WorldGeneration/VillageTavern/KitchenHearth/",
+      "mb": 0.97
+    },
+    "Completed QA screenshots & contact sheets from HearthWoodAndFlame20261203": {
+      "count": 27,
+      "bytes": 43380217,
+      "kept_replacement": "/Game/WorldGeneration/VillageTavern/KitchenHearth/ & NS_CampfireTorchFire",
+      "mb": 41.37
+    },
+    "Completed Blender & UE5 D3D12 QA screenshots from TavernKeeperRigFix20261204": {
+      "count": 41,
+      "bytes": 28581442,
+      "kept_replacement": "/Game/Characters/VillageTavernKeeper/",
+      "mb": 27.26
+    },
+    "Reproducible isolated UE5 import host (published SHA-256 verified in Content/, Before/ & publish_receipt.json preserved)": {
+      "count": 65,
+      "bytes": 435753483,
+      "kept_replacement": "/Game/WorldGeneration/VillageTavern/KitchenHearth/ & ArtProduction/.../KitchenHearth20261203/{Before,Before_WoodRedesign,publish_receipt.json}",
+      "mb": 415.57
+    },
+    "One-off UE5 host import log": {
+      "count": 1,
+      "bytes": 324680,
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/VillageTavernKeeper/RigFix20261204/publish_receipt.json",
+      "mb": 0.31
+    },
+    "Blender auto-backup .blend1 duplicate alongside active .blend master": {
+      "count": 5,
+      "bytes": 26318576,
+      "kept_replacement": "D:/FPS3D/FPSGAME/SourceAssets/VillageTavernKeeper/RigFix20261204/Masters/A_TavernKeeper_HandsOnHips.blend",
+      "mb": 25.1
+    },
+    "One-off build logs, MSVC /Zs check rsp files, and pre-edit items.json backup from TavernShopBuySell20261204": {
+      "count": 13,
+      "bytes": 836487,
+      "kept_replacement": "Binaries/Win64/UnrealEditor-FPSGAME.dll & Content/ColdSteelData/items.json",
+      "mb": 0.8
+    }
+  }
+}

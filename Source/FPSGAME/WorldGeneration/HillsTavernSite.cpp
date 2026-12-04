@@ -4,6 +4,8 @@
 #include "ForestVillageRegion.h"
 
 #include "HillsTavernInterior.h"
+#include "HillsTavernAudio.h"
+#include "TavernMirrorReflection.h"
 #include "SmithSignMotion.h"
 #include "VillageInteriorLighting.h"
 #include "HillsWindmill.h"
@@ -11,9 +13,11 @@
 #include "VillageChimneySmoke.h"
 #include "TemperateHillsStreamingPrivate.h"
 #include "AI/NavigationSystemBase.h"
+#include "../NPC/VillageTavernBard.h"
 #include "../NPC/VillageTavernKeeper.h"
 #include "../Building/ColdSteelDoor.h"
 #include "../Building/BuildingDaylight.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/Level.h"
@@ -22,6 +26,48 @@
 #include "PCGComponent.h"
 #include "Engine/LevelStreamingDynamic.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
+
+namespace
+{
+static int32 GTavernFloorLightCulling = 1;
+static FAutoConsoleVariableRef CVarTavernFloorLightCulling(
+    TEXT("fps.Tavern.FloorLightCulling"),
+    GTavernFloorLightCulling,
+    TEXT("1 = dynamically cull off-floor & outdoor-occluded Tavern interior point lights + off-floor Bard Grooms (default), 0 = keep all 32 lights always on."),
+    ECVF_Default);
+
+static int32 GTavernPerfLightOpt = 1;
+static FAutoConsoleVariableRef CVarTavernPerfLightOpt(
+    TEXT("fps.Tavern.PerfLightOpt"),
+    GTavernPerfLightOpt,
+    TEXT("1 = tighten Tavern room/floor light radii & disable redundant GI/Reflections on small candles and bounce fills (default), 0 = legacy radii."),
+    ECVF_Default);
+
+static int32 GTavernIndoorPropPerf = 1;
+static FAutoConsoleVariableRef CVarTavernIndoorPropPerf(
+    TEXT("fps.Tavern.IndoorPropPerf"),
+    GTavernIndoorPropPerf,
+    TEXT("1 = disable redundant VSM shadows, RT BLAS, and Lumen DF on enclosed Tavern PolishV2 indoor furniture while preserving shell/roof/floors (default), 0 = legacy."),
+    ECVF_Default);
+
+static bool IsTavernManagedLightComp(const UPointLightComponent* Lamp)
+{
+    return IsValid(Lamp)
+        && (Lamp->ComponentHasTag(TEXT("VillageTavern.CounterPendant"))
+            || Lamp->ComponentHasTag(TEXT("VillageTavern.InnLight")));
+}
+}
+
+UHillsTavernSite::UHillsTavernSite()
+{
+    PrimaryComponentTick.bCanEverTick = true;
+    PrimaryComponentTick.TickInterval = 0.15f;
+    PrimaryComponentTick.bStartWithTickEnabled = false;
+    PrimaryComponentTick.bAllowTickOnDedicatedServer = false;
+}
 
 void ATemperateHillsWorld::BindStreamedVillageBuildings()
 {
@@ -92,6 +138,36 @@ void UHillsTavernSite::Bind(ATemperateHillsWorld& WorldOwner)
         WorldOwner.OnTavernRepairChanged.AddUObject(this,&UHillsTavernSite::Refresh);
         if (WorldOwner.HasAuthority())
             WorldOwner.TavernAreaOccupied.BindUObject(this,&UHillsTavernSite::RepairAreaOccupied);
+        if (GetOwner()->GetNetMode() != NM_DedicatedServer && !TavernAudio.IsValid())
+        {
+            UHillsTavernAudioComponent* Audio = GetOwner()->FindComponentByClass<UHillsTavernAudioComponent>();
+            if (!Audio)
+            {
+                Audio = NewObject<UHillsTavernAudioComponent>(GetOwner());
+                GetOwner()->AddInstanceComponent(Audio);
+                Audio->RegisterComponent();
+            }
+            TavernAudio = Audio;
+        }
+        if (GetOwner()->GetNetMode() != NM_DedicatedServer && !MirrorReflection.IsValid())
+        {
+            UTavernMirrorReflectionComponent* Mirror = GetOwner()->FindComponentByClass<UTavernMirrorReflectionComponent>();
+            if (!Mirror)
+            {
+                Mirror = NewObject<UTavernMirrorReflectionComponent>(GetOwner());
+                GetOwner()->AddInstanceComponent(Mirror);
+                Mirror->RegisterComponent();
+            }
+            MirrorReflection = Mirror;
+        }
+    }
+    if (UHillsTavernAudioComponent* Audio = TavernAudio.Get())
+    {
+        Audio->SetContext(Hills.Get(), InteriorVision.Get(), Hills->IsTavernRepaired());
+    }
+    if (UTavernMirrorReflectionComponent* Mirror = MirrorReflection.Get())
+    {
+        Mirror->SetRepairedState(Hills->IsTavernRepaired());
     }
     Refresh();
 }
@@ -120,7 +196,19 @@ void UHillsTavernSite::Refresh()
 {
     if (!Hills.IsValid()) return;
     const bool bRepaired = Hills->IsTavernRepaired();
-    if (Hills->HasAuthority()) UpdateKeeper(bRepaired);
+    if (UHillsTavernAudioComponent* Audio = TavernAudio.Get())
+    {
+        Audio->SetContext(Hills.Get(), InteriorVision.Get(), bRepaired);
+    }
+    if (UTavernMirrorReflectionComponent* Mirror = MirrorReflection.Get())
+    {
+        Mirror->SetRepairedState(bRepaired);
+    }
+    if (Hills->HasAuthority())
+    {
+        UpdateKeeper(bRepaired);
+        UpdateBard(bRepaired);
+    }
     if (Furnishings.IsValid() && bShowingRepaired == bRepaired) return;
     if (InteriorVision.IsValid())
         InteriorVision->RoomMaximum.Z = bRepaired ? 952. : 320.;
@@ -149,14 +237,18 @@ void UHillsTavernSite::Refresh()
 
     if (Shell->GetNetMode() != NM_DedicatedServer)
     {
+        if (bRepaired && GTavernIndoorPropPerf != 0)
+        {
+            ApplyIndoorPropPerf(*Shell);
+        }
         TInlineComponentArray<UPointLightComponent*> Lamps(Shell);
         for (UPointLightComponent* Lamp : Lamps)
         {
-            if (Lamp->ComponentHasTag(TEXT("VillageTavern.CounterPendant")) ||
-                Lamp->ComponentHasTag(TEXT("VillageTavern.InnLight")))
+            if (IsTavernManagedLightComp(Lamp))
             {
                 if (bRepaired) UVillageInteriorLighting::ApplyAppearance(Lamp);
                 Lamp->SetVisibility(bRepaired);
+                Lamp->SetHiddenInGame(!bRepaired);
             }
         }
     }
@@ -181,6 +273,332 @@ void UHillsTavernSite::Refresh()
     Furnishings = Interior;
     bShowingRepaired = bRepaired;
     FHillsTavernInterior::Populate(*Interior,*RoomRoot,bRepaired);
+
+    if (Shell->GetNetMode() != NM_DedicatedServer)
+    {
+        ManagedLights.Reset();
+        LastFurnishingsComponentCount = -1;
+        SetComponentTickEnabled(bRepaired);
+        if (bRepaired)
+        {
+            RebuildManagedLights();
+            UpdateFloorLightCulling();
+        }
+    }
+}
+
+void UHillsTavernSite::ApplyIndoorPropPerf(AActor& Shell)
+{
+    TInlineComponentArray<UStaticMeshComponent*> Parts(&Shell);
+    for (UStaticMeshComponent* Part : Parts)
+    {
+        if (!IsValid(Part)) continue;
+        const bool bIsV2IndoorProp = Part->ComponentHasTag(TEXT("VillageTavern.PolishV2"));
+        const bool bIsDecorNoCol = Part->ComponentHasTag(TEXT("VillageTavern.NoCollision"))
+            && !Part->ComponentHasTag(TEXT("VillageTavern.NativeRoomWall"));
+        if (!bIsV2IndoorProp && !bIsDecorNoCol) continue;
+
+        // Enclosed indoor furniture & decorative clutter: all tavern interior lights are NoShadow,
+        // while outer stone facade, roof, floors, and partitions keep full Shadows + RT + Lumen DF.
+        Part->SetCastShadow(false);
+        Part->SetVisibleInRayTracing(false);
+        Part->bAffectDistanceFieldLighting = false;
+        Part->SetReceivesDecals(false);
+
+        if (auto* ISM = Cast<UInstancedStaticMeshComponent>(Part))
+        {
+            const int32 MaxCull = bIsDecorNoCol ? 2200 : 3200;
+            if (ISM->InstanceEndCullDistance <= 0 || ISM->InstanceEndCullDistance > MaxCull)
+            {
+                ISM->SetCullDistances(MaxCull - 500, MaxCull);
+            }
+        }
+        else
+        {
+            const float MaxDraw = bIsDecorNoCol ? 2200.f : 3200.f;
+            if (Part->LDMaxDrawDistance <= 0.f || Part->LDMaxDrawDistance > MaxDraw)
+            {
+                Part->LDMaxDrawDistance = MaxDraw;
+            }
+        }
+    }
+}
+
+void UHillsTavernSite::RebuildManagedLights()
+{
+    ManagedLights.Reset();
+    AActor* Shell = GetOwner();
+    if (!IsValid(Shell) || Shell->GetNetMode() == NM_DedicatedServer) return;
+
+    const FTransform InvShell = Shell->GetActorTransform().Inverse();
+    const bool bOpt = (GTavernPerfLightOpt != 0);
+
+    auto RegisterLamp = [&](UPointLightComponent* Lamp, bool bIsRuntime)
+    {
+        if (!IsValid(Lamp)) return;
+        const FVector Local = InvShell.TransformPosition(Lamp->GetComponentLocation());
+        const uint8 Floor = (Local.Z < 310.0) ? 0 : ((Local.Z < 625.0) ? 1 : 2);
+        const bool bNoIES = Lamp->ComponentHasTag(TEXT("VillageInterior.NoIES"));
+        const bool bBounceFill = bNoIES && Lamp->SourceRadius >= 70.f;
+        const bool bSmallCandle = bNoIES && !bBounceFill && Lamp->SourceRadius <= 22.f && Lamp->AttenuationRadius <= 650.f;
+        const bool b2FGuestRoom = (Floor == 1) && !bBounceFill && FMath::Abs(Local.Y - 200.0) > 150.0;
+        const bool bStairwell = (Local.X < -340.0);
+        const bool bWindowAnchor =
+            (Floor == 0 && !bIsRuntime && !bBounceFill && Local.X > -160.0 && Local.X < 60.0 && Local.Y < 260.0) // 1F Taproom chandeliers
+            || (Floor == 1 && !bBounceFill && !b2FGuestRoom && Local.X > -220.0 && Local.X < 280.0)               // 2F corridor
+            || (Floor == 2 && !bBounceFill && Local.X > 120.0 && Local.Y < 80.0);                                 // 3F parlour chandelier
+
+        if (bOpt)
+        {
+            float MaxR = Lamp->AttenuationRadius;
+            float MaxDraw = Lamp->MaxDrawDistance;
+            if (bSmallCandle)
+            {
+                MaxR = FMath::Min(MaxR, bIsRuntime ? 360.f : 420.f);
+                MaxDraw = (MaxDraw <= 0.f) ? 1400.f : FMath::Min(MaxDraw, 1400.f);
+                Lamp->bAffectGlobalIllumination = false;
+                Lamp->bAffectReflection = false;
+                Lamp->SetIndirectLightingIntensity(0.f);
+            }
+            else if (bBounceFill)
+            {
+                MaxR = FMath::Min(MaxR, Floor == 1 ? 640.f : 720.f);
+                MaxDraw = (MaxDraw <= 0.f) ? 1900.f : FMath::Min(MaxDraw, 1900.f);
+                Lamp->bAffectReflection = false;
+                // Diffuse fill lights already approximate bounce; disabling secondary GI cuts Lumen SurfaceCache direct lighting cost.
+                Lamp->bAffectGlobalIllumination = false;
+                Lamp->SetIndirectLightingIntensity(0.f);
+            }
+            else if (b2FGuestRoom)
+            {
+                // 4x3.5m enclosed guest rooms do not need 7.8m spheres bleeding through 2 floors and 3 masonry walls.
+                MaxR = FMath::Min(MaxR, 560.f);
+                MaxDraw = (MaxDraw <= 0.f) ? 1700.f : FMath::Min(MaxDraw, 1700.f);
+            }
+            else if (Floor == 0)
+            {
+                MaxR = FMath::Min(MaxR, bIsRuntime ? 520.f : 720.f);
+                MaxDraw = (MaxDraw <= 0.f) ? 2000.f : FMath::Min(MaxDraw, 2000.f);
+            }
+            else if (Floor == 1)
+            {
+                MaxR = FMath::Min(MaxR, 660.f);
+                MaxDraw = (MaxDraw <= 0.f) ? 1900.f : FMath::Min(MaxDraw, 1900.f);
+            }
+            else
+            {
+                MaxR = FMath::Min(MaxR, 760.f);
+                MaxDraw = (MaxDraw <= 0.f) ? 2000.f : FMath::Min(MaxDraw, 2000.f);
+            }
+
+            if (Lamp->AttenuationRadius > MaxR + 1.f)
+            {
+                Lamp->SetAttenuationRadius(MaxR);
+            }
+            if (MaxDraw > 0.f && (Lamp->MaxDrawDistance <= 0.f || Lamp->MaxDrawDistance > MaxDraw + 1.f))
+            {
+                Lamp->SetMaxDrawDistance(MaxDraw);
+                Lamp->SetMaxDistanceFadeRange(FMath::Min(400.f, MaxDraw * 0.25f));
+            }
+        }
+
+        FManagedLight Entry;
+        Entry.Light = Lamp;
+        Entry.Floor = Floor;
+        Entry.bWindowAnchor = bWindowAnchor;
+        Entry.bStairwell = bStairwell;
+        Entry.bActive = Lamp->IsVisible();
+        ManagedLights.Add(Entry);
+    };
+
+    TInlineComponentArray<UPointLightComponent*> ShellLamps(Shell);
+    for (UPointLightComponent* Lamp : ShellLamps)
+    {
+        if (IsTavernManagedLightComp(Lamp))
+        {
+            RegisterLamp(Lamp, false);
+        }
+    }
+
+    int32 FurnishCompCount = 0;
+    if (AActor* Interior = Furnishings.Get())
+    {
+        FurnishCompCount = Interior->GetComponents().Num();
+        TInlineComponentArray<UPointLightComponent*> RuntimeLamps(Interior);
+        for (UPointLightComponent* Lamp : RuntimeLamps)
+        {
+            RegisterLamp(Lamp, true);
+        }
+    }
+    LastFurnishingsComponentCount = FurnishCompCount;
+}
+
+void UHillsTavernSite::UpdateFloorLightCulling()
+{
+    AActor* Shell = GetOwner();
+    UWorld* World = GetWorld();
+    if (!bShowingRepaired || !IsValid(Shell) || !World || Shell->GetNetMode() == NM_DedicatedServer)
+    {
+        return;
+    }
+
+    // O(1) component-count check to re-index once async 1F dressing lights finish spawning on Furnishings.
+    if (AActor* Interior = Furnishings.Get())
+    {
+        if (Interior->GetComponents().Num() != LastFurnishingsComponentCount)
+        {
+            RebuildManagedLights();
+        }
+    }
+
+    // Locate local player camera (Listen-Server & Multi-PIE safe). In headless QA without a local PC, keep all visible.
+    APlayerController* LocalPC = nullptr;
+    for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+    {
+        APlayerController* Cand = It->Get();
+        if (IsValid(Cand) && Cand->IsLocalController())
+        {
+            LocalPC = Cand;
+            break;
+        }
+    }
+
+    auto EnsureResidentsLocated = [&]()
+    {
+        if (!Bard.IsValid())
+        {
+            for (TActorIterator<AVillageTavernBard> It(World); It; ++It)
+            {
+                if (IsValid(*It))
+                {
+                    Bard = *It;
+                    break;
+                }
+            }
+        }
+        if (!Keeper.IsValid())
+        {
+            for (TActorIterator<AVillageTavernKeeper> It(World); It; ++It)
+            {
+                if (IsValid(*It))
+                {
+                    Keeper = *It;
+                    break;
+                }
+            }
+        }
+    };
+
+    const bool bCullEnabled = (GTavernFloorLightCulling != 0) && (LocalPC != nullptr);
+    if (!bCullEnabled)
+    {
+        EnsureResidentsLocated();
+        if (!FMath::IsNearlyEqual(PrimaryComponentTick.TickInterval, 0.15f))
+        {
+            SetComponentTickInterval(0.15f);
+        }
+        for (FManagedLight& E : ManagedLights)
+        {
+            if (UPointLightComponent* L = E.Light.Get(); IsValid(L) && !E.bActive)
+            {
+                L->SetVisibility(true);
+                E.bActive = true;
+            }
+        }
+        if (AVillageTavernBard* BardActor = Bard.Get())
+        {
+            BardActor->SetPerformanceDetailActive(true);
+        }
+        if (AVillageTavernKeeper* KeeperActor = Keeper.Get())
+        {
+            KeeperActor->SetPerformanceDetailActive(true);
+        }
+        return;
+    }
+
+    FVector EyeWorld = FVector::ZeroVector;
+    FRotator EyeRot = FRotator::ZeroRotator;
+    LocalPC->GetPlayerViewPoint(EyeWorld, EyeRot);
+    const FVector LocalEye = Shell->GetActorTransform().InverseTransformPosition(EyeWorld);
+
+    const double DistSqFromCenter = LocalEye.SizeSquared();
+    const bool bBeyondRange = DistSqFromCenter > FMath::Square(2400.0);
+    const float DesiredInterval = bBeyondRange ? 0.50f : 0.15f;
+    if (!FMath::IsNearlyEqual(PrimaryComponentTick.TickInterval, DesiredInterval))
+    {
+        SetComponentTickInterval(DesiredInterval);
+    }
+
+    // Only scan for replicated 1F residents when viewer is within 24 m of the tavern (zero TActorIterator overhead across the map).
+    if (!bBeyondRange)
+    {
+        EnsureResidentsLocated();
+    }
+    const bool bInsideEnvelope =
+        LocalEye.X >= -760.0 && LocalEye.X <= 760.0 &&
+        LocalEye.Y >= -580.0 && LocalEye.Y <= 920.0 &&
+        LocalEye.Z >= -80.0  && LocalEye.Z <= 1060.0;
+
+    bool bWantFloor[3] = { false, false, false };
+    bool bLookUpStairs = false;
+    bool bWant1FResidentDetail = false;
+
+    if (!bBeyondRange)
+    {
+        if (bInsideEnvelope)
+        {
+            const bool bOnStairwell = (LocalEye.X < -240.0);
+            bWantFloor[0] = (LocalEye.Z < 440.0) || (bOnStairwell && LocalEye.Z < 540.0);
+            bWantFloor[1] = (LocalEye.Z >= 240.0 && LocalEye.Z < 740.0) || bOnStairwell;
+            bWantFloor[2] = (LocalEye.Z >= 520.0) || (bOnStairwell && LocalEye.Z >= 460.0);
+            bLookUpStairs = (LocalEye.Z < 340.0 && LocalEye.X < -120.0);
+            bWant1FResidentDetail = bWantFloor[0];
+        }
+        else
+        {
+            // Outside on street/courtyard: keep only window-facing anchors warm; activate 1F residents near front doorway.
+            const double DistSqDoor = FVector::DistSquared(LocalEye, FVector(0.0, -426.0, 120.0));
+            bWant1FResidentDetail = (DistSqDoor <= FMath::Square(1100.0));
+        }
+    }
+
+    for (FManagedLight& E : ManagedLights)
+    {
+        UPointLightComponent* L = E.Light.Get();
+        if (!IsValid(L)) continue;
+        bool bWant = false;
+        if (!bBeyondRange)
+        {
+            if (bInsideEnvelope)
+            {
+                bWant = bWantFloor[E.Floor] || (bLookUpStairs && E.Floor == 1 && E.bStairwell);
+            }
+            else
+            {
+                bWant = E.bWindowAnchor;
+            }
+        }
+        if (E.bActive != bWant)
+        {
+            L->SetVisibility(bWant);
+            E.bActive = bWant;
+        }
+    }
+
+    if (AVillageTavernBard* BardActor = Bard.Get())
+    {
+        BardActor->SetPerformanceDetailActive(bWant1FResidentDetail);
+    }
+    if (AVillageTavernKeeper* KeeperActor = Keeper.Get())
+    {
+        KeeperActor->SetPerformanceDetailActive(bWant1FResidentDetail);
+    }
+}
+
+void UHillsTavernSite::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+    Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+    UpdateFloorLightCulling();
 }
 
 void UHillsTavernSite::UpdateRoomDoors(bool bRepaired)
@@ -196,7 +614,7 @@ void UHillsTavernSite::UpdateRoomDoors(bool bRepaired)
     AActor* Shell = GetOwner();
     TInlineComponentArray<UStaticMeshComponent*> Sockets(Shell);
     FActorSpawnParameters Spawn;
-    Spawn.Owner = Hills.Get();
+    Spawn.Owner = Shell;
     Spawn.OverrideLevel = Shell->GetLevel();
     Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
     for (UStaticMeshComponent* Socket : Sockets)
@@ -204,11 +622,10 @@ void UHillsTavernSite::UpdateRoomDoors(bool bRepaired)
         if (!Socket->ComponentHasTag(TEXT("VillageTavern.RoomDoor")) || !Socket->GetStaticMesh()) continue;
         if (auto* Door = GetWorld()->SpawnActor<AColdSteelDoor>(AColdSteelDoor::StaticClass(), Socket->GetComponentTransform(), Spawn))
         {
-            // Hang the leaves on the east jamb on both sides of the corridor.
-            // This keeps their sweep away from the beds in the western rooms.
+            // Hang the leaves on the east jamb on both sides of the corridor and allow
+            // bidirectional away-from-player manual swing.
             const bool bPositiveHinge = Socket->GetRelativeRotation().Yaw < 0.f;
             Door->ConfigureStandaloneLeaf(Socket->GetStaticMesh(), bPositiveHinge, .65f, 0.f);
-            Door->SetInwardOnly();
             RoomDoors.Add(Door);
         }
     }
@@ -236,15 +653,53 @@ void UHillsTavernSite::UpdateKeeper(bool bRepaired)
         StandingPoint * Shell->GetActorTransform(), Spawn);
 }
 
+void UHillsTavernSite::UpdateBard(bool bRepaired)
+{
+    if (!bRepaired)
+    {
+        if (Bard.IsValid()) Bard->Destroy();
+        Bard.Reset();
+        return;
+    }
+    if (Bard.IsValid()) return;
+
+    AActor* Shell = GetOwner();
+    // Stand cleanly beside the West flank of the 1F bar counter (post-refit (-296, 464, -2.3),
+    // 76 cm West of the counter end at X=-220), angled 18 deg inward toward the taproom & bar guests.
+    FVector Standing(-326., 188., -2.3);
+    if (Shell->ActorHasTag(TEXT("VillageTavern.HallRoadR3"))) Standing += FHillsTavernInterior::RefitCounterOffset;
+    const FTransform StandingPoint(FRotator(0., -72., 0.), Standing);
+    FActorSpawnParameters Spawn;
+    Spawn.Owner = Hills.Get();
+    Spawn.OverrideLevel = Shell->GetLevel();
+    Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    Bard = GetWorld()->SpawnActor<AVillageTavernBard>(AVillageTavernBard::StaticClass(),
+        StandingPoint * Shell->GetActorTransform(), Spawn);
+}
+
 void UHillsTavernSite::EndPlay(EEndPlayReason::Type Reason)
 {
+    SetComponentTickEnabled(false);
+    ManagedLights.Reset();
+    LastFurnishingsComponentCount = -1;
     if (Hills.IsValid())
     {
         Hills->OnTavernRepairChanged.RemoveAll(this);
         if (Hills->TavernAreaOccupied.IsBoundToObject(this)) Hills->TavernAreaOccupied.Unbind();
     }
-    UpdateKeeper(false);
-    UpdateRoomDoors(false);
+    if (GetOwner() && GetOwner()->HasAuthority())
+    {
+        UpdateKeeper(false);
+        UpdateBard(false);
+        UpdateRoomDoors(false);
+    }
+    else
+    {
+        // Multiplayer clients only hold non-owning weak refs to server-replicated NPCs & doors.
+        Keeper.Reset();
+        Bard.Reset();
+        RoomDoors.Reset();
+    }
     if (Furnishings.IsValid()) Furnishings->Destroy();
     Furnishings.Reset();
     Hills.Reset();

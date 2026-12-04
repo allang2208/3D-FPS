@@ -47,6 +47,8 @@ public:
     bool ReadSunRays(FVector& Direction) const;
     /** UDW samples this actor's location, weather volumes and precipitation occlusion. */
     bool SampleActorRain(AActor* Actor,float& ExposedRain);
+    /** Local interior audio shelter damping (0 = outdoors full rain, up to 0.85 = heavily muffled indoors). */
+    void SetIndoorWeatherAudioDamping(float Damping);
 
     UPROPERTY(EditAnywhere,Category="Weather|Thunder",meta=(ClampMin="0.0"))
     float CloseThunderSecondsPerKm=2.915f;
@@ -86,7 +88,7 @@ private:
     TWeakObjectPtr<class UAudioComponent> LastGlobalRainSound,LastDirectionalRainSound;
     TWeakObjectPtr<UFunction> NativeThunderDelayFunction;
     TWeakFieldPtr<FProperty> NativeThunderDelayResult;
-    float OriginalThunderDelay=0.f,LastRainVolume=-1.f;
+    float OriginalThunderDelay=0.f,LastRainVolume=-1.f,IndoorWeatherAudioDamping=0.f;
     bool bWeatherAudioConfigured=false,bOwnThunderDelay=false,bRainAudioOverride=false;
     TArray<FVector2D> ThunderDuckWindows;
     void ConfigureWeatherAudio();

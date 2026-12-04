@@ -134,7 +134,9 @@ void UColdSteelShopWidget::NativeOnInitialized()
         auto* Section=WidgetTree->ConstructWidget<UVerticalBox>();Area->SetContent(Section);
         auto* Heading=WidgetTree->ConstructWidget<UHorizontalBox>();
         Section->AddChildToVerticalBox(Heading)->SetPadding(FMargin(12,6,12,6));
-        auto* Title=Heading->AddChildToHorizontalBox(ShopText(WidgetTree,Sale?TEXT("待售物品"):TEXT("购买物品"),16,true));
+        auto* TitleText=ShopText(WidgetTree,Sale?TEXT("待售物品"):TEXT("购买物品"),16,true);
+        if(Sale)SaleSectionTitle=TitleText;
+        auto* Title=Heading->AddChildToHorizontalBox(TitleText);
         Title->SetSize(FSlateChildSize(ESlateSizeRule::Fill));Title->SetVerticalAlignment(VAlign_Center);
         auto* Previous=ShopButton(WidgetTree,TEXT("上一页"));Heading->AddChildToHorizontalBox(Previous);
         auto* PageText=ShopText(WidgetTree,TEXT("1 / 1"),12);PageText->SetJustification(ETextJustify::Center);
@@ -211,9 +213,10 @@ void UColdSteelShopWidget::ResetSession()
 {
     CancelConfirmation();
     FString Title=TEXT("商店");
-    if(Model->IsPurchaseOnly())Title=Model->MerchantName();
+    if(Model->HasResidentMenu())Title=Model->MerchantName();
     else if(Model->IsArtisanShop())Title=Model->MerchantName()+TEXT("商店");
     ShopSet(ShopTitle,Title);
+    if(SaleSectionTitle)ShopSet(SaleSectionTitle,Model->SaleSectionTitle());
     const bool bPurchaseOnly=Model->IsPurchaseOnly();
     if(auto Panel=StaticCastSharedPtr<SColdSteelHorseMarket>(HorseMarket->GetContent()))Panel->ResetSelection();
     const bool Stable=Model->IsStableShop();
@@ -253,7 +256,7 @@ void UColdSteelShopWidget::GridChanged(bool Sale,bool ResetQuantity)
     auto* Action=Sale?SaleAction.Get():BuyAction.Get();
     FString Description;
     const auto* Line=Grid->SelectedLine(&Description);
-    if(!Line)Description=Sale?TEXT("拖入或右键背包物品加入待售"):TEXT("选择商品购买，右键购买 1 件");
+    if(!Line)Description=Sale?(Model?Model->SaleInfoHint():FString(TEXT("拖入或右键背包物品加入待售"))):FString(TEXT("选择商品购买，右键购买 1 件"));
     ShopSet(Info,Description);Action->SetIsEnabled(Line!=nullptr);
     Quantity->SetIsEnabled(Line && (Sale || !Model->SellsSingleItems()));
     if(ResetQuantity||(Sale&&!Quantity->HasKeyboardFocus()))Quantity->SetText(FText::FromString(FString::Printf(TEXT("%lld"),Line&&Sale?Line->Count:1)));

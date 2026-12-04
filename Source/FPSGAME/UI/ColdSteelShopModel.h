@@ -47,7 +47,12 @@ public:
     bool IsArtisanShop() const { return !Merchant.IsExplicitlyNull(); }
     bool IsTavernShop() const;
     bool IsHerbalistShop() const;
-    bool IsPurchaseOnly() const { return Menu != nullptr; }
+    bool HasResidentMenu() const { return Menu != nullptr; }
+    bool IsPurchaseOnly() const;
+    bool PassesSaleFilter(const FColdSteelItem& Item) const;
+    FString SaleSectionTitle() const;
+    FString SaleEmptyHint() const;
+    FString SaleInfoHint() const;
     void WatchSeller(FSimpleDelegate OnLeft);
     FString MerchantName() const;
     static bool ExecuteNetworkTrade(UColdSteelStatusModel* Profile,const FColdSteelInventoryRequest& Request,const FString& HostSlot,FString& Reason);
@@ -91,9 +96,16 @@ private:
     TWeakObjectPtr<class APawn> BuyerPawn;
     FTimerHandle ReachTimer;
     FDelegateHandle StockHandle;
+    struct FSaleRule
+    {
+        double BasePrice = 0.;
+        double MaxUses = 1.;
+        bool bAcceptedByShop = true;
+    };
+    const FSaleRule& SaleRuleFor(const FString& Definition) const;
     TArray<FColdSteelItem> Shelf;
     TArray<FColdSteelShopSelection> Basket;
-    mutable TMap<FString,FVector2D> SaleRules;
+    mutable TMap<FString, FSaleRule> SaleRules;
     FString Message;
     uint32 BasketRevision = 0;
     bool bOpen = false;

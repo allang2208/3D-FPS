@@ -13,3 +13,10 @@
 ## 无渲染设备也能解析目录图
 
 `UColdSteelWeaponIcons::Request` 先算配方键。命中缓存直接返回；`!FApp::CanEverRender()` 或 `GUsingNullRHI` 时也返回键，省掉实时拍摄排队。商店绘制时优先已就绪的实时图，目录候选依次为配件变体、`Icons/<Definition>.png`、物品的 `ue_icon`。例如魔晶双手剑使用 `Content/ColdSteelData/Icons/ue_frost_crystal_sword.png`，此目录由 `FPSGAME.Build.cs` 的 UFS 运行时依赖随包携带。NullRHI 可用于读回路径和状态；图标的屏幕观感需要有渲染设备的画面。
+
+## 居民商店双向交易、类目收购白名单与服务端权威（2026-12-04）
+
+- **菜单归属与纯购开关解耦（`UI/ColdSteelShopModel.*`）**：居民商贩菜单（`FColdSteelResidentMenu`）的货架定价、距离监控（`WatchSeller`/`SellerHasLeft`/`CanTrade`）与店名标题统一走 `HasResidentMenu()`，是否隐藏待售栏与禁用收购统一走 `IsPurchaseOnly()`（`Menu != nullptr && Menu->SellMode == nullptr`）。需要同时支持出售与收购的居民店（如酒馆 `TavernShopMenu`）只需配置 `SellMode`、`SaleSectionTitle`、`SaleEmptyHint`、`SaleInfoHint`、`SellRejectPrompt` 与 `AcceptsSaleItem`，其余纯购店零改动。
+- **可信目录白名单与过期拦截**：收购类目限制（如酒馆仅收食物与饮品，严禁药水/合剂/灵药、生肉、祭品、装备与材料）必须基于 `Model->CreateItem(Definition)` 解析服务端可信目录字段（如 `category == "consumable"`、排除 `potion`/`elixir`/药水/药剂/合剂/灵药及 `useEffect` 含 `hp`/`mp`/`maxHpPercent`/`maxMpPercent`、要求食物/饮料/酒饮或正 `hunger`/`maxHungerPercent`/`hydration`/`alcohol`），绝不信任客户端实例 JSON；可腐败食物同步在 `CanSell` 拦截 `ColdSteelFood::IsExpired`。单件售价规则（目录 `price`、多口 `maxUses`、搜索物 `sell_souls`）与白名单判定一并缓存在会话级 `FSaleRule` 表内。
+- **单机与联机统一服务端权威**：`ConfirmSale` 在居民商店下与联机共用 `UColdSteelShopModel::ExecuteNetworkTrade`（专用 `<vendor>.sell` 模式，如 `tavern.sell`），服务端校验商贩类型、同世界、`Profile->RuntimePawn() == R.Pawn`、`ResidentConversation::CanReach`、逐项目录过滤器、`CanSell`、防溢出重算 `Credit == R.Count` 及客机 `ServerSoulCredits` 记账。可售自制/烤制食物必须在 `Content/ColdSteelData/items.json` 配置目录 `price`，以保证 50% 回收价与多口剩余比例折算生效。
+- **商店网格防卡顿与动态文案（`UI/ColdSteelShopWidget.*`、`ColdSteelShopGrid.cpp`）**：待售栏标题、空栏提示与操作提示由模型按当前商店动态提供；`CatalogBrushes` 保留上限 64 项的会话缓存（避免清空待售栏/翻页重复同步读盘解码 PNG），`SetItems` 对无变更列表直接短路跳过重排重绘。

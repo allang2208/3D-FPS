@@ -17,6 +17,8 @@ public:
     bool DescribePart(const class UStaticMeshComponent* Part,FName& Variant,bool& bAuthoredAxis) const;
     bool ReadLaserSample(FFPSBodyLaserSample& Out) const;
     void SetPresentationHidden(bool Hidden);
+    /** Collect local 1P beam/dot primitives so optical mirrors hide 1P camera lasers while keeping 3P world lasers. */
+    void CollectFirstPersonEffectPrimitives(TArray<class UPrimitiveComponent*>& Out) const;
     virtual void TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Function) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 private:

@@ -134,5 +134,13 @@ void AFPSGAMEPlayerController::CloseGameMenu()
 void AFPSGAMEPlayerController::SetHubMusicUserVolume(float Volume)
 {
     HubMusicUserVolume=FMath::Clamp(Volume,0.f,1.f);
-    if (HubMusic) HubMusic->SetVolumeMultiplier(.6f*HubMusicUserVolume);
+    if (HubMusic) HubMusic->SetVolumeMultiplier(.6f*HubMusicUserVolume*RegionMusicDuckMultiplier);
+}
+
+void AFPSGAMEPlayerController::SetRegionMusicDuckMultiplier(float Multiplier)
+{
+    const float Clamped=FMath::Clamp(Multiplier,0.f,1.f);
+    if (FMath::IsNearlyEqual(RegionMusicDuckMultiplier,Clamped,.002f)) return;
+    RegionMusicDuckMultiplier=Clamped;
+    if (HubMusic) HubMusic->SetVolumeMultiplier(.6f*HubMusicUserVolume*RegionMusicDuckMultiplier);
 }

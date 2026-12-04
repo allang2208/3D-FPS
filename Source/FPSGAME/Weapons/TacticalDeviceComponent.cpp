@@ -169,6 +169,13 @@ void UTacticalDeviceComponent::SetPresentationHidden(bool Hidden)
 {
     bPresentationHidden=Hidden;if(Body)Body->SetVisibility(!Hidden && IsComponentTickEnabled());if(Hidden)HideEffects();
 }
+void UTacticalDeviceComponent::CollectFirstPersonEffectPrimitives(TArray<UPrimitiveComponent*>& Out) const
+{
+    if(bWorldPresentation)return;
+    if(IsValid(Body))Out.AddUnique(Body.Get());
+    if(IsValid(Dot))Out.AddUnique(Dot.Get());
+    if(IsValid(Beam))Out.AddUnique(Beam.Get());
+}
 bool UTacticalDeviceComponent::DescribePart(const UStaticMeshComponent* Part,FName& Variant,bool& bAuthoredAxis) const
 {
     if(bWorldPresentation||Part!=Body||!IsComponentTickEnabled())return false;

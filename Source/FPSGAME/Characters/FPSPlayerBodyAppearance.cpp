@@ -485,7 +485,7 @@ void UFPSPlayerBodyComponent::UpdateAppearanceVisibility()
     const auto* Body=GetBodyMesh();if(!Body)return;
     const bool Visible=Body->IsVisible()&&!Body->bHiddenInGame;
     const bool HideHead=Body->bOwnerNoSee||((IsDeathViewActive()||UHorseRiderComponent::IsRiding(Character.Get()))&&!IsThirdPersonViewEnabled());
-    const bool bSuppressLocalFirstPersonGrooms=HideHead&&Character.IsValid()&&Character->IsLocallyControlled()&&FPSBodyAppearanceCVars::GFirstPersonHideGrooms!=0;
+    const bool bSuppressLocalFirstPersonGrooms=HideHead&&!bMirrorReflectionActive&&Character.IsValid()&&Character->IsLocallyControlled()&&FPSBodyAppearanceCVars::GFirstPersonHideGrooms!=0;
     TArray<UPrimitiveComponent*> Parts;if(HeadMesh)Parts.Add(HeadMesh);
     if(HeadEquipment)Parts.Add(HeadEquipment);
     for(auto* Part:Parts)

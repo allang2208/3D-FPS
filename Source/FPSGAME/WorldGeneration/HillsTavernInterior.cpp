@@ -1,4 +1,5 @@
 #include "HillsTavernInterior.h"
+#include "FluidPresentationSubsystem.h"
 #include "VillageInteriorLighting.h"
 
 #include "Components/InstancedStaticMeshComponent.h"
@@ -10,6 +11,8 @@
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/PackageName.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
 
 const FVector FHillsTavernInterior::RefitCounterOffset(30.,276.,0.);
 
@@ -22,7 +25,8 @@ enum class EProp : uint8
     Cup, Jug, Dish, Sherd, Bread, Baguette, Sausage, Chicken, Ribs, Lantern, Timber,
     GameBoard, AbandonedBoard, DryingRack, EmptyDryingRack,
     Screen, DamagedScreen, Hearth, ColdHearth, PrepBench, BrokenPrepBench, WashStand, BrokenWashStand,
-    Carrots, Bowl, StewBowl, BrokenBowl, Chopsticks, WoodSpoon, Count
+    Carrots, Bowl, StewBowl, BrokenBowl, Chopsticks, WoodSpoon,
+    Candlestick, FirewoodRack, Count
 };
 struct FPropModel { const TCHAR* Package; bool bBlocks; };
 constexpr FPropModel Models[] = {
@@ -63,7 +67,9 @@ constexpr FPropModel Models[] = {
     {TEXT("/Game/WorldGeneration/VillageTavern/DiningBowls/SM_TavernStewBowl"),false},
     {TEXT("/Game/WorldGeneration/VillageTavern/DiningBowls/SM_TavernBrokenBowl"),false},
     {TEXT("/Game/WorldGeneration/VillageTavern/EatingUtensils/SM_TavernChopsticks"),false},
-    {TEXT("/Game/WorldGeneration/VillageTavern/EatingUtensils/SM_TavernWoodSpoon"),false}
+    {TEXT("/Game/WorldGeneration/VillageTavern/EatingUtensils/SM_TavernWoodSpoon"),false},
+    {TEXT("/Game/WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR6/Props/SM_WH_Candlestick_R6"),false},
+    {TEXT("/Game/WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR6/Props/SM_WH_FirewoodRack_R6"),true}
 };
 static_assert(UE_ARRAY_COUNT(Models) == int32(EProp::Count));
 
@@ -147,7 +153,8 @@ void FurnishTaproom(TArray<FPlacement>& Out, bool bRearRange, bool bRefit)
         {EProp::Cup,{-38.,-14.,0.},145.}, {EProp::Cup,{27.,-24.,0.},215.},
         {EProp::StewBowl,{15.,29.,0.},-14.}, {EProp::WoodSpoon,{30.,24.,0.},67.},
         {EProp::Bowl,{-32.,7.,0.},73.}, {EProp::Chopsticks,{-29.,23.,0.},-9.},
-        {EProp::Bread,{3.,-31.,0.},-35.,16.}});
+        {EProp::Bread,{3.,-31.,0.},-35.,16.},
+        {EProp::Candlestick,{20.,2.,0.},-18.}});
     // Opposing seats face the two players' edges of the open board.
     SeatGroup(Out,bRefit ? FVector(-300.,131.,-2.1) : FVector(-408.,119.,-2.1),82.,{{67.,79.,-2.1},{238.,80.,-2.8}},{
         {EProp::GameBoard,{-2.,0.,0.},-24.}, {EProp::Lantern,{34.,-13.,0.},28.,-26.},
@@ -157,7 +164,8 @@ void FurnishTaproom(TArray<FPlacement>& Out, bool bRearRange, bool bRefit)
         {EProp::Cup,{16.,-33.,0.},195.}, {EProp::Chicken,{28.,13.,0.},25.,20.5},
         {EProp::Chopsticks,{35.,-6.,0.},-151.}, {EProp::StewBowl,{-32.,9.,0.},-48.},
         {EProp::WoodSpoon,{-29.,26.,0.},165.}, {EProp::Bread,{-7.,-28.,0.},-77.,15.},
-        {EProp::Chopsticks,{-26.,-24.,0.},77.}});
+        {EProp::Chopsticks,{-26.,-24.,0.},77.},
+        {EProp::Candlestick,{-14.,-8.,0.},24.}});
     const FVector StaffTable = bRearRange ? FVector(-280.,543.,-1.2) : FVector(-457.,-213.,-1.2);
     SeatGroup(Out,bRefit ? FVector(124.,102.,-1.2) : StaffTable,36.,{{65.,84.,-1.0},{220.,82.,-1.4},{299.,86.,-1.3}},{
         {EProp::Lantern,{0.,3.,0.},-8.,-26.}, {EProp::Cup,{-9.,33.,0.},177.},
@@ -179,7 +187,8 @@ void FurnishTaproom(TArray<FPlacement>& Out, bool bRearRange, bool bRefit)
         {EProp::Baguette,{-186.,196.,CounterTop},8.,34.},
         {EProp::Dish,{-227.,165.,CounterTop},51.}, {EProp::Chicken,{-227.,165.,CounterTop+1.25},74.,21.},
         {EProp::Dish,{-189.,165.,CounterTop},-14.}, {EProp::Sausage,{-189.,165.,CounterTop+1.25},-8.,20.},
-        {EProp::Chopsticks,{-211.,192.,CounterTop},81.}
+        {EProp::Chopsticks,{-211.,192.,CounterTop},81.},
+        {EProp::Candlestick,{-148.,174.,CounterTop},16.}
     });
 
     const int32 RackContentsStart = Out.Num();
@@ -206,6 +215,15 @@ void FurnishTaproom(TArray<FPlacement>& Out, bool bRearRange, bool bRefit)
                 Piece.Contact.Y += 398.;
             else if (bRefit)
                 Piece.Contact += FHillsTavernInterior::RefitCounterOffset;
+        }
+        if (bRefit)
+        {
+            // Three interactive bar-front stools facing the Tavern Keeper (clear of T4_C & all NPC routes!).
+            Out.Append({
+                {EProp::Stool,{-172.,374.,CounterFloor},86.},
+                {EProp::Stool,{-90.,374.,CounterFloor},92.},
+                {EProp::Stool,{-8.,374.,CounterFloor},96.}
+            });
         }
     }
 }
@@ -284,6 +302,11 @@ void FurnishKitchen(TArray<FPlacement>& Out, bool bRepaired, bool bRefit)
     }
     Out.Add({EProp::Cask,FVector(bRefit ? 175. : 195.,bRefit ? 758. : 362.,-1.2),38.});
     Out.Add({EProp::Carrots,FVector(337.,335.,89.7)+PrepShift,17.,23.});
+    // Stacked oak firewood rack beside the kitchen hearth (hearth flame uses approved Niagara NS_CampfireTorchFire).
+    if (bRefit)
+    {
+        Out.Add({EProp::FirewoodRack,{582.,224.,-2.0},-90.});
+    }
     const int32 PassStart=Out.Num();
     Out.Append({
         {EProp::Dish,{276.,-35.,PassHeight},12.}, {EProp::Sausage,{276.,-35.,PassHeight+1.25},34.,20.},
@@ -297,27 +320,29 @@ void FurnishKitchen(TArray<FPlacement>& Out, bool bRepaired, bool bRefit)
 void LightFixture(AActor& Host, USceneComponent& Root, const FPlacement& Fixture)
 {
     const bool bHearth = Fixture.Prop == EProp::Hearth;
+    const bool bCandle = Fixture.Prop == EProp::Candlestick;
     UPointLightComponent* Light = NewObject<UPointLightComponent>(&Host);
     Host.AddInstanceComponent(Light);
     Light->SetupAttachment(&Root);
     Light->SetMobility(EComponentMobility::Movable);
     // The ember bed is recessed in the west-facing firebox, beneath the suspended pot.
-    const FVector Offset = bHearth ? FVector(-52.,0.,39.) : FVector(0.,0.,FMath::Abs(Fixture.FitCm)*.44);
+    const FVector Offset = bHearth ? FVector(-52.,0.,39.)
+        : (bCandle ? FVector(0.,0.,24.) : FVector(0.,0.,FMath::Abs(Fixture.FitCm)*.44));
     Light->SetRelativeLocation(Fixture.Contact+Offset);
     const bool bNatural = UVillageInteriorLighting::IsNaturalFalloffEnabled();
-    UVillageInteriorLighting::Configure(Light, bHearth ? .52f : .68f);
-    if (bHearth)
+    UVillageInteriorLighting::Configure(Light, bHearth ? .52f : (bCandle ? .58f : .68f));
+    if (bHearth || bCandle)
     {
         Light->ComponentTags.Add(TEXT("VillageInterior.NoIES"));
         Light->SetIESTexture(nullptr);
-        Light->SetLightColor(FLinearColor(1.f, .54f, .24f));
+        Light->SetLightColor(bHearth ? FLinearColor(1.f, .54f, .24f) : FLinearColor(1.f, .70f, .34f));
         if (bNatural)
         {
-            Light->SetLightFalloffExponent(7.5f);
-            Light->SetIntensity(3.15f);
-            Light->SetAttenuationRadius(640.f);
-            Light->SetSourceRadius(18.f);
-            Light->SetSoftSourceRadius(32.f);
+            Light->SetLightFalloffExponent(bHearth ? 7.5f : 7.2f);
+            Light->SetIntensity(bHearth ? 3.45f : 2.95f);
+            Light->SetAttenuationRadius(bHearth ? 520.f : 360.f);
+            Light->SetSourceRadius(bHearth ? 18.f : 12.f);
+            Light->SetSoftSourceRadius(bHearth ? 30.f : 20.f);
         }
         else
         {
@@ -325,23 +350,39 @@ void LightFixture(AActor& Host, USceneComponent& Root, const FPlacement& Fixture
             Light->SetSourceRadius(20.f);
             Light->SetSoftSourceRadius(34.f);
         }
+        if (bCandle)
+        {
+            Light->bAffectGlobalIllumination = false;
+            Light->bAffectReflection = false;
+            Light->SetIndirectLightingIntensity(0.f);
+        }
     }
     else if (bNatural)
     {
         Light->SetLightFalloffExponent(7.0f);
-        Light->SetAttenuationRadius(780.f);
+        Light->SetAttenuationRadius(520.f);
+        Light->bAffectReflection = false;
     }
-    Light->SetMaxDrawDistance(bNatural ? 2400.f : 3200.f);
-    Light->SetMaxDistanceFadeRange(bNatural ? 500.f : 650.f);
+    const float DrawDist = bCandle ? 1400.f : (bHearth ? 1800.f : 1600.f);
+    Light->SetMaxDrawDistance(bNatural ? DrawDist : 2600.f);
+    Light->SetMaxDistanceFadeRange(bNatural ? 350.f : 550.f);
     Light->RegisterComponent();
-    if (bHearth)
+    if (bHearth || bCandle)
     {
-        UVillageInteriorLighting::RegisterHearthLight(Light, 0.095f, 1.55f);
+        UVillageInteriorLighting::RegisterHearthLight(Light, bHearth ? 0.095f : 0.065f, bHearth ? 1.55f : 1.35f);
     }
 }
 
 const FSoftObjectPath WickPath(TEXT("/Game/WorldGeneration/TemperateHills/ShopLighting/MI_StaffLampWick.MI_StaffLampWick"));
-const FSoftObjectPath EmberPath(TEXT("/Game/WorldGeneration/TemperateHills/ShopLighting/M_StaffHearthEmber.M_StaffHearthEmber"));
+// Reuse the project's already-approved wood campfire Niagara flame (avoid secondary flame development).
+const FSoftObjectPath ApprovedHearthFirePath(TEXT("/Game/Building/Campfire20261013/TorchFire/NS_CampfireTorchFire.NS_CampfireTorchFire"));
+const FSoftObjectPath V2WeatheredOakPath(TEXT("/Game/WorldGeneration/VillageTavern/PolishV2/Materials/MI_TavernV2_WeatheredOak.MI_TavernV2_WeatheredOak"));
+const FSoftObjectPath V2DarkJoineryPath(TEXT("/Game/WorldGeneration/VillageTavern/PolishV2/Materials/MI_TavernV2_DarkJoinery.MI_TavernV2_DarkJoinery"));
+const FSoftObjectPath V2ChimneyStonePath(TEXT("/Game/WorldGeneration/VillageTavern/PolishV2/Materials/M_TavernV2_ChimneyStone.M_TavernV2_ChimneyStone"));
+const FSoftObjectPath V2CandleFlamePath(TEXT("/Game/WorldGeneration/VillageTavern/PolishV2/Materials/M_TavernV2_CandleFlame.M_TavernV2_CandleFlame"));
+const FSoftObjectPath VillageOakPath(TEXT("/Game/WorldGeneration/TemperateHills/VillageBlacksmith/ArtPassR2/Materials/M_VillageR2_Oak.M_VillageR2_Oak"));
+const FSoftObjectPath VillageEndgrainPath(TEXT("/Game/WorldGeneration/TemperateHills/VillageBlacksmith/ArtPassR2/Materials/M_VillageR2_Endgrain.M_VillageR2_Endgrain"));
+
 void Install(AActor& Host, USceneComponent& Root, const TArray<FPlacement>& Layout)
 {
     const bool bDedicated = Host.GetNetMode()==NM_DedicatedServer;
@@ -353,9 +394,14 @@ void Install(AActor& Host, USceneComponent& Root, const TArray<FPlacement>& Layo
         if (!Mesh) Mesh = Cast<UStaticMesh>(AssetPath(Piece.Prop).ResolveObject());
         if (!Mesh) continue;
         Instances.FindOrAdd(Piece.Prop).Add(Piece.LocalTransform(*Mesh));
-        if (!bDedicated && (Piece.Prop==EProp::Lantern || Piece.Prop==EProp::Hearth))
+        if (!bDedicated && (Piece.Prop==EProp::Lantern || Piece.Prop==EProp::Hearth || Piece.Prop==EProp::Candlestick))
             LightFixture(Host,Root,Piece);
     }
+    UMaterialInterface* V2WeatheredOak = Cast<UMaterialInterface>(V2WeatheredOakPath.ResolveObject());
+    UMaterialInterface* V2DarkJoinery = Cast<UMaterialInterface>(V2DarkJoineryPath.ResolveObject());
+    UMaterialInterface* V2ChimneyStone = Cast<UMaterialInterface>(V2ChimneyStonePath.ResolveObject());
+    UMaterialInterface* VillageOak = Cast<UMaterialInterface>(VillageOakPath.ResolveObject());
+    UMaterialInterface* VillageEndgrain = Cast<UMaterialInterface>(VillageEndgrainPath.ResolveObject());
     for (const auto& Group : Instances)
     {
         const bool bSolid = Models[uint8(Group.Key)].bBlocks;
@@ -367,21 +413,68 @@ void Install(AActor& Host, USceneComponent& Root, const TArray<FPlacement>& Layo
             Part.SetMobility(Root.Mobility);
             Part.SetStaticMesh(Mesh);
             if (Group.Key==EProp::Stool) Part.ComponentTags.Add(TEXT("VillageTavern.RestStool"));
-            if (Group.Key==EProp::Lantern)
+            if (Group.Key==EProp::Table || Group.Key==EProp::Stool || Group.Key==EProp::Counter
+                || Group.Key==EProp::Rack || Group.Key==EProp::PrepBench || Group.Key==EProp::WashStand)
             {
-                if (auto* Wick = Cast<UMaterialInterface>(WickPath.ResolveObject())) Part.SetMaterial(0, Wick);
+                if (V2WeatheredOak)
+                {
+                    const int32 OiledSlot = Mesh->GetMaterialIndex(TEXT("OiledOak"));
+                    if (OiledSlot != INDEX_NONE) Part.SetMaterial(OiledSlot, V2WeatheredOak);
+                }
+                if (V2DarkJoinery)
+                {
+                    const int32 SawnSlot = Mesh->GetMaterialIndex(TEXT("Sawn"));
+                    if (SawnSlot != INDEX_NONE) Part.SetMaterial(SawnSlot, V2DarkJoinery);
+                }
+            }
+            if (Group.Key==EProp::FirewoodRack)
+            {
+                if (V2DarkJoinery)
+                {
+                    const int32 FrameSlot = Mesh->GetMaterialIndex(TEXT("DarkWood"));
+                    if (FrameSlot != INDEX_NONE) Part.SetMaterial(FrameSlot, V2DarkJoinery);
+                }
+                if (UMaterialInterface* LogMat = VillageOak ? VillageOak : V2WeatheredOak)
+                {
+                    const int32 BarkSlot = Mesh->GetMaterialIndex(TEXT("DarkBark"));
+                    if (BarkSlot != INDEX_NONE) Part.SetMaterial(BarkSlot, LogMat);
+                }
+                if (UMaterialInterface* CutMat = VillageEndgrain ? VillageEndgrain : V2WeatheredOak)
+                {
+                    const int32 SplitSlot = Mesh->GetMaterialIndex(TEXT("SplitHeartwood"));
+                    if (SplitSlot != INDEX_NONE) Part.SetMaterial(SplitSlot, CutMat);
+                }
+            }
+            if (Group.Key==EProp::Lantern || Group.Key==EProp::Candlestick)
+            {
+                if (Group.Key==EProp::Lantern)
+                {
+                    if (auto* Wick = Cast<UMaterialInterface>(WickPath.ResolveObject())) Part.SetMaterial(0, Wick);
+                }
+                else if (Group.Key==EProp::Candlestick)
+                {
+                    const int32 WickSlot = Mesh->GetMaterialIndex(TEXT("CharredWood"));
+                    if (WickSlot != INDEX_NONE)
+                        if (auto* Flame = Cast<UMaterialInterface>(V2CandleFlamePath.ResolveObject())) Part.SetMaterial(WickSlot, Flame);
+                }
                 Part.SetCastShadow(false);
             }
-            if (Group.Key == EProp::Hearth)
+            if (Group.Key == EProp::Hearth || Group.Key == EProp::ColdHearth)
             {
-                const int32 Slot = Mesh->GetMaterialIndex(TEXT("Ember"));
-                if (Slot != INDEX_NONE)
-                    if (auto* Ember = Cast<UMaterialInterface>(EmberPath.ResolveObject())) Part.SetMaterial(Slot, Ember);
+                const int32 StoneSlot = Mesh->GetMaterialIndex(TEXT("HearthStone"));
+                if (StoneSlot != INDEX_NONE && V2ChimneyStone)
+                    Part.SetMaterial(StoneSlot, V2ChimneyStone);
             }
             Part.SetCollisionProfileName(bSolid ? TEXT("BlockAll") : TEXT("NoCollision"));
             if (bSolid) Part.ComponentTags.Add(TEXT("HillsStaticSupport"));
             Part.SetGenerateOverlapEvents(false);
             Part.SetCanEverAffectNavigation(bSolid);
+            // Enclosed roofed 1F taproom props/furniture: all interior lights are NoShadow, so disable
+            // redundant VSM sun shadow casting, Hardware RT BLAS entries, and Lumen DF overhead.
+            Part.SetCastShadow(false);
+            Part.SetVisibleInRayTracing(false);
+            Part.bAffectDistanceFieldLighting = false;
+            Part.SetReceivesDecals(false);
         };
         // Inventory food uses its original static-mesh material permutation in cooked games.
         if (Group.Value.Num()==1 || IsFood(Group.Key))
@@ -391,23 +484,65 @@ void Install(AActor& Host, USceneComponent& Root, const TArray<FPlacement>& Layo
                 auto* Part = NewObject<UStaticMeshComponent>(&Host);
                 AttachMesh(*Part);
                 Part->SetRelativeTransform(At);
-                if (!bSolid) Part->LDMaxDrawDistance=3100.f;
+                Part->LDMaxDrawDistance = bSolid ? 3200.f : 2000.f;
                 Part->RegisterComponent();
             }
             continue;
         }
         auto* Batch = NewObject<UInstancedStaticMeshComponent>(&Host);
         AttachMesh(*Batch);
-        if (!bSolid) Batch->SetCullDistances(2200,3100);
+        if (bSolid) Batch->SetCullDistances(2800, 3400);
+        else Batch->SetCullDistances(1600, 2200);
         Batch->AddInstances(Group.Value,false,false);
         Batch->RegisterComponent();
     }
+}
+
+void SpawnHearthFire(AActor& Host, USceneComponent& Root)
+{
+    if (Host.GetNetMode() == NM_DedicatedServer) return;
+    UNiagaraSystem* System = Cast<UNiagaraSystem>(ApprovedHearthFirePath.ResolveObject());
+    if (!System) return;
+    auto* Fire = NewObject<UNiagaraComponent>(&Host, TEXT("TavernHearthFire"), RF_Transient);
+    Host.AddInstanceComponent(Fire);
+    Fire->SetupAttachment(&Root);
+    Fire->SetMobility(EComponentMobility::Movable);
+    // Centered inside the split-oak firewood crib (615 - 47 = 568, 79, -2.1 + 31.1 = 29.0) beneath the cauldron belly (Z=45.9).
+    Fire->SetRelativeLocation(FVector(568., 79., 29.0));
+    Fire->SetRelativeScale3D(FVector(0.48, 0.48, 0.34));
+    Fire->SetAutoActivate(false);
+    Fire->SetAutoDestroy(false);
+    Fire->SetAsset(System);
+    Fire->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Fire->SetCanEverAffectNavigation(false);
+    Fire->SetCastShadow(false);
+    Fire->bAffectDistanceFieldLighting = false;
+    Fire->SetVisibleInRayTracing(false);
+    Fire->SetCullDistance(2400.f);
+    Fire->ComponentTags.Add(TEXT("VillageShop.HearthFire"));
+    Fire->RegisterComponent();
+    Fire->SetEmitterEnable(TEXT("Smoke"), false);
+    Fire->SetEmitterEnable(TEXT("SparseNativeSmoke"), false);
+    Fire->SetEmitterEnable(TEXT("Sparks"), true);
+    if (UWorld* World = Host.GetWorld())
+    {
+        if (auto* Fluids = World->GetSubsystem<UFluidPresentationSubsystem>())
+        {
+            Fluids->SetVillageHearthLit(Fire, true);
+            return;
+        }
+    }
+    Fire->Activate(true);
 }
 }
 
 void FHillsTavernInterior::AddBlockingMeshPaths(TArray<FSoftObjectPath>& Paths)
 {
-    Paths.AddUnique(EmberPath);
+    Paths.AddUnique(V2WeatheredOakPath);
+    Paths.AddUnique(V2DarkJoineryPath);
+    Paths.AddUnique(V2ChimneyStonePath);
+    Paths.AddUnique(VillageOakPath);
+    Paths.AddUnique(VillageEndgrainPath);
     for (int32 I=0; I<int32(EProp::Count); ++I)
         if (Models[I].bBlocks) Paths.AddUnique(AssetPath(static_cast<EProp>(I)));
 }
@@ -452,13 +587,24 @@ void FHillsTavernInterior::Populate(AActor& Host, USceneComponent& RoomRoot, boo
     // current state's walkable surfaces in the same update as the shell.
     Install(Host,RoomRoot,Blocking);
     if (bDedicated) return;
-    if (bRepaired) Paths.AddUnique(WickPath);
+    if (bRepaired)
+    {
+        Paths.AddUnique(WickPath);
+        Paths.AddUnique(ApprovedHearthFirePath);
+        Paths.AddUnique(V2WeatheredOakPath);
+        Paths.AddUnique(V2DarkJoineryPath);
+        Paths.AddUnique(V2ChimneyStonePath);
+        Paths.AddUnique(V2CandleFlamePath);
+        Paths.AddUnique(VillageOakPath);
+        Paths.AddUnique(VillageEndgrainPath);
+    }
     // A repair or streamed-level unload can retire this actor while a load is in flight.
     UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths,FStreamableDelegate::CreateWeakLambda(&Host,
-        [WeakRoot=TWeakObjectPtr<USceneComponent>(&RoomRoot),Dressing=MoveTemp(Dressing)]()
+        [WeakRoot=TWeakObjectPtr<USceneComponent>(&RoomRoot),Dressing=MoveTemp(Dressing),bRepaired]()
         {
             USceneComponent* Root = WeakRoot.Get();
             if (!Root || !IsValid(Root->GetOwner()) || Root->GetOwner()->IsActorBeingDestroyed()) return;
             Install(*Root->GetOwner(),*Root,Dressing);
+            if (bRepaired) SpawnHearthFire(*Root->GetOwner(), *Root);
         }));
 }

@@ -75,6 +75,7 @@ private:
     FString Selected;
     int32 Page = 0, Rows = 1, Hovered = INDEX_NONE;
     bool bSale = false;
+    bool bForceRefresh = true;
 };
 
 UCLASS()
@@ -121,6 +122,7 @@ private:
     UPROPERTY(Transient) TObjectPtr<UColdSteelHUDWidget> HUD;
     UPROPERTY(Transient) TObjectPtr<UColdSteelShopModel> Model;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> ShopTitle;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> SaleSectionTitle;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> Balance;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> Total;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> Message;

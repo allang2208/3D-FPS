@@ -151,6 +151,13 @@ bool UFPSPlayerBodyComponent::UsesWarhammerFirstPersonPass() const
     return Tool&&Tool->IsEquipped()&&Tool->Kind==TEXT("warhammer");
 }
 
+void UFPSPlayerBodyComponent::SetMirrorReflectionActive(bool bActive)
+{
+    if(bMirrorReflectionActive==bActive)return;
+    bMirrorReflectionActive=bActive;
+    ApplyWorldBodyShadow();
+}
+
 void UFPSPlayerBodyComponent::ApplyWorldBodyShadow()
 {
     if(!Character.IsValid())return;
@@ -167,7 +174,8 @@ void UFPSPlayerBodyComponent::ApplyWorldBodyShadow()
     const bool bOwnerHidden=BodyMesh&&BodyMesh->bOwnerNoSee;
     const bool bFirstPersonHiddenShadowOpt=bCast&&!bInitialAppearancePending
         &&FPSBodyEquipment::FirstPersonShadowOptEnabled()
-        &&Character->IsLocallyControlled()&&bOwnerHidden&&!IsThirdPersonViewEnabled()&&!IsDeathViewActive();
+        &&Character->IsLocallyControlled()&&bOwnerHidden&&!IsThirdPersonViewEnabled()&&!IsDeathViewActive()
+        &&!bMirrorReflectionActive;
     auto ApplyHiddenShadowLOD=[bFirstPersonHiddenShadowOpt](USkeletalMeshComponent* Mesh)
     {
         if(!Mesh)return;
