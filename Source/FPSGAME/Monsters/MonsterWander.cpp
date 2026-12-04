@@ -110,14 +110,18 @@ bool AMonsterAIController::ChooseWanderDestination()
     // One full path request establishes reachability. Do not accept a partial
     // path or issue a second random-reachable flood search for the same point.
     ++NavigationRequests;
-    C->SetLocomotion(true);
     EPathFollowingRequestResult::Type Result;
     {
         TRACE_CPUPROFILER_EVENT_SCOPE(MonsterAI_WanderMoveToLocation);
         Result = MoveToLocation(Goal.Location, 45.f, false, true, false, false, nullptr, false);
     }
     bNavigationFailed = Result == EPathFollowingRequestResult::Failed;
-    if (Result != EPathFollowingRequestResult::RequestSuccessful) return false;
+    if (Result != EPathFollowingRequestResult::RequestSuccessful)
+    {
+        C->SetLocomotion(false);
+        return false;
+    }
+    C->SetLocomotion(true);
     WanderGoal = Goal.Location + (Position - Feet);
     return true;
 }

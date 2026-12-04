@@ -31,7 +31,8 @@ public:
     bool Launch(APawn* InstigatorPawn, FVector Velocity, float DownSeconds = .7f, bool bForced = false);
     void ExtendControl(float Seconds);
     bool OnDeath();
-    void StartDeath(UAnimSequence* DeathClip = nullptr, float ClipTime = 0.f);
+    void StartDeath(UAnimSequence* DeathClip = nullptr, float ClipTime = 0.f,
+        const FVector& ExtraImpulse = FVector::ZeroVector, const FVector& ExtraAngularVelocity = FVector::ZeroVector);
     bool IsControlling() const;
     bool IsCorpse() const { return bCorpse; }
     bool IsFrozen() const { return Phase == EHumanoidKnockdownPhase::FrozenCorpse; }
@@ -56,7 +57,7 @@ private:
     UFatZombieAnimInstance* PosePlayer();
     void RememberStandingState();
     bool AcquirePhysicsBudget();
-    bool StartPhysics(const FVector& Velocity);
+    bool StartPhysics(const FVector& Velocity, const FVector& OverrideAngularVelocity = FVector::ZeroVector);
     void TunePhysics();
     void StopPhysicsWithPose();
     void StartAnimatedFall(UAnimSequence* Clip, float StartTime);

@@ -15,6 +15,15 @@ public:
     USecurityHatComponent();
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Security|Hat") FName HeadBone = TEXT("head");
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Security|Hat") FTransform HeadAttachmentTransform;
+    /** When true, the worn hat blocks ECC_Visibility traces as a head hitbox until detached. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Security|Hat") bool bEnableHelmetHitbox = false;
+    /** When true, owner TakeDamage owns detachment (e.g. MinerZombie 1-hit headshot block passive). */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Security|Hat") bool bOwnerHandlesDetach = false;
+
+    bool IsDropped() const { return bDropped; }
+    /** Authoritatively spawns the tumbling physical hat on the ground, replicates bDropped, and disables hat collision. */
+    bool DetachFromHit(const FVector& ShotDirection, const FVector& HitLocation, const FVector& InheritedVelocity);
+    void SyncHelmetCollision();
 protected:
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;

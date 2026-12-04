@@ -1,0 +1,25 @@
+{
+  "task": "MineZombiesForemanCloseout20261205",
+  "timestamp": "2026-12-05T00:42:01",
+  "sha256_mismatches": 0,
+  "missing_skipped": [],
+  "totals": {
+    "total_files": 651,
+    "total_bytes": 1378829045,
+    "total_mb": 1314.95,
+    "d_drive_files": 84,
+    "d_drive_mb": 12.33,
+    "f_drive_files": 567,
+    "f_drive_mb": 1302.63
+  },
+  "preserved_boundaries": [
+    "F:\\FPSGAMEData\\Content\\Monsters\\{MineZombies,ForemanZombie} (all live UE5 .uasset packages)",
+    "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Monsters\\ForemanZombie\\{Audio,Concept,BlenderMaster/SK_ForemanZombie_Master[_R2].blend,BlenderMaster/Textures,ColabMotion_R1/*.npz+.bvh+provenance.json,Exports/Character,Exports/Animations,Exports/Props/SM_ForemanHelmet.fbx,MeshyBody,MeshyHead,MeshyRig,Props/ForemanPropsAndCave_Master.blend,Props/Textures}",
+    "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Monsters\\MineZombies\\{Audio,Concept,BlenderMaster/MinerZombie_Master_V2.blend,BlenderMaster/Textures,ColabMotion_R1/*.npz+.bvh+provenance.json,Exports,MeshyBody,MeshyHead,MeshyRig,PlayerClimbRef,Props/MineProps_Master.blend,Props/Textures}",
+    "D:\\FPS3D\\FPSGAME\\Tools\\Monsters\\{ForemanZombie(15 active scripts),MineZombies(13 active scripts)}",
+    "D:\\FPS3D\\FPSGAME\\Tools\\MotionPipeline (8 active scripts)"
+  ],
+  "full_manifest_path": "F:\\FPSGAMEData\\ArtProduction\\Monsters\\Closeout20261205\\cleanup-manifest.json",
+  "d_trash_dir": "D:\\FPS3D\\FPSGAME\\trash\\MineZombiesForemanCloseout20261205",
+  "f_trash_dir": "F:\\FPSGAMEData\\trash\\MineZombiesForemanCloseout20261205"
+}

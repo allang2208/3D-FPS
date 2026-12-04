@@ -23,6 +23,8 @@
 #include "LurkerM08Monster.h"
 #include "FPSCombatHealthComponent.h"
 #include "WitchMonster.h"
+#include "MinerZombie.h"
+#include "LanternMinerZombie.h"
 #include "PoisonMaggotMonster.h"
 #include "SpiralPillarM14.h"
 #include "M10Mawcrawler.h"
@@ -98,6 +100,8 @@ void AMonsterAIController::OnPossess(APawn* P)
  LastMove=-100.f;bNavigationFailed=false;ApproachSearchOffset=0;
  bHillsPursuitRecovery=UWildlifeSubsystem::IsWildlifeMap(GetWorld());
  PursuitProgressPosition=P->GetActorLocation();PursuitProgressTime=GetWorld()->GetTimeSeconds();
+ MinerLastSightTime=-100.;MinerDirectSteerUntil=0.;
+ MinerLastProgressPos=P->GetActorLocation();MinerLastProgressTime=GetWorld()->GetTimeSeconds();
  // Wildlife wolves can spawn 82 m away while the player only invokes 60 m.
  // M08 also uses optional floor corridors to guide its physical surface search.
  // Only the ceiling-only solver has no use for ground navigation tiles.
@@ -111,13 +115,20 @@ void AMonsterAIController::OnPossess(APawn* P)
  NextBroadcast=0.f;
  NextWanderUpdate=0.f;NextWanderMove=GetWorld()->GetTimeSeconds()+WanderRandom.FRandRange(.5f,3.f);
  const bool OmniSight=P->IsA<ALurkerM08Monster>()||P->IsA<AVortexCofferM25>();
+ const bool IsMiner=P->IsA<AMinerZombie>();
  if(P->IsA<ALurkerM08Monster>())MemorySeconds=FMath::Max(MemorySeconds,30.f);
+ if(IsMiner)
+ {
+  MemorySeconds=FMath::Max(MemorySeconds,18.f);
+  PassiveDiscoveryDelayMin=0.25f;
+  PassiveDiscoveryDelayMax=0.60f;
+ }
  auto* Sight=NewObject<UAISenseConfig_Sight>(this);
  // The monster's AggroRadius is the one active discovery range, including BP
  // overrides. Do not silently cap long-range species at the old default 16 m.
  Sight->SightRadius=Combat()?FMath::Max(0.f,Combat()->AggroRange()):1600.f;
- Sight->LoseSightRadius=Sight->SightRadius+(OmniSight?500.f:300.f);
- Sight->PeripheralVisionAngleDegrees=OmniSight?180.f:100.f;Sight->SetMaxAge(MemorySeconds);
+ Sight->LoseSightRadius=Sight->SightRadius+(OmniSight?500.f:(IsMiner?450.f:300.f));
+ Sight->PeripheralVisionAngleDegrees=OmniSight?180.f:(IsMiner?125.f:100.f);Sight->SetMaxAge(MemorySeconds);
  Sight->DetectionByAffiliation=FAISenseAffiliationFilter(true,true,false);
  // 盲祷者目盲：视觉半径归零，发现完全依赖听觉与受击。
  if(P->IsA<ABlindSupplicantMonster>()){Sight->SightRadius=0.f;Sight->LoseSightRadius=0.f;}
@@ -243,7 +254,7 @@ void AMonsterAIController::UpdateKnowledge()
   // Reuse the existing 10 Hz service; enumerate players, never all monsters.
   const auto* Unknown=Cast<AUnknownHumanoid>(GetPawn());
   const bool RangedSight=!M07&&((Unknown&&Unknown->IsRanged())||M08||M09||M25||GetPawn()->IsA<ABellowSacLobber>()
-   ||GetPawn()->IsA<AWitchMonster>()||GetPawn()->IsA<APoisonMaggotMonster>()
+   ||GetPawn()->IsA<AWitchMonster>()||GetPawn()->IsA<AMinerZombie>()||GetPawn()->IsA<APoisonMaggotMonster>()
    ||GetPawn()->IsA<ASpiralPillarM14>()||GetPawn()->IsA<AM10Mawcrawler>()||GetPawn()->IsA<ARootCrownRigPreview>()
    ||GetPawn()->IsA<AHundredEyedSlagMonster>()||GetPawn()->IsA<AHandBrainMonster>()
    ||GetPawn()->IsA<ABoundCongregate>()||GetPawn()->IsA<AM66IncineratorMonster>()||GetPawn()->IsA<AHeQueMonster>());
@@ -273,6 +284,22 @@ void AMonsterAIController::UpdateKnowledge()
  // a target, honor perception's lose-sight radius instead of expiring memory
  // just because the player stepped outside the initial 12 m aggro radius.
  bool Visible=!ReactingToHit&&Valid&&CanSeePlayer(KnownTarget.Get(),!bConfirmedTarget);
+ // Mine zombie family (Miner/Lantern/Foreman) combat lock stability:
+ //   1) 0.55s sight hysteresis eliminates grass/rail/crowd flicker that used to abort Pursue mid-stride!
+ //   2) 360-deg close-combat awareness (<= 420 cm) keeps locked onto strafing/dodging players!
+ if(!ReactingToHit&&Valid&&bConfirmedTarget&&GetPawn()->IsA<AMinerZombie>())
+ {
+  if(Visible)
+  {
+   MinerLastSightTime=Now;
+  }
+  else
+  {
+   const bool bCloseCombat=FVector::DistSquared(KnownTarget->GetActorLocation(),GetPawn()->GetActorLocation())<=FMath::Square(420.f);
+   if((Now-MinerLastSightTime)<=0.55 || (bCloseCombat && CanSeePlayer(KnownTarget.Get(),false)))
+    Visible=true;
+  }
+ }
  // HeQue defends against an exposed close player before continuing a distant
  // engagement. Publish the same target to facing, navigation and attack choice.
  if(!ReactingToHit&&Valid&&bConfirmedTarget&&!bReturning)

@@ -117,3 +117,8 @@
    - 外围据点 `UTickableWorldSubsystem::ResolveWorldActors()` 必须对缺省重扫做 `≤1 Hz` 节流（`NextActorScanAt`）；`NM_Client` 端跳过仅权威使用的门/怪物/天气/生成体扫描；解救/修复前尚未生成的 Actor（如天文台 2 名助理）在前置条件满足前禁止扫描。
    - 悬停交互提示（`ColdSteelWorldInteraction`）严禁在准星停驻于任务门或 NPC 时逐帧全图 `TActorIterator<ATemperateHillsWorld>`；应按 `UWorld` 弱缓存（缺失 2 s 重试）并对任务锁门用显式 Tag（如 `ObservatoryQuest.LabDoor3F`）收窄匹配；非村庄图的事件栏缺省重扫同步降至 `2 s` 节流。
    - 远离村庄的室内 Groom NPC（`AMountainObservatoryAssistant`）采用 `bAlwaysRelevant=false` + `NetCullDistance=160 m` 及分级剔除（Body 100 m / Head 45 m / Groom 35 m），服务端闲置/科研动画 `ForceNetUpdate()` 按 `140 m` 玩家临近门禁，避免空区周期广播。
+13. **程序化软体武器分级 LOD、音效衰减缓存、Buff 零扫描与实例化烟雾节流（2026-12-05，矿工与工头 R9 性能加固）**：
+   - `UDynamicMeshComponent` 程序化软体武器（如 `UForemanProceduralWhipComponent`）按距离与可见性分级：`>58 m` 或 `>12 m` 非视锥非挥击态进入休眠、`26–58 m` 降至 `30 Hz / 3 子步`、连续静止 `>0.35 s` 跳过 GPU 顶点重传，同步设置 `SetCullDistance(6500)` 与 `bVisibleInRayTracing = false`，并移除构造期不再使用的旧 `SK_*` 同步加载。
+   - 怪物高频攻击/咆哮/撞击音效的 `USoundAttenuation` 改用懒加载静态/成员缓存（`GetCachedSoundAttenuation`），禁止每次挥击 `NewObject<USoundAttenuation>` 制造瞬时 GC 压力。
+   - 全场怪物共用的状态组件（`UCombatStatusFormula::TickComponent`）对非受激励目标走 `GActiveInspireAuraOwners` 零扫描快路径，避免每帧无差别遍历组件查找光环。
+   - 召唤黑烟与扩散光环等实例化网格特效（`AForemanSummonSmokeVFX`、`AForemanRallyWaveVFX`、`UForemanInspireAuraComponent`）采用 `30 Hz` Tick + `>52 m` 距离跳过，并统一设置 `SetCullDistance`、`bAffectDistanceFieldLighting = false`、`bVisibleInRayTracing = false`。

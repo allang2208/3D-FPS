@@ -229,7 +229,8 @@ FTransform UHumanoidKnockdownComponent::ClipBone(UAnimSequence* Clip, FName Bone
     return Out;
 }
 
-void UHumanoidKnockdownComponent::StartDeath(UAnimSequence* DeathClip, float ClipTime)
+void UHumanoidKnockdownComponent::StartDeath(UAnimSequence* DeathClip, float ClipTime,
+    const FVector& ExtraImpulse, const FVector& ExtraAngularVelocity)
 {
     if (!Humanoid() || !Humanoid()->HasAuthority()) return;
     RememberStandingState(); bCorpse=true;
@@ -244,12 +245,18 @@ void UHumanoidKnockdownComponent::StartDeath(UAnimSequence* DeathClip, float Cli
         const float Before=FMath::Max(0.f,ClipTime-1.f/30.f);
         const FVector Local=(ClipBone(DeathClip,PelvisBone,ClipTime).GetLocation()-
             ClipBone(DeathClip,PelvisBone,Before).GetLocation())/FMath::Max(.001f,ClipTime-Before);
-        FallVelocity=Mesh->GetComponentTransform().TransformVector(Local).GetClampedToMaxSize(350.f);
+        FallVelocity=Mesh->GetComponentTransform().TransformVector(Local).GetClampedToMaxSize(380.f);
         // A standing death must not inherit an upward animation correction.
         // Death during an existing physical launch is handled unchanged by OnDeath.
         FallVelocity.Z=FMath::Min(0.,FallVelocity.Z);
     }
-    if (!StartPhysics(FallVelocity))
+    if (!ExtraImpulse.IsNearlyZero())
+    {
+        FVector Horiz(FallVelocity.X + ExtraImpulse.X, FallVelocity.Y + ExtraImpulse.Y, 0.0);
+        Horiz = Horiz.GetClampedToMaxSize(420.0);
+        FallVelocity = FVector(Horiz.X, Horiz.Y, FMath::Min(0.0, FallVelocity.Z + FMath::Min(0.0, ExtraImpulse.Z)));
+    }
+    if (!StartPhysics(FallVelocity, ExtraAngularVelocity))
     {
         StartAnimatedFall(DeathClip?DeathClip:FallClip.Get(),DeathClip?ClipTime:0.f);
         if (!DeathClip && FallClip) FallStopTime=FallClip->GetPlayLength()*.5f;
@@ -275,7 +282,7 @@ bool UHumanoidKnockdownComponent::AcquirePhysicsBudget()
     return true;
 }
 
-bool UHumanoidKnockdownComponent::StartPhysics(const FVector& Velocity)
+bool UHumanoidKnockdownComponent::StartPhysics(const FVector& Velocity, const FVector& OverrideAngularVelocity)
 {
     auto* N=Humanoid(); auto* Mesh=BodyMesh();
     // Witch's death animation disables collision, which destroys articulated
@@ -322,8 +329,8 @@ bool UHumanoidKnockdownComponent::StartPhysics(const FVector& Velocity)
     Mesh->KinematicBonesUpdateType=EKinematicBonesUpdateToPhysics::SkipAllBones;
     Mesh->SetAllBodiesSimulatePhysics(true); Mesh->SetSimulatePhysics(true);
     Mesh->SetAllBodiesPhysicsBlendWeight(1.f);
-    const FVector AngularVelocity=bCorpse?FVector::ZeroVector:
-        FVector::CrossProduct(FVector::UpVector,Velocity.GetSafeNormal2D())*1.5f;
+    const FVector AngularVelocity = !OverrideAngularVelocity.IsNearlyZero() ? OverrideAngularVelocity :
+        (bCorpse ? FVector::ZeroVector : FVector::CrossProduct(FVector::UpVector, Velocity.GetSafeNormal2D()) * 1.5f);
     MonsterRagdollPhysics::BeginHandoff(Mesh,PelvisBone,Velocity,AngularVelocity,PhysicsHandoff);
     if (bCorpse && bGroundCorpseFeet)
         UE_LOG(LogTemp,Display,TEXT("WITCH_CORPSE_PHYSICS %s sim=%d bodies=%d"),
@@ -353,7 +360,8 @@ void UHumanoidKnockdownComponent::TunePhysics()
     };
     float Sum=0.f;
     for (auto* Body:Mesh->Bodies) if (Body && Body->BodySetup.IsValid()) Sum+=Weight(Body->BodySetup->BoneName);
-    const float Mass=Humanoid()->ActorHasTag(TEXT("FatZombie"))?200.f:Humanoid()->ActorHasTag(TEXT("Mutant3"))?100.f:65.f;
+    const float Mass=Humanoid()->ActorHasTag(TEXT("FatZombie"))?200.f:Humanoid()->ActorHasTag(TEXT("ForemanZombie"))?185.f:Humanoid()->ActorHasTag(TEXT("Mutant3"))?100.f:65.f;
+    const bool bMinerCorpse=bCorpse && (Humanoid()->ActorHasTag(TEXT("MinerZombie")) || Humanoid()->ActorHasTag(TEXT("LanternMinerZombie")) || Humanoid()->ActorHasTag(TEXT("ForemanZombie")));
     for (auto* Body:Mesh->Bodies)
     {
         if (!Body || !Body->BodySetup.IsValid()) continue;
@@ -364,15 +372,15 @@ void UHumanoidKnockdownComponent::TunePhysics()
         const bool bTorso=Bone==PelvisBone || Name.Contains(TEXT("spine"));
         Body->SetMassOverride(Mass*Weight(Bone)/FMath::Max(1.f,Sum),true);
         const bool bRelaxWitchCorpse=bCorpse && bGroundCorpseFeet;
-        Body->LinearDamping=.25f;
-        Body->AngularDamping=bGroundCorpseFeet?
-            (bRelaxWitchCorpse?(bTorso?1.f:.8f):(bTorso?4.f:2.6f)):(bTorso?1.2f:1.f);
+        Body->LinearDamping=bMinerCorpse?.35f:.25f;
+        Body->AngularDamping=bMinerCorpse?(bTorso?2.4f:1.9f):
+            bGroundCorpseFeet?(bRelaxWitchCorpse?(bTorso?1.f:.8f):(bTorso?4.f:2.6f)):(bTorso?1.2f:1.f);
         Body->UpdateDampingProperties();
-        Body->SetMaxAngularVelocityInRadians(10.f,false);
-        Body->SetMaxDepenetrationVelocity(80.f);
+        Body->SetMaxAngularVelocityInRadians(bMinerCorpse?8.5f:10.f,false);
+        Body->SetMaxDepenetrationVelocity(bMinerCorpse?60.f:80.f);
         const bool bConnectedWitchCorpse=bCorpse && bGroundCorpseFeet;
-        Body->SetPositionSolverIterationCount(bCorpse?16:8);
-        Body->SetVelocitySolverIterationCount(bConnectedWitchCorpse?8:bCorpse?4:2);
+        Body->SetPositionSolverIterationCount(bMinerCorpse?24:(bCorpse?16:8));
+        Body->SetVelocitySolverIterationCount(bMinerCorpse?12:(bConnectedWitchCorpse?8:bCorpse?4:2));
         // Fast hands/feet can cross a thin wall or a column edge even when the
         // pelvis remains outside. Include every simulated anatomical body.
         Body->SetUseCCD(Bone!=Container);
@@ -425,8 +433,10 @@ void UHumanoidKnockdownComponent::TunePhysics()
         // linear correction retains sewn-body connections without projecting
         // limb rotations or forcing an upright reference pose.
         const bool bConnectedWitchCorpse=bCorpse && bGroundCorpseFeet;
-        Joint->SetProjectionParams(bConnectedWitchCorpse,bConnectedWitchCorpse?.35f:0.f,0.f,
-            bConnectedWitchCorpse?2.f:8.f,bConnectedWitchCorpse?180.f:30.f);
+        const bool bProjectCorpse=bConnectedWitchCorpse || bMinerCorpse;
+        Joint->SetProjectionParams(bProjectCorpse,bMinerCorpse?.25f:(bConnectedWitchCorpse?.35f:0.f),
+            bMinerCorpse?.25f:0.f,
+            bProjectCorpse?2.f:8.f,bMinerCorpse?15.f:(bConnectedWitchCorpse?180.f:30.f));
         Joint->SetShockPropagationParams(false,0.f);
     }
 }

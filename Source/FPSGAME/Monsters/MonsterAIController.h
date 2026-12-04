@@ -48,6 +48,8 @@ public:
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="MonsterAI|Wander",meta=(ClampMin="100",Units="cm")) float WanderRadius=800.f;
  /** Mutant / opt-in canine pursuit, with attack positions and bounded blocked-path retries. */
  bool NavigateFeralTo(FVector Destination,float Acceptance,APawn* VisibleTarget);
+ /** Mine zombie family (Miner/Lantern/Foreman) zero-stall 3-tier pursuit: complete NavMesh -> partial/ring -> direct obstacle-slide steering. */
+ bool NavigateMinerTo(FVector Destination,float Acceptance,APawn* VisibleTarget,float DeltaSeconds);
  UMonsterCombatComponent* Combat() const;
  UFUNCTION(BlueprintCallable,Category="MonsterAI") void SetDecisionEnabled(bool Enabled);
  UFUNCTION(BlueprintCallable,Category="MonsterAI|Editor") static bool BuildTree(UBehaviorTree* Tree);
@@ -104,5 +106,9 @@ private:
  bool bHillsPawnInvoker=false;
  FVector PursuitProgressPosition=FVector::ZeroVector;
  double PursuitProgressTime=0.;
+ double MinerLastSightTime=-100.;
+ double MinerDirectSteerUntil=0.;
+ FVector MinerLastProgressPos=FVector::ZeroVector;
+ double MinerLastProgressTime=0.;
  void RememberNavigationFailure(const FVector& Destination);
 };

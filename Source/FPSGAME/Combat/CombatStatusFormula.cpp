@@ -39,6 +39,7 @@
 #include "../Monsters/PoisonMaggotProjectile.h"
 #include "../Monsters/HandBrainFearComponent.h"
 #include "../Monsters/SlagMistViewComponent.h"
+#include "../Monsters/ForemanSkillVFX.h"
 UCombatStatusFormula::UCombatStatusFormula(){PrimaryComponentTick.bCanEverTick=true;}
 UCombatStatusFormula* UCombatStatusFormula::GetOrAdd(AActor* Target)
 {
@@ -720,14 +721,42 @@ void UCombatStatusFormula::AddMarked(float Seconds,float Value)
     Seconds=ScaleDebuffSeconds(Seconds);
     MarkedValue=FMath::Max(MarkedTime>0?MarkedValue:0,FMath::Max(0.f,Value));MarkedTime=FMath::Max(MarkedTime,Seconds);
 }
+namespace
+{
+TSet<TWeakObjectPtr<const UCombatStatusFormula>> GActiveInspireAuraOwners;
+}
+
 void UCombatStatusFormula::AddInspire(float Seconds,float SpeedMul,float AtkMul)
 {
-    if(IsImmune()||Seconds<=0)return;
+    if(!GetOwner()||IsImmune()||Seconds<=0)return;
     // 旧口径：已激励只刷新时长；首次才乘算一次数值。UE 用瞬时乘区，效果等价且不会漂移。
     InspireTime=Seconds;
     if(InspireSpeed<=1){InspireSpeed=SpeedMul;InspireAtk=AtkMul;}
     else{InspireSpeed=FMath::Max(InspireSpeed,SpeedMul);InspireAtk=FMath::Max(InspireAtk,AtkMul);}
-    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("inspire"),Seconds);
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("inspire"),Seconds,1);
+    if(GetNetMode()!=NM_DedicatedServer)
+    {
+        const auto* MonsterCombat=GetOwner()->FindComponentByClass<UMonsterCombatComponent>();
+        if(MonsterCombat && !MonsterCombat->IsDead())
+        {
+            auto* Aura=GetOwner()->FindComponentByClass<UForemanInspireAuraComponent>();
+            if(!Aura)
+            {
+                Aura=NewObject<UForemanInspireAuraComponent>(GetOwner(),NAME_None,RF_Transient);
+                GetOwner()->AddInstanceComponent(Aura);
+                Aura->RegisterComponent();
+            }
+            if(Aura)
+            {
+                Aura->SetInspired(true);
+                if(GActiveInspireAuraOwners.Num()>32)
+                    for(auto It=GActiveInspireAuraOwners.CreateIterator();It;++It)
+                        if(!It->IsValid())It.RemoveCurrent();
+                GActiveInspireAuraOwners.Add(this);
+            }
+        }
+    }
+    GetOwner()->ForceNetUpdate();
 }
 void UCombatStatusFormula::AddCamelFright(float Seconds,float Reduction)
 {
@@ -837,6 +866,35 @@ float UCombatStatusFormula::MovementMultiplier()const
 void UCombatStatusFormula::TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Fn)
 {
     Super::TickComponent(Delta,Type,Fn);
+    // Client-side Inspire foot-ring aura (fast-path: 0 component lookups when not inspired!)
+    if(GetNetMode()!=NM_DedicatedServer && (InspireTime>0.f || (!GActiveInspireAuraOwners.IsEmpty() && GActiveInspireAuraOwners.Contains(this))) && IsValid(GetOwner()))
+    {
+        const auto* MonsterCombat=GetOwner()->FindComponentByClass<UMonsterCombatComponent>();
+        const bool bShowInspireRing=(MonsterCombat && !MonsterCombat->IsDead() && InspireTime>0.f);
+        auto* Aura=GetOwner()->FindComponentByClass<UForemanInspireAuraComponent>();
+        if(bShowInspireRing)
+        {
+            if(!Aura)
+            {
+                Aura=NewObject<UForemanInspireAuraComponent>(GetOwner(),NAME_None,RF_Transient);
+                GetOwner()->AddInstanceComponent(Aura);
+                Aura->RegisterComponent();
+            }
+            if(Aura)
+            {
+                Aura->SetInspired(true);
+                if(GActiveInspireAuraOwners.Num()>32)
+                    for(auto It=GActiveInspireAuraOwners.CreateIterator();It;++It)
+                        if(!It->IsValid())It.RemoveCurrent();
+                GActiveInspireAuraOwners.Add(this);
+            }
+        }
+        else
+        {
+            if(Aura)Aura->SetInspired(false);
+            GActiveInspireAuraOwners.Remove(this);
+        }
+    }
     if(!GetOwner()->HasAuthority())return;
     AdvanceBerserk();
     if(WagerStacks>0&&WagerCount()==0)ConsumeWager();

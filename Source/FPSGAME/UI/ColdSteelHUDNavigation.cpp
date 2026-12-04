@@ -45,7 +45,8 @@ int32 TargetStatusPriority(const FStatusEffectView& V)
         TEXT("criticalVulnerability"), TEXT("ghostArmorCorrosion"), TEXT("magicVulnerability"),
         TEXT("droneVulnerability"), TEXT("runeMagicVulnerability"), TEXT("marked"),
         TEXT("magicResistanceShred"), TEXT("weakness"), TEXT("foremanDebtMark"),
-        TEXT("frostSpiritMark"), TEXT("armorCurse"), TEXT("corrosion"), TEXT("plagueExposure")
+        TEXT("frostSpiritMark"), TEXT("armorCurse"), TEXT("corrosion"), TEXT("plagueExposure"),
+        TEXT("inspire")
     };
     static const TSet<FName> CoreDot = {
         TEXT("bleed"), TEXT("burn"), TEXT("poison"), TEXT("minePoison"),

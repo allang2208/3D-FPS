@@ -25,6 +25,7 @@ M66 焚骸的不对称绑定、侧倒/起身地形支撑、缩放根骨和权威
 
 - 按模型校准命中体积、肩口连续性和受击碰撞同步：读取 [model-hit-volumes](references/model-hit-volumes.md)。 为什么：「model-hit-volumes」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
 - 设施主题刷怪分派、出生范围和漏刷排查：读取 [facility-spawn-routing](references/facility-spawn-routing.md)。 为什么：「facility-spawn-routing」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
+- 程序化长软鞭（`UDynamicMeshComponent` + XPBD + McMillen-Goriely 滚环波）、矿工族三层防卡寻路与群体激励状态栏/脚下光环：读取 [程序化长软鞭与矿工族模式](references/procedural-whip-and-mine-zombie-patterns.md)。 为什么：线性蒙皮长鞭与单一 NavMesh 路径极易产生拧结瞬移、平地空气墙定格及未预挂组件静默丢 Buff。
 
 ## 玩家装备驱动的人形敌人
 

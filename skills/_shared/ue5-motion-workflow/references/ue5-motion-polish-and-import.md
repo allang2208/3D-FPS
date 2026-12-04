@@ -62,3 +62,10 @@
 - **零 UV 误差水密焊接与拓扑分区重建权重**：Meshy 等自动绑定人形网格常出现多壳缝裂（顶点数虚高 2×）、手臂/锁骨权重串染胸裙及 `50–90×` 边拉伸尖刺。修复前先做 UV/法向保护的流形焊接，按拓扑连通域严格隔离双臂、双靴与躯干/裙摆，再做反距离加权拉普拉斯平滑 + 连续 $C^0$ Top-4 单纯形投影，硬门禁验收：`arm_in_torso = 0`、`body_in_arm = 0`、`clav_cross = 0`、`max_inf <= 4`、`zero_w = 0`，动作全帧 `p99.9` 边拉伸 `<= 2.2×`。
 - **零破坏兼容旧骨名 + 6 根独立扭转子骨**：保留既有 `UAnimInstance` / IK 依赖的全部原骨名（如 66 原骨名），增补 6 根独立扭转子骨（`upperarm_twist_01_l/r`、`lowerarm_twist_01/02_l/r`，共 72 骨），对齐脊柱中线、臂轴与全 30 指骨局部轴向。
 - **前臂旋前/旋后分级与腕部防折弯硬钳位**：消除手腕「糖纸绞拧」与乐器/道具穿模的核心是统一上臂/前臂/手腕规范 T-Pose 零偏置基，将前臂轴向扭转按 `lowerarm 0–15% → lowerarm_twist_02 38–50% → lowerarm_twist_01 78–90% → hand 100%` 平滑分级（腕缝相对扭转 `<= 11°`），上臂 `upperarm_twist_01` 做 `-55%` 反扭护肩，腕关节摆动角硬钳位 `<= 32°`；手持道具类动作（如弹鲁特琴）须在 Blender 多关键帧跑 BVH 碰撞门禁确保 `hand_vs_prop = 0`。参考实现：`Tools/VillageTavernKeeper/RigFix20261204/{rebuild_keeper_rig_weights.py,polish_keeper_motions_v2.py}`、`Tools/WorldGeneration/VillageTavern/Bard20261201/assemble_bard_and_anim.py`。
+
+## 6. 玩家 3P 攀爬重定向、统一战斗起止姿与握拳收指校准（2026-12-05 矿工与工头实战沉淀）
+
+- **破土爬出优先复用玩家 3P GASP 攀爬动作**：当生成式动作（如 HY-Motion）产出的爬行/破土姿态僵硬或手脚撑地发飘时，直接在 UE5 `-nullrhi` 后台以 `export_preview_mesh=False` 导出玩家 3P GASP 攀爬/翻越序列（`1:1 cm`、`FBX_SCALE_ALL`），再在 Blender 重定向到目标怪物骨架（保留撑地双手与重心逐级抬升曲线），可一步到位获得真实借力感。参考实现：`Tools/Monsters/MineZombies/retarget_emerge_from_player_climb.py`。
+- **统一战斗起止姿消除切换跳变**：同一角色的多条动作（Idle / Idle_B / Attack / Attack_B / Howl）必须共享同一套规范战斗起止骨盆高度、脊柱倾角与双脚落点，并在首尾缓冲窗内平滑汇合，避免从待机切攻击/激励瞬间发生身高突变或脚底瞬移。
+- **雕刻张开手型的握拳与指间收拢校准**：Meshy 生成的手部网格常呈扇形张开；仅绕指节屈曲轴（X/Y）卷曲会导致四指依然横向岔开穿帮。精修握拳（如工头举拳激励）须同时对掌指关节（MCP）与近节指间关节（PIP）施加 Z 轴内收（adduction）并校准拇指包扣方向。参考实现：`Tools/Monsters/ForemanZombie/author_foreman_r6_polish.py`。
+- **禁止用 FBX 重新导入的 Rest Pose 做姿态验收**：Blender 重新导入动画 FBX 时会按帧姿态或坐标系转换改写骨架 Rest Pose；核对关节角与手部贴合必须以母版 `.blend` 骨架或 UE 5.8 D3D12 实拍帧为准，不可拿 FBX 重导骨位做数值断言。

@@ -1,5 +1,6 @@
 #include "MonsterSurfaceGroundingNode.h"
 #include "HeQueMonster.h"
+#include "MinerZombie.h"
 #include "MonsterGroundSupport.h"
 #include "RootCrownRigPreview.h"
 #include "M66IncineratorMonster.h"
@@ -27,6 +28,7 @@ void FMonsterSurfaceGroundingNode::Configure(const ACharacter* Owner)
     else if (Owner->IsA<AVortexCofferM25>()) Rig=ERig::Tendrils;
     else if (Owner->IsA<ASpiralPillarM14>()) Rig=ERig::RootFan;
     else if (Owner->IsA<AHeQueMonster>() || Owner->IsA<AM66IncineratorMonster>() || Owner->IsA<ABlindSupplicantMonster>() || Owner->IsA<AMantisM27Monster>() ||
+        Owner->IsA<AMinerZombie>() ||
         Owner->ActorHasTag(TEXT("FacelessReceptionist")) || Owner->ActorHasTag(TEXT("FacelessSecurity")) ||
         Owner->ActorHasTag(TEXT("FacelessResearcher")) || Owner->ActorHasTag(TEXT("CargoPorter")) ||
         Owner->ActorHasTag(TEXT("CargoTechnician"))) Rig=ERig::Biped;
@@ -58,6 +60,13 @@ void FMonsterSurfaceGroundingNode::Configure(const ACharacter* Owner)
             {
                 static const TCHAR* Names[2][3]={{TEXT("Bone_012"),TEXT("Bone_011"),TEXT("Bone_010")},
                     {TEXT("Bone_017"),TEXT("Bone_016"),TEXT("Bone_015")}};
+                L.Upper.BoneName=Names[I][0];L.Lower.BoneName=Names[I][1];L.Foot.BoneName=Names[I][2];
+                continue;
+            }
+            if(Owner->IsA<AMinerZombie>())
+            {
+                static const TCHAR* Names[2][3]={{TEXT("LeftUpLeg"),TEXT("LeftLeg"),TEXT("LeftFoot")},
+                    {TEXT("RightUpLeg"),TEXT("RightLeg"),TEXT("RightFoot")}};
                 L.Upper.BoneName=Names[I][0];L.Lower.BoneName=Names[I][1];L.Foot.BoneName=Names[I][2];
                 continue;
             }

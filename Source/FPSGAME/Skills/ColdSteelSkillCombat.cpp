@@ -46,6 +46,7 @@
 #include "../Monsters/VortexCofferM25.h"
 #include "../Monsters/SpiralPillarM14.h"
 #include "../Monsters/BoundCongregate.h"
+#include "../Monsters/MinerZombie.h"
 #include "../Monsters/HumanoidHitVolumeData.h"
 #include "../Props/FPSPracticeTarget.h"
 #include "Engine/GameInstance.h"
@@ -82,6 +83,8 @@ bool ColdSteelSkills::IsCriticalHit(const FHitResult& Hit)
     // （cranium）一律不触发要害必暴。随机暴击是角色属性驱动（见 Snapshot 的 crit chance），
     // 不经此处，所以近战/枪械仍可按概率对其暴击，符合"平时无固定弱点、可被随机暴击"的口径。
     if(const auto* Brain=Cast<AHandBrainMonster>(Hit.GetActor()))return Brain->IsWeakpointHit(Hit);
+    // 矿工僵尸/提灯矿工：射击头戴安全帽或裸露头骨均计入头部命中（戴帽时首次命中触发抵伤掉帽被动）。
+    if(const auto* Miner=Cast<AMinerZombie>(Hit.GetActor()))return Miner->IsHeadOrHelmetHit(Hit);
     // 训练靶：命中点落在靶心正面区域即要害（靶心无骨骼，按网格本地坐标判定）。
     if(const auto* Target=Cast<AFPSPracticeTarget>(Hit.GetActor()))return Target->IsBullseyeHit(Hit);
     bool bFittedHead = false;

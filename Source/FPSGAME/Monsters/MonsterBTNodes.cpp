@@ -16,6 +16,8 @@
 #include "HangingBellM09.h"
 #include "LurkerM08Monster.h"
 #include "VortexCofferM25.h"
+#include "MinerZombie.h"
+#include "LanternMinerZombie.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "BehaviorTree/BehaviorTreeComponent.h"
 #include "BehaviorTree/BlackboardComponent.h"
@@ -199,6 +201,35 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
    if(Reached){AI->StopMovement();C->SetLocomotion(false);}
    else C->SetLocomotion(AI->NavigateFeralTo(Dest,Stop,Victim),Returning);
   }
+  else if(auto* Miner=Cast<AMinerZombie>(AI->GetPawn()))
+  {
+   APawn* Victim=!Returning&&B->GetValueAsBool(TEXT("Visible"))?Cast<APawn>(B->GetValueAsObject(TEXT("Target"))):nullptr;
+   // Eliminate BT service/task latency: strike, throw, or howl the exact tick a visible opponent enters reach!
+   if(!Returning&&IsValid(Victim)&&C->TryAttack(Victim))
+   {
+    AI->StopMovement();
+    FinishLatentTask(Owner,EBTNodeResult::Succeeded);return;
+   }
+   const FVector LiveDest=(!Returning&&IsValid(Victim))?Victim->GetNavAgentLocation():Dest;
+   const float MaxVertDelta=(!Returning&&Miner->IsA<ALanternMinerZombie>())?420.f:145.f;
+   const bool VertReachable=FMath::Abs(LiveDest.Z-Feet.Z)<=MaxVertDelta;
+   const bool SightOK=Returning||!IsValid(Victim)||Miner->CanCloseSightToAttack(Victim);
+   // Only stop at goal when horizontally in range, vertically reachable, AND clear sight to attack!
+   const bool AtGoal=VertReachable&&SightOK&&FVector::Dist2D(LiveDest,Feet)<=Stop;
+   if(AtGoal)
+   {
+    if(!Returning&&!B->GetValueAsBool(TEXT("Visible")))AI->NotePursuitAttempt();
+    AI->StopMovement();C->SetLocomotion(false);
+    if(!Returning&&IsValid(Victim))Miner->FaceCombatTarget(Victim,Dt,540.f);
+   }
+   else
+   {
+    // SetLocomotion ONLY reflects actual active movement — NEVER leave Chase running when genuinely blocked!
+    const bool bMoved=AI->NavigateMinerTo(LiveDest,Stop,Victim,Dt);
+    C->SetLocomotion(bMoved,Returning);
+    if(!bMoved&&!Returning&&IsValid(Victim))Miner->FaceCombatTarget(Victim,Dt,480.f);
+   }
+  }
   else if(SameLevel&&FVector::Dist2D(Dest,Feet)<=Stop)
   {
    if(!Returning&&!B->GetValueAsBool(TEXT("Visible")))AI->NotePursuitAttempt();
@@ -227,7 +258,10 @@ EBTNodeResult::Type UBTTask_MonsterAction::AbortTask(UBehaviorTreeComponent& Own
   const bool MeleeAttackHandoff=Action==EMonsterAction::Pursue && Unknown && !Unknown->IsRanged() && B &&
    B->GetValueAsBool(TEXT("CanAttack")) && B->GetValueAsBool(TEXT("Visible")) &&
    !B->GetValueAsBool(TEXT("Hold")) && !B->GetValueAsBool(TEXT("Returning"));
-  if(!MantisAttackHandoff && !MeleeAttackHandoff)AI->StopMovement();
+  const bool MinerAttackHandoff=Action==EMonsterAction::Pursue && Cast<AMinerZombie>(AI->GetPawn()) && B &&
+   B->GetValueAsBool(TEXT("CanAttack")) && B->GetValueAsBool(TEXT("Visible")) &&
+   !B->GetValueAsBool(TEXT("Hold")) && !B->GetValueAsBool(TEXT("Returning"));
+  if(!MantisAttackHandoff && !MeleeAttackHandoff && !MinerAttackHandoff)AI->StopMovement();
   if(auto* M09=Cast<AHangingBellM09>(AI->GetPawn()))M09->StopCeiling();
   if(auto* M08=Cast<ALurkerM08Monster>(AI->GetPawn()))M08->StopSurfaceNavigation();
  }

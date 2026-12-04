@@ -242,6 +242,7 @@ public:
     float OutgoingDamageMultiplier()const;
     /** 激励在战斗面板结算处消费的物理/魔法攻乘区。 */
     float InspireAttackMultiplier()const{return InspireTime>0?InspireAtk:1;}
+    float InspireRemaining()const{return FMath::Max(0.f,InspireTime);}
     float MagicVulnerabilityMultiplier()const{return (1+VulnerabilityStacks*.05f)*(1+(RuneVulnerabilityTime>0?RuneVulnerability:0));}
     /** 击杀触发：grant Marble/ginseng 类 1 秒治疗窗口的显示钩子（数据面在 StatusModel）。 */
     UFUNCTION(BlueprintCallable) void ShowProcTile(FName Type,float Seconds);

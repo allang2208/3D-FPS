@@ -6,6 +6,7 @@
 #include "../Monsters/LurkerM08Monster.h"
 #include "../Monsters/M09CeilingRoute.h"
 #include "../Monsters/FatZombiePusPool.h"
+#include "../Monsters/LanternMinerProjectile.h"
 #include "EngineUtils.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
@@ -29,6 +30,9 @@ UDevelopmentSpawnComponent::UDevelopmentSpawnComponent()
     Add(TEXT("Mutant3"), TEXT("突变体-3"), TEXT("/Script/FPSGAME.Mutant3"), 50.f);
     Add(TEXT("NurseZombie"), TEXT("护士僵尸"), TEXT("/Game/Monsters/NurseZombie/BP_NurseZombie.BP_NurseZombie_C"), 44.f);
     Add(TEXT("SpitterZombie"), TEXT("毒液僵尸"), TEXT("/Game/Monsters/SpitterZombie/BP_SpitterZombie.BP_SpitterZombie_C"), 44.f);
+    Add(TEXT("MinerZombie"), TEXT("矿工僵尸"), TEXT("/Script/FPSGAME.MinerZombie"), 44.f);
+    Add(TEXT("LanternMinerZombie"), TEXT("提灯矿工僵尸"), TEXT("/Script/FPSGAME.LanternMinerZombie"), 44.f);
+    Add(TEXT("ForemanZombie"), TEXT("僵尸工头"), TEXT("/Script/FPSGAME.ForemanZombie"), 62.f);
     Add(TEXT("WitchRebuilt"), TEXT("巫婆"), TEXT("/Script/FPSGAME.WitchRebuiltMonster"), 65.f);
     Add(TEXT("FleshHand"), TEXT("异变巨手"), TEXT("/Game/Monsters/FleshHand/BP_FleshHand.BP_FleshHand_C"), 120.f);
     Add(TEXT("FleshHandMinion"), TEXT("小皮肤手"), TEXT("/Game/Monsters/FleshHand/BP_FleshHandMinion.BP_FleshHandMinion_C"), 40.f);
@@ -282,6 +286,8 @@ int32 UDevelopmentSpawnComponent::ClearSpawned()
     int32 Count = 0;
     for (const auto& Actor : Spawned) if (Actor.IsValid() && Actor->Destroy()) ++Count;
     for (TActorIterator<AFatZombiePusPool> It(GetWorld()); It; ++It)
+        if (It->GetOwner() == GetOwner() && It->ActorHasTag(TEXT("DevelopmentSpawned"))) It->Destroy();
+    for (TActorIterator<ALanternBurnZone> It(GetWorld()); It; ++It)
         if (It->GetOwner() == GetOwner() && It->ActorHasTag(TEXT("DevelopmentSpawned"))) It->Destroy();
     Spawned.Reset();
     return Count;
