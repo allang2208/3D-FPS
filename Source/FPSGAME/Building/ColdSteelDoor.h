@@ -55,9 +55,15 @@ public:
     /** Reuse the production hinge/interaction with a separately owned shared frame. */
     void ConfigureStandaloneLeaf(UStaticMesh* Mesh,bool bPositiveHinge,float OpeningSeconds,float ClosingDelay);
     /** A rebated chapel entrance swings into the nave (local +X) from either side. */
+    UStaticMeshComponent* GetInteractionLeaf() const { return Leaf.Get(); }
     void SetInwardOnly() { bInwardOnly=true; }
+    /** Restore default bidirectional away-from-player opening solver. */
+    void SetBidirectional() { bInwardOnly=false; }
     /** Opt in only for generated medical doors; player-built doors keep their existing policy. */
     void EnableMonsterAccess() { bMonsterAccess=true; }
+    /** Authoritative quest lock: blocks manual E-key open/close while locked (auto-open via SetDoorOpenAuto still works after unlock). */
+    void SetQuestLocked(bool bLocked);
+    bool IsQuestLocked() const { return bQuestLocked; }
 
 protected:
     virtual void BeginPlay() override;
@@ -131,6 +137,7 @@ protected:
     UPROPERTY(ReplicatedUsing=OnRep_Setup) TObjectPtr<UMaterialInterface> NetSurface;
     UPROPERTY(ReplicatedUsing=OnRep_Setup) FVector NetScale=FVector::OneVector;
     UPROPERTY(ReplicatedUsing=OnRep_Setup) FColdSteelDoorLeafConfig NetLeaf;
+    UPROPERTY(Replicated) bool bQuestLocked=false;
 private:
     bool bInwardOnly=false;
     bool bMonsterAccess=false;

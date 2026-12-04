@@ -59,6 +59,8 @@ namespace MageRescueQuest
 
     // Actual hilltop Witch's Hut clearing west of Lumber Mill (15400, 6200) cm: 106 m away, Z = +18.57 m.
     inline const FVector WitchHutOrigin(15200.0, -4400.0, 1857.0);
+    // Mid-way discovery perimeter around the hilltop Witch's Hut clearing (42 m; strictly separated from Lumber Mill's 48 m zone).
+    inline constexpr float DiscoverRadiusCm = 4200.0f;
 
     // Deliberately offset M-key map search circle (~43.8 m NE of real hut, 105 m radius) so players search the hills!
     inline const FVector2D SearchZoneCenter(17200.0, -500.0);

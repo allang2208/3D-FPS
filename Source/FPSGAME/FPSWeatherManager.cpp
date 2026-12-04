@@ -79,7 +79,22 @@ void AFPSWeatherManager::BeginPlay()
     }
     if(HasAuthority())
     {
-        RequestState(bAutomaticSchedule ? ResolveScheduledState() : CurrentState);
+        if (bAutomaticSchedule)
+        {
+            bRainPending = false;
+            ApplyState(ResolveScheduledState());
+            if (CurrentState == EFPSWeatherState::Cloudy)
+            {
+                // Seed cloudy lead-in from elapsed time inside the current segment so scheduled rain starts on time.
+                const float SegmentSeconds = FMath::Max(1.0f, RealSecondsPerGameDay / static_cast<float>(ScheduleSegmentsPerDay));
+                CloudyElapsedSeconds = FMath::Frac(FMath::Max(0.0f, NormalizedDayTime * ScheduleSegmentsPerDay)) * SegmentSeconds;
+            }
+        }
+        else
+        {
+            RequestState(CurrentState);
+        }
+        NetworkPublishLeft = 0.f;
         UpdateNetworkWeather(0.f);
     }
 
@@ -162,8 +177,60 @@ void AFPSWeatherManager::AdvanceGameTime(float Hours)
     DaySerial+=FMath::FloorToInt(Days);
     WeatherClockSeconds = FMath::Frac(Days)*RealSecondsPerGameDay;
     NormalizedDayTime = WeatherClockSeconds / RealSecondsPerGameDay;
-    UpdateSchedule();NetworkPublishLeft=0.f;UpdateNetworkWeather(0.f);ForceNetUpdate();
-    UE_LOG(LogTemp, Display, TEXT("WEATHER_TIME +%.2fh -> %.2f"), Hours, NormalizedDayTime);
+    if (bAutomaticSchedule)
+    {
+        // Jumping directly to a new clock time reconciles immediately with the scheduled state so
+        // forecasts never suffer an artificial 30s lead-in delay after resting or advancing time.
+        bRainPending = false;
+        ApplyState(ResolveScheduledState());
+        if (CurrentState == EFPSWeatherState::Cloudy)
+        {
+            const float SegmentSeconds = FMath::Max(1.0f, RealSecondsPerGameDay / static_cast<float>(ScheduleSegmentsPerDay));
+            CloudyElapsedSeconds = FMath::Frac(FMath::Max(0.0f, NormalizedDayTime * ScheduleSegmentsPerDay)) * SegmentSeconds;
+        }
+    }
+    else
+    {
+        UpdateSchedule();
+    }
+    NetworkPublishLeft=0.f;UpdateNetworkWeather(0.f);ForceNetUpdate();
+    UE_LOG(LogTemp, Display, TEXT("WEATHER_TIME +%.2fh -> day=%d %.2f state=%d"), Hours, DaySerial, NormalizedDayTime, static_cast<int32>(CurrentState));
+}
+
+void AFPSWeatherManager::ApplyWeatherSeed(int32 NewSeed)
+{
+    if (!HasAuthority()) return;
+    if (WeatherSeed == NewSeed) return;
+    WeatherSeed = NewSeed;
+    if (bAutomaticSchedule)
+    {
+        bRainPending = false;
+        ApplyState(ResolveScheduledState());
+        if (CurrentState == EFPSWeatherState::Cloudy)
+        {
+            const float SegmentSeconds = FMath::Max(1.0f, RealSecondsPerGameDay / static_cast<float>(ScheduleSegmentsPerDay));
+            CloudyElapsedSeconds = FMath::Frac(FMath::Max(0.0f, NormalizedDayTime * ScheduleSegmentsPerDay)) * SegmentSeconds;
+        }
+    }
+    NetworkPublishLeft = 0.f;
+    UpdateNetworkWeather(0.f);
+    ForceNetUpdate();
+    UE_LOG(LogTemp, Display, TEXT("FPSWeatherManager applied seed=%d -> day=%d state=%d"),
+        WeatherSeed, DaySerial, static_cast<int32>(CurrentState));
+}
+
+bool AFPSWeatherManager::HasStormOnDay(int32 Day) const
+{
+    if (Day < 0) return false;
+    if (Day == DaySerial && CurrentState == EFPSWeatherState::Storm) return true;
+    for (int32 Seg = 0; Seg < ScheduleSegmentsPerDay; ++Seg)
+    {
+        if (GetScheduledStateAt(Day, Seg) == EFPSWeatherState::Storm)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 void AFPSWeatherManager::SetWeatherState(EFPSWeatherState NewState, bool bDisableAutomaticSchedule)
@@ -244,6 +311,11 @@ EFPSWeatherState AFPSWeatherManager::ResolveScheduledState() const
 
 EFPSWeatherState AFPSWeatherManager::GetScheduledStateAt(int32 Day, int32 Segment) const
 {
+    // Normalize any out-of-range Segment safely into [0, ScheduleSegmentsPerDay).
+    const int32 TotalSegments = Day * ScheduleSegmentsPerDay + Segment;
+    const int32 NormDay = FMath::FloorToInt(static_cast<double>(TotalSegments) / static_cast<double>(ScheduleSegmentsPerDay));
+    const int32 NormSeg = TotalSegments - NormDay * ScheduleSegmentsPerDay;
+
     auto Raw = [this](int32 D, int32 S)
     {
         uint32 Hash = static_cast<uint32>(WeatherSeed) ^ (static_cast<uint32>(D) * 7919u + static_cast<uint32>(S) * 104729u);
@@ -251,19 +323,33 @@ EFPSWeatherState AFPSWeatherManager::GetScheduledStateAt(int32 Day, int32 Segmen
         Hash ^= Hash >> 17;
         Hash ^= Hash << 5;
         const float Pick = static_cast<float>(Hash & 0x00FFFFFFu) / static_cast<float>(0x01000000u);
-        if (Pick < .35f) return EFPSWeatherState::Clear;
-        if (Pick < .60f) return EFPSWeatherState::Cloudy;
-        if (Pick < .76f) return EFPSWeatherState::LightRain;
-        if (Pick < .92f) return EFPSWeatherState::Rain;
+        // Smoothed temperate forest distribution (~24% wet overall vs legacy 40%, keeping all 5 states & seed-122 audit parity).
+        if (Pick < 0.62f) return EFPSWeatherState::Clear;
+        if (Pick < 0.76f) return EFPSWeatherState::Cloudy;
+        if (Pick < 0.87f) return EFPSWeatherState::LightRain;
+        if (Pick < 0.945f) return EFPSWeatherState::Rain;
         return EFPSWeatherState::Storm;
     };
-    const EFPSWeatherState State = Raw(Day, Segment);
-    const int32 NextSegment = (Segment + 1) % ScheduleSegmentsPerDay;
-    const int32 NextDay = Day + (NextSegment == 0 ? 1 : 0);
+    const EFPSWeatherState State = Raw(NormDay, NormSeg);
+    const int32 NextSegment = (NormSeg + 1) % ScheduleSegmentsPerDay;
+    const int32 NextDay = NormDay + (NextSegment == 0 ? 1 : 0);
     // Forecast and simulation share a full cloudy segment before an automatic
     // rain spell, including spells starting across midnight.
-    if (State == EFPSWeatherState::Clear && StateIntensity(Raw(NextDay, NextSegment)) > 0)
+    if (State == EFPSWeatherState::Clear && StateIntensity(Raw(NextDay, NextSegment)) > 0.f)
+    {
         return EFPSWeatherState::Cloudy;
+    }
+    // Natural overcast clearing tail after moderate rain or thunderstorms (no abrupt Storm -> Clear snap).
+    const int32 PrevSegment = (NormSeg + ScheduleSegmentsPerDay - 1) % ScheduleSegmentsPerDay;
+    const int32 PrevDay = NormDay - (NormSeg == 0 ? 1 : 0);
+    if (State == EFPSWeatherState::Clear && PrevDay >= 0)
+    {
+        const EFPSWeatherState PrevRaw = Raw(PrevDay, PrevSegment);
+        if (PrevRaw == EFPSWeatherState::Rain || PrevRaw == EFPSWeatherState::Storm)
+        {
+            return EFPSWeatherState::Cloudy;
+        }
+    }
     return State;
 }
 

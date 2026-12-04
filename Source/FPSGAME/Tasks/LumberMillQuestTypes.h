@@ -64,6 +64,8 @@ namespace LumberMillQuest
 
     // World-space origin of LumberMill_Compound in L_ForestPathVillage (cm).
     inline const FVector CompoundOrigin(15400.0, 6200.0, 1100.0);
+    // Mid-way discovery perimeter around the ruined mill clearing (48 m; stays 58 m clear of Witch Hut).
+    inline constexpr float DiscoverRadiusCm = 4800.0f;
 
     inline int32 CountBits(uint8 Mask)
     {

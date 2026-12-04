@@ -84,6 +84,7 @@ void AColdSteelDoor::BeginPlay()
     Super::BeginPlay();
     // Authored pairs and stall gates swing into the enclosure on both approach sides.
     if(ActorHasTag(TEXT("Door.OpenInwardOnly"))) SetInwardOnly();
+    if(HasAuthority() && ActorHasTag(TEXT("ObservatoryQuest.LabDoor3F"))) bQuestLocked = true;
     if(HasAuthority())NetScale=GetActorScale3D();
     else OnRep_Setup();
     AlignGeometry();
@@ -163,10 +164,11 @@ void AColdSteelDoor::AlignGeometry()
     {
         const FBoxSphereBounds Bounds=LeafMesh->GetBounds();
         const float HalfWidth=Bounds.BoxExtent.Y;
+        const float RotSign=bHingeOnPositiveY?-1.f:1.f;
         // 铰链装在 bHingeOnPositiveY 指定的一侧，门板整体仍居中于洞口（自由边在另一侧，也就是把手侧）。
         Hinge->SetRelativeLocation(FVector(0.f,HingeSign*HalfWidth,0.f));
-        Leaf->SetRelativeLocation(FVector(-Bounds.Origin.X,
-            -HingeSign*HalfWidth-Bounds.Origin.Y,Bounds.BoxExtent.Z-Bounds.Origin.Z));
+        Leaf->SetRelativeLocation(FVector(-RotSign*Bounds.Origin.X,
+            -HingeSign*HalfWidth-RotSign*Bounds.Origin.Y,Bounds.BoxExtent.Z-Bounds.Origin.Z));
     }
     CacheLeafBounds();
     Hinge->SetRelativeRotation(FRotator(0.f,CurrentAngle,0.f));
@@ -292,6 +294,22 @@ void AColdSteelDoor::LogGeometryOnce()
             ?TEXT("OK"):TEXT("CHECK"));
 }
 
+void AColdSteelDoor::SetQuestLocked(bool bLocked)
+{
+    if (GetNetMode() == NM_Client || !HasAuthority()) return;
+    if (bQuestLocked == bLocked)
+    {
+        if (bLocked && bOpen) SetDoorOpenAuto(false, 1.f, false);
+        return;
+    }
+    bQuestLocked = bLocked;
+    if (bQuestLocked && bOpen)
+    {
+        SetDoorOpenAuto(false, 1.f, false);
+    }
+    ForceNetUpdate();
+}
+
 void AColdSteelDoor::ToggleDoor()
 {
     ToggleDoorFrom(nullptr);
@@ -299,7 +317,7 @@ void AColdSteelDoor::ToggleDoor()
 
 void AColdSteelDoor::ToggleDoorFrom(const APawn* InstigatorPawn)
 {
-    if(GetNetMode()==NM_Client||!HasAuthority())return;
+    if(GetNetMode()==NM_Client||!HasAuthority()||bQuestLocked)return;
     if(bOpen)CloseDoor();else OpenDoorFrom(InstigatorPawn);
 }
 
@@ -311,9 +329,25 @@ bool AColdSteelDoor::TryGetPlayerSideSign(float& OutSign,const APawn* Instigator
     if(!Pawn)return false;
     // 门的本地 X 就是门板法线：玩家在 +X 侧还是 −X 侧，决定门该往哪边开。
     const FVector Local=GetActorTransform().InverseTransformPosition(Pawn->GetActorLocation());
-    if(FMath::Abs(Local.X)<1.f)return false;   // 玩家几乎贴在门平面上，方向说不清
-    OutSign=Local.X>0.f?1.f:-1.f;
-    return true;
+    if(FMath::Abs(Local.X)>=5.f)
+    {
+        OutSign=Local.X>0.f?1.f:-1.f;
+        return true;
+    }
+    // Stand on threshold plane (<5 cm): push along player's facing direction away from player.
+    const FVector AimDir=FRotator(0.f,Pawn->GetControlRotation().Yaw,0.f).Vector();
+    const float LocalFwdX=GetActorTransform().InverseTransformVectorNoScale(AimDir).X;
+    if(FMath::Abs(LocalFwdX)>0.1f)
+    {
+        OutSign=LocalFwdX>0.f?-1.f:1.f;
+        return true;
+    }
+    if(FMath::Abs(Local.X)>=1.f)
+    {
+        OutSign=Local.X>0.f?1.f:-1.f;
+        return true;
+    }
+    return false;
 }
 
 float AColdSteelDoor::AngleSignForWorldSide(float WorldSideSign) const
@@ -326,7 +360,7 @@ void AColdSteelDoor::OpenDoor()
 
 bool AColdSteelDoor::OpenDoorFrom(const APawn* InstigatorPawn)
 {
-    if(GetNetMode()==NM_Client||!HasAuthority()||bOpen)return bOpen;
+    if(GetNetMode()==NM_Client||!HasAuthority()||bQuestLocked||bOpen)return bOpen;
     // 默认方向由玩家决定：门朝玩家的**反侧**开（等于玩家把门推开），而不是固定方向。
     // 只有在拿不到玩家位置时才退回配置方向 OpenAngleDegrees 的符号。
     float Preferred=(OpenAngleDegrees>=0.f)?1.f:-1.f;
@@ -458,6 +492,7 @@ void AColdSteelDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
     DOREPLIFETIME(AColdSteelDoor,NetSurface);
     DOREPLIFETIME(AColdSteelDoor,NetScale);
     DOREPLIFETIME(AColdSteelDoor,NetLeaf);
+    DOREPLIFETIME(AColdSteelDoor,bQuestLocked);
 }
 
 void AColdSteelDoor::PublishSwing()

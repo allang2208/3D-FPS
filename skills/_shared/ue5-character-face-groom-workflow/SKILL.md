@@ -79,3 +79,7 @@ description: FPSGAME UE 5.8 角色捏脸、MetaHuman 模块化头模形变、零
   -Multiprocess -NoAssetRegistryCacheWrite -LocalDataCachePath=<isolated_ddc> -ZenDataPath=<isolated_zen> -ini:Engine:[/Script/Engine.RendererSettings]:r.VirtualTextures=False -ini:Engine:[/Script/PythonScriptPlugin.PythonScriptPluginSettings]:bRemoteExecution=False -ini:Engine:[/Script/UnrealMCP.UnrealMCPSettings]:bAutoStartServer=False
   ```
 - 交付收尾核验清单：`MH_DEP = 0`、`STALE = 0`（`F:`/`D:` 资产 SHA-256 一致）、`CPP_STALE = 0`（`UnrealEditor-FPSGAME.dll` 晚于所有 C++ 修改）、`Config/DefaultGame.ini` 含必焙目录、一次性渲染图与探针脚本全部归档 `trash/` 并保留外部 SHA-256 清单。
+- **外围/室内模块化 Groom NPC 网络与视距预算（2026-12-04，天文台助理沉淀）**：
+  - 远离出生村的室内/据点常驻 Groom NPC（如 `AMountainObservatoryAssistant`）禁止设 `bAlwaysRelevant = true`，应改用 `bAlwaysRelevant = false` + `SetNetCullDistanceSquared(FMath::Square(16000.f))`（`160 m`），避免玩家仍在村庄时提前加载 7 路 HairStrands Groom 与 50k 网格。
+  - 按可见性分层收紧 `LDMaxDrawDistance`：`BodyMesh = 100 m`（自动 LOD0–3）、`HeadMesh = 45 m`（仅近景保持 Forced LOD0 40 路形变）、`Groom = 35 m`（山路外部不可见室内脸部时不光栅化 HairStrands）。
+  - `NM_DedicatedServer` 下所有纯表现 NPC（含 Groom 助理与非 Groom 科学家 `AMountainObservatoryScientist`）必须清空网格引用、隐藏并 `SetComponentTickEnabled(false)`；服务端科研/待机动画 `ForceNetUpdate()` 须按玩家距离（`≤140 m`）门禁，无人近场时零网络广播。

@@ -76,6 +76,8 @@ namespace QuarryQuest
 
     // Courtyard center for M-key world map landmark & proximity checks: local (0, -1350, 0).
     inline const FVector CompoundCenter(-47050.0, 29000.0, 1358.3344383239746);
+    // Mid-way discovery perimeter around the ruined quarry entrance & courtyard (55 m).
+    inline constexpr float DiscoverRadiusCm = 5500.0f;
 
     inline bool IsWitchSlot(int32 Slot) { return Slot >= 0 && Slot < 2; }
     inline bool IsDogSlot(int32 Slot) { return Slot >= 2 && Slot < 6; }

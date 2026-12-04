@@ -39,6 +39,66 @@ namespace UDSBridge
             else if(P->IsInteger())P->SetIntPropertyValue(Address,static_cast<int64>(Value));
         }
     }
+    int64 ResolveDisabledRandomWeatherValue(FProperty* RandomProperty)
+    {
+        // UDS_RandomWeatherTiming enum layout (verified in UDS 9.7):
+        //   0 = Random Interval (200-300s random weather!), 1 = Daily, 2 = Hourly, 3 = Disabled.
+        // Never assume 0 means Disabled; resolve by enum display name with safe fallback to 3.
+        const UEnum* EnumObj = nullptr;
+        if (const auto* EnumProp = CastField<FEnumProperty>(RandomProperty))
+        {
+            EnumObj = EnumProp->GetEnum();
+        }
+        else if (const auto* ByteProp = CastField<FByteProperty>(RandomProperty))
+        {
+            EnumObj = ByteProp->Enum;
+        }
+        if (EnumObj)
+        {
+            const int32 Count = EnumObj->NumEnums();
+            for (int32 Idx = 0; Idx < Count; ++Idx)
+            {
+                const FString Display = EnumObj->GetDisplayNameTextByIndex(Idx).ToString();
+                if (Display.Equals(TEXT("Disabled"), ESearchCase::IgnoreCase)
+                    || Display.Contains(TEXT("None"), ESearchCase::IgnoreCase))
+                {
+                    return EnumObj->GetValueByIndex(Idx);
+                }
+            }
+            const int64 ByName = EnumObj->GetValueByNameString(TEXT("NewEnumerator3"));
+            if (ByName != INDEX_NONE)
+            {
+                return ByName;
+            }
+        }
+        return 3;
+    }
+
+    int64 DisableRandomWeatherVariation(AActor* Actor)
+    {
+        FProperty* Random = Property(Actor, TEXT("Random Weather Variation"));
+        const int64 DisabledValue = ResolveDisabledRandomWeatherValue(Random);
+        if (auto* EnumProp = CastField<FEnumProperty>(Random))
+        {
+            EnumProp->GetUnderlyingProperty()->SetIntPropertyValue(
+                EnumProp->ContainerPtrToValuePtr<void>(Actor), DisabledValue);
+        }
+        else if (Random)
+        {
+            SetNumber(Actor, Random, static_cast<double>(DisabledValue));
+        }
+        // If UDW already spawned a Random Weather Manager component before we bound, stop it from ticking.
+        if (auto* MgrProp = CastField<FObjectPropertyBase>(Property(Actor, TEXT("Random Weather Manager"))))
+        {
+            if (auto* MgrComp = Cast<UActorComponent>(MgrProp->GetObjectPropertyValue_InContainer(Actor)))
+            {
+                MgrComp->SetComponentTickEnabled(false);
+                MgrComp->Deactivate();
+            }
+        }
+        return DisabledValue;
+    }
+
     bool IsActorClass(const AActor* Actor,const TCHAR* Path)
     {
         for(const UClass* Class=Actor->GetClass();Class;Class=Class->GetSuperClass())
@@ -155,14 +215,13 @@ void UFPSUDSBridgeComponent::BindWeatherReflection(AActor* Actor)
     ChangeWeatherFunction.Reset();WeatherPresetParameter.Reset();WeatherTimeParameter.Reset();
     BindActorWeatherQuery(Actor);
     UDSBridge::SetBool(Actor,TEXT("Replicate Lightning Direction"),true);
+    // Disable UDW's internal random weather variation on BOTH server and clients so
+    // Blueprint CDO defaults (Random Interval) cannot locally drift client visuals after ~200-300s.
+    UDSBridge::SetBool(Actor,TEXT("Begin Play Weather is Random"),false);
+    const int64 DisabledRandomMode = UDSBridge::DisableRandomWeatherVariation(Actor);
     if(Weather->HasAuthority())
     {
         Actor->SetReplicates(true);Actor->bAlwaysRelevant=true;
-        UDSBridge::SetBool(Actor,TEXT("Begin Play Weather Is Random"),false);
-        FProperty* Random=UDSBridge::Property(Actor,TEXT("Random Weather Variation"));
-        if(auto* Enum=CastField<FEnumProperty>(Random))
-            Enum->GetUnderlyingProperty()->SetIntPropertyValue(Enum->ContainerPtrToValuePtr<void>(Actor),static_cast<uint64>(0));
-        else UDSBridge::SetNumber(Actor,Random,0.);
         ChangeWeatherFunction=Actor->FindFunction(TEXT("Change Weather"));
         if(auto* Function=ChangeWeatherFunction.Get())
         {
@@ -188,8 +247,8 @@ void UFPSUDSBridgeComponent::BindWeatherReflection(AActor* Actor)
     Actor->AddTickPrerequisiteComponent(this);
     ConfigureWeatherAudio();
     SetComponentTickEnabled(true);
-    UE_LOG(LogTemp,Display,TEXT("UDSBridge: weather bound (%s), authority=%d; UDW owns transition/lightning replication"),
-        *Actor->GetName(),Weather->HasAuthority()?1:0);
+    UE_LOG(LogTemp,Display,TEXT("UDSBridge: weather bound (%s), authority=%d, randomMode=%lld (Disabled); UDW owns transition/lightning replication"),
+        *Actor->GetName(),Weather->HasAuthority()?1:0,DisabledRandomMode);
 }
 
 void UFPSUDSBridgeComponent::CachePresets()
@@ -235,6 +294,7 @@ void UFPSUDSBridgeComponent::ApplyClock()
 void UFPSUDSBridgeComponent::ApplyWeatherState(EFPSWeatherState State)
 {
     if(!WeatherActor.IsValid()||!WeatherActor->HasActorBegunPlay()||State==LastDrivenState)return;
+    UDSBridge::DisableRandomWeatherVariation(WeatherActor.Get());
     UObject* Preset=PresetsByState.FindRef(static_cast<int32>(State));
     if(CallChangeWeather(Preset,FMath::Max(Weather->TransitionSeconds,1.f)))
     {

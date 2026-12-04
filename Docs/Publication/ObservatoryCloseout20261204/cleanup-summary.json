@@ -1,0 +1,24 @@
+{
+  "task": "ObservatoryCloseout20261204",
+  "timestamp": "2026-12-04T15:04:00",
+  "sha256_mismatches": 0,
+  "missing_skipped": [],
+  "totals": {
+    "total_files": 462,
+    "total_bytes": 708993153,
+    "total_mb": 676.15,
+    "d_drive_files": 61,
+    "d_drive_mb": 7.44,
+    "f_drive_files": 401,
+    "f_drive_mb": 668.71
+  },
+  "preserved_boundaries": [
+    "F:\\FPSGAMEData\\ArtProduction\\MountainObservatory\\ScientistHost (contains 4 junctions, untouched per WORKFLOW.md 4.1)",
+    "F:\\FPSGAMEData\\ArtProduction\\MountainObservatory\\R1-20261201\\Before & published.json",
+    "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\WorldGeneration\\MountainObservatory\\{Models,Meshy,Audio,Textures,Concept01(V3),Scientist/RobeAAssembly,Scientist/MeshyHead,Scientist/MeshyRobeA,Assistants/Assembly,Assistants/MeshyMale1,Assistants/MeshyFemale1,Assistants/RefSkeletons}",
+    "D:\\FPS3D\\FPSGAME\\Tools\\WorldGeneration\\MountainObservatory (18 active repeatable authoring/import scripts)"
+  ],
+  "full_manifest_path": "F:\\FPSGAMEData\\ArtProduction\\MountainObservatory\\Closeout20261204\\cleanup-manifest.json",
+  "d_trash_dir": "D:\\FPS3D\\FPSGAME\\trash\\ObservatoryCloseout20261204",
+  "f_trash_dir": "F:\\FPSGAMEData\\trash\\ObservatoryCloseout20261204"
+}

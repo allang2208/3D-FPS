@@ -90,6 +90,10 @@ public:
     // Forecasts and rebuilt HUDs read the same calendar and schedule as the simulation.
     static constexpr int32 ScheduleSegmentsPerDay = 8;
     int32 GetScheduleDay() const { return DaySerial; }
+    /** Update WeatherSeed on authority, immediately reconciling schedule state and network snapshot. */
+    void ApplyWeatherSeed(int32 NewSeed);
+    /** True if any scheduled segment on the given day is Storm (or current day experienced Storm). */
+    bool HasStormOnDay(int32 Day) const;
     FFPSWeatherNetworkState CapturePersistentState() const;
     void RestorePersistentState(const FFPSWeatherNetworkState& Saved);
     EFPSWeatherState GetScheduledStateAt(int32 Day, int32 Segment) const;

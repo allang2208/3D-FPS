@@ -113,3 +113,7 @@
 4. **室内分层灯光监测与商店网格防主线程卡顿（`WorldGeneration/HillsTavernSite.*`、`UI/ColdSteelShopGrid.cpp`）**：
    - 检测异步室内摆件是否增补光源时，用 `O(1)` `Actor->GetComponents().Num()` 比对替代周期性 `TInlineComponentArray<UPointLightComponent*>` 全组件遍历。
    - `UColdSteelShopGrid::PreparePageIcons` 严禁在待售栏清空或翻页时将 `CatalogBrushes` 整表覆写为空（否则下次加物品会在主线程触发 `FImageUtils::ImportFileAsTexture2D` 同步读盘解码卡顿）；改用上限 64 项的会话缓存（超限时仅淘汰非当前页项，`NativeDestruct` 清空），并在 `SetItems` 中对未变化的列表短路跳过重排与重绘（`ResetPage` 置位 `bForceRefresh` 保证切店必刷新文案）。
+12. **外围据点子系统扫描、交互缓存与非战斗 NPC 网络门禁（2026-12-04，天文台与四营地联机/性能审计沉淀）**：
+   - 外围据点 `UTickableWorldSubsystem::ResolveWorldActors()` 必须对缺省重扫做 `≤1 Hz` 节流（`NextActorScanAt`）；`NM_Client` 端跳过仅权威使用的门/怪物/天气/生成体扫描；解救/修复前尚未生成的 Actor（如天文台 2 名助理）在前置条件满足前禁止扫描。
+   - 悬停交互提示（`ColdSteelWorldInteraction`）严禁在准星停驻于任务门或 NPC 时逐帧全图 `TActorIterator<ATemperateHillsWorld>`；应按 `UWorld` 弱缓存（缺失 2 s 重试）并对任务锁门用显式 Tag（如 `ObservatoryQuest.LabDoor3F`）收窄匹配；非村庄图的事件栏缺省重扫同步降至 `2 s` 节流。
+   - 远离村庄的室内 Groom NPC（`AMountainObservatoryAssistant`）采用 `bAlwaysRelevant=false` + `NetCullDistance=160 m` 及分级剔除（Body 100 m / Head 45 m / Groom 35 m），服务端闲置/科研动画 `ForceNetUpdate()` 按 `140 m` 玩家临近门禁，避免空区周期广播。
