@@ -196,7 +196,7 @@ class ArmFrame:
         return c + r[..., None] * nrm, nrm
 
 
-def build_arcane_arm_for_side(builder, frame, weight_sampler, bones_by_name, side, is_world=False):
+def build_arcane_arm_for_side(builder, frame, weight_sampler, bones_by_name, side, is_world=False, world_vambrace=None):
     """Sculpt Hero V3 Arcane-Templar Armored Arm:
       - 3-lame laminated platinum-silver Rerebrace with antique-gold trims
       - Angular Gothic Winged Elbow Couter + matte ebony strap
@@ -207,12 +207,20 @@ def build_arcane_arm_for_side(builder, frame, weight_sampler, bones_by_name, sid
     bi_lo = bones_by_name[f"lowerarm_{side}"]["index"]
 
     def w_arm(q):
+        if is_world:
+            return [[[bi_lo, 1.0]]] * len(q)
         return weight_sampler.sample(q)
 
     def w_couter(q):
+        if is_world:
+            return w_arm(q)
         return weight_sampler.sample(q, rigid_bone=bi_lo, blend_rigid=0.68)
 
     def w_rerebrace(q):
+        # World-space biceps plates sit beside the ribs. A nearest shirt
+        # sample can bind one edge to the spine and the next to the arm.
+        if is_world:
+            return [[[bi_up, 1.0]]] * len(q)
         return weight_sampler.sample(q, rigid_bone=bi_up, blend_rigid=0.45)
 
     # 1. UPPER-ARM COMPACT UPPER-BICEP LAMES (leaves signature V3 charcoal gold-stitched diamond quilted bicep exposed!)
@@ -254,7 +262,7 @@ def build_arcane_arm_for_side(builder, frame, weight_sampler, bones_by_name, sid
         pts, nrm = frame.eval_surface(SS, TH, clr * (0.68 + 0.32 * end_fade))
         uv = np.stack([(TH + np.pi) * 4.5 / 24.0, (SS + 10.0) / 24.0], axis=-1)
         builder.add_thick_grid_plate(
-            pts, nrm, 0.20, uv, "AT_PlatinumSteel", w_couter,
+            pts, nrm, 0.20, uv, "AT_PlatinumSteel", w_rerebrace if is_world and s1 < 0 else w_couter,
             wrap_u=False, close_back=True, rim_mat="AT_AntiqueGold", rim_edges=rim_e, rim_radius=0.11 * sc,
         )
 
@@ -282,6 +290,10 @@ def build_arcane_arm_for_side(builder, frame, weight_sampler, bones_by_name, sid
         ep, en, width=1.35 * sc, thickness=0.20, weight_fn=w_couter, buckle_at=0.45,
         strap_mat="AT_EbonyLeather", buckle_mat="AT_AntiqueGold", closed=False,
     )
+
+    if world_vambrace is not None:
+        builder.add_authored_plate(world_vambrace, bi_lo)
+        return
 
     # 3. HERO 1P/3P HARD-CREASED VERTICAL-FLUTED PLATINUM-SILVER FOREARM VAMBRACE (v23.1 CONCENTRIC TELESCOPING + RAZOR-STRAIGHT FLUTES!)
     s_v0 = 3.6 * sc

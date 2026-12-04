@@ -1,18 +1,21 @@
 #include "TavernMirrorReflection.h"
 
 #include "../Characters/FPSPlayerBodyComponent.h"
+#include "../Characters/FPSModularOutfitComponent.h"
 #include "../Weapons/TacticalDeviceComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/SceneCaptureComponent2D.h"
-#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/AssetManager.h"
+#include "Engine/StreamableManager.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerState.h"
 #include "HAL/IConsoleManager.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "SceneInterface.h"
@@ -27,6 +30,7 @@ static FAutoConsoleVariableRef CVarTavernLiveMirrors(
     ECVF_Default);
 
 constexpr int32 MirrorRTWidth = 224;
+constexpr int32 FacilityMirrorRTWidth = 296;
 constexpr int32 MirrorRTHeight = 320;
 constexpr float MirrorMaxActivateDistCm = 300.0f;
 constexpr float MirrorMaxDeactivateDistCm = 350.0f;
@@ -34,14 +38,20 @@ constexpr float MirrorActiveTickIntervalSec = 0.083f; // ~12 Hz while actively v
 constexpr float MirrorIdleTickIntervalSec = 0.35f;    // ~2.8 Hz when inside tavern or facing away
 constexpr float MirrorFarIdleTickIntervalSec = 0.65f; // ~1.5 Hz when >24 m away from tavern
 constexpr double MirrorFarRejectDistCm = 2400.0;
-constexpr double MirrorReleaseDistCm = 4500.0;
 constexpr double MirrorReleaseDelaySec = 25.0;
 constexpr double MirrorRemotePawnCullDistCm = 1200.0;
+
+AActor* FacilityMirrorOwner(const UStaticMeshComponent* Glass)
+{
+    AActor* Surface = Glass ? Glass->GetOwner() : nullptr;
+    return Surface && Surface->GetOwner() ? Surface->GetOwner() : Surface;
+}
 }
 
 UTavernMirrorReflectionComponent::UTavernMirrorReflectionComponent()
 {
     PrimaryComponentTick.bCanEverTick = true;
+    PrimaryComponentTick.TickGroup = TG_PostUpdateWork;
     PrimaryComponentTick.TickInterval = MirrorIdleTickIntervalSec;
     PrimaryComponentTick.bStartWithTickEnabled = false;
     PrimaryComponentTick.bAllowTickOnDedicatedServer = false;
@@ -96,21 +106,82 @@ void UTavernMirrorReflectionComponent::DiscoverMirrors()
             continue;
         }
 
-        FMirrorSlot Slot;
+        FRoomMirrorSlot Slot;
         Slot.Mesh = SMC;
         // SM_InnMirror_JoineryR4 glass spans X=[-19.9..+19.9], Z=[4.3..62.9], front face at Y=-1.36 facing -Y!
         Slot.LocalCenter = FVector(0.0, -1.36, 33.6);
         Slot.LocalNormal = FVector(0.0, -1.0, 0.0);
         Slot.WidthCm = 39.8f;
         Slot.HeightCm = 58.6f;
-        Slot.MID = SMC->CreateDynamicMaterialInstance(2, SMC->GetMaterial(2));
-        if (Slot.MID)
-        {
-            OwnedMIDs.Add(Slot.MID);
-            Slot.MID->SetScalarParameterValue(TEXT("LiveAlpha"), 0.0f);
-            Slot.MID->SetVectorParameterValue(TEXT("MirrorSize"), FLinearColor(Slot.WidthCm, Slot.HeightCm, 0.0f, 1.0f));
-        }
+        Slot.RestingGlass = SMC->GetMaterial(Slot.GlassIndex);
         Mirrors.Add(MoveTemp(Slot));
+    }
+}
+
+void UTavernMirrorReflectionComponent::RegisterFacilityMirror(UStaticMeshComponent* Glass)
+{
+    if (!IsValid(Glass) || !Glass->GetMaterial(1)) return;
+    AActor* Owner = FacilityMirrorOwner(Glass);
+    if (!IsValid(Owner) || Owner->GetNetMode() == NM_DedicatedServer) return;
+    auto* Driver = Owner->FindComponentByClass<UTavernMirrorReflectionComponent>();
+    if (!Driver)
+    {
+        Driver = NewObject<UTavernMirrorReflectionComponent>(Owner, NAME_None, RF_Transient);
+        Driver->bFacility = true;
+        Driver->bRepaired = true;
+        Owner->AddInstanceComponent(Driver);
+        Driver->RegisterComponent();
+    }
+    if (!Driver->bFacility || Driver->Mirrors.ContainsByPredicate([Glass](const auto& Slot){ return Slot.Mesh.Get() == Glass; })) return;
+    FRoomMirrorSlot& Slot = Driver->Mirrors.AddDefaulted_GetRef();
+    Slot.Mesh = Glass;
+    Slot.GlassIndex = 1;
+    Slot.RestingGlass = Glass->GetMaterial(1);
+    // SM_Staff_Mirror_V4 uses a +Y silver face. Module rotation is applied by the mesh.
+    Slot.LocalCenter = FVector(0.0, 4.7, 42.0);
+    Slot.LocalNormal = FVector::RightVector;
+    Slot.WidthCm = 71.8f;
+    Slot.HeightCm = 77.5f;
+    Driver->RequestFacilitySurface();
+}
+
+void UTavernMirrorReflectionComponent::RequestFacilitySurface()
+{
+    if (FacilityLiveSurface)
+    {
+        SetComponentTickEnabled(true);
+        return;
+    }
+    static const FSoftObjectPath SurfacePath(TEXT("/Game/Dungeons/FacilityStaffLivingToneR6/Materials/M_StaffLiving_LiveMirror.M_StaffLiving_LiveMirror"));
+    if (FacilitySurfaceLoad) return;
+    FacilitySurfaceLoad = UAssetManager::GetStreamableManager().RequestAsyncLoad(SurfacePath,
+        FStreamableDelegate::CreateWeakLambda(this, [this]()
+        {
+            FacilityLiveSurface = Cast<UMaterialInterface>(SurfacePath.ResolveObject());
+            FacilitySurfaceLoad.Reset();
+            SetComponentTickEnabled(FacilityLiveSurface && !Mirrors.IsEmpty());
+            if (!FacilityLiveSurface) UE_LOG(LogTemp, Warning, TEXT("Missing facility mirror surface %s"), *SurfacePath.ToString());
+        }));
+}
+
+void UTavernMirrorReflectionComponent::UnregisterFacilityMirror(UStaticMeshComponent* Glass)
+{
+    AActor* Owner = FacilityMirrorOwner(Glass);
+    auto* Driver = Owner ? Owner->FindComponentByClass<UTavernMirrorReflectionComponent>() : nullptr;
+    if (!Driver || !Driver->bFacility) return;
+    const int32 Index = Driver->Mirrors.IndexOfByPredicate([Glass](const auto& Slot){ return Slot.Mesh.Get() == Glass; });
+    if (Index != INDEX_NONE) Driver->RemoveMirrorAt(Index);
+}
+
+void UTavernMirrorReflectionComponent::RemoveMirrorAt(int32 Index)
+{
+    if (ActiveIndex == Index) DeactivateAll();
+    else if (ActiveIndex > Index) --ActiveIndex;
+    Mirrors.RemoveAt(Index);
+    if (Mirrors.IsEmpty())
+    {
+        ReleaseCaptureResources();
+        SetComponentTickEnabled(false);
     }
 }
 
@@ -134,7 +205,7 @@ bool UTavernMirrorReflectionComponent::EnsureCaptureResources()
         SharedRT->bAutoGenerateMips = false;
         SharedRT->AddressX = TA_Clamp;
         SharedRT->AddressY = TA_Clamp;
-        SharedRT->InitAutoFormat(MirrorRTWidth, MirrorRTHeight);
+        SharedRT->InitAutoFormat(bFacility ? FacilityMirrorRTWidth : MirrorRTWidth, MirrorRTHeight);
         SharedRT->UpdateResourceImmediate(true);
     }
 
@@ -187,13 +258,6 @@ bool UTavernMirrorReflectionComponent::EnsureCaptureResources()
         CaptureComp->RegisterComponent();
     }
 
-    for (FMirrorSlot& Slot : Mirrors)
-    {
-        if (Slot.MID && SharedRT)
-        {
-            Slot.MID->SetTextureParameterValue(TEXT("MirrorRT"), SharedRT);
-        }
-    }
     return true;
 }
 
@@ -206,13 +270,14 @@ void UTavernMirrorReflectionComponent::SetActiveMirrorBody(UFPSPlayerBodyCompone
     }
     if (IsValid(Prev))
     {
-        Prev->SetMirrorReflectionActive(false);
+        if (auto* Outfit = Prev->GetOwner()->FindComponentByClass<UFPSModularOutfitComponent>()) RemoveTickPrerequisiteComponent(Outfit);
+        Prev->SetRoomMirrorSource(this, false);
     }
     ActiveMirrorBody = Body;
     if (IsValid(Body))
     {
-        Body->SetMirrorReflectionActive(true);
-        WarmupCapturesRemaining = FMath::Max(WarmupCapturesRemaining, 2);
+        if (auto* Outfit = Body->GetOwner()->FindComponentByClass<UFPSModularOutfitComponent>()) AddTickPrerequisiteComponent(Outfit);
+        Body->SetRoomMirrorSource(this, true);
     }
 }
 
@@ -246,40 +311,17 @@ void UTavernMirrorReflectionComponent::CollectHiddenFirstPersonPrimitives(UWorld
         return false;
     };
 
-    // Hide ALL first-person-only primitives across player pawns ONLY (O(Players) instead of scanning every
-    // monster, wildlife animal, horse and NPC in the world at 12 Hz!).
-    TArray<APawn*, TInlineAllocator<8>> CandidatePawns;
-    if (IsValid(LocalPawn))
-    {
-        CandidatePawns.Add(LocalPawn);
-    }
-    const double RemoteCullSq = FMath::Square(MirrorRemotePawnCullDistCm);
-    for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
-    {
-        const APlayerController* Player = It->Get();
-        APawn* Pawn = IsValid(Player) ? Player->GetPawn() : nullptr;
-        if (!IsValid(Pawn) || Pawn == LocalPawn || CandidatePawns.Contains(Pawn))
-        {
-            continue;
-        }
-        if (FVector::DistSquared(Pawn->GetActorLocation(), MirrorCenter) <= RemoteCullSq)
-        {
-            CandidatePawns.Add(Pawn);
-        }
-    }
-
     TArray<UPrimitiveComponent*> TacticalFirstPersonPrims;
-    for (APawn* Pawn : CandidatePawns)
+    const auto HideViewmodels = [&](APawn* Pawn)
     {
         const UFPSPlayerBodyComponent* BodyComp = Pawn->FindComponentByClass<UFPSPlayerBodyComponent>();
         const bool bPawnInThirdPerson = BodyComp && BodyComp->IsThirdPersonViewEnabled();
 
-        TInlineComponentArray<UPrimitiveComponent*> Prims(Pawn);
-        for (UPrimitiveComponent* Prim : Prims)
+        Pawn->ForEachComponent<UPrimitiveComponent>(false, [&](UPrimitiveComponent* Prim)
         {
             if (!IsValid(Prim))
             {
-                continue;
+                return;
             }
             const bool bIsFirstPerson =
                 Prim->bOnlyOwnerSee
@@ -292,7 +334,7 @@ void UTavernMirrorReflectionComponent::CollectHiddenFirstPersonPrimitives(UWorld
             {
                 CaptureComp->HiddenComponents.Add(Prim);
             }
-        }
+        });
 
         // In 1P view, the local pawn's tactical laser Beam/Dot are unattached world primitives originating
         // from the 1P viewmodel barrel; hide them in the mirror so no floating 1P laser overlaps the 3P chest!
@@ -316,41 +358,43 @@ void UTavernMirrorReflectionComponent::CollectHiddenFirstPersonPrimitives(UWorld
             }
         }
 
-        // Ensure local 3P cloth-draped robes (e.g. Blue Mage Robe whose tick is suspended while hidden in 1P)
-        // evaluate CopyPoseFromMesh immediately before this capture so they never reflect in frozen A-pose!
-        if (Pawn == LocalPawn && !bPawnInThirdPerson)
+    };
+    if (IsValid(LocalPawn)) HideViewmodels(LocalPawn);
+    // A network client only owns its own controller. PlayerState supplies the
+    // other players' relevant pawns on clients as well as on the listen server.
+    if (const auto* GameState = World->GetGameState())
+    {
+        for (const APlayerState* State : GameState->PlayerArray)
         {
-            TInlineComponentArray<USkeletalMeshComponent*> Skels(Pawn);
-            for (USkeletalMeshComponent* Skel : Skels)
-            {
-                if (IsValid(Skel) && Skel->ComponentHasTag(TEXT("OutfitRobeDrape")) && !Skel->bOnlyOwnerSee && Skel->IsVisible() && !Skel->bHiddenInGame)
-                {
-                    Skel->TickAnimation(0.0f, false);
-                    Skel->RefreshBoneTransforms();
-                }
-            }
+            APawn* Pawn = IsValid(State) ? State->GetPawn() : nullptr;
+            if (IsValid(Pawn) && Pawn != LocalPawn &&
+                FVector::DistSquared(Pawn->GetActorLocation(), MirrorCenter) <= FMath::Square(MirrorRemotePawnCullDistCm))
+                HideViewmodels(Pawn);
         }
     }
 }
 
-void UTavernMirrorReflectionComponent::DeactivateAll()
+void UTavernMirrorReflectionComponent::RestoreActiveGlass()
 {
-    SetActiveMirrorBody(nullptr);
-    for (FMirrorSlot& Slot : Mirrors)
+    if (Mirrors.IsValidIndex(ActiveIndex))
     {
-        if (Slot.MID && Slot.CurrentAlpha > 0.0f)
-        {
-            Slot.CurrentAlpha = 0.0f;
-            Slot.MID->SetScalarParameterValue(TEXT("LiveAlpha"), 0.0f);
-        }
+        auto& Slot = Mirrors[ActiveIndex];
+        if (auto* Mesh = Slot.Mesh.Get(); Mesh && Slot.MID && Mesh->GetMaterial(Slot.GlassIndex) == Slot.MID)
+            Mesh->SetMaterial(Slot.GlassIndex, Slot.RestingGlass);
     }
     ActiveIndex = INDEX_NONE;
+}
+
+void UTavernMirrorReflectionComponent::DeactivateAll()
+{
+    RestoreActiveGlass();
+    SetActiveMirrorBody(nullptr);
 }
 
 void UTavernMirrorReflectionComponent::ReleaseCaptureResources()
 {
     DeactivateAll();
-    for (FMirrorSlot& Slot : Mirrors)
+    for (FRoomMirrorSlot& Slot : Mirrors)
     {
         if (Slot.MID)
         {
@@ -363,6 +407,9 @@ void UTavernMirrorReflectionComponent::ReleaseCaptureResources()
         CaptureComp->DestroyComponent();
         CaptureComp = nullptr;
     }
+    // All material and capture references have been detached. Return the GPU
+    // allocation at the idle/teardown boundary instead of waiting for UObject GC.
+    if (SharedRT) SharedRT->ReleaseResource();
     SharedRT = nullptr;
 }
 
@@ -370,11 +417,11 @@ void UTavernMirrorReflectionComponent::TickComponent(float DeltaTime, ELevelTick
 {
     Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-    if (!bRepaired || GTavernLiveMirrors == 0 || Mirrors.IsEmpty() || GetNetMode() == NM_DedicatedServer)
+    if (!bRepaired || (!bFacility && GTavernLiveMirrors == 0) || Mirrors.IsEmpty() || GetNetMode() == NM_DedicatedServer)
     {
-        if (ActiveIndex != INDEX_NONE)
+        if (SharedRT || ActiveMirrorBody.IsValid())
         {
-            DeactivateAll();
+            ReleaseCaptureResources();
         }
         return;
     }
@@ -395,6 +442,7 @@ void UTavernMirrorReflectionComponent::TickComponent(float DeltaTime, ELevelTick
     }
     if (!PC)
     {
+        if (SharedRT || ActiveMirrorBody.IsValid()) ReleaseCaptureResources();
         return;
     }
 
@@ -403,47 +451,25 @@ void UTavernMirrorReflectionComponent::TickComponent(float DeltaTime, ELevelTick
     PC->GetPlayerViewPoint(EyeLoc, EyeRot);
     const double Now = World->GetTimeSeconds();
 
-    // Fast tavern-distance reject: skip scanning mirrors and drop tick to ~1.5 Hz when >24 m away,
-    // and release the transient RenderTarget + SceneCapture2D after leaving the tavern (>45 m for 25 s).
-    if (const AActor* Owner = GetOwner())
+    // A generated room may be hundreds of metres from its generator's origin.
+    // Measure from the actual, streamed glass and prefer the mirror being looked at.
+    for (int32 I = Mirrors.Num()-1; I >= 0; --I)
     {
-        const double OwnerDistSq = FVector::DistSquared(EyeLoc, Owner->GetActorLocation());
-        if (OwnerDistSq > FMath::Square(MirrorFarRejectDistCm))
-        {
-            if (ActiveIndex != INDEX_NONE)
-            {
-                DeactivateAll();
-            }
-            if ((SharedRT || IsValid(CaptureComp))
-                && OwnerDistSq > FMath::Square(MirrorReleaseDistCm)
-                && (Now - LastActiveTimeSec) >= MirrorReleaseDelaySec)
-            {
-                ReleaseCaptureResources();
-            }
-            if (!FMath::IsNearlyEqual(PrimaryComponentTick.TickInterval, MirrorFarIdleTickIntervalSec))
-            {
-                SetComponentTickInterval(MirrorFarIdleTickIntervalSec);
-            }
-            return;
-        }
+        if (!Mirrors[I].Mesh.IsValid()) RemoveMirrorAt(I);
     }
-
+    if (Mirrors.IsEmpty()) return;
     const FVector CamFwd = EyeRot.Vector();
-
+    struct FCandidate { int32 Index; double Facing; double DistSq; FVector Center; FVector Normal; };
+    TArray<FCandidate, TInlineAllocator<8>> Candidates;
     int32 BestIdx = INDEX_NONE;
-    float BestDistSq = TNumericLimits<float>::Max();
+    double NearestDistSq = TNumericLimits<double>::Max();
     FVector BestCenter = FVector::ZeroVector;
     FVector BestNormal = FVector::ForwardVector;
 
     for (int32 I = 0; I < Mirrors.Num(); ++I)
     {
         UStaticMeshComponent* SMC = Mirrors[I].Mesh.Get();
-        if (!IsValid(SMC) || !SMC->IsVisible() || !Mirrors[I].MID)
-        {
-            continue;
-        }
-        // Never capture mirrors that are occluded behind walls/closed doors or outside the camera frustum.
-        if (!SMC->WasRecentlyRendered(0.25f))
+        if (!SMC->IsVisible() || SMC->bHiddenInGame || SMC->GetOwner()->IsHidden())
         {
             continue;
         }
@@ -451,9 +477,10 @@ void UTavernMirrorReflectionComponent::TickComponent(float DeltaTime, ELevelTick
         const FVector Center = T.TransformPosition(Mirrors[I].LocalCenter);
         const FVector Normal = T.TransformVectorNoScale(Mirrors[I].LocalNormal).GetSafeNormal();
         const FVector ToEye = EyeLoc - Center;
-        const float DistSq = ToEye.SizeSquared();
+        const double DistSq = ToEye.SizeSquared();
+        NearestDistSq = FMath::Min(NearestDistSq, DistSq);
         const float MaxDist = (I == ActiveIndex) ? MirrorMaxDeactivateDistCm : MirrorMaxActivateDistCm;
-        if (DistSq > MaxDist * MaxDist || DistSq < 100.0f)
+        if (DistSq > MaxDist * MaxDist || DistSq < 100.0f || !SMC->WasRecentlyRendered(0.25f))
         {
             continue;
         }
@@ -465,47 +492,46 @@ void UTavernMirrorReflectionComponent::TickComponent(float DeltaTime, ELevelTick
         }
         // Must be clearly facing toward the mirror
         const FVector ToMirrorDir = (-ToEye).GetSafeNormal();
-        if (FVector::DotProduct(CamFwd, ToMirrorDir) < 0.35f)
-        {
-            continue;
-        }
-        if (DistSq < BestDistSq)
-        {
-            BestDistSq = DistSq;
-            BestIdx = I;
-            BestCenter = Center;
-            BestNormal = Normal;
-        }
+        const double Facing = FVector::DotProduct(CamFwd, ToMirrorDir);
+        if (Facing >= 0.35) Candidates.Add({I, Facing, DistSq, Center, Normal});
     }
 
-    // Single lightweight wall/door occlusion verify so adjacent-room mirrors never capture through masonry.
-    if (BestIdx != INDEX_NONE && World)
+    Candidates.Sort([](const FCandidate& A, const FCandidate& B)
+    {
+        return A.Facing == B.Facing ? A.DistSq < B.DistSq : A.Facing > B.Facing;
+    });
+    if (!Candidates.IsEmpty())
     {
         FCollisionQueryParams Query(SCENE_QUERY_STAT(TavernMirrorLOS), false);
         if (const APawn* ViewerPawn = PC->GetPawn())
         {
             Query.AddIgnoredActor(ViewerPawn);
         }
-        FHitResult Hit;
-        const FVector MirrorProbe = BestCenter + BestNormal * 3.0f;
-        if (World->LineTraceSingleByChannel(Hit, EyeLoc, MirrorProbe, ECC_Visibility, Query))
+        for (const FCandidate& Candidate : Candidates)
         {
-            if (Hit.GetComponent() != Mirrors[BestIdx].Mesh.Get())
-            {
-                BestIdx = INDEX_NONE;
-            }
+            FHitResult Hit;
+            const FVector Probe = Candidate.Center + Candidate.Normal * 3.0;
+            if (World->LineTraceSingleByChannel(Hit, EyeLoc, Probe, ECC_Visibility, Query)
+                && Hit.GetComponent() != Mirrors[Candidate.Index].Mesh.Get()) continue;
+            BestIdx = Candidate.Index;
+            BestCenter = Candidate.Center;
+            BestNormal = Candidate.Normal;
+            break;
         }
     }
 
     if (BestIdx == INDEX_NONE)
     {
-        if (ActiveIndex != INDEX_NONE)
+        if (ActiveIndex != INDEX_NONE || ActiveMirrorBody.IsValid())
         {
             DeactivateAll();
         }
-        if (!FMath::IsNearlyEqual(PrimaryComponentTick.TickInterval, MirrorIdleTickIntervalSec))
+        if (SharedRT && Now-LastActiveTimeSec >= MirrorReleaseDelaySec)
+            ReleaseCaptureResources();
+        const float IdleInterval = NearestDistSq > FMath::Square(MirrorFarRejectDistCm) ? MirrorFarIdleTickIntervalSec : MirrorIdleTickIntervalSec;
+        if (!FMath::IsNearlyEqual(PrimaryComponentTick.TickInterval, IdleInterval))
         {
-            SetComponentTickInterval(MirrorIdleTickIntervalSec);
+            SetComponentTickInterval(IdleInterval);
         }
         return;
     }
@@ -515,6 +541,15 @@ void UTavernMirrorReflectionComponent::TickComponent(float DeltaTime, ELevelTick
         SetComponentTickInterval(MirrorActiveTickIntervalSec);
     }
 
+    APawn* LocalPawn = PC->GetPawn();
+    auto* LocalBody = IsValid(LocalPawn) ? LocalPawn->FindComponentByClass<UFPSPlayerBodyComponent>() : nullptr;
+    if (LocalBody != ActiveMirrorBody.Get())
+    {
+        RestoreActiveGlass();
+        SetActiveMirrorBody(LocalBody);
+        // Let a previously suspended CopyPose/cloth follower consume the body pose before exposing it.
+        if (LocalBody) return;
+    }
     const bool bResourcesCreated = EnsureCaptureResources();
     if (!IsValid(CaptureComp) || !SharedRT)
     {
@@ -524,82 +559,98 @@ void UTavernMirrorReflectionComponent::TickComponent(float DeltaTime, ELevelTick
 
     // Turn off any previously active mirror before redirecting the single shared RT
     const bool bMirrorSwitched = (ActiveIndex != BestIdx);
+    FRoomMirrorSlot& Active = Mirrors[BestIdx];
+    UStaticMeshComponent* ActiveMesh = Active.Mesh.Get();
     if (bMirrorSwitched)
     {
-        for (int32 I = 0; I < Mirrors.Num(); ++I)
+        RestoreActiveGlass();
+        if (!Active.MID)
         {
-            if (I != BestIdx && Mirrors[I].MID && Mirrors[I].CurrentAlpha > 0.0f)
-            {
-                Mirrors[I].CurrentAlpha = 0.0f;
-                Mirrors[I].MID->SetScalarParameterValue(TEXT("LiveAlpha"), 0.0f);
-            }
+            auto* Parent = bFacility ? FacilityLiveSurface.Get() : Active.RestingGlass.Get();
+            if (!Parent) return;
+            Active.MID = UMaterialInstanceDynamic::Create(Parent, this);
         }
+        if (!Active.MID) return;
+        ActiveMesh->SetMaterial(Active.GlassIndex, Active.MID);
+        Active.MID->SetScalarParameterValue(TEXT("LiveAlpha"), 1.0f);
         ActiveIndex = BestIdx;
-        WarmupCapturesRemaining = 2;
-        LastCaptureTimeSec = -10.0;
     }
 
-    FMirrorSlot& Active = Mirrors[BestIdx];
-    UStaticMeshComponent* ActiveMesh = Active.Mesh.Get();
-    APawn* LocalPawn = PC->GetPawn();
-    SetActiveMirrorBody(IsValid(LocalPawn) ? LocalPawn->FindComponentByClass<UFPSPlayerBodyComponent>() : nullptr);
-
-    if (Active.MID)
+    const FVector Scale = ActiveMesh->GetComponentScale().GetAbs();
+    const double Width = Active.WidthCm * Scale.X;
+    const double Height = Active.HeightCm * Scale.Z;
+    if (Width <= UE_SMALL_NUMBER || Height <= UE_SMALL_NUMBER)
     {
-        if (bMirrorSwitched || bResourcesCreated)
-        {
-            const FVector Scale = IsValid(ActiveMesh) ? ActiveMesh->GetComponentScale().GetAbs() : FVector::OneVector;
-            // Viewer right vector when facing -BestNormal (UE left-handed: Cross(Up, Forward) = Right)
-            const FVector ViewerRight = FVector::CrossProduct(FVector::UpVector, -BestNormal).GetSafeNormal();
-            Active.MID->SetTextureParameterValue(TEXT("MirrorRT"), SharedRT);
-            Active.MID->SetVectorParameterValue(TEXT("MirrorCenter"), FLinearColor(BestCenter.X, BestCenter.Y, BestCenter.Z, 1.0f));
-            Active.MID->SetVectorParameterValue(TEXT("MirrorRight"), FLinearColor(ViewerRight.X, ViewerRight.Y, ViewerRight.Z, 0.0f));
-            Active.MID->SetVectorParameterValue(TEXT("MirrorSize"), FLinearColor(Active.WidthCm * Scale.X, Active.HeightCm * Scale.Z, 0.0f, 1.0f));
-        }
-        if (Active.CurrentAlpha < 1.0f)
-        {
-            Active.CurrentAlpha = 1.0f;
-            Active.MID->SetScalarParameterValue(TEXT("LiveAlpha"), 1.0f);
-        }
-    }
-
-    // Adaptive capture cadence: ~12 Hz while viewer moves/turns (or warming up freshly unhidden 3P hair/LOD0), ~1.5 Hz when standing still.
-    const bool bWarmup = WarmupCapturesRemaining > 0;
-    const bool bCameraMoved = bMirrorSwitched || bWarmup
-        || FVector::DistSquared(EyeLoc, LastCaptureEyeLoc) >= 1.0 // >= 1.0 cm
-        || !EyeRot.Equals(LastCaptureEyeRot, 0.6f);
-    if (!bCameraMoved && (Now - LastCaptureTimeSec) < 0.65)
-    {
+        DeactivateAll();
         return;
     }
-    if (WarmupCapturesRemaining > 0)
+    // The material flips U. A capture looking along the glass normal therefore
+    // uses the opposite horizontal axis to the viewer facing the mirror.
+    const FVector CaptureRight = FVector::CrossProduct(FVector::UpVector, BestNormal).GetSafeNormal();
+    const FVector CaptureUp = FVector::CrossProduct(BestNormal, CaptureRight);
+    // The texture projection on the glass changes with the surface transform.
+    // Eye motion only changes the capture camera and its projection matrix.
+    const FTransform& GlassTransform = ActiveMesh->GetComponentTransform();
+    if (bMirrorSwitched || bResourcesCreated || !GlassTransform.Equals(LastGlassTransform))
     {
-        --WarmupCapturesRemaining;
-    }
-    LastCaptureEyeLoc = EyeLoc;
-    LastCaptureEyeRot = EyeRot;
-    LastCaptureTimeSec = Now;
-
-    // Specular reflection ray from mirror center back into the room (clamped so it never grazes into the wall!)
-    const FVector Incoming = (BestCenter - EyeLoc).GetSafeNormal();
-    FVector ReflDir = (Incoming - 2.0f * FVector::DotProduct(Incoming, BestNormal) * BestNormal).GetSafeNormal();
-    // Blend slightly toward outward normal if viewing at extreme grazing angle to prevent stone-wall edge clipping
-    const float OutDot = FVector::DotProduct(ReflDir, BestNormal);
-    if (OutDot < 0.45f)
-    {
-        ReflDir = FMath::Lerp(BestNormal, ReflDir, 0.55f).GetSafeNormal();
+        LastGlassTransform = GlassTransform;
+        Active.MID->SetTextureParameterValue(TEXT("MirrorRT"), SharedRT);
+        Active.MID->SetVectorParameterValue(TEXT("MirrorCenter"), FLinearColor(BestCenter.X, BestCenter.Y, BestCenter.Z, 1.0f));
+        Active.MID->SetVectorParameterValue(TEXT("MirrorRight"), FLinearColor(-CaptureRight.X, -CaptureRight.Y, -CaptureRight.Z, 0.0f));
+        Active.MID->SetVectorParameterValue(TEXT("MirrorSize"), FLinearColor(Width, Height, 0.0f, 1.0f));
     }
 
-    const float Dist = FMath::Sqrt(BestDistSq);
-    const float DynamicFov = FMath::Clamp(FMath::RadiansToDegrees(2.0f * FMath::Atan(72.0f / FMath::Max(Dist, 45.0f))), 36.0f, 66.0f);
-    CaptureComp->FOVAngle = DynamicFov;
-    CaptureComp->SetWorldLocationAndRotation(BestCenter + BestNormal * 4.0f, ReflDir.Rotation());
+    // The virtual eye sees the room through the four glass edges. In UE's
+    // row-vector projection, the third row offsets NDC for an off-axis eye.
+    // Reversed infinite Z gives the glass itself a depth of 1, clipping the
+    // wall between the virtual eye and the glass without global clip planes.
+    const double EyeDistance = FVector::DotProduct(EyeLoc - BestCenter, BestNormal);
+    const FVector VirtualEye = EyeLoc - (2.0 * EyeDistance) * BestNormal;
+    CaptureComp->MaxViewDistanceOverride = 950.0f + EyeDistance;
+    const FVector EyeToCenter = BestCenter - VirtualEye;
+    const double CenterX = FVector::DotProduct(EyeToCenter, CaptureRight);
+    const double CenterY = FVector::DotProduct(EyeToCenter, CaptureUp);
+    CaptureComp->bUseCustomProjectionMatrix = true;
+    CaptureComp->CustomProjectionMatrix = FMatrix(
+        FPlane(2.0 * EyeDistance / Width, 0.0, 0.0, 0.0),
+        FPlane(0.0, 2.0 * EyeDistance / Height, 0.0, 0.0),
+        FPlane(-2.0 * CenterX / Width, -2.0 * CenterY / Height, 0.0, 1.0),
+        FPlane(0.0, 0.0, EyeDistance, 0.0));
+    CaptureComp->bOverride_CustomNearClippingPlane = true;
+    CaptureComp->CustomNearClippingPlane = EyeDistance;
+    // Some scene-capture culling paths use the conventional symmetric FOV.
+    // Enclose even the far edge when the eye is to one side of the glass.
+    const double Aspect = double(SharedRT->SizeX) / SharedRT->SizeY;
+    const double HalfX = (FMath::Abs(CenterX) + 0.5 * Width) / EyeDistance;
+    const double HalfY = (FMath::Abs(CenterY) + 0.5 * Height) / EyeDistance;
+    const double HalfTangent = FMath::Max(HalfX / FMath::Min(1.0, Aspect), HalfY * FMath::Max(1.0, Aspect));
+    CaptureComp->FOVAngle = FMath::RadiansToDegrees(2.0 * FMath::Atan(HalfTangent));
+    CaptureComp->SetWorldLocationAndRotation(VirtualEye, BestNormal.Rotation());
+    // The viewer may stand still while armor, cloth or another pawn moves.
+    // The active component tick already caps capture frequency at ~12 Hz.
     CollectHiddenFirstPersonPrimitives(World, LocalPawn, ActiveMesh, BestCenter);
     CaptureComp->CaptureScene();
 }
 
+void UTavernMirrorReflectionComponent::ClearMirrors()
+{
+    if (FacilitySurfaceLoad) FacilitySurfaceLoad->CancelHandle();
+    FacilitySurfaceLoad.Reset();
+    ReleaseCaptureResources();
+    Mirrors.Reset();
+    FacilityLiveSurface = nullptr;
+}
+
 void UTavernMirrorReflectionComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-    ReleaseCaptureResources();
+    ClearMirrors();
     Super::EndPlay(EndPlayReason);
+}
+
+void UTavernMirrorReflectionComponent::OnComponentDestroyed(bool bDestroyingHierarchy)
+{
+    // A registered preview or streamed-out driver can be destroyed without BeginPlay.
+    // Its capture is owned by the room actor and would otherwise outlive the driver.
+    if (!Mirrors.IsEmpty() || CaptureComp || SharedRT || FacilitySurfaceLoad) ClearMirrors();
+    Super::OnComponentDestroyed(bDestroyingHierarchy);
 }

@@ -389,24 +389,21 @@ void UFPSPlayerBodyComponent::ApplyAppearance(FFPSBodyAppearance Value)
             if(!Clip.Key.ToView().StartsWith(TEXT("Forge.")))AssetPaths(Clip.Value,Paths);
         const auto Outfits=Object(Selected,TEXT("outfits"));
         const auto Headwear=Object(Selected,TEXT("head_equipment"));
-        const auto GatherWornRecipe=[&](const TArray<FFPSBodyOutfitSlot>& Slots,const FFPSBodyOutfitSlot& Slot)
+        const bool bOwner=Character->IsLocallyControlled();
+        const auto& Worn=bOwner?LocalOutfit:ReplicatedOutfit;
+        const auto* Shirt=Worn.FindByPredicate([](const FFPSBodyOutfitSlot& Entry){return Entry.Slot==7;});
+        TSet<FSoftObjectPath> SelectedPaths;
+        for(const auto& Slot:Worn)
         {
-            if(!Outfits)return;
-            const auto* Shirt=Slots.FindByPredicate([](const FFPSBodyOutfitSlot& Entry){return Entry.Slot==7;});
-            TSet<FSoftObjectPath> SelectedPaths;
-            FPSBodyOutfitResources::GatherOutfit(Outfits->TryGetField(Slot.Definition.ToString()),Shirt?Shirt->Definition:NAME_None,SelectedPaths);
-            for(const auto& Path:SelectedPaths)Paths.AddUnique(Path);
-        };
-        for(const auto& Slot:LocalOutfit)
-        {
-            GatherWornRecipe(LocalOutfit,Slot);
-            if(Headwear)AssetPaths(Headwear->TryGetField(Slot.Definition.ToString()),Paths);
+            if(Outfits)FPSBodyOutfitResources::GatherOutfit(Outfits->TryGetField(Slot.Definition.ToString()),Shirt?Shirt->Definition:NAME_None,SelectedPaths);
+            if(const auto Hat=Object(Headwear,Slot.Definition.ToString()))
+            {
+                AssetPaths(Hat->TryGetField(TEXT("static_mesh")),Paths);
+                AssetPaths(Hat->TryGetField(TEXT("skeletal_mesh")),Paths);
+                if(bOwner)AssetPaths(Hat->TryGetField(TEXT("first_person_overlay")),Paths);
+            }
         }
-        for(const auto& Slot:ReplicatedOutfit)
-        {
-            GatherWornRecipe(ReplicatedOutfit,Slot);
-            if(Headwear)AssetPaths(Headwear->TryGetField(Slot.Definition.ToString()),Paths);
-        }
+        for(const auto& Path:SelectedPaths)Paths.AddUnique(Path);
     }
     AppearanceLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths,
         FStreamableDelegate::CreateWeakLambda(this,[this,Value,Request,MeshPath,GroomRecipes,Materials,ScalpStart,Selected,bChangeBody,Paths]()
@@ -486,6 +483,9 @@ void UFPSPlayerBodyComponent::UpdateAppearanceVisibility()
     const bool Visible=Body->IsVisible()&&!Body->bHiddenInGame;
     const bool HideHead=Body->bOwnerNoSee||((IsDeathViewActive()||UHorseRiderComponent::IsRiding(Character.Get()))&&!IsThirdPersonViewEnabled());
     const bool bSuppressLocalFirstPersonGrooms=HideHead&&!bMirrorReflectionActive&&Character.IsValid()&&Character->IsLocallyControlled()&&FPSBodyAppearanceCVars::GFirstPersonHideGrooms!=0;
+    const bool bCast=ShouldWorldBodyCastShadow()&&!bInitialAppearancePending;
+    // Also apply this on asynchronous headwear completion between camera changes.
+    const auto ShadowType=UsesWarhammerFirstPersonPass()?EFirstPersonPrimitiveType::WorldSpaceRepresentation:EFirstPersonPrimitiveType::None;
     TArray<UPrimitiveComponent*> Parts;if(HeadMesh)Parts.Add(HeadMesh);
     if(HeadEquipment)Parts.Add(HeadEquipment);
     for(auto* Part:Parts)
@@ -493,7 +493,8 @@ void UFPSPlayerBodyComponent::UpdateAppearanceVisibility()
         const bool bHiddenByHelmet=(bHeadEquipmentHidesHead&&Part==HeadMesh)||(bHeadEquipmentCoversHair&&Part->ComponentHasTag(TEXT("HeadScalpHair")));
         const bool PartVisible=Visible&&!bHiddenByHelmet;
         FPSBodyEquipment::ApplyOwnerVisibilityFlags(Part,false,HideHead);
-        FPSBodyEquipment::ApplyShadowFlags(Part,!bHiddenByHelmet&&ShouldWorldBodyCastShadow()&&!bInitialAppearancePending);
+        FPSBodyEquipment::ApplyShadowFlags(Part,PartVisible&&bCast);
+        if(Part->FirstPersonPrimitiveType!=ShadowType)Part->SetFirstPersonPrimitiveType(ShadowType);
         if(Part->IsVisible()!=PartVisible)Part->SetVisibility(PartVisible);
         if(Part->bHiddenInGame==PartVisible)Part->SetHiddenInGame(!PartVisible);
         if(auto* Dynamic=Cast<UFPSHeadEquipmentMeshComponent>(Part))
@@ -505,7 +506,7 @@ void UFPSPlayerBodyComponent::UpdateAppearanceVisibility()
         const bool bCoveredByHelmet=bHeadEquipmentHidesHead||(bHeadEquipmentCoversHair&&(Groom->ComponentHasTag(TEXT("HeadScalpHair"))||Groom->ComponentHasTag(TEXT("HeadBeard"))));
         const bool bGroomVisible=Visible&&!bSuppressLocalFirstPersonGrooms&&!bCoveredByHelmet;
         FPSBodyEquipment::ApplyOwnerVisibilityFlags(Groom,false,HideHead);
-        FPSBodyEquipment::ApplyShadowFlags(Groom,!bSuppressLocalFirstPersonGrooms&&ShouldWorldBodyCastShadow()&&!bInitialAppearancePending);
+        FPSBodyEquipment::ApplyShadowFlags(Groom,bGroomVisible&&bCast);
         if(Groom->bVisibleInRayTracing!=bGroomVisible)
         {
             Groom->bVisibleInRayTracing=bGroomVisible;

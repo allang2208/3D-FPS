@@ -158,6 +158,13 @@ void UFPSPlayerBodyComponent::SetMirrorReflectionActive(bool bActive)
     ApplyWorldBodyShadow();
 }
 
+void UFPSPlayerBodyComponent::SetRoomMirrorSource(UActorComponent* Source, bool bActive)
+{
+    ActiveRoomMirrors.RemoveAll([Source](const auto& Entry){ return !Entry.IsValid() || Entry.Get()==Source; });
+    if(bActive && IsValid(Source))ActiveRoomMirrors.Add(Source);
+    SetMirrorReflectionActive(!ActiveRoomMirrors.IsEmpty());
+}
+
 void UFPSPlayerBodyComponent::ApplyWorldBodyShadow()
 {
     if(!Character.IsValid())return;
@@ -280,15 +287,6 @@ void UFPSPlayerBodyComponent::BeginPlay()
         bInitialAppearancePending=true;
         InitializeDeathPresentation();InitializeBody();
     }
-    if(Character->GetGameInstance())if(auto* Profile=Character->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())
-        ProfileChanged=Profile->OnChanged.AddWeakLambda(this,[this]()
-        {
-            // Status/training/container notifications also use OnChanged. Let
-            // CaptureEquipment compare the actual weapons/outfit before replacing
-            // components and their skinning buffers. Explicit RefreshEquipment,
-            // initial setup and a changed weapon still force outfit reapplication.
-            bEquipmentDirty=true;
-        });
 }
 void UFPSPlayerBodyComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
@@ -309,8 +307,7 @@ void UFPSPlayerBodyComponent::EndPlay(const EEndPlayReason::Type Reason)
     InitialHeadPoseHandle.Reset();
     if(InitialAppearanceFallback){InitialAppearanceFallback->DestroyComponent();InitialAppearanceFallback=nullptr;}
     ClearOutfitPresentation();
-    if(Character.IsValid()&&Character->GetGameInstance())if(auto* Profile=Character->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())
-        Profile->OnChanged.Remove(ProfileChanged);
+    if(auto* Profile=EquipmentProfile.Get())Profile->OnChanged.Remove(ProfileChanged);
     Super::EndPlay(Reason);
 }
 void UFPSPlayerBodyComponent::InitializeBody(bool bRefreshAppearance)

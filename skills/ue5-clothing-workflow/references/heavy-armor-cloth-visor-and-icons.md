@@ -17,7 +17,7 @@
    - 避免仅通过 Python 零散改属性（历史排查发现多数参数静默失效）；由 `FPSMageRobeAuthoring.cpp` 读取 `cloth_profile` 按实测钢甲弧线写 37 方位角分段 `MaxDistance`（胯甲区 `0 cm` 锁死，下摆快脱逃 `p=0.55` 至 `15–16 cm`），启用原生 `BackstopRadius=9 cm`、`BackstopDistance=0.25–0.45 cm`（`bUseLegacyBackstop=false`），写入前**强制核验代理顶点法线全朝外 `inward_normals == 0`**（防止 Backstop 球反向顶飞布料）。
    - 重磅丝绒/绒呢推荐基线：`AnimDriveStiffness=0.15`、`AnimDriveDamping=0.25`、`Bending=0.16`、`CollisionThickness≈0.90–0.95 cm`、`SubdivisionCount=4`、`IterationCount=8`、`bUseCCD=true`。
 4. **运行时联机与性能铁律**：
-   - 专用服早退（`FPSModularOutfitComponent.cpp: GetNetMode()==NM_DedicatedServer`）；1P 隐藏主身自动挂起布料并将隐藏影子降为 `LOD2`；3P 与联机远端玩家采用 **`18–22 m` 滞回启停**（超距平滑归零并释放 LOD1/LOD2）；开叉显腿甲的重甲袍**不纳入** `WantsRobeStairSupport()` 遮腿逻辑。
+   - 专用服早退（`FPSModularOutfitComponent.cpp: GetNetMode()==NM_DedicatedServer`）；1P 隐藏世界胸铠投影时按身体的隐藏投影 LOD 复制骨骼姿态；房间镜面激活时恢复近处世界袍摆模拟；3P 与联机远端玩家采用 **`18–22 m` 滞回启停**（超距平滑归零并释放 LOD1/LOD2）；开叉显腿甲的重甲袍**不纳入** `WantsRobeStairSupport()` 遮腿逻辑。
 
 ---
 
@@ -46,3 +46,16 @@
    - 重甲移动拟音（`FPSFootstepAudioComponent.cpp`）：专用服三重铁墙跳过；**本机 1P 2D 播音不共享全局 `CON_ArmorFoley`（传 `nullptr`）**防附近重甲队友抢占截断，依赖本机 `ActiveArmorVoice` 单声道淡出防自叠；远端 3P 播音在 `SpawnSoundAttached` 前做 `> 2350 cm` 距离早筛。
 4. **AlwaysCook 与包体意识**：
    - 重甲资产、头盔遮罩材质（`/Game/Characters/ModularOutfit20260924/HelmetVisor20261203`）与重甲拟音目录必须全部登记于 `Config/DefaultGame.ini` `DirectoriesToAlwaysCook`。多武器独立骨架 1P 护手共 26 套，单套 LOD0 保持高细节可保证 1P 帧率与近景质感，但需留意打包总磁盘体积，后续封版前可按需对 3P 高模与远距 LOD 统一减面瘦身。
+
+## 刚性甲片、蒙皮与制作源
+
+- 胸背板、臂甲、护膝和护颈按实际甲片选取整片共用的骨骼权重。屈曲处把搭接的上下甲片分别绑定到对应肢段，硬包边和铆钉跟随所属甲片，锁甲领与软内衬保留自身变形。排查拉伸时，在同一体型的静止、跑步、蹲行和挥砍姿势中追踪同一条钢片边，同时观察与相邻头盔、袖口或下腿的间距。
+- 苍穹胸铠的世界前臂、衬里和饰边定型输入在 `SourceAssets/ArcaneTemplarSet20261202/Cuirass/Components/`。按身体与 world/owner 配对保存，回放前核对顶点布局、面和材质槽；拓扑变化时把定型编辑转到新布局。布料优化从当前胸铠读取，改动限制在布料权重。普通重建沿用已批准的碰撞配方，新体型或明确重拟合时才生成碰撞输入。
+
+## 隐藏投影与房间镜面
+
+- 世界身体提供铠甲的姿态。本人第一人称下，`OwnerNoSee` 的世界胸铠仍可通过 `CastHiddenShadow` 投影；这时继续 CopyPose，暂停隐藏副本的 Chaos 求解。镜中显示世界头盔、胸铠与袍摆，排除 `OnlyOwnerSee`、相机手臂和本人低头身体。封闭头盔遮住的头发、胡须同步退出投影。照镜时启用近处世界袍摆，队友在主视野外也可能出现在镜中。
+- 房间镜用眼点相对玻璃平面的对称点作为捕获位置，以玻璃四边建立离轴投影，近平面落在玻璃面。现用镜材质已翻转 U，捕获侧应与该约定配对。用户要求核对方向和尺度时，可固定视点，让有左右特征的甲片或标记横移已知距离，与理想平面镜的像素位移比较。
+- 随机房间按已显示镜片的世界变换选择镜子，同一生成器的近处镜片共用捕获组件和 RT。注视镜面时，即使相机固定也按活动频率刷新角色姿态。换镜或离开后恢复原玻璃，撤销该驱动的镜像状态；闲置和驱动销毁时解除纹理引用并释放渲染资源。
+
+联机穿戴和独立端点的核对方法见[外观档案同步](../../_shared/ue5-save-load-replication/references/appearance-profile-sync.md#穿戴装备异步换装与联机核对)。镜面与布料的采样方法见[性能基线](../../_shared/ue5-performance-packaging/references/runtime-baseline-equivalence.md#镜面捕获与骨骼布料)。

@@ -1,0 +1,39 @@
+{
+  "batch": "HeavyArmorSession20261204",
+  "completed": "2026-12-04T22:10:28.0534307+08:00",
+  "files_verified": 8484,
+  "bytes_verified": 8134757247,
+  "sha256_mismatches": 0,
+  "retained_files_verified": 158,
+  "retained_bytes": 870814893,
+  "verified_junction_markers": 63,
+  "live_junctions_in_moved_content": 0,
+  "media_breakdown": {
+    "png": 304,
+    "jpg": 16,
+    "hdr": 52,
+    "gif": 0,
+    "video": 0
+  },
+  "media_in_retained_scoped_files": 0,
+  "volumes": {
+    "D": {
+      "bytes": 793247798,
+      "files": 1638,
+      "junctions": 0
+    },
+    "F": {
+      "bytes": 7341509449,
+      "files": 6846,
+      "junctions": 63
+    }
+  },
+  "archive_roots": [
+    "D:\\FPS3D\\FPSGAME\\trash\\HeavyArmorSession20261204",
+    "F:\\FPSGAMEData\\trash\\HeavyArmorSession20261204"
+  ],
+  "scope": "12 月 4 日制作、审查和关联编译中间文件；发布工作树与公开编译对照工作副本另计。",
+  "manifest": "F:/FPSGAMEData/ArtProduction/HeavyArmorCloseout20261203/Closeout20261204/cleanup-manifest.json",
+  "manifest_sha256": "15f3ffdfbd10b81e4ad66311478a630b20509fc90d9e197d34bcb7673c1b6edd",
+  "publication_receipt": "F:/FPSGAMEData/ArtProduction/HeavyArmorCloseout20261203/Closeout20261204/publication.json"
+}

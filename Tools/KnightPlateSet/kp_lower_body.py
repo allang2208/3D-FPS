@@ -29,7 +29,6 @@ from kp_geom import (
     ArmorBuilder,
     DONOR_SET,
     SET,
-    WeightSampler,
     compute_vertex_normals,
     normalize_weights,
     save_json,
@@ -206,7 +205,6 @@ def build_leg_armor_variant(body, suffix):
                 if np.any(ex_c > 0.0):
                     b_pts[cidx] -= unit(rad_c) * (ex_c * 0.88)[:, None]
 
-    wsampler = WeightSampler(b_pts, b_w, k=5)
 
     # Gently tuck loose cargo-pants center-crotch fly pleats slightly back so brown under-trousers lie neat beneath the draped maille brayette!
     m_fly = (np.abs(b_pts[:, 0]) < 7.5 * sc) & (b_pts[:, 2] > pel[2] - 15.0 * sc) & (b_pts[:, 2] < pel[2] + 3.0 * sc) & (b_pts[:, 1] > pel[1] - 1.5 * sc)
@@ -348,13 +346,17 @@ def build_leg_armor_variant(body, suffix):
         lmask = (b_pts[:, 0] * sgn > 0.5) & (b_pts[:, 2] < p_th[2] + 3.0) & (b_pts[:, 2] > p_cf[2] - 9.0)
         fr = LegTubeFrame(b_pts, lmask, p_th, p_cf, side)
 
-        def w_cuisse(q, _bi_th=bi_th):
-            return wsampler.sample(q, rigid_bone=_bi_th, blend_rigid=0.55)
+        # Keep each plate, its rolled rim and its fasteners on a single link.
+        # The trousers and mail underneath retain their original flexible skin.
+        def w_cuisse(q):
+            return [[[bi_th, 1.0]] for _ in q]
 
-        def w_poleyn(q, _bi_th=bi_th, _bi_cf=bi_cf):
-            # Knee cop rides cleanly at the patella pivot (55% thigh / 45% calf blend via smooth knee weighting!)
-            q = np.asarray(q, dtype=np.float64)
-            return wsampler.sample(q)
+        def w_shin(q):
+            return [[[bi_cf, 1.0]] for _ in q]
+
+        knee_bone = bmap[f"calf_knee_{side}"]["index"]
+        def w_poleyn(q):
+            return [[[knee_bone, 1.0]] for _ in q]
 
         # 1. Front & Outer Steel Thigh Cuisse (cleanly arched brow, rounded inner groin bevel, ZERO cloth clip!)
         s_c0 = 7.6 * sc
@@ -406,7 +408,7 @@ def build_leg_armor_variant(body, suffix):
             pts_l, nrm_l = fr.eval(SS_L, TH_L, clr_l, ridge_l)
             uv_l = np.stack([(TH_L + np.pi) * 6.0 / 26.0, (SS_L - fr.L) / 26.0], axis=-1)
             builder.add_thick_grid_plate(
-                pts_l, nrm_l, 0.26, uv_l, "KP_Steel", w_poleyn,
+                pts_l, nrm_l, 0.26, uv_l, "KP_Steel", w_cuisse if s0 < fr.L else w_shin,
                 wrap_u=False, close_back=True, rim_mat="KP_Brass", rim_edges=rim_e, rim_radius=0.115 * sc,
             )
 

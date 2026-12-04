@@ -56,7 +56,10 @@ void UFPSPlayerBodyComponent::UpdateHeadEquipment(FName Definition)
     using namespace FPSHeadEquipment;
     HeadEquipmentDefinition=Definition;
     auto* Body=GetBodyMesh();if(!Body||GetNetMode()==NM_DedicatedServer)return;
-    const FName Head=ResolveAppearance(AppliedAppearance).HeadId;
+    // AppliedAppearance may already name the target of an asynchronous body swap.
+    // Fit headwear to the still-displayed rig until the new body is committed.
+    const auto Heads=Object(Configuration,TEXT("heads"));
+    const FName Head=Object(Heads,AppliedAppearance.HeadId.ToString())?AppliedAppearance.HeadId:FName(*Text(Configuration,TEXT("default_head")));
     const auto Recipe=Object(Object(Configuration,TEXT("head_equipment")),Definition.ToString());
     const auto Fit=Object(Object(Recipe,TEXT("fits")),Head.ToString());
     if(!Recipe||!Fit)
@@ -65,7 +68,6 @@ void UFPSPlayerBodyComponent::UpdateHeadEquipment(FName Definition)
     const FString Key=Definition.ToString()+TEXT("|")+Head.ToString()+(bLocalOwner?TEXT("|owner"):TEXT("|world"));
     if(Key==HeadEquipmentKey)return;
     bHeadEquipmentReady=false;
-    if(HelmetVisor){HelmetVisor->RemoveFromParent();HelmetVisor=nullptr;}
     HeadEquipmentKey=Key;const uint32 Request=++HeadEquipmentRequest;
     if(HeadEquipmentLoad){HeadEquipmentLoad->CancelHandle();HeadEquipmentLoad.Reset();}
     const FString SkeletalPath=Text(Recipe,TEXT("skeletal_mesh")),StaticPath=Text(Recipe,TEXT("static_mesh"));
@@ -105,6 +107,7 @@ void UFPSPlayerBodyComponent::UpdateHeadEquipment(FName Definition)
             Dynamic->ConfigureTip(Bones,Number(Recipe,TEXT("tip_limit_degrees"),10.f),Number(Recipe,TEXT("tip_frequency_hz"),2.5f),Number(Recipe,TEXT("tip_damping"),.6f));
         }
         if(HeadEquipment)HeadEquipment->DestroyComponent();HeadEquipment=Part;
+        if(HelmetVisor){HelmetVisor->RemoveFromParent();HelmetVisor=nullptr;}
         bHeadEquipmentCoversHair=false;Recipe->TryGetBoolField(TEXT("covers_scalp_hair"),bHeadEquipmentCoversHair);
         bHeadEquipmentHidesHead=false;Recipe->TryGetBoolField(TEXT("hide_head_mesh"),bHeadEquipmentHidesHead);
         if(!VisorPath.IsEmpty()&&Character.IsValid()&&Character->IsLocallyControlled())

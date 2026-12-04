@@ -1,0 +1,213 @@
+{
+  "revision": "HeavyArmorSession20261204",
+  "game_content_root": "F:/FPSGAMEData/Content",
+  "source_root": "D:/FPS3D/FPSGAME",
+  "meshes": [
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Wear/Jason/SK_KP_Cuirass_Jason_world",
+      "package_sha256": "88303937740d233510b2994dd7d4c4aeab6e5bf93833456d8a8cc3791b482c8c",
+      "source": "SourceAssets/KnightPlateSet20261201/Cuirass/Authored/cuirass_Jason_world.json.gz",
+      "source_sha256": "b79f944bd3c8496bf420a2c59a2c541cdf6e6ee94fef2859c2120bd039b1857f"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Wear/Jason/SK_KP_Cuirass_Jason_owner",
+      "package_sha256": "bb137b693882daa57f258d4b37ccfc7b4978194df41c0ec7af6471841f4a4057",
+      "source": "SourceAssets/KnightPlateSet20261201/Cuirass/Authored/cuirass_Jason_owner.json.gz",
+      "source_sha256": "b7aca224c0ff9e248ca6438684be449d94c4076e0a61a0b39b7460bb6ed0c502"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Wear/Kaitlin/SK_KP_Cuirass_Kaitlin_world",
+      "package_sha256": "8381a72ec9938f393589411afcff712a45482643b9044cf4bd348d3570d12623",
+      "source": "SourceAssets/KnightPlateSet20261201/Cuirass/Authored/cuirass_Kaitlin_world.json.gz",
+      "source_sha256": "89e662a3167e34d8c92b8311545c6154622dc5148e9ce61fbacbfd012925374d"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Wear/Kaitlin/SK_KP_Cuirass_Kaitlin_owner",
+      "package_sha256": "69c5d8b5e27fd398d7e5af043138061583698731f80b7ba82edafb7413fbb7b5",
+      "source": "SourceAssets/KnightPlateSet20261201/Cuirass/Authored/cuirass_Kaitlin_owner.json.gz",
+      "source_sha256": "76d8cf82c03d522c07658e5fec6a0d17cf71d41b322ba4c3c36868e489425091"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Jason/SK_KP_Legs_Jason",
+      "package_sha256": "6b1b5f9304581cd8b3537cbd632df67455ce42358b0cda24370a225908cf55d4",
+      "source": "SourceAssets/KnightPlateSet20261201/LegArmor/Authored/legs_Jason.json.gz",
+      "source_sha256": "27692ac816eee461508c0ac3610994fd2c7ae7274a7b8879d01181580e5745f6"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Jason/SK_KP_Legs_boot_Jason",
+      "package_sha256": "160bb15274484708d96e960114c5a47b8ec09305a5471181c3698d0cc4648091",
+      "source": "SourceAssets/KnightPlateSet20261201/LegArmor/Authored/legs_boot_Jason.json.gz",
+      "source_sha256": "93bda3ac4a37387c468c63e5bd5a9464df7b404900f7b1372cc7f78a8c54bc3c"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Jason/SK_KP_Legs_short_Jason",
+      "package_sha256": "5d8c00746fa2011a92bf010dbc92431901f607380b9a31db7927568ab1e232d7",
+      "source": "SourceAssets/KnightPlateSet20261201/LegArmor/Authored/legs_short_Jason.json.gz",
+      "source_sha256": "734b0af1d4789d793faa8880c5f9acb266218bc902709325d0dd20e0e814d198"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Jason/SK_KP_Legs_high_Jason",
+      "package_sha256": "e81ffab3bef3717cbc459b9413e1d16e05765201fa47c613ce789914537b415b",
+      "source": "SourceAssets/KnightPlateSet20261201/LegArmor/Authored/legs_high_Jason.json.gz",
+      "source_sha256": "3d1cc2bc9954a493a0f0835474d3919ab51c0b98f60428bb73858ad149016e8c"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Jason/SK_KP_Legs_tactical_Jason",
+      "package_sha256": "084b5758e6bf4aafc5860df8f64719480e6774d55a58b120b9b99557615e6532",
+      "source": "SourceAssets/KnightPlateSet20261201/LegArmor/Authored/legs_tactical_Jason.json.gz",
+      "source_sha256": "3fde30ebdcaddc66276720eedc924e0a00347e5d7b11d1ec2dcc76d8c1140386"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Kaitlin/SK_KP_Legs_Kaitlin",
+      "package_sha256": "ee383fc39a6390fdd79c75d6081d0601fc298e7524a205ed600418252d9f593c",
+      "source": "SourceAssets/KnightPlateSet20261201/LegArmor/Authored/legs_Kaitlin.json.gz",
+      "source_sha256": "8f21d7f1c2ad84f8abe26f9b298eab7ae1a976ce2c276032c1baeaa2626e706e"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Kaitlin/SK_KP_Legs_boot_Kaitlin",
+      "package_sha256": "2b0bfcd433f2c3a06b4b89399f7ce29e44b23095f932daf5fcb6a3a4652d30b7",
+      "source": "SourceAssets/KnightPlateSet20261201/LegArmor/Authored/legs_boot_Kaitlin.json.gz",
+      "source_sha256": "be72a69d628b30f362e2062fd8e493eeb3b2e3b0cd47a1bebefb632539893fdd"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Kaitlin/SK_KP_Legs_short_Kaitlin",
+      "package_sha256": "4f640ccf9553063e40ce4d40b434fecd69c778922930fe470f060da06b8c0027",
+      "source": "SourceAssets/KnightPlateSet20261201/LegArmor/Authored/legs_short_Kaitlin.json.gz",
+      "source_sha256": "53d9f241ec34cdd86318ba44929f250345f059bc01b2bd2f8f3071b69573f611"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Kaitlin/SK_KP_Legs_high_Kaitlin",
+      "package_sha256": "148e5831f80f1aa310d55e68ac2ebaf23cabf8a94c7287cb6c1ae38a679fd52d",
+      "source": "SourceAssets/KnightPlateSet20261201/LegArmor/Authored/legs_high_Kaitlin.json.gz",
+      "source_sha256": "8abe089df8561fa3dc533f768253bf569778689c9d1ed970a5077fceef9f2a0d"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Kaitlin/SK_KP_Legs_tactical_Kaitlin",
+      "package_sha256": "42bf3dc87ec049caef075f06291309ffa3b5f9139b8d7e8d7d5bdeb5f22dd7ee",
+      "source": "SourceAssets/KnightPlateSet20261201/LegArmor/Authored/legs_tactical_Kaitlin.json.gz",
+      "source_sha256": "a80ada489aabfff9832bdeda72c09eb40ad3550de5fc0c1e03a5df556bc9fe58"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Wear/Jason/SK_AT_Cuirass_Jason_world",
+      "package_sha256": "570310c96294a2de8fdaf9f4f08f1f865cf30b7458b3e8909cc99ef672663e7c",
+      "source": "SourceAssets/ArcaneTemplarSet20261202/Cuirass/Authored/cuirass_Jason_world.json.gz",
+      "source_sha256": "f2fdbdb3de0e5381806ed97cc738b94bbdb2ab1a8bfad887c4d6aaeac475944b"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Wear/Jason/SK_AT_Cuirass_Jason_owner",
+      "package_sha256": "0b270ac1ffb12eb46d877b871c4de626335731b6cc7ac4931527669823454b72",
+      "source": "SourceAssets/ArcaneTemplarSet20261202/Cuirass/Authored/cuirass_Jason_owner.json.gz",
+      "source_sha256": "447992cdfe33b4624b0a9df50765d4cc6e2b125300405afc50ff854da36ce8c6"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Wear/Kaitlin/SK_AT_Cuirass_Kaitlin_world",
+      "package_sha256": "32e55c19ec08eb908bcf662f7c26a8cf992fbe75ac89d39ad520a3875d00f767",
+      "source": "SourceAssets/ArcaneTemplarSet20261202/Cuirass/Authored/cuirass_Kaitlin_world.json.gz",
+      "source_sha256": "d1b20ffd09e316b048c49c485eb33afd957aae1f3fbf04b6204efca54da494ac"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/Cuirass/Wear/Kaitlin/SK_AT_Cuirass_Kaitlin_owner",
+      "package_sha256": "721805cb82eba0f0aedfd8f6e9b1408a5308970d3500410a81be327bcf1cddcf",
+      "source": "SourceAssets/ArcaneTemplarSet20261202/Cuirass/Authored/cuirass_Kaitlin_owner.json.gz",
+      "source_sha256": "3f0de92d7cb7db4adcf4003cd732118d375ca8cfdb0009ae8ee37378d443dba7"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Jason/SK_AT_Legs_Jason",
+      "package_sha256": "52a6e3906f41196bef1bb51fe67721d8d11d5c37c7a45e83b6e5e843f641c601",
+      "source": "SourceAssets/ArcaneTemplarSet20261202/LegArmor/Authored/legs_Jason.json.gz",
+      "source_sha256": "ea20487e6d198e93a1a05e911492bed663bf8c2169a020aefd6d08bd669e21e9"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Jason/SK_AT_Legs_boot_Jason",
+      "package_sha256": "cb5c5d7b4a7c5fc1dcbf95b8e444f58e075891a30a5a54b09790da3af11a7d55",
+      "source": "SourceAssets/ArcaneTemplarSet20261202/LegArmor/Authored/legs_boot_Jason.json.gz",
+      "source_sha256": "00bc4194680398d6f30fca836df2bce0161782cd1631d4ed6f0a815876c9c37b"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Jason/SK_AT_Legs_short_Jason",
+      "package_sha256": "e396a5c4cc94d1c19ca64c80bdac10041a04c9a126d636c570a154f185fc5f23",
+      "source": "SourceAssets/ArcaneTemplarSet20261202/LegArmor/Authored/legs_short_Jason.json.gz",
+      "source_sha256": "f042a62dbaff2da4c34685c54ee4d5ad444b7a70c8622ff2976e227bb58b39e0"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Jason/SK_AT_Legs_high_Jason",
+      "package_sha256": "ab3658b85974353399835c4a8737a6591a5b4c5ad79ce66d5a520c2eebfd93e1",
+      "source": "SourceAssets/ArcaneTemplarSet20261202/LegArmor/Authored/legs_high_Jason.json.gz",
+      "source_sha256": "783e9e7e76a61bf3e9cb992307715453807ab5d435e793c3d3d837994e0f4d16"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Jason/SK_AT_Legs_tactical_Jason",
+      "package_sha256": "4b265326681490dac30e059bdd0f82c08691c62338fe07d821836c1a92ee5f2d",
+      "source": "SourceAssets/ArcaneTemplarSet20261202/LegArmor/Authored/legs_tactical_Jason.json.gz",
+      "source_sha256": "ce883df15f094914c237b8502c8296a709c8087ef8279920c68bbd31967b4606"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Kaitlin/SK_AT_Legs_Kaitlin",
+      "package_sha256": "05d8297a54578f5c7baf8f7c20768824cb646f97b2502efa954bc641609ea705",
+      "source": "SourceAssets/ArcaneTemplarSet20261202/LegArmor/Authored/legs_Kaitlin.json.gz",
+      "source_sha256": "5ab1200d0230739d3ad5504128332356bf000fefaaced3f8569bc62277db0b7c"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Kaitlin/SK_AT_Legs_boot_Kaitlin",
+      "package_sha256": "50642683c41e4bcad76cff3304c45db710fcba0c723d9503e6485980733a3d8d",
+      "source": "SourceAssets/ArcaneTemplarSet20261202/LegArmor/Authored/legs_boot_Kaitlin.json.gz",
+      "source_sha256": "a2d778c7b52b0f51e34b1f90a0ea7fe5e02864b3506c3002c620943e58c5f06b"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Kaitlin/SK_AT_Legs_short_Kaitlin",
+      "package_sha256": "741d4b1f442584d428976717573b1422988fe2ed5b6f4daa067f4e404326deb8",
+      "source": "SourceAssets/ArcaneTemplarSet20261202/LegArmor/Authored/legs_short_Kaitlin.json.gz",
+      "source_sha256": "33798ea273e34a427c0c733928ac2ba2118704ed5086590004b51d49d229e126"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Kaitlin/SK_AT_Legs_high_Kaitlin",
+      "package_sha256": "5d36a2aeb98302acbd01a3c62f91ae356fcec2b8c312da4a6fe9d12f845b53c6",
+      "source": "SourceAssets/ArcaneTemplarSet20261202/LegArmor/Authored/legs_high_Kaitlin.json.gz",
+      "source_sha256": "6bc660bce39e2539966e7218c7038bad2f54e2874cea2ef3b5c47243c9ebc596"
+    },
+    {
+      "package": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Kaitlin/SK_AT_Legs_tactical_Kaitlin",
+      "package_sha256": "d36cb809521ca2afdb3c3133e1ae8759b223cf6a26e03011df3095fa7a08270f",
+      "source": "SourceAssets/ArcaneTemplarSet20261202/LegArmor/Authored/legs_tactical_Kaitlin.json.gz",
+      "source_sha256": "60fe397392819c1a041cf8d100ca292aaf60dac968b59dc67986b8232868e853"
+    }
+  ],
+  "world_cuirass_inputs": [
+    {
+      "source": "SourceAssets/ArcaneTemplarSet20261202/Cuirass/Components/surface_fit_Jason_owner.json.gz",
+      "bytes": 610740,
+      "sha256": "acdfc7560200431a3e32d7fc44994e331c560ceca978095b87322b404760882b"
+    },
+    {
+      "source": "SourceAssets/ArcaneTemplarSet20261202/Cuirass/Components/surface_fit_Jason_world.json.gz",
+      "bytes": 609837,
+      "sha256": "2fafc1b21e2855d8c49cbf5710f0554946485e8962c9fa3e41137a25b2ed7a30"
+    },
+    {
+      "source": "SourceAssets/ArcaneTemplarSet20261202/Cuirass/Components/surface_fit_Kaitlin_owner.json.gz",
+      "bytes": 628754,
+      "sha256": "13706fbb94c47d680e6fb72992df0a40ddaae9b8b0cdc568a78c322b7a75d2a0"
+    },
+    {
+      "source": "SourceAssets/ArcaneTemplarSet20261202/Cuirass/Components/surface_fit_Kaitlin_world.json.gz",
+      "bytes": 628369,
+      "sha256": "80d85451c78e019daeb5c71aed63cac6e26fedcf02584b5189757c508994dbbe"
+    },
+    {
+      "source": "SourceAssets/ArcaneTemplarSet20261202/Cuirass/Components/vambraces_Jason.json.gz",
+      "bytes": 191917,
+      "sha256": "73cf805bf1acbb9f77b4bcc7f1ae1efc7fb71a7c91c43b4842a0af97264da9b8"
+    },
+    {
+      "source": "SourceAssets/ArcaneTemplarSet20261202/Cuirass/Components/vambraces_Kaitlin.json.gz",
+      "bytes": 190916,
+      "sha256": "1101aa653437188c441582daa240eec97bcb4c862e7f103fefe72ace4dec4188"
+    }
+  ],
+  "mirror_material": {
+    "package": "/Game/Dungeons/FacilityStaffLivingToneR6/Materials/M_StaffLiving_LiveMirror",
+    "author": "SourceAssets/FacilityHillsFinish20261201/StaffLivingAuditR8/author_staff_live_mirror.py",
+    "sha256": "bfaf6f735c8b539ee233bc0e2fe970a69919507f88b87cb6d8d503f7fe0f6335"
+  },
+  "backup": "NAS 待备份"
+}

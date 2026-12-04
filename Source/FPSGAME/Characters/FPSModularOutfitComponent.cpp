@@ -1,4 +1,5 @@
 #include "FPSModularOutfitComponent.h"
+#include "FPSBodyOutfitResources.h"
 #include "FPSFaceCustomizationApply.h"
 #include "FPSPlayerBodyComponent.h"
 #include "FPSPlayerBodyMeshComponent.h"
@@ -57,6 +58,24 @@ void Section(USkeletalMeshComponent* Mesh,int32 Material,int32 LOD,bool bShow)
     const auto& Sections=Data->LODRenderData[LOD].RenderSections;
     for(int32 S=0;S<Sections.Num();++S)if(Sections[S].MaterialIndex==Material)
         Mesh->ShowMaterialSection(Material,S,bShow,LOD);
+}
+// Called after the underlying outfit establishes its own visibility, so releasing
+// this overlay later restores only sections that outfit actually exposed.
+void CaptureSourceCoverage(FFPSOutfitPresentation& P,USkeletalMeshComponent* Source)
+{
+    P.PreviouslyVisible.Reset();
+    const auto* Asset=Source->GetSkeletalMeshAsset();
+    const auto* Data=Asset?Asset->GetResourceForRendering():nullptr;
+    if(!Data)return;
+    P.PreviouslyVisible.SetNum(Data->LODRenderData.Num());
+    for(int32 L=0;L<P.PreviouslyVisible.Num();++L)
+        for(int32 M:P.HiddenMaterials)
+            if(Source->IsMaterialSectionShown(M,L))
+            {
+                P.PreviouslyVisible[L].Add(M);
+                Section(Source,M,L,false);
+            }
+    if(auto* Body=Cast<UFPSPlayerBodyMeshComponent>(Source))Body->UpdateModularRenderOwnership();
 }
 }
 
@@ -187,14 +206,25 @@ void UFPSModularOutfitComponent::FollowVisibility(FFPSOutfitPresentation& P)
         if(Part->bHiddenInGame==bVisible)Part->SetHiddenInGame(!bVisible,false);
         if(Part->bOwnerNoSee!=Source->bOwnerNoSee)Part->SetOwnerNoSee(Source->bOwnerNoSee);
         if(Part->bOnlyOwnerSee!=Source->bOnlyOwnerSee)Part->SetOnlyOwnerSee(Source->bOnlyOwnerSee);
-        if(Part->CastShadow!=Source->CastShadow)Part->SetCastShadow(Source->CastShadow);
-        Part->bCastHiddenShadow=Source->bCastHiddenShadow;
+        const bool bCast=bVisible&&Source->CastShadow;
+        const bool bCastHidden=bCast&&Source->bCastHiddenShadow;
+        if(Part->CastShadow!=bCast)Part->SetCastShadow(bCast);
+        if(Part->bCastHiddenShadow!=bCastHidden)Part->SetCastHiddenShadow(bCastHidden);
         if(Part->FirstPersonPrimitiveType!=Source->FirstPersonPrimitiveType)Part->SetFirstPersonPrimitiveType(Source->FirstPersonPrimitiveType);
     }
 }
 void UFPSModularOutfitComponent::RefreshWorldVisibility()
 {
     for(auto& P:Presentations)if(P.bWorld)FollowVisibility(P);
+}
+void UFPSModularOutfitComponent::ReapplyWorldSourceCoverage(USkeletalMeshComponent* Source)
+{
+    for(auto& P:Presentations)
+        if(P.bWorld&&P.Source.Get()==Source&&P.SourceAsset==Source->GetSkeletalMeshAsset())
+        {
+            FPSModularOutfit::CaptureSourceCoverage(P,Source);
+            return;
+        }
 }
 void UFPSModularOutfitComponent::RefreshVisibilityForSource(const USkeletalMeshComponent* Source)
 {
@@ -213,7 +243,7 @@ void UFPSModularOutfitComponent::TickComponent(float Delta,ELevelTick Type,FActo
     {
         FollowVisibility(P);
         if(P.QuiverMotion)P.QuiverMotion->Tick(Delta);
-        for(auto Part:P.Parts)FPSOutfitRobeCloth::Update(Part,Delta);
+        if(P.Parts.IsValidIndex(1))FPSOutfitRobeCloth::Update(P.Parts[1],Delta);
         if(P.RobeHem)P.RobeHem->Update(bHideRobeCalves,Delta);
         for(auto& Sections:P.StairSections)
         {
@@ -250,6 +280,8 @@ void UFPSModularOutfitComponent::CollectBodyAssets(FName BodyId,const FString& B
     const auto Shoes=Object(Items,Equipped.FindRef(13).ToString());
     const auto Gloves=Object(Items,Equipped.FindRef(3).ToString());
     TSet<FString> Rigs,SelectedPants,SelectedInnerSources;
+    const auto* Pawn=Cast<APawn>(GetOwner());
+    const bool bIncludeOwnerRigs=!ExternalWorldBody&&Pawn&&Pawn->IsLocallyControlled();
     bool bHasExactShirtFit=false;
     TFunction<void(const TSharedPtr<FJsonValue>&)> Collect;
     Collect=[&](const TSharedPtr<FJsonValue>& Value)
@@ -260,6 +292,7 @@ void UFPSModularOutfitComponent::CollectBodyAssets(FName BodyId,const FString& B
         else if(Value->Type==EJson::Array)for(const auto& Child:Value->AsArray())Collect(Child);
         else if(Value->Type==EJson::Object)for(const auto& Child:Value->AsObject()->Values)
         {
+            if(!bIncludeOwnerRigs&&(Child.Key==TEXT("owner_body_meshes")||Child.Key==TEXT("first_person_materials")))continue;
             // Rig maps carry dozens of native viewmodels. Stream only the rigs
             // owned by this pawn plus its new body, not every weapon in the game.
             if(Child.Key==TEXT("rig_meshes")||Child.Key==TEXT("owner_body_meshes")||Child.Key==TEXT("skin_meshes")||Child.Key==TEXT("base_material_overrides"))
@@ -298,11 +331,15 @@ void UFPSModularOutfitComponent::CollectBodyAssets(FName BodyId,const FString& B
             else Collect(Child.Value);
         }
     };
-    TArray<USkeletalMeshComponent*> Sources;GetOwner()->GetComponents(Sources);
     TSet<FString> SourcePaths;SourcePaths.Add(BodyMesh);
-    for(auto* Source:Sources)if(Source&&Source->bOnlyOwnerSee&&Source->GetSkeletalMeshAsset()
-        &&!Source->ComponentHasTag(TEXT("ModularOutfit"))&&((Source->IsVisible()&&!Source->bHiddenInGame)
-            ||Source->ComponentHasTag(TEXT("PreloadModularOutfit"))))SourcePaths.Add(Source->GetSkeletalMeshAsset()->GetPathName());
+    if(bIncludeOwnerRigs)
+    {
+        TInlineComponentArray<USkeletalMeshComponent*> Sources(GetOwner());
+        for(auto* Source:Sources)if(Source&&Source->bOnlyOwnerSee&&Source->GetSkeletalMeshAsset()&&
+            !Source->ComponentHasTag(TEXT("ModularOutfit"))&&((Source->IsVisible()&&!Source->bHiddenInGame)||
+            Source->ComponentHasTag(TEXT("PreloadModularOutfit"))))
+            SourcePaths.Add(Source->GetSkeletalMeshAsset()->GetPathName());
+    }
     for(const FString& Path:SourcePaths)if(const auto Profile=Object(Profiles,Path))
     {
         Rigs.Add(String(Profile,TEXT("rig_profile")));
@@ -360,31 +397,36 @@ void UFPSModularOutfitComponent::DiscoverSources()
         return;
     }
     const auto Profiles=Object(Configuration,TEXT("profiles"));if(!Profiles)return;
-    TArray<USkeletalMeshComponent*> Sources;GetOwner()->GetComponents(Sources);
+    TArray<USkeletalMeshComponent*,TInlineAllocator<8>> Sources;
+    if(!ExternalWorldBody&&Pawn&&Pawn->IsLocallyControlled())GetOwner()->GetComponents(Sources);
+    else if(Body)Sources.Add(Body);
     const auto WantsCandidate=[&](USkeletalMeshComponent* Source,const TSharedPtr<FJsonObject>& Profile)
     {
         return bTryCandidate&&Source!=Body&&Source!=LowerBody&&Source->bOnlyOwnerSee
             &&!Flag(Profile,TEXT("native_bare_arms"))
             &&!String(Profile,TEXT("bare_arms_candidate")).IsEmpty();
     };
-    TSet<FString> CurrentKeys;
-    for(auto* Source:Sources)if(Source&&Source->GetSkeletalMeshAsset()&&!Source->ComponentHasTag(TEXT("ModularOutfit"))&&!Source->ComponentHasTag(TEXT("InitialAppearanceFallback"))
-        &&(Source==Body||(Source->IsVisible()&&!Source->bHiddenInGame)
-            ||(Source->bOnlyOwnerSee&&Source->ComponentHasTag(TEXT("PreloadModularOutfit")))))
+    if(!PendingLoads.IsEmpty())
     {
-        const auto Profile=Object(Profiles,Source->GetSkeletalMeshAsset()->GetPathName());
-        if(Source!=Body&&Source!=LowerBody)
+        TSet<FString> CurrentKeys;
+        for(auto* Source:Sources)if(Source&&Source->GetSkeletalMeshAsset()&&!Source->ComponentHasTag(TEXT("ModularOutfit"))&&!Source->ComponentHasTag(TEXT("InitialAppearanceFallback"))
+            &&(Source==Body||(Source->IsVisible()&&!Source->bHiddenInGame)
+                ||(Source->bOnlyOwnerSee&&Source->ComponentHasTag(TEXT("PreloadModularOutfit")))))
         {
-            const bool bBaked=Flag(Profile,TEXT("native_bare_arms"));
-            if((bRestoreSourceArms&&!bBaked)||(bBaked&&!bRestoreSourceArms&&!bWearingModularOutfit))continue;
+            const auto Profile=Object(Profiles,Source->GetSkeletalMeshAsset()->GetPathName());
+            if(Source!=Body&&Source!=LowerBody)
+            {
+                const bool bBaked=Flag(Profile,TEXT("native_bare_arms"));
+                if((bRestoreSourceArms&&!bBaked)||(bBaked&&!bRestoreSourceArms&&!bWearingModularOutfit))continue;
+            }
+            const bool bHasLegs=Source==Body||Source==LowerBody;
+            CurrentKeys.Add(PresentationKey(Source,Equipped.FindRef(7),Source==LowerBody?NAME_None:Equipped.FindRef(3),WantsCandidate(Source,Profile),
+                bHasLegs?Equipped.FindRef(15):NAME_None,bHasLegs?Equipped.FindRef(13):NAME_None,bHasLegs?Equipped.FindRef(10):NAME_None));
         }
-        const bool bHasLegs=Source==Body||Source==LowerBody;
-        CurrentKeys.Add(PresentationKey(Source,Equipped.FindRef(7),Source==LowerBody?NAME_None:Equipped.FindRef(3),WantsCandidate(Source,Profile),
-            bHasLegs?Equipped.FindRef(15):NAME_None,bHasLegs?Equipped.FindRef(13):NAME_None,bHasLegs?Equipped.FindRef(10):NAME_None));
+        for(auto It=PendingLoads.CreateIterator();It;++It)
+            if(!CurrentKeys.Contains(It.Key())||FailedLoads.Contains(It.Key()))
+            {if(It.Value()&&!It.Value()->HasLoadCompleted())It.Value()->CancelHandle();It.RemoveCurrent();}
     }
-    for(auto It=PendingLoads.CreateIterator();It;++It)
-        if(!CurrentKeys.Contains(It.Key())||FailedLoads.Contains(It.Key()))
-        {if(It.Value()&&!It.Value()->HasLoadCompleted())It.Value()->CancelHandle();It.RemoveCurrent();}
     TSet<USkeletalMeshComponent*> ActiveSources;
     for(auto* Source:Sources)
     {
@@ -618,6 +660,10 @@ void UFPSModularOutfitComponent::UpdatePresentation(USkeletalMeshComponent* Sour
             }));
         PendingLoads.Add(Key,MoveTemp(Handle));return;
     }
+#if WITH_EDITOR
+    // Retain the committed outfit until every replacement mesh has finished compiling.
+    if(FPSBodyOutfitResources::HasCompilingMesh(Paths))return;
+#endif
     TArray<TObjectPtr<USkeletalMeshComponent>> NewParts;
     for(int32 I=0;I<MeshPaths.Num();++I)
     {
@@ -750,17 +796,9 @@ void UFPSModularOutfitComponent::UpdatePresentation(USkeletalMeshComponent* Sour
         Existing->SecondaryMotion->Initialize(Source,Existing->Parts[1],bRobeCuffs);
         AddTickPrerequisiteComponent(Source);
     }
-    Existing->PreviouslyVisible.Reset();
-    if(const auto* Data=Source->GetSkeletalMeshAsset()->GetResourceForRendering())
-        for(int32 L=0;L<Data->LODRenderData.Num();++L)
-        {
-            auto& Visible=Existing->PreviouslyVisible.AddDefaulted_GetRef();
-            for(int32 M:Existing->HiddenMaterials)
-            {if(Source->IsMaterialSectionShown(M,L))Visible.Add(M);Section(Source,M,L,false);}
-        }
+    CaptureSourceCoverage(*Existing,Source);
     FollowVisibility(*Existing);
     if(bWorld)bWorldPresentationReady=true;
-    if (auto* Body = Cast<UFPSPlayerBodyMeshComponent>(Source)) Body->UpdateModularRenderOwnership();
     // Completed stale loads cannot apply an old recipe: source identity and the
     // current equipment are re-read by DiscoverSources, never captured on commit.
     for(auto It=PendingLoads.CreateIterator();It;++It)

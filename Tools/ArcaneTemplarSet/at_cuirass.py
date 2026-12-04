@@ -21,12 +21,14 @@ Key V3 Features & BlueMageRobe Chaos Cloth Integration:
      - Paired with clean single-sheet 'RobeSimulationProxy' bound directly via BuildMageRobeDrapeForBody!
 """
 import gzip
+import hashlib
 import json
 import math
 import numpy as np
 from scipy.ndimage import gaussian_filter, gaussian_filter1d
 
 from at_arms_and_gauntlets import ArmFrame, build_arcane_arm_for_side, dominant_side_per_vertex
+from at_robe_cloth_optimize import build_planA_collision_and_profile, measure_tasset_lock_contour
 from at_geom import (
     ArmorBuilder,
     DONOR_SET,
@@ -40,6 +42,41 @@ from at_geom import (
 )
 
 OUT_DIR = SET / "Cuirass/Authored"
+
+
+def apply_published_surface_fit(mesh, body, mode):
+    """Replay the fitted lining, trim, and robe edits on their original vertex layout."""
+    path = SET / "Cuirass" / "Components" / f"surface_fit_{body}_{mode}.json.gz"
+    with gzip.open(path, "rt", encoding="utf-8") as source:
+        fit = json.load(source)
+
+    def packed(value):
+        return json.dumps(value, separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+    topology = hashlib.sha256()
+    for field in ("triangles", "triangle_materials"):
+        topology.update(np.asarray(mesh[field], dtype="<i4").tobytes())
+    topology.update(packed([mesh["material_slots"], [bone["name"] for bone in mesh["bones"]]]))
+    if len(mesh["positions"]) != fit["vertex_count"] or topology.hexdigest() != fit["topology_sha256"]:
+        raise ValueError(f"{path.name}: rebase the fitting on the new vertex layout")
+    for field, edit in fit["edits"].items():
+        values = mesh[field]
+        indices = edit["indices"]
+        original = [values[i] for i in indices]
+        if hashlib.sha256(packed(original)).hexdigest() != edit["base_sha256"]:
+            raise ValueError(f"{path.name}: fitted {field} changed in the procedural source")
+        for i, value in zip(indices, edit["values"], strict=True):
+            values[i] = value
+
+
+def save_fitted_cuirass(path, mesh):
+    # The importer keys its revision on the compressed file. A no-op rebuild
+    # must retain the original bytes, including its gzip header.
+    if path.is_file():
+        with gzip.open(path, "rt", encoding="utf-8") as source:
+            if json.load(source) == mesh:
+                return
+    save_json(path, mesh, gz=True)
 
 
 class TorsoEnvelope:
@@ -275,17 +312,9 @@ def build_cuirass_body(body):
     bi_up_r = bmap["upperarm_r"]["index"]
 
     def w_chest_rigid(q):
-        q = np.asarray(q, dtype=np.float64)
-        out = []
-        for pt in q:
-            tz = smoothstep((pt[2] - z_waist) / max(z_collar - z_waist, 1.0))
-            if tz < 0.25:
-                out.append(normalize_weights([(bi_sp2, 0.55), (bi_sp3, 0.45)]))
-            elif tz < 0.72:
-                out.append(normalize_weights([(bi_sp3, 0.45), (bi_sp4, 0.55)]))
-            else:
-                out.append(normalize_weights([(bi_sp4, 0.75), (bi_sp3, 0.25)]))
-        return out
+        # Keep front and back plates, inset ornament and rim attached to
+        # the same thoracic frame through a crouch or an upper-body twist.
+        return [[[bi_sp3, 0.45], [bi_sp4, 0.55]]] * len(q)
 
     def w_neck_collar(q):
         q = np.asarray(q, dtype=np.float64)
@@ -322,16 +351,9 @@ def build_cuirass_body(body):
     def w_pauldron_side(side):
         bi_cl = bi_clav_l if side == "l" else bi_clav_r
         bi_up = bi_up_l if side == "l" else bi_up_r
-        sh_p = sh_l if side == "l" else sh_r
         def _fn(q):
-            q = np.asarray(q, dtype=np.float64)
-            out = []
-            for pt in q:
-                # Top medial haute-piece tracks clavicle/spine_04; outer deltoid dome tracks upperarm smoothly!
-                lat_d = abs(pt[0]) - abs(sh_p[0])
-                t_arm = smoothstep((lat_d + 2.5 * sc) / (6.5 * sc))
-                out.append(normalize_weights([(bi_sp4, 0.35 * (1.0 - t_arm)), (bi_cl, 0.65 * (1.0 - t_arm)), (bi_up, t_arm)]))
-            return out
+            # The crest, inlay and folded rim share the shell's attachment.
+            return [[[bi_cl, 0.20], [bi_up, 0.80]]] * len(q)
         return _fn
 
     arm_frames = {}
@@ -1044,7 +1066,7 @@ def build_cuirass_body(body):
             fr_r = arm_frames["r"]
             bi_up_r_idx = bmap["upperarm_r"]["index"]
             def w_r_deltoid(q):
-                return wsampler.sample(q, rigid_bone=bi_up_r_idx, blend_rigid=0.48)
+                return [[[bi_up_r_idx, 1.0]]] * len(q)
             s_up_top_r = max(fr_r.s_min + 2.2, -fr_r.L_upper * 0.76)
             s_del_top = -fr_r.L_upper * 0.94
             s_del_bot = s_up_top_r + 1.6 * fr_r.scale
@@ -1589,11 +1611,14 @@ def build_cuirass_body(body):
             )
 
         # ------------------------------------------------------------------
-        # 6. HERO 3P FLUTED PLATINUM-SILVER ARMS (identical to 1P sleeves on 'world' mode!)
+        # The world forearms use the published, body-specific vambraces.
+        # The first-person weapon rigs keep their own telescoping forearm geometry.
         # ------------------------------------------------------------------
         if mode == "world":
+            with gzip.open(SET / "Cuirass" / "Components" / f"vambraces_{body}.json.gz", "rt", encoding="utf-8") as source:
+                world_vambraces = json.load(source)
             for side, fr in arm_frames.items():
-                build_arcane_arm_for_side(builder, fr, wsampler, bmap, side, is_world=True)
+                build_arcane_arm_for_side(builder, fr, wsampler, bmap, side, is_world=True, world_vambrace=world_vambraces[side])
 
         # ------------------------------------------------------------------
         # 7. SIGNATURE OPEN-FRONT INVERTED-V + UPPER-CLOSED REAR-SPLIT CHAOS CLOTH ROBE COAT-TAILS!
@@ -1720,46 +1745,21 @@ def build_cuirass_body(body):
                 out_mesh["triangle_materials"].append(n_slot_id)
 
         out_path = OUT_DIR / f"cuirass_{body}_{mode}.json.gz"
-        save_json(out_path, out_mesh, gz=True)
+        apply_published_surface_fit(out_mesh, body, mode)
+        save_fitted_cuirass(out_path, out_mesh)
         print(f"  AT_CUIRASS {body:7s} {mode:5s}: verts={len(out_mesh['positions']):6d} tris={len(out_mesh['triangles']):6d} slots={out_mesh['material_slots']}", flush=True)
 
-        # On 'world' pass, emit our exact auto-fitted armored Chaos Cloth collision JSON & verify rest-pose clearance!
+        # The collision profile is a separate editable production input. Generate
+        # it for a new body, or explicitly refit it using at_robe_cloth_optimize.
         if mode == "world":
-            proxy_sid = out_mesh["material_slots"].index("RobeSimulationProxy")
-            ptris = np.asarray(out_mesh["triangles"], dtype=np.int32)[np.asarray(out_mesh["triangle_materials"], dtype=np.int32) == proxy_sid]
-            proxy_pts = np.asarray(out_mesh["positions"], dtype=np.float64)[np.unique(ptris)]
-
-            def seg_min_dist(pa_w, pb_w):
-                ab = pb_w - pa_w
-                l2 = float(np.dot(ab, ab))
-                if l2 < 1e-8:
-                    return float(np.linalg.norm(proxy_pts - pa_w, axis=1).min())
-                t = np.clip(((proxy_pts - pa_w) @ ab) / l2, 0.0, 1.0)
-                proj = pa_w + t[:, None] * ab[None, :]
-                return float(np.linalg.norm(proxy_pts - proj, axis=1).min())
-
-            caps = []
-            min_rest_clr = 999.0
-            for bn, pa_w, pb_w, r_tgt, aff in fitted_caps_w:
-                if bn not in bmap:
-                    continue
-                r_use = float(r_tgt)
-                if aff:
-                    d_prx = seg_min_dist(pa_w, pb_w)
-                    # Verify RobeSimulationProxy strictly clears the capsule; gentle safety clamp ONLY if < 0.35 cm (preserves full armor radius!)
-                    if d_prx - r_use < 0.35:
-                        r_use = max(r_use - 0.30, d_prx - 0.35)
-                    min_rest_clr = min(min_rest_clr, d_prx - r_use)
-                caps.append({
-                    "bone": bn,
-                    "radius": round(r_use, 4),
-                    "start": [round(float(x), 4) for x in world_to_bone_local(bn, pa_w)],
-                    "end": [round(float(x), 4) for x in world_to_bone_local(bn, pb_w)],
-                })
-
             rc_path = SET / f"at_robe_collision_{body.lower()}.json"
-            rc_path.write_text(json.dumps({"body": body, "method": "armored_bone_auto_fitted_v2", "capsules": caps}, indent=2), encoding="utf-8")
-            print(f"  AT_CLOTH_COLLISION {body:7s}: capsules={len(caps)} min_rest_clr={min_rest_clr:+.2f}cm -> {rc_path.name}", flush=True)
+            existing = json.loads(rc_path.read_text(encoding="utf-8-sig")) if rc_path.exists() else None
+            legacy_capsules = existing and existing.get("method") == "armored_bone_auto_fitted_v2" and "cloth_profile" not in existing
+            if existing is None or legacy_capsules:
+                measurements = measure_tasset_lock_contour(out_mesh, body)
+                recipe, _ = build_planA_collision_and_profile(out_mesh, body, *measurements)
+                rc_path.write_text(json.dumps(recipe, indent=2), encoding="utf-8")
+                print(f"  AT_CLOTH_COLLISION {body}: {len(recipe['capsules'])} capsules, {len(recipe['spheres'])} spheres", flush=True)
 
 
 def main():

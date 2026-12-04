@@ -24,7 +24,6 @@ from at_geom import (
     ArmorBuilder,
     DONOR_SET,
     SET,
-    WeightSampler,
     compute_vertex_normals,
     normalize_weights,
     save_json,
@@ -195,7 +194,6 @@ def build_leg_armor_variant(body, suffix):
             if np.any(ex_c > 0.0):
                 b_pts[cidx] -= unit(rad_c) * (ex_c * pull_k)[:, None]
 
-    wsampler = WeightSampler(b_pts, b_w, k=5)
 
     m_fly = (np.abs(b_pts[:, 0]) < 7.5 * sc) & (b_pts[:, 2] > pel[2] - 15.0 * sc) & (b_pts[:, 2] < pel[2] + 3.0 * sc) & (b_pts[:, 1] > pel[1] - 1.5 * sc)
     if np.any(m_fly):
@@ -298,16 +296,17 @@ def build_leg_armor_variant(body, suffix):
         ) * sc_leg
         fr.R_tab = np.minimum(fr.R_tab, s_cap_vec[:, None])
 
-        def w_cuisse(q, _bi_th=bi_th):
-            return wsampler.sample(q, rigid_bone=_bi_th, blend_rigid=0.76)
+        # Each rigid flange uses the same driver as its steel face and trim.
+        # The two separate knee lames articulate on opposite sides of the pivot.
+        def w_cuisse(q):
+            return [[[bi_th, 1.0]] for _ in q]
 
-        def w_poleyn(q, _bi_th=bi_th, _bi_cf=bi_cf, _p_cf=p_cf):
-            q = np.asarray(q, dtype=np.float64)
-            out = []
-            for pt in q:
-                tk = smoothstep((_p_cf[2] + 2.5 * sc - pt[2]) / (7.5 * sc))
-                out.append(normalize_weights([(_bi_th, 1.0 - 0.55 * tk), (_bi_cf, 0.55 * tk)]))
-            return out
+        def w_shin(q):
+            return [[[bi_cf, 1.0]] for _ in q]
+
+        knee_bone = bmap[f"calf_knee_{side}"]["index"]
+        def w_poleyn(q):
+            return [[[knee_bone, 1.0]] for _ in q]
 
         # 2a. Sleek Contoured Hard-Creased Gothic Thigh Cuisse (tailored front+lateral armor, clean medial hose -> ZERO crotch ear!)
         s_c0 = 5.6 * sc
@@ -396,7 +395,7 @@ def build_leg_armor_variant(body, suffix):
             pk = pk + nk * (0.28 * sc * (np.clip(1.0 - np.abs(TH_K) / 0.26, 0.0, 1.0) ** 1.35))[..., None]
             uv_k = np.stack([(TH_K + np.pi) * 6.0 / 24.0, (SS_K - fr.L) / 24.0], axis=-1)
             builder.add_thick_grid_plate(
-                pk, nk, 0.20 * sc, uv_k, "AT_PlatinumSteel", w_poleyn,
+                pk, nk, 0.20 * sc, uv_k, "AT_PlatinumSteel", w_cuisse if s0 < fr.L else w_shin,
                 wrap_u=False, close_back=True, wall_mat_name="AT_BluedSteel",
                 rim_mat="AT_AntiqueGold", rim_edges=rim_k, rim_radius=0.09 * sc,
                 crease_u=(12,),

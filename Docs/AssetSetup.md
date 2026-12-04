@@ -1,5 +1,10 @@
 # 恢复完整 UE5 内容
 
+## 骑士重板甲、苍穹秘典重铠与房间镜面（2026-12-04）
+
+重建两套铠甲时，从对应功能的 `SourceAssets/` 读取男女胸铠、腿甲及碰撞配方。苍穹胸铠另外依赖六份已定型的前臂和表面修形输入。生活区镜子使用 `/Game/Dungeons/FacilityStaffLivingToneR6/Materials/M_StaffLiving_LiveMirror`。本机 UE 包与稠密网格输入通过 D/F 盘恢复，Git 收录运行源码、作者脚本与版本散列。[28 个网格、六份输入和镜面材质的依赖清单](Publication/HeavyArmorCloseout20261203/asset-dependencies-20261204.json) · [本批发布与恢复记录](Publication/HeavyArmorCloseout20261203/README.md)
+
+
 东门马厩 2026-11-26/27 综合迭代（地形防抖、UI 抽屉、陈列马、照明与道路 PCG、3A 蒙皮马具、20 词条与马匹背包、解散转移与防卡阻优化）的公开源码、SKILL 沉淀与清理回执见[2026-11-27 东门马厩收尾发布](Publication/HillsVillageStable20261127/README.md)；更早基础批次见[2026-11-25 东门马厩发布](Publication/HillsVillageStable20261125/README.md)。
 
 

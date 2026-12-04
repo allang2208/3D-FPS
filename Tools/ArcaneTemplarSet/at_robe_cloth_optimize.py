@@ -17,7 +17,9 @@ import gzip
 import hashlib
 import json
 import math
+import os
 import shutil
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -657,12 +659,9 @@ def main():
     BACKUP_DIR.mkdir(parents=True, exist_ok=True)
     for body in ("Jason", "Kaitlin"):
         print(f"\n================ {body} ================", flush=True)
-        # Read pristine v21 backup as source so repeated runs are 100% idempotent & always prove steel bit-identity!
-        bk_w = BACKUP_DIR / f"cuirass_{body}_world.json.gz"
+        # The published steel and neck weights can be newer than the original cloth backup.
         world_p = CUIRASS_DIR / f"cuirass_{body}_world.json.gz"
-        if not bk_w.exists():
-            shutil.copy2(world_p, bk_w)
-        world_d = json.loads(gzip.decompress(bk_w.read_bytes()))
+        world_d = json.loads(gzip.decompress(world_p.read_bytes()))
         z_waist, z_robe_top, pel, lock_bins, lock_drops = measure_tasset_lock_contour(world_d, body)
         print(
             f"  Tasset lock contour: z_robe_top={z_robe_top:.2f} "
@@ -674,7 +673,7 @@ def main():
         )
 
         # Baseline FK check BEFORE weight update (compare against Plan A!)
-        print("  --- BEFORE (old v19 24%-thigh/0%-calf weights) ---")
+        print("  --- BEFORE (current authored weights) ---")
         fk_pose_stress_test(world_d, body)
 
         for mode in ("world", "owner"):
@@ -682,14 +681,23 @@ def main():
             bk = BACKUP_DIR / mp.name
             if not bk.exists():
                 shutil.copy2(mp, bk)
-            md = json.loads(gzip.decompress(bk.read_bytes()))
+            md = json.loads(gzip.decompress(mp.read_bytes()))
+            previous_weights = md["weights"]
             sha_before = non_robe_fingerprint(md)
             upd = build_planA_robe_weights(md, body, z_waist, z_robe_top, pel, lock_bins, lock_drops)
             sha_after = non_robe_fingerprint(md)
             if sha_before != sha_after:
                 raise RuntimeError(f"STEEL ARMOR INTEGRITY VIOLATION on {mp.name}!")
-            mp.write_bytes(gzip.compress(json.dumps(md, separators=(",", ":")).encode("utf-8"), compresslevel=5))
-            print(f"  SAVED {mp.name}: updated_robe_verts={upd} steel_sha256={sha_after[:16]} (BIT-IDENTICAL!)", flush=True)
+            changed = md["weights"] != previous_weights
+            if changed:
+                raw = json.dumps(md, separators=(",", ":")).encode("utf-8")
+                with tempfile.NamedTemporaryFile(dir=mp.parent, delete=False) as pending:
+                    pending.write(gzip.compress(raw, compresslevel=5, mtime=0))
+                try:
+                    os.replace(pending.name, mp)
+                finally:
+                    Path(pending.name).unlink(missing_ok=True)
+            print(f"  {'SAVED' if changed else 'UNCHANGED'} {mp.name}: robe_verts={upd} steel_sha256={sha_after[:16]}", flush=True)
             if mode == "world":
                 world_d = md
 

@@ -23,7 +23,7 @@ description: UE5.6-UE5.8 performance budgeting, regression diagnosis, and packag
 
 # Quick Start
 
-- PIE、原工程与独立包性能对照，或资源不全/无怪但帧率更高时，先读 [正式战斗负载与性能基线](references/runtime-baseline-equivalence.md)。构建成功和局部资源覆盖不证明场景等价。
+- PIE、原工程与独立包性能对照，资源不全/无怪但帧率更高，或评估镜面捕获和袍摆求解开销时，先读[正式战斗负载与性能基线](references/runtime-baseline-equivalence.md)。构建成功和局部资源覆盖不证明场景等价。
 
 - 地牢选中路线异步准备、共享 ISM 房间可见性和取消回滚，读取 [地牢房间资源准备](references/dungeon-room-streaming.md)；异步加载、隐藏和卸载是不同操作。
 

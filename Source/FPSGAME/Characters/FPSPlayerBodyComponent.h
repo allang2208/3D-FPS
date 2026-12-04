@@ -39,6 +39,8 @@ public:
     void SetAuthoritativeState(const FFPSBodyState& State);
     void SetAuthoritativeEquipment(const TArray<FFPSBodyWeapon>& Weapons, const TArray<FFPSBodyOutfitSlot>& Outfit);
     UFUNCTION(BlueprintCallable, Category="Player Body") void RefreshEquipment();
+    /** An inventory snapshot changed. Rebuild only if its worn pieces actually changed. */
+    void NotifyEquipmentProfileChanged() { bEquipmentDirty=true; }
     /** 联机：拥有端把离散动作过渡（换弹/施法/挥砍/格挡等）上报到服务端，
      *  服务端并入远端 pawn 的权威身体态。仅在服务端调用。 */
     void ServerRecordAction(EFPSBodyAction Action, FName Variant, float Duration);
@@ -64,6 +66,7 @@ public:
     bool IsThirdPersonViewEnabled() const;
     /** Temporarily keep local 3P body LOD0, hair grooms and robe cloth pose live while actively viewing an optical mirror (0 ms cost elsewhere). */
     void SetMirrorReflectionActive(bool bActive);
+    void SetRoomMirrorSource(UActorComponent* Source, bool bActive);
     bool IsMirrorReflectionActive() const { return bMirrorReflectionActive; }
     bool ShouldShowHelmetVisor() const;
     /** Currently equipped head-armor definition id (local on owner, replicated on remote pawns). */
@@ -195,6 +198,7 @@ private:
     TArray<FFPSBodyWeapon> LocalWeapons;
     TArray<FFPSBodyOutfitSlot> LocalOutfit;
     FString EquipmentKey;
+    TWeakObjectPtr<class UColdSteelStatusModel> EquipmentProfile;
     FDelegateHandle ProfileChanged;
     float RefreshCountdown = 0.f;
     float RemoteEquipCountdown = 0.f;
@@ -401,6 +405,7 @@ private:
     bool bLowerBodyRequested=false;
     bool bRideEyeOccluded=false;
     bool bMirrorReflectionActive=false;
+    TArray<TWeakObjectPtr<UActorComponent>> ActiveRoomMirrors;
     FVector CloseCameraClearanceOffset=FVector::ZeroVector;
     FVector AppliedCloseCameraOffset=FVector::ZeroVector;
     void InitializeFirstPersonLowerBody();

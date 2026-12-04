@@ -52,6 +52,9 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Misc/Crc.h"
+#if WITH_EDITOR
+#include "TimerManager.h"
+#endif
 
 namespace FPSBodyEquipment
 {
@@ -417,6 +420,15 @@ void UFPSPlayerBodyComponent::CaptureEquipment()
     // 联机：远端 pawn 的装备来源是影子档案（GetNetShadowProfile），不是主机单例。
     UColdSteelStatusModel* OutfitProfile=Pawn->GetNetShadowProfile();
     if(!OutfitProfile&&Pawn->IsLocallyControlled()&&Pawn->GetGameInstance())OutfitProfile=Pawn->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
+    // Possession and the server's guest profile can arrive after BeginPlay.
+    // Only the pawn whose inventory changed should recapture its equipment.
+    if(OutfitProfile!=EquipmentProfile.Get())
+    {
+        if(auto* Previous=EquipmentProfile.Get())Previous->OnChanged.Remove(ProfileChanged);
+        EquipmentProfile=OutfitProfile;
+        ProfileChanged.Reset();
+        if(OutfitProfile)ProfileChanged=OutfitProfile->OnChanged.AddUObject(this,&ThisClass::NotifyEquipmentProfileChanged);
+    }
     if(OutfitProfile)RefreshAppearance(OutfitProfile);
     if(OutfitProfile)
     {
@@ -713,6 +725,7 @@ void UFPSPlayerBodyComponent::UpdateWorldWeaponPresentation()
 
 void UFPSPlayerBodyComponent::ClearOutfitPresentation()
 {
+    bInitialOutfitReady=false;
     ++OutfitLoadGeneration;OutfitLoadKey.Reset();
     if(OutfitLoad)OutfitLoad->CancelHandle();OutfitLoad.Reset();
     if(auto* Motion=GetOwner()->FindComponentByClass<UFPSBackpackMotionComponent>())Motion->Clear();
@@ -722,6 +735,7 @@ void UFPSPlayerBodyComponent::ClearOutfitPresentation()
 
 void UFPSPlayerBodyComponent::ApplyOutfit(const TArray<FFPSBodyOutfitSlot>& Outfit)
 {
+    bInitialOutfitReady=false;
     if(FPSPlayerBodyWorldBodySuppressed())
     {
         if(auto* Modular=GetOwner()->FindComponentByClass<UFPSModularOutfitComponent>())Modular->SetWorldOutfit(Outfit);
@@ -767,9 +781,22 @@ void UFPSPlayerBodyComponent::ApplyOutfit(const TArray<FFPSBodyOutfitSlot>& Outf
             }));
         return; // Keep the complete previous assembly while the new recipe loads.
     }
-    if(OutfitLoad)++OutfitLoadGeneration; // A direct refresh can win before the queued completion delegate.
+#if WITH_EDITOR
+    if(FPSBodyOutfitResources::HasCompilingMesh(RecipePaths))
+    {
+        const uint64 Retry=++OutfitLoadGeneration;
+        FTimerHandle Timer;
+        GetWorld()->GetTimerManager().SetTimer(Timer,FTimerDelegate::CreateWeakLambda(this,[this,Retry,Outfit]()
+        {
+            if(Retry==OutfitLoadGeneration&&GetOwner()&&!GetOwner()->IsActorBeingDestroyed())ApplyOutfit(Outfit);
+        }),.1f,false);
+        return;
+    }
+#endif
+    ++OutfitLoadGeneration; // Invalidate stale stream completions and superseded compile retries.
     const auto LoadedOutfitAssets=MoveTemp(OutfitLoad);
-    if(auto* Modular=GetOwner()->FindComponentByClass<UFPSModularOutfitComponent>())Modular->SetWorldOutfit(Outfit);
+    auto* Modular=GetOwner()->FindComponentByClass<UFPSModularOutfitComponent>();
+    if(Modular)Modular->SetWorldOutfit(Outfit);
     const auto* HeadSlot=Outfit.FindByPredicate([](const FFPSBodyOutfitSlot& Entry){return Entry.Slot==1;});
     UpdateHeadEquipment(HeadSlot?HeadSlot->Definition:NAME_None);
     UFPSPerformanceMetricsSubsystem::CountOutfitRebuild(this);
@@ -789,8 +816,6 @@ void UFPSPlayerBodyComponent::ApplyOutfit(const TArray<FFPSBodyOutfitSlot>& Outf
     const auto* Render=Body->GetSkeletalMeshAsset()?Body->GetSkeletalMeshAsset()->GetResourceForRendering():nullptr;
     if(Render)for(int32 L=0;L<Render->LODRenderData.Num();++L)for(int32 S=0;S<Render->LODRenderData[L].RenderSections.Num();++S)
         Body->ShowMaterialSection(Render->LODRenderData[L].RenderSections[S].MaterialIndex,S,true,L);
-    const TSharedPtr<FJsonObject>* Definitions=nullptr;
-    if(!Configuration->TryGetObjectField(TEXT("outfits"),Definitions))return;
     const auto Remember=[&](UMeshComponent* Mesh)
     {
         if(OriginalMaterials.Contains(Mesh))return;
@@ -802,7 +827,7 @@ void UFPSPlayerBodyComponent::ApplyOutfit(const TArray<FFPSBodyOutfitSlot>& Outf
     for(const auto& Entry:Outfit)
     {
         const TSharedPtr<FJsonObject>* Settings=nullptr;
-        if(!(*Definitions)->TryGetObjectField(Entry.Definition.ToString(),Settings))continue;
+        if(!Recipes||!(*Recipes)->TryGetObjectField(Entry.Definition.ToString(),Settings))continue;
         const FName FittedShirt=FPSBodyOutfitResources::FittedShirt(*Settings,RequestedShirt);
         FString Path=FPSBodyOutfitResources::StringForShirt(*Settings,TEXT("world_mesh"),FittedShirt);
         bool bHasSkeletalOutfit=false;
@@ -899,12 +924,14 @@ void UFPSPlayerBodyComponent::ApplyOutfit(const TArray<FFPSBodyOutfitSlot>& Outf
             }
         }
     }
+    // The committed modular outfit can still be the previous one during streaming.
+    if(Modular)Modular->ReapplyWorldSourceCoverage(Body);
+    bInitialOutfitReady=true;
     ApplyWorldBodyVisibility();
     if(FPSFaceCatalog::IsCustomizableHead(AppliedAppearance.HeadId))
     {
         FPSFaceCustomizationApply::ApplySkinTone(HeadMesh.Get(),Body,AppliedAppearance.Face);
         if(FirstPersonLowerBody)FPSFaceCustomizationApply::ApplySkinTone(nullptr,FirstPersonLowerBody.Get(),AppliedAppearance.Face);
-        if(auto* Modular=GetOwner()->FindComponentByClass<UFPSModularOutfitComponent>())
-            Modular->SetFaceSkinTone(AppliedAppearance.Face);
+        if(Modular)Modular->SetFaceSkinTone(AppliedAppearance.Face);
     }
 }

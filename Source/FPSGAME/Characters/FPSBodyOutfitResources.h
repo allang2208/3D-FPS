@@ -4,9 +4,22 @@
 #include "Dom/JsonObject.h"
 #include "Misc/PackageName.h"
 #include "UObject/SoftObjectPath.h"
+#if WITH_EDITOR
+#include "Engine/SkeletalMesh.h"
+#endif
 
 namespace FPSBodyOutfitResources
 {
+#if WITH_EDITOR
+// Uncooked meshes can be loaded UObjects while their skinning buffers are still building.
+template <typename PathRange>
+bool HasCompilingMesh(const PathRange& Paths)
+{
+    for(const FSoftObjectPath& Path:Paths)
+        if(const auto* Mesh=Cast<USkeletalMesh>(Path.ResolveObject());Mesh&&Mesh->IsCompiling())return true;
+    return false;
+}
+#endif
 inline FName FittedShirt(const TSharedPtr<FJsonObject>& Recipe,FName Requested)
 {
     if(!Recipe||Requested.IsNone())return NAME_None;

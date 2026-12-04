@@ -138,6 +138,8 @@ void AColdSteelPlayerState::ApplyShadowToServerPawn()
         Super90Reload.Active=false;SendSuper90Ammo();
     }
     else Character->ApplyColdSteelProfile(ShadowModel);
+    // Full guest mirrors publish profile data without the local inventory OnChanged event.
+    if(auto* Body=Character->FindComponentByClass<UFPSPlayerBodyComponent>())Body->NotifyEquipmentProfileChanged();
     ShadowPawn = Character;
     InitializeStations(ShadowModel);
     UE_LOG(LogTemp, Log, TEXT("MPTEST shadow applied to server pawn: %s"), *GetNameSafe(Character));

@@ -1,0 +1,16 @@
+--- a/Source/FPSGAME/UI/ColdSteelNpcDialogueTheme.cpp
++++ b/Source/FPSGAME/UI/ColdSteelNpcDialogueTheme.cpp
+@@ -462,6 +462,6 @@
+
+-TSharedRef<SWidget> MakeCardChrome(TSharedRef<SWidget> InnerContent, EDialogueAccent Accent)
++TSharedRef<SWidget> MakeCardChrome(TSharedRef<SWidget> InnerContent, EDialogueAccent CardAccent)
+ {
+     const FDialogueStyle& Style = Get();
+-    const FSlateBrush* OuterBrush = (Accent == EDialogueAccent::Crimson) ? &Style.CrimsonGlassBrush : &Style.GlassBrush;
++    const FSlateBrush* OuterBrush = (CardAccent == EDialogueAccent::Crimson) ? &Style.CrimsonGlassBrush : &Style.GlassBrush;
+     return SNew(SOverlay)
+@@ -485,3 +485,3 @@
+         [
+-            SNew(SDialogueCornerOrnament).Accent(Accent)
++            SNew(SDialogueCornerOrnament).Accent(CardAccent)
+         ];

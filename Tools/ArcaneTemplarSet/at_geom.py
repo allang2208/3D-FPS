@@ -139,6 +139,14 @@ class ArmorBuilder:
     def __init__(self):
         self.parts = []
 
+    def add_authored_plate(self, mesh, bone_index):
+        """Append a finished rigid plate without reprocessing its split normals or UV seams."""
+        slot_ids = np.array([SLOT_IDX[name] for name in mesh["material_slots"]], dtype=np.int32)
+        points = np.asarray(mesh["positions"], dtype=np.float64)
+        self.parts.append((points, np.asarray(mesh["triangles"], dtype=np.int32),
+                           np.asarray(mesh["normals"]), np.asarray(mesh["uv"]),
+                           slot_ids[mesh["triangle_materials"]], [[[bone_index, 1.0]]] * len(points)))
+
     def add_mesh(self, pts, tris, uvs, mat_name, weights, normals=None, ref_normals=None, smooth=True, tri_mats=None):
         pts = np.asarray(pts, dtype=np.float64)
         tris = np.asarray(tris, dtype=np.int32)
@@ -608,7 +616,7 @@ def save_json(path, data, gz=False):
     path.parent.mkdir(parents=True, exist_ok=True)
     raw = json.dumps(data, separators=(",", ":"), allow_nan=False).encode("utf-8")
     if gz:
-        raw = gzip.compress(raw, compresslevel=4)
+        raw = gzip.compress(raw, compresslevel=4, mtime=0)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_bytes(raw)
     tmp.replace(path)

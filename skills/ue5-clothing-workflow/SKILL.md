@@ -15,4 +15,4 @@ description: FPSGAME 玩家服装制作、上衣裤装衔接、扎腰、腰臀�
 
 - 连续工装上衣腋下体素桥撕裂修复（+46° 外展重裁、`|X| < 13.5 cm` 领口护栏、`boundary_loops == 3` 门禁与内层 `BodyMesh` 槽位遮罩），见[连续工装腋下修复](references/workwear-armpit-abduction-repair.md)。 为什么：A-pose 体素化粘连与领口误切会在抬臂动作反复暴露为腋下漏空。
 
-- 重甲法袍下摆零穿模 Chaos Cloth（方案 A 椭圆内切双胶囊 + 胯甲投影同权锁定 + 原生 Backstop 止回 + 18–22 m 滞回启停）、封闭头盔 1P 程序化遮罩与高倍镜实时挖空过渡、暗金属目录 PNG 图标双端迁移与联机 Debuff/拟音边界，见[重甲下摆、封闭头盔遮罩、标准图标与联机边界](references/heavy-armor-cloth-visor-and-icons.md)。 为什么：重甲长摆与闭面盔涉及物理布料、1P 光学过渡、暗钢图标偏色与多人客机同步四类高频坑点，集中沉淀可避免后续新套装重复返工。
+- 处理板甲关节、世界袍摆、本人投影、房间镜像、封闭盔遮罩或套装图标与拟音时，读取[板甲定型、隐藏投影与房间镜像](references/heavy-armor-cloth-visor-and-icons.md)。

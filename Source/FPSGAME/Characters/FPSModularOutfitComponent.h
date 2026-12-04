@@ -59,6 +59,8 @@ public:
     /** Readiness of this pawn's current world outfit only, excluding viewmodel loads. */
     bool IsWorldPresentationReady() const { return bWorldPresentationReady; }
     void RefreshWorldVisibility();
+    /** A legacy outfit refresh has just rebuilt the underlying body's section mask. */
+    void ReapplyWorldSourceCoverage(USkeletalMeshComponent* Source);
     void RefreshVisibilityForSource(const USkeletalMeshComponent* Source);
     /** Local visual pose layers use the current equipment, never inventory copies. */
     bool IsSteelGauntletEquipped() const;

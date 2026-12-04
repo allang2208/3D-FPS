@@ -37,6 +37,6 @@ description: 制作和修复 FPSGAME 玩家服装的上衣裤装衔接、扎腰�
 
 - 女体独立领口的头身表面、内折边及 LOD 配对见[ST6 女性领口](references/st6-female-collar.md)。
 
-- 重甲下摆零穿模 Chaos Cloth、封闭头盔 1P 遮罩 + 高倍镜实时挖空过渡、标准目录图标双端迁移与联机边界，见[重甲下摆、封闭头盔遮罩、标准图标与联机边界](../../ue5-clothing-workflow/references/heavy-armor-cloth-visor-and-icons.md)。
+- 处理板甲关节、世界袍摆、本人投影、房间镜像、封闭盔遮罩或套装图标与拟音时，读取[板甲定型、隐藏投影与房间镜像](../../ue5-clothing-workflow/references/heavy-armor-cloth-visor-and-icons.md)。
 
 - 板甲护手甲片表面锁定蒙皮、双片铰接拇指与刚性防漏腕口，见[板甲护手甲片衔接与表面锁定蒙皮](../../ue5-fps-arms-animation/references/plate-gauntlet-articulation-and-skinning.md)。

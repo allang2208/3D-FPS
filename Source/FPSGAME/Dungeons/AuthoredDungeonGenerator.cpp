@@ -5,6 +5,7 @@
 #include "../Diagnostics/FPSResourceLifecycle.h"
 #include "Templates/Atomic.h"
 #include "../WorldGeneration/RiverPilotFXSubsystem.h"
+#include "../WorldGeneration/TavernMirrorReflection.h"
 #include "DungeonPusChannel.h"
 #include "Async/Async.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -440,6 +441,23 @@ bool PartIsFluid(const AuthoredDungeon::JObject& Part)
     return Fluid;
 }
 
+const FName FacilityMirrorTag(TEXT("Dungeon.FacilityMirror"));
+
+UStaticMeshComponent* FacilityMirrorSurface(AActor* Actor)
+{
+    if (!Actor->ActorHasTag(FacilityMirrorTag)) return nullptr;
+    const AStaticMeshActor* Surface = Cast<AStaticMeshActor>(Actor);
+    return Surface ? Surface->GetStaticMeshComponent() : nullptr;
+}
+
+void DestroyGeneratedPart(AActor* Actor)
+{
+    if (!IsValid(Actor)) return;
+    if (auto* Glass = FacilityMirrorSurface(Actor))
+        UTavernMirrorReflectionComponent::UnregisterFacilityMirror(Glass);
+    Actor->Destroy();
+}
+
 bool PartAffectsNavigation(const AuthoredDungeon::JObject& Part)
 {
     const FString Path=Part->GetStringField(TEXT("mesh"));
@@ -517,7 +535,7 @@ void AAuthoredDungeonGenerator::ClearGenerated()
 {
     Atmosphere.Reset();
     ResetRoomLighting();LightModules.Reset();RenderGroups.Reset();
-    for(AActor* A:GeneratedActors)if(IsValid(A))A->Destroy();GeneratedActors.Reset();
+    for(AActor* A:GeneratedActors)DestroyGeneratedPart(A);GeneratedActors.Reset();
 }
 void AAuthoredDungeonGenerator::GeneratePreview(){Generate(PreviewSeed);}
 void AAuthoredDungeonGenerator::BeginPlay()
@@ -1255,12 +1273,16 @@ void AAuthoredDungeonGenerator::PrepareAssembly()
                 Part->SetStringField(TEXT("mesh"),(*SurfaceVariants)[Choice]->AsString());
             }
             bool Dressing=false;Part->TryGetBoolField(TEXT("dressing"),Dressing);
-            QueueAsset(Part->GetStringField(TEXT("mesh")));
+            const FString PartMeshPath=Part->GetStringField(TEXT("mesh"));
+            const FString& RoomId=Plan.Modules[Piece.Module].Id;
+            const bool bFacilityMirror=(RoomId==TEXT("StaffChangingShowers")||RoomId==TEXT("StaffRecreation"))
+                &&PartMeshPath==TEXT("/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_Mirror_V4");
+            QueueAsset(PartMeshPath);
             for(const auto& M:Part->GetArrayField(TEXT("materials")))QueueAsset(M->AsString());
             const FString Key=InstanceKey(Part,Piece,bOptimizeLights);
-            if(!PartIsFluid(Part)&&!Part->HasField(TEXT("half_size")))++State->InstanceCandidates.FindOrAdd(Key);
+            if(!bFacilityMirror&&!PartIsFluid(Part)&&!Part->HasField(TEXT("half_size")))++State->InstanceCandidates.FindOrAdd(Key);
             const FName Stage=Dressing?TEXT("Dungeon.Dressing"):Part->GetBoolField(TEXT("collision"))?TEXT("Dungeon.MeshCollision"):TEXT("Dungeon.MeshVisuals");
-            QueueJob({Stage,[this,State,Part,Piece,Index,Params,bOptimizeLights,Key,Dressing,bDressRooms,D]()
+            QueueJob({Stage,[this,State,Part,Piece,Index,Params,bOptimizeLights,Key,Dressing,bDressRooms,bFacilityMirror,D]()
             {
             auto* Mesh=Cast<UStaticMesh>(ResolveGenerationAsset(Part->GetStringField(TEXT("mesh"))));
             if(!Mesh){State->Error=TEXT("地牢网格无法载入：")+Part->GetStringField(TEXT("mesh"));return;}
@@ -1281,7 +1303,7 @@ void AAuthoredDungeonGenerator::PrepareAssembly()
             bool bAuthoredInstance=false;Part->TryGetBoolField(TEXT("instanced"),bAuthoredInstance);
             const bool bHallDoor=State->bRuntime&&Part->HasField(TEXT("fixture_id"))&&
                 AFacilityHallEncounter::IsDoorLeaf(State->Plan.Modules[Piece.Module].Id,Part->GetStringField(TEXT("mesh")));
-            const bool bInstance=!bHallDoor&&!Dressing&&!Fluid&&!Hazard&&!Part->HasField(TEXT("ward_frame"))&&!Part->HasField(TEXT("blood_receiver"))&&!bGuardrailDrop&&DungeonInstancing.GetValueOnGameThread()!=0&&(Mesh->HasValidNaniteData()||bAuthoredInstance)
+            const bool bInstance=!bFacilityMirror&&!bHallDoor&&!Dressing&&!Fluid&&!Hazard&&!Part->HasField(TEXT("ward_frame"))&&!Part->HasField(TEXT("blood_receiver"))&&!bGuardrailDrop&&DungeonInstancing.GetValueOnGameThread()!=0&&(Mesh->HasValidNaniteData()||bAuthoredInstance)
                 &&State->InstanceCandidates.FindRef(Key)>1;
             if(bInstance)
             {
@@ -1320,6 +1342,10 @@ void AAuthoredDungeonGenerator::PrepareAssembly()
                 A=S;C=S->GetStaticMeshComponent();if(!Fluid)++State->StaticFallbacks;
             }
             OwnGenerated(A,Index);
+            // A remains owned by the generator. The single shared capture can therefore
+            // serve sinks in separate modules while each surface keeps its room culling.
+            if(bFacilityMirror&&State->bRuntime&&GetNetMode()!=NM_DedicatedServer)
+                A->Tags.Add(FacilityMirrorTag);
             if(bHallDoor)A->Tags.Add(FName(*((State->Plan.Modules[Piece.Module].Id==TEXT("AbandonedTransitStation")
                 ? TEXT("DungeonFreightDoor.") : TEXT("DungeonHallDoor."))+Part->GetStringField(TEXT("fixture_id")))));
             if(bGuardrailDrop)A->Tags.Add(TEXT("Traversal.GuardrailDrop"));
@@ -2105,7 +2131,7 @@ void AAuthoredDungeonGenerator::FinishAssembly(bool bSynchronous)
     {
         const double StepStart=FPlatformTime::Seconds();
         AActor* Actor=State->PreviousActors[State->RetireCursor++];
-        if(IsValid(Actor))Actor->Destroy();
+        DestroyGeneratedPart(Actor);
         State->PhaseMs.FindOrAdd(TEXT("Dungeon.Teardown"))+=(FPlatformTime::Seconds()-StepStart)*1000.;
         if(OutOfTime())
         {
@@ -2119,7 +2145,14 @@ void AAuthoredDungeonGenerator::FinishAssembly(bool bSynchronous)
     {
         const double StepStart=FPlatformTime::Seconds();
         AActor* Actor=GeneratedActors[State->RevealCursor++];
-        if(IsValid(Actor))Actor->SetActorHiddenInGame(false);
+        if(IsValid(Actor))
+        {
+            if(Actor->IsHidden())Actor->SetActorHiddenInGame(false);
+            // A staged run may still roll back. Only the committed, revealed surface
+            // can enter the viewer's mirror selection.
+            if(auto* Glass=FacilityMirrorSurface(Actor))
+                UTavernMirrorReflectionComponent::RegisterFacilityMirror(Glass);
+        }
         State->PhaseMs.FindOrAdd(TEXT("Dungeon.Reveal"))+=(FPlatformTime::Seconds()-StepStart)*1000.;
         if(OutOfTime())
         {

@@ -242,17 +242,21 @@ def build_knight_arm_for_side(builder, frame, weight_sampler, bones_by_name, sid
     sc = frame.scale
     bi_up = bones_by_name[f"upperarm_{side}"]["index"]
     bi_lo = bones_by_name[f"lowerarm_{side}"]["index"]
-    # Optional twist bone for smooth forearm pronation/supination
-    bi_tw1 = bones_by_name.get(f"lowerarm_twist_01_{side}", {}).get("index", bi_lo)
-
     def w_arm(q):
+        if is_world:
+            return [[[bi_lo, 1.0]]] * len(q)
         return weight_sampler.sample(q)
 
     def w_couter(q):
-        # Elbow couter sits rigidly centered around lowerarm so the domed olecranon cop never squashes!
+        if is_world:
+            return w_arm(q)
         return weight_sampler.sample(q, rigid_bone=bi_lo, blend_rigid=0.68)
 
     def w_rerebrace(q):
+        # The world shirt donor is also the torso. Nearest samples at the
+        # inside of the biceps can belong to the ribs during an overhead cut.
+        if is_world:
+            return [[[bi_up, 1.0]]] * len(q)
         return weight_sampler.sample(q, rigid_bone=bi_up, blend_rigid=0.45)
 
     # ------------------------------------------------------------------
@@ -318,7 +322,7 @@ def build_knight_arm_for_side(builder, frame, weight_sampler, bones_by_name, sid
         pts, nrm = frame.eval_surface(SS_r, TH, clr, ridge)
         uv = np.stack([(TH + np.pi) * 5.0 / 26.0, (SS_r + 10.0) / 26.0], axis=-1)
         builder.add_thick_grid_plate(
-            pts, nrm, 0.23, uv, "KP_Steel", w_couter,
+            pts, nrm, 0.23, uv, "KP_Steel", w_rerebrace if is_world and s1 < 0 else w_couter,
             wrap_u=False, close_back=True, rim_mat="KP_Brass", rim_edges=rim_e, rim_radius=0.115 * sc,
         )
 

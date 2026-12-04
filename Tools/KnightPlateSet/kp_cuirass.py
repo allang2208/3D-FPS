@@ -184,19 +184,9 @@ def build_cuirass_body(body):
         return wsampler.sample(q)
 
     def w_chest_rigid(q):
-        # Smooth spine_03/04 weighted cuirass so the forged steel breastplate moves as rigid metal with breathing/torso twist!
-        q = np.asarray(q, dtype=np.float64)
-        out = []
-        for pt in q:
-            tz = smoothstep((pt[2] - z_waist) / max(z_collar - z_waist, 1.0))
-            if tz < 0.25:
-                w = normalize_weights([(bi_sp2, 0.55), (bi_sp3, 0.45)])
-            elif tz < 0.72:
-                w = normalize_weights([(bi_sp3, 0.45), (bi_sp4, 0.55)])
-            else:
-                w = normalize_weights([(bi_sp4, 0.75), (bi_sp3, 0.25)])
-            out.append(w)
-        return out
+        # The breastplate, backplate and their fasteners form one shell.
+        # Use its mid-chest attachment across the entire shell when bending.
+        return [[[bi_sp3, 0.45], [bi_sp4, 0.55]]] * len(q)
 
     def w_fauld(q):
         q = np.asarray(q, dtype=np.float64)
@@ -323,6 +313,11 @@ def build_cuirass_body(body):
         builder.add_tube(p_ox, 0.22 * sc, "KP_Oxblood", w_neck_collar, n_sides=8, closed=True, ref_up=n_ox)
 
         # 2b. Contoured Body-Hugging Standing Forged Steel Gorget (completely blankets trapezius & upper chest -> 0 bare skin!)
+        def w_gorget(q):
+            # The breastplate carries the flared base. The neck carries a smaller
+            # share at the collar opening; the entire shell, rolled rims and rivets move together.
+            return [[[bi_sp4, 0.75], [bi_nk1, 0.25]]] * len(q)
+
         Nu_g, Nv_g = 48, 12
         ag = np.linspace(-np.pi, np.pi, Nu_g, endpoint=False)
         tg = np.linspace(0.0, 1.0, Nv_g)
@@ -347,13 +342,13 @@ def build_cuirass_body(body):
         nrm_g = unit(np.stack([np.sin(AG), np.cos(AG), 0.45 * (1.0 - blend_g)], axis=-1))
         uv_g = np.stack([(AG + np.pi) * 10.0 / 28.0, TG * 7.5 / 28.0], axis=-1)
         builder.add_thick_grid_plate(
-            pts_g, nrm_g, 0.28, uv_g, "KP_Steel", w_neck_collar,
+            pts_g, nrm_g, 0.28, uv_g, "KP_Steel", w_gorget,
             wrap_u=True, close_back=True, rim_mat="KP_Brass", rim_edges=("v0", "v1"), rim_radius=0.14 * sc,
         )
         # Gorget perimeter domed brass rivets
         for a_r in np.linspace(-np.pi, np.pi, 10, endpoint=False):
             ia = int(round(((a_r + np.pi) / (2.0 * np.pi)) * Nu_g)) % Nu_g
-            builder.add_rivet(pts_g[ia, 2], nrm_g[ia, 2], radius=0.20 * sc, height=0.12 * sc, mat_name="KP_Brass", weight_fn=w_neck_collar)
+            builder.add_rivet(pts_g[ia, 2], nrm_g[ia, 2], radius=0.20 * sc, height=0.12 * sc, mat_name="KP_Brass", weight_fn=w_gorget)
 
         # ------------------------------------------------------------------
         # 3. HERO GLOBOSE GOTHIC FLUTED BREASTPLATE (100% rigid sculpted steel, matches Sheet 1 close-up #1!)
@@ -600,14 +595,13 @@ def build_cuirass_body(body):
             bi_up = bmap[f"upperarm_{side}"]["index"]
             fr = arm_frames[side]
 
-            def w_pauldron(q, _bi_cl=bi_cl, _bi_up=bi_up, _sh=sh_p, _u=fr.u):
-                q = np.asarray(q, dtype=np.float64)
-                out = []
-                for pt in q:
-                    proj = float(np.dot(pt - _sh, _u))
-                    t = smoothstep((proj + 4.5) / 10.5)
-                    out.append(normalize_weights([(_bi_cl, 1.0 - t), (_bi_up, t)]))
-                return out
+            def w_pauldron(q):
+                # One attachment across the dome, rim and rivets. The clavicle
+                # carries the collar side as the upper arm raises the outer cap.
+                return [[[bi_cl, 0.20], [bi_up, 0.80]]] * len(q)
+
+            def w_deltoid_lame(q):
+                return [[[bi_up, 1.0]]] * len(q)
 
             # 8a. Main Sculpted Shoulder Dome Cap (wraps cleanly from collar all the way over deltoid head -> 0 gap!)
             Nu_p, Nv_p = 32, 18
@@ -659,7 +653,7 @@ def build_cuirass_body(body):
                     pts_pl, nrm_pl = fr.eval_surface(SS_PL, TH_PL, clr_l, ridge_pl)
                     uv_pl = np.stack([(TH_PL + np.pi) * 5.0 / 26.0, (SS_PL + 25.0) / 26.0], axis=-1)
                     builder.add_thick_grid_plate(
-                        pts_pl, nrm_pl, 0.24, uv_pl, "KP_Steel", w_pauldron,
+                        pts_pl, nrm_pl, 0.24, uv_pl, "KP_Steel", w_deltoid_lame,
                         wrap_u=False, close_back=True, rim_mat="KP_Brass" if rims_l else None, rim_edges=rims_l, rim_radius=0.15 * sc,
                     )
 
