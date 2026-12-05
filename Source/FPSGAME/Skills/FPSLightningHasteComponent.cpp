@@ -215,8 +215,36 @@ bool UFPSLightningHasteComponent::ApplyElectricArcHit(AActor* Target,const FVect
     {
         if(auto* Status=UCombatStatusFormula::GetOrAdd(Target))
         {
-            if(ElectrifyStacks>0)Status->AddElectrified(ElectrifyStacks,C.ElectrifyDuration,C.OverloadStacks,C.ElectricBonusPerStack);
+            const bool bOverloaded=ElectrifyStacks>0&&Status->AddElectrified(ElectrifyStacks,C.ElectrifyDuration,C.OverloadStacks,C.ElectricBonusPerStack);
             if(StunSeconds>0.f)Status->AddStun(StunSeconds);
+            if(bOverloaded)
+            {
+                // Preserve 5-stack Electrified Overload instead of silently consuming stacks.
+                constexpr float OverloadStunSec=1.2f;
+                constexpr float OverloadRadiusCM=225.f;
+                Status->AddStun(OverloadStunSec);
+                Combat->ReceiveStun(Caster,OverloadStunSec,0.f);
+                const float IntVal=RewardModel.IsValid()?RewardModel->Attribute(TEXT("int")):0.f;
+                const float OvlDmg=FMath::FloorToFloat(20.f+C.MagicAttack*1.2f+IntVal*1.2f);
+                if(auto* OwnerChar=Cast<ACharacter>(GetOwner());OwnerChar&&OvlDmg>0.f)
+                {
+                    for(AActor* Splash:FireMagic::GroundTargets(OwnerChar,Target->GetActorLocation(),FVector::UpVector,OverloadRadiusCM))
+                    {
+                        if(!IsValid(Splash)||Splash==Caster||Splash==Target)continue;
+                        auto* SC=Splash->FindComponentByClass<UMonsterCombatComponent>();
+                        if(!SC||SC->IsDead()||HolyLightTargets::IsFriendly(Splash)||RangedAttackQuery::IsFriendlyUnit(Caster,Splash))continue;
+                        bool SplashCrit=false;
+                        const CombatFormulaRuntime::MagicHit OvlCtx{CritChance,CritDmg,0.f,C.MagicDamageBonus,&SplashCrit,false};
+                        TGuardValue<const CombatFormulaRuntime::MagicHit*> OvlScope(CombatFormulaRuntime::ActiveMagicHit,&OvlCtx);
+                        const float SplashApp=UGameplayStatics::ApplyDamage(Splash,OvlDmg,Caster->GetController(),Caster,ULightningDamage::StaticClass());
+                        if(SplashApp>0.f)
+                        {
+                            ColdSteelSpellFeedback::NotifyHit(Caster,Splash,SplashApp,*SC,SplashCrit);
+                            SpawnBlinkArcVFX(Target->GetActorLocation()+FVector(0,0,35),Splash->GetActorLocation()+FVector(0,0,35),.5f,38.f);
+                        }
+                    }
+                }
+            }
         }
     }
     return true;
@@ -358,7 +386,10 @@ void UFPSLightningHasteComponent::GetLifetimeReplicatedProps(TArray<FLifetimePro
 float LightningHaste::ActionSpeed(const AActor* Actor)
 {
     const auto* P=Cast<AFPSGAMECharacter>(Actor);
-    const auto* C=P?P->GetLightningHaste():(UnknownSpell::IsCaster(Actor)?Actor->FindComponentByClass<UFPSLightningHasteComponent>():nullptr);return C?C->ActionMultiplier():1.f;
+    const auto* C=P?P->GetLightningHaste():(UnknownSpell::IsCaster(Actor)?Actor->FindComponentByClass<UFPSLightningHasteComponent>():nullptr);
+    const float Haste=C?C->ActionMultiplier():1.f;
+    const auto* S=P?P->FindComponentByClass<UCombatStatusFormula>():nullptr;
+    return Haste*(S?S->ShieldThrowSynergyActionSpeed():1.f);
 }
 float LightningHaste::MoveSpeed(const AActor* Actor)
 {

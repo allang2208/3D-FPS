@@ -21,6 +21,8 @@ class FPSGAME_API UColdSteelSkillTreeScreen : public UUserWidget
 public:
     void SetHUD(UColdSteelHUDWidget* Owner);
     void Select(FName Skill);
+    /** Unwinds sub-views (magic wheel / specialization page) first, then closes the screen. */
+    bool HandleEscapeKey();
 protected:
     virtual TSharedRef<SWidget> RebuildWidget() override;
     virtual void ReleaseSlateResources(bool bReleaseChildren) override;
@@ -28,6 +30,7 @@ protected:
     virtual void NativeDestruct() override;
     /** Rebuilds the detail column when DetailWidth() changes (window resize while the tree is open). */
     virtual void NativeTick(const FGeometry& Geometry, float Delta) override;
+    virtual FReply NativeOnPreviewKeyDown(const FGeometry& Geometry, const FKeyEvent& Event) override;
     virtual FReply NativeOnKeyDown(const FGeometry& Geometry, const FKeyEvent& Event) override;
     virtual FReply NativeOnPreviewMouseButtonDown(const FGeometry& Geometry, const FPointerEvent& Event) override;
     virtual FReply NativeOnMouseButtonUp(const FGeometry& Geometry, const FPointerEvent& Event) override;

@@ -94,3 +94,13 @@
   - 单箭融合保持 `100%` 箭矢物理伤 + 火/冰/雷各 `50%` 元素魔法伤，`UColdSteelInventoryReply` 必须显式携带 `bTriElementFused` 与三系独立冷却回执；3P 队友满拉预览通过 `UBowHeldMagicVisual::TriFused = 6` + 服务端 `IsBowDrawActive` 权威校验防伪造；`AElementalArrowBurst` 权威与客户端统一使用 `GetServerWorldTimeSeconds()`。
   - 火焰箭复用 `SM_HearthFlameVolume` 3D 体积活火（热浮力朝上 + 风场/位移/拉弓惯性 `CustomPrimitiveDataVector2(1)`）与飞行彗星尾焰 `NS_FireballTorchTrail`；**点光源仅在本地 1P 持箭生成**（飞行箭与远端 3P 队友零点光）、飞行态禁用次级 `FireCollarVolume` 减少 50% Raymarch 过绘、队友火星限距 `≤12 m`，火爆发点光采用 `k = 7.5` 自然柔光与零强自动熄隐。
 - **新技能登记与控制免疫护栏**：新增主动技能同步登记 `ColdSteelDevelopmentTools.cpp` 的 `SkillCatalog()` / `DevelopmentSkillDefinition()`（防卡片与拖拽回退步枪精通）；双前置（直连 + `anyOf` 门）由 `ColdSteelSkillTreeLayout.cpp` 垂直错位防标签重叠；所有强晕/冻结类专精效果必须经 `!CombatControl::IsImmune(...)` 守卫。
+
+## 全魔法数值底线、文案标准与 DSH 批处理合入护栏（2026-12-05）
+
+- **全局数值与结算护栏**：
+  - `ColdSteelSpellCrafting.h` 统一施法冷却与蓝耗最低 `20%` 基础值底线（含符文与专精减耗乘区 `ApplySpecManaDiscount`）；光环/领域类技能（圣辉领域、坚冰铠甲、焰甲、雷电迅捷、雷暴领域等）强制 `Cooldown >= Duration / 0.85` 占空比上限护栏。
+  - 全技能调用 `ApplyHitWithToughnessScale` 施加叠加削韧时一律传**第 4 参数**（`AdditiveToughness`），避免误传第 3 参数覆盖倍率导致削韧失效；多弹片附伤（如焰甲触发）必须配单目标 ICD（如 `0.55 s`）；灼烧/感电/寒冷状态统一封顶 `12 层 / 15 s`（`CombatStatusFormula.cpp`）；目标/亡灵扫描通过 `UMonsterCombatComponent::GetVitals()` 兼容精英/领主/首领。
+  - 光系中级魔法 `sanctuaryDomain` 位于圣光树 `Col 1`（仅前置 `holyLight Lv4` 即可直接免费习得，无导师/任务门禁），预留 `Col 2` 供高级光魔法；新增树技能并入存档迁移与 `ColdSteelSkillProgression.cpp` 版本递增。
+- **技能文案标准化与 DSH 合入 L2 核查**：
+  - 魔法简介（`skills.json`）、专精文案（`skill-tree.json`）、状态词条（`status_effects.json`）与 C++ UI 细则（`ColdSteelSkillPageLayout.cpp`）遵循 [魔法文案标准](../../../Docs/Skills/skill-copy-standard-20261205.md)，经 `Tools/DshDelegate/{extract,validate,apply}_magic_copy*.py` 抽取事实、L0 校验并安全合入。
+  - DSH 补丁改写 C++ `FString::Printf` 文案模板后，必须逐条做 L2 实参语义核对（如将火球冷却底线由旧常数更新为 `T.MinimumCooldown * 0.2f` 对齐统一 `20%` 底线），禁止仅凭格式占位符数量通过即放行。

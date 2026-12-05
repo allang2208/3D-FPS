@@ -53,3 +53,5 @@ description: Plan and implement UE5.6-UE5.8 panels, tabs, sections, cards and po
 装备固定详情的栏目、脉冲箭头和符号字体覆盖（[操作参考](references/pinned-equipment-and-glyphs.md)）。
 
 3D 实时捏脸工作室（单通道 Lit `FColdSteelPreviewScene` 与 360° 哑光背景罩避免双 Capture 破坏 HairStrands、`IsCompiling()/IsRenderStateDirty()` 毛发就绪门控、`UScaleBox(ScaleToFit)` 竖构图肖像防拉伸、`FontDPI=72`、规避 Texture Pool 红条与 `SColdSteelCenterSlider` 零中点双向滑条），参见[3D 实时捏脸工作室与肖像卡片规范](references/face-customizer-3d-studio.md)。为什么：双相机扣底会破坏 UE 5.8 发丝渲染，未控纹理流式预算与纵横比会造成显存红字与人脸拉伸。
+
+全游戏 20+ 面板统一关闭快捷键（优先级 1 窗口隔离 `FColdSteelPanelCloseInputProcessor`：`ESC` 逐级关闭 + 原打开键开关 + 文本框打字守卫 + `CanOpenGameMenu()` 互斥 + `Esc / <原键>` 按钮标注），参见[FPSGAME 面板与栏目 · 统一关闭快捷键](references/fpsgame-panels.md#全游戏面板统一关闭快捷键esc--原打开键2026-12-05)。为什么：统一在顶层 Slate 预处理器收口可彻底消除子控件失焦失效、PIE 截胡 `Escape` 与面板互斥遗漏。

@@ -69,3 +69,20 @@
   - 终极技能组件 `BeginPlay()` 在 `NM_DedicatedServer` 直接置 `bAssetsReady = true; return;`，区域 `InitializeZone()` 仅在 `ShouldRenderCosmetics()` 为真时校验表现资产；复演电弧/天柱通过 `AFPSLightningArc` 复制纯几何参数由客户端自载表现。废弃资产（如移除的烟雾团/漏斗材质）须同步移出 `AssetPaths()`、`PlayerSkillAssets` 并经 AssetRegistry 零引用确认后删除孤立包。
 
 入口参考：`Tools/Skills/author_thunder_judgment_v2_meshes.py`、`generate_thunder_judgment_marble_textures.py`、`generate_thunder_judgment_gold_textures.py`、`author_thunder_judgment_v2_assets.py`、`apply_thunder_judgment_gold_r6.py`、`author_thunder_judgment_verdict_seam_r9.py`、`SourceAssets/ThunderJudgmentPrisonV2_20261129/`。
+
+---
+
+## 5. 魔法阵恒速防甩尾、UE 5.8 Substrate 加法预乘与动态 VFX 组件卫生（2026-12-05）
+
+- **魔法阵着色器恒速防甩尾铁律（严禁 `Time * varying`）**：
+  - 全局 `MaterialExpressionTime`（`T`）绝不可直接乘以脉冲、充能、阶段热度或阶梯转速等时变参数（如 `T * (1 + pulse)` 或 `T * SpinSpeed`）；参数突变会产生瞬时相位甩尾角速度 $T \cdot k \cdot \frac{dp}{dt}$，运行数分钟后即可飙至数十至上百圈/秒，造成肉眼明显的突发加速与闪动。
+  - 所有地面法阵与高空漩涡（圣辉领域、天罚神雷、暴风雪、雷枪、绝对零度）的角速度必须全部为**严格常数**（推荐庄重区间 `0.09–0.26 rad/s`），脉冲/充能/阶段参数仅驱动亮度、扩散波与色彩；扩散波末段用 `smoothstep(1.0, 0.84, prog)` 替代硬 `step(prog, 0.99)` 防闪灭。全 `Content/Skills/` 材质经 `Tools/Skills/fix_magic_circle_rotation_20261205.py` 无头重烘焙并二进制校验零残留。
+- **UE 5.8 Substrate 贴花与加法预乘**：
+  - 贴地魔法阵（如 `M_Sanctuary_MagicCircleDecal`、`M_TJ_PrisonSigil` R11）采用 `MD_DEFERRED_DECAL` + `SubstrateConvertToDecal.Coverage` + `ddx/ddy` 世界法线剔除墙面/台阶立面拉丝 + 高度羽化，兼顾斜坡/台阶贴合与零浮空穿模。
+  - `r.Substrate = 1` 下 `BLEND_ADDITIVE` 材质**不会**自动用 `MP_OPACITY` 乘 `MP_EMISSIVE_COLOR`；光幕、悬浮外环、冲击波、光柱与粒子均须显式 `Emissive * DepthFade(Opacity)` 后再乘 `EyeAdaptationInverse`。
+- **动态网格 VFX 性能与联机预测收口**：
+  - 运行时程序化 `UDynamicMeshComponent` 特效必须设 `SetReceivesDecals(false)`、`SetVisibleInRayTracing(false)`、`SetCanEverAffectNavigation(false)`，避免每帧触发贴花投射、光追 BLAS 与导航体更新。
+  - 资产预载的 `TStrongObjectPtr` 缓存不得在单次施法结束的 `ClearVisuals()` 里清空（仅在 `EndPlay()` 释放 `RemoveVisualRig`），防重复施法触发同步重加载；移动光环/领域贴地射线按位移或间隔节流（`XY ≥ 8 cm / Z ≥ 4 cm / 0.12 s`）。
+  - 客机 `OnRep_State()` 必须识别 `bConfirmedPrediction`（同源预测确认不重播施法音效、不拆建运行中 3D VFX 防闪烁）；任何新增法术组件均须同步接入 `UFPSFireballComponent::InterruptForPriority()` 防止被打断时客机 `PendingCastSkill` 卡死；新增 `/Game/Skills/<Name>` 包目录同步补入 `Config/DefaultGame.ini` `DirectoriesToAlwaysCook`。
+
+入口参考：`Tools/Skills/generate_sanctuary_domain_textures.py`、`Tools/Skills/author_sanctuary_domain_vfx.py`、`Tools/Skills/fix_magic_circle_rotation_20261205.py`、`SourceAssets/SanctuaryDomainVFX_20261205/HLSL/`、`Source/FPSGAME/Skills/FPSSanctuaryDomainComponent.cpp`。

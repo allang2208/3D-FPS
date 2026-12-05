@@ -699,7 +699,10 @@ bool UFPSPlayerBodyComponent::IsWorldWeaponStowed(UPrimitiveComponent* Mesh) con
     if(Hand&&(DisplayState.ConsumeHands&(1<<*Hand))&&DisplayState.bConsumeWeaponsHidden)return true;
     const bool BusyLeft=DisplayState.Action==EFPSBodyAction::DoorPush
         ||(DisplayState.Action==EFPSBodyAction::Cast&&DisplayState.Contacts.Channel!=TEXT("StaffCast"));
-    return Hand&&*Hand==1&&(((DisplayState.bDual||DisplayState.bOffhandPistol)&&BusyLeft)||Now<OffhandWeaponHiddenUntil);
+    const bool OffhandShield=Mesh&&Mesh->ComponentHasTag(TEXT("OffhandShield"));
+    if(OffhandShield&&((DisplayState.ShieldPose==10&&DisplayState.ShieldPoseProgress>=.445f)
+        ||(DisplayState.ShieldPose==11&&DisplayState.ShieldPoseProgress<.235f)))return true;
+    return Hand&&*Hand==1&&(((DisplayState.bDual||DisplayState.bOffhandPistol||OffhandShield)&&BusyLeft)||Now<OffhandWeaponHiddenUntil);
 }
 
 void UFPSPlayerBodyComponent::UpdateWorldWeaponPresentation()

@@ -120,7 +120,7 @@ FBlizzardCast UColdSteelStatusModel::BlizzardStats(int32 AtLevel,bool bApplySpec
         {
             C.Duration+=SpecStat(TEXT("blizzard"),TEXT("durationSeconds"));
             const float Discount=FMath::Clamp(WinterRank*NodeParam(TEXT("endlessWinter"),TEXT("manaDiscountPercentPerRank"),8.f)/100.f,0.f,.75f);
-            C.ManaCost=FMath::Max(1.f,FMath::FloorToFloat(C.ManaCost*(1.f-Discount)));
+            ColdSteelSpellCrafting::ApplySpecManaDiscount(C.ManaCost,T.ManaCost,Discount);
         }
         const int32 RefluxRank=SpecRank(TEXT("blizzard"),TEXT("frostReflux"));
         if(RefluxRank>0)
@@ -148,7 +148,8 @@ FBlizzardCast UColdSteelStatusModel::BlizzardStats(int32 AtLevel,bool bApplySpec
         }
     }
 
-    C.Cooldown=FMath::Clamp(C.Cooldown*float(FMath::Max(.2,double(1-CooldownReduction)*(1-SetEffect(TEXT("cooldown")))))*float(Rune.SkillCooldown*Rune.MagicCooldown),0.f,300.f);
+    ColdSteelSpellCrafting::ApplyCooldownMultipliers(C.Cooldown,CooldownReduction,SetEffect(TEXT("cooldown")),
+        Rune.SkillCooldown*Rune.MagicCooldown);
     ApplySpellCastSpeed(C.CastSpeed);
     return C;
 }
@@ -200,7 +201,7 @@ bool UColdSteelStatusModel::ApplyBlizzardHit(APawn* Shooter,AActor* Target,const
     const CombatFormulaRuntime::MagicHit Context{Spell.CriticalChance,Spell.CriticalDamageBonus,Spell.MagicPenetration,Spell.MagicDamageBonus,&Critical,false};
     TGuardValue<const CombatFormulaRuntime::MagicHit*> MagicScope(CombatFormulaRuntime::ActiveMagicHit,&Context);
     auto Deal=[&](){return UGameplayStatics::ApplyDamage(Target,HitDamage,Shooter->GetController(),Shooter,UBlizzardDamage::StaticClass());};
-    const float Applied=BonusToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,BonusToughness):Deal();
+    const float Applied=BonusToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,-1.f,BonusToughness):Deal();
     if(Applied<=0)return false;
     if(bOutCritical)*bOutCritical=Critical;
 
@@ -292,7 +293,7 @@ int32 UColdSteelStatusModel::ApplyBlizzardSpireStrike(APawn* Shooter,const FVect
         const CombatFormulaRuntime::MagicHit Context{Spell.CriticalChance,Spell.CriticalDamageBonus,Spell.MagicPenetration,Spell.MagicDamageBonus,&Critical,false};
         TGuardValue<const CombatFormulaRuntime::MagicHit*> MagicScope(CombatFormulaRuntime::ActiveMagicHit,&Context);
         auto Deal=[&](){return UGameplayStatics::ApplyDamage(Target,SpireDamage,Shooter->GetController(),Shooter,UBlizzardDamage::StaticClass());};
-        const float Applied=Spell.SpireToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,Spell.SpireToughness):Deal();
+        const float Applied=Spell.SpireToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,-1.f,Spell.SpireToughness):Deal();
         if(Applied<=0.f)continue;
         ++HitCount;
         bool bNewlyFrozen=false;
@@ -320,7 +321,8 @@ void UColdSteelStatusModel::ApplyBlizzardReflux(float CooldownSeconds,float Mana
         const float BeforeCd=P.BlizzardCooldown;
         if(!P.bBlizzardReserved&&BeforeCd>0.f)
         {
-            P.BlizzardCooldown=FMath::Max(0.f,BeforeCd-CooldownSeconds);
+            const float FloorCd=FMath::Min(BeforeCd,4.f);
+            P.BlizzardCooldown=FMath::Max(FloorCd,BeforeCd-CooldownSeconds);
             if(P.BlizzardCooldown<BeforeCd)
             {
                 ++CooldownReductionRevisions.FindOrAdd(TEXT("blizzard"));

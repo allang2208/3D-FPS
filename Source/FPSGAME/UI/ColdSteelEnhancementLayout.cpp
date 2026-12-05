@@ -122,7 +122,7 @@ TSharedRef<SWidget> UColdSteelEnhancementWidget::RebuildWidget()
             +SHorizontalBox::Slot().AutoWidth().Padding(0,0,6,0)[ResourceChip(TEXT("enhancement_stone"),TEXT("石"),StoneChip)]
             +SHorizontalBox::Slot().AutoWidth()[ResourceChip(TEXT("magic_dust"),TEXT("尘"),DustChip)]]
         +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-            [SNew(SBox).WidthOverride(112)[Button(TEXT("Esc  返回"),[this](){CastChecked<AFPSGAMEPlayerController>(GetOwningPlayer())->CloseEnhancement();})]];
+            [SNew(SBox).WidthOverride(bWorldMode?112:128)[Button(bWorldMode?TEXT("Esc  返回"):TEXT("Esc / K  返回"),[this](){CastChecked<AFPSGAMEPlayerController>(GetOwningPlayer())->CloseEnhancement();})]];
 
     RailContent=GlassPanel(SNew(SVerticalBox)
         +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,6)[SNew(SHorizontalBox)

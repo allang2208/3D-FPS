@@ -12,6 +12,7 @@
 #include "../Skills/FPSFireMagicComponent.h"
 #include "../Skills/FPSElectricMagicComponent.h"
 #include "../Skills/FPSHolyLightComponent.h"
+#include "../Skills/FPSSanctuaryDomainComponent.h"
 #include "../Skills/FPSIceArmorComponent.h"
 #include "../Skills/FPSLightningHasteComponent.h"
 #include "../Skills/FPSLightningComponent.h"
@@ -59,6 +60,7 @@ FString SkillStatusText(const AFPSGAMECharacter* Character,FName Skill)
     else if(FireMagic::IsSkill(Skill)){if(const auto* A=Character->FindComponentByClass<UFPSFireMagicComponent>())return A->StatusText(Skill);}
     else if(ElectricMagic::IsSkill(Skill)){if(const auto* A=Character->FindComponentByClass<UFPSElectricMagicComponent>())return A->StatusText(Skill);}
     else if(Skill==TEXT("holyLight")){if(const auto* A=Character->FindComponentByClass<UFPSHolyLightComponent>())return A->StatusText();}
+    else if(Skill==TEXT("sanctuaryDomain")){if(const auto* A=Character->FindComponentByClass<UFPSSanctuaryDomainComponent>())return A->StatusText();}
     else if(Skill==TEXT("iceArmor")){if(const auto* A=Character->FindComponentByClass<UFPSIceArmorComponent>())return A->StatusText();}
     else if(Skill==TEXT("lightningHaste")){if(const auto* A=Character->FindComponentByClass<UFPSLightningHasteComponent>())return A->StatusText();}
     else if(Skill==TEXT("lightningStrike")){if(const auto* A=Character->FindComponentByClass<UFPSLightningComponent>())return A->StatusText();}
@@ -73,7 +75,7 @@ bool IsPositiveStatus(const FString& Status)
         ||Status.StartsWith(TEXT("迅捷"))||Status.StartsWith(TEXT("雷云"))||Status.StartsWith(TEXT("喷吐"))
         ||Status.StartsWith(TEXT("高墙"))||Status.StartsWith(TEXT("矮墙"))||Status.StartsWith(TEXT("引雷"))
         ||Status.StartsWith(TEXT("凝结"))||Status.StartsWith(TEXT("飞行"))||Status.StartsWith(TEXT("收手"))
-        ||Status.StartsWith(TEXT("圣光"))||Status.StartsWith(TEXT("已积蓄"))
+        ||Status.StartsWith(TEXT("圣光"))||Status.StartsWith(TEXT("圣域"))||Status.StartsWith(TEXT("展开圣域"))||Status.StartsWith(TEXT("已积蓄"))
         ||Status.StartsWith(TEXT("待降雷"))||Status.StartsWith(TEXT("降雷"))||Status.StartsWith(TEXT("雷锚锁定"));
 }
 }

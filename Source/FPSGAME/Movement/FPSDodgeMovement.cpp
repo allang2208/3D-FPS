@@ -116,5 +116,6 @@ void UFPSCharacterMovementComponent::CancelDodge()
 void UFPSCharacterMovementComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
     CancelDodge();
+    EndLeapMonsterPassthroughImmediate();
     Super::EndPlay(EndPlayReason);
 }

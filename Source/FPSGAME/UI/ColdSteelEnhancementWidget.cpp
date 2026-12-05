@@ -194,7 +194,7 @@ bool UColdSteelEnhancementWidget::Confirm()
 }
 FReply UColdSteelEnhancementWidget::NativeOnKeyDown(const FGeometry& G,const FKeyEvent& E)
 {
-    if(E.GetKey()==EKeys::Escape||E.GetKey()==EKeys::Tab||E.GetKey()==EKeys::K){CastChecked<AFPSGAMEPlayerController>(GetOwningPlayer())->CloseEnhancement();return FReply::Handled();}
+    if(E.GetKey()==EKeys::Escape||E.GetKey()==EKeys::K){CastChecked<AFPSGAMEPlayerController>(GetOwningPlayer())->CloseEnhancement();return FReply::Handled();}
     return Super::NativeOnKeyDown(G,E);
 }
 

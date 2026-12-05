@@ -38,7 +38,7 @@ for d in (KUKRI, DUAL):
 
 import author_kukri_clips as AC  # noqa: E402
 from dual_rig import DualRig  # noqa: E402
-from kmath import T, mesh_to_cam, qfrommat, qmat  # noqa: E402
+from kmath import T, mesh_to_cam, qfrommat, qmat, qslerp  # noqa: E402
 from kukri_rig import BLADE_BASE, EDGE_SAMPLES, POMMEL, TIP, ndc  # noqa: E402
 
 FPS = 120
@@ -88,6 +88,17 @@ CHARGE_RUSH_SURGE_SEC = 0.560
 CHARGE_RUSH_END_SEC = 0.620
 CHARGE_RAM_PEAK_SEC = 0.620
 CHARGE_ARREST_END_SEC = 0.750
+# Avenger's Shield Throw V6 (复仇飞盾 — 200ms wide +88d behind-shoulder backswing -> 100ms 100d circular sling):
+THROW_LEN = 80 / FPS
+THROW_BACKSWING_SEC = 24 / FPS
+THROW_RELEASE_SEC = 36 / FPS
+THROW_FOLLOW_SEC = 44 / FPS
+THROW_HOLD_END_SEC = 60 / FPS
+CATCH_LEN = 68 / FPS
+CATCH_CONTACT_SEC = 16 / FPS
+CATCH_BITE_SEC = 20 / FPS
+CATCH_ABSORB_SEC = 36 / FPS
+CATCH_REBOUND_SEC = 46 / FPS
 
 # Locked straight-wrist strapped-shield ergonomics:
 # Because the forearm strap (系带) physically binds the forearm parallel to the rear oak planks,
@@ -182,6 +193,21 @@ GUARD_HOLD_SPEC = dict(
     C=(0.0, -2.5, 1.4),
 )
 
+# 4. PistolBrace V2 (2026-12-04 DEAD-PERPENDICULAR frontal shield-wall + Harries horizontal cross-arm brace):
+#    * Buckler face stands squarely PERPENDICULAR to player sightline (fwd_cam ~ [0.982, -0.177, -0.062], tilt ~ 10.9 deg,
+#      matching A_Shield_Guard's frontal shield-wall silhouette!) and symmetrically centered beneath the pistol (cenY ~ +3.4 cm).
+#    * Left forearm crosses horizontally left->right through the rear leather strap (strap_err = 0.000 cm, reach = 0.646,
+#      left shoulder anchored cleanly to torso), top iron rim sits at Z ~ -7.9 cm directly cradling underneath the pistol
+#      trigger-guard/dust-cover while shielding the right hand safely behind the solid oak wall (0 BVH overlaps across all 5 pistols!).
+PISTOL_BRACE_SPEC = dict(
+    W=(32.5, 6.5, -32.6),
+    phi=102.0,
+    psi=27.5,
+    de=LOCK_DE,
+    du=LOCK_DU,
+    C=(2.2, -2.5, 1.4),
+)
+
 
 # --------------------------------------------------------------------------- Clip Samplers
 def equip_keys():
@@ -244,6 +270,36 @@ def guard_hit_keys():
         lkey(0.055, W=(26.6, 12.6, -30.2), phi=102.0, psi=37.0, C=(0.0, -0.4, 0.4)),
         lkey(0.155, W=(31.6, 9.6, -28.3), phi=97.5, psi=29.5, C=(0.0, -2.8, 1.7)),
         lkey(HIT_LEN, True, **GUARD_HOLD_SPEC),
+    ]
+
+
+def pistol_brace_sample(t):
+    """0.00-0.20 s crisp square-up arc IDLE_SPEC -> perpendicular PISTOL_BRACE_SPEC; 0.20-2.00 s calm breathing hold."""
+    if t <= RAISE_SEC:
+        ks = [
+            lkey(0.000, True, **IDLE_SPEC),
+            lkey(0.095, W=(34.4, 14.5, -33.6), phi=78.0, psi=36.0, C=(1.1, -0.8, 0.2)),
+            lkey(RAISE_SEC, True, **PISTOL_BRACE_SPEC),
+        ]
+        return AC.spline(ks, t, NAMES)
+    bt = t - RAISE_SEC
+    w = 2.0 * math.pi * bt / BREATH_SEC
+    s1 = math.sin(w)
+    c1 = 1.0 - math.cos(w)
+    p = {k: (np.array(v, float) if isinstance(v, (tuple, list, np.ndarray)) else float(v)) for k, v in PISTOL_BRACE_SPEC.items()}
+    # Subtle micro-breathing strictly downward-safe (never lifts rim into pistol).
+    p["W"] = p["W"] + np.array([0.08 * s1, 0.08 * s1, -0.14 * c1])
+    p["psi"] += 0.20 * s1
+    return p
+
+
+def pistol_brace_hit_keys():
+    """0.32 s downward/rearward perpendicular shock absorption from PISTOL_BRACE_SPEC (strictly clearing pistol & right hand!)."""
+    return [
+        lkey(0.000, True, **PISTOL_BRACE_SPEC),
+        lkey(0.055, W=(29.5, 9.5, -36.5), phi=98.0, psi=31.0, C=(0.5, -1.0, -0.4)),
+        lkey(0.165, W=(32.0, 7.1, -33.3), phi=101.0, psi=28.2, C=(1.8, -2.1, 1.0)),
+        lkey(HIT_LEN, True, **PISTOL_BRACE_SPEC),
     ]
 
 
@@ -518,6 +574,238 @@ def solve_left_shield(D, shield_in_hand_l, pl, prev_th=None):
     return world, Sl, diag, theta
 
 
+_THROW_EMPTY_WAIT_SPEC = dict(
+    W=(31.5, 27.5, -40.5), phi=52.0, psi=54.0, de=3.0, du=-8.0, C=(0.0, 2.2, -2.5),
+)
+_THROW_FINGER_ROOTS = ("thumb", "index", "middle", "ring", "pinky")
+
+
+def _smoothstep_u(u):
+    u = max(0.0, min(1.0, float(u)))
+    return u * u * (3.0 - 2.0 * u)
+
+
+def _quintic_u(u):
+    u = max(0.0, min(1.0, float(u)))
+    return u * u * u * (10.0 + u * (-15.0 + 6.0 * u))
+
+
+def _lerp_pose_dict(a, b, u):
+    u = max(0.0, min(1.0, float(u)))
+    return {k: a[k] + (b[k] - a[k]) * u for k in NAMES}
+
+
+def _smooth_elbow_hint(S_cam, W_cam, phi):
+    """Continuous singularity-free elbow pole across all horizontal swing angles (including W_x < S_x behind shoulder)."""
+    S, W = np.asarray(S_cam, float), np.asarray(W_cam, float)
+    n = (W - S) / np.linalg.norm(W - S)
+    d0 = np.array([0.0, 0.0, -1.0]) + n * n[2]
+    d0 = d0 / np.linalg.norm(d0)
+    d1 = np.cross(n, d0)
+    d1 = d1 / np.linalg.norm(d1)
+    a = math.radians(phi)
+    return (S + W) * 0.5 + 25.0 * (d0 * math.cos(a) + d1 * math.sin(a))
+
+
+def throw_sample(t):
+    """V6 200ms wide +88d behind-shoulder backswing -> 100ms 100d circular sling -> cross-body open-palm follow."""
+    px, py = 0.0, 22.0
+    idle_rad = math.hypot(IDLE_SPEC["W"][0] - px, IDLE_SPEC["W"][1] - py)
+    idle_ang = math.degrees(math.atan2(IDLE_SPEC["W"][1] - py, IDLE_SPEC["W"][0] - px))
+    rel_w = (46.8, 12.2, -21.8)
+    rel_rad = math.hypot(rel_w[0] - px, rel_w[1] - py)
+    rel_ang = math.degrees(math.atan2(rel_w[1] - py, rel_w[0] - px))
+    bk_rad, bk_ang, bk_z = 45.0, 88.0, -25.0
+    fol_rad, fol_ang, fol_z = 47.2, -20.5, -23.0
+
+    def polar_w(rad, ang_deg, z):
+        a = math.radians(ang_deg)
+        return np.array([px + rad * math.cos(a), py + rad * math.sin(a), z], float)
+
+    hold_end = lkey(THROW_HOLD_END_SEC, True, W=(43.8, 9.5, -24.5), phi=82.0, psi=78.0, de=3.0, du=-8.0, C=(3.2, -0.2, -3.0))
+    wait = lkey(THROW_LEN, True, **_THROW_EMPTY_WAIT_SPEC)
+    has_shield = t < THROW_RELEASE_SEC - 1e-6
+
+    if t <= THROW_RELEASE_SEC - 0.010:
+        f_open = 0.0
+    elif t <= THROW_RELEASE_SEC + 0.035:
+        f_open = _smoothstep_u((t - (THROW_RELEASE_SEC - 0.010)) / 0.045)
+    elif t <= THROW_HOLD_END_SEC:
+        f_open = 1.0
+    else:
+        f_open = 1.0 - 0.35 * _quintic_u((t - THROW_HOLD_END_SEC) / (THROW_LEN - THROW_HOLD_END_SEC))
+
+    c_idle = np.array(IDLE_SPEC["C"], float)
+    c_bk = np.array([-2.0, 2.5, 14.0], float)
+    c_rel = np.array([4.6, 0.2, -4.0], float)
+    c_fol = np.array([4.4, -0.4, -5.0], float)
+
+    if t <= THROW_BACKSWING_SEC:
+        u = t / THROW_BACKSWING_SEC
+        s_ang = _smoothstep_u(u ** 1.32)
+        s_rad = _smoothstep_u(u ** 1.10)
+        s_bank = _smoothstep_u(min(1.0, u * 1.45))
+        ang = idle_ang + (bk_ang - idle_ang) * s_ang
+        rad = idle_rad + (bk_rad - idle_rad) * s_rad
+        z = IDLE_SPEC["W"][2] + (bk_z - IDLE_SPEC["W"][2]) * s_bank
+        phi = IDLE_SPEC["phi"] + (104.0 - IDLE_SPEC["phi"]) * s_bank
+        psi = IDLE_SPEC["psi"] + (76.0 - IDLE_SPEC["psi"]) * s_bank
+        c_vec = c_idle * (1.0 - s_ang) + c_bk * s_ang
+        return lkey(t, False, W=polar_w(rad, ang, z), phi=phi, psi=psi, de=LOCK_DE, du=LOCK_DU, C=c_vec), f_open, has_shield
+
+    if t <= THROW_RELEASE_SEC:
+        u = (t - THROW_BACKSWING_SEC) / (THROW_RELEASE_SEC - THROW_BACKSWING_SEC)
+        sc = _smoothstep_u(min(1.0, u * 1.25))
+        sw = u ** 1.18
+        ang = bk_ang + (rel_ang - bk_ang) * sw
+        rad = bk_rad + (rel_rad - bk_rad) * u - 2.0 * math.sin(math.pi * u) * (1.0 - u)
+        z = bk_z + (rel_w[2] - bk_z) * _smoothstep_u(u)
+        phi = 104.0 + (95.0 - 104.0) * _smoothstep_u(u)
+        psi = 76.0 + (90.0 - 76.0) * (u ** 1.05)
+        c_vec = c_bk * (1.0 - sc) + c_rel * sc
+        return lkey(t, False, W=polar_w(rad, ang, z), phi=phi, psi=psi, de=LOCK_DE, du=LOCK_DU, C=c_vec), f_open, has_shield
+
+    if t <= THROW_FOLLOW_SEC:
+        u = (t - THROW_RELEASE_SEC) / (THROW_FOLLOW_SEC - THROW_RELEASE_SEC)
+        v = 1.0 - (1.0 - u) ** 2.2
+        ang = rel_ang + (fol_ang - rel_ang) * v
+        rad = rel_rad + (fol_rad - rel_rad) * v
+        z = rel_w[2] + (fol_z - rel_w[2]) * v
+        phi = 95.0 + (86.0 - 95.0) * v
+        psi = 90.0 + (84.0 - 90.0) * v
+        de = LOCK_DE + (4.0 - LOCK_DE) * v
+        du = LOCK_DU + (-10.0 - LOCK_DU) * v
+        c_vec = c_rel * (1.0 - v) + c_fol * v
+        return lkey(t, False, W=polar_w(rad, ang, z), phi=phi, psi=psi, de=de, du=du, C=c_vec), f_open, has_shield
+
+    follow_end = lkey(THROW_FOLLOW_SEC, False, W=polar_w(fol_rad, fol_ang, fol_z), phi=86.0, psi=84.0, de=4.0, du=-10.0, C=c_fol)
+    if t <= THROW_HOLD_END_SEC:
+        return _lerp_pose_dict(follow_end, hold_end, _smoothstep_u((t - THROW_FOLLOW_SEC) / (THROW_HOLD_END_SEC - THROW_FOLLOW_SEC))), f_open, has_shield
+
+    u = (t - THROW_HOLD_END_SEC) / (THROW_LEN - THROW_HOLD_END_SEC)
+    p = _lerp_pose_dict(hold_end, wait, _quintic_u(u))
+    arc = math.sin(math.pi * u) ** 2
+    p["W"] = p["W"] + np.array([-1.2 * arc, 2.2 * arc, -1.8 * arc])
+    return p, f_open, has_shield
+
+
+def throw_catch_sample(t):
+    """V6 zero-seam open-palm reach intercept -> fist clamp + bite -> -19cm deep recoil absorb -> Idle."""
+    wait = lkey(0.0, True, **_THROW_EMPTY_WAIT_SPEC)
+    meet = lkey(CATCH_CONTACT_SEC, False, W=(45.8, 12.5, -21.9), phi=94.0, psi=90.0, de=LOCK_DE, du=LOCK_DU, C=(4.2, 0.2, -3.5))
+    bite = lkey(CATCH_BITE_SEC, False, W=(42.2, 16.2, -25.0), phi=82.0, psi=78.0, de=LOCK_DE, du=LOCK_DU, C=(2.2, 0.8, -1.0))
+    absorb = lkey(CATCH_ABSORB_SEC, True, W=(27.5, 29.0, -37.5), phi=54.0, psi=50.0, de=LOCK_DE, du=LOCK_DU, C=(-3.2, 3.4, 2.0))
+    rebound = lkey(CATCH_REBOUND_SEC, False, W=(32.0, 26.0, -35.0), phi=54.0, psi=47.0, de=LOCK_DE, du=LOCK_DU, C=(-1.2, 2.2, 0.2))
+    idle = lkey(CATCH_LEN, True, **IDLE_SPEC)
+    has_shield = t >= CATCH_CONTACT_SEC - 1e-6
+
+    if t <= CATCH_CONTACT_SEC - 0.012:
+        f_open = 0.65 + 0.31 * _smoothstep_u(t / (CATCH_CONTACT_SEC - 0.012))
+    elif t <= CATCH_CONTACT_SEC + 0.018:
+        f_open = 0.96 * (1.0 - _smoothstep_u((t - (CATCH_CONTACT_SEC - 0.012)) / 0.030))
+    else:
+        f_open = 0.0
+
+    if t <= CATCH_CONTACT_SEC:
+        return _lerp_pose_dict(wait, meet, _smoothstep_u(t / CATCH_CONTACT_SEC)), f_open, has_shield
+    if t <= CATCH_BITE_SEC:
+        u = (t - CATCH_CONTACT_SEC) / (CATCH_BITE_SEC - CATCH_CONTACT_SEC)
+        p = _lerp_pose_dict(meet, bite, u)
+        tremor = math.sin(2.0 * math.pi * u) * 0.45
+        p["W"] = p["W"] + np.array([tremor, -0.30 * tremor, -0.40 * tremor])
+        return p, f_open, has_shield
+    if t <= CATCH_ABSORB_SEC:
+        u = (t - CATCH_BITE_SEC) / (CATCH_ABSORB_SEC - CATCH_BITE_SEC)
+        return _lerp_pose_dict(bite, absorb, 1.0 - (1.0 - u) ** 2.1), f_open, has_shield
+    if t <= CATCH_REBOUND_SEC:
+        return _lerp_pose_dict(absorb, rebound, _smoothstep_u((t - CATCH_ABSORB_SEC) / (CATCH_REBOUND_SEC - CATCH_ABSORB_SEC))), f_open, has_shield
+    return _lerp_pose_dict(rebound, idle, _quintic_u((t - CATCH_REBOUND_SEC) / (CATCH_LEN - CATCH_REBOUND_SEC))), f_open, has_shield
+
+
+def sample_throw_clip(D, shield_in_hand_l, name, length, sampler, hold_start=0.0):
+    R = D.R
+    n = int(round(length * FPS))
+    frames, diags, worlds = [], [], []
+    prev_q = None
+    prev_th = None
+    min_3d_dist = 1e9
+    max_strap_err = 0.0
+    for i in range(n + 1):
+        t = i / FPS
+        pl, f_open, has_sh = sampler(t)
+        W = tuple(pl["W"])
+        C = tuple(pl["C"])
+        R.reset_twist_memory()
+        if prev_th is not None:
+            R.twist_memory["r"] = prev_th
+        S_cam = mesh_to_cam(D.shoulder(C))
+        hint = _smooth_elbow_hint(S_cam, W, pl["phi"])
+        Kv, Ev, _ = R.arm_eval(W, tuple(hint), pl["psi"], pl["de"], pl["du"], C, prev_th)
+        world_v, diag_v = R.pose(Kv, clav_r=C, pole_r=Ev, pole_r_weight=1.0)
+        d = diag_v["right"]
+        prev_th = d["theta"]
+
+        if f_open > 1e-4:
+            for bn in R.rig.names:
+                if bn.endswith("_r") and "metacarpal" not in bn and any(bn.startswith(f + "_") for f in _THROW_FINGER_ROOTS):
+                    par = D.parent[bn]
+                    fist_loc = R.base_local[bn]
+                    open_loc = R.ref_local[bn]
+                    world_v[bn] = T(fist_loc.p, qslerp(fist_loc.q, open_loc.q, float(f_open)), fist_loc.s) * world_v[par]
+
+        world = {bn: T(v.p.copy(), v.q.copy(), v.s.copy()) for bn, v in R.base.items()}
+        local = R.base_local
+        for bn in D.left_chain:
+            src = world_v[bn[:-2] + "_r"]
+            par = D.parent[bn]
+            world[bn] = T(world[par].point(local[bn].p), qfrommat(ROT_X180 @ qmat(src.q)), src.s)
+        world["ik_hand_l"] = R.base["ik_hand_l"].relative_to(R.base["hand_l"]) * world["hand_l"]
+
+        lk = R.local_keys(world, prev_q)
+        prev_q = {bn: v[1] for bn, v in lk.items()}
+        frames.append({bn: [list(map(float, v[0])), list(map(float, v[1])), list(map(float, v[2]))] for bn, v in lk.items()})
+        hand_unscaled = T(world["hand_l"].p, world["hand_l"].q, (1.0, 1.0, 1.0))
+        Sl = shield_in_hand_l * hand_unscaled
+        worlds.append((world, Sl))
+
+        Rsl = qmat(Sl.q)
+        fwd_cam = mesh_to_cam(Rsl[:, 0])
+        if has_sh:
+            rim_cam = [mesh_to_cam(Sl.point(pt)) for pt in BUCKLER_RIM_PTS]
+            d3 = min(float(np.linalg.norm(p)) for p in rim_cam)
+            min_3d_dist = min(min_3d_dist, d3)
+            p_w = Rsl.T @ (world["hand_l"].p - Sl.p)
+            p_e = Rsl.T @ (world["lowerarm_l"].p - Sl.p)
+            fa = p_e - p_w
+            fa_at = p_w + fa * ((-15.4 - p_w[1]) / fa[1])
+            st_err = math.hypot(fa_at[0] - FOREARM_TARGET_X_CM, fa_at[2] - FOREARM_TARGET_Z_CM)
+            max_strap_err = max(max_strap_err, st_err)
+        else:
+            d3 = 99.0
+        diags.append(dict(
+            t=round(t, 4), reach=round(d["reach"], 3), rho=round(d["rho"], 1),
+            twist=round(math.degrees(d["theta"]), 1), ext=round(d["ext"], 1),
+            uln=round(d["uln"], 1), roll_u=round(d["roll_u"], 1),
+            dist3d_cm=round(d3, 2), fwd_cam=[round(float(v), 2) for v in fwd_cam],
+            finger_open=round(f_open, 2), has_shield=has_sh,
+        ))
+
+    ergo = check_ergo(name, diags)
+    assert min_3d_dist >= 24.0, f"{name}: 3D eye clearance {min_3d_dist:.2f} < 24 cm"
+    assert max_strap_err <= 0.05, f"{name}: strap drift {max_strap_err:.3f} cm"
+    clip = dict(
+        name=name, fps=FPS, length=length, loop=False, hold_start=hold_start,
+        bones=R.rig.names, frames=frames, diagnostics=diags,
+    )
+    (CLIPS_DIR / f"{name}.json").write_text(json.dumps(clip, separators=(",", ":")), encoding="utf-8")
+    summary = dict(
+        name=name, length=round(length, 4), frames=len(frames), loop=False, hold_start=round(hold_start, 4),
+        ergo=ergo, min_3d_cm=round(min_3d_dist, 2), max_strap_err_cm=round(max_strap_err, 3),
+    )
+    print("SHIELD_CLIP", json.dumps(summary), flush=True)
+    return clip, worlds, summary
+
+
 def check_ergo(name, diags):
     max_reach = max(x["reach"] for x in diags)
     rho_rng = [min(x["rho"] for x in diags), max(x["rho"] for x in diags)]
@@ -591,6 +879,12 @@ def sample_clip(D, shield_in_hand_l, name, length, sampler, loop=False, hold_sta
         hold_fwd_x = diags[hold_i]["fwd_cam"][0]
         assert hold_top_y >= 0.04, f"Guard hold rim blocks crosshair! top_ndc_y={hold_top_y:.3f}"
         assert hold_fwd_x >= 0.95, f"Guard hold front boss not perpendicular enough to view! fwd_x={hold_fwd_x:.3f}"
+    if name == "PistolBrace":
+        hold_i = int(round(RAISE_SEC * FPS))
+        hold_top_y = diags[hold_i]["top_ndc_y"]
+        hold_fwd_x = diags[hold_i]["fwd_cam"][0]
+        assert hold_top_y >= 0.06, f"PistolBrace hold rim too close to sightline! top_ndc_y={hold_top_y:.3f}"
+        assert hold_fwd_x >= 0.78, f"PistolBrace front boss not angled forward enough! fwd_x={hold_fwd_x:.3f}"
     if name == "Bash":
         cock_i = int(round(BASH_COCK_SEC * FPS))
         contact_i = int(round(BASH_CONTACT_SEC * FPS))
@@ -966,11 +1260,16 @@ def main():
     bs_c, bs_w, bs_s = sample_clip(D, rel, "Bash", BASH_LEN, bash_sample, loop=False, hold_start=BASH_CONTACT_SEC)
     sl_c, sl_w, sl_s = sample_clip(D, rel, "Slam", SLAM_LEN, slam_sample, loop=False, hold_start=SLAM_CONTACT_SEC)
     ch_c, ch_w, ch_s = sample_clip(D, rel, "Charge", CHARGE_LEN, charge_sample, loop=False, hold_start=CHARGE_BRACE_SEC)
+    pb_c, pb_w, pb_s = sample_clip(D, rel, "PistolBrace", GUARD_LEN, pistol_brace_sample, loop=False, hold_start=RAISE_SEC)
+    pbh_k = pistol_brace_hit_keys()
+    pbh_c, pbh_w, pbh_s = sample_clip(D, rel, "PistolBraceHit", HIT_LEN, lambda t: AC.spline(pbh_k, t, NAMES), loop=False)
+    th_c, th_w, th_s = sample_throw_clip(D, rel, "Throw", THROW_LEN, throw_sample, hold_start=THROW_RELEASE_SEC)
+    tc_c, tc_w, tc_s = sample_throw_clip(D, rel, "ThrowCatch", CATCH_LEN, throw_catch_sample, hold_start=CATCH_CONTACT_SEC)
 
     clearance, kukri_mid = verify_kukri_attack_clearance(D, yd_w[int(round(0.25 * FPS))])
 
     manifest = dict(
-        revision="WoodenBucklerAnim20261130-ChargeV4LinearAccel",
+        revision="WoodenBucklerAnim20261204-AvengerShieldV1",
         fps=FPS,
         shield_diameter_cm=52.5,
         shield_in_hand_l=grip_info,
@@ -999,8 +1298,18 @@ def main():
             charge_rush_end_seconds=CHARGE_RUSH_END_SEC,
             charge_ram_peak_seconds=CHARGE_RAM_PEAK_SEC,
             charge_arrest_end_seconds=CHARGE_ARREST_END_SEC,
+            throw_length_seconds=round(THROW_LEN, 4),
+            throw_backswing_seconds=round(THROW_BACKSWING_SEC, 4),
+            throw_release_seconds=round(THROW_RELEASE_SEC, 4),
+            throw_follow_seconds=round(THROW_FOLLOW_SEC, 4),
+            throw_hold_end_seconds=round(THROW_HOLD_END_SEC, 4),
+            catch_length_seconds=round(CATCH_LEN, 4),
+            catch_contact_seconds=round(CATCH_CONTACT_SEC, 4),
+            catch_bite_seconds=round(CATCH_BITE_SEC, 4),
+            catch_absorb_seconds=round(CATCH_ABSORB_SEC, 4),
+            catch_rebound_seconds=round(CATCH_REBOUND_SEC, 4),
         ),
-        clips=[eq_s, id_s, yd_s, gd_s, gh_s, gb_s, bs_s, sl_s, ch_s],
+        clips=[eq_s, id_s, yd_s, gd_s, gh_s, gb_s, bs_s, sl_s, ch_s, pb_s, pbh_s, th_s, tc_s],
     )
     (P / "clips.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print("SHIELD_AUTHOR_COMPLETE", P / "clips.json", flush=True)

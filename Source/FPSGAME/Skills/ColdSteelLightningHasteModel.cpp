@@ -15,6 +15,7 @@ FLightningHasteCast UColdSteelStatusModel::LightningHasteStats(int32 AtLevel,boo
     const auto& T=LightningHasteSkill.LightningHaste;
     const int32 L=FMath::Clamp(AtLevel<0?MasteryProgress(TEXT("lightningHaste")).Level:AtLevel,1,LightningHasteSkill.MaxLevel);
     const float K=L-1;
+    const float BaseLevelMana=T.ManaBase+K*T.ManaPerLevel;
     FLightningHasteCast C;C.MoveBonus=T.MoveBase+K*T.MovePerLevel;C.ActionBonus=T.ActionBase+K*T.ActionPerLevel;
     C.Duration=T.DurationBase+K*T.DurationPerLevel;C.Cooldown=T.Cooldown;C.ManaCost=SpellManaCost(TEXT("lightningHaste"),L);
     float Reduction=0;
@@ -78,14 +79,15 @@ FLightningHasteCast UColdSteelStatusModel::LightningHasteStats(int32 AtLevel,boo
                 :NodeParam(TEXT("thunderMomentum"),TEXT("killManaRank1"),5.f);
         }
 
-        // 3. Current line: 恒流蓄电 (+duration, -cooldown, -mana) & 电弧护体 (DR + evaded dodge CD/stamina refund)
+        // 3. Current line: 恒流蓄电 (+duration, -cooldown%, -mana%) & 电弧护体 (DR + evaded dodge CD/stamina refund)
         const int32 CurRank=SpecRank(TEXT("lightningHaste"),TEXT("sustainedCurrent"));
         if(CurRank>0)
         {
             C.Duration+=SpecStat(TEXT("lightningHaste"),TEXT("durationSeconds"));
-            C.Cooldown=FMath::Max(4.f,C.Cooldown-float(CurRank)*NodeParam(TEXT("sustainedCurrent"),TEXT("cooldownReductionPerRank"),4.f));
+            const float CdPct=FMath::Clamp(float(CurRank)*NodeParam(TEXT("sustainedCurrent"),TEXT("cooldownReductionPercentPerRank"),5.f)/100.f,0.f,.35f);
+            C.Cooldown=FMath::Max(4.f,C.Cooldown*(1.f-CdPct));
             const float ManaCut=FMath::Clamp(float(CurRank)*NodeParam(TEXT("sustainedCurrent"),TEXT("manaReductionPercentPerRank"),8.f)/100.f,0.f,.75f);
-            C.ManaCost=FMath::Max(1.f,FMath::FloorToFloat(C.ManaCost*(1.f-ManaCut)));
+            ColdSteelSpellCrafting::ApplySpecManaDiscount(C.ManaCost,BaseLevelMana,ManaCut);
         }
         const int32 ShieldRank=SpecRank(TEXT("lightningHaste"),TEXT("phaseShield"));
         if(ShieldRank>0)
@@ -110,8 +112,8 @@ FLightningHasteCast UColdSteelStatusModel::LightningHasteStats(int32 AtLevel,boo
             C.DodgeArcElectrifyStacks=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("blinkArcCore"),TEXT("dodgeArcElectrifyStacks"),2.f)),0,5);
             C.DodgeArcStunSeconds=FMath::Max(0.f,NodeParam(TEXT("blinkArcCore"),TEXT("dodgeArcStunSeconds"),.6f));
             C.DodgeArcIcd=FMath::Max(.25f,NodeParam(TEXT("blinkArcCore"),TEXT("dodgeArcCooldownSeconds"),1.2f));
-            C.KillExtendSeconds=FMath::Max(0.f,NodeParam(TEXT("blinkArcCore"),TEXT("killExtendSeconds"),1.5f));
-            C.KillMaxExtendSeconds=FMath::Max(0.f,NodeParam(TEXT("blinkArcCore"),TEXT("killMaxExtendSeconds"),9.f));
+            C.KillExtendSeconds=FMath::Max(0.f,NodeParam(TEXT("blinkArcCore"),TEXT("killExtendSeconds"),1.f));
+            C.KillMaxExtendSeconds=FMath::Max(0.f,NodeParam(TEXT("blinkArcCore"),TEXT("killMaxExtendSeconds"),4.5f));
             C.KillArcRangeCM=FMath::Max(150.f,NodeParam(TEXT("blinkArcCore"),TEXT("killArcRangeMeters"),5.5f)*100.f);
             C.KillArcBaseDamage=FMath::Max(0.f,NodeParam(TEXT("blinkArcCore"),TEXT("killArcBaseDamage"),35.f));
             C.KillArcMagicRatio=FMath::Clamp(NodeParam(TEXT("blinkArcCore"),TEXT("killArcMagicPercent"),65.f)/100.f,0.f,4.f);
@@ -121,6 +123,8 @@ FLightningHasteCast UColdSteelStatusModel::LightningHasteStats(int32 AtLevel,boo
 
     C.Cooldown*=ColdSteelSpellCrafting::AuraCooldownMultiplier(Reduction,float(SetEffect(TEXT("cooldown"))),
         Rune.SkillCooldown,Rune.MagicCooldown);
+    // Guardrail: cap baseline uptime <= 0.85 so Lightning Haste cannot stay permanently active at 0% CDR.
+    C.Cooldown=FMath::Max(C.Cooldown,C.Duration/.85f);
     ApplySpellCastSpeed(C.CastSpeed);
     C.CastExperience=T.CastExperience;C.KillExperience=T.KillExperience;C.Kill6Bonus=T.Kill6Bonus;C.Kill11Bonus=T.Kill11Bonus;
     return C;
@@ -152,7 +156,8 @@ void UColdSteelStatusModel::ApplyLightningHasteReflux(float CooldownSeconds,floa
         const float Before=P.LightningHasteCooldown;
         if(Before>0.f)
         {
-            P.LightningHasteCooldown=FMath::Max(0.f,Before-CooldownSeconds);
+            const float FloorCd=FMath::Min(Before,4.f);
+            P.LightningHasteCooldown=FMath::Max(FloorCd,Before-CooldownSeconds);
             if(P.LightningHasteCooldown<Before)
             {
                 ++CooldownReductionRevisions.FindOrAdd(TEXT("lightningHaste"));

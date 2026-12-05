@@ -241,8 +241,8 @@ FThunderJudgmentCast UColdSteelStatusModel::ThunderJudgmentStats(int32 AtLevel,b
         {
             const float WarnMul=FMath::Max(.35f,1.f-float(SwiftRank)*NodeParam(TEXT("swiftTempest"),TEXT("warningReductionPerRank"),12.f)/100.f);
             C.WarningSeconds=FMath::Max(.22f,C.WarningSeconds*WarnMul);
-            const float ManaMul=FMath::Max(.25f,1.f-float(SwiftRank)*NodeParam(TEXT("swiftTempest"),TEXT("manaReductionPerRank"),8.f)/100.f);
-            C.ManaCost=FMath::Max(1.f,FMath::FloorToFloat(C.ManaCost*ManaMul));
+            const float ManaCut=FMath::Clamp(float(SwiftRank)*NodeParam(TEXT("swiftTempest"),TEXT("manaReductionPerRank"),8.f)/100.f,0.f,.75f);
+            ColdSteelSpellCrafting::ApplySpecManaDiscount(C.ManaCost,T.ManaBase+float(K)*T.ManaPerLevel,ManaCut);
             C.WardSeconds=FMath::Max(.5f,NodeParam(TEXT("swiftTempest"),TEXT("wardSeconds"),3.8f));
             const float WardPct=SwiftRank>=3?NodeParam(TEXT("swiftTempest"),TEXT("wardReductionRank3"),26.f)
                 :SwiftRank==2?NodeParam(TEXT("swiftTempest"),TEXT("wardReductionRank2"),18.f)
@@ -278,7 +278,8 @@ FThunderJudgmentCast UColdSteelStatusModel::ThunderJudgmentStats(int32 AtLevel,b
 
     C.InnerRadius=FThunderJudgmentCast::ComputeScaledInnerRadius(C.Radius,T.InnerRadiusCM,T.RadiusBaseCM);
     C.WarningSeconds=FMath::Max(.22f,C.WarningSeconds);
-    C.Cooldown=FMath::Clamp(C.Cooldown*float(FMath::Max(.2,double(1.f-CooldownReduction)*(1.-SetEffect(TEXT("cooldown")))))*float(Rune.SkillCooldown*Rune.MagicCooldown),0.f,300.f);
+    ColdSteelSpellCrafting::ApplyCooldownMultipliers(C.Cooldown,CooldownReduction,SetEffect(TEXT("cooldown")),
+        Rune.SkillCooldown*Rune.MagicCooldown);
     ApplySpellCastSpeed(C.CastSpeed);
     return C;
 }
@@ -330,7 +331,7 @@ bool UColdSteelStatusModel::ApplyThunderJudgmentHit(APawn* Shooter,AActor* Targe
 
     StarMarrow::FHitRecovery CrystalRecovery(Shooter,Target,Spell.StarMarrow);
     auto Deal=[&](){return UGameplayStatics::ApplyDamage(Target,RawDamage,Shooter->GetController(),Shooter,UThunderJudgmentDamage::StaticClass());};
-    const float Applied=ToughnessDamage>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,ToughnessDamage):Deal();
+    const float Applied=ToughnessDamage>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,-1.f,ToughnessDamage):Deal();
     CrystalRecovery.Finish(Applied);
     Batch.KillRewards.Append(KillCatch.Kills);
     if(Applied<=0.f)return false;
@@ -358,7 +359,8 @@ void UColdSteelStatusModel::ApplyThunderJudgmentReflux(float CooldownSeconds,flo
         const float BeforeCd=P.ThunderJudgmentCooldown;
         if(!P.bThunderJudgmentReserved&&BeforeCd>0.f)
         {
-            P.ThunderJudgmentCooldown=FMath::Max(0.f,BeforeCd-CooldownSeconds);
+            const float FloorCd=FMath::Min(BeforeCd,5.f);
+            P.ThunderJudgmentCooldown=FMath::Max(FloorCd,BeforeCd-CooldownSeconds);
             if(P.ThunderJudgmentCooldown<BeforeCd)
             {
                 ++CooldownReductionRevisions.FindOrAdd(TEXT("thunderJudgment"));

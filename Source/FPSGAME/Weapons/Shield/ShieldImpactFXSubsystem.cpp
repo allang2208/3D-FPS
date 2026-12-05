@@ -5,12 +5,15 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/AssetManager.h"
 #include "Engine/GameInstance.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/World.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/WorldSettings.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -20,10 +23,12 @@
 namespace ShieldFXAssets
 {
     inline constexpr float MaxVisibleDistanceCM = 2800.f;
+    inline constexpr float MaxVortexVisibleDistanceCM = 4800.f;
     inline const FSoftObjectPath FanArcMeshPath(TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/FX/SM_ShieldSlam_FanArc.SM_ShieldSlam_FanArc"));
     inline const FSoftObjectPath BashDomeMeshPath(TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/FX/SM_ShieldBash_Dome.SM_ShieldBash_Dome"));
     inline const FSoftObjectPath ChargeWakeMeshPath(TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/FX/SM_ShieldCharge_Wake.SM_ShieldCharge_Wake"));
     inline const FSoftObjectPath KineticWaveMatPath(TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/FX/M_ShieldKineticWave.M_ShieldKineticWave"));
+    inline const FSoftObjectPath LeapGroundWaveMeshPath(TEXT("/Game/Weapons/SteelWarhammer20261014/LeapStrikeV2/SM_LeapGroundWave.SM_LeapGroundWave"));
     inline const FSoftObjectPath PlanePath(TEXT("/Engine/BasicShapes/Plane.Plane"));
     inline const FSoftObjectPath DustMatPath(TEXT("/Game/Weapons/SteelWarhammer20261014/SlamFXV2/M_WarhammerDust.M_WarhammerDust"));
     inline const FSoftObjectPath DebrisMeshPath(TEXT("/Game/Weapons/SteelWarhammer20261014/SlamFXV2/SM_WarhammerDebris.SM_WarhammerDebris"));
@@ -92,6 +97,7 @@ void UShieldImpactFXSubsystem::OnWorldBeginPlay(UWorld& World)
         ShieldFXAssets::BashDomeMeshPath,
         ShieldFXAssets::ChargeWakeMeshPath,
         ShieldFXAssets::KineticWaveMatPath,
+        ShieldFXAssets::LeapGroundWaveMeshPath,
         ShieldFXAssets::PlanePath,
         ShieldFXAssets::DustMatPath,
         ShieldFXAssets::DebrisMeshPath,
@@ -159,6 +165,46 @@ bool UShieldImpactFXSubsystem::EnsurePoolsReady()
     MakeMeshPool(DomeCapacity, DomeMesh, DomeMeshes, DomeMaterials, true, false);
     if (WakeMesh) MakeMeshPool(ChargeWakeCapacity, WakeMesh, ChargeWakeMeshes, ChargeWakeMaterials, false, true);
 
+    if (auto* LeapWaveMesh = Cast<UStaticMesh>(ResolveOrLoad(ShieldFXAssets::LeapGroundWaveMeshPath)))
+    {
+        VortexWaveMeshes.Reserve(VortexWaveCapacity);
+        VortexWaveMaterials.Reserve(VortexWaveCapacity);
+        for (int32 I = 0; I < VortexWaveCapacity; ++I)
+        {
+            auto* Comp = NewObject<UStaticMeshComponent>(Outer);
+            Comp->SetMobility(EComponentMobility::Movable);
+            Comp->SetStaticMesh(LeapWaveMesh);
+            if (UMaterialInterface* BaseWaveMat = LeapWaveMesh->GetMaterial(0))
+                Comp->SetMaterial(0, BaseWaveMat);
+            Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Comp->SetGenerateOverlapEvents(false);
+            Comp->SetCanEverAffectNavigation(false);
+            Comp->SetCastShadow(false);
+            Comp->bReceivesDecals = false;
+            Comp->bAffectDistanceFieldLighting = false;
+            Comp->SetVisibility(false);
+            Comp->RegisterComponentWithWorld(World);
+            auto* MID = Comp->CreateDynamicMaterialInstance(0);
+            if (MID) MID->SetScalarParameterValue(TEXT("Opacity"), 0.f);
+            Comp->PrecachePSOs();
+            VortexWaveMeshes.Add(Comp);
+            VortexWaveMaterials.Add(MID);
+        }
+    }
+
+    if (!VortexFlashLight)
+    {
+        VortexFlashLight = NewObject<UPointLightComponent>(Outer);
+        VortexFlashLight->SetMobility(EComponentMobility::Movable);
+        VortexFlashLight->SetCastShadows(false);
+        VortexFlashLight->bAffectTranslucentLighting = false;
+        VortexFlashLight->SetLightColor(FLinearColor(1.f, 0.86f, 0.54f));
+        VortexFlashLight->SetAttenuationRadius(650.f);
+        VortexFlashLight->SetIntensity(0.f);
+        VortexFlashLight->SetVisibility(false);
+        VortexFlashLight->RegisterComponentWithWorld(World);
+    }
+
     auto MakeISM = [&](UStaticMesh* Mesh, UMaterialInterface* Mat, int32 Capacity, int32 CustomFloats,
         TArray<FTransform>& OutTransforms) -> UInstancedStaticMeshComponent*
     {
@@ -195,6 +241,7 @@ bool UShieldImpactFXSubsystem::PrepareBackground()
     for (const auto& Comp : FanArcMeshes) if (Comp && Comp->IsPSOPrecaching()) return false;
     for (const auto& Comp : DomeMeshes) if (Comp && Comp->IsPSOPrecaching()) return false;
     for (const auto& Comp : ChargeWakeMeshes) if (Comp && Comp->IsPSOPrecaching()) return false;
+    for (const auto& Comp : VortexWaveMeshes) if (Comp && Comp->IsPSOPrecaching()) return false;
     if (DustISM && DustISM->IsPSOPrecaching()) return false;
     if (DebrisISM && DebrisISM->IsPSOPrecaching()) return false;
     return true;
@@ -697,8 +744,10 @@ void UShieldImpactFXSubsystem::EndShieldChargeWake(int32 SlotIndex, bool bHardAr
     Wake.EndAge = 0.f;
     Wake.EndDuration = bHardArrest ? 0.11f : 0.17f;
 
-    // Unobstructed terminal boot-plant brake: kick forward-skidding dust & micro-gravel under the stopping boots.
-    if (!bHardArrest && Wake.Charger.IsValid())
+    // Unobstructed terminal boot-plant brake: kick forward-skidding dust & micro-gravel strictly when grounded.
+    const auto* BrakeChar = Cast<ACharacter>(Wake.Charger.Get());
+    const bool bBrakeGrounded = !BrakeChar || !BrakeChar->GetCharacterMovement() || BrakeChar->GetCharacterMovement()->IsMovingOnGround();
+    if (!bHardArrest && Wake.Charger.IsValid() && bBrakeGrounded)
     {
         const FVector Loc = Wake.Charger->GetActorLocation();
         const FVector Fwd2D = Wake.Forward;
@@ -948,12 +997,206 @@ void UShieldImpactFXSubsystem::EmitShieldChargeCounterShock(const FVector& Origi
     RefreshActiveCount();
 }
 
+void UShieldImpactFXSubsystem::EmitJudgmentVortex(const FVector& Origin, float RadiusCM, bool bBankEmpowered,
+    UCameraComponent* ViewCamera)
+{
+    UWorld* World = GetWorld();
+    if (!World || ShieldFXAssets::IsFXDedicatedSuppressed(World)) return;
+    if (!EnsurePoolsReady()) return;
+    if (IsValid(ViewCamera)) LastCamera = ViewCamera;
+
+    FVector CamLoc = FVector::ZeroVector;
+    if (IsValid(ViewCamera)) CamLoc = ViewCamera->GetComponentLocation();
+    else if (APlayerCameraManager* CamMgr = UGameplayStatics::GetPlayerCameraManager(World, 0)) CamLoc = CamMgr->GetCameraLocation();
+    if (!CamLoc.IsZero() && FVector::DistSquared(CamLoc, Origin) > FMath::Square(ShieldFXAssets::MaxVortexVisibleDistanceCM))
+        return;
+
+    const float SafeR = FMath::Clamp(RadiusCM, 260.f, 560.f);
+
+    // Lazily finish VortexWaveMeshes if SM_LeapGroundWave completed async streaming after initial pool creation.
+    if (VortexWaveMeshes.IsEmpty())
+    {
+        if (auto* LeapWaveMesh = Cast<UStaticMesh>(ShieldFXAssets::LeapGroundWaveMeshPath.ResolveObject()))
+        {
+            UObject* Outer = World->GetWorldSettings() ? static_cast<UObject*>(World->GetWorldSettings()) : static_cast<UObject*>(this);
+            VortexWaveMeshes.Reserve(VortexWaveCapacity);
+            VortexWaveMaterials.Reserve(VortexWaveCapacity);
+            for (int32 I = 0; I < VortexWaveCapacity; ++I)
+            {
+                auto* Comp = NewObject<UStaticMeshComponent>(Outer);
+                Comp->SetMobility(EComponentMobility::Movable);
+                Comp->SetStaticMesh(LeapWaveMesh);
+                if (UMaterialInterface* BaseWaveMat = LeapWaveMesh->GetMaterial(0))
+                    Comp->SetMaterial(0, BaseWaveMat);
+                Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                Comp->SetGenerateOverlapEvents(false);
+                Comp->SetCanEverAffectNavigation(false);
+                Comp->SetCastShadow(false);
+                Comp->bReceivesDecals = false;
+                Comp->bAffectDistanceFieldLighting = false;
+                Comp->SetVisibility(false);
+                Comp->RegisterComponentWithWorld(World);
+                auto* MID = Comp->CreateDynamicMaterialInstance(0);
+                if (MID) MID->SetScalarParameterValue(TEXT("Opacity"), 0.f);
+                VortexWaveMeshes.Add(Comp);
+                VortexWaveMaterials.Add(MID);
+            }
+        }
+    }
+
+    // 1. Single downward ground trace so ground rings, sculpted crest, dust & debris hug the real terrain!
+    FVector FloorPos(Origin.X, Origin.Y, Origin.Z - 90.f);
+    FVector FloorNorm = FVector::UpVector;
+    {
+        FHitResult GroundHit;
+        FCollisionQueryParams GroundQ(SCENE_QUERY_STAT(ShieldVortexGround), false);
+        const FVector TraceStart = Origin + FVector(0.f, 0.f, 24.f);
+        const FVector TraceEnd = Origin - FVector(0.f, 0.f, 280.f);
+        FCollisionObjectQueryParams StaticObj;
+        StaticObj.AddObjectTypesToQuery(ECC_WorldStatic);
+        if (World->LineTraceSingleByObjectType(GroundHit, TraceStart, TraceEnd, StaticObj, GroundQ)
+            && GroundHit.bBlockingHit && GroundHit.ImpactNormal.Z > 0.45f)
+        {
+            FloorPos = GroundHit.ImpactPoint;
+            FloorNorm = GroundHit.ImpactNormal.GetSafeNormal();
+        }
+        else if (World->LineTraceSingleByChannel(GroundHit, TraceStart, TraceEnd, ECC_Visibility, GroundQ)
+            && GroundHit.bBlockingHit && GroundHit.ImpactNormal.Z > 0.45f
+            && (!GroundHit.GetActor() || !GroundHit.GetActor()->IsA<APawn>()))
+        {
+            FloorPos = GroundHit.ImpactPoint;
+            FloorNorm = GroundHit.ImpactNormal.GetSafeNormal();
+        }
+    }
+
+    // 2. Triple HDR 360-deg glowing shockwave rings + optical pressure ring + 28/42 explosive radial spark streaks!
+    if (auto* LegacyFX = World->GetSubsystem<UFPSImpactFXSubsystem>())
+    {
+        LegacyFX->SpawnShieldVortexBurst(Origin, FloorPos, FloorNorm, SafeR, bBankEmpowered, ViewCamera);
+    }
+
+    // 3. Sculpted 3D expanding ground shockwave crest (SM_LeapGroundWave) sweeping the full blast radius.
+    if (VortexWaveMeshes.Num() == VortexWaveCapacity)
+    {
+        const int32 WSlot = VortexWaveCursor;
+        VortexWaveCursor = (VortexWaveCursor + 1) % VortexWaveCapacity;
+        FVortexWaveSlot& Wave = VortexWaves[WSlot];
+        Wave.bActive = true;
+        Wave.Age = 0.f;
+        Wave.Duration = bBankEmpowered ? 0.44f : 0.38f;
+        Wave.MaxRadiusCM = SafeR * 1.08f;
+        Wave.ZScale = bBankEmpowered ? 1.85f : 1.48f;
+        Wave.Origin = FloorPos + FloorNorm * 4.5f;
+        Wave.Rotation = FQuat::FindBetweenNormals(FVector::UpVector, FloorNorm);
+        if (UStaticMeshComponent* Comp = VortexWaveMeshes[WSlot])
+        {
+            Comp->SetWorldLocationAndRotation(Wave.Origin, Wave.Rotation);
+            Comp->SetWorldScale3D(FVector(0.75f, 0.75f, Wave.ZScale));
+            Comp->SetVisibility(true);
+        }
+        if (VortexWaveMaterials.IsValidIndex(WSlot) && VortexWaveMaterials[WSlot])
+        {
+            VortexWaveMaterials[WSlot]->SetScalarParameterValue(TEXT("Opacity"), 1.f);
+        }
+    }
+
+    // 4. Dual 3D concussive air-refraction domes:
+    //    (a) Full-radius ground-anchored upward shock hemisphere (0.92 * R)
+    //    (b) Fast chest-height blast-front shell aimed toward the viewer for immediate mid-air punch!
+    auto SpawnVortexDome = [&](const FVector& Pos, const FVector& Axis, float MaxR, float Travel, float Dur, float Refr, float Edge)
+    {
+        const int32 Slot = DomeCursor;
+        DomeCursor = (DomeCursor + 1) % DomeCapacity;
+        FDomeSlot& Dome = Domes[Slot];
+        Dome.bActive = true;
+        Dome.Age = 0.f;
+        Dome.Duration = Dur;
+        Dome.MaxRadiusCM = MaxR;
+        Dome.TravelCM = Travel;
+        Dome.Refraction = Refr;
+        Dome.Edge = Edge;
+        Dome.Seed = Random.FRand();
+        Dome.Origin = Pos;
+        Dome.Axis = Axis.GetSafeNormal(SMALL_NUMBER, FVector::UpVector);
+        if (UStaticMeshComponent* Comp = DomeMeshes[Slot])
+        {
+            Comp->SetWorldLocationAndRotation(Dome.Origin, Dome.Axis.Rotation());
+            Comp->SetWorldScale3D(FVector(0.45f));
+            Comp->SetVisibility(true);
+        }
+        if (UMaterialInstanceDynamic* MID = DomeMaterials[Slot])
+        {
+            MID->SetScalarParameterValue(TEXT("ModeDome"), 1.f);
+            MID->SetScalarParameterValue(TEXT("ModeWake"), 0.f);
+            MID->SetScalarParameterValue(TEXT("SweepHead"), 2.f);
+            MID->SetScalarParameterValue(TEXT("Seed"), Dome.Seed);
+            MID->SetScalarParameterValue(TEXT("AgeNorm"), 0.f);
+            MID->SetScalarParameterValue(TEXT("Fade"), 1.f);
+            MID->SetScalarParameterValue(TEXT("RefractionStrength"), Dome.Refraction);
+            MID->SetScalarParameterValue(TEXT("EdgeStrength"), Dome.Edge);
+        }
+    };
+    SpawnVortexDome(FloorPos + FloorNorm * 18.f, FloorNorm, SafeR * 0.92f, bBankEmpowered ? 56.f : 42.f,
+        bBankEmpowered ? 0.40f : 0.34f, bBankEmpowered ? 0.118f : 0.098f, bBankEmpowered ? 1.15f : 0.95f);
+    const FVector ToEye = !CamLoc.IsZero() ? (CamLoc - Origin).GetSafeNormal(SMALL_NUMBER, FVector::UpVector) : FVector::UpVector;
+    SpawnVortexDome(Origin, ToEye, SafeR * 0.64f, 36.f,
+        bBankEmpowered ? 0.28f : 0.23f, bBankEmpowered ? 0.105f : 0.088f, bBankEmpowered ? 1.18f : 1.02f);
+
+    // 5. Pooled zero-shadow high-energy impact flash light (0.24 s crisp exponential decay).
+    if (VortexFlashLight)
+    {
+        VortexFlash.bActive = true;
+        VortexFlash.Age = 0.f;
+        VortexFlash.Duration = bBankEmpowered ? 0.28f : 0.24f;
+        VortexFlash.PeakIntensity = bBankEmpowered ? 38000.f : 24000.f;
+        VortexFlashLight->SetWorldLocation(Origin + FVector(0.f, 0.f, 22.f));
+        VortexFlashLight->SetLightColor(bBankEmpowered ? FLinearColor(1.f, 0.66f, 0.24f) : FLinearColor(1.f, 0.86f, 0.52f));
+        VortexFlashLight->SetAttenuationRadius(SafeR * 1.65f);
+        VortexFlashLight->SetIntensity(VortexFlash.PeakIntensity);
+        VortexFlashLight->SetVisibility(true);
+    }
+
+    // 6. High-velocity 360-deg ground shock dust ring (14/18 puffs) + flying debris chunks (10/14).
+    const float FloorZ = static_cast<float>(FloorPos.Z);
+    const int32 PuffCount = bBankEmpowered ? 18 : 14;
+    for (int32 I = 0; I < PuffCount; ++I)
+    {
+        const float Angle = (2.f * PI * float(I)) / float(PuffCount) + Random.FRandRange(-0.14f, 0.14f);
+        const FVector Dir(FMath::Cos(Angle), FMath::Sin(Angle), 0.f);
+        const FVector Pos(FloorPos.X + Dir.X * 58.f, FloorPos.Y + Dir.Y * 58.f, FloorZ + Random.FRandRange(12.f, 26.f));
+        const float OutSpeed = SafeR * Random.FRandRange(1.12f, 1.55f);
+        SpawnDustPuff(
+            Pos,
+            Dir * OutSpeed + FVector(0.f, 0.f, Random.FRandRange(34.f, 76.f)),
+            Random.FRandRange(0.f, 0.028f),
+            Random.FRandRange(0.56f, 0.82f),
+            Random.FRandRange(44.f, 62.f),
+            Random.FRandRange(112.f, bBankEmpowered ? 168.f : 142.f),
+            0.54f,
+            bBankEmpowered ? 0.56f : 0.48f);
+    }
+    const int32 ChipCount = bBankEmpowered ? 14 : 10;
+    for (int32 I = 0; I < ChipCount; ++I)
+    {
+        const float Angle = (2.f * PI * float(I)) / float(ChipCount) + Random.FRandRange(-0.18f, 0.18f);
+        const FVector Dir(FMath::Cos(Angle), FMath::Sin(Angle), 0.f);
+        const FVector Pos(FloorPos.X + Dir.X * 42.f, FloorPos.Y + Dir.Y * 42.f, FloorZ + 14.f);
+        const FVector Vel = Dir * Random.FRandRange(220.f, bBankEmpowered ? 440.f : 350.f)
+            + FVector(0.f, 0.f, Random.FRandRange(220.f, bBankEmpowered ? 380.f : 310.f));
+        SpawnDebrisChunk(Pos, Vel, FloorZ + 2.f, Random.FRandRange(1.7f, bBankEmpowered ? 3.1f : 2.6f), Random.FRandRange(0.55f, 0.80f));
+    }
+
+    RefreshActiveCount();
+}
+
 void UShieldImpactFXSubsystem::RefreshActiveCount()
 {
     int32 Count = 0;
     for (const auto& A : FanArcs) if (A.bActive) ++Count;
     for (const auto& D : Domes) if (D.bActive) ++Count;
     for (const auto& W : ChargeWakes) if (W.bActive) ++Count;
+    for (const auto& V : VortexWaves) if (V.bActive) ++Count;
+    if (VortexFlash.bActive) ++Count;
     for (const auto& P : DustParticles) if (P.bActive) ++Count;
     for (const auto& C : DebrisParticles) if (C.bActive) ++Count;
     ActiveCount = Count;
@@ -1074,28 +1317,33 @@ void UShieldImpactFXSubsystem::Tick(float DeltaTime)
                 const float Desired = FMath::Max(Wake.TargetSpeedAlpha, RealSpeedRatio);
                 Wake.SpeedAlpha = FMath::FInterpTo(Wake.SpeedAlpha, Desired, SafeDelta, 16.f);
 
-                // Emit grounded alternating boot-kick dust strictly behind REAL footsteps along the actual charge path!
-                Wake.DistanceSinceDust += StepMoved;
-                if (Wake.DistanceSinceDust >= 108.f)
+                // Emit grounded alternating boot-kick dust strictly behind REAL footsteps when grounded (skip while airborne over drops!).
+                const auto* WakeChar = Cast<ACharacter>(Wake.Charger.Get());
+                const bool bWakeGrounded = !WakeChar || !WakeChar->GetCharacterMovement() || WakeChar->GetCharacterMovement()->IsMovingOnGround();
+                if (bWakeGrounded)
                 {
-                    Wake.DistanceSinceDust = FMath::Fmod(Wake.DistanceSinceDust, 108.f);
-                    Wake.StepSign = -Wake.StepSign;
-                    const FVector Right2D = FVector::CrossProduct(FVector::UpVector, Wake.Forward).GetSafeNormal();
-                    const float FloorZ = static_cast<float>(CurLoc.Z) - Wake.FloorOffsetZ;
-                    const float Spd = Wake.SpeedAlpha;
-                    const FVector BootPos(
-                        CurLoc.X - Wake.Forward.X * 18.f + Right2D.X * (float(Wake.StepSign) * 19.f),
-                        CurLoc.Y - Wake.Forward.Y * 18.f + Right2D.Y * (float(Wake.StepSign) * 19.f),
-                        FloorZ + Random.FRandRange(9.f, 15.f));
-                    const FVector BootVel = (-Wake.Forward * FMath::Lerp(115.f, 280.f, Spd))
-                        + Right2D * (float(Wake.StepSign) * Random.FRandRange(42.f, 82.f))
-                        + FVector(0.f, 0.f, Random.FRandRange(16.f, 36.f));
-                    SpawnDustPuff(BootPos, BootVel, 0.f,
-                        Random.FRandRange(0.34f, 0.50f),
-                        FMath::Lerp(20.f, 30.f, Spd),
-                        FMath::Lerp(48.f, 82.f, Spd),
-                        0.56f,
-                        FMath::Lerp(0.24f, 0.36f, Spd));
+                    Wake.DistanceSinceDust += StepMoved;
+                    if (Wake.DistanceSinceDust >= 108.f)
+                    {
+                        Wake.DistanceSinceDust = FMath::Fmod(Wake.DistanceSinceDust, 108.f);
+                        Wake.StepSign = -Wake.StepSign;
+                        const FVector Right2D = FVector::CrossProduct(FVector::UpVector, Wake.Forward).GetSafeNormal();
+                        const float FloorZ = static_cast<float>(CurLoc.Z) - Wake.FloorOffsetZ;
+                        const float Spd = Wake.SpeedAlpha;
+                        const FVector BootPos(
+                            CurLoc.X - Wake.Forward.X * 18.f + Right2D.X * (float(Wake.StepSign) * 19.f),
+                            CurLoc.Y - Wake.Forward.Y * 18.f + Right2D.Y * (float(Wake.StepSign) * 19.f),
+                            FloorZ + Random.FRandRange(9.f, 15.f));
+                        const FVector BootVel = (-Wake.Forward * FMath::Lerp(115.f, 280.f, Spd))
+                            + Right2D * (float(Wake.StepSign) * Random.FRandRange(42.f, 82.f))
+                            + FVector(0.f, 0.f, Random.FRandRange(16.f, 36.f));
+                        SpawnDustPuff(BootPos, BootVel, 0.f,
+                            Random.FRandRange(0.34f, 0.50f),
+                            FMath::Lerp(20.f, 30.f, Spd),
+                            FMath::Lerp(48.f, 82.f, Spd),
+                            0.56f,
+                            FMath::Lerp(0.24f, 0.36f, Spd));
+                    }
                 }
             }
             Wake.LastLoc = CurLoc;
@@ -1135,6 +1383,53 @@ void UShieldImpactFXSubsystem::Tick(float DeltaTime)
             ChargeWakeMaterials[I]->SetScalarParameterValue(TEXT("Fade"), Fade);
             ChargeWakeMaterials[I]->SetScalarParameterValue(TEXT("RefractionStrength"), Refr);
             ChargeWakeMaterials[I]->SetScalarParameterValue(TEXT("EdgeStrength"), Edge);
+        }
+    }
+
+    // 2c. Update sculpted 3D Judgment Vortex ground shockwave crests & pooled zero-shadow flash light.
+    for (int32 I = 0; I < VortexWaveCapacity; ++I)
+    {
+        FVortexWaveSlot& Wave = VortexWaves[I];
+        if (!Wave.bActive) continue;
+        Wave.Age += SafeDelta;
+        if (Wave.Age >= Wave.Duration)
+        {
+            Wave.bActive = false;
+            if (VortexWaveMeshes.IsValidIndex(I) && VortexWaveMeshes[I]) VortexWaveMeshes[I]->SetVisibility(false);
+            continue;
+        }
+        const float U = FMath::Clamp(Wave.Age / Wave.Duration, 0.f, 1.f);
+        const float Expand = 1.f - FMath::Pow(1.f - U, 2.5f);
+        const float Radius = FMath::Lerp(38.f, Wave.MaxRadiusCM, Expand);
+        const float ScaleXY = Radius / 50.f;
+        const float ScaleZ = Wave.ZScale * FMath::Lerp(1.15f, 0.55f, U);
+        if (VortexWaveMeshes.IsValidIndex(I) && VortexWaveMeshes[I])
+        {
+            VortexWaveMeshes[I]->SetWorldScale3D(FVector(ScaleXY, ScaleXY, ScaleZ));
+        }
+        if (VortexWaveMaterials.IsValidIndex(I) && VortexWaveMaterials[I])
+        {
+            VortexWaveMaterials[I]->SetScalarParameterValue(TEXT("Opacity"), FMath::Pow(1.f - U, 1.15f));
+        }
+    }
+    if (VortexFlash.bActive)
+    {
+        VortexFlash.Age += SafeDelta;
+        if (VortexFlash.Age >= VortexFlash.Duration || !VortexFlashLight)
+        {
+            VortexFlash.bActive = false;
+            if (VortexFlashLight)
+            {
+                VortexFlashLight->SetIntensity(0.f);
+                VortexFlashLight->SetVisibility(false);
+            }
+        }
+        else
+        {
+            const float TailFade = FMath::Clamp((VortexFlash.Duration - VortexFlash.Age) / 0.06f, 0.f, 1.f);
+            const float Intensity = VortexFlash.PeakIntensity * FMath::Exp(-VortexFlash.Age * 15.f) * TailFade;
+            VortexFlashLight->SetIntensity(Intensity);
+            VortexFlashLight->SetVisibility(Intensity > 120.f);
         }
     }
 
@@ -1236,6 +1531,8 @@ void UShieldImpactFXSubsystem::Deinitialize()
     for (const auto& Comp : FanArcMeshes) if (Comp) Comp->DestroyComponent();
     for (const auto& Comp : DomeMeshes) if (Comp) Comp->DestroyComponent();
     for (const auto& Comp : ChargeWakeMeshes) if (Comp) Comp->DestroyComponent();
+    for (const auto& Comp : VortexWaveMeshes) if (Comp) Comp->DestroyComponent();
+    if (VortexFlashLight) VortexFlashLight->DestroyComponent();
     if (DustISM) DustISM->DestroyComponent();
     if (DebrisISM) DebrisISM->DestroyComponent();
     FanArcMeshes.Reset();
@@ -1244,6 +1541,10 @@ void UShieldImpactFXSubsystem::Deinitialize()
     DomeMaterials.Reset();
     ChargeWakeMeshes.Reset();
     ChargeWakeMaterials.Reset();
+    VortexWaveMeshes.Reset();
+    VortexWaveMaterials.Reset();
+    VortexFlashLight = nullptr;
+    VortexFlash.bActive = false;
     DustISM = nullptr;
     DebrisISM = nullptr;
     DustTransforms.Reset();

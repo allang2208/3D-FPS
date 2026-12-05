@@ -71,7 +71,16 @@ void UPlayerGuardBreakComponent::Release()
         }
     }
     LockedController.Reset();
-    if(ResumeGuard)if(auto* Guard=UMeleeGuardComponent::Find(Pawn))Guard->BeginGuard();
+    if(ResumeGuard&&Pawn)
+    {
+        if(auto* Guard=UMeleeGuardComponent::Find(Pawn))
+        {
+            if(Guard->IsPistolShieldGuard())
+                Pawn->ResumeAimAfterGuardBreak();
+            else
+                Guard->BeginGuard();
+        }
+    }
 }
 void UPlayerGuardBreakComponent::EndPlay(const EEndPlayReason::Type Reason)
 {

@@ -19,6 +19,13 @@ struct FFPSBodyGunAimNode : FAnimNode_Base
     FTransform SupportFromRight=FTransform::Identity;
     bool bFitSupport=false;
     float SupportWeight=0.f;
+    // Post-GunAim 3P Pistol+Shield braced ADS rim contact solver (operates after right pistol aim is final).
+    bool bPistolShieldBrace=false;
+    float PistolShieldBraceTarget=0.f;
+    float PistolShieldBraceWeight=0.f;
+    FTransform ShieldMountInHandL=FTransform::Identity;
+    FVector PoseScale=FVector::OneVector;
+    FBoneReference ChestBone=FBoneReference(TEXT("spine_03"));
 
     void Reset();
     virtual void Initialize_AnyThread(const FAnimationInitializeContext& Context) override;

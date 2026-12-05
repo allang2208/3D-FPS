@@ -1,0 +1,31 @@
+{
+  "task": "MagicShieldVfxCloseout20261205",
+  "timestamp": "2026-12-05T16:15:43",
+  "sha256_mismatches": 0,
+  "missing_skipped": [],
+  "totals": {
+    "total_files": 556,
+    "total_bytes": 137897343,
+    "total_mb": 131.51,
+    "d_drive_files": 467,
+    "d_drive_mb": 84.03,
+    "f_drive_files": 89,
+    "f_drive_mb": 47.48
+  },
+  "preserved_boundaries": [
+    "F:\\FPSGAMEData\\Content\\Skills\\{SanctuaryDomain,AbsoluteZeroV2_20261126,BlizzardSpec20261128,ThunderJudgmentV2,ThunderLanceRay20261005,FireTornado20261128} (all live UE5 .uasset packages)",
+    "F:\\FPSGAMEData\\Content\\Weapons\\Shields\\WoodenBuckler20261128 (all live shield meshes, materials, 120fps animations)",
+    "F:\\FPSGAMEData\\Content\\ColdSteelData\\{skills.json,skill-tree.json,status_effects.json,staffs.json,items.json,Skills/sanctuary_domain_cold_steel.png,Skills/shield_throw_cold_steel.png,Skills/Specs/*.png}",
+    "F:\\FPSGAMEData\\ArtProduction\\SanctuaryDomain20261205\\{vfx_assets_receipt.json,Sources\\*,MagicRebalanceAudit\\*,MagicCopyStandardize\\*,Closeout20261205\\cleanup-manifest.json}",
+    "F:\\FPSGAMEData\\ArtProduction\\MagicCircleRotationFix20261205\\{receipt.json,Before\\*}",
+    "F:\\FPSGAMEData\\ArtProduction\\ThunderJudgmentV2_20261129\\R11_GroundDecal\\{ground_decal_r11_receipt.json,Before\\*}",
+    "F:\\FPSGAMEData\\ArtProduction\\WoodenBucklerAnim20261204_PistolBrace\\{delivery_receipt.json,Before\\*}",
+    "F:\\FPSGAMEData\\ArtProduction\\FireTornado20261128\\R3\\{corridor-plane-receipt.json,Before\\*}",
+    "D:\\FPS3D\\FPSGAME\\SourceAssets\\{SanctuaryDomainVFX_20261205,Weapons\\Shields\\WoodenBuckler,AbsoluteZeroV2_20261126,BlizzardSpec20261128,ThunderLanceRay20261005}",
+    "D:\\FPS3D\\FPSGAME\\Tools\\{Skills\\*,DshDelegate\\*} (all reusable authoring, QA, DSH extract/validate/apply scripts)",
+    "D:\\FPS3D\\FPSGAME\\trash\\magic_copy_standardize_r1_20261205 (earlier scratch archive inside trash)"
+  ],
+  "full_manifest_path": "F:\\FPSGAMEData\\ArtProduction\\SanctuaryDomain20261205\\Closeout20261205\\cleanup-manifest.json",
+  "d_trash_dir": "D:\\FPS3D\\FPSGAME\\trash\\MagicShieldVfxCloseout20261205",
+  "f_trash_dir": "F:\\FPSGAMEData\\trash\\MagicShieldVfxCloseout20261205"
+}

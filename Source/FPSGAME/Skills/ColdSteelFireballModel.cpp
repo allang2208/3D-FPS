@@ -111,8 +111,7 @@ FFireballCast UColdSteelStatusModel::FireballStats(int32 AtLevel,bool bApplySpec
     C.Gravity=F.Gravity*FPSMagicPreview::GravityScale();
     const float Growth=float(L-1)/FMath::Max(1,FireballSkill.MaxLevel-1);
     const float BaseCooldown=FMath::Lerp(F.Cooldown,F.MinimumCooldown,Growth);
-    C.Cooldown=FMath::Max(F.MinimumCooldown,BaseCooldown*float(1-SetEffect(TEXT("cooldown"))));
-    C.Cooldown*=Rune.SkillCooldown*Rune.MagicCooldown;
+    double StaffCooldownReduction=0.;
     if(const auto* I=Equipped();I&&ColdSteelInventory::Text(*I,TEXT("weaponType"))==TEXT("staff"))
         if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
         {
@@ -122,12 +121,15 @@ FFireballCast UColdSteelStatusModel::FireballStats(int32 AtLevel,bool bApplySpec
             const int32 Chain=Status?Status->ChainSpellStacks():0;
             C.Damage=FMath::FloorToFloat(C.Damage*(1+Craft(TEXT("magicDamagePercent"))+Craft(TEXT("fireDamagePercent")))*(1+Chain*Craft(TEXT("chainSpellDamagePercent"))));
             C.Radius*=1+Craft(TEXT("fireballExplosionRadiusPercent"));C.Range*=1+Craft(TEXT("magicRangePercent"));
-            C.Cooldown=BaseCooldown*FMath::Max(.2,(1-Craft(TEXT("magicCooldownPercent")))*(1-SetEffect(TEXT("cooldown"))))*Rune.SkillCooldown*Rune.MagicCooldown;
+            StaffCooldownReduction=Craft(TEXT("magicCooldownPercent"));
             C.CastSpeed=FMath::Max(.1f,float(1+Craft(TEXT("castSpeedPercent"))));C.bGrantChain=Craft(TEXT("chainSpellDamagePercent"))!=0;
             C.CastHasteStacks=Craft(TEXT("castHasteStacks"));C.CastHasteDuration=E->CraftEffect(*I,TEXT("castHasteDuration"),5000)/1000;
             C.BurnMagicAttack=Derived(TEXT("matk"));C.BurnMultiplier=Craft(TEXT("fireBurnDamageMul"));
             C.BurnSeconds=E->CraftEffect(*I,TEXT("fireBurnDuration"),3000)/1000;C.BurnTick=E->CraftEffect(*I,TEXT("fireBurnTickMs"),500)/1000;
         }
+    C.Cooldown=BaseCooldown;
+    ColdSteelSpellCrafting::ApplyCooldownMultipliers(C.Cooldown,StaffCooldownReduction,SetEffect(TEXT("cooldown")),
+        Rune.SkillCooldown*Rune.MagicCooldown);
     // Specializations (skill-tree.json, 2026-11-28). Elemental arrows ask for bApplySpecs=false and
     // apply their 50% inherited share (spread + ignite only) themselves. NPC sheets have no specs, so these read 0.
     if(bApplySpecs)
@@ -202,6 +204,7 @@ bool UColdSteelStatusModel::RefundUnreleasedCast(float PaidMana,FName Skill)
     auto Clear=[&](float& Remaining,float& Duration){Remaining=0.f;Duration=0.f;};
     if(ElectricMagic::IsSkill(Skill)){P.ElectricReservedMana.Remove(Skill);P.ElectricCooldowns.Add(Skill,0);P.ElectricCooldownDurations.Add(Skill,0);}
     if(Skill==TEXT("holyLight"))Clear(P.HolyLightCooldown,P.HolyLightCooldownDuration);
+    else if(Skill==TEXT("sanctuaryDomain"))Clear(P.SanctuaryDomainCooldown,P.SanctuaryDomainCooldownDuration);
     else if(Skill==TEXT("lightning"))Clear(P.LightningCooldown,P.LightningCooldownDuration);
     else if(Skill==TEXT("meteor"))Clear(P.MeteorCooldown,P.MeteorCooldownDuration);
     else if(Skill==TEXT("flameArmor"))Clear(P.FlameArmorCooldown,P.FlameArmorCooldownDuration);

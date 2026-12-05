@@ -140,7 +140,7 @@ private:
     float ArmorTime=0,AuraTimer=0;
     int32 ArmorAuraTickCount=0,ArmorKillRefluxCount=0;
     float ArmorExtendedSeconds=0.f;
-    TMap<TWeakObjectPtr<AActor>,double> ArmorWeaponBurnAt,ArmorSunderAt,ArmorRetaliateAt,ArmorDetonateAt;
+    TMap<TWeakObjectPtr<AActor>,double> ArmorWeaponHitAt,ArmorWeaponBurnAt,ArmorSunderAt,ArmorRetaliateAt,ArmorDetonateAt;
     TSet<TWeakObjectPtr<AActor>> ArmorKillRefluxVictims;
     double MessageUntil=0;
     double ImpactTime=-1;

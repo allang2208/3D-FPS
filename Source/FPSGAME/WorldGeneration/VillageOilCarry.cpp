@@ -92,7 +92,7 @@ bool UVillageOilCarry::HandsInUse(bool bAllowInspect) const
     const auto* PC=P?Cast<AFPSGAMEPlayerController>(P->GetController()):nullptr;
     if(!PC || PC->IsInBuildMode() || (PC->GetSiegeControl() && PC->GetSiegeControl()->Active()))return true;
     if(const auto* Health=P->FindComponentByClass<UFPSCombatHealthComponent>();Health && Health->IsDead())return true;
-    if(UPlayerKnockdownComponent::IsKnockedDown(P) || P->IsTraversing())return true;
+    if(UPlayerKnockdownComponent::IsKnockedDown(P) || P->IsTraversing() || P->IsShieldThrowBlockingLeftHand())return true;
     if(UHorseRiderComponent::IsSeated(P) || UFPSFurnitureRestComponent::IsResting(P) ||
        UFPSForgeWorkComponent::IsWorking(P) || UBoundCongregateCaptureComponent::IsCaptured(P))return true;
     if(const auto* Ride=P->FindComponentByClass<UHorseRiderComponent>();Ride && Ride->Transferring())return true;

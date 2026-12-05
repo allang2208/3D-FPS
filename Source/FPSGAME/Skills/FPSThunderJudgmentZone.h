@@ -12,6 +12,7 @@ class UColdSteelStatusModel;
 class UStaticMeshComponent;
 class UInstancedStaticMeshComponent;
 class UDynamicMeshComponent;
+class UDecalComponent;
 class UMaterialInstanceDynamic;
 class UNiagaraComponent;
 class UPointLightComponent;
@@ -117,9 +118,9 @@ private:
     UPROPERTY(Transient) TArray<TObjectPtr<UObject>> Assets;
 
     // Stage 1-3 Six-Pillar Thunder Prison Visual Components
-    UPROPERTY(Transient) TObjectPtr<UDynamicMeshComponent> GroundSigilMesh;
+    UPROPERTY(Transient) TObjectPtr<UDecalComponent> GroundSigilDecal;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> GroundSigilMID;
-    UPROPERTY(Transient) TObjectPtr<UDynamicMeshComponent> ScorchCraterMesh;
+    UPROPERTY(Transient) TObjectPtr<UDecalComponent> ScorchCraterDecal;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> ScorchCraterMID;
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> SkyVortexDisc;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> SkyVortexMID;
@@ -152,7 +153,9 @@ private:
     double Clock() const;
     void LoadAssetsSync();
     void ProbeCeilingHeight();
+    bool TraceGroundSurfaceAt(double X,double Y,double RefZ,double UpSpan,double DownSpan,FVector& OutPoint,FVector& OutNormal) const;
     void ComputePylonAnchors();
+    void SpawnGroundCrawlingArc(const FVector& StartPt,const FVector& EndXY,float Duration,float Fade,float Width,float Brightness,bool bContactLight);
     FVector PylonCrystalHeartPos(int32 Index) const;
     FVector PylonCollarPos(int32 Index,float HeightFrac) const;
     FVector SingularityPosition(bool bEternalMode) const;

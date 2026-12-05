@@ -374,8 +374,9 @@ float sp = max(0.2, SpinSpeed);
 float fl = max(0.0, FlashPulse);
 float vg = saturate(VerdictEyeGlow);
 
-float a1 = T * 0.22 * sp;
-float a2 = -T * 0.13 * sp;
+// Strictly constant supercell storm vortex rotation (NEVER multiply Time by stepped SpinSpeed -> zero stage-switch angle snap!)
+float a1 =  T * 0.16;
+float a2 = -T * 0.10;
 float c1 = cos(a1), s1 = sin(a1);
 float c2 = cos(a2), s2 = sin(a2);
 float2 uv1 = 0.5 + 0.5 * float2(p.x * c1 - p.y * s1, p.x * s1 + p.y * c1);

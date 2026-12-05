@@ -42,12 +42,12 @@ FVector UProductionToolComponent::LeapImpactForFloor(const FVector& Floor,const 
 {
     const FVector Point=Floor+Direction.GetSafeNormal2D()*WarhammerHeavy::LandingForward;
     FCollisionQueryParams Query(SCENE_QUERY_STAT(LeapPreviewImpact),false,Character.Get());
-    for(int32 Pass=0;Pass<12;++Pass)
+    for(int32 Pass=0;Pass<24;++Pass)
     {
         FHitResult Hit;
         if(!GetWorld()->LineTraceSingleByChannel(Hit,Point+FVector(0,0,80),Point-FVector(0,0,100),ECC_Visibility,Query))break;
         auto* Actor=Hit.GetActor();
-        if(Actor&&(Actor->IsA<APawn>()||Actor->FindComponentByClass<UMonsterCombatComponent>()))
+        if(Actor&&((Actor->IsA<APawn>()&&!Actor->ActorHasTag(TEXT("VillageDefense")))||Actor->FindComponentByClass<UMonsterCombatComponent>()))
         {Query.AddIgnoredActor(Actor);continue;}
         const auto* Pawn=Character.Get();
         if(!Pawn||!Pawn->GetCharacterMovement()->IsWalkable(Hit))break;
@@ -106,12 +106,12 @@ bool UProductionToolComponent::ValidateLeapLanding(const FVector& Requested,FVec
         FVector::DistSquared2D(Start,Requested)<FMath::Square(78.f))return false;
     FCollisionQueryParams Query(SCENE_QUERY_STAT(LeapCommittedGround),false,Pawn);
     const FVector Feet=Requested-FVector(0,0,Half+LeapStrike::FloorClearance);
-    for(int32 Pass=0;Pass<12;++Pass)
+    for(int32 Pass=0;Pass<24;++Pass)
     {
         FHitResult Hit;
         if(!GetWorld()->LineTraceSingleByChannel(Hit,Feet+FVector(0,0,6),Feet-FVector(0,0,Radius+6.f),ECC_Visibility,Query))return false;
         auto* Actor=Hit.GetActor();
-        if(Actor&&(Actor->IsA<APawn>()||Actor->FindComponentByClass<UMonsterCombatComponent>()))
+        if(Actor&&((Actor->IsA<APawn>()&&!Actor->ActorHasTag(TEXT("VillageDefense")))||Actor->FindComponentByClass<UMonsterCombatComponent>()))
         {Query.AddIgnoredActor(Actor);continue;}
         if(!Pawn->GetCharacterMovement()->IsWalkable(Hit))return false;
         Floor=Hit.ImpactPoint;Normal=Hit.ImpactNormal;

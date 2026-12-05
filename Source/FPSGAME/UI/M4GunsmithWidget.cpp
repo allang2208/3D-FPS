@@ -115,7 +115,7 @@ void UM4GunsmithWidget::NativeDestruct()
 }
 FReply UM4GunsmithWidget::NativeOnKeyDown(const FGeometry& G,const FKeyEvent& E)
 {
-    if(E.GetKey()==EKeys::Escape||E.GetKey()==EKeys::Tab||E.GetKey()==EKeys::J)
+    if(E.GetKey()==EKeys::Escape||E.GetKey()==EKeys::J)
     {if(auto* PC=Cast<AFPSGAMEPlayerController>(GetOwningPlayer()))PC->CloseGunsmith();return FReply::Handled();}
     return Super::NativeOnKeyDown(G,E);
 }

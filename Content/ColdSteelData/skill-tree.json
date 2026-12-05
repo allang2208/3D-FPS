@@ -30,7 +30,8 @@
       "id": "melee",
       "name": "近战",
       "branches": [
-        "melee"
+        "melee",
+        "shield"
       ]
     },
     {
@@ -70,14 +71,14 @@
       "name": "近战",
       "lanes": 4
     },
+    "shield": {
+      "name": "盾牌",
+      "lanes": 1
+    },
     "general": {
       "name": "通用",
       "lanes": 1,
       "note": "根基 · 默认习得"
-    },
-    "shield": {
-      "name": "盾牌",
-      "lanes": 1
     }
   },
   "skills": {
@@ -231,6 +232,19 @@
       "active": true,
       "requires": []
     },
+    "stormDomain": {
+      "branch": "storm",
+      "lane": 0,
+      "column": 1,
+      "kind": "magic",
+      "active": true,
+      "requires": [
+        {
+          "skill": "lightningStrike",
+          "level": 4
+        }
+      ]
+    },
     "thunderLance": {
       "branch": "storm",
       "lane": 0,
@@ -271,19 +285,6 @@
         }
       ]
     },
-    "stormDomain": {
-      "branch": "storm",
-      "lane": 0,
-      "column": 1,
-      "kind": "magic",
-      "active": true,
-      "requires": [
-        {
-          "skill": "lightningStrike",
-          "level": 4
-        }
-      ]
-    },
     "lightningHaste": {
       "branch": "storm",
       "lane": 1,
@@ -300,12 +301,25 @@
     "holyLight": {
       "branch": "holy",
       "lane": 0,
-      "column": 1,
+      "column": 0,
       "kind": "magic",
       "active": true,
       "requires": [
         {
           "characterLevel": 15
+        }
+      ]
+    },
+    "sanctuaryDomain": {
+      "branch": "holy",
+      "lane": 0,
+      "column": 1,
+      "kind": "magic",
+      "active": true,
+      "requires": [
+        {
+          "skill": "holyLight",
+          "level": 4
         }
       ]
     },
@@ -594,6 +608,27 @@
         }
       ]
     },
+    "shieldMastery": {
+      "branch": "shield",
+      "lane": 0,
+      "column": 0,
+      "kind": "mastery",
+      "active": false,
+      "requires": []
+    },
+    "shieldSlam": {
+      "branch": "shield",
+      "lane": 0,
+      "column": 1,
+      "kind": "martial",
+      "active": true,
+      "requires": [
+        {
+          "skill": "shieldMastery",
+          "level": 3
+        }
+      ]
+    },
     "criticalStrike": {
       "branch": "general",
       "lane": 0,
@@ -618,27 +653,6 @@
       "active": false,
       "requires": []
     },
-    "shieldMastery": {
-      "branch": "shield",
-      "lane": 0,
-      "column": 0,
-      "kind": "mastery",
-      "active": false,
-      "requires": []
-    },
-    "shieldSlam": {
-      "branch": "shield",
-      "lane": 0,
-      "column": 1,
-      "kind": "martial",
-      "active": true,
-      "requires": [
-        {
-          "skill": "shieldMastery",
-          "level": 3
-        }
-      ]
-    },
     "shieldCharge": {
       "branch": "shield",
       "lane": 0,
@@ -648,6 +662,19 @@
       "requires": [
         {
           "skill": "shieldSlam",
+          "level": 3
+        }
+      ]
+    },
+    "shieldThrow": {
+      "branch": "shield",
+      "lane": 0,
+      "column": 3,
+      "kind": "martial",
+      "active": true,
+      "requires": [
+        {
+          "skill": "shieldCharge",
           "level": 3
         }
       ]
@@ -691,7 +718,7 @@
           "glyph": "rings",
           "icon": "Skills/Specs/fireball_spread.png",
           "tone": "fire",
-          "text": "爆炸半径 +8%（满级 +32%）",
+          "text": "爆炸半径 +8% / +16% / +24% / +32%，影响判定与热浪扩散范围同步扩张。",
           "requires": [],
           "effect": {
             "stat": "radiusPercent",
@@ -709,7 +736,7 @@
           "glyph": "quake",
           "icon": "Skills/Specs/fireball_quake.png",
           "tone": "fire",
-          "text": "爆炸 0.6 s 后原地余震一次，造成 25% / 40% / 55% 爆炸伤害并附带冲击削韧",
+          "text": "爆炸 0.6 秒后原地余震一次，造成 25% / 40% / 55% 爆炸伤害并附带冲击削韧。",
           "requires": [
             {
               "skill": "spread",
@@ -734,7 +761,7 @@
           "glyph": "flame",
           "icon": "Skills/Specs/fireball_ignite.png",
           "tone": "fire",
-          "text": "命中施加 +1 层灼烧（3.5 s，伤害倍率 0.50× 魔攻，满级 2 层）",
+          "text": "命中施加 +1 层灼伤（3.5 秒，倍率 0.50× 魔攻），每级 +1 层，满级 2 层。",
           "requires": [],
           "effect": {
             "stat": "burnStacks",
@@ -754,7 +781,7 @@
           "glyph": "spreadfire",
           "icon": "Skills/Specs/fireball_wildfire.png",
           "tone": "fire",
-          "text": "灼烧中的敌人死亡时，向 4 m / 5.5 m 内敌人传染 1 / 2 层灼烧，并触发 25% / 45% 火球伤害的小型爆燃溅射",
+          "text": "灼烧中的敌人死亡时向 4.0 / 5.5 米内敌人传染 1 / 2 层灼烧，并触发 25% / 45% 火球伤害的小型爆燃溅射。",
           "requires": [
             {
               "skill": "ignite",
@@ -783,7 +810,7 @@
           "glyph": "core",
           "icon": "Skills/Specs/fireball_core.png",
           "tone": "fire",
-          "text": "凝聚悬浮满 3 s 后火球自动升格为「熔核过载」（球体更炽大并环绕熔核日珥），射出后爆炸伤害 +25%、爆炸半径再 +20%、不加蓝耗（短按仍可秒发）",
+          "text": "【核心】凝聚悬浮满 3.0 秒后火球自动升格为熔核过载，射出后爆炸伤害 +25%、爆炸半径 +20%，且不增加蓝耗。",
           "requires": [
             {
               "anyOf": [
@@ -816,7 +843,7 @@
           "glyph": "flat",
           "icon": "Skills/Specs/fireball_flat.png",
           "tone": "fire",
-          "text": "下坠开始时间 +0.20 s 且飞行速度 +12%（满级 0.60 s 直线飞行、弹速 +36%）",
+          "text": "下坠开始时间 +0.20 / +0.40 / +0.60 秒且飞行速度 +12% / +24% / +36%。",
           "requires": [],
           "effect": {
             "stat": "dropDelaySeconds",
@@ -835,7 +862,7 @@
           "glyph": "far",
           "icon": "Skills/Specs/fireball_far.png",
           "tone": "fire",
-          "text": "最大射程 +4 m（满级 +12 m）",
+          "text": "最大射程 +4 / +8 / +12 米，远程投掷时准星预瞄点同步外扩。",
           "requires": [
             {
               "skill": "flat",
@@ -887,7 +914,7 @@
           "glyph": "flame",
           "icon": "Skills/Specs/fire_tornado_cinder_stack.png",
           "tone": "fire",
-          "text": "火龙卷每跳命中施加 +1 层灼烧（基础 2.5 s，伤害倍率 0.30× 魔攻；满级每跳叠加 3 层）",
+          "text": "每跳命中施加 +1 / +2 / +3 层灼烧（基础 2.5 秒，倍率 0.30× 魔攻）。",
           "requires": [],
           "effect": {
             "stat": "burnStacks",
@@ -907,7 +934,7 @@
           "glyph": "ember",
           "icon": "Skills/Specs/fire_tornado_searing_heat.png",
           "tone": "fire",
-          "text": "火龙卷施加的灼烧持续 +0.75 s 且灼烧伤害倍率 +0.10× 魔攻（满级 4.0 s / 0.50× 魔攻）",
+          "text": "施加的灼烧持续 +0.75 / +1.50 秒且灼烧倍率 +0.10× / +0.20× 魔攻，满级 4.0 秒 / 0.50× 魔攻。",
           "requires": [
             {
               "skill": "cinderStack",
@@ -931,7 +958,7 @@
           "glyph": "drag",
           "icon": "Skills/Specs/fire_tornado_heat_drag.png",
           "tone": "fire",
-          "text": "火龙卷命中施加 1.2 s 减速，每级减速 +12%（满级 48% 强减速，精英与领主同样受影响）",
+          "text": "火龙卷命中施加 1.2 秒减速，每级 +12%，满级 48% 强减速，精英与领主同样受影响。",
           "requires": [],
           "effect": {
             "stat": "slowPercent",
@@ -950,7 +977,7 @@
           "glyph": "vortex",
           "icon": "Skills/Specs/fire_tornado_vortex_pull.png",
           "tone": "fire",
-          "text": "火龙卷每跳将范围内普通怪物以及破韧状态怪物向风眼中心牵引 +0.55 m（满级 1.65 m）",
+          "text": "每跳将范围内普通怪物以及破韧状态怪物向风眼中心牵引 +0.55 / +1.10 / +1.65 米。",
           "requires": [
             {
               "skill": "heatDrag",
@@ -973,7 +1000,7 @@
           "glyph": "core",
           "icon": "Skills/Specs/fire_tornado_inferno_core.png",
           "tone": "fire",
-          "text": "激活终点爆燃（未点终点爆燃亦按 140% 基础触发），并引爆爆区内敌人的全部灼烧层数，每层追加 +0.55× 魔攻即时火焰伤害（封顶计 12 层，不清除原灼烧）；同时龙卷风移速 −15%、聚引距离再 +20%",
+          "text": "【核心】激活终点爆燃（未点终点爆燃亦按 140% 触发）并引爆爆区内敌人全部灼烧层，每层追加 +0.55× 魔攻即时火焰伤害（封顶计 12 层，不清除原灼烧）；龙卷风移速 -15%、聚引距离再 +20%。",
           "requires": [
             {
               "anyOf": [
@@ -1008,7 +1035,7 @@
           "glyph": "burst",
           "icon": "Skills/Specs/fire_tornado_end_blast.png",
           "tone": "fire",
-          "text": "抵达终点或撞击实体墙／冰墙消散时原地引发火焰爆炸：半径为当前龙卷风半径的 1.25×，伤害为当前单跳伤害的 140% / 220% / 300%",
+          "text": "持续结束消散时（含遇实墙或冰墙原地燃烧至燃尽后）引发火焰爆炸：半径为当前龙卷风半径的 1.25×，伤害为单跳伤害的 140% / 220% / 300%。",
           "requires": [],
           "effect": {
             "stat": "endBlastDamagePercent",
@@ -1028,7 +1055,7 @@
           "glyph": "quake",
           "icon": "Skills/Specs/fire_tornado_blast_shock.png",
           "tone": "fire",
-          "text": "终点爆燃半径再 +20% / +40%（满级达龙卷风半径 1.75×），并附加 0.6 s / 1.2 s 眩晕与 180 / 320 韧性伤害",
+          "text": "终点爆燃半径 +20% / +40%、眩晕时长 +0.6 / +1.2 秒，并附加 180 / 320 点削韧。",
           "requires": [
             {
               "skill": "endBlast",
@@ -1083,7 +1110,7 @@
           "glyph": "burst",
           "icon": "Skills/Specs/meteor_cataclysm_blast.png",
           "tone": "fire",
-          "text": "撞击半径 +10%（满级 +30%），且撞击边缘伤害下限由 50% 提升至 60% / 70% / 80%",
+          "text": "爆炸半径 +10% / +20% / +30%，爆炸边缘伤害保底每级 +10%，满级边缘保底 80%。",
           "requires": [],
           "effect": {
             "stat": "impactRadiusPercent",
@@ -1102,7 +1129,7 @@
           "glyph": "quake",
           "icon": "Skills/Specs/meteor_armor_shatter.png",
           "tone": "fire",
-          "text": "撞击追加 180 / 320 / 460 点韧性伤害，并对被陨星击倒、眩晕或破韧的目标施加 4.0 s 火焰易伤 +12% / +20% / +28%",
+          "text": "落地附加 180 / 320 / 460 点削韧，并对命中目标施加 4.0 秒火焰易伤 +12% / +20% / +28%。",
           "requires": [
             {
               "skill": "cataclysmBlast",
@@ -1132,7 +1159,7 @@
           "glyph": "flame",
           "icon": "Skills/Specs/meteor_scorched_earth.png",
           "tone": "fire",
-          "text": "熔火地面持续 +1.5 s（满级 +4.5 s），每跳熔火伤害 +12%（满级 +36%）",
+          "text": "熔火持续 +1.5 / +3.0 / +4.5 秒，每拍熔火伤害 +12% / +24% / +36%。",
           "requires": [],
           "effect": {
             "stat": "auraDurationSeconds",
@@ -1151,7 +1178,7 @@
           "glyph": "ember",
           "icon": "Skills/Specs/meteor_magma_mire.png",
           "tone": "fire",
-          "text": "熔火地面内敌人减速 30% / 50%（1.2 s，精英与领主同样生效），且每跳施加 +1 / +2 层灼烧（3.5 s，0.40× 魔攻）",
+          "text": "熔火附加灼伤（3.5 秒，倍率 0.40× 魔攻），并使范围内敌人移动速度 -30% / -50%（1.2 秒）。",
           "requires": [
             {
               "skill": "scorchedEarth",
@@ -1179,7 +1206,7 @@
           "glyph": "core",
           "icon": "Skills/Specs/meteor_starfall_core.png",
           "tone": "fire",
-          "text": "主陨星落地后 0.35 / 0.70 / 1.05 s，在熔火区内自动锁敌（无敌则错位散布）依次追加 3 颗小型伴星陨石：单颗造成 35% 主撞击伤害、50% 撞击半径、0.8 s 眩晕与 150 韧性伤害，并续燃熔火地面共 +1.5 s",
+          "text": "【核心】落地后追加 3 枚流星碎片（间隔 0.35 秒，35% 撞击伤害、50% 半径、150 削韧、0.8 秒眩晕），熔火延长 1.5 秒。",
           "requires": [
             {
               "anyOf": [
@@ -1216,7 +1243,7 @@
           "glyph": "flat",
           "icon": "Skills/Specs/meteor_swift_orbit.png",
           "tone": "fire",
-          "text": "陨星坠落耗时 −0.08 s（满级 0.65 s → 0.41 s），最大施法距离 +3.5 m（满级 +10.5 m 至 30.0 m）",
+          "text": "坠落用时 -8% / -16% / -24%，最大施法距离 +3.5 / +7.0 / +10.5 米。",
           "requires": [],
           "effect": {
             "stat": "fallReductionSeconds",
@@ -1235,7 +1262,7 @@
           "glyph": "mana",
           "icon": "Skills/Specs/meteor_astral_reflux.png",
           "tone": "fire",
-          "text": "陨星主撞击每命中 1 名敌人缩短陨星冷却 1.0 s / 1.5 s 并返还 5 / 8 点魔法（单次封顶计 6 名，至多 −9.0 s / +48 MP）",
+          "text": "撞击每命中 1 名敌人缩短冷却 1.0 / 1.5 秒并返还 5 / 8 点魔法，单次封顶计 6 名，至多 +6.0 / +9.0 秒与 +30 / +48 点魔法。",
           "requires": [
             {
               "skill": "swiftOrbit",
@@ -1292,7 +1319,7 @@
           "glyph": "flame",
           "icon": "Skills/Specs/dragon_breath_thermal_ramp.png",
           "tone": "fire",
-          "text": "同一目标每次受龙息命中叠加 1 层炙烤升温，每层令本次龙息对其直伤 +4% / +7% / +10%（上限 6 层，断照 1.5 s 清零）；每跳同时附加 1 层灼烧（2.5 s，伤害倍率 0.25× / 0.32× / 0.40× 魔攻）",
+          "text": "同一目标每跳叠 1 层炙烤升温，每层本次直伤 +4% / +7% / +10%（上限 6 层，断照 1.5 秒清零）；每跳附 1 层灼烧（2.5 秒，0.25× / 0.32× / 0.40× 魔攻）。",
           "requires": [],
           "effect": {
             "stat": "thermalRampRank",
@@ -1320,7 +1347,7 @@
           "glyph": "melt",
           "icon": "Skills/Specs/dragon_breath_armor_melt.png",
           "tone": "fire",
-          "text": "目标在本次龙息中累计受炙烤 ≥3 跳后进入熔抗态：每跳刷新 4.0 s 魔抗蚀刻（削减魔法抗性 18% / 28% / 38%），且龙息对该目标暴击率额外 +6% / +12% / +18%",
+          "text": "累计受炙烤 ≥3 跳后进入熔抗态：每跳刷新 4.0 秒魔抗蚀刻 -18% / -28% / -38%，且龙息对该目标暴击率 +6% / +12% / +18%。",
           "requires": [
             {
               "skill": "thermalRamp",
@@ -1351,7 +1378,7 @@
           "glyph": "fan",
           "icon": "Skills/Specs/dragon_breath_wide_sweeping.png",
           "tone": "fire",
-          "text": "扇形角度 +10°（满级 90° → 120°），龙息半径 +8%（满级 +24%，判定与流体特效同步扩张）",
+          "text": "扇形角度 +10° / +20° / +30°（满级 90° 至 120°），龙息半径 +8% / +16% / +24%，判定与流体特效同步扩张。",
           "requires": [],
           "effect": {
             "stat": "arcDegrees",
@@ -1370,7 +1397,7 @@
           "glyph": "pressure",
           "icon": "Skills/Specs/dragon_breath_dragon_pressure.png",
           "tone": "fire",
-          "text": "每跳附加 50 / 90 点韧性伤害与 1.2 s 热浪减速（25% / 42%，精英与首领同样受影响），并将 8 m 内近身普通及破韧敌人沿吐息方向轻推 0.60 m / 1.00 m",
+          "text": "每跳附加 50 / 90 点削韧与 1.2 秒热浪减速 25% / 42%（精英与首领同样受影响），并将 8 米内普通与破韧敌人沿吐息方向轻推 0.60 / 1.00 米。",
           "requires": [
             {
               "skill": "wideSweeping",
@@ -1401,7 +1428,7 @@
           "glyph": "core",
           "icon": "Skills/Specs/dragon_breath_focused_core.png",
           "tone": "fire",
-          "text": "正中轴 ±18° 形成超高温炽核带：核心带内判定节拍加速至 0.35 s（频率 +43%）、龙息直伤 +25%、附带 20% 魔法穿透，且每次核心命中双倍叠加「炽热升温」（升温上限 +4 至 10 层）；外侧扇面伤害不受减益",
+          "text": "【核心】正中轴 ±18° 形成炽核带：判定加速至每 0.35 秒一拍、龙息直伤 +25%、附 20% 魔法穿透，炙烤升温双倍叠加且上限 +4 至 10 层，外侧扇面不受减益。",
           "requires": [
             {
               "anyOf": [
@@ -1437,7 +1464,7 @@
           "glyph": "breath",
           "icon": "Skills/Specs/dragon_breath_deep_breath.png",
           "tone": "fire",
-          "text": "龙息持续时长 +1.0 s（满级 +3.0 s），魔力消耗 −8%（满级 −24%）",
+          "text": "龙息持续时长 +1.0 / +2.0 / +3.0 秒，魔力消耗 -8% / -16% / -24%。",
           "requires": [],
           "effect": {
             "stat": "durationSeconds",
@@ -1456,7 +1483,7 @@
           "glyph": "scale",
           "icon": "Skills/Specs/dragon_breath_dragon_scale.png",
           "tone": "fire",
-          "text": "引导喷吐期间受到伤害 −18% / −30% 且免疫 ≤0.35 s 轻度硬直（强控仍打断）；若提前主动收息或被打断，按剩余持续时长比例返还最高 35% / 60% 本次龙息冷却",
+          "text": "引导喷吐期间受到伤害 -18% / -30% 且免疫 ≤0.35 秒轻度硬直；提前收息或被打断时按剩余时长返还至高 35% / 60% 本次冷却。",
           "requires": [
             {
               "skill": "deepBreath",
@@ -1470,6 +1497,233 @@
             "damageReductionRank2": 30,
             "earlyStopRefundRank1": 35,
             "earlyStopRefundRank2": 60,
+            "implemented": true
+          }
+        }
+      ]
+    },
+    "flameArmor": {
+      "title": "灼锋焰甲 · 专精",
+      "pointsPerLevel": 1,
+      "columns": [
+        "第一层",
+        "第二层",
+        "核心"
+      ],
+      "resetCost": "none (F6 development panel only, 2026-11-30)",
+      "rows": [
+        {
+          "id": "edge",
+          "name": "刃焰",
+          "note": "附魔"
+        },
+        {
+          "id": "ring",
+          "name": "炎环",
+          "note": "熔域"
+        },
+        {
+          "id": "ember",
+          "name": "薪续",
+          "note": "护体"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "blazingEdge",
+          "row": "edge",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "炽锋淬火",
+          "glyph": "flame",
+          "icon": "Skills/Specs/flame_armor_blazing_edge.png",
+          "tone": "fire",
+          "text": "武器火焰附伤单目标内置冷却 0.55 秒；附加灼烧 3.0 秒，倍率 0.35× / 0.40× / 0.45× 魔攻，每级附伤 +10%。",
+          "requires": [],
+          "effect": {
+            "stat": "weaponDamagePercent",
+            "perRank": 10,
+            "burnSeconds": 3.0,
+            "burnMulRank1": 0.35,
+            "burnMulRank2": 0.4,
+            "burnMulRank3": 0.45,
+            "burnIcdSeconds": 0.6,
+            "implemented": true
+          }
+        },
+        {
+          "id": "cinderSunder",
+          "row": "edge",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "焰蚀破防",
+          "glyph": "sunder",
+          "icon": "Skills/Specs/flame_armor_cinder_sunder.png",
+          "tone": "fire",
+          "text": "命中无视 18% / 32% 火抗并施加 4.0 秒火焰易伤 +10% / +18%，附加 45 / 80 点削韧，内置冷却 0.8 秒。",
+          "requires": [
+            {
+              "skill": "blazingEdge",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "cinderSunderRank",
+            "perRank": 1,
+            "ignoreResistRank1": 18,
+            "ignoreResistRank2": 32,
+            "fireVulnRank1": 10,
+            "fireVulnRank2": 18,
+            "fireVulnSeconds": 4.0,
+            "toughnessRank1": 45,
+            "toughnessRank2": 80,
+            "sunderIcdSeconds": 0.8,
+            "implemented": true
+          }
+        },
+        {
+          "id": "searingRing",
+          "row": "ring",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "烈焰扩环",
+          "glyph": "rings",
+          "icon": "Skills/Specs/flame_armor_searing_ring.png",
+          "tone": "fire",
+          "text": "光环半径 +12% / +24% / +36%，光环每拍伤害 +15% / +30% / +45%。",
+          "requires": [],
+          "effect": {
+            "stat": "auraRadiusPercent",
+            "perRank": 12,
+            "auraDamagePercentPerRank": 15,
+            "implemented": true
+          }
+        },
+        {
+          "id": "emberMire",
+          "row": "ring",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "余烬压迫",
+          "glyph": "drag",
+          "icon": "Skills/Specs/flame_armor_ember_mire.png",
+          "tone": "fire",
+          "text": "每 2 拍额外施加灼伤（3.0 秒，倍率 0.30× / 0.42× 魔攻）与 20% / 32% 减速；范围内每多 1 名敌人伤害 +5% / +8%，上限计 5 名。",
+          "requires": [
+            {
+              "skill": "searingRing",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "emberMireRank",
+            "perRank": 1,
+            "burnEveryTicks": 2,
+            "burnSeconds": 3.0,
+            "burnMulRank1": 0.3,
+            "burnMulRank2": 0.42,
+            "slowRank1": 20,
+            "slowRank2": 32,
+            "slowSeconds": 1.2,
+            "crowdBonusRank1": 5,
+            "crowdBonusRank2": 8,
+            "crowdMaxTargets": 5,
+            "implemented": true
+          }
+        },
+        {
+          "id": "cinderDetonateCore",
+          "row": "ring",
+          "column": 2,
+          "maxRank": 1,
+          "cost": 4,
+          "name": "焚锋引爆",
+          "glyph": "core",
+          "icon": "Skills/Specs/flame_armor_cinder_detonate_core.png",
+          "tone": "fire",
+          "text": "【核心】武器命中带 ≥3 层灼烧目标时引爆并消耗至多 3 层，造成 3.2 米范围内 140% 附伤伤害 + 每层 25% 魔攻伤害与 180 点削韧，焰甲延长 1.0 秒（上限 6.0 秒）。",
+          "requires": [
+            {
+              "anyOf": [
+                "cinderSunder",
+                "emberMire",
+                "flameWard"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "cinderDetonateCore",
+            "perRank": 1,
+            "minBurnStacks": 3,
+            "consumeMaxStacks": 3,
+            "blastRadiusMeters": 3.2,
+            "weaponDamagePercent": 140,
+            "magicPerStackPercent": 25,
+            "blastToughness": 180,
+            "targetCooldownSeconds": 2.5,
+            "extendSeconds": 1.0,
+            "maxExtendSeconds": 6.0,
+            "implemented": true
+          }
+        },
+        {
+          "id": "lastingEmber",
+          "row": "ember",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "长明薪火",
+          "glyph": "ember",
+          "icon": "Skills/Specs/flame_armor_lasting_ember.png",
+          "tone": "fire",
+          "text": "持续时间 +3.0 / +6.0 / +9.0 秒，蓝耗 -6% / -12% / -18%，冷却 -5% / -10% / -15%（占空比上限 85%）。",
+          "requires": [],
+          "effect": {
+            "stat": "durationSeconds",
+            "perRank": 3,
+            "manaReductionPercentPerRank": 6,
+            "implemented": true,
+            "cooldownReductionPercentPerRank": 5
+          }
+        },
+        {
+          "id": "flameWard",
+          "row": "ember",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "火衣护体",
+          "glyph": "ward",
+          "icon": "Skills/Specs/flame_armor_flame_ward.png",
+          "tone": "fire",
+          "text": "受到伤害 -10% / -18%；近战受击反弹 120% / 180% 焰甲伤害（1.0 秒内置冷却）；击杀缩短冷却 1.2 / 2.0 秒并回复 6 / 10 点魔法，上限 6 次。",
+          "requires": [
+            {
+              "skill": "lastingEmber",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "flameWardRank",
+            "perRank": 1,
+            "damageReductionRank1": 10,
+            "damageReductionRank2": 18,
+            "retaliateRatioRank1": 120,
+            "retaliateRatioRank2": 180,
+            "retaliateIcdSeconds": 1.0,
+            "killCooldownRank1": 1.2,
+            "killCooldownRank2": 2.0,
+            "killManaRank1": 6,
+            "killManaRank2": 10,
+            "killRefluxMax": 6,
             "implemented": true
           }
         }
@@ -1512,7 +1766,7 @@
           "glyph": "frost",
           "icon": "Skills/Specs/ice_spike_frostbite.png",
           "tone": "ice",
-          "text": "每枚冰锥命中附加寒冷：1 级 +1 层（3.5 s）/ 2 级 +1 层（4.5 s 且刷新既有寒冷时长）/ 3 级 +2 层（5.0 s 且刷新时长）",
+          "text": "每枚冰锥命中附加寒冷：1 级 +1 层（3.5 秒）、2 级 +1 层（4.5 秒并刷新既有寒冷时长）、3 级 +2 层（5.0 秒并刷新时长）。",
           "requires": [],
           "effect": {
             "stat": "frostbiteRank",
@@ -1537,7 +1791,7 @@
           "glyph": "shatter",
           "icon": "Skills/Specs/ice_spike_brittle_shatter.png",
           "tone": "ice",
-          "text": "对寒冷目标每层寒冷提升本枚冰锥直伤 +1.5% / +2.5% / +3.5%（上限 15 层）；命中已冻结目标时额外无视 25% / 35% / 45% 魔抗，并触发 2.5 m 霜屑溅射（本枚 30% / 45% / 60% 伤害 + 1 层寒冷）",
+          "text": "对寒冷目标每层提升本枚直伤 +1.5% / +2.5% / +3.5%（上限 15 层）；命中已冻结目标额外无视 25% / 35% / 45% 魔抗并触发 2.5 米霜屑溅射（本枚 30% / 45% / 60% 伤害 + 1 层寒冷）。",
           "requires": [
             {
               "skill": "frostbite",
@@ -1571,7 +1825,7 @@
           "glyph": "shards",
           "icon": "Skills/Specs/ice_spike_extra_shards.png",
           "tone": "ice",
-          "text": "冰锥凝聚数量 +1 / +2 枚（不加蓝耗），且凝聚与发射手势速度 +10% / +20%",
+          "text": "冰锥凝聚数量 +1 / +2 枚且不加蓝耗，凝聚与发射手势速度 +10% / +20%。",
           "requires": [],
           "effect": {
             "stat": "extraCount",
@@ -1590,7 +1844,7 @@
           "glyph": "pierce",
           "icon": "Skills/Specs/ice_spike_piercing_volley.png",
           "tone": "ice",
-          "text": "冰锥命中活体目标后不碎裂，可额外穿透 1 / 2 名存活敌人（每次穿透后保留 75% / 85% 伤害，正常触发爆头与寒冷；实体墙与冰墙仍阻挡）",
+          "text": "命中活体后不碎裂，可额外穿透 1 / 2 名存活敌人，每次穿透保留 75% / 85% 伤害并正常触发爆头与寒冷，实体墙与冰墙仍阻挡。",
           "requires": [
             {
               "skill": "extraShards",
@@ -1615,7 +1869,7 @@
           "glyph": "core",
           "icon": "Skills/Specs/ice_spike_glacial_lance_core.png",
           "tone": "ice",
-          "text": "悬停就绪后短按仍齐射；长按瞄准预览满 1.2 s，全组冰锥螺旋合流并爆闪凝为巨型「极冰贯星枪」：总伤为当前全排总伤的 125%、无重力 45 m/s 直线无限穿透活体、附带 320 点削韧与 8 层寒冷（爆头直击立即触发 1.8 s 冻结）",
+          "text": "【核心】长按蓄力 1.2 秒将全排冰锥融合为一发零下坠 45 m/s 无限穿透冰枪，总伤为全排 100% 集中爆发，附 320 点额外削韧与 8 层寒冷，爆头直接冻结 1.8 秒。",
           "requires": [
             {
               "anyOf": [
@@ -1633,7 +1887,7 @@
             "stat": "glacialLanceCore",
             "perRank": 1,
             "chargeSeconds": 1.2,
-            "damagePercent": 125,
+            "damagePercent": 100,
             "speedMeters": 45.0,
             "minRangeMeters": 36.0,
             "toughness": 320,
@@ -1652,7 +1906,7 @@
           "glyph": "flat",
           "icon": "Skills/Specs/ice_spike_glacial_rail.png",
           "tone": "ice",
-          "text": "飞行速度 +18%（满级 +54%）、最大射程 +6 m（满级 +18 m 至 30 m），重力下坠 −25%（满级 −75%）",
+          "text": "飞行速度 +18% / +36% / +54%，最大射程 +6 / +12 / +18 米，重力下坠 -25% / -50% / -75%。",
           "requires": [],
           "effect": {
             "stat": "speedPercent",
@@ -1672,7 +1926,7 @@
           "glyph": "reticle",
           "icon": "Skills/Specs/ice_spike_deadeye_frost.png",
           "tone": "ice",
-          "text": "直击头部要害时暴击伤害额外 +25% / +45%、单锥附带 70 / 120 点削韧；且本轮齐射任意冰锥爆头命中即缩短冷却 1.5 s / 2.5 s 并返还 12 / 20 点魔法（每轮至多触发 1 次）",
+          "text": "直击头部要害时暴伤额外 +25% / +45%、单锥附 70 / 120 点削韧；本轮齐射任意冰锥爆头即缩短冷却 1.5 / 2.5 秒并返还 12 / 20 点魔法，每轮至多 1 次。",
           "requires": [
             {
               "skill": "glacialRail",
@@ -1732,7 +1986,7 @@
           "glyph": "slam",
           "icon": "Skills/Specs/ice_wall_glacier_crush.png",
           "tone": "ice",
-          "text": "落地砸击伤害 +15%（满级 +45%）、最大施法距离 +3 m（满级 +9 m 至 24 m），落地附带 120 / 220 / 320 点韧性伤害",
+          "text": "落地砸击伤害 +15% / +30% / +45%，最大施法距离 +3 / +6 / +9 米，落地附带 120 / 220 / 320 点削韧。",
           "requires": [],
           "effect": {
             "stat": "slamDamagePercent",
@@ -1754,7 +2008,7 @@
           "glyph": "quake",
           "icon": "Skills/Specs/ice_wall_frost_shockwave.png",
           "tone": "ice",
-          "text": "落地砸击范围沿墙面两侧外扩 +1.5 m，对受砸敌人施加 0.8 s / 1.3 s / 1.8 s 眩晕与额外 +2 / +3 / +4 层寒冷（4.0 s）",
+          "text": "砸击范围沿墙面两侧外扩 +1.5 米，对受砸敌人施加 0.8 / 1.3 / 1.8 秒眩晕与额外 +2 / +3 / +4 层寒冷（4.0 秒）。",
           "requires": [
             {
               "skill": "glacierCrush",
@@ -1785,7 +2039,7 @@
           "glyph": "wall",
           "icon": "Skills/Specs/ice_wall_permafrost_bulwark.png",
           "tone": "ice",
-          "text": "冰墙最大生命值 +30%（满级 +90%），持续时长 +2.5 s（满级 +7.5 s）",
+          "text": "冰墙最大生命值 +30% / +60% / +90%，持续时长 +2.5 / +5.0 / +7.5 秒。",
           "requires": [],
           "effect": {
             "stat": "healthPercent",
@@ -1804,7 +2058,7 @@
           "glyph": "thorn",
           "icon": "Skills/Specs/ice_wall_thorned_frost.png",
           "tone": "ice",
-          "text": "敌人近战攻击冰墙时，立即反弹 45% / 80% 冰墙砸击伤害（寒冰魔法伤），并反施 2 / 3 层寒冷（3.5 s）与 40 / 75 点韧性伤害",
+          "text": "敌人近战攻击冰墙时立即反弹 45% / 80% 砸击伤害（寒冰魔法伤），并反施 2 / 3 层寒冷（3.5 秒）与 40 / 75 点削韧。",
           "requires": [
             {
               "skill": "permafrostBulwark",
@@ -1834,7 +2088,7 @@
           "glyph": "core",
           "icon": "Skills/Specs/ice_wall_shatter_bastion_core.png",
           "tone": "ice",
-          "text": "冰墙被击碎或到期崩解时（绝对零度引爆除外）沿墙爆发 4.0 m 寒冰冲击波，造成 150% 砸击伤害 + 220 削韧 + 6 层寒冷（4.5 s）；若由施法者本人主动击碎，爆裂强化至 5.0 m / 200% 伤害，并对 ≥8 层寒冷的敌人施加 1.5 s 冻结",
+          "text": "【核心】冰墙被击碎或到期崩解时（绝对零度引爆除外）沿墙爆发 4.0 米寒冰冲击波，造成 150% 砸击伤害 + 220 削韧 + 6 层寒冷；由施法者本人主动击碎时强化至 5.0 米 / 200% 伤害，并对 ≥8 层寒冷敌人冻结 1.5 秒。",
           "requires": [
             {
               "anyOf": [
@@ -1873,7 +2127,7 @@
           "glyph": "frost",
           "icon": "Skills/Specs/ice_wall_bitter_fog.png",
           "tone": "ice",
-          "text": "寒雾光环半径 +0.75 m（满级 3.75 m，地面冰霜同步扩张）、寒冷时长 +0.5 s（满级 4.0 s）；满 3 级时每跳额外 +1 层寒冷",
+          "text": "寒雾光环半径 +0.75 / +1.50 / +2.25 米（地面冰霜同步扩张），寒冷时长 +0.5 / +1.0 / +1.5 秒；满 3 级时每跳额外 +1 层寒冷。",
           "requires": [],
           "effect": {
             "stat": "chillRadiusMeters",
@@ -1893,7 +2147,7 @@
           "glyph": "cover",
           "icon": "Skills/Specs/ice_wall_tactical_cover.png",
           "tone": "ice",
-          "text": "冰墙冷却 −4 s / −8 s（降至 26 / 22 s）；施法者与友军身处己方冰墙 2.5 m 内获得「冰堡庇护」：受击伤害 −12% / −20% 且每秒回复 3 / 5 点魔法（离开 1.5 s 消散）",
+          "text": "冰墙基础冷却 -8% / -15%；贴近己方冰墙 2.5 米内的玩家与友军获 12% / 20% 减伤（离墙余韵 1.5 秒），玩家每秒回复 3 / 5 点魔法，多面冰墙不叠加回蓝。",
           "requires": [
             {
               "skill": "bitterFog",
@@ -1903,15 +2157,15 @@
           "effect": {
             "stat": "tacticalCoverRank",
             "perRank": 1,
-            "cooldownReductionRank1": 4.0,
-            "cooldownReductionRank2": 8.0,
             "coverRadiusMeters": 2.5,
             "damageReductionRank1": 12,
             "damageReductionRank2": 20,
             "manaPerSecondRank1": 3.0,
             "manaPerSecondRank2": 5.0,
             "lingerSeconds": 1.5,
-            "implemented": true
+            "implemented": true,
+            "cooldownReductionPercentRank1": 8,
+            "cooldownReductionPercentRank2": 15
           }
         }
       ]
@@ -1953,7 +2207,7 @@
           "glyph": "frost",
           "icon": "Skills/Specs/blizzard_deep_freeze.png",
           "tone": "ice",
-          "text": "暴风雪每拍寒冷时长 +1.0 s（满级 +3.0 s 至 5.5 s）；2 级起每次叠寒刷新既有寒冷时长（可稳定叠满 20 层冻结）；满 3 级时每拍额外 +1 层寒冷",
+          "text": "暴风雪每拍寒冷时长 +1.0 / +2.0 / +3.0 秒（满级至 5.5 秒）；2 级起每次叠寒刷新既有寒冷时长，满 3 级时每拍额外 +1 层寒冷。",
           "requires": [],
           "effect": {
             "stat": "chillSeconds",
@@ -1974,7 +2228,7 @@
           "glyph": "crack",
           "icon": "Skills/Specs/blizzard_hypothermia.png",
           "tone": "ice",
-          "text": "对携带 ≥6 层寒冷或已冻结的敌人：每拍附加 25 / 45 / 65 点削韧并施加 1 层虚弱（每层输出 −10%，上限 5 层），同时暴风雪伤害 +10% / +18% / +26%（对已冻结目标翻倍至 +20% / +36% / +52%）",
+          "text": "对 ≥6 层寒冷或已冻结敌人：每拍附 25 / 45 / 65 点削韧与 1 层虚弱（每层输出 -10%，上限 5 层），暴风雪伤害 +10% / +18% / +26%，对冻结目标翻倍至 +20% / +36% / +52%。",
           "requires": [
             {
               "skill": "deepFreeze",
@@ -2006,7 +2260,7 @@
           "glyph": "wave",
           "icon": "Skills/Specs/blizzard_expansive_front.png",
           "tone": "ice",
-          "text": "暴风雪圆形范围半径 +12%（满级 +36%，台风云幕与地面冰霜同步扩张），最大施法距离 +3.5 m（满级 +10.5 m 至 30 m）",
+          "text": "暴风雪圆形范围半径 +12% / +24% / +36%，最大施法距离 +3.5 / +7.0 / +10.5 米（满级 30 米）。",
           "requires": [],
           "effect": {
             "stat": "radiusPercent",
@@ -2025,7 +2279,7 @@
           "glyph": "hail",
           "icon": "Skills/Specs/blizzard_heavy_hail.png",
           "tone": "ice",
-          "text": "暴风雪每拍伤害 +14% / +28%、暴击率 +8% / +16%；每次暴击命中额外引发 2.4 m 局部冰雹爆裂，对周围敌人造成 50% / 85% 单拍伤害并附加 1 层寒冷",
+          "text": "暴风雪每拍伤害 +14% / +28%、暴击率 +8% / +16%；暴击命中额外引发 2.4 米冰雹爆裂，对周围敌人造成 50% / 85% 单拍伤害并附加 1 层寒冷。",
           "requires": [
             {
               "skill": "expansiveFront",
@@ -2053,7 +2307,7 @@
           "glyph": "core",
           "icon": "Skills/Specs/blizzard_eye_of_storm_core.png",
           "tone": "ice",
-          "text": "台风风暴每拍产生向心风压将普通与破韧敌人向风眼轻度聚拢；同时每 1.5 s 从台风眼云幕轰落一根巨型极寒冰棱柱，造成 2.6 m 范围 240% 单拍伤害（对已冻结目标 320%）+ 160 削韧 + 4 层寒冷",
+          "text": "【核心】每拍产生向心风压轻度聚拢普通与破韧敌人，并每 1.5 秒自台风眼轰落巨型冰棱柱：2.6 米范围 240% 单拍伤害（冻结目标 320%）+ 160 削韧 + 4 层寒冷。",
           "requires": [
             {
               "anyOf": [
@@ -2090,7 +2344,7 @@
           "glyph": "time",
           "icon": "Skills/Specs/blizzard_endless_winter.png",
           "tone": "ice",
-          "text": "暴风雪持续时间 +1.5 s（满级 +4.5 s），魔法消耗 −8%（满级 −24%）",
+          "text": "暴风雪持续时间 +1.5 / +3.0 / +4.5 秒，魔法消耗 -8% / -16% / -24%。",
           "requires": [],
           "effect": {
             "stat": "durationSeconds",
@@ -2109,7 +2363,7 @@
           "glyph": "reflux",
           "icon": "Skills/Specs/blizzard_frost_reflux.png",
           "tone": "ice",
-          "text": "每有敌人在暴风雪判定中被冻结或直接击杀，立即缩短暴风雪冷却 1.2 / 2.0 s 并返还 8 / 14 点魔法（单场风暴上限触发 6 次）",
+          "text": "每有敌人在暴风雪判定中被冻结或直接击杀，立即缩短冷却 1.2 / 2.0 秒并返还 8 / 14 点魔法，单场风暴上限触发 6 次。",
           "requires": [
             {
               "skill": "endlessWinter",
@@ -2166,7 +2420,7 @@
           "glyph": "frost",
           "icon": "Skills/Specs/absolute_zero_chill_amplify.png",
           "tone": "ice",
-          "text": "主环浪每层寒冷增伤 +0.8%（基础 3.5%，满级 5.9%/层）、封顶 +15%（基础 +70%，满级 +115%）；未触发脆裂时额外叠加 +2 层寒冷（满级内圈 16 层 / 外圈 12 层）",
+          "text": "主环浪每层寒冷增伤 +0.8% / +1.6% / +2.4%（基础 3.5%，满级 5.9%/层），封顶 +15% / +30% / +45%（基础 +70%）；未触发脆裂时额外叠加 +2 层寒冷。",
           "requires": [],
           "effect": {
             "stat": "chillAmplifyRank",
@@ -2187,7 +2441,7 @@
           "glyph": "shatter",
           "icon": "Skills/Specs/absolute_zero_shatter_execution.png",
           "tone": "ice",
-          "text": "绝对脆裂门槛降至 8 / 6 / 5 层寒冷，脆裂物理爆伤 +25% / +50% / +80% 且无视目标 20% / 35% / 50% 物防；触发脆裂后施加 4.5 s 物理易伤（+15% / +25% / +35%）且仅消耗一半寒气（冻结解冻后仍保留 6 层寒）",
+          "text": "脆裂门槛降至 8 / 6 / 5 层寒冷，脆裂物理爆伤 +25% / +50% / +80% 且无视 20% / 35% / 50% 物防；触发后施加 4.5 秒物理易伤 +15% / +25% / +35%，仅消耗一半寒气。",
           "requires": [
             {
               "skill": "chillAmplify",
@@ -2225,7 +2479,7 @@
           "glyph": "spread",
           "icon": "Skills/Specs/absolute_zero_glacial_expanse.png",
           "tone": "ice",
-          "text": "极寒环浪半径 +1.5 m（满级 +4.5 m），内圈半径同步 +1.0 m（满级 9.0 m），韧性伤害 +70（满级 590）",
+          "text": "极寒环浪半径 +1.5 / +3.0 / +4.5 米，内圈半径同步 +1.0 / +2.0 / +3.0 米，韧性伤害 +70 / +140 / +210。",
           "requires": [],
           "effect": {
             "stat": "radiusMeters",
@@ -2245,7 +2499,7 @@
           "glyph": "barrage",
           "icon": "Skills/Specs/absolute_zero_wall_barrage.png",
           "tone": "ice",
-          "text": "可引爆己方冰墙上限 +1 / +2 面（最多 3 / 4 面），冰墙破片伤害 +25% / +55%、射程 +4 / +8 m、单目标全伤上限 +2 / +4 枚；且每面被引爆冰墙在原位触发 3.2 m 二次碎冰爆（65% / 100% 脆裂伤）",
+          "text": "可引爆己方冰墙上限 +1 / +2 面（最多 3 / 4 面），冰墙破片伤害 +25% / +55%、射程 +4 / +8 米、单目标全伤上限 +2 / +4 枚；每面被引爆冰墙原位触发 3.2 米二次碎冰爆（65% / 100% 脆裂伤害）。",
           "requires": [
             {
               "skill": "glacialExpanse",
@@ -2279,7 +2533,7 @@
           "glyph": "core",
           "icon": "Skills/Specs/absolute_zero_dual_collapse_core.png",
           "tone": "ice",
-          "text": "首段极寒环浪掀起的巨型冰柱林在 1.5 s 后超载坍缩：先将环内普通与破韧敌人向心猛扯 1.8 m，随即全阵冰柱同步爆碎引发二段「绝对冰崩」，造成 75% 主浪伤 + 220 削韧并强制再次判定绝对脆裂（实现一段叠寒、二段自爆脆裂闭环）",
+          "text": "【核心】首次冰爆 1.22 秒后将范围内非免疫敌人向心拉聚 1.8 米，并于 1.5 秒爆发 100% 主浪伤害的二次寒潮坍缩，自动触发首波铺垫寒冷的绝对碎冰。",
           "requires": [
             {
               "anyOf": [
@@ -2298,7 +2552,7 @@
             "perRank": 1,
             "delaySeconds": 1.5,
             "pullCM": 180,
-            "damagePercent": 75,
+            "damagePercent": 100,
             "toughnessDamage": 220,
             "implemented": true
           }
@@ -2313,7 +2567,7 @@
           "glyph": "condense",
           "icon": "Skills/Specs/absolute_zero_rapid_condense.png",
           "tone": "ice",
-          "text": "蓄寒引导时长 −12%（满级 −36%：常态 0.96 s / 冰甲联动 0.70 s），魔力消耗 −8%（满级 −24%），蓄寒期间全伤减免 +6%（常态 53% / 冰甲联动 68%）",
+          "text": "蓄寒引导时长 -12% / -24% / -36%（常态 0.96 秒、冰甲联动 0.70 秒），魔力消耗 -8% / -16% / -24%，蓄寒期间全伤减免 +6% / +12% / +18%。",
           "requires": [],
           "effect": {
             "stat": "rapidCondenseRank",
@@ -2334,7 +2588,7 @@
           "glyph": "bastion",
           "icon": "Skills/Specs/absolute_zero_glacial_bastion.png",
           "tone": "ice",
-          "text": "释放瞬间若已激活坚冰铠甲则延长其持续 +5 / +8 s（否则获得 5 / 8 s「霜甲庇护」减免 20% / 32% 承伤）；每有敌人触发绝对脆裂或被击杀，立即返还 1.5 / 2.5 s 冷却与 10 / 16 点魔法（单次上限 6 次）",
+          "text": "释放瞬间若已激活坚冰铠甲则延长其持续 +5 / +8 秒，否则获得 5 / 8 秒霜甲庇护减免 20% / 32%；每有敌人触发脆裂或被杀立即返还 1.5 / 2.5 秒冷却与 10 / 16 点魔法，单次上限 6 次。",
           "requires": [
             {
               "skill": "rapidCondense",
@@ -2353,6 +2607,1624 @@
             "manaRefundRank1": 10,
             "manaRefundRank2": 16,
             "maxTriggersPerCast": 6,
+            "implemented": true
+          }
+        }
+      ]
+    },
+    "iceArmor": {
+      "title": "坚冰铠甲 · 专精",
+      "pointsPerLevel": 1,
+      "columns": [
+        "第一层",
+        "第二层",
+        "核心"
+      ],
+      "resetCost": "none (F6 development panel only, 2026-11-30)",
+      "rows": [
+        {
+          "id": "bastion",
+          "name": "坚壁",
+          "note": "重甲"
+        },
+        {
+          "id": "frost",
+          "name": "寒域",
+          "note": "压制"
+        },
+        {
+          "id": "flow",
+          "name": "霜息",
+          "note": "运转"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "permafrostPlate",
+          "row": "bastion",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "永冻重铠",
+          "glyph": "bastion",
+          "icon": "Skills/Specs/ice_armor_permafrost_plate.png",
+          "tone": "ice",
+          "text": "物理与魔法防御 +15% / +30% / +45%，并额外降低受到的伤害 5% / 10% / 15%。",
+          "requires": [],
+          "effect": {
+            "stat": "defensePercent",
+            "perRank": 15,
+            "damageReductionPerRank": 5,
+            "implemented": true
+          }
+        },
+        {
+          "id": "glacialThorns",
+          "row": "bastion",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "寒刺反噬",
+          "glyph": "thorn",
+          "icon": "Skills/Specs/ice_armor_glacial_thorns.png",
+          "tone": "ice",
+          "text": "受到近战攻击时反伤 35% / 60% 魔攻 + 40% / 65% 物防，附 1 层寒冷与 70 / 130 点削韧；远程受击叠 1 层寒冷，内置冷却 0.8 秒。",
+          "requires": [
+            {
+              "skill": "permafrostPlate",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "glacialThornsRank",
+            "perRank": 1,
+            "magicRatioRank1": 35,
+            "magicRatioRank2": 60,
+            "defRatioRank1": 40,
+            "defRatioRank2": 65,
+            "extraMeleeChill": 1,
+            "toughnessRank1": 70,
+            "toughnessRank2": 130,
+            "rangedChillStacks": 1,
+            "icdSeconds": 0.8,
+            "implemented": true
+          }
+        },
+        {
+          "id": "bitterAura",
+          "row": "frost",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "凛寒扩域",
+          "glyph": "frost",
+          "icon": "Skills/Specs/ice_armor_bitter_aura.png",
+          "tone": "ice",
+          "text": "脉冲范围 +15% / +30% / +45%，脉冲间隔 -0.2 / -0.4 / -0.6 秒，寒冷时长 +0.6 / +1.2 / +1.8 秒。",
+          "requires": [],
+          "effect": {
+            "stat": "auraRadiusPercent",
+            "perRank": 15,
+            "pulseReductionPerRank": 0.2,
+            "chillDurationPerRank": 0.6,
+            "implemented": true
+          }
+        },
+        {
+          "id": "frostbindChill",
+          "row": "frost",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "极寒压制",
+          "glyph": "freeze",
+          "icon": "Skills/Specs/ice_armor_frostbind_chill.png",
+          "tone": "ice",
+          "text": "脉冲击中造成 8 / 16 点 + 20% / 36% 魔攻伤害并施加 1 层虚弱；对 ≥5 层寒冷目标额外 +1 层寒冷与 60 / 110 点削韧。",
+          "requires": [
+            {
+              "skill": "bitterAura",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "frostbindRank",
+            "perRank": 1,
+            "baseDamageRank1": 8,
+            "baseDamageRank2": 16,
+            "magicRatioRank1": 20,
+            "magicRatioRank2": 36,
+            "weaknessStacks": 1,
+            "deepChillThreshold": 5,
+            "deepExtraChill": 1,
+            "deepToughnessRank1": 60,
+            "deepToughnessRank2": 110,
+            "implemented": true
+          }
+        },
+        {
+          "id": "shatterAegisCore",
+          "row": "frost",
+          "column": 2,
+          "maxRank": 1,
+          "cost": 4,
+          "name": "碎甲寒爆",
+          "glyph": "core",
+          "icon": "Skills/Specs/ice_armor_shatter_aegis_core.png",
+          "tone": "ice",
+          "text": "【核心】生成 18% 最大生命 + 120% 物防的冰盾；破盾或自然到期时引爆 5.5 米寒爆，造成 110% 魔攻 + 150% 物防伤害、260 点削韧与 4 层寒冷，并对 ≥4 层寒冷目标冻结 1.5 秒。主动重施不触发引爆。",
+          "requires": [
+            {
+              "anyOf": [
+                "glacialThorns",
+                "frostbindChill",
+                "frostRecovery"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "shatterAegisCore",
+            "perRank": 1,
+            "shieldHpPercent": 18,
+            "shieldDefPercent": 120,
+            "novaRadiusMeters": 5.5,
+            "novaMagicPercent": 110,
+            "novaDefPercent": 150,
+            "novaToughness": 260,
+            "novaChillStacks": 4,
+            "freezeThreshold": 4,
+            "freezeSeconds": 1.5,
+            "implemented": true
+          }
+        },
+        {
+          "id": "enduringFrost",
+          "row": "flow",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "凝霜绵延",
+          "glyph": "time",
+          "icon": "Skills/Specs/ice_armor_enduring_frost.png",
+          "tone": "ice",
+          "text": "冰甲持续时间 +3.0 / +6.0 / +9.0 秒，蓝耗 -8% / -16% / -24%，冷却 -5% / -10% / -15%（占空比上限 85%）。",
+          "requires": [],
+          "effect": {
+            "stat": "durationSeconds",
+            "perRank": 3,
+            "manaReductionPercentPerRank": 8,
+            "implemented": true,
+            "cooldownReductionPercentPerRank": 5
+          }
+        },
+        {
+          "id": "frostRecovery",
+          "row": "flow",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "冰心回涌",
+          "glyph": "reflux",
+          "icon": "Skills/Specs/ice_armor_frost_recovery.png",
+          "tone": "ice",
+          "text": "冰甲存续期间每秒回复 2.5 / 4.5 点魔法与 3.0 / 5.5 点生命；每次承受有效打击或脉冲击冻敌人时缩减冷却 0.8 / 1.4 秒，单次冰甲上限 6 次。",
+          "requires": [
+            {
+              "skill": "enduringFrost",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "frostRecoveryRank",
+            "perRank": 1,
+            "manaPerSecRank1": 2.5,
+            "manaPerSecRank2": 4.5,
+            "hpPerSecRank1": 3.0,
+            "hpPerSecRank2": 5.5,
+            "cooldownRefundRank1": 0.8,
+            "cooldownRefundRank2": 1.4,
+            "maxRefundTriggers": 6,
+            "implemented": true
+          }
+        }
+      ]
+    },
+    "lightningStrike": {
+      "title": "闪电 · 专精",
+      "pointsPerLevel": 1,
+      "columns": [
+        "第一层",
+        "第二层",
+        "核心"
+      ],
+      "resetCost": "none (F6 development panel only, 2026-11-29)",
+      "rows": [
+        {
+          "id": "chain",
+          "name": "连锁",
+          "note": "群清"
+        },
+        {
+          "id": "overload",
+          "name": "过载",
+          "note": "感电"
+        },
+        {
+          "id": "tempo",
+          "name": "迅雷",
+          "note": "运转"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "arcRelay",
+          "row": "chain",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "弧光延链",
+          "glyph": "chain",
+          "icon": "Skills/Specs/lightning_strike_arc_relay.png",
+          "tone": "storm",
+          "text": "电弧传导距离 +1.2 / +2.4 / +3.6 米，连锁更易跨目标扩散。",
+          "requires": [],
+          "effect": {
+            "stat": "extraTargets",
+            "perRank": 1,
+            "chainRangeMetersPerRank": 1.2,
+            "implemented": true
+          }
+        },
+        {
+          "id": "surgeConduct",
+          "row": "chain",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "递进增压",
+          "glyph": "surge",
+          "icon": "Skills/Specs/lightning_strike_surge_conduct.png",
+          "tone": "storm",
+          "text": "每跳传导伤害 +6% / +12%（上限 6 跳），并附加 80 / 150 点削韧。",
+          "requires": [
+            {
+              "skill": "arcRelay",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "surgeConductRank",
+            "perRank": 1,
+            "rampPercentRank1": 6,
+            "rampPercentRank2": 12,
+            "rampMaxHops": 6,
+            "toughnessRank1": 80,
+            "toughnessRank2": 150,
+            "implemented": true
+          }
+        },
+        {
+          "id": "highVoltage",
+          "row": "overload",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "高压感电",
+          "glyph": "voltage",
+          "icon": "Skills/Specs/lightning_strike_high_voltage.png",
+          "tone": "storm",
+          "text": "每道落雷感电层数 +2 / +2 / +3，感电时长 +1.0 / +2.0 / +3.0 秒，电系增伤 +4% / +5% / +6%。",
+          "requires": [],
+          "effect": {
+            "stat": "highVoltageRank",
+            "perRank": 1,
+            "stacksRank1": 2,
+            "stacksRank2": 2,
+            "stacksRank3": 3,
+            "durationBonusPerRank": 1.0,
+            "electricBonusRank1": 4,
+            "electricBonusRank2": 5,
+            "electricBonusRank3": 6,
+            "implemented": true
+          }
+        },
+        {
+          "id": "superconduct",
+          "row": "overload",
+          "column": 1,
+          "maxRank": 3,
+          "cost": 2,
+          "name": "超导过载",
+          "glyph": "overload",
+          "icon": "Skills/Specs/lightning_strike_superconduct.png",
+          "tone": "storm",
+          "text": "过载门槛降至 4 / 4 / 3 层，过载范围 +1.25 / +2.25 / +3.25 米，过载伤害 +35% / +70% / +110%，并附 4.0 秒魔抗削减 -15% / -22% / -30%。",
+          "requires": [
+            {
+              "skill": "highVoltage",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "superconductRank",
+            "perRank": 1,
+            "thresholdRank1": 4,
+            "thresholdRank2": 4,
+            "thresholdRank3": 3,
+            "rangeBonusRank1Meters": 1.25,
+            "rangeBonusRank2Meters": 2.25,
+            "rangeBonusRank3Meters": 3.25,
+            "damageBonusRank1": 35,
+            "damageBonusRank2": 70,
+            "damageBonusRank3": 110,
+            "shredRank1": 15,
+            "shredRank2": 22,
+            "shredRank3": 30,
+            "shredSeconds": 4.0,
+            "implemented": true
+          }
+        },
+        {
+          "id": "voltaicBounceCore",
+          "row": "overload",
+          "column": 2,
+          "maxRank": 1,
+          "cost": 3,
+          "name": "孤雷回弹",
+          "glyph": "core",
+          "icon": "Skills/Specs/lightning_strike_voltaic_bounce_core.png",
+          "tone": "storm",
+          "text": "【核心】落雷命中 0.28 秒后向邻近目标回弹 75% 伤害，并追加最多 4 道 35% 天雷伤害，各附 +1 层感电与 180 点削韧。",
+          "requires": [
+            {
+              "anyOf": [
+                "surgeConduct",
+                "superconduct",
+                "staticReflux"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "voltaicBounceCore",
+            "perRank": 1,
+            "repeatDamagePercent": 75,
+            "skyThunderDelaySeconds": 0.28,
+            "skyThunderPerHopPercent": 35,
+            "skyThunderMaxHops": 4,
+            "skyThunderElectrifyStacks": 1,
+            "skyThunderToughness": 180,
+            "implemented": true
+          }
+        },
+        {
+          "id": "farReach",
+          "row": "tempo",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "远距锁雷",
+          "glyph": "reach",
+          "icon": "Skills/Specs/lightning_strike_far_reach.png",
+          "tone": "storm",
+          "text": "锁定距离 +3.0 / +6.0 / +9.0 米，准星吸附半径 +0.6 / +1.2 / +1.8 米，施法速度 +10% / +20% / +30%，冷却 -4% / -8% / -12%。",
+          "requires": [],
+          "effect": {
+            "stat": "rangeMeters",
+            "perRank": 3.0,
+            "aimRadiusMetersPerRank": 0.6,
+            "castSpeedPercentPerRank": 10,
+            "implemented": true,
+            "cooldownReductionPercentPerRank": 4.0
+          }
+        },
+        {
+          "id": "staticReflux",
+          "row": "tempo",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "静电回涌",
+          "glyph": "reflux",
+          "icon": "Skills/Specs/lightning_strike_static_reflux.png",
+          "tone": "storm",
+          "text": "暴击率 +8% / +16%、暴击伤害 +20% / +35%；触发过载或击杀时返还 0.6 / 1.0 秒冷却（冷却下限 2.0 秒）与 4 / 6 点魔法，单次施法上限 4 次。",
+          "requires": [
+            {
+              "skill": "farReach",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "staticRefluxRank",
+            "perRank": 1,
+            "critChanceRank1": 8,
+            "critChanceRank2": 16,
+            "critDamageRank1": 20,
+            "critDamageRank2": 35,
+            "cooldownRefundRank1": 0.6,
+            "cooldownRefundRank2": 1.0,
+            "manaRefundRank1": 4,
+            "manaRefundRank2": 6,
+            "maxTriggersPerCast": 4,
+            "implemented": true
+          }
+        }
+      ]
+    },
+    "thunderLance": {
+      "title": "贯穿雷枪 · 专精",
+      "pointsPerLevel": 1,
+      "columns": [
+        "第一层",
+        "第二层",
+        "核心"
+      ],
+      "resetCost": "none (F6 development panel only, 2026-11-29)",
+      "rows": [
+        {
+          "id": "rail",
+          "name": "贯轨",
+          "note": "穿透"
+        },
+        {
+          "id": "sniper",
+          "name": "狙裁",
+          "note": "爆杀"
+        },
+        {
+          "id": "capacitor",
+          "name": "迅充",
+          "note": "运转"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "wideRail",
+          "row": "rail",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "磁轨扩束",
+          "glyph": "wide",
+          "icon": "Skills/Specs/thunder_lance_wide_rail.png",
+          "tone": "storm",
+          "text": "光束宽度 +25% / +50% / +75%，射程 +12 / +24 / +36 米，击退 +25% / +50% / +75%。",
+          "requires": [],
+          "effect": {
+            "stat": "widthPercent",
+            "perRank": 25,
+            "rangeMetersPerRank": 12.0,
+            "knockbackPercentPerRank": 25,
+            "implemented": true
+          }
+        },
+        {
+          "id": "pierceSurge",
+          "row": "rail",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "贯体震爆",
+          "glyph": "pierce",
+          "icon": "Skills/Specs/thunder_lance_pierce_surge.png",
+          "tone": "storm",
+          "text": "每次穿透叠加 +10% / +18% 伤害（上限 4 层）并附加 160 / 300 点削韧；末端爆发 2.8 / 3.8 米 35% / 55% 伤害与 1 层感电。",
+          "requires": [
+            {
+              "skill": "wideRail",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "pierceSurgeRank",
+            "perRank": 1,
+            "pierceRampRank1": 10,
+            "pierceRampRank2": 18,
+            "maxPierceStacks": 4,
+            "toughnessRank1": 160,
+            "toughnessRank2": 300,
+            "endBlastRadiusRank1": 2.8,
+            "endBlastRadiusRank2": 3.8,
+            "endBlastDamageRank1": 35,
+            "endBlastDamageRank2": 55,
+            "endBlastElectrifyStacks": 1,
+            "implemented": true
+          }
+        },
+        {
+          "id": "voltAmplify",
+          "row": "sniper",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "高压导爆",
+          "glyph": "volt",
+          "icon": "Skills/Specs/thunder_lance_volt_amplify.png",
+          "tone": "storm",
+          "text": "命中前每层感电额外 +16% 伤害（上限 10 层）；每道落雷感电层数 +2 / +3 / +3，感电时长 +1.0 / +2.0 / +3.0 秒。",
+          "requires": [],
+          "effect": {
+            "stat": "stackDamagePercent",
+            "perRank": 2,
+            "maxElectrifyBonusStacks": 10,
+            "electrifyStacksRank1": 2,
+            "electrifyStacksRank2": 3,
+            "electrifyStacksRank3": 3,
+            "electrifyDurationBonusPerRank": 1.0,
+            "implemented": true
+          }
+        },
+        {
+          "id": "railSunder",
+          "row": "sniper",
+          "column": 1,
+          "maxRank": 3,
+          "cost": 2,
+          "name": "穿魔狙心",
+          "glyph": "reticle",
+          "icon": "Skills/Specs/thunder_lance_rail_sunder.png",
+          "tone": "storm",
+          "text": "无视 18% / 30% / 42% 魔抗，爆头暴击伤害 +25% / +45% / +65%；对 ≥3 层感电目标施加 5.0 秒魔抗蚀刻 -15% / -22% / -30%。",
+          "requires": [
+            {
+              "skill": "voltAmplify",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "railSunderRank",
+            "perRank": 1,
+            "ignoreResistRank1": 18,
+            "ignoreResistRank2": 30,
+            "ignoreResistRank3": 42,
+            "headshotCritDamageRank1": 25,
+            "headshotCritDamageRank2": 45,
+            "headshotCritDamageRank3": 65,
+            "shredRank1": 15,
+            "shredRank2": 22,
+            "shredRank3": 30,
+            "shredSeconds": 5.0,
+            "shredMinElectrify": 3,
+            "implemented": true
+          }
+        },
+        {
+          "id": "mobileOverchargeCore",
+          "row": "sniper",
+          "column": 2,
+          "maxRank": 1,
+          "cost": 3,
+          "name": "行雷过充",
+          "glyph": "core",
+          "icon": "Skills/Specs/thunder_lance_mobile_overcharge_core.png",
+          "tone": "storm",
+          "text": "【核心】蓄力期间移动速度 +65%、受到伤害 -30%；满蓄后 1.0 秒过充窗口额外 +35% 伤害、光束加宽 1.75×并穿透 2.0 米墙体，蓄力与过充总倍率上限 145%。",
+          "requires": [
+            {
+              "anyOf": [
+                "pierceSurge",
+                "railSunder",
+                "arcReflux"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "mobileOverchargeCore",
+            "perRank": 1,
+            "moveSpeedPercent": 65,
+            "chargeDamageReductionPercent": 30,
+            "overchargeSeconds": 1.0,
+            "overchargeDamageBonusPercent": 35,
+            "wallPierceMeters": 2.0,
+            "overchargeStunSeconds": 1.2,
+            "overchargeBeamWidthScale": 1.75,
+            "implemented": true
+          }
+        },
+        {
+          "id": "rapidCapacitor",
+          "row": "capacitor",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "极速电容",
+          "glyph": "haste",
+          "icon": "Skills/Specs/thunder_lance_rapid_capacitor.png",
+          "tone": "storm",
+          "text": "蓄力时间 -14% / -26% / -38%，散射范围 -25% / -50% / -75%，蓝耗 -8% / -16% / -24%。",
+          "requires": [],
+          "effect": {
+            "stat": "rapidCapacitorRank",
+            "perRank": 1,
+            "chargeReductionRank1": 14,
+            "chargeReductionRank2": 26,
+            "chargeReductionRank3": 38,
+            "spreadReductionPerRank": 25,
+            "manaReductionPerRank": 8,
+            "implemented": true
+          }
+        },
+        {
+          "id": "arcReflux",
+          "row": "capacitor",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "超导回充",
+          "glyph": "reflux",
+          "icon": "Skills/Specs/thunder_lance_arc_reflux.png",
+          "tone": "storm",
+          "text": "基础冷却 -8% / -15%（冷却下限 3.0 秒）；穿透命中或击杀返还 1.2 / 2.0 秒冷却与 10 / 16 点魔法，单次施法上限 4 次。",
+          "requires": [
+            {
+              "skill": "rapidCapacitor",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "arcRefluxRank",
+            "perRank": 1,
+            "cooldownRefundRank1": 1.2,
+            "cooldownRefundRank2": 2.0,
+            "manaRefundRank1": 10,
+            "manaRefundRank2": 16,
+            "maxTriggersPerCast": 4,
+            "implemented": true,
+            "cooldownBonusPercentRank1": 8,
+            "cooldownBonusPercentRank2": 15
+          }
+        }
+      ]
+    },
+    "thunderJudgment": {
+      "title": "天罚神雷 · 专精",
+      "pointsPerLevel": 1,
+      "columns": [
+        "第一层",
+        "第二层",
+        "核心"
+      ],
+      "resetCost": "none (F6 development panel only, 2026-11-29)",
+      "rows": [
+        {
+          "id": "prison",
+          "name": "雷狱",
+          "note": "控场"
+        },
+        {
+          "id": "verdict",
+          "name": "裁决",
+          "note": "爆发"
+        },
+        {
+          "id": "majesty",
+          "name": "天威",
+          "note": "运转"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "skyWeb",
+          "row": "prison",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "天网雷牢",
+          "glyph": "web",
+          "icon": "Skills/Specs/thunder_judgment_sky_web.png",
+          "tone": "storm",
+          "text": "六柱半径 +12% / +24% / +36%（核心满伤区同步扩大），锁定射程 +3.5 / +7.0 / +10.5 米。",
+          "requires": [],
+          "effect": {
+            "stat": "radiusPercent",
+            "perRank": 12,
+            "rangeMetersPerRank": 3.5,
+            "implemented": true
+          }
+        },
+        {
+          "id": "stormBarrage",
+          "row": "prison",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "万雷齐鸣",
+          "glyph": "barrage",
+          "icon": "Skills/Specs/thunder_judgment_storm_barrage.png",
+          "tone": "storm",
+          "text": "每波万雷齐落追加 +1 / +2 道落雷，且每道落雷附加 60 / 110 点削韧。",
+          "requires": [
+            {
+              "skill": "skyWeb",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "barrageBolts",
+            "perRank": 1,
+            "toughnessRank1": 60,
+            "toughnessRank2": 110,
+            "implemented": true
+          }
+        },
+        {
+          "id": "conduitDetonation",
+          "row": "verdict",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "感电总爆",
+          "glyph": "detonate",
+          "icon": "Skills/Specs/thunder_judgment_conduit_detonation.png",
+          "tone": "storm",
+          "text": "终末神雷引爆感电每层增伤再 +3% / +6% / +9%（满级每层 +21%，10 层封顶 +210%）；2 级起强制过载门槛降至 2 层感电。",
+          "requires": [],
+          "effect": {
+            "stat": "detonationBonusPercent",
+            "perRank": 3,
+            "overloadThresholdRank2": 2,
+            "implemented": true
+          }
+        },
+        {
+          "id": "divineSunder",
+          "row": "verdict",
+          "column": 1,
+          "maxRank": 3,
+          "cost": 2,
+          "name": "裂魔神裁",
+          "glyph": "sunder",
+          "icon": "Skills/Specs/thunder_judgment_divine_sunder.png",
+          "tone": "storm",
+          "text": "终末神雷无视目标 20% / 35% / 50% 魔法抗性，并对命中目标施加 5.0 秒魔抗蚀刻（魔抗 -18% / -28% / -38%）。",
+          "requires": [
+            {
+              "skill": "conduitDetonation",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "divineSunderRank",
+            "perRank": 1,
+            "ignoreResistRank1": 20,
+            "ignoreResistRank2": 35,
+            "ignoreResistRank3": 50,
+            "shredRank1": 18,
+            "shredRank2": 28,
+            "shredRank3": 38,
+            "shredSeconds": 5.0,
+            "implemented": true
+          }
+        },
+        {
+          "id": "eternalCore",
+          "row": "verdict",
+          "column": 2,
+          "maxRank": 1,
+          "cost": 3,
+          "name": "永劫磁核",
+          "glyph": "core",
+          "icon": "Skills/Specs/thunder_judgment_eternal_core.png",
+          "tone": "storm",
+          "text": "【核心】终末裁决后六柱留阵共振 3.0 秒：每 0.6 秒将普通与破韧敌人向心牵引 45 cm，并向至多 3 名敌人释放 35% 落雷电弧（+1 层感电）；结束时六柱与磁核共同坍缩，引发 65% 终末神雷伤害与 200 削韧二段雷爆。",
+          "requires": [
+            {
+              "anyOf": [
+                "stormBarrage",
+                "divineSunder",
+                "stormReflux"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "eternalCore",
+            "perRank": 1,
+            "durationSeconds": 3.0,
+            "tickSeconds": 0.6,
+            "pullCM": 45,
+            "maxArcTargets": 3,
+            "arcBarragePercent": 35,
+            "arcElectrifyStacks": 1,
+            "collapseVerdictPercent": 65,
+            "collapseToughness": 200,
+            "implemented": true
+          }
+        },
+        {
+          "id": "swiftTempest",
+          "row": "majesty",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "瞬凝雷护",
+          "glyph": "ward",
+          "icon": "Skills/Specs/thunder_judgment_swift_tempest.png",
+          "tone": "storm",
+          "text": "雷狱预警时长 -12% / -24% / -36%，魔法消耗 -8% / -16% / -24%；落锁时获得 3.8 秒瞬凝雷护（全伤减免 10% / 18% / 26%）。",
+          "requires": [],
+          "effect": {
+            "stat": "swiftTempestRank",
+            "perRank": 1,
+            "warningReductionPerRank": 12,
+            "manaReductionPerRank": 8,
+            "wardSeconds": 3.8,
+            "wardReductionRank1": 10,
+            "wardReductionRank2": 18,
+            "wardReductionRank3": 26,
+            "implemented": true
+          }
+        },
+        {
+          "id": "stormReflux",
+          "row": "majesty",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "劫雷回涌",
+          "glyph": "reflux",
+          "icon": "Skills/Specs/thunder_judgment_storm_reflux.png",
+          "tone": "storm",
+          "text": "领域内每次触发过载或击杀敌人，缩短本技能冷却 1.5 / 2.5 秒并返还 10 / 16 点魔法，单次施法上限 6 次。",
+          "requires": [
+            {
+              "skill": "swiftTempest",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "stormRefluxRank",
+            "perRank": 1,
+            "cooldownRefundRank1": 1.5,
+            "cooldownRefundRank2": 2.5,
+            "manaRefundRank1": 10,
+            "manaRefundRank2": 16,
+            "maxTriggersPerCast": 6,
+            "implemented": true
+          }
+        }
+      ]
+    },
+    "stormDomain": {
+      "title": "雷暴领域 · 专精",
+      "pointsPerLevel": 1,
+      "columns": [
+        "第一层",
+        "第二层",
+        "核心"
+      ],
+      "resetCost": "none (F6 development panel only, 2026-11-29)",
+      "rows": [
+        {
+          "id": "canopy",
+          "name": "雷幕",
+          "note": "覆域"
+        },
+        {
+          "id": "pressure",
+          "name": "雷压",
+          "note": "破阵"
+        },
+        {
+          "id": "cruise",
+          "name": "巡航",
+          "note": "机动"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "tempestCanopy",
+          "row": "canopy",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "雷云扩张",
+          "glyph": "canopy",
+          "icon": "Skills/Specs/storm_domain_tempest_canopy.png",
+          "tone": "storm",
+          "text": "领域半径 +12% / +24% / +36%，持续时间 +1.5 / +3.0 / +4.5 秒，落雷间隔 -10% / -18% / -26%。",
+          "requires": [],
+          "effect": {
+            "stat": "radiusPercent",
+            "perRank": 12,
+            "durationBonusPerRank": 1.5,
+            "strikeIntervalReductionRank1": 10,
+            "strikeIntervalReductionRank2": 18,
+            "strikeIntervalReductionRank3": 26,
+            "implemented": true
+          }
+        },
+        {
+          "id": "forkedSquall",
+          "row": "canopy",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "分叉骤雨",
+          "glyph": "squall",
+          "icon": "Skills/Specs/storm_domain_forked_squall.png",
+          "tone": "storm",
+          "text": "每拍额外补落 1 / 2 道副天雷锁击域内其他敌人（65% / 80% 伤害，各自独立链式传导），传导距离提至 3.6 / 4.8 米，逐跳衰减降至 15% / 0%。",
+          "requires": [
+            {
+              "skill": "tempestCanopy",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "forkedSquallRank",
+            "perRank": 1,
+            "extraBoltsRank1": 1,
+            "extraBoltsRank2": 2,
+            "subBoltDamageRank1": 65,
+            "subBoltDamageRank2": 80,
+            "chainRangeMetersRank1": 3.6,
+            "chainRangeMetersRank2": 4.8,
+            "chainDecayRank1": 15,
+            "chainDecayRank2": 0,
+            "implemented": true
+          }
+        },
+        {
+          "id": "conduitResonanceCore",
+          "row": "canopy",
+          "column": 2,
+          "exclusiveGroup": "stormDomainCore",
+          "maxRank": 1,
+          "cost": 3,
+          "name": "雷脉共鸣",
+          "glyph": "core",
+          "icon": "Skills/Specs/storm_domain_conduit_resonance_core.png",
+          "tone": "storm",
+          "text": "【核心二选一 · 与风暴信标互斥】领域持续期内全雷系暴击率 +20%；领域范围内目标受到任意雷系命中时降下 115% 共鸣落雷（0.5 秒冷却，+2 层感电），每 3 次延长领域 1.2 秒（上限 +4.8 秒）。同组互斥节点旧译名条目为【核心二选一 · 与风暴灯塔互斥】。",
+          "requires": [
+            {
+              "anyOf": [
+                "forkedSquall",
+                "overloadCatalyst",
+                "eyeOfStorm"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "conduitResonanceCore",
+            "perRank": 1,
+            "resonanceCooldown": 0.5,
+            "resonanceDamagePercent": 115,
+            "resonanceElectrifyStacks": 2,
+            "resonanceCritChance": 20,
+            "resonanceExtendEvery": 3,
+            "resonanceExtendSeconds": 1.2,
+            "resonanceMaxExtendSeconds": 4.8,
+            "implemented": true
+          }
+        },
+        {
+          "id": "staticPressure",
+          "row": "pressure",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "高压雷击",
+          "glyph": "pressure",
+          "icon": "Skills/Specs/storm_domain_static_pressure.png",
+          "tone": "storm",
+          "text": "落雷与传导伤害 +12% / +24% / +36%，眩晕时长 +0.15 / +0.30 / +0.45 秒，每道主落雷附加 80 / 140 / 200 点削韧。",
+          "requires": [],
+          "effect": {
+            "stat": "damagePercent",
+            "perRank": 12,
+            "stunBonusPerRank": 0.15,
+            "toughnessRank1": 80,
+            "toughnessRank2": 140,
+            "toughnessRank3": 200,
+            "implemented": true
+          }
+        },
+        {
+          "id": "overloadCatalyst",
+          "row": "pressure",
+          "column": 1,
+          "maxRank": 3,
+          "cost": 2,
+          "name": "过载催化",
+          "glyph": "overload",
+          "icon": "Skills/Specs/storm_domain_overload_catalyst.png",
+          "tone": "storm",
+          "text": "每道落雷感电层数 +1 / +1 / +2、感电时长 +1.0 / +2.0 / +3.0 秒；过载伤害 +25% / +50% / +80%、过载范围 +1.0 / +1.8 / +2.5 米，并附 5.0 秒魔抗蚀刻 -15% / -22% / -30%。",
+          "requires": [
+            {
+              "skill": "staticPressure",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "overloadCatalystRank",
+            "perRank": 1,
+            "electrifyBonusRank1": 1,
+            "electrifyBonusRank2": 1,
+            "electrifyBonusRank3": 2,
+            "electrifyDurationBonusPerRank": 1.0,
+            "overloadDamageRank1": 25,
+            "overloadDamageRank2": 50,
+            "overloadDamageRank3": 80,
+            "overloadRangeMetersRank1": 1.0,
+            "overloadRangeMetersRank2": 1.8,
+            "overloadRangeMetersRank3": 2.5,
+            "shredRank1": 15,
+            "shredRank2": 22,
+            "shredRank3": 30,
+            "shredSeconds": 5.0,
+            "implemented": true
+          }
+        },
+        {
+          "id": "stormStride",
+          "row": "cruise",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "御雷巡航",
+          "glyph": "stride",
+          "icon": "Skills/Specs/storm_domain_storm_stride.png",
+          "tone": "storm",
+          "text": "领域激活期间移动速度 +8% / +15% / +22%、全伤减免 10% / 18% / 25%，施放本技能蓝耗 -10% / -20% / -30%。",
+          "requires": [],
+          "effect": {
+            "stat": "stormStrideRank",
+            "perRank": 1,
+            "moveSpeedRank1": 8,
+            "moveSpeedRank2": 15,
+            "moveSpeedRank3": 22,
+            "damageReductionRank1": 10,
+            "damageReductionRank2": 18,
+            "damageReductionRank3": 25,
+            "manaReductionPerRank": 10,
+            "implemented": true
+          }
+        },
+        {
+          "id": "eyeOfStorm",
+          "row": "cruise",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "风暴之眼",
+          "glyph": "eye",
+          "icon": "Skills/Specs/storm_domain_eye_of_storm.png",
+          "tone": "storm",
+          "text": "基础冷却 -10% / -18%（覆盖率护栏 ≤85%）；每次过载或击杀退还 0.9 / 1.4 秒冷却（下限 4.0 秒）与 7 / 12 点魔法，上限 5 次。",
+          "requires": [
+            {
+              "skill": "stormStride",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "eyeOfStormRank",
+            "perRank": 1,
+            "cooldownRefundRank1": 0.9,
+            "cooldownRefundRank2": 1.4,
+            "manaRefundRank1": 7,
+            "manaRefundRank2": 12,
+            "maxTriggersPerCast": 5,
+            "implemented": true,
+            "cooldownBonusPercentRank1": 10,
+            "cooldownBonusPercentRank2": 18
+          }
+        },
+        {
+          "id": "stormBeaconCore",
+          "row": "cruise",
+          "column": 2,
+          "exclusiveGroup": "stormDomainCore",
+          "maxRank": 1,
+          "cost": 3,
+          "name": "风暴信标",
+          "glyph": "core",
+          "icon": "Skills/Specs/storm_domain_storm_beacon_core.png",
+          "tone": "storm",
+          "text": "【核心二选一 · 与雷脉共鸣互斥】领域激活后再按一次技能键，可将头顶雷云脱手锚定为阵地雷云（剩余时长 +3.0 秒、落雷频率 +35%、半径 +20%），本体可自由走位；锚定雷云结束时引爆 6.0 米终幕坍缩（220% 伤害 + 1.2 秒强晕 + 300 削韧）。同组互斥节点旧译名条目为【核心二选一 · 与雷鸣共鸣互斥】。",
+          "requires": [
+            {
+              "anyOf": [
+                "forkedSquall",
+                "overloadCatalyst",
+                "eyeOfStorm"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "stormBeaconCore",
+            "perRank": 1,
+            "beaconExtendSeconds": 3.0,
+            "beaconStrikeRateBonusPercent": 35,
+            "beaconRadiusBonusPercent": 20,
+            "beaconFinaleRadiusMeters": 6.0,
+            "beaconFinaleDamagePercent": 220,
+            "beaconFinaleStunSeconds": 1.2,
+            "beaconFinaleToughness": 300,
+            "implemented": true
+          }
+        }
+      ]
+    },
+    "lightningHaste": {
+      "title": "雷电迅捷 · 专精",
+      "pointsPerLevel": 1,
+      "columns": [
+        "第一层",
+        "第二层",
+        "核心"
+      ],
+      "resetCost": "none (F6 development panel only, 2026-11-30)",
+      "rows": [
+        {
+          "id": "velocity",
+          "name": "疾电",
+          "note": "极速"
+        },
+        {
+          "id": "surge",
+          "name": "过载",
+          "note": "连势"
+        },
+        {
+          "id": "current",
+          "name": "长续",
+          "note": "护体"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "voltVelocity",
+          "row": "velocity",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "电驰疾影",
+          "glyph": "haste",
+          "icon": "Skills/Specs/lightning_haste_volt_velocity.png",
+          "tone": "storm",
+          "text": "移动速度加成再 +4% / +8% / +12%，全动作速度加成再 +3% / +6% / +9%。",
+          "requires": [],
+          "effect": {
+            "stat": "moveBonusPercent",
+            "perRank": 4,
+            "actionBonusPerRank": 3,
+            "implemented": true
+          }
+        },
+        {
+          "id": "flashStep",
+          "row": "velocity",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "雷闪轻身",
+          "glyph": "stride",
+          "icon": "Skills/Specs/lightning_haste_flash_step.png",
+          "tone": "storm",
+          "text": "迅捷期间闪避距离 +0.55 / +1.10 米，闪避与奔跑体力消耗 -20% / -35%，体力自然恢复速度 +25% / +45%。",
+          "requires": [
+            {
+              "skill": "voltVelocity",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "flashStepRank",
+            "perRank": 1,
+            "dodgeDistanceRank1CM": 55,
+            "dodgeDistanceRank2CM": 110,
+            "staminaCostCutRank1": 20,
+            "staminaCostCutRank2": 35,
+            "staminaRegenRank1": 25,
+            "staminaRegenRank2": 45,
+            "implemented": true
+          }
+        },
+        {
+          "id": "staticWeapon",
+          "row": "surge",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "静电充盈",
+          "glyph": "volt",
+          "icon": "Skills/Specs/lightning_haste_static_weapon.png",
+          "tone": "storm",
+          "text": "迅捷生效期间全武器与魔法暴击率 +4% / +8% / +12%，暴击伤害 +8% / +16% / +24%。",
+          "requires": [],
+          "effect": {
+            "stat": "critChancePercent",
+            "perRank": 4,
+            "critDamagePercentPerRank": 8,
+            "implemented": true
+          }
+        },
+        {
+          "id": "thunderMomentum",
+          "row": "surge",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "奔雷连势",
+          "glyph": "surge",
+          "icon": "Skills/Specs/lightning_haste_thunder_momentum.png",
+          "tone": "storm",
+          "text": "迅捷期间每次击杀叠 1 层奔雷势（上限 5 层）：每层额外 +2% / +3.5% 动作速度与 +2% / +3% 移速，并立即回复 8 / 14 点体力与 5 / 9 点魔法。",
+          "requires": [
+            {
+              "skill": "staticWeapon",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "thunderMomentumRank",
+            "perRank": 1,
+            "maxStacks": 5,
+            "actionPerStackRank1": 2,
+            "actionPerStackRank2": 3.5,
+            "movePerStackRank1": 2,
+            "movePerStackRank2": 3,
+            "killStaminaRank1": 8,
+            "killStaminaRank2": 14,
+            "killManaRank1": 5,
+            "killManaRank2": 9,
+            "implemented": true
+          }
+        },
+        {
+          "id": "blinkArcCore",
+          "row": "surge",
+          "column": 2,
+          "maxRank": 1,
+          "cost": 3,
+          "name": "瞬雷残影",
+          "glyph": "core",
+          "icon": "Skills/Specs/lightning_haste_blink_arc_core.png",
+          "tone": "storm",
+          "text": "【核心】闪避路径中点爆发 3.8 米雷弧（+2 层感电与 0.6 秒眩晕，1.2 秒内置冷却，叠满 5 层正常触发过载眩晕与范围电爆）；击杀延长持续 1.0 秒（上限 +4.5 秒）并向 5.5 米追击电弧。",
+          "requires": [
+            {
+              "anyOf": [
+                "flashStep",
+                "thunderMomentum",
+                "phaseShield"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "blinkArcCore",
+            "perRank": 1,
+            "dodgeArcRadiusMeters": 3.8,
+            "dodgeArcBaseDamage": 45,
+            "dodgeArcMagicPercent": 75,
+            "dodgeArcElectrifyStacks": 2,
+            "dodgeArcStunSeconds": 0.6,
+            "dodgeArcCooldownSeconds": 1.2,
+            "killExtendSeconds": 1.0,
+            "killMaxExtendSeconds": 4.5,
+            "killArcRangeMeters": 5.5,
+            "killArcBaseDamage": 35,
+            "killArcMagicPercent": 65,
+            "killArcElectrifyStacks": 1,
+            "implemented": true
+          }
+        },
+        {
+          "id": "sustainedCurrent",
+          "row": "current",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "恒流蓄电",
+          "glyph": "time",
+          "icon": "Skills/Specs/lightning_haste_sustained_current.png",
+          "tone": "storm",
+          "text": "持续时间 +1.5 / +3.0 / +4.5 秒，冷却 -5% / -10% / -15%（占空比上限 85%），蓝耗 -8% / -16% / -24%。",
+          "requires": [],
+          "effect": {
+            "stat": "durationSeconds",
+            "perRank": 1.5,
+            "manaReductionPercentPerRank": 8,
+            "implemented": true,
+            "cooldownReductionPercentPerRank": 5
+          }
+        },
+        {
+          "id": "phaseShield",
+          "row": "current",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "电弧护体",
+          "glyph": "aegis",
+          "icon": "Skills/Specs/lightning_haste_phase_shield.png",
+          "tone": "storm",
+          "text": "迅捷生效期间受到伤害 -8% / -15%；成功闪避敌人近战或远程攻击时返还 2.5 / 4.5 秒冷却并回复 12 / 20 点体力，单次迅捷上限 5 次。",
+          "requires": [
+            {
+              "skill": "sustainedCurrent",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "phaseShieldRank",
+            "perRank": 1,
+            "damageReductionRank1": 8,
+            "damageReductionRank2": 15,
+            "dodgeCooldownRank1": 2.5,
+            "dodgeCooldownRank2": 4.5,
+            "dodgeStaminaRank1": 12,
+            "dodgeStaminaRank2": 20,
+            "maxDodgeTriggers": 5,
+            "implemented": true
+          }
+        }
+      ]
+    },
+    "holyLight": {
+      "title": "圣光 · 专精",
+      "pointsPerLevel": 1,
+      "columns": [
+        "第一层",
+        "第二层",
+        "核心"
+      ],
+      "resetCost": "none (F6 development panel only, 2026-11-29)",
+      "rows": [
+        {
+          "id": "blessing",
+          "name": "庇护",
+          "note": "疗愈"
+        },
+        {
+          "id": "smite",
+          "name": "惩戒",
+          "note": "驱邪"
+        },
+        {
+          "id": "grace",
+          "name": "恩典",
+          "note": "运转"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "radiantMend",
+          "row": "blessing",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "慈光愈合",
+          "glyph": "mend",
+          "icon": "Skills/Specs/holy_light_radiant_mend.png",
+          "tone": "holy",
+          "text": "圣光治疗量 +15% / +30% / +45%，并附加 4.0 秒持续恢复（2 / 3 / 4 层，每秒回复 1%×层数 的最大生命值）。",
+          "requires": [],
+          "effect": {
+            "stat": "healPercent",
+            "perRank": 15,
+            "renewalStacksRank1": 2,
+            "renewalStacksRank2": 3,
+            "renewalStacksRank3": 4,
+            "renewalSeconds": 4.0,
+            "implemented": true
+          }
+        },
+        {
+          "id": "purifyAegis",
+          "row": "blessing",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "净罪圣佑",
+          "glyph": "aegis",
+          "icon": "Skills/Specs/holy_light_purify_aegis.png",
+          "tone": "holy",
+          "text": "净化 2 / 4 项负面状态；每成功净化 1 项额外回复 6% / 10% 最大生命（上限 3 次），并赋予 4.5 / 6.0 秒圣佑减伤 20% / 32%。",
+          "requires": [
+            {
+              "skill": "radiantMend",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "purifyAegisRank",
+            "perRank": 1,
+            "cleanseRank1": 2,
+            "cleanseRank2": 4,
+            "wardReductionRank1": 20,
+            "wardReductionRank2": 32,
+            "wardSecondsRank1": 4.5,
+            "wardSecondsRank2": 6.0,
+            "cleanseHealPercentRank1": 6,
+            "cleanseHealPercentRank2": 10,
+            "cleanseHealMaxCount": 3,
+            "implemented": true
+          }
+        },
+        {
+          "id": "searingRadiance",
+          "row": "smite",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "炽烈圣裁",
+          "glyph": "smite",
+          "icon": "Skills/Specs/holy_light_searing_radiance.png",
+          "tone": "holy",
+          "text": "圣光伤害 +14% / +28% / +42%，亡灵与丧尸倍率提至 2.3× / 2.6× / 3.0×，并对亡灵目标附 120 / 200 / 280 点削韧。",
+          "requires": [],
+          "effect": {
+            "stat": "damagePercent",
+            "perRank": 14,
+            "zombieMultiplierRank1": 2.3,
+            "zombieMultiplierRank2": 2.6,
+            "zombieMultiplierRank3": 3.0,
+            "toughnessRank1": 120,
+            "toughnessRank2": 200,
+            "toughnessRank3": 280,
+            "implemented": true
+          }
+        },
+        {
+          "id": "judgmentBrand",
+          "row": "smite",
+          "column": 1,
+          "maxRank": 3,
+          "cost": 2,
+          "name": "神罚烙印",
+          "glyph": "brand",
+          "icon": "Skills/Specs/holy_light_judgment_brand.png",
+          "tone": "holy",
+          "text": "无视 15% / 25% / 35% 魔抗；命中施加 5.0 秒魔抗蚀刻 -15% / -22% / -30% 与 1 / 2 / 3 层虚弱，并触发 3.5 米 40% / 55% / 70% 溅射伤害。",
+          "requires": [
+            {
+              "skill": "searingRadiance",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "judgmentBrandRank",
+            "perRank": 1,
+            "ignoreResistRank1": 15,
+            "ignoreResistRank2": 25,
+            "ignoreResistRank3": 35,
+            "splashRadiusMeters": 3.5,
+            "splashDamageRank1": 40,
+            "splashDamageRank2": 55,
+            "splashDamageRank3": 70,
+            "shredRank1": 15,
+            "shredRank2": 22,
+            "shredRank3": 30,
+            "shredSeconds": 5.0,
+            "weaknessStacksRank1": 1,
+            "weaknessStacksRank2": 2,
+            "weaknessStacksRank3": 3,
+            "implemented": true
+          }
+        },
+        {
+          "id": "martyrAegisCore",
+          "row": "smite",
+          "column": 2,
+          "maxRank": 1,
+          "cost": 3,
+          "name": "光盾圣耀",
+          "glyph": "core",
+          "icon": "Skills/Specs/holy_light_martyr_aegis_core.png",
+          "tone": "holy",
+          "text": "【核心】溢出治疗按 60% 转化为 8.0 秒光盾（上限最大生命 35%）；破盾或结束时引爆 4.5 米圣爆，造成 120% 圣光伤害 + 1.5 秒眩晕与 180 cm 击退，对 3.5 米内亡灵额外 +35%。",
+          "requires": [
+            {
+              "anyOf": [
+                "purifyAegis",
+                "judgmentBrand",
+                "graceOverflow"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "martyrAegisCore",
+            "perRank": 1,
+            "shieldConvertPercent": 60,
+            "shieldMaxHpPercent": 35,
+            "shieldDurationSeconds": 8.0,
+            "novaRadiusMeters": 4.5,
+            "novaDamagePercent": 120,
+            "novaStunSeconds": 1.5,
+            "novaKnockbackCM": 180,
+            "blindRadiusMeters": 3.5,
+            "blindStunSeconds": 1.6,
+            "blindZombieBonusPercent": 35,
+            "implemented": true
+          }
+        },
+        {
+          "id": "beaconReach",
+          "row": "grace",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "圣辉远照",
+          "glyph": "reach",
+          "icon": "Skills/Specs/holy_light_beacon_reach.png",
+          "tone": "holy",
+          "text": "锁定距离 +3.5 / +7.0 / +10.5 米，吸附半径 +0.8 / +1.6 / +2.4 米，施法速度 +10% / +20% / +30%，冷却 -4% / -8% / -12%。",
+          "requires": [],
+          "effect": {
+            "stat": "rangeMeters",
+            "perRank": 3.5,
+            "aimRadiusMetersPerRank": 0.8,
+            "castSpeedPercentPerRank": 10,
+            "implemented": true,
+            "cooldownReductionPercentPerRank": 4.0
+          }
+        },
+        {
+          "id": "graceOverflow",
+          "row": "grace",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "恩典涌流",
+          "glyph": "grace",
+          "icon": "Skills/Specs/holy_light_grace_overflow.png",
+          "tone": "holy",
+          "text": "蓝耗 -12% / -24%（保底为基础蓝耗的 20%）；危急急救或击杀时返还 1.2 / 2.0 秒冷却（冷却保底 1.5 秒）与 6 / 10 点魔法，并获 1 / 2 层加速（5.0 秒）。",
+          "requires": [
+            {
+              "skill": "beaconReach",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "graceOverflowRank",
+            "perRank": 1,
+            "manaReductionRank1": 12,
+            "manaReductionRank2": 24,
+            "hasteStacksRank1": 1,
+            "hasteStacksRank2": 2,
+            "hasteSeconds": 5.0,
+            "emergencyHpPercent": 50,
+            "cooldownRefundRank1": 1.2,
+            "cooldownRefundRank2": 2.0,
+            "manaRefundRank1": 6,
+            "manaRefundRank2": 10,
             "implemented": true
           }
         }
@@ -2600,456 +4472,8 @@
         }
       ]
     },
-    "flameArmor": {
-      "title": "灼锋焰甲 · 专精",
-      "pointsPerLevel": 1,
-      "columns": [
-        "第一层",
-        "第二层",
-        "核心"
-      ],
-      "resetCost": "none (F6 development panel only, 2026-11-30)",
-      "rows": [
-        {
-          "id": "edge",
-          "name": "刃焰",
-          "note": "附魔"
-        },
-        {
-          "id": "ring",
-          "name": "炎环",
-          "note": "熔域"
-        },
-        {
-          "id": "ember",
-          "name": "薪续",
-          "note": "护体"
-        }
-      ],
-      "nodes": [
-        {
-          "id": "blazingEdge",
-          "row": "edge",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "炽锋淬火",
-          "glyph": "flame",
-          "icon": "Skills/Specs/flame_armor_blazing_edge.png",
-          "tone": "fire",
-          "text": "武器附伤 +10%（满级 +30%）；武器命中额外施加 1 层灼烧（3.0 s，倍率 0.25 / 0.35 / 0.45，单目标 0.6 s 冷却）",
-          "requires": [],
-          "effect": {
-            "stat": "weaponDamagePercent",
-            "perRank": 10,
-            "burnSeconds": 3.0,
-            "burnMulRank1": 0.25,
-            "burnMulRank2": 0.35,
-            "burnMulRank3": 0.45,
-            "burnIcdSeconds": 0.6,
-            "implemented": true
-          }
-        },
-        {
-          "id": "cinderSunder",
-          "row": "edge",
-          "column": 1,
-          "maxRank": 2,
-          "cost": 2,
-          "name": "焰蚀破防",
-          "glyph": "sunder",
-          "icon": "Skills/Specs/flame_armor_cinder_sunder.png",
-          "tone": "fire",
-          "text": "焰甲附伤与光环无视 18% / 32% 魔抗；武器命中已灼烧目标时，施加 4.0 s 火焰易伤 +10% / +18% 并附加 45 / 80 点韧性伤害（单目标 0.8 s 冷却）",
-          "requires": [
-            {
-              "skill": "blazingEdge",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "cinderSunderRank",
-            "perRank": 1,
-            "ignoreResistRank1": 18,
-            "ignoreResistRank2": 32,
-            "fireVulnRank1": 10,
-            "fireVulnRank2": 18,
-            "fireVulnSeconds": 4.0,
-            "toughnessRank1": 45,
-            "toughnessRank2": 80,
-            "sunderIcdSeconds": 0.8,
-            "implemented": true
-          }
-        },
-        {
-          "id": "searingRing",
-          "row": "ring",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "烈焰扩环",
-          "glyph": "rings",
-          "icon": "Skills/Specs/flame_armor_searing_ring.png",
-          "tone": "fire",
-          "text": "灼烧光环半径 +12%（满级 +36%），每拍近身灼烧伤害 +15%（满级 +45%）",
-          "requires": [],
-          "effect": {
-            "stat": "auraRadiusPercent",
-            "perRank": 12,
-            "auraDamagePercentPerRank": 15,
-            "implemented": true
-          }
-        },
-        {
-          "id": "emberMire",
-          "row": "ring",
-          "column": 1,
-          "maxRank": 2,
-          "cost": 2,
-          "name": "余烬压迫",
-          "glyph": "drag",
-          "icon": "Skills/Specs/flame_armor_ember_mire.png",
-          "tone": "fire",
-          "text": "光环每 2 拍（1.0 s）对范围内敌人施加 1 层灼烧（3.0 s，倍率 0.30 / 0.42）与 1.2 s 减速 −20% / −32%；光环内每存在 1 名敌人使本拍光环伤害 +5% / +8%（最多 5 名）",
-          "requires": [
-            {
-              "skill": "searingRing",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "emberMireRank",
-            "perRank": 1,
-            "burnEveryTicks": 2,
-            "burnSeconds": 3.0,
-            "burnMulRank1": 0.3,
-            "burnMulRank2": 0.42,
-            "slowRank1": 20,
-            "slowRank2": 32,
-            "slowSeconds": 1.2,
-            "crowdBonusRank1": 5,
-            "crowdBonusRank2": 8,
-            "crowdMaxTargets": 5,
-            "implemented": true
-          }
-        },
-        {
-          "id": "cinderDetonateCore",
-          "row": "ring",
-          "column": 2,
-          "maxRank": 1,
-          "cost": 4,
-          "name": "焚锋引爆",
-          "glyph": "core",
-          "icon": "Skills/Specs/flame_armor_cinder_detonate_core.png",
-          "tone": "fire",
-          "text": "核心专精。武器命中持有 ≥3 层灼烧的敌人时，消耗最多 3 层灼烧引发 3.2 m 烈焰爆燃：造成 140% 武器附伤 + 每层 25% 魔攻范围火焰伤害与 180 削韧（单目标 2.5 s 冷却），并延长当前焰甲 +1.0 s（单次最多 +6.0 s）",
-          "requires": [
-            {
-              "anyOf": [
-                "cinderSunder",
-                "emberMire",
-                "flameWard"
-              ],
-              "level": 1
-            },
-            {
-              "pointsInvested": 10
-            }
-          ],
-          "effect": {
-            "stat": "cinderDetonateCore",
-            "perRank": 1,
-            "minBurnStacks": 3,
-            "consumeMaxStacks": 3,
-            "blastRadiusMeters": 3.2,
-            "weaponDamagePercent": 140,
-            "magicPerStackPercent": 25,
-            "blastToughness": 180,
-            "targetCooldownSeconds": 2.5,
-            "extendSeconds": 1.0,
-            "maxExtendSeconds": 6.0,
-            "implemented": true
-          }
-        },
-        {
-          "id": "lastingEmber",
-          "row": "ember",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "长明薪火",
-          "glyph": "ember",
-          "icon": "Skills/Specs/flame_armor_lasting_ember.png",
-          "tone": "fire",
-          "text": "焰甲持续 +3.0 s（满级 +9.0 s），基础冷却 −4.0 s（满级 −12.0 s），魔法消耗 −6%（满级 −18%）",
-          "requires": [],
-          "effect": {
-            "stat": "durationSeconds",
-            "perRank": 3,
-            "cooldownReductionPerRank": 4,
-            "manaReductionPercentPerRank": 6,
-            "implemented": true
-          }
-        },
-        {
-          "id": "flameWard",
-          "row": "ember",
-          "column": 1,
-          "maxRank": 2,
-          "cost": 2,
-          "name": "火衣护体",
-          "glyph": "ward",
-          "icon": "Skills/Specs/flame_armor_flame_ward.png",
-          "tone": "fire",
-          "text": "焰甲期间承受伤害 −10% / −18%；受到敌人近战伤害时反击 120% / 180% 光环伤害并施加 1 层灼烧（单目标 1.0 s 冷却）；焰甲期间击杀敌人返还 1.2 / 2.0 s 冷却与 6 / 10 点魔法（限 6 次）",
-          "requires": [
-            {
-              "skill": "lastingEmber",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "flameWardRank",
-            "perRank": 1,
-            "damageReductionRank1": 10,
-            "damageReductionRank2": 18,
-            "retaliateRatioRank1": 120,
-            "retaliateRatioRank2": 180,
-            "retaliateIcdSeconds": 1.0,
-            "killCooldownRank1": 1.2,
-            "killCooldownRank2": 2.0,
-            "killManaRank1": 6,
-            "killManaRank2": 10,
-            "killRefluxMax": 6,
-            "implemented": true
-          }
-        }
-      ]
-    },
-    "iceArmor": {
-      "title": "坚冰铠甲 · 专精",
-      "pointsPerLevel": 1,
-      "columns": [
-        "第一层",
-        "第二层",
-        "核心"
-      ],
-      "resetCost": "none (F6 development panel only, 2026-11-30)",
-      "rows": [
-        {
-          "id": "bastion",
-          "name": "坚壁",
-          "note": "重甲"
-        },
-        {
-          "id": "frost",
-          "name": "寒域",
-          "note": "压制"
-        },
-        {
-          "id": "flow",
-          "name": "霜息",
-          "note": "运转"
-        }
-      ],
-      "nodes": [
-        {
-          "id": "permafrostPlate",
-          "row": "bastion",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "永冻重铠",
-          "glyph": "bastion",
-          "icon": "Skills/Specs/ice_armor_permafrost_plate.png",
-          "tone": "ice",
-          "text": "冰甲提供的物理防御与魔法防御 +15%（满级 +45%），激活期间最终承伤额外 −5%（满级 −15%）",
-          "requires": [],
-          "effect": {
-            "stat": "defensePercent",
-            "perRank": 15,
-            "damageReductionPerRank": 5,
-            "implemented": true
-          }
-        },
-        {
-          "id": "glacialThorns",
-          "row": "bastion",
-          "column": 1,
-          "maxRank": 2,
-          "cost": 2,
-          "name": "寒刺反噬",
-          "glyph": "thorn",
-          "icon": "Skills/Specs/ice_armor_glacial_thorns.png",
-          "tone": "ice",
-          "text": "受到近战攻击时反弹寒冰穿刺伤害（35% / 60% 魔攻 + 40% / 65% 冰甲物防）、额外 +1 层寒冷与 70 / 130 削韧；受到远程／魔法攻击时也会向攻击者反附 1 层寒冷（单目标 0.8 s 冷却）",
-          "requires": [
-            {
-              "skill": "permafrostPlate",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "glacialThornsRank",
-            "perRank": 1,
-            "magicRatioRank1": 35,
-            "magicRatioRank2": 60,
-            "defRatioRank1": 40,
-            "defRatioRank2": 65,
-            "extraMeleeChill": 1,
-            "toughnessRank1": 70,
-            "toughnessRank2": 130,
-            "rangedChillStacks": 1,
-            "icdSeconds": 0.8,
-            "implemented": true
-          }
-        },
-        {
-          "id": "bitterAura",
-          "row": "frost",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "凛寒扩域",
-          "glyph": "frost",
-          "icon": "Skills/Specs/ice_armor_bitter_aura.png",
-          "tone": "ice",
-          "text": "寒冷脉冲半径 +15%（满级 +45%），脉冲间隔 −0.2 s（满级 2.0 s → 1.4 s），寒冷持续 +0.6 s（满级 +1.8 s）",
-          "requires": [],
-          "effect": {
-            "stat": "auraRadiusPercent",
-            "perRank": 15,
-            "pulseReductionPerRank": 0.2,
-            "chillDurationPerRank": 0.6,
-            "implemented": true
-          }
-        },
-        {
-          "id": "frostbindChill",
-          "row": "frost",
-          "column": 1,
-          "maxRank": 2,
-          "cost": 2,
-          "name": "极寒压制",
-          "glyph": "freeze",
-          "icon": "Skills/Specs/ice_armor_frostbind_chill.png",
-          "tone": "ice",
-          "text": "寒冷脉冲附带寒霜魔法伤害（8 / 16 + 20% / 36% 魔攻）并施加 1 层虚弱；对已 ≥5 层寒冷或冻结目标额外 +1 层寒冷与 60 / 110 削韧",
-          "requires": [
-            {
-              "skill": "bitterAura",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "frostbindRank",
-            "perRank": 1,
-            "baseDamageRank1": 8,
-            "baseDamageRank2": 16,
-            "magicRatioRank1": 20,
-            "magicRatioRank2": 36,
-            "weaknessStacks": 1,
-            "deepChillThreshold": 5,
-            "deepExtraChill": 1,
-            "deepToughnessRank1": 60,
-            "deepToughnessRank2": 110,
-            "implemented": true
-          }
-        },
-        {
-          "id": "shatterAegisCore",
-          "row": "frost",
-          "column": 2,
-          "maxRank": 1,
-          "cost": 4,
-          "name": "碎甲寒爆",
-          "glyph": "core",
-          "icon": "Skills/Specs/ice_armor_shatter_aegis_core.png",
-          "tone": "ice",
-          "text": "核心专精。开启冰甲获得吸收 18% 最大生命 + 120% 冰甲物防的寒冰护盾；破盾、自然到期或再次施放刷新时向 5.5 m 爆发寒霜爆裂：造成 110% 魔攻 + 150% 冰甲物防范围冰伤、260 削韧与 4 层寒冷（≥4 寒直接冻结 1.5 s；单次施放仅爆一次）",
-          "requires": [
-            {
-              "anyOf": [
-                "glacialThorns",
-                "frostbindChill",
-                "frostRecovery"
-              ],
-              "level": 1
-            },
-            {
-              "pointsInvested": 10
-            }
-          ],
-          "effect": {
-            "stat": "shatterAegisCore",
-            "perRank": 1,
-            "shieldHpPercent": 18,
-            "shieldDefPercent": 120,
-            "novaRadiusMeters": 5.5,
-            "novaMagicPercent": 110,
-            "novaDefPercent": 150,
-            "novaToughness": 260,
-            "novaChillStacks": 4,
-            "freezeThreshold": 4,
-            "freezeSeconds": 1.5,
-            "implemented": true
-          }
-        },
-        {
-          "id": "enduringFrost",
-          "row": "flow",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "凝霜绵延",
-          "glyph": "time",
-          "icon": "Skills/Specs/ice_armor_enduring_frost.png",
-          "tone": "ice",
-          "text": "冰甲持续 +3.0 s（满级 +9.0 s），基础冷却 −2.5 s（满级 −7.5 s），魔法消耗 −8%（满级 −24%）",
-          "requires": [],
-          "effect": {
-            "stat": "durationSeconds",
-            "perRank": 3,
-            "cooldownReductionPerRank": 2.5,
-            "manaReductionPercentPerRank": 8,
-            "implemented": true
-          }
-        },
-        {
-          "id": "frostRecovery",
-          "row": "flow",
-          "column": 1,
-          "maxRank": 2,
-          "cost": 2,
-          "name": "冰心回涌",
-          "glyph": "reflux",
-          "icon": "Skills/Specs/ice_armor_frost_recovery.png",
-          "tone": "ice",
-          "text": "冰甲存续期间每秒回复 2.5 / 4.5 点魔法与 3.0 / 5.5 点生命；每次承受敌方有效打击或冰甲脉冲击冻敌人时，缩减冰甲冷却 0.8 / 1.4 s（单次冰甲限 6 次）",
-          "requires": [
-            {
-              "skill": "enduringFrost",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "frostRecoveryRank",
-            "perRank": 1,
-            "manaPerSecRank1": 2.5,
-            "manaPerSecRank2": 4.5,
-            "hpPerSecRank1": 3.0,
-            "hpPerSecRank2": 5.5,
-            "cooldownRefundRank1": 0.8,
-            "cooldownRefundRank2": 1.4,
-            "maxRefundTriggers": 6,
-            "implemented": true
-          }
-        }
-      ]
-    },
-    "lightningStrike": {
-      "title": "闪电 · 专精",
+    "shieldCharge": {
+      "title": "盾牌冲撞 · 专精",
       "pointsPerLevel": 1,
       "columns": [
         "第一层",
@@ -3059,912 +4483,242 @@
       "resetCost": "none (F6 development panel only, 2026-11-29)",
       "rows": [
         {
-          "id": "chain",
-          "name": "连锁",
-          "note": "群清"
+          "id": "impact",
+          "name": "破阵",
+          "note": "重撞"
         },
         {
-          "id": "overload",
-          "name": "过载",
-          "note": "感电"
+          "id": "bulwark",
+          "name": "铁壁",
+          "note": "反震"
         },
         {
           "id": "tempo",
-          "name": "迅雷",
-          "note": "运转"
+          "name": "迅袭",
+          "note": "连战"
         }
       ],
       "nodes": [
         {
-          "id": "arcRelay",
-          "row": "chain",
+          "id": "heavyImpact",
+          "row": "impact",
           "column": 0,
           "maxRank": 3,
           "cost": 1,
-          "name": "弧光延链",
-          "glyph": "chain",
-          "icon": "Skills/Specs/lightning_strike_arc_relay.png",
-          "tone": "storm",
-          "text": "最大传导目标 +1（满级 +3），连锁跳跃距离 +1.2 m（满级 +3.6 m 至 6.6 m）",
-          "requires": [],
-          "effect": {
-            "stat": "extraTargets",
-            "perRank": 1,
-            "chainRangeMetersPerRank": 1.2,
-            "implemented": true
-          }
-        },
-        {
-          "id": "surgeConduct",
-          "row": "chain",
-          "column": 1,
-          "maxRank": 2,
-          "cost": 2,
-          "name": "递进增压",
-          "glyph": "surge",
-          "icon": "Skills/Specs/lightning_strike_surge_conduct.png",
-          "tone": "storm",
-          "text": "取消每跳 −10% 伤害衰减，改为每多传导 1 跳伤害 +6% / +12%（上限计 6 跳），且每跳附加 80 / 150 点韧性伤害",
-          "requires": [
-            {
-              "skill": "arcRelay",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "surgeConductRank",
-            "perRank": 1,
-            "rampPercentRank1": 6,
-            "rampPercentRank2": 12,
-            "rampMaxHops": 6,
-            "toughnessRank1": 80,
-            "toughnessRank2": 150,
-            "implemented": true
-          }
-        },
-        {
-          "id": "highVoltage",
-          "row": "overload",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "高压感电",
-          "glyph": "voltage",
-          "icon": "Skills/Specs/lightning_strike_high_voltage.png",
-          "tone": "storm",
-          "text": "闪电施加感电提至 2 / 2 / 3 层，感电持续 +1.0 / +2.0 / +3.0 s（至 7.0 s），每层电伤易伤提至 4% / 5% / 6%",
-          "requires": [],
-          "effect": {
-            "stat": "highVoltageRank",
-            "perRank": 1,
-            "stacksRank1": 2,
-            "stacksRank2": 2,
-            "stacksRank3": 3,
-            "durationBonusPerRank": 1.0,
-            "electricBonusRank1": 4,
-            "electricBonusRank2": 5,
-            "electricBonusRank3": 6,
-            "implemented": true
-          }
-        },
-        {
-          "id": "superconduct",
-          "row": "overload",
-          "column": 1,
-          "maxRank": 3,
-          "cost": 2,
-          "name": "超导过载",
-          "glyph": "overload",
-          "icon": "Skills/Specs/lightning_strike_superconduct.png",
-          "tone": "storm",
-          "text": "闪电触发过载的感电门槛降至 4 / 4 / 3 层，过载半径 +1.25 / +2.25 / +3.25 m（至 5.50 m），过载伤害 +35% / +70% / +110%；过载命中施加 4.0 s 魔抗蚀刻（削减魔抗 15% / 22% / 30%）",
-          "requires": [
-            {
-              "skill": "highVoltage",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "superconductRank",
-            "perRank": 1,
-            "thresholdRank1": 4,
-            "thresholdRank2": 4,
-            "thresholdRank3": 3,
-            "rangeBonusRank1Meters": 1.25,
-            "rangeBonusRank2Meters": 2.25,
-            "rangeBonusRank3Meters": 3.25,
-            "damageBonusRank1": 35,
-            "damageBonusRank2": 70,
-            "damageBonusRank3": 110,
-            "shredRank1": 15,
-            "shredRank2": 22,
-            "shredRank3": 30,
-            "shredSeconds": 4.0,
-            "implemented": true
-          }
-        },
-        {
-          "id": "voltaicBounceCore",
-          "row": "overload",
-          "column": 2,
-          "maxRank": 1,
-          "cost": 3,
-          "name": "孤雷回弹",
-          "glyph": "core",
-          "icon": "Skills/Specs/lightning_strike_voltaic_bounce_core.png",
-          "tone": "storm",
-          "text": "周围新目标不足时，剩余传导可在 2 名及以上可见目标间往返弹跳（不连续自弹，重复命中保留 75% 伤害且正常叠感电与递进增压）；若仅余 1 名孤立目标，剩余传导凝聚为 0.28 s 后的高空天雷劈击，每段剩余传导追加 +35% 主伤（上限 4 段共 +140%）+ 1 层感电 + 180 削韧",
-          "requires": [
-            {
-              "anyOf": [
-                "surgeConduct",
-                "superconduct",
-                "staticReflux"
-              ],
-              "level": 1
-            },
-            {
-              "pointsInvested": 10
-            }
-          ],
-          "effect": {
-            "stat": "voltaicBounceCore",
-            "perRank": 1,
-            "repeatDamagePercent": 75,
-            "skyThunderDelaySeconds": 0.28,
-            "skyThunderPerHopPercent": 35,
-            "skyThunderMaxHops": 4,
-            "skyThunderElectrifyStacks": 1,
-            "skyThunderToughness": 180,
-            "implemented": true
-          }
-        },
-        {
-          "id": "farReach",
-          "row": "tempo",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "远距锁雷",
-          "glyph": "reach",
-          "icon": "Skills/Specs/lightning_strike_far_reach.png",
-          "tone": "storm",
-          "text": "施法距离 +3.0 m（满级 +9.0 m 至 18.0 m），锁定容差 +0.6 m（满级 4.8 m），基础冷却 −1.0 s（满级 9.0 s），施法手势速度 +10%（满级 +30%）",
-          "requires": [],
-          "effect": {
-            "stat": "rangeMeters",
-            "perRank": 3.0,
-            "aimRadiusMetersPerRank": 0.6,
-            "cooldownReductionPerRank": 1.0,
-            "castSpeedPercentPerRank": 10,
-            "implemented": true
-          }
-        },
-        {
-          "id": "staticReflux",
-          "row": "tempo",
-          "column": 1,
-          "maxRank": 2,
-          "cost": 2,
-          "name": "静电回涌",
-          "glyph": "reflux",
-          "icon": "Skills/Specs/lightning_strike_static_reflux.png",
-          "tone": "storm",
-          "text": "闪电暴击率 +8% / +16%、暴击伤害 +20% / +35%；每次触发过载或击杀敌人缩短闪电冷却 1.2 / 2.0 s 并返还 8 / 14 点魔法（单次施法上限 4 次）",
-          "requires": [
-            {
-              "skill": "farReach",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "staticRefluxRank",
-            "perRank": 1,
-            "critChanceRank1": 8,
-            "critChanceRank2": 16,
-            "critDamageRank1": 20,
-            "critDamageRank2": 35,
-            "cooldownRefundRank1": 1.2,
-            "cooldownRefundRank2": 2.0,
-            "manaRefundRank1": 8,
-            "manaRefundRank2": 14,
-            "maxTriggersPerCast": 4,
-            "implemented": true
-          }
-        }
-      ]
-    },
-    "thunderLance": {
-      "title": "贯穿雷枪 · 专精",
-      "pointsPerLevel": 1,
-      "columns": [
-        "第一层",
-        "第二层",
-        "核心"
-      ],
-      "resetCost": "none (F6 development panel only, 2026-11-29)",
-      "rows": [
-        {
-          "id": "rail",
-          "name": "贯轨",
-          "note": "穿透"
-        },
-        {
-          "id": "sniper",
-          "name": "狙裁",
-          "note": "爆杀"
-        },
-        {
-          "id": "capacitor",
-          "name": "迅充",
-          "note": "运转"
-        }
-      ],
-      "nodes": [
-        {
-          "id": "wideRail",
-          "row": "rail",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "磁轨扩束",
-          "glyph": "wide",
-          "icon": "Skills/Specs/thunder_lance_wide_rail.png",
-          "tone": "storm",
-          "text": "雷枪判定宽度 +25%（满级 +75%），最大射程 +12 m（满级 +36 m），命中击退距离 +25%（满级 +75%）",
-          "requires": [],
-          "effect": {
-            "stat": "widthPercent",
-            "perRank": 25,
-            "rangeMetersPerRank": 12.0,
-            "knockbackPercentPerRank": 25,
-            "implemented": true
-          }
-        },
-        {
-          "id": "pierceSurge",
-          "row": "rail",
-          "column": 1,
-          "maxRank": 2,
-          "cost": 2,
-          "name": "贯体震爆",
-          "glyph": "pierce",
-          "icon": "Skills/Specs/thunder_lance_pierce_surge.png",
-          "tone": "storm",
-          "text": "每多贯穿 1 名敌人，后续目标伤害 +10% / +18%（上限 4 层）；单发附带 160 / 300 点韧性伤害；光束终点引爆 2.8 / 3.8 m 电磁震爆（主伤 35% / 55% + 1 层感电）",
-          "requires": [
-            {
-              "skill": "wideRail",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "pierceSurgeRank",
-            "perRank": 1,
-            "pierceRampRank1": 10,
-            "pierceRampRank2": 18,
-            "maxPierceStacks": 4,
-            "toughnessRank1": 160,
-            "toughnessRank2": 300,
-            "endBlastRadiusRank1": 2.8,
-            "endBlastRadiusRank2": 3.8,
-            "endBlastDamageRank1": 35,
-            "endBlastDamageRank2": 55,
-            "endBlastElectrifyStacks": 1,
-            "implemented": true
-          }
-        },
-        {
-          "id": "voltAmplify",
-          "row": "sniper",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "高压导爆",
-          "glyph": "volt",
-          "icon": "Skills/Specs/thunder_lance_volt_amplify.png",
-          "tone": "storm",
-          "text": "每层感电提供的雷枪增伤提至 14% / 18% / 22%（上限 10 层），雷枪施加感电提至 2 / 3 / 3 层，感电时长 +1.0 / +2.0 / +3.0 s（至 8.0 s）",
-          "requires": [],
-          "effect": {
-            "stat": "stackDamagePercent",
-            "perRank": 4,
-            "maxElectrifyBonusStacks": 10,
-            "electrifyStacksRank1": 2,
-            "electrifyStacksRank2": 3,
-            "electrifyStacksRank3": 3,
-            "electrifyDurationBonusPerRank": 1.0,
-            "implemented": true
-          }
-        },
-        {
-          "id": "railSunder",
-          "row": "sniper",
-          "column": 1,
-          "maxRank": 3,
-          "cost": 2,
-          "name": "穿魔狙心",
-          "glyph": "reticle",
-          "icon": "Skills/Specs/thunder_lance_rail_sunder.png",
-          "tone": "storm",
-          "text": "雷枪无视目标 18% / 30% / 42% 魔法抗性；直击头部要害暴击伤害额外 +25% / +45% / +65%；满充命中或命中 ≥3 层感电目标施加 5.0 s 魔抗蚀刻（魔抗 −15% / −22% / −30%）",
-          "requires": [
-            {
-              "skill": "voltAmplify",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "railSunderRank",
-            "perRank": 1,
-            "ignoreResistRank1": 18,
-            "ignoreResistRank2": 30,
-            "ignoreResistRank3": 42,
-            "headshotCritDamageRank1": 25,
-            "headshotCritDamageRank2": 45,
-            "headshotCritDamageRank3": 65,
-            "shredRank1": 15,
-            "shredRank2": 22,
-            "shredRank3": 30,
-            "shredSeconds": 5.0,
-            "shredMinElectrify": 3,
-            "implemented": true
-          }
-        },
-        {
-          "id": "mobileOverchargeCore",
-          "row": "sniper",
-          "column": 2,
-          "maxRank": 1,
-          "cost": 3,
-          "name": "行雷过充",
-          "glyph": "core",
-          "icon": "Skills/Specs/thunder_lance_mobile_overcharge_core.png",
-          "tone": "storm",
-          "text": "彻底解除蓄力定身（允许 65% 移速边移动边瞄准，并获 30% 蓄力减伤）；满充后继续按住进入 1.0 s 过充段（100% → 135% 伤害），过充释放的光柱加粗、可穿透至多 2.0 m 掩体/薄墙/冰墙直击墙后敌人，并对非免疫目标附加 1.2 s 强晕",
-          "requires": [
-            {
-              "anyOf": [
-                "pierceSurge",
-                "railSunder",
-                "arcReflux"
-              ],
-              "level": 1
-            },
-            {
-              "pointsInvested": 10
-            }
-          ],
-          "effect": {
-            "stat": "mobileOverchargeCore",
-            "perRank": 1,
-            "moveSpeedPercent": 65,
-            "chargeDamageReductionPercent": 30,
-            "overchargeSeconds": 1.0,
-            "overchargeDamageBonusPercent": 35,
-            "wallPierceMeters": 2.0,
-            "overchargeStunSeconds": 1.2,
-            "overchargeBeamWidthScale": 1.75,
-            "implemented": true
-          }
-        },
-        {
-          "id": "rapidCapacitor",
-          "row": "capacitor",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "极速电容",
-          "glyph": "haste",
-          "icon": "Skills/Specs/thunder_lance_rapid_capacitor.png",
-          "tone": "storm",
-          "text": "蓄力耗时 −14% / −26% / −38%（满充 2.5 s → 1.55 s，最低起射同步缩短），未满充散射角 −25% / −50% / −75%，魔法消耗 −8% / −16% / −24%",
-          "requires": [],
-          "effect": {
-            "stat": "rapidCapacitorRank",
-            "perRank": 1,
-            "chargeReductionRank1": 14,
-            "chargeReductionRank2": 26,
-            "chargeReductionRank3": 38,
-            "spreadReductionPerRank": 25,
-            "manaReductionPerRank": 8,
-            "implemented": true
-          }
-        },
-        {
-          "id": "arcReflux",
-          "row": "capacitor",
-          "column": 1,
-          "maxRank": 2,
-          "cost": 2,
-          "name": "超导回充",
-          "glyph": "reflux",
-          "icon": "Skills/Specs/thunder_lance_arc_reflux.png",
-          "tone": "storm",
-          "text": "雷枪基础冷却 −3.0 / −6.0 s；每次直击要害、触发过载或击杀敌人，缩短雷枪冷却 1.8 / 3.0 s 并返还 12 / 20 点魔法（单次施法上限 4 次）",
-          "requires": [
-            {
-              "skill": "rapidCapacitor",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "arcRefluxRank",
-            "perRank": 1,
-            "cooldownBonusRank1": 3.0,
-            "cooldownBonusRank2": 6.0,
-            "cooldownRefundRank1": 1.8,
-            "cooldownRefundRank2": 3.0,
-            "manaRefundRank1": 12,
-            "manaRefundRank2": 20,
-            "maxTriggersPerCast": 4,
-            "implemented": true
-          }
-        }
-      ]
-    },
-    "thunderJudgment": {
-      "title": "天罚神雷 · 专精",
-      "pointsPerLevel": 1,
-      "columns": [
-        "第一层",
-        "第二层",
-        "核心"
-      ],
-      "resetCost": "none (F6 development panel only, 2026-11-29)",
-      "rows": [
-        {
-          "id": "prison",
-          "name": "雷狱",
-          "note": "控场"
-        },
-        {
-          "id": "verdict",
-          "name": "裁决",
-          "note": "爆发"
-        },
-        {
-          "id": "majesty",
-          "name": "天威",
-          "note": "运转"
-        }
-      ],
-      "nodes": [
-        {
-          "id": "skyWeb",
-          "row": "prison",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "天网雷牢",
-          "glyph": "web",
-          "icon": "Skills/Specs/thunder_judgment_sky_web.png",
-          "tone": "storm",
-          "text": "天罚神雷六柱半径 +12%（满级 +36%，核心满伤区同步扩大），锁定射程 +3.5 m（满级 +10.5 m 至 40.5 m）",
-          "requires": [],
-          "effect": {
-            "stat": "radiusPercent",
-            "perRank": 12,
-            "rangeMetersPerRank": 3.5,
-            "implemented": true
-          }
-        },
-        {
-          "id": "stormBarrage",
-          "row": "prison",
-          "column": 1,
-          "maxRank": 2,
-          "cost": 2,
-          "name": "万雷齐鸣",
-          "glyph": "barrage",
-          "icon": "Skills/Specs/thunder_judgment_storm_barrage.png",
-          "tone": "storm",
-          "text": "每波万雷齐落追加 +1 / +2 道落雷，且每道落雷附加 60 / 110 点韧性伤害",
-          "requires": [
-            {
-              "skill": "skyWeb",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "barrageBolts",
-            "perRank": 1,
-            "toughnessRank1": 60,
-            "toughnessRank2": 110,
-            "implemented": true
-          }
-        },
-        {
-          "id": "conduitDetonation",
-          "row": "verdict",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "感电总爆",
-          "glyph": "detonate",
-          "icon": "Skills/Specs/thunder_judgment_conduit_detonation.png",
-          "tone": "storm",
-          "text": "终末神雷引爆感电每层增伤再 +3%（满级每层 +21%，10 层封顶 +210%）；2 级起强制过载门槛降至 2 层感电",
-          "requires": [],
-          "effect": {
-            "stat": "detonationBonusPercent",
-            "perRank": 3,
-            "overloadThresholdRank2": 2,
-            "implemented": true
-          }
-        },
-        {
-          "id": "divineSunder",
-          "row": "verdict",
-          "column": 1,
-          "maxRank": 3,
-          "cost": 2,
-          "name": "裂魔神裁",
-          "glyph": "sunder",
-          "icon": "Skills/Specs/thunder_judgment_divine_sunder.png",
-          "tone": "storm",
-          "text": "终末神雷无视目标 20% / 35% / 50% 魔法抗性，并对命中目标施加 5.0 s 魔抗蚀刻（魔抗 −18% / −28% / −38%）",
-          "requires": [
-            {
-              "skill": "conduitDetonation",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "divineSunderRank",
-            "perRank": 1,
-            "ignoreResistRank1": 20,
-            "ignoreResistRank2": 35,
-            "ignoreResistRank3": 50,
-            "shredRank1": 18,
-            "shredRank2": 28,
-            "shredRank3": 38,
-            "shredSeconds": 5.0,
-            "implemented": true
-          }
-        },
-        {
-          "id": "eternalCore",
-          "row": "verdict",
-          "column": 2,
-          "maxRank": 1,
-          "cost": 3,
-          "name": "永劫磁核",
-          "glyph": "core",
-          "icon": "Skills/Specs/thunder_judgment_eternal_core.png",
-          "tone": "storm",
-          "text": "终末裁决后六柱留阵共振 3.0 s 锁住中心「永劫磁核」：每 0.6 s 将普通与破韧敌人向心牵引 45 cm，并向最多 3 名敌人释放 35% 落雷伤害电弧（+1 层感电）；结束时六柱与磁核共同坍缩，引发 65% 终末神雷伤害与 200 削韧的二段雷爆",
-          "requires": [
-            {
-              "anyOf": [
-                "stormBarrage",
-                "divineSunder",
-                "stormReflux"
-              ],
-              "level": 1
-            },
-            {
-              "pointsInvested": 10
-            }
-          ],
-          "effect": {
-            "stat": "eternalCore",
-            "perRank": 1,
-            "durationSeconds": 3.0,
-            "tickSeconds": 0.6,
-            "pullCM": 45,
-            "maxArcTargets": 3,
-            "arcBarragePercent": 35,
-            "arcElectrifyStacks": 1,
-            "collapseVerdictPercent": 65,
-            "collapseToughness": 200,
-            "implemented": true
-          }
-        },
-        {
-          "id": "swiftTempest",
-          "row": "majesty",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "瞬凝雷护",
-          "glyph": "ward",
-          "icon": "Skills/Specs/thunder_judgment_swift_tempest.png",
-          "tone": "storm",
-          "text": "雷狱预警时长 −12% / −24% / −36%，魔法消耗 −8% / −16% / −24%；施放落锁时获得 3.8 s「瞬凝雷护」（全伤减免 10% / 18% / 26%）",
-          "requires": [],
-          "effect": {
-            "stat": "swiftTempestRank",
-            "perRank": 1,
-            "warningReductionPerRank": 12,
-            "manaReductionPerRank": 8,
-            "wardSeconds": 3.8,
-            "wardReductionRank1": 10,
-            "wardReductionRank2": 18,
-            "wardReductionRank3": 26,
-            "implemented": true
-          }
-        },
-        {
-          "id": "stormReflux",
-          "row": "majesty",
-          "column": 1,
-          "maxRank": 2,
-          "cost": 2,
-          "name": "劫雷回涌",
-          "glyph": "reflux",
-          "icon": "Skills/Specs/thunder_judgment_storm_reflux.png",
-          "tone": "storm",
-          "text": "天罚神雷区域内每次触发过载或击杀敌人，缩短天罚神雷冷却 1.5 / 2.5 s 并返还 10 / 16 点魔法（单次施法上限 6 次）",
-          "requires": [
-            {
-              "skill": "swiftTempest",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "stormRefluxRank",
-            "perRank": 1,
-            "cooldownRefundRank1": 1.5,
-            "cooldownRefundRank2": 2.5,
-            "manaRefundRank1": 10,
-            "manaRefundRank2": 16,
-            "maxTriggersPerCast": 6,
-            "implemented": true
-          }
-        }
-      ]
-    },
-    "stormDomain": {
-      "title": "雷暴领域 · 专精",
-      "pointsPerLevel": 1,
-      "columns": [
-        "第一层",
-        "第二层",
-        "核心"
-      ],
-      "resetCost": "none (F6 development panel only, 2026-11-29)",
-      "rows": [
-        {
-          "id": "canopy",
-          "name": "雷幕",
-          "note": "覆域"
-        },
-        {
-          "id": "pressure",
-          "name": "雷压",
-          "note": "破阵"
-        },
-        {
-          "id": "cruise",
-          "name": "巡航",
-          "note": "机动"
-        }
-      ],
-      "nodes": [
-        {
-          "id": "tempestCanopy",
-          "row": "canopy",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "雷云扩张",
-          "glyph": "canopy",
-          "icon": "Skills/Specs/storm_domain_tempest_canopy.png",
-          "tone": "storm",
-          "text": "领域半径 +12% / +24% / +36%，持续时长 +1.5 / +3.0 / +4.5 s，落雷间隔 −10% / −18% / −26%",
-          "requires": [],
-          "effect": {
-            "stat": "radiusPercent",
-            "perRank": 12,
-            "durationBonusPerRank": 1.5,
-            "strikeIntervalReductionRank1": 10,
-            "strikeIntervalReductionRank2": 18,
-            "strikeIntervalReductionRank3": 26,
-            "implemented": true
-          }
-        },
-        {
-          "id": "forkedSquall",
-          "row": "canopy",
-          "column": 1,
-          "maxRank": 2,
-          "cost": 2,
-          "name": "分叉骤雨",
-          "glyph": "squall",
-          "icon": "Skills/Specs/storm_domain_forked_squall.png",
-          "tone": "storm",
-          "text": "每拍额外补落 1 / 2 道副天雷锁击域内其他敌人（65% / 80% 伤，各独立链式传导）；链式传导距离提至 3.6 / 4.8 m，逐跳衰减降至 15% / 0%",
-          "requires": [
-            {
-              "skill": "tempestCanopy",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "forkedSquallRank",
-            "perRank": 1,
-            "extraBoltsRank1": 1,
-            "extraBoltsRank2": 2,
-            "subBoltDamageRank1": 65,
-            "subBoltDamageRank2": 80,
-            "chainRangeMetersRank1": 3.6,
-            "chainRangeMetersRank2": 4.8,
-            "chainDecayRank1": 15,
-            "chainDecayRank2": 0,
-            "implemented": true
-          }
-        },
-        {
-          "id": "conduitResonanceCore",
-          "row": "canopy",
-          "column": 2,
-          "exclusiveGroup": "stormDomainCore",
-          "maxRank": 1,
-          "cost": 3,
-          "name": "雷脉共鸣",
-          "glyph": "core",
-          "icon": "Skills/Specs/storm_domain_conduit_resonance_core.png",
-          "tone": "storm",
-          "text": "【核心二选一 · 与风暴信标互斥】领域激活期间，施放任意雷电魔法（闪电 / 贯穿雷枪 / 天罚神雷）或雷神之锤重击 / 雷电附魔命中时，头顶雷云立即向主目标同步补落 1 道共鸣天雷（0.5 s 间隔，115% 伤 + 2 层感电，不占自然落雷节拍）；领域期间全雷系技能暴击率+20%，每引动 3 次共鸣延长领域 +1.2 s（上限 +4.8 s）",
-          "requires": [
-            {
-              "anyOf": [
-                "forkedSquall",
-                "overloadCatalyst",
-                "eyeOfStorm"
-              ],
-              "level": 1
-            },
-            {
-              "pointsInvested": 10
-            }
-          ],
-          "effect": {
-            "stat": "conduitResonanceCore",
-            "perRank": 1,
-            "resonanceCooldown": 0.5,
-            "resonanceDamagePercent": 115,
-            "resonanceElectrifyStacks": 2,
-            "resonanceCritChance": 20,
-            "resonanceExtendEvery": 3,
-            "resonanceExtendSeconds": 1.2,
-            "resonanceMaxExtendSeconds": 4.8,
-            "implemented": true
-          }
-        },
-        {
-          "id": "staticPressure",
-          "row": "pressure",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "高压雷击",
-          "glyph": "pressure",
-          "icon": "Skills/Specs/storm_domain_static_pressure.png",
-          "tone": "storm",
-          "text": "落雷与传导伤害 +12% / +24% / +36%，眩晕时长 +0.15 / +0.30 / +0.45 s，每道主落雷附加 80 / 140 / 200 点韧性伤害",
+          "name": "重盾冲击",
+          "glyph": "impact",
+          "icon": "Skills/Specs/shield_charge_heavy_impact.png",
+          "tone": "steel",
+          "text": "冲撞伤害 +12% / +24% / +36%，削韧 +60 / +120 / +180，横扫宽度 +15 / +30 / +45 cm",
           "requires": [],
           "effect": {
             "stat": "damagePercent",
             "perRank": 12,
-            "stunBonusPerRank": 0.15,
-            "toughnessRank1": 80,
-            "toughnessRank2": 140,
-            "toughnessRank3": 200,
+            "toughnessBonusPerRank": 60,
+            "hitWidthBonusPerRank": 15,
             "implemented": true
           }
         },
         {
-          "id": "overloadCatalyst",
-          "row": "pressure",
+          "id": "armorShatter",
+          "row": "impact",
           "column": 1,
           "maxRank": 3,
           "cost": 2,
-          "name": "过载催化",
-          "glyph": "overload",
-          "icon": "Skills/Specs/storm_domain_overload_catalyst.png",
-          "tone": "storm",
-          "text": "每道落雷感电层数 +1 / +1 / +2、感电时长 +1.0 / +2.0 / +3.0 s；过载伤害 +25% / +50% / +80%、过载范围 +1.0 / +1.8 / +2.5 m，且过载命中附加 5.0 s 魔抗蚀刻（−15% / −22% / −30%）",
+          "name": "碎甲重震",
+          "glyph": "shatter",
+          "icon": "Skills/Specs/shield_charge_armor_shatter.png",
+          "tone": "steel",
+          "text": "命中附加 5.0 s 物理易伤（+10% / +18% / +26%）与 1 / 2 / 3 层暴击易伤（被暴击率 +5% / +10% / +15%）；撞击领主或将敌人顶撞上墙时额外爆发 +35% / +60% / +85% 震荡伤害并延长眩晕 +0.3 / +0.5 / +0.8 s",
           "requires": [
             {
-              "skill": "staticPressure",
+              "skill": "heavyImpact",
               "level": 2
             }
           ],
           "effect": {
-            "stat": "overloadCatalystRank",
+            "stat": "armorShatterRank",
             "perRank": 1,
-            "electrifyBonusRank1": 1,
-            "electrifyBonusRank2": 1,
-            "electrifyBonusRank3": 2,
-            "electrifyDurationBonusPerRank": 1.0,
-            "overloadDamageRank1": 25,
-            "overloadDamageRank2": 50,
-            "overloadDamageRank3": 80,
-            "overloadRangeMetersRank1": 1.0,
-            "overloadRangeMetersRank2": 1.8,
-            "overloadRangeMetersRank3": 2.5,
-            "shredRank1": 15,
-            "shredRank2": 22,
-            "shredRank3": 30,
-            "shredSeconds": 5.0,
+            "physVulnRank1": 10,
+            "physVulnRank2": 18,
+            "physVulnRank3": 26,
+            "physVulnSeconds": 5.0,
+            "critVulnStacksPerRank": 1,
+            "slamBonusRank1": 35,
+            "slamBonusRank2": 60,
+            "slamBonusRank3": 85,
+            "slamStunRank1": 0.3,
+            "slamStunRank2": 0.5,
+            "slamStunRank3": 0.8,
             "implemented": true
           }
         },
         {
-          "id": "stormStride",
-          "row": "cruise",
+          "id": "earthshatterCore",
+          "row": "impact",
+          "column": 2,
+          "exclusiveGroup": "shieldChargeCore",
+          "maxRank": 1,
+          "cost": 3,
+          "name": "撼地终结",
+          "glyph": "core",
+          "icon": "Skills/Specs/shield_charge_earthshatter_core.png",
+          "tone": "steel",
+          "text": "【核心二选一 · 与战阵连击互斥】冲撞刹停或撞击领主、实墙急停时，盾面砸地爆发 3.6 m 360° 撼地冲击波（135% 冲撞伤 + 300 削韧 + 1.5 s 眩晕）；若由撞墙或撞击领主触发，升级为重锤震爆（4.2 m / 180% 伤 + 420 削韧 + 强力击退压制）",
+          "requires": [
+            {
+              "anyOf": [
+                "armorShatter",
+                "counterShock",
+                "breakthroughReflux"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "earthshatterCore",
+            "perRank": 1,
+            "waveRadiusMeters": 3.6,
+            "waveDamagePercent": 135,
+            "waveToughness": 300,
+            "waveStunSeconds": 1.5,
+            "waveKnockbackCM": 180,
+            "arrestRadiusMeters": 4.2,
+            "arrestDamagePercent": 180,
+            "arrestToughness": 420,
+            "arrestStunSeconds": 1.8,
+            "arrestKnockbackCM": 280,
+            "implemented": true
+          }
+        },
+        {
+          "id": "bulwarkMomentum",
+          "row": "bulwark",
           "column": 0,
           "maxRank": 3,
           "cost": 1,
-          "name": "御雷巡航",
-          "glyph": "stride",
-          "icon": "Skills/Specs/storm_domain_storm_stride.png",
-          "tone": "storm",
-          "text": "领域激活期间移动速度 +8% / +15% / +22%、全伤减免 10% / 18% / 25%，且施放雷暴领域蓝耗 −10% / −20% / −30%",
+          "name": "铁壁余势",
+          "glyph": "bulwark",
+          "icon": "Skills/Specs/shield_charge_bulwark_momentum.png",
+          "tone": "steel",
+          "text": "冲锋正面减伤额外提前 +12% / +24% / +36%（封顶 100% 免疫）；冲撞结束后保留 2.5 / 3.5 / 4.5 s 铁壁余势（全向减伤 15% / 22% / 30%，免疫轻度打断）",
           "requires": [],
           "effect": {
-            "stat": "stormStrideRank",
+            "stat": "bulwarkMomentumRank",
             "perRank": 1,
-            "moveSpeedRank1": 8,
-            "moveSpeedRank2": 15,
-            "moveSpeedRank3": 22,
-            "damageReductionRank1": 10,
-            "damageReductionRank2": 18,
-            "damageReductionRank3": 25,
-            "manaReductionPerRank": 10,
+            "drBonusPerRank": 12,
+            "wardSecondsRank1": 2.5,
+            "wardSecondsRank2": 3.5,
+            "wardSecondsRank3": 4.5,
+            "wardReductionRank1": 15,
+            "wardReductionRank2": 22,
+            "wardReductionRank3": 30,
             "implemented": true
           }
         },
         {
-          "id": "eyeOfStorm",
-          "row": "cruise",
+          "id": "counterShock",
+          "row": "bulwark",
           "column": 1,
           "maxRank": 2,
           "cost": 2,
-          "name": "风暴之眼",
-          "glyph": "eye",
-          "icon": "Skills/Specs/storm_domain_eye_of_storm.png",
-          "tone": "storm",
-          "text": "基础冷却 −4 / −8 s；领域内每触发过载或击杀 1 名敌人，实时缩短领域冷却 1.2 / 2.0 s 并返还 8 / 14 点魔法（单次领域上限 5 次）",
+          "name": "逆势蓄震",
+          "glyph": "counter",
+          "icon": "Skills/Specs/shield_charge_counter_shock.png",
+          "tone": "steel",
+          "text": "冲锋正面挡下敌方攻击时积蓄反震势能（上限 2 层）：每层使本次冲撞伤害 +25% / +45%，并向周围 2.8 m 震出反震气浪（附 1 / 2 层虚弱 −10% / −20% 敌攻）与返还 8 / 14 点体力",
           "requires": [
             {
-              "skill": "stormStride",
+              "skill": "bulwarkMomentum",
               "level": 2
             }
           ],
           "effect": {
-            "stat": "eyeOfStormRank",
+            "stat": "counterShockRank",
             "perRank": 1,
-            "cooldownBonusRank1": 4,
-            "cooldownBonusRank2": 8,
-            "cooldownRefundRank1": 1.2,
-            "cooldownRefundRank2": 2.0,
-            "manaRefundRank1": 8,
-            "manaRefundRank2": 14,
+            "damageBonusRank1": 25,
+            "damageBonusRank2": 45,
+            "maxStacks": 2,
+            "waveRadiusMeters": 2.8,
+            "weaknessStacksRank1": 1,
+            "weaknessStacksRank2": 2,
+            "staminaRefundRank1": 8,
+            "staminaRefundRank2": 14,
+            "implemented": true
+          }
+        },
+        {
+          "id": "galeRush",
+          "row": "tempo",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "疾风突进",
+          "glyph": "gale",
+          "icon": "Skills/Specs/shield_charge_gale_rush.png",
+          "tone": "steel",
+          "text": "突进距离 +12% / +24% / +36%，体力消耗 −10% / −20% / −30%，击退距离 +10% / +20% / +30%",
+          "requires": [],
+          "effect": {
+            "stat": "galeRushRank",
+            "perRank": 1,
+            "distancePercentPerRank": 12,
+            "staminaReductionPercentPerRank": 10,
+            "knockbackPercentPerRank": 10,
+            "implemented": true
+          }
+        },
+        {
+          "id": "breakthroughReflux",
+          "row": "tempo",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "破阵回涌",
+          "glyph": "reflux",
+          "icon": "Skills/Specs/shield_charge_breakthrough_reflux.png",
+          "tone": "steel",
+          "text": "基础冷却 −1.2 / −2.4 s；每撞中 1 名敌人缩减冷却 0.7 / 1.2 s 并返还 5 / 9 点体力（击杀翻倍，单次冲锋上限 5 次）",
+          "requires": [
+            {
+              "skill": "galeRush",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "breakthroughRefluxRank",
+            "perRank": 1,
+            "cooldownBonusRank1": 1.2,
+            "cooldownBonusRank2": 2.4,
+            "cooldownRefundRank1": 0.7,
+            "cooldownRefundRank2": 1.2,
+            "staminaRefundRank1": 5,
+            "staminaRefundRank2": 9,
             "maxTriggersPerCast": 5,
             "implemented": true
           }
         },
         {
-          "id": "stormBeaconCore",
-          "row": "cruise",
+          "id": "vanguardComboCore",
+          "row": "tempo",
           "column": 2,
-          "exclusiveGroup": "stormDomainCore",
+          "exclusiveGroup": "shieldChargeCore",
           "maxRank": 1,
           "cost": 3,
-          "name": "风暴信标",
+          "name": "战阵连击",
           "glyph": "core",
-          "icon": "Skills/Specs/storm_domain_storm_beacon_core.png",
-          "tone": "storm",
-          "text": "【核心二选一 · 与雷脉共鸣互斥】领域激活后再按一次技能键，可将头顶雷云原地脱手锚定成阵地雷云（剩余时长 +3.0 s、落雷频率 +35%、半径 +20%），本体可自由走位拉扯；锚定雷云结束时引爆 6.0 m 终幕坍缩（220% 伤 + 1.2 s 强晕 + 300 削韧）",
+          "icon": "Skills/Specs/shield_charge_vanguard_combo_core.png",
+          "tone": "steel",
+          "text": "【核心二选一 · 与撼地终结互斥】冲锋正面格挡扇区拓宽至 240° 且冲锋全程免疫减速；撞中任意敌人即获得 4.0 s 破阵乘胜：立即重置盾牌猛击冷却并免体释放，且下一次盾牌猛击或单手近战重击伤害 +55%、削韧 +180、近战攻速 +25%",
           "requires": [
             {
               "anyOf": [
-                "forkedSquall",
-                "overloadCatalyst",
-                "eyeOfStorm"
+                "armorShatter",
+                "counterShock",
+                "breakthroughReflux"
               ],
               "level": 1
             },
@@ -3973,473 +4727,13 @@
             }
           ],
           "effect": {
-            "stat": "stormBeaconCore",
+            "stat": "vanguardComboCore",
             "perRank": 1,
-            "beaconExtendSeconds": 3.0,
-            "beaconStrikeRateBonusPercent": 35,
-            "beaconRadiusBonusPercent": 20,
-            "beaconFinaleRadiusMeters": 6.0,
-            "beaconFinaleDamagePercent": 220,
-            "beaconFinaleStunSeconds": 1.2,
-            "beaconFinaleToughness": 300,
-            "implemented": true
-          }
-        }
-      ]
-    },
-    "lightningHaste": {
-      "title": "雷电迅捷 · 专精",
-      "pointsPerLevel": 1,
-      "columns": [
-        "第一层",
-        "第二层",
-        "核心"
-      ],
-      "resetCost": "none (F6 development panel only, 2026-11-30)",
-      "rows": [
-        {
-          "id": "velocity",
-          "name": "疾电",
-          "note": "极速"
-        },
-        {
-          "id": "surge",
-          "name": "过载",
-          "note": "连势"
-        },
-        {
-          "id": "current",
-          "name": "长续",
-          "note": "护体"
-        }
-      ],
-      "nodes": [
-        {
-          "id": "voltVelocity",
-          "row": "velocity",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "电驰疾影",
-          "glyph": "haste",
-          "icon": "Skills/Specs/lightning_haste_volt_velocity.png",
-          "tone": "storm",
-          "text": "移动速度加成额外 +4%（满级 +12%），全动作速度加成额外 +3%（满级 +9%）",
-          "requires": [],
-          "effect": {
-            "stat": "moveBonusPercent",
-            "perRank": 4,
-            "actionBonusPerRank": 3,
-            "implemented": true
-          }
-        },
-        {
-          "id": "flashStep",
-          "row": "velocity",
-          "column": 1,
-          "maxRank": 2,
-          "cost": 2,
-          "name": "雷闪轻身",
-          "glyph": "stride",
-          "icon": "Skills/Specs/lightning_haste_flash_step.png",
-          "tone": "storm",
-          "text": "迅捷期间闪避距离 +0.55 / +1.10 m，闪避与奔跑体力消耗 −20% / −35%，体力自然恢复速度 +25% / +45%",
-          "requires": [
-            {
-              "skill": "voltVelocity",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "flashStepRank",
-            "perRank": 1,
-            "dodgeDistanceRank1CM": 55,
-            "dodgeDistanceRank2CM": 110,
-            "staminaCostCutRank1": 20,
-            "staminaCostCutRank2": 35,
-            "staminaRegenRank1": 25,
-            "staminaRegenRank2": 45,
-            "implemented": true
-          }
-        },
-        {
-          "id": "staticWeapon",
-          "row": "surge",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "静电充盈",
-          "glyph": "volt",
-          "icon": "Skills/Specs/lightning_haste_static_weapon.png",
-          "tone": "storm",
-          "text": "迅捷生效期间全武器与魔法暴击率 +4%（满级 +12%），暴击伤害 +8%（满级 +24%）",
-          "requires": [],
-          "effect": {
-            "stat": "critChancePercent",
-            "perRank": 4,
-            "critDamagePercentPerRank": 8,
-            "implemented": true
-          }
-        },
-        {
-          "id": "thunderMomentum",
-          "row": "surge",
-          "column": 1,
-          "maxRank": 2,
-          "cost": 2,
-          "name": "奔雷连势",
-          "glyph": "surge",
-          "icon": "Skills/Specs/lightning_haste_thunder_momentum.png",
-          "tone": "storm",
-          "text": "迅捷期间每次击杀叠加 1 层「奔雷势」（上限 5 层，持续至结束）：每层额外 +2% / +3.5% 动作速度与 +2% / +3% 移速，并立即回复 8 / 14 体力与 5 / 9 魔法",
-          "requires": [
-            {
-              "skill": "staticWeapon",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "thunderMomentumRank",
-            "perRank": 1,
-            "maxStacks": 5,
-            "actionPerStackRank1": 2,
-            "actionPerStackRank2": 3.5,
-            "movePerStackRank1": 2,
-            "movePerStackRank2": 3,
-            "killStaminaRank1": 8,
-            "killStaminaRank2": 14,
-            "killManaRank1": 5,
-            "killManaRank2": 9,
-            "implemented": true
-          }
-        },
-        {
-          "id": "blinkArcCore",
-          "row": "surge",
-          "column": 2,
-          "maxRank": 1,
-          "cost": 4,
-          "name": "瞬雷残影",
-          "glyph": "core",
-          "icon": "Skills/Specs/lightning_haste_blink_arc_core.png",
-          "tone": "storm",
-          "text": "核心专精。迅捷期间：① 闪避在路径中释放 3.8 m 雷电闪弧，造成 45 + 75% 魔攻雷伤、2 层感电与 0.6 s 眩晕（1.2 s 冷却）；② 击杀延长迅捷 +1.5 s（最多 +9.0 s）并向 5.5 m 内最近敌人放出追击电弧（35 + 65% 魔攻 + 1 层感电）",
-          "requires": [
-            {
-              "anyOf": [
-                "flashStep",
-                "thunderMomentum",
-                "phaseShield"
-              ],
-              "level": 1
-            },
-            {
-              "pointsInvested": 10
-            }
-          ],
-          "effect": {
-            "stat": "blinkArcCore",
-            "perRank": 1,
-            "dodgeArcRadiusMeters": 3.8,
-            "dodgeArcBaseDamage": 45,
-            "dodgeArcMagicPercent": 75,
-            "dodgeArcElectrifyStacks": 2,
-            "dodgeArcStunSeconds": 0.6,
-            "dodgeArcCooldownSeconds": 1.2,
-            "killExtendSeconds": 1.5,
-            "killMaxExtendSeconds": 9.0,
-            "killArcRangeMeters": 5.5,
-            "killArcBaseDamage": 35,
-            "killArcMagicPercent": 65,
-            "killArcElectrifyStacks": 1,
-            "implemented": true
-          }
-        },
-        {
-          "id": "sustainedCurrent",
-          "row": "current",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "恒流蓄电",
-          "glyph": "time",
-          "icon": "Skills/Specs/lightning_haste_sustained_current.png",
-          "tone": "storm",
-          "text": "迅捷持续 +3.5 s（满级 +10.5 s），基础冷却 −4.0 s（满级 −12.0 s），魔法消耗 −8%（满级 −24%）",
-          "requires": [],
-          "effect": {
-            "stat": "durationSeconds",
-            "perRank": 3.5,
-            "cooldownReductionPerRank": 4,
-            "manaReductionPercentPerRank": 8,
-            "implemented": true
-          }
-        },
-        {
-          "id": "phaseShield",
-          "row": "current",
-          "column": 1,
-          "maxRank": 2,
-          "cost": 2,
-          "name": "电弧护体",
-          "glyph": "aegis",
-          "icon": "Skills/Specs/lightning_haste_phase_shield.png",
-          "tone": "storm",
-          "text": "迅捷生效期间承受伤害 −8% / −15%；闪避成功躲避敌人近战或远程攻击时，返还 2.5 / 4.5 s 迅捷冷却并回复 12 / 20 点体力（单次迅捷限 5 次）",
-          "requires": [
-            {
-              "skill": "sustainedCurrent",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "phaseShieldRank",
-            "perRank": 1,
-            "damageReductionRank1": 8,
-            "damageReductionRank2": 15,
-            "dodgeCooldownRank1": 2.5,
-            "dodgeCooldownRank2": 4.5,
-            "dodgeStaminaRank1": 12,
-            "dodgeStaminaRank2": 20,
-            "maxDodgeTriggers": 5,
-            "implemented": true
-          }
-        }
-      ]
-    },
-    "holyLight": {
-      "title": "圣光 · 专精",
-      "pointsPerLevel": 1,
-      "columns": [
-        "第一层",
-        "第二层",
-        "核心"
-      ],
-      "resetCost": "none (F6 development panel only, 2026-11-29)",
-      "rows": [
-        {
-          "id": "blessing",
-          "name": "庇护",
-          "note": "疗愈"
-        },
-        {
-          "id": "smite",
-          "name": "惩戒",
-          "note": "驱邪"
-        },
-        {
-          "id": "grace",
-          "name": "恩典",
-          "note": "运转"
-        }
-      ],
-      "nodes": [
-        {
-          "id": "radiantMend",
-          "row": "blessing",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "慈光愈合",
-          "glyph": "mend",
-          "icon": "Skills/Specs/holy_light_radiant_mend.png",
-          "tone": "holy",
-          "text": "圣光治疗量 +15% / +30% / +45%，并附加 4.0 s 持续恢复（2 / 3 / 4 层，每秒回复 1% × 层数最大生命）",
-          "requires": [],
-          "effect": {
-            "stat": "healPercent",
-            "perRank": 15,
-            "renewalStacksRank1": 2,
-            "renewalStacksRank2": 3,
-            "renewalStacksRank3": 4,
-            "renewalSeconds": 4.0,
-            "implemented": true
-          }
-        },
-        {
-          "id": "purifyAegis",
-          "row": "blessing",
-          "column": 1,
-          "maxRank": 2,
-          "cost": 2,
-          "name": "净罪圣佑",
-          "glyph": "aegis",
-          "icon": "Skills/Specs/holy_light_purify_aegis.png",
-          "tone": "holy",
-          "text": "治疗时立即净化至多 2 / 4 条负面状态，并赋予 4.5 / 6.0 s 圣光护佑（全伤减免 20% / 32%）；每净化 1 条负面额外回复目标 6% / 10% 最大生命（上限 3 条）",
-          "requires": [
-            {
-              "skill": "radiantMend",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "purifyAegisRank",
-            "perRank": 1,
-            "cleanseRank1": 2,
-            "cleanseRank2": 4,
-            "wardReductionRank1": 20,
-            "wardReductionRank2": 32,
-            "wardSecondsRank1": 4.5,
-            "wardSecondsRank2": 6.0,
-            "cleanseHealPercentRank1": 6,
-            "cleanseHealPercentRank2": 10,
-            "cleanseHealMaxCount": 3,
-            "implemented": true
-          }
-        },
-        {
-          "id": "searingRadiance",
-          "row": "smite",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "炽烈圣裁",
-          "glyph": "smite",
-          "icon": "Skills/Specs/holy_light_searing_radiance.png",
-          "tone": "holy",
-          "text": "对敌基础伤害 +14% / +28% / +42%，对僵尸/不死族倍率提至 2.3× / 2.6× / 3.0×，并附加 120 / 200 / 280 点韧性伤害",
-          "requires": [],
-          "effect": {
-            "stat": "damagePercent",
-            "perRank": 14,
-            "zombieMultiplierRank1": 2.3,
-            "zombieMultiplierRank2": 2.6,
-            "zombieMultiplierRank3": 3.0,
-            "toughnessRank1": 120,
-            "toughnessRank2": 200,
-            "toughnessRank3": 280,
-            "implemented": true
-          }
-        },
-        {
-          "id": "judgmentBrand",
-          "row": "smite",
-          "column": 1,
-          "maxRank": 3,
-          "cost": 2,
-          "name": "神罚烙印",
-          "glyph": "brand",
-          "icon": "Skills/Specs/holy_light_judgment_brand.png",
-          "tone": "holy",
-          "text": "无视目标 15% / 25% / 35% 魔法抗性；在目标周围 3.5 m 激发圣耀余辉（主伤 40% / 55% / 70% 范围圣光伤），并施加 5.0 s 魔抗蚀刻（−15% / −22% / −30%）与 1 / 2 / 3 层虚弱",
-          "requires": [
-            {
-              "skill": "searingRadiance",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "judgmentBrandRank",
-            "perRank": 1,
-            "ignoreResistRank1": 15,
-            "ignoreResistRank2": 25,
-            "ignoreResistRank3": 35,
-            "splashRadiusMeters": 3.5,
-            "splashDamageRank1": 40,
-            "splashDamageRank2": 55,
-            "splashDamageRank3": 70,
-            "shredRank1": 15,
-            "shredRank2": 22,
-            "shredRank3": 30,
-            "shredSeconds": 5.0,
-            "weaknessStacksRank1": 1,
-            "weaknessStacksRank2": 2,
-            "weaknessStacksRank3": 3,
-            "implemented": true
-          }
-        },
-        {
-          "id": "martyrAegisCore",
-          "row": "smite",
-          "column": 2,
-          "maxRank": 1,
-          "cost": 3,
-          "name": "光盾圣耀",
-          "glyph": "core",
-          "icon": "Skills/Specs/holy_light_martyr_aegis_core.png",
-          "tone": "holy",
-          "text": "对友方/自身施放时，溢出治疗 100% 转为 8.0 s 金光护盾（上限最大生命 35%），破盾或到期时引爆 4.5 m 圣爆（120% 圣光伤 + 1.5 s 眩晕击退）；对敌施放直接触发目标及 3.5 m 周围 1.6 s 圣光致盲强晕（打断攻击，僵尸额外受 +35% 伤害）",
-          "requires": [
-            {
-              "anyOf": [
-                "purifyAegis",
-                "judgmentBrand",
-                "graceOverflow"
-              ],
-              "level": 1
-            },
-            {
-              "pointsInvested": 10
-            }
-          ],
-          "effect": {
-            "stat": "martyrAegisCore",
-            "perRank": 1,
-            "shieldConvertPercent": 100,
-            "shieldMaxHpPercent": 35,
-            "shieldDurationSeconds": 8.0,
-            "novaRadiusMeters": 4.5,
-            "novaDamagePercent": 120,
-            "novaStunSeconds": 1.5,
-            "novaKnockbackCM": 180,
-            "blindRadiusMeters": 3.5,
-            "blindStunSeconds": 1.6,
-            "blindZombieBonusPercent": 35,
-            "implemented": true
-          }
-        },
-        {
-          "id": "beaconReach",
-          "row": "grace",
-          "column": 0,
-          "maxRank": 3,
-          "cost": 1,
-          "name": "圣辉远照",
-          "glyph": "reach",
-          "icon": "Skills/Specs/holy_light_beacon_reach.png",
-          "tone": "holy",
-          "text": "施法距离 +3.5 m（满级 +10.5 m 至 19.5 m），锁定容差 +0.8 m（满级 5.4 m），基础冷却 −0.8 s（满级 −2.4 s），手势速度 +10%（满级 +30%）",
-          "requires": [],
-          "effect": {
-            "stat": "rangeMeters",
-            "perRank": 3.5,
-            "aimRadiusMetersPerRank": 0.8,
-            "cooldownReductionPerRank": 0.8,
-            "castSpeedPercentPerRank": 10,
-            "implemented": true
-          }
-        },
-        {
-          "id": "graceOverflow",
-          "row": "grace",
-          "column": 1,
-          "maxRank": 2,
-          "cost": 2,
-          "name": "恩典涌流",
-          "glyph": "grace",
-          "icon": "Skills/Specs/holy_light_grace_overflow.png",
-          "tone": "holy",
-          "text": "魔法消耗 −15% / −30%；释放圣光后赋予施法者 5.0 s 1 / 2 层迅捷；若治疗血量 < 50% 危急目标或圣光击杀敌人，返还 2.5 / 4.0 s 冷却与 12 / 20 点魔法",
-          "requires": [
-            {
-              "skill": "beaconReach",
-              "level": 2
-            }
-          ],
-          "effect": {
-            "stat": "graceOverflowRank",
-            "perRank": 1,
-            "manaReductionRank1": 15,
-            "manaReductionRank2": 30,
-            "hasteStacksRank1": 1,
-            "hasteStacksRank2": 2,
-            "hasteSeconds": 5.0,
-            "emergencyHpPercent": 50,
-            "cooldownRefundRank1": 2.5,
-            "cooldownRefundRank2": 4.0,
-            "manaRefundRank1": 12,
-            "manaRefundRank2": 20,
+            "guardArcDegrees": 240,
+            "comboSeconds": 4.0,
+            "comboDamageBonusPercent": 55,
+            "comboToughnessBonus": 180,
+            "comboAttackSpeedPercent": 25,
             "implemented": true
           }
         }
@@ -4725,105 +5019,108 @@
         }
       ]
     },
-    "shieldCharge": {
-      "title": "盾牌冲撞 · 专精",
+    "shieldThrow": {
+      "title": "复仇飞盾 · 专精",
       "pointsPerLevel": 1,
       "columns": [
         "第一层",
         "第二层",
         "核心"
       ],
-      "resetCost": "none (F6 development panel only, 2026-11-29)",
+      "resetCost": "none (F6 development panel only, 2026-12-04)",
       "rows": [
         {
-          "id": "impact",
-          "name": "破阵",
-          "note": "重撞"
+          "id": "ricochet",
+          "name": "弹射",
+          "note": "破敌"
         },
         {
-          "id": "bulwark",
-          "name": "铁壁",
-          "note": "反震"
+          "id": "aegis",
+          "name": "归护",
+          "note": "协同"
         },
         {
           "id": "tempo",
-          "name": "迅袭",
-          "note": "连战"
+          "name": "疾旋",
+          "note": "连投"
         }
       ],
       "nodes": [
         {
-          "id": "heavyImpact",
-          "row": "impact",
+          "id": "chainMomentum",
+          "row": "ricochet",
           "column": 0,
           "maxRank": 3,
           "cost": 1,
-          "name": "重盾冲击",
-          "glyph": "impact",
-          "icon": "Skills/Specs/shield_charge_heavy_impact.png",
+          "name": "连环弹射",
+          "glyph": "chain",
+          "icon": "Skills/Specs/shield_throw_chain_momentum.png",
           "tone": "steel",
-          "text": "冲撞伤害 +12% / +24% / +36%，削韧 +60 / +120 / +180，横扫宽度 +15 / +30 / +45 cm",
+          "text": "目标间弹射半径 +12% / +24% / +36%，首击硬表面自动追踪半径 +1.0 / +2.0 / +3.0 m（最高 10.5 m），削韧 +60 / +120 / +180；满级额外 +1 弹射目标上限",
           "requires": [],
           "effect": {
-            "stat": "damagePercent",
-            "perRank": 12,
+            "stat": "chainMomentumRank",
+            "perRank": 1,
+            "ricochetRadiusPercentPerRank": 12,
+            "wallBankRadiusMetersPerRank": 1.0,
             "toughnessBonusPerRank": 60,
-            "hitWidthBonusPerRank": 15,
+            "bonusMaxTargetsAtMaxRank": 1,
             "implemented": true
           }
         },
         {
-          "id": "armorShatter",
-          "row": "impact",
+          "id": "escalatingImpact",
+          "row": "ricochet",
           "column": 1,
           "maxRank": 3,
           "cost": 2,
-          "name": "碎甲重震",
+          "name": "递进震裂",
           "glyph": "shatter",
-          "icon": "Skills/Specs/shield_charge_armor_shatter.png",
+          "icon": "Skills/Specs/shield_throw_escalating_impact.png",
           "tone": "steel",
-          "text": "命中附加 5.0 s 物理易伤（+10% / +18% / +26%）与 1 / 2 / 3 层暴击易伤（被暴击率 +5% / +10% / +15%）；撞击领主或将敌人顶撞上墙时额外爆发 +35% / +60% / +85% 震荡伤害并延长眩晕 +0.3 / +0.5 / +0.8 s",
+          "text": "飞盾伤害 +10% / +18% / +26%；第 2 跳起每多弹射 1 次叠加 +10% / +16% / +22% 递进增伤（硬表面折返首击即自带 +1 层）；每击附加 2 / 3 / 4 层破甲腐蚀与 1 / 2 / 3 层暴击易伤",
           "requires": [
             {
-              "skill": "heavyImpact",
+              "skill": "chainMomentum",
               "level": 2
             }
           ],
           "effect": {
-            "stat": "armorShatterRank",
+            "stat": "escalatingImpactRank",
             "perRank": 1,
-            "physVulnRank1": 10,
-            "physVulnRank2": 18,
-            "physVulnRank3": 26,
-            "physVulnSeconds": 5.0,
-            "critVulnStacksPerRank": 1,
-            "slamBonusRank1": 35,
-            "slamBonusRank2": 60,
-            "slamBonusRank3": 85,
-            "slamStunRank1": 0.3,
-            "slamStunRank2": 0.5,
-            "slamStunRank3": 0.8,
+            "damageRank1": 10,
+            "damageRank2": 18,
+            "damageRank3": 26,
+            "bounceBonusRank1": 10,
+            "bounceBonusRank2": 16,
+            "bounceBonusRank3": 22,
+            "armorCorrosionRank1": 2,
+            "armorCorrosionRank2": 3,
+            "armorCorrosionRank3": 4,
+            "critVulnRank1": 1,
+            "critVulnRank2": 2,
+            "critVulnRank3": 3,
             "implemented": true
           }
         },
         {
-          "id": "earthshatterCore",
-          "row": "impact",
+          "id": "judgmentVortexCore",
+          "row": "ricochet",
           "column": 2,
-          "exclusiveGroup": "shieldChargeCore",
+          "exclusiveGroup": "shieldThrowCore",
           "maxRank": 1,
           "cost": 3,
-          "name": "撼地终结",
+          "name": "裁决震环",
           "glyph": "core",
-          "icon": "Skills/Specs/shield_charge_earthshatter_core.png",
+          "icon": "Skills/Specs/shield_throw_judgment_vortex_core.png",
           "tone": "steel",
-          "text": "【核心二选一 · 与战阵连击互斥】冲撞刹停或撞击领主、实墙急停时，盾面砸地爆发 3.6 m 360° 撼地冲击波（135% 冲撞伤 + 300 削韧 + 1.5 s 眩晕）；若由撞墙或撞击领主触发，升级为重锤震爆（4.2 m / 180% 伤 + 420 削韧 + 强力击退压制）",
+          "text": "【核心二选一 · 与多重弹射互斥】末次弹射命中时以落点爆发 3.8 m 360° 裁决震环（95% 飞盾伤 + 280 削韧 + 1.2 s 眩晕 + 2 层虚弱）；若本次由硬表面折返触发，震环强化为 4.5 m / 125% 伤 + 360 削韧；对已破韧目标造成 +40% 处决增伤",
           "requires": [
             {
               "anyOf": [
-                "armorShatter",
-                "counterShock",
-                "breakthroughReflux"
+                "escalatingImpact",
+                "oneHandSynergy",
+                "cycloneReflux"
               ],
               "level": 1
             },
@@ -4832,146 +5129,155 @@
             }
           ],
           "effect": {
-            "stat": "earthshatterCore",
+            "stat": "judgmentVortexCore",
             "perRank": 1,
-            "waveRadiusMeters": 3.6,
-            "waveDamagePercent": 135,
-            "waveToughness": 300,
-            "waveStunSeconds": 1.5,
-            "waveKnockbackCM": 180,
-            "arrestRadiusMeters": 4.2,
-            "arrestDamagePercent": 180,
-            "arrestToughness": 420,
-            "arrestStunSeconds": 1.8,
-            "arrestKnockbackCM": 280,
+            "waveRadiusMeters": 3.8,
+            "waveDamagePercent": 95,
+            "waveToughness": 280,
+            "waveStunSeconds": 1.2,
+            "waveWeaknessStacks": 2,
+            "bankWaveRadiusMeters": 4.5,
+            "bankWaveDamagePercent": 125,
+            "bankWaveToughness": 360,
+            "brokenExecuteBonusPercent": 40,
             "implemented": true
           }
         },
         {
-          "id": "bulwarkMomentum",
-          "row": "bulwark",
+          "id": "returningAegis",
+          "row": "aegis",
           "column": 0,
           "maxRank": 3,
           "cost": 1,
-          "name": "铁壁余势",
-          "glyph": "bulwark",
-          "icon": "Skills/Specs/shield_charge_bulwark_momentum.png",
+          "name": "归盾铁护",
+          "glyph": "aegis",
+          "icon": "Skills/Specs/shield_throw_returning_aegis.png",
           "tone": "steel",
-          "text": "冲锋正面减伤额外提前 +12% / +24% / +36%（封顶 100% 免疫）；冲撞结束后保留 2.5 / 3.5 / 4.5 s 铁壁余势（全向减伤 15% / 22% / 30%，免疫轻度打断）",
+          "text": "盾牌脱手飞行期间获得全向减伤 12% / 20% / 28%；接回盾牌时按本次命中敌人数，每敌转化盾牌物防 × 1.6 / 2.4 / 3.2 的 6.0 s 磐石钢护（上限 22% / 30% / 38% 最大生命）",
           "requires": [],
           "effect": {
-            "stat": "bulwarkMomentumRank",
+            "stat": "returningAegisRank",
             "perRank": 1,
-            "drBonusPerRank": 12,
-            "wardSecondsRank1": 2.5,
-            "wardSecondsRank2": 3.5,
-            "wardSecondsRank3": 4.5,
-            "wardReductionRank1": 15,
-            "wardReductionRank2": 22,
-            "wardReductionRank3": 30,
+            "inFlightDrRank1": 12,
+            "inFlightDrRank2": 20,
+            "inFlightDrRank3": 28,
+            "aegisDefMulRank1": 1.6,
+            "aegisDefMulRank2": 2.4,
+            "aegisDefMulRank3": 3.2,
+            "aegisCapHpRank1": 22,
+            "aegisCapHpRank2": 30,
+            "aegisCapHpRank3": 38,
+            "aegisSeconds": 6.0,
             "implemented": true
           }
         },
         {
-          "id": "counterShock",
-          "row": "bulwark",
+          "id": "oneHandSynergy",
+          "row": "aegis",
           "column": 1,
           "maxRank": 2,
           "cost": 2,
-          "name": "逆势蓄震",
-          "glyph": "counter",
-          "icon": "Skills/Specs/shield_charge_counter_shock.png",
+          "name": "单手协战",
+          "glyph": "synergy",
+          "icon": "Skills/Specs/shield_throw_one_hand_synergy.png",
           "tone": "steel",
-          "text": "冲锋正面挡下敌方攻击时积蓄反震势能（上限 2 层）：每层使本次冲撞伤害 +25% / +45%，并向周围 2.8 m 震出反震气浪（附 1 / 2 层虚弱 −10% / −20% 敌攻）与返还 8 / 14 点体力",
+          "text": "飞盾飞行中及接盾后 3.5 s 内获得飞盾协战：右手主武器射速/攻速/施速 +14% / +24%、右手攻击伤害 +15% / +28%；命中敌人并接盾时恢复 10 / 18 点体力，持手枪时自动从弹药袋补装 30% / 60% 弹匣",
           "requires": [
             {
-              "skill": "bulwarkMomentum",
+              "skill": "returningAegis",
               "level": 2
             }
           ],
           "effect": {
-            "stat": "counterShockRank",
+            "stat": "oneHandSynergyRank",
             "perRank": 1,
-            "damageBonusRank1": 25,
-            "damageBonusRank2": 45,
-            "maxStacks": 2,
-            "waveRadiusMeters": 2.8,
-            "weaknessStacksRank1": 1,
-            "weaknessStacksRank2": 2,
-            "staminaRefundRank1": 8,
-            "staminaRefundRank2": 14,
+            "actionSpeedRank1": 14,
+            "actionSpeedRank2": 24,
+            "rightHandDamageRank1": 15,
+            "rightHandDamageRank2": 28,
+            "postCatchSeconds": 3.5,
+            "catchStaminaRank1": 10,
+            "catchStaminaRank2": 18,
+            "catchReloadPercentRank1": 30,
+            "catchReloadPercentRank2": 60,
             "implemented": true
           }
         },
         {
-          "id": "galeRush",
+          "id": "hyperSpin",
           "row": "tempo",
           "column": 0,
           "maxRank": 3,
           "cost": 1,
-          "name": "疾风突进",
-          "glyph": "gale",
-          "icon": "Skills/Specs/shield_charge_gale_rush.png",
+          "name": "疾旋远投",
+          "glyph": "spin",
+          "icon": "Skills/Specs/shield_throw_hyper_spin.png",
           "tone": "steel",
-          "text": "突进距离 +12% / +24% / +36%，体力消耗 −10% / −20% / −30%，击退距离 +10% / +20% / +30%",
+          "text": "盾牌恒定飞行速度 +12% / +24% / +36%（更快弹射与回旋），首段直飞射程 +15% / +30% / +45%，体力消耗 −10% / −20% / −30%",
           "requires": [],
           "effect": {
-            "stat": "galeRushRank",
+            "stat": "hyperSpinRank",
             "perRank": 1,
-            "distancePercentPerRank": 12,
+            "speedPercentPerRank": 12,
+            "rangePercentPerRank": 15,
             "staminaReductionPercentPerRank": 10,
-            "knockbackPercentPerRank": 10,
             "implemented": true
           }
         },
         {
-          "id": "breakthroughReflux",
+          "id": "cycloneReflux",
           "row": "tempo",
           "column": 1,
           "maxRank": 2,
           "cost": 2,
-          "name": "破阵回涌",
+          "name": "回旋涌流",
           "glyph": "reflux",
-          "icon": "Skills/Specs/shield_charge_breakthrough_reflux.png",
+          "icon": "Skills/Specs/shield_throw_cyclone_reflux.png",
           "tone": "steel",
-          "text": "基础冷却 −1.2 / −2.4 s；每撞中 1 名敌人缩减冷却 0.7 / 1.2 s 并返还 5 / 9 点体力（击杀翻倍，单次冲锋上限 5 次）",
+          "text": "基础冷却 −1.0 / −2.0 s；每命中 1 名敌人缩减飞盾冷却 0.6 / 1.1 s、盾牌猛击与盾牌冲撞冷却 0.4 / 0.7 s 并返还 4 / 7 点体力（击杀翻倍，上限 5 次）；命中 ≥3 敌接盾获 4.0 s 移速 +15% / +25%",
           "requires": [
             {
-              "skill": "galeRush",
+              "skill": "hyperSpin",
               "level": 2
             }
           ],
           "effect": {
-            "stat": "breakthroughRefluxRank",
+            "stat": "cycloneRefluxRank",
             "perRank": 1,
-            "cooldownBonusRank1": 1.2,
-            "cooldownBonusRank2": 2.4,
-            "cooldownRefundRank1": 0.7,
-            "cooldownRefundRank2": 1.2,
-            "staminaRefundRank1": 5,
-            "staminaRefundRank2": 9,
+            "cooldownBonusRank1": 1.0,
+            "cooldownBonusRank2": 2.0,
+            "cooldownRefundRank1": 0.6,
+            "cooldownRefundRank2": 1.1,
+            "otherShieldCdRefundRank1": 0.4,
+            "otherShieldCdRefundRank2": 0.7,
+            "staminaRefundRank1": 4,
+            "staminaRefundRank2": 7,
             "maxTriggersPerCast": 5,
+            "swiftMinHits": 3,
+            "swiftSeconds": 4.0,
+            "swiftMoveSpeedRank1": 15,
+            "swiftMoveSpeedRank2": 25,
             "implemented": true
           }
         },
         {
-          "id": "vanguardComboCore",
+          "id": "boomerangDuelistCore",
           "row": "tempo",
           "column": 2,
-          "exclusiveGroup": "shieldChargeCore",
+          "exclusiveGroup": "shieldThrowCore",
           "maxRank": 1,
           "cost": 3,
-          "name": "战阵连击",
+          "name": "多重弹射",
           "glyph": "core",
-          "icon": "Skills/Specs/shield_charge_vanguard_combo_core.png",
+          "icon": "Skills/Specs/shield_throw_boomerang_duelist_core.png",
           "tone": "steel",
-          "text": "【核心二选一 · 与撼地终结互斥】冲锋正面格挡扇区拓宽至 240° 且冲锋全程免疫减速；撞中任意敌人即获得 4.0 s 破阵乘胜：立即重置盾牌猛击冷却并免体释放，且下一次盾牌猛击或单手近战重击伤害 +55%、削韧 +180、近战攻速 +25%",
+          "text": "【核心二选一 · 与裁决震环互斥】解除同目标仅命中一次限制，允许在目标间往复弹射直至耗尽弹射次数（如双敌间来回弹射；重复命中同一目标造成 75% 飞盾伤 + 200 削韧 + 0.4 s 眩晕）；周围仅有单一目标时，自动借助其 2.2–4.8 m 硬表面（含墙体、柱体与斜向地面，禁止原地贴脚弹射）交替折返弹射，若弹射范围内新进入其他敌方则优先转移至新目标；零碰撞回程穿透沿途敌方造成 70% 飞盾伤 + 180 削韧 + 0.5 s 眩晕（不减速不卡盾）；累计命中 ≥2 次接盾缩减飞盾剩余冷却 30% 并使 5.0 s 内下一次盾牌猛击或冲撞免体力",
           "requires": [
             {
               "anyOf": [
-                "armorShatter",
-                "counterShock",
-                "breakthroughReflux"
+                "escalatingImpact",
+                "oneHandSynergy",
+                "cycloneReflux"
               ],
               "level": 1
             },
@@ -4980,13 +5286,284 @@
             }
           ],
           "effect": {
-            "stat": "vanguardComboCore",
+            "stat": "boomerangDuelistCore",
             "perRank": 1,
-            "guardArcDegrees": 240,
-            "comboSeconds": 4.0,
-            "comboDamageBonusPercent": 55,
-            "comboToughnessBonus": 180,
-            "comboAttackSpeedPercent": 25,
+            "returnSweepDamagePercent": 70,
+            "returnSweepToughness": 180,
+            "returnSweepStunSeconds": 0.5,
+            "surfaceReboundMinDistanceMeters": 2.2,
+            "surfaceReboundRadiusMeters": 4.8,
+            "repeatHitDamagePercent": 75,
+            "repeatHitToughness": 200,
+            "repeatHitStunSeconds": 0.4,
+            "catchMinHitsForTempo": 2,
+            "catchCdPercentRefund": 30,
+            "freeShieldSkillSeconds": 5.0,
+            "implemented": true
+          }
+        }
+      ]
+    },
+    "sanctuaryDomain": {
+      "title": "圣辉领域 · 专精",
+      "pointsPerLevel": 1,
+      "columns": [
+        "第一层",
+        "第二层",
+        "核心"
+      ],
+      "resetCost": "none (F6 development panel only, 2026-12-05)",
+      "rows": [
+        {
+          "id": "blessing",
+          "name": "祝福",
+          "note": "庇护"
+        },
+        {
+          "id": "radiance",
+          "name": "辉光",
+          "note": "惩戒"
+        },
+        {
+          "id": "grace",
+          "name": "恩泽",
+          "note": "运转"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "sanctuaryMend",
+          "row": "blessing",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "圣泉滋养",
+          "glyph": "mend",
+          "icon": "Skills/Specs/sanctuary_domain_mend.png",
+          "tone": "holy",
+          "text": "领域治疗量 +12% / +24% / +36%；每跳为领域内友方刷新 1 / 2 / 3 层圣光续疗（持续 3.0 秒）。",
+          "requires": [],
+          "effect": {
+            "stat": "sanctuaryMendRank",
+            "perRank": 1,
+            "healPercentPerRank": 12,
+            "renewalStacksPerRank": 1,
+            "renewalSeconds": 3.0,
+            "implemented": true
+          }
+        },
+        {
+          "id": "purifyingLight",
+          "row": "blessing",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "净秽圣佑",
+          "glyph": "purify",
+          "icon": "Skills/Specs/sanctuary_domain_purify.png",
+          "tone": "holy",
+          "text": "定期净化间隔缩至 1.5 / 1.1 秒；每成功净化 1 项额外回复 4% / 7% 最大生命，并赋予 4.0 秒圣佑减伤 12% / 20%。",
+          "requires": [
+            {
+              "skill": "sanctuaryMend",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "purifyingLightRank",
+            "perRank": 1,
+            "cleanseIntervalRank1": 1.5,
+            "cleanseIntervalRank2": 1.1,
+            "cleanseHealPercentRank1": 4,
+            "cleanseHealPercentRank2": 7,
+            "wardReductionRank1": 12,
+            "wardReductionRank2": 20,
+            "wardSeconds": 4.0,
+            "implemented": true
+          }
+        },
+        {
+          "id": "sanctifiedGround",
+          "row": "radiance",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "祝圣疆域",
+          "glyph": "ground",
+          "icon": "Skills/Specs/sanctuary_domain_ground.png",
+          "tone": "holy",
+          "text": "领域半径 +10% / +20% / +30%，单跳光伤 +10% / +20% / +30%，领域内敌方移速 -15% / -25% / -35%（1.2 秒）。",
+          "requires": [],
+          "effect": {
+            "stat": "sanctifiedGroundRank",
+            "perRank": 1,
+            "radiusPercentPerRank": 10,
+            "damagePercentPerRank": 10,
+            "slowPercentRank1": 15,
+            "slowPercentRank2": 25,
+            "slowPercentRank3": 35,
+            "slowSeconds": 1.2,
+            "implemented": true
+          }
+        },
+        {
+          "id": "judgmentPulse",
+          "row": "radiance",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "裁决震波",
+          "glyph": "pulse",
+          "icon": "Skills/Specs/sanctuary_domain_pulse.png",
+          "tone": "holy",
+          "text": "每 3.0 秒爆发一次神圣震波：对领域内敌方额外造成 90% / 150% 单跳光伤（享亡灵倍率）与 120 / 220 点削韧，并施加 4.0 秒魔抗削减 -15% / -25%。",
+          "requires": [
+            {
+              "skill": "sanctifiedGround",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "judgmentPulseRank",
+            "perRank": 1,
+            "pulseTickPeriod": 6,
+            "pulseDamageRatioRank1": 0.9,
+            "pulseDamageRatioRank2": 1.5,
+            "pulseToughnessRank1": 120,
+            "pulseToughnessRank2": 220,
+            "magicShredRank1": 15,
+            "magicShredRank2": 25,
+            "magicShredSeconds": 4.0,
+            "implemented": true
+          }
+        },
+        {
+          "id": "extendedSanctuary",
+          "row": "grace",
+          "column": 0,
+          "maxRank": 3,
+          "cost": 1,
+          "name": "长明圣烛",
+          "glyph": "extend",
+          "icon": "Skills/Specs/sanctuary_domain_extend.png",
+          "tone": "holy",
+          "text": "蓝耗 -6% / -12% / -18%，持续时间与冷却同步 +1.0 / +2.0 / +3.0 秒；领域持续期间施法者获得 8% / 14% / 20% 伤害减免。",
+          "requires": [],
+          "effect": {
+            "stat": "extendedSanctuaryRank",
+            "perRank": 1,
+            "manaReductionPercentPerRank": 6,
+            "durationBonusPerRank": 1.0,
+            "cooldownOffsetPerRank": 1.0,
+            "casterDrPercentRank1": 8,
+            "casterDrPercentRank2": 14,
+            "casterDrPercentRank3": 20,
+            "implemented": true
+          }
+        },
+        {
+          "id": "graceReflux",
+          "row": "grace",
+          "column": 1,
+          "maxRank": 2,
+          "cost": 2,
+          "name": "恩典回涌",
+          "glyph": "reflux",
+          "icon": "Skills/Specs/sanctuary_domain_reflux.png",
+          "tone": "holy",
+          "text": "基础冷却 -8% / -15%（占空比上限 85%）；领域内击杀或成功净化时缩减冷却 0.8 / 1.3 秒（保底 5.0 秒）并返还 5 / 8 点魔法，单次上限 4 次。",
+          "requires": [
+            {
+              "skill": "extendedSanctuary",
+              "level": 2
+            }
+          ],
+          "effect": {
+            "stat": "graceRefluxRank",
+            "perRank": 1,
+            "cooldownPercentRank1": 8,
+            "cooldownPercentRank2": 15,
+            "cooldownRefundRank1": 0.8,
+            "cooldownRefundRank2": 1.3,
+            "manaRefundRank1": 5,
+            "manaRefundRank2": 8,
+            "maxTriggersPerCast": 4,
+            "implemented": true
+          }
+        },
+        {
+          "id": "radiantCitadelCore",
+          "row": "blessing",
+          "column": 2,
+          "exclusiveGroup": "sanctuaryDomainCore",
+          "maxRank": 1,
+          "cost": 3,
+          "name": "圣城庇护",
+          "glyph": "core",
+          "icon": "Skills/Specs/sanctuary_domain_citadel_core.png",
+          "tone": "holy",
+          "text": "【核心二选一 · 与炽阳圣域互斥】领域半径 +25%、治疗量 +25%，溢出治疗按 50% 转化为 6.0 秒光盾（上限最大生命 25%，不覆盖更高阶光盾）；领域内自身与友方移速 +15%，单跳光伤 -15%。",
+          "requires": [
+            {
+              "anyOf": [
+                "purifyingLight",
+                "judgmentPulse",
+                "graceReflux"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "radiantCitadelCore",
+            "perRank": 1,
+            "radiusBonusPercent": 25,
+            "healBonusPercent": 25,
+            "overhealShieldRatio": 0.5,
+            "shieldCapMaxHpRatio": 0.25,
+            "shieldSeconds": 6.0,
+            "allyMoveSpeedPercent": 15,
+            "damagePenaltyPercent": 15,
+            "implemented": true
+          }
+        },
+        {
+          "id": "blazingSanctuaryCore",
+          "row": "radiance",
+          "column": 2,
+          "exclusiveGroup": "sanctuaryDomainCore",
+          "maxRank": 1,
+          "cost": 3,
+          "name": "炽阳圣域",
+          "glyph": "core",
+          "icon": "Skills/Specs/sanctuary_domain_blazing_core.png",
+          "tone": "holy",
+          "text": "【核心二选一 · 与圣城庇护互斥】将圣辉领域锚固在施法位置（施法者可自由移动）：单跳光伤 +45%、亡灵倍率升至 3.2×、法术穿透 +25%；领域自然结束时引爆 320% 单跳光伤终局圣爆（280 点削韧 + 1.2 秒眩晕），主动重施不触发。",
+          "requires": [
+            {
+              "anyOf": [
+                "purifyingLight",
+                "judgmentPulse",
+                "graceReflux"
+              ],
+              "level": 1
+            },
+            {
+              "pointsInvested": 10
+            }
+          ],
+          "effect": {
+            "stat": "blazingSanctuaryCore",
+            "perRank": 1,
+            "anchoredInWorld": true,
+            "damageBonusPercent": 45,
+            "zombieMultiplier": 3.2,
+            "magicPenetrationPercent": 25,
+            "finaleDamageRatio": 3.2,
+            "finaleToughness": 280,
+            "finaleStunSeconds": 1.2,
             "implemented": true
           }
         }

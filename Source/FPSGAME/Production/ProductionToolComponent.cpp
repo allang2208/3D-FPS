@@ -552,6 +552,18 @@ void UProductionToolComponent::TickComponent(float Delta,ELevelTick Type,FActorC
     Super::TickComponent(Delta,Type,Tick);
     InitializeLocalTool();TickRunebound(Delta);TickAuthorityBluntCharge();TickThunderThrow(Delta);TickThunderCall(Delta);
     if(bLeapAirborne&&!IsLeapControlImmune())SetLeapAirborne(false);
+    if(bLeapPending&&GetWorld()&&LeapPendingExpiresAt>0.&&GetWorld()->GetTimeSeconds()>=LeapPendingExpiresAt)
+    {
+        bLeapPending=false;
+        LeapPendingExpiresAt=0.;
+        LeapNoticeUntil=GetWorld()->GetTimeSeconds()+2.;
+    }
+    if(bLeapPending&&GetWorld()&&LeapPendingExpiresAt>0.&&GetWorld()->GetTimeSeconds()>=LeapPendingExpiresAt)
+    {
+        bLeapPending=false;
+        LeapPendingExpiresAt=0.;
+        LeapNoticeUntil=GetWorld()->GetTimeSeconds()+2.;
+    }
     if(bLeapAimPreview)RefreshLeapAimPreview(Delta);
     if(Character.IsValid()&&Character->HasAuthority()&&!Character->IsLocallyControlled()&&bBluntServerSprintAttack)
     {
@@ -603,6 +615,12 @@ void UProductionToolComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
     SetLeapAirborne(false);
     SetLeapAimPreview(false);
+    if(Character.IsValid())
+        if(auto* Move=Cast<UFPSCharacterMovementComponent>(Character->GetCharacterMovement()))
+            Move->EndLeapMonsterPassthroughImmediate();
+    if(Character.IsValid())
+        if(auto* Move=Cast<UFPSCharacterMovementComponent>(Character->GetCharacterMovement()))
+            Move->EndLeapMonsterPassthroughImmediate();
     if(LeapAimDecal)LeapAimDecal->DestroyComponent();
     InspectAir.Stop(0.f);
     bThunderCallCharging=false;FinishThunderCallResources();StopThunderCallAudio();

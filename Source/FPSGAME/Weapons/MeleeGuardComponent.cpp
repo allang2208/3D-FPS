@@ -220,10 +220,16 @@ const FColdSteelItem* UMeleeGuardComponent::ResolveGuardItem(const UColdSteelSta
             return Main;
         }
         // Staff + Offhand Shield or Main-hand Torch + Offhand Shield: RMB guards with the offhand shield.
-        // Pistols keep RMB for ADS, so they intentionally stay None here.
         if(Off&&ColdSteelInventory::IsShield(*Off)&&(ColdSteelInventory::IsStaff(*Main)||ColdSteelInventory::IsWoodenTorch(*Main)))
         {
             OutHost=EMeleeGuardHost::Shield;
+            OutOffhandId=Off->InstanceId;
+            return Off;
+        }
+        // Main-hand Pistol + Offhand Shield: RMB enters shield-braced ADS with simultaneous active shield guard DR/parry.
+        if(Off&&ColdSteelInventory::IsShield(*Off)&&(ColdSteelInventory::IsDualPistol(*Main)||ColdSteelInventory::Text(*Main,TEXT("weaponType"))==TEXT("pistol")))
+        {
+            OutHost=EMeleeGuardHost::PistolShield;
             OutOffhandId=Off->InstanceId;
             return Off;
         }
@@ -264,7 +270,7 @@ void UMeleeGuardComponent::RefreshEquipment(UColdSteelStatusModel* Profile)
     ActiveShieldParryMultiplier=1.f;
     if(Item&&Profile)
     {
-        if(ActiveHost!=EMeleeGuardHost::Shield)
+        if(ActiveHost!=EMeleeGuardHost::Shield&&ActiveHost!=EMeleeGuardHost::PistolShield)
             ActiveModifiers=ColdSteelMelee::Evaluate(*Item,Profile).Modifiers;
         if(ActiveHost==EMeleeGuardHost::KukriDual&&!DualOffhandInstance.IsEmpty())
         {
@@ -294,8 +300,8 @@ void UMeleeGuardComponent::SyncRuneSwordMirrors() const
     auto* Sword=Character.IsValid()?Character->FindComponentByClass<URuneSwordComponent>():nullptr;
     if(!Sword)return;
     // Only two-handed sword and warhammer share legacy URuneSwordComponent guard mirrors.
-    // Never mirror shield/kukri guard flags onto RuneSword, or RuneSword->IsBusy()
-    // will falsely mark non-sword weapons as busy and interrupt them.
+    // Never mirror shield/kukri/pistol-shield guard flags onto RuneSword, or RuneSword->IsBusy()
+    // will falsely mark non-sword weapons (e.g. Pistol+Shield braced ADS) as busy and interrupt them.
     const bool bMirrorSwordOrTool=ActiveHost==EMeleeGuardHost::TwoHandedSword||ActiveHost==EMeleeGuardHost::Warhammer;
     Sword->bGuardHeld=bMirrorSwordOrTool&&bGuardHeld;
     Sword->bGuarding=bMirrorSwordOrTool&&bGuarding;
@@ -305,17 +311,17 @@ void UMeleeGuardComponent::SyncRuneSwordMirrors() const
     Sword->bNetworkGuardParried=bMirrorSwordOrTool&&bNetworkGuardParried;
     Sword->GuardPoseTime=bMirrorSwordOrTool?GuardPoseTime:0.f;
     Sword->GuardReactionRate=bMirrorSwordOrTool?GuardReactionRate:1.f;
-    Sword->GuardStartedAt=bMirrorSwordOrTool?GuardStartedAt:-100.f;
-    Sword->GuardReleasedAt=bMirrorSwordOrTool?GuardReleasedAt:-100.f;
-    Sword->GuardFeedbackAt=bMirrorSwordOrTool?GuardFeedbackAt:-100.f;
+    Sword->GuardStartedAt=bMirrorSwordOrTool?GuardStartedAt:-100.;
+    Sword->GuardReleasedAt=bMirrorSwordOrTool?GuardReleasedAt:-100.;
+    Sword->GuardFeedbackAt=bMirrorSwordOrTool?GuardFeedbackAt:-100.;
     Sword->GuardFeedbackStrength=bMirrorSwordOrTool?GuardFeedbackStrength:0.f;
-    Sword->NetworkGuardRaisedAt=bMirrorSwordOrTool?NetworkGuardRaisedAt:-100.f;
-    Sword->NetworkGuardLoweredAt=bMirrorSwordOrTool?NetworkGuardLoweredAt:-100.f;
+    Sword->NetworkGuardRaisedAt=bMirrorSwordOrTool?NetworkGuardRaisedAt:-100.;
+    Sword->NetworkGuardLoweredAt=bMirrorSwordOrTool?NetworkGuardLoweredAt:-100.;
     Sword->GuardIntentSerial=bMirrorSwordOrTool?GuardIntentSerial:0u;
     Sword->ServerGuardIntentSerial=bMirrorSwordOrTool?ServerGuardIntentSerial:0u;
     Sword->ToolGuardInstance=ActiveHost==EMeleeGuardHost::Warhammer?ActiveWeaponInstance:FString();
-    Sword->ToolGuardClip=ToolGuardClip;
-    Sword->ToolGuardAge=ToolGuardAge;
+    Sword->ToolGuardClip=ActiveHost==EMeleeGuardHost::Warhammer?ToolGuardClip:NAME_None;
+    Sword->ToolGuardAge=ActiveHost==EMeleeGuardHost::Warhammer?ToolGuardAge:0.f;
     if(ActiveHost==EMeleeGuardHost::Warhammer)Sword->ToolGuardModifiers=ActiveModifiers;
 }
 
@@ -390,12 +396,14 @@ bool UMeleeGuardComponent::CanMaintainNetworkGuard() const
     const bool KukriBusy=(IsKukriGuard()||ActiveHost==EMeleeGuardHost::KukriShield)&&Kukri&&(Kukri->IsHeavyCharging()||(Pawn->IsLocallyControlled()&&Kukri->IsAttackBusy()));
     const bool NetAttackBusy=PS&&(PS->IsQuickCombatExecuting(Pawn)||PS->HasGenericMeleeBusy(Pawn)
         ||PS->IsSwordWhirlwindExecuting(Pawn)||PS->IsSwordUppercutExecuting(Pawn)
-        ||PS->IsShadowStepExecuting(Pawn)||PS->IsKukriAttackExecuting(Pawn));
+        ||PS->IsShadowStepExecuting(Pawn)||PS->IsKukriAttackExecuting(Pawn)
+        ||(IsShieldGuard()&&PS->IsServerShieldThrowActive(Pawn)));
     const bool HostUsable=ActiveHost==EMeleeGuardHost::TwoHandedSword?(Sword&&Sword->CanUse())
         :ActiveHost==EMeleeGuardHost::Warhammer?(Tool&&Tool->CanUse())
         :IsShieldGuard()?(Shield&&Shield->CanUseGuardPresentation())
         :(Kukri&&Kukri->CanUseGuardPresentation());
     return !SwordBusy&&!ToolBusy&&!KukriBusy&&!NetAttackBusy
+        &&!(IsShieldGuard()&&Pawn->IsShieldThrowBlockingLeftHand())
         &&!(Book&&Book->IsFocusActive())
         &&Health&&!Health->IsDead()&&!(Broken&&Broken->IsActive())
         &&!UBoundCongregateCaptureComponent::IsCaptured(Pawn)&&!Pawn->IsTraversing()
@@ -407,6 +415,8 @@ void UMeleeGuardComponent::BeginGuard()
 {
     auto* Pawn=Character.Get();
     if(!Pawn||!IsGuardWeaponEquipped())return;
+    // Pressing RMB defense immediately breaks any sustained/pending spell cast.
+    if(Pawn->HasInterruptibleSpellCast())Pawn->InterruptActiveSpellCasts();
     if(ActiveHost==EMeleeGuardHost::Warhammer)
     {
         auto* Tool=Pawn->FindComponentByClass<UProductionToolComponent>();
@@ -501,9 +511,13 @@ void UMeleeGuardComponent::TryBeginGuard()
     if(IsShieldGuard())
     {
         auto* Shield=UOffhandShieldComponent::Find(Pawn);
-        const FName WantClip=OffhandShieldAssets::ClipGuard;
-        const float ViewEntry=ShieldGuardClip==WantClip?FMath::Min(ShieldGuardAge,OffhandShieldAssets::GuardHoldStartSeconds):0.f;
-        GuardPoseTime=Entry;
+        const FName WantClip=Shield?Shield->GuardClipForHost(IsPistolShieldGuard(),false):OffhandShieldAssets::ClipGuard;
+        const float LiveHold=(Shield&&Shield->CurrentClipName()==WantClip)
+            ?FMath::Min(Shield->CurrentClipElapsed(),OffhandShieldAssets::GuardHoldStartSeconds):0.f;
+        const float ViewEntry=FMath::Max(
+            ShieldGuardClip==WantClip?FMath::Min(ShieldGuardAge,OffhandShieldAssets::GuardHoldStartSeconds):0.f,
+            LiveHold);
+        GuardPoseTime=FMath::Max(Entry,RuneSwordGuardTuning::RaiseSeconds*(ViewEntry/FMath::Max(0.01f,OffhandShieldAssets::GuardHoldStartSeconds)));
         ShieldGuardClip=WantClip;
         ShieldGuardAge=ViewEntry;
         if(Shield)Shield->EnterGuardPresentation(WantClip,ViewEntry,false);
@@ -567,7 +581,7 @@ void UMeleeGuardComponent::ReleaseGuard()
             if(bMidReaction||ShieldGuardAge>OffhandShieldAssets::GuardHoldStartSeconds)
             {
                 Shield->CaptureGuardBlend(.10f);
-                ShieldGuardClip=OffhandShieldAssets::ClipGuard;
+                ShieldGuardClip=Shield->GuardClipForHost(IsPistolShieldGuard(),false);
                 ShieldGuardAge=OffhandShieldAssets::GuardHoldStartSeconds;
                 GuardPoseTime=RuneSwordGuardTuning::RaiseSeconds;
                 Shield->EnterGuardPresentation(ShieldGuardClip,ShieldGuardAge,false);
@@ -640,6 +654,8 @@ void UMeleeGuardComponent::PresentGuardBreak()
     }
     else if(IsShieldGuard())
     {
+        if(IsPistolShieldGuard())
+            Character->InterruptAimForGuardBreak();
         ShieldGuardClip=OffhandShieldAssets::ClipGuardBreak;
         ShieldGuardAge=0.f;
         if(auto* Shield=UOffhandShieldComponent::Find(Character.Get()))
@@ -823,7 +839,7 @@ bool UMeleeGuardComponent::TickKukriGuard(float Delta)
     if(!IsKukriGuard()||!Character.IsValid())return false;
     auto* Kukri=Character->FindComponentByClass<UKukriWeaponComponent>();
     if(!Kukri)return false;
-    if(bGuarding&&(Character->IsCastBlockingLeftHandAction()||Character->IsDodging()||Character->IsSliding()))
+    if(bGuarding&&(Character->IsCastBlockingLeftHandAction()||Character->IsShieldThrowBlockingLeftHand()||Character->IsDodging()||Character->IsSliding()))
     {ClearGuard();return true;}
     TryBeginGuard();
     const float StepDelta=ConsumeHitstop(Delta);
@@ -903,8 +919,10 @@ bool UMeleeGuardComponent::TickShieldGuard(float Delta)
     if(!IsShieldGuard()||!Character.IsValid())return false;
     auto* Shield=UOffhandShieldComponent::Find(Character.Get());
     if(!Shield)return false;
-    if(bGuarding&&(Character->IsCastBlockingLeftHandAction()||Character->IsDodging()||Character->IsSliding()))
+    if(bGuarding&&(Character->IsCastBlockingLeftHandAction()||Character->IsShieldThrowBlockingLeftHand()||Character->IsDodging()||Character->IsSliding()))
     {ClearGuard();return true;}
+    if(IsPistolShieldGuard()&&(bGuarding||bGuardHeld)&&!Character->IsAiming())
+    {ReleaseGuard();}
     TryBeginGuard();
     const float StepDelta=ConsumeHitstop(Delta);
     if(bGuardReacting)
@@ -915,7 +933,7 @@ bool UMeleeGuardComponent::TickShieldGuard(float Delta)
         if(ShieldGuardAge>=HitLen)
         {
             bGuardReacting=false;
-            ShieldGuardClip=OffhandShieldAssets::ClipGuard;
+            ShieldGuardClip=Shield->GuardClipForHost(IsPistolShieldGuard(),false);
             GuardPoseTime=RuneSwordGuardTuning::RaiseSeconds;
             ShieldGuardAge=OffhandShieldAssets::GuardHoldStartSeconds;
             Shield->EnterGuardPresentation(ShieldGuardClip,ShieldGuardAge,false);
@@ -1034,6 +1052,8 @@ void UMeleeGuardComponent::ReceiveGuardResult(const FString& Weapon,uint8 Outcom
     if(Outcome==2)
     {
         bGuarding=bGuardHeld=bGuardReacting=false;
+        if(IsPistolShieldGuard())
+            Pawn->InterruptAimForGuardBreak();
         SyncRuneSwordMirrors();
         return;
     }

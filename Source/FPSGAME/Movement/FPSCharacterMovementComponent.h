@@ -109,6 +109,10 @@ public:
 
     // One grounded capsule sweep, with no residual velocity. Returns actual displacement.
     FVector ApplyMeleeLungeStep(const FVector& Direction, float DistanceCM);
+    // Elevation-aware bull-rush step for ShieldCharge: climbs slopes/stairs (StepUp), snaps down steps,
+    // continues surging forward while falling over drops/ledges, passes through Normal/Elite pawns,
+    // and stops cleanly on Boss/Lord or head-on solid walls.
+    FVector ApplyShieldChargeStep(const FVector& Direction, float DistanceCM, bool bFinishDepenetrate=false, bool bKeepAirMomentum=false);
     void BeginMeleeLungeRequest(EFPSMeleeMove Kind,const FVector& Direction,uint32 HammerAttackId=0);
     void CancelHammerSprintMove(uint32 AttackId);
     bool IsMeleeMoveRejected(uint32 Sequence) const {return RejectedMeleeSequence!=0&&RejectedMeleeSequence==Sequence;}
@@ -145,6 +149,14 @@ public:
     virtual void OnTeleported() override;
     virtual bool DoJump(bool bReplayingMoves, float DeltaTime) override;
     virtual bool IsValidLandingSpot(const FVector& CapsuleLocation, const FHitResult& Hit) const override;
+
+    // Leap Strike monster-collision passthrough during flight + brief post-landing grace,
+    // followed by smooth bounded separation (zero large teleport) and per-actor release.
+    void BeginLeapMonsterPassthrough();
+    void NotifyLeapGroundedForPassthrough();
+    void EndLeapMonsterPassthroughImmediate();
+    bool IsLeapMonsterPassthroughActive() const { return bLeapMonsterPassthrough || !LeapOverlapIgnoredPawns.IsEmpty(); }
+    void AppendLeapCameraIgnoredActors(struct FCollisionQueryParams& Query) const;
 
 protected:
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
@@ -185,4 +197,13 @@ private:
     bool bLastFrameSteppedUp = false;
     bool bLeavingStairJump = false;
     bool bMeleeDashMomentum = false;
+
+    void TickLeapMonsterPassthrough(float DeltaSeconds);
+    void PruneLeapOverlapIgnoredPawns();
+    bool bLeapMonsterPassthrough = false;
+    bool bLeapPostLandGraceActive = false;
+    float LeapPostLandGraceRemaining = 0.f;
+    float LeapPassiveSeparationBudgetCM = 0.f;
+    ECollisionResponse SavedLeapPawnResponse = ECR_Block;
+    TArray<TWeakObjectPtr<AActor>> LeapOverlapIgnoredPawns;
 };

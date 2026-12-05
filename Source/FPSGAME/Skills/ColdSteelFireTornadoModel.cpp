@@ -161,12 +161,19 @@ FFireTornadoCast UColdSteelStatusModel::FireTornadoStats(int32 AtLevel, bool bAp
         }
     }
 
-    C.Duration = C.Distance / FMath::Max(50.f, C.MoveSpeed);
+    // Decouple duration from range/speed so range buffs & infernoCore speed penalty never inflate total tick count.
+    C.Duration = FMath::Lerp(3.0f, 6.0f, Growth);
+    if (C.bInfernoCore)
+    {
+        C.Distance = C.MoveSpeed * C.Duration;
+    }
+    else
+    {
+        C.MoveSpeed = FMath::Max(100.f, C.Distance / FMath::Max(0.5f, C.Duration));
+    }
     C.ManaCost = SpellManaCost(TEXT("fireTornado"), L);
-    C.Cooldown = FMath::Clamp(
-        C.Cooldown * float(FMath::Max(0.2, double(1.f - CooldownReduction) * (1.0 - SetEffect(TEXT("cooldown")))))
-        * float(Rune.SkillCooldown * Rune.MagicCooldown),
-        0.f, 300.f);
+    ColdSteelSpellCrafting::ApplyCooldownMultipliers(C.Cooldown, CooldownReduction, SetEffect(TEXT("cooldown")),
+        Rune.SkillCooldown * Rune.MagicCooldown);
     ApplySpellCastSpeed(C.CastSpeed);
     return C;
 }
@@ -320,7 +327,7 @@ bool UColdSteelStatusModel::ApplyFireTornadoEndBlastHit(APawn* Shooter, AActor* 
         return UGameplayStatics::ApplyDamage(Target, TotalBlastDamage, Shooter->GetController(), Shooter, UFireTornadoDamage::StaticClass());
     };
     const float Applied = Spell.EndBlastToughness > 0.f
-        ? Combat->ApplyHitWithToughnessScale(1.f, DoDamage, Spell.EndBlastToughness)
+        ? Combat->ApplyHitWithToughnessScale(1.f, DoDamage, -1.f, Spell.EndBlastToughness)
         : DoDamage();
     CrystalRecovery.Finish(Applied);
     if (Applied <= 0.f) return false;

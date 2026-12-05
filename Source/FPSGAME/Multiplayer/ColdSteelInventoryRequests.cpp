@@ -165,6 +165,7 @@ bool AColdSteelPlayerState::CanAuthorityBeginConsumable(const APawn* SourcePawn)
     // These clocks/receipts exist on authority. Do not consult the remote
     // owner's first-person reload, animation or trigger presentation clocks.
     if(Pawn->IsTraversing()||Pawn->IsDodging()||Pawn->IsSliding()||Pawn->IsSpellGestureBlocking()
+        ||IsServerShieldThrowActive(Pawn)
         ||!PendingCastSkill.IsNone()||UppercutActiveSequence||IsQuickCombatExecuting(Pawn)||IsSwordWhirlwindExecuting(Pawn)
         ||(KukriAttack.Pawn.Get()==Pawn&&Now<KukriReadyAt)
         ||(RidgeStrike.Pawn.Get()==Pawn&&Now<RidgeStrike.NextSwingAt)
@@ -283,6 +284,10 @@ void AColdSteelPlayerState::ProcessInventoryAction(const FColdSteelInventoryRequ
               !HasAuthorityConsumableReservation(Pawn) || !CanAuthorityBeginConsumable(Pawn)))
         {
             Reason=TEXT("使用动作已取消或物品已变化");
+        }
+        else if(!PC->IsLocalController() && IsServerShieldThrowActive(Pawn))
+        {
+            Reason=TEXT("盾牌未归手，暂不可使用消耗品");
         }
         else
         {

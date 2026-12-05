@@ -405,6 +405,12 @@ bool UColdSteelStatusModel::UseConsumableAtContact(const FString& Id,bool bPotio
         (Water<=0||P.Survival.Hydration>=P.Survival.MaxHydration)&&
         (Food<=0||P.Survival.Hunger>=P.Survival.MaxHunger)&&
         (Sanity<=0||P.Survival.Sanity>=P.Survival.MaxSanity)){Message=TEXT("当前资源已满或效果不可用");return false;}
+    if(!bPotionContact&&CurrentPawn->IsShieldThrowBlockingLeftHand())
+    {
+        Message=TEXT("盾牌未归手，暂不可使用消耗品");
+        if(CurrentPawn->IsLocallyControlled())PostNotice(TEXT("盾牌未归手"), TEXT("飞盾归手前暂不可使用消耗品"));
+        return false;
+    }
     if(!bPotionContact&&UFPSPotionUseComponent::IsAnimatedConsumable(I.Definition))
     {
         auto* Potion=CurrentPawn->FindComponentByClass<UFPSPotionUseComponent>();

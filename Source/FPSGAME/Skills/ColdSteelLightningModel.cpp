@@ -126,13 +126,14 @@ FLightningCast UColdSteelStatusModel::LightningStats(int32 AtLevel,bool bApplyFo
             C.OverloadMagicShredSeconds=FMath::Max(0.f,NodeParam(TEXT("superconduct"),TEXT("shredSeconds"),4.f));
         }
 
-        // 3. Tempo line: 远距锁雷 (+range, +aimRadius, -cooldown, +castSpeed) & 静电回涌 (+crit, +critDmg, overload/kill CD+MP reflux)
+        // 3. Tempo line: 远距锁雷 (+range, +aimRadius, -cooldown%, +castSpeed) & 静电回涌 (+crit, +critDmg, overload/kill CD+MP reflux)
         const int32 FarRank=SpecRank(TEXT("lightningStrike"),TEXT("farReach"));
         if(FarRank>0)
         {
             C.Range+=SpecStat(TEXT("lightningStrike"),TEXT("rangeMeters"))*100.f;
             C.AimRadius+=FarRank*NodeParam(TEXT("farReach"),TEXT("aimRadiusMetersPerRank"),.6f)*100.f;
-            C.Cooldown=FMath::Max(2.f,C.Cooldown-FarRank*NodeParam(TEXT("farReach"),TEXT("cooldownReductionPerRank"),1.f));
+            const float CdPct=FMath::Clamp(FarRank*NodeParam(TEXT("farReach"),TEXT("cooldownReductionPercentPerRank"),4.f)/100.f,0.f,.35f);
+            C.Cooldown=FMath::Max(2.f,C.Cooldown*(1.f-CdPct));
             C.CastSpeed*=1.f+FarRank*NodeParam(TEXT("farReach"),TEXT("castSpeedPercentPerRank"),10.f)/100.f;
         }
         const int32 RefluxRank=SpecRank(TEXT("lightningStrike"),TEXT("staticReflux"));
@@ -144,10 +145,10 @@ FLightningCast UColdSteelStatusModel::LightningStats(int32 AtLevel,bool bApplyFo
                 :NodeParam(TEXT("staticReflux"),TEXT("critDamageRank1"),20.f);
             C.CriticalChance+=FMath::Max(0.f,CritAdd);
             C.CriticalDamageBonus+=FMath::Max(0.f,CritDmgPct/100.f);
-            C.RefluxCooldownRefund=RefluxRank>=2?NodeParam(TEXT("staticReflux"),TEXT("cooldownRefundRank2"),2.f)
-                :NodeParam(TEXT("staticReflux"),TEXT("cooldownRefundRank1"),1.2f);
-            C.RefluxManaRefund=RefluxRank>=2?NodeParam(TEXT("staticReflux"),TEXT("manaRefundRank2"),14.f)
-                :NodeParam(TEXT("staticReflux"),TEXT("manaRefundRank1"),8.f);
+            C.RefluxCooldownRefund=RefluxRank>=2?NodeParam(TEXT("staticReflux"),TEXT("cooldownRefundRank2"),1.f)
+                :NodeParam(TEXT("staticReflux"),TEXT("cooldownRefundRank1"),.6f);
+            C.RefluxManaRefund=RefluxRank>=2?NodeParam(TEXT("staticReflux"),TEXT("manaRefundRank2"),6.f)
+                :NodeParam(TEXT("staticReflux"),TEXT("manaRefundRank1"),4.f);
             C.RefluxMaxTriggers=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("staticReflux"),TEXT("maxTriggersPerCast"),4.f)),0,12);
         }
 
@@ -212,7 +213,7 @@ bool UColdSteelStatusModel::ApplyLightningHit(APawn* Shooter,AActor* Target,cons
     StarMarrow::FHitRecovery CrystalRecovery(Shooter,Target,Spell.StarMarrow);
     FEclipseBowImpact EclipseImpact(EclipseShot, Target);
     auto Deal=[&](){return UGameplayStatics::ApplyPointDamage(Target,Damage,(End-Origin).GetSafeNormal(),Hit,Shooter->GetController(),Shooter,ULightningDamage::StaticClass());};
-    const float Applied=BonusToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,BonusToughness):Deal();
+    const float Applied=BonusToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,-1.f,BonusToughness):Deal();
     EclipseImpact.Confirm(Applied);
     CrystalRecovery.Finish(Applied);
     Batch.KillRewards.Append(Rewards.Kills);
@@ -240,7 +241,8 @@ void UColdSteelStatusModel::ApplyLightningReflux(float CooldownSeconds,float Man
         const float BeforeCd=P.LightningCooldown;
         if(BeforeCd>0.f)
         {
-            P.LightningCooldown=FMath::Max(0.f,BeforeCd-CooldownSeconds);
+            const float FloorCd=FMath::Min(BeforeCd,2.f);
+            P.LightningCooldown=FMath::Max(FloorCd,BeforeCd-CooldownSeconds);
             if(P.LightningCooldown<BeforeCd)
             {
                 ++CooldownReductionRevisions.FindOrAdd(TEXT("lightningStrike"));
@@ -259,7 +261,8 @@ void UColdSteelStatusModel::FinishLightningCast(const FLightningRewards& Batch,b
     if(!bElementalArrow&&Batch.RefluxCooldownRefund>0.f&&!HasNoAbilityCooldown())
     {
         const float BeforeCd=P.LightningCooldown;
-        P.LightningCooldown=FMath::Max(0.f,P.LightningCooldown-Batch.RefluxCooldownRefund);
+        const float FloorCd=FMath::Min(BeforeCd,2.f);
+        P.LightningCooldown=FMath::Max(FloorCd,P.LightningCooldown-Batch.RefluxCooldownRefund);
         if(P.LightningCooldown<BeforeCd)++CooldownReductionRevisions.FindOrAdd(TEXT("lightningStrike"));
     }
     if(bElementalArrow)StageElementalArrowTraining(P,Batch.Hits,Batch.Kills);

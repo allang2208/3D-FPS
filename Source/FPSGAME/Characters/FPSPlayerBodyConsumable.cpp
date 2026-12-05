@@ -183,6 +183,14 @@ void UFPSPlayerBodyComponent::OnBodyPoseFinalized()
                     ShieldAudio->PlayCue(Character.Get(),EShieldAudioCue::GuardBreak,Loc,true,0.92f,1.0f);
                 else if(PoseMode==6)
                     ShieldAudio->PlayCue(Character.Get(),EShieldAudioCue::Whoosh,Loc,true,0.80f,1.0f);
+                else if(PoseMode==10)
+                    ShieldAudio->PlayCue(Character.Get(),EShieldAudioCue::Whoosh,Loc,true,0.96f,1.04f);
+                else if(PoseMode==11)
+                    ShieldAudio->PlayCue(Character.Get(),EShieldAudioCue::GuardBrace,Loc,true,0.92f,0.94f);
+                else if(PoseMode==10)
+                    ShieldAudio->PlayCue(Character.Get(),EShieldAudioCue::Whoosh,Loc,true,0.96f,1.04f);
+                else if(PoseMode==11)
+                    ShieldAudio->PlayCue(Character.Get(),EShieldAudioCue::GuardBrace,Loc,true,0.92f,0.94f);
             }
             LastRemoteShieldFxMode=PoseMode;
         }

@@ -57,6 +57,8 @@
 #include "Weapons/FPSMeleeLightningComponent.h"
 #include "Weapons/FPSRiftBladeComponent.h"
 #include "Skills/FPSHolyLightComponent.h"
+#include "Skills/FPSSanctuaryDomainComponent.h"
+#include "Weapons/Shield/OffhandShieldPistolBrace.h"
 #include "Skills/FPSFireMagicComponent.h"
 #include "Skills/FPSQuickCombatComponent.h"
 #include "WorldGeneration/GrassDeform/GrassFootstepFeedbackComponent.h"
@@ -293,6 +295,7 @@ AFPSGAMECharacter::AFPSGAMECharacter(const FObjectInitializer& ObjectInitializer
     CreateDefaultSubobject<UFPSMeleeLightningComponent>(TEXT("MeleeLightningEnchantment"));
     CreateDefaultSubobject<UFPSRiftBladeComponent>(TEXT("RiftBladeEnchantment"));
     CreateDefaultSubobject<UFPSHolyLightComponent>(TEXT("HolyLightSkill"));
+    CreateDefaultSubobject<UFPSSanctuaryDomainComponent>(TEXT("SanctuaryDomainSkill"));
     CreateDefaultSubobject<UFPSFireMagicComponent>(TEXT("FireMagicSkills"));
     QuickCombatPistol=CreateDefaultSubobject<UFPSQuickCombatComponent>(TEXT("QuickCombatPistol"));
     // Grass interaction feedback (grass-deform M3): footstep puff + decal trail + trample stamp.
@@ -1303,11 +1306,35 @@ void AFPSGAMECharacter::AimPressed()
     if(UFPSPotionUseComponent::BlocksWeaponAttack(this))return;
     InterruptWeaponInspection();
     if(IsAmmoWheelOpen() || IsSwitchingWeapon())return;
+    // Right-click while holding shieldThrow hotkey cancels the red trajectory preview cleanly without throwing.
+    if(auto* Shield=UOffhandShieldComponent::Find(this);Shield&&Shield->IsThrowAimPreviewActive())
+    {
+        if(IsLocallyControlled())
+            if(auto* Model=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr)
+                Model->CancelSpellAimPreview();
+        Shield->SetThrowAimPreview(false);
+        return;
+    }
     if(HasOffhandPistol()){DualPistols->Trigger(1,true);return;}
-    if(Staff&&Staff->IsEquipped()){if(Spellbook)Spellbook->ToggleFocus();return;}
+    if(Staff&&Staff->IsEquipped())
+    {
+        if(Spellbook&&Spellbook->IsEquipped()){Spellbook->ToggleFocus();return;}
+        if(!HasOffhandShield())return;
+    }
+    // Pressing RMB defense (shield/melee guard) or pistol+shield braced ADS immediately interrupts sustained/pending spell casts.
+    auto* Guard=UMeleeGuardComponent::Find(this);
+    const bool bWillPistolShieldBrace=Guard&&Guard->IsPistolShieldGuard();
+    const bool bWillPureGuard=Guard&&Guard->IsGuardWeaponEquipped()&&!bWillPistolShieldBrace;
+    const bool bWillShieldPistolADS=bWillPistolShieldBrace||(HasOffhandShield()&&HasInventoryWeapon()&&IsPistolWeapon()&&!HasOffhandPistol());
+    if((bWillPureGuard||bWillShieldPistolADS)&&HasInterruptibleSpellCast())InterruptActiveSpellCasts();
+    if(IsCastBlockingLeftHandAction())return;
+    if(bWillPureGuard)
+    {
+        if(IsShieldThrowBlockingLeftHand())return;
+        bAimHeld=false;ExitSprintForWeapon();Guard->BeginGuard();return;
+    }
     // 单手弯刀没有机瞄与格挡：右键不进入枪械开镜状态机。
     if(const auto* Kukri=FindComponentByClass<UKukriWeaponComponent>();Kukri&&Kukri->IsEquipped()){bAimHeld=false;return;}
-    if(IsCastBlockingLeftHandAction())return;
     if(RuneSword && RuneSword->IsEquipped()){ExitSprintForWeapon();RuneSword->BeginGuard();return;}
     // 弓的右键＝稳持（压住满拉呼吸抖动），不进枪械机瞄状态机。
     if(Bow&&Bow->IsEquipped()){ExitSprintForWeapon();Bow->SetSteadyHeld(true);return;}
@@ -1319,6 +1346,7 @@ void AFPSGAMECharacter::AimPressed()
     if (!IsWeaponBusyForAim())
     {
         SetAimingState(true);
+        if (bWillPistolShieldBrace && !IsShieldThrowBlockingLeftHand()) Guard->BeginGuard();
         // Entering ADS during a shot must not restart its pump/casing clock.
         if (!IsWeaponBusy()) ResumeWeaponPose();
     }
@@ -1327,12 +1355,28 @@ void AFPSGAMECharacter::AimPressed()
 void AFPSGAMECharacter::AimReleased()
 {
     if(HasOffhandPistol()){DualPistols->Trigger(1,false);bAimHeld=false;return;}
-    if(Staff&&Staff->IsEquipped()){bAimHeld=false;return;}
-    if(const auto* Kukri=FindComponentByClass<UKukriWeaponComponent>();Kukri&&Kukri->IsEquipped()){bAimHeld=false;return;}
+    if(Staff&&Staff->IsEquipped()&&!HasOffhandShield()){bAimHeld=false;return;}
     bAimHeld=false;
-    if(auto* Guard=UMeleeGuardComponent::Find(this);Guard&&Guard->IsGuardWeaponEquipped()){Guard->ReleaseGuard();return;}
+    if(auto* Guard=UMeleeGuardComponent::Find(this);Guard&&Guard->IsGuardWeaponEquipped())
+    {
+        Guard->ReleaseGuard();
+        if(!Guard->IsPistolShieldGuard())return;
+    }
+    if(const auto* Kukri=FindComponentByClass<UKukriWeaponComponent>();Kukri&&Kukri->IsEquipped()){return;}
     if(Bow&&Bow->IsEquipped()){Bow->SetSteadyHeld(false);return;}
     SetAimingState(false);if(!IsWeaponBusy())ResumeWeaponPose();
+}
+
+void AFPSGAMECharacter::InterruptAimForGuardBreak()
+{
+    bAimHeld=false;
+    SetAimingState(false);
+    if(!IsWeaponBusy())ResumeWeaponPose();
+}
+
+void AFPSGAMECharacter::ResumeAimAfterGuardBreak()
+{
+    AimPressed();
 }
 
 void AFPSGAMECharacter::ReloadPressed()
@@ -1345,6 +1389,13 @@ void AFPSGAMECharacter::ReloadPressed()
     if(Staff&&Staff->IsEquipped())return;
     // 弓的 R＝从箭袋取箭上弦；已上弦时不重复消耗。
     if(Bow&&Bow->IsEquipped()){Bow->BeginNock();return;}
+    if(IsShieldThrowBlockingLeftHand())
+    {
+        if(IsLocallyControlled() && bInventoryWeaponReady)
+            if(auto* Model=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr)
+                Model->PostNotice(TEXT("盾牌未归手"), TEXT("飞盾归手前暂不可换弹"));
+        return;
+    }
     if(IsCastBlockingLeftHandAction())
     {
         if(bInventoryWeaponReady && (MagazineAmmo==0 || NeedsReloadCycle()))bReloadAfterCasting=true;
@@ -1701,7 +1752,7 @@ void AFPSGAMECharacter::InspectPressed()
         if(IsCastBlockingLeftHandAction() || IsWeaponBusy())return;
         ExitSprintForWeapon();RuneSword->BeginInspect();return;
     }
-    if (IsCastBlockingLeftHandAction() || IsWeaponBusy() || IsChoosingAmmo()) return;
+    if (IsCastBlockingLeftHandAction() || IsShieldThrowBlockingLeftHand() || IsWeaponBusy() || IsChoosingAmmo()) return;
     UAnimSequence* Clip=bUseM1911 && DualPistols && (MagazineAmmo==0 || NeedsReloadCycle())
         ?DualPistols->SingleEmptyInspect():InspectAnimation.Get();
     if(!Clip || !bInventoryWeaponReady)return;
@@ -2328,6 +2379,10 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
     if(const auto* Kukri=FindComponentByClass<UKukriWeaponComponent>())Kukri->GetCameraMotion(KukriCameraLocation,KukriCameraRotation,KukriFOV);
     FVector FireMagicLocation=FVector::ZeroVector;FRotator FireMagicRotation=FRotator::ZeroRotator;
     if(const auto* FireMagic=FindComponentByClass<UFPSFireMagicComponent>())FireMagic->GetCameraMotion(FireMagicLocation,FireMagicRotation);
+    FVector ShieldThrowLocation=FVector::ZeroVector;FRotator ShieldThrowRotation=FRotator::ZeroRotator;float ShieldThrowFOV=0.f;
+    const auto* ShieldThrowComp=UOffhandShieldComponent::Find(this);
+    const bool bShieldThrowCamera=ShieldThrowComp&&ShieldThrowComp->IsShieldThrowActive();
+    if(bShieldThrowCamera)ShieldThrowComp->GetShieldThrowCameraMotion(ShieldThrowLocation,ShieldThrowRotation,ShieldThrowFOV);
     const FQuat ControlAim = Controller ? Controller->GetControlRotation().Quaternion() : GetActorQuat();
     TargetLocation+=GetActorQuat().UnrotateVector(ControlAim.RotateVector(SwordCameraLocation))*CameraMotionScale;
     TargetLocation+=GetActorQuat().UnrotateVector(ControlAim.RotateVector(BashCameraLocation))*CameraMotionScale;
@@ -2336,11 +2391,12 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
     TargetLocation+=GetActorQuat().UnrotateVector(ControlAim.RotateVector(StaffCameraLocation))*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
     TargetLocation+=GetActorQuat().UnrotateVector(ControlAim.RotateVector(KukriCameraLocation))*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
     TargetLocation+=GetActorQuat().UnrotateVector(ControlAim.RotateVector(FireMagicLocation))*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
+    TargetLocation+=GetActorQuat().UnrotateVector(ControlAim.RotateVector(ShieldThrowLocation))*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
     // Whirlwind publishes its final action sample in PostPhysics, including
     // contact holds. Do not smooth its camera position against the previous
     // action frame while rotation and attached arms use the current frame.
     const auto* WhirlKukri = FindComponentByClass<UKukriWeaponComponent>();
-    FirstPersonCamera->SetRelativeLocation((IsTraversing() || Traversal->IsCameraRecovering() || (RuneSword && (RuneSword->IsWhirlwindActive()||RuneSword->IsStarMarrowChargeMotionPlaying())) || (WhirlKukri && WhirlKukri->IsWhirlwindActive()))?TargetLocation:
+    FirstPersonCamera->SetRelativeLocation((bShieldThrowCamera || IsTraversing() || Traversal->IsCameraRecovering() || (RuneSword && (RuneSword->IsWhirlwindActive()||RuneSword->IsStarMarrowChargeMotionPlaying())) || (WhirlKukri && WhirlKukri->IsWhirlwindActive()))?TargetLocation:
         FMath::Lerp(FirstPersonCamera->GetRelativeLocation(), TargetLocation, 1.0f - FMath::Exp(-18.0f * DeltaSeconds)));
 
     const float NoisePitch = FMath::PerlinNoise1D(FeedbackTime * 9.0f + 17.0f) * 0.03f * TraumaStrength;
@@ -2356,6 +2412,7 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
     CameraFeedback+=StaffCameraRotation*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
     CameraFeedback+=KukriCameraRotation*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
     CameraFeedback+=FireMagicRotation*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
+    CameraFeedback+=ShieldThrowRotation*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
     FirstPersonCamera->SetWorldRotation(ControlAim * CameraFeedback.Quaternion());
 
     const float AimVerticalFOV = Bow && Bow->IsEquipped()
@@ -2692,6 +2749,23 @@ void AFPSGAMECharacter::UpdateViewmodel(float DeltaSeconds)
         TargetLocation+=FMath::Lerp(SpellbookPistolSupport::HipFraming,
             SpellbookPistolSupport::AimFraming,WeaponADSFactor)*Spellbook->PistolSupportFramingWeight();
     }
+    if(bPistol)if(const auto* Shield=UOffhandShieldComponent::Find(this);Shield&&Shield->IsEquipped())
+    {
+        const float FrameW=Shield->PistolFramingWeight();
+        if(FrameW>UE_SMALL_NUMBER)
+        {
+            const FVector AimFraming(OffhandShieldPistolBrace::AimPullXForDefinition(ActiveInventoryWeaponDefinition),0.f,0.f);
+            TargetLocation+=FMath::Lerp(OffhandShieldPistolBrace::PistolHipFraming,AimFraming,WeaponADSFactor)*FrameW;
+        }
+        if(Shield->HasMainHandBashClearance())
+            Shield->EvaluatePistolBashClearance(WeaponADSFactor,TargetLocation,TargetRotation);
+    }
+    if(bPistol&&HasOffhandShield()&&!HasOffhandPistol()&&WeaponADSFactor>UE_SMALL_NUMBER&&WeaponADSFactor<1.f-UE_SMALL_NUMBER)
+    {
+        const float MidArc=4.f*WeaponADSFactor*(1.f-WeaponADSFactor);
+        TargetLocation.Z-=0.35f*MidArc;
+        TargetRotation=(FRotator(0.f,0.f,0.6f*MidArc).Quaternion()*TargetRotation).GetNormalized();
+    }
     AKMViewmodel->SetRelativeLocation(TargetLocation);
     AKMViewmodel->SetRelativeRotation(TargetRotation);
     // The gunsmith side view uses the actual equipped assembly and its attachments.
@@ -2769,6 +2843,15 @@ void AFPSGAMECharacter::FireShot()
     if(NeedsReloadCycle()){ReloadPressed();return;}
     if (MagazineAmmo <= 0)
     {
+        if (IsShieldThrowBlockingLeftHand())
+        {
+            FireReleased();
+            PlaySound2D(DryClickSound, 0.501187f * WeaponAudioGain);
+            if (IsLocallyControlled())
+                if (auto* M = GetGameInstance() ? GetGameInstance()->GetSubsystem<UColdSteelStatusModel>() : nullptr)
+                    M->PostNotice(TEXT("盾牌未归手"), TEXT("飞盾归手前暂不可换弹"));
+            return;
+        }
         if (HasInfiniteReserveAmmo() || ReserveAmmo > 0) ReloadPressed();
         else { FireReleased(); PlaySound2D(DryClickSound, 0.501187f * WeaponAudioGain); }
         return;
@@ -3820,6 +3903,7 @@ bool AFPSGAMECharacter::IsSpellHandBusy() const
 }
 bool AFPSGAMECharacter::IsLeftHandBusyForCast(bool bIgnoreDoorPush) const
 {
+    if(IsShieldThrowBlockingLeftHand())return true;
     if(IsOffhandReloadTransition())return true;
     if(UBoundCongregateCaptureComponent::IsCaptured(this))return true;
     if(!bIgnoreDoorPush&&IsDoorPushActive())return true;
@@ -3836,6 +3920,7 @@ FString AFPSGAMECharacter::DescribeLeftHandBusy(bool bIgnoreDoorPush) const
     // 与 IsLeftHandBusyForCast 逐项同序展开：服务端对远端 pawn 复核时（撞门/E 交互）
     // 这些字段是副本状态，客户端通过而服务端拒收的歧义要能在日志里直接指认。
     TArray<FString> On;
+    if(IsShieldThrowBlockingLeftHand())On.Add(TEXT("ShieldThrow"));
     if(!bIgnoreDoorPush&&IsDoorPushActive())On.Add(TEXT("DoorPush"));
     if(Staff&&Staff->IsEquipped())On.Add(Staff->CanBeginCast()
         ?TEXT("StaffEquipped"):FString::Printf(TEXT("StaffNotReady(busy=%d,staffVis=%d,armsVis=%d)"),
@@ -3862,6 +3947,25 @@ bool AFPSGAMECharacter::IsCastingWithLeftHand() const
 bool AFPSGAMECharacter::HasOffhandSpellbook() const {return Spellbook&&Spellbook->IsEquipped();}
 bool AFPSGAMECharacter::HasOffhandShield() const {return UOffhandShieldComponent::IsEquippedOn(this);}
 bool AFPSGAMECharacter::IsOffhandShieldPresented() const {return UOffhandShieldComponent::PresentsLeftHand(this);}
+bool AFPSGAMECharacter::IsShieldThrowBlockingLeftHand() const
+{
+    if(const auto* Shield=UOffhandShieldComponent::Find(this);Shield&&Shield->IsShieldThrowActive())return true;
+    if(const auto* PS=GetPlayerState<AColdSteelPlayerState>();PS&&PS->IsServerShieldThrowActive(this))return true;
+    return false;
+}
+bool AFPSGAMECharacter::IsPistolShieldBracedADS() const
+{
+    if(!bIsAiming||!HasInventoryWeapon()||!IsPistolWeapon()||HasOffhandPistol()||!HasOffhandShield())return false;
+    if(IsReloading()||IsOffhandReloadTransition()||IsShieldThrowBlockingLeftHand())return false;
+    if(const auto* Guard=UMeleeGuardComponent::Find(this);Guard&&Guard->IsGuardBreakActive())return false;
+    if(const auto* Shield=UOffhandShieldComponent::Find(this);
+        Shield&&(Shield->IsShieldSlamActive()||Shield->IsShieldChargeActive()||Shield->IsShieldThrowActive()||Shield->IsQuickCombatActive()))return false;
+    return true;
+}
+float AFPSGAMECharacter::GetPistolShieldRecoilMultiplier() const
+{
+    return IsPistolShieldBracedADS()?0.85f:1.0f;
+}
 bool AFPSGAMECharacter::IsOffhandSpellbookPresented() const {return Spellbook&&Spellbook->OwnsLeftHand();}
 bool AFPSGAMECharacter::IsLeftHandHeldForCast() const { return HasOffhandPistol()||HasOffhandSpellbook(); }
 void AFPSGAMECharacter::PrepareForPanelInput()
@@ -3895,11 +3999,13 @@ void AFPSGAMECharacter::SuspendWeaponForMenu()
     if(auto* Lightning=FindComponentByClass<UFPSLightningComponent>())Lightning->Cancel();
     if(auto* Electric=FindComponentByClass<UFPSElectricMagicComponent>())Electric->CancelPending();
     if(auto* HolyLight=FindComponentByClass<UFPSHolyLightComponent>())HolyLight->Cancel();
+    if(auto* Sanctuary=FindComponentByClass<UFPSSanctuaryDomainComponent>())Sanctuary->Cancel();
     if(auto* FireMagic=FindComponentByClass<UFPSFireMagicComponent>())FireMagic->CancelPending();
     if(auto* Blizzard=FindComponentByClass<UFPSBlizzardComponent>())Blizzard->SuspendPreview();
     if(auto* FireTornado=FindComponentByClass<UFPSFireTornadoComponent>())FireTornado->SuspendPreview();
     if(auto* AbsoluteZero=FindComponentByClass<UFPSAbsoluteZeroComponent>())AbsoluteZero->CancelPending();
     if(auto* ThunderJudgment=FindComponentByClass<UFPSThunderJudgmentComponent>())ThunderJudgment->SuspendPreview();
+    if(auto* Shield=UOffhandShieldComponent::Find(this)){Shield->CancelShieldSlam();Shield->CancelShieldCharge();Shield->CancelShieldThrow(true);Shield->SetThrowAimPreview(false);}
     if(IsLocallyControlled())if(auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())Model->CancelSpellAimPreview();
 }
 bool AFPSGAMECharacter::IsCastBlockingLeftHandAction(bool bIgnoreDoorPush) const
@@ -3926,18 +4032,49 @@ bool AFPSGAMECharacter::IsSpellGestureBlocking(bool bIgnoreDoorPush) const
     const auto* Lightning=FindComponentByClass<UFPSLightningComponent>();
     if(const auto* Electric=FindComponentByClass<UFPSElectricMagicComponent>();Electric&&Electric->HasQueuedAction())return true;
     const auto* HolyLight=FindComponentByClass<UFPSHolyLightComponent>();
+    const auto* Sanctuary=FindComponentByClass<UFPSSanctuaryDomainComponent>();
     if(const auto* FireMagic=FindComponentByClass<UFPSFireMagicComponent>();FireMagic&&FireMagic->HasQueuedAction())return true;
     if(const auto* Blizzard=FindComponentByClass<UFPSBlizzardComponent>();Blizzard&&Blizzard->HasQueuedAction())return true;
     if(const auto* FireTornado=FindComponentByClass<UFPSFireTornadoComponent>();FireTornado&&FireTornado->HasQueuedAction())return true;
     if(const auto* AbsoluteZero=FindComponentByClass<UFPSAbsoluteZeroComponent>();AbsoluteZero&&AbsoluteZero->HasQueuedAction())return true;
     if(const auto* ThunderJudgment=FindComponentByClass<UFPSThunderJudgmentComponent>();ThunderJudgment&&ThunderJudgment->HasQueuedAction())return true;
-    return (Magic && Magic->BlocksNewLeftHandAction())||(Ice&&Ice->HasQueuedAction())||(Lightning&&Lightning->HasQueuedAction())||(HolyLight&&HolyLight->HasQueuedAction());
+    return (Magic && Magic->BlocksNewLeftHandAction())||(Ice&&Ice->HasQueuedAction())||(Lightning&&Lightning->HasQueuedAction())||(HolyLight&&HolyLight->HasQueuedAction())||(Sanctuary&&Sanctuary->HasQueuedAction());
+}
+bool AFPSGAMECharacter::HasInterruptibleSpellCast() const
+{
+    if(IsSpellGestureBlocking(true))return true;
+    if(const auto* FireMagic=FindComponentByClass<UFPSFireMagicComponent>();FireMagic&&FireMagic->IsDragonBreathActive())return true;
+    if(const auto* AbsoluteZero=FindComponentByClass<UFPSAbsoluteZeroComponent>();AbsoluteZero&&AbsoluteZero->IsChanneling())return true;
+    if(const auto* Electric=FindComponentByClass<UFPSElectricMagicComponent>();Electric&&(Electric->IsCharging()||Electric->IsThunderLancePending()))return true;
+    if(const auto* Magic=FindComponentByClass<UFPSFireballComponent>();Magic&&(Magic->IsGestureActive()||Magic->IsAimPreviewActive()))return true;
+    if(const auto* Ice=FindComponentByClass<UFPSIceSpikeComponent>();Ice&&Ice->HasQueuedAction())return true;
+    return false;
+}
+void AFPSGAMECharacter::InterruptActiveSpellCasts()
+{
+    if(IsLocallyControlled())
+        if(auto* Model=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr)
+            Model->CancelSpellAimPreview();
+    if(auto* Magic=FindComponentByClass<UFPSFireballComponent>())Magic->InterruptForPriority();
+    else
+    {
+        if(auto* Electric=FindComponentByClass<UFPSElectricMagicComponent>())Electric->CancelPending();
+        if(auto* FireMagic=FindComponentByClass<UFPSFireMagicComponent>())FireMagic->CancelPending();
+        if(auto* AbsoluteZero=FindComponentByClass<UFPSAbsoluteZeroComponent>())AbsoluteZero->InterruptPending(true);
+    }
+    if(auto* Ice=FindComponentByClass<UFPSIceSpikeComponent>())Ice->SetAimPreview(false);
+    if(auto* IceWall=FindComponentByClass<UFPSIceWallComponent>())IceWall->SuspendPreview();
+    if(auto* Blizzard=FindComponentByClass<UFPSBlizzardComponent>())Blizzard->SuspendPreview();
+    if(auto* FireTornado=FindComponentByClass<UFPSFireTornadoComponent>())FireTornado->SuspendPreview();
+    if(auto* ThunderJudgment=FindComponentByClass<UFPSThunderJudgmentComponent>())ThunderJudgment->SuspendPreview();
+    if(auto* Shield=UOffhandShieldComponent::Find(this))Shield->SetThrowAimPreview(false);
+    if(Staff&&Staff->IsEquipped()&&Staff->IsBusy())Staff->CancelAction();
 }
 void AFPSGAMECharacter::ServiceReloadAfterCasting()
 {
     if(!bReloadAfterCasting)return;
     if(!bInventoryWeaponReady || (MagazineAmmo>0 && !NeedsReloadCycle())){bReloadAfterCasting=false;return;}
-    if(IsCastBlockingLeftHandAction() || IsWeaponBusy())return;
+    if(IsCastBlockingLeftHandAction() || IsShieldThrowBlockingLeftHand() || IsWeaponBusy())return;
     if(const auto* H=FindComponentByClass<UFPSCombatHealthComponent>();H&&H->IsDead()){bReloadAfterCasting=false;return;}
     bReloadAfterCasting=false;
     ReloadPressed();
@@ -3962,7 +4099,7 @@ void AFPSGAMECharacter::ServiceRevolverReloadAfterFire()
         bRevolverReloadAfterFire = false;
         return;
     }
-    if (IsRevolverFireActionPlaying() || IsWeaponBusy() || IsCastBlockingLeftHandAction()) return;
+    if (IsRevolverFireActionPlaying() || IsWeaponBusy() || IsCastBlockingLeftHandAction() || IsShieldThrowBlockingLeftHand()) return;
     bRevolverReloadAfterFire = false;
     ReloadPressed();
 }

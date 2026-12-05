@@ -333,8 +333,10 @@ struct FColdSteelProfile
     UPROPERTY() float FlameArmorCooldownDuration = 0;
     UPROPERTY() float IceArmorCooldown = 0;
     UPROPERTY() float LightningHasteCooldown = 0;
+    UPROPERTY() float SanctuaryDomainCooldown = 0;
     UPROPERTY() float IceArmorCooldownDuration = 0;
     UPROPERTY() float LightningHasteCooldownDuration = 0;
+    UPROPERTY() float SanctuaryDomainCooldownDuration = 0;
     UPROPERTY() float DragonBreathCooldown = 0;
     UPROPERTY() float DragonBreathCooldownDuration = 0;
     UPROPERTY() float DragonBreathReservedMana = 0;
@@ -400,6 +402,9 @@ struct FColdSteelProfile
     UPROPERTY() FFPSFaceCustomization SavedMaleFaceCustomization;
     UPROPERTY() FName SavedFemaleHairId;
     UPROPERTY() FFPSFaceCustomization SavedFemaleFaceCustomization;
+    // Append-only (2026-12-04): Avenger's Shield (shieldThrow) cooldown tracking (SkillProgressVersion 39).
+    UPROPERTY() float ShieldThrowCooldown = 0;
+    UPROPERTY() float ShieldThrowCooldownDuration = 0;
 };
 
 UCLASS()

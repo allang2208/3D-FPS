@@ -178,7 +178,7 @@ void AFPSGAMECharacter::ServicePendingReloadCycle()
     if(IsTubeShotgunWeapon()&&GetNetMode()==NM_Client)
         if(const auto* PS=GetPlayerState<AColdSteelPlayerState>();PS&&PS->IsSuper90ReloadPending())return;
     if(IsDualWieldingPistols() || !bInventoryWeaponReady || IsWeaponBusy() || IsChoosingAmmo()
-        || IsCastBlockingLeftHandAction() || !NeedsReloadCycle())return;
+        || IsCastBlockingLeftHandAction() || IsShieldThrowBlockingLeftHand() || !NeedsReloadCycle())return;
     if(AFPSGAMEPlayerController::BlocksOngoingActions(Cast<APlayerController>(GetController())))return;
     if(const auto* Health=FindComponentByClass<UFPSCombatHealthComponent>();Health && Health->IsDead())return;
     ReloadPressed();

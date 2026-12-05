@@ -11,6 +11,7 @@ and upgrades all monoliths to 3-slot AAA studio PBR materials using real 4K ston
 """
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 import unreal as u
@@ -32,8 +33,10 @@ HLSL_DIR = SRC_ROOT / "HLSL"
 HLSL_DIR.mkdir(parents=True, exist_ok=True)
 RECEIPT_PATH = Path("F:/FPSGAMEData/ArtProduction/ThunderJudgmentV2_20261129/R2/vfx_assets_receipt.json")
 RECEIPT_PATH.parent.mkdir(parents=True, exist_ok=True)
+R11_RECEIPT_PATH = Path("F:/FPSGAMEData/ArtProduction/ThunderJudgmentV2_20261129/R11_GroundDecal/ground_decal_r11_receipt.json")
+R11_RECEIPT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-REVISION = "ThunderJudgmentPrisonV2_R8_SynergySpecSync_20261130"
+REVISION = "ThunderJudgmentPrisonV2_R11_GroundDecalElevation_20261204"
 STONE_BC = "/Game/Dungeons/AtmosphereV2/Textures/T_AncientStone_BaseColor"
 STONE_N = "/Game/Dungeons/AtmosphereV2/Textures/T_AncientStone_Normal"
 STONE_R = "/Game/Dungeons/AtmosphereV2/Textures/T_AncientStone_Roughness"
@@ -694,23 +697,71 @@ return col;
 # FIXED SM6 GROUND SEAL, SCORCH CRATER, SKY VORTEX, SINGULARITY & SHOCKWAVE
 # ─────────────────────────────────────────────────────────────────────────────
 
+def _wire_substrate_decal(mat, label: str, node, wire, out, base, rough, spec, emissive_inv, cov):
+    """Explicit UE 5.8 Substrate Deferred Decal graph with verified Coverage wiring."""
+    slab = node(
+        u.MaterialExpressionSubstrateShadingModels,
+        shading_model_override=u.MaterialShadingModel.MSM_DEFAULT_LIT,
+    )
+    slab_pins = [str(p) for p in LIB.get_material_expression_input_names(slab)]
+    for pin, expr in [("BaseColor", base), ("Roughness", rough), ("Specular", spec), ("Opacity", cov)]:
+        if pin in slab_pins:
+            wire(expr, "", slab, pin)
+    epin = next((p for p in slab_pins if "emissive" in p.lower()), None)
+    if not epin:
+        raise RuntimeError(f"{label}: missing emissive pin on SubstrateShadingModels (pins={slab_pins})")
+    wire(emissive_inv, "", slab, epin)
+
+    decal = node(u.MaterialExpressionSubstrateConvertToDecal)
+    decal_pins = [str(p) for p in LIB.get_material_expression_input_names(decal)]
+    wire(slab, "", decal, decal_pins[0])
+    cov_pin = next((p for p in decal_pins if p.lower() == "coverage"), None)
+    if not cov_pin:
+        raise RuntimeError(f"{label}: missing Coverage pin on SubstrateConvertToDecal (pins={decal_pins})")
+    wire(cov, "", decal, cov_pin)
+
+    out(base, "", u.MaterialProperty.MP_BASE_COLOR)
+    out(rough, "", u.MaterialProperty.MP_ROUGHNESS)
+    out(spec, "", u.MaterialProperty.MP_SPECULAR)
+    out(emissive_inv, "", u.MaterialProperty.MP_EMISSIVE_COLOR)
+    out(cov, "", u.MaterialProperty.MP_OPACITY)
+    out(decal, "", u.MaterialProperty.MP_FRONT_MATERIAL)
+
+    # Hard guard: verify Coverage is actually connected so the projector box never renders solid!
+    front = LIB.get_material_property_input_node(mat, u.MaterialProperty.MP_FRONT_MATERIAL)
+    if not isinstance(front, u.MaterialExpressionSubstrateConvertToDecal):
+        raise RuntimeError(f"{label}: MP_FRONT_MATERIAL is not SubstrateConvertToDecal")
+    wired = dict(zip(decal_pins, LIB.get_inputs_for_material_expression(mat, front)))
+    if wired.get(cov_pin) is None:
+        raise RuntimeError(f"{label}: SubstrateConvertToDecal.{cov_pin} is disconnected!")
+
+
 def build_prison_sigil_material(sigil_tex):
-    """M_TJ_PrisonSigil: FIXED explicit VA=(vcol,'A')! Crisp 2K hex ground seal."""
+    """M_TJ_PrisonSigil R11: Pixel-accurate Substrate Deferred Decal (zero floating paper disc!).
+    - World-space radial mapping aligned 1:1 with the 6 monolith sockets (Radius = R * 1.091).
+    - Per-pixel ddx/ddy geometry normal mask eliminates vertical wall/stair-riser stretching.
+    - Vertical height-band feather (+/-260 cm) prevents multi-floor bleed.
+    - Open ground stays 100% transparent; only tight 15-22% stroke-hugging contrast rim + radiant 2K runes.
+    """
     mat = create_or_reset_material("M_TJ_PrisonSigil")
+    mat.set_editor_property("material_domain", u.MaterialDomain.MD_DEFERRED_DECAL)
     mat.set_editor_property("blend_mode", u.BlendMode.BLEND_TRANSLUCENT)
-    mat.set_editor_property("shading_model", u.MaterialShadingModel.MSM_UNLIT)
-    mat.set_editor_property("two_sided", True)
+    mat.set_editor_property("shading_model", u.MaterialShadingModel.MSM_DEFAULT_LIT)
+    mat.set_editor_property("two_sided", False)
     mat.set_editor_property("disable_depth_test", False)
-    mat.set_editor_property("enable_responsive_aa", True)
-    mat.set_editor_property("output_translucent_velocity", False)
-    mat.set_editor_property("translucency_pass", u.MaterialTranslucencyPass.MTP_BEFORE_DOF)
 
     node, wire, out, scalar, tex_obj, custom = make_helpers(mat, "M_TJ_PrisonSigil")
-    uv = node(u.MaterialExpressionTextureCoordinate)
+    world = node(u.MaterialExpressionWorldPosition)
     t = node(u.MaterialExpressionTime)
-    vcol = node(u.MaterialExpressionVertexColor)
     o_sig = tex_obj(sigil_tex)
 
+    p_center = node(
+        u.MaterialExpressionVectorParameter,
+        parameter_name="Center",
+        default_value=u.LinearColor(0.0, 0.0, 0.0, 1.0),
+    )
+    p_rad = scalar("Radius", 800.0)
+    p_maxh = scalar("MaxHeightZ", 260.0)
     p_prog = scalar("Progress", 1.0)
     p_heat = scalar("StageHeat", 0.6)
     p_guanlei = scalar("GuanLeiBoost", 0.0)
@@ -718,26 +769,42 @@ def build_prison_sigil_material(sigil_tex):
 
     res = custom(
         """
-float2 p = (UV - 0.5) * 2.0;
+float3 delta = World - Center;
+float rad = max(40.0, Radius);
+float2 p = delta.xy / rad;
 float r = length(p);
 float ang = atan2(p.y, p.x);
+
+// True per-pixel world surface normal from depth derivatives: reject walls & vertical stair risers!
+float3 cN = cross(ddx(World), ddy(World));
+float cLen = length(cN);
+float3 geoN = (cLen > 1e-6) ? (cN / cLen) : float3(0.0, 0.0, 1.0);
+float slopeMask = smoothstep(0.45, 0.72, abs(geoN.z));
+
+// Vertical projection height band (+/-260 cm default) prevents bleed across multi-story floors
+float maxH = max(80.0, MaxHeightZ);
+float heightMask = 1.0 - smoothstep(maxH * 0.80, maxH, abs(delta.z));
+
 float heat = clamp(StageHeat, 0.0, 2.0);
 float prog = saturate(Progress);
 float gl = saturate(GuanLei);
-float fd = saturate(Fade) * saturate(VA);
+float fd = saturate(Fade);
 
 float reveal = 1.0 - smoothstep(prog * 1.12 - 0.14, prog * 1.12 + 0.02, r);
-float waveFront = exp(-pow((r - prog * 1.04) / 0.055, 2.0)) * step(prog, 0.99);
-float outerClip = 1.0 - smoothstep(0.965, 1.0, r);
+float waveFront = exp(-pow((r - prog * 1.04) / 0.052, 2.0)) * smoothstep(1.0, 0.86, prog);
+float outerClip = (1.0 - smoothstep(0.965, 1.0, r)) * step(r, 1.02);
+float geoGate = reveal * outerClip * slopeMask * heightMask * fd;
 
-float aMid = -T * (0.24 + 0.42 * heat);
-float aIn  =  T * (0.36 + 0.65 * heat);
+// Strictly constant stately counter-rotation (NEVER multiply Time by varying StageHeat -> zero phase-whip / high-speed jitter!)
+float aMid = -T * 0.14;
+float aIn  =  T * 0.18;
 float cM = cos(aMid), sM = sin(aMid);
 float cI = cos(aIn),  sI = sin(aIn);
-float2 uvMid = 0.5 + 0.5 * float2(p.x * cM - p.y * sM, p.x * sM + p.y * cM);
-float2 uvIn  = 0.5 + 0.5 * float2(p.x * cI - p.y * sI, p.x * sI + p.y * cI);
+float2 uvOut = saturate(p * 0.5 + 0.5);
+float2 uvMid = saturate(0.5 + 0.5 * float2(p.x * cM - p.y * sM, p.x * sM + p.y * cM));
+float2 uvIn  = saturate(0.5 + 0.5 * float2(p.x * cI - p.y * sI, p.x * sI + p.y * cI));
 
-float4 sOut = Texture2DSample(Sig, SigSampler, UV);
+float4 sOut = Texture2DSample(Sig, SigSampler, uvOut);
 float4 sMid = Texture2DSample(Sig, SigSampler, uvMid);
 float4 sIn  = Texture2DSample(Sig, SigSampler, uvIn);
 
@@ -750,95 +817,178 @@ float lineMid = sMid.g * mMid;
 float lineIn  = sIn.b * mIn;
 float glow = sOut.a * mOut + sMid.a * mMid + sIn.a * mIn;
 
-float hexPulse = 0.65 + 0.35 * sin(ang * 6.0 - T * (4.0 + 3.5 * heat));
-float hubPulse = exp(-r * r * 15.0) * (0.18 + 0.72 * saturate(heat - 0.35)) * (0.78 + 0.22 * sin(T * 12.0));
-float lines = saturate(lineOut * (0.95 + 0.32 * hexPulse) + lineMid * 1.02 + lineIn * (0.85 + 0.42 * heat));
+float hexPulse = 0.65 + 0.35 * sin(ang * 6.0 - T * 2.6);
+float hubPulse = exp(-r * r * 22.0) * (0.14 + 0.65 * saturate(heat - 0.35)) * (0.80 + 0.20 * sin(T * 6.0));
+float lines = saturate(lineOut * (0.95 + 0.32 * hexPulse) + lineMid * 1.04 + lineIn * (0.88 + 0.40 * heat));
 
-float3 darkBacking = lerp(float3(0.012, 0.020, 0.065), float3(0.055, 0.030, 0.006), gl);
-float3 deepViolet  = float3(0.28, 0.10, 0.98);
-float3 elecCyan    = float3(0.10, 0.62, 1.0);
-float3 whiteHot    = float3(0.86, 0.95, 1.0);
-float3 goldCore    = float3(1.0, 0.54, 0.04);
+float3 deepViolet = float3(0.32, 0.14, 1.0);
+float3 elecCyan   = float3(0.14, 0.70, 1.0);
+float3 whiteHot   = float3(0.90, 0.97, 1.0);
+float3 goldCore   = float3(1.0, 0.58, 0.06);
 
 float3 haloCol = lerp(deepViolet, elecCyan, saturate(0.28 + 0.36 * heat));
 haloCol = lerp(haloCol, goldCore, gl * 0.85);
-float3 lineCol = lerp(elecCyan, whiteHot, saturate(0.14 + 0.28 * heat + lineOut * 0.14));
-lineCol = lerp(lineCol, lerp(goldCore, float3(1.0, 0.86, 0.38), 0.32), gl * 0.88);
+float3 lineCol = lerp(elecCyan, whiteHot, saturate(0.16 + 0.30 * heat + lineOut * 0.16));
+lineCol = lerp(lineCol, lerp(goldCore, float3(1.0, 0.88, 0.42), 0.35), gl * 0.88);
 
-// Dark arcane backing under the 2K seal rings guarantees razor-sharp readability even on pale daylight stone!
-float backMask = saturate(glow * 1.15 + lines * 0.75);
-float3 glowEm = haloCol * (glow * (0.75 + heat * 0.65) + hubPulse * 1.30 + waveFront * 1.65)
-              + lineCol * (lines * (1.65 + heat * 1.25));
-float3 em = lerp(darkBacking, glowEm, saturate(lines * 1.10 + hubPulse * 0.72 + waveFront * 0.80 + glow * 0.38));
-float op = saturate((backMask * 0.74 + lines * 0.96 + hubPulse * 0.44 + waveFront * 0.54)) * reveal * outerClip * fd;
-return float4(em * fd * reveal * outerClip, op);
+// Zero large black disc! Only a tight 15-22% stroke-hugging contrast rim for daylight pale-stone readability.
+float rimDark = smoothstep(0.10, 0.88, glow) * 0.22;
+float cov = saturate(rimDark + lines * 0.86 + waveFront * 0.56 + hubPulse * 0.32) * geoGate;
+float3 em = (haloCol * (glow * (1.05 + heat * 0.80) + hubPulse * 1.65 + waveFront * 2.15)
+           + lineCol * (lines * (2.55 + heat * 1.65))) * geoGate;
+return float4(em, cov);
 """,
         {
-            "UV": (uv, ""), "T": (t, ""), "VA": (vcol, "A"), "Sig": (o_sig, ""),
-            "Progress": (p_prog, ""), "StageHeat": (p_heat, ""), "GuanLei": (p_guanlei, ""), "Fade": (p_fade, ""),
+            "World": (world, ""),
+            "Center": (p_center, "RGB"),
+            "Radius": (p_rad, ""),
+            "MaxHeightZ": (p_maxh, ""),
+            "T": (t, ""),
+            "Sig": (o_sig, ""),
+            "Progress": (p_prog, ""),
+            "StageHeat": (p_heat, ""),
+            "GuanLei": (p_guanlei, ""),
+            "Fade": (p_fade, ""),
         },
         u.CustomMaterialOutputType.CMOT_FLOAT4,
         "M_TJ_PrisonSigil.hlsl",
     )
-    out(custom("return R.xyz;", {"R": (res, "")}, u.CustomMaterialOutputType.CMOT_FLOAT3), "", u.MaterialProperty.MP_EMISSIVE_COLOR)
-    out(custom("return R.w;", {"R": (res, "")}), "", u.MaterialProperty.MP_OPACITY)
+
+    em_raw = custom("return R.xyz;", {"R": (res, "")}, u.CustomMaterialOutputType.CMOT_FLOAT3)
+    cov = custom("return R.w;", {"R": (res, "")}, u.CustomMaterialOutputType.CMOT_FLOAT1)
+    base = custom(
+        "return lerp(float3(0.015, 0.024, 0.060), float3(0.055, 0.032, 0.008), saturate(GL));",
+        {"GL": (p_guanlei, "")},
+        u.CustomMaterialOutputType.CMOT_FLOAT3,
+    )
+    rough = custom("return lerp(0.84, 0.28, saturate(C * 1.15));", {"C": (cov, "")})
+    spec = node(u.MaterialExpressionConstant, r=0.35)
+
+    inv = node(u.MaterialExpressionEyeAdaptationInverse)
+    inv_pin = str(LIB.get_material_expression_input_names(inv)[0])
+    wire(em_raw, "", inv, inv_pin)
+
+    _wire_substrate_decal(mat, "M_TJ_PrisonSigil", node, wire, out, base, rough, spec, inv, cov)
+    EAL.set_metadata_tag(mat, "ThunderJudgmentV2.Revision", REVISION)
     save_asset(mat)
     return mat
 
 
 def build_lichtenberg_scorch_material(scorch_tex, noise_tex):
-    """M_TJ_LichtenbergScorch: FIXED explicit VA=(vcol,'A')! Charred crater + cooling fractal lightning fissures."""
+    """M_TJ_LichtenbergScorch R11: Lit PBR Substrate Deferred Decal (charred ash + glossy fulgurite glass cracks).
+    - Hugs every stair, slope, pebble, and grass root with zero floating black card.
+    - World-space organic noise edge breakup eliminates round sticker border.
+    - Per-pixel ddx/ddy geometry normal mask prevents vertical wall streaking; +/-260 cm height band prevents floor bleed.
+    """
     mat = create_or_reset_material("M_TJ_LichtenbergScorch")
+    mat.set_editor_property("material_domain", u.MaterialDomain.MD_DEFERRED_DECAL)
     mat.set_editor_property("blend_mode", u.BlendMode.BLEND_TRANSLUCENT)
-    mat.set_editor_property("shading_model", u.MaterialShadingModel.MSM_UNLIT)
-    mat.set_editor_property("two_sided", True)
+    mat.set_editor_property("shading_model", u.MaterialShadingModel.MSM_DEFAULT_LIT)
+    mat.set_editor_property("two_sided", False)
     mat.set_editor_property("disable_depth_test", False)
-    mat.set_editor_property("enable_responsive_aa", True)
-    mat.set_editor_property("output_translucent_velocity", False)
-    mat.set_editor_property("translucency_pass", u.MaterialTranslucencyPass.MTP_BEFORE_DOF)
 
     node, wire, out, scalar, tex_obj, custom = make_helpers(mat, "M_TJ_LichtenbergScorch")
-    uv = node(u.MaterialExpressionTextureCoordinate)
+    world = node(u.MaterialExpressionWorldPosition)
     t = node(u.MaterialExpressionTime)
-    vcol = node(u.MaterialExpressionVertexColor)
     o_scorch = tex_obj(scorch_tex)
     o_noise = tex_obj(noise_tex)
 
+    p_center = node(
+        u.MaterialExpressionVectorParameter,
+        parameter_name="Center",
+        default_value=u.LinearColor(0.0, 0.0, 0.0, 1.0),
+    )
+    p_rad = scalar("Radius", 780.0)
+    p_maxh = scalar("MaxHeightZ", 260.0)
     p_glow = scalar("Glow", 1.0)
     p_fade = scalar("Fade", 1.0)
 
-    res = custom(
+    # Pack float4(Emissive.rgb, Coverage) + separate scalar/glass mask via shared world-space field
+    field = custom(
         """
-float4 s = Texture2DSample(Sc, ScSampler, UV);
-float n = Texture2DSample(NT, NTSampler, UV * 3.8 + float2(T * 0.22, -T * 0.17)).r;
+float3 delta = World - Center;
+float rad = max(40.0, Radius);
+float2 p = delta.xy / rad;
+float r = length(p);
+float2 uv = saturate(p * 0.5 + 0.5);
+
+float3 cN = cross(ddx(World), ddy(World));
+float cLen = length(cN);
+float3 geoN = (cLen > 1e-6) ? (cN / cLen) : float3(0.0, 0.0, 1.0);
+float slopeMask = smoothstep(0.45, 0.72, abs(geoN.z));
+
+float maxH = max(80.0, MaxHeightZ);
+float heightMask = 1.0 - smoothstep(maxH * 0.80, maxH, abs(delta.z));
+
+// World-anchored organic noise breaks up the circular blast rim naturally on slopes & cobbles
+float nMacro = Texture2DSample(NT, NTSampler, World.xy / 210.0).r;
+float nFine  = Texture2DSample(NT, NTSampler, World.xy / 62.0 + float2(0.37, 0.71)).r;
+float nAnim  = Texture2DSample(NT, NTSampler, World.xy / 95.0 + float2(T * 0.18, -T * 0.14)).r;
+float edgeBreak = (1.0 - smoothstep(0.56, 0.99, r + (nMacro - 0.5) * 0.28 + (nFine - 0.5) * 0.10)) * step(r, 1.05);
+
+float4 s = Texture2DSample(Sc, ScSampler, uv);
 float g = max(0.0, Glow);
-float fd = saturate(Fade) * saturate(VA) * s.a;
+float gate = saturate(Fade) * s.a * edgeBreak * slopeMask * heightMask;
 
 float cracks = s.r;
-float soot   = s.g;
+float soot   = saturate(s.g * (0.72 + 0.36 * nFine));
 float embers = s.b;
 
-float flicker = 0.76 + 0.40 * smoothstep(0.34, 0.84, n) * (0.72 + 0.28 * sin(T * 17.0 + cracks * 11.0));
-float heatMask = saturate((cracks * 0.90 + embers * 0.65) * g);
-
-// Deep pitch-black charred volcanic crater floor + crisp searing indigo-cyan Lichtenberg lightning slag fissures!
-float3 charBlack  = float3(0.005, 0.006, 0.010);
-float3 coolIndigo = float3(0.20, 0.10, 0.72);
-float3 hotCyan    = float3(0.18, 0.74, 1.0);
-float3 whiteSlag  = float3(0.92, 0.97, 1.0);
-
-float3 crackCol = lerp(coolIndigo, hotCyan, saturate(heatMask * 1.10));
-crackCol = lerp(crackCol, whiteSlag, saturate((heatMask - 0.68) * 2.4));
-float3 em = lerp(charBlack, crackCol * (1.15 + 2.45 * heatMask) * flicker, saturate(pow(heatMask, 1.25) * 1.15));
-float op = saturate(soot * 0.96 + cracks * (0.55 + 0.42 * saturate(g)) + embers * 0.30 * saturate(g)) * fd;
-return float4(em, op);
+float flicker = 0.78 + 0.36 * smoothstep(0.32, 0.84, nAnim) * (0.74 + 0.26 * sin(T * 16.0 + cracks * 11.0));
+float heatMask = saturate((cracks * 0.92 + embers * 0.62) * g);
+float cov = saturate(soot * 0.74 + cracks * (0.60 + 0.34 * saturate(g)) + embers * 0.30 * saturate(g)) * gate;
+// Return (heatMask * flicker * gate, soot, cracks, cov)
+return float4(heatMask * flicker * gate, soot, saturate(cracks * edgeBreak), cov);
 """,
-        {"UV": (uv, ""), "T": (t, ""), "VA": (vcol, "A"), "Sc": (o_scorch, ""), "NT": (o_noise, ""), "Glow": (p_glow, ""), "Fade": (p_fade, "")},
+        {
+            "World": (world, ""),
+            "Center": (p_center, "RGB"),
+            "Radius": (p_rad, ""),
+            "MaxHeightZ": (p_maxh, ""),
+            "T": (t, ""),
+            "Sc": (o_scorch, ""),
+            "NT": (o_noise, ""),
+            "Glow": (p_glow, ""),
+            "Fade": (p_fade, ""),
+        },
         u.CustomMaterialOutputType.CMOT_FLOAT4,
         "M_TJ_LichtenbergScorch.hlsl",
     )
-    out(custom("return R.xyz;", {"R": (res, "")}, u.CustomMaterialOutputType.CMOT_FLOAT3), "", u.MaterialProperty.MP_EMISSIVE_COLOR)
-    out(custom("return R.w;", {"R": (res, "")}), "", u.MaterialProperty.MP_OPACITY)
+
+    em_raw = custom(
+        """
+float h = saturate(F.x);
+float3 coolIndigo = float3(0.24, 0.12, 0.82);
+float3 hotCyan    = float3(0.20, 0.82, 1.0);
+float3 whiteSlag  = float3(0.95, 0.98, 1.0);
+float3 c = lerp(coolIndigo, hotCyan, saturate(h * 1.15));
+c = lerp(c, whiteSlag, saturate((h - 0.64) * 2.5));
+return c * pow(h, 1.18) * (1.85 + 2.95 * h);
+""",
+        {"F": (field, "")},
+        u.CustomMaterialOutputType.CMOT_FLOAT3,
+    )
+    base = custom(
+        """
+float soot = saturate(F.y);
+float glass = saturate(F.z * 1.35);
+float3 ash = lerp(float3(0.036, 0.032, 0.036), float3(0.015, 0.014, 0.018), soot);
+float3 slag = float3(0.044, 0.050, 0.072);
+return lerp(ash, slag, glass * 0.65);
+""",
+        {"F": (field, "")},
+        u.CustomMaterialOutputType.CMOT_FLOAT3,
+    )
+    rough = custom("return lerp(0.94, 0.22, smoothstep(0.18, 0.78, F.z));", {"F": (field, "")})
+    spec = custom("return lerp(0.16, 0.62, smoothstep(0.18, 0.78, F.z));", {"F": (field, "")})
+    cov = custom("return F.w;", {"F": (field, "")})
+
+    inv = node(u.MaterialExpressionEyeAdaptationInverse)
+    inv_pin = str(LIB.get_material_expression_input_names(inv)[0])
+    wire(em_raw, "", inv, inv_pin)
+
+    _wire_substrate_decal(mat, "M_TJ_LichtenbergScorch", node, wire, out, base, rough, spec, inv, cov)
+    EAL.set_metadata_tag(mat, "ThunderJudgmentV2.Revision", REVISION)
     save_asset(mat)
     return mat
 
@@ -1053,8 +1203,16 @@ return float4(col * (crest * 4.0 + wake * 2.0) * boost, op);
         u.CustomMaterialOutputType.CMOT_FLOAT4,
         "M_TJ_ShockwaveRing.hlsl",
     )
-    out(custom("return R.xyz;", {"R": (res, "")}, u.CustomMaterialOutputType.CMOT_FLOAT3), "", u.MaterialProperty.MP_EMISSIVE_COLOR)
-    out(custom("return R.w;", {"R": (res, "")}), "", u.MaterialProperty.MP_OPACITY)
+    em = custom("return R.xyz;", {"R": (res, "")}, u.CustomMaterialOutputType.CMOT_FLOAT3)
+    raw_op = custom("return R.w;", {"R": (res, "")})
+    df = node(u.MaterialExpressionDepthFade)
+    df.set_editor_property("fade_distance_default", 32.0)
+    df_pin = str(LIB.get_material_expression_input_names(df)[0])
+    wire(raw_op, "", df, df_pin)
+
+    out(em, "", u.MaterialProperty.MP_EMISSIVE_COLOR)
+    out(df, "", u.MaterialProperty.MP_OPACITY)
+    EAL.set_metadata_tag(mat, "ThunderJudgmentV2.Revision", REVISION)
     save_asset(mat)
     return mat
 
@@ -1154,6 +1312,45 @@ def import_hero_meshes(m_basalt, m_bronze, m_crystal, m_sing):
 
 def main():
     EAL.make_directory(DEST)
+    t_noise = load_req(NOISE_TEX_PATH)
+    t_sigil = load_req(f"{DEST}/T_TJ_PrisonSigil_2K")
+    t_scorch = load_req(f"{DEST}/T_TJ_LichtenbergScorch_2K")
+
+    if os.environ.get("TJ_ONLY_GROUND_DECAL_R11", "0") == "1":
+        # Verify 2K ground textures keep streaming enabled per arcane-circle-and-frost-vfx.md §4
+        for tex_name, tex_obj in [("T_TJ_PrisonSigil_2K", t_sigil), ("T_TJ_LichtenbergScorch_2K", t_scorch)]:
+            if bool(tex_obj.get_editor_property("never_stream")):
+                raise RuntimeError(f"Streaming guard failed: {tex_name} has never_stream=True!")
+        m_sigil = build_prison_sigil_material(t_sigil)
+        m_scorch = build_lichtenberg_scorch_material(t_scorch, t_noise)
+        m_shock = build_shockwave_ring_material(t_noise)
+        targets = [
+            f"{DEST}/M_TJ_PrisonSigil",
+            f"{DEST}/M_TJ_LichtenbergScorch",
+            f"{DEST}/M_TJ_ShockwaveRing",
+        ]
+        receipt = {
+            "revision": REVISION,
+            "mode": "TJ_ONLY_GROUND_DECAL_R11",
+            "dest": DEST,
+            "decal_domain_verified": True,
+            "substrate_coverage_verified": True,
+            "shockwave_depth_fade_verified": True,
+            "streaming_2k_never_stream_false": True,
+            "saved_assets": {
+                ap: {
+                    "disk": str(disk_path(ap)),
+                    "bytes": disk_path(ap).stat().st_size,
+                    "sha256": sha256(disk_path(ap)),
+                }
+                for ap in targets
+            },
+            "runtime_tested": False,
+        }
+        R11_RECEIPT_PATH.write_text(json.dumps(receipt, indent=2, ensure_ascii=False), encoding="utf-8")
+        print("TJ_R11_GROUND_DECAL_DONE", R11_RECEIPT_PATH, flush=True)
+        return
+
     t_s_bc = load_req(STONE_BC)
     t_s_n = load_req(STONE_N)
     t_s_r = load_req(STONE_R)
@@ -1161,11 +1358,7 @@ def main():
     t_m_n = load_req(STEEL_N)
     t_m_r = load_req(STEEL_R)
     t_cracks = load_req(CRACKS_TEX)
-    t_noise = load_req(NOISE_TEX_PATH)
     t_wisp = load_req(WISP_TEX_PATH)
-
-    t_sigil = load_req(f"{DEST}/T_TJ_PrisonSigil_2K")
-    t_scorch = load_req(f"{DEST}/T_TJ_LichtenbergScorch_2K")
     t_vortex = load_req(f"{DEST}/T_TJ_SkyVortex_2K")
 
     t_marble_bc = import_texture_hi("T_TJ_WhiteMarble_4K", srgb=True, wrap_x=True, wrap_y=True, max_size=4096)

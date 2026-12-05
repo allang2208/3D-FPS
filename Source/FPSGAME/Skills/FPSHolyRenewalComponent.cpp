@@ -15,6 +15,18 @@ void UFPSHolyRenewalComponent::Apply(AActor* Target,int32 Stacks,float Seconds)
     C->SetComponentTickEnabled(true);
     UStatusEffectsComponent::GetOrCreate(Target)->SetTimed(TEXT("holyRenewal"),C->Remaining,C->Count);
 }
+void UFPSHolyRenewalComponent::Refresh(AActor* Target,int32 TargetStacks,float Seconds)
+{
+    if(TargetStacks<=0||Seconds<=0||!HolyLightTargets::IsAlive(Target))return;
+    if(const auto* Status=Target->FindComponentByClass<UCombatStatusFormula>();Status&&Status->IsImmune())return;
+    auto* C=Target->FindComponentByClass<UFPSHolyRenewalComponent>();
+    if(!C){C=NewObject<UFPSHolyRenewalComponent>(Target);Target->AddInstanceComponent(C);C->RegisterComponent();}
+    if(C->Remaining<=0)C->UntilTick=1;
+    C->Count=FMath::Max(C->Count,FMath::Min(10,TargetStacks));
+    C->Remaining=FMath::Max(C->Remaining,Seconds);
+    C->SetComponentTickEnabled(true);
+    UStatusEffectsComponent::GetOrCreate(Target)->SetTimed(TEXT("holyRenewal"),C->Remaining,C->Count);
+}
 void UFPSHolyRenewalComponent::TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Tick)
 {
     Super::TickComponent(Delta,Type,Tick);

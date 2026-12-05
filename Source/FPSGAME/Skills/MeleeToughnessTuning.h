@@ -4,6 +4,7 @@
 #include "ShadowStepTypes.h"
 #include "ShieldSlamTypes.h"
 #include "ShieldChargeTypes.h"
+#include "ShieldThrowTypes.h"
 
 namespace MeleeToughness
 {
@@ -14,6 +15,7 @@ namespace MeleeToughness
     inline constexpr float ShadowStepStage2=ShadowStep::DefaultToughnessStage2;
     inline constexpr float ShieldSlamBase=320.f;
     inline constexpr float ShieldChargeBase=260.f;
+    inline constexpr float ShieldThrowBase=240.f;
 
     // Both local and server-reconstructed hits carry these existing action bits.
     // Secondary waves and quick melee retain their own damage-derived poise.
@@ -25,6 +27,7 @@ namespace MeleeToughness
         if(AttackMeta==ShadowStep::AttackMetaStage2)return ShadowStepStage2;
         if(AttackMeta==ShieldSlam::AttackMeta)return ShieldSlamBase;
         if(AttackMeta==ShieldCharge::AttackMeta)return ShieldChargeBase;
+        if(AttackMeta==ShieldThrow::AttackMeta)return ShieldThrowBase;
         if(AttackMeta==SwordUppercut::AttackMeta)return Uppercut;
         if(AttackMeta&0x20)return Whirlwind;
         if(AttackMeta&0x10)return Heavy;

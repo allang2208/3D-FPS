@@ -295,6 +295,11 @@ void UChapelDialogueComponent::Close()
     ReleaseLocal();
     if(bNotifyServer)ServerClose(Closing);
 }
+void UChapelDialogueComponent::HandleEscapeKey()
+{
+    if(Screen) Screen->HandleEscapeKey();
+    else Close();
+}
 void UChapelDialogueComponent::ServerClose_Implementation(uint32 Session)
 {
     if(Session!=AuthoritySession)return;

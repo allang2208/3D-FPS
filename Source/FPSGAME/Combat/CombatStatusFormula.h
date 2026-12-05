@@ -125,6 +125,21 @@ public:
     bool HasShieldSlamBastion() const { return ShieldSlamBastionRemaining()>0.f; }
     float ShieldSlamBastionStaminaMultiplier() const { return HasShieldSlamBastion()?FMath::Clamp(1.f-ShieldSlamBastionGuardStamReduction,.2f,1.f):1.f; }
     float ShieldSlamBastionParryMultiplier() const { return HasShieldSlamBastion()?1.f+ShieldSlamBastionParryBonus:1.f; }
+    /** 飞盾铁护（复仇飞盾·归盾铁护）：飞盾脱手飞行期间全向减伤，归手或取消时立刻清除。 */
+    void AddShieldThrowFlightWard(float Reduction,float Seconds);
+    void ClearShieldThrowFlightWard();
+    float ShieldThrowFlightWardRemaining() const;
+    float ShieldThrowFlightDamageMultiplier() const;
+    /** 飞盾协战（复仇飞盾·单手协战）：飞盾飞行中及接盾后 3.5s 内右手武器攻速/射速/施速与攻击伤害提升。 */
+    void AddShieldThrowSynergy(float Seconds,float ActionSpeedBonus,float DamageBonus);
+    float ShieldThrowSynergyRemaining() const;
+    float ShieldThrowSynergyActionSpeed() const { return ShieldThrowSynergyRemaining()>0.f?1.f+ShieldThrowSynergySpeedBonus:1.f; }
+    float ShieldThrowSynergyDamageMultiplier() const { return ShieldThrowSynergyRemaining()>0.f?1.f+ShieldThrowSynergyDamageBonus:1.f; }
+    /** 双旋速投（复仇飞盾·核心 B）：5s 内下一次盾牌猛击或盾牌冲撞免除体力消耗。 */
+    void AddShieldThrowDuelistTempo(float Seconds);
+    float ShieldThrowDuelistTempoRemaining() const;
+    bool HasShieldThrowDuelistTempo() const { return ShieldThrowDuelistTempoRemaining()>0.f; }
+    bool ConsumeShieldThrowDuelistTempo();
     /** 神雷共鸣（天罚神雷 × 疾雷锤座）：8s 疾雷蓄力提速、免蓝耗、落雷扩域。 */
     void AddThunderJudgmentResonance(float Seconds,float ChargeSpeedBonus=.5f,float CallRadiusCM=450.f);
     float ThunderJudgmentResonanceRemaining() const;
@@ -206,6 +221,7 @@ public:
     float ChillRemaining() const{return FMath::Max(0.f,ChillTime);}
     float ChillMovementMultiplier() const{return CombatChill::MovementMultiplier(ChillCount());}
     void AddHaste(int32 Stacks,float Seconds);
+    void RefreshHaste(int32 TargetStacks,float Seconds);
     /** 狂暴：命中只加层，首次获得后按固定周期减层，不刷新倒计时。 */
     void AddBerserk(float SpeedPerStack,float DecaySeconds,int32 StackLimit);
     int32 BerserkCount() const;
@@ -309,6 +325,12 @@ private:
     double ShieldSlamBastionEndsAt=0.;
     float ShieldSlamBastionGuardStamReduction=0.f;
     float ShieldSlamBastionParryBonus=0.f;
+    double ShieldThrowFlightWardEndsAt=0.;
+    float ShieldThrowFlightWardReduction=0.f;
+    double ShieldThrowSynergyEndsAt=0.;
+    float ShieldThrowSynergySpeedBonus=0.f;
+    float ShieldThrowSynergyDamageBonus=0.f;
+    double ShieldThrowDuelistTempoEndsAt=0.;
     double ThunderJudgmentResonanceEndsAt=0.;
     float ThunderJudgmentResonanceChargeSpeed=.5f;
     float ThunderJudgmentResonanceCallRadius=450.f;

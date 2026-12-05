@@ -369,7 +369,7 @@ void UColdSteelAlchemyWidget::NativeTick(const FGeometry& G,float Dt)
 FReply UColdSteelAlchemyWidget::NativeOnKeyDown(const FGeometry& G,const FKeyEvent& E)
 {
     const auto K=E.GetKey();if(E.IsRepeat())return FReply::Handled();
-    if(K==EKeys::Escape||K==EKeys::Tab)RequestClose();else if(K==EKeys::B)Book(!bBook);
+    if(K==EKeys::Escape)RequestClose();else if(K==EKeys::B)Book(!bBook);
     else if(bBook&&(K==EKeys::Left||K==EKeys::Right))Act(K==EKeys::Left?60:61);
     else if(bWorld&&!bBook)
     {

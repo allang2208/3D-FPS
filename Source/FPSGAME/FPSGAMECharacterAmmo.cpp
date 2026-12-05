@@ -44,13 +44,17 @@ void AFPSGAMECharacter::ReloadInputPressed()
     const auto* PC=Cast<APlayerController>(Controller);
     if(!PC||PC->bShowMouseCursor||AFPSGAMEPlayerController::BlocksOngoingActions(PC))return;
     auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
+    auto* IceWall=FindComponentByClass<UFPSIceWallComponent>();
     if(Model&&Model->HasEquippedStaff())
     {
-        if(IsSwitchingWeapon()||IsTraversing()||IsWeaponBusy()||IsSpellGestureBlocking())return;
+        // Allow short-tap R to toggle prepared IceWall height even during the 0.50s post-gather hand recovery,
+        // while still holding R (>=0.30s) to open the MagicWheel cleanly!
+        const bool bIceWallReady=IceWall&&IceWall->IsPrepared();
+        if(IsSwitchingWeapon()||IsTraversing()||IsWeaponBusy()||(!bIceWallReady&&IsSpellGestureBlocking()))return;
         bSelectingMagic=true;bReloadInputHeld=true;ReloadInputStarted=GetWorld()->GetTimeSeconds();
         AmmoSelectionWeapon=Model->Equipped()->InstanceId;return;
     }
-    if(auto* IceWall=FindComponentByClass<UFPSIceWallComponent>();IceWall&&IceWall->ToggleShape())return;
+    if(IceWall&&IceWall->ToggleShape())return;
     const auto* Gun=Model?Model->ActiveFirearm():nullptr;
     if(Model&&DualPistols&&DualPistols->IsOffhandOnly())Gun=Model->FindItem(DualPistols->Hand(1).Item.InstanceId);
     const auto* Off=Model&&IsDualWieldingPistols()?Model->Equipped(Gun&&Gun->Cell==6?8:11):nullptr;
@@ -61,8 +65,13 @@ void AFPSGAMECharacter::ReloadInputPressed()
     // A reload on one hand must not swallow R for the other hand. In this
     // state R requests reloads directly; the ammo wheel stays unavailable.
     if(HasOffhandPistol()&&DualPistols->IsReloading()){ReloadPressed();return;}
+    if(IsShieldThrowBlockingLeftHand())
+    {
+        if(Model)Model->PostNotice(TEXT("盾牌未归手"), TEXT("飞盾归手前暂不可换弹"));
+        return;
+    }
     if(Model->CompatibleAmmo(*Gun).Num()<=1&&(!Off||Model->CompatibleAmmo(*Off).Num()<=1)){ReloadPressed();return;}
-    if(IsWeaponBusy()||IsCastBlockingLeftHandAction()||IsTraversing())return;
+    if(IsWeaponBusy()||IsCastBlockingLeftHandAction()||IsShieldThrowBlockingLeftHand()||IsTraversing())return;
     bReloadInputHeld=true;ReloadInputStarted=GetWorld()->GetTimeSeconds();AmmoSelectionWeapon=Gun->InstanceId;
 }
 void AFPSGAMECharacter::UpdateAmmoSelection()
@@ -75,12 +84,15 @@ void AFPSGAMECharacter::UpdateAmmoSelection()
     const bool Focused=!FSlateApplication::IsInitialized()||FSlateApplication::Get().IsActive();
     if(bSelectingMagic)
     {
+        const auto* IceWall=FindComponentByClass<UFPSIceWallComponent>();
+        const bool bIceWallReady=IceWall&&IceWall->IsPrepared();
         if(!PC||PC->bShowMouseCursor||AFPSGAMEPlayerController::BlocksOngoingActions(PC)||!Focused||
-            (Health&&Health->IsDead())||IsTraversing()||IsSwitchingWeapon()||IsWeaponBusy()||IsSpellGestureBlocking()||
+            (Health&&Health->IsDead())||IsTraversing()||IsSwitchingWeapon()||IsWeaponBusy()||(!bIceWallReady&&IsSpellGestureBlocking())||
             !Model||!Model->HasEquippedStaff()||Model->Equipped()->InstanceId!=AmmoSelectionWeapon)
         {CancelAmmoSelection();return;}
         if(bReloadInputHeld&&!MagicWheel&&GetWorld()->GetTimeSeconds()-ReloadInputStarted>=.30)
         {
+            if(IsSpellGestureBlocking())return;
             // The wheel consumes shortcut key-up events as well as mouse buttons.
             // Clear both input sources before taking ownership so a Q/E/X preview cannot stick.
             Model->CancelSpellAimPreview();
@@ -94,7 +106,7 @@ void AFPSGAMECharacter::UpdateAmmoSelection()
         return;
     }
     if(!PC||PC->bShowMouseCursor||AFPSGAMEPlayerController::BlocksOngoingActions(PC)||!Focused||
-        (Health&&Health->IsDead())||IsTraversing()||IsWeaponBusy()||IsCastBlockingLeftHandAction()||
+        (Health&&Health->IsDead())||IsTraversing()||IsWeaponBusy()||IsCastBlockingLeftHandAction()||IsShieldThrowBlockingLeftHand()||
         (Bow&&Bow->IsEquipped()&&Bow->IsBusy())||
         !Model||(!Model->ActiveFirearm()&&!HasOffhandPistol())||(Model->ActiveFirearm()&&Model->ActiveFirearm()->InstanceId!=AmmoSelectionWeapon
             && !(HasOffhandPistol()&&DualPistols->Hand(1).Item.InstanceId==AmmoSelectionWeapon)))
@@ -160,7 +172,7 @@ bool AFPSGAMECharacter::StartAmmoSwitch(const FString& WeaponId,const FString& T
     const auto* PC=Cast<APlayerController>(Controller);
     const bool bBow = Bow && Bow->IsEquipped() && Model && Model->ActiveBow();
     if((!bInventoryWeaponReady&&!HasOffhandPistol()&&!bBow)||!Model||!Model->CanSwitchAmmo(WeaponId,Target)||!PC||
-        AFPSGAMEPlayerController::BlocksOngoingActions(PC)||IsWeaponBusy()||IsCastBlockingLeftHandAction()||IsTraversing())return false;
+        AFPSGAMEPlayerController::BlocksOngoingActions(PC)||IsWeaponBusy()||IsCastBlockingLeftHandAction()||IsShieldThrowBlockingLeftHand()||IsTraversing())return false;
     if(bBow)
         return Model->ActiveBow()->InstanceId==WeaponId && Bow->SwitchArrow(Target);
     if(HasOffhandPistol())return DualPistols->SwitchAmmo(WeaponId,Target);

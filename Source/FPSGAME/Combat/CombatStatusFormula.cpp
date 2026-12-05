@@ -165,19 +165,23 @@ void UCombatStatusFormula::AddHolyAegis(APawn* Caster,float AddAmount,float MaxA
     if(!GetOwner()||!GetOwner()->HasAuthority()||!GetWorld()||AddAmount<=0.f||MaxAmount<=0.f||Seconds<=0.f)return;
     const bool bActive=HolyAegisRemaining()>0.f&&HolyAegisAmount>0.f;
     const float Base=bActive?HolyAegisAmount:0.f;
-    HolyAegisAmount=FMath::Min(MaxAmount,Base+AddAmount);
+    const float Cap=bActive?FMath::Max(MaxAmount,HolyAegisAmount):MaxAmount;
+    HolyAegisAmount=FMath::Min(Cap,Base+AddAmount);
     HolyAegisEndsAt=FMath::Max(bActive?HolyAegisEndsAt:0.,GetWorld()->GetTimeSeconds()+Seconds);
-    HolyAegisCaster=Caster;
-    HolyAegisNovaRadiusCM=NovaRadiusCM;
-    HolyAegisNovaDamage=NovaDamage;
-    HolyAegisNovaZombieMul=NovaZombieMul;
-    HolyAegisNovaStunSeconds=NovaStunSeconds;
-    HolyAegisNovaKnockbackCM=NovaKnockbackCM;
-    HolyAegisNovaToughness=NovaToughness;
-    HolyAegisNovaMagicPen=NovaMagicPen;
-    HolyAegisNovaCritChance=NovaCritChance;
-    HolyAegisNovaCritDamage=NovaCritDamage;
-    HolyAegisNovaMagicDamageBonus=NovaMagicDamageBonus;
+    if(!bActive||NovaRadiusCM>0.f)
+    {
+        HolyAegisCaster=Caster;
+        HolyAegisNovaRadiusCM=NovaRadiusCM;
+        HolyAegisNovaDamage=NovaDamage;
+        HolyAegisNovaZombieMul=NovaZombieMul;
+        HolyAegisNovaStunSeconds=NovaStunSeconds;
+        HolyAegisNovaKnockbackCM=NovaKnockbackCM;
+        HolyAegisNovaToughness=NovaToughness;
+        HolyAegisNovaMagicPen=NovaMagicPen;
+        HolyAegisNovaCritChance=NovaCritChance;
+        HolyAegisNovaCritDamage=NovaCritDamage;
+        HolyAegisNovaMagicDamageBonus=NovaMagicDamageBonus;
+    }
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("holyAegis"),HolyAegisRemaining(),FMath::Max(1,FMath::CeilToInt(HolyAegisAmount)));
     GetOwner()->ForceNetUpdate();
 }
@@ -473,6 +477,65 @@ float UCombatStatusFormula::ShieldSlamBastionRemaining() const
 {
     return GetWorld()?float(FMath::Max(0.,ShieldSlamBastionEndsAt-GetWorld()->GetTimeSeconds())):0.f;
 }
+void UCombatStatusFormula::AddShieldThrowFlightWard(float Reduction,float Seconds)
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority()||!GetWorld()||Seconds<=0.f||Reduction<=0.f)return;
+    ShieldThrowFlightWardReduction=FMath::Clamp(Reduction,0.f,.75f);
+    ShieldThrowFlightWardEndsAt=GetWorld()->GetTimeSeconds()+Seconds;
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("shieldThrowFlightWard"),Seconds,1);
+    GetOwner()->ForceNetUpdate();
+}
+void UCombatStatusFormula::ClearShieldThrowFlightWard()
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority())return;
+    if(ShieldThrowFlightWardEndsAt<=0.&&ShieldThrowFlightWardReduction<=0.f)return;
+    ShieldThrowFlightWardEndsAt=0.;
+    ShieldThrowFlightWardReduction=0.f;
+    if(auto* Display=GetOwner()->FindComponentByClass<UStatusEffectsComponent>())
+        Display->Remove(TEXT("shieldThrowFlightWard"));
+    GetOwner()->ForceNetUpdate();
+}
+float UCombatStatusFormula::ShieldThrowFlightWardRemaining() const
+{
+    return (GetWorld()&&ShieldThrowFlightWardReduction>0.f)?float(FMath::Max(0.,ShieldThrowFlightWardEndsAt-GetWorld()->GetTimeSeconds())):0.f;
+}
+float UCombatStatusFormula::ShieldThrowFlightDamageMultiplier() const
+{
+    return ShieldThrowFlightWardRemaining()>0.f?FMath::Clamp(1.f-ShieldThrowFlightWardReduction,.25f,1.f):1.f;
+}
+void UCombatStatusFormula::AddShieldThrowSynergy(float Seconds,float ActionSpeedBonus,float DamageBonus)
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority()||!GetWorld()||Seconds<=0.f||(ActionSpeedBonus<=0.f&&DamageBonus<=0.f))return;
+    ShieldThrowSynergySpeedBonus=FMath::Clamp(ActionSpeedBonus,0.f,1.f);
+    ShieldThrowSynergyDamageBonus=FMath::Clamp(DamageBonus,0.f,1.5f);
+    ShieldThrowSynergyEndsAt=GetWorld()->GetTimeSeconds()+Seconds;
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("shieldThrowSynergy"),Seconds,1);
+    GetOwner()->ForceNetUpdate();
+}
+float UCombatStatusFormula::ShieldThrowSynergyRemaining() const
+{
+    return GetWorld()?float(FMath::Max(0.,ShieldThrowSynergyEndsAt-GetWorld()->GetTimeSeconds())):0.f;
+}
+void UCombatStatusFormula::AddShieldThrowDuelistTempo(float Seconds)
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority()||!GetWorld()||Seconds<=0.f)return;
+    ShieldThrowDuelistTempoEndsAt=FMath::Max(ShieldThrowDuelistTempoRemaining()>0.f?ShieldThrowDuelistTempoEndsAt:0.,GetWorld()->GetTimeSeconds()+Seconds);
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("shieldThrowDuelistTempo"),ShieldThrowDuelistTempoRemaining(),1);
+    GetOwner()->ForceNetUpdate();
+}
+float UCombatStatusFormula::ShieldThrowDuelistTempoRemaining() const
+{
+    return GetWorld()?float(FMath::Max(0.,ShieldThrowDuelistTempoEndsAt-GetWorld()->GetTimeSeconds())):0.f;
+}
+bool UCombatStatusFormula::ConsumeShieldThrowDuelistTempo()
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority()||ShieldThrowDuelistTempoRemaining()<=0.f)return false;
+    ShieldThrowDuelistTempoEndsAt=0.;
+    if(auto* Display=GetOwner()->FindComponentByClass<UStatusEffectsComponent>())
+        Display->Remove(TEXT("shieldThrowDuelistTempo"));
+    GetOwner()->ForceNetUpdate();
+    return true;
+}
 void UCombatStatusFormula::AddThunderJudgmentResonance(float Seconds,float ChargeSpeedBonus,float CallRadiusCM)
 {
     if(!GetOwner()->HasAuthority()||!GetWorld()||Seconds<=0.f)return;
@@ -558,9 +621,28 @@ void UCombatStatusFormula::AddBurn(AActor* Source,float Matk,int32 Stacks,float 
             return;
         }
     }
-    for(int32 I=0;I<Stacks;++I)Burns.Add({Source,FMath::Max(1.f,FMath::FloorToFloat(Matk*Multiplier)),Seconds});
-    BurnInterval=TickSeconds;if(BurnTick<=0)BurnTick=BurnInterval;
-    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("burn"),Seconds,Burns.Num());
+    constexpr int32 MaxPlayerBurnStacks=12;
+    const float BurnDmg=FMath::Max(1.f,FMath::FloorToFloat(Matk*Multiplier));
+    for(int32 I=0;I<Stacks;++I)
+    {
+        if(Burns.Num()>=MaxPlayerBurnStacks)
+        {
+            int32 ReplaceIdx=0;
+            for(int32 J=1;J<Burns.Num();++J)
+                if(Burns[J].Remaining<Burns[ReplaceIdx].Remaining)ReplaceIdx=J;
+            Burns[ReplaceIdx]={Source,FMath::Max(Burns[ReplaceIdx].Damage,BurnDmg),FMath::Max(Burns[ReplaceIdx].Remaining,Seconds)};
+        }
+        else
+        {
+            Burns.Add({Source,BurnDmg,Seconds});
+        }
+    }
+    if(BurnInterval<=0.f)BurnInterval=TickSeconds;
+    else BurnInterval=FMath::Min(BurnInterval,TickSeconds);
+    if(BurnTick<=0)BurnTick=BurnInterval;
+    float MaxRemain=Seconds;
+    for(const auto& B:Burns)MaxRemain=FMath::Max(MaxRemain,B.Remaining);
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("burn"),MaxRemain,Burns.Num());
 }
 void UCombatStatusFormula::AddOilBurn(AActor* Source,float MagicAttack,int32 Stacks)
 {
@@ -820,7 +902,7 @@ float UCombatStatusFormula::DroneCritBonusPercent(const AActor* Attacker)const
 }
 float UCombatStatusFormula::OutgoingDamageMultiplier()const
 {
-    float Multiplier=(CamelTime>0?1-CamelReduction:1)*(InspireTime>0?InspireAtk:1);
+    float Multiplier=(CamelTime>0?1-CamelReduction:1)*(InspireTime>0?InspireAtk:1)*ShieldThrowSynergyDamageMultiplier();
     const auto* Pawn=Cast<APawn>(GetOwner());
     // Player weapons/spells already read the reduced six attributes. Monster
     // attacks retain explicit authored damage, so apply their attribute ratio here.
@@ -1038,7 +1120,7 @@ void UCombatStatusFormula::AddChill(int32 Stacks,float Seconds,bool bRefreshDura
 {
     if(!GetOwner()->HasAuthority()||IsImmune()||FrozenTime>0||Stacks<=0||Seconds<=0)return;
     Seconds=ScaleDebuffSeconds(Seconds);
-    ChillStacks+=Stacks;ChillTime=bRefreshDuration?FMath::Max(ChillTime,Seconds):ChillTime+Seconds;
+    ChillStacks+=Stacks;ChillTime=FMath::Min(15.f,bRefreshDuration?FMath::Max(ChillTime,Seconds):ChillTime+Seconds);
     // Keep the slowing stacks; an immune freeze attempt is not queued for landing.
     if(ChillStacks>=CombatChill::FreezeThreshold&&!CombatControl::IsImmune(GetOwner()))
     {
@@ -1086,7 +1168,7 @@ bool UCombatStatusFormula::AddElectrified(int32 Stacks,float Seconds,int32 Overl
 {
     if(IsImmune()||Stacks<=0||Seconds<=0)return false;
     Seconds=ScaleDebuffSeconds(Seconds);
-    ElectrifiedStacks+=Stacks;ElectrifiedTime+=Seconds;ElectrifiedBonus=BonusPerStack;
+    ElectrifiedStacks+=Stacks;ElectrifiedTime=FMath::Min(15.f,ElectrifiedTime+Seconds);ElectrifiedBonus=FMath::Max(ElectrifiedBonus,BonusPerStack);
     auto* Display=UStatusEffectsComponent::GetOrCreate(GetOwner());
     if(ElectrifiedStacks>=FMath::Max(1,OverloadThreshold))
     {
@@ -1118,6 +1200,13 @@ int32 UCombatStatusFormula::ConsumeElectrified(int32 RetainedStacks)
 void UCombatStatusFormula::AddHaste(int32 Stacks,float Seconds)
 {
     if(IsImmune()||Stacks<=0||Seconds<=0)return;HasteStacks=FMath::Min(10,HasteStacks+Stacks);HasteTime+=Stacks*Seconds;
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("haste"),HasteTime,HasteStacks);
+}
+void UCombatStatusFormula::RefreshHaste(int32 TargetStacks,float Seconds)
+{
+    if(IsImmune()||TargetStacks<=0||Seconds<=0)return;
+    HasteStacks=FMath::Max(HasteStacks,FMath::Min(10,TargetStacks));
+    HasteTime=FMath::Max(HasteTime,Seconds);
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("haste"),HasteTime,HasteStacks);
 }
 int32 UCombatStatusFormula::BerserkCount() const
@@ -1234,6 +1323,9 @@ void UCombatStatusFormula::PurgeTransient()
     ShieldSlamParryCounterEndsAt=0.;ShieldSlamParryCounterDamage=0.f;ShieldSlamParryCounterToughness=0.f;
     ShieldSlamSwiftEndsAt=0.;ShieldSlamSwiftSpeedBonus=0.f;
     ShieldSlamBastionEndsAt=0.;ShieldSlamBastionGuardStamReduction=0.f;ShieldSlamBastionParryBonus=0.f;
+    ShieldThrowFlightWardEndsAt=0.;ShieldThrowFlightWardReduction=0.f;
+    ShieldThrowSynergyEndsAt=0.;ShieldThrowSynergySpeedBonus=0.f;ShieldThrowSynergyDamageBonus=0.f;
+    ShieldThrowDuelistTempoEndsAt=0.;
     ThunderJudgmentResonanceEndsAt=0.;ThunderJudgmentResonanceChargeSpeed=.5f;ThunderJudgmentResonanceCallRadius=450.f;
     JudgmentFreeHeavyEndsAt=0.;
     ClearHolyAegis(false);
@@ -1249,7 +1341,7 @@ void UCombatStatusFormula::PurgeTransient()
         for(FName Type:{TEXT("chill"),TEXT("frozen"),TEXT("haste"),TEXT("chainSpell"),TEXT("electrified"),TEXT("corrosion"),
             TEXT("bleed"),TEXT("burn"),TEXT("stun"),TEXT("bind"),TEXT("slow"),TEXT("exhaustion"),TEXT("waxSealSlow"),TEXT("weaponHaste"),
             TEXT("petrified"),TEXT("marked"),TEXT("inspire"),TEXT("camelFright"),TEXT("weakness"),TEXT("criticalVulnerability"),TEXT("statusImmune"),TEXT("minePoison"),
-            TEXT("droneVulnerability"),TEXT("holyWard"),TEXT("holyAegis"),TEXT("holyRenewal"),TEXT("runeMagicVulnerability"),TEXT("riposteInspiration"),TEXT("magicInspiration"),TEXT("tigerRoar"),TEXT("physicalVulnerability"),TEXT("fireVulnerability"),TEXT("iceWallCover"),TEXT("frostBastion"),TEXT("thunderJudgmentWard"),TEXT("thunderJudgmentResonance"),TEXT("shieldChargeWard"),TEXT("shieldChargeMomentum"),TEXT("shieldSlamAegis"),TEXT("shieldSlamParryCounter"),TEXT("shieldSlamSwiftStride"),TEXT("shieldSlamBastion")})Display->Remove(Type);
+            TEXT("droneVulnerability"),TEXT("holyWard"),TEXT("holyAegis"),TEXT("holyRenewal"),TEXT("runeMagicVulnerability"),TEXT("riposteInspiration"),TEXT("magicInspiration"),TEXT("tigerRoar"),TEXT("physicalVulnerability"),TEXT("fireVulnerability"),TEXT("iceWallCover"),TEXT("frostBastion"),TEXT("thunderJudgmentWard"),TEXT("thunderJudgmentResonance"),TEXT("shieldChargeWard"),TEXT("shieldChargeMomentum"),TEXT("shieldSlamAegis"),TEXT("shieldSlamParryCounter"),TEXT("shieldSlamSwiftStride"),TEXT("shieldSlamBastion"),TEXT("shieldThrowFlightWard"),TEXT("shieldThrowSynergy"),TEXT("shieldThrowDuelistTempo")})Display->Remove(Type);
     // In-place revival clears the actual controllers as well as their status
     // clocks. Their existing replication paths release the owning client too.
     if(auto* Fear=GetOwner()->FindComponentByClass<UHandBrainFearComponent>())Fear->Cleanse();

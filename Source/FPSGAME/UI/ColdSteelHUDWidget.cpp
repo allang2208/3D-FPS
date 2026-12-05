@@ -391,6 +391,13 @@ bool UColdSteelHUDWidget::HandlePanelShortcut(const FKey& Key, bool bRepeat)
         if (FocusedType == TEXT("SEditableText") || FocusedType == TEXT("SEditableTextBox")) return false;
     }
     // 注意：K／J 属强化台与改造台（FPSGAMEPlayerController 先消费），C 是滑铲，图鉴用 N。
+    if (Key == EKeys::Escape)
+    {
+        if (bRepeat) return true;
+        if (IsQuickDragging()) { CancelQuickDrag(); return true; }
+        if (bInventoryOpen) { SetInventoryOpen(false); return true; }
+        return false;
+    }
     if(Key==EKeys::O){if(!bRepeat)ToggleShop();return true;}
     if (Key != EKeys::Tab && Key != EKeys::CapsLock && Key != EKeys::P && Key != EKeys::N) return false;
     if (bRepeat) return true;
@@ -398,8 +405,9 @@ bool UColdSteelHUDWidget::HandlePanelShortcut(const FKey& Key, bool bRepeat)
     const bool bStatus = Key == EKeys::CapsLock;
     const bool bCodex = Key == EKeys::N;
     const bool bSkills = Key == EKeys::P;
-    // 已打开且按下的就是当前页 → 收起；Tab 关闭任意抽屉。
-    if (bInventoryOpen && (Key == EKeys::Tab || (bSkills&&bSkillsTabActive) || (bStatus&&bStatusTabActive) || (bCodex&&bCodexTabActive)))
+    const bool bBackpackTabActive = !bStatusTabActive && !bSkillsTabActive && !bCodexTabActive;
+    // 已打开且按下对应原打开键 → 收起（Tab 仅收起背包页，其余面板由 Esc + 原打开键关闭）。
+    if (bInventoryOpen && ((Key == EKeys::Tab && bBackpackTabActive) || (bSkills&&bSkillsTabActive) || (bStatus&&bStatusTabActive) || (bCodex&&bCodexTabActive)))
     {
         SetInventoryOpen(false);
         return true;

@@ -82,6 +82,7 @@ void AColdSteelPlayerState::ServerShieldSlam_Implementation(uint32 Sequence, APa
 
     const FColdSteelItem* ActiveShield = ShadowModel ? ShadowModel->ActiveShield() : nullptr;
     if (!Pawn || Pawn != ActionPawn || !ShadowModel || !ActiveShield || ActiveShield->InstanceId != ShieldId
+        || IsServerShieldThrowActive(Pawn)
         || !Health || Health->IsDead() || ShadowModel->ActiveProductionTool()
         || UHorseRiderComponent::IsSeated(Pawn) || Pawn->IsTraversing() || Pawn->IsDodging() || Pawn->IsSliding()
         || Pawn->IsCastBlockingLeftHandAction() || !PendingCastSkill.IsNone()

@@ -22,11 +22,10 @@ float centerClear = smoothstep(0.480, 0.492, rn);
 float outerClip = step(rn, 0.994) * (1.0 - smoothstep(0.976, 0.994, rn));
 float validMask = centerClear * outerClip;
 
-// Three independent counter-rotating arcane layers.
-float spinRate = 1.0 + prog * 0.65 + syn * 0.42;
-float aOut = Time * 0.22 * spinRate;
-float aRune = -Time * 0.34 * spinRate;
-float aIn = Time * 0.15 * spinRate;
+// Three independent counter-rotating arcane layers (strictly constant angular velocity -> zero channel Progress phase-whip!).
+float aOut  =  Time * 0.15;
+float aRune = -Time * 0.22;
+float aIn   =  Time * 0.10;
 
 float cO = cos(aOut),  sO = sin(aOut);
 float cR = cos(aRune), sR = sin(aRune);
@@ -57,9 +56,9 @@ float coreIn   = texIn.b   * ignIn;
 float coreMask = saturate(max(max(coreOut, coreRune), coreIn));
 float glowMask = saturate(texOut.a * mOut * ignOut + texRune.a * mRune * ignRune + texIn.a * mIn * ignIn);
 
-// Travelling dual-helix cryo energy current gliding along engraved strokes.
-float wave1 = pow(saturate(0.5 + 0.5 * cos(ang * 4.0 - Time * (3.2 + 2.4 * prog))), 4.0);
-float wave2 = pow(saturate(0.5 + 0.5 * cos(ang * 8.0 + Time * (2.2 + 1.8 * prog))), 5.0);
+// Travelling dual-helix cryo energy current gliding along engraved strokes (constant phase velocity -> zero channel whip!).
+float wave1 = pow(saturate(0.5 + 0.5 * cos(ang * 4.0 - Time * 2.6)), 4.0);
+float wave2 = pow(saturate(0.5 + 0.5 * cos(ang * 8.0 + Time * 1.9)), 5.0);
 float energyFlow = 1.0 + (wave1 * 0.52 + wave2 * 0.34) * (0.35 + 0.65 * prog);
 
 // Organic non-repeating random color walk across Glacier Blue / Arcane Violet / Cryo Cyan.

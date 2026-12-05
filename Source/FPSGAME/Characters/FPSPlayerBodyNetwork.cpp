@@ -208,7 +208,7 @@ void UFPSPlayerBodyComponent::AcceptBodyPresentation(const FFPSBodyState& Incomi
     Next.WhirlwindTurns=FMath::IsFinite(Next.WhirlwindTurns)?FMath::Clamp(Next.WhirlwindTurns,-8.f,8.f):-2.f;
     Next.ZhufengForwardSpeed=FMath::IsFinite(Next.ZhufengForwardSpeed)?FMath::Clamp(Next.ZhufengForwardSpeed,0.f,1200.f):0.f;
     Next.ZhufengForwardYaw=FMath::IsFinite(Next.ZhufengForwardYaw)?FRotator::NormalizeAxis(Next.ZhufengForwardYaw):0.f;
-    Next.ShieldPose=FMath::Min<uint8>(Next.ShieldPose,8);
+    Next.ShieldPose=FMath::Min<uint8>(Next.ShieldPose,11);
     Next.ShieldPoseProgress=Unit(Next.ShieldPoseProgress);
     Next.AzureSourceLength=FMath::IsFinite(Next.AzureSourceLength)?FMath::Clamp(Next.AzureSourceLength,0.f,10.f):0.f;
     Next.AzureEntryTime=FMath::IsFinite(Next.AzureEntryTime)?FMath::Clamp(Next.AzureEntryTime,0.f,Next.AzureSourceLength):0.f;

@@ -189,3 +189,247 @@ FVector UFPSCharacterMovementComponent::ApplyShadowStepDashStep(const FVector& D
     }
     return UpdatedComponent->GetComponentLocation()-Start;
 }
+
+FVector UFPSCharacterMovementComponent::ApplyShieldChargeStep(const FVector& Direction,float DistanceCM,bool bFinishDepenetrate,bool bKeepAirMomentum)
+{
+    if(!CharacterOwner || !UpdatedComponent || (!CharacterOwner->HasAuthority()&&!CharacterOwner->IsLocallyControlled()) ||
+        (!IsMovingOnGround() && !IsFalling()) || IsDodging())
+        return FVector::ZeroVector;
+    const auto* Controller=CharacterOwner->GetController();
+    if(!Controller || AFPSGAMEPlayerController::BlocksActionContinuation(Cast<APlayerController>(Controller)))return FVector::ZeroVector;
+
+    auto* Capsule=CharacterOwner->GetCapsuleComponent();
+    const FVector Forward=Direction.GetSafeNormal2D();
+    const FVector Start=UpdatedComponent->GetComponentLocation();
+    const FQuat Quat=UpdatedComponent->GetComponentQuat();
+
+    // Pass through normal/elite pawns while stopping cleanly on Boss/Lord and solid structures (including VillageDefense walls/gates).
+    TArray<AActor*,TInlineAllocator<16>> TempIgnored;
+    if(Capsule && DistanceCM>0.f && !Forward.IsNearlyZero() && GetWorld())
+    {
+        const float HalfH=Capsule->GetScaledCapsuleHalfHeight();
+        const float Rad=Capsule->GetScaledCapsuleRadius();
+        const FVector Mid=Start+Forward*(DistanceCM*.5f);
+        const FVector Extent(DistanceCM*.5f+Rad+80.f,DistanceCM*.5f+Rad+80.f,HalfH+140.f);
+        TArray<FOverlapResult> Overlaps;
+        FCollisionQueryParams Q(SCENE_QUERY_STAT(ShieldChargePassThrough),false,CharacterOwner);
+        if(GetWorld()->OverlapMultiByChannel(Overlaps,Mid,FQuat::Identity,ECC_Pawn,FCollisionShape::MakeBox(Extent),Q))
+        {
+            for(const auto& O:Overlaps)
+            {
+                AActor* Other=O.GetActor();
+                if(!IsValid(Other)||Other==CharacterOwner||!Cast<APawn>(Other))continue;
+                if(Other->ActorHasTag(TEXT("VillageDefense")))continue;
+                FMonsterCoreStats Stats;
+                if(MonsterCoreStats::Get(Other,Stats)&&(Stats.Rank==EMonsterRank::Lord||Stats.Rank==EMonsterRank::Boss))continue;
+                if(!Capsule->MoveIgnoreActors.Contains(Other))
+                {
+                    Capsule->IgnoreActorWhenMoving(Other,true);
+                    TempIgnored.Add(Other);
+                }
+            }
+        }
+    }
+
+    constexpr float MaxChargeStepHeight=45.f;
+    constexpr float MaxStepDownSnap=55.f;
+    float Remaining=FMath::Max(0.f,DistanceCM);
+    if(Remaining>UE_SMALL_NUMBER && !Forward.IsNearlyZero())
+    {
+        while(Remaining>UE_SMALL_NUMBER)
+        {
+            const float SubStep=FMath::Min(Remaining,12.f);
+            const FVector StepStart=UpdatedComponent->GetComponentLocation();
+            bool bBlockedHeadOn=false;
+
+            if(IsMovingOnGround())
+            {
+                const FVector Delta=CurrentFloor.IsWalkableFloor()
+                    ? ComputeGroundMovementDelta(Forward*SubStep,CurrentFloor.HitResult,CurrentFloor.bLineTrace)
+                    : (Forward*SubStep);
+                FHitResult Hit;
+                SafeMoveUpdatedComponent(Delta,Quat,true,Hit);
+
+                if(Hit.bBlockingHit)
+                {
+                    const float LeftTime=FMath::Clamp(1.f-Hit.Time,0.f,1.f);
+                    const FVector LeftDelta=Delta*LeftTime;
+                    bool bResolvedHit=false;
+
+                    if(IsWalkable(Hit) && LeftTime>UE_SMALL_NUMBER)
+                    {
+                        const FVector RampDelta=ComputeGroundMovementDelta(Forward*(SubStep*LeftTime),Hit,false);
+                        FHitResult RampHit;
+                        SafeMoveUpdatedComponent(RampDelta,Quat,true,RampHit);
+                        if(!RampHit.bBlockingHit || IsWalkable(RampHit))
+                        {
+                            bResolvedHit=true;
+                        }
+                        else
+                        {
+                            Hit=RampHit;
+                        }
+                    }
+
+                    if(!bResolvedHit && !IsWalkable(Hit) && LeftTime>UE_SMALL_NUMBER)
+                    {
+                        TGuardValue<float> StepGuard(MaxStepHeight,FMath::Max(MaxStepHeight,MaxChargeStepHeight));
+                        FStepDownResult StepDown;
+                        if(StepUp(GetGravityDirection(),LeftDelta,Hit,&StepDown))
+                        {
+                            bResolvedHit=true;
+                        }
+                        else
+                        {
+                            const FVector WallN2D=Hit.ImpactNormal.GetSafeNormal2D();
+                            const float HeadOn=WallN2D.IsNearlyZero()?1.f:FVector::DotProduct(Forward,-WallN2D);
+                            if(HeadOn<0.707f)
+                            {
+                                SlideAlongSurface(LeftDelta,1.f,Hit.ImpactNormal,Hit,true);
+                                bResolvedHit=true;
+                            }
+                            else
+                            {
+                                bBlockedHeadOn=true;
+                            }
+                        }
+                    }
+                }
+
+                // Follow downhill slopes & stairs smoothly; step off larger drops (> 55 cm) into MOVE_Falling without reverting!
+                if(IsMovingOnGround())
+                {
+                    FFindFloorResult NewFloor;
+                    FindFloor(UpdatedComponent->GetComponentLocation(),NewFloor,false);
+                    if(NewFloor.IsWalkableFloor() && NewFloor.FloorDist<=MaxStepDownSnap)
+                    {
+                        if(NewFloor.FloorDist>MAX_FLOOR_DIST)
+                        {
+                            const float DropAmt=FMath::Max(0.f,NewFloor.FloorDist-MIN_FLOOR_DIST);
+                            if(DropAmt>0.01f)
+                            {
+                                FHitResult DownHit;
+                                SafeMoveUpdatedComponent(FVector(0.f,0.f,-DropAmt),Quat,true,DownHit);
+                                if(bCaptureStairs && !DownHit.bBlockingHit)
+                                    FrameStairDisplacement-=DropAmt;
+                                FindFloor(UpdatedComponent->GetComponentLocation(),NewFloor,false);
+                            }
+                        }
+                        CurrentFloor=NewFloor;
+                        bForceNextFloorCheck=true;
+                    }
+                    else
+                    {
+                        SetMovementMode(MOVE_Falling);
+                        Velocity.X=0.f;Velocity.Y=0.f;
+                        Velocity.Z=FMath::Min(Velocity.Z,0.0);
+                    }
+                }
+            }
+            else if(IsFalling())
+            {
+                // Keep horizontal velocity driven solely by authored charge curve while gravity governs Velocity.Z.
+                Velocity.X=0.f;Velocity.Y=0.f;
+                const FVector AirDelta=Forward*SubStep;
+                FHitResult AirHit;
+                SafeMoveUpdatedComponent(AirDelta,Quat,true,AirHit);
+
+                if(AirHit.bBlockingHit)
+                {
+                    const float LeftTime=FMath::Clamp(1.f-AirHit.Time,0.f,1.f);
+                    if(IsWalkable(AirHit) && LeftTime>UE_SMALL_NUMBER)
+                    {
+                        const FVector RampDelta=ComputeGroundMovementDelta(Forward*(SubStep*LeftTime),AirHit,false);
+                        FHitResult RampHit;
+                        SafeMoveUpdatedComponent(RampDelta,Quat,true,RampHit);
+                    }
+                    else
+                    {
+                        const FVector WallN2D=AirHit.ImpactNormal.GetSafeNormal2D();
+                        const float HeadOn=WallN2D.IsNearlyZero()?1.f:FVector::DotProduct(Forward,-WallN2D);
+                        if(HeadOn<0.707f && LeftTime>UE_SMALL_NUMBER)
+                            SlideAlongSurface(AirDelta*LeftTime,1.f,AirHit.ImpactNormal,AirHit,true);
+                        else
+                            bBlockedHeadOn=true;
+                    }
+                }
+
+                // Seamlessly re-attach to lower walkable ground when touching down mid-charge.
+                if(Velocity.Z<=0.0)
+                {
+                    FFindFloorResult LandFloor;
+                    FindFloor(UpdatedComponent->GetComponentLocation(),LandFloor,false);
+                    if(LandFloor.IsWalkableFloor() && LandFloor.FloorDist<=MAX_FLOOR_DIST+6.f)
+                    {
+                        if(LandFloor.FloorDist>MIN_FLOOR_DIST)
+                        {
+                            FHitResult SnapHit;
+                            SafeMoveUpdatedComponent(FVector(0.f,0.f,-(LandFloor.FloorDist-MIN_FLOOR_DIST)),Quat,true,SnapHit);
+                            FindFloor(UpdatedComponent->GetComponentLocation(),LandFloor,false);
+                        }
+                        CurrentFloor=LandFloor;
+                        Velocity.Z=0.0;
+                        SetMovementMode(MOVE_Walking);
+                        bForceNextFloorCheck=true;
+                    }
+                }
+            }
+
+            const float StepMoved2D=FMath::Max(0.f,static_cast<float>(FVector::DotProduct(UpdatedComponent->GetComponentLocation()-StepStart,Forward)));
+            Remaining-=SubStep;
+            if(bBlockedHeadOn || StepMoved2D<SubStep*0.12f)break;
+        }
+    }
+
+    if(Capsule)
+        for(AActor* Ignored:TempIgnored)
+            if(IsValid(Ignored))Capsule->IgnoreActorWhenMoving(Ignored,false);
+
+    // Safe post-charge depenetration (works both grounded and airborne).
+    if(bFinishDepenetrate && Capsule && GetWorld())
+    {
+        const float HalfH=Capsule->GetScaledCapsuleHalfHeight();
+        const float Rad=Capsule->GetScaledCapsuleRadius();
+        TArray<FOverlapResult> Overlaps;
+        FCollisionQueryParams Q(SCENE_QUERY_STAT(ShieldChargeDepenetrate),false,CharacterOwner);
+        if(GetWorld()->OverlapMultiByChannel(Overlaps,UpdatedComponent->GetComponentLocation(),FQuat::Identity,
+            ECC_Pawn,FCollisionShape::MakeCapsule(Rad+4.f,HalfH),Q))
+        {
+            for(const auto& O:Overlaps)
+            {
+                const auto* OtherPawn=Cast<APawn>(O.GetActor());
+                if(!IsValid(OtherPawn)||OtherPawn==CharacterOwner||OtherPawn->ActorHasTag(TEXT("VillageDefense")))continue;
+                const FVector MyLoc=UpdatedComponent->GetComponentLocation();
+                const FVector OtherLoc=OtherPawn->GetActorLocation();
+                FVector Push=(MyLoc-OtherLoc).GetSafeNormal2D();
+                if(Push.IsNearlyZero())Push=Forward.IsNearlyZero()?CharacterOwner->GetActorForwardVector().GetSafeNormal2D():Forward;
+                float OtherRad=42.f;
+                if(const auto* OtherCap=OtherPawn->FindComponentByClass<UCapsuleComponent>())OtherRad=OtherCap->GetScaledCapsuleRadius();
+                const float Dist2D=FVector::Dist2D(MyLoc,OtherLoc);
+                const float Need=FMath::Max(0.f,Rad+OtherRad+10.f-Dist2D);
+                if(Need>1.f)
+                {
+                    if(IsMovingOnGround())
+                    {
+                        const FVector Moved=ApplyMeleeLungeStep(Push,Need);
+                        if(Moved.Size2D()<Need*.5f && !Forward.IsNearlyZero())ApplyMeleeLungeStep(-Forward,Need);
+                    }
+                    else
+                    {
+                        FHitResult PushHit;
+                        SafeMoveUpdatedComponent(Push*Need,Quat,true,PushHit);
+                    }
+                }
+            }
+        }
+        // Carry natural forward arc velocity when unobstructed rush finishes while still airborne over a drop.
+        if(bKeepAirMomentum && IsFalling() && !Forward.IsNearlyZero())
+        {
+            constexpr float AirCarrySpeed=360.f;
+            Velocity.X=Forward.X*AirCarrySpeed;
+            Velocity.Y=Forward.Y*AirCarrySpeed;
+            UpdateComponentVelocity();
+        }
+    }
+    return UpdatedComponent->GetComponentLocation()-Start;
+}

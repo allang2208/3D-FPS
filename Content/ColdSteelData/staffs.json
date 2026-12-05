@@ -35,8 +35,8 @@
       "intMul": 0.5,
       "wisMul": 0.5,
       "enhanceBase": 1,
-      "enhanceIntMul": 0.2,
-      "enhanceWisMul": 0.2
+      "enhanceIntMul": 0.13,
+      "enhanceWisMul": 0.13
     },
     "animation": {
       "type": "swing（挥砍）",

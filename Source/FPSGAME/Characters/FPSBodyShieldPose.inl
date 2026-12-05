@@ -11,6 +11,9 @@
 //   6 = ShieldBash (explosive forward sweeping shield bash quick melee)
 //   7 = ShieldSlam (BV1rm4y1Z7g8 0-30s cross-chest windup -> wide outward left-arm fan sweep -> arrest hold -> return)
 //   8 = ShieldCharge (braced chest-center buckler bull-rush -> ram peak -> hard arrest -> crisp return)
+//   9 = PistolBraceADS (tactical shield-braced pistol ADS: upper-right buckler rim supports aiming pistol arm)
+//  10 = ShieldThrow (wide behind-shoulder backswing -> circular centrifugal whip release -> catch-ready wait)
+//  11 = ShieldThrowCatch (open-palm reach intercept -> heavy catch slam recoil absorb -> Carry)
 void FControls::BlendShieldArm(FPoseContext& Out,FCSPose<FCompactPose>& Pose)
 {
     if(!bTorchLibraryReady||!bShieldEquipment||
@@ -49,7 +52,7 @@ void FControls::BlendShieldArm(FPoseContext& Out,FCSPose<FCompactPose>& Pose)
     const bool bGroundStanceReady=!bFalling&&State.Motion==EFPSBodyMotion::Ground
         &&AuthoredSlideWeight<=ZERO_ANIMWEIGHT_THRESH&&!bAuthoredTraversal
         &&Pelvis.IsValidToEvaluate(Bones)&&Feet[0].IsValidToEvaluate(Bones)&&Feet[1].IsValidToEvaluate(Bones);
-    if(bGroundStanceReady&&StanceScale>ZERO_ANIMWEIGHT_THRESH&&(Mode==3||Mode==4||Mode==6||Mode==7||Mode==8))
+    if(bGroundStanceReady&&StanceScale>ZERO_ANIMWEIGHT_THRESH&&(Mode==3||Mode==4||Mode==6||Mode==7||Mode==8||Mode==9))
     {
         FVector PelvisShift=FVector::ZeroVector;
         float HipYawDeg=0.f;
@@ -151,6 +154,15 @@ void FControls::BlendShieldArm(FPoseContext& Out,FCSPose<FCompactPose>& Pose)
             FootOff[0]=FVector(-3.5f*W,-16.f*Prep-13.f*Brake,0.f);
             FootOff[1]=FVector(4.f*W,14.f*Prep+20.f*Brake,0.f);
         }
+        else if(Mode==9)
+        {
+            // Tactical Pistol-Shield Braced ADS stance: grounded athletic shooting base with left foot planted forward.
+            const float B=Ease(P);
+            PelvisShift=FVector(0.f,1.8f,-3.2f)*B;
+            HipYawDeg=7.5f*B;
+            FootOff[0]=FVector(-3.0f,-10.5f,0.f)*B;
+            FootOff[1]=FVector(2.5f,9.5f,0.f)*B;
+        }
 
         PelvisShift*=StanceScale;
         HipYawDeg*=StanceScale;
@@ -201,7 +213,7 @@ void FControls::BlendShieldArm(FPoseContext& Out,FCSPose<FCompactPose>& Pose)
     // Subtle upper-torso bracing/recoil during Guard, GuardHit, GuardBreak, ShieldBash, ShieldSlam, and ShieldCharge.
     // Body mesh space: +X left, +Y forward, +Z up.
     // +TorsoYaw rotates left shoulder (+X) forward (+Y) into the block/bash; -TorsoYaw opens left shoulder backward.
-    if((Mode==3||Mode==4||Mode==5||Mode==6||Mode==7||Mode==8)&&Spine.IsValidToEvaluate(Bones))
+    if((Mode==3||Mode==4||Mode==5||Mode==6||Mode==7||Mode==8||Mode==9||Mode==10||Mode==11)&&Spine.IsValidToEvaluate(Bones))
     {
         float TorsoYaw=0.f,TorsoPitch=0.f;
         if(Mode==3)
@@ -324,6 +336,62 @@ void FControls::BlendShieldArm(FPoseContext& Out,FCSPose<FCompactPose>& Pose)
                 TorsoPitch=FMath::Lerp(-5.0f,0.f,R);
             }
         }
+        else if(Mode==9)
+        {
+            const float Brace=Ease(P);
+            TorsoYaw=5.8f*Brace;
+            TorsoPitch=-2.2f*Brace;
+        }
+        else if(Mode==10)
+        {
+            // ShieldThrow (0.667 s): wide behind-left-shoulder backswing -> centrifugal whip release -> catch-ready wait.
+            if(P<.300f)
+            {
+                const float W=Ease(P/.300f);
+                TorsoYaw=FMath::Lerp(0.f,-16.f,W);
+                TorsoPitch=FMath::Lerp(0.f,3.5f,W);
+            }
+            else if(P<.450f)
+            {
+                const float K=FMath::Pow(FMath::Clamp((P-.300f)/.150f,0.f,1.f),1.35f);
+                TorsoYaw=FMath::Lerp(-16.f,18.f,K);
+                TorsoPitch=FMath::Lerp(3.5f,-6.0f,K);
+            }
+            else if(P<.750f)
+            {
+                const float H=Ease((P-.450f)/.300f);
+                TorsoYaw=FMath::Lerp(18.f,10.f,H);
+                TorsoPitch=FMath::Lerp(-6.0f,-2.5f,H);
+            }
+            else
+            {
+                const float R=Ease((P-.750f)/.250f);
+                TorsoYaw=FMath::Lerp(10.f,3.f,R);
+                TorsoPitch=FMath::Lerp(-2.5f,-1.0f,R);
+            }
+        }
+        else if(Mode==11)
+        {
+            // ShieldThrowCatch (0.567 s): open-palm intercept reach -> weighty recoil absorb -> Carry.
+            if(P<.235f)
+            {
+                const float U=Ease(P/.235f);
+                TorsoYaw=FMath::Lerp(3.f,9.f,U);
+                TorsoPitch=FMath::Lerp(-1.f,-3.5f,U);
+            }
+            else if(P<.530f)
+            {
+                const float U=1.f-FMath::Pow(1.f-FMath::Clamp((P-.235f)/.295f,0.f,1.f),2.1f);
+                TorsoYaw=FMath::Lerp(9.f,-10.f,U);
+                TorsoPitch=FMath::Lerp(-3.5f,4.5f,U);
+            }
+            else
+            {
+                const float R=Ease((P-.530f)/.470f);
+                TorsoYaw=FMath::Lerp(-10.f,0.f,R);
+                TorsoPitch=FMath::Lerp(4.5f,0.f,R);
+            }
+        }
         if(!FMath::IsNearlyZero(TorsoYaw)||!FMath::IsNearlyZero(TorsoPitch))
         {
             const auto ChestIdx=Spine.GetCompactPoseIndex(Bones);
@@ -417,6 +485,20 @@ void FControls::BlendShieldArm(FPoseContext& Out,FCSPose<FCompactPose>& Pose)
     float ShoulderYaw=CarryYaw,ShoulderPitch=CarryPitch,ShoulderRoll=CarryRoll,ElbowDelta=CarryElbow;
     float ClavYaw=CarryClavYaw,ClavPitch=CarryClavPitch;
 
+    if(Mode==0&&State.Family==TEXT("Pistol"))
+    {
+        // Sympathetic in-place 3P recoil tremor when firing pistol in hipfire (zero AttackYield dodging).
+        const float ShotAge=FMath::Max(0.f,Clock-State.LastShotAt);
+        if(ShotAge<0.20f)
+        {
+            const float Onset=1.f-FMath::Exp(-ShotAge/0.012f);
+            const float Decay=FMath::Exp(-18.f*ShotAge)*(1.f-FMath::SmoothStep(0.12f,0.20f,ShotAge));
+            const float K=Onset*Decay;
+            ShoulderPitch-=2.2f*K;
+            ShoulderYaw-=1.4f*K;
+            ElbowDelta+=1.8f*K;
+        }
+    }
     if(Mode==1)
     {
         // Equip: low left hip draw rising smoothly with slight settle into Carry.
@@ -669,6 +751,132 @@ void FControls::BlendShieldArm(FPoseContext& Out,FCSPose<FCompactPose>& Pose)
             ClavPitch=FMath::Lerp(GuardClavPitch,CarryClavPitch,R);
         }
     }
+    else if(Mode==9)
+    {
+        // Pistol-Shield Braced ADS V2: square the buckler PERPENDICULAR to the aim direction (matching GuardHold's
+        // frontal shield wall, FrontNormal.Y >= 0.94) so the left forearm crosses horizontally across the chest
+        // and post-GunAim 2-Bone IK in FFPSBodyGunAimNode seats the top iron rim cleanly beneath the aimed pistol.
+        const float BraceYaw=16.5f;
+        const float BracePitch=-27.5f+ClampedPitch*.62f-4.f*Crouch+Breath*.25f;
+        const float BraceRoll=24.5f;
+        const float BraceElbow=21.0f-FMath::Max(0.f,ClampedPitch)*.14f;
+        const float BraceClavYaw=11.0f;
+        const float BraceClavPitch=-2.5f;
+        const float G=Ease(P);
+        const float Settle=FMath::Sin(PI*FMath::Clamp((P-.65f)/.35f,0.f,1.f))*0.85f;
+        ShoulderYaw=FMath::Lerp(CarryYaw,BraceYaw,G)+Settle*.20f;
+        ShoulderPitch=FMath::Lerp(CarryPitch,BracePitch,G)-Settle*.40f;
+        ShoulderRoll=FMath::Lerp(CarryRoll,BraceRoll,G)-Settle*.20f;
+        ElbowDelta=FMath::Lerp(CarryElbow,BraceElbow,G)+Settle*.25f;
+        ClavYaw=FMath::Lerp(CarryClavYaw,BraceClavYaw,G);
+        ClavPitch=FMath::Lerp(CarryClavPitch,BraceClavPitch,G);
+    }
+    else if(Mode==10)
+    {
+        // ShieldThrow V6 (0.667 s, release at P=0.45):
+        //   0.000..0.300: wide behind-left-shoulder backswing coil
+        //   0.300..0.450: explosive circular centrifugal sling release
+        //   0.450..0.550: cross-body follow-through -> 0.550..0.750 arrest -> 0.750..1.000 open catch-ready wait.
+        const float AimLift=ClampedPitch*.42f-4.f*Crouch;
+        if(P<.300f)
+        {
+            const float W=Ease(P/.300f);
+            ShoulderYaw=FMath::Lerp(CarryYaw,-64.f,W);
+            ShoulderPitch=FMath::Lerp(CarryPitch,-14.f+AimLift,W);
+            ShoulderRoll=FMath::Lerp(CarryRoll,44.f,W);
+            ElbowDelta=FMath::Lerp(CarryElbow,-14.f,W);
+            ClavYaw=FMath::Lerp(CarryClavYaw,-16.f,W);
+            ClavPitch=FMath::Lerp(CarryClavPitch,3.f,W);
+        }
+        else if(P<.450f)
+        {
+            const float K=FMath::Pow(FMath::Clamp((P-.300f)/.150f,0.f,1.f),1.32f);
+            ShoulderYaw=FMath::Lerp(-64.f,16.f,K);
+            ShoulderPitch=FMath::Lerp(-14.f+AimLift,-6.f+AimLift,K);
+            ShoulderRoll=FMath::Lerp(44.f,14.f,K);
+            ElbowDelta=FMath::Lerp(-14.f,-32.f,K);
+            ClavYaw=FMath::Lerp(-16.f,14.f,K);
+            ClavPitch=FMath::Lerp(3.f,-1.f,K);
+        }
+        else if(P<.550f)
+        {
+            const float F=Ease((P-.450f)/.100f);
+            ShoulderYaw=FMath::Lerp(16.f,24.f,F);
+            ShoulderPitch=FMath::Lerp(-6.f+AimLift,-10.f+AimLift,F);
+            ShoulderRoll=FMath::Lerp(14.f,10.f,F);
+            ElbowDelta=FMath::Lerp(-32.f,-26.f,F);
+            ClavYaw=FMath::Lerp(14.f,16.f,F);
+            ClavPitch=FMath::Lerp(-1.f,-2.f,F);
+        }
+        else if(P<.750f)
+        {
+            const float H=Ease((P-.550f)/.200f);
+            ShoulderYaw=FMath::Lerp(24.f,12.f,H);
+            ShoulderPitch=FMath::Lerp(-10.f+AimLift,-18.f+AimLift,H);
+            ShoulderRoll=FMath::Lerp(10.f,16.f,H);
+            ElbowDelta=FMath::Lerp(-26.f,-10.f,H);
+            ClavYaw=FMath::Lerp(16.f,8.f,H);
+            ClavPitch=FMath::Lerp(-2.f,-3.f,H);
+        }
+        else
+        {
+            const float R=Ease((P-.750f)/.250f);
+            ShoulderYaw=FMath::Lerp(12.f,-14.f,R);
+            ShoulderPitch=FMath::Lerp(-18.f+AimLift,-28.f+AimLift,R);
+            ShoulderRoll=FMath::Lerp(16.f,22.f,R);
+            ElbowDelta=FMath::Lerp(-10.f,6.f,R);
+            ClavYaw=FMath::Lerp(8.f,0.f,R);
+            ClavPitch=FMath::Lerp(-3.f,-4.f,R);
+        }
+    }
+    else if(Mode==11)
+    {
+        // ShieldThrowCatch V6 (0.567 s, contact slam at P=0.235):
+        //   0.000..0.235: forward open-palm reach intercept
+        //   0.235..0.530: heavy catch impact recoil absorb
+        //   0.530..0.676: oak-and-iron rebound -> 0.676..1.000 Carry settle.
+        const float AimLift=ClampedPitch*.42f-4.f*Crouch;
+        if(P<.235f)
+        {
+            const float U=Ease(P/.235f);
+            ShoulderYaw=FMath::Lerp(-14.f,8.f,U);
+            ShoulderPitch=FMath::Lerp(-28.f+AimLift,-14.f+AimLift,U);
+            ShoulderRoll=FMath::Lerp(22.f,18.f,U);
+            ElbowDelta=FMath::Lerp(6.f,-14.f,U);
+            ClavYaw=FMath::Lerp(0.f,10.f,U);
+            ClavPitch=FMath::Lerp(-4.f,-1.f,U);
+        }
+        else if(P<.530f)
+        {
+            const float U=1.f-FMath::Pow(1.f-FMath::Clamp((P-.235f)/.295f,0.f,1.f),2.1f);
+            ShoulderYaw=FMath::Lerp(8.f,-30.f,U);
+            ShoulderPitch=FMath::Lerp(-14.f+AimLift,-36.f+AimLift,U);
+            ShoulderRoll=FMath::Lerp(18.f,34.f,U);
+            ElbowDelta=FMath::Lerp(-14.f,26.f,U);
+            ClavYaw=FMath::Lerp(10.f,-10.f,U);
+            ClavPitch=FMath::Lerp(-1.f,-7.f,U);
+        }
+        else if(P<.676f)
+        {
+            const float B=Ease((P-.530f)/.146f);
+            ShoulderYaw=FMath::Lerp(-30.f,-22.f,B);
+            ShoulderPitch=FMath::Lerp(-36.f+AimLift,-34.f+AimLift,B);
+            ShoulderRoll=FMath::Lerp(34.f,27.f,B);
+            ElbowDelta=FMath::Lerp(26.f,4.f,B);
+            ClavYaw=FMath::Lerp(-10.f,-4.f,B);
+            ClavPitch=FMath::Lerp(-7.f,-5.f,B);
+        }
+        else
+        {
+            const float R=Ease((P-.676f)/.324f);
+            ShoulderYaw=FMath::Lerp(-22.f,CarryYaw,R);
+            ShoulderPitch=FMath::Lerp(-34.f+AimLift,CarryPitch,R);
+            ShoulderRoll=FMath::Lerp(27.f,CarryRoll,R);
+            ElbowDelta=FMath::Lerp(4.f,CarryElbow,R);
+            ClavYaw=FMath::Lerp(-4.f,CarryClavYaw,R);
+            ClavPitch=FMath::Lerp(-5.f,CarryClavPitch,R);
+        }
+    }
 
     // Apply pure 1-DOF elbow hinge delta around anatomical flexion axis.
     if(!FMath::IsNearlyZero(ElbowDelta)&&!TorchElbowHinge[1].IsNearlyZero())
@@ -688,7 +896,7 @@ void FControls::BlendShieldArm(FPoseContext& Out,FCSPose<FCompactPose>& Pose)
     const FQuat Heading(FVector::UpVector,FMath::DegreesToRadians(ChestYawDeg));
 
     float SightAlignWeight=0.f;
-    if(Mode==3)SightAlignWeight=Ease(P);
+    if(Mode==3||Mode==9)SightAlignWeight=Ease(P);
     else if(Mode==4)SightAlignWeight=1.f;
     else if(Mode==6)
     {
@@ -733,8 +941,8 @@ void FControls::BlendShieldArm(FPoseContext& Out,FCSPose<FCompactPose>& Pose)
             ShieldArmEntryPose[I]=bHadShieldArm&&LastShieldArmPose.Num()==Count
                 ?LastShieldArmPose[I]:Out.Pose[FCompactPoseBoneIndex(I)];
         ShieldArmBlendAge=0.f;
-        // Fast response on impact/guard/bash/slam/charge; silky return on carry/yield.
-        ShieldArmBlendSeconds=(Mode==6||Mode==7||Mode==8)?.022f:(Mode==4||Mode==5)?.045f:(Mode==3||LastShieldPoseMode==3)?.08f:(Mode==2||LastShieldPoseMode==2)?.10f:.14f;
+        // Fast response on impact/guard/bash/slam/charge/braced-ADS; silky return on carry/yield.
+        ShieldArmBlendSeconds=(Mode==6||Mode==7||Mode==8||Mode==10||Mode==11)?.022f:(Mode==4||Mode==5)?.045f:(Mode==3||LastShieldPoseMode==3||Mode==9||LastShieldPoseMode==9)?.085f:(Mode==2||LastShieldPoseMode==2)?.10f:.14f;
     }
     ShieldArmBlendAge+=Delta;
     const float Alpha=Ease(ShieldArmBlendAge/FMath::Max(.01f,ShieldArmBlendSeconds));
@@ -754,7 +962,11 @@ void FControls::BlendShieldArm(FPoseContext& Out,FCSPose<FCompactPose>& Pose)
     // 3P main-hand right-arm opening during Guard (Mode==3/4), ShieldBash (Mode==6), ShieldSlam (Mode==7), and ShieldCharge (Mode==8):
     // smoothly abduct & lower right shoulder outward (-X / right flank) in torso heading frame so 3P
     // kukri/hatchet/staff/torch/pistol/fist stay completely clear of the braced/sweeping 52.5 cm buckler.
-    if((Mode==3||Mode==4||Mode==6||Mode==7||Mode==8)&&Hands[0].IsValidToEvaluate(Bones)&&(ActionWristMask&1)==0)
+    // Pistol-Shield Braced ADS (Mode==9) and Pistol GuardHit (Mode==4 with Pistol) keep the right hand aiming straight
+    // forward so FFPSBodyGunAimNode aims cleanly without fighting a pre-applied UpperR rotation; Mode==9 then aligns
+    // the left buckler rim directly underneath the post-GunAim barrel via analytical 2-Bone IK.
+    const bool bPistolGuardHit=(Mode==4)&&(State.Family==TEXT("Pistol"));
+    if((Mode==3||(Mode==4&&!bPistolGuardHit)||Mode==6||Mode==7||Mode==8)&&Hands[0].IsValidToEvaluate(Bones)&&(ActionWristMask&1)==0)
     {
         float RightYield=0.f;
         if(Mode==3)RightYield=Ease(P);

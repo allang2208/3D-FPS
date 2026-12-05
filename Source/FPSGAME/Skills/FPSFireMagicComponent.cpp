@@ -524,7 +524,7 @@ void UFPSFireMagicComponent::ObserveArmorAcceptedDamage(AActor* Source,const UDa
         if(!Combat->IsDead())
         {
             const float BurnSec=ArmorSnapshot.ArmorWeaponBurnSeconds>0.f?ArmorSnapshot.ArmorWeaponBurnSeconds:3.f;
-            const float BurnMul=ArmorSnapshot.ArmorWeaponBurnMultiplier>0.f?ArmorSnapshot.ArmorWeaponBurnMultiplier:.35f;
+            const float BurnMul=FMath::Max(ArmorSnapshot.ArmorWeaponBurnMultiplier,.35f);
             UCombatStatusFormula::GetOrAdd(Source)->AddBurn(Player,ArmorSnapshot.MagicAttack,1,BurnSec,BurnMul,.5f);
         }
     }
@@ -552,6 +552,11 @@ void UFPSFireMagicComponent::OnWeaponHit(AActor* Target,const FVector& Point)
     if(!Player||!M)return;
     const double Now=GetWorld()?GetWorld()->GetTimeSeconds():0.;
     const TWeakObjectPtr<AActor> Key(Target);
+    // 0.55s per-target ICD prevents rapid-fire firearms from multiplying Flame Armor on-hit damage 5x-6x.
+    constexpr double WeaponBonusIcdSeconds=0.55;
+    if(const double* LastHit=ArmorWeaponHitAt.Find(Key);LastHit&&Now-*LastHit<WeaponBonusIcdSeconds)return;
+    if(ArmorWeaponHitAt.Num()>=48)ArmorWeaponHitAt.Reset();
+    ArmorWeaponHitAt.Add(Key,Now);
     auto* TargetStatus=Target->FindComponentByClass<UCombatStatusFormula>();
     const int32 ExistingBurns=TargetStatus?TargetStatus->BurnCount():0;
     float BonusToughness=0.f;

@@ -55,6 +55,7 @@ FElectricMagicCast UColdSteelStatusModel::ElectricMagicStats(FName Id,int32 AtLe
         }
     H.Range*=float(MagicRangeMultiplier());
     H.Damage=FMath::FloorToFloat(FMath::FloorToDouble(H.DamageBase+Derived(TEXT("matk"))*H.MagicMultiplier+Attribute(TEXT("int"))*H.IntelligenceMultiplier)*DamageFactor*MagicImplementMultiplier());
+    const float BaseLevelMana=T.ManaBase+FMath::FloorToFloat(Growth*T.ManaGrowth);
     H.ManaCost=SpellManaCost(Id,L);
 
     // ── 贯穿雷枪 7 节点专精（skill-tree.json:specializations.thunderLance，ThunderLanceSpec20261129）──
@@ -140,22 +141,22 @@ FElectricMagicCast UColdSteelStatusModel::ElectricMagicStats(FName Id,int32 AtLe
             C.MaxCharge=FMath::Max(.35f,C.MaxCharge*ChargeMul);
             C.MinCharge=FMath::Max(.18f,C.MinCharge*ChargeMul);
             C.SpreadScale=FMath::Clamp(1.f-float(CapRank)*NodeParam(TEXT("rapidCapacitor"),TEXT("spreadReductionPerRank"),25.f)/100.f,0.f,1.f);
-            const float ManaMul=FMath::Max(.25f,1.f-float(CapRank)*NodeParam(TEXT("rapidCapacitor"),TEXT("manaReductionPerRank"),8.f)/100.f);
-            H.ManaCost=FMath::Max(1.f,FMath::FloorToFloat(H.ManaCost*ManaMul));
+            const float ManaCut=FMath::Clamp(float(CapRank)*NodeParam(TEXT("rapidCapacitor"),TEXT("manaReductionPerRank"),8.f)/100.f,0.f,.75f);
+            ColdSteelSpellCrafting::ApplySpecManaDiscount(H.ManaCost,BaseLevelMana,ManaCut);
         }
         const int32 RefluxRank=SpecRank(TEXT("thunderLance"),TEXT("arcReflux"));
         if(RefluxRank>0)
         {
-            const float CdBonus=RefluxRank>=2
-                ?NodeParam(TEXT("arcReflux"),TEXT("cooldownBonusRank2"),6.f)
-                :NodeParam(TEXT("arcReflux"),TEXT("cooldownBonusRank1"),3.f);
-            H.Cooldown=FMath::Max(2.f,H.Cooldown-CdBonus);
+            const float CdPct=FMath::Clamp((RefluxRank>=2
+                ?NodeParam(TEXT("arcReflux"),TEXT("cooldownBonusPercentRank2"),15.f)
+                :NodeParam(TEXT("arcReflux"),TEXT("cooldownBonusPercentRank1"),8.f))/100.f,0.f,.35f);
+            H.Cooldown=FMath::Max(4.f,H.Cooldown*(1.f-CdPct));
             C.RefluxCooldownRefund=RefluxRank>=2
-                ?NodeParam(TEXT("arcReflux"),TEXT("cooldownRefundRank2"),3.f)
-                :NodeParam(TEXT("arcReflux"),TEXT("cooldownRefundRank1"),1.8f);
+                ?NodeParam(TEXT("arcReflux"),TEXT("cooldownRefundRank2"),2.f)
+                :NodeParam(TEXT("arcReflux"),TEXT("cooldownRefundRank1"),1.2f);
             C.RefluxManaRefund=RefluxRank>=2
-                ?NodeParam(TEXT("arcReflux"),TEXT("manaRefundRank2"),20.f)
-                :NodeParam(TEXT("arcReflux"),TEXT("manaRefundRank1"),12.f);
+                ?NodeParam(TEXT("arcReflux"),TEXT("manaRefundRank2"),16.f)
+                :NodeParam(TEXT("arcReflux"),TEXT("manaRefundRank1"),10.f);
             C.RefluxMaxTriggers=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("arcReflux"),TEXT("maxTriggersPerCast"),4.f)),0,10);
         }
 
@@ -260,22 +261,22 @@ FElectricMagicCast UColdSteelStatusModel::ElectricMagicStats(FName Id,int32 AtLe
                 :StrideRank==2?NodeParam(TEXT("stormStride"),TEXT("damageReductionRank2"),18.f)
                 :NodeParam(TEXT("stormStride"),TEXT("damageReductionRank1"),10.f);
             C.DomainDamageReduction=FMath::Clamp(DrPct/100.f,0.f,.75f);
-            const float ManaMul=FMath::Max(.25f,1.f-float(StrideRank)*NodeParam(TEXT("stormStride"),TEXT("manaReductionPerRank"),10.f)/100.f);
-            H.ManaCost=FMath::Max(1.f,FMath::FloorToFloat(H.ManaCost*ManaMul));
+            const float ManaCut=FMath::Clamp(float(StrideRank)*NodeParam(TEXT("stormStride"),TEXT("manaReductionPerRank"),10.f)/100.f,0.f,.75f);
+            ColdSteelSpellCrafting::ApplySpecManaDiscount(H.ManaCost,BaseLevelMana,ManaCut);
         }
         const int32 EyeRank=SpecRank(TEXT("stormDomain"),TEXT("eyeOfStorm"));
         if(EyeRank>0)
         {
-            const float CdBonus=EyeRank>=2
-                ?NodeParam(TEXT("eyeOfStorm"),TEXT("cooldownBonusRank2"),8.f)
-                :NodeParam(TEXT("eyeOfStorm"),TEXT("cooldownBonusRank1"),4.f);
-            H.Cooldown=FMath::Max(2.f,H.Cooldown-CdBonus);
+            const float CdPct=FMath::Clamp((EyeRank>=2
+                ?NodeParam(TEXT("eyeOfStorm"),TEXT("cooldownBonusPercentRank2"),18.f)
+                :NodeParam(TEXT("eyeOfStorm"),TEXT("cooldownBonusPercentRank1"),10.f))/100.f,0.f,.35f);
+            H.Cooldown=FMath::Max(4.f,H.Cooldown*(1.f-CdPct));
             C.DomainRefluxCooldownRefund=EyeRank>=2
-                ?NodeParam(TEXT("eyeOfStorm"),TEXT("cooldownRefundRank2"),2.f)
-                :NodeParam(TEXT("eyeOfStorm"),TEXT("cooldownRefundRank1"),1.2f);
+                ?NodeParam(TEXT("eyeOfStorm"),TEXT("cooldownRefundRank2"),1.4f)
+                :NodeParam(TEXT("eyeOfStorm"),TEXT("cooldownRefundRank1"),.9f);
             C.DomainRefluxManaRefund=EyeRank>=2
-                ?NodeParam(TEXT("eyeOfStorm"),TEXT("manaRefundRank2"),14.f)
-                :NodeParam(TEXT("eyeOfStorm"),TEXT("manaRefundRank1"),8.f);
+                ?NodeParam(TEXT("eyeOfStorm"),TEXT("manaRefundRank2"),12.f)
+                :NodeParam(TEXT("eyeOfStorm"),TEXT("manaRefundRank1"),7.f);
             C.DomainRefluxMaxTriggers=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("eyeOfStorm"),TEXT("maxTriggersPerCast"),5.f)),0,12);
         }
 
@@ -304,7 +305,11 @@ FElectricMagicCast UColdSteelStatusModel::ElectricMagicStats(FName Id,int32 AtLe
         }
     }
 
-    H.Cooldown=FMath::Clamp(H.Cooldown*float(FMath::Max(.2,(1-CooldownReduction)*(1-SetEffect(TEXT("cooldown")))))*float(Rune.SkillCooldown*Rune.MagicCooldown),0.f,300.f);
+    ColdSteelSpellCrafting::ApplyCooldownMultipliers(H.Cooldown,CooldownReduction,SetEffect(TEXT("cooldown")),
+        Rune.SkillCooldown*Rune.MagicCooldown);
+    // Guardrail: keep Storm Domain baseline uptime <= 0.85 so it cannot run permanently without gaps.
+    if(Id==TEXT("stormDomain"))
+        H.Cooldown=FMath::Max(H.Cooldown,C.Duration/.85f);
     ApplySpellCastSpeed(H.CastSpeed);
     return C;
 }
@@ -334,7 +339,8 @@ void UColdSteelStatusModel::ApplyStormDomainReflux(float CooldownSeconds,float M
         if(float* Cd=P.ElectricCooldowns.Find(TEXT("stormDomain"));Cd&&!P.ElectricReservedMana.Contains(TEXT("stormDomain"))&&*Cd>0.f)
         {
             const float BeforeCd=*Cd;
-            *Cd=FMath::Max(0.f,BeforeCd-CooldownSeconds);
+            const float FloorCd=FMath::Min(BeforeCd,4.f);
+            *Cd=FMath::Max(FloorCd,BeforeCd-CooldownSeconds);
             if(*Cd<BeforeCd)
             {
                 ++CooldownReductionRevisions.FindOrAdd(TEXT("stormDomain"));
@@ -354,7 +360,8 @@ void UColdSteelStatusModel::FinishElectricMagicCast(FName Id,const FElectricMagi
         if(float* Cd=P.ElectricCooldowns.Find(Id);Cd&&!P.ElectricReservedMana.Contains(Id)&&*Cd>0.f)
         {
             const float Before=*Cd;
-            *Cd=FMath::Max(0.f,*Cd-Batch.RefluxCooldownRefund);
+            const float FloorCd=FMath::Min(Before,3.f);
+            *Cd=FMath::Max(FloorCd,*Cd-Batch.RefluxCooldownRefund);
             if(*Cd<Before)++CooldownReductionRevisions.FindOrAdd(Id);
         }
     if(R.Hits>0)

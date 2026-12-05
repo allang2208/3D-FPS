@@ -9,7 +9,7 @@ class AFPSFireTornado;
 class UColdSteelStatusModel;
 class UFPSFireballComponent;
 class UNiagaraComponent;
-class UDecalComponent;
+class UStaticMeshComponent;
 class UMaterialInstanceDynamic;
 
 /** Player ability component for II mid-tier fire attack ("火龙卷"): staff-required detached hover + corridor preview. */
@@ -48,7 +48,7 @@ protected:
 private:
     UPROPERTY(Transient) TArray<TObjectPtr<UObject>> Assets;
     UPROPERTY(Transient) TObjectPtr<UNiagaraComponent> GatherFX;
-    UPROPERTY(Transient) TObjectPtr<UDecalComponent> AimDecal;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> AimPlane;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> AimMID;
     TArray<TWeakObjectPtr<AFPSFireTornado>> ActiveTornadoes;
 
@@ -70,6 +70,7 @@ private:
     bool bReleaseRequested = false;
     bool bAimPreview = false;
     bool bPreviewValid = false;
+    bool bPreviewBlocked = false;
     bool bStaffGather = false;
     bool bAssetsReady = false;
     bool bNetPaid = false;

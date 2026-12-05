@@ -57,6 +57,7 @@ public:
     bool IsMillKeeper() const;
     bool IsTavernKeeper() const;
     void Close();
+    void HandleEscapeKey();
     bool IsOpen() const { return Screen!=nullptr; }
     void RequestAction(FName Action);
     bool PlanUnlocked(FName Plan) const;

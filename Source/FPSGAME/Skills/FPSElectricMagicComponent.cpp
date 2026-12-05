@@ -270,6 +270,8 @@ void UFPSElectricMagicComponent::GrantDomainReflux(int32 Count)
 void UFPSElectricMagicComponent::TryTriggerStormResonance(AActor* Target)
 {
     if(!GetOwner()||!GetOwner()->HasAuthority()||!bDomainActive||bDomainFading||!DomainCast.bConduitResonanceCore||bInResonanceStrike||!Enemy(Target))return;
+    // Enforce domain radius so long-range Thunder Lance snipes outside the storm cannot trigger resonance.
+    if(FVector::DistSquared2D(DomainOrigin(),Target->GetActorLocation())>FMath::Square(DomainCast.Radius+100.f))return;
     const double Now=DomainClock();
     if(Now<NextResonanceAt)return;
     auto* P=Cast<APawn>(GetOwner());auto* M=DomainRewardModel.Get();
@@ -1005,10 +1007,22 @@ void UFPSElectricMagicComponent::Overload(AActor* Origin,const FLightningCast& S
             bool bSplashKilled=false;
             if(M->ApplyLightningHit(P,Target,Origin->GetActorLocation(),Spell,Spell.OverloadDamage,Rewards.Hit,false,nullptr,nullptr,0.f,&bSplashKilled))
             {
-                if(bIsDomain&&bSplashKilled)GrantDomainReflux(1);
-                if(bIsDomain&&!bSplashKilled&&DomainCast.DomainOverloadShredRatio>0.f&&DomainCast.DomainOverloadShredSeconds>0.f)
-                    if(auto* TS=UCombatStatusFormula::GetOrAdd(Target);TS&&!TS->IsImmune())
-                        TS->AddMagicResistanceShred(DomainCast.DomainOverloadShredRatio,DomainCast.DomainOverloadShredSeconds);
+                if(bSplashKilled)
+                {
+                    if(bIsDomain)GrantDomainReflux(1);
+                    else if(OutOverloads)++(*OutOverloads);
+                }
+                else
+                {
+                    if(bIsDomain&&DomainCast.DomainOverloadShredRatio>0.f&&DomainCast.DomainOverloadShredSeconds>0.f)
+                        if(auto* TS=UCombatStatusFormula::GetOrAdd(Target);TS&&!TS->IsImmune())
+                            TS->AddMagicResistanceShred(DomainCast.DomainOverloadShredRatio,DomainCast.DomainOverloadShredSeconds);
+                    // Align overload splash cascade (+1 Electrified, capped at 12 overloads/cast) with Lightning Strike.
+                    if(!OutOverloads||*OutOverloads<12)
+                        if(auto* TS=UCombatStatusFormula::GetOrAdd(Target);TS&&!TS->IsImmune())
+                            if(TS->AddElectrified(1,Spell.ElectrifyDuration,Spell.OverloadStacks,Spell.ElectricBonusPerStack,Spell.OverloadRetainedStacks))
+                                Overload(Target,Spell,Rewards,OutOverloads);
+                }
             }
         }
 }
@@ -1245,7 +1259,8 @@ void UFPSElectricMagicComponent::FireLanceBody(APawn* P,UColdSteelStatusModel* M
         FHitResult BoneHit;const bool DirectContact=RangedAttackQuery::LineTraceSingle(GetWorld(), GetOwner(), BoneHit,SegOrigin,End,ECC_Visibility,Direct)&&BoneHit.GetActor()==T;
         const bool bHeadshot=DirectContact&&ColdSteelSkills::IsCriticalHit(BoneHit);
         const float PierceMul=1.f+float(FMath::Min(PierceIndex,Spell.PierceRampMaxStacks))*Spell.PierceRampPerTarget;
-        const float Damage=FMath::FloorToFloat(Spell.Hit.Damage*Ratio*Spell.ChargeBonus*OverchargeMul*PierceMul*(1.f+EffectiveStacks*Spell.StackDamage));
+        const float EffectiveChargeMul=FMath::Min(1.45f,Spell.ChargeBonus*OverchargeMul);
+        const float Damage=FMath::FloorToFloat(Spell.Hit.Damage*Ratio*EffectiveChargeMul*PierceMul*(1.f+EffectiveStacks*Spell.StackDamage));
         FLightningCast HitSpell=Spell.Hit;
         if(bHeadshot&&Spell.HeadshotCritDamageBonus>0.f)HitSpell.CriticalDamageBonus+=Spell.HeadshotCritDamageBonus;
         bool bKilled=false;

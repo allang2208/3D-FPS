@@ -55,12 +55,14 @@ UFPSFireballComponent* UFPSIceWallComponent::Hands() const {return GetOwner()->F
 bool UFPSIceWallComponent::InputAvailable(bool bContinuing) const
 {
     const auto* Pawn=Cast<AFPSGAMECharacter>(GetOwner());const auto* PC=Pawn?Cast<APlayerController>(Pawn->GetController()):nullptr;
-    if(!PC||Pawn->IsChoosingAmmo()||(bContinuing?AFPSGAMEPlayerController::BlocksActionContinuation(PC):
+    // Block only while an actual wheel UI is open (not during the <0.30s R-tap window before MagicWheel opens,
+    // otherwise TickComponent immediately calls SuspendPreview() and breaks short-tap R High/Low toggle!).
+    if(!PC||Pawn->IsAmmoWheelOpen()||(bContinuing?AFPSGAMEPlayerController::BlocksActionContinuation(PC):
         (PC->bShowMouseCursor||AFPSGAMEPlayerController::BlocksOngoingActions(PC))))return false;
     const auto* Builder=PC->FindComponentByClass<UVoxelBuildComponent>();
     return !Builder||!Builder->IsBuilding();
 }
-bool UFPSIceWallComponent::IsPlacementActive() const {return IsPrepared()&&InputAvailable()&&Preview.IsValid()&&!Preview->IsHidden();}
+bool UFPSIceWallComponent::IsPlacementActive() const {return IsPrepared()&&InputAvailable()&&Preview.IsValid();}
 void UFPSIceWallComponent::Feedback(const FString& Text){Message=Text;MessageUntil=GetWorld()->GetTimeSeconds()+1.5;}
 void UFPSIceWallComponent::RejectHeldHand(){bQueuedGather=bReleaseRequested=false;HandNotice.Show(GetWorld()->GetTimeSeconds());}
 bool UFPSIceWallComponent::IsHandOccupiedNotice() const
@@ -188,9 +190,11 @@ void UFPSIceWallComponent::LaunchAtContact()
 }
 bool UFPSIceWallComponent::ToggleShape()
 {
-    if(!IsPlacementActive())return false;
+    if(!IsPrepared()||!InputAvailable())return false;
     Shape=Shape==EIceWallShape::High?EIceWallShape::Low:EIceWallShape::High;
-    UpdatePreview();return true;
+    PreviewAge=1.f;
+    UpdatePreview();
+    return true;
 }
 void UFPSIceWallComponent::SuspendPreview()
 {

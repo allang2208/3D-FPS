@@ -38,3 +38,16 @@
 
 - M24/PKM/LMG201 在脚架部署态下通过独立稳定节点（`M24BipodBoltStabilizeNode.h`）保持左手支撑与枪体基准稳定，允许不取消脚架部署直接拉栓与换弹；换弹结束后校验收尾姿态交接避免 1 帧跳变。
 - 音频挂载、联机多播与性能优化细节见 [近战与副手盾牌战斗音频规范](../../ue5-audio-workflow/references/melee-shield-combat-audio.md)。
+
+---
+
+## 5. 手枪盾 V2 垂直盾墙架枪、复仇飞盾与盾冲高低差续冲（2026-12-04/05）
+
+- **主手手枪 + 副手盾 V2/V2.1（`OffhandShieldPistolBrace.h`、`FPSBodyShieldPose.inl`、`FPSBodyGunAim.cpp`）**：
+  - 单手持枪待机改为自然舒展构图，**取消开枪避让**改为原位后坐微抖；ADS 时盾牌竖直转至正面盾墙并将左臂 2-Bone IK 解析贴合盾顶缘（`[58°..122°]` 防穿盾护栏），同步驱动 3P Mode 9/0 姿态。
+- **复仇飞盾（`shieldThrow`，`AvengerShieldProjectile.*`、`OffhandShieldThrow.cpp`、`ColdSteelShieldThrowAuthority.cpp`）**：
+  - **零碰撞防卡死归手**：归手阶段强制关闭 Actor/Mesh 全部物理与重叠碰撞、`ETeleportType::TeleportPhysics` 无扫掠直飞、覆写 `FellOutOfWorld()` 防 `KillZ` 销毁、护栏 `(0,0,0)` 回退、单段 `1.25 s` / 总飞行 `9.0 s` 兜底及 `>80 m / >4.0 s` 加速瞬移归手；骑乘释放仅拦截上下马过渡，射线排除 `MountOf` 并对归手叠加 `0.85×` 坐骑移速。
+  - **左手互斥与滑铲牛仔换弹**：脱手期放行右手主武器与**滑铲牛仔换弹**（本地 `FPSGAMECharacterReload.cpp` + 联机权威 `ColdSteelPistolAuthority.cpp`），严格拦截全部普通换弹/弹轮/自动换弹及左手动作/技能/格挡。
+  - **「多重弹射」反原地贴脚弹射门禁**：孤敌硬表面折返强制三维最小弹距 `≥2.2 m`、地面点水平离脚 `≥2.0 m`、移除垂直/陡角脚底射线、保持胸高起探（防逐跳贴地滚坠），并按 `135°` 转向与 `≥2.2 m` 点位错开交替折返；24 方向射线复用的 `TArray<FHitResult>` 须提到循环外零重复堆分配；弹射/折返判定优先锁定未命中新敌；长按快捷键红线轨迹预览始终保持简洁默认形态（首段直飞/壁弹折返与不重复连弹，不绘制核心 B 备选重复杂线）。
+- **盾牌冲撞高低差与火龙卷平面释放（`SkillElevationLinger20261204`）**：
+  - 盾冲独立走 `ApplyShieldChargeStep`（`≤45 cm StepUp`、`≤55 cm` 贴地下阶、`>55 cm` 切 `MOVE_Falling` 空中续冲、空中停发脚尘、`撼地终结` 暂存落地双端同步）；火龙卷以玩家脚底水平面推进并遇障原地延续燃尽终爆（每 `0.4 s` 灼烧阻挡冰墙），预览改用平面双面自发光走廊 `M_FireTornadoAimCorridor`。

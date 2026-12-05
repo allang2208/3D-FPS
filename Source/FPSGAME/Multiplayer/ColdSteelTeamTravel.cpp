@@ -10,6 +10,7 @@
 #include "../Skills/FPSFireballComponent.h"
 #include "../Skills/FPSFireMagicComponent.h"
 #include "../Skills/FPSIceArmorComponent.h"
+#include "../Skills/FPSSanctuaryDomainComponent.h"
 #include "../Skills/FPSLightningHasteComponent.h"
 #include "../Skills/FPSElectricMagicComponent.h"
 #include "../Skills/FPSIceSpikeComponent.h"
@@ -137,6 +138,7 @@ bool AColdSteelPlayerState::SaveTeamTravelParticipant()
     ClearKukriAttack();
     if(auto* Fire=GetPawn()->FindComponentByClass<UFPSFireMagicComponent>())Fire->FinishFireMagicForRemoval();
     if(auto* Ice=GetPawn()->FindComponentByClass<UFPSIceArmorComponent>())Ice->FinishForRemoval();
+    if(auto* Sanctuary=GetPawn()->FindComponentByClass<UFPSSanctuaryDomainComponent>())Sanctuary->FinishForRemoval();
     if(auto* Ice=GetPawn()->FindComponentByClass<UFPSLightningHasteComponent>())Ice->FinishForRemoval();
     if(auto* Electric=GetPawn()->FindComponentByClass<UFPSElectricMagicComponent>())Electric->FinishDomainForRemoval();
     if(auto* Blizzard=GetPawn()->FindComponentByClass<UFPSBlizzardComponent>())Blizzard->FinishZonesForRemoval();

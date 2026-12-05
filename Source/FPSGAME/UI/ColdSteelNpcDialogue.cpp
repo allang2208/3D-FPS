@@ -594,6 +594,11 @@ FReply UColdSteelNpcDialogue::NativeOnFocusReceived(const FGeometry& Geometry, c
     return Super::NativeOnFocusReceived(Geometry, Event);
 }
 
+void UColdSteelNpcDialogue::HandleEscapeKey()
+{
+    ReturnToParentPage();
+}
+
 FReply UColdSteelNpcDialogue::NativeOnPreviewKeyDown(const FGeometry& Geometry, const FKeyEvent& Event)
 {
     const FKey Key = Event.GetKey();

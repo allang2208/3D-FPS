@@ -30,6 +30,7 @@ float UColdSteelStatusModel::SpellManaCost(FName Id,int32 AtLevel,bool bApplyFoc
     else if(Id==TEXT("magicArrowRain"))Cost=D->MagicArrowRain.ManaCost;
     else if(Id==TEXT("lightningStrike"))Cost=D->Lightning.ManaCost;
     else if(Id==TEXT("holyLight"))Cost=D->HolyLight.ManaCost;
+    else if(Id==TEXT("sanctuaryDomain"))Cost=D->SanctuaryDomain.ManaBase+FMath::FloorToFloat(Growth*D->SanctuaryDomain.ManaGrowth);
     else if(Id==TEXT("iceArmor"))Cost=D->IceArmor.ManaBase+(L-1)*D->IceArmor.ManaPerLevel;
     else if(Id==TEXT("lightningHaste"))Cost=D->LightningHaste.ManaBase+(L-1)*D->LightningHaste.ManaPerLevel;
     else if(FireMagic::IsSkill(Id))Cost=D->FireMagic.ManaBase+FMath::FloorToFloat(Growth*D->FireMagic.ManaGrowth);

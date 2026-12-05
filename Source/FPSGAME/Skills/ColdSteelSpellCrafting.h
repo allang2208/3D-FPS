@@ -22,19 +22,27 @@ inline bool HasStaffSpecialty(const FColdSteelItem& Item,const TCHAR* Expected)
         &&(*Effects)->TryGetStringField(TEXT("staffSpecialty"),Specialty)&&Specialty==Expected;
 }
 
-// Keep both float assignments: combining the products changes intermediate rounding.
+// Unified 20% cooldown floor includes runes so stacked CDR never breaches 80% max reduction.
 inline void ApplyCooldownMultipliers(float& Cooldown,double CooldownReduction,
     double SetCooldownReduction,double RuneMultiplier)
 {
-    Cooldown*=FMath::Max(.2,double(1-CooldownReduction)*(1-SetCooldownReduction));
-    Cooldown*=RuneMultiplier;
+    const double Combined=double(1.0-CooldownReduction)*(1.0-SetCooldownReduction)*FMath::Max(0.,RuneMultiplier);
+    Cooldown=FMath::Clamp(float(double(Cooldown)*FMath::Max(.2,Combined)),0.f,300.f);
 }
 
-// Buff cooldowns keep float reduction math, then left-to-right double rune products.
+// Buff cooldowns share the same unified 20% cooldown floor across staff, set, and runes.
 inline double AuraCooldownMultiplier(float CooldownReduction,float SetCooldownReduction,
     double SkillCooldown,double MagicCooldown)
 {
-    return FMath::Max(.2f,(1-CooldownReduction)*(1-SetCooldownReduction))*SkillCooldown*MagicCooldown;
+    return FMath::Max(.2,double(1.f-CooldownReduction)*double(1.f-SetCooldownReduction)*FMath::Max(0.,SkillCooldown)*FMath::Max(0.,MagicCooldown));
+}
+
+// Specialization MP discounts respect the unified 20% base-cost floor (never dropping below max(1, 20% base)).
+inline void ApplySpecManaDiscount(float& ManaCost,float BaseLevelCost,float DiscountRatio)
+{
+    const float Ratio=FMath::Clamp(DiscountRatio,0.f,.75f);
+    const float FloorCost=FMath::Max(1.f,FMath::FloorToFloat(FMath::Max(0.f,BaseLevelCost)*.20f));
+    ManaCost=FMath::Max(FloorCost,FMath::FloorToFloat(ManaCost*(1.f-Ratio)));
 }
 
 // The caller retains staff eligibility and the position of each group of reads.

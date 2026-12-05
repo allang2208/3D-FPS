@@ -33,7 +33,8 @@ bool AFPSGAMEPlayerController::CanOpenGameMenu() const
     const auto* Loading = GetGameInstance() ? GetGameInstance()->GetSubsystem<UTransitLoadingSubsystem>() : nullptr;
     if (Loading && Loading->OwnsPlayerCursor()) return false;
     // Existing drawers, drags and stations keep their own close/back semantics.
-    return !AlchemyPanel && !WoodworkingPanel && !ExpeditionPanel && !GunsmithPanel && !EnhancementPanel
+    return !AlchemyPanel && !WoodworkingPanel && !FaceCustomizerPanel
+        && !ExpeditionPanel && !GunsmithPanel && !EnhancementPanel && !SmartTurretDrawer.IsValid()
         && (!WeatherPanel || !WeatherPanel->IsPanelOpen())
         && (!VoxelBuilder || !VoxelBuilder->IsPanelOpen())
         && (!ColdSteelHUD || (!ColdSteelHUD->IsInventoryOpen() && !ColdSteelHUD->IsExternalDrawerOpen() && !ColdSteelHUD->IsQuickDragging()

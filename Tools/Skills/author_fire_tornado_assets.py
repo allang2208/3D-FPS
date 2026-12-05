@@ -23,6 +23,7 @@ R2 Realistic Fire-Whirl Upgrades:
 """
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 import unreal as u
@@ -639,11 +640,21 @@ return float4(RGB * (1.45 + core * 3.1) * m, m);""",
 
 
 def build_aim_corridor_decal():
-    """Ground launch corridor aim decal with FORWARD-pointing animated chevrons along +ForwardDir."""
+    """Floating player-plane launch corridor aim material (MD_SURFACE, TwoSided, Unlit Translucent)
+    with FORWARD-pointing animated chevrons and obstacle-linger vortex ring at along == Length."""
     ap = f"{DEST}/M_FireTornadoAimCorridor"
     mat = create_or_reset_material(ap)
-    mat.set_editor_property("material_domain", u.MaterialDomain.MD_DEFERRED_DECAL)
-    mat.set_editor_property("blend_mode", u.BlendMode.BLEND_TRANSLUCENT)
+    for k, v in dict(
+        material_domain=u.MaterialDomain.MD_SURFACE,
+        blend_mode=u.BlendMode.BLEND_TRANSLUCENT,
+        shading_model=u.MaterialShadingModel.MSM_UNLIT,
+        translucency_pass=u.MaterialTranslucencyPass.MTP_BEFORE_DOF,
+        two_sided=True,
+        disable_depth_test=False,
+        output_translucent_velocity=False,
+        is_translucency_velocity_from_depth=False,
+    ).items():
+        mat.set_editor_property(k, v)
 
     node, wire, out, scalar, vector, custom = make_helpers(mat, "M_FireTornadoAimCorridor")
     world = node(u.MaterialExpressionWorldPosition)
@@ -654,6 +665,7 @@ def build_aim_corridor_decal():
     right_dir = vector("RightDir", u.LinearColor(0.0, 1.0, 0.0, 1.0))
     length_p = scalar("Length", 1200.0)
     half_w = scalar("HalfWidth", 160.0)
+    blocked_p = scalar("BlockedStop", 0.0)
     fade_p = scalar("Fade", 1.0)
     tint = vector("Tint", u.LinearColor(0.95, 0.20, 0.07, 1.0))
 
@@ -663,33 +675,43 @@ float3 fwd = normalize(float3(ForwardDir.x, ForwardDir.y, 0.0) + float3(1e-5, 0,
 float3 rgt = normalize(float3(RightDir.x, RightDir.y, 0.0) + float3(0, 1e-5, 0));
 float along = dot(delta, fwd);
 float lat = dot(delta, rgt);
-float len = max(10.0, Length);
+float len = max(0.0, Length);
 float hw = max(20.0, HalfWidth);
 
-// Stadium/capsule SDF representing the exact swept damage corridor of the moving tornado
+// Stadium/capsule SDF representing the exact swept damage corridor on the player's plane
 float clamped = clamp(along, 0.0, len);
 float distEdge = length(float2(along - clamped, lat));
-float lineW = max(3.5, fwidth(distEdge) * 1.35);
-float border = 1.0 - smoothstep(lineW, lineW * 2.1, abs(distEdge - hw));
+float lineW = max(3.5, fwidth(distEdge) * 1.45);
+float border = 1.0 - smoothstep(lineW, lineW * 2.2, abs(distEdge - hw));
 
 // Crisp inner launch ring at start so player sees tornado spawn footprint
 float startRingD = length(float2(along, lat));
-float startRing = (1.0 - smoothstep(lineW * 0.8, lineW * 1.8, abs(startRingD - hw * 0.86))) * 0.55;
+float startRing = (1.0 - smoothstep(lineW * 0.85, lineW * 1.85, abs(startRingD - hw * 0.86))) * 0.55;
+
+// Endpoint / obstacle linger vortex ring at along == len (pulses brightly when BlockedStop > 0.5)
+float endRingD = length(float2(along - len, lat));
+float pulse = 0.78 + 0.22 * sin(T * 7.5);
+float blk = saturate(BlockedStop);
+float endRing = (1.0 - smoothstep(lineW * 0.85, lineW * 2.0, abs(endRingD - hw * 0.86))) * lerp(0.32, 0.92 * pulse, blk);
+float endCore = exp(-pow(endRingD / max(24.0, hw * 0.38), 2.0)) * 0.38 * pulse * blk;
 
 // Animated FORWARD chevrons along centerline: tip (lat=0) leads ahead of outer wings
+float hasRun = smoothstep(55.0, 140.0, len);
 float inCorr = (1.0 - smoothstep(hw * 0.52, hw * 0.88, abs(lat)))
-             * smoothstep(0.0, 65.0, along)
-             * (1.0 - smoothstep(len - 65.0, len, along));
+             * smoothstep(0.0, 55.0, along)
+             * (1.0 - smoothstep(max(0.0, len - 55.0), max(1.0, len), along))
+             * hasRun;
 float cPhase = frac((along + abs(lat) * 0.68) / 145.0 - T * 2.3);
 float chev = smoothstep(0.74, 0.90, cPhase) * (1.0 - smoothstep(0.90, 0.99, cPhase)) * inCorr;
 
-// Subtle warm interior fill + vertical band clip so ceilings don't get smeared
-float fill = (1.0 - smoothstep(hw - lineW, hw, distEdge)) * 0.055;
-float floorBand = 1.0 - smoothstep(130.0, 175.0, abs(delta.z));
+// Subtle warm translucent plane fill + crisp capsule outer clip (renders cleanly over castle walls & open air)
+float fill = (1.0 - smoothstep(hw - lineW, hw, distEdge)) * 0.085;
+float edgeClip = 1.0 - smoothstep(hw + lineW * 2.4, hw + lineW * 4.0, distEdge);
 
-float op = saturate(border * 0.92 + startRing + chev * 0.78 + fill) * floorBand * saturate(Fade);
-float boost = 1.45 + border * 0.75 + chev * 1.45;
-return float4(Tint * boost, op);""",
+float op = saturate(border * 0.94 + startRing + endRing + endCore + chev * 0.82 + fill) * edgeClip * saturate(Fade);
+float boost = 1.35 + border * 0.70 + chev * 1.35 + endRing * 0.95 + endCore * 1.25;
+float3 col = lerp(Tint, float3(1.0, 0.58, 0.14), saturate(endCore * 1.6 + chev * 0.45));
+return float4(col * boost, op);""",
         {
             "World": (world, ""),
             "T": (time, ""),
@@ -698,6 +720,7 @@ return float4(Tint * boost, op);""",
             "RightDir": (right_dir, "RGB"),
             "Length": (length_p, ""),
             "HalfWidth": (half_w, ""),
+            "BlockedStop": (blocked_p, ""),
             "Fade": (fade_p, ""),
             "Tint": (tint, "RGB"),
         },
@@ -706,9 +729,9 @@ return float4(Tint * boost, op);""",
     rgb = custom("return R.xyz;", {"R": (res, "")}, u.CustomMaterialOutputType.CMOT_FLOAT3)
     alp = custom("return R.w;", {"R": (res, "")}, u.CustomMaterialOutputType.CMOT_FLOAT1)
 
-    out(tint, "RGB", u.MaterialProperty.MP_BASE_COLOR)
     out(rgb, "", u.MaterialProperty.MP_EMISSIVE_COLOR)
     out(alp, "", u.MaterialProperty.MP_OPACITY)
+    compensate_exposure(mat)
 
     errors = [str(e) for e in LIB.recompile_material(mat)]
     if errors:
@@ -1214,6 +1237,21 @@ def main():
     abort_if_in_pie()
     EAL.make_directory(DEST)
     EAL.make_directory(ICON_DEST)
+
+    if os.environ.get("FIRE_TORNADO_ONLY_CORRIDOR") == "1":
+        corridor_mat = build_aim_corridor_decal()
+        pkg = corridor_mat.get_path_name().split(".")[0]
+        r3_receipt = Path("F:/FPSGAMEData/ArtProduction/FireTornado20261128/R3/corridor-plane-receipt.json")
+        r3_receipt.parent.mkdir(parents=True, exist_ok=True)
+        r3_receipt.write_text(json.dumps({
+            "feature": "FireTornado20261128",
+            "batch": "R3_PlaneCorridor",
+            "skillId": "fireTornado",
+            "assets": [{"package": pkg, "disk": str(disk_uasset(pkg)), "sha256": sha256(disk_uasset(pkg))}],
+            "runtimeTested": False,
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
+        u.log("FIRE_TORNADO_R3_CORRIDOR_COMPLETE pkg=" + pkg + " receipt=" + str(r3_receipt))
+        return
 
     icon_asset = import_icon()
     funnel_mat = build_funnel_material()

@@ -37,6 +37,7 @@ bool AFPSGAMECharacter::TryBeginOffhandReload()
     // This call re-enters ReloadPressed only after the lower stage has ended.
     if(OffhandReload.Phase==EOffhandReloadPhase::Reload)return false;
     if(OffhandReload.Active())return true;
+    if(IsShieldThrowBlockingLeftHand())return false;
     if(!bInventoryWeaponReady||!IsPistolWeapon()||HasOffhandPistol())return false;
     const auto* Profile=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr;
     const auto* Main=Profile?Profile->Equipped():nullptr;

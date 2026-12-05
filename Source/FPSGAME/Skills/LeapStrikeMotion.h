@@ -12,7 +12,10 @@ inline constexpr float End=Land+Planted+Recover;
 // remains an animation coordinate, never a timer that applies airborne damage.
 inline constexpr float ArcHeight=150.f, MaxRise=300.f, MaxDrop=20000.f;
 inline constexpr float StandardDrop=120.f,MinimumApexClearance=24.f;
-inline constexpr float MaxAirTime=12.f, StallTimeout=1.f, FloorClearance=2.4f, TargetTolerance=2.f;
+inline constexpr float MaxAirTime=12.f, StallTimeout=1.f, StallProgressCM=8.f, FloorClearance=2.4f, TargetTolerance=2.f;
+inline constexpr float PostLandPassthroughSeconds=.28f, SeparationPlayerSpeedCM=240.f, SeparationMonsterSpeedCM=260.f;
+inline constexpr float SeparationMaxStepCM=12.f, SeparationMaxPassiveCM=110.f, SeparationMarginCM=6.f;
+inline constexpr float PendingRpcTimeoutSeconds=2.5f;
 inline constexpr float AimYawLimit=30.f, AimPitchLimit=20.f, PreviewPathInterval=.05f;
 inline constexpr const TCHAR* MotionName=TEXT("WarhammerLeapStrike");
 inline bool IsBodyVariant(FName Name)

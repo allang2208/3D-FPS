@@ -17,6 +17,7 @@
 
 bool AFPSGAMECharacter::CanBeginConsumableUse() const
 {
+    if(IsShieldThrowBlockingLeftHand())return false;
     if(Staff&&Staff->IsPairedTorchSwing())return false;
     if(Staff&&Staff->IsQuickCombatActive())
         if(const auto* Torch=FindComponentByClass<UWoodenTorchComponent>();Torch&&Torch->UsesQuickAttack())return false;

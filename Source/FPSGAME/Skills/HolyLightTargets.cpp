@@ -28,14 +28,27 @@ bool HolyLightTargets::IsFriendly(const AActor* Target)
 }
 bool HolyLightTargets::IsAlive(AActor* Target)
 {
+    if(!IsValid(Target)||Target->IsActorBeingDestroyed()||Target->ActorHasTag(TEXT("DefenseStructure")))return false;
+    const auto* C=Target->FindComponentByClass<UMonsterCombatComponent>();
+    if(C)
+    {
+        if(C->IsDead())return false;
+        float H=0.f,Max=0.f;FText Name;
+        if(C->GetVitals(H,Max,Name))return H>0.f;
+        return true;
+    }
     float* Health=nullptr,Maximum=0;
-    if(!Vitals(Target,Health,Maximum)||*Health<=0||Target->ActorHasTag(TEXT("DefenseStructure")))return false;
-    const auto* C=Target->FindComponentByClass<UMonsterCombatComponent>();return !C||!C->IsDead();
+    return Vitals(Target,Health,Maximum)&&*Health>0;
 }
 bool HolyLightTargets::IsZombie(const AActor* Target)
 {
-    // game-dev enemy-config families include these variants in the zombie family.
-    return Target&&(Target->ActorHasTag(TEXT("Zombie"))||Target->ActorHasTag(TEXT("NurseZombie"))||Target->ActorHasTag(TEXT("FatZombie"))||Target->ActorHasTag(TEXT("HandBrain"))||Target->ActorHasTag(TEXT("Mutant3"))||Target->ActorHasTag(TEXT("Witch")));
+    // Include all zombie & undead species tags across village/mine/dungeon rosters.
+    return Target&&(Target->ActorHasTag(TEXT("Zombie"))||Target->ActorHasTag(TEXT("NurseZombie"))
+        ||Target->ActorHasTag(TEXT("FatZombie"))||Target->ActorHasTag(TEXT("SpitterZombie"))
+        ||Target->ActorHasTag(TEXT("MinerZombie"))||Target->ActorHasTag(TEXT("LanternMinerZombie"))
+        ||Target->ActorHasTag(TEXT("ForemanZombie"))||Target->ActorHasTag(TEXT("InfectedDog"))
+        ||Target->ActorHasTag(TEXT("Undead"))||Target->ActorHasTag(TEXT("HandBrain"))
+        ||Target->ActorHasTag(TEXT("Mutant3"))||Target->ActorHasTag(TEXT("Witch")));
 }
 float HolyLightTargets::Heal(AActor* Target,float Amount)
 {
@@ -44,6 +57,18 @@ float HolyLightTargets::Heal(AActor* Target,float Amount)
     const float Before=*Health;*Health=FMath::Min(Maximum,Before+Amount);return FMath::Max(0.f,*Health-Before);
 }
 float HolyLightTargets::CurrentHealth(AActor* Target)
-{float* Health=nullptr,Maximum=0;return Vitals(Target,Health,Maximum)?FMath::Max(0.f,*Health):0.f;}
+{
+    float* Health=nullptr,Maximum=0;
+    if(Vitals(Target,Health,Maximum))return FMath::Max(0.f,*Health);
+    if(IsValid(Target))if(const auto* C=Target->FindComponentByClass<UMonsterCombatComponent>())
+    {float H=0.f,M=0.f;FText N;if(C->GetVitals(H,M,N))return FMath::Max(0.f,H);}
+    return 0.f;
+}
 float HolyLightTargets::MaximumHealth(AActor* Target)
-{float* Health=nullptr,Maximum=0;return Vitals(Target,Health,Maximum)?Maximum:0;}
+{
+    float* Health=nullptr,Maximum=0;
+    if(Vitals(Target,Health,Maximum))return Maximum;
+    if(IsValid(Target))if(const auto* C=Target->FindComponentByClass<UMonsterCombatComponent>())
+    {float H=0.f,M=0.f;FText N;if(C->GetVitals(H,M,N))return FMath::Max(0.f,M);}
+    return 0.f;
+}

@@ -316,7 +316,7 @@ FReply UColdSteelWoodworkingWidget::NativeOnPreviewKeyDown(const FGeometry& Geom
         return Super::NativeOnPreviewKeyDown(Geometry,E);
     }
     if(E.IsRepeat()&&E.GetKey()!=EKeys::Q&&E.GetKey()!=EKeys::E)return FReply::Handled();
-    if(E.GetKey()==EKeys::Escape||E.GetKey()==EKeys::Tab){RequestClose();return FReply::Handled();}
+    if(E.GetKey()==EKeys::Escape){RequestClose();return FReply::Handled();}
     if(EntryFlow.InWorkshop()&&Woodworking&&Panel&&!Panel->Confirming()&&PresentationReady())
     {
         if(E.IsControlDown()&&E.GetKey()==EKeys::Z)Panel->Undo();

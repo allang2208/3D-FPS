@@ -15,7 +15,7 @@ bool IsMagic(FName Skill)
 {
     return ElectricMagic::IsSkill(Skill)||FireMagic::IsSkill(Skill)||Skill==TEXT("fireball")||Skill==TEXT("fireTornado")||
         Skill==TEXT("iceSpike")||Skill==TEXT("iceWall")||Skill==TEXT("blizzard")||Skill==TEXT("absoluteZero")||
-        Skill==TEXT("thunderJudgment")||Skill==TEXT("holyLight")||Skill==TEXT("lightningHaste")||Skill==TEXT("iceArmor")||Skill==TEXT("lightningStrike");
+        Skill==TEXT("thunderJudgment")||Skill==TEXT("holyLight")||Skill==TEXT("sanctuaryDomain")||Skill==TEXT("lightningHaste")||Skill==TEXT("iceArmor")||Skill==TEXT("lightningStrike");
 }
 bool Migrate(FColdSteelProfile& Profile)
 {
@@ -56,6 +56,7 @@ float UColdSteelStatusModel::MagicCooldownRemaining(FName Skill) const
     if(Skill==TEXT("absoluteZero"))return AbsoluteZeroCooldown();
     if(Skill==TEXT("thunderJudgment"))return ThunderJudgmentCooldown();
     if(Skill==TEXT("holyLight"))return HolyLightCooldown();
+    if(Skill==TEXT("sanctuaryDomain"))return SanctuaryDomainCooldown();
     if(Skill==TEXT("iceArmor"))return IceArmorCooldown();
     if(Skill==TEXT("lightningHaste"))return LightningHasteCooldown();
     if(Skill==TEXT("lightningStrike"))return LightningCooldown();

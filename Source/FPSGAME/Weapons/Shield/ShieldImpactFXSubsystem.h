@@ -7,6 +7,7 @@
 class UCameraComponent;
 class UInstancedStaticMeshComponent;
 class UMaterialInstanceDynamic;
+class UPointLightComponent;
 class UStaticMeshComponent;
 struct FStreamableHandle;
 
@@ -87,15 +88,23 @@ public:
     /** Radial counter-shockwave pulse when blocking incoming fire mid-charge (逆势蓄震). */
     void EmitShieldChargeCounterShock(const FVector& Origin, float RadiusCM, UCameraComponent* ViewCamera);
 
+    /**
+     * High-impact Avenger's Shield Core A (裁决震环) 360-deg shockwave detonation:
+     * Ground-traced sculpted 3D shock crest (SM_LeapGroundWave) + dual full-radius air-refraction domes
+     * + triple HDR glowing 360-deg shock rings & radial kinetic sparks + pooled zero-shadow flash light + shock dust/debris.
+     */
+    void EmitJudgmentVortex(const FVector& Origin, float RadiusCM, bool bBankEmpowered, UCameraComponent* ViewCamera);
+
 protected:
     virtual bool DoesSupportWorldType(EWorldType::Type Type) const override;
 
 private:
     static constexpr int32 FanArcCapacity = 2;
-    static constexpr int32 DomeCapacity = 4;
+    static constexpr int32 DomeCapacity = 6;
     static constexpr int32 ChargeWakeCapacity = 2;
-    static constexpr int32 DustCapacity = 36;
-    static constexpr int32 DebrisCapacity = 22;
+    static constexpr int32 VortexWaveCapacity = 2;
+    static constexpr int32 DustCapacity = 56;
+    static constexpr int32 DebrisCapacity = 36;
 
     struct FFanArcSlot
     {
@@ -180,6 +189,25 @@ private:
         FQuat BaseRotation = FQuat::Identity;
     };
 
+    struct FVortexWaveSlot
+    {
+        bool bActive = false;
+        float Age = 0.f;
+        float Duration = 0.38f;
+        float MaxRadiusCM = 380.f;
+        float ZScale = 1.45f;
+        FVector Origin = FVector::ZeroVector;
+        FQuat Rotation = FQuat::Identity;
+    };
+
+    struct FVortexFlashState
+    {
+        bool bActive = false;
+        float Age = 0.f;
+        float Duration = 0.24f;
+        float PeakIntensity = 24000.f;
+    };
+
     bool EnsurePoolsReady();
     void SpawnDustPuff(const FVector& Pos, const FVector& Vel, float Delay, float Life,
         float StartSize, float EndSize, float VerticalAspect, float Opacity);
@@ -193,12 +221,17 @@ private:
     UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> DomeMaterials;
     UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> ChargeWakeMeshes;
     UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> ChargeWakeMaterials;
+    UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> VortexWaveMeshes;
+    UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> VortexWaveMaterials;
+    UPROPERTY(Transient) TObjectPtr<UPointLightComponent> VortexFlashLight;
     UPROPERTY(Transient) TObjectPtr<UInstancedStaticMeshComponent> DustISM;
     UPROPERTY(Transient) TObjectPtr<UInstancedStaticMeshComponent> DebrisISM;
 
     FFanArcSlot FanArcs[FanArcCapacity];
     FDomeSlot Domes[DomeCapacity];
     FChargeWakeSlot ChargeWakes[ChargeWakeCapacity];
+    FVortexWaveSlot VortexWaves[VortexWaveCapacity];
+    FVortexFlashState VortexFlash;
     FDustParticle DustParticles[DustCapacity];
     FDebrisParticle DebrisParticles[DebrisCapacity];
     TArray<FTransform> DustTransforms;
@@ -209,6 +242,7 @@ private:
     int32 FanArcCursor = 0;
     int32 DomeCursor = 0;
     int32 ChargeWakeCursor = 0;
+    int32 VortexWaveCursor = 0;
     int32 DustCursor = 0;
     int32 DebrisCursor = 0;
     int32 ActiveCount = 0;

@@ -57,8 +57,7 @@ FIceSpikeCast UColdSteelStatusModel::IceSpikeStats(int32 AtLevel,bool bApplySpec
             DamageFactor+=Craft(TEXT("magicDamagePercent"));
             ColdSteelSpellCrafting::ApplyChainAndCastHaste(C,*E,*Item);
             C.ChillSlow=Craft(TEXT("iceChillSlowPercent"))>0?CombatChill::SlowPerStack:0.f;C.ChillDuration=E->CraftEffect(*Item,TEXT("iceChillDuration"),3000)/1000;
-            if(ColdSteelSpellCrafting::HasStaffSpecialty(*Item,TEXT("ice")))
-                DamageFactor+=Craft(TEXT("iceDamagePercent"));
+            DamageFactor+=Craft(TEXT("iceDamagePercent"));
             DamageFactor*=1+Chain*Craft(TEXT("chainSpellDamagePercent"));
         }
     C.Range*=float(MagicRangeMultiplier());
@@ -220,7 +219,7 @@ void UColdSteelStatusModel::ApplyIceSpikeHit(APawn* Shooter,const FHitResult& Hi
     StarMarrow::FHitRecovery CrystalRecovery(Shooter,Target,Cast.StarMarrow);
     FEclipseBowImpact EclipseImpact(EclipseShot, Target);
     auto Deal=[&](){return UGameplayStatics::ApplyPointDamage(Target,HitDamage,(Hit.TraceEnd-Hit.TraceStart).GetSafeNormal(),Hit,Shooter->GetController(),Shooter,UIceSpikeDamage::StaticClass());};
-    const float Applied=BonusToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,BonusToughness):Deal();
+    const float Applied=BonusToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,-1.f,BonusToughness):Deal();
     EclipseImpact.Confirm(Applied);
     CrystalRecovery.Finish(Applied);
     Batch.KillRewards.Append(Rewards.Kills);

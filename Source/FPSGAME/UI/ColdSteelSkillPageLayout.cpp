@@ -30,10 +30,10 @@ using namespace ColdSteelSkillPagePrivate;
 TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
 {
     Scroll.Reset();
-    ElectricDetailButtons.Reset();LightningDetailButton.Reset();HolyLightDetailButton.Reset();
+    ElectricDetailButtons.Reset();LightningDetailButton.Reset();HolyLightDetailButton.Reset();SanctuaryDomainDetailButton.Reset();
     LightningHasteDetailButton.Reset();IceArmorDetailButton.Reset();IceSpikeDetailButton.Reset();
     BlizzardDetailButton.Reset();AbsoluteZeroDetailButton.Reset();ThunderJudgmentDetailButton.Reset();FireTornadoDetailButton.Reset();IceWallDetailButton.Reset();
-    ChainSlashDetailButton.Reset();LeapStrikeDetailButton.Reset();ShadowStepDetailButton.Reset();ShieldSlamDetailButton.Reset();ShieldChargeDetailButton.Reset();UppercutDetailButton.Reset();DetailButton.Reset();PistolDetailButton.Reset();CriticalDetailButton.Reset();FireballDetailButton.Reset();HeavyDetailButton.Reset();DodgeDetailButton.Reset();DexterousHandsDetailButton.Reset();BackButton.Reset();FilterButtons.Reset();
+    ChainSlashDetailButton.Reset();LeapStrikeDetailButton.Reset();ShadowStepDetailButton.Reset();ShieldSlamDetailButton.Reset();ShieldChargeDetailButton.Reset();ShieldThrowDetailButton.Reset();UppercutDetailButton.Reset();DetailButton.Reset();PistolDetailButton.Reset();CriticalDetailButton.Reset();FireballDetailButton.Reset();HeavyDetailButton.Reset();DodgeDetailButton.Reset();DexterousHandsDetailButton.Reset();BackButton.Reset();FilterButtons.Reset();
     if (!Model) return Label(TEXT("技能数据暂不可用"),14,ColdSteelUI::TextSecondary);
     auto Column=SNew(SVerticalBox);
     // 2026-11-17: 配置快捷魔法 removed; the skill tree header's 魔法轮盘 button configures the staff wheel.
@@ -125,6 +125,9 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
         if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
             [SAssignNew(HolyLightDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("holyLight")))[Overview(true,TEXT("holyLight"))]];
+        if(Category==0||Category==2||Category==3)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
+            [SAssignNew(SanctuaryDomainDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+                .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("sanctuaryDomain")))[Overview(true,TEXT("sanctuaryDomain"))]];
         if(Category==0||Category==2)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
             [SAssignNew(QuickCombatDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("quickCombat")))[Overview(true,TEXT("quickCombat"))]];
@@ -152,6 +155,9 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
         if(Category==0||Category==2)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
             [SAssignNew(ShieldChargeDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("shieldCharge")))[Overview(true,TEXT("shieldCharge"))]];
+        if(Category==0||Category==2)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
+            [SAssignNew(ShieldThrowDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+                .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("shieldThrow")))[Overview(true,TEXT("shieldThrow"))]];
         Column->AddSlot().FillHeight(1)[Scroll.ToSharedRef()];
         Column->AddSlot().AutoHeight().Padding(16/Scale,8/Scale)[Paragraph(TEXT("拖动主动技能卡到 Q/E/X/1–0；空槽移动，占用槽交换，拖出解绑。F 为快速进战，G 为当前武器特殊功能，专属槽不可替换。E 优先交互；左 Shift 短按仍可闪避。"),12,ColdSteelUI::TextTertiary,PageWidth-32)];
     }
@@ -236,6 +242,20 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
                 T.StunBaseSeconds,T.StunMaxSeconds,
                 T.KnockbackBaseCM/100.f,T.KnockbackMaxCM/100.f,T.ToughnessBase,T.ToughnessMax,T.CooldownBase,T.CooldownMin,T.StaminaBase,T.StaminaMax),14,ColdSteelUI::TextSecondary,PageWidth-44)];
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("盾牌限定（含单持副手盾及搭配单手近战、手枪或法杖）。将盾牌沉肩护在身前向前高速破阵突进，冲锋期间正面140°受击减伤随等级升至100%免伤；沿途撞开并眩晕所有普通/精英敌人（每目标结算一次），撞击领主、首领或实墙时急停震爆。起手扣除体力并开始冷却，中断不返还。"),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[TrainingCard()];
+        }
+        else if(SelectedSkill==TEXT("shieldThrow"))
+        {
+            const TCHAR* Labels[]={TEXT("单目标重钝击伤害"),TEXT("最大弹射目标数"),TEXT("直飞射程 / 弹射半径"),TEXT("恒定飞速 / 硬面追踪"),TEXT("眩晕 / 击退距离"),TEXT("韧性伤害"),TEXT("冷却时间"),TEXT("体力消耗"),TEXT("升级所需修炼")};
+            for(int32 I=0;I<9;++I)Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(Labels[I],I)];
+            const auto& T=Definition(SelectedSkill).ShieldThrow;
+            Scroll->AddSlot().Padding(16/Scale,12/Scale)[Note(FString::Printf(
+                TEXT("1–20级成长：基础伤害 %.0f→%.0f（力量系数 %.1f→%.1f + 盾牌物防系数 %.1f→%.1f，并受盾牌精通加成），弹射目标 %d→%d（1/6/11/16 级分别为 2/3/4/5 目标，全额伤害不衰减），射程 %.1f→%.1f m，弹射半径 %.1f→%.1f m，硬面折返追踪 %.1f m，恒定飞速 %.0f m/s，削韧 %.0f→%.0f，眩晕 %.2f→%.2f s，冷却 %.1f→%.1f s，体力 %.0f→%.0f。"),
+                T.DamageBase,T.DamageMax,T.StrengthFactorBase,T.StrengthFactorMax,T.ShieldDefenseFactorBase,T.ShieldDefenseFactorMax,
+                T.MaxTargetsBase,T.MaxTargetsMax,T.RangeBaseCM/100.f,T.RangeMaxCM/100.f,T.RicochetRadiusBaseCM/100.f,T.RicochetRadiusMaxCM/100.f,
+                T.WallBankSearchRadiusCM/100.f,T.FlightSpeedCMPerSec/100.f,
+                T.ToughnessBase,T.ToughnessMax,T.StunBaseSeconds,T.StunMaxSeconds,T.CooldownBase,T.CooldownMin,T.StaminaBase,T.StaminaMax),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("盾牌限定（含单持副手盾及搭配单手近战、手枪或法杖）。左臂大弧度后摆蓄力后高速甩出旋转盾牌：首段直飞若命中非目标硬表面（墙体/地面/掩体），自动追踪 7.5 m 内的可见敌人且不消耗目标次数；弹射结束后以恒定 22 m/s 直线回旋归手（目标越多，归手耗时相应越长）。盾牌脱手期间右手主武器可正常攻击与释放右手技能，但禁用一切左手动作、魔法、进食饮用、格挡与枪械换弹，直至归手。起手扣体并开始冷却，中断不返还。"),12,ColdSteelUI::TextTertiary,PageWidth-44)];
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[TrainingCard()];
         }
         else if(SelectedSkill==TEXT("illuminationArrow"))
@@ -473,18 +493,18 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
             const TCHAR* Rows[]={TEXT("基础魔法伤害"),TEXT("爆炸半径"),TEXT("消耗魔法"),TEXT("结束后冷却"),TEXT("最大射程"),TEXT("飞行速度"),TEXT("魔攻倍率")};
             for(int32 I=0;I<UE_ARRAY_COUNT(Rows);++I)Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(Rows[I],I)];
             Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("将火球拖入快捷栏，按绑定键凝聚，再按该键朝准星发射。直接命中不受距离衰减，直击头部要害必定暴击；普通直击和爆炸波及目标各自随机判定暴击，同一目标只结算一次伤害与暴击加成。爆炸伤害从中心 100% 衰减至边缘 50%，掩体可阻挡。伤害半径与热浪最大扩散半径一致；显示伤害未扣目标魔防，也未计额外增伤和暴击。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("将火球拖入快捷栏，按绑定键凝聚，再按该键朝准星发射。直接命中不受距离衰减，直击头部要害必定暴击；普通直击和爆炸波及目标各自随机判定暴击，同一目标只结算一次伤害与暴击加成。爆炸伤害从中心 100% 衰减至边缘 50%，掩体可阻挡。显示伤害未扣目标魔防，也未计额外增伤和暴击。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
             const auto& T=Model->FireballDefinition().Fireball;
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(FString::Printf(TEXT("伤害 = 魔攻 ×（%.2f +（等级 − 1）× %.2f），向下取整。蓝耗 = %.0f +（等级 − 1）× %.0f。基础冷却由 1 级 %.1f 秒逐级降至满级 %.1f 秒，常规减冷却最低 %.1f 秒。仅凝聚时扣蓝，最多悬浮 %.0f 秒，结束后计冷却；退出或死亡取消未结束的火球并保留冷却。"),T.MagicBase,T.MagicPerLevel,T.ManaCost,T.ManaCostPerLevel,T.Cooldown,T.MinimumCooldown,T.MinimumCooldown,T.HoverDuration),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(FString::Printf(TEXT("伤害 = 魔攻 ×（%.2f +（等级 - 1）× %.2f），向下取整。蓝耗 = %.0f +（等级 - 1）× %.0f。基础冷却由 1 级 %.1f 秒逐级降至满级 %.1f 秒；经法杖、套装与符文叠减后统一保底基础冷却的 20%%，即最低 %.1f 秒。仅凝聚时扣蓝，最多悬浮 %.0f 秒，结束后计冷却；退出或死亡取消未结束的火球并保留冷却。"),T.MagicBase,T.MagicPerLevel,T.ManaCost,T.ManaCostPerLevel,T.Cooldown,T.MinimumCooldown,T.MinimumCooldown*0.2f,T.HoverDuration),12,ColdSteelUI::TextTertiary,PageWidth-44)];
         }
         else if(SelectedSkill==TEXT("fireTornado"))
         {
             const TCHAR* Rows[]={TEXT("每跳魔法伤害"),TEXT("龙卷风半径"),TEXT("龙卷风高度"),TEXT("直线前进距离"),TEXT("推进速度 / 持续"),TEXT("伤害间隔"),TEXT("消耗魔法"),TEXT("释放后冷却"),TEXT("每跳灼烧"),TEXT("风压减速"),TEXT("向心牵引"),TEXT("终点爆燃")};
             for(int32 I=0;I<UE_ARRAY_COUNT(Rows);++I)Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(Rows[I],I)];
             Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("中级火焰积蓄魔法，仅当前装备法杖可施放。首次按绑定键在杖尖上方凝聚旋转火涡并预扣魔力（最长悬停 30 秒，冷却暂停）；凝聚完成后长按快捷键或法杖左键显示贴地直线前进通道预览，松手沿该方向释放火焰龙卷风（短按则直接沿当前朝向发射）。龙卷风沿直线贴合坡面匀速推进，持续伤害范围内所有未被实墙遮挡的敌人；撞击实体墙、己方冰墙或陡峭断崖时停止并消散。每升 1 级获 1 点专精点，可在专精树解锁叠层灼烧、热浪减速、向心牵引（影响普通及破韧怪物）与终点爆燃。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("中级火焰积蓄魔法，仅当前装备法杖可施放。首次按绑定键在杖尖上方凝聚旋转火涡并预扣魔力（最长悬停 30 秒，冷却暂停）；凝聚完成后长按快捷键或法杖左键显示贴地直线前进通道预览，松手沿该方向释放火焰龙卷风。龙卷风不受断崖与高低落差中断，遇实墙、己方冰墙等实体障碍时在接触位置原地旋转燃烧，直至完整时长燃尽后才继续推进；持续时间固定随等级成长 3.0～6.0 秒，不随法杖射程或推进速度拉长。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
             const auto& T=Definition(SelectedSkill).FireTornado;
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("令 K＝等级−1：每跳基础伤害＝向下取整〔%.0f＋%.1f×K＋魔攻×(%.2f＋%.2f×K)〕，再应用法杖、火系与链式词条；面板未计目标魔防、随机暴击及额外增伤。半径 %.2f→%.2f m、高度 %.2f→%.2f m、前进距离 %.1f→%.1f m、蓝耗 %.0f→%.0f、基础冷却 %.0f→%.0f s 均随等级线性成长。"),T.DamageBase,T.DamagePerLevel,T.MagicBase,T.MagicPerLevel,T.RadiusBaseCM/100.f,T.RadiusMaxCM/100.f,T.HeightBaseCM/100.f,T.HeightMaxCM/100.f,T.DistanceBaseCM/100.f,T.DistanceMaxCM/100.f,T.ManaBase,T.ManaBase+T.ManaGrowth,T.Cooldown,T.Cooldown-T.CooldownReduction),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("令 K＝等级-1：每跳基础伤害＝向下取整〔%.0f + %.1f×K + 魔攻×(%.2f + %.2f×K)〕，再应用法杖、火系与链式词条；面板未计目标魔防、随机暴击及额外增伤。半径 %.2f→%.2f m、高度 %.2f→%.2f m、前进距离 %.1f→%.1f m、蓝耗 %.0f→%.0f、基础冷却 %.0f→%.0f s 均随等级线性成长。"),T.DamageBase,T.DamagePerLevel,T.MagicBase,T.MagicPerLevel,T.RadiusBaseCM/100.f,T.RadiusMaxCM/100.f,T.HeightBaseCM/100.f,T.HeightMaxCM/100.f,T.DistanceBaseCM/100.f,T.DistanceMaxCM/100.f,T.ManaBase,T.ManaBase+T.ManaGrowth,T.Cooldown,T.Cooldown-T.CooldownReduction),12,ColdSteelUI::TextTertiary,PageWidth-44)];
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(FString::Printf(TEXT("未释放前切离法杖、悬停超时、凝聚被打断、死亡或离场会自动取消并全额退还魔力、清除冷却；成功释放后启动冷却，场上最多同时存在 %d 道火龙卷。等级、经验与冷却存档，在途龙卷风不跨场景恢复。"),T.MaxActive),12,ColdSteelUI::TextTertiary,PageWidth-44)];
         }
         else if(SelectedSkill==TEXT("blizzard"))
@@ -492,47 +512,47 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
             const TCHAR* Rows[]={TEXT("每拍魔法伤害"),TEXT("圆形风暴范围"),TEXT("持续时间"),TEXT("伤害间隔"),TEXT("消耗魔法"),TEXT("释放后冷却"),TEXT("最大施法距离"),TEXT("每拍寒冷")};
             for(int32 I=0;I<UE_ARRAY_COUNT(Rows);++I)Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(Rows[I],I)];
             Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("需要装备法杖才能施放的高级寒冰魔法。拖入快捷栏，首次按绑定键扣蓝凝聚风暴云；凝聚完成后，再次点按朝准星地面释放，或长按同键显示红色圆形预览，松键锁定落点，前挥接触时召唤顶部带台风眼的旋转暴风雪。持有期间冷却暂停，成功释放后开始计时。整片圆形区域（含台风眼下方）每 0.5 秒伤害一次并叠加寒冷，友方不受伤；墙体与不同楼层可阻挡。落雪、坠冰为独立表现，不重复结算伤害；未装备法杖时提示“需要法杖”。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("需要装备法杖才能施放的高级寒冰魔法。拖入快捷栏，首次按绑定键扣蓝凝聚风暴云；凝聚完成后，再次点按朝准星地面释放，或长按同键显示圆形预览并松键锁定落点，前挥接触时召唤顶部带台风眼的旋转暴风雪。持有期间冷却暂停，成功释放后开始计时。整片圆形区域每 0.5 秒伤害一次并叠加寒冷，友方不受伤；墙体与不同楼层可阻挡。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("打开菜单会收起预览，已凝聚的云仍保留；未释放前切走法杖、凝聚尚未完成时被打断、死亡、离场或持有满 30 秒，退还实际蓝耗并清除预留冷却。释放前发现落点失效可重新选点；联机权威释放失败则退款取消。范围每级增长，持续时间在 5、9、13、17、20 级增加；成长对下一次凝聚生效。"),12,ColdSteelUI::TextTertiary,PageWidth-44)];
             const auto& T=Definition(SelectedSkill).Blizzard;
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(FString::Printf(TEXT("令 K＝等级−1：每拍伤害＝向下取整〔%.0f+%.0f×K+魔攻×(%.2f+%.2f×K)〕，再应用施法媒介、冰系、法术与链式词条。智力通过魔攻生效。1级持续5秒共10拍，20级持续10秒共20拍；显示值未扣目标魔防，也未计暴击和额外套装增伤。"),T.DamageBase,T.DamagePerLevel,T.MagicBase,T.MagicPerLevel),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(FString::Printf(TEXT("令 K＝等级-1：每拍伤害＝向下取整〔%.0f + %.0f×K + 魔攻×(%.2f + %.2f×K)〕，再应用施法媒介、冰系、法术与链式词条。智力通过魔攻生效。1 级持续 5 秒共 10 拍，20 级持续 10 秒共 20 拍；显示值未扣目标魔防，也未计暴击和额外套装增伤。"),T.DamageBase,T.DamagePerLevel,T.MagicBase,T.MagicPerLevel),12,ColdSteelUI::TextTertiary,PageWidth-44)];
         }
         else if(SelectedSkill==TEXT("absoluteZero"))
         {
             const TCHAR* Rows[]={TEXT("极寒环爆魔法伤害"),TEXT("绝对脆裂物理伤害"),TEXT("单枚冰墙碎冰伤害"),TEXT("环爆半径"),TEXT("蓄寒时长 / 减伤"),TEXT("消耗魔法"),TEXT("释放后冷却"),TEXT("内 / 外圈寒冷"),TEXT("寒冷增伤 / 封顶"),TEXT("引爆冰墙上限")};
             for(int32 I=0;I<UE_ARRAY_COUNT(Rows);++I)Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(Rows[I],I)];
             Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("终极寒冰魔法，仅当前装备法杖可施放。原地顿杖蓄寒期间获得高额全伤减免（若已激活坚冰铠甲，蓄寒更短且减伤提至 50%），随后以自身为中心 360° 爆发贴地极寒环浪，击退并重削韧、大额叠寒；实墙与楼板阻挡。目标已有每层寒冷均提升环爆主伤（免冻领主同样生效）；对已冻结或寒冷 ≥10 层的目标额外触发「绝对脆裂」物理碎冰爆（冻结享 ×1.5 物理易伤）并消耗冻结或 10 层寒气。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("终极寒冰魔法，仅当前装备法杖可施放。原地顿杖蓄寒期间获得高额全伤减免（若已激活坚冰铠甲，蓄寒更短且减伤提至 50%），随后以自身为中心 360° 爆发贴地极寒环浪，击退并重削韧、大额叠寒；实墙与楼板阻挡。目标每层寒冷均提升环爆主伤，免冻领主同样生效；对已冻结或寒冷 ≥10 层的目标额外触发绝对脆裂物理碎冰爆。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
             const auto& T=Definition(SelectedSkill).AbsoluteZero;
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(FString::Printf(TEXT("冰墙组合技：寒潮扫过半径内己方实体冰墙时直接引爆（最多 %d 面），沿向外 ±%.0f° 扇面轰射物理碎冰弹幕（每面最多 %d 枚，随剩余耐久缩放，单目标前 %d 枚全伤、超出按 %.0f%% 递减）。令 K＝等级−1：主波＝%.0f+%.0f×K+魔攻×(%.2f+%.2f×K)；脆裂＝%.0f+%.0f×K+魔攻×(%.2f+%.2f×K)。未爆发前被打断或切走法杖全额退蓝并清冷却。"),T.MaxDetonatedWalls,T.WallShardConeDegrees,T.MaxShardsPerWall,T.MaxFullShardsPerTarget,T.OverflowShardScale*100.f,T.DamageBase,T.DamagePerLevel,T.MagicBase,T.MagicPerLevel,T.ShatterDamageBase,T.ShatterDamagePerLevel,T.ShatterMagicBase,T.ShatterMagicPerLevel),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(FString::Printf(TEXT("冰墙组合技：寒潮扫过半径内己方实体冰墙时直接引爆（最多 %d 面，受视线遮挡校验），沿向外 ±%.0f° 扇面轰射物理碎冰弹幕（每面最多 %d 枚，随剩余耐久缩放，单目标前 %d 枚全伤、超出按 %.0f%% 递减）。令 K＝等级-1：主波＝%.0f + %.0f×K + 魔攻×(%.2f + %.2f×K)；脆裂＝%.0f + %.0f×K + 魔攻×(%.2f + %.2f×K)。未爆发前被打断或切走法杖全额退蓝并清冷却。"),T.MaxDetonatedWalls,T.WallShardConeDegrees,T.MaxShardsPerWall,T.MaxFullShardsPerTarget,T.OverflowShardScale*100.f,T.DamageBase,T.DamagePerLevel,T.MagicBase,T.MagicPerLevel,T.ShatterDamageBase,T.ShatterDamagePerLevel,T.ShatterMagicBase,T.ShatterMagicPerLevel),12,ColdSteelUI::TextTertiary,PageWidth-44)];
         }
         else if(SelectedSkill==TEXT("thunderJudgment"))
         {
             const TCHAR* Rows[]={TEXT("单波万雷齐落伤害"),TEXT("终末裁决神雷伤害"),TEXT("天劫法阵 / 核心半径"),TEXT("最大锁定距离"),TEXT("落雷波次 × 道数"),TEXT("预警 / 波次 / 聚能（总）"),TEXT("感电总爆增伤"),TEXT("终末裁决削韧"),TEXT("消耗魔法"),TEXT("释放后冷却")};
             for(int32 I=0;I<UE_ARRAY_COUNT(Rows);++I)Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(Rows[I],I)];
             Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("终极雷电魔法，装备法杖或雷神之锤均可施放。凝聚后长按快捷键或左键锁定地面落点，松手后脱手降下三段天劫：先破土升起六柱封魔雷狱（+2 感电、1.35 s 60% 减速、120 削韧），再连降多波六柱弹射万雷（优先锁定感电/精英目标），最后向半空超临界球状闪电奇点聚能引爆终末裁决神雷并引爆全阵感电（≥3 层强制触发过载；核心满伤与强晕区随扩域同步放大）。雷电迅捷缩短预警并令终末暴击率+15%；雷暴领域使每波追加+1 道落雷且半径+15%。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("终极雷电魔法，装备法杖或雷神之锤均可施放。凝聚后长按快捷键或左键锁定地面落点，松手后脱手降下三段天劫：先破土升起六柱封魔雷狱，再连降多波六柱弹射万雷，最后向半空超临界球状闪电奇点聚能引爆终末裁决神雷并引爆全阵感电。雷电迅捷缩短预警并令终末暴击率 +15%；雷暴领域使每波追加落雷且半径 +15%。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
             const auto& T=Definition(SelectedSkill).ThunderJudgment;
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(FString::Printf(TEXT("雷神之锤联动：持锤终末额外+%.0f 削韧并继承锤柄符文；搭配传说「贯雷锤座」投锤落地后对其 %.1f m 内施放自动锁锚（范围与落雷伤+%.0f%%，终末击锤额外爆发 %.1f m %.1f× 物理冲击波并触发握柄放电，锤体获 %.0f s 余雷令召回×%.1f 伤害+3 层感电）；搭配传说「疾雷锤座」预警−%.0f%%、6 波极速天雷、蓝耗−%.0f%% 并获 %.0f s「神雷共鸣」。令 K＝等级−1：落雷＝%.0f+%.0f×K+魔攻×(%.2f+%.2f×K)；终末＝%.0f+%.0f×K+魔攻×(%.2f+%.2f×K)。"),T.HammerVerdictToughnessBonus,T.GuanLeiSnapRadiusCM/100.f,T.GuanLeiRadiusBonus*100.f,T.GuanLeiShockwaveRadiusCM/100.f,T.GuanLeiShockwaveMultiplier,T.GuanLeiEmpowerSeconds,T.GuanLeiRecallMultiplier,T.JiLeiWarningReduction*100.f,T.JiLeiManaReduction*100.f,T.JiLeiResonanceSeconds,T.BarrageDamageBase,T.BarrageDamagePerLevel,T.BarrageMagicBase,T.BarrageMagicPerLevel,T.VerdictDamageBase,T.VerdictDamagePerLevel,T.VerdictMagicBase,T.VerdictMagicPerLevel),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(FString::Printf(TEXT("雷神之锤联动：持锤终末额外 +%.0f 削韧并继承锤柄符文；搭配传说贯雷锤座投锤落地后对其 %.1f m 内施放自动锁锚（范围与落雷伤 +%.0f%%，终末击锤额外爆发 %.1f m %.1f× 物理冲击波并触发握柄放电，锤体获 %.0f s 余雷令召回 ×%.1f 伤害 +3 层感电）；搭配传说疾雷锤座预警 -%.0f%%、6 波极速天雷、蓝耗 -%.0f%% 并获 %.0f s 神雷共鸣。令 K＝等级-1：落雷＝%.0f + %.0f×K + 魔攻×(%.2f + %.2f×K)；终末＝%.0f + %.0f×K + 魔攻×(%.2f + %.2f×K)。"),T.HammerVerdictToughnessBonus,T.GuanLeiSnapRadiusCM/100.f,T.GuanLeiRadiusBonus*100.f,T.GuanLeiShockwaveRadiusCM/100.f,T.GuanLeiShockwaveMultiplier,T.GuanLeiEmpowerSeconds,T.GuanLeiRecallMultiplier,T.JiLeiWarningReduction*100.f,T.JiLeiManaReduction*100.f,T.JiLeiResonanceSeconds,T.BarrageDamageBase,T.BarrageDamagePerLevel,T.BarrageMagicBase,T.BarrageMagicPerLevel,T.VerdictDamageBase,T.VerdictDamagePerLevel,T.VerdictMagicBase,T.VerdictMagicPerLevel),12,ColdSteelUI::TextTertiary,PageWidth-44)];
         }
         else if(SelectedSkill==TEXT("iceWall"))
         {
             const TCHAR* Rows[]={TEXT("成墙物理伤害"),TEXT("冰墙段数"),TEXT("墙体宽度"),TEXT("高墙 / 矮墙"),TEXT("持续时间"),TEXT("消耗魔法"),TEXT("发射后冷却"),TEXT("最大施法距离"),TEXT("寒冷光环范围"),TEXT("光环叠层节拍"),TEXT("墙体生命")};
             for(int32 I=0;I<UE_ARRAY_COUNT(Rows);++I)Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(Rows[I],I)];
             Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("装备法杖后，拖入快捷栏并按绑定键凝聚。凝聚完成后指向地面显示冰墙模型：绿色可放置、红色不可放置；按 R 切换高墙和矮墙。再按绑定键，冰块快速升空消失，冰墙从预览落点上方砸下，落地扬起烟尘与寒雾。命中同时施加物理伤害、击退与寒冷减速，之后每秒叠加一次寒冷光环。高墙阻挡移动和投射物，矮墙顶面可供机枪脚架支撑。未释放时切走法杖会取消凝聚并退蓝。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("装备法杖后，拖入快捷栏并按绑定键凝聚。凝聚完成后指向地面显示冰墙模型：绿色可放置、红色不可放置；按 R 切换高墙和矮墙。再按绑定键，冰块快速升空消失，冰墙从预览落点上方砸下，落地扬起烟尘与寒雾。命中同时施加物理伤害、击退与寒冷减速，之后每秒叠加一次寒冷光环。高墙阻挡移动和投射物，矮墙顶面可供机枪脚架支撑。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
             const auto& T=Definition(SelectedSkill).IceWall;
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("寒冷：每层移动速度−%.0f%%；所有来源共用层数，达到%d层触发冻结并消耗%d层。"),CombatChill::SlowPerStack*100.f,CombatChill::FreezeThreshold,CombatChill::FreezeCost),12,ColdSteelUI::TextTertiary,PageWidth-44)];
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(FString::Printf(TEXT("令 K＝等级−1：砸落伤害＝向下取整〔%.0f+%.0f×K+智力×(%.2f+%.2f×K)+精神×(%.2f+%.2f×K)〕，再计链式增伤，按目标物防结算。每个目标只结算一次砸落。段数、持续时间与墙体生命继续随等级成长。凝聚只扣一次蓝，发射开始冷却；未发射取消退还实际蓝耗，已发射不退。"),T.DamageBase,T.DamagePerLevel,T.IntelligenceBase,T.IntelligencePerLevel,T.WisdomBase,T.WisdomPerLevel),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("寒冷：每层移动速度 -%.0f%%；所有来源共用层数，达到 %d 层触发冻结并消耗 %d 层。"),CombatChill::SlowPerStack*100.f,CombatChill::FreezeThreshold,CombatChill::FreezeCost),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(FString::Printf(TEXT("令 K＝等级-1：砸落伤害＝向下取整〔%.0f + %.0f×K + 魔攻×(0.65 + 0.05×K) + 智力×(%.2f + %.2f×K) + 精神×(%.2f + %.2f×K)〕，再计链式增伤并乘当前法杖与冰系加成，按目标物防结算。每个目标只结算一次砸落。段数、持续时间与墙体生命继续随等级成长。凝聚只扣一次蓝，发射开始冷却；未发射取消退还实际蓝耗，已发射不退。"),T.DamageBase,T.DamagePerLevel,T.IntelligenceBase,T.IntelligencePerLevel,T.WisdomBase,T.WisdomPerLevel),12,ColdSteelUI::TextTertiary,PageWidth-44)];
         }
         else if(SelectedSkill==TEXT("iceSpike"))
         {
             const TCHAR* Rows[]={TEXT("每枚基础伤害"),TEXT("冰锥数量"),TEXT("整轮理论伤害"),TEXT("固定伤害项"),TEXT("魔攻系数"),TEXT("常规最低冷却"),TEXT("消耗魔法"),TEXT("整组结束后冷却"),TEXT("最大射程"),TEXT("飞行速度"),TEXT("最长悬浮时间")};
             for(int32 I=0;I<UE_ARRAY_COUNT(Rows);++I)Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(Rows[I],I)];
             Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("按绑定键凝聚整组冰锥，再按一次朝准星齐射。每枚到达瞄准点或碰撞后碎裂；不会追踪移动目标，也没有范围爆炸伤害。目标已被击杀时，后续冰锥不再被尸体吃掉，会继续飞向后方目标或射程终点。直击头部要害必定暴击，普通命中随机暴击，同一击只应用一次暴击加成。显示伤害未扣魔防、未计暴击和额外套装增伤；整轮数值假定全部有效命中。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("按绑定键凝聚整组冰锥，再按一次朝准星齐射。每枚到达瞄准点或碰撞后碎裂；不会追踪移动目标，也没有范围爆炸伤害。目标已被击杀时，后续冰锥不再被尸体吃掉，会继续飞向后方目标或射程终点。直击头部要害必定暴击，普通命中随机暴击，同一击只应用一次暴击加成。显示伤害未扣魔防、未计暴击和额外套装增伤。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
             const auto& T=Model->IceSpikeDefinition().IceSpike;
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(FString::Printf(TEXT("每枚伤害 = 向下取整〔%.0f + %.1f × 等级 + 魔攻 ×（%.3f + %.3f × 等级）〕，再计法杖改造增伤并取整；不再单独计算智力，与火球同口径。基础枚数 = %d + 向下取整〔（等级 − 1）÷ %d〕。蓝耗 = %.0f +（等级 − 1）× %.0f，基础冷却由 1 级 %.1f 秒逐级降至满级 %.1f 秒。凝聚仅扣一次魔法；全部结束或悬浮超时才开始冷却。更换武器或升级不改变已凝聚的这一组。"),T.DamageBase,T.DamagePerLevel,T.MagicBase,T.MagicPerLevel,T.CountBase,T.CountLevelStep,T.ManaCost,T.ManaCostPerLevel,T.Cooldown,T.MinimumCooldown),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(FString::Printf(TEXT("每枚伤害＝向下取整〔%.0f + %.1f × 等级 + 魔攻 ×（%.3f + %.3f × 等级）〕，再计法杖改造增伤并取整；不再单独计算智力，与火球同口径。基础枚数＝%d + 向下取整〔（等级-1）÷%d〕。蓝耗＝%.0f +（等级-1）× %.0f，基础冷却由 1 级 %.1f 秒逐级降至满级 %.1f 秒。凝聚仅扣一次魔法；全部结束或悬浮超时才开始冷却。更换武器或升级不改变已凝聚的这一组。"),T.DamageBase,T.DamagePerLevel,T.MagicBase,T.MagicPerLevel,T.CountBase,T.CountLevelStep,T.ManaCost,T.ManaCostPerLevel,T.Cooldown,T.MinimumCooldown),12,ColdSteelUI::TextTertiary,PageWidth-44)];
         }
         else if(SelectedSkill==TEXT("lightningHaste"))
         {
@@ -541,7 +561,7 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
             Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("短暂引雷后，电弧环绕双手与双脚，提高移动、近战攻速、枪械射速、换弹、拉弓、施法与蓄力、武技、武器操作、格挡、翻越和物品使用速度。无需法杖，换武器后继续生效；生效期间不能重复施放。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
             const auto& T=Definition(SelectedSkill).LightningHaste;
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("令 K＝等级−1：移速增加 %.1f%%＋%.1f%%×K；动作速度增加 %.1f%%＋%.1f%%×K；持续 %.1f＋%.1f×K 秒；基础蓝耗 %.0f＋%.0f×K，基础冷却 %.0f 秒，从生效时计时。速度加成在原有速度基础上相乘，每个动作只计一次。"),T.MoveBase*100,T.MovePerLevel*100,T.ActionBase*100,T.ActionPerLevel*100,T.DurationBase,T.DurationPerLevel,T.ManaBase,T.ManaPerLevel,T.Cooldown),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("令 K＝等级-1：移速增加 %.1f%% + %.1f%%×K；动作速度增加 %.1f%% + %.1f%%×K；持续 %.1f + %.1f×K 秒；基础蓝耗 %.0f + %.0f×K，基础冷却 %.0f 秒，从生效时计时。速度加成在原有速度基础上相乘，每个动作只计一次，冷却受 85%% 最大占空比护栏约束。"),T.MoveBase*100,T.MovePerLevel*100,T.ActionBase*100,T.ActionPerLevel*100,T.DurationBase,T.DurationPerLevel,T.ManaBase,T.ManaPerLevel,T.Cooldown),12,ColdSteelUI::TextTertiary,PageWidth-44)];
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(TEXT("冷却、持续伤害间隔、效果持续时间、弹速与跳跃重力保持原时间规则。施法前预扣魔法，未生效取消会退款；生效后死亡或离场结束，已取得的修炼保留。活动增益不跨存档恢复。"),12,ColdSteelUI::TextTertiary,PageWidth-44)];
         }
         else if(SelectedSkill==TEXT("iceArmor"))
@@ -549,10 +569,10 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
             const TCHAR* Rows[]={TEXT("物理防御增加"),TEXT("魔法防御增加"),TEXT("冰甲持续时间"),TEXT("寒冷脉冲半径"),TEXT("脉冲寒冷／间隔"),TEXT("寒冷刷新时长"),TEXT("每层减速"),TEXT("消耗魔法"),TEXT("起手冷却")};
             for(int32 I=0;I<UE_ARRAY_COUNT(Rows);++I)Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(Rows[I],I)];
             Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("无需法杖，按快捷键后以左手凝结冰甲。提高防御数值，不是独立护盾；受到有效近战直接伤害时，对攻击者叠加 1 层寒冷。周期脉冲对范围内未被实墙阻挡的敌人叠加 1 层寒冷，不造成直接伤害。寒冷只刷新时长，沿用寒冰体系的叠层减速与冻结。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("无需法杖，按快捷键后以左手凝结冰甲。提高防御数值，不是独立护盾；持法杖施放时同步继承法杖法术伤害、冰系伤害与暴击词条。受到有效近战直接伤害时，对攻击者叠加 1 层寒冷。周期脉冲对范围内未被实墙阻挡的敌人叠加 1 层寒冷，不造成直接伤害。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
             const auto& T=Model->IceArmorDefinition().IceArmor;
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("物防增加 = 向下取整〔%.0f + %.1f × (等级−1) + 魔攻 × %.2f〕；魔防增加 = 向下取整〔%.0f + %.1f × (等级−1) + 魔攻 × %.2f〕。持续、范围、寒冷时长及冷却随等级成长，上表显示当前装备下的本级与下一级数值。"),T.PhysicalBase,T.PhysicalPerLevel,T.PhysicalMagic,T.MagicBase,T.MagicPerLevel,T.MagicMagic),12,ColdSteelUI::TextTertiary,PageWidth-44)];
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(TEXT("短时占手会排队，持续左手占用会提示。起手扣蓝并开始冷却；未释放取消或服务器拒绝会退款，生效后不退款。重新施放刷新冰甲，不叠加防御。数值在起手锁定，升级或换装在下次施法生效。等级、经验、冷却及快捷栏保存；活动冰甲不跨场景或读档恢复。第一人称显示镜头边缘透明冰片，第三人称显示随身体运动的分片冰甲。"),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("物防增加＝向下取整〔%.0f + %.1f × (等级-1) + 魔攻 × %.2f〕；魔防增加＝向下取整〔%.0f + %.1f × (等级-1) + 魔攻 × %.2f〕。持续、范围、寒冷时长及冷却随等级成长，上表显示当前装备下的本级与下一级数值。"),T.PhysicalBase,T.PhysicalPerLevel,T.PhysicalMagic,T.MagicBase,T.MagicPerLevel,T.MagicMagic),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(TEXT("短时占手会排队，持续左手占用会提示。起手扣蓝并开始冷却；未释放取消或服务器拒绝会退款，生效后不退款。重新施放刷新冰甲，不叠加防御，且冷却严格受 85% 最大占空比护栏约束。数值在起手锁定，升级或换装在下次施法生效。等级、经验、冷却及快捷栏保存；活动冰甲不跨场景或读档恢复。"),12,ColdSteelUI::TextTertiary,PageWidth-44)];
         }
         else if(SelectedSkill==TEXT("dragonBreath"))
         {
@@ -560,8 +580,8 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
             const TCHAR* Rows[]={TEXT("每跳魔法伤害"),TEXT("伤害间隔"),TEXT("扇形角度"),TEXT("扇形半径"),TEXT("持续时间"),TEXT("魔力消耗"),TEXT("冷却时间")};
             for(int32 I=0;I<UE_ARRAY_COUNT(Rows);++I)Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(Rows[I],I)];
             Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("终极火焰魔法，仅当前装备法杖可释放。按绑定键后持续向前方%.0f°扇形喷火，每%.1f秒伤害一次，可转动视角改变喷吐方向。半径从1级%.0f米逐级增长至%d级%.0f米；墙体与完整楼板阻挡，栏杆与真实孔洞沿范围魔法规则处理。"),T.ArcDegrees,T.TickSeconds,T.RadiusBase/100,D.MaxLevel,T.RadiusMaximum/100),14,ColdSteelUI::TextSecondary,PageWidth-44)];
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("每跳基础伤害=向下取整〔%.0f+%.0f×(等级−1)+魔攻×(%.2f+%.2f×(等级−1))〕，再应用当前法杖、魔法书与火系词条。面板不计目标魔防、随机暴击及条件附加伤害。伤害、消耗和持续在施法时锁定，途中升级不改变这一轮。"),T.DamageBase,T.DamagePerLevel,T.MagicBase,T.MagicPerLevel),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("终极火焰魔法，仅当前装备法杖可释放。按绑定键后持续向前方 %.0f° 扇形喷火，每 %.1f 秒伤害一次，可转动视角改变喷吐方向。半径从 1 级 %.0f 米逐级增长至 %d 级 %.0f 米，并继承法杖射程词条与全局魔法射程倍率，最终上限 45 米；墙体与完整楼板阻挡，栏杆与真实孔洞沿范围魔法规则处理。"),T.ArcDegrees,T.TickSeconds,T.RadiusBase/100,D.MaxLevel,T.RadiusMaximum/100),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("每跳基础伤害＝向下取整〔%.0f + %.0f×(等级-1) + 魔攻×(%.2f + %.2f×(等级-1))〕，再应用当前法杖、魔法书与火系词条。面板不计目标魔防、随机暴击及条件附加伤害。伤害、消耗和持续在施法时锁定，途中升级不改变这一轮。"),T.DamageBase,T.DamagePerLevel,T.MagicBase,T.MagicPerLevel),12,ColdSteelUI::TextTertiary,PageWidth-44)];
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(TEXT("起手预扣魔力，开始喷吐后启动冷却；未喷出被取消会退款，已经喷出后中断不返还。持续期间占用持杖施法动作，切走法杖、死亡、受控或优先动作会结束。冷却、等级、经验与快捷栏绑定存档；喷火本身不跨场景或读档恢复。"),12,ColdSteelUI::TextTertiary,PageWidth-44)];
         }
         else if(FireMagic::IsSkill(SelectedSkill))
@@ -570,23 +590,33 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
             const TCHAR* Rows[]={Meteor?TEXT("爆炸中心伤害"):TEXT("武器命中附加魔法伤害"),Meteor?TEXT("熔火持续伤害"):TEXT("近身灼烧伤害"),Meteor?TEXT("爆炸半径"):TEXT("灼烧光环半径"),TEXT("持续时间"),TEXT("魔力消耗"),TEXT("冷却时间"),TEXT("熔火半径"),TEXT("施法距离"),TEXT("陨落时间"),TEXT("爆炸眩晕"),TEXT("爆炸灼烧")};
             for(int32 I=0;I<(Meteor?UE_ARRAY_COUNT(Rows):6);++I)Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(Rows[I],I)];
             Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(Meteor?TEXT("准星指向地面，长按技能快捷键或选中陨星后的法杖左键显示爆炸范围圆圈，松开锁定落点并施法。陨星始终从落点上方13.2米坠下，穿过沿途屋顶和掩体，到达标定点后撞击。爆炸从中心全额衰减至边缘50%，施加眩晕与3层灼烧；落地熔火每0.5秒伤害一次，并附加1层灼烧。仅当前装备法杖时可施放。"):TEXT("左手施法后获得持续焰甲。存续期间，近战、枪械等非魔法攻击命中存活敌人时追加独立魔法伤害，脚边光环持续灼烧附近敌人。法术和焰甲附伤不会递归触发。该魔法不额外增加防御值。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(Meteor?TEXT("准星指向地面，长按技能快捷键或选中陨星后的法杖左键显示爆炸范围圆圈，松开锁定落点并施法。陨星始终从落点上方 13.2 米坠下，穿过沿途屋顶和掩体，到达标定点后撞击。爆炸从中心全额衰减至边缘 50%，施加眩晕与灼伤；落地熔火每 0.5 秒伤害一次并附加灼烧。仅当前装备法杖时可施放。"):TEXT("左手施法后获得持续焰甲。存续期间，近战、枪械等非魔法攻击命中存活敌人时追加独立魔法伤害，单目标内置冷却 0.55 秒；脚边光环持续灼烧附近敌人。法术和焰甲附伤不会递归触发。该魔法不额外增加防御值。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
             if(Meteor)
             {
                 const auto& T=Model->FireMagicDefinition(SelectedSkill).FireMagic;
-                Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("令 K＝等级−1：撞击伤害＝向下取整〔%.0f+%.0f×K+魔攻×(%.2f+%.2f×K)〕；每拍熔火＝向下取整〔%.0f+%.0f×K+魔攻×(%.2f+%.2f×K)〕。再应用施法媒介、火系、法术与链式词条；智力通过魔攻生效。面板显示撞击中心伤害，灼烧、暴击与目标魔防另行结算。"),T.DamageBase,T.DamagePerLevel,T.MagicBase,T.MagicPerLevel,T.AuraDamageBase,T.AuraDamagePerLevel,T.AuraMagicBase,T.AuraMagicPerLevel),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+                Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("令 K＝等级-1：撞击伤害＝向下取整〔%.0f + %.0f×K + 魔攻×(%.2f + %.2f×K)〕；每拍熔火＝向下取整〔%.0f + %.0f×K + 魔攻×(%.2f + %.2f×K)〕。再应用施法媒介、火系、法术与链式词条；智力通过魔攻生效。面板显示撞击中心伤害，灼烧、暴击与目标魔防另行结算。"),T.DamageBase,T.DamagePerLevel,T.MagicBase,T.MagicPerLevel,T.AuraDamageBase,T.AuraDamagePerLevel,T.AuraMagicBase,T.AuraMagicPerLevel),12,ColdSteelUI::TextTertiary,PageWidth-44)];
             }
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(Meteor?TEXT("伤害取施法时的魔攻与技能等级。动作实际起手扣蓝并开始冷却，排队不扣费；中断保留已消耗资源。冷却与技能等级存档，活动火场和焰甲不跨场景或读档恢复。"):
                 TEXT("伤害、光环半径、持续时间、魔力消耗和冷却按各项成长配置计算，当前值及下一级值见上方对照。数值在起手时锁定，本轮途中升级或换装不重新计算基础快照，下一次施法使用新数值。脚边火环仅是表现，其大小不代表完整灼烧范围。起手预扣魔力并开始冷却；未释放取消或释放被服务器拒绝会退回预扣魔力并撤销本次冷却，已生效后不退款。状态免疫期间不能施放。冷却、等级与经验存档，活动焰甲不跨场景或读档恢复。"),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+        }
+        else if(SelectedSkill==TEXT("sanctuaryDomain"))
+        {
+            const TCHAR* Rows[]={TEXT("每跳对敌光伤"),TEXT("每跳友方治疗"),TEXT("亡灵净化倍率"),TEXT("消耗魔法"),TEXT("起手冷却"),TEXT("领域半径"),TEXT("领域持续时间"),TEXT("触发间隔"),TEXT("周期净化间隔"),TEXT("施放媒介")};
+            for(int32 I=0;I<UE_ARRAY_COUNT(Rows);++I)Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(Rows[I],I)];
+            Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("装备法杖后按快捷键以自身为中心展开随身神圣领域（持续 8～12 秒）。每 0.5 秒对领域内无遮挡的敌方造成神圣魔法伤害（亡灵与丧尸目标享 2.5 倍净化伤害），并同步治疗领域内的自身与友方；每 2 秒自动净化领域内所有友方 1 项可驱散负面状态。可在专精树选择圣城庇护（移动扩域、溢疗护盾与友方加速）或炽阳圣域（定点锚固高伤与终局圣爆）。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            const auto& T=Model->SanctuaryDomainDefinition().SanctuaryDomain;
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("每跳光伤＝向下取整〔%.0f + %.0f×等级 + 魔攻×（%.2f + %.3f×等级）〕；每跳治疗＝向下取整〔%.0f + %.1f×等级 + （智力+智慧）×（%.3f + %.3f×等级）〕。仅需持法杖施放；伤害另受目标魔防、法穿与暴击修正，治疗不继承暴击。冷却严格受 85%% 最大占空比约束，并以基础冷却 20%% 为下限。"),T.DamageBase,T.DamagePerLevel,T.MagicBase,T.MagicPerLevel,T.HealBase,T.HealPerLevel,T.HealAttrBase,T.HealAttrPerLevel),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(TEXT("起手动作扣除魔法并启动冷却；未释放取消或被拒绝时退还魔力并清除冷却。死亡或离场自动结束领域并结算已累计经验；手动重复施放覆盖旧领域不触发终局圣爆。"),12,ColdSteelUI::TextTertiary,PageWidth-44)];
         }
         else if(SelectedSkill==TEXT("holyLight"))
         {
             const TCHAR* Rows[]={TEXT("敌方基础伤害"),TEXT("友方治疗生命"),TEXT("僵尸伤害倍率"),TEXT("消耗魔法"),TEXT("起手冷却"),TEXT("最大施法距离"),TEXT("准星射线附近范围"),TEXT("魔攻系数"),TEXT("智力系数"),TEXT("智慧系数"),TEXT("光柱持续／淡出")};
             for(int32 I=0;I<UE_ARRAY_COUNT(Rows);++I)Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(Rows[I],I)];
             Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("拖入快捷栏后按一次，圣光降临准星附近的可见目标：敌人受魔法伤害，友方回复生命。按住 Alt 再按绑定键对自己施放；E 仍优先执行场景交互。治疗不超过生命上限，不复活尸体。僵尸类受到双倍伤害；锁定伤害只随机判定暴击，没有要害加成。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("拖入快捷栏后按一次，圣光降临准星附近的可见目标：敌人受魔法伤害，友方回复生命。按住 Alt 再按绑定键对自己施放；E 仍优先执行场景交互。治疗不超过生命上限，不复活尸体。全部普通、精英、领主与首领亡灵受双倍伤害；锁定伤害只随机判定暴击，没有要害加成。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
             const auto& T=Model->HolyLightDefinition().HolyLight;
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("基础量 = 向下取整〔%.0f + %.0f×等级 + 魔攻×（%.2f+%.2f×等级）+ 智力×（%.2f+%.2f×等级）+ 智慧×（%.2f+%.2f×等级）〕。基础冷却 %.0f 秒，每 %d 级台阶减少 %.0f 秒。伤害和治疗分别应用当前武器的对应词条，治疗不继承链式增伤和暴击；伤害显示未计目标魔防、暴击及额外套装增伤。"),T.AmountBase,T.AmountPerLevel,T.MagicBase,T.MagicPerLevel,T.IntelligenceBase,T.IntelligencePerLevel,T.WisdomBase,T.WisdomPerLevel,T.Cooldown,T.CooldownLevelStep,T.CooldownStepReduction),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("敌方基础量＝向下取整〔%.0f + %.0f×等级 + 魔攻×（%.2f + %.2f×等级）+ 智力×（%.2f + %.2f×等级）+ 智慧×（%.2f + %.2f×等级）〕。友方独立治疗量＝向下取整〔15 + 4×等级 + 魔攻×（0.15 + 0.04×等级）+ 智力×（0.35 + 0.12×等级）+ 智慧×（0.55 + 0.18×等级）〕，治疗不继承暴击与链式增伤。基础冷却 %.0f 秒，每 %d 级台阶减少 %.0f 秒。"),T.AmountBase,T.AmountPerLevel,T.MagicBase,T.MagicPerLevel,T.IntelligenceBase,T.IntelligencePerLevel,T.WisdomBase,T.WisdomPerLevel,T.Cooldown,T.CooldownLevelStep,T.CooldownStepReduction),12,ColdSteelUI::TextTertiary,PageWidth-44)];
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(TEXT("排队、缺蓝、无目标、超距或遮挡不消费。有效起手扣蓝并开始冷却；释放接触帧再次确认锁定目标，落空不返还。短时左手动作结束后施放，双持手枪拒绝施法；死亡、退出或打开菜单取消未释放动作。光柱跟随目标，持续时间不是持续伤害。"),12,ColdSteelUI::TextTertiary,PageWidth-44)];
         }
         else if(ElectricMagic::IsSkill(SelectedSkill))
@@ -596,22 +626,22 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
             for(int32 I=0;I<UE_ARRAY_COUNT(Rows);++I)Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(Rows[I],I)];
             Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(Storm?
-                TEXT("拖入快捷栏后按一次，头顶雷云随玩家移动；立即落雷，此后每0.9秒选择最近的可见敌人，再向邻近目标传导。墙壁遮挡目标与连锁。持续时间10～13秒，半径与目标数随等级提高，9级和17级各增加一个传导目标。"):
-                TEXT("长按快捷栏绑定键充能，0.5秒后松开可发射，2.5秒充至100%后保持，松键释放。蓄力期间保持原地，可自由转动视角瞄准；十字准星随充能收拢，未满充在准星标示的范围内随机散射，满充合并为一个点并提示已充能完毕。法杖前方显示电系魔法阵；鼠标点击槽位起手后再次点击也可释放。光束贯穿敌人，遇墙停止，附带击退和两层感电。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+                TEXT("拖入快捷栏后按一次，头顶雷云随玩家移动；立即落雷，此后每 0.9 秒选择最近的可见敌人，再向邻近目标传导。墙壁遮挡目标与连锁。持续时间 10～13 秒，半径与目标数随等级提高，9 级和 17 级各增加一个传导目标。"):
+                TEXT("长按快捷栏绑定键充能，0.5 秒后松开可发射，2.5 秒充至 100% 后保持，松键释放。蓄力期间保持原地，可自由转动视角瞄准；十字准星随充能收拢，未满充在准星标示的范围内随机散射，满充合并为一个点并提示已充能完毕。法杖前方显示电系魔法阵；鼠标点击槽位起手后再次点击也可释放。光束贯穿敌人，遇墙停止，附带击退和两层感电。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
             const auto& T=Definition(SelectedSkill).ElectricMagic;
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("令 K＝等级−1：基础伤害＝向下取整〔%.0f+%.0f×K+魔攻×(%.2f+%.2f×K)〕，再应用当前施法媒介与法术增伤。智力通过魔攻生效。雷枪另计蓄力倍率；显示值未扣目标魔防，未计感电、暴击和要害。"),T.DamageBase,T.DamagePerLevel,T.MagicBase,T.MagicPerLevel),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("令 K＝等级-1：基础伤害＝向下取整〔%.0f + %.0f×K + 魔攻×(%.2f + %.2f×K)〕，再应用当前施法媒介与法术增伤。智力通过魔攻生效。雷系另计蓄力倍率与感电增伤；显示值未扣目标魔防，未计感电、暴击和要害。"),T.DamageBase,T.DamagePerLevel,T.MagicBase,T.MagicPerLevel),12,ColdSteelUI::TextTertiary,PageWidth-44)];
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(Storm?
-                TEXT("起手一次扣蓝并开始30秒冷却，雷云不会持续扣蓝。每跳保留上一跳70%伤害。命中短暂眩晕、叠加感电，满层触发范围过载。未释放动作取消时退蓝并清除本次冷却；已生成雷云持续生效。"):
-                TEXT("伤害乘以蓄力比例、1.3倍满蓄力倍率及〔1＋命中前感电层数×10%〕。不足0.5秒松开、控制打断或取消，退还本次蓝耗并清除冷却；有效发射保留消耗。末端爆闪仅为视觉效果。雷暴领域和贯穿雷枪均需当前装备法杖。"),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+                TEXT("起手一次扣蓝并开始冷却，雷云不会持续扣蓝。每跳保留上一跳 70% 伤害。命中短暂眩晕、叠加感电，满层触发范围过载。冷却受 85% 最大占空比护栏约束。未释放动作取消时退蓝并清除本次冷却；已生成雷云持续生效。"):
+                TEXT("伤害乘以蓄力比例、1.3 倍满蓄力倍率及〔1 + 命中前感电层数×16%〕。不足 0.5 秒松开、控制打断或取消，退还本次蓝耗并清除冷却；有效发射保留消耗。末端爆闪仅为视觉效果。雷暴领域和贯穿雷枪均需当前装备法杖。"),12,ColdSteelUI::TextTertiary,PageWidth-44)];
         }
         else if(SelectedSkill==TEXT("lightningStrike"))
         {
             const TCHAR* Rows[]={TEXT("主目标基础伤害"),TEXT("最多命中目标"),TEXT("每跳伤害衰减"),TEXT("命中眩晕"),TEXT("消耗魔法"),TEXT("起手冷却"),TEXT("最大施法距离"),TEXT("准星射线附近范围"),TEXT("逐跳传导距离"),TEXT("魔攻系数"),TEXT("智力系数"),TEXT("命中感电层数／时长"),TEXT("每层电伤增加"),TEXT("过载层数／眩晕"),TEXT("过载基础伤害"),TEXT("过载范围")};
             for(int32 I=0;I<UE_ARRAY_COUNT(Rows);++I)Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(Rows[I],I)];
             Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("拖入快捷栏，按一次锁定准星附近可见敌人。每跳寻找上一目标附近最近且未命中的可见敌人，墙壁阻挡连锁。锁定命中随机判定暴击，不视为直击要害。伤害显示未扣目标魔防、未计感电、暴击与额外套装增伤。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("拖入快捷栏，按一次锁定准星附近可见敌人。每跳寻找上一目标附近最近且未命中的可见敌人，墙壁阻挡连锁。锁定命中随机判定暴击，不视为直击要害。伤害显示未扣目标魔防，未计感电、暴击与额外套装增伤。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
             const auto& T=Model->LightningDefinition().Lightning;
-            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("主目标伤害 = 向下取整〔%.0f + %.0f×等级 + 魔攻×（%.2f + %.2f×等级）+ 智力×（%.2f + %.2f×等级）〕，再计算当前法杖／魔杖加成。基础目标数 = %d + 向下取整〔（等级−1）÷%d〕，在6、11、16级各增加一个目标。"),T.DamageBase,T.DamagePerLevel,T.MagicBase,T.MagicPerLevel,T.IntelligenceBase,T.IntelligencePerLevel,T.CountBase,T.CountLevelStep),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(TEXT("主目标伤害＝向下取整〔%.0f + %.0f×等级 + 魔攻×（%.2f + %.2f×等级）+ 智力×（%.2f + %.2f×等级）〕，再计算当前法杖加成。基础目标数＝%d + 向下取整〔（等级-1）÷%d〕，在 6、11、16 级各增加一个目标。"),T.DamageBase,T.DamagePerLevel,T.MagicBase,T.MagicPerLevel,T.IntelligenceBase,T.IntelligencePerLevel,T.CountBase,T.CountLevelStep),12,ColdSteelUI::TextTertiary,PageWidth-44)];
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(TEXT("有效起手一次扣蓝并开始冷却；排队、缺蓝、无目标、超距或遮挡不扣资源。释放接触帧重新判断原目标，失效则落空并保留已消耗资源。感电层数和持续时间累加，到期清空；叠满触发过载并清层，对附近敌人电击，不再叠感电。换装不改变已开始施法的快照；死亡、退出、打开菜单取消未释放动作，不恢复在途电弧。"),12,ColdSteelUI::TextTertiary,PageWidth-44)];
         }
         else if(SelectedSkill==TEXT("criticalStrike"))

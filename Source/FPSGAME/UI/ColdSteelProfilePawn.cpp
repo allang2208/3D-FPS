@@ -147,6 +147,7 @@ void UColdSteelStatusModel::ReduceMagicCooldowns(float Seconds,bool bNotifyReduc
     if(!Current.bThunderJudgmentReserved)Reduce(Current.ThunderJudgmentCooldown,TEXT("thunderJudgment"));
     Reduce(Current.LightningCooldown,TEXT("lightningStrike"));
     Reduce(Current.HolyLightCooldown,TEXT("holyLight"));
+    Reduce(Current.SanctuaryDomainCooldown,TEXT("sanctuaryDomain"));
     Reduce(Current.IceArmorCooldown,TEXT("iceArmor"));
     Reduce(Current.IlluminationArrowCooldown,TEXT("illuminationArrow"));
     Reduce(Current.MagicArrowRainCooldown,TEXT("magicArrowRain"));
@@ -183,6 +184,7 @@ void UColdSteelStatusModel::ReduceAllAbilityCooldowns(float Seconds)
     Current.ShadowStepCooldown=FMath::Max(0.f,Current.ShadowStepCooldown-Seconds);
     Current.ShieldSlamCooldown=FMath::Max(0.f,Current.ShieldSlamCooldown-Seconds);
     Current.ShieldChargeCooldown=FMath::Max(0.f,Current.ShieldChargeCooldown-Seconds);
+    Current.ShieldThrowCooldown=FMath::Max(0.f,Current.ShieldThrowCooldown-Seconds);
     SyncMartialCooldowns();
     if(CurrentPawn.IsValid())
         if(auto* Blades=CurrentPawn->FindComponentByClass<URuneOrbBladesComponent>())Blades->ReduceCooldown(Seconds);
@@ -275,6 +277,7 @@ void UColdSteelStatusModel::TickRuntime(float Delta,AFPSGAMECharacter* Pawn)
     else if(!Current.bIceWallReserved)Current.IceWallCooldown=FMath::Max(0.f,Current.IceWallCooldown-Delta);
     Current.LightningCooldown=HasNoAbilityCooldown()?0.f:FMath::Max(0.f,Current.LightningCooldown-Delta);
     Current.HolyLightCooldown=HasNoAbilityCooldown()?0.f:FMath::Max(0.f,Current.HolyLightCooldown-Delta);
+    Current.SanctuaryDomainCooldown=HasNoAbilityCooldown()?0.f:FMath::Max(0.f,Current.SanctuaryDomainCooldown-Delta);
     Current.IceArmorCooldown=HasNoAbilityCooldown()?0.f:FMath::Max(0.f,Current.IceArmorCooldown-Delta);
     Current.LightningHasteCooldown=HasNoAbilityCooldown()?0.f:FMath::Max(0.f,Current.LightningHasteCooldown-Delta);
     Current.MeteorCooldown=HasNoAbilityCooldown()?0.f:FMath::Max(0.f,Current.MeteorCooldown-Delta);
@@ -290,6 +293,7 @@ void UColdSteelStatusModel::TickRuntime(float Delta,AFPSGAMECharacter* Pawn)
     Current.ShadowStepCooldown=HasNoAbilityCooldown()?0.f:FMath::Max(0.f,Current.ShadowStepCooldown-Delta);
     Current.ShieldSlamCooldown=HasNoAbilityCooldown()?0.f:FMath::Max(0.f,Current.ShieldSlamCooldown-Delta);
     Current.ShieldChargeCooldown=HasNoAbilityCooldown()?0.f:FMath::Max(0.f,Current.ShieldChargeCooldown-Delta);
+    Current.ShieldThrowCooldown=HasNoAbilityCooldown()?0.f:FMath::Max(0.f,Current.ShieldThrowCooldown-Delta);
     // Dynamic cooldown reduction stops on unequip and never shortens an attack recovery.
     if(const auto* Rune=UJingangRuneComponent::From(this))
         ReduceAllAbilityCooldowns(Delta*(1.f/Rune->CooldownMultiplier()-1.f));

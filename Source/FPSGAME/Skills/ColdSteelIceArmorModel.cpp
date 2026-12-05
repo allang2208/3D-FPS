@@ -18,15 +18,26 @@ FIceArmorCast UColdSteelStatusModel::IceArmorStats(int32 AtLevel,bool bApplySpec
     C.MagicDefense=FMath::FloorToFloat(T.MagicBase+K*T.MagicPerLevel+M*T.MagicMagic);
     C.Duration=T.DurationBase+FMath::FloorToFloat(T.DurationGrowth*G);C.Radius=T.RadiusBase+G*T.RadiusGrowth;
     C.PulseSeconds=T.PulseSeconds;C.ChillSeconds=T.ChillSeconds+G*T.ChillGrowth;C.SlowPerStack=T.SlowPerStack;
+    const float BaseLevelMana=T.ManaBase+K*T.ManaPerLevel;
     C.Cooldown=T.Cooldown-FMath::FloorToFloat(T.CooldownReduction*G);C.ManaCost=SpellManaCost(TEXT("iceArmor"),L);
     const auto Rune=ColdSteelMelee::EquippedModifiers(this);float Reduction=0;
+    const int32 Chain=ColdSteelSpellCrafting::ChainSpellStacks(RuntimePawn());
     C.MagicAttack=M;
     C.CriticalChance=Derived(TEXT("crit"));
     C.CriticalDamageBonus=CriticalStrikeEffect().CriticalDamageBonus;
     C.MagicDamageBonus=(1.f+SetEffect(TEXT("magicDamage")))*Rune.MagicDamage-1.f;
+    double DamageFactor=MagicImplementMultiplier();
     if(const auto* Item=Equipped();Item&&ColdSteelInventory::Text(*Item,TEXT("weaponType"))==TEXT("staff"))
         if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
-        {Reduction=E->CraftEffect(*Item,TEXT("magicCooldownPercent"));C.CastSpeed=FMath::Max(.1f,1.f+float(E->CraftEffect(*Item,TEXT("castSpeedPercent"))));}
+        {
+            auto Craft=[&](const TCHAR* Key){return E->CraftEffect(*Item,Key);};
+            ColdSteelSpellCrafting::ApplyCriticalStats(C,*E,*Item);
+            Reduction=float(Craft(TEXT("magicCooldownPercent")));
+            C.CastSpeed=FMath::Max(.1f,1.f+float(Craft(TEXT("castSpeedPercent"))));
+            DamageFactor*=(1.+Craft(TEXT("magicDamagePercent"))+Craft(TEXT("iceDamagePercent")))*(1.+Chain*Craft(TEXT("chainSpellDamagePercent")));
+            ColdSteelSpellCrafting::ApplyChainAndCastHaste(C,*E,*Item);
+        }
+    C.StaffDamageFactor=float(DamageFactor);
 
     if(bApplySpecs)
     {
@@ -82,14 +93,15 @@ FIceArmorCast UColdSteelStatusModel::IceArmorStats(int32 AtLevel,bool bApplySpec
                 :NodeParam(TEXT("frostbindChill"),TEXT("deepToughnessRank1"),60.f);
         }
 
-        // 3. Flow line: 凝霜绵延 (+duration, -cooldown, -mana) & 冰心回涌 (MP/HP regen + CD refund)
+        // 3. Flow line: 凝霜绵延 (+duration, -cooldown%, -mana%) & 冰心回涌 (MP/HP regen + CD refund)
         const int32 EndureRank=SpecRank(TEXT("iceArmor"),TEXT("enduringFrost"));
         if(EndureRank>0)
         {
             C.Duration+=SpecStat(TEXT("iceArmor"),TEXT("durationSeconds"));
-            C.Cooldown=FMath::Max(4.f,C.Cooldown-float(EndureRank)*NodeParam(TEXT("enduringFrost"),TEXT("cooldownReductionPerRank"),2.5f));
+            const float CdPct=FMath::Clamp(float(EndureRank)*NodeParam(TEXT("enduringFrost"),TEXT("cooldownReductionPercentPerRank"),5.f)/100.f,0.f,.35f);
+            C.Cooldown=FMath::Max(4.f,C.Cooldown*(1.f-CdPct));
             const float ManaCut=FMath::Clamp(float(EndureRank)*NodeParam(TEXT("enduringFrost"),TEXT("manaReductionPercentPerRank"),8.f)/100.f,0.f,.75f);
-            C.ManaCost=FMath::Max(1.f,FMath::FloorToFloat(C.ManaCost*(1.f-ManaCut)));
+            ColdSteelSpellCrafting::ApplySpecManaDiscount(C.ManaCost,BaseLevelMana,ManaCut);
         }
         const int32 RecRank=SpecRank(TEXT("iceArmor"),TEXT("frostRecovery"));
         if(RecRank>0)
@@ -122,6 +134,8 @@ FIceArmorCast UColdSteelStatusModel::IceArmorStats(int32 AtLevel,bool bApplySpec
 
     C.Cooldown*=ColdSteelSpellCrafting::AuraCooldownMultiplier(Reduction,float(SetEffect(TEXT("cooldown"))),
         Rune.SkillCooldown,Rune.MagicCooldown);
+    // Guardrail: cap uptime <= 0.85 so Ice Armor cannot be recasted permanently while active.
+    C.Cooldown=FMath::Max(C.Cooldown,C.Duration/.85f);
     ApplySpellCastSpeed(C.CastSpeed);
     C.CastExperience=T.CastExperience;C.MeleeExperience=T.MeleeExperience;C.RangedExperience=T.RangedExperience;C.ExperienceCap=T.ExperienceCap;C.TrainingSourceInterval=T.TrainingSourceInterval;
     return C;
@@ -139,7 +153,8 @@ void UColdSteelStatusModel::ApplyIceArmorReflux(float CooldownSeconds)
     SyncRuntime();auto P=Snapshot();
     const float Before=P.IceArmorCooldown;
     if(Before<=0.f)return;
-    P.IceArmorCooldown=FMath::Max(0.f,Before-CooldownSeconds);
+    const float FloorCd=FMath::Min(Before,4.f);
+    P.IceArmorCooldown=FMath::Max(FloorCd,Before-CooldownSeconds);
     if(P.IceArmorCooldown<Before)
     {
         ++CooldownReductionRevisions.FindOrAdd(TEXT("iceArmor"));

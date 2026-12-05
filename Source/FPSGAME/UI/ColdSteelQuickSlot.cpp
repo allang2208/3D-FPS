@@ -35,6 +35,7 @@
 #include "../Skills/FPSLightningComponent.h"
 #include "../Skills/FPSElectricMagicComponent.h"
 #include "../Skills/FPSHolyLightComponent.h"
+#include "../Skills/FPSSanctuaryDomainComponent.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Image.h"
 #include "Components/Overlay.h"
@@ -204,6 +205,11 @@ void UColdSteelQuickSlot::NativeTick(const FGeometry& Geometry,float DeltaTime)
         else if(Displayed.Skill==TEXT("holyLight"))
         {
             if(const auto* Ability=Player->FindComponentByClass<UFPSHolyLightComponent>())
+            {Notice=Ability->IsHandOccupiedNotice();NoticeAlpha=Ability->HandNoticeAlpha();NoticeRise=Ability->HandNoticeRise();}
+        }
+        else if(Displayed.Skill==TEXT("sanctuaryDomain"))
+        {
+            if(const auto* Ability=Player->FindComponentByClass<UFPSSanctuaryDomainComponent>())
             {Notice=Ability->IsHandOccupiedNotice();NoticeAlpha=Ability->HandNoticeAlpha();NoticeRise=Ability->HandNoticeRise();}
         }
     }
@@ -423,6 +429,14 @@ void UColdSteelQuickSlot::Refresh()
         if(Fraction>0&&!(Ability&&Ability->IsHandOccupiedNotice()))Remaining=Model->HolyLightCooldown();
         Dim=!Model->CanSpendMana(Model->SpellManaCost(Binding.Skill));
     }
+    else if(Binding.Skill==TEXT("sanctuaryDomain"))
+    {
+        const auto* Ability=GetOwningPlayerPawn()?GetOwningPlayerPawn()->FindComponentByClass<UFPSSanctuaryDomainComponent>():nullptr;
+        Remaining=Model->SanctuaryDomainCooldown();Fraction=Remaining/FMath::Max(.1f,Model->SanctuaryDomainCooldownDuration());
+        const bool bActive=Ability&&Ability->IsActive();
+        bGoldPrepared=bActive;
+        Dim=!bActive&&(!Model->IsSanctuaryDomainReady(&Message)||Remaining>0.f);
+    }
     else if(Binding.Skill==TEXT("leapStrike"))
     {
         Remaining=Model->LeapStrikeCooldown();
@@ -482,6 +496,15 @@ void UColdSteelQuickSlot::Refresh()
         Fraction=Duration>0.f?Remaining/Duration:0.f;
         const auto* Shield=FindComp.template operator()<UOffhandShieldComponent>();
         Message=Shield?Shield->ShieldChargeStatusText():TEXT("需装备盾牌");
+        Dim=!Message.IsEmpty();
+    }
+    else if(Binding.Skill==TEXT("shieldThrow"))
+    {
+        Remaining=Model->ShieldThrowCooldown();
+        const float Duration=Model->ShieldThrowCooldownDuration();
+        Fraction=Duration>0.f?Remaining/Duration:0.f;
+        const auto* Shield=FindComp.template operator()<UOffhandShieldComponent>();
+        Message=Shield?Shield->ShieldThrowStatusText():TEXT("需装备盾牌");
         Dim=!Message.IsEmpty();
     }
     else if(Binding.Skill==TEXT("swordUppercut"))

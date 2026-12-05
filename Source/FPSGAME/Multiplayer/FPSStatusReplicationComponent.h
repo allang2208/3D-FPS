@@ -72,6 +72,9 @@ struct FFPSStatusNetState
     UPROPERTY() double ShieldSlamParryCounterEndsAt=0.;
     UPROPERTY() double ShieldSlamSwiftEndsAt=0.;
     UPROPERTY() double ShieldSlamBastionEndsAt=0.;
+    UPROPERTY() double ShieldThrowFlightWardEndsAt=0.;
+    UPROPERTY() double ShieldThrowSynergyEndsAt=0.;
+    UPROPERTY() double ShieldThrowDuelistTempoEndsAt=0.;
     UPROPERTY() double ThunderJudgmentResonanceEndsAt=0.;
     UPROPERTY() double JudgmentFreeHeavyEndsAt=0.;
     UPROPERTY() double HolyAegisEndsAt=0.;
@@ -103,6 +106,9 @@ struct FFPSStatusNetState
     UPROPERTY() float ShieldSlamSwiftSpeedBonus=0.f;
     UPROPERTY() float ShieldSlamBastionGuardStamReduction=0.f;
     UPROPERTY() float ShieldSlamBastionParryBonus=0.f;
+    UPROPERTY() float ShieldThrowFlightWardReduction=0.f;
+    UPROPERTY() float ShieldThrowSynergySpeedBonus=0.f;
+    UPROPERTY() float ShieldThrowSynergyDamageBonus=0.f;
     UPROPERTY() float ThunderJudgmentResonanceChargeSpeed=.5f;
     UPROPERTY() float ThunderJudgmentResonanceCallRadius=450.f;
     UPROPERTY() float HolyAegisAmount=0.f;

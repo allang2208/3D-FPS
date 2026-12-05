@@ -61,6 +61,7 @@ FFPSBodyGunAimFrame FPSBodyGunAim::FromWeapon(const USkinnedMeshComponent& Weapo
 void FFPSBodyGunAimNode::Reset()
 {
     SupportWeight=0.f;
+    PistolShieldBraceWeight=0.f;
     for(int32 Side=0;Side<2;++Side){Weight[Side]=0.f;LastCorrection[Side]=FQuat::Identity;}
 }
 void FFPSBodyGunAimNode::Initialize_AnyThread(const FAnimationInitializeContext& Context)
@@ -71,11 +72,13 @@ void FFPSBodyGunAimNode::CacheBones_AnyThread(const FAnimationCacheBonesContext&
     const auto& Bones=Context.AnimInstanceProxy->GetRequiredBones();
     for(auto& Hand:Hands)Hand.Initialize(Bones);
     Spine.Initialize(Bones);
+    ChestBone.Initialize(Bones);
 }
 void FFPSBodyGunAimNode::Update_AnyThread(const FAnimationUpdateContext& Context)
 {
     Delta=Context.GetDeltaTime();
     SupportWeight=FMath::FInterpConstantTo(SupportWeight,bFitSupport?1.f:0.f,Delta,10.f);
+    PistolShieldBraceWeight=FMath::FInterpConstantTo(PistolShieldBraceWeight,bPistolShieldBrace?PistolShieldBraceTarget:0.f,Delta,12.f);
     for(int32 Side=0;Side<2;++Side)
         Weight[Side]=Guns[Side].bValid?FMath::FInterpConstantTo(Weight[Side],Enabled[Side]?1.f:0.f,Delta,10.f):0.f;
     Source.Update(Context);
@@ -83,7 +86,7 @@ void FFPSBodyGunAimNode::Update_AnyThread(const FAnimationUpdateContext& Context
 void FFPSBodyGunAimNode::Evaluate_AnyThread(FPoseContext& Output)
 {
     Source.Evaluate(Output);
-    if(Weight[0]<=ZERO_ANIMWEIGHT_THRESH&&Weight[1]<=ZERO_ANIMWEIGHT_THRESH&&SupportWeight<=ZERO_ANIMWEIGHT_THRESH)return;
+    if(Weight[0]<=ZERO_ANIMWEIGHT_THRESH&&Weight[1]<=ZERO_ANIMWEIGHT_THRESH&&SupportWeight<=ZERO_ANIMWEIGHT_THRESH&&PistolShieldBraceWeight<=ZERO_ANIMWEIGHT_THRESH)return;
     FCSPose<FCompactPose> Pose; Pose.InitPose(Output.Pose);
     const auto& Bones=Output.Pose.GetBoneContainer();
     bool Changed=false;
@@ -194,6 +197,111 @@ void FFPSBodyGunAimNode::Evaluate_AnyThread(FPoseContext& Output)
             Apply(LastCorrection[Side]);
         }
         Changed=true;
+    }
+    // Post-GunAim 3P Pistol+Shield Braced ADS: seat the 52.5 cm buckler's upper-right iron rim directly beneath
+    // the live aimed right pistol barrel (while preserving straight-wrist forearm alignment inside the rear strap
+    // and keeping generous clearance from right hand, right forearm, and torso across Jason/Kaitlin & all pitches).
+    if(PistolShieldBraceWeight>ZERO_ANIMWEIGHT_THRESH&&Guns[0].bValid&&Hands[0].IsValidToEvaluate(Bones)&&Hands[1].IsValidToEvaluate(Bones))
+    {
+        const auto WristR=Hands[0].GetCompactPoseIndex(Bones);
+        const auto ElbowR=Bones.GetParentBoneIndex(WristR);
+        const auto WristL=Hands[1].GetCompactPoseIndex(Bones);
+        const auto ElbowL=Bones.GetParentBoneIndex(WristL);
+        const auto ShoulderL=ElbowL!=INDEX_NONE?Bones.GetParentBoneIndex(ElbowL):FCompactPoseBoneIndex(INDEX_NONE);
+        if(ShoulderL!=INDEX_NONE)
+        {
+            const FTransform PalmR=Pose.GetComponentSpaceTransform(WristR);
+            const FVector RightHandPos=PalmR.GetLocation();
+            const FVector RightElbowPos=ElbowR!=INDEX_NONE?Pose.GetComponentSpaceTransform(ElbowR).GetLocation():(RightHandPos+FVector(-12.,-20.,-10.));
+            const FVector RightForeMid=0.5*(RightHandPos+RightElbowPos);
+            const FVector ChestPos=ChestBone.IsValidToEvaluate(Bones)?Pose.GetComponentSpaceTransform(ChestBone.GetCompactPoseIndex(Bones)).GetLocation():FVector(0.,0.,125.*PoseScale.Z);
+
+            const FVector MuzzlePos=PalmR.TransformPosition(Guns[0].Muzzle);
+            const FVector BarrelFwd=PalmR.TransformVectorNoScale(Guns[0].Forward).GetSafeNormal();
+            if(!BarrelFwd.IsNearlyZero())
+            {
+                const FVector BarrelUp=FVector::VectorPlaneProject(FVector::UpVector,BarrelFwd).GetSafeNormal(UE_SMALL_NUMBER,FVector::UpVector);
+                const double BarrelLen=FVector::DotProduct(MuzzlePos-RightHandPos,BarrelFwd);
+                const double BackOff=FMath::Clamp(BarrelLen*0.38,4.5*PoseScale.Y,9.0*PoseScale.Y);
+                const FVector GoalRim=MuzzlePos-BarrelFwd*BackOff-BarrelUp*(5.2*PoseScale.Z);
+
+                const FTransform OrigUpper=Pose.GetComponentSpaceTransform(ShoulderL);
+                const FTransform OrigLower=Pose.GetComponentSpaceTransform(ElbowL);
+                const FTransform OrigHand=Pose.GetComponentSpaceTransform(WristL);
+                const FVector SPos=OrigUpper.GetLocation();
+                const FVector EPos=OrigLower.GetLocation();
+                const FVector WPos=OrigHand.GetLocation();
+                const double L1=FVector::Distance(SPos,EPos),L2=FVector::Distance(EPos,WPos);
+                if(L1>5.0&&L2>5.0)
+                {
+                    const FVector OrigUD=(EPos-SPos)/L1,OrigLD=(WPos-EPos)/L2;
+                    const FVector OrigAxis=(WPos-SPos).GetSafeNormal();
+                    const FVector OrigPole=FVector::VectorPlaneProject(EPos-SPos,OrigAxis).GetSafeNormal();
+                    const FTransform HandInLower=OrigHand.GetRelativeTransform(OrigLower);
+
+                    constexpr float BucklerR=26.25f;
+                    constexpr float RimX=5.20f;
+                    constexpr float RearX=2.60f;
+                    constexpr float FrontX=7.40f;
+
+                    FTransform CurUpper=OrigUpper,CurLower=OrigLower,CurHand=OrigHand;
+                    FVector AccumDelta=FVector::ZeroVector;
+
+                    for(int32 Iter=0;Iter<2;++Iter)
+                    {
+                        FTransform HandRigid(CurHand.GetRotation(),CurHand.GetLocation(),FVector::OneVector);
+                        const FTransform ShieldCS=ShieldMountInHandL*HandRigid;
+                        const FVector GoalInSh=ShieldCS.InverseTransformPosition(GoalRim);
+                        // Perpendicular frontal shield wall: clamp rim seat around the top apex [58..122 deg].
+                        const float RimAngle=FMath::Clamp(static_cast<float>(FMath::Atan2(GoalInSh.Z,GoalInSh.Y)),FMath::DegreesToRadians(58.f),FMath::DegreesToRadians(122.f));
+                        const FVector RimCS=ShieldCS.TransformPosition(FVector(RimX,BucklerR*FMath::Cos(RimAngle),BucklerR*FMath::Sin(RimAngle)));
+
+                        FVector Step=GoalRim-RimCS;
+                        // Analytical right-hand, forearm, and torso disc clearance guardrail.
+                        const FVector FrontN=ShieldCS.GetUnitAxis(EAxis::X);
+                        auto PushFromFlank=[&](const FVector& Probe,double Radius)
+                        {
+                            const FVector L=ShieldCS.InverseTransformPosition(Probe);
+                            if(FMath::Sqrt(L.Y*L.Y+L.Z*L.Z)<=double(BucklerR)+Radius&&L.X>double(RearX)-Radius&&L.X<double(FrontX)+Radius)
+                                Step+=FrontN*(L.X-(double(RearX)-Radius));
+                        };
+                        PushFromFlank(RightHandPos,5.0*PoseScale.X);
+                        PushFromFlank(RightForeMid,5.2*PoseScale.X);
+                        PushFromFlank(ChestPos,13.5*PoseScale.Y);
+
+                        AccumDelta=(AccumDelta+Step).GetClampedToMaxSize(14.0*PoseScale.Y);
+
+                        FVector ReqW=WPos+AccumDelta;
+                        const FVector Span=ReqW-SPos;
+                        const double MaxReach=(L1+L2)*0.90;
+                        if(Span.Size()>MaxReach)ReqW=SPos+Span.GetSafeNormal()*MaxReach;
+
+                        const FVector NewAxis=(ReqW-SPos).GetSafeNormal();
+                        const FVector Pole=SPos+FQuat::FindBetweenNormals(OrigAxis,NewAxis).RotateVector(OrigPole)*L1;
+                        FVector SolvedE,SolvedW;
+                        AnimationCore::SolveTwoBoneIK(SPos,EPos,WPos,Pole,ReqW,SolvedE,SolvedW,L1,L2,false,1.0,1.0);
+
+                        const FVector NewUD=(SolvedE-SPos).GetSafeNormal(),NewLD=(SolvedW-SolvedE).GetSafeNormal();
+                        const FQuat USwing=FQuat::FindBetweenNormals(OrigUD,NewUD);
+                        const FQuat URot=(USwing*OrigUpper.GetRotation()).GetNormalized();
+                        const FQuat LHinge=FQuat::FindBetweenNormals(USwing.RotateVector(OrigLD),NewLD);
+                        const FQuat LRot=(LHinge*USwing*OrigLower.GetRotation()).GetNormalized();
+
+                        CurUpper=FTransform(URot,SPos,OrigUpper.GetScale3D());
+                        CurLower=FTransform(LRot,SolvedE,OrigLower.GetScale3D());
+                        CurHand=HandInLower*CurLower;
+                        CurHand.SetLocation(SolvedW);
+                    }
+
+                    TArray<FBoneTransform,TInlineAllocator<3>> BraceChanges;
+                    BraceChanges.Emplace(ShoulderL,CurUpper);
+                    BraceChanges.Emplace(ElbowL,CurLower);
+                    BraceChanges.Emplace(WristL,CurHand);
+                    Pose.LocalBlendCSBoneTransforms(BraceChanges,PistolShieldBraceWeight);
+                    Changed=true;
+                }
+            }
+        }
     }
     if(Changed)FCSPose<FCompactPose>::ConvertComponentPosesToLocalPosesSafe(Pose,Output.Pose);
 }

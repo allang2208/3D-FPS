@@ -17,7 +17,8 @@
 #include "../Weapons/Staff/StaffChargeFlow.h"
 #include "../Weapons/Staff/StaffWeaponComponent.h"
 #include "Camera/CameraComponent.h"
-#include "Components/DecalComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -90,7 +91,7 @@ FString UFPSFireTornadoComponent::StatusText() const
     {
         if (!bGathered) return TEXT("凝聚");
         if (bReleaseRequested) return TEXT("释放");
-        if (bAimPreview) return bPreviewValid ? TEXT("瞄准路径") : PreviewFailure;
+        if (bAimPreview) return bPreviewValid ? (bPreviewBlocked ? TEXT("遇障驻留") : TEXT("瞄准路径")) : PreviewFailure;
         return TEXT("释放");
     }
     if (bQueued) return TEXT("等待施法");
@@ -277,8 +278,8 @@ void UFPSFireTornadoComponent::CompleteRelease()
 
 void UFPSFireTornadoComponent::CancelPending()
 {
-    bQueued = bAimPreview = bPreviewValid = bReleaseRequested = bGathered = false;
-    if (AimDecal) AimDecal->SetHiddenInGame(true);
+    bQueued = bAimPreview = bPreviewValid = bPreviewBlocked = bReleaseRequested = bGathered = false;
+    if (AimPlane) AimPlane->SetHiddenInGame(true);
     if (GatherFX) { GatherFX->DestroyComponent(); GatherFX = nullptr; }
     if (auto* H = Hands()) H->CancelSpellGesture(this);
     if (bNetAwaitingRelease) return;
@@ -375,7 +376,8 @@ void UFPSFireTornadoComponent::SetAimPreview(bool bActive)
     if (!bActive)
     {
         bPreviewValid = false;
-        if (AimDecal) AimDecal->SetHiddenInGame(true);
+        bPreviewBlocked = false;
+        if (AimPlane) AimPlane->SetHiddenInGame(true);
         return;
     }
     MessageUntil = 0.0;
@@ -391,44 +393,54 @@ void UFPSFireTornadoComponent::RefreshPreview()
     bPreviewValid = FireTornadoPath::ResolveLaunchFrame(P, CastSnapshot.Radius, LockedOrigin, LockedForward, PreviewFailure);
     if (!bPreviewValid)
     {
-        if (AimDecal) AimDecal->SetHiddenInGame(true);
+        bPreviewBlocked = false;
+        if (AimPlane) AimPlane->SetHiddenInGame(true);
         return;
     }
 
-    // Re-sample exact wall/cliff-clipped corridor reach at ~10 Hz (and immediately on first frame).
+    // Re-sample exact obstacle-clipped player-plane corridor reach at ~10 Hz (and immediately on first frame).
     if (PreviewAge <= 0.f || PreviewAge >= 0.10f)
     {
-        PreviewLength = FireTornadoPath::MeasureCorridorLength(GetWorld(), P, LockedOrigin, LockedForward, CastSnapshot.Distance, CastSnapshot.Radius);
+        PreviewLength = FireTornadoPath::MeasureCorridorLength(GetWorld(), P, LockedOrigin, LockedForward,
+            CastSnapshot.Distance, CastSnapshot.Radius, &bPreviewBlocked);
         PreviewAge = UE_SMALL_NUMBER;
     }
 
-    const float DisplayLength = FMath::Max(60.f, PreviewLength);
+    const float DisplayLength = FMath::Max(0.f, PreviewLength);
     const FVector Right = FVector::CrossProduct(FVector::UpVector, LockedForward).GetSafeNormal();
 
-    if (!AimDecal && Assets.IsValidIndex(4))
+    if (!AimPlane && Assets.IsValidIndex(4) && GetNetMode() != NM_DedicatedServer && !IsRunningDedicatedServer())
     {
-        if (auto* Mat = Cast<UMaterialInterface>(Assets[4]))
+        auto* Mat = Cast<UMaterialInterface>(Assets[4]);
+        auto* PlaneMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+        if (Mat && PlaneMesh)
         {
-            AimDecal = NewObject<UDecalComponent>(GetOwner(), TEXT("FireTornadoAimCorridor"));
-            GetOwner()->AddInstanceComponent(AimDecal);
-            AimDecal->SetDecalMaterial(Mat);
-            AimDecal->SetSortOrder(30);
-            AimDecal->RegisterComponent();
-            AimMID = AimDecal->CreateDynamicMaterialInstance();
+            AimPlane = NewObject<UStaticMeshComponent>(GetOwner(), TEXT("FireTornadoAimCorridor"));
+            GetOwner()->AddInstanceComponent(AimPlane);
+            AimPlane->SetStaticMesh(PlaneMesh);
+            AimPlane->SetMaterial(0, Mat);
+            AimPlane->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            AimPlane->SetGenerateOverlapEvents(false);
+            AimPlane->SetCastShadow(false);
+            AimPlane->SetCanEverAffectNavigation(false);
+            AimPlane->SetReceivesDecals(false);
+            AimPlane->bVisibleInRayTracing = false;
+            AimPlane->SetOnlyOwnerSee(true);
+            AimPlane->SetTranslucentSortPriority(10);
+            AimPlane->RegisterComponent();
+            AimMID = AimPlane->CreateDynamicMaterialInstance(0, Mat);
         }
     }
-    if (!AimDecal) return;
+    if (!AimPlane) return;
 
-    const FVector Mid = LockedOrigin + LockedForward * (DisplayLength * 0.5f) + FVector(0.f, 0.f, 20.f);
-    AimDecal->SetWorldLocation(Mid);
-    AimDecal->SetWorldRotation(FRotationMatrix::MakeFromXZ(-FVector::UpVector, LockedForward).Rotator());
-    const FVector NewSize(340.f, CastSnapshot.Radius + 48.f, DisplayLength * 0.5f + CastSnapshot.Radius + 64.f);
-    if (!AimDecal->DecalSize.Equals(NewSize, 1.f))
-    {
-        AimDecal->DecalSize = NewSize;
-        AimDecal->MarkRenderStateDirty();
-    }
-    AimDecal->SetHiddenInGame(false);
+    // Anchor floating player-plane corridor 8 cm above caster feet plane so it renders clearly on castle walls and over open drops.
+    const FVector Mid = LockedOrigin + LockedForward * (DisplayLength * 0.5f) + FVector(0.f, 0.f, 8.f);
+    AimPlane->SetWorldLocation(Mid);
+    AimPlane->SetWorldRotation(FRotationMatrix::MakeFromXZ(LockedForward, FVector::UpVector).Rotator());
+    const float PlaneLengthCM = DisplayLength + CastSnapshot.Radius * 2.f + 80.f;
+    const float PlaneWidthCM = CastSnapshot.Radius * 2.f + 80.f;
+    AimPlane->SetWorldScale3D(FVector(PlaneLengthCM / 100.f, PlaneWidthCM / 100.f, 1.f));
+    AimPlane->SetHiddenInGame(false);
     if (AimMID)
     {
         AimMID->SetVectorParameterValue(TEXT("StartPos"), FLinearColor(LockedOrigin));
@@ -436,6 +448,7 @@ void UFPSFireTornadoComponent::RefreshPreview()
         AimMID->SetVectorParameterValue(TEXT("RightDir"), FLinearColor(Right));
         AimMID->SetScalarParameterValue(TEXT("Length"), DisplayLength);
         AimMID->SetScalarParameterValue(TEXT("HalfWidth"), CastSnapshot.Radius);
+        AimMID->SetScalarParameterValue(TEXT("BlockedStop"), bPreviewBlocked ? 1.f : 0.f);
         AimMID->SetScalarParameterValue(TEXT("Fade"), 1.f);
     }
 }
@@ -546,7 +559,7 @@ void UFPSFireTornadoComponent::EndPlay(const EEndPlayReason::Type Reason)
         bCommitted = bNetPaid = bNetAwaitingRelease = false;
     }
     CancelPending();
-    if (AimDecal) { AimDecal->DestroyComponent(); AimDecal = nullptr; AimMID = nullptr; }
+    if (AimPlane) { AimPlane->DestroyComponent(); AimPlane = nullptr; AimMID = nullptr; }
     Assets.Reset();
     Super::EndPlay(Reason);
 }

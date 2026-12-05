@@ -9,6 +9,7 @@
 #include "../Skills/AbsoluteZeroTypes.h"
 #include "../Skills/ThunderJudgmentTypes.h"
 #include "../Skills/HolyLightTypes.h"
+#include "../Skills/SanctuaryDomainTypes.h"
 #include "../Skills/IceArmorTypes.h"
 #include "../Skills/LightningHasteTypes.h"
 #include "../Skills/LightningTypes.h"
@@ -17,6 +18,7 @@
 #include "../Skills/ShadowStepTypes.h"
 #include "../Skills/ShieldSlamTypes.h"
 #include "../Skills/ShieldChargeTypes.h"
+#include "../Skills/ShieldThrowTypes.h"
 #include "../Weapons/Kukri/KukriAttackReceipt.h"
 #include "../Skills/ElectricMagicTypes.h"
 #include "Super90NetworkTypes.h"
@@ -422,6 +424,13 @@ public:
     UFUNCTION(Server,Reliable) void ServerShieldChargeWallArrest(uint32 Sequence,APawn* Pawn,FVector_NetQuantize ImpactOrigin);
     UFUNCTION(Server,Reliable) void ServerShieldChargeFinish(uint32 Sequence,APawn* Pawn);
     UFUNCTION(Client,Reliable) void ClientShieldChargeResult(uint32 Sequence,APawn* Pawn,bool Accepted,bool bArrested,bool bResetSlamCooldown,int32 HitCount,FVector_NetQuantize CuePos,double TotalSpent,float Cooldown,float Duration,int64 Revision,double ServerAt);
+    uint32 RequestShieldThrow(const FString& ShieldId,const FVector& AimOrigin,const FVector& AimDir);
+    bool IsServerShieldThrowActive(const APawn* Pawn) const;
+    void NotifyServerShieldThrowEnded(const class AAvengerShieldProjectile* Projectile);
+    void SyncShieldThrowReturnRewards(bool bPistolToppedOff);
+    UFUNCTION(Server,Reliable) void ServerShieldThrow(uint32 Sequence,APawn* Pawn,const FString& ShieldId,FVector_NetQuantize AimOrigin,FVector_NetQuantizeNormal AimDir);
+    UFUNCTION(Client,Reliable) void ClientShieldThrowResult(uint32 Sequence,APawn* Pawn,bool Accepted,double TotalSpent,float Cooldown,float Duration,int64 Revision,double ServerAt);
+    UFUNCTION(Client,Reliable) void ClientShieldThrowEvent(uint8 EventKind,FVector_NetQuantize WorldPos,int32 HitCount,int32 KillCount);
     UFUNCTION(Server,Reliable) void ServerQuickCombat(uint32 Sequence,APawn* Pawn,float Duration,bool Finish,const FString& Equipment);
     UFUNCTION(Client,Reliable) void ClientQuickCombatRejected(uint32 Sequence);
     UFUNCTION(Server,Reliable) void ServerInventoryAction(const FColdSteelInventoryRequest& Request);
@@ -523,9 +532,27 @@ private:
     bool bShieldChargeArrested=false;
     bool bShieldChargeEarthshatterFired=false;
     bool bShieldChargeMomentumGranted=false;
+    bool bShieldChargeAirEarthshatterPending=false;
+    double ShieldChargeAirEarthshatterUntil=0.;
+    TWeakObjectPtr<APawn> ShieldChargeAirEarthshatterPawn;
+    UPROPERTY(Transient) TObjectPtr<UColdSteelStatusModel> ShieldChargeAirEarthshatterModel;
+    FShieldChargeCast ShieldChargeAirEarthshatterCast;
+    int32 ShieldChargeAirEarthshatterCounterStacks=0;
     int32 ShieldChargeHits=0,ShieldChargeKills=0;
     int32 ShieldChargeCounterStacks=0,ShieldChargeRefluxUsed=0;
     TSet<TWeakObjectPtr<AActor>> ShieldChargeTargets;
+    void TickShieldThrow();
+    void ClearServerShieldThrow(bool bDestroyProjectile);
+    uint32 ShieldThrowSequence=0,ShieldThrowReceivedSequence=0,ShieldThrowActiveSequence=0,ShieldThrowReceiptSequence=0;
+    TWeakObjectPtr<APawn> ShieldThrowPawn;
+    UPROPERTY(Transient) TObjectPtr<UColdSteelStatusModel> ShieldThrowRewardModel;
+    FString ShieldThrowItemId,ShieldThrowMeshPath;
+    FShieldThrowCast ServerShieldThrowCast;
+    FVector ShieldThrowAimOrigin=FVector::ZeroVector;
+    FVector ShieldThrowAimDir=FVector::ForwardVector;
+    double ShieldThrowReleaseAt=0.,ShieldThrowTimeoutAt=0.;
+    bool bShieldThrowSpawned=false;
+    TWeakObjectPtr<class AAvengerShieldProjectile> ServerShieldThrowProjectile;
     void TickContainerRefresh();
     uint32 QuickCombatSequence=0,QuickCombatServerSequence=0,QuickCombatRequestSequence=0;
     double QuickCombatUntil=0.;
@@ -757,6 +784,7 @@ private:
     FThunderJudgmentCast PendingThunderJudgmentStats;
     FFireTornadoCast PendingFireTornadoStats;
     FHolyLightCast PendingHolyLightStats;
+    FSanctuaryDomainCast PendingSanctuaryDomainStats;
     FIceArmorCast PendingIceArmorStats;
     FLightningHasteCast PendingLightningHasteStats;
     FLightningCast PendingLightningStats;

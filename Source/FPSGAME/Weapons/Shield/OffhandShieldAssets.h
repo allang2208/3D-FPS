@@ -11,6 +11,7 @@ namespace OffhandShieldAssets
 {
     inline constexpr const TCHAR* ArmsMesh = TEXT("/Game/Weapons/FrostCrystalSword20260915/Modules20260915/SK_FrostSword_Arms.SK_FrostSword_Arms");
     inline constexpr const TCHAR* BucklerMesh = TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/SM_WoodenBuckler.SM_WoodenBuckler");
+    inline constexpr const TCHAR* BucklerThrownMesh = TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/SM_WoodenBuckler_Thrown.SM_WoodenBuckler_Thrown");
     inline constexpr const TCHAR* BucklerMaterial = TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler");
 
     inline constexpr const TCHAR* EquipClip = TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/Animations/A_Shield_Equip.A_Shield_Equip");
@@ -22,6 +23,10 @@ namespace OffhandShieldAssets
     inline constexpr const TCHAR* BashClip = TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/Animations/A_Shield_Bash.A_Shield_Bash");
     inline constexpr const TCHAR* SlamClip = TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/Animations/A_Shield_Slam.A_Shield_Slam");
     inline constexpr const TCHAR* ChargeClip = TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/Animations/A_Shield_Charge.A_Shield_Charge");
+    inline constexpr const TCHAR* PistolBraceClip = TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/Animations/A_Shield_PistolBrace.A_Shield_PistolBrace");
+    inline constexpr const TCHAR* PistolBraceHitClip = TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/Animations/A_Shield_PistolBraceHit.A_Shield_PistolBraceHit");
+    inline constexpr const TCHAR* ThrowClip = TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/Animations/A_Shield_Throw.A_Shield_Throw");
+    inline constexpr const TCHAR* ThrowCatchClip = TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/Animations/A_Shield_ThrowCatch.A_Shield_ThrowCatch");
 
     inline const FName ClipEquip(TEXT("Equip"));
     inline const FName ClipIdle(TEXT("Idle"));
@@ -32,6 +37,10 @@ namespace OffhandShieldAssets
     inline const FName ClipBash(TEXT("Bash"));
     inline const FName ClipSlam(TEXT("Slam"));
     inline const FName ClipCharge(TEXT("Charge"));
+    inline const FName ClipPistolBrace(TEXT("PistolBrace"));
+    inline const FName ClipPistolBraceHit(TEXT("PistolBraceHit"));
+    inline const FName ClipThrow(TEXT("Throw"));
+    inline const FName ClipThrowCatch(TEXT("ThrowCatch"));
 
     inline constexpr float EquipSeconds = 0.55f;
     inline constexpr float IdleSeconds = 2.40f;

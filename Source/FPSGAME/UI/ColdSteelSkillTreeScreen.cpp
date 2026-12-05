@@ -14,6 +14,7 @@
 #include "../Skills/ColdSteelSkillTree.h"
 #include "Engine/GameInstance.h"
 #include "Engine/Texture2D.h"
+#include "Framework/Application/SlateApplication.h"
 #include "ImageUtils.h"
 #include "Misc/Paths.h"
 #include "Widgets/Input/SButton.h"
@@ -92,12 +93,42 @@ void UColdSteelSkillTreeScreen::ReleaseSlateResources(bool bReleaseChildren)
     if(bReleaseChildren && Notices) static_cast<UVisual*>(Notices.Get())->ReleaseSlateResources(true);
     if(bReleaseChildren && DetailPage) static_cast<UVisual*>(DetailPage.Get())->ReleaseSlateResources(true);
 }
+bool UColdSteelSkillTreeScreen::HandleEscapeKey()
+{ using namespace ColdSteelUI;
+    if(bWheelOpen) { ToggleWheel(false); return true; }
+    if(bSpec) { CloseSpec(); return true; }
+    Close();
+    return true;
+}
+FReply UColdSteelSkillTreeScreen::NativeOnPreviewKeyDown(const FGeometry& Geometry, const FKeyEvent& Event)
+{ using namespace ColdSteelUI;
+    const FKey Key = Event.GetKey();
+    if(Key == EKeys::Escape)
+    {
+        if(!Event.IsRepeat()) HandleEscapeKey();
+        return FReply::Handled();
+    }
+    if(Key == EKeys::T)
+    {
+        if(FSlateApplication::IsInitialized())
+        {
+            if(const TSharedPtr<SWidget> Focused = FSlateApplication::Get().GetKeyboardFocusedWidget())
+            {
+                const FString FocusedType = Focused->GetTypeAsString();
+                if(FocusedType == TEXT("SEditableText") || FocusedType == TEXT("SEditableTextBox"))
+                    return Super::NativeOnPreviewKeyDown(Geometry, Event);
+            }
+        }
+        if(!Event.IsRepeat()) Close();
+        return FReply::Handled();
+    }
+    return Super::NativeOnPreviewKeyDown(Geometry, Event);
+}
 FReply UColdSteelSkillTreeScreen::NativeOnKeyDown(const FGeometry& Geometry, const FKeyEvent& Event)
 { using namespace ColdSteelUI;
     const FKey Key = Event.GetKey();
-    if(Key == EKeys::Escape && bWheelOpen) { ToggleWheel(false); return FReply::Handled(); }
-    if(Key == EKeys::Escape && bSpec) { CloseSpec(); return FReply::Handled(); }
-    if(Key == EKeys::Escape || Key == EKeys::T || Key == EKeys::Tab) { Close(); return FReply::Handled(); }
+    if(Key == EKeys::Escape) { if(!Event.IsRepeat()) HandleEscapeKey(); return FReply::Handled(); }
+    if(Key == EKeys::T) { if(!Event.IsRepeat()) Close(); return FReply::Handled(); }
     return Super::NativeOnKeyDown(Geometry, Event);
 }
 void UColdSteelSkillTreeScreen::SetHUD(UColdSteelHUDWidget* Owner) { using namespace ColdSteelUI; HUD = Owner; }
@@ -169,7 +200,7 @@ TSharedRef<SWidget> UColdSteelSkillTreeScreen::BuildHeader()
         TAttribute<FName>::CreateLambda([this] { return Group; }), TAttribute<bool>::CreateLambda([this] { return !bSpec; }),
         [this](FName G) { Group = G; if(bSpec) CloseSpec(); Relayout(); });
     ColdSteelTreePanel::FHeader Header;
-    Header.Title = TEXT("技能"); Header.SearchHint = TEXT("搜索技能"); Header.CloseKey = TEXT("T");
+    Header.Title = TEXT("技能"); Header.SearchHint = TEXT("搜索技能"); Header.CloseKey = TEXT("Esc / T");
     Header.Breadcrumb = TAttribute<FText>::CreateLambda([this] { return FText::FromString(bSpec ? TEXT("技能树  /  ") + SkillName(SpecSkill) + TEXT("专精") : TEXT("技能树")); });
     Header.Summary = TAttribute<FText>::CreateLambda([this]
     {

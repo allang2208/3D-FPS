@@ -13,11 +13,33 @@ namespace FireTornadoPath
 {
 namespace
 {
+// Core-height obstacle probe clears waist-high battlements/parapets/curbs (~100-120 cm)
+// while stopping cleanly on full walls, pillars, trees, closed gates, and steep terrain rising into the column.
+constexpr float CoreProbeHeightCM = 135.f;
+// Low probe specifically catches IceWalls (including 100 cm Low IceWall).
+constexpr float IceWallProbeHeightCM = 72.f;
+
+bool IsLivingPawnOrMonster(const AActor* Actor)
+{
+    if (!Actor) return false;
+    // Village defense walls & gates inherit APawn with BlockAll masonry; treat them as solid structures.
+    if (Actor->ActorHasTag(TEXT("VillageDefense"))) return false;
+    if (Actor->IsA<ACharacter>() || Actor->FindComponentByClass<UMonsterCombatComponent>() != nullptr) return true;
+    if (Actor->IsA<APawn>())
+    {
+        if (const UPrimitiveComponent* RootPrim = Cast<UPrimitiveComponent>(Actor->GetRootComponent()))
+            return RootPrim->GetCollisionObjectType() == ECC_Pawn;
+        return true;
+    }
+    return false;
+}
+
 bool ShouldIgnoreHitForTornado(const FHitResult& Hit, const AActor* IgnoreA, const AActor* IgnoreB)
 {
     AActor* Actor = Hit.GetActor();
     if (!Actor || Actor == IgnoreA || Actor == IgnoreB) return true;
-    if (Actor->IsA<APawn>() || Actor->FindComponentByClass<UMonsterCombatComponent>()) return true;
+    if (Cast<AFPSIceWall>(Actor)) return false;
+    if (IsLivingPawnOrMonster(Actor)) return true;
     if (const UPrimitiveComponent* Comp = Hit.GetComponent())
     {
         if (MagicOcclusion::IsOpenBarrier(Comp)) return true;
@@ -26,58 +48,77 @@ bool ShouldIgnoreHitForTornado(const FHitResult& Hit, const AActor* IgnoreA, con
     return false;
 }
 
-bool TraceFloorAt(UWorld* World, const AActor* IgnoreA, const AActor* IgnoreB,
-    const FVector& ProbeXY, float RefZ, float UpReach, float DownReach,
-    FVector& OutPoint, FVector& OutNormal)
+bool SweepPlaneObstacle(UWorld* World, const AActor* IgnoreA, const AActor* IgnoreB,
+    const FVector& FromBase, const FVector& ToBase, float ProbeRadius,
+    float& OutSafeDist, AActor** OutBlocker)
 {
-    if (!World) return false;
-    FCollisionQueryParams Query(SCENE_QUERY_STAT(FireTornadoFloor), false);
-    if (IgnoreA) Query.AddIgnoredActor(IgnoreA);
-    if (IgnoreB) Query.AddIgnoredActor(IgnoreB);
-    const FVector Start(ProbeXY.X, ProbeXY.Y, RefZ + UpReach);
-    const FVector End(ProbeXY.X, ProbeXY.Y, RefZ - DownReach);
-    for (int32 Pass = 0; Pass < 6; ++Pass)
-    {
-        FHitResult Hit;
-        if (!World->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Query)) return false;
-        if (ShouldIgnoreHitForTornado(Hit, IgnoreA, IgnoreB) && !Cast<AFPSIceWall>(Hit.GetActor()))
-        {
-            if (Hit.GetActor()) Query.AddIgnoredActor(Hit.GetActor());
-            continue;
-        }
-        OutPoint = Hit.ImpactPoint;
-        OutNormal = Hit.ImpactNormal;
-        return true;
-    }
-    return false;
-}
-
-bool SweepWallBlocked(UWorld* World, const AActor* IgnoreA, const AActor* IgnoreB,
-    const FVector& From, const FVector& To, float ProbeRadius, AActor** OutBlocker)
-{
+    const float TotalDist = FVector::Dist2D(FromBase, ToBase);
+    OutSafeDist = TotalDist;
     if (OutBlocker) *OutBlocker = nullptr;
-    if (!World || FVector::DistSquared(From, To) <= 1.f) return false;
-    FCollisionQueryParams Query(SCENE_QUERY_STAT(FireTornadoWall), false);
-    if (IgnoreA) Query.AddIgnoredActor(IgnoreA);
-    if (IgnoreB) Query.AddIgnoredActor(IgnoreB);
+    if (!World || TotalDist <= 0.5f) return false;
+
     const FCollisionShape Shape = FCollisionShape::MakeSphere(ProbeRadius);
-    for (int32 Pass = 0; Pass < 8; ++Pass)
+    bool bBlocked = false;
+    float BestDist = TotalDist;
+    AActor* BestBlocker = nullptr;
+
+    // 1. Core-height sweep: blocks on full walls, pillars, closed gates, high IceWalls, and terrain rising above chest level.
     {
-        FHitResult Hit;
-        if (!World->SweepSingleByChannel(Hit, From, To, FQuat::Identity, ECC_Visibility, Shape, Query)) return false;
-        if (ShouldIgnoreHitForTornado(Hit, IgnoreA, IgnoreB))
+        FCollisionQueryParams Query(SCENE_QUERY_STAT(FireTornadoPlaneCore), false);
+        if (IgnoreA) Query.AddIgnoredActor(IgnoreA);
+        if (IgnoreB) Query.AddIgnoredActor(IgnoreB);
+        const FVector Start = FromBase + FVector(0.f, 0.f, CoreProbeHeightCM);
+        const FVector End = ToBase + FVector(0.f, 0.f, CoreProbeHeightCM);
+        for (int32 Pass = 0; Pass < 10; ++Pass)
         {
+            FHitResult Hit;
+            if (!World->SweepSingleByChannel(Hit, Start, End, FQuat::Identity, ECC_Visibility, Shape, Query)) break;
+            if (ShouldIgnoreHitForTornado(Hit, IgnoreA, IgnoreB))
+            {
+                if (Hit.GetActor()) Query.AddIgnoredActor(Hit.GetActor());
+                else if (Hit.GetComponent()) Query.AddIgnoredComponent(Hit.GetComponent());
+                continue;
+            }
+            bBlocked = true;
+            BestDist = Hit.bStartPenetrating ? 0.f : FMath::Min(BestDist, Hit.Distance);
+            BestBlocker = Hit.GetActor();
+            break;
+        }
+    }
+
+    // 2. Low-height sweep strictly for AFPSIceWall (ensures 100 cm Low IceWall also stops & burns against the vortex).
+    {
+        FCollisionQueryParams Query(SCENE_QUERY_STAT(FireTornadoPlaneIceWall), false);
+        if (IgnoreA) Query.AddIgnoredActor(IgnoreA);
+        if (IgnoreB) Query.AddIgnoredActor(IgnoreB);
+        const FVector Start = FromBase + FVector(0.f, 0.f, IceWallProbeHeightCM);
+        const FVector End = ToBase + FVector(0.f, 0.f, IceWallProbeHeightCM);
+        for (int32 Pass = 0; Pass < 10; ++Pass)
+        {
+            FHitResult Hit;
+            if (!World->SweepSingleByChannel(Hit, Start, End, FQuat::Identity, ECC_Visibility, Shape, Query)) break;
+            if (auto* IceWall = Cast<AFPSIceWall>(Hit.GetActor()))
+            {
+                const float WallDist = Hit.bStartPenetrating ? 0.f : Hit.Distance;
+                if (!bBlocked || WallDist < BestDist)
+                {
+                    bBlocked = true;
+                    BestDist = WallDist;
+                    BestBlocker = IceWall;
+                }
+                break;
+            }
             if (Hit.GetActor()) Query.AddIgnoredActor(Hit.GetActor());
-            continue;
+            else if (Hit.GetComponent()) Query.AddIgnoredComponent(Hit.GetComponent());
+            else break;
         }
-        // Steep surface (> ~58 deg) or IceWall stops the advancing vortex.
-        if (Cast<AFPSIceWall>(Hit.GetActor()) || Hit.ImpactNormal.Z < 0.52f)
-        {
-            if (OutBlocker) *OutBlocker = Hit.GetActor();
-            return true;
-        }
-        // Walkable ramp face encountered mid-sweep: ignore and let floor trace climb smoothly.
-        if (Hit.GetActor()) Query.AddIgnoredActor(Hit.GetActor());
+    }
+
+    if (bBlocked)
+    {
+        OutSafeDist = FMath::Max(0.f, BestDist - 6.f);
+        if (OutBlocker) *OutBlocker = BestBlocker;
+        return true;
     }
     return false;
 }
@@ -110,39 +151,21 @@ bool ResolveLaunchFrame(const APawn* Caster, float Radius, FVector& OutOrigin, F
     const float DesiredLead = 125.f;
     const float ProbeRadius = FMath::Clamp(Radius * 0.22f, 20.f, 36.f);
 
-    // Ensure there isn't a solid wall immediately in front of the caster's face.
-    FVector ChestStart = CasterBase + FVector(0, 0, 75.f);
-    FVector ChestEnd = ChestStart + Dir * DesiredLead;
-    if (SweepWallBlocked(Caster->GetWorld(), Caster, nullptr, ChestStart, ChestEnd, ProbeRadius, nullptr))
+    // Launch directly on the player's horizontal plane (no ground-hugging required).
+    // If a full-height wall or IceWall stands right in front, pull spawn flush before it; reject only when zero clearance.
+    float SafeDist = DesiredLead;
+    if (SweepPlaneObstacle(Caster->GetWorld(), Caster, nullptr, CasterBase, CasterBase + Dir * DesiredLead, ProbeRadius, SafeDist, nullptr))
     {
-        // Try a slightly closer launch point (65 cm) before rejecting.
-        const float ShortLead = 65.f;
-        if (SweepWallBlocked(Caster->GetWorld(), Caster, nullptr, ChestStart, ChestStart + Dir * ShortLead, ProbeRadius * 0.75f, nullptr))
+        if (SafeDist < 38.f)
         {
             OutFailure = TEXT("前方空间受阻");
             return false;
         }
-        FVector GroundPt, GroundN;
-        if (!TraceFloorAt(Caster->GetWorld(), Caster, nullptr, CasterBase + Dir * ShortLead, FeetZ, 90.f, 220.f, GroundPt, GroundN) || GroundN.Z < 0.45f)
-        {
-            OutFailure = TEXT("前方无立足地面");
-            return false;
-        }
-        OutOrigin = GroundPt;
+        OutOrigin = CasterBase + Dir * SafeDist;
         return true;
     }
 
-    FVector GroundPt, GroundN;
-    if (!TraceFloorAt(Caster->GetWorld(), Caster, nullptr, CasterBase + Dir * DesiredLead, FeetZ, 100.f, 240.f, GroundPt, GroundN) || GroundN.Z < 0.45f)
-    {
-        // Fall back to ground right beneath the caster if standing at a ledge edge.
-        if (!TraceFloorAt(Caster->GetWorld(), Caster, nullptr, CasterBase + Dir * 55.f, FeetZ, 90.f, 220.f, GroundPt, GroundN) || GroundN.Z < 0.45f)
-        {
-            OutFailure = TEXT("前方无立足地面");
-            return false;
-        }
-    }
-    OutOrigin = GroundPt;
+    OutOrigin = CasterBase + Dir * DesiredLead;
     return true;
 }
 
@@ -157,84 +180,72 @@ bool ValidateLaunchFrame(const APawn* Caster, float Radius, FVector& InOutOrigin
     }
     const float FeetZ = CasterFeetZ(Caster);
     const FVector CasterBase(Caster->GetActorLocation().X, Caster->GetActorLocation().Y, FeetZ);
-    // Reject spoofed/stale origins too far from the caster (> 260 cm horizontally or > 260 cm vertically).
-    if (FVector::Dist2D(CasterBase, InOutOrigin) > 260.f || FMath::Abs(CasterBase.Z - InOutOrigin.Z) > 260.f)
+    // Reject spoofed/stale origins too far from the caster's plane.
+    if (FVector::Dist2D(CasterBase, InOutOrigin) > 220.f || FMath::Abs(CasterBase.Z - InOutOrigin.Z) > 85.f)
         return ResolveLaunchFrame(Caster, Radius, InOutOrigin, InOutForward, OutFailure);
 
-    FVector GroundPt, GroundN;
-    if (!TraceFloorAt(Caster->GetWorld(), Caster, nullptr, InOutOrigin, InOutOrigin.Z, 110.f, 220.f, GroundPt, GroundN) || GroundN.Z < 0.45f)
+    InOutOrigin.Z = FMath::Clamp<double>(InOutOrigin.Z, static_cast<double>(FeetZ) - 55.0, static_cast<double>(FeetZ) + 55.0);
+    const float ProbeRadius = FMath::Clamp(Radius * 0.22f, 20.f, 36.f);
+    const FVector PlaneFrom(CasterBase.X, CasterBase.Y, InOutOrigin.Z);
+    float SafeDist = 0.f;
+    if (SweepPlaneObstacle(Caster->GetWorld(), Caster, nullptr, PlaneFrom, InOutOrigin, ProbeRadius, SafeDist, nullptr))
     {
-        OutFailure = TEXT("前方无立足地面");
-        return false;
+        if (SafeDist < 35.f)
+        {
+            OutFailure = TEXT("前方空间受阻");
+            return false;
+        }
+        const FVector Toward = (InOutOrigin - PlaneFrom).GetSafeNormal2D(SMALL_NUMBER, InOutForward);
+        InOutOrigin = PlaneFrom + Toward * SafeDist;
     }
-    InOutOrigin = GroundPt;
     return true;
 }
 
-bool StepGround(UWorld* World, const AActor* IgnoreA, const AActor* IgnoreB,
+bool StepPlane(UWorld* World, const AActor* IgnoreA, const AActor* IgnoreB,
     const FVector& CurrentPos, const FVector& HorizontalForward, float StepDist, float Radius,
-    FVector& OutNextPos, FVector& OutGroundNormal, AActor** OutBlocker)
+    FVector& OutNextPos, AActor** OutBlocker)
 {
     if (OutBlocker) *OutBlocker = nullptr;
     if (!World || StepDist <= KINDA_SMALL_NUMBER)
     {
         OutNextPos = CurrentPos;
-        OutGroundNormal = FVector::UpVector;
         return true;
     }
     FVector Fwd = HorizontalForward;
     Fwd.Z = 0.f;
-    if (!Fwd.Normalize()) return false;
-
-    const float ProbeRadius = FMath::Clamp(Radius * 0.24f, 22.f, 40.f);
-    const FVector CandidateXY = CurrentPos + Fwd * StepDist;
-
-    // 1. Waist-height solid wall / pillar / IceWall sweep (open railings pass through).
-    const FVector LowFrom = CurrentPos + FVector(0, 0, 72.f);
-    const FVector LowTo = CandidateXY + FVector(0, 0, 72.f);
-    if (SweepWallBlocked(World, IgnoreA, IgnoreB, LowFrom, LowTo, ProbeRadius, OutBlocker))
-        return false;
-
-    // 2. Ground-hugging floor probe; climb gentle slopes & stairs, stop at sheer cliffs/drops.
-    FVector GroundPt, GroundN;
-    const float MaxClimb = FMath::Max(65.f, StepDist * 1.15f);
-    const float MaxDrop = FMath::Max(85.f, StepDist * 1.35f);
-    if (!TraceFloorAt(World, IgnoreA, IgnoreB, CandidateXY, CurrentPos.Z, MaxClimb, MaxDrop, GroundPt, GroundN))
-        return false;
-    if (GroundN.Z < 0.45f)
-        return false;
-
-    // Verify no solid wall blocks the climbed height transition either.
-    if (FMath::Abs(GroundPt.Z - CurrentPos.Z) > 25.f)
+    if (!Fwd.Normalize())
     {
-        const FVector HighFrom = CurrentPos + FVector(0, 0, FMath::Max(72.f, GroundPt.Z - CurrentPos.Z + 50.f));
-        const FVector HighTo = GroundPt + FVector(0, 0, 68.f);
-        if (SweepWallBlocked(World, IgnoreA, IgnoreB, HighFrom, HighTo, ProbeRadius * 0.85f, OutBlocker))
-            return false;
+        OutNextPos = CurrentPos;
+        return false;
     }
 
-    OutNextPos = GroundPt;
-    OutGroundNormal = GroundN;
+    const float ProbeRadius = FMath::Clamp(Radius * 0.24f, 22.f, 40.f);
+    const FVector Candidate = CurrentPos + Fwd * StepDist;
+    float SafeDist = StepDist;
+    if (SweepPlaneObstacle(World, IgnoreA, IgnoreB, CurrentPos, Candidate, ProbeRadius, SafeDist, OutBlocker))
+    {
+        OutNextPos = CurrentPos + Fwd * FMath::Clamp(SafeDist, 0.f, StepDist);
+        return false;
+    }
+
+    OutNextPos = Candidate;
     return true;
 }
 
 float MeasureCorridorLength(UWorld* World, const AActor* IgnoreA,
-    const FVector& Origin, const FVector& HorizontalForward, float MaxDistance, float Radius)
+    const FVector& Origin, const FVector& HorizontalForward, float MaxDistance, float Radius,
+    bool* OutBlocked)
 {
+    if (OutBlocked) *OutBlocked = false;
     if (!World || MaxDistance <= 0.f) return 0.f;
-    constexpr float CoarseStep = 80.f;
-    FVector Pos = Origin;
-    FVector Normal = FVector::UpVector;
-    float Travelled = 0.f;
-    while (Travelled < MaxDistance - 1.f)
-    {
-        const float Step = FMath::Min(CoarseStep, MaxDistance - Travelled);
-        FVector NextPos;
-        if (!StepGround(World, IgnoreA, nullptr, Pos, HorizontalForward, Step, Radius, NextPos, Normal))
-            break;
-        Travelled += Step;
-        Pos = NextPos;
-    }
-    return Travelled;
+    FVector Fwd = HorizontalForward;
+    Fwd.Z = 0.f;
+    if (!Fwd.Normalize()) return 0.f;
+
+    const float ProbeRadius = FMath::Clamp(Radius * 0.24f, 22.f, 40.f);
+    float SafeDist = MaxDistance;
+    const bool bBlocked = SweepPlaneObstacle(World, IgnoreA, nullptr, Origin, Origin + Fwd * MaxDistance, ProbeRadius, SafeDist, nullptr);
+    if (OutBlocked) *OutBlocked = bBlocked;
+    return FMath::Clamp(SafeDist, 0.f, MaxDistance);
 }
 }

@@ -30,7 +30,10 @@ FHolyLightCast UColdSteelStatusModel::HolyLightStats(int32 AtLevel,bool bApplySp
     C.MagicMultiplier=T.MagicBase+L*T.MagicPerLevel;
     C.IntelligenceMultiplier=T.IntelligenceBase+L*T.IntelligencePerLevel;
     C.WisdomMultiplier=T.WisdomBase+L*T.WisdomPerLevel;
-    const double Base=FMath::FloorToDouble(C.AmountBase+Derived(TEXT("matk"))*C.MagicMultiplier+Attribute(TEXT("int"))*C.IntelligenceMultiplier+Attribute(TEXT("wis"))*C.WisdomMultiplier);
+    const double Matk=Derived(TEXT("matk")),Int=Attribute(TEXT("int")),Wis=Attribute(TEXT("wis"));
+    const double Base=FMath::FloorToDouble(C.AmountBase+Matk*C.MagicMultiplier+Int*C.IntelligenceMultiplier+Wis*C.WisdomMultiplier);
+    // Dedicated heal curve prevents endgame healing from overshooting player MaxHP by 7x+.
+    const double HealBase=FMath::FloorToDouble(15.+4.*L+Matk*(.15+.04*L)+Int*(.35+.12*L)+Wis*(.55+.18*L));
     C.Cooldown=T.Cooldown-(L-1)/T.CooldownLevelStep*T.CooldownStepReduction;
     C.Range=T.Range*T.UnitsToCM;C.AimRadius=T.AimRadius*T.UnitsToCM;
     C.ZombieMultiplier=T.ZombieMultiplier;C.Duration=T.Duration;C.Fade=T.Fade;
@@ -145,16 +148,17 @@ FHolyLightCast UColdSteelStatusModel::HolyLightStats(int32 AtLevel,bool bApplySp
         {
             C.Range+=SpecStat(TEXT("holyLight"),TEXT("rangeMeters"))*100.f;
             C.AimRadius+=float(ReachRank)*NodeParam(TEXT("beaconReach"),TEXT("aimRadiusMetersPerRank"),.8f)*100.f;
-            C.Cooldown=FMath::Max(1.5f,C.Cooldown-float(ReachRank)*NodeParam(TEXT("beaconReach"),TEXT("cooldownReductionPerRank"),.8f));
+            const float CdPct=FMath::Clamp(float(ReachRank)*NodeParam(TEXT("beaconReach"),TEXT("cooldownReductionPercentPerRank"),4.f)/100.f,0.f,.35f);
+            C.Cooldown=FMath::Max(2.f,C.Cooldown*(1.f-CdPct));
             C.CastSpeed*=1.f+float(ReachRank)*NodeParam(TEXT("beaconReach"),TEXT("castSpeedPercentPerRank"),10.f)/100.f;
         }
         const int32 GraceRank=SpecRank(TEXT("holyLight"),TEXT("graceOverflow"));
         if(GraceRank>0)
         {
             const float ManaRedPct=GraceRank>=2
-                ?NodeParam(TEXT("graceOverflow"),TEXT("manaReductionRank2"),30.f)
-                :NodeParam(TEXT("graceOverflow"),TEXT("manaReductionRank1"),15.f);
-            C.ManaCost=FMath::Max(1.f,FMath::FloorToFloat(C.ManaCost*FMath::Max(.25f,1.f-ManaRedPct/100.f)));
+                ?NodeParam(TEXT("graceOverflow"),TEXT("manaReductionRank2"),24.f)
+                :NodeParam(TEXT("graceOverflow"),TEXT("manaReductionRank1"),12.f);
+            ColdSteelSpellCrafting::ApplySpecManaDiscount(C.ManaCost,T.ManaCost,ManaRedPct/100.f);
             const int32 HasteAdd=FMath::RoundToInt(GraceRank>=2
                 ?NodeParam(TEXT("graceOverflow"),TEXT("hasteStacksRank2"),2.f)
                 :NodeParam(TEXT("graceOverflow"),TEXT("hasteStacksRank1"),1.f));
@@ -162,18 +166,18 @@ FHolyLightCast UColdSteelStatusModel::HolyLightStats(int32 AtLevel,bool bApplySp
             C.CastHasteDuration=FMath::Max(C.CastHasteDuration,NodeParam(TEXT("graceOverflow"),TEXT("hasteSeconds"),5.f));
             C.EmergencyHpRatio=FMath::Clamp(NodeParam(TEXT("graceOverflow"),TEXT("emergencyHpPercent"),50.f)/100.f,.05f,.95f);
             C.RefluxCooldownRefund=GraceRank>=2
-                ?NodeParam(TEXT("graceOverflow"),TEXT("cooldownRefundRank2"),4.f)
-                :NodeParam(TEXT("graceOverflow"),TEXT("cooldownRefundRank1"),2.5f);
+                ?NodeParam(TEXT("graceOverflow"),TEXT("cooldownRefundRank2"),2.f)
+                :NodeParam(TEXT("graceOverflow"),TEXT("cooldownRefundRank1"),1.2f);
             C.RefluxManaRefund=GraceRank>=2
-                ?NodeParam(TEXT("graceOverflow"),TEXT("manaRefundRank2"),20.f)
-                :NodeParam(TEXT("graceOverflow"),TEXT("manaRefundRank1"),12.f);
+                ?NodeParam(TEXT("graceOverflow"),TEXT("manaRefundRank2"),10.f)
+                :NodeParam(TEXT("graceOverflow"),TEXT("manaRefundRank1"),6.f);
         }
 
         // 4) 核心：光盾圣耀 (martyrAegisCore)
         if(SpecRank(TEXT("holyLight"),TEXT("martyrAegisCore"))>0)
         {
             C.bMartyrAegisCore=true;
-            C.ShieldConvertRatio=FMath::Clamp(NodeParam(TEXT("martyrAegisCore"),TEXT("shieldConvertPercent"),100.f)/100.f,.1f,2.f);
+            C.ShieldConvertRatio=FMath::Clamp(NodeParam(TEXT("martyrAegisCore"),TEXT("shieldConvertPercent"),60.f)/100.f,.1f,2.f);
             C.ShieldMaxHpRatio=FMath::Clamp(NodeParam(TEXT("martyrAegisCore"),TEXT("shieldMaxHpPercent"),35.f)/100.f,.05f,1.f);
             C.ShieldDurationSeconds=FMath::Clamp(NodeParam(TEXT("martyrAegisCore"),TEXT("shieldDurationSeconds"),8.f),1.f,30.f);
             C.NovaRadiusCM=FMath::Clamp(NodeParam(TEXT("martyrAegisCore"),TEXT("novaRadiusMeters"),4.5f)*100.f,100.f,1200.f);
@@ -186,8 +190,8 @@ FHolyLightCast UColdSteelStatusModel::HolyLightStats(int32 AtLevel,bool bApplySp
         }
     }
 
-    // Light healing never inherits damage-only, chain damage or critical modifiers.
-    C.Healing=FMath::FloorToFloat(Base*HealFactor);
+    // Light healing uses dedicated HealBase and never inherits damage-only, chain damage or critical modifiers.
+    C.Healing=FMath::FloorToFloat(HealBase*HealFactor);
     C.Damage=FMath::FloorToFloat(Base*DamageFactor*MagicImplementMultiplier());
     ColdSteelSpellCrafting::ApplyCooldownMultipliers(C.Cooldown,CooldownReduction,SetEffect(TEXT("cooldown")),
         Rune.SkillCooldown*Rune.MagicCooldown);
@@ -231,7 +235,7 @@ bool UColdSteelStatusModel::ApplyHolyLightHit(APawn* Shooter,AActor* Target,cons
     StarMarrow::FHitRecovery CrystalRecovery(Shooter,Target,Spell.StarMarrow);
     const float ZombieMul=HolyLightTargets::IsZombie(Target)?(Spell.ZombieMultiplier*(Spell.bMartyrAegisCore?(1.f+Spell.BlindZombieBonusRatio):1.f)):1.f;
     auto Deal=[&](){return UGameplayStatics::ApplyPointDamage(Target,FMath::FloorToFloat(Damage*ZombieMul),(End-Origin).GetSafeNormal(),Hit,Shooter->GetController(),Shooter,UHolyLightDamage::StaticClass());};
-    const float Applied=BonusToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,BonusToughness):Deal();
+    const float Applied=BonusToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,-1.f,BonusToughness):Deal();
     CrystalRecovery.Finish(Applied);
     Batch.KillRewards.Append(Rewards.Kills);
     if(Applied<=0)return false;
@@ -251,7 +255,8 @@ void UColdSteelStatusModel::FinishHolyLightCast(const FHolyLightRewards& Batch)
     if(Batch.RefluxCooldownRefund>0.f&&!HasNoAbilityCooldown()&&P.HolyLightCooldown>0.f)
     {
         const float BeforeCd=P.HolyLightCooldown;
-        P.HolyLightCooldown=FMath::Max(0.f,P.HolyLightCooldown-Batch.RefluxCooldownRefund);
+        const float FloorCd=FMath::Min(BeforeCd,1.5f);
+        P.HolyLightCooldown=FMath::Max(FloorCd,P.HolyLightCooldown-Batch.RefluxCooldownRefund);
         if(P.HolyLightCooldown<BeforeCd)++CooldownReductionRevisions.FindOrAdd(TEXT("holyLight"));
     }
     if(Batch.Hits>0||Batch.Kills>0)

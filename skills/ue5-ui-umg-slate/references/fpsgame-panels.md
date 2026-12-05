@@ -373,3 +373,9 @@ FPSGAME 源码与实施记录：[图鉴栏系统规划](../../../Docs/UI/codex-p
 ## 实体强化台布局与光点（2026-11-08）
 
 实体强化／附魔台保留背包普通抽屉大小，不增加专项压缩。面板与相机复用 ColdSteelEnhancementLayoutMetrics 的实际剩余像素区域，宽屏并排、紧凑上台面下操作；单层玻璃、自然内容高度、固定页签与操作，空状态不预留整块汇总。仅成功事务后调用 EnhancementWorldView::PlayRitual，在刷新展示副本之后触发；更换副本及关闭必须取消效果。粒子由真实可见网格轮廓采样、有界准备和有限寿命驱动，不改变真实装备材质。当前实现与未测试状态见工程 Docs/UI/enhancement-world-panel-plan-20261108.md。 原因：图像描述只能提供观察线索，精确尺寸和接触关系需要原始像素或几何数据。
+
+## 全游戏面板统一关闭快捷键（`ESC` + 原打开键，2026-12-05）
+
+- 在本地 `AFPSGAMEPlayerController::BeginPlay`（严格 `IsLocalController()`，并在 `EndPlay` 注销）向 `FSlateApplication` 注册优先级 `1` 的窗口隔离 `IInputProcessor`（`FColdSteelPanelCloseInputProcessor`，紧随世界地图优先级 `0` 之后、早于 PIE `Escape` 退出与子控件失焦吞键），统一接管全游戏 20+ 面板/菜单/对话/工坊/抽屉的关闭路由。
+- **路由契约**：任一面板开启时按 `ESC` 优先收起展开下拉菜单（`DismissAllMenus`）与子浮窗/确认弹窗，再逐级返回或关闭当前面板，无面板时零拦截；同时保留各面板原打开键开关（状态 `P/Caps`、背包 `I/Tab`、技能树 `T`、图鉴 `N`、任务 `Q`、马匹 `U`、商店 `O`、地图 `M`、开发 `F6`、强化 `K`、非工匠改造工坊 `J`、建造 `B`、炮塔/天文台 `E`），剔除非背包面板上多余的 `Tab` 误关，并统一守卫文本框打字态（`IsTypingText`）。
+- **新增面板接入清单**：必须在 `FColdSteelPanelCloseInputProcessor`、`AFPSGAMEPlayerController` 与 `CanOpenGameMenu()`（`FPSGAMEGameMenu.cpp`）三处补齐关闭与互斥检查，且关闭按钮文案统一标注 `Esc / <原键>`（无原键时标 `Esc`）。入口：`Source/FPSGAME/FPSGAMEPlayerController.cpp`、`FPSGAMEGameMenu.cpp`、`UI/ColdSteelHUDWidget.cpp`、`UI/ColdSteelSkillTreeScreen.cpp`。

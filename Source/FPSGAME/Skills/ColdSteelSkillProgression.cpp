@@ -4,55 +4,61 @@
 
 bool ColdSteelSkills::Migrate(FColdSteelProfile& P)
 {
-    if (P.SkillProgressVersion >= 38) return false;
+    if (P.SkillProgressVersion >= 40) return false;
+    P.SanctuaryDomainCooldown=P.SanctuaryDomainCooldownDuration=0.f;
+    P.Skills.FindOrAdd(TEXT("sanctuaryDomain"));
+    if(P.SkillProgressVersion==39){P.SkillProgressVersion=40;return true;}
+    P.ShieldThrowCooldown=P.ShieldThrowCooldownDuration=0.f;
+    P.Skills.FindOrAdd(TEXT("shieldThrow"));
+    if(P.SkillProgressVersion==38){P.SkillProgressVersion=40;return true;}
     P.ShieldChargeCooldown=P.ShieldChargeCooldownDuration=0.f;
     P.Skills.FindOrAdd(TEXT("shieldCharge"));
-    if(P.SkillProgressVersion==37){P.SkillProgressVersion=38;return true;}
+    if(P.SkillProgressVersion==37){P.SkillProgressVersion=40;return true;}
     P.ShieldSlamCooldown=P.ShieldSlamCooldownDuration=0.f;
     P.Skills.FindOrAdd(TEXT("shieldMastery"));
     P.Skills.FindOrAdd(TEXT("shieldSlam"));
-    if(P.SkillProgressVersion==36){P.SkillProgressVersion=38;return true;}
+    if(P.SkillProgressVersion==36){P.SkillProgressVersion=40;return true;}
     P.ThunderJudgmentCooldown=P.ThunderJudgmentCooldownDuration=P.ThunderJudgmentReservedMana=0.f;
     P.bThunderJudgmentReserved=false;
     P.Skills.FindOrAdd(TEXT("thunderJudgment"));
-    if(P.SkillProgressVersion==35){P.SkillProgressVersion=38;return true;}
+    if(P.SkillProgressVersion==35){P.SkillProgressVersion=40;return true;}
     P.FireTornadoCooldown=P.FireTornadoCooldownDuration=P.FireTornadoReservedMana=0.f;
     P.bFireTornadoReserved=false;
     P.Skills.FindOrAdd(TEXT("fireTornado"));
-    if(P.SkillProgressVersion==34){P.SkillProgressVersion=38;return true;}
+    if(P.SkillProgressVersion==34){P.SkillProgressVersion=40;return true;}
     P.AbsoluteZeroCooldown=P.AbsoluteZeroCooldownDuration=P.AbsoluteZeroReservedMana=0.f;
     P.bAbsoluteZeroReserved=false;
     P.Skills.FindOrAdd(TEXT("absoluteZero"));
-    if(P.SkillProgressVersion==33){P.SkillProgressVersion=38;return true;}
+    if(P.SkillProgressVersion==33){P.SkillProgressVersion=40;return true;}
     P.ShadowStepCooldown=P.ShadowStepCooldownDuration=0.f;
     P.Skills.FindOrAdd(TEXT("twoHandedMastery"));
     P.Skills.FindOrAdd(TEXT("oneHandedMastery"));
     P.Skills.FindOrAdd(TEXT("shadowStepSlash"));
-    if(P.SkillProgressVersion==32){P.SkillProgressVersion=38;return true;}
+    if(P.SkillProgressVersion==32){P.SkillProgressVersion=40;return true;}
     P.LeapStrikeCooldown=P.LeapStrikeCooldownDuration=0.f;
     P.Skills.FindOrAdd(TEXT("leapStrike"));
-    if(P.SkillProgressVersion==31){P.SkillProgressVersion=38;return true;}
-    if(P.SkillProgressVersion==30){P.SkillProgressVersion=38;return true;}
+    if(P.SkillProgressVersion==31){P.SkillProgressVersion=40;return true;}
+    if(P.SkillProgressVersion==30){P.SkillProgressVersion=40;return true;}
     P.Skills.FindOrAdd(TEXT("chainSlash"));
-    if(P.SkillProgressVersion==29){P.SkillProgressVersion=38;return true;}
+    if(P.SkillProgressVersion==29){P.SkillProgressVersion=40;return true;}
     P.Skills.FindOrAdd(TEXT("illuminationArrow"));
-    if(P.SkillProgressVersion==28){P.SkillProgressVersion=38;return true;}
+    if(P.SkillProgressVersion==28){P.SkillProgressVersion=40;return true;}
     P.Skills.FindOrAdd(TEXT("elementalArrow"));
-    if(P.SkillProgressVersion==27){P.SkillProgressVersion=38;return true;}
+    if(P.SkillProgressVersion==27){P.SkillProgressVersion=40;return true;}
     P.Skills.FindOrAdd(TEXT("magicArrowRain"));
-    if(P.SkillProgressVersion==26){P.SkillProgressVersion=38;return true;}
+    if(P.SkillProgressVersion==26){P.SkillProgressVersion=40;return true;}
     P.Skills.FindOrAdd(TEXT("heartPiercingArrow"));
-    if(P.SkillProgressVersion==25){P.SkillProgressVersion=38;return true;}
+    if(P.SkillProgressVersion==25){P.SkillProgressVersion=40;return true;}
     P.Skills.FindOrAdd(TEXT("bluntMastery"));
-    if(P.SkillProgressVersion==24){P.SkillProgressVersion=38;return true;}
+    if(P.SkillProgressVersion==24){P.SkillProgressVersion=40;return true;}
     P.Skills.FindOrAdd(TEXT("lightningHaste"));P.LightningHasteCooldown=P.LightningHasteCooldownDuration=0;
-    if(P.SkillProgressVersion==23){P.SkillProgressVersion=38;return true;}
+    if(P.SkillProgressVersion==23){P.SkillProgressVersion=40;return true;}
     P.Skills.FindOrAdd(TEXT("iceArmor"));P.IceArmorCooldown=P.IceArmorCooldownDuration=0;
-    if(P.SkillProgressVersion==22){P.SkillProgressVersion=38;return true;}
+    if(P.SkillProgressVersion==22){P.SkillProgressVersion=40;return true;}
     P.Skills.FindOrAdd(TEXT("dragonBreath"));
     P.DragonBreathCooldown=P.DragonBreathCooldownDuration=P.DragonBreathReservedMana=0.f;
     P.bDragonBreathReserved=false;
-    if(P.SkillProgressVersion==21){P.SkillProgressVersion=38;return true;}
+    if(P.SkillProgressVersion==21){P.SkillProgressVersion=40;return true;}
     if (P.SkillProgressVersion < 8)
     {
         P.Skills.FindOrAdd(TEXT("rifleMastery"));P.Skills.FindOrAdd(TEXT("dodge"));P.Skills.FindOrAdd(TEXT("dexterousHands"));P.Skills.FindOrAdd(TEXT("pistolMastery"));P.Skills.FindOrAdd(TEXT("criticalStrike"));P.Skills.FindOrAdd(TEXT("fireball"));for(FName Id:{FName(TEXT("swordMastery")),FName(TEXT("machineGunMastery")),FName(TEXT("shotgunMastery")),FName(TEXT("bowMastery"))})P.Skills.FindOrAdd(Id);P.Skills.FindOrAdd(TEXT("heavyStrike"));
@@ -85,12 +91,20 @@ bool ColdSteelSkills::Migrate(FColdSteelProfile& P)
     for(FName Id:{FName(TEXT("stormDomain")),FName(TEXT("thunderLance"))}){P.Skills.FindOrAdd(Id);P.ElectricCooldowns.FindOrAdd(Id);P.ElectricCooldownDurations.FindOrAdd(Id);}
     P.Skills.FindOrAdd(TEXT("swordUppercut"));
     P.SwordUppercutCooldown=P.SwordUppercutCooldownDuration=0.f;
-    P.SkillProgressVersion=38;
+    P.SkillProgressVersion=40;
     return true;
 }
 bool ColdSteelSkills::Validate(const FColdSteelProfile& P, FString& Reason)
 {
-    if (P.SkillProgressVersion<0 || P.SkillProgressVersion>38 || P.Skills.Num()>128) { Reason=TEXT("技能存档版本或数量无效"); return false; }
+    if (P.SkillProgressVersion<0 || P.SkillProgressVersion>40 || P.Skills.Num()>128) { Reason=TEXT("技能存档版本或数量无效"); return false; }
+    if(P.SkillProgressVersion>=40&&(!P.Skills.Contains(TEXT("sanctuaryDomain"))||
+        !FMath::IsFinite(P.SanctuaryDomainCooldown)||!FMath::IsFinite(P.SanctuaryDomainCooldownDuration)||
+        P.SanctuaryDomainCooldown<0||P.SanctuaryDomainCooldownDuration<P.SanctuaryDomainCooldown||P.SanctuaryDomainCooldownDuration>300))
+    {Reason=TEXT("圣辉领域进度或冷却无效");return false;}
+    if(P.SkillProgressVersion>=39&&(!P.Skills.Contains(TEXT("shieldThrow"))||
+        !FMath::IsFinite(P.ShieldThrowCooldown)||!FMath::IsFinite(P.ShieldThrowCooldownDuration)||
+        P.ShieldThrowCooldown<0||P.ShieldThrowCooldownDuration<P.ShieldThrowCooldown||P.ShieldThrowCooldownDuration>300))
+    {Reason=TEXT("复仇飞盾进度或冷却无效");return false;}
     if(P.SkillProgressVersion>=38&&(!P.Skills.Contains(TEXT("shieldCharge"))||
         !FMath::IsFinite(P.ShieldChargeCooldown)||!FMath::IsFinite(P.ShieldChargeCooldownDuration)||
         P.ShieldChargeCooldown<0||P.ShieldChargeCooldownDuration<P.ShieldChargeCooldown||P.ShieldChargeCooldownDuration>300))
@@ -197,7 +211,7 @@ bool ColdSteelSkills::Validate(const FColdSteelProfile& P, FString& Reason)
 FColdSteelSkillEffect ColdSteelSkills::Effect(const FColdSteelSkillDefinition& D, int32 Level)
 {
     const int32 L=FMath::Clamp(Level,0,D.MaxLevel);
-    if(D.Id==TEXT("leapStrike")||D.Id==TEXT("chainSlash")||D.Id==TEXT("shadowStepSlash")||D.Id==TEXT("shieldSlam")||D.Id==TEXT("shieldCharge")||D.Id==TEXT("dashAttack"))return FColdSteelSkillEffect{};
+    if(D.Id==TEXT("leapStrike")||D.Id==TEXT("chainSlash")||D.Id==TEXT("shadowStepSlash")||D.Id==TEXT("shieldSlam")||D.Id==TEXT("shieldCharge")||D.Id==TEXT("shieldThrow")||D.Id==TEXT("dashAttack"))return FColdSteelSkillEffect{};
     if(D.Id==TEXT("whirlwind")){FColdSteelSkillEffect E;E.Strength=L*D.StrengthPerLevel;return E;}
     if(D.Id==TEXT("swordUppercut"))
     {

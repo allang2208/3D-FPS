@@ -41,6 +41,8 @@ public:
     TArray<FTransform> EquipmentFingers;
     uint8 EquipmentGripHands = 0;
     bool bShieldEquipment = false;
+    bool bHasShieldMount = false;
+    FTransform ShieldMountInHandL = FTransform::Identity;
     int32 SpellbookEquipmentIndex = INDEX_NONE;
     bool bBowPose = false;
     FTransform BowHands[2];

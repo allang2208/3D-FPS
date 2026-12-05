@@ -3,6 +3,7 @@
 #include "../Building/ColdSteelPlantingSystem.h"
 #include "../Skills/FPSFireMagicComponent.h"
 #include "../Skills/FPSIceArmorComponent.h"
+#include "../Skills/FPSSanctuaryDomainComponent.h"
 #include "../Skills/FPSLightningHasteComponent.h"
 #include "../Skills/FPSElectricMagicComponent.h"
 #include "../Skills/FPSBlizzardComponent.h"
@@ -145,6 +146,7 @@ void AColdSteelPlayerState::PrepareForDisconnect()
     APawn* CastPawn=GetPawn()?GetPawn():ShadowPawn.Get();
     if(CastPawn)if(auto* Fire=CastPawn->FindComponentByClass<UFPSFireMagicComponent>())Fire->FinishFireMagicForRemoval();
     if(CastPawn)if(auto* Ice=CastPawn->FindComponentByClass<UFPSIceArmorComponent>())Ice->FinishForRemoval();
+    if(CastPawn)if(auto* Sanctuary=CastPawn->FindComponentByClass<UFPSSanctuaryDomainComponent>())Sanctuary->FinishForRemoval();
     if(CastPawn)if(auto* Ice=CastPawn->FindComponentByClass<UFPSLightningHasteComponent>())Ice->FinishForRemoval();
     if(CastPawn)if(auto* Electric=CastPawn->FindComponentByClass<UFPSElectricMagicComponent>())Electric->FinishDomainForRemoval();
     if(CastPawn)if(auto* Blizzard=CastPawn->FindComponentByClass<UFPSBlizzardComponent>())Blizzard->FinishZonesForRemoval();

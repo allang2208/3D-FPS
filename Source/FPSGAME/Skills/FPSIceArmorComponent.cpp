@@ -148,7 +148,8 @@ void UFPSIceArmorComponent::Cancel()
 }
 void UFPSIceArmorComponent::Start(const FIceArmorCast& Spell,uint32 CastId,UColdSteelStatusModel* OwnerModel)
 {
-    End(true,true);ClearVisuals();PulseClock=0;TrainingSources.Reset();ThornsLastAt.Reset();
+    // Manual recast never free-triggers Shatter Nova; nova fires only on shield break or natural expiry.
+    End(true,false);ClearVisuals();PulseClock=0;TrainingSources.Reset();ThornsLastAt.Reset();
     Experience=Spell.CastExperience;RegenAccum=0.f;CooldownRefundCount=0;bShatterNovaTriggered=false;
     FrostShieldRemaining=GetOwner()->HasAuthority()&&Spell.bShatterAegisCore?Spell.FrostShieldMax:0.f;
     if(GetOwner()->HasAuthority())
@@ -198,15 +199,16 @@ bool UFPSIceArmorComponent::ApplyIceMagicDamage(AActor* Target,float RawDamage,f
     auto* Caster=Cast<APawn>(GetOwner());
     if(!Caster||!Caster->HasAuthority()||RawDamage<=0.f||!IsValid(Target)||Target==Caster)return false;
     const auto& C=State.Cast;
+    const float ScaledDamage=FMath::Max(1.f,FMath::FloorToFloat(RawDamage*FMath::Max(.1f,C.StaffDamageFactor)));
     if(UnknownSpell::IsCaster(Caster))
-        return UnknownSpell::Hit(Caster,Target,RawDamage,C.CriticalChance,C.CriticalDamageBonus,C.MagicDamageBonus,0.f,UIceSpikeDamage::StaticClass());
+        return UnknownSpell::Hit(Caster,Target,ScaledDamage,C.CriticalChance,C.CriticalDamageBonus,C.MagicDamageBonus,C.MagicPenetration,UIceSpikeDamage::StaticClass());
     auto* Combat=Target->FindComponentByClass<UMonsterCombatComponent>();
     if(!Combat||Combat->IsDead()||HolyLightTargets::IsFriendly(Target)||RangedAttackQuery::IsFriendlyUnit(Caster,Target))return false;
     bool Critical=false;
-    const CombatFormulaRuntime::MagicHit Context{C.CriticalChance,C.CriticalDamageBonus,0.f,C.MagicDamageBonus,&Critical,false};
+    const CombatFormulaRuntime::MagicHit Context{C.CriticalChance,C.CriticalDamageBonus,C.MagicPenetration,C.MagicDamageBonus,&Critical,false};
     TGuardValue<const CombatFormulaRuntime::MagicHit*> MagicScope(CombatFormulaRuntime::ActiveMagicHit,&Context);
-    auto Deal=[&](){return UGameplayStatics::ApplyDamage(Target,RawDamage,Caster->GetController(),Caster,UIceSpikeDamage::StaticClass());};
-    const float Applied=BonusToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,BonusToughness):Deal();
+    auto Deal=[&](){return UGameplayStatics::ApplyDamage(Target,ScaledDamage,Caster->GetController(),Caster,UIceSpikeDamage::StaticClass());};
+    const float Applied=BonusToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,-1.f,BonusToughness):Deal();
     if(Applied<=0.f)return false;
     ColdSteelSpellFeedback::NotifyHit(Caster,Target,Applied,*Combat,Critical);
     return true;

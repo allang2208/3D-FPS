@@ -14,6 +14,7 @@
 #include "AbsoluteZeroDamage.h"
 #include "FPSIceArmorComponent.h"
 #include "HolyLightTargets.h"
+#include "MagicOcclusion.h"
 #include "Engine/GameInstance.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
@@ -84,7 +85,8 @@ FAbsoluteZeroCast UColdSteelStatusModel::AbsoluteZeroStats(int32 AtLevel,bool bA
     C.ShatterDamage=FMath::FloorToFloat(C.ShatterDamage*DamageFactor);
     C.WallShardDamage=FMath::FloorToFloat(C.WallShardDamage*DamageFactor);
     C.ManaCost=SpellManaCost(TEXT("absoluteZero"),L);
-    C.Cooldown=FMath::Clamp(C.Cooldown*float(FMath::Max(.2,double(1-CooldownReduction)*(1-SetEffect(TEXT("cooldown")))))*float(Rune.SkillCooldown*Rune.MagicCooldown),0.f,300.f);
+    ColdSteelSpellCrafting::ApplyCooldownMultipliers(C.Cooldown,CooldownReduction,SetEffect(TEXT("cooldown")),
+        Rune.SkillCooldown*Rune.MagicCooldown);
     ApplySpellCastSpeed(C.CastSpeed);
     if(const auto* Pawn=RuntimePawn())
         if(const auto* Armor=Pawn->FindComponentByClass<UFPSIceArmorComponent>();Armor&&Armor->Remaining()>0.f)
@@ -168,8 +170,8 @@ FAbsoluteZeroCast UColdSteelStatusModel::AbsoluteZeroStats(int32 AtLevel,bool bA
             const float DurMul=FMath::Max(.40f,1.f-(NodeParam(TEXT("rapidCondense"),TEXT("channelSpeedPercentPerRank"),12.f)/100.f)*float(CondenseRank));
             C.ChannelSeconds*=DurMul;
             C.ArmorChannelSeconds*=DurMul;
-            const float ManaMul=FMath::Max(.25f,1.f-(NodeParam(TEXT("rapidCondense"),TEXT("manaDiscountPercentPerRank"),8.f)/100.f)*float(CondenseRank));
-            C.ManaCost=FMath::FloorToFloat(C.ManaCost*ManaMul);
+            const float ManaCut=FMath::Clamp((NodeParam(TEXT("rapidCondense"),TEXT("manaDiscountPercentPerRank"),8.f)/100.f)*float(CondenseRank),0.f,.75f);
+            ColdSteelSpellCrafting::ApplySpecManaDiscount(C.ManaCost,T.ManaBase+float(K)*T.ManaPerLevel,ManaCut);
             const float ExtraDr=(NodeParam(TEXT("rapidCondense"),TEXT("channelDrPercentPerRank"),6.f)/100.f)*float(CondenseRank);
             C.ChannelDamageReduction=FMath::Min(.80f,C.ChannelDamageReduction+ExtraDr);
             C.ArmorChannelDamageReduction=FMath::Min(.80f,C.ArmorChannelDamageReduction+ExtraDr);
@@ -241,7 +243,7 @@ bool UColdSteelStatusModel::ApplyAbsoluteZeroNovaHit(APawn* Shooter,AActor* Targ
     const float Applied=Combat->ApplyHitWithToughnessScale(1.f,[&]()
     {
         return UGameplayStatics::ApplyDamage(Target,PrimaryRaw,Shooter->GetController(),Shooter,UAbsoluteZeroDamage::StaticClass());
-    },WaveToughness);
+    },-1.f,WaveToughness);
     if(Applied<=0.f)return false;
 
     ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical);
@@ -348,6 +350,8 @@ int32 UColdSteelStatusModel::ApplyAbsoluteZeroWallDetonationBlast(APawn* Shooter
         Seen.Add(Target);
         auto* Combat=Target->FindComponentByClass<UMonsterCombatComponent>();
         if(!Combat||Combat->IsDead()||RangedAttackQuery::IsFriendlyUnit(Shooter,Target))continue;
+        float BlastDist=0.f;
+        if(!MagicOcclusion::BlastExposure(World,Shooter,Target,WallCenter,Spell.WallDetonateBlastRadiusCM,Query,BlastDist))continue;
         TGuardValue<FTrainingHit*> TrainingScope(ActiveTrainingHit,nullptr);
         TGuardValue<FFireballRewards*> RewardScope(ActiveFireballRewards,nullptr);
         TGuardValue<const double*> PenScope(CombatFormulaRuntime::ActivePhysicalPenetration,PhysPen>0.?&PhysPen:nullptr);
@@ -382,7 +386,8 @@ void UColdSteelStatusModel::ApplyAbsoluteZeroReflux(float CooldownSeconds,float 
         const float BeforeCd=P.AbsoluteZeroCooldown;
         if(!P.bAbsoluteZeroReserved&&BeforeCd>0.f)
         {
-            P.AbsoluteZeroCooldown=FMath::Max(0.f,BeforeCd-CooldownSeconds);
+            const float FloorCd=FMath::Min(BeforeCd,5.f);
+            P.AbsoluteZeroCooldown=FMath::Max(FloorCd,BeforeCd-CooldownSeconds);
             if(P.AbsoluteZeroCooldown<BeforeCd)
             {
                 ++CooldownReductionRevisions.FindOrAdd(TEXT("absoluteZero"));

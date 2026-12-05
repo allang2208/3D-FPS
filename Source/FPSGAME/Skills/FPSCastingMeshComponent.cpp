@@ -50,7 +50,7 @@ void UFPSCastingMeshComponent::FinalizeBoneTransform()
     auto* OffhandKukri=GetOwner()?GetOwner()->FindComponentByClass<UOffhandKukriComponent>():nullptr;
     const auto* StaffBlade=GetOwner()?GetOwner()->FindComponentByClass<UStaffOffhandMeleeComponent>():nullptr;
     const auto* Torch=GetOwner()?GetOwner()->FindComponentByClass<UWoodenTorchComponent>():nullptr;
-    const auto* Shield=GetOwner()?GetOwner()->FindComponentByClass<UOffhandShieldComponent>():nullptr;
+    auto* Shield=GetOwner()?GetOwner()->FindComponentByClass<UOffhandShieldComponent>():nullptr;
     const bool OtherLeftRig=((Torch&&Torch->ShowsLeft(this))||(Book&&Book->ArmsMesh()!=this&&Book->OwnsLeftHand())||
         (Shield&&Shield->ArmsMesh()!=this&&Shield->OwnsLeftHand())||
         (OffhandKukri&&OffhandKukri->ArmsMesh()!=this&&OffhandKukri->OwnsLeftHand())||
@@ -70,6 +70,7 @@ void UFPSCastingMeshComponent::FinalizeBoneTransform()
     // native ownership must remain the final writer during two-handed actions.
     if(Book)Book->ApplyPistolRightArm(*this,GetEditableComponentSpaceTransforms());
     if(OffhandKukri)OffhandKukri->ApplyPistolRightArm(*this,GetEditableComponentSpaceTransforms());
+    if(Shield)Shield->ApplyPistolRightArm(*this,GetEditableComponentSpaceTransforms());
     if(ApplyLeft&&IsVisible()&&!bHiddenInGame&&GetOwner())
         if(auto* Potion=GetOwner()->FindComponentByClass<UFPSPotionUseComponent>();Potion&&Potion->IsActive())Potion->ApplyHandPose(*this);
     if(ApplyLeft&&IsVisible()&&!bHiddenInGame&&GetOwner())

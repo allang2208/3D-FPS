@@ -79,7 +79,9 @@ private:
     float SpinYaw = 0.f;
     float GrassStampClock = 0.f;
     float RumbleClock = 0.f;
+    float IceWallBurnClock = 0.f;
     bool bActivated = false;
+    bool bBlockedStationary = false;
     bool bDissipating = false;
     bool bRewardsSubmitted = false;
     bool bEndAudioPlayed = false;
@@ -95,6 +97,7 @@ private:
     UPROPERTY(Replicated) FVector_NetQuantize NetPosition = FVector::ZeroVector;
     UPROPERTY(Replicated) double NetStartedAt = 0.0;
     UPROPERTY(Replicated) bool bNetActivated = false;
+    UPROPERTY(Replicated) bool bNetBlocked = false;
     UPROPERTY(Replicated) bool bNetDissipating = false;
 
     bool bNetInit = false;

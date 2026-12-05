@@ -5,6 +5,7 @@
 #include "NetCastUtils.h"
 #include "../Weapons/ShieldStats.h"
 #include "../Weapons/MeleeWeaponStats.h"
+#include "../Combat/CombatStatusFormula.h"
 #include "../Multiplayer/UppercutStaminaReceipt.h"
 #include "../Movement/FPSExhaustionComponent.h"
 #include "../FPSGAMECharacter.h"
@@ -163,6 +164,14 @@ FShieldChargeCast UColdSteelStatusModel::ShieldChargeStats(int32 AtLevel, bool b
     C.CooldownSeconds = FMath::Max(2.5f, (C.CooldownSeconds - SpecCooldownReduction) * float(Mods.MartialCooldownMultiplier()));
     C.StaminaCost = float(ColdSteelMelee::ModifiedAttackStamina(
         C.StaminaCost * (1.f - SpecStaminaReduction), Mods.Stamina, ColdSteelMelee::TemporaryModifiers(this).Stamina, this));
+    if (AtLevel < 0 && CurrentPawn.IsValid())
+    {
+        if (const auto* Status = CurrentPawn->FindComponentByClass<UCombatStatusFormula>();
+            Status && Status->HasShieldThrowDuelistTempo())
+        {
+            C.StaminaCost = 0.f;
+        }
+    }
     return C;
 }
 
@@ -188,6 +197,11 @@ bool UColdSteelStatusModel::CommitShieldChargeCast(const FShieldChargeCast& Cast
     Current.ShieldChargeCooldown = HasNoAbilityCooldown() ? 0.f : Cast.CooldownSeconds;
     Current.ShieldChargeCooldownDuration = Current.ShieldChargeCooldown;
     Current.MartialCooldownRevision = FMath::Min(Current.MartialCooldownRevision, MAX_int64 - 1) + 1;
+    if (CurrentPawn.IsValid())
+    {
+        if (auto* Status = CurrentPawn->FindComponentByClass<UCombatStatusFormula>(); Status && Status->HasShieldThrowDuelistTempo())
+            Status->ConsumeShieldThrowDuelistTempo();
+    }
     bTrainingDirty = true;
     TrainingFlushAccumulator = 0.f;
     if (Exhaustion) Exhaustion->ObserveStamina(Current.Stamina);

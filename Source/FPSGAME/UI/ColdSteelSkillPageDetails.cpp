@@ -98,6 +98,22 @@ FString UColdSteelSkillPage::EffectValue(int32 Index,bool bNext) const
         default:{const int32 Need=ColdSteelSkills::ExperienceRequired(Definition(SelectedSkill),L);return Need?FString::Printf(TEXT("%d XP"),Need):TEXT("MAX");}
         }
     }
+    if(SelectedSkill==TEXT("shieldThrow"))
+    {
+        const int32 L=Progress(SelectedSkill).Level+(bNext?1:0);const auto C=Model->ShieldThrowStats(L);
+        switch(Index)
+        {
+        case 0:return FString::Printf(TEXT("%.0f"),C.Damage);
+        case 1:return FString::Printf(TEXT("%d 个"),C.MaxTargets);
+        case 2:return FString::Printf(TEXT("%.1f m / %.1f m"),C.RangeCM/100.f,C.RicochetRadiusCM/100.f);
+        case 3:return FString::Printf(TEXT("%.0f m/s / %.1f m"),C.FlightSpeedCMPerSec/100.f,C.WallBankSearchRadiusCM/100.f);
+        case 4:return FString::Printf(TEXT("%.2f s / %.1f m"),C.StunSeconds,C.KnockbackCM/100.f);
+        case 5:return FString::Printf(TEXT("%.0f"),C.ToughnessDamage);
+        case 6:return FString::Printf(TEXT("%.1f s"),C.CooldownSeconds);
+        case 7:return FString::Printf(TEXT("%.1f"),C.StaminaCost);
+        default:{const int32 Need=ColdSteelSkills::ExperienceRequired(Definition(SelectedSkill),L);return Need?FString::Printf(TEXT("%d XP"),Need):TEXT("MAX");}
+        }
+    }
     if(SelectedSkill==TEXT("shieldMastery"))
     {
         const int32 L=Progress(SelectedSkill).Level+(bNext?1:0);
@@ -231,6 +247,23 @@ FString UColdSteelSkillPage::EffectValue(int32 Index,bool bNext) const
         case 8:return FString::Printf(TEXT("%.2f s"),C.FallSeconds);
         case 9:return FString::Printf(TEXT("%.1f s"),C.StunSeconds);
         case 10:return FString::Printf(TEXT("%d 层 / %.1fs"),C.BurnStacks,C.BurnSeconds);
+        }
+    }
+    if(SelectedSkill==TEXT("sanctuaryDomain"))
+    {
+        const auto C=Model->SanctuaryDomainStats(Model->SanctuaryDomainProgress().Level+(bNext?1:0));
+        switch(Index)
+        {
+        case 0:return FString::Printf(TEXT("%.0f"),C.TickDamage);
+        case 1:return FString::Printf(TEXT("%.0f"),C.TickHeal);
+        case 2:return FString::Printf(TEXT("%.1f ×"),C.ZombieMultiplier);
+        case 3:return FString::Printf(TEXT("%.0f"),C.ManaCost);
+        case 4:return FString::Printf(TEXT("%.1f s"),C.Cooldown);
+        case 5:return FString::Printf(TEXT("%.2f m"),C.RadiusCM/100.f);
+        case 6:return FString::Printf(TEXT("%.1f s"),C.Duration);
+        case 7:return FString::Printf(TEXT("%.2f s"),C.TickSeconds);
+        case 8:return FString::Printf(TEXT("%.1f s"),C.CleanseIntervalSeconds);
+        default:return C.bRequiresStaff?TEXT("需要法杖"):TEXT("徒手可用");
         }
     }
     if(SelectedSkill==TEXT("holyLight"))
@@ -581,6 +614,16 @@ TSharedRef<SWidget> UColdSteelSkillPage::TrainingCard()
         Content->AddSlot().AutoHeight().Padding(0,12/Scale,0,0)[Note(FString::Printf(
             TEXT("整次破阵突进结算，每个途经敌方目标独立结算一次，命中与击杀奖励叠加并同步修炼盾牌精通；升级需当前等级 × %d XP，最高 %d 级。"),D.ExperiencePerLevel,D.MaxLevel),12,ColdSteelUI::TextTertiary,PageWidth-76)];
     }
+    else if(SelectedSkill==TEXT("shieldThrow"))
+    {
+        AddReward(TEXT("甩出复仇飞盾"),D.UseExperience);
+        AddReward(TEXT("飞盾命中敌方单位"),D.HitExperience);
+        AddReward(TEXT("同次弹射命中至少两个目标"),D.MultiHitExperience);
+        AddReward(TEXT("直接击杀敌方单位"),D.KillExperience);
+        AddReward(TEXT("同次直接击杀至少两个目标"),D.ShieldThrow.MultiKillExperience);
+        Content->AddSlot().AutoHeight().Padding(0,12/Scale,0,0)[Note(FString::Printf(
+            TEXT("整次飞盾回旋归手时统一结算，每个目标限命中一次且全额伤害不衰减，命中与击杀奖励叠加并同步修炼盾牌精通；升级需当前等级 × %d XP，最高 %d 级。"),D.ExperiencePerLevel,D.MaxLevel),12,ColdSteelUI::TextTertiary,PageWidth-76)];
+    }
     else if(SelectedSkill==TEXT("shieldMastery"))
     {
         AddReward(TEXT("盾牌格挡敌方攻击"),3);
@@ -687,6 +730,16 @@ TSharedRef<SWidget> UColdSteelSkillPage::TrainingCard()
         AddReward(TEXT("同道龙卷命中至少两个"),T.MultiHitExperience);
         AddReward(TEXT("同道龙卷击杀至少两个"),T.MultiKillExperience);
         Content->AddSlot().AutoHeight().Padding(0,12/Scale,0,0)[Note(FString::Printf(TEXT("每道火龙卷结束时统一结算，奖励可叠加；多目标与多杀额外奖励每道龙卷各计一次。空放、尸体、友方、召唤物与无修炼目标不计经验，后续灼烧击杀不计本技能修炼；死亡或离场清除未结束龙卷。随机暴击同时修炼暴击技能。升级所需经验 = 当前等级 × %d，最高 %d 级。"),D.ExperiencePerLevel,D.MaxLevel),12,ColdSteelUI::TextTertiary,PageWidth-76)];
+    }
+    else if(SelectedSkill==TEXT("sanctuaryDomain"))
+    {
+        const auto& T=D.SanctuaryDomain;
+        AddReward(TEXT("每跳有效命中"),T.HitExperience);
+        AddReward(TEXT("每次直接击杀"),T.KillExperience);
+        AddReward(TEXT("每次有效治疗（上限 12 次/轮）"),T.HealExperience);
+        AddReward(TEXT("同轮命中至少三个目标"),T.MultiHitExperience);
+        AddReward(TEXT("同轮击杀至少三个目标"),T.MultiKillExperience);
+        Content->AddSlot().AutoHeight().Padding(0,12/Scale,0,0)[Note(FString::Printf(TEXT("圣辉领域结束时统一结算本次修炼经验，随机暴击同步修炼暴击技能。升级所需经验 = 当前等级 × %d，最高 %d 级。"),D.ExperiencePerLevel,D.MaxLevel),12,ColdSteelUI::TextTertiary,PageWidth-76)];
     }
     else if(SelectedSkill==TEXT("holyLight"))
     {

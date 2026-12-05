@@ -17,19 +17,38 @@
 #include "../../Combat/CombatStatusFormula.h"
 #include "../../Multiplayer/ColdSteelPlayerState.h"
 #include "../../Skills/ColdSteelSkillRules.h"
+#include "../../Skills/IceWallLandingCameraShake.h"
 #include "../../Skills/LightningHasteSpeed.h"
 #include "../../Skills/MagicOcclusion.h"
 #include "../../Skills/MeleeToughnessTuning.h"
 #include "../../Skills/ShieldChargeTypes.h"
 #include "../../UI/ColdSteelStatusModel.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
 
 namespace
 {
+bool IsSolidWallBlockerForShieldCharge(const AActor* Actor)
+{
+    if (!Actor) return false;
+    // Village defense walls & gates inherit APawn with BlockAll masonry; treat them as solid walls.
+    if (Actor->ActorHasTag(TEXT("VillageDefense"))) return true;
+    if (Actor->IsA<ACharacter>() || Actor->FindComponentByClass<UMonsterCombatComponent>() != nullptr) return false;
+    if (Actor->IsA<APawn>())
+    {
+        if (const auto* RootPrim = Cast<UPrimitiveComponent>(Actor->GetRootComponent()))
+            return RootPrim->GetCollisionObjectType() != ECC_Pawn;
+        return false;
+    }
+    return true;
+}
+
 bool IsBossOrLordActor(const AActor* Actor)
 {
     if (!Actor) return false;
@@ -56,12 +75,6 @@ bool ResolveShieldChargeTarget(UWorld* World, AFPSGAMECharacter* Pawn, const FVe
         TargetHalfHeight = Cap->GetScaledCapsuleHalfHeight();
     }
 
-    const FVector OriginMid = (SegStart + SegEnd) * 0.5f;
-    const float DZ = TargetLoc.Z - OriginMid.Z;
-    if (DZ + TargetHalfHeight < ShieldCharge::VerticalMinOffsetCM
-        || DZ - TargetHalfHeight > ShieldCharge::VerticalMaxOffsetCM)
-        return false;
-
     // Extend sweep slightly behind start (-15 cm) and ahead of capsule (+48 cm leading iron-boss face)
     // so point-blank enemies and wide Boss/Lord capsules pressed flush against the buckler never slip past.
     const FVector A2D = FVector(SegStart.X, SegStart.Y, 0.f) - ChargeDir2D * 15.f;
@@ -74,11 +87,17 @@ bool ResolveShieldChargeTarget(UWorld* World, AFPSGAMECharacter* Pawn, const FVe
     const float LateralDist = FVector::Dist2D(P2D, Closest);
     if (LateralDist > HalfWidthCM + TargetRadius) return false;
 
+    const float SegZAtClosest = static_cast<float>(FMath::Lerp(SegStart.Z, SegEnd.Z, static_cast<double>(T)));
+    const float DZ = TargetLoc.Z - SegZAtClosest;
+    if (DZ + TargetHalfHeight < ShieldCharge::VerticalMinOffsetCM
+        || DZ - TargetHalfHeight > ShieldCharge::VerticalMaxOffsetCM)
+        return false;
+
     // Must be in front of or abreast of the launch point.
     const float Along = FVector::DotProduct(P2D - FVector(SegStart.X, SegStart.Y, 0.f), ChargeDir2D);
     if (Along < -(TargetRadius + 24.f)) return false;
 
-    const FVector ProbeOrigin(Closest.X, Closest.Y, SegEnd.Z + 44.f);
+    const FVector ProbeOrigin(Closest.X, Closest.Y, SegZAtClosest + 44.f);
     if (!MagicOcclusion::HasExposure(World, Target, ProbeOrigin, OcclusionQuery, Pawn)) return false;
 
     const FVector ImpactDir = (P2D - Closest).SizeSquared() > 4.f
@@ -165,6 +184,7 @@ void UOffhandShieldComponent::HandleAuthoritativeShieldChargeBlock(const AActor*
 FString UOffhandShieldComponent::ShieldChargeStatusText() const
 {
     if (!bEquipped) return TEXT("需装备盾牌");
+    if (IsShieldThrowActive()) return TEXT("盾牌未归手");
     const auto* ActiveModel = Model.Get();
     if (!ActiveModel && GetOwner() && GetOwner()->GetGameInstance())
         ActiveModel = GetOwner()->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
@@ -230,7 +250,7 @@ void UOffhandShieldComponent::PlayShieldChargeAudio(uint8 CueKind, const FVector
 bool UOffhandShieldComponent::BeginShieldCharge()
 {
     auto* Pawn = Cast<AFPSGAMECharacter>(GetOwner());
-    if (!Pawn || !bEquipped || bChargeActive || bSlamActive || !CanOperateLeftHand()) return false;
+    if (!Pawn || !bEquipped || bChargeActive || bSlamActive || IsShieldThrowActive() || !CanOperateLeftHand()) return false;
     if (!Animations.Contains(OffhandShieldAssets::ClipCharge)) return false;
 
     auto* Move = Cast<UFPSCharacterMovementComponent>(Pawn->GetCharacterMovement());
@@ -301,6 +321,9 @@ bool UOffhandShieldComponent::BeginShieldCharge()
     ChargeGuardHalfAngleDegrees = FMath::Clamp(ChargeCast.GuardHalfAngleDegrees, 70.f, 180.f);
     bChargeSlowImmune = ChargeCast.bSlowImmuneDuringCharge;
     bChargeEarthshatterFired = false;
+    bChargePendingAirEarthshatter = false;
+    ChargeAirEarthshatterRemaining = 0.f;
+    ChargeAirEarthshatterCounterStacks = 0;
     bChargeMomentumGranted = false;
     ChargeCounterStacks = 0;
     ChargeRefluxUsed = 0;
@@ -338,7 +361,7 @@ void UOffhandShieldComponent::FinishShieldCharge(bool bCancelled)
     {
         if (auto* Move = Cast<UFPSCharacterMovementComponent>(Pawn->GetCharacterMovement()))
         {
-            Move->ApplyShadowStepDashStep(ChargeDirection, 0.f, true);
+            Move->ApplyShieldChargeStep(ChargeDirection, 0.f, true, false);
         }
         bChargeDepenetrated = true;
     }
@@ -532,7 +555,7 @@ void UOffhandShieldComponent::AdvanceShieldCharge(float Delta)
         float Accepted = 0.f;
         if (DeltaDist > 0.1f)
         {
-            const FVector Moved = Move->ApplyShadowStepDashStep(ChargeDirection, DeltaDist, false);
+            const FVector Moved = Move->ApplyShieldChargeStep(ChargeDirection, DeltaDist, false, false);
             Accepted = FMath::Max(0.f, FVector::DotProduct(Moved, ChargeDirection));
             ChargeDistanceMoved += Accepted;
             if (bChargeUsedClientRPC && !Pawn->HasAuthority() && Accepted > 0.f)
@@ -739,14 +762,19 @@ void UOffhandShieldComponent::AdvanceShieldCharge(float Delta)
                 Pawn->RefreshQuickCombatCamera();
             }
 
-            // Solid wall / pillar hard-arrest detection when forward sweep is blocked cleanly.
+            // Solid wall / pillar / VillageDefense hard-arrest detection (excludes walkable slopes, low stairs, and oblique grazes).
             if (!bChargeArrested && DeltaDist >= 6.f && Accepted < DeltaDist * 0.35f)
             {
                 FHitResult WallHit;
                 FCollisionQueryParams WallQuery(SCENE_QUERY_STAT(ShieldChargeWall), false, Pawn);
-                const FVector TraceStart = SegEnd + FVector(0.f, 0.f, 44.f);
-                if (World->LineTraceSingleByChannel(WallHit, TraceStart, TraceStart + ChargeDirection * 92.f, ECC_Visibility, WallQuery)
-                    && WallHit.bBlockingHit && WallHit.GetActor() && !Cast<APawn>(WallHit.GetActor()))
+                const FVector TraceStart = SegEnd + FVector(0.f, 0.f, 20.f);
+                const bool bHitSolidWall = World->LineTraceSingleByChannel(WallHit, TraceStart, TraceStart + ChargeDirection * 92.f, ECC_Visibility, WallQuery)
+                    && WallHit.bBlockingHit
+                    && IsSolidWallBlockerForShieldCharge(WallHit.GetActor())
+                    && !Move->IsWalkable(WallHit);
+                const FVector WallN2D = bHitSolidWall ? WallHit.ImpactNormal.GetSafeNormal2D() : FVector::ZeroVector;
+                const bool bHeadOnWall = bHitSolidWall && (WallN2D.IsNearlyZero() || FVector::DotProduct(ChargeDirection, -WallN2D) >= 0.65f);
+                if (bHeadOnWall)
                 {
                     bChargeArrested = true;
                     bChargeArrestImpact = true;
@@ -800,48 +828,58 @@ void UOffhandShieldComponent::AdvanceShieldCharge(float Delta)
         ChargePrevLocation = SegEnd;
     }
 
-    // Open-air terminal boot-plant brake accent right as unobstructed rush finishes at RamPeakSeconds (0.358 s).
+    // Open-air terminal boot-plant brake accent right as unobstructed rush finishes at RamPeakSeconds (0.620 s).
     if (!bChargeArrested && ChargeMissBrakeAge < 0.f && ChargeAge >= ShieldCharge::RushEndSeconds)
     {
         ChargeMissBrakeAge = 0.f;
-        // Core A (撼地终结): terminal brake triggers 3.6m 360-deg Earthshatter shockwave!
+        // Core A (撼地终结): fire immediately if grounded; if airborne off a ledge/wall, arm landing dive-slam (2.5 s timeout).
         if (ChargeCastSnapshot.bEarthshatterCore && !bChargeEarthshatterFired)
         {
             bChargeEarthshatterFired = true;
-            const FVector SlamOrigin = Pawn->GetActorLocation();
-            if (Pawn->HasAuthority())
+            if (Move->IsFalling())
             {
-                UColdSteelStatusModel* ActiveModel = Model.Get();
-                if (!ActiveModel && Pawn->GetGameInstance())
-                    ActiveModel = Pawn->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
-                if (ActiveModel)
-                {
-                    int32 WaveKills = 0;
-                    const int32 WaveHits = ExecuteAuthoritativeShieldChargeEarthshatter(
-                        Pawn, ActiveModel, SlamOrigin, ChargeCastSnapshot, false, ChargeCounterStacks, WaveKills, true);
-                    ChargeHitCount += WaveHits;
-                    ChargeKillCount += WaveKills;
-                }
+                bChargePendingAirEarthshatter = true;
+                ChargeAirEarthshatterRemaining = 2.5f;
+                ChargeAirEarthshatterCounterStacks = ChargeCounterStacks;
+                ChargeAirEarthshatterCast = ChargeCastSnapshot;
             }
             else
             {
-                if (auto* ShieldFX = World ? World->GetSubsystem<UShieldImpactFXSubsystem>() : nullptr)
+                const FVector SlamOrigin = Pawn->GetActorLocation();
+                if (Pawn->HasAuthority())
                 {
-                    const float HalfH = Pawn->GetCapsuleComponent() ? Pawn->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 88.f;
-                    ShieldFX->EmitShieldChargeEarthshatter(SlamOrigin, SlamOrigin.Z - HalfH,
-                        ChargeCastSnapshot.EarthshatterRadiusCM, false, Pawn->FirstPersonCamera);
+                    UColdSteelStatusModel* ActiveModel = Model.Get();
+                    if (!ActiveModel && Pawn->GetGameInstance())
+                        ActiveModel = Pawn->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
+                    if (ActiveModel)
+                    {
+                        int32 WaveKills = 0;
+                        const int32 WaveHits = ExecuteAuthoritativeShieldChargeEarthshatter(
+                            Pawn, ActiveModel, SlamOrigin, ChargeCastSnapshot, false, ChargeCounterStacks, WaveKills, true);
+                        ChargeHitCount += WaveHits;
+                        ChargeKillCount += WaveKills;
+                    }
                 }
-                if (auto* ShieldAudio = World ? World->GetSubsystem<UShieldAudioSubsystem>() : nullptr)
+                else
                 {
-                    ShieldAudio->PlayCue(Pawn, EShieldAudioCue::Shockwave, SlamOrigin, false, 1.0f, 1.0f);
+                    if (auto* ShieldFX = World ? World->GetSubsystem<UShieldImpactFXSubsystem>() : nullptr)
+                    {
+                        const float HalfH = Pawn->GetCapsuleComponent() ? Pawn->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 88.f;
+                        ShieldFX->EmitShieldChargeEarthshatter(SlamOrigin, SlamOrigin.Z - HalfH,
+                            ChargeCastSnapshot.EarthshatterRadiusCM, false, Pawn->FirstPersonCamera);
+                    }
+                    if (auto* ShieldAudio = World ? World->GetSubsystem<UShieldAudioSubsystem>() : nullptr)
+                    {
+                        ShieldAudio->PlayCue(Pawn, EShieldAudioCue::Shockwave, SlamOrigin, false, 1.0f, 1.0f);
+                    }
                 }
+                ChargeImpactAge = 0.f;
+                ChargeImpactStrength = 1.15f;
+                ChargeHitStopDuration = 0.085f;
+                Pawn->RefreshQuickCombatCamera();
             }
-            ChargeImpactAge = 0.f;
-            ChargeImpactStrength = 1.15f;
-            ChargeHitStopDuration = 0.085f;
-            Pawn->RefreshQuickCombatCamera();
         }
-        else if (ChargeHitCount == 0)
+        else if (ChargeHitCount == 0 && Move->IsMovingOnGround())
             PlayShieldChargeAudio(4, Pawn->GetActorLocation(), 0);
     }
 
@@ -854,13 +892,93 @@ void UOffhandShieldComponent::AdvanceShieldCharge(float Delta)
                 ShieldFX->EndShieldChargeWake(ChargeWakeSlot, bChargeArrested);
             ChargeWakeSlot = INDEX_NONE;
         }
-        Move->ApplyShadowStepDashStep(ChargeDirection, 0.f, true);
+        Move->ApplyShieldChargeStep(ChargeDirection, 0.f, true, !bChargeArrested && Move->IsFalling());
         bChargeDepenetrated = true;
     }
 
     if (ChargeAge >= ShieldCharge::LengthSeconds)
     {
         FinishShieldCharge(false);
+    }
+}
+
+void UOffhandShieldComponent::AdvanceShieldChargePendingEarthshatter(float Delta)
+{
+    if (!bChargePendingAirEarthshatter) return;
+    auto* Pawn = Cast<AFPSGAMECharacter>(GetOwner());
+    auto* Move = Pawn ? Cast<UFPSCharacterMovementComponent>(Pawn->GetCharacterMovement()) : nullptr;
+    const auto* Health = Pawn ? Pawn->FindComponentByClass<UFPSCombatHealthComponent>() : nullptr;
+    if (!Pawn || !Move || (Health && Health->IsDead()) || UBoundCongregateCaptureComponent::IsCaptured(Pawn))
+    {
+        bChargePendingAirEarthshatter = false;
+        ChargeAirEarthshatterRemaining = 0.f;
+        return;
+    }
+
+    if (Move->IsMovingOnGround())
+    {
+        bChargePendingAirEarthshatter = false;
+        ChargeAirEarthshatterRemaining = 0.f;
+        UWorld* World = GetWorld();
+        const FVector SlamOrigin = Pawn->GetActorLocation();
+        if (Pawn->HasAuthority())
+        {
+            UColdSteelStatusModel* ActiveModel = Model.Get();
+            if (!ActiveModel && Pawn->GetGameInstance())
+                ActiveModel = Pawn->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
+            if (ActiveModel)
+            {
+                int32 WaveKills = 0;
+                const int32 WaveHits = ExecuteAuthoritativeShieldChargeEarthshatter(
+                    Pawn, ActiveModel, SlamOrigin, ChargeAirEarthshatterCast, false,
+                    ChargeAirEarthshatterCounterStacks, WaveKills, true);
+                if (bChargeActive)
+                {
+                    ChargeHitCount += WaveHits;
+                    ChargeKillCount += WaveKills;
+                }
+                else if (WaveHits > 0 || WaveKills > 0)
+                {
+                    ActiveModel->TrainShieldCharge(WaveHits, WaveKills);
+                }
+            }
+        }
+        else if (World)
+        {
+            if (auto* ShieldFX = World->GetSubsystem<UShieldImpactFXSubsystem>())
+            {
+                const float HalfH = Pawn->GetCapsuleComponent() ? Pawn->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 88.f;
+                ShieldFX->EmitShieldChargeEarthshatter(SlamOrigin, SlamOrigin.Z - HalfH,
+                    ChargeAirEarthshatterCast.EarthshatterRadiusCM, false, Pawn->FirstPersonCamera);
+            }
+            if (auto* ShieldAudio = World->GetSubsystem<UShieldAudioSubsystem>())
+            {
+                ShieldAudio->PlayCue(Pawn, EShieldAudioCue::Shockwave, SlamOrigin, false, 1.0f, 1.0f);
+            }
+        }
+
+        if (bChargeActive)
+        {
+            ChargeImpactAge = 0.f;
+            ChargeImpactStrength = 1.18f;
+            ChargeHitStopDuration = 0.085f;
+            Pawn->RefreshQuickCombatCamera();
+        }
+        else if (auto* PC = Cast<APlayerController>(Pawn->GetController()); PC && PC->IsLocalController() && PC->PlayerCameraManager)
+        {
+            const auto* Setting = IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Camera.Shake"));
+            const float UserScale = Setting ? FMath::Max(0.f, Setting->GetFloat()) : 1.f;
+            if (UserScale > 0.f)
+                PC->PlayerCameraManager->StartCameraShake(UIceWallLandingCameraShake::StaticClass(), 0.55f * UserScale);
+        }
+        return;
+    }
+
+    ChargeAirEarthshatterRemaining -= FMath::Max(0.f, Delta);
+    if (ChargeAirEarthshatterRemaining <= 0.f)
+    {
+        bChargePendingAirEarthshatter = false;
+        ChargeAirEarthshatterRemaining = 0.f;
     }
 }
 

@@ -37,6 +37,11 @@ struct FIceArmorCast
     float CriticalChance=0.f;
     float CriticalDamageBonus=0.f;
     float MagicDamageBonus=0.f;
+    float MagicPenetration=0.f;
+    float StaffDamageFactor=1.f;
+    bool bGrantChain=false;
+    int32 CastHasteStacks=0;
+    float CastHasteDuration=0.f;
     float DamageReduction=0.f;
     float ThornsMagicRatio=0.f;
     float ThornsDefRatio=0.f;

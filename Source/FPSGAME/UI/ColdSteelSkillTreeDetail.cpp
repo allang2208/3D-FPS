@@ -879,6 +879,54 @@ TSharedRef<SWidget> UColdSteelSkillTreeScreen::BuildSpecPreview()
                 : FString(TEXT("未激活")),
             Now.bMartyrAegisCore });
     }
+    else if(SpecSkill == TEXT("sanctuaryDomain"))
+    {
+        const auto Base = Model->SanctuaryDomainStats(-1, false), Now = Model->SanctuaryDomainStats(-1, true);
+        Rows.Add({ TEXT("每跳治疗 / 圣光续疗"),
+            Base.RenewalStacks > 0
+                ? FString::Printf(TEXT("%.0f · %d 层 / %.0f s"), Base.TickHeal, Base.RenewalStacks, Base.RenewalSeconds)
+                : FString::Printf(TEXT("%.0f · 无"), Base.TickHeal),
+            Now.RenewalStacks > 0
+                ? FString::Printf(TEXT("%.0f · %d 层 / %.0f s"), Now.TickHeal, Now.RenewalStacks, Now.RenewalSeconds)
+                : FString::Printf(TEXT("%.0f · 无"), Now.TickHeal),
+            Now.TickHeal > Base.TickHeal + .5f || Now.RenewalStacks > Base.RenewalStacks });
+        Rows.Add({ TEXT("净化间隔 / 净化回血 / 圣佑"),
+            FString::Printf(TEXT("%.1f s · 无"), Base.CleanseIntervalSeconds),
+            Now.CleanseHealPercent > 0.f || Now.CleanseWardReduction > 0.f
+                ? FString::Printf(TEXT("%.1f s · +%.0f%% HP · −%.0f%%（%.0f s）"), Now.CleanseIntervalSeconds, Now.CleanseHealPercent * 100.f, Now.CleanseWardReduction * 100.f, Now.CleanseWardSeconds)
+                : FString::Printf(TEXT("%.1f s · 无"), Now.CleanseIntervalSeconds),
+            Now.CleanseIntervalSeconds < Base.CleanseIntervalSeconds - .05f || Now.CleanseHealPercent > 0.f });
+        Rows.Add({ TEXT("领域半径 / 每跳光伤 / 亡灵倍率 / 减速"),
+            FString::Printf(TEXT("%.2f m · %.0f · %.1f× · 无"), Base.RadiusCM / 100.f, Base.TickDamage, Base.ZombieMultiplier),
+            Now.EnemySlowPercent > 0.f
+                ? FString::Printf(TEXT("%.2f m · %.0f · %.1f× · −%.0f%% 移速"), Now.RadiusCM / 100.f, Now.TickDamage, Now.ZombieMultiplier, Now.EnemySlowPercent * 100.f)
+                : FString::Printf(TEXT("%.2f m · %.0f · %.1f× · 无"), Now.RadiusCM / 100.f, Now.TickDamage, Now.ZombieMultiplier),
+            Now.RadiusCM > Base.RadiusCM + .5f || Now.TickDamage != Base.TickDamage || Now.EnemySlowPercent > 0.f });
+        Rows.Add({ TEXT("裁决震波（每 3 s 爆发 / 削韧 / 蚀抗）"),
+            TEXT("未激活"),
+            Now.PulseDamageRatio > 0.f
+                ? FString::Printf(TEXT("%.0f%% 光伤 · %.0f 削韧 · −%.0f%% 魔抗（%.0f s）"), Now.PulseDamageRatio * 100.f, Now.PulseToughness, Now.PulseMagicShredRatio * 100.f, Now.PulseMagicShredSeconds)
+                : FString(TEXT("未激活")),
+            Now.PulseDamageRatio > 0.f });
+        Rows.Add({ TEXT("持续 / 冷却 / 蓝耗 / 施法者减伤"),
+            FString::Printf(TEXT("%.1f s · %.1f s · %.0f MP · 0%%"), Base.Duration, Base.Cooldown, Base.ManaCost),
+            FString::Printf(TEXT("%.1f s · %.1f s · %.0f MP · −%.0f%%"), Now.Duration, Now.Cooldown, Now.ManaCost, Now.CasterDamageReduction * 100.f),
+            Now.Duration > Base.Duration + .05f || Now.Cooldown < Base.Cooldown - .05f || Now.ManaCost < Base.ManaCost - .5f || Now.CasterDamageReduction > 0.f });
+        Rows.Add({ TEXT("恩典回涌（击杀 / 净化返还）"),
+            TEXT("无"),
+            Now.RefluxMaxTriggers > 0
+                ? FString::Printf(TEXT("−%.1f s / +%.0f MP（上限 %d 次）"), Now.RefluxCooldownRefund, Now.RefluxManaRefund, Now.RefluxMaxTriggers)
+                : FString(TEXT("无")),
+            Now.RefluxMaxTriggers > 0 });
+        Rows.Add({ TEXT("核心形态"),
+            TEXT("移动圣域（默认）"),
+            Now.bRadiantCitadelCore
+                ? FString::Printf(TEXT("圣城庇护：移动扩域 · 溢疗 %.0f%% 盾（上限 %.0f%% HP）· 友方移速 +%.0f%%"), Now.OverhealShieldRatio * 100.f, Now.OverhealShieldCapMaxHpRatio * 100.f, Now.AllyMoveSpeedBonus * 100.f)
+                : Now.bBlazingSanctuaryCore
+                    ? FString::Printf(TEXT("炽阳圣域：定点锚固 · 穿 +%.0f%% · 终局 %.0f%% 圣爆（%.0f 削韧 / %.1f s 晕）"), (Now.MagicPenetration - Base.MagicPenetration) * 100.f, Now.FinaleDamageRatio * 100.f, Now.FinaleToughness, Now.FinaleStunSeconds)
+                    : FString(TEXT("移动圣域（默认）")),
+            Now.bRadiantCitadelCore || Now.bBlazingSanctuaryCore });
+    }
     else if(SpecSkill == TEXT("stormDomain"))
     {
         const auto Base = Model->ElectricMagicStats(TEXT("stormDomain"), -1, false), Now = Model->ElectricMagicStats(TEXT("stormDomain"), -1, true);
@@ -1020,6 +1068,61 @@ TSharedRef<SWidget> UColdSteelSkillTreeScreen::BuildSpecPreview()
                 ? FString::Printf(TEXT("%.1f m 360° 回震 %.0f%% 满盾 · %.0f s 格挡−%.0f%% 招架+%.0f%% 自动反击波"), Now.AftershockRadiusCM / 100.f, Now.AftershockDamageRatio * 100.f, Now.BastionSeconds, Now.BastionGuardStaminaReduction * 100.f, Now.BastionParryWindowBonus * 100.f)
                 : (Now.bGaleBlastCore ? FString(TEXT("已选气浪重锤（互斥）")) : FString(TEXT("未激活"))),
             Now.bBastionCounterCore });
+    }
+    else if(SpecSkill == TEXT("shieldThrow"))
+    {
+        const auto Base = Model->ShieldThrowStats(-1, false), Now = Model->ShieldThrowStats(-1, true);
+        Rows.Add({ TEXT("弹射目标 / 弹射半径 / 碰墙追踪 / 削韧"),
+            FString::Printf(TEXT("%d 个 · %.1f m · %.1f m · %.0f"), Base.MaxTargets, Base.RicochetRadiusCM / 100.f, Base.WallBankSearchRadiusCM / 100.f, Base.ToughnessDamage),
+            FString::Printf(TEXT("%d 个 · %.1f m · %.1f m · %.0f"), Now.MaxTargets, Now.RicochetRadiusCM / 100.f, Now.WallBankSearchRadiusCM / 100.f, Now.ToughnessDamage),
+            Now.MaxTargets > Base.MaxTargets || Now.RicochetRadiusCM > Base.RicochetRadiusCM + .5f || Now.WallBankSearchRadiusCM > Base.WallBankSearchRadiusCM + .5f || Now.ToughnessDamage > Base.ToughnessDamage + .5f });
+        Rows.Add({ TEXT("飞盾伤害 / 递进弹射 / 破甲与暴击易伤"),
+            FString::Printf(TEXT("%.0f · 无 · 无"), Base.Damage),
+            Now.BounceDamageBonusPerHit > 0.f || Now.ArmorCorrosionStacks > 0
+                ? FString::Printf(TEXT("%.0f · +%.0f%%/跳 · %d 层破甲 / %d 层暴易伤"), Now.Damage, Now.BounceDamageBonusPerHit * 100.f, Now.ArmorCorrosionStacks, Now.CritVulnerabilityStacks)
+                : FString::Printf(TEXT("%.0f · 无 · 无"), Now.Damage),
+            Now.Damage > Base.Damage + .5f || Now.BounceDamageBonusPerHit > 0.f || Now.ArmorCorrosionStacks > 0 });
+        Rows.Add({ TEXT("脱手减伤 / 归盾磐石钢护（每敌 / 上限）"),
+            TEXT("0% · 无"),
+            Now.InFlightDamageReduction > 0.f || Now.AegisDefenseMultiplier > 0.f
+                ? FString::Printf(TEXT("−%.0f%% · 盾防×%s（上限 %.0f%% HP · %.0f s）"), Now.InFlightDamageReduction * 100.f, *FString::SanitizeFloat(Now.AegisDefenseMultiplier, 0), Now.AegisMaxHpCapRatio * 100.f, Now.AegisSeconds)
+                : FString(TEXT("0% · 无")),
+            Now.InFlightDamageReduction > 0.f || Now.AegisDefenseMultiplier > 0.f });
+        Rows.Add({ TEXT("单手协战（右手速 / 右手伤 / 接盾回体补弹）"),
+            TEXT("无"),
+            Now.SynergyActionSpeedBonus > 0.f || Now.SynergyRightHandDamageBonus > 0.f
+                ? FString::Printf(TEXT("+%.0f%% 速 / +%.0f%% 伤（归后 %.1f s）· +%.0f 体 / 补弹 %.0f%%"), Now.SynergyActionSpeedBonus * 100.f, Now.SynergyRightHandDamageBonus * 100.f, Now.SynergyPostCatchSeconds, Now.CatchStaminaRestore, Now.CatchPistolReloadRatio * 100.f)
+                : FString(TEXT("无")),
+            Now.SynergyActionSpeedBonus > 0.f || Now.SynergyRightHandDamageBonus > 0.f });
+        Rows.Add({ TEXT("恒定飞行速度 / 首段射程 / 体力消耗"),
+            FString::Printf(TEXT("%.1f m/s · %.1f m · %.0f 体"), Base.FlightSpeedCMPerSec / 100.f, Base.RangeCM / 100.f, Base.StaminaCost),
+            FString::Printf(TEXT("%.1f m/s · %.1f m · %.0f 体"), Now.FlightSpeedCMPerSec / 100.f, Now.RangeCM / 100.f, Now.StaminaCost),
+            Now.FlightSpeedCMPerSec > Base.FlightSpeedCMPerSec + 1.f || Now.RangeCM > Base.RangeCM + .5f || Now.StaminaCost < Base.StaminaCost - .5f });
+        Rows.Add({ TEXT("基础冷却 / 回旋涌流（每敌减 CD · 回体 · 疾行）"),
+            FString::Printf(TEXT("%.1f s · 无"), Base.CooldownSeconds),
+            Now.RefluxMaxTriggers > 0
+                ? FString::Printf(TEXT("%.1f s · 飞盾−%s / 盾技−%s s · +%.0f 体 · ≥%d 敌 +%s%% 速"), Now.CooldownSeconds, *FString::SanitizeFloat(Now.RefluxCooldownRefund, 0), *FString::SanitizeFloat(Now.RefluxOtherShieldCdRefund, 0), Now.RefluxStaminaRefund, Now.SwiftMinHits, *FString::SanitizeFloat(Now.SwiftMoveSpeedBonus * 100.f, 0))
+                : FString::Printf(TEXT("%.1f s · 无"), Now.CooldownSeconds),
+            Now.CooldownSeconds < Base.CooldownSeconds - .05f || Now.RefluxMaxTriggers > 0 });
+        Rows.Add({ TEXT("核心 A · 裁决震环（二选一）"),
+            TEXT("未激活"),
+            Now.bJudgmentVortexCore
+                ? FString::Printf(TEXT("末跳 %.1f m %.0f%% 震环（折返 %.1f m %.0f%%）+%.0f 削韧 · 破韧处决 +%.0f%%"), Now.VortexRadiusCM / 100.f, Now.VortexDamageRatio * 100.f, Now.BankVortexRadiusCM / 100.f, Now.BankVortexDamageRatio * 100.f, Now.VortexToughness, Now.BrokenExecuteBonus * 100.f)
+                : (Now.bBoomerangDuelistCore ? FString(TEXT("已选多重弹射（互斥）")) : FString(TEXT("未激活"))),
+            Now.bJudgmentVortexCore });
+        const float MinReboundM = [&]()
+        {
+            if (const auto* Spec = ColdSteelSkillTree::Get().Specs.Find(ShieldThrow::SkillId))
+                if (const auto* Node = Spec->Find(TEXT("boomerangDuelistCore")))
+                    return FMath::Clamp(Node->Param(TEXT("surfaceReboundMinDistanceMeters"), 2.2f), 1.5f, 3.8f);
+            return 2.2f;
+        }();
+        Rows.Add({ TEXT("核心 B · 多重弹射（二选一）"),
+            TEXT("未激活"),
+            Now.bBoomerangDuelistCore
+                ? FString::Printf(TEXT("可重复弹射（复击 %.0f%% 伤 / %.0f 削韧 / %.1f s 晕）· 孤敌借 %.1f–%.1f m 硬面/地面折返（新敌优先）· 回程穿透 %.0f%% 伤 · ≥%d 击 −%.0f%% CD 且 %.0f s 下次盾技免体"), Now.LonePingPongDamageRatio * 100.f, Now.LonePingPongToughness, Now.RepeatHitStunSeconds, MinReboundM, Now.LonePingPongDistanceCM / 100.f, Now.ReturnSweepDamageRatio * 100.f, Now.CatchMinHitsForTempo, Now.CatchCdPercentRefund * 100.f, Now.FreeShieldSkillSeconds)
+                : (Now.bJudgmentVortexCore ? FString(TEXT("已选裁决震环（互斥）")) : FString(TEXT("未激活"))),
+            Now.bBoomerangDuelistCore });
     }
     else if(SpecSkill == TEXT("flameArmor"))
     {

@@ -86,6 +86,108 @@ namespace
 #include "Misc/Parse.h"
 #include "TimerManager.h"
 #include "UnrealClient.h"
+#include "Framework/Application/IInputProcessor.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Widgets/SViewport.h"
+
+namespace
+{
+    /** Top-of-pipeline Slate preprocessor (priority 1, right after World Map's priority 0) for every local controller.
+     *  Guarantees ESC and each panel's own opening shortcut always close active panels cleanly regardless of child
+     *  widget focus, dropdowns, scrollboxes, or PIE's default Escape-stops-PIE shortcut, without affecting gameplay. */
+    class FColdSteelPanelCloseInputProcessor final : public IInputProcessor
+    {
+    public:
+        using FKeyHandler = TFunction<bool(const FKey&, bool, bool, bool)>;
+
+        FColdSteelPanelCloseInputProcessor(AFPSGAMEPlayerController* InOwner, FKeyHandler InHandler)
+            : Owner(InOwner), Handler(MoveTemp(InHandler)) {}
+
+        virtual void Tick(const float, FSlateApplication&, TSharedRef<ICursor>) override {}
+
+        static bool IsForMyWindow(const FSlateApplication& SlateApp, const AFPSGAMEPlayerController* PC)
+        {
+            const UWorld* World = PC ? PC->GetWorld() : nullptr;
+            const UGameViewportClient* Viewport = World ? World->GetGameViewport() : nullptr;
+            const TSharedPtr<SWidget> ViewportWidget = Viewport ? Viewport->GetGameViewportWidget() : nullptr;
+            const TSharedPtr<SWindow> ActiveWin = SlateApp.GetActiveTopLevelWindow();
+            if (ActiveWin.IsValid() && ViewportWidget.IsValid())
+            {
+                const TSharedPtr<SWindow> MyWin = SlateApp.FindWidgetWindow(ViewportWidget.ToSharedRef());
+                if (MyWin.IsValid() && ActiveWin != MyWin && ActiveWin->GetType() != EWindowType::Menu)
+                    return false;
+            }
+            return true;
+        }
+
+        static bool IsTypingText(const FSlateApplication& SlateApp)
+        {
+            if (const TSharedPtr<SWidget> Focused = SlateApp.GetKeyboardFocusedWidget())
+            {
+                const FString TypeName = Focused->GetTypeAsString();
+                if (TypeName == TEXT("SEditableText") || TypeName == TEXT("SEditableTextBox"))
+                    return true;
+            }
+            return false;
+        }
+
+        virtual bool HandleKeyDownEvent(FSlateApplication& SlateApp, const FKeyEvent& Event) override
+        {
+            AFPSGAMEPlayerController* PC = Owner.Get();
+            if (!PC || !Handler || !IsForMyWindow(SlateApp, PC)) return false;
+            const FKey Key = Event.GetKey();
+            if (Handler(Key, Event.IsRepeat(), IsTypingText(SlateApp), SlateApp.AnyMenusVisible()))
+            {
+                ConsumedKeys.Add(Key);
+                return true;
+            }
+            return false;
+        }
+
+        virtual bool HandleKeyUpEvent(FSlateApplication& SlateApp, const FKeyEvent& Event) override
+        {
+            const FKey Key = Event.GetKey();
+            if (ConsumedKeys.Remove(Key) > 0)
+            {
+                return true;
+            }
+            return false;
+        }
+
+    private:
+        TWeakObjectPtr<AFPSGAMEPlayerController> Owner;
+        FKeyHandler Handler;
+        TSet<FKey> ConsumedKeys;
+    };
+
+    TMap<const AFPSGAMEPlayerController*, TSharedPtr<IInputProcessor>>& ActivePanelInputProcessors()
+    {
+        static TMap<const AFPSGAMEPlayerController*, TSharedPtr<IInputProcessor>> Processors;
+        return Processors;
+    }
+
+    void RegisterPanelInputProcessorFor(AFPSGAMEPlayerController* PC, FColdSteelPanelCloseInputProcessor::FKeyHandler Handler)
+    {
+        if (!PC || IsEngineExitRequested() || !FSlateApplication::IsInitialized()) return;
+        auto& Map = ActivePanelInputProcessors();
+        if (Map.Contains(PC)) return;
+        TSharedPtr<IInputProcessor> Proc = MakeShared<FColdSteelPanelCloseInputProcessor>(PC, MoveTemp(Handler));
+        FSlateApplication::Get().RegisterInputPreProcessor(Proc, 1);
+        Map.Add(PC, MoveTemp(Proc));
+    }
+
+    void UnregisterPanelInputProcessorFor(const AFPSGAMEPlayerController* PC)
+    {
+        if (!PC) return;
+        auto& Map = ActivePanelInputProcessors();
+        TSharedPtr<IInputProcessor> Proc;
+        if (!Map.RemoveAndCopyValue(PC, Proc)) return;
+        if (!IsEngineExitRequested() && FSlateApplication::IsInitialized() && Proc.IsValid())
+        {
+            FSlateApplication::Get().UnregisterInputPreProcessor(Proc);
+        }
+    }
+}
 
 void RunRetiredWeaponsAudit(AFPSGAMEPlayerController* PC);
 void RunWeaponWheelAudit(AFPSGAMEPlayerController* PC);
@@ -254,6 +356,7 @@ void AFPSGAMEPlayerController::ClientDefenseDamageNumber_Implementation(AActor* 
 
 void AFPSGAMEPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    UnregisterPanelInputProcessorFor(this);
     CloseFaceCustomizer();
     CloseSmartTurretDrawer();
     Super::EndPlay(EndPlayReason);
@@ -313,6 +416,74 @@ void AFPSGAMEPlayerController::BeginPlay()
     {
         return;
     }
+
+    RegisterPanelInputProcessorFor(this, [this](const FKey& Key, bool bRepeat, bool bTypingText, bool bMenuOpen) -> bool
+    {
+        const bool bEsc = (Key == EKeys::Escape);
+        if (bTypingText && !bEsc) return false;
+        if (bEsc && bMenuOpen)
+        {
+            if (!bRepeat) FSlateApplication::Get().DismissAllMenus();
+            return true;
+        }
+        if (IsGameMenuOpen())
+        {
+            if (GameMenu->IsWorldMapOpen()) return false;
+            if (bEsc) { if (!bRepeat) GameMenu->GoBack(); return true; }
+            return false;
+        }
+        if (ChapelDialogue && ChapelDialogue->IsOpen())
+        {
+            if (bEsc) { if (!bRepeat) ChapelDialogue->HandleEscapeKey(); return true; }
+            return false;
+        }
+        if (FaceCustomizerPanel)
+        {
+            if (bEsc) { if (!bRepeat) CloseFaceCustomizer(); return true; }
+            return false;
+        }
+        if (AlchemyPanel)
+        {
+            if (bEsc) { if (!bRepeat) AlchemyPanel->RequestClose(); return true; }
+            return false;
+        }
+        if (WoodworkingPanel)
+        {
+            if (bEsc) { if (!bRepeat) WoodworkingPanel->RequestClose(); return true; }
+            return false;
+        }
+        if (SmartTurretDrawer.IsValid())
+        {
+            if (bEsc || Key == EKeys::E) { if (!bRepeat) SmartTurretDrawer->RequestClose(); return true; }
+            return false;
+        }
+        if (ExpeditionPanel)
+        {
+            if (bEsc) { if (!bRepeat) CloseExpedition(); return true; }
+            return false;
+        }
+        if (WeatherPanel && WeatherPanel->IsPanelOpen())
+        {
+            if (bEsc || Key == EKeys::F6) { if (!bRepeat) WeatherPanel->SetPanelOpen(false); return true; }
+            return false;
+        }
+        if (EnhancementPanel)
+        {
+            if (bEsc || Key == EKeys::K) { if (!bRepeat) CloseEnhancement(); return true; }
+            return false;
+        }
+        if (GunsmithPanel)
+        {
+            if (bEsc || Key == EKeys::J) { if (!bRepeat) CloseGunsmith(); return true; }
+            return false;
+        }
+        if (ColdSteelHUD && (ColdSteelHUD->IsInventoryOpen() || ColdSteelHUD->IsQuickDragging()))
+        {
+            if (bEsc || Key == EKeys::Tab || Key == EKeys::CapsLock || Key == EKeys::P || Key == EKeys::N || Key == EKeys::O)
+                return ColdSteelHUD->HandlePanelShortcut(Key, bRepeat);
+        }
+        return false;
+    });
 
 #if !UE_BUILD_SHIPPING
     WeatherPanel = CreateWidget<UDevelopmentPanelWidget>(this, UDevelopmentPanelWidget::StaticClass());
@@ -481,7 +652,10 @@ bool AFPSGAMEPlayerController::InputKey(const FInputKeyEventArgs& Params)
     if(Params.Key==EKeys::E && Params.Event==IE_Released && ChapelDialogue && ChapelDialogue->ReleaseFirstAid())
         return true;
     if(ChapelDialogue&&ChapelDialogue->IsOpen())
+    {
+        if(Params.Event==IE_Pressed&&Params.Key==EKeys::Escape)ChapelDialogue->HandleEscapeKey();
         return Params.Event==IE_Released?Super::InputKey(Params):true;
+    }
     if (IsGameMenuOpen())
     {
         if (GameMenu->IsWorldMapOpen())
@@ -515,17 +689,17 @@ bool AFPSGAMEPlayerController::InputKey(const FInputKeyEventArgs& Params)
     }
     if(AlchemyPanel)
     {
-        if(Params.Event==IE_Pressed&&(Params.Key==EKeys::Escape||Params.Key==EKeys::Tab))AlchemyPanel->RequestClose();
+        if(Params.Event==IE_Pressed&&Params.Key==EKeys::Escape)AlchemyPanel->RequestClose();
         return true;
     }
     if(WoodworkingPanel)
     {
-        if(Params.Event==IE_Pressed&&(Params.Key==EKeys::Escape||Params.Key==EKeys::Tab))WoodworkingPanel->RequestClose();
+        if(Params.Event==IE_Pressed&&Params.Key==EKeys::Escape)WoodworkingPanel->RequestClose();
         return true;
     }
     if(SmartTurretDrawer.IsValid())
     {
-        if(Params.Event==IE_Pressed&&(Params.Key==EKeys::Escape||Params.Key==EKeys::Tab||Params.Key==EKeys::E))
+        if(Params.Event==IE_Pressed&&(Params.Key==EKeys::Escape||Params.Key==EKeys::E))
             SmartTurretDrawer->RequestClose();
         return Params.Event==IE_Released?Super::InputKey(Params):true;
     }
@@ -580,11 +754,11 @@ bool AFPSGAMEPlayerController::InputKey(const FInputKeyEventArgs& Params)
             GunsmithPanel?1:0,(WeatherPanel&&WeatherPanel->IsPanelOpen())?1:0,
             (ColdSteelHUD&&ColdSteelHUD->IsInventoryOpen())?1:0,*Params.Key.ToString());
     if(VoxelBuilder&&VoxelBuilder->HandleInput(Params,BuildMenuOpen))return true;
-    if(EnhancementPanel){if(Params.Event==IE_Pressed&&(Params.Key==EKeys::Escape||Params.Key==EKeys::K||Params.Key==EKeys::Tab))CloseEnhancement();return true;}
+    if(EnhancementPanel){if(Params.Event==IE_Pressed&&(Params.Key==EKeys::Escape||Params.Key==EKeys::K))CloseEnhancement();return true;}
     if(Params.Event==IE_Pressed&&Params.Key==EKeys::K){OpenEnhancement();return true;}
     if(GunsmithPanel)
     {
-        if(Params.Event==IE_Pressed&&(Params.Key==EKeys::Escape||Params.Key==EKeys::J||Params.Key==EKeys::Tab))CloseGunsmith();
+        if(Params.Event==IE_Pressed&&(Params.Key==EKeys::Escape||Params.Key==EKeys::J))CloseGunsmith();
         return true;
     }
     if(Params.Event==IE_Pressed&&Params.Key==EKeys::J){OpenGunsmith();return true;}

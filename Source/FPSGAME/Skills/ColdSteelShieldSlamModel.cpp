@@ -185,6 +185,10 @@ FShieldSlamCast UColdSteelStatusModel::ShieldSlamStats(int32 AtLevel, bool bAppl
                 LiveToughBonus += Status->ShieldSlamParryCounterToughnessBonus();
                 bFreeStam = true;
             }
+            if (Status->HasShieldThrowDuelistTempo())
+            {
+                bFreeStam = true;
+            }
             if (LiveDmgBonus > 0.f) C.Damage = FMath::RoundToFloat(C.Damage * (1.f + LiveDmgBonus));
             C.ToughnessDamage += LiveToughBonus;
             if (bFreeStam) C.StaminaCost = 0.f;
@@ -221,6 +225,7 @@ bool UColdSteelStatusModel::CommitShieldSlamCast(const FShieldSlamCast& Cast)
         {
             if (Status->HasShieldChargeMomentum()) Status->ConsumeShieldChargeMomentum(0);
             if (Status->HasShieldSlamParryCounter()) Status->ConsumeShieldSlamParryCounter();
+            if (Status->HasShieldThrowDuelistTempo()) Status->ConsumeShieldThrowDuelistTempo();
         }
     }
     bTrainingDirty = true;

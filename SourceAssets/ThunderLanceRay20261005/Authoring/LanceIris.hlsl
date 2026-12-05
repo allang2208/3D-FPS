@@ -12,8 +12,8 @@ float centerClear = smoothstep(0.560, 0.574, r);
 float outerClip = step(r, 0.994) * (1.0 - smoothstep(0.976, 0.994, r));
 float validMask = centerClear * outerClip;
 
-// Counter-rotate relative to primary ChargeCircle outer ring for rich kinetic 3D parallax depth.
-float aRot = -Clock * (0.34 + 0.25 * FirePower);
+// Counter-rotate smoothly relative to primary ChargeCircle outer ring for rich kinetic 3D parallax depth (constant speed -> zero overcharge whip).
+float aRot = -Clock * 0.24;
 float cR = cos(aRot), sR = sin(aRot);
 float2 uvRot = 0.5 + 0.5 * float2(p.x * cR - p.y * sR, p.x * sR + p.y * cR);
 

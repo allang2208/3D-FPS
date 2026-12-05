@@ -96,6 +96,9 @@ void UFPSStatusReplicationComponent::CaptureAuthorityState()
         Next.ShieldSlamParryCounterEndsAt=C->ShieldSlamParryCounterEndsAt>0.?Quantize(C->ShieldSlamParryCounterEndsAt):0.;
         Next.ShieldSlamSwiftEndsAt=C->ShieldSlamSwiftEndsAt>0.?Quantize(C->ShieldSlamSwiftEndsAt):0.;
         Next.ShieldSlamBastionEndsAt=C->ShieldSlamBastionEndsAt>0.?Quantize(C->ShieldSlamBastionEndsAt):0.;
+        Next.ShieldThrowFlightWardEndsAt=C->ShieldThrowFlightWardEndsAt>0.?Quantize(C->ShieldThrowFlightWardEndsAt):0.;
+        Next.ShieldThrowSynergyEndsAt=C->ShieldThrowSynergyEndsAt>0.?Quantize(C->ShieldThrowSynergyEndsAt):0.;
+        Next.ShieldThrowDuelistTempoEndsAt=C->ShieldThrowDuelistTempoEndsAt>0.?Quantize(C->ShieldThrowDuelistTempoEndsAt):0.;
         Next.ThunderJudgmentResonanceEndsAt=C->ThunderJudgmentResonanceEndsAt>0.?Quantize(C->ThunderJudgmentResonanceEndsAt):0.;
         Next.JudgmentFreeHeavyEndsAt=C->JudgmentFreeHeavyEndsAt>0.?Quantize(C->JudgmentFreeHeavyEndsAt):0.;
         Next.HolyAegisEndsAt=C->HolyAegisEndsAt>0.?Quantize(C->HolyAegisEndsAt):0.;
@@ -127,6 +130,9 @@ void UFPSStatusReplicationComponent::CaptureAuthorityState()
         Next.ShieldSlamSwiftSpeedBonus=C->ShieldSlamSwiftSpeedBonus;
         Next.ShieldSlamBastionGuardStamReduction=C->ShieldSlamBastionGuardStamReduction;
         Next.ShieldSlamBastionParryBonus=C->ShieldSlamBastionParryBonus;
+        Next.ShieldThrowFlightWardReduction=C->ShieldThrowFlightWardReduction;
+        Next.ShieldThrowSynergySpeedBonus=C->ShieldThrowSynergySpeedBonus;
+        Next.ShieldThrowSynergyDamageBonus=C->ShieldThrowSynergyDamageBonus;
         Next.ThunderJudgmentResonanceChargeSpeed=C->ThunderJudgmentResonanceChargeSpeed;
         Next.ThunderJudgmentResonanceCallRadius=C->ThunderJudgmentResonanceCallRadius;
         Next.HolyAegisAmount=C->HolyAegisAmount;
@@ -228,6 +234,9 @@ void UFPSStatusReplicationComponent::ApplyState(bool bPublishDisplay)
         C->ShieldSlamParryCounterEndsAt=State.ShieldSlamParryCounterEndsAt>0.?LocalNow+State.ShieldSlamParryCounterEndsAt-Now:0.;
         C->ShieldSlamSwiftEndsAt=State.ShieldSlamSwiftEndsAt>0.?LocalNow+State.ShieldSlamSwiftEndsAt-Now:0.;
         C->ShieldSlamBastionEndsAt=State.ShieldSlamBastionEndsAt>0.?LocalNow+State.ShieldSlamBastionEndsAt-Now:0.;
+        C->ShieldThrowFlightWardEndsAt=State.ShieldThrowFlightWardEndsAt>0.?LocalNow+State.ShieldThrowFlightWardEndsAt-Now:0.;
+        C->ShieldThrowSynergyEndsAt=State.ShieldThrowSynergyEndsAt>0.?LocalNow+State.ShieldThrowSynergyEndsAt-Now:0.;
+        C->ShieldThrowDuelistTempoEndsAt=State.ShieldThrowDuelistTempoEndsAt>0.?LocalNow+State.ShieldThrowDuelistTempoEndsAt-Now:0.;
         C->ThunderJudgmentResonanceEndsAt=State.ThunderJudgmentResonanceEndsAt>0.?LocalNow+State.ThunderJudgmentResonanceEndsAt-Now:0.;
         C->JudgmentFreeHeavyEndsAt=State.JudgmentFreeHeavyEndsAt>0.?LocalNow+State.JudgmentFreeHeavyEndsAt-Now:0.;
         C->HolyAegisEndsAt=State.HolyAegisEndsAt>0.?LocalNow+State.HolyAegisEndsAt-Now:0.;
@@ -259,6 +268,9 @@ void UFPSStatusReplicationComponent::ApplyState(bool bPublishDisplay)
         C->ShieldSlamSwiftSpeedBonus=State.ShieldSlamSwiftSpeedBonus;
         C->ShieldSlamBastionGuardStamReduction=State.ShieldSlamBastionGuardStamReduction;
         C->ShieldSlamBastionParryBonus=State.ShieldSlamBastionParryBonus;
+        C->ShieldThrowFlightWardReduction=State.ShieldThrowFlightWardReduction;
+        C->ShieldThrowSynergySpeedBonus=State.ShieldThrowSynergySpeedBonus;
+        C->ShieldThrowSynergyDamageBonus=State.ShieldThrowSynergyDamageBonus;
         C->ThunderJudgmentResonanceChargeSpeed=State.ThunderJudgmentResonanceChargeSpeed;
         C->ThunderJudgmentResonanceCallRadius=State.ThunderJudgmentResonanceCallRadius;
         C->HolyAegisAmount=State.HolyAegisAmount;

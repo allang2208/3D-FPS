@@ -24,11 +24,10 @@ float centerClear = smoothstep(0.420, 0.432, rn);
 float outerClip   = step(rn, 0.994) * (1.0 - smoothstep(0.976, 0.994, rn));
 float validMask   = centerClear * outerClip;
 
-// Three independent counter-rotating cyclone layers (accelerates dynamically during spire plunge!).
-float spinRate = 1.0 + 0.55 * prog + 0.85 * pulse;
-float aOut  = Time * 0.34 * spinRate;
-float aRune = -Time * 0.42 * spinRate;
-float aIn   = Time * 0.24 * spinRate;
+// Three independent counter-rotating cyclone layers (strictly constant angular velocity -> zero SpirePulse phase-whip!).
+float aOut  =  Time * 0.16;
+float aRune = -Time * 0.22;
+float aIn   =  Time * 0.12;
 
 float cO = cos(aOut),  sO = sin(aOut);
 float cR = cos(aRune), sR = sin(aRune);
@@ -59,9 +58,9 @@ float coreIn   = texIn.b   * ignIn;
 float coreMask = saturate(max(max(coreOut, coreRune), coreIn));
 float glowMask = saturate(texOut.a * mOut * ignOut + texRune.a * mRune * ignRune + texIn.a * mIn * ignIn);
 
-// Travelling dual-helix cryo typhoon current gliding around the 6-fold arms & runes.
-float wave1 = pow(saturate(0.5 + 0.5 * cos(ang * 3.0 - Time * (3.4 + 2.2 * pulse))), 4.0);
-float wave2 = pow(saturate(0.5 + 0.5 * cos(ang * 6.0 + Time * (2.5 + 1.8 * pulse))), 5.0);
+// Travelling dual-helix cryo typhoon current gliding around the 6-fold arms & runes (constant phase velocity -> zero pulse whip!).
+float wave1 = pow(saturate(0.5 + 0.5 * cos(ang * 3.0 - Time * 2.6)), 4.0);
+float wave2 = pow(saturate(0.5 + 0.5 * cos(ang * 6.0 + Time * 1.9)), 5.0);
 float energyFlow = 1.0 + (wave1 * 0.54 + wave2 * 0.38) * (0.45 + 0.55 * prog + 0.45 * pulse);
 
 // Organic non-repeating random color walk across Glacier Blue / Arcane Violet / Cryo Cyan (ArcaneV3 family).

@@ -15,11 +15,13 @@ inline void MartialCooldowns(FColdSteelProfile& Into,const FColdSteelProfile& Fr
     const float ShadowStep=FMath::Max(0.f,From.ShadowStepCooldown-Age);
     const float ShieldSlam=FMath::Max(0.f,From.ShieldSlamCooldown-Age);
     const float ShieldCharge=FMath::Max(0.f,From.ShieldChargeCooldown-Age);
+    const float ShieldThrow=FMath::Max(0.f,From.ShieldThrowCooldown-Age);
     Into.ChainSlashCooldown=Newer?ChainSlash:FMath::Min(Into.ChainSlashCooldown,ChainSlash);
     Into.LeapStrikeCooldown=Newer?LeapStrike:FMath::Min(Into.LeapStrikeCooldown,LeapStrike);
     Into.ShadowStepCooldown=Newer?ShadowStep:FMath::Min(Into.ShadowStepCooldown,ShadowStep);
     Into.ShieldSlamCooldown=Newer?ShieldSlam:FMath::Min(Into.ShieldSlamCooldown,ShieldSlam);
     Into.ShieldChargeCooldown=Newer?ShieldCharge:FMath::Min(Into.ShieldChargeCooldown,ShieldCharge);
+    Into.ShieldThrowCooldown=Newer?ShieldThrow:FMath::Min(Into.ShieldThrowCooldown,ShieldThrow);
     Into.WhirlwindCooldown=Newer?Whirlwind:FMath::Min(Into.WhirlwindCooldown,Whirlwind);
     Into.SwordUppercutCooldown=Newer?Uppercut:FMath::Min(Into.SwordUppercutCooldown,Uppercut);
     if(Newer)
@@ -31,6 +33,7 @@ inline void MartialCooldowns(FColdSteelProfile& Into,const FColdSteelProfile& Fr
         Into.ShadowStepCooldownDuration=From.ShadowStepCooldownDuration;
         Into.ShieldSlamCooldownDuration=From.ShieldSlamCooldownDuration;
         Into.ShieldChargeCooldownDuration=From.ShieldChargeCooldownDuration;
+        Into.ShieldThrowCooldownDuration=From.ShieldThrowCooldownDuration;
         Into.MartialCooldownRevision=From.MartialCooldownRevision;
     }
 }
@@ -43,6 +46,7 @@ inline void NetworkSpells(FColdSteelProfile& Into,const FColdSteelProfile& From,
     Into.IceSpikeCooldown=Remaining(From.IceSpikeCooldown,From.bIceSpikeReserved);Into.IceSpikeCooldownDuration=From.IceSpikeCooldownDuration;
     Into.LightningCooldown=Remaining(From.LightningCooldown);Into.LightningCooldownDuration=From.LightningCooldownDuration;
     Into.HolyLightCooldown=Remaining(From.HolyLightCooldown);Into.HolyLightCooldownDuration=From.HolyLightCooldownDuration;
+    Into.SanctuaryDomainCooldown=Remaining(From.SanctuaryDomainCooldown);Into.SanctuaryDomainCooldownDuration=From.SanctuaryDomainCooldownDuration;
     Into.MeteorCooldown=Remaining(From.MeteorCooldown);Into.MeteorCooldownDuration=From.MeteorCooldownDuration;
     Into.FlameArmorCooldown=Remaining(From.FlameArmorCooldown);Into.FlameArmorCooldownDuration=From.FlameArmorCooldownDuration;
     Into.IceArmorCooldown=Remaining(From.IceArmorCooldown);Into.IceArmorCooldownDuration=From.IceArmorCooldownDuration;

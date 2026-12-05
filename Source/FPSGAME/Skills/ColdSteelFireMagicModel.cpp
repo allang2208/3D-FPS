@@ -55,7 +55,10 @@ FFireMagicCast UColdSteelStatusModel::FireMagicStats(FName Id,int32 AtLevel,bool
         {
             auto Craft=[&](const TCHAR* Key){return E->CraftEffect(*Item,Key);};
             ColdSteelSpellCrafting::ApplyCriticalStats(C,*E,*Item);
-            CooldownReduction=Craft(TEXT("magicCooldownPercent"));C.Range*=1+Craft(TEXT("magicRangePercent"));
+            CooldownReduction=Craft(TEXT("magicCooldownPercent"));
+            const float StaffRangeMul=float(1+Craft(TEXT("magicRangePercent")));
+            C.Range*=StaffRangeMul;
+            if(Id==TEXT("dragonBreath"))C.Radius*=StaffRangeMul;
             C.CastSpeed=FMath::Max(.1f,float(1+Craft(TEXT("castSpeedPercent"))));
             DamageFactor=(1+Craft(TEXT("magicDamagePercent"))+Craft(TEXT("fireDamagePercent")))*(1+Chain*Craft(TEXT("chainSpellDamagePercent")));
             ColdSteelSpellCrafting::ApplyChainAndCastHaste(C,*E,*Item);
@@ -64,6 +67,7 @@ FFireMagicCast UColdSteelStatusModel::FireMagicStats(FName Id,int32 AtLevel,bool
             C.PendantBurnTick=E->CraftEffect(*Item,TEXT("fireBurnTickMs"),500)/1000;
         }
     C.Range*=float(MagicRangeMultiplier());
+    if(Id==TEXT("dragonBreath"))C.Radius=FMath::Min(4500.f,C.Radius*float(MagicRangeMultiplier()));
     DamageFactor*=MagicImplementMultiplier();C.Damage=FMath::FloorToFloat(C.Damage*DamageFactor);C.AuraDamage=FMath::FloorToFloat(C.AuraDamage*DamageFactor);
     if(bApplySpecs&&Id==TEXT("meteor"))
     {
@@ -259,8 +263,8 @@ FFireMagicCast UColdSteelStatusModel::FireMagicStats(FName Id,int32 AtLevel,bool
             C.Damage=FMath::FloorToFloat(C.Damage*(1.f+WeaponPct/100.f));
             C.ArmorWeaponBurnSeconds=FMath::Max(.5f,NodeParam(TEXT("blazingEdge"),TEXT("burnSeconds"),3.f));
             C.ArmorWeaponBurnMultiplier=EdgeRank>=3?NodeParam(TEXT("blazingEdge"),TEXT("burnMulRank3"),.45f)
-                :EdgeRank==2?NodeParam(TEXT("blazingEdge"),TEXT("burnMulRank2"),.35f)
-                :NodeParam(TEXT("blazingEdge"),TEXT("burnMulRank1"),.25f);
+                :EdgeRank==2?NodeParam(TEXT("blazingEdge"),TEXT("burnMulRank2"),.40f)
+                :NodeParam(TEXT("blazingEdge"),TEXT("burnMulRank1"),.35f);
             C.ArmorWeaponBurnIcd=FMath::Max(.1f,NodeParam(TEXT("blazingEdge"),TEXT("burnIcdSeconds"),.6f));
         }
         const int32 SunderRank=SpecRank(TEXT("flameArmor"),TEXT("cinderSunder"));
@@ -304,12 +308,13 @@ FFireMagicCast UColdSteelStatusModel::FireMagicStats(FName Id,int32 AtLevel,bool
             C.ArmorCrowdMaxTargets=FMath::Clamp(FMath::RoundToInt(NodeParam(TEXT("emberMire"),TEXT("crowdMaxTargets"),5.f)),1,12);
         }
 
-        // 3. Sustain line: 长明薪火 (+duration, -cooldown, -mana) & 火衣护体 (DR, melee retaliate, kill reflux)
+        // 3. Sustain line: 长明薪火 (+duration, -cooldown%, -mana%) & 火衣护体 (DR, melee retaliate, kill reflux)
         const int32 LastingRank=SpecRank(TEXT("flameArmor"),TEXT("lastingEmber"));
         if(LastingRank>0)
         {
             C.Duration+=SpecStat(TEXT("flameArmor"),TEXT("durationSeconds"));
-            C.Cooldown=FMath::Max(4.f,C.Cooldown-float(LastingRank)*NodeParam(TEXT("lastingEmber"),TEXT("cooldownReductionPerRank"),4.f));
+            const float CdPct=FMath::Clamp(float(LastingRank)*NodeParam(TEXT("lastingEmber"),TEXT("cooldownReductionPercentPerRank"),5.f)/100.f,0.f,.35f);
+            C.Cooldown=FMath::Max(4.f,C.Cooldown*(1.f-CdPct));
         }
         const int32 WardRank=SpecRank(TEXT("flameArmor"),TEXT("flameWard"));
         if(WardRank>0)
@@ -343,6 +348,7 @@ FFireMagicCast UColdSteelStatusModel::FireMagicStats(FName Id,int32 AtLevel,bool
             C.ArmorDetonateMaxExtendSeconds=FMath::Max(0.f,NodeParam(TEXT("cinderDetonateCore"),TEXT("maxExtendSeconds"),6.f));
         }
     }
+    const float BaseLevelMana=T.ManaBase+FMath::FloorToFloat(Growth*T.ManaGrowth);
     C.ManaCost=SpellManaCost(Id,L);
     if(bApplySpecs&&Id==TEXT("flameArmor"))
     {
@@ -352,7 +358,7 @@ FFireMagicCast UColdSteelStatusModel::FireMagicStats(FName Id,int32 AtLevel,bool
             const auto* Spec=ColdSteelSkillTree::FindSpec(TEXT("flameArmor"));
             const auto* N=Spec?Spec->Find(TEXT("lastingEmber")):nullptr;
             const float Discount=FMath::Clamp(LastingRank*(N?N->Param(TEXT("manaReductionPercentPerRank"),6.f):6.f)/100.f,0.f,.75f);
-            C.ManaCost=FMath::Max(1.f,FMath::FloorToFloat(C.ManaCost*(1.f-Discount)));
+            ColdSteelSpellCrafting::ApplySpecManaDiscount(C.ManaCost,BaseLevelMana,Discount);
         }
     }
     if(bApplySpecs&&Id==TEXT("dragonBreath"))
@@ -363,10 +369,13 @@ FFireMagicCast UColdSteelStatusModel::FireMagicStats(FName Id,int32 AtLevel,bool
             const auto* Spec=ColdSteelSkillTree::FindSpec(TEXT("dragonBreath"));
             const auto* N=Spec?Spec->Find(TEXT("deepBreath")):nullptr;
             const float Discount=FMath::Clamp(DeepRank*(N?N->Param(TEXT("manaDiscountPercentPerRank"),8.f):8.f)/100.f,0.f,.75f);
-            C.ManaCost=FMath::Max(1.f,FMath::FloorToFloat(C.ManaCost*(1.f-Discount)));
+            ColdSteelSpellCrafting::ApplySpecManaDiscount(C.ManaCost,BaseLevelMana,Discount);
         }
     }
-    C.Cooldown*=FMath::Max(.2,double(1-CooldownReduction)*(1-SetEffect(TEXT("cooldown"))));C.Cooldown*=Rune.SkillCooldown*Rune.MagicCooldown;
+    ColdSteelSpellCrafting::ApplyCooldownMultipliers(C.Cooldown,CooldownReduction,SetEffect(TEXT("cooldown")),
+        Rune.SkillCooldown*Rune.MagicCooldown);
+    if(Id==TEXT("flameArmor"))
+        C.Cooldown=FMath::Max(C.Cooldown,C.Duration/.85f);
     ApplySpellCastSpeed(C.CastSpeed);
     return C;
 }
@@ -415,7 +424,7 @@ bool UColdSteelStatusModel::ApplyFireMagicHit(APawn* Shooter,AActor* Target,cons
     TGuardValue<const CombatFormulaRuntime::MagicHit*> MagicScope(CombatFormulaRuntime::ActiveMagicHit,&Context);
     StarMarrow::FHitRecovery CrystalRecovery(Shooter,Target,Spell.StarMarrow);
     auto Deal=[&](){return UGameplayStatics::ApplyDamage(Target,Damage,Shooter->GetController(),Shooter,UFireMagicDamage::StaticClass());};
-    const float Applied=BonusToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,BonusToughness):Deal();
+    const float Applied=BonusToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,-1.f,BonusToughness):Deal();
     CrystalRecovery.Finish(Applied);
     if(Applied<=0)return false;
     // Keep the pendant's burn separate from the meteor's native burn stacks.

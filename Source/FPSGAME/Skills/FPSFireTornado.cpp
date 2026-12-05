@@ -72,6 +72,7 @@ void AFPSFireTornado::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
     DOREPLIFETIME(AFPSFireTornado, NetPosition);
     DOREPLIFETIME(AFPSFireTornado, NetStartedAt);
     DOREPLIFETIME(AFPSFireTornado, bNetActivated);
+    DOREPLIFETIME(AFPSFireTornado, bNetBlocked);
     DOREPLIFETIME(AFPSFireTornado, bNetDissipating);
 }
 
@@ -393,9 +394,12 @@ void AFPSFireTornado::ActivateTornado()
     DamageScanClock = 0.f;
     GrassStampClock = 0.f;
     RumbleClock = 0.f;
+    IceWallBurnClock = 0.f;
+    bBlockedStationary = false;
     if (HasAuthority())
     {
         bNetActivated = true;
+        bNetBlocked = false;
         if (const auto* GS = GetWorld()->GetGameState()) NetStartedAt = GS->GetServerWorldTimeSeconds();
         ForceNetUpdate();
     }
@@ -451,10 +455,26 @@ void AFPSFireTornado::TriggerEndBlast()
     }
 
     for (AActor* Target : Candidates) Query.AddIgnoredActor(Target);
-    const FVector ExposureFrom = CurrentPosition + FVector(0.f, 0.f, 85.f);
+    const float MidZ = FMath::Min(260.f, CastSnapshot.Height * 0.55f);
     for (AActor* Target : Candidates)
     {
-        if (!MagicOcclusion::HasExposure(GetWorld(), Target, ExposureFrom, Query, Caster.Get())) continue;
+        const float TargetRelZ = FMath::Clamp(static_cast<float>(Target->GetActorLocation().Z - CurrentPosition.Z),
+            35.f, FMath::Max(35.f, CastSnapshot.Height - 35.f));
+        const FVector Probes[3] = {
+            CurrentPosition + FVector(0.f, 0.f, 85.f),
+            CurrentPosition + FVector(0.f, 0.f, TargetRelZ),
+            CurrentPosition + FVector(0.f, 0.f, MidZ)
+        };
+        bool bExposed = false;
+        for (const FVector& Probe : Probes)
+        {
+            if (MagicOcclusion::HasExposure(GetWorld(), Target, Probe, Query, Caster.Get()))
+            {
+                bExposed = true;
+                break;
+            }
+        }
+        if (!bExposed) continue;
         if (Model->ApplyFireTornadoEndBlastHit(Caster.Get(), Target, CastSnapshot, CurrentPosition, Rewards))
         {
             if (!Target->ActorHasTag(TEXT("Summoned")) && !Target->ActorHasTag(TEXT("NoSkillTraining")))
@@ -613,13 +633,29 @@ void AFPSFireTornado::DamageScan()
     }
 
     for (AActor* Target : Candidates) Query.AddIgnoredActor(Target);
-    const FVector ExposureFrom = CurrentPosition + FVector(0.f, 0.f, 85.f);
+    const float MidZ = FMath::Min(260.f, CastSnapshot.Height * 0.55f);
 
     for (AActor* Target : Candidates)
     {
         float& NextAllowed = NextTargetTickAt.FindOrAdd(Target);
         if (Age < NextAllowed) continue;
-        if (!MagicOcclusion::HasExposure(GetWorld(), Target, ExposureFrom, Query, Caster.Get())) continue;
+        const float TargetRelZ = FMath::Clamp(static_cast<float>(Target->GetActorLocation().Z - CurrentPosition.Z),
+            35.f, FMath::Max(35.f, CastSnapshot.Height - 35.f));
+        const FVector Probes[3] = {
+            CurrentPosition + FVector(0.f, 0.f, 85.f),
+            CurrentPosition + FVector(0.f, 0.f, TargetRelZ),
+            CurrentPosition + FVector(0.f, 0.f, MidZ)
+        };
+        bool bExposed = false;
+        for (const FVector& Probe : Probes)
+        {
+            if (MagicOcclusion::HasExposure(GetWorld(), Target, Probe, Query, Caster.Get()))
+            {
+                bExposed = true;
+                break;
+            }
+        }
+        if (!bExposed) continue;
 
         if (Model->ApplyFireTornadoHit(Caster.Get(), Target, CastSnapshot, CurrentPosition, Rewards))
         {
@@ -671,11 +707,12 @@ void AFPSFireTornado::UpdatePresentation(float Delta)
 
     if (ColumnFX)
     {
+        const bool bStationary = bDissipating || bBlockedStationary || (!HasAuthority() && bNetBlocked);
         ColumnFX->SetVariableFloat(TEXT("User.Radius"), CastSnapshot.Radius * ActiveScale);
         ColumnFX->SetVariableFloat(TEXT("User.Height"), CastSnapshot.Height * ActiveScale);
         ColumnFX->SetVariableFloat(TEXT("User.Intensity"), Intensity);
         ColumnFX->SetVariableVec3(TEXT("User.ForwardDir"), Forward);
-        ColumnFX->SetVariableFloat(TEXT("User.MoveSpeed"), bDissipating ? 0.f : CastSnapshot.MoveSpeed);
+        ColumnFX->SetVariableFloat(TEXT("User.MoveSpeed"), bStationary ? 0.f : CastSnapshot.MoveSpeed);
     }
 
     if (ScorchDecal && ScorchMID)
@@ -814,28 +851,70 @@ void AFPSFireTornado::Tick(float Delta)
         return;
     }
 
+    const float TotalDuration = FMath::Max(0.25f, CastSnapshot.Duration);
+    if (Age >= TotalDuration)
+    {
+        BeginDissipate();
+        UpdatePresentation(Delta);
+        return;
+    }
+
     const float Remaining = FMath::Max(0.f, CastSnapshot.Distance - Travelled);
     const float StepDist = FMath::Min(Remaining, CastSnapshot.MoveSpeed * Delta);
     if (StepDist > KINDA_SMALL_NUMBER)
     {
-        FVector NextPos, GroundNormal;
+        FVector NextPos;
         AActor* Blocker = nullptr;
-        if (FireTornadoPath::StepGround(GetWorld(), Caster.Get(), this, CurrentPosition, Forward, StepDist, CastSnapshot.Radius, NextPos, GroundNormal, &Blocker))
+        if (FireTornadoPath::StepPlane(GetWorld(), Caster.Get(), this, CurrentPosition, Forward, StepDist, CastSnapshot.Radius, NextPos, &Blocker))
         {
             CurrentPosition = NextPos;
             Travelled += StepDist;
+            if (bBlockedStationary)
+            {
+                bBlockedStationary = false;
+                bNetBlocked = false;
+                IceWallBurnClock = 0.f;
+                ForceNetUpdate();
+            }
             NetPosition = CurrentPosition;
             SetActorLocation(CurrentPosition);
         }
         else
         {
-            // Apply one impact tick to a struck IceWall before dissipating.
+            // Advance any remaining safe clearance so the vortex lingers flush against the obstacle until full duration expires.
+            const float Partial = FVector::Dist2D(CurrentPosition, NextPos);
+            if (Partial > 0.5f)
+            {
+                CurrentPosition = NextPos;
+                Travelled += Partial;
+                NetPosition = CurrentPosition;
+                SetActorLocation(CurrentPosition);
+            }
+            const bool bNewlyBlocked = !bBlockedStationary;
+            if (bNewlyBlocked)
+            {
+                bBlockedStationary = true;
+                bNetBlocked = true;
+                IceWallBurnClock = CastSnapshot.TickSeconds;
+                ForceNetUpdate();
+            }
             if (auto* Wall = Cast<AFPSIceWall>(Blocker); Wall && Caster.IsValid() && CastSnapshot.Damage > 0.f)
-                UGameplayStatics::ApplyDamage(Wall, CastSnapshot.Damage * 2.f, Caster->GetController(), Caster.Get(), UFireTornadoDamage::StaticClass());
-            BeginDissipate();
-            UpdatePresentation(Delta);
-            return;
+            {
+                IceWallBurnClock += bNewlyBlocked ? 0.f : Delta;
+                const float BurnInterval = FMath::Max(0.15f, CastSnapshot.TickSeconds);
+                if (IceWallBurnClock >= BurnInterval)
+                {
+                    IceWallBurnClock -= BurnInterval;
+                    UGameplayStatics::ApplyDamage(Wall, CastSnapshot.Damage, Caster->GetController(), Caster.Get(), UFireTornadoDamage::StaticClass());
+                }
+            }
         }
+    }
+    else if (!bBlockedStationary)
+    {
+        // Reached max horizontal travel right at the end of duration.
+        bBlockedStationary = true;
+        bNetBlocked = true;
     }
 
     DamageScanClock += Delta;
@@ -846,7 +925,7 @@ void AFPSFireTornado::Tick(float Delta)
     }
 
     UpdatePresentation(Delta);
-    if (Travelled >= CastSnapshot.Distance - 1.f || Age >= CastSnapshot.Duration + 0.35f)
+    if (Age >= TotalDuration)
         BeginDissipate();
 }
 

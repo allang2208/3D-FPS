@@ -4,19 +4,24 @@
 #include "Components/ActorComponent.h"
 #include "../../Skills/ShieldSlamTypes.h"
 #include "../../Skills/ShieldChargeTypes.h"
+#include "../../Skills/ShieldThrowTypes.h"
+#include "OffhandShieldPistolBrace.h"
 #include "OffhandShieldComponent.generated.h"
 
 class UAnimSequence;
 class UCameraComponent;
 class UColdSteelStatusModel;
 class UKukriArmsMeshComponent;
+class ULineBatchComponent;
 class USkeletalMeshComponent;
 class UStaticMeshComponent;
 class USoundBase;
 class UFPSFootstepAudioComponent;
 class AFPSGAMECharacter;
+class AAvengerShieldProjectile;
 struct FShieldSlamCast;
 struct FShieldChargeCast;
+struct FShieldThrowCast;
 struct FStreamableHandle;
 
 /**
@@ -99,6 +104,24 @@ public:
     /** Authoritative Path 2 Col 1 (逆势蓄震) radial weakness shockwave + stamina refund on frontal block. */
     static void ExecuteAuthoritativeShieldChargeCounterShock(AFPSGAMECharacter* Pawn, UColdSteelStatusModel* Profile,
         const FVector& Origin, const FShieldChargeCast& Cast, bool bPlayLocalFX);
+
+    // Avenger's Shield / 复仇飞盾 (shieldThrow) state machine & projectile handoff
+    bool IsShieldThrowActive() const { return ThrowPhase != EShieldThrowPhase::Inactive; }
+    bool IsShieldAbsentFromHand() const;
+    bool IsThrowAimPreviewActive() const { return bThrowAimPreview; }
+    void SetThrowAimPreview(bool bActive);
+    void ReleaseThrowAimPreview();
+    bool BeginShieldThrow();
+    void CancelShieldThrow(bool bDestroyProjectile = true);
+    FString ShieldThrowStatusText() const;
+    void GetShieldThrowCameraMotion(FVector& OutLoc, FRotator& OutRot, float& OutFOV) const;
+    bool GetShieldThrowCatchWorldTransform(FTransform& OutTransform) const;
+    void NotifyShieldThrowRemoteImpact(float Strength = 1.f);
+    void BeginShieldThrowCatchFromProjectile(AAvengerShieldProjectile* Projectile);
+    void NotifyShieldThrowProjectileReturned(AAvengerShieldProjectile* Projectile, int32 HitCount, int32 KillCount);
+    void NotifyShieldThrowServerResult(bool bAccepted);
+    void HandleShieldThrowServerEvent(uint8 EventKind, const FVector& WorldPos, int32 HitCount, int32 KillCount);
+
     void AdvanceActionBeforeCamera(float Delta);
     bool GetQuickCombatStrikeProbe(FVector& Origin);
     /** Main-hand weapon clearance during ShieldBash / ShieldSlam (with smooth cancel-return blending). */
@@ -108,7 +131,7 @@ public:
     bool EvaluatePistolBashClearance(float WeaponADSFactor, FVector& InOutLocation, FQuat& InOutRotation) const;
     bool GetSpellbookBashClearance(FVector& OutOffset, FQuat& OutRotation, FVector& OutPivot) const;
     bool GetUnarmedBashClearance(FVector& OutOffset, FQuat& OutRotation, FVector& OutPivot) const;
-    /** Sample body-native 3P pose state (0=Carry, 1=Equip, 2=Yield, 3=Guard, 4=GuardHit, 5=GuardBreak, 6=Bash, 7=Slam, 8=Charge). */
+    /** Sample body-native 3P pose state (0=Carry, 1=Equip, 2=Yield, 3=Guard, 4=GuardHit, 5=GuardBreak, 6=Bash, 7=Slam, 8=Charge, 9=PistolBraceADS). */
     void SampleBodyShieldState(uint8& OutPose, float& OutProgress) const;
     FName CurrentClipName() const { return CurrentClip; }
     float CurrentClipElapsed() const { return Elapsed; }
@@ -117,7 +140,14 @@ public:
     USkeletalMeshComponent* ArmsMesh() const;
     UStaticMeshComponent* StaticShieldMesh() const { return ShieldMesh; }
 
-    // Guard presentation interface invoked by UMeleeGuardComponent for Shield & KukriShield hosts.
+    /** Paired 1P pistol+shield single-hand hipfire & perpendicular ADS framing weight (0..1). */
+    float PistolFramingWeight() const;
+    /** Paired 1P pistol+shield anatomical arm solvers invoked during FinalizeBoneTransform. */
+    void ApplyPistolLeftArm(USkeletalMeshComponent& ShieldArms, const TArray<int32>& LeftChain, TArray<FTransform>& Pose);
+    void ApplyPistolRightArm(USkeletalMeshComponent& Gun, TArray<FTransform>& Pose);
+
+    // Guard presentation interface invoked by UMeleeGuardComponent for Shield, KukriShield & PistolShield hosts.
+    FName GuardClipForHost(bool bPistolShield, bool bHit = false) const;
     bool CanPresentGuard() const;
     bool CanUseGuardPresentation() const;
     bool CanQueueGuard() const;
@@ -143,8 +173,16 @@ private:
     void TriggerShieldSlamContact();
     void PlayShieldSlamAudio(bool bImpact, const FVector& CuePos, bool bWorldOnly = false, int32 HitCount = 1) const;
     void AdvanceShieldCharge(float Delta);
+    void AdvanceShieldChargePendingEarthshatter(float Delta);
     void FinishShieldCharge(bool bCancelled);
     void PlayShieldChargeAudio(uint8 CueKind, const FVector& CuePos, int32 HitCount = 1) const;
+    void AdvanceShieldThrow(float Delta);
+    bool CanStartThrowAimPreview(bool bPostNotices) const;
+    void RefreshThrowAimPreview();
+    void LaunchShieldThrowProjectile();
+    void PlayShieldThrowAudio(uint8 CueKind, const FVector& CuePos) const;
+    void UpdatePistolBraceKinematics(float Delta, const AFPSGAMECharacter* Pawn, bool bPistolIdleRelax, bool bBracedActive, bool bGuardReactingNow);
+    void CachePistolRightGun(USkeletalMeshComponent& Gun);
     float EvaluateLiveGuardClearanceWeight() const;
     bool SampleBaseBashClearance(FVector& OutOffset, FVector& OutAngles) const;
 
@@ -205,6 +243,10 @@ private:
     float ChargeGuardHalfAngleDegrees = 70.f;
     bool bChargeSlowImmune = false;
     bool bChargeEarthshatterFired = false;
+    bool bChargePendingAirEarthshatter = false;
+    float ChargeAirEarthshatterRemaining = 0.f;
+    int32 ChargeAirEarthshatterCounterStacks = 0;
+    FShieldChargeCast ChargeAirEarthshatterCast;
     bool bChargeMomentumGranted = false;
     int32 ChargeCounterStacks = 0;
     int32 ChargeRefluxUsed = 0;
@@ -220,6 +262,22 @@ private:
     FVector ChargeDirection = FVector::ForwardVector;
     FVector ChargePrevLocation = FVector::ZeroVector;
     TSet<TWeakObjectPtr<AActor>> ChargeHitTargets;
+
+    enum class EShieldThrowPhase : uint8 { Inactive = 0, Throwing, InFlight, Catching };
+    EShieldThrowPhase ThrowPhase = EShieldThrowPhase::Inactive;
+    bool bThrowAimPreview = false;
+    bool bThrowReleased = false;
+    bool bThrowUsedClientRPC = false;
+    bool bThrowCatchSlamAudioDone = false;
+    float ThrowAge = 0.f;
+    float ThrowFlightElapsed = 0.f;
+    float ThrowCatchAge = 0.f;
+    float ThrowRemoteImpactAge = -1.f;
+    float ThrowRemoteImpactStrength = 0.f;
+    FShieldThrowCast ThrowCastSnapshot;
+    TWeakObjectPtr<AAvengerShieldProjectile> ActiveThrownShield;
+    UPROPERTY(Transient) TObjectPtr<ULineBatchComponent> ThrowAimPreviewLines;
+
     float SwayBlend = 0.f;
     float GaitPhase = 0.f;
     FVector SmoothedOffset = FVector::ZeroVector;
@@ -229,4 +287,20 @@ private:
     FVector BashReturnOffset = FVector::ZeroVector;
     FVector BashReturnAngles = FVector::ZeroVector;
     float GuardClearanceWeight = 0.f;
+    float PistolBraceAlpha = 0.f;
+    float PistolBraceSettleAge = -1.f;
+    float PistolIdleRelaxAlpha = 0.f;
+    float PistolRightWeight = 0.f;
+    OffhandShieldPistolBrace::FLeftBraceInput LeftBraceIK;
+    TWeakObjectPtr<USkeletalMesh> PistolRightGunMesh;
+    int32 PistolRightClavicle = INDEX_NONE;
+    int32 PistolRightUpper = INDEX_NONE;
+    int32 PistolRightLower = INDEX_NONE;
+    int32 PistolRightHand = INDEX_NONE;
+    int32 PistolRightTwist01 = INDEX_NONE;
+    int32 PistolRightTwist02 = INDEX_NONE;
+    TArray<int32> PistolRightBones;
+    TArray<FTransform> PistolRightReference;
+    TArray<FTransform> PistolRightSource;
+    TArray<FTransform> PistolRightTarget;
 };

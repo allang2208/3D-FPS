@@ -18,6 +18,7 @@ class FPSGAME_API UColdSteelNpcDialogue : public UUserWidget
     GENERATED_BODY()
 public:
     void Configure(UChapelDialogueComponent* Owner);
+    bool HandleEscapeKey();
 protected:
     virtual TSharedRef<SWidget> RebuildWidget() override;
     virtual void NativeConstruct() override;

@@ -19,6 +19,7 @@
 #include "../Skills/FPSElectricMagicComponent.h"
 #include "../Skills/FPSFireMagicComponent.h"
 #include "../Skills/FPSIceArmorComponent.h"
+#include "../Skills/FPSSanctuaryDomainComponent.h"
 #include "../Skills/FPSLightningHasteComponent.h"
 #include "../Weapons/RuneSwordComponent.h"
 #include "../Weapons/MeleeGuardComponent.h"
@@ -217,9 +218,10 @@ float AFPSGAMECharacter::TakeDamage(float DamageAmount, const FDamageEvent& Dama
     if(const auto* Fire=FindComponentByClass<UFPSFireMagicComponent>())
         DamageAmount*=Fire->DragonBreathDamageTakenMultiplier()*Fire->FlameArmorDamageTakenMultiplier();
     if(const auto* Ice=FindComponentByClass<UFPSIceArmorComponent>())DamageAmount*=Ice->DamageTakenMultiplier();
+    if(const auto* Sanctuary=FindComponentByClass<UFPSSanctuaryDomainComponent>())DamageAmount*=Sanctuary->DamageTakenMultiplier();
     if(const auto* Haste=GetLightningHaste())DamageAmount*=Haste->DamageTakenMultiplier();
     if(const auto* CoverStatus=FindComponentByClass<UCombatStatusFormula>())
-        DamageAmount*=CoverStatus->IceWallCoverDamageMultiplier()*CoverStatus->FrostBastionDamageMultiplier()*CoverStatus->ThunderJudgmentWardDamageMultiplier()*CoverStatus->ShieldChargeWardDamageMultiplier();
+        DamageAmount*=CoverStatus->IceWallCoverDamageMultiplier()*CoverStatus->FrostBastionDamageMultiplier()*CoverStatus->ThunderJudgmentWardDamageMultiplier()*CoverStatus->ShieldChargeWardDamageMultiplier()*CoverStatus->ShieldThrowFlightDamageMultiplier();
     if(DebugInvincible)return 0.f;
     // A parry returns zero to the attack caller before damage events or its
     // on-hit status effects are emitted. Armor has already been applied once.

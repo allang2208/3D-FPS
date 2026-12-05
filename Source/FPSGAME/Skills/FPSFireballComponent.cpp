@@ -25,6 +25,7 @@
 #include "FPSHolyLightComponent.h"
 #include "FPSIceArmorComponent.h"
 #include "FPSLightningHasteComponent.h"
+#include "FPSSanctuaryDomainComponent.h"
 #include "FPSFireMagicComponent.h"
 #include "../Weapons/RuneOrbBladesComponent.h"
 #include "FPSCastingMeshComponent.h"
@@ -540,6 +541,7 @@ void UFPSFireballComponent::InterruptForPriority()
     else if(auto* Holy=GetOwner()->FindComponentByClass<UFPSHolyLightComponent>();Holy&&Holy->HasUnreleasedCast())Unreleased=TEXT("holyLight");
     else if(auto* IceArmor=GetOwner()->FindComponentByClass<UFPSIceArmorComponent>();IceArmor&&IceArmor->HasUnreleasedCast())Unreleased=TEXT("iceArmor");
     else if(auto* LightningHaste=GetOwner()->FindComponentByClass<UFPSLightningHasteComponent>();LightningHaste&&LightningHaste->HasUnreleasedCast())Unreleased=TEXT("lightningHaste");
+    else if(auto* Sanctuary=GetOwner()->FindComponentByClass<UFPSSanctuaryDomainComponent>();Sanctuary&&Sanctuary->HasUnreleasedCast())Unreleased=TEXT("sanctuaryDomain");
     else if(auto* Lightning=GetOwner()->FindComponentByClass<UFPSLightningComponent>();Lightning&&Lightning->HasUnreleasedCast())Unreleased=TEXT("lightning");
     else if(auto* FireMagic=GetOwner()->FindComponentByClass<UFPSFireMagicComponent>();FireMagic&&!FireMagic->UnreleasedSkill().IsNone())Unreleased=FireMagic->UnreleasedSkill();
     else if(Refund>0.f&&!Spell)Unreleased=TEXT("fireball");
@@ -555,6 +557,7 @@ void UFPSFireballComponent::InterruptForPriority()
     if(auto* HolyLight=GetOwner()->FindComponentByClass<UFPSHolyLightComponent>())HolyLight->InterruptPending();
     if(auto* IceArmor=GetOwner()->FindComponentByClass<UFPSIceArmorComponent>())IceArmor->Cancel();
     if(auto* LightningHaste=GetOwner()->FindComponentByClass<UFPSLightningHasteComponent>())LightningHaste->Cancel();
+    if(auto* Sanctuary=GetOwner()->FindComponentByClass<UFPSSanctuaryDomainComponent>())Sanctuary->Cancel();
     if(auto* FireMagic=GetOwner()->FindComponentByClass<UFPSFireMagicComponent>())FireMagic->CancelPending();
     if(auto* Blizzard=GetOwner()->FindComponentByClass<UFPSBlizzardComponent>())Blizzard->InterruptPending(Spell==Blizzard&&PendingContact);
     if(auto* FireTornado=GetOwner()->FindComponentByClass<UFPSFireTornadoComponent>())FireTornado->InterruptPending(Spell==FireTornado&&PendingContact);

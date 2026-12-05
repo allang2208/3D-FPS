@@ -62,8 +62,8 @@ const TArray<FName>& UColdSteelStatusModel::SkillCatalog() const
     static const TArray<FName> Ids={
         TEXT("rifleMastery"),TEXT("pistolMastery"),TEXT("twoHandedMastery"),TEXT("oneHandedMastery"),TEXT("swordMastery"),TEXT("bluntMastery"),TEXT("shieldMastery"),
         TEXT("machineGunMastery"),TEXT("shotgunMastery"),TEXT("bowMastery"),TEXT("heartPiercingArrow"),TEXT("illuminationArrow"),TEXT("magicArrowRain"),TEXT("elementalArrow"),
-        TEXT("heavyStrike"),TEXT("swordUppercut"),TEXT("leapStrike"),TEXT("chainSlash"),TEXT("shadowStepSlash"),TEXT("shieldSlam"),TEXT("shieldCharge"),TEXT("whirlwind"),TEXT("dashAttack"),TEXT("criticalStrike"),TEXT("dodge"),
-        TEXT("dexterousHands"),TEXT("fireball"),TEXT("fireTornado"),TEXT("iceSpike"),TEXT("iceWall"),TEXT("blizzard"),TEXT("absoluteZero"),TEXT("meteor"),TEXT("flameArmor"),TEXT("iceArmor"),TEXT("lightningHaste"),TEXT("dragonBreath"),TEXT("lightningStrike"),TEXT("stormDomain"),TEXT("thunderLance"),TEXT("thunderJudgment"),TEXT("holyLight"),TEXT("quickCombat")};
+        TEXT("heavyStrike"),TEXT("swordUppercut"),TEXT("leapStrike"),TEXT("chainSlash"),TEXT("shadowStepSlash"),TEXT("shieldSlam"),TEXT("shieldCharge"),TEXT("shieldThrow"),TEXT("whirlwind"),TEXT("dashAttack"),TEXT("criticalStrike"),TEXT("dodge"),
+        TEXT("dexterousHands"),TEXT("fireball"),TEXT("fireTornado"),TEXT("iceSpike"),TEXT("iceWall"),TEXT("blizzard"),TEXT("absoluteZero"),TEXT("meteor"),TEXT("flameArmor"),TEXT("iceArmor"),TEXT("lightningHaste"),TEXT("dragonBreath"),TEXT("lightningStrike"),TEXT("stormDomain"),TEXT("thunderLance"),TEXT("thunderJudgment"),TEXT("holyLight"),TEXT("sanctuaryDomain"),TEXT("quickCombat")};
     return Ids;
 }
 
@@ -87,6 +87,7 @@ const FColdSteelSkillDefinition& UColdSteelStatusModel::DevelopmentSkillDefiniti
     if(Id==TEXT("iceArmor"))return IceArmorDefinition();
     if(Id==TEXT("lightningHaste"))return LightningHasteDefinition();
     if(Id==TEXT("holyLight"))return HolyLightDefinition();
+    if(Id==TEXT("sanctuaryDomain"))return SanctuaryDomainDefinition();
     if(Id==TEXT("quickCombat"))return QuickCombatDefinition();
     return MasteryDefinition(Id);
 }

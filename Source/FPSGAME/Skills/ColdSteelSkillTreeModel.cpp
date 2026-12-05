@@ -93,7 +93,7 @@ void UColdSteelStatusModel::QueueSkillTreeNotices(const FColdSteelProfile& Befor
             FColdSteelProgressNotice Notice; Notice.bUpgrade = true; Notice.Icon = D.Icon;
             Notice.Title = FString::Printf(TEXT("可以习得：%s"), *D.Name);
             FString Conditions; for(const auto& R : N.Requires) Conditions += (Conditions.IsEmpty() ? TEXT("") : TEXT(" · ")) + RequirementLabel(*this, R);
-            Notice.Detail = FString::Printf(TEXT("%s 已满足　按 P 免费习得"), *Conditions);
+            Notice.Detail = FString::Printf(TEXT("%s 已满足　按 T 免费习得"), *Conditions);
             ProgressNotices.Add(MoveTemp(Notice));
         }
     }

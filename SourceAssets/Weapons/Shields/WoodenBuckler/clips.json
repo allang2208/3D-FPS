@@ -1,5 +1,5 @@
 {
-  "revision": "WoodenBucklerAnim20261130-ChargeV4LinearAccel",
+  "revision": "WoodenBucklerAnim20261204-AvengerShieldV1",
   "fps": 120,
   "shield_diameter_cm": 52.5,
   "shield_in_hand_l": {
@@ -55,7 +55,17 @@
     "charge_brace_seconds": 0.2,
     "charge_rush_end_seconds": 0.62,
     "charge_ram_peak_seconds": 0.62,
-    "charge_arrest_end_seconds": 0.75
+    "charge_arrest_end_seconds": 0.75,
+    "throw_length_seconds": 0.6667,
+    "throw_backswing_seconds": 0.2,
+    "throw_release_seconds": 0.3,
+    "throw_follow_seconds": 0.3667,
+    "throw_hold_end_seconds": 0.5,
+    "catch_length_seconds": 0.5667,
+    "catch_contact_seconds": 0.1333,
+    "catch_bite_seconds": 0.1667,
+    "catch_absorb_seconds": 0.3,
+    "catch_rebound_seconds": 0.3833
   },
   "clips": [
     {
@@ -408,6 +418,150 @@
         -0.14,
         -0.02
       ]
+    },
+    {
+      "name": "PistolBrace",
+      "length": 2.0,
+      "frames": 241,
+      "loop": false,
+      "hold_start": 0.2,
+      "ergo": {
+        "max_reach": 0.648,
+        "rho": [
+          57.5,
+          75.2
+        ],
+        "twist": [
+          -31.2,
+          -13.5
+        ],
+        "ext": [
+          20.0,
+          20.0
+        ],
+        "uln": [
+          3.6,
+          3.6
+        ],
+        "roll_u": [
+          -22.9,
+          24.5
+        ],
+        "max_dtw": 1.1
+      },
+      "min_eye_cm": 26.44,
+      "max_strap_err_cm": 0.0,
+      "key_top_ndc_y": 0.257,
+      "key_fwd_cam": [
+        0.98,
+        -0.18,
+        -0.06
+      ]
+    },
+    {
+      "name": "PistolBraceHit",
+      "length": 0.32,
+      "frames": 39,
+      "loop": false,
+      "hold_start": 0.0,
+      "ergo": {
+        "max_reach": 0.646,
+        "rho": [
+          71.5,
+          75.0
+        ],
+        "twist": [
+          -31.0,
+          -27.5
+        ],
+        "ext": [
+          20.0,
+          20.0
+        ],
+        "uln": [
+          3.6,
+          3.6
+        ],
+        "roll_u": [
+          23.6,
+          24.6
+        ],
+        "max_dtw": 0.8
+      },
+      "min_eye_cm": 25.5,
+      "max_strap_err_cm": 0.0,
+      "key_top_ndc_y": 0.257,
+      "key_fwd_cam": [
+        0.98,
+        -0.18,
+        -0.06
+      ]
+    },
+    {
+      "name": "Throw",
+      "length": 0.6667,
+      "frames": 81,
+      "loop": false,
+      "hold_start": 0.3,
+      "ergo": {
+        "max_reach": 0.836,
+        "rho": [
+          12.5,
+          57.5
+        ],
+        "twist": [
+          -13.5,
+          31.5
+        ],
+        "ext": [
+          17.2,
+          20.0
+        ],
+        "uln": [
+          3.6,
+          7.3
+        ],
+        "roll_u": [
+          -35.7,
+          -2.1
+        ],
+        "max_dtw": 2.8
+      },
+      "min_3d_cm": 32.36,
+      "max_strap_err_cm": 0.0
+    },
+    {
+      "name": "ThrowCatch",
+      "length": 0.5667,
+      "frames": 69,
+      "loop": false,
+      "hold_start": 0.1333,
+      "ergo": {
+        "max_reach": 0.781,
+        "rho": [
+          12.5,
+          57.5
+        ],
+        "twist": [
+          -13.5,
+          31.5
+        ],
+        "ext": [
+          17.2,
+          20.0
+        ],
+        "uln": [
+          3.6,
+          7.3
+        ],
+        "roll_u": [
+          -27.7,
+          -5.0
+        ],
+        "max_dtw": 3.5
+      },
+      "min_3d_cm": 27.68,
+      "max_strap_err_cm": 0.0
     }
   ]
 }

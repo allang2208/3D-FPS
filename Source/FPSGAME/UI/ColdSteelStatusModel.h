@@ -82,6 +82,14 @@ public:
     void ApplyShieldChargeReflux(float CooldownSeconds,float StaminaAmount);
     void RestoreShieldChargeStamina(float StaminaAmount);
     void TrainShieldCharge(int32 Hits,int32 Kills);
+    FShieldThrowCast ShieldThrowStats(int32 AtLevel=-1,bool bApplySpecs=true) const;
+    float ShieldThrowCooldown() const { return HasNoAbilityCooldown()?0.f:Current.ShieldThrowCooldown; }
+    float ShieldThrowCooldownDuration() const { return Current.ShieldThrowCooldownDuration; }
+    bool CommitShieldThrowCast(const FShieldThrowCast& Cast);
+    void ApplyShieldThrowReceipt(double TotalSpent,float Cooldown,float Duration,int64 Revision,double ServerAt);
+    void ApplyShieldThrowReflux(float ThrowCooldownSeconds,float OtherShieldCooldownSeconds,float StaminaAmount,float ThrowPercentRefund=0.f);
+    int32 TopOffShieldThrowPistolMagazine(float Fraction);
+    void TrainShieldThrow(int32 Hits,int32 Kills);
     void TrainShieldMastery(int32 Experience);
     double ShieldDefenseBonusRatio() const { return double(MasteryEffect(TEXT("shieldMastery")).DamagePercent); }
     FWhirlwindCast ZhufengWhirlwindStats() const;
@@ -718,6 +726,16 @@ public:
     bool BeginIceArmorCast(const FIceArmorCast& Spell);
     void ApplyIceArmorReflux(float CooldownSeconds);
     void FinishIceArmorTraining(int32 Experience);
+    const FColdSteelSkillDefinition& SanctuaryDomainDefinition() const{return SanctuaryDomainSkill;}
+    FColdSteelSkillProgress SanctuaryDomainProgress() const;
+    FSanctuaryDomainCast SanctuaryDomainStats(int32 AtLevel=-1,bool bApplySpecs=true) const;
+    float SanctuaryDomainCooldown() const{return HasNoAbilityCooldown()?0.f:Current.SanctuaryDomainCooldown;}
+    float SanctuaryDomainCooldownDuration() const{return Current.SanctuaryDomainCooldownDuration;}
+    bool BeginSanctuaryDomainCast(const FSanctuaryDomainCast& Spell);
+    bool ApplySanctuaryDomainHit(APawn* Caster,AActor* Target,const FVector& Origin,const FSanctuaryDomainCast& Spell,float Damage,FSanctuaryDomainRewards& Batch,float BonusToughness=0.f,bool* bOutKilled=nullptr);
+    bool ApplySanctuaryDomainHeal(APawn* Caster,AActor* Target,const FSanctuaryDomainCast& Spell,FSanctuaryDomainRewards& Batch);
+    void ApplySanctuaryDomainReflux(float CooldownSeconds,float ManaAmount);
+    void FinishSanctuaryDomainCast(const FSanctuaryDomainRewards& Batch);
     const FColdSteelSkillDefinition& LightningHasteDefinition() const{return LightningHasteSkill;}
     FLightningHasteCast LightningHasteStats(int32 AtLevel=-1,bool bApplySpecs=true) const;
     float LightningHasteCooldown() const{return HasNoAbilityCooldown()?0.f:Current.LightningHasteCooldown;}
@@ -852,6 +870,7 @@ private:
     friend class AColdSteelPickup;
     FColdSteelSkillDefinition MeteorSkill,FlameArmorSkill,DragonBreathSkill;
     FColdSteelSkillDefinition IceArmorSkill;
+    FColdSteelSkillDefinition SanctuaryDomainSkill;
     FColdSteelSkillDefinition LightningHasteSkill;
     FColdSteelSkillDefinition IceWallSkill;
     FColdSteelSkillDefinition BlizzardSkill;

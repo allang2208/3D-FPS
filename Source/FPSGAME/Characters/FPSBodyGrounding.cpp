@@ -35,7 +35,7 @@ void FFPSBodyGrounding::Update(USkeletalMeshComponent& Mesh,const UFPSPlayerBody
     const bool Pushed=Anim.Clock-Anim.Reactions.PushAt<Anim.Reactions.PushSeconds;
     // The authored Kukri step and active shield bash/slam/charge are not ordinary idle/walk foot plants.
     // Locking feet to the previous stance drags the boots behind an accelerating charge or erases the step-in.
-    const bool ShieldAction=Anim.BodyState.ShieldPose==6||Anim.BodyState.ShieldPose==7||Anim.BodyState.ShieldPose==8;
+    const bool ShieldAction=Anim.BodyState.ShieldPose==6||Anim.BodyState.ShieldPose==7||Anim.BodyState.ShieldPose==8||Anim.BodyState.ShieldPose==10||Anim.BodyState.ShieldPose==11;
     const bool Melee=FPSBodyMelee::Active(Anim.BodyState)||FPSBodyKukriMotion::IsAttack(Anim.BodyState)||
         ShieldAction||Feet[0].bAuthoredAttackStep||Feet[1].bAuthoredAttackStep;
     const bool CanTurn=Grounded&&Anim.Speed<15.f&&!Anim.Reactions.bStunned&&!Pushed&&!Melee;

@@ -69,11 +69,11 @@ void ApplyLeapMotion(UCharacterMovementComponent* Move,const FVector& Start,cons
 bool LeapGround(UWorld* World,APawn* Pawn,const FVector& Top,const FVector& Bottom,FHitResult& Hit)
 {
     FCollisionQueryParams Q(SCENE_QUERY_STAT(LeapStrikeFloor),false,Pawn);
-    for(int32 I=0;I<12;++I)
+    for(int32 I=0;I<24;++I)
     {
         if(!World->LineTraceSingleByChannel(Hit,Top,Bottom,ECC_Visibility,Q))return false;
         auto* Actor=Hit.GetActor();
-        if(!Actor||(!Actor->IsA<APawn>()&&!Actor->FindComponentByClass<UMonsterCombatComponent>()))return true;
+        if(!Actor||((!Actor->IsA<APawn>()||Actor->ActorHasTag(TEXT("VillageDefense")))&&!Actor->FindComponentByClass<UMonsterCombatComponent>()))return true;
         Q.AddIgnoredActor(Actor);
     }
     return false;
@@ -166,7 +166,13 @@ bool UProductionToolComponent::CommitLeapStrike(const FVector& Target,const FVec
     LeapWeapon=Item->InstanceId;
     SetLeapAimPreview(false);LeapRequestDirection=Direction;
     if(++LeapSerial==0)++LeapSerial;
-    if(!Pawn->HasAuthority()){bLeapPending=true;ServerBeginLeapStrike(LeapSerial,LeapWeapon,Direction,Target);return true;}
+    if(!Pawn->HasAuthority())
+    {
+        bLeapPending=true;
+        LeapPendingExpiresAt=GetWorld()?GetWorld()->GetTimeSeconds()+double(LeapStrike::PendingRpcTimeoutSeconds):0.;
+        ServerBeginLeapStrike(LeapSerial,LeapWeapon,Direction,Target);
+        return true;
+    }
     return StartLeapStrike(Target,Floor,Normal,LeapClock(GetWorld()),Model->LeapStrikeStats());
 }
 void UProductionToolComponent::ServerBeginLeapStrike_Implementation(uint32 Serial,const FString& WeaponId,FVector_NetQuantizeNormal Direction,FVector_NetQuantize RequestedTarget)
@@ -192,7 +198,7 @@ void UProductionToolComponent::ClientLeapStrikeResult_Implementation(uint32 Seri
 {
     if(auto* Model=ColdSteelAuthority::ForPawn(Character.Get()))
         Model->ApplyLeapStrikeReceipt(TotalSpent,Cooldown,Duration,Revision,StartedAt);
-    if(Serial!=LeapSerial)return;const bool Requested=bLeapPending;bLeapPending=false;
+    if(Serial!=LeapSerial)return;const bool Requested=bLeapPending;bLeapPending=false;LeapPendingExpiresAt=0.;
     if(!Accepted){LeapNoticeUntil=GetWorld()->GetTimeSeconds()+2.;return;}
     const auto* Model=ColdSteelAuthority::ForPawn(Character.Get());
     const auto* Equipped=Model?Model->ActiveProductionTool():nullptr;
@@ -245,12 +251,21 @@ bool UProductionToolComponent::StartLeapStrike(const FVector& Target,const FVect
 bool UProductionToolComponent::LaunchLeapStrike()
 {
     auto* Pawn=Character.Get();auto* Move=Pawn?Pawn->GetCharacterMovement():nullptr;
-    if(!bLeapStrike||bLeapLaunched||!Move||(!Move->IsMovingOnGround()&&!UHorseRiderComponent::IsSeated(Pawn)))return false;
+    const bool bSeated=UHorseRiderComponent::IsSeated(Pawn);
+    if(!bLeapStrike||bLeapLaunched||!Move||(!Move->IsMovingOnGround()&&!bSeated))return false;
     LeapStart=Pawn->GetActorLocation();
     LeapStrike::FTrajectory Path;
     if(!LeapStrike::SolveTrajectory(LeapStart,LeapTarget,Move->GetGravityZ(),Move->GetPhysicsVolume()->TerminalVelocity,Path))return false;
+    if(bSeated)
+    {
+        if(auto* Ride=Pawn->FindComponentByClass<UHorseRiderComponent>())Ride->LeaveSeatForLeap();
+        const FVector PostSeatStart=Pawn->GetActorLocation();
+        LeapStrike::FTrajectory PostPath;
+        if(LeapStrike::SolveTrajectory(PostSeatStart,LeapTarget,Move->GetGravityZ(),Move->GetPhysicsVolume()->TerminalVelocity,PostPath))
+        {LeapStart=PostSeatStart;Path=PostPath;}
+    }
     LeapExpectedFlight=Path.Duration;LeapProgressPosition=LeapStart;
-    if(auto* Ride=Pawn->FindComponentByClass<UHorseRiderComponent>())Ride->LeaveSeatForLeap();
+    if(auto* FPSMove=Cast<UFPSCharacterMovementComponent>(Move))FPSMove->BeginLeapMonsterPassthrough();
     ApplyLeapMotion(Move,LeapStart,LeapTarget,LeapSerial);
     bLeapLaunched=true;SetLeapAirborne(true);return true;
 }
@@ -288,15 +303,18 @@ void UProductionToolComponent::TickLeapStrike(float Delta)
         if(!Move->IsFalling()&&!Move->IsMovingOnGround())
         {FinishLeapStrike();return;}
         const FVector Position=Pawn->GetActorLocation();
-        if(FVector::DistSquared(Position,LeapProgressPosition)>FMath::Square(1.f))
+        if(FVector::DistSquared(Position,LeapProgressPosition)>FMath::Square(LeapStrike::StallProgressCM))
         {LeapProgressPosition=Position;LeapStalledTime=0.f;}
         else LeapStalledTime+=Delta;
         FFindFloorResult Support;
         const auto* Capsule=Pawn->GetCapsuleComponent();
         const float DownSpeed=FMath::Max(0.f,float(-Move->Velocity.Z)),Gravity=FMath::Max(1.f,-Move->GetGravityZ());
         const float Probe=FMath::Clamp(DownSpeed*LeapStrike::Downstroke+.5f*Gravity*FMath::Square(LeapStrike::Downstroke)+50.f,100.f,800.f);
-        if(Move->Velocity.Z<=0.f)Move->ComputeFloorDist(Position,Probe,Probe,Support,Capsule->GetScaledCapsuleRadius());
-        const bool HasFloor=Support.IsWalkableFloor()&&!Support.HitResult.bStartPenetrating;
+        if(Move->IsMovingOnGround()&&Move->CurrentFloor.IsWalkableFloor())Support=Move->CurrentFloor;
+        else if(Move->Velocity.Z<=0.f||Move->IsMovingOnGround())Move->ComputeFloorDist(Position,Probe,Probe,Support,Capsule->GetScaledCapsuleRadius());
+        const auto* SupportActor=Support.HitResult.GetActor();
+        const bool bSupportIsMonster=SupportActor&&((SupportActor->IsA<APawn>()&&!SupportActor->ActorHasTag(TEXT("VillageDefense")))||SupportActor->FindComponentByClass<UMonsterCombatComponent>());
+        const bool HasFloor=Support.IsWalkableFloor()&&!bSupportIsMonster&&(Move->IsMovingOnGround()||!Support.HitResult.bStartPenetrating);
         const float FloorDistance=HasFloor?FMath::Max(0.f,Support.GetDistanceToFloor()-LeapStrike::FloorClearance):Probe;
         const float UntilContact=HasFloor?FMath::Clamp(LeapStrike::FallTime(FloorDistance,DownSpeed,Gravity,
             FMath::Max(1.f,Move->GetPhysicsVolume()->TerminalVelocity)),.001f,LeapStrike::Downstroke):LeapStrike::Downstroke;
@@ -342,8 +360,15 @@ void UProductionToolComponent::CompleteLeapLanding(const FHitResult& Ground)
     if(!bLeapStrike||!bLeapLaunched||bLeapLanded||!Pawn)return;
     auto* Move=Pawn->GetCharacterMovement();
     if(!Move->IsMovingOnGround()||!Move->IsWalkable(Ground))return;
+    if(const AActor* GroundActor=Ground.GetActor())
+    {
+        if((GroundActor->IsA<APawn>()&&!GroundActor->ActorHasTag(TEXT("VillageDefense")))
+            ||GroundActor->FindComponentByClass<UMonsterCombatComponent>())
+            return;
+    }
     if(!LeapAvailable(Pawn,Model,true)||!Item||Item->InstanceId!=LeapWeapon){FinishLeapStrike();return;}
     bLeapLanded=true;SetLeapAirborne(false);LeapAge=LeapStrike::Land;LeapContactFrame=GFrameCounter;
+    if(auto* FPSMove=Cast<UFPSCharacterMovementComponent>(Move))FPSMove->NotifyLeapGroundedForPassthrough();
     LeapFloor=Ground.ImpactPoint;LeapNormal=Ground.ImpactNormal;
     LeapImpactPoint=LeapImpactForFloor(LeapFloor,LeapSlamRotation.GetForwardVector(),LeapNormal);
     LeapContactLocal=Pawn->GetActorTransform().InverseTransformPosition(LeapImpactPoint);
@@ -364,7 +389,7 @@ void UProductionToolComponent::FinishLeapStrike(bool Interrupted)
 {
     if(bLeapAirborne&&!IsLeapControlImmune())SetLeapAirborne(false);
     const bool Active=bLeapStrike||bLeapPending;
-    bLeapStrike=bLeapPending=false;
+    bLeapStrike=bLeapPending=false;LeapPendingExpiresAt=0.;
     if(!Active)return;
     // Keep the collision constraint during the ordinary camera's return blend.
     LeapCameraReleaseUntil=GetWorld()->GetTimeSeconds()+.35;
@@ -382,6 +407,12 @@ void UProductionToolComponent::FinishLeapStrike(bool Interrupted)
     {
         auto* Move=Pawn->GetCharacterMovement();Move->RemoveRootMotionSource(LeapStrike::MotionName);
         if(bLeapLaunched&&Move->MovementMode==MOVE_Flying)Move->SetMovementMode(MOVE_Falling);
+        if(auto* FPSMove=Cast<UFPSCharacterMovementComponent>(Move))
+        {
+            const auto* Health=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
+            if(Move->MovementMode==MOVE_None||(Health&&Health->IsDead()))FPSMove->EndLeapMonsterPassthroughImmediate();
+            else if(Move->IsMovingOnGround())FPSMove->NotifyLeapGroundedForPassthrough();
+        }
         // Predicted recovery can finish before authority reaches its own floor.
         // Natural completion must not cancel the server's pending impact.
         if(!Pawn->HasAuthority()&&Interrupted)ServerCancelLeapStrike(LeapSerial);
@@ -408,6 +439,16 @@ void UProductionToolComponent::SetLeapAirborne(bool Active)
     bLeapAirborne=Active;
     if(auto* Owner=GetOwner())
     {
+        if(!Active)
+        {
+            if(auto* Pawn=Character.Get())
+                if(auto* FPSMove=Cast<UFPSCharacterMovementComponent>(Pawn->GetCharacterMovement()))
+                {
+                    const auto* Health=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
+                    if(FPSMove->MovementMode==MOVE_None||(Health&&Health->IsDead()))FPSMove->EndLeapMonsterPassthroughImmediate();
+                    else if(FPSMove->IsMovingOnGround())FPSMove->NotifyLeapGroundedForPassthrough();
+                }
+        }
         auto* Display=UStatusEffectsComponent::GetOrCreate(Owner);
         if(Active)Display->SetPersistent(TEXT("leapControlImmune"),TEXT("腾空期间"));
         else Display->Remove(TEXT("leapControlImmune"));
@@ -519,6 +560,8 @@ bool UProductionToolComponent::ConstrainLeapStrikeView(FVector& WorldPoint) cons
     const double SafeHalf=FMath::Max(0.,double(Half)-Capsule->GetScaledCapsuleRadius());
     const FVector Start=Center+FVector(0,0,FMath::Clamp(Offset.Z,-SafeHalf,SafeHalf));
     FHitResult Hit;FCollisionQueryParams Q(SCENE_QUERY_STAT(LeapStrikeCamera),false,Pawn);
+    if(const auto* FPSMove=Cast<UFPSCharacterMovementComponent>(Pawn->GetCharacterMovement()))
+        FPSMove->AppendLeapCameraIgnoredActors(Q);
     const auto Shape=FCollisionShape::MakeSphere(EyeRadius);
     if(World->SweepSingleByChannel(Hit,Start,WorldPoint,FQuat::Identity,ECC_Camera,Shape,Q))
     {

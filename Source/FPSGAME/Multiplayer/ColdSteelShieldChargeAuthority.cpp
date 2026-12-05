@@ -4,6 +4,7 @@
 #include "../Weapons/MeleeGuardComponent.h"
 #include "../Movement/PlayerGuardBreakComponent.h"
 #include "../Movement/HorseRiderComponent.h"
+#include "../Movement/FPSCharacterMovementComponent.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "../Monsters/BoundCongregateCaptureComponent.h"
 #include "../Combat/CombatStatusFormula.h"
@@ -94,16 +95,30 @@ void AColdSteelPlayerState::SettleShieldCharge()
     if (!HasAuthority() || !ShieldChargeActiveSequence) return;
     if (auto* Pawn = Cast<AFPSGAMECharacter>(ShieldChargePawn.Get()))
     {
-        // Core A (撼地终结): fire normal terminal brake shockwave if not yet triggered by Boss/Wall arrest.
+        // Core A (撼地终结): fire normal terminal brake shockwave if grounded; if airborne off a ledge, arm 2.5 s landing dive-slam.
         if (ServerShieldChargeCast.bEarthshatterCore && !bShieldChargeEarthshatterFired && ShieldChargeRewardModel)
         {
             bShieldChargeEarthshatterFired = true;
-            int32 WaveKills = 0;
-            const int32 WaveHits = UOffhandShieldComponent::ExecuteAuthoritativeShieldChargeEarthshatter(
-                Pawn, ShieldChargeRewardModel, Pawn->GetActorLocation(), ServerShieldChargeCast,
-                false, ShieldChargeCounterStacks, WaveKills, false);
-            ShieldChargeHits += WaveHits;
-            ShieldChargeKills += WaveKills;
+            const auto* Move = Pawn->GetCharacterMovement();
+            if (Move && Move->IsFalling())
+            {
+                const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.;
+                bShieldChargeAirEarthshatterPending = true;
+                ShieldChargeAirEarthshatterUntil = Now + 2.5;
+                ShieldChargeAirEarthshatterPawn = Pawn;
+                ShieldChargeAirEarthshatterModel = ShieldChargeRewardModel;
+                ShieldChargeAirEarthshatterCast = ServerShieldChargeCast;
+                ShieldChargeAirEarthshatterCounterStacks = ShieldChargeCounterStacks;
+            }
+            else
+            {
+                int32 WaveKills = 0;
+                const int32 WaveHits = UOffhandShieldComponent::ExecuteAuthoritativeShieldChargeEarthshatter(
+                    Pawn, ShieldChargeRewardModel, Pawn->GetActorLocation(), ServerShieldChargeCast,
+                    false, ShieldChargeCounterStacks, WaveKills, false);
+                ShieldChargeHits += WaveHits;
+                ShieldChargeKills += WaveKills;
+            }
         }
         // Path 2 Col 0 (铁壁余势): grant post-charge steel ward & light-stagger poise on authority.
         if (ServerShieldChargeCast.PostWardSeconds > 0.f && ServerShieldChargeCast.PostWardDamageReduction > 0.f)
@@ -135,10 +150,43 @@ void AColdSteelPlayerState::SettleShieldCharge()
 
 void AColdSteelPlayerState::TickShieldCharge()
 {
-    if (!HasAuthority() || !ShieldChargeActiveSequence) return;
+    if (!HasAuthority()) return;
+    const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.;
+    if (bShieldChargeAirEarthshatterPending)
+    {
+        auto* AirPawn = Cast<AFPSGAMECharacter>(ShieldChargeAirEarthshatterPawn.Get());
+        const auto* AirHealth = AirPawn ? AirPawn->FindComponentByClass<UFPSCombatHealthComponent>() : nullptr;
+        const auto* AirMove = AirPawn ? AirPawn->GetCharacterMovement() : nullptr;
+        if (!AirPawn || AirPawn != GetPawn() || !ShieldChargeAirEarthshatterModel
+            || (AirHealth && AirHealth->IsDead())
+            || UBoundCongregateCaptureComponent::IsCaptured(AirPawn)
+            || Now > ShieldChargeAirEarthshatterUntil)
+        {
+            bShieldChargeAirEarthshatterPending = false;
+            ShieldChargeAirEarthshatterUntil = 0.;
+            ShieldChargeAirEarthshatterPawn.Reset();
+            ShieldChargeAirEarthshatterModel = nullptr;
+        }
+        else if (AirMove && AirMove->IsMovingOnGround())
+        {
+            bShieldChargeAirEarthshatterPending = false;
+            ShieldChargeAirEarthshatterUntil = 0.;
+            int32 WaveKills = 0;
+            const int32 WaveHits = UOffhandShieldComponent::ExecuteAuthoritativeShieldChargeEarthshatter(
+                AirPawn, ShieldChargeAirEarthshatterModel, AirPawn->GetActorLocation(),
+                ShieldChargeAirEarthshatterCast, false, ShieldChargeAirEarthshatterCounterStacks, WaveKills, false);
+            if (WaveHits > 0 || WaveKills > 0)
+            {
+                ShieldChargeAirEarthshatterModel->TrainShieldCharge(WaveHits, WaveKills);
+                bServerDirty = true;
+            }
+            ShieldChargeAirEarthshatterPawn.Reset();
+            ShieldChargeAirEarthshatterModel = nullptr;
+        }
+    }
+    if (!ShieldChargeActiveSequence) return;
     const auto* Pawn = Cast<AFPSGAMECharacter>(ShieldChargePawn.Get());
     const auto* Health = Pawn ? Pawn->FindComponentByClass<UFPSCombatHealthComponent>() : nullptr;
-    const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.;
     if (!Pawn || Pawn != GetPawn() || (Health && Health->IsDead())
         || UBoundCongregateCaptureComponent::IsCaptured(Pawn)
         || Now > ShieldChargeUntil)
@@ -172,7 +220,7 @@ void AColdSteelPlayerState::ServerShieldChargeStart_Implementation(uint32 Sequen
     };
 
     const FColdSteelItem* ActiveShield = ShadowModel ? ShadowModel->ActiveShield() : nullptr;
-    if (ShieldChargeActiveSequence || !Pawn || Pawn != ActionPawn || !ShadowModel
+    if (ShieldChargeActiveSequence || IsServerShieldThrowActive(Pawn) || !Pawn || Pawn != ActionPawn || !ShadowModel
         || !ActiveShield || ActiveShield->InstanceId != ShieldId
         || !Health || Health->IsDead() || ShadowModel->ActiveProductionTool()
         || UHorseRiderComponent::IsSeated(Pawn) || Pawn->IsTraversing() || Pawn->IsDodging() || Pawn->IsSliding()
@@ -207,6 +255,10 @@ void AColdSteelPlayerState::ServerShieldChargeStart_Implementation(uint32 Sequen
     ShieldChargeUntil = Now + (TotalDur + 0.80f) / Rate;
     bShieldChargeArrested = false;
     bShieldChargeEarthshatterFired = false;
+    bShieldChargeAirEarthshatterPending = false;
+    ShieldChargeAirEarthshatterUntil = 0.;
+    ShieldChargeAirEarthshatterPawn.Reset();
+    ShieldChargeAirEarthshatterModel = nullptr;
     bShieldChargeMomentumGranted = false;
     ShieldChargeHits = 0;
     ShieldChargeKills = 0;
@@ -250,7 +302,9 @@ void AColdSteelPlayerState::ServerShieldChargeHit_Implementation(uint32 Sequence
     if (FVector::Dist2D(TargetLoc, Pawn->GetActorLocation()) > ServerShieldChargeCast.ChargeDistanceCM + 260.f) return;
 
     FCollisionQueryParams OcclusionQuery(SCENE_QUERY_STAT(ServerShieldChargeOcclusion), true, Pawn);
-    const FVector ProbeOrigin = FVector(ProjPoint.X, ProjPoint.Y, Pawn->GetActorLocation().Z + 44.f);
+    const double ServerZ = Pawn->GetActorLocation().Z;
+    const double SafeContactZ = FMath::Clamp(static_cast<double>(ContactOrigin.Z), ServerZ - 240.0, ServerZ + 240.0);
+    const FVector ProbeOrigin = FVector(ProjPoint.X, ProjPoint.Y, SafeContactZ + 44.0);
     if (!MagicOcclusion::HasExposure(GetWorld(), Target, ProbeOrigin, OcclusionQuery, Pawn)) return;
 
     ShieldChargeTargets.Add(Target);
@@ -334,9 +388,12 @@ void AColdSteelPlayerState::ServerShieldChargeWallArrest_Implementation(uint32 S
     const FVector SafeOrigin = FVector::DistSquared(ServerPos, FVector(ImpactOrigin)) <= FMath::Square(180.f) ? FVector(ImpactOrigin) : ServerPos;
     FHitResult WallHit;
     FCollisionQueryParams WallQuery(SCENE_QUERY_STAT(ServerShieldChargeWall), false, Pawn);
-    const FVector TraceStart = SafeOrigin + FVector(0.f, 0.f, 44.f);
+    const FVector TraceStart = SafeOrigin + FVector(0.f, 0.f, 20.f);
+    const auto* Move = Pawn->GetCharacterMovement();
     if (!GetWorld() || !GetWorld()->LineTraceSingleByChannel(WallHit, TraceStart, TraceStart + ShieldChargeDirection * 135.f, ECC_Visibility, WallQuery)
-        || !WallHit.bBlockingHit || !WallHit.GetActor() || Cast<APawn>(WallHit.GetActor()))
+        || !WallHit.bBlockingHit || !WallHit.GetActor()
+        || (Cast<APawn>(WallHit.GetActor()) && !WallHit.GetActor()->ActorHasTag(TEXT("VillageDefense")))
+        || (Move && Move->IsWalkable(WallHit)))
         return;
 
     bShieldChargeArrested = true;

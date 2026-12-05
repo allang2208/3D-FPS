@@ -34,12 +34,13 @@ RECEIPT_DIR.mkdir(parents=True, exist_ok=True)
 PKG_ROOT = "/Game/Weapons/Shields/WoodenBuckler20261128"
 ARMS_PATH = "/Game/Weapons/FrostCrystalSword20260915/Modules20260915/SK_FrostSword_Arms"
 SKELETON_PATH = "/Game/Weapons/AzureRunesword20260913/SK_AzureRunesword_Manny_Skeleton"
-REVISION = "WoodenBucklerAnim20261130-ChargeV4LinearAccel"
-CLIP_NAMES = ["Equip", "Idle", "AttackYield", "Guard", "GuardHit", "GuardBreak", "Bash", "Slam", "Charge"]
+REVISION = "WoodenBucklerAnim20261204-AvengerShieldV1"
+CLIP_NAMES = ["Equip", "Idle", "AttackYield", "Guard", "GuardHit", "GuardBreak", "Bash", "Slam", "Charge", "PistolBrace", "PistolBraceHit", "Throw", "ThrowCatch"]
 _ONLY_RAW = os.environ.get("SHIELD_ONLY_CLIPS", "").strip()
 if _ONLY_RAW:
     CLIP_NAMES = [c.strip() for c in _ONLY_RAW.split(",") if c.strip()]
 ANIMS_ONLY = ("--anims-only" in sys.argv) or (os.environ.get("SHIELD_ANIMS_ONLY", "0") == "1") or bool(_ONLY_RAW)
+IMPORT_THROWN_MESH = (not ANIMS_ONLY) or (os.environ.get("SHIELD_IMPORT_THROWN_MESH", "0") == "1")
 
 A = u.AssetToolsHelpers.get_asset_tools()
 L = u.EditorAssetLibrary
@@ -251,6 +252,84 @@ if not ANIMS_ONLY:
     u.log(f"SHIELD_MESH_SAVED {reloaded_mesh.get_path_name()} size={bsize} lods={lod_count}")
 else:
     u.log("SHIELD_IMPORT_MODE animations-only (preserving existing verified SM_WoodenBuckler, material, and 2K PBR textures)")
+
+# 3b. Import strap-hidden flying projectile mesh SM_WoodenBuckler_Thrown (reusing existing M_WoodenBuckler)
+if IMPORT_THROWN_MESH:
+    thrown_fbx = SRC_DIR / "SM_WoodenBuckler_Thrown.fbx"
+    mat_existing = u.load_asset(f"{PKG_ROOT}/Materials/M_WoodenBuckler")
+    if not thrown_fbx.exists():
+        raise RuntimeError(f"Missing thrown FBX: {thrown_fbx}")
+    if not mat_existing:
+        raise RuntimeError("Missing M_WoodenBuckler material for SM_WoodenBuckler_Thrown")
+    flag = "Interchange.FeatureFlags.Import.FBX"
+    prior_flag = u.SystemLibrary.get_console_variable_int_value(flag)
+    u.SystemLibrary.execute_console_command(None, f"{flag} 0")
+    try:
+        def do_import_thrown(scale_factor: float):
+            opt = u.FbxImportUI()
+            opt.automated_import_should_detect_type = False
+            opt.mesh_type_to_import = u.FBXImportType.FBXIT_STATIC_MESH
+            opt.import_as_skeletal = False
+            opt.import_mesh = True
+            opt.import_animations = False
+            opt.import_materials = False
+            opt.import_textures = False
+            sm_data = opt.static_mesh_import_data
+            sm_data.combine_meshes = True
+            sm_data.auto_generate_collision = False
+            sm_data.generate_lightmap_u_vs = True
+            sm_data.convert_scene_unit = True
+            sm_data.import_uniform_scale = scale_factor
+            sm_data.normal_import_method = u.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS_AND_TANGENTS
+            sm_data.normal_generation_method = u.FBXNormalGenerationMethod.MIKK_T_SPACE
+            sm_data.vertex_color_import_option = u.VertexColorImportOption.REPLACE
+            return import_file(thrown_fbx, PKG_ROOT, "SM_WoodenBuckler_Thrown", options=opt, factory=u.FbxFactory())
+
+        if L.does_asset_exist(f"{PKG_ROOT}/SM_WoodenBuckler_Thrown"):
+            L.delete_asset(f"{PKG_ROOT}/SM_WoodenBuckler_Thrown")
+        tmesh = do_import_thrown(1.0)
+        tbb = tmesh.get_bounding_box()
+        tspan = max(tbb.max.x - tbb.min.x, tbb.max.y - tbb.min.y, tbb.max.z - tbb.min.z)
+        if tspan < 5.0:
+            L.delete_asset(f"{PKG_ROOT}/SM_WoodenBuckler_Thrown")
+            tmesh = do_import_thrown(100.0)
+    finally:
+        u.SystemLibrary.execute_console_command(None, f"{flag} {prior_flag}")
+
+    tslots = tmesh.get_editor_property("static_materials")
+    for i, slot in enumerate(tslots):
+        slot.material_interface = mat_existing
+        tslots[i] = slot
+    tmesh.set_editor_property("static_materials", tslots)
+
+    tred = u.StaticMeshReductionOptions()
+    tred.reduction_settings = [
+        u.StaticMeshReductionSettings(percent_triangles=1.0, screen_size=1.0),
+        u.StaticMeshReductionSettings(percent_triangles=0.55, screen_size=0.35),
+        u.StaticMeshReductionSettings(percent_triangles=0.25, screen_size=0.12),
+    ]
+    tred.auto_compute_lod_screen_size = False
+    if SM_SUB is not None:
+        SM_SUB.set_lods(tmesh, tred)
+        col_enum = getattr(u, "ScriptCollisionShapeType", getattr(u, "ScriptingCollisionShapeType", None))
+        SM_SUB.remove_collisions(tmesh)
+        SM_SUB.add_simple_collisions(tmesh, col_enum.BOX)
+    L.set_metadata_tag(tmesh, "Shield.Revision", REVISION)
+    L.set_metadata_tag(tmesh, "Shield.AuthorSource", str(thrown_fbx))
+    save_asset(tmesh)
+    trel = u.load_asset(f"{PKG_ROOT}/SM_WoodenBuckler_Thrown")
+    tbb2 = trel.get_bounding_box()
+    tsize = [round(tbb2.max.x - tbb2.min.x, 2), round(tbb2.max.y - tbb2.min.y, 2), round(tbb2.max.z - tbb2.min.z, 2)]
+    if tbb2.min.x < 1.5 or max(tsize) < 48.0 or max(tsize) > 57.0:
+        raise RuntimeError(f"SM_WoodenBuckler_Thrown bounds check failed: min=({tbb2.min.x:.2f},{tbb2.min.y:.2f},{tbb2.min.z:.2f}) size={tsize}")
+    receipt["thrown_mesh"] = dict(
+        asset=trel.get_path_name(),
+        bounds_min_cm=[round(tbb2.min.x, 2), round(tbb2.min.y, 2), round(tbb2.min.z, 2)],
+        bounds_max_cm=[round(tbb2.max.x, 2), round(tbb2.max.y, 2), round(tbb2.max.z, 2)],
+        size_cm=tsize,
+        lod_count=int(SM_SUB.get_lod_count(trel) if SM_SUB else trel.get_num_lods()),
+    )
+    u.log(f"SHIELD_THROWN_MESH_SAVED {trel.get_path_name()} minX={tbb2.min.x:.2f} size={tsize}")
 
 # 4. Import all 6 120 fps 1P Shield Animations on shared Manny arms skeleton
 arms = u.load_asset(ARMS_PATH)

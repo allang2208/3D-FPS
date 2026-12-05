@@ -20,6 +20,7 @@
 #include "../UI/ColdSteelStatusModel.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/AudioComponent.h"
+#include "Components/DecalComponent.h"
 #include "Components/DynamicMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -48,6 +49,7 @@ constexpr float ZoneMaxVerticalGapCM=450.f;
 constexpr float DefaultCloudHeightCM=1250.f;
 constexpr float MinCloudHeightCM=280.f;
 constexpr float PylonBaseHeightCM=485.f; // Matches R2 hero monolith height (4.85m, crystal heart at ~4.26m)
+constexpr float GroundDecalHalfHeightCM=260.f; // Vertical +/-260cm decal projection band (stairs/slopes without multi-floor bleed)
 
 int32 RollElectrifyStacks(const FThunderJudgmentCast& Spell,int32 BaseStacks)
 {
@@ -170,13 +172,50 @@ void AFPSThunderJudgmentZone::ProbeCeilingHeight()
         SkyZ=FMath::Max(float(Center.Z)+MinCloudHeightCM,float(Hit.ImpactPoint.Z)-24.f);
 }
 
+bool AFPSThunderJudgmentZone::TraceGroundSurfaceAt(double X,double Y,double RefZ,double UpSpan,double DownSpan,
+    FVector& OutPoint,FVector& OutNormal) const
+{
+    UWorld* World=GetWorld();
+    if(!World)return false;
+
+    FCollisionQueryParams Q(SCENE_QUERY_STAT(ThunderJudgmentGroundTrace),false,this);
+    if(Caster.IsValid())Q.AddIgnoredActor(Caster.Get());
+    if(AnchorHammer.IsValid())Q.AddIgnoredActor(AnchorHammer.Get());
+
+    FCollisionObjectQueryParams ObjQ;
+    ObjQ.AddObjectTypesToQuery(ECC_WorldStatic);
+    ObjQ.AddObjectTypesToQuery(ECC_WorldDynamic);
+
+    TArray<FHitResult> Hits;
+    const FVector Start(X,Y,RefZ+UpSpan);
+    const FVector End(X,Y,RefZ-DownSpan);
+    if(!World->LineTraceMultiByObjectType(Hits,Start,End,ObjQ,Q))return false;
+
+    bool bFound=false;
+    double BestAbsDZ=TNumericLimits<double>::Max();
+    for(const FHitResult& H:Hits)
+    {
+        if(!H.bBlockingHit||H.bStartPenetrating||H.ImpactNormal.Z<=0.25)continue;
+        if(const AActor* HitActor=H.GetActor())
+        {
+            // Keep VillageDefense masonry/stairs (inherits APawn with VillageDefense tag), skip living pawns/monsters.
+            if(HitActor->IsA<APawn>()&&!HitActor->ActorHasTag(TEXT("VillageDefense")))continue;
+        }
+        const double AbsDZ=FMath::Abs(H.ImpactPoint.Z-RefZ);
+        if(!bFound||AbsDZ<BestAbsDZ)
+        {
+            bFound=true;
+            BestAbsDZ=AbsDZ;
+            OutPoint=H.ImpactPoint;
+            OutNormal=H.ImpactNormal.GetSafeNormal();
+        }
+    }
+    return bFound;
+}
+
 void AFPSThunderJudgmentZone::ComputePylonAnchors()
 {
     const float R=FMath::Max(200.f,CastSnapshot.Radius);
-    UWorld* World=GetWorld();
-    FCollisionQueryParams Q(SCENE_QUERY_STAT(ThunderJudgmentPylonFloor),false,this);
-    if(Caster.IsValid())Q.AddIgnoredActor(Caster.Get());
-    if(AnchorHammer.IsValid())Q.AddIgnoredActor(AnchorHammer.Get());
 
     for(int32 I=0;I<PylonCount;++I)
     {
@@ -184,22 +223,48 @@ void AFPSThunderJudgmentZone::ComputePylonAnchors()
         const float CosA=FMath::Cos(Ang);
         const float SinA=FMath::Sin(Ang);
         FVector BasePos=Center+FVector(CosA*R,SinA*R,0.f);
-        if(World)
+        FVector HitPt=BasePos;
+        FVector HitNorm=FVector::UpVector;
+        if(TraceGroundSurfaceAt(BasePos.X,BasePos.Y,Center.Z,double(GroundDecalHalfHeightCM),double(GroundDecalHalfHeightCM)+20.0,HitPt,HitNorm))
         {
-            FHitResult Hit;
-            const FVector Start(BasePos.X,BasePos.Y,Center.Z+220.f);
-            const FVector End(BasePos.X,BasePos.Y,Center.Z-260.f);
-            if(World->LineTraceSingleByChannel(Hit,Start,End,ECC_WorldStatic,Q)&&!Hit.bStartPenetrating)
-            {
-                const double ClampedZ=FMath::Clamp(Hit.ImpactPoint.Z,Center.Z-220.0,Center.Z+220.0);
-                BasePos.Z=ClampedZ;
-            }
+            const double ClampedZ=FMath::Clamp(HitPt.Z,Center.Z-double(GroundDecalHalfHeightCM),Center.Z+double(GroundDecalHalfHeightCM));
+            // Monolith mesh includes a -65 cm subterranean stone root skirt; embed 4..18 cm by slope angle so plinth corners never float on steep hills/stairs.
+            const float SinSlope=FMath::Sqrt(FMath::Max(0.f,1.f-float(HitNorm.Z*HitNorm.Z)));
+            const float SlopeEmbedCM=FMath::Lerp(4.f,18.f,FMath::Clamp(SinSlope*1.45f,0.f,1.f));
+            BasePos.Z=ClampedZ-double(SlopeEmbedCM);
         }
         PylonGroundPos[I]=BasePos;
         const float AvailH=FMath::Max(210.f,SkyZ-float(BasePos.Z)-60.f);
         PylonHeightScale[I]=FMath::Clamp(AvailH/PylonBaseHeightCM,.48f,1.02f);
         PylonBaseYaw[I]=FMath::RadiansToDegrees(Ang)+180.f;
     }
+}
+
+void AFPSThunderJudgmentZone::SpawnGroundCrawlingArc(const FVector& StartPt,const FVector& EndXY,
+    float Duration,float Fade,float Width,float Brightness,bool bContactLight)
+{
+    if(!ShouldRenderCosmetics())return;
+    FVector EndPt(EndXY.X,EndXY.Y,Center.Z);
+    FVector EndNorm=FVector::UpVector;
+    if(TraceGroundSurfaceAt(EndXY.X,EndXY.Y,Center.Z,double(GroundDecalHalfHeightCM),double(GroundDecalHalfHeightCM)+20.0,EndPt,EndNorm))
+        EndPt.Z=FMath::Clamp(EndPt.Z,Center.Z-double(GroundDecalHalfHeightCM),Center.Z+double(GroundDecalHalfHeightCM));
+    EndPt.Z+=16.0;
+
+    const FVector MidXY=FMath::Lerp(StartPt,EndPt,0.5);
+    const double LinearMidZ=0.5*(StartPt.Z+EndPt.Z);
+    FVector MidPt=MidXY;
+    FVector MidNorm=FVector::UpVector;
+    if(TraceGroundSurfaceAt(MidXY.X,MidXY.Y,LinearMidZ,double(GroundDecalHalfHeightCM),double(GroundDecalHalfHeightCM)+20.0,MidPt,MidNorm))
+    {
+        MidPt.Z=FMath::Clamp(MidPt.Z,Center.Z-double(GroundDecalHalfHeightCM),Center.Z+double(GroundDecalHalfHeightCM))+18.0;
+        if(FMath::Abs(MidPt.Z-LinearMidZ)>22.0)
+        {
+            SpawnCosmeticArc(StartPt,MidPt,Duration,Fade,Width,Brightness,false);
+            SpawnCosmeticArc(MidPt,EndPt,Duration,Fade,Width*.92f,Brightness*.95f,bContactLight);
+            return;
+        }
+    }
+    SpawnCosmeticArc(StartPt,EndPt,Duration,Fade,Width,Brightness,bContactLight);
 }
 
 FVector AFPSThunderJudgmentZone::PylonCrystalHeartPos(int32 Index) const
@@ -442,38 +507,58 @@ void AFPSThunderJudgmentZone::BuildClientVisuals()
     const float VerdictAt=CastSnapshot.VerdictTime();
     const float PylonDissolveStart=CastSnapshot.bEternalCore?CastSnapshot.CoreEndTime():VerdictAt;
 
-    // 1) Terrain-conforming 2K 6-Pillar Hexagonal Ground Seal (sub-pixel aligned with all 6 monolith plinths at R!).
+    // 1) Pixel-accurate Substrate Deferred Decal 2K 6-Pillar Hexagonal Ground Seal (zero floating sheet; hugs stairs/slopes/cobbles!).
     if(auto* SigilMat=Cast<UMaterialInterface>(Assets[13]))
     {
-        GroundSigilMesh=FrostSurfaceMesh::BuildConformingDisc(
-            this,RootComponent,Caster.Get(),Center,FVector::ForwardVector,R*1.091f,R*1.091f,
-            SigilMat,GroundSigilMID,60,12,false,4.2f);
-        if(GroundSigilMesh)GroundSigilMesh->SetTranslucentSortPriority(2);
+        const float SigilR=R*1.091f;
+        GroundSigilDecal=NewObject<UDecalComponent>(this,TEXT("ThunderPrisonSigilDecal"));
+        AddInstanceComponent(GroundSigilDecal);
+        GroundSigilDecal->SetupAttachment(RootComponent);
+        GroundSigilDecal->SetRelativeLocation(FVector::ZeroVector);
+        GroundSigilDecal->SetRelativeRotation(FRotator(-90.f,0.f,0.f));
+        GroundSigilDecal->DecalSize=FVector(GroundDecalHalfHeightCM+20.f,SigilR*1.03f,SigilR*1.03f);
+        GroundSigilDecal->SortOrder=2;
+        GroundSigilDecal->SetFadeScreenSize(0.0005f);
+        GroundSigilMID=UMaterialInstanceDynamic::Create(SigilMat,GroundSigilDecal);
         if(GroundSigilMID)
         {
+            GroundSigilMID->SetVectorParameterValue(TEXT("Center"),FLinearColor(float(Center.X),float(Center.Y),float(Center.Z),1.f));
+            GroundSigilMID->SetScalarParameterValue(TEXT("Radius"),SigilR);
+            GroundSigilMID->SetScalarParameterValue(TEXT("MaxHeightZ"),GroundDecalHalfHeightCM);
             GroundSigilMID->SetScalarParameterValue(TEXT("Progress"),InitialAge<.1f?.05f:1.f);
             GroundSigilMID->SetScalarParameterValue(TEXT("StageHeat"),.45f);
             GroundSigilMID->SetScalarParameterValue(TEXT("GuanLeiBoost"),GuanLeiVal);
             GroundSigilMID->SetScalarParameterValue(TEXT("Fade"),InitialAge<PylonDissolveStart?1.f:0.f);
+            GroundSigilDecal->SetDecalMaterial(GroundSigilMID);
         }
+        GroundSigilDecal->SetVisibility(InitialAge<PylonDissolveStart);
+        GroundSigilDecal->RegisterComponent();
     }
 
-    // 2) Pre-built hidden Terrain-Conforming Lichtenberg Charred Blast Crater (zero hitch on detonation frame!).
+    // 2) Pre-built hidden Lit PBR Substrate Deferred Decal Lichtenberg Charred Blast Crater (zero hitch on detonation frame!).
     if(auto* ScorchMat=Cast<UMaterialInterface>(Assets[14]))
     {
-        ScorchCraterMesh=FrostSurfaceMesh::BuildConformingDisc(
-            this,RootComponent,Caster.Get(),Center,FVector::ForwardVector,R*1.05f,R*1.05f,
-            ScorchMat,ScorchCraterMID,56,12,false,5.0f);
-        if(ScorchCraterMesh)
-        {
-            ScorchCraterMesh->SetTranslucentSortPriority(3);
-            ScorchCraterMesh->SetVisibility(InitialAge>=VerdictAt);
-        }
+        const float ScorchR=R*1.05f;
+        ScorchCraterDecal=NewObject<UDecalComponent>(this,TEXT("ThunderPrisonScorchDecal"));
+        AddInstanceComponent(ScorchCraterDecal);
+        ScorchCraterDecal->SetupAttachment(RootComponent);
+        ScorchCraterDecal->SetRelativeLocation(FVector::ZeroVector);
+        ScorchCraterDecal->SetRelativeRotation(FRotator(-90.f,0.f,0.f));
+        ScorchCraterDecal->DecalSize=FVector(GroundDecalHalfHeightCM+20.f,ScorchR*1.03f,ScorchR*1.03f);
+        ScorchCraterDecal->SortOrder=3;
+        ScorchCraterDecal->SetFadeScreenSize(0.0005f);
+        ScorchCraterMID=UMaterialInstanceDynamic::Create(ScorchMat,ScorchCraterDecal);
         if(ScorchCraterMID)
         {
+            ScorchCraterMID->SetVectorParameterValue(TEXT("Center"),FLinearColor(float(Center.X),float(Center.Y),float(Center.Z),1.f));
+            ScorchCraterMID->SetScalarParameterValue(TEXT("Radius"),ScorchR);
+            ScorchCraterMID->SetScalarParameterValue(TEXT("MaxHeightZ"),GroundDecalHalfHeightCM);
             ScorchCraterMID->SetScalarParameterValue(TEXT("Glow"),1.45f);
             ScorchCraterMID->SetScalarParameterValue(TEXT("Fade"),InitialAge>=VerdictAt?1.f:0.f);
+            ScorchCraterDecal->SetDecalMaterial(ScorchCraterMID);
         }
+        ScorchCraterDecal->SetVisibility(InitialAge>=VerdictAt);
+        ScorchCraterDecal->RegisterComponent();
     }
 
     // 3) Overhead Cyclonic Supercell Sky Vortex Canopy + volumetric dark thunderclouds.
@@ -659,7 +744,12 @@ void AFPSThunderJudgmentZone::BuildClientVisuals()
             const float JAng=Rng.FRandRange(0.f,2.f*PI);
             const float JRad=Rng.FRandRange(65.f,165.f);
             FDebrisSeed S;
-            S.BasePos=PylonGroundPos[Host]+FVector(FMath::Cos(JAng)*JRad,FMath::Sin(JAng)*JRad,6.f);
+            FVector DebrisPos=PylonGroundPos[Host]+FVector(FMath::Cos(JAng)*JRad,FMath::Sin(JAng)*JRad,6.f);
+            FVector DebrisHit=DebrisPos;
+            FVector DebrisNorm=FVector::UpVector;
+            if(TraceGroundSurfaceAt(DebrisPos.X,DebrisPos.Y,PylonGroundPos[Host].Z+12.0,180.0,220.0,DebrisHit,DebrisNorm))
+                DebrisPos.Z=FMath::Clamp(DebrisHit.Z,Center.Z-double(GroundDecalHalfHeightCM),Center.Z+double(GroundDecalHalfHeightCM))+6.0;
+            S.BasePos=DebrisPos;
             const FVector OutDir=(S.BasePos-Center).GetSafeNormal2D();
             S.OrbitVel=OutDir*Rng.FRandRange(560.f,980.f)+FVector(0,0,Rng.FRandRange(220.f,420.f));
             S.InitRot=FRotator(Rng.FRandRange(0.f,360.f),Rng.FRandRange(0.f,360.f),Rng.FRandRange(0.f,360.f));
@@ -713,10 +803,10 @@ void AFPSThunderJudgmentZone::BuildClientVisuals()
         }
     }
 
-    // 7) 360-deg Expanding Ionized Electromagnetic Mach Shockwave Ring (pre-built hidden, zero detonation hitch!).
+    // 7) 360-deg Expanding Ionized Electromagnetic Mach Shockwave Ring (pre-built hidden, DepthFade softened on stairs/slopes!).
     if(auto* ShockMat=Cast<UMaterialInterface>(Assets[17]))
     {
-        ShockwaveMesh=FrostSurfaceMesh::BuildShockRing(this,RootComponent,Center+FVector(0,0,6.f),ShockMat,ShockwaveMID,64);
+        ShockwaveMesh=FrostSurfaceMesh::BuildShockRing(this,RootComponent,Center+FVector(0,0,12.f),ShockMat,ShockwaveMID,64);
         if(ShockwaveMesh)
         {
             ShockwaveMesh->SetTranslucentSortPriority(6);
@@ -877,13 +967,13 @@ void AFPSThunderJudgmentZone::UpdateClientVisuals(float Delta)
             CoreTetherPair=0;
         }
 
-        // 10 radial ground-crawling Lichtenberg lightning fissures racing outward across the blast crater!
+        // 10 radial ground-crawling Lichtenberg lightning fissures racing outward across real slope/stair elevations!
         for(int32 L=0;L<10;++L)
         {
             const float Ang=float(L)*(2.f*PI/10.f)+FMath::FRandRange(-.15f,.15f);
             const float Dist=R*FMath::FRandRange(.80f,1.10f);
-            const FVector EndPt=Center+FVector(FMath::Cos(Ang)*Dist,FMath::Sin(Ang)*Dist,14.f);
-            SpawnCosmeticArc(Center+FVector(0,0,26.f),EndPt,.42f,.28f,.98f,88.f,L%3==0);
+            const FVector EndXY=Center+FVector(FMath::Cos(Ang)*Dist,FMath::Sin(Ang)*Dist,0.f);
+            SpawnGroundCrawlingArc(Center+FVector(0,0,24.f),EndXY,.42f,.28f,.98f,88.f,L%3==0);
         }
 
         // 6 tight high-voltage sky-eye feeder arcs branching from the bolt entry neck into the dark storm-eye rim!
@@ -898,7 +988,7 @@ void AFPSThunderJudgmentZone::UpdateClientVisuals(float Delta)
             SpawnCosmeticArc(RootStart,RootEnd,FMath::FRandRange(.48f,.60f),.36f,FMath::FRandRange(.68f,.95f),FMath::FRandRange(84.f,98.f),false);
         }
 
-        if(ScorchCraterMesh)ScorchCraterMesh->SetVisibility(true);
+        if(ScorchCraterDecal)ScorchCraterDecal->SetVisibility(true);
         if(ScorchCraterMID)
         {
             ScorchCraterMID->SetScalarParameterValue(TEXT("Glow"),1.50f);
@@ -964,7 +1054,12 @@ void AFPSThunderJudgmentZone::UpdateClientVisuals(float Delta)
         for(int32 L=0;L<6;++L)
         {
             const float Ang=float(L)*(PI/3.f)+.25f;
-            SpawnCosmeticArc(SingularityPosition(true),Center+FVector(FMath::Cos(Ang)*R*.88f,FMath::Sin(Ang)*R*.88f,18.f),.34f,.24f,.88f,86.f,false);
+            FVector EndPt=Center+FVector(FMath::Cos(Ang)*R*.88f,FMath::Sin(Ang)*R*.88f,0.f);
+            FVector EndNorm=FVector::UpVector;
+            if(TraceGroundSurfaceAt(EndPt.X,EndPt.Y,Center.Z,double(GroundDecalHalfHeightCM),double(GroundDecalHalfHeightCM)+20.0,EndPt,EndNorm))
+                EndPt.Z=FMath::Clamp(EndPt.Z,Center.Z-double(GroundDecalHalfHeightCM),Center.Z+double(GroundDecalHalfHeightCM));
+            EndPt.Z+=18.0;
+            SpawnCosmeticArc(SingularityPosition(true),EndPt,.34f,.24f,.88f,86.f,false);
         }
         PlayStageSoundAt(25,Center,1.10f,1.10f);
         if(FlashLight)FlashLight->SetIntensity(9500.f);
@@ -1223,8 +1318,8 @@ void AFPSThunderJudgmentZone::UpdateClientVisuals(float Delta)
         }
     }
 
-    // ── K. Ground Seal Fade & Persistent Lichtenberg Blast Crater Cooling ──
-    if(GroundSigilMesh&&GroundSigilMID)
+    // ── K. Ground Seal Decal Fade & Persistent Lichtenberg Blast Crater Decal Cooling ──
+    if(GroundSigilDecal&&GroundSigilMID)
     {
         const float SigilProg=FMath::Clamp(Age/.55f,0.f,1.f);
         float Heat=.55f;
@@ -1237,10 +1332,10 @@ void AFPSThunderJudgmentZone::UpdateClientVisuals(float Delta)
         GroundSigilMID->SetScalarParameterValue(TEXT("Progress"),SigilProg);
         GroundSigilMID->SetScalarParameterValue(TEXT("StageHeat"),Heat);
         GroundSigilMID->SetScalarParameterValue(TEXT("Fade"),SigilFade);
-        GroundSigilMesh->SetVisibility(SigilFade>.015f);
+        GroundSigilDecal->SetVisibility(SigilFade>.015f);
     }
 
-    if(ScorchCraterMesh&&ScorchCraterMID&&Age>=VerdictAt)
+    if(ScorchCraterDecal&&ScorchCraterMID&&Age>=VerdictAt)
     {
         const float ScorchAge=Age-VerdictAt;
         const float CoolingGlow=1.50f*FMath::Exp(-ScorchAge*.58f)+.06f;
@@ -1248,7 +1343,7 @@ void AFPSThunderJudgmentZone::UpdateClientVisuals(float Delta)
         const float CraterFade=(Age<TailStart)?1.f:FMath::Clamp(1.f-(Age-TailStart)/FMath::Max(.5f,TotalLife-TailStart),0.f,1.f);
         ScorchCraterMID->SetScalarParameterValue(TEXT("Glow"),CoolingGlow);
         ScorchCraterMID->SetScalarParameterValue(TEXT("Fade"),CraterFade);
-        ScorchCraterMesh->SetVisibility(CraterFade>.015f);
+        ScorchCraterDecal->SetVisibility(CraterFade>.015f);
     }
 
     // ── L. Sky Vortex Canopy, 3D Sky-Eye Funnel, Storm Clouds & Dynamic Flash Light Decay ──
@@ -1739,7 +1834,7 @@ void AFPSThunderJudgmentZone::Tick(float Delta)
             while(CoreTicksFired<MaxTicks)
             {
                 const float TickAt=VerdictAt+float(CoreTicksFired+1)*TickStep;
-                if(TickAt>=CoreEnd-.05f||Age<TickAt)break;
+                if(TickAt>CoreEnd+KINDA_SMALL_NUMBER||Age<TickAt)break;
                 StepCoreTickAuthority(CoreTicksFired);
                 ++CoreTicksFired;
             }
@@ -1793,8 +1888,8 @@ void AFPSThunderJudgmentZone::EndPlay(EEndPlayReason::Type Reason)
     LocalArcs.Reset();
     if(CloudFX){CloudFX->DestroyComponent();CloudFX=nullptr;}
     if(PrisonAtmoFX){PrisonAtmoFX->DestroyComponent();PrisonAtmoFX=nullptr;}
-    if(GroundSigilMesh){GroundSigilMesh->DestroyComponent();GroundSigilMesh=nullptr;GroundSigilMID=nullptr;}
-    if(ScorchCraterMesh){ScorchCraterMesh->DestroyComponent();ScorchCraterMesh=nullptr;ScorchCraterMID=nullptr;}
+    if(GroundSigilDecal){GroundSigilDecal->DestroyComponent();GroundSigilDecal=nullptr;GroundSigilMID=nullptr;}
+    if(ScorchCraterDecal){ScorchCraterDecal->DestroyComponent();ScorchCraterDecal=nullptr;ScorchCraterMID=nullptr;}
     if(SkyVortexDisc){SkyVortexDisc->DestroyComponent();SkyVortexDisc=nullptr;SkyVortexMID=nullptr;}
     for(auto& C:PylonMeshes)if(C)C->DestroyComponent();
     PylonMeshes.Reset();

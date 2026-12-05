@@ -721,28 +721,55 @@ void AFPSIceWall::Tick(float Delta)
             AuraAge=FMath::Fmod(AuraAge,Tuning.ChillInterval);
             if(auto* M=ColdSteelAuthority::ForPawn(GetInstigator()))M->ApplyIceWallChill(GetInstigator(),Plan,Tuning);
         }
-        // 冰堡回息：施法者与友军贴近己方冰墙 2.5 m 内获冰堡庇护（减伤 + 回蓝）
+        // 冰堡回息：施法者与友军贴近己方冰墙 2.5 m 内获冰堡庇护（减伤 + 限流回蓝，防多墙叠加 20 MP/s）
         if(Tuning.CoverDamageReduction>0.f&&!Plan.bHostileCaster)
         {
             CoverAge+=Delta;
             if(CoverAge>=.5f)
             {
                 CoverAge=0.f;
-                for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
+                const double NowSec=GetWorld()?GetWorld()->GetTimeSeconds():0.;
+                static TMap<TWeakObjectPtr<AActor>,double> LastCoverManaAt;
+                if(LastCoverManaAt.Num()>64)LastCoverManaAt.Reset();
+                auto CheckAndApplyCover=[&](AActor* Ally,bool bAllowMana)
                 {
-                    APawn* Player=It->Get()?It->Get()->GetPawn():nullptr;
-                    if(!IsValid(Player))continue;
-                    if(const auto* HP=Player->FindComponentByClass<UFPSCombatHealthComponent>();HP&&HP->IsDead())continue;
-                    const FVector At=Plan.Rotation.UnrotateVector(Player->GetActorLocation()-Plan.Location);
+                    if(!IsValid(Ally))return;
+                    if(const auto* HP=Ally->FindComponentByClass<UFPSCombatHealthComponent>();HP&&HP->IsDead())return;
+                    const FVector At=Plan.Rotation.UnrotateVector(Ally->GetActorLocation()-Plan.Location);
                     const float X=FMath::Max(0.f,float(FMath::Abs(At.X))-Tuning.Thickness*.5f);
                     const float Y=FMath::Max(0.f,FMath::Max(Plan.MinAlong()-float(At.Y),float(At.Y)-Plan.MaxAlong()));
                     if(X*X+Y*Y<=Tuning.CoverRadiusCM*Tuning.CoverRadiusCM&&FMath::Abs(float(At.Z))<=320.f)
                     {
-                        if(auto* Status=UCombatStatusFormula::GetOrAdd(Player))
+                        if(auto* Status=UCombatStatusFormula::GetOrAdd(Ally))
                             Status->AddIceWallCover(Tuning.CoverDamageReduction,Tuning.CoverLingerSeconds);
-                        if(Tuning.CoverManaPerSecond>0.f)
-                            if(auto* PlayerModel=ColdSteelAuthority::ForPawn(Player))
-                                PlayerModel->RestoreIceWallCoverMana(Tuning.CoverManaPerSecond*.5f);
+                        if(bAllowMana&&Tuning.CoverManaPerSecond>0.f)
+                        {
+                            const TWeakObjectPtr<AActor> Key(Ally);
+                            const double* Last=LastCoverManaAt.Find(Key);
+                            if(!Last||NowSec-*Last>=.45)
+                            {
+                                LastCoverManaAt.Add(Key,NowSec);
+                                if(auto* PlayerModel=ColdSteelAuthority::ForPawn(Cast<APawn>(Ally)))
+                                    PlayerModel->RestoreIceWallCoverMana(Tuning.CoverManaPerSecond*.5f);
+                            }
+                        }
+                    }
+                };
+                for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
+                    if(APawn* Player=It->Get()?It->Get()->GetPawn():nullptr)CheckAndApplyCover(Player,true);
+                // Also grant cover DR to nearby friendly companion NPCs.
+                FCollisionObjectQueryParams AllyObj;AllyObj.AddObjectTypesToQuery(ECC_Pawn);
+                TArray<FOverlapResult> AllyOverlaps;
+                const float SearchR=FMath::Max(Tuning.CoverRadiusCM,FMath::Max(FMath::Abs(Plan.MinAlong()),FMath::Abs(Plan.MaxAlong()))+Tuning.CoverRadiusCM+100.f);
+                if(GetWorld()->OverlapMultiByObjectType(AllyOverlaps,Plan.Location,FQuat::Identity,AllyObj,FCollisionShape::MakeSphere(SearchR)))
+                {
+                    TSet<AActor*> SeenAllies;
+                    for(const auto& O:AllyOverlaps)
+                    {
+                        AActor* A=O.GetActor();
+                        if(!IsValid(A)||SeenAllies.Contains(A)||Cast<AFPSGAMECharacter>(A))continue;
+                        SeenAllies.Add(A);
+                        if(A->ActorHasTag(TEXT("Friendly"))||A->ActorHasTag(TEXT("Companion")))CheckAndApplyCover(A,false);
                     }
                 }
             }

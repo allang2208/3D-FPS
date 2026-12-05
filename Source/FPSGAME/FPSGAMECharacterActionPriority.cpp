@@ -70,7 +70,7 @@ bool AFPSGAMECharacter::CanStartQuickCombatPriority() const
     if(RuneSword && RuneSword->IsQuickCombatActive())return false;
     const auto* Kukri=FindComponentByClass<UKukriWeaponComponent>();
     if(Kukri && Kukri->IsQuickCombatActive())return false;
-    if(const auto* Shield=UOffhandShieldComponent::Find(this);Shield&&(Shield->IsShieldSlamActive()||Shield->IsShieldChargeActive()))return false;
+    if(const auto* Shield=UOffhandShieldComponent::Find(this);Shield&&(Shield->IsShieldSlamActive()||Shield->IsShieldChargeActive()||Shield->IsShieldThrowActive()))return false;
     return bInventoryWeaponReady || HasOffhandSpellbook() || HasOffhandShield() || (RuneSword && RuneSword->IsEquipped()) || (Bow && Bow->IsEquipped()) || (Staff && Staff->IsEquipped())
         || (Kukri && Kukri->IsEquipped());
 }
@@ -92,7 +92,7 @@ void AFPSGAMECharacter::InterruptActionsForPriority(bool bWeaponSwitch)
         if(auto* Potion=FindComponentByClass<UFPSPotionUseComponent>())Potion->Cancel();
         if(auto* Magic=FindComponentByClass<UFPSFireballComponent>())Magic->InterruptForPriority();
         if(QuickCombatPistol)QuickCombatPistol->Cancel();
-        if(auto* Shield=UOffhandShieldComponent::Find(this)){Shield->CancelShieldSlam();Shield->CancelShieldCharge();}
+        if(auto* Shield=UOffhandShieldComponent::Find(this)){Shield->SetThrowAimPreview(false);Shield->CancelShieldSlam();Shield->CancelShieldCharge();}
         // Cancel the draw before FireReleased: priority interrupts never loose an arrow.
         if(Bow && Bow->IsEquipped())Bow->CancelAction();
         if(Staff && Staff->IsEquipped())Staff->CancelAction();

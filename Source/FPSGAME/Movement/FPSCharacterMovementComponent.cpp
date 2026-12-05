@@ -2,9 +2,11 @@
 #include "../FPSGAMEPlayerController.h"
 #include "../Monsters/HandBrainFearComponent.h"
 #include "../Monsters/BoundCongregateCaptureComponent.h"
+#include "../Monsters/MonsterCombatComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "../Skills/FPSElectricMagicComponent.h"
+#include "../Skills/FPSSanctuaryDomainComponent.h"
 #include "../Weapons/MeleeGuardComponent.h"
 #include "../Weapons/RuneSwordGuardTuning.h"
 #include "../Weapons/WeaponBipodDeploymentComponent.h"
@@ -189,6 +191,7 @@ void UFPSCharacterMovementComponent::PerformMovement(float DeltaSeconds)
     Super::PerformMovement(DeltaSeconds);
     if(bExecutingImpactPush&&!HasImpactPush())Velocity.X=Velocity.Y=0.f;
     bExecutingImpactPush=false;
+    TickLeapMonsterPassthrough(DeltaSeconds);
 }
 
 bool UFPSCharacterMovementComponent::DoJump(bool bReplayingMoves, float DeltaTime)
@@ -210,6 +213,17 @@ bool UFPSCharacterMovementComponent::IsValidLandingSpot(const FVector& CapsuleLo
     // after jumping. That contact must not consume an upward jump as a landing.
     // Collision deflection still runs; ordinary descending landings are unchanged.
     if(bLeavingStairJump && FVector::DotProduct(Velocity,-GetGravityDirection())>0.f) return false;
+    if(bLeapMonsterPassthrough)
+    {
+        if(const AActor* HitActor=Hit.GetActor())
+        {
+            if((HitActor->IsA<APawn>() && !HitActor->ActorHasTag(TEXT("VillageDefense")))
+                || HitActor->FindComponentByClass<UMonsterCombatComponent>())
+            {
+                return false;
+            }
+        }
+    }
     return Super::IsValidLandingSpot(CapsuleLocation,Hit);
 }
 
@@ -239,7 +253,8 @@ float UFPSCharacterMovementComponent::GetMaxSpeed() const
     const auto* Fear=CharacterOwner?CharacterOwner->FindComponentByClass<UHandBrainFearComponent>():nullptr;
     const auto* Electric=CharacterOwner?CharacterOwner->FindComponentByClass<UFPSElectricMagicComponent>():nullptr;
     const float StormSpeed=Electric?Electric->StormStrideMoveSpeedMultiplier():1.f;
-    return Super::GetMaxSpeed()*StormSpeed*(Status?Status->MovementMultiplier():1.f)*(Fear?FMath::Max(.01f,1.f-.33f*Fear->Stacks):1.f);
+    const float SanctuarySpeed=UFPSSanctuaryDomainComponent::MoveSpeedMultiplierFor(CharacterOwner);
+    return Super::GetMaxSpeed()*StormSpeed*SanctuarySpeed*(Status?Status->MovementMultiplier():1.f)*(Fear?FMath::Max(.01f,1.f-.33f*Fear->Stacks):1.f);
 }
 
 bool UFPSCharacterMovementComponent::StepUp(const FVector& GravDir, const FVector& Delta,
@@ -321,6 +336,7 @@ void UFPSCharacterMovementComponent::OnTeleported()
 {
     bMeleeDashMomentum=false;
     CancelDodge();
+    EndLeapMonsterPassthroughImmediate();
     Super::OnTeleported();
     FrameStairDisplacement = StairVisualOffset = 0.f;
     bLastFrameSteppedUp = bLeavingStairJump = false;

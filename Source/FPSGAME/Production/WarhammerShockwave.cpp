@@ -87,7 +87,7 @@ void AWarhammerShockwave::Setup(const FColdSteelSkillShot& InShot,float Radius,f
         {
             if(!MagicOcclusion::TraceBlocker(GetWorld(),Start,Start+FVector(0,0,ThunderHeight),Q,Ceiling))break;
             auto* Actor=Ceiling.GetActor();
-            if(Actor&&(Actor->IsA<APawn>()||Actor->FindComponentByClass<UMonsterCombatComponent>())){Q.AddIgnoredActor(Actor);continue;}
+            if(Actor&&((Actor->IsA<APawn>()&&!Actor->ActorHasTag(TEXT("VillageDefense")))||Actor->FindComponentByClass<UMonsterCombatComponent>())){Q.AddIgnoredActor(Actor);continue;}
             ThunderHeight=FMath::Max(8.f,float(Ceiling.ImpactPoint.Z-GetActorLocation().Z)-8.f);break;
         }
         // One server receipt per victim at the contact instant. The remaining
@@ -142,15 +142,20 @@ void AWarhammerShockwave::ApplyWave(float Radius)
     TArray<FOverlapResult> Overlaps;
     FFPSAttackQuery Q(SCENE_QUERY_STAT(WarhammerWave),false,Pawn);
     GetWorld()->OverlapMultiByObjectType(Overlaps,Origin+FVector(0,0,65),FQuat::Identity,
-        FCollisionObjectQueryParams::AllDynamicObjects,FCollisionShape::MakeBox(FVector(Radius,Radius,110)),Q);
-    for(const auto& Overlap:Overlaps)if(auto* Body=Cast<APawn>(Overlap.GetActor()))Q.AddIgnoredActor(Body);
+        FCollisionObjectQueryParams::AllDynamicObjects,FCollisionShape::MakeBox(FVector(Radius,Radius,185)),Q);
+    for(const auto& Overlap:Overlaps)
+        if(auto* Body=Cast<APawn>(Overlap.GetActor());Body&&!Body->ActorHasTag(TEXT("VillageDefense")))
+            Q.AddIgnoredActor(Body);
+    const FVector PlaneNormal=GetActorUpVector().GetSafeNormal();
     for(const auto& Overlap:Overlaps)
     {
         auto* Target=Overlap.GetActor();auto* Shape=Overlap.GetComponent();
         auto* Combat=Target?Target->FindComponentByClass<UMonsterCombatComponent>():nullptr;
         if(!Shape||!Combat||HitActors.Contains(Target)||!UFPSMeleeLightningComponent::IsEnemy(Target,Pawn))continue;
         const auto Bounds=Shape->Bounds;
-        if(FMath::Abs(Bounds.Origin.Z-Bounds.BoxExtent.Z-Origin.Z)>70.f)continue;
+        const FVector FeetPos(Bounds.Origin.X,Bounds.Origin.Y,Bounds.Origin.Z-Bounds.BoxExtent.Z);
+        const double PlaneHeightGap=FMath::Abs(FVector::DotProduct(FeetPos-Origin,PlaneNormal));
+        if(PlaneHeightGap>85.0||FMath::Abs(FeetPos.Z-Origin.Z)>185.0)continue;
         FVector Point;
         if(Shape->GetClosestPointOnCollision(Origin+FVector(0,0,30),Point)<0.f)Point=Bounds.GetBox().GetClosestPointTo(Origin+FVector(0,0,30));
         const FVector Normal=GetActorUpVector(),ToPoint=Point-Origin;

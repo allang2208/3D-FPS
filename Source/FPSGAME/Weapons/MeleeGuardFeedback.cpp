@@ -131,7 +131,7 @@ void UMeleeGuardComponent::GuardFeedback(bool bParried)
     else if(IsShieldGuard()&&Character.IsValid())
     {
         auto* Shield=UOffhandShieldComponent::Find(Character.Get());
-        const FName HitClip=OffhandShieldAssets::ClipGuardHit;
+        const FName HitClip=Shield?Shield->GuardClipForHost(IsPistolShieldGuard(),true):OffhandShieldAssets::ClipGuardHit;
         if(bGuarding&&GuardPoseTime>=RuneSwordGuardTuning::RaiseSeconds&&!bGuardReacting&&Shield&&Shield->GuardAnimation(HitClip))
         {
             bGuardReacting=true;GuardReactionRate=bParried?1.25f:1.f;
@@ -303,6 +303,21 @@ void UMeleeGuardComponent::MulticastShieldCombatEvent_Implementation(uint8 Event
             ShieldAudio->PlayCue3D(Pawn,EShieldAudioCue::ParryTrigger,Pos,Param>=0.5f?0.94f:0.80f,Param>=0.5f?1.02f:0.96f);
         }
         break;
+    case 10: // AvengerShield Core A Judgment Vortex (3.8 m)
+    case 11: // AvengerShield Core A Bank-Empowered Judgment Vortex (4.5 m)
+    {
+        const bool bBankEmpowered=(EventKind==11);
+        const float R=FMath::Clamp(Param,260.f,560.f);
+        if(ShieldFX)ShieldFX->EmitJudgmentVortex(Pos,R,bBankEmpowered,ViewerCamera);
+        if(ShieldAudio)
+        {
+            ShieldAudio->PlayCue3D(Pawn,EShieldAudioCue::Shockwave,Pos,bBankEmpowered?1.38f:1.22f,bBankEmpowered?0.88f:0.94f);
+            ShieldAudio->PlayCue3D(Pawn,EShieldAudioCue::WallBossStop,Pos,bBankEmpowered?1.15f:1.00f,bBankEmpowered?0.78f:0.84f);
+            if(bBankEmpowered)
+                ShieldAudio->PlayCue3D(Pawn,EShieldAudioCue::ParryTrigger,Pos,0.85f,0.92f);
+        }
+        break;
+    }
     default:
         break;
     }

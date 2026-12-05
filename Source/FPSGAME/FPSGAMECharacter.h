@@ -145,6 +145,8 @@ public:
     bool IsOffhandSpellbookPresented() const;
     bool HasOffhandShield() const;
     bool IsOffhandShieldPresented() const;
+    bool IsShieldThrowBlockingLeftHand() const;
+    bool IsShieldThrowBlockingLeftHand() const;
     // Shared handoff contract for every non-pistol offhand presentation adapter.
     bool IsOffhandReloadActive() const {return OffhandReload.Active();}
     bool IsOffhandReloadTransition() const {return OffhandReload.Transition();}
@@ -180,6 +182,8 @@ bool TriggerPistolQuickCombat();
     bool IsLeftHandHeldForCast() const;
     bool IsCastingWithLeftHand() const;
     bool IsCastBlockingLeftHandAction(bool bIgnoreDoorPush=false) const;
+    bool HasInterruptibleSpellCast() const;
+    void InterruptActiveSpellCasts();
     bool IsDoorPushActive() const;
     bool IsSwitchingWeapon() const;
     /** 门钥匙环（本次会话有效，不进存档）：AColdSteelKeyPickup 走入拾取时写入，AColdSteelKeyDoor 开锁时读取。 */
@@ -346,6 +350,12 @@ public:
             SlideMinimumSpeed * FMath::Min(PistolMoveSpeedMultiplier, 1.0f));
     }
     UFUNCTION(BlueprintPure, Category = "AKM") bool IsAiming() const { return bIsAiming; }
+    float GetWeaponADSFactor() const { return WeaponADSFactor; }
+    /** 主手手枪 + 副手持盾右键开镜时进入「架盾依托瞄准」态（盾牌作支点，后坐力 -15% 且盾牌同步生效格挡）。 */
+    UFUNCTION(BlueprintPure, Category = "AKM") bool IsPistolShieldBracedADS() const;
+    UFUNCTION(BlueprintPure, Category = "AKM") float GetPistolShieldRecoilMultiplier() const;
+    void InterruptAimForGuardBreak();
+    void ResumeAimAfterGuardBreak();
     UFUNCTION(BlueprintPure, Category = "AKM") bool IsReloading() const;
     UFUNCTION(BlueprintPure, Category = "AKM") int32 GetMagazineAmmo() const { return MagazineAmmo; }
     int32 GetMagazineCapacity() const { return MagazineCapacity; }

@@ -41,7 +41,7 @@ bool UColdSteelHUDWidget::AddShopSaleItem(const FString& Id){return bShopOpen&&S
 bool UColdSteelHUDWidget::HandleShopConfirmationKey(const FKey& Key)
 {
     if(!bShopOpen||!ShopWidget||!ShopWidget->IsConfirming())return false;
-    if(Key==EKeys::Escape||Key==EKeys::O||Key==EKeys::Tab)ShopWidget->CancelConfirmation();
+    if(Key==EKeys::Escape||Key==EKeys::O)ShopWidget->CancelConfirmation();
     return true;
 }
 void UColdSteelHUDWidget::TickShop(float Delta)

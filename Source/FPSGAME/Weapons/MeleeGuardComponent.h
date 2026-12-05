@@ -23,7 +23,8 @@ enum class EMeleeGuardHost : uint8
     KukriSingle,
     KukriDual,
     KukriShield,
-    Shield
+    Shield,
+    PistolShield
 };
 
 /**
@@ -55,11 +56,13 @@ public:
     bool IsSwordGuard() const { return ActiveHost==EMeleeGuardHost::TwoHandedSword; }
     bool IsToolGuard() const { return ActiveHost==EMeleeGuardHost::Warhammer; }
     bool IsKukriGuard() const { return ActiveHost==EMeleeGuardHost::KukriSingle || ActiveHost==EMeleeGuardHost::KukriDual; }
-    bool IsShieldGuard() const { return ActiveHost==EMeleeGuardHost::Shield || ActiveHost==EMeleeGuardHost::KukriShield; }
+    bool IsShieldGuard() const { return ActiveHost==EMeleeGuardHost::Shield || ActiveHost==EMeleeGuardHost::KukriShield || ActiveHost==EMeleeGuardHost::PistolShield; }
+    bool IsPistolShieldGuard() const { return ActiveHost==EMeleeGuardHost::PistolShield; }
     bool IsSingleHandGuard() const { return ActiveHost==EMeleeGuardHost::KukriSingle; }
     bool IsDualKukriGuard() const { return ActiveHost==EMeleeGuardHost::KukriDual; }
     bool HasShieldGuard() const { return IsShieldGuard(); }
 
+    bool IsGuardHeld() const { return bGuardHeld; }
     bool IsGuarding() const { return bGuarding; }
     bool IsReturningGuard() const { return bReturningGuard; }
     bool IsGuardReacting() const { return bGuardReacting; }

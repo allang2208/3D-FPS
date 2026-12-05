@@ -9,6 +9,7 @@
 #include "LeapStrikeMotion.h"
 #include "DragonBreathAudioAssets.h"
 #include "IceArmorTypes.h"
+#include "SanctuaryDomainTypes.h"
 #include "LightningHasteTypes.h"
 #include "FPSBlizzardZone.h"
 #include "FPSAbsoluteZeroNova.h"
@@ -97,17 +98,21 @@ void PlayerSkillAssets::Gather(FName Skill, const FColdSteelProfile& Profile, TA
             AddSkillAsset(Out, ColdSteelInventory::Text(Item, TEXT("hit_sound")));
         }
     }
-    if (Skill == TEXT("shieldSlam") || Skill == TEXT("shieldCharge"))
+    if (Skill == TEXT("shieldSlam") || Skill == TEXT("shieldCharge") || Skill == TEXT("shieldThrow"))
     {
         for (const TCHAR* Path : {
+            TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/SM_WoodenBuckler_Thrown.SM_WoodenBuckler_Thrown"),
             TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/Animations/A_Shield_Slam.A_Shield_Slam"),
             TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/Animations/A_Shield_Charge.A_Shield_Charge"),
+            TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/Animations/A_Shield_Throw.A_Shield_Throw"),
+            TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/Animations/A_Shield_ThrowCatch.A_Shield_ThrowCatch"),
             TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/FX/SM_ShieldSlam_FanArc.SM_ShieldSlam_FanArc"),
             TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/FX/SM_ShieldBash_Dome.SM_ShieldBash_Dome"),
             TEXT("/Game/Weapons/Shields/WoodenBuckler20261128/FX/M_ShieldKineticWave.M_ShieldKineticWave"),
             TEXT("/Game/Weapons/SteelWarhammer20261014/SlamFXV2/M_WarhammerDust.M_WarhammerDust"),
             TEXT("/Game/Weapons/SteelWarhammer20261014/SlamFXV2/SM_WarhammerDebris.SM_WarhammerDebris"),
             TEXT("/Game/Weapons/SteelWarhammer20261014/SlamFXV2/M_WarhammerDebris.M_WarhammerDebris"),
+            TEXT("/Game/Weapons/SteelWarhammer20261014/LeapStrikeV2/SM_LeapGroundWave.SM_LeapGroundWave"),
             TEXT("/Game/Weapons/AzureRunesword20260913/S_RuneSword_Parry.S_RuneSword_Parry")}) AddSkillAsset(Out, Path);
         UShieldAudioSubsystem::GatherPreloadPaths(Out);
     }
@@ -153,6 +158,16 @@ void PlayerSkillAssets::Gather(FName Skill, const FColdSteelProfile& Profile, TA
         AddSkillAsset(Out, MeteorSpellAssets::Preview);
         AddSkillAsset(Out, MeteorSpellAssets::CastSound);
     }
+    if (Skill == TEXT("sanctuaryDomain"))
+        for (const TCHAR* Path : {
+            SanctuaryDomainAssets::MagicCircleDecal,
+            SanctuaryDomainAssets::FloatingHalo,
+            SanctuaryDomainAssets::LightCurtain,
+            SanctuaryDomainAssets::Shockwave,
+            SanctuaryDomainAssets::FinaleBeam,
+            SanctuaryDomainAssets::AmbientMotes,
+            SanctuaryDomainAssets::PulseBurst,
+            SanctuaryDomainAssets::CastSound}) AddSkillAsset(Out, Path);
     if (Skill == TEXT("iceArmor"))
     {
         for(const TCHAR* Path:IceArmorAssets::Shells)AddSkillAsset(Out,Path);

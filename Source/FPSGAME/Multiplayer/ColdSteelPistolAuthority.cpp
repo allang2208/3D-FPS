@@ -42,7 +42,7 @@ void AColdSteelPlayerState::ServerPistolReload_Implementation(uint32 Serial,cons
     if(R.Side&&Main&&!ColdSteelInventory::IsDualPistol(*Main)&&!ColdSteelInventory::UsesStaffMelee(*Main)&&!G->IsStaff(Main->Definition)
         &&!UKukriWeaponComponent::IsKukri(*Main)){Reject();return;}
     R.DualExecutor=R.Side==1||(Off&&ColdSteelInventory::IsDualPistol(*Off));
-    if((R.Side==1||!R.DualExecutor)&&Pawn->IsCastBlockingLeftHandAction()){Reject();return;}
+    if(IsServerShieldThrowActive(Pawn)||((R.Side==1||!R.DualExecutor)&&Pawn->IsCastBlockingLeftHandAction())){Reject();return;}
     if(ShadowModel->Current.ActiveWeaponSlot!=ActiveSlot)
     {ShadowModel->Current.ActiveWeaponSlot=ActiveSlot;ApplyShadowToServerPawn();Gun=ShadowModel->FindItem(Instance);}
     if(!Gun){Reject();return;}
@@ -122,7 +122,7 @@ void AColdSteelPlayerState::TickPistolAuthority()
         auto* Gun=ShadowModel->Current.Items.FindByPredicate([&](const auto& I){return I.InstanceId==R.Instance;});
         if(!Pawn||R.Pawn.Get()!=Pawn||!Gun||Gun->Place!=1||ShadowModel->Current.ActiveWeaponSlot!=R.ActiveSlot
             ||Gun->Cell!=(R.Side?(R.ActiveSlot==6?8:11):R.ActiveSlot)||ShadowModel->ActiveProductionTool()
-            ||(Health&&Health->IsDead())||Pawn->IsTraversing()
+            ||(Health&&Health->IsDead())||Pawn->IsTraversing()||IsServerShieldThrowActive(Pawn)
             ||((R.Side==1||!R.DualExecutor)&&Pawn->IsCastBlockingLeftHandAction()))
         {FinishPistolReload(R);Changed=true;continue;}
         const float Time=float(GetWorld()->GetTimeSeconds()-R.Started);

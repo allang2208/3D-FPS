@@ -124,6 +124,7 @@ float UOffhandShieldComponent::GetShieldSlamCastDamageReduction() const
 FString UOffhandShieldComponent::ShieldSlamStatusText() const
 {
     if (!bEquipped) return TEXT("需装备盾牌");
+    if (IsShieldThrowActive()) return TEXT("盾牌未归手");
     const auto* ActiveModel = Model.Get();
     if (!ActiveModel && GetOwner() && GetOwner()->GetGameInstance())
         ActiveModel = GetOwner()->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
@@ -169,7 +170,7 @@ void UOffhandShieldComponent::PlayShieldSlamAudio(bool bImpact, const FVector& C
 bool UOffhandShieldComponent::BeginShieldSlam()
 {
     auto* Pawn = Cast<AFPSGAMECharacter>(GetOwner());
-    if (!Pawn || !bEquipped || bSlamActive || !CanOperateLeftHand()) return false;
+    if (!Pawn || !bEquipped || bSlamActive || IsShieldThrowActive() || !CanOperateLeftHand()) return false;
     // Allow crisp combo-cancel from Shield Charge post-rush arrest/brake straight into Shield Slam (especially Core B).
     if (bChargeActive)
     {

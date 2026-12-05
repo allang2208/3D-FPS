@@ -59,6 +59,9 @@
 #include "../Skills/FPSAbsoluteZeroComponent.h"
 #include "../Skills/FPSThunderJudgmentComponent.h"
 #include "../Skills/FPSHolyLightComponent.h"
+#include "../Skills/FPSSanctuaryDomainComponent.h"
+#include "../Skills/FPSSanctuaryDomainComponent.h"
+#include "../Skills/FPSSanctuaryDomainComponent.h"
 #include "../Skills/FPSIceArmorComponent.h"
 #include "../Skills/FPSLightningHasteComponent.h"
 #include "../Skills/FPSLightningComponent.h"
@@ -72,6 +75,9 @@
 #include "../Skills/AbsoluteZeroTypes.h"
 #include "../Skills/ThunderJudgmentTypes.h"
 #include "../Skills/HolyLightTypes.h"
+#include "../Skills/SanctuaryDomainTypes.h"
+#include "../Skills/SanctuaryDomainTypes.h"
+#include "../Skills/SanctuaryDomainTypes.h"
 #include "../Skills/LightningTypes.h"
 #include "../Skills/FireMagicTypes.h"
 #include "../Skills/ElectricMagicTypes.h"
@@ -137,7 +143,7 @@ uint32 AColdSteelPlayerState::RequestCastSpell(FColdSteelNetCastRequest Request)
 {
     Request.SourcePawn=GetPawn();Request.Sequence=++LocalCastSequence;
     if(!Request.Sequence)Request.Sequence=++LocalCastSequence;
-    if((Request.SkillId==TEXT("dragonBreath")||Request.SkillId==TEXT("stormDomain")||Request.SkillId==TEXT("flameArmor")||Request.SkillId==TEXT("iceArmor")||Request.SkillId==TEXT("lightningHaste")||Request.SkillId==TEXT("meteor"))&&Request.Phase==0)Request.CastId=Request.Sequence;
+    if((Request.SkillId==TEXT("dragonBreath")||Request.SkillId==TEXT("stormDomain")||Request.SkillId==TEXT("flameArmor")||Request.SkillId==TEXT("iceArmor")||Request.SkillId==TEXT("sanctuaryDomain")||Request.SkillId==TEXT("lightningHaste")||Request.SkillId==TEXT("meteor"))&&Request.Phase==0)Request.CastId=Request.Sequence;
     ServerCastSpell(Request);
     return Request.Sequence;
 }
@@ -154,6 +160,8 @@ void AColdSteelPlayerState::ServerCastSpell_Implementation(const FColdSteelNetCa
     if(Request.Phase==0)
     {
         if(HasAuthorityConsumableReservation(Request.SourcePawn)){ClientCastResult(Request.SkillId,Request.Phase,4,Request.SourcePawn,Request.Sequence,Request.CastId);return;}
+        if(IsServerShieldThrowActive(Request.SourcePawn)&&(!ShadowModel||!ShadowModel->HasEquippedStaff())){ClientCastResult(Request.SkillId,Request.Phase,4,Request.SourcePawn,Request.Sequence,Request.CastId);return;}
+        if(IsServerShieldThrowActive(Request.SourcePawn)&&(!ShadowModel||!ShadowModel->HasEquippedStaff())){ClientCastResult(Request.SkillId,Request.Phase,4,Request.SourcePawn,Request.Sequence,Request.CastId);return;}
         if(Now-LastCastRequestAt<.15){ClientCastResult(Request.SkillId,Request.Phase,4,Request.SourcePawn,Request.Sequence,Request.CastId);return;}
         LastCastRequestAt=Now;
     }
@@ -166,7 +174,7 @@ namespace
 struct FNetCastSkill { FName Id; };
 const FNetCastSkill NetCastSkills[] = {
     { TEXT("fireball") }, { TEXT("fireTornado") }, { TEXT("iceSpike") }, { TEXT("iceWall") }, { TEXT("blizzard") }, { TEXT("absoluteZero") },
-    { TEXT("holyLight") }, { TEXT("lightning") }, { TEXT("meteor") }, { TEXT("flameArmor") }, { TEXT("iceArmor") }, { TEXT("lightningHaste") }, { TEXT("dragonBreath") },
+    { TEXT("holyLight") }, { TEXT("sanctuaryDomain") }, { TEXT("lightning") }, { TEXT("meteor") }, { TEXT("flameArmor") }, { TEXT("iceArmor") }, { TEXT("lightningHaste") }, { TEXT("dragonBreath") },
     { TEXT("stormDomain") }, { TEXT("thunderLance") }, { TEXT("thunderJudgment") }, { TEXT("starMarrowCharge") },
 };
 bool IsNetCastSkill(FName Id)
@@ -183,7 +191,7 @@ void AColdSteelPlayerState::ExecuteCastRequest(const FColdSteelNetCastRequest& R
     const auto Reject = [&](uint8 Code)
     {
         if(Request.Phase==1&&PendingCastSkill==Request.SkillId&&
-            ((Request.SkillId!=TEXT("dragonBreath")&&Request.SkillId!=TEXT("stormDomain")&&Request.SkillId!=TEXT("flameArmor")&&Request.SkillId!=TEXT("iceArmor")&&Request.SkillId!=TEXT("lightningHaste")&&Request.SkillId!=TEXT("meteor"))||Request.CastId==PendingIdentifiedCastId))CancelPendingNetworkCast();
+            ((Request.SkillId!=TEXT("dragonBreath")&&Request.SkillId!=TEXT("stormDomain")&&Request.SkillId!=TEXT("flameArmor")&&Request.SkillId!=TEXT("iceArmor")&&Request.SkillId!=TEXT("sanctuaryDomain")&&Request.SkillId!=TEXT("lightningHaste")&&Request.SkillId!=TEXT("meteor"))||Request.CastId==PendingIdentifiedCastId))CancelPendingNetworkCast();
         ClientCastResult(Request.SkillId, Request.Phase, Code,Request.SourcePawn,Request.Sequence,Request.CastId);
     };
     const auto Accept = [&](bool bNotifyRelease=true) {
@@ -192,7 +200,7 @@ void AColdSteelPlayerState::ExecuteCastRequest(const FColdSteelNetCastRequest& R
     if (!ShadowModel) { Reject(1); return; }
     const bool Dragon=Request.SkillId==TEXT("dragonBreath");
     const bool AllowPhase4=Dragon||Request.SkillId==TEXT("iceSpike");
-    const bool Identified=Dragon||Request.SkillId==TEXT("stormDomain")||Request.SkillId==TEXT("flameArmor")||Request.SkillId==TEXT("iceArmor")||Request.SkillId==TEXT("lightningHaste")||Request.SkillId==TEXT("meteor");
+    const bool Identified=Dragon||Request.SkillId==TEXT("stormDomain")||Request.SkillId==TEXT("flameArmor")||Request.SkillId==TEXT("iceArmor")||Request.SkillId==TEXT("sanctuaryDomain")||Request.SkillId==TEXT("lightningHaste")||Request.SkillId==TEXT("meteor");
     if (!IsNetCastSkill(Request.SkillId)||Request.Phase>(AllowPhase4?4:3)) { Reject(2); return; }
     if(Request.SkillId==TEXT("starMarrowCharge"))
     {
@@ -332,11 +340,23 @@ void AColdSteelPlayerState::ExecuteCastRequest(const FColdSteelNetCastRequest& R
             // CommitLightningHasteCast already dispatches the release notification.
             PendingCastSkill=NAME_None;PendingCastPaidMana=0;PendingIdentifiedCastId=0;Accept(false);return;
         }
+        if(Request.SkillId==TEXT("sanctuaryDomain"))
+        {
+            auto* Sanctuary=Pawn->FindComponentByClass<UFPSSanctuaryDomainComponent>();
+            if(PendingCastSkill!=Request.SkillId||!Sanctuary||!Sanctuary->NetRelease(Pawn,Request,ShadowModel,PendingSanctuaryDomainStats)){Reject(7);return;}
+            PendingCastSkill=NAME_None;PendingCastPaidMana=0;PendingIdentifiedCastId=0;Accept(false);return;
+        }
         if(Request.SkillId==TEXT("iceArmor"))
         {
             auto* Ice=Pawn->FindComponentByClass<UFPSIceArmorComponent>();
             if(PendingCastSkill!=Request.SkillId||!Ice||!Ice->NetRelease(Pawn,Request,ShadowModel,PendingIceArmorStats)){Reject(7);return;}
             PendingCastSkill=NAME_None;PendingCastPaidMana=0;PendingIdentifiedCastId=0;Accept();return;
+        }
+        if(Request.SkillId==TEXT("sanctuaryDomain"))
+        {
+            auto* Sanctuary=Pawn->FindComponentByClass<UFPSSanctuaryDomainComponent>();
+            if(PendingCastSkill!=Request.SkillId||!Sanctuary||!Sanctuary->NetRelease(Pawn,Request,ShadowModel,PendingSanctuaryDomainStats)){Reject(7);return;}
+            PendingCastSkill=NAME_None;PendingCastPaidMana=0;PendingIdentifiedCastId=0;Accept(false);return;
         }
         if (Request.SkillId == TEXT("holyLight"))
         {
@@ -345,6 +365,13 @@ void AColdSteelPlayerState::ExecuteCastRequest(const FColdSteelNetCastRequest& R
             if (!H || !H->NetRelease(Pawn, Request, ShadowModel, PendingHolyLightStats)) { Reject(7); return; }
             PendingCastSkill = NAME_None; PendingCastPaidMana = 0.f;
             Accept(); return;
+        }
+        if (Request.SkillId == TEXT("sanctuaryDomain"))
+        {
+            auto* Sanctuary = Pawn->FindComponentByClass<UFPSSanctuaryDomainComponent>();
+            if (PendingCastSkill != Request.SkillId || !Sanctuary || !Sanctuary->NetRelease(Pawn, Request, ShadowModel, PendingSanctuaryDomainStats)) { Reject(7); return; }
+            PendingCastSkill = NAME_None; PendingCastPaidMana = 0.f; PendingIdentifiedCastId = 0;
+            Accept(false); return;
         }
         if (Request.SkillId == TEXT("lightning"))
         {
@@ -445,11 +472,23 @@ void AColdSteelPlayerState::ExecuteCastRequest(const FColdSteelNetCastRequest& R
         if(!ShadowModel->BeginLightningHasteCast(Stats)){Reject(6);return;}
         PendingCastPaidMana=FMath::Max(0.f,Before-ShadowModel->Snapshot().Mana);PendingLightningHasteStats=Stats;
     }
+    else if(Request.SkillId==TEXT("sanctuaryDomain"))
+    {
+        const auto Stats=ShadowModel->SanctuaryDomainStats();const float Before=ShadowModel->Snapshot().Mana;
+        if(!ShadowModel->BeginSanctuaryDomainCast(Stats)){Reject(6);return;}
+        PendingCastPaidMana=FMath::Max(0.f,Before-ShadowModel->Snapshot().Mana);PendingSanctuaryDomainStats=Stats;
+    }
         else if(Request.SkillId==TEXT("iceArmor"))
     {
         const auto Stats=ShadowModel->IceArmorStats();const float Before=ShadowModel->Snapshot().Mana;
         if(!ShadowModel->BeginIceArmorCast(Stats)){Reject(6);return;}
         PendingCastPaidMana=FMath::Max(0.f,Before-ShadowModel->Snapshot().Mana);PendingIceArmorStats=Stats;
+    }
+    else if(Request.SkillId==TEXT("sanctuaryDomain"))
+    {
+        const auto Stats=ShadowModel->SanctuaryDomainStats();const float Before=ShadowModel->Snapshot().Mana;
+        if(!ShadowModel->BeginSanctuaryDomainCast(Stats)){Reject(6);return;}
+        PendingCastPaidMana=FMath::Max(0.f,Before-ShadowModel->Snapshot().Mana);PendingSanctuaryDomainStats=Stats;
     }
     else if (Request.SkillId == TEXT("holyLight"))
     {
@@ -457,6 +496,14 @@ void AColdSteelPlayerState::ExecuteCastRequest(const FColdSteelNetCastRequest& R
         if (!ShadowModel->BeginHolyLightCast(Stats)) { Reject(6); return; }
         PendingCastPaidMana = Stats.ManaCost;
         PendingHolyLightStats = Stats;
+    }
+    else if (Request.SkillId == TEXT("sanctuaryDomain"))
+    {
+        const FSanctuaryDomainCast Stats = ShadowModel->SanctuaryDomainStats();
+        const float Before = ShadowModel->Snapshot().Mana;
+        if (!ShadowModel->BeginSanctuaryDomainCast(Stats)) { Reject(6); return; }
+        PendingCastPaidMana = FMath::Max(0.f, Before - ShadowModel->Snapshot().Mana);
+        PendingSanctuaryDomainStats = Stats;
     }
     else if (Request.SkillId == TEXT("lightning"))
     {
@@ -521,6 +568,9 @@ void AColdSteelPlayerState::ClientCastResult_Implementation(FName SkillId, uint8
         return;
     }
     if(SkillId==TEXT("iceArmor")){if(auto* Ice=Pawn->FindComponentByClass<UFPSIceArmorComponent>())Ice->NetCastResult(Phase,Code,CastId);return;}
+    if(SkillId==TEXT("sanctuaryDomain")){if(auto* Sanctuary=Pawn->FindComponentByClass<UFPSSanctuaryDomainComponent>())Sanctuary->NetCastResult(Phase,Code,CastId);return;}
+    if(SkillId==TEXT("sanctuaryDomain")){if(auto* Sanctuary=Pawn->FindComponentByClass<UFPSSanctuaryDomainComponent>())Sanctuary->NetCastResult(Phase,Code,CastId);return;}
+    if(SkillId==TEXT("sanctuaryDomain")){if(auto* Sanctuary=Pawn->FindComponentByClass<UFPSSanctuaryDomainComponent>())Sanctuary->NetCastResult(Phase,Code,CastId);return;}
     if(SkillId==TEXT("lightningHaste")){if(auto* Ice=Pawn->FindComponentByClass<UFPSLightningHasteComponent>())Ice->NetCastResult(Phase,Code,CastId);return;}
     if(SkillId==TEXT("meteor")){if(auto* Fire=Pawn->FindComponentByClass<UFPSFireMagicComponent>())Fire->NetMeteorCastResult(Phase,Code,CastId);return;}
     if(Sequence<LocalCastSequence)return;

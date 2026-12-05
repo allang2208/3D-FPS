@@ -270,14 +270,37 @@ void UFPSCharacterMovementComponent::ProcessMeleeNetworkMove(const FFPSNetworkMo
     }
     if(Distance<=0.f||Player->IsTraversing()||IsDodging())return;
     const FVector Before=UpdatedComponent->GetComponentLocation();
-    if(R.Kind==EFPSMeleeMove::ShadowStep||R.Kind==EFPSMeleeMove::ShieldCharge)ApplyShadowStepDashStep(Direction,Distance,false);
+    if(R.Kind==EFPSMeleeMove::ShadowStep)ApplyShadowStepDashStep(Direction,Distance,false);
+    else if(R.Kind==EFPSMeleeMove::ShieldCharge)
+    {
+        ApplyShieldChargeStep(Direction,Distance,false,false);
+        if(Authority&&IsFalling()&&ServerMeleeDistance>=ServerMeleeBudget-26.f)
+        {
+            constexpr float AirCarrySpeed=360.f;
+            Velocity.X=Direction.X*AirCarrySpeed;
+            Velocity.Y=Direction.Y*AirCarrySpeed;
+            UpdateComponentVelocity();
+        }
+    }
     else if((R.Kind==EFPSMeleeMove::Dash||R.Kind==EFPSMeleeMove::HammerDash||R.Kind==EFPSMeleeMove::Zhufeng)&&IsFalling())
     {
         FHitResult Hit;SafeMoveUpdatedComponent(Direction*Distance,UpdatedComponent->GetComponentQuat(),true,Hit);
         if(Authority&&Hit.bBlockingHit)bServerMeleeBlocked=true;
     }
     else ApplyMeleeLungeStep(Direction,Distance);
-    if(Authority&&FVector::DotProduct(UpdatedComponent->GetComponentLocation()-Before,Direction)+.1f<Distance)bServerMeleeBlocked=true;
+    const float ForwardMoved=FVector::DotProduct(UpdatedComponent->GetComponentLocation()-Before,Direction);
+    if(Authority)
+    {
+        if(R.Kind==EFPSMeleeMove::ShieldCharge)
+        {
+            // Only sever server replay on a true head-on wall/Boss arrest; slopes, stairs, and drops may vary sub-step projection slightly.
+            if(Distance>=6.f&&ForwardMoved<Distance*0.25f)bServerMeleeBlocked=true;
+        }
+        else if(ForwardMoved+.1f<Distance)
+        {
+            bServerMeleeBlocked=true;
+        }
+    }
 }
 void UFPSCharacterMovementComponent::ClientRejectMeleeMove_Implementation(uint32 Sequence)
 {

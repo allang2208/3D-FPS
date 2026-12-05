@@ -329,7 +329,7 @@ private:
     FVector LeapProgressPosition=FVector::ZeroVector;
     uint64 LeapContactFrame=MAX_uint64;
     double LeapStartedAt=0.;
-    double LeapNoticeUntil=0.,LeapCameraReleaseUntil=0.;
+    double LeapNoticeUntil=0.,LeapCameraReleaseUntil=0.,LeapPendingExpiresAt=0.;
     FString LeapWeapon;
     FName LeapPoseClip;
     FVector LeapStart=FVector::ZeroVector,LeapTarget=FVector::ZeroVector,LeapFloor=FVector::ZeroVector,LeapNormal=FVector::UpVector;

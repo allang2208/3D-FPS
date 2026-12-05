@@ -10,6 +10,7 @@ class FPSGAME_API UFPSHolyRenewalComponent : public UActorComponent
 public:
     UFPSHolyRenewalComponent();
     static void Apply(AActor* Target,int32 Stacks,float Seconds);
+    static void Refresh(AActor* Target,int32 TargetStacks,float Seconds);
     virtual void TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Tick) override;
 private:
     int32 Count=0;

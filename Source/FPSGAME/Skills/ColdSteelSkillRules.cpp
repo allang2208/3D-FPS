@@ -133,6 +133,29 @@ FColdSteelSkillDefinition ColdSteelSkills::LoadDefinition(FName Id)
         T.StaminaBase=Num(TEXT("staminaBase"),T.StaminaBase);T.StaminaMax=Num(TEXT("staminaMax"),T.StaminaMax);
         T.MultiKillExperience=Num(TEXT("multiKillExperience"),T.MultiKillExperience);
     }
+    if(Id==TEXT("shieldThrow"))
+    {
+        auto& T=D.ShieldThrow;
+        T.DamageBase=Num(TEXT("damageBase"),T.DamageBase);T.DamageMax=Num(TEXT("damageMax"),T.DamageMax);
+        T.StrengthFactorBase=Num(TEXT("strengthFactorBase"),T.StrengthFactorBase);T.StrengthFactorMax=Num(TEXT("strengthFactorMax"),T.StrengthFactorMax);
+        T.ShieldDefenseFactorBase=Num(TEXT("shieldDefenseFactorBase"),T.ShieldDefenseFactorBase);T.ShieldDefenseFactorMax=Num(TEXT("shieldDefenseFactorMax"),T.ShieldDefenseFactorMax);
+        T.MaxTargetsBase=FMath::Clamp(int32(Num(TEXT("maxTargetsBase"),T.MaxTargetsBase)),1,10);
+        T.MaxTargetsMax=FMath::Clamp(int32(Num(TEXT("maxTargetsMax"),T.MaxTargetsMax)),T.MaxTargetsBase,10);
+        T.FlightSpeedCMPerSec=FMath::Clamp(float(Num(TEXT("flightSpeedCMPerSec"),T.FlightSpeedCMPerSec)),800.f,5000.f);
+        T.RangeBaseCM=FMath::Clamp(float(Num(TEXT("rangeBaseCM"),T.RangeBaseCM)),400.f,5000.f);
+        T.RangeMaxCM=FMath::Clamp(float(Num(TEXT("rangeMaxCM"),T.RangeMaxCM)),T.RangeBaseCM,5000.f);
+        T.RicochetRadiusBaseCM=FMath::Clamp(float(Num(TEXT("ricochetRadiusBaseCM"),T.RicochetRadiusBaseCM)),200.f,3000.f);
+        T.RicochetRadiusMaxCM=FMath::Clamp(float(Num(TEXT("ricochetRadiusMaxCM"),T.RicochetRadiusMaxCM)),T.RicochetRadiusBaseCM,3000.f);
+        T.WallBankSearchRadiusCM=FMath::Clamp(float(Num(TEXT("wallBankSearchRadiusCM"),T.WallBankSearchRadiusCM)),200.f,2000.f);
+        T.StunBaseSeconds=FMath::Clamp(float(Num(TEXT("stunBaseSeconds"),T.StunBaseSeconds)),0.1f,4.f);
+        T.StunMaxSeconds=FMath::Clamp(float(Num(TEXT("stunMaxSeconds"),T.StunMaxSeconds)),T.StunBaseSeconds,4.f);
+        T.KnockbackBaseCM=FMath::Clamp(float(Num(TEXT("knockbackBaseCM"),T.KnockbackBaseCM)),0.f,600.f);
+        T.KnockbackMaxCM=FMath::Clamp(float(Num(TEXT("knockbackMaxCM"),T.KnockbackMaxCM)),T.KnockbackBaseCM,600.f);
+        T.ToughnessBase=Num(TEXT("toughnessBase"),T.ToughnessBase);T.ToughnessMax=Num(TEXT("toughnessMax"),T.ToughnessMax);
+        T.CooldownBase=Num(TEXT("cooldownBase"),T.CooldownBase);T.CooldownMin=Num(TEXT("cooldownMin"),T.CooldownMin);
+        T.StaminaBase=Num(TEXT("staminaBase"),T.StaminaBase);T.StaminaMax=Num(TEXT("staminaMax"),T.StaminaMax);
+        T.MultiKillExperience=Num(TEXT("multiKillExperience"),T.MultiKillExperience);
+    }
     if(Id==TEXT("illuminationArrow"))
     {
         auto& T=D.IlluminationArrow;
@@ -469,6 +492,29 @@ FColdSteelSkillDefinition ColdSteelSkills::LoadDefinition(FName Id)
         T.ManaBase=Num(TEXT("manaBase"),T.ManaBase);T.ManaPerLevel=Num(TEXT("manaPerLevel"),T.ManaPerLevel);T.Cooldown=Num(TEXT("cooldown"),T.Cooldown);
         T.CastExperience=Num(TEXT("castExperience"),T.CastExperience);T.KillExperience=Num(TEXT("killExperience"),T.KillExperience);
         T.Kill6Bonus=Num(TEXT("kill6Bonus"),T.Kill6Bonus);T.Kill11Bonus=Num(TEXT("kill11Bonus"),T.Kill11Bonus);
+    }
+    if(Id==TEXT("sanctuaryDomain"))
+    {
+        auto& T=D.SanctuaryDomain;
+        O->TryGetBoolField(TEXT("requiresStaff"),T.bRequiresStaff);
+        T.DamageBase=Num(TEXT("damageBase"),T.DamageBase);T.DamagePerLevel=Num(TEXT("damagePerLevel"),T.DamagePerLevel);
+        T.MagicBase=Num(TEXT("magicBase"),T.MagicBase);T.MagicPerLevel=Num(TEXT("magicPerLevel"),T.MagicPerLevel);
+        T.ZombieMultiplier=FMath::Max(1.f,float(Num(TEXT("zombieMultiplier"),T.ZombieMultiplier)));
+        T.HealBase=Num(TEXT("healBase"),T.HealBase);T.HealPerLevel=Num(TEXT("healPerLevel"),T.HealPerLevel);
+        T.HealAttrBase=Num(TEXT("healAttrBase"),T.HealAttrBase);T.HealAttrPerLevel=Num(TEXT("healAttrPerLevel"),T.HealAttrPerLevel);
+        T.UnitsToCM=FMath::Max(.1f,float(Num(TEXT("unitsToCM"),T.UnitsToCM)));
+        T.RadiusBase=Num(TEXT("radiusBase"),T.RadiusBase);T.RadiusPerLevel=Num(TEXT("radiusPerLevel"),T.RadiusPerLevel);
+        T.DurationBase=FMath::Max(.5f,float(Num(TEXT("durationBase"),T.DurationBase)));T.DurationGrowth=FMath::Max(0.f,float(Num(TEXT("durationGrowth"),T.DurationGrowth)));
+        T.TickSeconds=FMath::Max(.15f,float(Num(TEXT("tickSeconds"),T.TickSeconds)));
+        T.CleanseIntervalSeconds=FMath::Max(.5f,float(Num(TEXT("cleanseIntervalSeconds"),T.CleanseIntervalSeconds)));
+        T.ManaBase=FMath::Max(0.f,float(Num(TEXT("manaBase"),T.ManaBase)));T.ManaGrowth=FMath::Max(0.f,float(Num(TEXT("manaGrowth"),T.ManaGrowth)));
+        T.Cooldown=FMath::Clamp(float(Num(TEXT("cooldown"),T.Cooldown)),1.f,300.f);
+        T.CooldownReduction=FMath::Clamp(float(Num(TEXT("cooldownReduction"),T.CooldownReduction)),0.f,T.Cooldown-1.f);
+        T.HitExperience=FMath::Clamp(int32(Num(TEXT("hitExperience"),T.HitExperience)),0,10000);
+        T.KillExperience=FMath::Clamp(int32(Num(TEXT("killExperience"),T.KillExperience)),0,10000);
+        T.HealExperience=FMath::Clamp(int32(Num(TEXT("healExperience"),T.HealExperience)),0,10000);
+        T.MultiHitExperience=FMath::Clamp(int32(Num(TEXT("multiHitExperience"),T.MultiHitExperience)),0,10000);
+        T.MultiKillExperience=FMath::Clamp(int32(Num(TEXT("multiKillExperience"),T.MultiKillExperience)),0,10000);
     }
     if(Id==TEXT("iceArmor"))
     {

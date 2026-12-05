@@ -10,6 +10,7 @@
 #include "LightningTypes.h"
 #include "ElectricMagicTypes.h"
 #include "HolyLightTypes.h"
+#include "SanctuaryDomainTypes.h"
 #include "IceArmorTypes.h"
 #include "LightningHasteTypes.h"
 #include "FireMagicTypes.h"
@@ -19,6 +20,7 @@
 #include "ShadowStepTypes.h"
 #include "ShieldSlamTypes.h"
 #include "ShieldChargeTypes.h"
+#include "ShieldThrowTypes.h"
 #include "DashAttackTypes.h"
 #include "HeartPiercingArrowTypes.h"
 #include "MagicArrowRainTypes.h"
@@ -96,6 +98,7 @@ struct FColdSteelSkillDefinition
     FShadowStepTuning ShadowStep;
     FShieldSlamTuning ShieldSlam;
     FShieldChargeTuning ShieldCharge;
+    FShieldThrowTuning ShieldThrow;
     float UppercutRangeMultiplier=1.25f,UppercutReachGrowthPerLevel=.01f;
     int32 HeavyHit2Experience=5,HeavyKill2Experience=12,HeavyHit5Experience=25,HeavyKill5Experience=60;
     FFireballTuning Fireball;
@@ -104,6 +107,7 @@ struct FColdSteelSkillDefinition
     FLightningTuning Lightning;
     FElectricMagicTuning ElectricMagic;
     FHolyLightTuning HolyLight;
+    FSanctuaryDomainTuning SanctuaryDomain;
     FIceArmorTuning IceArmor;
     FLightningHasteTuning LightningHaste;
     FQuickCombatTuning QuickCombat;

@@ -5471,8 +5471,8 @@
       "intMul": 0.2,
       "wisMul": 0.2,
       "enhanceBase": 0.4,
-      "enhanceIntMul": 0.08,
-      "enhanceWisMul": 0.08
+      "enhanceIntMul": 0.05,
+      "enhanceWisMul": 0.05
     },
     "focusEffects": {
       "castSpeedMultiplier": 2,

@@ -1,5 +1,6 @@
 #include "KukriArmsMeshComponent.h"
 #include "KukriLeftRest.h"
+#include "../Shield/OffhandShieldComponent.h"
 #include "../../FPSGAMECharacter.h"
 #include "../../Items/FPSPotionUseComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -256,6 +257,11 @@ void UKukriArmsMeshComponent::FinalizeBoneTransform()
         {
             const FTransform Hidden(FQuat::Identity,Pose[RightChain[0]].GetLocation(),FVector::ZeroVector);
             for(const int32 I:RightChain)Pose[I]=Hidden;
+        }
+        if(bLeftHandOnly&&!LeftChain.IsEmpty())
+        {
+            if(auto* Shield=UOffhandShieldComponent::Find(GetOwner());Shield&&Shield->ArmsMesh()==this)
+                Shield->ApplyPistolLeftArm(*this,LeftChain,Pose);
         }
         if(OffhandLeft&&!LeftChain.IsEmpty())
         {

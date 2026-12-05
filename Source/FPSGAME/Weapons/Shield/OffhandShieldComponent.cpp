@@ -1,5 +1,6 @@
 #include "OffhandShieldComponent.h"
 #include "OffhandShieldAssets.h"
+#include "OffhandShieldPistolBrace.h"
 #include "ShieldAudioSubsystem.h"
 #include "../MeleeGuardComponent.h"
 #include "../RuneSwordGuardTuning.h"
@@ -31,6 +32,7 @@
 #include "../../WorldGeneration/VillageOilCarry.h"
 #include "Animation/AnimSequence.h"
 #include "Camera/CameraComponent.h"
+#include "Components/LineBatchComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/AssetManager.h"
 #include "Engine/GameInstance.h"
@@ -151,12 +153,21 @@ void UOffhandShieldComponent::InitializeLocalPresentation()
 
 void UOffhandShieldComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
+    SetThrowAimPreview(false);
+    CancelShieldThrow(true);
+    bChargePendingAirEarthshatter = false;
+    ChargeAirEarthshatterRemaining = 0.f;
     if (Model.IsValid() && EquipmentChanged.IsValid())
         Model->OnChanged.Remove(EquipmentChanged);
     if (AssetLoad)
     {
         AssetLoad->CancelHandle();
         AssetLoad.Reset();
+    }
+    if (ThrowAimPreviewLines)
+    {
+        ThrowAimPreviewLines->DestroyComponent();
+        ThrowAimPreviewLines = nullptr;
     }
     if (ShieldMesh) ShieldMesh->DestroyComponent();
     if (Arms) Arms->DestroyComponent();
@@ -196,6 +207,8 @@ void UOffhandShieldComponent::RefreshEquipment(UColdSteelStatusModel* Profile)
     }
     if (auto* Guard = UMeleeGuardComponent::Find(GetOwner()); Guard && Guard->IsShieldGuard())
         Guard->ClearGuard();
+    SetThrowAimPreview(false);
+    CancelShieldThrow(true);
 
     bEquipped = bActive;
     ShieldInstance = NextId;
@@ -253,6 +266,10 @@ void UOffhandShieldComponent::RefreshEquipment(UColdSteelStatusModel* Profile)
     BashReturnOffset = FVector::ZeroVector;
     BashReturnAngles = FVector::ZeroVector;
     GuardClearanceWeight = 0.f;
+    PistolBraceAlpha = 0.f;
+    PistolBraceSettleAge = -1.f;
+    PistolRightWeight = 0.f;
+    LeftBraceIK = OffhandShieldPistolBrace::FLeftBraceInput();
     if (Arms) Arms->ClearEntry();
 
     if (!Arms || !ShieldMesh) return;
@@ -268,6 +285,7 @@ void UOffhandShieldComponent::RefreshEquipment(UColdSteelStatusModel* Profile)
     TArray<FSoftObjectPath> CorePaths = {
         FSoftObjectPath(OffhandShieldAssets::ArmsMesh),
         FSoftObjectPath(ShieldMeshPath),
+        FSoftObjectPath(OffhandShieldAssets::BucklerThrownMesh),
         FSoftObjectPath(OffhandShieldAssets::EquipClip),
         FSoftObjectPath(OffhandShieldAssets::IdleClip),
         FSoftObjectPath(OffhandShieldAssets::AttackYieldClip),
@@ -277,6 +295,10 @@ void UOffhandShieldComponent::RefreshEquipment(UColdSteelStatusModel* Profile)
         FSoftObjectPath(OffhandShieldAssets::BashClip),
         FSoftObjectPath(OffhandShieldAssets::SlamClip),
         FSoftObjectPath(OffhandShieldAssets::ChargeClip),
+        FSoftObjectPath(OffhandShieldAssets::PistolBraceClip),
+        FSoftObjectPath(OffhandShieldAssets::PistolBraceHitClip),
+        FSoftObjectPath(OffhandShieldAssets::ThrowClip),
+        FSoftObjectPath(OffhandShieldAssets::ThrowCatchClip),
     };
     if (UWorld* World = GetWorld())
     {
@@ -333,6 +355,10 @@ void UOffhandShieldComponent::ApplyLoadedAssets()
     LoadClip(OffhandShieldAssets::ClipBash, OffhandShieldAssets::BashClip);
     LoadClip(OffhandShieldAssets::ClipSlam, OffhandShieldAssets::SlamClip);
     LoadClip(OffhandShieldAssets::ClipCharge, OffhandShieldAssets::ChargeClip);
+    LoadClip(OffhandShieldAssets::ClipPistolBrace, OffhandShieldAssets::PistolBraceClip);
+    LoadClip(OffhandShieldAssets::ClipPistolBraceHit, OffhandShieldAssets::PistolBraceHitClip);
+    LoadClip(OffhandShieldAssets::ClipThrow, OffhandShieldAssets::ThrowClip);
+    LoadClip(OffhandShieldAssets::ClipThrowCatch, OffhandShieldAssets::ThrowCatchClip);
 
     bAssetsReady = Animations.Contains(OffhandShieldAssets::ClipIdle);
     if (bAssetsReady)
@@ -405,6 +431,20 @@ void UOffhandShieldComponent::SampleBodyShieldState(uint8& OutPose, float& OutPr
         OutProgress = FMath::Clamp(ChargeAge / ShieldCharge::LengthSeconds, 0.f, 1.f);
         return;
     }
+    if (ThrowPhase == EShieldThrowPhase::Catching)
+    {
+        OutPose = 11;
+        OutProgress = FMath::Clamp(ThrowCatchAge / ShieldThrow::CatchLengthSeconds, 0.f, 1.f);
+        return;
+    }
+    if (ThrowPhase == EShieldThrowPhase::Throwing || ThrowPhase == EShieldThrowPhase::InFlight)
+    {
+        OutPose = 10;
+        OutProgress = ThrowPhase == EShieldThrowPhase::InFlight
+            ? 1.f
+            : FMath::Clamp(ThrowAge / ShieldThrow::ThrowLengthSeconds, 0.f, 1.f);
+        return;
+    }
     if (bSlamActive)
     {
         OutPose = 7;
@@ -418,6 +458,7 @@ void UOffhandShieldComponent::SampleBodyShieldState(uint8& OutPose, float& OutPr
         OutProgress = FMath::Clamp(Quick->GetActionAge() / FMath::Max(0.01f, Quick->GetSourceLength()), 0.f, 1.f);
         return;
     }
+    const auto* Pawn = Cast<AFPSGAMECharacter>(GetOwner());
     if (const auto* Guard = UMeleeGuardComponent::Find(GetOwner()); Guard && Guard->IsShieldGuard() && Guard->IsGuardPoseActive())
     {
         FName Clip = NAME_None;
@@ -435,8 +476,21 @@ void UOffhandShieldComponent::SampleBodyShieldState(uint8& OutPose, float& OutPr
             OutProgress = FMath::Clamp(Age / GuardClipLength(OffhandShieldAssets::ClipGuardHit, OffhandShieldAssets::GuardHitSeconds), 0.f, 1.f);
             return;
         }
+        const float GuardFrac = FMath::Clamp(Guard->PoseTime() / FMath::Max(0.01f, Guard->GuardRaiseSeconds()), 0.f, 1.f);
+        if (Guard->IsPistolShieldGuard())
+        {
+            OutPose = 9;
+            OutProgress = Pawn ? FMath::Max(FMath::Clamp(Pawn->GetWeaponADSFactor(), 0.f, 1.f), GuardFrac) : GuardFrac;
+            return;
+        }
         OutPose = 3;
-        OutProgress = FMath::Clamp(Guard->PoseTime() / FMath::Max(0.01f, Guard->GuardRaiseSeconds()), 0.f, 1.f);
+        OutProgress = GuardFrac;
+        return;
+    }
+    if (Pawn && Pawn->IsPistolShieldBracedADS())
+    {
+        OutPose = 9;
+        OutProgress = FMath::Clamp(Pawn->GetWeaponADSFactor(), 0.f, 1.f);
         return;
     }
     if (bEquipping)
@@ -467,7 +521,7 @@ void UOffhandShieldComponent::UpdateVisibility()
     const auto* Pawn = Cast<AFPSGAMECharacter>(GetOwner());
     const bool bShow = OwnsLeftHand();
     const auto* Potion = Pawn ? Pawn->FindComponentByClass<UFPSPotionUseComponent>() : nullptr;
-    const bool bShowShield = bShow && (!Potion || !Potion->IsOffhandWeaponHidden()) && (!Pawn || !Pawn->IsDoorPushActive());
+    const bool bShowShield = bShow && !IsShieldAbsentFromHand() && (!Potion || !Potion->IsOffhandWeaponHidden()) && (!Pawn || !Pawn->IsDoorPushActive());
     if (Arms->IsVisible() != bShow) Arms->SetVisibility(bShow);
     if (ShieldMesh->IsVisible() != bShowShield) ShieldMesh->SetVisibility(bShowShield, true);
 }
@@ -505,6 +559,7 @@ void UOffhandShieldComponent::SyncShieldTransform()
 
 bool UOffhandShieldComponent::ShouldYieldForMainHandAttack() const
 {
+    if (IsShieldThrowActive()) return false;
     const auto* Pawn = Cast<AFPSGAMECharacter>(GetOwner());
     if (!Pawn) return false;
 
@@ -535,18 +590,27 @@ bool UOffhandShieldComponent::ShouldYieldForMainHandAttack() const
         return true;
     }
 
-    if (Pawn->HasInventoryWeapon() && Pawn->IsPistolWeapon())
-    {
-        if (Pawn->IsAiming() || Pawn->IsWeaponFireHeld() || Pawn->GetLastShotAgeSeconds() < 0.22f)
-            return true;
-    }
-
+    // Pistols never sweep a melee blade across the left lane: never trigger AttackYield on pistol fire.
+    // Instead, the shield remains at its relaxed ready stance and couples in-place to gunshot recoil tremor.
     return false;
 }
 
 void UOffhandShieldComponent::AdvanceEquipOrLocomotion(float Delta)
 {
+    const auto* Pawn = Cast<AFPSGAMECharacter>(GetOwner());
     const float Speed = LightningHaste::ActionSpeed(GetOwner());
+    // Maintain braced shield pose continuously during pistol ADS even while guard re-raise cooldown or 0-stamina is active.
+    const FName BraceClip = GuardClipForHost(true, false);
+    if (Pawn && Pawn->IsPistolShieldBracedADS() && Animations.Contains(BraceClip))
+    {
+        bEquipping = false;
+        bAttackYielding = false;
+        if (CurrentClip != BraceClip)
+            SetClip(BraceClip, false, 0.08f);
+        Elapsed = OffhandShieldAssets::AdvanceGuardView(CurrentAnimation, Elapsed, Delta, Speed);
+        SamplePose(Elapsed);
+        return;
+    }
     const bool bWantYield = ShouldYieldForMainHandAttack() && Animations.Contains(OffhandShieldAssets::ClipAttackYield);
 
     if (bEquipping)
@@ -640,24 +704,40 @@ void UOffhandShieldComponent::TickComponent(float Delta, ELevelTick Type, FActor
 {
     Super::TickComponent(Delta, Type, Tick);
     const auto* Pawn = Cast<AFPSGAMECharacter>(GetOwner());
-    if (!Pawn || !Pawn->IsLocallyControlled()) return;
+    if (!Pawn || !Pawn->IsLocallyControlled())
+    {
+        if (bThrowAimPreview) SetThrowAimPreview(false);
+        return;
+    }
     if (!bEquipmentResolved) RefreshEquipment(Model.Get());
-    if (!bEquipped) return;
+    if (!bEquipped)
+    {
+        if (bThrowAimPreview) SetThrowAimPreview(false);
+        return;
+    }
 
     UpdateVisibility();
     const bool bOperating = CanOperateLeftHand();
     if (!bOperating)
     {
+        if (bThrowAimPreview) SetThrowAimPreview(false);
         bWasPresenting = false;
         bGuardPresentation = false;
+        PistolBraceAlpha = 0.f;
+        PistolBraceSettleAge = -1.f;
+        LeftBraceIK.bActive = false;
         return;
+    }
+    if (bThrowAimPreview)
+    {
+        RefreshThrowAimPreview();
     }
 
     if (!bWasPresenting)
     {
         bWasPresenting = true;
         // Re-entering after a non-reload hide triggers a smooth draw raise into Idle.
-        if (!Pawn->IsOffhandReloadActive() && Animations.Contains(OffhandShieldAssets::ClipEquip) && !IsGuardActive())
+        if (!Pawn->IsOffhandReloadActive() && Animations.Contains(OffhandShieldAssets::ClipEquip) && !IsGuardActive() && !IsShieldThrowActive())
         {
             bEquipping = true;
             bAttackYielding = false;
@@ -675,7 +755,20 @@ void UOffhandShieldComponent::TickComponent(float Delta, ELevelTick Type, FActor
     const bool bBashing = IsQuickCombatActive();
     const bool bSlamming = bSlamActive;
     const bool bCharging = bChargeActive;
-    const bool bAllowSway = !bBashing && !bSlamming && !bCharging && !bGuardPresentation && !bEquipping && !bAttackYielding && Stow <= UE_SMALL_NUMBER;
+    const bool bThrowing = IsShieldThrowActive();
+    const auto* BraceGuard = UMeleeGuardComponent::Find(Pawn);
+    const bool bGuardBreakingNow = BraceGuard && BraceGuard->IsGuardBreakActive();
+    const bool bGuardReactingNow = BraceGuard && BraceGuard->IsGuardReacting();
+    const bool bPistolShieldContext = Pawn->HasInventoryWeapon() && Pawn->IsPistolWeapon() && !Pawn->HasOffhandPistol()
+        && !bBashing && !bSlamming && !bCharging && !bThrowing && !bGuardBreakingNow && Stow <= UE_SMALL_NUMBER;
+    const bool bBracedActive = bPistolShieldContext
+        && (Pawn->IsPistolShieldBracedADS()
+            || (BraceGuard && BraceGuard->IsPistolShieldGuard()
+                && (BraceGuard->IsGuarding() || BraceGuard->IsReturningGuard() || bGuardReactingNow)));
+    const bool bPistolIdleRelax = bPistolShieldContext && !bBracedActive && !bGuardPresentation && !bEquipping && !Pawn->IsSprinting();
+    UpdatePistolBraceKinematics(Delta, Pawn, bPistolIdleRelax, bBracedActive, bGuardReactingNow);
+
+    const bool bAllowSway = !bBashing && !bSlamming && !bCharging && !bThrowing && !bGuardPresentation && !bBracedActive && !bEquipping && !bAttackYielding && Stow <= UE_SMALL_NUMBER;
     const auto* Move = Pawn->GetCharacterMovement();
     const float Speed2D = Pawn->GetVelocity().Size2D();
     const bool bMoving = bAllowSway && Move && Move->IsMovingOnGround() && !Pawn->IsSliding() && !Pawn->IsDodging() && Speed2D > 20.f;
@@ -708,15 +801,30 @@ void UOffhandShieldComponent::TickComponent(float Delta, ELevelTick Type, FActor
         BashRecoil = ShieldSlam::BodyLungeOffset(SlamAge) + ShieldSlam::RecoilOffset(SlamImpactAge, SlamImpactStrength, SlamHitStopDuration);
         BashRecoilRot = ShieldSlam::RecoilRotation(SlamImpactAge, SlamImpactStrength, SlamHitStopDuration);
     }
+    else if (ThrowPhase == EShieldThrowPhase::Throwing)
+    {
+        BashRecoil = ShieldThrow::ThrowBodyLungeOffset(ThrowAge);
+    }
+    else if (ThrowPhase == EShieldThrowPhase::Catching)
+    {
+        BashRecoil = ShieldThrow::CatchBodyLungeOffset(ThrowCatchAge);
+    }
     else if (const auto* QuickRecoil = Pawn->FindComponentByClass<UFPSQuickCombatComponent>();
         QuickRecoil && QuickRecoil->GetStyle() == EQuickCombatStyle::ShieldBash && QuickRecoil->IsOccupyingLeftHand())
     {
         BashRecoil = OffhandShieldAssets::BashBodyLungeOffset(QuickRecoil->GetActionAge()) + QuickRecoil->GetShieldBashRecoilOffset();
         BashRecoilRot = QuickRecoil->GetShieldBashRecoilRotation();
     }
+    else if (bPistolIdleRelax && PistolIdleRelaxAlpha > 0.1f)
+    {
+        // In-place sympathetic gunshot recoil tremor during Pistol Hipfire Idle (never yields away).
+        BashRecoilRot = OffhandShieldPistolBrace::ComputeIdleShotRecoilRotation(Pawn->GetLastShotAgeSeconds()) * PistolIdleRelaxAlpha;
+    }
+    // Pistol-shield braced ADS uses native V2 perpendicular A_Shield_PistolBrace / Hit + anatomical 2-Bone IK
+    // in ApplyPistolLeftArm (zero rigid component translation -> left shoulder stays anchored to torso!).
     const FQuat BaseArmsRot = FRotator(0.f, 90.f, 0.f).Quaternion();
     const FQuat CamRecoilQ = BashRecoilRot.Quaternion();
-    const FVector RecoilPivot(38.f, -4.f, -20.f);
+    const FVector RecoilPivot = bPistolIdleRelax ? FVector(34.f, -24.f, -34.f) : FVector(38.f, -4.f, -20.f);
     const FVector PivotComp = BashRecoilRot.IsNearlyZero() ? FVector::ZeroVector : (RecoilPivot - CamRecoilQ.RotateVector(RecoilPivot));
     Arms->SetRelativeLocationAndRotation(SmoothedOffset + BashRecoil + PivotComp, (CamRecoilQ * BaseArmsRot).GetNormalized());
 
@@ -745,6 +853,35 @@ void UOffhandShieldComponent::TickComponent(float Delta, ELevelTick Type, FActor
             SetClip(OffhandShieldAssets::ClipSlam, false, 0.025f);
         const float SlamLen = GuardClipLength(OffhandShieldAssets::ClipSlam, ShieldSlam::LengthSeconds);
         Elapsed = FMath::Clamp(SlamAge, 0.f, SlamLen);
+        SamplePose(Elapsed);
+        UpdateVisibility();
+        return;
+    }
+
+    if (ThrowPhase == EShieldThrowPhase::Catching && Animations.Contains(OffhandShieldAssets::ClipThrowCatch))
+    {
+        bEquipping = false;
+        bAttackYielding = false;
+        bGuardPresentation = false;
+        if (CurrentClip != OffhandShieldAssets::ClipThrowCatch)
+            SetClip(OffhandShieldAssets::ClipThrowCatch, false, 0.025f);
+        const float CatchLen = GuardClipLength(OffhandShieldAssets::ClipThrowCatch, ShieldThrow::CatchLengthSeconds);
+        Elapsed = FMath::Clamp(ThrowCatchAge, 0.f, CatchLen);
+        SamplePose(Elapsed);
+        UpdateVisibility();
+        return;
+    }
+
+    if ((ThrowPhase == EShieldThrowPhase::Throwing || ThrowPhase == EShieldThrowPhase::InFlight)
+        && Animations.Contains(OffhandShieldAssets::ClipThrow))
+    {
+        bEquipping = false;
+        bAttackYielding = false;
+        bGuardPresentation = false;
+        if (CurrentClip != OffhandShieldAssets::ClipThrow)
+            SetClip(OffhandShieldAssets::ClipThrow, false, 0.030f);
+        const float ThrowLen = GuardClipLength(OffhandShieldAssets::ClipThrow, ShieldThrow::ThrowLengthSeconds);
+        Elapsed = ThrowPhase == EShieldThrowPhase::InFlight ? ThrowLen : FMath::Clamp(ThrowAge, 0.f, ThrowLen);
         SamplePose(Elapsed);
         UpdateVisibility();
         return;
@@ -781,6 +918,17 @@ void UOffhandShieldComponent::TickComponent(float Delta, ELevelTick Type, FActor
 }
 
 // --------------------------------------------------------------------------- Guard Host Interface
+FName UOffhandShieldComponent::GuardClipForHost(bool bPistolShield, bool bHit) const
+{
+    if (bPistolShield)
+    {
+        const FName Preferred = bHit ? OffhandShieldAssets::ClipPistolBraceHit : OffhandShieldAssets::ClipPistolBrace;
+        if (Animations.Contains(Preferred))
+            return Preferred;
+    }
+    return bHit ? OffhandShieldAssets::ClipGuardHit : OffhandShieldAssets::ClipGuard;
+}
+
 bool UOffhandShieldComponent::CanPresentGuard() const
 {
     return CanOperateLeftHand();
@@ -789,7 +937,7 @@ bool UOffhandShieldComponent::CanPresentGuard() const
 bool UOffhandShieldComponent::CanUseGuardPresentation() const
 {
     const auto* Pawn = Cast<AFPSGAMECharacter>(GetOwner());
-    if (!CanOperateLeftHand() || !Pawn) return false;
+    if (!CanOperateLeftHand() || !Pawn || IsShieldThrowActive()) return false;
     if (Pawn->IsOffhandReloadActive() || Pawn->IsDoorPushActive()) return false;
     if (const auto* Potion = Pawn->FindComponentByClass<UFPSPotionUseComponent>(); Potion && Potion->IsActive()) return false;
     const auto* PC = Cast<APlayerController>(Pawn->GetController());
@@ -804,7 +952,7 @@ bool UOffhandShieldComponent::CanQueueGuard() const
 
 bool UOffhandShieldComponent::CanStartGuard() const
 {
-    return CanQueueGuard() && !bEquipping && !bSlamActive && !bChargeActive;
+    return CanQueueGuard() && !bEquipping && !bSlamActive && !bChargeActive && !IsShieldThrowActive();
 }
 
 void UOffhandShieldComponent::PrepareGuard()
@@ -831,8 +979,8 @@ void UOffhandShieldComponent::CaptureGuardBlend(float Seconds)
 void UOffhandShieldComponent::EnterGuardPresentation(FName Clip, float Age, bool bBreak)
 {
     if (!Arms || !Animations.Contains(Clip)) return;
-    const bool bFreshGuardRaise = !bBreak && Clip == OffhandShieldAssets::ClipGuard
-        && Age < 0.05f && CurrentClip != OffhandShieldAssets::ClipGuard;
+    const bool bIsRaiseClip = (Clip == OffhandShieldAssets::ClipGuard || Clip == OffhandShieldAssets::ClipPistolBrace);
+    const bool bFreshGuardRaise = !bBreak && bIsRaiseClip && Age < 0.05f && CurrentClip != Clip;
     bEquipping = false;
     bAttackYielding = false;
     bGuardPresentation = true;
@@ -883,6 +1031,12 @@ bool UOffhandShieldComponent::BeginQuickCombat()
 {
     auto* Pawn = Cast<AFPSGAMECharacter>(GetOwner());
     if (!Pawn || !CanOperateLeftHand() || !Animations.Contains(OffhandShieldAssets::ClipBash)) return false;
+    if (IsShieldThrowActive())
+    {
+        if (UColdSteelStatusModel* ActiveModel = Model.Get() ? Model.Get() : (Pawn->GetGameInstance() ? Pawn->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>() : nullptr))
+            ActiveModel->PostNotice(TEXT("盾牌未归手"), TEXT("飞盾归手前暂不可盾击"));
+        return false;
+    }
     if (!Pawn->CanStartQuickCombatPriority()) return false;
     auto* Quick = Pawn->FindComponentByClass<UFPSQuickCombatComponent>();
     if (!Quick) return false;
@@ -900,7 +1054,8 @@ float UOffhandShieldComponent::EvaluateLiveGuardClearanceWeight() const
 {
     if (!bEquipped) return 0.f;
     const auto* Guard = UMeleeGuardComponent::Find(GetOwner());
-    if (!Guard || !Guard->IsShieldGuard()) return 0.f;
+    // In PistolShield braced ADS, the main-hand pistol must stay centered on its calibrated ADS sightline.
+    if (!Guard || !Guard->IsShieldGuard() || Guard->IsPistolShieldGuard()) return 0.f;
     if (Guard->IsGuardBreakActive()) return 0.f;
     if (Guard->IsGuardReacting()) return 1.f;
     if (Guard->IsGuarding() || Guard->IsReturningGuard())
@@ -914,8 +1069,30 @@ float UOffhandShieldComponent::EvaluateLiveGuardClearanceWeight() const
 void UOffhandShieldComponent::AdvanceActionBeforeCamera(float Delta)
 {
     AdvanceShieldCharge(Delta);
+    AdvanceShieldChargePendingEarthshatter(Delta);
     AdvanceShieldSlam(Delta);
     AdvanceShieldSlamAftershock(Delta);
+    AdvanceShieldThrow(Delta);
+    if (const auto* Pawn = Cast<AFPSGAMECharacter>(GetOwner()))
+    {
+        const auto* Body = Pawn->FindComponentByClass<UFPSPlayerBodyComponent>();
+        const auto* Potion = Pawn->FindComponentByClass<UFPSPotionUseComponent>();
+        const bool bRightReady = bEquipped && Pawn->IsLocallyControlled() && Pawn->HasInventoryWeapon()
+            && Pawn->IsPistolWeapon() && !Pawn->HasOffhandPistol() && !Pawn->IsSwitchingWeapon()
+            && !Pawn->IsTraversing() && !Pawn->IsDoorPushActive()
+            && !(Body && Body->IsThirdPersonViewEnabled())
+            && !(Potion && Potion->IsActive())
+            && Pawn->GetWeaponState() == EAKMWeaponState::Idle
+            && !Pawn->IsOffhandReloadActive()
+            && !Pawn->IsSprinting()
+            && !bChargeActive && !bSlamActive && !IsQuickCombatActive();
+        const float Rate = 1.f / FMath::Max(0.05f, OffhandShieldPistolBrace::RightBlendSeconds);
+        PistolRightWeight = FMath::FInterpConstantTo(PistolRightWeight, bRightReady ? 1.f : 0.f, FMath::Max(0.f, Delta), Rate);
+    }
+    else
+    {
+        PistolRightWeight = 0.f;
+    }
     auto* Quick = GetOwner() ? GetOwner()->FindComponentByClass<UFPSQuickCombatComponent>() : nullptr;
     if (Quick && Quick->GetStyle() == EQuickCombatStyle::ShieldBash)
     {
@@ -1224,4 +1401,231 @@ bool UOffhandShieldComponent::GetQuickCombatStrikeProbe(FVector& Origin)
         return true;
     }
     return false;
+}
+
+// --------------------------------------------------------------------------- 1P Pistol + Shield V2 Kinematics (Relaxed Idle + Perpendicular ADS)
+float UOffhandShieldComponent::PistolFramingWeight() const
+{
+    return bEquipped ? OffhandQuickTransition::Quintic(FMath::Clamp(PistolRightWeight, 0.f, 1.f)) : 0.f;
+}
+
+void UOffhandShieldComponent::UpdatePistolBraceKinematics(float Delta, const AFPSGAMECharacter* Pawn, bool bPistolIdleRelax, bool bBracedActive, bool bGuardReactingNow)
+{
+    LeftBraceIK = OffhandShieldPistolBrace::FLeftBraceInput();
+    if (!Pawn || !Camera.IsValid())
+    {
+        PistolBraceAlpha = 0.f;
+        PistolIdleRelaxAlpha = 0.f;
+        PistolBraceSettleAge = -1.f;
+        return;
+    }
+
+    const auto* BraceGuard = UMeleeGuardComponent::Find(Pawn);
+    float TargetBraceAlpha = 0.f;
+    if (bBracedActive)
+    {
+        const float GuardFrac = (BraceGuard && BraceGuard->IsPistolShieldGuard())
+            ? FMath::Clamp(BraceGuard->PoseTime() / FMath::Max(0.01f, BraceGuard->GuardRaiseSeconds()), 0.f, 1.f)
+            : 0.f;
+        TargetBraceAlpha = FMath::Max(FMath::Clamp(Pawn->GetWeaponADSFactor(), 0.f, 1.f), GuardFrac);
+    }
+
+    PistolBraceAlpha = FMath::Lerp(PistolBraceAlpha, TargetBraceAlpha, 1.f - FMath::Exp(-22.f * FMath::Max(0.f, Delta)));
+    if (PistolBraceAlpha < 1e-3f && TargetBraceAlpha <= 0.f) PistolBraceAlpha = 0.f;
+
+    const float TargetIdleRelax = bPistolIdleRelax ? 1.f : 0.f;
+    PistolIdleRelaxAlpha = FMath::Lerp(PistolIdleRelaxAlpha, TargetIdleRelax, 1.f - FMath::Exp(-14.f * FMath::Max(0.f, Delta)));
+    if (PistolIdleRelaxAlpha < 1e-3f && TargetIdleRelax <= 0.f) PistolIdleRelaxAlpha = 0.f;
+
+    if (bBracedActive && PistolBraceAlpha > 0.72f && PistolBraceSettleAge < 0.f)
+        PistolBraceSettleAge = 0.f;
+    else if (!bBracedActive && PistolBraceAlpha < 0.15f)
+        PistolBraceSettleAge = -1.f;
+
+    float BraceSettlePulse = 0.f;
+    if (PistolBraceSettleAge >= 0.f && PistolBraceSettleAge < 0.24f)
+    {
+        PistolBraceSettleAge += FMath::Max(0.f, Delta);
+        BraceSettlePulse = FMath::Sin(PI * FMath::Clamp(PistolBraceSettleAge / 0.11f, 0.f, 1.f))
+            * FMath::Exp(-11.f * PistolBraceSettleAge);
+    }
+
+    const float BraceW = OffhandQuickTransition::Quintic(PistolBraceAlpha);
+    const float IKWeight = FMath::SmoothStep(0.32f, 1.0f, BraceW);
+
+    // When not braced in ADS, relax the left shield slightly wider/lower via 2-Bone IK (0.00 cm strap drift,
+    // anchored shoulder) and couple in-place gunshot recoil tremor directly onto the wrist (zero AttackYield!).
+    if (IKWeight <= UE_SMALL_NUMBER)
+    {
+        const float RelaxW = OffhandQuickTransition::Quintic(PistolIdleRelaxAlpha) * (1.f - BraceW);
+        if (RelaxW > UE_SMALL_NUMBER)
+        {
+            const FVector ShotRecoil = OffhandShieldPistolBrace::ComputeIdleShotRecoilOffset(Pawn->GetLastShotAgeSeconds());
+            LeftBraceIK.bActive = true;
+            LeftBraceIK.bIdleRelaxMode = true;
+            LeftBraceIK.Weight = RelaxW;
+            LeftBraceIK.IdleWristDeltaCam = OffhandShieldPistolBrace::IdleLeftRelaxOffsetCM + ShotRecoil;
+        }
+        return;
+    }
+
+    const auto* Gun = Pawn->AKMViewmodel.Get();
+    if (!Gun || !Gun->GetSkeletalMeshAsset() || !Gun->IsVisible())
+        return;
+
+    const FTransform CamWorld = Camera->GetComponentTransform();
+    const bool bHasWpn = Gun->DoesSocketExist(TEXT("WPN_root"));
+    const bool bHasHandR = Gun->DoesSocketExist(TEXT("hand_r"));
+    const bool bHasLowerR = Gun->DoesSocketExist(TEXT("lowerarm_r"));
+    if (!bHasWpn || !bHasHandR) return;
+
+    // Strip any FBX 0.01 bone scale so measured centimetre anchors transform cleanly into world/camera space.
+    const FTransform WpnWorldRaw = Gun->GetSocketTransform(TEXT("WPN_root"), RTS_World);
+    const FTransform WpnRigid(WpnWorldRaw.GetRotation(), WpnWorldRaw.GetLocation(), FVector::OneVector);
+    const auto Anchors = OffhandShieldPistolBrace::AnchorsForDefinition(Pawn->ActiveInventoryWeaponDefinition);
+
+    FVector SupportCam = CamWorld.InverseTransformPosition(WpnRigid.TransformPosition(Anchors.SupportInWpnRoot));
+    const FVector TriggerFrontCam = CamWorld.InverseTransformPosition(WpnRigid.TransformPosition(Anchors.TriggerFrontInWpnRoot));
+    FVector MuzzleBotCam = CamWorld.InverseTransformPosition(WpnRigid.TransformPosition(Anchors.MuzzleBotInWpnRoot));
+    const FVector RightHandCam = CamWorld.InverseTransformPosition(Gun->GetSocketLocation(TEXT("hand_r")));
+    const FVector RightLowerCam = bHasLowerR
+        ? CamWorld.InverseTransformPosition(Gun->GetSocketLocation(TEXT("lowerarm_r")))
+        : (RightHandCam + FVector(-22.f, 10.f, -8.f));
+    const FVector WpnCam = CamWorld.InverseTransformPosition(WpnWorldRaw.GetLocation());
+
+    // Automatically accommodate any under-barrel tactical attachment (flashlight, laser, foregrip)
+    // by lowering SupportCam.Z to the lowest visible child static-mesh corner inside the forward dust-cover band.
+    for (USceneComponent* Child : Gun->GetAttachChildren())
+    {
+        const auto* Part = Cast<UStaticMeshComponent>(Child);
+        if (!Part || !Part->IsVisible() || !Part->GetStaticMesh()) continue;
+        const FBoxSphereBounds WorldBounds = Part->Bounds;
+        const FVector CenterCam = CamWorld.InverseTransformPosition(WorldBounds.Origin);
+        // Ignore top-mounted optics/rails (above WPN_root) and rear magazines/drums (behind X=36 cm).
+        if (CenterCam.Z >= WpnCam.Z + 1.0f || CenterCam.X < 36.f || FMath::Abs(CenterCam.Y) > 6.f) continue;
+        const FBox LocalBox = Part->GetStaticMesh()->GetBoundingBox();
+        const FTransform PartWorld = Part->GetComponentTransform();
+        const FVector Corners[8] = {
+            FVector(LocalBox.Min.X, LocalBox.Min.Y, LocalBox.Min.Z), FVector(LocalBox.Max.X, LocalBox.Min.Y, LocalBox.Min.Z),
+            FVector(LocalBox.Min.X, LocalBox.Max.Y, LocalBox.Min.Z), FVector(LocalBox.Max.X, LocalBox.Max.Y, LocalBox.Min.Z),
+            FVector(LocalBox.Min.X, LocalBox.Min.Y, LocalBox.Max.Z), FVector(LocalBox.Max.X, LocalBox.Min.Y, LocalBox.Max.Z),
+            FVector(LocalBox.Min.X, LocalBox.Max.Y, LocalBox.Max.Z), FVector(LocalBox.Max.X, LocalBox.Max.Y, LocalBox.Max.Z),
+        };
+        for (const FVector& C : Corners)
+        {
+            const FVector P = CamWorld.InverseTransformPosition(PartWorld.TransformPosition(C));
+            if (P.X >= 36.f && P.X <= 56.f && FMath::Abs(P.Y) <= 5.f)
+            {
+                SupportCam.Z = FMath::Min(SupportCam.Z, P.Z);
+                MuzzleBotCam.Z = FMath::Min(MuzzleBotCam.Z, P.Z);
+            }
+        }
+    }
+
+    // Keep perpendicular buckler top rim cleanly below sightline even during high-recoil revolver muzzle flip.
+    SupportCam.Z = FMath::Min(SupportCam.Z, -5.6);
+    MuzzleBotCam.Z = FMath::Min(MuzzleBotCam.Z, -3.5);
+
+    // Shot-coupled tactile fulcrum absorption (subtle downward/rearward cushion dip on firing, zero clipping).
+    FVector ShotOffset = FVector(0.f, 0.f, -0.45f * BraceSettlePulse);
+    if (BraceW > 0.25f)
+    {
+        const float ShotAge = Pawn->GetLastShotAgeSeconds();
+        if (ShotAge >= 0.f && ShotAge < 0.18f)
+        {
+            const float Onset = 1.f - FMath::Exp(-ShotAge / 0.012f);
+            const float Decay = FMath::Exp(-20.f * ShotAge) * (1.f - FMath::SmoothStep(0.11f, 0.18f, ShotAge));
+            const float Kick = Onset * Decay * BraceW;
+            ShotOffset += FVector(-0.55f * Kick, -0.15f * Kick, -0.90f * Kick);
+        }
+    }
+
+    LeftBraceIK.bActive = true;
+    LeftBraceIK.bIdleRelaxMode = false;
+    LeftBraceIK.bGuardHitReacting = bGuardReactingNow;
+    LeftBraceIK.Weight = IKWeight;
+    LeftBraceIK.SupportCam = SupportCam;
+    LeftBraceIK.TriggerFrontCam = TriggerFrontCam;
+    LeftBraceIK.MuzzleBotCam = MuzzleBotCam;
+    LeftBraceIK.RightHandCam = RightHandCam;
+    LeftBraceIK.RightForearmMidCam = 0.5f * (RightHandCam + RightLowerCam);
+    LeftBraceIK.ShotFulcrumOffsetCam = ShotOffset;
+    LeftBraceIK.MinHandXCM = Anchors.MinHandXCM;
+}
+
+void UOffhandShieldComponent::ApplyPistolLeftArm(USkeletalMeshComponent& ShieldArms, const TArray<int32>& LeftChain, TArray<FTransform>& Pose)
+{
+    if (!LeftBraceIK.bActive || LeftBraceIK.Weight <= UE_SMALL_NUMBER || !Camera.IsValid() || !ShieldArms.GetSkeletalMeshAsset())
+        return;
+    const FTransform ToCamera = ShieldArms.GetComponentTransform().GetRelativeTransform(Camera->GetComponentTransform());
+    const FTransform ToMesh = Camera->GetComponentTransform().GetRelativeTransform(ShieldArms.GetComponentTransform());
+    OffhandShieldPistolBrace::SolveLeftArmBraceIK(
+        ShieldArms.GetSkeletalMeshAsset()->GetRefSkeleton(),
+        LeftChain,
+        ToCamera,
+        ToMesh,
+        LeftBraceIK,
+        Pose);
+}
+
+void UOffhandShieldComponent::CachePistolRightGun(USkeletalMeshComponent& Gun)
+{
+    PistolRightGunMesh = Gun.GetSkeletalMeshAsset();
+    PistolRightClavicle = PistolRightUpper = PistolRightLower = PistolRightHand = PistolRightTwist01 = PistolRightTwist02 = INDEX_NONE;
+    PistolRightBones.Reset();
+    PistolRightReference.Reset();
+    PistolRightSource.Reset();
+    PistolRightTarget.Reset();
+    if (!PistolRightGunMesh.IsValid()) return;
+
+    const FReferenceSkeleton& Ref = PistolRightGunMesh->GetRefSkeleton();
+    PistolRightClavicle = Ref.FindBoneIndex(TEXT("clavicle_r"));
+    PistolRightUpper = Ref.FindBoneIndex(TEXT("upperarm_r"));
+    PistolRightLower = Ref.FindBoneIndex(TEXT("lowerarm_r"));
+    PistolRightHand = Ref.FindBoneIndex(TEXT("hand_r"));
+    PistolRightTwist01 = Ref.FindBoneIndex(TEXT("lowerarm_twist_01_r"));
+    PistolRightTwist02 = Ref.FindBoneIndex(TEXT("lowerarm_twist_02_r"));
+    PistolRightReference = Ref.GetRefBonePose();
+    for (int32 I = 0; I < Ref.GetNum(); ++I)
+    {
+        if (const int32 P = Ref.GetParentIndex(I); P >= 0)
+            PistolRightReference[I] *= PistolRightReference[P];
+        if (PistolRightClavicle >= 0 && (I == PistolRightClavicle || Ref.BoneIsChildOf(I, PistolRightClavicle)))
+            PistolRightBones.Add(I);
+    }
+    PistolRightSource = PistolRightReference;
+    PistolRightTarget = PistolRightReference;
+}
+
+void UOffhandShieldComponent::ApplyPistolRightArm(USkeletalMeshComponent& Gun, TArray<FTransform>& Pose)
+{
+    const auto* Pawn = Cast<AFPSGAMECharacter>(GetOwner());
+    if (!bEquipped || PistolRightWeight <= UE_SMALL_NUMBER || !Pawn || Pawn->AKMViewmodel.Get() != &Gun
+        || !Pawn->FirstPersonCamera || !Gun.GetSkeletalMeshAsset())
+        return;
+
+    if (PistolRightGunMesh.Get() != Gun.GetSkeletalMeshAsset())
+        CachePistolRightGun(Gun);
+    if (PistolRightClavicle < 0 || PistolRightUpper < 0 || PistolRightLower < 0 || PistolRightHand < 0
+        || Pose.Num() != PistolRightReference.Num())
+        return;
+
+    const float Weight = OffhandQuickTransition::Quintic(FMath::Clamp(PistolRightWeight, 0.f, 1.f));
+    const float AimW = OffhandQuickTransition::Quintic(FMath::Clamp(Pawn->GetWeaponADSFactor(), 0.f, 1.f));
+    const FTransform ToCamera = Gun.GetComponentTransform().GetRelativeTransform(Pawn->FirstPersonCamera->GetComponentTransform());
+    const FTransform ToMesh = Pawn->FirstPersonCamera->GetComponentTransform().GetRelativeTransform(Gun.GetComponentTransform());
+    for (int32 I = 0; I < Pose.Num(); ++I)
+        PistolRightSource[I] = Pose[I] * ToCamera;
+
+    const FReferenceSkeleton& Ref = Gun.GetSkeletalMeshAsset()->GetRefSkeleton();
+    OffhandShieldPistolBrace::SolveRightArmPistolIK(
+        Ref, PistolRightBones, PistolRightSource, AimW, Weight, PistolRightTarget);
+
+    for (const int32 I : PistolRightBones)
+    {
+        // Keep hand_r, fingers, and WPN_root 100% untouched (zero sightline drift, exact authored grip).
+        if (I == PistolRightHand || Ref.BoneIsChildOf(I, PistolRightHand)) continue;
+        Pose[I] = PistolRightTarget[I] * ToMesh;
+        Pose[I].NormalizeRotation();
+    }
 }

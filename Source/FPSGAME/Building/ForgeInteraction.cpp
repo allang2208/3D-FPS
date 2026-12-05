@@ -242,7 +242,7 @@ bool AForgeInteraction::HandleInput(const FInputKeyEventArgs& Event)
     }
     if(Event.Event==IE_Pressed)
     {
-        if(Event.Key==EKeys::Escape||Event.Key==EKeys::Tab){Stop(true);return true;}
+        if(Event.Key==EKeys::Escape){Stop(true);return true;}
         if(Event.Key==EKeys::LeftMouseButton&&!bWaitingForJob&&FinishAt<0&&StrikeAt<0&&System->Active())
         {
             const int32 Target=System->TargetIndex();

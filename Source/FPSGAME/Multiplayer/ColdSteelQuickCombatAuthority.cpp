@@ -81,6 +81,8 @@ void AColdSteelPlayerState::ServerQuickCombat_Implementation(uint32 Sequence,APa
     const auto* Hammer=Pawn?Pawn->FindComponentByClass<UProductionToolComponent>():nullptr;
     const auto* Main=ShadowModel?ShadowModel->Equipped():nullptr;
     const auto* Off=ShadowModel?ShadowModel->Equipped(ShadowModel->ActiveOffhandSlot()):nullptr;
+    if(Off&&ColdSteelInventory::IsShield(*Off)&&!ShadowModel->ActiveProductionTool()&&IsServerShieldThrowActive(Pawn))
+    {ClientQuickCombatRejected(Sequence);return;}
     if(ColdSteelInventory::QuickTorch(Main,Off)&&!ShadowModel->ActiveProductionTool())
     {
         const auto* Reload=Main?PistolReloads.Find(Main->InstanceId):nullptr;

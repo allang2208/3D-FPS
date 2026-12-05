@@ -163,11 +163,10 @@ float centerClear = smoothstep(0.560, 0.574, r);
 float outerClip   = step(r, 0.994) * (1.0 - smoothstep(0.978, 0.994, r));
 float validMask   = centerClear * outerClip;
 
-// 3 independent counter-rotating arcane layers.
-float rate  = 1.0 + c * 0.85;
-float aOut  = Time * 0.24 * rate;
-float aRune = -Time * 0.36 * rate;
-float aIn   = Time * 0.14 * rate;
+// 3 independent counter-rotating arcane layers (strictly constant angular velocity -> zero Charge phase-whip!).
+float aOut  =  Time * 0.18;
+float aRune = -Time * 0.26;
+float aIn   =  Time * 0.11;
 
 float cO = cos(aOut),  sO = sin(aOut);
 float cR = cos(aRune), sR = sin(aRune);
@@ -200,9 +199,9 @@ float coreIn   = texIn.b   * ignIn;
 float coreMask = saturate(max(max(coreOut, coreRune), coreIn));
 float glowMask = saturate(texOut.a * mOut * ignOut + texRune.a * mRune * ignRune + texIn.a * mIn * ignIn);
 
-// Travelling dual-helix high-voltage mana current along the strokes.
-float wave1 = pow(saturate(0.5 + 0.5 * cos(a * 3.0 - Time * (3.6 + 2.8 * c))), 4.0);
-float wave2 = pow(saturate(0.5 + 0.5 * cos(a * 6.0 + Time * (2.4 + 2.0 * c))), 5.0);
+// Travelling dual-helix high-voltage mana current along the strokes (constant phase velocity -> zero Charge phase-whip!).
+float wave1 = pow(saturate(0.5 + 0.5 * cos(a * 3.0 - Time * 2.8)), 4.0);
+float wave2 = pow(saturate(0.5 + 0.5 * cos(a * 6.0 + Time * 2.1)), 5.0);
 float energyFlow = 1.0 + (wave1 * 0.56 + wave2 * 0.36) * (0.32 + 0.68 * c);
 
 // Organic non-repeating random color walk across Electric Blue / Arcane Violet / Aurora Cyan.

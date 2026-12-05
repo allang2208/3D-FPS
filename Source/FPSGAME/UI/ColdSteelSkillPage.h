@@ -55,6 +55,9 @@ private:
     UPROPERTY(Transient) TObjectPtr<UTexture2D> HolyLightIconTexture;
     TSharedPtr<SButton> HolyLightDetailButton;
     FSlateBrush HolyLightIconBrush;
+    UPROPERTY(Transient) TObjectPtr<UTexture2D> SanctuaryDomainIconTexture;
+    TSharedPtr<SButton> SanctuaryDomainDetailButton;
+    FSlateBrush SanctuaryDomainIconBrush;
     UPROPERTY(Transient) TObjectPtr<UTexture2D> QuickCombatIconTexture;
     UPROPERTY(Transient) TObjectPtr<UTexture2D> WhirlwindIconTexture;
     UPROPERTY(Transient) TObjectPtr<UTexture2D> DashAttackIconTexture;
@@ -116,5 +119,5 @@ private:
     TMap<FName,TSharedPtr<SButton>> ElectricDetailButtons;
     UPROPERTY(Transient) TObjectPtr<UTexture2D> UppercutIconTexture;
     FSlateBrush UppercutIconBrush;
-    TSharedPtr<SButton> UppercutDetailButton,ChainSlashDetailButton,LeapStrikeDetailButton,ShadowStepDetailButton,ShieldSlamDetailButton,ShieldChargeDetailButton;
+    TSharedPtr<SButton> UppercutDetailButton,ChainSlashDetailButton,LeapStrikeDetailButton,ShadowStepDetailButton,ShieldSlamDetailButton,ShieldChargeDetailButton,ShieldThrowDetailButton;
 };
