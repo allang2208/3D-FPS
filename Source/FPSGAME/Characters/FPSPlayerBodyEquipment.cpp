@@ -1,5 +1,6 @@
 #include "../Weapons/AKMRedRidge.h"
 #include "../Weapons/AKMBodyExterior.h"
+#include "../Weapons/AKMSovietCalibration.h"
 #include "FPSPlayerBodyComponent.h"
 #include "FPSFaceCustomizationApply.h"
 #include "../Weapons/Kukri/KukriRhythm.h"
@@ -189,7 +190,7 @@ FFPSBodyWeapon UFPSPlayerBodyComponent::CaptureWeapon(USkeletalMeshComponent* So
             Result.HiddenMaterials.AddUnique(I);
     }
     TArray<USceneComponent*> Children;Source->GetChildrenComponents(true,Children);
-    if(Character.IsValid()&&Source==Character->AKMViewmodel&&SVCHWeaponAssets::Matches(Source))
+    if(Character.IsValid()&&Source==Character->AKMViewmodel&&(SVCHWeaponAssets::Matches(Source)||AKMSoviet::Matches(Source)))
     {
         // Component creation order follows local gunsmith history, which need
         // not match a server receiving only the final loadout. Use asset/socket
@@ -654,6 +655,11 @@ void UFPSPlayerBodyComponent::RebuildWeapons(const TArray<FFPSBodyWeapon>& Weapo
                 :DefinitionPart.RelativeTransform*Weapon->GetSocketTransform(DefinitionPart.Socket,RTS_Component));
             WorldEquipmentHands.Add(Part,static_cast<uint8>(Side));
             FPSBodyEquipment::WorldVisibility(Part);
+            Part->SetReceivesDecals(false);
+            Part->bAffectDynamicIndirectLighting=false;
+            Part->bAffectDistanceFieldLighting=false;
+            const bool bHidePartFromLocalOwner=Character.IsValid()&&Character->IsLocallyControlled()&&!IsThirdPersonViewEnabled()&&!IsDeathViewActive();
+            Part->bVisibleInRayTracing=!bHidePartFromLocalOwner;
             Part->ComponentTags.AddUnique(TEXT("WorldSubAttachment"));
             for(int32 I=0;I<DefinitionPart.Materials.Num();++I)if(auto* Material=DefinitionPart.Materials[I].LoadSynchronous())Part->SetMaterial(I,Material);
             FPSBodyRuneVisual::Apply(Part,DefinitionPart);

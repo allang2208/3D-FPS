@@ -91,7 +91,8 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
     if(IsM24Weapon()&&Changed(TEXT("bolt")))M24Attachments::SetBoltMaterial(AKMViewmodel,Parts.FindRef(TEXT("bolt")));
     if(bAkmMountsChanged||Changed(TEXT("stock"))||(IsM24Weapon()&&bBodyChanged))SetGunsmithStock(Parts.FindRef(TEXT("stock")));
     if(bAkmMountsChanged||Changed(TEXT("reargrip"))||Changed(TEXT("grip_body"))||(IsM24Weapon()&&(Changed(TEXT("stock"))||Changed(TEXT("body")))))SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),nullptr,Parts.FindRef(TEXT("grip_body")));
-    if(Changed(TEXT("tactical"))||Changed(TEXT("tactical_secondary"))||(IsM24Weapon()&&Changed(TEXT("body"))))SetGunsmithTactical(Parts.FindRef(TEXT("tactical")),Parts.FindRef(TEXT("tactical_secondary")));
+    // AKM rail seats follow its body (modern chassis rails vs factory handguard).
+    if(Changed(TEXT("tactical"))||Changed(TEXT("tactical_secondary"))||bAkmMountsChanged||(IsM24Weapon()&&Changed(TEXT("body"))))SetGunsmithTactical(Parts.FindRef(TEXT("tactical")),Parts.FindRef(TEXT("tactical_secondary")));
     if(Changed(TEXT("reload_device")))SetSuper90Speedloader(IsTubeShotgunWeapon()&&Parts.FindRef(TEXT("reload_device"))==Super90SpeedloaderAssets::Id);
     if(AKMViewmodel)
     {

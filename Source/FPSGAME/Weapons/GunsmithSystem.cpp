@@ -6,6 +6,8 @@
 #include "M24Attachments.h"
 #include "M24ReloadTiming.h"
 #include "TacticalDeviceVariants.h"
+#include "AKMRedRidge.h"
+#include "AKMBodyExterior.h"
 #include "G18WeaponAssets.h"
 #include "PitViper2011WeaponAssets.h"
 #include "Staff/StaffCatalog.h"
@@ -41,6 +43,11 @@ bool RequiresM24AdvancedAction(const FString& Slot,const FString& Id)
     if(Id.IsEmpty()||Id==TEXT("false"))return false;
     if(Slot==TEXT("stock"))return Id!=M24Attachments::CheekRest;
     return Slot==TEXT("reargrip")||Slot==TacticalDeviceVariants::PrimarySlot;
+}
+// AKM tactical devices mount only on the modern chassis rails (lower + right).
+bool RequiresAKMModernChassis(const FString& D,const FString& Slot,const FString& Id)
+{
+    return D==AKMRedRidge::Weapon&&TacticalDeviceVariants::IsSlot(Slot)&&!Id.IsEmpty()&&Id!=TEXT("false");
 }
 bool HasRetiredHandmadeBowBody(const FColdSteelItem& Item)
 {
@@ -241,6 +248,9 @@ FGunsmithParts UGunsmithSystem::Normalize(const FString& D,const FGunsmithParts&
         for(auto It=Result.CreateIterator();It;++It)
             if(RequiresM24AdvancedAction(It.Key(),It.Value()))It.RemoveCurrent();
     }
+    if(D==AKMRedRidge::Weapon&&!AKMBlackFalcon::TacticalUnlocked(Result))
+        for(auto It=Result.CreateIterator();It;++It)
+            if(RequiresAKMModernChassis(D,It.Key(),It.Value()))It.RemoveCurrent();
     // Named factory parts are real options with stats.
     const auto* W=ModifiableWeapon(D);
     const TSharedPtr<FJsonObject>* Factory=nullptr;
@@ -494,6 +504,8 @@ FString UGunsmithSystem::OptionLockReason(const FString& Slot,const FString& Id)
 {
     if(DefinitionId==TEXT("ue_m24")&&RequiresM24AdvancedAction(Slot,Id)
         &&!M24Attachments::AdvancedInterfacesUnlocked(Preview))return TEXT("需先安装先进枪机系统");
+    if(RequiresAKMModernChassis(DefinitionId,Slot,Id)&&!AKMBlackFalcon::TacticalUnlocked(Preview))
+        return TEXT("需先安装现代战术枪身");
     return FString();
 }
 bool UGunsmithSystem::Select(const FString& Slot,const FString& Id)
@@ -512,10 +524,18 @@ bool UGunsmithSystem::Select(const FString& Slot,const FString& Id)
                 if(const auto* Removed=Option(DefinitionId,Key,*Value))RemovedParts.Add(Removed->Name);
         }
     }
+    const bool LeavesModernChassis=DefinitionId==AKMRedRidge::Weapon&&Slot==AKMRedRidge::Slot
+        &&Id!=AKMBlackFalcon::Id&&AKMBlackFalcon::TacticalUnlocked(Preview);
+    if(LeavesModernChassis)
+        for(const TCHAR* Key:{TacticalDeviceVariants::PrimarySlot,TacticalDeviceVariants::SecondarySlot})
+            if(const FString* Value=Preview.Find(Key);Value&&RequiresAKMModernChassis(DefinitionId,Key,*Value))
+                if(const auto* Removed=Option(DefinitionId,Key,*Value))
+                    RemovedParts.Add(CategoryLabel(DefinitionId,Key)+TEXT("·")+Removed->Name);
     if(Id==TEXT("false"))Preview.Remove(Slot);else Preview.Add(Slot,Id);
-    if(DefinitionId==TEXT("ue_m24"))Preview=Normalize(DefinitionId,Preview);
+    if(DefinitionId==TEXT("ue_m24")||DefinitionId==AKMRedRidge::Weapon)Preview=Normalize(DefinitionId,Preview);
+    const TCHAR* BodyChange=LeavesModernChassis?TEXT("已换下现代战术枪身"):TEXT("已换回原厂枪身");
     Status=RemovedParts.IsEmpty()?TEXT("预览已更新，应用后保存")
-        :FString::Printf(TEXT("已换回原厂枪身，并卸下%s。应用后保存"),*FString::Join(RemovedParts,TEXT("、")));
+        :FString::Printf(TEXT("%s，并卸下%s。应用后保存"),BodyChange,*FString::Join(RemovedParts,TEXT("、")));
     OnChanged.Broadcast();return true;
 }
 int32 UGunsmithSystem::CurrentEnhanceLevel()const

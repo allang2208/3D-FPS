@@ -389,8 +389,21 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
             }
             if(TacticalDeviceVariants::IsSlot(Part.Key)&&(TacticalDeviceVariants::SupportsSecondary(D)||D==Super90WeaponAssets::Definition||D==M870WeaponAssets::Definition))
             {
+                // The AKM modern chassis mounts M4-family rail clamps (TacticalDeviceComponent).
+                const FString DeviceFamily=D==AKMRedRidge::Weapon&&AKMBlackFalcon::TacticalUnlocked(Parts)
+                    ?FString(AKMBlackFalcon::TacticalMeshFamily):TacticalDeviceVariants::FamilyForDefinition(D);
                 if(TacticalDeviceVariants::IsLaser(Key)||Key==TEXT("flashlight"))
-                    Add(TacticalDeviceVariants::FittedMeshPath(TacticalDeviceVariants::FamilyForDefinition(D),Key,Part.Key==TacticalDeviceVariants::SecondarySlot),true);
+                {
+                    Add(TacticalDeviceVariants::FittedMeshPath(DeviceFamily,Key,Part.Key==TacticalDeviceVariants::SecondarySlot),true);
+                    if(DeviceFamily==TEXT("M4")||DeviceFamily==TEXT("AKM")||DeviceFamily==TEXT("QBZ191"))
+                    {
+                        const FString Root=TEXT("/Game/Weapons/TacticalDevices20260913/");
+                        if(Key==TEXT("flashlight"))
+                            Add(Root+TEXT("HunyuanV3/")+DeviceFamily+TEXT("/flashlight/M_")+DeviceFamily+TEXT("_flashlight_Body_MetalTail"),true);
+                        else if(Key!=TacticalDeviceVariants::BlessedLaser)
+                            Add(Root+DeviceFamily+TEXT("/laser/M_")+DeviceFamily+TEXT("_laser_Body_OpticalV2"),true);
+                    }
+                }
                 continue;
             }
             if(TacticalDeviceVariants::IsSlot(Part.Key)&&Key==TacticalDeviceVariants::BlessedLaser)
@@ -565,7 +578,13 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                 if(Part.Key==TEXT("underbarrel")||Part.Key==TEXT("muzzle"))
                 {
                     if(Key==TEXT("angled"))Add(TEXT("/Game/Weapons/ResonanceGrip20260913/MeshyIntegration/")+Family+TEXT("/SM_ResonanceGrip"));
-                    if(D==TEXT("ue_akm"))Add(TEXT("/Game/Weapons/AttachmentFinish20260913/AKM/Meshes/SM_AKM_")+Key+(Key==TEXT("canted")?TEXT("_CompactMount"):TEXT("")));
+                    if(D==TEXT("ue_akm"))
+                    {
+                        if(Part.Key==TEXT("underbarrel")&&AKMBlackFalcon::TacticalUnlocked(Parts)&&AKMBlackFalcon::IsRailGripKey(*Key))
+                            Add(AKMBlackFalcon::GripMeshPath(*Key),true);
+                        else
+                            Add(TEXT("/Game/Weapons/AttachmentFinish20260913/AKM/Meshes/SM_AKM_")+Key+(Key==TEXT("canted")?TEXT("_CompactMount"):TEXT("")));
+                    }
                     else
                     {
                         Add(TEXT("/Game/Weapons/M4MuzzlesV1/SM_M4_")+Key);
@@ -589,7 +608,8 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                     if(D==TEXT("ue_m4a1"))Add(TEXT("/Game/Weapons/RearGripFinish20260913/M4/balanced/Seam20260914/SM_BalancedRearGrip"));
                 }
             }
-            if(Key==TEXT("tactical_vertical"))Add(TEXT("/Game/Weapons/TacticalVerticalForegrip20260919/")+Family+TEXT("/SM_TacticalVerticalForegrip"));
+            if(Key==TEXT("tactical_vertical")&&!(D==AKMRedRidge::Weapon&&AKMBlackFalcon::TacticalUnlocked(Parts)))
+                Add(TEXT("/Game/Weapons/TacticalVerticalForegrip20260919/")+Family+TEXT("/SM_TacticalVerticalForegrip"));
             if(Key==TEXT("tactical_suppressor"))Add(D==TEXT("ue_ash12")?FString(ASH12WeaponAssets::TacticalSuppressorMeshPath):TacticalSuppressorAssets::MeshPath(*Family));
             if(Key==TEXT("ext_mag"))
             {

@@ -14,6 +14,8 @@
 #include "M870FurnitureAssets.h"
 #include "LMG201WeaponAssets.h"
 #include "G18WeaponAssets.h"
+#include "AKMBodyExterior.h"
+#include "AKMSovietCalibration.h"
 #include "Animation/AnimSequence.h"
 #include "Components/StaticMeshComponent.h"
 
@@ -36,6 +38,7 @@ bool AFPSGAMECharacter::InitializeWeaponGripFamily(FName Family,TMap<TObjectPtr<
         :IsSuper90Weapon()&&Family!=TEXT("base")&&Family!=TEXT("drum")?Super90ForegripAssets::ProfilePath(Family)
         :IsSaiga12KWeapon()?Saiga12KAttachments::ProfilePath(Family)
         :IsM870Weapon()&&Family!=TEXT("base")&&Family!=TEXT("drum")?M870FurnitureAssets::ProfilePath(Family)
+        :AKMSoviet::Matches(AKMViewmodel)&&Family.ToString().StartsWith(TEXT("bf_"))?AKMBlackFalcon::GripProfilePath(Family)
         :TEXT("/Game/Weapons/AnimationProfiles20261001/")+ActiveInventoryWeaponDefinition+TEXT("/DA_")+Family.ToString();
     UWeaponGripProfile* Profile=LoadObject<UWeaponGripProfile>(nullptr,*Path,nullptr,LOAD_NoWarn);
     if(!Profile||Profile->Family!=Family||Profile->Clips.IsEmpty())return false;
@@ -76,6 +79,13 @@ UWeaponGripProfile* AFPSGAMECharacter::WeaponGripProfileFor(EM4SprintGrip Grip) 
     // mechanical clock and magazine trajectory, without rifle drum state.
     if(IsG18Weapon()&&MagazineAttachmentId==G18WeaponAssets::Drum50Id)
         if(const auto* Drum=WeaponGripProfiles.Find(TEXT("drum")))return Drum->Get();
+    if(AKMSoviet::Matches(AKMViewmodel)&&AKMBlackFalcon::InstalledOn(AKMViewmodel))
+    {
+        const FName BfFamily=Grip==EM4SprintGrip::Angled?FName(TEXT("bf_angled")):Grip==EM4SprintGrip::Vertical?FName(TEXT("bf_vertical"))
+            :Grip==EM4SprintGrip::Canted?FName(TEXT("bf_canted")):Grip==EM4SprintGrip::Prism?FName(TEXT("bf_prism")):FName(NAME_None);
+        if(!BfFamily.IsNone())
+            if(const auto* BfFound=WeaponGripProfiles.Find(BfFamily))return BfFound->Get();
+    }
     const FName Family=Grip==EM4SprintGrip::Angled?TEXT("angled"):Grip==EM4SprintGrip::Vertical?TEXT("vertical")
         :Grip==EM4SprintGrip::Canted?TEXT("canted"):Grip==EM4SprintGrip::Prism?TEXT("prism")
         :Grip==EM4SprintGrip::Drum?TEXT("drum"):TEXT("base");

@@ -157,7 +157,7 @@ void AFPSGAMECharacter::SetGunsmithHandstop(const FString& Variant)
     {
         const TCHAR* Rifle=bUseASH12?TEXT("ASH12"):bUseQBZ191?TEXT("QBZ191"):
             AKMSoviet::Matches(AKMViewmodel)?TEXT("AKM"):TEXT("M4");
-        const FString Path=IsHK416Weapon()?HK416WeaponAssets::AttachmentPath(TEXT("tactical_vertical")):LMG201WeaponAssets::Matches(AKMViewmodel)?LMG201Attachments::MeshPath(TEXT("tactical_vertical")):SVDWeaponAssets::Matches(AKMViewmodel)?SVDAttachments::MeshPath(TEXT("tactical_vertical")):PKMLowpolyWeaponAssets::Matches(AKMViewmodel)?PKMAttachments::MeshPath(TEXT("tactical_vertical")):A762WeaponAssets::Matches(AKMViewmodel)?A762Attachments::MeshPath(TEXT("tactical_vertical")):bUseM16?M16Attachments::MeshPath(TEXT("tactical_vertical")):FString::Printf(TEXT("/Game/Weapons/TacticalVerticalForegrip20260919/%s/SM_TacticalVerticalForegrip"),Rifle);
+        const FString Path=IsHK416Weapon()?HK416WeaponAssets::AttachmentPath(TEXT("tactical_vertical")):LMG201WeaponAssets::Matches(AKMViewmodel)?LMG201Attachments::MeshPath(TEXT("tactical_vertical")):SVDWeaponAssets::Matches(AKMViewmodel)?SVDAttachments::MeshPath(TEXT("tactical_vertical")):PKMLowpolyWeaponAssets::Matches(AKMViewmodel)?PKMAttachments::MeshPath(TEXT("tactical_vertical")):A762WeaponAssets::Matches(AKMViewmodel)?A762Attachments::MeshPath(TEXT("tactical_vertical")):bUseM16?M16Attachments::MeshPath(TEXT("tactical_vertical")):(AKMSoviet::Matches(AKMViewmodel)&&AKMBlackFalcon::InstalledOn(AKMViewmodel))?AKMBlackFalcon::GripMeshPath(TEXT("tactical_vertical")):FString::Printf(TEXT("/Game/Weapons/TacticalVerticalForegrip20260919/%s/SM_TacticalVerticalForegrip"),Rifle);
         if(auto* TacticalGripMesh=LoadObject<UStaticMesh>(nullptr,*Path))
         {
             VerticalForegrip->EmptyOverrideMaterials();
@@ -183,6 +183,20 @@ void AFPSGAMECharacter::SetGunsmithHandstop(const FString& Variant)
         PrismHandstop=AKMAttachment::Configure(this,AKMViewmodel,PrismHandstop,TEXT("prism"),Variant==TEXT("prism_handstop")&&bInventoryWeaponReady);
         for (auto* Grip : {AngledForegrip.Get(), CantedForegrip.Get(), VerticalForegrip.Get(), PrismHandstop.Get()})
             AKMRedRidge::FitForegrip(AKMViewmodel,Grip);
+        // Lazy-load only the active modern-chassis grip profile when needed; factory/RedRidge AKMs and
+        // presentation-only icon/pickup rigs (empty WeaponGripProfiles) pay zero load cost.
+        if (AKMBlackFalcon::InstalledOn(AKMViewmodel) && !WeaponGripProfiles.IsEmpty())
+        {
+            const FName BfFamily = Variant == TEXT("angled_foregrip") ? FName(TEXT("bf_angled"))
+                : (Variant == TEXT("vertical_foregrip") || bTacticalVertical) ? FName(TEXT("bf_vertical"))
+                : Variant == TEXT("canted_foregrip") ? FName(TEXT("bf_canted"))
+                : Variant == TEXT("prism_handstop") ? FName(TEXT("bf_prism")) : FName(NAME_None);
+            if (!BfFamily.IsNone() && !WeaponGripProfiles.Contains(BfFamily))
+            {
+                TMap<TObjectPtr<UAnimSequence>, TObjectPtr<UAnimSequence>> BfUnused;
+                InitializeWeaponGripFamily(BfFamily, BfUnused);
+            }
+        }
         return;
     }
     const bool Enabled=Variant==TEXT("prism_handstop")&&bUsingM4Infima&&bInventoryWeaponReady;

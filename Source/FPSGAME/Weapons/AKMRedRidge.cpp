@@ -80,11 +80,22 @@ void AKMRedRidge::FitForegrip(const USkeletalMeshComponent* Host, UStaticMeshCom
     if (!Grip || !Grip->IsVisible() || !Grip->GetStaticMesh())
         return;
     const auto* Exterior = FindExterior(Host);
-    if (!Exterior || !Exterior->DoesSocketExist(LowerSeatSocket))
+    FVector Seat = FVector::ZeroVector;
+    if (Exterior && Exterior->DoesSocketExist(LowerSeatSocket))
+        Seat = Exterior->GetSocketTransform(LowerSeatSocket, RTS_Component).GetLocation();
+    else if ((Exterior = FindExterior(Host, BlackFalconTag)) != nullptr)
+    {
+        // Dedicated Black Falcon rail grips (SM_AKM_BF_*) already have their handguard
+        // adapter stripped and clamp directly onto LowerRailFaceZ. Seat shared flat-top
+        // grips (e.g. SM_ResonanceGrip) flush onto LowerRailFaceZ here.
+        if (Grip->GetStaticMesh()->GetName().StartsWith(TEXT("SM_AKM_BF_")))
+            return;
+        Seat = FVector(.08, 31., AKMBlackFalcon::LowerRailFaceZ);
+    }
+    else
         return;
-    // The five crown tops rest on the common pad. Their lateral and
+    // The crown top rests on the common pad/rail. Lateral and
     // longitudinal hand-contact positions are baked into each fitted mesh.
-    const FVector Seat = Exterior->GetSocketTransform(LowerSeatSocket, RTS_Component).GetLocation();
     const double Crown = Grip->GetStaticMesh()->GetBoundingBox().Max.Z;
     FVector Location = Grip->GetRelativeLocation();
     Location.Z = Exterior->GetRelativeTransform().TransformPosition(Seat).Z - Crown * Grip->GetRelativeScale3D().Z;

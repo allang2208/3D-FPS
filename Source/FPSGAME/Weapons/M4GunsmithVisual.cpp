@@ -290,15 +290,18 @@ void AFPSGAMECharacter::SetGunsmithOpticVariant(const FString& Variant)
             HolographicOptic=AKMAttachment::Configure(this,AKMViewmodel,HolographicOptic,TEXT("optic"),bHolographic);
             HolographicMount=FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f));
         }
-        if(AKMOpticBridge)AKMOpticBridge->SetVisibility(Modern && !RidgeRail);
+        if(AKMOpticBridge){const bool bShowBridge=Modern&&!RidgeRail;AKMOpticBridge->SetVisibility(bShowBridge);if(!bShowBridge)AKMOpticBridge->SetStaticMesh(nullptr);}
         if(bHolographicOptic!=bHolographic||OpticVariant!=Variant)bSightCalibrated=false;
         if(OpticVariant!=Variant)LPVOMagnification=1.f;
         bHolographicOptic=bHolographic;OpticVariant=bHolographic?Variant:FString();
-        if(LPVO&&bHolographic&&!LPVORing){
+        if(LPVO&&bHolographic&&(!LPVORing||!LPVORing->GetStaticMesh())){
             auto* RingMesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Weapons/AKMIntegration/SovietFab/OpticSteel/SM_LPVORing"));
-            if(RingMesh){LPVORing=NewObject<UStaticMeshComponent>(this);LPVORing->SetStaticMesh(RingMesh);LPVORing->SetCollisionEnabled(ECollisionEnabled::NoCollision);LPVORing->SetCastShadow(false);LPVORing->SetupAttachment(HolographicOptic);LPVORing->RegisterComponent();LPVORing->SetRelativeLocation(FVector(-7.1f,0,4.f));}
+            if(RingMesh){
+                if(!LPVORing){LPVORing=NewObject<UStaticMeshComponent>(this);LPVORing->SetCollisionEnabled(ECollisionEnabled::NoCollision);LPVORing->SetCastShadow(false);LPVORing->SetupAttachment(HolographicOptic);LPVORing->RegisterComponent();LPVORing->SetRelativeLocation(FVector(-7.1f,0,4.f));}
+                LPVORing->SetStaticMesh(RingMesh);
+            }
         }
-        if(LPVORing){LPVORing->SetVisibility(LPVO&&bHolographic);LPVORing->SetRelativeRotation(FRotator(0,0,(LPVOMagnification-1.f)*24.f));}
+        if(LPVORing){const bool bShowRing=LPVO&&bHolographic;LPVORing->SetVisibility(bShowRing);if(!bShowRing)LPVORing->SetStaticMesh(nullptr);LPVORing->SetRelativeRotation(FRotator(0,0,(LPVOMagnification-1.f)*24.f));}
         if(HolographicOptic)HolographicOptic->SetVisibility(bHolographic);
         return;
     }

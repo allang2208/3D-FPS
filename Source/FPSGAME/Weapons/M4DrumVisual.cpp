@@ -293,7 +293,7 @@ void AFPSGAMECharacter::SetGunsmithMagazineAttachment(const FString& Id)
             WeaponMesh?*WeaponMesh->GetName():TEXT("none"));
         DrumMount=LargeDrum->GetRelativeTransform();
     }
-    bDrumVisual=bDrum;if(LargeDrum)LargeDrum->SetVisibility(bDrum||bExtMag);
+    bDrumVisual=bDrum;if(LargeDrum){LargeDrum->SetVisibility(bDrum||bExtMag);if(AKMSoviet::Matches(AKMViewmodel)&&!(bDrum||bExtMag))LargeDrum->SetStaticMesh(nullptr);}
     // Hide the complete original magazine, preserving the receiver and all skin weights.
     if(const auto* Render=WeaponMesh->GetResourceForRendering())
         for(int32 L=0;L<Render->LODRenderData.Num();++L)

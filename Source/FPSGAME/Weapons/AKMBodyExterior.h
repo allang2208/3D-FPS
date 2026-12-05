@@ -23,6 +23,38 @@ namespace AKMBlackFalcon
     {
         return Option.IsEmpty() || Option == TEXT("false") || Option == TEXT("none");
     }
+    // Both tactical slots exist only on this chassis' rails; every gunsmith,
+    // authority and presentation path gates on the normalized body part.
+    inline bool TacticalUnlocked(const TMap<FString, FString>& Parts)
+    {
+        return Parts.FindRef(TEXT("body")) == Id;
+    }
+    // R5 rail tooth faces in the WPN_root art frame (cm): lower rail faces -Z,
+    // right rail (-X, selector side) faces -X. Devices and lowered grips seat here.
+    inline constexpr double LowerRailFaceZ = .76;
+    inline constexpr double RightRailFaceX = .08 - 3.17;
+    inline constexpr double RightRailCenterZ = 4.10;
+    // Flat picatinny faces take the M4 DualFit clamps (flat bearing pads).
+    inline constexpr const TCHAR* TacticalMeshFamily = TEXT("M4");
+    // Rail-mounted foregrips (AKM wooden-handguard adapter stripped and seated onto LowerRailFaceZ)
+    // and dedicated left-arm UWeaponGripProfile layers (approved factory AKM animations untouched).
+    inline FString GripMeshPath(const TCHAR* Key)
+    {
+        return FString::Printf(TEXT("/Game/Weapons/AKMBlackFalcon/R5/Grips/SM_AKM_BF_%s"), Key);
+    }
+    inline FString GripProfilePath(FName Family)
+    {
+        FString Suffix = Family.ToString();
+        Suffix.RemoveFromStart(TEXT("bf_"));
+        return FString::Printf(TEXT("/Game/Weapons/AKMBlackFalcon/R5/GripProfiles/DA_BF_%s"), *Suffix);
+    }
+    inline bool IsRailGripKey(const TCHAR* Key)
+    {
+        return FCString::Strcmp(Key, TEXT("vertical")) == 0
+            || FCString::Strcmp(Key, TEXT("tactical_vertical")) == 0
+            || FCString::Strcmp(Key, TEXT("canted")) == 0
+            || FCString::Strcmp(Key, TEXT("prism")) == 0;
+    }
 }
 
 namespace AKMBodyExterior

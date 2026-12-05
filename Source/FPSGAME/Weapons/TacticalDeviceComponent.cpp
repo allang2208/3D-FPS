@@ -96,6 +96,35 @@ FTransform OppositeTacticalMount(const FString& Family,const FTransform& Origina
     return FTransform(Turn,Pivot-Turn.RotateVector(Pivot))*Original;
 }
 
+/**
+ * AKM modern chassis (black_falcon_chassis, R5 shell): flat picatinny rails take the
+ * M4 DualFit clamps. Each clamp's flat bearing face (M4 mesh x=2.2937, facing -X)
+ * is seated on a rail tooth face in the AKM WPN_root art frame (cm). Forward (+Y)
+ * is preserved, so Emitter->AimGuide stays parallel to the bore after the turn.
+ * Primary: lower rail (face z=.76), clamp centre y=43, ahead of every AKM foregrip
+ * (they end at y<=35.75). Secondary: right/-X rail (face x=-3.09, z=4.10), y=42.
+ * Pad centres per kind come from the saved DualFit meshes; side 2 pads sit 0.4 cm
+ * higher. Check: Work/AKMModernChassis20261204/fit_check.py (0 crossings).
+ */
+FTransform AKMModernChassisMount(const FString& Kind,bool RightRail)
+{
+    const bool Flashlight=Kind==TEXT("flashlight");
+    const double PadY=Kind==TacticalDeviceVariants::BlessedLaser?31.24774:Flashlight?31.90261:31.97367;
+    const FVector Pad(2.2937,PadY,(Flashlight?7.60058:7.59994)+(RightRail?.4:0.));
+    // Rows are the images of the clamp mesh axes: a proper rotation about the bore,
+    // never a mirror. Lower: clamp -X -> +Z (up into the rail). Right: -X -> +X.
+    const FMatrix Axes=RightRail
+        ?FMatrix(FVector(-1.,0.,0.),FVector(0.,1.,0.),FVector(0.,0.,-1.),FVector::ZeroVector)
+        :FMatrix(FVector(0.,0.,-1.),FVector(0.,1.,0.),FVector(1.,0.,0.),FVector::ZeroVector);
+    constexpr double ContactGap=.002;
+    const FVector Seat=RightRail
+        ?FVector(AKMBlackFalcon::RightRailFaceX-ContactGap,42.,AKMBlackFalcon::RightRailCenterZ)
+        :FVector(.08,43.,AKMBlackFalcon::LowerRailFaceZ-ContactGap);
+    const FQuat Rotation=Axes.ToQuat();
+    // Same positive 0.01 scale as the factory DualFit mounts (WPN_root carries 100x).
+    return FTransform(Rotation,(Seat-Rotation.RotateVector(Pad))*.01,FVector(.01));
+}
+
 FTransform PistolTacticalMount(const USkeletalMeshComponent* Mesh, bool CanonicalForward)
 {
     const auto& Ref=Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
@@ -229,7 +258,7 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
     {
         // Match S12K's installed-only attachment manifest after removing a
         // tactical module. Temporary aiming/animation hiding happens elsewhere.
-        if((Family==TEXT("Saiga12K")||Family==TEXT("M24"))&&Body)Body->SetStaticMesh(nullptr);
+        if((Family==TEXT("Saiga12K")||Family==TEXT("M24")||Family==TEXT("AKM"))&&Body)Body->SetStaticMesh(nullptr);
         return;
     }
     const bool RSH=Family==TEXT("RSH12");
@@ -245,7 +274,11 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
     const bool M870=Family==TEXT("M870");
     const bool Saiga=Family==TEXT("Saiga12K");
     const bool M24=Family==TEXT("M24");
-    const FString Path=!Pistol?TacticalDeviceVariants::FittedMeshPath(Family,Kind,OppositeSide)
+    // The modern chassis replaces the factory handguard with flat rails; its
+    // clamps come from the M4 family and use dedicated rail seats below.
+    const bool AKMModern=Family==TEXT("AKM")&&AKMBlackFalcon::InstalledOn(Rifle);
+    const FString MeshFamily=AKMModern?FString(AKMBlackFalcon::TacticalMeshFamily):Family;
+    const FString Path=!Pistol?TacticalDeviceVariants::FittedMeshPath(MeshFamily,Kind,OppositeSide)
         :Kind==TacticalDeviceVariants::BlessedLaser?TacticalDeviceVariants::BlessedMeshPath(Family)
         :RSH?RSH12TacticalAssets::MeshPath(Variant):PitViper?PitViper2011WeaponAssets::AttachmentPath(Variant)
         :Family==TEXT("G18")?G18WeaponAssets::AttachmentPath(Variant):Revolver?DanWesson715WeaponAssets::AttachmentPath(Variant)
@@ -264,7 +297,7 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
     }
     if(!M24&&!Super90&&!M870&&!Saiga&&Kind!=TacticalDeviceVariants::BlessedLaser&&Family!=TEXT("HK416")&&!Pistol&&!ASH&&Family!=TEXT("LMG201")&&Family!=TEXT("SVD")&&Family!=TEXT("PKM")&&Family!=TEXT("A762")&&Family!=TEXT("M16")&&Variant==TEXT("laser"))
     {
-        const FString OpticalPath=FString::Printf(TEXT("/Game/Weapons/TacticalDevices20260913/%s/laser/M_%s_laser_Body_OpticalV2"),*Family,*Family);
+        const FString OpticalPath=FString::Printf(TEXT("/Game/Weapons/TacticalDevices20260913/%s/laser/M_%s_laser_Body_OpticalV2"),*MeshFamily,*MeshFamily);
         if(auto* Optical=LoadObject<UMaterialInterface>(nullptr,*OpticalPath))
         {
             const int32 Slot=Body->GetMaterialIndex(TEXT("M_Tactical_laser"));
@@ -273,7 +306,7 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
     }
     if(!M24&&!Super90&&!M870&&!Saiga&&Family!=TEXT("HK416")&&!Pistol&&!ASH&&Family!=TEXT("LMG201")&&Family!=TEXT("SVD")&&Family!=TEXT("PKM")&&Family!=TEXT("A762")&&Family!=TEXT("M16")&&Variant==TEXT("flashlight"))
     {
-        const FString MaterialPath=FString::Printf(TEXT("/Game/Weapons/TacticalDevices20260913/HunyuanV3/%s/flashlight/M_%s_flashlight_Body_MetalTail"),*Family,*Family);
+        const FString MaterialPath=FString::Printf(TEXT("/Game/Weapons/TacticalDevices20260913/HunyuanV3/%s/flashlight/M_%s_flashlight_Body_MetalTail"),*MeshFamily,*MeshFamily);
         if(auto* MetalTail=LoadObject<UMaterialInterface>(nullptr,*MaterialPath))
         {
             const int32 Slot=Body->GetMaterialIndex(TEXT("M_Tactical_flashlight"));
@@ -284,8 +317,8 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
     if(!bWorldPresentation)Body->AttachToComponent(Rifle,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));
     Body->SetOnlyOwnerSee(Rifle->bOnlyOwnerSee);
     Body->SetFirstPersonPrimitiveType(Rifle->FirstPersonPrimitiveType);
-    FTransform Mount=M24?M24Attachments::Mount(Rifle):M870?M870TacticalAssets::Mount(Rifle):Super90?Super90TacticalMount(Rifle):RSH?RSH12TacticalAssets::Mount():Family==TEXT("HK416")?HK416Attachments::ReferenceMount(Rifle):ASH?ASH12TacticalMount(Rifle,OppositeSide):Pistol?PistolTacticalMount(Rifle,PitViper):FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f));
-    if(OppositeSide&&!M24&&!ASH&&!Pistol&&!Super90&&!M870&&!Saiga)Mount=OppositeTacticalMount(Family,Mount);
+    FTransform Mount=AKMModern?AKMModernChassisMount(Kind,OppositeSide):M24?M24Attachments::Mount(Rifle):M870?M870TacticalAssets::Mount(Rifle):Super90?Super90TacticalMount(Rifle):RSH?RSH12TacticalAssets::Mount():Family==TEXT("HK416")?HK416Attachments::ReferenceMount(Rifle):ASH?ASH12TacticalMount(Rifle,OppositeSide):Pistol?PistolTacticalMount(Rifle,PitViper):FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f));
+    if(OppositeSide&&!AKMModern&&!M24&&!ASH&&!Pistol&&!Super90&&!M870&&!Saiga)Mount=OppositeTacticalMount(Family,Mount);
     if(!bWorldPresentation)Body->SetRelativeTransform(Mount);
     Body->SetVisibility(!bPresentationHidden&&Body->GetStaticMesh()!=nullptr);
     InitializeEffects();
@@ -323,7 +356,9 @@ void UTacticalDeviceComponent::InitializeEffects()
         Light->SetMobility(EComponentMobility::Movable);Light->SetIntensityUnits(ELightUnits::Lumens);Light->SetIntensity(850.f);
         Light->SetAttenuationRadius(4000.f);Light->SetInnerConeAngle(9.f);Light->SetOuterConeAngle(30.f);
         Light->SetSourceRadius(.6f);Light->SetSoftSourceRadius(.9f);
-        Light->SetLightColor(FLinearColor(1.f,.97f,.91f));Light->SetCastShadows(true);Light->SetVisibility(false);Light->RegisterComponent();
+        // Only local player flashlights cast dynamic VSM shadows; remote 3P teammates
+        // stay unshadowed to avoid N-player shadow storms (matching WorldStaffLight).
+        Light->SetLightColor(FLinearColor(1.f,.97f,.91f));Light->SetCastShadows(!bWorldPresentation);Light->SetVisibility(false);Light->RegisterComponent();
     }
 }
 void UTacticalDeviceComponent::TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Function)
@@ -563,7 +598,8 @@ void AFPSGAMECharacter::SetGunsmithTactical(const FString& Variant,const FString
         }
         // Each installed device emits independently. Laser priority only affects
         // the numeric modifiers resolved by UGunsmithSystem::Calculate.
-        const bool MountReady=!IsM24Weapon()||(PrismHandstop&&PrismHandstop->GetStaticMesh());
+        const bool MountReady=(!IsM24Weapon()||(PrismHandstop&&PrismHandstop->GetStaticMesh()))
+            &&(!AKMSoviet::Matches(AKMViewmodel)||AKMBlackFalcon::InstalledOn(AKMViewmodel));
         Device->Configure(Family,Id,AKMViewmodel,bInventoryWeaponReady&&MountReady,Opposite);
     };
     ConfigureSlot(TacticalDevice,Variant,false);

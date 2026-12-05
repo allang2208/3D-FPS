@@ -85,3 +85,4 @@ description: 制作、迁移和修正 UE5 第一人称手臂动画及手部装�
 - 第三人称双持去扭腰/去翻腕与寸劲爆发、动捕连段同骨架 NPC 复用、3P 真实剑气对齐及双刀第二击 `62.5 Hz` 联机采样与远端裁剪，见[第三人称双持近战与剑气同步](references/third-person-dual-melee-and-rifts.md)。 为什么：1P 固连剑气在 3P 会错位，且小于 `0.1 s` 的副手第二刀若漏掉高密采样窗会导致远端轨迹折角。
 
 - 板甲护手甲片衔接与防悬空蒙皮（`128.4°` 空手待机扭转脱皮根治：法向夹角加权 kNN + 中面 KDTree 表面锁定蒙皮、Rodrigues 平行输运 + 供体背掌校验、双片铰接拇指根、刚性 `100% lowerarm_twist_01` 腕环与内翻密封领零漏空、手背单调外扩与绕序门禁），见[板甲护手甲片衔接、表面锁定蒙皮与腕口防漏标准](references/plate-gauntlet-articulation-and-skinning.md)。 为什么：活动指骨硬编码单骨刚体会在大角度自转/握拳下必然脱皮悬空，腕口跨骨混合蒙皮会导致旋前扭曲拉伸与持枪漏空。
+- 传说枪身下导轨导致前握把下移时的非破坏左手整臂适配（零改动已认可原厂动画与 `DA_*`，用 `ArmHinge55` + `0.5–8.0 cm` 距离淡出窗生成 120 Hz 专属 `DA_BF_*`、按枪身安装态经 `WeaponGripProfileFor` 路由并在 `SetGunsmithHandstop` 懒加载，以及 UE 5.8 D3D12 离屏烘焙验帧），见[传说枪身导轨门控、贴轨握把拆分与非破坏整臂适配](../ue5-weapon-workflow/references/akm-modern-chassis-rail-and-grips.md)。 为什么：硬改原厂握姿会破坏原枪手型，无淡出窗会打断换弹与冲刺循环接触，无条件全量预载会拖慢未装枪身的切枪开销。

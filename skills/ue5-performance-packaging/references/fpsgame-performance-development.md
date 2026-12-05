@@ -122,3 +122,8 @@
    - 怪物高频攻击/咆哮/撞击音效的 `USoundAttenuation` 改用懒加载静态/成员缓存（`GetCachedSoundAttenuation`），禁止每次挥击 `NewObject<USoundAttenuation>` 制造瞬时 GC 压力。
    - 全场怪物共用的状态组件（`UCombatStatusFormula::TickComponent`）对非受激励目标走 `GActiveInspireAuraOwners` 零扫描快路径，避免每帧无差别遍历组件查找光环。
    - 召唤黑烟与扩散光环等实例化网格特效（`AForemanSummonSmokeVFX`、`AForemanRallyWaveVFX`、`UForemanInspireAuraComponent`）采用 `30 Hz` Tick + `>52 m` 距离跳过，并统一设置 `SetCullDistance`、`bAffectDistanceFieldLighting = false`、`bVisibleInRayTracing = false`。
+14. **高模传说枪身 4 级 LOD、3P 武器子附件帧 0 渲染隔离、专属握姿懒加载与远端手电去动态阴影（2026-12-05，AKM 现代战术枪身 R5.7 性能收口）**：
+   - `>100k` 面非 Nanite 传说枪身外壳必须在隔离导入脚本生成 4 级 LOD（`1.0 / 0.45 / 0.18 / 0.08`，`ScreenSize 1.0 / 0.35 / 0.14 / 0.05`）并在 `set_lods` 后重锁 LOD0 精度/法线/切线，1P 零画质损失同时令 3P/掉落物远景减面 `55%–92%`。
+   - 3P 武器子附件（`WorldSubAttachment`，含高模枪身外壳）在装配注册前即设 `SetReceivesDecals(false)`、`bAffectDynamicIndirectLighting = false`、`bAffectDistanceFieldLighting = false` 与 `bVisibleInRayTracing = !bHideWeaponFromLocalOwner`（F6 3P 仍由 `UpdateWorldOwnerVisibility` 恢复光追），防止 1P 模式下背后隐藏的高模外壳帧 0 混入 HWRT TLAS / Lumen / DF。
+   - 枪身专属 `UWeaponGripProfile`（如 `DA_BF_*`）禁止在通用 `InitializeWeaponVisuals` 对全部同族枪械无条件全量同步预载，应在 `SetGunsmithHandstop` 按 `InstalledOn && !WeaponGripProfiles.IsEmpty()` 懒加载当前 1 份，兼顾原厂/其他枪身与 `bPresentationOnly` 图标/掉落物零加载税。
+   - `UTacticalDeviceComponent::InitializeEffects()` 仅对本机手电开启动态 VSM 阴影（`Light->SetCastShadows(!bWorldPresentation)`，对齐 `WorldStaffLight`），避免多人局队友同时开手电叠加动态聚光灯阴影风暴。

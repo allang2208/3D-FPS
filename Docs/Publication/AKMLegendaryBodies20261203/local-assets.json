@@ -2,18 +2,18 @@
   "asset_root": "Content",
   "scope": "两款枪身目录内的已存 UE 包（含历史复用依赖）及专属图标；共享原厂资产按项目原路径恢复。",
   "current_black_falcon": "/Game/Weapons/AKMBlackFalcon/R3/SM_AKM_BlackFalcon_Exterior.SM_AKM_BlackFalcon_Exterior",
-  "finish_revision": "photo-window-02",
-  "active_falcon_stage": "0359991e31dc47e097861c7af6890263",
+  "finish_revision": "r5.3-procedural-black",
+  "active_falcon_stage": "206a4bb6253d425f90f463cfb631afb4",
   "files": [
     {
       "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_receiver_black_falcon_chassis.png",
-      "bytes": 1386000,
-      "sha256": "85a824473969e3fb735185a84fec0073f21ba7c20abe9c7da046d42815ff8afa"
+      "bytes": 1386063,
+      "sha256": "ac70fb9e4ad9affbbd4b752c713eafe6523ce92070cbd143353f75fa686a8645"
     },
     {
       "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_receiver_black_falcon_chassis.uasset",
-      "bytes": 1360901,
-      "sha256": "24ea201f247666e72e88bf7f1eb2e85257ddece47295b4b9b370c48de12f1d8f"
+      "bytes": 1362980,
+      "sha256": "3b1f65e4c0ead59a3bcc3a0ba76492be1c4099a10ee43ee4e5605c79225be049"
     },
     {
       "path": "ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_receiver_iron_sturgeon_red_ridge.png",
@@ -31,11 +31,6 @@
       "sha256": "942cc96402e05697f336f7446156171295b25cd2dd2e26b70407b16bdd75135b"
     },
     {
-      "path": "Weapons/AKMBlackFalcon/R1/Surface/M_BF_Finish.uasset",
-      "bytes": 7310,
-      "sha256": "6fa2800b28c55ff7a82aad02084648d2e05801478124bee5b5cf9d788396e670"
-    },
-    {
       "path": "Weapons/AKMBlackFalcon/R1/Surface/MI_BF_Coat.uasset",
       "bytes": 4323,
       "sha256": "e442eecbd544c4ce7b0651407884b094dc8de2c8f4b9d34c2a6b4683861e77f8"
@@ -49,6 +44,11 @@
       "path": "Weapons/AKMBlackFalcon/R1/Surface/MI_BF_Steel.uasset",
       "bytes": 4334,
       "sha256": "8fbcd765576730bf6482ef0e4fc96fa23e4e2f19a832ad0acda4b940375770cc"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R1/Surface/M_BF_Finish.uasset",
+      "bytes": 7310,
+      "sha256": "6fa2800b28c55ff7a82aad02084648d2e05801478124bee5b5cf9d788396e670"
     },
     {
       "path": "Weapons/AKMBlackFalcon/R1/Surface/T_BF_Coat_BaseColor.uasset",
@@ -122,8 +122,8 @@
     },
     {
       "path": "Weapons/AKMBlackFalcon/R3/SM_AKM_BlackFalcon_Exterior.uasset",
-      "bytes": 3928124,
-      "sha256": "7fe86b5aff3c1795847c7177305ace459654e7b6db06fa4836be1c82811bdec5"
+      "bytes": 5476230,
+      "sha256": "4ff111148b7f6eb98f0d42ef06fddac2e47b6c714455f1019f0a48a5b69153f6"
     },
     {
       "path": "Weapons/AKMBlackFalcon/R4/Surface/MI_BF_Coat_R4.uasset",
@@ -184,6 +184,126 @@
       "path": "Weapons/AKMBlackFalcon/R4/Surface/T_BF_Liner_R4_ORM.uasset",
       "bytes": 950643,
       "sha256": "478d61e8fef1920cb1c7a6deedd92cec396c22104af0b866719fc192c6481f0b"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/GripProfiles/DA_BF_angled.uasset",
+      "bytes": 636490,
+      "sha256": "824b68d7e8fc3178698cd5f7b12849f0e7e17c081a9873a339b9af5793026a0a"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/GripProfiles/DA_BF_canted.uasset",
+      "bytes": 692294,
+      "sha256": "775f7ce642e27931aaa890f3bb8c1aea1c8f7ead171b8cece7704280a5b6e471"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/GripProfiles/DA_BF_prism.uasset",
+      "bytes": 677279,
+      "sha256": "a37f1f5c17bc07ddb2e8d25d2491b9f9e8402798b2cb86821e6874eb44ba7c5a"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/GripProfiles/DA_BF_vertical.uasset",
+      "bytes": 651309,
+      "sha256": "2f8adc31ce092c80bb20e07f01303d93cb10df9cee1aba15b29927b75a5b2e89"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/Grips/SM_AKM_BF_canted.uasset",
+      "bytes": 1394336,
+      "sha256": "0f36a5329bcefc3c077d14f73eb9644246f3696031aec17916d7f698959fabb6"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/Grips/SM_AKM_BF_prism.uasset",
+      "bytes": 1022842,
+      "sha256": "3c7953c5b328ecc1d45c50f74e8073624f3efb226ed9ae34e07b37181c930d9b"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/Grips/SM_AKM_BF_tactical_vertical.uasset",
+      "bytes": 1626062,
+      "sha256": "26f9119f522c32fb6961b0d652a25fe94bb7a42703d4a946e1f98d1f5a5d5759"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/Grips/SM_AKM_BF_vertical.uasset",
+      "bytes": 1313249,
+      "sha256": "a4ac0e9cfcc3628cc64822ac4f614cacff08d8d541c3bc70afcaaf0a75f242bf"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/Surface/MI_BF_Coat_R5.uasset",
+      "bytes": 4356,
+      "sha256": "f729a8f8c4ed5d15c4c320fab31833ed7ac4579d62f5cedf8351b6c04231b4ab"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/Surface/MI_BF_ForeBand_R5.uasset",
+      "bytes": 4400,
+      "sha256": "25e027c738e14a40853765b813bc6ca15c1d3f233577c197ab5953a9c7a0e4f5"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/Surface/MI_BF_Liner_R5.uasset",
+      "bytes": 4367,
+      "sha256": "7ce9f54e0ec3bb0904c3b3a76a57dac13cb2ef95bde6276615aefc7af57311f2"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/Surface/MI_BF_Steel_R5.uasset",
+      "bytes": 4367,
+      "sha256": "f64ef6e1585c5a8e71d738b84fc88b55393629ee5f29110cb12325ee5909e2e7"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/Surface/T_BF_Coat_R5_BaseColor.uasset",
+      "bytes": 95657,
+      "sha256": "b9f559753a5be9a9fe55e788753400e60891afd3705dd2d7ecdca4687bbbf11f"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/Surface/T_BF_Coat_R5_NormalGL.uasset",
+      "bytes": 1138728,
+      "sha256": "ab5b5d2e689997b04843247319f8b4ac567d42403a39e61a5cfc435d101ce303"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/Surface/T_BF_Coat_R5_ORM.uasset",
+      "bytes": 468771,
+      "sha256": "2a592d2d7d457cf31d2f7af6f3de32730b09fadb3667a0c3944dad943ced3f4f"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/Surface/T_BF_ForeBand_R5_BaseColor.uasset",
+      "bytes": 58547,
+      "sha256": "b5252162422afe13eebfaac64afd5f9a26887e4fd70d05e704c66db8d877693e"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/Surface/T_BF_ForeBand_R5_NormalGL.uasset",
+      "bytes": 673895,
+      "sha256": "2bee95554cfc692637a149b6b542fdf0e468f33171098d892ad3d55c751b1b30"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/Surface/T_BF_ForeBand_R5_ORM.uasset",
+      "bytes": 376301,
+      "sha256": "222a9e053c0a4ec1c0b0e52d905d884d2ee5193eb6c51e9c2c963b729ccb1655"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/Surface/T_BF_Liner_R5_BaseColor.uasset",
+      "bytes": 30486,
+      "sha256": "e7fdf24c640b253953059c9577a323e0785548f20d4bf7e3228415965d79701e"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/Surface/T_BF_Liner_R5_NormalGL.uasset",
+      "bytes": 285225,
+      "sha256": "a8b87b239db77c6945f7b421556d146ffb4b40d6d4359be7479a8eeb6071cac4"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/Surface/T_BF_Liner_R5_ORM.uasset",
+      "bytes": 305479,
+      "sha256": "55e2aeb9f05352073bcc9bc3b2225ff3313eadd4fe349603b821cd73332f5eb4"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/Surface/T_BF_Steel_R5_BaseColor.uasset",
+      "bytes": 46502,
+      "sha256": "a24573b2ad6cb4621155542c431e7ed501910761eeae55d90bbdf840bf7a6283"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/Surface/T_BF_Steel_R5_NormalGL.uasset",
+      "bytes": 475120,
+      "sha256": "2809a8247e88bb952d857c9c3a5f666ee7eb0b975761360ac3488e95243008a7"
+    },
+    {
+      "path": "Weapons/AKMBlackFalcon/R5/Surface/T_BF_Steel_R5_ORM.uasset",
+      "bytes": 303373,
+      "sha256": "c9d41bc1dd0eb6824abd383c5be6d8d031db502106a8ff30d0359641c17f4adf"
     },
     {
       "path": "Weapons/AKMIronSturgeon/R15/SM_AKM_RedRidge_FactoryWoodStock.uasset",

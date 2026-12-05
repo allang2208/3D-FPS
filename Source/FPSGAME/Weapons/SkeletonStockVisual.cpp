@@ -248,7 +248,7 @@ void AFPSGAMECharacter::SetGunsmithStock(const FString& Variant)
         }
         StockAttachment->SetRelativeTransform(StockMount);
     }
-    bSkeletonStock=Enabled;if(StockAttachment)StockAttachment->SetVisibility(Enabled||ShiftFactoryWood);
+    bSkeletonStock=Enabled;if(StockAttachment){StockAttachment->SetVisibility(Enabled||ShiftFactoryWood);if(AKM&&!(Enabled||ShiftFactoryWood))StockAttachment->SetStaticMesh(nullptr);}
     if(const auto* Render=Asset->GetResourceForRendering())
         for(int32 L=0;L<Render->LODRenderData.Num();++L)
             for(int32 S=0;S<Render->LODRenderData[L].RenderSections.Num();++S)

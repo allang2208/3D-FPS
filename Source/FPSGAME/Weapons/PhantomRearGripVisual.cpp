@@ -168,7 +168,7 @@ void AFPSGAMECharacter::SetGunsmithRearGrip(const FString& Variant, const FGunsm
         else Enabled=false;
     }
     else Enabled=false;
-    if(RearGripAttachment)RearGripAttachment->SetVisibility(Enabled);
+    if(RearGripAttachment){RearGripAttachment->SetVisibility(Enabled);if(AKMSoviet::Matches(Rifle)&&!Enabled)RearGripAttachment->SetStaticMesh(nullptr);}
     if(const auto* Render=Asset->GetResourceForRendering())
         for(int32 L=0;L<Render->LODRenderData.Num();++L)
             for(int32 S=0;S<Render->LODRenderData[L].RenderSections.Num();++S)

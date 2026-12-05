@@ -1126,10 +1126,32 @@
           },
           {
             "id": "black_falcon_chassis",
-            "name": "玄隼",
-            "description": "AKM 专属枪身。细砂黑护木沿两侧开出成排长圆窗，机匣上盖的长折面在侧光下显出冷灰色高光。",
-            "effects": [],
-            "stats": {},
+            "name": "现代战术枪身",
+            "description": "AKM 专属枪身。哑光黑铝合金护木两侧开出成排 M-LOK 长窗，顶部与下方整条皮卡汀尼导轨，右侧加装短导轨；安装后解锁战术配件，战术灯与激光挂在下导轨和右侧导轨。",
+            "effects": [
+              {
+                "text": "后坐力-20%",
+                "benefit": 1
+              },
+              {
+                "text": "稳定性+10%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时-15%",
+                "benefit": 1
+              },
+              {
+                "text": "有效射程+15%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "recoil_mult": 0.8,
+              "stability_mult": 1.1,
+              "ads_percent": -0.15,
+              "range_mult": 1.15
+            },
             "special_effects": []
           }
         ],
