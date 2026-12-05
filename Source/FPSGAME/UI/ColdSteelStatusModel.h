@@ -146,6 +146,8 @@ public:
     void TickFormulaBuffs(float Delta);
     UFUNCTION(BlueprintCallable) bool OfferTribute(const FString& ItemId);
     UFUNCTION(BlueprintCallable) bool ApplyDungeonFormulaBuff(FName Id,const TMap<FName,float>& Effects,int32 Battles);
+    /** 限时地牢事件增益（如古老女神像 10 分钟赐福）：按 RemainingSeconds 倒计时，不受战斗场次扣减影响。 */
+    UFUNCTION(BlueprintCallable) bool ApplyDungeonTimedBuff(FName Id,const TMap<FName,float>& Effects,float DurationSeconds);
     /** 旧 _applyTemporaryBuff 通道：按事件 ID 从 dungeon_event_buffs.json 取参数并挂「N场」buff。 */
     UFUNCTION(BlueprintCallable) bool ApplyDungeonEventBuff(FName Id);
     UFUNCTION(BlueprintCallable) bool CompleteDungeonFormulaBattle();

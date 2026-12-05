@@ -34,6 +34,9 @@ struct FColdSteelMapLandmark
     double ActorZ = 0.;
     bool bSmithLesson = false;
     bool bTerrainStart = false;
+    bool bVisibleWhenScouted = false;
+    bool bMineEvent = false;
+    bool bMineEventDanger = false;
 };
 
 /** One local viewing session. All coordinates are world-space centimetres (+X north). */
@@ -46,6 +49,7 @@ struct FColdSteelWorldMapData
     void NotifyStreamChanged() { bStreamChanged=bUsesSampledSurface; }
     bool TrackLandmark(AActor* Actor);
     bool RefreshLandmarks();
+    bool RefreshMineSilhouette(UWorld* World, FColdSteelDungeonMap& Discovery);
     bool RemoveLevelLandmarks(ULevel* Level);
     bool MarkerGround(APawn* Viewer,FVector2D XY,int32 Floor,FVector& Position) const;
 
@@ -54,7 +58,11 @@ struct FColdSteelWorldMapData
     TArray<FColdSteelMapLandmark> Landmarks;
     TStrongObjectPtr<UTexture> Surface;
     TStrongObjectPtr<UTexture2D> ReliefOverlay;
+    TStrongObjectPtr<UTexture2D> MineSilhouetteTexture;
+    FBox2D MineSilhouetteBounds = FBox2D(ForceInit);
+    uint32 MineSilhouetteRevision = MAX_uint32;
     bool bDungeon = false;
+    bool bMineCavern = false;
     bool bWaitingForDungeon = false;
     bool bWaitingForForest=false;
     bool ForestIdentityChanged(APawn* Viewer) const;
@@ -65,6 +73,8 @@ struct FColdSteelWorldMapData
 private:
     const FColdSteelDungeonMap* Fog = nullptr;
     TWeakObjectPtr<ULevel> DungeonLevel;
+    TWeakObjectPtr<UWorld> MineCavernWorld;
+    bool RefreshMineCavernLandmarks(UWorld* World);
     TWeakObjectPtr<ATemperateHillsWorld> Hills;
     TArray<float> Heights;
     TArray<FColor> ForestPixels;

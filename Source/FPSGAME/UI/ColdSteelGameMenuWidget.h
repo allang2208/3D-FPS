@@ -22,6 +22,8 @@ public:
     bool IsMenuOpen() const { return bOpen || bMapOpen; }
     bool IsWorldMapOpen() const { return bMapOpen; }
     bool HandleMapShortcut(FKey Key, bool bPressed);
+    /** gamedev F-REVEAL-NODES hook: reveals Depth room hops ahead on the local dungeon map. Returns newly scouted room count. */
+    int32 RevealDungeonMapNodes(int32 Depth);
     const struct FColdSteelMapMarkers* GetMapMarkers() const;
     bool IsMapMovementKey(FKey Key) const { return MapMovementKeys.Contains(Key); }
 

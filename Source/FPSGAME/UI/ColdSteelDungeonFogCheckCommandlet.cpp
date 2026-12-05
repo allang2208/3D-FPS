@@ -201,6 +201,22 @@ int32 UColdSteelDungeonFogCheckCommandlet::Main(const FString& Params)
             Fog.RecordGround(*Pawn,Far,Barrier);
             Expect(Fog.IsKnown(FVector2D(Near),0),TEXT("closing gate erased exploration"));
         }
+
+    // Regression guard for War Fog Bug #1: standing 35 cm from a solid wall BEHIND the player must NEVER blind open tiles in front!
+    {
+        FColdSteelDungeonMap Fog;
+        const int32 Part = Footprint(Fog, FBox(FVector(-600, -600, -5), FVector(800, 800, 400)), 1, 0, -5, false);
+        for (int32 X : {-1, 0}) for (int32 Y : {-1, 0}) Fog.SpatialBins.FindOrAdd({X, Y}).Add(Part);
+        Barrier->SetWorldLocationAndRotation(FVector(-35., 100., 135.), FQuat::Identity);
+        Barrier->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+        Barrier->SetCollisionResponseToAllChannels(ECR_Ignore);
+        Barrier->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+        Barrier->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+        Fog.RecordGround(*Pawn, FVector(0., 100., 0.), Barrier);
+        Expect(Fog.IsKnown(FVector2D(260., 100.), 0), TEXT("wall 35cm behind player blinded open tiles ahead"));
+        Expect(!Fog.IsKnown(FVector2D(-120., 100.), 0), TEXT("wall 35cm behind player failed to block tiles behind it"));
+    }
+
     World->DestroyWorld(false);
     UE_LOG(LogTemp,Display,TEXT("DungeonFogCheck: %d checks, %d failures"),Checks,Failures);
     return Failures?4:0;

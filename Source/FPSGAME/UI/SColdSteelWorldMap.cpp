@@ -134,7 +134,7 @@ namespace ColdSteelCartography
         }
         EVisibility FloorVisibility() const
         {
-            return Data.bDungeon && !Data.bWaitingForDungeon && !KnownFloors().IsEmpty()
+            return Data.bDungeon && !Data.bMineCavern && !Data.bWaitingForDungeon && !KnownFloors().IsEmpty()
                 ? EVisibility::Visible : EVisibility::Collapsed;
         }
         void FocusMarker(const FColdSteelMapMarker& Marker)
@@ -156,7 +156,7 @@ namespace ColdSteelCartography
         FSimpleDelegate Close;
         FColdSteelMapMarkerPicked OnPickMarker;
         FColdSteelWorldMapData Data;
-        FSlateBrush MapBrush, ReliefBrush;
+        FSlateBrush MapBrush, ReliefBrush, MineSilhouetteBrush;
         FSlateFontInfo Font, Number;
         FVector2D Center=FVector2D::ZeroVector, PlayerXY=FVector2D::ZeroVector, LastMouse=FVector2D::ZeroVector;
         double Zoom=1., Heading=0., NextUpdate=0.,PickErrorUntil=0.;
@@ -194,9 +194,10 @@ namespace ColdSteelCartography
 
         void BindMapTextures()
         {
-            MapBrush.DrawAs=ReliefBrush.DrawAs=ESlateBrushDrawType::Image;
+            MapBrush.DrawAs=ReliefBrush.DrawAs=MineSilhouetteBrush.DrawAs=ESlateBrushDrawType::Image;
             MapBrush.SetResourceObject(Data.Surface.Get());
             ReliefBrush.SetResourceObject(Data.ReliefOverlay.Get());
+            MineSilhouetteBrush.SetResourceObject(Data.MineSilhouetteTexture.Get());
         }
 
         void Reload()
@@ -228,13 +229,21 @@ namespace ColdSteelCartography
             if (Now>=NextUpdate || (Data.bDungeon && MapLayout!=Session->DungeonMap.LayoutSerial))
             {
                 NextUpdate=Now+.2;
-                const auto* Run=Data.bDungeon?UDungeonRunSubsystem::Get(PC->GetWorld()):nullptr;
-                const bool bRunReady=Run && Session->DungeonMap.Update(PC);
+                const FString CurLogicalMap=UDungeonRoomSubsystem::LogicalMap(Pawn);
+                const bool bIsDungeonNow=UDungeonRoomSubsystem::IsDungeonPawn(Pawn) || (CurLogicalMap==TEXT("L_QuarryCavern_Subject"));
+                const auto* Run=(Data.bDungeon && !Data.bMineCavern)?UDungeonRunSubsystem::Get(PC->GetWorld()):nullptr;
+                const bool bRunReady=Data.bMineCavern ? Session->DungeonMap.Update(PC) : (Run && Session->DungeonMap.Update(PC));
                 const bool bHasLayout=Data.bDungeon && !Data.bWaitingForDungeon;
-                if (Data.ForestIdentityChanged(Pawn) || Data.bDungeon!=UDungeonRoomSubsystem::IsDungeonPawn(Pawn) || bRunReady!=bHasLayout ||
-                    (bRunReady && !Data.RegionKey.EndsWith(TEXT("/")+Run->RunId())) ||
+                const FString ActiveRunId=Data.bMineCavern ? Session->DungeonMap.ActiveRunId() : (Run ? Run->RunId() : FString());
+                if (Data.ForestIdentityChanged(Pawn) || Data.bDungeon!=bIsDungeonNow || bRunReady!=bHasLayout ||
+                    (bRunReady && !ActiveRunId.IsEmpty() && !Data.RegionKey.EndsWith(TEXT("/")+ActiveRunId)) ||
                     (Data.bDungeon && MapLayout!=Session->DungeonMap.LayoutSerial))
                     Reload();
+                if (Data.bMineCavern && Data.RefreshMineSilhouette(Pawn->GetWorld(), Session->DungeonMap))
+                {
+                    BindMapTextures();
+                    Invalidate(EInvalidateWidgetReason::Paint);
+                }
                 if (Data.RefreshLandmarks()) Invalidate(EInvalidateWidgetReason::Paint);
                 if (!Data.IsSampling() && Data.RefreshTerrainIfChanged(Pawn,Session->SurfaceCache) && !Data.IsSampling())
                 {
@@ -284,7 +293,8 @@ namespace ColdSteelCartography
         virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(100,100); }
         double Scale(FVector2D Size) const
         {
-            const FVector2D Extent=Data.bDungeon?FVector2D(DungeonViewSize):Data.Bounds.GetSize();
+            const double ViewCm=Data.bMineCavern?8800.:DungeonViewSize;
+            const FVector2D Extent=Data.bDungeon?FVector2D(ViewCm):Data.Bounds.GetSize();
             return Zoom*FMath::Min(FMath::Max(1.,Size.X-52)/FMath::Max(100.,Extent.Y),
                                    FMath::Max(1.,Size.Y-52)/FMath::Max(100.,Extent.X));
         }
@@ -321,7 +331,8 @@ namespace ColdSteelCartography
         {
             const FVector2D Anchor=AtScreen(Local,Size);
             const auto* Layer=Data.bDungeon && !Data.bWaitingForDungeon?Session->DungeonMap.Layers.Find(Floor):nullptr;
-            const double MinZoom=Layer?FMath::Min(.75,DungeonViewSize/FMath::Max(1.,Layer->Bounds.GetSize().GetMax())):.75;
+            const double ViewCm=Data.bMineCavern?8800.:DungeonViewSize;
+            const double MinZoom=Layer?FMath::Min(.75,ViewCm/FMath::Max(1.,Layer->Bounds.GetSize().GetMax())):.75;
             Zoom=FMath::Clamp(Zoom*FMath::Pow(1.35,Step),FMath::Min(MinZoom,Zoom),24.);
             bFollowPosition=false;
             Center+=Anchor-AtScreen(Local,Size);
@@ -436,7 +447,17 @@ namespace ColdSteelCartography
             }
             const auto& DungeonMap=Session->DungeonMap;
             const auto* Layer=Data.bDungeon && !Data.bWaitingForDungeon?DungeonMap.Layers.Find(Floor):nullptr;
-            if (Layer)
+            if (Data.bMineCavern && !Data.bWaitingForDungeon)
+            {
+                if (Data.MineSilhouetteTexture.IsValid() && Data.MineSilhouetteBounds.bIsValid)
+                {
+                    const auto NW=Project({Data.MineSilhouetteBounds.Max.X,Data.MineSilhouetteBounds.Min.Y},Size);
+                    const auto SE=Project({Data.MineSilhouetteBounds.Min.X,Data.MineSilhouetteBounds.Max.Y},Size);
+                    const auto Rect=G.ToPaintGeometry(SE-NW,FSlateLayoutTransform(NW));
+                    FSlateDrawElement::MakeBox(Out,L+1,Rect,&MineSilhouetteBrush,ESlateDrawEffect::None,FLinearColor::White);
+                }
+            }
+            else if (Layer)
             {
                 FBox2D WorldView(ForceInit);
                 WorldView+=AtScreen(FVector2D::ZeroVector,Size);
@@ -494,9 +515,32 @@ namespace ColdSteelCartography
                 if (!Session->MarkerDraft.IsSet() || !M.Id.IsValid() || M.Id!=Session->MarkerDraft.GetValue().Id) UserMark(M,false);
             for (const auto& Poi : Data.Landmarks)
                 if (Poi.Floor==Floor && !Poi.Label.IsEmpty() &&
-                    (!Data.bDungeon || (Layer && DungeonMap.IsLandmarkKnown(FVector(Poi.Point,Poi.ActorZ),Floor))))
-                    Mark(Project(Poi.Point,Size),Poi.Label,Poi.bSmithLesson?ColdSteelUI::HUDGoldLight:ColdSteelUI::TextPrimary);
-            if (Layer) for (const auto& Label : Layer->Labels)
+                    (!Data.bDungeon || (Layer && DungeonMap.IsLandmarkKnown(FVector(Poi.Point,Poi.ActorZ),Floor,Poi.bVisibleWhenScouted))))
+                    Mark(Project(Poi.Point,Size),Poi.Label,Poi.bMineEventDanger?FLinearColor(0.96f,0.44f,0.40f,1.f):((Poi.bSmithLesson||Poi.bMineEvent)?ColdSteelUI::HUDGoldLight:ColdSteelUI::TextPrimary));
+            if (Data.bMineCavern && !Data.bWaitingForDungeon)
+            {
+                for (const auto& Pair : DungeonMap.GetRoomNodes())
+                {
+                    const FColdSteelDungeonRoomNode& RN = Pair.Value;
+                    if (RN.Floor != Floor || RN.Visibility == EDungeonMapNodeVisibility::Hidden) continue;
+                    if (RN.Visibility == EDungeonMapNodeVisibility::Visited && RN.Role == TEXT("entry_camp")) continue;
+                    FBox2D WalkBounds(ForceInit);
+                    FVector2D WalkCentroid = FVector2D(RN.InteriorCenter);
+                    DungeonMap.GetRoomWalkableBounds(RN.NodeId, WalkBounds, WalkCentroid);
+                    if (RN.Visibility == EDungeonMapNodeVisibility::Visited)
+                    {
+                        const FVector2D Anchor = WalkBounds.bIsValid ? FVector2D(WalkBounds.Max.X, WalkCentroid.Y) : WalkCentroid;
+                        Mark(Project(Anchor, Size), RN.DisplayName, ColdSteelUI::TextPrimary);
+                    }
+                    else
+                    {
+                        const FString Tag = (RN.Role == TEXT("stage_boss")) ? TEXT("领主圣堂（已侦察）") : (RN.Role == TEXT("small_transition") ? TEXT("未知事件室（侦察）") : (RN.DisplayName + TEXT("（侦察）")));
+                        const FLinearColor Col = (RN.Role == TEXT("stage_boss")) ? FLinearColor(0.96f,0.44f,0.40f,1.f) : (RN.bScoutedByEvent ? ColdSteelUI::HUDGoldLight : FLinearColor(0.72f,0.84f,0.96f,1.f));
+                        Mark(Project(WalkCentroid, Size), Tag, Col);
+                    }
+                }
+            }
+            else if (Layer) for (const auto& Label : Layer->Labels)
             {
                 FString Caption=Label.Text;
                 if (Label.Destination.IsSet())

@@ -1,6 +1,7 @@
 #include "ColdSteelMapMarkerSharing.h"
 #include "../UI/ColdSteelMapMarkers.h"
 #include "../Dungeons/DungeonRunSubsystem.h"
+#include "../Dungeons/MineCavernDungeonGenerator.h"
 #include "../WorldGeneration/TemperateHillsWorld.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -91,8 +92,15 @@ bool UColdSteelMapMarkerSharing::RegionIsCurrent(const FColdSteelSharedMapMarker
 {
     if(Marker.bDungeon)
     {
-        const auto* Run=UDungeonRunSubsystem::Get(GetWorld());
-        return Run&&Run->MapLevel()&&Marker.Region==TEXT("L_Dungeon_Randomized/")+Run->RunId();
+        if(const auto* Run=UDungeonRunSubsystem::Get(GetWorld()); Run&&Run->MapLevel()&&Marker.Region==TEXT("L_Dungeon_Randomized/")+Run->RunId())
+            return true;
+        if(UGameplayStatics::GetCurrentLevelName(GetWorld(),true)==TEXT("L_QuarryCavern_Subject"))
+        {
+            for(TActorIterator<AMineCavernDungeonGenerator> It(GetWorld());It;++It)
+                if(IsValid(*It)&&It->IsLayoutReady()&&Marker.Region==TEXT("L_QuarryCavern_Subject/")+It->GetMapRunId())
+                    return true;
+        }
+        return false;
     }
     return Marker.Region==NonDungeonRegion();
 }
@@ -109,10 +117,27 @@ bool UColdSteelMapMarkerSharing::Validate(const FColdSteelSharedMapMarker& Marke
     if(!RegionIsCurrent(Marker)){Reason=TEXT("所在场景或地牢已改变");return false;}
     if(Marker.bDungeon)
     {
-        const auto* Run=UDungeonRunSubsystem::Get(GetWorld());
         const FVector Position=Marker.AbsolutePosition-FVector(GetWorld()->OriginLocation);
-        bool bInside=Run->StartRoomBounds().IsValid&&Run->StartRoomBounds().ExpandBy(150.).IsInsideOrOn(Position);
-        for(const auto& Node:Run->AllNodes())bInside|=Node.Volume.IsValid&&Node.Volume.ExpandBy(150.).IsInsideOrOn(Position);
+        bool bInside=false;
+        if(const auto* Run=UDungeonRunSubsystem::Get(GetWorld()); Run&&Run->MapLevel())
+        {
+            bInside=Run->StartRoomBounds().IsValid&&Run->StartRoomBounds().ExpandBy(150.).IsInsideOrOn(Position);
+            for(const auto& Node:Run->AllNodes())bInside|=Node.Volume.IsValid&&Node.Volume.ExpandBy(150.).IsInsideOrOn(Position);
+        }
+        else if(UGameplayStatics::GetCurrentLevelName(GetWorld(),true)==TEXT("L_QuarryCavern_Subject"))
+        {
+            for(TActorIterator<AMineCavernDungeonGenerator> It(GetWorld());It;++It)
+            {
+                if(!IsValid(*It)||!It->IsLayoutReady()) continue;
+                for(const FMineCavernMapRoom& MR : It->GetMapRooms())
+                    if(MR.WorldBounds.IsValid && MR.WorldBounds.ExpandBy(260.).IsInsideOrOn(Position)) { bInside=true; break; }
+                if(!bInside)
+                    for(const FMineCavernMapTunnel& MT : It->GetMapTunnels())
+                        for(const FBox& Seg : MT.SegmentBoxes)
+                            if(Seg.IsValid && Seg.ExpandBy(220.).IsInsideOrOn(Position)) { bInside=true; break; }
+                break;
+            }
+        }
         if(!bInside){Reason=TEXT("标记不在当前地牢范围");return false;}
     }
     const bool bExisting=SharedMarkers.ContainsByPredicate([&](const auto& Item){return Item.Id==Marker.Id;});

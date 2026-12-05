@@ -38,3 +38,5 @@ PIE、原工程与独立包性能对照，资源不全/无怪但帧率更高，�
 外围据点（采石场/伐木场等）停泊载具零计算、动态缰绳/工具视锥裁剪、夜间静坐零物理射线快路径、玩家距离门控扫描及 `DefaultGame.ini` Cook 打包清单，读取[外围据点营地 CPU 与打包规范](references/outpost-camp-cpu-and-cook-hygiene.md)。
 
 常驻 NPC 保持 `BLEND_OPAQUE` 仅在淡出窗口瞬态切换共享溶解主材质、禁止对 Meshy 头模执行 Blender `DECIMATE` 以及 8K 皮肤法线降尺瘦身规范，读取[NPC 常驻不透明材质、瞬态溶解与 8K 贴图瘦身规范](references/npc-opaque-dissolve-and-texture-slimming.md)。
+
+大规模关卡/矿洞 `>=5,000` 面不透明网格全量 Nanite 覆盖（可行走面 `fallback_percent_triangles=1.0` 与组件/运行时覆盖材质 `bUsedWithNanite` 审计防打包棋盘格）、Meshy 100k 高模 4 凸包碰撞收敛（`CTF_USE_DEFAULT`）与水密单面化、以及 UE 5.8 无头真 Nanite 流式实拍（`-run=pythonscript -AllowCommandletRendering -d3d12` + `RenderCommandletCamera` 避免根页折纸），读取[大规模 Nanite 覆盖、Meshy 高模碰撞收敛与真 Nanite 无头实拍规范](references/nanite-rollout-collision-and-commandlet-qa.md)。

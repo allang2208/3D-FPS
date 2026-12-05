@@ -2,9 +2,18 @@
 
 #include "CoreMinimal.h"
 
+class AMineCavernDungeonGenerator;
 class APawn;
 class APlayerController;
 class UDungeonRunSubsystem;
+
+/** gamedev-inspired 3-state room exploration visibility: Hidden (war fog) -> Scouted (adjacent / event reveal) -> Visited. */
+enum class EDungeonMapNodeVisibility : uint8
+{
+    Hidden = 0,
+    Scouted = 1,
+    Visited = 2,
+};
 
 struct FColdSteelDungeonPatch
 {
@@ -20,6 +29,33 @@ struct FColdSteelDungeonLabel
     FString Text;
     int32 RampNode = INDEX_NONE;
     TOptional<int32> Destination;
+    int32 RoomNode = INDEX_NONE;
+};
+
+struct FColdSteelDungeonRoomNode
+{
+    int32 NodeId = INDEX_NONE;
+    FString Code;
+    FString DisplayName;
+    FString Role; // "camp" | "split" | "small_transition" | "fixed_theme_1" | "fixed_theme_2" | "stage_boss" | "facility"
+    int32 Floor = 0;
+    FBox WorldBounds = FBox(ForceInit);
+    FVector InteriorCenter = FVector::ZeroVector;
+    TArray<FVector2D> FootprintPolygon;
+    TArray<int32> AdjacentNodeIds;
+    EDungeonMapNodeVisibility Visibility = EDungeonMapNodeVisibility::Hidden;
+    bool bScoutedByEvent = false;
+};
+
+struct FColdSteelDungeonTunnelPath
+{
+    int32 TunnelId = INDEX_NONE;
+    int32 FromNodeId = INDEX_NONE;
+    int32 ToNodeId = INDEX_NONE;
+    int32 Floor = 0;
+    double HalfWidthCm = 260.;
+    TArray<FVector2D> CenterlineXY;
+    TArray<FVector> CenterlinePts;
 };
 
 struct FColdSteelDungeonMapFloor
@@ -38,9 +74,28 @@ struct FColdSteelDungeonMap
     bool Update(APlayerController* Player);
     bool IsKnown(FVector2D Point, int32 Floor) const;
     bool MarkerGround(APawn& Viewer,FVector2D Point,int32 Floor,FVector& Position) const;
-    bool IsLandmarkKnown(FVector Position, int32 Floor) const;
+    bool IsLandmarkKnown(FVector Position, int32 Floor, bool bAllowScoutedRoom = false) const;
     int32 LandmarkFloor(FVector Position) const;
     static FString FloorName(int32 Floor);
+
+    /** gamedev F-REVEAL-NODES: BFS reveal Depth hops (1..4) ahead from player's current room + immediate neighbors. Returns newly scouted count. */
+    int32 RevealNodesByDepth(int32 Depth);
+    bool IsMineCavern() const { return bMineCavernMode; }
+    const FString& ActiveRunId() const { return RunId; }
+    int32 ActiveRoomNodeId() const { return CurrentRoomNodeId; }
+    int32 VisitedRoomCount() const;
+    int32 ScoutedOrVisitedRoomCount() const;
+    int32 TotalRoomCount() const { return RoomNodes.Num(); }
+    const TMap<int32, FColdSteelDungeonRoomNode>& GetRoomNodes() const { return RoomNodes; }
+    const TArray<FColdSteelDungeonTunnelPath>& GetTunnelPaths() const { return TunnelPaths; }
+    EDungeonMapNodeVisibility GetRoomVisibility(int32 NodeId) const;
+    int32 FindRoomNodeAt(FVector Position) const;
+
+    /** Physics-sampled high-resolution walkable-area silhouette & SDF contour rasterizer for Mine Cavern. */
+    bool BuildMineSilhouettePixels(UWorld* World, FBox2D& OutBounds, int32& OutTexW, int32& OutTexH, TArray<FColor>& OutPixels);
+    bool GetRoomWalkableBounds(int32 NodeId, FBox2D& OutBounds, FVector2D& OutCentroid) const;
+    int32 GetMineWalkableCellCount() const { return MineGrid.WalkableCount; }
+    int32 GetMineRevealedCellCount() const { return MineGrid.RevealedCount; }
 
     TArray<int32> DiscoveredFloors;
     TMap<int32, FColdSteelDungeonMapFloor> Layers;
@@ -71,10 +126,15 @@ private:
     };
 
     TWeakObjectPtr<UDungeonRunSubsystem> Source;
+    TWeakObjectPtr<AMineCavernDungeonGenerator> MineSource;
     TWeakObjectPtr<APlayerController> Owner;
     TWeakObjectPtr<APawn> SamplingPawn;
     TWeakObjectPtr<ULevel> BoundLevel;
     FString RunId;
+    bool bMineCavernMode = false;
+    int32 CurrentRoomNodeId = INDEX_NONE;
+    TMap<int32, FColdSteelDungeonRoomNode> RoomNodes;
+    TArray<FColdSteelDungeonTunnelPath> TunnelPaths;
     TArray<FFootprint> Footprints;
     TMap<FIntPoint, TArray<int32>> SpatialBins;
     TMap<int32, FRamp> Ramps;
@@ -84,12 +144,45 @@ private:
     FVector LastSample = FVector(UE_DOUBLE_BIG_NUMBER);
     double RetryBlockedAt = DBL_MAX;
     void Bind(UDungeonRunSubsystem& Run);
+    void BindMineCavern(AMineCavernDungeonGenerator& MineGen);
     void ResetExploration();
     void PauseSampling();
     void Record(APawn& Pawn);
     int32 FindFootprint(FVector At,const UPrimitiveComponent* Support=nullptr) const;
     int32 FloorFor(int32 Footprint, FVector At,const UPrimitiveComponent* Support=nullptr) const;
     void RecordGround(APawn& Pawn,FVector At,const UPrimitiveComponent* Support);
+    bool MarkRoomNodeVisited(int32 NodeId);
+    struct FMineRoomWalkStats
+    {
+        FBox2D Bounds = FBox2D(ForceInit);
+        FVector2D SumXY = FVector2D::ZeroVector;
+        int32 Count = 0;
+    };
+    struct FMineWalkableGrid
+    {
+        bool bInitialized = false;
+        FBox2D Bounds = FBox2D(ForceInit);
+        double CellSize = 40.0;
+        int32 W = 0; // Columns along +Y (East)
+        int32 H = 0; // Rows along -X (North -> South)
+        TArray<uint8> Walkable;   // 1 = confirmed walkable cavern/tunnel floor
+        TArray<uint8> Revealed;   // 1 = directly seen by player War Fog LOS
+        TArray<float> FloorZ;     // Exact floor Z in cm
+        TArray<int16> OwnerNode;  // >=0 Room NodeId, <0 Tunnel (-(1+TunnelId)), INT16_MIN unset
+        TSet<int32> BakedRooms;
+        TSet<int32> BakedTunnels;
+        TMap<int32, FMineRoomWalkStats> RoomStats;
+        int32 ProcessedCrumbs = 0;
+        int32 WalkableCount = 0;
+        int32 RevealedCount = 0;
+        bool IsCellRevealed(FVector2D XY) const;
+    };
+    FMineWalkableGrid MineGrid;
+    TArray<FVector> MineVisitCrumbs;
+    void InitMineWalkableGrid();
+    bool BakeMineRoomWalkable(UWorld* World, const FColdSteelDungeonRoomNode& Room, const FCollisionQueryParams& Query);
+    bool BakeMineTunnelWalkable(UWorld* World, const FColdSteelDungeonTunnelPath& Tunnel, const FCollisionQueryParams& Query);
+    bool RevealMineCrumbs(UWorld* World, const FCollisionQueryParams& Query, bool bReprocessAll);
     TWeakObjectPtr<const UPrimitiveComponent> LastSupport;
     bool Reveal(FIntPoint Tile, int32 Footprint, int32 Floor, const FBox2D& Rect, double GroundZ=UE_DOUBLE_BIG_NUMBER);
 };

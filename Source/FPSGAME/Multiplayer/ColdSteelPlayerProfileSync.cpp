@@ -695,8 +695,10 @@ void AColdSteelPlayerState::OnRep_MirrorBlob()
             Merged.Items=MoveTemp(ServerItems);Merged.CampfireInventoryRevision=Save->Profile.CampfireInventoryRevision;
             Merged.ActiveWeaponSlot=Save->Profile.ActiveWeaponSlot;Merged.ActiveProductionTool=Save->Profile.ActiveProductionTool;
             Merged.AmmoPouch=Save->Profile.AmmoPouch;
+            Merged.Mana=Save->Profile.Mana;
             Merged.CampfireWorldReceipts=Save->Profile.CampfireWorldReceipts;
         }
+        Merged.FormulaBuffs=Save->Profile.FormulaBuffs;
         ColdSteelProfileRecovery::NetworkSpells(Merged,Save->Profile);
         ColdSteelProfileRecovery::MartialCooldowns(Merged,Save->Profile);
         Merged.MergeStarMarrowSpend(Save->Profile.StarMarrowManaSpent);
@@ -726,9 +728,23 @@ void AColdSteelPlayerState::OnRep_MirrorBlob()
         PreservePistolClientAmmo(Merged);
         Model->AdoptNetMirror(Merged,true);
     }
+    Model->SyncDungeonBattleTiles();
+    bool bFormulaBuffsChanged=CurrentInventory.FormulaBuffs.Num()!=Save->Profile.FormulaBuffs.Num();
+    if(!bFormulaBuffsChanged)
+    {
+        for(int32 bi=0;bi<CurrentInventory.FormulaBuffs.Num();++bi)
+        {
+            if(CurrentInventory.FormulaBuffs[bi].Id!=Save->Profile.FormulaBuffs[bi].Id
+                || FMath::Abs(CurrentInventory.FormulaBuffs[bi].RemainingSeconds-Save->Profile.FormulaBuffs[bi].RemainingSeconds)>2.f)
+            {
+                bFormulaBuffsChanged=true;
+                break;
+            }
+        }
+    }
     if(bCampfireInventoryChanged||bGunsmithResolvedChanged)
         if(auto* Pawn=Cast<AFPSGAMECharacter>(GetPawn()))Pawn->ApplyColdSteelProfile(Model);
-    if(bCampfireInventoryChanged||bGunsmithResolvedChanged||
+    if(bCampfireInventoryChanged||bGunsmithResolvedChanged||bFormulaBuffsChanged||
         !FColdSteelItem::StaticStruct()->CompareScriptStruct(&CurrentInventory.EnhancementItem,&Save->Profile.EnhancementItem,0)||
         !FColdSteelForgeJob::StaticStruct()->CompareScriptStruct(&CurrentInventory.ForgeJob,&Save->Profile.ForgeJob,0)||
         !FColdSteelGunAssemblyJob::StaticStruct()->CompareScriptStruct(&CurrentInventory.GunAssemblyJob,&Save->Profile.GunAssemblyJob,0)||

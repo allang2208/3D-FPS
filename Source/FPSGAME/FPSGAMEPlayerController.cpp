@@ -13,6 +13,9 @@
 #include "UI/TransitLoadingSubsystem.h"
 #include "Dungeons/DungeonRunSubsystem.h"
 #include "Dungeons/HeQuePumpControl.h"
+#include "Dungeons/DungeonRandomEventNode.h"
+#include "UI/ColdSteelDungeonEventDialogue.h"
+#include "UI/ColdSteelDialogueViewport.h"
 #include "SceneTestPortal.h"
 #include "EngineUtils.h"
 #include "FPSGAMECharacter.h"
@@ -357,6 +360,7 @@ void AFPSGAMEPlayerController::ClientDefenseDamageNumber_Implementation(AActor* 
 void AFPSGAMEPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
     UnregisterPanelInputProcessorFor(this);
+    CloseDungeonRandomEvent();
     CloseFaceCustomizer();
     CloseSmartTurretDrawer();
     Super::EndPlay(EndPlayReason);
@@ -435,6 +439,11 @@ void AFPSGAMEPlayerController::BeginPlay()
         if (ChapelDialogue && ChapelDialogue->IsOpen())
         {
             if (bEsc) { if (!bRepeat) ChapelDialogue->HandleEscapeKey(); return true; }
+            return false;
+        }
+        if (IsDungeonRandomEventOpen())
+        {
+            if (bEsc) { if (!bRepeat) CloseDungeonRandomEvent(); return true; }
             return false;
         }
         if (FaceCustomizerPanel)
@@ -656,6 +665,11 @@ bool AFPSGAMEPlayerController::InputKey(const FInputKeyEventArgs& Params)
         if(Params.Event==IE_Pressed&&Params.Key==EKeys::Escape)ChapelDialogue->HandleEscapeKey();
         return Params.Event==IE_Released?Super::InputKey(Params):true;
     }
+    if(IsDungeonRandomEventOpen())
+    {
+        if(Params.Event==IE_Pressed&&Params.Key==EKeys::Escape)CloseDungeonRandomEvent();
+        return Params.Event==IE_Released?Super::InputKey(Params):true;
+    }
     if (IsGameMenuOpen())
     {
         if (GameMenu->IsWorldMapOpen())
@@ -855,6 +869,11 @@ bool AFPSGAMEPlayerController::InputKey(const FInputKeyEventArgs& Params)
             }
             if(auto* Master=Cast<AVillageMasterArtisan>(Target)){InterruptInspection();ChapelDialogue->OpenMerchant(Master);return true;}
             if(auto* Miller=Cast<AVillageMillKeeper>(Target)){InterruptInspection();ChapelDialogue->OpenMerchant(Miller);return true;}
+            if(auto* EventNode=Cast<ADungeonRandomEventNode>(Target))
+            {
+                if(EventNode->CanInteract(this)){InterruptInspection();OpenDungeonRandomEvent(EventNode);}
+                return true;
+            }
             if(Rest&&Rest->Interact())return true;
             if(auto* Nun=Cast<AChapelNun>(Target)){InterruptInspection();ChapelDialogue->Open(Nun);return true;}
             if(auto* Herbalist=Cast<AVillageHerbalist>(Target)){InterruptInspection();ChapelDialogue->OpenHerbalist(Herbalist);return true;}
@@ -943,7 +962,7 @@ void AFPSGAMEPlayerController::PlayerTick(float DeltaTime)
             SmartTurretDrawer->RequestClose();
         }
     }
-    if(IsLocalController()&&!(ChapelDialogue&&ChapelDialogue->IsOpen())&&!IsGameMenuOpen()&&!AlchemyPanel&&!WoodworkingPanel&&!ExpeditionPanel&&!GunsmithPanel&&!EnhancementPanel&&!SmartTurretDrawer.IsValid()
+    if(IsLocalController()&&!(ChapelDialogue&&ChapelDialogue->IsOpen())&&!IsDungeonRandomEventOpen()&&!IsGameMenuOpen()&&!AlchemyPanel&&!WoodworkingPanel&&!ExpeditionPanel&&!GunsmithPanel&&!EnhancementPanel&&!SmartTurretDrawer.IsValid()
         &&(!ColdSteelHUD||(!ColdSteelHUD->IsWorldForging()&&!ColdSteelHUD->IsGunAssembly()))
         &&(!WeatherPanel||!WeatherPanel->IsPanelOpen())
         &&(!ColdSteelHUD||!ColdSteelHUD->IsInventoryOpen()))
@@ -968,7 +987,7 @@ void AFPSGAMEPlayerController::PlayerTick(float DeltaTime)
 
 void AFPSGAMEPlayerController::ToggleInventory()
 {
-    if (IsGameMenuOpen()) return;
+    if (IsGameMenuOpen() || IsDungeonRandomEventOpen()) return;
     if(FaceCustomizerPanel||AlchemyPanel||WoodworkingPanel)return;
     if (WeatherPanel && WeatherPanel->IsPanelOpen()) WeatherPanel->SetPanelOpen(false);
     if (ColdSteelHUD)
@@ -986,7 +1005,7 @@ bool AFPSGAMEPlayerController::IsItemIconPanelOpen() const
 
 bool AFPSGAMEPlayerController::IsCursorOnlyInteraction() const
 {
-    return bShowMouseCursor && !IsGameMenuOpen() && !IsMoveInputIgnored() && !IsLookInputIgnored() &&
+    return bShowMouseCursor && !IsGameMenuOpen() && !IsDungeonRandomEventOpen() && !IsMoveInputIgnored() && !IsLookInputIgnored() &&
         !FaceCustomizerPanel && !AlchemyPanel && !WoodworkingPanel && !GunsmithPanel && !EnhancementPanel && !ExpeditionPanel && !SmartTurretDrawer.IsValid() && (!WeatherPanel || !WeatherPanel->IsPanelOpen()) &&
         ColdSteelHUD && !ColdSteelHUD->IsInventoryOpen() && (!VoxelBuilder || !VoxelBuilder->IsPanelOpen());
 }
@@ -1019,7 +1038,7 @@ bool AFPSGAMEPlayerController::BlocksActionContinuation(const APlayerController*
 
 void AFPSGAMEPlayerController::ToggleTimelineInteraction()
 {
-    if (IsGameMenuOpen() || (ChapelDialogue && ChapelDialogue->IsOpen())) return;
+    if (IsGameMenuOpen() || (ChapelDialogue && ChapelDialogue->IsOpen()) || IsDungeonRandomEventOpen()) return;
     if(ColdSteelHUD&&(ColdSteelHUD->IsWorldForging()||ColdSteelHUD->IsGunAssembly()))return;
     if (FaceCustomizerPanel || AlchemyPanel || WoodworkingPanel || GunsmithPanel || EnhancementPanel || ExpeditionPanel || SmartTurretDrawer.IsValid()) return;
     if (WeatherPanel && WeatherPanel->IsPanelOpen()) return;
@@ -1341,4 +1360,202 @@ void AFPSGAMEPlayerController::RefreshRegionMusic()
         if(!HasActorBegunPlay()||RegionMusicSerial!=Serial||!IsValid(HubMusic))return;
         if(auto* Sound=Cast<USoundBase>(MusicPath.ResolveObject())){HubMusic->SetSound(Sound);HubMusic->FadeIn(1.5f,1.f);}
     }));
+}
+
+bool AFPSGAMEPlayerController::OpenDungeonRandomEvent(ADungeonRandomEventNode* Node)
+{
+    if(!IsLocalController()||GetNetMode()==NM_DedicatedServer||!IsValid(Node)||!Node->CanInteract(this))return false;
+    if(!CanOpenGameMenu())return false;
+
+    CloseDungeonRandomEvent();
+
+    ActiveDungeonEventDialogue=CreateWidget<UColdSteelDungeonEventDialogue>(this);
+    if(!ActiveDungeonEventDialogue)return false;
+
+    ActiveDungeonEventNode=Node;
+    TWeakObjectPtr<ADungeonRandomEventNode> WeakNode(Node);
+    ActiveDungeonEventDialogue->Configure(
+        Node,
+        [this, WeakNode](int32 ChoiceIndex)
+        {
+            if(WeakNode.IsValid())
+            {
+                ServerResolveDungeonRandomEvent(WeakNode.Get(), ChoiceIndex);
+            }
+            else
+            {
+                CloseDungeonRandomEvent();
+            }
+        },
+        [this]()
+        {
+            CloseDungeonRandomEvent();
+        });
+
+    auto* Layer=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelDialogueViewport>():nullptr;
+    if(!Layer||!Layer->Show(ActiveDungeonEventDialogue))
+    {
+        ActiveDungeonEventDialogue=nullptr;
+        ActiveDungeonEventNode.Reset();
+        return false;
+    }
+
+    if(auto* CharacterPawn=Cast<AFPSGAMECharacter>(GetPawn()))
+    {
+        CharacterPawn->PrepareForPanelInput();
+    }
+    bDungeonEventReturnCursor=bShowMouseCursor;
+    bDungeonEventOwnsInput=true;
+    SetIgnoreMoveInput(true);
+    SetIgnoreLookInput(true);
+    bShowMouseCursor=true;
+    FInputModeUIOnly Mode;
+    Mode.SetWidgetToFocus(ActiveDungeonEventDialogue->TakeWidget());
+    Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+    SetInputMode(Mode);
+    ActiveDungeonEventDialogue->FocusCard();
+    return true;
+}
+
+void AFPSGAMEPlayerController::CloseDungeonRandomEvent()
+{
+    if(ActiveDungeonEventDialogue)
+    {
+        if(UGameInstance* GI=ActiveDungeonEventDialogue->GetGameInstance())
+        {
+            if(auto* Layer=GI->GetSubsystem<UColdSteelDialogueViewport>())
+            {
+                Layer->Hide(ActiveDungeonEventDialogue);
+            }
+        }
+        ActiveDungeonEventDialogue=nullptr;
+    }
+    ActiveDungeonEventNode.Reset();
+
+    if(IsLocalController()&&bDungeonEventOwnsInput)
+    {
+        SetIgnoreMoveInput(false);
+        SetIgnoreLookInput(false);
+        FlushPressedKeys();
+        const auto* Loading=GetGameInstance()?GetGameInstance()->GetSubsystem<UTransitLoadingSubsystem>():nullptr;
+        if(!Loading||!Loading->OwnsPlayerCursor())
+        {
+            bShowMouseCursor=bDungeonEventReturnCursor;
+            if(bDungeonEventReturnCursor)
+            {
+                FInputModeGameAndUI Mode;
+                Mode.SetHideCursorDuringCapture(false);
+                Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+                SetInputMode(Mode);
+            }
+            else
+            {
+                SetInputMode(FInputModeGameOnly());
+            }
+        }
+    }
+    bDungeonEventOwnsInput=false;
+}
+
+void AFPSGAMEPlayerController::ServerResolveDungeonRandomEvent_Implementation(ADungeonRandomEventNode* Node, int32 ChoiceIndex)
+{
+    if(!HasAuthority()||!IsValid(Node)||Node->GetWorld()!=GetWorld())
+    {
+        ClientDungeonRandomEventResult(Node, static_cast<uint8>(EDungeonEventOutcomeType::None), FString(), FString(), 0.f, false);
+        return;
+    }
+    const FDungeonEventResolution Res=Node->ResolveChoiceOnAuthority(this, ChoiceIndex);
+    ClientDungeonRandomEventResult(Node, static_cast<uint8>(Res.OutcomeType), Res.ResultNarrative, Res.SummaryBadge, Res.TrueDamageDealt, Res.bConsumed);
+}
+
+void AFPSGAMEPlayerController::ClientDungeonRandomEventResult_Implementation(
+    ADungeonRandomEventNode* Node,
+    uint8 OutcomeType,
+    const FString& ResultNarrative,
+    const FString& SummaryBadge,
+    float TrueDamageDealt,
+    bool bConsumed)
+{
+    const EDungeonEventOutcomeType Outcome=static_cast<EDungeonEventOutcomeType>(OutcomeType);
+    if(bConsumed && IsValid(Node))
+    {
+        Node->MarkCompletedLocally(this);
+    }
+
+    if(Outcome!=EDungeonEventOutcomeType::None)
+    {
+        ADungeonRandomEventNode::PlayOutcomeCue(this, Outcome);
+    }
+
+    const auto* PawnHealth=GetPawn()?GetPawn()->FindComponentByClass<UFPSCombatHealthComponent>():nullptr;
+    if(PawnHealth && PawnHealth->IsDead())
+    {
+        CloseDungeonRandomEvent();
+        return;
+    }
+
+    // Ambush trap (e.g. Mystery Chest spawning 2 Miners + 1 LanternMiner): immediately return combat control
+    // to the player and flash an urgent Cold Steel banner so they never take free hits while locked in UI!
+    if(Outcome == EDungeonEventOutcomeType::TrapAmbush)
+    {
+        if(auto* Model=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr)
+        {
+            const FString AmbushTitle = IsValid(Node)
+                ? FString::Printf(TEXT("%s · 遭遇伏击！"), *Node->GetDisplayName())
+                : TEXT("遭遇伏击！");
+            Model->PostNotice(
+                AmbushTitle,
+                SummaryBadge.IsEmpty() ? TEXT("周围刷新矿工伏兵，准备迎战！") : SummaryBadge,
+                FString(),
+                4.5f);
+        }
+        CloseDungeonRandomEvent();
+        return;
+    }
+
+    // Room-wide toxic gas release (failed toxicGasVent check): close modal dialogue immediately so the player
+    // sees the green poison fog flooding the room and can sprint out before poison stacks accumulate every 0.5s!
+    if(IsValid(Node) && (Node->IsToxicGasReleased() || (Node->IsToxicGasVent() && Outcome == EDungeonEventOutcomeType::TrapTrueDamage)))
+    {
+        if(auto* Model=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr)
+        {
+            Model->PostNotice(
+                TEXT("毒气泄露！快撤离房间！"),
+                SummaryBadge.IsEmpty() ? TEXT("绿色毒雾覆盖整间矿室，每停留 0.5 秒叠加 1 层中毒！") : SummaryBadge,
+                FString(),
+                5.0f);
+        }
+        CloseDungeonRandomEvent();
+        return;
+    }
+
+    if(ActiveDungeonEventDialogue && !ResultNarrative.IsEmpty())
+    {
+        ActiveDungeonEventDialogue->ShowResolution(Outcome, ResultNarrative, SummaryBadge);
+    }
+    else
+    {
+        CloseDungeonRandomEvent();
+    }
+}
+
+void AFPSGAMEPlayerController::ClientRevealDungeonMapNodes_Implementation(int32 Depth)
+{
+    if (!IsLocalController() || Depth <= 0) return;
+    int32 NewlyScouted = 0;
+    if (GameMenu)
+    {
+        NewlyScouted = GameMenu->RevealDungeonMapNodes(Depth);
+    }
+    if (NewlyScouted > 0)
+    {
+        if (auto* Model = GetGameInstance() ? GetGameInstance()->GetSubsystem<UColdSteelStatusModel>() : nullptr)
+        {
+            Model->PostNotice(
+                TEXT("路线侦察成功！"),
+                FString::Printf(TEXT("已揭开前方 %d 处未知矿室的战争迷雾（按 M 打开地图查看）"), NewlyScouted),
+                FString(),
+                4.2f);
+        }
+    }
 }

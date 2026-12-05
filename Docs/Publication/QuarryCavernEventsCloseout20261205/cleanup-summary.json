@@ -1,0 +1,26 @@
+{
+  "task": "QuarryCavernEventsCloseout20261205",
+  "timestamp": "2026-12-05T20:50:59",
+  "sha256_mismatches": 0,
+  "empty_dirs_removed": 183,
+  "totals": {
+    "total_files": 1774,
+    "total_bytes": 2884201121,
+    "total_mb": 2750.59,
+    "d_drive_files": 38,
+    "d_drive_mb": 1.76,
+    "f_drive_files": 1736,
+    "f_drive_mb": 2748.83
+  },
+  "preserved_boundaries": [
+    "F:\\FPSGAMEData\\Content\\Dungeons\\UniversalEvents (all 13 opaque Nanite event props + VFX/audio live UE5 .uasset packages)",
+    "F:\\FPSGAMEData\\Content\\ForestPathStudy\\VillageRegion\\QuarryCavern (all 126 Nanite-enabled cavern shells, terrains, kits & materials + 59 lightweight <5k props)",
+    "F:\\FPSGAMEData\\Content\\GameMaps\\Design\\L_QuarryCavern_Subject.umap (live Quarry Cavern dungeon level)",
+    "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\WorldGeneration\\QuarryCavern (all Meshy raw GLBs, Blender refined FBXs, 2K PBR textures, Fab sources & R8-R12/VDB/Transition/UniversalEvents production sources)",
+    "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\QuarryCavernEventsCloseout20261205\\{cleanup-manifest.json,Receipts\\*}",
+    "D:\\FPS3D\\FPSGAME\\Tools\\WorldGeneration\\QuarryCavern (all reusable build, refine, import, wire, optimize, audit & verify scripts)"
+  ],
+  "full_manifest_path": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\QuarryCavernEventsCloseout20261205\\cleanup-manifest.json",
+  "d_trash_dir": "D:\\FPS3D\\FPSGAME\\trash\\QuarryCavernEventsCloseout20261205",
+  "f_trash_dir": "F:\\FPSGAMEData\\trash\\QuarryCavernEventsCloseout20261205"
+}

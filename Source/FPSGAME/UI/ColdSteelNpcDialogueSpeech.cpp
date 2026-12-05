@@ -62,9 +62,9 @@ void SColdSteelNpcSpeech::Construct(const FArguments& Args)
     using namespace ColdSteelUI;
     using namespace ColdSteelNpcDialogueTheme;
 
-    // Strict Cold Steel 16px body (16 * 0.75 = 12pt), 1.58 line height; 14px SemiBold gold heading.
+    // Strict Cold Steel 16px body (16 * 0.75 = 12pt), tighter 1.38 line height; 14px SemiBold gold heading.
     const FSlateFontInfo SpeechFont = Font(16.f, false);
-    constexpr float SpeechLineHeight = 1.58f;
+    constexpr float SpeechLineHeight = 1.38f;
 
     auto TextColumn = SNew(SVerticalBox)
         + SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 3.f)
@@ -123,9 +123,10 @@ void SColdSteelNpcSpeech::Construct(const FArguments& Args)
     [
         ColdSteelUI::ApplyGoldScroll(
             SAssignNew(ScrollContainer, SScrollBox)
+            .Style(&ColdSteelUI::GoldScrollBoxStyle())
             .AllowOverscroll(EAllowOverscroll::No)
             .ConsumeMouseWheel(EConsumeMouseWheel::WhenScrollingPossible)
-            + SScrollBox::Slot().Padding(FMargin(0.f, 2.f, 6.f, 2.f))[FramedRow],
+            + SScrollBox::Slot().Padding(FMargin(0.f, 0.f, 6.f, 0.f))[FramedRow],
             FVector2D(5.5f, 5.5f), FMargin(4.f, 0.f, 0.f, 0.f), false)
     ];
 

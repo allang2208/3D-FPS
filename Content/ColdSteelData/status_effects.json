@@ -255,11 +255,11 @@
     {
       "type": "demonPrayer",
       "icon": "🔥",
-      "name": "恶魔祈祷",
-      "color": "#9a3a3a",
-      "description": "攻击力大幅提升的恶魔交易，伴随代价。",
+      "name": "恶魔·战契祈祷",
+      "color": "#c94545",
+      "description": "恶魔雕像缔结的暗黑战契：物理攻击+35%、魔法攻击+35%，持续10分钟（600秒）。再次缔结刷新时长。",
       "kind": "buff",
-      "group": "triggered"
+      "group": "dungeon_event"
     },
     {
       "type": "fear",
@@ -542,10 +542,10 @@
     },
     {
       "type": "foremanDebtMark",
-      "icon": "📒",
       "name": "工头债印",
-      "color": "#7a5a3a",
-      "description": "地牢事件减益：matk-15%；按战斗场次消耗（默认3场）。",
+      "icon": "债",
+      "color": "#e05858",
+      "description": "查阅工头黑账失败沾染的怨念烙印：魔法攻击-15%，持续10分钟（600秒）。",
       "kind": "debuff",
       "group": "dungeon_event"
     },
@@ -1493,6 +1493,96 @@
       "description": "圣辉领域展开中：每 0.5 秒灼伤领域内无遮挡敌方（亡灵与丧尸受 2.5 倍净化伤害）并治疗友方，每 2 秒驱散 1 项可驱散负面状态。",
       "kind": "buff",
       "group": "combat"
+    },
+    {
+      "type": "goddessWarBless",
+      "name": "女神·战辉赐福",
+      "icon": "辉",
+      "color": "#f0ca6c",
+      "description": "古老女神像赐予的战辉祝福：物理攻击+18%、魔法攻击+18%，持续10分钟（600秒）。再次祈求同类祝福刷新时长。",
+      "kind": "buff",
+      "group": "dungeon_event"
+    },
+    {
+      "type": "goddessAegisBless",
+      "name": "女神·圣佑庇护",
+      "icon": "佑",
+      "color": "#8ccbf0",
+      "description": "古老女神像赐予的圣佑庇护：物理防御+20%、魔法防御+20%、生命恢复+3点/秒，持续10分钟（600秒）。再次祈求同类祝福刷新时长。",
+      "kind": "buff",
+      "group": "dungeon_event"
+    },
+    {
+      "type": "goddessHuntBless",
+      "name": "女神·狩月灵佑",
+      "icon": "狩",
+      "color": "#7edea8",
+      "description": "古老女神像赐予的狩月灵佑：移动速度+12%、魔力恢复+35%、体力恢复+35%，持续10分钟（600秒）。再次祈求同类祝福刷新时长。",
+      "kind": "buff",
+      "group": "dungeon_event"
+    },
+    {
+      "type": "minerGratitude",
+      "name": "矿工谢意",
+      "icon": "谢",
+      "color": "#88d4a0",
+      "description": "撕毁工头黑账契约后获得的亡魂护佑：物理防御+15%、魔法防御+15%，持续10分钟（600秒）。",
+      "kind": "buff",
+      "group": "dungeon_event"
+    },
+    {
+      "type": "steadyBreather",
+      "name": "稳息行者",
+      "icon": "息",
+      "color": "#72d8b4",
+      "description": "安全泄放矿洞高压毒气后吐纳清冽矿风：移动速度+10%、体力恢复+25%，持续10分钟（600秒）。",
+      "kind": "buff",
+      "group": "dungeon_event"
+    },
+    {
+      "type": "mineGasPoison",
+      "name": "矿毒侵蚀",
+      "icon": "瘴",
+      "color": "#a1b84c",
+      "description": "强拧毒气泄压阀失手呛入高浓硫磺矿毒：体力恢复-25%、移动速度-8%，持续10分钟（600秒）。",
+      "kind": "debuff",
+      "group": "dungeon_event"
+    },
+    {
+      "type": "hearthWarmth",
+      "name": "炉火暖胃",
+      "icon": "暖",
+      "color": "#f0a44c",
+      "description": "在矿工篝火旁热食休整、驱散地底湿寒：生命恢复+4/秒、体力恢复+20%，持续10分钟（600秒）。",
+      "kind": "buff",
+      "group": "dungeon_event"
+    },
+    {
+      "type": "canaryAlert",
+      "name": "金丝雀预警",
+      "icon": "雀",
+      "color": "#f2d062",
+      "description": "放飞矿井金丝雀循风探路后警觉倍增：暴击率+8%、移动速度+8%，持续10分钟（600秒）。",
+      "kind": "buff",
+      "group": "dungeon_event"
+    },
+    {
+      "type": "mineSpiritFavor",
+      "name": "矿脉庇护",
+      "icon": "脉",
+      "color": "#d8b86a",
+      "description": "敬献随身饮品或美酒获矿道地灵眷顾：物理攻击+12%、魔法攻击+12%、物理防御+12%、魔法防御+12%，持续10分钟（600秒）。",
+      "kind": "buff",
+      "group": "dungeon_event"
+    },
+    {
+      "type": "eternalTorchGrace",
+      "name": "长明照路",
+      "icon": "炬",
+      "color": "#f59d45",
+      "description": "献出随身火把重燃地灵神龛长明火：暴击率+6%、体力恢复+25%、移动速度+8%，持续10分钟（600秒）。",
+      "kind": "buff",
+      "group": "dungeon_event"
     }
   ]
 }

@@ -1,14 +1,18 @@
 #include "ColdSteelDungeonMap.h"
 #include "../Dungeons/DungeonRunSubsystem.h"
 #include "../Dungeons/DungeonRoomSubsystem.h"
+#include "../Dungeons/DungeonRandomEventNode.h"
+#include "../Dungeons/MineCavernDungeonGenerator.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
 #include "Algo/Reverse.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
 
 namespace
 {
@@ -53,24 +57,76 @@ namespace
         return true;
     }
 
-    // The sweep covers the whole rectangle on the way from the player. A thin or
-    // oblique leaf through a corner therefore blocks it even if its centre is visible.
-    bool IsPatchClear(const APawn& Pawn,FVector Feet,const FBox2D& Rect)
+    /**
+     * Fixed War-Fog LOS & Barrier Check (fixes 3 legacy defects while preserving 100% closed-door integrity):
+     *  1) Never runs OverlapBlockingTest(Start, FullTileExtent) — standing near a wall/pillar/prop behind
+     *     the player no longer blinds all 8 surrounding tiles!
+     *  2) Ignores APawn actors (monsters & teammates) so combat entities never blind map exploration, while
+     *     still testing both ECC_Visibility & ECC_Pawn against closed doors, gates & rock walls.
+     *  3) Tests 5 rays from player torso to Rect center + all 4 inset corners (0.5 cm inset): by convexity,
+     *     any straight door/wall plane crossing Rect at any yaw places at least one corner on the far side and
+     *     blocks the ray cleanly; sloped mine corridors follow target Z smoothly so 10-deg ramps never self-occlude.
+     */
+    bool IsPatchClear(const APawn& Pawn, FVector Feet, const FBox2D& Rect, double TargetGroundZ, bool bAllowSlopeFollow, TArrayView<const AActor* const> IgnoredPawns)
     {
-        const double HalfHeight=FMath::Max(12.,double(Pawn.GetSimpleCollisionHalfHeight()));
-        const FVector Start(Feet.X,Feet.Y,Feet.Z+HalfHeight);
-        const FVector End(Rect.GetCenter(),Start.Z);
-        // Slice at torso height so a support ramp does not occlude its own map.
-        const FVector Extent(Rect.GetExtent(),8.);
-        const FCollisionShape Shape=FCollisionShape::MakeBox(Extent);
-        const FCollisionQueryParams Query(SCENE_QUERY_STAT(DungeonMapReveal),false,&Pawn);
-        const UWorld* World=Pawn.GetWorld();
-        for (ECollisionChannel Channel : {ECC_Visibility,ECC_Pawn})
+        const UWorld* World = Pawn.GetWorld();
+        if (!World) return false;
+        const double HalfHeight = FMath::Max(12., double(Pawn.GetSimpleCollisionHalfHeight()));
+        const FVector Start(Feet.X, Feet.Y, Feet.Z + HalfHeight);
+
+        double EndZ = Start.Z;
+        if (bAllowSlopeFollow && FMath::IsFinite(TargetGroundZ))
         {
-            if (World->OverlapBlockingTestByChannel(Start,FQuat::Identity,Channel,Shape,Query) ||
-                World->SweepTestByChannel(Start,End,FQuat::Identity,Channel,Shape,Query)) return false;
+            EndZ = FMath::Clamp(TargetGroundZ + HalfHeight, Start.Z - 135., Start.Z + 135.);
+        }
+
+        FCollisionQueryParams Query(SCENE_QUERY_STAT(DungeonMapReveal), false, &Pawn);
+        for (const AActor* Other : IgnoredPawns)
+        {
+            Query.AddIgnoredActor(Other);
+        }
+
+        const FVector2D Size = Rect.GetSize();
+        const double PadX = FMath::Min(0.5, Size.X * 0.15);
+        const double PadY = FMath::Min(0.5, Size.Y * 0.15);
+        const FVector2D MinP(Rect.Min.X + PadX, Rect.Min.Y + PadY);
+        const FVector2D MaxP(Rect.Max.X - PadX, Rect.Max.Y - PadY);
+        const FVector2D Targets[5] = {
+            Rect.GetCenter(),
+            MinP,
+            MaxP,
+            FVector2D(MinP.X, MaxP.Y),
+            FVector2D(MaxP.X, MinP.Y)
+        };
+
+        for (ECollisionChannel Channel : {ECC_Visibility, ECC_Pawn})
+        {
+            for (const FVector2D& XY : Targets)
+            {
+                const FVector End(XY.X, XY.Y, EndZ);
+                if (FVector::DistSquared(Start, End) <= 1.0) continue;
+                if (World->LineTraceTestByChannel(Start, End, Channel, Query))
+                {
+                    return false;
+                }
+            }
         }
         return true;
+    }
+
+    AMineCavernDungeonGenerator* FindReadyMineCavernGenerator(const UWorld* World)
+    {
+        if (!World) return nullptr;
+        const FString MapName = UGameplayStatics::GetCurrentLevelName(World, true);
+        if (MapName != TEXT("L_QuarryCavern_Subject")) return nullptr;
+        for (TActorIterator<AMineCavernDungeonGenerator> It(const_cast<UWorld*>(World)); It; ++It)
+        {
+            if (IsValid(*It) && It->IsLayoutReady())
+            {
+                return *It;
+            }
+        }
+        return nullptr;
     }
 }
 
@@ -149,6 +205,202 @@ void FColdSteelDungeonMap::PauseSampling()
     PlayerArea.Reset();
 }
 
+int32 FColdSteelDungeonMap::VisitedRoomCount() const
+{
+    int32 Count = 0;
+    for (const auto& Pair : RoomNodes)
+    {
+        if (Pair.Value.Visibility == EDungeonMapNodeVisibility::Visited) ++Count;
+    }
+    return Count;
+}
+
+int32 FColdSteelDungeonMap::ScoutedOrVisitedRoomCount() const
+{
+    int32 Count = 0;
+    for (const auto& Pair : RoomNodes)
+    {
+        if (Pair.Value.Visibility != EDungeonMapNodeVisibility::Hidden) ++Count;
+    }
+    return Count;
+}
+
+EDungeonMapNodeVisibility FColdSteelDungeonMap::GetRoomVisibility(int32 NodeId) const
+{
+    if (const auto* Node = RoomNodes.Find(NodeId)) return Node->Visibility;
+    return EDungeonMapNodeVisibility::Hidden;
+}
+
+int32 FColdSteelDungeonMap::FindRoomNodeAt(FVector Position) const
+{
+    const int32 Part = FindFootprint(Position);
+    if (Part != INDEX_NONE)
+    {
+        const int32 NodeId = Footprints[Part].Node;
+        if (RoomNodes.Contains(NodeId)) return NodeId;
+    }
+    int32 BestId = INDEX_NONE;
+    double BestDistSq = DBL_MAX;
+    for (const auto& Pair : RoomNodes)
+    {
+        const FBox& B = Pair.Value.WorldBounds;
+        if (B.IsValid && B.ExpandBy(160.).IsInsideOrOn(Position))
+        {
+            const double D2 = FVector::DistSquared2D(Position, Pair.Value.InteriorCenter);
+            if (D2 < BestDistSq) { BestDistSq = D2; BestId = Pair.Key; }
+        }
+    }
+    return BestId;
+}
+
+bool FColdSteelDungeonMap::MarkRoomNodeVisited(int32 NodeId)
+{
+    auto* Node = RoomNodes.Find(NodeId);
+    if (!Node) return false;
+    bool bChanged = false;
+    if (Node->Visibility != EDungeonMapNodeVisibility::Visited)
+    {
+        Node->Visibility = EDungeonMapNodeVisibility::Visited;
+        bChanged = true;
+    }
+    // gamedev DungeonFogOfWar::visit — automatically scout directly adjacent connected rooms (depth 1)!
+    for (int32 NeighborId : Node->AdjacentNodeIds)
+    {
+        if (auto* Adj = RoomNodes.Find(NeighborId))
+        {
+            if (Adj->Visibility == EDungeonMapNodeVisibility::Hidden)
+            {
+                Adj->Visibility = EDungeonMapNodeVisibility::Scouted;
+                if (Adj->WorldBounds.IsValid)
+                {
+                    auto& AdjLayer = Layers.FindOrAdd(Adj->Floor);
+                    AdjLayer.Bounds += FVector2D(Adj->WorldBounds.Min);
+                    AdjLayer.Bounds += FVector2D(Adj->WorldBounds.Max);
+                }
+                bChanged = true;
+            }
+        }
+    }
+    if (bChanged)
+    {
+        if (auto* Layer = Layers.Find(Node->Floor))
+        {
+            if (Node->WorldBounds.IsValid)
+            {
+                Layer->Bounds += FVector2D(Node->WorldBounds.Min);
+                Layer->Bounds += FVector2D(Node->WorldBounds.Max);
+            }
+        }
+        ++Revision;
+    }
+    return bChanged;
+}
+
+int32 FColdSteelDungeonMap::RevealNodesByDepth(int32 Depth)
+{
+    if (RoomNodes.IsEmpty()) return 0;
+    const int32 ClampedDepth = FMath::Clamp(Depth, 1, 4);
+
+    // Choose BFS seed: player's current room, or nearest visited room, or entry node 0.
+    int32 OriginNode = CurrentRoomNodeId;
+    if (!RoomNodes.Contains(OriginNode))
+    {
+        double BestDistSq = DBL_MAX;
+        for (const auto& Pair : RoomNodes)
+        {
+            if (Pair.Value.Visibility == EDungeonMapNodeVisibility::Visited)
+            {
+                const double D2 = LastSample.X < 1e30 ? FVector::DistSquared2D(LastSample, Pair.Value.InteriorCenter) : 0.;
+                if (D2 < BestDistSq) { BestDistSq = D2; OriginNode = Pair.Key; }
+            }
+        }
+    }
+    if (!RoomNodes.Contains(OriginNode))
+    {
+        OriginNode = RoomNodes.Contains(0) ? 0 : RoomNodes.CreateConstIterator()->Key;
+    }
+
+    // Exact gamedev _revealNodesByDepth semantics adapted for 3D FPS backtracking:
+    // Seed BFS distance 0 with all currently Visited rooms (or OriginNode if none visited yet)
+    // so backtracking to an earlier event never wastes scout depth on already-explored chambers!
+    TSet<int32> Reached;
+    TArray<int32> Frontier;
+    for (const auto& Pair : RoomNodes)
+    {
+        if (Pair.Value.Visibility == EDungeonMapNodeVisibility::Visited)
+        {
+            Reached.Add(Pair.Key);
+            Frontier.Add(Pair.Key);
+        }
+    }
+    if (Frontier.IsEmpty())
+    {
+        Reached.Add(OriginNode);
+        Frontier.Add(OriginNode);
+    }
+    for (int32 Step = 0; Step < ClampedDepth && !Frontier.IsEmpty(); ++Step)
+    {
+        TArray<int32> NextFrontier;
+        for (int32 Id : Frontier)
+        {
+            if (const auto* N = RoomNodes.Find(Id))
+            {
+                for (int32 Adj : N->AdjacentNodeIds)
+                {
+                    if (RoomNodes.Contains(Adj) && !Reached.Contains(Adj))
+                    {
+                        Reached.Add(Adj);
+                        NextFrontier.Add(Adj);
+                    }
+                }
+            }
+        }
+        Frontier = MoveTemp(NextFrontier);
+    }
+
+    TSet<int32> FinalReveal = Reached;
+    for (int32 Id : Reached)
+    {
+        if (const auto* N = RoomNodes.Find(Id))
+        {
+            for (int32 Adj : N->AdjacentNodeIds)
+            {
+                if (RoomNodes.Contains(Adj)) FinalReveal.Add(Adj);
+            }
+        }
+    }
+
+    int32 NewlyScouted = 0;
+    for (int32 Id : FinalReveal)
+    {
+        if (auto* N = RoomNodes.Find(Id))
+        {
+            if (N->Visibility == EDungeonMapNodeVisibility::Hidden)
+            {
+                N->Visibility = EDungeonMapNodeVisibility::Scouted;
+                N->bScoutedByEvent = true;
+                ++NewlyScouted;
+                auto& Layer = Layers.FindOrAdd(N->Floor);
+                if (N->WorldBounds.IsValid)
+                {
+                    Layer.Bounds += FVector2D(N->WorldBounds.Min);
+                    Layer.Bounds += FVector2D(N->WorldBounds.Max);
+                }
+                if (!DiscoveredFloors.Contains(N->Floor))
+                {
+                    DiscoveredFloors.Add(N->Floor);
+                    DiscoveredFloors.Sort();
+                }
+            }
+        }
+    }
+    if (NewlyScouted > 0)
+    {
+        ++Revision;
+    }
+    return NewlyScouted;
+}
+
 bool FColdSteelDungeonMap::Update(APlayerController* Player)
 {
     if (!Player || !Player->IsLocalController()) return false;
@@ -156,32 +408,58 @@ bool FColdSteelDungeonMap::Update(APlayerController* Player)
     // cannot contribute exploration to this session.
     if (!Owner.IsExplicitlyNull() && Owner.Get()!=Player) return false;
     Owner=Player;
-    auto* Run=UDungeonRunSubsystem::Get(Player->GetWorld());
+
+    UWorld* World = Player->GetWorld();
+    auto* Run=UDungeonRunSubsystem::Get(World);
     ULevel* Level=Run?Run->MapLevel():nullptr;
-    if (!Level)
+    if (Level)
     {
-        if (!RunId.IsEmpty()) ResetExploration();
-        PauseSampling();
-        return false;
+        if (bMineCavernMode || Source.Get()!=Run || RunId!=Run->RunId() || BoundLevel.Get()!=Level) Bind(*Run);
+        APawn* Pawn=Player->GetPawn();
+        const auto* State=Pawn?Pawn->GetPlayerState<AColdSteelPlayerState>():nullptr;
+        if (!Pawn || Pawn->GetController()!=Player || !UDungeonRoomSubsystem::IsDungeonPawn(Pawn) ||
+            (State && State->RoomTransferToken.IsValid()))
+        {
+            PauseSampling();
+            return false;
+        }
+        if (SamplingPawn.Get()!=Pawn) PauseSampling();
+        SamplingPawn=Pawn;
+        Record(*Pawn);
+        return true;
     }
-    if (Source.Get()!=Run || RunId!=Run->RunId() || BoundLevel.Get()!=Level) Bind(*Run);
-    APawn* Pawn=Player->GetPawn();
-    const auto* State=Pawn?Pawn->GetPlayerState<AColdSteelPlayerState>():nullptr;
-    if (!Pawn || Pawn->GetController()!=Player || !UDungeonRoomSubsystem::IsDungeonPawn(Pawn) ||
-        (State && State->RoomTransferToken.IsValid()))
+
+    // White Cliffs Quarry Cavern (L_QuarryCavern_Subject) — seeded modular mine dungeon!
+    if (AMineCavernDungeonGenerator* MineGen = FindReadyMineCavernGenerator(World))
     {
-        PauseSampling();
-        return false;
+        ULevel* MineLevel = MineGen->GetLevel();
+        const FString MineRunId = MineGen->GetMapRunId();
+        if (!bMineCavernMode || MineSource.Get()!=MineGen || RunId!=MineRunId || BoundLevel.Get()!=MineLevel)
+        {
+            BindMineCavern(*MineGen);
+        }
+        APawn* Pawn = Player->GetPawn();
+        const auto* State = Pawn ? Pawn->GetPlayerState<AColdSteelPlayerState>() : nullptr;
+        if (!Pawn || Pawn->GetController()!=Player || (State && State->RoomTransferToken.IsValid()))
+        {
+            PauseSampling();
+            return false;
+        }
+        if (SamplingPawn.Get()!=Pawn) PauseSampling();
+        SamplingPawn=Pawn;
+        Record(*Pawn);
+        return true;
     }
-    if (SamplingPawn.Get()!=Pawn) PauseSampling();
-    SamplingPawn=Pawn;
-    Record(*Pawn);
-    return true;
+
+    if (!RunId.IsEmpty()) ResetExploration();
+    PauseSampling();
+    return false;
 }
 
 void FColdSteelDungeonMap::Bind(UDungeonRunSubsystem& Run)
 {
     ResetExploration();
+    bMineCavernMode = false;
     Source = &Run;
     BoundLevel=Run.MapLevel();
     RunId = Run.RunId();
@@ -216,10 +494,27 @@ void FColdSteelDungeonMap::Bind(UDungeonRunSubsystem& Run)
                 Ramp.SetPath(Node.NavigationAnchors,Node.Doors[A<B?0:1].FloorCenter,Node.Doors[A<B?1:0].FloorCenter);
             }
         }
-        if (!Node.bConnector) for (const FVector& Anchor : Node.NavigationAnchors)
+        if (!Node.bConnector)
         {
-            const int32 Offset=DeckOffset(Anchor.Z,Node.Origin.Z);
-            if (Offset!=0) DeckAnchors.FindOrAdd(Node.Id).Add({Anchor,Node.Floor+Offset});
+            for (const FVector& Anchor : Node.NavigationAnchors)
+            {
+                const int32 Offset=DeckOffset(Anchor.Z,Node.Origin.Z);
+                if (Offset!=0) DeckAnchors.FindOrAdd(Node.Id).Add({Anchor,Node.Floor+Offset});
+            }
+            // Populate room-graph metadata for facility rooms too so RevealNodesByDepth works uniformly!
+            FColdSteelDungeonRoomNode RN;
+            RN.NodeId = Node.Id;
+            RN.Code = FString::Printf(TEXT("N%d"), Node.Id);
+            RN.DisplayName = Run.MapAreaName(Node);
+            RN.Role = TEXT("facility");
+            RN.Floor = Node.Floor;
+            RN.WorldBounds = Node.Volume;
+            RN.InteriorCenter = Node.Volume.GetCenter();
+            RN.FootprintPolygon = {
+                { Node.Volume.Min.X, Node.Volume.Min.Y }, { Node.Volume.Max.X, Node.Volume.Min.Y },
+                { Node.Volume.Max.X, Node.Volume.Max.Y }, { Node.Volume.Min.X, Node.Volume.Max.Y }
+            };
+            RoomNodes.Add(Node.Id, MoveTemp(RN));
         }
         // Walk masks carry authored floor and balcony heights. Occupancy boxes cover the remaining
         // playable doorways, stairs and modules that have no walk mask; only record footsteps there.
@@ -234,6 +529,75 @@ void FColdSteelDungeonMap::Bind(UDungeonRunSubsystem& Run)
         };
         if (Node.Cells.IsEmpty()) AddOccupancy(Node.Volume);
         else for (const FBox& Box : Node.Cells) AddOccupancy(Box);
+    }
+}
+
+void FColdSteelDungeonMap::BindMineCavern(AMineCavernDungeonGenerator& MineGen)
+{
+    ResetExploration();
+    bMineCavernMode = true;
+    MineSource = &MineGen;
+    BoundLevel = MineGen.GetLevel();
+    RunId = MineGen.GetMapRunId();
+
+    auto AddFootprint = [this](const FBox& Box, int32 Node, int32 Floor, double Z, bool bPassage, bool bFallback, FName ModuleTag)
+    {
+        if (!Box.IsValid || Box.Min.X >= Box.Max.X || Box.Min.Y >= Box.Max.Y) return;
+        const int32 Index = Footprints.Add({Box, Node, Floor, Z, bPassage, bFallback, ModuleTag});
+        const FIntPoint Min = Grid(FVector2D(Box.Min), BinSize), Max = Grid(FVector2D(Box.Max), BinSize);
+        for (int32 X = Min.X; X <= Max.X; ++X)
+            for (int32 Y = Min.Y; Y <= Max.Y; ++Y)
+                SpatialBins.FindOrAdd({X,Y}).Add(Index);
+    };
+
+    // All Quarry Cavern rooms share logical Floor 0 (sloped continuous subterranean cavern without vertical stacked decks).
+    for (const FMineCavernMapRoom& MR : MineGen.GetMapRooms())
+    {
+        FColdSteelDungeonRoomNode RN;
+        RN.NodeId = MR.NodeId;
+        RN.Code = MR.Code;
+        RN.DisplayName = MR.DisplayName;
+        RN.Role = MR.Role;
+        RN.Floor = 0;
+        RN.WorldBounds = MR.WorldBounds;
+        RN.InteriorCenter = MR.InteriorCenter;
+        RN.FootprintPolygon = MR.FootprintPolygon;
+        RN.AdjacentNodeIds = MR.AdjacentNodeIds;
+        RN.Visibility = EDungeonMapNodeVisibility::Hidden;
+        RoomNodes.Add(MR.NodeId, MoveTemp(RN));
+
+        const FBox FootBox = MR.WorldBounds.ExpandBy(FVector(40., 40., 160.));
+        const FName Tag(*FString::Printf(TEXT("MineCavern.Room.%s"), *MR.Code));
+        AddFootprint(FootBox, MR.NodeId, 0, MR.GroundZ, /*bPassage=*/false, /*bFallback=*/false, Tag);
+    }
+
+    for (const FMineCavernMapTunnel& MT : MineGen.GetMapTunnels())
+    {
+        FColdSteelDungeonTunnelPath TP;
+        TP.TunnelId = MT.TunnelId;
+        TP.FromNodeId = MT.FromNodeId;
+        TP.ToNodeId = MT.ToNodeId;
+        TP.Floor = 0;
+        TP.HalfWidthCm = MT.HalfWidthCm;
+        TP.CenterlinePts = MT.CenterlinePoints;
+        TP.CenterlineXY.Reserve(MT.CenterlinePoints.Num());
+        for (const FVector& P : MT.CenterlinePoints)
+        {
+            TP.CenterlineXY.Add(FVector2D(P.X, P.Y));
+        }
+        TunnelPaths.Add(MoveTemp(TP));
+
+        const int32 TunnelNodeId = -(100 + MT.TunnelId);
+        const FName Tag(*FString::Printf(TEXT("MineCavern.Tunnel.%02d"), MT.TunnelId));
+        for (int32 si = 0; si < MT.SegmentBoxes.Num(); ++si)
+        {
+            const double SegZ = MT.CenterlinePoints.IsValidIndex(si)
+                ? (MT.CenterlinePoints.IsValidIndex(si + 1)
+                    ? 0.5 * (MT.CenterlinePoints[si].Z + MT.CenterlinePoints[si + 1].Z)
+                    : MT.CenterlinePoints[si].Z)
+                : 0.0;
+            AddFootprint(MT.SegmentBoxes[si], TunnelNodeId, 0, SegZ, /*bPassage=*/true, /*bFallback=*/false, Tag);
+        }
     }
 }
 
@@ -253,7 +617,7 @@ int32 FColdSteelDungeonMap::FindFootprint(FVector At,const UPrimitiveComponent* 
         const double Height = FMath::Abs(At.Z-Part.GroundZ);
         // The manifest extends walk masks up to the room ceiling. A lower mask cannot
         // identify the player on an overpass. Prefer a matching authored surface.
-        double Score = Height + (Part.bFallback ? 70. : 0.);
+        double Score = Height + (Part.bFallback ? 70. : 0.) + (bMineCavernMode && Part.bPassage ? 25. : 0.);
         if (const auto* Ramp=Ramps.Find(Part.Node); Ramp && !Ramp->Path.IsEmpty())
         {
             double Along=0.;
@@ -270,6 +634,7 @@ int32 FColdSteelDungeonMap::FindFootprint(FVector At,const UPrimitiveComponent* 
 
 int32 FColdSteelDungeonMap::FloorFor(int32 Index, FVector At,const UPrimitiveComponent* Support) const
 {
+    if (bMineCavernMode) return 0;
     const FFootprint& Part = Footprints[Index];
     if (const FRamp* Ramp = Ramps.Find(Part.Node))
     {
@@ -307,6 +672,7 @@ int32 FColdSteelDungeonMap::FloorFor(int32 Index, FVector At,const UPrimitiveCom
 
 int32 FColdSteelDungeonMap::LandmarkFloor(FVector At) const
 {
+    if (bMineCavernMode) return 0;
     const int32 Index = FindFootprint(At);
     if (Index != INDEX_NONE) return FloorFor(Index, At);
     return Source.IsValid() ? FDungeonRunNode::FloorAtElevation(At.Z,Source->EntryPosition().Z) : 0;
@@ -314,6 +680,10 @@ int32 FColdSteelDungeonMap::LandmarkFloor(FVector At) const
 
 bool FColdSteelDungeonMap::IsKnown(FVector2D Point, int32 Floor) const
 {
+    if (bMineCavernMode && Floor == 0 && MineGrid.IsCellRevealed(Point))
+    {
+        return true;
+    }
     const auto* Layer = Layers.Find(Floor);
     const auto* Indices = Layer ? Layer->Tiles.Find(Grid(Point,TileSize)) : nullptr;
     if (Indices)
@@ -322,8 +692,19 @@ bool FColdSteelDungeonMap::IsKnown(FVector2D Point, int32 Floor) const
     return false;
 }
 
-bool FColdSteelDungeonMap::IsLandmarkKnown(FVector At, int32 Floor) const
+bool FColdSteelDungeonMap::IsLandmarkKnown(FVector At, int32 Floor, bool bAllowScoutedRoom) const
 {
+    if (bMineCavernMode)
+    {
+        if (Floor != 0) return false;
+        const int32 NodeId = FindRoomNodeAt(At);
+        if (const auto* RN = RoomNodes.Find(NodeId))
+        {
+            if (RN->Visibility == EDungeonMapNodeVisibility::Visited) return true;
+            if (bAllowScoutedRoom && RN->Visibility == EDungeonMapNodeVisibility::Scouted) return true;
+        }
+        return IsKnown(FVector2D(At), 0);
+    }
     if (!Source.IsValid()) return false;
     const auto* Layer = Layers.Find(Floor);
     const FVector2D XY(At);
@@ -345,12 +726,68 @@ bool FColdSteelDungeonMap::MarkerGround(APawn& Viewer,FVector2D Point,int32 Floo
 {
     const auto* Layer=Layers.Find(Floor);
     const auto* Indices=Layer?Layer->Tiles.Find(Grid(Point,TileSize)):nullptr;
-    if (!Indices || !BoundLevel.IsValid()) return false;
+    if (!BoundLevel.IsValid()) return false;
+
+    double SearchZ = 0.0;
+    int32 ExpectedNode = INDEX_NONE;
+    bool bHaveRef = false;
+    if (Indices)
+    {
+        for (int32 I : *Indices)
+        {
+            const auto& Patch = Layer->Patches[I];
+            if (Patch.Bounds.IsInsideOrOn(Point))
+            {
+                SearchZ = Patch.GroundZ;
+                ExpectedNode = Footprints[Patch.Footprint].Node;
+                bHaveRef = true;
+                break;
+            }
+        }
+    }
+    // In Mine Cavern, also permit placing markers anywhere inside a Visited or Scouted room!
+    if (!bHaveRef && bMineCavernMode && Floor == 0)
+    {
+        for (const auto& Pair : RoomNodes)
+        {
+            if (Pair.Value.Visibility == EDungeonMapNodeVisibility::Hidden) continue;
+            const FBox& B = Pair.Value.WorldBounds;
+            if (B.IsValid && Point.X >= B.Min.X && Point.X <= B.Max.X && Point.Y >= B.Min.Y && Point.Y <= B.Max.Y)
+            {
+                SearchZ = Pair.Value.InteriorCenter.Z;
+                ExpectedNode = Pair.Key;
+                bHaveRef = true;
+                break;
+            }
+        }
+    }
+    if (!bHaveRef) return false;
+
     FCollisionObjectQueryParams Objects;
     Objects.AddObjectTypesToQuery(ECC_WorldStatic);
     Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
     const FCollisionQueryParams Query(SCENE_QUERY_STAT(DungeonMarkerGround),false,&Viewer);
     double Best=DBL_MAX;
+
+    if (bMineCavernMode)
+    {
+        TArray<FHitResult> Hits;
+        Viewer.GetWorld()->LineTraceMultiByObjectType(Hits, FVector(Point, SearchZ + 320.), FVector(Point, SearchZ - 320.), Objects, Query);
+        for (const auto& Hit : Hits)
+        {
+            if (!Hit.GetActor() || Hit.ImpactNormal.Z < 0.55) continue;
+            const double Distance = FMath::Abs(Hit.ImpactPoint.Z - SearchZ);
+            if (Distance < Best) { Best = Distance; Position = Hit.ImpactPoint; }
+        }
+        if (Best == DBL_MAX)
+        {
+            Position = FVector(Point, SearchZ);
+            return true;
+        }
+        return true;
+    }
+
+    if (!Indices) return false;
     for (int32 I:*Indices)
     {
         const auto& Patch=Layer->Patches[I];
@@ -376,21 +813,32 @@ bool FColdSteelDungeonMap::Reveal(FIntPoint Tile, int32 Index, int32 Floor, cons
 {
     auto& Layer = Layers.FindOrAdd(Floor);
     auto& Indices = Layer.Tiles.FindOrAdd(Tile);
-    // A door may have opened since a tile was partially recorded. Reuse a smaller
-    // patch and retire its siblings from the live tile index when promoting it.
+    // Avoid duplicate or fully-contained overdraw patches; cleanly promote smaller sub-patches when a door opens.
     int32 Reuse=INDEX_NONE;
     for (int32 I=Indices.Num()-1; I>=0; --I)
     {
         auto& Patch=Layer.Patches[Indices[I]];
-        if (Patch.Footprint==Index && Rect.IsInsideOrOn(Patch.Bounds.Min) && Rect.IsInsideOrOn(Patch.Bounds.Max))
+        if (Patch.Footprint!=Index) continue;
+        if (Patch.Bounds.IsInsideOrOn(Rect.Min) && Patch.Bounds.IsInsideOrOn(Rect.Max))
+        {
+            return false; // Already completely covered!
+        }
+        if (Rect.IsInsideOrOn(Patch.Bounds.Min) && Rect.IsInsideOrOn(Patch.Bounds.Max))
         {
             if (Reuse==INDEX_NONE) Reuse=Indices[I];
             else Indices.RemoveAtSwap(I);
         }
     }
     if (GroundZ==UE_DOUBLE_BIG_NUMBER) GroundZ=Footprints[Index].GroundZ;
-    if (Reuse==INDEX_NONE) Indices.Add(Layer.Patches.Add({Rect, Index, Footprints[Index].bPassage, GroundZ}));
-    else Layer.Patches[Reuse].Bounds=Rect;
+    if (Reuse==INDEX_NONE)
+    {
+        Indices.Add(Layer.Patches.Add({Rect, Index, Footprints[Index].bPassage, GroundZ}));
+    }
+    else
+    {
+        Layer.Patches[Reuse].Bounds = Rect;
+        Layer.Patches[Reuse].GroundZ = GroundZ;
+    }
     Layer.Bounds += Rect;
     return true;
 }
@@ -402,11 +850,27 @@ void FColdSteelDungeonMap::Record(APawn& Pawn)
     if (const auto* Character = Cast<ACharacter>(&Pawn))
     {
         const auto* Movement=Character->GetCharacterMovement();
-        if (!Movement || !Movement->IsMovingOnGround()) return;
-        if (Movement->CurrentFloor.IsWalkableFloor())
+        if (!Movement) return;
+        if (Movement->IsMovingOnGround())
         {
-            Support=Movement->CurrentFloor.HitResult.GetComponent();
-            At.Z-=Movement->CurrentFloor.GetDistanceToFloor();
+            if (Movement->CurrentFloor.IsWalkableFloor())
+            {
+                Support=Movement->CurrentFloor.HitResult.GetComponent();
+                At.Z-=Movement->CurrentFloor.GetDistanceToFloor();
+            }
+        }
+        else if (bMineCavernMode)
+        {
+            // Bug fix: brief airborne steps/jumps over mine gravel or rails should NOT drop fog sampling!
+            const int32 Probe = FindFootprint(At);
+            if (Probe == INDEX_NONE || FMath::Abs(At.Z - Footprints[Probe].GroundZ) > 180.)
+            {
+                return;
+            }
+        }
+        else
+        {
+            return;
         }
     }
     RecordGround(Pawn,At,Support);
@@ -426,10 +890,34 @@ void FColdSteelDungeonMap::RecordGround(APawn& Pawn,FVector At,const UPrimitiveC
     const bool bEntered = LastFootprint!=Index || PlayerFloor!=Floor;
     LastFootprint=Index;
     PlayerFloor=Floor;
+
+    if (RoomNodes.Contains(Part.Node))
+    {
+        CurrentRoomNodeId = Part.Node;
+        MarkRoomNodeVisited(Part.Node);
+    }
+
     const FIntPoint Here = Grid(FVector2D(At),TileSize);
     const FRamp* Ramp = Ramps.Find(Part.Node);
-    const int32 Radius = Part.bFallback || Ramp || FMath::Abs(At.Z-Part.GroundZ)>=200. ? 0 : 1;
+    const bool bTightMultiDeck = !bMineCavernMode && (Part.bFallback || Ramp || FMath::Abs(At.Z-Part.GroundZ)>=180.);
+    // Generous wall-clipped LOS reveal radius (fixes legacy 2m Roomba-crawl):
+    // - Mine Cavern rooms: 5 tiles (10m radius / 20m diameter) | Mine curved tunnels: 2 tiles (4m)
+    // - Facility rooms: 2 tiles (4m, preserves 14m network-lifecycle isolation) | Ramps/Decks: 0 (tight exact step)
+    const int32 Radius = bTightMultiDeck ? 0 : (bMineCavernMode ? (Part.bPassage ? 2 : 5) : 2);
+    const bool bAllowSlope = bMineCavernMode || (Ramp != nullptr);
+
     bool bAdded = false;
+    TArray<const AActor*, TInlineAllocator<16>> IgnoredPawns;
+    if (UWorld* World = Pawn.GetWorld())
+    {
+        for (TActorIterator<APawn> It(World); It; ++It)
+        {
+            if (const APawn* Other = *It; IsValid(Other) && Other != &Pawn)
+            {
+                IgnoredPawns.Add(Other);
+            }
+        }
+    }
     TArray<FBox2D,TInlineAllocator<8>> Pending;
     for (int32 X=Here.X-Radius; X<=Here.X+Radius; ++X)
         for (int32 Y=Here.Y-Radius; Y<=Here.Y+Radius; ++Y)
@@ -453,8 +941,8 @@ void FColdSteelDungeonMap::RecordGround(APawn& Pawn,FVector At,const UPrimitiveC
                                 Old.Bounds.IsInsideOrOn(Rect.Max)) { bKnown=true; break; }
                         }
                 if (bKnown) continue;
-                if (IsPatchClear(Pawn,At,Rect) && (!Support || Floor==Part.Floor || Ramp ||
-                    IsAboveSameDeck(Pawn,*Support,At,Rect)))
+                if (IsPatchClear(Pawn, At, Rect, bAllowSlope ? Part.GroundZ : At.Z, bAllowSlope, IgnoredPawns)
+                    && (!Support || Floor==Part.Floor || Ramp || IsAboveSameDeck(Pawn,*Support,At,Rect)))
                 {
                     bAdded|=Reveal(Tile,Index,Floor,Rect,At.Z);
                     continue;
@@ -473,6 +961,19 @@ void FColdSteelDungeonMap::RecordGround(APawn& Pawn,FVector At,const UPrimitiveC
                     }
             }
         }
+    if (bMineCavernMode)
+    {
+        if (MineVisitCrumbs.IsEmpty() || FVector::DistSquared(MineVisitCrumbs.Last(), At) >= FMath::Square(100.0))
+        {
+            MineVisitCrumbs.Add(At);
+            bAdded = true;
+        }
+        if (!IsKnown(FVector2D(At), Floor))
+        {
+            const FBox2D FeetRect(FVector2D(At.X - 65., At.Y - 65.), FVector2D(At.X + 65., At.Y + 65.));
+            bAdded |= Reveal(Here, Index, Floor, FeetRect, At.Z);
+        }
+    }
     if (bAdded)
     {
         ++Revision;
@@ -480,6 +981,7 @@ void FColdSteelDungeonMap::RecordGround(APawn& Pawn,FVector At,const UPrimitiveC
     }
     if (!IsKnown(FVector2D(At),Floor)) { LastFootprint=INDEX_NONE; PlayerArea.Reset(); return; }
     if (!bEntered) return;
+
     auto& Labels=Layers.FindChecked(Floor).Labels;
     if (Ramp)
     {
@@ -487,17 +989,1097 @@ void FColdSteelDungeonMap::RecordGround(APawn& Pawn,FVector At,const UPrimitiveC
         PlayerArea=TEXT("跨层通道");
         if (!Labels.ContainsByPredicate([&](const auto& Label){ return Label.RampNode==Part.Node; }))
         {
-            Labels.Add({FVector2D(At), bLower?TEXT("上行"):TEXT("下行"), Part.Node, bLower?Ramp->Upper:Ramp->Lower});
+            Labels.Add({FVector2D(At), bLower?TEXT("上行"):TEXT("下行"), Part.Node, bLower?Ramp->Upper:Ramp->Lower, INDEX_NONE});
             ++Revision;
         }
         return;
     }
+
+    if (bMineCavernMode)
+    {
+        if (const auto* RN = RoomNodes.Find(Part.Node))
+        {
+            PlayerArea = RN->DisplayName;
+            // Anchor room label cleanly at geometric InteriorCenter (not doorway edge!) and deduplicate by RoomNode.
+            // Skip duplicate room label for Entry Camp since the Start landmark already renders "探险营地" with the camp emblem.
+            const bool bSkipDuplicateCamp = (RN->Role == TEXT("camp"));
+            if (!bSkipDuplicateCamp && !RN->DisplayName.IsEmpty() && !Labels.ContainsByPredicate([&](const auto& L){ return L.RoomNode == RN->NodeId; }))
+            {
+                Labels.Add({FVector2D(RN->InteriorCenter), RN->DisplayName, INDEX_NONE, TOptional<int32>(), RN->NodeId});
+                ++Revision;
+            }
+        }
+        else
+        {
+            PlayerArea = TEXT("弯曲矿道");
+        }
+        return;
+    }
+
     const FDungeonRunNode* Node=Source.IsValid()?Source->NodeById(Part.Node):nullptr;
     const FString Name=Node ? Source->MapAreaName(*Node) : FString(TEXT("起始区"));
     PlayerArea=Name.IsEmpty() ? (Part.bPassage?TEXT("连接通道"):TEXT("过渡区域")) : Name;
-    if (!Name.IsEmpty() && !Labels.ContainsByPredicate([&](const auto& Label){return Label.Text==Name;}))
+    const FVector2D LabelPos = (Node && Node->Volume.IsValid) ? FVector2D(Node->Volume.GetCenter()) : FVector2D(At);
+    if (!Name.IsEmpty() && !Labels.ContainsByPredicate([&](const auto& Label){
+        return (Part.Node != INDEX_NONE && Label.RoomNode == Part.Node) || Label.Text == Name; }))
     {
-        Labels.Add({FVector2D(At),Name});
+        Labels.Add({LabelPos, Name, INDEX_NONE, TOptional<int32>(), Part.Node});
         ++Revision;
     }
+}
+
+
+namespace MineSilhouetteInternal
+{
+    constexpr int16 OwnerUnset = INT16_MIN;
+
+    static double DistSqPointToPolylineXY(FVector2D P, const TArray<FVector2D>& Poly, double& OutNearestZ, const TArray<FVector>& Poly3D)
+    {
+        double BestD2 = DBL_MAX;
+        OutNearestZ = Poly3D.IsEmpty() ? 0.0 : Poly3D[0].Z;
+        for (int32 i = 0; i + 1 < Poly.Num(); ++i)
+        {
+            const FVector2D A = Poly[i];
+            const FVector2D B = Poly[i + 1];
+            const FVector2D AB = B - A;
+            const double Len2 = AB.SizeSquared();
+            const double T = (Len2 > 1e-4) ? FMath::Clamp(FVector2D::DotProduct(P - A, AB) / Len2, 0.0, 1.0) : 0.0;
+            const FVector2D Closest = A + AB * T;
+            const double D2 = FVector2D::DistSquared(P, Closest);
+            if (D2 < BestD2)
+            {
+                BestD2 = D2;
+                if (Poly3D.IsValidIndex(i) && Poly3D.IsValidIndex(i + 1))
+                {
+                    OutNearestZ = FMath::Lerp(Poly3D[i].Z, Poly3D[i + 1].Z, T);
+                }
+            }
+        }
+        return BestD2;
+    }
+
+    static const FCollisionObjectQueryParams& WalkableObjectTypes()
+    {
+        static const FCollisionObjectQueryParams Params = []()
+        {
+            FCollisionObjectQueryParams P;
+            P.AddObjectTypesToQuery(ECC_WorldStatic);
+            P.AddObjectTypesToQuery(ECC_WorldDynamic);
+            return P;
+        }();
+        return Params;
+    }
+
+    static bool ProbeWalkableCell(
+        const UWorld* World,
+        const FCollisionQueryParams& Query,
+        double Wx, double Wy, double RefZ,
+        double UpSpan, double DownSpan, double MaxDeltaZ,
+        double& OutHitZ)
+    {
+        TArray<FHitResult> Hits;
+        if (!World->LineTraceMultiByObjectType(Hits, FVector(Wx, Wy, RefZ + UpSpan), FVector(Wx, Wy, RefZ - DownSpan), WalkableObjectTypes(), Query))
+        {
+            return false;
+        }
+        double BestDelta = DBL_MAX;
+        double BestZ = 0.0;
+        for (const FHitResult& H : Hits)
+        {
+            if (H.bStartPenetrating || H.ImpactNormal.Z < 0.60f) continue;
+            const double Dz = FMath::Abs(H.ImpactPoint.Z - RefZ);
+            if (Dz <= MaxDeltaZ && Dz < BestDelta)
+            {
+                BestDelta = Dz;
+                BestZ = H.ImpactPoint.Z;
+            }
+        }
+        if (BestDelta == DBL_MAX) return false;
+
+        // Player torso clearance capsule ([+48..+156 cm]): steps over floor pebbles/rails while carving every rock wall, pillar & tent!
+        const FVector TorsoCenter(Wx, Wy, BestZ + 102.0);
+        if (World->OverlapBlockingTestByChannel(TorsoCenter, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(22.f, 54.f), Query))
+        {
+            return false;
+        }
+        OutHitZ = BestZ;
+        return true;
+    }
+
+    static bool CanStepBetween(
+        const UWorld* World,
+        const FCollisionQueryParams& Query,
+        double Ax, double Ay, double Az,
+        double Bx, double By, double Bz)
+    {
+        return !World->LineTraceTestByObjectType(FVector(Ax, Ay, Az + 84.0), FVector(Bx, By, Bz + 84.0), WalkableObjectTypes(), Query);
+    }
+
+    static void SmoothField3x3(TArray<float>& Field, int32 W, int32 H, int32 Passes)
+    {
+        TArray<float> Temp;
+        Temp.SetNumUninitialized(W * H);
+        for (int32 Pass = 0; Pass < Passes; ++Pass)
+        {
+            for (int32 r = 0; r < H; ++r)
+            {
+                const int32 rb = r * W;
+                for (int32 c = 0; c < W; ++c)
+                {
+                    const float L = Field[rb + FMath::Max(0, c - 1)];
+                    const float M = Field[rb + c];
+                    const float R = Field[rb + FMath::Min(W - 1, c + 1)];
+                    Temp[rb + c] = 0.25f * L + 0.50f * M + 0.25f * R;
+                }
+            }
+            for (int32 r = 0; r < H; ++r)
+            {
+                const int32 rb = r * W;
+                const int32 prb = FMath::Max(0, r - 1) * W;
+                const int32 nrb = FMath::Min(H - 1, r + 1) * W;
+                for (int32 c = 0; c < W; ++c)
+                {
+                    Field[rb + c] = 0.25f * Temp[prb + c] + 0.50f * Temp[rb + c] + 0.25f * Temp[nrb + c];
+                }
+            }
+        }
+    }
+
+    static float SampleBilinear(const TArray<float>& Grid, int32 W, int32 H, float Fx, float Fy)
+    {
+        const float Cx = FMath::Clamp(Fx, 0.f, float(W - 1));
+        const float Cy = FMath::Clamp(Fy, 0.f, float(H - 1));
+        const int32 X0 = FMath::FloorToInt(Cx);
+        const int32 Y0 = FMath::FloorToInt(Cy);
+        const int32 X1 = FMath::Min(X0 + 1, W - 1);
+        const int32 Y1 = FMath::Min(Y0 + 1, H - 1);
+        const float Tx = Cx - float(X0);
+        const float Ty = Cy - float(Y0);
+        const float V00 = Grid[Y0 * W + X0];
+        const float V10 = Grid[Y0 * W + X1];
+        const float V01 = Grid[Y1 * W + X0];
+        const float V11 = Grid[Y1 * W + X1];
+        return FMath::Lerp(FMath::Lerp(V00, V10, Tx), FMath::Lerp(V01, V11, Tx), Ty);
+    }
+
+    static void BlurWalkableField(TArray<float>& Field, const TArray<uint8>& Mask, int32 W, int32 H, int32 Passes)
+    {
+        static constexpr float Kernel[5] = { 0.0625f, 0.25f, 0.375f, 0.25f, 0.0625f };
+        TArray<float> Temp;
+        Temp.SetNumUninitialized(W * H);
+        for (int32 Pass = 0; Pass < Passes; ++Pass)
+        {
+            // Horizontal pass (strictly restricted to walkable cells so fog/scout NEVER bleeds through rock walls!)
+            for (int32 r = 0; r < H; ++r)
+            {
+                const int32 RowBase = r * W;
+                for (int32 c = 0; c < W; ++c)
+                {
+                    const int32 Idx = RowBase + c;
+                    if (!Mask[Idx]) { Temp[Idx] = 0.f; continue; }
+                    float Sum = 0.f, WSum = 0.f;
+                    for (int32 k = -2; k <= 2; ++k)
+                    {
+                        const int32 nc = c + k;
+                        if (nc >= 0 && nc < W && Mask[RowBase + nc])
+                        {
+                            const float w = Kernel[k + 2];
+                            Sum += Field[RowBase + nc] * w;
+                            WSum += w;
+                        }
+                    }
+                    Temp[Idx] = (WSum > 1e-4f) ? (Sum / WSum) : Field[Idx];
+                }
+            }
+            // Vertical pass
+            for (int32 r = 0; r < H; ++r)
+            {
+                const int32 RowBase = r * W;
+                for (int32 c = 0; c < W; ++c)
+                {
+                    const int32 Idx = RowBase + c;
+                    if (!Mask[Idx]) { Field[Idx] = 0.f; continue; }
+                    float Sum = 0.f, WSum = 0.f;
+                    for (int32 k = -2; k <= 2; ++k)
+                    {
+                        const int32 nr = r + k;
+                        if (nr >= 0 && nr < H && Mask[nr * W + c])
+                        {
+                            const float w = Kernel[k + 2];
+                            Sum += Temp[nr * W + c] * w;
+                            WSum += w;
+                        }
+                    }
+                    Field[Idx] = (WSum > 1e-4f) ? (Sum / WSum) : Temp[Idx];
+                }
+            }
+        }
+    }
+}
+
+bool FColdSteelDungeonMap::FMineWalkableGrid::IsCellRevealed(FVector2D XY) const
+{
+    if (!bInitialized || W <= 0 || H <= 0 || !Bounds.IsInsideOrOn(XY)) return false;
+    const int32 Col = FMath::FloorToInt((XY.Y - Bounds.Min.Y) / CellSize);
+    const int32 Row = FMath::FloorToInt((Bounds.Max.X - XY.X) / CellSize);
+    if (Col < 0 || Col >= W || Row < 0 || Row >= H) return false;
+    const int32 Idx = Row * W + Col;
+    return Walkable[Idx] != 0 && Revealed[Idx] != 0;
+}
+
+void FColdSteelDungeonMap::InitMineWalkableGrid()
+{
+    if (MineGrid.bInitialized || RoomNodes.IsEmpty()) return;
+
+    FBox2D Full(ForceInit);
+    for (const auto& Pair : RoomNodes)
+    {
+        if (Pair.Value.WorldBounds.IsValid)
+        {
+            Full += FVector2D(Pair.Value.WorldBounds.Min);
+            Full += FVector2D(Pair.Value.WorldBounds.Max);
+        }
+    }
+    for (const FColdSteelDungeonTunnelPath& TP : TunnelPaths)
+    {
+        for (const FVector2D& Pt : TP.CenterlineXY)
+        {
+            Full += Pt - FVector2D(TP.HalfWidthCm + 350.0);
+            Full += Pt + FVector2D(TP.HalfWidthCm + 350.0);
+        }
+    }
+    if (!Full.bIsValid) return;
+
+    Full = Full.ExpandBy(800.0);
+    const FVector2D Span = Full.GetSize();
+    // Crisp fixed 35 cm resolution across the entire subterranean cavern (tight cropped at texture shading time!)
+    const double Cell = FMath::Max(35.0, FMath::Max(Span.X, Span.Y) / 960.0);
+    const int32 W = FMath::Clamp(FMath::CeilToInt(Span.Y / Cell), 32, 980);
+    const int32 H = FMath::Clamp(FMath::CeilToInt(Span.X / Cell), 32, 980);
+
+    // Snap Bounds exactly to (W * Cell, H * Cell) so texel projection matches Project() to sub-pixel accuracy!
+    const FVector2D MinSnap(Full.Max.X - double(H) * Cell, Full.Min.Y);
+    const FVector2D MaxSnap(Full.Max.X, Full.Min.Y + double(W) * Cell);
+
+    MineGrid.Bounds = FBox2D(MinSnap, MaxSnap);
+    MineGrid.CellSize = Cell;
+    MineGrid.W = W;
+    MineGrid.H = H;
+    const int32 Total = W * H;
+    MineGrid.Walkable.Init(0, Total);
+    MineGrid.Revealed.Init(0, Total);
+    MineGrid.FloorZ.Init(0.f, Total);
+    MineGrid.OwnerNode.Init(MineSilhouetteInternal::OwnerUnset, Total);
+    MineGrid.BakedRooms.Reset();
+    MineGrid.BakedTunnels.Reset();
+    MineGrid.RoomStats.Reset();
+    MineGrid.ProcessedCrumbs = 0;
+    MineGrid.WalkableCount = 0;
+    MineGrid.RevealedCount = 0;
+    MineGrid.bInitialized = true;
+}
+
+bool FColdSteelDungeonMap::BakeMineRoomWalkable(UWorld* World, const FColdSteelDungeonRoomNode& Room, const FCollisionQueryParams& Query)
+{
+    if (!MineGrid.bInitialized || !World || !Room.WorldBounds.IsValid) return false;
+
+    const int32 W = MineGrid.W;
+    const int32 H = MineGrid.H;
+    const double Cell = MineGrid.CellSize;
+    auto WorldToCell = [&](FVector2D XY, int32& OutC, int32& OutR) -> bool
+    {
+        OutC = FMath::FloorToInt((XY.Y - MineGrid.Bounds.Min.Y) / Cell);
+        OutR = FMath::FloorToInt((MineGrid.Bounds.Max.X - XY.X) / Cell);
+        return OutC >= 0 && OutC < W && OutR >= 0 && OutR < H;
+    };
+    auto CellToWorld = [&](int32 C, int32 R) -> FVector2D
+    {
+        return FVector2D(MineGrid.Bounds.Max.X - (double(R) + 0.5) * Cell, MineGrid.Bounds.Min.Y + (double(C) + 0.5) * Cell);
+    };
+
+    const FBox AllowedBox = Room.WorldBounds.ExpandBy(FVector(260.0, 260.0, 320.0));
+    const FBox2D Allowed2D(FVector2D(AllowedBox.Min), FVector2D(AllowedBox.Max));
+
+    // Build strictly INTERIOR candidate seeds (InteriorCenter + tight radial rings + connected tunnel portals + player crumbs).
+    // Never scatter blind grid points across outer WorldBounds, which can land on exterior rock ledges outside cavern walls!
+    TArray<FVector, TInlineAllocator<48>> Seeds;
+    Seeds.Add(Room.InteriorCenter);
+    for (double Rad : { 120.0, 240.0 })
+    {
+        for (int32 k = 0; k < 8; ++k)
+        {
+            const double Ang = double(k) * (PI * 0.25);
+            Seeds.Add(Room.InteriorCenter + FVector(FMath::Cos(Ang) * Rad, FMath::Sin(Ang) * Rad, 0.0));
+        }
+    }
+    for (const FColdSteelDungeonTunnelPath& TP : TunnelPaths)
+    {
+        if (TP.FromNodeId == Room.NodeId && !TP.CenterlinePts.IsEmpty()) Seeds.Add(TP.CenterlinePts[0]);
+        if (TP.ToNodeId == Room.NodeId && !TP.CenterlinePts.IsEmpty()) Seeds.Add(TP.CenterlinePts.Last());
+    }
+    for (const FVector& Crumb : MineVisitCrumbs)
+    {
+        if (Allowed2D.IsInsideOrOn(FVector2D(Crumb))) Seeds.Add(Crumb);
+    }
+
+    TArray<int32> Queue;
+    Queue.Reserve(1024);
+    TSet<int32> VisitedLocal;
+    VisitedLocal.Reserve(2048);
+
+    auto IsBlockedByOtherRoomSeam = [&](FVector2D XY) -> bool
+    {
+        // Keep overlapping Camp(R8)/Split(R9) or adjacent rooms cleanly partitioned at the midpoint seam
+        // so an unscouted/different room is not swallowed by this room's owner ID.
+        const double MyDist2 = FVector2D::DistSquared(XY, FVector2D(Room.InteriorCenter));
+        for (int32 AdjId : Room.AdjacentNodeIds)
+        {
+            if (const auto* Adj = RoomNodes.Find(AdjId))
+            {
+                if (Adj->WorldBounds.IsValid)
+                {
+                    const FBox2D Adj2D(FVector2D(Adj->WorldBounds.Min), FVector2D(Adj->WorldBounds.Max));
+                    if (Adj2D.IsInsideOrOn(XY))
+                    {
+                        const double AdjDist2 = FVector2D::DistSquared(XY, FVector2D(Adj->InteriorCenter));
+                        if (Adj->Visibility == EDungeonMapNodeVisibility::Hidden) return true;
+                        if (AdjDist2 < MyDist2) return true;
+                    }
+                }
+            }
+        }
+        return false;
+    };
+
+    auto RecordCell = [&](int32 Idx, double HitZ, FVector2D XY)
+    {
+        if (!MineGrid.Walkable[Idx])
+        {
+            MineGrid.Walkable[Idx] = 1;
+            MineGrid.FloorZ[Idx] = float(HitZ);
+            ++MineGrid.WalkableCount;
+        }
+        // Assign ownership to this room if unset or currently tunnel
+        if (MineGrid.OwnerNode[Idx] == MineSilhouetteInternal::OwnerUnset || MineGrid.OwnerNode[Idx] < 0)
+        {
+            MineGrid.OwnerNode[Idx] = int16(Room.NodeId);
+            auto& Stat = MineGrid.RoomStats.FindOrAdd(Room.NodeId);
+            Stat.Bounds += XY;
+            Stat.SumXY += XY;
+            ++Stat.Count;
+        }
+    };
+
+    for (const FVector& S : Seeds)
+    {
+        int32 sc = 0, sr = 0;
+        if (!WorldToCell(FVector2D(S), sc, sr)) continue;
+        const int32 Idx = sr * W + sc;
+        if (VisitedLocal.Contains(Idx)) continue;
+        const FVector2D XY = CellToWorld(sc, sr);
+        if (!Allowed2D.IsInsideOrOn(XY) || IsBlockedByOtherRoomSeam(XY)) continue;
+
+        double HitZ = 0.0;
+        if (MineSilhouetteInternal::ProbeWalkableCell(World, Query, XY.X, XY.Y, S.Z, 220.0, 260.0, 240.0, HitZ))
+        {
+            VisitedLocal.Add(Idx);
+            RecordCell(Idx, HitZ, XY);
+            Queue.Add(Idx);
+        }
+    }
+
+    static constexpr int32 DC[4] = { 1, -1, 0, 0 };
+    static constexpr int32 DR[4] = { 0, 0, 1, -1 };
+    int32 Head = 0;
+    while (Head < Queue.Num())
+    {
+        const int32 CurIdx = Queue[Head++];
+        const int32 CurR = CurIdx / W;
+        const int32 CurC = CurIdx % W;
+        const FVector2D CurXY = CellToWorld(CurC, CurR);
+        const double CurZ = double(MineGrid.FloorZ[CurIdx]);
+
+        for (int32 d = 0; d < 4; ++d)
+        {
+            const int32 NC = CurC + DC[d];
+            const int32 NR = CurR + DR[d];
+            if (NC < 0 || NC >= W || NR < 0 || NR >= H) continue;
+            const int32 NIdx = NR * W + NC;
+            if (VisitedLocal.Contains(NIdx)) continue;
+            const FVector2D NXY = CellToWorld(NC, NR);
+            if (!Allowed2D.IsInsideOrOn(NXY) || IsBlockedByOtherRoomSeam(NXY)) continue;
+
+            double NextZ = 0.0;
+            if (!MineSilhouetteInternal::ProbeWalkableCell(World, Query, NXY.X, NXY.Y, CurZ, 120.0, 130.0, 68.0, NextZ)) continue;
+            if (!MineSilhouetteInternal::CanStepBetween(World, Query, CurXY.X, CurXY.Y, CurZ, NXY.X, NXY.Y, NextZ)) continue;
+
+            VisitedLocal.Add(NIdx);
+            RecordCell(NIdx, NextZ, NXY);
+            Queue.Add(NIdx);
+        }
+    }
+    return Queue.Num() > 0;
+}
+
+bool FColdSteelDungeonMap::BakeMineTunnelWalkable(UWorld* World, const FColdSteelDungeonTunnelPath& Tunnel, const FCollisionQueryParams& Query)
+{
+    if (!MineGrid.bInitialized || !World || Tunnel.CenterlinePts.Num() < 2) return false;
+
+    const int32 W = MineGrid.W;
+    const int32 H = MineGrid.H;
+    const double Cell = MineGrid.CellSize;
+    auto WorldToCell = [&](FVector2D XY, int32& OutC, int32& OutR) -> bool
+    {
+        OutC = FMath::FloorToInt((XY.Y - MineGrid.Bounds.Min.Y) / Cell);
+        OutR = FMath::FloorToInt((MineGrid.Bounds.Max.X - XY.X) / Cell);
+        return OutC >= 0 && OutC < W && OutR >= 0 && OutR < H;
+    };
+    auto CellToWorld = [&](int32 C, int32 R) -> FVector2D
+    {
+        return FVector2D(MineGrid.Bounds.Max.X - (double(R) + 0.5) * Cell, MineGrid.Bounds.Min.Y + (double(C) + 0.5) * Cell);
+    };
+
+    const double MaxCorridorDistSq = FMath::Square(Tunnel.HalfWidthCm + 240.0);
+    const int16 TunnelOwner = int16(-(1 + Tunnel.TunnelId));
+
+    TArray<int32> Queue;
+    Queue.Reserve(512);
+    TSet<int32> VisitedLocal;
+    VisitedLocal.Reserve(1024);
+
+    auto RecordCell = [&](int32 Idx, double HitZ)
+    {
+        if (!MineGrid.Walkable[Idx])
+        {
+            MineGrid.Walkable[Idx] = 1;
+            MineGrid.FloorZ[Idx] = float(HitZ);
+            ++MineGrid.WalkableCount;
+        }
+        if (MineGrid.OwnerNode[Idx] == MineSilhouetteInternal::OwnerUnset)
+        {
+            MineGrid.OwnerNode[Idx] = TunnelOwner;
+        }
+    };
+
+    // Seed densely along the 3D tunnel centerline (+ slight left/right offsets) so curved/sloped passages merge seamlessly into both rooms!
+    for (int32 i = 0; i + 1 < Tunnel.CenterlinePts.Num(); ++i)
+    {
+        const FVector A = Tunnel.CenterlinePts[i];
+        const FVector B = Tunnel.CenterlinePts[i + 1];
+        const double SegLen = FVector::Dist2D(A, B);
+        const int32 Sub = FMath::Max(1, FMath::CeilToInt(SegLen / 100.0));
+        const FVector2D Dir2D = FVector2D(B - A).GetSafeNormal();
+        const FVector2D Perp(-Dir2D.Y, Dir2D.X);
+
+        for (int32 s = 0; s <= Sub; ++s)
+        {
+            const FVector Pt = FMath::Lerp(A, B, double(s) / double(Sub));
+            for (double Off : { 0.0, -65.0, 65.0 })
+            {
+                const FVector2D SeedXY = FVector2D(Pt) + Perp * Off;
+                int32 sc = 0, sr = 0;
+                if (!WorldToCell(SeedXY, sc, sr)) continue;
+                const int32 Idx = sr * W + sc;
+                if (VisitedLocal.Contains(Idx)) continue;
+                const FVector2D XY = CellToWorld(sc, sr);
+                double HitZ = 0.0;
+                if (MineSilhouetteInternal::ProbeWalkableCell(World, Query, XY.X, XY.Y, Pt.Z, 200.0, 240.0, 220.0, HitZ))
+                {
+                    VisitedLocal.Add(Idx);
+                    RecordCell(Idx, HitZ);
+                    Queue.Add(Idx);
+                }
+            }
+        }
+    }
+
+    static constexpr int32 DC[4] = { 1, -1, 0, 0 };
+    static constexpr int32 DR[4] = { 0, 0, 1, -1 };
+    int32 Head = 0;
+    while (Head < Queue.Num())
+    {
+        const int32 CurIdx = Queue[Head++];
+        const int32 CurR = CurIdx / W;
+        const int32 CurC = CurIdx % W;
+        const FVector2D CurXY = CellToWorld(CurC, CurR);
+        const double CurZ = double(MineGrid.FloorZ[CurIdx]);
+
+        for (int32 d = 0; d < 4; ++d)
+        {
+            const int32 NC = CurC + DC[d];
+            const int32 NR = CurR + DR[d];
+            if (NC < 0 || NC >= W || NR < 0 || NR >= H) continue;
+            const int32 NIdx = NR * W + NC;
+            if (VisitedLocal.Contains(NIdx)) continue;
+            const FVector2D NXY = CellToWorld(NC, NR);
+
+            double NearestZ = CurZ;
+            if (MineSilhouetteInternal::DistSqPointToPolylineXY(NXY, Tunnel.CenterlineXY, NearestZ, Tunnel.CenterlinePts) > MaxCorridorDistSq)
+            {
+                continue;
+            }
+            double NextZ = 0.0;
+            if (!MineSilhouetteInternal::ProbeWalkableCell(World, Query, NXY.X, NXY.Y, CurZ, 120.0, 130.0, 68.0, NextZ)) continue;
+            if (FMath::Abs(NextZ - NearestZ) > 260.0) continue;
+            if (!MineSilhouetteInternal::CanStepBetween(World, Query, CurXY.X, CurXY.Y, CurZ, NXY.X, NXY.Y, NextZ)) continue;
+
+            VisitedLocal.Add(NIdx);
+            RecordCell(NIdx, NextZ);
+            Queue.Add(NIdx);
+        }
+    }
+    return Queue.Num() > 0;
+}
+
+bool FColdSteelDungeonMap::RevealMineCrumbs(UWorld* World, const FCollisionQueryParams& Query, bool bReprocessAll)
+{
+    if (!MineGrid.bInitialized || !World || MineVisitCrumbs.IsEmpty()) return false;
+
+    const int32 W = MineGrid.W;
+    const int32 H = MineGrid.H;
+    const double Cell = MineGrid.CellSize;
+    constexpr double SightRadiusCm = 1250.0;
+    constexpr double SightRadiusSq = SightRadiusCm * SightRadiusCm;
+    constexpr double FeetFreeRadiusSq = 180.0 * 180.0;
+    const int32 CellRad = FMath::CeilToInt(SightRadiusCm / Cell);
+
+    auto IsOwnerEligibleForReveal = [&](int16 CellOwner) -> bool
+    {
+        if (CellOwner >= 0)
+        {
+            return GetRoomVisibility(int32(CellOwner)) == EDungeonMapNodeVisibility::Visited;
+        }
+        if (CellOwner != MineSilhouetteInternal::OwnerUnset)
+        {
+            const int32 Tid = -(int32(CellOwner) + 1);
+            if (TunnelPaths.IsValidIndex(Tid))
+            {
+                const auto& TP = TunnelPaths[Tid];
+                return GetRoomVisibility(TP.FromNodeId) == EDungeonMapNodeVisibility::Visited
+                    || GetRoomVisibility(TP.ToNodeId) == EDungeonMapNodeVisibility::Visited;
+            }
+        }
+        return false;
+    };
+
+    bool bAnyNew = false;
+    const int32 StartIdx = bReprocessAll ? 0 : MineGrid.ProcessedCrumbs;
+    for (int32 ci = StartIdx; ci < MineVisitCrumbs.Num(); ++ci)
+    {
+        const FVector Crumb = MineVisitCrumbs[ci];
+        const int32 CenterC = FMath::FloorToInt((Crumb.Y - MineGrid.Bounds.Min.Y) / Cell);
+        const int32 CenterR = FMath::FloorToInt((MineGrid.Bounds.Max.X - Crumb.X) / Cell);
+        const int32 C0 = FMath::Max(0, CenterC - CellRad);
+        const int32 C1 = FMath::Min(W - 1, CenterC + CellRad);
+        const int32 R0 = FMath::Max(0, CenterR - CellRad);
+        const int32 R1 = FMath::Min(H - 1, CenterR + CellRad);
+        const FVector Eye(Crumb.X, Crumb.Y, Crumb.Z + 132.0);
+
+        for (int32 r = R0; r <= R1; ++r)
+        {
+            const double Wx = MineGrid.Bounds.Max.X - (double(r) + 0.5) * Cell;
+            const int32 RowBase = r * W;
+            for (int32 c = C0; c <= C1; ++c)
+            {
+                const int32 Idx = RowBase + c;
+                if (!MineGrid.Walkable[Idx] || MineGrid.Revealed[Idx]) continue;
+                if (!IsOwnerEligibleForReveal(MineGrid.OwnerNode[Idx])) continue;
+
+                const double Wy = MineGrid.Bounds.Min.Y + (double(c) + 0.5) * Cell;
+                const double Dx = Wx - Crumb.X;
+                const double Dy = Wy - Crumb.Y;
+                const double D2 = Dx * Dx + Dy * Dy;
+                if (D2 > SightRadiusSq) continue;
+
+                const double TargetZ = double(MineGrid.FloorZ[Idx]);
+                if (FMath::Abs(TargetZ - Crumb.Z) > 360.0) continue;
+
+                bool bClear = (D2 <= FeetFreeRadiusSq);
+                if (!bClear)
+                {
+                    const FVector Target(Wx, Wy, TargetZ + 104.0);
+                    bClear = !World->LineTraceTestByObjectType(Eye, Target, MineSilhouetteInternal::WalkableObjectTypes(), Query);
+                }
+                if (bClear)
+                {
+                    MineGrid.Revealed[Idx] = 1;
+                    ++MineGrid.RevealedCount;
+                    bAnyNew = true;
+                }
+            }
+        }
+    }
+    MineGrid.ProcessedCrumbs = MineVisitCrumbs.Num();
+    return bAnyNew;
+}
+
+bool FColdSteelDungeonMap::GetRoomWalkableBounds(int32 NodeId, FBox2D& OutBounds, FVector2D& OutCentroid) const
+{
+    if (const auto* Stat = MineGrid.RoomStats.Find(NodeId); Stat && Stat->Count > 0 && Stat->Bounds.bIsValid)
+    {
+        OutBounds = Stat->Bounds;
+        OutCentroid = Stat->SumXY / double(Stat->Count);
+        return true;
+    }
+    return false;
+}
+
+bool FColdSteelDungeonMap::BuildMineSilhouettePixels(
+    UWorld* World,
+    FBox2D& OutBounds,
+    int32& OutTexW,
+    int32& OutTexH,
+    TArray<FColor>& OutPixels)
+{
+    if (!bMineCavernMode || !World || RoomNodes.IsEmpty()) return false;
+    InitMineWalkableGrid();
+    if (!MineGrid.bInitialized) return false;
+
+    // Build shared collision query ignoring pawns & interactive random event props (so event icons rest cleanly on floor!)
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(MineSilhouetteBake), false);
+    for (TActorIterator<APawn> It(World); It; ++It)
+    {
+        if (IsValid(*It)) Query.AddIgnoredActor(*It);
+    }
+    for (TActorIterator<ADungeonRandomEventNode> It(World); It; ++It)
+    {
+        if (IsValid(*It)) Query.AddIgnoredActor(*It);
+    }
+
+    // 1) Bake walkable floor geometry on-demand ONLY for currently Visited or Scouted rooms & their connecting tunnels.
+    //    Only mark as baked once non-empty walkable cells are confirmed (auto-retries if async physics wasn't ready yet!).
+    bool bNewlyBaked = false;
+    for (const auto& Pair : RoomNodes)
+    {
+        const FColdSteelDungeonRoomNode& RN = Pair.Value;
+        if (RN.Visibility == EDungeonMapNodeVisibility::Hidden) continue;
+        if (!MineGrid.BakedRooms.Contains(RN.NodeId))
+        {
+            if (BakeMineRoomWalkable(World, RN, Query))
+            {
+                MineGrid.BakedRooms.Add(RN.NodeId);
+                bNewlyBaked = true;
+            }
+        }
+    }
+    for (const FColdSteelDungeonTunnelPath& TP : TunnelPaths)
+    {
+        const EDungeonMapNodeVisibility VA = GetRoomVisibility(TP.FromNodeId);
+        const EDungeonMapNodeVisibility VB = GetRoomVisibility(TP.ToNodeId);
+        if (VA == EDungeonMapNodeVisibility::Hidden || VB == EDungeonMapNodeVisibility::Hidden) continue;
+        if (!MineGrid.BakedTunnels.Contains(TP.TunnelId))
+        {
+            if (BakeMineTunnelWalkable(World, TP, Query))
+            {
+                MineGrid.BakedTunnels.Add(TP.TunnelId);
+                bNewlyBaked = true;
+            }
+        }
+    }
+
+    // 2) Update monotonic player War Fog LOS onto the 35 cm walkable silhouette cells
+    RevealMineCrumbs(World, Query, bNewlyBaked);
+
+    const int32 FullW = MineGrid.W;
+    const int32 FullH = MineGrid.H;
+    const double Cell = MineGrid.CellSize;
+
+    // 3) Compute tight visible crop bounding box in grid coordinates (saves ~75% texture RAM & keeps razor-sharp 17.5 cm/texel!)
+    int32 MinC = FullW, MaxC = -1, MinR = FullH, MaxR = -1;
+    FBox2D TightVisibleBounds(ForceInit);
+    double ElevSum = 0.0;
+    int32 ElevCount = 0;
+
+    auto ClassifyCell = [&](int32 FullIdx, bool& bOutVisible, bool& bOutExplored, uint8& OutScoutKind)
+    {
+        bOutVisible = false;
+        bOutExplored = false;
+        OutScoutKind = 0;
+        if (!MineGrid.Walkable[FullIdx]) return;
+        const int16 CellOwner = MineGrid.OwnerNode[FullIdx];
+        bOutExplored = (MineGrid.Revealed[FullIdx] != 0);
+
+        if (CellOwner >= 0)
+        {
+            if (const auto* RN = RoomNodes.Find(int32(CellOwner)))
+            {
+                if (RN->Visibility == EDungeonMapNodeVisibility::Visited)
+                {
+                    bOutVisible = true;
+                    if (!bOutExplored && RN->bScoutedByEvent)
+                    {
+                        OutScoutKind = (RN->Role == TEXT("stage_boss")) ? 3 : 2;
+                    }
+                }
+                else if (RN->Visibility == EDungeonMapNodeVisibility::Scouted)
+                {
+                    bOutVisible = true;
+                    OutScoutKind = (RN->Role == TEXT("stage_boss")) ? 3 : (RN->bScoutedByEvent ? 2 : 1);
+                }
+            }
+        }
+        else if (CellOwner != MineSilhouetteInternal::OwnerUnset)
+        {
+            const int32 Tid = -(int32(CellOwner) + 1);
+            if (TunnelPaths.IsValidIndex(Tid))
+            {
+                const auto& TP = TunnelPaths[Tid];
+                const auto* RA = RoomNodes.Find(TP.FromNodeId);
+                const auto* RB = RoomNodes.Find(TP.ToNodeId);
+                if (RA && RB && RA->Visibility != EDungeonMapNodeVisibility::Hidden && RB->Visibility != EDungeonMapNodeVisibility::Hidden)
+                {
+                    bOutVisible = true;
+                    const bool bBothVisited = (RA->Visibility == EDungeonMapNodeVisibility::Visited && RB->Visibility == EDungeonMapNodeVisibility::Visited);
+                    if (!bBothVisited)
+                    {
+                        const bool bBossEdge = (RA->Role == TEXT("stage_boss") || RB->Role == TEXT("stage_boss"));
+                        const bool bGoldEdge = (RA->Visibility == EDungeonMapNodeVisibility::Scouted && RA->bScoutedByEvent)
+                            || (RB->Visibility == EDungeonMapNodeVisibility::Scouted && RB->bScoutedByEvent);
+                        OutScoutKind = bBossEdge ? 3 : (bGoldEdge ? 2 : 1);
+                    }
+                }
+            }
+        }
+    };
+
+    for (int32 r = 0; r < FullH; ++r)
+    {
+        const int32 rb = r * FullW;
+        for (int32 c = 0; c < FullW; ++c)
+        {
+            bool bVis = false, bExp = false;
+            uint8 Sct = 0;
+            ClassifyCell(rb + c, bVis, bExp, Sct);
+            if (!bVis) continue;
+            if (c < MinC) MinC = c;
+            if (c > MaxC) MaxC = c;
+            if (r < MinR) MinR = r;
+            if (r > MaxR) MaxR = r;
+            if (bExp || Sct != 0)
+            {
+                const FVector2D XY(MineGrid.Bounds.Max.X - (double(r) + 0.5) * Cell, MineGrid.Bounds.Min.Y + (double(c) + 0.5) * Cell);
+                TightVisibleBounds += XY;
+                ElevSum += double(MineGrid.FloorZ[rb + c]);
+                ++ElevCount;
+            }
+        }
+    }
+    if (MaxC < MinC || MaxR < MinR) return false;
+
+    if (TightVisibleBounds.bIsValid)
+    {
+        auto& FloorLayer = Layers.FindOrAdd(0);
+        FloorLayer.Bounds = TightVisibleBounds.ExpandBy(450.0);
+    }
+
+    constexpr int32 PadCells = 8;
+    const int32 CropC0 = FMath::Max(0, MinC - PadCells);
+    const int32 CropC1 = FMath::Min(FullW - 1, MaxC + PadCells);
+    const int32 CropR0 = FMath::Max(0, MinR - PadCells);
+    const int32 CropR1 = FMath::Min(FullH - 1, MaxR + PadCells);
+    const int32 W = CropC1 - CropC0 + 1;
+    const int32 H = CropR1 - CropR0 + 1;
+    const int32 Total = W * H;
+
+    const FBox2D CropBounds(
+        FVector2D(MineGrid.Bounds.Max.X - double(CropR1 + 1) * Cell, MineGrid.Bounds.Min.Y + double(CropC0) * Cell),
+        FVector2D(MineGrid.Bounds.Max.X - double(CropR0) * Cell,     MineGrid.Bounds.Min.Y + double(CropC1 + 1) * Cell));
+
+    TArray<uint8> RawVis;
+    RawVis.Init(0, Total);
+    TArray<float> FogField;
+    FogField.Init(0.f, Total);
+    TArray<float> ScoutBlue;
+    ScoutBlue.Init(0.f, Total);
+    TArray<float> ScoutGold;
+    ScoutGold.Init(0.f, Total);
+    TArray<float> ScoutBoss;
+    ScoutBoss.Init(0.f, Total);
+    TArray<float> CropElev;
+    CropElev.Init(0.f, Total);
+
+    for (int32 r = 0; r < H; ++r)
+    {
+        const int32 FullRow = (CropR0 + r) * FullW;
+        const int32 CropRow = r * W;
+        for (int32 c = 0; c < W; ++c)
+        {
+            const int32 FullIdx = FullRow + (CropC0 + c);
+            const int32 Idx = CropRow + c;
+            bool bVis = false, bExp = false;
+            uint8 Sct = 0;
+            ClassifyCell(FullIdx, bVis, bExp, Sct);
+            if (!bVis) continue;
+            RawVis[Idx] = 1;
+            CropElev[Idx] = MineGrid.FloorZ[FullIdx];
+            if (bExp) FogField[Idx] = 1.f;
+            if (Sct == 1) ScoutBlue[Idx] = 1.f;
+            else if (Sct == 2) ScoutGold[Idx] = 1.f;
+            else if (Sct == 3) ScoutBoss[Idx] = 1.f;
+        }
+    }
+
+    // 4) 1-pass morphological despeckle: fill isolated 1-cell noise pinholes (>=6 walkable neighbors) & prune 1-cell stray specks
+    TArray<uint8> CleanVis = RawVis;
+    for (int32 r = 1; r + 1 < H; ++r)
+    {
+        const int32 RowBase = r * W;
+        for (int32 c = 1; c + 1 < W; ++c)
+        {
+            const int32 Idx = RowBase + c;
+            int32 N8 = 0;
+            float NeighborFog = 0.f, NeighborBlue = 0.f, NeighborGold = 0.f, NeighborBoss = 0.f, NeighborZ = 0.f;
+            for (int32 dr = -1; dr <= 1; ++dr)
+            {
+                for (int32 dc = -1; dc <= 1; ++dc)
+                {
+                    if (dr == 0 && dc == 0) continue;
+                    const int32 ni = (r + dr) * W + (c + dc);
+                    if (RawVis[ni])
+                    {
+                        ++N8;
+                        NeighborFog += FogField[ni];
+                        NeighborBlue += ScoutBlue[ni];
+                        NeighborGold += ScoutGold[ni];
+                        NeighborBoss += ScoutBoss[ni];
+                        NeighborZ += CropElev[ni];
+                    }
+                }
+            }
+            if (!RawVis[Idx] && N8 >= 6)
+            {
+                CleanVis[Idx] = 1;
+                const float Inv = 1.f / float(N8);
+                FogField[Idx] = NeighborFog * Inv;
+                ScoutBlue[Idx] = NeighborBlue * Inv;
+                ScoutGold[Idx] = NeighborGold * Inv;
+                ScoutBoss[Idx] = NeighborBoss * Inv;
+                CropElev[Idx] = NeighborZ * Inv;
+            }
+            else if (RawVis[Idx] && N8 <= 1)
+            {
+                CleanVis[Idx] = 0;
+                FogField[Idx] = 0.f;
+                ScoutBlue[Idx] = 0.f;
+                ScoutGold[Idx] = 0.f;
+                ScoutBoss[Idx] = 0.f;
+            }
+        }
+    }
+
+    // 5) Compute 2-pass Chamfer Signed Distance Field + 2-pass Gaussian SDF curve smoothing (zero pixel staircases!)
+    constexpr float InfD = 64.f;
+    TArray<float> DistOut, DistIn;
+    DistOut.SetNumUninitialized(Total);
+    DistIn.SetNumUninitialized(Total);
+    for (int32 i = 0; i < Total; ++i)
+    {
+        DistOut[i] = CleanVis[i] ? 0.f : InfD;
+        DistIn[i]  = CleanVis[i] ? InfD : 0.f;
+    }
+    auto Chamfer2Pass = [&](TArray<float>& D)
+    {
+        for (int32 r = 0; r < H; ++r)
+        {
+            const int32 rb = r * W;
+            for (int32 c = 0; c < W; ++c)
+            {
+                float v = D[rb + c];
+                if (c > 0) v = FMath::Min(v, D[rb + c - 1] + 1.f);
+                if (r > 0)
+                {
+                    const int32 prb = (r - 1) * W;
+                    v = FMath::Min(v, D[prb + c] + 1.f);
+                    if (c > 0) v = FMath::Min(v, D[prb + c - 1] + 1.41421356f);
+                    if (c + 1 < W) v = FMath::Min(v, D[prb + c + 1] + 1.41421356f);
+                }
+                D[rb + c] = v;
+            }
+        }
+        for (int32 r = H - 1; r >= 0; --r)
+        {
+            const int32 rb = r * W;
+            for (int32 c = W - 1; c >= 0; --c)
+            {
+                float v = D[rb + c];
+                if (c + 1 < W) v = FMath::Min(v, D[rb + c + 1] + 1.f);
+                if (r + 1 < H)
+                {
+                    const int32 nrb = (r + 1) * W;
+                    v = FMath::Min(v, D[nrb + c] + 1.f);
+                    if (c + 1 < W) v = FMath::Min(v, D[nrb + c + 1] + 1.41421356f);
+                    if (c > 0) v = FMath::Min(v, D[nrb + c - 1] + 1.41421356f);
+                }
+                D[rb + c] = v;
+            }
+        }
+    };
+    Chamfer2Pass(DistOut);
+    Chamfer2Pass(DistIn);
+
+    TArray<float> Sdf;
+    Sdf.SetNumUninitialized(Total);
+    for (int32 i = 0; i < Total; ++i)
+    {
+        Sdf[i] = CleanVis[i] ? -(DistIn[i] - 0.5f) : (DistOut[i] - 0.5f);
+    }
+    // Melt 90-degree raster staircases into organic vector-smooth cavern curves while keeping wall & pillar shapes accurate!
+    MineSilhouetteInternal::SmoothField3x3(Sdf, W, H, 2);
+
+    // 6) Smooth War Fog & Scout fields strictly inside walkable topology (zero bleed across solid rock walls!)
+    MineSilhouetteInternal::BlurWalkableField(FogField, CleanVis, W, H, 2);
+    MineSilhouetteInternal::BlurWalkableField(ScoutBlue, CleanVis, W, H, 1);
+    MineSilhouetteInternal::BlurWalkableField(ScoutGold, CleanVis, W, H, 1);
+    MineSilhouetteInternal::BlurWalkableField(ScoutBoss, CleanVis, W, H, 1);
+
+    // Propagate Fog / Scout / Elev 2 cells outward across the perimeter wall so the 2x crisp contour line
+    // inherits the exact fog visibility and tint of its adjacent walkable floor!
+    auto ExtrapolateWallRing = [&](TArray<float>& Field)
+    {
+        TArray<float> Next = Field;
+        for (int32 Pass = 0; Pass < 2; ++Pass)
+        {
+            for (int32 r = 1; r + 1 < H; ++r)
+            {
+                for (int32 c = 1; c + 1 < W; ++c)
+                {
+                    const int32 Idx = r * W + c;
+                    if (CleanVis[Idx]) continue;
+                    float Best = Next[Idx];
+                    for (int32 dr = -1; dr <= 1; ++dr)
+                    {
+                        for (int32 dc = -1; dc <= 1; ++dc)
+                        {
+                            Best = FMath::Max(Best, Field[(r + dr) * W + (c + dc)]);
+                        }
+                    }
+                    Next[Idx] = Best;
+                }
+            }
+            Field = Next;
+        }
+    };
+    ExtrapolateWallRing(FogField);
+    ExtrapolateWallRing(ScoutBlue);
+    ExtrapolateWallRing(ScoutGold);
+    ExtrapolateWallRing(ScoutBoss);
+
+    // 7) 2x supersampled anti-aliased RGBA shading (~17.5 cm/texel on tight crop!)
+    const int32 TexW = W * 2;
+    const int32 TexH = H * 2;
+    OutTexW = TexW;
+    OutTexH = TexH;
+    OutBounds = CropBounds;
+    OutPixels.SetNumUninitialized(TexW * TexH);
+
+    const float MeanElev = (ElevCount > 0) ? float(ElevSum / double(ElevCount)) : 0.f;
+
+    for (int32 py = 0; py < TexH; ++py)
+    {
+        const float Gy = (float(py) + 0.5f) * 0.5f - 0.5f;
+        const double Wx = CropBounds.Max.X - (double(py) + 0.5) * (Cell * 0.5);
+        const int32 RowBase = py * TexW;
+
+        for (int32 px = 0; px < TexW; ++px)
+        {
+            const float Gx = (float(px) + 0.5f) * 0.5f - 0.5f;
+            const float S = MineSilhouetteInternal::SampleBilinear(Sdf, W, H, Gx, Gy);
+            if (S > 1.35f)
+            {
+                OutPixels[RowBase + px] = FColor(0, 0, 0, 0);
+                continue;
+            }
+
+            const float Fog = FMath::Clamp(MineSilhouetteInternal::SampleBilinear(FogField, W, H, Gx, Gy), 0.f, 1.f);
+            const float SB = FMath::Clamp(MineSilhouetteInternal::SampleBilinear(ScoutBlue, W, H, Gx, Gy), 0.f, 1.f);
+            const float SG = FMath::Clamp(MineSilhouetteInternal::SampleBilinear(ScoutGold, W, H, Gx, Gy), 0.f, 1.f);
+            const float SR = FMath::Clamp(MineSilhouetteInternal::SampleBilinear(ScoutBoss, W, H, Gx, Gy), 0.f, 1.f);
+            const float ScoutVis = FMath::Clamp(FMath::Max3(SB, SG, SR), 0.f, 1.f);
+
+            if (Fog < 0.015f && ScoutVis < 0.015f)
+            {
+                OutPixels[RowBase + px] = FColor(0, 0, 0, 0);
+                continue;
+            }
+
+            const float Inside = 1.f - FMath::SmoothStep(-0.18f, 0.18f, S);
+            const float WallContour = 1.f - FMath::SmoothStep(0.06f, 0.44f, FMath::Abs(S + 0.03f));
+            const float OuterHalo = (1.f - FMath::SmoothStep(0.04f, 1.05f, S)) * (1.f - Inside);
+            const float InnerBevel = FMath::SmoothStep(-2.8f, -0.15f, S);
+
+            // Subtle elevation lift (+warm/-cool) so stepped platforms & sloped ramps carry cartographic depth
+            const float Elev = MineSilhouetteInternal::SampleBilinear(CropElev, W, H, Gx, Gy);
+            const float ElevShift = FMath::Clamp((Elev - MeanElev) / 600.f, -1.f, 1.f) * 7.f;
+
+            // --- Layer A: Explored Walkable Silhouette (carved slate floor + crisp luminous gold-ivory perimeter contour!) ---
+            const float ExpFillR = FMath::Lerp(56.f + ElevShift * 0.7f, 33.f, InnerBevel * 0.58f);
+            const float ExpFillG = FMath::Lerp(63.f + ElevShift * 0.6f, 39.f, InnerBevel * 0.58f);
+            const float ExpFillB = FMath::Lerp(74.f + ElevShift * 0.3f, 48.f, InnerBevel * 0.58f);
+
+            float ExpR = 8.f, ExpG = 10.f, ExpB = 13.f;
+            float ExpA = OuterHalo * 0.76f;
+            if (Inside > 0.001f)
+            {
+                ExpR = FMath::Lerp(ExpR, ExpFillR, Inside);
+                ExpG = FMath::Lerp(ExpG, ExpFillG, Inside);
+                ExpB = FMath::Lerp(ExpB, ExpFillB, Inside);
+                ExpA = FMath::Max(ExpA, Inside * 0.94f);
+            }
+            if (WallContour > 0.001f)
+            {
+                ExpR = FMath::Lerp(ExpR, 218.f, WallContour);
+                ExpG = FMath::Lerp(ExpG, 202.f, WallContour);
+                ExpB = FMath::Lerp(ExpB, 162.f, WallContour);
+                ExpA = FMath::Max(ExpA, WallContour * 0.97f);
+            }
+            const float FogSmooth = FMath::SmoothStep(0.02f, 0.90f, Fog);
+            ExpA *= FogSmooth;
+
+            // --- Layer B: Scouted Walkable Silhouette (translucent real cavern silhouette + clean dashed perimeter contour!) ---
+            float SctR = 0.f, SctG = 0.f, SctB = 0.f, SctA = 0.f;
+            if (ScoutVis > 0.015f && FogSmooth < 0.98f)
+            {
+                const double Wy = CropBounds.Min.Y + (double(px) + 0.5) * (Cell * 0.5);
+                const float DashWave = float(FMath::Sin((Wx + Wy) * 0.0185));
+                const float DashMask = FMath::SmoothStep(-0.28f, 0.08f, DashWave);
+                const float SctLine = WallContour * DashMask;
+
+                float FillR = 44.f, FillG = 72.f, FillB = 106.f, FillAlpha = 0.35f;
+                float RimR = 148.f, RimG = 204.f, RimB = 246.f, RimAlpha = 0.90f;
+                if (SR >= SG && SR >= SB)
+                {
+                    FillR = 118.f; FillG = 38.f; FillB = 42.f; FillAlpha = 0.40f;
+                    RimR = 248.f; RimG = 102.f; RimB = 92.f; RimAlpha = 0.95f;
+                }
+                else if (SG >= SB)
+                {
+                    FillR = 108.f; FillG = 86.f; FillB = 40.f; FillAlpha = 0.37f;
+                    RimR = 240.f; RimG = 204.f; RimB = 126.f; RimAlpha = 0.93f;
+                }
+
+                SctR = FMath::Lerp(FillR, RimR, SctLine);
+                SctG = FMath::Lerp(FillG, RimG, SctLine);
+                SctB = FMath::Lerp(FillB, RimB, SctLine);
+                SctA = FMath::Max(Inside * FillAlpha, SctLine * RimAlpha) * ScoutVis;
+            }
+
+            // Porter-Duff "Explored over Scouted" alpha composite
+            const float OutA = ExpA + SctA * (1.f - ExpA);
+            if (OutA <= 0.004f)
+            {
+                OutPixels[RowBase + px] = FColor(0, 0, 0, 0);
+                continue;
+            }
+            const float InvOutA = 1.f / OutA;
+            const float FinalR = (ExpR * ExpA + SctR * SctA * (1.f - ExpA)) * InvOutA;
+            const float FinalG = (ExpG * ExpA + SctG * SctA * (1.f - ExpA)) * InvOutA;
+            const float FinalB = (ExpB * ExpA + SctB * SctA * (1.f - ExpA)) * InvOutA;
+            OutPixels[RowBase + px] = FColor(
+                uint8(FMath::Clamp(FMath::RoundToInt(FinalR), 0, 255)),
+                uint8(FMath::Clamp(FMath::RoundToInt(FinalG), 0, 255)),
+                uint8(FMath::Clamp(FMath::RoundToInt(FinalB), 0, 255)),
+                uint8(FMath::Clamp(FMath::RoundToInt(OutA * 255.f), 0, 255)));
+        }
+    }
+    return true;
 }

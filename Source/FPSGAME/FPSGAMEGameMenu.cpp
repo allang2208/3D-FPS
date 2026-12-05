@@ -29,7 +29,7 @@ const FColdSteelMapMarkers* AFPSGAMEPlayerController::GetMapMarkers() const
 
 bool AFPSGAMEPlayerController::CanOpenGameMenu() const
 {
-    if (!IsLocalController() || !GetPawn() || IsGameMenuOpen() || (ChapelDialogue && ChapelDialogue->IsOpen())) return false;
+    if (!IsLocalController() || !GetPawn() || IsGameMenuOpen() || (ChapelDialogue && ChapelDialogue->IsOpen()) || IsDungeonRandomEventOpen()) return false;
     const auto* Loading = GetGameInstance() ? GetGameInstance()->GetSubsystem<UTransitLoadingSubsystem>() : nullptr;
     if (Loading && Loading->OwnsPlayerCursor()) return false;
     // Existing drawers, drags and stations keep their own close/back semantics.

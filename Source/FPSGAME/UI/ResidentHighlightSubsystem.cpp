@@ -1,4 +1,5 @@
 #include "ResidentHighlightSubsystem.h"
+#include "../Dungeons/DungeonRandomEventNode.h"
 #include "../PostProcessShaderGuardSubsystem.h"
 #include "../NPC/VillageResidentStatus.h"
 #include "ColdSteelWorldInteraction.h"
@@ -73,7 +74,10 @@ void ColdSteelWorldInteraction::UpdateResidentHighlight(const APlayerController*
     if (!World) return;
     auto* Player = PC->GetLocalPlayer()->GetPlayerController(World);
     if (Player != PC) return;
-    if (!IsValid(Target) || Target->GetWorld() != World || !VillageResidentStatus::Name(Target))
+    const auto* EventNode = Cast<ADungeonRandomEventNode>(Target);
+    const bool bAllowedHighlight = IsValid(Target) && Target->GetWorld() == World
+        && (VillageResidentStatus::Name(Target) || (EventNode && EventNode->CanInteract(Player)));
+    if (!bAllowedHighlight)
         Target = nullptr;
     if (auto* Focus = World->GetSubsystem<UResidentHighlightSubsystem>()) Focus->SetFocus(Player, Target);
 }

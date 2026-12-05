@@ -49,7 +49,7 @@ int32 TargetStatusPriority(const FStatusEffectView& V)
         TEXT("inspire")
     };
     static const TSet<FName> CoreDot = {
-        TEXT("bleed"), TEXT("burn"), TEXT("poison"), TEXT("minePoison"),
+        TEXT("bleed"), TEXT("burn"), TEXT("poison"), TEXT("minePoison"), TEXT("mineGasPoison"),
         TEXT("electrified"), TEXT("infection")
     };
 

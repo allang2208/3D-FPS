@@ -13,6 +13,8 @@
 #include "../Building/ColdSteelFountain.h"
 #include "../Dungeons/DungeonRoomSubsystem.h"
 #include "../Dungeons/DungeonRunSubsystem.h"
+#include "../Dungeons/DungeonRandomEventNode.h"
+#include "../Dungeons/MineCavernDungeonGenerator.h"
 #include "../SceneTestPortal.h"
 #include "../WorldGeneration/TemperateHillsWorld.h"
 #include "Engine/World.h"
@@ -36,6 +38,7 @@ namespace ColdSteelCartography
         if (Map==ForestVillageMap::Name) return TEXT("林道村庄");
         if (Map==TEXT("DayNight_Lighting")) return TEXT("主神空间");
         if (Map==TEXT("L_Dungeon_Randomized")) return TEXT("废弃设施");
+        if (Map==TEXT("L_QuarryCavern_Subject")) return TEXT("白崖深窟");
         if (Map==TEXT("L_TemperateHills_Initial")) return TEXT("温带丘陵");
         if (Map==TEXT("L_MilitaryTrench_FPS_Test")) return TEXT("战壕");
         if (Map==TEXT("L_Normandy_FPS_Test")) return TEXT("诺曼底村庄");
@@ -55,9 +58,54 @@ void FColdSteelWorldMapData::Open(APawn* Viewer, FColdSteelMapSurfaceCache& Cach
     Title=RegionTitle(Map);
     bForestMap=Map==ForestVillageMap::Name;
     Bounds+=FVector2D(Player);
-    bDungeon=Map==TEXT("L_Dungeon_Randomized");
+    bMineCavern=Map==TEXT("L_QuarryCavern_Subject");
+    bDungeon=(Map==TEXT("L_Dungeon_Randomized")) || bMineCavern;
     const bool bDiscoveryReady=Discovery.Update(Cast<APlayerController>(Viewer->GetController()));
 
+    if (bMineCavern)
+    {
+        AMineCavernDungeonGenerator* MineGen = nullptr;
+        for (TActorIterator<AMineCavernDungeonGenerator> It(World); It; ++It)
+        {
+            if (IsValid(*It) && It->IsLayoutReady()) { MineGen = *It; break; }
+        }
+        if (!bDiscoveryReady || !MineGen)
+        {
+            bWaitingForDungeon = true;
+            Bounds = Bounds.ExpandBy(2000.);
+            return;
+        }
+        MineCavernWorld = World;
+        DungeonLevel = MineGen->GetLevel();
+        Fog = &Discovery;
+        RegionKey += TEXT("/") + MineGen->GetMapRunId();
+        const FVector Entry = MineGen->GetMapEntryPosition();
+        FColdSteelMapLandmark EntryPin;
+        EntryPin.Point = FVector2D(Entry);
+        EntryPin.Label = TEXT("探险营地");
+        EntryPin.Floor = 0;
+        EntryPin.ActorZ = Entry.Z;
+        EntryPin.bVisibleWhenScouted = true;
+        Landmarks.Add(MoveTemp(EntryPin));
+        for (const FMineCavernMapRoom& MR : MineGen->GetMapRooms())
+        {
+            if (MR.Role == TEXT("stage_boss"))
+            {
+                FColdSteelMapLandmark BossPin;
+                BossPin.Point = FVector2D(MR.InteriorCenter);
+                BossPin.Label = TEXT("领主圣堂");
+                BossPin.Floor = 0;
+                BossPin.ActorZ = MR.InteriorCenter.Z;
+                BossPin.bVisibleWhenScouted = true;
+                BossPin.bMineEventDanger = true;
+                Landmarks.Add(MoveTemp(BossPin));
+            }
+        }
+        RefreshMineCavernLandmarks(World);
+        RefreshMineSilhouette(World, Discovery);
+        for (TActorIterator<ASceneTestPortal> It(World); It; ++It) TrackLandmark(*It);
+        return;
+    }
     if (bDungeon)
     {
         auto* Run=UDungeonRunSubsystem::Get(World);
@@ -161,7 +209,7 @@ bool FColdSteelWorldMapData::TrackLandmark(AActor* Actor)
     else if (!Hills.IsValid() && Actor->IsA<APlayerStart>()) Name=TEXT("出生点");
     else return false;
 
-    if (UDungeonRoomSubsystem::IsDungeonActor(Actor)!=bDungeon ||
+    if ((!bMineCavern && UDungeonRoomSubsystem::IsDungeonActor(Actor)!=bDungeon) ||
         Landmarks.ContainsByPredicate([Actor](const auto& Mark){return Mark.Actor.Get()==Actor;})) return false;
     const FVector At=Actor->GetActorLocation();
     Landmarks.Add({FVector2D(At),MoveTemp(Name),Fog?Fog->LandmarkFloor(At):0,Actor,MoveTemp(Destination),At.Z});
@@ -215,8 +263,56 @@ bool FColdSteelWorldMapData::RefreshSmithDestination()
     return true;
 }
 
+bool FColdSteelWorldMapData::RefreshMineSilhouette(UWorld* World, FColdSteelDungeonMap& Discovery)
+{
+    if (!bMineCavern || !World || !Discovery.IsMineCavern()) return false;
+    if (MineSilhouetteTexture.IsValid() && MineSilhouetteRevision == Discovery.Revision) return false;
+    FBox2D SilBounds(ForceInit);
+    int32 TexW = 0, TexH = 0;
+    TArray<FColor> Pixels;
+    if (!Discovery.BuildMineSilhouettePixels(World, SilBounds, TexW, TexH, Pixels) || TexW <= 0 || TexH <= 0)
+        return false;
+    UTexture2D* Tex = UTexture2D::CreateTransient(TexW, TexH, PF_B8G8R8A8, NAME_None,
+        TConstArrayView64<uint8>(reinterpret_cast<const uint8*>(Pixels.GetData()), Pixels.Num() * sizeof(FColor)));
+    if (!Tex) return false;
+    Tex->NeverStream = true;
+    Tex->SRGB = true;
+    Tex->Filter = TF_Bilinear;
+    Tex->AddressX = TA_Clamp;
+    Tex->AddressY = TA_Clamp;
+    Tex->LODGroup = TEXTUREGROUP_UI;
+    Tex->UpdateResource();
+    MineSilhouetteTexture.Reset(Tex);
+    MineSilhouetteBounds = SilBounds;
+    MineSilhouetteRevision = Discovery.Revision;
+    return true;
+}
+
+bool FColdSteelWorldMapData::RefreshMineCavernLandmarks(UWorld* World)
+{
+    if (!bMineCavern || !World) return false;
+    bool bChanged = Landmarks.RemoveAll([](const FColdSteelMapLandmark& M){ return M.bMineEvent; }) > 0;
+    for (TActorIterator<ADungeonRandomEventNode> It(World); It; ++It)
+    {
+        ADungeonRandomEventNode* Node = *It;
+        if (!IsValid(Node) || Node->IsConsumedOnServer()) continue;
+        FColdSteelMapLandmark Pin;
+        Pin.Point = FVector2D(Node->GetActorLocation());
+        Pin.Label = Node->GetDisplayName();
+        Pin.Floor = 0;
+        Pin.Actor = Node;
+        Pin.ActorZ = Node->GetActorLocation().Z;
+        Pin.bMineEvent = true;
+        Pin.bMineEventDanger = Node->IsHighRiskCrimsonEvent();
+        Landmarks.Add(MoveTemp(Pin));
+        bChanged = true;
+    }
+    return bChanged;
+}
+
 bool FColdSteelWorldMapData::RefreshLandmarks()
 {
+    if (bMineCavern) return RefreshMineCavernLandmarks(MineCavernWorld.Get());
     bool bChanged=RefreshSmithDestination();
     for (int32 I=Landmarks.Num()-1; I>=0; --I)
     {

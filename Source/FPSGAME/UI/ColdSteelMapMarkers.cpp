@@ -147,6 +147,11 @@ void FColdSteelMapMarkers::Update(APlayerController* Player,const FColdSteelDung
         if (bDungeonReady && Run) ActiveRegion+=TEXT("/")+Run->RunId();
         else ActiveRegion.Reset();
     }
+    else if (Map==TEXT("L_QuarryCavern_Subject"))
+    {
+        if (bDungeonReady && Fog.IsMineCavern() && !Fog.ActiveRunId().IsEmpty()) ActiveRegion+=TEXT("/")+Fog.ActiveRunId();
+        else ActiveRegion.Reset();
+    }
     else
     {
         if (!bSearchedHills)

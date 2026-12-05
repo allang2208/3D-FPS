@@ -55,3 +55,5 @@ description: Plan and implement UE5.6-UE5.8 panels, tabs, sections, cards and po
 3D 实时捏脸工作室（单通道 Lit `FColdSteelPreviewScene` 与 360° 哑光背景罩避免双 Capture 破坏 HairStrands、`IsCompiling()/IsRenderStateDirty()` 毛发就绪门控、`UScaleBox(ScaleToFit)` 竖构图肖像防拉伸、`FontDPI=72`、规避 Texture Pool 红条与 `SColdSteelCenterSlider` 零中点双向滑条），参见[3D 实时捏脸工作室与肖像卡片规范](references/face-customizer-3d-studio.md)。为什么：双相机扣底会破坏 UE 5.8 发丝渲染，未控纹理流式预算与纵横比会造成显存红字与人脸拉伸。
 
 全游戏 20+ 面板统一关闭快捷键（优先级 1 窗口隔离 `FColdSteelPanelCloseInputProcessor`：`ESC` 逐级关闭 + 原打开键开关 + 文本框打字守卫 + `CanOpenGameMenu()` 互斥 + `Esc / <原键>` 按钮标注），参见[FPSGAME 面板与栏目 · 统一关闭快捷键](references/fpsgame-panels.md#全游戏面板统一关闭快捷键esc--原打开键2026-12-05)。为什么：统一在顶层 Slate 预处理器收口可彻底消除子控件失焦失效、PIE 截胡 `Escape` 与面板互斥遗漏。
+
+冷钢公共对话框统一外壳（`WrapDialogueShell` / `SColdSteelAdaptiveGrid` / 随机事件四档成功率分色与 `bEnabled` 缺货禁选 `MakeRichChoiceButton`）及地牢 2× SDF 可移动区域剪影战争迷雾地图（外提 `APawn` 列表防逐格遍历、`IsPatchClear` 5 射线贴墙不盲、前沿 BFS 侦察），参见[冷钢公共对话框统一外壳与白崖深窟 2× SDF 战争迷雾地图规范](references/dialogue-overhaul-and-mine-warfog-map.md)。为什么：共享外壳与有界裁剪避免 NPC/事件弹窗样式分叉与 720p 溢出，2× SDF 剪影与外提 Pawn 列表兼顾地形轮廓真实感与探索帧率。

@@ -322,6 +322,8 @@ bool AColdSteelPlayerState::ApplyGuestProfile(const FColdSteelProfile& GuestProf
         if(!Prev.EnhancementItem.InstanceId.IsEmpty())
             Adopted.Items.RemoveAll([&](const auto& Item){return Item.InstanceId==Prev.EnhancementItem.InstanceId;});
         Adopted.DungeonRun=Prev.DungeonRun;
+        // Timed dungeon event buffs/debuffs (e.g. canaryAlert, mineSpiritFavor, mineGasPoison, foremanDebtMark) are server-owned.
+        Adopted.FormulaBuffs=Prev.FormulaBuffs;
         ColdSteelWoodQuality::PreserveAuthoritative(Adopted.Items,Prev.Items);
         ColdSteelForgeQuality::PreserveAuthoritative(Adopted.Items,Prev.Items);
         UColdSteelEnhancementSystem::PreserveAuthoritative(Adopted.Items,Prev.Items);

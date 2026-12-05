@@ -614,6 +614,15 @@ void UColdSteelGameMenuWidget::RecordDungeonPosition()
     MapSession->Markers.Update(Player,MapSession->DungeonMap,bReady);
 }
 
+int32 UColdSteelGameMenuWidget::RevealDungeonMapNodes(int32 Depth)
+{
+    auto* Player = GetOwningPlayer();
+    if (!Player || !Player->IsLocalController()) return 0;
+    if (!MapSession) MapSession = MakeShared<FColdSteelWorldMapSession>();
+    MapSession->DungeonMap.Update(Player);
+    return MapSession->DungeonMap.RevealNodesByDepth(Depth);
+}
+
 const FColdSteelMapMarkers* UColdSteelGameMenuWidget::GetMapMarkers() const
 {
     return MapSession ? &MapSession->Markers : nullptr;

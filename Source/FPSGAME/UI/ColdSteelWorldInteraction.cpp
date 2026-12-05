@@ -29,6 +29,7 @@
 #include "../Weapons/Bow/BowArrow.h"
 #include "ColdSteelDungeonLoot.h"
 #include "../Dungeons/DungeonRunSubsystem.h"
+#include "../Dungeons/DungeonRandomEventNode.h"
 #include "../FPSGAMEPlayerController.h"
 #include "ColdSteelHUDWidget.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -71,10 +72,16 @@ AActor* ColdSteelWorldInteraction::TraceTarget(const APlayerController* PC,float
             // 直接用同一个 IsNativeDoor 口径，避免新增门子类时这条白名单漏项。
             return PC->GetNetMode()!=NM_Client||UFPSDoorPushComponent::IsNativeDoor(Target)
                 ||Cast<AColdSteelCampfire>(Target)||Cast<AColdSteelFountain>(Target)||Cast<AColdSteelPickup>(Target)
-                ||Cast<AColdSteelWarehouseChest>(Target)||Cast<AColdSteelSceneContainer>(Target)||IsTreasureChest(Target)||IsExpeditionAltar(Target)
+                ||Cast<AColdSteelWarehouseChest>(Target)||Cast<AColdSteelSceneContainer>(Target)||Cast<ADungeonRandomEventNode>(Target)||IsTreasureChest(Target)||IsExpeditionAltar(Target)
                 ||Cast<AVoxelBuildPrefabActor>(Target)||Cast<AApartmentDeviceControl>(Target)
                 ||(UDungeonRunSubsystem::Get(PC->GetWorld())&&UDungeonRunSubsystem::Get(PC->GetWorld())->IsShrine(Target))?Target:nullptr;
         }
+    }
+    FHitResult EventHit;
+    if(PC->GetWorld()->LineTraceSingleByChannel(EventHit,Eye,Eye+View.Vector()*ADungeonRandomEventNode::EventInteractReachCm,ECC_Visibility,Query)
+        && Cast<ADungeonRandomEventNode>(EventHit.GetActor()))
+    {
+        return EventHit.GetActor();
     }
     return nullptr;
 }
@@ -362,6 +369,15 @@ ColdSteelWorldInteraction::FInteractionHint ColdSteelWorldInteraction::ResolveIn
     if(IsBlessingFountain(Target)){Hint.Text=TEXT("喷泉 · 补满水分并获得 12 分钟赐福");return Hint;}
     if(const auto* Run=UDungeonRunSubsystem::Get(Target->GetWorld());Run&&Run->IsShrine(Target))
     {Hint.Text=Run->ShrinePrompt();Hint.bAction=Run->CanClaimShrine();return Hint;}
+    if(const auto* EventNode=Cast<ADungeonRandomEventNode>(Target))
+    {
+        const APlayerController* ViewerPC=Target->GetWorld()?Target->GetWorld()->GetFirstPlayerController():nullptr;
+        const bool bCanAct=EventNode->CanInteract(ViewerPC);
+        Hint.Title=EventNode->GetDisplayName();
+        Hint.Text=EventNode->GetInteractVerb(bCanAct);
+        Hint.bAction=bCanAct;
+        return Hint;
+    }
     if(IsTreasureChest(Target))
     {
         Hint.Text=TreasureChestPrompt(Target);
