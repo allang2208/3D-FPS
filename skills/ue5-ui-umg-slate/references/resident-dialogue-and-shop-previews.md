@@ -20,3 +20,7 @@
 - **可信目录白名单与过期拦截**：收购类目限制（如酒馆仅收食物与饮品，严禁药水/合剂/灵药、生肉、祭品、装备与材料）必须基于 `Model->CreateItem(Definition)` 解析服务端可信目录字段（如 `category == "consumable"`、排除 `potion`/`elixir`/药水/药剂/合剂/灵药及 `useEffect` 含 `hp`/`mp`/`maxHpPercent`/`maxMpPercent`、要求食物/饮料/酒饮或正 `hunger`/`maxHungerPercent`/`hydration`/`alcohol`），绝不信任客户端实例 JSON；可腐败食物同步在 `CanSell` 拦截 `ColdSteelFood::IsExpired`。单件售价规则（目录 `price`、多口 `maxUses`、搜索物 `sell_souls`）与白名单判定一并缓存在会话级 `FSaleRule` 表内。
 - **单机与联机统一服务端权威**：`ConfirmSale` 在居民商店下与联机共用 `UColdSteelShopModel::ExecuteNetworkTrade`（专用 `<vendor>.sell` 模式，如 `tavern.sell`），服务端校验商贩类型、同世界、`Profile->RuntimePawn() == R.Pawn`、`ResidentConversation::CanReach`、逐项目录过滤器、`CanSell`、防溢出重算 `Credit == R.Count` 及客机 `ServerSoulCredits` 记账。可售自制/烤制食物必须在 `Content/ColdSteelData/items.json` 配置目录 `price`，以保证 50% 回收价与多口剩余比例折算生效。
 - **商店网格防卡顿与动态文案（`UI/ColdSteelShopWidget.*`、`ColdSteelShopGrid.cpp`）**：待售栏标题、空栏提示与操作提示由模型按当前商店动态提供；`CatalogBrushes` 保留上限 64 项的会话缓存（避免清空待售栏/翻页重复同步读盘解码 PNG），`SetItems` 对无变更列表直接短路跳过重排重绘。
+- **混卖堆叠/单件商品与跨店提示隔离（2026-12-05，服装店 `TailorShopMenu` 审计沉淀）**：
+  - 同一货架混卖可堆叠材料（如布料）与单件装备（`stack_max <= 1` 成衣/腰带）时，客户端 `Buy()` 与数量框须按 `SellsSingleItem(Item)` 与服务端 `ExecuteNetworkTrade` 对齐限购单件，防止客户端绕过单件校验或 UI 数量框可输入 `>1` 后被服务端拒单。
+  - 每家双向居民店须在 `FColdSteelResidentMenu` 配置独立 `CannotSellPrompt`（不可复用酒馆硬编码「食物/饮品」拒绝提示，防跨店串话）。
+  - 凡开放装备/腰带/服饰 50% 回收的商店，入库前须全表核查 `Content/ColdSteelData/items.json` 中同类所有条目的目录 `price > 0`（补齐免费或遗漏定价的腰带/饰品，避免 `price=0` 无法回收或与购买价倒挂刷灵魂）。

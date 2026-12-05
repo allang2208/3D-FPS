@@ -153,6 +153,7 @@ void ATemperateHillsWorld::ResolveSession()
         bVillageBakeryRepaired=Saved->VillagePlanVersion>=9 && Saved->bVillageBakeryRepaired;
         bVillageGunshopRepaired=Saved->VillagePlanVersion>=10 && Saved->bVillageGunshopRepaired;
         bGarrisonMechanics=Saved->VillagePlanVersion>=11 && Saved->bGarrisonMechanics;
+        bVillageTailorShopRepaired=Saved->VillagePlanVersion>=14 && Saved->bVillageTailorShopRepaired;
         // Old saves have no GeneratorVersion and must keep the frozen V1 field.
         GeneratorVersion=FMath::Clamp(Saved->GeneratorVersion,1,3);
         // V1 saves carry no edits and simply start with untouched ground. V2 stored
@@ -205,6 +206,7 @@ void ATemperateHillsWorld::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
     DOREPLIFETIME(ATemperateHillsWorld,VillagePlansUnlocked);
     DOREPLIFETIME(ATemperateHillsWorld,bVillageBakeryRepaired);
     DOREPLIFETIME(ATemperateHillsWorld,bVillageGunshopRepaired);
+    DOREPLIFETIME(ATemperateHillsWorld,bVillageTailorShopRepaired);
     DOREPLIFETIME(ATemperateHillsWorld,bGarrisonMechanics);
     DOREPLIFETIME(ATemperateHillsWorld,SiegeRanks);
     DOREPLIFETIME_CONDITION(ATemperateHillsWorld,SizeMeters,COND_InitialOnly);

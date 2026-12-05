@@ -32,6 +32,7 @@ static FAutoConsoleVariableRef CVarTavernLiveMirrors(
 constexpr int32 MirrorRTWidth = 224;
 constexpr int32 FacilityMirrorRTWidth = 296;
 constexpr int32 MirrorRTHeight = 320;
+constexpr int32 TailorMirrorRTHeight = 448;
 constexpr float MirrorMaxActivateDistCm = 300.0f;
 constexpr float MirrorMaxDeactivateDistCm = 350.0f;
 constexpr float MirrorActiveTickIntervalSec = 0.083f; // ~12 Hz while actively viewing a mirror
@@ -97,10 +98,47 @@ void UTavernMirrorReflectionComponent::DiscoverMirrors()
         {
             continue;
         }
-        if (!SMC->ComponentHasTag(TEXT("VillageTavern.LiveMirror")))
+        const bool bIsTavernMirror = SMC->ComponentHasTag(TEXT("VillageTavern.LiveMirror"));
+        const bool bIsTailorMirror = !bIsTavernMirror && SMC->ComponentHasTag(TEXT("VillageTailorShop.LiveMirror"));
+        if (!bIsTavernMirror && !bIsTailorMirror)
         {
             continue;
         }
+
+        if (bIsTailorMirror)
+        {
+            int32 LiveSlotIdx = SMC->GetMaterialIndex(TEXT("TailorLiveMirror"));
+            if (LiveSlotIdx == INDEX_NONE)
+            {
+                for (int32 MIdx = 0; MIdx < SMC->GetNumMaterials(); ++MIdx)
+                {
+                    if (const UMaterialInterface* Mat = SMC->GetMaterial(MIdx))
+                    {
+                        if (Mat->GetName().Contains(TEXT("LiveMirror")))
+                        {
+                            LiveSlotIdx = MIdx;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (LiveSlotIdx == INDEX_NONE || !SMC->GetMaterial(LiveSlotIdx))
+            {
+                continue;
+            }
+            FRoomMirrorSlot Slot;
+            Slot.Mesh = SMC;
+            Slot.GlassIndex = LiveSlotIdx;
+            // SM_TailorShop_FittingMirror center full-length glass: X=[-32..+32], Z=[23..203], front plane Y=16.5 facing -Y!
+            Slot.LocalCenter = FVector(0.0, 16.5, 113.0);
+            Slot.LocalNormal = FVector(0.0, -1.0, 0.0);
+            Slot.WidthCm = 64.0f;
+            Slot.HeightCm = 180.0f;
+            Slot.RestingGlass = SMC->GetMaterial(LiveSlotIdx);
+            Mirrors.Add(MoveTemp(Slot));
+            continue;
+        }
+
         if (SMC->GetNumMaterials() < 3)
         {
             continue;
@@ -205,7 +243,10 @@ bool UTavernMirrorReflectionComponent::EnsureCaptureResources()
         SharedRT->bAutoGenerateMips = false;
         SharedRT->AddressX = TA_Clamp;
         SharedRT->AddressY = TA_Clamp;
-        SharedRT->InitAutoFormat(bFacility ? FacilityMirrorRTWidth : MirrorRTWidth, MirrorRTHeight);
+        const bool bHasFullLengthMirror = Mirrors.ContainsByPredicate([](const FRoomMirrorSlot& S) { return S.HeightCm > 120.0f; });
+        const int32 RTW = bFacility ? FacilityMirrorRTWidth : MirrorRTWidth;
+        const int32 RTH = bHasFullLengthMirror ? TailorMirrorRTHeight : MirrorRTHeight;
+        SharedRT->InitAutoFormat(RTW, RTH);
         SharedRT->UpdateResourceImmediate(true);
     }
 
@@ -240,7 +281,9 @@ bool UTavernMirrorReflectionComponent::EnsureCaptureResources()
         CaptureComp->ShowFlags.SetEyeAdaptation(false);
         CaptureComp->ShowFlags.SetLensFlares(false);
         CaptureComp->ShowFlags.SetAmbientOcclusion(false);
-        CaptureComp->ShowFlags.SetDynamicShadows(false);
+        // Keep dynamic shadows enabled on this single proximity-gated (<=3m, 12Hz) tiny mirror capture so
+        // bright outdoor directional sunlight never leaks through solid indoor roofs/walls into the reflection!
+        CaptureComp->ShowFlags.SetDynamicShadows(true);
         CaptureComp->ShowFlags.SetDecals(false);
         CaptureComp->ShowFlags.SetParticles(false);
         // Keep HairStrands enabled ONLY on this tiny proximity-gated 224x320@12Hz mirror so the player's

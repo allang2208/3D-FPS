@@ -258,8 +258,9 @@ void UColdSteelShopWidget::GridChanged(bool Sale,bool ResetQuantity)
     const auto* Line=Grid->SelectedLine(&Description);
     if(!Line)Description=Sale?(Model?Model->SaleInfoHint():FString(TEXT("拖入或右键背包物品加入待售"))):FString(TEXT("选择商品购买，右键购买 1 件"));
     ShopSet(Info,Description);Action->SetIsEnabled(Line!=nullptr);
-    Quantity->SetIsEnabled(Line && (Sale || !Model->SellsSingleItems()));
-    if(ResetQuantity||(Sale&&!Quantity->HasKeyboardFocus()))Quantity->SetText(FText::FromString(FString::Printf(TEXT("%lld"),Line&&Sale?Line->Count:1)));
+    const bool bSingleBuy = !Sale && Line && Model && Model->SellsSingleItem(Line->Item);
+    Quantity->SetIsEnabled(Line && (Sale || !bSingleBuy));
+    if(ResetQuantity||bSingleBuy||(Sale&&!Quantity->HasKeyboardFocus()))Quantity->SetText(FText::FromString(FString::Printf(TEXT("%lld"),Line&&Sale?Line->Count:1)));
     ShopSet(Sale?SalePage.Get():BuyPage.Get(),FString::Printf(TEXT("%d / %d"),Grid->PageNumber(),Grid->PageCount()));
     (Sale?SalePrevious.Get():BuyPrevious.Get())->SetIsEnabled(Grid->PageNumber()>1);
     (Sale?SaleNext.Get():BuyNext.Get())->SetIsEnabled(Grid->PageNumber()<Grid->PageCount());
@@ -270,7 +271,7 @@ void UColdSteelShopWidget::BuySelected()
     if(IsConfirming())return;const auto* Line=BuyGrid->SelectedLine();if(!Line)return;
     // Copy the key before Buy publishes OnChanged and repacks the grid.
     const FString StockItemId=Line->Item.InstanceId;
-    const int64 Count=Model->SellsSingleItems()?1:ReadQuantity(BuyQuantity);
+    const int64 Count=Model->SellsSingleItem(Line->Item)?1:ReadQuantity(BuyQuantity);
     Model->Buy(StockItemId,Count>=1&&Count<=99?int32(Count):0);
 }
 void UColdSteelShopWidget::RemoveSelected()

@@ -6,6 +6,7 @@
 #include "../NPC/VillageBaker.h"
 #include "../WorldGeneration/VillageGunshopServices.h"
 #include "../NPC/VillageHerbalist.h"
+#include "../NPC/VillageTailorClerk.h"
 #include "../NPC/VillageTavernKeeper.h"
 #include "../NPC/ResidentConversation.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
@@ -99,6 +100,7 @@ struct FColdSteelResidentMenu
     const TCHAR* SaleInfoHint = nullptr;
     const TCHAR* SellRejectPrompt = nullptr;
     bool (*AcceptsSaleItem)(const FColdSteelItem& BaseCatalogItem) = nullptr;
+    const TCHAR* CannotSellPrompt = nullptr;
 
     const FColdSteelMenuOffer* FindOffer(const FString& Definition) const
     {
@@ -153,11 +155,62 @@ const FColdSteelResidentMenu TavernShopMenu = {
     TEXT("拖入或右键背包中的食物与饮品（酒、矿泉水、汽水等，不含药水）"),
     TEXT("仅收购食物与饮品（不含药水），拖入或右键加入待售"),
     TEXT("酒馆仅收购食物与饮品（酒水、矿泉水、汽水等），不收购药水或其他物品"),
-    &IsTavernSellableFoodOrDrink
+    &IsTavernSellableFoodOrDrink,
+    TEXT("仅可出售背包或夹层中有售价的食物与饮品")
 };
 const FColdSteelResidentMenu HerbalistShopMenu = {
     MakeArrayView(HerbalistMenu), TEXT("herbalist.buy"), TEXT("林芷药铺"), TEXT("选择成品药水或炼药原料与购买数量。"),
     TEXT("请回到林芷身边再购买"), TEXT("请选择货架上的药水或炼药原料，购买数量为 1～99")
+};
+
+bool IsTailorSellableFabricOrApparel(const FColdSteelItem& Base)
+{
+    if (Base.Data.IsEmpty()) return false;
+    if (Base.Definition.StartsWith(TEXT("tailor_fabric_"))) return true;
+    const FString Slot = Text(Base, TEXT("slot")).IsEmpty() ? Text(Base, TEXT("equipSlot")) : Text(Base, TEXT("slot"));
+    return Slot == TEXT("armor") || Slot == TEXT("pants") || Slot == TEXT("boots")
+        || Slot == TEXT("gloves") || Slot == TEXT("helmet") || Slot == TEXT("backpack") || Slot == TEXT("belt");
+}
+
+constexpr FColdSteelMenuOffer TailorShopStock[] = {
+    {TEXT("tailor_fabric_linen"), 20},
+    {TEXT("tailor_fabric_canvas"), 90},
+    {TEXT("tailor_fabric_leather"), 200},
+    {TEXT("tailor_fabric_wool"), 360},
+    {TEXT("tailor_fabric_runesilk"), 580},
+    {TEXT("tailor_fabric_starweave"), 850},
+    {TEXT("ue_field_sweater"), 35},
+    {TEXT("ue_field_sweater_charcoal"), 35},
+    {TEXT("ue_work_jacket"), 55},
+    {TEXT("ue_jeans"), 38},
+    {TEXT("ue_cargo_pants"), 42},
+    {TEXT("ue_smoke_grey_capri"), 40},
+    {TEXT("ue_leather_pants"), 50},
+    {TEXT("ue_boots"), 45},
+    {TEXT("ue_leather_boots"), 55},
+    {TEXT("ue_casual_sneakers"), 28},
+    {TEXT("ue_field_gloves"), 20},
+    {TEXT("ue_field_gloves_black"), 20},
+    {TEXT("ue_original_gloves"), 20},
+    {TEXT("ue_field_hat"), 28},
+    {TEXT("ue_ranger_feather_hat"), 28},
+    {TEXT("ue_charcoal_sports_cap"), 25},
+    {TEXT("ue_simple_sling_bag"), 35},
+    {TEXT("ue_portable_backpack"), 60}
+};
+
+const FColdSteelResidentMenu TailorShopMenu = {
+    MakeArrayView(TailorShopStock), TEXT("tailor.buy"), TEXT("素妍高定服装店"),
+    TEXT("选购各阶缝纫布料与成衣鞋帽（成衣逐件购买，布料 1～99）；下方可回收多余布料与衣物装备。"),
+    TEXT("请回到服装店员身边再交易"),
+    TEXT("请选择货架上的布料或成衣（成衣仅限逐件购买，布料 1～99）"),
+    TEXT("tailor.sell"),
+    TEXT("回收布料与衣物"),
+    TEXT("拖入或右键背包中的布料、成衣、鞋靴、手套、帽饰、腰带或背包"),
+    TEXT("仅回收缝纫布料与穿戴衣物，拖入或右键加入待售"),
+    TEXT("服装店仅回收缝纫布料与穿戴衣物装备，不收购武器或其他杂物"),
+    &IsTailorSellableFabricOrApparel,
+    TEXT("仅可回收背包或夹层中有售价的布料与衣物；已装备物品请先卸下")
 };
 
 const FColdSteelResidentMenu StableMenu = {
@@ -191,6 +244,7 @@ const FColdSteelResidentMenu* MenuForSeller(const AActor* Seller)
     if (Seller->IsA<AVillageBaker>()) return &BakeryShopMenu;
     if (Seller->IsA<AVillageTavernKeeper>()) return &TavernShopMenu;
     if (Seller->IsA<AVillageHerbalist>()) return &HerbalistShopMenu;
+    if (Seller->IsA<AVillageTailorClerk>()) return &TailorShopMenu;
     return nullptr;
 }
 }
@@ -259,13 +313,27 @@ bool UColdSteelShopModel::SellsSingleItems() const
     return IsArtisanShop() || Menu == &GunshopMenu || Menu == &StableTackMenu;
 }
 
+bool UColdSteelShopModel::SellsSingleItem(const FColdSteelItem& Item) const
+{
+    if (SellsSingleItems()) return true;
+    if (!IsTailorShop()) return false;
+    const int64 StackCap = FMath::Max<int64>(1, FMath::RoundToInt64(Number(Item, TEXT("stack_max"), Number(Item, TEXT("maxStack"), 1.))));
+    return StackCap <= 1;
+}
+
 bool UColdSteelShopModel::BeginHerbalistSession(AVillageHerbalist* Seller)
+{
+    return BeginMenuSession(Seller);
+}
+
+bool UColdSteelShopModel::BeginTailorShopSession(AVillageTailorClerk* Seller)
 {
     return BeginMenuSession(Seller);
 }
 
 bool UColdSteelShopModel::IsTavernShop() const { return Menu == &TavernShopMenu; }
 bool UColdSteelShopModel::IsHerbalistShop() const { return Menu == &HerbalistShopMenu; }
+bool UColdSteelShopModel::IsTailorShop() const { return Menu == &TailorShopMenu; }
 bool UColdSteelShopModel::IsPurchaseOnly() const { return Menu != nullptr && Menu->SellMode == nullptr; }
 
 FString UColdSteelShopModel::SaleSectionTitle() const
@@ -472,9 +540,11 @@ bool UColdSteelShopModel::AddToSale(const FString& Id)
     }
     if (!CanSell(*Item))
     {
-        return Fail(HasResidentMenu() && Menu->AcceptsSaleItem
-            ? TEXT("仅可出售背包或夹层中有售价的食物与饮品")
-            : TEXT("仅可出售背包或夹层中有售价的物品；已装备物品请先卸下"));
+        if (HasResidentMenu() && Menu->CannotSellPrompt)
+        {
+            return Fail(Menu->CannotSellPrompt);
+        }
+        return Fail(TEXT("仅可出售背包或夹层中有售价的物品；已装备物品请先卸下"));
     }
     if (Basket.ContainsByPredicate([&Id](const auto& Entry) { return Entry.Id == Id; }))
         return Fail(TEXT("该物品已在待售栏中，可在下方修改数量"));
@@ -560,7 +630,7 @@ bool UColdSteelShopModel::Buy(const FString& StockItemId, int32 Count)
     const FString Definition = Selected->Definition;
     const int64 UnitPrice = HasResidentMenu() ? BuyPrice(Definition) : ShopUnitPrice(*Selected);
     if (UnitPrice <= 0 || Count < 1 || Count > 99) return Fail(TEXT("请选择有效商品，购买数量为 1～99"));
-    if (SellsSingleItems() && Count != 1) return Fail(TEXT("这件商品请逐件购买"));
+    if (SellsSingleItem(*Selected) && Count != 1) return Fail(TEXT("这件商品请逐件购买"));
     if(IsArtisanShop()||HasResidentMenu()||GetWorld()->GetNetMode()!=NM_Standalone)
     {
         auto* PC=GetGameInstance()->GetFirstLocalPlayerController();auto* PS=PC?PC->GetPlayerState<AColdSteelPlayerState>():nullptr;
@@ -733,7 +803,8 @@ bool UColdSteelShopModel::ExecuteNetworkTrade(UColdSteelStatusModel* Profile,con
             if(!Offer||R.Count<1||R.Count>99||!R.TradeItems.IsEmpty())
             {Reason=SellerMenu->InvalidOffer;return false;}
             Item=Profile->CreateItem(Offer->Definition,1);
-            const bool bSingleOnly=(SellerMenu==&GunshopMenu || SellerMenu==&StableTackMenu);
+            const int64 StackCap=FMath::Max<int64>(1,FMath::RoundToInt64(Number(Item,TEXT("stack_max"),Number(Item,TEXT("maxStack"),1.))));
+            const bool bSingleOnly=(SellerMenu==&GunshopMenu || SellerMenu==&StableTackMenu || (SellerMenu==&TailorShopMenu && StackCap<=1));
             if(bSingleOnly && R.Count!=1)
             {Reason=SellerMenu->InvalidOffer;return false;}
             if(R.Count>1)Item=Profile->CreateItem(Offer->Definition,R.Count);

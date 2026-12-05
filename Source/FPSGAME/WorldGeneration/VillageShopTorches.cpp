@@ -49,6 +49,10 @@ namespace VillageShopTorches
         {TEXT("GunshopDoorLamp"),{-135,-18,283},-90},
         {TEXT("GunshopSideLamp"),{505,345,288},0}
     };
+    static const FMount TailorShop[] = {
+        {TEXT("TailorShopDoorLamp"),{115,-2,204},-90},
+        {TEXT("TailorShopSideLamp"),{-440,325,268},180}
+    };
 
     void ConfigureWallTorch(ABronzeTorch& Torch, float Lumens, float Radius)
     {
@@ -96,9 +100,10 @@ namespace VillageShopTorches
         case EShop::Tavern: Mounts=Tavern; break;
         case EShop::Bakery: Mounts=Bakery; break;
         case EShop::Gunshop: Mounts=Gunshop; break;
+        case EShop::TailorShop: Mounts=TailorShop; break;
         }
         const FTransform House=HostInHouse.Inverse()*Host.GetActorTransform();
-        const bool OwnsShell=Shop==EShop::Tavern || Shop==EShop::Bakery || Shop==EShop::Gunshop;
+        const bool OwnsShell=Shop==EShop::Tavern || Shop==EShop::Bakery || Shop==EShop::Gunshop || Shop==EShop::TailorShop;
         TInlineComponentArray<UChildActorComponent*> Existing(&Owner);
         for (const FMount& Mount : Mounts)
         {

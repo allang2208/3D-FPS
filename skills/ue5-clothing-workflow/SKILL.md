@@ -16,3 +16,5 @@ description: FPSGAME 玩家服装制作、上衣裤装衔接、扎腰、腰臀�
 - 连续工装上衣腋下体素桥撕裂修复（+46° 外展重裁、`|X| < 13.5 cm` 领口护栏、`boundary_loops == 3` 门禁与内层 `BodyMesh` 槽位遮罩），见[连续工装腋下修复](references/workwear-armpit-abduction-repair.md)。 为什么：A-pose 体素化粘连与领口误切会在抬臂动作反复暴露为腋下漏空。
 
 - 处理板甲关节、世界袍摆、本人投影、房间镜像、封闭盔遮罩或套装图标与拟音时，读取[板甲定型、隐藏投影与房间镜像](references/heavy-armor-cloth-visor-and-icons.md)。
+
+- 制作或优化移动长裙/袍摆类 NPC（防腿部穿模三层方案 A 布料 + `TG_LastDemotable` 连续下摆包络 + LOD0/URO/NoRayTracing 协同）时，读取[移动长裙 NPC 零穿模三层防线](references/moving-npc-skirt-cloth-and-hem-envelope.md)。为什么：避免仅靠硬调距离导致首帧弹飞、漏设 `VillageResident.NoRayTracing` 引发 245k 顶 RT BLAS 泄漏，或布料半径跨过 14 m URO 阈值产生帧间抖动。

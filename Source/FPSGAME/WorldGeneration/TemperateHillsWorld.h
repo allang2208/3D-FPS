@@ -198,7 +198,7 @@ public:
     UPROPERTY() int32 VillagePlanVersion = 1;
     // V1 recorded unlocks only. V2 atomically restored the wall and smithy.
     // From V3 onward each new plan bit records a committed restoration.
-    static constexpr int32 CurrentVillagePlanVersion = 11;
+    static constexpr int32 CurrentVillagePlanVersion = 14;
     static constexpr uint8 CarpenterPlan = 4;
     static constexpr uint8 TavernPlan = 8;
     static constexpr uint8 HerbalistPlan = 16;
@@ -209,9 +209,11 @@ public:
     static constexpr uint16 BakeryPlan = 256;
     static constexpr uint16 GunshopPlan = 512;
     static constexpr uint16 GarrisonMechanicsPlan = 1024;
+    static constexpr uint16 TailorShopPlan = 8192;
     UPROPERTY() bool bGarrisonMechanics = false;
     UPROPERTY() bool bVillageBakeryRepaired = false;
     UPROPERTY() bool bVillageGunshopRepaired = false;
+    UPROPERTY() bool bVillageTailorShopRepaired = false;
     UPROPERTY() uint8 VillagePlansUnlocked = 0;
     uint8 SavedVillagePlans() const
     {
@@ -312,6 +314,8 @@ public:
     UFUNCTION(BlueprintPure, Category="Hills|Village") bool IsWindmillRepaired() const { return (VillagePlansUnlocked & UTemperateHillsSave::WindmillPlan) != 0; }
     UFUNCTION(BlueprintPure, Category="Hills|Village") bool IsBakeryRepaired() const { return bVillageBakeryRepaired; }
     UFUNCTION(BlueprintPure, Category="Hills|Village") bool IsGunshopRepaired() const { return bVillageGunshopRepaired; }
+    UFUNCTION(BlueprintPure, Category="Hills|Village") bool IsTailorShopRepaired() const { return bVillageTailorShopRepaired; }
+    AActor* GetStreamedTailorShop() const { return StreamedTailorShop.Get(); }
     // The streamed tavern supplies its construction footprint while present.
     DECLARE_DELEGATE_RetVal(bool, FTavernAreaOccupied);
     FTavernAreaOccupied TavernAreaOccupied;
@@ -492,7 +496,10 @@ private:
     TWeakObjectPtr<class AHillsWindmill> StreamedWindmill;
     TWeakObjectPtr<AActor> StreamedBakery;
     TWeakObjectPtr<AActor> StreamedGunshop;
+    TWeakObjectPtr<AActor> StreamedTailorShop;
     TWeakObjectPtr<class AVillageBaker> BakeryResident;
+    TWeakObjectPtr<class AHillsTailorWorkshop> TailorShopWorkshop;
+    TWeakObjectPtr<class AVillageTailorClerk> TailorShopResident;
     void EndStreaming();
     void LoadNextEnvironmentStage();
     void TickResidentAppearanceLoads();
@@ -545,6 +552,8 @@ private:
     UFUNCTION() void OnRep_VillageBakery();
     UPROPERTY(ReplicatedUsing=OnRep_VillageGunshop) bool bVillageGunshopRepaired=false;
     UFUNCTION() void OnRep_VillageGunshop();
+    UPROPERTY(ReplicatedUsing=OnRep_VillageTailorShop) bool bVillageTailorShopRepaired=false;
+    UFUNCTION() void OnRep_VillageTailorShop();
     UPROPERTY(Replicated) bool bGarrisonMechanics=false;
     UPROPERTY(Replicated) uint16 SiegeRanks=0;
     UPROPERTY(Transient) TObjectPtr<class AVillageMechanicalWorkshop> MechanicalWorkshop;

@@ -1,0 +1,183 @@
+{
+  "batch": "TailorShopCloseout20261205",
+  "timestamp_utc": "2026-12-05T15:46:49Z",
+  "sha256_mismatches": 0,
+  "active_production_uassets_verified": 200,
+  "unlinked_staging_junctions_count": 1403,
+  "total_files_archived": 2826,
+  "total_mb_archived": 3879.62,
+  "d_drive_trash": {
+    "path": "trash/TailorShopCloseout20261205/",
+    "file_count": 20,
+    "total_mb": 2.62
+  },
+  "f_drive_trash": {
+    "path": "F:/FPSGAMEData/trash/TailorShopCloseout20261205/",
+    "file_count": 2806,
+    "total_mb": 3877.0
+  },
+  "external_manifest": "F:\\FPSGAMEData\\ArtProduction\\HillsVillageTailorShop\\Closeout20261205\\cleanup-manifest.json",
+  "retained_boundaries": [
+    "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/VillageTailorShop/ (active production .uassets)",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HillsVillageTailorShop/{Fab,Textures,Exchange,Clerk/{Assembly,Concept,MeshyHead,Motion/R2/RefFBX,Motion/R4,Textures}}",
+    "F:/FPSGAMEData/ArtProduction/HillsVillageTailorShop/{R3_CoutureAtelier/{Before,publish-receipt.json,tailorshop-imported.json},ClerkR4/{Before,BeforeR41,BeforeR42,clerk-imported.json},Level/20261205-230834-343/Before,PerfOpt20261205_Nanite/{Before,receipt.json}}",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTailorShop/ (20 active reusable scripts)"
+  ],
+  "by_reason": {
+    "superseded_r1_motion_script": {
+      "files": 1,
+      "bytes": 43107,
+      "mb": 0.04
+    },
+    "superseded_r2_motion_script": {
+      "files": 1,
+      "bytes": 68405,
+      "mb": 0.07
+    },
+    "superseded_r3_motion_script": {
+      "files": 1,
+      "bytes": 59926,
+      "mb": 0.06
+    },
+    "oneoff_head_inspection_probe": {
+      "files": 1,
+      "bytes": 11859,
+      "mb": 0.01
+    },
+    "oneoff_concept_selection_render": {
+      "files": 1,
+      "bytes": 17892,
+      "mb": 0.02
+    },
+    "python_bytecode_cache": {
+      "files": 6,
+      "bytes": 376051,
+      "mb": 0.36
+    },
+    "oneoff_build_log": {
+      "files": 4,
+      "bytes": 367691,
+      "mb": 0.35
+    },
+    "oneoff_headless_audit_log": {
+      "files": 5,
+      "bytes": 1803519,
+      "mb": 1.72
+    },
+    "qa_screenshots_gifs_and_review_boards": {
+      "files": 302,
+      "bytes": 281610713,
+      "mb": 268.56
+    },
+    "qa_screenshots_knight_stand_fix": {
+      "files": 19,
+      "bytes": 20089873,
+      "mb": 19.16
+    },
+    "oneoff_meshy_views_check_strip": {
+      "files": 1,
+      "bytes": 146376,
+      "mb": 0.14
+    },
+    "abandoned_concept_ac_drafts": {
+      "files": 3,
+      "bytes": 1695592,
+      "mb": 1.62
+    },
+    "superseded_r1_motion_drafts": {
+      "files": 53,
+      "bytes": 29558117,
+      "mb": 28.19
+    },
+    "superseded_r2_motion_drafts": {
+      "files": 5,
+      "bytes": 11884065,
+      "mb": 11.33
+    },
+    "superseded_r3_motion_drafts": {
+      "files": 5,
+      "bytes": 12918199,
+      "mb": 12.32
+    },
+    "superseded_r1_staging_batch": {
+      "files": 199,
+      "bytes": 240523795,
+      "mb": 229.38
+    },
+    "superseded_r2_staging_batch": {
+      "files": 1567,
+      "bytes": 1737433399,
+      "mb": 1656.95
+    },
+    "oneoff_qa_staging_host": {
+      "files": 72,
+      "bytes": 215895905,
+      "mb": 205.89
+    },
+    "oneoff_survey_staging_host": {
+      "files": 22,
+      "bytes": 68325615,
+      "mb": 65.16
+    },
+    "superseded_clerk_r1_batch": {
+      "files": 4,
+      "bytes": 1062039,
+      "mb": 1.01
+    },
+    "superseded_clerk_r2_batch": {
+      "files": 1,
+      "bytes": 3025,
+      "mb": 0.0
+    },
+    "superseded_clerk_r3_batch": {
+      "files": 56,
+      "bytes": 117145719,
+      "mb": 111.72
+    },
+    "transient_clerk_r4_host": {
+      "files": 17,
+      "bytes": 69449496,
+      "mb": 66.23
+    },
+    "transient_clerk_qa_host": {
+      "files": 66,
+      "bytes": 218316873,
+      "mb": 208.2
+    },
+    "transient_clerk_reimport_host": {
+      "files": 22,
+      "bytes": 69658898,
+      "mb": 66.43
+    },
+    "transient_clerk_stage_host": {
+      "files": 15,
+      "bytes": 23022052,
+      "mb": 21.96
+    },
+    "transient_r3_staging_host": {
+      "files": 125,
+      "bytes": 140564890,
+      "mb": 134.05
+    },
+    "transient_r3_staging_log": {
+      "files": 1,
+      "bytes": 459461,
+      "mb": 0.44
+    },
+    "oneoff_d3d12_qa_engine_log": {
+      "files": 1,
+      "bytes": 332851,
+      "mb": 0.32
+    },
+    "superseded_level_save_batch": {
+      "files": 230,
+      "bytes": 735902576,
+      "mb": 701.81
+    },
+    "transient_level_save_host": {
+      "files": 20,
+      "bytes": 69330610,
+      "mb": 66.12
+    }
+  }
+}

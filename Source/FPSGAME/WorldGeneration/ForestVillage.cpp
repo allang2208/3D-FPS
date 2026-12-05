@@ -338,7 +338,7 @@ uint32 ATemperateHillsWorld::GetMapSurfaceRevision() const
     if(!IsForestVillage()) return TerrainEditRevision;
     uint32 Layout=HashCombineFast(VillagePlansUnlocked,GetTypeHash(VillageSite.Ground));
     Layout=HashCombineFast(Layout,uint32(bVillageWallRepaired) | (uint32(bVillageBlacksmithRepaired)<<1) |
-        (uint32(bVillageBakeryRepaired)<<2) | (uint32(bVillageGunshopRepaired)<<3) | (uint32(bGarrisonMechanics)<<4));
+        (uint32(bVillageBakeryRepaired)<<2) | (uint32(bVillageGunshopRepaired)<<3) | (uint32(bGarrisonMechanics)<<4) | (uint32(bVillageTailorShopRepaired)<<9));
     return HashCombineFast(Layout,TerrainEditRevision);
 }
 

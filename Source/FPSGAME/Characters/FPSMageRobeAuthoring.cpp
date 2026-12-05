@@ -55,7 +55,8 @@ bool UFPSModularOutfitComponent::BuildMageRobeDrapeForBody(USkeletalMesh* Mesh,c
     const bool bNativeRobe=Mesh->GetPathName().StartsWith(TEXT("/Game/Characters/ModularOutfit20260924/BlueMageRobe20261018/"));
     const bool bArcaneRobe=Mesh->GetPathName().StartsWith(TEXT("/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/"));
     const bool bKaitlinRobe=Mesh->GetPathName().StartsWith(TEXT("/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/"));
-    if(!bNativeRobe&&!bArcaneRobe&&!(bKaitlinRobe&&!CollisionRecipe.IsEmpty()))return false;
+    const bool bTailorClerk=Mesh->GetPathName().StartsWith(TEXT("/Game/WorldGeneration/TemperateHills/VillageTailorShop/Clerk/"));
+    if(!bNativeRobe&&!bArcaneRobe&&!((bKaitlinRobe||bTailorClerk)&&!CollisionRecipe.IsEmpty()))return false;
     TSharedPtr<FJsonObject> FittedCollision;
     if(!CollisionRecipe.IsEmpty())
     {

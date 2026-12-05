@@ -5,8 +5,11 @@
 #include "HillsCarpenterWorkshop.h"
 #include "HillsHerbalistWorkshop.h"
 #include "HillsWindmill.h"
+#include "HillsTailorWorkshop.h"
 #include "HillsVillageShopSite.h"
+#include "TavernMirrorReflection.h"
 #include "../NPC/VillageBaker.h"
+#include "../NPC/VillageTailorClerk.h"
 #include "EngineUtils.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
@@ -24,6 +27,7 @@ uint16 VillagePlanBit(FName Plan)
     if(Plan==VillageBuildDefense::MechanicsPlan)return UTemperateHillsSave::GarrisonMechanicsPlan;
     if(Plan==TEXT("bakery"))return UTemperateHillsSave::BakeryPlan;
     if(Plan==TEXT("gunshop"))return UTemperateHillsSave::GunshopPlan;
+    if(Plan==TEXT("tailor_shop"))return UTemperateHillsSave::TailorShopPlan;
     if(Plan==TEXT("village_construction"))return UTemperateHillsSave::ConstructionPlan;
     if(Plan==TEXT("high_wall"))return UTemperateHillsSave::HighWallPlan;
     return 0;
@@ -38,6 +42,7 @@ bool ATemperateHillsWorld::IsVillagePlanUnlocked(FName Plan) const
     if(Bit==UTemperateHillsSave::GarrisonMechanicsPlan)return bGarrisonMechanics && IsVillagePlanUnlocked(TEXT("village_construction"));
     if(Bit==UTemperateHillsSave::BakeryPlan)return IsBakeryRepaired();
     if(Bit==UTemperateHillsSave::GunshopPlan)return IsGunshopRepaired();
+    if(Bit==UTemperateHillsSave::TailorShopPlan)return IsTailorShopRepaired();
     return (VillagePlansUnlocked&Bit)!=0||(Bit==1&&bVillageWallRepaired)||(Bit==2&&bVillageBlacksmithRepaired);
 }
 bool ATemperateHillsWorld::UnlockVillagePlan(FName Plan,FText& FailureReason)
@@ -141,6 +146,22 @@ bool ATemperateHillsWorld::UnlockVillagePlan(FName Plan,FText& FailureReason)
         }
         return CommitVillagePlanRepair(Bit,10,TEXT("枪店修复未能保存，请重试。"),FailureReason);
     }
+    if(Bit==UTemperateHillsSave::TailorShopPlan)
+    {
+        if(IsTailorShopRepaired())return true;
+        const AActor* Shop=StreamedTailorShop.Get();
+        if(!Shop)
+        {
+            FailureReason=FText::FromString(TEXT("服装店尚未载入，请稍后重试。"));
+            return false;
+        }
+        if(HillsVillageShopSite::IsOccupied(*Shop,HillsVillageShopSite::TailorShop))
+        {
+            FailureReason=FText::FromString(TEXT("请让人员和动物离开服装店地块，再完成修复。"));
+            return false;
+        }
+        return CommitVillagePlanRepair(Bit,14,TEXT("服装店修复未能保存，请重试。"),FailureReason);
+    }
     if(IsTavernRepaired())return true;
     if(!TavernAreaOccupied.IsBound())
     {
@@ -168,6 +189,7 @@ bool ATemperateHillsWorld::CommitVillagePlanRepair(uint16 PlanBit,int32 Required
     Save->VillagePlansUnlocked=Save->SavedVillagePlans()|static_cast<uint8>(PlanBit);
     if(PlanBit==UTemperateHillsSave::BakeryPlan)Save->bVillageBakeryRepaired=true;
     if(PlanBit==UTemperateHillsSave::GunshopPlan)Save->bVillageGunshopRepaired=true;
+    if(PlanBit==UTemperateHillsSave::TailorShopPlan)Save->bVillageTailorShopRepaired=true;
     if(PlanBit==UTemperateHillsSave::GarrisonMechanicsPlan)Save->bGarrisonMechanics=true;
     Save->VillagePlanVersion=FMath::Max(RequiredVersion,Save->VillagePlanVersion);
     if(!UGameplayStatics::SaveGameToSlot(Save,Slot,0))
@@ -192,6 +214,11 @@ bool ATemperateHillsWorld::CommitVillagePlanRepair(uint16 PlanBit,int32 Required
     {
         bVillageGunshopRepaired=Save->bVillageGunshopRepaired;
         OnRep_VillageGunshop();
+    }
+    if(bVillageTailorShopRepaired!=Save->bVillageTailorShopRepaired)
+    {
+        bVillageTailorShopRepaired=Save->bVillageTailorShopRepaired;
+        OnRep_VillageTailorShop();
     }
     ForceNetUpdate();
     return true;
@@ -223,6 +250,71 @@ void ATemperateHillsWorld::OnRep_VillageGunshop()
 {
     if (AActor* Site=StreamedGunshop.Get())
         HillsVillageShopSite::Apply(*Site,HillsVillageShopSite::Gunshop,bVillageGunshopRepaired);
+}
+
+void ATemperateHillsWorld::OnRep_VillageTailorShop()
+{
+    AActor* Site = StreamedTailorShop.Get();
+    if (Site)
+    {
+        HillsVillageShopSite::Apply(*Site, HillsVillageShopSite::TailorShop, bVillageTailorShopRepaired);
+        if (Site->GetNetMode() != NM_DedicatedServer)
+        {
+            UTavernMirrorReflectionComponent* Mirror = Site->FindComponentByClass<UTavernMirrorReflectionComponent>();
+            if (!Mirror && bVillageTailorShopRepaired)
+            {
+                Mirror = NewObject<UTavernMirrorReflectionComponent>(Site, NAME_None, RF_Transient);
+                Site->AddInstanceComponent(Mirror);
+                Mirror->RegisterComponent();
+            }
+            if (Mirror)
+            {
+                Mirror->SetRepairedState(bVillageTailorShopRepaired);
+            }
+        }
+    }
+    for (TActorIterator<AHillsTailorWorkshop> It(GetWorld()); It; ++It)
+    {
+        It->ApplyVillageState();
+    }
+    if (!HasAuthority()) return;
+
+    if (AHillsTailorWorkshop* Existing = TailorShopWorkshop.Get())
+    {
+        if (Site && bVillageTailorShopRepaired && Existing->GetLevel() == Site->GetLevel())
+        {
+            Existing->ApplyVillageState();
+        }
+        else
+        {
+            Existing->Destroy();
+            TailorShopWorkshop.Reset();
+        }
+    }
+    if (AVillageTailorClerk* ExistingClerk = TailorShopResident.Get())
+    {
+        if (!Site || !bVillageTailorShopRepaired || ExistingClerk->GetLevel() != Site->GetLevel())
+        {
+            ExistingClerk->Destroy();
+            TailorShopResident.Reset();
+        }
+    }
+    if (!Site || !bVillageTailorShopRepaired) return;
+
+    FActorSpawnParameters Spawn;
+    Spawn.Owner = this;
+    Spawn.OverrideLevel = Site->GetLevel();
+    Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    if (!TailorShopWorkshop.IsValid())
+    {
+        TailorShopWorkshop = GetWorld()->SpawnActor<AHillsTailorWorkshop>(
+            AHillsTailorWorkshop::StaticClass(), AHillsTailorWorkshop::GetStationTransform(*Site), Spawn);
+    }
+    if (!TailorShopResident.IsValid())
+    {
+        TailorShopResident = GetWorld()->SpawnActor<AVillageTailorClerk>(
+            AVillageTailorClerk::StaticClass(), AVillageTailorClerk::GetStandingTransform(*Site), Spawn);
+    }
 }
 
 void ATemperateHillsWorld::OnRep_VillagePlansUnlocked(uint8 PreviousPlans)
@@ -263,6 +355,7 @@ bool ATemperateHillsWorld::ResetVillageUpgrades(FText& FailureReason)
     Save->bVillageBlacksmithRepaired=false;
     Save->bVillageBakeryRepaired=false;
     Save->bVillageGunshopRepaired=false;
+    Save->bVillageTailorShopRepaired=false;
     Save->bGarrisonMechanics=false;
     Save->VillagePlansUnlocked=0;
     Save->VillagePlanVersion=UTemperateHillsSave::CurrentVillagePlanVersion;
@@ -286,6 +379,11 @@ bool ATemperateHillsWorld::ResetVillageUpgrades(FText& FailureReason)
     {
         bVillageGunshopRepaired=false;
         OnRep_VillageGunshop();
+    }
+    if(bVillageTailorShopRepaired)
+    {
+        bVillageTailorShopRepaired=false;
+        OnRep_VillageTailorShop();
     }
     bGarrisonMechanics=false;
     UpdateMechanicalWorkshop();

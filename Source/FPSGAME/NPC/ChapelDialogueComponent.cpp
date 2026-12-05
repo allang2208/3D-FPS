@@ -6,6 +6,7 @@
 #include "VillageBaker.h"
 #include "VillageMillKeeper.h"
 #include "VillageHerbalist.h"
+#include "VillageTailorClerk.h"
 #include "VillageTavernKeeper.h"
 #include "../FPSGAMEPlayerController.h"
 #include "../FPSGAMECharacter.h"
@@ -28,7 +29,7 @@ namespace
 bool IsVillageSpeaker(const AActor* Speaker)
 {
     return IsValid(Speaker) && (Speaker->IsA<AVillageArtisanMerchant>() ||
-        Speaker->IsA<AVillageBaker>() || Speaker->IsA<AVillageTavernKeeper>() || Speaker->IsA<AVillageHerbalist>() ||
+        Speaker->IsA<AVillageBaker>() || Speaker->IsA<AVillageTavernKeeper>() || Speaker->IsA<AVillageHerbalist>() || Speaker->IsA<AVillageTailorClerk>() ||
         Speaker->IsA<AVillageMillKeeper>() || Speaker->IsA<AVillageMasterArtisan>());
 }
 }
@@ -89,6 +90,14 @@ bool UChapelDialogueComponent::IsHerbalist() const
 void UChapelDialogueComponent::OpenHerbalist(AVillageHerbalist* Herbalist)
 {
     OpenMerchant(Herbalist);
+}
+bool UChapelDialogueComponent::IsTailorClerk() const
+{
+    return Cast<AVillageTailorClerk>(LocalMerchant.Get()) != nullptr;
+}
+void UChapelDialogueComponent::OpenTailorClerk(AVillageTailorClerk* Tailor)
+{
+    OpenMerchant(Tailor);
 }
 bool UChapelDialogueComponent::IsTavernKeeper() const
 {
@@ -315,17 +324,22 @@ void UChapelDialogueComponent::EndAuthorityConversation()
 void UChapelDialogueComponent::SetAuthorityMerchant(AActor* Merchant)
 {
     auto* PC = Cast<APlayerController>(GetOwner());
-    auto* Previous = Cast<AVillageHerbalist>(AuthorityMerchant.Get());
-    auto* Next = Cast<AVillageHerbalist>(Merchant);
+    auto* PrevHerbalist = Cast<AVillageHerbalist>(AuthorityMerchant.Get());
+    auto* NextHerbalist = Cast<AVillageHerbalist>(Merchant);
+    auto* PrevTailor = Cast<AVillageTailorClerk>(AuthorityMerchant.Get());
+    auto* NextTailor = Cast<AVillageTailorClerk>(Merchant);
     AuthorityMerchant = Merchant;
-    if (Previous && Previous != Next) Previous->SetConversationParticipant(PC, false);
-    if (!Next)
+    if (PrevHerbalist && PrevHerbalist != NextHerbalist) PrevHerbalist->SetConversationParticipant(PC, false);
+    if (PrevTailor && PrevTailor != NextTailor) PrevTailor->SetConversationParticipant(PC, false);
+    const bool bHasNextRoamer = (NextHerbalist != nullptr) || (NextTailor != nullptr);
+    if (!bHasNextRoamer)
     {
         GetWorld()->GetTimerManager().ClearTimer(HerbalistWatchTimer);
     }
-    else if (Next != Previous)
+    else
     {
-        Next->SetConversationParticipant(PC, true);
+        if (NextHerbalist && NextHerbalist != PrevHerbalist) NextHerbalist->SetConversationParticipant(PC, true);
+        if (NextTailor && NextTailor != PrevTailor) NextTailor->SetConversationParticipant(PC, true);
         GetWorld()->GetTimerManager().SetTimer(HerbalistWatchTimer, this,
             &UChapelDialogueComponent::WatchAuthorityHerbalist, .4f, true);
     }
@@ -365,6 +379,7 @@ bool UChapelDialogueComponent::BuildingRepaired(FName Plan) const
     if(Plan==TEXT("windmill"))return Hills->IsWindmillRepaired();
     if(Plan==TEXT("bakery"))return Hills->IsBakeryRepaired();
     if(Plan==TEXT("gunshop"))return Hills->IsGunshopRepaired();
+    if(Plan==TEXT("tailor_shop"))return Hills->IsTailorShopRepaired();
     return Plan==TEXT("tavern")&&Hills->IsTavernRepaired();
 }
 bool UChapelDialogueComponent::HolyLightLearned() const
@@ -417,7 +432,7 @@ void UChapelDialogueComponent::Watch()
         |(BuildingRepaired(TEXT("herbalist"))?128:0)|(PlanUnlocked(TEXT("village_construction"))?256:0)
         |(BuildingRepaired(TEXT("high_wall"))?512:0)|(BuildingRepaired(TEXT("windmill"))?1024:0)
         |(BuildingRepaired(TEXT("bakery"))?2048:0)|(BuildingRepaired(TEXT("gunshop"))?4096:0)
-        |(PlanUnlocked(TEXT("garrison_mechanics"))?8192:0);
+        |(PlanUnlocked(TEXT("garrison_mechanics"))?8192:0)|(BuildingRepaired(TEXT("tailor_shop"))?16384:0);
     const int32 PlayerLevel=M?M->ProfileView().Level:0;
     if(State!=PreviousState || PlayerLevel!=PreviousPlayerLevel)
     {
@@ -456,7 +471,7 @@ void UChapelDialogueComponent::ServerAction_Implementation(uint32 Session,FName 
     bool Success=false;FString Result;
     if(Action==TEXT("wall")||Action==TEXT("blacksmith")||Action==TEXT("carpenter")||Action==TEXT("tavern")||
         Action==TEXT("herbalist")||Action==TEXT("village_construction")||Action==TEXT("high_wall")||Action==TEXT("windmill")||
-        Action==TEXT("bakery")||Action==TEXT("gunshop")||Action==TEXT("garrison_mechanics"))
+        Action==TEXT("bakery")||Action==TEXT("gunshop")||Action==TEXT("garrison_mechanics")||Action==TEXT("tailor_shop"))
     {
         auto* Village=Cast<ATemperateHillsWorld>(Nun->GetParentActor());
         FText Error;Success=IsValid(Village)&&Village->UnlockVillagePlan(Action,Error);
@@ -469,6 +484,7 @@ void UChapelDialogueComponent::ServerAction_Implementation(uint32 Session,FName 
         else if(Action==TEXT("windmill"))Result=TEXT("风车已修复，村庄建设进度已保存。");
         else if(Action==TEXT("bakery"))Result=TEXT("面包屋已修复，可以到柜台找面包师买面包了。");
         else if(Action==TEXT("gunshop"))Result=TEXT("枪店已修复，南侧长屋的一楼枪械工作台已开放。");
+        else if(Action==TEXT("tailor_shop"))Result=TEXT("服装店已修复，一楼裁缝工作台与高定成衣店已开放。");
         else if(Action==TEXT("village_construction"))Result=TEXT("防御工事已解锁。村庄获赠工坊旁的一座高塔，现在也可以自行建塔。");
         else if(Action==TEXT("garrison_mechanics"))Result=TEXT("机械工坊已在东门马厩对面落成。按 B 打开「村庄建筑」，可建造弩炮、投石机和热油锅。");
         else Result=TEXT("酒馆已修复，村庄建设进度已保存。");

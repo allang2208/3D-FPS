@@ -10,6 +10,7 @@ class APawn;
 class APlayerController;
 class AVillageArtisanMerchant;
 class AVillageHerbalist;
+class AVillageTailorClerk;
 class AVillageTavernKeeper;
 class AFPSGAMEPlayerController;
 class ATemperateHillsWorld;
@@ -25,6 +26,7 @@ public:
     void Open(AChapelNun* Nun);
     void OpenArtisan(AVillageArtisanMerchant* Artisan);
     void OpenHerbalist(AVillageHerbalist* Herbalist);
+    void OpenTailorClerk(AVillageTailorClerk* Tailor);
     void OpenTavernKeeper(AVillageTavernKeeper* Keeper);
     void OpenMerchant(AActor* Merchant);
     bool CanStartConversation(const AActor* Speaker) const;
@@ -49,6 +51,7 @@ public:
     bool IsBlacksmith() const;
     bool IsCarpenter() const;
     bool IsHerbalist() const;
+    bool IsTailorClerk() const;
     bool IsMasterArtisan() const;
     uint16 WorkshopRanks() const;
     int64 WorkshopBalance() const;

@@ -160,9 +160,11 @@ void ATemperateHillsWorld::PersistTerrainEdits()
     Save->VillagePlansUnlocked=VillagePlansUnlocked;
     Save->bVillageBakeryRepaired=bVillageBakeryRepaired;
     Save->bVillageGunshopRepaired=bVillageGunshopRepaired;
+    Save->bVillageTailorShopRepaired=bVillageTailorShopRepaired;
     Save->bGarrisonMechanics=bGarrisonMechanics;
     Save->VillageDefenseGeneration=VillageDefenseGeneration;
-    if(bGarrisonMechanics)Save->VillagePlanVersion=FMath::Max(11,Save->VillagePlanVersion);
+    if(bVillageTailorShopRepaired)Save->VillagePlanVersion=FMath::Max(14,Save->VillagePlanVersion);
+    else if(bGarrisonMechanics)Save->VillagePlanVersion=FMath::Max(11,Save->VillagePlanVersion);
     else if(IsGunshopRepaired())Save->VillagePlanVersion=FMath::Max(10,Save->VillagePlanVersion);
     else if(IsBakeryRepaired())Save->VillagePlanVersion=FMath::Max(9,Save->VillagePlanVersion);
     else if(IsWindmillRepaired())Save->VillagePlanVersion=FMath::Max(8,Save->VillagePlanVersion);

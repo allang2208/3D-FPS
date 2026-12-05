@@ -40,3 +40,5 @@ PIE、原工程与独立包性能对照，资源不全/无怪但帧率更高，�
 常驻 NPC 保持 `BLEND_OPAQUE` 仅在淡出窗口瞬态切换共享溶解主材质、禁止对 Meshy 头模执行 Blender `DECIMATE` 以及 8K 皮肤法线降尺瘦身规范，读取[NPC 常驻不透明材质、瞬态溶解与 8K 贴图瘦身规范](references/npc-opaque-dissolve-and-texture-slimming.md)。
 
 大规模关卡/矿洞 `>=5,000` 面不透明网格全量 Nanite 覆盖（可行走面 `fallback_percent_triangles=1.0` 与组件/运行时覆盖材质 `bUsedWithNanite` 审计防打包棋盘格）、Meshy 100k 高模 4 凸包碰撞收敛（`CTF_USE_DEFAULT`）与水密单面化、以及 UE 5.8 无头真 Nanite 流式实拍（`-run=pythonscript -AllowCommandletRendering -d3d12` + `RenderCommandletCamera` 避免根页折纸），读取[大规模 Nanite 覆盖、Meshy 高模碰撞收敛与真 Nanite 无头实拍规范](references/nanite-rollout-collision-and-commandlet-qa.md)。
+
+村庄商铺与高面长裙店员专项门禁：高面居民 NPC 必须同时添加 `"VillageResident.NoRayTracing"` 标签防 `UVillageResidentDetail` 在 18 m 内重启光追 BLAS，且室内 Chaos Cloth + LOD0 锁距须收紧在 `1150/1350 cm`（严格低于 `1400 cm` URO 阈值防冲突）；商铺静态投影件锁定 VSM `Rigid`、非实心陈设禁 RT/DF、漫反射补光禁 GI/反射，Nanite 转化须同步保存被借用不透明基础材质的 `used_with_nanite=True` 并豁免实镜与半透玻璃网格，详见[移动长裙 NPC 零穿模三层防线](../ue5-clothing-workflow/references/moving-npc-skirt-cloth-and-hem-envelope.md)与[村庄双态商铺规范](../ue5-pcg-building/references/village-shop-couture-and-display-garments.md)。

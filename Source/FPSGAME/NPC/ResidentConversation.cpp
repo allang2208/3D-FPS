@@ -3,6 +3,7 @@
 #include "VillageBaker.h"
 #include "ChapelNun.h"
 #include "VillageHerbalist.h"
+#include "VillageTailorClerk.h"
 #include "VillageMasterArtisan.h"
 #include "VillageMillKeeper.h"
 #include "../Movement/StableHorseMarket.h"
@@ -31,6 +32,7 @@ void ResidentConversation::SetLocalFacing(AActor* Speaker, APlayerController* Vi
     else if (auto* Miller=Cast<AVillageMillKeeper>(Speaker)) Miller->SetLocalConversation(Viewer);
     else if (auto* Keeper=Cast<AVillageTavernKeeper>(Speaker)) Keeper->SetLocalConversation(Viewer);
     else if (auto* Herbalist=Cast<AVillageHerbalist>(Speaker)) Herbalist->SetLocalConversation(Viewer);
+    else if (auto* Tailor=Cast<AVillageTailorClerk>(Speaker)) Tailor->SetLocalConversation(Viewer);
     else if (auto* Gunshop=Cast<AVillageGunshopCounter>(Speaker)) Gunshop->SetLocalConversation(Viewer);
     else if (StableHorseMarket::IsSeller(Speaker))
     {

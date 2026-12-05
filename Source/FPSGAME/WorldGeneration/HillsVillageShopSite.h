@@ -15,6 +15,7 @@ namespace HillsVillageShopSite
 
     extern const FShop Bakery;
     extern const FShop Gunshop;
+    extern const FShop TailorShop;
 
     void Apply(AActor& Site, const FShop& Shop, bool bRepaired);
     bool IsOccupied(const AActor& Site, const FShop& Shop);

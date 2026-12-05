@@ -58,3 +58,7 @@ description: UE5 模块化建筑与场景搭建。适用于设计图到建筑灰
 ## UE5 Python 场景组装、0 悬空落地与空组件清理
 
 使用 UE5 Python 批量搭建建筑或室内外陈设时，阅读 [UE5 Python 场景组装、0 悬空落地与空组件清理规范](references/ue5-python-prop-grounding-and-cleanup.md)：严禁对 `unreal.Rotator` 使用位置参数（必须写关键字 `pitch=/yaw=/roll=`），统一做 0 悬空包围盒核验、清理 `static_mesh is None` 僵尸组件、补齐小件剔除距离并同步更新 C++ 据点寻路锚点。为什么：`Rotator` 位置参数误写会把偏航当作俯仰造成悬空，迭代重建遗留的空组件和旧锚点会拖累渲染并破坏 NPC 寻路。
+
+## 村庄双态商铺室内翻新、1:1 NPC 展衣、镜窗防闪与 Nanite/VSM 规范
+
+新建或翻新村庄双态商铺（高精木作/布料、橱窗与衣架展衣、实时试衣镜、交互窗及商铺级 Nanite/VSM 性能收口）时，读取 [村庄双态商铺高定室内翻新、1:1 NPC 展衣、镜窗防闪与 Nanite/VSM 规范](references/village-shop-couture-and-display-garments.md)。为什么：避免 ISM 木纹塌陷、缩放掉落物失真、玻璃镜面误转 Nanite 及打包后借用材质缺 `used_with_nanite` 退化为灰格。

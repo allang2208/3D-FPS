@@ -101,6 +101,7 @@ void ATemperateHillsWorld::BindStreamedVillageBuildings()
         else if (Actor->ActorHasTag(TEXT("VillageTavern.Site"))) Tavern = Actor;
         else if (Actor->ActorHasTag(TEXT("VillageBakery.Site"))) StreamedBakery = Actor;
         else if (Actor->ActorHasTag(TEXT("VillageGunshop.Site"))) StreamedGunshop = Actor;
+        else if (Actor->ActorHasTag(TEXT("VillageTailorShop.Site"))) StreamedTailorShop = Actor;
     }
     StreamedTavern = Tavern;
     RefreshVillageStreetLighting();
@@ -108,6 +109,7 @@ void ATemperateHillsWorld::BindStreamedVillageBuildings()
         Windmill->ApplyRepairState(IsWindmillRepaired());
     OnRep_VillageBakery();
     OnRep_VillageGunshop();
+    OnRep_VillageTailorShop();
     if (Tavern)
     {
         UHillsTavernSite* Site = Tavern->FindComponentByClass<UHillsTavernSite>();

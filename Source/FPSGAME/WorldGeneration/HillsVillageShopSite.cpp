@@ -20,10 +20,15 @@ namespace HillsVillageShopSite
         TEXT("VillageGunshop.Ruin"), TEXT("VillageGunshop.Restored"), TEXT("VillageGunshop.Solid"),
         TEXT("VillageGunshop.Window"), TEXT("VillageGunshop.Service"), VillageShopTorches::EShop::Gunshop
     };
+    const FShop TailorShop = {
+        TEXT("VillageTailorShop.Ruin"), TEXT("VillageTailorShop.Restored"), TEXT("VillageTailorShop.Solid"),
+        TEXT("VillageTailorShop.Window"), NAME_None, VillageShopTorches::EShop::TailorShop
+    };
 
     void Apply(AActor& Site, const FShop& Shop, bool bRepaired)
     {
         TInlineComponentArray<UStaticMeshComponent*> Parts(&Site);
+        const bool bIsTailorShop = (Shop.Lighting == VillageShopTorches::EShop::TailorShop);
         for (UStaticMeshComponent* Part : Parts)
         {
             const bool bRuin = Part->ComponentHasTag(Shop.Ruin);
@@ -31,13 +36,37 @@ namespace HillsVillageShopSite
             const bool bShow = bRuin != bRepaired;
             Part->SetVisibility(bShow);
             Part->SetHiddenInGame(!bShow);
-            const auto Collision = bShow && Part->ComponentHasTag(Shop.Solid)
+            const bool bSolid = Part->ComponentHasTag(Shop.Solid);
+            const auto Collision = bShow && bSolid
                 ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision;
             if (Part->GetCollisionEnabled() != Collision)
             {
                 Part->SetCollisionEnabled(Collision);
                 if (Site.HasAuthority() && Part->CanEverAffectNavigation())
                     FNavigationSystem::UpdateComponentData(*Part);
+            }
+            if (bShow && Site.GetNetMode() != NM_DedicatedServer)
+            {
+                // Pin static architectural/fixture shadow casters in VSM static cache (matching HillsTavernSite).
+                const bool bIsHangingSign = Part->ComponentHasTag(TEXT("VillageShop.SignLinks"))
+                    || Part->ComponentHasTag(TEXT("VillageShop.SignBoard"));
+                if (!bIsHangingSign && Part->CastShadow && Part->Mobility == EComponentMobility::Static
+                    && Part->ShadowCacheInvalidationBehavior != EShadowCacheInvalidationBehavior::Rigid)
+                {
+                    Part->ShadowCacheInvalidationBehavior = EShadowCacheInvalidationBehavior::Rigid;
+                    Part->MarkRenderStateDirty();
+                }
+                // Enclosed Tailor Shop decorative props (armor/garments/accessories): outer shell/floors/roof/solid
+                // fixtures keep full Shadows + RT + Lumen DF while non-solid indoor clutter trims RT BLAS & DF cost.
+                if (bIsTailorShop && !bRuin && !bSolid && !Part->ComponentHasTag(TEXT("VillageTailorShop.LiveMirror")))
+                {
+                    if (Part->bVisibleInRayTracing) Part->SetVisibleInRayTracing(false);
+                    if (Part->bAffectDistanceFieldLighting)
+                    {
+                        Part->bAffectDistanceFieldLighting = false;
+                        Part->MarkRenderStateDirty();
+                    }
+                }
             }
         }
         if (const ULevel* Village = Site.GetLevel())
@@ -62,7 +91,19 @@ namespace HillsVillageShopSite
             for (ULightComponent* Lamp : Lamps)
                 if (Lamp->ComponentHasTag(Shop.Restored))
                 {
-                    if (bRepaired) UVillageInteriorLighting::ApplyAppearance(Cast<UPointLightComponent>(Lamp));
+                    auto* PointLamp = Cast<UPointLightComponent>(Lamp);
+                    if (bRepaired)
+                    {
+                        UVillageInteriorLighting::ApplyAppearance(PointLamp);
+                        // Diffuse bounce fills approximate indirect bounce directly; disable redundant Lumen GI/Refl cost.
+                        if (bIsTailorShop && PointLamp && PointLamp->ComponentHasTag(TEXT("VillageInterior.NoIES"))
+                            && PointLamp->SourceRadius >= 70.f)
+                        {
+                            PointLamp->bAffectGlobalIllumination = false;
+                            PointLamp->bAffectReflection = false;
+                            PointLamp->SetIndirectLightingIntensity(0.f);
+                        }
+                    }
                     Lamp->SetVisibility(bRepaired);
                     Lamp->SetHiddenInGame(!bRepaired);
                 }

@@ -13,4 +13,5 @@ description: FPSGAME 3D 动作制作与 Colab Ultra 自动生成入口。用于�
 
 - **Colab 服务端与 Notebook**：[colab_motion_worker.ipynb](../../Tools/MotionPipeline/colab_motion_worker.ipynb)（源码 [colab_motion_server.py](../../Tools/MotionPipeline/colab_motion_server.py)，构建器 [build_notebook.py](../../Tools/MotionPipeline/build_notebook.py)），桌面快捷方式 `FPSGAME Colab 动作工坊.url`。
 - **本地调用、Blender 60fps 精修与 UE5 导入链**：[colab_motion_client.py](../../Tools/MotionPipeline/colab_motion_client.py)（默认走代理 `127.0.0.1:7897` + Google Drive `FPSGAME_MotionBridge` 自动发现/队列兜底）、[retarget_polish_blender.py](../../Tools/MotionPipeline/retarget_polish_blender.py)、[run_blender_polish.ps1](../../Tools/MotionPipeline/run_blender_polish.ps1)、[import_motion_ue.py](../../Tools/MotionPipeline/import_motion_ue.py)、[run_ue_import.ps1](../../Tools/MotionPipeline/run_ue_import.ps1)。
+- **商铺礼仪 NPC 去僵硬 60fps 精修与 C++ 双骨 IK 踩步衔接**：见 [商铺女店员/礼仪 NPC 零僵硬 60fps 动作与 C++ 真踩步衔接规范](references/shopkeeper-organic-idle-walk-and-ik-pivot.md)（防广袖折腕套贴袖、统一地平面/骨盆高度、通过相循环起点、单次礼仪触发与 Two-Bone IK 踩步转身）。
 - 遵循工程默认规则：后台生成、Blender 5.1 无头精修与 `UnrealEditor-Cmd.exe` 无头导入，不主动启动 UE 编辑器、不自动 PIE 验收；凭证仅留本机用户缓存或环境变量，严禁入库。
