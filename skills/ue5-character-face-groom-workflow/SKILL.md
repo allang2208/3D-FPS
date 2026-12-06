@@ -10,4 +10,5 @@ description: FPSGAME UE 5.8 角色捏脸、MetaHuman 模块化头模形变、零
 共用标准读取仓库发布快照：[ue5-character-face-groom-workflow](../_shared/ue5-character-face-groom-workflow/SKILL.md)，代码地图、资产路径与标定数值见 [code-assets-and-calibration.md](../_shared/ue5-character-face-groom-workflow/references/code-assets-and-calibration.md)。
 
 - 关联技能：3D 实时捏脸工作台与肖像卡片 UI 规范见 [face-customizer-3d-studio.md](../ue5-ui-umg-slate/references/face-customizer-3d-studio.md)，玩家共享配置写入规则见 [player-body-config-publication.md](../../Docs/Workflow/player-body-config-publication.md)。
+- **运动中 NPC HairStrands 防悬空/防漂移红线（2026-12-06 跨营地实测锁定）**：`HeadMesh` 的 `SkinCacheUsage = Enabled` **必须在 `SetSkeletalMeshAsset()` 之前设置**，头模动画类使用 `UFPSPlayerHeadAnimInstance`（`CopyPoseFromMesh`），且所有 `UGroomComponent` 保持 `bOverrideSettings = False`（切勿开启覆写导致发丝锁死在绑定姿态而脱离弯腰/移动头部）；详见 `Source/FPSGAME/WorldGeneration/FPSWorkerHeadAppearance.cpp`。
 - 遵循工程默认规则：后台开发、仅按需编译 `FPSGAMEEditor`、无头 D3D12 离屏渲染验收，不主动启动交互式 UE 编辑器或 PIE。

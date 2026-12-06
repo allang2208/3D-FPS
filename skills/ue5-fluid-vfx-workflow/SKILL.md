@@ -17,6 +17,8 @@ description: 为 FPSGAME 制作和优化 UE5 流体特效，包括枪口烟、�
 
 需要黑色门腔、隐藏刷怪细节和低成本雾幕时，读取 [黑色遮蔽与雾幕](references/transparency-and-visibility.md#出怪门内的黑色遮蔽与廉价雾幕)。持续遮挡与雾气装饰分别保留，远距关闭装饰不能露出内部。 为什么：「黑色遮蔽与雾幕」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
 
+洞口纯黑半透明烟雾出现夜间自动曝光泛白、高度雾冲淡或外侧漂散过绘时，读取 [洞口纯黑雾幕抗曝光与低过绘预算规范](references/portal-black-mist-exposure-and-budget.md)（`EyeAdaptationInverse` 1:1 抵消曝光、关雾、`48` 枚分层网格入口集中、关 Lumen 卡片与 4 档距离/视锥 Tick LOD）。 为什么：无曝光逆补偿的 Unlit 黑烟在夜间会被自动曝光放大成发光纯白，且广撒面片会浪费大量半透明像素填充率。
+
 ## 龙息体积喷流
 
 持续喷火、三维温度场、喷射坐标、主体过白和旧 Sprite 方案归档时，读取 [龙息体积喷流制作与失败经验](references/dragon-volume-production.md)。 为什么：退役判断需要替代物和恢复记录，文件日期或名字不足以证明可删除。

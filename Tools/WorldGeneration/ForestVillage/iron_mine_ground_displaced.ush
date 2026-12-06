@@ -1,0 +1,546 @@
+// Redridge Iron Mine R5 — Seamless Continuous Height-Blended Wild-Camp Ground Shader (6-Step POM!)
+// Solves hard triangle patchwork seams & pale-gravel vs zebra-rock contrast mismatch by:
+//   (1) Continuous Cohesive Soil Layer (R48 FineStony + compacted Dusty-Umber GravelDirt + damp DarkMud + Woodland Roots)
+//       blended smoothly via multi-scale domain-warped FBM & pebble height-interlock (ZERO pale concrete slabs, ZERO discrete corners!)
+//   (2) Continuous Stratified Ironstone Bedrock & Coal-Slag Layer (IM 2K Atlas, 6-step raymarched POM + 1-tap shadow)
+//       sampled continuously across the entire rock/dirt transition skirt (NEVER hard if/else per triangle!)
+//   (3) Physical Soil-Dust Settling into Upward Rock Ledges & Crevices + True Height-Contrast Crevice Interlock:
+//       soil naturally pools into recessed bedrock cracks while jagged rock ridges emerge organically through the mud!
+//   (4) Compressed Rock Highlight Contrast -> authentic weathered dark ironstone slate harmonizing seamlessly with forest earth
+//   (5) Flow-aligned curved twin cart/barrow wheel ruts (R48 T_Tire* oriented by T_IM_TrackFlowMap.rg, 3-tap curve lattice)
+//   (6) Live MPC_FPS_Weather rain darkening & recessed rut/sump puddles; 100% SM6 non-VT, 2 shared samplers, +0.00 MB VRAM!
+// Inputs: P, Eye, MaskUV, Wet, ZoneMask, UsageMap, TrackFlow,
+//         AtlasBC, AtlasN, AtlasARH, StonyColor, StonyNormal, StonyARH, TireColor, TireNormal, TireARH.
+// Outputs: return BaseColor (float3); OutNormal (float3), OutRoughness (float), OutAO (float).
+
+float3 BaseCol = float3(0.068, 0.054, 0.038);
+OutNormal = float3(0.0, 0.0, 1.0);
+OutRoughness = 0.86;
+OutAO = 1.0;
+
+#if (PIXELSHADER || COMPUTESHADER) && !RAYHITGROUPSHADER
+{
+    struct FImCampGnd
+    {
+        float3 Hash(float2 key)
+        {
+            float3 v = frac(key.xyx * float3(0.1031, 0.1030, 0.0973));
+            v += dot(v, v.yxz + 33.33);
+            return frac((v.xxy + v.yzz) * v.zyx);
+        }
+        float Noise(float2 p)
+        {
+            float2 i = floor(p);
+            float2 f = frac(p);
+            f = f * f * (3.0 - 2.0 * f);
+            float a = Hash(i).x;
+            float b = Hash(i + float2(1.0, 0.0)).x;
+            float c = Hash(i + float2(0.0, 1.0)).x;
+            float d = Hash(i + float2(1.0, 1.0)).x;
+            return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
+        }
+        float Fbm(float2 p)
+        {
+            float s = 0.54 * Noise(p);
+            s += 0.28 * Noise(p * 2.09 + float2(11.3, -7.7));
+            s += 0.18 * Noise(p * 4.21 - float2(5.9, 13.4));
+            return s;
+        }
+        float2 Project(float2 v, float2 ax, float2 ay)
+        {
+            return float2(dot(v, ax), dot(v, ay));
+        }
+    };
+
+    FImCampGnd st;
+
+    float4 zm    = Texture2DSampleLevel(ZoneMask,  GetMaterialSharedSampler(ZoneMaskSampler,  Material.Clamp_WorldGroupSettings), MaskUV, 0.0);
+    float4 wear  = Texture2DSampleLevel(UsageMap,  GetMaterialSharedSampler(UsageMapSampler,  Material.Clamp_WorldGroupSettings), MaskUV, 0.0);
+    float4 tflow = Texture2DSampleLevel(TrackFlow, GetMaterialSharedSampler(TrackFlowSampler, Material.Clamp_WorldGroupSettings), MaskUV, 0.0);
+
+    float2 wXY = P.xy * 0.01;
+    float2 wDx = ddx(wXY);
+    float2 wDy = ddy(wXY);
+    float camDist = distance(Eye, P);
+    float pomFade  = 1.0 - smoothstep(1400.0, 3400.0, camDist);
+    float fineFade = 1.0 - smoothstep(2600.0, 6200.0, camDist);
+
+    float3 vWS = normalize(Eye - P);
+    float2 viewXY = -(vWS.xy / max(abs(vWS.z), 0.38));
+
+    const float imGutter = 16.0 / 1024.0;
+    const float imInner  = 1.0 - 2.0 * imGutter;
+    const float r48Pad   = 0.015625;
+    const float r48Span  = 1984.0 / 2048.0;
+    const float2 maskOrigin = float2(6.0, -71.0);
+    const float  maskSpan   = 64.0;
+
+    float3 wsN = normalize(Parameters.TangentToWorld[2]);
+    float upFace = saturate(wsN.z);
+    float slopeFactor = smoothstep(0.06, 0.32, 1.0 - upFace);
+
+    // Multi-scale domain-warped continuous macro fields (ZERO discrete triangle boundary lines!)
+    float macroBroad = st.Fbm(wXY * 0.13 + float2(3.7, -5.1));
+    float macroMed   = st.Fbm(wXY * 0.38 - float2(9.2, 4.6));
+    float macroFine  = st.Fbm(wXY * 1.35 + float2(2.1, -8.3));
+    float2 mWarp = float2(st.Fbm(wXY * 0.30), st.Fbm(wXY * 0.30 + float2(14.3, -9.8))) - 0.5;
+    float2 mWarpFine = float2(st.Noise(wXY * 1.15 - 4.1), st.Noise(wXY * 1.15 + 8.7)) - 0.5;
+    float2 wMaskUV = clamp(MaskUV + mWarp * 0.030 + mWarpFine * 0.008, 0.0, 1.0);
+
+    float4 zmW   = Texture2DSampleLevel(ZoneMask,  GetMaterialSharedSampler(ZoneMaskSampler,  Material.Clamp_WorldGroupSettings), wMaskUV, 0.0);
+    float4 wearW = Texture2DSampleLevel(UsageMap,  GetMaterialSharedSampler(UsageMapSampler,  Material.Clamp_WorldGroupSettings), wMaskUV, 0.0);
+    float4 flowW = Texture2DSampleLevel(TrackFlow, GetMaterialSharedSampler(TrackFlowSampler, Material.Clamp_WorldGroupSettings), wMaskUV, 0.0);
+
+    // Continuous smooth blend potentials [0..1]
+    float rockDrive = saturate(max(zmW.g * 0.88, slopeFactor * 1.12) + (macroMed - 0.5) * 0.24 + (macroFine - 0.5) * 0.14);
+    float coalRaw   = max(zmW.b * 0.84, wearW.b * 1.05);
+    float coalDrive = saturate(smoothstep(0.14, 0.72, coalRaw + (macroMed - 0.5) * 0.20) * (1.0 - slopeFactor * 0.82));
+    float rootDrive = saturate((1.0 - smoothstep(0.14, 0.78, zmW.r + (macroMed - 0.5) * 0.24)) * (1.0 - slopeFactor * 0.75));
+    float moistDrive = saturate(max(zmW.a * 0.85, flowW.b * 0.92) + (1.0 - macroBroad) * 0.22 - wearW.r * 0.28);
+    float packDrive  = saturate(wearW.r * 0.88 + (macroBroad - 0.46) * 0.32 - moistDrive * 0.55);
+
+    // Shared 2-octave warped equilateral anti-tiling crop-cutting lattice (360-deg rot + mirror + scale jitter)
+    const float pitch = 1.65;
+    float2 warpA = float2(st.Noise(wXY * 0.41), st.Noise(wXY * 0.37 + 21.71)) - 0.5;
+    float2 warpB = float2(st.Noise(wXY * 1.13 + 7.3), st.Noise(wXY * 1.05 - 13.9)) - 0.5;
+    float2 patchXY = wXY + 0.64 * warpA + 0.22 * warpB;
+    float2 grid = float2(patchXY.x - 0.57735027 * patchXY.y, 1.15470054 * patchXY.y) / pitch;
+    float2 cell = floor(grid);
+    float2 fracG = frac(grid);
+    bool upper = (fracG.x + fracG.y) > 1.0;
+    float3 bary = upper
+        ? float3(fracG.x + fracG.y - 1.0, 1.0 - fracG.y, 1.0 - fracG.x)
+        : float3(1.0 - fracG.x - fracG.y, fracG.x, fracG.y);
+    float3 weights = bary * bary * bary;
+    weights /= max(dot(weights, 1.0), 0.00001);
+    float cornerCut = smoothstep(2400.0, 5200.0, camDist) * 0.22;
+    int domCorner = (weights.x >= weights.y && weights.x >= weights.z) ? 0 : ((weights.y >= weights.z) ? 1 : 2);
+
+    // =========================================================================
+    // LAYER A: COHESIVE RICH EARTH / STONY SOIL / MUD / ROOTS (R48 T_Stony*)
+    //   All 3 corners sample within the cohesive soil family -> ZERO hard seams!
+    //   Compacted GravelDirt is enriched & warmed (NEVER washed-out pale grey concrete!)
+    // =========================================================================
+    float3 soilCol = float3(0.068, 0.054, 0.038);
+    float3 soilNrm = float3(0.0, 0.0, 1.0);
+    float3 soilArh = float3(0.85, 0.86, 0.50);
+    float  soilSh  = 1.0;
+
+    [branch] if (rockDrive < 0.94)
+    {
+        float3 colA = 0.0, nrmA = 0.0, arhA = 0.0;
+        float shA = 0.0, massA = 0.0;
+
+        [unroll] for (int corner = 0; corner < 3; ++corner)
+        {
+            float w = max(0.0, weights[corner] - cornerCut);
+            [branch] if (w > 0.0005)
+            {
+                float2 key = cell + (corner == 0 ? (upper ? float2(1.0, 1.0) : float2(0.0, 0.0)) : (corner == 1 ? float2(1.0, 0.0) : float2(0.0, 1.0)));
+                float2 centre = float2(key.x + 0.5 * key.y, 0.8660254 * key.y) * pitch;
+
+                float3 seed = st.Hash(key + float2(37.27, 11.43));
+                float3 varH = st.Hash(key - float2(83.19, 51.87));
+                float3 var2 = st.Hash(key + float2(191.5, -67.2));
+
+                float sn, cs;
+                sincos(6.2831853 * varH.y, sn, cs);
+                float2 ax = float2(cs, sn);
+                float2 ay = float2(-sn, cs);
+                float2 mirror = step(0.5, var2.xy) * 2.0 - 1.0;
+                float scaleJitter = lerp(0.86, 1.14, varH.z);
+
+                // Primary soil tile: FineStony (0,0) everywhere in yard, transitioning smoothly to Roots (1,1) at outer forest edge!
+                bool isRoots = (rootDrive > 0.52 && seed.x < rootDrive);
+                float2 tileBase = isRoots ? float2(1.0, 1.0) : float2(0.0, 0.0);
+                float physBase  = isRoots ? 1.90 : 0.68;
+                float scBase = scaleJitter / physBase;
+
+                float2 coordB = st.Project(wXY - centre, ax, ay) * scBase * mirror + seed.yz;
+                float2 gxB = st.Project(wDx, ax, ay) * scBase * mirror * (0.5 * r48Span);
+                float2 gyB = st.Project(wDy, ax, ay) * scBase * mirror * (0.5 * r48Span);
+                float2 uvB = 0.5 * (tileBase + r48Pad + frac(coordB) * r48Span);
+
+                float3 arh = Texture2DSampleGrad(StonyARH, GetMaterialSharedSampler(StonyARHSampler, Material.Clamp_WorldGroupSettings), uvB, gxB, gyB).rgb;
+                float localSh = 1.0;
+
+#if PIXELSHADER
+                [branch] if (pomFade > 0.02 && corner == domCorner)
+                {
+                    float2 viewLocal = st.Project(viewXY, ax, ay) * scBase * mirror;
+                    float2 maxShift = viewLocal * (0.042 * pomFade);
+                    float2 stepUV = maxShift / 4.0;
+                    float2 curC = coordB;
+                    float curLayer = 1.0, prevH = 1.0;
+                    [unroll] for (int stp = 0; stp < 4; ++stp)
+                    {
+                        float2 qUV = 0.5 * (tileBase + r48Pad + frac(curC) * r48Span);
+                        float curH = Texture2DSampleLevel(StonyARH, GetMaterialSharedSampler(StonyARHSampler, Material.Clamp_WorldGroupSettings), qUV, 0.0).b;
+                        if (curH >= curLayer)
+                        {
+                            float denom = max(0.001, (curH - curLayer) - (prevH - (curLayer + 0.25)));
+                            curC -= stepUV * saturate((curH - curLayer) / denom);
+                            break;
+                        }
+                        prevH = curH;
+                        curC += stepUV;
+                        curLayer -= 0.25;
+                    }
+                    coordB = curC;
+                    uvB = 0.5 * (tileBase + r48Pad + frac(coordB) * r48Span);
+                    arh = Texture2DSampleGrad(StonyARH, GetMaterialSharedSampler(StonyARHSampler, Material.Clamp_WorldGroupSettings), uvB, gxB, gyB).rgb;
+
+                    float2 sunL = st.Project(float2(0.014, -0.010), ax, ay) * mirror;
+                    float shH = Texture2DSampleLevel(StonyARH, GetMaterialSharedSampler(StonyARHSampler, Material.Clamp_WorldGroupSettings), 0.5 * (tileBase + r48Pad + frac(coordB + sunL) * r48Span), 0.0).b;
+                    localSh = 1.0 - saturate((shH - arh.b) * 1.55) * 0.38 * pomFade;
+                }
+#endif
+                float3 rgb = Texture2DSampleGrad(StonyColor, GetMaterialSharedSampler(StonyColorSampler, Material.Clamp_WorldGroupSettings), uvB, gxB, gyB).rgb;
+                float3 micro = float3(0.0, 0.0, 1.0);
+                if (fineFade > 0.01)
+                {
+                    micro = UnpackNormalMap(Texture2DSampleGrad(StonyNormal, GetMaterialSharedSampler(StonyNormalSampler, Material.Clamp_WorldGroupSettings), uvB, gxB, gyB));
+                }
+
+                // Calibrate FineStony toward unified cool-earthy Normandy iron-mine umber (kills excess yellow-tan glare!)
+                if (!isRoots)
+                {
+                    float fl = dot(rgb, float3(0.299, 0.587, 0.114));
+                    rgb = lerp(rgb, float3(fl * 1.04, fl * 0.96, fl * 0.86), 0.34) * float3(0.86, 0.84, 0.80);
+                }
+
+                // Continuous smooth overlay of compacted GravelDirt (1,0) on trafficked pads (height-blended, NEVER flat concrete slab!)
+                [branch] if (!isRoots && packDrive > 0.08)
+                {
+                    float scP = scaleJitter / 1.75;
+                    float2 coordP = st.Project(wXY - centre, ax, ay) * scP * mirror + seed.zy + float2(0.37, 0.61);
+                    float2 gxP = st.Project(wDx, ax, ay) * scP * mirror * (0.5 * r48Span);
+                    float2 gyP = st.Project(wDy, ax, ay) * scP * mirror * (0.5 * r48Span);
+                    float2 uvP = 0.5 * (float2(1.0, 0.0) + r48Pad + frac(coordP) * r48Span);
+                    float3 pArh = Texture2DSampleGrad(StonyARH, GetMaterialSharedSampler(StonyARHSampler, Material.Clamp_WorldGroupSettings), uvP, gxP, gyP).rgb;
+                    float3 pRgb = Texture2DSampleGrad(StonyColor, GetMaterialSharedSampler(StonyColorSampler, Material.Clamp_WorldGroupSettings), uvP, gxP, gyP).rgb;
+                    // Deepen & enrich compacted gravel dirt so it harmonizes with dark ironstone rock instead of chalky beige!
+                    float pl = dot(pRgb, float3(0.299, 0.587, 0.114));
+                    pRgb = lerp(pRgb, float3(pl * 1.04, pl * 0.97, pl * 0.88), 0.25) * float3(0.62, 0.57, 0.50);
+                    float pW = smoothstep(0.18, 0.82, packDrive * 0.84 + (pArh.b - arh.b) * 0.34) * 0.68;
+                    rgb = lerp(rgb, pRgb, pW);
+                    arh = lerp(arh, pArh, pW);
+                    if (fineFade > 0.01)
+                    {
+                        float3 pN = UnpackNormalMap(Texture2DSampleGrad(StonyNormal, GetMaterialSharedSampler(StonyNormalSampler, Material.Clamp_WorldGroupSettings), uvP, gxP, gyP));
+                        micro = normalize(lerp(micro, pN, pW));
+                    }
+                }
+
+                // Continuous smooth overlay of damp DarkMud (0,1) in concave hollows & wet zones (height-blended into crevices!)
+                [branch] if (!isRoots && moistDrive > 0.14)
+                {
+                    float scM = scaleJitter / 1.85;
+                    float2 coordM = st.Project(wXY - centre, ax, ay) * scM * mirror + varH.xy;
+                    float2 gxM = st.Project(wDx, ax, ay) * scM * mirror * (0.5 * r48Span);
+                    float2 gyM = st.Project(wDy, ax, ay) * scM * mirror * (0.5 * r48Span);
+                    float2 uvM = 0.5 * (float2(0.0, 1.0) + r48Pad + frac(coordM) * r48Span);
+                    float3 mArh = Texture2DSampleGrad(StonyARH, GetMaterialSharedSampler(StonyARHSampler, Material.Clamp_WorldGroupSettings), uvM, gxM, gyM).rgb;
+                    float3 mRgb = Texture2DSampleGrad(StonyColor, GetMaterialSharedSampler(StonyColorSampler, Material.Clamp_WorldGroupSettings), uvM, gxM, gyM).rgb;
+                    float ml = dot(mRgb, float3(0.299, 0.587, 0.114));
+                    mRgb = lerp(mRgb, float3(ml * 1.02, ml * 0.96, ml * 0.88), 0.38) * float3(1.14, 1.18, 1.22) + float3(0.006, 0.005, 0.004);
+                    float mW = smoothstep(0.16, 0.84, moistDrive * 0.85 + (0.52 - arh.b) * 0.42) * 0.74;
+                    rgb = lerp(rgb, mRgb, mW);
+                    arh = lerp(arh, mArh, mW);
+                    if (fineFade > 0.01)
+                    {
+                        float3 mN = UnpackNormalMap(Texture2DSampleGrad(StonyNormal, GetMaterialSharedSampler(StonyNormalSampler, Material.Clamp_WorldGroupSettings), uvM, gxM, gyM));
+                        micro = normalize(lerp(micro, mN, mW));
+                    }
+                }
+
+                rgb *= lerp(0.95, 1.05, var2.z);
+
+                float2 mXY = micro.xy * mirror;
+                float2 worldNXY = ax * mXY.x + ay * mXY.y;
+                float2 tanNXY = TransformWorldVectorToTangent(Parameters.TangentToWorld, float3(worldNXY, 0.0)).xy;
+
+                w *= pow(lerp(0.60, 1.45, arh.b), 1.30);
+                colA += w * rgb;
+                nrmA += w * float3(tanNXY, micro.z);
+                arhA += w * arh;
+                shA  += w * localSh;
+                massA += w;
+            }
+        }
+        float invA = rcp(max(0.00001, massA));
+        soilCol = colA * invA;
+        soilArh = arhA * invA;
+        soilSh  = shA * invA;
+        soilNrm = normalize(nrmA * invA + float3(0.0, 0.0, 0.001));
+    }
+
+    // =========================================================================
+    // LAYER B: CONTINUOUS STRATIFIED IRONSTONE BEDROCK / COAL-SLAG (IM 2K 6-Step POM!)
+    //   Evaluated continuously across the entire rock/mud transition skirt -> ZERO harsh step border!
+    // =========================================================================
+    float3 sCol = soilCol;
+    float3 sNrm = soilNrm;
+    float3 sArh = soilArh;
+    float  sSh  = soilSh;
+
+    float imActive = max(rockDrive, coalDrive);
+    [branch] if (imActive > 0.04)
+    {
+        bool isCoal = (coalDrive > rockDrive * 0.88);
+        float2 imTile = isCoal ? float2(1.0, 1.0) : float2(1.0, 0.0);
+        float  imPhys = isCoal ? 1.42 : 2.20;
+        float  imPom  = isCoal ? 0.056 : 0.066;
+
+        float3 colB = 0.0, nrmB = 0.0, arhB = 0.0;
+        float shB = 0.0, massB = 0.0;
+
+        [unroll] for (int corner = 0; corner < 3; ++corner)
+        {
+            float w = max(0.0, weights[corner] - cornerCut);
+            [branch] if (w > 0.0005)
+            {
+                float2 key = cell + (corner == 0 ? (upper ? float2(1.0, 1.0) : float2(0.0, 0.0)) : (corner == 1 ? float2(1.0, 0.0) : float2(0.0, 1.0)));
+                float2 centre = float2(key.x + 0.5 * key.y, 0.8660254 * key.y) * pitch;
+
+                float3 seed = st.Hash(key + float2(71.13, -19.83));
+                float3 varH = st.Hash(key - float2(47.29, 93.11));
+                float3 var2 = st.Hash(key + float2(131.7, -41.5));
+
+                float sn, cs;
+                sincos(6.2831853 * varH.y, sn, cs);
+                float2 ax = float2(cs, sn);
+                float2 ay = float2(-sn, cs);
+                float2 mirror = step(0.5, var2.xy) * 2.0 - 1.0;
+                float scale = lerp(0.86, 1.14, varH.z) / imPhys;
+
+                float2 coord = st.Project(wXY - centre, ax, ay) * scale * mirror + seed.yz;
+                float2 gx = st.Project(wDx, ax, ay) * scale * mirror * (0.5 * imInner);
+                float2 gy = st.Project(wDy, ax, ay) * scale * mirror * (0.5 * imInner);
+                float2 uv = 0.5 * (imTile + imGutter + frac(coord) * imInner);
+
+                float3 arh = Texture2DSampleGrad(AtlasARH, GetMaterialSharedSampler(AtlasARHSampler, Material.Clamp_WorldGroupSettings), uv, gx, gy).rgb;
+                float localSh = 1.0;
+
+#if PIXELSHADER
+                [branch] if (pomFade > 0.02)
+                {
+                    float2 viewLocal = st.Project(viewXY, ax, ay) * scale * mirror;
+                    [branch] if (corner == domCorner)
+                    {
+                        float2 maxShift = viewLocal * (imPom * pomFade);
+                        float2 stepUV = maxShift / 6.0;
+                        float2 curC = coord;
+                        float curLayer = 1.0, prevH = 1.0;
+                        [unroll] for (int stp = 0; stp < 6; ++stp)
+                        {
+                            float2 qUV = 0.5 * (imTile + imGutter + frac(curC) * imInner);
+                            float curH = Texture2DSampleLevel(AtlasARH, GetMaterialSharedSampler(AtlasARHSampler, Material.Clamp_WorldGroupSettings), qUV, 0.0).b;
+                            if (curH >= curLayer)
+                            {
+                                float denom = max(0.001, (curH - curLayer) - (prevH - (curLayer + (1.0 / 6.0))));
+                                curC -= stepUV * saturate((curH - curLayer) / denom);
+                                break;
+                            }
+                            prevH = curH;
+                            curC += stepUV;
+                            curLayer -= (1.0 / 6.0);
+                        }
+                        coord = curC;
+                        uv = 0.5 * (imTile + imGutter + frac(coord) * imInner);
+                        arh = Texture2DSampleGrad(AtlasARH, GetMaterialSharedSampler(AtlasARHSampler, Material.Clamp_WorldGroupSettings), uv, gx, gy).rgb;
+
+                        float2 sunL = st.Project(float2(0.015, -0.011), ax, ay) * mirror;
+                        float shH = Texture2DSampleLevel(AtlasARH, GetMaterialSharedSampler(AtlasARHSampler, Material.Clamp_WorldGroupSettings), 0.5 * (imTile + imGutter + frac(coord + sunL) * imInner), 0.0).b;
+                        localSh = 1.0 - saturate((shH - arh.b) * 1.55) * 0.36 * pomFade;
+                    }
+                    else
+                    {
+                        coord += viewLocal * (imPom * 0.46 * pomFade * (arh.b - 0.5));
+                        uv = 0.5 * (imTile + imGutter + frac(coord) * imInner);
+                        arh = Texture2DSampleGrad(AtlasARH, GetMaterialSharedSampler(AtlasARHSampler, Material.Clamp_WorldGroupSettings), uv, gx, gy).rgb;
+                    }
+                }
+#endif
+                float3 rgb = Texture2DSampleGrad(AtlasBC, GetMaterialSharedSampler(AtlasBCSampler, Material.Clamp_WorldGroupSettings), uv, gx, gy).rgb;
+                float3 micro = float3(0.0, 0.0, 1.0);
+                if (fineFade > 0.01)
+                {
+                    micro = UnpackNormalMap(Texture2DSampleGrad(AtlasN, GetMaterialSharedSampler(AtlasNSampler, Material.Clamp_WorldGroupSettings), uv, gx, gy));
+                }
+
+                if (!isCoal)
+                {
+                    // Tame zebra highlight spikes into cohesive weathered ironstone slate harmonizing with yard soil!
+                    rgb = rgb * float3(0.76, 1.12, 1.48) + float3(0.008, 0.008, 0.008);
+                    float rl = dot(rgb, float3(0.299, 0.587, 0.114));
+                    // Soft highlight compression + slight desaturation kills harsh white/dark-brown stripes!
+                    float compL = rl / (1.0 + rl * 3.4);
+                    rgb *= (compL / max(0.0001, rl)) * 1.18;
+                    rgb = lerp(rgb, float3(compL * 1.18, compL * 1.08, compL * 0.96), 0.34);
+                }
+                else
+                {
+                    // Crushed dark coal-slag ballast with natural grey mineral sparkle
+                    rgb = rgb * float3(2.05, 2.02, 2.16) + float3(0.009, 0.008, 0.009);
+                }
+
+                rgb *= lerp(0.95, 1.05, var2.z);
+
+                float2 mXY = micro.xy * mirror;
+                float2 worldNXY = ax * mXY.x + ay * mXY.y;
+                float2 tanNXY = TransformWorldVectorToTangent(Parameters.TangentToWorld, float3(worldNXY, 0.0)).xy;
+
+                w *= pow(lerp(0.60, 1.45, arh.b), 1.30);
+                colB += w * rgb;
+                nrmB += w * float3(tanNXY, micro.z);
+                arhB += w * arh;
+                shB  += w * localSh;
+                massB += w;
+            }
+        }
+        float invB = rcp(max(0.00001, massB));
+        float3 rockCol = colB * invB;
+        float3 rockNrm = normalize(nrmB * invB + float3(0.0, 0.0, 0.001));
+        float3 rockArh = arhB * invB;
+        float  rockSh  = shB * invB;
+
+        // Physical weathering unity: camp soil/dust settles naturally into upward rock shelves & recessed rock fractures!
+        if (!isCoal)
+        {
+            float dustSettle = saturate(smoothstep(0.62, 0.96, upFace) * 0.42 + (1.0 - rockArh.b) * 0.34) * (1.0 - slopeFactor * 0.45);
+            rockCol = lerp(rockCol, soilCol * 0.94, dustSettle);
+            rockArh.g = lerp(rockArh.g, max(rockArh.g, soilArh.g), dustSettle * 0.70);
+        }
+
+        // TRUE HEIGHT-CONTRAST CREVICE INTERLOCK (soil fills low valleys, rock ridges poke smoothly through earth!)
+        float drive = isCoal ? coalDrive : rockDrive;
+        float hDiff = (rockArh.b - soilArh.b) * (isCoal ? 0.38 : 0.48);
+        float blendMask = smoothstep(0.20, 0.78, drive + hDiff + (macroFine - 0.5) * 0.16);
+
+        sCol = lerp(soilCol, rockCol, blendMask);
+        sNrm = normalize(lerp(soilNrm, rockNrm, blendMask));
+        sArh = lerp(soilArh, rockArh, blendMask);
+        sSh  = lerp(soilSh,  rockSh,  blendMask);
+    }
+
+    // =========================================================================
+    // LAYER C: FLOW-ALIGNED SCANNED CART & WHEELBARROW WHEEL RUTS (R48 T_Tire*!)
+    // =========================================================================
+    float rutFade = 1.0 - smoothstep(2600.0, 4800.0, camDist);
+    float rutMask = saturate(wear.g * (1.0 - 0.85 * slopeFactor) * (1.0 - smoothstep(0.45, 0.82, rockDrive))) * rutFade;
+    [branch] if (rutMask > 0.03)
+    {
+        const float rPitch = 2.35;
+        float2 rGrid = float2(wXY.x - 0.57735027 * wXY.y, 1.15470054 * wXY.y) / rPitch;
+        float2 rCell = floor(rGrid);
+        float2 rf = frac(rGrid);
+        bool rUp = (rf.x + rf.y) > 1.0;
+        float3 rBary = rUp ? float3(rf.x + rf.y - 1.0, 1.0 - rf.y, 1.0 - rf.x) : float3(1.0 - rf.x - rf.y, rf.x, rf.y);
+        float3 rW = rBary * rBary;
+
+        float3 tRgb = 0.0, tNrm = 0.0, tArh = 0.0;
+        float tMass = 0.0;
+        [unroll] for (int k = 0; k < 3; ++k)
+        {
+            float wk = rW[k];
+            [branch] if (wk > 0.002)
+            {
+                float2 rKey = rCell + (k == 0 ? (rUp ? float2(1.0, 1.0) : float2(0.0, 0.0)) : (k == 1 ? float2(1.0, 0.0) : float2(0.0, 1.0)));
+                float2 anchor = float2(rKey.x + 0.5 * rKey.y, 0.8660254 * rKey.y) * rPitch;
+                float2 aUV = clamp((anchor - maskOrigin) / maskSpan, 0.0, 1.0);
+                float4 aFlow = Texture2DSampleLevel(TrackFlow, GetMaterialSharedSampler(TrackFlowSampler, Material.Clamp_WorldGroupSettings), aUV, 0.0);
+                float2 rawT = aFlow.rg * 2.0 - 1.0;
+                float tLen = length(rawT);
+                float2 ax = (tLen > 0.05) ? (rawT / tLen) : float2(1.0, 0.0);
+                float2 ay = float2(-ax.y, ax.x);
+                float3 rSeed = st.Hash(rKey + float2(191.7, -43.2));
+                float mudTrack = step(rSeed.x, saturate(aFlow.b * 1.15 + saturate(Wet) * 0.45 + 0.30));
+                float phys = (mudTrack > 0.5) ? 2.0 : 2.6;
+                float2 loc = st.Project(wXY - anchor, ax, ay) / phys + float2(rSeed.y, rSeed.z * 0.25);
+                float2 invT = float2(0.5, 1.0);
+                float2 tileT = float2(mudTrack, 0.0);
+                float2 gxT = st.Project(wDx, ax, ay) * (r48Span / phys) * invT;
+                float2 gyT = st.Project(wDy, ax, ay) * (r48Span / phys) * invT;
+                float2 uvT = (tileT + r48Pad + frac(loc) * r48Span) * invT;
+                float3 ta = Texture2DSampleGrad(TireARH, GetMaterialSharedSampler(TireARHSampler, Material.Clamp_WorldGroupSettings), uvT, gxT, gyT).rgb;
+                float3 tc = Texture2DSampleGrad(TireColor, GetMaterialSharedSampler(TireColorSampler, Material.Clamp_WorldGroupSettings), uvT, gxT, gyT).rgb;
+                float3 tn = UnpackNormalMap(Texture2DSampleGrad(TireNormal, GetMaterialSharedSampler(TireNormalSampler, Material.Clamp_WorldGroupSettings), uvT, gxT, gyT));
+                float2 nXY = ax * tn.x + ay * tn.y;
+                nXY = TransformWorldVectorToTangent(Parameters.TangentToWorld, float3(nXY, 0.0)).xy;
+                wk *= lerp(0.68, 1.32, ta.b);
+                tRgb += wk * tc;
+                tNrm += wk * float3(nXY, tn.z);
+                tArh += wk * ta;
+                tMass += wk;
+            }
+        }
+        float invTM = rcp(max(0.00001, tMass));
+        tRgb *= invTM;
+        tNrm = normalize(tNrm * invTM + float3(0.0, 0.0, 0.001));
+        tArh *= invTM;
+
+        // Match tire track palette to cohesive earthy soil (rich damp umber-mud troughs!)
+        float tl = dot(tRgb, float3(0.299, 0.587, 0.114));
+        tRgb = lerp(tRgb, float3(tl * 1.02, tl * 0.96, tl * 0.88), 0.34) * float3(0.84, 0.80, 0.76);
+
+        float hEdge = smoothstep(0.08, 0.82, rutMask + (tArh.b - sArh.b) * 0.28);
+        tRgb *= lerp(1.0, 0.74, rutMask);
+        tArh.r *= lerp(1.0, 0.78, rutMask);
+        tArh.g = lerp(tArh.g, min(tArh.g, 0.52), rutMask * 0.68);
+        sCol = lerp(sCol, tRgb, hEdge);
+        sNrm = normalize(lerp(sNrm, tNrm, hEdge));
+        sArh = lerp(sArh, tArh, hEdge);
+    }
+
+    float sAO  = clamp(pow(saturate(sArh.r), 1.24) * sSh, 0.22, 1.0);
+    float sRgh = clamp(sArh.g, 0.26, 0.96);
+    float sH   = saturate(sArh.b);
+    // Boost fine stony normal crispness so flat mud/gravel matches rocky pit-wall tactile fidelity!
+    sNrm = normalize(float3(sNrm.xy * lerp(0.88, 1.56, fineFade), max(0.22, sNrm.z)));
+
+    // =========================================================================
+    // LAYER D: UNIFIED TONAL HARMONY, MICRO-GRIT AO, SOOT/RUST & WEATHER PUDDLES
+    // =========================================================================
+    float macroV = tflow.a * 0.50 + macroBroad * 0.50;
+    sCol *= lerp(float3(0.86, 0.88, 0.90), float3(1.10, 1.05, 0.98), macroV);
+
+    // Subtle Blast Furnace & rail-turntable coal-soot crevice darkening
+    float sootStain = saturate(wearW.b * (0.56 + 0.58 * (1.0 - sH)) * (1.0 - rockDrive * 0.55));
+    sCol = lerp(sCol, sCol * 0.46 + float3(0.012, 0.011, 0.012), sootStain * 0.48);
+    sRgh = lerp(sRgh, lerp(0.58, 0.90, sH), sootStain * 0.36);
+
+    // Subtle mineral iron-oxide dust near Crusher & ore stockpiles (muted earthy rust, NEVER neon orange)
+    float rustDust = saturate(wearW.a * smoothstep(0.28, 0.84, sH * 0.58 + macroFine * 0.46) * (1.0 - rockDrive * 0.45));
+    sCol = lerp(sCol, sCol * float3(1.08, 0.93, 0.82) + float3(0.009, 0.004, 0.002), rustDust * 0.34);
+
+    // Strong micro-cavity AO contrast sells real granular grit & stone depth across BOTH mud & rock!
+    sCol *= lerp(0.64, 1.06, sAO);
+
+    // Organic jagged-rim woodland humus & damp moss creeping from meadow edge
+    float rimFade = 1.0 - smoothstep(0.16, 0.78, zmW.r);
+    float rimMoss = rimFade * smoothstep(0.22, 0.76, (1.0 - sH) * 0.56 + macroMed * 0.52);
+    sCol = lerp(sCol, float3(0.042, 0.062, 0.022) * lerp(0.76, 1.18, sH), rimMoss * 0.66);
+    sRgh = lerp(sRgh, max(sRgh, 0.88), rimMoss * 0.55);
+
+    // Concave sump/rut moisture, standing puddles & live MPC_FPS_Weather
+    float totalWet = saturate(max(zmW.a * 0.82, flowW.b * 0.88) + saturate(Wet) * (0.65 + 0.35 * wear.g));
+    float damp = smoothstep(0.18, 0.78, totalWet);
+    sCol *= lerp(1.0, 0.62, damp);
+    sRgh  = lerp(sRgh, lerp(0.22, 0.38, sH), damp);
+
+    float puddleMask = smoothstep(0.18, 0.52, totalWet * 1.10 - 0.48 + (0.46 - sH) * 0.80);
+    [branch] if (puddleMask > 0.004)
+    {
+        sCol = lerp(sCol, sCol * 0.62, puddleMask);
+        sNrm = normalize(lerp(sNrm, float3(0.0, 0.0, 1.0), puddleMask * 0.90));
+        sRgh = lerp(sRgh, lerp(0.10, 0.17, macroFine), puddleMask);
+    }
+
+    BaseCol = sCol;
+    OutNormal = sNrm;
+    OutRoughness = sRgh;
+    OutAO = sAO;
+}
+#endif
+return BaseCol;

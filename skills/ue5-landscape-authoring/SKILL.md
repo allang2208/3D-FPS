@@ -14,6 +14,7 @@ description: FPSGAME 户外地编构建入口，用于丘陵景观、道路景�
 - 复用录像中的搭建方法，先查[逐章时间码与原始资料](../../Docs/Production/HillsForestPathStudy.md#按视频定位)。原创高度图、作者测试图和正式地图分别登记在[高度图制作记录](../../Docs/Production/HillsForestPathStudy.md#fpsgame-独立制作的丘陵高度图)。
 - 以[四主题操作说明](../../Docs/WorldGeneration/hills-landscape-themes.md)、[主题注册表](../../Tools/WorldGeneration/ForestVillage/landscape_themes.json)和[制作与校验入口](../../Tools/WorldGeneration/ForestVillage/landscape_themes.py)决定写哪个组件（`丘陵景观` / `道路景观` / `河流湖泊景观` / `平原景观·草原景观`）。生态层、分页及组合示例见[林地 PCG 分层](../../Docs/WorldGeneration/forest-village-ecology.md)。
 - 复用草原标准主题（`Plains-R6-Standard-v1.0`）、搭建 0–1,080 m 双层草海、处理有机生态交界、根治 UE 5.8 野花 TSR 闪动/模糊、二次开发 Megaplants 阔叶树或修复木桥骑马碰撞，读[草原标准主题与野花防闪规范](references/plains-grassland-and-anti-shimmer-standard.md)。
+- **新导入或接入任何可砍伐乔木**（普通静态树、Megaplants Nanite Assembly 树、骨骼树），必须按[可采伐树木导入、真几何截断与生态重生标准流程](references/harvestable-tree-truncation-standard.md)走完 `Export → Blender 几何截断(max(0,MinZ)+42cm)+年轮封盖 → UE5 入库(SM_CutStump/SM_CutUpper/DA_TreeCut+保留 Nanite 装配) → ForestStaticTreeHarvest 注册` 闭环，并排查装饰枯木/树桩顶部闭合度。
 - 做出可行走的凹凸，参考[路床残差](../../Docs/Production/HillsForestPathStudy.md#trail-cover-r21)、[自然地表起伏和水坑](../../Docs/Production/HillsForestPathStudy.md#hill-relief-pools-r28)、[村墙及山脚等高线](../../Docs/Production/HillsForestPathStudy.md#village-loess-r32)。露岩与碎石分用[岩壁和岩架](../../Docs/Production/HillsForestPathStudy.md#cliff-exposure-r35)、[坡脚堆积](../../Docs/Production/HillsForestPathStudy.md#cliff-talus-r36)。
 - 地表表现按[默认 B full 和全图草皮](../../Docs/Production/HillsForestPathStudy.md#continuous-meadow-r26)、[R27 细叶草替换](../../Docs/Production/HillsForestPathStudy.md#fine-meadow-r27)、[落叶随机边缘](../../Docs/Production/HillsForestPathStudy.md#road-leaf-edges-r34)复用。照明与时段按[林雾实装参数](../../Docs/Production/HillsForestPathStudy.md#forest-mist-r22)。
 - 联机与运行成本参照[正式图审查记录](../../Docs/WorldGeneration/forest-village-network-performance.md)。涉及角色档案、采伐或世界时钟时沿用现有权威实现。
@@ -24,3 +25,5 @@ description: FPSGAME 户外地编构建入口，用于丘陵景观、道路景�
 修改扫描泥路的实物尺度和车辙裁剪，见[村外道路的扫描材质](../_shared/ue5-landscape-authoring/references/terrain-and-surfaces.md#村外道路的扫描材质)。迁移 Nanite、流送或核对客机树木与地面，见[迁移林图的渲染和联机预算](../_shared/ue5-landscape-authoring/references/ecology-and-atmosphere.md#迁移林图的渲染和联机预算)。
 
 丘陵/村庄预设质量 CVar 分级、VSM 阴影/灯具滞回预算、远景夜灯接地剪影及林带 ISM/骨骼性能优化规范，跨参[温带丘陵与村庄性能优化规范](../ue5-performance-packaging/references/hills-village-gpu-hud-perf.md)。
+
+外围据点洞口封堵纯黑凹凸零反光岩壁（`Specular=0` + BC5 `UnpackNormalMap` UDN 三向法线）、M 键大地图 `MapRoadPaint` 黄色道路重烘、据点 Nanite 准入及 UE 5.8 无头命令小工具陷阱，读[外围矿洞纯黑岩壁、Nanite 与大地图道路重烘规范](references/outpost-adit-rock-nanite-and-worldmap-bake.md)。

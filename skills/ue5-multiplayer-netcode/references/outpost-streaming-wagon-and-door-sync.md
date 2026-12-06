@@ -18,10 +18,17 @@
 1. **下车同包乱序兜底**：随车 NPC 覆写 `OnRep_ReplicatedMovement()` 在 `MountedWagon.IsValid()` 时忽略服务器快照以防驾车抖动；但下车当帧若 `ReplicatedMovement` 先于 `MountedWagon = nullptr` 解包，会被静默丢弃。需记录 `bWasMountedOnClient`，在 `OnRep_WorkState()` 检测到由挂载变为非挂载时立即以 `GetReplicatedMovement()` 同步位置。
 2. **F6 重置清缓存**：跨世界代次（`Generation`）变化或 `DespawnCampOperations()` 销毁营地时，必须同步清空对话组件本地确认缓存（`ConfirmedOutpostRanks`）与应急抢运状态（`PendingRescueDay = -1`）。
 
-## 4. 参考实现
+## 4. 赤岭铁矿场（`IronMineCloseout20261206`）联机与带宽补充规范
 
-- `Source/FPSGAME/WorldGeneration/QuarryQuestSubsystem.{h,cpp}` / `LumberMillQuestSubsystem.{h,cpp}`
-- `Source/FPSGAME/WorldGeneration/QuarryOperationsSubsystem.{h,cpp}` / `LumberMillOperationsSubsystem.{h,cpp}`
-- `Source/FPSGAME/WorldGeneration/QuarryStoneWagon.{h,cpp}` / `LumberMillTimberWagon.{h,cpp}`
-- `Source/FPSGAME/WorldGeneration/QuarryWorkerActor.{h,cpp}` / `LumberMillWorkerActor.{h,cpp}`
+1. **工人与货运马车禁 `bAlwaysRelevant` 改距离网络剔除**：全图常驻 `bAlwaysRelevant = true` 会让远离据点的所有客户端持续接收复制通道更新。应设为 `bAlwaysRelevant = false` + `SetNetCullDistanceSquared(FMath::Square(18000.f))`（`180 m`，严格大于 `145/155 m` 客户端视觉驻留预热/卸载半径），并在 `EndPlay()` 中取消异步加载句柄、解绑 `TickPrerequisiteActor` 与清空视觉网格，保证客机进出相关距离零泄漏、零空指针。
+2. **据点环境特效严格客户端本地化**：洞口黑雾（`AIronMineAditMistVFX`）设 `bReplicates = false`，服务端 `NM_DedicatedServer` 在 `SyncAditMistVFX()` 与 `InitializePortalMist()` 双重早退/自毁，并在子系统 `Deinitialize()` 同步销毁，零专用服内存/Tick 开销。
+3. **联机权威与专属矿种路由**：矿场清剿怪、营地双开门与任务推进仅在非 `NM_Client` 权威端执行并走 `PersistentLevel` 复制；矿石采集按 `ForestOreHarvest` / `ProductionHarvestSubsystem` 在权威端区分石矿（采石场）与铁矿（铁矿场），客机仅同步表现与采集结果。
+
+## 5. 参考实现
+
+- `Source/FPSGAME/WorldGeneration/QuarryQuestSubsystem.{h,cpp}` / `LumberMillQuestSubsystem.{h,cpp}` / `IronMineQuestSubsystem.{h,cpp}`
+- `Source/FPSGAME/WorldGeneration/QuarryOperationsSubsystem.{h,cpp}` / `LumberMillOperationsSubsystem.{h,cpp}` / `IronMineOperationsSubsystem.{h,cpp}`
+- `Source/FPSGAME/WorldGeneration/QuarryStoneWagon.{h,cpp}` / `LumberMillTimberWagon.{h,cpp}` / `IronMineOreWagon.{h,cpp}`
+- `Source/FPSGAME/WorldGeneration/QuarryWorkerActor.{h,cpp}` / `LumberMillWorkerActor.{h,cpp}` / `IronMineWorkerActor.{h,cpp}`
+- `Source/FPSGAME/WorldGeneration/IronMineAditMistVFX.{h,cpp}`
 - `Source/FPSGAME/NPC/ChapelDialogueComponent.cpp`

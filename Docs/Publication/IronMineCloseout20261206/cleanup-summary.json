@@ -1,0 +1,55 @@
+{
+  "batch": "IronMineCloseout20261206",
+  "timestamp_utc": "2026-12-06T10:02:06Z",
+  "sha256_verified": true,
+  "external_full_manifest": "F:/FPSGAMEData/ArtProduction/IronMine/Closeout20261206/trash_archive_manifest.json",
+  "f_drive_trash_root": "F:/FPSGAMEData/trash/IronMineCloseout20261206",
+  "d_drive_trash_root": "D:/FPS3D/FPSGAME/trash/IronMineCloseout20261206",
+  "totals": {
+    "f_drive_files": 435,
+    "f_drive_mb": 509.31,
+    "d_drive_files": 18,
+    "d_drive_kb": 586.76
+  },
+  "categories_f_drive": [
+    {
+      "group": "ArtReviews QA captures (10 completed IronMine/AllCampsHair/Clothing dirs)",
+      "destination": "F:/FPSGAMEData/trash/IronMineCloseout20261206/ArtReviews/"
+    },
+    {
+      "group": "Intermediate UE commandlet logs (6 superseded logs)",
+      "destination": "F:/FPSGAMEData/trash/IronMineCloseout20261206/Logs/"
+    },
+    {
+      "group": "Discarded BlastFurnace_Ruined Meshy sources (7 files)",
+      "destination": "F:/FPSGAMEData/trash/IronMineCloseout20261206/DiscardedSources/IronMine-R1/"
+    }
+  ],
+  "archived_d_drive_tools": [
+    "Tools/WorldGeneration/ForestVillage/prepare_iron_mine_terrain_r1.py",
+    "Tools/WorldGeneration/ForestVillage/install_iron_mine_r1.py",
+    "Tools/WorldGeneration/ForestVillage/flush_iron_mine_landscape_gpu_r2.py",
+    "Tools/WorldGeneration/ForestVillage/audit_iron_mine_forensics.py",
+    "Tools/WorldGeneration/ForestVillage/qa_capture_iron_mine_r1.py",
+    "Tools/WorldGeneration/ForestVillage/qa_capture_iron_mine_r2.py",
+    "Tools/WorldGeneration/ForestVillage/qa_capture_iron_mine_r8.py",
+    "Tools/WorldGeneration/ForestVillage/qa_capture_iron_ore_rust_r9.py",
+    "Tools/WorldGeneration/ForestVillage/qa_capture_all_camps_hair_20261206.py",
+    "Tools/WorldGeneration/ForestVillage/qa_capture_all_camps_clothing_20261206.py",
+    "Tools/WorldGeneration/ForestVillage/qa_verify_obs_clean_studio_20261206.py",
+    "Tools/WorldGeneration/ForestVillage/qa_capture_iron_mine_adit_r10.py",
+    "Tools/WorldGeneration/ForestVillage/__pycache__/audit_iron_mine_forensics.cpython-311.pyc",
+    "Tools/WorldGeneration/ForestVillage/__pycache__/install_iron_mine_r2.cpython-311.pyc",
+    "Tools/WorldGeneration/ForestVillage/__pycache__/iron_mine_camp_dressing_r4.cpython-311.pyc",
+    "Tools/WorldGeneration/ForestVillage/__pycache__/prepare_iron_mine_usage_r4.cpython-311.pyc",
+    "Tools/WorldGeneration/ForestVillage/__pycache__/qa_capture_iron_mine_r2.cpython-311.pyc",
+    "Tools/WorldGeneration/ForestVillage/__pycache__/qa_capture_iron_mine_r8.cpython-311.pyc"
+  ],
+  "retained_production_assets": [
+    "/Game/ForestPathStudy/VillageRegion/IronMine/ (137 uassets + L_ForestIronMine.umap, 30/37 Nanite)",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/IronMine-R1 & IronMine-R2 (active editable sources)",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/IronMineOutpost20261205 (outpost UI art sources)",
+    "F:/FPSGAMEData/ArtProduction/IronMine/{R1-20261205,R2-20261205,Closure20261206,R10_AditBlackMistRock_20261206}/ (Before/ SHA-256 backups & JSON receipts)",
+    "Tools/WorldGeneration/ForestVillage/{acquire_quixel_iron_mine_r1,run_meshy_iron_mine_r1,postprocess_meshy_iron_mine_r1,build_iron_mine_precision_kits,install_iron_mine_materials_r1,prepare_iron_mine_terrain_r2,build_iron_mine_pit_and_ground_r2,pack_iron_mine_ground_atlas_r2,install_iron_mine_r2,prepare_iron_mine_usage_r4,iron_mine_camp_dressing_r4,build_iron_mine_adit_recess_r8,author_iron_mine_pickaxe_r8,repair_all_workwear_clothing_20261206,bake_all_camps_clothing_fixes_20261206,apply_iron_mine_closure_20261206,fix_iron_mine_adit_mist_and_rock_r10}.py + iron_mine_ground_displaced.ush + Tools/OutpostUpgrades/build_ironmine_outpost_art.py"
+  ]
+}
