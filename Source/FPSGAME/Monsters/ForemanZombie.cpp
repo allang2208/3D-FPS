@@ -2,6 +2,7 @@
 #include "ForemanProceduralWhipComponent.h"
 #include "ForemanSkillVFX.h"
 #include "ForemanWhipAnimInstance.h"
+#include "HammerMinerZombie.h"
 #include "LanternMinerZombie.h"
 #include "FatZombieAnimInstance.h"
 #include "FPSCombatHealthComponent.h"
@@ -16,6 +17,7 @@
 #include "../WorldGeneration/VillageDefenseCombat.h"
 #include "../WorldGeneration/VillageDefenseSection.h"
 #include "Animation/AnimSequence.h"
+#include "Components/AudioComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/SpotLightComponent.h"
@@ -77,57 +79,33 @@ AForemanZombie::AForemanZombie(const FObjectInitializer& ObjectInitializer) : Su
         PrimaryWeaponMesh->SetHiddenInGame(true);
     }
 
-    static ConstructorHelpers::FObjectFinder<USkeletalMesh> Model(TEXT("/Game/Monsters/ForemanZombie/Meshes/SK_ForemanZombie.SK_ForemanZombie"));
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> HelmetAsset(TEXT("/Game/Monsters/ForemanZombie/Props/SM_ForemanHelmet.SM_ForemanHelmet"));
-    static ConstructorHelpers::FObjectFinder<UMaterialInterface> BodyMat(TEXT("/Game/Monsters/ForemanZombie/Materials/M_ForemanZombie_Body.M_ForemanZombie_Body"));
-    static ConstructorHelpers::FObjectFinder<UMaterialInterface> HeadMat(TEXT("/Game/Monsters/ForemanZombie/Materials/M_ForemanZombie_Head.M_ForemanZombie_Head"));
-
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Idle(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Idle.A_ForemanZombie_Idle"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> IdleB(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Idle_B.A_ForemanZombie_Idle_B"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Walk(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Walk.A_ForemanZombie_Walk"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> WalkB(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Walk_B.A_ForemanZombie_Walk_B"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Whip(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Whip.A_ForemanZombie_Whip"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> WhipB(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Whip_B.A_ForemanZombie_Whip_B"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Howl(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Howl.A_ForemanZombie_Howl"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Hit(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Hit.A_ForemanZombie_Hit"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> HitB(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Hit_B.A_ForemanZombie_Hit_B"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Stagger(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Stagger.A_ForemanZombie_Stagger"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Death(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Death.A_ForemanZombie_Death"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> DeathB(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Death_B.A_ForemanZombie_Death_B"));
-
-    static ConstructorHelpers::FObjectFinder<USoundBase> WalkSfx(TEXT("/Game/Monsters/ForemanZombie/Audio/S_ForemanZombie_Walk.S_ForemanZombie_Walk"));
-    static ConstructorHelpers::FObjectFinder<USoundBase> WhipSfx(TEXT("/Game/Monsters/ForemanZombie/Audio/S_ForemanZombie_Whip.S_ForemanZombie_Whip"));
-    static ConstructorHelpers::FObjectFinder<USoundBase> HowlSfx(TEXT("/Game/Monsters/ForemanZombie/Audio/S_ForemanZombie_Howl.S_ForemanZombie_Howl"));
-    static ConstructorHelpers::FObjectFinder<USoundBase> DeathSfx(TEXT("/Game/Monsters/ForemanZombie/Audio/S_ForemanZombie_Death.S_ForemanZombie_Death"));
-
-    if (Model.Succeeded()) VisualMesh = Model.Object;
     WhipSkeletalAsset = nullptr; // Retired in favor of full-length 760 cm UForemanProceduralWhipComponent (zero unused sync-load!)
-    if (HelmetAsset.Succeeded() && MinerHelmet) MinerHelmet->SetStaticMesh(HelmetAsset.Object);
-    if (BodyMat.Succeeded()) { ForemanBodyMaterial = BodyMat.Object; MinerBodyMaterial = BodyMat.Object; }
-    if (HeadMat.Succeeded()) { ForemanHeadMaterial = HeadMat.Object; MinerHeadMaterial = HeadMat.Object; }
     MinerHandMaterial = nullptr;
     EmergeClip = nullptr; // Foreman spawns directly; his summoned Miner & LanternMiner minions emerge from underground!
-
-    auto ResetAndAdd = [](TArray<TObjectPtr<UAnimSequence>>& Pool, UAnimSequence* A, UAnimSequence* B = nullptr)
-    {
-        Pool.Reset();
-        if (A) Pool.Add(A);
-        if (B) Pool.Add(B);
-    };
-    if (Idle.Succeeded()) { IdleClip = Idle.Object; ResetAndAdd(IdleVariants, Idle.Object, IdleB.Object); }
-    if (Walk.Succeeded()) { WalkClip = Walk.Object; ResetAndAdd(WalkVariants, Walk.Object, WalkB.Object); }
-    if (Whip.Succeeded()) { AttackClip = Whip.Object; ResetAndAdd(WhipVariants, Whip.Object, WhipB.Object); }
-    if (Howl.Succeeded()) { HowlClip = Howl.Object; ResetAndAdd(HowlVariants, Howl.Object); }
-    if (Hit.Succeeded()) { HitReactionClip = Hit.Object; ResetAndAdd(HitVariants, Hit.Object, HitB.Object); }
-    if (Stagger.Succeeded()) { StaggerClip = Stagger.Object; ResetAndAdd(StaggerVariants, Stagger.Object); }
-    if (Death.Succeeded()) { DeathClip = Death.Object; ResetAndAdd(DeathVariants, Death.Object, DeathB.Object); }
-    AttackVariants.Reset();
-
-    if (WalkSfx.Succeeded()) { StepSoundA = WalkSfx.Object; StepSoundB = WalkSfx.Object; }
     AttackSound = nullptr;
-    if (WhipSfx.Succeeded()) { WhipCrackSound = WhipSfx.Object; SwingAttackSound = WhipSfx.Object; }
-    if (HowlSfx.Succeeded()) HowlSound = HowlSfx.Object;
-    if (DeathSfx.Succeeded()) NurseDeathSound = DeathSfx.Object;
+
+    // 230 cm hulking Lord idle & stride audio: deeper chest register, spaced heavy steps (zero 0.83s stomp overlap).
+    IdleVoiceVolume = 0.72f;
+    IdleVoicePitchMin = 0.84f;
+    IdleVoicePitchMax = 0.90f;
+    IdleVoiceFalloffCM = 980.f;
+    ChaseSoundCooldown = 10.0f;
+    ChaseSoundVolume = 0.42f;
+    ChaseSoundPitchMin = 0.68f;
+    ChaseSoundPitchMax = 0.74f;
+    StepStrideDistanceCM = 115.f;
+    MinStepIntervalSeconds = 0.62f;
+    StepSoundVolume = 0.34f;
+    StepPitchMin = 0.84f;
+    StepPitchMax = 0.92f;
+    StepFalloffDistanceCM = 920.f;
+    if (BodyVoice)
+    {
+        BodyVoice->VolumeMultiplier = IdleVoiceVolume;
+        BodyVoice->AttenuationOverrides.AttenuationShapeExtents = FVector(150.f, 0.f, 0.f);
+        BodyVoice->AttenuationOverrides.FalloffDistance = IdleVoiceFalloffCM;
+    }
+    if (StepVoice) StepVoice->AttenuationOverrides.FalloffDistance = StepFalloffDistanceCM;
 
     // Legacy skeletal whip subobject kept inert & hidden (preserves saved Blueprint compatibility)
     WhipMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("WhipMesh"));
@@ -151,7 +129,139 @@ AForemanZombie::AForemanZombie(const FObjectInitializer& ObjectInitializer) : Su
         HeadlampLight->SetRelativeRotation(FRotator(-10.f, 0.f, 0.f));
     }
 
+    // Keep Foreman's 760 cm XPBD whip root bone updating smoothly every frame without URO skip spikes.
+    if (GetMesh()) GetMesh()->bEnableUpdateRateOptimizations = false;
+
     ConfigureEquipmentLights();
+}
+
+void AForemanZombie::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIncludeVisuals)
+{
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Meshes/SK_ForemanZombie.SK_ForemanZombie")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Props/SM_ForemanHelmet.SM_ForemanHelmet")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Idle.A_ForemanZombie_Idle")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Idle_B.A_ForemanZombie_Idle_B")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Walk.A_ForemanZombie_Walk")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Walk_B.A_ForemanZombie_Walk_B")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Whip.A_ForemanZombie_Whip")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Whip_B.A_ForemanZombie_Whip_B")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Howl.A_ForemanZombie_Howl")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Hit.A_ForemanZombie_Hit")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Hit_B.A_ForemanZombie_Hit_B")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Stagger.A_ForemanZombie_Stagger")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Death.A_ForemanZombie_Death")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Death_B.A_ForemanZombie_Death_B")));
+    if (bIncludeVisuals)
+    {
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Materials/M_ForemanZombie_Body.M_ForemanZombie_Body")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Materials/M_ForemanZombie_Head.M_ForemanZombie_Head")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Materials/M_Foreman_WhipLeather.M_Foreman_WhipLeather")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Materials/M_Foreman_Brass.M_Foreman_Brass")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Audio/S_ForemanZombie_Walk.S_ForemanZombie_Walk")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Audio/S_ForemanZombie_Whip.S_ForemanZombie_Whip")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Audio/S_ForemanZombie_Howl.S_ForemanZombie_Howl")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/ForemanZombie/Audio/S_ForemanZombie_Death.S_ForemanZombie_Death")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Audio/S_MineZombie_Idle.S_MineZombie_Idle")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/FreeGameSoundsVol1/SFX/Pickaxe_Strike_Metal_Vein/Pickaxe_Strike_Metal_Vein_01.Pickaxe_Strike_Metal_Vein_01")));
+    }
+    // Foreman summons Pickaxe, Short-Hammer & LanternMiner squads during combat — include all paths so summons are 0-hitch!
+    AMinerZombie::GatherAssetPaths(Out, bIncludeVisuals);
+    AHammerMinerZombie::GatherAssetPaths(Out, bIncludeVisuals);
+    ALanternMinerZombie::GatherAssetPaths(Out, bIncludeVisuals);
+}
+
+void AForemanZombie::EnsureAssetsLoaded()
+{
+    if (bMinerAssetsLoaded || HasAnyFlags(RF_ClassDefaultObject)) return;
+    bMinerAssetsLoaded = true;
+
+    EnsureCommonMinerAudioAndAI();
+
+    if (!VisualMesh)
+        VisualMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Monsters/ForemanZombie/Meshes/SK_ForemanZombie.SK_ForemanZombie"));
+    if (MinerHelmet && !MinerHelmet->GetStaticMesh())
+    {
+        if (UStaticMesh* HelmetAsset = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Monsters/ForemanZombie/Props/SM_ForemanHelmet.SM_ForemanHelmet")))
+            MinerHelmet->SetStaticMesh(HelmetAsset);
+    }
+
+    auto ResetAndAdd = [](TArray<TObjectPtr<UAnimSequence>>& Pool, UAnimSequence* A, UAnimSequence* B = nullptr)
+    {
+        Pool.Reset();
+        if (A) Pool.Add(A);
+        if (B) Pool.Add(B);
+    };
+    if (!IdleClip)
+    {
+        UAnimSequence* Idle = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Idle.A_ForemanZombie_Idle"));
+        UAnimSequence* IdleB = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Idle_B.A_ForemanZombie_Idle_B"));
+        IdleClip = Idle; ResetAndAdd(IdleVariants, Idle, IdleB);
+    }
+    if (!WalkClip)
+    {
+        UAnimSequence* Walk = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Walk.A_ForemanZombie_Walk"));
+        UAnimSequence* WalkB = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Walk_B.A_ForemanZombie_Walk_B"));
+        WalkClip = Walk; ResetAndAdd(WalkVariants, Walk, WalkB);
+    }
+    if (!AttackClip)
+    {
+        UAnimSequence* Whip = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Whip.A_ForemanZombie_Whip"));
+        UAnimSequence* WhipB = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Whip_B.A_ForemanZombie_Whip_B"));
+        AttackClip = Whip; ResetAndAdd(WhipVariants, Whip, WhipB);
+    }
+    if (!HowlClip)
+    {
+        UAnimSequence* Howl = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Howl.A_ForemanZombie_Howl"));
+        HowlClip = Howl; ResetAndAdd(HowlVariants, Howl);
+    }
+    if (!HitReactionClip)
+    {
+        UAnimSequence* Hit = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Hit.A_ForemanZombie_Hit"));
+        UAnimSequence* HitB = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Hit_B.A_ForemanZombie_Hit_B"));
+        HitReactionClip = Hit; ResetAndAdd(HitVariants, Hit, HitB);
+    }
+    if (!StaggerClip)
+    {
+        UAnimSequence* Stagger = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Stagger.A_ForemanZombie_Stagger"));
+        StaggerClip = Stagger; ResetAndAdd(StaggerVariants, Stagger);
+    }
+    if (!DeathClip)
+    {
+        UAnimSequence* Death = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Death.A_ForemanZombie_Death"));
+        UAnimSequence* DeathB = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/ForemanZombie/Animations/A_ForemanZombie_Death_B.A_ForemanZombie_Death_B"));
+        DeathClip = Death; ResetAndAdd(DeathVariants, Death, DeathB);
+    }
+    AttackVariants.Reset();
+
+    if (GetNetMode() != NM_DedicatedServer)
+    {
+        if (!ForemanBodyMaterial)
+        {
+            ForemanBodyMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Monsters/ForemanZombie/Materials/M_ForemanZombie_Body.M_ForemanZombie_Body"));
+            MinerBodyMaterial = ForemanBodyMaterial;
+        }
+        if (!ForemanHeadMaterial)
+        {
+            ForemanHeadMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Monsters/ForemanZombie/Materials/M_ForemanZombie_Head.M_ForemanZombie_Head"));
+            MinerHeadMaterial = ForemanHeadMaterial;
+        }
+        if (!StepSoundA)
+        {
+            if (USoundBase* WalkSfx = LoadObject<USoundBase>(nullptr, TEXT("/Game/Monsters/ForemanZombie/Audio/S_ForemanZombie_Walk.S_ForemanZombie_Walk")))
+                { StepSoundA = WalkSfx; StepSoundB = WalkSfx; }
+        }
+        if (!WhipCrackSound)
+        {
+            WhipCrackSound = LoadObject<USoundBase>(nullptr, TEXT("/Game/Monsters/ForemanZombie/Audio/S_ForemanZombie_Whip.S_ForemanZombie_Whip"));
+            SwingAttackSound = WhipCrackSound;
+        }
+        if (!HowlSound)
+            HowlSound = LoadObject<USoundBase>(nullptr, TEXT("/Game/Monsters/ForemanZombie/Audio/S_ForemanZombie_Howl.S_ForemanZombie_Howl"));
+        if (!NurseDeathSound)
+            NurseDeathSound = LoadObject<USoundBase>(nullptr, TEXT("/Game/Monsters/ForemanZombie/Audio/S_ForemanZombie_Death.S_ForemanZombie_Death"));
+    }
+
     AlignVisual();
     AttachEquipment();
 }
@@ -266,10 +376,13 @@ void AForemanZombie::BeginPlay()
         NextSummonAt = Now + 8.5; // First underground summon shortly after engagement, then every 45s!
     }
     InitializeWhipPhysicsChain();
-    // Late-joiner protection: if joining while Foreman is already dead, drop procedural whip smoothly to ground!
-    if (!HasAuthority() && State == ENurseState::Dead)
+    // Late-joiner protection: sync active whip/howl/summon cue or dead whip drop cleanly!
+    if (!HasAuthority())
     {
-        DropWhipWithPhysics();
+        if (State == ENurseState::Dead)
+            DropWhipWithPhysics();
+        else if (ActionCue.Serial != 0)
+            OnRep_ActionCue();
     }
 }
 
@@ -377,7 +490,7 @@ bool AForemanZombie::CanSummonNow(APawn* Victim) const
 {
     if (!IsValid(Victim) || !HowlClip || State == ENurseState::Dead || State == ENurseState::Stagger || State == ENurseState::Attack || !AttackCooldownReady())
         return false;
-    if (SummonLanternCount <= 0 && SummonMinerCount <= 0) return false;
+    if (SummonLanternCount <= 0 && SummonMinerCount <= 0 && SummonHammerMinerCount <= 0) return false;
     if (!GetWorld() || GetWorld()->GetTimeSeconds() < NextSummonAt) return false;
     const float D = FVector::Dist2D(Victim->GetActorLocation(), GetActorLocation());
     if (D > SummonTriggerRangeCM || FMath::Abs(Victim->GetActorLocation().Z - GetActorLocation().Z) > 460.f)
@@ -765,24 +878,31 @@ void AForemanZombie::ExecuteSummonSquad()
         : GetActorForwardVector().GetSafeNormal2D();
     if (Fwd.IsNearlyZero()) Fwd = FVector::ForwardVector;
 
-    // Semicircle formation in front/flanks of Foreman: center slot = LanternMiner, flanking 4 slots = Miners!
+    // Semicircle formation in front/flanks of Foreman:
+    // center slot (0 deg) = 1x LanternMiner, inner flanks (-46/+46 deg) = 2x Pickaxe Miners, outer flanks (-92/+92 deg) = 2x Short-Hammer Miners!
     const int32 WantLanterns = FMath::Min(SummonLanternCount, Budget);
-    const int32 WantMiners = FMath::Min(SummonMinerCount, FMath::Max(0, Budget - WantLanterns));
+    const int32 RemAfterLantern = FMath::Max(0, Budget - WantLanterns);
+    const int32 WantPickaxes = FMath::Min(SummonMinerCount, RemAfterLantern);
+    const int32 WantHammers = FMath::Min(SummonHammerMinerCount, FMath::Max(0, RemAfterLantern - WantPickaxes));
 
-    TArray<bool> SpawnRoles;
-    for (int32 I = 0; I < WantLanterns; ++I) SpawnRoles.Add(true);
-    for (int32 I = 0; I < WantMiners; ++I) SpawnRoles.Add(false);
+    enum class ESummonRole : uint8 { Lantern, Pickaxe, Hammer };
+    TArray<ESummonRole> SpawnRoles;
+    SpawnRoles.Reserve(WantLanterns + WantPickaxes + WantHammers);
+    for (int32 I = 0; I < WantLanterns; ++I) SpawnRoles.Add(ESummonRole::Lantern);
+    for (int32 I = 0; I < WantPickaxes; ++I) SpawnRoles.Add(ESummonRole::Pickaxe);
+    for (int32 I = 0; I < WantHammers; ++I) SpawnRoles.Add(ESummonRole::Hammer);
 
     static constexpr float FormationAngles[] = { 0.f, -46.f, 46.f, -92.f, 92.f, -135.f, 135.f, 175.f };
     static constexpr float FormationDists[]  = { 275.f, 255.f, 255.f, 310.f, 310.f, 345.f, 345.f, 360.f };
 
     TArray<FVector> UsedSpots;
     int32 SpawnedLanterns = 0;
-    int32 SpawnedMiners = 0;
+    int32 SpawnedPickaxes = 0;
+    int32 SpawnedHammers = 0;
 
     for (int32 Idx = 0; Idx < SpawnRoles.Num(); ++Idx)
     {
-        const bool bIsLantern = SpawnRoles[Idx];
+        const ESummonRole SummonRole = SpawnRoles[Idx];
         const float PrefAng = FormationAngles[Idx % UE_ARRAY_COUNT(FormationAngles)];
         const float PrefDist = FMath::Clamp(FormationDists[Idx % UE_ARRAY_COUNT(FormationDists)], SummonMinRadiusCM, SummonMaxRadiusCM);
 
@@ -791,21 +911,26 @@ void AForemanZombie::ExecuteSummonSquad()
             continue;
         UsedSpots.Add(GroundSpot);
 
-        const FVector SpawnLoc = GroundSpot + FVector(0.f, 0.f, 92.5f); // Miner/Lantern capsule half-height = 91.5 cm
+        const FVector SpawnLoc = GroundSpot + FVector(0.f, 0.f, 92.5f); // Miner/Hammer/Lantern capsule half-height = 91.5 cm
         const FVector FaceTarget = IsValid(Victim) ? (Victim->GetActorLocation() - SpawnLoc).GetSafeNormal2D() : Fwd;
         const FRotator SpawnRot = FaceTarget.IsNearlyZero() ? Fwd.Rotation() : FaceTarget.Rotation();
 
         FActorSpawnParameters SP;
         SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
 
-        AMinerZombie* Spawned = bIsLantern
-            ? static_cast<AMinerZombie*>(World->SpawnActor<ALanternMinerZombie>(ALanternMinerZombie::StaticClass(), SpawnLoc, SpawnRot, SP))
-            : World->SpawnActor<AMinerZombie>(AMinerZombie::StaticClass(), SpawnLoc, SpawnRot, SP);
+        AMinerZombie* Spawned = nullptr;
+        if (SummonRole == ESummonRole::Lantern)
+            Spawned = World->SpawnActor<ALanternMinerZombie>(ALanternMinerZombie::StaticClass(), SpawnLoc, SpawnRot, SP);
+        else if (SummonRole == ESummonRole::Hammer)
+            Spawned = World->SpawnActor<AHammerMinerZombie>(AHammerMinerZombie::StaticClass(), SpawnLoc, SpawnRot, SP);
+        else
+            Spawned = World->SpawnActor<AMinerZombie>(AMinerZombie::StaticClass(), SpawnLoc, SpawnRot, SP);
         if (!Spawned) continue;
 
         SummonedMinions.Add(Spawned);
-        if (bIsLantern) ++SpawnedLanterns;
-        else ++SpawnedMiners;
+        if (SummonRole == ESummonRole::Lantern) ++SpawnedLanterns;
+        else if (SummonRole == ESummonRole::Hammer) ++SpawnedHammers;
+        else ++SpawnedPickaxes;
 
         // Play underground climb-out animation + billowing subterranean black smoke eruption!
         Spawned->BeginUndergroundEmerge(SummonEmergeSeconds);
@@ -818,8 +943,8 @@ void AForemanZombie::ExecuteSummonSquad()
         }
     }
 
-    UE_LOG(LogTemp, Display, TEXT("FOREMAN_SUMMON_SQUAD %s lanterns=%d miners=%d living=%d next_cd=%.0fs"),
-        *GetName(), SpawnedLanterns, SpawnedMiners, SummonedMinions.Num(), SummonCooldownSeconds);
+    UE_LOG(LogTemp, Display, TEXT("FOREMAN_SUMMON_SQUAD %s lanterns=%d pickaxes=%d hammers=%d living=%d next_cd=%.0fs"),
+        *GetName(), SpawnedLanterns, SpawnedPickaxes, SpawnedHammers, SummonedMinions.Num(), SummonCooldownSeconds);
 }
 
 void AForemanZombie::MulticastForemanHowl_Implementation(FVector_NetQuantize GroundOrigin, FVector_NetQuantizeNormal GroundNormal, float MaxRadiusCM)

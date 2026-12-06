@@ -24,8 +24,11 @@
 #include "BlindSupplicantMonster.h"
 #include "MantisM27Monster.h"
 #include "SpitterZombie.h"
+#include "HammerMinerZombie.h"
 #include "LanternMinerZombie.h"
+#include "DemolisherMinerZombie.h"
 #include "ForemanZombie.h"
+#include "SupportBeamBrute.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterToughnessProfiles.h"
 #include "Components/ActorComponent.h"
@@ -99,7 +102,10 @@ bool Get(const AActor* Target,FMonsterCoreStats& Out)
     else if(const auto* M27=Cast<AMantisM27Monster>(Target))
     {Fill(M27->PhysicalDefense,M27->MagicalDefense,M27->CriticalResistance,M27->CombatAttributeWeight,M27->Level,M27->Rank,EMonsterToughnessClass::Light);}
     else if(const auto* FM=Cast<AForemanZombie>(Target)){Fill(87,22,45,15.02,FM->Level>0?FM->Level:8,FM->Rank,EMonsterToughnessClass::Colossal);}
+    else if(const auto* SB=Cast<ASupportBeamBrute>(Target)){Fill(79,10,42,10.96,SB->Level>0?SB->Level:6,SB->Rank,EMonsterToughnessClass::Heavy);} // {56,14,3,42,8,7}
+    else if(const auto* DM=Cast<ADemolisherMinerZombie>(Target)){Fill(54,18,26,11.32,DM->Level>0?DM->Level:6,DM->Rank,EMonsterToughnessClass::Heavy);} // {50,28,14,26,12,10}
     else if(const auto* LM=Cast<ALanternMinerZombie>(Target)){Fill(40,32,18,11.4,LM->Level>0?LM->Level:6,LM->Rank,EMonsterToughnessClass::Heavy);} // {46,23,20,18,22,18}
+    else if(const auto* HM=Cast<AHammerMinerZombie>(Target)){Fill(33,5,19,5.38,HM->Level>0?HM->Level:4,HM->Rank,EMonsterToughnessClass::Light);} // {18,16,3,19,4,5}
     else if(const auto* MZ=Cast<AMinerZombie>(Target)){Fill(31,5,18,4.88,MZ->Level>0?MZ->Level:4,MZ->Rank,EMonsterToughnessClass::Light);} // {16,13,3,18,4,5}
     else if(const auto* N=Cast<ANurseZombie>(Target)){Fill(0,0,0,2.76,N->Level>0?N->Level:3,N->Rank,EMonsterToughnessClass::Light);} // {3,27,3,0,0,3}
     else if(Target->ActorHasTag(TEXT("FatZombie")))Fill(35,4,20,4.6,4,EMonsterRank::Normal,EMonsterToughnessClass::Heavy);

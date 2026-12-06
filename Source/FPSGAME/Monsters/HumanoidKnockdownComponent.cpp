@@ -360,8 +360,8 @@ void UHumanoidKnockdownComponent::TunePhysics()
     };
     float Sum=0.f;
     for (auto* Body:Mesh->Bodies) if (Body && Body->BodySetup.IsValid()) Sum+=Weight(Body->BodySetup->BoneName);
-    const float Mass=Humanoid()->ActorHasTag(TEXT("FatZombie"))?200.f:Humanoid()->ActorHasTag(TEXT("ForemanZombie"))?185.f:Humanoid()->ActorHasTag(TEXT("Mutant3"))?100.f:65.f;
-    const bool bMinerCorpse=bCorpse && (Humanoid()->ActorHasTag(TEXT("MinerZombie")) || Humanoid()->ActorHasTag(TEXT("LanternMinerZombie")) || Humanoid()->ActorHasTag(TEXT("ForemanZombie")));
+    const float Mass=Humanoid()->ActorHasTag(TEXT("FatZombie"))?200.f:Humanoid()->ActorHasTag(TEXT("ForemanZombie"))?185.f:Humanoid()->ActorHasTag(TEXT("SupportBeamBrute"))?170.f:Humanoid()->ActorHasTag(TEXT("Mutant3"))?100.f:65.f;
+    const bool bMinerCorpse = IsMinerCorpseOwner();
     for (auto* Body:Mesh->Bodies)
     {
         if (!Body || !Body->BodySetup.IsValid()) continue;
@@ -372,11 +372,13 @@ void UHumanoidKnockdownComponent::TunePhysics()
         const bool bTorso=Bone==PelvisBone || Name.Contains(TEXT("spine"));
         Body->SetMassOverride(Mass*Weight(Bone)/FMath::Max(1.f,Sum),true);
         const bool bRelaxWitchCorpse=bCorpse && bGroundCorpseFeet;
-        Body->LinearDamping=bMinerCorpse?.35f:.25f;
-        Body->AngularDamping=bMinerCorpse?(bTorso?2.4f:1.9f):
+        // Limp gravity-driven corpse damping for all miners (Miner/Lantern/Demolisher/Foreman):
+        // prevents stiff hovering elbows/knees on slopes and kneeling detonation handoffs.
+        Body->LinearDamping=bMinerCorpse?.22f:.25f;
+        Body->AngularDamping=bMinerCorpse?(bTorso?1.05f:.80f):
             bGroundCorpseFeet?(bRelaxWitchCorpse?(bTorso?1.f:.8f):(bTorso?4.f:2.6f)):(bTorso?1.2f:1.f);
         Body->UpdateDampingProperties();
-        Body->SetMaxAngularVelocityInRadians(bMinerCorpse?8.5f:10.f,false);
+        Body->SetMaxAngularVelocityInRadians(bMinerCorpse?10.f:10.f,false);
         Body->SetMaxDepenetrationVelocity(bMinerCorpse?60.f:80.f);
         const bool bConnectedWitchCorpse=bCorpse && bGroundCorpseFeet;
         Body->SetPositionSolverIterationCount(bMinerCorpse?24:(bCorpse?16:8));
@@ -427,16 +429,38 @@ void UHumanoidKnockdownComponent::TunePhysics()
             Joint->SetAngularSwing2Limit(ACM_Limited,30.f);
             Joint->SetAngularTwistLimit(ACM_Limited,25.f);
         }
+        else if (bMinerCorpse)
+        {
+            // Relax live combat spine/shoulder/hip envelopes on death so corpses drape completely limp
+            // onto slopes/curbs and never prop upright on stiff arms or kneeling thighs.
+            if (ChildName.StartsWith(TEXT("spine")))
+            {
+                Joint->SetAngularSwing1Limit(ACM_Limited,32.f);
+                Joint->SetAngularSwing2Limit(ACM_Limited,24.f);
+                Joint->SetAngularTwistLimit(ACM_Limited,18.f);
+            }
+            else if (ChildName == TEXT("leftarm") || ChildName == TEXT("rightarm"))
+            {
+                Joint->SetAngularSwing1Limit(ACM_Limited,85.f);
+                Joint->SetAngularSwing2Limit(ACM_Limited,65.f);
+                Joint->SetAngularTwistLimit(ACM_Limited,45.f);
+            }
+            else if (ChildName.Contains(TEXT("upleg")))
+            {
+                Joint->SetAngularSwing1Limit(ACM_Limited,68.f);
+                Joint->SetAngularSwing2Limit(ACM_Limited,34.f);
+                Joint->SetAngularTwistLimit(ACM_Limited,24.f);
+            }
+        }
         Joint->SetAngularVelocityTarget(FVector::ZeroVector);
         Joint->SetAngularDriveParams(0.f,12.f,500.f);
-        // The Witch's corpse asset has anatomical leg hinge frames. A bounded
-        // linear correction retains sewn-body connections without projecting
-        // limb rotations or forcing an upright reference pose.
+        // Bounded linear-only projection keeps joints sewn together without fighting gravity
+        // or locking limb rotations into an upright/kneeling reference pose!
         const bool bConnectedWitchCorpse=bCorpse && bGroundCorpseFeet;
         const bool bProjectCorpse=bConnectedWitchCorpse || bMinerCorpse;
-        Joint->SetProjectionParams(bProjectCorpse,bMinerCorpse?.25f:(bConnectedWitchCorpse?.35f:0.f),
-            bMinerCorpse?.25f:0.f,
-            bProjectCorpse?2.f:8.f,bMinerCorpse?15.f:(bConnectedWitchCorpse?180.f:30.f));
+        Joint->SetProjectionParams(bProjectCorpse,bMinerCorpse?.30f:(bConnectedWitchCorpse?.35f:0.f),
+            0.f,
+            bProjectCorpse?2.f:8.f,bProjectCorpse?180.f:30.f);
         Joint->SetShockPropagationParams(false,0.f);
     }
 }
@@ -453,6 +477,70 @@ void UHumanoidKnockdownComponent::StartAnimatedFall(UAnimSequence* Clip, float S
     if (Clip) { PosePlayer()->RecoverFromSnapshot(Clip,Pose,.12f); PosePlayer()->SetCombatTime(StartTime); }
     else PosePlayer()->HoldSnapshot(Pose);
     Phase=EHumanoidKnockdownPhase::AnimatedFall; PhaseAge=ProbeAge=StableAge=0;
+}
+
+bool UHumanoidKnockdownComponent::IsMinerCorpseOwner() const
+{
+    const auto* N = Humanoid();
+    return bCorpse && N && (
+        N->ActorHasTag(TEXT("MinerZombie")) ||
+        N->ActorHasTag(TEXT("HammerMinerZombie")) ||
+        N->ActorHasTag(TEXT("LanternMinerZombie")) ||
+        N->ActorHasTag(TEXT("DemolisherMinerZombie")) ||
+        N->ActorHasTag(TEXT("ForemanZombie")) ||
+        N->ActorHasTag(TEXT("SupportBeamBrute")));
+}
+
+bool UHumanoidKnockdownComponent::IsCorpseTorsoRestedOnGround(float& OutPelvisClearance) const
+{
+    OutPelvisClearance = 0.f;
+    const auto* Mesh = BodyMesh();
+    const auto* N = Humanoid();
+    if (!Mesh || !N || !Mesh->GetWorld()) return true;
+
+    const bool bLargeBrute = N->ActorHasTag(TEXT("ForemanZombie")) || N->ActorHasTag(TEXT("SupportBeamBrute")) || N->ActorHasTag(TEXT("FatZombie"));
+    const float MaxRestPelvisHeight = bLargeBrute ? 56.f : 42.f;
+
+    FCollisionObjectQueryParams Objects;
+    Objects.AddObjectTypesToQuery(ECC_WorldStatic);
+    Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
+    const FCollisionQueryParams Query(SCENE_QUERY_STAT(MonsterCorpseTorsoRest), false, N);
+
+    // 1) Check direct torso/pelvis body bottom contact with walkable ground
+    bool bTorsoNearFloor = false;
+    for (const FBodyInstance* Body : Mesh->Bodies)
+    {
+        if (!Body || !Body->BodySetup.IsValid() || !Body->IsInstanceSimulatingPhysics() ||
+            Body->GetCollisionEnabled() == ECollisionEnabled::NoCollision)
+            continue;
+        const FName Bone = Body->BodySetup->BoneName;
+        const FString Lower = Bone.ToString().ToLower();
+        if (Bone != PelvisBone && !Lower.Contains(TEXT("spine")) && Lower != TEXT("pelvis") && Lower != TEXT("hips"))
+            continue;
+        const FBox Bounds = Body->GetBodyBounds();
+        if (!Bounds.IsValid) continue;
+        const FVector Bottom(Bounds.GetCenter().X, Bounds.GetCenter().Y, Bounds.Min.Z);
+        FHitResult Hit;
+        if (Mesh->GetWorld()->LineTraceSingleByObjectType(Hit, Bottom + FVector(0, 0, 12), Bottom - FVector(0, 0, 32), Objects, Query) &&
+            Hit.ImpactNormal.Z > 0.45f && (Bottom.Z - Hit.ImpactPoint.Z) <= 16.f)
+        {
+            bTorsoNearFloor = true;
+            break;
+        }
+    }
+
+    // 2) Measure pelvis elevation above walkable floor underneath it
+    const FVector PelvisLoc = MonsterRagdollPhysics::BoneWorldTransform(Mesh, PelvisBone).GetLocation();
+    FHitResult FloorHit;
+    if (Mesh->GetWorld()->LineTraceSingleByObjectType(FloorHit, PelvisLoc + FVector(0, 0, 28), PelvisLoc - FVector(0, 0, 220), Objects, Query) &&
+        FloorHit.ImpactNormal.Z > 0.45f)
+    {
+        OutPelvisClearance = static_cast<float>(PelvisLoc.Z - FloorHit.ImpactPoint.Z);
+        if (bTorsoNearFloor || OutPelvisClearance <= MaxRestPelvisHeight)
+            return true;
+        return false;
+    }
+    return bTorsoNearFloor;
 }
 
 bool UHumanoidKnockdownComponent::FindGround(FHitResult& Ground) const
@@ -633,10 +721,23 @@ void UHumanoidKnockdownComponent::TickComponent(float Dt,ELevelTick Type,FActorC
         FHitResult Ground; bGrounded=FindGround(Ground);
         const bool bPassiveCorpse=bCorpse && !bGroundCorpseFeet;
         const bool bSlow=MonsterRagdollPhysics::IsSettled(Mesh,bPassiveCorpse?10.f:20.f,bPassiveCorpse?.3f:.5f);
-        StableAge=bGrounded && bSlow?StableAge+ProbeDt:0.f;
+        float PelvisClearance = 0.f;
+        const bool bTorsoRested = !bCorpse || IsCorpseTorsoRestedOnGround(PelvisClearance);
+        // Never freeze a kneeling/perched miner corpse just because one foot or hand touched the ground:
+        // if the pelvis is still hovering upright and nearly motionless, apply a gentle horizontal topple nudge!
+        if (bCorpse && bGrounded && !bTorsoRested && bSlow && IsMinerCorpseOwner() && PhaseAge > 0.85f && PhaseAge < 2.8f)
+        {
+            FVector NudgeDir = (-N->GetActorForwardVector()).GetSafeNormal2D();
+            if (NudgeDir.IsNearlyZero()) NudgeDir = FVector::BackwardVector;
+            Mesh->AddImpulseToAllBodiesBelow(NudgeDir * 115.f + FVector(0.f, 0.f, -65.f), PelvisBone, true);
+            Mesh->WakeAllRigidBodies();
+        }
+        StableAge=(bGrounded && bTorsoRested && bSlow)?StableAge+ProbeDt:0.f;
         // Never freeze an airborne corpse solely because its wall-clock budget expired.
+        // Require torso ground rest before freezing unless the extended hard deadline (CorpseSettleDeadline + 3.5s) is reached.
         if ((StableAge>(bCorpse?.65f:.35f) && PhaseAge>(bCorpse?2.f:.55f)) ||
-            (bGrounded && PhaseAge>CorpseSettleDeadline))
+            (bGrounded && bTorsoRested && PhaseAge>CorpseSettleDeadline) ||
+            (bGrounded && PhaseAge>(CorpseSettleDeadline + 3.5f)))
         {
             if (bCorpse) { FreezeCorpse(); return; }
             StopPhysicsWithPose(); Phase=EHumanoidKnockdownPhase::Downed; PhaseAge=0;

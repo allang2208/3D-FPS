@@ -14,6 +14,10 @@ ASecurityDroppedHat::ASecurityDroppedHat()
     HatBody->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     HatBody->SetGenerateOverlapEvents(false);
     HatBody->SetCanEverAffectNavigation(false);
+    HatBody->bReceivesDecals = false;
+    HatBody->SetVisibleInRayTracing(false);
+    HatBody->bAffectDistanceFieldLighting = false;
+    HatBody->SetCullDistance(4500.f);
     HatBody->SetLinearDamping(.25f);
     HatBody->SetAngularDamping(.65f);
 }

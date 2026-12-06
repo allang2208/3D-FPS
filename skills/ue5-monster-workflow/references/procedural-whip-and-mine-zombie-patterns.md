@@ -26,3 +26,8 @@
 
 1. **绝不直接 `FindComponentByClass<UCombatStatusFormula>()` 写 Buff**：部分怪物（含默认矿工）初始未预挂 `UCombatStatusFormula`，直接 `FindComponentByClass` 会静默返回空导致既无数值增益也无 HUD 状态图标。统一改为 `UCombatStatusFormula::GetOrAdd(Target)`；`AddInspire()` 内同步登记 HUD `"inspire"` 条目、挂载 `UForemanInspireAuraComponent` 并调用 `ForceNetUpdate()`。
 2. **HUD 优先级与脚下贴地光环**：在 `ColdSteelHUDNavigation.cpp` 将 `"inspire"` 置顶（优先级 `1`）保证怪物头顶/屏上状态栏可见；`UForemanInspireAuraComponent` 与 `AForemanRallyWaveVFX` 的贴地射线需对 `ECC_Visibility` 做回退，避免仅扫 `ECC_WorldStatic` 在自定义地面通道上失灵，半透明扩散红白环以 `OpacityScale = 0.68` 兼顾辨识度与暗场景通透感。
+
+## 4. 矿工家族子类扩展（爆破专家 / 搬运工 / 短锤矿工）与高位碎屑防悬空（2026-12-06）
+
+1. **移除 `"MinerZombie"` 标签的新子类 10 处必查入口**：凡继承 `AMinerZombie` 且移除 `"MinerZombie"` 改加专属 Tag 的新怪（如 `AHammerMinerZombie`、`ADemolisherMinerZombie`、`ASupportBeamBrute`），必须全链路核对：① `HumanoidKnockdownComponent::IsMinerCorpseOwner()`（漏写会跳过矿工尸体贴地防浮空逻辑）；② `MonsterCombatComponent`（血条名 + `PrepareAttack` 派发）；③ `MonsterCoreStats` 与 `check_monster_core_stats.py`；④ `MonsterToughnessProfiles` + `monster-toughness.json`；⑤ `MonsterPreloadRegistry`（含未加载类路径字符串分支）；⑥ `HolyLightTargets` 亡灵判定；⑦ `NurseZombie::EnsureSharedHumanoidAudioLoaded` 攻击音白名单；⑧ `DevelopmentSpawnComponent` F6 刷怪；⑨ `AForemanZombie::GatherAssetPaths`（若可被工头召唤）；⑩ `Config/DefaultGame.ini` 常驻 Cook。
+2. **高位撞击木屑/碎石防空中悬停**：碎屑落地探测严禁使用 `LineTraceSingleByChannel(..., ECC_WorldStatic)`（会命中胸口高度的玩家胶囊或盾牌，把 `FloorLocalZ` 钳在 `0` 导致木屑定格浮空）；必须改用 `LineTraceSingleByObjectType(ECollisionChannel::ECC_WorldStatic)` + `ImpactNormal.Z >= 0.55f` + 基于角色脚底的 `KnownFloorWorldZ` 钳制，高位碎屑默认做水平径向飞溅而非竖直冲天。参考实现：`Source/FPSGAME/Monsters/SupportBeamBrute.cpp`（`ASupportBeamDebrisBurst::LaunchBurst`）。

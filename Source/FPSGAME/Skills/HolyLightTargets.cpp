@@ -45,8 +45,8 @@ bool HolyLightTargets::IsZombie(const AActor* Target)
     // Include all zombie & undead species tags across village/mine/dungeon rosters.
     return Target&&(Target->ActorHasTag(TEXT("Zombie"))||Target->ActorHasTag(TEXT("NurseZombie"))
         ||Target->ActorHasTag(TEXT("FatZombie"))||Target->ActorHasTag(TEXT("SpitterZombie"))
-        ||Target->ActorHasTag(TEXT("MinerZombie"))||Target->ActorHasTag(TEXT("LanternMinerZombie"))
-        ||Target->ActorHasTag(TEXT("ForemanZombie"))||Target->ActorHasTag(TEXT("InfectedDog"))
+        ||Target->ActorHasTag(TEXT("MinerZombie"))||Target->ActorHasTag(TEXT("HammerMinerZombie"))||Target->ActorHasTag(TEXT("LanternMinerZombie"))||Target->ActorHasTag(TEXT("DemolisherMinerZombie"))
+        ||Target->ActorHasTag(TEXT("ForemanZombie"))||Target->ActorHasTag(TEXT("SupportBeamBrute"))||Target->ActorHasTag(TEXT("InfectedDog"))
         ||Target->ActorHasTag(TEXT("Undead"))||Target->ActorHasTag(TEXT("HandBrain"))
         ||Target->ActorHasTag(TEXT("Mutant3"))||Target->ActorHasTag(TEXT("Witch")));
 }

@@ -14,11 +14,13 @@
 #include "../WorldGeneration/VillageDefenseSection.h"
 #include "AIController.h"
 #include "Animation/AnimSequence.h"
+#include "Components/AudioComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/DamageEvents.h"
+#include "Engine/GameInstance.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -28,7 +30,9 @@
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "PhysicsEngine/BodyInstance.h"
+#include "PhysicsEngine/ConstraintInstance.h"
 #include "PhysicsEngine/PhysicsAsset.h"
+#include "PhysicsEngine/SkeletalBodySetup.h"
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundBase.h"
 #include "TimerManager.h"
@@ -63,67 +67,48 @@ AMinerZombie::AMinerZombie(const FObjectInitializer& ObjectInitializer) : Super(
 
     Combat->DizzyPlayRate = 0.85f;
 
-    static ConstructorHelpers::FObjectFinder<USkeletalMesh> Model(TEXT("/Game/Monsters/MineZombies/Meshes/SK_MinerZombie_Base.SK_MinerZombie_Base"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Idle(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Idle.A_MinerZombie_Idle"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> IdleB(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Idle_B.A_MinerZombie_Idle_B"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> IdleC(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Idle_C.A_MinerZombie_Idle_C"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Walk(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Walk.A_MinerZombie_Walk"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> WalkB(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Walk_B.A_MinerZombie_Walk_B"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> WalkC(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Walk_C.A_MinerZombie_Walk_C"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Attack(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Attack.A_MinerZombie_Attack"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> AttackB(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Attack_B.A_MinerZombie_Attack_B"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> AttackC(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Attack_C.A_MinerZombie_Attack_C"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Death(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Death.A_MinerZombie_Death"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> DeathB(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Death_B.A_MinerZombie_Death_B"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Hit(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Hit.A_MinerZombie_Hit"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> HitB(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Hit_B.A_MinerZombie_Hit_B"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Stagger(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Stagger.A_MinerZombie_Stagger"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> StaggerB(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Stagger_B.A_MinerZombie_Stagger_B"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Emerge(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Emerge.A_MinerZombie_Emerge"));
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> HelmetAsset(TEXT("/Game/Monsters/MineZombies/Props/SM_MinerHelmet.SM_MinerHelmet"));
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> PickaxeAsset(TEXT("/Game/Monsters/MineZombies/Props/SM_MinerPickaxe.SM_MinerPickaxe"));
-    static ConstructorHelpers::FObjectFinder<UMaterialInterface> BodyMat(TEXT("/Game/Monsters/MineZombies/Materials/M_MinerZombie_Body.M_MinerZombie_Body"));
-    static ConstructorHelpers::FObjectFinder<UMaterialInterface> HeadMat(TEXT("/Game/Monsters/MineZombies/Materials/M_MinerZombie_Head.M_MinerZombie_Head"));
-    static ConstructorHelpers::FObjectFinder<UMaterialInterface> HandMat(TEXT("/Game/Monsters/MineZombies/Materials/M_MinerZombie_Hand.M_MinerZombie_Hand"));
-    static ConstructorHelpers::FObjectFinder<USoundBase> WalkSfx(TEXT("/Game/Monsters/MineZombies/Audio/S_MinerZombie_Walk.S_MinerZombie_Walk"));
-    static ConstructorHelpers::FObjectFinder<USoundBase> SlamSfx(TEXT("/Game/Monsters/MineZombies/Audio/S_MinerZombie_Slam.S_MinerZombie_Slam"));
-    static ConstructorHelpers::FObjectFinder<USoundBase> DeathSfx(TEXT("/Game/Monsters/MineZombies/Audio/S_MinerZombie_Death.S_MinerZombie_Death"));
-    static ConstructorHelpers::FObjectFinder<USoundBase> HelmetClangSfx(TEXT("/Game/FreeGameSoundsVol1/SFX/Pickaxe_Strike_Metal_Vein/Pickaxe_Strike_Metal_Vein_01.Pickaxe_Strike_Metal_Vein_01"));
-    static ConstructorHelpers::FClassFinder<AAIController> AI(TEXT("/Game/Monsters/AI/BP_MonsterAIController"));
-
-    VisualMesh = Model.Object;
-    IdleClip = Idle.Object;
-    WalkClip = Walk.Object;
-    AttackClip = Attack.Object;
-    DeathClip = Death.Object;
-    HitReactionClip = Hit.Object;
-    StaggerClip = Stagger.Object;
-    if (Emerge.Succeeded()) EmergeClip = Emerge.Object;
-    auto AddIfValid = [](TArray<TObjectPtr<UAnimSequence>>& Pool, UAnimSequence* Seq) { if (Seq) Pool.Add(Seq); };
-    AddIfValid(IdleVariants, Idle.Object); AddIfValid(IdleVariants, IdleB.Object); AddIfValid(IdleVariants, IdleC.Object);
-    AddIfValid(WalkVariants, Walk.Object); AddIfValid(WalkVariants, WalkB.Object); AddIfValid(WalkVariants, WalkC.Object);
-    AddIfValid(AttackVariants, Attack.Object); AddIfValid(AttackVariants, AttackB.Object); AddIfValid(AttackVariants, AttackC.Object);
-    AddIfValid(HitVariants, Hit.Object); AddIfValid(HitVariants, HitB.Object);
-    AddIfValid(StaggerVariants, Stagger.Object); AddIfValid(StaggerVariants, StaggerB.Object);
-    AddIfValid(DeathVariants, Death.Object); AddIfValid(DeathVariants, DeathB.Object);
-    if (BodyMat.Succeeded()) MinerBodyMaterial = BodyMat.Object;
-    if (HeadMat.Succeeded()) MinerHeadMaterial = HeadMat.Object;
-    if (HandMat.Succeeded()) MinerHandMaterial = HandMat.Object;
-
-    if (WalkSfx.Succeeded()) { StepSoundA = WalkSfx.Object; StepSoundB = WalkSfx.Object; }
+    // Restrained mine-family movement audio: prevents Chase-bark spam & rapid double-accent footstep overlap!
+    ChaseSoundCooldown = 9.0f;
+    ChaseSoundVolume = 0.34f;
+    ChaseSoundPitchMin = 0.76f;
+    ChaseSoundPitchMax = 0.84f;
+    StepStrideDistanceCM = 98.f;
+    MinStepIntervalSeconds = 0.44f;
+    StepSoundVolume = 0.26f;
+    StepPitchMin = 0.91f;
+    StepPitchMax = 1.05f;
+    StepFalloffDistanceCM = 720.f;
+    if (BodyVoice)
+    {
+        BodyVoice->VolumeMultiplier = IdleVoiceVolume;
+        BodyVoice->bOverrideAttenuation = true;
+        BodyVoice->AttenuationOverrides.bAttenuate = true;
+        BodyVoice->AttenuationOverrides.bSpatialize = true;
+        BodyVoice->AttenuationOverrides.DistanceAlgorithm = EAttenuationDistanceModel::NaturalSound;
+        BodyVoice->AttenuationOverrides.AttenuationShapeExtents = FVector(120.f, 0.f, 0.f);
+        BodyVoice->AttenuationOverrides.FalloffDistance = IdleVoiceFalloffCM;
+    }
+    if (StepVoice)
+    {
+        StepVoice->AttenuationOverrides.FalloffDistance = StepFalloffDistanceCM;
+    }
     // Sync swing SFX with actual downswing inside SetAttackAnimationTime rather than frame-0 windup!
     AttackSound = nullptr;
-    if (SlamSfx.Succeeded()) SwingAttackSound = SlamSfx.Object;
-    if (HelmetClangSfx.Succeeded()) HelmetDeflectSound = HelmetClangSfx.Object;
-    if (DeathSfx.Succeeded()) NurseDeathSound = DeathSfx.Object;
-    if (AI.Succeeded()) AIControllerClass = AI.Class;
+
+    if (GetMesh())
+    {
+        GetMesh()->bEnableUpdateRateOptimizations = true;
+    }
 
     MinerHelmet = CreateDefaultSubobject<USecurityHatComponent>(TEXT("MinerHelmet"));
     MinerHelmet->SetupAttachment(GetMesh(), TEXT("Head"));
     MinerHelmet->HeadBone = TEXT("Head");
     MinerHelmet->bEnableHelmetHitbox = true;
     MinerHelmet->bOwnerHandlesDetach = true;
-    if (HelmetAsset.Succeeded()) MinerHelmet->SetStaticMesh(HelmetAsset.Object);
+    MinerHelmet->bReceivesDecals = false;
+    MinerHelmet->SetVisibleInRayTracing(false);
+    MinerHelmet->bAffectDistanceFieldLighting = false;
+    MinerHelmet->SetCullDistance(5000.f);
 
     HeadlampLight = CreateDefaultSubobject<USpotLightComponent>(TEXT("HeadlampLight"));
     HeadlampLight->SetupAttachment(MinerHelmet);
@@ -132,16 +117,183 @@ AMinerZombie::AMinerZombie(const FObjectInitializer& ObjectInitializer) : Super(
 
     PrimaryWeaponMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PrimaryWeaponMesh"));
     PrimaryWeaponMesh->SetupAttachment(GetMesh(), TEXT("RightHand"));
-    if (PickaxeAsset.Succeeded()) PrimaryWeaponMesh->SetStaticMesh(PickaxeAsset.Object);
     PrimaryWeaponMesh->SetMobility(EComponentMobility::Movable);
     PrimaryWeaponMesh->BodyInstance.bAutoWeld = false;
     PrimaryWeaponMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     PrimaryWeaponMesh->SetGenerateOverlapEvents(false);
     PrimaryWeaponMesh->SetCanEverAffectNavigation(false);
+    PrimaryWeaponMesh->bReceivesDecals = false;
+    PrimaryWeaponMesh->SetVisibleInRayTracing(false);
+    PrimaryWeaponMesh->bAffectDistanceFieldLighting = false;
+    PrimaryWeaponMesh->SetCullDistance(5000.f);
 
     ConfigureEquipmentLights();
+}
+
+void AMinerZombie::GatherSharedBasePaths(TArray<FSoftObjectPath>& Out, bool bIncludeVisuals)
+{
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Meshes/SK_MinerZombie_Base.SK_MinerZombie_Base")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Death.A_MinerZombie_Death")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Death_B.A_MinerZombie_Death_B")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Hit.A_MinerZombie_Hit")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Hit_B.A_MinerZombie_Hit_B")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Stagger.A_MinerZombie_Stagger")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Stagger_B.A_MinerZombie_Stagger_B")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Props/SM_MinerHelmet.SM_MinerHelmet")));
+    if (bIncludeVisuals)
+    {
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Audio/S_MineZombie_Idle.S_MineZombie_Idle")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/FreeGameSoundsVol1/SFX/Pickaxe_Strike_Metal_Vein/Pickaxe_Strike_Metal_Vein_01.Pickaxe_Strike_Metal_Vein_01")));
+    }
+}
+
+void AMinerZombie::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIncludeVisuals)
+{
+    GatherSharedBasePaths(Out, bIncludeVisuals);
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Idle.A_MinerZombie_Idle")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Idle_B.A_MinerZombie_Idle_B")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Idle_C.A_MinerZombie_Idle_C")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Walk.A_MinerZombie_Walk")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Walk_B.A_MinerZombie_Walk_B")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Walk_C.A_MinerZombie_Walk_C")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Attack.A_MinerZombie_Attack")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Attack_B.A_MinerZombie_Attack_B")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Attack_C.A_MinerZombie_Attack_C")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Emerge.A_MinerZombie_Emerge")));
+    if (bIncludeVisuals)
+    {
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Props/SM_MinerPickaxe.SM_MinerPickaxe")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Materials/M_MinerZombie_Body.M_MinerZombie_Body")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Materials/M_MinerZombie_Head.M_MinerZombie_Head")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Materials/M_MinerZombie_Hand.M_MinerZombie_Hand")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Audio/S_MinerZombie_Walk.S_MinerZombie_Walk")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Audio/S_MinerZombie_Slam.S_MinerZombie_Slam")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Audio/S_MinerZombie_Death.S_MinerZombie_Death")));
+    }
+}
+
+void AMinerZombie::EnsureCommonMinerAudioAndAI()
+{
+    // ANurseZombie sets AIControllerClass = AMonsterAIController::StaticClass() (whose Behavior is nullptr).
+    // Always upgrade base AAIController / AMonsterAIController to BP_MonsterAIController_C so BT_Monster runs!
+    if (!AIControllerClass || AIControllerClass == AAIController::StaticClass() || AIControllerClass == AMonsterAIController::StaticClass())
+    {
+        if (UClass* AIClass = LoadClass<AAIController>(nullptr, TEXT("/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C")))
+        {
+            AIControllerClass = AIClass;
+        }
+    }
+    if (GetNetMode() != NM_DedicatedServer)
+    {
+        if (!NurseIdleSound)
+            NurseIdleSound = LoadObject<USoundBase>(nullptr, TEXT("/Game/Monsters/MineZombies/Audio/S_MineZombie_Idle.S_MineZombie_Idle"));
+        if (!HelmetDeflectSound)
+            HelmetDeflectSound = LoadObject<USoundBase>(nullptr, TEXT("/Game/FreeGameSoundsVol1/SFX/Pickaxe_Strike_Metal_Vein/Pickaxe_Strike_Metal_Vein_01.Pickaxe_Strike_Metal_Vein_01"));
+    }
+}
+
+void AMinerZombie::EnsureMinerSharedBodyAndBaseClips()
+{
+    if (!VisualMesh)
+        VisualMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Monsters/MineZombies/Meshes/SK_MinerZombie_Base.SK_MinerZombie_Base"));
+    if (MinerHelmet && !MinerHelmet->GetStaticMesh())
+    {
+        if (UStaticMesh* HelmetAsset = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Monsters/MineZombies/Props/SM_MinerHelmet.SM_MinerHelmet")))
+            MinerHelmet->SetStaticMesh(HelmetAsset);
+    }
+    auto AddIfValid = [](TArray<TObjectPtr<UAnimSequence>>& Pool, UAnimSequence* Seq) { if (Seq) Pool.AddUnique(Seq); };
+    if (!DeathClip)
+    {
+        UAnimSequence* Death = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Death.A_MinerZombie_Death"));
+        UAnimSequence* DeathB = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Death_B.A_MinerZombie_Death_B"));
+        DeathClip = Death;
+        AddIfValid(DeathVariants, Death); AddIfValid(DeathVariants, DeathB);
+    }
+    if (!HitReactionClip)
+    {
+        UAnimSequence* Hit = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Hit.A_MinerZombie_Hit"));
+        UAnimSequence* HitB = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Hit_B.A_MinerZombie_Hit_B"));
+        HitReactionClip = Hit;
+        AddIfValid(HitVariants, Hit); AddIfValid(HitVariants, HitB);
+    }
+    if (!StaggerClip)
+    {
+        UAnimSequence* Stagger = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Stagger.A_MinerZombie_Stagger"));
+        UAnimSequence* StaggerB = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Stagger_B.A_MinerZombie_Stagger_B"));
+        StaggerClip = Stagger;
+        AddIfValid(StaggerVariants, Stagger); AddIfValid(StaggerVariants, StaggerB);
+    }
+}
+
+void AMinerZombie::EnsureAssetsLoaded()
+{
+    if (bMinerAssetsLoaded || HasAnyFlags(RF_ClassDefaultObject)) return;
+    bMinerAssetsLoaded = true;
+
+    EnsureCommonMinerAudioAndAI();
+    EnsureMinerSharedBodyAndBaseClips();
+
+    auto AddIfValid = [](TArray<TObjectPtr<UAnimSequence>>& Pool, UAnimSequence* Seq) { if (Seq) Pool.AddUnique(Seq); };
+    if (!IdleClip)
+    {
+        UAnimSequence* Idle = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Idle.A_MinerZombie_Idle"));
+        UAnimSequence* IdleB = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Idle_B.A_MinerZombie_Idle_B"));
+        UAnimSequence* IdleC = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Idle_C.A_MinerZombie_Idle_C"));
+        IdleClip = Idle;
+        AddIfValid(IdleVariants, Idle); AddIfValid(IdleVariants, IdleB); AddIfValid(IdleVariants, IdleC);
+    }
+    if (!WalkClip)
+    {
+        UAnimSequence* Walk = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Walk.A_MinerZombie_Walk"));
+        UAnimSequence* WalkB = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Walk_B.A_MinerZombie_Walk_B"));
+        UAnimSequence* WalkC = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Walk_C.A_MinerZombie_Walk_C"));
+        WalkClip = Walk;
+        AddIfValid(WalkVariants, Walk); AddIfValid(WalkVariants, WalkB); AddIfValid(WalkVariants, WalkC);
+    }
+    if (!AttackClip)
+    {
+        UAnimSequence* Attack = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Attack.A_MinerZombie_Attack"));
+        UAnimSequence* AttackB = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Attack_B.A_MinerZombie_Attack_B"));
+        UAnimSequence* AttackC = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Attack_C.A_MinerZombie_Attack_C"));
+        AttackClip = Attack;
+        AddIfValid(AttackVariants, Attack); AddIfValid(AttackVariants, AttackB); AddIfValid(AttackVariants, AttackC);
+    }
+    if (!EmergeClip)
+        EmergeClip = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_MinerZombie_Emerge.A_MinerZombie_Emerge"));
+
+    if (GetNetMode() != NM_DedicatedServer)
+    {
+        if (PrimaryWeaponMesh && !PrimaryWeaponMesh->GetStaticMesh())
+        {
+            if (UStaticMesh* PickaxeAsset = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Monsters/MineZombies/Props/SM_MinerPickaxe.SM_MinerPickaxe")))
+                PrimaryWeaponMesh->SetStaticMesh(PickaxeAsset);
+        }
+        if (!MinerBodyMaterial)
+            MinerBodyMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Monsters/MineZombies/Materials/M_MinerZombie_Body.M_MinerZombie_Body"));
+        if (!MinerHeadMaterial)
+            MinerHeadMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Monsters/MineZombies/Materials/M_MinerZombie_Head.M_MinerZombie_Head"));
+        if (!MinerHandMaterial)
+            MinerHandMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Monsters/MineZombies/Materials/M_MinerZombie_Hand.M_MinerZombie_Hand"));
+        if (!StepSoundA)
+        {
+            if (USoundBase* WalkSfx = LoadObject<USoundBase>(nullptr, TEXT("/Game/Monsters/MineZombies/Audio/S_MinerZombie_Walk.S_MinerZombie_Walk")))
+                { StepSoundA = WalkSfx; StepSoundB = WalkSfx; }
+        }
+        if (!SwingAttackSound)
+            SwingAttackSound = LoadObject<USoundBase>(nullptr, TEXT("/Game/Monsters/MineZombies/Audio/S_MinerZombie_Slam.S_MinerZombie_Slam"));
+        if (!NurseDeathSound)
+            NurseDeathSound = LoadObject<USoundBase>(nullptr, TEXT("/Game/Monsters/MineZombies/Audio/S_MinerZombie_Death.S_MinerZombie_Death"));
+    }
+
     AlignVisual();
     AttachEquipment();
+}
+
+void AMinerZombie::PostInitializeComponents()
+{
+    EnsureAssetsLoaded();
+    Super::PostInitializeComponents();
 }
 
 bool AMinerZombie::GetMeshRefBoneTransform(const USkeletalMesh* MeshAsset, FName BoneName, FTransform& OutTransform)
@@ -283,6 +435,7 @@ void AMinerZombie::ConfigureEquipmentLights()
 void AMinerZombie::OnConstruction(const FTransform& Transform)
 {
     Super::OnConstruction(Transform);
+    EnsureAssetsLoaded();
     AlignVisual();
     AttachEquipment();
 }
@@ -323,16 +476,57 @@ USoundAttenuation* AMinerZombie::GetCachedSoundAttenuation(float FalloffDistance
 
 void AMinerZombie::BeginPlay()
 {
+    EnsureAssetsLoaded();
     if (!Combat->HitClip && HitReactionClip) Combat->HitClip = HitReactionClip;
     if (!Combat->DizzyClip && StaggerClip) Combat->DizzyClip = StaggerClip;
     AlignVisual();
     AttachEquipment();
+
+    const bool bIsDedicated = (GetNetMode() == NM_DedicatedServer)
+        || IsRunningDedicatedServer()
+        || (GetWorld() && GetWorld()->GetGameInstance() && GetWorld()->GetGameInstance()->IsDedicatedServerInstance());
+    if (BodyVoice && !bIsDedicated)
+    {
+        BodyVoice->SetVolumeMultiplier(IdleVoiceVolume);
+        BodyVoice->SetPitchMultiplier(FMath::FRandRange(IdleVoicePitchMin, IdleVoicePitchMax));
+        BodyVoice->AttenuationOverrides.DistanceAlgorithm = EAttenuationDistanceModel::NaturalSound;
+        BodyVoice->AttenuationOverrides.FalloffDistance = IdleVoiceFalloffCM;
+    }
+
     Super::BeginPlay();
+
+    if (BodyVoice)
+    {
+        if (bIsDedicated)
+        {
+            BodyVoice->Stop();
+            BodyVoice->SetSound(nullptr);
+            BodyVoice->SetComponentTickEnabled(false);
+        }
+        else if (BodyVoice->Sound && State != ENurseState::Dead)
+        {
+            const float RawDuration = BodyVoice->Sound->Duration;
+            const float LoopSpan = (RawDuration > 0.5f && RawDuration < 120.f) ? RawDuration : 7.8f;
+            if (BodyVoice->IsPlaying()) BodyVoice->Stop();
+            BodyVoice->Play(FMath::FRandRange(0.f, LoopSpan * 0.92f));
+        }
+    }
+    if (StepVoice && bIsDedicated)
+    {
+        StepVoice->Stop();
+        StepVoice->SetSound(nullptr);
+        StepVoice->SetComponentTickEnabled(false);
+    }
 
     if (GetNetMode() == NM_DedicatedServer && HeadlampLight)
     {
         HeadlampLight->SetVisibility(false);
         HeadlampLight->SetComponentTickEnabled(false);
+    }
+    // Keep server AlwaysTickPoseAndRefreshBones for authoritative bone hitboxes, while off-screen clients skip 55-bone tick!
+    if (!HasAuthority() && GetMesh())
+    {
+        GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
     }
     if (bEmerging) ApplyEmergePresentation();
     UpdateEquipmentVisuals(0.f);
@@ -420,6 +614,13 @@ void AMinerZombie::ApplyEmergePresentation()
 void AMinerZombie::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    // Keep pre-ragdoll death animation grounded on slopes/steps/airborne kills instead of popping/hovering mid-air!
+    if (State == ENurseState::Dead && !bRagdollActive && GetMesh() && !GetMesh()->IsSimulatingPhysics())
+    {
+        UpdatePreRagdollDeathGrounding(DeltaSeconds, ShouldMoveActorForPreRagdollDeathGrounding());
+        if (GetNetMode() != NM_DedicatedServer) UpdateEquipmentVisuals(DeltaSeconds);
+        return;
+    }
     if (bEmerging && State != ENurseState::Dead)
     {
         EmergeElapsed += DeltaSeconds;
@@ -440,7 +641,7 @@ void AMinerZombie::Tick(float DeltaSeconds)
         return;
     }
     // Anti-freeze walk guard: NEVER let any Miner/Lantern/Foreman freeze on a mid-stride walk frame when stationary!
-    if (State == ENurseState::Chase && !(Knockdown && Knockdown->IsControlling()))
+    if (ShouldRunLowSpeedChaseGuard() && State == ENurseState::Chase && !(Knockdown && Knockdown->IsControlling()))
     {
         const float Speed2D = GetVelocity().Size2D();
         if (Speed2D < 16.f)
@@ -533,7 +734,7 @@ bool AMinerZombie::IsHeadOrHelmetHit(const FHitResult& Hit) const
 void AMinerZombie::OnHelmetDetachedStateChanged(bool bDetached)
 {
     if (HeadlampLight) HeadlampLight->SetVisibility(!bDetached && State != ENurseState::Dead);
-    if (!bDetached || bHelmetCapsuleAdapted) return;
+    if (!bDetached || bHelmetCapsuleAdapted || State == ENurseState::Dead || bRagdollActive) return;
     bHelmetCapsuleAdapted = true;
     if (UCapsuleComponent* Cap = GetCapsuleComponent())
     {
@@ -749,7 +950,7 @@ void AMinerZombie::ReleaseMeshPropWithPhysics(UStaticMeshComponent* Prop, FName 
         Prop->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         return;
     }
-    FTransform Release = Prop->GetComponentTransform();
+    const FTransform Release = Prop->GetComponentTransform();
     FVector Linear = GetVelocity() * 0.5f;
     FVector Angular = FVector::ZeroVector;
     if (const auto* Hand = GetMesh()->GetBodyInstance(HandBone); Hand && Hand->IsInstanceSimulatingPhysics())
@@ -759,10 +960,12 @@ void AMinerZombie::ReleaseMeshPropWithPhysics(UStaticMeshComponent* Prop, FName 
     }
     Prop->BodyInstance.bAutoWeld = false;
     Prop->SetMobility(EComponentMobility::Movable);
+    Prop->SetUsingAbsoluteRotation(false);
     Prop->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
     Prop->SetWorldTransform(Release, false, nullptr, ETeleportType::TeleportPhysics);
     Prop->SetCollisionProfileName(TEXT("PhysicsActor"));
     Prop->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+    Prop->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
     Prop->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
     Prop->SetEnableGravity(true);
     Prop->SetLinearDamping(0.15f);
@@ -814,9 +1017,112 @@ void AMinerZombie::ComputeDeathMomentum(FVector& OutExtraLinear, FVector& OutAng
     OutAngular = FVector::CrossProduct(FVector::UpVector, PushDir) * (1.15f * WallScale);
 }
 
+bool AMinerZombie::TraceWalkableDeathFloor(const FVector& Origin, float TraceUp, float TraceDown, FHitResult& OutHit) const
+{
+    UWorld* World = GetWorld();
+    if (!World) return false;
+    FCollisionObjectQueryParams Objects;
+    Objects.AddObjectTypesToQuery(ECC_WorldStatic);
+    Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(MinerWalkableDeathFloor), false, this);
+    TArray<FHitResult> Hits;
+    const FVector Start = Origin + FVector(0.f, 0.f, TraceUp);
+    const FVector End = Origin - FVector(0.f, 0.f, TraceDown);
+    if (!World->LineTraceMultiByObjectType(Hits, Start, End, Objects, Query))
+        return false;
+    const double MaxAcceptableZ = Origin.Z + 32.0;
+    for (const FHitResult& Hit : Hits)
+    {
+        if (!Hit.bBlockingHit || Hit.bStartPenetrating) continue;
+        if (Hit.ImpactNormal.Z < 0.55f) continue;
+        if (Hit.ImpactPoint.Z > MaxAcceptableZ) continue;
+        if (const AActor* HitActor = Hit.GetActor(); HitActor && HitActor->IsA<APawn>()) continue;
+        OutHit = Hit;
+        return true;
+    }
+    return false;
+}
+
+bool AMinerZombie::ComputeLowestDeathSurfaceZ(double& OutLowestSurfaceZ) const
+{
+    const auto* BodyMesh = GetMesh();
+    if (!BodyMesh || !BodyMesh->GetSkeletalMeshAsset()) return false;
+    const float Scale = ActorHasTag(TEXT("ForemanZombie")) ? 1.32f : 1.0f;
+    struct FBoneClearance { const TCHAR* Name; float RadiusCm; };
+    static const FBoneClearance CheckBones[] = {
+        {TEXT("LeftToeBase"),  3.1f},
+        {TEXT("RightToeBase"), 3.1f},
+        {TEXT("LeftFoot"),     5.5f},
+        {TEXT("RightFoot"),    5.5f},
+        {TEXT("LeftLeg"),      6.0f},
+        {TEXT("RightLeg"),     6.0f},
+        {TEXT("Hips"),        10.5f},
+        {TEXT("Spine02"),     10.0f},
+        {TEXT("Spine01"),     10.0f},
+        {TEXT("Spine"),       11.0f},
+        {TEXT("Head"),        10.5f},
+    };
+    double Lowest = TNumericLimits<double>::Max();
+    for (const FBoneClearance& Entry : CheckBones)
+    {
+        if (BodyMesh->GetBoneIndex(Entry.Name) != INDEX_NONE)
+            Lowest = FMath::Min(Lowest, BodyMesh->GetBoneLocation(Entry.Name).Z - double(Entry.RadiusCm * Scale));
+    }
+    if (Lowest == TNumericLimits<double>::Max()) return false;
+    OutLowestSurfaceZ = Lowest;
+    return true;
+}
+
+float AMinerZombie::UpdatePreRagdollDeathGrounding(float DeltaSeconds, bool bMoveActorOnAuthority)
+{
+    auto* BodyMesh = GetMesh();
+    if (!BodyMesh || !GetWorld() || BodyMesh->IsSimulatingPhysics() || DeltaSeconds <= 0.f) return 0.f;
+    const FVector PelvisLoc = BodyMesh->GetBoneIndex(TEXT("Hips")) != INDEX_NONE
+        ? BodyMesh->GetBoneLocation(TEXT("Hips"))
+        : GetActorLocation();
+    FHitResult FloorHit;
+    if (!TraceWalkableDeathFloor(PelvisLoc, 52.f, 280.f, FloorHit)) return 0.f;
+
+    double LowestSurfaceZ = 0.0;
+    if (!ComputeLowestDeathSurfaceZ(LowestSurfaceZ)) return 0.f;
+
+    const float Gap = static_cast<float>(LowestSurfaceZ - FloorHit.ImpactPoint.Z);
+    float ShiftZ = 0.f;
+    if (Gap > 1.2f)
+    {
+        // Real ballistic gravity fall for airborne/ledge kills + smooth fast slope drop so dying body NEVER floats!
+        const float Gravity = FMath::Abs(GetWorld()->GetGravityZ());
+        DeathFallVelocityZ = FMath::Min(DeathFallVelocityZ + Gravity * DeltaSeconds, 1200.f);
+        const float MaxDrop = FMath::Max(Gap > 16.f ? 0.f : 140.f * DeltaSeconds,
+            DeathFallVelocityZ * DeltaSeconds + 0.5f * Gravity * DeltaSeconds * DeltaSeconds);
+        ShiftZ = -FMath::Min(Gap, MaxDrop);
+    }
+    else
+    {
+        DeathFallVelocityZ = 0.f;
+        if (Gap < -2.0f && Gap > -48.f)
+        {
+            // Gently ease uphill slope penetration without popping upward
+            ShiftZ = FMath::Min((-Gap) - 0.5f, 180.f * DeltaSeconds);
+        }
+    }
+
+    if (FMath::Abs(ShiftZ) > 0.05f)
+    {
+        if (bMoveActorOnAuthority && HasAuthority())
+            AddActorWorldOffset(FVector(0.f, 0.f, ShiftZ), false, nullptr, ETeleportType::TeleportPhysics);
+        else
+            BodyMesh->AddWorldOffset(FVector(0.f, 0.f, ShiftZ), false, nullptr, ETeleportType::TeleportPhysics);
+        BodyMesh->RefreshBoneTransforms();
+    }
+    return ShiftZ;
+}
+
 void AMinerZombie::StartDeathPresentation()
 {
     bEmerging = false;
+    DeathFallVelocityZ = 0.f;
+    ClientFreezeRetryCount = 0;
     if (GetMesh()) GetMesh()->SetBoundsScale(1.f);
     if (HeadlampLight) HeadlampLight->SetVisibility(false);
     if (MinerHelmet) MinerHelmet->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -849,6 +1155,24 @@ void AMinerZombie::StartDeathPresentation()
             Animation->TransitionTo(DeathClip, false, false, AnimationBlendSeconds);
     if (!bDeathRagdoll) return;
 
+    // Airborne kill check: if killed while falling / knocked off a ledge (>14 cm above walkable floor),
+    // engage Chaos ragdoll IMMEDIATELY so gravity pulls the dying body down instead of freezing in mid-air!
+    bool bImmediateAirborneRagdoll = false;
+    if (const UCapsuleComponent* Cap = GetCapsuleComponent())
+    {
+        const float CapBottomZ = GetActorLocation().Z - Cap->GetScaledCapsuleHalfHeight();
+        FHitResult FloorHit;
+        const bool bFoundFloor = TraceWalkableDeathFloor(GetActorLocation(), 40.f, 260.f, FloorHit);
+        if (!bFoundFloor || (CapBottomZ - FloorHit.ImpactPoint.Z) > 14.f)
+            bImmediateAirborneRagdoll = true;
+    }
+    if (bImmediateAirborneRagdoll)
+    {
+        ActiveDeathHandoffTime = 0.f;
+        StartDeathRagdoll();
+        return;
+    }
+
     float HandoffFrac = FMath::Clamp(DeathRagdollFraction, 0.25f, 0.80f);
     // If dying with back right up against a solid wall, engage Chaos ragdoll earlier so body slumps against wall cleanly!
     if (UWorld* World = GetWorld())
@@ -874,6 +1198,7 @@ void AMinerZombie::StartDeathPresentation()
 void AMinerZombie::StartDeathRagdoll()
 {
     if (State != ENurseState::Dead || bRagdollActive) return;
+    GetWorldTimerManager().ClearTimer(DeathRagdollTimer);
     auto* BodyMesh = GetMesh();
     const auto* Physics = BodyMesh->GetPhysicsAsset();
     const bool bHasPhysicsRoot = Physics && (
@@ -886,9 +1211,9 @@ void AMinerZombie::StartDeathRagdoll()
         UE_LOG(LogTemp, Error, TEXT("MINER_RAGDOLL_ASSET_MISSING %s: run PrepareCombatPhysics"), *GetName());
         return;
     }
-    const float HandoffTime = ActiveDeathHandoffTime > 0.f ? ActiveDeathHandoffTime
+    const float HandoffTime = ActiveDeathHandoffTime >= 0.f ? ActiveDeathHandoffTime
         : (DeathClip ? DeathClip->GetPlayLength() * FMath::Clamp(DeathRagdollFraction, 0.25f, 0.80f) : 0.f);
-    if (DeathClip)
+    if (DeathClip && HandoffTime > 0.001f)
         if (auto* Animation = GetBlendedAnimation())
         {
             Animation->HoldClipAtTime(HandoffTime);
@@ -896,29 +1221,25 @@ void AMinerZombie::StartDeathRagdoll()
         }
     BodyMesh->RefreshBoneTransforms();
 
-    // Ground-clearance guard: trace real terrain under the dying body so Chaos ragdoll NEVER spawns submerged below slopes/floors!
-    if (UWorld* World = GetWorld())
+    // Safe walkable-floor guard: prevents BOTH underground submergence on uphill slopes AND hovering on downhill slopes!
+    // Never hits ceilings/walls/overhangs because TraceWalkableDeathFloor enforces ImpactNormal.Z >= 0.55 & Z <= Hips + 32 cm.
+    const FVector PelvisLoc = BodyMesh->GetBoneLocation(TEXT("Hips"));
+    FHitResult FloorHit;
+    double LowestSurfaceZ = 0.0;
+    if (TraceWalkableDeathFloor(PelvisLoc, 52.f, 240.f, FloorHit) && ComputeLowestDeathSurfaceZ(LowestSurfaceZ))
     {
-        const FVector PelvisLoc = BodyMesh->GetBoneLocation(TEXT("Hips"));
-        FHitResult FloorHit;
-        FCollisionObjectQueryParams Objects;
-        Objects.AddObjectTypesToQuery(ECC_WorldStatic);
-        Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
-        FCollisionQueryParams Query(SCENE_QUERY_STAT(MinerRagdollGroundGuard), false, this);
-        if (World->LineTraceSingleByObjectType(FloorHit, PelvisLoc + FVector(0.f, 0.f, 120.f), PelvisLoc - FVector(0.f, 0.f, 220.f), Objects, Query))
+        const double Gap = LowestSurfaceZ - FloorHit.ImpactPoint.Z;
+        if (Gap < 1.5 && Gap > -90.0)
         {
-            double LowestBoneZ = TNumericLimits<double>::Max();
-            for (const TCHAR* CheckBone : {TEXT("Hips"), TEXT("Spine02"), TEXT("Spine01"), TEXT("Spine"), TEXT("Head"), TEXT("LeftFoot"), TEXT("RightFoot")})
-            {
-                if (BodyMesh->GetBoneIndex(CheckBone) != INDEX_NONE)
-                    LowestBoneZ = FMath::Min(LowestBoneZ, BodyMesh->GetBoneLocation(CheckBone).Z);
-            }
-            const double MinAllowedZ = FloorHit.ImpactPoint.Z + 7.5;
-            if (LowestBoneZ < MinAllowedZ && LowestBoneZ > FloorHit.ImpactPoint.Z - 120.0)
-            {
-                BodyMesh->AddWorldOffset(FVector(0.f, 0.f, static_cast<float>(MinAllowedZ - LowestBoneZ)), false, nullptr, ETeleportType::TeleportPhysics);
-                BodyMesh->RefreshBoneTransforms();
-            }
+            const float LiftZ = static_cast<float>(FMath::Clamp(1.5 - Gap, 0.0, 26.0));
+            BodyMesh->AddWorldOffset(FVector(0.f, 0.f, LiftZ), false, nullptr, ETeleportType::TeleportPhysics);
+            BodyMesh->RefreshBoneTransforms();
+        }
+        else if (HandoffTime > 0.001f && Gap > 8.0 && Gap < 32.0)
+        {
+            const float DropZ = static_cast<float>(FMath::Min(Gap - 2.0, 26.0));
+            BodyMesh->AddWorldOffset(FVector(0.f, 0.f, -DropZ), false, nullptr, ETeleportType::TeleportPhysics);
+            BodyMesh->RefreshBoneTransforms();
         }
     }
 
@@ -933,7 +1254,8 @@ void AMinerZombie::StartDeathRagdoll()
         bRagdollActive = BodyMesh->IsSimulatingPhysics();
         return;
     }
-    // Non-authority client ragdoll parity: inherit identical backward momentum & pitch angular velocity!
+    // Non-authority client ragdoll parity: inherit identical backward momentum, pitch angular velocity,
+    // AND identical limp corpse damping/projection as authority TunePhysics()!
     FVector ClientVel = ExtraLinear;
     if (DeathClip && HandoffTime > 0.01f && BodyMesh->GetSkeletalMeshAsset())
     {
@@ -964,6 +1286,41 @@ void AMinerZombie::StartDeathRagdoll()
     BodyMesh->UpdateKinematicBonesToAnim(BodyMesh->GetComponentSpaceTransforms(), ETeleportType::TeleportPhysics, false, EAllowKinematicDeferral::DisallowDeferral);
     MonsterRagdollPhysics::AlignContainerRoot(BodyMesh, TEXT("Hips"));
     MonsterRagdollPhysics::RelaxJointDrives(BodyMesh);
+    for (FBodyInstance* Body : BodyMesh->Bodies)
+    {
+        if (!Body || !Body->BodySetup.IsValid()) continue;
+        const FString Name = Body->BodySetup->BoneName.ToString().ToLower();
+        const bool bTorso = Name == TEXT("hips") || Name.Contains(TEXT("spine"));
+        Body->LinearDamping = 0.22f;
+        Body->AngularDamping = bTorso ? 1.05f : 0.80f;
+        Body->UpdateDampingProperties();
+        Body->SetMaxDepenetrationVelocity(60.f);
+    }
+    for (FConstraintInstance* Joint : BodyMesh->Constraints)
+    {
+        if (!Joint) continue;
+        const FString ChildName = Joint->ConstraintBone1.ToString().ToLower();
+        if (ChildName.StartsWith(TEXT("spine")))
+        {
+            Joint->SetAngularSwing1Limit(ACM_Limited, 32.f);
+            Joint->SetAngularSwing2Limit(ACM_Limited, 24.f);
+            Joint->SetAngularTwistLimit(ACM_Limited, 18.f);
+        }
+        else if (ChildName == TEXT("leftarm") || ChildName == TEXT("rightarm"))
+        {
+            Joint->SetAngularSwing1Limit(ACM_Limited, 85.f);
+            Joint->SetAngularSwing2Limit(ACM_Limited, 65.f);
+            Joint->SetAngularTwistLimit(ACM_Limited, 45.f);
+        }
+        else if (ChildName.Contains(TEXT("upleg")))
+        {
+            Joint->SetAngularSwing1Limit(ACM_Limited, 68.f);
+            Joint->SetAngularSwing2Limit(ACM_Limited, 34.f);
+            Joint->SetAngularTwistLimit(ACM_Limited, 24.f);
+        }
+        Joint->SetProjectionParams(true, 0.30f, 0.f, 2.f, 180.f);
+    }
+    BodyMesh->SetEnableGravity(true);
     BodyMesh->bPauseAnims = true;
     BodyMesh->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipAllBones;
     BodyMesh->SetAllBodiesSimulatePhysics(true);
@@ -972,7 +1329,8 @@ void AMinerZombie::StartDeathRagdoll()
     FMonsterRagdollHandoff ClientHandoff;
     MonsterRagdollPhysics::BeginHandoff(BodyMesh, TEXT("Hips"), ClientVel, ExtraAngular, ClientHandoff);
     bRagdollActive = true;
-    GetWorldTimerManager().SetTimer(DeathRagdollTimer, this, &ThisClass::FreezeDeathRagdoll, 4.5f, false);
+    ClientFreezeRetryCount = 0;
+    GetWorldTimerManager().SetTimer(DeathRagdollTimer, this, &ThisClass::FreezeDeathRagdoll, 2.5f, false);
 }
 
 void AMinerZombie::FreezeDeathRagdoll()
@@ -980,6 +1338,30 @@ void AMinerZombie::FreezeDeathRagdoll()
     if (State != ENurseState::Dead || !bRagdollActive) return;
     auto* BodyMesh = GetMesh();
     if (!BodyMesh) return;
+
+    // Never blindly freeze an airborne/falling client corpse on a fixed wall-clock timer!
+    if (ClientFreezeRetryCount < 14)
+    {
+        FHitResult SupportHit;
+        const bool bHasSupport = MonsterRagdollPhysics::FindSupport(BodyMesh, SupportHit);
+        const bool bSettled = MonsterRagdollPhysics::IsSettled(BodyMesh, 12.f, 0.35f);
+        bool bPelvisRested = false;
+        const FVector PelvisLoc = MonsterRagdollPhysics::BoneWorldTransform(BodyMesh, TEXT("Hips")).GetLocation();
+        FHitResult FloorHit;
+        const float MaxRestH = ActorHasTag(TEXT("ForemanZombie")) ? 56.f : 42.f;
+        if (TraceWalkableDeathFloor(PelvisLoc, 30.f, 220.f, FloorHit) &&
+            (PelvisLoc.Z - FloorHit.ImpactPoint.Z) <= MaxRestH)
+        {
+            bPelvisRested = true;
+        }
+        if (!bHasSupport || !bPelvisRested || (!bSettled && ClientFreezeRetryCount < 8))
+        {
+            ++ClientFreezeRetryCount;
+            GetWorldTimerManager().SetTimer(DeathRagdollTimer, this, &ThisClass::FreezeDeathRagdoll, 0.4f, false);
+            return;
+        }
+    }
+
     BodyMesh->PutAllRigidBodiesToSleep();
     BodyMesh->SetSimulatePhysics(false);
     BodyMesh->SetAllBodiesSimulatePhysics(false);

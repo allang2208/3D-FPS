@@ -69,3 +69,8 @@
 - **统一战斗起止姿消除切换跳变**：同一角色的多条动作（Idle / Idle_B / Attack / Attack_B / Howl）必须共享同一套规范战斗起止骨盆高度、脊柱倾角与双脚落点，并在首尾缓冲窗内平滑汇合，避免从待机切攻击/激励瞬间发生身高突变或脚底瞬移。
 - **雕刻张开手型的握拳与指间收拢校准**：Meshy 生成的手部网格常呈扇形张开；仅绕指节屈曲轴（X/Y）卷曲会导致四指依然横向岔开穿帮。精修握拳（如工头举拳激励）须同时对掌指关节（MCP）与近节指间关节（PIP）施加 Z 轴内收（adduction）并校准拇指包扣方向。参考实现：`Tools/Monsters/ForemanZombie/author_foreman_r6_polish.py`。
 - **禁止用 FBX 重新导入的 Rest Pose 做姿态验收**：Blender 重新导入动画 FBX 时会按帧姿态或坐标系转换改写骨架 Rest Pose；核对关节角与手部贴合必须以母版 `.blend` 骨架或 UE 5.8 D3D12 实拍帧为准，不可拿 FBX 重导骨位做数值断言。
+
+## 7. 真 A-Pose 1-DOF 肘铰链零扭转 IK 与高速冲刺零浮空接地（2026-12-06 短锤矿工 V2 & 搬运工 V12 实战沉淀）
+
+- **A-Pose 无独立前臂 Twist 骨的零扭转解算**：Mixamo/A-Pose 骨架（如 `SK_MinerZombie_Base`）若沿用 T-Pose 肘轴假设或无约束极向量 IK，在斜挥/横抡动作（如 `A_HammerMiner_Attack_B`）中极易触发 `+177°` 上臂极向量共线翻面与 `55°+` 腕部折弯。必须基于骨架真实 A-Pose 基准肘铰链轴解算 1-DOF 解析 IK，并施加全帧硬门禁：`RightArm` 扭转 `≤ 48°`（帧间跳变 `≤ 13°/帧`）、`RightForeArm` 扭转 `≤ 38°`、`RightHand` 折弯 `≤ 20°` / 扭转 `≤ 10°`、支撑脚滑移 `0.0 cm`，交付前用 8 帧近景肘腕特写复核。参考实现：`Tools/Monsters/MineZombies/author_hammer_miner_anims.py`。
+- **高速冲刺步频与 C++ 根运动 1:1 对齐及零浮空门禁**：冲刺循环动画（如 `A_SupportBeamBrute_UnarmedCharge` V12 方案 A-V3）必须在制作期按目标移速严格定步频（`0.50 s/cycle = 4.00 strides/s ↔ 840 cm/s`），保证运行时 `TickCharge` 与 `OnRep_ChargeState` 均按 `1.0×` 播放且支撑帧离地误差 `MAX_AIR ≤ 0.6 cm`（`0/61` 浮空帧），禁止事后在 C++ 局部叠加临时 `1.35×` 缩放引发主客机步频漂移。参考实现：`Tools/Monsters/SupportBeamBrute/author_unarmed_charge_ab_compare.py`。

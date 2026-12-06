@@ -65,6 +65,8 @@ private:
     bool TryGetUp();
     void FinishGetUp();
     bool FindGround(FHitResult& Ground) const;
+    bool IsCorpseTorsoRestedOnGround(float& OutPelvisClearance) const;
+    bool IsMinerCorpseOwner() const;
     FTransform ClipBone(UAnimSequence* Clip, FName Bone, float Time) const;
     void RestoreCollision();
     const TArray<FMonsterObstaclePose>& ClipObstaclePoses(UAnimSequence* Clip);

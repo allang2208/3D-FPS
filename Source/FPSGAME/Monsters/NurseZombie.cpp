@@ -31,14 +31,17 @@
 #include "Animation/AnimData/IAnimationDataModel.h"
 #include "Animation/AnimData/IAnimationDataController.h"
 #endif
+#include "Camera/PlayerCameraManager.h"
 #include "Components/AudioComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "Engine/DamageEvents.h"
 #include "Engine/Engine.h"
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundBase.h"
@@ -46,6 +49,12 @@
 
 namespace
 {
+static TAutoConsoleVariable<float> CVarNurseClothEnableDistCm(
+    TEXT("fps.Monsters.NurseClothEnableDistCm"),
+    2400.f,
+    TEXT("Distance (cm) within which NurseZombie lazily creates/resumes Chaos Cloth simulation when visible (+500 cm hysteresis; <=0 disables distance gating). Dedicated server never simulates cloth."),
+    ECVF_Default);
+
 bool UsesFacelessStaffTransitions(const AActor* Actor)
 {
     return Actor->ActorHasTag(TEXT("FacelessResearcher")) ||
@@ -85,6 +94,9 @@ ANurseZombie::ANurseZombie(const FObjectInitializer& ObjectInitializer)
     GetMesh()->SetCollisionResponseToAllChannels(ECR_Ignore);
     GetMesh()->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);
     GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+    // Defer Chaos Cloth actor creation until visibly near a local player (eliminates ~8-15 ms spawn hitch
+    // when outdoor zombies spawn while the player is indoors, and keeps dedicated servers cloth-free).
+    GetMesh()->bDisableClothSimulation = true;
     bUseControllerRotationYaw = false;
     GetCharacterMovement()->bRunPhysicsWithNoController = true;
     GetCharacterMovement()->bOrientRotationToMovement = true;
@@ -99,15 +111,49 @@ ANurseZombie::ANurseZombie(const FObjectInitializer& ObjectInitializer)
     BodyVoice->SetupAttachment(GetMesh());BodyVoice->bAutoActivate=false;
     BodyVoice->bOverrideAttenuation=true;BodyVoice->AttenuationOverrides.bAttenuate=true;
     BodyVoice->AttenuationOverrides.bSpatialize=true;BodyVoice->AttenuationOverrides.FalloffDistance=950.f;
-    const struct {const TCHAR* Key;TObjectPtr<USoundBase>* Slot;} AudioMap[]={
-        {TEXT("Idle"),&NurseIdleSound},{TEXT("Chase"),&NurseChaseSound},{TEXT("Attack"),&AttackSound},
-        {TEXT("HitA"),&HitSoundA},{TEXT("HitB"),&HitSoundB},{TEXT("Death"),&NurseDeathSound},
-        {TEXT("StepA"),&StepSoundA},{TEXT("StepB"),&StepSoundB}};
-    for(const auto& Entry:AudioMap)
+    StepVoice=CreateDefaultSubobject<UAudioComponent>(TEXT("StepVoice"));
+    StepVoice->SetupAttachment(GetMesh());StepVoice->bAutoActivate=false;
+    StepVoice->bOverrideAttenuation=true;StepVoice->AttenuationOverrides.bAttenuate=true;
+    StepVoice->AttenuationOverrides.bSpatialize=true;
+    StepVoice->AttenuationOverrides.DistanceAlgorithm=EAttenuationDistanceModel::NaturalSound;
+    StepVoice->AttenuationOverrides.AttenuationShapeExtents=FVector(100.f,0.f,0.f);
+    StepVoice->AttenuationOverrides.FalloffDistance=StepFalloffDistanceCM;
+}
+
+void ANurseZombie::GatherSharedHumanoidAudioPaths(TArray<FSoftObjectPath>& Out)
+{
+    for (const TCHAR* Key : {TEXT("Idle"), TEXT("Chase"), TEXT("Attack"), TEXT("HitA"), TEXT("HitB"), TEXT("Death"), TEXT("StepA"), TEXT("StepB")})
     {
-        const FString Path=FString::Printf(TEXT("/Game/Monsters/Shared/HumanoidAudioV1/S_Humanoid_%s.S_Humanoid_%s"),Entry.Key,Entry.Key);
-        ConstructorHelpers::FObjectFinder<USoundBase> Found(*Path);
-        if(Found.Succeeded())*Entry.Slot=Found.Object;
+        Out.AddUnique(FSoftObjectPath(FString::Printf(TEXT("/Game/Monsters/Shared/HumanoidAudioV1/S_Humanoid_%s.S_Humanoid_%s"), Key, Key)));
+    }
+}
+
+void ANurseZombie::EnsureSharedHumanoidAudioLoaded()
+{
+    if (HasAnyFlags(RF_ClassDefaultObject) || GetNetMode() == NM_DedicatedServer || !UsesSharedHumanoidAudio()) return;
+    const bool bIncludeAttack = UsesSharedHumanoidAttackSound()
+        && !ActorHasTag(TEXT("MinerZombie")) && !ActorHasTag(TEXT("HammerMinerZombie")) && !ActorHasTag(TEXT("LanternMinerZombie"))
+        && !ActorHasTag(TEXT("ForemanZombie")) && !ActorHasTag(TEXT("DemolisherMinerZombie"))
+        && !ActorHasTag(TEXT("SupportBeamBrute"));
+    if (ActorHasTag(TEXT("Witch")) || ActorHasTag(TEXT("WitchRebuilt"))) return;
+    const struct { const TCHAR* Key; TObjectPtr<USoundBase>* Slot; bool bAllow; } AudioMap[] = {
+        {TEXT("Idle"), &NurseIdleSound, true},
+        {TEXT("Chase"), &NurseChaseSound, true},
+        {TEXT("Attack"), &AttackSound, bIncludeAttack},
+        {TEXT("HitA"), &HitSoundA, true},
+        {TEXT("HitB"), &HitSoundB, true},
+        {TEXT("Death"), &NurseDeathSound, true},
+        {TEXT("StepA"), &StepSoundA, true},
+        {TEXT("StepB"), &StepSoundB, true}
+    };
+    for (const auto& Entry : AudioMap)
+    {
+        if (!Entry.bAllow || *Entry.Slot) continue;
+        const FString Path = FString::Printf(TEXT("/Game/Monsters/Shared/HumanoidAudioV1/S_Humanoid_%s.S_Humanoid_%s"), Entry.Key, Entry.Key);
+        if (USoundBase* Found = LoadObject<USoundBase>(nullptr, *Path))
+        {
+            *Entry.Slot = Found;
+        }
     }
 }
 
@@ -152,6 +198,7 @@ void ANurseZombie::OnConstruction(const FTransform& Transform)
 void ANurseZombie::BeginPlay()
 {
     Super::BeginPlay();
+    EnsureSharedHumanoidAudioLoaded();
     SpawnPosition=GetActorLocation();
     // Living-area employees retain donor tags for animation transitions/grounding,
     // but their Blueprint vitals are already final and must not receive the donor's job bias.
@@ -171,6 +218,10 @@ void ANurseZombie::BeginPlay()
         return;
     }
     SetState(HasAuthority()?ENurseState::Idle:State);
+    if (UWorld* World = GetWorld())
+    {
+        NextClothCheckAt = static_cast<float>(World->GetTimeSeconds()) + FMath::FRandRange(0.10f, 0.35f);
+    }
     UE_LOG(LogTemp, Display, TEXT("NURSE_READY %s location=%s attack=%.3f health=%.1f/%.1f damage=%.1f"), *GetName(), *GetActorLocation().ToString(), AttackClip->GetPlayLength(), Health, MaxHealth, AttackDamage);
 }
 
@@ -187,6 +238,7 @@ void ANurseZombie::OnRep_State()
 }
 void ANurseZombie::SetState(ENurseState NewState)
 {
+    const ENurseState PrevState = State;
     if(HasAuthority())NetworkStateStarted=GetWorld()->GetTimeSeconds();
     State = NewState;
     StateTime = 0.f;
@@ -198,11 +250,22 @@ void ANurseZombie::SetState(ENurseState NewState)
     // Replicated state edges carry the one-shots to every endpoint; the loop
     // voice only runs while the zombie is alive (dedi skips audio entirely).
     UpdateVoice();
-    if(GetNetMode()!=NM_DedicatedServer)
+    const bool bIsDedicated = (GetNetMode()==NM_DedicatedServer)
+        || IsRunningDedicatedServer()
+        || (GetWorld() && GetWorld()->GetGameInstance() && GetWorld()->GetGameInstance()->IsDedicatedServerInstance());
+    if(!bIsDedicated)
     {
         const FVector Mouth=GetActorLocation()+FVector(0,0,120);
-        if(State==ENurseState::Chase&&NurseChaseSound)
-            UGameplayStatics::PlaySoundAtLocation(this,NurseChaseSound,Mouth,.9f,1.f,0.f,OneShotAttenuation(1600.f));
+        if(State==ENurseState::Chase&&PrevState!=ENurseState::Chase&&NurseChaseSound&&ChaseSoundVolume>KINDA_SMALL_NUMBER)
+        {
+            const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
+            if(Now - LastChaseSoundTime >= ChaseSoundCooldown)
+            {
+                LastChaseSoundTime = Now;
+                const float Pitch = FMath::FRandRange(ChaseSoundPitchMin, ChaseSoundPitchMax);
+                UGameplayStatics::PlaySoundAtLocation(this,NurseChaseSound,Mouth,ChaseSoundVolume,Pitch,0.f,OneShotAttenuation(1600.f));
+            }
+        }
         else if(State==ENurseState::Attack&&AttackSound)
             UGameplayStatics::PlaySoundAtLocation(this,AttackSound,Mouth,1.f,1.f,0.f,OneShotAttenuation(1400.f));
         else if(State==ENurseState::Stagger)
@@ -224,9 +287,16 @@ USoundAttenuation* ANurseZombie::OneShotAttenuation(float Falloff) const
 }
 void ANurseZombie::UpdateVoice()
 {
-    if(GetNetMode()==NM_DedicatedServer||!BodyVoice)return;
+    const bool bIsDedicated = (GetNetMode()==NM_DedicatedServer)
+        || IsRunningDedicatedServer()
+        || (GetWorld() && GetWorld()->GetGameInstance() && GetWorld()->GetGameInstance()->IsDedicatedServerInstance());
+    if(bIsDedicated||!BodyVoice)return;
     if(State!=ENurseState::Dead&&BodyVoice->Sound){if(!BodyVoice->IsPlaying())BodyVoice->Play();}
-    else if(BodyVoice->IsPlaying())BodyVoice->Stop();
+    else
+    {
+        if(BodyVoice->IsPlaying())BodyVoice->Stop();
+        if(StepVoice&&StepVoice->IsPlaying())StepVoice->Stop();
+    }
 }
 
 void ANurseZombie::StartStateAnimation(UAnimSequence* Clip,bool bLoop)
@@ -362,21 +432,109 @@ float ANurseZombie::ApplyMeleeDamage(APawn* Victim)
     return UGameplayStatics::ApplyDamage(Victim,AttackDamage,GetController(),this,UEnemyMeleeDamage::StaticClass());
 }
 
+void ANurseZombie::UpdateClothSimulationBudget(bool bForce)
+{
+    const bool bIsDedicated = (GetNetMode() == NM_DedicatedServer)
+        || IsRunningDedicatedServer()
+        || (GetWorld() && GetWorld()->GetGameInstance() && GetWorld()->GetGameInstance()->IsDedicatedServerInstance());
+    USkeletalMeshComponent* MeshComp = GetMesh();
+    if (bIsDedicated || !MeshComp)
+    {
+        return;
+    }
+    USkeletalMesh* SK = MeshComp->GetSkeletalMeshAsset();
+    if (!SK || SK->GetMeshClothingAssets().IsEmpty())
+    {
+        return;
+    }
+    UWorld* World = GetWorld();
+    if (!World)
+    {
+        return;
+    }
+    const float Now = static_cast<float>(World->GetTimeSeconds());
+    if (!bForce && Now < NextClothCheckAt)
+    {
+        return;
+    }
+    NextClothCheckAt = Now + 0.45f;
+
+    const float EnableDist = CVarNurseClothEnableDistCm.GetValueOnGameThread();
+    bool bWantCloth = (State != ENurseState::Dead);
+    if (bWantCloth && EnableDist > 0.f)
+    {
+        const APlayerController* PC = World->GetFirstPlayerController();
+        const bool bHasView = (PC != nullptr);
+        const FVector ViewLoc = (PC && PC->PlayerCameraManager)
+            ? PC->PlayerCameraManager->GetCameraLocation()
+            : (PC && PC->GetPawn() ? PC->GetPawn()->GetActorLocation() : FVector::ZeroVector);
+        const float Cutoff = (bClothActorsCreated && !bClothSuspended) ? (EnableDist + 500.f) : EnableDist;
+        const double DistSq = bHasView ? FVector::DistSquared(GetActorLocation(), ViewLoc) : TNumericLimits<double>::Max();
+        const bool bInRange = bHasView && (DistSq <= FMath::Square(static_cast<double>(Cutoff)));
+        const bool bRendered = MeshComp->WasRecentlyRendered((!bClothActorsCreated || bClothSuspended) ? 0.5f : 1.5f);
+        bWantCloth = bInRange && bRendered;
+    }
+
+    if (bWantCloth)
+    {
+        if (!bClothActorsCreated)
+        {
+            MeshComp->bDisableClothSimulation = false;
+            MeshComp->RecreateClothingActors();
+            bClothActorsCreated = true;
+            bClothSuspended = false;
+        }
+        else if (bClothSuspended)
+        {
+            MeshComp->ResumeClothingSimulation();
+            MeshComp->ForceClothNextUpdateTeleportAndReset();
+            bClothSuspended = false;
+        }
+    }
+    else if (bClothActorsCreated && !bClothSuspended)
+    {
+        MeshComp->SuspendClothingSimulation();
+        bClothSuspended = true;
+    }
+}
+
 void ANurseZombie::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    // Shamble steps: stride-driven on the real velocity, not a chained loop.
-    if(GetNetMode()!=NM_DedicatedServer&&State==ENurseState::Chase&&GetVelocity().Size2D()>20.f)
+    UpdateClothSimulationBudget(false);
+    // Shamble steps: single-voice stride-driven on real grounded velocity (zero self-overlap / zero heap churn).
+    const bool bIsDedicatedTick = (GetNetMode()==NM_DedicatedServer)
+        || IsRunningDedicatedServer()
+        || (GetWorld() && GetWorld()->GetGameInstance() && GetWorld()->GetGameInstance()->IsDedicatedServerInstance());
+    const float Speed2D = GetVelocity().Size2D();
+    const bool bGroundedMove = GetCharacterMovement() && GetCharacterMovement()->IsMovingOnGround() && Speed2D > 25.f;
+    if(!bIsDedicatedTick && State==ENurseState::Chase && bGroundedMove && StepSoundVolume > KINDA_SMALL_NUMBER)
     {
-        AudioStepClock+=DeltaSeconds;
-        if(AudioStepClock>=FMath::Clamp(55.f/GetVelocity().Size2D(),.22f,.9f))
+        AudioStepClock += DeltaSeconds;
+        const float StrideInterval = FMath::Clamp(StepStrideDistanceCM / Speed2D, MinStepIntervalSeconds, 0.95f);
+        if(AudioStepClock >= StrideInterval)
         {
-            AudioStepClock=0.f;
-            if(USoundBase* Step=(bAudioStepAlt=!bAudioStepAlt)?StepSoundA:StepSoundB)
-                UGameplayStatics::PlaySoundAtLocation(this,Step,GetActorLocation()-FVector(0,0,80),.45f,1.f,0.f,OneShotAttenuation(700.f));
+            AudioStepClock = 0.f;
+            if(USoundBase* Step = (bAudioStepAlt = !bAudioStepAlt) ? StepSoundA : StepSoundB)
+            {
+                if(StepVoice)
+                {
+                    if(StepVoice->IsPlaying()) StepVoice->Stop();
+                    StepVoice->SetSound(Step);
+                    StepVoice->SetVolumeMultiplier(StepSoundVolume);
+                    StepVoice->SetPitchMultiplier(FMath::FRandRange(StepPitchMin, StepPitchMax));
+                    StepVoice->AttenuationOverrides.FalloffDistance = StepFalloffDistanceCM;
+                    StepVoice->Play(0.f);
+                }
+                else
+                {
+                    UGameplayStatics::PlaySoundAtLocation(this, Step, GetActorLocation()-FVector(0,0,80),
+                        StepSoundVolume, FMath::FRandRange(StepPitchMin, StepPitchMax), 0.f, OneShotAttenuation(StepFalloffDistanceCM));
+                }
+            }
         }
     }
-    else AudioStepClock=0.f;
+    else AudioStepClock = 0.f;
     if(!HasAuthority())
     {
         const auto* GS=GetWorld()->GetGameState();const double Now=GS?GS->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds();
@@ -470,6 +628,7 @@ float ANurseZombie::TakeDamage(float Damage, const FDamageEvent& Event, AControl
 
 void ANurseZombie::StartDeathPresentation()
 {
+    UpdateClothSimulationBudget(true);
     if (Knockdown) { Knockdown->StartDeath(); return; }
     GetMesh()->SetCollisionProfileName(TEXT("Ragdoll"));
     GetMesh()->SetCollisionResponseToChannel(ECC_Pawn,ECR_Ignore);

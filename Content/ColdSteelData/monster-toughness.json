@@ -72,6 +72,36 @@
       "lord": 400,
       "boss": 600
     },
+    "miner_zombie": {
+      "elite": 200,
+      "lord": 400,
+      "boss": 600
+    },
+    "hammer_miner_zombie": {
+      "elite": 200,
+      "lord": 400,
+      "boss": 600
+    },
+    "lantern_miner_zombie": {
+      "elite": 200,
+      "lord": 400,
+      "boss": 600
+    },
+    "demolisher_miner_zombie": {
+      "elite": 200,
+      "lord": 400,
+      "boss": 600
+    },
+    "foreman_zombie": {
+      "elite": 400,
+      "lord": 600,
+      "boss": 900
+    },
+    "support_beam_brute": {
+      "elite": 400,
+      "lord": 600,
+      "boss": 800
+    },
     "witch": {
       "elite": 200,
       "lord": 200,

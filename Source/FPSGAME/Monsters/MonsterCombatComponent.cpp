@@ -38,8 +38,11 @@
 #include "WolfMonster.h"
 #include "WildlifeAnimal.h"
 #include "WitchMonster.h"
+#include "HammerMinerZombie.h"
 #include "LanternMinerZombie.h"
+#include "DemolisherMinerZombie.h"
 #include "ForemanZombie.h"
+#include "SupportBeamBrute.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/Skeleton.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -160,8 +163,11 @@ bool UMonsterCombatComponent::GetVitals(float& Health,float& MaxHealth,FText& Na
   else if(N->ActorHasTag(TEXT("EcologyGardener")))Name=FText::FromString(TEXT("园艺师 M-01"));
   else if(N->ActorHasTag(TEXT("FacelessResearcher")))Name=FText::FromString(TEXT("研究员 M-01"));
   else if(N->ActorHasTag(TEXT("ForemanZombie")))Name=FText::FromString(TEXT("僵尸工头"));
-  else if(N->ActorHasTag(TEXT("LanternMinerZombie")))Name=FText::FromString(TEXT("提灯矿工僵尸"));
-  else if(N->ActorHasTag(TEXT("MinerZombie")))Name=FText::FromString(TEXT("矿工僵尸"));
+  else if(N->ActorHasTag(TEXT("SupportBeamBrute")))Name=FText::FromString(TEXT("矿井搬运工"));
+  else if(N->ActorHasTag(TEXT("DemolisherMinerZombie")))Name=FText::FromString(TEXT("爆破专家"));
+  else if(N->ActorHasTag(TEXT("LanternMinerZombie")))Name=FText::FromString(TEXT("提灯矿工"));
+  else if(N->ActorHasTag(TEXT("HammerMinerZombie")))Name=FText::FromString(TEXT("矿工（短锤）"));
+  else if(N->ActorHasTag(TEXT("MinerZombie")))Name=FText::FromString(TEXT("矿工（十字镐）"));
   else Name=FText::FromString(N->ActorHasTag(TEXT("SpitterZombie"))?TEXT("毒液僵尸"):N->ActorHasTag(TEXT("Witch"))?TEXT("巫婆"):N->ActorHasTag(TEXT("Mutant3"))?TEXT("突变体-3"):N->ActorHasTag(TEXT("FatZombie"))?TEXT("胖子僵尸"):TEXT("护士僵尸"));
   return true;
  }
@@ -240,6 +246,7 @@ bool UMonsterCombatComponent::IsBusy() const
  if(const auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return S->Busy();
  if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->Busy();
  if(auto* W=Cast<AWolfMonster>(GetOwner()))return W->Busy();
+ if(const auto* SB=Cast<ASupportBeamBrute>(GetOwner()))if(SB->IsBeamBreaking()||SB->IsCharging())return true;
  if(const auto* MZ=Cast<AMinerZombie>(GetOwner()))if(MZ->IsEmerging())return true;
  if(auto* N=Cast<ANurseZombie>(GetOwner()))return N->State==ENurseState::Attack;
  if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->State==EHandBrainState::Slam||H->State==EHandBrainState::Howl;
@@ -323,7 +330,14 @@ bool UMonsterCombatComponent::TryAttack(APawn* P)
  {
   if(auto* M07=Cast<ABlindSupplicantMonster>(N))if(!M07->PrepareAttack(P))return false;
   if(auto* FM=Cast<AForemanZombie>(N))if(!FM->PrepareAttack(P))return false;
+  if(auto* SB=Cast<ASupportBeamBrute>(N))
+  {
+   if(SB->ShouldStartCharge(P))return SB->StartCharge(P);
+   if(!SB->PrepareAttack(P))return false;
+  }
+  if(auto* DM=Cast<ADemolisherMinerZombie>(N))if(!DM->PrepareAttack(P))return false;
   if(auto* LM=Cast<ALanternMinerZombie>(N))if(!LM->PrepareAttack(P))return false;
+  if(auto* HM=Cast<AHammerMinerZombie>(N))if(!HM->PrepareAttack(P))return false;
   // The witch aligns before planting; rotating her actor here moves both support feet instantly.
   if(!Cast<AWitchMonster>(N))N->SetActorRotation(FRotator(0,(VillageDefenseCombat::Aim(P,N->GetActorLocation())-N->GetActorLocation()).Rotation().Yaw,0));
   N->SetState(ENurseState::Attack);

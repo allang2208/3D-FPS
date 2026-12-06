@@ -28,6 +28,7 @@ public:
     ALanternMinerZombie(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
     virtual void BeginPlay() override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+    static void GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIncludeVisuals = true);
 
     bool CanAttackTarget(APawn* Victim) const;
     bool PrepareAttack(APawn* Victim);
@@ -60,6 +61,7 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="LanternMiner|Equipment") TObjectPtr<UPointLightComponent> HandLanternLight;
 
 protected:
+    virtual void EnsureAssetsLoaded() override;
     virtual void AlignVisual() override;
     virtual void AttachEquipment() override;
     virtual void ConfigureEquipmentLights() override;
@@ -70,6 +72,7 @@ protected:
     virtual void SetAttackAnimationTime(float Seconds) override;
     virtual void ProcessAttackContact(float Previous, float Current) override;
     virtual void StartHitPresentation(UAnimSequence* Clip, float Duration) override;
+    virtual void StartDeathPresentation() override;
 
 private:
     bool CanMeleeTarget(APawn* Victim) const;

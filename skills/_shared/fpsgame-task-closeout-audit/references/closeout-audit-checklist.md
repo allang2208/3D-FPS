@@ -1,0 +1,56 @@
+# FPSGAME 收尾自检参考要点（按需选用，不机械套用）
+
+> 本清单用于辅助智能体在收尾阶段快速定位高发盲区；请根据本段对话实际改动的领域（怪物 / 武器 / 装备 / 技能 / 地牢 / 村庄 / UI）挑选相关项检查，不相关的领域直接跳过。
+
+---
+
+## 1. 功能完整度与隐性遗漏
+- **逐条核销对话需求**：核对用户本段对话中的每条要求与中途返工修正（数值、音效复用、改名、交互手感、特效细节），确认没有某一条只改了一半（例如主攻击改了音效复用但冲刺/技能分支漏改）。
+- **跨系统注册与 Tag 分支**：
+  - 新增子类或移除父类 Tag（如移除 `MinerZombie` 改加 `HammerMinerZombie`）时，全仓搜索旧 Tag 的 `ActorHasTag(...)` 与 `Cast<...>`，检查名称显示、韧性/防御核心表、图鉴/刷怪菜单、尸体/倒地接地、伤害类型/克制判定（如圣光亡灵）、共享音频白名单等是否全部覆盖。
+  - 若有静态数据校验工具（如 `Tools/Monsters/check_monster_core_stats.py`），必须运行并确认 `PROBLEMS (0)`。
+- **预加载与打包目录**：
+  - 新增怪物/武器/技能/召唤物路径是否纳入 `GatherAssetPaths`、`MonsterPreloadRegistry` 或对应子系统预载？召唤技能是否顺带预载了召唤物资产？
+  - 新增 `/Game/...` 顶层目录是否已在 `Config/DefaultGame.ini` 的 `DirectoriesToAlwaysCook` 覆盖范围内？
+
+---
+
+## 2. 联机与专用服排查要点（重点）
+按 **Authority / Listen Client / DedicatedServer / Late-Join** 四个视角推演本轮改动的每条代码路径：
+
+1. **权威边界与防状态污染**：
+   - 伤害、扣资源、状态切换、召唤、掉帽/破盾、奖励结算是否全部严格在 `HasAuthority()`？
+   - 临时战斗倍率（如重击伤害/蓄力加速）是否会污染基础属性并在被打断/弹反/死亡后残留？
+2. **`OnRep` 顺序与晚加入（Late-Join / 相关性重入）**：
+   - 父类 `OnRep` 先于子类 `OnRep` 到达时（如 `OnRep_State(Attack)` 先于 `OnRep_SwingCue` / `OnRep_ActionCue` / `OnRep_ArmedAttackSerial`），客户端能否无缝切到正确 Clip、还原当前 `ActiveAttackTime`，且不重复播放音效？
+   - `BeginPlay()` 与组件 `BeginPlay()`（如 `USecurityHatComponent::BeginPlay()` 触发 `OnRep_Dropped()`）是否存在竞态？晚加入时已死亡、已掉帽、已切阶段、正在冲刺/破土/攻击的对象能否立即同步到正确视觉与移速？
+   - 客户端动画时钟倍率（如 `TickCharge` vs `OnRep_ChargeState`、攻速缩放 `PlayRate`）是否双端一致？
+3. **专用服（`NM_DedicatedServer` & `IsRunningDedicatedServer()`）隔离**：
+   - 专用服是否跳过了纯视觉网格、材质、贴图、Audio、Niagara、Decal、动态碎屑 Actor、物理掉落装饰武器、本地灯光和 CameraShake 的加载与生成？
+   - 需服务端保留的骨骼动画/胶囊/碰撞/头盔命中框是否未被误关（如服务端保留 `AlwaysTickPoseAndRefreshBones`）？
+4. **多人视角与网络带宽卫生**：
+   - 客户端本地视觉/视距/相机震动是否用 `IsLocalController()` 而非无条件 `GetFirstPlayerController()`？
+   - 关键状态切换是否调用 `ForceNetUpdate()`？同时避免空载/停泊状态每帧无条件 `ForceNetUpdate()` 或高频刷脏复制结构体。
+   - 详见 [ue5-multiplayer-netcode](../../../ue5-multiplayer-netcode/SKILL.md) 已有 31 条工程铁律。
+
+---
+
+## 3. 性能与渲染合理优化要点
+- **小件移动组件渲染隔离**（项目开启 `r.RayTracing=True` 与 `r.GenerateMeshDistanceFields=True`）：
+  - 手持武器、头盔、提灯、碎屑/光环 ISM、物理掉落小件是否已设 `SetVisibleInRayTracing(false)`、`bAffectDistanceFieldLighting = false`、`bReceivesDecals = false` 与合理 `CullDistance`（如 `4500~5000 cm`）？
+- **骨骼动画预算**：
+  - 普通怪物/NPC 是否启用 `bEnableUpdateRateOptimizations = true` 且非权威端设 `OnlyTickPoseWhenRendered`？（注意：带实时软体挂点如工头 760 cm XPBD 鞭根、1P 玩家本体、特殊精度依赖件可按需保留 `URO=false` 并说明原因。）
+- **光源与阴影预算**：
+  - 室内移动阴影灯 `≤ 4 盏/房`；非核心辅灯/角色头灯/手提灯禁阴影、禁体积雾散射（`VolumetricScatteringIntensity=0`），并设 `MaxDrawDistance` 与渐隐；多人队友手持灯（如远端手电）不开动态阴影。
+- **高频路径与内存/GC 卫生**：
+  - 热路径/Tick 中有无每帧 `NewObject`（如音频衰减应复用 `GetCachedSoundAttenuation`）、每帧同步 `LoadObject`、每帧全图 `TActorIterator<APawn>` 或 `FindComponentByClass`？
+  - 新增贴图分辨率是否合理（角色/道具默认 1K–2K，不无故上 4K/8K）、`NeverStream=False`、压缩格式（`_BC` `TC_DEFAULT sRGB=True`，`_N` `TC_NORMALMAP sRGB=False`，`_ORM` `TC_MASKS sRGB=False`）是否正确？优先复用已有材质/贴图做到 `+0 MB VRAM`。
+  - 详见 [fpsgame-performance-development.md](../../../ue5-performance-packaging/references/fpsgame-performance-development.md)。
+
+---
+
+## 4. 编链、无头验证与交付口径
+- **仅编 `FPSGAMEEditor Win64 Development`**，确认 `BUILD_EXIT=0` 且本轮全部改动源码相对 `Binaries/Win64/UnrealEditor-FPSGAME.dll` 的 `STALE=0`。
+- 写入 `.uasset` 或编译前先检测 `Get-Process UnrealEditor`，若编辑器打开则不强杀、如实汇报阻塞。
+- 更新 `FPSGAME/Docs/Production/README.md` 对应功能条目。
+- 交付报告遵循简洁规则，明确区分**静态代码审查 / 编译结果 / 无头资产校验**与**未执行的交互式运行验证（`runtime_tested=false`）**，给出 2~3 条高价值实机自测建议。

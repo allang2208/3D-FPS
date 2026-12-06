@@ -35,6 +35,11 @@ SPEC = {
  'AMutant3':             dict(a=(50,30,5,40,10,6),   level=9,  rank='Elite', hp=2000),
  'AWitchMonster':        dict(a=(20,15,30,33,25,13), level=8,  rank='Lord',  hp=1300, mdef_override=55),
  'ASpitterZombie':       dict(a=(22,38,10,20,6,5),   level=5,  rank='Normal',hp=120),
+ 'ASupportBeamBrute':    dict(a=(56,14,3,42,8,7),    level=6, rank='Elite', hp=1800),
+ 'ADemolisherMinerZombie': dict(a=(50,28,14,26,12,10), level=6, rank='Elite', hp=600),
+ 'ALanternMinerZombie':  dict(a=(46,23,20,18,22,18), level=6,  rank='Elite', hp=650),
+ 'AHammerMinerZombie':   dict(a=(18,16,3,19,4,5),    level=4,  rank='Normal',hp=180),
+ 'AMinerZombie':         dict(a=(16,13,3,18,4,5),    level=4,  rank='Normal',hp=150),
  'ANurseZombie':         dict(a=(3,27,3,0,0,3),      level=3,  rank='Normal',hp=120),
 }
 TAGS = {  # 标签回退分支 = 同类常量

@@ -1,0 +1,19 @@
+---
+name: fpsgame-task-closeout-audit
+description: FPSGAME 对话收尾全景自检、联机排雷、性能优化与 UE 5.8 Nanite/LOD 决策标准工作流。当用户在任务收尾阶段说「看看你这一段对话中的工作是否都做完了，有什么遗漏或者bug，特别是联机部分。该做的合理优化是否都做了，导入的模型是否都做了nanite处理，性能是否友好」或请求收尾核查、联机排查、性能优化与模型 Nanite 决策时使用。
+---
+
+# FPSGAME 任务收尾自检与 Nanite 决策工作流
+
+**第一条　FPSGAME 文件落盘与引用路径。** 新建任务、接手已有功能或直接调用领域技能，都先从[制作目录与功能索引](../../Docs/Production/README.md)找到该功能的正式入口，再按[工程存储规则第 4.1 节](../../WORKFLOW.md#41-存储分配与文件操作边界)确定制作源、正式输出和工作文件的位置。游戏内项目资产使用 `/Game/...` 包名，制作脚本从工程根或已配置的源目录拼接相对路径。交付时在同一功能条目登记实际位置和恢复版本。新建或更新本项目的 `SKILL.md` 时，把这条规则保留为正文第一条。
+
+完整工作规划、自主权衡边界、Nanite 决策规则与收尾排查清单统一维护于仓库快照：
+- 完整收尾工作流：[fpsgame-task-closeout-audit](../_shared/fpsgame-task-closeout-audit/SKILL.md)
+- UE 5.8 Nanite vs 多级 LOD 决策规则：[nanite-decision-rules.md](../_shared/fpsgame-task-closeout-audit/references/nanite-decision-rules.md)
+- 联机、性能与资产收尾排查要点：[closeout-audit-checklist.md](../_shared/fpsgame-task-closeout-audit/references/closeout-audit-checklist.md)
+
+关联工程基线（按需按领域查阅，不盲目全读）：
+- 联机权威与网络合同：[ue5-multiplayer-netcode](../ue5-multiplayer-netcode/SKILL.md)
+- 性能开发约束：[fpsgame-performance-development.md](../ue5-performance-packaging/references/fpsgame-performance-development.md)
+- 关卡批量 Nanite 与无头真 Nanite 实拍：[nanite-rollout-collision-and-commandlet-qa.md](../ue5-performance-packaging/references/nanite-rollout-collision-and-commandlet-qa.md)
+- 遵循工程默认规则：后台执行、仅按需编译 `FPSGAMEEditor Win64 Development`（不编独立 EXE/不打包）、不主动启动交互式 UE 或 PIE、汇报简洁直陈事实并标明 `runtime_tested=false`。

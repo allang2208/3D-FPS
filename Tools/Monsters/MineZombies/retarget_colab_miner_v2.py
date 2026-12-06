@@ -1492,27 +1492,52 @@ def retarget_clip(spec: Dict[str, Any]) -> Dict[str, Any]:
                 p_wm.translation.z -= min_sole
                 rpb.set_bone_world_mat(arm, pelvis_name, p_wm)
         elif root_mode in ("death_in_place", "death_momentum"):
-            # Smoothly blend from standing sole-grounding (early backward stagger u <= 0.32) -> full-body floor guard (>= Z=0)
-            # so feet stay cleanly planted during backward stumble AND torso/head never sink underground when falling!
+            # Continuous true ground-contact tracking (both anti-sink UP AND anti-float DOWN!):
+            # - death_in_place (e.g. Demolisher kneeling self-destruct): lowest physical contact surface
+            #   (toes/feet/knees/torso/head/hands) stays flush on Z=0 across 0..100% — zero mid-air kneeling!
+            # - death_momentum (Miner/Lantern backward stagger-fall): feet/toes stay grounded during upright
+            #   stumble and transition smoothly to full-body ground contact through ragdoll handoff & fall end,
+            #   preventing 11..26 cm mid-air toe hover while preserving full backward-inertia velocity!
             u_f = f / max(1, T_dst - 1)
-            clearances = (
+            body_clearances = (
                 ("Hips", 10.5), ("Spine02", 10.0), ("Spine01", 10.0), ("Spine", 11.0), ("Head", 10.5),
                 ("LeftLeg", 5.5), ("RightLeg", 5.5), ("LeftFoot", 5.5), ("RightFoot", 5.5),
-                ("LeftHand", 4.0), ("RightHand", 4.0),
+                ("LeftToeBase", 3.0), ("RightToeBase", 3.0),
             )
-            if root_mode == "death_momentum" and u_f < 0.36:
-                sole_zs = [(arm.matrix_world @ arm.pose.bones[fb].head).z - off for fb, off in (("LeftFoot", 13.5), ("RightFoot", 13.5))]
-                min_sole = min(sole_zs)
-                w_st = 1.0 - smoothstep01((u_f - 0.18) / 0.18)
-                if abs(min_sole) < 30.0 and w_st > 1e-3:
-                    p_wm = rpb.bone_world_mat(arm, pelvis_name)
-                    p_wm.translation.z -= min_sole * w_st
-                    rpb.set_bone_world_mat(arm, pelvis_name, p_wm)
-            min_clear = min((arm.matrix_world @ arm.pose.bones[bn].head).z - rad for bn, rad in clearances)
-            if min_clear < 0.0:
+            sole_clearances = (
+                ("LeftFoot", 13.5), ("RightFoot", 13.5),
+                ("LeftToeBase", 3.1), ("RightToeBase", 3.1),
+            )
+            if root_mode == "death_in_place":
+                # Keep supporting feet/toes/knees continuously flush on Z=0.0 cm throughout standing -> kneeling collapse
+                kneel_contacts = (
+                    ("LeftToeBase", 3.1), ("RightToeBase", 3.1),
+                    ("LeftFoot", 13.5 if u_f < 0.28 else 7.5),
+                    ("RightFoot", 13.5 if u_f < 0.28 else 7.5),
+                    ("LeftLeg", 6.0), ("RightLeg", 6.0),
+                    ("Hips", 10.5), ("Spine02", 10.0), ("Spine01", 10.0), ("Spine", 11.0), ("Head", 10.5),
+                )
+                min_contact = min((arm.matrix_world @ arm.pose.bones[bn].head).z - rad for bn, rad in kneel_contacts)
                 p_wm = rpb.bone_world_mat(arm, pelvis_name)
-                p_wm.translation.z += (-min_clear)
+                p_wm.translation.z -= min_contact
                 rpb.set_bone_world_mat(arm, pelvis_name, p_wm)
+            else:
+                # death_momentum: blend upright sole reference (u <= 0.45) -> full-body lowest contact (u >= 0.45)
+                # Always pull DOWN if floating above Z=0 and push UP if sinking below Z=0!
+                min_sole = min((arm.matrix_world @ arm.pose.bones[bn].head).z - off for bn, off in sole_clearances)
+                min_body = min((arm.matrix_world @ arm.pose.bones[bn].head).z - rad for bn, rad in body_clearances)
+                w_sole = 1.0 - smoothstep01((u_f - 0.30) / 0.26)
+                eff_clear = min_sole * w_sole + min_body * (1.0 - w_sole)
+                p_wm = rpb.bone_world_mat(arm, pelvis_name)
+                if eff_clear > 0.0:
+                    # Allow at most 2.0 cm transient stumble clearance; pull any higher levitation cleanly down to floor
+                    p_wm.translation.z -= max(0.0, eff_clear - 2.0 * (1.0 - w_sole))
+                    rpb.set_bone_world_mat(arm, pelvis_name, p_wm)
+                min_clear_after = min((arm.matrix_world @ arm.pose.bones[bn].head).z - rad for bn, rad in body_clearances)
+                if min_clear_after < 0.0:
+                    p_wm = rpb.bone_world_mat(arm, pelvis_name)
+                    p_wm.translation.z += (-min_clear_after)
+                    rpb.set_bone_world_mat(arm, pelvis_name, p_wm)
 
         raw_l_foot[f] = np.array(rpb.bone_world_mat(arm, l_foot_name).translation[:], dtype=np.float64)
         raw_r_foot[f] = np.array(rpb.bone_world_mat(arm, r_foot_name).translation[:], dtype=np.float64)

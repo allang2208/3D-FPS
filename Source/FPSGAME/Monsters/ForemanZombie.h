@@ -37,8 +37,8 @@ struct FForemanActionCue
  *    to 14-body / 13-constraint Chaos PhysicsAsset ragdoll on death drop (760-830 cm reach, 2x ATK, +1 Bleed).
  *  - Rallying Warcry Howl (26s CD): horizontal expanding translucent red-white shockwave ring; inspires nearby
  *    friendly monsters + self (+33% speed, +50% ATK for 15s) with continuous expanding red-white foot rings.
- *  - Underground Squad Summon (45s CD): summons 1x ALanternMinerZombie + 4x AMinerZombie climbing up out of the
- *    earth through billowing black subterranean smoke pits.
+ *  - Underground Squad Summon (45s CD): summons 1x ALanternMinerZombie + 2x AMinerZombie (Pickaxe) + 2x AHammerMinerZombie
+ *    climbing up out of the earth through billowing black subterranean smoke pits.
  *  - Oversized brass-ribbed Foreman helmet with 1-headshot block/drop passive & dynamic capsule resize (40x118 -> 38x114).
  */
 UCLASS(Blueprintable)
@@ -50,6 +50,7 @@ public:
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+    static void GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIncludeVisuals = true);
 
     bool CanForemanAttackTarget(APawn* Victim) const;
     bool PrepareAttack(APawn* Victim);
@@ -126,7 +127,7 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ForemanZombie|Rally", meta=(ClampMin="1.0"))
     float InspireAttackMultiplier = 1.5f;
 
-    // Underground Squad Summon skill tuning (every 45s: 1x LanternMiner + 4x Miner emerging from underground!)
+    // Underground Squad Summon skill tuning (every 45s: 1x LanternMiner + 2x Pickaxe Miner + 2x Short-Hammer Miner!)
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ForemanZombie|Summon", meta=(ClampMin="10", Units="s"))
     float SummonCooldownSeconds = 45.f;
 
@@ -134,7 +135,10 @@ public:
     int32 SummonLanternCount = 1;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ForemanZombie|Summon", meta=(ClampMin="0", ClampMax="8"))
-    int32 SummonMinerCount = 4;
+    int32 SummonMinerCount = 2;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ForemanZombie|Summon", meta=(ClampMin="0", ClampMax="8"))
+    int32 SummonHammerMinerCount = 2;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ForemanZombie|Summon", meta=(ClampMin="400", Units="cm"))
     float SummonTriggerRangeCM = 2400.f;
@@ -152,6 +156,7 @@ public:
     float SummonEmergeSeconds = 2.38f;
 
 protected:
+    virtual void EnsureAssetsLoaded() override;
     virtual void AlignVisual() override;
     virtual void AttachEquipment() override;
     virtual void ConfigureEquipmentLights() override;

@@ -21,7 +21,10 @@ class FPSGAME_API AMinerZombie : public ANurseZombie
 public:
     AMinerZombie(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
     virtual void OnConstruction(const FTransform& Transform) override;
+    virtual void PostInitializeComponents() override;
     virtual void BeginPlay() override;
+    static void GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIncludeVisuals = true);
+    static void GatherSharedBasePaths(TArray<FSoftObjectPath>& Out, bool bIncludeVisuals = true);
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
     virtual void Tick(float DeltaSeconds) override;
     virtual float TakeDamage(float Damage, const FDamageEvent& Event, AController* EventInstigator, AActor* Causer) override;
@@ -47,6 +50,10 @@ public:
     /** Passive: wearing the safety helmet blocks 1 headshot's damage and drops the helmet onto the ground. */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="MinerZombie|Combat") bool bHelmetBlocksFirstHeadshot = true;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="MinerZombie|Audio", meta=(ClampMin="0", Units="s")) float SwingSoundTime = 0.40f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="MinerZombie|Audio", meta=(ClampMin="0", ClampMax="2")) float IdleVoiceVolume = 0.62f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="MinerZombie|Audio", meta=(ClampMin="0.4", ClampMax="1.6")) float IdleVoicePitchMin = 0.94f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="MinerZombie|Audio", meta=(ClampMin="0.4", ClampMax="1.6")) float IdleVoicePitchMax = 1.04f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="MinerZombie|Audio", meta=(ClampMin="100", Units="cm")) float IdleVoiceFalloffCM = 820.f;
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="MinerZombie|Audio") TObjectPtr<USoundBase> SwingAttackSound;
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="MinerZombie|Audio") TObjectPtr<USoundBase> HelmetDeflectSound;
 
@@ -55,7 +62,7 @@ public:
     virtual bool CanCloseSightToAttack(APawn* Victim) const { return HasMeleeSight(Victim); }
     void FaceCombatTarget(const APawn* Victim, float DeltaSeconds, float TurnRateDeg = 540.f);
     bool IsHeadOrHelmetHit(const FHitResult& Hit) const;
-    void OnHelmetDetachedStateChanged(bool bDetached);
+    virtual void OnHelmetDetachedStateChanged(bool bDetached);
     /** Summoned underground climb-out: plays EmergeClip climbing out of black subterranean smoke, replicated to clients. */
     void BeginUndergroundEmerge(float DurationSeconds = 2.38f);
     bool IsEmerging() const { return bEmerging && State != ENurseState::Dead; }
@@ -77,11 +84,17 @@ public:
     UFUNCTION(BlueprintCallable, Category="MinerZombie|Authoring") static bool PrepareCombatPhysics(USkeletalMesh* InMesh, bool bApply = true);
 
 protected:
+    virtual void EnsureAssetsLoaded();
+    void EnsureCommonMinerAudioAndAI();
+    void EnsureMinerSharedBodyAndBaseClips();
+    bool bMinerAssetsLoaded = false;
+
     virtual void AlignVisual();
     virtual void AttachEquipment();
     virtual void ConfigureEquipmentLights();
     virtual void UpdateEquipmentVisuals(float DeltaSeconds);
     virtual void ReleaseEquipmentOnDeath();
+    virtual bool ShouldMoveActorForPreRagdollDeathGrounding() const { return false; }
 
     virtual float ApplyMeleeDamage(APawn* Victim) override;
     virtual void ProcessAttackContact(float Previous, float Current) override;
@@ -91,6 +104,7 @@ protected:
     virtual void StartStateAnimation(UAnimSequence* Clip, bool bLoop) override;
     virtual void SetAttackAnimationTime(float Seconds) override;
     virtual void SetWalkAnimationRate(float Rate) override;
+    virtual bool ShouldRunLowSpeedChaseGuard() const { return true; }
 
     UFUNCTION(NetMulticast, Unreliable) void MulticastHelmetDeflect(FVector_NetQuantize Point);
     UFUNCTION() void OnRep_Emerging();
@@ -104,6 +118,10 @@ protected:
     static bool GetMeshRefBoneTransform(const USkeletalMesh* MeshAsset, FName BoneName, FTransform& OutTransform);
     static FVector GetMeshRefForward2D(const USkeletalMesh* MeshAsset);
     void ReleaseMeshPropWithPhysics(UStaticMeshComponent* Prop, FName HandBone, float MassKg);
+    void StartDeathRagdoll();
+    bool TraceWalkableDeathFloor(const FVector& Origin, float TraceUp, float TraceDown, FHitResult& OutHit) const;
+    bool ComputeLowestDeathSurfaceZ(double& OutLowestSurfaceZ) const;
+    float UpdatePreRagdollDeathGrounding(float DeltaSeconds, bool bMoveActorOnAuthority = false);
     USoundAttenuation* GetCachedSoundAttenuation(float FalloffDistance);
     double CurrentSyncedServerTime() const;
 
@@ -114,7 +132,9 @@ protected:
     UPROPERTY(Replicated) float EmergeStartServerTime = 0.f;
     float EmergeElapsed = 0.f;
     bool bEmergeSmokeSpawned = false;
-    float ActiveDeathHandoffTime = 0.f;
+    float ActiveDeathHandoffTime = -1.f;
+    float DeathFallVelocityZ = 0.f;
+    int32 ClientFreezeRetryCount = 0;
     FVector IncomingHitDirection = FVector::ZeroVector;
     float PrimaryWeaponForwardTiltDeg = 55.f;
     float BareSkullCapsuleRadius = 28.f;
@@ -136,7 +156,6 @@ protected:
 
 private:
     void ComputeDeathMomentum(FVector& OutExtraLinear, FVector& OutAngular) const;
-    void StartDeathRagdoll();
     void FreezeDeathRagdoll();
     FTimerHandle DeathRagdollTimer;
 };

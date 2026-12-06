@@ -42,58 +42,127 @@ ALanternMinerZombie::ALanternMinerZombie(const FObjectInitializer& ObjectInitial
     MeleeKnockbackLift = 95.f;
     PrimaryWeaponForwardTiltDeg = 50.f;
     ArcPathing.ArcStrength = 0.20f;
-
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Idle(TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Idle.A_LanternMiner_Idle"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> IdleB(TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Idle_B.A_LanternMiner_Idle_B"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Walk(TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Walk.A_LanternMiner_Walk"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> WalkB(TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Walk_B.A_LanternMiner_Walk_B"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Slam(TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Slam.A_LanternMiner_Slam"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> SlamB(TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Slam_B.A_LanternMiner_Slam_B"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Throw(TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Throw.A_LanternMiner_Throw"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> ThrowB(TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Throw_B.A_LanternMiner_Throw_B"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Emerge(TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Emerge.A_LanternMiner_Emerge"));
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> HammerAsset(TEXT("/Game/Monsters/MineZombies/Props/SM_MinerHammer.SM_MinerHammer"));
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> LanternAsset(TEXT("/Game/Monsters/MineZombies/Props/SM_MinerLantern.SM_MinerLantern"));
-    static ConstructorHelpers::FObjectFinder<UMaterialInterface> BodyMat(TEXT("/Game/Monsters/MineZombies/Materials/M_LanternMiner_Body.M_LanternMiner_Body"));
-    static ConstructorHelpers::FObjectFinder<UMaterialInterface> HeadMat(TEXT("/Game/Monsters/MineZombies/Materials/M_LanternMiner_Head.M_LanternMiner_Head"));
-    static ConstructorHelpers::FObjectFinder<UMaterialInterface> HandMat(TEXT("/Game/Monsters/MineZombies/Materials/M_LanternMiner_Hand.M_LanternMiner_Hand"));
-    static ConstructorHelpers::FObjectFinder<USoundBase> WalkSfx(TEXT("/Game/Monsters/MineZombies/Audio/S_LanternMiner_Walk.S_LanternMiner_Walk"));
-    static ConstructorHelpers::FObjectFinder<USoundBase> SlamSfx(TEXT("/Game/Monsters/MineZombies/Audio/S_LanternMiner_Slam.S_LanternMiner_Slam"));
-    static ConstructorHelpers::FObjectFinder<USoundBase> ThrowSfx(TEXT("/Game/Monsters/MineZombies/Audio/S_LanternMiner_Throw.S_LanternMiner_Throw"));
-    static ConstructorHelpers::FObjectFinder<USoundBase> DeathSfx(TEXT("/Game/Monsters/MineZombies/Audio/S_LanternMiner_Death.S_LanternMiner_Death"));
-
-    auto AddIfValid = [](TArray<TObjectPtr<UAnimSequence>>& Pool, UAnimSequence* Seq) { if (Seq) Pool.Add(Seq); };
-    if (Idle.Succeeded()) { IdleClip = Idle.Object; IdleVariants.Reset(); AddIfValid(IdleVariants, Idle.Object); AddIfValid(IdleVariants, IdleB.Object); }
-    if (Walk.Succeeded()) { WalkClip = Walk.Object; WalkVariants.Reset(); AddIfValid(WalkVariants, Walk.Object); AddIfValid(WalkVariants, WalkB.Object); }
-    if (Slam.Succeeded()) { SlamClip = Slam.Object; AttackClip = Slam.Object; AddIfValid(SlamVariants, Slam.Object); AddIfValid(SlamVariants, SlamB.Object); }
-    if (Throw.Succeeded()) { ThrowClip = Throw.Object; AddIfValid(ThrowVariants, Throw.Object); AddIfValid(ThrowVariants, ThrowB.Object); }
-    if (Emerge.Succeeded()) { EmergeClip = Emerge.Object; }
-    AttackVariants.Reset();  // LanternMiner selects SlamVariants vs ThrowVariants explicitly via AttackCue.
-    if (BodyMat.Succeeded()) LanternBodyMaterial = BodyMat.Object;
-    if (HeadMat.Succeeded()) LanternHeadMaterial = HeadMat.Object;
-    if (HandMat.Succeeded()) LanternHandMaterial = HandMat.Object;
-    if (HammerAsset.Succeeded() && PrimaryWeaponMesh) PrimaryWeaponMesh->SetStaticMesh(HammerAsset.Object);
-
-    if (WalkSfx.Succeeded()) { StepSoundA = WalkSfx.Object; StepSoundB = WalkSfx.Object; }
     AttackSound = nullptr;
-    if (SlamSfx.Succeeded()) { SlamSound = SlamSfx.Object; SwingAttackSound = SlamSfx.Object; }
-    if (ThrowSfx.Succeeded()) ThrowSound = ThrowSfx.Object;
-    if (DeathSfx.Succeeded()) NurseDeathSound = DeathSfx.Object;
 
     HandLanternMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HandLanternMesh"));
     HandLanternMesh->SetupAttachment(GetMesh(), TEXT("LeftHand"));
-    if (LanternAsset.Succeeded()) HandLanternMesh->SetStaticMesh(LanternAsset.Object);
     HandLanternMesh->SetMobility(EComponentMobility::Movable);
     HandLanternMesh->BodyInstance.bAutoWeld = false;
     HandLanternMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     HandLanternMesh->SetGenerateOverlapEvents(false);
     HandLanternMesh->SetCanEverAffectNavigation(false);
+    HandLanternMesh->bReceivesDecals = false;
+    HandLanternMesh->SetVisibleInRayTracing(false);
+    HandLanternMesh->bAffectDistanceFieldLighting = false;
+    HandLanternMesh->SetCullDistance(5000.f);
 
     HandLanternLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("HandLanternLight"));
     HandLanternLight->SetupAttachment(HandLanternMesh);
     HandLanternLight->SetRelativeLocation(FVector(0.f, 0.f, -15.f));
 
     ConfigureEquipmentLights();
+}
+
+void ALanternMinerZombie::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIncludeVisuals)
+{
+    AMinerZombie::GatherSharedBasePaths(Out, bIncludeVisuals);
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Idle.A_LanternMiner_Idle")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Idle_B.A_LanternMiner_Idle_B")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Walk.A_LanternMiner_Walk")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Walk_B.A_LanternMiner_Walk_B")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Slam.A_LanternMiner_Slam")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Slam_B.A_LanternMiner_Slam_B")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Throw.A_LanternMiner_Throw")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Throw_B.A_LanternMiner_Throw_B")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Emerge.A_LanternMiner_Emerge")));
+    if (bIncludeVisuals)
+    {
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Props/SM_MinerHammer.SM_MinerHammer")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Props/SM_MinerLantern.SM_MinerLantern")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Props/SM_MinerLantern_Projectile.SM_MinerLantern_Projectile")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Materials/M_LanternMiner_Body.M_LanternMiner_Body")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Materials/M_LanternMiner_Head.M_LanternMiner_Head")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Materials/M_LanternMiner_Hand.M_LanternMiner_Hand")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Materials/M_LanternBurnZone.M_LanternBurnZone")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Audio/S_LanternMiner_Walk.S_LanternMiner_Walk")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Audio/S_LanternMiner_Slam.S_LanternMiner_Slam")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Audio/S_LanternMiner_Throw.S_LanternMiner_Throw")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Audio/S_LanternMiner_Death.S_LanternMiner_Death")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/Audio/S_LanternMiner_BurnLoop.S_LanternMiner_BurnLoop")));
+    }
+}
+
+void ALanternMinerZombie::EnsureAssetsLoaded()
+{
+    if (bMinerAssetsLoaded || HasAnyFlags(RF_ClassDefaultObject)) return;
+    bMinerAssetsLoaded = true;
+
+    EnsureCommonMinerAudioAndAI();
+    EnsureMinerSharedBodyAndBaseClips();
+
+    auto AddIfValid = [](TArray<TObjectPtr<UAnimSequence>>& Pool, UAnimSequence* Seq) { if (Seq) Pool.AddUnique(Seq); };
+    if (!IdleClip)
+    {
+        UAnimSequence* Idle = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Idle.A_LanternMiner_Idle"));
+        UAnimSequence* IdleB = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Idle_B.A_LanternMiner_Idle_B"));
+        IdleClip = Idle; IdleVariants.Reset(); AddIfValid(IdleVariants, Idle); AddIfValid(IdleVariants, IdleB);
+    }
+    if (!WalkClip)
+    {
+        UAnimSequence* Walk = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Walk.A_LanternMiner_Walk"));
+        UAnimSequence* WalkB = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Walk_B.A_LanternMiner_Walk_B"));
+        WalkClip = Walk; WalkVariants.Reset(); AddIfValid(WalkVariants, Walk); AddIfValid(WalkVariants, WalkB);
+    }
+    if (!SlamClip)
+    {
+        UAnimSequence* Slam = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Slam.A_LanternMiner_Slam"));
+        UAnimSequence* SlamB = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Slam_B.A_LanternMiner_Slam_B"));
+        SlamClip = Slam; AttackClip = Slam; SlamVariants.Reset(); AddIfValid(SlamVariants, Slam); AddIfValid(SlamVariants, SlamB);
+    }
+    if (!ThrowClip)
+    {
+        UAnimSequence* Throw = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Throw.A_LanternMiner_Throw"));
+        UAnimSequence* ThrowB = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Throw_B.A_LanternMiner_Throw_B"));
+        ThrowClip = Throw; ThrowVariants.Reset(); AddIfValid(ThrowVariants, Throw); AddIfValid(ThrowVariants, ThrowB);
+    }
+    if (!EmergeClip)
+        EmergeClip = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/MineZombies/Animations/A_LanternMiner_Emerge.A_LanternMiner_Emerge"));
+    AttackVariants.Reset();  // LanternMiner selects SlamVariants vs ThrowVariants explicitly via AttackCue.
+
+    if (GetNetMode() != NM_DedicatedServer)
+    {
+        if (!LanternBodyMaterial)
+            LanternBodyMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Monsters/MineZombies/Materials/M_LanternMiner_Body.M_LanternMiner_Body"));
+        if (!LanternHeadMaterial)
+            LanternHeadMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Monsters/MineZombies/Materials/M_LanternMiner_Head.M_LanternMiner_Head"));
+        if (!LanternHandMaterial)
+            LanternHandMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Monsters/MineZombies/Materials/M_LanternMiner_Hand.M_LanternMiner_Hand"));
+        if (PrimaryWeaponMesh && !PrimaryWeaponMesh->GetStaticMesh())
+        {
+            if (UStaticMesh* HammerAsset = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Monsters/MineZombies/Props/SM_MinerHammer.SM_MinerHammer")))
+                PrimaryWeaponMesh->SetStaticMesh(HammerAsset);
+        }
+        if (HandLanternMesh && !HandLanternMesh->GetStaticMesh())
+        {
+            if (UStaticMesh* LanternAsset = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Monsters/MineZombies/Props/SM_MinerLantern.SM_MinerLantern")))
+                HandLanternMesh->SetStaticMesh(LanternAsset);
+        }
+        if (!StepSoundA)
+        {
+            if (USoundBase* WalkSfx = LoadObject<USoundBase>(nullptr, TEXT("/Game/Monsters/MineZombies/Audio/S_LanternMiner_Walk.S_LanternMiner_Walk")))
+                { StepSoundA = WalkSfx; StepSoundB = WalkSfx; }
+        }
+        if (!SlamSound)
+        {
+            SlamSound = LoadObject<USoundBase>(nullptr, TEXT("/Game/Monsters/MineZombies/Audio/S_LanternMiner_Slam.S_LanternMiner_Slam"));
+            SwingAttackSound = SlamSound;
+        }
+        if (!ThrowSound)
+            ThrowSound = LoadObject<USoundBase>(nullptr, TEXT("/Game/Monsters/MineZombies/Audio/S_LanternMiner_Throw.S_LanternMiner_Throw"));
+        if (!NurseDeathSound)
+            NurseDeathSound = LoadObject<USoundBase>(nullptr, TEXT("/Game/Monsters/MineZombies/Audio/S_LanternMiner_Death.S_LanternMiner_Death"));
+    }
+
     AlignVisual();
     AttachEquipment();
 }
@@ -245,6 +314,19 @@ void ALanternMinerZombie::SetLanternInHand(bool bVisible)
     if (HandLanternLight && GetNetMode() != NM_DedicatedServer) HandLanternLight->SetVisibility(bVisible && State != ENurseState::Dead);
 }
 
+void ALanternMinerZombie::StartDeathPresentation()
+{
+    if (HandLanternLight) HandLanternLight->SetVisibility(false);
+    // Preserve exact world orientation when clearing absolute-rotation lock so lantern falls naturally with LeftHand!
+    if (HandLanternMesh && !bHandLanternDropped && HandLanternMesh->IsUsingAbsoluteRotation())
+    {
+        const FTransform WorldT = HandLanternMesh->GetComponentTransform();
+        HandLanternMesh->SetUsingAbsoluteRotation(false);
+        HandLanternMesh->SetWorldTransform(WorldT, false, nullptr, ETeleportType::TeleportPhysics);
+    }
+    Super::StartDeathPresentation();
+}
+
 void ALanternMinerZombie::ReleaseEquipmentOnDeath()
 {
     Super::ReleaseEquipmentOnDeath();
@@ -252,7 +334,7 @@ void ALanternMinerZombie::ReleaseEquipmentOnDeath()
     if (!bHandLanternDropped && HandLanternMesh && HandLanternMesh->IsVisible())
     {
         bHandLanternDropped = true;
-        HandLanternMesh->SetUsingAbsoluteRotation(false);
+        // ReleaseMeshPropWithPhysics captures true world transform BEFORE clearing absolute rotation!
         ReleaseMeshPropWithPhysics(HandLanternMesh, TEXT("LeftHand"), 1.6f);
     }
 }

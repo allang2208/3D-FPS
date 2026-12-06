@@ -1,4 +1,5 @@
 #include "BellowSacProjectile.h"
+#include "DemolisherBombProjectile.h"
 #include "MonsterTargeting.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "FPSCombatHealthComponent.h"
@@ -98,7 +99,8 @@ void ABellowSacProjectile::Launch(APawn* Source, FVector LaunchVelocity, float D
 void ABellowSacProjectile::OnRep_Visuals()
 {
     Body->SetStaticMesh(CapsuleMesh); Body->SetMaterial(0, CapsuleMaterial);
-    WarningRing->SetMaterial(0, TelegraphMaterial);
+    UMaterialInterface* RingMat = ADemolisherBombProjectile::ResolveWarningZoneMaterial();
+    WarningRing->SetMaterial(0, RingMat ? RingMat : TelegraphMaterial.Get());
     Fragments->SetStaticMesh(CapsuleMesh); Fragments->SetMaterial(0, CapsuleMaterial);
 }
 bool ABellowSacProjectile::Sweep(UWorld* World, const AActor* Ignore, const AActor* Shooter,
@@ -228,7 +230,9 @@ void ABellowSacProjectile::Present()
         const float Alpha = FMath::Clamp(float(Now - ContactAt) / FuseSeconds, 0.f, 1.f);
         const float Pulse = FMath::Sin(Alpha * PI * 6.f) * .045f + Alpha * .23f;
         Body->SetWorldScale3D(FVector(1.f + Pulse, 1.f + Pulse, 1.f - Pulse * .4f));
-        if (!bWarningSurfaceBuilt && TelegraphMaterial) BuildWarningSurface();
+        if (!bWarningSurfaceBuilt) BuildWarningSurface();
+        if (bWarningSurfaceBuilt && WarningRing && WarningRing->IsVisible())
+            ADemolisherBombProjectile::UpdateGroundWarningMaterial(WarningRing, Alpha, 0.35f, BlastRadius);
     }
     else
     {

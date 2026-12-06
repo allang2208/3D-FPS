@@ -18,6 +18,7 @@
 #include "VortexCofferM25.h"
 #include "MinerZombie.h"
 #include "LanternMinerZombie.h"
+#include "DemolisherMinerZombie.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "BehaviorTree/BehaviorTreeComponent.h"
 #include "BehaviorTree/BlackboardComponent.h"
@@ -211,11 +212,13 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
     FinishLatentTask(Owner,EBTNodeResult::Succeeded);return;
    }
    const FVector LiveDest=(!Returning&&IsValid(Victim))?Victim->GetNavAgentLocation():Dest;
-   const float MaxVertDelta=(!Returning&&Miner->IsA<ALanternMinerZombie>())?420.f:145.f;
+   const float MaxVertDelta=(!Returning&&(Miner->IsA<ALanternMinerZombie>()||Miner->IsA<ADemolisherMinerZombie>()))?420.f:145.f;
    const bool VertReachable=FMath::Abs(LiveDest.Z-Feet.Z)<=MaxVertDelta;
    const bool SightOK=Returning||!IsValid(Victim)||Miner->CanCloseSightToAttack(Victim);
    // Only stop at goal when horizontally in range, vertically reachable, AND clear sight to attack!
-   const bool AtGoal=VertReachable&&SightOK&&FVector::Dist2D(LiveDest,Feet)<=Stop;
+   // Ranged hold hysteresis (65 cm) stops Demolisher/Lantern from flickering Idle<->Chase on the stopping ring.
+   const float StopGrace=(Stop>300.f&&Miner->State!=ENurseState::Chase)?65.f:0.f;
+   const bool AtGoal=VertReachable&&SightOK&&FVector::Dist2D(LiveDest,Feet)<=(Stop+StopGrace);
    if(AtGoal)
    {
     if(!Returning&&!B->GetValueAsBool(TEXT("Visible")))AI->NotePursuitAttempt();
