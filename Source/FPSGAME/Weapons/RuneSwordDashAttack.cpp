@@ -7,9 +7,11 @@
 #include "../FPSGAMECharacter.h"
 #include "../Movement/FPSCharacterMovementComponent.h"
 #include "../UI/ColdSteelStatusModel.h"
+#include "../WorldGeneration/NewPlayerTutorialSubsystem.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "HAL/PlatformTime.h"
 
@@ -131,6 +133,10 @@ bool URuneSwordComponent::TryBeginDashAttack()
     if(EndSeconds-BeginSeconds>.004)
         UE_LOG(LogTemp,Display,TEXT("[DashAttackPerf] entry_ms=%.3f stats_ms=%.3f swing_ms=%.3f stop_ms=%.3f"),
             (EndSeconds-BeginSeconds)*1000.,(StatsSeconds-BeginSeconds)*1000.,(SwingSeconds-StatsSeconds)*1000.,(EndSeconds-SwingSeconds)*1000.);
+    if(Pawn->IsLocallyControlled())
+    {
+        UNewPlayerTutorialSubsystem::NotifyDashAttackUsed(GetWorld(), ::Cast<APlayerController>(Pawn->GetController()));
+    }
     return true;
 }
 

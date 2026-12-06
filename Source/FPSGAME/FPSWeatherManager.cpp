@@ -1,5 +1,6 @@
 #include "FPSWeatherManager.h"
 #include "WorldGeneration/ForestVillageMap.h"
+#include "WorldGeneration/NewPlayerTutorialSubsystem.h"
 #include "Dungeons/DungeonRoomSubsystem.h"
 #include "FPSUDSBridgeComponent.h"
 #include "WeatherSurfaceComponent.h"
@@ -111,9 +112,23 @@ void AFPSWeatherManager::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
 
+    const bool bTutorialTimeFrozen = UNewPlayerTutorialSubsystem::IsTutorialActive(GetWorld());
     if(GetNetMode()!=NM_Client)
     {
-        AdvanceNaturalClock(DeltaSeconds);
+        if (bTutorialTimeFrozen)
+        {
+            NaturalDayRate = 0.0;
+        }
+        else
+        {
+            const bool bResumingFromFreeze = (NaturalDayRate <= 0.0);
+            AdvanceNaturalClock(DeltaSeconds);
+            if (bResumingFromFreeze)
+            {
+                NetworkPublishLeft = 0.f;
+                UE_LOG(LogTemp, Display, TEXT("WEATHER_TUTORIAL_TIME_RESUMED day=%d time=%.3f"), DaySerial, NormalizedDayTime);
+            }
+        }
     }
     else UpdateNetworkWeather(DeltaSeconds);
     if(GetNetMode()!=NM_DedicatedServer)
@@ -121,8 +136,11 @@ void AFPSWeatherManager::Tick(float DeltaSeconds)
         UpdatePlayerFollowing();
         UpdateShelter(DeltaSeconds);
     }
-    if (HasAuthority() && CurrentState == EFPSWeatherState::Cloudy) CloudyElapsedSeconds += DeltaSeconds;
-    if(GetNetMode()!=NM_Client)UpdateSchedule();
+    if (!bTutorialTimeFrozen)
+    {
+        if (HasAuthority() && CurrentState == EFPSWeatherState::Cloudy) CloudyElapsedSeconds += DeltaSeconds;
+        if(GetNetMode()!=NM_Client)UpdateSchedule();
+    }
 
     // Effective rain intensity follows the weather state transition locally;
     // UDS presents the visuals through the bridge, gameplay keeps these values.
@@ -464,8 +482,9 @@ void AFPSWeatherManager::UpdateNetworkWeather(float Delta)
     if(!NetworkWeather.Ready)return;
     // Clients advance the shared clock from the replicated sample; the UDS
     // presentation on each client follows the local bridge.
+    const bool bTutorialTimeFrozen = UNewPlayerTutorialSubsystem::IsTutorialActive(GetWorld());
     const auto* GS=GetWorld()->GetGameState();const double Now=GS?GS->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds();
-    const double Elapsed=FMath::Max(0.,Now-NetworkWeather.SampledAt);
+    const double Elapsed=bTutorialTimeFrozen ? 0.0 : FMath::Max(0.,Now-NetworkWeather.SampledAt);
     const double Day=NetworkWeather.DayTime+Elapsed/FMath::Max(1.f,NetworkWeather.DaySeconds);
     NormalizedDayTime=FMath::Frac(Day);DaySerial=NetworkWeather.Day+FMath::FloorToInt(Day);
     WeatherClockSeconds=NormalizedDayTime*RealSecondsPerGameDay;CloudyElapsedSeconds=NetworkWeather.CloudyElapsed+Elapsed;

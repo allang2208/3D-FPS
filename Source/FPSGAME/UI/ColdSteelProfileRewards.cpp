@@ -46,6 +46,7 @@
 
 using namespace ColdSteelInventory;
 #include "../Skills/ColdSteelSpellRewards.h"
+#include "../Tasks/NewPlayerTutorialTypes.h"
 
 int64 UColdSteelStatusModel::MaxExperience()const{return(20ll+Level*20ll+int64(Level)*Level*12)*8;}
 bool UColdSteelStatusModel::GainExperience(int64 Amount)
@@ -65,7 +66,7 @@ bool UColdSteelStatusModel::GainExperience(int64 Amount)
 bool UColdSteelStatusModel::AwardKill(AActor* Victim,int64 Reward)
 {
     ApplyKillStaminaRecovery(Victim);
-    if(!Victim||RewardedVictims.Contains(Victim)||Reward<=0||Reward>1000000000)return false;
+    if(!Victim||RewardedVictims.Contains(Victim)||Victim->ActorHasTag(NewPlayerTutorial::TagMinerZombie)||Reward<=0||Reward>1000000000)return false;
     if(ActiveFireballRewards && ActiveFireballRewards->Victim==Victim){ActiveFireballRewards->Kills.FindOrAdd(Victim)=Reward;return true;}
     SyncRuntime();auto P=Snapshot();if(!DungeonLayout::RecordKill(P.DungeonRun,Victim))return false;P.Kills=FMath::Min(P.Kills+1,MAX_int32-1);
     // 2026-09-23 迁移原 exp-system.js/goldDrop：经验按玩家与怪物配置等级的压级/越级倍率

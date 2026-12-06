@@ -33,6 +33,7 @@
 #include "../UI/ColdSteelStatusModel.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../Skills/ColdSteelSkillRules.h"
+#include "../WorldGeneration/NewPlayerTutorialSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -237,9 +238,16 @@ void UFPSCombatHealthComponent::OnDamage(AActor* Actor, float Damage, const UDam
             Damage=Ice->AbsorbFrostShield(Damage,Instigator&&Instigator->GetPawn()?Instigator->GetPawn():Attacker,Type);
             if(Damage<=0.f){if(AcceptedDamageReceipt)*AcceptedDamageReceipt=0.f;return;}
         }
-    const float AcceptedDamage=FMath::Min(Health,Damage);
-    if(AcceptedDamageReceipt)*AcceptedDamageReceipt=AcceptedDamage;
-    Health = FMath::Max(0.f, Health - Damage);
+    // Active New Player Tutorial protection: keep real hit feedback & HP drop, but never let a newcomer die mid-onboarding.
+    float MinTutorialHealth = 0.f;
+    if (Actor->IsA<AFPSGAMECharacter>() && UNewPlayerTutorialSubsystem::IsTutorialActive(GetWorld()))
+    {
+        MinTutorialHealth = FMath::Max(1.f, FMath::CeilToFloat(MaxHealth * 0.15f));
+    }
+    const float ClampedHealth = FMath::Max(MinTutorialHealth, Health - Damage);
+    const float AcceptedDamage = FMath::Max(0.f, Health - ClampedHealth);
+    if (AcceptedDamageReceipt) *AcceptedDamageReceipt = AcceptedDamage;
+    Health = ClampedHealth;
     if(!bSurvivalLoss && AcceptedDamage>0.f)
         if(auto* Mount=UHorseRiderComponent::MountOf(Actor))Mount->ShareRiderHealthLoss(AcceptedDamage);
     if(!bSurvivalLoss)if(auto* Ice=Actor->FindComponentByClass<UFPSIceArmorComponent>())

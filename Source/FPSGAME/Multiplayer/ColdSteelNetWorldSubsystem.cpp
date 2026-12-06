@@ -1,11 +1,13 @@
 #include "ColdSteelNetWorldSubsystem.h"
 #include "ColdSteelPlayerState.h"
 #include "ColdSteelNetSessionSubsystem.h"
+#include "../WorldGeneration/NewPlayerTutorialSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Engine/Engine.h"
 #include "EngineUtils.h"
 #include "GameFramework/GameModeBase.h"
+#include "GameFramework/GameSession.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "Misc/Crc.h"
@@ -99,6 +101,18 @@ void UColdSteelNetWorldSubsystem::OnPostLogin(AGameModeBase* GameMode, APlayerCo
     if (NewPlayer->IsLocalController())
     {
         if(auto* PS=NewPlayer->GetPlayerState<AColdSteelPlayerState>())PS->InitializeHostSession();
+        return;
+    }
+    FString TutorialRejectReason;
+    if (UNewPlayerTutorialSubsystem::ShouldBlockMultiplayerGuestJoin(World, &TutorialRejectReason))
+    {
+        const FText ReasonText = FText::FromString(TutorialRejectReason);
+        UE_LOG(LogTemp, Warning, TEXT("NEW_PLAYER_TUTORIAL kicked remote guest on PostLogin: %s"), *GetNameSafe(NewPlayer));
+        NewPlayer->ClientReturnToMainMenuWithTextReason(ReasonText);
+        if (GameMode->GameSession)
+        {
+            GameMode->GameSession->KickPlayer(NewPlayer, ReasonText);
+        }
         return;
     }
     if (AColdSteelPlayerState* PS = NewPlayer->GetPlayerState<AColdSteelPlayerState>())

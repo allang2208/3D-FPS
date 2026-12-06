@@ -335,4 +335,5 @@ void UColdSteelHUDWidget::RefreshStamina()
     const FText Text=FText::FromString(Value);if(!StaminaValue->GetText().EqualTo(Text))StaminaValue->SetText(Text);
     StaminaValue->SetColorAndOpacity(Ratio<=.25f?ColdSteelUI::Warning:ColdSteelUI::TextPrimary);
     SetCharacterValue(TEXT("stamina"),Value);SetAnimatedBarValue(StaminaSheetBar,Ratio);
+    if(StatusStaminaMeter){StatusStaminaMeter->SetMaxPoints(Max);StatusStaminaMeter->SetStaminaValue(Ratio);}
 }

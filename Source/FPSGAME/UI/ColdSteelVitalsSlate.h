@@ -16,7 +16,8 @@ enum class EColdSteelVitalsGlyphKind : uint8
     Water,
     Sanity,
     Stamina,
-    MountStamina
+    MountStamina,
+    Experience
 };
 
 /** Compact 12px Cold Steel vector glyph for bottom-left player vitals & survival labels. */
@@ -66,6 +67,7 @@ public:
             case EColdSteelVitalsGlyphKind::Water:        return FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("95BEB7FF")));
             case EColdSteelVitalsGlyphKind::Stamina:      return FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("C9CE73FF")));
             case EColdSteelVitalsGlyphKind::MountStamina: return FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("7DC0F2FF")));
+            case EColdSteelVitalsGlyphKind::Experience:   return ColdSteelUI::HUDGoldLight;
             default:                                      return FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("BAABD0FF")));
             }
         };
@@ -135,6 +137,10 @@ public:
             // Sleek twin gallop chevrons (plate-less, shadowed)
             DrawPoly({{2.4,3.4},{6.6,7.0},{2.4,10.6}}, 1.1f);
             DrawPoly({{7.2,3.4},{11.4,7.0},{7.2,10.6}}, 1.1f);
+            break;
+        case EColdSteelVitalsGlyphKind::Experience:
+            // Crisp Cold Steel 4-point brass star
+            DrawPoly({{7.0,1.4},{8.5,5.5},{12.6,7.0},{8.5,8.5},{7.0,12.6},{5.5,8.5},{1.4,7.0},{5.5,5.5},{7.0,1.4}}, 1.0f);
             break;
         }
         return Layer + 2;
@@ -269,4 +275,129 @@ private:
         Timer.Reset();
         return EActiveTimerReturnType::Stop;
     }
+};
+
+/** Lightweight HitTestInvisible Cold Steel top gold hairline + 4 subtle corner ticks (2026-11-28 chrome). */
+class SColdSteelStatusChrome : public SLeafWidget
+{
+public:
+    SLATE_BEGIN_ARGS(SColdSteelStatusChrome)
+        : _CornerLength(7.f)
+        , _bDrawBottomCorners(true)
+        , _AccentColor(ColdSteelUI::HUDGold)
+    {}
+        SLATE_ARGUMENT(float, CornerLength)
+        SLATE_ARGUMENT(bool, bDrawBottomCorners)
+        SLATE_ARGUMENT(FLinearColor, AccentColor)
+    SLATE_END_ARGS()
+
+    void Construct(const FArguments& Args)
+    {
+        SetVisibility(EVisibility::HitTestInvisible);
+        CornerLength = Args._CornerLength;
+        bDrawBottomCorners = Args._bDrawBottomCorners;
+        AccentColor = Args._AccentColor;
+    }
+
+    void SetAccentColor(const FLinearColor& InColor)
+    {
+        if (!AccentColor.Equals(InColor, 0.004f))
+        {
+            AccentColor = InColor;
+            Invalidate(EInvalidateWidgetReason::Paint);
+        }
+    }
+
+    virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D::ZeroVector; }
+
+    virtual int32 OnPaint(const FPaintArgs&, const FGeometry& G, const FSlateRect&,
+        FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool) const override
+    {
+        const FVector2D Sz = G.GetLocalSize();
+        const float W = float(Sz.X), H = float(Sz.Y);
+        if (W < 24.f || H < 20.f) return Layer;
+
+        const float TintA = Style.GetColorAndOpacityTint().A;
+        const FLinearColor Rim = AccentColor.CopyWithNewOpacity(0.78f * TintA);
+        const FLinearColor LineMid = AccentColor.CopyWithNewOpacity(0.58f * TintA);
+        const FLinearColor LineEdge = AccentColor.CopyWithNewOpacity(0.f);
+
+        // Top-center fading micro hairline
+        const float LineX = W * 0.15f;
+        const float LineW = W * 0.70f;
+        if (LineW > 12.f)
+        {
+            TArray<FSlateGradientStop> Stops;
+            Stops.Emplace(FVector2f(0.f, 0.f), LineEdge);
+            Stops.Emplace(FVector2f(LineW * 0.5f, 0.f), LineMid);
+            Stops.Emplace(FVector2f(LineW, 0.f), LineEdge);
+            FSlateDrawElement::MakeGradient(Out, Layer,
+                G.ToPaintGeometry(FVector2D(LineW, 1.f), FSlateLayoutTransform(FVector2D(LineX, 0.5f))),
+                Stops, Orient_Vertical, ESlateDrawEffect::None, FVector4f(0.f));
+        }
+
+        const float L = FMath::Min(CornerLength, FMath::Min(W, H) * 0.25f);
+        const float O = 0.75f;
+        const float Stroke = 1.4f;
+        // Top-Left & Top-Right
+        FSlateDrawElement::MakeLines(Out, Layer + 1, G.ToPaintGeometry(),
+            { FVector2D(O, O + L), FVector2D(O, O), FVector2D(O + L, O) },
+            ESlateDrawEffect::None, Rim, true, Stroke);
+        FSlateDrawElement::MakeLines(Out, Layer + 1, G.ToPaintGeometry(),
+            { FVector2D(W - O - L, O), FVector2D(W - O, O), FVector2D(W - O, O + L) },
+            ESlateDrawEffect::None, Rim, true, Stroke);
+        if (bDrawBottomCorners)
+        {
+            FSlateDrawElement::MakeLines(Out, Layer + 1, G.ToPaintGeometry(),
+                { FVector2D(O, H - O - L), FVector2D(O, H - O), FVector2D(O + L, H - O) },
+                ESlateDrawEffect::None, Rim, true, Stroke);
+            FSlateDrawElement::MakeLines(Out, Layer + 1, G.ToPaintGeometry(),
+                { FVector2D(W - O - L, H - O), FVector2D(W - O, H - O), FVector2D(W - O, H - O - L) },
+                ESlateDrawEffect::None, Rim, true, Stroke);
+        }
+        return Layer + 2;
+    }
+
+private:
+    float CornerLength = 7.f;
+    bool bDrawBottomCorners = true;
+    FLinearColor AccentColor = ColdSteelUI::HUDGold;
+};
+
+/** Crisp 6px rotated Cold Steel brass diamond pip for section headers. */
+class SColdSteelDiamondPip : public SLeafWidget
+{
+public:
+    SLATE_BEGIN_ARGS(SColdSteelDiamondPip) : _Color(ColdSteelUI::HUDGold) {}
+        SLATE_ARGUMENT(FLinearColor, Color)
+    SLATE_END_ARGS()
+
+    void Construct(const FArguments& Args)
+    {
+        SetVisibility(EVisibility::HitTestInvisible);
+        Color = Args._Color;
+    }
+
+    virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(8.f, 8.f); }
+
+    virtual int32 OnPaint(const FPaintArgs&, const FGeometry& G, const FSlateRect&,
+        FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool) const override
+    {
+        const FVector2D Sz = G.GetLocalSize();
+        const float Cx = float(Sz.X) * 0.5f, Cy = float(Sz.Y) * 0.5f;
+        const float R = FMath::Max(2.2f, FMath::Min(Cx, Cy) * 0.78f);
+        const FLinearColor Col = Color * Style.GetColorAndOpacityTint();
+        FSlateDrawElement::MakeLines(Out, Layer, G.ToPaintGeometry(),
+            { FVector2D(Cx, Cy - R), FVector2D(Cx + R, Cy), FVector2D(Cx, Cy + R),
+              FVector2D(Cx - R, Cy), FVector2D(Cx, Cy - R) },
+            ESlateDrawEffect::None, Col, true, 1.4f);
+        const float Inner = R * 0.45f;
+        FSlateDrawElement::MakeLines(Out, Layer + 1, G.ToPaintGeometry(),
+            { FVector2D(Cx - Inner, Cy), FVector2D(Cx + Inner, Cy) },
+            ESlateDrawEffect::None, ColdSteelUI::HUDGoldLight * Style.GetColorAndOpacityTint(), true, 1.2f);
+        return Layer + 2;
+    }
+
+private:
+    FLinearColor Color = ColdSteelUI::HUDGold;
 };

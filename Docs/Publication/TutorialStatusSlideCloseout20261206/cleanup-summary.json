@@ -1,0 +1,109 @@
+{
+    "batch":  "TutorialStatusSlideCloseout20261206",
+    "date":  "2026-12-06",
+    "total_archived_files":  11,
+    "total_archived_bytes":  1525072,
+    "sha256_all_verified":  true,
+    "kept_final_build_log":  "D:/FPS3D/FPSGAME/Saved/BuildEditor/audit-mp-perf-fixes-20261206.log",
+    "items":  [
+                  {
+                      "drive":  "F",
+                      "source":  "F:/FPSGAMEData/ArtReviews/ColdSteelUI/StatusPanelAudit20261206/status_panel_before_vs_after.png",
+                      "target":  "F:/FPSGAMEData/trash/TutorialStatusSlideCloseout20261206/ArtReviews/ColdSteelUI/StatusPanelAudit20261206/status_panel_before_vs_after.png",
+                      "bytes":  533924,
+                      "sha256":  "376CE565C71EE440491452B8BEE67B50658B6EBE0B9606AAC66569F2D8113585",
+                      "reason":  "Superseded pre-implementation HTML/Chromium design mockup screenshot for StatusPanelV2; real C++ UI delivered",
+                      "verified":  true
+                  },
+                  {
+                      "drive":  "F",
+                      "source":  "F:/FPSGAMEData/ArtReviews/ColdSteelUI/StatusPanelAudit20261206/status_tooltip_redesign_preview.png",
+                      "target":  "F:/FPSGAMEData/trash/TutorialStatusSlideCloseout20261206/ArtReviews/ColdSteelUI/StatusPanelAudit20261206/status_tooltip_redesign_preview.png",
+                      "bytes":  567494,
+                      "sha256":  "B96B45E3CE2F010E9EEA987FA055A4FEC27C272CA3CE9A17171B64D899BCE0F7",
+                      "reason":  "Superseded pre-implementation HTML/Chromium design mockup screenshot for StatusPanelV2; real C++ UI delivered",
+                      "verified":  true
+                  },
+                  {
+                      "drive":  "D",
+                      "source":  "D:/FPS3D/FPSGAME/Saved/BuildEditor/new-player-tutorial-ux-upgrade-20261206.log",
+                      "target":  "D:/FPS3D/FPSGAME/trash/TutorialStatusSlideCloseout20261206/BuildEditor/new-player-tutorial-ux-upgrade-20261206.log",
+                      "bytes":  2200,
+                      "sha256":  "4B20816F5043910300E3EC62222C234A2354C85C1B41E4B9DA4130BA83A5E36B",
+                      "reason":  "Superseded intermediate FPSGAMEEditor build log from 2026-12-06 session; final verified log audit-mp-perf-fixes-20261206.log kept",
+                      "verified":  true
+                  },
+                  {
+                      "drive":  "D",
+                      "source":  "D:/FPS3D/FPSGAME/Saved/BuildEditor/status-panel-v2-20261206.log",
+                      "target":  "D:/FPS3D/FPSGAME/trash/TutorialStatusSlideCloseout20261206/BuildEditor/status-panel-v2-20261206.log",
+                      "bytes":  96372,
+                      "sha256":  "E5A9C7C29D8276A0A6104C6B4A6A3E0A5567C98626D5E98BAED94FFC12E04522",
+                      "reason":  "Superseded intermediate FPSGAMEEditor build log from 2026-12-06 session; final verified log audit-mp-perf-fixes-20261206.log kept",
+                      "verified":  true
+                  },
+                  {
+                      "drive":  "D",
+                      "source":  "D:/FPS3D/FPSGAME/Saved/BuildEditor/tutorial-status-sync-20261206.log",
+                      "target":  "D:/FPS3D/FPSGAME/trash/TutorialStatusSlideCloseout20261206/BuildEditor/tutorial-status-sync-20261206.log",
+                      "bytes":  2200,
+                      "sha256":  "ECD44A769D6DE96230EFB1160C7D55D6229D3D270729CA72806300CF89B4F694",
+                      "reason":  "Superseded intermediate FPSGAMEEditor build log from 2026-12-06 session; final verified log audit-mp-perf-fixes-20261206.log kept",
+                      "verified":  true
+                  },
+                  {
+                      "drive":  "D",
+                      "source":  "D:/FPS3D/FPSGAME/Saved/BuildEditor/tutorial-wave2-slide-20261206.log",
+                      "target":  "D:/FPS3D/FPSGAME/trash/TutorialStatusSlideCloseout20261206/BuildEditor/tutorial-wave2-slide-20261206.log",
+                      "bytes":  96656,
+                      "sha256":  "F448DFF8136FAB201E1101ABC52F242151839E2A7978137E8A20AF9AF8D853DB",
+                      "reason":  "Superseded intermediate FPSGAMEEditor build log from 2026-12-06 session; final verified log audit-mp-perf-fixes-20261206.log kept",
+                      "verified":  true
+                  },
+                  {
+                      "drive":  "D",
+                      "source":  "D:/FPS3D/FPSGAME/Saved/BuildEditor/tutorial-5-polish-20261206.log",
+                      "target":  "D:/FPS3D/FPSGAME/trash/TutorialStatusSlideCloseout20261206/BuildEditor/tutorial-5-polish-20261206.log",
+                      "bytes":  98646,
+                      "sha256":  "2F946728A1F0072054C53556B59A6A28FDF8FCEA854CCA92EE24A20FC6FCEBA0",
+                      "reason":  "Superseded intermediate FPSGAMEEditor build log from 2026-12-06 session; final verified log audit-mp-perf-fixes-20261206.log kept",
+                      "verified":  true
+                  },
+                  {
+                      "drive":  "D",
+                      "source":  "C:/Users/allan/.gemini/antigravity/brain/7451593b-072a-4c5a-89d7-18bd1003bea3/scratch/render_status_audit_previews.py",
+                      "target":  "D:/FPS3D/FPSGAME/trash/TutorialStatusSlideCloseout20261206/scratch/render_status_audit_previews.py",
+                      "bytes":  58726,
+                      "sha256":  "261B1EA3A1EFA3B5B36C75D4DA122343F936DD7DFC74AB2CAB273F7CC1CDBB90",
+                      "reason":  "One-off design preview HTML/Python generator or file-split utility from 2026-12-06 session",
+                      "verified":  true
+                  },
+                  {
+                      "drive":  "D",
+                      "source":  "C:/Users/allan/.gemini/antigravity/brain/7451593b-072a-4c5a-89d7-18bd1003bea3/scratch/split_status_files.py",
+                      "target":  "D:/FPS3D/FPSGAME/trash/TutorialStatusSlideCloseout20261206/scratch/split_status_files.py",
+                      "bytes":  7014,
+                      "sha256":  "3F20E3FDA48F27DF9E7DB794B507CAFA3A626D416A9ACA123A5D21C97EA227C0",
+                      "reason":  "One-off design preview HTML/Python generator or file-split utility from 2026-12-06 session",
+                      "verified":  true
+                  },
+                  {
+                      "drive":  "D",
+                      "source":  "C:/Users/allan/.gemini/antigravity/brain/7451593b-072a-4c5a-89d7-18bd1003bea3/scratch/status_panel_before_vs_after.html",
+                      "target":  "D:/FPS3D/FPSGAME/trash/TutorialStatusSlideCloseout20261206/scratch/status_panel_before_vs_after.html",
+                      "bytes":  41279,
+                      "sha256":  "15920466AD5D9DED98DCBBA6CEF0408657BDEBD334BA0E59072B8D3A0F010F5D",
+                      "reason":  "One-off design preview HTML/Python generator or file-split utility from 2026-12-06 session",
+                      "verified":  true
+                  },
+                  {
+                      "drive":  "D",
+                      "source":  "C:/Users/allan/.gemini/antigravity/brain/7451593b-072a-4c5a-89d7-18bd1003bea3/scratch/status_tooltip_redesign_preview.html",
+                      "target":  "D:/FPS3D/FPSGAME/trash/TutorialStatusSlideCloseout20261206/scratch/status_tooltip_redesign_preview.html",
+                      "bytes":  20561,
+                      "sha256":  "B5C59D2359C01E0D0C4E0A99F9F83D13CE20F0075DDF115F193277C7A426CE56",
+                      "reason":  "One-off design preview HTML/Python generator or file-split utility from 2026-12-06 session",
+                      "verified":  true
+                  }
+              ]
+}

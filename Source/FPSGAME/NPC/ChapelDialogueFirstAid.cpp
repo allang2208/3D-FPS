@@ -6,6 +6,7 @@
 #include "../FPSGAMEPlayerController.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "../UI/ColdSteelWorldInteraction.h"
+#include "../WorldGeneration/NewPlayerTutorialSubsystem.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
@@ -22,6 +23,8 @@ namespace
     {
         if (!IsValid(Player) || !IsValid(Pawn) || Player->GetPawn() != Pawn
             || AFPSGAMEPlayerController::BlocksOngoingActions(Player) || !ResidentConversation::IsSpeakerDowned(Artisan))
+            return false;
+        if (!UNewPlayerTutorialSubsystem::CanFirstAidTutorialBlacksmith(Player->GetWorld(), Artisan))
             return false;
         const auto* Health = Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
         return Health && !Health->IsDead();

@@ -1,6 +1,7 @@
 #include "ColdSteelHUDWidget.h"
 #include "ColdSteelAmmoReadout.h"
 #include "../Skills/ColdSteelSkillTree.h"
+#include "../WorldGeneration/NewPlayerTutorialSubsystem.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelUIStyle.h"
 #include "ColdSteelHUDGlass.h"
@@ -668,6 +669,7 @@ void UColdSteelHUDWidget::TickPanelNavigation(const FGeometry& Geometry, float D
     static TWeakObjectPtr<UColdSteelStatusModel> LastPolledModel;
     static int32 CachedAttrNotify = 0;
     static bool bCachedSkillNotify = false;
+    static bool bCachedTutorialBagDot = false;
     const double Now = FPlatformTime::Seconds();
     if (!StatusModel && GetGameInstance())
     {
@@ -679,6 +681,7 @@ void UColdSteelHUDWidget::TickPanelNavigation(const FGeometry& Geometry, float D
         LastPolledModel = StatusModel;
         CachedAttrNotify = StatusModel ? FMath::Max(0, StatusModel->AttributePoints) : 0;
         bCachedSkillNotify = HasAnySkillOrSpecPoint(StatusModel);
+        bCachedTutorialBagDot = UNewPlayerTutorialSubsystem::GetInventoryHighlightMode(GetWorld()) != NewPlayerTutorial::EInventoryHighlightMode::None;
     }
 
     const int32 Active = bInventoryOpen
@@ -732,7 +735,7 @@ void UColdSteelHUDWidget::TickPanelNavigation(const FGeometry& Geometry, float D
         if (Card)
         {
             const int32 BadgeCount = (Index == 0) ? CachedAttrNotify : 0;
-            const bool bDot = (Index == 2) && bCachedSkillNotify;
+            const bool bDot = (Index == 2 && bCachedSkillNotify) || (Index == 1 && bCachedTutorialBagDot);
             Card->UpdateVisualState(Motion.Value, Index == Active, BadgeCount, bDot);
         }
     }

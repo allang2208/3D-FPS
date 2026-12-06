@@ -117,7 +117,7 @@ void UColdSteelHUDWidget::RefreshAmmo()
 
 void UColdSteelHUDWidget::RefreshStatus()
 {
-    RefreshCharacterSheet();
+    if (bStatusTabActive) RefreshCharacterSheet();
     RefreshExpBar();
     const AFPSGAMECharacter* Character = GetOwningPlayerPawn<AFPSGAMECharacter>();
     if (!Character) return;

@@ -45,6 +45,7 @@
 #include "../FPSGAMEPlayerController.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../UI/ColdSteelEnhancementSystem.h"
+#include "../WorldGeneration/NewPlayerTutorialSubsystem.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "../Monsters/BoundCongregateCaptureComponent.h"
 #include "../Building/VoxelBuildComponent.h"
@@ -657,6 +658,10 @@ void URuneSwordComponent::ReleaseHeavyCharge()
     // allow the existing left-click combo to mirror into Slash2.
     if(StartSwing(Heavy?TEXT("HeavyRelease"):TEXT("Slash1"),Heavy))
     {
+        if(Heavy && Character.IsValid() && Character->IsLocallyControlled())
+        {
+            UNewPlayerTutorialSubsystem::NotifyHeavyStrikeUsed(GetWorld(), Cast<APlayerController>(Character->GetController()));
+        }
         if(!Heavy&&!Ridge&&!RingSweep)
         {
             // HeavyCharge reaches V6's raised pose at .65 s and its ordinary

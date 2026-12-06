@@ -57,3 +57,5 @@ description: Plan and implement UE5.6-UE5.8 panels, tabs, sections, cards and po
 全游戏 20+ 面板统一关闭快捷键（优先级 1 窗口隔离 `FColdSteelPanelCloseInputProcessor`：`ESC` 逐级关闭 + 原打开键开关 + 文本框打字守卫 + `CanOpenGameMenu()` 互斥 + `Esc / <原键>` 按钮标注），参见[FPSGAME 面板与栏目 · 统一关闭快捷键](references/fpsgame-panels.md#全游戏面板统一关闭快捷键esc--原打开键2026-12-05)。为什么：统一在顶层 Slate 预处理器收口可彻底消除子控件失焦失效、PIE 截胡 `Escape` 与面板互斥遗漏。
 
 冷钢公共对话框统一外壳（`WrapDialogueShell` / `SColdSteelAdaptiveGrid` / 随机事件四档成功率分色与 `bEnabled` 缺货禁选 `MakeRichChoiceButton`）及地牢 2× SDF 可移动区域剪影战争迷雾地图（外提 `APawn` 列表防逐格遍历、`IsPatchClear` 5 射线贴墙不盲、前沿 BFS 侦察），参见[冷钢公共对话框统一外壳与白崖深窟 2× SDF 战争迷雾地图规范](references/dialogue-overhaul-and-mine-warfog-map.md)。为什么：共享外壳与有界裁剪避免 NPC/事件弹窗样式分叉与 720p 溢出，2× SDF 剪影与外提 Pawn 列表兼顾地形轮廓真实感与探索帧率。
+
+角色状态栏 V2（统一 `88×76` 双徽章、2×2 微雕资源格+常驻生存三项、560 px 响应式双栏、6 类武器动态实值、384 px 三段式浮窗与顶栏净空避让）、宽幅统一顶部提示栏（最高 `1480 px` 合入教程指引、`LeftFree ≥ 780 px` 开抽屉顶栏停靠与 12 Hz 节流）、教程三层同步 sRGB 金色呼吸高亮（末点同帧清零）及三项高频性能红线（套装总数常量缓存去 10 Hz JSON 解析、隐藏页签跳过刷新、悬停浮窗位置/版本缓存去每帧 `ForceLayoutPrepass`），参见[角色状态栏 V2、宽幅统一顶部提示栏与教程三层同步金色呼吸框规范](references/status-panel-v2-and-tutorial-gold-sync.md)。为什么：统一无底板顶栏与三层同相 sRGB 呼吸可消除方框割裂与色偏，三项性能缓存与门控能根治状态页和悬停浮窗的隐性主线程开销。

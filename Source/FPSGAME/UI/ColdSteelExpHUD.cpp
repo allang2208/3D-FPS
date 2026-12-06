@@ -1,4 +1,5 @@
 #include "ColdSteelHUDWidget.h"
+#include "ColdSteelResourceMeter.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelUIStyle.h"
 #include "ColdSteelVitalsSlate.h"
@@ -59,6 +60,20 @@ void UColdSteelHUDWidget::RefreshExpBar()
             CachedTopExpPercent = PctInt;
             TopLevelExpText->SetText(FText::FromString(FString::Printf(TEXT("%d%%"), PctInt)));
         }
+    }
+    if (StatusLevelExpStrip.IsValid())
+    {
+        StatusLevelExpStrip->SetProgress(Percent, bLevelUp, bSnap);
+    }
+    if (StatusLevelExpPct)
+    {
+        const int32 PctInt = FMath::Clamp(FMath::FloorToInt(Percent * 100.f + 0.001f), 0, 99);
+        const FText PctText = FText::FromString(FString::Printf(TEXT("%d%%"), PctInt));
+        if (!StatusLevelExpPct->GetText().EqualTo(PctText)) StatusLevelExpPct->SetText(PctText);
+    }
+    if (StatusExpMeter)
+    {
+        StatusExpMeter->SetSemanticValue(Percent, ColdSteelUI::HUDGold, ColdSteelUI::HUDGoldDim, false);
     }
     if (ExperienceBar)
     {

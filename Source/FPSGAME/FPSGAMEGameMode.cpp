@@ -3,6 +3,7 @@
 #include "FPSGAMECharacter.h"
 #include "FPSGAMEPlayerController.h"
 #include "Multiplayer/ColdSteelPlayerState.h"
+#include "WorldGeneration/NewPlayerTutorialSubsystem.h"
 #include "FPSWeatherManager.h"
 #include "EngineUtils.h"
 #include "Misc/CommandLine.h"
@@ -38,6 +39,13 @@ void AFPSGAMEGameMode::PreLogin(const FString& Options,const FString& Address,co
 {
     // The session may have been created after InitGame and before BeginPlay.
     if(GameSession){GameSession->MaxPlayers=4;GameSession->MaxSpectators=0;}
+    FString TutorialRejectReason;
+    if(UNewPlayerTutorialSubsystem::ShouldBlockMultiplayerGuestJoin(GetWorld(), &TutorialRejectReason))
+    {
+        ErrorMessage = TutorialRejectReason;
+        UE_LOG(LogTemp, Warning, TEXT("NEW_PLAYER_TUTORIAL rejected remote guest PreLogin from %s"), *Address);
+        return;
+    }
     if(!ServerPassword.IsEmpty())
     {
         const FString Supplied=UGameplayStatics::ParseOption(Options,TEXT("Password"));
