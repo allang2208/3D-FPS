@@ -53,7 +53,8 @@ void AVillageBlacksmithResident::BeginPlay()
         return;
     }
     UVillageResidentDetail::Attach(*this, AppearancePaths(),
-        FStreamableDelegate::CreateUObject(this, &AVillageBlacksmithResident::AssembleAppearance), {Body.Get(), Head.Get(), Outfit.Get()}, FSimpleDelegate::CreateWeakLambda(this, [this] { GetWorldTimerManager().ClearTimer(AppearanceRetryTimer); }));
+        FStreamableDelegate::CreateUObject(this, &AVillageBlacksmithResident::AssembleAppearance), {Body.Get(), Head.Get(), Outfit.Get()},
+        FSimpleDelegate::CreateWeakLambda(this, [this] { GetWorldTimerManager().ClearTimer(AppearanceRetryTimer); OnAppearanceReleased(); }));
 }
 
 void AVillageBlacksmithResident::AssembleAppearance()

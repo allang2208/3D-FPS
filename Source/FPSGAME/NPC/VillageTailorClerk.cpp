@@ -413,7 +413,28 @@ void AVillageTailorClerk::ChooseNextStop()
         return;
     }
 
+    // Pause empty-shop roaming sweeps & replicated RoamLeg traffic when no player is within 60 m.
     const FVector Here = GetActorLocation();
+    if (UWorld* World = GetWorld())
+    {
+        bool bPlayerNearShop = false;
+        const double NearSq = FMath::Square(6000.0);
+        for (auto It = World->GetPlayerControllerIterator(); It; ++It)
+        {
+            const APlayerController* PC = It->Get();
+            const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+            if (IsValid(Pawn) && FVector::DistSquared2D(Pawn->GetActorLocation(), Here) <= NearSq)
+            {
+                bPlayerNearShop = true;
+                break;
+            }
+        }
+        if (!bPlayerNearShop)
+        {
+            WaitAtStop(3.0f);
+            return;
+        }
+    }
     TArray<int32, TInlineAllocator<UE_ARRAY_COUNT(TailorStops)>> Options;
     for (int32 I = 0; I < UE_ARRAY_COUNT(TailorStops); ++I) Options.Add(I);
     for (int32 I = Options.Num() - 1; I > 0; --I) Options.Swap(I, FMath::RandRange(0, I));

@@ -1,9 +1,14 @@
 #include "VillageExteriorDetail.h"
 #include "VillagePresentationView.h"
+#include "Async/Async.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/AssetManager.h"
 #include "Engine/Level.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/Pawn.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StreamableManager.h"
 #include "InstancedStaticMeshDelegates.h"
@@ -151,8 +156,8 @@ bool HasAuthoredSlateControls(const UMaterialInterface& Slate)
 
 struct FExteriorFinishes
 {
-    UMaterialInterface* Originals[UE_ARRAY_COUNT(FinishPaths)] = {};
-    UMaterialInstance* Variants[UE_ARRAY_COUNT(FinishPaths)] = {};
+    TWeakObjectPtr<UMaterialInterface> Originals[UE_ARRAY_COUNT(FinishPaths)] = {};
+    TWeakObjectPtr<UMaterialInstance> Variants[UE_ARRAY_COUNT(FinishPaths)] = {};
 
     FExteriorFinishes()
     {
@@ -173,7 +178,7 @@ struct FExteriorFinishes
     UMaterialInterface* Original(UMaterialInterface* Material) const
     {
         for (int32 I = 0; I < UE_ARRAY_COUNT(Variants); ++I)
-            if (Variants[I] && Material == Variants[I]) return Originals[I];
+            if (Variants[I].IsValid() && Material == Variants[I].Get()) return Originals[I].Get();
         return Material;
     }
 
@@ -183,7 +188,7 @@ struct FExteriorFinishes
         {
             const auto* Current = Part.GetMaterial(Slot);
             for (int32 I = 0; I < UE_ARRAY_COUNT(Variants); ++I)
-                if (Variants[I] && Current == Originals[I]) { Part.SetMaterial(Slot, Variants[I]); break; }
+                if (Variants[I].IsValid() && Originals[I].IsValid() && Current == Originals[I].Get()) { Part.SetMaterial(Slot, Variants[I].Get()); break; }
         }
     }
 };
@@ -220,6 +225,7 @@ bool MatchesPlacement(UStaticMeshComponent& Part, const FJsonObject& Item, const
 UVillageExteriorDetail::UVillageExteriorDetail()
 {
     PrimaryComponentTick.bCanEverTick = true;
+    PrimaryComponentTick.TickInterval = 0.25f;
     PrimaryComponentTick.TickGroup = TG_PostUpdateWork;
 }
 
@@ -257,6 +263,82 @@ void UVillageExteriorDetail::BindLevel(ULevel& Level)
         }));
 }
 
+namespace
+{
+using FExteriorGroups = TArray<TSharedPtr<FJsonValue>>;
+
+FExteriorGroups ReadExteriorGroups(const FString& Filename)
+{
+    FString Json;
+    FExteriorGroups Groups;
+    if (FFileHelper::LoadFileToString(Json, *Filename))
+        if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Groups)) Groups.Reset();
+    return Groups;
+}
+
+FString ExteriorRecipeFilename()
+{
+    return FPaths::ProjectContentDir() / TEXT("WorldGeneration/TemperateHills/FixedLayout/village-exterior-lod.json");
+}
+}
+
+struct FVillageExteriorBinding
+{
+    TWeakObjectPtr<ULevel> Level;
+    TArray<TWeakObjectPtr<AActor>> Buildings;
+    TMap<FName,TWeakObjectPtr<AActor>> ByName;
+    TArray<TWeakObjectPtr<UStaticMeshComponent>> Meshes, Compiling;
+    TSharedPtr<FStreamableHandle> MaterialLoad;
+    TOptional<FExteriorFinishes> Finishes;
+    TFuture<FExteriorGroups> Recipe;
+    FExteriorGroups Groups;
+    int32 ActorCursor = 0, GroupCursor = 0;
+    double NextCompilePoll = 0.;
+    ~FVillageExteriorBinding()
+    {
+        if(MaterialLoad && !MaterialLoad->HasLoadCompleted()) MaterialLoad->CancelHandle();
+    }
+
+    static void BindGroup(AActor* Owner, const FJsonObject& Group, const FExteriorFinishes& Finishes);
+};
+
+void FVillageExteriorBinding::BindGroup(AActor* Owner, const FJsonObject& Group,const FExteriorFinishes& Finishes)
+{
+    // Village_02_Tavern shell walls, doorway masonry, roof, timber frame, and facade are already Nanite;
+    // never swap Tavern onto a legacy low-poly static proxy while visible to the player.
+    if (Owner && Owner->ActorHasTag(TEXT("VillageTavern.Site"))) return;
+    const FSoftObjectPath AssetPath(Group.GetStringField(TEXT("proxy")));
+    TInlineComponentArray<UVillageExteriorDetail*> Existing(Owner);
+    if (Existing.ContainsByPredicate([&](const auto* Other) { return Other->Asset == AssetPath; })) return;
+    FBox Bounds(ForceInit);
+    TArray<TWeakObjectPtr<UStaticMeshComponent>> Members;
+    TArray<bool> Depth;
+    TArray<UVillageExteriorDetail::FSourceAppearance> Expected;
+    for (const auto& Value : Group.GetArrayField(TEXT("parts")))
+    {
+        const auto& Item = *Value->AsObject();
+        auto* Part = FindObjectFast<UStaticMeshComponent>(Owner, FName(*Item.GetStringField(TEXT("component"))));
+        auto& Appearance = Expected.AddDefaulted_GetRef();
+        if (!Part || !MatchesPlacement(*Part, Item, Owner->GetActorTransform(), Finishes, Appearance.Placements)) break;
+        Appearance.Mesh = Part->GetStaticMesh();
+        for (int32 Slot = 0; Slot < Part->GetNumMaterials(); ++Slot)
+            Appearance.Materials.Add(Part->GetMaterial(Slot));
+        Members.Add(Part);
+        Depth.Add(Part->bRenderInDepthPass);
+        Bounds += Part->Bounds.GetBox();
+    }
+    if (Members.IsEmpty() || Members.Num() != Group.GetArrayField(TEXT("parts")).Num()) return;
+    auto* Detail = NewObject<UVillageExteriorDetail>(Owner, NAME_None, RF_Transient);
+    Detail->Parts = MoveTemp(Members);
+    Detail->DepthPass = MoveTemp(Depth);
+    Detail->Appearances = MoveTemp(Expected);
+    Detail->Asset = AssetPath;
+    Detail->LocalCenter = Owner->GetActorTransform().InverseTransformPosition(Bounds.GetCenter());
+    Detail->Radius = Bounds.GetExtent().Size();
+    Owner->AddInstanceComponent(Detail);
+    Detail->RegisterComponent();
+}
+
 void UVillageExteriorDetail::BindPreparedLevel(ULevel& Level)
 {
     const FExteriorFinishes Finishes;
@@ -270,11 +352,7 @@ void UVillageExteriorDetail::BindPreparedLevel(ULevel& Level)
             ApplyShopPropDistance(*Part);
         }
     }
-    FString Json;
-    if (!FFileHelper::LoadFileToString(Json, *(FPaths::ProjectContentDir() /
-        TEXT("WorldGeneration/TemperateHills/FixedLayout/village-exterior-lod.json")))) return;
-    TArray<TSharedPtr<FJsonValue>> Groups;
-    if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Groups)) return;
+    const FExteriorGroups Groups = ReadExteriorGroups(ExteriorRecipeFilename());
     TMap<FName,AActor*> Actors;
     for (AActor* Actor : Level.Actors) if (IsValid(Actor)) Actors.Add(Actor->GetFName(), Actor);
     for (const auto& Entry : Groups)
@@ -282,38 +360,90 @@ void UVillageExteriorDetail::BindPreparedLevel(ULevel& Level)
         const auto& Group = *Entry->AsObject();
         auto* Owner = Actors.FindRef(FName(*Group.GetStringField(TEXT("actor"))));
         if (!Owner || !Owner->GetRootComponent()) continue;
-        const FSoftObjectPath AssetPath(Group.GetStringField(TEXT("proxy")));
-        TInlineComponentArray<UVillageExteriorDetail*> Existing(Owner);
-        if (Existing.ContainsByPredicate([&](const auto* Other) { return Other->Asset == AssetPath; })) continue;
-        FBox Bounds(ForceInit);
-        TArray<TWeakObjectPtr<UStaticMeshComponent>> Members;
-        TArray<bool> Depth;
-        TArray<FSourceAppearance> Expected;
-        for (const auto& Value : Group.GetArrayField(TEXT("parts")))
-        {
-            const auto& Item = *Value->AsObject();
-            auto* Part = FindObjectFast<UStaticMeshComponent>(Owner, FName(*Item.GetStringField(TEXT("component"))));
-            auto& Appearance = Expected.AddDefaulted_GetRef();
-            if (!Part || !MatchesPlacement(*Part, Item, Owner->GetActorTransform(), Finishes, Appearance.Placements)) break;
-            Appearance.Mesh = Part->GetStaticMesh();
-            for (int32 Slot = 0; Slot < Part->GetNumMaterials(); ++Slot)
-                Appearance.Materials.Add(Part->GetMaterial(Slot));
-            Members.Add(Part);
-            Depth.Add(Part->bRenderInDepthPass);
-            Bounds += Part->Bounds.GetBox();
-        }
-        if (Members.IsEmpty() || Members.Num() != Group.GetArrayField(TEXT("parts")).Num()) continue;
-        auto* Detail = NewObject<UVillageExteriorDetail>(Owner, NAME_None, RF_Transient);
-        Detail->Parts = MoveTemp(Members);
-        Detail->DepthPass = MoveTemp(Depth);
-        Detail->Appearances = MoveTemp(Expected);
-        Detail->Asset = AssetPath;
-        Detail->LocalCenter = Owner->GetActorTransform().InverseTransformPosition(Bounds.GetCenter());
-        Detail->Radius = Bounds.GetExtent().Size();
-        Owner->AddInstanceComponent(Detail);
-        Detail->RegisterComponent();
+        FVillageExteriorBinding::BindGroup(Owner, Group, Finishes);
     }
 }
+
+TSharedPtr<FVillageExteriorBinding> UVillageExteriorDetail::BeginPacedBinding(ULevel& Level)
+{
+    if (!Level.GetWorld() || Level.GetWorld()->IsNetMode(NM_DedicatedServer)) return {};
+    auto Work = MakeShared<FVillageExteriorBinding>();
+    Work->Level = &Level;
+    Work->Buildings.Reserve(Level.Actors.Num());
+    TArray<TWeakObjectPtr<AActor>> FarBuildings;
+    const auto* GI=Level.GetWorld()->GetGameInstance();
+    const auto* PC=GI?GI->GetFirstLocalPlayerController(Level.GetWorld()):nullptr;
+    const auto* Viewer=PC?PC->GetPawn().Get():nullptr;
+    for (AActor* Actor : Level.Actors)
+    {
+        if (!IsValid(Actor))continue;
+        if (Viewer && FVector::DistSquared2D(Viewer->GetActorLocation(),Actor->GetActorLocation())>FMath::Square(6000.))
+            FarBuildings.Emplace(Actor);
+        else Work->Buildings.Emplace(Actor);
+    }
+    Work->Buildings.Append(MoveTemp(FarBuildings));
+    TArray<FSoftObjectPath> Pending;
+    for (const auto& Path : FinishPaths) if (!Path.ResolveObject()) Pending.Add(Path);
+    for (const auto& Path : SourcePaths) if (!Path.ResolveObject()) Pending.Add(Path);
+    if (!Pending.IsEmpty()) Work->MaterialLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(Pending);
+    Work->Recipe=Async(EAsyncExecution::ThreadPool, [Path=ExteriorRecipeFilename()] { return ReadExteriorGroups(Path); });
+    return Work;
+}
+
+bool UVillageExteriorDetail::StepPacedBinding(TSharedPtr<FVillageExteriorBinding>& Work)
+{
+    if (!Work) return false;
+    ULevel* Level=Work->Level.Get();
+    if (!Level || !Level->bIsVisible) { Work.Reset(); return true; }
+    if (Work->MaterialLoad && !Work->MaterialLoad->HasLoadCompleted() && !Work->MaterialLoad->WasCanceled()) return false;
+    if (!Work->Finishes.IsSet()) Work->Finishes.Emplace();
+    if (!Work->Meshes.IsEmpty())
+    {
+        for (int32 Count=0; Count<8 && !Work->Meshes.IsEmpty(); ++Count)
+        {
+            auto* Part=Work->Meshes.Pop(EAllowShrinking::No).Get();
+            if (!Part || !Part->GetStaticMesh()) continue;
+            if (Part->GetStaticMesh()->IsCompiling()) { Work->Compiling.Emplace(Part); continue; }
+            Work->Finishes->Apply(*Part);
+            ApplyShopPropDistance(*Part);
+        }
+        return true;
+    }
+    if (Work->ActorCursor<Work->Buildings.Num())
+    {
+        if (AActor* Actor=Work->Buildings[Work->ActorCursor++].Get())
+        {
+            Work->ByName.Add(Actor->GetFName(),Actor);
+            for (auto* Part : TInlineComponentArray<UStaticMeshComponent*>(Actor)) Work->Meshes.Emplace(Part);
+        }
+        return true;
+    }
+    if (!Work->Compiling.IsEmpty())
+    {
+        const double Now=FPlatformTime::Seconds();
+        if (Now<Work->NextCompilePoll) return false;
+        Work->NextCompilePoll=Now+.25;
+        Swap(Work->Meshes, Work->Compiling);
+        return true;
+    }
+    if (Work->Recipe.IsValid())
+    {
+        if (!Work->Recipe.IsReady()) return false;
+        Work->Groups=Work->Recipe.Get();
+        Work->Recipe=TFuture<FExteriorGroups>();
+    }
+    if (Work->GroupCursor<Work->Groups.Num())
+    {
+        const auto Group=Work->Groups[Work->GroupCursor++]->AsObject();
+        if (const auto* Actor=Work->ByName.Find(FName(*Group->GetStringField(TEXT("actor")))))
+            if (auto* Owner=Actor->Get(); Owner && Owner->GetRootComponent())
+                FVillageExteriorBinding::BindGroup(Owner,*Group,Work->Finishes.GetValue());
+        return true;
+    }
+    Work.Reset();
+    return true;
+}
+
 
 void UVillageExteriorDetail::OnRegister()
 {

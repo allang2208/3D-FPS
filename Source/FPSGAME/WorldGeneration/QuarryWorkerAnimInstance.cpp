@@ -11,7 +11,8 @@ struct FQuarryWorkerAnimProxy final : public FAnimInstanceProxy
     {
     }
 
-    UAnimSequence* Clips[7] = {};
+    static constexpr int32 StateCount = 11;
+    UAnimSequence* Clips[StateCount] = {};
     FPSBodyAnimation::FStrideTiming WalkStride{nullptr};
     FPSBodyAnimation::FStrideTiming CarryStride{nullptr};
     bool bStridesBuilt = false;
@@ -26,12 +27,13 @@ struct FQuarryWorkerAnimProxy final : public FAnimInstanceProxy
     EQuarryWorkerAnimState DesiredState = EQuarryWorkerAnimState::Idle;
     float SpeedCmPerSec = 0.f;
     float RateScale = 1.f;
+    float ExplicitTimeSec = -1.f;
     float OutNormalizedPhase = 0.f;
 
     UAnimSequence* ResolveClip(EQuarryWorkerAnimState State) const
     {
         const int32 Idx = static_cast<int32>(State);
-        if (Idx >= 0 && Idx < 7 && Clips[Idx])
+        if (Idx >= 0 && Idx < StateCount && Clips[Idx])
         {
             return Clips[Idx];
         }
@@ -41,6 +43,12 @@ struct FQuarryWorkerAnimProxy final : public FAnimInstanceProxy
     static bool IsLocomotionState(EQuarryWorkerAnimState State)
     {
         return State == EQuarryWorkerAnimState::Walk || State == EQuarryWorkerAnimState::CarryStoneWalk;
+    }
+
+    static bool IsOneShotTransferState(EQuarryWorkerAnimState State)
+    {
+        return State == EQuarryWorkerAnimState::BoardWagonL || State == EQuarryWorkerAnimState::BoardWagonR
+            || State == EQuarryWorkerAnimState::AlightWagonL || State == EQuarryWorkerAnimState::AlightWagonR;
     }
 
     virtual void PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds) override
@@ -56,6 +64,10 @@ struct FQuarryWorkerAnimProxy final : public FAnimInstanceProxy
         Clips[static_cast<int32>(EQuarryWorkerAnimState::CarryStoneWalk)] = Owner->CarryStoneWalkClip;
         Clips[static_cast<int32>(EQuarryWorkerAnimState::DriveWagon)] = Owner->DriveWagonClip;
         Clips[static_cast<int32>(EQuarryWorkerAnimState::SitTavern)] = Owner->SitTavernClip;
+        Clips[static_cast<int32>(EQuarryWorkerAnimState::BoardWagonL)] = Owner->BoardWagonLClip;
+        Clips[static_cast<int32>(EQuarryWorkerAnimState::BoardWagonR)] = Owner->BoardWagonRClip;
+        Clips[static_cast<int32>(EQuarryWorkerAnimState::AlightWagonL)] = Owner->AlightWagonLClip;
+        Clips[static_cast<int32>(EQuarryWorkerAnimState::AlightWagonR)] = Owner->AlightWagonRClip;
 
         if (!bStridesBuilt && Clips[static_cast<int32>(EQuarryWorkerAnimState::Walk)])
         {
@@ -69,6 +81,7 @@ struct FQuarryWorkerAnimProxy final : public FAnimInstanceProxy
         DesiredState = Owner->TargetState;
         SpeedCmPerSec = Owner->MoveSpeedCmPerSec;
         RateScale = FMath::Clamp(Owner->ActionRateScale, 0.5f, 1.5f);
+        ExplicitTimeSec = Owner->ExplicitTimeSec;
         Owner->ActiveNormalizedPhase = OutNormalizedPhase;
     }
 
@@ -96,6 +109,12 @@ struct FQuarryWorkerAnimProxy final : public FAnimInstanceProxy
                 StrideCycles = FMath::Fmod(StrideCycles + (FMath::Max(SpeedCmPerSec, 35.f) * Dt) / StrideDist, 10000.f);
                 InOutTime = Timing.Sample(StrideCycles);
             }
+            else if (IsOneShotTransferState(State))
+            {
+                InOutTime = (State == ActiveState && ExplicitTimeSec >= 0.f)
+                    ? FMath::Clamp(ExplicitTimeSec, 0.f, Len)
+                    : FMath::Clamp(InOutTime + Dt, 0.f, Len);
+            }
             else
             {
                 const float Rate = (State == EQuarryWorkerAnimState::Idle || State == EQuarryWorkerAnimState::DriveWagon || State == EQuarryWorkerAnimState::SitTavern) ? 1.f : RateScale;
@@ -108,7 +127,8 @@ struct FQuarryWorkerAnimProxy final : public FAnimInstanceProxy
         if (BlendAlpha < 1.f)
         {
             AdvanceClip(PrevState, PrevTime);
-            BlendAlpha = FMath::Min(1.f, BlendAlpha + Dt / 0.18f);
+            const float BlendDur = (IsOneShotTransferState(ActiveState) || IsOneShotTransferState(PrevState)) ? 0.10f : 0.18f;
+            BlendAlpha = FMath::Min(1.f, BlendAlpha + Dt / BlendDur);
         }
 
         if (UAnimSequence* Cur = ResolveClip(ActiveState))
@@ -160,11 +180,12 @@ struct FQuarryWorkerAnimProxy final : public FAnimInstanceProxy
     }
 };
 
-void UQuarryWorkerAnimInstance::SetAnimInputs(EQuarryWorkerAnimState InState, float InSpeedCmPerSec, float InRateScale)
+void UQuarryWorkerAnimInstance::SetAnimInputs(EQuarryWorkerAnimState InState, float InSpeedCmPerSec, float InRateScale, float InExplicitTimeSec)
 {
     TargetState = InState;
     MoveSpeedCmPerSec = FMath::Max(0.f, InSpeedCmPerSec);
     ActionRateScale = FMath::Clamp(InRateScale, 0.5f, 1.5f);
+    ExplicitTimeSec = InExplicitTimeSec;
 }
 
 FAnimInstanceProxy* UQuarryWorkerAnimInstance::CreateAnimInstanceProxy()

@@ -6,6 +6,7 @@
 #include "FPSFurnitureRestComponent.generated.h"
 
 class AFPSGAMECharacter;
+class UPrimitiveComponent;
 class UStaticMeshComponent;
 struct FMinimalViewInfo;
 
@@ -27,6 +28,19 @@ struct FFurnitureRestState
     UPROPERTY() int32 SlotIndex=INDEX_NONE;
     UPROPERTY() FVector SlotLocation=FVector::ZeroVector;
     UPROPERTY() bool bMirror=false;
+    // Moving-seat mount (e.g., supply wagon rear tailboard bench): Root & Phase-1 Approach are stored
+    // in MountComponent-local space so Host & Clients stay 0.0 mm locked with zero per-frame net spam.
+    UPROPERTY() TObjectPtr<UPrimitiveComponent> MountComponent=nullptr;
+    UPROPERTY() bool bMovingSeat=false;
+};
+
+struct FFurnitureFocusHint
+{
+    FString Title;
+    FString SeatSub;
+    FString Action;
+    bool bAction=true;
+    bool IsValid() const { return !Action.IsEmpty(); }
 };
 
 /** One rest interaction per pawn. Furniture stays in its original actor/ISM batch. */
@@ -41,11 +55,15 @@ public:
     virtual void TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Tick) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Props) const override;
     bool IsResting() const { return State.Phase!=0; }
+    bool IsMovingSeat() const { return State.Phase!=0&&State.bMovingSeat; }
     /** True only during the settled lying loop, excluding entry and exit. */
     bool IsRestingInBed() const;
     static bool IsResting(const AActor* Actor);
+    static bool HasSeatedPlayerOnActor(const UWorld* World,const AActor* MountActor);
     /** Called by the same HUD cadence and E dispatch as searchable containers. */
     FString UpdateFocus(bool bAllowed);
+    /** Structured title/seat/action hint for the unified Cold Steel interaction card. */
+    FFurnitureFocusHint UpdateFocusHint(bool bAllowed);
     bool Interact();
     void RequestLeave();
     void AnimationSample(FName& Clip,float& Seconds,float& Weight) const;
@@ -56,6 +74,7 @@ public:
     bool IsPoseMirrored() const { return IsResting()&&State.bMirror; }
 private:
     UFUNCTION(Server,Reliable) void ServerInteract();
+    UFUNCTION(Server,Reliable) void ServerInteractMovingSeat(UPrimitiveComponent* TargetMount,int32 PreferredSlot);
     UFUNCTION(Server,Reliable) void ServerLeave();
     UFUNCTION() void OnRep_State();
     UPROPERTY(ReplicatedUsing=OnRep_State) FFurnitureRestState State;
@@ -64,6 +83,11 @@ private:
     TSharedPtr<struct FStreamableHandle> OutlineLoad;
     TWeakObjectPtr<AFPSGAMECharacter> Character;
     TWeakObjectPtr<UStaticMeshComponent> FocusMesh,ActiveMesh;
+    TWeakObjectPtr<UPrimitiveComponent> ActiveMountComponent;
+    TWeakObjectPtr<AActor> ActiveMountOwner;
+    TWeakObjectPtr<class USkeletalMeshComponent> ActiveTickBodyMesh;
+    bool bAppliedMovingSeat=false;
+    bool bActiveMeshPrereq=false;
     int32 FocusInstance=INDEX_NONE,ActiveInstance=INDEX_NONE,FocusSlot=INDEX_NONE;
     FTransform FocusTransform,ActiveTransform;
     FTransform SavedTransform;
@@ -75,6 +99,8 @@ private:
     float LastHealth=0.f;
     double LastFocusTime=-1.;
     FString CachedPrompt;
+    FFurnitureFocusHint CachedFocusHint;
+    FString ActiveFurnitureCaption;
     // Local rendered POV only; furniture/body poses and replicated clocks stay unchanged.
     bool bRestCameraActive=false,bRestCameraHasView=false;
     bool bRestCameraLookInitialized=false,bRestCameraLying=false;
@@ -93,10 +119,15 @@ private:
     void ApplyRestCameraReturn(FMinimalViewInfo& View);
     void OutlineLoaded();
     bool ResolveFocus(FHitResult& Hit,FTransform& Transform,int32& Slot,FName& Kind,FVector& Seat,float& Yaw,bool& bOccupied) const;
+    bool ResolveMovingWagonSeat(const FHitResult& Hit,FTransform& Transform,int32& Slot,FName& Kind,FVector& Seat,float& Yaw,bool& bOccupied,FString* OutCaption=nullptr,FString* OutSlotLabel=nullptr,FVector* OutLocalSeat=nullptr,float* OutLocalYaw=nullptr) const;
+    FTransform LiveSeatRoot() const;
+    bool FindMovingSeatExit(const AActor* MountActor,const FTransform& LiveRoot,FVector& OutExit) const;
+    void SyncMountTickPrerequisite();
     bool bActiveFitted=false;
-    bool FindExit(const FTransform& Root,FVector& Exit,FName Kind,bool bMirror,bool bFitted) const;
+    bool FindExit(const FTransform& Root,FVector& Exit,FName Kind,bool bMirror,bool bFitted,const UPrimitiveComponent* IgnoreFurniture=nullptr,bool bRequireReachableFromPawn=false) const;
     bool ExitClear(const FVector& Position) const;
     void StartRest();
+    void StartMovingSeatRest(UPrimitiveComponent* TargetMount,int32 PreferredSlot);
     void SetPhase(uint8 Phase);
     void FinishRest();
     void ApplyState();

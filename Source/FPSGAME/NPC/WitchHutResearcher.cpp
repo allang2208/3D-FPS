@@ -1,14 +1,20 @@
 #include "WitchHutResearcher.h"
+#include "../WorldGeneration/FPSWorkerHeadAppearance.h"
 #include "../WorldGeneration/LumberMillTimberWagon.h"
+#include "../WorldGeneration/TemperateHillsWorld.h"
 #include "../WorldGeneration/VillagePresentationView.h"
 #include "Animation/AnimSequence.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/AssetManager.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/StreamableManager.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
@@ -28,6 +34,10 @@ namespace WitchHutResearcherAssets
     const TCHAR* CheckHerbRackAnim = TEXT("/Game/WorldGeneration/TemperateHills/VillageMagicShop/Characters/Researcher/Female/A_FemaleResearcher_CheckHerbRack.A_FemaleResearcher_CheckHerbRack");
     const TCHAR* RideWagonAnim = TEXT("/Game/WorldGeneration/TemperateHills/VillageMagicShop/Characters/Researcher/Female/A_FemaleResearcher_WagonSit.A_FemaleResearcher_WagonSit");
     const TCHAR* SitTavernAnim = TEXT("/Game/WorldGeneration/TemperateHills/VillageMagicShop/Characters/Researcher/Female/A_FemaleResearcher_TavernSit.A_FemaleResearcher_TavernSit");
+    const TCHAR* BoardWagonLAnim = TEXT("/Game/WorldGeneration/TemperateHills/VillageMagicShop/Characters/Researcher/Female/A_FemaleResearcher_WagonBoard_L.A_FemaleResearcher_WagonBoard_L");
+    const TCHAR* BoardWagonRAnim = TEXT("/Game/WorldGeneration/TemperateHills/VillageMagicShop/Characters/Researcher/Female/A_FemaleResearcher_WagonBoard_R.A_FemaleResearcher_WagonBoard_R");
+    const TCHAR* AlightWagonLAnim = TEXT("/Game/WorldGeneration/TemperateHills/VillageMagicShop/Characters/Researcher/Female/A_FemaleResearcher_WagonAlight_L.A_FemaleResearcher_WagonAlight_L");
+    const TCHAR* AlightWagonRAnim = TEXT("/Game/WorldGeneration/TemperateHills/VillageMagicShop/Characters/Researcher/Female/A_FemaleResearcher_WagonAlight_R.A_FemaleResearcher_WagonAlight_R");
 
     const TCHAR* HerbPropSM = TEXT("/Game/WorldGeneration/TemperateHills/VillageHerbalist/Props/SM_HerbalistFlowerBunch.SM_HerbalistFlowerBunch");
     const TCHAR* FlaskPropSM = TEXT("/Game/Items/Consumables/PotionTiersV1/SM_Potion_Medium_Closed.SM_Potion_Medium_Closed");
@@ -70,6 +80,8 @@ AWitchHutResearcher::AWitchHutResearcher()
     BodyMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     BodyMesh->SetGenerateOverlapEvents(false);
     BodyMesh->SetReceivesDecals(false);
+    BodyMesh->bComponentUseFixedSkelBounds = true;
+    BodyMesh->SetBoundsScale(1.65f);
     BodyMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
     BodyMesh->bEnableUpdateRateOptimizations = true;
     BodyMesh->LDMaxDrawDistance = WitchHutResearcherAssets::MaxDrawDistCm;
@@ -91,7 +103,8 @@ AWitchHutResearcher::AWitchHutResearcher()
     WorkwearMesh = MakeFollower(TEXT("WorkwearMesh"));
 
     HandPropMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HandPropMesh"));
-    HandPropMesh->SetupAttachment(BodyMesh, TEXT("hand_r"));
+    // Attach to hand_r socket only when BodySK is loaded (avoids GetSocketInfoByName log spam while unloaded).
+    HandPropMesh->SetupAttachment(BodyMesh);
     HandPropMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     HandPropMesh->SetGenerateOverlapEvents(false);
     HandPropMesh->SetCanEverAffectNavigation(false);
@@ -108,15 +121,13 @@ void AWitchHutResearcher::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
     DOREPLIFETIME(AWitchHutResearcher, ReplicatedMoveSpeed);
     DOREPLIFETIME(AWitchHutResearcher, ReplicatedWorkTempo);
     DOREPLIFETIME(AWitchHutResearcher, MountedWagon);
+    DOREPLIFETIME(AWitchHutResearcher, ReplicatedTransferMode);
+    DOREPLIFETIME(AWitchHutResearcher, ReplicatedTransferStartTime);
 }
 
 void AWitchHutResearcher::BeginPlay()
 {
     Super::BeginPlay();
-    if (GetNetMode() != NM_DedicatedServer)
-    {
-        ApplyAppearanceAndAnims();
-    }
     UpdateProximityPresentation(true);
     ApplyPropAndVisibility();
     UpdateRayTracingVisibility(true);
@@ -124,12 +135,74 @@ void AWitchHutResearcher::BeginPlay()
 
 void AWitchHutResearcher::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    ReleaseAppearanceAndAnims();
     if (ALumberMillTimberWagon* OldWagon = TickPrereqWagon.Get())
     {
         RemoveTickPrerequisiteActor(OldWagon);
     }
     TickPrereqWagon.Reset();
     Super::EndPlay(EndPlayReason);
+}
+
+void AWitchHutResearcher::EnsureVisualPreload()
+{
+    if (GetNetMode() == NM_DedicatedServer || VisualLoadHandle.IsValid()) return;
+    TArray<FSoftObjectPath> Paths;
+    Paths.Reserve(16);
+    Paths.AddUnique(FSoftObjectPath(WitchHutResearcherAssets::BodySK));
+    Paths.AddUnique(FSoftObjectPath(WitchHutResearcherAssets::IdleAnim));
+    Paths.AddUnique(FSoftObjectPath(WitchHutResearcherAssets::WalkAnim));
+    Paths.AddUnique(FSoftObjectPath(WitchHutResearcherAssets::BrewCauldronAnim));
+    Paths.AddUnique(FSoftObjectPath(WitchHutResearcherAssets::SortSpecimensAnim));
+    Paths.AddUnique(FSoftObjectPath(WitchHutResearcherAssets::StudyScrollAnim));
+    Paths.AddUnique(FSoftObjectPath(WitchHutResearcherAssets::CheckHerbRackAnim));
+    Paths.AddUnique(FSoftObjectPath(WitchHutResearcherAssets::RideWagonAnim));
+    Paths.AddUnique(FSoftObjectPath(WitchHutResearcherAssets::SitTavernAnim));
+    Paths.AddUnique(FSoftObjectPath(WitchHutResearcherAssets::BoardWagonLAnim));
+    Paths.AddUnique(FSoftObjectPath(WitchHutResearcherAssets::BoardWagonRAnim));
+    Paths.AddUnique(FSoftObjectPath(WitchHutResearcherAssets::AlightWagonLAnim));
+    Paths.AddUnique(FSoftObjectPath(WitchHutResearcherAssets::AlightWagonRAnim));
+    Paths.AddUnique(FSoftObjectPath(WitchHutResearcherAssets::HerbPropSM));
+    Paths.AddUnique(FSoftObjectPath(WitchHutResearcherAssets::FlaskPropSM));
+    Paths.AddUnique(FSoftObjectPath(WitchHutResearcherAssets::ScrollPropSM));
+    VisualLoadHandle = UAssetManager::GetStreamableManager().RequestAsyncLoad(
+        Paths,
+        FStreamableDelegate::CreateWeakLambda(this, [this]()
+        {
+            UpdateProximityPresentation(true);
+        }));
+}
+
+void AWitchHutResearcher::ReleaseAppearanceAndAnims()
+{
+    if (VisualLoadHandle.IsValid())
+    {
+        VisualLoadHandle->CancelHandle();
+        VisualLoadHandle.Reset();
+    }
+    if (BodyMesh)
+    {
+        BodyMesh->bPauseAnims = true;
+        BodyMesh->SetAnimInstanceClass(nullptr);
+        BodyMesh->SetSkeletalMeshAsset(nullptr);
+        BodyMesh->SetComponentTickEnabled(false);
+        BodyMesh->SetVisibility(false, true);
+        BodyMesh->SetHiddenInGame(true, false);
+        BodyMesh->SetVisibleInRayTracing(false);
+        BodyMesh->MarkRenderStateDirty();
+    }
+    if (HandPropMesh)
+    {
+        if (BodyMesh && HandPropMesh->GetAttachSocketName() != NAME_None)
+        {
+            HandPropMesh->AttachToComponent(BodyMesh, FAttachmentTransformRules::KeepRelativeTransform, NAME_None);
+        }
+        HandPropMesh->SetStaticMesh(nullptr);
+        HandPropMesh->SetVisibility(false);
+    }
+    bAppearanceApplied = false;
+    bProximityRenderActive = false;
+    bRTVisible = false;
 }
 
 void AWitchHutResearcher::SetLocalConversation(APlayerController* Viewer)
@@ -143,21 +216,30 @@ void AWitchHutResearcher::SetLocalConversation(APlayerController* Viewer)
 }
 
 void AWitchHutResearcher::SetServerPresentation(EResearcherAnimState InAnim, EResearcherProp InProp,
-    float InSpeedCmPerSec, ALumberMillTimberWagon* InMountedWagon)
+    float InSpeedCmPerSec, ALumberMillTimberWagon* InMountedWagon,
+    EWagonTransferMode InTransferMode, float InTransferStartServerTime)
 {
     if (!HasAuthority()) return;
     const uint8 NextAnim = static_cast<uint8>(InAnim);
     const uint8 NextProp = static_cast<uint8>(InProp);
+    const uint8 NextTransfer = InMountedWagon ? static_cast<uint8>(InTransferMode) : 0;
+    const float NextTransferStart = (InMountedWagon && NextTransfer != 0) ? InTransferStartServerTime : -1.f;
     const bool bMountChanged = (MountedWagon.Get() != InMountedWagon);
     const bool bMajor =
         (ReplicatedAnimState != NextAnim) ||
         (ReplicatedProp != NextProp) ||
-        bMountChanged;
+        bMountChanged ||
+        (ReplicatedTransferMode != NextTransfer);
 
     ReplicatedAnimState = NextAnim;
     ReplicatedProp = NextProp;
     ReplicatedMoveSpeed = InSpeedCmPerSec;
     MountedWagon = InMountedWagon;
+    ReplicatedTransferMode = NextTransfer;
+    if (!FMath::IsNearlyEqual(ReplicatedTransferStartTime, NextTransferStart, 0.01f))
+    {
+        ReplicatedTransferStartTime = NextTransferStart;
+    }
 
     // Low net bandwidth when stationary/working/seated; crisp 10 Hz only while walking on foot!
     const float DesiredNetHz = (!InMountedWagon && InSpeedCmPerSec > 5.f) ? 10.f : 1.f;
@@ -186,6 +268,7 @@ void AWitchHutResearcher::OnRep_ReplicatedMovement()
     if (MountedWagon.IsValid())
     {
         bHasClientRepTarget = false;
+        bWasMountedOnClient = true;
         return;
     }
     const FRepMovement& Rep = GetReplicatedMovement();
@@ -206,6 +289,23 @@ void AWitchHutResearcher::OnRep_WorkState()
 {
     UpdateProximityPresentation(true);
     ApplyPropAndVisibility();
+    if (!HasAuthority())
+    {
+        const bool bNowMounted = MountedWagon.IsValid();
+        if (bWasMountedOnClient && !bNowMounted)
+        {
+            // Immediate ground snap upon dismount eliminates any airborne client interpolation!
+            const FRepMovement& Rep = GetReplicatedMovement();
+            if (!Rep.Location.IsNearlyZero())
+            {
+                ClientRepTargetLoc = Rep.Location;
+                ClientRepTargetRot = Rep.Rotation;
+                SetActorLocationAndRotation(ClientRepTargetLoc, ClientRepTargetRot);
+                bHasClientRepTarget = true;
+            }
+        }
+        bWasMountedOnClient = bNowMounted;
+    }
 }
 
 EResearcherAnimState AWitchHutResearcher::ResolveEffectiveAnimState() const
@@ -214,7 +314,9 @@ EResearcherAnimState AWitchHutResearcher::ResolveEffectiveAnimState() const
     // When conversing locally with a player on foot while standing/working, turn calmly to Idle instead of working sideways!
     if (LocalConversationViewer.IsValid() && !MountedWagon.IsValid() &&
         BaseState != EResearcherAnimState::Walk && BaseState != EResearcherAnimState::SitTavern &&
-        BaseState != EResearcherAnimState::RideWagon)
+        BaseState != EResearcherAnimState::RideWagon &&
+        BaseState != EResearcherAnimState::BoardWagonL && BaseState != EResearcherAnimState::BoardWagonR &&
+        BaseState != EResearcherAnimState::AlightWagonL && BaseState != EResearcherAnimState::AlightWagonR)
     {
         return EResearcherAnimState::Idle;
     }
@@ -261,7 +363,15 @@ void AWitchHutResearcher::ApplyAppearanceAndAnims()
         Anim->CheckHerbRackClip = LoadObject<UAnimSequence>(nullptr, WitchHutResearcherAssets::CheckHerbRackAnim);
         Anim->RideWagonClip = LoadObject<UAnimSequence>(nullptr, WitchHutResearcherAssets::RideWagonAnim);
         Anim->SitTavernClip = LoadObject<UAnimSequence>(nullptr, WitchHutResearcherAssets::SitTavernAnim);
-        Anim->SetAnimInputs(ResolveEffectiveAnimState(), ReplicatedMoveSpeed, ReplicatedWorkTempo, true);
+        Anim->BoardWagonLClip = LoadObject<UAnimSequence>(nullptr, WitchHutResearcherAssets::BoardWagonLAnim);
+        Anim->BoardWagonRClip = LoadObject<UAnimSequence>(nullptr, WitchHutResearcherAssets::BoardWagonRAnim);
+        Anim->AlightWagonLClip = LoadObject<UAnimSequence>(nullptr, WitchHutResearcherAssets::AlightWagonLAnim);
+        Anim->AlightWagonRClip = LoadObject<UAnimSequence>(nullptr, WitchHutResearcherAssets::AlightWagonRAnim);
+        Anim->SetAnimInputs(ResolveEffectiveAnimState(), ReplicatedMoveSpeed, ReplicatedWorkTempo, true, ActiveTransferElapsedSec);
+    }
+    if (HandPropMesh && BodyMesh && HandPropMesh->GetAttachSocketName() != TEXT("hand_r"))
+    {
+        HandPropMesh->AttachToComponent(BodyMesh, FAttachmentTransformRules::KeepRelativeTransform, TEXT("hand_r"));
     }
     bAppearanceApplied = true;
 }
@@ -269,7 +379,7 @@ void AWitchHutResearcher::ApplyAppearanceAndAnims()
 void AWitchHutResearcher::ApplyPropAndVisibility()
 {
     if (!HandPropMesh || GetNetMode() == NM_DedicatedServer) return;
-    if (!bProximityRenderActive)
+    if (!bAppearanceApplied || !bProximityRenderActive)
     {
         HandPropMesh->SetVisibility(false);
         return;
@@ -278,7 +388,9 @@ void AWitchHutResearcher::ApplyPropAndVisibility()
     const EResearcherAnimState EffState = ResolveEffectiveAnimState();
     if (Prop == EResearcherProp::None || MountedWagon.IsValid() ||
         EffState == EResearcherAnimState::Walk || EffState == EResearcherAnimState::SitTavern ||
-        EffState == EResearcherAnimState::RideWagon || EffState == EResearcherAnimState::CheckHerbRack)
+        EffState == EResearcherAnimState::RideWagon || EffState == EResearcherAnimState::CheckHerbRack ||
+        EffState == EResearcherAnimState::BoardWagonL || EffState == EResearcherAnimState::BoardWagonR ||
+        EffState == EResearcherAnimState::AlightWagonL || EffState == EResearcherAnimState::AlightWagonR)
     {
         HandPropMesh->SetVisibility(false);
         return;
@@ -343,7 +455,10 @@ void AWitchHutResearcher::UpdateProximityPresentation(bool bForce)
     if (!World) return;
     const double Now = World->GetTimeSeconds();
     if (!bForce && bProximityInitialized && Now < NextProximityCheckAt) return;
-    NextProximityCheckAt = Now + 0.20;
+    NextProximityCheckAt = Now + ((!bProximityRenderActive && !bAppearanceApplied && !MountedWagon.IsValid()) ? 0.50 : 0.20);
+
+    bool bHasView = false;
+    const double ViewDist = VillagePresentationView::Distance(*World, GetActorLocation(), 90.0, &bHasView);
 
     const float BaseEnterDist = CVarResearcherRenderDistCm.GetValueOnGameThread();
     bool bWantActive = (BaseEnterDist <= 0.f) || LocalConversationViewer.IsValid();
@@ -357,10 +472,54 @@ void AWitchHutResearcher::UpdateProximityPresentation(bool bForce)
             ? double(WitchHutResearcherAssets::WagonHysteresisCm)
             : double(WitchHutResearcherAssets::FootHysteresisCm);
         const double Cutoff = (bProximityInitialized && bProximityRenderActive) ? (EnterDist + Hysteresis) : EnterDist;
-
-        bool bHasView = false;
-        const double ViewDist = VillagePresentationView::Distance(*World, GetActorLocation(), 90.0, &bHasView);
         bWantActive = bHasView && (ViewDist <= Cutoff);
+    }
+
+    const bool bForceKeepVisuals = bWantActive || LocalConversationViewer.IsValid();
+    const FPSWorkerHeadAppearance::EOutpostVisualAction ResidencyAction = FPSWorkerHeadAppearance::EvaluateOutpostResidency(
+        Now, ViewDist, bHasView, bAppearanceApplied, bForceKeepVisuals, /*bHiddenResting*/ false, LastVisualNeededAt);
+
+    if (ResidencyAction == FPSWorkerHeadAppearance::EOutpostVisualAction::Release)
+    {
+        if (bAppearanceApplied || VisualLoadHandle.IsValid() || !bProximityInitialized || bProximityRenderActive)
+        {
+            ReleaseAppearanceAndAnims();
+            bProximityInitialized = true;
+        }
+        const float DesiredIdleTick = MountedWagon.IsValid() ? 0.f : 0.50f;
+        if (!FMath::IsNearlyEqual(GetActorTickInterval(), DesiredIdleTick, 0.01f))
+        {
+            SetActorTickInterval(DesiredIdleTick);
+        }
+        return;
+    }
+    if (ResidencyAction == FPSWorkerHeadAppearance::EOutpostVisualAction::PreloadOnly)
+    {
+        if (!bAppearanceApplied)
+        {
+            EnsureVisualPreload();
+        }
+    }
+    else if (ResidencyAction == FPSWorkerHeadAppearance::EOutpostVisualAction::KeepOrHydrate && !bAppearanceApplied)
+    {
+        if (!bHasView || LocalConversationViewer.IsValid())
+        {
+            ApplyAppearanceAndAnims();
+        }
+        else
+        {
+            EnsureVisualPreload();
+            if (!VisualLoadHandle.IsValid() || VisualLoadHandle->HasLoadCompleted())
+            {
+                ApplyAppearanceAndAnims();
+            }
+        }
+    }
+
+    if (bWantActive && !bAppearanceApplied)
+    {
+        // Still waiting for async visual bundle to finish before revealing BodyMesh (zero T-pose / invisible tick).
+        bWantActive = false;
     }
 
     if (bProximityInitialized && bWantActive == bProximityRenderActive)
@@ -380,7 +539,7 @@ void AWitchHutResearcher::UpdateProximityPresentation(bool bForce)
         BodyMesh->SetHiddenInGame(false, false);
         if (auto* Anim = Cast<UResearcherAnimInstance>(BodyMesh->GetAnimInstance()))
         {
-            Anim->SetAnimInputs(ResolveEffectiveAnimState(), ReplicatedMoveSpeed, ReplicatedWorkTempo, true);
+            Anim->SetAnimInputs(ResolveEffectiveAnimState(), ReplicatedMoveSpeed, ReplicatedWorkTempo, true, ActiveTransferElapsedSec);
         }
         // Immediate 0-dt pose evaluation eliminates any first-frame T-pose or stale-pose pop on approach!
         BodyMesh->TickAnimation(0.f, false);
@@ -416,10 +575,43 @@ void AWitchHutResearcher::UpdateMountedSeatTransform()
         }
         TickPrereqWagon = Wagon;
     }
-    if (!IsValid(Wagon)) return;
+    if (!IsValid(Wagon))
+    {
+        ActiveTransferElapsedSec = -1.f;
+        return;
+    }
 
     if (USceneComponent* Anchor = Wagon->GetPassengerSeatAnchor())
     {
+        const EWagonTransferMode Mode = static_cast<EWagonTransferMode>(ReplicatedTransferMode);
+        if (WagonTransfer::IsTransferring(Mode))
+        {
+            UWorld* World = GetWorld();
+            if (!CachedHills.IsValid() && World)
+            {
+                for (TActorIterator<ATemperateHillsWorld> It(World); It; ++It)
+                {
+                    if (IsValid(*It)) { CachedHills = *It; break; }
+                }
+            }
+            const double ServerNow = (World && World->GetGameState())
+                ? World->GetGameState()->GetServerWorldTimeSeconds()
+                : (World ? World->GetTimeSeconds() : 0.0);
+            const float Elapsed = (ReplicatedTransferStartTime >= 0.f)
+                ? FMath::Clamp(float(ServerNow - double(ReplicatedTransferStartTime)), 0.f, WagonTransfer::DurationFor(Mode))
+                : 0.f;
+            ActiveTransferElapsedSec = Elapsed;
+
+            const FVector StageXY = WagonTransfer::ComputeGroundStagingXYWorld(Wagon, WagonTransfer::IsRightSide(Mode));
+            const double GroundZ = CachedHills.IsValid() ? CachedHills->Height(StageXY.X, StageXY.Y) : Wagon->GetActorLocation().Z;
+            FVector WorldPos;
+            FRotator WorldRot;
+            WagonTransfer::EvalWorldPose(Wagon, Anchor, Mode, Elapsed, GroundZ, WorldPos, WorldRot);
+            SetActorLocationAndRotation(WorldPos, WorldRot);
+            return;
+        }
+
+        ActiveTransferElapsedSec = -1.f;
         // Match ALumberMillWorker exact seated calibration on SM_LM_TimberWagon_Chassis (BodyMesh Z = 136 + 37 - 88 = 85 cm ->
         // A_FemaleResearcher_WagonSit buttocks flush on Z=136 oak bench, boots flush on Z=94 oak footboard, right hand on armrest rail!).
         const FTransform SeatTf = Anchor->GetComponentTransform();
@@ -432,39 +624,21 @@ void AWitchHutResearcher::UpdateMountedSeatTransform()
 void AWitchHutResearcher::UpdateRayTracingVisibility(bool bForce)
 {
     if (GetNetMode() == NM_DedicatedServer || !bProximityRenderActive) return;
-    UWorld* World = GetWorld();
-    if (!World) return;
-    const double Now = World->GetTimeSeconds();
-    if (!bForce && Now < NextRTCheckAt) return;
-    NextRTCheckAt = Now + 0.5;
-
-    static const auto* RTDistCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Hills.HorseRayTracingDistCm"));
-    const float LimitCm = RTDistCVar ? RTDistCVar->GetFloat() : 2200.f;
-    bool bWantRT = LimitCm <= 0.f;
-    if (!bWantRT)
+    // Match VillageTavernKeeper & VillageTavernBard: keep 153k-tri unified MetaHuman mesh out of HWRT BLAS
+    // so Tavern evening convergence avoids per-frame dynamic BLAS refits (BodyMesh still casts VSM shadows).
+    if (bForce || bRTVisible)
     {
-        bool bHasView = false;
-        const double Dist = VillagePresentationView::Distance(*World, GetActorLocation(), 0., &bHasView);
-        const double Cutoff = bRTVisible ? (double(LimitCm) + 300.) : double(LimitCm);
-        bWantRT = bHasView && Dist <= Cutoff;
-    }
-    if (bForce || bWantRT != bRTVisible)
-    {
-        bRTVisible = bWantRT;
-        if (BodyMesh) BodyMesh->SetVisibleInRayTracing(bWantRT);
+        bRTVisible = false;
+        if (BodyMesh) BodyMesh->SetVisibleInRayTracing(false);
     }
 }
 
 void AWitchHutResearcher::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    if (!bAppearanceApplied) ApplyAppearanceAndAnims();
 
-    if (MountedWagon.IsValid())
-    {
-        UpdateMountedSeatTransform();
-    }
-    else if (!HasAuthority() && bHasClientRepTarget)
+    UpdateMountedSeatTransform();
+    if (!MountedWagon.IsValid() && !HasAuthority() && bHasClientRepTarget)
     {
         const FVector NewLoc = FMath::VInterpTo(GetActorLocation(), ClientRepTargetLoc, DeltaSeconds, 12.f);
         const FRotator NewRot = FMath::RInterpTo(GetActorRotation(), ClientRepTargetRot, DeltaSeconds, 12.f);
@@ -499,6 +673,6 @@ void AWitchHutResearcher::Tick(float DeltaSeconds)
 
     if (auto* Anim = Cast<UResearcherAnimInstance>(BodyMesh->GetAnimInstance()))
     {
-        Anim->SetAnimInputs(ResolveEffectiveAnimState(), ReplicatedMoveSpeed, ReplicatedWorkTempo, false);
+        Anim->SetAnimInputs(ResolveEffectiveAnimState(), ReplicatedMoveSpeed, ReplicatedWorkTempo, false, ActiveTransferElapsedSec);
     }
 }

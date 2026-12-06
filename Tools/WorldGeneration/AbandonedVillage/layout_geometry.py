@@ -72,6 +72,17 @@ def plot_geometry(house, pieces, plan):
             shape['half'][0]+=inn.get('rear_range_m',0)*.5
             for key in ('entry','step'):
                 shape[key]=tuple(a+b for a,b in zip(shape[key],back))
+    tailor = plan.get('tailor', {})
+    if house[0] == tailor.get('house'):
+        if 'center' in tailor:
+            shape['center'] = tuple(tailor['center'])
+        if 'half' in tailor:
+            shape['half'] = list(tailor['half'])
+        if 'entry' in tailor:
+            nx, ny = tailor.get('normal', [0.0, 1.0])
+            shape['normal'] = (nx, ny)
+            shape['entry'] = tuple(tailor['entry'])
+            shape['step'] = (shape['entry'][0] + nx * 1.5, shape['entry'][1] + ny * 1.5)
     return shape
 
 

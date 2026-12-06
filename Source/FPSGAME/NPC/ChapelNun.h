@@ -26,6 +26,8 @@ public:
     void SetLocalConversation(APlayerController* Player);
 private:
     void AssembleAppearance();
+    void ReleaseAppearance();
+    void UpdateVisualResidency(bool bForce = false);
     void CreateHairCollision();
     void UpdateCoreHairDetail(double EffectiveDistance);
     UPROPERTY(VisibleAnywhere) TObjectPtr<UCapsuleComponent> Collision;
@@ -47,6 +49,10 @@ private:
     bool bLooseHairActive=true;
     bool bBodyRTVisible=true;
     bool bBodyURO=false;
+    bool bHairPrereqsAdded=false;
+    bool bLocalConversationActive=false;
+    double LastVisualNeededAt=-1.0;
+    double NextResidencyCheckAt=-1.0;
     TRefCountPtr<FRefCountedObject> BudgetedCoreGroup;
     int32 CoreHairTier=INDEX_NONE;
     FResidentConversationFacing ConversationFacing;

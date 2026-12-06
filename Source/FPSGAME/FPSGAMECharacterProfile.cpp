@@ -1,6 +1,7 @@
 #include "FPSGAMECharacter.h"
 #include "WorldGeneration/VillageOilCarry.h"
 #include "Movement/FPSCharacterMovementComponent.h"
+#include "Movement/FPSFurnitureRestComponent.h"
 #include "Weapons/Kukri/HatchetCharmComponent.h"
 #include "Items/FPSPotionUseComponent.h"
 #include "Weapons/StarMarrowComponent.h"
@@ -341,6 +342,12 @@ void AFPSGAMECharacter::EndPlay(const EEndPlayReason::Type Reason)
 }
 void AFPSGAMECharacter::OnRep_ReplicatedMovement()
 {
+    if (const auto* Rest = FindComponentByClass<UFPSFurnitureRestComponent>(); Rest && Rest->IsMovingSeat())
+    {
+        // Moving wagon rear bench owns exact MountComponent-local lockstep; skip RTT-delayed world ReplicatedMovement snaps.
+        LastNetMovementAt = GetWorld()->GetTimeSeconds();
+        return;
+    }
     Super::OnRep_ReplicatedMovement();
     LastNetMovementAt = GetWorld()->GetTimeSeconds();
     if (GetLocalRole() == ROLE_SimulatedProxy)

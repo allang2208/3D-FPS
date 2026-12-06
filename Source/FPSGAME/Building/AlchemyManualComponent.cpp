@@ -49,12 +49,17 @@ void UAlchemyManualComponent::Loaded()
         Part->SetStaticMesh(Cast<UStaticMesh>(ManualAsset(TEXT("Meshes"),Name).ResolveObject()));
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetGenerateOverlapEvents(false);
         Part->SetCanEverAffectNavigation(false);Part->SetMobility(EComponentMobility::Movable);
+        if(FCString::Strcmp(Name,TEXT("SM_AlchemyManualBookmarks"))==0){Part->SetCastShadow(false);Part->bCastContactShadow=false;}
         Part->SetupAttachment(this);Part->RegisterComponentWithWorld(GetWorld());Parts.Add(Part);
     }
     for(int32 I=0;I<3;++I)
     {
         auto* Leaf=NewObject<UBookLeafComponent>(this);Leaves.Add(Leaf);
         Leaf->SetupAttachment(this);Leaf->SetVisibility(false);
+        // Prevent 0.032 cm thin double-sided skeletal pages from casting VSM/RT self-shadows
+        // or blacking out adjacent pages during page turns in both reader and tabletop worlds.
+        Leaf->SetCastShadow(false);Leaf->bCastDynamicShadow=false;Leaf->bCastStaticShadow=false;
+        Leaf->bCastContactShadow=false;Leaf->bAffectDynamicIndirectLighting=false;Leaf->bAffectDistanceFieldLighting=false;
         if(!Leaf->InitializeTemplate(Template))return;
         Leaf->RegisterComponentWithWorld(GetWorld());
         for(const auto* Slot:{TEXT("RecipeLeft"),TEXT("RecipeRight")})
@@ -80,6 +85,7 @@ void UAlchemyManualComponent::SetOpen(bool Open)
         FinishTurn(bCommitTurn);for(auto Leaf:Leaves)Leaf->SetVisibility(false);
         // Idle workbenches retain the small mesh assets, not two full page targets.
         for(auto Material:PaperMaterials)Material->SetTextureParameterValue(TEXT("PageTexture"),nullptr);
+        for(auto Target:PageTargets)if(Target)Target->ReleaseResource();
         PageTargets.Reset();PageWidget=nullptr;DisplayedView=FAlchemyManualView();bHasDisplayedView=false;CurrentTarget=0;
         if(Renderer){BeginCleanup(Renderer);Renderer=nullptr;}
     }
@@ -140,6 +146,8 @@ void UAlchemyManualComponent::FinishTurn(bool Commit)
         SpareLeaf=StationaryLeaf;
     }
     else PendingView=DisplayedView;
+    // Hide the retired covered sheet once settled so it never lingers 0.045 cm under active ink.
+    if(Leaves.IsValidIndex(SpareLeaf))Leaves[SpareLeaf]->SetVisibility(false);
     // Commit changes logical roles only. The landed mesh, both material
     // bindings, and its visibility are retained. No texture redraw or handoff.
     TurningLeaf=UnderLeaf=StationaryLeaf=INDEX_NONE;
@@ -214,6 +222,7 @@ void UAlchemyManualComponent::OnComponentDestroyed(bool DestroyingHierarchy)
     if(Loading)Loading->CancelHandle();Loading.Reset();
     for(auto Part:Parts)if(Part)Part->DestroyComponent();Parts.Reset();
     for(auto Leaf:Leaves)if(Leaf)Leaf->DestroyComponent();Leaves.Reset();
+    for(auto Target:PageTargets)if(Target)Target->ReleaseResource();
     PaperMaterials.Reset();BookmarkMaterials.Reset();PageTargets.Reset();PageWidget=nullptr;
     if(Renderer){BeginCleanup(Renderer);Renderer=nullptr;}
     Super::OnComponentDestroyed(DestroyingHierarchy);

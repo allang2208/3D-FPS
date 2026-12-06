@@ -24,6 +24,8 @@
 #include "InputCoreTypes.h"
 #include "HAL/PlatformTime.h"
 #include "Framework/Application/SlateApplication.h"
+#include "TimerManager.h"
+#include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
 
@@ -54,6 +56,7 @@ void UColdSteelAlchemyBookPreviewWidget::NativeOnInitialized()
 void UColdSteelAlchemyBookPreviewWidget::Configure(const TArray<FAlchemyRecipe>& Recipes,const FAlchemyRecipe& Selected,int32 Spread,bool PublicPageAudio)
 {
     if(bReleased)return;
+    if (auto* World = GetWorld()) World->GetTimerManager().ClearTimer(PreviewExpiry);
     bClosed=false;
     if(LoadingText&&!Manual){LoadingText->SetText(FText::FromString(TEXT("正在打开配方手册…")));LoadingText->SetVisibility(ESlateVisibility::HitTestInvisible);}
     CancelInteraction();Chapters=Recipes;Contents.Reset();IndexEntries.Reset();RequestedPage=0;
@@ -61,12 +64,18 @@ void UColdSteelAlchemyBookPreviewWidget::Configure(const TArray<FAlchemyRecipe>&
     // A paid older batch keeps its own recipe snapshot in the relevant chapter.
     int32 SelectedChapter=Chapters.IndexOfByPredicate([&Selected](const FAlchemyRecipe& R){return R.Id==Selected.Id;});
     if(SelectedChapter==INDEX_NONE)SelectedChapter=Chapters.Add(Selected);else Chapters[SelectedChapter]=Selected;
-    const int32 IndexSpreads=FMath::Max(1,FMath::DivideAndRoundUp(Chapters.Num(),8));
+    const int32 IndexSpreads=FMath::Max(1,FMath::DivideAndRoundUp(Chapters.Num(),AlchemyManualLayout::ContentsPerSpread));
     for(int32 Page=0;Page<IndexSpreads;++Page)Contents.Add({INDEX_NONE,Page});
     for(int32 Chapter=0;Chapter<Chapters.Num();++Chapter)
     {
-        const int32 Count=UColdSteelAlchemyBookWidget::Pages(Chapters[Chapter]);
-        IndexEntries.Add({Chapters[Chapter].Id,Chapters[Chapter].Name,Contents.Num()*2+1,Contents.Num()});
+        const auto& R=Chapters[Chapter];
+        const int32 Count=UColdSteelAlchemyBookWidget::Pages(R);
+        FString Meta=FString::Printf(TEXT("%d 步  ·  装瓶 ≤ %.0f °C"),R.Steps.Num(),R.BottleHeat);
+        if(R.Steps.ContainsByPredicate([](const FAlchemyStep& S){return S.Action==TEXT("centrifuge");}))
+            Meta+=TEXT("  ·  含离心");
+        if(R.bCatalystMasteryRefund)
+            Meta+=TEXT("  ·  精制返催化");
+        IndexEntries.Add({R.Id,R.Name,Meta,Contents.Num()*2+1,Contents.Num()});
         if(Chapter==SelectedChapter)RequestedPage=Contents.Num()+FMath::Clamp(Spread,0,Count-1);
         for(int32 Page=0;Page<Count;++Page)Contents.Add({Chapter,Page});
     }
@@ -83,10 +92,30 @@ void UColdSteelAlchemyBookPreviewWidget::Loaded()
     auto* Material=Cast<UMaterialInterface>(ManualComposite.ResolveObject());auto* Environment=Cast<UTextureCube>(ManualEnvironment.ResolveObject());
     if(!Material||!Environment){LoadingText->SetText(FText::FromString(TEXT("手册展示资源未就绪，请重新进入工作台。")));return;}
     FString Reason;
-    if(!Studio)Studio=FColdSteelPreviewScene::TryCreate(FPreviewScene::ConstructionValues().SetEditor(false).SetCreatePhysicsScene(false).SetTransactional(false).SetForceMipsResident(false).SetLightBrightness(3.2f).SetSkyBrightness(.85f),Reason);
+    if(!Studio)
+    {
+        Studio=FColdSteelPreviewScene::TryCreate(FPreviewScene::ConstructionValues().SetEditor(false).SetCreatePhysicsScene(false).SetTransactional(false).SetForceMipsResident(false).SetLightBrightness(2.15f).SetSkyBrightness(.72f),Reason);
+        if(Studio)
+        {
+            Studio->DirectionalLight->SetCastShadows(false);
+            Studio->DirectionalLight->SetLightColor(FColor(255,249,238));
+            Studio->DirectionalLight->SetSpecularScale(.12f);
+            Studio->DirectionalLight->SetForwardShadingPriority(1);
+            Studio->DirectionalLight->SetLightSourceAngle(10.f);
+            StudioFill=NewObject<UDirectionalLightComponent>(this);
+            StudioFill->SetIntensity(.85f);
+            StudioFill->SetLightColor(FColor(238,244,255));
+            StudioFill->SetCastShadows(false);
+            StudioFill->SetSpecularScale(.08f);
+            Studio->AddComponent(StudioFill,FTransform(FRotator(-50.f,148.f,0.f)));
+        }
+    }
     if(!Studio){LoadingText->SetText(FText::FromString(TEXT("手册展示暂不可用，请重新进入工作台。")));return;}
     Studio->ResumeRendering();
-    Studio->SetSkyCubemap(Environment);Studio->SetLightDirection(FRotator(-48,-32,0));Studio->DirectionalLight->SetForwardShadingPriority(1);Studio->DirectionalLight->SetLightSourceAngle(8.f);
+    // Overhead-angled dual shadow-free reading lights keep paper grain & curvature legible
+    // without casting dark oblique shadows across pages or bookmarks (fixes page-shadow bug).
+    Studio->SetSkyCubemap(Environment);Studio->SetLightDirection(FRotator(-64.f,-28.f,0.f));
+    Studio->DirectionalLight->SetCastShadows(false);
     Target=NewObject<UTextureRenderTarget2D>(this);Target->RenderTargetFormat=RTF_RGBA16f;Target->ClearColor=FLinearColor(0,0,0,1);Target->InitAutoFormat(1400,1100);
     Mask=NewObject<UTextureRenderTarget2D>(this);Mask->RenderTargetFormat=RTF_RGBA8;Mask->ClearColor=FLinearColor(0,0,0,1);Mask->InitAutoFormat(1400,1100);
     Composite=UMaterialInstanceDynamic::Create(Material,this);Composite->SetTextureParameterValue(TEXT("PreviewTexture"),Target);Composite->SetTextureParameterValue(TEXT("PreviewCoverage"),Mask);
@@ -99,11 +128,13 @@ void UColdSteelAlchemyBookPreviewWidget::Loaded()
         C->ProjectionType=ECameraProjectionMode::Orthographic;C->OrthoWidth=ViewWidth;
         C->PrimitiveRenderMode=ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;C->bCaptureEveryFrame=false;C->bCaptureOnMovement=false;
         C->ShowFlags.SetAtmosphere(false);C->ShowFlags.SetFog(false);C->ShowFlags.SetVolumetricFog(false);C->ShowFlags.SetMotionBlur(false);C->ShowFlags.SetBloom(false);
-        C->ShowFlags.SetTemporalAA(false);C->ShowFlags.SetLighting(Color);C->ShowFlags.SetDynamicShadows(Color);
+        C->ShowFlags.SetTemporalAA(false);C->ShowFlags.SetLighting(Color);C->ShowFlags.SetDynamicShadows(false);
+        C->ShowFlags.SetAmbientOcclusion(false);C->ShowFlags.SetGlobalIllumination(false);C->ShowFlags.SetScreenSpaceReflections(false);
         C->PostProcessSettings.bOverride_AutoExposureMethod=true;C->PostProcessSettings.AutoExposureMethod=AEM_Manual;
         C->PostProcessSettings.bOverride_AutoExposureApplyPhysicalCameraExposure=true;C->PostProcessSettings.AutoExposureApplyPhysicalCameraExposure=false;
         C->PostProcessSettings.bOverride_AutoExposureBias=true;C->PostProcessSettings.AutoExposureBias=0;
-        if(!Color)C->bUseRayTracingIfEnabled=false;
+        // Disable HWRT on orthographic preview captures to prevent stale PoseableMesh BLAS shadowing.
+        C->bUseRayTracingIfEnabled=false;
         Studio->AddComponent(C,View);return C;
     };
     Capture=MakeCapture(Target,true);Coverage=MakeCapture(Mask,false);
@@ -176,9 +207,26 @@ void UColdSteelAlchemyBookPreviewWidget::NativeTick(const FGeometry& Geometry,fl
 void UColdSteelAlchemyBookPreviewWidget::ReleasePreview(bool Final)
 {
     bClosed=true;bReleased|=Final;CancelInteraction();if(Final)OnPageChanged.Unbind();
+    if (auto* World = GetWorld(); !Final && World && !World->bIsTearingDown && bPrepared && Manual && Manual->Ready())
+    {
+        // NativeTick and both on-demand captures stop while closed. Keep a short
+        // window for checking the same recipe again without rebuilding the studio.
+        Manual->Advance(1.f);
+        if (!World->GetTimerManager().IsTimerActive(PreviewExpiry))
+            World->GetTimerManager().SetTimer(PreviewExpiry,this,&ThisClass::ReleaseCachedPreview,8.f,false);
+        return;
+    }
+    ReleaseCachedPreview();
+}
+void UColdSteelAlchemyBookPreviewWidget::ReleaseCachedPreview()
+{
+    if (auto* World = GetWorld()) World->GetTimerManager().ClearTimer(PreviewExpiry);
+    if (!bClosed) return;
     if(Loading)Loading->CancelHandle();Loading.Reset();
     if(Manual){if(Studio)Studio->RemoveComponent(Manual);Manual->DestroyComponent();Manual=nullptr;}
     for(auto* C:{Capture.Get(),Coverage.Get()})if(C){C->TextureTarget=nullptr;C->ShowOnlyComponents.Reset();if(Studio)Studio->RemoveComponent(C);C->DestroyComponent();}
+    if(Target)Target->ReleaseResource();
+    if(Mask)Mask->ReleaseResource();
     Capture=nullptr;Coverage=nullptr;if(Image)Image->SetBrush(FSlateBrush());Composite=nullptr;Target=nullptr;Mask=nullptr;
     Chapters.Reset();Contents.Reset();IndexEntries.Reset();PaperSound=nullptr;
     bPrepared=false;RequestedPage=0;RequestedRecipe={};CaptureClock=SettleRemaining=LoadAge=0;
@@ -211,11 +259,11 @@ int32 UColdSteelAlchemyBookPreviewWidget::ContentsAt(const FVector& P) const
     const int32 Side=P.X<0?0:1;
     const float X=(P.X/AlchemyManualGeometry::Width+(Side==0?1:0))*PageWidth;
     const float Y=(P.Y/AlchemyManualGeometry::Height+.5f)*PageHeight;
-    const float Left=Side==0?82.f:112.f;
+    const float Left=Side==0?OuterMargin:InnerMargin;
     if(X<Left||X>Left+ContentWidth||Y<Top+ContentsHeading)return INDEX_NONE;
     const int32 Row=FMath::FloorToInt((Y-Top-ContentsHeading)/ContentsRow);
     if(Row<0||Row>=ContentsRows)return INDEX_NONE;
-    const int32 Index=Contents[RequestedPage].Spread*8+Side*4+Row;
+    const int32 Index=Contents[RequestedPage].Spread*ContentsPerSpread+Side*ContentsRows+Row;
     return IndexEntries.IsValidIndex(Index)?IndexEntries[Index].TargetSpread:INDEX_NONE;
 }
 FAlchemyManualView UColdSteelAlchemyBookPreviewWidget::ReaderView(int32 Page) const

@@ -1,11 +1,17 @@
 #include "MountainObservatoryScientist.h"
+#include "../WorldGeneration/FPSWorkerHeadAppearance.h"
+#include "../WorldGeneration/VillagePresentationView.h"
 #include "Animation/AnimSequence.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Engine/AssetManager.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/StreamableManager.h"
+#include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Misc/PackageName.h"
 #include "Net/UnrealNetwork.h"
+#include "TimerManager.h"
 
 namespace ObservatoryScientistAssets
 {
@@ -84,7 +90,114 @@ void AMountainObservatoryScientist::BeginPlay()
         }
         return;
     }
-    ApplyAppearance();
+    UpdateVisualResidency();
+    if (UWorld* World = GetWorld(); World && World->IsGameWorld())
+    {
+        World->GetTimerManager().SetTimer(
+            ResidencyTimer, this, &AMountainObservatoryScientist::UpdateVisualResidency, 1.0f, true);
+    }
+}
+
+void AMountainObservatoryScientist::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+    if (UWorld* World = GetWorld())
+    {
+        World->GetTimerManager().ClearTimer(ResidencyTimer);
+    }
+    ReleaseAppearance();
+    Super::EndPlay(EndPlayReason);
+}
+
+void AMountainObservatoryScientist::EnsureVisualPreload()
+{
+    if (GetNetMode() == NM_DedicatedServer || VisualLoadHandle.IsValid()) return;
+    TArray<FSoftObjectPath> Paths;
+    Paths.Reserve(6);
+    Paths.AddUnique(FSoftObjectPath(ObservatoryScientistAssets::BodySK));
+    Paths.AddUnique(FSoftObjectPath(ObservatoryScientistAssets::IdleAnim));
+    auto AddOptional = [&Paths](const TCHAR* ObjectPath)
+    {
+        const FString PackagePath = FPackageName::ObjectPathToPackageName(FString(ObjectPath));
+        if (FPackageName::DoesPackageExist(PackagePath))
+        {
+            Paths.AddUnique(FSoftObjectPath(ObjectPath));
+        }
+    };
+    AddOptional(ObservatoryScientistAssets::StudyNotesAnim);
+    AddOptional(ObservatoryScientistAssets::WriteCalcAnim);
+    AddOptional(ObservatoryScientistAssets::PonderChinAnim);
+    AddOptional(ObservatoryScientistAssets::InspectAstrolabeAnim);
+
+    VisualLoadHandle = UAssetManager::GetStreamableManager().RequestAsyncLoad(
+        Paths,
+        FStreamableDelegate::CreateWeakLambda(this, [this]()
+        {
+            UpdateVisualResidency();
+        }));
+}
+
+void AMountainObservatoryScientist::ReleaseAppearance()
+{
+    if (VisualLoadHandle.IsValid())
+    {
+        VisualLoadHandle->CancelHandle();
+        VisualLoadHandle.Reset();
+    }
+    if (BodyMesh)
+    {
+        BodyMesh->SetAnimInstanceClass(nullptr);
+        BodyMesh->SetSkeletalMeshAsset(nullptr);
+        BodyMesh->SetVisibility(false, true);
+        BodyMesh->SetComponentTickEnabled(false);
+        BodyMesh->MarkRenderStateDirty();
+    }
+    ScientistAnim.Reset();
+    bAppearanceApplied = false;
+}
+
+void AMountainObservatoryScientist::UpdateVisualResidency()
+{
+    if (GetNetMode() == NM_DedicatedServer || !BodyMesh) return;
+    UWorld* World = GetWorld();
+    if (!World || !World->IsGameWorld()) return;
+
+    bool bHasView = false;
+    const double Dist = VillagePresentationView::Distance(*World, GetActorLocation(), 0., &bHasView);
+    const FPSWorkerHeadAppearance::EOutpostVisualAction Action = FPSWorkerHeadAppearance::EvaluateOutpostResidency(
+        World->GetTimeSeconds(), Dist, bHasView, bAppearanceApplied,
+        /*bForceKeep*/ LocalConversationViewer.IsValid(), /*bHiddenResting*/ false, LastVisualNeededAt);
+
+    if (Action == FPSWorkerHeadAppearance::EOutpostVisualAction::Release)
+    {
+        if (bAppearanceApplied || VisualLoadHandle.IsValid())
+        {
+            ReleaseAppearance();
+        }
+        return;
+    }
+    if (Action == FPSWorkerHeadAppearance::EOutpostVisualAction::PreloadOnly)
+    {
+        if (!bAppearanceApplied)
+        {
+            EnsureVisualPreload();
+        }
+        return;
+    }
+    if (Action == FPSWorkerHeadAppearance::EOutpostVisualAction::KeepOrHydrate && !bAppearanceApplied)
+    {
+        if (!bHasView || LocalConversationViewer.IsValid())
+        {
+            ApplyAppearance();
+        }
+        else
+        {
+            EnsureVisualPreload();
+            if (!VisualLoadHandle.IsValid() || VisualLoadHandle->HasLoadCompleted())
+            {
+                ApplyAppearance();
+            }
+        }
+    }
 }
 
 void AMountainObservatoryScientist::SetRescued(bool bInRescued)
@@ -124,6 +237,10 @@ void AMountainObservatoryScientist::SetLocalConversation(APlayerController* View
     if (GetNetMode() == NM_DedicatedServer) return;
     if (Viewer && !Viewer->IsLocalController()) return;
     LocalConversationViewer = Viewer;
+    if (Viewer && !bAppearanceApplied)
+    {
+        UpdateVisualResidency();
+    }
     if (UObservatoryScientistAnimInstance* Anim = ScientistAnim.Get())
     {
         Anim->ConversationPlayer = LocalConversationViewer;
@@ -151,6 +268,8 @@ void AMountainObservatoryScientist::ApplyAppearance()
         return;
     }
     BodyMesh->SetSkeletalMeshAsset(MeshAsset);
+    BodyMesh->SetVisibility(true, false);
+    BodyMesh->SetComponentTickEnabled(true);
     BodyMesh->bVisibleInRayTracing = false;
 
     UAnimSequence* IdleClip = LoadObject<UAnimSequence>(nullptr, ObservatoryScientistAssets::IdleAnim);
@@ -171,6 +290,11 @@ void AMountainObservatoryScientist::ApplyAppearance()
         Anim->ConversationPlayer = LocalConversationViewer;
         ScientistAnim = Anim;
         PushAnimState(true);
+    }
+    if (BodyMesh->IsRegistered() && !BodyMesh->IsRunningParallelEvaluation())
+    {
+        BodyMesh->TickAnimation(0.f, false);
+        BodyMesh->RefreshBoneTransforms();
     }
     bAppearanceApplied = true;
 }

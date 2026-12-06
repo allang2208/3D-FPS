@@ -49,9 +49,15 @@ namespace VillageShopTorches
         {TEXT("GunshopDoorLamp"),{-135,-18,283},-90},
         {TEXT("GunshopSideLamp"),{505,345,288},0}
     };
+    static const FMount MagicShop[] = {
+        {TEXT("MagicShopDoorLamp"),{-118,-12,265},-90},
+        {TEXT("MagicShopSideLamp"),{-444,540,285},180}
+    };
     static const FMount TailorShop[] = {
-        {TEXT("TailorShopDoorLamp"),{115,-2,204},-90},
-        {TEXT("TailorShopSideLamp"),{-440,325,268},180}
+        // DoorLamp on outer front-West timber post (clear of portico lantern & awning, warms waiting bench & rose planters);
+        // SideLamp on West side wall facing the Herbalist corridor after Relocate20261206.
+        {TEXT("TailorShopDoorLamp"),{392,-4,274},-90},
+        {TEXT("TailorShopSideLamp"),{440,210,268},0}
     };
 
     void ConfigureWallTorch(ABronzeTorch& Torch, float Lumens, float Radius)
@@ -100,10 +106,11 @@ namespace VillageShopTorches
         case EShop::Tavern: Mounts=Tavern; break;
         case EShop::Bakery: Mounts=Bakery; break;
         case EShop::Gunshop: Mounts=Gunshop; break;
+        case EShop::MagicShop: Mounts=MagicShop; break;
         case EShop::TailorShop: Mounts=TailorShop; break;
         }
         const FTransform House=HostInHouse.Inverse()*Host.GetActorTransform();
-        const bool OwnsShell=Shop==EShop::Tavern || Shop==EShop::Bakery || Shop==EShop::Gunshop || Shop==EShop::TailorShop;
+        const bool OwnsShell=Shop==EShop::Tavern || Shop==EShop::Bakery || Shop==EShop::Gunshop || Shop==EShop::MagicShop || Shop==EShop::TailorShop;
         TInlineComponentArray<UChildActorComponent*> Existing(&Owner);
         for (const FMount& Mount : Mounts)
         {

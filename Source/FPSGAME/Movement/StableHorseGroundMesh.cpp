@@ -141,6 +141,11 @@ void UStableHorseGroundMesh::ShapeTail(TArray<FTransform>& Pose,const FVector& S
 
 void UStableHorseGroundMesh::FinalizeBoneTransform()
 {
+    if(GetNetMode()==NM_DedicatedServer)
+    {
+        Super::FinalizeBoneTransform();
+        return;
+    }
     if(bNeedToFlipSpaceBaseBuffers && IsInGameThread())
         if(auto* Horse=Cast<AStableRidingHorse>(GetOwner());Horse && GetWorld() && GetWorld()->IsGameWorld() && Horse->GetCharacterMovement() && Horse->GetCapsuleComponent() && CacheRig())
         {

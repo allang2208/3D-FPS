@@ -16,6 +16,10 @@ enum class EQuarryWorkerAnimState : uint8
     CarryStoneWalk,
     DriveWagon,
     SitTavern,
+    BoardWagonL,
+    BoardWagonR,
+    AlightWagonL,
+    AlightWagonR,
 };
 
 /**
@@ -36,8 +40,12 @@ public:
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> CarryStoneWalkClip;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> DriveWagonClip;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> SitTavernClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> BoardWagonLClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> BoardWagonRClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> AlightWagonLClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> AlightWagonRClip;
 
-    void SetAnimInputs(EQuarryWorkerAnimState InState, float InSpeedCmPerSec, float InRateScale = 1.f);
+    void SetAnimInputs(EQuarryWorkerAnimState InState, float InSpeedCmPerSec, float InRateScale = 1.f, float InExplicitTimeSec = -1.f);
     float GetActiveNormalizedPhase() const { return ActiveNormalizedPhase; }
     EQuarryWorkerAnimState GetActiveState() const { return TargetState; }
 
@@ -49,6 +57,7 @@ private:
     EQuarryWorkerAnimState TargetState = EQuarryWorkerAnimState::Idle;
     float MoveSpeedCmPerSec = 0.f;
     float ActionRateScale = 1.f;
+    float ExplicitTimeSec = -1.f;
     float ActiveNormalizedPhase = 0.f;
 
     friend struct FQuarryWorkerAnimProxy;

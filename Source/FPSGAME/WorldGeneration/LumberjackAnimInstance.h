@@ -17,6 +17,10 @@ enum class ELumberjackAnimState : uint8
     CarryLogWalk,
     DriveWagon,
     SitTavern,
+    BoardWagonL,
+    BoardWagonR,
+    AlightWagonL,
+    AlightWagonR,
 };
 
 /**
@@ -37,8 +41,12 @@ public:
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> CarryLogWalkClip;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> DriveWagonClip;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> SitTavernClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> BoardWagonLClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> BoardWagonRClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> AlightWagonLClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> AlightWagonRClip;
 
-    void SetAnimInputs(ELumberjackAnimState InState, float InSpeedCmPerSec, float InRateScale = 1.f);
+    void SetAnimInputs(ELumberjackAnimState InState, float InSpeedCmPerSec, float InRateScale = 1.f, float InExplicitTimeSec = -1.f);
     float GetActiveNormalizedPhase() const { return ActiveNormalizedPhase; }
     ELumberjackAnimState GetActiveState() const { return TargetState; }
 
@@ -50,6 +58,7 @@ private:
     ELumberjackAnimState TargetState = ELumberjackAnimState::Idle;
     float MoveSpeedCmPerSec = 0.f;
     float ActionRateScale = 1.f;
+    float ExplicitTimeSec = -1.f;
     float ActiveNormalizedPhase = 0.f;
 
     friend struct FLumberjackAnimProxy;

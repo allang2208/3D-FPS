@@ -1,0 +1,2236 @@
+{
+  "batch": "HillsStreamingTavernWagonsCloseout20261206",
+  "date": "2026-12-06",
+  "total_archived_files": 221,
+  "total_archived_bytes": 372659788,
+  "total_archived_mib": 355.4,
+  "sha256_all_verified": true,
+  "d_drive_files": 192,
+  "d_drive_bytes": 331261519,
+  "f_drive_files": 29,
+  "f_drive_bytes": 41398269,
+  "kept_production_receipts_and_backups": [
+    "F:/FPSGAMEData/ArtProduction/HillsLoadingOpt20261206/P1_MaterialsDDC/{receipt.json,Before/}",
+    "F:/FPSGAMEData/ArtProduction/HillsLoadingOpt20261206/P2_OutpostSublevels/{receipt.json,Before/}",
+    "F:/FPSGAMEData/ArtProduction/HillsForestPath/WagonPassengerPolish20261206/receipt.json",
+    "F:/FPSGAMEData/ArtProduction/HillsForestPath/WagonTransferAnims20261206/receipt.json",
+    "F:/FPSGAMEData/ArtProduction/HillsOutpostsNanite/Pass20261205/{receipt.json,Before/}",
+    "F:/FPSGAMEData/ArtProduction/HillsVillageNanite/Pass20261205/{receipt.json,Before/}",
+    "F:/FPSGAMEData/ArtProduction/HillsVillageTavern/PerfOpt20261205/{receipt.json,Before/}",
+    "F:/FPSGAMEData/ArtProduction/HillsVillageTavern/PerfOpt20261205_R2/{receipt.json,leather_pants_receipt.json,Before/}",
+    "F:/FPSGAMEData/ArtProduction/HillsVramOpt/Pass20261205/{receipt.json,Before/}",
+    "F:/FPSGAMEData/ArtProduction/HillsVillageTailorShop/Relocate20261206/{receipt.json,Before/}"
+  ],
+  "items": [
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsForestPath/WagonPassengerPolish20261206/lumber_bench_closeup.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsForestPath/WagonPassengerPolish20261206/lumber_bench_closeup.png",
+      "bytes": 1006978,
+      "sha256": "8B8FFDA154E5B42167EDEE14890FD7503C082AD52BD5C9044BF0B4CB5258A953",
+      "reason": "One-off Blender 5-view wagon inspection screenshots; 7 Nanite .uasset meshes & receipt.json delivered",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsForestPath/WagonPassengerPolish20261206/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsForestPath/WagonPassengerPolish20261206/lumber_front3q.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsForestPath/WagonPassengerPolish20261206/lumber_front3q.png",
+      "bytes": 1113210,
+      "sha256": "DE4B406892B929EBE28C913FACF35D3D00CF77FCFA6C6EE750634B20E7E5EED0",
+      "reason": "One-off Blender 5-view wagon inspection screenshots; 7 Nanite .uasset meshes & receipt.json delivered",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsForestPath/WagonPassengerPolish20261206/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsForestPath/WagonPassengerPolish20261206/lumber_rear3q.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsForestPath/WagonPassengerPolish20261206/lumber_rear3q.png",
+      "bytes": 1042483,
+      "sha256": "8ED0476484069A3327EDED16443E6DF0390CDAE65C381A727BCB97F16DB33812",
+      "reason": "One-off Blender 5-view wagon inspection screenshots; 7 Nanite .uasset meshes & receipt.json delivered",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsForestPath/WagonPassengerPolish20261206/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsForestPath/WagonPassengerPolish20261206/quarry_bench_closeup.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsForestPath/WagonPassengerPolish20261206/quarry_bench_closeup.png",
+      "bytes": 983649,
+      "sha256": "82F5CD481365994207683DBC0F301D3601220B7BF97C41C366215932DB975D2F",
+      "reason": "One-off Blender 5-view wagon inspection screenshots; 7 Nanite .uasset meshes & receipt.json delivered",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsForestPath/WagonPassengerPolish20261206/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsForestPath/WagonPassengerPolish20261206/quarry_rear3q.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsForestPath/WagonPassengerPolish20261206/quarry_rear3q.png",
+      "bytes": 1028701,
+      "sha256": "BA9A96BA336EEE32B0BE121689D0A0C12B15903B28542B3361A4DA69A471553E",
+      "reason": "One-off Blender 5-view wagon inspection screenshots; 7 Nanite .uasset meshes & receipt.json delivered",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsForestPath/WagonPassengerPolish20261206/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsVillageTailorShop/FrontagePlanA20261206/d3d12_qa_meta.json",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsVillageTailorShop/FrontagePlanA20261206/d3d12_qa_meta.json",
+      "bytes": 1366,
+      "sha256": "380AD0F66546AF7FDB37A98653F5118A9F113919E4F63D479E72B18B51771BB2",
+      "reason": "One-off Tailor frontage Plan A D3D12 QA screenshots; layout delivered in L_AbandonedVillage",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTailorShop/install_tailor_shop.py",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsVillageTailorShop/FrontagePlanA20261206/D3D12_Shots/01_aerial_frontage_road.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsVillageTailorShop/FrontagePlanA20261206/D3D12_Shots/01_aerial_frontage_road.png",
+      "bytes": 2244875,
+      "sha256": "E2EFE2CB0ADE6CD7E30E7F33CDDAB469CBCD3CF48BEA14D66E666266B7708D56",
+      "reason": "One-off Tailor frontage Plan A D3D12 QA screenshots; layout delivered in L_AbandonedVillage",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTailorShop/install_tailor_shop.py",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsVillageTailorShop/FrontagePlanA20261206/D3D12_Shots/02_approach_from_plaza_day.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsVillageTailorShop/FrontagePlanA20261206/D3D12_Shots/02_approach_from_plaza_day.png",
+      "bytes": 1624447,
+      "sha256": "EBE919E73323A4AB2E1DEF2A47963C1A13D9EFF760A069A0C74594D4BA23B2CB",
+      "reason": "One-off Tailor frontage Plan A D3D12 QA screenshots; layout delivered in L_AbandonedVillage",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTailorShop/install_tailor_shop.py",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsVillageTailorShop/FrontagePlanA20261206/D3D12_Shots/03_frontage_full_hero_day.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsVillageTailorShop/FrontagePlanA20261206/D3D12_Shots/03_frontage_full_hero_day.png",
+      "bytes": 2244875,
+      "sha256": "004ED344B39C3928B2DC70742894600525EF31F1AC383DA6E507A9CDD376FF4F",
+      "reason": "One-off Tailor frontage Plan A D3D12 QA screenshots; layout delivered in L_AbandonedVillage",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTailorShop/install_tailor_shop.py",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsVillageTailorShop/FrontagePlanA20261206/D3D12_Shots/04_west_bench_window_closeup.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsVillageTailorShop/FrontagePlanA20261206/D3D12_Shots/04_west_bench_window_closeup.png",
+      "bytes": 1624447,
+      "sha256": "4216FEAC5F81BED117CD64158DA3CD5EAD7CAE5513039EAF8D7EC859B1761595",
+      "reason": "One-off Tailor frontage Plan A D3D12 QA screenshots; layout delivered in L_AbandonedVillage",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTailorShop/install_tailor_shop.py",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsVillageTailorShop/FrontagePlanA20261206/D3D12_Shots/05_east_vignette_chapel_corner.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsVillageTailorShop/FrontagePlanA20261206/D3D12_Shots/05_east_vignette_chapel_corner.png",
+      "bytes": 1624447,
+      "sha256": "29E84DF77663CE0AE8C15DA4178F605852295A38C349E86B62EA92746A1319FE",
+      "reason": "One-off Tailor frontage Plan A D3D12 QA screenshots; layout delivered in L_AbandonedVillage",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTailorShop/install_tailor_shop.py",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsVillageTailorShop/FrontagePlanA20261206/D3D12_Shots/06_west_side_lamp_corridor.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsVillageTailorShop/FrontagePlanA20261206/D3D12_Shots/06_west_side_lamp_corridor.png",
+      "bytes": 1173227,
+      "sha256": "52A8C2CD15663891080B494D37BAD725130FB409B23CEF7BBAB4BE338C47107B",
+      "reason": "One-off Tailor frontage Plan A D3D12 QA screenshots; layout delivered in L_AbandonedVillage",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTailorShop/install_tailor_shop.py",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsVillageTailorShop/FrontagePlanA20261206/D3D12_Shots/07_night_lane_roadlamp_glow.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsVillageTailorShop/FrontagePlanA20261206/D3D12_Shots/07_night_lane_roadlamp_glow.png",
+      "bytes": 1173227,
+      "sha256": "56505D263CADDD8D998767E0AFED5BE30F7B42675722911FB4132FCD776D37A4",
+      "reason": "One-off Tailor frontage Plan A D3D12 QA screenshots; layout delivered in L_AbandonedVillage",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTailorShop/install_tailor_shop.py",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsVillageTailorShop/FrontagePlanA20261206/D3D12_Shots/08_ruined_state_clean_hide.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsVillageTailorShop/FrontagePlanA20261206/D3D12_Shots/08_ruined_state_clean_hide.png",
+      "bytes": 1624447,
+      "sha256": "6131791038ABD96304E5037BA52D055F03BF7A928651348537852153613293D8",
+      "reason": "One-off Tailor frontage Plan A D3D12 QA screenshots; layout delivered in L_AbandonedVillage",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTailorShop/install_tailor_shop.py",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsVillageTailorShop/FrontagePlanA20261206/tailor_frontage_plana_d3d12_qa.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsVillageTailorShop/FrontagePlanA20261206/tailor_frontage_plana_d3d12_qa.png",
+      "bytes": 5058375,
+      "sha256": "831703EACE2127590AE34BF55F900A6FBC66AB3AA67A34CCA6A4233A0BC560CA",
+      "reason": "One-off Tailor frontage Plan A D3D12 QA screenshots; layout delivered in L_AbandonedVillage",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTailorShop/install_tailor_shop.py",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsVillageTailorShop/Relocate20261206/d3d12_qa_meta.json",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsVillageTailorShop/Relocate20261206/d3d12_qa_meta.json",
+      "bytes": 1054,
+      "sha256": "1AF5587A4B0E6EB8B152F0289764BF8E41E976DE445AD451E0F5BA269FB836E4",
+      "reason": "One-off Tailor relocate D3D12 QA screenshots; superseded by final frontage delivery",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsVillageTailorShop/Relocate20261206/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsVillageTailorShop/Relocate20261206/D3D12_Shots/01_aerial_north_plaza_overview.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsVillageTailorShop/Relocate20261206/D3D12_Shots/01_aerial_north_plaza_overview.png",
+      "bytes": 2244875,
+      "sha256": "5E2BCED6BC01B21ABCE3820E9688C61C84EE02A86B5C2CA69AFBE8DE87268304",
+      "reason": "One-off Tailor relocate D3D12 QA screenshots; superseded by final frontage delivery",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsVillageTailorShop/Relocate20261206/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsVillageTailorShop/Relocate20261206/D3D12_Shots/02_from_chapel_plaza_north.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsVillageTailorShop/Relocate20261206/D3D12_Shots/02_from_chapel_plaza_north.png",
+      "bytes": 1624447,
+      "sha256": "56AF76ED87AFF14BB715823C98ECD4356F83DC8463346BA7A04FCA3C59E15A39",
+      "reason": "One-off Tailor relocate D3D12 QA screenshots; superseded by final frontage delivery",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsVillageTailorShop/Relocate20261206/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsVillageTailorShop/Relocate20261206/D3D12_Shots/03_from_doorway_to_chapel_plaza.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsVillageTailorShop/Relocate20261206/D3D12_Shots/03_from_doorway_to_chapel_plaza.png",
+      "bytes": 1173227,
+      "sha256": "3368CED1D870B1DAC5F26AF1825C1155C460BF942F13D1509249D25A9C6D9233",
+      "reason": "One-off Tailor relocate D3D12 QA screenshots; superseded by final frontage delivery",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsVillageTailorShop/Relocate20261206/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsVillageTailorShop/Relocate20261206/D3D12_Shots/04_stagger_herbalist_clearance.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsVillageTailorShop/Relocate20261206/D3D12_Shots/04_stagger_herbalist_clearance.png",
+      "bytes": 1624447,
+      "sha256": "4D2CE9B4AB0E2C5AAA73B7A73D99A92EE6936409267EAAB7795BBD45F75445B3",
+      "reason": "One-off Tailor relocate D3D12 QA screenshots; superseded by final frontage delivery",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsVillageTailorShop/Relocate20261206/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsVillageTailorShop/Relocate20261206/D3D12_Shots/05_chapel_nw_wall_clearance.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsVillageTailorShop/Relocate20261206/D3D12_Shots/05_chapel_nw_wall_clearance.png",
+      "bytes": 1624447,
+      "sha256": "315451AD5AFC357D6A05A78758E37F72E7E23FAB68AE847E0240CECB77BDA254",
+      "reason": "One-off Tailor relocate D3D12 QA screenshots; superseded by final frontage delivery",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsVillageTailorShop/Relocate20261206/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsVillageTailorShop/Relocate20261206/D3D12_Shots/06_ruined_state_relocated.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsVillageTailorShop/Relocate20261206/D3D12_Shots/06_ruined_state_relocated.png",
+      "bytes": 1624447,
+      "sha256": "5898090DFAF1B56466FDDF31A9E52845E09422266C3AE6E3686C7682B25C8697",
+      "reason": "One-off Tailor relocate D3D12 QA screenshots; superseded by final frontage delivery",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsVillageTailorShop/Relocate20261206/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtReviews/HillsVillageTailorShop/Relocate20261206/tailor_relocate_d3d12_qa.png",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtReviews/HillsVillageTailorShop/Relocate20261206/tailor_relocate_d3d12_qa.png",
+      "bytes": 3787853,
+      "sha256": "AD7B11869F895DAF5BF7C9259FC72A03B9262C32ECF68A7BB2B188B37EB09EB1",
+      "reason": "One-off Tailor relocate D3D12 QA screenshots; superseded by final frontage delivery",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsVillageTailorShop/Relocate20261206/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtProduction/HillsForestPath/WagonPassengerPolish20261206/nanite_reimport.log",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtProduction/HillsForestPath/WagonPassengerPolish20261206/nanite_reimport.log",
+      "bytes": 386977,
+      "sha256": "65ACED9CB218275986A799E21605E4633D36F6E0B7BBFB7A43046C490FB3254A",
+      "reason": "Transient headless UE execution log; structured receipt.json & Before/ backups kept",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsForestPath/WagonPassengerPolish20261206/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtProduction/HillsOutpostsNanite/Pass20261205/ue_outposts_nanite.log",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtProduction/HillsOutpostsNanite/Pass20261205/ue_outposts_nanite.log",
+      "bytes": 689510,
+      "sha256": "1AC8AE7629AC3759E46109A0F66BAB07E81812C13494E1BD15A141C311C77731",
+      "reason": "Transient headless UE execution log; structured receipt.json & Before/ backups kept",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsOutpostsNanite/Pass20261205/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtProduction/HillsVillageNanite/Pass20261205/ue_village_nanite.log",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtProduction/HillsVillageNanite/Pass20261205/ue_village_nanite.log",
+      "bytes": 1552180,
+      "sha256": "9C3C9251E3BC65DAAE96DB2501B6C2D7FA5F2326CCC4BC1B2959F1276CD80BE4",
+      "reason": "Transient headless UE execution log; structured receipt.json & Before/ backups kept",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsVillageNanite/Pass20261205/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtProduction/HillsVillageTavern/PerfOpt20261205/ue_batch_b.log",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtProduction/HillsVillageTavern/PerfOpt20261205/ue_batch_b.log",
+      "bytes": 358012,
+      "sha256": "4AD2C73177D36DA0CCD16E28F64CEFB23D011DF8F72934B4F8869702475537E1",
+      "reason": "Transient headless UE execution log; structured receipt.json & Before/ backups kept",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsVillageTavern/PerfOpt20261205/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtProduction/HillsVillageTavern/PerfOpt20261205_R2/ue_nanite_r2.log",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtProduction/HillsVillageTavern/PerfOpt20261205_R2/ue_nanite_r2.log",
+      "bytes": 794293,
+      "sha256": "E1B92B63634FE33B5F19F66E9722AAB24B7A49CBA89FD75543F3FFF0BB7F55A0",
+      "reason": "Transient headless UE execution log; structured receipt.json & Before/ backups kept",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsVillageTavern/PerfOpt20261205_R2/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "F",
+      "source": "F:/FPSGAMEData/ArtProduction/HillsVillageTavern/PerfOpt20261205_R2/ue_pants_lod.log",
+      "target": "F:/FPSGAMEData/trash/HillsStreamingTavernWagonsCloseout20261206/ArtProduction/HillsVillageTavern/PerfOpt20261205_R2/ue_pants_lod.log",
+      "bytes": 343746,
+      "sha256": "BA474B2AEC81D3EF74F78384C31678B5BBE372C0A9F83665EC09F8EF582A250F",
+      "reason": "Transient headless UE execution log; structured receipt.json & Before/ backups kept",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsVillageTavern/PerfOpt20261205_R2/leather_pants_receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Work/HillsLoadingOpt20261206/p1_materials_ddc.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Work/HillsLoadingOpt20261206/p1_materials_ddc.log",
+      "bytes": 543890,
+      "sha256": "E81FF3DB7A9A0C617E007D0547DEE52A3CB6B234510A4DFA10E7C170B54AC0FB",
+      "reason": "One-off P1/P2 headless UE work logs; receipts & Before/ backups kept under F:/FPSGAMEData/ArtProduction/HillsLoadingOpt20261206/",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsLoadingOpt20261206/P2_OutpostSublevels/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Work/HillsLoadingOpt20261206/p2_outpost_split.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Work/HillsLoadingOpt20261206/p2_outpost_split.log",
+      "bytes": 363139,
+      "sha256": "2AD8DE2DE2B5CF1C44CA010ADCD77023C3CB2C8F7092C3A9B2FF3176FA63BC92",
+      "reason": "One-off P1/P2 headless UE work logs; receipts & Before/ backups kept under F:/FPSGAMEData/ArtProduction/HillsLoadingOpt20261206/",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsLoadingOpt20261206/P2_OutpostSublevels/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Work/HillsLoadingOpt20261206/verify_p1p2.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Work/HillsLoadingOpt20261206/verify_p1p2.log",
+      "bytes": 355596,
+      "sha256": "02D68B12548F22645B34B8B6A974191F9B3BC0153913314C6420F59142DE2E81",
+      "reason": "One-off P1/P2 headless UE work logs; receipts & Before/ backups kept under F:/FPSGAMEData/ArtProduction/HillsLoadingOpt20261206/",
+      "kept_replacement": "F:/FPSGAMEData/ArtProduction/HillsLoadingOpt20261206/P2_OutpostSublevels/receipt.json",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Saved/BuildEditor/tavern-perf-opt-20261205.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/BuildEditor/tavern-perf-opt-20261205.log",
+      "bytes": 56357,
+      "sha256": "5A7052C8CB02B1798B679B09D0A11C916327BBB1E5F0CE825091B865CA141593",
+      "reason": "Superseded intermediate FPSGAMEEditor build log from 2026-12-05/06 session; final verified UnrealEditor-FPSGAME.dll (2026-12-06 22:15:58) kept",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Saved/BuildEditor/tavern-perf-opt-20261205.json",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/BuildEditor/tavern-perf-opt-20261205.json",
+      "bytes": 125985,
+      "sha256": "0204921C5321B0979B58F433DDFC30A03F21FF262CBBB359D525C97F002ADFD2",
+      "reason": "Superseded intermediate FPSGAMEEditor build log from 2026-12-05/06 session; final verified UnrealEditor-FPSGAME.dll (2026-12-06 22:15:58) kept",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Saved/BuildEditor/tavern-perf-opt-r2-20261205.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/BuildEditor/tavern-perf-opt-r2-20261205.log",
+      "bytes": 5845,
+      "sha256": "2202249E5A0FBBFDB9E7E43311CBC6EF85B51926B47EED9F11CDF0952631FD60",
+      "reason": "Superseded intermediate FPSGAMEEditor build log from 2026-12-05/06 session; final verified UnrealEditor-FPSGAME.dll (2026-12-06 22:15:58) kept",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Saved/BuildEditor/tavern-perf-opt-r2-20261205.json",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/BuildEditor/tavern-perf-opt-r2-20261205.json",
+      "bytes": 18826,
+      "sha256": "5DAC735A04E77F8CCF6779803EB7DBDD50F5498AC47469230B59D5CAB1C554B6",
+      "reason": "Superseded intermediate FPSGAMEEditor build log from 2026-12-05/06 session; final verified UnrealEditor-FPSGAME.dll (2026-12-06 22:15:58) kept",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Saved/BuildEditor/hills-vram-p0p2-20261205.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/BuildEditor/hills-vram-p0p2-20261205.log",
+      "bytes": 5720,
+      "sha256": "E2C2891AFB0DCDA2435D2605F952D6431F4BC4DE4FCB43DEC2A917BA39A7A673",
+      "reason": "Superseded intermediate FPSGAMEEditor build log from 2026-12-05/06 session; final verified UnrealEditor-FPSGAME.dll (2026-12-06 22:15:58) kept",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Saved/BuildEditor/hills-vram-p0p2-20261205.json",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/BuildEditor/hills-vram-p0p2-20261205.json",
+      "bytes": 18328,
+      "sha256": "250710CEB3D1A7F1F003A7ED6FB01AB5BF28F9D6D9E7B886E9FC3482E83BE539",
+      "reason": "Superseded intermediate FPSGAMEEditor build log from 2026-12-05/06 session; final verified UnrealEditor-FPSGAME.dll (2026-12-06 22:15:58) kept",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Saved/BuildEditor/tailor-relocate-20261206.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/BuildEditor/tailor-relocate-20261206.log",
+      "bytes": 5720,
+      "sha256": "2E028388AF37CA33EAE7E7BEDD6A03A876C70786B063A572CF189DC08CE55896",
+      "reason": "Superseded intermediate FPSGAMEEditor build log from 2026-12-05/06 session; final verified UnrealEditor-FPSGAME.dll (2026-12-06 22:15:58) kept",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Saved/BuildEditor/tailor-relocate-20261206.json",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/BuildEditor/tailor-relocate-20261206.json",
+      "bytes": 18328,
+      "sha256": "D12C7E5A80FA7262866D7815D6BD3CA2914944FE2C7FF41C6D5DEC6522E3C110",
+      "reason": "Superseded intermediate FPSGAMEEditor build log from 2026-12-05/06 session; final verified UnrealEditor-FPSGAME.dll (2026-12-06 22:15:58) kept",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Saved/BuildEditor/tailor-frontage-plana-20261206.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/BuildEditor/tailor-frontage-plana-20261206.log",
+      "bytes": 55544,
+      "sha256": "D41BF8291126F7B3468C67977F4E42341787B0651D166F5C66C73EA4B19D2950",
+      "reason": "Superseded intermediate FPSGAMEEditor build log from 2026-12-05/06 session; final verified UnrealEditor-FPSGAME.dll (2026-12-06 22:15:58) kept",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Saved/BuildEditor/tailor-frontage-plana-20261206.json",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/BuildEditor/tailor-frontage-plana-20261206.json",
+      "bytes": 124177,
+      "sha256": "40D43813F50A83FD8F8F6AC141BCFD6D3A3FEEF73E2EFC88D63CFE8CBAD1348B",
+      "reason": "Superseded intermediate FPSGAMEEditor build log from 2026-12-05/06 session; final verified UnrealEditor-FPSGAME.dll (2026-12-06 22:15:58) kept",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Saved/BuildEditor/tailor-frontage-plana-r2-20261206.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/BuildEditor/tailor-frontage-plana-r2-20261206.log",
+      "bytes": 5748,
+      "sha256": "B56A691812F0AC72088CE91914616F4CFAFC1549EE616D930732BBE38B2A6BB4",
+      "reason": "Superseded intermediate FPSGAMEEditor build log from 2026-12-05/06 session; final verified UnrealEditor-FPSGAME.dll (2026-12-06 22:15:58) kept",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Saved/BuildEditor/tailor-frontage-plana-r2-20261206.json",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/BuildEditor/tailor-frontage-plana-r2-20261206.json",
+      "bytes": 18498,
+      "sha256": "3D78A227AFCBDD48F97FF2C69ECBC5D81D847981B72ACE6DBF972C5DFE793C60",
+      "reason": "Superseded intermediate FPSGAMEEditor build log from 2026-12-05/06 session; final verified UnrealEditor-FPSGAME.dll (2026-12-06 22:15:58) kept",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Saved/BuildEditor/residency-opt-20261206-backup-2026.12.06-03.03.29.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/BuildEditor/residency-opt-20261206-backup-2026.12.06-03.03.29.log",
+      "bytes": 718647,
+      "sha256": "3572E36B94816942FA442732751799E578EB079199CFDE46D94EFDB735351A17",
+      "reason": "Superseded intermediate FPSGAMEEditor build log from 2026-12-05/06 session; final verified UnrealEditor-FPSGAME.dll (2026-12-06 22:15:58) kept",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Saved/BuildEditor/residency-opt-20261206-backup-2026.12.06-03.03.29.json",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/BuildEditor/residency-opt-20261206-backup-2026.12.06-03.03.29.json",
+      "bytes": 3531983,
+      "sha256": "80B35FB06C4BD4EE7B1B48AD1D13AD9BFB7583F1906E7C269A38B310512858B6",
+      "reason": "Superseded intermediate FPSGAMEEditor build log from 2026-12-05/06 session; final verified UnrealEditor-FPSGAME.dll (2026-12-06 22:15:58) kept",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Saved/BuildEditor/residency-opt-20261206.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/BuildEditor/residency-opt-20261206.log",
+      "bytes": 52814,
+      "sha256": "778C263AC259E263611A4305DD9BA394FAEAC8C5B6453529EED87E9A0991B37C",
+      "reason": "Superseded intermediate FPSGAMEEditor build log from 2026-12-05/06 session; final verified UnrealEditor-FPSGAME.dll (2026-12-06 22:15:58) kept",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Saved/BuildEditor/residency-opt-20261206.json",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/BuildEditor/residency-opt-20261206.json",
+      "bytes": 114852,
+      "sha256": "9155D39D20D499CA396891644CAE6BB04CC58650D648F76749592B6129A72A3C",
+      "reason": "Superseded intermediate FPSGAMEEditor build log from 2026-12-05/06 session; final verified UnrealEditor-FPSGAME.dll (2026-12-06 22:15:58) kept",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Saved/BuildEditor/proactive-streaming-20261206.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/BuildEditor/proactive-streaming-20261206.log",
+      "bytes": 5858,
+      "sha256": "0989EE29C6EB61DBD3B00CF518896D31484324235B64586C6E68C123C1CCE521",
+      "reason": "Superseded intermediate FPSGAMEEditor build log from 2026-12-05/06 session; final verified UnrealEditor-FPSGAME.dll (2026-12-06 22:15:58) kept",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Saved/BuildEditor/proactive-streaming-20261206.json",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/BuildEditor/proactive-streaming-20261206.json",
+      "bytes": 19010,
+      "sha256": "28F9F81A998258D660815864B3B8D284C9C213CFB10A7F81DC4E4E243F45CEB1",
+      "reason": "Superseded intermediate FPSGAMEEditor build log from 2026-12-05/06 session; final verified UnrealEditor-FPSGAME.dll (2026-12-06 22:15:58) kept",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Saved/BuildEditor/hills-loading-p0p1p2-20261206.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/BuildEditor/hills-loading-p0p1p2-20261206.log",
+      "bytes": 5879,
+      "sha256": "538D47224DF742949BDEBD4086FF81CF3C51E5E0D8F79FC7C4DE5A90A8A30AFC",
+      "reason": "Superseded intermediate FPSGAMEEditor build log from 2026-12-05/06 session; final verified UnrealEditor-FPSGAME.dll (2026-12-06 22:15:58) kept",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Saved/BuildEditor/hills-loading-p0p1p2-20261206.json",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/BuildEditor/hills-loading-p0p1p2-20261206.json",
+      "bytes": 19051,
+      "sha256": "0289634AAE291A03EAC212E402F40723FB7E4673EF07A2467F20A44F09AE615B",
+      "reason": "Superseded intermediate FPSGAMEEditor build log from 2026-12-05/06 session; final verified UnrealEditor-FPSGAME.dll (2026-12-06 22:15:58) kept",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Binaries/Win64/UnrealEditor-FPSGAME.dll",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTailorShop/capture_tailor_frontage_qa.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/VillageTailorShop/capture_tailor_frontage_qa.py",
+      "bytes": 14685,
+      "sha256": "49D1DE8FC23A1B89F4DF66EEDCA84EE5093EBDDD5C40213C256F1FBCC0F87B7A",
+      "reason": "One-off Tailor frontage/relocate QA screenshot capture script; install_tailor_shop.py kept as formal tool",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTailorShop/install_tailor_shop.py",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTailorShop/capture_tailor_relocate_qa.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/VillageTailorShop/capture_tailor_relocate_qa.py",
+      "bytes": 13104,
+      "sha256": "5A2F3F39B945A3C042505622D1B15E777014D0431A977A76C6E5722FEFBD5F25",
+      "reason": "One-off Tailor frontage/relocate QA screenshot capture script; install_tailor_shop.py kept as formal tool",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTailorShop/install_tailor_shop.py",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/author_cliff_exposure.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/author_cliff_exposure.cpython-311.pyc",
+      "bytes": 18465,
+      "sha256": "02DF3BB99989632F87EA7886BBEA488DA649BD194523192390C0C8B599F7D290",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/author_continuous_meadow.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/author_continuous_meadow.cpython-311.pyc",
+      "bytes": 11371,
+      "sha256": "E4E0851066996FAAC810DB81CC9A980D756581260CEBEEE77AD1FE15CBB9223E",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/author_forest_road_mix.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/author_forest_road_mix.cpython-311.pyc",
+      "bytes": 10172,
+      "sha256": "0F763EC6FA1513E121D343987285EA21EED69698F9ADF454302C5D9066A704E9",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/author_lumber_ops_r60.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/author_lumber_ops_r60.cpython-311.pyc",
+      "bytes": 92520,
+      "sha256": "F48969798E7BABA163C256563F285A40C97F7D4233439CCCE6187C58DCB97203",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/author_plains_r1.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/author_plains_r1.cpython-311.pyc",
+      "bytes": 68448,
+      "sha256": "BC58E0B426ACFC5A2CE08794EC34DD74DA0ECBF2527B413C11C9CF6E7BE09E3C",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/author_quarry_ops_r1.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/author_quarry_ops_r1.cpython-311.pyc",
+      "bytes": 65701,
+      "sha256": "313E5B2D792497CB1A3617D2C4075788E1E24EB635ECA3ACCF88D7E899E0F2ED",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/author_river_lake_r1.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/author_river_lake_r1.cpython-311.pyc",
+      "bytes": 45971,
+      "sha256": "D6ABE37B11BB07059ECE2D872F203762FD01D3C82F344B08E94F301A3DC8D11F",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/author_road_upgrade_r48.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/author_road_upgrade_r48.cpython-311.pyc",
+      "bytes": 38932,
+      "sha256": "E6E4EE25033A37E64823F66D6F3DDB29510CF9588A2E59DB41994BEF73F0817F",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/author_roadside_leaves.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/author_roadside_leaves.cpython-311.pyc",
+      "bytes": 9829,
+      "sha256": "D816F315A307D734A33FCB66005F472006CBE8C805EAAD72D6C541E6D18E1C44",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/author_trail_cover_level.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/author_trail_cover_level.cpython-311.pyc",
+      "bytes": 17310,
+      "sha256": "A53681620AE34435E776C32B512DE6087585F7E25435552852257D7991961C4E",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/author_trail_cover_materials.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/author_trail_cover_materials.cpython-311.pyc",
+      "bytes": 17214,
+      "sha256": "8947F94539B755B87C34EC1DC1FEE5ACED907422D03CF649518A2B4EA54FCDB7",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/build_lumber_wagon_r52.cpython-313.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/build_lumber_wagon_r52.cpython-313.pyc",
+      "bytes": 45710,
+      "sha256": "C0471E0EA3D510D7F15722FC853D791AC9DFE67DE6B120321F97676EBB3B0915",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/continuous_meadow.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/continuous_meadow.cpython-311.pyc",
+      "bytes": 15289,
+      "sha256": "996D216CD3491CD210125102924C3B67E2EDD773FF044975708D12655AE18995",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/generate_reference_hill.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/generate_reference_hill.cpython-311.pyc",
+      "bytes": 36848,
+      "sha256": "7646B228F4A5860449FD409FE6E304EF0776A02B210E5D79D2A0D8734F5C5870",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/generate_slope_grass.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/generate_slope_grass.cpython-311.pyc",
+      "bytes": 22855,
+      "sha256": "B0C5D4313F5BB2141A7298AE10AC9C020950D02B99691F894391860414E72F8A",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/generate_village_relief.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/generate_village_relief.cpython-311.pyc",
+      "bytes": 15311,
+      "sha256": "6D0BF406A3CC4D6BFEB4F7A6025F33AA8E01C64F5BA51D92D00987FADE9A80D0",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/import_plains_r1.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/import_plains_r1.cpython-311.pyc",
+      "bytes": 99825,
+      "sha256": "61F0EB747F336B7BB108BE7427E6EE170C0FA91F7336FDCAB71069FDBD81D851",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/import_river_bridge_r1.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/import_river_bridge_r1.cpython-311.pyc",
+      "bytes": 34090,
+      "sha256": "30B0A2DD804D287B76F394F6AD9DDADA143A6545AA93E00CA0D90E3D510A648D",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/import_river_lake_r1.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/import_river_lake_r1.cpython-311.pyc",
+      "bytes": 40051,
+      "sha256": "7884D8C35150413D0BAA7C436CF176495A12A8CF77D15BEC8A611C1B422E17D0",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/import_road_upgrade_r48.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/import_road_upgrade_r48.cpython-311.pyc",
+      "bytes": 35580,
+      "sha256": "7977D7CF0938994E87C5D6D8EC5BC1C1FCBD84C4E216E9DDA75EC84FE9889548",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/landscape_themes.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/landscape_themes.cpython-311.pyc",
+      "bytes": 13942,
+      "sha256": "86AB49FEBAF55473B18F525691053DCC85455256695CCBB90AD72FFD9AAAC9E7",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/optimize_hills_perf_r48b.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/optimize_hills_perf_r48b.cpython-311.pyc",
+      "bytes": 20091,
+      "sha256": "8BC613388886B3B0DCC62634D0F5CD33E018D6ED3DCC01634E515B2733230AC2",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/optimize_hills_perf_r52.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/optimize_hills_perf_r52.cpython-311.pyc",
+      "bytes": 46888,
+      "sha256": "390601F14E7BA1A7360A80500BA4BD70209AABBBAFD58F0C9F09A98610C63A1F",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/prepare_gate_road_surface.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/prepare_gate_road_surface.cpython-311.pyc",
+      "bytes": 11041,
+      "sha256": "C8974A36D581B358DF7915B850B524439F3B4690B8F87EEB961F2A8B0369D136",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/prepare_road_relief_r48.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/prepare_road_relief_r48.cpython-311.pyc",
+      "bytes": 37465,
+      "sha256": "688FE06FE4CC06E7B2B457887CE7DF4680C0309877C69CAD1DEC0FC4B60DBCE6",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/repair_all_workwear_clothing_20261206.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/repair_all_workwear_clothing_20261206.cpython-311.pyc",
+      "bytes": 37038,
+      "sha256": "0819BB06533FE4A09F094893ECD0F94CFA4865B982EBF4E26A365038D6277C4D",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/__pycache__/repair_lumber_workwear_r59.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/Tools/ForestVillage/__pycache__/repair_lumber_workwear_r59.cpython-311.pyc",
+      "bytes": 40376,
+      "sha256": "7637CF1DA81EDDDA81599078B8AE6340FDBA8FB1CDDF9CCBDDADB431587870B0",
+      "reason": "Transient Python bytecode cache generated during wagon Blender/Python tooling",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/__pycache__/verify_3wagon_sweep.cpython-311.pyc",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/__pycache__/verify_3wagon_sweep.cpython-311.pyc",
+      "bytes": 16053,
+      "sha256": "E9C955851E84E83FD97556FC00D10308FEF45E7573881DFC5097F75465E03B15",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/analyze_after_all.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/analyze_after_all.py",
+      "bytes": 6202,
+      "sha256": "8048623EE93AA92327E4F78DAE375BD7805C4E5973649E47ECD4F6B3B1BB3D30",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/analyze_after_gfx.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/analyze_after_gfx.py",
+      "bytes": 2824,
+      "sha256": "0CD95D3E3C5691D43C98B7042B1B0B44999CBF1DEB52FBC912DE11AABA782EA5",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/analyze_f6.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/analyze_f6.py",
+      "bytes": 4769,
+      "sha256": "DDBC0BDEFF2C9016152D2EC95F300F4CB08A1ED74FF13AF31B6A722AAFD1CC13",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/analyze_utrace.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/analyze_utrace.py",
+      "bytes": 2725,
+      "sha256": "F0B5939C6BE69FD6695FF02B83419757360CAE68624EFBD87DA75B468E6C7EF9",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/analyze_vram_and_timeline.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/analyze_vram_and_timeline.py",
+      "bytes": 3711,
+      "sha256": "1015C47FB34E7F8802C7272E7FFED2F470C70AB2E74DDA7F1305B9C2D9898B9A",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/analyze_workers_and_tavern.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/analyze_workers_and_tavern.py",
+      "bytes": 4333,
+      "sha256": "6400EBD22B8F57C4C3F1BF0AEF4277366EC9DB9737659CBA855504BD78872538",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/analyze_workers_and_timeline.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/analyze_workers_and_timeline.py",
+      "bytes": 2348,
+      "sha256": "EC2C0E8F0C864BEBD558898268D08EBB1B7BBA6764BACBB11EC3CFB51E9938EC",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/audit_outposts.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/audit_outposts.log",
+      "bytes": 348065,
+      "sha256": "30149C0800C2C42B391DCDA5B8689E9E530BD658E81462BB55C3C94493017CC9",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/audit_outposts_nanite.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/audit_outposts_nanite.py",
+      "bytes": 11651,
+      "sha256": "703A5E662E6A73ED6D650043D31D207DE6C30F0785EC59022989BCA58FC15BCE",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/audit_r5_assets.json",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/audit_r5_assets.json",
+      "bytes": 33575,
+      "sha256": "7BD8979840435B70325154EDA780399AC5464DD781C6577BBF5303FF49D41ACB",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/audit_r5_assets.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/audit_r5_assets.py",
+      "bytes": 7323,
+      "sha256": "25D9E8B04B420389FF7D2043AD6CF7098D4D44BAFDFB1223A8869FA71FF75AE8",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/audit_tavern_lods.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/audit_tavern_lods.py",
+      "bytes": 2258,
+      "sha256": "A17E90780D8E1A65ED0F8CEC8E4E657860905A152ACA3BFED913659B4BC1B115",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/audit_village_buildings_nanite.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/audit_village_buildings_nanite.py",
+      "bytes": 11501,
+      "sha256": "198CF2E1ECFA377F73594B7233589167D2AD306DAEDFD874AFF81671AF8FCE80",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/audit_village_nanite.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/audit_village_nanite.log",
+      "bytes": 353473,
+      "sha256": "B383498D1AC319C894FA7350F23FD908FACE901AB1C741D950C142DDE3A4378F",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/calc_wagon_schedules.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/calc_wagon_schedules.py",
+      "bytes": 2830,
+      "sha256": "1C06A511F69AFE76C1090334B4DC77653A87F459C2DDBD8E884F12BBBFB85852",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/check_after_paralleldraw.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/check_after_paralleldraw.py",
+      "bytes": 2146,
+      "sha256": "1048177536B86F14335779CF834064BFFB4312CEE60E8CA007B84B4BE3C58A7C",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/check_arch_non_nanite.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/check_arch_non_nanite.py",
+      "bytes": 821,
+      "sha256": "67BADCE5631CAE437DB07F68E56804CB52FE4FFCB429804DC9B46F71F34F3075",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/check_basepass_detail.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/check_basepass_detail.py",
+      "bytes": 557,
+      "sha256": "B2F485BEDF8804716BA6E5AB1BF7DAC127C2E11BD1B0FFB5C0572384E105079B",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/check_cvars_and_vram.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/check_cvars_and_vram.py",
+      "bytes": 2199,
+      "sha256": "1027143B6DCB93FA2977341B66B4B4CF163B89CD2916204CFD9AC8CF79B8F67C",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/check_env_and_meshes.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/check_env_and_meshes.py",
+      "bytes": 2207,
+      "sha256": "298F9E52FD7AFE09C0C14D45215C768E0EF8A29792A70EB7D414CF29404A11D4",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/check_lights_and_workbenches.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/check_lights_and_workbenches.py",
+      "bytes": 1095,
+      "sha256": "AAF5B62DE0DAD3793D0A453BF9BA169BD1FF5735406B0A681E83282180DB5D69",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/check_owners_and_displayed.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/check_owners_and_displayed.py",
+      "bytes": 1130,
+      "sha256": "4DB4A6FF4DB31E9152C2AC2B71206407965B764F89B883DC022D7D5BD9B3D8FD",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/check_sky_overlap.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/check_sky_overlap.py",
+      "bytes": 1051,
+      "sha256": "D8D0C7D271E67BDD6A9EE9D53F2FD3C255E6948BDE239176F336926B806626D1",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/check_tavern_non_nanite.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/check_tavern_non_nanite.py",
+      "bytes": 843,
+      "sha256": "10CC0E72E210257946BA43339178B8076A798A60BC85470DF95C8056599FB526",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/check_top_res_and_meshes.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/check_top_res_and_meshes.py",
+      "bytes": 1357,
+      "sha256": "00EB9277AA4EE4A4440543E2D54672882F349A0EC9B260C34756E0F10454DDF1",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/check_v2_v3_nanite.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/check_v2_v3_nanite.py",
+      "bytes": 724,
+      "sha256": "65446DD365453432F9344561D9A23D3CE9154E66539B249F935063029C920793",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/compare_f6_before_after.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/compare_f6_before_after.py",
+      "bytes": 4740,
+      "sha256": "C994C6E87815C6E0A119EBF7EA2F5F05C7EBCC53493E5A875448F7D088BA407B",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/compare_gpu_windows.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/compare_gpu_windows.py",
+      "bytes": 2989,
+      "sha256": "D5EF40B1DAE396845D1B26AC2BC4B7CDD1A59695738129F076BE5A4F1E84D591",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/compare_utrace_gfx.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/compare_utrace_gfx.py",
+      "bytes": 3105,
+      "sha256": "BE7EB1CB6969B3B8E5FF67B532290C7940BC7D8A91A5BF613A5383731E3F5BFF",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/drill_after_hotspots.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/drill_after_hotspots.py",
+      "bytes": 3746,
+      "sha256": "0DB53ABC04BBD5F0055E511507C245AA22403EB488D557540E09D24FC02715D5",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/drill_deep.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/drill_deep.py",
+      "bytes": 3973,
+      "sha256": "9E72FCB73F544AE5C6C7F758B5EF3507196E0D792DC497717CC1B0D59B2E5F99",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/drill_gpu.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/drill_gpu.py",
+      "bytes": 3659,
+      "sha256": "D9173BB01E69123623DE551DDA3C5BBCBA9FF0B7516D0B278BA0CC298589AF1C",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/drill_rt_and_nonhair.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/drill_rt_and_nonhair.py",
+      "bytes": 4083,
+      "sha256": "16F206190015E92C43E856C4A5E28FD72285920C1010EE0D9EBCFAA922C12C8C",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/dump_hair_cvars.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/dump_hair_cvars.py",
+      "bytes": 1246,
+      "sha256": "312D4DE740ADDAB4650D9F13E19BFC1252E4FAE58844D53433F723031C0DAE18",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/find_readme_rows.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/find_readme_rows.py",
+      "bytes": 442,
+      "sha256": "5099E7507F3FCCCB26588B2529975B65FFCBB49AD36F6E3D6BCD5DC792234F0B",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/frontage_probe.json",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/frontage_probe.json",
+      "bytes": 27681,
+      "sha256": "85E410D1DDB1436898D9079CE00DF2F0A08D248DE313EE851BACF30DF117C7D3",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/frontage_probe2.json",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/frontage_probe2.json",
+      "bytes": 6028,
+      "sha256": "D5A0B81332DD6A4023599B70FBE606577353F1F6DFF255F302C8EAC349B5E45E",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/group_village_buildings.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/group_village_buildings.py",
+      "bytes": 4577,
+      "sha256": "114053CC9491617C122D2A425D7DDE487B0B8671C2EBF93788B83C2DD01B4D42",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/inspect_buffers_and_tavern_casters.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/inspect_buffers_and_tavern_casters.py",
+      "bytes": 1968,
+      "sha256": "ECE102BBF2F318376DAD6570A144EB3474B51EE32F9782E5AF20561FED7EBB6F",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/inspect_f6_tavern_detail.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/inspect_f6_tavern_detail.py",
+      "bytes": 2352,
+      "sha256": "32A615CDE51F67A0EA904D779E634C0477E4C7AB505FF6890754D80A8E39130D",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/inspect_f6_tavern_detail2.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/inspect_f6_tavern_detail2.py",
+      "bytes": 1947,
+      "sha256": "578F7D5A859AD3B86C4D4495C7C7B79A5F0E8358BEBFEB631B9765767C94C5BE",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/inspect_gpu_frames.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/inspect_gpu_frames.py",
+      "bytes": 1025,
+      "sha256": "5810AEEFE05EA0ED377C9DB063A65FE88C052593E25C0FD8C4E501B3F4D8AC7B",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/inspect_nanite_and_actor93.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/inspect_nanite_and_actor93.py",
+      "bytes": 2322,
+      "sha256": "C6ABEA497E85872A1F7B263A2FE4FEB570955307ABD330000CE6161541E97CE5",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/inspect_non_tailor_targets.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/inspect_non_tailor_targets.py",
+      "bytes": 1582,
+      "sha256": "0F59AB565304303EB7018862DA52C5F4F791E78F154D7DEAF442A1D58E00FB12",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/inspect_tex_and_timers.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/inspect_tex_and_timers.py",
+      "bytes": 1710,
+      "sha256": "44DA58B51694E60CF0A0EFC0CEB2D7F590855D3D3021E6F6978114FB0F56BC67",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/inspect_ue58_dll_cvars.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/inspect_ue58_dll_cvars.py",
+      "bytes": 1278,
+      "sha256": "2892500690C9F2D5E3759A230D0C2BD68127D90AA606EA4A2D3C349B4D120743",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/inspect_ue58_hair_cvars.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/inspect_ue58_hair_cvars.py",
+      "bytes": 2216,
+      "sha256": "45377C6B1C21728B9304996067DCC6BC40AA416B9E56DCF20B654883E21C1710",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/inspect_ue58_hair_cvars2.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/inspect_ue58_hair_cvars2.py",
+      "bytes": 1520,
+      "sha256": "294547CC5348144921DE7FEED9B033DAE587565E29327E051EE63D4123097146",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/inspect_village_layout.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/inspect_village_layout.py",
+      "bytes": 1367,
+      "sha256": "EFF50940CB700064A807243273A95B2E8E0BDA56D6348FA7B262BFB2DCAE0E2E",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/inspect_vram_and_vsm.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/inspect_vram_and_vsm.py",
+      "bytes": 3043,
+      "sha256": "AA47018EA65F085DD209555E7C6D9C9B9667B42DA557432A9B3B95C7A67DBA94",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/inspect_vram_grooms.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/inspect_vram_grooms.py",
+      "bytes": 1812,
+      "sha256": "DAC1D97441B48A96E9462C1A735263E679E27DD38FD135AF6F65DC81D74D6188",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/inspect_vram_r5.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/inspect_vram_r5.py",
+      "bytes": 1045,
+      "sha256": "527F812826C81822F75C9527B66C1F61BE70F87D9AFD9C49B53B1BE76E72975F",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/list_all_village_buildings.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/list_all_village_buildings.py",
+      "bytes": 1163,
+      "sha256": "6951BECAB6A5506E2BE7079EAD3A7288189F1800713188E251E4A4D436486E77",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/list_tavern_meshes.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/list_tavern_meshes.py",
+      "bytes": 1175,
+      "sha256": "0B944413C0D0057E3159780B453E1EED708F3DAF71D4F4E769A41A8D7D4AFFA9",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/outposts_nanite_audit.json",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/outposts_nanite_audit.json",
+      "bytes": 131283,
+      "sha256": "E11864E1D3890F0ACEFAE0A8A1F8037CEEAB9B349BDE9D2A24CDF9AC4C8ED82F",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/parse_f6_buffers.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/parse_f6_buffers.py",
+      "bytes": 2717,
+      "sha256": "8FF72BAF28F4086835FE94B2152C8EB8CE9ED7C67509041AFC57FCA9BD29031B",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/parse_f6_detail.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/parse_f6_detail.py",
+      "bytes": 3130,
+      "sha256": "9F69F013C5266F36C11DA0ABAD45B6C1EA6A4AF35AC87BFF75ABAE53A19D70C3",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/parse_f6_tavern.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/parse_f6_tavern.py",
+      "bytes": 5761,
+      "sha256": "38F83D525197DCC607379B28C083E773AAE8B5565863B042C91B9C7F5687AFE6",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/parse_utrace_stats.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/parse_utrace_stats.py",
+      "bytes": 2721,
+      "sha256": "63326FF8F1C9B3F7221DAB2C5B64C41D8FC8C0273981C14EC8B94DC974A82EC3",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/peek_23d0.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/peek_23d0.py",
+      "bytes": 521,
+      "sha256": "BF3548BB42FEA2822C984440666C0662F41D93F5E6387C91ADC0B1F9AD9767F3",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/probe_frontage.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/probe_frontage.py",
+      "bytes": 4080,
+      "sha256": "F91C22ADAEA26497866627013B07DBFF479C0017340BB21DFF8B21B67C66EB1D",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/probe_frontage2.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/probe_frontage2.py",
+      "bytes": 2033,
+      "sha256": "F5253645248D859D927D7E731AF4B83CC15664E7D50920C016CE86BEE0FC8EFD",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/probe_tavern_ue.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/probe_tavern_ue.log",
+      "bytes": 92074,
+      "sha256": "EFA0D61343D7D288FF43ED66D8107D9A61C5089BB6ECE20A0436456B7E644807",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/probe_tavern_ue.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/probe_tavern_ue.py",
+      "bytes": 5069,
+      "sha256": "B6EE709AD8C130C5B198A2FD8EC8B11C1AED4EC0C008BC47EAE52DBA30B1E498",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/read_23d0_lod.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/read_23d0_lod.py",
+      "bytes": 794,
+      "sha256": "BFC00E4B072B0F4B4EAE1526279AFA3F62EDB8659F1051DB0BC0478AC30E7438",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/read_r2_receipt.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/read_r2_receipt.py",
+      "bytes": 976,
+      "sha256": "E946A154E37C098F5CE2B88CBDF50EE29CF850DFE5410AF6C6AFAE76968B5E01",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/render_wagon_qa.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/render_wagon_qa.py",
+      "bytes": 8027,
+      "sha256": "A112100C306959423C3B8DB7DEEEB046882136CE7AAE2F39F3BBC487FD5B7102",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/scan_remaining_opportunities.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/scan_remaining_opportunities.py",
+      "bytes": 1670,
+      "sha256": "72CB7F6958E7212CAE19C5ACE834D08E78DCDB12EEB451C96622062FB20BC18B",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/show_compute.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/show_compute.py",
+      "bytes": 556,
+      "sha256": "0FDEA8CFFD2419DA098ECD1C0AB9C442B97D0C3DB92E3890E53A0CB3C6498CF9",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/show_per_thread_stats.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/show_per_thread_stats.py",
+      "bytes": 1801,
+      "sha256": "8360424436E7AC217A90241EFCAD196514287F5F59DCC6CB6136A3599E86713C",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/stitch_frontage_qa.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/stitch_frontage_qa.py",
+      "bytes": 1375,
+      "sha256": "C8413DA48569873F318A3B7934BF8CD1FB6371214AF668EF172248B2FA54CD03",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/stitch_relocate_qa.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/stitch_relocate_qa.py",
+      "bytes": 1364,
+      "sha256": "9C67FF21462EC1AB176B1CA33996FA975253DB19FA31F7D10DC5B61557900B12",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/summarize_north_survey.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/summarize_north_survey.py",
+      "bytes": 880,
+      "sha256": "4808D1EA61F8FBD14CB483D34EBD29A0DD5CFC83D45F4B17D91EC112FAA28DF3",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/summarize_outposts_nanite.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/summarize_outposts_nanite.py",
+      "bytes": 2691,
+      "sha256": "65CD0F11B624E44B3610167E7DB8EACCB3B7C6032A755EBB26098A12EC8577E7",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/summarize_village_nanite.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/summarize_village_nanite.py",
+      "bytes": 1907,
+      "sha256": "826097103FEC390605901AF893DF4EDD5493F1037659D70827DABEF9D0DE29BB",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/survey_north_village.json",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/survey_north_village.json",
+      "bytes": 102266,
+      "sha256": "856CA7838155D494A8670F6A531E8AAB54B40D2C12ADB3C34A75F9FD9F34B82F",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/survey_north_village.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/survey_north_village.py",
+      "bytes": 5574,
+      "sha256": "E4DB0751AF2CCB5364E2C3A58CA0662E111B73B6D3729C084F636A013FA86EEF",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/test_wagon_ik_reach.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/test_wagon_ik_reach.py",
+      "bytes": 6335,
+      "sha256": "6EDCFCDA7DC8033B7B966928D33A6ED3A316EAB556BC32F1F4EC739097D46073",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/update_layout_tailor.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/update_layout_tailor.py",
+      "bytes": 1554,
+      "sha256": "FB01101A2DA24B6D4BD799BAB44B45EACDF2094B63535D6EF82FF360A82CAEF6",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/bw0.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/bw0.csv",
+      "bytes": 721814,
+      "sha256": "5EBE63FA2067C4F67E4589881E6194AB8DA7FC70C355E2873937AF84570EF112",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/bw1.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/bw1.csv",
+      "bytes": 726338,
+      "sha256": "22C03651D55CF724E052EA920DCBFA14E7E118CE0B6D460425080C06009B6FC6",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/bw2.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/bw2.csv",
+      "bytes": 735963,
+      "sha256": "6BE6C76834005E59251035F82F7CA90CDE583A050EF08D82024A9B77F410BDF8",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/bw3.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/bw3.csv",
+      "bytes": 655074,
+      "sha256": "69A0FB61D6EB405C882FDA3B866170F74B6126EDB159E26A92DAD00B889778A0",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/export.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/export.log",
+      "bytes": 35084,
+      "sha256": "AA96B6E1F85373876603B294A6EBE9AB5DEB1B8298376ADE5DDBE0B46AD136EA",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/export.rsp",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/export.rsp",
+      "bytes": 1226,
+      "sha256": "4A23387AC94FBC7F0DBC1641195293E8EC8D582F7E11BE81523370BEE82D24D0",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/export2.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/export2.log",
+      "bytes": 34736,
+      "sha256": "2E7B2769C7A1D5DE34BB61CC327ECB0A8736362A18519E2FC1BE80E51B5FA639",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/export2.rsp",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/export2.rsp",
+      "bytes": 1196,
+      "sha256": "276FB43EF1ED97C9AE2082649446709E14F90E81ABE616051175AD0BFD8584D1",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/export_workers.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/export_workers.log",
+      "bytes": 37570,
+      "sha256": "6DF5967126E98040C66B73C17E88942AA6D9DDE4066157E3CD559CC5626D930C",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/export_workers.rsp",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/export_workers.rsp",
+      "bytes": 1945,
+      "sha256": "D4F3FCF93FF551EE6AFD3902D26EE4B6AA5F1A948F3B707237952AF1002DDE1D",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/fw0.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/fw0.csv",
+      "bytes": 2285328,
+      "sha256": "1272EB4D82627D538D8CA2993ACA9061952E6BA8AA9F059C84C8D307EB34128C",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/fw1.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/fw1.csv",
+      "bytes": 2460476,
+      "sha256": "FD31933926E066D39334E73EBD5D6C9CD4EC30408B8FB3B80395231565A41254",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/gpu0_cmp.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/gpu0_cmp.csv",
+      "bytes": 834527,
+      "sha256": "0A733028589558E36759BF15B2B7759B3671D3D1A4C05A5B38B65941F8604CA9",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/gpu0_copy.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/gpu0_copy.csv",
+      "bytes": 60,
+      "sha256": "830080E1CF6822D0EB347401FD66654E58093D94843E996CF43B63BAA1587A6E",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/gpu0_events.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/gpu0_events.csv",
+      "bytes": 60,
+      "sha256": "830080E1CF6822D0EB347401FD66654E58093D94843E996CF43B63BAA1587A6E",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/gpu0_gfx.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/gpu0_gfx.csv",
+      "bytes": 10077219,
+      "sha256": "11DCD521CF256FF17DD4FB00C921664B766EA3F9475FAF33569386E047C28D50",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/gpu_events.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/gpu_events.csv",
+      "bytes": 60,
+      "sha256": "830080E1CF6822D0EB347401FD66654E58093D94843E996CF43B63BAA1587A6E",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/gt.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/gt.csv",
+      "bytes": 71673033,
+      "sha256": "EBCB7FE36E91E9095D03D44A34305BDFA59360B3E1CD9DB022402B6EF1202FBC",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/rhi_events.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/rhi_events.csv",
+      "bytes": 29383039,
+      "sha256": "2B5CA67F22DC61AE483C5629EC14315177D5C49C07C20E80493D3C2EE6BEBFCE",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/rt0.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/rt0.csv",
+      "bytes": 26102740,
+      "sha256": "8E1D249266EBBB626B4D3829BA0D713516F43B3BC79B9A147354EEAB9CAA5B77",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/rt_events.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/rt_events.csv",
+      "bytes": 60,
+      "sha256": "830080E1CF6822D0EB347401FD66654E58093D94843E996CF43B63BAA1587A6E",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/sub.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/sub.csv",
+      "bytes": 982252,
+      "sha256": "62571496E03A3EF3A383D881621A948AC4B17F8E98694F6081E09903CF4E1867",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/threads.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/threads.csv",
+      "bytes": 3740,
+      "sha256": "E3BC6C55891B44C644998F54E2CC031E9778675DD96FE1FD02EC157AEA8712C6",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export/timers.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export/timers.csv",
+      "bytes": 1774841,
+      "sha256": "041E5FB6F13731CE413B1A9A8E0CB0C2001FDD1D1BE27F8EF3FE3627BCCD3032",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export_after/gpu0_cmp.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export_after/gpu0_cmp.csv",
+      "bytes": 1897480,
+      "sha256": "B39149E6D81EC6BC7BCD507D993715455BA510C1889FA6763DF75B3C220B94EC",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export_after/gpu0_gfx.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export_after/gpu0_gfx.csv",
+      "bytes": 26002161,
+      "sha256": "D00DD01DE44FD84A75F7BDD899D66DA38344419952BEA006277DACE10A90DBE6",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_export_after/gt.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_export_after/gt.csv",
+      "bytes": 142037391,
+      "sha256": "33301BB6BFF00299DD1200AA71B6B6D36DD1B67E211CA1DE03EEF1B75D5EFA74",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/export.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/export.log",
+      "bytes": 41293,
+      "sha256": "C1040EEEFFEAB747693336D5544E3573724F222E4919F16677D951D993019A5C",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/export.rsp",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/export.rsp",
+      "bytes": 425,
+      "sha256": "2A1954AB0AD23501FC0BB8A5BFA048D217E0C7E4CCC4CB4465ED0938E7AEF7FB",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/export2.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/export2.log",
+      "bytes": 42138,
+      "sha256": "D1E5AC49133F315F32738CC59D5FFAF857EFE0F4B1EB646CAB88B3FFC80E7D49",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/export3.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/export3.log",
+      "bytes": 42574,
+      "sha256": "0825819FCB974B3CD7BF40B6F3C2BBD6637D22E9EABBD9C88B6359774AB1A57F",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/export4.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/export4.log",
+      "bytes": 42296,
+      "sha256": "B582A9AC881608D745BC1217B5890418897F0EBA479843103EEC28503F77A3DA",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/export5.log",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/export5.log",
+      "bytes": 41570,
+      "sha256": "F38636F655C63FE9D68FA2B6984588F1E37B68F3D315DC2FD2EF7C43CA0784CD",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/export_compute.rsp",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/export_compute.rsp",
+      "bytes": 499,
+      "sha256": "E7A5E1C7C91A6B654AF05C4863FF5A8ABD3802AD7C324EDBD4259CACC25DD2BA",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/export_frames_workers.rsp",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/export_frames_workers.rsp",
+      "bytes": 808,
+      "sha256": "46EA8430077142696076FB2F8EA943CA29AD81DAFCA250DB664303F95B6D2C13",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/export_gpu_compare.rsp",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/export_gpu_compare.rsp",
+      "bytes": 697,
+      "sha256": "6E91DCE87ACBCEDD774F1213BBDA4EF59E565465D54787610135177C2E1F056F",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/export_threads.rsp",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/export_threads.rsp",
+      "bytes": 690,
+      "sha256": "E981E4AA6134FF13E45BB1E0D6A177DE21AC81600A8DD5D97BEF70C0ACE8FED3",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/gpu_compute_frame.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/gpu_compute_frame.csv",
+      "bytes": 24791,
+      "sha256": "E50C1C2A0EFC3667E3EEBC66DC0B2B1C0B6C38CCAEA85C00A79348CC53C57236",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/gpu_compute_late.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/gpu_compute_late.csv",
+      "bytes": 30984,
+      "sha256": "63E600B5887C23ADEB60875C36C92E23B0E5C78BEE5DE118E60AAEC1C760DC0A",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/gpu_early.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/gpu_early.csv",
+      "bytes": 30575,
+      "sha256": "11A2BEA7EE0EB0CE03FFF248ABFE65AD06367900DD8E2D3699BAF9DD6F1830B8",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/gpu_late.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/gpu_late.csv",
+      "bytes": 30984,
+      "sha256": "63E600B5887C23ADEB60875C36C92E23B0E5C78BEE5DE118E60AAEC1C760DC0A",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/gpu_one_frame.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/gpu_one_frame.csv",
+      "bytes": 477730,
+      "sha256": "36B07BA829B720D88C522311752DB1C6060999BFB87FD1800511BDCD1DC4230C",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/gt_frames.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/gt_frames.csv",
+      "bytes": 50693,
+      "sha256": "67FE073F99E1388AFF6F1F1E355F7D2085E696AA04E531682DE733D8905903BD",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/stats_all.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/stats_all.csv",
+      "bytes": 391706,
+      "sha256": "FACD7C4E316C18837CAFD0F8373D9ED4729E03FC64426E83BCAAC39D4839A5C3",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/stats_bg0.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/stats_bg0.csv",
+      "bytes": 117038,
+      "sha256": "5875C17FFE6B8B3E182E9F20C386D7A86144AACD2547FDDFA5E0A65A450206CC",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/stats_bg1.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/stats_bg1.csv",
+      "bytes": 114546,
+      "sha256": "9AAE0D1007889BA5B62EB7F68D8ED05A134122072728A3BF2F306F4AB6C6F1E2",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/stats_fg0.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/stats_fg0.csv",
+      "bytes": 118652,
+      "sha256": "55D0A5E5BC961103C56913EAD3AB2061CA9169F910D9124AEA4BBBA26009324C",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/stats_gpu0.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/stats_gpu0.csv",
+      "bytes": 32153,
+      "sha256": "02871C7E392D630EBED6B78C4E0C8FC99D6D74CFCAB7DA7F34324984051BD7B7",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/stats_gt.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/stats_gt.csv",
+      "bytes": 273778,
+      "sha256": "100104AC372F96A0A840F1D29F365954332A909FE92FBDE9656EAAB166C47478",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/stats_rhi.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/stats_rhi.csv",
+      "bytes": 49439,
+      "sha256": "2BA1BA9669079A08CE0E2D8C60119929FD047493423987252E42CD8C0948BF6E",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/stats_rt.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/stats_rt.csv",
+      "bytes": 102141,
+      "sha256": "16CA8C6C86FE08F3C286262B752D0326A8CA105EA480D68C4004C85C12A51CEC",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/threads.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/threads.csv",
+      "bytes": 3182,
+      "sha256": "E486DF15086FB72EF899D3ACCE5F0225DDE8B6E7E185B15EB2B0A4F481F13615",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/utrace_out/timers.csv",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/utrace_out/timers.csv",
+      "bytes": 1727193,
+      "sha256": "B1E88101990E6478465973DF0CFB4B4B20BD8D7C26904BBD040C663977939102",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/verify_3wagon_parking.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/verify_3wagon_parking.py",
+      "bytes": 7239,
+      "sha256": "9B921D92FE0C562C2EA7AA83B732C1A7F989801D266CA8EAE59BF56E8B5756F1",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/verify_3wagon_sweep.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/verify_3wagon_sweep.py",
+      "bytes": 9211,
+      "sha256": "41736DA259048119E95A4E252E7F6732EA9ADE7C6FB3D2CC20CEFE8B122DC327",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/verify_msvc_zs.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/verify_msvc_zs.py",
+      "bytes": 5806,
+      "sha256": "18A81A8C185BFE2C3150CEC92E9B48E5BFE825C478FB25FAE28FE56B07406F11",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/verify_outposts_nanite.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/verify_outposts_nanite.py",
+      "bytes": 1446,
+      "sha256": "3F0D5F7A83656174637AB01FD845EF071C48F77D95BC71AF06782F7AA846EBF7",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/verify_village_nanite_r3.py",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/verify_village_nanite_r3.py",
+      "bytes": 1554,
+      "sha256": "209DC10F53670D5EE1933797944FC14DB10C3BF303AD2B5F2F8D5D98A802471A",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/village_buildings_nanite_audit.json",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/village_buildings_nanite_audit.json",
+      "bytes": 483819,
+      "sha256": "1A5BAEF892637BFC5099A1D1C839610F848379C4A67299041B39C85AA440C017",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    },
+    {
+      "drive": "D",
+      "source": "C:/Users/allan/.gemini/antigravity/brain/66ccda89-2553-492c-bc10-018ee601036e/scratch/zs_shared.rsp",
+      "target": "D:/FPS3D/FPSGAME/trash/HillsStreamingTavernWagonsCloseout20261206/scratch/zs_shared.rsp",
+      "bytes": 23815,
+      "sha256": "6CDC9A1F759E82B1078527CE6B303E0C4CF7AAD41BAC08C423091E63F02C300C",
+      "reason": "One-off session diagnostic scripts, F6 utrace CSV exports, and temporary JSON/log probes",
+      "kept_replacement": "D:/FPS3D/FPSGAME/Docs/Publication/HillsStreamingTavernWagonsCloseout20261206/README.md",
+      "verified": true
+    }
+  ]
+}

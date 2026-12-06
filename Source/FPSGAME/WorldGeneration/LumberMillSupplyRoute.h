@@ -85,9 +85,10 @@ namespace LumberMillSupplyRoute
         {8900.0, 32700.0},
     };
 
-    // Village-local street knots (cm) from East Gate along main street, turning north along the 5.6 m Tavern road
-    // and pulling smoothly into the flat EAST (+X) forecourt bay (Tavern local (+470, -825), opposite the West Hitching Rail
-    // / 三马位 X=[-675..-10], leaving the entire 2.5+ m Tavern front doorway corridor 100% clear!).
+    // Village-local street knots (cm) from East Gate along main street, turning north along the Tavern road
+    // and pulling smoothly into Dedicated 3-Wagon Forecourt Bay 1 (West Bay, WagonRoot=(-920, 1672),
+    // HorseEnd=(-882.4, 2030), Yaw=84 deg parallel to Tavern front normal). Leaves +27.6cm clear east of
+    // hall_road, +106.5cm chassis walkway (+88.1cm hub-to-hub) to Quarry Bay 2, and +61.8cm dynamic sweep margin.
     inline const FVector2D VillageStreetLocalCm[] = {
         {5550.0, 500.0},
         {4600.0, 500.0},
@@ -100,14 +101,13 @@ namespace LumberMillSupplyRoute
         {-300.0, 550.0},
         {-1075.0, 200.0},
         {-1205.0, 615.0},
-        {-1335.0, 1165.0},
-        {-1317.5, 1347.0},
-        {-1204.5, 1656.9},
-        {-1065.8, 1923.9},
-        {-931.3, 2055.5},
-        {-796.8, 2091.7},
-        {-617.3, 2077.8},
-        {-438.3, 2059.0},
+        {-1245.0, 940.0},
+        {-1130.0, 1095.0},
+        {-1020.0, 1245.0},
+        {-965.0, 1360.0},
+        {-943.0, 1453.2},
+        {-920.0, 1672.0},
+        {-882.4, 2030.0},
     };
 
     inline void BuildWorldPolyline(const FTemperateVillageSite& Village, TArray<FVector2D>& OutPoints,

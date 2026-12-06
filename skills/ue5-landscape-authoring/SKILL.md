@@ -27,3 +27,5 @@ description: FPSGAME 户外地编构建入口，用于丘陵景观、道路景�
 丘陵/村庄预设质量 CVar 分级、VSM 阴影/灯具滞回预算、远景夜灯接地剪影及林带 ISM/骨骼性能优化规范，跨参[温带丘陵与村庄性能优化规范](../ue5-performance-packaging/references/hills-village-gpu-hud-perf.md)。
 
 外围据点洞口封堵纯黑凹凸零反光岩壁（`Specular=0` + BC5 `UnpackNormalMap` UDN 三向法线）、M 键大地图 `MapRoadPaint` 黄色道路重烘、据点 Nanite 准入及 UE 5.8 无头命令小工具陷阱，读[外围矿洞纯黑岩壁、Nanite 与大地图道路重烘规范](references/outpost-adit-rock-nanite-and-worldmap-bake.md)。
+
+外围据点三驾货运马车 ~18:00 错峰时刻校准、酒馆三车位停靠净空、60 fps 上下车动作、车尾双人搭乘座舱尺寸及刚性马车全量 Nanite 准入规范，读[外围据点货运马车错峰时刻表、酒馆三车位停靠与 Nanite 规范](references/outpost-wagon-schedule-bay-and-nanite-standard.md)。

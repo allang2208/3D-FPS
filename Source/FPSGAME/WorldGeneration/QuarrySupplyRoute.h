@@ -8,8 +8,8 @@
  * Canonical road centerline connecting the restored White Cliffs Quarry Camp wagon bay
  * (local (140, -1960) -> world (-46440, 29140)) through the quarry camp gate (-45820, 29000),
  * along quarry-road.csv -> gate-road.csv -> Village East Gate (8900, 32700), and down the main
- * village street to the dedicated second Tavern forecourt bay (-1335, 1165) — 5.05 m south of
- * the Lumber Mill Timber Wagon bay (-1248, 2240) so both wagons park simultaneously with zero overlap.
+ * village street to Dedicated Camp Wagon Bay 2 (-445, 1622) — parked parallel 3.60 m east of
+ * the Lumber Mill Timber Wagon Bay 1 (-805, 1660) with a 1.94 m center walkway.
  *
  * Single source of truth shared by:
  *  - M-key world map Quarry golden/blocked-red supply route & flowing light VFX
@@ -117,8 +117,10 @@ namespace QuarrySupplyRoute
         {8900.0, 32700.0},
     };
 
-    // Village-local street knots (cm) from East Gate to the dedicated Quarry Stone Wagon forecourt bay (-1335, 1165).
-    // Stops 10.75 m south of Lumber Mill Timber Wagon bay (-1248, 2240), leaving ~5.05 m clear between horse nose & lumber tailboard!
+    // Village-local street knots (cm) from East Gate into Dedicated 3-Wagon Forecourt Bay 2 (Center Bay,
+    // WagonRoot=(-650, 1642), HorseEnd=(-612.4, 2000), Yaw=84 deg). Centered cleanly between LumberMill Bay 1
+    // (+106.5cm chassis / +88.1cm hub walkway) and IronMine Bay 3 (+102.2cm chassis / +83.8cm hub walkway),
+    // with +101.5cm static clearance from FeedCrib_W and +53.3cm articulated sweep clearance vs Bay 3.
     inline const FVector2D VillageStreetLocalCm[] = {
         {5550.0, 500.0},
         {4600.0, 500.0},
@@ -131,7 +133,14 @@ namespace QuarrySupplyRoute
         {-300.0, 550.0},
         {-1075.0, 200.0},
         {-1205.0, 615.0},
-        {-1335.0, 1165.0},
+        {-1245.0, 940.0},
+        {-1045.0, 1055.0},
+        {-865.0, 1140.0},
+        {-745.0, 1235.0},
+        {-692.0, 1335.0},
+        {-673.0, 1423.2},
+        {-650.0, 1642.0},
+        {-612.4, 2000.0},
     };
 
     inline void BuildWorldPolyline(const FTemperateVillageSite& Village, TArray<FVector2D>& OutPoints,

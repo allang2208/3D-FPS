@@ -1,10 +1,12 @@
 #include "IronMineOreWagon.h"
+#include "../Movement/FPSFurnitureRestComponent.h"
 #include "FPSWorkerHeadAppearance.h"
 #include "IronMineSupplyRoute.h"
 #include "TemperateHillsWorld.h"
 #include "VillagePresentationView.h"
 #include "HAL/IConsoleManager.h"
 #include "Animation/AnimSequence.h"
+#include "Components/BoxComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -42,12 +44,12 @@ namespace IronMineWagonGeom
 AIronMineOreWagon::AIronMineOreWagon()
 {
     PrimaryActorTick.bCanEverTick = true;
+    PrimaryActorTick.TickGroup = TG_PrePhysics;
     bReplicates = true;
-    bAlwaysRelevant = false;
-    SetNetCullDistanceSquared(FMath::Square(18000.f)); // 180 m net cull (> 155 m visual residency release)
+    bAlwaysRelevant = true; // Matches LumberMill & Quarry wagons so remote clients track live M-key map & teammate riding across the whole map (parked drops to 0.5 Hz, visuals release >155 m!)
     SetReplicateMovement(false);
     SetCanBeDamaged(false);
-    SetNetUpdateFrequency(4.f);
+    SetNetUpdateFrequency(12.f);
 
     WagonRoot = CreateDefaultSubobject<USceneComponent>(TEXT("WagonRoot"));
     SetRootComponent(WagonRoot);
@@ -83,6 +85,41 @@ AIronMineOreWagon::AIronMineOreWagon()
     OreLoadMesh->SetupAttachment(WagonRoot);
     SetupMesh(OreLoadMesh, false);
     OreLoadMesh->SetVisibility(false);
+
+    // Extended rear passenger tailboard footrest, bench walk deck & [E] interactive seating anchor (matching LumberMill & Quarry).
+    auto MakeRearWalkBox = [&](const TCHAR* Name, const FVector& LocalPos, const FVector& HalfExtent) -> UBoxComponent*
+    {
+        UBoxComponent* Box = CreateDefaultSubobject<UBoxComponent>(Name);
+        Box->SetupAttachment(WagonRoot);
+        Box->InitBoxExtent(HalfExtent);
+        Box->SetRelativeLocation(LocalPos);
+        Box->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+        Box->SetCollisionObjectType(ECC_WorldDynamic);
+        Box->SetCollisionResponseToAllChannels(ECR_Ignore);
+        Box->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+        Box->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+        Box->CanCharacterStepUpOn = ECB_Yes;
+        Box->SetCanEverAffectNavigation(false);
+        Box->SetGenerateOverlapEvents(false);
+        Box->SetHiddenInGame(true);
+        return Box;
+    };
+    RearFootrestStep = MakeRearWalkBox(TEXT("RearFootrestStep"), FVector(-203.f, 0.f, 46.75f), FVector(12.f, 58.f, 1.75f));
+    RearBenchDeck = MakeRearWalkBox(TEXT("RearBenchDeck"), FVector(-167.f, 0.f, 91.f), FVector(20.5f, 61.f, 6.f));
+
+    RearPassengerSeatBox = CreateDefaultSubobject<UBoxComponent>(TEXT("RearPassengerSeatBox"));
+    RearPassengerSeatBox->SetupAttachment(WagonRoot);
+    RearPassengerSeatBox->InitBoxExtent(FVector(24.f, 62.f, 18.f));
+    RearPassengerSeatBox->SetRelativeLocation(FVector(-168.f, 0.f, 99.f));
+    RearPassengerSeatBox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    RearPassengerSeatBox->SetCollisionObjectType(ECC_WorldDynamic);
+    RearPassengerSeatBox->SetCollisionResponseToAllChannels(ECR_Ignore);
+    RearPassengerSeatBox->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+    RearPassengerSeatBox->SetCanEverAffectNavigation(false);
+    RearPassengerSeatBox->SetGenerateOverlapEvents(false);
+    RearPassengerSeatBox->SetHiddenInGame(true);
+    RearPassengerSeatBox->ComponentTags.Add(TEXT("Wagon.PlayerSeat"));
+    RearPassengerSeatBox->ComponentTags.Add(TEXT("Wagon.PlayerSeat.IronMine"));
 
     RearLeftWheel = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RearLeftWheel"));
     RearLeftWheel->SetupAttachment(WagonRoot);
@@ -337,8 +374,9 @@ void AIronMineOreWagon::UpdateVisualResidency(bool bForce)
 
     bool bHasView = false;
     const double Dist = VillagePresentationView::Distance(*World, GetActorLocation(), 0., &bHasView);
+    const bool bForceKeep = UFPSFurnitureRestComponent::HasSeatedPlayerOnActor(World, this);
     const FPSWorkerHeadAppearance::EOutpostVisualAction Action = FPSWorkerHeadAppearance::EvaluateOutpostResidency(
-        Now, Dist, bHasView, bAssetsBound, /*bForceKeep*/ false, /*bHiddenResting*/ false, LastVisualNeededAt);
+        Now, Dist, bHasView, bAssetsBound, bForceKeep, /*bHiddenResting*/ false, LastVisualNeededAt);
 
     if (Action == FPSWorkerHeadAppearance::EOutpostVisualAction::Release)
     {
@@ -514,7 +552,7 @@ void AIronMineOreWagon::SetAuthoritativeState(EIronMineWagonPhase InPhase, bool 
         OreLoadMesh->SetVisibility(bInLoaded);
     }
 
-    const float DesiredNetHz = bInTransit ? 10.f : 0.5f;
+    const float DesiredNetHz = bInTransit ? 12.f : 0.5f;
     if (!FMath::IsNearlyEqual(GetNetUpdateFrequency(), DesiredNetHz, 0.1f))
     {
         SetNetUpdateFrequency(DesiredNetHz);

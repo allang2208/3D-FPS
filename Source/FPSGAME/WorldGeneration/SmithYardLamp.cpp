@@ -12,6 +12,15 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
 
+namespace
+{
+TAutoConsoleVariable<float> CVarShopWallLampRadiusCm(
+    TEXT("fps.Hills.ShopWallLampRadiusCm"),
+    780.f,
+    TEXT("Exterior shop wall sconce natural attenuation radius in cm (default 780 cm with k=6.5 cuts LightGrid volume ~59% and stops wall bleed into Tavern 1F; set 1050 to restore legacy tail)."),
+    ECVF_Default);
+}
+
 const FName AVillageShopChainLamp::AlwaysLit(TEXT("VillageShop.ChainLamp.Lit"));
 const FName AVillageShopChainLamp::Unlit(TEXT("VillageShop.ChainLamp.Cold"));
 
@@ -116,9 +125,12 @@ void AVillageShopChainLamp::ApplyFalloffProfile(bool bNatural, bool bExteriorSco
     {
         if (bNatural)
         {
-            LightLumens = 2.85f;
-            LightRadiusCm = 1050.f;
-            LightFalloffExponent = 7.5f;
+            const float RadiusCm = FMath::Clamp(CVarShopWallLampRadiusCm.GetValueOnGameThread(), 450.f, 1450.f);
+            LastShopWallLampRadiusCm = RadiusCm;
+            const bool bTightProfile = (RadiusCm < 950.f);
+            LightLumens = bTightProfile ? 2.95f : 2.85f;
+            LightRadiusCm = RadiusCm;
+            LightFalloffExponent = bTightProfile ? 6.5f : 7.5f;
             LightSourceRadius = 22.f;
             LightSoftSourceRadius = 40.f;
             LightInverseExposureBlend = 0.76f;
@@ -238,7 +250,8 @@ void AVillageShopChainLamp::UpdateWetSpecular(bool bForce)
     if (!bForce && Now<NextWetSpecularAt) return;
     NextWetSpecularAt=Now+0.5;
     const int32 CurNatural = UVillageInteriorLighting::IsNaturalFalloffEnabled() ? 1 : 0;
-    if (CurNatural != LastNaturalFalloffCvar)
+    const float CurRadiusCm = FMath::Clamp(CVarShopWallLampRadiusCm.GetValueOnGameThread(), 450.f, 1450.f);
+    if (CurNatural != LastNaturalFalloffCvar || (CurNatural != 0 && FMath::Abs(CurRadiusCm - LastShopWallLampRadiusCm) > 1.f))
     {
         ApplyFalloffProfile(CurNatural != 0, true);
     }

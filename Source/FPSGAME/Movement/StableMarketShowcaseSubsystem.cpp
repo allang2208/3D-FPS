@@ -1,4 +1,8 @@
 #include "StableMarketShowcaseSubsystem.h"
+#include "../WorldGeneration/TemperateHillsWorld.h"
+#include "../WorldGeneration/VillagePresentationView.h"
+#include "Engine/AssetManager.h"
+#include "Engine/StreamableManager.h"
 #include "StableHorseMarket.h"
 #include "StableRidingHorse.h"
 #include "../FPSWeatherManager.h"
@@ -79,6 +83,8 @@ bool UStableMarketShowcaseSubsystem::ShouldCreateSubsystem(UObject* Outer) const
 
 void UStableMarketShowcaseSubsystem::Deinitialize()
 {
+    if(ClipRequest)ClipRequest->CancelHandle();
+    ClipRequest.Reset();
     ClearAllShowcase(false);
     Super::Deinitialize();
 }
@@ -88,19 +94,28 @@ TStatId UStableMarketShowcaseSubsystem::GetStatId() const
     RETURN_QUICK_DECLARE_CYCLE_STAT(UStableMarketShowcaseSubsystem, STATGROUP_Tickables);
 }
 
-void UStableMarketShowcaseSubsystem::LoadClipsIfNeeded()
+bool UStableMarketShowcaseSubsystem::LoadClipsIfNeeded()
 {
-    if (ClipIdle) return;
-    auto LoadClip = [](const TCHAR* Name) -> UAnimSequence*
+    if(bClipsResolved)return true;
+    const TCHAR* const Names[]={TEXT("A_Warhorse_Idle"),TEXT("A_Warhorse_Q_Feed"),TEXT("A_Warhorse_Q_Idle"),
+        TEXT("A_Warhorse_Q_IdleLook"),TEXT("A_Warhorse_Q_HeadLow")};
+    TArray<FSoftObjectPath> Paths;
+    for(const TCHAR* Name:Names) Paths.Emplace(FString(StableMarketShowcase::AnimRoot)+Name+TEXT(".")+Name);
+    const bool Async=ATemperateHillsWorld::UsesForestEntryPacing(GetWorld());
+    if(Async)
     {
-        const FString Path = FString(StableMarketShowcase::AnimRoot) + Name + TEXT(".") + Name;
-        return LoadObject<UAnimSequence>(nullptr, *Path);
+        if(!ClipRequest)ClipRequest=UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths);
+        if(ClipRequest && !ClipRequest->HasLoadCompleted() && !ClipRequest->WasCanceled())return false;
+    }
+    auto Resolve=[&](int32 Index) -> UAnimSequence*
+    {
+        if(Async)return Cast<UAnimSequence>(Paths[Index].ResolveObject());
+        return LoadObject<UAnimSequence>(nullptr,*Paths[Index].ToString());
     };
-    ClipIdle      = LoadClip(TEXT("A_Warhorse_Idle"));
-    ClipFeed      = LoadClip(TEXT("A_Warhorse_Q_Feed"));
-    ClipQIdle     = LoadClip(TEXT("A_Warhorse_Q_Idle"));
-    ClipQIdleLook = LoadClip(TEXT("A_Warhorse_Q_IdleLook"));
-    ClipQHeadLow  = LoadClip(TEXT("A_Warhorse_Q_HeadLow"));
+    ClipIdle=Resolve(0);ClipFeed=Resolve(1);ClipQIdle=Resolve(2);ClipQIdleLook=Resolve(3);ClipQHeadLow=Resolve(4);
+    bClipsResolved=Async || ClipIdle!=nullptr;
+    ClipRequest.Reset();
+    return true;
 }
 
 bool UStableMarketShowcaseSubsystem::FindWalkableGroundZ(const FVector& WorldRef, bool bStall, double& OutGroundZ) const
@@ -191,6 +206,31 @@ void UStableMarketShowcaseSubsystem::ClearAllShowcase(bool bFadeOut)
     bShowcaseSleeping = false;
 }
 
+void UStableMarketShowcaseSubsystem::ReleaseShowcaseForDistance()
+{
+    for (const auto& Pair : LiveDisplay)
+    {
+        const AStableRidingHorse* Horse = Pair.Value.Get();
+        if (Horse && Horse->IsShowcaseFading()) return;
+    }
+    ClearAllShowcase(false);
+    if (ClipRequest)
+    {
+        ClipRequest->CancelHandle();
+        ClipRequest.Reset();
+    }
+    ClipIdle = nullptr;
+    ClipFeed = nullptr;
+    ClipQIdle = nullptr;
+    ClipQIdleLook = nullptr;
+    ClipQHeadLow = nullptr;
+    bClipsResolved = false;
+    ActiveDay = INDEX_NONE;
+    ActiveRosterRevision = -1;
+    bHasInitializedOnce = false;
+    bShowcaseSleeping = true;
+}
+
 void UStableMarketShowcaseSubsystem::SetShowcaseSleeping(bool bSleep)
 {
     if (bSleep == bShowcaseSleeping) return;
@@ -235,14 +275,49 @@ void UStableMarketShowcaseSubsystem::Tick(float DeltaTime)
 
     if (!ResolveStableFrame())
     {
-        if (!LiveDisplay.IsEmpty())
+        if (!LiveDisplay.IsEmpty() || bClipsResolved || ClipRequest.IsValid())
         {
-            ClearAllShowcase(false);
-            ActiveDay = INDEX_NONE;
-            ActiveRosterRevision = -1;
-            bHasInitializedOnce = false;
+            ReleaseShowcaseForDistance();
         }
         return;
+    }
+
+    // Distance-gated showcase residency: do NOT load clips or spawn 4 local display horses while viewer is far (>105 m),
+    // and destroy + release showcase clips after 10 s beyond 125 m (headless !bHasView always keeps showcase active).
+    const FVector StableCenter = VillageToWorld.TransformPosition(FVector(4600., 3100., 0.));
+    bool bHasView = false;
+    const double ViewDist = VillagePresentationView::Distance(*World, StableCenter, 0., &bHasView);
+    const bool bSpawnedNow = !LiveDisplay.IsEmpty();
+    const bool bWithinEnter = !bHasView || ViewDist <= 10500.;
+    const bool bBeyondExit = bHasView && ViewDist > 12500.;
+
+    if (!bSpawnedNow)
+    {
+        if (!bWithinEnter)
+        {
+            if (bClipsResolved || ClipRequest.IsValid())
+            {
+                ReleaseShowcaseForDistance();
+            }
+            return;
+        }
+        LastShowcaseNeededAt = Now;
+        bShowcaseSleeping = false;
+    }
+    else if (bBeyondExit)
+    {
+        SetShowcaseSleeping(true);
+        if (LastShowcaseNeededAt < 0.) LastShowcaseNeededAt = Now;
+        if (Now - LastShowcaseNeededAt >= 10.)
+        {
+            ReleaseShowcaseForDistance();
+        }
+        return;
+    }
+    else
+    {
+        LastShowcaseNeededAt = Now;
+        SetShowcaseSleeping(false);
     }
 
     auto* GI = World->GetGameInstance();
@@ -289,6 +364,7 @@ void UStableMarketShowcaseSubsystem::Tick(float DeltaTime)
     if (bMissingLive || ProfileId != ActiveProfile || Day != ActiveDay || RosterRev != ActiveRosterRevision)
     {
         const bool bFade = bHasInitializedOnce;
+        if(!LoadClipsIfNeeded())return;
         const TArray<FStableHorseOffer> Stock = StableHorseMarket::Stock(ProfileId, Day);
         ReconcileStock(ProfileId, Day, Stock, Profile.MountRoster, bFade);
         ActiveProfile = ProfileId;
@@ -297,31 +373,12 @@ void UStableMarketShowcaseSubsystem::Tick(float DeltaTime)
         bHasInitializedOnce = true;
         bShowcaseSleeping = false;
     }
-
-    // Distance-based performance sleep: pause local showcase ticks & CMC when viewer is > 115 m away (wake < 95 m).
-    if (!LiveDisplay.IsEmpty())
-    {
-        bool bViewerNear = true;
-        if (const APlayerController* PC = World->GetFirstPlayerController())
-        {
-            FVector ViewLoc = FVector::ZeroVector;
-            FRotator ViewRot = FRotator::ZeroRotator;
-            if (const APawn* Pawn = PC->GetPawn()) ViewLoc = Pawn->GetActorLocation();
-            else PC->GetPlayerViewPoint(ViewLoc, ViewRot);
-            const FVector StableCenter = VillageToWorld.TransformPosition(FVector(4600., 3100., 0.));
-            const double ThresholdCm = bShowcaseSleeping ? 9500. : 11500.;
-            bViewerNear = FVector::DistSquared2D(ViewLoc, StableCenter) <= FMath::Square(ThresholdCm);
-        }
-        SetShowcaseSleeping(!bViewerNear);
-    }
 }
 
 void UStableMarketShowcaseSubsystem::ReconcileStock(
     const FGuid& ProfileId, int32 Day, const TArray<FStableHorseOffer>& Offers,
     const FStableMountRoster& Roster, bool bFadeTransition)
 {
-    LoadClipsIfNeeded();
-
     // Deterministic per-day shuffle across the FULL daily stock so buying one horse
     // fades only that horse out without teleporting the remaining unsold horses.
     const uint32 Seed = HashCombineFast(GetTypeHash(ProfileId), HashCombineFast(uint32(Day), 0x5354424Cu));

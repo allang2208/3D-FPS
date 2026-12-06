@@ -13,6 +13,7 @@ class ATemperateHillsWorld;
 class UAnimSequence;
 class USoundBase;
 class USoundAttenuation;
+struct FStreamableHandle;
 
 UENUM()
 enum class ELumberWagonPhase : uint8
@@ -102,6 +103,8 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> BedWalkDeck;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> RearLowerStep;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> RearUpperStep;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> RearDividerGuard;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> RearPassengerSeatBox;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> SideGuardL;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> SideGuardR;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> DriverSeatDeck;
@@ -162,8 +165,15 @@ private:
     int32 HoofStepIndex = 0;
     bool bWagonRTVisible = true;
     double NextWagonRTCheckAt = -1.;
+    double NextVisualResidencyCheckAt = -1.;
+    double LastVisualNeededAt = -1.;
+    TSharedPtr<FStreamableHandle> VisualLoadHandle;
     TArray<TWeakObjectPtr<UCharacterMovementComponent>> TrackedRiderMovements;
     void UpdateRayTracingVisibility(bool bForce = false);
+    void EnsureVisualPreload();
+    void LoadAndApplyLocalAssets();
+    void ReleaseVisuals();
+    void UpdateVisualResidency(bool bForce = false);
 
     void EnsureRouteAndTerrain();
     void UpdateWalkDeckForLoadState(bool bLoaded);

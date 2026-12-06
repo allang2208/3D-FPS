@@ -62,6 +62,18 @@ ENGINE_PLANE = "/Engine/BasicShapes/Plane"
 WH_CRATE = "/Game/WorldGeneration/TemperateHills/VillageWarehouse/Props/SM_xchoej3_tier_2/StaticMeshes/SM_WarehouseQuixel_CrateA"
 WH_CHEST = "/Game/WorldGeneration/TemperateHills/VillageWarehouse/Props/SM_vigiaeoga_tier_2/StaticMeshes/SM_WarehouseQuixel_Chest"
 WH_BASKET = "/Game/WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Props/old_wicker_basket/ukqpfhsaw_tier_2/StaticMeshes/SM_WHQ_old_wicker_basket"
+WH_JAR = "/Game/WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Props/old_ceramic_jar/tjrmefwiw_tier_2/StaticMeshes/SM_WHQ_old_ceramic_jar"
+WH_JUG = "/Game/WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR6/Props/SM_WH_StonewareJug_R6"
+WH_HERB_POT = "/Game/WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR6/Props/SM_WH_WindowHerbPot_R6"
+TAVERN_PLANTER = "/Game/WorldGeneration/VillageTavern/PolishV2/Meshes/SM_TavernV2_TablePlanterPot"
+ROSE_A = "/Game/ForestPathStudy/VillageRegion/Plains/Shrubs/SM_PlainsBeachRose_A"
+ROSE_B = "/Game/ForestPathStudy/VillageRegion/Plains/Shrubs/SM_PlainsBeachRose_B"
+WAITING_BENCH = "/Game/WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_WaitingBench_R2"
+MILL_SACK = "/Game/WorldGeneration/TemperateHills/VillageWindmill/Yard/Meshes/SM_MillTiedSack"
+FLAGSTONE = "/Game/WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelYardPathStone"
+NORMANDY_STONE_A = "/Game/UnrealNormandy/StaticMeshes/SM_Stone_00A"
+NORMANDY_STONE_B = "/Game/UnrealNormandy/StaticMeshes/SM_Stone_01A"
+NORMANDY_STONE_C = "/Game/UnrealNormandy/StaticMeshes/SM_Stone_02A"
 NORMANDY_LANTERN = "/Game/UnrealNormandy/StaticMeshes/SM_Props_Lantern_02A"
 PORTICO_LANTERN_MAT = f"{PKG}/Materials/MI_Tailor_PorticoLantern"
 IES_PENDANT = "/Game/WorldGeneration/TemperateHills/ShopLighting/IES/IES_PendantCone"
@@ -120,12 +132,22 @@ G_GLOVE_STEEL  = "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail202
 G_GLOVE_FING   = "/Game/Characters/ModularOutfit20260924/GloveCompanionDetail20260928/Fingerless/Pickups/SM_Fingerless_Detail_Pickup"
 G_GLOVE_BLK    = "/Game/Characters/ModularOutfit20260924/BlackLeatherStitchWearV4/Pickups/SM_BlackLeatherDetail_Pickup"
 
-# Surveyed Plot 08 doorway threshold origin (UE cm):
-# Shifted 78 cm West of House 08 center (-1101.8) so East wall (-740) stays 30 cm clear of North Lane (-710..-490),
-# front doorway (-3430) faces South (+Y) onto a 3.4 m sunlit courtyard behind 03_Herbalist,
-# rear wall (-4350) stays 4.16 m clear of the High North Wall (-4766)!
-SHOP_ORIGIN = (-1180.0, -3430.0, 4.0)
+# Relocated Plot 08 doorway threshold origin (UE cm):
+# Shifted East from (-1180, -3430) to (-480, -3380), staggered +1.45 m East of 03_Herbalist (-1065) with zero overlap:
+#   - East wall (-40) aligns cleanly with Chapel West Courtyard Wall (-40); front portico (-3269) clears Chapel North Wall (-3072) by +1.97 m;
+#   - Front doorway (-480, -3380) faces straight South (+Y) dead-center into Chapel Front Plaza between Shrine (-940) and Chapel Gate (-40);
+#   - Rear eave (-4347) clears High North Wall (-4766) by +4.19 m.
+SHOP_ORIGIN = (-480.0, -3380.0, 4.0)
 SHOP_YAW = 180.0
+
+TAILOR_ROAD_CM = [
+    (-480.0, -3380.0),
+    (-480.0, -2900.0),
+    (-490.0, -2450.0),
+    (-520.0, -2000.0),
+    (-580.0, -1650.0),
+    (-660.0, -1340.0),
+]
 
 INTERACTIVE_WINDOWS = [
     ("N2W", "N", -236.0, 448.0, 610.0, 148.0),
@@ -189,6 +211,56 @@ def layout_site(actors, current, plan, kit, subs):
         loose_furniture={KIT + "TimberBed", KIT + "OakTable", KIT + "OakShelf", KIT + "Bench", BARREL, CRATE},
     )
     return site, transferred
+
+
+def _dist_to_polyline(px, py, pts):
+    best = 1e9
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        dx, dy = bx - ax, by - ay
+        l2 = dx * dx + dy * dy
+        t = 0.0 if l2 < 1e-6 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / l2))
+        d = math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+        if d < best:
+            best = d
+    return best
+
+
+def clear_road_and_plot_foliage(current):
+    """Remove only static grass/flower ISM instances intruding on the relocated Tailor Shop pad or its new dirt road."""
+    pruned = 0
+    details = []
+    foliage_tokens = ("grass", "flower", "planttype", "weed", "fern")
+    for act in current:
+        lbl = act.get_actor_label()
+        if SITE in map(str, act.tags) or "TailorShop" in lbl:
+            continue
+        for comp in act.get_components_by_class(ue.InstancedStaticMeshComponent):
+            sm = comp.static_mesh
+            if not sm:
+                continue
+            mname = sm.get_name()
+            if not any(tok in mname.lower() for tok in foliage_tokens):
+                continue
+            n = int(comp.get_instance_count())
+            if n == 0:
+                continue
+            to_remove = []
+            for idx in range(n):
+                p = comp.get_instance_transform(idx, True).translation
+                px, py = float(p.x), float(p.y)
+                in_shop = (-1000.0 <= px <= 35.0) and (-4360.0 <= py <= -2930.0)
+                # Broad-canopy PlantTypeA shrubs overhang ~120 cm; keep full 2.4 m lane unobstructed.
+                road_clear = 205.0 if "planttypea" in mname.lower() else 165.0
+                on_road = _dist_to_polyline(px, py, TAILOR_ROAD_CM) <= road_clear
+                if in_shop or on_road:
+                    to_remove.append(idx)
+            if to_remove:
+                comp.modify()
+                for idx in reversed(to_remove):
+                    comp.remove_instance(idx)
+                pruned += len(to_remove)
+                details.append({"actor": lbl, "mesh": mname, "removed": len(to_remove)})
+    return pruned, details
 
 
 def install_windows(actors, site, current):
@@ -334,6 +406,72 @@ def install_tailor_shop(actors, plan, kit):
     # Hanging Wrought-Iron Tailor Guild Sign beside front portico (X=-142, Y=0, Z=344)!
     # Portico Hanging Lantern is emitted below as a standalone SMC with clamped MI_Tailor_PorticoLantern (Emissive 16 vs 20,000!).
     add_mesh("TradeSign", f"{ARCH}/SM_TailorShop_TradeSign", _xform((-142.0, 0.0, 344.0)), solid=False, cast_shadow=True, draw_dist=4200.0)
+
+    # ==================== 1B. PLAN-A EXTERIOR FRONTAGE, FLAGSTONES & COURTYARD DRESSING (+0 MB VRAM) ====================
+    # All exterior frontage elements carry RESTORED tag -> hidden in Ruined state, revealed cleanly on Repair!
+    # Local ground datum is Z = -4.0 cm (World Z = 0.0 cm).
+    # 1) Bedded Normandy Flagstone Walkway (12 slabs of SM_ChapelYardPathStone, matching Bakery/Gunshop benchmark):
+    #    Fans cleanly from EntryStep_Upper (Y=-44) across the 2.4 m doorway apron into the Chapel Plaza dirt road (Y=-418).
+    flag_mesh = asset(FLAGSTONE)
+    fbb = flag_mesh.get_bounding_box()
+    fspan = fbb.max - fbb.min
+    froot = ue.Vector(0.5 * (fbb.min.x + fbb.max.x), 0.5 * (fbb.min.y + fbb.max.y), fbb.min.z)
+    tailor_flags = [
+        # (local_x, local_y, length_x, width_y, yaw_deg, top_local_z)
+        (-42.0,  -78.0, 84.0, 54.0,   4.0, -2.0),
+        ( 46.0,  -80.0, 82.0, 52.0,  -6.0, -2.0),
+        (-68.0, -132.0, 74.0, 48.0,  12.0, -2.2),
+        (  4.0, -130.0, 82.0, 54.0,  -4.0, -2.1),
+        ( 74.0, -135.0, 72.0, 46.0, -11.0, -2.2),
+        (-34.0, -188.0, 78.0, 52.0,   7.0, -2.3),
+        ( 40.0, -194.0, 72.0, 48.0,  -9.0, -2.3),
+        ( -8.0, -248.0, 84.0, 54.0,   5.0, -2.4),
+        (-46.0, -304.0, 70.0, 46.0,  -8.0, -2.5),
+        ( 28.0, -308.0, 74.0, 48.0,  11.0, -2.5),
+        (-12.0, -364.0, 76.0, 50.0,  -6.0, -2.6),
+        ( 14.0, -418.0, 68.0, 44.0,   9.0, -2.7),
+    ]
+    for fx, fy, flen, fwid, fyaw, ftop in tailor_flags:
+        fthick = 7.0
+        fscale = ue.Vector(flen / float(fspan.x), fwid / float(fspan.y), fthick / float(fspan.z))
+        frame = _xform((fx, fy, ftop - fthick), yaw=fyaw, scale=(float(fscale.x), float(fscale.y), float(fscale.z)))
+        pose = _compose(_xform((-float(froot.x), -float(froot.y), -float(froot.z))), frame)
+        add_mesh("FrontFlagstone", FLAGSTONE, pose, solid=False, cast_shadow=False, draw_dist=4200.0)
+
+    # 2) Symmetrical Portico Flanking Stoneware Rose Planters (local X=+/-142, Y=-46 -> lush botanical framing, 100% door clear!)
+    for sx, rmesh, ryaw in ((-1.0, ROSE_B, -24.0), (1.0, ROSE_A, 32.0)):
+        px, py = sx * 142.0, -46.0
+        add_grounded("FrontPlanter", TAVERN_PLANTER, px, py, -4.2, yaw=sx * 18.0, scale=1.48, solid=False, cast_shadow=True, draw_dist=3600.0)
+        add_grounded("FrontRose",    rmesh,          px, py, 16.8, yaw=ryaw,      scale=0.29, solid=False, cast_shadow=False, draw_dist=3600.0)
+
+    # 3) Symmetrical Outer Storefront Corner Stoneware Planters with Blooming Mini Rose Shrubs (top Z <= 63 cm << 72 cm sill!)
+    for sx, rmesh, ryaw, rsc in ((-1.0, ROSE_A, 28.0, 0.36), (1.0, ROSE_B, -42.0, 0.38)):
+        px, py = sx * 396.0, -46.0
+        add_grounded("FrontPlanter", TAVERN_PLANTER, px, py, -4.2, yaw=sx * 16.0, scale=1.68, solid=False, cast_shadow=True, draw_dist=3600.0)
+        add_grounded("FrontRose",    rmesh,          px, py, 19.5, yaw=ryaw,      scale=rsc,  solid=False, cast_shadow=False, draw_dist=3600.0)
+
+    # 4) Under West Storefront Display Window (local X=+170..+360, strictly <= 58 cm -> ZERO window glass occlusion!)
+    add_grounded("FrontPlanter", WH_HERB_POT,    218.0, -34.0, -4.2, yaw=34.0,  scale=1.38, solid=False, cast_shadow=False, draw_dist=3200.0)
+    add_grounded("FrontPlanter", TAVERN_PLANTER, 298.0, -36.0, -4.2, yaw=-12.0, scale=1.52, solid=False, cast_shadow=False, draw_dist=3200.0)
+    add_grounded("FrontRose",    ROSE_B,         298.0, -36.0, 17.5, yaw=64.0,  scale=0.33, solid=False, cast_shadow=False, draw_dist=3200.0)
+
+    # 5) West Forecourt Scenic Customer Waiting Bench (local X=+385, Y=-205, world (-865, -3175), yaw=-72 deg facing ESE
+    #    toward flagstones & Chapel Plaza; 1.29 m clear south of West window + 1.82 m clear of Herbalist yard wall, 0 leg overlap!)
+    add_grounded("FrontBench",  WAITING_BENCH, 385.0, -205.0, -4.2, yaw=-72.0, scale=0.95, solid=True,  cast_shadow=True,  draw_dist=4200.0)
+
+    # 6) Under East Storefront Display Window (Tailor linen basket, dye jar, jug & tied flax bale; all <= 50 cm << 72 cm sill!)
+    add_grounded("FrontProp",    WH_BASKET,  -202.0, -38.0, -4.2, yaw=-18.0, scale=0.88, solid=False, cast_shadow=True,  draw_dist=3400.0)
+    add_grounded("FrontProp",    WH_JAR,     -252.0, -34.0, -4.2, yaw=14.0,  scale=0.94, solid=False, cast_shadow=False, draw_dist=3200.0)
+    add_grounded("FrontProp",    WH_JUG,     -226.0, -56.0, -4.2, yaw=-35.0, scale=1.02, solid=False, cast_shadow=False, draw_dist=3000.0)
+    add_grounded("FrontProp",    MILL_SACK,  -304.0, -34.0, -4.2, yaw=12.0,  scale=0.84, solid=False, cast_shadow=True,  draw_dist=3400.0)
+    add_grounded("FrontPlanter", WH_HERB_POT,-354.0, -34.0, -4.2, yaw=-26.0, scale=1.35, solid=False, cast_shadow=False, draw_dist=3200.0)
+
+    # 7) Chapel NW Courtyard Outer Corner Softening Pocket (local (-362, -312) -> world (-118, -3068), nestled right at
+    #    the Chapel NW outer stone corner (-75, -3055); 2.1 m clear of shop east corner & 2.4 m clear of dirt road!)
+    add_grounded("CornerRose",  ROSE_B,           -362.0, -312.0, -4.5, yaw=25.0,  scale=0.56, solid=False, cast_shadow=False, draw_dist=3800.0)
+    add_grounded("CornerStone", NORMANDY_STONE_A, -332.0, -296.0, -7.5, yaw=18.0,  scale=2.35, solid=False, cast_shadow=False, draw_dist=3400.0)
+    add_grounded("CornerStone", NORMANDY_STONE_B, -378.0, -278.0, -6.5, yaw=-32.0, scale=2.10, solid=False, cast_shadow=False, draw_dist=3400.0)
+    add_grounded("CornerStone", NORMANDY_STONE_C, -336.0, -342.0, -7.0, yaw=52.0,  scale=2.20, solid=False, cast_shadow=False, draw_dist=3400.0)
 
     # ==================== 2. 1F SHOWROOM & WORKSHOP FURNITURE ====================
     # Note: 1F South-West alcove (-268, 756, 0, yaw=180) is cleanly reserved for the live AHillsTailorWorkshop (SM_TailoringWorkbench)!
@@ -707,8 +845,9 @@ def install_tailor_shop(actors, plan, kit):
         else:
             lp.set_ies_texture(None)
 
-    # ==================== 8. INTERACTIVE WINDOWS + ZERO-ZOMBIE CLEANUP + DAYLIGHT VOLUME ====================
+    # ==================== 8. INTERACTIVE WINDOWS + ROAD FOLIAGE CLEAR + ZERO-ZOMBIE CLEANUP + DAYLIGHT VOLUME ====================
     window_count = install_windows(actors, site, current)
+    foliage_pruned, foliage_pruned_details = clear_road_and_plot_foliage(current)
 
     retired_count = 0
     for comp_any in list(site.get_components_by_class(ue.SceneComponent)):
@@ -812,6 +951,11 @@ def install_tailor_shop(actors, plan, kit):
                 and lo[2] < wb_hi[2] and hi[2] > wb_lo[2]):
             audit_errors.append(f"SW Workbench bay overlaps {mname}: {lo}..{hi}")
 
+    # Verify front central entry axis (local X in [-115..+115], Y in [-420..0]) is 100% clear of solid exterior props
+    for mname, lo, hi in solid_1f:
+        if lo[0] < 115.0 and hi[0] > -115.0 and lo[1] < 0.0 and hi[1] > -420.0:
+            audit_errors.append(f"Front entry walkway blocked by solid {mname}: {lo}..{hi}")
+
     if ruin_instances < 90:
         audit_errors.append(f"Expected >= 90 Ruin instances preserved, found {ruin_instances}")
 
@@ -827,6 +971,8 @@ def install_tailor_shop(actors, plan, kit):
         "preserved_ruin_instances": ruin_instances,
         "zombie_components_neutralized": retired_count,
         "interactive_windows": window_count,
+        "road_foliage_pruned": foliage_pruned,
+        "road_foliage_pruned_details": foliage_pruned_details,
         "interior_lights": lights_checked,
         "clerk_stops_verified": len(clerk_stops),
         "audit_status": "PASS",

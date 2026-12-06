@@ -86,9 +86,61 @@ void AColdSteelWindow::BeginPlay()
     Super::BeginPlay();
     if(HasAuthority())NetScale=GetActorScale3D();
     else OnRep_Setup();
+    if(NetDoubleLeaf.bStandalone)ApplyStandaloneDoubleLeaf();
+    ApplyRepairAvailable();
     AlignGeometry();
     if(!HasAuthority())OnRep_Swing();
     LogGeometryOnce();
+}
+
+void AColdSteelWindow::ConfigureStandaloneDoubleLeaf(const FColdSteelDoubleDoorConfig& Config)
+{
+    NetDoubleLeaf=Config;
+    NetDoubleLeaf.bStandalone=true;
+    if(HasAuthority())ForceNetUpdate();
+    ApplyStandaloneDoubleLeaf();
+}
+
+void AColdSteelWindow::ApplyStandaloneDoubleLeaf()
+{
+    if(!NetDoubleLeaf.bStandalone)return;
+    bUseAuthoredHinges=true;
+    AuthoredLeftHinge=NetDoubleLeaf.LeftHinge;
+    AuthoredRightHinge=NetDoubleLeaf.RightHinge;
+    FixedSwingDirection=0;
+    OpenAngleDegrees=NetDoubleLeaf.OpenAngleDegrees;
+    OpenSeconds=NetDoubleLeaf.OpenSeconds;
+    AutoCloseSeconds=NetDoubleLeaf.AutoCloseSeconds;
+    LeafHalfThicknessCm=NetDoubleLeaf.LeafHalfThicknessCm;
+
+    if(Frame)
+    {
+        Frame->SetStaticMesh(NetDoubleLeaf.FrameMesh);
+        const bool bHasFrame=(NetDoubleLeaf.FrameMesh!=nullptr);
+        Frame->SetVisibility(bHasFrame);
+        Frame->SetHiddenInGame(!bHasFrame);
+        Frame->SetCollisionProfileName(TEXT("NoCollision"));
+        Frame->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Frame->bReceivesDecals=false;
+        // Lock standalone village/tavern double-door frames & leaves to LOD0 (1-based = 1) so doors
+        // never snap into coarse decimated LOD1/2 polygons 6-8 m outside the doorway.
+        Frame->SetForcedLodModel(1);
+    }
+    if(LeafLeft)
+    {
+        LeafLeft->SetStaticMesh(NetDoubleLeaf.LeftMesh);
+        LeafLeft->SetCollisionProfileName(TEXT("BlockAll"));
+        LeafLeft->bReceivesDecals=false;
+        LeafLeft->SetForcedLodModel(1);
+    }
+    if(LeafRight)
+    {
+        LeafRight->SetStaticMesh(NetDoubleLeaf.RightMesh);
+        LeafRight->SetCollisionProfileName(TEXT("BlockAll"));
+        LeafRight->bReceivesDecals=false;
+        LeafRight->SetForcedLodModel(1);
+    }
+    AlignGeometry();
 }
 
 void AColdSteelWindow::Configure(UMaterialInterface* Surface)
@@ -175,7 +227,7 @@ void AColdSteelWindow::CacheLeafBounds()
 bool AColdSteelWindow::IsSwingBlocked(float DirectionSign) const
 {
     UWorld* World=GetWorld();
-    if(!World||!LeafLeft||LeafExtentCm.IsNearlyZero()||FrameExtentCm.IsNearlyZero())return false;
+    if(!World||!LeafLeft||LeafExtentCm.IsNearlyZero()||(!bUseAuthoredHinges&&FrameExtentCm.IsNearlyZero()))return false;
     // 略缩小检测盒：窗扇贴着窗框与临格体素，贴合面不该算“被挡住”。
     const FCollisionShape Shape=FCollisionShape::MakeBox(LeafTestExtent());
     // 只查世界实体：玩家／怪物的碰撞体积不参与“窗口被挡”的判定（与门同一口径）。
@@ -188,28 +240,60 @@ bool AColdSteelWindow::IsSwingBlocked(float DirectionSign) const
     if(const AActor* Parent=GetAttachParentActor())Params.AddIgnoredActor(Parent);
     if(bUseAuthoredHinges)
     {
-        // Authored pivots are exact interfaces, never inferred from decorative bounds.
-        // Test each leaf's own bounds and scale, including its mirrored closed geometry.
+        // Authored pivots are exact interfaces; exempt resting jambs/walls/thresholds
+        // within +/-10 cm in leaf plane while keeping orthogonal depth strict.
         const UStaticMeshComponent* Leaves[]={LeafLeft,LeafRight};
+        const FVector ActorScale=GetActorScale3D().GetAbs();
+        const FTransform ActorTransform=GetActorTransform();
+        TSet<const UPrimitiveComponent*> Housing;
         for(int32 Index=0;Index<2;++Index)
         {
             const auto* Leaf=Leaves[Index];
             if(!Leaf||!Leaf->GetStaticMesh())continue;
             const auto Bounds=Leaf->GetStaticMesh()->GetBounds();
-            const FVector Extent=(Bounds.BoxExtent-FVector(.5f,1.f,1.f)).ComponentMax(FVector(1.f))*GetActorScale3D().GetAbs();
             const FVector Hinge=Index?AuthoredRightHinge:AuthoredLeftHinge;
-            for(int32 Sample=1;Sample<=12;++Sample)
+            const FTransform ClosedPose=Leaf->GetRelativeTransform()*FTransform(Hinge)*ActorTransform;
+            const FVector HousingExt(
+                FMath::Max(1.f,LeafHalfThicknessCm-1.f)*ActorScale.X,
+                (FMath::Max(1.f,Bounds.BoxExtent.Y)+10.f)*ActorScale.Y,
+                (FMath::Max(1.f,Bounds.BoxExtent.Z)+10.f)*ActorScale.Z);
+            TArray<FOverlapResult> Rest;
+            if(World->OverlapMultiByObjectType(Rest,ClosedPose.TransformPosition(Bounds.Origin),
+                ClosedPose.GetRotation(),ObjectParams,FCollisionShape::MakeBox(HousingExt),Params))
             {
-                const float Angle=OpenAngleDegrees*DirectionSign*Sample/12.f*(Index?1.f:-1.f);
+                for(const auto& Hit:Rest)
+                    if(Hit.Component.IsValid())Housing.Add(Hit.Component.Get());
+            }
+        }
+        const float SweepSamples[]={0.15f,0.3f,0.5f,0.75f,1.f};
+        for(int32 Index=0;Index<2;++Index)
+        {
+            const auto* Leaf=Leaves[Index];
+            if(!Leaf||!Leaf->GetStaticMesh())continue;
+            const auto Bounds=Leaf->GetStaticMesh()->GetBounds();
+            const FVector Extent(
+                FMath::Max(1.f,(LeafHalfThicknessCm-1.f)*ActorScale.X),
+                FMath::Max(1.f,(Bounds.BoxExtent.Y-2.f)*ActorScale.Y),
+                FMath::Max(1.f,(Bounds.BoxExtent.Z-4.f)*ActorScale.Z));
+            const FVector Hinge=Index?AuthoredRightHinge:AuthoredLeftHinge;
+            const FTransform LeafRel=Leaf->GetRelativeTransform();
+            for(const float Fraction:SweepSamples)
+            {
+                const float Angle=FMath::Abs(OpenAngleDegrees)*DirectionSign*Fraction*(Index?1.f:-1.f);
                 const FTransform Turn(FRotator(0,Angle,0),Hinge);
-                const FTransform Pose=Turn*GetActorTransform();
+                const FTransform Pose=LeafRel*Turn*ActorTransform;
                 TArray<FOverlapResult> Hits;
-                World->OverlapMultiByObjectType(Hits,Pose.TransformPosition(Bounds.Origin),Pose.GetRotation(),ObjectParams,FCollisionShape::MakeBox(Extent),Params);
+                if(!World->OverlapMultiByObjectType(Hits,Pose.TransformPosition(Bounds.Origin),
+                    Pose.GetRotation(),ObjectParams,FCollisionShape::MakeBox(Extent),Params))continue;
                 for(const auto& Hit:Hits)
                 {
                     const auto* Comp=Hit.Component.Get();
-                    if(!Comp||Comp->GetCollisionResponseToChannel(ECC_WorldDynamic)!=ECR_Block)continue;
-                    UE_LOG(LogTemp,Display,TEXT("Authored window %s obstructed by %s at %.1f degrees"),*GetName(),*GetNameSafe(Comp),Angle);
+                    if(!Comp||Housing.Contains(Comp)||Comp->GetCollisionResponseToChannel(ECC_WorldDynamic)!=ECR_Block)continue;
+                    const AActor* Blocker=Hit.GetActor();
+                    if(Blocker&&(Cast<AColdSteelDoor>(Blocker)||Cast<AColdSteelWindow>(Blocker)||
+                        Cast<AColdSteelSlidingDoor>(Blocker)||Cast<AColdSteelRevolvingDoor>(Blocker)))continue;
+                    UE_LOG(LogTemp,Display,TEXT("Authored window %s obstructed by %s:%s at %.1f degrees"),
+                        *GetName(),*GetNameSafe(Blocker),*GetNameSafe(Comp),Angle);
                     return true;
                 }
             }
@@ -351,8 +435,13 @@ void AColdSteelWindow::ToggleWindow()
 
 void AColdSteelWindow::SetRepairAvailable(bool bAvailable)
 {
-    SetActorHiddenInGame(!bAvailable);
-    SetActorEnableCollision(bAvailable);
+    if (HasAuthority() && bRepairAvailable != bAvailable)
+    {
+        bRepairAvailable = bAvailable;
+        ForceNetUpdate();
+    }
+    bRepairAvailable = bAvailable;
+    ApplyRepairAvailable();
     if (!bAvailable && HasAuthority() && (bOpen || CurrentAngle != 0.f || TargetAngle != 0.f))
     {
         bOpen = false;
@@ -361,6 +450,23 @@ void AColdSteelWindow::SetRepairAvailable(bool bAvailable)
         ApplyAngle(0.f);
         PublishSwing();
         SetActorTickEnabled(false);
+    }
+}
+
+void AColdSteelWindow::ApplyRepairAvailable()
+{
+    SetActorHiddenInGame(!bRepairAvailable);
+    SetActorEnableCollision(bRepairAvailable);
+}
+
+void AColdSteelWindow::OnRep_RepairAvailable()
+{
+    ApplyRepairAvailable();
+    if (!bRepairAvailable)
+    {
+        bOpen = false;
+        CurrentAngle = TargetAngle = 0.f;
+        ApplyAngle(0.f);
     }
 }
 
@@ -378,9 +484,24 @@ bool AColdSteelWindow::TryGetPlayerSideSign(float& OutSign,const APawn* Instigat
     if(!Pawn)return false;
     // 窗的本地 X 就是墙面法线：玩家在 +X 侧还是 −X 侧，决定两扇窗该往哪边开。
     const FVector Local=GetActorTransform().InverseTransformPosition(Pawn->GetActorLocation());
-    if(FMath::Abs(Local.X)<1.f)return false;   // 玩家几乎贴在窗平面上，方向说不清
-    OutSign=Local.X>0.f?1.f:-1.f;
-    return true;
+    if(FMath::Abs(Local.X)>=5.f)
+    {
+        OutSign=Local.X>0.f?1.f:-1.f;
+        return true;
+    }
+    const FVector AimDir=FRotator(0.f,Pawn->GetControlRotation().Yaw,0.f).Vector();
+    const float LocalFwdX=GetActorTransform().InverseTransformVectorNoScale(AimDir).X;
+    if(FMath::Abs(LocalFwdX)>0.1f)
+    {
+        OutSign=LocalFwdX>0.f?-1.f:1.f;
+        return true;
+    }
+    if(FMath::Abs(Local.X)>=1.f)
+    {
+        OutSign=Local.X>0.f?1.f:-1.f;
+        return true;
+    }
+    return false;
 }
 
 void AColdSteelWindow::OpenWindow()
@@ -435,6 +556,46 @@ void AColdSteelWindow::CloseWindow()
     MulticastWindowSound(false);
 }
 
+bool AColdSteelWindow::SetDoorOpenAuto(bool bWantOpen, float PreferredLocalXSign, bool bPlaySound)
+{
+    if (!HasAuthority() || !bRepairAvailable) return false;
+    if (!bWantOpen)
+    {
+        if (!bOpen) return true;
+        bOpen = false;
+        TargetAngle = 0.f;
+        AutoCloseRemaining = 0.f;
+        PublishSwing();
+        if (bPlaySound) MulticastWindowSound(false);
+        return true;
+    }
+    if (bOpen) return true;
+
+    float Preferred = (PreferredLocalXSign >= 0.f) ? 1.f : -1.f;
+    if (FixedSwingDirection) Preferred = (FixedSwingDirection > 0) ? 1.f : -1.f;
+    SwingSign = Preferred;
+    bOpenFlipped = false;
+    if (IsSwingBlocked(Preferred))
+    {
+        if (FixedSwingDirection) return false;
+        const float Other = -Preferred;
+        if (IsSwingBlocked(Other))
+        {
+            UE_LOG(LogTemp, Display, TEXT("ColdSteelWindow %s auto-open blocked on both sides"), *GetName());
+            return false;
+        }
+        SwingSign = Other;
+        bOpenFlipped = true;
+    }
+    ApplyHingeDepth();
+    bOpen = true;
+    TargetAngle = FMath::Abs(OpenAngleDegrees);
+    AutoCloseRemaining = AutoCloseSeconds;
+    PublishSwing();
+    if (bPlaySound) MulticastWindowSound(true);
+    return true;
+}
+
 void AColdSteelWindow::MulticastWindowSound_Implementation(bool bOpening)
 {
     if(GetNetMode()==NM_DedicatedServer)return;
@@ -481,6 +642,8 @@ void AColdSteelWindow::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
     DOREPLIFETIME(AColdSteelWindow,NetSwing);
     DOREPLIFETIME(AColdSteelWindow,NetSurface);
     DOREPLIFETIME(AColdSteelWindow,NetScale);
+    DOREPLIFETIME(AColdSteelWindow,NetDoubleLeaf);
+    DOREPLIFETIME(AColdSteelWindow,bRepairAvailable);
 }
 
 void AColdSteelWindow::PublishSwing()
@@ -504,6 +667,7 @@ void AColdSteelWindow::OnRep_Swing()
 void AColdSteelWindow::OnRep_Setup()
 {
     SetActorScale3D(NetScale);
+    if(NetDoubleLeaf.bStandalone)ApplyStandaloneDoubleLeaf();
     if(NetSurface)Configure(NetSurface);
     AlignGeometry();OnRep_Swing();
 }

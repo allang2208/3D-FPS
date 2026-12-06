@@ -51,7 +51,8 @@ void AVillageCarpenterResident::BeginPlay()
     Super::BeginPlay();
     if (GetNetMode() != NM_DedicatedServer)
         UVillageResidentDetail::Attach(*this, AppearancePaths(),
-            FStreamableDelegate::CreateUObject(this, &AVillageCarpenterResident::AssembleAppearance), {Body.Get(), Head.Get(), Workwear.Get()}, FSimpleDelegate::CreateWeakLambda(this, [this] { GetWorldTimerManager().ClearTimer(AppearanceRetryTimer); }));
+            FStreamableDelegate::CreateUObject(this, &AVillageCarpenterResident::AssembleAppearance), {Body.Get(), Head.Get(), Workwear.Get()},
+            FSimpleDelegate::CreateWeakLambda(this, [this] { GetWorldTimerManager().ClearTimer(AppearanceRetryTimer); OnAppearanceReleased(); }));
 }
 
 void AVillageCarpenterResident::AssembleAppearance()

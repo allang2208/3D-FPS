@@ -5,6 +5,7 @@
 #include "IronMineOreWagon.generated.h"
 
 class USceneComponent;
+class UBoxComponent;
 class UStaticMeshComponent;
 class USkeletalMeshComponent;
 class ATemperateHillsWorld;
@@ -88,6 +89,9 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> WagonRoot;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> ChassisMesh;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> OreLoadMesh;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> RearFootrestStep;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> RearBenchDeck;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> RearPassengerSeatBox;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> RearLeftWheel;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> RearRightWheel;
     UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> FrontAxlePivot;

@@ -1,4 +1,6 @@
 #include "LumberMillTimberWagon.h"
+#include "../Movement/FPSFurnitureRestComponent.h"
+#include "FPSWorkerHeadAppearance.h"
 #include "LumberMillSupplyRoute.h"
 #include "TemperateHillsWorld.h"
 #include "VillagePresentationView.h"
@@ -9,8 +11,10 @@
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/AssetManager.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/StreamableManager.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
@@ -98,19 +102,34 @@ ALumberMillTimberWagon::ALumberMillTimberWagon()
         return Box;
     };
 
-    // Exact build_lumber_wagon_r52.py datums:
-    //  - Empty oak bed deck top = 95.0 cm (X=[-146..+88], Y=[-62..+62]); Loaded timber stack top = 156.0 cm (clears East Portcullis!)
-    //  - Two low rear boarding steps (36 cm -> 72 cm -> 95 cm, all deltas <= player MaxStepHeight 40 cm => walk OR jump straight aboard!)
-    //  - Side stake guard rails (Y=+-68, Z=[95..165]) keep riding players safely inside the bed around curves while leaving the rear open.
-    BedWalkDeck = MakeRideBox(TEXT("BedWalkDeck"), FVector(-29.f, 0.f, 89.f), FVector(117.f, 62.f, 6.f), true);
-    RearLowerStep = MakeRideBox(TEXT("RearLowerStep"), FVector(-168.f, 0.f, 18.f), FVector(10.f, 52.f, 18.f), true);
-    RearUpperStep = MakeRideBox(TEXT("RearUpperStep"), FVector(-151.f, 0.f, 54.f), FVector(7.f, 54.f, 18.f), true);
-    SideGuardL = MakeRideBox(TEXT("SideGuardL"), FVector(-19.f, -68.f, 130.f), FVector(107.f, 5.f, 35.f), false);
-    SideGuardR = MakeRideBox(TEXT("SideGuardR"), FVector(-19.f, 68.f, 130.f), FVector(107.f, 5.f, 35.f), false);
+    // Exact build_lumber_wagon_r52.py datums (extended rear passenger tailboard bench X=[-215..-142]):
+    //  - Empty cargo oak bed deck top = 95.0 cm (X=[-143..+85]); Loaded timber stack top = 176 cm (clears East Portcullis!)
+    //  - Suspended rear oak footrest top = 48.5 cm (X=[-215..-191]), oiled-oak rear passenger bench top = 97.0 cm (X=[-187.5..-147])
+    //  - Dedicated RearPassengerSeatBox (QueryOnly ECC_Visibility, tag Wagon.PlayerSeat) for interactive [E] seated riding!
+    BedWalkDeck = MakeRideBox(TEXT("BedWalkDeck"), FVector(-29.f, 0.f, 89.f), FVector(114.f, 61.f, 6.f), true);
+    RearLowerStep = MakeRideBox(TEXT("RearLowerStep"), FVector(-203.f, 0.f, 46.75f), FVector(12.f, 58.f, 1.75f), true);
+    RearUpperStep = MakeRideBox(TEXT("RearUpperStep"), FVector(-167.f, 0.f, 91.f), FVector(20.5f, 61.f, 6.f), true);
+    RearDividerGuard = MakeRideBox(TEXT("RearDividerGuard"), FVector(-144.f, 0.f, 120.f), FVector(3.f, 61.f, 25.f), false);
+    SideGuardL = MakeRideBox(TEXT("SideGuardL"), FVector(-28.f, -68.f, 130.f), FVector(114.f, 5.f, 35.f), false);
+    SideGuardR = MakeRideBox(TEXT("SideGuardR"), FVector(-28.f, 68.f, 130.f), FVector(114.f, 5.f, 35.f), false);
     DriverSeatDeck = MakeRideBox(TEXT("DriverSeatDeck"), FVector(107.f, 0.f, 115.f), FVector(19.f, 58.f, 21.f), true);
     DriverFootboardDeck = MakeRideBox(TEXT("DriverFootboardDeck"), FVector(142.f, 0.f, 88.f), FVector(16.f, 58.f, 6.f), true);
     FrontDashGuard = MakeRideBox(TEXT("FrontDashGuard"), FVector(163.f, 0.f, 118.f), FVector(5.f, 62.f, 26.f), false);
     UndercarriageBox = MakeRideBox(TEXT("UndercarriageBox"), FVector(4.f, 0.f, 54.f), FVector(144.f, 66.f, 34.f), false);
+
+    RearPassengerSeatBox = CreateDefaultSubobject<UBoxComponent>(TEXT("RearPassengerSeatBox"));
+    RearPassengerSeatBox->SetupAttachment(WagonRoot);
+    RearPassengerSeatBox->InitBoxExtent(FVector(24.f, 62.f, 18.f));
+    RearPassengerSeatBox->SetRelativeLocation(FVector(-168.f, 0.f, 99.f));
+    RearPassengerSeatBox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    RearPassengerSeatBox->SetCollisionObjectType(ECC_WorldDynamic);
+    RearPassengerSeatBox->SetCollisionResponseToAllChannels(ECR_Ignore);
+    RearPassengerSeatBox->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+    RearPassengerSeatBox->SetCanEverAffectNavigation(false);
+    RearPassengerSeatBox->SetGenerateOverlapEvents(false);
+    RearPassengerSeatBox->SetHiddenInGame(true);
+    RearPassengerSeatBox->ComponentTags.Add(TEXT("Wagon.PlayerSeat"));
+    RearPassengerSeatBox->ComponentTags.Add(TEXT("Wagon.PlayerSeat.Lumber"));
 
     RearLeftWheel = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RearLeftWheel"));
     RearLeftWheel->SetupAttachment(WagonRoot);
@@ -155,6 +174,8 @@ ALumberMillTimberWagon::ALumberMillTimberWagon()
     HorseMesh->SetReceivesDecals(false);
     HorseMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
     HorseMesh->bEnableUpdateRateOptimizations = true;
+    HorseMesh->bComponentUseFixedSkelBounds = true;
+    HorseMesh->SetBoundsScale(1.25f);
     HorseMesh->LDMaxDrawDistance = LumberWagonGeom::MaxDrawDistCm;
 
     HorseManeMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("HorseManeMesh"));
@@ -162,6 +183,7 @@ ALumberMillTimberWagon::ALumberMillTimberWagon()
     HorseManeMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     HorseManeMesh->SetGenerateOverlapEvents(false);
     HorseManeMesh->SetReceivesDecals(false);
+    HorseManeMesh->bUseAttachParentBound = true;
     HorseManeMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
     HorseManeMesh->bEnableUpdateRateOptimizations = true;
     HorseManeMesh->LDMaxDrawDistance = LumberWagonGeom::MaxDrawDistCm;
@@ -178,10 +200,10 @@ ALumberMillTimberWagon::ALumberMillTimberWagon()
     PassengerSeatAnchor->SetupAttachment(WagonRoot);
     PassengerSeatAnchor->SetRelativeLocation(FVector(LumberWagonGeom::DriverSeatX, LumberWagonGeom::DualSeatHalfSpacingY, LumberWagonGeom::DriverSeatZ));
 
-    // Compact wooden specimen crate carried cleanly on the rear oak deck when Witch's Hut Researcher rides outbound!
+    // Compact wooden specimen crate carried cleanly in the 36 cm forward deck pocket right behind the Researcher's seat (X=+69, Y=+26, Z=95.1 -> ZERO log or rear-bench clip!).
     HerbCargoCrateMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HerbCargoCrateMesh"));
     HerbCargoCrateMesh->SetupAttachment(WagonRoot);
-    HerbCargoCrateMesh->SetRelativeLocation(FVector(-124.f, 22.f, 95.f));
+    HerbCargoCrateMesh->SetRelativeLocation(FVector(69.f, 26.f, 95.1f));
     HerbCargoCrateMesh->SetRelativeScale3D(FVector(0.62f));
     SetupMesh(HerbCargoCrateMesh, false);
     HerbCargoCrateMesh->SetVisibility(false);
@@ -217,26 +239,22 @@ void ALumberMillTimberWagon::BeginPlay()
 {
     Super::BeginPlay();
     EnsureRouteAndTerrain();
-    if (!bAssetsBound)
+    if (GetNetMode() == NM_DedicatedServer)
     {
-        // Self-load assets on clients if spawned before subsystem binds them.
-        auto* ChassisSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_Chassis.SM_LM_TimberWagon_Chassis"));
-        auto* FrontAxleSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_FrontAxle.SM_LM_TimberWagon_FrontAxle"));
-        auto* WheelSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_Wheel.SM_LM_TimberWagon_Wheel"));
-        auto* LoadSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_TimberLoad.SM_LM_TimberWagon_TimberLoad"));
-        auto* HarnessSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_HorseHarness.SM_LM_HorseHarness"));
-        auto* HorseSK = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/SK_StableWarhorse.SK_StableWarhorse"));
-        auto* ManeSK = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/ManeR16/SK_Warhorse_Mane.SK_Warhorse_Mane"));
-        auto* HIdle = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Animations/A_Warhorse_Idle.A_Warhorse_Idle"));
-        auto* HWalk = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Animations/A_Warhorse_Walk.A_Warhorse_Walk"));
-        TArray<USoundBase*> Hooves;
-        for (int32 I = 1; I <= 4; ++I)
+        // Rideable collision is owned entirely by the 9 UBoxComponents; Dedicated Server needs zero visual meshes/horse/audio.
+        if (HorseMesh)
         {
-            if (auto* S = LoadObject<USoundBase>(nullptr, *FString::Printf(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Audio/SW_Hoof_Walk_%02d.SW_Hoof_Walk_%02d"), I, I)))
-                Hooves.Add(S);
+            HorseMesh->SetSkeletalMeshAsset(nullptr);
+            HorseMesh->SetVisibility(false, false);
+            HorseMesh->SetComponentTickEnabled(false);
         }
-        auto* Atten = LoadObject<USoundAttenuation>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Audio/ATT_StableHoof_Walk.ATT_StableHoof_Walk"));
-        ApplyArtAssets(ChassisSM, FrontAxleSM, WheelSM, LoadSM, HarnessSM, HorseSK, ManeSK, HIdle, HWalk, Hooves, Atten);
+        if (HorseManeMesh)
+        {
+            HorseManeMesh->SetSkeletalMeshAsset(nullptr);
+            HorseManeMesh->SetVisibility(false, false);
+            HorseManeMesh->SetComponentTickEnabled(false);
+        }
+        bAssetsBound = false;
     }
     VisualDistanceCm = NetState.DistanceCm;
     bHasInitialNetSync = HasAuthority() || NetState.ServerWorldTime > 0.0;
@@ -246,13 +264,170 @@ void ALumberMillTimberWagon::BeginPlay()
     LastAppliedDistanceCm = VisualDistanceCm;
     bLastAppliedReturning = (GetPhase() == ELumberWagonPhase::ReturningToMill);
     bParkedPoseSettled = !IsInTransit();
+    UpdateVisualResidency(true);
     UpdateRayTracingVisibility(true);
 }
 
 void ALumberMillTimberWagon::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    ReleaseVisuals();
     ClearRidingCharacterTickOrder();
     Super::EndPlay(EndPlayReason);
+}
+
+void ALumberMillTimberWagon::EnsureVisualPreload()
+{
+    if (GetNetMode() == NM_DedicatedServer || VisualLoadHandle.IsValid()) return;
+    TArray<FSoftObjectPath> Paths;
+    Paths.Reserve(16);
+    Paths.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_Chassis.SM_LM_TimberWagon_Chassis"));
+    Paths.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_FrontAxle.SM_LM_TimberWagon_FrontAxle"));
+    Paths.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_Wheel.SM_LM_TimberWagon_Wheel"));
+    Paths.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_TimberLoad.SM_LM_TimberWagon_TimberLoad"));
+    Paths.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_HorseHarness.SM_LM_HorseHarness"));
+    Paths.Emplace(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/SK_StableWarhorse.SK_StableWarhorse"));
+    Paths.Emplace(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/ManeR16/SK_Warhorse_Mane.SK_Warhorse_Mane"));
+    Paths.Emplace(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Animations/A_Warhorse_Idle.A_Warhorse_Idle"));
+    Paths.Emplace(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Animations/A_Warhorse_Walk.A_Warhorse_Walk"));
+    for (int32 I = 1; I <= 4; ++I)
+    {
+        Paths.Emplace(FString::Printf(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Audio/SW_Hoof_Walk_%02d.SW_Hoof_Walk_%02d"), I, I));
+    }
+    Paths.Emplace(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Audio/ATT_StableHoof_Walk.ATT_StableHoof_Walk"));
+    if (bHasHerbCargo)
+    {
+        Paths.Emplace(TEXT("/Game/WorldGeneration/TemperateHills/VillageWarehouse/Props/SM_xchoej3_tier_2/StaticMeshes/SM_WarehouseQuixel_CrateA.SM_WarehouseQuixel_CrateA"));
+    }
+    VisualLoadHandle = UAssetManager::GetStreamableManager().RequestAsyncLoad(
+        Paths,
+        FStreamableDelegate::CreateWeakLambda(this, [this]()
+        {
+            UpdateVisualResidency(true);
+        }));
+}
+
+void ALumberMillTimberWagon::LoadAndApplyLocalAssets()
+{
+    if (GetNetMode() == NM_DedicatedServer || bAssetsBound) return;
+    auto* ChassisSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_Chassis.SM_LM_TimberWagon_Chassis"));
+    auto* FrontAxleSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_FrontAxle.SM_LM_TimberWagon_FrontAxle"));
+    auto* WheelSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_Wheel.SM_LM_TimberWagon_Wheel"));
+    auto* LoadSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_TimberLoad.SM_LM_TimberWagon_TimberLoad"));
+    auto* HarnessSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_HorseHarness.SM_LM_HorseHarness"));
+    auto* HorseSK = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/SK_StableWarhorse.SK_StableWarhorse"));
+    auto* ManeSK = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/ManeR16/SK_Warhorse_Mane.SK_Warhorse_Mane"));
+    auto* HIdle = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Animations/A_Warhorse_Idle.A_Warhorse_Idle"));
+    auto* HWalk = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Animations/A_Warhorse_Walk.A_Warhorse_Walk"));
+    TArray<USoundBase*> Hooves;
+    for (int32 I = 1; I <= 4; ++I)
+    {
+        if (auto* S = LoadObject<USoundBase>(nullptr, *FString::Printf(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Audio/SW_Hoof_Walk_%02d.SW_Hoof_Walk_%02d"), I, I)))
+            Hooves.Add(S);
+    }
+    auto* Atten = LoadObject<USoundAttenuation>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Audio/ATT_StableHoof_Walk.ATT_StableHoof_Walk"));
+    ApplyArtAssets(ChassisSM, FrontAxleSM, WheelSM, LoadSM, HarnessSM, HorseSK, ManeSK, HIdle, HWalk, Hooves, Atten);
+    bParkedPoseSettled = false;
+    RefreshDualSeatLayout();
+    UpdateRayTracingVisibility(true);
+}
+
+void ALumberMillTimberWagon::ReleaseVisuals()
+{
+    if (VisualLoadHandle.IsValid())
+    {
+        VisualLoadHandle->CancelHandle();
+        VisualLoadHandle.Reset();
+    }
+    if (GetNetMode() == NM_DedicatedServer)
+    {
+        bAssetsBound = false;
+        return;
+    }
+    if (HorseManeMesh)
+    {
+        HorseManeMesh->SetLeaderPoseComponent(nullptr);
+        HorseManeMesh->SetSkeletalMeshAsset(nullptr);
+        HorseManeMesh->SetVisibility(false, false);
+        HorseManeMesh->SetVisibleInRayTracing(false);
+        HorseManeMesh->SetComponentTickEnabled(false);
+    }
+    if (HorseMesh)
+    {
+        HorseMesh->Stop();
+        HorseMesh->AnimationData.AnimToPlay = nullptr;
+        HorseMesh->SetAnimInstanceClass(nullptr);
+        HorseMesh->SetSkeletalMeshAsset(nullptr);
+        HorseMesh->SetVisibility(false, false);
+        HorseMesh->SetVisibleInRayTracing(false);
+        HorseMesh->SetComponentTickEnabled(false);
+    }
+    for (UStaticMeshComponent* Comp : { ChassisMesh.Get(), TimberLoadMesh.Get(), FrontAxleMesh.Get(),
+        RearLeftWheel.Get(), RearRightWheel.Get(), FrontLeftWheel.Get(), FrontRightWheel.Get(),
+        HarnessMesh.Get(), HerbCargoCrateMesh.Get() })
+    {
+        if (Comp) Comp->SetStaticMesh(nullptr);
+    }
+    if (HerbCargoCrateMesh) HerbCargoCrateMesh->SetVisibility(false);
+    for (UStaticMeshComponent* Rein : { ReinLeftRearMesh.Get(), ReinLeftFrontMesh.Get(), ReinRightRearMesh.Get(), ReinRightFrontMesh.Get() })
+    {
+        if (Rein) Rein->SetVisibility(false);
+    }
+    HorseIdleClip = nullptr;
+    HorseWalkClip = nullptr;
+    HoofWalkSounds.Reset();
+    HoofAttenuation = nullptr;
+    bAssetsBound = false;
+    bHorseWalking = false;
+    bReinsVisible = false;
+    bWagonRTVisible = false;
+}
+
+void ALumberMillTimberWagon::UpdateVisualResidency(bool bForce)
+{
+    if (GetNetMode() == NM_DedicatedServer) return;
+    UWorld* World = GetWorld();
+    if (!World || !World->IsGameWorld()) return;
+    const double Now = World->GetTimeSeconds();
+    if (!bForce && Now < NextVisualResidencyCheckAt) return;
+    NextVisualResidencyCheckAt = Now + 0.50;
+
+    bool bHasView = false;
+    const double Dist = VillagePresentationView::Distance(*World, GetActorLocation(), 0., &bHasView);
+    const bool bForceKeep = !TrackedRiderMovements.IsEmpty() || UFPSFurnitureRestComponent::HasSeatedPlayerOnActor(World, this);
+    const FPSWorkerHeadAppearance::EOutpostVisualAction Action = FPSWorkerHeadAppearance::EvaluateOutpostResidency(
+        Now, Dist, bHasView, bAssetsBound, bForceKeep, /*bHiddenResting*/ false, LastVisualNeededAt);
+
+    if (Action == FPSWorkerHeadAppearance::EOutpostVisualAction::Release)
+    {
+        if (bAssetsBound || VisualLoadHandle.IsValid())
+        {
+            ReleaseVisuals();
+        }
+        return;
+    }
+    if (Action == FPSWorkerHeadAppearance::EOutpostVisualAction::PreloadOnly)
+    {
+        if (!bAssetsBound)
+        {
+            EnsureVisualPreload();
+        }
+        return;
+    }
+    if (Action == FPSWorkerHeadAppearance::EOutpostVisualAction::KeepOrHydrate && !bAssetsBound)
+    {
+        if (!bHasView || bForceKeep)
+        {
+            LoadAndApplyLocalAssets();
+        }
+        else
+        {
+            EnsureVisualPreload();
+            if (!VisualLoadHandle.IsValid() || VisualLoadHandle->HasLoadCompleted())
+            {
+                LoadAndApplyLocalAssets();
+            }
+        }
+    }
 }
 
 void ALumberMillTimberWagon::UpdateWalkDeckForLoadState(bool bLoaded)
@@ -274,18 +449,19 @@ void ALumberMillTimberWagon::UpdateWalkDeckForLoadState(bool bLoaded)
 
     if (bLoaded)
     {
-        // Loaded 11-log stack walkable top at Z=156.0 cm (standing player top 332 cm < East Portcullis 340..480 cm!).
-        BedWalkDeck->SetBoxExtent(FVector(115.f, 56.f, 34.f), true);
-        BedWalkDeck->SetRelativeLocation(FVector(-33.f, 0.f, 122.f));
+        // Loaded 11-log stack walkable top at Z=174 cm strictly inside cargo zone X=[-140..+52] (ZERO rear bench/divider overlap!).
+        BedWalkDeck->SetBoxExtent(FVector(96.f, 56.f, 40.f), true);
+        BedWalkDeck->SetRelativeLocation(FVector(-44.f, 0.f, 134.f));
     }
     else
     {
-        // Empty oak plank cargo bed top at exact BED_TOP_Z = 95.0 cm.
-        BedWalkDeck->SetBoxExtent(FVector(117.f, 62.f, 6.f), true);
-        BedWalkDeck->SetRelativeLocation(FVector(-29.f, 0.f, 89.f));
+        // Empty oak plank cargo bed top at exact BED_TOP_Z = 95.0 cm strictly inside X=[-142..+85].
+        BedWalkDeck->SetBoxExtent(FVector(113.5f, 61.f, 6.f), true);
+        BedWalkDeck->SetRelativeLocation(FVector(-28.5f, 0.f, 89.f));
     }
 
-    // If timber logs load while a player is already standing inside the empty cargo bed, smoothly lift them onto the logs!
+    // If timber logs load while a player is standing inside the empty cargo bed, smoothly lift them onto the logs
+    // (NEVER lift players seated on the rear tailboard passenger bench!).
     if (bRisingOntoLogs && GetWorld())
     {
         const FTransform WagonTf = GetActorTransform();
@@ -293,16 +469,16 @@ void ALumberMillTimberWagon::UpdateWalkDeckForLoadState(bool bLoaded)
         {
             APlayerController* PC = It->Get();
             ACharacter* Char = PC ? Cast<ACharacter>(PC->GetPawn()) : nullptr;
-            if (!IsValid(Char)) continue;
+            if (!IsValid(Char) || UFPSFurnitureRestComponent::IsResting(Char)) continue;
             const UCharacterMovementComponent* CMC = Char->GetCharacterMovement();
             const bool bBasedOnDeck = (CMC && CMC->GetMovementBaseObject() == BedWalkDeck.Get());
             const FVector LocalPos = WagonTf.InverseTransformPosition(Char->GetActorLocation());
             const float HalfH = Char->GetCapsuleComponent() ? Char->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 88.f;
             const double FootLocalZ = LocalPos.Z - double(HalfH);
-            const bool bInsideCargoBox = (LocalPos.X >= -154.0 && LocalPos.X <= 92.0 && FMath::Abs(LocalPos.Y) <= 68.0 && FootLocalZ >= 72.0 && FootLocalZ < 156.0);
+            const bool bInsideCargoBox = (LocalPos.X >= -141.0 && LocalPos.X <= 86.0 && FMath::Abs(LocalPos.Y) <= 64.0 && FootLocalZ >= 72.0 && FootLocalZ < 174.0);
             if (bBasedOnDeck || bInsideCargoBox)
             {
-                const FVector LiftedLocal(LocalPos.X, FMath::Clamp(LocalPos.Y, -50.0, 50.0), 156.0 + double(HalfH) + 3.0);
+                const FVector LiftedLocal(FMath::Clamp(LocalPos.X, -135.0, 48.0), FMath::Clamp(LocalPos.Y, -50.0, 50.0), 174.0 + double(HalfH) + 3.0);
                 Char->SetActorLocation(WagonTf.TransformPosition(LiftedLocal), false, nullptr, ETeleportType::TeleportPhysics);
             }
         }
@@ -400,6 +576,8 @@ void ALumberMillTimberWagon::ApplyArtAssets(
     if (HorseSK)
     {
         HorseMesh->SetSkeletalMeshAsset(HorseSK);
+        HorseMesh->SetVisibility(true, false);
+        HorseMesh->SetComponentTickEnabled(true);
         // Mirror StableRidingHorse.cpp exact forward derivation (pelvis -> mouth_socket -> +X).
         const auto& Ref = HorseSK->GetRefSkeleton();
         const int32 Mouth = Ref.FindBoneIndex(TEXT("mouth_socket"));
@@ -412,6 +590,7 @@ void ALumberMillTimberWagon::ApplyArtAssets(
         if (HorseManeSK)
         {
             HorseManeMesh->SetSkeletalMeshAsset(HorseManeSK);
+            HorseManeMesh->SetVisibility(true, false);
             HorseManeMesh->SetLeaderPoseComponent(HorseMesh);
             HorseManeMesh->SetComponentTickEnabled(false);
         }
@@ -424,10 +603,12 @@ void ALumberMillTimberWagon::ApplyArtAssets(
     bAssetsBound = true;
 
     UpdateWalkDeckForLoadState(NetState.bLoaded);
-    bHorseWalking = false;
-    if (HorseIdleClip && HorseMesh->GetSkeletalMeshAsset())
+    const bool bMovingNow = IsInTransit() && FMath::Abs(NetState.SpeedCmPerSec) > 5.f;
+    bHorseWalking = bMovingNow;
+    UAnimSequence* InitClip = bMovingNow ? HorseWalkClip.Get() : HorseIdleClip.Get();
+    if (InitClip && HorseMesh->GetSkeletalMeshAsset())
     {
-        HorseMesh->PlayAnimation(HorseIdleClip, true);
+        HorseMesh->PlayAnimation(InitClip, true);
     }
 }
 
@@ -499,6 +680,10 @@ void ALumberMillTimberWagon::SetAuthoritativeState(ELumberWagonPhase InPhase, bo
         SetNetUpdateFrequency(DesiredNetHz);
     }
 
+    if (bPhaseChanged || bInTransit)
+    {
+        SetActorTickInterval(0.f);
+    }
     if (bPhaseChanged)
     {
         bParkedPoseSettled = false;
@@ -577,21 +762,29 @@ void ALumberMillTimberWagon::RefreshDualSeatLayout()
     }
     if (HerbCargoCrateMesh)
     {
-        if (bHasHerbCargo && !HerbCargoCrateMesh->GetStaticMesh())
+        if (GetNetMode() != NM_DedicatedServer && bAssetsBound)
         {
-            if (auto* CrateSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageWarehouse/Props/SM_xchoej3_tier_2/StaticMeshes/SM_WarehouseQuixel_CrateA.SM_WarehouseQuixel_CrateA")))
+            if (bHasHerbCargo && !HerbCargoCrateMesh->GetStaticMesh())
             {
-                HerbCargoCrateMesh->SetStaticMesh(CrateSM);
+                if (auto* CrateSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageWarehouse/Props/SM_xchoej3_tier_2/StaticMeshes/SM_WarehouseQuixel_CrateA.SM_WarehouseQuixel_CrateA")))
+                {
+                    HerbCargoCrateMesh->SetStaticMesh(CrateSM);
+                }
             }
+            // Sit cleanly in the 36 cm forward deck pocket behind the Researcher's seat (0.0 cm clip with logs X<=51 or rear passenger bench!)
+            HerbCargoCrateMesh->SetRelativeLocation(FVector(69.f, 26.f, 95.1f));
+            HerbCargoCrateMesh->SetVisibility(bHasHerbCargo);
         }
-        // Sit neatly behind the timber logs when loaded, or centered on empty oak deck!
-        HerbCargoCrateMesh->SetRelativeLocation(NetState.bLoaded ? FVector(-136.f, 22.f, 95.f) : FVector(-118.f, 22.f, 95.f));
-        HerbCargoCrateMesh->SetVisibility(bHasHerbCargo);
+        else
+        {
+            HerbCargoCrateMesh->SetVisibility(false);
+        }
     }
 }
 
 void ALumberMillTimberWagon::OnRep_NetState()
 {
+    SetActorTickInterval(0.f);
     UpdateWalkDeckForLoadState(NetState.bLoaded);
     RefreshDualSeatLayout();
     EnsureRouteAndTerrain();
@@ -664,14 +857,21 @@ void ALumberMillTimberWagon::UpdateRayTracingVisibility(bool bForce)
 void ALumberMillTimberWagon::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    UpdateRayTracingVisibility(false);
-    SyncRidingCharacterTickOrder();
+    UpdateVisualResidency(false);
+    if (bAssetsBound)
+    {
+        UpdateRayTracingVisibility(false);
+    }
+    const bool bMoving = IsInTransit() && FMath::Abs(NetState.SpeedCmPerSec) > 5.f;
+    if (bMoving || bAssetsBound || !TrackedRiderMovements.IsEmpty() || !bParkedPoseSettled)
+    {
+        SyncRidingCharacterTickOrder();
+    }
     EnsureRouteAndTerrain();
     if (!bRouteBuilt) return;
 
     const float Dt = FMath::Clamp(DeltaSeconds, 0.f, 0.25f);
     const ELumberWagonPhase Phase = GetPhase();
-    const bool bMoving = IsInTransit() && FMath::Abs(NetState.SpeedCmPerSec) > 5.f;
     const bool bReturning = (Phase == ELumberWagonPhase::ReturningToMill);
 
     float TargetDist = NetState.DistanceCm;
@@ -724,11 +924,20 @@ void ALumberMillTimberWagon::Tick(float DeltaSeconds)
         bParkedPoseSettled = !bMoving && FMath::IsNearlyEqual(VisualDistanceCm, TargetDist, 0.05f);
     }
 
-    UpdateHorseAnimation(bMoving, FMath::Abs(NetState.SpeedCmPerSec));
-    UpdateDynamicReins();
-    if (bMoving)
+    if (bAssetsBound)
     {
-        TryPlayHoofSound(FMath::Abs(NetState.SpeedCmPerSec));
+        UpdateHorseAnimation(bMoving, FMath::Abs(NetState.SpeedCmPerSec));
+        UpdateDynamicReins();
+        if (bMoving)
+        {
+            TryPlayHoofSound(FMath::Abs(NetState.SpeedCmPerSec));
+        }
+    }
+
+    const float DesiredTick = (!bMoving && bParkedPoseSettled && !bAssetsBound && TrackedRiderMovements.IsEmpty()) ? 0.25f : 0.f;
+    if (!FMath::IsNearlyEqual(GetActorTickInterval(), DesiredTick, 0.01f))
+    {
+        SetActorTickInterval(DesiredTick);
     }
 }
 
@@ -853,8 +1062,15 @@ void ALumberMillTimberWagon::ApplyRoutePose(float DistanceCm, bool bFacingReturn
     // Keep HorseMesh & HarnessMesh coupled tightly to hinged draft shafts (tiny <= 3 cm ground micro-conform only if needed)
     const double PostHingeGroundZ = SampleGroundZ(FVector2D(HorseLoc.X, HorseLoc.Y));
     const float MicroZAdj = FMath::Clamp(float(PostHingeGroundZ - HorseLoc.Z), -3.f, 3.f);
-    HorseMesh->SetRelativeLocation(FVector(0.f, 0.f, MicroZAdj));
-    HarnessMesh->SetRelativeLocation(FVector(0.f, 0.f, MicroZAdj));
+    const FVector TargetMicroLoc(0.f, 0.f, MicroZAdj);
+    if (!HorseMesh->GetRelativeLocation().Equals(TargetMicroLoc, 0.05))
+    {
+        HorseMesh->SetRelativeLocation(TargetMicroLoc);
+    }
+    if (!HarnessMesh->GetRelativeLocation().Equals(TargetMicroLoc, 0.05))
+    {
+        HarnessMesh->SetRelativeLocation(TargetMicroLoc);
+    }
 
     // Roll all 4 wheels accurately by distance traveled!
     // In UE left-handed coordinates, decreasing Pitch (-angle) rolls the wheel top (+Z) forward (+X).

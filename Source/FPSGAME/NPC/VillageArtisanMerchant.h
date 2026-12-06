@@ -49,6 +49,7 @@ protected:
     virtual void BeginPlay() override;
     FResidentConversationFacing ConversationFacing;
     void OnDressed();
+    void OnAppearanceReleased();
 
 private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UVillageArtisanVitalsComponent> Vitals;

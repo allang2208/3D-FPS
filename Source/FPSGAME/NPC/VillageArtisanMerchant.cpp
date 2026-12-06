@@ -70,6 +70,11 @@ void AVillageArtisanMerchant::OnDressed()
     if (Vitals->IsDowned()) PlayWoundedPose();
 }
 
+void AVillageArtisanMerchant::OnAppearanceReleased()
+{
+    StandingIdle = nullptr;
+}
+
 void AVillageArtisanMerchant::ResumeWorkPose()
 {
     if (!StandingIdle || GetNetMode() == NM_DedicatedServer || Vitals->IsDowned()) return;

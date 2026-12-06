@@ -8,6 +8,7 @@
 class APlayerController;
 class UCapsuleComponent;
 class USkeletalMeshComponent;
+struct FStreamableHandle;
 
 /**
  * Replicated Astronomer / Scientist NPC at the Mountain-Top Observatory
@@ -33,6 +34,7 @@ public:
     static constexpr float CapsuleRadius = 30.f;
 
     virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
     void SetRescued(bool bInRescued);
@@ -60,8 +62,14 @@ private:
 
     TWeakObjectPtr<APlayerController> LocalConversationViewer;
     TWeakObjectPtr<UObservatoryScientistAnimInstance> ScientistAnim;
+    TSharedPtr<FStreamableHandle> VisualLoadHandle;
+    FTimerHandle ResidencyTimer;
     bool bAppearanceApplied = false;
+    double LastVisualNeededAt = -1.0;
 
+    void EnsureVisualPreload();
     void ApplyAppearance();
+    void ReleaseAppearance();
+    void UpdateVisualResidency();
     void PushAnimState(bool bSnapImmediate);
 };

@@ -609,7 +609,7 @@ void AStableRidingHorse::UpdateHorseRayTracingVisibility(bool bForce)
     NextHorseRTCheckAt=Now+0.5;
 
     bool bWantRT=true;
-    if(!Rider && !bMarketShowcase && StableGround::GHorseRTDistCm>0.f)
+    if(!Rider && StableGround::GHorseRTDistCm>0.f)
     {
         bool bHasView=false;
         const double Dist=VillagePresentationView::Distance(*World,GetActorLocation(),0.,&bHasView);
@@ -684,7 +684,7 @@ void AStableRidingHorse::Tick(float Delta)
     {
         auto* Move=GetCharacterMovement();
         const auto Tack=TackBonuses();
-        const float BaseSpeed=Throttle<0.f?125.f:(bRiddenCanter?1160.f:220.f);
+        const float BaseSpeed=Throttle<0.f?93.75f:(bRiddenCanter?870.f:165.f);
         const float AffixSpeed=AffixBonuses.BaseMoveMultiplier*(bRiddenCanter?AffixBonuses.CanterSpeedMultiplier:1.f);
         Move->MaxWalkSpeed=BaseSpeed*Traits.SpeedScale()*AffixSpeed*(1.f+Tack.SpeedBonus)*MovementScale;
         SmoothedSteering=FMath::Lerp(SmoothedSteering,Steering,1.f-FMath::Exp(-13.f*Delta));
@@ -730,6 +730,15 @@ void AStableRidingHorse::Tick(float Delta)
     UpdateSecondaryMotionTelemetry(Delta);
     UpdateGait(Delta);
     Mane->UpdateMotion(Delta);
+
+    // Throttle tick cadence for distant, stationary, unmounted horses (>25 m outside RT radius) with zero mount-latency impact.
+    const bool bFarParkedIdle = !Rider && !Leader && !bFollowing && !InJump() && !RecentlyClearedRider.IsValid()
+        && !bHorseRTVisible && GetVelocity().SizeSquared2D() < 1.f;
+    const float DesiredTick = bFarParkedIdle ? 0.15f : 0.f;
+    if (!FMath::IsNearlyEqual(GetActorTickInterval(), DesiredTick, 0.01f))
+    {
+        SetActorTickInterval(DesiredTick);
+    }
 }
 double AStableRidingHorse::PointToHorseSegmentDistSq2D(const FVector& Point, const AStableRidingHorse& Horse)
 {
@@ -853,8 +862,8 @@ void AStableRidingHorse::UpdateGait(float Delta)
         }
     }
     const bool bBacking=FVector::DotProduct(GetVelocity(),GetActorForwardVector())<-8.f;
-    if(bBacking || Speed<275.f)bUsingCanterGait=false;
-    else if(Speed>335.f)bUsingCanterGait=true;
+    if(bBacking || Speed<206.f)bUsingCanterGait=false;
+    else if(Speed>251.f)bUsingCanterGait=true;
     UAnimSequence* Clip=bUsingCanterGait?CanterAnimation.Get():(Speed>8.f||IsSteppingInPlace())?WalkAnimation.Get():
         (!Rider&&!Leader&&!bLeftStall?StallAnimation.Get():IdleAnimation.Get());
     if(!Clip)return;
@@ -862,7 +871,7 @@ void AStableRidingHorse::UpdateGait(float Delta)
     float Rate=1.f;
     if(Clip==WalkAnimation||Clip==CanterAnimation)
     {
-        Rate=FMath::Clamp(Speed/(Clip==WalkAnimation?220.f:660.f),Clip==CanterAnimation?.60f:.45f,Clip==CanterAnimation?2.f:1.52f);
+        Rate=FMath::Clamp(Speed/(Clip==WalkAnimation?220.f:660.f),Clip==CanterAnimation?.55f:.38f,Clip==CanterAnimation?2.f:1.52f);
         if(Clip==WalkAnimation)
         {
             const float StepRate=WalkAnimation->GetPlayLength()*FMath::Abs(int(PivotDegreesPerSecond))/60.f;

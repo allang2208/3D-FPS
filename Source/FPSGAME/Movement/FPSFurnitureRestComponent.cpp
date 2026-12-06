@@ -1,4 +1,5 @@
 #include "FPSFurnitureRestComponent.h"
+#include "HorseRiderComponent.h"
 #include "../PostProcessShaderGuardSubsystem.h"
 #include "../FPSGAMECharacter.h"
 #include "../FPSGAMEPlayerController.h"
@@ -32,6 +33,11 @@ DEFINE_LOG_CATEGORY_STATIC(LogFurnitureRest,Log,All);
 
 namespace FurnitureRest
 {
+constexpr float MovingAlignDurationSec=0.38f;
+constexpr float MovingEnterTrimStartSec=1.25f;
+constexpr float MovingExitDurationSec=0.55f;
+constexpr float MovingExitClipSpanSec=1.15f;
+
 struct FSlot { FVector Seat,Focus; float Yaw=90.f; FName Kind; FString Label; bool bMirror=false; };
 struct FProfile
 {
@@ -141,6 +147,21 @@ void UFPSFurnitureRestComponent::OutlineLoaded()
 }
 bool UFPSFurnitureRestComponent::IsResting(const AActor* Actor)
 {const auto* Rest=Actor?Actor->FindComponentByClass<UFPSFurnitureRestComponent>():nullptr;return Rest&&Rest->IsResting();}
+bool UFPSFurnitureRestComponent::HasSeatedPlayerOnActor(const UWorld* World,const AActor* MountActor)
+{
+    if(!World||!IsValid(MountActor))return false;
+    if(const AGameStateBase* GS=World->GetGameState())
+    {
+        for(const APlayerState* PS:GS->PlayerArray)
+        {
+            const APawn* P=PS?PS->GetPawn():nullptr;
+            const auto* Rest=P?P->FindComponentByClass<UFPSFurnitureRestComponent>():nullptr;
+            if(Rest&&Rest->IsMovingSeat()&&IsValid(Rest->State.MountComponent)&&Rest->State.MountComponent->GetOwner()==MountActor)
+                return true;
+        }
+    }
+    return false;
+}
 bool UFPSFurnitureRestComponent::IsRestingInBed() const
 {
     if(State.Phase!=3)return false;
@@ -153,8 +174,175 @@ float UFPSFurnitureRestComponent::Clock() const
 {const auto* GS=GetWorld()->GetGameState();return GS?GS->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds();}
 float UFPSFurnitureRestComponent::PhaseDuration() const
 {
+    if(State.bMovingSeat)
+    {
+        if(State.Phase==1)return FurnitureRest::MovingAlignDurationSec;
+        if(State.Phase==2)return FMath::Max(0.25f,FurnitureRest::Duration(GetWorld(),State.Kind,TEXT("Enter"))-FurnitureRest::MovingEnterTrimStartSec);
+        if(State.Phase==4)return FurnitureRest::MovingExitDurationSec;
+        return FurnitureRest::Duration(GetWorld(),State.Kind,TEXT("Idle"));
+    }
     if(State.Phase==1)return .6f;
     return FurnitureRest::Duration(GetWorld(),State.Kind,State.Phase==4?TEXT("Exit"):State.Phase==3?TEXT("Idle"):TEXT("Enter"));
+}
+FTransform UFPSFurnitureRestComponent::LiveSeatRoot() const
+{
+    if(State.bMovingSeat&&IsValid(State.MountComponent))
+    {
+        return State.Root*State.MountComponent->GetComponentTransform();
+    }
+    return State.Root;
+}
+void UFPSFurnitureRestComponent::SyncMountTickPrerequisite()
+{
+    AActor* DesiredOwner=(IsResting()&&State.bMovingSeat&&IsValid(State.MountComponent))
+        ? State.MountComponent->GetOwner() : nullptr;
+    if(ActiveMountOwner.Get()!=DesiredOwner)
+    {
+        if(AActor* Prev=ActiveMountOwner.Get())
+        {
+            RemoveTickPrerequisiteActor(Prev);
+        }
+        ActiveMountOwner=DesiredOwner;
+        if(DesiredOwner)
+        {
+            AddTickPrerequisiteActor(DesiredOwner);
+        }
+    }
+    const bool bWantMeshPrereq=(DesiredOwner!=nullptr);
+    if(bWantMeshPrereq!=bActiveMeshPrereq)
+    {
+        if(Character.IsValid()&&Character->GetMesh())
+        {
+            if(bWantMeshPrereq)Character->GetMesh()->AddTickPrerequisiteComponent(this);
+            else Character->GetMesh()->RemoveTickPrerequisiteComponent(this);
+        }
+        bActiveMeshPrereq=bWantMeshPrereq;
+    }
+    USkeletalMeshComponent* DesiredBodyMesh=nullptr;
+    if(bWantMeshPrereq&&Character.IsValid())
+    {
+        if(auto* Body=Character->FindComponentByClass<UFPSPlayerBodyComponent>())
+            DesiredBodyMesh=Body->GetBodyMesh();
+    }
+    if(ActiveTickBodyMesh.Get()!=DesiredBodyMesh)
+    {
+        if(USkeletalMeshComponent* PrevBody=ActiveTickBodyMesh.Get())
+        {
+            PrevBody->RemoveTickPrerequisiteComponent(this);
+        }
+        ActiveTickBodyMesh=DesiredBodyMesh;
+        if(DesiredBodyMesh)
+        {
+            DesiredBodyMesh->AddTickPrerequisiteComponent(this);
+        }
+    }
+}
+bool UFPSFurnitureRestComponent::ResolveMovingWagonSeat(
+    const FHitResult& Hit,FTransform& Transform,int32& Slot,FName& Kind,FVector& Seat,float& Yaw,bool& bOccupied,
+    FString* OutCaption,FString* OutSlotLabel,FVector* OutLocalSeat,float* OutLocalYaw) const
+{
+    const UPrimitiveComponent* Comp=Hit.GetComponent();
+    if(!Comp||!Comp->ComponentHasTag(TEXT("Wagon.PlayerSeat")))return false;
+    const AActor* Wagon=Comp->GetOwner();
+    if(!IsValid(Wagon))return false;
+    Transform=Wagon->GetActorTransform();
+    if(FVector::DotProduct(Transform.GetUnitAxis(EAxis::Z),FVector::UpVector)<0.85f)return false;
+
+    // Extended rear oiled-oak tailboard bench (top Z=97.0 cm, footrest Z=48.5 cm = exact Bench 48.5 cm delta, Yaw=180 deg rearward!).
+    struct FWagonSlotDef { FVector Seat; FVector Focus; float Yaw; const TCHAR* Label; };
+    static const FWagonSlotDef Slots[2]={
+        {FVector(-169.0,-28.0,97.0),FVector(-172.0,-28.0,100.0),180.f,TEXT("车尾左座")},
+        {FVector(-169.0, 28.0,97.0),FVector(-172.0, 28.0,100.0),180.f,TEXT("车尾右座")},
+    };
+
+    bool Occupied[2]={false,false};
+    const bool bAuthority=GetOwner()->HasAuthority();
+    auto RecordWagonOccupant=[&](const UFPSFurnitureRestComponent* Other)
+    {
+        if(!Other||Other==this||!Other->IsResting()||!Other->State.bMovingSeat)return;
+        if(Other->State.MountComponent!=Comp)return;
+        if(Other->State.SlotIndex>=0&&Other->State.SlotIndex<2)Occupied[Other->State.SlotIndex]=true;
+    };
+    if(bAuthority)
+    {
+        for(const auto& Occupant:FurnitureRest::Library(GetWorld()).Occupants)
+            RecordWagonOccupant(Occupant.Get());
+    }
+    else if(const auto* GameState=GetWorld()->GetGameState())
+    {
+        for(const APlayerState* Player:GameState->PlayerArray)
+            if(const auto* OtherPawn=Player?Player->GetPawn():nullptr)
+                RecordWagonOccupant(OtherPawn->FindComponentByClass<UFPSFurnitureRestComponent>());
+    }
+
+    float Best=TNumericLimits<float>::Max(),BestFree=Best;
+    Slot=INDEX_NONE;int32 FreeSlot=INDEX_NONE;
+    for(int32 I=0;I<2;++I)
+    {
+        const FVector P=Transform.TransformPosition(Slots[I].Focus);
+        const float D=FVector::DistSquared(P,Hit.ImpactPoint);
+        if(D<Best){Best=D;Slot=I;bOccupied=Occupied[I];}
+        if(!Occupied[I]&&D<BestFree){BestFree=D;FreeSlot=I;}
+    }
+    if(Slot==INDEX_NONE)return false;
+    if(bOccupied&&FreeSlot!=INDEX_NONE){Slot=FreeSlot;bOccupied=false;}
+
+    Kind=FName(TEXT("Bench"));
+    Seat=Transform.TransformPosition(Slots[Slot].Seat);
+    Yaw=Transform.Rotator().Yaw+Slots[Slot].Yaw;
+    if(OutLocalSeat)*OutLocalSeat=Slots[Slot].Seat;
+    if(OutLocalYaw)*OutLocalYaw=Slots[Slot].Yaw;
+    if(OutSlotLabel)*OutSlotLabel=Slots[Slot].Label;
+    if(OutCaption)
+    {
+        if(Comp->ComponentHasTag(TEXT("Wagon.PlayerSeat.Lumber")))*OutCaption=TEXT("运木马车");
+        else if(Comp->ComponentHasTag(TEXT("Wagon.PlayerSeat.Quarry")))*OutCaption=TEXT("运石马车");
+        else if(Comp->ComponentHasTag(TEXT("Wagon.PlayerSeat.IronMine")))*OutCaption=TEXT("运铁马车");
+        else *OutCaption=TEXT("运输马车");
+    }
+    return true;
+}
+bool UFPSFurnitureRestComponent::FindMovingSeatExit(const AActor* MountActor,const FTransform& LiveRoot,FVector& OutExit) const
+{
+    if(!Character.IsValid()||!GetWorld())return false;
+    const auto* Cap=Character->GetCapsuleComponent();
+    const float H=Cap->GetScaledCapsuleHalfHeight();
+    FCollisionQueryParams FloorQ(SCENE_QUERY_STAT(FurnitureRestWagonExitFloor),false,GetOwner());
+    if(IsValid(MountActor))FloorQ.AddIgnoredActor(MountActor);
+
+    TArray<FVector,TInlineAllocator<8>> Candidates;
+    if(IsValid(MountActor))
+    {
+        const FTransform WagonTf=MountActor->GetActorTransform();
+        const float PrefY=(State.SlotIndex==1)?1.f:-1.f;
+        Candidates.Add(WagonTf.TransformPosition(FVector(-258.0,PrefY*30.0,40.0)));
+        Candidates.Add(WagonTf.TransformPosition(FVector(-236.0,PrefY*92.0,40.0)));
+        Candidates.Add(WagonTf.TransformPosition(FVector(-195.0,PrefY*142.0,40.0)));
+        Candidates.Add(WagonTf.TransformPosition(FVector(-258.0,-PrefY*30.0,40.0)));
+        Candidates.Add(WagonTf.TransformPosition(FVector(-195.0,-PrefY*142.0,40.0)));
+        Candidates.Add(WagonTf.TransformPosition(FVector(-288.0,0.0,40.0)));
+    }
+    else
+    {
+        const FVector Base=LiveRoot.GetLocation();
+        Candidates.Add(Base+LiveRoot.GetUnitAxis(EAxis::X)*85.0);
+        Candidates.Add(Base);
+    }
+
+    FVector SoftFallback=FVector::ZeroVector;
+    bool bHasSoftFallback=false;
+    for(const FVector& Cand:Candidates)
+    {
+        FHitResult Floor;
+        if(!GetWorld()->LineTraceSingleByChannel(Floor,Cand+FVector(0,0,170.f),Cand-FVector(0,0,280.f),ECC_Visibility,FloorQ)
+            ||Floor.ImpactNormal.Z<0.60f)continue;
+        const FVector P=Floor.ImpactPoint+FVector(0,0,H+4.f);
+        if(!bHasSoftFallback){SoftFallback=P;bHasSoftFallback=true;}
+        if(ExitClear(P)){OutExit=P;return true;}
+    }
+    if(bHasSoftFallback){OutExit=SoftFallback;return true;}
+    OutExit=LiveRoot.GetLocation()+FVector(0,0,H+65.f);
+    return true;
 }
 bool UFPSFurnitureRestComponent::ResolveFocus(FHitResult& Hit,FTransform& Transform,int32& Slot,FName& Kind,FVector& Seat,float& Yaw,bool& bOccupied) const
 {
@@ -166,7 +354,12 @@ bool UFPSFurnitureRestComponent::ResolveFocus(FHitResult& Hit,FTransform& Transf
     FVector Eye=Pawn->GetMeleeAimTransform().GetLocation();FRotator View=Pawn->GetControlRotation();
     if(Pawn->IsLocallyControlled())ColdSteelWorldInteraction::GetReachViewPoint(PC,Eye,View);
     FCollisionQueryParams Q(SCENE_QUERY_STAT(FurnitureRestFocus),false,Pawn);
-    if(!GetWorld()->LineTraceSingleByChannel(Hit,Eye,Eye+View.Vector()*250.f,ECC_Visibility,Q))return false;
+    if(!GetWorld()->LineTraceSingleByChannel(Hit,Eye,Eye+View.Vector()*265.f,ECC_Visibility,Q))return false;
+    if(ResolveMovingWagonSeat(Hit,Transform,Slot,Kind,Seat,Yaw,bOccupied))
+    {
+        Hit.Item=INDEX_NONE;
+        return true;
+    }
     const auto* Mesh=Cast<UStaticMeshComponent>(Hit.GetComponent());
     if(!Mesh||!Mesh->GetStaticMesh())return false;
     const auto* Profile=FurnitureRest::Library(GetWorld()).Profiles.Find(Mesh->GetStaticMesh()->GetPathName());
@@ -227,7 +420,7 @@ bool UFPSFurnitureRestComponent::ResolveFocus(FHitResult& Hit,FTransform& Transf
 void UFPSFurnitureRestComponent::ClearFocus()
 {
     FocusMesh.Reset();FocusInstance=FocusSlot=INDEX_NONE;
-    CachedPrompt.Reset();LastFocusTime=-1.;
+    CachedPrompt.Reset();CachedFocusHint=FFurnitureFocusHint{};LastFocusTime=-1.;
     if(Outline && Outline->GetStaticMesh())
     {
         Outline->SetVisibility(false);
@@ -235,22 +428,67 @@ void UFPSFurnitureRestComponent::ClearFocus()
         Outline->SetStaticMesh(nullptr);
     }
 }
-FString UFPSFurnitureRestComponent::UpdateFocus(bool bAllowed)
+FFurnitureFocusHint UFPSFurnitureRestComponent::UpdateFocusHint(bool bAllowed)
 {
-    if(!Character.IsValid()||!Character->IsLocallyControlled()||!bAllowed){ClearFocus();return FString();}
+    if(!Character.IsValid()||!Character->IsLocallyControlled()||!bAllowed){ClearFocus();return FFurnitureFocusHint{};}
     if(IsResting())
     {
         ClearFocus();
-        return State.Phase==4?TEXT("起身中"):State.Phase==1||State.Phase==2?TEXT("就位中"):TEXT("起身离开");
+        FFurnitureFocusHint Hint;
+        if(State.bMovingSeat)
+        {
+            FString WagonTitle=ActiveFurnitureCaption;
+            if(WagonTitle.IsEmpty()&&IsValid(State.MountComponent))
+            {
+                if(State.MountComponent->ComponentHasTag(TEXT("Wagon.PlayerSeat.Lumber")))WagonTitle=TEXT("运木马车");
+                else if(State.MountComponent->ComponentHasTag(TEXT("Wagon.PlayerSeat.Quarry")))WagonTitle=TEXT("运石马车");
+                else if(State.MountComponent->ComponentHasTag(TEXT("Wagon.PlayerSeat.IronMine")))WagonTitle=TEXT("运铁马车");
+                else WagonTitle=TEXT("运输马车");
+            }
+            Hint.Title=WagonTitle.IsEmpty()?TEXT("运输马车"):WagonTitle;
+            if(State.Phase==4){Hint.Action=TEXT("下车中");Hint.bAction=false;}
+            else if(State.Phase==1||State.Phase==2){Hint.Action=TEXT("上车就座");Hint.bAction=false;}
+            else{Hint.Action=TEXT("下车离开");Hint.bAction=true;}
+            return Hint;
+        }
+        Hint.Title=ActiveFurnitureCaption.IsEmpty()?TEXT("家具"):ActiveFurnitureCaption;
+        if(State.Phase==4){Hint.Action=TEXT("起身中");Hint.bAction=false;}
+        else if(State.Phase==1||State.Phase==2){Hint.Action=TEXT("就位中");Hint.bAction=false;}
+        else{Hint.Action=TEXT("起身离开");Hint.bAction=true;}
+        return Hint;
     }
     const double Now=GetWorld()->GetTimeSeconds();
-    if(LastFocusTime>=0.&&Now>=LastFocusTime&&Now-LastFocusTime<.06)return CachedPrompt;
+    if(LastFocusTime>=0.&&Now>=LastFocusTime&&Now-LastFocusTime<.06)return CachedFocusHint;
     LastFocusTime=Now;
     FHitResult Hit;FTransform T;int32 Slot;FName Kind;FVector Seat;float Yaw;bool bOccupied;
-    if(!ResolveFocus(Hit,T,Slot,Kind,Seat,Yaw,bOccupied)){ClearFocus();LastFocusTime=Now;return FString();}
+    if(!ResolveFocus(Hit,T,Slot,Kind,Seat,Yaw,bOccupied)){ClearFocus();LastFocusTime=Now;return FFurnitureFocusHint{};}
+    FString WagonCaption,WagonSlotLabel;
+    if(ResolveMovingWagonSeat(Hit,T,Slot,Kind,Seat,Yaw,bOccupied,&WagonCaption,&WagonSlotLabel))
+    {
+        if(Outline)Outline->SetVisibility(false);
+        FocusMesh.Reset();FocusInstance=INDEX_NONE;FocusSlot=Slot;FocusTransform=T;
+        ActiveFurnitureCaption=WagonCaption;
+        if(bOccupied)
+        {
+            CachedPrompt=WagonCaption+TEXT(" · 座位已满");
+            CachedFocusHint={WagonCaption,WagonSlotLabel,TEXT("座位已满"),false};
+            return CachedFocusHint;
+        }
+        const FString Verb=TEXT("坐上搭乘");
+        CachedPrompt=WagonCaption+TEXT(" · ")+WagonSlotLabel+TEXT(" · ")+Verb;
+        CachedFocusHint={WagonCaption,WagonSlotLabel,Verb,true};
+        return CachedFocusHint;
+    }
     auto* Mesh=CastChecked<UStaticMeshComponent>(Hit.GetComponent());
     const auto& Profile=FurnitureRest::Library(GetWorld()).Profiles.FindChecked(Mesh->GetStaticMesh()->GetPathName());
-    if(bOccupied){ClearFocus();LastFocusTime=Now;CachedPrompt=Profile.Caption+TEXT(" · 已被占用");return CachedPrompt;}
+    const FString& Label=Profile.Slots.IsValidIndex(Slot)?Profile.Slots[Slot].Label:FString();
+    if(bOccupied)
+    {
+        ClearFocus();LastFocusTime=Now;
+        CachedPrompt=Profile.Caption+TEXT(" · 已被占用");
+        CachedFocusHint={Profile.Caption,Label,TEXT("已被占用"),false};
+        return CachedFocusHint;
+    }
     if(FocusMesh!=Mesh||FocusInstance!=Hit.Item||!T.Equals(FocusTransform))
     {
         if(!Outline)
@@ -271,9 +509,18 @@ FString UFPSFurnitureRestComponent::UpdateFocus(bool bAllowed)
     }
     if(Outline)Outline->SetVisibility(true);
     FocusMesh=Mesh;FocusInstance=Hit.Item;FocusSlot=Slot;FocusTransform=T;
+    ActiveFurnitureCaption=Profile.Caption;
     const auto* Type=FurnitureRest::Library(GetWorld()).Types.Find(Kind);
-    const FString& Label=Profile.Slots[Slot].Label;
-    CachedPrompt=Profile.Caption+(Label.IsEmpty()?FString():TEXT(" · ")+Label)+(Type&&Type->bLying?TEXT(" · 躺下"):TEXT(" · 坐下"));return CachedPrompt;
+    const FString Verb=(Type&&Type->bLying)?TEXT("躺下"):TEXT("坐下");
+    CachedPrompt=Profile.Caption+(Label.IsEmpty()?FString():TEXT(" · ")+Label)+TEXT(" · ")+Verb;
+    CachedFocusHint={Profile.Caption,Label,Verb,true};
+    return CachedFocusHint;
+}
+FString UFPSFurnitureRestComponent::UpdateFocus(bool bAllowed)
+{
+    const FFurnitureFocusHint Hint=UpdateFocusHint(bAllowed);
+    if(!Hint.IsValid())return FString();
+    return IsResting()?Hint.Action:CachedPrompt;
 }
 bool UFPSFurnitureRestComponent::Interact()
 {
@@ -281,17 +528,25 @@ bool UFPSFurnitureRestComponent::Interact()
     FHitResult Hit;FTransform T;int32 Slot;FName Kind;FVector Seat;float Yaw;bool bOccupied;
     if(!ResolveFocus(Hit,T,Slot,Kind,Seat,Yaw,bOccupied))return false;
     if(bOccupied)return true;
-    // Each initiating player owns presentation readiness. A listen server can
-    // legitimately have the remote player's full-body animation unloaded.
+    // Each initiating player owns presentation readiness.
     const auto* Body=Character->FindComponentByClass<UFPSPlayerBodyComponent>();
     const auto* Anim=Body&&Body->GetBodyMesh()?Cast<UFPSPlayerBodyAnimInstance>(Body->GetBodyMesh()->GetAnimInstance()):nullptr;
     if(!Anim)return true;
     for(const TCHAR* Phase:{TEXT("Enter"),TEXT("Idle"),TEXT("Exit")})
         if(!Anim->Clips.FindRef(FurnitureRest::ClipKey(Kind,Phase)))return true;
+    const bool bIsWagonSeat=(Hit.GetComponent()&&Hit.GetComponent()->ComponentHasTag(TEXT("Wagon.PlayerSeat")));
+    if(bIsWagonSeat)
+    {
+        if(GetOwner()->HasAuthority())StartMovingSeatRest(Hit.GetComponent(),Slot);
+        else ServerInteractMovingSeat(Hit.GetComponent(),Slot);
+        return true;
+    }
     if(GetOwner()->HasAuthority())StartRest();else ServerInteract();
     return true;
 }
 void UFPSFurnitureRestComponent::ServerInteract_Implementation(){StartRest();}
+void UFPSFurnitureRestComponent::ServerInteractMovingSeat_Implementation(UPrimitiveComponent* TargetMount,int32 PreferredSlot)
+{StartMovingSeatRest(TargetMount,PreferredSlot);}
 bool UFPSFurnitureRestComponent::ExitClear(const FVector& Position) const
 {
     if(!Character.IsValid())return false;
@@ -300,26 +555,165 @@ bool UFPSFurnitureRestComponent::ExitClear(const FVector& Position) const
     return !GetWorld()->OverlapBlockingTestByChannel(Position,FQuat::Identity,ECC_Pawn,
         FCollisionShape::MakeCapsule(Cap->GetScaledCapsuleRadius(),Cap->GetScaledCapsuleHalfHeight()),Q);
 }
-bool UFPSFurnitureRestComponent::FindExit(const FTransform& Root,FVector& Exit,FName Kind,bool bMirror,bool bFitted) const
+bool UFPSFurnitureRestComponent::FindExit(const FTransform& Root,FVector& Exit,FName Kind,bool bMirror,bool bFitted,const UPrimitiveComponent* IgnoreFurniture,bool bRequireReachableFromPawn) const
 {
     const auto* Cap=Character->GetCapsuleComponent();const float H=Cap->GetScaledCapsuleHalfHeight();
     FCollisionQueryParams Q(SCENE_QUERY_STAT(FurnitureRestFloor),false,GetOwner());
+    FCollisionQueryParams WallQ=Q;
+    if(IgnoreFurniture)WallQ.AddIgnoredComponent(IgnoreFurniture);
+    FCollisionQueryParams ApproachQ(SCENE_QUERY_STAT(FurnitureRestApproach),false,GetOwner());
     const auto* Type=FurnitureRest::Library(GetWorld()).Types.Find(Kind);if(!Type)return false;
-    // The animation ends at its authored entry point; validate that destination.
-    const FVector Candidate=Root.TransformPosition(FurnitureRest::EntryOffset(*Type,bMirror));
-    FHitResult Floor;
-    const float Up=bFitted?34.f:100.f, Down=bFitted?38.f:220.f;
-    if(!GetWorld()->LineTraceSingleByChannel(Floor,Candidate+FVector(0,0,Up),Candidate-FVector(0,0,Down),ECC_Visibility,Q)
-        ||Floor.ImpactNormal.Z<.7f)return false;
-    // A standing spot on the other side of a wall or a table is not a usable transfer.
-    if(bFitted)
+    const FVector PawnLoc=Character->GetActorLocation();
+    const auto TryCandidate=[&](const FVector& Candidate)
     {
-        const FVector Clearance(0,0,Type->bLying?98.:68.);
-        if(GetWorld()->LineTraceTestByChannel(Root.GetLocation()+Clearance,Candidate+Clearance,ECC_Visibility,Q))return false;
+        FHitResult Floor;
+        const float Up=bFitted?34.f:100.f, Down=bFitted?38.f:220.f;
+        if(!GetWorld()->LineTraceSingleByChannel(Floor,Candidate+FVector(0,0,Up),Candidate-FVector(0,0,Down),ECC_Visibility,Q)
+            ||Floor.ImpactNormal.Z<.7f)return false;
+        // A standing spot on the other side of a wall or a table is not a usable transfer.
+        // Ignore the target furniture itself so tall chair/bed box colliders do not self-block the seat center.
+        if(bFitted)
+        {
+            const FVector Clearance(0,0,Type->bLying?98.:68.);
+            if(GetWorld()->LineTraceTestByChannel(Root.GetLocation()+Clearance,Candidate+Clearance,ECC_Visibility,WallQ))return false;
+        }
+        const FVector P=Floor.ImpactPoint+FVector(0,0,H+2.f);
+        if(!ExitClear(P))return false;
+        if(bRequireReachableFromPawn&&!Type->bLying)
+        {
+            if(GetWorld()->SweepTestByChannel(PawnLoc,P,FQuat::Identity,ECC_Pawn,
+                FCollisionShape::MakeCapsule(Cap->GetScaledCapsuleRadius(),H-2.f),ApproachQ))return false;
+        }
+        Exit=P;return true;
+    };
+    // The animation ends at its authored entry point; validate that destination first.
+    const FVector EntryOff=FurnitureRest::EntryOffset(*Type,bMirror);
+    if(TryCandidate(Root.TransformPosition(EntryOff)))return true;
+    // Fitted chairs pulled neatly up to dining tables, desks, or vanities have their straight-ahead
+    // +70 cm spot occupied by the tabletop; allow clean side-step / rear-corner entry & exit beside
+    // the chair while preserving the natural seated facing toward the table/desk.
+    if(bFitted&&!Type->bLying)
+    {
+        const float BaseDist=FMath::Max(70.f,float(EntryOff.Size2D()));
+        const float PreferSide=FVector::DotProduct(PawnLoc-Root.GetLocation(),Root.GetUnitAxis(EAxis::Y))>=0.f?1.f:-1.f;
+        TArray<FVector,TInlineAllocator<24>> Candidates;
+        for(float Dist:{BaseDist,BaseDist+14.f})
+        {
+            if(Dist>BaseDist)Candidates.Add(Root.TransformPosition(FVector(Dist,0.f,0.f)));
+            for(float Mag:{45.f,75.f,105.f,135.f,165.f})
+            {
+                for(float Sign:{PreferSide,-PreferSide})
+                {
+                    const FVector SideOff=FRotator(0.f,Mag*Sign,0.f).RotateVector(FVector(Dist,0.f,0.f));
+                    Candidates.Add(Root.TransformPosition(SideOff));
+                }
+            }
+            Candidates.Add(Root.TransformPosition(FVector(-Dist,0.f,0.f)));
+        }
+        // When entering, test spots nearest the player's actual standing side first so approaching
+        // from behind a desk/dining chair never gets blocked sweeping through the chair backrest.
+        if(bRequireReachableFromPawn)
+        {
+            Candidates.Sort([&PawnLoc](const FVector& A,const FVector& B)
+            {
+                return FVector::DistSquared2D(A,PawnLoc)<FVector::DistSquared2D(B,PawnLoc);
+            });
+        }
+        for(const FVector& Cand:Candidates)
+        {
+            if(TryCandidate(Cand))return true;
+        }
     }
-    const FVector P=Floor.ImpactPoint+FVector(0,0,H+2.f);
-    if(!ExitClear(P))return false;
-    Exit=P;return true;
+    return false;
+}
+void UFPSFurnitureRestComponent::StartMovingSeatRest(UPrimitiveComponent* TargetMount,int32 PreferredSlot)
+{
+    if(IsResting()||!Character.IsValid()||!IsValid(TargetMount)||!TargetMount->ComponentHasTag(TEXT("Wagon.PlayerSeat")))return;
+    auto* Pawn=Character.Get();const auto* PC=Cast<APlayerController>(Pawn->GetController());
+    const auto* Health=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
+    if(!PC||AFPSGAMEPlayerController::BlocksOngoingActions(PC)||(Health&&Health->IsDead())||
+        !Pawn->GetCharacterMovement()->IsMovingOnGround()||Pawn->IsTraversing()||Pawn->bIsCrouched||
+        Pawn->IsDodging()||Pawn->IsSliding()||UHorseRiderComponent::IsRiding(Pawn))
+    {return;}
+
+    AActor* WagonActor=TargetMount->GetOwner();
+    if(!IsValid(WagonActor)||WagonActor->IsActorBeingDestroyed())return;
+    const FTransform WagonWorld=WagonActor->GetActorTransform();
+    if(FVector::DotProduct(WagonWorld.GetUnitAxis(EAxis::Z),FVector::UpVector)<0.85f)return;
+
+    struct FWagonSlotDef { FVector Seat; float Yaw; const TCHAR* Label; };
+    static const FWagonSlotDef Slots[2]={
+        {FVector(-169.0,-28.0,97.0),180.f,TEXT("车尾左座")},
+        {FVector(-169.0, 28.0,97.0),180.f,TEXT("车尾右座")},
+    };
+
+    bool Occupied[2]={false,false};
+    for(const auto& Occupant:FurnitureRest::Library(GetWorld()).Occupants)
+    {
+        const UFPSFurnitureRestComponent* Other=Occupant.Get();
+        if(!Other||Other==this||!Other->IsResting()||!Other->State.bMovingSeat)continue;
+        if(Other->State.MountComponent!=TargetMount)continue;
+        if(Other->State.SlotIndex>=0&&Other->State.SlotIndex<2)Occupied[Other->State.SlotIndex]=true;
+    }
+
+    int32 Slot=FMath::Clamp(PreferredSlot,0,1);
+    if(Occupied[Slot])
+    {
+        const int32 Alt=1-Slot;
+        if(Occupied[Alt])return;
+        Slot=Alt;
+    }
+
+    const FName Kind(TEXT("Bench"));
+    const auto* Type=FurnitureRest::Library(GetWorld()).Types.Find(Kind);if(!Type)return;
+    const FVector LocalSeat=Slots[Slot].Seat;
+    const float LocalYaw=Slots[Slot].Yaw;
+    const FVector SeatWorldPos=WagonWorld.TransformPosition(LocalSeat);
+    // Allow generous 420 cm 2D server validation radius to tolerate 100-150 ms client RTT when chasing a moving 470 cm/s wagon!
+    if(FVector::Dist2D(Pawn->GetActorLocation(),SeatWorldPos)>420.f)return;
+
+    const float HalfHeight=Pawn->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+    const FTransform MountWorld=TargetMount->GetComponentTransform();
+    const FVector AnchorInWagon=LocalSeat-FVector(0.0,0.0,Type->SurfaceHeight);
+    const FTransform SeatWorld=FTransform(FRotator(0.f,LocalYaw,0.f),AnchorInWagon)*WagonWorld;
+    const FTransform SeatLocalInMount=SeatWorld.GetRelativeTransform(MountWorld);
+
+    FVector ApproachFeet=Pawn->GetActorLocation()-FVector(0.0,0.0,HalfHeight);
+    const FVector DeltaFromSeat=ApproachFeet-SeatWorld.GetLocation();
+    if(DeltaFromSeat.Size2D()>240.0)
+    {
+        ApproachFeet=SeatWorld.GetLocation()+DeltaFromSeat.GetSafeNormal2D()*240.0;
+        ApproachFeet.Z=Pawn->GetActorLocation().Z-HalfHeight;
+    }
+    const FTransform ApproachLocalInMount=FTransform(Pawn->GetActorRotation(),ApproachFeet).GetRelativeTransform(MountWorld);
+
+    FString WagonCaption=TEXT("运输马车");
+    if(TargetMount->ComponentHasTag(TEXT("Wagon.PlayerSeat.Lumber")))WagonCaption=TEXT("运木马车");
+    else if(TargetMount->ComponentHasTag(TEXT("Wagon.PlayerSeat.Quarry")))WagonCaption=TEXT("运石马车");
+    else if(TargetMount->ComponentHasTag(TEXT("Wagon.PlayerSeat.IronMine")))WagonCaption=TEXT("运铁马车");
+
+    SavedTransform=Pawn->GetActorTransform();
+    FFurnitureRestState Next;
+    Next.Kind=Kind;
+    Next.Root=SeatLocalInMount;
+    Next.Approach=ApproachLocalInMount;
+    Next.SlotIndex=Slot;
+    Next.SlotLocation=SeatWorldPos;
+    Next.bMirror=false;
+    Next.GroundZ=SeatWorld.GetLocation().Z;
+    Next.SeatFloorCorrection=0.f;
+    Next.MountComponent=TargetMount;
+    Next.bMovingSeat=true;
+    FindMovingSeatExit(WagonActor,SeatWorld,Next.Exit);
+
+    State=Next;
+    ActiveMesh.Reset();ActiveInstance=INDEX_NONE;ActiveTransform=WagonWorld;bActiveFitted=false;
+    ActiveMountComponent=TargetMount;ActiveFurnitureCaption=WagonCaption;
+    FurnitureRest::Library(GetWorld()).Occupants.AddUnique(this);
+    LastHealth=Health?Health->Health:0.f;
+    UE_LOG(LogTemp,Display,TEXT("FurnitureRest: moving_wagon=%s slot=%d (%s) seat_local=(%.1f,%.1f,%.1f)"),
+        *WagonActor->GetName(),Slot,Slots[Slot].Label,LocalSeat.X,LocalSeat.Y,LocalSeat.Z);
+    SetPhase(1);
 }
 void UFPSFurnitureRestComponent::StartRest()
 {
@@ -327,11 +721,18 @@ void UFPSFurnitureRestComponent::StartRest()
     auto* Pawn=Character.Get();const auto* PC=Cast<APlayerController>(Pawn->GetController());
     const auto* Health=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
     if(!PC||AFPSGAMEPlayerController::BlocksOngoingActions(PC)||(Health&&Health->IsDead())||
-        !Pawn->GetCharacterMovement()->IsMovingOnGround()||Pawn->IsTraversing()||Pawn->bIsCrouched)
+        !Pawn->GetCharacterMovement()->IsMovingOnGround()||Pawn->IsTraversing()||Pawn->bIsCrouched||
+        Pawn->IsDodging()||Pawn->IsSliding()||UHorseRiderComponent::IsRiding(Pawn))
     {UE_LOG(LogFurnitureRest,Verbose,TEXT("Start denied pawn=%s controller=%d blocked=%d dead=%d grounded=%d traversal=%d crouched=%d"),*Pawn->GetName(),PC!=nullptr,PC&&AFPSGAMEPlayerController::BlocksOngoingActions(PC),Health&&Health->IsDead(),Pawn->GetCharacterMovement()->IsMovingOnGround(),Pawn->IsTraversing(),Pawn->bIsCrouched);return;}
     FHitResult Hit;FTransform T;int32 Slot;FName Kind;FVector Seat;float Yaw;bool bOccupied;
     if(!ResolveFocus(Hit,T,Slot,Kind,Seat,Yaw,bOccupied)||bOccupied)
     {UE_LOG(LogFurnitureRest,Verbose,TEXT("Start denied pawn=%s focus/occupied=%d"),*Pawn->GetName(),bOccupied);return;}
+    const float HalfHeight=Pawn->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+    if(Hit.GetComponent()&&Hit.GetComponent()->ComponentHasTag(TEXT("Wagon.PlayerSeat")))
+    {
+        StartMovingSeatRest(Hit.GetComponent(),Slot);
+        return;
+    }
     const auto* TargetMesh=CastChecked<UStaticMeshComponent>(Hit.GetComponent());
     const auto& Profile=FurnitureRest::Library(GetWorld()).Profiles.FindChecked(TargetMesh->GetStaticMesh()->GetPathName());
     const auto& Selected=Profile.Slots[Slot];
@@ -341,15 +742,11 @@ void UFPSFurnitureRestComponent::StartRest()
     FFurnitureRestState Next;Next.Kind=Kind;Next.Root=FTransform(FRotator(0,Yaw,0),Anchor);
     Next.SlotIndex=Slot;Next.SlotLocation=T.TransformPosition(Selected.Focus);Next.bMirror=Selected.bMirror;
     const bool bFitted=!Profile.FittedComponentTags.IsEmpty();
-    const float HalfHeight=Pawn->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
-    FCollisionQueryParams Route(SCENE_QUERY_STAT(FurnitureRestApproach),false,Pawn);
     const auto TryRoute=[&](float Facing,bool bMirror)
     {
         const FTransform Root(FRotator(0,Facing,0),Anchor);
         FVector Exit;
-        if(!FindExit(Root,Exit,Kind,bMirror,bFitted))return false;
-        if(!Type->bLying&&GetWorld()->SweepTestByChannel(Pawn->GetActorLocation(),Exit,FQuat::Identity,ECC_Pawn,
-            FCollisionShape::MakeCapsule(Pawn->GetCapsuleComponent()->GetScaledCapsuleRadius(),HalfHeight-2.f),Route))return false;
+        if(!FindExit(Root,Exit,Kind,bMirror,bFitted,TargetMesh,!Type->bLying))return false;
         Next.Root=Root;Next.Exit=Exit;Next.bMirror=bMirror;return true;
     };
     bool bFound=false;
@@ -400,7 +797,17 @@ void UFPSFurnitureRestComponent::ServerLeave_Implementation()
     if(!IsResting()||State.Phase==4)return;
     // E during entry waits until the seated pose, avoiding a pose discontinuity.
     if(State.Phase!=3)return;
-    FVector Exit;if(!FindExit(State.Root,Exit,State.Kind,State.bMirror,bActiveFitted))return;
+    if(State.bMovingSeat)
+    {
+        const FTransform CurWorldRoot=LiveSeatRoot();
+        const AActor* WagonActor=IsValid(State.MountComponent)?State.MountComponent->GetOwner():nullptr;
+        FindMovingSeatExit(WagonActor,CurWorldRoot,State.Exit);
+        // Freeze world-space launch transform so hop-off smoothly steps onto stationary road behind moving wagon!
+        State.Approach=CurWorldRoot;
+        SetPhase(4);
+        return;
+    }
+    FVector Exit;if(!FindExit(State.Root,Exit,State.Kind,State.bMirror,bActiveFitted,ActiveMesh.Get()))return;
     State.Exit=Exit;SetPhase(4);
 }
 void UFPSFurnitureRestComponent::OnRep_State(){ApplyState();}
@@ -410,7 +817,8 @@ void UFPSFurnitureRestComponent::ApplyState()
     auto* Pawn=Character.Get();auto* Move=Pawn->GetCharacterMovement();
     if(IsResting()&&!bApplied)
     {
-        bApplied=true;SavedCollision=Pawn->GetCapsuleComponent()->GetCollisionEnabled();
+        bApplied=true;bAppliedMovingSeat=State.bMovingSeat;
+        SavedCollision=Pawn->GetCapsuleComponent()->GetCollisionEnabled();
         // Rest begins on ground. A late replica may already have received MOVE_None.
         SavedMovement=Move->MovementMode==MOVE_None?uint8(MOVE_Walking):uint8(Move->MovementMode);bSavedControllerYaw=Pawn->bUseControllerRotationYaw;
         if(Pawn->IsLocallyControlled())Pawn->InterruptActionsForPriority(false);
@@ -424,14 +832,22 @@ void UFPSFurnitureRestComponent::ApplyState()
             Pawn->SetActorLocationAndRotation(State.Approach.GetLocation()+FVector(0,0,Pawn->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()),
                 State.Approach.GetRotation(),false,nullptr,ETeleportType::TeleportPhysics);
         // Keep damage queries enabled. Movement is disabled; no capsule sweep drives the pose.
+        SyncMountTickPrerequisite();
         SetComponentTickEnabled(true);ClearFocus();
     }
     else if(!IsResting()&&bApplied)
     {
-        bApplied=false;
+        const bool bWasMoving=bAppliedMovingSeat;
+        bApplied=false;bAppliedMovingSeat=false;
+        SyncMountTickPrerequisite();
         const auto* Health=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
         const bool Dead=Health&&Health->IsDead();
         EndRestCamera(Dead);
+        // Mirror HorseRiderComponent client exit: snap client pawn onto verified State.Exit BEFORE re-enabling collision & MOVE_Walking!
+        if(!Dead&&bWasMoving&&!GetOwner()->HasAuthority()&&!State.Exit.IsNearlyZero())
+        {
+            Pawn->SetActorLocation(State.Exit,false,nullptr,ETeleportType::TeleportPhysics);
+        }
         if(!Dead)Pawn->GetCapsuleComponent()->SetCollisionEnabled(SavedCollision);
         Pawn->bUseControllerRotationYaw=bSavedControllerYaw;
         if(!Dead)Move->SetMovementMode(EMovementMode(SavedMovement));
@@ -445,24 +861,43 @@ void UFPSFurnitureRestComponent::FinishRest()
     if(!Character.IsValid())return;
     FurnitureRest::Library(GetWorld()).Occupants.RemoveSingleSwap(this);
     Character->SetActorLocation(State.Exit,false,nullptr,ETeleportType::TeleportPhysics);
-    SetPhase(0);ActiveMesh.Reset();
+    State.MountComponent=nullptr;State.bMovingSeat=false;
+    SetPhase(0);ActiveMesh.Reset();ActiveMountComponent.Reset();
 }
 void UFPSFurnitureRestComponent::TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Tick)
 {
     Super::TickComponent(Delta,Type,Tick);if(!Character.IsValid()||!IsResting())return;
+    SyncMountTickPrerequisite();
     auto* Pawn=Character.Get();
     if(GetOwner()->HasAuthority())
     {
         const auto* Health=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
-        bool Gone=!ActiveMesh.IsValid()||!ActiveMesh->IsQueryCollisionEnabled()||!ActiveMesh->GetOwner()->GetActorEnableCollision();
-        if(!Gone)
+        bool Gone=false;
+        if(State.bMovingSeat)
         {
-            FTransform Current=ActiveMesh->GetComponentTransform();
-            if(const auto* Instances=Cast<UInstancedStaticMeshComponent>(ActiveMesh.Get()))
-                Gone=!Instances->GetInstanceTransform(ActiveInstance,Current,true);
-            Gone|=!Current.Equals(ActiveTransform,.5f);
+            const AActor* MountOwner=IsValid(State.MountComponent)?State.MountComponent->GetOwner():nullptr;
+            Gone=!IsValid(State.MountComponent)||!IsValid(MountOwner)||MountOwner->IsActorBeingDestroyed();
         }
-        if(Gone||!Pawn->GetController()||(Health&&Health->IsDead())){FinishRest();return;}
+        else
+        {
+            Gone=!ActiveMesh.IsValid()||!ActiveMesh->IsQueryCollisionEnabled()||!ActiveMesh->GetOwner()->GetActorEnableCollision();
+            if(!Gone)
+            {
+                FTransform Current=ActiveMesh->GetComponentTransform();
+                if(const auto* Instances=Cast<UInstancedStaticMeshComponent>(ActiveMesh.Get()))
+                    Gone=!Instances->GetInstanceTransform(ActiveInstance,Current,true);
+                Gone|=!Current.Equals(ActiveTransform,.5f);
+            }
+        }
+        if(Gone||!Pawn->GetController()||(Health&&Health->IsDead()))
+        {
+            if(State.bMovingSeat)
+            {
+                const AActor* MountOwner=IsValid(State.MountComponent)?State.MountComponent->GetOwner():nullptr;
+                FindMovingSeatExit(MountOwner,LiveSeatRoot(),State.Exit);
+            }
+            FinishRest();return;
+        }
         if(Health&&Health->Health<LastHealth&&State.Phase==3)ServerLeave_Implementation();
         if(Health)LastHealth=Health->Health;
         // Damage may have just changed Idle to Exit and reset Started. Never
@@ -472,36 +907,70 @@ void UFPSFurnitureRestComponent::TickComponent(float Delta,ELevelTick Type,FActo
         {
             if(State.Phase==4)
             {
-                if(!ExitClear(State.Exit)&&!FindExit(State.Root,State.Exit,State.Kind,State.bMirror,bActiveFitted)){SetPhase(3);return;}
+                if(State.bMovingSeat)
+                {
+                    if(!ExitClear(State.Exit))
+                    {
+                        const AActor* MountOwner=IsValid(State.MountComponent)?State.MountComponent->GetOwner():nullptr;
+                        FindMovingSeatExit(MountOwner,LiveSeatRoot(),State.Exit);
+                    }
+                    FinishRest();return;
+                }
+                if(!ExitClear(State.Exit)&&!FindExit(State.Root,State.Exit,State.Kind,State.bMirror,bActiveFitted,ActiveMesh.Get())){SetPhase(3);return;}
                 FinishRest();return;
             }
             SetPhase(State.Phase+1);
         }
     }
-    FTransform Root=State.Root;
     const auto* RestType=FurnitureRest::Library(GetWorld()).Types.Find(State.Kind);if(!RestType)return;
-    const FVector EntryOffset=FurnitureRest::EntryOffset(*RestType,State.bMirror);
-    const float EntryYaw=FurnitureRest::EntryYaw(*RestType,State.bMirror);
     const float CurrentAge=FMath::Max(0.f,Clock()-State.Started);
-    if(State.Phase==1)
+    const float HalfHeight=Pawn->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+    FTransform Root=LiveSeatRoot();
+    if(State.bMovingSeat)
     {
-        const float Weight=FurnitureRest::Ease(CurrentAge/.18f);
-        const FQuat EntryTurn(FVector::UpVector,FMath::DegreesToRadians(EntryYaw));
-        const FTransform Entry(State.Root.GetRotation()*EntryTurn,State.Root.TransformPosition(EntryOffset));
-        Root.Blend(State.Approach,Entry,FurnitureRest::Ease(CurrentAge/.6f));
-        Root.SetRotation(Root.GetRotation()*FQuat(FVector::UpVector,FMath::DegreesToRadians(-EntryYaw*Weight)));
-        Root.AddToTranslation(-Root.GetRotation().RotateVector(EntryOffset)*Weight);
+        if(State.Phase!=4&&!IsValid(State.MountComponent))return;
+        if(State.Phase==1)
+        {
+            const FTransform LiveApproach=State.Approach*State.MountComponent->GetComponentTransform();
+            const FTransform TargetRoot=Root;
+            const float Alpha=FurnitureRest::Ease(CurrentAge/FurnitureRest::MovingAlignDurationSec);
+            Root.Blend(LiveApproach,TargetRoot,Alpha);
+            Root.AddToTranslation(FVector(0.0,0.0,FMath::Sin(Alpha*PI)*12.0));
+        }
+        else if(State.Phase==4)
+        {
+            const float Alpha=FurnitureRest::Ease(CurrentAge/FurnitureRest::MovingExitDurationSec);
+            const FVector ExitFeet=State.Exit-FVector(0.0,0.0,HalfHeight);
+            const FRotator ExitRot(0.f,State.Approach.Rotator().Yaw,0.f);
+            const FTransform ExitTarget(ExitRot,ExitFeet);
+            Root.Blend(State.Approach,ExitTarget,Alpha);
+            Root.AddToTranslation(FVector(0.0,0.0,FMath::Sin(Alpha*PI)*14.0));
+        }
     }
-    if(State.Phase==4)
+    else
     {
-        const float End=PhaseDuration();
-        const FVector Feet=State.Exit-FVector(0,0,Pawn->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
-        const float PoseWeight=1.f-FurnitureRest::Ease((CurrentAge-(End-.18f))/.18f);
-        Root.SetRotation(Root.GetRotation()*FQuat(FVector::UpVector,FMath::DegreesToRadians(EntryYaw*(1.f-PoseWeight))));
-        const FVector EntryFeet=State.Root.TransformPosition(EntryOffset);
-        Root.SetLocation(EntryFeet-Root.GetRotation().RotateVector(EntryOffset)*PoseWeight+(Feet-EntryFeet)*(1.f-PoseWeight));
+        const FVector EntryOffset=FurnitureRest::EntryOffset(*RestType,State.bMirror);
+        const float EntryYaw=FurnitureRest::EntryYaw(*RestType,State.bMirror);
+        if(State.Phase==1)
+        {
+            const float Weight=FurnitureRest::Ease(CurrentAge/.18f);
+            const FQuat EntryTurn(FVector::UpVector,FMath::DegreesToRadians(EntryYaw));
+            const FTransform Entry(State.Root.GetRotation()*EntryTurn,State.Root.TransformPosition(EntryOffset));
+            Root.Blend(State.Approach,Entry,FurnitureRest::Ease(CurrentAge/.6f));
+            Root.SetRotation(Root.GetRotation()*FQuat(FVector::UpVector,FMath::DegreesToRadians(-EntryYaw*Weight)));
+            Root.AddToTranslation(-Root.GetRotation().RotateVector(EntryOffset)*Weight);
+        }
+        if(State.Phase==4)
+        {
+            const float End=PhaseDuration();
+            const FVector Feet=State.Exit-FVector(0,0,HalfHeight);
+            const float PoseWeight=1.f-FurnitureRest::Ease((CurrentAge-(End-.18f))/.18f);
+            Root.SetRotation(Root.GetRotation()*FQuat(FVector::UpVector,FMath::DegreesToRadians(EntryYaw*(1.f-PoseWeight))));
+            const FVector EntryFeet=State.Root.TransformPosition(EntryOffset);
+            Root.SetLocation(EntryFeet-Root.GetRotation().RotateVector(EntryOffset)*PoseWeight+(Feet-EntryFeet)*(1.f-PoseWeight));
+        }
     }
-    Pawn->SetActorLocationAndRotation(Root.GetLocation()+FVector(0,0,Pawn->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()),Root.GetRotation(),false,nullptr,ETeleportType::TeleportPhysics);
+    Pawn->SetActorLocationAndRotation(Root.GetLocation()+FVector(0,0,HalfHeight),Root.GetRotation(),false,nullptr,ETeleportType::TeleportPhysics);
     if(auto* PC=Cast<APlayerController>(Pawn->GetController());PC&&Pawn->IsLocallyControlled())
     {
         FRotator Look=PC->GetControlRotation();
@@ -519,6 +988,32 @@ void UFPSFurnitureRestComponent::AnimationSample(FName& Clip,float& Seconds,floa
     Clip=NAME_None;Seconds=Weight=0.f;if(!IsResting())return;
     const float Age=FMath::Max(0.f,Clock()-State.Started);
     Clip=FurnitureRest::ClipKey(State.Kind,State.Phase==4?TEXT("Exit"):State.Phase==3?TEXT("Idle"):TEXT("Enter"));
+    if(State.bMovingSeat)
+    {
+        const float FullDur=FurnitureRest::Duration(GetWorld(),State.Kind,State.Phase==4?TEXT("Exit"):State.Phase==3?TEXT("Idle"):TEXT("Enter"));
+        if(State.Phase==1)
+        {
+            Seconds=FMath::Min(FurnitureRest::MovingEnterTrimStartSec,FullDur);
+            Weight=FurnitureRest::Ease(Age/0.28f);
+        }
+        else if(State.Phase==2)
+        {
+            Seconds=FMath::Min(FurnitureRest::MovingEnterTrimStartSec+Age,FullDur);
+            Weight=1.f;
+        }
+        else if(State.Phase==3)
+        {
+            Seconds=FMath::Fmod(Age,FMath::Max(0.1f,FullDur));
+            Weight=1.f;
+        }
+        else
+        {
+            const float T=FMath::Clamp(Age/FurnitureRest::MovingExitDurationSec,0.f,1.f);
+            Seconds=FMath::Min(T*FurnitureRest::MovingExitClipSpanSec,FullDur);
+            Weight=1.f-FurnitureRest::Ease((Age-(FurnitureRest::MovingExitDurationSec-0.20f))/0.20f);
+        }
+        return;
+    }
     Seconds=State.Phase==1?0.f:State.Phase==3?FMath::Fmod(Age,PhaseDuration()):FMath::Min(Age,PhaseDuration());
     Weight=State.Phase==1?FurnitureRest::Ease(Age/.18f):State.Phase==4?1.f-FurnitureRest::Ease((Age-(PhaseDuration()-.18f))/.18f):1.f;
 }
@@ -558,7 +1053,7 @@ void UFPSFurnitureRestComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
     if(IsResting()&&GetOwner()->HasAuthority())
         FurnitureRest::Library(GetWorld()).Occupants.RemoveSingleSwap(this);
-    State.Phase=0;ApplyState();ClearFocus();if(Outline)Outline->DestroyComponent();
+    State.Phase=0;State.MountComponent=nullptr;State.bMovingSeat=false;ApplyState();ClearFocus();if(Outline)Outline->DestroyComponent();
     if(OutlineLoad)OutlineLoad->CancelHandle();
     if(OutlineMaterial&&Character.IsValid()&&Character->FirstPersonCamera)
         UFPSPostProcessShaderGuardSubsystem::RemoveCameraBlendable(GetWorld(),Character->FirstPersonCamera,OutlineMaterial);

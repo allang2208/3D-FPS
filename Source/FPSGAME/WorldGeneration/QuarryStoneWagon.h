@@ -5,12 +5,14 @@
 #include "QuarryStoneWagon.generated.h"
 
 class USceneComponent;
+class UBoxComponent;
 class UStaticMeshComponent;
 class USkeletalMeshComponent;
 class ATemperateHillsWorld;
 class UAnimSequence;
 class USoundBase;
 class USoundAttenuation;
+struct FStreamableHandle;
 
 UENUM()
 enum class EQuarryWagonPhase : uint8
@@ -53,6 +55,7 @@ public:
     AQuarryStoneWagon();
 
     virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
     virtual void Tick(float DeltaSeconds) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
@@ -89,6 +92,9 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> WagonRoot;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> ChassisMesh;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> StoneLoadMesh;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> RearFootrestStep;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> RearBenchDeck;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> RearPassengerSeatBox;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> RearLeftWheel;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> RearRightWheel;
     UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> FrontAxlePivot;
@@ -136,7 +142,14 @@ private:
     int32 HoofStepIndex = 0;
     bool bWagonRTVisible = true;
     double NextWagonRTCheckAt = -1.;
+    double NextVisualResidencyCheckAt = -1.;
+    double LastVisualNeededAt = -1.;
+    TSharedPtr<FStreamableHandle> VisualLoadHandle;
     void UpdateRayTracingVisibility(bool bForce = false);
+    void EnsureVisualPreload();
+    void LoadAndApplyLocalAssets();
+    void ReleaseVisuals();
+    void UpdateVisualResidency(bool bForce = false);
 
     void EnsureRouteAndTerrain();
     void ApplyRoutePose(float DistanceCm, bool bFacingReturn, float DeltaSeconds);

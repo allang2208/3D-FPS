@@ -11,7 +11,7 @@ struct FResearcherAnimProxy final : public FAnimInstanceProxy
     {
     }
 
-    static constexpr int32 StateCount = 8;
+    static constexpr int32 StateCount = 12;
 
     UAnimSequence* Clips[StateCount] = {};
     FPSBodyAnimation::FStrideTiming WalkStride{nullptr};
@@ -27,6 +27,7 @@ struct FResearcherAnimProxy final : public FAnimInstanceProxy
     EResearcherAnimState DesiredState = EResearcherAnimState::Idle;
     float SpeedCmPerSec = 0.f;
     float RateScale = 1.f;
+    float ExplicitTimeSec = -1.f;
     float OutNormalizedPhase = 0.f;
     bool bSnapImmediate = false;
 
@@ -53,6 +54,12 @@ struct FResearcherAnimProxy final : public FAnimInstanceProxy
             || State == EResearcherAnimState::CheckHerbRack;
     }
 
+    static bool IsOneShotTransferState(EResearcherAnimState State)
+    {
+        return State == EResearcherAnimState::BoardWagonL || State == EResearcherAnimState::BoardWagonR
+            || State == EResearcherAnimState::AlightWagonL || State == EResearcherAnimState::AlightWagonR;
+    }
+
     virtual void PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds) override
     {
         FAnimInstanceProxy::PreUpdate(InAnimInstance, DeltaSeconds);
@@ -67,6 +74,10 @@ struct FResearcherAnimProxy final : public FAnimInstanceProxy
         Clips[static_cast<int32>(EResearcherAnimState::CheckHerbRack)] = Owner->CheckHerbRackClip;
         Clips[static_cast<int32>(EResearcherAnimState::RideWagon)] = Owner->RideWagonClip;
         Clips[static_cast<int32>(EResearcherAnimState::SitTavern)] = Owner->SitTavernClip;
+        Clips[static_cast<int32>(EResearcherAnimState::BoardWagonL)] = Owner->BoardWagonLClip;
+        Clips[static_cast<int32>(EResearcherAnimState::BoardWagonR)] = Owner->BoardWagonRClip;
+        Clips[static_cast<int32>(EResearcherAnimState::AlightWagonL)] = Owner->AlightWagonLClip;
+        Clips[static_cast<int32>(EResearcherAnimState::AlightWagonR)] = Owner->AlightWagonRClip;
 
         if (!bStrideBuilt && Clips[static_cast<int32>(EResearcherAnimState::Walk)])
         {
@@ -77,6 +88,7 @@ struct FResearcherAnimProxy final : public FAnimInstanceProxy
         DesiredState = Owner->TargetState;
         SpeedCmPerSec = Owner->MoveSpeedCmPerSec;
         RateScale = FMath::Clamp(Owner->ActionRateScale, 0.7f, 1.4f);
+        ExplicitTimeSec = Owner->ExplicitTimeSec;
         bSnapImmediate = Owner->bPendingImmediateSnap;
         Owner->bPendingImmediateSnap = false;
         Owner->ActiveNormalizedPhase = OutNormalizedPhase;
@@ -112,6 +124,12 @@ struct FResearcherAnimProxy final : public FAnimInstanceProxy
                 StrideCycles = FMath::Fmod(StrideCycles + (FMath::Max(SpeedCmPerSec, 35.f) * Dt) / StrideDist, 10000.f);
                 InOutTime = WalkStride.Sample(StrideCycles);
             }
+            else if (IsOneShotTransferState(State))
+            {
+                InOutTime = (State == ActiveState && ExplicitTimeSec >= 0.f)
+                    ? FMath::Clamp(ExplicitTimeSec, 0.f, Len)
+                    : FMath::Clamp(InOutTime + Dt, 0.f, Len);
+            }
             else
             {
                 const float Rate = IsWorkState(State) ? RateScale : 1.f;
@@ -124,7 +142,8 @@ struct FResearcherAnimProxy final : public FAnimInstanceProxy
         if (BlendAlpha < 1.f)
         {
             AdvanceClip(PrevState, PrevTime);
-            BlendAlpha = FMath::Min(1.f, BlendAlpha + Dt / 0.22f);
+            const float BlendDur = (IsOneShotTransferState(ActiveState) || IsOneShotTransferState(PrevState)) ? 0.10f : 0.22f;
+            BlendAlpha = FMath::Min(1.f, BlendAlpha + Dt / BlendDur);
         }
 
         if (UAnimSequence* Cur = ResolveClip(ActiveState))

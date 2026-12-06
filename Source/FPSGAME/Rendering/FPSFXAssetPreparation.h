@@ -8,7 +8,7 @@
  * Owners retain assets and choose deadlines, GPU admission and component lifetimes. */
 struct FFPSFXAssetPreparation
 {
-    void Reset() { bCompileRequested = bPSOsRequested = false; }
+    void Reset() { bCompileRequested = bForceCompileRequested = bPSOsRequested = false; UnreadyAfterCompilePolls = 0; }
 
     bool PollScripts(UNiagaraSystem* System)
     {
@@ -23,6 +23,25 @@ struct FFPSFXAssetPreparation
         // Submit deferred requests; never synchronously wait for compilation.
         System->PollForCompilationComplete(true);
         if (System->HasOutstandingCompilationRequests(true)) return false;
+        if (!System->IsReadyToRun())
+        {
+            // Stale up-to-date hashes (e.g. saved with bForce=false) can make RequestCompile(false)
+            // return immediately while IsReadyToRun() stays false. Escalate once to bForce=true,
+            // then fail-fast instead of burning 10s per asset in background skill preparation.
+            if (!bForceCompileRequested)
+            {
+                bForceCompileRequested = true;
+                System->RequestCompile(true);
+                return false;
+            }
+            if (++UnreadyAfterCompilePolls >= 3)
+            {
+                UE_LOG(LogTemp, Warning, TEXT("FPSFXAssetPreparation: %s still !IsReadyToRun() after forced compile; skipping stall"),
+                    *GetPathNameSafe(System));
+                return true;
+            }
+            return false;
+        }
 #endif
         return System->IsReadyToRun();
     }
@@ -48,5 +67,6 @@ struct FFPSFXAssetPreparation
     }
 
 private:
-    bool bCompileRequested = false, bPSOsRequested = false;
+    bool bCompileRequested = false, bForceCompileRequested = false, bPSOsRequested = false;
+    int32 UnreadyAfterCompilePolls = 0;
 };

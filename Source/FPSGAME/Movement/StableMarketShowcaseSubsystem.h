@@ -38,8 +38,12 @@ private:
 
     bool ResolveStableFrame();
     bool FindWalkableGroundZ(const FVector& WorldRef, bool bStall, double& OutGroundZ) const;
-    void LoadClipsIfNeeded();
+    bool LoadClipsIfNeeded();
+    TSharedPtr<struct FStreamableHandle> ClipRequest;
+    UPROPERTY(Transient, DuplicateTransient)
+    bool bClipsResolved=false;
     void ClearAllShowcase(bool bFadeOut);
+    void ReleaseShowcaseForDistance();
     void SetShowcaseSleeping(bool bSleep);
     void ReconcileStock(const FGuid& ProfileId, int32 Day, const TArray<struct FStableHorseOffer>& Offers,
                         const struct FStableMountRoster& Roster, bool bFadeTransition);
@@ -58,6 +62,7 @@ private:
     int64 ActiveRosterRevision = -1;
     bool bHasInitializedOnce = false;
     double NextScanTime = 0.;
+    double LastShowcaseNeededAt = -1.;
 
     UPROPERTY(Transient) TMap<FGuid, TWeakObjectPtr<AStableRidingHorse>> LiveDisplay;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> ClipIdle;

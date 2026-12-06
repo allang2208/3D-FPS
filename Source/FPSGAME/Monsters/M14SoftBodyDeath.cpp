@@ -363,7 +363,7 @@ bool UM14SoftBodyDeathComponent::Advance(float Dt)
     for(int32 I=0;I<Velocities.Num();++I){Energy+=Velocities[I].SquaredLength();Contacts+=Grounded[I]?1:0;}
     const bool Quiet=Elapsed>2.f&&Contacts>FMath::Max(6,Data->SoftNodeCount/12)&&Energy/Velocities.Num()<.0016;
     QuietSeconds=Quiet?QuietSeconds+Dt:0.f;
-    if(QuietSeconds>.7f){bSettled=true;ReleaseBudget();if(Display)Display->BeginFrozenShadowCaching();}
+    if(QuietSeconds>.7f || Elapsed>10.f){bSettled=true;ReleaseBudget();if(Display)Display->BeginFrozenShadowCaching();}
     return bSettled;
 }
 void UM14SoftBodyDeathComponent::FreezeForBudget()

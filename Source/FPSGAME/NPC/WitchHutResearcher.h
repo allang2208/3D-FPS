@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "WitchHutResearcherAnimInstance.h"
+#include "../WorldGeneration/WagonTransferMotion.h"
 #include "WitchHutResearcher.generated.h"
 
 class UCapsuleComponent;
@@ -10,6 +11,8 @@ class USkeletalMeshComponent;
 class UStaticMeshComponent;
 class ALumberMillTimberWagon;
 class APlayerController;
+class ATemperateHillsWorld;
+struct FStreamableHandle;
 
 UENUM()
 enum class EResearcherProp : uint8
@@ -44,7 +47,9 @@ public:
     virtual void OnRep_ReplicatedMovement() override;
 
     void SetServerPresentation(EResearcherAnimState InAnim, EResearcherProp InProp, float InSpeedCmPerSec,
-        ALumberMillTimberWagon* InMountedWagon);
+        ALumberMillTimberWagon* InMountedWagon,
+        EWagonTransferMode InTransferMode = EWagonTransferMode::Seated,
+        float InTransferStartServerTime = -1.f);
     void SetWorkTempoScale(float InTempo)
     {
         if (HasAuthority()) ReplicatedWorkTempo = FMath::Clamp(InTempo, 0.85f, 1.35f);
@@ -66,23 +71,32 @@ private:
     UPROPERTY(Replicated) float ReplicatedMoveSpeed = 0.f;
     UPROPERTY(Replicated) float ReplicatedWorkTempo = 1.f;
     UPROPERTY(ReplicatedUsing=OnRep_WorkState) TWeakObjectPtr<ALumberMillTimberWagon> MountedWagon;
+    UPROPERTY(ReplicatedUsing=OnRep_WorkState) uint8 ReplicatedTransferMode = 0;
+    UPROPERTY(Replicated) float ReplicatedTransferStartTime = -1.f;
 
     UFUNCTION() void OnRep_WorkState();
 
     TWeakObjectPtr<ALumberMillTimberWagon> TickPrereqWagon;
+    TWeakObjectPtr<ATemperateHillsWorld> CachedHills;
     TWeakObjectPtr<APlayerController> LocalConversationViewer;
+    TSharedPtr<FStreamableHandle> VisualLoadHandle;
+    float ActiveTransferElapsedSec = -1.f;
     FVector ClientRepTargetLoc = FVector::ZeroVector;
     FRotator ClientRepTargetRot = FRotator::ZeroRotator;
     bool bHasClientRepTarget = false;
+    bool bWasMountedOnClient = false;
     bool bAppearanceApplied = false;
     bool bProximityRenderActive = false;
     bool bProximityInitialized = false;
     bool bRTVisible = false;
     double NextProximityCheckAt = -1.0;
     double NextRTCheckAt = -1.0;
+    double LastVisualNeededAt = -1.0;
 
     EResearcherAnimState ResolveEffectiveAnimState() const;
+    void EnsureVisualPreload();
     void ApplyAppearanceAndAnims();
+    void ReleaseAppearanceAndAnims();
     void ApplyPropAndVisibility();
     void UpdateMountedSeatTransform();
     void UpdateProximityPresentation(bool bForce = false);

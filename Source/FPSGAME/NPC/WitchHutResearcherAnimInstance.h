@@ -17,6 +17,10 @@ enum class EResearcherAnimState : uint8
     CheckHerbRack,
     RideWagon,
     SitTavern,
+    BoardWagonL,
+    BoardWagonR,
+    AlightWagonL,
+    AlightWagonR,
 };
 
 /**
@@ -41,12 +45,17 @@ public:
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> CheckHerbRackClip;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> RideWagonClip;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> SitTavernClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> BoardWagonLClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> BoardWagonRClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> AlightWagonLClip;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> AlightWagonRClip;
 
-    void SetAnimInputs(EResearcherAnimState InState, float InSpeedCmPerSec, float InActionRateScale = 1.f, bool bSnapImmediate = false)
+    void SetAnimInputs(EResearcherAnimState InState, float InSpeedCmPerSec, float InActionRateScale = 1.f, bool bSnapImmediate = false, float InExplicitTimeSec = -1.f)
     {
         TargetState = InState;
         MoveSpeedCmPerSec = InSpeedCmPerSec;
         ActionRateScale = InActionRateScale;
+        ExplicitTimeSec = InExplicitTimeSec;
         if (bSnapImmediate)
         {
             bPendingImmediateSnap = true;
@@ -65,6 +74,7 @@ private:
     EResearcherAnimState TargetState = EResearcherAnimState::Idle;
     float MoveSpeedCmPerSec = 0.f;
     float ActionRateScale = 1.f;
+    float ExplicitTimeSec = -1.f;
     float ActiveNormalizedPhase = 0.f;
     bool bPendingImmediateSnap = false;
 };

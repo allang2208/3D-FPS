@@ -5,6 +5,7 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "../WorldGeneration/FPSWorkerHeadAppearance.h"
 #include "../WorldGeneration/TemperateHillsWorld.h"
 #include "../WorldGeneration/VillagePresentationView.h"
 #include "Engine/SkeletalMesh.h"
@@ -93,10 +94,99 @@ void AChapelNun::BeginPlay()
 {
     Super::BeginPlay();
     if(GetNetMode()==NM_DedicatedServer)return;
-    TArray<FSoftObjectPath> Assets;
-    for(const TCHAR* Path:ChapelNunAssets::Paths)Assets.Emplace(Path);
-    AppearanceLoad=ATemperateHillsWorld::RequestResidentAppearance(GetWorld(),Assets,
-        FStreamableDelegate::CreateUObject(this,&AChapelNun::AssembleAppearance));
+    SetActorTickEnabled(true);
+    UpdateVisualResidency(true);
+}
+
+void AChapelNun::ReleaseAppearance()
+{
+    BudgetedCoreGroup.SafeRelease();
+    CoreHairTier=INDEX_NONE;
+    if(AppearanceLoad)
+    {
+        AppearanceLoad->CancelHandle();
+        AppearanceLoad.Reset();
+    }
+    if(bAppearanceReady)
+    {
+        PrimaryActorTick.RemovePrerequisite(Body,Body->PrimaryComponentTick);
+        PrimaryActorTick.RemovePrerequisite(Robe,Robe->PrimaryComponentTick);
+        PrimaryActorTick.RemovePrerequisite(Robe,Robe->ClothTickFunction);
+        PrimaryActorTick.RemovePrerequisite(Robe,Robe->ClothEndTickFunction);
+    }
+    for(auto* Hair:{HairCore.Get(),HairLoose.Get()})
+    {
+        if(!Hair)continue;
+        if(auto* Solver=Hair->GetNiagaraComponent(0))Solver->SetPaused(true);
+        Hair->SetGroomAsset(nullptr,nullptr);
+        Hair->EmptyOverrideMaterials();
+        Hair->SetVisibility(false);
+        Hair->SetCastShadow(false);
+        Hair->SetComponentTickEnabled(false);
+    }
+    if(Head)Head->SetPhysicsAsset(nullptr,true);
+    HairCollision=nullptr;
+    for(auto* Part:{Body.Get(),Head.Get(),Robe.Get(),Trim.Get(),Boots.Get(),NapeHair.Get()})
+    {
+        if(!Part)continue;
+        Part->Stop();
+        Part->AnimationData.AnimToPlay=nullptr;
+        Part->SetAnimInstanceClass(nullptr);
+        Part->SetLeaderPoseComponent(nullptr);
+        Part->SetSkeletalMeshAsset(nullptr);
+        Part->SetVisibility(false);
+        Part->SetVisibleInRayTracing(false);
+        Part->bEnableUpdateRateOptimizations=false;
+    }
+    bAppearanceReady=false;
+    bCoreHairActive=false;
+    bLooseHairActive=false;
+    bBodyRTVisible=false;
+    bBodyURO=false;
+    SetActorTickInterval(0.50f);
+}
+
+void AChapelNun::UpdateVisualResidency(bool bForce)
+{
+    if(GetNetMode()==NM_DedicatedServer)return;
+    UWorld* World=GetWorld();
+    if(!World||!World->IsGameWorld())return;
+    const double Now=World->GetTimeSeconds();
+    if(!bForce && Now<NextResidencyCheckAt)return;
+    NextResidencyCheckAt=Now+0.50;
+
+    bool bHasView=false;
+    const double Distance=VillagePresentationView::Distance(*World,GetActorLocation(),0.,&bHasView);
+    const FPSWorkerHeadAppearance::EOutpostVisualAction Action=FPSWorkerHeadAppearance::EvaluateOutpostResidency(
+        Now,Distance,bHasView,bAppearanceReady,bLocalConversationActive,/*bHiddenResting*/false,LastVisualNeededAt);
+
+    if(Action==FPSWorkerHeadAppearance::EOutpostVisualAction::Release)
+    {
+        if(bAppearanceReady || AppearanceLoad.IsValid())
+        {
+            ReleaseAppearance();
+        }
+        else if(!FMath::IsNearlyEqual(GetActorTickInterval(),0.50f,0.01f))
+        {
+            SetActorTickInterval(0.50f);
+        }
+        return;
+    }
+    if(Action==FPSWorkerHeadAppearance::EOutpostVisualAction::PreloadOnly ||
+       Action==FPSWorkerHeadAppearance::EOutpostVisualAction::KeepOrHydrate)
+    {
+        if(!bAppearanceReady && !AppearanceLoad.IsValid())
+        {
+            TArray<FSoftObjectPath> Assets;
+            for(const TCHAR* Path:ChapelNunAssets::Paths)Assets.Emplace(Path);
+            AppearanceLoad=ATemperateHillsWorld::RequestResidentAppearance(World,Assets,
+                FStreamableDelegate::CreateUObject(this,&AChapelNun::AssembleAppearance));
+        }
+        else if(!bAppearanceReady && AppearanceLoad.IsValid() && AppearanceLoad->HasLoadCompleted())
+        {
+            AssembleAppearance();
+        }
+    }
 }
 
 void AChapelNun::CreateHairCollision()
@@ -197,13 +287,19 @@ void AChapelNun::AssembleAppearance()
         Hair->SimulationSettings.SimulationSetup.AngularVelocityScale=.35f;
         Hair->SetVisibleInRayTracing(false);
         if(auto* Material=Cast<UMaterialInterface>(Resolve(10)))Hair->SetMaterial(0,Material);
-        Hair->AddTickPrerequisiteComponent(Head);
+        if(!bHairPrereqsAdded)Hair->AddTickPrerequisiteComponent(Head);
     }
-    HairLoose->AddCollisionComponent(Head);
-    HairLoose->AddCollisionComponent(Body);
+    if(!bHairPrereqsAdded)
+    {
+        HairLoose->AddCollisionComponent(Head);
+        HairLoose->AddCollisionComponent(Body);
+        bHairPrereqsAdded=true;
+    }
     for(auto* Part:Parts)Part->SetVisibility(true);
-    HairCore->SetVisibility(true);HairLoose->SetVisibility(true);
-    bAppearanceReady=true;SetActorTickEnabled(true);
+    HairCore->SetVisibility(true);HairCore->SetCastShadow(true);HairCore->SetComponentTickEnabled(true);
+    HairLoose->SetVisibility(true);HairLoose->SetComponentTickEnabled(true);
+    bCoreHairActive=true;bLooseHairActive=true;bBodyRTVisible=true;bBodyURO=false;
+    bAppearanceReady=true;SetActorTickInterval(0.f);SetActorTickEnabled(true);
 }
 
 void AChapelNun::UpdateCoreHairDetail(double EffectiveDistance)
@@ -237,6 +333,7 @@ void AChapelNun::UpdateCoreHairDetail(double EffectiveDistance)
 void AChapelNun::Tick(float Delta)
 {
     Super::Tick(Delta);
+    UpdateVisualResidency(false);
     if(!bAppearanceReady)return;
     bool HasView=false;
     const double Distance=VillagePresentationView::Distance(*GetWorld(),GetActorLocation(),0.,&HasView);
@@ -301,12 +398,16 @@ void AChapelNun::Tick(float Delta)
 
 void AChapelNun::EndPlay(const EEndPlayReason::Type Reason)
 {
-    BudgetedCoreGroup.SafeRelease();
-    if(AppearanceLoad){AppearanceLoad->CancelHandle();AppearanceLoad.Reset();}
+    ReleaseAppearance();
     Super::EndPlay(Reason);
 }
 
 void AChapelNun::SetLocalConversation(APlayerController* Player)
 {
+    bLocalConversationActive=(Player!=nullptr);
+    if(bLocalConversationActive && !bAppearanceReady)
+    {
+        UpdateVisualResidency(true);
+    }
     ConversationFacing.SetLocalPlayer(Player);
 }

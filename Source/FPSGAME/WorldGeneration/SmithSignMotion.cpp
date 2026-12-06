@@ -34,6 +34,13 @@ void USmithSignMotion::BindToAssembly(AActor& Assembly)
 void USmithSignMotion::Mount(UStaticMeshComponent& ChainPair,UStaticMeshComponent& Sign)
 {
     Links=&ChainPair; Board=&Sign;
+    // Swinging hanging signs update transforms on tick; keep them out of VSM shadow casting
+    // so wind sway never triggers per-frame VSM page invalidations on adjacent street lamps/moon.
+    ChainPair.SetCastShadow(false);
+    Sign.SetCastShadow(false);
+    // Keep hanging shop/tavern signs locked to LOD0 so they never pop to coarse LOD1/2 3 m outside the door.
+    ChainPair.SetForcedLodModel(1);
+    Sign.SetForcedLodModel(1);
     ChainRest=ChainPair.GetRelativeTransform();
     BoardRest=Sign.GetRelativeTransform();
     const FVector Center = Sign.Bounds.Origin;

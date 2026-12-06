@@ -59,6 +59,7 @@ FString UVoxelBuildIcons::KeyForPiece(FName PieceId)
 void UVoxelBuildIcons::Request(const FVoxelBuildIconRequest& Request)
 {
     if(Request.Key.IsEmpty())return;
+    SuspendedAt=-1.;
     if(Materials.Contains(Request.Key)||Pending.Contains(Request.Key))return;
     if(FailedKeys.Contains(Request.Key))return;
     Pending.Add(Request.Key);
@@ -67,7 +68,7 @@ void UVoxelBuildIcons::Request(const FVoxelBuildIconRequest& Request)
 
 UMaterialInterface* UVoxelBuildIcons::Find(const FString& Key) const
 {
-    if(const auto* Found=Materials.Find(Key))if(*Found){Uses.Add(Key,++Serial);return *Found;}
+    if(const auto* Found=Materials.Find(Key))if(*Found){SuspendedAt=-1.;Uses.Add(Key,++Serial);return *Found;}
     return nullptr;
 }
 
@@ -81,6 +82,7 @@ void UVoxelBuildIcons::SetVisibleKeys(const TSet<FString>& Keys)
         if(bSame)return;
     }
     VisibleKeys=Keys;
+    if(!VisibleKeys.IsEmpty())SuspendedAt=-1.;
     // Folding a category also cancels its unused jobs. Cached images remain available for reopening.
     Queue.RemoveAll([this](const FJob& Job)
     {
@@ -114,6 +116,7 @@ void UVoxelBuildIcons::Suspend()
 {
     Queue.Reset();Pending.Reset();SetVisibleKeys({});ClearPool();
     if(Studio)Studio->SuspendRendering();
+    if(!ColorTargets.IsEmpty()||!CoverageTargets.IsEmpty())SuspendedAt=FPlatformTime::Seconds();
 }
 
 void UVoxelBuildIcons::ReleaseEntry(const FString& Key)
@@ -121,6 +124,14 @@ void UVoxelBuildIcons::ReleaseEntry(const FString& Key)
     if(auto* Target=ColorTargets.Find(Key))if(*Target)(*Target)->ReleaseResource();
     if(auto* Target=CoverageTargets.Find(Key))if(*Target)(*Target)->ReleaseResource();
     ColorTargets.Remove(Key);CoverageTargets.Remove(Key);Materials.Remove(Key);Uses.Remove(Key);
+}
+
+void UVoxelBuildIcons::ReleaseAllCachedTargets()
+{
+    for(TPair<FString,TObjectPtr<UTextureRenderTarget2D>>& Entry:ColorTargets)if(Entry.Value)Entry.Value->ReleaseResource();
+    for(TPair<FString,TObjectPtr<UTextureRenderTarget2D>>& Entry:CoverageTargets)if(Entry.Value)Entry.Value->ReleaseResource();
+    ColorTargets.Reset();CoverageTargets.Reset();Materials.Reset();Uses.Reset();
+    SuspendedAt=-1.;
 }
 
 void UVoxelBuildIcons::Deinitialize()
@@ -367,7 +378,14 @@ bool UVoxelBuildIcons::Build(const FVoxelBuildIconRequest& Request)
 
 void UVoxelBuildIcons::Tick(float DeltaTime)
 {
-    if(Queue.IsEmpty())return;
+    if(Queue.IsEmpty())
+    {
+        if(SuspendedAt>0. && (FPlatformTime::Seconds()-SuspendedAt)>=20.0)
+        {
+            ReleaseAllCachedTargets();
+        }
+        return;
+    }
     FJob& Front=Queue[0];
     bool bOk=true;
     if(Front.PreparedAt==0)

@@ -217,7 +217,7 @@ soil[church_patch]=np.maximum(soil[church_patch],church_soil)
 rock_edge[church_patch]=np.minimum(rock_edge[church_patch],church_stone)
 # The door normal gives each worn threshold its actual position and direction.
 # Wider public doors have a turning patch; private doors have a narrower tread.
-public_doors={plan[key]['house'] for key in ('blacksmith','carpenter','tavern','herbalist') if key in plan}
+public_doors={plan[key]['house'] for key in ('blacksmith','carpenter','tavern','herbalist','tailor') if key in plan}
 for num,shape in house_shapes.items():
     nx,ny=shape['normal']
     dx,dy=x-shape['entry'][0],y-shape['entry'][1]

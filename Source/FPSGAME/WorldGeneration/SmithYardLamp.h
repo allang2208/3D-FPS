@@ -33,4 +33,5 @@ private:
     float LastWetSpecular = -1.f;
     double NextWetSpecularAt = -1.;
     int32 LastNaturalFalloffCvar = -1;
+    float LastShopWallLampRadiusCm = -1.f;
 };

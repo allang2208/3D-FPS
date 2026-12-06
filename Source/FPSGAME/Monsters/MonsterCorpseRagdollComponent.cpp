@@ -264,7 +264,12 @@ void UMonsterCorpseRagdollComponent::TickComponent(float DeltaSeconds, ELevelTic
         bGrounded=M66CorpseSurface::FindPhysicalSupport(BodyMesh,Ground);
     const bool bStable = bGrounded && bSlow;
     StableAge = bStable ? StableAge + ProbeDelta : 0.f;
-    if (PhysicsAge >= FMath::Max(1.2f, MinimumPhysicsSeconds) && StableAge >= FMath::Max(.5f, StableSeconds)) FreezePose(true);
+    // Cap runaway corpse physics at 8 s so a limb jittering on uneven rocks never burns GameThread traces indefinitely.
+    if ((PhysicsAge >= FMath::Max(1.2f, MinimumPhysicsSeconds) && StableAge >= FMath::Max(.5f, StableSeconds))
+        || PhysicsAge >= 8.0f)
+    {
+        FreezePose(true);
+    }
 }
 
 bool UMonsterCorpseRagdollComponent::CanReleaseCorpseBudget() const

@@ -43,7 +43,7 @@ class FPSGAME_API UVoxelBuildIcons : public UGameInstanceSubsystem, public FTick
 public:
     virtual void Deinitialize() override;
     virtual void Tick(float DeltaTime) override;
-    virtual bool IsTickable() const override {return !Queue.IsEmpty();}
+    virtual bool IsTickable() const override {return !Queue.IsEmpty() || (SuspendedAt>0. && (!ColorTargets.IsEmpty() || !CoverageTargets.IsEmpty()));}
     virtual TStatId GetStatId() const override {RETURN_QUICK_DECLARE_CYCLE_STAT(UVoxelBuildIcons,STATGROUP_Tickables);}
     virtual UWorld* GetTickableGameObjectWorld() const override {return GetWorld();}
     /** Queue one thumbnail; repeated requests for the same key are ignored. */
@@ -69,6 +69,7 @@ private:
     bool Build(const FVoxelBuildIconRequest& Request);
     void ClearPool();
     void ReleaseEntry(const FString& Key);
+    void ReleaseAllCachedTargets();
     UStaticMeshComponent* TakePoolComponent();
     TUniquePtr<FColdSteelPreviewScene> Studio;
     TArray<FJob> Queue;
@@ -78,6 +79,7 @@ private:
     TMap<FString,int32> Attempts;
     TSet<FString> FailedKeys;
     mutable uint64 Serial=0;
+    mutable double SuspendedAt=-1.;
     UPROPERTY(Transient) TObjectPtr<UMaterialInterface> ResolvedMaterial;
     UPROPERTY(Transient) TObjectPtr<USceneCaptureComponent2D> ColorCapture;
     UPROPERTY(Transient) TObjectPtr<USceneCaptureComponent2D> CoverageCapture;

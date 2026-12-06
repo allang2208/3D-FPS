@@ -11,7 +11,8 @@ struct FLumberjackAnimProxy final : public FAnimInstanceProxy
     {
     }
 
-    UAnimSequence* Clips[8] = {};
+    static constexpr int32 StateCount = 12;
+    UAnimSequence* Clips[StateCount] = {};
     FPSBodyAnimation::FStrideTiming WalkStride{nullptr};
     FPSBodyAnimation::FStrideTiming CarryStride{nullptr};
     bool bStridesBuilt = false;
@@ -26,12 +27,13 @@ struct FLumberjackAnimProxy final : public FAnimInstanceProxy
     ELumberjackAnimState DesiredState = ELumberjackAnimState::Idle;
     float SpeedCmPerSec = 0.f;
     float RateScale = 1.f;
+    float ExplicitTimeSec = -1.f;
     float OutNormalizedPhase = 0.f;
 
     UAnimSequence* ResolveClip(ELumberjackAnimState State) const
     {
         const int32 Idx = static_cast<int32>(State);
-        if (Idx >= 0 && Idx < 8 && Clips[Idx])
+        if (Idx >= 0 && Idx < StateCount && Clips[Idx])
         {
             return Clips[Idx];
         }
@@ -41,6 +43,12 @@ struct FLumberjackAnimProxy final : public FAnimInstanceProxy
     static bool IsLocomotionState(ELumberjackAnimState State)
     {
         return State == ELumberjackAnimState::Walk || State == ELumberjackAnimState::CarryLogWalk;
+    }
+
+    static bool IsOneShotTransferState(ELumberjackAnimState State)
+    {
+        return State == ELumberjackAnimState::BoardWagonL || State == ELumberjackAnimState::BoardWagonR
+            || State == ELumberjackAnimState::AlightWagonL || State == ELumberjackAnimState::AlightWagonR;
     }
 
     virtual void PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds) override
@@ -57,6 +65,10 @@ struct FLumberjackAnimProxy final : public FAnimInstanceProxy
         Clips[static_cast<int32>(ELumberjackAnimState::CarryLogWalk)] = Owner->CarryLogWalkClip;
         Clips[static_cast<int32>(ELumberjackAnimState::DriveWagon)] = Owner->DriveWagonClip;
         Clips[static_cast<int32>(ELumberjackAnimState::SitTavern)] = Owner->SitTavernClip;
+        Clips[static_cast<int32>(ELumberjackAnimState::BoardWagonL)] = Owner->BoardWagonLClip;
+        Clips[static_cast<int32>(ELumberjackAnimState::BoardWagonR)] = Owner->BoardWagonRClip;
+        Clips[static_cast<int32>(ELumberjackAnimState::AlightWagonL)] = Owner->AlightWagonLClip;
+        Clips[static_cast<int32>(ELumberjackAnimState::AlightWagonR)] = Owner->AlightWagonRClip;
 
         if (!bStridesBuilt && Clips[static_cast<int32>(ELumberjackAnimState::Walk)])
         {
@@ -70,6 +82,7 @@ struct FLumberjackAnimProxy final : public FAnimInstanceProxy
         DesiredState = Owner->TargetState;
         SpeedCmPerSec = Owner->MoveSpeedCmPerSec;
         RateScale = FMath::Clamp(Owner->ActionRateScale, 0.5f, 1.5f);
+        ExplicitTimeSec = Owner->ExplicitTimeSec;
         Owner->ActiveNormalizedPhase = OutNormalizedPhase;
     }
 
@@ -97,6 +110,12 @@ struct FLumberjackAnimProxy final : public FAnimInstanceProxy
                 StrideCycles = FMath::Fmod(StrideCycles + (FMath::Max(SpeedCmPerSec, 35.f) * Dt) / StrideDist, 10000.f);
                 InOutTime = Timing.Sample(StrideCycles);
             }
+            else if (IsOneShotTransferState(State))
+            {
+                InOutTime = (State == ActiveState && ExplicitTimeSec >= 0.f)
+                    ? FMath::Clamp(ExplicitTimeSec, 0.f, Len)
+                    : FMath::Clamp(InOutTime + Dt, 0.f, Len);
+            }
             else
             {
                 const float Rate = (State == ELumberjackAnimState::Idle || State == ELumberjackAnimState::DriveWagon || State == ELumberjackAnimState::SitTavern) ? 1.f : RateScale;
@@ -109,7 +128,8 @@ struct FLumberjackAnimProxy final : public FAnimInstanceProxy
         if (BlendAlpha < 1.f)
         {
             AdvanceClip(PrevState, PrevTime);
-            BlendAlpha = FMath::Min(1.f, BlendAlpha + Dt / 0.18f);
+            const float BlendDur = (IsOneShotTransferState(ActiveState) || IsOneShotTransferState(PrevState)) ? 0.10f : 0.18f;
+            BlendAlpha = FMath::Min(1.f, BlendAlpha + Dt / BlendDur);
         }
 
         if (UAnimSequence* Cur = ResolveClip(ActiveState))
@@ -161,11 +181,12 @@ struct FLumberjackAnimProxy final : public FAnimInstanceProxy
     }
 };
 
-void ULumberjackAnimInstance::SetAnimInputs(ELumberjackAnimState InState, float InSpeedCmPerSec, float InRateScale)
+void ULumberjackAnimInstance::SetAnimInputs(ELumberjackAnimState InState, float InSpeedCmPerSec, float InRateScale, float InExplicitTimeSec)
 {
     TargetState = InState;
     MoveSpeedCmPerSec = FMath::Max(0.f, InSpeedCmPerSec);
     ActionRateScale = FMath::Clamp(InRateScale, 0.5f, 1.5f);
+    ExplicitTimeSec = InExplicitTimeSec;
 }
 
 FAnimInstanceProxy* ULumberjackAnimInstance::CreateAnimInstanceProxy()

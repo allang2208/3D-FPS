@@ -1,4 +1,5 @@
 #include "VillageHotOil.h"
+#include "VillagePresentationView.h"
 #include "VillageDefenseCombat.h"
 #include "VillageOilCarry.h"
 #include "VillageOilMotion.h"
@@ -10,7 +11,9 @@
 #include "../Weapons/FPSMeleeLightningComponent.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../Monsters/MonsterCombatComponent.h"
+#include "../Monsters/MonsterTargeting.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
+#include "../Skills/FireMagicDamage.h"
 #include "../Characters/VillageArtisanVitalsComponent.h"
 #include "../Movement/StableRidingHorse.h"
 #include "../Movement/HorseRiderComponent.h"
@@ -81,6 +84,7 @@ AVillageOilKettle::AVillageOilKettle()
     Bubbles->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Bubbles->SetCanEverAffectNavigation(false);
     Bubbles->SetCastShadow(false);
+    Bubbles->SetCullDistances(2200,2800);
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Sphere(TEXT("/Engine/BasicShapes/Sphere"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> BubbleGold(TEXT("/Game/WorldGeneration/TemperateHills/HotOil/FlowR2/M_OilBubble"));
     Bubbles->SetStaticMesh(Sphere.Object);Bubbles->SetMaterial(0,BubbleGold.Object);
@@ -133,6 +137,9 @@ void AVillageOilKettle::Tick(float Delta)
 {
     Super::Tick(Delta);
     if(!Masonry->WasRecentlyRendered(.5f) && !Liquid->WasRecentlyRendered(.5f))return;
+    bool bHasView=false;
+    const double ViewDist=GetWorld()?VillagePresentationView::BudgetDistance(*GetWorld(),GetActorLocation(),120.,&bHasView):0.;
+    if(bHasView && ViewDist>3500.)return;
     AdvanceBoil(GetWorld()->GetTimeSeconds());
 }
 void AVillageOilKettle::AdvanceBoil(double Now)
@@ -244,18 +251,24 @@ void AVillageOilField::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
     DOREPLIFETIME_CONDITION(AVillageOilField,UpgradeRanks,COND_InitialOnly);
     DOREPLIFETIME_CONDITION(AVillageOilField,bDirectSplash,COND_InitialOnly);
     DOREPLIFETIME_CONDITION(AVillageOilField,bIgnoreFriendlies,COND_InitialOnly);
+    DOREPLIFETIME_CONDITION(AVillageOilField,bCustomLanternField,COND_InitialOnly);
+    DOREPLIFETIME_CONDITION(AVillageOilField,CustomRadius,COND_InitialOnly);
+    DOREPLIFETIME_CONDITION(AVillageOilField,CustomLife,COND_InitialOnly);
     DOREPLIFETIME(AVillageOilField,SurfacePacket);
 }
 float AVillageOilField::FieldDamage() const
 {
+    if(bCustomLanternField)return CustomDamage;
     return float(VillageSiegeUpgrades::Installed(UpgradeRanks,VillageSiegeUpgrades::HotOil,VillageSiegeUpgrades::OilDamage));
 }
 float AVillageOilField::FieldRadius() const
 {
+    if(bCustomLanternField)return CustomRadius;
     return float(VillageSiegeUpgrades::Installed(UpgradeRanks,VillageSiegeUpgrades::HotOil,VillageSiegeUpgrades::OilRadius));
 }
 float AVillageOilField::FieldLife() const
 {
+    if(bCustomLanternField)return CustomLife;
     return float(VillageSiegeUpgrades::Installed(UpgradeRanks,VillageSiegeUpgrades::HotOil,VillageSiegeUpgrades::OilDuration));
 }
 int32 AVillageOilField::FieldBurnStacks() const
@@ -268,7 +281,8 @@ void AVillageOilField::BeginPlay()
     if(HasAuthority())
     {
         PourFrom=Lip;Started=WorldClock(GetWorld());FlowSeed=FMath::RandHelper(65536);
-        if(bDirectSplash && InitialUpgradeRanks!=0)UpgradeRanks=InitialUpgradeRanks;
+        if(bCustomLanternField)UpgradeRanks=0;
+        else if(bDirectSplash && InitialUpgradeRanks!=0)UpgradeRanks=InitialUpgradeRanks;
         else
         {
             bool bFoundVillage=false;
@@ -302,7 +316,7 @@ void AVillageOilField::BeginPlay()
         Splash->SetVisibility(false);
         Pool->SetCustomPrimitiveDataFloat(0,float(WorldClock(GetWorld())-Started-DropSeconds));
         Pool->SetCustomPrimitiveDataFloat(1,FieldLife());
-        if(FireLight)FireLight->SetAttenuationRadius(FieldRadius()+40.f);
+        if(FireLight)FireLight->SetAttenuationRadius(bCustomLanternField?FMath::Max(340.f,FieldRadius()+110.f):(FieldRadius()+40.f));
         if(bDirectSplash)
         {
             Stream->SetVisibility(false);
@@ -411,7 +425,16 @@ void AVillageOilField::Pulse(double Now)
     {
         APawn* Unit=Cast<APawn>(Hit.GetActor());
         if(!Unit || Present.Contains(Unit) || !Living(*Unit))continue;
-        if(bIgnoreFriendlies && !IsHostileOilTarget(Unit))continue;
+        if(bCustomLanternField)
+        {
+            if(Unit==CustomSourcePawn.Get() || MonsterTargeting::IsDownedArtisan(Unit))continue;
+            const bool bOtherMonster=!Unit->IsPlayerControlled() && (Unit->FindComponentByClass<UMonsterCombatComponent>()!=nullptr || Unit->ActorHasTag(TEXT("Enemy")));
+            if(bOtherMonster)continue;
+            const bool bPlayerSide=Unit->IsPlayerControlled() || Unit->IsA<AFPSGAMECharacter>() || Unit->ActorHasTag(TEXT("Player"))
+                || Unit->ActorHasTag(TEXT("Friendly")) || Unit->ActorHasTag(TEXT("Companion")) || Unit->FindComponentByClass<UVillageArtisanVitalsComponent>()!=nullptr;
+            if(!bPlayerSide)continue;
+        }
+        else if(bIgnoreFriendlies && !IsHostileOilTarget(Unit))continue;
         if(const auto* Rider=Unit->FindComponentByClass<UHorseRiderComponent>();Rider && Rider->Active())continue;
         const auto* Capsule=Unit->FindComponentByClass<UCapsuleComponent>();
         const FVector Feet=Capsule?Capsule->GetComponentLocation()-FVector(0,0,Capsule->GetScaledCapsuleHalfHeight()):Unit->GetNavAgentLocation();
@@ -423,10 +446,16 @@ void AVillageOilField::Pulse(double Now)
             !Footing.IsValidBlockingHit() || Footing.ImpactNormal.Z<.55)continue;
         if(!Spread.WetAt(Footing.ImpactPoint-LocalOrigin,ElapsedWet) && !Spread.WetAt(Feet-LocalOrigin,ElapsedWet))continue;
         Present.Add(Unit);
-        double& Next=NextContact.FindOrAdd(Unit,Now+VillageHotOil::Exposure);
+        const float StepExposure=bCustomLanternField?CustomInterval:VillageHotOil::Exposure;
+        double& Next=NextContact.FindOrAdd(Unit,Now+StepExposure);
         while(Now+1.e-5>=Next && Next<=Started+DropSeconds+Life+1.e-5 && Living(*Unit))
         {
-            Next+=VillageHotOil::Exposure;
+            Next+=StepExposure;
+            if(bCustomLanternField)
+            {
+                UGameplayStatics::ApplyDamage(Unit,Damage,GetInstigatorController(),this,UFireMagicDamage::StaticClass());
+                continue;
+            }
             const float Applied=UGameplayStatics::ApplyDamage(Unit,Damage,GetInstigatorController(),this,UVillageOilDamage::StaticClass());
             if(Applied<=0.f)continue;
             bHit=true;

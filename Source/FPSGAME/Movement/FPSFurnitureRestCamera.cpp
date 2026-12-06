@@ -15,17 +15,18 @@ namespace FurnitureCamera
 float Ease(float T){T=FMath::Clamp(T,0.f,1.f);return T*T*(3.f-2.f*T);}
 // Comfort limits for a supported torso, in degrees relative to its forward/up
 // axes. Flexion looks toward the chest/feet; extension looks above the head.
-float YawLimit(bool bLying){return bLying?60.f:70.f;}
-float PitchScale(float Yaw,bool bLying)
+// Moving wagon tailboard passengers enjoy a wider +-115 deg scenic panorama!
+float YawLimit(bool bLying,bool bMovingSeat=false){return bLying?60.f:(bMovingSeat?115.f:70.f);}
+float PitchScale(float Yaw,bool bLying,bool bMovingSeat=false)
 {
-    const float Side=FMath::Clamp(FMath::Abs(Yaw)/YawLimit(bLying),0.f,1.f);
+    const float Side=FMath::Clamp(FMath::Abs(Yaw)/YawLimit(bLying,bMovingSeat),0.f,1.f);
     return FMath::Sqrt(1.f-.64f*Side*Side);
 }
-void LimitLook(FRotator& Look,bool bLying)
+void LimitLook(FRotator& Look,bool bLying,bool bMovingSeat=false)
 {
-    Look.Yaw=FMath::Clamp(Look.Yaw,-YawLimit(bLying),YawLimit(bLying));
-    const float Scale=PitchScale(Look.Yaw,bLying);
-    Look.Pitch=FMath::Clamp(Look.Pitch,(bLying?-45.f:-55.f)*Scale,(bLying?15.f:35.f)*Scale);
+    Look.Yaw=FMath::Clamp(Look.Yaw,-YawLimit(bLying,bMovingSeat),YawLimit(bLying,bMovingSeat));
+    const float Scale=PitchScale(Look.Yaw,bLying,bMovingSeat);
+    Look.Pitch=FMath::Clamp(Look.Pitch,(bLying?-45.f:-55.f)*Scale,(bLying?15.f:(bMovingSeat?40.f:35.f))*Scale);
     Look.Roll=0.f;
 }
 float AddLook(float Angle,float Input,float Min,float Max)
@@ -84,12 +85,13 @@ bool UFPSFurnitureRestComponent::UpdateRestLook(const FRotator& Input,FRotator& 
     if(!IsResting()||!bRestCameraActive||!bRestCameraLookInitialized||!Character.IsValid())return false;
     const auto* Body=Character->FindComponentByClass<UFPSPlayerBodyComponent>();
     if(!Character->IsLocallyControlled()||!Body||Body->IsThirdPersonViewEnabled())return false;
+    const bool bMove=State.bMovingSeat;
     RestCameraLook.Yaw=FurnitureCamera::AddLook(RestCameraLook.Yaw,Input.Yaw,
-        -FurnitureCamera::YawLimit(bRestCameraLying),FurnitureCamera::YawLimit(bRestCameraLying));
-    const float Scale=FurnitureCamera::PitchScale(RestCameraLook.Yaw,bRestCameraLying);
+        -FurnitureCamera::YawLimit(bRestCameraLying,bMove),FurnitureCamera::YawLimit(bRestCameraLying,bMove));
+    const float Scale=FurnitureCamera::PitchScale(RestCameraLook.Yaw,bRestCameraLying,bMove);
     RestCameraLook.Pitch=FurnitureCamera::AddLook(RestCameraLook.Pitch,Input.Pitch,
-        (bRestCameraLying?-45.f:-55.f)*Scale,(bRestCameraLying?15.f:35.f)*Scale);
-    FurnitureCamera::LimitLook(RestCameraLook,bRestCameraLying);
+        (bRestCameraLying?-45.f:-55.f)*Scale,(bRestCameraLying?15.f:(bMove?40.f:35.f))*Scale);
+    FurnitureCamera::LimitLook(RestCameraLook,bRestCameraLying,bMove);
     OutRotation=(RestCameraLookFrame*RestCameraLook.Quaternion()).Rotator();
     return true;
 }
@@ -138,9 +140,9 @@ void UFPSFurnitureRestComponent::ApplyRestCamera(FMinimalViewInfo& View,USkeleta
         const float Follow=1.f-FMath::Exp(-GetWorld()->GetDeltaSeconds()/.12f);
         RestCameraLookFrame=FQuat::Slerp(RestCameraLookFrame,LookFrame,Follow).GetNormalized();
     }
-    FurnitureCamera::LimitLook(RestCameraLook,bLying);
+    FurnitureCamera::LimitLook(RestCameraLook,bLying,State.bMovingSeat);
     FQuat LookRotation=RestCameraLookFrame*RestCameraLook.Quaternion();
-    const float EntryBlend=FurnitureCamera::Ease((Clock()-RestCameraLookStarted)/.6f);
+    const float EntryBlend=FurnitureCamera::Ease((Clock()-RestCameraLookStarted)/FMath::Max(0.15f,State.bMovingSeat?0.38f:0.6f));
     LookRotation=FQuat::Slerp(RestCameraEntryRotation,LookRotation,EntryBlend).GetNormalized();
     View.Rotation=LookRotation.Rotator();
     if(auto* PC=Cast<APlayerController>(Character->GetController()))PC->SetControlRotation(View.Rotation);
@@ -169,7 +171,7 @@ void UFPSFurnitureRestComponent::ApplyRestCamera(FMinimalViewInfo& View,USkeleta
     }
     if(State.Phase==1)
     {
-        const float Blend=FurnitureCamera::Ease((Clock()-State.Started)/.6f);
+        const float Blend=FurnitureCamera::Ease((Clock()-State.Started)/FMath::Max(0.15f,PhaseDuration()));
         Desired=FurnitureCamera::Sweep(*GetWorld(),GetOwner(),RestCameraEntryLocation,
             FMath::Lerp(RestCameraEntryLocation,Desired,Blend));
     }

@@ -142,10 +142,12 @@ void UVillageResidentDetail::Refresh()
         !CanSeeShop(*World, *Owner, Body->GetComponentLocation()));
     const bool bNear = !Owner->IsHidden() && !bSheltered;
     if (bNear || bGameplayPose || bInView) LastNeeded = Now;
-    ReducePoseWork(!bGameplayPose && (Owner->IsHidden() || !bHasCamera || Distance > 1400.));
-    const double RTBudgetDist = VillagePresentationView::BudgetDistance(*World, Body->GetComponentLocation(), 0., &bHasCamera);
-    const bool bWantRT = GResidentRTDistCm <= 0.f
-        || (!Owner->IsHidden() && bHasCamera && RTBudgetDist <= (bRTVisible ? (double(GResidentRTDistCm) + 300.) : double(GResidentRTDistCm)));
+    const bool bAlwaysURO = Owner->ActorHasTag(TEXT("VillageResident.AlwaysURO"));
+    ReducePoseWork(bAlwaysURO || (!bGameplayPose && (Owner->IsHidden() || !bHasCamera || Distance > 1400.)));
+    const bool bNoRT = Owner->ActorHasTag(TEXT("VillageResident.NoRayTracing"));
+    const double RTBudgetDist = bNoRT ? 0. : VillagePresentationView::BudgetDistance(*World, Body->GetComponentLocation(), 0., &bHasCamera);
+    const bool bWantRT = !bNoRT && (GResidentRTDistCm <= 0.f
+        || (!Owner->IsHidden() && bHasCamera && RTBudgetDist <= (bRTVisible ? (double(GResidentRTDistCm) + 300.) : double(GResidentRTDistCm))));
     UpdateRayTracingVisibility(bWantRT);
     if ((bNear || bGameplayPose) && !Load)
         Load = ATemperateHillsWorld::RequestResidentAppearance(World, Paths, ApplyAppearance);
@@ -157,6 +159,9 @@ void UVillageResidentDetail::Refresh()
         for (auto& Weak : Meshes)
             if (auto* Mesh = Weak.Get())
             {
+                Mesh->Stop();
+                Mesh->AnimationData.AnimToPlay = nullptr;
+                Mesh->SetAnimInstanceClass(nullptr);
                 Mesh->SetLeaderPoseComponent(nullptr);
                 Mesh->SetSkeletalMeshAsset(nullptr);
             }

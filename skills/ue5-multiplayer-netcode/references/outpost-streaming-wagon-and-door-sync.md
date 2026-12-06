@@ -20,7 +20,7 @@
 
 ## 4. 赤岭铁矿场（`IronMineCloseout20261206`）联机与带宽补充规范
 
-1. **工人与货运马车禁 `bAlwaysRelevant` 改距离网络剔除**：全图常驻 `bAlwaysRelevant = true` 会让远离据点的所有客户端持续接收复制通道更新。应设为 `bAlwaysRelevant = false` + `SetNetCullDistanceSquared(FMath::Square(18000.f))`（`180 m`，严格大于 `145/155 m` 客户端视觉驻留预热/卸载半径），并在 `EndPlay()` 中取消异步加载句柄、解绑 `TickPrerequisiteActor` 与清空视觉网格，保证客机进出相关距离零泄漏、零空指针。
+1. **工人距离网络剔除与货运马车相关性分层（`WagonScheduleAndRiding20261206` 修订）**：营地工人保持 `bAlwaysRelevant = false` + `SetNetCullDistanceSquared(FMath::Square(18000.f))`（`180 m`，严格大于 `145/155 m` 客户端视觉驻留预热/卸载半径）；**三辆货运马车**统一保持 `bAlwaysRelevant = true` 并配停靠 `0.5 Hz` / 行进 `12 Hz` 动态节流及 `155 m` 客户端视觉卸载（含 `HasSeatedPlayerOnActor` 乘客保护），以保障客机 M 键世界地图全图实时追踪全部三车与远距队友搭乘不断流；`EndPlay()` 仍须取消异步加载句柄、解绑 `TickPrerequisiteActor` 与清空视觉网格。
 2. **据点环境特效严格客户端本地化**：洞口黑雾（`AIronMineAditMistVFX`）设 `bReplicates = false`，服务端 `NM_DedicatedServer` 在 `SyncAditMistVFX()` 与 `InitializePortalMist()` 双重早退/自毁，并在子系统 `Deinitialize()` 同步销毁，零专用服内存/Tick 开销。
 3. **联机权威与专属矿种路由**：矿场清剿怪、营地双开门与任务推进仅在非 `NM_Client` 权威端执行并走 `PersistentLevel` 复制；矿石采集按 `ForestOreHarvest` / `ProductionHarvestSubsystem` 在权威端区分石矿（采石场）与铁矿（铁矿场），客机仅同步表现与采集结果。
 
