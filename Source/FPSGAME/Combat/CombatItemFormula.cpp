@@ -41,7 +41,8 @@ TSharedPtr<FJsonObject> CombatItemFormula::Read(const FColdSteelItem& Item)
     const bool bArcaneTemplar=Item.Definition==TEXT("ue_arcane_templar_helmet")
         ||Item.Definition==TEXT("ue_arcane_templar_cuirass")||Item.Definition==TEXT("ue_arcane_templar_gauntlets")
         ||Item.Definition==TEXT("ue_arcane_templar_legs")||Item.Definition==TEXT("ue_arcane_templar_boots");
-    const bool bDefinitionOwnedTuning=bModernTactical||bKnightPlate||bArcaneTemplar;
+    const bool bHeavyTactical=Item.Definition.StartsWith(TEXT("ue_heavy_tactical_"));
+    const bool bDefinitionOwnedTuning=bModernTactical||bKnightPlate||bArcaneTemplar||bHeavyTactical;
     if(bDefinitionOwnedTuning)Catalog->TryGetObjectField(Item.Definition,Source);
     for(const auto& Pair:(*Source)->Values)
     {

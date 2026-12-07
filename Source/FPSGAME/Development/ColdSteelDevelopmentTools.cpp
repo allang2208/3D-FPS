@@ -15,8 +15,8 @@ namespace
         if(P.SkillTreeVersion<1||!ColdSteelSkillTree::InTree(Id)||P.LearnedSkills.Contains(Id))return false;
         P.LearnedSkills.Add(Id);return true;
     }
-    /** 大类沿用目录顺序，武器与消耗品的真实类型形成独立子标题。 */
-    void ClassifyItem(const FString& Category,const FString& Type,const FString& WeaponType,
+    /** 大类沿用目录顺序，同一装备槽位强制归并为一个统一大类（不细分上衣/衣服/铠甲、头盔/头部、靴子/鞋靴等）。 */
+    void ClassifyItem(const FString& Category,const FString& Type,const FString& EquipSlot,const FString& WeaponType,
         const FString& WeaponTag,FColdSteelCatalogEntry& Entry)
     {
         if(Category==TEXT("weapon")||Category==TEXT("weapon_melee")||Category==TEXT("weapon_ranged")||
@@ -45,12 +45,30 @@ namespace
             Entry.SubgroupOrder=Type==TEXT("食物")?1:0;
             return;
         }
+        if(Category==TEXT("equipment"))
+        {
+            Entry.Group=TEXT("装备");Entry.GroupOrder=8;
+            if(EquipSlot==TEXT("helmet")){Entry.Subgroup=TEXT("头部装备");Entry.SubgroupOrder=0;return;}
+            if(EquipSlot==TEXT("armor")){Entry.Subgroup=TEXT("上身装备");Entry.SubgroupOrder=1;return;}
+            if(EquipSlot==TEXT("pants")){Entry.Subgroup=TEXT("下身装备");Entry.SubgroupOrder=2;return;}
+            if(EquipSlot==TEXT("gloves")){Entry.Subgroup=TEXT("手部装备");Entry.SubgroupOrder=3;return;}
+            if(EquipSlot==TEXT("boots")){Entry.Subgroup=TEXT("鞋靴装备");Entry.SubgroupOrder=4;return;}
+            if(EquipSlot==TEXT("belt")){Entry.Subgroup=TEXT("腰带装备");Entry.SubgroupOrder=5;return;}
+            if(EquipSlot==TEXT("backpack")){Entry.Subgroup=TEXT("背包装备");Entry.SubgroupOrder=6;return;}
+            Entry.Subgroup=Type.IsEmpty()?TEXT("其他装备"):Type;Entry.SubgroupOrder=7;
+            return;
+        }
+        if(Category==TEXT("horse_equipment"))
+        {
+            Entry.Group=TEXT("装备");Entry.GroupOrder=8;
+            Entry.Subgroup=TEXT("马具装备");Entry.SubgroupOrder=7;
+            return;
+        }
         if(Category==TEXT("material")&&Type==TEXT("建材")){Entry.Group=TEXT("建材");Entry.GroupOrder=4;}
         else if(Category==TEXT("enhancement")){Entry.Group=TEXT("强化道具");Entry.GroupOrder=5;Entry.SubgroupOrder=Type==TEXT("附魔卷轴")?1:0;}
         else if(Category==TEXT("tribute")){Entry.Group=TEXT("祭品");Entry.GroupOrder=6;}
         else if(Category==TEXT("currency")){Entry.Group=TEXT("货币");Entry.GroupOrder=7;}
         else if(Category==TEXT("material")){Entry.Group=TEXT("材料");Entry.GroupOrder=3;}
-        else if(Category==TEXT("equipment")){Entry.Group=TEXT("装备");Entry.GroupOrder=8;}
         else {Entry.Group=TEXT("其他");Entry.GroupOrder=9;}
         if(!Type.IsEmpty()&&Type!=Entry.Group)Entry.Subgroup=Type;
     }
@@ -145,12 +163,13 @@ const TArray<FColdSteelCatalogEntry>& UColdSteelStatusModel::ItemCatalog() const
         Entry.Definition=Pair.Key;
         Object->TryGetStringField(TEXT("name"),Entry.Name);
         if(Entry.Name.IsEmpty())Entry.Name=Pair.Key;
-        FString Category,Type,WeaponType,WeaponTag;
+        FString Category,Type,EquipSlot,WeaponType,WeaponTag;
         Object->TryGetStringField(TEXT("category"),Category);
         Object->TryGetStringField(TEXT("type"),Type);
+        Object->TryGetStringField(TEXT("equipSlot"),EquipSlot);
         Object->TryGetStringField(TEXT("weaponType"),WeaponType);
         Object->TryGetStringField(TEXT("weaponTypeTag"),WeaponTag);
-        ClassifyItem(Category,Type,WeaponType,WeaponTag,Entry);
+        ClassifyItem(Category,Type,EquipSlot,WeaponType,WeaponTag,Entry);
         ItemCatalogCache.Add(MoveTemp(Entry));
     }
     for(const auto& Type:AmmoTypes)if(Type.Enabled)

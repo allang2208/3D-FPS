@@ -200,6 +200,8 @@ void UFPSModularOutfitComponent::FollowVisibility(FFPSOutfitPresentation& P)
 {
     auto* Source=P.Source.Get();if(!Source)return;
     const bool bVisible=Source->IsVisible()&&!Source->bHiddenInGame&&Source->GetSkeletalMeshAsset()==P.SourceAsset;
+    const int32 SourceForcedLOD=P.bWorld?Source->GetForcedLOD():0;
+    const bool bSourceRT=P.bWorld&&Source->bVisibleInRayTracing;
     for(auto Part:P.Parts)if(Part)
     {
         if(Part->IsVisible()!=bVisible)Part->SetVisibility(bVisible,false);
@@ -211,6 +213,12 @@ void UFPSModularOutfitComponent::FollowVisibility(FFPSOutfitPresentation& P)
         if(Part->CastShadow!=bCast)Part->SetCastShadow(bCast);
         if(Part->bCastHiddenShadow!=bCastHidden)Part->SetCastHiddenShadow(bCastHidden);
         if(Part->FirstPersonPrimitiveType!=Source->FirstPersonPrimitiveType)Part->SetFirstPersonPrimitiveType(Source->FirstPersonPrimitiveType);
+        if(Part->bVisibleInRayTracing!=bSourceRT)Part->SetVisibleInRayTracing(bSourceRT);
+        if(P.bWorld&&!(Part->ComponentHasTag(TEXT("OutfitRobeDrape"))&&!Part->IsClothingSimulationSuspended()))
+        {
+            const int32 DesiredLOD=SourceForcedLOD>0?FMath::Min(SourceForcedLOD,FMath::Max(1,Part->GetNumLODs())):0;
+            if(Part->GetForcedLOD()!=DesiredLOD)Part->SetForcedLOD(DesiredLOD);
+        }
     }
 }
 void UFPSModularOutfitComponent::RefreshWorldVisibility()
@@ -309,6 +317,11 @@ void UFPSModularOutfitComponent::CollectBodyAssets(FName BodyId,const FString& B
             {
                 const auto Map=Child.Value->AsObject();
                 if(Map)for(const FString& Path:SelectedPants)Collect(Map->TryGetField(Path));
+            }
+            else if(Child.Key==TEXT("shirt_fit_meshes"))
+            {
+                const FString ShirtId=Equipped.FindRef(7).ToString();
+                if(!ShirtId.IsEmpty())Collect(Child.Value->AsObject()->TryGetField(ShirtId));
             }
             else if(Child.Key==TEXT("pants_fit_meshes"))
             {
@@ -617,14 +630,32 @@ void UFPSModularOutfitComponent::UpdatePresentation(USkeletalMeshComponent* Sour
         if(!ShoesPath.IsEmpty()){MeshPaths.Add(ShoesPath);MaterialPaths.Add(String(Shoes,TEXT("material")));}
     }
     const int32 BeltIndex=Belt?MeshPaths.Num():INDEX_NONE;
-    const auto QuiverSettings=Object(Belt,TEXT("quiver_motion"));
+    TSharedPtr<FJsonObject> BeltFit;
+    if(Belt&&bHasLegs)
+    {
+        const FString ShirtId=Equipped.FindRef(7).ToString();
+        if(!ShirtId.IsEmpty())BeltFit=Object(Object(Belt,TEXT("shirt_fit_meshes")),ShirtId);
+        if(!BeltFit)
+        {
+            const FString PantsId=Equipped.FindRef(15).ToString();
+            if(!PantsId.IsEmpty())BeltFit=Object(Object(Belt,TEXT("pants_fit_meshes")),PantsId);
+        }
+    }
+    const auto FitQuiver=Object(BeltFit,TEXT("quiver_motion"));
+    const auto QuiverSettings=FitQuiver?FitQuiver:Object(Belt,TEXT("quiver_motion"));
     const FString QuiverArrowPath=String(QuiverSettings,TEXT("arrow_mesh"));
     if(Belt)
     {
         // Waist accessories follow the native world/owner body pose and share
         // the existing equipment transaction; weapon viewmodels never own them.
+        const auto ReadBeltFit=[&](const TSharedPtr<FJsonObject>& Fit)
+        {
+            const FString OwnerFit=bLowerBody?String(Object(Fit,TEXT("owner_body_meshes")),*OutfitRig):FString();
+            return !OwnerFit.IsEmpty()?OwnerFit:String(Object(Fit,TEXT("rig_meshes")),*OutfitRig);
+        };
+        const FString FittedBelt=BeltFit?ReadBeltFit(BeltFit):FString();
         const FString OwnerBelt=String(Object(Belt,TEXT("owner_body_meshes")),*OutfitRig);
-        MeshPaths.Add(bLowerBody&&!OwnerBelt.IsEmpty()?OwnerBelt:PartMesh(Belt,TEXT("belt")));
+        MeshPaths.Add(!FittedBelt.IsEmpty()?FittedBelt:(bLowerBody&&!OwnerBelt.IsEmpty()?OwnerBelt:PartMesh(Belt,TEXT("belt"))));
         MaterialPaths.Add(String(Belt,TEXT("material")));
     }
     TArray<FSoftObjectPath> Paths;
@@ -673,6 +704,8 @@ void UFPSModularOutfitComponent::UpdatePresentation(USkeletalMeshComponent* Sour
         Part->SetupAttachment(Source);Part->SetRelativeTransform(FTransform::Identity);
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetGenerateOverlapEvents(false);
         Part->SetReceivesDecals(false);
+        Part->bAffectDynamicIndirectLighting=false;Part->bAffectDistanceFieldLighting=false;
+        Part->SetVisibleInRayTracing(bWorld&&!bLowerBody&&Source->bVisibleInRayTracing);
         Part->SetOnlyOwnerSee(Source->bOnlyOwnerSee);Part->SetOwnerNoSee(Source->bOwnerNoSee);
         Part->SetCastShadow(Source->CastShadow);Part->bCastHiddenShadow=Source->bCastHiddenShadow;
         Part->SetFirstPersonPrimitiveType(Source->FirstPersonPrimitiveType);

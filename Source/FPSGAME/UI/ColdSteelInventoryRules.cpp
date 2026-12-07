@@ -683,6 +683,12 @@ bool MigrateAuthoredItemFootprint(FColdSteelItem& Item,bool& Changed,FString& Re
         {nullptr,TEXT("ue_tactical_magazine_belt"),3,2},
         {nullptr,TEXT("ue_melee_combat_belt"),3,2},
         {nullptr,TEXT("ue_arcane_conduit_belt"),3,2},
+        {nullptr,TEXT("ue_leather_quiver_belt"),3,2},
+        {nullptr,TEXT("ue_heavy_tactical_boots"),2,3},
+        {nullptr,TEXT("ue_boots"),2,3},
+        {nullptr,TEXT("ue_casual_sneakers"),2,3},
+        {nullptr,TEXT("ue_blue_mage_robe"),3,3},
+        {nullptr,TEXT("ue_arcane_templar_cuirass"),3,3},
     };
     int32 W=0,H=0;
     for(const auto& Rule:Rules)
@@ -696,7 +702,7 @@ bool MigrateAuthoredItemFootprint(FColdSteelItem& Item,bool& Changed,FString& Re
     // Square books stay upright; GPUs and belts retain the player's rotation.
     if(W==H)Item.bRotated=false;
     const bool PreserveRotation=Item.Definition==TEXT("search_graphics_card")||Item.Definition==TEXT("ue_tactical_magazine_belt")
-        ||Item.Definition==TEXT("ue_melee_combat_belt")||Item.Definition==TEXT("ue_arcane_conduit_belt");
+        ||Item.Definition==TEXT("ue_melee_combat_belt")||Item.Definition==TEXT("ue_arcane_conduit_belt")||Item.Definition==TEXT("ue_leather_quiver_belt");
     ApplyOrientation(Item,PreserveRotation?-1:0);
     Changed=true;
     return true;

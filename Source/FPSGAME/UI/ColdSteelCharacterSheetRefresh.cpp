@@ -78,6 +78,7 @@ namespace
         if (SetId == TEXT("blue_mage")) return TEXT("法师套装");
         if (SetId == TEXT("st6_tactical")) return TEXT("ST6 战术套装");
         if (SetId == TEXT("modern_tactical")) return TEXT("现代战术套装");
+        if (SetId == TEXT("heavy_tactical")) return TEXT("暗影重装战术套装");
         if (SetId == TEXT("workwear")) return TEXT("户外工作套装");
         return SetId;
     }
@@ -114,7 +115,9 @@ namespace
         {
             Out.SetId = ActiveFull;
             Out.EquippedCount = EquippedPerSet[ActiveFull];
-            Out.bComplete = true;
+            // ArmorSet() only checks the 3 core slots {1,7,13}; 5-piece sets (heavy_tactical,
+            // modern_tactical, knight_plate, arcane_templar, blue_mage) must still require
+            // EquippedCount >= TotalCount below before showing as complete.
         }
         else
         {

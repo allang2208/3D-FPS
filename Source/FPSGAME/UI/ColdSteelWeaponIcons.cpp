@@ -230,7 +230,7 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
     // Dark regional steel (M249, Knight Heavy Plate) needs a brighter studio cubemap
     // for readable small icons. Keep actual materials and restore defaults for the next subject.
     const bool M249Icon=I.Definition==TEXT("ue_m249");
-    const bool bKnightPlateIcon=I.Definition.StartsWith(TEXT("ue_knight_plate_"))||I.Definition.StartsWith(TEXT("ue_arcane_templar_"));
+    const bool bKnightPlateIcon=I.Definition.StartsWith(TEXT("ue_knight_plate_"))||I.Definition.StartsWith(TEXT("ue_arcane_templar_"))||I.Definition.StartsWith(TEXT("ue_heavy_tactical_"));
     Studio->DirectionalLight->SetWorldRotation(M249Icon?FRotator(-18,0,0):(bKnightPlateIcon?FRotator(-20,-15,0):FRotator(-35,-35,0)));
     const bool bCompound=I.Definition==TEXT("bow_frontier_compound");
     Studio->SetLightBrightness(M249Icon?12.f:(bKnightPlateIcon?12.f:(bCompound?8.5f:6.f)));

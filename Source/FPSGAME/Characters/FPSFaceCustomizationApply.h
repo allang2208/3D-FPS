@@ -4,6 +4,7 @@
 #include "FPSFaceCustomizationTypes.h"
 
 class USkeletalMeshComponent;
+class UMeshComponent;
 class UGroomComponent;
 
 /**
@@ -14,6 +15,9 @@ namespace FPSFaceCustomizationApply
 {
 	/** Apply all 40 MFC_* morph target weights on HeadMesh. */
 	FPSGAME_API void ApplyMorphTargets(USkeletalMeshComponent* HeadMesh, const FFPSFaceCustomization& Face);
+
+	/** Sync matching MFC_* face morph targets onto adaptive skeletal head equipment (e.g. helmet chinstrap). No-op on static or non-morph hats. */
+	FPSGAME_API void ApplyHeadEquipmentMorphTargets(UMeshComponent* HeadEquipment, const FFPSFaceCustomization& Face);
 
 	/** Apply procedural iris eye color parameters on HeadMesh's mat_eye slot. */
 	FPSGAME_API void ApplyEyeColor(USkeletalMeshComponent* HeadMesh, const FFPSFaceCustomization& Face);

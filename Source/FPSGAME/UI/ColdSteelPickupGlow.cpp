@@ -8,6 +8,7 @@
 #include "Engine/StaticMesh.h"
 void AColdSteelPickup::BuildLootGlow(const FColdSteelItem& Item)
 {
+    if(GetNetMode()==NM_DedicatedServer)return;
     // Both progression systems share the established white/green/blue/purple/
     // gold/red palette and its world-space saturation adjustment.
     const auto LootColorForRarity=[](const FString& Key)

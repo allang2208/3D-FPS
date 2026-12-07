@@ -32,10 +32,12 @@ AColdSteelPickup::AColdSteelPickup()
     Mesh=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PickupMesh"));Mesh->SetupAttachment(Body);
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Shape(TEXT("/Engine/BasicShapes/Cube.Cube"));if(Shape.Succeeded())Mesh->SetStaticMesh(Shape.Object);
     Mesh->SetRelativeScale3D(FVector(.16f));Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Mesh->SetReceivesDecals(false);Mesh->SetVisibleInRayTracing(false);Mesh->bAffectDistanceFieldLighting=false;Mesh->bAffectDynamicIndirectLighting=false;Mesh->SetCullDistance(8000.f);
     LootFXRoot=CreateDefaultSubobject<USceneComponent>(TEXT("LootFXRoot"));LootFXRoot->SetupAttachment(Body);LootFXRoot->SetAbsolute(false,true,true);
-    LootBeam=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LootBeam"));LootBeam->SetupAttachment(LootFXRoot);LootBeam->SetCollisionEnabled(ECollisionEnabled::NoCollision);LootBeam->SetCastShadow(false);LootBeam->SetVisibility(false);LootBeam->SetCullDistance(8000.f);
-    LootCenter=CreateDefaultSubobject<UMaterialBillboardComponent>(TEXT("LootCenter"));LootCenter->SetupAttachment(LootFXRoot);LootCenter->SetCollisionEnabled(ECollisionEnabled::NoCollision);LootCenter->SetCastShadow(false);LootCenter->SetVisibility(false);LootCenter->SetCullDistance(8000.f);
+    LootBeam=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LootBeam"));LootBeam->SetupAttachment(LootFXRoot);LootBeam->SetCollisionEnabled(ECollisionEnabled::NoCollision);LootBeam->SetCastShadow(false);LootBeam->SetReceivesDecals(false);LootBeam->SetVisibleInRayTracing(false);LootBeam->bAffectDistanceFieldLighting=false;LootBeam->bAffectDynamicIndirectLighting=false;LootBeam->SetVisibility(false);LootBeam->SetCullDistance(8000.f);
+    LootCenter=CreateDefaultSubobject<UMaterialBillboardComponent>(TEXT("LootCenter"));LootCenter->SetupAttachment(LootFXRoot);LootCenter->SetCollisionEnabled(ECollisionEnabled::NoCollision);LootCenter->SetCastShadow(false);LootCenter->SetReceivesDecals(false);LootCenter->SetVisibleInRayTracing(false);LootCenter->bAffectDistanceFieldLighting=false;LootCenter->bAffectDynamicIndirectLighting=false;LootCenter->SetVisibility(false);LootCenter->SetCullDistance(8000.f);
     Weapon=CreateDefaultSubobject<UPoseableMeshComponent>(TEXT("DroppedWeapon"));Weapon->SetupAttachment(Body);Weapon->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Weapon->SetReceivesDecals(false);Weapon->SetVisibleInRayTracing(false);Weapon->bAffectDistanceFieldLighting=false;Weapon->bAffectDynamicIndirectLighting=false;Weapon->SetCullDistance(8000.f);
 }
 void AColdSteelPickup::InitializeItem(const FColdSteelItem& Item)
 {
@@ -75,8 +77,10 @@ void AColdSteelPickup::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 bool AColdSteelPickup::CanInteract(const APawn* Pawn)const{return !bWorkbenchDisplay&&!ItemId.IsEmpty()&&IsValid(Pawn)&&FVector::DistSquared(Pawn->GetActorLocation(),GetActorLocation())<=FMath::Square(250.f)&&ColdSteelWorldInteraction::IsFocused(Pawn,this);}
 void AColdSteelPickup::Tick(float Delta)
 {
-    Super::Tick(Delta);auto* PC=UGameplayStatics::GetPlayerController(this,0);
+    Super::Tick(Delta);
     if(bProductionMaterial)TickProductionMaterial(Delta);
+    if(GetNetMode()==NM_DedicatedServer)return;
+    auto* PC=UGameplayStatics::GetPlayerController(this,0);
     FaceLootBeam(PC);
 }
 

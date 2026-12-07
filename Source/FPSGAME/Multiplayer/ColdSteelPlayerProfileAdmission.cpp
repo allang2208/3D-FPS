@@ -506,17 +506,63 @@ bool AColdSteelPlayerState::SanitizeGuestProfile(FColdSteelProfile& Profile,FStr
     // MaxExtraPerItem=12 限制单条旧堆叠拆瓶上限，防止恶意客机伪造超大 Count 刷瓶。
     ColdSteelProfilePersistence::MigrateMultiUseConsumableStacks(Profile,Host->ItemDefinitions(),nullptr,nullptr,12);
     TSet<FString> KeptIds;
+    TSet<FString> ResizedIds;
     int32 Dropped=0;
     for(int32 Index=Profile.Items.Num()-1;Index>=0;--Index)
     {
         FColdSteelItem& Item=Profile.Items[Index];
+        const int32 OldWidth=Item.Width,OldHeight=Item.Height;
         if(!Host->SanitizeNetworkItem(Item)||KeptIds.Contains(Item.InstanceId))
         {
             Profile.Items.RemoveAt(Index);
             ++Dropped;
             continue;
         }
+        if(Item.Width!=OldWidth||Item.Height!=OldHeight)
+            ResizedIds.Add(Item.InstanceId);
         KeptIds.Add(Item.InstanceId);
+    }
+    // If catalog footprint unification expanded or rotated an unmigrated guest item
+    // (e.g. 2x2->2x3 boots or 2x3->3x2 quiver belt) inside a packed container, relocate
+    // overlapping resized items before MigrateAuthoredGridFootprints validates the grid.
+    if(!ResizedIds.IsEmpty())
+    {
+        const FIntPoint CompGrid=ColdSteelInventory::CompartmentGrid(Profile.Items);
+        for(int32 Index=0;Index<Profile.Items.Num();++Index)
+        {
+            FColdSteelItem& Item=Profile.Items[Index];
+            if(!ResizedIds.Contains(Item.InstanceId))continue;
+            if(Item.Place!=0&&!(Item.Place==ColdSteelWarehouse::Place&&Profile.WarehouseLayoutVersion==1)
+                &&Item.Place!=ColdSteelInventory::ColdSteelCompartment::Place)continue;
+            auto Others=Profile.Items;Others.RemoveAt(Index);
+            FGuid MountId;
+            const int32 Capacity=Item.Place==0?ColdSteelInventory::BagRows(Others)*18:
+                Item.Place==ColdSteelInventory::ColdSteelCompartment::Place?CompGrid.X*CompGrid.Y:
+                StableHorseAffixes::TryParseBagContainer(Item.Container,MountId)
+                    ?(Profile.MountRoster.Find(MountId)?Profile.MountRoster.Find(MountId)->BagRows()*ColdSteelWarehouse::Columns:0)
+                    :(Item.Container.IsEmpty()?Profile.WarehousePages:FMath::Max(1,Profile.StoragePages.FindRef(Item.Container)))*ColdSteelWarehouse::CellsPerPage;
+            const auto FitsHere=[&](int32 Cell){return Item.Place==0?ColdSteelInventory::Fits(Others,Item,Cell):
+                Item.Place==ColdSteelInventory::ColdSteelCompartment::Place?ColdSteelInventory::ColdSteelCompartment::Fits(Others,Item,Cell,CompGrid):
+                ColdSteelWarehouse::Fits(Others,Item,Cell,Capacity);};
+            if(FitsHere(Item.Cell))continue;
+            int32 Cell=INDEX_NONE;
+            for(int32 C=0;C<Capacity;++C)if(FitsHere(C)){Cell=C;break;}
+            if(Cell!=INDEX_NONE){Item.Cell=Cell;continue;}
+            if(Profile.WarehouseLayoutVersion==1)
+            {
+                Item.Place=ColdSteelWarehouse::Place;Item.Container.Reset();Item.BackpackCell=-1;
+                while(Cell==INDEX_NONE)
+                {
+                    const int32 WarehouseCapacity=Profile.WarehousePages*ColdSteelWarehouse::CellsPerPage;
+                    for(int32 C=0;C<WarehouseCapacity;++C)
+                        if(ColdSteelWarehouse::Fits(Others,Item,C,WarehouseCapacity)){Cell=C;break;}
+                    if(Cell!=INDEX_NONE)break;
+                    if(Profile.WarehousePages>=ColdSteelWarehouse::MaxPages)break;
+                    ++Profile.WarehousePages;
+                }
+                if(Cell!=INDEX_NONE)Item.Cell=Cell;
+            }
+        }
     }
     if(Dropped>0)
         UE_LOG(LogTemp,Warning,TEXT("MPTEST guest profile dropped %d invalid item instances"),Dropped);

@@ -66,11 +66,13 @@ void FFPSQuiverMotion::Initialize(USkeletalMeshComponent* InBody, USkeletalMeshC
         Part->SetStaticMesh(ArrowMesh); Part->SetupAttachment(InBody, TEXT("pelvis"));
         Part->SetRelativeTransform(Reference * InverseBind);
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision); Part->SetGenerateOverlapEvents(false);
+        Part->SetReceivesDecals(false); Part->bAffectDistanceFieldLighting = false; Part->bAffectDynamicIndirectLighting = false;
         Part->SetCanEverAffectNavigation(false); Part->SetVisibility(false); Part->SetHiddenInGame(true);
         Part->SetOnlyOwnerSee(InBelt->bOnlyOwnerSee); Part->SetOwnerNoSee(InBelt->bOwnerNoSee);
         Part->SetFirstPersonPrimitiveType(InBelt->FirstPersonPrimitiveType);
         Part->SetCastShadow(InBelt->CastShadow); Part->bCastHiddenShadow = false;
-        if (bOwnerBody) { Part->SetHiddenInSceneCapture(true); Part->SetVisibleInRayTracing(false); Part->bAffectDynamicIndirectLighting = false; }
+        Part->SetVisibleInRayTracing(!bOwnerBody && InBelt->bVisibleInRayTracing);
+        if (bOwnerBody) { Part->SetHiddenInSceneCapture(true); }
         Part->RegisterComponent(); Part->SetComponentTickEnabled(false);
         Arrows.Add(Part); ArrowReferences.Add(Reference);
     }
@@ -91,6 +93,8 @@ void FFPSQuiverMotion::FollowVisibility()
         if (Part->CastShadow != Target->CastShadow) Part->SetCastShadow(Target->CastShadow);
         // Hidden arrows must never cast a leftover shadow after switching weapons.
         Part->bCastHiddenShadow = bBow && Target->bCastHiddenShadow;
+        const bool bArrowRT = bVisible && Target->bVisibleInRayTracing && !Part->bHiddenInSceneCapture;
+        if (Part->bVisibleInRayTracing != bArrowRT) Part->SetVisibleInRayTracing(bArrowRT);
         if (Part->FirstPersonPrimitiveType != Target->FirstPersonPrimitiveType)
             Part->SetFirstPersonPrimitiveType(Target->FirstPersonPrimitiveType);
     }

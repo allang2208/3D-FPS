@@ -328,6 +328,7 @@ void UFPSPlayerBodyComponent::ApplyAppearance(FFPSBodyAppearance Value)
         if(FPSFaceCatalog::IsCustomizableHead(Value.HeadId))
         {
             FPSFaceCustomizationApply::ApplyAll(HeadMesh.Get(),Body,HeadGrooms,Value.Face);
+            FPSFaceCustomizationApply::ApplyHeadEquipmentMorphTargets(HeadEquipment.Get(),Value.Face);
             if(FirstPersonLowerBody)FPSFaceCustomizationApply::ApplySkinTone(nullptr,FirstPersonLowerBody.Get(),Value.Face);
             if(auto* Modular=GetOwner()->FindComponentByClass<UFPSModularOutfitComponent>())
                 Modular->SetFaceSkinTone(Value.Face);
@@ -458,6 +459,7 @@ void UFPSPlayerBodyComponent::ApplyAppearance(FFPSBodyAppearance Value)
         if(FPSFaceCatalog::IsCustomizableHead(Value.HeadId))
         {
             FPSFaceCustomizationApply::ApplyAll(HeadMesh.Get(),Parent,HeadGrooms,Value.Face);
+            FPSFaceCustomizationApply::ApplyHeadEquipmentMorphTargets(HeadEquipment.Get(),Value.Face);
             if(FirstPersonLowerBody)FPSFaceCustomizationApply::ApplySkinTone(nullptr,FirstPersonLowerBody.Get(),Value.Face);
             if(auto* Modular=GetOwner()->FindComponentByClass<UFPSModularOutfitComponent>())
                 Modular->SetFaceSkinTone(Value.Face);
@@ -494,6 +496,7 @@ void UFPSPlayerBodyComponent::UpdateAppearanceVisibility()
         const bool PartVisible=Visible&&!bHiddenByHelmet;
         FPSBodyEquipment::ApplyOwnerVisibilityFlags(Part,false,HideHead);
         FPSBodyEquipment::ApplyShadowFlags(Part,PartVisible&&bCast);
+        if(Part->bVisibleInRayTracing!=Body->bVisibleInRayTracing)Part->SetVisibleInRayTracing(Body->bVisibleInRayTracing);
         if(Part->FirstPersonPrimitiveType!=ShadowType)Part->SetFirstPersonPrimitiveType(ShadowType);
         if(Part->IsVisible()!=PartVisible)Part->SetVisibility(PartVisible);
         if(Part->bHiddenInGame==PartVisible)Part->SetHiddenInGame(!PartVisible);
@@ -541,4 +544,5 @@ void UFPSPlayerBodyComponent::UpdateAppearanceVisibility()
         }
     }
     if(HeadMesh)HeadMesh->VisibilityBasedAnimTickOption=Body->VisibilityBasedAnimTickOption;
+    if(auto* SkelHeadEq=Cast<USkeletalMeshComponent>(HeadEquipment))SkelHeadEq->VisibilityBasedAnimTickOption=Body->VisibilityBasedAnimTickOption;
 }

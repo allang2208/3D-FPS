@@ -58,6 +58,9 @@
         },
         "ue_arcane_templar_boots": {
           "Jason": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/FieldTrousersR2/Wear/Jason/SK_TS01_FieldTrousers_high_Jason.SK_TS01_FieldTrousers_high_Jason"
+        },
+        "ue_heavy_tactical_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/FieldTrousersR2/Wear/Jason/SK_TS01_FieldTrousers_tactical_Jason.SK_TS01_FieldTrousers_tactical_Jason"
         }
       }
     },
@@ -662,44 +665,144 @@
       "slot": 10,
       "material": "",
       "rig_meshes": {
-        "Jason": "/Game/Characters/ModularOutfit20260924/ArcaneConduitBelt20261025/KeeperFixR2/Wear/SK_ArcaneConduitBelt_Jason.SK_ArcaneConduitBelt_Jason"
+        "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Jason/SK_ArcaneBelt_Jason_default.SK_ArcaneBelt_Jason_default"
       },
       "owner_body_meshes": {
-        "Jason": "/Game/Characters/ModularOutfit20260924/ArcaneConduitBelt20261025/KeeperFixR2/Wear/SK_ArcaneConduitBelt_Jason.SK_ArcaneConduitBelt_Jason"
+        "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Jason/SK_ArcaneBelt_Jason_default.SK_ArcaneBelt_Jason_default"
       },
       "world_covers": [],
       "fit_reference": "ue_st6_tactical_pants",
-      "source_revision": "ArcaneConduitBelt20261025/KeeperFixR2"
+      "source_revision": "ArcaneConduitBelt20261025/KeeperFixR2",
+      "shirt_fit_meshes": {
+        "ue_work_jacket": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Jason/SK_ArcaneBelt_Jason_ue_work_jacket.SK_ArcaneBelt_Jason_ue_work_jacket"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Jason/SK_ArcaneBelt_Jason_ue_work_jacket.SK_ArcaneBelt_Jason_ue_work_jacket"
+          }
+        },
+        "ue_blue_mage_robe": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Jason/SK_ArcaneBelt_Jason_ue_blue_mage_robe.SK_ArcaneBelt_Jason_ue_blue_mage_robe"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Jason/SK_ArcaneBelt_Jason_ue_blue_mage_robe.SK_ArcaneBelt_Jason_ue_blue_mage_robe"
+          }
+        },
+        "ue_chainmail_shirt": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Jason/SK_ArcaneBelt_Jason_ue_chainmail_shirt.SK_ArcaneBelt_Jason_ue_chainmail_shirt"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Jason/SK_ArcaneBelt_Jason_ue_chainmail_shirt.SK_ArcaneBelt_Jason_ue_chainmail_shirt"
+          }
+        },
+        "ue_knight_plate_cuirass": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Jason/SK_ArcaneBelt_Jason_ue_knight_plate_cuirass.SK_ArcaneBelt_Jason_ue_knight_plate_cuirass"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Jason/SK_ArcaneBelt_Jason_ue_knight_plate_cuirass.SK_ArcaneBelt_Jason_ue_knight_plate_cuirass"
+          }
+        },
+        "ue_arcane_templar_cuirass": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Jason/SK_ArcaneBelt_Jason_ue_arcane_templar_cuirass.SK_ArcaneBelt_Jason_ue_arcane_templar_cuirass"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Jason/SK_ArcaneBelt_Jason_ue_arcane_templar_cuirass.SK_ArcaneBelt_Jason_ue_arcane_templar_cuirass"
+          }
+        },
+        "ue_heavy_tactical_vest": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Jason/SK_ArcaneBelt_Jason_ue_knight_plate_cuirass.SK_ArcaneBelt_Jason_ue_knight_plate_cuirass"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Jason/SK_ArcaneBelt_Jason_ue_knight_plate_cuirass.SK_ArcaneBelt_Jason_ue_knight_plate_cuirass"
+          }
+        }
+      }
     },
     "ue_melee_combat_belt": {
       "slot": 10,
       "material": "",
       "rig_meshes": {
-        "Jason": "/Game/Characters/ModularOutfit20260924/MeleeCombatBelt20261025/IntegrationR1/Wear/SK_MeleeCombatBelt_Jason.SK_MeleeCombatBelt_Jason"
+        "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Jason/SK_MeleeBelt_Jason_default.SK_MeleeBelt_Jason_default"
       },
       "owner_body_meshes": {
-        "Jason": "/Game/Characters/ModularOutfit20260924/MeleeCombatBelt20261025/IntegrationR1/Wear/SK_MeleeCombatBelt_Jason.SK_MeleeCombatBelt_Jason"
+        "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Jason/SK_MeleeBelt_Jason_default.SK_MeleeBelt_Jason_default"
       },
       "world_covers": [],
       "fit_reference": "ue_st6_tactical_pants",
-      "source_revision": "MeleeCombatBelt20261025/IntegrationR1"
+      "source_revision": "MeleeCombatBelt20261025/IntegrationR1",
+      "shirt_fit_meshes": {
+        "ue_work_jacket": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Jason/SK_MeleeBelt_Jason_ue_work_jacket.SK_MeleeBelt_Jason_ue_work_jacket"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Jason/SK_MeleeBelt_Jason_ue_work_jacket.SK_MeleeBelt_Jason_ue_work_jacket"
+          }
+        },
+        "ue_blue_mage_robe": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Jason/SK_MeleeBelt_Jason_ue_blue_mage_robe.SK_MeleeBelt_Jason_ue_blue_mage_robe"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Jason/SK_MeleeBelt_Jason_ue_blue_mage_robe.SK_MeleeBelt_Jason_ue_blue_mage_robe"
+          }
+        },
+        "ue_chainmail_shirt": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Jason/SK_MeleeBelt_Jason_ue_chainmail_shirt.SK_MeleeBelt_Jason_ue_chainmail_shirt"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Jason/SK_MeleeBelt_Jason_ue_chainmail_shirt.SK_MeleeBelt_Jason_ue_chainmail_shirt"
+          }
+        },
+        "ue_knight_plate_cuirass": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Jason/SK_MeleeBelt_Jason_ue_knight_plate_cuirass.SK_MeleeBelt_Jason_ue_knight_plate_cuirass"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Jason/SK_MeleeBelt_Jason_ue_knight_plate_cuirass.SK_MeleeBelt_Jason_ue_knight_plate_cuirass"
+          }
+        },
+        "ue_arcane_templar_cuirass": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Jason/SK_MeleeBelt_Jason_ue_arcane_templar_cuirass.SK_MeleeBelt_Jason_ue_arcane_templar_cuirass"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Jason/SK_MeleeBelt_Jason_ue_arcane_templar_cuirass.SK_MeleeBelt_Jason_ue_arcane_templar_cuirass"
+          }
+        },
+        "ue_heavy_tactical_vest": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Jason/SK_MeleeBelt_Jason_ue_knight_plate_cuirass.SK_MeleeBelt_Jason_ue_knight_plate_cuirass"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Jason/SK_MeleeBelt_Jason_ue_knight_plate_cuirass.SK_MeleeBelt_Jason_ue_knight_plate_cuirass"
+          }
+        }
+      }
     },
     "ue_leather_quiver_belt": {
       "slot": 10,
       "material": "",
       "rig_meshes": {
-        "Jason": "/Game/Characters/ModularOutfit20260924/LeatherQuiverBelt20261025/Wear/SK_LeatherQuiverBelt_Jason.SK_LeatherQuiverBelt_Jason"
+        "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Jason/SK_QuiverBelt_Jason_default.SK_QuiverBelt_Jason_default"
       },
       "owner_body_meshes": {
-        "Jason": "/Game/Characters/ModularOutfit20260924/LeatherQuiverBelt20261025/Wear/SK_LeatherQuiverBelt_Jason.SK_LeatherQuiverBelt_Jason"
+        "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Jason/SK_QuiverBelt_Jason_default.SK_QuiverBelt_Jason_default"
       },
       "world_covers": [],
       "fit_reference": "ue_st6_tactical_pants",
       "source_revision": "LeatherQuiverBelt20261025/right-hip-suspension-v1",
       "quiver_motion": {
         "pivot": [
-          -16.328137156827943,
-          0.9817194130875677,
+          -21.196537156827944,
+          1.0143194130875677,
           93.31506302987884
         ],
         "outward": [
@@ -708,13 +811,13 @@
           0.0
         ],
         "bounds_min": [
-          -26.880860328674316,
-          -8.763358741998672,
+          -31.749260328674318,
+          -8.730758741998672,
           48.593565821647644
         ],
         "bounds_max": [
-          -19.24959272146225,
-          6.72655776143074,
+          -24.11799272146225,
+          6.75915776143074,
           92.93653964996338
         ],
         "arrow_up": [
@@ -724,28 +827,28 @@
         ],
         "arrow_tips": [
           [
-            -23.505659265244255,
-            -2.0523297218619465,
+            -28.374059265244256,
+            -2.0197297218619465,
             50.005805891699985
           ],
           [
-            -22.005692907092953,
-            -2.0623758362509736,
+            -26.874092907092955,
+            -2.0297758362509737,
             51.005805891699985
           ],
           [
-            -22.925622067407467,
-            -4.617523311324134,
+            -27.794022067407468,
+            -4.584923311324134,
             50.30580589169998
           ],
           [
-            -21.245609540259725,
-            -7.1900840513382756,
+            -26.114009540259726,
+            -7.157484051338276,
             50.80580589169998
           ],
           [
-            -22.9455714128312,
-            -7.17869845503071,
+            -27.8139714128312,
+            -7.14609845503071,
             50.005805891699985
           ]
         ],
@@ -754,20 +857,474 @@
         "damping": 1.0,
         "max_angle_degrees": 2.0,
         "max_displacement_cm": 2.0
+      },
+      "shirt_fit_meshes": {
+        "ue_work_jacket": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Jason/SK_QuiverBelt_Jason_ue_work_jacket.SK_QuiverBelt_Jason_ue_work_jacket"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Jason/SK_QuiverBelt_Jason_ue_work_jacket.SK_QuiverBelt_Jason_ue_work_jacket"
+          },
+          "quiver_motion": {
+            "pivot": [
+              -21.23413715682794,
+              1.0145194130875677,
+              93.31506302987884
+            ],
+            "outward": [
+              -0.9999775721008686,
+              0.0066974095926848574,
+              0.0
+            ],
+            "bounds_min": [
+              -31.786860328674315,
+              -8.730558741998673,
+              48.593565821647644
+            ],
+            "bounds_max": [
+              -24.15559272146225,
+              6.75935776143074,
+              92.93653964996338
+            ],
+            "arrow_up": [
+              -0.02124928502993788,
+              0.12670242594906142,
+              0.991713145594198
+            ],
+            "arrow_tips": [
+              [
+                -28.411659265244253,
+                -2.019529721861946,
+                50.005805891699985
+              ],
+              [
+                -26.911692907092952,
+                -2.0295758362509733,
+                51.005805891699985
+              ],
+              [
+                -27.831622067407466,
+                -4.584723311324134,
+                50.30580589169998
+              ],
+              [
+                -26.151609540259724,
+                -7.157284051338276,
+                50.80580589169998
+              ],
+              [
+                -27.8515714128312,
+                -7.14589845503071,
+                50.005805891699985
+              ]
+            ],
+            "arrow_mesh": "/Game/Weapons/DarkBow20260925/ArmsV2/SM_Bow_WoodArrow.SM_Bow_WoodArrow",
+            "frequency_hz": 1.7,
+            "damping": 1.0,
+            "max_angle_degrees": 2.0,
+            "max_displacement_cm": 2.0
+          }
+        },
+        "ue_blue_mage_robe": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Jason/SK_QuiverBelt_Jason_ue_blue_mage_robe.SK_QuiverBelt_Jason_ue_blue_mage_robe"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Jason/SK_QuiverBelt_Jason_ue_blue_mage_robe.SK_QuiverBelt_Jason_ue_blue_mage_robe"
+          },
+          "quiver_motion": {
+            "pivot": [
+              -23.61073715682794,
+              1.0305194130875677,
+              93.31506302987884
+            ],
+            "outward": [
+              -0.9999775721008686,
+              0.0066974095926848574,
+              0.0
+            ],
+            "bounds_min": [
+              -34.16346032867432,
+              -8.714558741998673,
+              48.593565821647644
+            ],
+            "bounds_max": [
+              -26.53219272146225,
+              6.77535776143074,
+              92.93653964996338
+            ],
+            "arrow_up": [
+              -0.02124928502993788,
+              0.12670242594906142,
+              0.991713145594198
+            ],
+            "arrow_tips": [
+              [
+                -30.788259265244253,
+                -2.003529721861946,
+                50.005805891699985
+              ],
+              [
+                -29.288292907092952,
+                -2.0135758362509732,
+                51.005805891699985
+              ],
+              [
+                -30.208222067407466,
+                -4.568723311324134,
+                50.30580589169998
+              ],
+              [
+                -28.528209540259724,
+                -7.141284051338276,
+                50.80580589169998
+              ],
+              [
+                -30.2281714128312,
+                -7.12989845503071,
+                50.005805891699985
+              ]
+            ],
+            "arrow_mesh": "/Game/Weapons/DarkBow20260925/ArmsV2/SM_Bow_WoodArrow.SM_Bow_WoodArrow",
+            "frequency_hz": 1.7,
+            "damping": 1.0,
+            "max_angle_degrees": 2.0,
+            "max_displacement_cm": 2.0
+          }
+        },
+        "ue_chainmail_shirt": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Jason/SK_QuiverBelt_Jason_ue_chainmail_shirt.SK_QuiverBelt_Jason_ue_chainmail_shirt"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Jason/SK_QuiverBelt_Jason_ue_chainmail_shirt.SK_QuiverBelt_Jason_ue_chainmail_shirt"
+          },
+          "quiver_motion": {
+            "pivot": [
+              -22.33343715682794,
+              1.0219194130875677,
+              96.51506302987885
+            ],
+            "outward": [
+              -0.9999775721008686,
+              0.0066974095926848574,
+              0.0
+            ],
+            "bounds_min": [
+              -32.886160328674315,
+              -8.723158741998672,
+              51.79356582164765
+            ],
+            "bounds_max": [
+              -25.254892721462248,
+              6.76675776143074,
+              96.13653964996338
+            ],
+            "arrow_up": [
+              -0.02124928502993788,
+              0.12670242594906142,
+              0.991713145594198
+            ],
+            "arrow_tips": [
+              [
+                -29.510959265244253,
+                -2.0121297218619465,
+                53.20580589169999
+              ],
+              [
+                -28.01099290709295,
+                -2.0221758362509736,
+                54.20580589169999
+              ],
+              [
+                -28.930922067407465,
+                -4.577323311324134,
+                53.505805891699985
+              ],
+              [
+                -27.250909540259723,
+                -7.149884051338276,
+                54.005805891699985
+              ],
+              [
+                -28.950871412831198,
+                -7.13849845503071,
+                53.20580589169999
+              ]
+            ],
+            "arrow_mesh": "/Game/Weapons/DarkBow20260925/ArmsV2/SM_Bow_WoodArrow.SM_Bow_WoodArrow",
+            "frequency_hz": 1.7,
+            "damping": 1.0,
+            "max_angle_degrees": 2.0,
+            "max_displacement_cm": 2.0
+          }
+        },
+        "ue_knight_plate_cuirass": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Jason/SK_QuiverBelt_Jason_ue_knight_plate_cuirass.SK_QuiverBelt_Jason_ue_knight_plate_cuirass"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Jason/SK_QuiverBelt_Jason_ue_knight_plate_cuirass.SK_QuiverBelt_Jason_ue_knight_plate_cuirass"
+          },
+          "quiver_motion": {
+            "pivot": [
+              -22.754437156827944,
+              1.0247194130875676,
+              96.81506302987884
+            ],
+            "outward": [
+              -0.9999775721008686,
+              0.0066974095926848574,
+              0.0
+            ],
+            "bounds_min": [
+              -33.307160328674314,
+              -8.720358741998671,
+              52.093565821647644
+            ],
+            "bounds_max": [
+              -25.67589272146225,
+              6.7695577614307405,
+              96.43653964996338
+            ],
+            "arrow_up": [
+              -0.02124928502993788,
+              0.12670242594906142,
+              0.991713145594198
+            ],
+            "arrow_tips": [
+              [
+                -29.931959265244256,
+                -2.0093297218619464,
+                53.505805891699985
+              ],
+              [
+                -28.431992907092955,
+                -2.0193758362509735,
+                54.505805891699985
+              ],
+              [
+                -29.351922067407468,
+                -4.574523311324134,
+                53.80580589169998
+              ],
+              [
+                -27.671909540259726,
+                -7.147084051338275,
+                54.30580589169998
+              ],
+              [
+                -29.3718714128312,
+                -7.13569845503071,
+                53.505805891699985
+              ]
+            ],
+            "arrow_mesh": "/Game/Weapons/DarkBow20260925/ArmsV2/SM_Bow_WoodArrow.SM_Bow_WoodArrow",
+            "frequency_hz": 1.7,
+            "damping": 1.0,
+            "max_angle_degrees": 2.0,
+            "max_displacement_cm": 2.0
+          }
+        },
+        "ue_arcane_templar_cuirass": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Jason/SK_QuiverBelt_Jason_ue_arcane_templar_cuirass.SK_QuiverBelt_Jason_ue_arcane_templar_cuirass"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Jason/SK_QuiverBelt_Jason_ue_arcane_templar_cuirass.SK_QuiverBelt_Jason_ue_arcane_templar_cuirass"
+          },
+          "quiver_motion": {
+            "pivot": [
+              -24.621837156827944,
+              1.0372194130875676,
+              96.51506302987885
+            ],
+            "outward": [
+              -0.9999775721008686,
+              0.0066974095926848574,
+              0.0
+            ],
+            "bounds_min": [
+              -35.17456032867432,
+              -8.707858741998672,
+              51.79356582164765
+            ],
+            "bounds_max": [
+              -27.54329272146225,
+              6.78205776143074,
+              96.13653964996338
+            ],
+            "arrow_up": [
+              -0.02124928502993788,
+              0.12670242594906142,
+              0.991713145594198
+            ],
+            "arrow_tips": [
+              [
+                -31.799359265244256,
+                -1.9968297218619464,
+                53.20580589169999
+              ],
+              [
+                -30.299392907092955,
+                -2.0068758362509733,
+                54.20580589169999
+              ],
+              [
+                -31.219322067407468,
+                -4.562023311324134,
+                53.505805891699985
+              ],
+              [
+                -29.539309540259726,
+                -7.134584051338276,
+                54.005805891699985
+              ],
+              [
+                -31.2392714128312,
+                -7.12319845503071,
+                53.20580589169999
+              ]
+            ],
+            "arrow_mesh": "/Game/Weapons/DarkBow20260925/ArmsV2/SM_Bow_WoodArrow.SM_Bow_WoodArrow",
+            "frequency_hz": 1.7,
+            "damping": 1.0,
+            "max_angle_degrees": 2.0,
+            "max_displacement_cm": 2.0
+          }
+        },
+        "ue_heavy_tactical_vest": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Jason/SK_QuiverBelt_Jason_ue_knight_plate_cuirass.SK_QuiverBelt_Jason_ue_knight_plate_cuirass"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Jason/SK_QuiverBelt_Jason_ue_knight_plate_cuirass.SK_QuiverBelt_Jason_ue_knight_plate_cuirass"
+          },
+          "quiver_motion": {
+            "pivot": [
+              -22.754437156827944,
+              1.0247194130875676,
+              96.81506302987884
+            ],
+            "outward": [
+              -0.9999775721008686,
+              0.0066974095926848574,
+              0.0
+            ],
+            "bounds_min": [
+              -33.307160328674314,
+              -8.720358741998671,
+              52.093565821647644
+            ],
+            "bounds_max": [
+              -25.67589272146225,
+              6.7695577614307405,
+              96.43653964996338
+            ],
+            "arrow_up": [
+              -0.02124928502993788,
+              0.12670242594906142,
+              0.991713145594198
+            ],
+            "arrow_tips": [
+              [
+                -29.931959265244256,
+                -2.0093297218619464,
+                53.505805891699985
+              ],
+              [
+                -28.431992907092955,
+                -2.0193758362509735,
+                54.505805891699985
+              ],
+              [
+                -29.351922067407468,
+                -4.574523311324134,
+                53.80580589169998
+              ],
+              [
+                -27.671909540259726,
+                -7.147084051338275,
+                54.30580589169998
+              ],
+              [
+                -29.3718714128312,
+                -7.13569845503071,
+                53.505805891699985
+              ]
+            ],
+            "arrow_mesh": "/Game/Weapons/DarkBow20260925/ArmsV2/SM_Bow_WoodArrow.SM_Bow_WoodArrow",
+            "frequency_hz": 1.7,
+            "damping": 1.0,
+            "max_angle_degrees": 2.0,
+            "max_displacement_cm": 2.0
+          }
+        }
       }
     },
     "ue_tactical_magazine_belt": {
       "slot": 10,
       "material": "",
       "rig_meshes": {
-        "Jason": "/Game/Characters/ModularOutfit20260924/TacticalMagazineBelt20261024/Wear/SK_TacticalBelt_Jason.SK_TacticalBelt_Jason"
+        "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Jason/SK_TacticalBelt_Jason_default.SK_TacticalBelt_Jason_default"
       },
       "owner_body_meshes": {
-        "Jason": "/Game/Characters/ModularOutfit20260924/TacticalMagazineBelt20261024/Wear/SK_TacticalBelt_Jason.SK_TacticalBelt_Jason"
+        "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Jason/SK_TacticalBelt_Jason_default.SK_TacticalBelt_Jason_default"
       },
       "world_covers": [],
       "fit_reference": "ue_st6_tactical_pants",
-      "source_revision": "TacticalMagazineBelt20261024/native-waist-v1"
+      "source_revision": "TacticalMagazineBelt20261024/native-waist-v1",
+      "shirt_fit_meshes": {
+        "ue_work_jacket": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Jason/SK_TacticalBelt_Jason_ue_work_jacket.SK_TacticalBelt_Jason_ue_work_jacket"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Jason/SK_TacticalBelt_Jason_ue_work_jacket.SK_TacticalBelt_Jason_ue_work_jacket"
+          }
+        },
+        "ue_blue_mage_robe": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Jason/SK_TacticalBelt_Jason_ue_blue_mage_robe.SK_TacticalBelt_Jason_ue_blue_mage_robe"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Jason/SK_TacticalBelt_Jason_ue_blue_mage_robe.SK_TacticalBelt_Jason_ue_blue_mage_robe"
+          }
+        },
+        "ue_chainmail_shirt": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Jason/SK_TacticalBelt_Jason_ue_chainmail_shirt.SK_TacticalBelt_Jason_ue_chainmail_shirt"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Jason/SK_TacticalBelt_Jason_ue_chainmail_shirt.SK_TacticalBelt_Jason_ue_chainmail_shirt"
+          }
+        },
+        "ue_knight_plate_cuirass": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Jason/SK_TacticalBelt_Jason_ue_knight_plate_cuirass.SK_TacticalBelt_Jason_ue_knight_plate_cuirass"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Jason/SK_TacticalBelt_Jason_ue_knight_plate_cuirass.SK_TacticalBelt_Jason_ue_knight_plate_cuirass"
+          }
+        },
+        "ue_arcane_templar_cuirass": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Jason/SK_TacticalBelt_Jason_ue_arcane_templar_cuirass.SK_TacticalBelt_Jason_ue_arcane_templar_cuirass"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Jason/SK_TacticalBelt_Jason_ue_arcane_templar_cuirass.SK_TacticalBelt_Jason_ue_arcane_templar_cuirass"
+          }
+        },
+        "ue_heavy_tactical_vest": {
+          "rig_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Jason/SK_TacticalBelt_Jason_ue_knight_plate_cuirass.SK_TacticalBelt_Jason_ue_knight_plate_cuirass"
+          },
+          "owner_body_meshes": {
+            "Jason": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Jason/SK_TacticalBelt_Jason_ue_knight_plate_cuirass.SK_TacticalBelt_Jason_ue_knight_plate_cuirass"
+          }
+        }
+      }
     },
     "ue_work_jacket": {
       "owner_body_hidden_materials": {
@@ -1294,6 +1851,9 @@
         },
         "ue_arcane_templar_boots": {
           "Jason": "/Game/Characters/ModularOutfit20260924/BlueMagePants20261019/SK_Jason_BlueMagePants_HighBootsFit.SK_Jason_BlueMagePants_HighBootsFit"
+        },
+        "ue_heavy_tactical_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/BlueMagePants20261019/SK_Jason_BlueMagePants_ST6BootsFit.SK_Jason_BlueMagePants_ST6BootsFit"
         }
       }
     },
@@ -1529,6 +2089,9 @@
         },
         "ue_arcane_templar_boots": {
           "Jason": "/Game/Characters/ModularOutfit20260924/ST6LowerDetail20261024/Jason/SK_Jason_ST6Trousers_HighBootsFit.SK_Jason_ST6Trousers_HighBootsFit"
+        },
+        "ue_heavy_tactical_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/LegArmor/Wear/Jason/SK_ST6_Pants_tactical_Jason.SK_ST6_Pants_tactical_Jason"
         }
       }
     },
@@ -1568,6 +2131,9 @@
           "Jason": "/Game/Characters/ModularOutfit20260924/ST6LowerSet20261018/SK_Jason_CapriTailored_HighBootsFit.SK_Jason_CapriTailored_HighBootsFit"
         },
         "ue_arcane_templar_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ST6LowerSet20261018/SK_Jason_CapriTailored_HighBootsFit.SK_Jason_CapriTailored_HighBootsFit"
+        },
+        "ue_heavy_tactical_boots": {
           "Jason": "/Game/Characters/ModularOutfit20260924/ST6LowerSet20261018/SK_Jason_CapriTailored_HighBootsFit.SK_Jason_CapriTailored_HighBootsFit"
         }
       }
@@ -1611,6 +2177,9 @@
         },
         "ue_arcane_templar_boots": {
           "Jason": "/Game/Characters/ModularOutfit20260924/RangerLeatherPants20261021/RealisticCutV3/ue_leather_pants/Jason_HighBootsFit/SK_Jason_HighBootsFit_ue_leather_pants.SK_Jason_HighBootsFit_ue_leather_pants"
+        },
+        "ue_heavy_tactical_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/RangerLeatherPants20261021/RealisticCutV3/ue_leather_pants/Jason_ShortBootsFit/SK_Jason_ShortBootsFit_ue_leather_pants.SK_Jason_ShortBootsFit_ue_leather_pants"
         }
       }
     },
@@ -1687,6 +2256,9 @@
         },
         "ue_arcane_templar_boots": {
           "Jason": "/Game/Characters/ModularOutfit20260924/TrouserFit20261018/SK_Jason_ChainmailPants_ArmoredBootsFit.SK_Jason_ChainmailPants_ArmoredBootsFit"
+        },
+        "ue_heavy_tactical_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/LegArmor/Wear/Jason/SK_SC_Legs_tactical_Jason.SK_SC_Legs_tactical_Jason"
         }
       }
     },
@@ -3397,6 +3969,9 @@
         },
         "ue_arcane_templar_boots": {
           "Jason": "/Game/Characters/ModularOutfit20260924/ArmoredBoots20261004/SK_Jason_Jeans_ArmoredBootsFit.SK_Jason_Jeans_ArmoredBootsFit"
+        },
+        "ue_heavy_tactical_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ArmoredBoots20261004/SK_Jason_Jeans_ArmoredBootsFit.SK_Jason_Jeans_ArmoredBootsFit"
         }
       }
     },
@@ -4046,6 +4621,9 @@
         },
         "ue_modern_tactical_boots": {
           "Jason": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Jason/SK_AT_Legs_tactical_Jason.SK_AT_Legs_tactical_Jason"
+        },
+        "ue_heavy_tactical_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Jason/SK_AT_Legs_tactical_Jason.SK_AT_Legs_tactical_Jason"
         }
       }
     },
@@ -4228,6 +4806,9 @@
         },
         "ue_arcane_templar_boots": {
           "Jason": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Jason/SK_KP_Legs_boot_Jason.SK_KP_Legs_boot_Jason"
+        },
+        "ue_heavy_tactical_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Jason/SK_KP_Legs_tactical_Jason.SK_KP_Legs_tactical_Jason"
         }
       }
     },
@@ -4348,6 +4929,188 @@
       },
       "owner_body_meshes": {
         "Jason": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Wear/Jason/SK_KP_Cuirass_Jason_owner.SK_KP_Cuirass_Jason_owner"
+      }
+    },
+    "ue_heavy_tactical_vest": {
+      "slot": 7,
+      "part": "shirt",
+      "material": "",
+      "appearance_family": "TS01HHeavyTactical20261207",
+      "first_person_mode": "native_sleeves",
+      "wear_mode": "heavy_ballistic_armor_with_chest_rig",
+      "covers": [
+        0,
+        1,
+        3
+      ],
+      "world_covers": [
+        0,
+        1,
+        3,
+        8,
+        9
+      ],
+      "bare_wrist_materials": {
+        "/Game/Characters/ModularOutfit20260924/ArmoredBoots20261004/SK_Jason_Base.SK_Jason_Base": {
+          "slot": 1,
+          "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Jason_Jason_ff362c9a20.MI_Wrist_Jason_Jason_ff362c9a20"
+        },
+        "/Game/Characters/ModularOutfit20260924/BarePalmV7/SVD/SK_SVD_BareArmsV7.SK_SVD_BareArmsV7": {
+          "slot": 1,
+          "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Jason_SVD_db865373cd.MI_Wrist_Jason_SVD_db865373cd"
+        },
+        "/Game/Characters/ModularOutfit20260924/JasonPlayer20261003/SK_Jason_Base.SK_Jason_Base": {
+          "slot": 1,
+          "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Jason_Jason_f239a9dbd1.MI_Wrist_Jason_Jason_f239a9dbd1"
+        },
+        "/Game/Characters/ModularOutfit20260924/NativeSkin/SK_Body_NativeBareSkin.SK_Body_NativeBareSkin": {
+          "slot": 1,
+          "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Jason_Body_0b23c88230.MI_Wrist_Jason_Body_0b23c88230"
+        },
+        "/Game/Characters/ModularOutfit20260924/Super90Source20261006/Super90/SK_Super90_BareArmsV7.SK_Super90_BareArmsV7": {
+          "slot": 1,
+          "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Jason_Super90_6d08540c7e.MI_Wrist_Jason_Super90_6d08540c7e"
+        },
+        "/Game/Weapons/M870/Arms20261016/SK_M870_BareArmsV7.SK_M870_BareArmsV7": {
+          "slot": 1,
+          "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Jason_Super90_a1f055f7c8.MI_Wrist_Jason_Super90_a1f055f7c8"
+        }
+      },
+      "base_material_overrides": {
+        "Body": {
+          "0": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Undershirt/Materials/M_H1_PS_Ripstop.M_H1_PS_Ripstop",
+          "1": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Undershirt/Materials/M_H1_PS_Ripstop.M_H1_PS_Ripstop",
+          "3": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Undershirt/Materials/M_H1_PS_Jersey.M_H1_PS_Jersey"
+        }
+      },
+      "rig_meshes": {
+        "Super90": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/Super90/SK_TS01H_Sleeves_Super90.SK_TS01H_Sleeves_Super90",
+        "M4": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/M4/SK_TS01H_Sleeves_M4.SK_TS01H_Sleeves_M4",
+        "A762": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/A762/SK_TS01H_Sleeves_A762.SK_TS01H_Sleeves_A762",
+        "AKM": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/AKM/SK_TS01H_Sleeves_AKM.SK_TS01H_Sleeves_AKM",
+        "ASH12": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/ASH12/SK_TS01H_Sleeves_ASH12.SK_TS01H_Sleeves_ASH12",
+        "Axe": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/Axe/SK_TS01H_Sleeves_Axe.SK_TS01H_Sleeves_Axe",
+        "Body": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/Body/SK_TS01H_Sleeves_Body.SK_TS01H_Sleeves_Body",
+        "Bow": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/Bow/SK_TS01H_Sleeves_Bow.SK_TS01H_Sleeves_Bow",
+        "DW715": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/DW715/SK_TS01H_Sleeves_DW715.SK_TS01H_Sleeves_DW715",
+        "DW715_l": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/DW715_l/SK_TS01H_Sleeves_DW715_l.SK_TS01H_Sleeves_DW715_l",
+        "DW715_r": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/DW715_r/SK_TS01H_Sleeves_DW715_r.SK_TS01H_Sleeves_DW715_r",
+        "FrostArms": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/FrostArms/SK_TS01H_Sleeves_FrostArms.SK_TS01H_Sleeves_FrostArms",
+        "FrostSword": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/FrostSword/SK_TS01H_Sleeves_FrostSword.SK_TS01H_Sleeves_FrostSword",
+        "LMG201": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/LMG201/SK_TS01H_Sleeves_LMG201.SK_TS01H_Sleeves_LMG201",
+        "M16": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/M16/SK_TS01H_Sleeves_M16.SK_TS01H_Sleeves_M16",
+        "M1911": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/M1911/SK_TS01H_Sleeves_M1911.SK_TS01H_Sleeves_M1911",
+        "M1911_l": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/M1911_l/SK_TS01H_Sleeves_M1911_l.SK_TS01H_Sleeves_M1911_l",
+        "M1911_r": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/M1911_r/SK_TS01H_Sleeves_M1911_r.SK_TS01H_Sleeves_M1911_r",
+        "Pickaxe": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/Pickaxe/SK_TS01H_Sleeves_Pickaxe.SK_TS01H_Sleeves_Pickaxe",
+        "PKM": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/PKM/SK_TS01H_Sleeves_PKM.SK_TS01H_Sleeves_PKM",
+        "QBZ191": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/QBZ191/SK_TS01H_Sleeves_QBZ191.SK_TS01H_Sleeves_QBZ191",
+        "RuneSword": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/RuneSword/SK_TS01H_Sleeves_RuneSword.SK_TS01H_Sleeves_RuneSword",
+        "SVD": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/SVD/SK_TS01H_Sleeves_SVD.SK_TS01H_Sleeves_SVD",
+        "Traversal": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/Traversal/SK_TS01H_Sleeves_Traversal.SK_TS01H_Sleeves_Traversal",
+        "Jason": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/HeavyVest/Wear/Jason/SK_TS01H_HeavyVest_Jason_World.SK_TS01H_HeavyVest_Jason_World"
+      },
+      "owner_body_meshes": {
+        "Jason": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/HeavyVest/Wear/Jason/SK_TS01H_HeavyVest_Jason_Owner.SK_TS01H_HeavyVest_Jason_Owner"
+      }
+    },
+    "ue_heavy_tactical_pants": {
+      "slot": 15,
+      "material": "",
+      "appearance_family": "TS01HHeavyTactical20261207",
+      "rig_meshes": {
+        "Jason": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Wear/Jason/SK_TS01H_Trousers_Jason.SK_TS01H_Trousers_Jason"
+      },
+      "rig_world_covers": {
+        "Jason": [
+          8,
+          10,
+          12,
+          14,
+          16
+        ]
+      },
+      "shoe_fit_meshes": {
+        "ue_st6_tactical_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Wear/Jason/SK_TS01H_Trousers_boot_Jason.SK_TS01H_Trousers_boot_Jason"
+        },
+        "ue_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Wear/Jason/SK_TS01H_Trousers_short_Jason.SK_TS01H_Trousers_short_Jason"
+        },
+        "ue_armored_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Wear/Jason/SK_TS01H_Trousers_high_Jason.SK_TS01H_Trousers_high_Jason"
+        },
+        "ue_leather_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Wear/Jason/SK_TS01H_Trousers_high_Jason.SK_TS01H_Trousers_high_Jason"
+        },
+        "ue_blue_mage_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Wear/Jason/SK_TS01H_Trousers_high_Jason.SK_TS01H_Trousers_high_Jason"
+        },
+        "ue_modern_tactical_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Wear/Jason/SK_TS01H_Trousers_tactical_Jason.SK_TS01H_Trousers_tactical_Jason"
+        },
+        "ue_knight_plate_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Wear/Jason/SK_TS01H_Trousers_high_Jason.SK_TS01H_Trousers_high_Jason"
+        },
+        "ue_arcane_templar_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Wear/Jason/SK_TS01H_Trousers_high_Jason.SK_TS01H_Trousers_high_Jason"
+        },
+        "ue_heavy_tactical_boots": {
+          "Jason": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Wear/Jason/SK_TS01H_Trousers_tactical_Jason.SK_TS01H_Trousers_tactical_Jason"
+        }
+      }
+    },
+    "ue_heavy_tactical_gloves": {
+      "slot": 3,
+      "part": "gloves",
+      "material": "",
+      "appearance_family": "TS01HHeavyTactical20261207",
+      "covers": [
+        2
+      ],
+      "rig_meshes": {
+        "Body": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/Body/SK_TS01H_Gloves_Body.SK_TS01H_Gloves_Body",
+        "M4": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/M4/SK_TS01H_Gloves_M4.SK_TS01H_Gloves_M4",
+        "AKM": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/AKM/SK_TS01H_Gloves_AKM.SK_TS01H_Gloves_AKM",
+        "QBZ191": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/QBZ191/SK_TS01H_Gloves_QBZ191.SK_TS01H_Gloves_QBZ191",
+        "ASH12": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/ASH12/SK_TS01H_Gloves_ASH12.SK_TS01H_Gloves_ASH12",
+        "M16": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/M16/SK_TS01H_Gloves_M16.SK_TS01H_Gloves_M16",
+        "M1911": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/M1911/SK_TS01H_Gloves_M1911.SK_TS01H_Gloves_M1911",
+        "DW715": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/DW715/SK_TS01H_Gloves_DW715.SK_TS01H_Gloves_DW715",
+        "A762": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/A762/SK_TS01H_Gloves_A762.SK_TS01H_Gloves_A762",
+        "SVD": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/SVD/SK_TS01H_Gloves_SVD.SK_TS01H_Gloves_SVD",
+        "PKM": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/PKM/SK_TS01H_Gloves_PKM.SK_TS01H_Gloves_PKM",
+        "RuneSword": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/RuneSword/SK_TS01H_Gloves_RuneSword.SK_TS01H_Gloves_RuneSword",
+        "FrostSword": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/FrostSword/SK_TS01H_Gloves_FrostSword.SK_TS01H_Gloves_FrostSword",
+        "FrostArms": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/FrostArms/SK_TS01H_Gloves_FrostArms.SK_TS01H_Gloves_FrostArms",
+        "Axe": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/Axe/SK_TS01H_Gloves_Axe.SK_TS01H_Gloves_Axe",
+        "Pickaxe": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/Pickaxe/SK_TS01H_Gloves_Pickaxe.SK_TS01H_Gloves_Pickaxe",
+        "DW715_l": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/DW715_l/SK_TS01H_Gloves_DW715_l.SK_TS01H_Gloves_DW715_l",
+        "DW715_r": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/DW715_r/SK_TS01H_Gloves_DW715_r.SK_TS01H_Gloves_DW715_r",
+        "M1911_l": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/M1911_l/SK_TS01H_Gloves_M1911_l.SK_TS01H_Gloves_M1911_l",
+        "M1911_r": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/M1911_r/SK_TS01H_Gloves_M1911_r.SK_TS01H_Gloves_M1911_r",
+        "Traversal": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/Traversal/SK_TS01H_Gloves_Traversal.SK_TS01H_Gloves_Traversal",
+        "Bow": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/Bow/SK_TS01H_Gloves_Bow.SK_TS01H_Gloves_Bow",
+        "LMG201": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/LMG201/SK_TS01H_Gloves_LMG201.SK_TS01H_Gloves_LMG201",
+        "Jason": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/Jason/SK_TS01H_Gloves_Jason.SK_TS01H_Gloves_Jason",
+        "Super90": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/Super90/SK_TS01H_Gloves_Super90.SK_TS01H_Gloves_Super90"
+      }
+    },
+    "ue_heavy_tactical_boots": {
+      "slot": 13,
+      "material": "",
+      "appearance_family": "TS01HHeavyTactical20261207",
+      "rig_meshes": {
+        "Jason": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Boots/Wear/Jason/SK_TS01H_Boots_Jason.SK_TS01H_Boots_Jason"
+      },
+      "rig_world_covers": {
+        "Jason": [
+          4,
+          11,
+          13,
+          15,
+          16
+        ]
       }
     }
   },
@@ -6003,6 +6766,9 @@
             },
             "ue_arcane_templar_boots": {
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/FieldTrousersR2/Wear/Kaitlin/SK_TS01_FieldTrousers_high_Kaitlin.SK_TS01_FieldTrousers_high_Kaitlin"
+            },
+            "ue_heavy_tactical_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/FieldTrousersR2/Wear/Kaitlin/SK_TS01_FieldTrousers_tactical_Kaitlin.SK_TS01_FieldTrousers_tactical_Kaitlin"
             }
           }
         },
@@ -6599,44 +7365,144 @@
           "slot": 10,
           "material": "",
           "rig_meshes": {
-            "Kaitlin": "/Game/Characters/ModularOutfit20260924/ArcaneConduitBelt20261025/KeeperFixR2/Wear/SK_ArcaneConduitBelt_Kaitlin.SK_ArcaneConduitBelt_Kaitlin"
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Kaitlin/SK_ArcaneBelt_Kaitlin_default.SK_ArcaneBelt_Kaitlin_default"
           },
           "owner_body_meshes": {
-            "Kaitlin": "/Game/Characters/ModularOutfit20260924/ArcaneConduitBelt20261025/KeeperFixR2/Wear/SK_ArcaneConduitBelt_Kaitlin.SK_ArcaneConduitBelt_Kaitlin"
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Kaitlin/SK_ArcaneBelt_Kaitlin_default.SK_ArcaneBelt_Kaitlin_default"
           },
           "world_covers": [],
           "fit_reference": "ue_st6_tactical_pants",
-          "source_revision": "ArcaneConduitBelt20261025/KeeperFixR2"
+          "source_revision": "ArcaneConduitBelt20261025/KeeperFixR2",
+          "shirt_fit_meshes": {
+            "ue_work_jacket": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Kaitlin/SK_ArcaneBelt_Kaitlin_ue_work_jacket.SK_ArcaneBelt_Kaitlin_ue_work_jacket"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Kaitlin/SK_ArcaneBelt_Kaitlin_ue_work_jacket.SK_ArcaneBelt_Kaitlin_ue_work_jacket"
+              }
+            },
+            "ue_blue_mage_robe": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Kaitlin/SK_ArcaneBelt_Kaitlin_ue_blue_mage_robe.SK_ArcaneBelt_Kaitlin_ue_blue_mage_robe"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Kaitlin/SK_ArcaneBelt_Kaitlin_ue_blue_mage_robe.SK_ArcaneBelt_Kaitlin_ue_blue_mage_robe"
+              }
+            },
+            "ue_chainmail_shirt": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Kaitlin/SK_ArcaneBelt_Kaitlin_ue_chainmail_shirt.SK_ArcaneBelt_Kaitlin_ue_chainmail_shirt"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Kaitlin/SK_ArcaneBelt_Kaitlin_ue_chainmail_shirt.SK_ArcaneBelt_Kaitlin_ue_chainmail_shirt"
+              }
+            },
+            "ue_knight_plate_cuirass": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Kaitlin/SK_ArcaneBelt_Kaitlin_ue_knight_plate_cuirass.SK_ArcaneBelt_Kaitlin_ue_knight_plate_cuirass"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Kaitlin/SK_ArcaneBelt_Kaitlin_ue_knight_plate_cuirass.SK_ArcaneBelt_Kaitlin_ue_knight_plate_cuirass"
+              }
+            },
+            "ue_arcane_templar_cuirass": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Kaitlin/SK_ArcaneBelt_Kaitlin_ue_arcane_templar_cuirass.SK_ArcaneBelt_Kaitlin_ue_arcane_templar_cuirass"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Kaitlin/SK_ArcaneBelt_Kaitlin_ue_arcane_templar_cuirass.SK_ArcaneBelt_Kaitlin_ue_arcane_templar_cuirass"
+              }
+            },
+            "ue_heavy_tactical_vest": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Kaitlin/SK_ArcaneBelt_Kaitlin_ue_knight_plate_cuirass.SK_ArcaneBelt_Kaitlin_ue_knight_plate_cuirass"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Arcane/Kaitlin/SK_ArcaneBelt_Kaitlin_ue_knight_plate_cuirass.SK_ArcaneBelt_Kaitlin_ue_knight_plate_cuirass"
+              }
+            }
+          }
         },
         "ue_melee_combat_belt": {
           "slot": 10,
           "material": "",
           "rig_meshes": {
-            "Kaitlin": "/Game/Characters/ModularOutfit20260924/MeleeCombatBelt20261025/IntegrationR1/Wear/SK_MeleeCombatBelt_Kaitlin.SK_MeleeCombatBelt_Kaitlin"
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Kaitlin/SK_MeleeBelt_Kaitlin_default.SK_MeleeBelt_Kaitlin_default"
           },
           "owner_body_meshes": {
-            "Kaitlin": "/Game/Characters/ModularOutfit20260924/MeleeCombatBelt20261025/IntegrationR1/Wear/SK_MeleeCombatBelt_Kaitlin.SK_MeleeCombatBelt_Kaitlin"
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Kaitlin/SK_MeleeBelt_Kaitlin_default.SK_MeleeBelt_Kaitlin_default"
           },
           "world_covers": [],
           "fit_reference": "ue_st6_tactical_pants",
-          "source_revision": "MeleeCombatBelt20261025/IntegrationR1"
+          "source_revision": "MeleeCombatBelt20261025/IntegrationR1",
+          "shirt_fit_meshes": {
+            "ue_work_jacket": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Kaitlin/SK_MeleeBelt_Kaitlin_ue_work_jacket.SK_MeleeBelt_Kaitlin_ue_work_jacket"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Kaitlin/SK_MeleeBelt_Kaitlin_ue_work_jacket.SK_MeleeBelt_Kaitlin_ue_work_jacket"
+              }
+            },
+            "ue_blue_mage_robe": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Kaitlin/SK_MeleeBelt_Kaitlin_ue_blue_mage_robe.SK_MeleeBelt_Kaitlin_ue_blue_mage_robe"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Kaitlin/SK_MeleeBelt_Kaitlin_ue_blue_mage_robe.SK_MeleeBelt_Kaitlin_ue_blue_mage_robe"
+              }
+            },
+            "ue_chainmail_shirt": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Kaitlin/SK_MeleeBelt_Kaitlin_ue_chainmail_shirt.SK_MeleeBelt_Kaitlin_ue_chainmail_shirt"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Kaitlin/SK_MeleeBelt_Kaitlin_ue_chainmail_shirt.SK_MeleeBelt_Kaitlin_ue_chainmail_shirt"
+              }
+            },
+            "ue_knight_plate_cuirass": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Kaitlin/SK_MeleeBelt_Kaitlin_ue_knight_plate_cuirass.SK_MeleeBelt_Kaitlin_ue_knight_plate_cuirass"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Kaitlin/SK_MeleeBelt_Kaitlin_ue_knight_plate_cuirass.SK_MeleeBelt_Kaitlin_ue_knight_plate_cuirass"
+              }
+            },
+            "ue_arcane_templar_cuirass": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Kaitlin/SK_MeleeBelt_Kaitlin_ue_arcane_templar_cuirass.SK_MeleeBelt_Kaitlin_ue_arcane_templar_cuirass"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Kaitlin/SK_MeleeBelt_Kaitlin_ue_arcane_templar_cuirass.SK_MeleeBelt_Kaitlin_ue_arcane_templar_cuirass"
+              }
+            },
+            "ue_heavy_tactical_vest": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Kaitlin/SK_MeleeBelt_Kaitlin_ue_knight_plate_cuirass.SK_MeleeBelt_Kaitlin_ue_knight_plate_cuirass"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Melee/Kaitlin/SK_MeleeBelt_Kaitlin_ue_knight_plate_cuirass.SK_MeleeBelt_Kaitlin_ue_knight_plate_cuirass"
+              }
+            }
+          }
         },
         "ue_leather_quiver_belt": {
           "slot": 10,
           "material": "",
           "rig_meshes": {
-            "Kaitlin": "/Game/Characters/ModularOutfit20260924/LeatherQuiverBelt20261025/Wear/SK_LeatherQuiverBelt_Kaitlin.SK_LeatherQuiverBelt_Kaitlin"
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Kaitlin/SK_QuiverBelt_Kaitlin_default.SK_QuiverBelt_Kaitlin_default"
           },
           "owner_body_meshes": {
-            "Kaitlin": "/Game/Characters/ModularOutfit20260924/LeatherQuiverBelt20261025/Wear/SK_LeatherQuiverBelt_Kaitlin.SK_LeatherQuiverBelt_Kaitlin"
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Kaitlin/SK_QuiverBelt_Kaitlin_default.SK_QuiverBelt_Kaitlin_default"
           },
           "world_covers": [],
           "fit_reference": "ue_st6_tactical_pants",
           "source_revision": "LeatherQuiverBelt20261025/right-hip-suspension-v1",
           "quiver_motion": {
             "pivot": [
-              -16.364417679821567,
-              0.7654606206775185,
+              -21.661917679821567,
+              0.31686062067751847,
               93.54581718457439
             ],
             "outward": [
@@ -6645,13 +7511,13 @@
               0.0
             ],
             "bounds_min": [
-              -28.36001217365265,
-              -9.85681489109993,
+              -33.65751217365265,
+              -10.30541489109993,
               48.742371797561646
             ],
             "bounds_max": [
-              -21.285605430603027,
-              5.80979511141777,
+              -26.58310543060303,
+              5.3611951114177705,
               93.08627247810364
             ],
             "arrow_up": [
@@ -6661,28 +7527,28 @@
             ],
             "arrow_tips": [
               [
-                -25.325325333508005,
-                -3.1313160017473844,
+                -30.622825333508008,
+                -3.5799160017473843,
                 50.154580840537356
               ],
               [
-                -23.830676056214873,
-                -3.0047318878660882,
+                -29.128176056214873,
+                -3.453331887866088,
                 51.154580840537356
               ],
               [
-                -24.92296024039647,
-                -5.706328648733878,
+                -30.220460240396473,
+                -6.154928648733878,
                 50.45458084053735
               ],
               [
-                -23.424519010603298,
-                -8.188512945540754,
+                -28.7220190106033,
+                -8.637112945540755,
                 50.95458084053735
               ],
               [
-                -25.118454858202185,
-                -8.33197494127289,
+                -30.415954858202188,
+                -8.78057494127289,
                 50.154580840537356
               ]
             ],
@@ -6691,20 +7557,474 @@
             "damping": 1.0,
             "max_angle_degrees": 2.0,
             "max_displacement_cm": 2.0
+          },
+          "shirt_fit_meshes": {
+            "ue_work_jacket": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Kaitlin/SK_QuiverBelt_Kaitlin_ue_work_jacket.SK_QuiverBelt_Kaitlin_ue_work_jacket"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Kaitlin/SK_QuiverBelt_Kaitlin_ue_work_jacket.SK_QuiverBelt_Kaitlin_ue_work_jacket"
+              },
+              "quiver_motion": {
+                "pivot": [
+                  -21.803817679821567,
+                  0.3048606206775185,
+                  93.54581718457439
+                ],
+                "outward": [
+                  -0.9964328515287559,
+                  -0.08438940925419737,
+                  0.0
+                ],
+                "bounds_min": [
+                  -33.79941217365265,
+                  -10.317414891099931,
+                  48.742371797561646
+                ],
+                "bounds_max": [
+                  -26.72500543060303,
+                  5.349195111417771,
+                  93.08627247810364
+                ],
+                "arrow_up": [
+                  -0.012496374000308076,
+                  0.12786272909845683,
+                  0.991713145594198
+                ],
+                "arrow_tips": [
+                  [
+                    -30.764725333508007,
+                    -3.5919160017473843,
+                    50.154580840537356
+                  ],
+                  [
+                    -29.270076056214872,
+                    -3.465331887866088,
+                    51.154580840537356
+                  ],
+                  [
+                    -30.362360240396473,
+                    -6.166928648733878,
+                    50.45458084053735
+                  ],
+                  [
+                    -28.8639190106033,
+                    -8.649112945540756,
+                    50.95458084053735
+                  ],
+                  [
+                    -30.557854858202187,
+                    -8.79257494127289,
+                    50.154580840537356
+                  ]
+                ],
+                "arrow_mesh": "/Game/Weapons/DarkBow20260925/ArmsV2/SM_Bow_WoodArrow.SM_Bow_WoodArrow",
+                "frequency_hz": 1.7,
+                "damping": 1.0,
+                "max_angle_degrees": 2.0,
+                "max_displacement_cm": 2.0
+              }
+            },
+            "ue_blue_mage_robe": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Kaitlin/SK_QuiverBelt_Kaitlin_ue_blue_mage_robe.SK_QuiverBelt_Kaitlin_ue_blue_mage_robe"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Kaitlin/SK_QuiverBelt_Kaitlin_ue_blue_mage_robe.SK_QuiverBelt_Kaitlin_ue_blue_mage_robe"
+              },
+              "quiver_motion": {
+                "pivot": [
+                  -22.646817679821567,
+                  0.2334606206775185,
+                  93.54581718457439
+                ],
+                "outward": [
+                  -0.9964328515287559,
+                  -0.08438940925419737,
+                  0.0
+                ],
+                "bounds_min": [
+                  -34.64241217365265,
+                  -10.38881489109993,
+                  48.742371797561646
+                ],
+                "bounds_max": [
+                  -27.56800543060303,
+                  5.27779511141777,
+                  93.08627247810364
+                ],
+                "arrow_up": [
+                  -0.012496374000308076,
+                  0.12786272909845683,
+                  0.991713145594198
+                ],
+                "arrow_tips": [
+                  [
+                    -31.607725333508007,
+                    -3.6633160017473845,
+                    50.154580840537356
+                  ],
+                  [
+                    -30.113076056214872,
+                    -3.5367318878660883,
+                    51.154580840537356
+                  ],
+                  [
+                    -31.205360240396473,
+                    -6.238328648733878,
+                    50.45458084053735
+                  ],
+                  [
+                    -29.7069190106033,
+                    -8.720512945540754,
+                    50.95458084053735
+                  ],
+                  [
+                    -31.400854858202187,
+                    -8.86397494127289,
+                    50.154580840537356
+                  ]
+                ],
+                "arrow_mesh": "/Game/Weapons/DarkBow20260925/ArmsV2/SM_Bow_WoodArrow.SM_Bow_WoodArrow",
+                "frequency_hz": 1.7,
+                "damping": 1.0,
+                "max_angle_degrees": 2.0,
+                "max_displacement_cm": 2.0
+              }
+            },
+            "ue_chainmail_shirt": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Kaitlin/SK_QuiverBelt_Kaitlin_ue_chainmail_shirt.SK_QuiverBelt_Kaitlin_ue_chainmail_shirt"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Kaitlin/SK_QuiverBelt_Kaitlin_ue_chainmail_shirt.SK_QuiverBelt_Kaitlin_ue_chainmail_shirt"
+              },
+              "quiver_motion": {
+                "pivot": [
+                  -22.318617679821564,
+                  0.2612606206775185,
+                  96.34581718457439
+                ],
+                "outward": [
+                  -0.9964328515287559,
+                  -0.08438940925419737,
+                  0.0
+                ],
+                "bounds_min": [
+                  -34.31421217365265,
+                  -10.36101489109993,
+                  51.54237179756164
+                ],
+                "bounds_max": [
+                  -27.239805430603028,
+                  5.30559511141777,
+                  95.88627247810363
+                ],
+                "arrow_up": [
+                  -0.012496374000308076,
+                  0.12786272909845683,
+                  0.991713145594198
+                ],
+                "arrow_tips": [
+                  [
+                    -31.279525333508005,
+                    -3.6355160017473844,
+                    52.95458084053735
+                  ],
+                  [
+                    -29.78487605621487,
+                    -3.5089318878660882,
+                    53.95458084053735
+                  ],
+                  [
+                    -30.87716024039647,
+                    -6.210528648733878,
+                    53.25458084053735
+                  ],
+                  [
+                    -29.378719010603298,
+                    -8.692712945540755,
+                    53.75458084053735
+                  ],
+                  [
+                    -31.072654858202185,
+                    -8.83617494127289,
+                    52.95458084053735
+                  ]
+                ],
+                "arrow_mesh": "/Game/Weapons/DarkBow20260925/ArmsV2/SM_Bow_WoodArrow.SM_Bow_WoodArrow",
+                "frequency_hz": 1.7,
+                "damping": 1.0,
+                "max_angle_degrees": 2.0,
+                "max_displacement_cm": 2.0
+              }
+            },
+            "ue_knight_plate_cuirass": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Kaitlin/SK_QuiverBelt_Kaitlin_ue_knight_plate_cuirass.SK_QuiverBelt_Kaitlin_ue_knight_plate_cuirass"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Kaitlin/SK_QuiverBelt_Kaitlin_ue_knight_plate_cuirass.SK_QuiverBelt_Kaitlin_ue_knight_plate_cuirass"
+              },
+              "quiver_motion": {
+                "pivot": [
+                  -22.819717679821565,
+                  0.2187606206775185,
+                  96.54581718457439
+                ],
+                "outward": [
+                  -0.9964328515287559,
+                  -0.08438940925419737,
+                  0.0
+                ],
+                "bounds_min": [
+                  -34.81531217365265,
+                  -10.403514891099931,
+                  51.742371797561646
+                ],
+                "bounds_max": [
+                  -27.74090543060303,
+                  5.263095111417771,
+                  96.08627247810364
+                ],
+                "arrow_up": [
+                  -0.012496374000308076,
+                  0.12786272909845683,
+                  0.991713145594198
+                ],
+                "arrow_tips": [
+                  [
+                    -31.780625333508006,
+                    -3.6780160017473844,
+                    53.154580840537356
+                  ],
+                  [
+                    -30.28597605621487,
+                    -3.551431887866088,
+                    54.154580840537356
+                  ],
+                  [
+                    -31.37826024039647,
+                    -6.253028648733878,
+                    53.45458084053735
+                  ],
+                  [
+                    -29.8798190106033,
+                    -8.735212945540756,
+                    53.95458084053735
+                  ],
+                  [
+                    -31.573754858202186,
+                    -8.878674941272891,
+                    53.154580840537356
+                  ]
+                ],
+                "arrow_mesh": "/Game/Weapons/DarkBow20260925/ArmsV2/SM_Bow_WoodArrow.SM_Bow_WoodArrow",
+                "frequency_hz": 1.7,
+                "damping": 1.0,
+                "max_angle_degrees": 2.0,
+                "max_displacement_cm": 2.0
+              }
+            },
+            "ue_arcane_templar_cuirass": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Kaitlin/SK_QuiverBelt_Kaitlin_ue_arcane_templar_cuirass.SK_QuiverBelt_Kaitlin_ue_arcane_templar_cuirass"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Kaitlin/SK_QuiverBelt_Kaitlin_ue_arcane_templar_cuirass.SK_QuiverBelt_Kaitlin_ue_arcane_templar_cuirass"
+              },
+              "quiver_motion": {
+                "pivot": [
+                  -23.514817679821565,
+                  0.15996062067751848,
+                  96.34581718457439
+                ],
+                "outward": [
+                  -0.9964328515287559,
+                  -0.08438940925419737,
+                  0.0
+                ],
+                "bounds_min": [
+                  -35.510412173652654,
+                  -10.46231489109993,
+                  51.54237179756164
+                ],
+                "bounds_max": [
+                  -28.43600543060303,
+                  5.204295111417771,
+                  95.88627247810363
+                ],
+                "arrow_up": [
+                  -0.012496374000308076,
+                  0.12786272909845683,
+                  0.991713145594198
+                ],
+                "arrow_tips": [
+                  [
+                    -32.47572533350801,
+                    -3.7368160017473846,
+                    52.95458084053735
+                  ],
+                  [
+                    -30.98107605621487,
+                    -3.6102318878660884,
+                    53.95458084053735
+                  ],
+                  [
+                    -32.07336024039647,
+                    -6.3118286487338775,
+                    53.25458084053735
+                  ],
+                  [
+                    -30.5749190106033,
+                    -8.794012945540755,
+                    53.75458084053735
+                  ],
+                  [
+                    -32.26885485820219,
+                    -8.93747494127289,
+                    52.95458084053735
+                  ]
+                ],
+                "arrow_mesh": "/Game/Weapons/DarkBow20260925/ArmsV2/SM_Bow_WoodArrow.SM_Bow_WoodArrow",
+                "frequency_hz": 1.7,
+                "damping": 1.0,
+                "max_angle_degrees": 2.0,
+                "max_displacement_cm": 2.0
+              }
+            },
+            "ue_heavy_tactical_vest": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Kaitlin/SK_QuiverBelt_Kaitlin_ue_knight_plate_cuirass.SK_QuiverBelt_Kaitlin_ue_knight_plate_cuirass"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Quiver/Kaitlin/SK_QuiverBelt_Kaitlin_ue_knight_plate_cuirass.SK_QuiverBelt_Kaitlin_ue_knight_plate_cuirass"
+              },
+              "quiver_motion": {
+                "pivot": [
+                  -22.819717679821565,
+                  0.2187606206775185,
+                  96.54581718457439
+                ],
+                "outward": [
+                  -0.9964328515287559,
+                  -0.08438940925419737,
+                  0.0
+                ],
+                "bounds_min": [
+                  -34.81531217365265,
+                  -10.403514891099931,
+                  51.742371797561646
+                ],
+                "bounds_max": [
+                  -27.74090543060303,
+                  5.263095111417771,
+                  96.08627247810364
+                ],
+                "arrow_up": [
+                  -0.012496374000308076,
+                  0.12786272909845683,
+                  0.991713145594198
+                ],
+                "arrow_tips": [
+                  [
+                    -31.780625333508006,
+                    -3.6780160017473844,
+                    53.154580840537356
+                  ],
+                  [
+                    -30.28597605621487,
+                    -3.551431887866088,
+                    54.154580840537356
+                  ],
+                  [
+                    -31.37826024039647,
+                    -6.253028648733878,
+                    53.45458084053735
+                  ],
+                  [
+                    -29.8798190106033,
+                    -8.735212945540756,
+                    53.95458084053735
+                  ],
+                  [
+                    -31.573754858202186,
+                    -8.878674941272891,
+                    53.154580840537356
+                  ]
+                ],
+                "arrow_mesh": "/Game/Weapons/DarkBow20260925/ArmsV2/SM_Bow_WoodArrow.SM_Bow_WoodArrow",
+                "frequency_hz": 1.7,
+                "damping": 1.0,
+                "max_angle_degrees": 2.0,
+                "max_displacement_cm": 2.0
+              }
+            }
           }
         },
         "ue_tactical_magazine_belt": {
           "slot": 10,
           "material": "",
           "rig_meshes": {
-            "Kaitlin": "/Game/Characters/ModularOutfit20260924/TacticalMagazineBelt20261024/Wear/SK_TacticalBelt_Kaitlin.SK_TacticalBelt_Kaitlin"
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Kaitlin/SK_TacticalBelt_Kaitlin_default.SK_TacticalBelt_Kaitlin_default"
           },
           "owner_body_meshes": {
-            "Kaitlin": "/Game/Characters/ModularOutfit20260924/TacticalMagazineBelt20261024/Wear/SK_TacticalBelt_Kaitlin.SK_TacticalBelt_Kaitlin"
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Kaitlin/SK_TacticalBelt_Kaitlin_default.SK_TacticalBelt_Kaitlin_default"
           },
           "world_covers": [],
           "fit_reference": "ue_st6_tactical_pants",
-          "source_revision": "TacticalMagazineBelt20261024/native-waist-v1"
+          "source_revision": "TacticalMagazineBelt20261024/native-waist-v1",
+          "shirt_fit_meshes": {
+            "ue_work_jacket": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Kaitlin/SK_TacticalBelt_Kaitlin_ue_work_jacket.SK_TacticalBelt_Kaitlin_ue_work_jacket"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Kaitlin/SK_TacticalBelt_Kaitlin_ue_work_jacket.SK_TacticalBelt_Kaitlin_ue_work_jacket"
+              }
+            },
+            "ue_blue_mage_robe": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Kaitlin/SK_TacticalBelt_Kaitlin_ue_blue_mage_robe.SK_TacticalBelt_Kaitlin_ue_blue_mage_robe"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Kaitlin/SK_TacticalBelt_Kaitlin_ue_blue_mage_robe.SK_TacticalBelt_Kaitlin_ue_blue_mage_robe"
+              }
+            },
+            "ue_chainmail_shirt": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Kaitlin/SK_TacticalBelt_Kaitlin_ue_chainmail_shirt.SK_TacticalBelt_Kaitlin_ue_chainmail_shirt"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Kaitlin/SK_TacticalBelt_Kaitlin_ue_chainmail_shirt.SK_TacticalBelt_Kaitlin_ue_chainmail_shirt"
+              }
+            },
+            "ue_knight_plate_cuirass": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Kaitlin/SK_TacticalBelt_Kaitlin_ue_knight_plate_cuirass.SK_TacticalBelt_Kaitlin_ue_knight_plate_cuirass"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Kaitlin/SK_TacticalBelt_Kaitlin_ue_knight_plate_cuirass.SK_TacticalBelt_Kaitlin_ue_knight_plate_cuirass"
+              }
+            },
+            "ue_arcane_templar_cuirass": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Kaitlin/SK_TacticalBelt_Kaitlin_ue_arcane_templar_cuirass.SK_TacticalBelt_Kaitlin_ue_arcane_templar_cuirass"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Kaitlin/SK_TacticalBelt_Kaitlin_ue_arcane_templar_cuirass.SK_TacticalBelt_Kaitlin_ue_arcane_templar_cuirass"
+              }
+            },
+            "ue_heavy_tactical_vest": {
+              "rig_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Kaitlin/SK_TacticalBelt_Kaitlin_ue_knight_plate_cuirass.SK_TacticalBelt_Kaitlin_ue_knight_plate_cuirass"
+              },
+              "owner_body_meshes": {
+                "Kaitlin": "/Game/Characters/ModularOutfit20260924/BeltOutfitFit20261206/Tactical/Kaitlin/SK_TacticalBelt_Kaitlin_ue_knight_plate_cuirass.SK_TacticalBelt_Kaitlin_ue_knight_plate_cuirass"
+              }
+            }
+          }
         },
         "ue_work_jacket": {
           "owner_body_hidden_materials": {
@@ -7231,6 +8551,9 @@
             },
             "ue_arcane_templar_boots": {
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_BlueMagePants_HighBootsFit_c17dd520.SK_Kaitlin_BlueMagePants_HighBootsFit_c17dd520"
+            },
+            "ue_heavy_tactical_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_BlueMagePants_ST6BootsFit_56fb00e0.SK_Kaitlin_BlueMagePants_ST6BootsFit_56fb00e0"
             }
           }
         },
@@ -7466,6 +8789,9 @@
             },
             "ue_arcane_templar_boots": {
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/ST6LowerDetail20261024/Kaitlin/SK_Kaitlin_ST6Trousers_HighBootsFit_244c033b.SK_Kaitlin_ST6Trousers_HighBootsFit_244c033b"
+            },
+            "ue_heavy_tactical_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/ST6TacticalSet20261206/LegArmor/Wear/Kaitlin/SK_ST6_Pants_tactical_Kaitlin.SK_ST6_Pants_tactical_Kaitlin"
             }
           }
         },
@@ -7505,6 +8831,9 @@
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_CapriTailored_HighBootsFit_6050edec.SK_Kaitlin_CapriTailored_HighBootsFit_6050edec"
             },
             "ue_arcane_templar_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_CapriTailored_HighBootsFit_6050edec.SK_Kaitlin_CapriTailored_HighBootsFit_6050edec"
+            },
+            "ue_heavy_tactical_boots": {
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_CapriTailored_HighBootsFit_6050edec.SK_Kaitlin_CapriTailored_HighBootsFit_6050edec"
             }
           }
@@ -7548,6 +8877,9 @@
             },
             "ue_arcane_templar_boots": {
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_HighBootsFit_ue_leather_pants_ba8a1022.SK_Kaitlin_HighBootsFit_ue_leather_pants_ba8a1022"
+            },
+            "ue_heavy_tactical_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_ShortBootsFit_ue_leather_pants_5d1359fe.SK_Kaitlin_ShortBootsFit_ue_leather_pants_5d1359fe"
             }
           }
         },
@@ -7624,6 +8956,9 @@
             },
             "ue_arcane_templar_boots": {
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_ChainmailPants_ArmoredBootsFit_dfd23c4f.SK_Kaitlin_ChainmailPants_ArmoredBootsFit_dfd23c4f"
+            },
+            "ue_heavy_tactical_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/SteelChainmailSet20261205/LegArmor/Wear/Kaitlin/SK_SC_Legs_tactical_Kaitlin.SK_SC_Legs_tactical_Kaitlin"
             }
           }
         },
@@ -9334,6 +10669,9 @@
             },
             "ue_arcane_templar_boots": {
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_Jeans_ArmoredBootsFit_c09730b6.SK_Kaitlin_Jeans_ArmoredBootsFit_c09730b6"
+            },
+            "ue_heavy_tactical_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/World/SK_Kaitlin_Jeans_ArmoredBootsFit_c09730b6.SK_Kaitlin_Jeans_ArmoredBootsFit_c09730b6"
             }
           }
         },
@@ -9983,6 +11321,9 @@
             },
             "ue_modern_tactical_boots": {
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Kaitlin/SK_AT_Legs_tactical_Kaitlin.SK_AT_Legs_tactical_Kaitlin"
+            },
+            "ue_heavy_tactical_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/ArcaneTemplarSet20261202/LegArmor/Wear/Kaitlin/SK_AT_Legs_tactical_Kaitlin.SK_AT_Legs_tactical_Kaitlin"
             }
           }
         },
@@ -10157,6 +11498,9 @@
             },
             "ue_arcane_templar_boots": {
               "Kaitlin": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Kaitlin/SK_KP_Legs_boot_Kaitlin.SK_KP_Legs_boot_Kaitlin"
+            },
+            "ue_heavy_tactical_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/LegArmor/Wear/Kaitlin/SK_KP_Legs_tactical_Kaitlin.SK_KP_Legs_tactical_Kaitlin"
             }
           }
         },
@@ -10269,6 +11613,180 @@
           },
           "owner_body_meshes": {
             "Kaitlin": "/Game/Characters/ModularOutfit20260924/KnightPlateSet20261201/Cuirass/Wear/Kaitlin/SK_KP_Cuirass_Kaitlin_owner.SK_KP_Cuirass_Kaitlin_owner"
+          }
+        },
+        "ue_heavy_tactical_vest": {
+          "slot": 7,
+          "part": "shirt",
+          "material": "",
+          "appearance_family": "TS01HHeavyTactical20261207",
+          "first_person_mode": "native_sleeves",
+          "wear_mode": "heavy_ballistic_armor_with_chest_rig",
+          "covers": [
+            0,
+            1,
+            3
+          ],
+          "world_covers": [
+            0,
+            1,
+            3,
+            8,
+            9
+          ],
+          "bare_wrist_materials": {
+            "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/Body/SK_Kaitlin_Base.SK_Kaitlin_Base": {
+              "slot": 1,
+              "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Kaitlin_Kaitlin_2b73a92481.MI_Wrist_Kaitlin_Kaitlin_2b73a92481"
+            },
+            "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_SVD_d9b5ee5f40.SK_KaitlinView_SVD_d9b5ee5f40": {
+              "slot": 1,
+              "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Kaitlin_SVD_51c5d21ff8.MI_Wrist_Kaitlin_SVD_51c5d21ff8"
+            },
+            "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_Super90_1ccb27296f.SK_KaitlinView_Super90_1ccb27296f": {
+              "slot": 1,
+              "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Kaitlin_Super90_57232c39b0.MI_Wrist_Kaitlin_Super90_57232c39b0"
+            },
+            "/Game/Characters/ModularOutfit20260924/KaitlinPlayer20261023/ViewSkin/SK_KaitlinView_Super90_3ca77250fe.SK_KaitlinView_Super90_3ca77250fe": {
+              "slot": 1,
+              "material": "/Game/Characters/ModularOutfit20260924/ModernTacticalSet20261113/PatrolShirtR2/BareWrists/MI_Wrist_Kaitlin_Super90_eb449332f9.MI_Wrist_Kaitlin_Super90_eb449332f9"
+            }
+          },
+          "base_material_overrides": {
+            "Body": {
+              "0": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Undershirt/Materials/M_H1_PS_Ripstop.M_H1_PS_Ripstop",
+              "1": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Undershirt/Materials/M_H1_PS_Ripstop.M_H1_PS_Ripstop",
+              "3": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Undershirt/Materials/M_H1_PS_Jersey.M_H1_PS_Jersey"
+            }
+          },
+          "rig_meshes": {
+            "Super90": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/Super90/SK_TS01H_Sleeves_Super90.SK_TS01H_Sleeves_Super90",
+            "M4": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/M4/SK_TS01H_Sleeves_M4.SK_TS01H_Sleeves_M4",
+            "A762": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/A762/SK_TS01H_Sleeves_A762.SK_TS01H_Sleeves_A762",
+            "AKM": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/AKM/SK_TS01H_Sleeves_AKM.SK_TS01H_Sleeves_AKM",
+            "ASH12": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/ASH12/SK_TS01H_Sleeves_ASH12.SK_TS01H_Sleeves_ASH12",
+            "Axe": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/Axe/SK_TS01H_Sleeves_Axe.SK_TS01H_Sleeves_Axe",
+            "Body": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/Body/SK_TS01H_Sleeves_Body.SK_TS01H_Sleeves_Body",
+            "Bow": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/Bow/SK_TS01H_Sleeves_Bow.SK_TS01H_Sleeves_Bow",
+            "DW715": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/DW715/SK_TS01H_Sleeves_DW715.SK_TS01H_Sleeves_DW715",
+            "DW715_l": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/DW715_l/SK_TS01H_Sleeves_DW715_l.SK_TS01H_Sleeves_DW715_l",
+            "DW715_r": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/DW715_r/SK_TS01H_Sleeves_DW715_r.SK_TS01H_Sleeves_DW715_r",
+            "FrostArms": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/FrostArms/SK_TS01H_Sleeves_FrostArms.SK_TS01H_Sleeves_FrostArms",
+            "FrostSword": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/FrostSword/SK_TS01H_Sleeves_FrostSword.SK_TS01H_Sleeves_FrostSword",
+            "LMG201": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/LMG201/SK_TS01H_Sleeves_LMG201.SK_TS01H_Sleeves_LMG201",
+            "M16": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/M16/SK_TS01H_Sleeves_M16.SK_TS01H_Sleeves_M16",
+            "M1911": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/M1911/SK_TS01H_Sleeves_M1911.SK_TS01H_Sleeves_M1911",
+            "M1911_l": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/M1911_l/SK_TS01H_Sleeves_M1911_l.SK_TS01H_Sleeves_M1911_l",
+            "M1911_r": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/M1911_r/SK_TS01H_Sleeves_M1911_r.SK_TS01H_Sleeves_M1911_r",
+            "Pickaxe": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/Pickaxe/SK_TS01H_Sleeves_Pickaxe.SK_TS01H_Sleeves_Pickaxe",
+            "PKM": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/PKM/SK_TS01H_Sleeves_PKM.SK_TS01H_Sleeves_PKM",
+            "QBZ191": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/QBZ191/SK_TS01H_Sleeves_QBZ191.SK_TS01H_Sleeves_QBZ191",
+            "RuneSword": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/RuneSword/SK_TS01H_Sleeves_RuneSword.SK_TS01H_Sleeves_RuneSword",
+            "SVD": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/SVD/SK_TS01H_Sleeves_SVD.SK_TS01H_Sleeves_SVD",
+            "Traversal": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Sleeves/Traversal/SK_TS01H_Sleeves_Traversal.SK_TS01H_Sleeves_Traversal",
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/HeavyVest/Wear/Kaitlin/SK_TS01H_HeavyVest_Kaitlin_World.SK_TS01H_HeavyVest_Kaitlin_World"
+          },
+          "owner_body_meshes": {
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/HeavyVest/Wear/Kaitlin/SK_TS01H_HeavyVest_Kaitlin_Owner.SK_TS01H_HeavyVest_Kaitlin_Owner"
+          }
+        },
+        "ue_heavy_tactical_pants": {
+          "slot": 15,
+          "material": "",
+          "appearance_family": "TS01HHeavyTactical20261207",
+          "rig_meshes": {
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Wear/Kaitlin/SK_TS01H_Trousers_Kaitlin.SK_TS01H_Trousers_Kaitlin"
+          },
+          "rig_world_covers": {
+            "Kaitlin": [
+              8,
+              10,
+              12,
+              14,
+              16
+            ]
+          },
+          "shoe_fit_meshes": {
+            "ue_st6_tactical_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Wear/Kaitlin/SK_TS01H_Trousers_boot_Kaitlin.SK_TS01H_Trousers_boot_Kaitlin"
+            },
+            "ue_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Wear/Kaitlin/SK_TS01H_Trousers_short_Kaitlin.SK_TS01H_Trousers_short_Kaitlin"
+            },
+            "ue_armored_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Wear/Kaitlin/SK_TS01H_Trousers_high_Kaitlin.SK_TS01H_Trousers_high_Kaitlin"
+            },
+            "ue_leather_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Wear/Kaitlin/SK_TS01H_Trousers_high_Kaitlin.SK_TS01H_Trousers_high_Kaitlin"
+            },
+            "ue_blue_mage_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Wear/Kaitlin/SK_TS01H_Trousers_high_Kaitlin.SK_TS01H_Trousers_high_Kaitlin"
+            },
+            "ue_modern_tactical_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Wear/Kaitlin/SK_TS01H_Trousers_tactical_Kaitlin.SK_TS01H_Trousers_tactical_Kaitlin"
+            },
+            "ue_knight_plate_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Wear/Kaitlin/SK_TS01H_Trousers_high_Kaitlin.SK_TS01H_Trousers_high_Kaitlin"
+            },
+            "ue_arcane_templar_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Wear/Kaitlin/SK_TS01H_Trousers_high_Kaitlin.SK_TS01H_Trousers_high_Kaitlin"
+            },
+            "ue_heavy_tactical_boots": {
+              "Kaitlin": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Wear/Kaitlin/SK_TS01H_Trousers_tactical_Kaitlin.SK_TS01H_Trousers_tactical_Kaitlin"
+            }
+          }
+        },
+        "ue_heavy_tactical_gloves": {
+          "slot": 3,
+          "part": "gloves",
+          "material": "",
+          "appearance_family": "TS01HHeavyTactical20261207",
+          "covers": [
+            2
+          ],
+          "rig_meshes": {
+            "Body": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/Body/SK_TS01H_Gloves_Body.SK_TS01H_Gloves_Body",
+            "M4": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/M4/SK_TS01H_Gloves_M4.SK_TS01H_Gloves_M4",
+            "AKM": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/AKM/SK_TS01H_Gloves_AKM.SK_TS01H_Gloves_AKM",
+            "QBZ191": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/QBZ191/SK_TS01H_Gloves_QBZ191.SK_TS01H_Gloves_QBZ191",
+            "ASH12": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/ASH12/SK_TS01H_Gloves_ASH12.SK_TS01H_Gloves_ASH12",
+            "M16": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/M16/SK_TS01H_Gloves_M16.SK_TS01H_Gloves_M16",
+            "M1911": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/M1911/SK_TS01H_Gloves_M1911.SK_TS01H_Gloves_M1911",
+            "DW715": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/DW715/SK_TS01H_Gloves_DW715.SK_TS01H_Gloves_DW715",
+            "A762": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/A762/SK_TS01H_Gloves_A762.SK_TS01H_Gloves_A762",
+            "SVD": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/SVD/SK_TS01H_Gloves_SVD.SK_TS01H_Gloves_SVD",
+            "PKM": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/PKM/SK_TS01H_Gloves_PKM.SK_TS01H_Gloves_PKM",
+            "RuneSword": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/RuneSword/SK_TS01H_Gloves_RuneSword.SK_TS01H_Gloves_RuneSword",
+            "FrostSword": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/FrostSword/SK_TS01H_Gloves_FrostSword.SK_TS01H_Gloves_FrostSword",
+            "FrostArms": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/FrostArms/SK_TS01H_Gloves_FrostArms.SK_TS01H_Gloves_FrostArms",
+            "Axe": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/Axe/SK_TS01H_Gloves_Axe.SK_TS01H_Gloves_Axe",
+            "Pickaxe": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/Pickaxe/SK_TS01H_Gloves_Pickaxe.SK_TS01H_Gloves_Pickaxe",
+            "DW715_l": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/DW715_l/SK_TS01H_Gloves_DW715_l.SK_TS01H_Gloves_DW715_l",
+            "DW715_r": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/DW715_r/SK_TS01H_Gloves_DW715_r.SK_TS01H_Gloves_DW715_r",
+            "M1911_l": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/M1911_l/SK_TS01H_Gloves_M1911_l.SK_TS01H_Gloves_M1911_l",
+            "M1911_r": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/M1911_r/SK_TS01H_Gloves_M1911_r.SK_TS01H_Gloves_M1911_r",
+            "Traversal": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/Traversal/SK_TS01H_Gloves_Traversal.SK_TS01H_Gloves_Traversal",
+            "Bow": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/Bow/SK_TS01H_Gloves_Bow.SK_TS01H_Gloves_Bow",
+            "LMG201": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/LMG201/SK_TS01H_Gloves_LMG201.SK_TS01H_Gloves_LMG201",
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/Kaitlin/SK_TS01H_Gloves_Kaitlin.SK_TS01H_Gloves_Kaitlin",
+            "Super90": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Wear/Super90/SK_TS01H_Gloves_Super90.SK_TS01H_Gloves_Super90"
+          }
+        },
+        "ue_heavy_tactical_boots": {
+          "slot": 13,
+          "material": "",
+          "appearance_family": "TS01HHeavyTactical20261207",
+          "rig_meshes": {
+            "Kaitlin": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Boots/Wear/Kaitlin/SK_TS01H_Boots_Kaitlin.SK_TS01H_Boots_Kaitlin"
+          },
+          "rig_world_covers": {
+            "Kaitlin": [
+              4,
+              11,
+              13,
+              15,
+              16
+            ]
           }
         }
       },

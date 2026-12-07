@@ -197,6 +197,8 @@ void UFPSPlayerBodyComponent::ApplyWorldBodyShadow()
         if(Mesh->GetForcedLOD()!=DesiredForcedLOD)Mesh->SetForcedLOD(DesiredForcedLOD);
     };
     ApplyHiddenShadowLOD(GetBodyMesh());
+    ApplyHiddenShadowLOD(HeadMesh.Get());
+    ApplyHiddenShadowLOD(Cast<USkeletalMeshComponent>(HeadEquipment.Get()));
     for(const TObjectPtr<USkeletalMeshComponent>& Outfit:OutfitMeshes)ApplyHiddenShadowLOD(Outfit.Get());
     // Weapons use the same policy plus traversal / per-hand occupancy.
     UpdateWorldWeaponPresentation();

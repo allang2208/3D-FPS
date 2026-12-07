@@ -6721,3 +6721,7 @@ __pycache__/
 !/SourceAssets/HeavyArmorFoley20261201/import_spec.json
 !/SourceAssets/HeavyArmorFoley20261201/master_spec.json
 !/SourceAssets/HeavyArmorFoley20261201/master_manifest.json
+
+# HeavyTacticalSet20261207 (2026-12-07): publish reproducible Python/HLSL scripts in Tools/ and JSON configs only;
+# Meshy GLB, dense Authored JSONs, .blend, PBR textures, NPZ/morph binaries and icons stay local.
+/SourceAssets/HeavyTacticalSet20261207/**

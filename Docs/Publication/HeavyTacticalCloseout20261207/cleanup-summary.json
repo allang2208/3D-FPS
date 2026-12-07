@@ -1,0 +1,57 @@
+{
+  "batch": "HeavyTacticalCloseout20261207",
+  "timestamp": "2026-12-07T20:02:07",
+  "total_files": 194,
+  "total_bytes": 6399015623,
+  "total_mb": 6102.58,
+  "sha256_mismatches": 0,
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\HeavyTacticalCloseout20261207",
+    "F": "F:\\FPSGAMEData\\trash\\HeavyTacticalCloseout20261207"
+  },
+  "external_manifest": "F:\\FPSGAMEData\\ArtProduction\\HeavyTacticalSet20261207\\closeout_cleanup_manifest_20261207.json",
+  "by_drive": {
+    "D": {
+      "files": 34,
+      "mb": 239.13
+    },
+    "F": {
+      "files": 160,
+      "mb": 5863.45
+    }
+  },
+  "by_category": {
+    "blend_backups": {
+      "files": 6,
+      "mb": 233.44
+    },
+    "duplicate_concepts": {
+      "files": 4,
+      "mb": 2.75
+    },
+    "intermediate_belt_geometry_dumps": {
+      "files": 144,
+      "mb": 5832.97
+    },
+    "intermediate_build_logs": {
+      "files": 9,
+      "mb": 0.76
+    },
+    "one_off_qa_scripts": {
+      "files": 8,
+      "mb": 0.07
+    },
+    "pycache": {
+      "files": 3,
+      "mb": 0.09
+    },
+    "qa_reviews": {
+      "files": 16,
+      "mb": 30.48
+    },
+    "qa_reviews_local": {
+      "files": 4,
+      "mb": 2.01
+    }
+  }
+}

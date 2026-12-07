@@ -32,6 +32,15 @@ bool ModernTacticalComplete(const UColdSteelStatusModel& Model)
     }
     return true;
 }
+bool HeavyTacticalComplete(const UColdSteelStatusModel& Model)
+{
+    for(const int32 Slot:{1,3,7,13,15})
+    {
+        const auto Data=Read(Model.Equipped(Slot));FString Set;
+        if(!Data||!Data->TryGetStringField(TEXT("armorSet"),Set)||Set!=TEXT("heavy_tactical"))return false;
+    }
+    return true;
+}
 bool WorkwearComplete(const UColdSteelStatusModel& Model)
 {
     for(const int32 Slot:{1,3,7,13,15})
@@ -138,9 +147,15 @@ double UColdSteelStatusModel::SetEffect(FName Key)const
         if(Key==TEXT("firearmStabilityPercent"))return .10;
         if(Key==TEXT("adsPercent"))return -.05;
     }
+    if(S==TEXT("heavy_tactical")&&HeavyTacticalComplete(*this))
+    {
+        if(Key==TEXT("defense"))return .15;
+        if(Key==TEXT("firearmRecoilPercent"))return -.10;
+        if(Key==TEXT("firearmStabilityPercent"))return .12;
+    }
     if(Key==TEXT("actionStaminaCost"))return ((S==TEXT("workwear")&&WorkwearComplete(*this))||ArcaneTemplarSetComplete())?.85:1.;
-    if(Key==TEXT("debuffDuration"))return KnightPlateSetComplete()?.75:1.;
-    if(Key==TEXT("critRes"))return KnightPlateSetComplete()?25.:(ArcaneTemplarSetComplete()?15.:0.);
+    if(Key==TEXT("debuffDuration"))return KnightPlateSetComplete()?.75:(HeavyTacticalComplete(*this)?.85:1.);
+    if(Key==TEXT("critRes"))return KnightPlateSetComplete()?25.:(HeavyTacticalComplete(*this)?16.:(ArcaneTemplarSetComplete()?15.:0.));
     if(Key==TEXT("survivalConsumption"))return S==TEXT("workwear")&&WorkwearComplete(*this)?.75:1.;
     if(Key==TEXT("speed")&&S==TEXT("workwear"))return WorkwearComplete(*this)?1.10:1.;
     if(Key==TEXT("speed"))

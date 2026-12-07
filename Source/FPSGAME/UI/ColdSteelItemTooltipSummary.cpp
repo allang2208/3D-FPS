@@ -66,6 +66,11 @@ const FSetBonusDef* SetBonusList(const FString& Set,int32& OutCount)
                                         {TEXT("firearmRecoilPercent"),TEXT("枪械后坐力"),8.,true,true},
                                         {TEXT("firearmStabilityPercent"),TEXT("枪械稳定性"),10.,true,false},
                                         {TEXT("adsPercent"),TEXT("ADS 瞄准时间"),5.,true,true}};
+    static const FSetBonusDef HeavyTactical[]={{TEXT("def"),TEXT("防御力"),15.,true,false},
+                                               {TEXT("critRes"),TEXT("暴击抵抗"),16.,true,false},
+                                               {TEXT("firearmRecoilPercent"),TEXT("枪械后坐力"),10.,true,true},
+                                               {TEXT("firearmStabilityPercent"),TEXT("枪械稳定性"),12.,true,false},
+                                               {TEXT("debuffDuration"),TEXT("负面状态持续时间"),15.,true,true}};
     static const FSetBonusDef Workwear[]={{TEXT("actionStaminaCost"),TEXT("所有动作体力消耗"),15.,true,true},
                                           {TEXT("speed"),TEXT("移动速度"),10.,true,false},
                                           {TEXT("survivalConsumption"),TEXT("饥饿／口渴下降速度"),25.,true,true}};
@@ -76,6 +81,7 @@ const FSetBonusDef* SetBonusList(const FString& Set,int32& OutCount)
     if(Set==TEXT("blue_mage")){OutCount=UE_ARRAY_COUNT(BlueMage);return BlueMage;}
     if(Set==TEXT("st6_tactical")){OutCount=UE_ARRAY_COUNT(St6);return St6;}
     if(Set==TEXT("modern_tactical")){OutCount=UE_ARRAY_COUNT(Modern);return Modern;}
+    if(Set==TEXT("heavy_tactical")){OutCount=UE_ARRAY_COUNT(HeavyTactical);return HeavyTactical;}
     if(Set==TEXT("workwear")){OutCount=UE_ARRAY_COUNT(Workwear);return Workwear;}
     OutCount=0;return nullptr;
 }
@@ -89,6 +95,7 @@ FString SetDisplayName(const FString& Set)
     if(Set==TEXT("blue_mage"))return TEXT("法师套装");
     if(Set==TEXT("st6_tactical"))return TEXT("ST6 战术套装");
     if(Set==TEXT("modern_tactical"))return TEXT("现代战术套装");
+    if(Set==TEXT("heavy_tactical"))return TEXT("暗影重装战术套装");
     if(Set==TEXT("workwear"))return TEXT("户外工作套装");
     return Set;
 }

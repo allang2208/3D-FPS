@@ -480,5 +480,144 @@
       "base": 30,
       "perEnhance": 4
     }
+  },
+  "ue_heavy_tactical_helmet": {
+    "name": "暗影防爆战术头盔",
+    "armorSet": "heavy_tactical",
+    "setName": "暗影重装战术套装",
+    "setBonusDesc": "暗影重装战术五件套：集齐五件额外获得防御力 +15%、暴击抵抗 +16%、枪械后坐力 -10%、枪械稳定性 +12%、负面状态持续时间 -15%。",
+    "defense": {
+      "base": 24,
+      "perEnhance": 2.1,
+      "enhanceCurve": 0.28,
+      "magicBase": 2,
+      "magicPerEnhance": 0.6,
+      "magicEnhanceCurve": 0.02
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.04,
+      "critRes": 8,
+      "stunResist": 10,
+      "firearmStabilityPercent": 0.05,
+      "moveSpeedPercent": -0.01,
+      "castSpeedPercent": -0.05,
+      "magicCostPercent": 0.04
+    },
+    "bonusPerEnhance": {},
+    "world_mesh": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Helmet/Pickups/SM_TS01H_Helmet_Pickup.SM_TS01H_Helmet_Pickup",
+    "ue_equipment_icon_mesh": "",
+    "desc": "暗影石墨 5 级防爆重盔。搭载弧面加厚透明聚碳酸酯防爆面罩、CNC 钛灰导轨双侧铰链与额部防水密封护檐，集成蜂窝网罩、Wilcox 夜视支座、ComTac 战术降噪耳机、侧轨 IR 战术灯、Hel-Star 6 顶灯及自适应下巴带。"
+  },
+  "ue_heavy_tactical_vest": {
+    "name": "暗影重装防弹甲",
+    "armorSet": "heavy_tactical",
+    "setName": "暗影重装战术套装",
+    "setBonusDesc": "暗影重装战术五件套：集齐五件额外获得防御力 +15%、暴击抵抗 +16%、枪械后坐力 -10%、枪械稳定性 +12%、负面状态持续时间 -15%。",
+    "defense": {
+      "base": 42,
+      "perEnhance": 3.6,
+      "enhanceCurve": 0.48,
+      "magicBase": 4,
+      "magicPerEnhance": 1.6,
+      "magicEnhanceCurve": 0.04
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.07,
+      "critRes": 10,
+      "firearmRecoilPercent": -0.06,
+      "moveSpeedPercent": -0.05,
+      "castSpeedPercent": -0.05,
+      "magicCostPercent": 0.06
+    },
+    "bonusPerEnhance": {},
+    "world_mesh": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/HeavyVest/Pickups/SM_TS01H_HeavyVest_Pickup.SM_TS01H_HeavyVest_Pickup",
+    "ue_equipment_icon_mesh": "",
+    "desc": "5 级暗影石墨重型复合防弹甲与模块化战术胸挂。配备防弹护颈、双侧硬质复合肩甲、三联步枪弹匣胸挂、护腹护裆防弹板与下挂杂物包、肩带 PTT 通讯与暗红应急灯、腰侧电台与双联手枪弹匣、后背突击水袋包及左臂绑带式战术显示终端。"
+  },
+  "ue_heavy_tactical_pants": {
+    "name": "暗影重装战术裤",
+    "armorSet": "heavy_tactical",
+    "setName": "暗影重装战术套装",
+    "setBonusDesc": "暗影重装战术五件套：集齐五件额外获得防御力 +15%、暴击抵抗 +16%、枪械后坐力 -10%、枪械稳定性 +12%、负面状态持续时间 -15%。",
+    "defense": {
+      "base": 22,
+      "perEnhance": 2.0,
+      "enhanceCurve": 0.26,
+      "magicBase": 2,
+      "magicPerEnhance": 0.6,
+      "magicEnhanceCurve": 0.02
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "maxHpPercent": 0.04,
+      "critRes": 6,
+      "stunResist": 15,
+      "firearmRecoilPercent": -0.04,
+      "moveSpeedPercent": -0.03
+    },
+    "bonusPerEnhance": {},
+    "world_mesh": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Trousers/Pickups/SM_TS01H_Trousers_Pickup.SM_TS01H_Trousers_Pickup",
+    "ue_equipment_icon_mesh": "",
+    "desc": "暗影石墨重装作战长裤。采用防撕裂高密格子布与曜石风琴弹力裆膝插片，嵌装哑光硬壳复合防弹护膝、多格大腿工具袋及枪灰战术腰扣。"
+  },
+  "ue_heavy_tactical_gloves": {
+    "name": "暗影重装战术手套",
+    "armorSet": "heavy_tactical",
+    "setName": "暗影重装战术套装",
+    "setBonusDesc": "暗影重装战术五件套：集齐五件额外获得防御力 +15%、暴击抵抗 +16%、枪械后坐力 -10%、枪械稳定性 +12%、负面状态持续时间 -15%。",
+    "defense": {
+      "base": 13,
+      "perEnhance": 1.2,
+      "enhanceCurve": 0.14,
+      "magicBase": 1,
+      "magicPerEnhance": 0.45,
+      "magicEnhanceCurve": 0.01
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "reloadSpeed": 0.06,
+      "firearmStabilityPercent": 0.04,
+      "castSpeedPercent": -0.04
+    },
+    "bonusPerEnhance": {},
+    "world_mesh": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Gloves/Pickups/SM_TS01H_Gloves_Pickup.SM_TS01H_Gloves_Pickup",
+    "ue_equipment_icon_mesh": "",
+    "desc": "暗影石墨碳纤维重装战术手套。指背嵌装 2×2 斜纹碳纤维护拳硬壳与 TS01-H 压纹护徽，掌心采用防滑炭灰磨砂麂皮与透气弹力指缝，兼顾防护与快速换弹手感。"
+  },
+  "ue_heavy_tactical_boots": {
+    "name": "暗影重装战术靴",
+    "armorSet": "heavy_tactical",
+    "setName": "暗影重装战术套装",
+    "setBonusDesc": "暗影重装战术五件套：集齐五件额外获得防御力 +15%、暴击抵抗 +16%、枪械后坐力 -10%、枪械稳定性 +12%、负面状态持续时间 -15%。",
+    "defense": {
+      "base": 14,
+      "perEnhance": 1.3,
+      "enhanceCurve": 0.18,
+      "magicBase": 2,
+      "magicPerEnhance": 0.65,
+      "magicEnhanceCurve": 0.02
+    },
+    "enhancement": {
+      "maxLevel": 10
+    },
+    "bonusStats": {
+      "stunResist": 15,
+      "firearmStabilityPercent": 0.03,
+      "moveSpeedPercent": -0.03
+    },
+    "bonusPerEnhance": {},
+    "world_mesh": "/Game/Characters/ModularOutfit20260924/HeavyTacticalSet20261207/Boots/Pickups/SM_TS01H_Boots_Pickup.SM_TS01H_Boots_Pickup",
+    "ue_equipment_icon_mesh": "",
+    "desc": "暗影石墨高帮重装突击作战靴。炭灰磨砂牛巴革拼接 1000D 弹道考杜拉靴筒、曜石 TPU 环抱护头与高抓地 Vibram 深齿大底，配钛灰快穿金属鞋带钩。"
   }
 }

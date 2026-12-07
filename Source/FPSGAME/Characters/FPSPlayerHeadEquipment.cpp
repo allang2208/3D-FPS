@@ -1,4 +1,6 @@
 #include "FPSPlayerBodyComponent.h"
+#include "FPSFaceCustomizationApply.h"
+#include "FPSPlayerHeadAnimInstance.h"
 #include "FPSHeadEquipmentMeshComponent.h"
 #include "../UI/FPSHelmetVisorWidget.h"
 #include "../FPSGAMECharacter.h"
@@ -82,8 +84,22 @@ void UFPSPlayerBodyComponent::UpdateHeadEquipment(FName Definition)
     {
         if(Request!=HeadEquipmentRequest)return;
         auto* Parent=GetBodyMesh();if(!Parent)return;
+        bool bFollowBodyPose=false;
+        Recipe->TryGetBoolField(TEXT("follow_body_pose"),bFollowBodyPose);
         UMeshComponent* Part=nullptr;
-        if(!SkeletalPath.IsEmpty())
+        if(!SkeletalPath.IsEmpty()&&bFollowBodyPose)
+        {
+            if(auto* Mesh=Cast<USkeletalMesh>(FSoftObjectPath(Path).ResolveObject()))
+            {
+                auto* Skel=NewObject<USkeletalMeshComponent>(GetOwner(),NAME_None,RF_Transient);
+                Skel->SkinCacheUsage.Init(ESkinCacheUsage::Enabled,FMath::Max(1,Mesh->GetLODNum()));
+                Skel->SetSkeletalMeshAsset(Mesh);
+                Skel->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+                Skel->SetAnimInstanceClass(UFPSPlayerHeadAnimInstance::StaticClass());
+                Part=Skel;
+            }
+        }
+        else if(!SkeletalPath.IsEmpty())
         {
             if(auto* Mesh=Cast<USkeletalMesh>(FSoftObjectPath(Path).ResolveObject()))
             {auto* Dynamic=NewObject<UFPSHeadEquipmentMeshComponent>(GetOwner(),NAME_None,RF_Transient);Dynamic->SetSkinnedAssetAndUpdate(Mesh);Part=Dynamic;}
@@ -93,13 +109,24 @@ void UFPSPlayerBodyComponent::UpdateHeadEquipment(FName Definition)
         if(!Part){UE_LOG(LogTemp,Warning,TEXT("Head equipment unavailable: %s"),*Path);HeadEquipmentLoad.Reset();return;}
         const FString Bone=Text(Recipe,TEXT("attach_bone"));
         GetOwner()->AddInstanceComponent(Part);Part->ComponentTags.Add(TEXT("HeadEquipment"));
-        Part->SetupAttachment(Parent,Bone.IsEmpty()?FName(TEXT("head")):FName(*Bone));
-        const FVector Location=Vector(Fit,TEXT("location"),FVector::ZeroVector);
-        const FVector Rotation=Vector(Fit,TEXT("rotation"),FVector::ZeroVector);
-        const FVector Scale=Vector(Fit,TEXT("scale"),FVector::OneVector);
-        Part->SetRelativeTransform(FTransform(FRotator(Rotation.X,Rotation.Y,Rotation.Z),Location,Scale));
+        if(bFollowBodyPose&&!SkeletalPath.IsEmpty())
+        {
+            Part->SetupAttachment(Parent);
+            Part->SetRelativeTransform(FTransform::Identity);
+        }
+        else
+        {
+            Part->SetupAttachment(Parent,Bone.IsEmpty()?FName(TEXT("head")):FName(*Bone));
+            const FVector Location=Vector(Fit,TEXT("location"),FVector::ZeroVector);
+            const FVector Rotation=Vector(Fit,TEXT("rotation"),FVector::ZeroVector);
+            const FVector Scale=Vector(Fit,TEXT("scale"),FVector::OneVector);
+            Part->SetRelativeTransform(FTransform(FRotator(Rotation.X,Rotation.Y,Rotation.Z),Location,Scale));
+        }
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetGenerateOverlapEvents(false);Part->SetVisibility(false);
+        Part->SetReceivesDecals(false);Part->bAffectDistanceFieldLighting=false;Part->bAffectDynamicIndirectLighting=false;
+        Part->SetVisibleInRayTracing(Parent->bVisibleInRayTracing);
         Part->RegisterComponent();Part->AddTickPrerequisiteComponent(Parent);
+        FPSFaceCustomizationApply::ApplyHeadEquipmentMorphTargets(Part,AppliedAppearance.Face);
         if(auto* Dynamic=Cast<UFPSHeadEquipmentMeshComponent>(Part))
         {
             TArray<FName> Bones;const TArray<TSharedPtr<FJsonValue>>* Names=nullptr;

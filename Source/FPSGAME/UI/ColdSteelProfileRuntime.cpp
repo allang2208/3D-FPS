@@ -124,19 +124,32 @@ void RefreshHeavyArmorPresentation(FColdSteelProfile& State,const TMap<FString,F
 {
     for(auto& Item:State.Items)
     {
-        if(!Item.Definition.StartsWith(TEXT("ue_knight_plate_"))
-            &&!Item.Definition.StartsWith(TEXT("ue_arcane_templar_")))continue;
+        const bool bHeavySetPresentation=Item.Definition.StartsWith(TEXT("ue_knight_plate_"))
+            ||Item.Definition.StartsWith(TEXT("ue_arcane_templar_"))
+            ||Item.Definition.StartsWith(TEXT("ue_heavy_tactical_"));
         const auto* Definition=Definitions.Find(Item.Definition);if(!Definition)continue;
+        if(!bHeavySetPresentation&&!Definition->Contains(TEXT("\"equipSlot\"")))continue;
         TSharedPtr<FJsonObject> Catalog,Data;
         if(!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(*Definition),Catalog)||!Catalog)continue;
         if(!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Item.Data),Data)||!Data)continue;
         bool Changed=false;
-        for(const TCHAR* Key:{TEXT("ue_icon"),TEXT("ue_equipment_icon_mesh"),TEXT("armorSet"),TEXT("setName"),TEXT("setBonusDesc")})
+        FString CatalogEquipSlot,CatalogEquipType,StoredEquipType;
+        if(Catalog->TryGetStringField(TEXT("equipSlot"),CatalogEquipSlot)&&!CatalogEquipSlot.IsEmpty()
+            &&Catalog->TryGetStringField(TEXT("type"),CatalogEquipType)&&!CatalogEquipType.IsEmpty()
+            &&(!Data->TryGetStringField(TEXT("type"),StoredEquipType)||StoredEquipType!=CatalogEquipType))
         {
-            FString Expected,Previous;
-            Data->TryGetStringField(Key,Previous);
-            if(Catalog->TryGetStringField(Key,Expected)&&Expected!=Previous)
-            {Data->SetStringField(Key,Expected);Changed=true;}
+            Data->SetStringField(TEXT("type"),CatalogEquipType);
+            Changed=true;
+        }
+        if(bHeavySetPresentation)
+        {
+            for(const TCHAR* Key:{TEXT("ue_icon"),TEXT("ue_equipment_icon_mesh"),TEXT("armorSet"),TEXT("setName"),TEXT("setBonusDesc"),TEXT("world_mesh"),TEXT("world_material")})
+            {
+                FString Expected,Previous;
+                Data->TryGetStringField(Key,Previous);
+                if(Catalog->TryGetStringField(Key,Expected)&&Expected!=Previous)
+                {Data->SetStringField(Key,Expected);Changed=true;}
+            }
         }
         if(Changed){Item.Data.Reset();FJsonSerializer::Serialize(Data.ToSharedRef(),TJsonWriterFactory<>::Create(&Item.Data));}
     }

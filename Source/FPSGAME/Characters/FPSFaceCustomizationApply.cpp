@@ -124,6 +124,49 @@ void FPSFaceCustomizationApply::ApplyMorphTargets(USkeletalMeshComponent* HeadMe
 	HeadMesh->MarkRenderDynamicDataDirty();
 }
 
+void FPSFaceCustomizationApply::ApplyHeadEquipmentMorphTargets(UMeshComponent* HeadEquipment, const FFPSFaceCustomization& InFace)
+{
+	USkeletalMeshComponent* Skel = Cast<USkeletalMeshComponent>(HeadEquipment);
+	USkeletalMesh* Asset = Skel ? Skel->GetSkeletalMeshAsset() : nullptr;
+	if (!Skel || !Asset) return;
+
+	FFPSFaceCustomization Face = InFace;
+	Face.Sanitize();
+
+	bool bAnyApplied = false;
+	for (int32 I = 1; I < FPSFaceCatalog::FaceShapeCount; ++I)
+	{
+		if (const TCHAR* Name = FPSFaceCatalog::FaceShapes[I].MorphName)
+		{
+			const FName MorphName(Name);
+			if (Asset->FindMorphTarget(MorphName) != nullptr)
+			{
+				Skel->SetMorphTarget(MorphName, Face.FaceShapeId == I ? 1.0f : 0.0f);
+				bAnyApplied = true;
+			}
+		}
+	}
+	for (int32 I = 0; I < FPSFaceCatalog::SculptSliderCount; ++I)
+	{
+		const auto& Desc = FPSFaceCatalog::SculptSliders[I];
+		const FName MorphName(Desc.MorphName);
+		if (Asset->FindMorphTarget(MorphName) != nullptr)
+		{
+			const float Weight = static_cast<float>(Face.*(Desc.Field)) / 100.0f;
+			Skel->SetMorphTarget(MorphName, Weight);
+			bAnyApplied = true;
+		}
+	}
+	if (!bAnyApplied) return;
+
+	EnsureHeadSkinCacheEnabled(Skel);
+	if (Skel->IsRegistered() && !Skel->IsRunningParallelEvaluation())
+	{
+		Skel->RefreshBoneTransforms();
+	}
+	Skel->MarkRenderDynamicDataDirty();
+}
+
 void FPSFaceCustomizationApply::ApplyEyeColor(USkeletalMeshComponent* HeadMesh, const FFPSFaceCustomization& InFace)
 {
 	if (!HeadMesh || !HeadMesh->GetSkeletalMeshAsset()) return;

@@ -302,7 +302,8 @@ bool UColdSteelStatusModel::ReloadProfile()
             I.Definition==TEXT("ue_st6_tactical_boots")||I.Definition==TEXT("ue_field_hat")||
             I.Definition==TEXT("ue_work_jacket")||I.Definition==TEXT("ue_cargo_pants")||
             I.Definition==TEXT("ue_boots")||I.Definition==TEXT("ue_original_gloves")||
-            I.Definition.StartsWith(TEXT("ue_knight_plate_"))||I.Definition.StartsWith(TEXT("ue_arcane_templar_")))
+            I.Definition.StartsWith(TEXT("ue_knight_plate_"))||I.Definition.StartsWith(TEXT("ue_arcane_templar_"))||
+            I.Definition.StartsWith(TEXT("ue_heavy_tactical_")))
         {
             // Refresh definition-owned presentation and balance fields; retain instance enhancement.
             const FString* Catalog=Definitions.Find(I.Definition);
@@ -311,7 +312,7 @@ bool UColdSteelStatusModel::ReloadProfile()
                 FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(*Catalog),Defaults)&&Defaults)
             {
                 bool Updated=false;
-                for(const TCHAR* Key:{TEXT("ue_icon"),TEXT("ue_equipment_icon_mesh"),TEXT("armorSet"),TEXT("setName"),TEXT("setBonusDesc")})
+                for(const TCHAR* Key:{TEXT("ue_icon"),TEXT("ue_equipment_icon_mesh"),TEXT("armorSet"),TEXT("setName"),TEXT("setBonusDesc"),TEXT("type")})
                 {
                     FString Value,Old;Data->TryGetStringField(Key,Old);
                     if(Defaults->TryGetStringField(Key,Value)&&Value!=Old)
@@ -327,7 +328,7 @@ bool UColdSteelStatusModel::ReloadProfile()
                 // including equipment kept in storage or on the ground.
                 if(I.Definition==TEXT("ue_wooden_buckler")||I.Definition==TEXT("ue_st6_tactical_helmet")||I.Definition==TEXT("ue_st6_tactical_pants")||
                     I.Definition==TEXT("ue_st6_tactical_boots")||I.Definition==TEXT("ue_field_hat")||
-                    I.Definition==TEXT("ue_work_jacket"))
+                    I.Definition==TEXT("ue_work_jacket")||I.Definition.StartsWith(TEXT("ue_heavy_tactical_")))
                     for(const TCHAR* Key:{TEXT("world_mesh"),TEXT("world_material")})
                     {
                         FString Value,Old;Data->TryGetStringField(Key,Old);
@@ -409,13 +410,31 @@ bool UColdSteelStatusModel::ReloadProfile()
         {
             TSharedPtr<FJsonObject> CatalogData,ItemData;
             FString CatalogType,StoredType;
-            if(FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(*CatalogDefinition),CatalogData)&&CatalogData&&
-                CatalogData->TryGetStringField(TEXT("weaponType"),CatalogType)&&!CatalogType.IsEmpty()&&
-                FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(I.Data),ItemData)&&ItemData&&
-                (!ItemData->TryGetStringField(TEXT("weaponType"),StoredType)||StoredType!=CatalogType))
+            if(FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(*CatalogDefinition),CatalogData)&&CatalogData)
             {
-                ItemData->SetStringField(TEXT("weaponType"),CatalogType);
-                I.Data.Reset();FJsonSerializer::Serialize(ItemData.ToSharedRef(),TJsonWriterFactory<>::Create(&I.Data));Removed=true;
+                bool TypeSynced=false;
+                if(CatalogData->TryGetStringField(TEXT("weaponType"),CatalogType)&&!CatalogType.IsEmpty()&&
+                    FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(I.Data),ItemData)&&ItemData&&
+                    (!ItemData->TryGetStringField(TEXT("weaponType"),StoredType)||StoredType!=CatalogType))
+                {
+                    ItemData->SetStringField(TEXT("weaponType"),CatalogType);
+                    TypeSynced=true;
+                }
+                FString CatalogEquipSlot,CatalogEquipType,StoredEquipType;
+                if(CatalogData->TryGetStringField(TEXT("equipSlot"),CatalogEquipSlot)&&!CatalogEquipSlot.IsEmpty()&&
+                    CatalogData->TryGetStringField(TEXT("type"),CatalogEquipType)&&!CatalogEquipType.IsEmpty())
+                {
+                    if(!ItemData)FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(I.Data),ItemData);
+                    if(ItemData&&(!ItemData->TryGetStringField(TEXT("type"),StoredEquipType)||StoredEquipType!=CatalogEquipType))
+                    {
+                        ItemData->SetStringField(TEXT("type"),CatalogEquipType);
+                        TypeSynced=true;
+                    }
+                }
+                if(TypeSynced&&ItemData)
+                {
+                    I.Data.Reset();FJsonSerializer::Serialize(ItemData.ToSharedRef(),TJsonWriterFactory<>::Create(&I.Data));Removed=true;
+                }
             }
             // 目录自带的暴击/要害/穿甲加成都属于调校，不是实例强化：
             // 旧档实例缺项时读 0，会整段吞掉 M1911 的要害、Viper 的穿甲与狙击的弱点收益。

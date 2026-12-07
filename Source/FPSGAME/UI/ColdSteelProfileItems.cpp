@@ -282,11 +282,26 @@ bool UColdSteelStatusModel::SanitizeNetworkItem(FColdSteelItem& Item) const
     if(Catalog->TryGetNumberField(TEXT("grid_h"),CatalogGrid))Height=FMath::Max(Height,int32(CatalogGrid));
     // These two fixed-footprint weapons may arrive rotated, or with the old 2x3 axe snapshot.
     // JSON stores their unrotated footprint; Width/Height describe their current placement.
-    const bool FixedBladeGrid=Item.Definition==TEXT("ue_tactical_hatchet")||Item.Definition==TEXT("ue_kukri");
-    if(FixedBladeGrid)
+    // Equipment display subtype belongs to the active catalog so unified slot categories stay consistent across guests.
+    FString CatalogEquipSlot, CatalogEquipType, StoredEquipType;
+    if(Catalog->TryGetStringField(TEXT("equipSlot"),CatalogEquipSlot)&&!CatalogEquipSlot.IsEmpty()
+        &&Catalog->TryGetStringField(TEXT("type"),CatalogEquipType)&&!CatalogEquipType.IsEmpty()
+        &&(!Data->TryGetStringField(TEXT("type"),StoredEquipType)||StoredEquipType!=CatalogEquipType))
+    {
+        Data->SetStringField(TEXT("type"),CatalogEquipType);
+        Changed=true;
+    }
+    const bool FixedCatalogGrid=Item.Definition==TEXT("ue_tactical_hatchet")||Item.Definition==TEXT("ue_kukri")
+        ||Item.Definition==TEXT("ue_blue_mage_robe")||Item.Definition==TEXT("ue_arcane_templar_cuirass")
+        ||Item.Definition==TEXT("ue_leather_quiver_belt")||Item.Definition==TEXT("ue_tactical_magazine_belt")
+        ||Item.Definition==TEXT("ue_melee_combat_belt")||Item.Definition==TEXT("ue_arcane_conduit_belt")
+        ||Item.Definition==TEXT("ue_heavy_tactical_boots")||Item.Definition==TEXT("ue_boots")
+        ||Item.Definition==TEXT("ue_casual_sneakers")||Item.Definition==TEXT("ue_st6_sleeves");
+    if(FixedCatalogGrid)
     {
         Width=int32(Catalog->GetNumberField(TEXT("grid_w")));
         Height=int32(Catalog->GetNumberField(TEXT("grid_h")));
+        if(Width==Height)Item.bRotated=false;
     }
     Width=FMath::Clamp(Width,1,ColdSteelWarehouse::Columns);
     Height=FMath::Clamp(Height,1,ColdSteelWarehouse::Rows);
