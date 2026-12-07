@@ -1,0 +1,295 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -95,3 +95,6 @@
+ {
+-    int32 Count=0;for(const auto& Raider:Raiders)if(Raider.IsValid()&&Raider->Health>0.f)++Count;return Count;
++    int32 Count=0;
++    for(const FRaider& Raider : Raiders)
++        if(!Raider.Defeated && Raider.Character.IsValid())++Count;
++    return Count;
+ }
+@@ -108,6 +111,11 @@
+ }
+-void UHillsNightRaidSubsystem::RecordRaiderDeath(const ANurseZombie& Raider)
++void UHillsNightRaidSubsystem::RaiderDamaged(AActor* DamagedActor,float Damage,const UDamageType*,AController*,AActor*)
+ {
+-    if (!Raider.HasAuthority() || !bSessionReady || !Weather.IsValid() || !Shrine.IsValid() || !Hills.IsValid()) return;
+-    if (!Raiders.ContainsByPredicate([&Raider](const auto& Entry){ return Entry.Get()==&Raider; })) return;
++    if (!DamagedActor || !DamagedActor->HasAuthority() || Damage<=0.f || !bSessionReady || !Weather.IsValid() || !Shrine.IsValid() || !Hills.IsValid()) return;
++    FRaider* Raider = Raiders.FindByPredicate([DamagedActor](const FRaider& Entry){ return Entry.Character.Get()==DamagedActor; });
++    if (!Raider || Raider->Defeated || !Raider->Combat.IsValid()) return;
++    float Health=0.f, Maximum=0.f;
++    FText Name;
++    if (!Raider->Combat->GetVitals(Health,Maximum,Name) || Health>0.f) return;
++    Raider->Defeated=true;
+     // Count the night of the actual kill, including a survivor from an older save.
+@@ -116,20 +124,17 @@
+     {
+-        switch (Raider.NightRaidKind)
++        if (ElitePool.Contains(Raider->Kind))
+         {
+-        case EHillsRaidKind::Nurse:
+-        case EHillsRaidKind::Fat:
++            ++EliteKills;
++        }
++        else if (Raider->Kind==EHillsRaidKind::Lord)
++        {
++            if (Raider->OriginSerial==NightSerial) bLordKilled=true;
++        }
++        else
++        {
+             ++NormalKills;
+             if (NormalKills % NormalsPerElite == 0) ++PendingElites;
+-            break;
+-        case EHillsRaidKind::Elite:
+-            ++EliteKills;
+-            break;
+-        case EHillsRaidKind::Lord:
+-            if (Raider.NightRaidOriginSerial == NightSerial) bLordKilled = true;
+-            break;
+-        default:
+-            break;
+         }
+     }
+-    SaveRaiderChange(Raider.NightRaidKind);
++    SaveRaiderChange(Raider->Kind);
+ }
+@@ -137,3 +142,3 @@
+ {
+-    Raiders.RemoveAll([](const auto& Raider){return !Raider.IsValid();});
++    Raiders.RemoveAll([](const FRaider& Raider){return !Raider.Character.IsValid();});
+     PlayerInvokers.RemoveAll([](const auto& Player){return !Player.IsValid();});
+@@ -152,3 +157,3 @@
+     if(bSiteChosen)Centers.Add(PortalSite);
+-    for(const auto& Raider:Raiders)if(Raider.IsValid())Centers.Add(Raider->GetActorLocation());
++    for(const FRaider& Raider:Raiders)if(Raider.Character.IsValid())Centers.Add(Raider.Character->GetActorLocation());
+     if(PendingSave)for(const FHillsSavedRaider& Saved:PendingSave->Raiders)
+@@ -256,3 +261,3 @@
+     if(!Portal.IsValid()||!MonsterClasses.IsValidIndex(KindIndex)||!MonsterClasses[KindIndex])return ESpawnResult::SpawnRejected;
+-    const auto* Defaults=MonsterClasses[KindIndex]->GetDefaultObject<ANurseZombie>();
++    const auto* Defaults=MonsterClasses[KindIndex]->GetDefaultObject<ACharacter>();
+     const float Radius=Defaults->GetCapsuleComponent()->GetScaledCapsuleRadius();
+@@ -334,3 +339,3 @@
+         if(!Monster){Failure=ESpawnResult::SpawnRejected;continue;}
+-        Raiders.Add(Monster);++SpawnedThisNight;
++        ++SpawnedThisNight;
+         return ESpawnResult::Spawned;
+@@ -375,2 +380,3 @@
+         NormalSpawnedThisNight=NormalKills=EliteKills=PendingElites=0;
++        EliteDraw=0;
+         bLordSpawned=bLordKilled=false;
+@@ -448,3 +454,3 @@
+     const bool LordDue=!bLordSpawned && EliteKills>=ElitesPerLord && Now>=LordRetry.NextAttempt;
+-    const bool EliteDue=PendingElites>0 && Now>=EliteRetry.NextAttempt;
++    const bool EliteDue=PendingElites>0 && !ElitePool.IsEmpty() && Now>=EliteRetry.NextAttempt;
+     if((LordDue || EliteDue || WaveRemaining>0) && Now>=NextSpawn)
+@@ -456,3 +462,3 @@
+             if(LordDue){Kind=EHillsRaidKind::Lord;Retry=&LordRetry;}
+-            else if(EliteDue){Kind=EHillsRaidKind::Elite;Retry=&EliteRetry;}
++            else if(EliteDue){Kind=NextEliteKind();Retry=&EliteRetry;}
+         }
+@@ -476,3 +482,8 @@
+             if(Kind==EHillsRaidKind::Lord) bLordSpawned=true;
+-            else if(Kind==EHillsRaidKind::Elite) --PendingElites;
++            else if(Retry==&EliteRetry)
++            {
++                --PendingElites;
++                LastEliteSpawned=HillsRaidRoster::SaveName(Kind);
++                UE_LOG(LogTemp,Display,TEXT("HILLS_RAID elite spawned night=%d species=%s"),NightSerial,*LastEliteSpawned.ToString());
++            }
+             else {++NormalSpawnedThisNight;--WaveRemaining;}
+@@ -480,2 +491,4 @@
+         const bool Waiting=Result==ESpawnResult::PlayerNearby||Result==ESpawnResult::NavigationPending;
++        // Failed placement rotates to another body on the next attempt. The earned slot stays pending.
++        if(Retry==&EliteRetry && !Waiting)++EliteDraw;
+         if(Retry)
+@@ -535,6 +548,6 @@
+             const auto& Site = Hills->GetVillageSite();
+-            for (const auto& WeakRaider : Raiders)
++            for (const FRaider& Entry : Raiders)
+             {
+-                const ANurseZombie* Raider = WeakRaider.Get();
+-                if (!Raider || Raider->Health <= 0.f) continue;
++                const ACharacter* Raider = Entry.Character.Get();
++                if (!Raider || Entry.Defeated) continue;
+                 // Report one search area from a live body. A queued restore has no reliable position yet.
+@@ -596,3 +609,7 @@
+     for(const auto& Player:PlayerInvokers)if(Player.IsValid())UNavigationSystemV1::UnregisterNavigationInvoker(*Player.Get());
+-    for(const auto& Raider:Raiders)if(Raider.IsValid())UNavigationSystemV1::UnregisterNavigationInvoker(*Raider.Get());
++    for(const FRaider& Raider:Raiders)if(ACharacter* Monster=Raider.Character.Get())
++    {
++        Monster->OnTakeAnyDamage.RemoveDynamic(this,&ThisClass::RaiderDamaged);
++        UNavigationSystemV1::UnregisterNavigationInvoker(*Monster);
++    }
+     if(Preload){Preload->CancelHandle();Preload.Reset();}
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+@@ -10,3 +10,6 @@
+ class AFPSWeatherManager;
+-class ANurseZombie;
++class ACharacter;
++class AController;
++class UDamageType;
++class UMonsterCombatComponent;
+ class APawn;
+@@ -35,3 +38,2 @@
+     bool Checkpoint();
+-    void RecordRaiderDeath(const ANurseZombie& Raider);
+     bool IsSessionReady() const {return bSessionReady&&!bRestorePending;}
+@@ -59,5 +61,7 @@
+     void RestoreActors();
+-    ANurseZombie* RestoreRaider(const FHillsSavedRaider& Saved);
++    ACharacter* RestoreRaider(const FHillsSavedRaider& Saved);
+     void WorldTearingDown(UWorld* World);
+-    ANurseZombie* CreateRaider(EHillsRaidKind Kind,const FTransform& Transform,int32 OriginSerial,float SavedHealth=-1.f);
++    ACharacter* CreateRaider(EHillsRaidKind Kind,const FTransform& Transform,int32 OriginSerial,float SavedHealth=-1.f);
++    UFUNCTION() void RaiderDamaged(AActor* DamagedActor,float Damage,const UDamageType* DamageType,AController* Instigator,AActor* Causer);
++    EHillsRaidKind NextEliteKind();
+     UPROPERTY() TObjectPtr<class UHillsNightRaidSave> PendingSave;
+@@ -86,5 +90,16 @@
+     TWeakObjectPtr<AHillsNightPortal> Portal;
+-    TArray<TWeakObjectPtr<ANurseZombie>> Raiders;
++    struct FRaider
++    {
++        TWeakObjectPtr<ACharacter> Character;
++        TWeakObjectPtr<UMonsterCombatComponent> Combat;
++        EHillsRaidKind Kind{};
++        int32 OriginSerial=MIN_int32;
++        bool Defeated=false;
++    };
++    TArray<FRaider> Raiders;
+     TArray<TWeakObjectPtr<APawn>> PlayerInvokers;
+-    UPROPERTY() TArray<TSubclassOf<ANurseZombie>> MonsterClasses;
++    UPROPERTY() TArray<TSubclassOf<ACharacter>> MonsterClasses;
++    TArray<EHillsRaidKind> ElitePool;
++    uint32 EliteDraw=0;
++    FName LastEliteSpawned=NAME_None;
+     TSharedPtr<FStreamableHandle> Preload;
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+@@ -9,2 +9,7 @@
+ #include "../Monsters/MonsterAIController.h"
++#include "../Monsters/MonsterCombatComponent.h"
++#include "../Monsters/HundredEyedSlagMonster.h"
++#include "../Monsters/PoisonMaggotMonster.h"
++#include "../Monsters/SpiralPillarM14.h"
++#include "../Monsters/WolfMonster.h"
+ #include "Components/CapsuleComponent.h"
+@@ -17,2 +22,21 @@
+
++namespace
++{
++// The existing monster families own and replicate their HP independently.
++bool RestoreRaiderHealth(ACharacter& Monster, float SavedHealth)
++{
++    const auto Apply = [SavedHealth](auto& Unit)
++    {
++        Unit.Health = FMath::Clamp(SavedHealth, .01f, Unit.MaxHealth);
++        return true;
++    };
++    if (auto* Unit = Cast<ANurseZombie>(&Monster)) return Apply(*Unit);
++    if (auto* Unit = Cast<AWolfMonster>(&Monster)) return Apply(*Unit);
++    if (auto* Unit = Cast<APoisonMaggotMonster>(&Monster)) return Apply(*Unit);
++    if (auto* Unit = Cast<AHundredEyedSlagMonster>(&Monster)) return Apply(*Unit);
++    if (auto* Unit = Cast<ASpiralPillarM14>(&Monster)) return Apply(*Unit);
++    return false;
++}
++}
++
+ bool UHillsNightRaidSubsystem::IsQuietForRemoteArrival() const
+@@ -90,2 +114,10 @@
+             bLordKilled=PendingSave->bLordKilled;
++            EliteDraw=PendingSave->EliteDraw;
++            LastEliteSpawned=PendingSave->LastEliteSpawned;
++            if (PendingSave->Version==2)
++            {
++                // All successful elite admissions in v2 were the mantis.
++                EliteDraw=uint32(FMath::Max(0,SpawnedThisNight-NormalSpawnedThisNight-int32(bLordSpawned)));
++                if (EliteDraw>0) LastEliteSpawned=HillsRaidRoster::SaveName(EHillsRaidKind::Elite);
++            }
+             Random.Initialize(PendingSave->RandomSeed);PortalSite=PendingSave->PortalSite;PortalFacing=PendingSave->PortalFacing;
+@@ -136,3 +168,3 @@
+
+-ANurseZombie* UHillsNightRaidSubsystem::CreateRaider(EHillsRaidKind Kind,const FTransform& Transform,int32 OriginSerial,float SavedHealth)
++ACharacter* UHillsNightRaidSubsystem::CreateRaider(EHillsRaidKind Kind,const FTransform& Transform,int32 OriginSerial,float SavedHealth)
+ {
+@@ -140,8 +172,7 @@
+     if(!MonsterClasses.IsValidIndex(Index)||!MonsterClasses[Index]||!Shrine.IsValid())return nullptr;
+-    auto* Monster=GetWorld()->SpawnActorDeferred<ANurseZombie>(MonsterClasses[Index],Transform,Portal.Get(),nullptr,ESpawnActorCollisionHandlingMethod::DontSpawnIfColliding);
++    auto* Monster=GetWorld()->SpawnActorDeferred<ACharacter>(MonsterClasses[Index],Transform,Portal.Get(),nullptr,ESpawnActorCollisionHandlingMethod::DontSpawnIfColliding);
+     if(!Monster)return nullptr;
+-    Monster->Tags.AddUnique(TEXT("HillsNightRaider"));Monster->AggroRadius=2200.f;
+-    Monster->NightRaidKind=Kind;
+-    Monster->NightRaidOriginSerial=OriginSerial;
+-    const FNavAgentProperties Agent=HillsRaidRoster::NavAgent(*MonsterClasses[Index]->GetDefaultObject<ANurseZombie>(),Kind);
++    Monster->Tags.AddUnique(TEXT("HillsNightRaider"));
++    if (auto* Humanoid=Cast<ANurseZombie>(Monster)) Humanoid->AggroRadius=2200.f;
++    const FNavAgentProperties Agent=HillsRaidRoster::NavAgent(*MonsterClasses[Index]->GetDefaultObject<ACharacter>(),Kind);
+     auto* Move=Monster->GetCharacterMovement();
+@@ -153,4 +184,10 @@
+     auto* AI=Cast<AMonsterAIController>(Monster->GetController());
+-    if(!AI){Monster->Destroy();return nullptr;}
+-    if(SavedHealth>=0.f)Monster->Health=FMath::Clamp(SavedHealth,.01f,Monster->MaxHealth);
++    auto* Combat=Monster->FindComponentByClass<UMonsterCombatComponent>();
++    if(!AI||!Combat||(SavedHealth>=0.f&&!RestoreRaiderHealth(*Monster,SavedHealth)))
++    {
++        Monster->Destroy();
++        return nullptr;
++    }
++    Raiders.Add(FRaider{Monster,Combat,Kind,OriginSerial,false});
++    Monster->OnTakeAnyDamage.AddDynamic(this,&UHillsNightRaidSubsystem::RaiderDamaged);
+     AI->SetNightRaidObjective(Shrine.Get());AI->SetEncounterArea(Shrine.Get());
+@@ -160,3 +197,3 @@
+
+-ANurseZombie* UHillsNightRaidSubsystem::RestoreRaider(const FHillsSavedRaider& Saved)
++ACharacter* UHillsNightRaidSubsystem::RestoreRaider(const FHillsSavedRaider& Saved)
+ {
+@@ -164,5 +201,7 @@
+     if(!Kind.IsSet())return nullptr;
+-    const auto* Defaults=MonsterClasses[static_cast<int32>(Kind.GetValue())]->GetDefaultObject<ANurseZombie>();
++    const int32 Index=static_cast<int32>(Kind.GetValue());
++    if(!MonsterClasses.IsValidIndex(Index)||!MonsterClasses[Index])return nullptr;
++    const auto* Defaults=MonsterClasses[Index]->GetDefaultObject<ACharacter>();
+     const float Half=Defaults->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+-    auto PlaceOnFloor=[&](FVector Probe,double TopZ,double BottomZ)->ANurseZombie*
++    auto PlaceOnFloor=[&](FVector Probe,double TopZ,double BottomZ)->ACharacter*
+     {
+@@ -226,7 +265,6 @@
+         FHillsSavedRaider Saved=Queue[0];
+-        ANurseZombie* Monster=RestoreRaider(Saved);
++        ACharacter* Monster=RestoreRaider(Saved);
+         Queue.RemoveAt(0,1,EAllowShrinking::No);
+-        if(Monster)Raiders.Add(Monster);
+-        else if(++Saved.RestoreFailures<30)Queue.Add(Saved);
+-        else
++        if(!Monster && ++Saved.RestoreFailures<30)Queue.Add(Saved);
++        else if(!Monster)
+         {
+@@ -263,2 +301,3 @@
+     Save->PendingElites=PendingElites;Save->bLordSpawned=bLordSpawned;
++    Save->EliteDraw=EliteDraw;Save->LastEliteSpawned=LastEliteSpawned;
+     Save->NormalSpawned=NormalSpawnedThisNight;Save->bLordKilled=bLordKilled;
+@@ -271,9 +310,15 @@
+     Save->Raiders.Reserve(Raiders.Num()+PendingCount);
+-    for(const auto& Raider:Raiders)if(Raider.IsValid()&&Raider->Health>0.f)
++    for(const FRaider& Raider:Raiders)
+     {
++        const ACharacter* Monster=Raider.Character.Get();
++        const UMonsterCombatComponent* Combat=Raider.Combat.Get();
++        if(Raider.Defeated||!Monster||!Combat)continue;
++        float Health=0.f,Maximum=0.f;
++        FText Name;
++        if(!Combat->GetVitals(Health,Maximum,Name)||Health<=0.f)continue;
+         auto& R=Save->Raiders.AddDefaulted_GetRef();
+-        R.Kind=HillsRaidRoster::SaveName(Raider->NightRaidKind);
+-        R.OriginSerial=Raider->NightRaidOriginSerial;
+-        R.Transform=Raider->GetActorTransform();
+-        R.Health=Raider->Health;
++        R.Kind=HillsRaidRoster::SaveName(Raider.Kind);
++        R.OriginSerial=Raider.OriginSerial;
++        R.Transform=Monster->GetActorTransform();
++        R.Health=Health;
+     }

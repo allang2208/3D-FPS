@@ -1,0 +1,56 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+@@ -262,3 +262,3 @@
+     {
+-        if(LivingCount()>=MaxAlive)return;
++        if(LivingCount()+LordSummons.Num()>=MaxAlive)return;
+         FHillsSavedRaider Saved=Queue[0];
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -105,2 +105,19 @@
+ }
++int32 UHillsNightRaidSubsystem::AvailableSpawnSlots() const
++{
++    int32 Occupied=LivingCount()+LordSummons.Num();
++    if(bRestorePending && PendingSave)
++        for(const FHillsSavedRaider& Saved:PendingSave->Raiders)
++            if(Saved.RestoreFailures==0)++Occupied;
++    return FMath::Max(0,MaxAlive-Occupied);
++}
++
++void UHillsNightRaidSubsystem::TrackLordSummon(ACharacter& Summon)
++{
++    if(auto* Combat=Summon.FindComponentByClass<UMonsterCombatComponent>())
++    {
++        Summon.Tags.AddUnique(TEXT("HillsNightSummon"));
++        LordSummons.AddUnique(Combat);
++    }
++}
+ bool UHillsNightRaidSubsystem::HasUnresolvedInvasion() const
+@@ -140,2 +157,3 @@
+ {
++    LordSummons.RemoveAllSwap([](const auto& Combat){return !Combat.IsValid() || Combat->IsDead();},EAllowShrinking::No);
+     Raiders.RemoveAll([](const FRaider& Raider){return !Raider.Character.IsValid();});
+@@ -466,7 +484,3 @@
+     // A temporarily unplaceable survivor competes for the next real vacancy.
+-    int32 ReservedForRestore=0;
+-    if(bRestorePending&&PendingSave)
+-        for(const FHillsSavedRaider& Saved:PendingSave->Raiders)
+-            if(Saved.RestoreFailures==0)++ReservedForRestore;
+-    if(LivingCount()+ReservedForRestore>=MaxAlive){SpawnFailures=0;return;}
++    if(AvailableSpawnSlots()==0){SpawnFailures=0;return;}
+     if(WaveRemaining==0&&Now>=NextWave)
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+@@ -52,2 +52,4 @@
+     int32 GetLivingRaiderCount() const;
++    int32 AvailableSpawnSlots() const;
++    void TrackLordSummon(ACharacter& Summon);
+     bool HasUnresolvedInvasion() const;
+@@ -99,2 +101,3 @@
+     TArray<FRaider> Raiders;
++    TArray<TWeakObjectPtr<UMonsterCombatComponent>> LordSummons;
+     TArray<TWeakObjectPtr<APawn>> PlayerInvokers;

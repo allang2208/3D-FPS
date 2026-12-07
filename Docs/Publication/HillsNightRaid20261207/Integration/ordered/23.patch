@@ -1,0 +1,48 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp b/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
+@@ -177,4 +177,6 @@
+     // entry. GC must not turn a later sunset into another cold network load.
+-    UE_LOG(LogTemp,Display,TEXT("HILLS_RAID resources ready mode=%d species=%d elites=%d"),
+-        int32(GetWorld()->GetNetMode()),MonsterClasses.Num(),ElitePool.Num());
++    const FString EliteNames=FString::JoinBy(ElitePool,TEXT(","),
++        [](EHillsRaidKind Kind){return HillsRaidRoster::SaveName(Kind).ToString();});
++    UE_LOG(LogTemp,Display,TEXT("HILLS_RAID resources ready mode=%d species=%d elites=%d elite_pool=%s"),
++        int32(GetWorld()->GetNetMode()),MonsterClasses.Num(),ElitePool.Num(),*EliteNames);
+ }
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+@@ -120,3 +120,3 @@
+                 EliteDraw=uint32(FMath::Max(0,SpawnedThisNight-NormalSpawnedThisNight-int32(bLordSpawned)));
+-                if (EliteDraw>0) LastEliteSpawned=HillsRaidRoster::SaveName(EHillsRaidKind::Elite);
++                if (EliteDraw>0) LastEliteSpawned=HillsRaidRoster::SaveName(EHillsRaidKind::Mantis);
+             }
+@@ -175,3 +175,3 @@
+     Monster->Tags.AddUnique(TEXT("HillsNightRaider"));
+-    if (Kind==EHillsRaidKind::Nurse || Kind==EHillsRaidKind::Fat || Kind==EHillsRaidKind::Elite || Kind==EHillsRaidKind::Lord)
++    if (Kind==EHillsRaidKind::Nurse || Kind==EHillsRaidKind::Fat || Kind==EHillsRaidKind::Mantis || Kind==EHillsRaidKind::BlindSupplicant)
+     {
+@@ -291,3 +291,3 @@
+ {
+-    if (Kind==EHillsRaidKind::Lord) Checkpoint();
++    if (Kind==EHillsRaidKind::BlindSupplicant) Checkpoint();
+     else bFrameCheckpointPending=bSaveWritable;
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -126,3 +126,3 @@
+         }
+-        else if (Raider->Kind==EHillsRaidKind::Lord)
++        else if (Raider->Kind==EHillsRaidKind::BlindSupplicant)
+         {
+@@ -477,3 +477,3 @@
+         {
+-            if(LordDue){Kind=EHillsRaidKind::Lord;Retry=&LordRetry;}
++            if(LordDue){Kind=EHillsRaidKind::BlindSupplicant;Retry=&LordRetry;}
+             else if(EliteDue){Kind=NextEliteKind();Retry=&EliteRetry;}
+@@ -497,3 +497,3 @@
+         {
+-            if(Kind==EHillsRaidKind::Lord) bLordSpawned=true;
++            if(Retry==&LordRetry) bLordSpawned=true;
+             else if(Retry==&EliteRetry)

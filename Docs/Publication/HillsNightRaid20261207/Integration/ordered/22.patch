@@ -1,0 +1,129 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+@@ -188,3 +188,3 @@
+     auto* Combat=Monster->FindComponentByClass<UMonsterCombatComponent>();
+-    if(!AI||!Combat||(SavedHealth>=0.f&&!RestoreRaiderHealth(*Monster,SavedHealth)))
++    if(!AI||!Combat||Combat->IsDead()||(SavedHealth>=0.f&&!RestoreRaiderHealth(*Monster,SavedHealth)))
+     {
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -13,5 +13,3 @@
+ #include "../FPSWeatherManager.h"
+-#include "../Monsters/NurseZombie.h"
+-#include "../Monsters/FatZombie.h"
+-#include "../Monsters/MonsterAIController.h"
++#include "GameFramework/Character.h"
+ #include "../Monsters/MonsterCombatComponent.h"
+@@ -283,3 +281,5 @@
+     const auto* Data=Nav?Nav->GetNavDataForProps(Agent,PortalSite):nullptr;
+-    if(!Data)return ESpawnResult::NoNavigation;
++    if(!Data || Data->GetConfig().AgentRadius+KINDA_SMALL_NUMBER<Agent.AgentRadius
++        || Data->GetConfig().AgentHeight+KINDA_SMALL_NUMBER<Agent.AgentHeight)
++        return ESpawnResult::NoNavigation;
+     // The shrine now includes a scaled, blocking stone pedestal. The old fixed
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp b/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
+@@ -3,6 +3,5 @@
+ #include "HillsNightPortal.h"
++#include "../Dungeons/DungeonMonsterRenderPreparation.h"
+ #include "../Monsters/NurseZombie.h"
+-#include "../Monsters/FatZombie.h"
+-#include "../Monsters/MantisM27Monster.h"
+-#include "../Monsters/BlindSupplicantMonster.h"
++#include "../Monsters/MonsterCoreStats.h"
+ #include "../Monsters/HumanoidKnockdownComponent.h"
+@@ -20,5 +19,2 @@
+ {
+-const TCHAR* NurseClass=TEXT("/Game/Monsters/NurseZombie/BP_NurseZombie.BP_NurseZombie_C");
+-const TCHAR* MantisClass=TEXT("/Game/Monsters/MantisM27/BP_MantisM27.BP_MantisM27_C");
+-const TCHAR* SupplicantClass=TEXT("/Game/Monsters/BlindSupplicantM07/BP_BlindSupplicantM07.BP_BlindSupplicantM07_C");
+ void Paths(TArray<FSoftObjectPath>& Out)
+@@ -26,5 +22,7 @@
+     AHillsNightPortal::AddAssetPaths(Out);
+-    Out.Emplace(NurseClass);
+-    Out.Emplace(MantisClass);
+-    Out.Emplace(SupplicantClass);
++    for (int32 Index = 0; Index < int32(EHillsRaidKind::Count); ++Index)
++    {
++        const auto Path = HillsRaidRoster::ClassPath(static_cast<EHillsRaidKind>(Index));
++        if (Path.IsValid()) Out.Add(Path);
++    }
+     // FatZombie's native CDO and BeginPlay use these hard references. Include
+@@ -35,2 +33,4 @@
+     Out.Emplace(TEXT("/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C"));
++    Out.Emplace(TEXT("/Game/Monsters/Mutant3Meshy/Animations/A_Mutant3_Stagger.A_Mutant3_Stagger"));
++    Out.Emplace(TEXT("/Game/Monsters/HundredEyedSlag/RagdollGroundV17/PA_HundredEyedSlag_Ground_V17.PA_HundredEyedSlag_Ground_V17"));
+     // These component defaults are runtime soft loads, not dependencies of the
+@@ -38,3 +38,3 @@
+     // first spawn and an existing-wave join avoid synchronous animation loads.
+-    for(const TCHAR* Role:{TEXT("Nurse"),TEXT("FatZombie")})
++    for(const TCHAR* Role:{TEXT("Nurse"),TEXT("FatZombie"),TEXT("Mutant3")})
+     {
+@@ -140,27 +140,36 @@
+     for(const auto& Path:Requested)if(!Path.ResolveObject()){RecordAssetFailure(Path.ToString());return;}
+-    auto ResolveClass = [this](const TCHAR* Path, UClass* Base) -> UClass*
++    TArray<TSubclassOf<ACharacter>> ReadyClasses;
++    TArray<EHillsRaidKind> ReadyElites;
++    ReadyClasses.Reserve(int32(EHillsRaidKind::Count));
++    for (int32 Index = 0; Index < int32(EHillsRaidKind::Count); ++Index)
+     {
+-        UClass* Type = Cast<UClass>(FSoftObjectPath(Path).ResolveObject());
+-        if (Type && Type->IsChildOf(Base)) return Type;
+-        RecordAssetFailure(Path);
+-        return nullptr;
+-    };
+-    UClass* Nurse = ResolveClass(HillsRaidAssets::NurseClass, ANurseZombie::StaticClass());
+-    if (!Nurse) return;
+-    UClass* Elite = ResolveClass(HillsRaidAssets::MantisClass, AMantisM27Monster::StaticClass());
+-    if (!Elite) return;
+-    UClass* Lord = ResolveClass(HillsRaidAssets::SupplicantClass, ABlindSupplicantMonster::StaticClass());
+-    if (!Lord) return;
+-    UClass* Classes[] = {Nurse, AFatZombie::StaticClass(), Elite, Lord};
+-    static_assert(UE_ARRAY_COUNT(Classes) == int32(EHillsRaidKind::Count));
+-    for(UClass* Type:Classes)
++        const auto Kind = static_cast<EHillsRaidKind>(Index);
++        const auto Path = HillsRaidRoster::ClassPath(Kind);
++        UClass* Type = Cast<UClass>(Path.ResolveObject());
++        if (!Type || !Type->IsChildOf(ACharacter::StaticClass()) || Type->HasAnyClassFlags(CLASS_Abstract))
++        {
++            RecordAssetFailure(HillsRaidRoster::SaveName(Kind).ToString());
++            return;
++        }
++        const auto* Defaults = Type->GetDefaultObject<ACharacter>();
++        const USkeletalMesh* Mesh = FDungeonMonsterRenderPreparation::BodyMesh(Defaults);
++        const auto* Nurse = Cast<ANurseZombie>(Defaults);
++        if (!Mesh || (Nurse && (!Nurse->IdleClip || !Nurse->WalkClip || !Nurse->AttackClip)))
++        {
++            RecordAssetFailure(Type->GetPathName());
++            return;
++        }
++        if (Mesh->IsCompiling()) return;
++        FMonsterCoreStats Stats;
++        if (MonsterCoreStats::Get(Defaults, Stats) && Stats.Rank == EMonsterRank::Elite)
++            ReadyElites.Add(Kind);
++        ReadyClasses.Add(Type);
++    }
++    if (ReadyElites.IsEmpty())
+     {
+-        const auto* Defaults=Type->GetDefaultObject<ANurseZombie>();
+-        const auto* Mesh=Defaults?(Defaults->VisualMesh?Defaults->VisualMesh.Get():Defaults->GetMesh()->GetSkeletalMeshAsset()):nullptr;
+-        if(!Mesh||!Defaults->IdleClip||!Defaults->WalkClip||!Defaults->AttackClip)
+-        {RecordAssetFailure(Type->GetPathName());return;}
+-        if(Mesh->IsCompiling())return;
++        RecordAssetFailure(TEXT("outdoor raid roster has no elite-ranked combatants"));
++        return;
+     }
+-    MonsterClasses.Reset(UE_ARRAY_COUNT(Classes));
+-    for (UClass* Type : Classes) MonsterClasses.Add(Type);
++    MonsterClasses = MoveTemp(ReadyClasses);
++    ElitePool = MoveTemp(ReadyElites);
+     bAssetsReady=true;
+@@ -168,3 +177,4 @@
+     // entry. GC must not turn a later sunset into another cold network load.
+-    UE_LOG(LogTemp,Display,TEXT("HILLS_RAID resources ready mode=%d"),int32(GetWorld()->GetNetMode()));
++    UE_LOG(LogTemp,Display,TEXT("HILLS_RAID resources ready mode=%d species=%d elites=%d"),
++        int32(GetWorld()->GetNetMode()),MonsterClasses.Num(),ElitePool.Num());
+ }

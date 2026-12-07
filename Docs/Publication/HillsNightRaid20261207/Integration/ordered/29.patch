@@ -1,0 +1,31 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -347,3 +347,7 @@
+         }
+-        else Probe=PortalSite+Forward*Random.FRandRange(180.f,330.f)+Right*Random.FRandRange(-90.f,90.f);
++        else
++        {
++            const float ExitDistance=FMath::Max(180.f,Radius+90.f);
++            Probe=PortalSite+Forward*Random.FRandRange(ExitDistance,ExitDistance+150.f)+Right*Random.FRandRange(-90.f,90.f);
++        }
+         FNavLocation Ground;
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+@@ -7,2 +7,3 @@
+ #include "HillsNightPortal.h"
++#include "HillsNavigationSystem.h"
+ #include "../Monsters/NurseZombie.h"
+@@ -18,2 +19,3 @@
+ #include "NavigationSystem.h"
++#include "NavigationData.h"
+
+@@ -226,4 +228,6 @@
+     const FNavAgentProperties Agent=HillsRaidRoster::NavAgent(*Defaults,Kind.GetValue());
++    if(auto* HillsNav=Cast<UHillsNavigationSystem>(Nav))HillsNav->PrepareRaidRoute(Agent);
+     const auto* Data=Nav?Nav->GetNavDataForProps(Agent,Site.Ground):nullptr;
+-    if(!Data)return nullptr;
++    if(!Data || Data->GetConfig().AgentRadius+KINDA_SMALL_NUMBER<Agent.AgentRadius
++        || Data->GetConfig().AgentHeight+KINDA_SMALL_NUMBER<Agent.AgentHeight)return nullptr;
+     // Both approaches lie in the shrine invoker. Vary the probes without consuming

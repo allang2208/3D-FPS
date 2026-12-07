@@ -1,0 +1,33 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -303,3 +303,4 @@
+     auto* Nav=FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+-    if(auto* HillsNav=Cast<UHillsNavigationSystem>(Nav))HillsNav->PrepareRaidRoute(Agent);
++    auto* HillsNav=Cast<UHillsNavigationSystem>(Nav);
++    const bool bGeneratingLargeTiles=HillsNav && HillsNav->PrepareRaidRoute(Agent);
+     const auto* Data=Nav?Nav->GetNavDataForProps(Agent,PortalSite):nullptr;
+@@ -307,3 +308,3 @@
+         || Data->GetConfig().AgentHeight+KINDA_SMALL_NUMBER<Agent.AgentHeight)
+-        return ESpawnResult::NoNavigation;
++        return bGeneratingLargeTiles ? ESpawnResult::NavigationPending : ESpawnResult::NoNavigation;
+     // The shrine now includes a scaled, blocking stone pedestal. The old fixed
+@@ -386,3 +387,6 @@
+     }
+-    return PlayerAtValidExit?ESpawnResult::PlayerNearby:Failure;
++    if(PlayerAtValidExit)return ESpawnResult::PlayerNearby;
++    if(bGeneratingLargeTiles && (Failure==ESpawnResult::NoSpawnFloor || Failure==ESpawnResult::NoShrineApproach || Failure==ESpawnResult::NoRoute))
++        return ESpawnResult::NavigationPending;
++    return Failure;
+ }
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+@@ -101,2 +101,3 @@
+             NormalSpawnedThisNight=PendingSave->Version==1 ? SpawnedThisNight : FMath::Max(0,PendingSave->NormalSpawned);
++            NormalDraw=PendingSave->Version<5 ? uint32(NormalSpawnedThisNight) : PendingSave->NormalDraw;
+             // v1 had neither confirmed kills nor a birth night for its survivors.
+@@ -309,2 +310,3 @@
+     Save->NormalSpawned=NormalSpawnedThisNight;Save->bLordKilled=bLordKilled;
++    Save->NormalDraw=NormalDraw;
+     Save->ShrineHealth=Shrine->Durability;Save->ShrineMaximum=Shrine->MaxDurability;

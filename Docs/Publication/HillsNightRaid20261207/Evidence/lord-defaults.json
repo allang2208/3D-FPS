@@ -1,0 +1,123 @@
+[
+  {
+    "catalog_id": "ForemanZombie",
+    "path": "/Script/FPSGAME.ForemanZombie",
+    "rank": "<MonsterRank.LORD: 3>",
+    "body": "/Game/Monsters/ForemanZombie/Meshes/SK_ForemanZombie.SK_ForemanZombie",
+    "capsule_radius": 40.0,
+    "capsule_height": 236.0,
+    "nav_radius": -1.0,
+    "nav_height": -1.0,
+    "ai": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C"
+  },
+  {
+    "catalog_id": "WitchRebuilt",
+    "path": "/Script/FPSGAME.WitchRebuiltMonster",
+    "rank": "<MonsterRank.LORD: 3>",
+    "body": "/Game/Monsters/WitchRebuilt/SK_WitchRebuilt.SK_WitchRebuilt",
+    "capsule_radius": 34.0,
+    "capsule_height": 188.0,
+    "nav_radius": 34.0,
+    "nav_height": 192.0,
+    "ai": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C"
+  },
+  {
+    "catalog_id": "FleshHand",
+    "path": "/Game/Monsters/FleshHand/BP_FleshHand.BP_FleshHand_C",
+    "rank": "<MonsterRank.LORD: 3>",
+    "body": "/Game/Monsters/FleshHand/SK_FleshHand_Green.SK_FleshHand_Green",
+    "capsule_radius": 62.0,
+    "capsule_height": 204.0,
+    "nav_radius": -1.0,
+    "nav_height": -1.0,
+    "ai": "/Game/Monsters/FleshHand/BP_FleshHandAIController.BP_FleshHandAIController_C"
+  },
+  {
+    "catalog_id": "HandBrain",
+    "path": "/Game/Monsters/HandBrain/BP_HandBrain.BP_HandBrain_C",
+    "rank": "<MonsterRank.LORD: 3>",
+    "body": "/Game/Monsters/HandBrain/StyleV1/SK_HandBrain_StyleV1.SK_HandBrain_StyleV1",
+    "capsule_radius": 62.0,
+    "capsule_height": 204.0,
+    "nav_radius": -1.0,
+    "nav_height": -1.0,
+    "ai": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C"
+  },
+  {
+    "catalog_id": "VortexCofferM25",
+    "path": "/Game/Monsters/VortexCofferM25/BP_VortexCofferM25.BP_VortexCofferM25_C",
+    "rank": "<MonsterRank.LORD: 3>",
+    "body": "/Game/Monsters/VortexCofferM25/OptimizedV01/SK_M25_VortexCoffer_Game_V01.SK_M25_VortexCoffer_Game_V01",
+    "capsule_radius": 225.0,
+    "capsule_height": 450.0,
+    "nav_radius": 225.0,
+    "nav_height": 450.0,
+    "ai": "/Game/Monsters/VortexCofferM25/BP_M25AIController.BP_M25AIController_C"
+  },
+  {
+    "catalog_id": "BlindSupplicantM07",
+    "path": "/Game/Monsters/BlindSupplicantM07/BP_BlindSupplicantM07.BP_BlindSupplicantM07_C",
+    "rank": "<MonsterRank.LORD: 3>",
+    "body": "/Game/Monsters/BlindSupplicantM07/SK_M07_BodyMotionV18.SK_M07_BodyMotionV18",
+    "capsule_radius": 50.0,
+    "capsule_height": 310.0,
+    "nav_radius": 50.0,
+    "nav_height": 312.0,
+    "ai": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C"
+  },
+  {
+    "catalog_id": "BoundCongregate",
+    "path": "/Game/Monsters/BoundCongregate/BP_BoundCongregate.BP_BoundCongregate_C",
+    "rank": "<MonsterRank.LORD: 3>",
+    "body": "/Game/Monsters/BoundCongregate/TentacleReachV29/SK_BoundCongregate_TentacleReachV29.SK_BoundCongregate_TentacleReachV29",
+    "capsule_radius": 225.0,
+    "capsule_height": 450.0,
+    "nav_radius": 225.0,
+    "nav_height": 450.0,
+    "ai": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C"
+  },
+  {
+    "catalog_id": "M10Mawcrawler",
+    "path": "/Game/Monsters/M10Mawcrawler/BP_M10Mawcrawler.BP_M10Mawcrawler_C",
+    "rank": "<MonsterRank.LORD: 3>",
+    "body": "/Game/Monsters/M10Mawcrawler/SurfaceRigV5/SK_M10_SurfaceRig_V5.SK_M10_SurfaceRig_V5",
+    "capsule_radius": 225.0,
+    "capsule_height": 450.0,
+    "nav_radius": 225.0,
+    "nav_height": 450.0,
+    "ai": "/Game/Monsters/M10Mawcrawler/BP_M10AIController.BP_M10AIController_C"
+  },
+  {
+    "catalog_id": "RootCrownRig",
+    "path": "/Game/Monsters/RootCrown/BP_RootCrownRigPreview.BP_RootCrownRigPreview_C",
+    "rank": "<MonsterRank.LORD: 3>",
+    "body": "/Game/Monsters/RootCrown/RigV01/SK_RootCrown.SK_RootCrown",
+    "capsule_radius": 175.0,
+    "capsule_height": 350.0,
+    "nav_radius": 225.0,
+    "nav_height": 450.0,
+    "ai": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C"
+  },
+  {
+    "catalog_id": "IncineratorBossM66Rig",
+    "path": "/Game/Monsters/IncineratorBossM66/BP_M66RigPreview.BP_M66RigPreview_C",
+    "rank": "<MonsterRank.LORD: 3>",
+    "body": "/Game/Monsters/IncineratorBossM66/FurnaceBreathV17/SK_M66_Furnace_V17.SK_M66_Furnace_V17",
+    "capsule_radius": 100.0,
+    "capsule_height": 380.0,
+    "nav_radius": 225.0,
+    "nav_height": 450.0,
+    "ai": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C"
+  },
+  {
+    "catalog_id": "HeQue",
+    "path": "/Game/Monsters/HeQue/BP_HeQue.BP_HeQue_C",
+    "rank": "<MonsterRank.LORD: 3>",
+    "body": "/Game/Monsters/HeQue/RigV01/SK_HeQue.SK_HeQue",
+    "capsule_radius": 225.0,
+    "capsule_height": 450.0,
+    "nav_radius": 225.0,
+    "nav_height": 450.0,
+    "ai": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C"
+  }
+]

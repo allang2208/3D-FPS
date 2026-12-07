@@ -1,0 +1,45 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -87,3 +87,3 @@
+     GConfig->GetFloat(Section,TEXT("ShrineDurability"),Durability,GGameIni);
+-    MaxAlive=FMath::Clamp(MaxAlive,1,24);
++    MaxAlive=FMath::Clamp(MaxAlive,1,MaxLiveRaiders);
+     NormalsPerElite=FMath::Max(1,NormalsPerElite);
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+@@ -97,3 +97,4 @@
+     int32 SpawnFailures=0,GroundWaitAttempts=0;
+-    int32 MaxAlive=12,WaveSize=3;
++    static constexpr int32 MaxLiveRaiders = 36;
++    int32 MaxAlive=MaxLiveRaiders,WaveSize=3;
+     int32 NormalsPerElite=8,ElitesPerLord=3;
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+@@ -78,2 +78,6 @@
+         bSessionReady=true;NextCheckpoint=GetWorld()->GetTimeSeconds()+5.;
++        FWorldDelegates::OnWorldTickEnd.AddWeakLambda(this,[this](UWorld* TickedWorld,ELevelTick,float)
++        {
++            if (bFrameCheckpointPending && TickedWorld==GetWorld()) Checkpoint();
++        });
+     }
+@@ -192,4 +196,12 @@
+
++void UHillsNightRaidSubsystem::SaveRaiderChange(EHillsRaidKind Kind)
++{
++    if (Kind==EHillsRaidKind::Lord) Checkpoint();
++    else bFrameCheckpointPending=bSaveWritable;
++}
++
+ bool UHillsNightRaidSubsystem::Checkpoint()
+ {
++    // An immediate save also covers any earlier changes queued for this frame.
++    bFrameCheckpointPending=false;
+     if(!bSessionReady||!bSaveWritable||GetWorld()->GetNetMode()==NM_Client||!Hills.IsValid()||!Weather.IsValid()||!Shrine.IsValid())return false;
+@@ -207,2 +219,4 @@
+     Save->SpawnDelay=FMath::Max(0.,NextSpawn-Now);Save->WaveDelay=FMath::Max(0.,NextWave-Now);Save->PortalDelay=FMath::Max(0.,NextPortalAttempt-Now);
++    const int32 PendingCount=PendingSave ? PendingSave->Raiders.Num() : 0;
++    Save->Raiders.Reserve(Raiders.Num()+PendingCount);
+     for(const auto& Raider:Raiders)if(Raider.IsValid()&&Raider->Health>0.f)

@@ -1,0 +1,72 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -442,5 +442,11 @@
+         Status.Spawned = SpawnedThisNight;
+-        Status.Budget = MaxPerNight;
+-        if (SpawnedThisNight >= MaxPerNight) Status.Phase = EHillsRaidPhase::FinalWatch;
+-        else if (!Portal.IsValid()) Status.Phase = EHillsRaidPhase::FindingSite;
++        Status.NormalsPerElite = NormalsPerElite;
++        Status.NormalKillProgress = NormalKills % NormalsPerElite;
++        Status.ElitesPerLord = ElitesPerLord;
++        Status.EliteKillProgress = FMath::Min(EliteKills, ElitesPerLord);
++        Status.PendingElites = PendingElites;
++        if (bLordKilled) Status.Lord = EHillsRaidLordState::Killed;
++        else if (bLordSpawned) Status.Lord = EHillsRaidLordState::Spawned;
++        else if (EliteKills >= ElitesPerLord) Status.Lord = EHillsRaidLordState::Pending;
++        if (!Portal.IsValid()) Status.Phase = EHillsRaidPhase::FindingSite;
+         else
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp b/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
+@@ -1,2 +1,3 @@
+ #include "HillsNightRaidSubsystem.h"
++#include "HillsRaidRoster.h"
+ #include "HillsNightPortal.h"
+@@ -4,2 +5,4 @@
+ #include "../Monsters/FatZombie.h"
++#include "../Monsters/MantisM27Monster.h"
++#include "../Monsters/BlindSupplicantMonster.h"
+ #include "../Monsters/HumanoidKnockdownComponent.h"
+@@ -18,5 +21,10 @@
+ const TCHAR* NurseClass=TEXT("/Game/Monsters/NurseZombie/BP_NurseZombie.BP_NurseZombie_C");
++const TCHAR* MantisClass=TEXT("/Game/Monsters/MantisM27/BP_MantisM27.BP_MantisM27_C");
++const TCHAR* SupplicantClass=TEXT("/Game/Monsters/BlindSupplicantM07/BP_BlindSupplicantM07.BP_BlindSupplicantM07_C");
+ void Paths(TArray<FSoftObjectPath>& Out)
+ {
+-    AHillsNightPortal::AddAssetPaths(Out);Out.Emplace(NurseClass);
++    AHillsNightPortal::AddAssetPaths(Out);
++    Out.Emplace(NurseClass);
++    Out.Emplace(MantisClass);
++    Out.Emplace(SupplicantClass);
+     // FatZombie's native CDO and BeginPlay use these hard references. Include
+@@ -121,6 +129,19 @@
+     for(const auto& Path:Requested)if(!Path.ResolveObject()){RecordAssetFailure(Path.ToString());return;}
+-    UClass* Nurse=Cast<UClass>(FSoftObjectPath(HillsRaidAssets::NurseClass).ResolveObject());
+-    if(!Nurse||!Nurse->IsChildOf(ANurseZombie::StaticClass())){RecordAssetFailure(HillsRaidAssets::NurseClass);return;}
+-    for(UClass* Type:{Nurse,AFatZombie::StaticClass()})
++    auto ResolveClass = [this](const TCHAR* Path, UClass* Base) -> UClass*
+     {
++        UClass* Type = Cast<UClass>(FSoftObjectPath(Path).ResolveObject());
++        if (Type && Type->IsChildOf(Base)) return Type;
++        RecordAssetFailure(Path);
++        return nullptr;
++    };
++    UClass* Nurse = ResolveClass(HillsRaidAssets::NurseClass, ANurseZombie::StaticClass());
++    if (!Nurse) return;
++    UClass* Elite = ResolveClass(HillsRaidAssets::MantisClass, AMantisM27Monster::StaticClass());
++    if (!Elite) return;
++    UClass* Lord = ResolveClass(HillsRaidAssets::SupplicantClass, ABlindSupplicantMonster::StaticClass());
++    if (!Lord) return;
++    UClass* Classes[] = {Nurse, AFatZombie::StaticClass(), Elite, Lord};
++    static_assert(UE_ARRAY_COUNT(Classes) == int32(EHillsRaidKind::Count));
++    for(UClass* Type:Classes)
++    {
+         const auto* Defaults=Type->GetDefaultObject<ANurseZombie>();
+@@ -131,3 +152,5 @@
+     }
+-    MonsterClasses={Nurse,AFatZombie::StaticClass()};bAssetsReady=true;
++    MonsterClasses.Reset(UE_ARRAY_COUNT(Classes));
++    for (UClass* Type : Classes) MonsterClasses.Add(Type);
++    bAssetsReady=true;
+     // Retain the successful handle for the entire hills session, not just until

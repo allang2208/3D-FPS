@@ -1,0 +1,33 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -2,2 +2,3 @@
+ #include "HillsRaidRoster.h"
++#include "HillsNavigationSystem.h"
+ #include "VillageHouseDoors.h"
+@@ -302,2 +303,3 @@
+     auto* Nav=FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
++    if(auto* HillsNav=Cast<UHillsNavigationSystem>(Nav))HillsNav->PrepareRaidRoute(Agent);
+     const auto* Data=Nav?Nav->GetNavDataForProps(Agent,PortalSite):nullptr;
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp b/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
+@@ -130,8 +130,2 @@
+     // delegate could otherwise count the same failed request twice.
+-    // M66 and the foreman use these soft visual assets in combat. Preload them with
+-    // the roster, but retain the effects' normal fallback if a cosmetic is unavailable.
+-    Requested.Emplace(TEXT("/Game/Monsters/IncineratorBossM66/NetworkAudioV19/NS_M66HistorySoot.NS_M66HistorySoot"));
+-    for (const TCHAR* Name : {TEXT("M_ForemanRallyWave"), TEXT("M_ForemanInspireFootRing"),
+-        TEXT("M_ForemanSummonFissure"), TEXT("M_ForemanSummonBlackSmoke")})
+-        Requested.Emplace(FString::Printf(TEXT("/Game/Monsters/ForemanZombie/VFX/%s.%s"),Name,Name));
+     Preload=UAssetManager::GetStreamableManager().RequestAsyncLoad(Requested,FStreamableDelegate(),
+@@ -191,2 +185,9 @@
+     bAssetsReady=true;
++    // Prewarm optional combat effects after admission. Their load/fallback does not gate entry.
++    TArray<FSoftObjectPath> EffectPaths;
++    EffectPaths.Emplace(TEXT("/Game/Monsters/IncineratorBossM66/NetworkAudioV19/NS_M66HistorySoot.NS_M66HistorySoot"));
++    for (const TCHAR* Name : {TEXT("M_ForemanRallyWave"), TEXT("M_ForemanInspireFootRing"),
++        TEXT("M_ForemanSummonFissure"), TEXT("M_ForemanSummonBlackSmoke")})
++        EffectPaths.Emplace(FString::Printf(TEXT("/Game/Monsters/ForemanZombie/VFX/%s.%s"),Name,Name));
++    LordEffectPreload=UAssetManager::GetStreamableManager().RequestAsyncLoad(EffectPaths);
+     // Retain the successful handle for the entire hills session, not just until

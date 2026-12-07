@@ -1,0 +1,241 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -360,3 +360,9 @@
+     }
+-    if(SpawnedThisNight>=MaxPerNight||GetLivingRaiderCount()>=MaxAlive){SpawnFailures=0;return;}
++    // Give each saved body its first landing before handing its slot to a new wave.
++    // A temporarily unplaceable survivor competes for the next real vacancy.
++    int32 ReservedForRestore=0;
++    if(bRestorePending&&PendingSave)
++        for(const FHillsSavedRaider& Saved:PendingSave->Raiders)
++            if(Saved.RestoreFailures==0)++ReservedForRestore;
++    if(SpawnedThisNight>=MaxPerNight||LivingCount()+ReservedForRestore>=MaxAlive){SpawnFailures=0;return;}
+     if(WaveRemaining==0&&Now>=NextWave)
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+@@ -59,2 +59,7 @@
+             Shrine->RestoreWard(PendingSave->ShrineHealth,PendingSave->ShrineMaximum,bNight);
++            const double Now=GetWorld()->GetTimeSeconds();
++            NextSpawn=Now+FMath::Max(0.,PendingSave->SpawnDelay);
++            NextWave=Now+FMath::Max(0.,PendingSave->WaveDelay);
++            NextPortalAttempt=Now+FMath::Max(0.,PendingSave->PortalDelay);
++            PendingSave->Raiders.RemoveAll([](const FHillsSavedRaider& Saved){return !(Saved.Health>0.f);});
+             bClockInitialized=true;bRestorePending=true;
+@@ -86,7 +91,51 @@
+
+-bool UHillsNightRaidSubsystem::RestoreActors()
++ANurseZombie* UHillsNightRaidSubsystem::RestoreRaider(const FHillsSavedRaider& Saved)
+ {
+-    if(!bRestorePending)return true;
+-    if(!bAssetsReady)return false;
+-    const double Now=GetWorld()->GetTimeSeconds();
++    const bool Heavy=Saved.Kind==TEXT("fat");
++    const auto* Defaults=MonsterClasses[Heavy?1:0]->GetDefaultObject<ANurseZombie>();
++    const float Half=Defaults->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
++    auto PlaceOnFloor=[&](FVector Probe,double TopZ,double BottomZ)->ANurseZombie*
++    {
++        FHitResult Floor;
++        FCollisionQueryParams Query(SCENE_QUERY_STAT(HillsRaidRestore),false);
++        if(!GetWorld()->LineTraceSingleByChannel(Floor,FVector(Probe.X,Probe.Y,TopZ),FVector(Probe.X,Probe.Y,BottomZ),ECC_Visibility,Query)
++            ||Floor.ImpactNormal.Z<.5f)return nullptr;
++        Probe.Z=Floor.ImpactPoint.Z+Half+3.;
++        return CreateRaider(Heavy,FTransform(Saved.Transform.GetRotation(),Probe,Saved.Transform.GetScale3D()),Saved.Health);
++    };
++    for(int32 I=0;I<25;++I)
++    {
++        const float Angle=((I-1)%8)*PI*.25f;
++        FVector P=Saved.Transform.GetLocation();
++        if(I)P+=FVector(FMath::Cos(Angle),FMath::Sin(Angle),0)*(((I-1)/8+1)*180.);
++        // Include the ground below a saved knockback arc and support on upper floors.
++        const double Ground=Hills->Height(P.X,P.Y);
++        if(auto* M=PlaceOnFloor(P,FMath::Max(P.Z-Half+60.,Ground+60.),FMath::Min(P.Z-Half-350.,Ground-350.)))return M;
++    }
++    const auto& Site=Hills->GetVillageSite();
++    if(!Site.bPlaced||Saved.RestoreFailures<2)return nullptr;
++    auto* Nav=FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
++    FNavAgentProperties Agent=Defaults->GetNavAgentPropertiesRef();
++    Agent.AgentRadius=Heavy?62.f:Defaults->GetCapsuleComponent()->GetScaledCapsuleRadius();
++    Agent.AgentHeight=Heavy?204.f:Half*2.f;
++    const auto* Data=Nav?Nav->GetNavDataForProps(Agent,Site.Ground):nullptr;
++    if(!Data)return nullptr;
++    // Both approaches lie in the shrine invoker. Vary the probes without consuming
++    // the night's random stream or putting a relocated survivor on top of a player.
++    for(double Side:{-1.,1.})
++    {
++        const double Outward=600.+(Saved.RestoreFailures%4)*250.;
++        const double Across=((Saved.RestoreFailures/4)%5-2)*200.;
++        const FVector2D XY=Site.World(Side*(Site.WallHalfSize().X+Outward),Site.GateY(Side)+Across);
++        const FVector Probe(XY,Hills->Height(XY.X,XY.Y));
++        FNavLocation Ground;
++        if(!Nav->ProjectPointToNavigation(Probe,Ground,FVector(450,450,550),Data)||IsPlayerNear(Ground.Location,600.f))continue;
++        if(auto* M=PlaceOnFloor(Ground.Location,Ground.Location.Z+60.,Ground.Location.Z-100.))return M;
++    }
++    return nullptr;
++}
++
++void UHillsNightRaidSubsystem::RestoreActors()
++{
++    if(!bAssetsReady)return;
+     if(PendingSave->PortalActive&&!Portal.IsValid())
+@@ -95,37 +144,31 @@
+         auto* P=GetWorld()->SpawnActorDeferred<AHillsNightPortal>(AHillsNightPortal::StaticClass(),T,nullptr,nullptr,ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+-        if(!P)return false;
+-        const auto* GS=GetWorld()->GetGameState();P->OpenedAt=(GS?GS->GetServerWorldTimeSeconds():Now)-FMath::Max(0.,PendingSave->PortalAge);
+-        UGameplayStatics::FinishSpawningActor(P,T);Portal=P;
++        if(P)
++        {
++            const auto* GS=GetWorld()->GetGameState();
++            P->OpenedAt=(GS?GS->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds())-FMath::Max(0.,PendingSave->PortalAge);
++            UGameplayStatics::FinishSpawningActor(P,T);Portal=P;
++        }
++        else bSiteChosen=false;
++        PendingSave->PortalActive=false; // Future portal attempts use the normal placement path.
+     }
+-    if(RestoreIndex<PendingSave->Raiders.Num())
++    auto& Queue=PendingSave->Raiders;
++    if(!Queue.IsEmpty())
+     {
+-        const auto& Saved=PendingSave->Raiders[RestoreIndex];
+-        if(Saved.Health<=0.f){++RestoreIndex;return false;}
+-        const bool Heavy=Saved.Kind==TEXT("fat");
+-        const auto* Defaults=MonsterClasses[Heavy?1:0]->GetDefaultObject<ANurseZombie>();
+-        const float Half=Defaults->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+-        // Keep actors pending while collision streams. Nearby attempts handle an
+-        // occupied saved point without clearing the saved wave or its budget.
+-        for(int32 I=0;I<25;++I)
++        if(LivingCount()>=MaxAlive)return;
++        FHillsSavedRaider Saved=Queue[0];
++        ANurseZombie* Monster=RestoreRaider(Saved);
++        Queue.RemoveAt(0,1,EAllowShrinking::No);
++        if(Monster)Raiders.Add(Monster);
++        else if(++Saved.RestoreFailures<30)Queue.Add(Saved);
++        else
+         {
+-            const float Angle=((I-1)%8)*PI*.25f;
+-            FVector P=Saved.Transform.GetLocation();if(I)P+=FVector(FMath::Cos(Angle),FMath::Sin(Angle),0)*(((I-1)/8+1)*180.);
+-            FHitResult Floor;FCollisionQueryParams Q(SCENE_QUERY_STAT(HillsRaidRestore),false);
+-            // A save can catch a living raider in a knockback arc. Include the
+-            // generated surface below it, while preserving support on upper floors.
+-            const double Ground=Hills->Height(P.X,P.Y);
+-            const FVector Top(P.X,P.Y,FMath::Max(P.Z-Half+60.,Ground+60.));
+-            const FVector Bottom(P.X,P.Y,FMath::Min(P.Z-Half-350.,Ground-350.));
+-            if(!GetWorld()->LineTraceSingleByChannel(Floor,Top,Bottom,ECC_Visibility,Q)||Floor.ImpactNormal.Z<.5f)continue;
+-            P.Z=Floor.ImpactPoint.Z+Half+3.;
+-            if(auto* M=CreateRaider(Heavy,FTransform(Saved.Transform.GetRotation(),P,Saved.Transform.GetScale3D()),Saved.Health))
+-            {Raiders.Add(M);++RestoreIndex;return false;}
++            // An unrecoverable survivor retreats. It earns no kill reward and its
++            // original spawn remains charged. Do not blockade the village forever.
++            UE_LOG(LogTemp,Warning,TEXT("HILLS_RAID survivor withdrew after %d landing attempts kind=%s hp=%.1f location=%s"),
++                Saved.RestoreFailures,*Saved.Kind.ToString(),Saved.Health,*Saved.Transform.GetLocation().ToString());
+         }
+-        return false;
++        if(!Queue.IsEmpty())return;
+     }
+-    NextSpawn=Now+FMath::Max(0.,PendingSave->SpawnDelay);NextWave=Now+FMath::Max(0.,PendingSave->WaveDelay);
+-    NextPortalAttempt=Now+FMath::Max(0.,PendingSave->PortalDelay);
+     bRestorePending=false;PendingSave=nullptr;Checkpoint();
+     UE_LOG(LogTemp,Display,TEXT("HILLS_RAID actors restored alive=%d spawned=%d remaining=%d"),LivingCount(),SpawnedThisNight,WaveRemaining);
+-    return true;
+ }
+@@ -147,4 +190,3 @@
+     {
+-        for(int32 I=RestoreIndex;I<PendingSave->Raiders.Num();++I)Save->Raiders.Add(PendingSave->Raiders[I]);
+-        Save->SpawnDelay=PendingSave->SpawnDelay;Save->WaveDelay=PendingSave->WaveDelay;Save->PortalDelay=PendingSave->PortalDelay;
++        Save->Raiders.Append(PendingSave->Raiders);
+         if(PendingSave->PortalActive&&!Portal.IsValid()){Save->PortalActive=true;Save->PortalAge=PendingSave->PortalAge;}
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp b/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
+@@ -41,3 +41,3 @@
+     Super::OnWorldBeginPlay(InWorld);
+-    if(!bEnabled)return;
++    if(!bEnabled && InWorld.GetNetMode()!=NM_Client)return;
+     // LoadMap attaches the listen/pending driver before world BeginPlay and
+@@ -52,2 +52,31 @@
+     }
++    if(bEnabled)PrepareAssets();
++}
++
++bool UHillsNightRaidSubsystem::PrepareClientAdmission()
++{
++    // Only a raid-enabled authority sends an owner gate. Its policy also applies
++    // to a joining machine whose local Game.ini disables single-player raids.
++    if(!bEnabled)
++    {
++        bEnabled=true;
++        PrepareAssets();
++    }
++    return bAssetsReady;
++}
++
++void UHillsNightRaidSubsystem::RecordAssetFailure(const FString& Asset)
++{
++    ++AssetLoadFailures;
++    Preload.Reset();
++    bAssetPreparationFailed=AssetLoadFailures>=3;
++    UE_LOG(LogTemp,Error,TEXT("HILLS_RAID resource preparation failed asset=%s attempt=%d"),*Asset,AssetLoadFailures);
++}
++
++void UHillsNightRaidSubsystem::RetryAssetPreparation()
++{
++    if(!bAssetPreparationFailed)return;
++    AssetLoadFailures=0;
++    bAssetPreparationFailed=false;
++    NextAssetAttempt=0.;
+     PrepareAssets();
+@@ -66,3 +95,8 @@
+     if(bAssetsReady||bAssetPreparationFailed)return;
+-    if(Preload&&!Preload->WasCanceled())
++    if(Preload && Preload->WasCanceled())
++    {
++        RecordAssetFailure(TEXT("canceled request"));
++        return;
++    }
++    if(Preload)
+     {
+@@ -76,4 +110,6 @@
+     TArray<FSoftObjectPath> Requested;HillsRaidAssets::Paths(Requested);
+-    Preload=UAssetManager::GetStreamableManager().RequestAsyncLoad(Requested,
+-        FStreamableDelegate::CreateUObject(this,&UHillsNightRaidSubsystem::AssetsReady));
++    // Tick owns completion, including late mesh compilation. A second completion
++    // delegate could otherwise count the same failed request twice.
++    Preload=UAssetManager::GetStreamableManager().RequestAsyncLoad(Requested);
++    if(!Preload)RecordAssetFailure(TEXT("no streamable request"));
+ }
+@@ -83,11 +119,6 @@
+     if(bAssetsReady||bAssetPreparationFailed)return;
+-    auto Failed=[this](const FString& Asset)
+-    {
+-        ++AssetLoadFailures;Preload.Reset();bAssetPreparationFailed=AssetLoadFailures>=3;
+-        UE_LOG(LogTemp,Error,TEXT("HILLS_RAID resource preparation failed asset=%s attempt=%d"),*Asset,AssetLoadFailures);
+-    };
+     TArray<FSoftObjectPath> Requested;HillsRaidAssets::Paths(Requested);
+-    for(const auto& Path:Requested)if(!Path.ResolveObject()){Failed(Path.ToString());return;}
++    for(const auto& Path:Requested)if(!Path.ResolveObject()){RecordAssetFailure(Path.ToString());return;}
+     UClass* Nurse=Cast<UClass>(FSoftObjectPath(HillsRaidAssets::NurseClass).ResolveObject());
+-    if(!Nurse||!Nurse->IsChildOf(ANurseZombie::StaticClass())){Failed(HillsRaidAssets::NurseClass);return;}
++    if(!Nurse||!Nurse->IsChildOf(ANurseZombie::StaticClass())){RecordAssetFailure(HillsRaidAssets::NurseClass);return;}
+     for(UClass* Type:{Nurse,AFatZombie::StaticClass()})
+@@ -97,3 +128,3 @@
+         if(!Mesh||!Defaults->IdleClip||!Defaults->WalkClip||!Defaults->AttackClip)
+-        {Failed(Type->GetPathName());return;}
++        {RecordAssetFailure(Type->GetPathName());return;}
+         if(Mesh->IsCompiling())return;
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+@@ -36,2 +36,7 @@
+     bool HasAssetPreparationFailed() const {return bAssetPreparationFailed;}
++    bool IsEnabled() const {return bEnabled;}
++    void RetryAssetPreparation();
++    bool PrepareClientAdmission();
++    bool HasClientAdmission() const {return bClientAdmissionConfirmed;}
++    void ConfirmClientAdmission() {bClientAdmissionConfirmed=true;}
+     bool IsViewerPrepared(const AActor* Viewer) const;
+@@ -78,2 +83,4 @@
+     int32 AssetLoadFailures=0;
++    bool bClientAdmissionConfirmed=false;
++    void RecordAssetFailure(const FString& Asset);
+     bool bAssetPreparationFailed=false;

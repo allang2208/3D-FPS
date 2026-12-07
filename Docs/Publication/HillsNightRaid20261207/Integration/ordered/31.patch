@@ -1,0 +1,72 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -148,3 +148,3 @@
+         }
+-        else
++        else if (NormalPool.Contains(Raider->Kind))
+         {
+@@ -274,2 +274,29 @@
+ }
++EHillsRaidKind UHillsNightRaidSubsystem::NextOrdinaryKind()
++{
++    // The catalog can contain several presets of the same character class. Give
++    // that class one turn per round and rotate its presets on successive turns.
++    if (NormalRotation.IsEmpty())
++    {
++        for (EHillsRaidKind Kind : NormalPool)
++        {
++            const auto Type=MonsterClasses[int32(Kind)];
++            FNormalFamily* Family=NormalRotation.FindByPredicate([&](const FNormalFamily& Entry)
++            {
++                return MonsterClasses[int32(Entry.Variants[0])]==Type;
++            });
++            if (!Family) Family=&NormalRotation.AddDefaulted_GetRef();
++            Family->Variants.Add(Kind);
++        }
++        const uint32 WorldSeed=uint32(Hills->PlaythroughSeed ? Hills->PlaythroughSeed : Hills->Seed);
++        FRandomStream Shuffle{int32(WorldSeed^0x4e4f524du)};
++        for (FNormalFamily& Family : NormalRotation)
++            for (int32 I=Family.Variants.Num()-1; I>0; --I) Family.Variants.Swap(I,Shuffle.RandRange(0,I));
++        for (int32 I=NormalRotation.Num()-1; I>0; --I) NormalRotation.Swap(I,Shuffle.RandRange(0,I));
++    }
++    const uint32 Families=uint32(NormalRotation.Num());
++    const auto& Variants=NormalRotation[NormalDraw%Families].Variants;
++    return Variants[(NormalDraw/Families)%uint32(Variants.Num())];
++}
++
+ EHillsRaidKind UHillsNightRaidSubsystem::NextReinforcementKind(bool bLord)
+@@ -499,7 +526,8 @@
+     const bool EliteDue=PendingElites>0 && !ElitePool.IsEmpty() && Now>=EliteRetry.NextAttempt;
+-    if((LordDue || EliteDue || WaveRemaining>0) && Now>=NextSpawn)
++    const bool OrdinaryDue=WaveRemaining>0 && !NormalPool.IsEmpty();
++    if((LordDue || EliteDue || OrdinaryDue) && Now>=NextSpawn)
+     {
+-        EHillsRaidKind Kind=NormalSpawnedThisNight%3==2 ? EHillsRaidKind::Fat : EHillsRaidKind::Nurse;
++        EHillsRaidKind Kind=EHillsRaidKind::Count;
+         FReinforcementRetry* Retry=nullptr;
+-        if(!bOrdinaryTurn || WaveRemaining==0)
++        if(!bOrdinaryTurn || !OrdinaryDue)
+         {
+@@ -510,2 +538,3 @@
+         // the following turn even with a backlog of earned reinforcements.
++        if(!Retry)Kind=NextOrdinaryKind();
+         bOrdinaryTurn=Retry!=nullptr;
+@@ -541,2 +570,3 @@
+         // Failed placement rotates to another body on the next attempt. The earned slot stays pending.
++        if(!Retry && !Waiting)++NormalDraw;
+         if(Retry==&EliteRetry && !Waiting)++EliteDraw;
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+@@ -68,2 +68,3 @@
+     EHillsRaidKind NextReinforcementKind(bool bLord);
++    EHillsRaidKind NextOrdinaryKind();
+     UPROPERTY() TObjectPtr<class UHillsNightRaidSave> PendingSave;
+@@ -104,2 +105,6 @@
+     UPROPERTY() TArray<TSubclassOf<ACharacter>> MonsterClasses;
++    TArray<EHillsRaidKind> NormalPool;
++    struct FNormalFamily { TArray<EHillsRaidKind> Variants; };
++    TArray<FNormalFamily> NormalRotation;
++    uint32 NormalDraw=0;
+     TArray<EHillsRaidKind> ElitePool;

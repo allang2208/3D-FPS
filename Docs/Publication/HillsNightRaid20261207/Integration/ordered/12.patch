@@ -1,0 +1,36 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -107,2 +107,32 @@
+ }
++void UHillsNightRaidSubsystem::RecordRaiderDeath(const ANurseZombie& Raider)
++{
++    if (!Raider.HasAuthority() || !bSessionReady || !Raiders.Contains(&Raider)) return;
++    // The clock can cross dawn or midnight between the scheduler's updates.
++    // A survivor from another night still leaves the saved living roster on death.
++    if (bNight && Weather.IsValid() && Raider.NightRaidOriginSerial == NightSerial)
++    {
++        const float Hour = Weather->NormalizedDayTime * 24.f;
++        const int32 ClockNight = Weather->GetScheduleDay() - (Hour < NightEnd ? 1 : 0);
++        if ((Hour >= NightStart || Hour < NightEnd) && ClockNight == NightSerial)
++        {
++            switch (Raider.NightRaidKind)
++            {
++            case EHillsRaidKind::Nurse:
++            case EHillsRaidKind::Fat:
++                if (++NormalKills % NormalsPerElite == 0) ++PendingElites;
++                break;
++            case EHillsRaidKind::Elite:
++                ++EliteKills;
++                break;
++            case EHillsRaidKind::Lord:
++                bLordKilled = true;
++                break;
++            default:
++                break;
++            }
++        }
++    }
++    Checkpoint();
++}
+ void UHillsNightRaidSubsystem::UpdateInvokers()

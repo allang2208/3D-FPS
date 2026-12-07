@@ -1,0 +1,53 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -257,2 +257,18 @@
+ }
++EHillsRaidKind UHillsNightRaidSubsystem::NextEliteKind()
++{
++    // Reconstruct the same nightly order from the world seed; only its cursor is saved.
++    // Sampling elites must not consume the portal's placement random stream.
++    const uint32 WorldSeed=uint32(Hills->PlaythroughSeed ? Hills->PlaythroughSeed : Hills->Seed);
++    FRandomStream Shuffle(int32(WorldSeed ^ (uint32(NightSerial)*196613u) ^ 0x454c4954u));
++    TArray<EHillsRaidKind,TInlineAllocator<12>> Order;
++    Order.Append(ElitePool);
++    for(int32 Index=Order.Num()-1;Index>0;--Index)
++        Order.Swap(Index,Shuffle.RandRange(0,Index));
++    const uint32 Count=uint32(Order.Num());
++    if(Count>1 && EliteRetry.BlockedAttempts==0 && HillsRaidRoster::SaveName(Order[EliteDraw%Count])==LastEliteSpawned)
++        ++EliteDraw;
++    return Order[EliteDraw%Count];
++}
++
+ UHillsNightRaidSubsystem::ESpawnResult UHillsNightRaidSubsystem::SpawnOne(EHillsRaidKind Kind,int32 BlockedReinforcementAttempts)
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+@@ -175,3 +175,6 @@
+     Monster->Tags.AddUnique(TEXT("HillsNightRaider"));
+-    if (auto* Humanoid=Cast<ANurseZombie>(Monster)) Humanoid->AggroRadius=2200.f;
++    if (Kind==EHillsRaidKind::Nurse || Kind==EHillsRaidKind::Fat || Kind==EHillsRaidKind::Elite || Kind==EHillsRaidKind::Lord)
++    {
++        if (auto* Humanoid=Cast<ANurseZombie>(Monster)) Humanoid->AggroRadius=2200.f;
++    }
+     const FNavAgentProperties Agent=HillsRaidRoster::NavAgent(*MonsterClasses[Index]->GetDefaultObject<ACharacter>(),Kind);
+@@ -267,10 +270,12 @@
+         Queue.RemoveAt(0,1,EAllowShrinking::No);
+-        if(!Monster && ++Saved.RestoreFailures<30)Queue.Add(Saved);
+-        else if(!Monster)
++        if(!Monster)
+         {
+-            // No body exists to fight. Preserve the survivor for the next night
+-            // without charging another spawn or blocking daytime trade and doors.
+-            PendingSave->DeferredRaiders.Add(Saved);
+-            UE_LOG(LogTemp,Warning,TEXT("HILLS_RAID survivor deferred until next night after %d landing attempts kind=%s hp=%.1f location=%s"),
+-                Saved.RestoreFailures,*Saved.Kind.ToString(),Saved.Health,*Saved.Transform.GetLocation().ToString());
++            if(++Saved.RestoreFailures<30)Queue.Add(Saved);
++            else
++            {
++                // A survivor without a usable landing retains its identity for the next night.
++                PendingSave->DeferredRaiders.Add(Saved);
++                UE_LOG(LogTemp,Warning,TEXT("HILLS_RAID survivor deferred until next night after %d landing attempts kind=%s hp=%.1f location=%s"),
++                    Saved.RestoreFailures,*Saved.Kind.ToString(),Saved.Health,*Saved.Transform.GetLocation().ToString());
++            }
+         }

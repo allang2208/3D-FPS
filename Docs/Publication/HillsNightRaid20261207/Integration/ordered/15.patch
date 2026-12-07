@@ -1,0 +1,26 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -132,3 +132,3 @@
+     }
+-    Checkpoint();
++    SaveRaiderChange(Raider.NightRaidKind);
+ }
+@@ -365,3 +365,4 @@
+     UpdateInvokers();
+-    if(UpdateNightClock(Now)||Now>=NextCheckpoint)Checkpoint();
++    if(UpdateNightClock(Now))Checkpoint();
++    else if(Now>=NextCheckpoint)bFrameCheckpointPending=bSaveWritable;
+     if(bRestorePending)RestoreActors();
+@@ -521,2 +522,3 @@
+     FWorldDelegates::OnWorldBeginTearDown.RemoveAll(this);
++    FWorldDelegates::OnWorldTickEnd.RemoveAll(this);
+     for(const auto& Player:PlayerInvokers)if(Player.IsValid())UNavigationSystemV1::UnregisterNavigationInvoker(*Player.Get());
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+@@ -62,2 +62,4 @@
+     bool bClockRestored=false,bSessionReady=false,bRestorePending=false,bSaveWritable=true;
++    void SaveRaiderChange(EHillsRaidKind Kind);
++    bool bFrameCheckpointPending=false;
+     double NextCheckpoint=0.;

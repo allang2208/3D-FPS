@@ -1,0 +1,825 @@
+{
+  "scope": "2026-12-01 至 2026-12-04 开发批次，以及 2026-12-07 发布工作副本",
+  "files": 102,
+  "bytes": 8151026,
+  "screenshots": 0,
+  "gifs": 0,
+  "entries": [
+    {
+      "original": "Saved/BuildEditor/NightRaidAlive36-20261201-215338.json",
+      "trash": "trash/HillsNightRaidCloseout20261207/Saved/BuildEditor/NightRaidAlive36-20261201-215338.json",
+      "bytes": 123384,
+      "sha256": "db1cb9bf1eb1435a6ebf1522898626fb377991d2166fbb11504d45be49c1589e",
+      "reason": "同次构建的结构化调试输出，保留被引用的可读成功回执。",
+      "retained": "Saved/BuildEditor/NightRaidAlive36-20261201-215338.log"
+    },
+    {
+      "original": "Saved/BuildEditor/NightRaidCrowd-20261201-231803.json",
+      "trash": "trash/HillsNightRaidCloseout20261207/Saved/BuildEditor/NightRaidCrowd-20261201-231803.json",
+      "bytes": 168697,
+      "sha256": "9bd9a4fba4573d0395473c8ea0fb844b5561f3f87b45757c34397ba99950c7a4",
+      "reason": "中途失败的 UBT 构建，后续成功构建已覆盖该阶段。",
+      "retained": "Saved/BuildEditor/shield-audio-mp-perf-20261201.log"
+    },
+    {
+      "original": "Saved/BuildEditor/NightRaidCrowd-20261201-231803.log",
+      "trash": "trash/HillsNightRaidCloseout20261207/Saved/BuildEditor/NightRaidCrowd-20261201-231803.log",
+      "bytes": 72566,
+      "sha256": "4a5795033c454a142057da790c850fdcc974dc4c6e8366bc1878f152e98f4db9",
+      "reason": "中途失败的 UBT 构建，后续成功构建已覆盖该阶段。",
+      "retained": "Saved/BuildEditor/shield-audio-mp-perf-20261201.log"
+    },
+    {
+      "original": "Saved/BuildEditor/NightRaidElitePool-20261204-215500.json",
+      "trash": "trash/HillsNightRaidCloseout20261207/Saved/BuildEditor/NightRaidElitePool-20261204-215500.json",
+      "bytes": 122922,
+      "sha256": "70c72b5ee43d82f0e68a372b41ab9a9af30df9fd9bd6a869d84b6e6fe6875ae4",
+      "reason": "同次构建的结构化调试输出，保留被引用的可读成功回执。",
+      "retained": "Saved/BuildEditor/NightRaidElitePool-20261204-215500.log"
+    },
+    {
+      "original": "Saved/BuildEditor/NightRaidFourFixes-20261201-210351.json",
+      "trash": "trash/HillsNightRaidCloseout20261207/Saved/BuildEditor/NightRaidFourFixes-20261201-210351.json",
+      "bytes": 106302,
+      "sha256": "b564c96011e564533ae0cd7a192b6adeb5c2c33b747a625b950f1c24c2f9a7b3",
+      "reason": "同次构建的结构化调试输出，保留被引用的可读成功回执。",
+      "retained": "Saved/BuildEditor/NightRaidFourFixes-20261201-210351.log"
+    },
+    {
+      "original": "Saved/BuildEditor/NightRaidLordPool-20261204-220600.json",
+      "trash": "trash/HillsNightRaidCloseout20261207/Saved/BuildEditor/NightRaidLordPool-20261204-220600.json",
+      "bytes": 18314,
+      "sha256": "8ab159424eef7551a68feae141aa028245187bf21a0e6d1938b8a720ef44e7f6",
+      "reason": "同次构建的结构化调试输出，保留被引用的可读成功回执。",
+      "retained": "Saved/BuildEditor/NightRaidLordPool-20261204-220600.log"
+    },
+    {
+      "original": "Saved/BuildEditor/NightRaidNormalPool-20261204-230049.json",
+      "trash": "trash/HillsNightRaidCloseout20261207/Saved/BuildEditor/NightRaidNormalPool-20261204-230049.json",
+      "bytes": 3649424,
+      "sha256": "69245048b602a2826b5c82609e07631d92e64540d5746716e911e54cd33f0b51",
+      "reason": "中途失败的 UBT 构建，后续成功构建已覆盖该阶段。",
+      "retained": "Saved/BuildEditor/avenger-shield-specs-final-20261204.log"
+    },
+    {
+      "original": "Saved/BuildEditor/NightRaidNormalPool-20261204-230049.log",
+      "trash": "trash/HillsNightRaidCloseout20261207/Saved/BuildEditor/NightRaidNormalPool-20261204-230049.log",
+      "bytes": 774913,
+      "sha256": "0bf1d7504b959f4c59c51e749e4aceb7bf3d868570aa65a78e955452a9966905",
+      "reason": "中途失败的 UBT 构建，后续成功构建已覆盖该阶段。",
+      "retained": "Saved/BuildEditor/avenger-shield-specs-final-20261204.log"
+    },
+    {
+      "original": "Saved/BuildEditor/NightRaidNormalPool-Final-20261204-231538.json",
+      "trash": "trash/HillsNightRaidCloseout20261207/Saved/BuildEditor/NightRaidNormalPool-Final-20261204-231538.json",
+      "bytes": 266547,
+      "sha256": "066bc7f554cf4281764a6aee55511f3bea5ca41e3a5dd618b075f100b011afce",
+      "reason": "中途失败的 UBT 构建，后续成功构建已覆盖该阶段。",
+      "retained": "Saved/BuildEditor/avenger-shield-specs-final-20261204.log"
+    },
+    {
+      "original": "Saved/BuildEditor/NightRaidNormalPool-Final-20261204-231538.log",
+      "trash": "trash/HillsNightRaidCloseout20261207/Saved/BuildEditor/NightRaidNormalPool-Final-20261204-231538.log",
+      "bytes": 113618,
+      "sha256": "3e2a836e26d35003ac0c70fd54285edcc526b312721572d2a481cf7aae62a9a8",
+      "reason": "中途失败的 UBT 构建，后续成功构建已覆盖该阶段。",
+      "retained": "Saved/BuildEditor/avenger-shield-specs-final-20261204.log"
+    },
+    {
+      "original": "Saved/BuildEditor/NightRaidNormalPool-Link-20261204-233801.json",
+      "trash": "trash/HillsNightRaidCloseout20261207/Saved/BuildEditor/NightRaidNormalPool-Link-20261204-233801.json",
+      "bytes": 18349,
+      "sha256": "375b05f1700a7d6135a3ae6c99c6cd6694cbf54346940860282961b399873463",
+      "reason": "同次构建的结构化调试输出，保留被引用的可读成功回执。",
+      "retained": "Saved/BuildEditor/NightRaidNormalPool-Link-20261204-233801.log"
+    },
+    {
+      "original": "Saved/BuildEditor/NightRaidProgression-20261201-211621.json",
+      "trash": "trash/HillsNightRaidCloseout20261207/Saved/BuildEditor/NightRaidProgression-20261201-211621.json",
+      "bytes": 160585,
+      "sha256": "232ad4af32b9e3965f4caa0e60a84bf3490feb83d8da26b165b6a8eac4fd66c1",
+      "reason": "中途失败的 UBT 构建，后续成功构建已覆盖该阶段。",
+      "retained": "Saved/BuildEditor/NightRaidAlive36-20261201-215338.log"
+    },
+    {
+      "original": "Saved/BuildEditor/NightRaidProgression-20261201-211621.log",
+      "trash": "trash/HillsNightRaidCloseout20261207/Saved/BuildEditor/NightRaidProgression-20261201-211621.log",
+      "bytes": 66771,
+      "sha256": "4e7e4ec716e7f2ce9888d62534c5edec9915f5ec08b4df3103c903f3cf5780cf",
+      "reason": "中途失败的 UBT 构建，后续成功构建已覆盖该阶段。",
+      "retained": "Saved/BuildEditor/NightRaidAlive36-20261201-215338.log"
+    },
+    {
+      "original": "Saved/BuildEditor/NightRaidProgression-20261201-final-212001.json",
+      "trash": "trash/HillsNightRaidCloseout20261207/Saved/BuildEditor/NightRaidProgression-20261201-final-212001.json",
+      "bytes": 112542,
+      "sha256": "70acebac43b2b217dc5372a2377ad5c92e6ce773922a492c9ebb6323670ee8d0",
+      "reason": "中途失败的 UBT 构建，后续成功构建已覆盖该阶段。",
+      "retained": "Saved/BuildEditor/NightRaidAlive36-20261201-215338.log"
+    },
+    {
+      "original": "Saved/BuildEditor/NightRaidProgression-20261201-final-212001.log",
+      "trash": "trash/HillsNightRaidCloseout20261207/Saved/BuildEditor/NightRaidProgression-20261201-final-212001.log",
+      "bytes": 50756,
+      "sha256": "c6891d12871c80ef2b4d3de8a6e6f64b6a4ba291bc0051f1b099f63c7fc11225",
+      "reason": "中途失败的 UBT 构建，后续成功构建已覆盖该阶段。",
+      "retained": "Saved/BuildEditor/NightRaidAlive36-20261201-215338.log"
+    },
+    {
+      "original": "Work/HillsNightRaid/ElitePool-20261204-215440/catalog-ranks.json",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/ElitePool-20261204-215440/catalog-ranks.json",
+      "bytes": 7450,
+      "sha256": "881328b1e00ca769f07de17926af1cfce2395a1b624f247236bfae7442e37e22",
+      "reason": "与 F 盘正式制作批次的保留文件逐字节相同。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-ElitePool-20261204-215440/catalog-ranks.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/ElitePool-20261204-215440/read_ranks.py",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/ElitePool-20261204-215440/read_ranks.py",
+      "bytes": 1334,
+      "sha256": "38d5bcbf7a35f98d7aaa118e5973ef21d5966e808394da431134df42ebb6fe30",
+      "reason": "本轮提取默认值用的脚本或原始控制台日志，提取数据在正式制作批次。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-ElitePool-20261204-215440/catalog-ranks.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/ElitePool-20261204-215440/read-ranks.log",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/ElitePool-20261204-215440/read-ranks.log",
+      "bytes": 314141,
+      "sha256": "032d48888ba335ffb36a819accff4d6bb331b26800817633638ff53a1c8a99a6",
+      "reason": "本轮提取默认值用的脚本或原始控制台日志，提取数据在正式制作批次。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-ElitePool-20261204-215440/catalog-ranks.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/ElitePool-20261204-215440/User/Intermediate/PipInstall/extra_urls.txt",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/ElitePool-20261204-215440/User/Intermediate/PipInstall/extra_urls.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-ElitePool-20261204-215440/catalog-ranks.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/ElitePool-20261204-215440/User/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/ElitePool-20261204-215440/User/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "bytes": 108,
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-ElitePool-20261204-215440/catalog-ranks.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/ElitePool-20261204-215440/User/Intermediate/PipInstall/merged_requirements.in",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/ElitePool-20261204-215440/User/Intermediate/PipInstall/merged_requirements.in",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-ElitePool-20261204-215440/catalog-ranks.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/ElitePool-20261204-215440/User/Intermediate/PipInstall/pyreqs_plugins.list",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/ElitePool-20261204-215440/User/Intermediate/PipInstall/pyreqs_plugins.list",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-ElitePool-20261204-215440/catalog-ranks.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/ElitePool-20261204-215440/User/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/ElitePool-20261204-215440/User/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "bytes": 17202,
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-ElitePool-20261204-215440/catalog-ranks.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/ElitePool-20261204-215440/User/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/ElitePool-20261204-215440/User/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "bytes": 17202,
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-ElitePool-20261204-215440/catalog-ranks.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/ElitePool-20261204-215440/User/Saved/Config/CrashReportClient/UECC-Windows-7ED698B1492AC8AFF888A69BAE0AF5B8/CrashReportClient.ini",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/ElitePool-20261204-215440/User/Saved/Config/CrashReportClient/UECC-Windows-7ED698B1492AC8AFF888A69BAE0AF5B8/CrashReportClient.ini",
+      "bytes": 239,
+      "sha256": "ce69d7e7bbd1a64729bd4d5724f3c1efc47c6c3d555da9d2c6ad741eddc3d893",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-ElitePool-20261204-215440/catalog-ranks.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/ElitePool-20261204-215440/User/Saved/Config/WindowsEditor/Editor.ini",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/ElitePool-20261204-215440/User/Saved/Config/WindowsEditor/Editor.ini",
+      "bytes": 95,
+      "sha256": "0f6e5f6ee35d1d08016aa73927d665b380165b85189cb086957465d6a40923c6",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-ElitePool-20261204-215440/catalog-ranks.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/ElitePool-20261204-215440/User/Saved/Config/WindowsEditor/EditorPerProjectUserSettings.ini",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/ElitePool-20261204-215440/User/Saved/Config/WindowsEditor/EditorPerProjectUserSettings.ini",
+      "bytes": 79077,
+      "sha256": "0fdcc3fbac5f493fbc143a8118ff3d46e9b44500807ed955e0a16d0cc8e53dab",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-ElitePool-20261204-215440/catalog-ranks.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/ElitePool-20261204-215440/User/Saved/Logs/AutoSDKInfo.json",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/ElitePool-20261204-215440/User/Saved/Logs/AutoSDKInfo.json",
+      "bytes": 12551,
+      "sha256": "948346ce5399a58a6f39101a19372b7a3e6a63c9810acc616fae1bcb9d23ed59",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-ElitePool-20261204-215440/catalog-ranks.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/ElitePool-20261204-215440/User/Saved/Logs/AutoSDKInfo.txt",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/ElitePool-20261204-215440/User/Saved/Logs/AutoSDKInfo.txt",
+      "bytes": 4134,
+      "sha256": "9457b5f4c3dd0ab7a312da99090ffc678ed9e9e11ecc2c4a5cdde0fe9f07503d",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-ElitePool-20261204-215440/catalog-ranks.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/LordPool-20261204-220125/lord-defaults.json",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/LordPool-20261204-220125/lord-defaults.json",
+      "bytes": 4882,
+      "sha256": "65572274cc126ebdaaa6956efca16540697b8a38ec0ee229778341037ee8a214",
+      "reason": "与 F 盘正式制作批次的保留文件逐字节相同。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-LordPool-20261204-220125/lord-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/LordPool-20261204-220125/read_lords.py",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/LordPool-20261204-220125/read_lords.py",
+      "bytes": 1523,
+      "sha256": "1db61ab12197a62bacad4c5bfd83fd6908840e939d1ff2235567fee94243b5a2",
+      "reason": "本轮提取默认值用的脚本或原始控制台日志，提取数据在正式制作批次。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-LordPool-20261204-220125/lord-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/LordPool-20261204-220125/read-lords.log",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/LordPool-20261204-220125/read-lords.log",
+      "bytes": 293578,
+      "sha256": "a22afde5ddb5a7f212b8c5c4dbf9f9b2fff39c9f3de9ea5e4246b47ea0acd97c",
+      "reason": "本轮提取默认值用的脚本或原始控制台日志，提取数据在正式制作批次。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-LordPool-20261204-220125/lord-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/LordPool-20261204-220125/User/Intermediate/PipInstall/extra_urls.txt",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/LordPool-20261204-220125/User/Intermediate/PipInstall/extra_urls.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-LordPool-20261204-220125/lord-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/LordPool-20261204-220125/User/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/LordPool-20261204-220125/User/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "bytes": 108,
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-LordPool-20261204-220125/lord-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/LordPool-20261204-220125/User/Intermediate/PipInstall/merged_requirements.in",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/LordPool-20261204-220125/User/Intermediate/PipInstall/merged_requirements.in",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-LordPool-20261204-220125/lord-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/LordPool-20261204-220125/User/Intermediate/PipInstall/pyreqs_plugins.list",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/LordPool-20261204-220125/User/Intermediate/PipInstall/pyreqs_plugins.list",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-LordPool-20261204-220125/lord-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/LordPool-20261204-220125/User/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/LordPool-20261204-220125/User/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "bytes": 17202,
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-LordPool-20261204-220125/lord-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/LordPool-20261204-220125/User/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/LordPool-20261204-220125/User/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "bytes": 17202,
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-LordPool-20261204-220125/lord-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/LordPool-20261204-220125/User/Saved/Config/CrashReportClient/UECC-Windows-F99419E04BFA063D35C1628DC21B2BE0/CrashReportClient.ini",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/LordPool-20261204-220125/User/Saved/Config/CrashReportClient/UECC-Windows-F99419E04BFA063D35C1628DC21B2BE0/CrashReportClient.ini",
+      "bytes": 239,
+      "sha256": "ce69d7e7bbd1a64729bd4d5724f3c1efc47c6c3d555da9d2c6ad741eddc3d893",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-LordPool-20261204-220125/lord-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/LordPool-20261204-220125/User/Saved/Config/WindowsEditor/Editor.ini",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/LordPool-20261204-220125/User/Saved/Config/WindowsEditor/Editor.ini",
+      "bytes": 95,
+      "sha256": "0f6e5f6ee35d1d08016aa73927d665b380165b85189cb086957465d6a40923c6",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-LordPool-20261204-220125/lord-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/LordPool-20261204-220125/User/Saved/Config/WindowsEditor/EditorPerProjectUserSettings.ini",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/LordPool-20261204-220125/User/Saved/Config/WindowsEditor/EditorPerProjectUserSettings.ini",
+      "bytes": 79077,
+      "sha256": "18fee822587db415ee64903b15c776a3504f68f10d14c506b41f2c4cd0d975eb",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-LordPool-20261204-220125/lord-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/LordPool-20261204-220125/User/Saved/Logs/AutoSDKInfo.json",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/LordPool-20261204-220125/User/Saved/Logs/AutoSDKInfo.json",
+      "bytes": 12550,
+      "sha256": "e09748da479004b1edea8c284f9ce5f367e0645ea3296349b4c59c3e6a2df8e1",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-LordPool-20261204-220125/lord-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/LordPool-20261204-220125/User/Saved/Logs/AutoSDKInfo.txt",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/LordPool-20261204-220125/User/Saved/Logs/AutoSDKInfo.txt",
+      "bytes": 4134,
+      "sha256": "8f9956ce0198a72a53a5c89041da6b945670595235829ca9c684882405dca6b8",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-LordPool-20261204-220125/lord-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/compile-final.json",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/compile-final.json",
+      "bytes": 138206,
+      "sha256": "6518db9da01cdde45857dab5e926ebfa495cc2a55451416b4e90f78255277f5d",
+      "reason": "中途失败尝试或 UBT 机器日志，成功编译文本和输入清单已留在 F 盘。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/compile-verified.log"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/compile-final.log",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/compile-final.log",
+      "bytes": 59929,
+      "sha256": "7de5bfa67fff4c1203a4d52823e182c78325e87e3705d98bcbb7f87efc0a4f7c",
+      "reason": "中途失败尝试或 UBT 机器日志，成功编译文本和输入清单已留在 F 盘。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/compile-verified.log"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/compile-units.json",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/compile-units.json",
+      "bytes": 159135,
+      "sha256": "1624d3c0c4c43e4def325536ff5182f8e75ec1c6254b35dc6da0e56be9f3ff8f",
+      "reason": "中途失败尝试或 UBT 机器日志，成功编译文本和输入清单已留在 F 盘。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/compile-verified.log"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/compile-units.log",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/compile-units.log",
+      "bytes": 63778,
+      "sha256": "056d6d8beaf1858deba67df0253fffc3e4d72fd29253feae4482166aeea3125e",
+      "reason": "中途失败尝试或 UBT 机器日志，成功编译文本和输入清单已留在 F 盘。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/compile-verified.log"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/compile-units.txt",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/compile-units.txt",
+      "bytes": 1228,
+      "sha256": "ee513caa77b46cc1d4b05a6be6943d2fef0ae3dfd4dc647d8e12c1816cdd9385",
+      "reason": "与 F 盘正式制作批次的保留文件逐字节相同。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/compile-units.txt"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/compile-verified.json",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/compile-verified.json",
+      "bytes": 118519,
+      "sha256": "55a2bfcf02cc24959178d4bf7c45f85fe4075805d21eeeb6a5a31931a22764d1",
+      "reason": "中途失败尝试或 UBT 机器日志，成功编译文本和输入清单已留在 F 盘。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/compile-verified.log"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/compile-verified.log",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/compile-verified.log",
+      "bytes": 54228,
+      "sha256": "8d1c9c7d92b1cb27109315f3623db90a295f6766c379239a8a6cf62e4b753d3a",
+      "reason": "与 F 盘正式制作批次的保留文件逐字节相同。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/compile-verified.log"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/normal-defaults.json",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/normal-defaults.json",
+      "bytes": 18974,
+      "sha256": "f17c5f4c280657cb49286f518ae14a3f82da43b1ad3b130e0b1efd20b3e9f4fe",
+      "reason": "与 F 盘正式制作批次的保留文件逐字节相同。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/normal-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/read_normal.py",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/read_normal.py",
+      "bytes": 2002,
+      "sha256": "effc4611133d4588d0a7e0a615e271108a3bdf596d6bcc6558b148849709bece",
+      "reason": "本轮提取默认值用的脚本或原始控制台日志，提取数据在正式制作批次。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/normal-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/read-normal.log",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/read-normal.log",
+      "bytes": 293911,
+      "sha256": "49af7fecc76dd0ae951f70e8d7958befadbfd329a058e8b6e8af25f61ac7a0eb",
+      "reason": "本轮提取默认值用的脚本或原始控制台日志，提取数据在正式制作批次。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/normal-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/User/Intermediate/PipInstall/extra_urls.txt",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/User/Intermediate/PipInstall/extra_urls.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/normal-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/User/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/User/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "bytes": 108,
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/normal-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/User/Intermediate/PipInstall/merged_requirements.in",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/User/Intermediate/PipInstall/merged_requirements.in",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/normal-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/User/Intermediate/PipInstall/pyreqs_plugins.list",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/User/Intermediate/PipInstall/pyreqs_plugins.list",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/normal-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/User/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/User/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "bytes": 17202,
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/normal-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/User/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/User/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "bytes": 17202,
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/normal-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/User/Saved/Config/CrashReportClient/UECC-Windows-CE2E69B044A70CDD8C1FB78351D91EF0/CrashReportClient.ini",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/User/Saved/Config/CrashReportClient/UECC-Windows-CE2E69B044A70CDD8C1FB78351D91EF0/CrashReportClient.ini",
+      "bytes": 239,
+      "sha256": "ce69d7e7bbd1a64729bd4d5724f3c1efc47c6c3d555da9d2c6ad741eddc3d893",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/normal-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/User/Saved/Config/WindowsEditor/Editor.ini",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/User/Saved/Config/WindowsEditor/Editor.ini",
+      "bytes": 95,
+      "sha256": "0f6e5f6ee35d1d08016aa73927d665b380165b85189cb086957465d6a40923c6",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/normal-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/User/Saved/Config/WindowsEditor/EditorPerProjectUserSettings.ini",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/User/Saved/Config/WindowsEditor/EditorPerProjectUserSettings.ini",
+      "bytes": 79077,
+      "sha256": "ff21bc7873e559e77be3e71d4fb4b65e59defca8274dfb6e8240e4f9bd482594",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/normal-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/User/Saved/Logs/AutoSDKInfo.json",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/User/Saved/Logs/AutoSDKInfo.json",
+      "bytes": 12551,
+      "sha256": "9f9177f9778dc071bd035e950cc6bb4ae0a153fc9eec925d76f3151f136692c2",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/normal-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaid/NormalPool-20261204-225004/User/Saved/Logs/AutoSDKInfo.txt",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaid/NormalPool-20261204-225004/User/Saved/Logs/AutoSDKInfo.txt",
+      "bytes": 4134,
+      "sha256": "349814e48c0d445f4400d19453fb30c4607bd39284496d8b9d40a2fca5de21b5",
+      "reason": "无头只读命令生成的临时配置、中间文件或环境记录。",
+      "retained": "F:/FPSGAMEData/ArtProduction/HillsForestPath/ForestVillageNightRaid-NormalPool-20261204-225004/normal-defaults.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/integration.json",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/integration.json",
+      "bytes": 19161,
+      "sha256": "dea1f7a58c1922c925cbeaa06ca1f59e591bbb2d5a9c5628aa04fe591b9be270",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/RESTORE.md",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/RESTORE.md",
+      "bytes": 1602,
+      "sha256": "f076fcb7cf055430e3f3c178a9c1fed8ca12f3ad5eef9141e8a40b7045208534",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Implementation/Source/FPSGAME/WorldGeneration/HillsRaidRoster.cpp",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Implementation/Source/FPSGAME/WorldGeneration/HillsRaidRoster.cpp",
+      "bytes": 5627,
+      "sha256": "ea3f576b15fe082338499bfdc9b93a9130de0734ae311e78274e4515181a17ea",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Implementation/Source/FPSGAME/WorldGeneration/HillsRaidRoster.h",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Implementation/Source/FPSGAME/WorldGeneration/HillsRaidRoster.h",
+      "bytes": 1318,
+      "sha256": "ac6e017334b2236539b10161c5e1b003b4d4d1be14c88cad35061e4640489df0",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Implementation/Source/FPSGAME/WorldGeneration/VillageSiegeRoutes.cpp",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Implementation/Source/FPSGAME/WorldGeneration/VillageSiegeRoutes.cpp",
+      "bytes": 6381,
+      "sha256": "f69dd7ade1fc664e024284a7bd13b2a90e29d9236a1d26569b2467c1e4babdac",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Implementation/Source/FPSGAME/WorldGeneration/VillageSiegeRoutes.h",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Implementation/Source/FPSGAME/WorldGeneration/VillageSiegeRoutes.h",
+      "bytes": 1812,
+      "sha256": "d0fd32fb9f157db021c54ee3f4510d6d87fef92e261b7e4c6d68db6ba3ea989e",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/convoy-context.py",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/convoy-context.py",
+      "bytes": 11251,
+      "sha256": "27bcb4703d5cc6f2bb7a9e7e02f1e5bc18daeb400679881cff398f92ba706af7",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/night-raid-shared.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/night-raid-shared.patch",
+      "bytes": 208267,
+      "sha256": "34e1f7a31d6e6a2da85b088d47cc49355c06d0c45acae8d7783a646378229e11",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/01.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/01.patch",
+      "bytes": 2269,
+      "sha256": "718493c80b4d7e91998891d85a7c79b7e10977b478124642deac2b33b2ca8c12",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/02.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/02.patch",
+      "bytes": 3019,
+      "sha256": "3663c3aac501884963716ebc1e9238fd08ec0d0eb0d7f40d7654401e75ab49e2",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/03.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/03.patch",
+      "bytes": 13229,
+      "sha256": "3713f0e60d465ec920746c33c4a359386214b0d78582ce0c997e2627983402aa",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/05.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/05.patch",
+      "bytes": 4662,
+      "sha256": "9605af3d03879af44bd4f3cf74ee20254ec7df9403b382404e868360433a5816",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/07.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/07.patch",
+      "bytes": 7897,
+      "sha256": "39b8cfb72128d02aa5d7e0584e82a983304ca653c350d4ef67f23ce349b67ba3",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/09.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/09.patch",
+      "bytes": 10115,
+      "sha256": "3cd2bbafc9a190ce839f77c61afe00ff44c3d25ec2d40b38b34257a5f7140ceb",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/10.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/10.patch",
+      "bytes": 3989,
+      "sha256": "4d89e86ecbc47e714d219118a2c9ffd95b2f66763e7d334cfb025b7895426c76",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/11.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/11.patch",
+      "bytes": 8584,
+      "sha256": "fef6468e749fdc2525c136fb2eead5ff39c93577c96cedf5c5137fc15b67da70",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/12.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/12.patch",
+      "bytes": 1543,
+      "sha256": "1ec4e6aaf3897b005de086e7222bf3562d143959d3da5edb5d59df74c2cc7b35",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/13.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/13.patch",
+      "bytes": 5316,
+      "sha256": "fbb418605c11e147cbc5a46cec85dfc726e75fac8260b9ce77f6e59cbf850526",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/14.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/14.patch",
+      "bytes": 2469,
+      "sha256": "2bbb59f9302c6b0de9a851c83dfd2cae8fd5853eed8035b0a345049f9547116b",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/15.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/15.patch",
+      "bytes": 1371,
+      "sha256": "b4e88847b090dd89127c207c150eeec8ece780c8a834ea7dbf60e499ebed25b4",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/16.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/16.patch",
+      "bytes": 8289,
+      "sha256": "6e335c05e863c488a09f499221c512e1b5b6ce5258b181ad360fd33d9b661bab",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/17.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/17.patch",
+      "bytes": 1384,
+      "sha256": "b65db70d6361a553282f4f723e06439aa6624cb9f57e481d1da72d7808fe9854",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/18.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/18.patch",
+      "bytes": 453,
+      "sha256": "b021cefcc3b5ceae33ca10f162550212f6ee1d2ef3b0d9e82950197b72b8f382",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/19.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/19.patch",
+      "bytes": 1871,
+      "sha256": "87d54c0a7711ced3b9d4f442c0f5d4a8f80ff1d21725e1174e38c3906967d034",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/20.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/20.patch",
+      "bytes": 15179,
+      "sha256": "c04bdd268ac938eefc936116bf043e854b890d9ebd31a4995dc3b32536f33654",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/21.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/21.patch",
+      "bytes": 3261,
+      "sha256": "ee3653b715c7764b38d7c3e49dac16f0c7ddeae173221677791ed5a083fa13a6",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/22.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/22.patch",
+      "bytes": 7012,
+      "sha256": "6f35ae61c323665d0a1fe788ab76efd652746c8329faa8deea72dfdf5faa45e0",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/23.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/23.patch",
+      "bytes": 2869,
+      "sha256": "7f7da1184dda5f49056bba872b8e3d765848cd89ba369dbb4a99625d67b71b7f",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/24.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/24.patch",
+      "bytes": 8173,
+      "sha256": "aa6d75b7a430f522707393dd8c9b836dcd97c33a90fd622ac21e1dfccc422d31",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/25.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/25.patch",
+      "bytes": 2264,
+      "sha256": "bca8c83ba796bdc04fb42bf13d5aef2ae57bb580f9903ea98340f84af27e6291",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/26.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/26.patch",
+      "bytes": 2687,
+      "sha256": "1d91eb1b331a41618a52772dd34999849878379a0aadafeae543cfe6572fe75d",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/27.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/27.patch",
+      "bytes": 2393,
+      "sha256": "1fd0f751ff466c776a669bcc5d5b943aa881082d1844d31eab8fa754d8e6ffed",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/28.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/28.patch",
+      "bytes": 918,
+      "sha256": "b7a7596ffdc23c8b0b8d02600d862f41b1d814672901576cbd171e1749f9c99e",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/29.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/29.patch",
+      "bytes": 1693,
+      "sha256": "6b83cec3a2e0b6d3285b7b307d4812041528b32ca69e8de7ce7c1101b1cd3956",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/30.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/30.patch",
+      "bytes": 2182,
+      "sha256": "f9056eb5578570b36e49b24feaf8f4ba8689543a2f0b7afe1ec2bb261d51cd77",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/31.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/31.patch",
+      "bytes": 3594,
+      "sha256": "21485f6dd8d4574e111ce1b3fa102a8f33c079263ffa053a2814d0e596fd170d",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/32.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/code-fragments/Integration/ordered/32.patch",
+      "bytes": 8001,
+      "sha256": "945220be29080757205f743afb5ca3c270029e9ac04098f8755f0a4161e814d1",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "Docs/Publication/HillsNightRaid20261207/，见 integration.json"
+    },
+    {
+      "original": "Work/HillsNightRaidPublish20261207/skill-patches/raid-skills.patch",
+      "trash": "trash/HillsNightRaidCloseout20261207/Work/HillsNightRaidPublish20261207/skill-patches/raid-skills.patch",
+      "bytes": 8590,
+      "sha256": "56b6270ed8be837011664c17ae2861ed8fbdc55fc7a5110333834f4e8827fa59",
+      "reason": "本次 Git 发布时使用的临时补丁或工作副本",
+      "retained": "工程 skills/ 中三个领域技能的四处变动，见本次 Git 提交"
+    }
+  ]
+}

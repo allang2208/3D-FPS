@@ -1,0 +1,74 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+@@ -45,3 +45,4 @@
+     bool RestoreSession();
+-    bool RestoreActors();
++    void RestoreActors();
++    ANurseZombie* RestoreRaider(const struct FHillsSavedRaider& Saved);
+     void WorldTearingDown(UWorld* World);
+@@ -51,3 +52,2 @@
+     bool bClockRestored=false,bSessionReady=false,bRestorePending=false,bSaveWritable=true;
+-    int32 RestoreIndex=0;
+     double NextCheckpoint=0.;
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -29,2 +29,3 @@
+ #include "Misc/ConfigCacheIni.h"
++#include "Misc/ScopeExit.h"
+ #include "NavigationSystem.h"
+@@ -307,3 +308,4 @@
+     }
+-    SyncVillageShopDoors(*World);
++    // Include a spawn, a relocation or a budget reset made by this update.
++    ON_SCOPE_EXIT { PublishVillageRaidStatus(*World); };
+     if(!Night)return;
+@@ -397,5 +399,45 @@
+ }
+-void UHillsNightRaidSubsystem::SyncVillageShopDoors(UWorld& World)
++void UHillsNightRaidSubsystem::RegisterStatusShrine(AChapelShrine& Source)
++{
++    Shrine = &Source;
++    if (Source.HasAuthority() && !bEnabled) Source.RaidStatus.Phase = EHillsRaidPhase::Disabled;
++}
++
++const AChapelShrine* UHillsNightRaidSubsystem::GetStatusShrine() const
++{
++    return Shrine.Get();
++}
++
++TOptional<bool> UHillsNightRaidSubsystem::GetVillageDoorAlert() const
++{
++    return bEnabled ? bShopDoorsClosedForInvasion : TOptional<bool>(false);
++}
++
++void UHillsNightRaidSubsystem::PublishVillageRaidStatus(UWorld& World)
+ {
+-    const bool bInvasion=HasUnresolvedInvasion();
++    FHillsRaidStatus Status;
++    Status.RemainingEnemies = GetLivingRaiderCount();
++    if (!bNight)
++    {
++        Status.Phase = Status.RemainingEnemies > 0 ? EHillsRaidPhase::DawnCleanup : EHillsRaidPhase::Quiet;
++    }
++    else
++    {
++        Status.Spawned = SpawnedThisNight;
++        Status.Budget = MaxPerNight;
++        if (SpawnedThisNight >= MaxPerNight) Status.Phase = EHillsRaidPhase::FinalWatch;
++        else if (!Portal.IsValid()) Status.Phase = EHillsRaidPhase::FindingSite;
++        else
++        {
++            const auto* GameState = World.GetGameState();
++            const double Now = GameState ? GameState->GetServerWorldTimeSeconds() : World.GetTimeSeconds();
++            Status.Phase = Now - Portal->OpenedAt < WarmupSeconds ? EHillsRaidPhase::Opening : EHillsRaidPhase::Spawning;
++        }
++    }
++    if (!(Shrine->RaidStatus == Status))
++    {
++        Shrine->RaidStatus = Status;
++        Shrine->ForceNetUpdate();
++    }
++    const bool bInvasion = Status.IsAlertActive();
+     if(!bShopDoorsClosedForInvasion.IsSet()||*bShopDoorsClosedForInvasion!=bInvasion)

@@ -1,0 +1,22 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -297,3 +297,4 @@
+         {
+-            const double Side=Try==1?-1.:1.;
++            const bool Left=BlockedReinforcementAttempts>=3 ? Random.RandRange(0,1)==0 : Try==1;
++            const double Side=Left?-1.:1.;
+             Probe=PortalSite+Forward*Random.FRandRange(300.f,600.f)+Right*(Side*Random.FRandRange(220.f,460.f));
+@@ -304,3 +305,11 @@
+         {Failure=ESpawnResult::NoSpawnFloor;continue;}
+-        if(OuterApproach && FMath::Abs(Ground.Location.Z-Probe.Z)>80.){Failure=ESpawnResult::NoSpawnFloor;continue;}
++        if(OuterApproach)
++        {
++            FHitResult Floor;
++            FCollisionQueryParams FloorQuery(SCENE_QUERY_STAT(RaidReinforcementFloor),true);
++            if(FMath::Abs(Ground.Location.Z-Probe.Z)>80. || !GetWorld()->LineTraceSingleByChannel(Floor,
++                Ground.Location+FVector(0,0,90.),Ground.Location-FVector(0,0,90.),ECC_Visibility,FloorQuery) ||
++                !IsRaidGround(Floor.GetComponent(),Hills.Get()))
++            {Failure=ESpawnResult::NoSpawnFloor;continue;}
++        }
+         const FVector Center=Ground.Location+FVector(0,0,HalfHeight+4.);

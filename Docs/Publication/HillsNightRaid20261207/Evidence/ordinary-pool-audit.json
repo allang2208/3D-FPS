@@ -1,0 +1,670 @@
+{
+  "map": "/Game/GameMaps/L_ForestPathVillage",
+  "source": "UE class defaults, catalog entries and current native combat/spawn code",
+  "inspected": 36,
+  "admitted": 29,
+  "fixed": 17,
+  "runtime_presets": 12,
+  "excluded": 7,
+  "ordinary_slots_per_round_with_clear_routes": 18,
+  "rows": [
+    {
+      "catalog_id": "FatZombie",
+      "name": "胖子僵尸",
+      "admitted": true,
+      "stable_save_id": "fat",
+      "rank_source": "class default",
+      "class_default_rank": "<MonsterRank.NORMAL: 0>",
+      "class_path": "/Script/FPSGAME.FatZombie",
+      "class_default_tags": [
+        "Enemy",
+        "FatZombie"
+      ],
+      "capsule_radius_cm": 44.0,
+      "capsule_height_cm": 172.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "普通品阶的独立地面敌人，可从夜袭出口进入战斗。"
+    },
+    {
+      "catalog_id": "NurseZombie",
+      "name": "护士僵尸",
+      "admitted": true,
+      "stable_save_id": "nurse",
+      "rank_source": "class default",
+      "class_default_rank": "<MonsterRank.NORMAL: 0>",
+      "class_path": "/Game/Monsters/NurseZombie/BP_NurseZombie.BP_NurseZombie_C",
+      "class_default_tags": [
+        "Enemy",
+        "NurseZombie"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 184.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "普通品阶的独立地面敌人，可从夜袭出口进入战斗。"
+    },
+    {
+      "catalog_id": "SpitterZombie",
+      "name": "毒液僵尸",
+      "admitted": true,
+      "stable_save_id": "spitter_zombie",
+      "rank_source": "class default",
+      "class_default_rank": "<MonsterRank.NORMAL: 0>",
+      "class_path": "/Game/Monsters/SpitterZombie/BP_SpitterZombie.BP_SpitterZombie_C",
+      "class_default_tags": [
+        "Enemy",
+        "SpitterZombie"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 184.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "普通品阶的独立地面敌人，可从夜袭出口进入战斗。"
+    },
+    {
+      "catalog_id": "MinerZombie",
+      "name": "矿工僵尸",
+      "admitted": true,
+      "stable_save_id": "miner_zombie",
+      "rank_source": "class default",
+      "class_default_rank": "<MonsterRank.NORMAL: 0>",
+      "class_path": "/Script/FPSGAME.MinerZombie",
+      "class_default_tags": [
+        "Enemy",
+        "MinerZombie"
+      ],
+      "capsule_radius_cm": 29.0,
+      "capsule_height_cm": 183.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "普通品阶的独立地面敌人，可从夜袭出口进入战斗。"
+    },
+    {
+      "catalog_id": "FleshHandMinion",
+      "name": "小皮肤手",
+      "admitted": true,
+      "stable_save_id": "flesh_hand_minion",
+      "rank_source": "class default",
+      "class_default_rank": "<MonsterRank.NORMAL: 0>",
+      "class_path": "/Game/Monsters/FleshHand/BP_FleshHandMinion.BP_FleshHandMinion_C",
+      "class_default_tags": [
+        "Enemy",
+        "FleshHand",
+        "Summoned",
+        "NoSkillTraining",
+        "NoKillRewards"
+      ],
+      "capsule_radius_cm": 26.0,
+      "capsule_height_cm": 76.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "独立夜袭个体走正式遭遇成员分支；领主临时召唤的小手另行管理。"
+    },
+    {
+      "catalog_id": "Wolf",
+      "name": "野狼",
+      "admitted": false,
+      "stable_save_id": null,
+      "rank_source": "class default",
+      "class_default_rank": "<MonsterRank.NORMAL: 0>",
+      "class_path": "/Game/Monsters/Wolf/BP_WolfMonster.BP_WolfMonster_C",
+      "class_default_tags": [
+        "Enemy",
+        "Wolf"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 120.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "已登记的生态野狼，保留野狼地图准入规则。"
+    },
+    {
+      "catalog_id": "WildlifeDeerDoe",
+      "name": "母鹿（野生）",
+      "admitted": false,
+      "stable_save_id": null,
+      "rank_source": "no independent rank field",
+      "class_default_rank": "None",
+      "class_path": "/Game/Monsters/Wildlife/DeerDoe/BP_WL_DeerDoe.BP_WL_DeerDoe_C",
+      "class_default_tags": [
+        "Wildlife",
+        "NoSkillTraining"
+      ],
+      "capsule_radius_cm": 38.0,
+      "capsule_height_cm": 124.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "母鹿，环境动物生态生成。"
+    },
+    {
+      "catalog_id": "WildlifeDeerStag",
+      "name": "公鹿（野生）",
+      "admitted": false,
+      "stable_save_id": null,
+      "rank_source": "no independent rank field",
+      "class_default_rank": "None",
+      "class_path": "/Game/Monsters/Wildlife/DeerStag/BP_WL_DeerStag.BP_WL_DeerStag_C",
+      "class_default_tags": [
+        "Wildlife",
+        "NoSkillTraining"
+      ],
+      "capsule_radius_cm": 42.0,
+      "capsule_height_cm": 136.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "公鹿，环境动物生态生成。"
+    },
+    {
+      "catalog_id": "WildlifeBoar",
+      "name": "野猪（野生）",
+      "admitted": false,
+      "stable_save_id": null,
+      "rank_source": "no independent rank field",
+      "class_default_rank": "None",
+      "class_path": "/Game/Monsters/Wildlife/Pig/BP_WL_Pig.BP_WL_Pig_C",
+      "class_default_tags": [
+        "Wildlife",
+        "NoSkillTraining"
+      ],
+      "capsule_radius_cm": 46.0,
+      "capsule_height_cm": 116.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "野猪有防御性战斗，但由独立的野生动物行为和生态生成器管理。"
+    },
+    {
+      "catalog_id": "WildlifeFox",
+      "name": "狐狸（野生）",
+      "admitted": false,
+      "stable_save_id": null,
+      "rank_source": "no independent rank field",
+      "class_default_rank": "None",
+      "class_path": "/Game/Monsters/Wildlife/Fox/BP_WL_Fox.BP_WL_Fox_C",
+      "class_default_tags": [
+        "Wildlife",
+        "NoSkillTraining"
+      ],
+      "capsule_radius_cm": 28.0,
+      "capsule_height_cm": 84.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "狐狸，环境动物生态生成。"
+    },
+    {
+      "catalog_id": "WildlifeCrow",
+      "name": "乌鸦（野生）",
+      "admitted": false,
+      "stable_save_id": null,
+      "rank_source": "no independent rank field",
+      "class_default_rank": "None",
+      "class_path": "/Game/Monsters/Wildlife/Crow/BP_WL_Crow.BP_WL_Crow_C",
+      "class_default_tags": [
+        "Wildlife",
+        "NoSkillTraining"
+      ],
+      "capsule_radius_cm": 16.0,
+      "capsule_height_cm": 40.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "乌鸦，飞行环境动物。"
+    },
+    {
+      "catalog_id": "ZombieDog",
+      "name": "僵尸犬",
+      "admitted": true,
+      "stable_save_id": "zombie_dog",
+      "rank_source": "class default",
+      "class_default_rank": "<MonsterRank.NORMAL: 0>",
+      "class_path": "/Game/Monsters/ZombieDog/V1/BP_ZombieDog.BP_ZombieDog_C",
+      "class_default_tags": [
+        "Enemy",
+        "Wolf",
+        "ZombieDog",
+        "Undead",
+        "ZombieDog",
+        "Undead"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 120.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "独立作战的敌对犬，进入攻击与复制流程；感染效果作用于活体。"
+    },
+    {
+      "catalog_id": "InfectedDog",
+      "name": "感染犬",
+      "admitted": true,
+      "stable_save_id": "infected_dog",
+      "rank_source": "class default",
+      "class_default_rank": "<MonsterRank.NORMAL: 0>",
+      "class_path": "/Game/Monsters/InfectedDog/BP_InfectedDog.BP_InfectedDog_C",
+      "class_default_tags": [
+        "Enemy",
+        "Wolf",
+        "InfectedDog",
+        "Undead"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 120.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "独立作战的敌对犬，进入攻击与复制流程；感染效果作用于活体。"
+    },
+    {
+      "catalog_id": "FacelessSecurity",
+      "name": "安保员 M-01",
+      "admitted": true,
+      "stable_save_id": "faceless_security",
+      "rank_source": "class default",
+      "class_default_rank": "<MonsterRank.NORMAL: 0>",
+      "class_path": "/Game/Monsters/FacelessSecurity/BP_FacelessSecurity.BP_FacelessSecurity_C",
+      "class_default_tags": [
+        "Enemy",
+        "FacelessSecurity"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 184.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "正式敌对职员，地面角色，使用护士家族本体生命和战斗链。"
+    },
+    {
+      "catalog_id": "FacelessReceptionist",
+      "name": "接待员 M-01",
+      "admitted": true,
+      "stable_save_id": "faceless_receptionist",
+      "rank_source": "class default",
+      "class_default_rank": "<MonsterRank.NORMAL: 0>",
+      "class_path": "/Game/Monsters/FacelessReceptionist/BP_FacelessReceptionist.BP_FacelessReceptionist_C",
+      "class_default_tags": [
+        "Enemy",
+        "FacelessReceptionist"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 184.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "正式敌对职员，地面角色，使用护士家族本体生命和战斗链。"
+    },
+    {
+      "catalog_id": "FacelessResearcher",
+      "name": "研究员 M-01",
+      "admitted": true,
+      "stable_save_id": "faceless_researcher",
+      "rank_source": "class default",
+      "class_default_rank": "<MonsterRank.NORMAL: 0>",
+      "class_path": "/Game/Monsters/FacelessResearcher/BP_FacelessResearcher.BP_FacelessResearcher_C",
+      "class_default_tags": [
+        "Enemy",
+        "FacelessResearcher"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 188.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "正式敌对职员，地面角色，使用护士家族本体生命和战斗链。"
+    },
+    {
+      "catalog_id": "LivingStaffMale",
+      "name": "男性员工 M-01",
+      "admitted": true,
+      "stable_save_id": "living_staff_male",
+      "rank_source": "class default",
+      "class_default_rank": "<MonsterRank.NORMAL: 0>",
+      "class_path": "/Game/Monsters/StaffLiving/BP_LivingStaffMale.BP_LivingStaffMale_C",
+      "class_default_tags": [
+        "Enemy",
+        "FacelessSecurity",
+        "LivingStaffMale",
+        "StaffLivingEmployee",
+        "StaffLiving"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 184.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "正式敌对职员，地面角色，使用护士家族本体生命和战斗链。"
+    },
+    {
+      "catalog_id": "LivingStaffFemaleA",
+      "name": "女性员工A M-01",
+      "admitted": true,
+      "stable_save_id": "living_staff_female_a",
+      "rank_source": "class default",
+      "class_default_rank": "<MonsterRank.NORMAL: 0>",
+      "class_path": "/Game/Monsters/StaffLiving/BP_LivingStaffFemaleA.BP_LivingStaffFemaleA_C",
+      "class_default_tags": [
+        "Enemy",
+        "FacelessReceptionist",
+        "LivingStaffFemaleA",
+        "StaffLivingEmployee",
+        "StaffLiving"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 184.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "正式敌对职员，地面角色，使用护士家族本体生命和战斗链。"
+    },
+    {
+      "catalog_id": "LivingStaffFemaleB",
+      "name": "女性员工B M-01",
+      "admitted": true,
+      "stable_save_id": "living_staff_female_b",
+      "rank_source": "class default",
+      "class_default_rank": "<MonsterRank.NORMAL: 0>",
+      "class_path": "/Game/Monsters/StaffLiving/BP_LivingStaffFemaleB.BP_LivingStaffFemaleB_C",
+      "class_default_tags": [
+        "Enemy",
+        "FacelessResearcher",
+        "LivingStaffFemaleB",
+        "StaffLivingEmployee",
+        "StaffLiving"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 188.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "正式敌对职员，地面角色，使用护士家族本体生命和战斗链。"
+    },
+    {
+      "catalog_id": "EcologyGardener",
+      "name": "园艺师 M-01",
+      "admitted": true,
+      "stable_save_id": "ecology_gardener",
+      "rank_source": "class default",
+      "class_default_rank": "<MonsterRank.NORMAL: 0>",
+      "class_path": "/Game/Monsters/EcologyGardener/BP_EcologyGardener.BP_EcologyGardener_C",
+      "class_default_tags": [
+        "Enemy",
+        "FacelessResearcher",
+        "EcologyGardener"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 188.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "正式敌对职员，地面角色，使用护士家族本体生命和战斗链。"
+    },
+    {
+      "catalog_id": "CargoPorter",
+      "name": "搬运工 M-01",
+      "admitted": true,
+      "stable_save_id": "cargo_porter",
+      "rank_source": "class default",
+      "class_default_rank": "<MonsterRank.NORMAL: 0>",
+      "class_path": "/Game/Monsters/CargoPorter/BP_CargoPorter.BP_CargoPorter_C",
+      "class_default_tags": [
+        "Enemy",
+        "CargoPorter",
+        "CargoStation"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 184.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "正式敌对职员，地面角色，使用护士家族本体生命和战斗链。"
+    },
+    {
+      "catalog_id": "CargoTechnician",
+      "name": "技术员 M-01",
+      "admitted": true,
+      "stable_save_id": "cargo_technician",
+      "rank_source": "class default",
+      "class_default_rank": "<MonsterRank.NORMAL: 0>",
+      "class_path": "/Game/Monsters/CargoTechnician/BP_CargoTechnician.BP_CargoTechnician_C",
+      "class_default_tags": [
+        "Enemy",
+        "CargoTechnician",
+        "CargoStation"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 184.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "正式敌对职员，地面角色，使用护士家族本体生命和战斗链。"
+    },
+    {
+      "catalog_id": "NightWardenRig",
+      "name": "守寝者 M-01（巨臂挥击）",
+      "admitted": false,
+      "stable_save_id": null,
+      "rank_source": "no independent rank field",
+      "class_default_rank": "None",
+      "class_path": "/Game/Monsters/NightWarden/BP_NightWarden.BP_NightWarden_C",
+      "class_default_tags": [
+        "NightWarden",
+        "ModelPreview",
+        "IntendedRank.Lord"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 170.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "默认实例标为 ModelPreview 与 IntendedRank.Lord，无正式品阶、可恢复生命和致死回调。"
+    },
+    {
+      "catalog_id": "BellowSacLobber",
+      "name": "鼓囊 M-09",
+      "admitted": true,
+      "stable_save_id": "bellow_sac_lobber",
+      "rank_source": "class default",
+      "class_default_rank": "<MonsterRank.NORMAL: 0>",
+      "class_path": "/Game/Monsters/BellowSacLobber/BP_BellowSacLobber.BP_BellowSacLobber_C",
+      "class_default_tags": [
+        "Enemy",
+        "BellowSacLobber"
+      ],
+      "capsule_radius_cm": 62.0,
+      "capsule_height_cm": 180.0,
+      "preset_role": null,
+      "preset_level": null,
+      "reason": "地面鼓囊，夜袭可通过近身推撞接触工事。"
+    },
+    {
+      "catalog_id": "UnknownMelee10",
+      "name": "未知 · 近战 · 10级",
+      "admitted": true,
+      "stable_save_id": "unknown_melee_10",
+      "rank_source": "UnknownHumanoid::CoreStats(instance)",
+      "class_default_rank": "None",
+      "class_path": "/Script/FPSGAME.UnknownHumanoid",
+      "class_default_tags": [
+        "Enemy"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 184.0,
+      "preset_role": "Melee",
+      "preset_level": 10,
+      "reason": "按目录职业/等级在服务器出生前配置；生命及装备种子随存档恢复。"
+    },
+    {
+      "catalog_id": "UnknownMelee20",
+      "name": "未知 · 近战 · 20级",
+      "admitted": true,
+      "stable_save_id": "unknown_melee_20",
+      "rank_source": "UnknownHumanoid::CoreStats(instance)",
+      "class_default_rank": "None",
+      "class_path": "/Script/FPSGAME.UnknownHumanoid",
+      "class_default_tags": [
+        "Enemy"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 184.0,
+      "preset_role": "Melee",
+      "preset_level": 20,
+      "reason": "按目录职业/等级在服务器出生前配置；生命及装备种子随存档恢复。"
+    },
+    {
+      "catalog_id": "UnknownMelee30",
+      "name": "未知 · 近战 · 30级",
+      "admitted": true,
+      "stable_save_id": "unknown_melee_30",
+      "rank_source": "UnknownHumanoid::CoreStats(instance)",
+      "class_default_rank": "None",
+      "class_path": "/Script/FPSGAME.UnknownHumanoid",
+      "class_default_tags": [
+        "Enemy"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 184.0,
+      "preset_role": "Melee",
+      "preset_level": 30,
+      "reason": "按目录职业/等级在服务器出生前配置；生命及装备种子随存档恢复。"
+    },
+    {
+      "catalog_id": "UnknownGun10",
+      "name": "未知 · 枪械 · 10级",
+      "admitted": true,
+      "stable_save_id": "unknown_gun_10",
+      "rank_source": "UnknownHumanoid::CoreStats(instance)",
+      "class_default_rank": "None",
+      "class_path": "/Script/FPSGAME.UnknownHumanoid",
+      "class_default_tags": [
+        "Enemy"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 184.0,
+      "preset_role": "Gun",
+      "preset_level": 10,
+      "reason": "按目录职业/等级在服务器出生前配置；生命及装备种子随存档恢复。"
+    },
+    {
+      "catalog_id": "UnknownGun20",
+      "name": "未知 · 枪械 · 20级",
+      "admitted": true,
+      "stable_save_id": "unknown_gun_20",
+      "rank_source": "UnknownHumanoid::CoreStats(instance)",
+      "class_default_rank": "None",
+      "class_path": "/Script/FPSGAME.UnknownHumanoid",
+      "class_default_tags": [
+        "Enemy"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 184.0,
+      "preset_role": "Gun",
+      "preset_level": 20,
+      "reason": "按目录职业/等级在服务器出生前配置；生命及装备种子随存档恢复。"
+    },
+    {
+      "catalog_id": "UnknownGun30",
+      "name": "未知 · 枪械 · 30级",
+      "admitted": true,
+      "stable_save_id": "unknown_gun_30",
+      "rank_source": "UnknownHumanoid::CoreStats(instance)",
+      "class_default_rank": "None",
+      "class_path": "/Script/FPSGAME.UnknownHumanoid",
+      "class_default_tags": [
+        "Enemy"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 184.0,
+      "preset_role": "Gun",
+      "preset_level": 30,
+      "reason": "按目录职业/等级在服务器出生前配置；生命及装备种子随存档恢复。"
+    },
+    {
+      "catalog_id": "UnknownMagic10",
+      "name": "未知 · 魔法 · 10级",
+      "admitted": true,
+      "stable_save_id": "unknown_magic_10",
+      "rank_source": "UnknownHumanoid::CoreStats(instance)",
+      "class_default_rank": "None",
+      "class_path": "/Script/FPSGAME.UnknownHumanoid",
+      "class_default_tags": [
+        "Enemy"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 184.0,
+      "preset_role": "Magic",
+      "preset_level": 10,
+      "reason": "按目录职业/等级在服务器出生前配置；生命及装备种子随存档恢复。"
+    },
+    {
+      "catalog_id": "UnknownMagic20",
+      "name": "未知 · 魔法 · 20级",
+      "admitted": true,
+      "stable_save_id": "unknown_magic_20",
+      "rank_source": "UnknownHumanoid::CoreStats(instance)",
+      "class_default_rank": "None",
+      "class_path": "/Script/FPSGAME.UnknownHumanoid",
+      "class_default_tags": [
+        "Enemy"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 184.0,
+      "preset_role": "Magic",
+      "preset_level": 20,
+      "reason": "按目录职业/等级在服务器出生前配置；生命及装备种子随存档恢复。"
+    },
+    {
+      "catalog_id": "UnknownMagic30",
+      "name": "未知 · 魔法 · 30级",
+      "admitted": true,
+      "stable_save_id": "unknown_magic_30",
+      "rank_source": "UnknownHumanoid::CoreStats(instance)",
+      "class_default_rank": "None",
+      "class_path": "/Script/FPSGAME.UnknownHumanoid",
+      "class_default_tags": [
+        "Enemy"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 184.0,
+      "preset_role": "Magic",
+      "preset_level": 30,
+      "reason": "按目录职业/等级在服务器出生前配置；生命及装备种子随存档恢复。"
+    },
+    {
+      "catalog_id": "UnknownBow10",
+      "name": "未知 · 弓手 · 10级",
+      "admitted": true,
+      "stable_save_id": "unknown_bow_10",
+      "rank_source": "UnknownHumanoid::CoreStats(instance)",
+      "class_default_rank": "None",
+      "class_path": "/Script/FPSGAME.UnknownHumanoid",
+      "class_default_tags": [
+        "Enemy"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 184.0,
+      "preset_role": "Bow",
+      "preset_level": 10,
+      "reason": "按目录职业/等级在服务器出生前配置；生命及装备种子随存档恢复。"
+    },
+    {
+      "catalog_id": "UnknownBow20",
+      "name": "未知 · 弓手 · 20级",
+      "admitted": true,
+      "stable_save_id": "unknown_bow_20",
+      "rank_source": "UnknownHumanoid::CoreStats(instance)",
+      "class_default_rank": "None",
+      "class_path": "/Script/FPSGAME.UnknownHumanoid",
+      "class_default_tags": [
+        "Enemy"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 184.0,
+      "preset_role": "Bow",
+      "preset_level": 20,
+      "reason": "按目录职业/等级在服务器出生前配置；生命及装备种子随存档恢复。"
+    },
+    {
+      "catalog_id": "UnknownBow30",
+      "name": "未知 · 弓手 · 30级",
+      "admitted": true,
+      "stable_save_id": "unknown_bow_30",
+      "rank_source": "UnknownHumanoid::CoreStats(instance)",
+      "class_default_rank": "None",
+      "class_path": "/Script/FPSGAME.UnknownHumanoid",
+      "class_default_tags": [
+        "Enemy"
+      ],
+      "capsule_radius_cm": 34.0,
+      "capsule_height_cm": 184.0,
+      "preset_role": "Bow",
+      "preset_level": 30,
+      "reason": "按目录职业/等级在服务器出生前配置；生命及装备种子随存档恢复。"
+    }
+  ]
+}

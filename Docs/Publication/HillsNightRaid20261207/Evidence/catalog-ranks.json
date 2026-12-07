@@ -1,0 +1,223 @@
+[
+  {
+    "catalog_id": "FatZombie",
+    "path": "/Script/FPSGAME.FatZombie",
+    "rank": "<MonsterRank.NORMAL: 0>"
+  },
+  {
+    "catalog_id": "Mutant3",
+    "path": "/Script/FPSGAME.Mutant3",
+    "rank": "<MonsterRank.ELITE: 2>"
+  },
+  {
+    "catalog_id": "NurseZombie",
+    "path": "/Game/Monsters/NurseZombie/BP_NurseZombie.BP_NurseZombie_C",
+    "rank": "<MonsterRank.NORMAL: 0>"
+  },
+  {
+    "catalog_id": "SpitterZombie",
+    "path": "/Game/Monsters/SpitterZombie/BP_SpitterZombie.BP_SpitterZombie_C",
+    "rank": "<MonsterRank.NORMAL: 0>"
+  },
+  {
+    "catalog_id": "MinerZombie",
+    "path": "/Script/FPSGAME.MinerZombie",
+    "rank": "<MonsterRank.NORMAL: 0>"
+  },
+  {
+    "catalog_id": "LanternMinerZombie",
+    "path": "/Script/FPSGAME.LanternMinerZombie",
+    "rank": "<MonsterRank.ELITE: 2>"
+  },
+  {
+    "catalog_id": "ForemanZombie",
+    "path": "/Script/FPSGAME.ForemanZombie",
+    "rank": "<MonsterRank.LORD: 3>"
+  },
+  {
+    "catalog_id": "WitchRebuilt",
+    "path": "/Script/FPSGAME.WitchRebuiltMonster",
+    "rank": "<MonsterRank.LORD: 3>"
+  },
+  {
+    "catalog_id": "FleshHand",
+    "path": "/Game/Monsters/FleshHand/BP_FleshHand.BP_FleshHand_C",
+    "rank": "<MonsterRank.LORD: 3>"
+  },
+  {
+    "catalog_id": "FleshHandMinion",
+    "path": "/Game/Monsters/FleshHand/BP_FleshHandMinion.BP_FleshHandMinion_C",
+    "rank": "<MonsterRank.NORMAL: 0>"
+  },
+  {
+    "catalog_id": "HandBrain",
+    "path": "/Game/Monsters/HandBrain/BP_HandBrain.BP_HandBrain_C",
+    "rank": "<MonsterRank.LORD: 3>"
+  },
+  {
+    "catalog_id": "PoisonMaggot",
+    "path": "/Game/Monsters/PoisonMaggot/BP_PoisonMaggot.BP_PoisonMaggot_C",
+    "rank": "<MonsterRank.ELITE: 2>"
+  },
+  {
+    "catalog_id": "Wolf",
+    "path": "/Game/Monsters/Wolf/BP_WolfMonster.BP_WolfMonster_C",
+    "rank": "<MonsterRank.NORMAL: 0>"
+  },
+  {
+    "catalog_id": "WildlifeDeerDoe",
+    "path": "/Game/Monsters/Wildlife/DeerDoe/BP_WL_DeerDoe.BP_WL_DeerDoe_C",
+    "rank": null,
+    "rank_property_detail": "ColdSteelAnimal: Failed to find property 'rank' for attribute 'rank' on 'BP_WL_DeerDoe_C'"
+  },
+  {
+    "catalog_id": "WildlifeDeerStag",
+    "path": "/Game/Monsters/Wildlife/DeerStag/BP_WL_DeerStag.BP_WL_DeerStag_C",
+    "rank": null,
+    "rank_property_detail": "ColdSteelAnimal: Failed to find property 'rank' for attribute 'rank' on 'BP_WL_DeerStag_C'"
+  },
+  {
+    "catalog_id": "WildlifeBoar",
+    "path": "/Game/Monsters/Wildlife/Pig/BP_WL_Pig.BP_WL_Pig_C",
+    "rank": null,
+    "rank_property_detail": "ColdSteelAnimal: Failed to find property 'rank' for attribute 'rank' on 'BP_WL_Pig_C'"
+  },
+  {
+    "catalog_id": "WildlifeFox",
+    "path": "/Game/Monsters/Wildlife/Fox/BP_WL_Fox.BP_WL_Fox_C",
+    "rank": null,
+    "rank_property_detail": "ColdSteelAnimal: Failed to find property 'rank' for attribute 'rank' on 'BP_WL_Fox_C'"
+  },
+  {
+    "catalog_id": "WildlifeCrow",
+    "path": "/Game/Monsters/Wildlife/Crow/BP_WL_Crow.BP_WL_Crow_C",
+    "rank": null,
+    "rank_property_detail": "ColdSteelAnimal: Failed to find property 'rank' for attribute 'rank' on 'BP_WL_Crow_C'"
+  },
+  {
+    "catalog_id": "ZombieDog",
+    "path": "/Game/Monsters/ZombieDog/V1/BP_ZombieDog.BP_ZombieDog_C",
+    "rank": "<MonsterRank.NORMAL: 0>"
+  },
+  {
+    "catalog_id": "InfectedDog",
+    "path": "/Game/Monsters/InfectedDog/BP_InfectedDog.BP_InfectedDog_C",
+    "rank": "<MonsterRank.NORMAL: 0>"
+  },
+  {
+    "catalog_id": "FacelessSecurity",
+    "path": "/Game/Monsters/FacelessSecurity/BP_FacelessSecurity.BP_FacelessSecurity_C",
+    "rank": "<MonsterRank.NORMAL: 0>"
+  },
+  {
+    "catalog_id": "FacelessReceptionist",
+    "path": "/Game/Monsters/FacelessReceptionist/BP_FacelessReceptionist.BP_FacelessReceptionist_C",
+    "rank": "<MonsterRank.NORMAL: 0>"
+  },
+  {
+    "catalog_id": "FacelessResearcher",
+    "path": "/Game/Monsters/FacelessResearcher/BP_FacelessResearcher.BP_FacelessResearcher_C",
+    "rank": "<MonsterRank.NORMAL: 0>"
+  },
+  {
+    "catalog_id": "LivingStaffMale",
+    "path": "/Game/Monsters/StaffLiving/BP_LivingStaffMale.BP_LivingStaffMale_C",
+    "rank": "<MonsterRank.NORMAL: 0>"
+  },
+  {
+    "catalog_id": "LivingStaffFemaleA",
+    "path": "/Game/Monsters/StaffLiving/BP_LivingStaffFemaleA.BP_LivingStaffFemaleA_C",
+    "rank": "<MonsterRank.NORMAL: 0>"
+  },
+  {
+    "catalog_id": "LivingStaffFemaleB",
+    "path": "/Game/Monsters/StaffLiving/BP_LivingStaffFemaleB.BP_LivingStaffFemaleB_C",
+    "rank": "<MonsterRank.NORMAL: 0>"
+  },
+  {
+    "catalog_id": "EcologyGardener",
+    "path": "/Game/Monsters/EcologyGardener/BP_EcologyGardener.BP_EcologyGardener_C",
+    "rank": "<MonsterRank.NORMAL: 0>"
+  },
+  {
+    "catalog_id": "CargoPorter",
+    "path": "/Game/Monsters/CargoPorter/BP_CargoPorter.BP_CargoPorter_C",
+    "rank": "<MonsterRank.NORMAL: 0>"
+  },
+  {
+    "catalog_id": "CargoTechnician",
+    "path": "/Game/Monsters/CargoTechnician/BP_CargoTechnician.BP_CargoTechnician_C",
+    "rank": "<MonsterRank.NORMAL: 0>"
+  },
+  {
+    "catalog_id": "NightWardenRig",
+    "path": "/Game/Monsters/NightWarden/BP_NightWarden.BP_NightWarden_C",
+    "rank": null,
+    "rank_property_detail": "NightWardenMonster: Failed to find property 'rank' for attribute 'rank' on 'BP_NightWarden_C'"
+  },
+  {
+    "catalog_id": "BellowSacLobber",
+    "path": "/Game/Monsters/BellowSacLobber/BP_BellowSacLobber.BP_BellowSacLobber_C",
+    "rank": "<MonsterRank.NORMAL: 0>"
+  },
+  {
+    "catalog_id": "LurkerM08",
+    "path": "/Game/Monsters/LurkerM08/BP_LurkerM08.BP_LurkerM08_C",
+    "rank": "<MonsterRank.ELITE: 2>"
+  },
+  {
+    "catalog_id": "MantisM27",
+    "path": "/Game/Monsters/MantisM27/BP_MantisM27.BP_MantisM27_C",
+    "rank": "<MonsterRank.ELITE: 2>"
+  },
+  {
+    "catalog_id": "HundredEyedSlag",
+    "path": "/Script/FPSGAME.HundredEyedSlagMonster",
+    "rank": "<MonsterRank.ELITE: 2>"
+  },
+  {
+    "catalog_id": "HangingBellM09",
+    "path": "/Script/FPSGAME.HangingBellM09",
+    "rank": "<MonsterRank.ELITE: 2>"
+  },
+  {
+    "catalog_id": "SpiralPillarM14",
+    "path": "/Game/Monsters/SpiralPillarM14/BP_SpiralPillarM14.BP_SpiralPillarM14_C",
+    "rank": "<MonsterRank.ELITE: 2>"
+  },
+  {
+    "catalog_id": "VortexCofferM25",
+    "path": "/Game/Monsters/VortexCofferM25/BP_VortexCofferM25.BP_VortexCofferM25_C",
+    "rank": "<MonsterRank.LORD: 3>"
+  },
+  {
+    "catalog_id": "BlindSupplicantM07",
+    "path": "/Game/Monsters/BlindSupplicantM07/BP_BlindSupplicantM07.BP_BlindSupplicantM07_C",
+    "rank": "<MonsterRank.LORD: 3>"
+  },
+  {
+    "catalog_id": "BoundCongregate",
+    "path": "/Game/Monsters/BoundCongregate/BP_BoundCongregate.BP_BoundCongregate_C",
+    "rank": "<MonsterRank.LORD: 3>"
+  },
+  {
+    "catalog_id": "M10Mawcrawler",
+    "path": "/Game/Monsters/M10Mawcrawler/BP_M10Mawcrawler.BP_M10Mawcrawler_C",
+    "rank": "<MonsterRank.LORD: 3>"
+  },
+  {
+    "catalog_id": "RootCrownRig",
+    "path": "/Game/Monsters/RootCrown/BP_RootCrownRigPreview.BP_RootCrownRigPreview_C",
+    "rank": "<MonsterRank.LORD: 3>"
+  },
+  {
+    "catalog_id": "IncineratorBossM66Rig",
+    "path": "/Game/Monsters/IncineratorBossM66/BP_M66RigPreview.BP_M66RigPreview_C",
+    "rank": "<MonsterRank.LORD: 3>"
+  },
+  {
+    "catalog_id": "HeQue",
+    "path": "/Game/Monsters/HeQue/BP_HeQue.BP_HeQue_C",
+    "rank": "<MonsterRank.LORD: 3>"
+  }
+]

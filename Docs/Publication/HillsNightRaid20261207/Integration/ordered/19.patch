@@ -1,0 +1,29 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -530,2 +530,25 @@
+         Status.Phase = Status.RemainingEnemies > 0 ? EHillsRaidPhase::DawnCleanup : EHillsRaidPhase::Quiet;
++        if (Status.RemainingEnemies > 0 && Status.RemainingEnemies <= 3 && Hills->GetVillageSite().bPlaced)
++        {
++            const auto& Site = Hills->GetVillageSite();
++            for (const auto& WeakRaider : Raiders)
++            {
++                const ANurseZombie* Raider = WeakRaider.Get();
++                if (!Raider || Raider->Health <= 0.f) continue;
++                // Report one search area from a live body. A queued restore has no reliable position yet.
++                const FVector Here = Raider->GetActorLocation();
++                const FVector2D Local = Site.Local(Here.X, Here.Y);
++                const double Side = Local.X >= 0. ? 1. : -1.;
++                const FVector2D Gate(Side * Site.WallHalfSize().X, Site.GateY(Side));
++                if (FVector::DistSquared2D(Here, Shrine->GetActorLocation()) <= FMath::Square(1800.))
++                    Status.CleanupArea = EHillsRaidSearchArea::Shrine;
++                else if (Site.ContainsVillage(Here))
++                    Status.CleanupArea = Side > 0. ? EHillsRaidSearchArea::VillageEast : EHillsRaidSearchArea::VillageWest;
++                else if (FVector2D::DistSquared(Local, Gate) <= FMath::Square(4500.))
++                    Status.CleanupArea = Side > 0. ? EHillsRaidSearchArea::EastGate : EHillsRaidSearchArea::WestGate;
++                else
++                    Status.CleanupArea = EHillsRaidSearchArea::Outside;
++                break;
++            }
++        }
+     }

@@ -1,0 +1,144 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -1,2 +1,3 @@
+ #include "HillsNightRaidSubsystem.h"
++#include "HillsRaidRoster.h"
+ #include "VillageHouseDoors.h"
+@@ -78,3 +79,4 @@
+     GConfig->GetInt(Section,TEXT("MaxAlive"),MaxAlive,GGameIni);
+-    GConfig->GetInt(Section,TEXT("MaxPerNight"),MaxPerNight,GGameIni);
++    GConfig->GetInt(Section,TEXT("NormalsPerElite"),NormalsPerElite,GGameIni);
++    GConfig->GetInt(Section,TEXT("ElitesPerLord"),ElitesPerLord,GGameIni);
+     GConfig->GetInt(Section,TEXT("WaveSize"),WaveSize,GGameIni);
+@@ -85,3 +87,5 @@
+     GConfig->GetFloat(Section,TEXT("ShrineDurability"),Durability,GGameIni);
+-    MaxAlive=FMath::Clamp(MaxAlive,1,24);MaxPerNight=FMath::Clamp(MaxPerNight,MaxAlive,120);
++    MaxAlive=FMath::Clamp(MaxAlive,1,24);
++    NormalsPerElite=FMath::Max(1,NormalsPerElite);
++    ElitesPerLord=FMath::Max(1,ElitesPerLord);
+     WaveSize=FMath::Clamp(WaveSize,1,6);WaveInterval=FMath::Max(5.f,WaveInterval);WarmupSeconds=FMath::Max(8.f,WarmupSeconds);
+@@ -220,13 +224,10 @@
+ }
+-UHillsNightRaidSubsystem::ESpawnResult UHillsNightRaidSubsystem::SpawnOne()
++UHillsNightRaidSubsystem::ESpawnResult UHillsNightRaidSubsystem::SpawnOne(EHillsRaidKind Kind)
+ {
+-    if(!Portal.IsValid()||MonsterClasses.Num()!=2)return ESpawnResult::SpawnRejected;
+-    const bool Heavy=SpawnedThisNight%3==2;
+-    UClass* Class=MonsterClasses[Heavy?1:0];const auto* Defaults=Class->GetDefaultObject<ANurseZombie>();
++    const int32 KindIndex=static_cast<int32>(Kind);
++    if(!Portal.IsValid()||!MonsterClasses.IsValidIndex(KindIndex)||!MonsterClasses[KindIndex])return ESpawnResult::SpawnRejected;
++    const auto* Defaults=MonsterClasses[KindIndex]->GetDefaultObject<ANurseZombie>();
+     const float Radius=Defaults->GetCapsuleComponent()->GetScaledCapsuleRadius();
+     const float HalfHeight=Defaults->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+-    FNavAgentProperties Agent=Defaults->GetNavAgentPropertiesRef();
+-    Agent.AgentRadius=Radius;Agent.AgentHeight=HalfHeight*2.f;
+-    // The existing larger Recast agent fits the fat zombie; keep Nurse on its native APS agent.
+-    if(Heavy){Agent.AgentRadius=62.f;Agent.AgentHeight=204.f;}
++    const FNavAgentProperties Agent=HillsRaidRoster::NavAgent(*Defaults,Kind);
+     auto* Nav=FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+@@ -272,3 +273,3 @@
+         const FTransform Transform(PortalFacing,Center);
+-        auto* Monster=CreateRaider(Heavy,Transform);
++        auto* Monster=CreateRaider(Kind,Transform,NightSerial);
+         if(!Monster){Failure=ESpawnResult::SpawnRejected;continue;}
+@@ -308,3 +309,3 @@
+     }
+-    // Include a spawn, a relocation or a budget reset made by this update.
++    // Publish after all spawns and phase changes in this update.
+     ON_SCOPE_EXIT { PublishVillageRaidStatus(*World); };
+@@ -329,2 +330,4 @@
+         SpawnedThisNight=WaveRemaining=0;NextPortalAttempt=Now;NextWave=Now;
++        NormalSpawnedThisNight=NormalKills=EliteKills=PendingElites=0;
++        bLordSpawned=bLordKilled=false;
+         NextPlacementLog=NextSpawnLog=Now;
+@@ -339,3 +342,3 @@
+     {
+-        if(Now<NextPortalAttempt||SpawnedThisNight>=MaxPerNight)return;
++        if(Now<NextPortalAttempt)return;
+         NextPortalAttempt=Now+3.;
+@@ -376,8 +379,13 @@
+             if(Saved.RestoreFailures==0)++ReservedForRestore;
+-    if(SpawnedThisNight>=MaxPerNight||LivingCount()+ReservedForRestore>=MaxAlive){SpawnFailures=0;return;}
++    if(LivingCount()+ReservedForRestore>=MaxAlive){SpawnFailures=0;return;}
+     if(WaveRemaining==0&&Now>=NextWave)
+-    {WaveRemaining=FMath::Min(WaveSize,MaxPerNight-SpawnedThisNight);NextWave=Now+WaveInterval;}
+-    if(WaveRemaining>0&&Now>=NextSpawn)
++    {WaveRemaining=WaveSize;NextWave=Now+WaveInterval;}
++    const bool LordDue=!bLordSpawned && EliteKills>=ElitesPerLord;
++    if((LordDue || PendingElites>0 || WaveRemaining>0) && Now>=NextSpawn)
+     {
+-        ESpawnResult Result=SpawnOne();
++        EHillsRaidKind Kind;
++        if(LordDue) Kind=EHillsRaidKind::Lord;
++        else if(PendingElites>0) Kind=EHillsRaidKind::Elite;
++        else Kind=NormalSpawnedThisNight%3==2 ? EHillsRaidKind::Fat : EHillsRaidKind::Nurse;
++        ESpawnResult Result=SpawnOne(Kind);
+         const bool NavigationFailure=Result==ESpawnResult::NoNavigation||Result==ESpawnResult::NoSpawnFloor
+@@ -393,3 +401,9 @@
+         const bool Spawned=Result==ESpawnResult::Spawned;
+-        if(Spawned){--WaveRemaining;SpawnFailures=0;}
++        if(Spawned)
++        {
++            if(Kind==EHillsRaidKind::Lord) bLordSpawned=true;
++            else if(Kind==EHillsRaidKind::Elite) --PendingElites;
++            else {++NormalSpawnedThisNight;--WaveRemaining;}
++            SpawnFailures=0;
++        }
+         else if(Result==ESpawnResult::PlayerNearby||Result==ESpawnResult::NavigationPending)SpawnFailures=0;
+@@ -402,6 +416,6 @@
+             UE_LOG(LogTemp,Warning,TEXT("HILLS_RAID spawn waiting reason=%s next=%s failures=%d spawned=%d remaining=%d"),
+-                SpawnResultName(Result),SpawnedThisNight%3==2?TEXT("fat"):TEXT("nurse"),SpawnFailures,SpawnedThisNight,WaveRemaining);
++                SpawnResultName(Result),*HillsRaidRoster::SaveName(Kind).ToString(),SpawnFailures,SpawnedThisNight,WaveRemaining);
+         }
+         // Recover after any blocked wave/species, not only before the first nurse.
+-        // Preserve the unfinished wave, monster order and this night's total budget.
++        // Relocating preserves the ordinary wave and any earned reinforcement.
+         if(SpawnFailures>=10)
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+@@ -17,4 +17,5 @@
+ class FNetGUIDCache;
++enum class EHillsRaidKind : uint8;
+
+-/** Server-owned nightly spawn budget; the existing monster BT owns all combat decisions. */
++/** Server-owned night waves and kill progression; monster AI owns combat. */
+ UCLASS()
+@@ -34,2 +35,3 @@
+     bool Checkpoint();
++    void RecordRaiderDeath(const ANurseZombie& Raider);
+     bool IsSessionReady() const {return bSessionReady&&!bRestorePending;}
+@@ -55,3 +57,3 @@
+     void WorldTearingDown(UWorld* World);
+-    ANurseZombie* CreateRaider(bool Heavy,const FTransform& Transform,float SavedHealth=-1.f);
++    ANurseZombie* CreateRaider(EHillsRaidKind Kind,const FTransform& Transform,int32 OriginSerial,float SavedHealth=-1.f);
+     UPROPERTY() TObjectPtr<class UHillsNightRaidSave> PendingSave;
+@@ -68,3 +70,3 @@
+     bool IsPlayerNear(const FVector& Point,float Distance) const;
+-    ESpawnResult SpawnOne();
++    ESpawnResult SpawnOne(EHillsRaidKind Kind);
+     static const TCHAR* SpawnResultName(ESpawnResult Result);
+@@ -94,3 +96,6 @@
+     int32 SpawnFailures=0,GroundWaitAttempts=0;
+-    int32 MaxAlive=12,MaxPerNight=36,WaveSize=3;
++    int32 MaxAlive=12,WaveSize=3;
++    int32 NormalsPerElite=8,ElitesPerLord=3;
++    int32 NormalSpawnedThisNight=0,NormalKills=0,EliteKills=0,PendingElites=0;
++    bool bLordSpawned=false,bLordKilled=false;
+     float NightStart=19.f,NightEnd=6.f,WaveInterval=30.f,WarmupSeconds=12.f,Durability=1800.f;
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+@@ -43,2 +43,3 @@
+             SpawnedThisNight=FMath::Max(0,PendingSave->Spawned);WaveRemaining=FMath::Max(0,PendingSave->WaveRemaining);
++            NormalSpawnedThisNight=PendingSave->Version==1 ? SpawnedThisNight : FMath::Max(0,PendingSave->NormalSpawned);
+             // v1 had neither confirmed kills nor a birth night for its survivors.
+@@ -49,2 +50,3 @@
+             bLordSpawned=PendingSave->bLordSpawned;
++            bLordKilled=PendingSave->bLordKilled;
+             Random.Initialize(PendingSave->RandomSeed);PortalSite=PendingSave->PortalSite;PortalFacing=PendingSave->PortalFacing;
+@@ -199,2 +201,3 @@
+     Save->PendingElites=PendingElites;Save->bLordSpawned=bLordSpawned;
++    Save->NormalSpawned=NormalSpawnedThisNight;Save->bLordKilled=bLordKilled;
+     Save->ShrineHealth=Shrine->Durability;Save->ShrineMaximum=Shrine->MaxDurability;

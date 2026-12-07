@@ -1,0 +1,164 @@
+diff --git a/Source/FPSGAME/WorldGeneration/VillageOutpostPersistence.cpp b/Source/FPSGAME/WorldGeneration/VillageOutpostPersistence.cpp
+--- a/Source/FPSGAME/WorldGeneration/VillageOutpostPersistence.cpp
++++ b/Source/FPSGAME/WorldGeneration/VillageOutpostPersistence.cpp
+@@ -2,2 +2,4 @@
+ #include "VillageOutpostUpgrades.h"
++#include "HillsNightRaidSubsystem.h"
++#include "../FPSWeatherManager.h"
+ #include "LumberMillOperationsSubsystem.h"
+@@ -10,2 +12,3 @@
+ #include "Engine/World.h"
++#include "Engine/GameInstance.h"
+ #include "GameFramework/Pawn.h"
+@@ -14,2 +17,151 @@
+
++bool ATemperateHillsWorld::SaveConvoyRescues(TArray<FHillsConvoyRescue> Next, bool bQuarry, int32 ForfeitDay)
++{
++    if (!HasAuthority() || !IsForestVillage() || Slot.IsEmpty() || !WorldId.IsValid()) return false;
++    auto* Save = Cast<UTemperateHillsSave>(UGameplayStatics::LoadGameFromSlot(Slot, 0));
++    if (!Save || Save->WorldId != WorldId || Save->Seed != Seed || Save->Version > 6 ||
++        Save->VillagePlanVersion > UTemperateHillsSave::CurrentVillagePlanVersion ||
++        Save->QuarryQuestVersion > UTemperateHillsSave::CurrentQuarryQuestVersion ||
++        Save->LumberMillQuestVersion > UTemperateHillsSave::CurrentLumberMillQuestVersion) return false;
++
++    Save->ConvoyRescues = MoveTemp(Next);
++    if (ForfeitDay >= 0)
++    {
++        if (bQuarry)
++        {
++            Save->QuarryLastSettledDay = ForfeitDay;
++            Save->QuarryQuestVersion = UTemperateHillsSave::CurrentQuarryQuestVersion;
++        }
++        else
++        {
++            Save->LumberMillLastSettledDay = ForfeitDay;
++            Save->LumberMillQuestVersion = UTemperateHillsSave::CurrentLumberMillQuestVersion;
++            if (IsWitchHutOccupied())
++                Save->WitchHutLastSettledDay = FMath::Max(WitchHutLastSettledDay, ForfeitDay);
++        }
++    }
++    if (!UGameplayStatics::SaveGameToSlot(Save, Slot, 0))
++    {
++        UE_LOG(LogTemp, Warning, TEXT("OUTPOST_CONVOY could not save rescue ledger for %s"), *Slot);
++        return false;
++    }
++    ConvoyRescues = MoveTemp(Save->ConvoyRescues);
++    if (ForfeitDay >= 0)
++    {
++        if (bQuarry) QuarryLastSettledDay = ForfeitDay;
++        else
++        {
++            LumberMillLastSettledDay = ForfeitDay;
++            if (IsWitchHutOccupied()) WitchHutLastSettledDay = Save->WitchHutLastSettledDay;
++        }
++    }
++    return true;
++}
++
++bool ATemperateHillsWorld::RecordConvoyForfeit(bool bQuarry, int32 Day, bool bRescueEligible)
++{
++    if (Day <= (bQuarry ? QuarryLastSettledDay : LumberMillLastSettledDay)) return true;
++    auto Next = ConvoyRescues;
++    if (bRescueEligible)
++    {
++        auto& Rescue = Next.AddDefaulted_GetRef();
++        Rescue.Day = Day;
++        Rescue.bQuarry = bQuarry;
++        Rescue.bResearch = !bQuarry && IsWitchHutOccupied();
++    }
++    return SaveConvoyRescues(MoveTemp(Next), bQuarry, Day);
++}
++
++void ATemperateHillsWorld::UpdateConvoyRescues()
++{
++    using namespace VillageOutpostUpgrades;
++    auto* World = GetWorld();
++    const auto* Raid = World->GetSubsystem<UHillsNightRaidSubsystem>();
++    if (Raid && !Raid->GetVillageDoorAlert().IsSet()) return;
++    const int32 Today = SkyWeather->GetScheduleDay();
++    const float Hour = SkyWeather->NormalizedDayTime * 24.f;
++    const bool bBlocked = Raid && Raid->HasUnresolvedInvasion();
++    const double Now = World->GetTimeSeconds();
++    // Observe every clearance edge, even during the final second before noon.
++    const auto Expired = [Today, Hour](const FHillsConvoyRescue& R)
++    {
++        return Today > R.Day + 1 || (Today == R.Day + 1 && Hour >= EmergencyRescueDeadlineHour);
++    };
++    const auto Earned = [Today, Hour, bBlocked](const FHillsConvoyRescue& R)
++    {
++        return !bBlocked && Today == R.Day + 1 && Hour < EmergencyRescueDeadlineHour;
++    };
++    if (ConvoyRescues.ContainsByPredicate([&](const auto& R) { return !R.bReleased && (Expired(R) || Earned(R)); }))
++    {
++        auto Next = ConvoyRescues;
++        Next.RemoveAll([&](const auto& R) { return !R.bReleased && Expired(R); });
++        for (auto& R : Next) if (!R.bReleased && Earned(R))
++        {
++            R.bReleased = true;
++            R.Ranks = OutpostUpgradeRanks;
++        }
++        if (!SaveConvoyRescues(MoveTemp(Next))) return;
++    }
++    if (Now < NextConvoyReceiptAttempt || !ConvoyRescues.ContainsByPredicate([](const auto& R) { return R.bReleased; })) return;
++    NextConvoyReceiptAttempt = Now + 1.;
++
++    struct FRecipient { AColdSteelPlayerState* Player; UColdSteelStatusModel* Model; };
++    TMap<FGuid, FRecipient> Online;
++    bool bAllAdmitted = true;
++    for (auto It = World->GetPlayerControllerIterator(); It; ++It)
++    {
++        auto* PC = It->Get();
++        if (!IsValid(PC)) continue;
++        auto* PS = PC->GetPlayerState<AColdSteelPlayerState>();
++        auto* Model = PC->IsLocalController() ? GetGameInstance()->GetSubsystem<UColdSteelStatusModel>() :
++            (PS && PS->IsGuestInitialized() && !PS->CampfireGuestSlot().IsEmpty() ? PS->GetShadowModel() : nullptr);
++        if (!PS || !Model || !Model->ProfileView().NetworkProfileId.IsValid())
++        {
++            bAllAdmitted = false;
++            continue;
++        }
++        Online.Add(Model->ProfileView().NetworkProfileId, FRecipient{PS, Model});
++    }
++    if (Online.IsEmpty()) return;
++
++    // Freeze the receiving group before any personal grant. On restart an absent
++    // member keeps their share, and a later newcomer cannot claim it.
++    if (bAllAdmitted && ConvoyRescues.ContainsByPredicate([](const auto& R) { return R.bReleased && R.Recipients.IsEmpty(); }))
++    {
++        auto Next = ConvoyRescues;
++        for (auto& R : Next) if (R.bReleased && R.Recipients.IsEmpty()) Online.GenerateKeyArray(R.Recipients);
++        if (!SaveConvoyRescues(MoveTemp(Next))) return;
++    }
++    auto Next = ConvoyRescues;
++    bool bChanged = false;
++    for (int32 I = Next.Num() - 1; I >= 0; --I)
++    {
++        auto& R = Next[I];
++        if (!R.bReleased || R.Recipients.IsEmpty()) continue;
++        const auto Route = R.bQuarry ? EOutpost::Quarry : EOutpost::LumberMill;
++        const uint32 Generation = R.bQuarry ? QuarryQuest.Generation : LumberMillQuest.Generation;
++        const FString CargoKey = DeliveryReceiptKey(Route, WorldId, Generation, R.Day, true);
++        const FString ResearchKey = DeliveryReceiptKey(EOutpost::WitchHut, WorldId, MageRescueQuest.Generation, R.Day, true);
++        const int32 Amount = ScaledCount(R.bQuarry ? DailyStoneQuota(R.Ranks) : DailyWoodQuota(R.Ranks), EmergencyRescuePercent);
++        for (int32 P = R.Recipients.Num() - 1; P >= 0; --P)
++        {
++            const auto* Peer = Online.Find(R.Recipients[P]);
++            if (!Peer || Peer->Model->HasUnconfirmedTransactionSave() || Peer->Model->IsStagingNetworkContainer()) continue;
++            const auto HasReceipt = [&](const FString& Key) { return Peer->Model->ProfileView().CampfireWorldReceipts.Contains(Key); };
++            if (!HasReceipt(CargoKey))
++            {
++                if (R.bQuarry) Peer->Player->GrantQuarryStoneDelivery(WorldId, Generation, R.Day, Amount, R.Ranks, EmergencyRescuePercent);
++                else Peer->Player->GrantLumberMillWoodDelivery(WorldId, Generation, R.Day, Amount, R.Ranks, EmergencyRescuePercent);
++            }
++            if (R.bResearch && !HasReceipt(ResearchKey))
++                Peer->Player->GrantWitchHutResearchDelivery(WorldId, MageRescueQuest.Generation, R.Day, R.Ranks, EmergencyRescuePercent);
++            if (!HasReceipt(CargoKey) || (R.bResearch && !HasReceipt(ResearchKey))) continue;
++            R.Recipients.RemoveAtSwap(P);
++            bChanged = true;
++        }
++        if (R.Recipients.IsEmpty()) Next.RemoveAtSwap(I);
++    }
++    if (bChanged) SaveConvoyRescues(MoveTemp(Next));
++}
++
+ void ATemperateHillsWorld::OnRep_OutpostUpgrades()

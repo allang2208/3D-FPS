@@ -1,0 +1,47 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+@@ -40,2 +40,5 @@
+     bool HasUnresolvedInvasion() const;
++    void RegisterStatusShrine(AChapelShrine& Source);
++    const AChapelShrine* GetStatusShrine() const;
++    TOptional<bool> GetVillageDoorAlert() const;
+ private:
+@@ -86,3 +89,3 @@
+     double NextAssetAttempt=0.,NextSpawnLog=0.;
+-    void SyncVillageShopDoors(UWorld& World);
++    void PublishVillageRaidStatus(UWorld& World);
+     TOptional<bool> bShopDoorsClosedForInvasion;
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -95,6 +95,3 @@
+     int32 Count=LivingCount();
+-    if(bRestorePending && PendingSave && RestoreIndex<PendingSave->Raiders.Num())
+-    {
+-        Count+=PendingSave->Raiders.Num()-RestoreIndex;
+-    }
++    if(bRestorePending && PendingSave)Count+=PendingSave->Raiders.Num();
+     return Count;
+@@ -123,4 +120,4 @@
+     for(const auto& Raider:Raiders)if(Raider.IsValid())Centers.Add(Raider->GetActorLocation());
+-    if(PendingSave)for(int32 I=RestoreIndex;I<PendingSave->Raiders.Num();++I)
+-        Centers.Add(PendingSave->Raiders[I].Transform.GetLocation());
++    if(PendingSave)for(const FHillsSavedRaider& Saved:PendingSave->Raiders)
++        Centers.Add(Saved.Transform.GetLocation());
+ }
+@@ -295,3 +292,3 @@
+     if(Now>=NextCheckpoint)Checkpoint();
+-    const bool RestorationReady=!bRestorePending||RestoreActors();
++    if(bRestorePending)RestoreActors();
+     const float Hour=Weather->NormalizedDayTime*24.f;
+@@ -327,3 +324,3 @@
+     }
+-    if(!bAssetsReady||!RestorationReady)return;
++    if(!bAssetsReady)return;
+     if(!Portal.IsValid())
+@@ -361,3 +358,3 @@
+     }
+-    if(SpawnedThisNight>=MaxPerNight||LivingCount()>=MaxAlive){SpawnFailures=0;return;}
++    if(SpawnedThisNight>=MaxPerNight||GetLivingRaiderCount()>=MaxAlive){SpawnFailures=0;return;}
+     if(WaveRemaining==0&&Now>=NextWave)

@@ -1,0 +1,119 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -109,26 +109,23 @@
+ {
+-    if (!Raider.HasAuthority() || !bSessionReady || !Raiders.Contains(&Raider)) return;
+-    // The clock can cross dawn or midnight between the scheduler's updates.
+-    // A survivor from another night still leaves the saved living roster on death.
+-    if (bNight && Weather.IsValid() && Raider.NightRaidOriginSerial == NightSerial)
++    if (!Raider.HasAuthority() || !bSessionReady || !Weather.IsValid() || !Shrine.IsValid() || !Hills.IsValid()) return;
++    if (!Raiders.ContainsByPredicate([&Raider](const auto& Entry){ return Entry.Get()==&Raider; })) return;
++    // Count the night of the actual kill, including a survivor from an older save.
++    UpdateNightClock(GetWorld()->GetTimeSeconds());
++    if (bNight)
+     {
+-        const float Hour = Weather->NormalizedDayTime * 24.f;
+-        const int32 ClockNight = Weather->GetScheduleDay() - (Hour < NightEnd ? 1 : 0);
+-        if ((Hour >= NightStart || Hour < NightEnd) && ClockNight == NightSerial)
++        switch (Raider.NightRaidKind)
+         {
+-            switch (Raider.NightRaidKind)
+-            {
+-            case EHillsRaidKind::Nurse:
+-            case EHillsRaidKind::Fat:
+-                if (++NormalKills % NormalsPerElite == 0) ++PendingElites;
+-                break;
+-            case EHillsRaidKind::Elite:
+-                ++EliteKills;
+-                break;
+-            case EHillsRaidKind::Lord:
+-                bLordKilled = true;
+-                break;
+-            default:
+-                break;
+-            }
++        case EHillsRaidKind::Nurse:
++        case EHillsRaidKind::Fat:
++            ++NormalKills;
++            if (NormalKills % NormalsPerElite == 0) ++PendingElites;
++            break;
++        case EHillsRaidKind::Elite:
++            ++EliteKills;
++            break;
++        case EHillsRaidKind::Lord:
++            if (Raider.NightRaidOriginSerial == NightSerial) bLordKilled = true;
++            break;
++        default:
++            break;
+         }
+@@ -310,17 +307,4 @@
+ }
+-void UHillsNightRaidSubsystem::Tick(float Delta)
++bool UHillsNightRaidSubsystem::UpdateNightClock(double Now)
+ {
+-    Super::Tick(Delta);auto* World=GetWorld();
+-    if(!bEnabled||!World)return;
+-    const double Now=World->GetTimeSeconds();if(Now<NextUpdate)return;NextUpdate=Now+1.;
+-    // Clients also need the first wave's class/mesh/animation dependencies. Do
+-    // this before terrain readiness and input release, including during late join.
+-    PrepareAssets();
+-    if(World->GetNetMode()==NM_Client)return;
+-    UpdateReplicationGates();
+-    if(!RestoreSession())return;
+-    if(auto* Load=World->GetGameInstance()->GetSubsystem<UTransitLoadingSubsystem>();Load&&Load->IsHoldingGameplayInput())return;
+-    UpdateInvokers();
+-    if(Now>=NextCheckpoint)Checkpoint();
+-    if(bRestorePending)RestoreActors();
+     const float Hour=Weather->NormalizedDayTime*24.f;
+@@ -328,3 +312,4 @@
+     if(!bClockInitialized){Shrine->SetRaidNight(false,Durability);bClockInitialized=true;}
+-    if(Night!=bNight)
++    const bool Changed=Night!=bNight;
++    if(Changed)
+     {
+@@ -337,7 +322,4 @@
+         }
+-        Checkpoint();
+     }
+-    // Publish after all spawns and phase changes in this update.
+-    ON_SCOPE_EXIT { PublishVillageRaidStatus(*World); };
+-    if(!Night)return;
++    if(!Night)return Changed;
+     const int32 Serial=Weather->GetScheduleDay()-(Hour<NightEnd?1:0);
+@@ -367,4 +349,22 @@
+         UE_LOG(LogTemp,Display,TEXT("HILLS_RAID night begin day=%d hour=%.2f seed=%d"),Serial,Hour,Hills->Seed);
+-        Checkpoint();
++        return true;
+     }
++    return Changed;
++}
++
++void UHillsNightRaidSubsystem::Tick(float Delta)
++{
++    Super::Tick(Delta);auto* World=GetWorld();
++    if(!bEnabled||!World)return;
++    const double Now=World->GetTimeSeconds();if(Now<NextUpdate)return;NextUpdate=Now+1.;
++    PrepareAssets();
++    if(World->GetNetMode()==NM_Client)return;
++    UpdateReplicationGates();
++    if(!RestoreSession())return;
++    if(auto* Load=World->GetGameInstance()->GetSubsystem<UTransitLoadingSubsystem>();Load&&Load->IsHoldingGameplayInput())return;
++    UpdateInvokers();
++    if(UpdateNightClock(Now)||Now>=NextCheckpoint)Checkpoint();
++    if(bRestorePending)RestoreActors();
++    ON_SCOPE_EXIT { PublishVillageRaidStatus(*World); };
++    if(!bNight)return;
+     if(!bAssetsReady)return;
+@@ -401,3 +401,3 @@
+         Checkpoint();
+-        UE_LOG(LogTemp,Display,TEXT("HILLS_RAID portal night=%d seed=%d position=%s"),Serial,Hills->Seed,*Ground.ImpactPoint.ToString());
++        UE_LOG(LogTemp,Display,TEXT("HILLS_RAID portal night=%d seed=%d position=%s"),NightSerial,Hills->Seed,*Ground.ImpactPoint.ToString());
+     }
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+@@ -54,2 +54,3 @@
+     bool RestoreSession();
++    bool UpdateNightClock(double Now);
+     void RestoreActors();

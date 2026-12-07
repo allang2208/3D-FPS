@@ -1,0 +1,8 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -490,3 +490,3 @@
+         NextSpawn=Now+(Spawned?2.:(Retry?1.:3.));
+-        if(Spawned)Checkpoint();
++        if(Spawned)SaveRaiderChange(Kind);
+         if(!Spawned&&Now>=NextSpawnLog)

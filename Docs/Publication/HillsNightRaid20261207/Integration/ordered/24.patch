@@ -1,0 +1,149 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+@@ -116,2 +116,6 @@
+             LastEliteSpawned=PendingSave->LastEliteSpawned;
++            LordDraw=PendingSave->LordDraw;
++            LastLordSpawned=PendingSave->LastLordSpawned;
++            if (PendingSave->Version<4 && bLordSpawned)
++                LastLordSpawned=HillsRaidRoster::SaveName(EHillsRaidKind::BlindSupplicant);
+             if (PendingSave->Version==2)
+@@ -291,3 +295,3 @@
+ {
+-    if (Kind==EHillsRaidKind::BlindSupplicant) Checkpoint();
++    if (LordPool.Contains(Kind)) Checkpoint();
+     else bFrameCheckpointPending=bSaveWritable;
+@@ -307,2 +311,3 @@
+     Save->EliteDraw=EliteDraw;Save->LastEliteSpawned=LastEliteSpawned;
++    Save->LordDraw=LordDraw;Save->LastLordSpawned=LastLordSpawned;
+     Save->NormalSpawned=NormalSpawnedThisNight;Save->bLordKilled=bLordKilled;
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -126,3 +126,3 @@
+         }
+-        else if (Raider->Kind==EHillsRaidKind::BlindSupplicant)
++        else if (LordPool.Contains(Raider->Kind))
+         {
+@@ -255,10 +255,11 @@
+ }
+-EHillsRaidKind UHillsNightRaidSubsystem::NextEliteKind()
++EHillsRaidKind UHillsNightRaidSubsystem::NextReinforcementKind(bool bLord)
+ {
+-    // Reconstruct the same nightly order from the world seed; only its cursor is saved.
+-    // Sampling elites must not consume the portal's placement random stream.
++    // Elites rotate within a night. Lords rotate across successful nights in this world.
++    // Both decks are independent of portal placement and resume from the saved cursor.
+     const uint32 WorldSeed=uint32(Hills->PlaythroughSeed ? Hills->PlaythroughSeed : Hills->Seed);
+-    FRandomStream Shuffle(int32(WorldSeed ^ (uint32(NightSerial)*196613u) ^ 0x454c4954u));
++    const uint32 DeckSeed=bLord ? WorldSeed ^ 0x4c4f5244u : WorldSeed ^ (uint32(NightSerial)*196613u) ^ 0x454c4954u;
++    FRandomStream Shuffle{int32(DeckSeed)};
+     TArray<EHillsRaidKind,TInlineAllocator<12>> Order;
+-    Order.Append(ElitePool);
++    Order.Append(bLord ? LordPool : ElitePool);
+     for(int32 Index=Order.Num()-1;Index>0;--Index)
+@@ -266,5 +267,8 @@
+     const uint32 Count=uint32(Order.Num());
+-    if(Count>1 && EliteRetry.BlockedAttempts==0 && HillsRaidRoster::SaveName(Order[EliteDraw%Count])==LastEliteSpawned)
+-        ++EliteDraw;
+-    return Order[EliteDraw%Count];
++    uint32& Draw=bLord ? LordDraw : EliteDraw;
++    const FName LastSpawned=bLord ? LastLordSpawned : LastEliteSpawned;
++    const auto& Retry=bLord ? LordRetry : EliteRetry;
++    if(Count>1 && Retry.BlockedAttempts==0 && HillsRaidRoster::SaveName(Order[Draw%Count])==LastSpawned)
++        ++Draw;
++    return Order[Draw%Count];
+ }
+@@ -469,3 +473,3 @@
+     {WaveRemaining=WaveSize;NextWave=Now+WaveInterval;}
+-    const bool LordDue=!bLordSpawned && EliteKills>=ElitesPerLord && Now>=LordRetry.NextAttempt;
++    const bool LordDue=!bLordSpawned && EliteKills>=ElitesPerLord && !LordPool.IsEmpty() && Now>=LordRetry.NextAttempt;
+     const bool EliteDue=PendingElites>0 && !ElitePool.IsEmpty() && Now>=EliteRetry.NextAttempt;
+@@ -477,4 +481,4 @@
+         {
+-            if(LordDue){Kind=EHillsRaidKind::BlindSupplicant;Retry=&LordRetry;}
+-            else if(EliteDue){Kind=NextEliteKind();Retry=&EliteRetry;}
++            if(LordDue){Kind=NextReinforcementKind(true);Retry=&LordRetry;}
++            else if(EliteDue){Kind=NextReinforcementKind(false);Retry=&EliteRetry;}
+         }
+@@ -497,3 +501,8 @@
+         {
+-            if(Retry==&LordRetry) bLordSpawned=true;
++            if(Retry==&LordRetry)
++            {
++                bLordSpawned=true;
++                LastLordSpawned=HillsRaidRoster::SaveName(Kind);
++                UE_LOG(LogTemp,Display,TEXT("HILLS_RAID lord spawned night=%d species=%s"),NightSerial,*LastLordSpawned.ToString());
++            }
+             else if(Retry==&EliteRetry)
+@@ -509,2 +518,3 @@
+         if(Retry==&EliteRetry && !Waiting)++EliteDraw;
++        if(Retry==&LordRetry && !Waiting)++LordDraw;
+         if(Retry)
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+@@ -65,3 +65,3 @@
+     UFUNCTION() void RaiderDamaged(AActor* DamagedActor,float Damage,const UDamageType* DamageType,AController* Instigator,AActor* Causer);
+-    EHillsRaidKind NextEliteKind();
++    EHillsRaidKind NextReinforcementKind(bool bLord);
+     UPROPERTY() TObjectPtr<class UHillsNightRaidSave> PendingSave;
+@@ -102,4 +102,7 @@
+     TArray<EHillsRaidKind> ElitePool;
++    TArray<EHillsRaidKind> LordPool;
+     uint32 EliteDraw=0;
+     FName LastEliteSpawned=NAME_None;
++    uint32 LordDraw=0;
++    FName LastLordSpawned=NAME_None;
+     TSharedPtr<FStreamableHandle> Preload;
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp b/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
+@@ -38,3 +38,3 @@
+     // first spawn and an existing-wave join avoid synchronous animation loads.
+-    for(const TCHAR* Role:{TEXT("Nurse"),TEXT("FatZombie"),TEXT("Mutant3")})
++    for(const TCHAR* Role:{TEXT("Nurse"),TEXT("FatZombie"),TEXT("Mutant3"),TEXT("Witch")})
+     {
+@@ -130,2 +130,8 @@
+     // delegate could otherwise count the same failed request twice.
++    // M66 and the foreman use these soft visual assets in combat. Preload them with
++    // the roster, but retain the effects' normal fallback if a cosmetic is unavailable.
++    Requested.Emplace(TEXT("/Game/Monsters/IncineratorBossM66/NetworkAudioV19/NS_M66HistorySoot.NS_M66HistorySoot"));
++    for (const TCHAR* Name : {TEXT("M_ForemanRallyWave"), TEXT("M_ForemanInspireFootRing"),
++        TEXT("M_ForemanSummonFissure"), TEXT("M_ForemanSummonBlackSmoke")})
++        Requested.Emplace(FString::Printf(TEXT("/Game/Monsters/ForemanZombie/VFX/%s.%s"),Name,Name));
+     Preload=UAssetManager::GetStreamableManager().RequestAsyncLoad(Requested,FStreamableDelegate(),
+@@ -142,2 +148,3 @@
+     TArray<EHillsRaidKind> ReadyElites;
++    TArray<EHillsRaidKind> ReadyLords;
+     ReadyClasses.Reserve(int32(EHillsRaidKind::Count));
+@@ -163,4 +170,7 @@
+         FMonsterCoreStats Stats;
+-        if (MonsterCoreStats::Get(Defaults, Stats) && Stats.Rank == EMonsterRank::Elite)
+-            ReadyElites.Add(Kind);
++        if (MonsterCoreStats::Get(Defaults, Stats))
++        {
++            if (Stats.Rank == EMonsterRank::Elite) ReadyElites.Add(Kind);
++            else if (Stats.Rank == EMonsterRank::Lord) ReadyLords.Add(Kind);
++        }
+         ReadyClasses.Add(Type);
+@@ -172,4 +182,10 @@
+     }
++    if (ReadyLords.IsEmpty())
++    {
++        RecordAssetFailure(TEXT("outdoor raid roster has no lord-ranked combatants"));
++        return;
++    }
+     MonsterClasses = MoveTemp(ReadyClasses);
+     ElitePool = MoveTemp(ReadyElites);
++    LordPool = MoveTemp(ReadyLords);
+     bAssetsReady=true;
+@@ -179,4 +195,6 @@
+         [](EHillsRaidKind Kind){return HillsRaidRoster::SaveName(Kind).ToString();});
+-    UE_LOG(LogTemp,Display,TEXT("HILLS_RAID resources ready mode=%d species=%d elites=%d elite_pool=%s"),
+-        int32(GetWorld()->GetNetMode()),MonsterClasses.Num(),ElitePool.Num(),*EliteNames);
++    const FString LordNames=FString::JoinBy(LordPool,TEXT(","),
++        [](EHillsRaidKind Kind){return HillsRaidRoster::SaveName(Kind).ToString();});
++    UE_LOG(LogTemp,Display,TEXT("HILLS_RAID resources ready mode=%d species=%d elites=%d elite_pool=%s lords=%d lord_pool=%s"),
++        int32(GetWorld()->GetNetMode()),MonsterClasses.Num(),ElitePool.Num(),*EliteNames,LordPool.Num(),*LordNames);
+ }

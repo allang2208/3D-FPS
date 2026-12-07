@@ -1,0 +1,138 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -251,3 +251,3 @@
+ }
+-UHillsNightRaidSubsystem::ESpawnResult UHillsNightRaidSubsystem::SpawnOne(EHillsRaidKind Kind)
++UHillsNightRaidSubsystem::ESpawnResult UHillsNightRaidSubsystem::SpawnOne(EHillsRaidKind Kind,int32 BlockedReinforcementAttempts)
+ {
+@@ -277,2 +277,4 @@
+     const FVector Forward=Portal->GetActorForwardVector(),Right=Portal->GetActorRightVector();
++    // Wider exits must not let a reinforcement bypass a player guarding the portal mouth.
++    if(BlockedReinforcementAttempts>0 && IsPlayerNear(PortalSite+Forward*250.,600.f))return ESpawnResult::PlayerNearby;
+     ESpawnResult Failure=ESpawnResult::NoSpawnFloor;bool PlayerAtValidExit=false;
+@@ -280,3 +282,21 @@
+     {
+-        const FVector Probe=PortalSite+Forward*Random.FRandRange(180.f,330.f)+Right*Random.FRandRange(-90.f,90.f);
++        FVector Probe;
++        const auto& Site=Hills->GetVillageSite();
++        const bool OuterApproach=BlockedReinforcementAttempts>=3 && Try==2 && Site.bPlaced && Hills->IsForestVillage();
++        if(OuterApproach)
++        {
++            // These exterior approaches are in the village invoker; keep the functioning portal for ordinary waves.
++            const double Side=Random.RandRange(0,1)?1.:-1.;
++            const FVector2D XY=Site.World(Side*(Site.WallHalfSize().X+Random.FRandRange(1800.f,3000.f)),
++                Site.GateY(Side)+Random.FRandRange(-550.f,550.f));
++            if(!ForestVillageMap::Bounds().IsInside(XY)||Hills->SurfaceNormal(XY.X,XY.Y).Z<.87 ||
++                Hills->SampleForestWater(XY.X,XY.Y).Wet || Hills->SampleRiver(XY.X,XY.Y).Wet>.01)continue;
++            Probe=FVector(XY,Hills->Height(XY.X,XY.Y));
++        }
++        else if(BlockedReinforcementAttempts>0 && Try>0)
++        {
++            const double Side=Try==1?-1.:1.;
++            Probe=PortalSite+Forward*Random.FRandRange(300.f,600.f)+Right*(Side*Random.FRandRange(220.f,460.f));
++        }
++        else Probe=PortalSite+Forward*Random.FRandRange(180.f,330.f)+Right*Random.FRandRange(-90.f,90.f);
+         FNavLocation Ground;
+@@ -284,2 +304,10 @@
+         {Failure=ESpawnResult::NoSpawnFloor;continue;}
++        if(OuterApproach && FMath::Abs(Ground.Location.Z-Probe.Z)>80.){Failure=ESpawnResult::NoSpawnFloor;continue;}
++        const FVector Center=Ground.Location+FVector(0,0,HalfHeight+4.);
++        // Cheap rejection before synchronous path searches. A distant gate arrival
++        // also keeps the same player exclusion distance as a newly placed portal.
++        if(IsPlayerNear(Center,OuterApproach?3500.f:600.f)){PlayerAtValidExit=true;continue;}
++        FCollisionQueryParams Query(SCENE_QUERY_STAT(RaidEmergence),false);
++        if(GetWorld()->OverlapBlockingTestByChannel(Center,FQuat::Identity,ECC_Pawn,FCollisionShape::MakeCapsule(Radius,HalfHeight),Query))
++        {Failure=ESpawnResult::Occupied;continue;}
+         bool Connected=false;
+@@ -292,10 +320,4 @@
+         if(!Connected){Failure=Goals.IsEmpty()?ESpawnResult::NoShrineApproach:ESpawnResult::NoRoute;continue;}
+-        const FVector Center=Ground.Location+FVector(0,0,HalfHeight+4.);
+-        // Waiting for a player to leave is an intentional pause, not a bad portal.
+-        // Check before overlap so a player standing in the capsule is also a pause.
+-        if(IsPlayerNear(Center,600.f)){PlayerAtValidExit=true;continue;}
+-        FCollisionQueryParams Query(SCENE_QUERY_STAT(RaidEmergence),false);
+-        if(GetWorld()->OverlapBlockingTestByChannel(Center,FQuat::Identity,ECC_Pawn,FCollisionShape::MakeCapsule(Radius,HalfHeight),Query))
+-        {Failure=ESpawnResult::Occupied;continue;}
+-        const FTransform Transform(PortalFacing,Center);
++        const FRotator Facing=OuterApproach ? (Shrine->GetActorLocation()-Center).GetSafeNormal2D().Rotation() : PortalFacing;
++        const FTransform Transform(Facing,Center);
+         auto* Monster=CreateRaider(Kind,Transform,NightSerial);
+@@ -399,2 +421,3 @@
+         UGameplayStatics::FinishSpawningActor(Door,Placement);Portal=Door;
++        EliteRetry={};LordRetry={};bOrdinaryTurn=false;
+         NextSpawn=Now+WarmupSeconds;
+@@ -413,10 +436,17 @@
+     {WaveRemaining=WaveSize;NextWave=Now+WaveInterval;}
+-    const bool LordDue=!bLordSpawned && EliteKills>=ElitesPerLord;
+-    if((LordDue || PendingElites>0 || WaveRemaining>0) && Now>=NextSpawn)
++    const bool LordDue=!bLordSpawned && EliteKills>=ElitesPerLord && Now>=LordRetry.NextAttempt;
++    const bool EliteDue=PendingElites>0 && Now>=EliteRetry.NextAttempt;
++    if((LordDue || EliteDue || WaveRemaining>0) && Now>=NextSpawn)
+     {
+-        EHillsRaidKind Kind;
+-        if(LordDue) Kind=EHillsRaidKind::Lord;
+-        else if(PendingElites>0) Kind=EHillsRaidKind::Elite;
+-        else Kind=NormalSpawnedThisNight%3==2 ? EHillsRaidKind::Fat : EHillsRaidKind::Nurse;
+-        ESpawnResult Result=SpawnOne(Kind);
++        EHillsRaidKind Kind=NormalSpawnedThisNight%3==2 ? EHillsRaidKind::Fat : EHillsRaidKind::Nurse;
++        FReinforcementRetry* Retry=nullptr;
++        if(!bOrdinaryTurn || WaveRemaining==0)
++        {
++            if(LordDue){Kind=EHillsRaidKind::Lord;Retry=&LordRetry;}
++            else if(EliteDue){Kind=EHillsRaidKind::Elite;Retry=&EliteRetry;}
++        }
++        // At most one species is probed per update. An owed ordinary slot gets
++        // the following turn even with a backlog of earned reinforcements.
++        bOrdinaryTurn=Retry!=nullptr;
++        ESpawnResult Result=SpawnOne(Kind,Retry?Retry->BlockedAttempts:0);
+         const bool NavigationFailure=Result==ESpawnResult::NoNavigation||Result==ESpawnResult::NoSpawnFloor
+@@ -437,7 +467,16 @@
+             else {++NormalSpawnedThisNight;--WaveRemaining;}
+-            SpawnFailures=0;
+         }
+-        else if(Result==ESpawnResult::PlayerNearby||Result==ESpawnResult::NavigationPending)SpawnFailures=0;
++        const bool Waiting=Result==ESpawnResult::PlayerNearby||Result==ESpawnResult::NavigationPending;
++        if(Retry)
++        {
++            if(Spawned)*Retry={};
++            else
++            {
++                if(!Waiting)Retry->BlockedAttempts=FMath::Min(Retry->BlockedAttempts+1,3);
++                Retry->NextAttempt=Now+(Waiting?3.:8.);
++            }
++        }
++        else if(Spawned||Waiting)SpawnFailures=0;
+         else ++SpawnFailures;
+-        NextSpawn=Now+(Spawned?2.:3.);
++        NextSpawn=Now+(Spawned?2.:(Retry?1.:3.));
+         if(Spawned)Checkpoint();
+@@ -447,7 +486,6 @@
+             UE_LOG(LogTemp,Warning,TEXT("HILLS_RAID spawn waiting reason=%s next=%s failures=%d spawned=%d remaining=%d"),
+-                SpawnResultName(Result),*HillsRaidRoster::SaveName(Kind).ToString(),SpawnFailures,SpawnedThisNight,WaveRemaining);
++                SpawnResultName(Result),*HillsRaidRoster::SaveName(Kind).ToString(),Retry?Retry->BlockedAttempts:SpawnFailures,SpawnedThisNight,WaveRemaining);
+         }
+-        // Recover after any blocked wave/species, not only before the first nurse.
+-        // Relocating preserves the ordinary wave and any earned reinforcement.
+-        if(SpawnFailures>=10)
++        // Only a failing ordinary exit can relocate the shared portal.
++        if(!Retry && SpawnFailures>=10)
+         {
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+@@ -73,3 +73,3 @@
+     bool IsPlayerNear(const FVector& Point,float Distance) const;
+-    ESpawnResult SpawnOne(EHillsRaidKind Kind);
++    ESpawnResult SpawnOne(EHillsRaidKind Kind,int32 BlockedReinforcementAttempts);
+     static const TCHAR* SpawnResultName(ESpawnResult Result);
+@@ -99,2 +99,9 @@
+     int32 SpawnFailures=0,GroundWaitAttempts=0;
++    struct FReinforcementRetry
++    {
++        int32 BlockedAttempts=0;
++        double NextAttempt=0.;
++    };
++    FReinforcementRetry EliteRetry,LordRetry;
++    bool bOrdinaryTurn=false;
+     static constexpr int32 MaxLiveRaiders = 36;

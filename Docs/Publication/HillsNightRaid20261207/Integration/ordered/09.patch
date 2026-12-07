@@ -1,0 +1,159 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -426,5 +426,5 @@
+
+-TOptional<bool> UHillsNightRaidSubsystem::GetVillageDoorAlert() const
++TOptional<bool> UHillsNightRaidSubsystem::GetVillageAlert() const
+ {
+-    return bEnabled ? bShopDoorsClosedForInvasion : TOptional<bool>(false);
++    return bEnabled ? PublishedVillageAlert : TOptional<bool>(false);
+ }
+@@ -458,6 +458,6 @@
+     const bool bInvasion = Status.IsAlertActive();
+-    if(!bShopDoorsClosedForInvasion.IsSet()||*bShopDoorsClosedForInvasion!=bInvasion)
++    if(!PublishedVillageAlert.IsSet() || PublishedVillageAlert.GetValue()!=bInvasion)
+     {
+-        const bool bPlaySound=bShopDoorsClosedForInvasion.IsSet();
+-        bShopDoorsClosedForInvasion=bInvasion;
++        const bool bPlaySound = PublishedVillageAlert.IsSet();
++        PublishedVillageAlert = bInvasion;
+         VillageHouseDoors::ApplyInvasionState(World,bInvasion,bPlaySound);
+@@ -467,3 +467,3 @@
+ {
+-    bShopDoorsClosedForInvasion.Reset();
++    PublishedVillageAlert.Reset();
+     ReleaseNetworkLoadingPolicy();
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+@@ -48,3 +48,4 @@
+     const AChapelShrine* GetStatusShrine() const;
+-    TOptional<bool> GetVillageDoorAlert() const;
++    /** Unset on authority until the saved clock and invasion state have been applied. */
++    TOptional<bool> GetVillageAlert() const;
+ private:
+@@ -98,3 +99,3 @@
+     void PublishVillageRaidStatus(UWorld& World);
+-    TOptional<bool> bShopDoorsClosedForInvasion;
++    TOptional<bool> PublishedVillageAlert;
+ };
+diff --git a/Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.cpp b/Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.cpp
+@@ -838,3 +838,3 @@
+     const auto* Raid = GetWorld()->GetSubsystem<UHillsNightRaidSubsystem>();
+-    if (Raid && !Raid->GetVillageDoorAlert().IsSet()) return;
++    if (Raid && !Raid->GetVillageAlert().IsSet()) return;
+     const int32 CurrentDay = Weather->GetScheduleDay();
+diff --git a/Source/FPSGAME/WorldGeneration/QuarryOperationsSubsystem.cpp b/Source/FPSGAME/WorldGeneration/QuarryOperationsSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/QuarryOperationsSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/QuarryOperationsSubsystem.cpp
+@@ -949,3 +949,3 @@
+     const auto* Raid = GetWorld()->GetSubsystem<UHillsNightRaidSubsystem>();
+-    if (Raid && !Raid->GetVillageDoorAlert().IsSet()) return;
++    if (Raid && !Raid->GetVillageAlert().IsSet()) return;
+     const int32 CurrentDay = Weather->GetScheduleDay();
+diff --git a/Source/FPSGAME/WorldGeneration/VillageOutpostPersistence.cpp b/Source/FPSGAME/WorldGeneration/VillageOutpostPersistence.cpp
+--- a/Source/FPSGAME/WorldGeneration/VillageOutpostPersistence.cpp
++++ b/Source/FPSGAME/WorldGeneration/VillageOutpostPersistence.cpp
+@@ -79,3 +79,3 @@
+     const auto* Raid = World->GetSubsystem<UHillsNightRaidSubsystem>();
+-    if (Raid && !Raid->GetVillageDoorAlert().IsSet()) return;
++    if (Raid && !Raid->GetVillageAlert().IsSet()) return;
+     const int32 Today = SkyWeather->GetScheduleDay();
+diff --git a/Source/FPSGAME/WorldGeneration/WitchHutOutpostSubsystem.cpp b/Source/FPSGAME/WorldGeneration/WitchHutOutpostSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/WitchHutOutpostSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/WitchHutOutpostSubsystem.cpp
+@@ -1145,3 +1145,3 @@
+     const UHillsNightRaidSubsystem* Raid = World->GetSubsystem<UHillsNightRaidSubsystem>();
+-    if (Raid && !Raid->GetVillageDoorAlert().IsSet()) return;
++    if (Raid && !Raid->GetVillageAlert().IsSet()) return;
+     const int32 CurrentDay = Weather->GetScheduleDay();
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+@@ -2,2 +2,3 @@
+ #include "HillsNightRaidSave.h"
++#include "HillsRaidRoster.h"
+ #include "TemperateHillsWorld.h"
+@@ -6,3 +7,2 @@
+ #include "../Monsters/NurseZombie.h"
+-#include "../Monsters/FatZombie.h"
+ #include "../Monsters/MonsterAIController.h"
+@@ -25,3 +25,4 @@
+         PendingSave=Cast<UHillsNightRaidSave>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
+-        if(PendingSave&&(PendingSave->Version!=1||PendingSave->WorldId!=Hills->WorldId||PendingSave->Seed!=Hills->Seed))
++        if(PendingSave&&(PendingSave->Version<1||PendingSave->Version>UHillsNightRaidSave::CurrentVersion||
++            PendingSave->WorldId!=Hills->WorldId||PendingSave->Seed!=Hills->Seed))
+         {PendingSave=nullptr;bSaveWritable=false;UE_LOG(LogTemp,Error,TEXT("HILLS_RAID incompatible sidecar retained: %s"),*SaveSlot);}
+@@ -42,2 +43,8 @@
+             SpawnedThisNight=FMath::Max(0,PendingSave->Spawned);WaveRemaining=FMath::Max(0,PendingSave->WaveRemaining);
++            // v1 had neither confirmed kills nor a birth night for its survivors.
++            // Its tagged fields therefore load as zero progress and unknown origin.
++            NormalKills=FMath::Max(0,PendingSave->NormalKills);
++            EliteKills=FMath::Max(0,PendingSave->EliteKills);
++            PendingElites=FMath::Max(0,PendingSave->PendingElites);
++            bLordSpawned=PendingSave->bLordSpawned;
+             Random.Initialize(PendingSave->RandomSeed);PortalSite=PendingSave->PortalSite;PortalFacing=PendingSave->PortalFacing;
+@@ -73,10 +80,16 @@
+
+-ANurseZombie* UHillsNightRaidSubsystem::CreateRaider(bool Heavy,const FTransform& Transform,float SavedHealth)
++ANurseZombie* UHillsNightRaidSubsystem::CreateRaider(EHillsRaidKind Kind,const FTransform& Transform,int32 OriginSerial,float SavedHealth)
+ {
+-    if(!MonsterClasses.IsValidIndex(Heavy?1:0)||!Shrine.IsValid())return nullptr;
+-    auto* Monster=GetWorld()->SpawnActorDeferred<ANurseZombie>(MonsterClasses[Heavy?1:0],Transform,Portal.Get(),nullptr,ESpawnActorCollisionHandlingMethod::DontSpawnIfColliding);
++    const int32 Index=static_cast<int32>(Kind);
++    if(!MonsterClasses.IsValidIndex(Index)||!MonsterClasses[Index]||!Shrine.IsValid())return nullptr;
++    auto* Monster=GetWorld()->SpawnActorDeferred<ANurseZombie>(MonsterClasses[Index],Transform,Portal.Get(),nullptr,ESpawnActorCollisionHandlingMethod::DontSpawnIfColliding);
+     if(!Monster)return nullptr;
+     Monster->Tags.AddUnique(TEXT("HillsNightRaider"));Monster->AggroRadius=2200.f;
+-    if(Heavy)
+-    {auto* Move=Monster->GetCharacterMovement();Move->SetUpdateNavAgentWithOwnersCollisions(false);Move->NavAgentProps.AgentRadius=62.f;Move->NavAgentProps.AgentHeight=204.f;}
++    Monster->NightRaidKind=Kind;
++    Monster->NightRaidOriginSerial=OriginSerial;
++    const FNavAgentProperties Agent=HillsRaidRoster::NavAgent(*MonsterClasses[Index]->GetDefaultObject<ANurseZombie>(),Kind);
++    auto* Move=Monster->GetCharacterMovement();
++    Move->SetUpdateNavAgentWithOwnersCollisions(false);
++    Move->NavAgentProps.AgentRadius=Agent.AgentRadius;
++    Move->NavAgentProps.AgentHeight=Agent.AgentHeight;
+     UGameplayStatics::FinishSpawningActor(Monster,Transform);
+@@ -93,4 +106,5 @@
+ {
+-    const bool Heavy=Saved.Kind==TEXT("fat");
+-    const auto* Defaults=MonsterClasses[Heavy?1:0]->GetDefaultObject<ANurseZombie>();
++    const auto Kind=HillsRaidRoster::FromSaveName(Saved.Kind);
++    if(!Kind.IsSet())return nullptr;
++    const auto* Defaults=MonsterClasses[static_cast<int32>(Kind.GetValue())]->GetDefaultObject<ANurseZombie>();
+     const float Half=Defaults->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+@@ -103,3 +117,3 @@
+         Probe.Z=Floor.ImpactPoint.Z+Half+3.;
+-        return CreateRaider(Heavy,FTransform(Saved.Transform.GetRotation(),Probe,Saved.Transform.GetScale3D()),Saved.Health);
++        return CreateRaider(Kind.GetValue(),FTransform(Saved.Transform.GetRotation(),Probe,Saved.Transform.GetScale3D()),Saved.OriginSerial,Saved.Health);
+     };
+@@ -117,5 +131,3 @@
+     auto* Nav=FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+-    FNavAgentProperties Agent=Defaults->GetNavAgentPropertiesRef();
+-    Agent.AgentRadius=Heavy?62.f:Defaults->GetCapsuleComponent()->GetScaledCapsuleRadius();
+-    Agent.AgentHeight=Heavy?204.f:Half*2.f;
++    const FNavAgentProperties Agent=HillsRaidRoster::NavAgent(*Defaults,Kind.GetValue());
+     const auto* Data=Nav?Nav->GetNavDataForProps(Agent,Site.Ground):nullptr;
+@@ -182,4 +194,7 @@
+     auto* Save=NewObject<UHillsNightRaidSave>(this);const double Now=GetWorld()->GetTimeSeconds();
++    Save->Version=UHillsNightRaidSave::CurrentVersion;
+     Save->WorldId=Hills->WorldId;Save->Seed=Hills->Seed;Save->Weather=Weather->CapturePersistentState();
+     Save->Night=bNight;Save->NightSerial=NightSerial;Save->Spawned=SpawnedThisNight;Save->WaveRemaining=WaveRemaining;Save->RandomSeed=Random.GetCurrentSeed();
++    Save->NormalKills=NormalKills;Save->EliteKills=EliteKills;
++    Save->PendingElites=PendingElites;Save->bLordSpawned=bLordSpawned;
+     Save->ShrineHealth=Shrine->Durability;Save->ShrineMaximum=Shrine->MaxDurability;
+@@ -190,3 +205,9 @@
+     for(const auto& Raider:Raiders)if(Raider.IsValid()&&Raider->Health>0.f)
+-    {auto& R=Save->Raiders.AddDefaulted_GetRef();R.Kind=Raider->IsA<AFatZombie>()?TEXT("fat"):TEXT("nurse");R.Transform=Raider->GetActorTransform();R.Health=Raider->Health;}
++    {
++        auto& R=Save->Raiders.AddDefaulted_GetRef();
++        R.Kind=HillsRaidRoster::SaveName(Raider->NightRaidKind);
++        R.OriginSerial=Raider->NightRaidOriginSerial;
++        R.Transform=Raider->GetActorTransform();
++        R.Health=Raider->Health;
++    }
+     if(PendingSave)

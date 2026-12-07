@@ -1,0 +1,519 @@
+{
+  "format": 1,
+  "project": "FPSGAME",
+  "feature": "Forest village night raids",
+  "sourceRange": "2026-12-01 through 2026-12-04",
+  "sourceFileCount": 108,
+  "sourceFiles": [
+    "Config/DefaultGame.ini",
+    "Source/FPSGAME/Development/HillsContinuityAudit.h",
+    "Source/FPSGAME/Development/HillsContinuityHost.cpp",
+    "Source/FPSGAME/Development/HillsContinuitySupport.cpp",
+    "Source/FPSGAME/Development/HillsContinuitySupport.h",
+    "Source/FPSGAME/Development/HillsNetLoadAudit.cpp",
+    "Source/FPSGAME/Development/HillsNetLoadAudit.h",
+    "Source/FPSGAME/FPSGAME.Build.cs",
+    "Source/FPSGAME/Monsters/BellowSacLobber.cpp",
+    "Source/FPSGAME/Monsters/BoundCongregate.cpp",
+    "Source/FPSGAME/Monsters/BoundCongregate.h",
+    "Source/FPSGAME/Monsters/BoundCongregateMelee.cpp",
+    "Source/FPSGAME/Monsters/FleshHandMonster.cpp",
+    "Source/FPSGAME/Monsters/FleshHandMonster.h",
+    "Source/FPSGAME/Monsters/ForemanZombie.cpp",
+    "Source/FPSGAME/Monsters/HandBrainMonster.cpp",
+    "Source/FPSGAME/Monsters/HandBrainMonster.h",
+    "Source/FPSGAME/Monsters/HeQueAttackSelection.cpp",
+    "Source/FPSGAME/Monsters/HeQueMonster.h",
+    "Source/FPSGAME/Monsters/HeQueSideCrush.cpp",
+    "Source/FPSGAME/Monsters/HundredEyedSlagMonster.cpp",
+    "Source/FPSGAME/Monsters/HundredEyedSlagMonster.h",
+    "Source/FPSGAME/Monsters/LanternMinerZombie.cpp",
+    "Source/FPSGAME/Monsters/LurkerM08AirCannon.cpp",
+    "Source/FPSGAME/Monsters/LurkerM08Traversal.cpp",
+    "Source/FPSGAME/Monsters/M10Mawcrawler.cpp",
+    "Source/FPSGAME/Monsters/M10Mawcrawler.h",
+    "Source/FPSGAME/Monsters/M25BiteComponent.cpp",
+    "Source/FPSGAME/Monsters/M25BiteComponent.h",
+    "Source/FPSGAME/Monsters/M25Navigation.cpp",
+    "Source/FPSGAME/Monsters/M66ClawSweep.cpp",
+    "Source/FPSGAME/Monsters/M66IncineratorMonster.h",
+    "Source/FPSGAME/Monsters/MantisM27Monster.cpp",
+    "Source/FPSGAME/Monsters/MantisM27Pounce.cpp",
+    "Source/FPSGAME/Monsters/MonsterAIController.cpp",
+    "Source/FPSGAME/Monsters/MonsterAIController.h",
+    "Source/FPSGAME/Monsters/MonsterAwareness.cpp",
+    "Source/FPSGAME/Monsters/MonsterBTNodes.cpp",
+    "Source/FPSGAME/Monsters/MonsterNightRaid.cpp",
+    "Source/FPSGAME/Monsters/Mutant3Feral.cpp",
+    "Source/FPSGAME/Monsters/NurseZombie.cpp",
+    "Source/FPSGAME/Monsters/PoisonMaggotMonster.cpp",
+    "Source/FPSGAME/Monsters/PoisonMaggotMonster.h",
+    "Source/FPSGAME/Monsters/PoisonMaggotProjectile.cpp",
+    "Source/FPSGAME/Monsters/RootCrownRigPreview.h",
+    "Source/FPSGAME/Monsters/RootCrownSlash.cpp",
+    "Source/FPSGAME/Monsters/SpiralPillarM14.cpp",
+    "Source/FPSGAME/Monsters/SpiralPillarM14.h",
+    "Source/FPSGAME/Monsters/SpiralPillarM14Attacks.cpp",
+    "Source/FPSGAME/Monsters/UnknownHumanoid.cpp",
+    "Source/FPSGAME/Monsters/UnknownHumanoid.h",
+    "Source/FPSGAME/Monsters/UnknownHumanoidBow.cpp",
+    "Source/FPSGAME/Monsters/UnknownHumanoidBow.h",
+    "Source/FPSGAME/Monsters/UnknownHumanoidFocus.cpp",
+    "Source/FPSGAME/Monsters/UnknownHumanoidLoadout.cpp",
+    "Source/FPSGAME/Monsters/UnknownHumanoidMagic.cpp",
+    "Source/FPSGAME/Monsters/VortexCofferM25.h",
+    "Source/FPSGAME/Monsters/WitchMonster.cpp",
+    "Source/FPSGAME/Monsters/WitchProjectile.cpp",
+    "Source/FPSGAME/Monsters/WitchProjectile.h",
+    "Source/FPSGAME/Monsters/WolfMonster.cpp",
+    "Source/FPSGAME/Monsters/WolfMonster.h",
+    "Source/FPSGAME/Production/ProductionHarvestSubsystem.cpp",
+    "Source/FPSGAME/UI/ColdSteelHUDTimeline.cpp",
+    "Source/FPSGAME/UI/ColdSteelWarehouseModel.cpp",
+    "Source/FPSGAME/UI/TransitLoadingSubsystem.cpp",
+    "Source/FPSGAME/UI/TransitLoadingSubsystem.h",
+    "Source/FPSGAME/UI/TransitStartupMenu.cpp",
+    "Source/FPSGAME/WorldGeneration/ChapelShrine.cpp",
+    "Source/FPSGAME/WorldGeneration/ChapelShrine.h",
+    "Source/FPSGAME/WorldGeneration/ForestVillage.cpp",
+    "Source/FPSGAME/WorldGeneration/ForestVillageEntry.cpp",
+    "Source/FPSGAME/WorldGeneration/HighVillageDefense.cpp",
+    "Source/FPSGAME/WorldGeneration/HillsNavigationSystem.cpp",
+    "Source/FPSGAME/WorldGeneration/HillsNavigationSystem.h",
+    "Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp",
+    "Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp",
+    "Source/FPSGAME/WorldGeneration/HillsNightRaidSave.h",
+    "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+    "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h",
+    "Source/FPSGAME/WorldGeneration/HillsNightReplicationGate.cpp",
+    "Source/FPSGAME/WorldGeneration/HillsNightReplicationGate.h",
+    "Source/FPSGAME/WorldGeneration/HillsRaidRoster.cpp",
+    "Source/FPSGAME/WorldGeneration/HillsRaidRoster.h",
+    "Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.cpp",
+    "Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.h",
+    "Source/FPSGAME/WorldGeneration/QuarryOperationsSubsystem.cpp",
+    "Source/FPSGAME/WorldGeneration/QuarryOperationsSubsystem.h",
+    "Source/FPSGAME/WorldGeneration/TemperateHillsStreamingPreparation.cpp",
+    "Source/FPSGAME/WorldGeneration/TemperateHillsTerrain.cpp",
+    "Source/FPSGAME/WorldGeneration/TemperateHillsWorld.cpp",
+    "Source/FPSGAME/WorldGeneration/TemperateHillsWorld.h",
+    "Source/FPSGAME/WorldGeneration/TemperateVillagePlans.cpp",
+    "Source/FPSGAME/WorldGeneration/VillageDefenseCombat.cpp",
+    "Source/FPSGAME/WorldGeneration/VillageDefenseCombat.h",
+    "Source/FPSGAME/WorldGeneration/VillageDefenseGate.cpp",
+    "Source/FPSGAME/WorldGeneration/VillageDefenseSection.cpp",
+    "Source/FPSGAME/WorldGeneration/VillageDefenseSection.h",
+    "Source/FPSGAME/WorldGeneration/VillageHouseDoors.cpp",
+    "Source/FPSGAME/WorldGeneration/VillageHouseDoors.h",
+    "Source/FPSGAME/WorldGeneration/VillageOutpostPersistence.cpp",
+    "Source/FPSGAME/WorldGeneration/VillageOutpostUpgrades.h",
+    "Source/FPSGAME/WorldGeneration/VillageSiegeRoutes.cpp",
+    "Source/FPSGAME/WorldGeneration/VillageSiegeRoutes.h",
+    "Source/FPSGAME/WorldGeneration/WitchHutOutpostSubsystem.cpp",
+    "Source/FPSGAME/WorldGeneration/WitchHutOutpostSubsystem.h",
+    "Tools/WorldGeneration/HillsContinuity/Run.ps1",
+    "Tools/WorldGeneration/HillsNetLoad/Run.ps1"
+  ],
+  "implementation": [
+    "Source/FPSGAME/WorldGeneration/HillsRaidRoster.cpp",
+    "Source/FPSGAME/WorldGeneration/HillsRaidRoster.h",
+    "Source/FPSGAME/WorldGeneration/VillageSiegeRoutes.cpp",
+    "Source/FPSGAME/WorldGeneration/VillageSiegeRoutes.h"
+  ],
+  "sharedPatch": "Integration/night-raid-shared.patch",
+  "sharedPatchFiles": [
+    "Config/DefaultGame.ini",
+    "Source/FPSGAME/Development/HillsContinuityAudit.h",
+    "Source/FPSGAME/Development/HillsContinuityHost.cpp",
+    "Source/FPSGAME/Development/HillsContinuitySupport.cpp",
+    "Source/FPSGAME/Development/HillsContinuitySupport.h",
+    "Source/FPSGAME/Development/HillsNetLoadAudit.cpp",
+    "Source/FPSGAME/Development/HillsNetLoadAudit.h",
+    "Source/FPSGAME/FPSGAME.Build.cs",
+    "Source/FPSGAME/Monsters/BellowSacLobber.cpp",
+    "Source/FPSGAME/Monsters/BoundCongregate.cpp",
+    "Source/FPSGAME/Monsters/BoundCongregate.h",
+    "Source/FPSGAME/Monsters/BoundCongregateMelee.cpp",
+    "Source/FPSGAME/Monsters/FleshHandMonster.cpp",
+    "Source/FPSGAME/Monsters/FleshHandMonster.h",
+    "Source/FPSGAME/Monsters/ForemanZombie.cpp",
+    "Source/FPSGAME/Monsters/HandBrainMonster.cpp",
+    "Source/FPSGAME/Monsters/HandBrainMonster.h",
+    "Source/FPSGAME/Monsters/HeQueAttackSelection.cpp",
+    "Source/FPSGAME/Monsters/HeQueMonster.h",
+    "Source/FPSGAME/Monsters/HeQueSideCrush.cpp",
+    "Source/FPSGAME/Monsters/HundredEyedSlagMonster.cpp",
+    "Source/FPSGAME/Monsters/HundredEyedSlagMonster.h",
+    "Source/FPSGAME/Monsters/LanternMinerZombie.cpp",
+    "Source/FPSGAME/Monsters/LurkerM08AirCannon.cpp",
+    "Source/FPSGAME/Monsters/LurkerM08Traversal.cpp",
+    "Source/FPSGAME/Monsters/M10Mawcrawler.cpp",
+    "Source/FPSGAME/Monsters/M10Mawcrawler.h",
+    "Source/FPSGAME/Monsters/M25BiteComponent.cpp",
+    "Source/FPSGAME/Monsters/M25BiteComponent.h",
+    "Source/FPSGAME/Monsters/M25Navigation.cpp",
+    "Source/FPSGAME/Monsters/M66ClawSweep.cpp",
+    "Source/FPSGAME/Monsters/M66IncineratorMonster.h",
+    "Source/FPSGAME/Monsters/MantisM27Monster.cpp",
+    "Source/FPSGAME/Monsters/MantisM27Pounce.cpp",
+    "Source/FPSGAME/Monsters/MonsterAIController.cpp",
+    "Source/FPSGAME/Monsters/MonsterAIController.h",
+    "Source/FPSGAME/Monsters/MonsterAwareness.cpp",
+    "Source/FPSGAME/Monsters/MonsterBTNodes.cpp",
+    "Source/FPSGAME/Monsters/MonsterNightRaid.cpp",
+    "Source/FPSGAME/Monsters/Mutant3Feral.cpp",
+    "Source/FPSGAME/Monsters/NurseZombie.cpp",
+    "Source/FPSGAME/Monsters/PoisonMaggotMonster.cpp",
+    "Source/FPSGAME/Monsters/PoisonMaggotMonster.h",
+    "Source/FPSGAME/Monsters/PoisonMaggotProjectile.cpp",
+    "Source/FPSGAME/Monsters/RootCrownRigPreview.h",
+    "Source/FPSGAME/Monsters/RootCrownSlash.cpp",
+    "Source/FPSGAME/Monsters/SpiralPillarM14.cpp",
+    "Source/FPSGAME/Monsters/SpiralPillarM14.h",
+    "Source/FPSGAME/Monsters/SpiralPillarM14Attacks.cpp",
+    "Source/FPSGAME/Monsters/UnknownHumanoid.cpp",
+    "Source/FPSGAME/Monsters/UnknownHumanoid.h",
+    "Source/FPSGAME/Monsters/UnknownHumanoidBow.cpp",
+    "Source/FPSGAME/Monsters/UnknownHumanoidBow.h",
+    "Source/FPSGAME/Monsters/UnknownHumanoidFocus.cpp",
+    "Source/FPSGAME/Monsters/UnknownHumanoidLoadout.cpp",
+    "Source/FPSGAME/Monsters/UnknownHumanoidMagic.cpp",
+    "Source/FPSGAME/Monsters/VortexCofferM25.h",
+    "Source/FPSGAME/Monsters/WitchMonster.cpp",
+    "Source/FPSGAME/Monsters/WitchProjectile.cpp",
+    "Source/FPSGAME/Monsters/WitchProjectile.h",
+    "Source/FPSGAME/Monsters/WolfMonster.cpp",
+    "Source/FPSGAME/Monsters/WolfMonster.h",
+    "Source/FPSGAME/Production/ProductionHarvestSubsystem.cpp",
+    "Source/FPSGAME/UI/ColdSteelHUDTimeline.cpp",
+    "Source/FPSGAME/UI/TransitLoadingSubsystem.cpp",
+    "Source/FPSGAME/UI/TransitLoadingSubsystem.h",
+    "Source/FPSGAME/UI/TransitStartupMenu.cpp",
+    "Source/FPSGAME/WorldGeneration/ChapelShrine.cpp",
+    "Source/FPSGAME/WorldGeneration/ChapelShrine.h",
+    "Source/FPSGAME/WorldGeneration/ForestVillage.cpp",
+    "Source/FPSGAME/WorldGeneration/ForestVillageEntry.cpp",
+    "Source/FPSGAME/WorldGeneration/HighVillageDefense.cpp",
+    "Source/FPSGAME/WorldGeneration/HillsNavigationSystem.cpp",
+    "Source/FPSGAME/WorldGeneration/HillsNavigationSystem.h",
+    "Source/FPSGAME/WorldGeneration/HillsNightRaidSave.h",
+    "Source/FPSGAME/WorldGeneration/HillsNightReplicationGate.cpp",
+    "Source/FPSGAME/WorldGeneration/HillsNightReplicationGate.h",
+    "Source/FPSGAME/WorldGeneration/TemperateHillsStreamingPreparation.cpp",
+    "Source/FPSGAME/WorldGeneration/VillageDefenseCombat.cpp",
+    "Source/FPSGAME/WorldGeneration/VillageDefenseCombat.h",
+    "Source/FPSGAME/WorldGeneration/VillageDefenseGate.cpp",
+    "Source/FPSGAME/WorldGeneration/VillageDefenseSection.cpp",
+    "Source/FPSGAME/WorldGeneration/VillageDefenseSection.h",
+    "Source/FPSGAME/WorldGeneration/VillageHouseDoors.cpp",
+    "Source/FPSGAME/WorldGeneration/VillageHouseDoors.h",
+    "Tools/WorldGeneration/HillsContinuity/Run.ps1",
+    "Tools/WorldGeneration/HillsNetLoad/Run.ps1"
+  ],
+  "ordered": [
+    {
+      "patch": "Integration/ordered/01.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/02.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/03.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h"
+      ]
+    },
+    {
+      "generatePatch": "Integration/convoy-context.py",
+      "stage": "persist-forfeits"
+    },
+    {
+      "patch": "Integration/ordered/05.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/TemperateHillsWorld.cpp",
+        "Source/FPSGAME/WorldGeneration/TemperateHillsWorld.h",
+        "Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h"
+      ]
+    },
+    {
+      "generatePatch": "Integration/convoy-context.py",
+      "stage": "share-receipts"
+    },
+    {
+      "patch": "Integration/ordered/07.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/VillageOutpostPersistence.cpp"
+      ]
+    },
+    {
+      "generatePatch": "Integration/convoy-context.py",
+      "stage": "settle-claims"
+    },
+    {
+      "patch": "Integration/ordered/09.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h",
+        "Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/QuarryOperationsSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/VillageOutpostPersistence.cpp",
+        "Source/FPSGAME/WorldGeneration/WitchHutOutpostSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/10.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/11.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h",
+        "Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/12.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/13.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/14.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h",
+        "Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/15.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/16.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/17.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/18.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/19.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/20.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h",
+        "Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/21.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/22.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/23.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/24.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h",
+        "Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/25.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/26.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/27.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/28.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/29.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/30.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/31.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h"
+      ]
+    },
+    {
+      "patch": "Integration/ordered/32.patch",
+      "sourceFiles": [
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp",
+        "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h"
+      ]
+    }
+  ],
+  "cancelledEdits": [
+    "Source/FPSGAME/Monsters/NurseZombie.h"
+  ],
+  "coreSnapshot": {
+    "source": "UnifiedEntry-20261205-153710/Before",
+    "asOf": "2026-12-04",
+    "files": [
+      {
+        "path": "Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp",
+        "bytes": 10675,
+        "sha256": "8e5734764d4ed0414799364cfc11568d57d6baeea11465e2e060bc2639382d93",
+        "git_blob_sha256": "8e5734764d4ed0414799364cfc11568d57d6baeea11465e2e060bc2639382d93"
+      },
+      {
+        "path": "Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp",
+        "bytes": 19948,
+        "sha256": "c9f90673aa03f014024574670868e9f79faf42664ed46d26666f214b5c7e6051",
+        "git_blob_sha256": "c9f90673aa03f014024574670868e9f79faf42664ed46d26666f214b5c7e6051"
+      },
+      {
+        "path": "Source/FPSGAME/WorldGeneration/HillsNightRaidSave.h",
+        "bytes": 2222,
+        "sha256": "2c0a1c42f8a65bc5dd0b846add00ea7d8ef5dc972bcc3fc45cb8027eeb0485af",
+        "git_blob_sha256": "2c0a1c42f8a65bc5dd0b846add00ea7d8ef5dc972bcc3fc45cb8027eeb0485af"
+      },
+      {
+        "path": "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp",
+        "bytes": 36286,
+        "sha256": "b1e38eabb45173d06e27f60e3616e2c4f4cd8481561ccc7e1ff2dcefb221edad",
+        "git_blob_sha256": "5892cc5fb083a5ca7f2e80c5830be9fe51e6a60666f0e70b914b0000edee95c0"
+      },
+      {
+        "path": "Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h",
+        "bytes": 6633,
+        "sha256": "a7d736bba89efc0e6ad15592c67c0fbd2aa2fa46e110e9aec47bfb9f9cc876db",
+        "git_blob_sha256": "a7d736bba89efc0e6ad15592c67c0fbd2aa2fa46e110e9aec47bfb9f9cc876db"
+      },
+      {
+        "path": "Source/FPSGAME/WorldGeneration/HillsNightReplicationGate.cpp",
+        "bytes": 6669,
+        "sha256": "35a160279dee033a594bdaedb53bb18e6df294309823fad4c678d74cedc12623",
+        "git_blob_sha256": "35a160279dee033a594bdaedb53bb18e6df294309823fad4c678d74cedc12623"
+      },
+      {
+        "path": "Source/FPSGAME/WorldGeneration/HillsNightReplicationGate.h",
+        "bytes": 664,
+        "sha256": "dedd528df6f758c8b9f016b2da60b4b68eff051d25572960c3a825a99bb5581a",
+        "git_blob_sha256": "dedd528df6f758c8b9f016b2da60b4b68eff051d25572960c3a825a99bb5581a"
+      },
+      {
+        "path": "Source/FPSGAME/WorldGeneration/HillsRaidRoster.cpp",
+        "bytes": 5627,
+        "sha256": "ea3f576b15fe082338499bfdc9b93a9130de0734ae311e78274e4515181a17ea",
+        "git_blob_sha256": "ea3f576b15fe082338499bfdc9b93a9130de0734ae311e78274e4515181a17ea"
+      },
+      {
+        "path": "Source/FPSGAME/WorldGeneration/HillsRaidRoster.h",
+        "bytes": 1318,
+        "sha256": "ac6e017334b2236539b10161c5e1b003b4d4d1be14c88cad35061e4640489df0",
+        "git_blob_sha256": "ac6e017334b2236539b10161c5e1b003b4d4d1be14c88cad35061e4640489df0"
+      },
+      {
+        "path": "Source/FPSGAME/WorldGeneration/VillageSiegeRoutes.cpp",
+        "bytes": 6381,
+        "sha256": "f69dd7ade1fc664e024284a7bd13b2a90e29d9236a1d26569b2467c1e4babdac",
+        "git_blob_sha256": "f69dd7ade1fc664e024284a7bd13b2a90e29d9236a1d26569b2467c1e4babdac"
+      },
+      {
+        "path": "Source/FPSGAME/WorldGeneration/VillageSiegeRoutes.h",
+        "bytes": 1812,
+        "sha256": "d0fd32fb9f157db021c54ee3f4510d6d87fef92e261b7e4c6d68db6ba3ea989e",
+        "git_blob_sha256": "d0fd32fb9f157db021c54ee3f4510d6d87fef92e261b7e4c6d68db6ba3ea989e"
+      }
+    ]
+  }
+}

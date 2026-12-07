@@ -1,0 +1,41 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+@@ -10,6 +10,3 @@
+ #include "../Monsters/MonsterCombatComponent.h"
+-#include "../Monsters/HundredEyedSlagMonster.h"
+-#include "../Monsters/PoisonMaggotMonster.h"
+-#include "../Monsters/SpiralPillarM14.h"
+-#include "../Monsters/WolfMonster.h"
++#include "UObject/UnrealType.h"
+ #include "Components/CapsuleComponent.h"
+@@ -24,16 +21,11 @@
+ {
+-// The existing monster families own and replicate their HP independently.
+-bool RestoreRaiderHealth(ACharacter& Monster, float SavedHealth)
++// Every registered family replicates its own float Health; read the live maximum after BeginPlay scaling.
++bool RestoreRaiderHealth(ACharacter& Monster, const UMonsterCombatComponent& Combat, float SavedHealth)
+ {
+-    const auto Apply = [SavedHealth](auto& Unit)
+-    {
+-        Unit.Health = FMath::Clamp(SavedHealth, .01f, Unit.MaxHealth);
+-        return true;
+-    };
+-    if (auto* Unit = Cast<ANurseZombie>(&Monster)) return Apply(*Unit);
+-    if (auto* Unit = Cast<AWolfMonster>(&Monster)) return Apply(*Unit);
+-    if (auto* Unit = Cast<APoisonMaggotMonster>(&Monster)) return Apply(*Unit);
+-    if (auto* Unit = Cast<AHundredEyedSlagMonster>(&Monster)) return Apply(*Unit);
+-    if (auto* Unit = Cast<ASpiralPillarM14>(&Monster)) return Apply(*Unit);
+-    return false;
++    const auto* HealthField=FindFProperty<FFloatProperty>(Monster.GetClass(),GET_MEMBER_NAME_CHECKED(ANurseZombie,Health));
++    float Current=0.f, Maximum=0.f;
++    FText Name;
++    if (!HealthField || !FMath::IsFinite(SavedHealth) || !Combat.GetVitals(Current,Maximum,Name) || Maximum<=0.f) return false;
++    HealthField->SetPropertyValue_InContainer(&Monster,FMath::Clamp(SavedHealth,.01f,Maximum));
++    return true;
+ }
+@@ -192,3 +184,3 @@
+     auto* Combat=Monster->FindComponentByClass<UMonsterCombatComponent>();
+-    if(!AI||!Combat||Combat->IsDead()||(SavedHealth>=0.f&&!RestoreRaiderHealth(*Monster,SavedHealth)))
++    if(!AI||!Combat||Combat->IsDead()||(SavedHealth>=0.f&&!RestoreRaiderHealth(*Monster,*Combat,SavedHealth)))
+     {

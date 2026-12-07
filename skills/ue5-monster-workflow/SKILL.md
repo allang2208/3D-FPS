@@ -31,4 +31,6 @@ M66 焚骸的不对称绑定、侧倒/起身地形支撑、缩放根骨和权威
 
 未知的随机装备、等级伤害、移动战术、弓／双刀切换及共享动作时序，读取 [未知人形战斗合同](references/unknown-player-derived-combat.md)。 为什么：「未知人形战斗合同」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
 
+林图夜袭只出现同一种怪、扩充怪池或调整群怪攻城寻路时，读[林图夜袭怪池与攻城寻路](references/hills-night-raid-roster.md)。
+
 怪物能找到墙却停在近战范围外，或用户要求自主攻城检查时，读取 [村庄攻城与联机边界](../ue5-save-load-replication/references/village-dialogue-and-defenses.md#怪物自主破墙)。

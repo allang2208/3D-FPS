@@ -1,0 +1,82 @@
+diff --git a/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.cpp b/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.cpp
+--- a/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.cpp
++++ b/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.cpp
+@@ -255,2 +255,3 @@
+     DOREPLIFETIME(ATemperateHillsWorld,ForestGrowthDay);
++    DOREPLIFETIME(ATemperateHillsWorld,ForestRaidHostAssets);
+     DOREPLIFETIME_CONDITION(ATemperateHillsWorld,PlaythroughSeed,COND_InitialOnly);
+diff --git a/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.h b/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.h
+--- a/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.h
++++ b/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.h
+@@ -48,2 +48,8 @@
+
++UENUM()
++enum class EForestRaidAssetState : uint8
++{
++    Preparing, Ready, Failed, Disabled
++};
++
+ USTRUCT(BlueprintType)
+@@ -583,2 +589,4 @@
+     bool ForestInteractionReady(const ACharacter& Player);
++    UPROPERTY(Replicated) EForestRaidAssetState ForestRaidHostAssets=EForestRaidAssetState::Preparing;
++    bool ForestRaidEntryReady(class UTransitLoadingSubsystem* Loading);
+     void FinishForestPlayerEntry(class UTransitLoadingSubsystem* Loading);
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+@@ -164,5 +164,6 @@
+         {
+-            // An unrecoverable survivor retreats. It earns no kill reward and its
+-            // original spawn remains charged. Do not blockade the village forever.
+-            UE_LOG(LogTemp,Warning,TEXT("HILLS_RAID survivor withdrew after %d landing attempts kind=%s hp=%.1f location=%s"),
++            // No body exists to fight. Preserve the survivor for the next night
++            // without charging another spawn or blocking daytime trade and doors.
++            PendingSave->DeferredRaiders.Add(Saved);
++            UE_LOG(LogTemp,Warning,TEXT("HILLS_RAID survivor deferred until next night after %d landing attempts kind=%s hp=%.1f location=%s"),
+                 Saved.RestoreFailures,*Saved.Kind.ToString(),Saved.Health,*Saved.Transform.GetLocation().ToString());
+@@ -171,3 +172,5 @@
+     }
+-    bRestorePending=false;PendingSave=nullptr;Checkpoint();
++    bRestorePending=false;
++    if(PendingSave->DeferredRaiders.IsEmpty())PendingSave=nullptr;
++    Checkpoint();
+     UE_LOG(LogTemp,Display,TEXT("HILLS_RAID actors restored alive=%d spawned=%d remaining=%d"),LivingCount(),SpawnedThisNight,WaveRemaining);
+@@ -188,5 +191,6 @@
+     {auto& R=Save->Raiders.AddDefaulted_GetRef();R.Kind=Raider->IsA<AFatZombie>()?TEXT("fat"):TEXT("nurse");R.Transform=Raider->GetActorTransform();R.Health=Raider->Health;}
+-    if(bRestorePending&&PendingSave)
++    if(PendingSave)
+     {
+         Save->Raiders.Append(PendingSave->Raiders);
++        Save->DeferredRaiders=PendingSave->DeferredRaiders;
+         if(PendingSave->PortalActive&&!Portal.IsValid()){Save->PortalActive=true;Save->PortalAge=PendingSave->PortalAge;}
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -315,3 +315,13 @@
+         if(Portal.IsValid())Portal->ClosePortal();Portal.Reset();bSiteChosen=false;SpawnFailures=0;
+-        if(PendingSave)PendingSave->PortalActive=false;
++        if(PendingSave)
++        {
++            PendingSave->PortalActive=false;
++            if(!PendingSave->DeferredRaiders.IsEmpty())
++            {
++                for(auto& Saved:PendingSave->DeferredRaiders)Saved.RestoreFailures=2;
++                PendingSave->Raiders.Append(PendingSave->DeferredRaiders);
++                PendingSave->DeferredRaiders.Reset();
++                bRestorePending=true;
++            }
++        }
+         const int32 EventSeed=Hills->PlaythroughSeed ? Hills->PlaythroughSeed : Hills->Seed;
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+@@ -14,2 +14,3 @@
+ class AHillsNightReplicationGate;
++struct FHillsSavedRaider;
+ struct FStreamableHandle;
+@@ -52,3 +53,3 @@
+     void RestoreActors();
+-    ANurseZombie* RestoreRaider(const struct FHillsSavedRaider& Saved);
++    ANurseZombie* RestoreRaider(const FHillsSavedRaider& Saved);
+     void WorldTearingDown(UWorld* World);

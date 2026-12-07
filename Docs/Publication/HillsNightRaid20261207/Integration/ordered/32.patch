@@ -1,0 +1,135 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -405,3 +405,3 @@
+         }
+-        if(!Connected)Connected=VillageDefenseCombat::HasRoute(GetWorld(),Ground.Location,Shrine->GetActorLocation(),Nav,Data);
++        if(!Connected)Connected=VillageDefenseCombat::HasRoute(GetWorld(),Ground.Location,Shrine->GetActorLocation(),Nav,Data,Defaults);
+         if(!Connected){Failure=Goals.IsEmpty()?ESpawnResult::NoShrineApproach:ESpawnResult::NoRoute;continue;}
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp b/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightAssets.cpp
+@@ -5,2 +5,4 @@
+ #include "../Monsters/NurseZombie.h"
++#include "../Monsters/UnknownHumanoid.h"
++#include "../Development/DevelopmentSpawnComponent.h"
+ #include "../Monsters/MonsterCoreStats.h"
+@@ -25,3 +27,3 @@
+         const auto Path = HillsRaidRoster::ClassPath(static_cast<EHillsRaidKind>(Index));
+-        if (Path.IsValid()) Out.Add(Path);
++        if (Path.IsValid()) Out.AddUnique(Path);
+     }
+@@ -141,2 +143,3 @@
+     TArray<TSubclassOf<ACharacter>> ReadyClasses;
++    TArray<EHillsRaidKind> ReadyNormals;
+     TArray<EHillsRaidKind> ReadyElites;
+@@ -155,18 +158,39 @@
+         const auto* Defaults = Type->GetDefaultObject<ACharacter>();
+-        const USkeletalMesh* Mesh = FDungeonMonsterRenderPreparation::BodyMesh(Defaults);
+-        const auto* Nurse = Cast<ANurseZombie>(Defaults);
+-        if (!Mesh || (Nurse && (!Nurse->IdleClip || !Nurse->WalkClip || !Nurse->AttackClip)))
++        FMonsterCoreStats Stats;
++        if (const auto* Unknown = Cast<AUnknownHumanoid>(Defaults))
+         {
+-            RecordAssetFailure(Type->GetPathName());
+-            return;
++            // The four roles share one native class. A configured loadout supplies
++            // its body and gear asynchronously; its CDO has no single body mesh.
++            const auto* Entry = HillsRaidRoster::CatalogEntry(Kind);
++            if (!Entry || Entry->WeaponGroup.IsNone() || Entry->SpawnLevel<=0)
++            {
++                RecordAssetFailure(HillsRaidRoster::SaveName(Kind).ToString());
++                return;
++            }
++            // Only the invariant rank is needed here. Defense and level belong
++            // to the configured instance and are not taken from this CDO.
++            Unknown->CoreStats(Stats);
+         }
+-        if (Mesh->IsCompiling()) return;
+-        FMonsterCoreStats Stats;
+-        if (MonsterCoreStats::Get(Defaults, Stats))
++        else
+         {
+-            if (Stats.Rank == EMonsterRank::Elite) ReadyElites.Add(Kind);
+-            else if (Stats.Rank == EMonsterRank::Lord) ReadyLords.Add(Kind);
++            const USkeletalMesh* Mesh = FDungeonMonsterRenderPreparation::BodyMesh(Defaults);
++            const auto* Nurse = Cast<ANurseZombie>(Defaults);
++            if (!Mesh || (Nurse && (!Nurse->IdleClip || !Nurse->WalkClip || !Nurse->AttackClip)) ||
++                !MonsterCoreStats::Get(Defaults, Stats))
++            {
++                RecordAssetFailure(Type->GetPathName());
++                return;
++            }
++            if (Mesh->IsCompiling()) return;
+         }
++        if (Stats.Rank == EMonsterRank::Normal) ReadyNormals.Add(Kind);
++        else if (Stats.Rank == EMonsterRank::Elite) ReadyElites.Add(Kind);
++        else if (Stats.Rank == EMonsterRank::Lord) ReadyLords.Add(Kind);
+         ReadyClasses.Add(Type);
+     }
++    if (ReadyNormals.IsEmpty())
++    {
++        RecordAssetFailure(TEXT("outdoor raid roster has no normal-ranked combatants"));
++        return;
++    }
+     if (ReadyElites.IsEmpty())
+@@ -182,2 +206,3 @@
+     MonsterClasses = MoveTemp(ReadyClasses);
++    NormalPool = MoveTemp(ReadyNormals);
+     ElitePool = MoveTemp(ReadyElites);
+@@ -196,6 +221,8 @@
+         [](EHillsRaidKind Kind){return HillsRaidRoster::SaveName(Kind).ToString();});
++    const FString NormalNames=FString::JoinBy(NormalPool,TEXT(","),
++        [](EHillsRaidKind Kind){return HillsRaidRoster::SaveName(Kind).ToString();});
+     const FString LordNames=FString::JoinBy(LordPool,TEXT(","),
+         [](EHillsRaidKind Kind){return HillsRaidRoster::SaveName(Kind).ToString();});
+-    UE_LOG(LogTemp,Display,TEXT("HILLS_RAID resources ready mode=%d species=%d elites=%d elite_pool=%s lords=%d lord_pool=%s"),
+-        int32(GetWorld()->GetNetMode()),MonsterClasses.Num(),ElitePool.Num(),*EliteNames,LordPool.Num(),*LordNames);
++    UE_LOG(LogTemp,Display,TEXT("HILLS_RAID resources ready mode=%d species=%d normals=%d normal_pool=%s elites=%d elite_pool=%s lords=%d lord_pool=%s"),
++        int32(GetWorld()->GetNetMode()),MonsterClasses.Num(),NormalPool.Num(),*NormalNames,ElitePool.Num(),*EliteNames,LordPool.Num(),*LordNames);
+ }
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightPersistence.cpp
+@@ -9,2 +9,4 @@
+ #include "../Monsters/NurseZombie.h"
++#include "../Monsters/UnknownHumanoid.h"
++#include "../Development/DevelopmentSpawnComponent.h"
+ #include "../Monsters/MonsterAIController.h"
+@@ -167,3 +169,3 @@
+
+-ACharacter* UHillsNightRaidSubsystem::CreateRaider(EHillsRaidKind Kind,const FTransform& Transform,int32 OriginSerial,float SavedHealth)
++ACharacter* UHillsNightRaidSubsystem::CreateRaider(EHillsRaidKind Kind,const FTransform& Transform,int32 OriginSerial,float SavedHealth,int32 SavedLoadoutSeed)
+ {
+@@ -174,2 +176,14 @@
+     Monster->Tags.AddUnique(TEXT("HillsNightRaider"));
++    // Configure before BeginPlay, which would otherwise choose the default level-10 melee sheet.
++    if (auto* Unknown=Cast<AUnknownHumanoid>(Monster))
++    {
++        const auto* Entry=HillsRaidRoster::CatalogEntry(Kind);
++        const uint32 WorldSeed=uint32(Hills->PlaythroughSeed ? Hills->PlaythroughSeed : Hills->Seed);
++        const int32 Seed=SavedHealth>=0.f ? SavedLoadoutSeed : int32(HashCombineFast(WorldSeed,HashCombineFast(uint32(OriginSerial),NormalDraw)));
++        if (!Entry || !Unknown->ConfigureRaidPreset(Entry->Id,Seed))
++        {
++            Monster->Destroy();
++            return nullptr;
++        }
++    }
+     if (Kind==EHillsRaidKind::Nurse || Kind==EHillsRaidKind::Fat || Kind==EHillsRaidKind::Mantis || Kind==EHillsRaidKind::BlindSupplicant)
+@@ -214,3 +228,3 @@
+         Probe.Z=Floor.ImpactPoint.Z+Half+3.;
+-        return CreateRaider(Kind.GetValue(),FTransform(Saved.Transform.GetRotation(),Probe,Saved.Transform.GetScale3D()),Saved.OriginSerial,Saved.Health);
++        return CreateRaider(Kind.GetValue(),FTransform(Saved.Transform.GetRotation(),Probe,Saved.Transform.GetScale3D()),Saved.OriginSerial,Saved.Health,Saved.LoadoutSeed);
+     };
+@@ -329,2 +343,3 @@
+         R.OriginSerial=Raider.OriginSerial;
++        if (const auto* Unknown=Cast<AUnknownHumanoid>(Monster)) R.LoadoutSeed=Unknown->GetRaidLoadoutSeed();
+         R.Transform=Monster->GetActorTransform();
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+@@ -65,3 +65,3 @@
+     void WorldTearingDown(UWorld* World);
+-    ACharacter* CreateRaider(EHillsRaidKind Kind,const FTransform& Transform,int32 OriginSerial,float SavedHealth=-1.f);
++    ACharacter* CreateRaider(EHillsRaidKind Kind,const FTransform& Transform,int32 OriginSerial,float SavedHealth=-1.f,int32 SavedLoadoutSeed=0);
+     UFUNCTION() void RaiderDamaged(AActor* DamagedActor,float Damage,const UDamageType* DamageType,AController* Instigator,AActor* Causer);

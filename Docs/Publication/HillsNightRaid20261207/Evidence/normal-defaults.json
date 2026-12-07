@@ -1,0 +1,660 @@
+[
+  {
+    "id": "FatZombie",
+    "name": "胖子僵尸",
+    "role": null,
+    "level": null,
+    "class_path": "/Script/FPSGAME.FatZombie",
+    "rank": "<MonsterRank.NORMAL: 0>",
+    "health": 250.0,
+    "max_health": 600.0,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": "/Game/Monsters/FatZombieMeshy/SK_FatZombie_Meshy.SK_FatZombie_Meshy",
+    "radius": 44.0,
+    "height": 172.0,
+    "tags": [
+      "Enemy",
+      "FatZombie"
+    ]
+  },
+  {
+    "id": "NurseZombie",
+    "name": "护士僵尸",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/NurseZombie/BP_NurseZombie.BP_NurseZombie_C",
+    "rank": "<MonsterRank.NORMAL: 0>",
+    "health": 250.0,
+    "max_health": 250.0,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": "/Game/ZombieFemale/Asset/Meshes/ZombieFemale_NurseOutfit.ZombieFemale_NurseOutfit",
+    "radius": 34.0,
+    "height": 184.0,
+    "tags": [
+      "Enemy",
+      "NurseZombie"
+    ]
+  },
+  {
+    "id": "SpitterZombie",
+    "name": "毒液僵尸",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/SpitterZombie/BP_SpitterZombie.BP_SpitterZombie_C",
+    "rank": "<MonsterRank.NORMAL: 0>",
+    "health": 120.0,
+    "max_health": 120.0,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": "/Game/Monsters/SpitterZombie/SK_SpitterZombie.SK_SpitterZombie",
+    "radius": 34.0,
+    "height": 184.0,
+    "tags": [
+      "Enemy",
+      "SpitterZombie"
+    ]
+  },
+  {
+    "id": "MinerZombie",
+    "name": "矿工僵尸",
+    "role": null,
+    "level": null,
+    "class_path": "/Script/FPSGAME.MinerZombie",
+    "rank": "<MonsterRank.NORMAL: 0>",
+    "health": 150.0,
+    "max_health": 150.0,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": "/Game/Monsters/MineZombies/Meshes/SK_MinerZombie_Base.SK_MinerZombie_Base",
+    "radius": 29.0,
+    "height": 183.0,
+    "tags": [
+      "Enemy",
+      "MinerZombie"
+    ]
+  },
+  {
+    "id": "FleshHandMinion",
+    "name": "小皮肤手",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/FleshHand/BP_FleshHandMinion.BP_FleshHandMinion_C",
+    "rank": "<MonsterRank.NORMAL: 0>",
+    "health": 80.0,
+    "max_health": 80.0,
+    "controller": "/Game/Monsters/FleshHand/BP_FleshHandAIController.BP_FleshHandAIController_C",
+    "body": "/Game/Monsters/FleshHand/SK_FleshHand_Green.SK_FleshHand_Green",
+    "radius": 26.0,
+    "height": 76.0,
+    "tags": [
+      "Enemy",
+      "FleshHand",
+      "Summoned",
+      "NoSkillTraining",
+      "NoKillRewards"
+    ]
+  },
+  {
+    "id": "Wolf",
+    "name": "野狼",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/Wolf/BP_WolfMonster.BP_WolfMonster_C",
+    "rank": "<MonsterRank.NORMAL: 0>",
+    "health": 220.0,
+    "max_health": 220.0,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": "/Game/Monsters/Wolf/SK_Wolf_Gameplay.SK_Wolf_Gameplay",
+    "radius": 34.0,
+    "height": 120.0,
+    "tags": [
+      "Enemy",
+      "Wolf"
+    ]
+  },
+  {
+    "id": "WildlifeDeerDoe",
+    "name": "母鹿（野生）",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/Wildlife/DeerDoe/BP_WL_DeerDoe.BP_WL_DeerDoe_C",
+    "rank": "None",
+    "health": 100.0,
+    "max_health": 100.0,
+    "controller": "/Script/AIModule.AIController",
+    "body": "/Game/AnimalVarietyPack/DeerStagAndDoe/Meshes/SK_DeerDoe.SK_DeerDoe",
+    "radius": 38.0,
+    "height": 124.0,
+    "tags": [
+      "Wildlife",
+      "NoSkillTraining"
+    ]
+  },
+  {
+    "id": "WildlifeDeerStag",
+    "name": "公鹿（野生）",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/Wildlife/DeerStag/BP_WL_DeerStag.BP_WL_DeerStag_C",
+    "rank": "None",
+    "health": 100.0,
+    "max_health": 100.0,
+    "controller": "/Script/AIModule.AIController",
+    "body": "/Game/AnimalVarietyPack/DeerStagAndDoe/Meshes/SK_DeerStag.SK_DeerStag",
+    "radius": 42.0,
+    "height": 136.0,
+    "tags": [
+      "Wildlife",
+      "NoSkillTraining"
+    ]
+  },
+  {
+    "id": "WildlifeBoar",
+    "name": "野猪（野生）",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/Wildlife/Pig/BP_WL_Pig.BP_WL_Pig_C",
+    "rank": "None",
+    "health": 100.0,
+    "max_health": 100.0,
+    "controller": "/Script/AIModule.AIController",
+    "body": "/Game/AnimalVarietyPack/Pig/Meshes/SK_Pig.SK_Pig",
+    "radius": 46.0,
+    "height": 116.0,
+    "tags": [
+      "Wildlife",
+      "NoSkillTraining"
+    ]
+  },
+  {
+    "id": "WildlifeFox",
+    "name": "狐狸（野生）",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/Wildlife/Fox/BP_WL_Fox.BP_WL_Fox_C",
+    "rank": "None",
+    "health": 100.0,
+    "max_health": 100.0,
+    "controller": "/Script/AIModule.AIController",
+    "body": "/Game/AnimalVarietyPack/Fox/Meshes/SK_Fox.SK_Fox",
+    "radius": 28.0,
+    "height": 84.0,
+    "tags": [
+      "Wildlife",
+      "NoSkillTraining"
+    ]
+  },
+  {
+    "id": "WildlifeCrow",
+    "name": "乌鸦（野生）",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/Wildlife/Crow/BP_WL_Crow.BP_WL_Crow_C",
+    "rank": "None",
+    "health": 100.0,
+    "max_health": 100.0,
+    "controller": "/Script/AIModule.AIController",
+    "body": "/Game/AnimalVarietyPack/Crow/Meshes/SK_Crow.SK_Crow",
+    "radius": 16.0,
+    "height": 40.0,
+    "tags": [
+      "Wildlife",
+      "NoSkillTraining"
+    ]
+  },
+  {
+    "id": "ZombieDog",
+    "name": "僵尸犬",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/ZombieDog/V1/BP_ZombieDog.BP_ZombieDog_C",
+    "rank": "<MonsterRank.NORMAL: 0>",
+    "health": 220.0,
+    "max_health": 220.0,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": "/Game/Monsters/ZombieDog/RefinedWoundsV5/SK_ZombieDog_RefinedWounds.SK_ZombieDog_RefinedWounds",
+    "radius": 34.0,
+    "height": 120.0,
+    "tags": [
+      "Enemy",
+      "Wolf",
+      "ZombieDog",
+      "Undead",
+      "ZombieDog",
+      "Undead"
+    ]
+  },
+  {
+    "id": "InfectedDog",
+    "name": "感染犬",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/InfectedDog/BP_InfectedDog.BP_InfectedDog_C",
+    "rank": "<MonsterRank.NORMAL: 0>",
+    "health": 220.0,
+    "max_health": 220.0,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": "/Game/Monsters/InfectedDog/MeshyV2/SK_InfectedDog_MeshyV2.SK_InfectedDog_MeshyV2",
+    "radius": 34.0,
+    "height": 120.0,
+    "tags": [
+      "Enemy",
+      "Wolf",
+      "InfectedDog",
+      "Undead"
+    ]
+  },
+  {
+    "id": "FacelessSecurity",
+    "name": "安保员 M-01",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/FacelessSecurity/BP_FacelessSecurity.BP_FacelessSecurity_C",
+    "rank": "<MonsterRank.NORMAL: 0>",
+    "health": 250.0,
+    "max_health": 250.0,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": "/Game/Monsters/FacelessSecurity/SK_FacelessSecurity_V13.SK_FacelessSecurity_V13",
+    "radius": 34.0,
+    "height": 184.0,
+    "tags": [
+      "Enemy",
+      "FacelessSecurity"
+    ]
+  },
+  {
+    "id": "FacelessReceptionist",
+    "name": "接待员 M-01",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/FacelessReceptionist/BP_FacelessReceptionist.BP_FacelessReceptionist_C",
+    "rank": "<MonsterRank.NORMAL: 0>",
+    "health": 250.0,
+    "max_health": 250.0,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": "/Game/Monsters/FacelessReceptionist/SK_FacelessReceptionist_V05.SK_FacelessReceptionist_V05",
+    "radius": 34.0,
+    "height": 184.0,
+    "tags": [
+      "Enemy",
+      "FacelessReceptionist"
+    ]
+  },
+  {
+    "id": "FacelessResearcher",
+    "name": "研究员 M-01",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/FacelessResearcher/BP_FacelessResearcher.BP_FacelessResearcher_C",
+    "rank": "<MonsterRank.NORMAL: 0>",
+    "health": 250.0,
+    "max_health": 250.0,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": "/Game/Monsters/FacelessResearcher/SK_FacelessResearcher_V05.SK_FacelessResearcher_V05",
+    "radius": 34.0,
+    "height": 188.0,
+    "tags": [
+      "Enemy",
+      "FacelessResearcher"
+    ]
+  },
+  {
+    "id": "LivingStaffMale",
+    "name": "男性员工 M-01",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/StaffLiving/BP_LivingStaffMale.BP_LivingStaffMale_C",
+    "rank": "<MonsterRank.NORMAL: 0>",
+    "health": 250.0,
+    "max_health": 270.0,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": "/Game/Monsters/FacelessSecurity/SK_FacelessSecurity_Body_V09.SK_FacelessSecurity_Body_V09",
+    "radius": 34.0,
+    "height": 184.0,
+    "tags": [
+      "Enemy",
+      "FacelessSecurity",
+      "LivingStaffMale",
+      "StaffLivingEmployee",
+      "StaffLiving"
+    ]
+  },
+  {
+    "id": "LivingStaffFemaleA",
+    "name": "女性员工A M-01",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/StaffLiving/BP_LivingStaffFemaleA.BP_LivingStaffFemaleA_C",
+    "rank": "<MonsterRank.NORMAL: 0>",
+    "health": 250.0,
+    "max_health": 230.0,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": "/Game/Monsters/StaffLiving/SK_LivingStaffFemaleA_ShoulderV02.SK_LivingStaffFemaleA_ShoulderV02",
+    "radius": 34.0,
+    "height": 184.0,
+    "tags": [
+      "Enemy",
+      "FacelessReceptionist",
+      "LivingStaffFemaleA",
+      "StaffLivingEmployee",
+      "StaffLiving"
+    ]
+  },
+  {
+    "id": "LivingStaffFemaleB",
+    "name": "女性员工B M-01",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/StaffLiving/BP_LivingStaffFemaleB.BP_LivingStaffFemaleB_C",
+    "rank": "<MonsterRank.NORMAL: 0>",
+    "health": 250.0,
+    "max_health": 250.0,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": "/Game/Monsters/StaffLiving/SK_LivingStaffFemaleB_ShoulderV02.SK_LivingStaffFemaleB_ShoulderV02",
+    "radius": 34.0,
+    "height": 188.0,
+    "tags": [
+      "Enemy",
+      "FacelessResearcher",
+      "LivingStaffFemaleB",
+      "StaffLivingEmployee",
+      "StaffLiving"
+    ]
+  },
+  {
+    "id": "EcologyGardener",
+    "name": "园艺师 M-01",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/EcologyGardener/BP_EcologyGardener.BP_EcologyGardener_C",
+    "rank": "<MonsterRank.NORMAL: 0>",
+    "health": 250.0,
+    "max_health": 250.0,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": "/Game/Monsters/EcologyGardener/V02/SK_EcologyGardener_V02.SK_EcologyGardener_V02",
+    "radius": 34.0,
+    "height": 188.0,
+    "tags": [
+      "Enemy",
+      "FacelessResearcher",
+      "EcologyGardener"
+    ]
+  },
+  {
+    "id": "CargoPorter",
+    "name": "搬运工 M-01",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/CargoPorter/BP_CargoPorter.BP_CargoPorter_C",
+    "rank": "<MonsterRank.NORMAL: 0>",
+    "health": 250.0,
+    "max_health": 250.0,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": "/Game/Monsters/CargoPorter/SK_CargoPorter_V01.SK_CargoPorter_V01",
+    "radius": 34.0,
+    "height": 184.0,
+    "tags": [
+      "Enemy",
+      "CargoPorter",
+      "CargoStation"
+    ]
+  },
+  {
+    "id": "CargoTechnician",
+    "name": "技术员 M-01",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/CargoTechnician/BP_CargoTechnician.BP_CargoTechnician_C",
+    "rank": "<MonsterRank.NORMAL: 0>",
+    "health": 250.0,
+    "max_health": 250.0,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": "/Game/Monsters/CargoTechnician/SK_CargoTechnician_V01.SK_CargoTechnician_V01",
+    "radius": 34.0,
+    "height": 184.0,
+    "tags": [
+      "Enemy",
+      "CargoTechnician",
+      "CargoStation"
+    ]
+  },
+  {
+    "id": "NightWardenRig",
+    "name": "守寝者 M-01（巨臂挥击）",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/NightWarden/BP_NightWarden.BP_NightWarden_C",
+    "rank": "None",
+    "health": null,
+    "max_health": null,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": "/Game/Monsters/NightWarden/V14BareBodyHand/SK_NightWarden_BareBody_HandRepair_V14.SK_NightWarden_BareBody_HandRepair_V14",
+    "radius": 34.0,
+    "height": 170.0,
+    "tags": [
+      "NightWarden",
+      "ModelPreview",
+      "IntendedRank.Lord"
+    ]
+  },
+  {
+    "id": "BellowSacLobber",
+    "name": "鼓囊 M-09",
+    "role": null,
+    "level": null,
+    "class_path": "/Game/Monsters/BellowSacLobber/BP_BellowSacLobber.BP_BellowSacLobber_C",
+    "rank": "<MonsterRank.NORMAL: 0>",
+    "health": 220.0,
+    "max_health": 240.0,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": "/Game/Monsters/BellowSacLobber/V01/SK_BellowSacLobber.SK_BellowSacLobber",
+    "radius": 62.0,
+    "height": 180.0,
+    "tags": [
+      "Enemy",
+      "BellowSacLobber"
+    ]
+  },
+  {
+    "id": "UnknownMelee10",
+    "name": "未知 · 近战 · 10级",
+    "role": null,
+    "level": null,
+    "class_path": "/Script/FPSGAME.UnknownHumanoid",
+    "rank": "None",
+    "health": null,
+    "max_health": null,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": null,
+    "radius": 34.0,
+    "height": 184.0,
+    "tags": [
+      "Enemy"
+    ]
+  },
+  {
+    "id": "UnknownMelee20",
+    "name": "未知 · 近战 · 20级",
+    "role": null,
+    "level": null,
+    "class_path": "/Script/FPSGAME.UnknownHumanoid",
+    "rank": "None",
+    "health": null,
+    "max_health": null,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": null,
+    "radius": 34.0,
+    "height": 184.0,
+    "tags": [
+      "Enemy"
+    ]
+  },
+  {
+    "id": "UnknownMelee30",
+    "name": "未知 · 近战 · 30级",
+    "role": null,
+    "level": null,
+    "class_path": "/Script/FPSGAME.UnknownHumanoid",
+    "rank": "None",
+    "health": null,
+    "max_health": null,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": null,
+    "radius": 34.0,
+    "height": 184.0,
+    "tags": [
+      "Enemy"
+    ]
+  },
+  {
+    "id": "UnknownGun10",
+    "name": "未知 · 枪械 · 10级",
+    "role": null,
+    "level": null,
+    "class_path": "/Script/FPSGAME.UnknownHumanoid",
+    "rank": "None",
+    "health": null,
+    "max_health": null,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": null,
+    "radius": 34.0,
+    "height": 184.0,
+    "tags": [
+      "Enemy"
+    ]
+  },
+  {
+    "id": "UnknownGun20",
+    "name": "未知 · 枪械 · 20级",
+    "role": null,
+    "level": null,
+    "class_path": "/Script/FPSGAME.UnknownHumanoid",
+    "rank": "None",
+    "health": null,
+    "max_health": null,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": null,
+    "radius": 34.0,
+    "height": 184.0,
+    "tags": [
+      "Enemy"
+    ]
+  },
+  {
+    "id": "UnknownGun30",
+    "name": "未知 · 枪械 · 30级",
+    "role": null,
+    "level": null,
+    "class_path": "/Script/FPSGAME.UnknownHumanoid",
+    "rank": "None",
+    "health": null,
+    "max_health": null,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": null,
+    "radius": 34.0,
+    "height": 184.0,
+    "tags": [
+      "Enemy"
+    ]
+  },
+  {
+    "id": "UnknownMagic10",
+    "name": "未知 · 魔法 · 10级",
+    "role": null,
+    "level": null,
+    "class_path": "/Script/FPSGAME.UnknownHumanoid",
+    "rank": "None",
+    "health": null,
+    "max_health": null,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": null,
+    "radius": 34.0,
+    "height": 184.0,
+    "tags": [
+      "Enemy"
+    ]
+  },
+  {
+    "id": "UnknownMagic20",
+    "name": "未知 · 魔法 · 20级",
+    "role": null,
+    "level": null,
+    "class_path": "/Script/FPSGAME.UnknownHumanoid",
+    "rank": "None",
+    "health": null,
+    "max_health": null,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": null,
+    "radius": 34.0,
+    "height": 184.0,
+    "tags": [
+      "Enemy"
+    ]
+  },
+  {
+    "id": "UnknownMagic30",
+    "name": "未知 · 魔法 · 30级",
+    "role": null,
+    "level": null,
+    "class_path": "/Script/FPSGAME.UnknownHumanoid",
+    "rank": "None",
+    "health": null,
+    "max_health": null,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": null,
+    "radius": 34.0,
+    "height": 184.0,
+    "tags": [
+      "Enemy"
+    ]
+  },
+  {
+    "id": "UnknownBow10",
+    "name": "未知 · 弓手 · 10级",
+    "role": null,
+    "level": null,
+    "class_path": "/Script/FPSGAME.UnknownHumanoid",
+    "rank": "None",
+    "health": null,
+    "max_health": null,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": null,
+    "radius": 34.0,
+    "height": 184.0,
+    "tags": [
+      "Enemy"
+    ]
+  },
+  {
+    "id": "UnknownBow20",
+    "name": "未知 · 弓手 · 20级",
+    "role": null,
+    "level": null,
+    "class_path": "/Script/FPSGAME.UnknownHumanoid",
+    "rank": "None",
+    "health": null,
+    "max_health": null,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": null,
+    "radius": 34.0,
+    "height": 184.0,
+    "tags": [
+      "Enemy"
+    ]
+  },
+  {
+    "id": "UnknownBow30",
+    "name": "未知 · 弓手 · 30级",
+    "role": null,
+    "level": null,
+    "class_path": "/Script/FPSGAME.UnknownHumanoid",
+    "rank": "None",
+    "health": null,
+    "max_health": null,
+    "controller": "/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C",
+    "body": null,
+    "radius": 34.0,
+    "height": 184.0,
+    "tags": [
+      "Enemy"
+    ]
+  }
+]

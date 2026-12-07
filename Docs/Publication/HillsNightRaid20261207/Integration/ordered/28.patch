@@ -1,0 +1,14 @@
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.cpp
+@@ -657,2 +657,3 @@
+     if(Preload){Preload->CancelHandle();Preload.Reset();}
++    if(LordEffectPreload){LordEffectPreload->CancelHandle();LordEffectPreload.Reset();}
+     Raiders.Reset();PlayerInvokers.Reset();Super::Deinitialize();
+diff --git a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+--- a/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/HillsNightRaidSubsystem.h
+@@ -111,2 +111,3 @@
+     TSharedPtr<FStreamableHandle> Preload;
++    TSharedPtr<FStreamableHandle> LordEffectPreload;
+     TWeakPtr<FNetGUIDCache> PreparedNetCache;
