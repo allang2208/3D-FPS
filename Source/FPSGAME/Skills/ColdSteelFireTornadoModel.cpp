@@ -64,8 +64,9 @@ FFireTornadoCast UColdSteelStatusModel::FireTornadoStats(int32 AtLevel, bool bAp
         if (auto* E = GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
         {
             auto Craft = [&](const TCHAR* Key) { return E->CraftEffect(*Item, Key); };
-            ColdSteelSpellCrafting::ApplyCriticalStats(C, *E, *Item);
+            ColdSteelSpellCrafting::ApplyCriticalStats(C, *E, *Item, Chain);
             CooldownReduction = Craft(TEXT("magicCooldownPercent"));
+            C.Radius *= 1.f + float(FMath::Max(0., Craft(TEXT("fireAreaPercent"))));
             C.Distance *= 1.f + Craft(TEXT("magicRangePercent"));
             C.CastSpeed = FMath::Max(0.1f, float(1.0 + Craft(TEXT("castSpeedPercent"))));
             DamageFactor *= (1.f + Craft(TEXT("magicDamagePercent")) + Craft(TEXT("fireDamagePercent")))
@@ -186,10 +187,13 @@ bool UColdSteelStatusModel::BeginFireTornadoCast(const FFireTornadoCast& Spell)
     auto P = Snapshot();
     const float Before = P.Mana;
     if (!HasInfiniteMana()) P.Mana -= Spell.ManaCost;
+    const float Paid = Before - P.Mana;
     P.bFireTornadoReserved = true;
-    P.FireTornadoReservedMana = Before - P.Mana;
+    P.FireTornadoReservedMana = Paid;
     P.FireTornadoCooldown = P.FireTornadoCooldownDuration = HasNoAbilityCooldown() ? 0.f : Spell.Cooldown;
-    return CommitState(MoveTemp(P));
+    const bool bOk = CommitState(MoveTemp(P));
+    if (bOk) ArmStaffCrownManaRefund(Paid);
+    return bOk;
 }
 
 bool UColdSteelStatusModel::CommitFireTornadoRelease()
@@ -262,7 +266,7 @@ bool UColdSteelStatusModel::ApplyFireTornadoHit(APawn* Shooter, AActor* Target, 
         }
     }
 
-    ColdSteelSpellFeedback::NotifyHit(Shooter, Target, Applied, *Combat, Critical);
+    ColdSteelSpellFeedback::NotifyHit(Shooter, Target, Applied, *Combat, Critical, true, EStaffSpellElement::Fire);
     if (bFriendlyNpc)
     {
         ++Batch.Hits;
@@ -347,7 +351,7 @@ bool UColdSteelStatusModel::ApplyFireTornadoEndBlastHit(APawn* Shooter, AActor* 
             Combat->ReceiveStun(Shooter, Spell.EndBlastStunSeconds, 0.f);
     }
 
-    ColdSteelSpellFeedback::NotifyHit(Shooter, Target, Applied, *Combat, Critical);
+    ColdSteelSpellFeedback::NotifyHit(Shooter, Target, Applied, *Combat, Critical, true, EStaffSpellElement::Fire);
     if (bFriendlyNpc)
     {
         ++Batch.Hits;

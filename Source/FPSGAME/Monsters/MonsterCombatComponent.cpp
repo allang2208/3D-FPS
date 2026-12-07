@@ -21,6 +21,11 @@
 #include "SpiralPillarM14.h"
 #include "HangingBellM09.h"
 #include "../Combat/CombatStatusFormula.h"
+#include "../Combat/CombatFormulaRuntime.h"
+#include "../Multiplayer/ColdSteelAuthorityContext.h"
+#include "../UI/ColdSteelStatusModel.h"
+#include "../UI/ColdSteelEnhancementSystem.h"
+#include "Engine/GameInstance.h"
 #include "MonsterCombatTuning.h"
 #include "../Skills/IceWallCombat.h"
 #include "MonsterCoreStats.h"
@@ -442,6 +447,14 @@ void UMonsterCombatComponent::ReceiveHit(float Damage,APawn* Attacker,EMonsterAt
  // DoT and legacy firearm hits may close this gate. Direct firearm hits against
  // ranked poise bars are admitted by the damage caller.
  if(IncomingHitReactionMultiplier<=0.f)return;
+ float MagicToughnessScale=1.f;
+ if(CombatFormulaRuntime::ActiveMagicHit&&Attacker&&Attacker->IsPlayerControlled())
+  if(const auto* M=ColdSteelAuthority::ForPawn(Attacker))
+   if(const auto* I=M->Equipped();I&&ColdSteelInventory::Text(*I,TEXT("weaponType"))==TEXT("staff"))
+    if(auto* GI=Attacker->GetGameInstance())
+     if(auto* E=GI->GetSubsystem<UColdSteelEnhancementSystem>())
+      MagicToughnessScale+=float(FMath::Max(0.,E->CraftEffect(*I,TEXT("magicToughnessPercent"))));
+ TGuardValue<float> MagicToughnessScope(IncomingToughnessDamageMultiplier,IncomingToughnessDamageMultiplier*MagicToughnessScale);
  if(UsesToughnessBar()){ReceiveToughnessBarHit(Damage,Form);return;}
  if(IsKnockedDown())return;
  // 韧性结算：伤害先按命中形式与对应抗性折算成韧性伤害，攒满阈值才破韧。
@@ -453,7 +466,7 @@ void UMonsterCombatComponent::ReceiveHit(float Damage,APawn* Attacker,EMonsterAt
  const bool bBreak=ToughnessThreshold<=0.f||Toughness>=ToughnessThreshold;
  const auto* Status=GetOwner()->FindComponentByClass<UCombatStatusFormula>();
  const float Remaining=FMath::Max(IsControlled()?FMath::Max(0.f,ReactionDuration-ReactionTime):0.f,Status?Status->FrozenRemaining():0.f);
- if(bBreak){Toughness=0;SinceHit=0;++Breaks;}
+ if(bBreak){Toughness=0;SinceHit=0;++Breaks;if(ToughnessThreshold>0.f)LastBreakEventAt=ToughnessClock();}
  PublishToughnessState();
  // 破韧只造成硬直；已有技能眩晕保留自己的到期时间，不被破韧延长。
  bStunned=StunSecondsRemaining()>0.f;

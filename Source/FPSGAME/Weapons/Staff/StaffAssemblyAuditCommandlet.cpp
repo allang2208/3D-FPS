@@ -103,7 +103,8 @@ int32 UStaffAssemblyAuditCommandlet::Main(const FString& Params)
         for(int32 S=0;S<AssemblySlotNames.Num();++S){const int32 I=N%Options[S].Num();N/=Options[S].Num();Choice.Add(I);if(I)Draft.Add(AssemblySlotNames[S],Options[S][I]);}
         Case(Id,Draft,Choice);
     }
-    Case(Count,ColdSteelStaff::FParts(),TArray<int32>{0,0,0,0,0,0});
+    TArray<int32> FactoryChoice;FactoryChoice.Init(0,AssemblySlotNames.Num());
+    Case(Count,ColdSteelStaff::FParts(),FactoryChoice);
     Check(FMath::IsNearlyEqual(ColdSteelStaffAssembly::Bounds(Root).GetSize().Z,160.,.01),TEXT("factory assembled length not 160 cm"));
     ColdSteelStaffAssembly::Clear(Root);Check(ColdSteelStaffAssembly::Components(Root).Num()==1,TEXT("Clear left staff parts"));Check(IsValid(Unrelated),TEXT("Clear removed unrelated component"));
     auto Report=MakeShared<FJsonObject>();Report->SetNumberField(TEXT("combinations"),Count);Report->SetNumberField(TEXT("applies_including_final_factory_restore"),Checked);

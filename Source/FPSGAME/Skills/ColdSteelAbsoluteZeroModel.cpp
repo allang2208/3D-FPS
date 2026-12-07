@@ -73,13 +73,16 @@ FAbsoluteZeroCast UColdSteelStatusModel::AbsoluteZeroStats(int32 AtLevel,bool bA
         if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
         {
             auto Craft=[&](const TCHAR* Key){return E->CraftEffect(*Item,Key);};
-            ColdSteelSpellCrafting::ApplyCriticalStats(C,*E,*Item);
+            C.ToughnessScale=1.f+float(FMath::Max(0.,Craft(TEXT("iceToughnessPercent"))));
+            const float ChillDurBonus=float(FMath::Max(0.,Craft(TEXT("iceChillDurationBonusSec"))));
+            C.ChillSeconds+=ChillDurBonus;
+            ColdSteelSpellCrafting::ApplyCriticalStats(C,*E,*Item,Chain);
             CooldownReduction=Craft(TEXT("magicCooldownPercent"));
             C.CastSpeed=FMath::Max(.1f,float(1+Craft(TEXT("castSpeedPercent"))));
             DamageFactor*=(1+Craft(TEXT("magicDamagePercent"))+Craft(TEXT("iceDamagePercent")))*(1+Chain*Craft(TEXT("chainSpellDamagePercent")));
             ColdSteelSpellCrafting::ApplyChainAndCastHaste(C,*E,*Item);
             C.PendantChillSlow=Craft(TEXT("iceChillSlowPercent"))>0?CombatChill::SlowPerStack:0.f;
-            C.PendantChillSeconds=E->CraftEffect(*Item,TEXT("iceChillDuration"),3000)/1000;
+            C.PendantChillSeconds=E->CraftEffect(*Item,TEXT("iceChillDuration"),3000)/1000+ChillDurBonus;
         }
     C.Damage=FMath::FloorToFloat(C.Damage*DamageFactor);
     C.ShatterDamage=FMath::FloorToFloat(C.ShatterDamage*DamageFactor);
@@ -207,9 +210,12 @@ bool UColdSteelStatusModel::BeginAbsoluteZeroCast(const FAbsoluteZeroCast& Spell
     if(Current.bAbsoluteZeroReserved||AbsoluteZeroCooldown()>0||!CanSpendMana(Spell.ManaCost)||(Spell.bRequiresStaff&&!HasEquippedStaff()))return false;
     SyncRuntime();auto P=Snapshot();const float Before=P.Mana;
     if(!HasInfiniteMana())P.Mana-=Spell.ManaCost;
-    P.bAbsoluteZeroReserved=true;P.AbsoluteZeroReservedMana=Before-P.Mana;
+    const float Paid=Before-P.Mana;
+    P.bAbsoluteZeroReserved=true;P.AbsoluteZeroReservedMana=Paid;
     P.AbsoluteZeroCooldown=P.AbsoluteZeroCooldownDuration=HasNoAbilityCooldown()?0.f:Spell.Cooldown;
-    return CommitState(MoveTemp(P));
+    const bool bOk=CommitState(MoveTemp(P));
+    if(bOk)ArmStaffCrownManaRefund(Paid);
+    return bOk;
 }
 
 bool UColdSteelStatusModel::CommitAbsoluteZeroRelease()
@@ -240,13 +246,13 @@ bool UColdSteelStatusModel::ApplyAbsoluteZeroNovaHit(APawn* Shooter,AActor* Targ
     const CombatFormulaRuntime::MagicHit Context{Spell.CriticalChance,Spell.CriticalDamageBonus,Spell.MagicPenetration,Spell.MagicDamageBonus,&Critical,false};
     TGuardValue<const CombatFormulaRuntime::MagicHit*> MagicScope(CombatFormulaRuntime::ActiveMagicHit,&Context);
 
-    const float Applied=Combat->ApplyHitWithToughnessScale(1.f,[&]()
+    const float Applied=Combat->ApplyHitWithToughnessScale(Spell.ToughnessScale,[&]()
     {
         return UGameplayStatics::ApplyDamage(Target,PrimaryRaw,Shooter->GetController(),Shooter,UAbsoluteZeroDamage::StaticClass());
     },-1.f,WaveToughness);
     if(Applied<=0.f)return false;
 
-    ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical);
+    ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical,true,EStaffSpellElement::Ice);
     const bool bTraining=!Target->ActorHasTag(TEXT("Summoned"))&&!Target->ActorHasTag(TEXT("NoSkillTraining"));
     bool bCountedKill=Combat->IsDead();
     if(bTraining)ColdSteelSpellRewards::RecordTrainingHit(Batch,*Combat,Critical);
@@ -271,7 +277,7 @@ bool UColdSteelStatusModel::ApplyAbsoluteZeroNovaHit(APawn* Shooter,AActor* Targ
             const float ShatterApplied=UGameplayStatics::ApplyDamage(Target,Spell.ShatterDamage,Shooter->GetController(),Shooter,UAbsoluteZeroShatterDamage::StaticClass());
             if(ShatterApplied>0.f)
             {
-                ColdSteelSpellFeedback::NotifyHit(Shooter,Target,ShatterApplied,*Combat,false,false);
+                ColdSteelSpellFeedback::NotifyHit(Shooter,Target,ShatterApplied,*Combat,false,false,EStaffSpellElement::Ice);
                 if(bTraining&&!bCountedKill&&Combat->IsDead()){++Batch.Kills;bCountedKill=true;}
             }
             if(!Combat->IsDead()&&Status)
@@ -311,7 +317,7 @@ bool UColdSteelStatusModel::ApplyAbsoluteZeroWallShardHit(APawn* Shooter,AActor*
     TGuardValue<const double*> PenScope(CombatFormulaRuntime::ActivePhysicalPenetration,PhysPen>0.?&PhysPen:nullptr);
     const float Applied=UGameplayStatics::ApplyDamage(Target,Raw,Shooter->GetController(),Shooter,UAbsoluteZeroShatterDamage::StaticClass());
     if(Applied<=0.f)return false;
-    ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,false,false);
+    ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,false,false,EStaffSpellElement::Ice);
     if(!Combat->IsDead())
         if(auto* Status=UCombatStatusFormula::GetOrAdd(Target))Status->AddChill(1,Spell.ChillSeconds,true);
     if(bOutKill)*bOutKill=Combat->IsDead();
@@ -358,7 +364,7 @@ int32 UColdSteelStatusModel::ApplyAbsoluteZeroWallDetonationBlast(APawn* Shooter
         const float Applied=UGameplayStatics::ApplyDamage(Target,Raw,Shooter->GetController(),Shooter,UAbsoluteZeroShatterDamage::StaticClass());
         if(Applied<=0.f)continue;
         ++Hits;
-        ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,false,false);
+        ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,false,false,EStaffSpellElement::Ice);
         if(!Combat->IsDead())
             if(auto* Status=UCombatStatusFormula::GetOrAdd(Target))
             {

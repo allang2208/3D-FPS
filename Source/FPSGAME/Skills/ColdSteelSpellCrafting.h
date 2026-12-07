@@ -48,11 +48,14 @@ inline void ApplySpecManaDiscount(float& ManaCost,float BaseLevelCost,float Disc
 // The caller retains staff eligibility and the position of each group of reads.
 template <typename TCast>
 inline void ApplyCriticalStats(TCast& Spell,const UColdSteelEnhancementSystem& Enhancement,
-    const FColdSteelItem& Item)
+    const FColdSteelItem& Item,int32 ChainStacks=0)
 {
     Spell.CriticalChance+=100*(Enhancement.Effect(Item,TEXT("critRate"))
         +Enhancement.CraftEffect(Item,TEXT("critChancePercent"))
         +Enhancement.CraftEffect(Item,TEXT("magicCritPercent")));
+    const int32 OverheatStacks=FMath::Max(1,FMath::RoundToInt(Enhancement.CraftEffect(Item,TEXT("crownChainMaxStacks"),5.0)));
+    if(ChainStacks>=OverheatStacks)
+        Spell.CriticalChance+=100*Enhancement.CraftEffect(Item,TEXT("crownOverheatCritPercent"));
     Spell.MagicPenetration=Enhancement.Effect(Item,TEXT("magicPenetrationPercent"))
         +Enhancement.CraftEffect(Item,TEXT("magicPenetrationPercent"));
 }
@@ -61,8 +64,12 @@ template <typename TCast>
 inline void ApplyChainAndCastHaste(TCast& Spell,const UColdSteelEnhancementSystem& Enhancement,
     const FColdSteelItem& Item)
 {
-    Spell.bGrantChain=Enhancement.CraftEffect(Item,TEXT("chainSpellDamagePercent"))!=0;
+    // Heat Crown chain stacking is granted centrally in UColdSteelStatusModel::NotifyMagicReleased().
+    Spell.bGrantChain=false;
     Spell.CastHasteStacks=Enhancement.CraftEffect(Item,TEXT("castHasteStacks"));
     Spell.CastHasteDuration=Enhancement.CraftEffect(Item,TEXT("castHasteDuration"),5000)/1000;
 }
+
+/** Wreath Crown one-shot mana refund on confirmed spell hit or friendly heal (server authoritative). */
+FPSGAME_API void TryTriggerCrownManaRefund(AActor* Caster);
 }

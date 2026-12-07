@@ -87,6 +87,10 @@ void UM4GunsmithWidget::SyncStandaloneMeleePreview()
     // Keep the viewing scale steady while orbiting the blade.
     const FVector Size=Bounds.TransformBy(FTransform(Base)).GetSize();
     Capture->OrthoWidth=FMath::Max(30.f,FMath::Max(float(Size.Y)/.84f,float(Size.Z)*Aspect/.60f))/PreviewZoom;
+    const FVector2D Pan=EffectivePreviewPan();
+    FTransform Pose=ColdSteelMeleePreview::Pose(Bounds,Turn*Tilt*Base);
+    Pose.AddToTranslation(FVector(0.f,float(Pan.X*Capture->OrthoWidth),-float(Pan.Y*(Capture->OrthoWidth/Aspect))));
+    StandaloneMelee->SetWorldTransform(Pose);
     Capture->bAutoCalculateOrthoPlanes=false;Capture->bUseCustomProjectionMatrix=true;
     const float Far=FMath::Max(2000.f,float(Size.Size())+600.f);
     Capture->CustomProjectionMatrix=FReversedZOrthoMatrix(Capture->OrthoWidth*.5f,Capture->OrthoWidth*.5f/Aspect,1.f/Far,-.1f);

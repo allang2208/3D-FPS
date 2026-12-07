@@ -234,10 +234,10 @@ TSharedRef<SWidget> UM4GunsmithWidget::BuildWorkbench()
         +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Button(TEXT("Esc / J  返回"),[this](){if(auto* PC=Cast<AFPSGAMEPlayerController>(GetOwningPlayer()))PC->CloseGunsmith();})];
     auto Stage=SNew(SOverlay)
         +SOverlay::Slot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFill)[SNew(SImage).Image(&BackgroundBrush)]]
-        +SOverlay::Slot().Padding(8,8,8,20)[SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
-            [SNew(SImage).Image(&PreviewBrush).Visibility_Lambda([this](){return HasSelectedPreview()?EVisibility::HitTestInvisible:EVisibility::Collapsed;})]]
+        +SOverlay::Slot().Padding(0)
+            [SNew(SImage).Image(&PreviewBrush).Visibility_Lambda([this](){return HasSelectedPreview()?EVisibility::HitTestInvisible:EVisibility::Collapsed;})]
         +SOverlay::Slot().VAlign(VAlign_Top).HAlign(HAlign_Left).Padding(16)
-        [SNew(STextBlock).Text(FText::FromString(TEXT("左键拖动旋转 · 滚轮缩放 · 双击复位"))).Font(GunsmithUI::TextFont(12)).ColorAndOpacity(Secondary)]
+        [SNew(STextBlock).Text(FText::FromString(TEXT("左键拖动旋转 · 右键平移 · 滚轮缩放 · 双击复位"))).Font(GunsmithUI::TextFont(12)).ColorAndOpacity(Secondary)]
         +SOverlay::Slot().VAlign(VAlign_Bottom).HAlign(HAlign_Right).Padding(12)
         [SNew(SHorizontalBox)+SHorizontalBox::Slot().AutoWidth().Padding(0,0,8,0)[Button(TEXT("水平复位"),[this](){SetSidePreview(true);})]
             +SHorizontalBox::Slot().AutoWidth()[SNew(SBox).Visibility(IsStandaloneWorkbench()?EVisibility::Collapsed:EVisibility::Visible)
@@ -247,7 +247,7 @@ TSharedRef<SWidget> UM4GunsmithWidget::BuildWorkbench()
             .Font(GunsmithUI::TextFont(16)).ColorAndOpacity(GunsmithUI::Text).Justification(ETextJustify::Center)
             .Visibility_Lambda([this](){return HasSelectedPreview()?EVisibility::Collapsed:EVisibility::HitTestInvisible;})];
     auto Surface=SNew(SM4PreviewSurface).CanRotate_Lambda([this](){return HasSelectedPreview();})
-        .OnOrbit_Lambda([this](FVector2D Delta){RotatePreview(Delta);}).OnZoom_Lambda([this](float Delta){ZoomPreview(Delta);}).OnReset_Lambda([this](){SetSidePreview(true);})[Stage];
+        .OnOrbit_Lambda([this](FVector2D Delta){RotatePreview(Delta);}).OnPan_Lambda([this](FVector2D Delta){PanPreview(Delta);}).OnZoom_Lambda([this](float Delta){ZoomPreview(Delta);}).OnReset_Lambda([this](){SetSidePreview(true);})[Stage];
     PreviewSurface=Surface;
     auto OptionsHeader=SNew(SHorizontalBox)
         +SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).Text_Lambda([this](){return FText::FromString(OptionsTitle());}).Font(GunsmithUI::TextFont(16,true)).ColorAndOpacity(GunsmithUI::Text)]

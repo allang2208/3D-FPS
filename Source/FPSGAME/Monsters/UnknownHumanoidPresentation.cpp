@@ -259,7 +259,7 @@ namespace UnknownAppearance
         RightGrip.Initialize(Source,Target,Right,Right);
         if (RightGrip.IsValid())
         {
-            const int32 Variant=StaffGripPose::VariantForMesh(ColdSteelInventory::Text(Item,TEXT("staff_part_grip_lining_mesh")));
+            constexpr int32 Variant=0;
             const auto& Hold=StaffGripPose::Get(Rig,RightGrip.SourceBind,Variant);
             const auto Pose=ToComponentPose(Hold.Local[0]);
             FPSBodyStaffGrip::AdaptMount(RightGrip,Variant);
@@ -619,7 +619,7 @@ void AUnknownHumanoid::OnRep_Loadout()
             HeldGun->bUseAttachParentBound=true;
             HeldGun->SetupAttachment(Body,Hand);
             HeldGun->RegisterComponent();
-            if (!AColdSteelPickup::AssembleWorldGun(Item,*GetGameInstance(),*HeldGun,nullptr,&GunMuzzleInMesh))
+            if (!AColdSteelPickup::AssembleWorldGun(Item,*GetGameInstance(),*HeldGun,nullptr,&GunMuzzleInMesh,&GunVisualMuzzleInMesh))
             {
                 UE_LOG(LogTemp,Warning,TEXT("Unknown humanoid could not assemble held gun %s"),*Item.Definition);
                 HeldGun->DestroyComponent();
@@ -742,7 +742,7 @@ UFPSWeaponFXComponent* AUnknownHumanoid::GetOrCreateGunTracers()
 
 FVector AUnknownHumanoid::GunMuzzle(const FVector& LaunchStart) const
 {
-    return HeldGun&&GunAimFrame.bValid?HeldGun->GetComponentTransform().TransformPosition(GunMuzzleInMesh.GetLocation()):LaunchStart;
+    return HeldGun&&GunAimFrame.bValid?HeldGun->GetComponentTransform().TransformPosition(GunVisualMuzzleInMesh):LaunchStart;
 }
 
 FVector AUnknownHumanoid::TracerMuzzle(const FVector& LaunchStart,const FVector& Muzzle) const

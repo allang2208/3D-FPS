@@ -195,7 +195,7 @@ void AColdSteelPlayerState::ExecuteCastRequest(const FColdSteelNetCastRequest& R
         ClientCastResult(Request.SkillId, Request.Phase, Code,Request.SourcePawn,Request.Sequence,Request.CastId);
     };
     const auto Accept = [&](bool bNotifyRelease=true) {
-        if(bNotifyRelease&&Request.Phase==1&&ShadowModel)ShadowModel->NotifyMagicReleased();
+        if(bNotifyRelease&&Request.Phase==1&&ShadowModel)ShadowModel->NotifyMagicReleased(Request.SkillId);
         ClientCastResult(Request.SkillId, Request.Phase, 0,Request.SourcePawn,Request.Sequence,Request.CastId); };
     if (!ShadowModel) { Reject(1); return; }
     const bool Dragon=Request.SkillId==TEXT("dragonBreath");

@@ -29,15 +29,15 @@ void UM4GunsmithWidget::InitializePreview()
     if(Capture||!GetOwningPlayerPawn())return;
     PreviewTarget=NewObject<UTextureRenderTarget2D>(this);
     PreviewTarget->RenderTargetFormat=RTF_RGBA16f;PreviewTarget->ClearColor=FLinearColor(0,0,0,1);
-    PreviewTarget->InitAutoFormat(1200,800);PreviewTarget->UpdateResourceImmediate(true);
+    PreviewTarget->InitAutoFormat(1600,760);PreviewTarget->UpdateResourceImmediate(true);
     PreviewCoverageTarget=NewObject<UTextureRenderTarget2D>(this);
     PreviewCoverageTarget->RenderTargetFormat=RTF_RGBA8;PreviewCoverageTarget->ClearColor=FLinearColor(0,0,0,1);
-    PreviewCoverageTarget->InitAutoFormat(1200,800);PreviewCoverageTarget->UpdateResourceImmediate(true);
+    PreviewCoverageTarget->InitAutoFormat(1600,760);PreviewCoverageTarget->UpdateResourceImmediate(true);
     auto* Material=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/UI/GunsmithWorkbench/M_WeaponPreviewResolved.M_WeaponPreviewResolved"));
     if(!Material)return;
     PreviewMaterial=UMaterialInstanceDynamic::Create(Material,this);PreviewMaterial->SetTextureParameterValue(TEXT("PreviewTexture"),PreviewTarget);
     PreviewMaterial->SetTextureParameterValue(TEXT("PreviewCoverage"),PreviewCoverageTarget);
-    PreviewBrush.SetResourceObject(PreviewMaterial);PreviewBrush.ImageSize=FVector2D(1200,800);PreviewBrush.DrawAs=ESlateBrushDrawType::Image;
+    PreviewBrush.SetResourceObject(PreviewMaterial);PreviewBrush.ImageSize=FVector2D(1600,760);PreviewBrush.DrawAs=ESlateBrushDrawType::Image;
     Studio=MakeUnique<FPreviewScene>(FPreviewScene::ConstructionValues().SetEditor(false).SetCreatePhysicsScene(false).SetTransactional(false).SetForceMipsResident(false).SetLightBrightness(6.f).SetSkyBrightness(1.f));
     // This widget owns the preview clock in both PIE and packaged games.
     // Prevent GameEngine from advancing the same world a second time.
@@ -231,7 +231,8 @@ void UM4GunsmithWidget::SyncStudioPreview()
         const FVector Size=PreviewFramingBounds.GetSize(),Center=PreviewFramingBounds.GetCenter();
         // Reserve space around all visible parts, including future nested attachments.
         Capture->OrthoWidth=FMath::Max(30.f,FMath::Max(float(Size.Y)/.84f,float(Size.Z)*Aspect/.60f))/PreviewZoom;
-        const FVector LocalShift(FMath::Max(500.,Size.X*.5+100.)-Center.X,-Center.Y,-Center.Z);
+        const FVector2D Pan=EffectivePreviewPan();
+        const FVector LocalShift(FMath::Max(500.,Size.X*.5+100.)-Center.X,-Center.Y+double(Pan.X*Capture->OrthoWidth),-Center.Z-double(Pan.Y*(Capture->OrthoWidth/Aspect)));
         const FVector Shift=ViewTransform.TransformVector(LocalShift);
         for(const auto& Weak:Capture->ShowOnlyComponents)if(auto* Copy=Weak.Get())Copy->AddWorldOffset(Shift);
         PreviewFramingBounds=PreviewFramingBounds.ShiftBy(LocalShift);
@@ -253,16 +254,29 @@ void UM4GunsmithWidget::RotatePreview(FVector2D Delta)
     PreviewOrbit.Y=FMath::Clamp(PreviewOrbit.Y-float(Delta.Y)*.35f,-85.f,85.f);
     PreviewMotion=1.f;CaptureAccumulator=1.f;
 }
+FVector2D UM4GunsmithWidget::EffectivePreviewPan() const
+{
+    const float MaxPan=FMath::Clamp(.18f+.62f*FMath::Max(0.f,1.f-1.f/FMath::Max(1.f,PreviewZoom)),.18f,.68f);
+    return FVector2D(FMath::Clamp(float(PreviewPan.X),-MaxPan,MaxPan),FMath::Clamp(float(PreviewPan.Y),-MaxPan*.75f,MaxPan*.75f));
+}
+void UM4GunsmithWidget::PanPreview(FVector2D NormalizedDelta)
+{
+    if(bAimPreview||!bSidePreview)SetSidePreview(true);
+    PreviewPan+=NormalizedDelta;
+    PreviewPan=EffectivePreviewPan();
+    PreviewMotion=1.f;CaptureAccumulator=1.f;
+}
 void UM4GunsmithWidget::ZoomPreview(float WheelDelta)
 {
     if(bAimPreview||!bSidePreview)SetSidePreview(true);
-    PreviewZoom=FMath::Clamp(PreviewZoom*FMath::Pow(1.12f,WheelDelta),.65f,2.25f);
+    PreviewZoom=FMath::Clamp(PreviewZoom*FMath::Pow(1.12f,WheelDelta),.65f,3.0f);
+    PreviewPan=EffectivePreviewPan();
     PreviewMotion=1.f;CaptureAccumulator=1.f;
 }
-void UM4GunsmithWidget::ReleasePreview()
+void UM4GunsmithWidget::ReleasePreview(bool bReleaseSurface)
 {
-    if(PreviewSurface&&PreviewSurface->HasMouseCapture()&&FSlateApplication::IsInitialized())FSlateApplication::Get().ReleaseMouseCapture();
-    PreviewSurface.Reset();
+    if(PreviewSurface&&PreviewSurface->HasMouseCapture()&&FSlateApplication::IsInitialized())FSlateApplication::Get().ReleaseAllPointerCapture();
+    if(bReleaseSurface)PreviewSurface.Reset();
     if(BowPreviewLoad){BowPreviewLoad->CancelHandle();BowPreviewLoad.Reset();}BowPreviewInputKey.Reset();
     if(StandaloneMelee){ColdSteelBowAssembly::Clear(StandaloneMelee);ColdSteelModularSword::Clear(StandaloneMelee);Studio->RemoveComponent(StandaloneMelee);StandaloneMelee->DestroyComponent();StandaloneMelee=nullptr;}
     if(Capture){Capture->TextureTarget=nullptr;Studio->RemoveComponent(Capture);Capture->DestroyComponent();Capture=nullptr;}
@@ -288,7 +302,7 @@ void UM4GunsmithWidget::TickCapture(float Delta)
     if(PreviewTarget&&PreviewSurface)
     {
         const auto& Geometry=PreviewSurface->GetCachedGeometry();
-        const FVector2D Size=(Geometry.GetLocalSize()-FVector2D(16,28))*Geometry.GetAccumulatedLayoutTransform().GetScale();
+        const FVector2D Size=Geometry.GetLocalSize()*Geometry.GetAccumulatedLayoutTransform().GetScale();
         if(Size.X>32&&Size.Y>32)
         {
             const float Scale=FMath::Min(2.f,2048.f/float(FMath::Max(Size.X,Size.Y)));

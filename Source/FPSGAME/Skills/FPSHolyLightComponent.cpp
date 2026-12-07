@@ -339,7 +339,7 @@ void UFPSHolyLightComponent::ReleaseAtContact()
     if(auto* Effect=GetWorld()->SpawnActor<AFPSHolyLightEffect>(Target->GetActorLocation(),FRotator::ZeroRotator,P))
     {Effect->InitializeLight(Target,MoteSystem,CastSnapshot);Effects.Add(Effect);}
     M->FinishHolyLightCast(Rewards);
-    M->NotifyMagicReleased();
+    M->NotifyMagicReleased(TEXT("holyLight"));
     if(auto* Status=UCombatStatusFormula::GetOrAdd(Player))
     {if(CastSnapshot.bGrantChain)Status->AddChainSpell();if(CastSnapshot.CastHasteStacks>0)Status->AddHaste(CastSnapshot.CastHasteStacks,CastSnapshot.CastHasteDuration);}
 }

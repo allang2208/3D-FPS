@@ -12,6 +12,10 @@ class FPSGAME_API UCombatDirectDamage : public UDamageType { GENERATED_BODY() };
 UCLASS()
 class FPSGAME_API UStatusMagicDamage : public UDamageType { GENERATED_BODY() };
 
+/** Burn status / ground fire DoT magic damage; uses mdef and Fire vulnerability, but cannot be guarded or treated as ranged. */
+UCLASS()
+class FPSGAME_API UBurnStatusMagicDamage : public UStatusMagicDamage { GENERATED_BODY() };
+
 class UZhenmoRuneComponent;
 class UPrimitiveComponent;
 class APawn;
@@ -33,6 +37,8 @@ public:
     static float DebuffDurationMultiplier(const AActor* Target);
     /** 虚弱：每层输出-10%，上限5层；叠加刷新8秒，到期整组清除。 */
     UFUNCTION(BlueprintCallable) void AddWeakness(int32 Stacks=1);
+    /** 带封顶虚弱（冰魄吊坠等）：仅在未超过 MaxCap 时叠加并刷新时长，绝不削减已有更高层数。 */
+    void AddCappedWeakness(int32 Stacks,int32 MaxCap);
     int32 WeaknessCount() const;
     float WeaknessRemaining() const;
     float WeaknessDamageMultiplier() const{return 1.f-.1f*WeaknessCount();}
@@ -242,9 +248,33 @@ public:
     float ComposureDuration() const{return ComposurePeriod;}
     float ComposureStabilityBonus() const{return ComposureCount()*ComposureStabilityPerStack;}
     float ComposureRecoilMultiplier() const{return FMath::Max(0.f,1.f-ComposureCount()*ComposureRecoilReductionPerStack);}
-    void AddChainSpell();
+    void AddChainSpell(int32 MaxStacks=5,float Seconds=6.f);
     void ConsumeChainSpell();
     int32 ChainSpellStacks()const{return ChainTime>0?ChainStacks:0;}
+    /** 电弧步频（电流杖冠）：施法叠层并刷新时长，每层移速 +5%，上限 5 层，独立于净厄藤坠加速。 */
+    void AddCrownArcStride(float SpeedPerStack,float Seconds,int32 MaxStacks);
+    int32 CrownArcStrideCount() const;
+    float CrownArcStrideRemaining() const;
+    float CrownArcStrideMovementMultiplier() const;
+    /** 玉叶护心（花环杖冠）：施法后短期减伤。 */
+    void AddCrownLeafWard(float Reduction,float Seconds);
+    float CrownLeafWardRemaining() const;
+    float CrownLeafWardDamageMultiplier() const;
+    /** 灵泉回涌（花环杖冠）：单次施法命中敌人或治疗友方时仅触发 1 次的权威返蓝凭证。 */
+    void ArmCrownManaRefund(float ManaAmount);
+    float ConsumeCrownManaRefund();
+    void ClearCrownManaRefund();
+    bool TryConsumeCrownReleaseDebounce(double MinIntervalSeconds=.04);
+    /** 尾坠服务端触发冷却辅助（零联机同步需求，PurgeTransient 自动复位）。 */
+    bool TryConsumePendantChillCooldown(double Seconds);
+    bool TryConsumePendantWeaknessCooldown(double Seconds);
+    bool TryConsumePendantThunderCooldown(double Seconds);
+    bool TryConsumePendantFlameGroundCooldown(double Seconds);
+    bool TryConsumePendantStaminaCooldown(double Seconds);
+    bool CanPendantSelfCleanse(double Seconds) const;
+    void MarkPendantSelfCleansed();
+    bool CanPendantAllyCleanse(double Seconds) const;
+    void MarkPendantAllyCleansed();
     float MovementMultiplier()const;
     float FrozenRemaining()const{return FrozenTime;}
     double CorrosionMultiplier()const{return FMath::Max(0.f,1-CorrosionStacks*CorrosionReduction)*(100-5*ArmorCorrosionCount())/100.;}
@@ -372,6 +402,16 @@ private:
     int32 WagerStacks=0;
     float WagerPeriod=30.f,WagerBonusPerStack=.5f;
     double WagerEndsAt=0.;
+    double CrownArcStrideEndsAt=0.;
+    double CrownLeafWardEndsAt=0.;
+    double LastCrownReleaseAt=-10.;
+    double LastPendantChillAt=-100.;
+    double LastPendantWeaknessAt=-100.;
+    double LastPendantThunderAt=-100.;
+    double LastPendantFlameGroundAt=-100.;
+    double LastPendantStaminaAt=-100.;
+    double LastPendantSelfCleanseAt=-100.;
+    double LastPendantAllyCleanseAt=-100.;
     void ClearComposure();
     int32 ComposureStacks=0;
     float ComposurePeriod=10.f,ComposureStabilityPerStack=.01f,ComposureRecoilReductionPerStack=.01f;

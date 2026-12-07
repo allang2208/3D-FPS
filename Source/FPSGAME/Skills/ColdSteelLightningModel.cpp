@@ -49,11 +49,10 @@ FLightningCast UColdSteelStatusModel::LightningStats(int32 AtLevel,bool bApplyFo
         if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
         {
             auto Craft=[&](const TCHAR* Key){return E->CraftEffect(*Item,Key);};
-            C.Count+=int32(Craft(TEXT("lightningChainTargetsDelta")));
-            ColdSteelSpellCrafting::ApplyCriticalStats(C,*E,*Item);
-            CooldownReduction=Craft(TEXT("magicCooldownPercent"));C.Range*=1+Craft(TEXT("magicRangePercent"));
+            ColdSteelSpellCrafting::ApplyCriticalStats(C,*E,*Item,Chain);
+            CooldownReduction=Craft(TEXT("magicCooldownPercent"))+Craft(TEXT("electricCooldownPercent"));C.Range*=1+Craft(TEXT("magicRangePercent"));
             const double Area=1+Craft(TEXT("magicRangePercent"));C.AimRadius*=Area;C.ChainRange*=Area;
-            C.CastSpeed=FMath::Max(.1f,float(1+Craft(TEXT("castSpeedPercent"))));
+            C.CastSpeed=FMath::Max(.1f,float(1+Craft(TEXT("castSpeedPercent"))+Craft(TEXT("electricCastSpeedPercent"))));
             C.StunExtensionSeconds=Craft(TEXT("electricStunExtendMs"))/1000;
             DamageFactor+=Craft(TEXT("magicDamagePercent"));
             ColdSteelSpellCrafting::ApplyChainAndCastHaste(C,*E,*Item);
@@ -177,9 +176,11 @@ bool UColdSteelStatusModel::BeginLightningCast(const FLightningCast& Spell)
 {
     if(LightningCooldown()>0){Message=TEXT("闪电尚未就绪");return false;}
     if(!CanSpendMana(Spell.ManaCost)){Message=TEXT("魔法不足");return false;}
-    SyncRuntime();auto P=Snapshot();if(!HasInfiniteMana())P.Mana-=Spell.ManaCost;
+    SyncRuntime();auto P=Snapshot();const float Paid=HasInfiniteMana()?0.f:Spell.ManaCost;if(Paid>0.f)P.Mana-=Paid;
     P.LightningCooldown=HasNoAbilityCooldown()?0.f:Spell.Cooldown;P.LightningCooldownDuration=P.LightningCooldown;
-    return CommitState(P);
+    const bool bOk=CommitState(P);
+    if(bOk)ArmStaffCrownManaRefund(Paid);
+    return bOk;
 }
 
 bool UColdSteelStatusModel::ApplyLightningHit(APawn* Shooter,AActor* Target,const FVector& Origin,const FLightningCast& Spell,float Damage,FLightningRewards& Batch,bool bTrain,const FHitResult* DirectHit,FEclipseBowShot* EclipseShot,float BonusToughness,bool* bOutKill)
@@ -224,7 +225,7 @@ bool UColdSteelStatusModel::ApplyLightningHit(APawn* Shooter,AActor* Target,cons
     // not the direct lightning strike's native stun.
     if(!Combat->IsDead()&&(bTrain||Spell.StunExtensionSeconds>0))
         UCombatStatusFormula::GetOrAdd(Target)->AddStunWithExtension(bTrain?Spell.StunSeconds:0.f,Spell.StunExtensionSeconds);
-    ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical);
+    ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical,true,EStaffSpellElement::Electric);
     if(bTrain&&!Target->ActorHasTag(TEXT("Summoned"))&&!Target->ActorHasTag(TEXT("NoSkillTraining")))
     {
         ColdSteelSpellRewards::RecordTrainingHit(Batch,*Combat,Critical);

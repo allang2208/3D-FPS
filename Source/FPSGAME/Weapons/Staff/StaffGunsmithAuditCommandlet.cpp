@@ -39,7 +39,7 @@ int32 UStaffGunsmithAuditCommandlet::Main(const FString& Params)
         const FString Id=C->GetArrayField(TEXT("options"))[0]->AsObject()->GetStringField(TEXT("id"));
         Expected.Add(Slot,Id);Check(G->Select(Slot,Id),TEXT("select ")+Slot);
     }
-    Check(G->Pending()==6&&ColdSteelStaff::Installed(*P->Equipped()).IsEmpty(),TEXT("six previews do not mutate installed staff"));
+    Check(G->Pending()==Expected.Num()&&ColdSteelStaff::Installed(*P->Equipped()).IsEmpty(),TEXT("all slot previews do not mutate installed staff"));
     FString Reason;Check(G->CanApply(Reason),TEXT("zero materials and zero tickets can apply"));
     P->AuditFailNextSave=true;
     Check(!G->Apply()&&ColdSteelStaff::Installed(*P->Equipped()).IsEmpty(),TEXT("save failure rolls back all six slots"));

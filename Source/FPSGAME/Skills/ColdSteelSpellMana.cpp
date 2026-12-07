@@ -74,6 +74,9 @@ float UColdSteelStatusModel::AdjustedManaCost(float Cost,bool bApplyFocus) const
         {
             StaffCost=E->CraftEffect(*Item,TEXT("magicMpCostPercent"));
             ChainCost=Chain*E->CraftEffect(*Item,TEXT("chainSpellMpCostPercent"));
+            const int32 OverheatStacks=FMath::Max(1,FMath::RoundToInt(E->CraftEffect(*Item,TEXT("crownChainMaxStacks"),5.0)));
+            if(Chain>=OverheatStacks)
+                ChainCost+=E->CraftEffect(*Item,TEXT("crownOverheatMpCostPercent"));
         }
 
     double FocusCost=1.;

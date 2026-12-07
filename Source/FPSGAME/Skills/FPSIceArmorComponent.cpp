@@ -208,9 +208,9 @@ bool UFPSIceArmorComponent::ApplyIceMagicDamage(AActor* Target,float RawDamage,f
     const CombatFormulaRuntime::MagicHit Context{C.CriticalChance,C.CriticalDamageBonus,C.MagicPenetration,C.MagicDamageBonus,&Critical,false};
     TGuardValue<const CombatFormulaRuntime::MagicHit*> MagicScope(CombatFormulaRuntime::ActiveMagicHit,&Context);
     auto Deal=[&](){return UGameplayStatics::ApplyDamage(Target,ScaledDamage,Caster->GetController(),Caster,UIceSpikeDamage::StaticClass());};
-    const float Applied=BonusToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,-1.f,BonusToughness):Deal();
+    const float Applied=(BonusToughness>0.f||C.ToughnessScale>1.001f)?Combat->ApplyHitWithToughnessScale(C.ToughnessScale,Deal,-1.f,BonusToughness):Deal();
     if(Applied<=0.f)return false;
-    ColdSteelSpellFeedback::NotifyHit(Caster,Target,Applied,*Combat,Critical);
+    ColdSteelSpellFeedback::NotifyHit(Caster,Target,Applied,*Combat,Critical,true,EStaffSpellElement::Ice);
     return true;
 }
 void UFPSIceArmorComponent::TriggerCooldownRefund()

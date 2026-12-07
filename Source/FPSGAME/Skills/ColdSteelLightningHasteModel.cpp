@@ -21,7 +21,10 @@ FLightningHasteCast UColdSteelStatusModel::LightningHasteStats(int32 AtLevel,boo
     float Reduction=0;
     if(const auto* Item=Equipped();Item&&ColdSteelInventory::Text(*Item,TEXT("weaponType"))==TEXT("staff"))
         if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
-        {Reduction=E->CraftEffect(*Item,TEXT("magicCooldownPercent"));C.CastSpeed=FMath::Max(.1f,1.f+float(E->CraftEffect(*Item,TEXT("castSpeedPercent"))));}
+        {
+            Reduction=float(E->CraftEffect(*Item,TEXT("magicCooldownPercent"))+E->CraftEffect(*Item,TEXT("electricCooldownPercent")));
+            C.CastSpeed=FMath::Max(.1f,1.f+float(E->CraftEffect(*Item,TEXT("castSpeedPercent"))+E->CraftEffect(*Item,TEXT("electricCastSpeedPercent"))));
+        }
     const auto Rune=ColdSteelMelee::EquippedModifiers(this);
     C.MagicAttack=Derived(TEXT("matk"));
     C.MagicDamageBonus=(1.f+SetEffect(TEXT("magicDamage")))*Rune.MagicDamage-1.f;
@@ -137,10 +140,12 @@ bool UColdSteelStatusModel::BeginLightningHasteCast(const FLightningHasteCast& S
         if(const auto* A=P->FindComponentByClass<UFPSLightningHasteComponent>();A&&A->Remaining()>0)return false;
         if(const auto* S=P->FindComponentByClass<UCombatStatusFormula>();S&&S->IsImmune())return false;
     }
-    SyncRuntime();auto P=Snapshot();if(!HasInfiniteMana())P.Mana-=Spell.ManaCost;
+    SyncRuntime();auto P=Snapshot();const float Paid=HasInfiniteMana()?0.f:Spell.ManaCost;if(Paid>0.f)P.Mana-=Paid;
     // Reserve the cooldown with payment; release restarts its full duration.
     P.LightningHasteCooldown=P.LightningHasteCooldownDuration=HasNoAbilityCooldown()?0.f:Spell.Cooldown;
-    return CommitState(MoveTemp(P));
+    const bool bOk=CommitState(MoveTemp(P));
+    if(bOk)ArmStaffCrownManaRefund(Paid);
+    return bOk;
 }
 void UColdSteelStatusModel::CommitLightningHasteCast(const FLightningHasteCast& Spell)
 {

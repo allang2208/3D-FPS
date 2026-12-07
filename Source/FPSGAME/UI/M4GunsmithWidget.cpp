@@ -57,7 +57,7 @@ void UM4GunsmithWidget::SetAimPreview(bool bAim)
 {
     if(IsStandaloneWorkbench())return;
     if(bAim&&StandaloneMelee)return;
-    if(bStandalone){bAimPreview=bAim;bSidePreview=!bAim;PoseStandalone();PreviewMotion=1.f;CaptureAccumulator=1.f;return;}
+    if(bStandalone){bAimPreview=bAim;bSidePreview=!bAim;if(bAim)PreviewPan=FVector2D::ZeroVector;PoseStandalone();PreviewMotion=1.f;CaptureAccumulator=1.f;return;}
     PreviewMotion=1.f;
     SetSidePreview(false);
     auto* P=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
@@ -66,7 +66,7 @@ void UM4GunsmithWidget::SetAimPreview(bool bAim)
 }
 void UM4GunsmithWidget::SetSidePreview(bool bSide)
 {
-    if(bSide)PreviewZoom=1.f;
+    if(bSide){PreviewZoom=1.f;PreviewPan=FVector2D::ZeroVector;}
     if(bStandalone||StandaloneMelee){bSidePreview=bSide;bAimPreview=false;if(bSide)PreviewOrbit=FVector2D::ZeroVector;PoseStandalone();PreviewMotion=1.f;CaptureAccumulator=1.f;return;}
     PreviewMotion=1.f;
     if(bSide)PreviewOrbit=FVector2D::ZeroVector;
@@ -111,7 +111,7 @@ void UM4GunsmithWidget::NativeDestruct()
 {
     Model()->OnChanged.Remove(GunsmithHandle);
     GetGameInstance()->GetSubsystem<UColdSteelStatusModel>()->OnChanged.Remove(ProfileHandle);
-    SetAimPreview(false);ReleasePreview();Super::NativeDestruct();
+    SetAimPreview(false);ReleasePreview(true);Super::NativeDestruct();
 }
 FReply UM4GunsmithWidget::NativeOnKeyDown(const FGeometry& G,const FKeyEvent& E)
 {

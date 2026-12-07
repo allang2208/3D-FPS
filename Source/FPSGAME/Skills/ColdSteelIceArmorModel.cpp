@@ -27,11 +27,15 @@ FIceArmorCast UColdSteelStatusModel::IceArmorStats(int32 AtLevel,bool bApplySpec
     C.CriticalDamageBonus=CriticalStrikeEffect().CriticalDamageBonus;
     C.MagicDamageBonus=(1.f+SetEffect(TEXT("magicDamage")))*Rune.MagicDamage-1.f;
     double DamageFactor=MagicImplementMultiplier();
+    float ChillDurationBonus=0.f,HealShieldBonus=0.f;
     if(const auto* Item=Equipped();Item&&ColdSteelInventory::Text(*Item,TEXT("weaponType"))==TEXT("staff"))
         if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
         {
             auto Craft=[&](const TCHAR* Key){return E->CraftEffect(*Item,Key);};
-            ColdSteelSpellCrafting::ApplyCriticalStats(C,*E,*Item);
+            C.ToughnessScale=1.f+float(FMath::Max(0.,Craft(TEXT("iceToughnessPercent"))));
+            ChillDurationBonus=float(FMath::Max(0.,Craft(TEXT("iceChillDurationBonusSec"))));
+            HealShieldBonus=float(FMath::Max(0.,Craft(TEXT("magicHealShieldPercent"))));
+            ColdSteelSpellCrafting::ApplyCriticalStats(C,*E,*Item,Chain);
             Reduction=float(Craft(TEXT("magicCooldownPercent")));
             C.CastSpeed=FMath::Max(.1f,1.f+float(Craft(TEXT("castSpeedPercent"))));
             DamageFactor*=(1.+Craft(TEXT("magicDamagePercent"))+Craft(TEXT("iceDamagePercent")))*(1.+Chain*Craft(TEXT("chainSpellDamagePercent")));
@@ -121,7 +125,7 @@ FIceArmorCast UColdSteelStatusModel::IceArmorStats(int32 AtLevel,bool bApplySpec
             C.bShatterAegisCore=true;
             const float HpRatio=FMath::Clamp(NodeParam(TEXT("shatterAegisCore"),TEXT("shieldHpPercent"),18.f)/100.f,0.f,1.f);
             const float DefRatio=FMath::Clamp(NodeParam(TEXT("shatterAegisCore"),TEXT("shieldDefPercent"),120.f)/100.f,0.f,5.f);
-            C.FrostShieldMax=FMath::Max(1.f,FMath::FloorToFloat(Derived(TEXT("maxHp"))*HpRatio+C.PhysicalDefense*DefRatio));
+            C.FrostShieldMax=FMath::Max(1.f,FMath::FloorToFloat((Derived(TEXT("maxHp"))*HpRatio+C.PhysicalDefense*DefRatio)*(1.f+HealShieldBonus)));
             C.NovaRadiusCM=FMath::Max(150.f,NodeParam(TEXT("shatterAegisCore"),TEXT("novaRadiusMeters"),5.5f)*100.f);
             C.NovaMagicRatio=FMath::Clamp(NodeParam(TEXT("shatterAegisCore"),TEXT("novaMagicPercent"),110.f)/100.f,.1f,5.f);
             C.NovaDefRatio=FMath::Clamp(NodeParam(TEXT("shatterAegisCore"),TEXT("novaDefPercent"),150.f)/100.f,0.f,5.f);
@@ -132,6 +136,7 @@ FIceArmorCast UColdSteelStatusModel::IceArmorStats(int32 AtLevel,bool bApplySpec
         }
     }
 
+    C.ChillSeconds+=ChillDurationBonus;
     C.Cooldown*=ColdSteelSpellCrafting::AuraCooldownMultiplier(Reduction,float(SetEffect(TEXT("cooldown"))),
         Rune.SkillCooldown,Rune.MagicCooldown);
     // Guardrail: cap uptime <= 0.85 so Ice Armor cannot be recasted permanently while active.
@@ -144,8 +149,11 @@ bool UColdSteelStatusModel::BeginIceArmorCast(const FIceArmorCast& Spell)
 {
     if(IceArmorCooldown()>0||!CanSpendMana(Spell.ManaCost))return false;
     if(const auto* P=RuntimePawn())if(const auto* S=P->FindComponentByClass<UCombatStatusFormula>();S&&S->IsImmune())return false;
-    SyncRuntime();auto P=Snapshot();if(!HasInfiniteMana())P.Mana-=Spell.ManaCost;
-    P.IceArmorCooldown=P.IceArmorCooldownDuration=HasNoAbilityCooldown()?0.f:Spell.Cooldown;return CommitState(MoveTemp(P));
+    SyncRuntime();auto P=Snapshot();const float Paid=HasInfiniteMana()?0.f:Spell.ManaCost;if(Paid>0.f)P.Mana-=Paid;
+    P.IceArmorCooldown=P.IceArmorCooldownDuration=HasNoAbilityCooldown()?0.f:Spell.Cooldown;
+    const bool bOk=CommitState(MoveTemp(P));
+    if(bOk)ArmStaffCrownManaRefund(Paid);
+    return bOk;
 }
 void UColdSteelStatusModel::ApplyIceArmorReflux(float CooldownSeconds)
 {

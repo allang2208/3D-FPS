@@ -87,6 +87,20 @@ void UCombatStatusFormula::AddWeakness(int32 Stacks)
     WeaknessEndsAt=GetWorld()->GetTimeSeconds()+Duration;
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("weakness"),Duration,WeaknessStacks);
 }
+void UCombatStatusFormula::AddCappedWeakness(int32 Stacks,int32 MaxCap)
+{
+    if(!GetOwner()->HasAuthority()||!GetWorld()||IsImmune()||Stacks<=0||MaxCap<=0)return;
+    if(const auto* Combat=GetOwner()->FindComponentByClass<UMonsterCombatComponent>();Combat&&Combat->IsDead())return;
+    if(const auto* Health=GetOwner()->FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead())return;
+    const int32 Current=WeaknessCount();
+    const int32 Cap=FMath::Min(WeaknessMaxStacks,MaxCap);
+    if(Current>Cap)return;
+    const float Duration=ScaleDebuffSeconds(WeaknessDuration);
+    WeaknessStacks=FMath::Min(Cap,Current+Stacks);
+    WeaknessEndsAt=GetWorld()->GetTimeSeconds()+Duration;
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("weakness"),Duration,WeaknessStacks);
+    GetOwner()->ForceNetUpdate();
+}
 void UCombatStatusFormula::ClearWeakness()
 {
     WeaknessStacks=0;WeaknessEndsAt=0.;
@@ -941,7 +955,7 @@ float UCombatStatusFormula::MovementMultiplier()const
     if(!bSlowImmune&&WaxTime>0)Mul*=FMath::Max(0.f,1-WaxPct);
     if(WeaponHasteTime>0)Mul*=WeaponHasteMul;
     if(InspireTime>0)Mul*=InspireSpeed;
-    Mul*=ShieldSlamSwiftStrideMultiplier();
+    Mul*=ShieldSlamSwiftStrideMultiplier()*CrownArcStrideMovementMultiplier();
     const auto* Book=GetOwner()->FindComponentByClass<USpellbookComponent>();
     return Mul*(bSlowImmune?1.f:ZhenmoMovementMultiplier())*(Book?Book->FocusMovementMultiplier():1.f)*LightningHaste::MoveSpeed(GetOwner());
 }
@@ -984,6 +998,16 @@ void UCombatStatusFormula::TickComponent(float Delta,ELevelTick Type,FActorCompo
     if(WeaknessStacks>0&&WeaknessCount()==0)ClearWeakness();
     if(CriticalVulnerabilityStacks>0&&CriticalVulnerabilityCount()==0)ClearCriticalVulnerability();
     if(ArmorCorrosionStacks>0&&ArmorCorrosionCount()==0)ClearArmorCorrosion();
+    if(CrownArcStrideStacks>0&&CrownArcStrideCount()==0)
+    {
+        CrownArcStrideStacks=0;CrownArcStrideEndsAt=0.;
+        if(auto* Display=GetOwner()->FindComponentByClass<UStatusEffectsComponent>())Display->Remove(TEXT("crownArcStride"));
+    }
+    if(CrownLeafWardReduction>0.f&&CrownLeafWardRemaining()<=0.f)
+    {
+        CrownLeafWardReduction=0.f;CrownLeafWardEndsAt=0.;
+        if(auto* Display=GetOwner()->FindComponentByClass<UStatusEffectsComponent>())Display->Remove(TEXT("crownLeafWard"));
+    }
     const bool ShredWas=ShredTime>0,WardWas=WardTime>0;ShredTime=FMath::Max(0.f,ShredTime-Delta);WardTime=FMath::Max(0.f,WardTime-Delta);
     if(ShredWas&&ShredTime<=0)UStatusEffectsComponent::GetOrCreate(GetOwner())->Remove(TEXT("magicResistanceShred"));
     if(WardWas&&WardTime<=0)UStatusEffectsComponent::GetOrCreate(GetOwner())->Remove(TEXT("holyWard"));
@@ -1080,7 +1104,7 @@ void UCombatStatusFormula::TickComponent(float Delta,ELevelTick Type,FActorCompo
                 if(B.bOil){OilDamage.FindOrAdd(B.Source)+=B.Damage;continue;}
                 OtherDamage+=B.Damage;if(!OtherSource)OtherSource=B.Source.Get();
             }
-            if(OtherDamage>0)Apply(OtherDamage,OtherSource,UFireballDamage::StaticClass());
+            if(OtherDamage>0)Apply(OtherDamage,OtherSource,UBurnStatusMagicDamage::StaticClass());
             for(const auto& Entry:OilDamage)
             {
                 const float Applied=Apply(Entry.Value,Entry.Key.Get(),UVillageOilDamage::StaticClass());
@@ -1247,11 +1271,106 @@ void UCombatStatusFormula::AddBerserk(float SpeedPerStack,float DecaySeconds,int
     if(BerserkStacks>=BerserkLimit)return;
     ++BerserkStacks;UStatusEffectsComponent::Notify(GetOwner());
 }
-void UCombatStatusFormula::AddChainSpell()
+void UCombatStatusFormula::AddChainSpell(int32 MaxStacks,float Seconds)
 {
-    if(IsImmune())return;++ChainStacks;ChainTime+=10;
+    if(!GetOwner()||!GetOwner()->HasAuthority()||MaxStacks<=0||Seconds<=0.f)return;
+    if(const auto* Health=GetOwner()->FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead())return;
+    ChainStacks=FMath::Min(MaxStacks,ChainSpellStacks()+1);
+    ChainTime=Seconds;
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("chainSpell"),ChainTime,ChainStacks);
+    GetOwner()->ForceNetUpdate();
 }
+void UCombatStatusFormula::AddCrownArcStride(float SpeedPerStack,float Seconds,int32 MaxStacks)
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority()||!GetWorld()||SpeedPerStack<=0.f||Seconds<=0.f||MaxStacks<=0)return;
+    if(const auto* Health=GetOwner()->FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead())return;
+    CrownArcStrideStacks=FMath::Min(MaxStacks,CrownArcStrideCount()+1);
+    CrownArcStridePerStack=SpeedPerStack;
+    CrownArcStrideEndsAt=GetWorld()->GetTimeSeconds()+Seconds;
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("crownArcStride"),Seconds,CrownArcStrideStacks);
+    GetOwner()->ForceNetUpdate();
+}
+int32 UCombatStatusFormula::CrownArcStrideCount() const
+{
+    if(CrownArcStrideStacks<=0||!GetWorld()||GetWorld()->GetTimeSeconds()>=CrownArcStrideEndsAt)return 0;
+    if(const auto* Health=GetOwner()->FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead())return 0;
+    return CrownArcStrideStacks;
+}
+float UCombatStatusFormula::CrownArcStrideRemaining() const
+{
+    return CrownArcStrideCount()>0?FMath::Max(0.f,float(CrownArcStrideEndsAt-GetWorld()->GetTimeSeconds())):0.f;
+}
+float UCombatStatusFormula::CrownArcStrideMovementMultiplier() const
+{
+    const int32 Count=CrownArcStrideCount();
+    return Count>0?1.f+float(Count)*CrownArcStridePerStack:1.f;
+}
+void UCombatStatusFormula::AddCrownLeafWard(float Reduction,float Seconds)
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority()||!GetWorld()||Reduction<=0.f||Seconds<=0.f)return;
+    if(const auto* Health=GetOwner()->FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead())return;
+    const bool bActive=CrownLeafWardRemaining()>0.f;
+    CrownLeafWardReduction=bActive?FMath::Max(CrownLeafWardReduction,FMath::Clamp(Reduction,0.f,.75f)):FMath::Clamp(Reduction,0.f,.75f);
+    CrownLeafWardEndsAt=FMath::Max(bActive?CrownLeafWardEndsAt:0.,GetWorld()->GetTimeSeconds()+Seconds);
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("crownLeafWard"),CrownLeafWardRemaining(),1);
+    GetOwner()->ForceNetUpdate();
+}
+float UCombatStatusFormula::CrownLeafWardRemaining() const
+{
+    return GetWorld()?float(FMath::Max(0.,CrownLeafWardEndsAt-GetWorld()->GetTimeSeconds())):0.f;
+}
+float UCombatStatusFormula::CrownLeafWardDamageMultiplier() const
+{
+    return CrownLeafWardRemaining()>0.f?FMath::Clamp(1.f-CrownLeafWardReduction,.25f,1.f):1.f;
+}
+void UCombatStatusFormula::ArmCrownManaRefund(float ManaAmount)
+{
+    PendingCrownManaRefund=FMath::Max(0.f,ManaAmount);
+}
+float UCombatStatusFormula::ConsumeCrownManaRefund()
+{
+    const float Amount=PendingCrownManaRefund;
+    PendingCrownManaRefund=0.f;
+    return Amount;
+}
+void UCombatStatusFormula::ClearCrownManaRefund()
+{
+    PendingCrownManaRefund=0.f;
+}
+bool UCombatStatusFormula::TryConsumeCrownReleaseDebounce(double MinIntervalSeconds)
+{
+    if(!GetWorld())return false;
+    const double Now=GetWorld()->GetTimeSeconds();
+    if(Now-LastCrownReleaseAt<MinIntervalSeconds)return false;
+    LastCrownReleaseAt=Now;
+    return true;
+}
+static bool TryConsumeTimestampCooldown(const UWorld* World,double& LastAt,double Seconds)
+{
+    if(!World)return false;
+    const double Now=World->GetTimeSeconds();
+    if(Now-LastAt<FMath::Max(0.,Seconds))return false;
+    LastAt=Now;
+    return true;
+}
+bool UCombatStatusFormula::TryConsumePendantChillCooldown(double Seconds)
+{return TryConsumeTimestampCooldown(GetWorld(),LastPendantChillAt,Seconds);}
+bool UCombatStatusFormula::TryConsumePendantWeaknessCooldown(double Seconds)
+{return TryConsumeTimestampCooldown(GetWorld(),LastPendantWeaknessAt,Seconds);}
+bool UCombatStatusFormula::TryConsumePendantThunderCooldown(double Seconds)
+{return TryConsumeTimestampCooldown(GetWorld(),LastPendantThunderAt,Seconds);}
+bool UCombatStatusFormula::TryConsumePendantFlameGroundCooldown(double Seconds)
+{return TryConsumeTimestampCooldown(GetWorld(),LastPendantFlameGroundAt,Seconds);}
+bool UCombatStatusFormula::TryConsumePendantStaminaCooldown(double Seconds)
+{return TryConsumeTimestampCooldown(GetWorld(),LastPendantStaminaAt,Seconds);}
+bool UCombatStatusFormula::CanPendantSelfCleanse(double Seconds) const
+{return GetWorld()&&(GetWorld()->GetTimeSeconds()-LastPendantSelfCleanseAt>=FMath::Max(0.,Seconds));}
+void UCombatStatusFormula::MarkPendantSelfCleansed()
+{if(GetWorld())LastPendantSelfCleanseAt=GetWorld()->GetTimeSeconds();}
+bool UCombatStatusFormula::CanPendantAllyCleanse(double Seconds) const
+{return GetWorld()&&(GetWorld()->GetTimeSeconds()-LastPendantAllyCleanseAt>=FMath::Max(0.,Seconds));}
+void UCombatStatusFormula::MarkPendantAllyCleansed()
+{if(GetWorld())LastPendantAllyCleanseAt=GetWorld()->GetTimeSeconds();}
 // 赌注使用绝对游戏时间，命中与状态 Tick 的先后不改变到期语义。
 int32 UCombatStatusFormula::WagerCount() const
 {
@@ -1295,7 +1414,9 @@ void UCombatStatusFormula::ClearComposure()
     ComposureStacks=0;ComposureEndsAt=0.;UStatusEffectsComponent::Notify(GetOwner());
 }
 void UCombatStatusFormula::ConsumeChainSpell()
-{ChainTime=0;ChainStacks=0;UStatusEffectsComponent::GetOrCreate(GetOwner())->Remove(TEXT("chainSpell"));}
+{
+    // Rolling Heat Crown chain stacks persist across casts until expiry or PurgeTransient.
+}
 void UCombatStatusFormula::ShowProcTile(FName Type,float Seconds)
 {if(Seconds>0)UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(Type,Seconds,1);}
 void UCombatStatusFormula::PurgeTransient()
@@ -1328,6 +1449,11 @@ void UCombatStatusFormula::PurgeTransient()
     ShieldThrowDuelistTempoEndsAt=0.;
     ThunderJudgmentResonanceEndsAt=0.;ThunderJudgmentResonanceChargeSpeed=.5f;ThunderJudgmentResonanceCallRadius=450.f;
     JudgmentFreeHeavyEndsAt=0.;
+    CrownArcStrideEndsAt=0.;CrownArcStrideStacks=0;CrownArcStridePerStack=.05f;
+    CrownLeafWardEndsAt=0.;CrownLeafWardReduction=0.f;
+    PendingCrownManaRefund=0.f;LastCrownReleaseAt=-10.;
+    LastPendantChillAt=LastPendantWeaknessAt=LastPendantThunderAt=LastPendantFlameGroundAt=-100.;
+    LastPendantStaminaAt=LastPendantSelfCleanseAt=LastPendantAllyCleanseAt=-100.;
     ClearHolyAegis(false);
     if(ArmorCorrosionStacks>0)ClearArmorCorrosion();
     if(auto* Seal=GetOwner()->FindComponentByClass<UAncientBreakingSealComponent>())Seal->Clear();
@@ -1341,7 +1467,7 @@ void UCombatStatusFormula::PurgeTransient()
         for(FName Type:{TEXT("chill"),TEXT("frozen"),TEXT("haste"),TEXT("chainSpell"),TEXT("electrified"),TEXT("corrosion"),
             TEXT("bleed"),TEXT("burn"),TEXT("stun"),TEXT("bind"),TEXT("slow"),TEXT("exhaustion"),TEXT("waxSealSlow"),TEXT("weaponHaste"),
             TEXT("petrified"),TEXT("marked"),TEXT("inspire"),TEXT("camelFright"),TEXT("weakness"),TEXT("criticalVulnerability"),TEXT("statusImmune"),TEXT("minePoison"),
-            TEXT("droneVulnerability"),TEXT("holyWard"),TEXT("holyAegis"),TEXT("holyRenewal"),TEXT("runeMagicVulnerability"),TEXT("riposteInspiration"),TEXT("magicInspiration"),TEXT("tigerRoar"),TEXT("physicalVulnerability"),TEXT("fireVulnerability"),TEXT("iceWallCover"),TEXT("frostBastion"),TEXT("thunderJudgmentWard"),TEXT("thunderJudgmentResonance"),TEXT("shieldChargeWard"),TEXT("shieldChargeMomentum"),TEXT("shieldSlamAegis"),TEXT("shieldSlamParryCounter"),TEXT("shieldSlamSwiftStride"),TEXT("shieldSlamBastion"),TEXT("shieldThrowFlightWard"),TEXT("shieldThrowSynergy"),TEXT("shieldThrowDuelistTempo")})Display->Remove(Type);
+            TEXT("droneVulnerability"),TEXT("holyWard"),TEXT("holyAegis"),TEXT("holyRenewal"),TEXT("runeMagicVulnerability"),TEXT("riposteInspiration"),TEXT("magicInspiration"),TEXT("tigerRoar"),TEXT("physicalVulnerability"),TEXT("fireVulnerability"),TEXT("iceWallCover"),TEXT("frostBastion"),TEXT("thunderJudgmentWard"),TEXT("thunderJudgmentResonance"),TEXT("shieldChargeWard"),TEXT("shieldChargeMomentum"),TEXT("shieldSlamAegis"),TEXT("shieldSlamParryCounter"),TEXT("shieldSlamSwiftStride"),TEXT("shieldSlamBastion"),TEXT("shieldThrowFlightWard"),TEXT("shieldThrowSynergy"),TEXT("shieldThrowDuelistTempo"),TEXT("crownArcStride"),TEXT("crownLeafWard")})Display->Remove(Type);
     // In-place revival clears the actual controllers as well as their status
     // clocks. Their existing replication paths release the owning client too.
     if(auto* Fear=GetOwner()->FindComponentByClass<UHandBrainFearComponent>())Fear->Cleanse();
@@ -1379,5 +1505,6 @@ int32 UCombatStatusFormula::CleanseDebuffs(int32 Count)
     if(Take()&&FireVulnerabilityRemaining()>0.f){FireVulnerabilityBonus=0.f;FireVulnerabilityEndsAt=0.;Clear(TEXT("fireVulnerability"));++Cleansed;}
     if(Take()&&BreakingSealRemaining()>0.f){if(auto* Seal=GetOwner()->FindComponentByClass<UAncientBreakingSealComponent>())Seal->Clear();++Cleansed;}
     if(Take()&&UIlluminationMarkComponent::IsMarked(Owner)){Owner->FindComponentByClass<UIlluminationMarkComponent>()->Clear();++Cleansed;}
+    if(Cleansed>0&&Owner&&Owner->HasAuthority())Owner->ForceNetUpdate();
     return Cleansed;
 }

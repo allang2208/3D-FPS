@@ -17,7 +17,12 @@ void UColdSteelStatusModel::RestoreMagicCrystalResources(AActor* Shooter,float H
         Health->Health=FMath::Min(Health->MaxHealth,Before+HealthAmount);
         Current.Health=Health->Health;
         Changed=Health->Health>Before;
-        if(Changed)Pawn->ForceNetUpdate();
+        if(Changed)
+        {
+            Pawn->ForceNetUpdate();
+            if(!Pawn->IsLocallyControlled())
+                if(auto* PS=Pawn->GetPlayerState<AColdSteelPlayerState>())PS->MarkGuestProfileDirty();
+        }
     }
     if(ManaAmount>0.f&&!HasInfiniteMana())
     {

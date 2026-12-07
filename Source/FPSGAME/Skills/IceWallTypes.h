@@ -37,6 +37,7 @@ struct FIceWallCast
     UPROPERTY() bool bGrantChain=false;
     UPROPERTY() float PendantChillSlow=0;
     UPROPERTY() float PendantChillSeconds=3;
+    UPROPERTY() float ToughnessScale=1.f;
     // Ice Wall specialization snapshot fields (skill-tree.json:specializations.iceWall, 2026-11-28)
     UPROPERTY() float SlamToughness=0.f;
     UPROPERTY() float SlamExtraRadiusCM=0.f;

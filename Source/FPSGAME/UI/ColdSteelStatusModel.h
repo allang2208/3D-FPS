@@ -624,7 +624,9 @@ public:
     void ReduceRuneSwordHitCooldowns(float Seconds);
     uint32 CooldownReductionRevision(FName Skill) const { return CooldownReductionRevisions.FindRef(Skill); }
     void ReduceAllAbilityCooldowns(float Seconds);
-    void NotifyMagicReleased();
+    void NotifyMagicReleased(FName SkillId=NAME_None);
+    void ArmStaffCrownManaRefund(float PaidMana);
+    void ClearStaffCrownManaRefund();
     float MagicInspirationAttackSpeedMultiplier() const;
     void SyncMartialCooldowns(bool Immediate=false);
     void SyncRuntime();

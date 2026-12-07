@@ -84,6 +84,8 @@ struct FFPSStatusNetState
     UPROPERTY() double WeaknessEndsAt=0.;
     UPROPERTY() double CriticalVulnerabilityEndsAt=0.;
     UPROPERTY() double ArmorCorrosionEndsAt=0.;
+    UPROPERTY() double CrownArcStrideEndsAt=0.;
+    UPROPERTY() double CrownLeafWardEndsAt=0.;
     UPROPERTY() float ElectrifiedBonus=0.f;
     UPROPERTY() float CorrosionDuration=0.f;
     UPROPERTY() float CorrosionReduction=0.f;
@@ -129,6 +131,8 @@ struct FFPSStatusNetState
     UPROPERTY() float ComposurePeriod=0.f;
     UPROPERTY() float ComposureStabilityPerStack=0.f;
     UPROPERTY() float ComposureRecoilReductionPerStack=0.f;
+    UPROPERTY() float CrownArcStridePerStack=.05f;
+    UPROPERTY() float CrownLeafWardReduction=0.f;
     UPROPERTY() int32 ElectrifiedStacks=0;
     UPROPERTY() int32 ChillStacks=0;
     UPROPERTY() int32 HasteStacks=0;
@@ -143,6 +147,7 @@ struct FFPSStatusNetState
     UPROPERTY() int32 WeaknessStacks=0;
     UPROPERTY() int32 CriticalVulnerabilityStacks=0;
     UPROPERTY() int32 ArmorCorrosionStacks=0;
+    UPROPERTY() int32 CrownArcStrideStacks=0;
 };
 
 /** One small relevant-actor replica; existing components remain gameplay owners. */

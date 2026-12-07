@@ -45,7 +45,17 @@ FElectricMagicCast UColdSteelStatusModel::ElectricMagicStats(FName Id,int32 AtLe
         if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
         {
             auto Craft=[&](const TCHAR* Key){return E->CraftEffect(*Item,Key);};
-            CooldownReduction=Craft(TEXT("magicCooldownPercent"));
+            CooldownReduction=Craft(TEXT("magicCooldownPercent"))+Craft(TEXT("electricCooldownPercent"));
+            const float CastSpeedBonus=float(FMath::Max(0.,Craft(TEXT("castSpeedPercent"))));
+            const float ElecSpeed=float(FMath::Max(0.,Craft(TEXT("electricCastSpeedPercent"))));
+            H.CastSpeed=FMath::Max(.1f,float(1.+Craft(TEXT("castSpeedPercent"))+ElecSpeed));
+            const float TotalChargeSpeed=CastSpeedBonus+ElecSpeed;
+            if(TotalChargeSpeed>0.f)
+            {
+                const float ChargeDiv=1.f+TotalChargeSpeed;
+                C.MinCharge=FMath::Max(.15f,C.MinCharge/ChargeDiv);
+                C.MaxCharge=FMath::Max(.30f,C.MaxCharge/ChargeDiv);
+            }
             const float Range=float(1+Craft(TEXT("magicRangePercent")));H.Range*=Range;H.ChainRange*=Range;C.Radius*=Range;
             H.StunExtensionSeconds=Craft(TEXT("electricStunExtendMs"))/1000;
             DamageFactor+=Craft(TEXT("magicDamagePercent"));
@@ -318,10 +328,13 @@ bool UColdSteelStatusModel::BeginElectricMagicCast(FName Id,const FElectricMagic
     if(!ElectricMagic::IsSkill(Id)||Current.ElectricReservedMana.Contains(Id)||ElectricMagicCooldown(Id)>0||!CanSpendMana(Spell.Hit.ManaCost)||(Spell.bRequiresStaff&&!HasEquippedStaff()))return false;
     SyncRuntime();auto P=Snapshot();const float Before=P.Mana;
     if(!HasInfiniteMana())P.Mana-=Spell.Hit.ManaCost;
-    P.ElectricReservedMana.Add(Id,Before-P.Mana);
+    const float Paid=Before-P.Mana;
+    P.ElectricReservedMana.Add(Id,Paid);
     P.ElectricCooldowns.Add(Id,HasNoAbilityCooldown()?0.f:Spell.Hit.Cooldown);
     P.ElectricCooldownDurations.Add(Id,P.ElectricCooldowns.FindRef(Id));
-    return CommitState(MoveTemp(P));
+    const bool bOk=CommitState(MoveTemp(P));
+    if(bOk)ArmStaffCrownManaRefund(Paid);
+    return bOk;
 }
 bool UColdSteelStatusModel::CommitElectricMagicRelease(FName Id)
 {

@@ -10,6 +10,7 @@
 #include "../Weapons/MeleeWeaponStats.h"
 #include "../UI/ColdSteelEnhancementSystem.h"
 #include "ColdSteelSkillRules.h"
+#include "ColdSteelSpellCrafting.h"
 #include "ColdSteelSpellRewards.h"
 #include "ColdSteelSpellFeedback.h"
 #include "FireballDamage.h"
@@ -119,10 +120,13 @@ FFireballCast UColdSteelStatusModel::FireballStats(int32 AtLevel,bool bApplySpec
             const auto* Pawn=RuntimePawn();
             const auto* Status=Pawn?Pawn->FindComponentByClass<UCombatStatusFormula>():nullptr;
             const int32 Chain=Status?Status->ChainSpellStacks():0;
+            const int32 OverheatStacks=FMath::Max(1,FMath::RoundToInt(E->CraftEffect(*I,TEXT("crownChainMaxStacks"),5.0)));
+            if(Chain>=OverheatStacks)
+                C.CriticalChance+=100*Craft(TEXT("crownOverheatCritPercent"));
             C.Damage=FMath::FloorToFloat(C.Damage*(1+Craft(TEXT("magicDamagePercent"))+Craft(TEXT("fireDamagePercent")))*(1+Chain*Craft(TEXT("chainSpellDamagePercent"))));
-            C.Radius*=1+Craft(TEXT("fireballExplosionRadiusPercent"));C.Range*=1+Craft(TEXT("magicRangePercent"));
+            C.Radius*=1+Craft(TEXT("fireAreaPercent"));C.Range*=1+Craft(TEXT("magicRangePercent"));
             StaffCooldownReduction=Craft(TEXT("magicCooldownPercent"));
-            C.CastSpeed=FMath::Max(.1f,float(1+Craft(TEXT("castSpeedPercent"))));C.bGrantChain=Craft(TEXT("chainSpellDamagePercent"))!=0;
+            C.CastSpeed=FMath::Max(.1f,float(1+Craft(TEXT("castSpeedPercent"))));C.bGrantChain=false;
             C.CastHasteStacks=Craft(TEXT("castHasteStacks"));C.CastHasteDuration=E->CraftEffect(*I,TEXT("castHasteDuration"),5000)/1000;
             C.BurnMagicAttack=Derived(TEXT("matk"));C.BurnMultiplier=Craft(TEXT("fireBurnDamageMul"));
             C.BurnSeconds=E->CraftEffect(*I,TEXT("fireBurnDuration"),3000)/1000;C.BurnTick=E->CraftEffect(*I,TEXT("fireBurnTickMs"),500)/1000;
@@ -178,10 +182,12 @@ bool UColdSteelStatusModel::BeginFireballCast()
     if(Current.bFireballReserved || FireballCooldown()>0){Message=TEXT("火球尚未就绪");return false;}
     const auto F=FireballStats();
     if(!CanSpendMana(F.ManaCost)){Message=TEXT("魔法不足");return false;}
-    SyncRuntime();auto P=Snapshot();if(!HasInfiniteMana())P.Mana-=F.ManaCost;
+    SyncRuntime();auto P=Snapshot();const float Paid=HasInfiniteMana()?0.f:F.ManaCost;if(Paid>0.f)P.Mana-=Paid;
     P.bFireballReserved=true;P.FireballCooldown=HasNoAbilityCooldown()?0.f:F.Cooldown;
     P.FireballCooldownDuration=P.FireballCooldown;
-    return CommitState(P);
+    const bool bOk=CommitState(P);
+    if(bOk)ArmStaffCrownManaRefund(Paid);
+    return bOk;
 }
 
 bool UColdSteelStatusModel::RefundInterruptedSpellMana(float PaidMana)
@@ -191,6 +197,7 @@ bool UColdSteelStatusModel::RefundInterruptedSpellMana(float PaidMana)
 
 bool UColdSteelStatusModel::RefundUnreleasedCast(float PaidMana,FName Skill)
 {
+    ClearStaffCrownManaRefund();
     if(PaidMana<=0.f&&Skill.IsNone())return true;
     SyncRuntime();auto P=Snapshot();
     if(Skill==TEXT("blizzard"))PaidMana=P.bBlizzardReserved?P.BlizzardReservedMana:0.f;
@@ -279,7 +286,7 @@ void UColdSteelStatusModel::ApplyFireballExplosion(APawn* Shooter,const FVector&
         Rewards.Victim=nullptr;
         if(Applied<=0)continue;
         if(!Combat->IsDead())ApplyFireballBurns(Cast,Shooter,Target);
-        ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical);
+        ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical,true,EStaffSpellElement::Fire);
         if(Eligible)
         {
             ++HitCount;if(Combat->IsDead())++KillCount;
@@ -352,7 +359,7 @@ void UColdSteelStatusModel::ApplyFireballAftershock(APawn* Shooter,const FVector
         Rewards.Victim=nullptr;
         if(Applied<=0.f)continue;
         if(!Combat->IsDead())ApplyFireballBurns(Cast,Shooter,Target);
-        ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical);
+        ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical,true,EStaffSpellElement::Fire);
         if(Eligible)
         {
             ++HitCount;if(Combat->IsDead())++KillCount;
@@ -431,7 +438,7 @@ void UColdSteelStatusModel::TriggerFireballWildfire(APawn* Killer,AActor* Victim
             TGuardValue<const CombatFormulaRuntime::MagicHit*> MagicScope(CombatFormulaRuntime::ActiveMagicHit,&MagicContext);
             const MonsterToughness::FScopedForm FormScope(EMonsterAttackForm::Impact);
             const float Applied=UGameplayStatics::ApplyDamage(Target,FMath::FloorToFloat(SplashDamage*(1.f-.35f*Ratio)),Killer->GetController(),Killer,UFireballDamage::StaticClass());
-            if(Applied>0.f)ColdSteelSpellFeedback::NotifyHit(Killer,Target,Applied,*Combat,Critical);
+            if(Applied>0.f)ColdSteelSpellFeedback::NotifyHit(Killer,Target,Applied,*Combat,Critical,true,EStaffSpellElement::Fire);
         }
         if(!Combat->IsDead() && SpreadStacks>0)
             UCombatStatusFormula::GetOrAdd(Target)->AddBurn(Killer,MagicAttack,SpreadStacks,BurnSeconds,BurnMultiplier,.5f);

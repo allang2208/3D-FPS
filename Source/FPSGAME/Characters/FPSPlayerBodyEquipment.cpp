@@ -29,6 +29,7 @@
 #include "../Weapons/RuneSwordMeshComponent.h"
 #include "../Weapons/Staff/StaffWeaponComponent.h"
 #include "../Weapons/Staff/StaffAssembly.h"
+#include "../Weapons/Staff/StaffVisualFX.h"
 #include "../Weapons/SwordTasselMeshComponent.h"
 #include "../Weapons/Staff/StaffGripPose.h"
 #include "../Weapons/Unarmed/FPSUnarmedHandPose.h"
@@ -468,7 +469,7 @@ void UFPSPlayerBodyComponent::RebuildWeapons(const TArray<FFPSBodyWeapon>& Weapo
     else WorldKukriRiftMaterial=nullptr;
     for(auto Device:WorldTacticalDevices)if(Device)Device->DestroyComponent();WorldTacticalDevices.Reset();
     ClearGunPresentation();
-    for(auto Part:WorldParts)if(Part)Part->DestroyComponent();WorldParts.Reset();
+    for(auto Part:WorldParts)if(Part){ColdSteelStaffVisualFX::Clear(Part);Part->DestroyComponent();}WorldParts.Reset();
     for(auto Prop:WorldReloadProps)if(Prop)Prop->DestroyComponent();WorldReloadProps.Reset();
     for(auto Weapon:WorldWeapons)if(Weapon)Weapon->DestroyComponent();WorldWeapons.Reset();
     WorldEquipmentHands.Reset();
@@ -559,7 +560,9 @@ void UFPSPlayerBodyComponent::RebuildWeapons(const TArray<FFPSBodyWeapon>& Weapo
             }
             if(Definition.PoseFamily==TEXT("Staff"))
             {
+                Part->LDMaxDrawDistance=5000.f;
                 TArray<UStaticMeshComponent*> Pieces={Part};for(const auto& Weak:Motion.Parts)if(Weak.IsValid())Pieces.Add(Weak.Get());
+                ColdSteelStaffVisualFX::ApplyWorld(Part,Pieces);
                 for(auto* Piece:Pieces)for(int32 M=0;M<Piece->GetNumMaterials();++M)
                 {
                     auto* Material=Piece->GetMaterial(M);float Value=0.f;
@@ -572,7 +575,7 @@ void UFPSPlayerBodyComponent::RebuildWeapons(const TArray<FFPSBodyWeapon>& Weapo
                     WorldStaffLight->SetupAttachment(Part);WorldStaffLight->SetRelativeLocation(Definition.StaffLightLocation);
                     WorldStaffLight->SetIntensityUnits(ELightUnits::Lumens);WorldStaffLight->SetInverseExposureBlend(1.f);
                     WorldStaffLight->SetAttenuationRadius(800.f);WorldStaffLight->SetSourceRadius(3.f);WorldStaffLight->SetSoftSourceRadius(5.f);
-                    WorldStaffLight->SetLightColor(FLinearColor(1.f,.94f,.82f));WorldStaffLight->SetCastShadows(true);
+                    WorldStaffLight->SetLightColor(FLinearColor(1.f,.94f,.82f));WorldStaffLight->SetCastShadows(Character.IsValid() && Character->IsLocallyControlled());
                     WorldStaffLight->SetIntensity(0.f);WorldStaffLight->SetVisibility(false);WorldStaffLight->RegisterComponent();
                 }
             }
@@ -721,6 +724,7 @@ void UFPSPlayerBodyComponent::UpdateWorldWeaponPresentation()
         const bool Visible=BodyVisible&&!Stowed;
         if(Mesh->IsVisible()!=Visible)Mesh->SetVisibility(Visible);
         if(Mesh->bHiddenInGame==Visible)Mesh->SetHiddenInGame(!Visible);
+        if(Mesh->ComponentHasTag(ColdSteelStaffVisualFX::HolderTag))ColdSteelStaffVisualFX::MatchVisibility(Mesh);
         // A stowed weapon must not leave a floating weapon-shaped shadow.
         FPSBodyEquipment::ApplyShadowFlags(Mesh,BodyShadow&&bAllowShadow&&!Stowed);
     };

@@ -221,7 +221,7 @@ float AFPSGAMECharacter::TakeDamage(float DamageAmount, const FDamageEvent& Dama
     if(const auto* Sanctuary=FindComponentByClass<UFPSSanctuaryDomainComponent>())DamageAmount*=Sanctuary->DamageTakenMultiplier();
     if(const auto* Haste=GetLightningHaste())DamageAmount*=Haste->DamageTakenMultiplier();
     if(const auto* CoverStatus=FindComponentByClass<UCombatStatusFormula>())
-        DamageAmount*=CoverStatus->IceWallCoverDamageMultiplier()*CoverStatus->FrostBastionDamageMultiplier()*CoverStatus->ThunderJudgmentWardDamageMultiplier()*CoverStatus->ShieldChargeWardDamageMultiplier()*CoverStatus->ShieldThrowFlightDamageMultiplier();
+        DamageAmount*=CoverStatus->IceWallCoverDamageMultiplier()*CoverStatus->FrostBastionDamageMultiplier()*CoverStatus->ThunderJudgmentWardDamageMultiplier()*CoverStatus->ShieldChargeWardDamageMultiplier()*CoverStatus->ShieldThrowFlightDamageMultiplier()*CoverStatus->CrownLeafWardDamageMultiplier();
     if(DebugInvincible)return 0.f;
     // A parry returns zero to the attack caller before damage events or its
     // on-hit status effects are emitted. Armor has already been applied once.

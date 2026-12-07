@@ -41,11 +41,14 @@ FBlizzardCast UColdSteelStatusModel::BlizzardStats(int32 AtLevel,bool bApplySpec
     C.MagicDamageBonus=(1+SetEffect(TEXT("magicDamage")))*Rune.MagicDamage-1;
     const int32 Chain=ColdSteelSpellCrafting::ChainSpellStacks(RuntimePawn());
     float DamageFactor=MagicImplementMultiplier(),CooldownReduction=0;
+    float ChillDurationBonus=0.f;
     if(const auto* Item=Equipped();Item&&ColdSteelInventory::Text(*Item,TEXT("weaponType"))==TEXT("staff"))
         if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
         {
             auto Craft=[&](const TCHAR* Key){return E->CraftEffect(*Item,Key);};
-            ColdSteelSpellCrafting::ApplyCriticalStats(C,*E,*Item);
+            C.ToughnessScale=1.f+float(FMath::Max(0.,Craft(TEXT("iceToughnessPercent"))));
+            ChillDurationBonus=float(FMath::Max(0.,Craft(TEXT("iceChillDurationBonusSec"))));
+            ColdSteelSpellCrafting::ApplyCriticalStats(C,*E,*Item,Chain);
             CooldownReduction=Craft(TEXT("magicCooldownPercent"));C.Range*=1+Craft(TEXT("magicRangePercent"));
             C.CastSpeed=FMath::Max(.1f,float(1+Craft(TEXT("castSpeedPercent"))));
             DamageFactor*=(1+Craft(TEXT("magicDamagePercent"))+Craft(TEXT("iceDamagePercent")))*(1+Chain*Craft(TEXT("chainSpellDamagePercent")));
@@ -148,6 +151,8 @@ FBlizzardCast UColdSteelStatusModel::BlizzardStats(int32 AtLevel,bool bApplySpec
         }
     }
 
+    C.ChillSeconds+=ChillDurationBonus;
+    C.PendantChillSeconds+=ChillDurationBonus;
     ColdSteelSpellCrafting::ApplyCooldownMultipliers(C.Cooldown,CooldownReduction,SetEffect(TEXT("cooldown")),
         Rune.SkillCooldown*Rune.MagicCooldown);
     ApplySpellCastSpeed(C.CastSpeed);
@@ -158,9 +163,12 @@ bool UColdSteelStatusModel::BeginBlizzardCast(const FBlizzardCast& Spell)
     if(Current.bBlizzardReserved||BlizzardCooldown()>0||!CanSpendMana(Spell.ManaCost)||(Spell.bRequiresStaff&&!HasEquippedStaff()))return false;
     SyncRuntime();auto P=Snapshot();const float Before=P.Mana;
     if(!HasInfiniteMana())P.Mana-=Spell.ManaCost;
-    P.bBlizzardReserved=true;P.BlizzardReservedMana=Before-P.Mana;
+    const float Paid=Before-P.Mana;
+    P.bBlizzardReserved=true;P.BlizzardReservedMana=Paid;
     P.BlizzardCooldown=P.BlizzardCooldownDuration=HasNoAbilityCooldown()?0.f:Spell.Cooldown;
-    return CommitState(MoveTemp(P));
+    const bool bOk=CommitState(MoveTemp(P));
+    if(bOk)ArmStaffCrownManaRefund(Paid);
+    return bOk;
 }
 bool UColdSteelStatusModel::CommitBlizzardRelease()
 {
@@ -201,7 +209,7 @@ bool UColdSteelStatusModel::ApplyBlizzardHit(APawn* Shooter,AActor* Target,const
     const CombatFormulaRuntime::MagicHit Context{Spell.CriticalChance,Spell.CriticalDamageBonus,Spell.MagicPenetration,Spell.MagicDamageBonus,&Critical,false};
     TGuardValue<const CombatFormulaRuntime::MagicHit*> MagicScope(CombatFormulaRuntime::ActiveMagicHit,&Context);
     auto Deal=[&](){return UGameplayStatics::ApplyDamage(Target,HitDamage,Shooter->GetController(),Shooter,UBlizzardDamage::StaticClass());};
-    const float Applied=BonusToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,-1.f,BonusToughness):Deal();
+    const float Applied=(BonusToughness>0.f||Spell.ToughnessScale>1.001f)?Combat->ApplyHitWithToughnessScale(Spell.ToughnessScale,Deal,-1.f,BonusToughness):Deal();
     if(Applied<=0)return false;
     if(bOutCritical)*bOutCritical=Critical;
 
@@ -215,7 +223,7 @@ bool UColdSteelStatusModel::ApplyBlizzardHit(APawn* Shooter,AActor* Target,const
     }
     if(bOutFreezeOrKill)*bOutFreezeOrKill=(Combat->IsDead()||bNewlyFrozen);
 
-    ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical);
+    ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical,true,EStaffSpellElement::Ice);
     if(!Target->ActorHasTag(TEXT("Summoned"))&&!Target->ActorHasTag(TEXT("NoSkillTraining")))
     {
         ColdSteelSpellRewards::RecordTrainingHit(Batch,*Combat,Critical);
@@ -259,7 +267,7 @@ bool UColdSteelStatusModel::ApplyBlizzardHailBurst(APawn* Shooter,AActor* Primar
                 bNewlyFrozen=!bWasFrozen&&Status->IsFrozen();
             }
         if(Combat->IsDead()||bNewlyFrozen)++OutFreezeOrKillCount;
-        ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,false);
+        ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,false,true,EStaffSpellElement::Ice);
         if(!Target->ActorHasTag(TEXT("Summoned"))&&!Target->ActorHasTag(TEXT("NoSkillTraining")))
             ColdSteelSpellRewards::RecordTrainingHit(Batch,*Combat,false);
     }
@@ -293,7 +301,7 @@ int32 UColdSteelStatusModel::ApplyBlizzardSpireStrike(APawn* Shooter,const FVect
         const CombatFormulaRuntime::MagicHit Context{Spell.CriticalChance,Spell.CriticalDamageBonus,Spell.MagicPenetration,Spell.MagicDamageBonus,&Critical,false};
         TGuardValue<const CombatFormulaRuntime::MagicHit*> MagicScope(CombatFormulaRuntime::ActiveMagicHit,&Context);
         auto Deal=[&](){return UGameplayStatics::ApplyDamage(Target,SpireDamage,Shooter->GetController(),Shooter,UBlizzardDamage::StaticClass());};
-        const float Applied=Spell.SpireToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,-1.f,Spell.SpireToughness):Deal();
+        const float Applied=(Spell.SpireToughness>0.f||Spell.ToughnessScale>1.001f)?Combat->ApplyHitWithToughnessScale(Spell.ToughnessScale,Deal,-1.f,Spell.SpireToughness):Deal();
         if(Applied<=0.f)continue;
         ++HitCount;
         bool bNewlyFrozen=false;
@@ -306,7 +314,7 @@ int32 UColdSteelStatusModel::ApplyBlizzardSpireStrike(APawn* Shooter,const FVect
                 bNewlyFrozen=!bWasFrozen&&Status->IsFrozen();
             }
         if(Combat->IsDead()||bNewlyFrozen)++OutFreezeOrKillCount;
-        ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical);
+        ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical,true,EStaffSpellElement::Ice);
         if(!Target->ActorHasTag(TEXT("Summoned"))&&!Target->ActorHasTag(TEXT("NoSkillTraining")))
             ColdSteelSpellRewards::RecordTrainingHit(Batch,*Combat,Critical);
     }

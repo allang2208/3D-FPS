@@ -27,6 +27,7 @@ struct FIceSpikeCast
     UPROPERTY() int32 Count=2;
     UPROPERTY() int32 CastHasteStacks=0;
     UPROPERTY() float CastHasteDuration=5; UPROPERTY() float ChillDuration=3; UPROPERTY() float ChillSlow=0;
+    UPROPERTY() float ToughnessScale=1.f;
     UPROPERTY() bool bGrantChain=false;
     // Ice Spike specialization snapshot fields (skill-tree.json:specializations.iceSpike, 2026-11-28)
     UPROPERTY() int32 ChillStacks=0;

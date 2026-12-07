@@ -27,6 +27,7 @@ public:
     void SetCompareFactory(bool bFactory);
     void RefreshPresentation();
     void RotatePreview(FVector2D Delta);
+    void PanPreview(FVector2D NormalizedDelta);
     void ZoomPreview(float WheelDelta);
     FVector2D GetPreviewOrbit() const {return PreviewOrbit;}
     TSharedPtr<class SWidget> GetPreviewSurface() const {return PreviewSurface;}
@@ -90,7 +91,8 @@ private:
     void LoadCategoryIcons();
     FString CategoryPartName(const FString& SlotKey) const;
     void InitializePreview();
-    void ReleasePreview();
+    void ReleasePreview(bool bReleaseSurface=false);
+    FVector2D EffectivePreviewPan() const;
     void SyncStudioPreview();
     void UpdatePreviewStreaming(float Delta);
     void CapturePreview();
@@ -137,7 +139,7 @@ private:
     FString EnhanceSignature;
     int32 PreviewEnhanceLevel=-1;
     TSharedPtr<class SWidget> PreviewSurface;
-    FVector2D PreviewOrbit=FVector2D::ZeroVector;
+    FVector2D PreviewOrbit=FVector2D::ZeroVector,PreviewPan=FVector2D::ZeroVector;
     float PreviewZoom=1.f;
     TArray<FGunsmithOverviewRow> Overview;
     FString SelectedCategory;

@@ -83,6 +83,7 @@ private:
     void ResetIllumination();
     bool bCanIlluminate=false,bIlluminationOn=false;
     float IlluminationBlend=0.f,PublishedIllumination=-1.f;
+    float VisualChargeBlend=0.f,PublishedVisualCharge=-1.f;
     UPROPERTY(Transient) TObjectPtr<UPointLightComponent> CrystalLight;
     UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> CrystalLightMaterials;
     FStaffCastPose IlluminationGestureEntry;

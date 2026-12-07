@@ -152,6 +152,7 @@ public:
  /** Positive maxima use a remaining bar; zero means no poise protection. */
  bool UsesToughnessBar() const { return ToughnessState.Phase!=EMonsterToughnessPhase::Legacy; }
  bool IsToughnessBroken() const { return ToughnessState.Phase==EMonsterToughnessPhase::Broken; }
+ bool WasBrokenJustNow() const;
  EMonsterToughnessPhase GetToughnessPhase() const { return ToughnessState.Phase; }
  float DisplayToughness() const;
  float ToughnessPhaseSecondsRemaining() const;
@@ -166,7 +167,7 @@ private:
  UPROPERTY(ReplicatedUsing=OnRep_StunEnd) double NetStunEndsAt=0.;
  UFUNCTION() void OnRep_StunEnd();
  FMonsterToughnessBarTuning ToughnessBarTuning;
- double LastToughnessHitAt=0.,LastToughnessUpdateAt=0.,LastBrokenReactionAt=-100.;
+ double LastToughnessHitAt=0.,LastToughnessUpdateAt=0.,LastBrokenReactionAt=-100.,LastBreakEventAt=-100.;
  double ToughnessReactionUntil=0.;
  bool bApplyingToughnessReaction=false;
  double ToughnessClock() const;

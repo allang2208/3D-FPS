@@ -24,10 +24,18 @@ namespace ColdSteelStaffUI
         {TEXT("magicMpCostPercent"),TEXT("法术耗蓝增减"),100,1,TEXT("%"),true,true},
         {TEXT("magicRangePercent"),TEXT("法术距离加成"),100,1,TEXT("%"),false,true},
         {TEXT("magicCooldownPercent"),TEXT("法术冷却缩减"),100,1,TEXT("%"),false,true},
-        {TEXT("castSpeedPercent"),TEXT("施法速度加成"),100,1,TEXT("%"),false,true},
-        {TEXT("iceSpikeCountDelta"),TEXT("冰锥数量加成"),1,0,TEXT(" 枚"),false,false},
-        {TEXT("fireballExplosionRadiusPercent"),TEXT("火球爆炸范围加成"),100,1,TEXT("%"),false,false},
-        {TEXT("lightningChainTargetsDelta"),TEXT("闪电传导目标加成"),1,0,TEXT(" 个"),false,false}
+        {TEXT("castSpeedPercent"),TEXT("施法速度加成"),100,1,TEXT("%"),false,false},
+        {TEXT("magicPenetrationPercent"),TEXT("法术穿透加成"),100,1,TEXT("%"),false,false},
+        {TEXT("magicHealShieldPercent"),TEXT("治疗与护盾量"),100,0,TEXT("%"),false,false},
+        {TEXT("magicToughnessPercent"),TEXT("全系削韧加成"),100,0,TEXT("%"),false,false},
+        {TEXT("iceToughnessPercent"),TEXT("冰系削韧加成"),100,0,TEXT("%"),false,false},
+        {TEXT("iceChillDurationBonusSec"),TEXT("冰系寒冷延长"),1,1,TEXT(" s"),false,false},
+        {TEXT("fireAreaPercent"),TEXT("火系范围加成"),100,0,TEXT("%"),false,false},
+        {TEXT("electricCastSpeedPercent"),TEXT("电系施法/蓄力"),100,0,TEXT("%"),false,false},
+        {TEXT("electricCooldownPercent"),TEXT("电系冷却缩减"),100,0,TEXT("%"),false,false},
+        {TEXT("holyLightHoTStacks"),TEXT("光系续疗层数"),1,0,TEXT(" 层"),false,false},
+        {TEXT("lightDamagePercent"),TEXT("光系对敌伤害"),100,0,TEXT("%"),false,false},
+        {TEXT("lightUndeadDamagePercent"),TEXT("光系对亡灵增伤"),100,0,TEXT("%"),false,false}
     };
 
     inline bool LowerBetter(const FEffectField& Field, double /*Before*/, double /*After*/)
@@ -82,7 +90,7 @@ namespace ColdSteelStaffUI
         Crown->TryGetStringField(TEXT("requires_specialty"), Required);
         Result.bInstalled = true;
         Result.bActive = Required.IsEmpty() || Required == Specialty(Parts);
-        if (Required.IsEmpty()) Result.Text = TEXT("已激活");
+        if (Required.IsEmpty()) Result.Text = TEXT("已激活 · 全系通用");
         else Result.Text = (Result.bActive ? FString(TEXT("已激活 · ")) : FString(TEXT("未激活 · 需"))) + SpecialtyName(Required);
         return Result;
     }

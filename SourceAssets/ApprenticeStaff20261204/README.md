@@ -1,0 +1,58 @@
+# ApprenticeStaffUpgrade20261204 — 跨盘源资产索引
+
+按 `FPSGAME/WORKFLOW.md §4.1`（D/F 双盘存储分配规则），本批次学徒法杖升级的大体量可编辑源资产与中间产物全部落盘于 **F 盘**：
+
+- **可编辑母版与导出源（F 盘）**：`F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/ApprenticeStaff20261204/`
+  - `Staff_Upgrade_20261204.blend`（Blender 5.1 程序化高精度建模总工程）
+  - `Export/Meshes/`（16 份水密 FBX：`open_edges=0`，含 5 款杖头、2 款法力线、4 款挂件、4 款握柄内衬、完整 160.00 cm `SM_Staff_Base`）
+  - `Export/Textures/`（8 张 2048×2048 PBR 贴图：`Metal_{ORM,Normal}`、`Crystal_{Mask,Normal}`、`Magma_{Mask,Normal}`、`GripWood_{Mask,Normal}`）
+  - `Export/EquipIconOfficial/ue_apprentice_staff.png`（官方 `ColdSteelWeaponIconCatalog` 256×1024 竖直正交装备栏标准图标，同步写入 `Content/ColdSteelData/Icons/{ue_,}apprentice_staff.png` 与 `T_ApprenticeStaff.uasset`）
+  - `Export/Icons/`（备用 3D 拍摄透明 RGBA 图标 PNG；工坊 20 枚改造件 `.uasset` 保留原版冷钢铆钉边框手绘版）
+  - `Export/manifest.json`
+- **历史旧源（已从 D 盘 SHA-256 迁移至 F 盘并保留目录联结）**：
+  - D 盘入口：`D:/FPS3D/FPSGAME/SourceAssets/ApprenticeStaff20260927`（Junction）
+  - F 盘物理目录：`F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/ApprenticeStaff20260927/`（757 份文件，`1391.46 MB`，`sha256_mismatches=0`）
+- **正式 UE 5.8 包（F 盘）**：
+  - `/Game/Weapons/ApprenticeStaff20260927/...`（含新增 `/Game/Weapons/ApprenticeStaff20260927/Upgrade20261204/` 16 份升级资产 + 21 份图标 + 4 级 LOD 静态部件）
+  - `/Game/UI/GunsmithWorkbench/M_StaffQuartzPreviewV23`
+- **批次备份、回执与归档清单（F 盘）**：
+  - `F:/FPSGAMEData/ArtProduction/ApprenticeStaff/Upgrade20261204/`（`Before/`、`before_backup_manifest.json`、`install_receipt.json`、`trash_manifest.json`、`migration_manifest.json`）
+  - 退役旧包隔离区：`F:/FPSGAMEData/trash/ApprenticeStaffUpgrade20261204/`（285 份零引用旧 `.uasset`，`109.71 MB`）
+- **D3D12 验收图组（F 盘）**：
+  - `F:/FPSGAMEData/ArtReviews/ApprenticeStaff/Upgrade20261204/QA_01_Heads_Transparency.png`
+  - `F:/FPSGAMEData/ArtReviews/ApprenticeStaff/Upgrade20261204/QA_02_Crowns_Active_vs_Dormant.png`
+  - `F:/FPSGAMEData/ArtReviews/ApprenticeStaff/Upgrade20261204/QA_03_Shaft_Attachments.png`
+  - `F:/FPSGAMEData/ArtReviews/ApprenticeStaff/Upgrade20261204/QA_04_FullStaff_Combos_VFX.png`
+  - `F:/FPSGAMEData/ArtReviews/ApprenticeStaff/Upgrade20261204/QA_05_Icons_21Sheet.png`
+  - `F:/FPSGAMEData/ArtReviews/ApprenticeStaff/Upgrade20261204/QA_06_EquipBar_Icon_Verify.png`
+  - `F:/FPSGAMEData/ArtReviews/ApprenticeStaff/Upgrade20261204/QA_07_Weapon_Style_Unification.png`
+  - `F:/FPSGAMEData/ArtReviews/ApprenticeStaff/Upgrade20261204/QA_08_StandardFramedIcons_All27.png`
+- **5 槽改造栏标准方框纯灰阶图标源资产（2026-12-05，2026-12-06 V3 杖头同步更新，F 盘）**：`F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/ApprenticeStaffFramedIcons20261205/`
+  - `Staff_FramedIcons_Studio.blend`（Blender 5.1 Cycles 纯灰阶棚拍工程，遵循 `attachment-icons.md` + `apply_modification_icon_grayscale.py`）
+  - `RawSubjects/`（15 件最新实模透明 RGBA 灰阶原图）与 `FinalFramed/`（20 张 `1024×1024` 标准 `StandardEmptyFrame.png` 铆钉方框纯灰阶母版，`max_chroma=0`，覆盖 5 槽全部 27 个运行时键名；3 枚杖身符文按 2026-10-09 规范仅取核心纹样作 3D 金属浮雕）
+  - `deploy_manifest.json`、`raw_render_manifest.json`
+  - 备份/归档/部署/导入回执：`F:/FPSGAMEData/ArtProduction/ApprenticeStaff/FramedIcons20261205/`（`Before/`、`before_backup_manifest.json`、`retired_grip_icons_manifest.json`、`deploy_png_receipt.json`、`ue_import_receipt.json`、`publish_uassets_receipt.json`）
+  - 退役 7 份握柄改造栏图标归档：`F:/FPSGAMEData/trash/ApprenticeStaffRemoveGrip20261205/AttachmentIcons20260913/`
+- **3 款写实杖头 V3 重塑（竖直白水晶簇、古冰川永冻冰晶四爪匣、玉雕莲花杖头）与 5 杖头全流派机制重做（2026-12-06，F 盘）**：`F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/ApprenticeStaffHeadRedesign20261206/`
+  - `Staff_HeadsV3_Photoreal.blend`（Blender 5.1 V3.2 高精雕塑总工程）与 `manifest.json`
+  - `Export/Meshes/`（4 份零开口水密 FBX：`SM_Staff_head_crystal_false` 66.4k、`SM_Staff_head_crystal_frozen_crystal` 5.7k、`SM_Staff_head_crystal_jade_spirit_crystal` 36.6k、`SM_Staff_Base` 144.3k / `160.11 cm`）
+  - `Export/Textures/`（17 张 `2048×2048` 无缝非 VT PBR 贴图 `T_StaffV3_*`）
+  - `Export/EquipIconOfficial/ue_apprentice_staff.png`（官方 `ColdSteelWeaponIconCatalog` V3 竖直白水晶 `256×1024` 装备栏标准图标，同步 `apprentice_staff.png` 与 `T_ApprenticeStaff.uasset`）
+  - 备份与发布回执：`F:/FPSGAMEData/ArtProduction/ApprenticeStaff/HeadRedesign20261206/`（`Before/`、`before_backup_manifest.json`、`host_import_receipt.json`、`publish_heads_v3_receipt.json`）
+  - 概念对比、Cycles 验收与 UE 5.8 D3D12 实拍总表：`F:/FPSGAMEData/ArtReviews/ApprenticeStaff/HeadRedesign20261206/`（`Concept_02_ThreeHeads_BeforeAfter_Board_V2.png`、`Cycles_01_ThreeHeadsV3_Verify.png`、`QA_09_HeadsV3_UE5_D3D12.png`、`Cycles_02_ThreeHeadsV4_Meshy_Verify.png`、`Cycles_03_ThreeHeadsV4_Meshy_Crowns.png`、`QA_10_HeadsMeshyV4_UE5_D3D12.png`）
+- **V4 → V4.3b Meshy 7.1 高模拆分、亮面硬表面水晶精修与等比放大升级（2026-12-06，覆盖正式杖头与双图标，F 盘）**：`F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/ApprenticeStaffHeadRedesign20261206/`
+  - `MeshyWeb/Inputs/`（3 张去底座纯主体 `1536×1536` 上传参考图）与 `MeshyWeb/Outputs/Meshy_AI_Crystal_Bloom_Triptych_20261206_texture_remesh_quad.glb`（41.89 MB 原始三件合包母版，SHA-256 `B0CDF1B2...`）
+  - `Staff_HeadsV4_Meshy.blend`、`manifest_v4_meshy.json`、`ExportV4/Meshes/`（4 份 `open_edges=0` 水密 1:1 cm FBX，V4.3b 匹配木棍粗度放大 `+24%..+38%`：`SM_Staff_head_crystal_false` 25.8k / 倒角六棱原生白水晶主峰 + 16 枚次生晶簇 + 54% 霜白解理核、`SM_Staff_head_crystal_frozen_crystal` 45.2k / `Z=[61.92,84.60]`、`SM_Staff_head_crystal_jade_spirit_crystal` 109.5k / `Z=[61.92,83.40]`、`SM_Staff_Base` 103.7k / `164.27 cm`）
+  - `ExportV4/Textures/`（3 张 4096×4096 DirectX -Y 重打包 PBR 贴图 `T_StaffV4_Meshy_{BC,N,ORM}.png`）与 `ExportV4/EquipIconOfficial/ue_apprentice_staff.png`（V4.3b 官方重拍，SHA-256 `0DDF433A...`，`T_ApprenticeStaff.uasset` SHA-256 `14943B28...`）
+  - V4.3b 亮面硬表面 D3D12 实拍总表：`F:/FPSGAMEData/ArtReviews/ApprenticeStaff/HeadRedesign20261206/QA_11_HeadsMeshyV42_GlossyScale_UE5_D3D12.png`
+  - V5 全 5 杖头写实 GPU 特效 & 风暴亮面 D3D12 15 镜验收总表：`F:/FPSGAMEData/ArtReviews/ApprenticeStaff/HeadRedesign20261206/QA_12_StaffVFX_V5_All5Heads_UE5_D3D12.png`
+  - **风暴核心 V5.3（路线 A：冷钢三爪电极拘束笼 + 悬浮多棱雷暴晶球）源与验收**：`Staff_StormCore_V5.blend`、`manifest_v5_storm.json`、`ExportV5Storm/Meshes/SM_Staff_head_crystal_storm_core.fbx`（`18,312` tris / `open_edges=0` / `Z=[61.92,83.88]`）；概念与 6 镜 D3D12 实拍：`Concept_03_StormCore_Options_AB.png`、`Cycles_04_StormCoreV5_CrownCheck.png`、`QA_13_StormCoreV5_OptionA_UE5_D3D12.png`
+  - **4 款杖冠 V6 → V7.4 参考图级高精精雕与专属 2K 烘焙 PBR 升级（尖刺-霜铁凛冬荆冠 / 电流-冷钢锻雷闪电冠 V2 / 花环-鎏金古铜玉叶冠 / 热浪-黑曜锻铁熔焰冠，2026-12-06）**：`Staff_Crowns_V7.blend`（同步 `Staff_Crowns_V6.blend`）、`ExportV7Crowns/crowns_v7_blender_receipt.json`、`ExportV7Crowns/Textures/`（14 张专属 2K PBR 贴图：`ForgedSteel_{BC,N,ORM}`、`FrostRune_{Mask,N}`、`JadeLeaf_{BC,N,ORM}`、`VineBronze_{BC,N,ORM}`、`VolcanicLava_{BC,N,Mask}`）、`ExportV7Crowns/Meshes/SM_Staff_crown_{spike,current,wreath,heat}_crown.fbx`（4 份高模水密 4-LOD + 真实射线烘焙顶点 AO/曲率：`7,428 / 10,304 / 30,472 / 10,104` tris、`open_edges=0`、`non_manifold=0`、全 20/20 组 4 冠×5 头 BVH 零穿模 `PASS(0)`）；概念与验收：`Concept_04_FourCrowns_Upgrade_Preview.png`、`Cycles_07_CrownsV7_vs_Concept.png`、`QA_14_FourCrownsV6_Active_vs_Dormant_UE5_D3D12.png`、`QA_15_FourCrownsV6_BrightSky_and_StormClip_UE5_D3D12.png`、`QA_16_CrownsV7_UE5_vs_Concept.png`
+  - **4 款杖冠 V8 纯 Meshy AI 原模拆分、刚体等比衔接与全 5 杖头零穿模升级（覆盖正式资产，2026-12-06，零 C++ 改动）**：
+    - 统一 30° 俯视角四合一上传参考图：`MeshyWeb/CrownsInputs/Meshy_Input_FourCrowns_2x2_Clean.png`
+    - 用户生成 Meshy 四合一高模归档：`MeshyWeb/CrownsOutputs/Meshy_AI_Elemental_Crowns_20261206_texture_remesh_quad.glb`（`48,682,988 B`，SHA-256 `1671318A...`，`198,357` 四边面 + 4096×4096 嵌入式 PBR）
+    - 可编辑总工程与导出源：`Staff_Crowns_V8_Meshy.blend`、`ExportV8MeshyCrowns/Textures/T_StaffCrownV8_Meshy_{BC,N,ORM}.png`（4K 原生 BaseColor + DirectX `-Y` 法线 + 原生 Roughness/Metallic）、`ExportV8MeshyCrowns/Meshes/SM_Staff_crown_{spike,current,wreath,heat}_crown.fbx`（43.4k / 45.7k / 56.0k / 53.1k tris，4 级非 Nanite LOD，**纯原模刚体等比缩放 `S=16.5/16.6/17.0/17.0`、零形变/零拉伸/零外加法兰**，精确 1:1 cm `Z=[61.11,68.19]` / `[59.31,68.60]` / `[61.17,67.53]` / `[61.14,69.10]`，内膛调平 `≤0.45°` 坐落麻绳颈口，**全 20/20 组 4 冠×5 头 BVH 严格 `0` 穿模**）
+    - Cycles 衔接与 5 头拟合检查：`Cycles_08_MeshyCrownsV8_4Matched_and_SeamCloseup.png`、`Cycles_09_MeshyCrownsV8_StormCore_and_WhiteQuartz_Fit.png`；UE 5.8 D3D12 20 镜实拍总表：`QA_17_MeshyCrownsV8_UE5_vs_Concept.png`、`QA_18_MeshyCrownsV8_Active_vs_Dormant_UE5_D3D12.png`、`QA_19_MeshyCrownsV8_BrightSky_and_StormClip_UE5_D3D12.png`
+    - 正式 UE 包（11 份）：`/Game/Weapons/ApprenticeStaff20260927/Upgrade20261204/TexturesV8/T_StaffCrownV8_Meshy_{BC,N,ORM}`、`/Game/Weapons/ApprenticeStaff20260927/CrownRefinement20261009/Materials/M_StaffCrownV8_{Spike,Current,Wreath,Heat}`（标准 `MSM_DEFAULT_LIT` 原生 4K PBR 直连 + 仅克制原色 `CPD[4]=StaffCrownActive` / `CPD[3]=StaffChargeLevel` 共鸣自发光）、`/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_crown_{spike,current,wreath,heat}_crown`
+  - 改前备份与发布回执：`F:/FPSGAMEData/ArtProduction/ApprenticeStaff/HeadRedesign20261206/`（`BeforeV4/`、`BeforeV5VFX/`、`BeforeV5Storm/`、`BeforeV6Crowns/`、`BeforeV7Crowns/`、`BeforeV8MeshyCrowns/`、`crowns_v8_meshy_fit_audit.json`、`host_import_v8_meshy_crowns_receipt.json`、`publish_crowns_v8_meshy_receipt.json` 等）
+- **D 盘制作与验收脚本**：`D:/FPS3D/FPSGAME/Tools/Weapons/ApprenticeStaffUpgrade20261204/`（含 V3–V8 全套脚本，V8 杖冠：`author_staff_crowns_v8_meshy.py`、`install_staff_crowns_v8_meshy_ue.py`、`render_staff_crowns_v6_qa_ue.py`、`publish_staff_crowns_v8_meshy.py`）

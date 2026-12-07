@@ -25,6 +25,7 @@ struct FBlizzardCast
     UPROPERTY() bool bGrantChain=false; UPROPERTY() bool bRequiresStaff=true;
     UPROPERTY() float PendantChillSlow=0;
     UPROPERTY() float PendantChillSeconds=3;
+    UPROPERTY() float ToughnessScale=1.f;
     // Specializations (skill-tree.json:specializations.blizzard, BlizzardSpec20261128)
     UPROPERTY() bool bRefreshChillDuration=false;
     UPROPERTY() int32 HypothermiaMinChill=0;

@@ -54,10 +54,13 @@ FFireMagicCast UColdSteelStatusModel::FireMagicStats(FName Id,int32 AtLevel,bool
         if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
         {
             auto Craft=[&](const TCHAR* Key){return E->CraftEffect(*Item,Key);};
-            ColdSteelSpellCrafting::ApplyCriticalStats(C,*E,*Item);
+            ColdSteelSpellCrafting::ApplyCriticalStats(C,*E,*Item,Chain);
             CooldownReduction=Craft(TEXT("magicCooldownPercent"));
             const float StaffRangeMul=float(1+Craft(TEXT("magicRangePercent")));
+            const float FireAreaMul=1.f+float(FMath::Max(0.,Craft(TEXT("fireAreaPercent"))));
             C.Range*=StaffRangeMul;
+            C.Radius*=FireAreaMul;
+            C.AuraRadius*=FireAreaMul;
             if(Id==TEXT("dragonBreath"))C.Radius*=StaffRangeMul;
             C.CastSpeed=FMath::Max(.1f,float(1+Craft(TEXT("castSpeedPercent"))));
             DamageFactor=(1+Craft(TEXT("magicDamagePercent"))+Craft(TEXT("fireDamagePercent")))*(1+Chain*Craft(TEXT("chainSpellDamagePercent")));
@@ -387,11 +390,14 @@ bool UColdSteelStatusModel::BeginFireMagicCast(const FFireMagicCast& Spell)
         if(const auto* Pawn=RuntimePawn())if(const auto* Status=Pawn->FindComponentByClass<UCombatStatusFormula>();Status&&Status->IsImmune())return false;
     if(Spell.Skill==TEXT("dragonBreath")&&Current.bDragonBreathReserved)return false;
     if(FireMagicDefinition(Spell.Skill).FireMagic.bRequiresStaff&&!HasEquippedStaff())return false;
-    SyncRuntime();auto P=Snapshot();if(!HasInfiniteMana())P.Mana-=Spell.ManaCost;
+    SyncRuntime();auto P=Snapshot();const float Paid=HasInfiniteMana()?0.f:Spell.ManaCost;if(Paid>0.f)P.Mana-=Paid;
     float& Remaining=Spell.Skill==TEXT("dragonBreath")?P.DragonBreathCooldown:Spell.Skill==TEXT("meteor")?P.MeteorCooldown:P.FlameArmorCooldown;
     float& Duration=Spell.Skill==TEXT("dragonBreath")?P.DragonBreathCooldownDuration:Spell.Skill==TEXT("meteor")?P.MeteorCooldownDuration:P.FlameArmorCooldownDuration;
-    if(Spell.Skill==TEXT("dragonBreath")){P.bDragonBreathReserved=true;P.DragonBreathReservedMana=HasInfiniteMana()?0.f:Spell.ManaCost;}
-    Duration=Remaining=HasNoAbilityCooldown()?0.f:Spell.Cooldown;return CommitState(P);
+    if(Spell.Skill==TEXT("dragonBreath")){P.bDragonBreathReserved=true;P.DragonBreathReservedMana=Paid;}
+    Duration=Remaining=HasNoAbilityCooldown()?0.f:Spell.Cooldown;
+    const bool bOk=CommitState(P);
+    if(bOk)ArmStaffCrownManaRefund(Paid);
+    return bOk;
 }
 
 bool UColdSteelStatusModel::CommitDragonBreathRelease()
@@ -431,7 +437,7 @@ bool UColdSteelStatusModel::ApplyFireMagicHit(APawn* Shooter,AActor* Target,cons
     if(Spell.PendantBurnMultiplier>0&&!Combat->IsDead())
         UCombatStatusFormula::GetOrAdd(Target)->AddBurn(Shooter,Spell.MagicAttack,1,
             Spell.PendantBurnSeconds,Spell.PendantBurnMultiplier,Spell.PendantBurnTick);
-    ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical);
+    ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical,true,EStaffSpellElement::Fire);
     if(bFriendlyNpc)
     {
         ++Batch.Hits;

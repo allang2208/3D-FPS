@@ -14,7 +14,7 @@
         },
         {
           "icon": "mechanic",
-          "text": "法杖仅限主手。副手可搭配弯刀、战术斧、手枪或魔法书。右键发射副手手枪。杖冠须匹配杖头专精才能激活。"
+          "text": "法杖仅限主手。副手可搭配弯刀、战术斧、手枪或魔法书。右键发射副手手枪。杖冠可自由搭配任意杖头生效。"
         }
       ]
     }
@@ -24,65 +24,75 @@
       "key": "head_crystal",
       "name": "杖头",
       "default": "白水晶杖头",
-      "description": "保留原装晶体杖头。",
+      "description": "保留原装原生白水晶簇杖头，全系魔法蓝耗 -10%，可自由搭配任意杖冠。",
       "factory_mesh": "/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_head_crystal_false.SM_Staff_head_crystal_false",
+      "factory_effects": {
+        "magicMpCostPercent": -0.1
+      },
+      "special_effects": [
+        "纯净导魔｜全系魔法蓝耗 -10%，可自由搭配任意杖冠。"
+      ],
       "options": [
         {
           "id": "frozen_crystal",
           "name": "永冻冰晶",
-          "description": "白色冰晶保留冷硬棱面与清晰冰脊。",
+          "description": "天然裂解古冰川原石嵌入霜蚀锻铁四爪匣，寒意凌厉。",
           "effects": {
             "staffSpecialty": "ice",
-            "iceSpikeCountDelta": 1
+            "iceToughnessPercent": 0.2,
+            "iceChillDurationBonusSec": 1.5
           },
           "mesh": "/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_head_crystal_frozen_crystal.SM_Staff_head_crystal_frozen_crystal",
           "icon": "/Game/Weapons/ApprenticeStaff20260927/Icons/T_frozen_crystal.T_frozen_crystal",
           "special_effects": [
-            "杖头专精｜赋予冰系专精，可激活匹配的杖冠。"
+            "永冻破韧｜所有冰系魔法削韧 +20%，寒冷持续时间 +1.5 秒。"
           ]
         },
         {
           "id": "magma_core",
           "name": "熔岩晶核",
-          "description": "不规则熔岩球以深色岩壳包裹炽热裂隙。",
+          "description": "不规则熔岩球以深色玄武岩壳包裹炽热裂隙。",
           "effects": {
             "staffSpecialty": "fire",
-            "fireballExplosionRadiusPercent": 0.5
+            "fireAreaPercent": 0.25
           },
           "mesh": "/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_head_crystal_magma_core.SM_Staff_head_crystal_magma_core",
           "icon": "/Game/Weapons/ApprenticeStaff20260927/Icons/T_magma_core.T_magma_core",
           "special_effects": [
-            "杖头专精｜赋予火系专精，可激活匹配的杖冠。"
+            "熔域扩张｜所有火系魔法作用范围与半径 +25%。"
           ]
         },
         {
           "id": "jade_spirit_crystal",
-          "name": "翠灵水晶",
-          "description": "翠绿晶体嵌入杖头，棱面映出柔和灵光。",
+          "name": "莲花杖头",
+          "description": "古玉精雕的墨翠莲花托于熏黑古铜莲萼，温润灵韵绵延不绝。",
           "effects": {
             "staffSpecialty": "light",
             "holyLightHoTStacks": 1,
-            "holyLightHoTSeconds": 3
+            "holyLightHoTSeconds": 3,
+            "lightDamagePercent": 0.15,
+            "lightUndeadDamagePercent": 0.15
           },
           "mesh": "/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_head_crystal_jade_spirit_crystal.SM_Staff_head_crystal_jade_spirit_crystal",
           "icon": "/Game/Weapons/ApprenticeStaff20260927/Icons/T_jade_spirit_crystal.T_jade_spirit_crystal",
           "special_effects": [
-            "杖头专精｜赋予光系专精，可激活匹配的杖冠。",
-            "续疗｜圣光治疗友方后附加1层续疗，并增加3秒持续时间；每层每秒恢复1%最大生命。"
+            "莲华续疗｜光系魔法（圣光／圣辉领域）治疗友方后附加 1 层续疗并增加 3 秒持续时间；每层每秒恢复 1% 最大生命。",
+            "净光驱邪｜所有光系魔法对敌人伤害 +15%，对亡灵目标额外 +15%。"
           ]
         },
         {
           "id": "storm_core",
           "name": "风暴核心",
-          "description": "紫色晶壳包裹不断变幻的闪电核心。",
+          "description": "烟熏紫晶壳包裹不断变幻的闪电核心。",
           "effects": {
             "staffSpecialty": "electric",
-            "lightningChainTargetsDelta": 1
+            "electricCastSpeedPercent": 0.15,
+            "electricCooldownPercent": 0.1
           },
           "mesh": "/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_head_crystal_storm_core.SM_Staff_head_crystal_storm_core",
           "icon": "/Game/Weapons/ApprenticeStaff20260927/Icons/T_storm_core.T_storm_core",
           "special_effects": [
-            "杖头专精｜赋予电系专精，可激活匹配的杖冠。"
+            "风暴速咏｜所有电系魔法施法与蓄力速度 +15%，电系冷却缩减 10%。"
           ]
         }
       ]
@@ -97,57 +107,68 @@
         {
           "id": "spike_crown",
           "name": "尖刺",
-          "description": "冰刺沿杖冠向外生长，形成尖锐轮廓。",
+          "description": "霜铁棘刺与寒晶嵌刃沿冠环向上耸立，主打全系破甲与受控目标穿刺。",
           "effects": {
-            "iceDamagePercent": 0.25
+            "magicPenetrationPercent": 0.2,
+            "crownControlDamageBonus": 0.15
           },
           "mesh": "/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_crown_spike_crown.SM_Staff_crown_spike_crown",
           "icon": "/Game/Weapons/ApprenticeStaff20260927/Icons/T_spike_crown.T_spike_crown",
-          "requires_specialty": "ice",
           "special_effects": [
-            "冰系共鸣｜匹配冰系杖头时，冰系法术伤害+25%。"
+            "破甲攻坚｜全系法术穿透 +20%，有效穿透高魔抗与精英/首领护甲。",
+            "凛冬穿刺｜全系法术命中处于寒冷、冻结、眩晕、灼伤或破韧状态的目标时，最终伤害额外 +15%。"
           ]
         },
         {
           "id": "current_crown",
           "name": "电流",
-          "description": "金属杖冠环绕细密电光。",
+          "description": "冷钢锻造的立体金属闪电围绕八角导流箍，赋予全系极速施法与风筝机动。",
           "effects": {
-            "electricDamagePercent": 0.25
+            "castSpeedPercent": 0.15,
+            "crownArcStridePerStack": 0.05,
+            "crownArcStrideMaxStacks": 5,
+            "crownArcStrideSeconds": 5.0
           },
           "mesh": "/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_crown_current_crown.SM_Staff_crown_current_crown",
           "icon": "/Game/Weapons/ApprenticeStaff20260927/Icons/T_current_crown.T_current_crown",
-          "requires_specialty": "electric",
           "special_effects": [
-            "电系共鸣｜匹配电系杖头时，电系法术伤害+25%。"
+            "极速风筝｜全系施法与蓄力速度 +15%。",
+            "电弧步频｜每次施放法术获得 1 层加速：每层移速 +5%，持续 5 秒，上限 5 层（+25%），再次施法刷新时长。"
           ]
         },
         {
           "id": "wreath_crown",
           "name": "花环",
-          "description": "花环沿杖冠交织，流露柔和圣光。",
+          "description": "绞丝古铜藤环托起雕玉叶片与金蕾，提供全系灵泉返蓝、治疗护盾强化与施法减伤。",
           "effects": {
-            "lightHealPercent": 0.25
+            "crownManaRefundRatio": 0.15,
+            "magicHealShieldPercent": 0.15,
+            "crownLeafWardReduction": 0.1,
+            "crownLeafWardSeconds": 4.0
           },
           "mesh": "/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_crown_wreath_crown.SM_Staff_crown_wreath_crown",
           "icon": "/Game/Weapons/ApprenticeStaff20260927/Icons/T_wreath_crown.T_wreath_crown",
-          "requires_specialty": "light",
           "special_effects": [
-            "光系共鸣｜匹配光系杖头时，光系法术治疗量+25%。"
+            "灵泉回涌｜施放任意法术命中敌人或治疗友方时，返还本次法术 15% 蓝耗（单次施法限触发 1 次），且全系治疗与护盾量 +15%。",
+            "玉叶护心｜施放任意法术后的 4 秒内，自身受到的伤害降低 10%。"
           ]
         },
         {
           "id": "heat_crown",
           "name": "热浪",
-          "description": "杖冠边缘泛出炽热的熔光。",
+          "description": "黑曜锻铁熔焰双角裹挟炽热熔脉，通过持续施法层层攀升全系伤害与满层过载暴击。",
           "effects": {
-            "fireDamagePercent": 0.25
+            "chainSpellDamagePercent": 0.05,
+            "crownChainMaxStacks": 5,
+            "crownChainSeconds": 6.0,
+            "crownOverheatCritPercent": 0.1,
+            "crownOverheatMpCostPercent": 0.1
           },
           "mesh": "/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_crown_heat_crown.SM_Staff_crown_heat_crown",
           "icon": "/Game/Weapons/ApprenticeStaff20260927/Icons/T_heat_crown.T_heat_crown",
-          "requires_specialty": "fire",
           "special_effects": [
-            "火系共鸣｜匹配火系杖头时，火系法术伤害+25%。"
+            "炽热连咏｜每次施放法术叠加 1 层「连咏」（持续 6 秒，上限 5 层，再次施法刷新），每层使全系法术伤害 +5%（满层 +25% 独立乘区）。",
+            "熔炉过载｜达到满 5 层「连咏」时，额外获得全系法术暴击率 +10%，同时法术蓝耗 +10%。"
           ]
         }
       ]
@@ -198,56 +219,6 @@
       ]
     },
     {
-      "key": "grip_lining",
-      "name": "握柄",
-      "default": "原木握柄",
-      "description": "保留原装握柄。",
-      "factory_mesh": "/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_grip_lining_false.SM_Staff_grip_lining_false",
-      "options": [
-        {
-          "id": "alloy_grip",
-          "name": "合金",
-          "description": "合金衬片包覆握柄，边缘保留细密金属纹理。",
-          "effects": {
-            "castSpeedPercent": 0.25,
-            "magicMpCostPercent": 0.05
-          },
-          "mesh": "/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_grip_lining_alloy_grip.SM_Staff_grip_lining_alloy_grip",
-          "icon": "/Game/Weapons/ApprenticeStaff20260927/Icons/T_alloy_grip.T_alloy_grip",
-          "special_effects": []
-        },
-        {
-          "id": "pine_grip",
-          "name": "松木",
-          "description": "松木握柄保留清晰木纹。",
-          "effects": {
-            "chainSpellDamagePercent": 0.02,
-            "chainSpellMpCostPercent": 0.05
-          },
-          "mesh": "/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_grip_lining_pine_grip.SM_Staff_grip_lining_pine_grip",
-          "icon": "/Game/Weapons/ApprenticeStaff20260927/Icons/T_pine_grip.T_pine_grip",
-          "special_effects": [
-            "链式强化｜施法后获得1层强化并增加10秒持续时间；下次施法消耗已有层数，每层使法术伤害+2%、耗蓝+5%。"
-          ]
-        },
-        {
-          "id": "sandalwood_grip",
-          "name": "檀木",
-          "description": "深色檀木包覆握柄，表面温润细密。",
-          "effects": {
-            "castHasteDuration": 5000,
-            "castHasteStacks": 1,
-            "magicMpCostPercent": 0.05
-          },
-          "mesh": "/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_grip_lining_sandalwood_grip.SM_Staff_grip_lining_sandalwood_grip",
-          "icon": "/Game/Weapons/ApprenticeStaff20260927/Icons/T_sandalwood_grip.T_sandalwood_grip",
-          "special_effects": [
-            "余韵加速｜施法后获得1层移动加速，每层移动速度+10%，最多10层；每次增加5秒持续时间，到期后全部层数消失。"
-          ]
-        }
-      ]
-    },
-    {
       "key": "tail_charm",
       "name": "尾坠",
       "default": "无尾坠",
@@ -257,57 +228,84 @@
         {
           "id": "ice_soul_pendant",
           "name": "冰魄吊坠",
-          "description": "冰晶尾坠悬于杖尾，透出冷色微光。",
+          "description": "冰晶尾坠悬于杖尾，透出冷色微光，赋予全系削韧与寒霜虚弱压制。",
           "effects": {
-            "iceChillSlowPercent": 0.05,
-            "iceChillDuration": 3000
+            "magicToughnessPercent": 0.1,
+            "pendantChillSeconds": 3.0,
+            "pendantChillCooldown": 2.0,
+            "pendantIceWeaknessMaxStacks": 2,
+            "pendantIceWeaknessCooldown": 5.0
           },
           "mesh": "/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_tail_charm_ice_soul_pendant.SM_Staff_tail_charm_ice_soul_pendant",
           "icon": "/Game/Weapons/ApprenticeStaff20260927/Icons/T_ice_soul_pendant.T_ice_soul_pendant",
           "special_effects": [
-            "寒冷｜冰系法术造成伤害时附加1层寒冷，并增加3秒持续时间；每层使移速-5%。"
+            "寒魄削韧｜全系法术削韧 +10%；全系法术命中敌人时附加 1 层寒冷（移速 -5%，持续 3 秒，单目标 2 秒冷却）。",
+            "冻骨虚弱｜冰系法术命中已处于寒冷或冻结状态的目标时，施加 1 层虚弱（目标造成伤害 -10%，持续 8 秒；经本吊坠最多叠至 2 层即 -20%，单目标 5 秒冷却）。"
           ]
         },
         {
           "id": "thunder_bell",
           "name": "爆鸣雷铃",
-          "description": "金属铃坠环绕细微电光。",
+          "description": "金属铃坠环绕细微电光，暴击或破韧时引爆范围雷鸣震荡。",
           "effects": {
-            "electricStunExtendMs": 250
+            "magicCritPercent": 0.1,
+            "pendantThunderRadius": 300.0,
+            "pendantThunderMatkRatio": 0.3,
+            "pendantThunderToughness": 45.0,
+            "pendantThunderCooldown": 4.0,
+            "pendantThunderElecRadius": 400.0,
+            "pendantThunderElecMatkRatio": 0.5,
+            "pendantThunderElecToughness": 75.0,
+            "pendantThunderElecStun": 0.25,
+            "pendantThunderElecCooldown": 3.0
           },
           "mesh": "/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_tail_charm_thunder_bell.SM_Staff_tail_charm_thunder_bell",
           "icon": "/Game/Weapons/ApprenticeStaff20260927/Icons/T_thunder_bell.T_thunder_bell",
           "special_effects": [
-            "震慑｜电系法术造成伤害时附加0.25秒眩晕；目标已眩晕时延长0.25秒。"
+            "雷铃震爆｜全系法术暴击率 +10%；任意法术暴击或触发破韧时，在目标处引爆 3.0 米雷爆（造成 30% 魔攻雷伤与 45 点削韧，全局 4 秒冷却，单次施法限触发 1 次）。",
+            "爆鸣共鸣｜电系法术触发雷爆时，范围扩至 4.0 米、伤害提至 50% 魔攻、削韧提至 75 点，并附加 0.25 秒眩晕与 1 层感电（5 秒），冷却缩至 3 秒。"
           ]
         },
         {
           "id": "purification_vine",
           "name": "净厄藤坠",
-          "description": "净化藤蔓沿杖尾缠绕垂落。",
+          "description": "净化藤蔓沿杖尾缠绕垂落，降低耗蓝并在施法时净厄解控、回补体力。",
           "effects": {
-            "lightHasteStacks": 2,
-            "lightHasteDuration": 5000
+            "magicMpCostPercent": -0.1,
+            "pendantSelfCleanseCooldown": 10.0,
+            "pendantLightSelfCleanseCooldown": 6.0,
+            "pendantLightCleanseHealPercent": 0.04,
+            "pendantCastStaminaRestore": 15.0,
+            "pendantCastStaminaCooldown": 3.0,
+            "pendantAllyCleanseCooldown": 8.0
           },
           "mesh": "/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_tail_charm_purification_vine.SM_Staff_tail_charm_purification_vine",
           "icon": "/Game/Weapons/ApprenticeStaff20260927/Icons/T_purification_vine.T_purification_vine",
           "special_effects": [
-            "净化加速｜光系法术治疗友方时赋其2层移动加速：每层移速+10%（最多10层），每次+10秒持续，到期全清。"
+            "净厄拂尘｜全系魔法消耗 -10%；施放任意法术时自动净化自身 1 项负面状态（10 秒冷却，成功驱散时计冷却），且每次施法回复 15 点体力（3 秒冷却）。",
+            "灵藤佑护｜施放光系法术触发自净时冷却缩至 6 秒，净化成功额外回复 4% 最大生命；光系治疗友方时额外净化其 1 项负面状态（单目标 8 秒冷却）。"
           ]
         },
         {
           "id": "flame_pendant",
           "name": "烈焰吊坠",
-          "description": "炽红尾坠包裹暗色金属边框。",
+          "description": "炽红尾坠包裹暗色金属边框，令法术在目标脚下燃起持续灼烧的炽焰地面。",
           "effects": {
-            "fireBurnDamageMul": 0.5,
-            "fireBurnTickMs": 500,
-            "fireBurnDuration": 3000
+            "magicDamagePercent": 0.05,
+            "pendantFlameGroundMatkRatio": 0.1,
+            "pendantFlameGroundTickSeconds": 0.5,
+            "pendantFlameGroundDuration": 5.0,
+            "pendantFlameGroundFireBonusDuration": 3.0,
+            "pendantFlameGroundFirePenetration": 0.2,
+            "pendantFlameGroundRadius": 220.0,
+            "pendantFlameGroundCooldown": 3.0,
+            "pendantFlameGroundMaxActive": 3
           },
           "mesh": "/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_tail_charm_flame_pendant.SM_Staff_tail_charm_flame_pendant",
           "icon": "/Game/Weapons/ApprenticeStaff20260927/Icons/T_flame_pendant.T_flame_pendant",
           "special_effects": [
-            "灼伤｜火系法术造成伤害时附加灼伤，持续3秒。"
+            "炽焰焦土｜全系魔法伤害 +5%；全系法术命中敌人时在目标脚下生成 2.2 米炽焰地面，每 0.5 秒对上方敌人造成 10% 魔攻火焰伤害，持续 5 秒（生成冷却 3 秒，同时最多 3 片）。",
+            "熔焰穿甲｜由火系法术生成的炽焰地面持续时间额外 +3 秒（共 8 秒），且该炽焰地面自身造成的伤害额外附加 20% 法术穿透。"
           ]
         }
       ]

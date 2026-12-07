@@ -48,24 +48,26 @@ FSanctuaryDomainCast UColdSteelStatusModel::SanctuaryDomainStats(int32 AtLevel, 
     C.MagicDamageBonus = (1.f + SetEffect(TEXT("magicDamage"))) * Rune.MagicDamage - 1.f;
 
     double DamageFactor = 1.0, HealFactor = 1.0, RadiusFactor = 1.0, CooldownReduction = 0.0;
+    float LightUndeadBonus = 0.f, HealShieldBonus = 0.f;
     const int32 Chain = ColdSteelSpellCrafting::ChainSpellStacks(RuntimePawn());
     if (const auto* Item = Equipped(); Item && ColdSteelInventory::Text(*Item, TEXT("weaponType")) == TEXT("staff"))
     {
         if (auto* E = GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
         {
             auto Craft = [&](const TCHAR* Key) { return E->CraftEffect(*Item, Key); };
-            ColdSteelSpellCrafting::ApplyCriticalStats(C, *E, *Item);
+            ColdSteelSpellCrafting::ApplyCriticalStats(C, *E, *Item, Chain);
             CooldownReduction = Craft(TEXT("magicCooldownPercent"));
             RadiusFactor *= 1.0 + Craft(TEXT("magicRangePercent"));
             C.CastSpeed = FMath::Max(.1f, float(1.0 + Craft(TEXT("castSpeedPercent"))));
-            DamageFactor = (1.0 + Craft(TEXT("magicDamagePercent"))) * (1.0 + Chain * Craft(TEXT("chainSpellDamagePercent")));
+            DamageFactor = (1.0 + Craft(TEXT("magicDamagePercent")) + Craft(TEXT("lightDamagePercent"))) * (1.0 + Chain * Craft(TEXT("chainSpellDamagePercent")));
             ColdSteelSpellCrafting::ApplyChainAndCastHaste(C, *E, *Item);
             C.RenewalStacks = FMath::Max(0, int32(Craft(TEXT("holyLightHoTStacks"))));
             C.RenewalSeconds = FMath::Max(3.f, float(E->CraftEffect(*Item, TEXT("holyLightHoTSeconds"), 3.0)));
             C.HealHasteStacks = FMath::Max(0, int32(Craft(TEXT("lightHasteStacks"))));
             C.HealHasteSeconds = FMath::Max(1.f, float(E->CraftEffect(*Item, TEXT("lightHasteDuration"), 5000.0) / 1000.0));
-            if (ColdSteelSpellCrafting::HasStaffSpecialty(*Item, TEXT("light")))
-                HealFactor += Craft(TEXT("lightHealPercent"));
+            LightUndeadBonus = float(FMath::Max(0.0, Craft(TEXT("lightUndeadDamagePercent"))));
+            HealShieldBonus = float(FMath::Max(0.0, Craft(TEXT("magicHealShieldPercent"))));
+            HealFactor += HealShieldBonus + Craft(TEXT("lightHealPercent"));
         }
     }
 
@@ -181,7 +183,7 @@ FSanctuaryDomainCast UColdSteelStatusModel::SanctuaryDomainStats(int32 AtLevel, 
             HealFactor *= 1.0 + double(NodeParam(TEXT("radiantCitadelCore"), TEXT("healBonusPercent"), 25.f)) / 100.0;
             DamageFactor *= FMath::Max(.35, 1.0 - double(NodeParam(TEXT("radiantCitadelCore"), TEXT("damagePenaltyPercent"), 15.f)) / 100.0);
             C.OverhealShieldRatio = FMath::Clamp(NodeParam(TEXT("radiantCitadelCore"), TEXT("overhealShieldRatio"), .5f), .05f, 1.5f);
-            C.OverhealShieldCapMaxHpRatio = FMath::Clamp(NodeParam(TEXT("radiantCitadelCore"), TEXT("shieldCapMaxHpRatio"), .25f), .05f, .60f);
+            C.OverhealShieldCapMaxHpRatio = FMath::Clamp(NodeParam(TEXT("radiantCitadelCore"), TEXT("shieldCapMaxHpRatio"), .25f) * (1.f + HealShieldBonus), .05f, .75f);
             C.OverhealShieldSeconds = FMath::Clamp(NodeParam(TEXT("radiantCitadelCore"), TEXT("shieldSeconds"), 6.f), 1.f, 20.f);
             C.AllyMoveSpeedBonus = FMath::Clamp(NodeParam(TEXT("radiantCitadelCore"), TEXT("allyMoveSpeedPercent"), 15.f) / 100.f, 0.f, .50f);
         }
@@ -197,6 +199,9 @@ FSanctuaryDomainCast UColdSteelStatusModel::SanctuaryDomainStats(int32 AtLevel, 
             C.FinaleStunSeconds = FMath::Clamp(NodeParam(TEXT("blazingSanctuaryCore"), TEXT("finaleStunSeconds"), 1.2f), 0.f, 4.f);
         }
     }
+
+    if (LightUndeadBonus > 0.f)
+        C.ZombieMultiplier *= 1.f + LightUndeadBonus;
 
     const double RawDamage = double(T.DamageBase + float(L) * T.DamagePerLevel)
         + Matk * double(T.MagicBase + float(L) * T.MagicPerLevel);
@@ -222,9 +227,12 @@ bool UColdSteelStatusModel::BeginSanctuaryDomainCast(const FSanctuaryDomainCast&
     if (!CanSpendMana(Spell.ManaCost)) { Message = TEXT("魔法不足"); return false; }
     SyncRuntime();
     auto P = Snapshot();
-    if (!HasInfiniteMana()) P.Mana -= Spell.ManaCost;
+    const float Paid = HasInfiniteMana() ? 0.f : Spell.ManaCost;
+    if (Paid > 0.f) P.Mana -= Paid;
     P.SanctuaryDomainCooldown = P.SanctuaryDomainCooldownDuration = HasNoAbilityCooldown() ? 0.f : Spell.Cooldown;
-    return CommitState(MoveTemp(P));
+    const bool bOk = CommitState(MoveTemp(P));
+    if (bOk) ArmStaffCrownManaRefund(Paid);
+    return bOk;
 }
 
 bool UColdSteelStatusModel::ApplySanctuaryDomainHit(APawn* Caster, AActor* Target, const FVector& Origin,
@@ -272,7 +280,7 @@ bool UColdSteelStatusModel::ApplySanctuaryDomainHit(APawn* Caster, AActor* Targe
 
     const bool bKilled = Combat->IsDead();
     if (bOutKilled) *bOutKilled = bKilled;
-    ColdSteelSpellFeedback::NotifyHit(Caster, Target, Applied, *Combat, Critical);
+    ColdSteelSpellFeedback::NotifyHit(Caster, Target, Applied, *Combat, Critical, true, EStaffSpellElement::Light);
     if (!Target->ActorHasTag(TEXT("Summoned")) && !Target->ActorHasTag(TEXT("NoSkillTraining")))
     {
         ColdSteelSpellRewards::RecordTrainingHit(Batch, *Combat, Critical);
@@ -313,6 +321,8 @@ bool UColdSteelStatusModel::ApplySanctuaryDomainHeal(APawn* Caster, AActor* Targ
         }
     }
 
+    ColdSteelSpellCrafting::TryTriggerCrownManaRefund(Caster);
+    ColdSteelStaffPendant::OnAllyHealed(Caster, Target);
     if (ActualHealed > 0.f && !Target->ActorHasTag(TEXT("NoSkillTraining")))
         ++Batch.Heals;
     return true;

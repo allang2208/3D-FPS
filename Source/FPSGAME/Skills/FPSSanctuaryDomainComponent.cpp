@@ -405,7 +405,7 @@ void UFPSSanctuaryDomainComponent::Start(const FSanctuaryDomainCast& Spell, uint
             if (Live.CastHasteStacks > 0 && Live.CastHasteDuration > 0.f)
                 Status->RefreshHaste(Live.CastHasteStacks, Live.CastHasteDuration);
         }
-        if (OwnerModel) OwnerModel->NotifyMagicReleased();
+        if (OwnerModel) OwnerModel->NotifyMagicReleased(TEXT("sanctuaryDomain"));
         RewardModel = OwnerModel;
         State.Cast = Live;
         State.CastId = CastId;

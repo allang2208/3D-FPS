@@ -129,6 +129,7 @@ void UMonsterCombatComponent::ReceiveToughnessBarHit(float Damage,EMonsterAttack
     if(Toughness>=ToughnessThreshold)
     {
         ++Breaks;
+        LastBreakEventAt=Now;
         ToughnessState.Phase=EMonsterToughnessPhase::Broken;
         ToughnessState.PhaseDuration=ToughnessBarTuning.BrokenSeconds;
         ToughnessState.PhaseEndsAt=Now+ToughnessBarTuning.BrokenSeconds;
@@ -137,4 +138,8 @@ void UMonsterCombatComponent::ReceiveToughnessBarHit(float Damage,EMonsterAttack
         GetOwner()->ForceNetUpdate();
     }
     PublishToughnessState();
+}
+bool UMonsterCombatComponent::WasBrokenJustNow() const
+{
+    return LastBreakEventAt>0.&&FMath::Abs(ToughnessClock()-LastBreakEventAt)<.05;
 }

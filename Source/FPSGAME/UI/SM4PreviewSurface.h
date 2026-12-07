@@ -3,6 +3,7 @@
 #include "InputCoreTypes.h"
 
 DECLARE_DELEGATE_OneParam(FWorkbenchOrbit, FVector2D);
+DECLARE_DELEGATE_OneParam(FWorkbenchPan, FVector2D);
 DECLARE_DELEGATE_OneParam(FWorkbenchZoom, float);
 
 // Only the central preview owns pointer capture; adjacent equipment controls retain their normal input.
@@ -13,29 +14,43 @@ public:
         SLATE_DEFAULT_SLOT(FArguments, Content)
         SLATE_ATTRIBUTE(bool, CanRotate)
         SLATE_EVENT(FWorkbenchOrbit, OnOrbit)
+        SLATE_EVENT(FWorkbenchPan, OnPan)
         SLATE_EVENT(FWorkbenchZoom, OnZoom)
         SLATE_EVENT(FSimpleDelegate, OnReset)
     SLATE_END_ARGS()
     void Construct(const FArguments& Args)
     {
-        CanRotate=Args._CanRotate;Orbit=Args._OnOrbit;Zoom=Args._OnZoom;Reset=Args._OnReset;
+        CanRotate=Args._CanRotate;Orbit=Args._OnOrbit;Pan=Args._OnPan;Zoom=Args._OnZoom;Reset=Args._OnReset;
         SBorder::Construct(SBorder::FArguments().Padding(0).BorderImage(nullptr)[Args._Content.Widget]);
     }
     virtual FReply OnMouseButtonDown(const FGeometry&,const FPointerEvent& E) override
     {
-        if(E.GetEffectingButton()!=EKeys::LeftMouseButton||!CanRotate.Get())return FReply::Unhandled();
+        const FKey Button=E.GetEffectingButton();
+        const bool bLeft=Button==EKeys::LeftMouseButton;
+        const bool bRight=Button==EKeys::RightMouseButton&&Pan.IsBound();
+        if((!bLeft&&!bRight)||!CanRotate.Get())return FReply::Unhandled();
+        ActiveDragButton=Button;
         return FReply::Handled().CaptureMouse(SharedThis(this));
     }
     virtual FReply OnMouseMove(const FGeometry& G,const FPointerEvent& E) override
     {
         if(!HasMouseCapture())return FReply::Unhandled();
-        if(!CanRotate.Get()||!E.IsMouseButtonDown(EKeys::LeftMouseButton))return FReply::Handled().ReleaseMouseCapture();
-        Orbit.ExecuteIfBound(G.AbsoluteToLocal(E.GetScreenSpacePosition())-G.AbsoluteToLocal(E.GetLastScreenSpacePosition()));
+        if(!CanRotate.Get()||!ActiveDragButton.IsValid()||!E.IsMouseButtonDown(ActiveDragButton))
+        {ActiveDragButton=FKey();return FReply::Handled().ReleaseMouseCapture();}
+        const FVector2D Delta=G.AbsoluteToLocal(E.GetScreenSpacePosition())-G.AbsoluteToLocal(E.GetLastScreenSpacePosition());
+        if(ActiveDragButton==EKeys::LeftMouseButton)Orbit.ExecuteIfBound(Delta);
+        else if(ActiveDragButton==EKeys::RightMouseButton)
+        {
+            const FVector2D Size=G.GetLocalSize();
+            if(Size.X>1.f&&Size.Y>1.f)Pan.ExecuteIfBound(FVector2D(Delta.X/Size.X,Delta.Y/Size.Y));
+        }
         return FReply::Handled();
     }
     virtual FReply OnMouseButtonUp(const FGeometry&,const FPointerEvent& E) override
     {
-        return HasMouseCapture()&&E.GetEffectingButton()==EKeys::LeftMouseButton?FReply::Handled().ReleaseMouseCapture():FReply::Unhandled();
+        if(HasMouseCapture()&&E.GetEffectingButton()==ActiveDragButton)
+        {ActiveDragButton=FKey();return FReply::Handled().ReleaseMouseCapture();}
+        return FReply::Unhandled();
     }
     virtual FReply OnMouseWheel(const FGeometry&,const FPointerEvent& E) override
     {
@@ -45,6 +60,7 @@ public:
     virtual FReply OnMouseButtonDoubleClick(const FGeometry&,const FPointerEvent& E) override
     {
         if(E.GetEffectingButton()!=EKeys::LeftMouseButton||!CanRotate.Get())return FReply::Unhandled();
+        ActiveDragButton=FKey();
         Reset.ExecuteIfBound();return FReply::Handled().ReleaseMouseCapture();
     }
     virtual FCursorReply OnCursorQuery(const FGeometry&,const FPointerEvent&) const override
@@ -52,6 +68,8 @@ public:
 private:
     TAttribute<bool> CanRotate;
     FWorkbenchOrbit Orbit;
+    FWorkbenchPan Pan;
     FWorkbenchZoom Zoom;
     FSimpleDelegate Reset;
+    FKey ActiveDragButton;
 };

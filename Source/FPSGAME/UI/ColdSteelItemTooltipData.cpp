@@ -260,16 +260,37 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
     const auto* Weapon=G?G->Weapon(I.Definition):nullptr;const FGunsmithParts Parts=G&&G->ModifiableWeapon(I.Definition)?G->Installed(I):FGunsmithParts();
     bool Installed=false;for(const auto& P:Parts)if(G->Option(I.Definition,P.Key,P.Value))Installed=true;
     const J Craft=Object(O,TEXT("_craftData")),CE=Object(O,TEXT("_craftEffects"));
-    if(Installed||(Craft&&!Craft->Values.IsEmpty())){
+    const bool bStaffFactoryFx=G&&G->IsStaff(I.Definition)&&CE&&!CE->Values.IsEmpty();
+    if(Installed||(Craft&&!Craft->Values.IsEmpty())||bStaffFactoryFx){
         auto& C=Out.Cards.AddDefaulted_GetRef();C.Role=FColdSteelTooltipCard::ERole::Modification;C.Title=TEXT("改造项目");C.MinimumWidth=600;
-        if(Installed){for(const auto& Slot:G->Slots(I.Definition))if(const auto* Id=Parts.Find(Slot))if(const auto* P=G->Option(I.Definition,Slot,*Id)){
+        if(Installed||bStaffFactoryFx){for(const auto& Slot:G->Slots(I.Definition)){
+            const FString* Id=Parts.Find(Slot);
+            const FGunsmithOption* P=Id?G->Option(I.Definition,Slot,*Id):nullptr;
+            const bool bUsingFactory=(!P&&G->IsStaff(I.Definition));
+            if(bUsingFactory){
+                P=G->Option(I.Definition,Slot,TEXT("false"));
+                if(!P||(P->Effects.IsEmpty()&&P->SpecialEffects.IsEmpty()))P=nullptr;
+            }
+            if(!P)continue;
                 Section(C,P->Name);
                 if(G->IsStaff(I.Definition))
                 {
-                    const auto Part=ColdSteelStaffUI::Part(Slot,*Id);
-                    const auto Effects=Object(Part,TEXT("effects"));
-                    for(const auto& Field:ColdSteelStaffUI::Fields)
-                        Delta(C,Field.Label,Number(Effects,Field.Key)*Field.Scale,Field.Unit,Field.bLowerBetter);
+                    if(bUsingFactory)
+                    {
+                        for(const auto& E:P->Effects)
+                        {
+                            if(E.Key.IsEmpty())continue;
+                            Row(C,TEXT(""),E.Key,E.Value);
+                            C.Rows.Last().bInlineStatModifier=true;
+                        }
+                    }
+                    else
+                    {
+                        const auto Part=ColdSteelStaffUI::Part(Slot,*Id);
+                        const auto Effects=Object(Part,TEXT("effects"));
+                        for(const auto& Field:ColdSteelStaffUI::Fields)
+                            Delta(C,Field.Label,Number(Effects,Field.Key)*Field.Scale,Field.Unit,Field.bLowerBetter);
+                    }
                     for(const auto& Effect:P->SpecialEffects)
                     {
                         FString Title,Body;

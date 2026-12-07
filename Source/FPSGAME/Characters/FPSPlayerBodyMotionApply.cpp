@@ -1,5 +1,6 @@
 #include "FPSPlayerBodyComponent.h"
 #include "../Weapons/Kukri/GhostScytheMist.h"
+#include "../Weapons/Staff/StaffVisualFX.h"
 #include "FPSPlayerBodyAnimInstance.h"
 #include "FPSBodyWeaponMeshComponent.h"
 #include "FPSPlayerBodyPoses.h"
@@ -257,6 +258,7 @@ void UFPSPlayerBodyComponent::ApplyMotion(float Delta)
         const bool Visible=R.Visible&&!Thrown&&!IsWorldWeaponStowed(Root)&&!IsWorldBodyPresentationHidden();
         if(Root->IsVisible()!=Visible)Root->SetVisibility(Visible,Root->ComponentHasTag(GhostScytheMist::HolderTag));
         if(Root->bHiddenInGame==Visible)Root->SetHiddenInGame(!Visible,Root->ComponentHasTag(GhostScytheMist::HolderTag));
+        if(Root->ComponentHasTag(ColdSteelStaffVisualFX::HolderTag))ColdSteelStaffVisualFX::MatchVisibility(Root);
         if(auto* Prop=Binding.ReloadProp.Get())
         {
             const bool Show=Visible&&R.ReloadPropVisible;

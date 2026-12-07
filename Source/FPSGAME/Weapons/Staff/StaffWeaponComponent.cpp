@@ -3,6 +3,7 @@
 #include "../../Dungeons/WardBreakableGlass.h"
 #include "StaffArmsMeshComponent.h"
 #include "StaffAssembly.h"
+#include "StaffVisualFX.h"
 #include "StaffCatalog.h"
 #include "StaffGripPose.h"
 #include "StaffPrimaryAttackMotion.h"
@@ -18,6 +19,12 @@
 #include "../../Items/FPSPotionUseComponent.h"
 #include "../../Skills/ColdSteelSkillRules.h"
 #include "../../Skills/FPSFireballComponent.h"
+#include "../../Skills/FPSFireMagicComponent.h"
+#include "../../Skills/FPSFireTornadoComponent.h"
+#include "../../Skills/FPSAbsoluteZeroComponent.h"
+#include "../../Skills/FPSBlizzardComponent.h"
+#include "../../Skills/FPSElectricMagicComponent.h"
+#include "../../Skills/FPSThunderJudgmentComponent.h"
 #include "../../Skills/FPSFireMagicComponent.h"
 #include "../../Skills/FPSAbsoluteZeroComponent.h"
 #include "../../UI/ColdSteelStatusModel.h"
@@ -80,7 +87,7 @@ void UStaffWeaponComponent::RefreshEquipment(UColdSteelStatusModel* P)
     // temporary render gate. Unequipping releases this retention above.
     Arms->ComponentTags.AddUnique(TEXT("PreloadModularOutfit"));
     const auto Resolved=ColdSteelStaff::Resolve(*I);
-    TArray<FSoftObjectPath> Paths;ColdSteelStaffAssembly::Gather(Resolved,Paths);Paths.AddUnique(FSoftObjectPath(StaffArmsPath));
+    TArray<FSoftObjectPath> Paths;ColdSteelStaffAssembly::Gather(Resolved,Paths);ColdSteelStaffVisualFX::Gather(Paths);Paths.AddUnique(FSoftObjectPath(StaffArmsPath));
     // Presentation depends on the installed meshes, not every inventory field.
     // Offhand/stat refreshes must not hide and reload an unchanged main hand.
     FString Key=I->InstanceId+TEXT("|")+I->Definition;
@@ -121,6 +128,7 @@ void UStaffWeaponComponent::RefreshEquipment(UColdSteelStatusModel* P)
         if(NewInstance)EquipAge=0;
         Staff->SetRelativeTransform(GripInCamera());
         Arms->SetVisibility(true);Arms->SetComponentTickEnabled(false);Staff->SetVisibility(true,true);
+        ColdSteelStaffVisualFX::MatchVisibility(Staff);
         ConfigureIllumination(Resolved);
     });
     // Even resident assets otherwise wait for the streamable delegate's next
@@ -382,6 +390,44 @@ void UStaffWeaponComponent::TickComponent(float Delta,ELevelTick Type,FActorComp
     // Character::UpdateCamera already advanced the one action clock and sampled
     // its feedback this frame. Only publish the matching staff/arm pose here.
     Staff->SetRelativeTransform(GripInCamera());
+    {
+        float TargetCharge=0.f;
+        if(Magic&&Magic->IsStaffCasting())
+        {
+            switch(Magic->GetHandPhase())
+            {
+            case EFireballHandPhase::Raising:TargetCharge=0.25f+0.55f*Magic->HandPhaseFraction();break;
+            case EFireballHandPhase::ReadyingRelease:TargetCharge=0.88f;break;
+            case EFireballHandPhase::Releasing:TargetCharge=1.0f;break;
+            case EFireballHandPhase::Recovering:TargetCharge=FMath::Max(0.f,1.f-Magic->HandPhaseFraction())*0.65f;break;
+            default:break;
+            }
+        }
+        if(Pawn)
+        {
+            if(const auto* AZ=Pawn->FindComponentByClass<UFPSAbsoluteZeroComponent>();AZ&&(AZ->IsPresentingStaffSlam()||AZ->IsChanneling()))
+                TargetCharge=FMath::Max(TargetCharge,AZ->IsPresentingStaffSlam()?0.95f:(0.38f+0.62f*AZ->ChannelAlpha()));
+            if(const auto* Elec=Pawn->FindComponentByClass<UFPSElectricMagicComponent>();Elec&&Elec->IsCharging())
+                TargetCharge=FMath::Max(TargetCharge,0.30f+0.70f*Elec->LanceChargeFraction());
+            if(const auto* Fire=Pawn->FindComponentByClass<UFPSFireMagicComponent>())
+            {
+                if(Fire->IsDragonBreathActive()) TargetCharge=FMath::Max(TargetCharge,0.88f);
+                else if(Fire->IsMeteorAimPreviewActive()) TargetCharge=FMath::Max(TargetCharge,0.55f);
+            }
+            if(const auto* Bliz=Pawn->FindComponentByClass<UFPSBlizzardComponent>();Bliz&&Bliz->IsAimPreviewActive())
+                TargetCharge=FMath::Max(TargetCharge,0.55f);
+            if(const auto* TJ=Pawn->FindComponentByClass<UFPSThunderJudgmentComponent>();TJ&&TJ->IsAimPreviewActive())
+                TargetCharge=FMath::Max(TargetCharge,0.55f);
+            if(const auto* FT=Pawn->FindComponentByClass<UFPSFireTornadoComponent>();FT&&FT->IsAimPreviewActive())
+                TargetCharge=FMath::Max(TargetCharge,0.55f);
+        }
+        VisualChargeBlend=FMath::FInterpTo(VisualChargeBlend,TargetCharge,Delta,TargetCharge>VisualChargeBlend?11.f:5.5f);
+        if(FMath::Abs(VisualChargeBlend-PublishedVisualCharge)>0.005f)
+        {
+            PublishedVisualCharge=VisualChargeBlend;
+            ColdSteelStaffVisualFX::UpdateCharge(Staff,VisualChargeBlend);
+        }
+    }
     PublishIllumination();
     if(Arms&&Arms->IsVisible()&&!Arms->bHiddenInGame)
     {

@@ -22,9 +22,12 @@ void UM4GunsmithWidget::SetStandaloneItem(const FColdSteelItem& Item)
     if(ColdSteelMeleePreview::Supports(Item)){SetStandaloneMeleeItem(Item);return;}
     if(!G->Weapon(Item.Definition)){CloseStandalonePreview();return;}
     if(StandaloneMelee)CloseStandalonePreview();
-    const auto Parts=G->Installed(Item);TArray<FString> Names;Parts.GetKeys(Names);Names.Sort();
+    const bool bUseDraft=G->IsOpen()&&G->Instance()==Item.InstanceId;
+    const auto Parts=bUseDraft?G->Draft():G->Installed(Item);
+    TArray<FString> Names;Parts.GetKeys(Names);Names.Sort();
     FString Key=Item.InstanceId+TEXT("|")+Item.Definition;for(const auto& N:Names)Key+=TEXT("|")+N+TEXT("=")+Parts[N];
     if(Key==StandaloneKey&&StandaloneRig)return;
+    const bool bSameWeapon=StandaloneRig!=nullptr&&StandaloneKey.StartsWith(Item.InstanceId+TEXT("|")+Item.Definition);
     InitializePreview();if(!Studio)return;
     if(!StandaloneRig)
     {
@@ -41,7 +44,9 @@ void UM4GunsmithWidget::SetStandaloneItem(const FColdSteelItem& Item)
     Rig->SetGunsmithHandstop(Parts.FindRef(Item.Definition==TEXT("ue_m24")?TEXT("body"):TEXT("underbarrel")));
     Rig->SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));Rig->SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));Rig->SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));Rig->SetGunsmithStock(Parts.FindRef(TEXT("stock")));Rig->SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),G->Weapon(Item.Definition),Parts.FindRef(TEXT("grip_body")));Rig->SetGunsmithTactical(Parts.FindRef(TEXT("tactical")),Parts.FindRef(TEXT("tactical_secondary")));Rig->UpdateFoldingSights(1.f);
     Rig->SetGunsmithBipod(Parts.FindRef(TEXT("bipod")));
-    StandaloneKey=Key;StandaloneParts=Parts;PreviewBoundsCache.Empty();SetSidePreview(true);
+    StandaloneKey=Key;StandaloneParts=Parts;PreviewBoundsCache.Empty();
+    if(bSameWeapon){PoseStandalone();PreviewMotion=1.f;CaptureAccumulator=1.f;}
+    else SetSidePreview(true);
 }
 void UM4GunsmithWidget::PoseStandalone()
 {
@@ -55,4 +60,4 @@ void UM4GunsmithWidget::PoseStandalone()
     Mesh->UpdateComponentToWorld();Mesh->UpdateChildTransforms();PreviewBoundsCache.Empty();
 }
 void UM4GunsmithWidget::TickStandalonePreview(float Delta,TSharedPtr<SWidget> Surface){PreviewSurface=Surface;TickCapture(Delta);}
-void UM4GunsmithWidget::CloseStandalonePreview(){StandaloneRig=nullptr;StandaloneKey.Reset();StandaloneParts.Empty();ReleasePreview();}
+void UM4GunsmithWidget::CloseStandalonePreview(){StandaloneRig=nullptr;StandaloneKey.Reset();StandaloneParts.Empty();ReleasePreview(false);}

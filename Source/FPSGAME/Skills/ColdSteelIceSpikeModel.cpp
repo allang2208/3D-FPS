@@ -44,14 +44,16 @@ FIceSpikeCast UColdSteelStatusModel::IceSpikeStats(int32 AtLevel,bool bApplySpec
     const auto Rune=ColdSteelMelee::EquippedModifiers(this);
     C.MagicDamageBonus=(1+SetEffect(TEXT("magicDamage")))*Rune.MagicDamage-1;
     double DamageFactor=1,CooldownReduction=0;
+    float ChillDurationBonus=0.f;
     const int32 Chain=ColdSteelSpellCrafting::ChainSpellStacks(RuntimePawn());
     // Only the active staff contributes spell crafting. The immutable cast survives weapon swaps.
     if(const auto* Item=Equipped();Item&&ColdSteelInventory::Text(*Item,TEXT("weaponType"))==TEXT("staff"))
         if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
         {
             auto Craft=[&](const TCHAR* Key){return E->CraftEffect(*Item,Key);};
-            C.Count+=int32(Craft(TEXT("iceSpikeCountDelta")));
-            ColdSteelSpellCrafting::ApplyCriticalStats(C,*E,*Item);
+            C.ToughnessScale=1.f+float(FMath::Max(0.,Craft(TEXT("iceToughnessPercent"))));
+            ChillDurationBonus=float(FMath::Max(0.,Craft(TEXT("iceChillDurationBonusSec"))));
+            ColdSteelSpellCrafting::ApplyCriticalStats(C,*E,*Item,Chain);
             CooldownReduction=Craft(TEXT("magicCooldownPercent"));
             C.Range*=1+Craft(TEXT("magicRangePercent"));C.CastSpeed=FMath::Max(.1f,float(1+Craft(TEXT("castSpeedPercent"))));
             DamageFactor+=Craft(TEXT("magicDamagePercent"));
@@ -158,6 +160,7 @@ FIceSpikeCast UColdSteelStatusModel::IceSpikeStats(int32 AtLevel,bool bApplySpec
             C.GlacialLanceHeadshotFreezeSeconds=FMath::Max(0.f,NodeParam(TEXT("glacialLanceCore"),TEXT("headshotFreezeSeconds"),1.8f));
         }
     }
+    C.ChillDuration+=ChillDurationBonus;
     C.Count=FMath::Clamp(C.Count,1,32);
     // The wand hook multiplies every magic spell, so the two spells stay on one damage factor.
     C.Damage=FMath::FloorToFloat(FMath::FloorToDouble(C.DamageBase+C.MagicContribution)*DamageFactor*MagicImplementMultiplier());
@@ -172,9 +175,12 @@ bool UColdSteelStatusModel::BeginIceSpikeCast(const FIceSpikeCast& Cast)
 {
     if(Current.bIceSpikeReserved||IceSpikeCooldown()>0){Message=TEXT("冰锥尚未就绪");return false;}
     if(!CanSpendMana(Cast.ManaCost)){Message=TEXT("魔法不足");return false;}
-    SyncRuntime();auto P=Snapshot();if(!HasInfiniteMana())P.Mana-=Cast.ManaCost;
+    SyncRuntime();auto P=Snapshot();const float Paid=HasInfiniteMana()?0.f:Cast.ManaCost;if(Paid>0.f)P.Mana-=Paid;
     P.bIceSpikeReserved=true;P.IceSpikeCooldown=HasNoAbilityCooldown()?0.f:Cast.Cooldown;
-    P.IceSpikeCooldownDuration=P.IceSpikeCooldown;return CommitState(P);
+    P.IceSpikeCooldownDuration=P.IceSpikeCooldown;
+    const bool bOk=CommitState(P);
+    if(bOk)ArmStaffCrownManaRefund(Paid);
+    return bOk;
 }
 
 void UColdSteelStatusModel::ApplyIceSpikeHit(APawn* Shooter,const FHitResult& Hit,const FIceSpikeCast& Cast,FIceSpikeRewards& Batch,FEclipseBowShot* EclipseShot,float DamageMultiplier,bool bGlacialLance)
@@ -219,7 +225,7 @@ void UColdSteelStatusModel::ApplyIceSpikeHit(APawn* Shooter,const FHitResult& Hi
     StarMarrow::FHitRecovery CrystalRecovery(Shooter,Target,Cast.StarMarrow);
     FEclipseBowImpact EclipseImpact(EclipseShot, Target);
     auto Deal=[&](){return UGameplayStatics::ApplyPointDamage(Target,HitDamage,(Hit.TraceEnd-Hit.TraceStart).GetSafeNormal(),Hit,Shooter->GetController(),Shooter,UIceSpikeDamage::StaticClass());};
-    const float Applied=BonusToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,-1.f,BonusToughness):Deal();
+    const float Applied=(BonusToughness>0.f||Cast.ToughnessScale>1.001f)?Combat->ApplyHitWithToughnessScale(Cast.ToughnessScale,Deal,-1.f,BonusToughness):Deal();
     EclipseImpact.Confirm(Applied);
     CrystalRecovery.Finish(Applied);
     Batch.KillRewards.Append(Rewards.Kills);
@@ -269,7 +275,7 @@ void UColdSteelStatusModel::ApplyIceSpikeHit(APawn* Shooter,const FHitResult& Hi
                 if(SplashApplied>0.f)
                 {
                     if(!OtherCombat->IsDead())UCombatStatusFormula::GetOrAdd(Other)->AddChill(1,3.5f,false);
-                    ColdSteelSpellFeedback::NotifyHit(Shooter,Other,SplashApplied,*OtherCombat,SplashCrit);
+                    ColdSteelSpellFeedback::NotifyHit(Shooter,Other,SplashApplied,*OtherCombat,SplashCrit,true,EStaffSpellElement::Ice);
                 }
             }
         }
@@ -277,7 +283,7 @@ void UColdSteelStatusModel::ApplyIceSpikeHit(APawn* Shooter,const FHitResult& Hi
             if(auto* FX=LoadObject<UParticleSystem>(nullptr,TEXT("/Game/Skills/IceSpike/P_IceSpikeImpact.P_IceSpikeImpact")))
                 UGameplayStatics::SpawnEmitterAtLocation(Shooter->GetWorld(),FX,Center,FRotator::ZeroRotator,FVector(1.05f),true,EPSCPoolMethod::AutoRelease);
     }
-    ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical);
+    ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical,true,EStaffSpellElement::Ice);
     if(Target->ActorHasTag(TEXT("Summoned"))||Target->ActorHasTag(TEXT("NoSkillTraining")))return;
     ColdSteelSpellRewards::RecordTrainingHit(Batch,*Combat,Critical);
 }

@@ -1,0 +1,53 @@
+{
+  "batch": "ApprenticeStaffAndPreviewCloseout20261207",
+  "timestamp": "2026-12-07 15:52:57",
+  "total_files": 407,
+  "total_bytes": 434927275,
+  "total_mb": 414.78,
+  "sha256_mismatches": 0,
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\ApprenticeStaffAndPreviewCloseout20261207",
+    "F": "F:\\FPSGAMEData\\trash\\ApprenticeStaffAndPreviewCloseout20261207"
+  },
+  "external_manifest": "F:\\FPSGAMEData\\ArtProduction\\ApprenticeStaff\\Closeout20261207\\cleanup-manifest.json",
+  "by_drive": {
+    "D": {
+      "files": 68,
+      "mb": 12.41
+    },
+    "F": {
+      "files": 339,
+      "mb": 402.36
+    }
+  },
+  "by_category": {
+    "blend_backups": {
+      "files": 6,
+      "mb": 129.17
+    },
+    "build_logs": {
+      "files": 22,
+      "mb": 5.84
+    },
+    "production_logs": {
+      "files": 98,
+      "mb": 20.35
+    },
+    "qa_reviews": {
+      "files": 178,
+      "mb": 167.08
+    },
+    "retired_scripts": {
+      "files": 18,
+      "mb": 0.4
+    },
+    "superseded_drafts": {
+      "files": 57,
+      "mb": 85.77
+    },
+    "work_temp": {
+      "files": 28,
+      "mb": 6.18
+    }
+  }
+}

@@ -57,3 +57,10 @@
 - 灯的位置和尺寸跟随可见装配的相机空间边界；枪侧视使用排除手臂且含附件的 framing bounds，其他模式使用可见组件 bounds。尺度与几何对应，不能随用户滚轮缩放改变亮度；距离／面积线性缩放时光通量按尺度平方调整，避免短手枪过曝或长枪过暗。
 - 仅给颜色捕获提供光照。无光照的覆盖率捕获是透明合成的设计，不要误改；不额外创建 SceneCapture，不改变世界灯或武器 PBR。更新前比较参数，避免每帧无变化重设灯光。
 - 这次读取了当前 18 个目录入口并完成公共路径接入与必要构建；这是代码覆盖证据，不是 18 件武器的画面验收。详见 `Docs/UI/gunsmith-preview-lighting-20260927.md`。
+
+## 改造台满幅预览、右键平移与双画幅台面背景（2026-12-07）
+
+- **禁止在生命周期中段清空 `PreviewSurface`**：`UM4GunsmithWidget::ReleasePreview(bool bReleaseSurface = false)` 在 `CloseStandalonePreview()` 切换独立武器预览时**只释放鼠标捕获与旧场景资源，不得调用 `PreviewSurface.Reset()`**，仅在 `NativeDestruct()` 传入 `true` 释放。否则 `TickCapture()` 的 `if (PreviewTarget && PreviewSurface)` 尺寸同步永久跳过，离屏目标锁死在初始 `1200×800 (1.5:1)`，在宽幅舞台中被 `SScaleBox::ScaleToFit` 居中缩成约 `50%` 窄条，放大长武器时左右两端即被硬切。
+- **100% 满幅舞台与 4 边软渐晕**：中央 `Stage` 中直接以无 `Padding`、无 `ScaleToFit` 的 `SImage(&PreviewBrush)` 铺满整幅 `SOverlay::Slot()`，离屏 `PreviewTarget` 与 `PreviewCoverageTarget` 初始设为 `1600×760` 并在 `TickCapture()` 按 `PreviewSurface` 实测 DPI 像素 `1:1` 同步（长边封顶 `2048 px`、`>2 px` 滞回防抖）；四边柔和暗渐晕（上 `92 px` / 下 `72 px` / 左右 `64 px` + `8%` 暗膜）放在 **3D 武器层下方**，与冷钢暗框自然融合。
+- **可选右键平移与非侵入式输入**：`SM4PreviewSurface` 扩展 `OnPan` 事件并在 `OnMouseButtonDown` 校验 `Button == RightMouseButton && Pan.IsBound()`，保证未绑定平移的复用界面（如强化台、捏脸台）右键不被误吞；缩放上限可扩至 `3.0×`，`EffectivePreviewPan()` 随缩放倍率收敛平移边界，切武器/双击/点「水平复位」自动清零 `PreviewPan`，默认 `1.0×` 居中取景保持与 `GunsmithLayoutAudit` 兼容。
+- **双画幅无裁切工坊台面图基准**：在 `SScaleBox::ScaleToFill` 下同时兼容 `1.65:1`（1080p/1440p 全屏）与 `2.35:1`（宽屏/窗口化舞台）的数学最佳画幅为 **`2048×1080`（`1.896:1`）**（`1.65:1` 水平裁剪 `<6.5%`，`2.35:1` 垂直裁剪 `<9.5%`）；中央展垫须铺宽至近满幅、装饰道具收拢至极外侧边距，并叠加冷钢 `#15171B` 四边柔暗过渡。发布工具见 `Tools/UI/publish_wide_workbench_backdrops_20261207.py`。 原因：兼顾宽屏放大不截断与常规 16:9 画面不裁切核心道具。

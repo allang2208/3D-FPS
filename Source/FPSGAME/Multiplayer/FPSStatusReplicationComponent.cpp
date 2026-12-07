@@ -108,6 +108,8 @@ void UFPSStatusReplicationComponent::CaptureAuthorityState()
         Next.WeaknessEndsAt=C->WeaknessEndsAt>0.?Quantize(C->WeaknessEndsAt):0.;
         Next.CriticalVulnerabilityEndsAt=C->CriticalVulnerabilityEndsAt>0.?Quantize(C->CriticalVulnerabilityEndsAt):0.;
         Next.ArmorCorrosionEndsAt=C->ArmorCorrosionEndsAt>0.?Quantize(C->ArmorCorrosionEndsAt):0.;
+        Next.CrownArcStrideEndsAt=C->CrownArcStrideEndsAt>0.?Quantize(C->CrownArcStrideEndsAt):0.;
+        Next.CrownLeafWardEndsAt=C->CrownLeafWardEndsAt>0.?Quantize(C->CrownLeafWardEndsAt):0.;
         Next.ElectrifiedBonus=C->ElectrifiedBonus;
         Next.CorrosionDuration=C->CorrosionDuration;
         Next.CorrosionReduction=C->CorrosionReduction;
@@ -153,6 +155,8 @@ void UFPSStatusReplicationComponent::CaptureAuthorityState()
         Next.ComposurePeriod=C->ComposurePeriod;
         Next.ComposureStabilityPerStack=C->ComposureStabilityPerStack;
         Next.ComposureRecoilReductionPerStack=C->ComposureRecoilReductionPerStack;
+        Next.CrownArcStridePerStack=C->CrownArcStridePerStack;
+        Next.CrownLeafWardReduction=C->CrownLeafWardReduction;
         Next.ElectrifiedStacks=C->ElectrifiedStacks;
         Next.ChillStacks=C->ChillStacks;
         Next.HasteStacks=C->HasteStacks;
@@ -167,6 +171,7 @@ void UFPSStatusReplicationComponent::CaptureAuthorityState()
         Next.WeaknessStacks=C->WeaknessCount();
         Next.CriticalVulnerabilityStacks=C->CriticalVulnerabilityCount();
         Next.ArmorCorrosionStacks=C->ArmorCorrosionCount();
+        Next.CrownArcStrideStacks=C->CrownArcStrideCount();
     }
     if(const auto* I=GetOwner()->FindComponentByClass<UProgressiveInfectionComponent>())
     {Next.Infection=I->State;Next.InfectedAt=Next.Infection.bActive?Quantize(Now-Next.Infection.ElapsedSeconds):0.;Next.Infection.ElapsedSeconds=0.f;}
@@ -246,6 +251,8 @@ void UFPSStatusReplicationComponent::ApplyState(bool bPublishDisplay)
         C->WeaknessEndsAt=State.WeaknessEndsAt>0.?LocalNow+State.WeaknessEndsAt-Now:0.;
         C->CriticalVulnerabilityEndsAt=State.CriticalVulnerabilityEndsAt>0.?LocalNow+State.CriticalVulnerabilityEndsAt-Now:0.;
         C->ArmorCorrosionEndsAt=State.ArmorCorrosionEndsAt>0.?LocalNow+State.ArmorCorrosionEndsAt-Now:0.;
+        C->CrownArcStrideEndsAt=State.CrownArcStrideEndsAt>0.?LocalNow+State.CrownArcStrideEndsAt-Now:0.;
+        C->CrownLeafWardEndsAt=State.CrownLeafWardEndsAt>0.?LocalNow+State.CrownLeafWardEndsAt-Now:0.;
         C->ElectrifiedBonus=State.ElectrifiedBonus;
         C->CorrosionDuration=State.CorrosionDuration;
         C->CorrosionReduction=State.CorrosionReduction;
@@ -291,6 +298,8 @@ void UFPSStatusReplicationComponent::ApplyState(bool bPublishDisplay)
         C->ComposurePeriod=State.ComposurePeriod;
         C->ComposureStabilityPerStack=State.ComposureStabilityPerStack;
         C->ComposureRecoilReductionPerStack=State.ComposureRecoilReductionPerStack;
+        C->CrownArcStridePerStack=State.CrownArcStridePerStack;
+        C->CrownLeafWardReduction=State.CrownLeafWardReduction;
         C->ElectrifiedStacks=State.ElectrifiedStacks;
         C->ChillStacks=State.ChillStacks;
         C->HasteStacks=State.HasteStacks;
@@ -305,6 +314,7 @@ void UFPSStatusReplicationComponent::ApplyState(bool bPublishDisplay)
         C->WeaknessStacks=State.WeaknessStacks;
         C->CriticalVulnerabilityStacks=State.CriticalVulnerabilityStacks;
         C->ArmorCorrosionStacks=State.ArmorCorrosionStacks;
+        C->CrownArcStrideStacks=State.CrownArcStrideStacks;
 
     }
     if(State.Infection.bActive||GetOwner()->FindComponentByClass<UProgressiveInfectionComponent>())

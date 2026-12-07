@@ -381,9 +381,27 @@
     {
       "type": "chainSpell",
       "icon": "🔗",
-      "name": "链式强化",
-      "color": "#8a7a6a",
-      "description": "下次施法的魔法伤害与 MP 消耗按层数提高。",
+      "name": "炽热连咏",
+      "color": "#e87838",
+      "description": "热浪杖冠：每次施法叠加 1 层并刷新 6 秒（上限 5 层），每层使全系法术伤害 +5%；叠满 5 层触发熔炉过载（法术暴击率 +10%、法术蓝耗 +10%）。",
+      "kind": "buff",
+      "group": "triggered"
+    },
+    {
+      "type": "crownArcStride",
+      "icon": "⚡",
+      "name": "电弧步频",
+      "color": "#66d4ff",
+      "description": "电流杖冠：每次施法获得 1 层加速并刷新 5 秒（上限 5 层），每层移动速度 +5%（满层 +25%）。",
+      "kind": "buff",
+      "group": "triggered"
+    },
+    {
+      "type": "crownLeafWard",
+      "icon": "🍃",
+      "name": "玉叶护心",
+      "color": "#78d99b",
+      "description": "花环杖冠：施放任意法术后的 4 秒内，自身受到的最终伤害降低 10%。",
       "kind": "buff",
       "group": "triggered"
     },

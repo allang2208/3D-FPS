@@ -44,11 +44,14 @@ FIceWallCast UColdSteelStatusModel::IceWallStats(int32 AtLevel,bool bApplySpecs)
     C.ChillRadius=T.ChillRadius*T.UnitsToCM;C.ChillInterval=T.ChillInterval;
     C.ChillDuration=T.ChillDuration;C.ChillSlow=T.ChillSlow;C.ChillStacks=T.ChillStacks;
     double CooldownReduction=0,DamageFactor=1;
+    float ChillDurationBonus=0.f;
     const int32 Chain=ColdSteelSpellCrafting::ChainSpellStacks(RuntimePawn());
     if(const auto* Item=Equipped();Item&&ColdSteelInventory::Text(*Item,TEXT("weaponType"))==TEXT("staff"))
         if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
         {
             auto Craft=[&](const TCHAR* Key){return E->CraftEffect(*Item,Key);};
+            C.ToughnessScale=1.f+float(FMath::Max(0.,Craft(TEXT("iceToughnessPercent"))))+float(FMath::Max(0.,Craft(TEXT("magicToughnessPercent"))));
+            ChillDurationBonus=float(FMath::Max(0.,Craft(TEXT("iceChillDurationBonusSec"))));
             CooldownReduction=Craft(TEXT("magicCooldownPercent"));C.Range*=1+Craft(TEXT("magicRangePercent"));
             C.CastSpeed=FMath::Max(.1f,float(1+Craft(TEXT("castSpeedPercent"))));
             DamageFactor=(1.+Craft(TEXT("magicDamagePercent"))+Craft(TEXT("iceDamagePercent")))*(1.+Chain*Craft(TEXT("chainSpellDamagePercent")));
@@ -154,6 +157,14 @@ FIceWallCast UColdSteelStatusModel::IceWallStats(int32 AtLevel,bool bApplySpecs)
             C.ShatterFreezeSeconds=FMath::Max(0.f,NodeParam(TEXT("shatterBastionCore"),TEXT("freezeSeconds"),1.5f));
         }
     }
+    if(ChillDurationBonus>0.f)
+    {
+        C.ChillDuration+=ChillDurationBonus;
+        C.PendantChillSeconds+=ChillDurationBonus;
+        C.SlamChillSeconds+=ChillDurationBonus;
+        C.ThornChillSeconds+=ChillDurationBonus;
+        C.ShatterChillSeconds+=ChillDurationBonus;
+    }
     C.ManaCost=SpellManaCost(TEXT("iceWall"),L);
     ColdSteelSpellCrafting::ApplyCooldownMultipliers(C.Cooldown,CooldownReduction,SetEffect(TEXT("cooldown")),
         Rune.SkillCooldown*Rune.MagicCooldown);
@@ -165,9 +176,12 @@ bool UColdSteelStatusModel::BeginIceWallCast(const FIceWallCast& C)
 {
     if(IceWallSkill.IceWall.bRequiresStaff&&!HasEquippedStaff())return false;
     if(Current.bIceWallReserved||IceWallCooldown()>0||!CanSpendMana(C.ManaCost))return false;
-    SyncRuntime();auto P=Snapshot();P.IceWallReservedMana=HasInfiniteMana()?0.f:C.ManaCost;P.Mana-=P.IceWallReservedMana;
+    SyncRuntime();auto P=Snapshot();const float Paid=HasInfiniteMana()?0.f:C.ManaCost;P.IceWallReservedMana=Paid;P.Mana-=Paid;
     P.bIceWallReserved=true;P.IceWallCooldown=HasNoAbilityCooldown()?0.f:C.Cooldown;
-    P.IceWallCooldownDuration=P.IceWallCooldown;return CommitState(MoveTemp(P));
+    P.IceWallCooldownDuration=P.IceWallCooldown;
+    const bool bOk=CommitState(MoveTemp(P));
+    if(bOk)ArmStaffCrownManaRefund(Paid);
+    return bOk;
 }
 bool UColdSteelStatusModel::CommitIceWallRelease()
 {
@@ -201,11 +215,11 @@ void UColdSteelStatusModel::ApplyIceWallSpawn(APawn* Shooter,const FIceWallPlace
         Rewards.Victim=Target;
         const bool bMagicDamage=UStarMarrowComponent::ChargesDamage(Shooter);
         auto Deal=[&](){return UGameplayStatics::ApplyDamage(Target,C.Damage,Shooter->GetController(),Shooter,nullptr);};
-        const float Applied=C.SlamToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,-1.f,C.SlamToughness):Deal();
+        const float Applied=(C.SlamToughness>0.f||C.ToughnessScale>1.001f)?Combat->ApplyHitWithToughnessScale(C.ToughnessScale,Deal,-1.f,C.SlamToughness):Deal();
         const bool bTraining=!Target->ActorHasTag(TEXT("Summoned"))&&!Target->ActorHasTag(TEXT("NoSkillTraining"));
         if(Applied>0)
         {
-            ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,false,bMagicDamage);
+            ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,false,bMagicDamage,EStaffSpellElement::Ice);
             if(bTraining){++Hits;if(Combat->IsDead())++Kills;}
         }
         if(Combat->IsDead())continue;
@@ -252,10 +266,10 @@ void UColdSteelStatusModel::ApplyIceWallThornReflect(APawn* Caster,AActor* Attac
     FFireballRewards Rewards;Rewards.Victim=Attacker;
     TGuardValue<FFireballRewards*> RewardScope(ActiveFireballRewards,&Rewards);
     auto Deal=[&](){return UGameplayStatics::ApplyDamage(Attacker,ThornDmg,Caster->GetController(),Caster,UIceSpikeDamage::StaticClass());};
-    const float Applied=C.ThornToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,-1.f,C.ThornToughness):Deal();
+    const float Applied=(C.ThornToughness>0.f||C.ToughnessScale>1.001f)?Combat->ApplyHitWithToughnessScale(C.ToughnessScale,Deal,-1.f,C.ThornToughness):Deal();
     if(Applied>0.f)
     {
-        ColdSteelSpellFeedback::NotifyHit(Caster,Attacker,Applied,*Combat,false,true);
+        ColdSteelSpellFeedback::NotifyHit(Caster,Attacker,Applied,*Combat,false,true,EStaffSpellElement::Ice);
         if(!Combat->IsDead()&&C.ThornChillStacks>0)
             UCombatStatusFormula::GetOrAdd(Attacker)->AddChill(C.ThornChillStacks,C.ThornChillSeconds,true);
     }
@@ -292,10 +306,10 @@ void UColdSteelStatusModel::ApplyIceWallShatterBlast(APawn* Caster,const FIceWal
 
         Rewards.Victim=Target;
         auto Deal=[&](){return UGameplayStatics::ApplyDamage(Target,BlastDamage,Caster->GetController(),Caster,UIceSpikeDamage::StaticClass());};
-        const float Applied=C.ShatterToughness>0.f?Combat->ApplyHitWithToughnessScale(1.f,Deal,-1.f,C.ShatterToughness):Deal();
+        const float Applied=(C.ShatterToughness>0.f||C.ToughnessScale>1.001f)?Combat->ApplyHitWithToughnessScale(C.ToughnessScale,Deal,-1.f,C.ShatterToughness):Deal();
         if(Applied>0.f)
         {
-            ColdSteelSpellFeedback::NotifyHit(Caster,Target,Applied,*Combat,false,true);
+            ColdSteelSpellFeedback::NotifyHit(Caster,Target,Applied,*Combat,false,true,EStaffSpellElement::Ice);
             if(!Combat->IsDead())
             {
                 auto* Status=UCombatStatusFormula::GetOrAdd(Target);

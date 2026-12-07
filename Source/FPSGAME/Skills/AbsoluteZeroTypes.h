@@ -64,6 +64,7 @@ struct FAbsoluteZeroCast
     UPROPERTY() float MagicDamageBonus=0.f;
     UPROPERTY() float PendantChillSlow=0.f;
     UPROPERTY() float PendantChillSeconds=3.f;
+    UPROPERTY() float ToughnessScale=1.f;
     UPROPERTY() int32 CastHasteStacks=0;
     UPROPERTY() float CastHasteDuration=5.f;
     UPROPERTY() bool bGrantChain=false;

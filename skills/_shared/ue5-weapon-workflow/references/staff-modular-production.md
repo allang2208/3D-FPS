@@ -94,3 +94,9 @@ F／快捷栏 `quickCombat` 在法杖主手时走 `StaffWeaponComponent::BeginQu
 双持使用具体的物品实例和出手侧。双火把的快速近战用主手敲击，右键用副手挥击。主手手枪配副手火把时保留右键瞄准，快速近战选副手火把。动作、第三人称表现和命中申报共用 `ColdSteelInventory::QuickTorch` 的选择结果。法杖普通攻击还要保留副手普攻自己的实例。
 
 复用握姿时，用木柄的 Grip 插槽校对主手抓握，再镜像副手。火焰由独立的 Flame 插槽定位。行走风使用环境风减角色速度，挥动风使用扣除角色和相机运动后的逐手位移。收招时各手独立衰减，静止的一侧保持自然燃烧。
+
+## Meshy 纯原模挂件、解绑杖冠与尾坠联机契约（2026-12-07）
+
+- **Meshy 多件合包原模直通原则**：当用户明确认可 Meshy 原始造型与材质质感（要求“用原模型做好衔接即可”）时，先出统一 30° 俯视角同底色 2×2 参考板生成单包 quad-remesh GLB → 在 Blender 仅做洁净拆件、轴向校正与刚体等比拟合（做全组合 `4×5` BVH 零穿模审计），禁止二次雕刻或用人工 ClearCoat/重绘贴图覆盖原生 PBR；UE 侧直连原生 `MSM_DEFAULT_LIT` 材质，仅叠加克制原色 `CPD[3]=StaffChargeLevel` 与 `CPD[4]=StaffCrownActive`。
+- **1P/3P 动态法杖挂件的 Non-Nanite + RT/DF 隔离标准**：4 顶 V8 Meshy 杖冠（`43k–56k` tris）与高精杖头均属 `Movable` 1P/3P 动态骨骼挂件（符合 [nanite-decision-rules.md](../../fpsgame-task-closeout-audit/references/nanite-decision-rules.md) F 类），**保持 Non-Nanite + 4 级 LOD（`100%/55%/28%/12%`）**与共享 2×2 图集流送（`never_stream=false`），不在小体量移动件上消耗 `640 MiB` Nanite 流送池；同时在 `StaffAssembly.cpp` 与 3P `FPSPlayerBodyWeaponAssembly.cpp` 为主体及全部 `StaffPart` 子件统一设置 `bReceivesDecals=false`、`bAffectDistanceFieldLighting=false`、`SetVisibleInRayTracing(false)`、3P `bAffectDynamicIndirectLighting=false` / `LDMaxDrawDistance=5000 cm` 及子件 `FirstPersonPrimitiveType` 同步。
+- **法杖 5 槽结构与解绑杖冠 / 分系尾坠机制**：2026-12-05 起移除 `grip_lining` 槽位（改为连续无缝树皮 `SM_Staff_Body` 5 槽改造）；2026-12-06/07 起 4 款杖冠完全解绑杖头专精限制（全 5 杖头装任意杖冠即激活，`StaffVisualFX` 改用杖冠自身元素色 `CrownTint`）；4 款尾坠采用「全系保底 + 同系深化」架构，独立模块 `StaffPendantEffects.{h,cpp}` 由全 17 魔法在 `ColdSteelSpellFeedback::NotifyHit(..., Element)` 与 `NotifyMagicReleased(SkillId)` 统一路由（联机远端客端由 `ColdSteelPlayerSpellCast.cpp` 同步透传 `SkillId`），并内置 `thread_local GPendantProcActive` 防递归守卫；旧档经 `NormalizeStaffState`（覆盖单机与联机客端影子档 `CreateShadowModel`）自动迁移 `_craftEffects`。 原因：将复杂触发逻辑收口到单一权威模块并统一 1P/3P 渲染隔离，可同时避免联机遗漏、递归死循环与高模光追开销。

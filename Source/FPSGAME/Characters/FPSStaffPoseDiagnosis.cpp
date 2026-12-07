@@ -103,17 +103,13 @@ static void Run(const TArray<FString>& Args)
     FPSUnarmedHandPose::Build(Ref,TEXT("hand_l"),Pose);FPSBodyStaffGrip::Transfer(Left,Ref,Pose,Anim->EquipmentFingers);
     Anim->EquipmentGripHands=3;
     auto* Staff=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_Body"));
-    auto* Lining=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_grip_lining_false"));
     FAssetCompilingManager::Get().FinishAllCompilation();
     if(Staff)
     {
         TArray<FVector3f> V;TArray<uint32> I;
-        for(auto* Part:{Staff,Lining})if(Part)
-        {
-            const auto& LOD=Part->GetRenderData()->LODResources[0];const uint32 Base=V.Num();
-            for(uint32 N=0;N<LOD.VertexBuffers.PositionVertexBuffer.GetNumVertices();++N)V.Add(LOD.VertexBuffers.PositionVertexBuffer.VertexPosition(N));
-            for(int32 N=0;N<LOD.IndexBuffer.GetNumIndices();++N)I.Add(Base+LOD.IndexBuffer.GetIndex(N));
-        }
+        const auto& LOD=Staff->GetRenderData()->LODResources[0];
+        for(uint32 N=0;N<LOD.VertexBuffers.PositionVertexBuffer.GetNumVertices();++N)V.Add(LOD.VertexBuffers.PositionVertexBuffer.VertexPosition(N));
+        for(int32 N=0;N<LOD.IndexBuffer.GetNumIndices();++N)I.Add(LOD.IndexBuffer.GetIndex(N));
         Binary(V,Out/TEXT("staff.vertices"));Binary(I,Out/TEXT("staff.indices"));
     }
     TArray<TSharedPtr<FJsonValue>> Samples;

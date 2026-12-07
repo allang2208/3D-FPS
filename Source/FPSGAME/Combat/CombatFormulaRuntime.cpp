@@ -16,6 +16,7 @@
 #include "../Monsters/PoisonMaggotMonster.h"
 #include "../Monsters/WolfMonster.h"
 #include "../Monsters/MonsterCoreStats.h"
+#include "../Monsters/MonsterCombatComponent.h"
 #include "../Monsters/WitchProjectile.h"
 #include "../Skills/FireballDamage.h"
 #include "../Skills/IceSpikeDamage.h"
@@ -34,7 +35,7 @@ thread_local const double* CombatFormulaRuntime::ActivePhysicalPenetration=nullp
 bool CombatFormulaRuntime::IsMagic(const UDamageType* Type)
 {return Type&&(Type->IsA<UHandBrainMagicDamage>()||Type->IsA<UWitchMagicDamage>()||Type->IsA<UFireballDamage>()||Type->IsA<UIceSpikeDamage>()||Type->IsA<UMagicArrowRainDamage>()||Type->IsA<ULightningDamage>()||Type->IsA<UHolyLightDamage>()||Type->IsA<UFireMagicDamage>()||Type->IsA<UCorrosivePusDamage>()||Type->IsA<URuneOrbBladeDamage>()||Type->IsA<UStatusMagicDamage>());}
 bool CombatFormulaRuntime::IsFire(const UDamageType* Type)
-{return Type&&(Type->IsA<UFireballDamage>()||Type->IsA<UFireMagicDamage>());}
+{return Type&&(Type->IsA<UFireballDamage>()||Type->IsA<UFireMagicDamage>()||Type->IsA<UBurnStatusMagicDamage>());}
 float CombatFormulaRuntime::MonsterDefense(const AActor* Target,bool Magic)
 {
     // 2026-09-28 六维剔除：防御直接读常量表（旧狼系字段、大手/小手/手脑/巫婆魔防覆盖
@@ -147,6 +148,19 @@ float CombatFormulaRuntime::MitigateMonster(AActor* Target,float Damage,const UD
     if(Type&&Type->IsA<ULightningDamage>()&&Status)Result=std::floor(Result*Status->ElectricMultiplier());
     if(Status)Result=std::floor(Result*Status->DroneDamageMultiplier(Source));
     if(const auto* P=AttackerModel)Result=std::floor(Result*P->TributeEffect(TEXT("monsterDamageTakenPercent")));
+    if(Magic&&AttackerModel&&Attacker)
+        if(const auto* I=AttackerModel->Equipped();I&&ColdSteelInventory::Text(*I,TEXT("weaponType"))==TEXT("staff"))
+            if(auto* GI=Attacker->GetGameInstance())
+                if(auto* E=GI->GetSubsystem<UColdSteelEnhancementSystem>())
+                    if(const double ControlBonus=E->CraftEffect(*I,TEXT("crownControlDamageBonus"));ControlBonus>0.)
+                    {
+                        const auto* MonsterCombat=Target?Target->FindComponentByClass<UMonsterCombatComponent>():nullptr;
+                        const bool bControlledOrBroken=
+                            (Status&&(Status->ChillCount()>0||Status->FrozenRemaining()>0.f||Status->IsStunned()||Status->BurnCount()>0))
+                            ||(MonsterCombat&&MonsterCombat->IsToughnessBroken());
+                        if(bControlledOrBroken)
+                            Result=std::floor(Result*(1.+ControlBonus));
+                    }
     if(!Magic&&Status&&Status->FrozenRemaining()>0)Result=std::floor(Result*1.5);
     if(Magic&&ActiveMagicHit)
     {

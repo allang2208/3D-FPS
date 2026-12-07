@@ -1,4 +1,5 @@
 #include "StaffAssembly.h"
+#include "StaffVisualFX.h"
 #include "../../UI/ColdSteelInventoryTypes.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -12,7 +13,7 @@
 #include "Serialization/JsonSerializer.h"
 namespace
 {
-const TCHAR* Slots[]={TEXT("head_crystal"),TEXT("crown"),TEXT("shaft_rune"),TEXT("grip_lining"),TEXT("tail_charm"),TEXT("mana_line")};
+const TCHAR* Slots[]={TEXT("head_crystal"),TEXT("crown"),TEXT("shaft_rune"),TEXT("tail_charm"),TEXT("mana_line")};
 FString Path(const FColdSteelItem& I,const TCHAR* Slot){return ColdSteelInventory::Text(I,*(TEXT("staff_part_")+FString(Slot)+TEXT("_mesh")));}
 }
 TSharedPtr<FJsonObject> ColdSteelStaffAssembly::TailDynamics(const UStaticMesh* Mesh)
@@ -35,7 +36,9 @@ void ColdSteelStaffAssembly::Gather(const FColdSteelItem& I,TArray<FSoftObjectPa
 }
 void ColdSteelStaffAssembly::Clear(UStaticMeshComponent* Root)
 {
-    if(!Root)return;const auto Children=Root->GetAttachChildren();
+    if(!Root)return;
+    ColdSteelStaffVisualFX::Clear(Root);
+    const auto Children=Root->GetAttachChildren();
     for(USceneComponent* C:Children)if(C->ComponentHasTag(TEXT("StaffPart")))C->DestroyComponent();
 }
 TArray<UStaticMeshComponent*> ColdSteelStaffAssembly::Components(UStaticMeshComponent* Root)
@@ -55,6 +58,9 @@ bool ColdSteelStaffAssembly::Apply(UStaticMeshComponent* Root,const FColdSteelIt
     auto* Body=Cast<UStaticMesh>(FSoftObjectPath(ColdSteelInventory::Text(I,TEXT("staff_body_mesh"))).ResolveObject());if(!Body)return false;
     Clear(Root);Root->ComponentTags.AddUnique(TEXT("StaffAssembly"));Root->SetStaticMesh(Body);Root->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Root->SetCanEverAffectNavigation(false);
+    Root->bReceivesDecals=false;
+    Root->bAffectDistanceFieldLighting=false;
+    Root->SetVisibleInRayTracing(false);
     for(const auto* Slot:Slots)
     {
         const FString P=Path(I,Slot);if(P.IsEmpty())continue;
@@ -64,7 +70,10 @@ bool ColdSteelStaffAssembly::Apply(UStaticMeshComponent* Root,const FColdSteelIt
         C->ComponentTags.Add(TEXT("StaffPart"));
         C->SetupAttachment(Root);C->SetMobility(EComponentMobility::Movable);C->SetStaticMesh(Asset);
         C->SetCollisionEnabled(ECollisionEnabled::NoCollision);C->SetCanEverAffectNavigation(false);
+        C->bReceivesDecals=false;C->bAffectDistanceFieldLighting=false;C->SetVisibleInRayTracing(false);
         C->SetOnlyOwnerSee(Root->bOnlyOwnerSee);C->SetOwnerNoSee(Root->bOwnerNoSee);C->SetCastShadow(Root->CastShadow);
+        if(C->FirstPersonPrimitiveType!=Root->FirstPersonPrimitiveType)
+            C->SetFirstPersonPrimitiveType(Root->FirstPersonPrimitiveType);
         C->SetVisibility(Root->IsVisible());C->SetHiddenInGame(Root->bHiddenInGame);
         C->RegisterComponentWithWorld(Root->GetWorld());
         if(auto* Tail=Cast<USwordTasselMeshComponent>(C))
@@ -74,5 +83,6 @@ bool ColdSteelStaffAssembly::Apply(UStaticMeshComponent* Root,const FColdSteelIt
                 if(auto* Staff=Owner->FindComponentByClass<UStaffWeaponComponent>())Tail->AddTickPrerequisiteComponent(Staff);
         }
     }
+    ColdSteelStaffVisualFX::Apply(Root,I);
     return true;
 }

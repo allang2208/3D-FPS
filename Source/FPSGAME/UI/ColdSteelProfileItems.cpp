@@ -99,6 +99,7 @@ FColdSteelItem UColdSteelStatusModel::CreateItem(const FString& Def,int64 Count)
     if(Text(I,TEXT("category"))==TEXT("gold"))I.StackMax=9007199254740991ll;
     const auto Size=Footprint(I);I.Width=Size.X;I.Height=Size.Y;
     if(ColdSteelFood::LifetimeDays(I)>0.)ColdSteelFood::Stamp(I,ColdSteelFood::Clock(this));
+    if(ColdSteelInventory::IsStaff(I))I=ColdSteelStaff::Resolve(I);
     return I;
 }
 bool UColdSteelStatusModel::SanitizeNetworkItem(FColdSteelItem& Item) const

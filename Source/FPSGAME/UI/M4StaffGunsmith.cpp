@@ -6,6 +6,7 @@
 #include "ColdSteelStaffModificationUI.h"
 #include "../Weapons/Staff/StaffCatalog.h"
 #include "../Weapons/Staff/StaffAssembly.h"
+#include "../Weapons/Staff/StaffVisualFX.h"
 #include "Engine/GameInstance.h"
 #include "Engine/AssetManager.h"
 #include "Engine/StreamableManager.h"
@@ -20,11 +21,17 @@ void UM4GunsmithWidget::SyncStandaloneStaffPreview()
     const FBox B=ColdSteelStaffAssembly::Bounds(StandaloneMelee);const FQuat Base=ColdSteelMeleePreview::Rotation(B);
     const FQuat Turn(FVector::UpVector,FMath::DegreesToRadians(PreviewOrbit.X)),Tilt(FVector::RightVector,FMath::DegreesToRadians(PreviewOrbit.Y));
     StandaloneMelee->SetWorldTransform(ColdSteelMeleePreview::Pose(B,Turn*Tilt*Base));
-    Capture->ShowOnlyComponents.Reset();for(auto* C:ColdSteelStaffAssembly::Components(StandaloneMelee))Capture->ShowOnlyComponent(C);
+    Capture->ShowOnlyComponents.Reset();
+    for(auto* C:ColdSteelStaffAssembly::Components(StandaloneMelee))Capture->ShowOnlyComponent(C);
+    for(auto* V:ColdSteelStaffVisualFX::VFXComponents(StandaloneMelee))Capture->ShowOnlyComponent(V);
     Capture->SetWorldTransform(FTransform::Identity);Capture->ProjectionType=ECameraProjectionMode::Orthographic;
     const float Aspect=float(PreviewTarget->SizeX)/FMath::Max(1,PreviewTarget->SizeY);
     const FVector Size=B.TransformBy(FTransform(Base)).GetSize();
     Capture->OrthoWidth=FMath::Max(30.f,FMath::Max(float(Size.Y)/.84f,float(Size.Z)*Aspect/.6f))/PreviewZoom;
+    const FVector2D Pan=EffectivePreviewPan();
+    FTransform Pose=ColdSteelMeleePreview::Pose(B,Turn*Tilt*Base);
+    Pose.AddToTranslation(FVector(0.f,float(Pan.X*Capture->OrthoWidth),-float(Pan.Y*(Capture->OrthoWidth/Aspect))));
+    StandaloneMelee->SetWorldTransform(Pose);
     Capture->bAutoCalculateOrthoPlanes=false;Capture->bUseCustomProjectionMatrix=true;
     Capture->CustomProjectionMatrix=FReversedZOrthoMatrix(Capture->OrthoWidth*.5f,Capture->OrthoWidth*.5f/Aspect,1.f/2000.f,-.1f);
 }
@@ -43,6 +50,7 @@ void UM4GunsmithWidget::SetStandaloneStaffItem(const FColdSteelItem& Item)
     }
     if(BowPreviewLoad){BowPreviewLoad->CancelHandle();BowPreviewLoad.Reset();}
     BowPreviewInputKey=Key;TArray<FSoftObjectPath> Paths;ColdSteelStaffAssembly::Gather(R,Paths);
+    ColdSteelStaffVisualFX::Gather(Paths);
     Paths.AddUnique(ColdSteelStaffPreview::QuartzMaterialPath());
     BowPreviewLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths,FStreamableDelegate::CreateWeakLambda(this,[this,Key,R]()
     {

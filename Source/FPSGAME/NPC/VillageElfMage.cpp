@@ -50,7 +50,6 @@ namespace ElfMageAssets
         FSoftObjectPath(TEXT("/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_head_crystal_magma_core.SM_Staff_head_crystal_magma_core")),
         FSoftObjectPath(TEXT("/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_crown_heat_crown.SM_Staff_crown_heat_crown")),
         FSoftObjectPath(TEXT("/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_shaft_rune_crit_rune.SM_Staff_shaft_rune_crit_rune")),
-        FSoftObjectPath(TEXT("/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_grip_lining_sandalwood_grip.SM_Staff_grip_lining_sandalwood_grip")),
         FSoftObjectPath(TEXT("/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_tail_charm_flame_pendant.SM_Staff_tail_charm_flame_pendant")),
         FSoftObjectPath(TEXT("/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_mana_line_chain_mana.SM_Staff_mana_line_chain_mana")),
     };

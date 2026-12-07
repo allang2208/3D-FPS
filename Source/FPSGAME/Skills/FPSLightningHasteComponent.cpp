@@ -210,7 +210,7 @@ bool UFPSLightningHasteComponent::ApplyElectricArcHit(AActor* Target,const FVect
     TGuardValue<const CombatFormulaRuntime::MagicHit*> MagicScope(CombatFormulaRuntime::ActiveMagicHit,&Context);
     const float Applied=UGameplayStatics::ApplyDamage(Target,RawDamage,Caster->GetController(),Caster,ULightningDamage::StaticClass());
     if(Applied<=0.f)return false;
-    ColdSteelSpellFeedback::NotifyHit(Caster,Target,Applied,*Combat,Critical);
+    ColdSteelSpellFeedback::NotifyHit(Caster,Target,Applied,*Combat,Critical,true,EStaffSpellElement::Electric);
     if(!Combat->IsDead())
     {
         if(auto* Status=UCombatStatusFormula::GetOrAdd(Target))
@@ -239,7 +239,7 @@ bool UFPSLightningHasteComponent::ApplyElectricArcHit(AActor* Target,const FVect
                         const float SplashApp=UGameplayStatics::ApplyDamage(Splash,OvlDmg,Caster->GetController(),Caster,ULightningDamage::StaticClass());
                         if(SplashApp>0.f)
                         {
-                            ColdSteelSpellFeedback::NotifyHit(Caster,Splash,SplashApp,*SC,SplashCrit);
+                            ColdSteelSpellFeedback::NotifyHit(Caster,Splash,SplashApp,*SC,SplashCrit,true,EStaffSpellElement::Electric);
                             SpawnBlinkArcVFX(Target->GetActorLocation()+FVector(0,0,35),Splash->GetActorLocation()+FVector(0,0,35),.5f,38.f);
                         }
                     }

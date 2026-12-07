@@ -42,20 +42,22 @@ FHolyLightCast UColdSteelStatusModel::HolyLightStats(int32 AtLevel,bool bApplySp
     const auto Rune=ColdSteelMelee::EquippedModifiers(this);
     C.MagicDamageBonus=(1+SetEffect(TEXT("magicDamage")))*Rune.MagicDamage-1;
     double DamageFactor=1,HealFactor=1,CooldownReduction=0;
+    float HealShieldBonus=0.f;
     const int32 Chain=ColdSteelSpellCrafting::ChainSpellStacks(RuntimePawn());
     if(const auto* Item=Equipped();Item&&ColdSteelInventory::Text(*Item,TEXT("weaponType"))==TEXT("staff"))
         if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
         {
             auto Craft=[&](const TCHAR* Key){return E->CraftEffect(*Item,Key);};
-            ColdSteelSpellCrafting::ApplyCriticalStats(C,*E,*Item);
+            ColdSteelSpellCrafting::ApplyCriticalStats(C,*E,*Item,Chain);
             CooldownReduction=Craft(TEXT("magicCooldownPercent"));C.Range*=1+Craft(TEXT("magicRangePercent"));C.AimRadius*=1+Craft(TEXT("magicRangePercent"));
             C.CastSpeed=FMath::Max(.1f,float(1+Craft(TEXT("castSpeedPercent"))));
-            DamageFactor=(1+Craft(TEXT("magicDamagePercent")))*(1+Chain*Craft(TEXT("chainSpellDamagePercent")));
+            DamageFactor=(1+Craft(TEXT("magicDamagePercent"))+Craft(TEXT("lightDamagePercent")))*(1+Chain*Craft(TEXT("chainSpellDamagePercent")));
             ColdSteelSpellCrafting::ApplyChainAndCastHaste(C,*E,*Item);
             C.RenewalStacks=Craft(TEXT("holyLightHoTStacks"));C.RenewalSeconds=E->CraftEffect(*Item,TEXT("holyLightHoTSeconds"),3);
             C.HealHasteStacks=Craft(TEXT("lightHasteStacks"));C.HealHasteSeconds=E->CraftEffect(*Item,TEXT("lightHasteDuration"),5000)/1000;
-            if(ColdSteelSpellCrafting::HasStaffSpecialty(*Item,TEXT("light")))
-                HealFactor+=Craft(TEXT("lightHealPercent"));
+            C.ZombieMultiplier*=1.f+float(FMath::Max(0.,Craft(TEXT("lightUndeadDamagePercent"))));
+            HealShieldBonus=float(FMath::Max(0.,Craft(TEXT("magicHealShieldPercent"))));
+            HealFactor+=HealShieldBonus+Craft(TEXT("lightHealPercent"));
         }
     C.Range*=float(MagicRangeMultiplier());
     C.ManaCost=SpellManaCost(TEXT("holyLight"),L);
@@ -178,7 +180,7 @@ FHolyLightCast UColdSteelStatusModel::HolyLightStats(int32 AtLevel,bool bApplySp
         {
             C.bMartyrAegisCore=true;
             C.ShieldConvertRatio=FMath::Clamp(NodeParam(TEXT("martyrAegisCore"),TEXT("shieldConvertPercent"),60.f)/100.f,.1f,2.f);
-            C.ShieldMaxHpRatio=FMath::Clamp(NodeParam(TEXT("martyrAegisCore"),TEXT("shieldMaxHpPercent"),35.f)/100.f,.05f,1.f);
+            C.ShieldMaxHpRatio=FMath::Clamp(NodeParam(TEXT("martyrAegisCore"),TEXT("shieldMaxHpPercent"),35.f)/100.f*(1.f+HealShieldBonus),.05f,1.25f);
             C.ShieldDurationSeconds=FMath::Clamp(NodeParam(TEXT("martyrAegisCore"),TEXT("shieldDurationSeconds"),8.f),1.f,30.f);
             C.NovaRadiusCM=FMath::Clamp(NodeParam(TEXT("martyrAegisCore"),TEXT("novaRadiusMeters"),4.5f)*100.f,100.f,1200.f);
             C.NovaDamageRatio=FMath::Clamp(NodeParam(TEXT("martyrAegisCore"),TEXT("novaDamagePercent"),120.f)/100.f,.2f,3.f);
@@ -203,9 +205,11 @@ bool UColdSteelStatusModel::BeginHolyLightCast(const FHolyLightCast& Spell)
 {
     if(HolyLightCooldown()>0){Message=TEXT("圣光尚未就绪");return false;}
     if(!CanSpendMana(Spell.ManaCost)){Message=TEXT("魔法不足");return false;}
-    SyncRuntime();auto P=Snapshot();if(!HasInfiniteMana())P.Mana-=Spell.ManaCost;
+    SyncRuntime();auto P=Snapshot();const float Paid=HasInfiniteMana()?0.f:Spell.ManaCost;if(Paid>0.f)P.Mana-=Paid;
     P.HolyLightCooldown=HasNoAbilityCooldown()?0.f:Spell.Cooldown;P.HolyLightCooldownDuration=P.HolyLightCooldown;
-    return CommitState(P);
+    const bool bOk=CommitState(P);
+    if(bOk)ArmStaffCrownManaRefund(Paid);
+    return bOk;
 }
 
 bool UColdSteelStatusModel::ApplyHolyLightHit(APawn* Shooter,AActor* Target,const FVector& Origin,const FHolyLightCast& Spell,float Damage,FHolyLightRewards& Batch,bool bTrain,float BonusToughness,bool* bOutKill)
@@ -240,7 +244,7 @@ bool UColdSteelStatusModel::ApplyHolyLightHit(APawn* Shooter,AActor* Target,cons
     Batch.KillRewards.Append(Rewards.Kills);
     if(Applied<=0)return false;
     if(bOutKill)*bOutKill=Combat->IsDead();
-    ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical);
+    ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical,true,EStaffSpellElement::Light);
     if(bTrain&&!Target->ActorHasTag(TEXT("Summoned"))&&!Target->ActorHasTag(TEXT("NoSkillTraining")))
     {
         ColdSteelSpellRewards::RecordTrainingHit(Batch,*Combat,Critical);
@@ -310,6 +314,8 @@ bool UColdSteelStatusModel::ApplyHolyLightHealing(AActor* Target,const FHolyLigh
         Batch.RefluxCooldownRefund=FMath::Max(Batch.RefluxCooldownRefund,Spell.RefluxCooldownRefund);
         Batch.RefluxManaRefund=FMath::Max(Batch.RefluxManaRefund,Spell.RefluxManaRefund);
     }
+    ColdSteelSpellCrafting::TryTriggerCrownManaRefund(Caster?Caster:RuntimePawn());
+    ColdSteelStaffPendant::OnAllyHealed(Caster?Caster:RuntimePawn(),Target);
     // A valid friendly target trains once, including a full-health self cast, as in the source.
     if(!Target->ActorHasTag(TEXT("NoSkillTraining")))++Batch.Hits;
     return true;

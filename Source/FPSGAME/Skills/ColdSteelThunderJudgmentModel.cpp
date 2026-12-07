@@ -117,10 +117,10 @@ FThunderJudgmentCast UColdSteelStatusModel::ThunderJudgmentStats(int32 AtLevel,b
         if(auto* E=GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
         {
             auto Craft=[&](const TCHAR* Key){return E->CraftEffect(*Item,Key);};
-            ColdSteelSpellCrafting::ApplyCriticalStats(C,*E,*Item);
-            CooldownReduction=Craft(TEXT("magicCooldownPercent"));
+            ColdSteelSpellCrafting::ApplyCriticalStats(C,*E,*Item,Chain);
+            CooldownReduction=Craft(TEXT("magicCooldownPercent"))+Craft(TEXT("electricCooldownPercent"));
             C.Range*=1.f+float(Craft(TEXT("magicRangePercent")));
-            C.CastSpeed=FMath::Max(.1f,float(1.+Craft(TEXT("castSpeedPercent"))));
+            C.CastSpeed=FMath::Max(.1f,float(1.+Craft(TEXT("castSpeedPercent"))+Craft(TEXT("electricCastSpeedPercent"))));
             C.StunExtensionSeconds=float(Craft(TEXT("electricStunExtendMs"))/1000.);
             float ElecFactor=1.f+float(Craft(TEXT("magicDamagePercent")));
             if(ColdSteelSpellCrafting::HasStaffSpecialty(*Item,TEXT("electric")))
@@ -291,10 +291,13 @@ bool UColdSteelStatusModel::BeginThunderJudgmentCast(const FThunderJudgmentCast&
     auto P=Snapshot();
     const float Before=P.Mana;
     if(!HasInfiniteMana())P.Mana-=Spell.ManaCost;
+    const float Paid=Before-P.Mana;
     P.bThunderJudgmentReserved=true;
-    P.ThunderJudgmentReservedMana=Before-P.Mana;
+    P.ThunderJudgmentReservedMana=Paid;
     P.ThunderJudgmentCooldown=P.ThunderJudgmentCooldownDuration=HasNoAbilityCooldown()?0.f:Spell.Cooldown;
-    return CommitState(MoveTemp(P));
+    const bool bOk=CommitState(MoveTemp(P));
+    if(bOk)ArmStaffCrownManaRefund(Paid);
+    return bOk;
 }
 
 bool UColdSteelStatusModel::CommitThunderJudgmentRelease()
@@ -343,7 +346,7 @@ bool UColdSteelStatusModel::ApplyThunderJudgmentHit(APawn* Shooter,AActor* Targe
         PommelCarrier.bLeiXiPommel=true;
         ThunderHammerPommel::ConfirmElectricDamage(Shooter,PommelCarrier,Applied);
     }
-    ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical);
+    ColdSteelSpellFeedback::NotifyHit(Shooter,Target,Applied,*Combat,Critical,true,EStaffSpellElement::Electric);
     if(bTrain&&!Target->ActorHasTag(TEXT("Summoned"))&&!Target->ActorHasTag(TEXT("NoSkillTraining")))
         ColdSteelSpellRewards::RecordTrainingHit(Batch,*Combat,Critical);
     return true;
