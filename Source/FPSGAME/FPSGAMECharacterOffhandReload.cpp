@@ -1,6 +1,7 @@
 #include "FPSGAMECharacter.h"
 #include "FPSGAMEPlayerController.h"
 #include "UI/ColdSteelStatusModel.h"
+#include "Weapons/ShieldStats.h"
 #include "Weapons/Spellbook/SpellbookComponent.h"
 #include "Weapons/WoodenTorchItem.h"
 #include "Monsters/FPSCombatHealthComponent.h"
@@ -19,8 +20,10 @@ float AFPSGAMECharacter::GetReloadSeconds(bool bEmpty) const
     const auto* Off=Profile->Equipped(Main->Cell==6?8:11);
     // The authority's shot/reload ledger must price the same handling time as
     // the owning client, using this pawn's shadow profile rather than the host's.
-    return Off&&!ColdSteelInventory::IsDualPistol(*Off)
-        ?Native+FOffhandReloadHandoff::LowerSecondsFor(*Off)+FOffhandReloadHandoff::RaiseSeconds:Native;
+    if(!Off||ColdSteelInventory::IsDualPistol(*Off))return Native;
+    const float LowerSpeed=ColdSteelInventory::IsShield(*Off)?float(ColdSteelShield::ActiveOffhandReloadLowerSpeedMultiplier(Profile)):1.f;
+    const float RaiseSpeed=ColdSteelInventory::IsShield(*Off)?float(ColdSteelShield::ActiveOffhandReloadRaiseSpeedMultiplier(Profile)):1.f;
+    return Native+FOffhandReloadHandoff::LowerSecondsFor(*Off,LowerSpeed)+FOffhandReloadHandoff::RaiseSecondsFor(*Off,RaiseSpeed);
 }
 
 float AFPSGAMECharacter::GetOffhandReloadLowerWeight() const
@@ -51,8 +54,9 @@ bool AFPSGAMECharacter::TryBeginOffhandReload()
     OffhandReload.Phase=EOffhandReloadPhase::Lower;
     OffhandReload.bWaitForReloadEnd=ColdSteelInventory::IsWoodenTorch(*Off);
     OffhandReload.Weapon=Main->InstanceId;OffhandReload.Offhand=Off->InstanceId;OffhandReload.Slot=Slot;
+    const float LowerSpeed=ColdSteelInventory::IsShield(*Off)?float(ColdSteelShield::ActiveOffhandReloadLowerSpeedMultiplier(Profile)):1.f;
     OffhandReload.StartedAt=GetWorld()->GetTimeSeconds();
-    OffhandReload.LowerDuration=FOffhandReloadHandoff::LowerSecondsFor(*Off);
+    OffhandReload.LowerDuration=FOffhandReloadHandoff::LowerSecondsFor(*Off,LowerSpeed);
     GetWorldTimerManager().ClearTimer(FireTimerHandle);SetAimingState(false);
     bRevolverReloadAfterFire=bReloadAfterCasting=false;
     return true;
@@ -74,7 +78,11 @@ void AFPSGAMECharacter::ReturnOffhandAfterReload()
     OffhandReload.bReturnFromReload=OffhandReload.Phase==EOffhandReloadPhase::Reload||
         (OffhandReload.Phase==EOffhandReloadPhase::Lower&&OffhandReload.Progress(Now)>=FOffhandReloadHandoff::BodyLowerTransferStart);
     OffhandReload.ReturnWeight=OffhandReload.LowerWeight(Now);
-    OffhandReload.RaiseDuration=FOffhandReloadHandoff::RaiseSeconds*OffhandReload.ReturnWeight;
+    const auto* Profile=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr;
+    const auto* Off=Profile?Profile->Equipped(OffhandReload.Slot):nullptr;
+    const float RaiseSpeed=(Off&&ColdSteelInventory::IsShield(*Off))?float(ColdSteelShield::ActiveOffhandReloadRaiseSpeedMultiplier(Profile)):1.f;
+    const float BaseRaise=Off?FOffhandReloadHandoff::RaiseSecondsFor(*Off,RaiseSpeed):FOffhandReloadHandoff::RaiseSeconds;
+    OffhandReload.RaiseDuration=BaseRaise*OffhandReload.ReturnWeight;
     OffhandReload.StartedAt=Now;OffhandReload.Phase=EOffhandReloadPhase::Raise;
 }
 
@@ -90,7 +98,11 @@ void AFPSGAMECharacter::BeginOffhandReloadReturnIfReady(float SourceTime)
     OffhandReload.bEarlyReturn=OffhandReload.bReturnFromReload=OffhandReload.bReloadArmExit=true;
     OffhandReload.ReturnStartedAt=Now;OffhandReload.ReturnWeight=1.f;
     // The hand skips the regrip tail, but gameplay keeps the existing deadline.
-    OffhandReload.RaiseDuration=FMath::Max(0.f,float(WeaponActionStartedAt+WeaponStateDuration-Now))+FOffhandReloadHandoff::RaiseSeconds;
+    const auto* Profile=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr;
+    const auto* Off=Profile?Profile->Equipped(OffhandReload.Slot):nullptr;
+    const float RaiseSpeed=(Off&&ColdSteelInventory::IsShield(*Off))?float(ColdSteelShield::ActiveOffhandReloadRaiseSpeedMultiplier(Profile)):1.f;
+    const float BaseRaise=Off?FOffhandReloadHandoff::RaiseSecondsFor(*Off,RaiseSpeed):FOffhandReloadHandoff::RaiseSeconds;
+    OffhandReload.RaiseDuration=FMath::Max(0.f,float(WeaponActionStartedAt+WeaponStateDuration-Now))+BaseRaise;
 }
 
 void AFPSGAMECharacter::CancelOffhandReload()

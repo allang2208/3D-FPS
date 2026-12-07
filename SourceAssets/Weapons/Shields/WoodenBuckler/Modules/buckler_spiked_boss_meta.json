@@ -1,0 +1,33 @@
+{
+  "revision": "WoodenBucklerSpikedBoss20261206-V2",
+  "part_id": "spiked_iron_boss",
+  "slot": "boss",
+  "material_slot": "M_WoodenBuckler_Boss",
+  "fbx": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Modules\\SM_WoodenBuckler_Boss_Spiked.fbx",
+  "blend": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Modules\\SM_WoodenBuckler_Boss_Spiked.blend",
+  "exported_mesh": {
+    "verts": 3674,
+    "tris": 7342,
+    "comps": 3,
+    "bnd": 4,
+    "non_man": 4,
+    "bounds_min_cm": [
+      3.4,
+      -9.73,
+      -9.64
+    ],
+    "bounds_max_cm": [
+      20.48,
+      9.66,
+      9.7
+    ],
+    "size_cm": [
+      17.08,
+      19.39,
+      19.34
+    ]
+  },
+  "spike_tip_x_cm": 20.48,
+  "factory_dome_x_cm": 14.51,
+  "extra_protrusion_cm": 5.97
+}

@@ -51,7 +51,10 @@ void AColdSteelPlayerState::SyncShieldThrowReturnRewards(bool bPistolToppedOff)
     if (Seq)
     {
         ClientShieldThrowResult(Seq, Pawn, true, State.UppercutStaminaSpent,
-            State.ShieldThrowCooldown, State.ShieldThrowCooldownDuration, State.MartialCooldownRevision, Clock);
+            State.ShieldThrowCooldown, State.ShieldThrowCooldownDuration,
+            State.ShieldSlamCooldown, State.ShieldSlamCooldownDuration,
+            State.ShieldChargeCooldown, State.ShieldChargeCooldownDuration,
+            State.OathStaminaRestored, State.MartialCooldownRevision, Clock);
     }
     bServerDirty = true;
 }
@@ -205,7 +208,10 @@ void AColdSteelPlayerState::ServerShieldThrow_Implementation(uint32 Sequence, AP
     {
         const auto State = ShadowModel ? ShadowModel->Snapshot() : FColdSteelProfile();
         ClientShieldThrowResult(Sequence, ActionPawn, Accepted, State.UppercutStaminaSpent,
-            State.ShieldThrowCooldown, State.ShieldThrowCooldownDuration, State.MartialCooldownRevision, Clock);
+            State.ShieldThrowCooldown, State.ShieldThrowCooldownDuration,
+            State.ShieldSlamCooldown, State.ShieldSlamCooldownDuration,
+            State.ShieldChargeCooldown, State.ShieldChargeCooldownDuration,
+            State.OathStaminaRestored, State.MartialCooldownRevision, Clock);
     };
 
     const FColdSteelItem* ActiveShield = ShadowModel ? ShadowModel->ActiveShield() : nullptr;
@@ -261,14 +267,24 @@ void AColdSteelPlayerState::ServerShieldThrow_Implementation(uint32 Sequence, AP
 }
 
 void AColdSteelPlayerState::ClientShieldThrowResult_Implementation(uint32 Sequence, APawn* ActionPawn, bool Accepted,
-    double TotalSpent, float Cooldown, float Duration, int64 Revision, double ServerAt)
+    double TotalSpent, float Cooldown, float Duration, float SlamCooldown, float SlamDuration,
+    float ChargeCooldown, float ChargeDuration, double OathStaminaRestored, int64 Revision, double ServerAt)
 {
     if (HasAuthority() || !Sequence || static_cast<int32>(Sequence - ShieldThrowReceiptSequence) < 0) return;
     ShieldThrowReceiptSequence = Sequence;
     auto* Pawn = Cast<AFPSGAMECharacter>(GetPawn());
     auto* Model = GetGameInstance() ? GetGameInstance()->GetSubsystem<UColdSteelStatusModel>() : nullptr;
     if (Model)
+    {
         Model->ApplyShieldThrowReceipt(Accepted ? TotalSpent : 0., Cooldown, Duration, Revision, ServerAt);
+        if (Accepted)
+        {
+            Model->ApplyShieldSlamReceipt(0., SlamCooldown, SlamDuration, Revision, ServerAt);
+            Model->ApplyShieldChargeReceipt(0., ChargeCooldown, ChargeDuration, Revision, ServerAt);
+            if (OathStaminaRestored > 0.)
+                Model->ApplyOathRefundReceipt(OathStaminaRestored);
+        }
+    }
     if (!Pawn || Pawn != ActionPawn || !Pawn->IsLocallyControlled()) return;
     auto* Shield = UOffhandShieldComponent::Find(Pawn);
     if (!Accepted && Sequence == ShieldThrowSequence)

@@ -4,6 +4,7 @@
 #include "SwordUppercutWeapon.h"
 #include "../Weapons/EagleTalonGuardComponent.h"
 #include "../Weapons/MeleeWeaponStats.h"
+#include "../Weapons/ShieldStats.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "../FPSGAMECharacter.h"
@@ -16,7 +17,11 @@ FMeleeModifiers UppercutModifiers(const UColdSteelStatusModel* Profile)
     const auto* Tool=Profile->ActiveProductionTool();
     const auto* Gunsmith=Profile->GetGameInstance()->GetSubsystem<UGunsmithSystem>();
     if(Tool&&PojunGrip::UsesHammerMotion(*Tool)&&Gunsmith)
-        return Gunsmith->Calculate(Tool->Definition,Gunsmith->Installed(*Tool)).Melee;
+    {
+        auto M=Gunsmith->Calculate(Tool->Definition,Gunsmith->Installed(*Tool)).Melee;
+        M.MartialCooldown*=ColdSteelShield::ActiveMartialCooldownMultiplier(Profile);
+        return M;
+    }
     const auto* Item=SwordUppercutWeapon::Resolve(Profile);
     return SwordUppercutWeapon::Supports(Profile,Item)?
         ColdSteelMelee::Evaluate(*Item,Profile).Modifiers:ColdSteelMelee::EquippedModifiers(Profile);

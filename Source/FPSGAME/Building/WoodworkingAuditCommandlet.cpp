@@ -1,6 +1,7 @@
 #include "WoodworkingAuditCommandlet.h"
 #include "WoodworkingSystem.h"
 #include "WoodworkingQuality.h"
+#include "../Weapons/ShieldStats.h"
 #include "../Weapons/WeaponDamagePanel.h"
 #include "../Combat/CoreCombatFormula.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -45,7 +46,7 @@ int32 UWoodworkingAuditCommandlet::Main(const FString& Params)
         FFileHelper::SaveStringToFile(Report,*(Root/TEXT("report.txt")));
         UE_LOG(LogTemp,Display,TEXT("WOOD_AUDIT_COMPLETE checks=%d failures=%d"),Checks,Failures);
     };
-    if(!Check(Catalog->Cores().Num()==6&&Catalog->Patterns().Num()==2,TEXT("six cores and both current woodworking recipes")))return 1;
+    if(!Check(Catalog->Cores().Num()==6&&Catalog->Patterns().Num()>=5,TEXT("six cores and all current woodworking recipes including wooden buckler")))return 1;
     auto Blank=Host->Snapshot();Blank.Items.Reset();Blank.AmmoPouch.Reset();Blank.ActiveProductionTool.Reset();
     Blank.Hotbar.Init(TEXT(""),4);Blank.HotbarDefinitions.Init(TEXT(""),4);for(auto& B:Blank.QuickBindings)B={};
     Blank.ForgeJob={};Blank.GunAssemblyJob={};Blank.WoodworkingJob={};Blank.AlchemyJob={};
@@ -107,6 +108,14 @@ int32 UWoodworkingAuditCommandlet::Main(const FString& Params)
                     Check(FMath::IsNearlyEqual(Damage.BasePhysical,Base.BasePhysical*Expected,1.e-9)
                         &&FMath::IsNearlyEqual(Damage.AddedPhysical,Base.AddedPhysical*Expected,1.e-9)
                         &&Damage.AddedMagic==Base.AddedMagic,Label+TEXT(" combat formula scales only bow physical channels"));
+                }
+                else if(Channel==ColdSteelWoodQuality::EChannel::Defense)
+                {
+                    const auto Base=ColdSteelShield::Evaluate(Session->Job().Item,Host);
+                    const auto Scaled=ColdSteelShield::Evaluate(Product,Host);
+                    Check(Scaled.PhysicalDefense==FMath::FloorToDouble(Base.PhysicalDefense*Expected)
+                        &&Scaled.MagicDefense==FMath::FloorToDouble(Base.MagicDefense*Expected),
+                        Label+TEXT(" shield defense formula scales physical and magic defense"));
                 }
                 else Check(Host->ItemMagicAttack(Product)==CoreCombatFormula::Round(Host->ItemMagicAttack(Session->Job().Item)*Expected),
                     Label+TEXT(" real staff magic-attack formula uses material and score"));

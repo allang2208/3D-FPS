@@ -8,6 +8,7 @@
 #include "ColdSteelMeleePreview.h"
 #include "../Weapons/MeleeRuneVisual.h"
 #include "../Weapons/ModularSwordVisual.h"
+#include "../Weapons/Shield/ModularShieldVisual.h"
 #include "../Weapons/Staff/StaffCatalog.h"
 #include "../Weapons/Staff/StaffAssembly.h"
 #include "../Weapons/Bow/BowAssembly.h"
@@ -78,7 +79,8 @@ FString UColdSteelWeaponIcons::Key(const FColdSteelItem& I) const
     if(ColdSteelMeleePreview::Supports(I))return I.Definition+TEXT("|")+ColdSteelMeleePreview::MeshPath(I)+TEXT("|")+(bCatalogExport?FString():ColdSteelMeleeRune::Selected(I));
     // 生产材料没有配件也没有装配变体：拾取网格与材质只由定义决定，键就是定义本身。
     if(ProductionHarvestAssets::IsIconSubject(I.Definition))return I.Definition;
-    // 刚性装备挂件的图标就是佩戴网格本身：键同样是定义。
+    // 刚性装备挂件的图标就是佩戴网格本身；模块化盾牌按装配方案区分图标缓存键。
+    if(ColdSteelModularShield::Supports(I))return bCatalogExport?I.Definition:(I.Definition+TEXT("|")+ColdSteelModularShield::Key(I,nullptr,false));
     if(ColdSteelEquipmentIconMesh(I).IsValid())return I.Definition;
     const auto Parts=bCatalogExport?(I.Definition==M24WeaponAssets::Definition?M24WeaponAssets::FactoryParts():FGunsmithParts()):GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Installed(I);TArray<FString> Names;Parts.GetKeys(Names);Names.Sort();
     FString Result=I.Definition;
@@ -191,7 +193,7 @@ void UColdSteelWeaponIcons::ReleaseIdleStudioResources()
         Rig->Destroy();Rig=nullptr;
     }
     if(MeleeMesh){ColdSteelStaffAssembly::Clear(MeleeMesh);ColdSteelModularSword::Clear(MeleeMesh);if(Studio)Studio->RemoveComponent(MeleeMesh);MeleeMesh->DestroyComponent();MeleeMesh=nullptr;}
-    if(MaterialMesh){if(Studio)Studio->RemoveComponent(MaterialMesh);MaterialMesh->DestroyComponent();MaterialMesh=nullptr;}
+    if(MaterialMesh){ColdSteelModularShield::Clear(MaterialMesh);if(Studio)Studio->RemoveComponent(MaterialMesh);MaterialMesh->DestroyComponent();MaterialMesh=nullptr;}
     if(BowMesh){ColdSteelBowAssembly::Clear(BowMesh);if(Studio)Studio->RemoveComponent(BowMesh);BowMesh->DestroyComponent();BowMesh=nullptr;}
     RigDefinition.Reset();StudioIdleSince=0.0;
     // Retain the UObject shell, release its VSM/Lumen/skin-cache renderer.

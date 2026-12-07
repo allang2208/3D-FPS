@@ -1,0 +1,36 @@
+{
+  "revision": "WoodenBucklerFlatBoss20261206-V2",
+  "part_id": "lightweight_flat_boss",
+  "slot": "boss",
+  "material_slot": "M_WoodenBuckler_Boss",
+  "fbx": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Modules\\SM_WoodenBuckler_Boss_Flat.fbx",
+  "blend": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Modules\\SM_WoodenBuckler_Boss_Flat.blend",
+  "exported_mesh": {
+    "verts": 4371,
+    "tris": 8738,
+    "comps": 1,
+    "bnd": 0,
+    "non_man": 0,
+    "bounds_min_cm": [
+      3.4,
+      -9.73,
+      -9.64
+    ],
+    "bounds_max_cm": [
+      9.28,
+      9.66,
+      9.7
+    ],
+    "size_cm": [
+      5.88,
+      19.39,
+      19.34
+    ],
+    "center_max_x_cm": 9.02,
+    "center_min_x_cm": 3.58
+  },
+  "center_plate_x_cm": 9.02,
+  "rivet_peak_x_cm": 9.28,
+  "factory_dome_x_cm": 14.51,
+  "protrusion_delta_vs_factory_cm": -5.49
+}

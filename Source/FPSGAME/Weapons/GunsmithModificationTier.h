@@ -134,6 +134,18 @@ inline EGunsmithModificationTier Tier(const FString& Weapon,const FString& SlotK
         return EGunsmithModificationTier::Legendary;
     if(SlotKey==TEXT("hammer_heads")&&Id==TEXT("pointed_hammer"))
         return EGunsmithModificationTier::Special;
+    if(Weapon==TEXT("ue_wooden_buckler")&&SlotKey==TEXT("boss")&&
+        (Id==TEXT("spiked_iron_boss")||Id==TEXT("lightweight_flat_boss")||Id==TEXT("openwork_lattice_boss")))
+        return EGunsmithModificationTier::Special;
+    if(Weapon==TEXT("ue_wooden_buckler")&&SlotKey==TEXT("wood_material")&&
+        (Id==TEXT("tanned_leather_wrap")||Id==TEXT("ironwood_inlay")||Id==TEXT("conductive_silver_walnut")))
+        return EGunsmithModificationTier::Special;
+    if(Weapon==TEXT("ue_wooden_buckler")&&SlotKey==TEXT("grip_strap")&&
+        (Id==TEXT("lightweight_wrapped_grip")||Id==TEXT("forged_steel_leather_grip")))
+        return EGunsmithModificationTier::Special;
+    if(Weapon==TEXT("ue_wooden_buckler")&&SlotKey==TEXT("rim")&&
+        (Id==TEXT("notched_lightweight_rim")||Id==TEXT("serrated_bladed_rim")))
+        return EGunsmithModificationTier::Special;
     const bool VipGrip=Weapon==TEXT("ue_pit_viper2011")&&SlotKey==TEXT("reargrip")&&Id==TEXT("pit_viper_vip_scales");
     const bool SiMuzzle=Weapon==TEXT("ue_pit_viper2011")&&SlotKey==TEXT("muzzle")&&Id==TEXT("pit_viper_si_compensator");
     const bool G18Drum=Weapon==TEXT("ue_g18")&&SlotKey==TEXT("magazine")&&Id==TEXT("g18_drum_50");

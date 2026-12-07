@@ -8,6 +8,7 @@
 #include "../Skills/LightningHasteSpeed.h"
 #include "../Weapons/JingangRuneComponent.h"
 #include "../Weapons/MeleeWeaponStats.h"
+#include "../Weapons/ShieldStats.h"
 #include "../Weapons/WeaponStatEvaluation.h"
 #include "Engine/GameInstance.h"
 
@@ -464,10 +465,12 @@ void ColdSteelStatusTooltip::BuildSpec(
             const double DexMul = 1.0 + FMath::Max(0.0, Model->Attribute(TEXT("dex")) + Model->EquipmentBonus(TEXT("dex")) * AttrMul) * ColdSteelWeaponStats::DexReloadSpeedPerPoint;
             const double HandMul = Model->ReloadSpeedMultiplier();
             const double EqMul = 1.0 + Model->EquipmentBonus(TEXT("reloadSpeed"));
+            const double ShieldReloadMul = ColdSteelShield::ActiveFirearmReloadSpeedMultiplier(Model);
             Out.Breakdown.Add({ TEXT("敏捷换弹乘区"), FString::Printf(TEXT("%.2f×"), DexMul), ColdSteelStatusTooltip::ERowTone::Neutral });
             if (HandMul > 1.001) Out.Breakdown.Add({ TEXT("巧手技能乘区"), FString::Printf(TEXT("%.2f×"), HandMul), ColdSteelStatusTooltip::ERowTone::Positive });
             if (FMath::Abs(EqMul - 1.0) > 0.001) Out.Breakdown.Add({ TEXT("装备换弹词缀"), FString::Printf(TEXT("%.2f×"), EqMul), EqMul > 1.0 ? ColdSteelStatusTooltip::ERowTone::Positive : ColdSteelStatusTooltip::ERowTone::Negative });
-            Out.Formulas.Add(TEXT("实际换弹耗时 = 基础耗时 ÷ (敏捷 × 巧手 × 装备 × 附魔/改造)，普通与空仓换弹同步生效。"));
+            if (FMath::Abs(ShieldReloadMul - 1.0) > 0.001) Out.Breakdown.Add({ TEXT("副手盾牌换弹乘区"), FString::Printf(TEXT("%.2f×"), ShieldReloadMul), ShieldReloadMul > 1.0 ? ColdSteelStatusTooltip::ERowTone::Positive : ColdSteelStatusTooltip::ERowTone::Negative });
+            Out.Formulas.Add(TEXT("实际换弹耗时 = 基础耗时 ÷ (敏捷 × 巧手 × 装备 × 盾牌 × 附魔/改造)，普通与空仓换弹同步生效。"));
             return;
         }
         if (Key == TEXT("adsMul"))

@@ -1,0 +1,48 @@
+{
+  "id": "serrated_bladed_rim",
+  "r_out_cm": 26.25,
+  "r_in_cm": 23.3,
+  "num_blades": 12,
+  "out_rim_fbx": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Modules\\SM_WoodenBuckler_Rim_Serrated.fbx",
+  "textures": {
+    "basecolor": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Textures\\Materials\\T_WoodenBuckler_SerratedRim_BaseColor.png",
+    "orm": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Textures\\Materials\\T_WoodenBuckler_SerratedRim_ORM.png",
+    "normal": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Textures\\Materials\\T_WoodenBuckler_SerratedRim_Normal.png"
+  },
+  "mesh_stats": {
+    "verts": 9312,
+    "faces": 9648,
+    "tris": 18432,
+    "bnd": 0,
+    "non_man": 0,
+    "bounds_min_cm": [
+      3.54,
+      -30.37,
+      -30.37
+    ],
+    "bounds_max_cm": [
+      7.21,
+      30.37,
+      30.37
+    ],
+    "size_cm": [
+      3.67,
+      60.73,
+      60.73
+    ],
+    "blade_angles_deg": [
+      0.0,
+      30.0,
+      60.0,
+      90.0,
+      120.0,
+      150.0,
+      180.0,
+      210.0,
+      240.0,
+      270.0,
+      300.0,
+      330.0
+    ]
+  }
+}

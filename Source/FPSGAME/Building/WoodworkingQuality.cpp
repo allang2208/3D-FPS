@@ -9,13 +9,22 @@ namespace
 {
 constexpr const TCHAR* Field=TEXT("_woodworkingQuality");
 const TCHAR* ChannelKey(EChannel Value)
-{return Value==EChannel::Physical?TEXT("physical"):Value==EChannel::MagicAttack?TEXT("magicAttack"):TEXT("");}
+{
+    switch(Value)
+    {
+    case EChannel::Physical: return TEXT("physical");
+    case EChannel::MagicAttack: return TEXT("magicAttack");
+    case EChannel::Defense: return TEXT("defense");
+    default: return TEXT("");
+    }
+}
 void Write(FColdSteelItem& Item,const TSharedPtr<FJsonObject>& Data)
 {Item.Data.Reset();FJsonSerializer::Serialize(Data.ToSharedRef(),TJsonWriterFactory<TCHAR,TCondensedJsonPrintPolicy<TCHAR>>::Create(&Item.Data));}
 }
 EChannel Channel(const FColdSteelItem& Item)
 {
     if(ColdSteelInventory::IsBow(Item))return EChannel::Physical;
+    if(ColdSteelInventory::IsShield(Item))return EChannel::Defense;
     return ColdSteelInventory::Text(Item,TEXT("weaponType"))==TEXT("staff")?EChannel::MagicAttack:EChannel::None;
 }
 double FromScore(double Score)
@@ -46,7 +55,14 @@ bool Read(const FColdSteelItem& Item,double& Score)
 double Multiplier(const FColdSteelItem& Item,EChannel Expected)
 {double Score=0;if(Channel(Item)!=Expected||!Read(Item,Score))return 1.;return UsesMaterials(Item)?1.+MaterialBonus(Item)+SkillBonus(Score):FromScore(Score);}
 FString StatLabel(const FColdSteelItem& Item)
-{return Channel(Item)==EChannel::Physical?TEXT("物理伤害修正"):TEXT("法杖魔攻修正");}
+{
+    switch(Channel(Item))
+    {
+    case EChannel::Physical: return TEXT("物理伤害修正");
+    case EChannel::Defense: return TEXT("盾牌防御修正");
+    default: return TEXT("法杖魔攻修正");
+    }
+}
 bool Apply(FColdSteelItem& Item,double Score,double Bonus,FName Core,int32 QualityVersion)
 {
     const auto Stat=Channel(Item);if(Stat==EChannel::None)return true; // Legacy component workpieces remain claimable.

@@ -63,6 +63,7 @@ void UM4GunsmithWidget::SetStandaloneMeleeItem(const FColdSteelItem& Item)
 void UM4GunsmithWidget::SyncStandaloneMeleePreview()
 {
     if(StandaloneMelee&&StandaloneMelee->ComponentHasTag(TEXT("StaffAssembly"))){SyncStandaloneStaffPreview();return;}
+    if(StandaloneMelee&&StandaloneMelee->ComponentHasTag(TEXT("ShieldAssembly"))){SyncStandaloneShieldPreview();return;}
     if(!Capture||!StandaloneMelee||!StandaloneMelee->GetStaticMesh())return;
     const auto* Item=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>()->FindItem(Model()->Instance());
     if(Item&&Model()->IsOpen()&&StandaloneKey.StartsWith(Item->InstanceId+TEXT("|")))

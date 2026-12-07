@@ -3,6 +3,7 @@
 #include "../Monsters/BoundCongregateCaptureComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "../Combat/CombatStatusFormula.h"
+#include "../Monsters/MonsterCombatComponent.h"
 #include "../Monsters/MonsterCoreStats.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/OverlapResult.h"
@@ -222,6 +223,7 @@ FVector UFPSCharacterMovementComponent::ApplyShieldChargeStep(const FVector& Dir
                 if(Other->ActorHasTag(TEXT("VillageDefense")))continue;
                 FMonsterCoreStats Stats;
                 if(MonsterCoreStats::Get(Other,Stats)&&(Stats.Rank==EMonsterRank::Lord||Stats.Rank==EMonsterRank::Boss))continue;
+                if(const auto* Combat=Other->FindComponentByClass<UMonsterCombatComponent>(); Combat && Combat->IsShieldChargeImmovable())continue;
                 if(!Capsule->MoveIgnoreActors.Contains(Other))
                 {
                     Capsule->IgnoreActorWhenMoving(Other,true);

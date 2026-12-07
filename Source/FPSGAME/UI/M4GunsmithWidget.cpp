@@ -111,7 +111,13 @@ void UM4GunsmithWidget::NativeDestruct()
 {
     Model()->OnChanged.Remove(GunsmithHandle);
     GetGameInstance()->GetSubsystem<UColdSteelStatusModel>()->OnChanged.Remove(ProfileHandle);
-    SetAimPreview(false);ReleasePreview(true);Super::NativeDestruct();
+    SetAimPreview(false);
+    if(auto* C=Cast<AFPSGAMECharacter>(GetOwningPlayerPawn()))
+    {
+        C->SetGunsmithAimPreview(false);
+        C->SetGunsmithInspection(false);
+    }
+    ReleasePreview(true);Super::NativeDestruct();
 }
 FReply UM4GunsmithWidget::NativeOnKeyDown(const FGeometry& G,const FKeyEvent& E)
 {

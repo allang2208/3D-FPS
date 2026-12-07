@@ -262,7 +262,7 @@ FColdSteelSkillShot ColdSteelSkills::Snapshot(AActor* Shooter,const FColdSteelIt
                 Shot.bSilentLethalShot=bFiredRound&&SniperSuppressorAssets::Supports(I->Definition)
                     &&Installed.FindRef(TEXT("muzzle"))==SniperSuppressorAssets::Part;
                 Shot.DamagePanel=ColdSteelWeaponStats::DamageParts(*I,M,Stats);
-                if(bFiredRound&&!G->IsMelee(I->Definition)&&!G->IsTool(I->Definition)&&!G->IsStaff(I->Definition)&&!G->IsBow(I->Definition))
+                if(bFiredRound&&!G->IsMelee(I->Definition)&&!G->IsTool(I->Definition)&&!G->IsShield(I->Definition)&&!G->IsStaff(I->Definition)&&!G->IsBow(I->Definition))
                     if(const auto* E=Shooter->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
                     {
                         const double Radius=E->Effect(*I,TEXT("shatterRadiusM"));

@@ -143,6 +143,7 @@ UTextBlock* UColdSteelItemTooltip::Text(const FString& Value,float Pixels,const 
 }
 const FColdSteelTooltipRow& UColdSteelItemTooltip::RowData(const FRowView& View,const FColdSteelTooltipContent& Content)
 {
+    if(View.Card==-4)return Content.SummaryPreview[View.Row];
     if(View.Card==-3)return Content.Set.Bonuses[View.Row];
     if(View.Card==-1)return Content.Summary[View.Row];
     if(View.Card==-2)return Content.Comparison[View.Row];
@@ -446,9 +447,11 @@ void UColdSteelItemTooltip::BuildCards()
         EnhancementText=Text(TEXT(""),14,ColdSteelUI::ItemTooltipGold,true);Badge->SetContent(EnhancementText);
         CastChecked<UButtonSlot>(EnhancementText->Slot)->SetPadding(FMargin(6/Scale,2/Scale));
         Badge->OnClicked.AddDynamic(this,&ThisClass::ShowEnhancementDetails);
+        const bool HasDefenseFormula=!Presentation.Cards.IsEmpty() && Presentation.Cards.Last().Rows.ContainsByPredicate(
+            [](const FColdSteelTooltipRow& R){return R.FieldId==ColdSteelDetail::Fields::PhysicalDefenseFormula.Id || R.FieldId==ColdSteelDetail::Fields::MagicDefenseFormula.Id;});
         const bool HasFormula=!Presentation.Cards.IsEmpty() && Presentation.Cards.Last().Rows.ContainsByPredicate(
             [](const FColdSteelTooltipRow& R){const auto* F=ColdSteelDetail::Find(R.FieldId);return F && F->Group==ColdSteelDetail::EGroup::Formula;});
-        ColdSteelToolTip::Set(*Badge,FText::FromString(HasFormula?TEXT("查看伤害公式"):TEXT("查看强化相关参数")));
+        ColdSteelToolTip::Set(*Badge,FText::FromString(HasDefenseFormula?TEXT("查看防御公式"):HasFormula?TEXT("查看伤害公式"):TEXT("查看强化相关参数")));
         Heading->AddChildToHorizontalBox(Badge)->SetVerticalAlignment(VAlign_Center);
     }
     Close=WidgetTree->ConstructWidget<UButton>();FButtonStyle CloseStyle=ColdSteelUI::ButtonStyle(Scale);
@@ -483,6 +486,12 @@ void UColdSteelItemTooltip::BuildStandardBody(UVerticalBox* Body)
     AddCoreGrid(Body);
     ScopeText=Text(TEXT(""),12,ColdSteelUI::ItemTooltipSecondary);
     Body->AddChildToVerticalBox(ScopeText)->SetPadding(FMargin(0,7/Scale,0,0));
+    if(!Presentation.SummaryPreview.IsEmpty())
+    {
+        AddRule(Body,10,0,false,true);
+        for(int32 Index=0;Index<Presentation.SummaryPreview.Num();++Index)
+            AddRow(Body,Presentation.SummaryPreview[Index],-4,Index);
+    }
     if(!Presentation.Cards.IsEmpty())
     {
         const int32 CardIndex=Presentation.Cards.Num()-1;const auto& Main=Presentation.Cards[CardIndex];

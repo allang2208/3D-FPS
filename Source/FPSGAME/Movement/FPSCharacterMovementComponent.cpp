@@ -158,10 +158,11 @@ void UFPSCharacterMovementComponent::UpdateFromCompressedFlags(uint8 Flags)
     {
         MaxWalkSpeed = bWantsToSprint ? Player->SprintSpeed : (bWantsToAim ? Player->ADSWalkSpeed : Player->WalkSpeed);
         MaxWalkSpeedCrouched = bWantsToAim ? 220.f * Player->PistolMoveSpeedMultiplier : Player->CrouchSpeed;
-        if(const auto* Guard=UMeleeGuardComponent::Find(Player);Guard&&Guard->IsGuarding())
+        if(const auto* Guard=UMeleeGuardComponent::Find(Player);Guard&&Guard->IsGuarding()&&!Guard->IsPistolShieldGuard())
         {
-            MaxWalkSpeed*=RuneSwordGuardTuning::MoveMultiplier;
-            MaxWalkSpeedCrouched*=RuneSwordGuardTuning::MoveMultiplier;
+            const float GuardMoveMul=Guard->GuardMoveSpeedMultiplier();
+            MaxWalkSpeed*=GuardMoveMul;
+            MaxWalkSpeedCrouched*=GuardMoveMul;
         }
         if(const auto* Electric=Player->FindComponentByClass<UFPSElectricMagicComponent>();Electric&&Electric->IsMobileChargingLance())
         {

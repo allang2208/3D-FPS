@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "weapon": "ue_wooden_buckler",
+  "interface": "wooden-buckler-modular-v1-20261206",
+  "root_slot": "wood_body",
+  "module_slots": [
+    "wood_body",
+    "boss",
+    "rim",
+    "grip_strap"
+  ],
+  "material_slot": "wood_material",
+  "material_target_slot": "wood_body",
+  "slots": {
+    "wood_body": {
+      "factory": {
+        "mesh": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody.SM_WoodenBuckler_WoodBody",
+        "location_cm": [0.0, 0.0, 0.0],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "material_slot_names": [
+          "M_WoodenBuckler_Wood"
+        ],
+        "materials": {
+          "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+        },
+        "appearance": "风干橡木竖板盾面 · 横向橡木背板 · 52.5 cm 轻型圆盘"
+      }
+    },
+    "boss": {
+      "factory": {
+        "mesh": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory.SM_WoodenBuckler_Boss_Factory",
+        "location_cm": [0.0, 0.0, 0.0],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "material_slot_names": [
+          "M_WoodenBuckler_Boss"
+        ],
+        "materials": {
+          "M_WoodenBuckler_Boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+        },
+        "appearance": "锻铁半球形盾脐 · 八铆钉圆环座 · 背面护指金属凹腔"
+      },
+      "spiked_iron_boss": {
+        "mesh": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked.SM_WoodenBuckler_Boss_Spiked",
+        "location_cm": [0.0, 0.0, 0.0],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "material_slot_names": [
+          "M_WoodenBuckler_Boss"
+        ],
+        "materials": {
+          "M_WoodenBuckler_Boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+        },
+        "appearance": "八棱锻铁破甲尖刺 · 锻钢箍颈 · 八铆钉原装底盘"
+      },
+      "lightweight_flat_boss": {
+        "mesh": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat.SM_WoodenBuckler_Boss_Flat",
+        "location_cm": [0.0, 0.0, 0.0],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "material_slot_names": [
+          "M_WoodenBuckler_Boss"
+        ],
+        "materials": {
+          "M_WoodenBuckler_Boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+        },
+        "appearance": "齐平轻量化锻铁平面盾芯 · 同心减重槽 · 八铆钉原装底盘"
+      },
+      "openwork_lattice_boss": {
+        "mesh": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice.SM_WoodenBuckler_Boss_Lattice",
+        "location_cm": [0.0, 0.0, 0.0],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "material_slot_names": [
+          "M_WoodenBuckler_Boss"
+        ],
+        "materials": {
+          "M_WoodenBuckler_Boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+        },
+        "appearance": "拱形锻铁镂空网格笼罩 · 纵横交错锻条与节点铆钉 · 八铆钉原装底盘"
+      }
+    },
+    "rim": {
+      "factory": {
+        "mesh": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory.SM_WoodenBuckler_Rim_Factory",
+        "location_cm": [0.0, 0.0, 0.0],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "material_slot_names": [
+          "M_WoodenBuckler_Rim"
+        ],
+        "materials": {
+          "M_WoodenBuckler_Rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+        },
+        "appearance": "整圈 U 型锻铁包边 · 外缘周边铆钉护圈"
+      },
+      "notched_lightweight_rim": {
+        "mesh": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched.SM_WoodenBuckler_Rim_Notched",
+        "root_mesh_override": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched.SM_WoodenBuckler_WoodBody_Notched",
+        "location_cm": [0.0, 0.0, 0.0],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "material_slot_names": [
+          "M_WoodenBuckler_Rim"
+        ],
+        "materials": {
+          "M_WoodenBuckler_Rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+        },
+        "appearance": "双 180° 中心对称弧形凹槽锻铁包边 · 卷边架枪护槽 · 十六枚对称锻铆 · 贴合内切盾板"
+      },
+      "serrated_bladed_rim": {
+        "mesh": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated.SM_WoodenBuckler_Rim_Serrated",
+        "location_cm": [0.0, 0.0, 0.0],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "material_slot_names": [
+          "M_WoodenBuckler_Rim"
+        ],
+        "materials": {
+          "M_WoodenBuckler_Rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler_SerratedRim.M_WoodenBuckler_SerratedRim"
+        },
+        "appearance": "十二片顺时针锻钢锯齿旋刃 · 十二道鞍形锻铁铆固箍卡 · 暗锻铁根与手磨亮钢双斜刃口"
+      }
+    },
+    "grip_strap": {
+      "factory": {
+        "mesh": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory.SM_WoodenBuckler_GripStrap_Factory",
+        "thrown_mesh": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory.SM_WoodenBuckler_GripOnly_Factory",
+        "location_cm": [0.0, 0.0, 0.0],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "material_slot_names": [
+          "M_WoodenBuckler_GripStrap"
+        ],
+        "materials": {
+          "M_WoodenBuckler_GripStrap": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+        },
+        "appearance": "皮裹竖直木握柄 · 上下锻铁固定座 · 穿戴式小臂皮腕带"
+      },
+      "lightweight_wrapped_grip": {
+        "mesh": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight.SM_WoodenBuckler_GripStrap_Lightweight",
+        "thrown_mesh": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight.SM_WoodenBuckler_GripStrap_Lightweight",
+        "location_cm": [0.0, 0.0, 0.0],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "material_slot_names": [
+          "M_WoodenBuckler_GripIron",
+          "M_WoodenBuckler_GripLeather"
+        ],
+        "materials": {
+          "M_WoodenBuckler_GripIron": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler",
+          "M_WoodenBuckler_GripLeather": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler_GripLeather.M_WoodenBuckler_GripLeather"
+        },
+        "appearance": "纤细锻铁中握圆杆 · 螺旋斜缠深棕熟牛皮 · 圆弧舌形锻铁单铆钉固定座 · 无小臂腕带"
+      },
+      "forged_steel_leather_grip": {
+        "mesh": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel.SM_WoodenBuckler_GripStrap_ForgedSteel",
+        "thrown_mesh": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel.SM_WoodenBuckler_GripOnly_ForgedSteel",
+        "location_cm": [0.0, 0.0, 0.0],
+        "rotation_deg": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "material_slot_names": [
+          "M_WoodenBuckler_GripIron",
+          "M_WoodenBuckler_GripLeather"
+        ],
+        "materials": {
+          "M_WoodenBuckler_GripIron": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler",
+          "M_WoodenBuckler_GripLeather": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler_GripLeather.M_WoodenBuckler_GripLeather"
+        },
+        "appearance": "八角倒角锻钢桥梁与双护手箍 · 中部厚实凸棱熟牛皮缠绕 · 六铆钉盾形钢座 · 五钉钢脊牛皮小臂护腕"
+      }
+    },
+    "wood_material": {
+      "factory": {
+        "surface_materials": {
+          "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+        },
+        "appearance": "原装风干橡木 · 自然木纹与浅战损刻痕"
+      },
+      "tanned_leather_wrap": {
+        "surface_materials": {
+          "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+        },
+        "appearance": "油浸深栗色熟牛皮整面紧裹 · 亚麻粗绳十字缝线 · 周缘 V 形系绳与古旧黄铜铆钉"
+      },
+      "ironwood_inlay": {
+        "surface_materials": {
+          "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+        },
+        "appearance": "深炭黑铁木竖板 · 四道冷锻铆钉锻铁加强条 · 氧化锈迹包浆与劈砍战损木茬"
+      },
+      "conductive_silver_walnut": {
+        "surface_materials": {
+          "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+        },
+        "appearance": "油浸深黑胡桃木竖板 · 阴刻秘银双环导魔阵与八重符文 · 十六枚暗铜导魔钉 · 克制冷蓝微光"
+      }
+    }
+  }
+}

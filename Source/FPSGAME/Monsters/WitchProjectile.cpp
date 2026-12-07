@@ -261,8 +261,8 @@ void AWitchProjectile::Pulse()
         FHitResult Wall; FCollisionQueryParams Query(SCENE_QUERY_STAT(WitchPoisonOcclusion), false, this);
         Query.AddIgnoredActor(Shooter.Get()); Query.AddIgnoredActor(Player);
         if (RangedAttackQuery::LineTraceSingle(GetWorld(), Shooter.Get(), Wall, GetActorLocation() + FVector(0,0,15), Feet + FVector(0,0,15), ECC_Visibility, Query)) continue;
-        // Pool pulses every .5 s for 6 s; it must not repeat the whole projectile hit.
-        const float Applied = UGameplayStatics::ApplyDamage(Player, MonsterDamageBalance::Limit(HitDamage*.25f,16.f), Shooter->GetController(), Shooter.Get(), UWitchMagicDamage::StaticClass());
+        // Pool pulses every .5 s for 6 s; ground hazard uses UWitchPoolMagicDamage so guard cannot block underfoot puddles.
+        const float Applied = UGameplayStatics::ApplyDamage(Player, MonsterDamageBalance::Limit(HitDamage*.25f,16.f), Shooter->GetController(), this, UWitchPoolMagicDamage::StaticClass());
         if (Applied > 0 && Health && !Health->IsDead())
         {
             auto* Poison = Player->FindComponentByClass<UColdSteelPoisonComponent>();

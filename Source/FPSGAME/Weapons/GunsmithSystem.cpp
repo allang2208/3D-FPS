@@ -193,6 +193,7 @@ void UGunsmithSystem::Initialize(FSubsystemCollectionBase& Collection)
     LoadMeleeCatalog();
     LoadWarhammerCatalog();
     LoadToolCatalog();
+    LoadShieldCatalog();
     LoadBowCatalog();
     LoadStaffCatalog();
 }
@@ -434,6 +435,56 @@ FGunsmithStats UGunsmithSystem::Calculate(const FString& D,const FGunsmithParts&
         R.Range*=R.Tool.CombatReach;
         return R;
     }
+    if(IsShield(D))
+    {
+        for(const auto& Pair:Normalize(D,P))
+        {
+            const auto& S=Option(D,Pair.Key,Pair.Value)->Shield;
+            R.Shield.PhysicalDefense*=S.PhysicalDefense;
+            R.Shield.PhysicalDefenseAdd+=S.PhysicalDefenseAdd;
+            R.Shield.MagicDefense*=S.MagicDefense;
+            R.Shield.MagicDefenseAdd+=S.MagicDefenseAdd;
+            R.Shield.GuardStamina*=S.GuardStamina;
+            R.Shield.ParryWindow*=S.ParryWindow;
+            R.Shield.ParryStun*=S.ParryStun;
+            R.Shield.BlockReductionAdd+=S.BlockReductionAdd;
+            R.Shield.SkillDamage*=S.SkillDamage;
+            R.Shield.NonThrowSkillDamage*=S.NonThrowSkillDamage;
+            R.Shield.BashKnockback*=S.BashKnockback;
+            R.Shield.SkillCooldown*=S.SkillCooldown;
+            R.Shield.SlamDamage*=S.SlamDamage;
+            R.Shield.SlamBleedChance=FMath::Clamp(R.Shield.SlamBleedChance+S.SlamBleedChance,0.,1.);
+            R.Shield.SlamBleedStacks+=S.SlamBleedStacks;
+            if(S.SlamBleedSeconds>0.)
+                R.Shield.SlamBleedSeconds=R.Shield.SlamBleedSeconds<=0.?S.SlamBleedSeconds:FMath::Max(R.Shield.SlamBleedSeconds,S.SlamBleedSeconds);
+            R.Shield.ThrowDamage*=S.ThrowDamage;
+            R.Shield.ThrowBleedChance=FMath::Clamp(R.Shield.ThrowBleedChance+S.ThrowBleedChance,0.,1.);
+            R.Shield.ThrowBleedStacks+=S.ThrowBleedStacks;
+            if(S.ThrowBleedSeconds>0.)
+                R.Shield.ThrowBleedSeconds=R.Shield.ThrowBleedSeconds<=0.?S.ThrowBleedSeconds:FMath::Max(R.Shield.ThrowBleedSeconds,S.ThrowBleedSeconds);
+            R.Shield.BashBleedChance=FMath::Clamp(R.Shield.BashBleedChance+S.BashBleedChance,0.,1.);
+            R.Shield.BashBleedStacks+=S.BashBleedStacks;
+            if(S.BashBleedSeconds>0.)
+                R.Shield.BashBleedSeconds=R.Shield.BashBleedSeconds<=0.?S.BashBleedSeconds:FMath::Max(R.Shield.BashBleedSeconds,S.BashBleedSeconds);
+            R.Shield.GuardMeleeReflectRatio=FMath::Clamp(R.Shield.GuardMeleeReflectRatio+S.GuardMeleeReflectRatio,0.,1.);
+            R.Shield.ActionStamina*=S.ActionStamina;
+            R.Shield.MartialCooldown*=S.MartialCooldown;
+            R.Shield.RangedDamageReduction=FMath::Clamp(R.Shield.RangedDamageReduction+S.RangedDamageReduction,0.,0.75);
+            R.Shield.PhysicalDamageReduction=FMath::Clamp(R.Shield.PhysicalDamageReduction+S.PhysicalDamageReduction,0.,0.75);
+            R.Shield.MagicDamageReduction=FMath::Clamp(R.Shield.MagicDamageReduction+S.MagicDamageReduction,0.,0.75);
+            R.Shield.GuardRangedStamina*=S.GuardRangedStamina;
+            R.Shield.GuardMagicStamina*=S.GuardMagicStamina;
+            R.Shield.GuardMoveSpeed*=S.GuardMoveSpeed;
+            R.Shield.GuardRaiseSpeed*=S.GuardRaiseSpeed;
+            R.Shield.ShieldThrowCooldown*=S.ShieldThrowCooldown;
+            R.Shield.FirearmRecoil*=S.FirearmRecoil;
+            R.Shield.FirearmStabilityBonus+=S.FirearmStabilityBonus;
+            R.Shield.FirearmReloadSpeed*=S.FirearmReloadSpeed;
+            R.Shield.bNotchedRim=R.Shield.bNotchedRim||S.bNotchedRim;
+            ++R.ActiveParts;
+        }
+        return R;
+    }
     if((D==DanWesson715WeaponAssets::Definition||D==RSH12WeaponAssets::Definition)
         &&Part(Normalize(D,P),DanWesson715WeaponAssets::ReloadDeviceSlot)==
             (D==RSH12WeaponAssets::Definition?RSH12WeaponAssets::Speedloader:DanWesson715WeaponAssets::Speedloader))
@@ -631,7 +682,8 @@ FString UGunsmithSystem::ApplyFeedback()const
 bool UGunsmithSystem::UsesFreePartReceipts(const FString& Definition)
 {
     return Definition==TEXT("ue_forged_steel_greatsword")||Definition==TEXT("ue_thunder_god_hammer")
-        ||Definition==TEXT("ue_kukri")||Definition==TEXT("ue_tactical_hatchet")||LMGStabilityGrip::Supports(Definition);
+        ||Definition==TEXT("ue_kukri")||Definition==TEXT("ue_tactical_hatchet")||Definition==TEXT("ue_wooden_buckler")
+        ||LMGStabilityGrip::Supports(Definition);
 }
 
 bool UGunsmithSystem::Apply()
@@ -652,14 +704,14 @@ bool UGunsmithSystem::Apply()
     // 缺省 1 级不写回（不批量迁移旧存档），也不放进 gunsmith_parts、不进定义刷新白名单。
     if(DraftEnhanceLevelValue>0)Data->SetNumberField(TEXT("tool_enhance_level"),DraftEnhanceLevelValue);
     I.Data.Reset();FJsonSerializer::Serialize(Data.ToSharedRef(),TJsonWriterFactory<TCHAR,TCondensedJsonPrintPolicy<TCHAR>>::Create(&I.Data));
-    const int32 Overflow=IsStaff(DefinitionId)||IsBow(DefinitionId)||IsMelee(DefinitionId)||IsTool(DefinitionId)?0:FMath::Max(0,I.Magazine-Calculate(DefinitionId,Preview).Capacity);
+    const int32 Overflow=IsStaff(DefinitionId)||IsBow(DefinitionId)||IsMelee(DefinitionId)||IsTool(DefinitionId)||IsShield(DefinitionId)?0:FMath::Max(0,I.Magazine-Calculate(DefinitionId,Preview).Capacity);
     if(Overflow){const int32 Virtual=FMath::Min(Overflow,I.VirtualMagazineAmmo);I.Magazine-=Overflow;I.VirtualMagazineAmmo-=Virtual;if(!Profile->AddAmmoToState(State,Profile->AmmoDefinitionFor(I),Overflow-Virtual)){Status=TEXT("弹药无法退回弹药袋，改造未应用");return false;}}
     // Staff customization follows the same free apply/save transaction as firearms.
     if(IsStaff(DefinitionId))I=ColdSteelStaff::Resolve(I);
     if(!Profile->CommitState(State)){Status=Profile->ResultMessage();return false;}
     // Thunder parts are free owner customizations. Material-consuming weapon
     // recipes retain their inventory transaction flow.
-    const bool bInventoryBlade=DefinitionId==TEXT("ue_kukri")||DefinitionId==TEXT("ue_tactical_hatchet");
+    const bool bInventoryBlade=DefinitionId==TEXT("ue_kukri")||DefinitionId==TEXT("ue_tactical_hatchet")||IsShield(DefinitionId);
     if((bInventoryBlade||DefinitionId==TEXT("ue_m249")||DefinitionId==TEXT("bow_frontier_compound"))&&!Original.OrderIndependentCompareEqual(Preview))
         if(const auto* Committed=Profile->FindItem(InstanceId))
             if(auto* Icons=GetGameInstance()->GetSubsystem<UColdSteelWeaponIcons>())Icons->Request(*Committed,true);

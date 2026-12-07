@@ -17,19 +17,19 @@ const TArray<FString>& UGunsmithSystem::Slots(const FString& Definition) const
 {
     if(Definition==M249WeaponAssets::Definition)return M249WeaponAssets::FactorySlots();
     if(const auto* Columns=WarhammerColumns().Find(Definition))return Columns->Slots;
-    return Definition==TEXT("ue_rsh12")?RSHSlotKeys:IsStaff(Definition)?StaffSlotKeys:IsBow(Definition)?BowSlotKeys:IsTool(Definition)?ToolSlotKeys:IsMelee(Definition)?MeleeSlotKeys:SlotKeys;
+    return Definition==TEXT("ue_rsh12")?RSHSlotKeys:IsStaff(Definition)?StaffSlotKeys:IsBow(Definition)?BowSlotKeys:IsTool(Definition)?ToolSlotKeys:IsShield(Definition)?ShieldSlotKeys:IsMelee(Definition)?MeleeSlotKeys:SlotKeys;
 }
 const TArray<FString>& UGunsmithSystem::Categories(const FString& Definition) const
 {
     if(Definition==M249WeaponAssets::Definition)return M249WeaponAssets::FactoryCategories();
     if(const auto* Columns=WarhammerColumns().Find(Definition))return Columns->Names;
-    return Definition==TEXT("ue_rsh12")?RSHCategoryNames:IsStaff(Definition)?StaffCategoryNames:IsBow(Definition)?BowCategoryNames:IsTool(Definition)?ToolCategoryNames:IsMelee(Definition)?MeleeCategoryNames:CategoryNames;
+    return Definition==TEXT("ue_rsh12")?RSHCategoryNames:IsStaff(Definition)?StaffCategoryNames:IsBow(Definition)?BowCategoryNames:IsTool(Definition)?ToolCategoryNames:IsShield(Definition)?ShieldCategoryNames:IsMelee(Definition)?MeleeCategoryNames:CategoryNames;
 }
 const TArray<FString>& UGunsmithSystem::Defaults(const FString& Definition) const
 {
     if(Definition==M249WeaponAssets::Definition)return M249WeaponAssets::FactoryDefaults();
     if(const auto* Columns=WarhammerColumns().Find(Definition))return Columns->Defaults;
-    return Definition==TEXT("ue_rsh12")?RSHDefaultNames:IsStaff(Definition)?StaffDefaultNames:IsBow(Definition)?BowDefaultNames:IsTool(Definition)?ToolDefaultNames:IsMelee(Definition)?MeleeDefaultNames:DefaultNames;
+    return Definition==TEXT("ue_rsh12")?RSHDefaultNames:IsStaff(Definition)?StaffDefaultNames:IsBow(Definition)?BowDefaultNames:IsTool(Definition)?ToolDefaultNames:IsShield(Definition)?ShieldDefaultNames:IsMelee(Definition)?MeleeDefaultNames:DefaultNames;
 }
 
 void UGunsmithSystem::LoadWarhammerCatalog()

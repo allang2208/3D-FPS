@@ -22,7 +22,7 @@ bool UM4GunsmithWidget::IsToolWorkbench() const
 
 bool UM4GunsmithWidget::IsStandaloneWorkbench() const
 {
-    return IsStaffWorkbench()||IsMeleeWorkbench()||IsToolWorkbench()||IsBowWorkbench();
+    return IsStaffWorkbench()||IsMeleeWorkbench()||IsToolWorkbench()||IsBowWorkbench()||IsShieldWorkbench();
 }
 
 void UM4GunsmithWidget::AppendToolOverview(const FColdSteelItem& Item)

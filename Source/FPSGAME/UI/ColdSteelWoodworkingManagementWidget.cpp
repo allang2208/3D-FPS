@@ -395,7 +395,7 @@ void UColdSteelWoodworkingManagementWidget::Refresh()
             Reason=Job.bMaterialsWaived?TEXT("本轮免材料制作 · 废弃不返料"):Returned.IsEmpty()?TEXT("废弃返还：无（各项材料折半不足 1 个）"):TEXT("废弃返还至背包：")+FString::Join(Returned,TEXT("、"));
         }
         SetText(RefundPreview,Pending?((Job.bFinished&&Job.bPassed)||Job.Result.IsEmpty()?Reason:Job.Result+TEXT("\n")+Reason):TEXT(""));
-        SetText(RulesText,Pattern?Pattern->Instructions+FString::Printf(TEXT("\nQ / E 每次 1° · Shift + Q / E 每次 0.25° · Ctrl + Z 撤销，最多 %d 次\n调整时暂停计时，关键连接必须完整；达到清除目标且损伤不超限才能领取成品。\n新工件：木芯保底 0～10%%，加工 0～15%%，合计最高 +25%%；旧工件保留原规则。弓修正物理伤害，法杖修正本件魔法攻击。\nEsc 或“暂停并返回”保留进度；“结束并返回”按当前进度结算。"),System->Settings().UndoLimit):TEXT("暂无加工说明"));
+        SetText(RulesText,Pattern?Pattern->Instructions+FString::Printf(TEXT("\nQ / E 每次 1° · Shift + Q / E 每次 0.25° · Ctrl + Z 撤销，最多 %d 次\n调整时暂停计时，关键连接必须完整；达到清除目标且损伤不超限才能领取成品。\n新工件：木芯保底 0～10%%，加工 0～15%%，合计最高 +25%%；旧工件保留原规则。弓修正物理伤害，法杖修正本件魔法攻击，盾牌修正物理与魔法防御。\nEsc 或“暂停并返回”保留进度；“结束并返回”按当前进度结算。"),System->Settings().UndoLimit):TEXT("暂无加工说明"));
         bMaterialsDirty=false;
     }
     RefundPreview->SetVisibility(Pending?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
@@ -431,7 +431,7 @@ void UColdSteelWoodworkingManagementWidget::Refresh()
         if(!Job.bPassed)
         {SetText(QualityBonusValue,TEXT("未达标 · 无可领取成品"));QualityBonusValue->SetColorAndOpacity(ColdSteelUI::Danger);}
         else if(ColdSteelWoodQuality::Channel(Job.Item)==ColdSteelWoodQuality::EChannel::None)
-        {SetText(QualityBonusValue,TEXT("此工件无伤害修正"));QualityBonusValue->SetColorAndOpacity(ColdSteelUI::TextTertiary);}
+        {SetText(QualityBonusValue,TEXT("此工件无属性修正"));QualityBonusValue->SetColorAndOpacity(ColdSteelUI::TextTertiary);}
         else ColdSteelCraftingResultStyle::SetBonus(QualityBonusValue,*ColdSteelWoodQuality::StatLabel(Job.Item),ColdSteelWoodQuality::FromJob(Job)-1);
     }
     Timer->SetPercent(Finished?1.f:Pending?FMath::Clamp(float(Job.Clearance),0.f,1.f):0.f);

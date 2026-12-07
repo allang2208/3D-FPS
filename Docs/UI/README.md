@@ -1,5 +1,6 @@
 # 当前 UE5 UI 与库存
 
+- [盾系列装备浮窗缩略显示标准（2026-12-06）](shield-tooltip-summary-standard-20261206.md)
 - [消耗品浮窗标准（食物／饮料／药水，2026-10-18）](../Items/consumable-tooltip-standard-20261018.md)
 - [怪物伤害跳字（屏幕空间池化，2026-10-17）](damage-numbers-plan-20261017.md)
 - [食物腐败条改为剩余鲜度（2026-10-17）](food-spoilage-bar-remaining-20261017.md)

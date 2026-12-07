@@ -22,6 +22,41 @@ namespace OffhandShieldPistolBrace
     inline constexpr float BucklerDiscFrontXCM = 7.40f;
     inline constexpr float DesiredRimGapCM = 0.65f;
 
+    // Exact analytical scalloped rim constants matching SM_WoodenBuckler_Rim_Notched
+    // (Blender +66/-114 deg -> UE5 +114/-66 deg; dead-center aligned under all 5 pistols in 1P ADS!).
+    inline constexpr float NotchTheta1UEDeg = 114.0f;
+    inline constexpr float NotchTheta2UEDeg = -66.0f;
+    inline constexpr float NotchCradleRadiusCM = 21.15f;
+    inline constexpr float NotchScoopUcCM = 35.1573f;
+    inline constexpr float NotchScoopRsCM = 14.0073f;
+    inline constexpr float NotchSminKCM = 1.75f;
+    inline constexpr float NotchedDesiredRimGapCM = 0.30f;
+
+    /** Exact C2 scalloped outer rim radius (cm) at UE5 shield-local angle atan2(Z, Y) for SM_WoodenBuckler_Rim_Notched. */
+    inline float NotchedRimOuterRadiusCM(float AngleRad)
+    {
+        const float D1 = FMath::Abs(FMath::UnwindRadians(AngleRad - FMath::DegreesToRadians(NotchTheta1UEDeg)));
+        const float D2 = FMath::Abs(FMath::UnwindRadians(AngleRad - FMath::DegreesToRadians(NotchTheta2UEDeg)));
+        const float D = FMath::Min(D1, D2);
+        if (D >= FMath::DegreesToRadians(28.0f))
+            return BucklerRadiusCM;
+        const float MaxD = FMath::Asin(FMath::Min(0.9999f, NotchScoopRsCM / NotchScoopUcCM)) - 0.004f;
+        float RArc = BucklerRadiusCM + NotchSminKCM;
+        if (D <= MaxD)
+        {
+            const float S = NotchScoopUcCM * FMath::Sin(D);
+            RArc = NotchScoopUcCM * FMath::Cos(D) - FMath::Sqrt(FMath::Max(0.f, NotchScoopRsCM * NotchScoopRsCM - S * S));
+        }
+        else
+        {
+            const float S0 = NotchScoopUcCM * FMath::Sin(MaxD);
+            const float R0 = NotchScoopUcCM * FMath::Cos(MaxD) - FMath::Sqrt(FMath::Max(1e-5f, NotchScoopRsCM * NotchScoopRsCM - S0 * S0));
+            RArc = R0 + (D - MaxD) * 150.0f;
+        }
+        const float H = FMath::Max(NotchSminKCM - FMath::Abs(BucklerRadiusCM - RArc), 0.f) / NotchSminKCM;
+        return FMath::Min(BucklerRadiusCM, RArc) - 0.25f * H * H * NotchSminKCM;
+    }
+
     // Relaxed single-hand pistol hipfire framing (camera cm), matching SpellbookPistolSupport::HipFraming
     // so both hands breathe comfortably instead of crowding together in the two-handed center-bottom pocket.
     inline const FVector PistolHipFraming(4.f, 8.f, 9.f);
@@ -247,6 +282,7 @@ namespace OffhandShieldPistolBrace
         bool bActive = false;
         bool bIdleRelaxMode = false;
         bool bGuardHitReacting = false;
+        bool bNotchedRim = false;
         float Weight = 0.f;
         FVector IdleWristDeltaCam = FVector::ZeroVector;
         FVector SupportCam = FVector::ZeroVector;
@@ -280,9 +316,15 @@ namespace OffhandShieldPistolBrace
         };
     }
 
-    /** Compute the closest point on the perpendicular buckler's top iron rim arc to TargetCam (in camera space). */
-    inline FVector TopRimPointCam(const FTransform& ShieldCam, const FVector& TargetCam)
+    /** Compute the gun-rest point on the perpendicular buckler's top iron rim (or exact concave notch center when notched). */
+    inline FVector TopRimPointCam(const FTransform& ShieldCam, const FVector& TargetCam, bool bNotchedRim = false)
     {
+        if (bNotchedRim)
+        {
+            const float NotchRad = FMath::DegreesToRadians(NotchTheta1UEDeg);
+            const FVector CradleLocal(BucklerRimCenterXCM, NotchCradleRadiusCM * FMath::Cos(NotchRad), NotchCradleRadiusCM * FMath::Sin(NotchRad));
+            return ShieldCam.TransformPosition(CradleLocal);
+        }
         const FVector Local = ShieldCam.InverseTransformPosition(TargetCam);
         // Shield local axes: +X front boss, +Y forearm toward fist (rightward in brace), +Z upward.
         // Dead-perpendicular centered buckler cradles directly along the top rim arc [58..122 deg] (~90 deg = top apex).
@@ -317,7 +359,10 @@ namespace OffhandShieldPistolBrace
             const FVector L = ShieldCam.InverseTransformPosition(ProbeCam);
             const double Radial = FMath::Sqrt(L.Y * L.Y + L.Z * L.Z);
             if (L.X < double(BucklerDiscRearXCM - ProbeRadius) || L.X > double(BucklerDiscFrontXCM + ProbeRadius)) return;
-            const double LimitR = double(BucklerRadiusCM + ProbeRadius);
+            const double RimR = In.bNotchedRim
+                ? double(NotchedRimOuterRadiusCM(static_cast<float>(FMath::Atan2(L.Z, L.Y))))
+                : double(BucklerRadiusCM);
+            const double LimitR = RimR + double(ProbeRadius);
             if (Radial < LimitR && L.Z > 6.0)
             {
                 const double Pen = LimitR - Radial;
@@ -430,21 +475,33 @@ namespace OffhandShieldPistolBrace
         else
         {
             const FTransform ShieldRel = OffhandShieldAssets::ShieldInHandL();
-            const FVector GoalRimCam = In.SupportCam - FVector(0.f, 0.f, DesiredRimGapCM) + In.ShotFulcrumOffsetCam;
+            const float GapCM = In.bNotchedRim ? NotchedDesiredRimGapCM : DesiredRimGapCM;
+            const FVector GoalRimCam = In.SupportCam - FVector(0.f, 0.f, GapCM) + In.ShotFulcrumOffsetCam;
             FVector AccumDelta = FVector::ZeroVector;
+            const int32 NumIters = In.bNotchedRim ? 3 : 2;
 
-            for (int32 Iter = 0; Iter < 2; ++Iter)
+            for (int32 Iter = 0; Iter < NumIters; ++Iter)
             {
                 FTransform HandUnscaled = SolvedHand;
                 HandUnscaled.SetScale3D(FVector::OneVector);
                 const FTransform ShieldCam = ShieldRel * HandUnscaled;
-                const FVector RimCam = TopRimPointCam(ShieldCam, GoalRimCam);
+                const FVector RimCam = TopRimPointCam(ShieldCam, GoalRimCam, In.bNotchedRim);
 
                 FVector Step = GoalRimCam - RimCam;
-                // Preserve V2 dead-perpendicular shield orientation: primarily track vertical Z + subtle depth X,
-                // keeping lateral Y locked near centered symmetry so the shield wall never swings obliquely sideways.
-                Step.X *= 0.35f;
-                Step.Y *= 0.12f;
+                if (In.bNotchedRim)
+                {
+                    // Seat pistol barrel/dust-cover cleanly dead-center inside the forged concave gun-rest notch
+                    // while preserving dead-perpendicular shield-wall ergonomics & zero strap drift.
+                    Step.X *= 0.65f;
+                    Step.Y *= 0.85f;
+                }
+                else
+                {
+                    // Preserve V2 dead-perpendicular shield orientation: primarily track vertical Z + subtle depth X,
+                    // keeping lateral Y locked near centered symmetry so the shield wall never swings obliquely sideways.
+                    Step.X *= 0.35f;
+                    Step.Y *= 0.12f;
+                }
                 if (In.bGuardHitReacting)
                 {
                     Step.X = FMath::Min(Step.X, 0.0);
@@ -453,9 +510,18 @@ namespace OffhandShieldPistolBrace
                 }
                 const FVector GuardPush = ComputeGuardrailPushCam(ShieldCam, In);
                 AccumDelta += Step + GuardPush;
-                AccumDelta.X = FMath::Clamp(AccumDelta.X, -1.5, 3.2);
-                AccumDelta.Y = FMath::Clamp(AccumDelta.Y, -2.2, 2.2);
-                AccumDelta.Z = FMath::Clamp(AccumDelta.Z, -7.2, 2.2);
+                if (In.bNotchedRim)
+                {
+                    AccumDelta.X = FMath::Clamp(AccumDelta.X, -1.5, 4.8);
+                    AccumDelta.Y = FMath::Clamp(AccumDelta.Y, -4.5, 4.5);
+                    AccumDelta.Z = FMath::Clamp(AccumDelta.Z, -7.2, 8.2);
+                }
+                else
+                {
+                    AccumDelta.X = FMath::Clamp(AccumDelta.X, -1.5, 3.2);
+                    AccumDelta.Y = FMath::Clamp(AccumDelta.Y, -2.2, 2.2);
+                    AccumDelta.Z = FMath::Clamp(AccumDelta.Z, -7.2, 2.2);
+                }
                 if (In.bGuardHitReacting)
                     AccumDelta.Z = FMath::Min(AccumDelta.Z, 0.0);
 

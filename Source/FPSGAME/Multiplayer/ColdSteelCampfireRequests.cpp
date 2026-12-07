@@ -139,6 +139,8 @@ void AColdSteelPlayerState::PrepareForDisconnect()
     CancelPendingNetworkCast();
     SettleSwordUppercut();
     SettleSwordWhirlwind();
+    SettleShieldCharge(true);
+    ClearServerShieldThrow(true);
     ClearKukriAttack();
     TickPistolAuthority();
     StopPistolAuthority();

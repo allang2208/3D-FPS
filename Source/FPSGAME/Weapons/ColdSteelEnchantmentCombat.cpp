@@ -32,7 +32,7 @@ ColdSteelCombat::FComposure ColdSteelCombat::Calm(const UColdSteelEnhancementSys
     if(!Enhancement||!Item||Enhancement->Effect(*Item,TEXT("calmFirearm"))<=0.)return R;
     const auto* G=Enhancement->GetGameInstance()->GetSubsystem<UGunsmithSystem>();
     if(!G||!G->Weapon(Item->Definition)||G->IsMelee(Item->Definition)||G->IsTool(Item->Definition)
-        ||G->IsStaff(Item->Definition)||G->IsBow(Item->Definition))return R;
+        ||G->IsShield(Item->Definition)||G->IsStaff(Item->Definition)||G->IsBow(Item->Definition))return R;
     R.StabilityPerStack=Enhancement->Effect(*Item,TEXT("composureStabilityPerStack"));
     R.RecoilReductionPerStack=Enhancement->Effect(*Item,TEXT("composureRecoilReductionPerStack"));
     R.Seconds=Enhancement->Effect(*Item,TEXT("composureSeconds"));

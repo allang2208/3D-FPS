@@ -12,10 +12,10 @@ TConstArrayView<const FField*> FieldList()
         &DrawTime, &NockTime, &BowChargeStamina, &RhythmWindow,
         &AttackDistance, &BlockStaminaCost, &BlockReduction, &SlashReach,
         &EquipmentMagicAttack, &ManaCost, &CastSpeed,
-        &Defense, &MagicDefense, &ShieldGuardStamina, &ShieldParryWindow,
+        &Defense, &MagicDefense, &ShieldBlockReduction, &ShieldBlockStamina, &ShieldParrySeconds, &ShieldGuardMoveSpeed, &ShieldGuardStamina, &ShieldParryWindow, &ShieldGuardRaiseSpeed, &ShieldParryStunSeconds,
         &BasePhysical, &AddedPhysical, &AddedMagic, &AmmoAdjustedDamage, &Rate, &BurstRate, &ProjectileSpeed, &CriticalBonus, &AmmoEffect,
         &RecoilIndex, &Stability, &FirstJump, &FollowJump, &ADSFirst, &ADSLimit, &HipSpreadMultiplier, &Recovery, &PelletSpreadMultiplier, &SpreadGrowth, &MobileRecoil,
-        &EnhancementLimit, &DefenseGrowth, &MagicDefenseGrowth,
+        &EnhancementLimit, &BasePhysicalDefense, &BaseMagicDefense, &DefenseGrowth, &MagicDefenseGrowth,
         &AttackFormula, &EnhancedAttackFormula, &MagicAttackFormula, &EnhancedMagicFormula, &PhysicalDefenseFormula, &MagicDefenseFormula,
         &Damage, &AttackInterval, &BurstInterval, &Capacity, &Fuel, &ItemType, &WeaponType, &EquipSlot, &Affix, &Special,
     };
@@ -31,11 +31,17 @@ const FField* Find(FName Id)
     return ById.FindRef(Id);
 }
 // Old and free-form catalogue rows can still arrive with just a label. Resolve once at ingestion.
+// Shield-only aliases that share labels with Melee fields (格挡体力消耗 / 弹反判定时间)
+// are assigned explicitly on shield rows so legacy Melee rows keep EGroup::Melee.
 FName LegacyFieldId(const FString& Label)
 {
     static const TMap<FString,FName> ByLabel=[]{
         TMap<FString,FName> Map;
-        for(auto* F:FieldList())Map.Add(F->Label,FName(F->Id));
+        for(auto* F:FieldList())
+        {
+            if(F==&Fields::ShieldBlockStamina || F==&Fields::ShieldParrySeconds)continue;
+            Map.FindOrAdd(F->Label,FName(F->Id));
+        }
         return Map;
     }();
     return ByLabel.FindRef(Label);
@@ -65,7 +71,19 @@ int32 ComparisonRank(EKind Kind,FName Id)
     static const FName Bow[]={Fields::Damage.Id,Fields::DrawTime.Id,Fields::NockTime.Id,Fields::EffectiveRange.Id,TEXT("bow_stamina")};
     static const FName Melee[]={Fields::Damage.Id,Fields::AttackInterval.Id,TEXT("melee_stamina"),Fields::AttackDistance.Id,TEXT("quick_hit_mode")};
     static const FName Magic[]={Fields::EquipmentMagicAttack.Id,TEXT("bonus:magicCooldownPercent"),TEXT("bonus:magicCostPercent"),TEXT("bonus:castSpeedPercent"),Fields::Damage.Id};
-    static const FName Armor[]={Fields::Defense.Id,Fields::MagicDefense.Id,Fields::ShieldGuardStamina.Id,Fields::ShieldParryWindow.Id,TEXT("bonus:moveSpeedPercent"),TEXT("bonus:sprintStaminaCost"),TEXT("bonus:maxHp"),TEXT("bonus:maxHpPercent")};
+    static const FName Armor[]={Fields::Defense.Id,Fields::MagicDefense.Id,TEXT("bonus:moveSpeedPercent"),TEXT("bonus:sprintStaminaCost"),TEXT("bonus:maxHp"),TEXT("bonus:maxHpPercent")};
+    static const FName Shield[]={
+        Fields::Defense.Id,Fields::MagicDefense.Id,Fields::ShieldBlockReduction.Id,
+        Fields::ShieldBlockStamina.Id,Fields::ShieldParrySeconds.Id,Fields::ShieldGuardMoveSpeed.Id,
+        Fields::ShieldGuardRaiseSpeed.Id,Fields::ShieldParryStunSeconds.Id,
+        TEXT("shield_opt:phys_dr"),TEXT("shield_opt:magic_dr"),TEXT("shield_opt:ranged_dr"),
+        TEXT("shield_opt:guard_ranged_stamina"),TEXT("shield_opt:guard_magic_stamina"),
+        TEXT("shield_opt:melee_reflect"),TEXT("shield_opt:throw_damage"),TEXT("shield_opt:non_throw_skill_damage"),
+        TEXT("shield_opt:skill_damage"),TEXT("shield_opt:slam_damage"),TEXT("shield_opt:bash_knockback"),
+        TEXT("shield_opt:skill_cooldown"),TEXT("shield_opt:throw_cooldown"),
+        TEXT("shield_opt:action_stamina"),TEXT("shield_opt:martial_cooldown"),
+        TEXT("shield_opt:firearm_recoil"),TEXT("shield_opt:firearm_stability"),TEXT("shield_opt:firearm_reload")
+    };
     static const FName Tool[]={TEXT("harvest_damage"),TEXT("harvest_yield"),TEXT("harvest_reach"),TEXT("bonus_harvest"),TEXT("melee_stamina"),Fields::Damage.Id};
     TConstArrayView<FName> Order;
     switch(Kind)
@@ -75,6 +93,7 @@ int32 ComparisonRank(EKind Kind,FName Id)
         case EKind::Melee:Order=Melee;break;
         case EKind::Magic:Order=Magic;break;
         case EKind::Armor:Order=Armor;break;
+        case EKind::Shield:Order=Shield;break;
         case EKind::Tool:Order=Tool;break;
         default:break;
     }

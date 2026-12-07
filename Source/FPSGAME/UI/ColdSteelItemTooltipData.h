@@ -1,7 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "ColdSteelInventoryTypes.h"
-namespace ColdSteelDetail { enum class EKind : uint8 { Other, Firearm, Bow, Melee, Magic, Armor, Tool }; }
+namespace ColdSteelDetail { enum class EKind : uint8 { Other, Firearm, Bow, Melee, Magic, Armor, Shield, Tool }; }
 class UColdSteelStatusModel;
 class UGunsmithSystem;
 /** A read-only instance supplied by a view which owns its own item list. */
@@ -77,7 +77,7 @@ struct FColdSteelTooltipContent
     bool bTorchFuel=false;
     bool HasLifetimeBar() const { return bTorchFuel || FoodLifetimeDays>0.; }
     bool bWideIcon=false;
-    TArray<FColdSteelTooltipRow> Summary,Comparison;
+    TArray<FColdSteelTooltipRow> Summary,SummaryPreview,Comparison;
     TArray<FColdSteelTooltipCard> Cards; // enchant, craft, main
     /** 武器特殊性质；为空时工具提示不渲染该段。 */
     TArray<FColdSteelTooltipTrait> Traits;

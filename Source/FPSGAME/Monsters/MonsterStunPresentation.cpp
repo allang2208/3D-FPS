@@ -79,7 +79,8 @@ void UMonsterCombatComponent::ClearHumanoidStun()
 
 bool UMonsterCombatComponent::BeginHumanoidStun(float Duration)
 {
-    SwayEntrySeconds=bParryReaction?.45f:.14f;
+    // 弹反保留 0.20 s 干脆的弹开后仰，随即切入 DizzyClip 眩晕摇晃；原 0.45 s 会把 0.5–1.0 s 弹反挤成纯硬直表现。
+    SwayEntrySeconds=bParryReaction?.20f:.14f;
     // Adding stun/freeze/petrify invokes BeginReaction, so refresh here rather
     // than scanning the actor's component array on every presentation frame.
     SwayStatus=GetOwner()->FindComponentByClass<UCombatStatusFormula>();

@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "../Combat/CombatStatusFormula.h"
 #include "../Skills/EnemyAttackDamage.h"
 #include "WitchProjectile.generated.h"
 
@@ -12,6 +13,10 @@ class UMaterialInterface;
 
 UCLASS()
 class FPSGAME_API UWitchMagicDamage : public UEnemyRangedDamage { GENERATED_BODY() };
+
+/** Ground poison pool pulse damage; uses mdef like Witch magic, but cannot be blocked by guard or treated as a ranged projectile. */
+UCLASS()
+class FPSGAME_API UWitchPoolMagicDamage : public UStatusMagicDamage { GENERATED_BODY() };
 
 USTRUCT()
 struct FWitchProjectilePresentation

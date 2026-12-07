@@ -170,7 +170,7 @@ void AColdSteelPlayerState::Tick(float DeltaSeconds)
         TickSwordUppercut();
         TickShadowStep();
         TickShieldSlam();
-        TickShieldCharge();
+        TickShieldCharge(DeltaSeconds);
         TickShieldThrow();
         TickSwordWhirlwind(DeltaSeconds);
         TickKukriAuthority(DeltaSeconds);

@@ -257,7 +257,7 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
         ADSInDuration=Defaults->ADSInDuration;
         MagazineCapacity=Defaults->MagazineCapacity;ReloadDuration=Defaults->ReloadDuration;EmptyReloadDuration=Defaults->EmptyReloadDuration;
         if(I&&Gunsmith->Weapon(I->Definition))
-        {Stats=Gunsmith->CalculateItem(*I,Parts);ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(Stats,Profile);ADSInDuration=Stats.ADS*Profile->ADSTimeMultiplier();MagazineCapacity=Stats.Capacity;ReloadDuration=Stats.Reload;EmptyReloadDuration=Stats.EmptyReload;
+        {Stats=Gunsmith->CalculateItem(*I,Parts);ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(Stats,Profile,I);ADSInDuration=Stats.ADS*Profile->ADSTimeMultiplier();MagazineCapacity=Stats.Capacity;ReloadDuration=Stats.Reload;EmptyReloadDuration=Stats.EmptyReload;
             FirearmEquipRate=static_cast<float>(Stats.EquipRate());
             M24GearBoltDurationScale=float(Stats.M24BoltDurationScale);
             WeaponHandling=Stats.Handling;BallisticRecoilScale=FWeaponHandling::ReferenceBallisticScale*WeaponHandling.RecoilScale;ProjectileSpeedCM=Stats.Speed*100.f;

@@ -15,6 +15,7 @@
 #include "../Monsters/PoisonMaggotMonster.h"
 #include "../Skills/EnemyAttackDamage.h"
 #include "../Skills/ShieldChargeTypes.h"
+#include "../Weapons/ShieldStats.h"
 #include "../Skills/FPSAbsoluteZeroComponent.h"
 #include "../Skills/FPSElectricMagicComponent.h"
 #include "../Skills/FPSFireMagicComponent.h"
@@ -134,6 +135,27 @@ float AFPSGAMECharacter::TakeDamage(float DamageAmount, const FDamageEvent& Dama
     const auto* Type=DamageEvent.DamageTypeClass?DamageEvent.DamageTypeClass->GetDefaultObject<UDamageType>():nullptr;
     AActor* Attacker=EventInstigator?EventInstigator->GetPawn():DamageCauser;
     if(Health)DamageAmount=Health->DamageAfterArmor(DamageAmount,Type,Attacker);
+    if(!Direct && DamageAmount>0.f)
+    {
+        if(const auto* ShieldProfile=ColdSteelAuthority::ForPawn(this))
+        {
+            if(ColdSteelShield::IsRangedIncomingAttack(Type,DamageCauser))
+            {
+                const double RangedDR=ColdSteelShield::ActiveRangedDamageReduction(ShieldProfile);
+                if(RangedDR>0.)DamageAmount*=static_cast<float>(1.-RangedDR);
+            }
+            if(ColdSteelShield::IsPhysicalIncomingAttack(Type,Attacker,this))
+            {
+                const double PhysicalDR=ColdSteelShield::ActivePhysicalDamageReduction(ShieldProfile);
+                if(PhysicalDR>0.)DamageAmount*=static_cast<float>(1.-PhysicalDR);
+            }
+            if(ColdSteelShield::IsMagicIncomingAttack(Type,Attacker,this))
+            {
+                const double MagicDR=ColdSteelShield::ActiveMagicDamageReduction(ShieldProfile);
+                if(MagicDR>0.)DamageAmount*=static_cast<float>(1.-MagicDR);
+            }
+        }
+    }
     if(!Direct)
     {
         if(Guard&&Guard->IsGuarding())DamageAmount=Guard->ResolveGuardDamage(DamageAmount,Type,EventInstigator,DamageCauser);

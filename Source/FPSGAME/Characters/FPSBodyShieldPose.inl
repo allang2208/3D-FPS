@@ -501,15 +501,32 @@ void FControls::BlendShieldArm(FPoseContext& Out,FCSPose<FCompactPose>& Pose)
     }
     if(Mode==1)
     {
-        // Equip: low left hip draw rising smoothly with slight settle into Carry.
-        const float E=Ease(P);
-        const float Overshoot=FMath::Sin(PI*FMath::Clamp((P-.55f)/.45f,0.f,1.f))*2.5f;
-        ShoulderYaw=FMath::Lerp(-36.f,CarryYaw,E)+Overshoot*.4f;
-        ShoulderPitch=FMath::Lerp(-48.f,CarryPitch,E)+Overshoot;
-        ShoulderRoll=FMath::Lerp(34.f,CarryRoll,E);
-        ElbowDelta=FMath::Lerp(-18.f,CarryElbow,E);
-        ClavYaw=FMath::Lerp(-8.f,CarryClavYaw,E);
-        ClavPitch=FMath::Lerp(-8.f,CarryClavPitch,E);
+        // Equip: non-linear wide-left hip haul with oak-and-iron snap-in overshoot & critically damped settle into Carry.
+        const auto Quintic=[](float U){U=FMath::Clamp(U,0.f,1.f);return U*U*U*(10.f+U*(-15.f+6.f*U));};
+        if(P<=.64f)
+        {
+            const float S=P/.64f;
+            const float K=1.f-FMath::Pow(1.f-Ease(S),1.35f);
+            const float Bow=FMath::Sin(PI*S);
+            ShoulderYaw=FMath::Lerp(-54.f,CarryYaw+3.5f,K)-8.f*Bow;
+            ShoulderPitch=FMath::Lerp(-60.f,CarryPitch+5.5f,K)-3.f*Bow;
+            ShoulderRoll=FMath::Lerp(38.f,CarryRoll-2.5f,K)+7.f*Bow;
+            ElbowDelta=FMath::Lerp(-26.f,CarryElbow+4.f,K);
+            ClavYaw=FMath::Lerp(-12.f,CarryClavYaw+1.5f,K);
+            ClavPitch=FMath::Lerp(-10.f,CarryClavPitch+1.8f,K);
+        }
+        else
+        {
+            const float T=(P-.64f)/.36f;
+            const float D=1.f-Quintic(T);
+            const float Dip=FMath::Sin(PI*T)*(1.f-T);
+            ShoulderYaw=CarryYaw+3.5f*D;
+            ShoulderPitch=CarryPitch+5.5f*D-1.2f*Dip;
+            ShoulderRoll=CarryRoll-2.5f*D;
+            ElbowDelta=CarryElbow+4.f*D-1.f*Dip;
+            ClavYaw=CarryClavYaw+1.5f*D;
+            ClavPitch=CarryClavPitch+1.8f*D-.5f*Dip;
+        }
     }
     else if(Mode==2)
     {
@@ -1002,29 +1019,89 @@ void FControls::BlendShieldArm(FPoseContext& Out,FCSPose<FCompactPose>& Pose)
         }
     }
 
-    // Pistol + offhand shield reload lowering: smoothly lower the complete left shield chain
-    // around the shoulder during pistol reload handoff, matching BookCarry and BlendTorchArms.
-    if(Mode==0&&BookReloadLowerWeight>ZERO_ANIMWEIGHT_THRESH&&
+    // Pistol + offhand shield reload sling-back & weighty sweeping return (replicated via OffhandReloadPhase/Progress).
+    const bool bShieldReloadLower=State.OffhandReloadPhase==uint8(EOffhandReloadPhase::Lower);
+    const bool bShieldReloadRaise=State.OffhandReloadPhase==uint8(EOffhandReloadPhase::Raise);
+    if(Mode==0&&(bShieldReloadLower||bShieldReloadRaise||BookReloadLowerWeight>ZERO_ANIMWEIGHT_THRESH)&&
         Spine.IsValidToEvaluate(Bones)&&Hands[1].IsValidToEvaluate(Bones))
     {
-        const FTransform ChestT=Pose.GetComponentSpaceTransform(Spine.GetCompactPoseIndex(Bones));
-        const FQuat Anatomy=(ChestT.GetRotation()*BookChestBind.Inverse()).GetNormalized();
-        const auto W=Hands[1].GetCompactPoseIndex(Bones),E=Bones.GetParentBoneIndex(W),S=Bones.GetParentBoneIndex(E);
-        const auto C=Bones.GetParentBoneIndex(S);
-        const FVector Pivot=Pose.GetComponentSpaceTransform(S).GetLocation();
-        const FQuat Lower(Anatomy.RotateVector(FVector::ForwardVector),-.95f*FMath::Clamp(BookReloadLowerWeight,0.f,1.f));
-        TArray<FBoneTransform,TInlineAllocator<24>> Changes;
-        for(int32 I=0;I<BookMotionBones.Num();++I)if(BookMotionBones[I])
+        const auto Quintic=[](float U){U=FMath::Clamp(U,0.f,1.f);return U*U*U*(10.f+U*(-15.f+6.f*U));};
+        float PitchDeg=0.f,YawDeg=0.f,RollDeg=0.f;
+        if(bShieldReloadLower)
         {
-            const FCompactPoseBoneIndex Bone(I);if(Bone==C)continue;
-            auto Target=Pose.GetComponentSpaceTransform(Bone);
-            Target.SetLocation(Pivot+Lower.RotateVector(Target.GetLocation()-Pivot));
-            Target.SetRotation((Lower*Target.GetRotation()).GetNormalized());
-            Changes.Emplace(Bone,Target);
+            const float LP=FMath::Clamp(State.OffhandReloadProgress/FOffhandReloadHandoff::BodyLowerTransferStart,0.f,1.f);
+            if(LP<=.14f)
+            {
+                const float U=Ease(LP/.14f);
+                PitchDeg=6.5f*U;
+                YawDeg=7.0f*U;
+                RollDeg=-5.0f*U;
+            }
+            else
+            {
+                const float S=(LP-.14f)/.86f;
+                const float W=Ease(FMath::Pow(S,.78f));
+                const float Arc=FMath::Sin(PI*S);
+                PitchDeg=FMath::Lerp(6.5f,-56.f,W)+5.f*Arc;
+                YawDeg=FMath::Lerp(7.0f,-44.f,W)-10.f*Arc;
+                RollDeg=FMath::Lerp(-5.0f,22.f,W)+6.f*Arc;
+            }
         }
-        Pose.LocalBlendCSBoneTransforms(Changes,1.f);
-        Out.Pose=Pose.GetPose();
-        FCSPose<FCompactPose>::ConvertComponentPosesToLocalPosesSafe(Pose,Out.Pose);
+        else if(bShieldReloadRaise&&FPSBodyPistolMotion::ReturningToOffhand(State))
+        {
+            const float L=FMath::Clamp(
+                (State.OffhandReloadProgress-FOffhandReloadHandoff::BodyReturnTransferFraction)/
+                (1.f-FOffhandReloadHandoff::BodyReturnTransferFraction),0.f,1.f);
+            if(L<=.62f)
+            {
+                const float S=L/.62f;
+                const float K=1.f-FMath::Pow(1.f-Ease(S),1.35f);
+                const float Bow=FMath::Sin(PI*S);
+                PitchDeg=FMath::Lerp(-56.f,6.5f,K)-4.f*Bow;
+                YawDeg=FMath::Lerp(-44.f,4.5f,K)-12.f*Bow;
+                RollDeg=FMath::Lerp(22.f,-3.5f,K)+6.f*Bow;
+            }
+            else
+            {
+                const float T=(L-.62f)/.38f;
+                const float D=1.f-Quintic(T);
+                const float Dip=FMath::Sin(PI*T)*(1.f-T);
+                PitchDeg=6.5f*D-1.4f*Dip;
+                YawDeg=4.5f*D;
+                RollDeg=-3.5f*D;
+            }
+        }
+        else
+        {
+            const float W=FMath::Clamp(BookReloadLowerWeight,0.f,1.f);
+            PitchDeg=-56.f*W;
+            YawDeg=-44.f*W;
+            RollDeg=22.f*W;
+        }
+        if(FMath::Abs(PitchDeg)>1e-3f||FMath::Abs(YawDeg)>1e-3f||FMath::Abs(RollDeg)>1e-3f)
+        {
+            const FTransform ChestT=Pose.GetComponentSpaceTransform(Spine.GetCompactPoseIndex(Bones));
+            const FQuat Anatomy=(ChestT.GetRotation()*BookChestBind.Inverse()).GetNormalized();
+            const auto W=Hands[1].GetCompactPoseIndex(Bones),E=Bones.GetParentBoneIndex(W),S=Bones.GetParentBoneIndex(E);
+            const auto C=Bones.GetParentBoneIndex(S);
+            const FVector Pivot=Pose.GetComponentSpaceTransform(S).GetLocation();
+            const FQuat SlingQ=(
+                FQuat(Anatomy.RotateVector(FVector::UpVector),FMath::DegreesToRadians(YawDeg))*
+                FQuat(Anatomy.RotateVector(FVector::ForwardVector),FMath::DegreesToRadians(PitchDeg))*
+                FQuat(Anatomy.RotateVector(FVector::RightVector),FMath::DegreesToRadians(RollDeg))).GetNormalized();
+            TArray<FBoneTransform,TInlineAllocator<24>> Changes;
+            for(int32 I=0;I<BookMotionBones.Num();++I)if(BookMotionBones[I])
+            {
+                const FCompactPoseBoneIndex Bone(I);if(Bone==C)continue;
+                auto Target=Pose.GetComponentSpaceTransform(Bone);
+                Target.SetLocation(Pivot+SlingQ.RotateVector(Target.GetLocation()-Pivot));
+                Target.SetRotation((SlingQ*Target.GetRotation()).GetNormalized());
+                Changes.Emplace(Bone,Target);
+            }
+            Pose.LocalBlendCSBoneTransforms(Changes,1.f);
+            Out.Pose=Pose.GetPose();
+            FCSPose<FCompactPose>::ConvertComponentPosesToLocalPosesSafe(Pose,Out.Pose);
+        }
     }
 
     LastShieldArmPose.SetNum(Count);

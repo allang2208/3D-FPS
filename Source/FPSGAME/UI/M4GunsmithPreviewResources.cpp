@@ -1,6 +1,7 @@
 #include "M4GunsmithWidget.h"
 #include "GunsmithPreviewLighting.h"
 #include "../Weapons/ModularSwordVisual.h"
+#include "../Weapons/Shield/ModularShieldVisual.h"
 #include "../Weapons/Bow/BowAssembly.h"
 #include "../Weapons/Staff/StaffAssembly.h"
 #include "Components/MeshComponent.h"
@@ -27,6 +28,7 @@ void UM4GunsmithWidget::UpdatePreviewStreaming(float Delta)
             TArray<UMeshComponent*> Parts;
             if(ColdSteelBowAssembly::IsBowRoot(StandaloneMelee))Parts=ColdSteelBowAssembly::Components(StandaloneMelee);
             else if(IsStaffWorkbench()){for(auto* Part:ColdSteelStaffAssembly::Components(StandaloneMelee))Parts.Add(Part);}
+            else if(StandaloneMelee->ComponentHasTag(TEXT("ShieldAssembly"))){for(auto* Part:ColdSteelModularShield::Components(StandaloneMelee))Parts.Add(Part);}
             else for(auto* Part:ColdSteelModularSword::Components(StandaloneMelee))Parts.Add(Part);
             for(auto* Part:Parts)
             {

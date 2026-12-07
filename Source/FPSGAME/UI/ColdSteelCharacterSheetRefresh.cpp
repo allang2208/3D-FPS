@@ -1,4 +1,5 @@
 #include "ColdSteelHUDWidget.h"
+#include "../Weapons/ShieldStats.h"
 #include "ColdSteelDetailRow.h"
 #include "ColdSteelEnhancementSystem.h"
 #include "ColdSteelMagicReadout.h"
@@ -649,7 +650,8 @@ void UColdSteelHUDWidget::RefreshCharacterSheet()
         SetCharacterValue(TEXT("dodgeCost"), bDodgeLearned ? FString::Printf(TEXT("%.1f 体力"), StatusModel->DodgeStaminaCost()) : TEXT("未习得"), bDodgeLearned);
         SetCharacterValue(TEXT("sprintCost"), FString::Printf(TEXT("%.1f/秒"), StatusModel->SprintStaminaPerSecond()));
         const double DexReload = 1.0 + FMath::Max(0.0, StatusModel->Attribute(TEXT("dex")) + StatusModel->EquipmentBonus(TEXT("dex")) * AttrMul) * ColdSteelWeaponStats::DexReloadSpeedPerPoint;
-        const double TotalReloadMul = DexReload * StatusModel->ReloadSpeedMultiplier() * (1.0 + StatusModel->EquipmentBonus(TEXT("reloadSpeed")));
+        const double ShieldReloadMul = ColdSteelShield::ActiveFirearmReloadSpeedMultiplier(StatusModel);
+        const double TotalReloadMul = DexReload * StatusModel->ReloadSpeedMultiplier() * (1.0 + StatusModel->EquipmentBonus(TEXT("reloadSpeed"))) * ShieldReloadMul;
         SetCharacterValue(TEXT("reloadSpeed"), FString::Printf(TEXT("%.2f×"), TotalReloadMul));
         SetCharacterValue(TEXT("adsMul"), FString::Printf(TEXT("%.2f×"), StatusModel->ADSTimeMultiplier()));
         SetCharacterValue(TEXT("debuffDur"), FString::Printf(TEXT("%.2f×"), StatusModel->DebuffDurationMultiplier()));

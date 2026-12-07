@@ -1,0 +1,49 @@
+{
+  "batch": "ShieldExpansionCloseout20261207",
+  "timestamp": "2026-12-07T15:55:01",
+  "total_files": 187,
+  "total_bytes": 154864182,
+  "total_mb": 147.69,
+  "sha256_mismatches": 0,
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\ShieldExpansionCloseout20261207",
+    "F": "F:\\FPSGAMEData\\trash\\ShieldExpansionCloseout20261207"
+  },
+  "external_manifest": "F:\\FPSGAMEData\\ArtProduction\\ShieldExpansionCloseout20261207\\cleanup-manifest.json",
+  "by_drive": {
+    "D": {
+      "files": 26,
+      "mb": 34.18
+    },
+    "F": {
+      "files": 161,
+      "mb": 113.51
+    }
+  },
+  "by_category": {
+    "blend_backups": {
+      "files": 8,
+      "mb": 30.03
+    },
+    "intermediate_build_logs": {
+      "files": 15,
+      "mb": 3.92
+    },
+    "production_logs": {
+      "files": 3,
+      "mb": 0.83
+    },
+    "pycache": {
+      "files": 3,
+      "mb": 0.23
+    },
+    "qa_reviews": {
+      "files": 154,
+      "mb": 103.92
+    },
+    "superseded_backups": {
+      "files": 4,
+      "mb": 8.77
+    }
+  }
+}

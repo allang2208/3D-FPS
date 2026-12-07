@@ -14,6 +14,7 @@ const FGunsmithWeapon* UGunsmithSystem::ModifiableWeapon(const FString& Definiti
     if(const auto* Sword=MeleeWeapons.Find(Definition))return Sword;
     if(const auto* Bow=BowWeapons.Find(Definition))return Bow;
     if(const auto* Staff=StaffWeapons.Find(Definition))return Staff;
+    if(const auto* Shield=ShieldWeapons.Find(Definition))return Shield;
     return ToolWeapons.Find(Definition);
 }
 

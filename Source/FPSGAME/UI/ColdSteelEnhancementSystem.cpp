@@ -71,7 +71,7 @@ bool UColdSteelEnhancementSystem::CanEnchant(const FColdSteelItem& I,const FCold
     if(O.Restriction==TEXT("firearm"))
     {
         const auto* G=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
-        return !G->IsMelee(I.Definition)&&!G->IsTool(I.Definition)&&!G->IsStaff(I.Definition)&&!G->IsBow(I.Definition);
+        return !G->IsMelee(I.Definition)&&!G->IsTool(I.Definition)&&!G->IsShield(I.Definition)&&!G->IsStaff(I.Definition)&&!G->IsBow(I.Definition);
     }
     return O.Restriction==TEXT("weapon");
 }
@@ -174,6 +174,9 @@ double UColdSteelEnhancementSystem::ProcessedDamage(const FColdSteelItem& I,doub
 }
 double UColdSteelEnhancementSystem::Defense(const FColdSteelItem& I)const
 {
+    if(ColdSteelInventory::IsShield(I))
+        if(const auto* Model=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr)
+            return ColdSteelShield::Evaluate(I,Model).PhysicalDefense;
     return ColdSteelShield::PhysicalDefense(I,MaxLevel(I));
 }
 /**
@@ -182,6 +185,9 @@ double UColdSteelEnhancementSystem::Defense(const FColdSteelItem& I)const
  */
 double UColdSteelEnhancementSystem::MagicDefense(const FColdSteelItem& I)const
 {
+    if(ColdSteelInventory::IsShield(I))
+        if(const auto* Model=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr)
+            return ColdSteelShield::Evaluate(I,Model).MagicDefense;
     return ColdSteelShield::MagicDefense(I,MaxLevel(I));
 }
 FString UColdSteelEnhancementSystem::Affix(const FColdSteelItem& I,const TCHAR* Slot)const{return Str(Obj(Obj(Read(I.Data),TEXT("_enchantData")),Slot),TEXT("name"));}

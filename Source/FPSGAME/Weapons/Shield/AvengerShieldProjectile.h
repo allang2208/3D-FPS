@@ -54,6 +54,7 @@ public:
     int32 GetKills() const { return Kills; }
 
 private:
+    UFUNCTION() void OnRep_VisualShield();
     void ConfigureVisualMesh(const FString& MeshPathOverride);
     void TickAuthorityFlight(float DeltaTime);
     void TickVisualSpin(float DeltaTime);
@@ -63,7 +64,8 @@ private:
     bool FindNearbyHardSurfaceBounce(const FVector& ImpactOrigin, const AActor* LastTarget,
         FVector& OutBouncePoint, FVector& OutBounceNormal) const;
     bool ApplyAuthoritativeEnemyHit(AActor* Target, const FVector& HitPoint, const FVector& HitDir,
-        float DamageScale = 1.f, float ToughnessOverride = -1.f, float StunOverride = -1.f, bool bAllowRepeatTarget = false);
+        float DamageScale = 1.f, float ToughnessOverride = -1.f, float StunOverride = -1.f,
+        bool bAllowRepeatTarget = false, bool bIsReturnSweep = false);
     void ApplyReturnSweepHits(const FVector& SegStart, const FVector& SegEnd);
     void TriggerJudgmentVortex(const FVector& ImpactOrigin);
     bool TryStartSurfaceRebound(AActor* LastTarget, const FVector& ImpactOrigin);
@@ -78,6 +80,9 @@ private:
 
     UPROPERTY(Replicated) TWeakObjectPtr<AFPSGAMECharacter> OwnerPawn;
     UPROPERTY(Replicated) uint8 ReplicatedState = 0;
+    UPROPERTY(ReplicatedUsing=OnRep_VisualShield) FString ReplicatedShieldDefinition;
+    UPROPERTY(ReplicatedUsing=OnRep_VisualShield) FString ReplicatedShieldPartsJson;
+    UPROPERTY(ReplicatedUsing=OnRep_VisualShield) FString ReplicatedMeshOverride;
 
     TWeakObjectPtr<UColdSteelStatusModel> Profile;
     FShieldThrowCast CastSnapshot;
@@ -102,6 +107,8 @@ private:
     FVector LastEnemyHitPoint = FVector::ZeroVector;
     TSet<TWeakObjectPtr<AActor>> HitActors;
     TSet<TWeakObjectPtr<AActor>> ReturnHitActors;
+    TMap<TWeakObjectPtr<AActor>, int32> TargetHitCounts;
+    int32 EscalateStacks = 0;
     int32 TargetsHit = 0;
     int32 Kills = 0;
     int32 SurfaceBounceIndex = 0;
@@ -111,4 +118,5 @@ private:
     bool bHasLastSurfaceBounce = false;
     bool bCatchSignaled = false;
     bool bReturnCompleted = false;
+    bool bModularVisualApplied = false;
 };

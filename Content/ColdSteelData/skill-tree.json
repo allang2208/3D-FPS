@@ -4564,7 +4564,7 @@
           "glyph": "core",
           "icon": "Skills/Specs/shield_charge_earthshatter_core.png",
           "tone": "steel",
-          "text": "【核心二选一 · 与战阵连击互斥】冲撞刹停或撞击领主、实墙急停时，盾面砸地爆发 3.6 m 360° 撼地冲击波（135% 冲撞伤 + 300 削韧 + 1.5 s 眩晕）；若由撞墙或撞击领主触发，升级为重锤震爆（4.2 m / 180% 伤 + 420 削韧 + 强力击退压制）",
+          "text": "【核心二选一 · 与战阵连击互斥】冲撞沿途将最多 5 名普通或已破韧的可位移敌人持续硬直并裹挟推进至终点（撞击首领/Boss 或无法位移怪物仍遵循阻停规则）；刹停时强制击倒被裹挟目标 1.4 s 并爆发 3.4 m 360° 撼地波（85% 冲撞伤 + 200 削韧 + 外圈 1.2 s 眩晕）；撞墙、首领或不可位移目标急停时升级为重锤震爆（3.8 m / 115% 伤 + 280 削韧 + 1.5 s 眩晕），每裹挟 1 敌使震爆额外 +8% 伤（限 3 层，+24%），被裹挟目标强制击倒 1.7 s",
           "requires": [
             {
               "anyOf": [
@@ -4581,16 +4581,21 @@
           "effect": {
             "stat": "earthshatterCore",
             "perRank": 1,
-            "waveRadiusMeters": 3.6,
-            "waveDamagePercent": 135,
-            "waveToughness": 300,
-            "waveStunSeconds": 1.5,
-            "waveKnockbackCM": 180,
-            "arrestRadiusMeters": 4.2,
-            "arrestDamagePercent": 180,
-            "arrestToughness": 420,
-            "arrestStunSeconds": 1.8,
-            "arrestKnockbackCM": 280,
+            "waveRadiusMeters": 3.4,
+            "waveDamagePercent": 85,
+            "waveToughness": 200,
+            "waveStunSeconds": 1.2,
+            "waveKnockbackCM": 140,
+            "arrestRadiusMeters": 3.8,
+            "arrestDamagePercent": 115,
+            "arrestToughness": 280,
+            "arrestStunSeconds": 1.5,
+            "arrestKnockbackCM": 200,
+            "maxCarryTargets": 5,
+            "carryKnockdownSeconds": 1.4,
+            "arrestCarryKnockdownSeconds": 1.7,
+            "carryArrestBonusPercentPerTarget": 8,
+            "carryArrestBonusMaxStacks": 3,
             "implemented": true
           }
         },
@@ -5078,7 +5083,7 @@
           "glyph": "shatter",
           "icon": "Skills/Specs/shield_throw_escalating_impact.png",
           "tone": "steel",
-          "text": "飞盾伤害 +10% / +18% / +26%；第 2 跳起每多弹射 1 次叠加 +10% / +16% / +22% 递进增伤（硬表面折返首击即自带 +1 层）；每击附加 2 / 3 / 4 层破甲腐蚀与 1 / 2 / 3 层暴击易伤",
+          "text": "飞盾伤害 +10% / +18% / +26%；第 2 跳起每命中新目标叠加 +5% / +10% / +15% 递进增伤，上限 4 层（最高 +20% / +40% / +60%；硬表面折返首击自带 +1 层；同目标每复击 2 次涨 1 层，回程穿透不叠加也不吃递进）；每击附加 2 / 3 / 4 层破甲腐蚀与 1 / 2 / 3 层暴击易伤（同目标复击减半）",
           "requires": [
             {
               "skill": "chainMomentum",
@@ -5091,9 +5096,10 @@
             "damageRank1": 10,
             "damageRank2": 18,
             "damageRank3": 26,
-            "bounceBonusRank1": 10,
-            "bounceBonusRank2": 16,
-            "bounceBonusRank3": 22,
+            "bounceBonusRank1": 5,
+            "bounceBonusRank2": 10,
+            "bounceBonusRank3": 15,
+            "bounceMaxStacks": 4,
             "armorCorrosionRank1": 2,
             "armorCorrosionRank2": 3,
             "armorCorrosionRank3": 4,
@@ -5234,7 +5240,7 @@
           "glyph": "reflux",
           "icon": "Skills/Specs/shield_throw_cyclone_reflux.png",
           "tone": "steel",
-          "text": "基础冷却 −1.0 / −2.0 s；每命中 1 名敌人缩减飞盾冷却 0.6 / 1.1 s、盾牌猛击与盾牌冲撞冷却 0.4 / 0.7 s 并返还 4 / 7 点体力（击杀翻倍，上限 5 次）；命中 ≥3 敌接盾获 4.0 s 移速 +15% / +25%",
+          "text": "基础冷却 −1.0 / −2.0 s；每命中 1 名敌人缩减飞盾冷却 0.6 / 1.1 s、盾牌猛击与盾牌冲撞冷却 0.4 / 0.7 s 并返还 4 / 7 点体力（击杀翻倍、同目标复击按 0.5 次折算，上限 5 次）；命中 ≥3 敌接盾获 4.0 s 移速 +15% / +25%",
           "requires": [
             {
               "skill": "hyperSpin",
@@ -5271,7 +5277,7 @@
           "glyph": "core",
           "icon": "Skills/Specs/shield_throw_boomerang_duelist_core.png",
           "tone": "steel",
-          "text": "【核心二选一 · 与裁决震环互斥】解除同目标仅命中一次限制，允许在目标间往复弹射直至耗尽弹射次数（如双敌间来回弹射；重复命中同一目标造成 75% 飞盾伤 + 200 削韧 + 0.4 s 眩晕）；周围仅有单一目标时，自动借助其 2.2–4.8 m 硬表面（含墙体、柱体与斜向地面，禁止原地贴脚弹射）交替折返弹射，若弹射范围内新进入其他敌方则优先转移至新目标；零碰撞回程穿透沿途敌方造成 70% 飞盾伤 + 180 削韧 + 0.5 s 眩晕（不减速不卡盾）；累计命中 ≥2 次接盾缩减飞盾剩余冷却 30% 并使 5.0 s 内下一次盾牌猛击或冲撞免体力",
+          "text": "【核心二选一 · 与裁决震环互斥】解除同目标仅命中一次限制，允许在目标间往复弹射直至耗尽弹射次数（同目标第 1 / 2 / 3+ 次复击依次造成 55% / 40% / 30% 飞盾伤与 120 / 90 / 70 削韧 + 0.4 s 眩晕）；周围仅有单一目标时，自动借助其 2.2–4.8 m 硬表面（含墙体、柱体与斜向地面，禁止原地贴脚弹射）交替折返弹射，若弹射范围内新进入其他敌方则优先转移至新目标；零碰撞回程穿透沿途敌方造成 50% 飞盾伤 + 120 削韧 + 0.5 s 眩晕（不吃递进、不减速不卡盾）；累计命中 ≥2 次接盾缩减飞盾剩余冷却 20% 并使 5.0 s 内下一次盾牌猛击或冲撞免体力",
           "requires": [
             {
               "anyOf": [
@@ -5288,16 +5294,20 @@
           "effect": {
             "stat": "boomerangDuelistCore",
             "perRank": 1,
-            "returnSweepDamagePercent": 70,
-            "returnSweepToughness": 180,
+            "returnSweepDamagePercent": 50,
+            "returnSweepToughness": 120,
             "returnSweepStunSeconds": 0.5,
             "surfaceReboundMinDistanceMeters": 2.2,
             "surfaceReboundRadiusMeters": 4.8,
-            "repeatHitDamagePercent": 75,
-            "repeatHitToughness": 200,
+            "repeatHitDamagePercent": 55,
+            "repeatHitDamageRank2": 40,
+            "repeatHitDamageFloor": 30,
+            "repeatHitToughness": 120,
+            "repeatHitToughnessRank2": 90,
+            "repeatHitToughnessFloor": 70,
             "repeatHitStunSeconds": 0.4,
             "catchMinHitsForTempo": 2,
-            "catchCdPercentRefund": 30,
+            "catchCdPercentRefund": 20,
             "freeShieldSkillSeconds": 5.0,
             "implemented": true
           }

@@ -79,6 +79,11 @@ FString UColdSteelItemTooltip::StructureSignature()const
         }
     };
     Rows(Presentation.Summary);
+    if(!Presentation.SummaryPreview.IsEmpty())
+    {
+        Result+=TEXT("|summary-preview");
+        Rows(Presentation.SummaryPreview);
+    }
     // 套装块只在缩略与详情共用的摘要区出现；件数变化必须触发重建，
     // 否则穿上/脱下套装后浮窗还停在旧进度。
     if(Presentation.bHasSet)

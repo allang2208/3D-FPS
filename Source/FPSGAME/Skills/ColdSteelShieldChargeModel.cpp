@@ -36,9 +36,14 @@ FShieldChargeCast UColdSteelStatusModel::ShieldChargeStats(int32 AtLevel, bool b
     const float DefFactor = FMath::Lerp(D.ShieldCharge.ShieldDefenseFactorBase, D.ShieldCharge.ShieldDefenseFactorMax, Alpha);
 
     float ShieldPhysDef = 0.f;
+    float ShieldModDamageMul = 1.f;
+    float ShieldModCooldownMul = 1.f;
     if (const FColdSteelItem* Shield = ActiveShield())
     {
-        ShieldPhysDef = float(ColdSteelShield::Evaluate(*Shield, this).PhysicalDefense);
+        const FShieldStats ShieldEval = ColdSteelShield::Evaluate(*Shield, this);
+        ShieldPhysDef = float(ShieldEval.PhysicalDefense);
+        ShieldModDamageMul = float(ShieldEval.Modifiers.SkillDamage * ShieldEval.Modifiers.NonThrowSkillDamage);
+        ShieldModCooldownMul = float(ShieldEval.Modifiers.SkillCooldown);
     }
 
     const float MasteryBonus = MasteryEffect(ShieldCharge::MasterySkillId).DamagePercent;
@@ -126,21 +131,26 @@ FShieldChargeCast UColdSteelStatusModel::ShieldChargeStats(int32 AtLevel, bool b
             C.RefluxMaxTriggers = FMath::Max(1, FMath::RoundToInt(N ? N->Param(TEXT("maxTriggersPerCast"), 5.f) : 5.f));
         }
 
-        // Core A: 撼地终结 (earthshatterCore)
+        // Core A: 撼地终结 (earthshatterCore — 推进裹挟 + 终点强制击倒 + 震地终结波)
         if (RankOf(TEXT("earthshatterCore")) > 0)
         {
             const auto* N = NodeOf(TEXT("earthshatterCore"));
             C.bEarthshatterCore = true;
-            C.EarthshatterRadiusCM = (N ? N->Param(TEXT("waveRadiusMeters"), 3.6f) : 3.6f) * 100.f;
-            C.EarthshatterDamageRatio = (N ? N->Param(TEXT("waveDamagePercent"), 135.f) : 135.f) * 0.01f;
-            C.EarthshatterToughness = N ? N->Param(TEXT("waveToughness"), 300.f) : 300.f;
-            C.EarthshatterStunSeconds = N ? N->Param(TEXT("waveStunSeconds"), 1.5f) : 1.5f;
-            C.EarthshatterKnockbackCM = N ? N->Param(TEXT("waveKnockbackCM"), 180.f) : 180.f;
-            C.EarthshatterArrestRadiusCM = (N ? N->Param(TEXT("arrestRadiusMeters"), 4.2f) : 4.2f) * 100.f;
-            C.EarthshatterArrestDamageRatio = (N ? N->Param(TEXT("arrestDamagePercent"), 180.f) : 180.f) * 0.01f;
-            C.EarthshatterArrestToughness = N ? N->Param(TEXT("arrestToughness"), 420.f) : 420.f;
-            C.EarthshatterArrestStunSeconds = N ? N->Param(TEXT("arrestStunSeconds"), 1.8f) : 1.8f;
-            C.EarthshatterArrestKnockbackCM = N ? N->Param(TEXT("arrestKnockbackCM"), 280.f) : 280.f;
+            C.EarthshatterRadiusCM = (N ? N->Param(TEXT("waveRadiusMeters"), 3.4f) : 3.4f) * 100.f;
+            C.EarthshatterDamageRatio = (N ? N->Param(TEXT("waveDamagePercent"), 85.f) : 85.f) * 0.01f;
+            C.EarthshatterToughness = N ? N->Param(TEXT("waveToughness"), 200.f) : 200.f;
+            C.EarthshatterStunSeconds = N ? N->Param(TEXT("waveStunSeconds"), 1.2f) : 1.2f;
+            C.EarthshatterKnockbackCM = N ? N->Param(TEXT("waveKnockbackCM"), 140.f) : 140.f;
+            C.EarthshatterArrestRadiusCM = (N ? N->Param(TEXT("arrestRadiusMeters"), 3.8f) : 3.8f) * 100.f;
+            C.EarthshatterArrestDamageRatio = (N ? N->Param(TEXT("arrestDamagePercent"), 115.f) : 115.f) * 0.01f;
+            C.EarthshatterArrestToughness = N ? N->Param(TEXT("arrestToughness"), 280.f) : 280.f;
+            C.EarthshatterArrestStunSeconds = N ? N->Param(TEXT("arrestStunSeconds"), 1.5f) : 1.5f;
+            C.EarthshatterArrestKnockbackCM = N ? N->Param(TEXT("arrestKnockbackCM"), 200.f) : 200.f;
+            C.EarthshatterMaxCarryTargets = FMath::Max(1, FMath::RoundToInt(N ? N->Param(TEXT("maxCarryTargets"), 5.f) : 5.f));
+            C.EarthshatterCarryKnockdownSeconds = N ? N->Param(TEXT("carryKnockdownSeconds"), 1.4f) : 1.4f;
+            C.EarthshatterArrestCarryKnockdownSeconds = N ? N->Param(TEXT("arrestCarryKnockdownSeconds"), 1.7f) : 1.7f;
+            C.EarthshatterCarryArrestBonusPerTarget = (N ? N->Param(TEXT("carryArrestBonusPercentPerTarget"), 8.f) : 8.f) * 0.01f;
+            C.EarthshatterCarryArrestBonusMaxStacks = FMath::Max(0, FMath::RoundToInt(N ? N->Param(TEXT("carryArrestBonusMaxStacks"), 3.f) : 3.f));
         }
         // Core B: 战阵连击 (vanguardComboCore, mutually exclusive with Core A)
         else if (RankOf(TEXT("vanguardComboCore")) > 0)
@@ -158,10 +168,10 @@ FShieldChargeCast UColdSteelStatusModel::ShieldChargeStats(int32 AtLevel, bool b
 
     const auto Mods = ColdSteelMelee::EquippedModifiers(this);
     const float BaseRaw = C.Damage + Strength * StrFactor + ShieldPhysDef * DefFactor;
-    C.Damage = FMath::RoundToFloat(BaseRaw * (1.f + MasteryBonus) * (1.f + SpecDamageBonus) * float(Mods.AllAttackDamage));
+    C.Damage = FMath::RoundToFloat(BaseRaw * (1.f + MasteryBonus) * (1.f + SpecDamageBonus) * float(Mods.AllAttackDamage) * ShieldModDamageMul);
     C.KnockbackCM *= float(Mods.AllAttackKnockback);
     C.ChargeDistanceCM *= float(Mods.MartialRange);
-    C.CooldownSeconds = FMath::Max(2.5f, (C.CooldownSeconds - SpecCooldownReduction) * float(Mods.MartialCooldownMultiplier()));
+    C.CooldownSeconds = FMath::Max(2.5f, (C.CooldownSeconds - SpecCooldownReduction) * float(Mods.MartialCooldownMultiplier()) * ShieldModCooldownMul);
     C.StaminaCost = float(ColdSteelMelee::ModifiedAttackStamina(
         C.StaminaCost * (1.f - SpecStaminaReduction), Mods.Stamina, ColdSteelMelee::TemporaryModifiers(this).Stamina, this));
     if (AtLevel < 0 && CurrentPawn.IsValid())
@@ -236,9 +246,8 @@ void UColdSteelStatusModel::RestoreShieldChargeStamina(float StaminaAmount)
 {
     if (StaminaAmount <= 0.f) return;
     if (CurrentPawn.IsValid() && !CurrentPawn->HasAuthority()) return;
-    const float MaxStam = FMath::Max(1.f, MaxStamina());
     const float Before = Current.Stamina;
-    Current.Stamina = FMath::Clamp(Before + StaminaAmount, 0.f, MaxStam);
+    RefundOathStamina(StaminaAmount);
     if (Current.Stamina > Before)
     {
         if (Current.Stamina > 0.f) Current.bSprintExhausted = false;
@@ -267,9 +276,8 @@ void UColdSteelStatusModel::ApplyShieldChargeReflux(float CooldownSeconds, float
     }
     if (StaminaAmount > 0.f)
     {
-        const float MaxStam = FMath::Max(1.f, MaxStamina());
         const float Before = Current.Stamina;
-        Current.Stamina = FMath::Clamp(Before + StaminaAmount, 0.f, MaxStam);
+        RefundOathStamina(StaminaAmount);
         if (Current.Stamina > Before)
         {
             if (Current.Stamina > 0.f) Current.bSprintExhausted = false;

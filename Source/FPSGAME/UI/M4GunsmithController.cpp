@@ -23,7 +23,9 @@ bool AFPSGAMEPlayerController::OpenGunsmith(const FString& Instance)
     if(EnhancementPanel)CloseEnhancement();
     if(GunsmithPanel)return false;
     auto* P=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();auto* G=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
-    const FString Id=Instance.IsEmpty()?(P->Equipped()?P->Equipped()->InstanceId:TEXT("")):Instance;
+    FString Id=Instance.IsEmpty()?(P->Equipped()?P->Equipped()->InstanceId:TEXT("")):Instance;
+    if(Instance.IsEmpty()&&(Id.IsEmpty()||!G->Supports(P->Equipped()->Definition))&&P->ActiveShield()&&G->Supports(P->ActiveShield()->Definition))
+        Id=P->ActiveShield()->InstanceId;
     if(!G->Begin(Id))return false;
     UWidgetBlueprintLibrary::CancelDragDrop();
     if(WeatherPanel&&WeatherPanel->IsPanelOpen())WeatherPanel->SetPanelOpen(false);
@@ -52,6 +54,11 @@ void AFPSGAMEPlayerController::CloseGunsmith()
     }
     GunsmithPanel->SetAimPreview(false);GunsmithPanel->RemoveFromParent();GunsmithPanel=nullptr;
     G->Close();
-    if(auto* C=Cast<AFPSGAMECharacter>(GetPawn()))C->ApplyColdSteelProfile(GetGameInstance()->GetSubsystem<UColdSteelStatusModel>());
+    if(auto* C=Cast<AFPSGAMECharacter>(GetPawn()))
+    {
+        C->SetGunsmithAimPreview(false);
+        C->SetGunsmithInspection(false);
+        C->ApplyColdSteelProfile(GetGameInstance()->GetSubsystem<UColdSteelStatusModel>());
+    }
     SetIgnoreMoveInput(false);SetIgnoreLookInput(false);bShowMouseCursor=false;SetInputMode(FInputModeGameOnly());
 }

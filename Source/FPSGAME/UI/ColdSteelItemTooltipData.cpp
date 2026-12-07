@@ -340,6 +340,55 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
                 Delta(C,ColdSteelWeaponText::ToughnessMultiplier,(S.Tool.ToughnessDamage-1)*100,TEXT("%"));
                 Delta(C,TEXT("暴击率"),S.Tool.CriticalChanceAdd,TEXT("%"));
             }
+            else if(G->IsShield(I.Definition))
+            {
+                Delta(C,TEXT("物理防御"),(S.Shield.PhysicalDefense-1)*100,TEXT("%"));
+                Delta(C,TEXT("物理防御值"),S.Shield.PhysicalDefenseAdd,TEXT(""));
+                Delta(C,TEXT("魔法防御"),(S.Shield.MagicDefense-1)*100,TEXT("%"));
+                Delta(C,TEXT("魔法防御值"),S.Shield.MagicDefenseAdd,TEXT(""));
+                Delta(C,ColdSteelWeaponText::ShieldGuardStamina,(S.Shield.GuardStamina-1)*100,TEXT("%"),true);
+                Delta(C,ColdSteelWeaponText::ShieldParryWindow,(S.Shield.ParryWindow-1)*100,TEXT("%"));
+                Delta(C,TEXT("弹反眩晕时间"),(S.Shield.ParryStun-1)*100,TEXT("%"));
+                Delta(C,TEXT("防御时伤害减免"),S.Shield.BlockReductionAdd*100,TEXT("%"));
+                Delta(C,TEXT("远程伤害减免"),S.Shield.RangedDamageReduction*100,TEXT("%"));
+                Delta(C,TEXT("物理伤害减免"),S.Shield.PhysicalDamageReduction*100,TEXT("%"));
+                Delta(C,TEXT("魔法伤害减免"),S.Shield.MagicDamageReduction*100,TEXT("%"));
+                Delta(C,TEXT("防御远程攻击时体力消耗"),(S.Shield.GuardRangedStamina-1)*100,TEXT("%"),true);
+                Delta(C,TEXT("防御魔法攻击时体力消耗"),(S.Shield.GuardMagicStamina-1)*100,TEXT("%"),true);
+                Delta(C,TEXT("防御时移动速度"),(S.Shield.GuardMoveSpeed-1)*100,TEXT("%"));
+                Delta(C,TEXT("举盾与收盾速度"),(S.Shield.GuardRaiseSpeed-1)*100,TEXT("%"));
+                Delta(C,TEXT("盾系武技伤害"),(S.Shield.SkillDamage-1)*100,TEXT("%"));
+                Delta(C,TEXT("非飞盾盾系武技伤害"),(S.Shield.NonThrowSkillDamage-1)*100,TEXT("%"));
+                Delta(C,TEXT("防御时返还近战伤害"),S.Shield.GuardMeleeReflectRatio*100,TEXT("%"));
+                Delta(C,TEXT("所有动作体力消耗"),(S.Shield.ActionStamina-1)*100,TEXT("%"),true);
+                Delta(C,TEXT("所有武技冷却时间"),(S.Shield.MartialCooldown-1)*100,TEXT("%"),true);
+                Delta(C,TEXT("盾牌猛击伤害"),(S.Shield.SlamDamage-1)*100,TEXT("%"));
+                Delta(C,TEXT("复仇飞盾伤害"),(S.Shield.ThrowDamage-1)*100,TEXT("%"));
+                if(S.Shield.ThrowBleedChance>0.&&S.Shield.ThrowBleedStacks>0)
+                {
+                    Row(C,TEXT("飞盾流血"),FString::Printf(TEXT("%.0f%% 几率施加 %d 层 · %.0f s"),
+                        S.Shield.ThrowBleedChance*100.,S.Shield.ThrowBleedStacks,S.Shield.ThrowBleedSeconds>0.?S.Shield.ThrowBleedSeconds:5.),1);
+                    C.Rows.Last().bInlineStatModifier=true;
+                }
+                if(S.Shield.SlamBleedChance>0.&&S.Shield.SlamBleedStacks>0)
+                {
+                    Row(C,TEXT("猛击流血"),FString::Printf(TEXT("%.0f%% 几率施加 %d 层 · %.0f s"),
+                        S.Shield.SlamBleedChance*100.,S.Shield.SlamBleedStacks,S.Shield.SlamBleedSeconds>0.?S.Shield.SlamBleedSeconds:5.),1);
+                    C.Rows.Last().bInlineStatModifier=true;
+                }
+                if(S.Shield.BashBleedChance>0.&&S.Shield.BashBleedStacks>0)
+                {
+                    Row(C,TEXT("盾击流血"),FString::Printf(TEXT("%.0f%% 几率施加 %d 层 · %.0f s"),
+                        S.Shield.BashBleedChance*100.,S.Shield.BashBleedStacks,S.Shield.BashBleedSeconds>0.?S.Shield.BashBleedSeconds:5.),1);
+                    C.Rows.Last().bInlineStatModifier=true;
+                }
+                Delta(C,TEXT("盾击击退"),(S.Shield.BashKnockback-1)*100,TEXT("%"));
+                Delta(C,TEXT("盾系武技冷却时间"),(S.Shield.SkillCooldown-1)*100,TEXT("%"),true);
+                Delta(C,TEXT("复仇飞盾冷却时间"),(S.Shield.ShieldThrowCooldown-1)*100,TEXT("%"),true);
+                Delta(C,TEXT("主手持枪后坐力"),(S.Shield.FirearmRecoil-1)*100,TEXT("%"),true);
+                Delta(C,TEXT("主手持枪稳定性"),S.Shield.FirearmStabilityBonus*100,TEXT("%"));
+                Delta(C,TEXT("主手持枪换弹速度"),(S.Shield.FirearmReloadSpeed-1)*100,TEXT("%"));
+            }
             else if(G->IsBow(I.Definition))
             {
                 Delta(C,ColdSteelWeaponText::BaseDamageModifier,(S.Bow.Damage-1)*100,TEXT("%"));
@@ -432,7 +481,7 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
     }
     auto& Main=Out.Cards.AddDefaulted_GetRef();Main.MinimumWidth=460;
     const TArray<TSharedPtr<FJsonValue>>* Stats=nullptr;
-    FGunsmithStats S;if(Weapon){S=G->CalculateItem(I,Parts);ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(S,Model);}
+    FGunsmithStats S;if(Weapon){S=G->CalculateItem(I,Parts);ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(S,Model,&I);}
     const bool bConsumable=ColdSteelConsumable::IsConsumable(O.Get());
     if(!bConsumable&&O->TryGetArrayField(TEXT("stats"),Stats))for(const auto& V:*Stats){const auto St=V->AsObject();const FString Label=String(St,TEXT("name"),String(St,TEXT("label")));FString Val=St->HasField(TEXT("value"))?Value(St->Values[TEXT("value")]):TEXT("");
         // 枪/剑/杖的攻防展示走下面的计算行，目录 stats 里的静态行（含转轮的
@@ -458,6 +507,8 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
     const FString WeaponType=String(O,TEXT("weaponTypeTag"),String(O,TEXT("weaponType")));
     const FString WeaponTypeLabel=WeaponType==TEXT("spellbook")?TEXT("魔法书"):WeaponType==TEXT("shield")?TEXT("盾牌"):WeaponType;
     Row(Main,DF::WeaponType,WeaponTypeLabel);Row(Main,DF::EquipSlot,EquipSlotLabel(String(O,TEXT("equipSlot"))));
+    if(ColdSteelInventory::IsShield(I))
+        Note(Main,TEXT("握持"),TEXT("仅限副手槽 · 当前武器组激活时生效；主手装备双手武器时不可并用"));
     const J Defense=Object(O,TEXT("defense"));
     const bool HammerMotion=PojunGrip::UsesHammerMotion(I);
     if(!HammerMotion&&ColdSteelInventory::IsTwoHandedSword(I)){
@@ -657,12 +708,12 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
     }else if(ColdSteelInventory::IsShield(I)){
         const FShieldStats Shield=ColdSteelShield::Evaluate(I,Model);
         Section(Main,TEXT("盾牌防御与强化"));
-        Row(Main,DF::Defense,N(Shield.PhysicalDefense));
-        Row(Main,TEXT("基础物理防御"),N(Shield.BasePhysicalDefense));
+        Main.Rows.Add(FColdSteelTooltipRow::Metric(FName(DF::Defense.Id),ColdSteelWeaponText::PhysicalDefense,N(Shield.PhysicalDefense)));
+        Row(Main,DF::BasePhysicalDefense,N(Shield.BasePhysicalDefense));
         if(Shield.MagicDefense>0.||Shield.BaseMagicDefense>0.)
         {
-            Row(Main,DF::MagicDefense,N(Shield.MagicDefense));
-            Row(Main,TEXT("基础魔法防御"),N(Shield.BaseMagicDefense));
+            Main.Rows.Add(FColdSteelTooltipRow::Metric(FName(DF::MagicDefense.Id),ColdSteelWeaponText::MagicDefense,N(Shield.MagicDefense)));
+            Row(Main,DF::BaseMagicDefense,N(Shield.BaseMagicDefense));
         }
         Row(Main,DF::EnhancementLimit,TEXT("+")+FString::FromInt(Shield.MaxEnhanceLevel));
         {
@@ -676,19 +727,86 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
             R.FieldId=FName(DF::MagicDefenseFormula.Id);R.Label=DF::MagicDefenseFormula.Label;
             R.Value=ColdSteelShield::FormatMagicFormula(Shield);R.bStacked=true;
         }
-        const int32 ShieldPreviewStart=Main.Rows.Num();
-        Section(Main,TEXT("持盾防御特性"));
-        Delta(Main,DF::ShieldGuardStamina.Label,Shield.GuardStaminaDeltaRatio()*100.,DF::ShieldGuardStamina.Unit,true);
-        Main.Rows.Last().FieldId=FName(DF::ShieldGuardStamina.Id);
-        Delta(Main,DF::ShieldParryWindow.Label,Shield.ParryWindowDeltaRatio()*100.,DF::ShieldParryWindow.Unit,false);
-        Main.Rows.Last().FieldId=FName(DF::ShieldParryWindow.Id);
-        const double ShieldStamina=RuneSwordGuardTuning::BlockStamina*Shield.GuardStaminaMultiplier*(Model?Model->ActionStaminaMultiplier():1.);
+        // 悬停缩略仅走 Summary + SummaryPreview（见 Docs/UI/shield-tooltip-summary-standard-20261206.md）；
+        // 主卡完整承载「防御」分组实值与「持盾特性」明细，供固定详情战斗参数与其他消费者使用。
+        Section(Main,TEXT("持盾特性"));
+        const double ShieldStamina=RuneSwordGuardTuning::BlockStamina*Shield.GuardStaminaMultiplier*(Model?Model->SetEffect(TEXT("actionStaminaCost")):1.);
         const double ShieldParry=RuneSwordGuardTuning::ParrySeconds*Shield.ParryWindowMultiplier;
-        Row(Main,DF::BlockReduction,N((1.-RuneSwordGuardTuning::DamageTakenRatio)*100.)+DF::BlockReduction.Unit);
-        Row(Main,DF::BlockStaminaCost,N(ShieldStamina));
-        Row(Main,TEXT("弹反判定时间"),ColdSteelOneHandedGuardTooltip::FormatSeconds(ShieldParry)+TEXT(" s"));
-        Note(Main,TEXT("握持"),TEXT("仅限副手槽 · 当前武器组激活时生效；主手装备双手武器时不可并用"));
-        for(int32 Index=ShieldPreviewStart;Index<Main.Rows.Num();++Index)Main.Rows[Index].bPreview=true;
+        const double ShieldMovePct=FMath::Clamp(RuneSwordGuardTuning::MoveMultiplier*Shield.Modifiers.GuardMoveSpeed,0.2,1.0)*100.;
+        Row(Main,DF::ShieldBlockReduction,N(FMath::Clamp((1.-RuneSwordGuardTuning::DamageTakenRatio)+Shield.Modifiers.BlockReductionAdd,0.,0.95)*100.)+DF::ShieldBlockReduction.Unit);
+        Row(Main,DF::ShieldBlockStamina,N(ShieldStamina));
+        Row(Main,DF::ShieldParrySeconds,ColdSteelOneHandedGuardTooltip::FormatSeconds(ShieldParry)+DF::ShieldParrySeconds.Unit);
+        Row(Main,DF::ShieldGuardMoveSpeed,FString::Printf(TEXT("%.0f%%"),ShieldMovePct));
+        Delta(Main,DF::ShieldGuardStamina.Label,Shield.GuardStaminaDeltaRatio()*100.,DF::ShieldGuardStamina.Unit,true);
+        if(!Main.Rows.IsEmpty()&&Main.Rows.Last().Label==DF::ShieldGuardStamina.Label)Main.Rows.Last().FieldId=FName(DF::ShieldGuardStamina.Id);
+        Delta(Main,DF::ShieldParryWindow.Label,Shield.ParryWindowDeltaRatio()*100.,DF::ShieldParryWindow.Unit,false);
+        if(!Main.Rows.IsEmpty()&&Main.Rows.Last().Label==DF::ShieldParryWindow.Label)Main.Rows.Last().FieldId=FName(DF::ShieldParryWindow.Id);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.GuardRaiseSpeed,1.))
+        {
+            Delta(Main,DF::ShieldGuardRaiseSpeed.Label,(Shield.Modifiers.GuardRaiseSpeed-1.)*100.,DF::ShieldGuardRaiseSpeed.Unit,false);
+            if(!Main.Rows.IsEmpty()&&Main.Rows.Last().Label==DF::ShieldGuardRaiseSpeed.Label)Main.Rows.Last().FieldId=FName(DF::ShieldGuardRaiseSpeed.Id);
+        }
+        if(!FMath::IsNearlyEqual(Shield.ParryStunMultiplier,1.))
+            Row(Main,DF::ShieldParryStunSeconds,FString::Printf(TEXT("%.2f s"),RuneSwordGuardTuning::ParryStunSeconds*Shield.ParryStunMultiplier),Shield.ParryStunMultiplier>1.?1:-1);
+        if(Shield.Modifiers.PhysicalDamageReduction>0.)
+            Row(Main,TEXT("物理伤害减免"),N(Shield.Modifiers.PhysicalDamageReduction*100.)+TEXT("%"),1);
+        if(Shield.Modifiers.MagicDamageReduction>0.)
+            Row(Main,TEXT("魔法伤害减免"),N(Shield.Modifiers.MagicDamageReduction*100.)+TEXT("%"),1);
+        if(Shield.Modifiers.RangedDamageReduction>0.)
+            Row(Main,TEXT("远程伤害减免"),N(Shield.Modifiers.RangedDamageReduction*100.)+TEXT("%"),1);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.GuardRangedStamina,1.))
+            Delta(Main,TEXT("防御远程攻击时体力消耗"),(Shield.Modifiers.GuardRangedStamina-1.)*100.,TEXT("%"),true);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.GuardMagicStamina,1.))
+            Delta(Main,TEXT("防御魔法攻击时体力消耗"),(Shield.Modifiers.GuardMagicStamina-1.)*100.,TEXT("%"),true);
+        if(Shield.Modifiers.GuardMeleeReflectRatio>0.)
+            Row(Main,TEXT("防御时返还近战伤害"),N(Shield.Modifiers.GuardMeleeReflectRatio*100.)+TEXT("%"),1);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.SkillDamage,1.))
+            Delta(Main,TEXT("盾系武技伤害"),(Shield.Modifiers.SkillDamage-1.)*100.,TEXT("%"),false);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.NonThrowSkillDamage,1.))
+            Delta(Main,TEXT("非飞盾盾系武技伤害"),(Shield.Modifiers.NonThrowSkillDamage-1.)*100.,TEXT("%"),false);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.SlamDamage,1.))
+            Delta(Main,TEXT("盾牌猛击伤害"),(Shield.Modifiers.SlamDamage-1.)*100.,TEXT("%"),false);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.ThrowDamage,1.))
+            Delta(Main,TEXT("复仇飞盾伤害"),(Shield.Modifiers.ThrowDamage-1.)*100.,TEXT("%"),false);
+        if(Shield.Modifiers.ThrowBleedChance>0.&&Shield.Modifiers.ThrowBleedStacks>0)
+        {
+            Row(Main,TEXT("飞盾流血"),FString::Printf(TEXT("%.0f%% 几率施加 %d 层 · %.0f s"),
+                Shield.Modifiers.ThrowBleedChance*100.,Shield.Modifiers.ThrowBleedStacks,
+                Shield.Modifiers.ThrowBleedSeconds>0.?Shield.Modifiers.ThrowBleedSeconds:5.),1);
+            Main.Rows.Last().bInlineStatModifier=true;
+        }
+        if(Shield.Modifiers.SlamBleedChance>0.&&Shield.Modifiers.SlamBleedStacks>0)
+        {
+            Row(Main,TEXT("猛击流血"),FString::Printf(TEXT("%.0f%% 几率施加 %d 层 · %.0f s"),
+                Shield.Modifiers.SlamBleedChance*100.,Shield.Modifiers.SlamBleedStacks,
+                Shield.Modifiers.SlamBleedSeconds>0.?Shield.Modifiers.SlamBleedSeconds:5.),1);
+            Main.Rows.Last().bInlineStatModifier=true;
+        }
+        if(Shield.Modifiers.BashBleedChance>0.&&Shield.Modifiers.BashBleedStacks>0)
+        {
+            Row(Main,TEXT("盾击流血"),FString::Printf(TEXT("%.0f%% 几率施加 %d 层 · %.0f s"),
+                Shield.Modifiers.BashBleedChance*100.,Shield.Modifiers.BashBleedStacks,
+                Shield.Modifiers.BashBleedSeconds>0.?Shield.Modifiers.BashBleedSeconds:5.),1);
+            Main.Rows.Last().bInlineStatModifier=true;
+        }
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.BashKnockback,1.))
+            Delta(Main,TEXT("盾击击退"),(Shield.Modifiers.BashKnockback-1.)*100.,TEXT("%"),false);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.ActionStamina,1.))
+            Delta(Main,TEXT("所有动作体力消耗"),(Shield.Modifiers.ActionStamina-1.)*100.,TEXT("%"),true);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.MartialCooldown,1.))
+            Delta(Main,TEXT("所有武技冷却时间"),(Shield.Modifiers.MartialCooldown-1.)*100.,TEXT("%"),true);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.SkillCooldown,1.))
+            Delta(Main,TEXT("盾系武技冷却时间"),(Shield.Modifiers.SkillCooldown-1.)*100.,TEXT("%"),true);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.ShieldThrowCooldown,1.))
+            Delta(Main,TEXT("复仇飞盾冷却时间"),(Shield.Modifiers.ShieldThrowCooldown-1.)*100.,TEXT("%"),true);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.FirearmRecoil,1.))
+            Delta(Main,TEXT("主手持枪后坐力"),(Shield.Modifiers.FirearmRecoil-1.)*100.,TEXT("%"),true);
+        if(!FMath::IsNearlyZero(Shield.Modifiers.FirearmStabilityBonus))
+            Delta(Main,TEXT("主手持枪稳定性"),Shield.Modifiers.FirearmStabilityBonus*100.,TEXT("%"),false);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.FirearmReloadSpeed,1.))
+            Delta(Main,TEXT("主手持枪换弹速度"),(Shield.Modifiers.FirearmReloadSpeed-1.)*100.,TEXT("%"),false);
+        if(Shield.Modifiers.bNotchedRim)
+            Row(Main,TEXT("ADS 凹槽架枪"),TEXT("瞄准时自动架入凹槽中心 · 快降盾换弹"),1);
     }else if(I.Definition==TEXT("ue_alchemy_spellbook")){
         Section(Main,TEXT("魔攻与强化"));AppendColdSteelTooltipMagicFormula(I,Model,Main);
         if(const auto* Enhancement=Model?Model->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>():nullptr)

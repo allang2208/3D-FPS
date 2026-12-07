@@ -174,7 +174,7 @@ TArray<FMetric> Metrics(const FColdSteelItem& Item,UColdSteelStatusModel* Model,
     if(G&&G->Weapon(Item.Definition))
     {
         auto S=G->CalculateItem(Item,G->Installed(Item));
-        ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(S,Model);
+        ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(S,Model,&Item);
         const auto Damage=ColdSteelWeaponStats::DamageParts(Item,Model,S);
         AddField(ColdSteelDetail::Fields::Damage,Damage.Total(),2);
         AddField(ColdSteelDetail::Fields::BasePhysical,Damage.BasePhysical,2,false,false);
@@ -311,12 +311,38 @@ TArray<FMetric> Metrics(const FColdSteelItem& Item,UColdSteelStatusModel* Model,
     else if(ColdSteelInventory::IsShield(Item))
     {
         const FShieldStats Shield=ColdSteelShield::Evaluate(Item,Model);
-        if(Shield.PhysicalDefense>0.)AddField(ColdSteelDetail::Fields::Defense,Shield.PhysicalDefense,0,false,true,1);
-        if(Shield.MagicDefense>0.)AddField(ColdSteelDetail::Fields::MagicDefense,Shield.MagicDefense,0,false,true,1);
-        const double StaminaPct=Shield.GuardStaminaDeltaRatio()*100.;
-        if(!FMath::IsNearlyZero(StaminaPct))AddField(ColdSteelDetail::Fields::ShieldGuardStamina,StaminaPct,0,true,true,StaminaPct<0.?1:-1);
-        const double ParryPct=Shield.ParryWindowDeltaRatio()*100.;
-        if(!FMath::IsNearlyZero(ParryPct))AddField(ColdSteelDetail::Fields::ShieldParryWindow,ParryPct,0,false,true,ParryPct>0.?1:-1);
+        const double BlockReductionPct=FMath::Clamp((1.-RuneSwordGuardTuning::DamageTakenRatio)+Shield.Modifiers.BlockReductionAdd,0.,0.95)*100.;
+        const double BlockStamina=RuneSwordGuardTuning::BlockStamina*Shield.GuardStaminaMultiplier*(Model?Model->SetEffect(TEXT("actionStaminaCost")):1.);
+        const double ParrySeconds=RuneSwordGuardTuning::ParrySeconds*Shield.ParryWindowMultiplier;
+        const double GuardMovePct=FMath::Clamp(RuneSwordGuardTuning::MoveMultiplier*Shield.Modifiers.GuardMoveSpeed,0.2,1.0)*100.;
+        Add(ColdSteelDetail::Fields::Defense.Id,ColdSteelWeaponText::PhysicalDefense,Shield.PhysicalDefense,TEXT(""),0,false,true,0);
+        if(Shield.MagicDefense>0.||Shield.BaseMagicDefense>0.)
+            Add(ColdSteelDetail::Fields::MagicDefense.Id,ColdSteelWeaponText::MagicDefense,Shield.MagicDefense,TEXT(""),0,false,true,0);
+        AddField(ColdSteelDetail::Fields::ShieldBlockReduction,BlockReductionPct,0,false,true,0);
+        AddField(ColdSteelDetail::Fields::ShieldBlockStamina,BlockStamina,2,true,true,0);
+        AddField(ColdSteelDetail::Fields::ShieldParrySeconds,ParrySeconds,3,false,true,0);
+        AddField(ColdSteelDetail::Fields::ShieldGuardMoveSpeed,GuardMovePct,0,false,true,0);
+        // Secondary comparable shield metrics (comparison only; non-core hover traits are curated in SummaryPreview).
+        AddField(ColdSteelDetail::Fields::ShieldGuardRaiseSpeed,(Shield.Modifiers.GuardRaiseSpeed-1.)*100.,0,false,false,0);
+        AddField(ColdSteelDetail::Fields::ShieldParryStunSeconds,RuneSwordGuardTuning::ParryStunSeconds*Shield.ParryStunMultiplier,2,false,false,0);
+        if(Shield.Modifiers.PhysicalDamageReduction>0.)Add(TEXT("shield_opt:phys_dr"),TEXT("物理伤害减免"),Shield.Modifiers.PhysicalDamageReduction*100.,TEXT("%"),0,false,false);
+        if(Shield.Modifiers.MagicDamageReduction>0.)Add(TEXT("shield_opt:magic_dr"),TEXT("魔法伤害减免"),Shield.Modifiers.MagicDamageReduction*100.,TEXT("%"),0,false,false);
+        if(Shield.Modifiers.RangedDamageReduction>0.)Add(TEXT("shield_opt:ranged_dr"),TEXT("远程伤害减免"),Shield.Modifiers.RangedDamageReduction*100.,TEXT("%"),0,false,false);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.GuardRangedStamina,1.))Add(TEXT("shield_opt:guard_ranged_stamina"),TEXT("防御远程体力消耗"),(Shield.Modifiers.GuardRangedStamina-1.)*100.,TEXT("%"),0,true,false);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.GuardMagicStamina,1.))Add(TEXT("shield_opt:guard_magic_stamina"),TEXT("防御魔法体力消耗"),(Shield.Modifiers.GuardMagicStamina-1.)*100.,TEXT("%"),0,true,false);
+        if(Shield.Modifiers.GuardMeleeReflectRatio>0.)Add(TEXT("shield_opt:melee_reflect"),TEXT("防御时返还近战伤害"),Shield.Modifiers.GuardMeleeReflectRatio*100.,TEXT("%"),0,false,false);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.SkillDamage,1.))Add(TEXT("shield_opt:skill_damage"),TEXT("盾系武技伤害"),(Shield.Modifiers.SkillDamage-1.)*100.,TEXT("%"),0,false,false);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.NonThrowSkillDamage,1.))Add(TEXT("shield_opt:non_throw_skill_damage"),TEXT("非飞盾盾系武技伤害"),(Shield.Modifiers.NonThrowSkillDamage-1.)*100.,TEXT("%"),0,false,false);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.SlamDamage,1.))Add(TEXT("shield_opt:slam_damage"),TEXT("盾牌猛击伤害"),(Shield.Modifiers.SlamDamage-1.)*100.,TEXT("%"),0,false,false);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.ThrowDamage,1.))Add(TEXT("shield_opt:throw_damage"),TEXT("复仇飞盾伤害"),(Shield.Modifiers.ThrowDamage-1.)*100.,TEXT("%"),0,false,false);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.BashKnockback,1.))Add(TEXT("shield_opt:bash_knockback"),TEXT("盾击击退"),(Shield.Modifiers.BashKnockback-1.)*100.,TEXT("%"),0,false,false);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.ActionStamina,1.))Add(TEXT("shield_opt:action_stamina"),TEXT("所有动作体力消耗"),(Shield.Modifiers.ActionStamina-1.)*100.,TEXT("%"),0,true,false);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.MartialCooldown,1.))Add(TEXT("shield_opt:martial_cooldown"),TEXT("所有武技冷却时间"),(Shield.Modifiers.MartialCooldown-1.)*100.,TEXT("%"),0,true,false);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.SkillCooldown,1.))Add(TEXT("shield_opt:skill_cooldown"),TEXT("盾系武技冷却时间"),(Shield.Modifiers.SkillCooldown-1.)*100.,TEXT("%"),0,true,false);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.ShieldThrowCooldown,1.))Add(TEXT("shield_opt:throw_cooldown"),TEXT("复仇飞盾冷却时间"),(Shield.Modifiers.ShieldThrowCooldown-1.)*100.,TEXT("%"),0,true,false);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.FirearmRecoil,1.))Add(TEXT("shield_opt:firearm_recoil"),TEXT("主手持枪后坐力"),(Shield.Modifiers.FirearmRecoil-1.)*100.,TEXT("%"),0,true,false);
+        if(!FMath::IsNearlyZero(Shield.Modifiers.FirearmStabilityBonus))Add(TEXT("shield_opt:firearm_stability"),TEXT("主手持枪稳定性"),Shield.Modifiers.FirearmStabilityBonus*100.,TEXT("%"),0,false,false);
+        if(!FMath::IsNearlyEqual(Shield.Modifiers.FirearmReloadSpeed,1.))Add(TEXT("shield_opt:firearm_reload"),TEXT("主手持枪换弹速度"),(Shield.Modifiers.FirearmReloadSpeed-1.)*100.,TEXT("%"),0,false,false);
     }
     else if(Item.Definition==TEXT("ue_alchemy_spellbook"))
     {
@@ -366,6 +392,146 @@ TArray<FMetric> Metrics(const FColdSteelItem& Item,UColdSteelStatusModel* Model,
     }
     return Result;
 }
+
+/**
+ * 盾系列悬停缩略特性预览（见 Docs/UI/shield-tooltip-summary-standard-20261206.md）：
+ * 只呈现核心 6 格之外的非默认特性；正向特性在上、减益代价在下且绝不截断；上限 6 行。
+ */
+void BuildShieldSummaryPreview(const FColdSteelItem& Item,UColdSteelStatusModel* Model,UGunsmithSystem* G,const TArray<FMetric>& Values,TArray<FColdSteelTooltipRow>& Out)
+{
+    Out.Reset();
+    const FShieldStats Shield=ColdSteelShield::Evaluate(Item,Model);
+    const FShieldModifiers& M=Shield.Modifiers;
+    int32 InstalledSlots=0,TotalSlots=0;
+    if(G&&G->IsShield(Item.Definition))
+    {
+        const TArray<FString> Slots=G->Slots(Item.Definition);
+        TotalSlots=Slots.Num();
+        const FGunsmithParts Parts=G->Installed(Item);
+        for(const FString& Slot:Slots)
+            if(const FString* Id=Parts.Find(Slot);Id&&G->Option(Item.Definition,Slot,*Id))++InstalledSlots;
+    }
+
+    TArray<FColdSteelTooltipRow> Gains,Drawbacks;
+    auto Push=[&](const FString& Label,const FString& Value,int32 Tone,bool bInline=false)
+    {
+        FColdSteelTooltipRow Row{Label,Value,Tone,false};
+        Row.bInlineStatModifier=bInline;
+        (Tone<0?Drawbacks:Gains).Add(MoveTemp(Row));
+    };
+    auto PushSignedPct=[&](const TCHAR* Label,double Pct,bool LowerBetter)
+    {
+        if(FMath::Abs(Pct)<0.05)return;
+        const FString Text=(Pct>0.?TEXT("+"):TEXT(""))+Format(Pct,0)+TEXT("%");
+        const int32 Tone=(Pct>0.)!=LowerBetter?1:-1;
+        Push(Label,Text,Tone);
+    };
+
+    // 1. 常驻减伤
+    if(M.PhysicalDamageReduction>0.)PushSignedPct(TEXT("物理伤害减免"),M.PhysicalDamageReduction*100.,false);
+    if(M.MagicDamageReduction>0.)PushSignedPct(TEXT("魔法伤害减免"),M.MagicDamageReduction*100.,false);
+    if(M.RangedDamageReduction>0.)PushSignedPct(TEXT("远程伤害减免"),M.RangedDamageReduction*100.,false);
+
+    // 2. 签名反制与协同（主手枪械收益项合并为单行，负面项拆出绝不掩盖）
+    if(M.GuardMeleeReflectRatio>0.)Push(TEXT("防御时返还近战伤害"),Format(M.GuardMeleeReflectRatio*100.,0)+TEXT("%"),1,true);
+    {
+        TArray<FString> GunParts;
+        const double RecoilPct=(M.FirearmRecoil-1.)*100.;
+        if(RecoilPct<-0.05)GunParts.Add(TEXT("后坐")+Format(RecoilPct,0)+TEXT("%"));
+        else if(RecoilPct>0.05)PushSignedPct(TEXT("主手持枪后坐力"),RecoilPct,true);
+        const double StabPct=M.FirearmStabilityBonus*100.;
+        if(StabPct>0.05)GunParts.Add(TEXT("稳定+")+Format(StabPct,0)+TEXT("%"));
+        else if(StabPct<-0.05)PushSignedPct(TEXT("主手持枪稳定性"),StabPct,false);
+        const double ReloadPct=(M.FirearmReloadSpeed-1.)*100.;
+        if(ReloadPct>0.05)GunParts.Add(TEXT("换弹+")+Format(ReloadPct,0)+TEXT("%"));
+        else if(ReloadPct<-0.05)PushSignedPct(TEXT("主手持枪换弹速度"),ReloadPct,false);
+        if(M.bNotchedRim)GunParts.Add(TEXT("架枪"));
+        if(!GunParts.IsEmpty())
+            Push(TEXT("主手持枪协同"),FString::Join(GunParts,TEXT(" · ")),1,true);
+    }
+
+    // 2b. 流血触发（三连同参合并为单行「旋刃流血」，其余单独显示）
+    const bool bThrowBleed=M.ThrowBleedChance>0.&&M.ThrowBleedStacks>0;
+    const bool bSlamBleed=M.SlamBleedChance>0.&&M.SlamBleedStacks>0;
+    const bool bBashBleed=M.BashBleedChance>0.&&M.BashBleedStacks>0;
+    const double ThrowSec=M.ThrowBleedSeconds>0.?M.ThrowBleedSeconds:5.;
+    const double SlamSec=M.SlamBleedSeconds>0.?M.SlamBleedSeconds:5.;
+    const double BashSec=M.BashBleedSeconds>0.?M.BashBleedSeconds:5.;
+    if(bThrowBleed&&bSlamBleed&&bBashBleed&&
+       FMath::IsNearlyEqual(M.SlamBleedChance,M.BashBleedChance)&&
+       M.ThrowBleedStacks==M.SlamBleedStacks&&M.SlamBleedStacks==M.BashBleedStacks&&
+       FMath::IsNearlyEqual(ThrowSec,SlamSec)&&FMath::IsNearlyEqual(SlamSec,BashSec))
+    {
+        Push(TEXT("旋刃流血"),FString::Printf(TEXT("飞盾 %s%% · 猛击/盾击 %s%%（%d层/%ss）"),
+            *Format(M.ThrowBleedChance*100.,0),*Format(M.SlamBleedChance*100.,0),M.ThrowBleedStacks,*Format(ThrowSec,0)),1,true);
+    }
+    else
+    {
+        if(bThrowBleed)Push(TEXT("飞盾流血"),FString::Printf(TEXT("%s%% · %d层/%ss"),*Format(M.ThrowBleedChance*100.,0),M.ThrowBleedStacks,*Format(ThrowSec,0)),1,true);
+        if(bSlamBleed&&bBashBleed&&FMath::IsNearlyEqual(M.SlamBleedChance,M.BashBleedChance)&&M.SlamBleedStacks==M.BashBleedStacks&&FMath::IsNearlyEqual(SlamSec,BashSec))
+            Push(TEXT("猛击/盾击流血"),FString::Printf(TEXT("%s%% · %d层/%ss"),*Format(M.SlamBleedChance*100.,0),M.SlamBleedStacks,*Format(SlamSec,0)),1,true);
+        else
+        {
+            if(bSlamBleed)Push(TEXT("猛击流血"),FString::Printf(TEXT("%s%% · %d层/%ss"),*Format(M.SlamBleedChance*100.,0),M.SlamBleedStacks,*Format(SlamSec,0)),1,true);
+            if(bBashBleed)Push(TEXT("盾击流血"),FString::Printf(TEXT("%s%% · %d层/%ss"),*Format(M.BashBleedChance*100.,0),M.BashBleedStacks,*Format(BashSec,0)),1,true);
+        }
+    }
+
+    // 3. 持盾进阶
+    if(!FMath::IsNearlyEqual(M.GuardRangedStamina,1.))PushSignedPct(TEXT("防御远程体力消耗"),(M.GuardRangedStamina-1.)*100.,true);
+    if(!FMath::IsNearlyEqual(M.GuardMagicStamina,1.))PushSignedPct(TEXT("防御魔法体力消耗"),(M.GuardMagicStamina-1.)*100.,true);
+    if(!FMath::IsNearlyEqual(M.GuardRaiseSpeed,1.))PushSignedPct(ColdSteelWeaponText::ShieldGuardRaiseSpeed,(M.GuardRaiseSpeed-1.)*100.,false);
+    if(!FMath::IsNearlyEqual(Shield.ParryStunMultiplier,1.))PushSignedPct(ColdSteelWeaponText::ParryStunSeconds,Shield.ParryStunDeltaRatio()*100.,false);
+
+    // 4. 盾系技能与盾击
+    if(!FMath::IsNearlyEqual(M.SkillDamage,1.))PushSignedPct(TEXT("盾系武技伤害"),(M.SkillDamage-1.)*100.,false);
+    if(!FMath::IsNearlyEqual(M.NonThrowSkillDamage,1.))PushSignedPct(TEXT("非飞盾盾系武技伤害"),(M.NonThrowSkillDamage-1.)*100.,false);
+    if(!FMath::IsNearlyEqual(M.ThrowDamage,1.))PushSignedPct(TEXT("复仇飞盾伤害"),(M.ThrowDamage-1.)*100.,false);
+    if(!FMath::IsNearlyEqual(M.SlamDamage,1.))PushSignedPct(TEXT("盾牌猛击伤害"),(M.SlamDamage-1.)*100.,false);
+    if(!FMath::IsNearlyEqual(M.BashKnockback,1.))PushSignedPct(TEXT("盾击击退"),(M.BashKnockback-1.)*100.,false);
+
+    // 5. 动作体力与冷却周转
+    if(!FMath::IsNearlyEqual(M.ActionStamina,1.))PushSignedPct(TEXT("所有动作体力消耗"),(M.ActionStamina-1.)*100.,true);
+    if(!FMath::IsNearlyEqual(M.MartialCooldown,1.))PushSignedPct(TEXT("所有武技冷却时间"),(M.MartialCooldown-1.)*100.,true);
+    if(!FMath::IsNearlyEqual(M.ShieldThrowCooldown,1.))PushSignedPct(TEXT("复仇飞盾冷却时间"),(M.ShieldThrowCooldown-1.)*100.,true);
+    if(!FMath::IsNearlyEqual(M.SkillCooldown,1.))PushSignedPct(TEXT("盾系武技冷却时间"),(M.SkillCooldown-1.)*100.,true);
+
+    // 6. 词条 bonusStats 透传（兼容未来附带属性词条的魔导/神器盾）
+    for(const auto& V:Values)
+    {
+        if(!V.Key.ToString().StartsWith(TEXT("bonus:")))continue;
+        FString Val=Format(V.Value,V.Digits)+V.Unit;
+        if(!Val.StartsWith(TEXT("+"))&&!Val.StartsWith(TEXT("-")))Val=TEXT("+")+Val;
+        Push(V.Label,Val,V.Tone);
+    }
+
+    if(Gains.IsEmpty()&&Drawbacks.IsEmpty())
+    {
+        if(InstalledSlots>0)
+        {
+            Out.Add({TEXT("已装改造"),FString(),1,true});
+            const FString SlotNote=TotalSlots>0
+                ? FString::Printf(TEXT("已改 %d/%d 槽 · 点击或按 F1 查看明细"),InstalledSlots,TotalSlots)
+                : FString::Printf(TEXT("已改 %d 槽 · 点击或按 F1 查看明细"),InstalledSlots);
+            Out.Add({TEXT("改造进度"),SlotNote,0,false});
+        }
+        return;
+    }
+
+    const FString Heading=InstalledSlots>0
+        ? (TotalSlots>0?FString::Printf(TEXT("持盾特性 · 已改 %d/%d 槽"),InstalledSlots,TotalSlots):FString::Printf(TEXT("持盾特性 · 已改 %d 槽"),InstalledSlots))
+        : TEXT("持盾特性");
+    Out.Add({Heading,FString(),1,true});
+
+    constexpr int32 MaxPreviewRows=6;
+    const int32 KeptDrawbacks=FMath::Min(Drawbacks.Num(),MaxPreviewRows);
+    const int32 KeptGains=FMath::Min(Gains.Num(),MaxPreviewRows-KeptDrawbacks);
+    for(int32 I=0;I<KeptGains;++I)Out.Add(MoveTemp(Gains[I]));
+    for(int32 I=0;I<KeptDrawbacks;++I)Out.Add(MoveTemp(Drawbacks[I]));
+    const int32 Hidden=(Gains.Num()-KeptGains)+(Drawbacks.Num()-KeptDrawbacks);
+    if(Hidden>0)
+        Out.Add({TEXT("其余特性"),FString::Printf(TEXT("另 %d 项 · 点击或按 F1 查看详情"),Hidden),0,false});
+}
 }
 
 bool ResolveColdSteelTooltipSet(const FColdSteelItem& Item,UColdSteelStatusModel* Model,FColdSteelTooltipSetInfo& Out)
@@ -380,6 +546,7 @@ void CompleteColdSteelTooltipSummary(const FColdSteelItem& Item,UColdSteelStatus
     using ColdSteelDetail::EKind;
     if(Weapon)Out.DetailKind=EKind::Firearm;
     else if(IsBow(Item))Out.DetailKind=EKind::Bow;
+    else if(IsShield(Item))Out.DetailKind=EKind::Shield;
     else if(IsStaff(Item)||Item.Definition==TEXT("ue_alchemy_spellbook"))Out.DetailKind=EKind::Magic;
     else if(Text(Item,TEXT("category"))==TEXT("tool"))Out.DetailKind=EKind::Tool;
     else if(IsMeleeWeapon(Item))Out.DetailKind=EKind::Melee;
@@ -446,6 +613,21 @@ void CompleteColdSteelTooltipSummary(const FColdSteelItem& Item,UColdSteelStatus
         for(const TCHAR* Key:{TEXT("damage"),TEXT("attack_interval"),TEXT("melee_stamina"),TEXT("melee_reach")})
             if(const auto* V=Values.FindByPredicate([&](const auto& Entry){return Entry.Key==Key;}))Out.Summary.Add(FColdSteelTooltipRow::Metric(V->Key,V->Label,Format(V->Value,V->Digits)+V->Unit));
     }
+    else if(ColdSteelInventory::IsShield(Item))
+    {
+        // 盾系列装备浮窗缩略标准（Docs/UI/shield-tooltip-summary-standard-20261206.md）：
+        // 顶部 2 列中性核心实值（双防 / 举盾承伤 / 弹反机动），其下按需展示上限 6 行的「持盾特性」预览。
+        for(const TCHAR* Key:{
+            ColdSteelDetail::Fields::Defense.Id,
+            ColdSteelDetail::Fields::MagicDefense.Id,
+            ColdSteelDetail::Fields::ShieldBlockReduction.Id,
+            ColdSteelDetail::Fields::ShieldBlockStamina.Id,
+            ColdSteelDetail::Fields::ShieldParrySeconds.Id,
+            ColdSteelDetail::Fields::ShieldGuardMoveSpeed.Id})
+            if(const auto* V=Values.FindByPredicate([&](const auto& Entry){return Entry.Key==Key;}))
+                Out.Summary.Add(FColdSteelTooltipRow::Metric(V->Key,V->Label,Format(V->Value,V->Digits)+V->Unit));
+        BuildShieldSummaryPreview(Item,Model,G,Values,Out.SummaryPreview);
+    }
     else
     {
         const bool bHasTone=Values.ContainsByPredicate([](const auto& V){return V.Core&&V.Tone!=0;});
@@ -473,7 +655,7 @@ void CompleteColdSteelTooltipSummary(const FColdSteelItem& Item,UColdSteelStatus
         }
         else for(const auto& V:Values)if(V.Core&&Out.Summary.Num()<4)Out.Summary.Add(FColdSteelTooltipRow::Metric(V.Key,V.Label,Format(V.Value,V.Digits)+V.Unit));
     }
-    if(ColdSteelInventory::IsShield(Item))Out.ValueScope=TEXT("物理防御与魔法防御随强化等级成长，仅装备于当前武器组副手槽时生效；防御体力与弹反窗口加成在持盾格挡时生效。");
+    if(ColdSteelInventory::IsShield(Item))Out.ValueScope=TEXT("物理与魔法防御随强化等级成长，仅装备于当前武器组副手槽时生效；防御减伤、耗体、弹反与移速为持盾格挡实值（主手双手武器不可并用）。");
     else if(Item.Definition==TEXT("ue_alchemy_spellbook"))Out.ValueScope=TEXT("装备魔攻按当前智力、精神与强化等级计算；装备于当前副手时生效。");
     else if(ColdSteelInventory::IsBow(Item))Out.ValueScope=ColdSteelWeaponText::BowScope;
     else if(PojunGrip::Installed(Item))Out.ValueScope=TEXT("按破军长柄的双手锤式普通挥击计算攻击距离和单次攻击体力。");
@@ -562,12 +744,18 @@ void CompleteColdSteelTooltipSummary(const FColdSteelItem& Item,UColdSteelStatus
             Out.Comparison.Add(FColdSteelTooltipRow::Metric(TEXT("quick_hit_mode"),TEXT("快速近战命中方式"),AreaAfter?TEXT("单目标 → 范围多目标（范围不变）"):TEXT("范围多目标 → 单目标"),AreaAfter?1:-1));
     }
     const auto Before=Metrics(*Other,Model,G);
-    for(const auto& B:Before)if(B.Key.ToString().StartsWith(TEXT("bonus:"))&&!Values.ContainsByPredicate([&](const auto& V){return V.Key==B.Key;}))
+    const bool bBothShields=IsShield(Item)&&IsShield(*Other);
+    auto IsOptionalZeroBaseline=[bBothShields](FName Key)
+    {
+        const FString TextKey=Key.ToString();
+        return TextKey.StartsWith(TEXT("bonus:"))||(bBothShields&&TextKey.StartsWith(TEXT("shield_opt:")));
+    };
+    for(const auto& B:Before)if(IsOptionalZeroBaseline(B.Key)&&!Values.ContainsByPredicate([&](const auto& V){return V.Key==B.Key;}))
     {auto Missing=B;Missing.Value=0;Values.Add(Missing);}
     for(const auto& V:Values)
     {
         const auto* B=Before.FindByPredicate([&](const auto& Entry){return Entry.Key==V.Key;});
-        if(!B&&!V.Key.ToString().StartsWith(TEXT("bonus:")))continue;
+        if(!B&&!IsOptionalZeroBaseline(V.Key))continue;
         const double Base=B?B->Value:0,Delta=V.Value-Base;
         const int32 Tone=Format(Delta,V.Digits)==TEXT("0")?0:((Delta>0)!=V.Lower?1:-1);
         const FString Difference=(Tone!=0&&Delta>0?TEXT("+"):TEXT(""))+Format(Delta,V.Digits)+V.Unit;

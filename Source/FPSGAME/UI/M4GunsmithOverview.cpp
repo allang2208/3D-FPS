@@ -63,11 +63,12 @@ void UM4GunsmithWidget::RefreshPresentation()
     if(IsStaffWorkbench()){AppendStaffOverview(*I);SetStandaloneStaffItem(*I);}
     else if(IsBowWorkbench()){AppendBowOverview(*I);SetStandaloneBowItem(*I);}
     else if(IsToolWorkbench())AppendToolOverview(*I);
+    else if(IsShieldWorkbench())AppendShieldOverview(*I);
     else if(IsMeleeWorkbench())AppendMeleeOverview(*I);
     else
     {
-    ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(S,P);
-    ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(B,P);
+    ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(S,P,I);
+    ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(B,P,I);
     const double ADSMultiplier=P->ADSTimeMultiplier();
     Row(ColdSteelWeaponText::ADS,B.ADS*1000*ADSMultiplier,S.ADS*1000*ADSMultiplier,0,TEXT(" ms"),true);
     Row(ColdSteelWeaponText::Capacity,B.Capacity,S.Capacity,0,TEXT(" 发"));

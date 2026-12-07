@@ -1,0 +1,37 @@
+{
+  "revision": "WoodenBucklerLightweightGrip20261206-V2",
+  "part_id": "lightweight_wrapped_grip",
+  "slot": "grip_strap",
+  "material_slots": [
+    "M_WoodenBuckler_GripIron",
+    "M_WoodenBuckler_GripLeather"
+  ],
+  "fbx": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Modules\\SM_WoodenBuckler_GripStrap_Lightweight.fbx",
+  "blend": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Modules\\SM_WoodenBuckler_GripStrap_Lightweight.blend",
+  "exported_mesh": {
+    "verts": 8415,
+    "tris": 16822,
+    "comps": 2,
+    "bnd": 0,
+    "non_man": 0,
+    "bounds_min_cm": [
+      -1.78,
+      -2.26,
+      -14.76
+    ],
+    "bounds_max_cm": [
+      3.72,
+      2.26,
+      14.76
+    ],
+    "size_cm": [
+      5.5,
+      4.52,
+      29.52
+    ]
+  },
+  "grip_centerline_x_cm": -0.35,
+  "rod_diameter_cm": 2.12,
+  "leather_wrap_span_cm": 10.2,
+  "forearm_strap_present": false
+}

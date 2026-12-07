@@ -500,7 +500,7 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
                 // 射程与距离都在下面按命中结果现算，不在开火快照里固化。
                 bFirearmToughnessRangeLimited=W->bToughnessRangeLimited;
                 bFirearmContact=!G->IsMelee(WeaponDefinition)&&!G->IsTool(WeaponDefinition)
-                    &&!G->IsStaff(WeaponDefinition)&&!G->IsBow(WeaponDefinition);
+                    &&!G->IsShield(WeaponDefinition)&&!G->IsStaff(WeaponDefinition)&&!G->IsBow(WeaponDefinition);
             }
     auto* Animal = Cast<AColdSteelAnimal>(Victim);
     // Wildlife and player-health actors settle their own HP outside MonsterCombat.

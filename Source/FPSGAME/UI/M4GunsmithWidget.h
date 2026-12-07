@@ -58,11 +58,14 @@ private:
     void AppendBowOverview(const FColdSteelItem& Item);
     /** 采集工具（伐木斧、矿镐）工作台：数值口径独立，布局沿用近战那套。 */
     bool IsToolWorkbench() const;
-    /** 近战与工具都不绑定角色装备栏，统一走独立网格预览。 */
+    /** 副手盾牌（小圆盾等）铁匠改造台：四槽拆模独立 3D 预览与盾牌防御／弹反数值口径。 */
+    bool IsShieldWorkbench() const;
+    /** 近战、盾牌与工具都不绑定角色装备栏，统一走独立网格预览。 */
     bool IsStandaloneWorkbench() const;
     bool HasSelectedPreview() const;
     void AppendMeleeOverview(const FColdSteelItem& Item);
     void AppendToolOverview(const FColdSteelItem& Item);
+    void AppendShieldOverview(const FColdSteelItem& Item);
     /** 右侧总览「强化」段：排在「采集」「自卫」之后，全部为外观行，无数值。 */
     void AppendToolEnhanceOverview(const FColdSteelItem& Item);
     TSharedRef<SWidget> BuildWorkbench();
@@ -105,6 +108,8 @@ private:
     FString BowPreviewInputKey;
     /** LevelOverride>0 时按草稿等级预览金属材质（阶段 1-C）；默认 0＝用实例等级。 */
     void SetStandaloneToolItem(const FColdSteelItem& Item,int32 LevelOverride=0);
+    void SetStandaloneShieldItem(const FColdSteelItem& Item);
+    void SyncStandaloneShieldPreview();
     void SyncStandaloneMeleePreview();
     bool bStandalone=false;
     FString StandaloneKey;

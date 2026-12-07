@@ -113,11 +113,30 @@ void UFPSCastingMeshComponent::ApplyOffhandReloadExit()
     {
         if(OffhandReloadExitCameraPose.Num()!=Pose.Num())return;
         const float P=FMath::Clamp(Pawn->GetOffhandReloadProgress()/FOffhandReloadHandoff::BodyReturnTransferFraction,0.f,1.f);
-        const FVector Lower=FVector(-7,-3,-42)*(P*P*(3.f-2.f*P));
         const FTransform ToMesh=Camera->GetComponentTransform().GetRelativeTransform(GetComponentTransform());
-        for(int32 I:LeftBones)
+        if(Pawn->HasOffhandShield())
         {
-            FTransform Bone=OffhandReloadExitCameraPose[I];Bone.AddToTranslation(Lower);Pose[I]=Bone*ToMesh;
+            // Forceful rear-left hip flick: whisks the empty left reload hand back toward the slung buckler
+            // along the same left-shoulder-pivoted lane that the buckler sweeps up from at BodyReturnTransferFraction.
+            const float W=FMath::Pow(P,1.45f);
+            const FVector Lower=FVector(-15.f,-14.f,-34.f)*W;
+            const FQuat FlickQ=FRotator(-8.f*W,-18.f*W,-14.f*W).Quaternion();
+            const FVector Pivot(-6.f,-21.f,-18.f);
+            for(int32 I:LeftBones)
+            {
+                FTransform Bone=OffhandReloadExitCameraPose[I];
+                Bone.SetLocation(Pivot+FlickQ.RotateVector(Bone.GetLocation()-Pivot)+Lower);
+                Bone.SetRotation((FlickQ*Bone.GetRotation()).GetNormalized());
+                Pose[I]=Bone*ToMesh;
+            }
+        }
+        else
+        {
+            const FVector Lower=FVector(-7,-3,-42)*(P*P*(3.f-2.f*P));
+            for(int32 I:LeftBones)
+            {
+                FTransform Bone=OffhandReloadExitCameraPose[I];Bone.AddToTranslation(Lower);Pose[I]=Bone*ToMesh;
+            }
         }
     }
     else OffhandReloadExitCameraPose.Reset();

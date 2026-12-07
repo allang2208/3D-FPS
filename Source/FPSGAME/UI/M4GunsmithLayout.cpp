@@ -15,6 +15,7 @@
 #include "../Weapons/GunsmithSystem.h"
 #include "../Weapons/RSH12OpticAssets.h"
 #include "../Weapons/ModularSwordVisual.h"
+#include "../Weapons/Shield/ModularShieldVisual.h"
 #include "../Weapons/FrostSwordRunes.h"
 #include "../Production/ProductionToolEnhance.h"
 #include "../FPSGAMEPlayerController.h"
@@ -151,7 +152,7 @@ TSharedRef<SWidget> UM4GunsmithWidget::BuildWorkbench()
     LoadCategoryIcons();InitializePreview();
     if(IsStandaloneWorkbench())
         if(const auto* Item=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>()->FindItem(Model()->Instance()))
-        {if(IsStaffWorkbench())SetStandaloneStaffItem(*Item);else if(IsBowWorkbench())SetStandaloneBowItem(*Item);else if(IsToolWorkbench())SetStandaloneToolItem(*Item);else SetStandaloneMeleeItem(*Item);}
+        {if(IsStaffWorkbench())SetStandaloneStaffItem(*Item);else if(IsBowWorkbench())SetStandaloneBowItem(*Item);else if(IsToolWorkbench())SetStandaloneToolItem(*Item);else if(IsShieldWorkbench())SetStandaloneShieldItem(*Item);else SetStandaloneMeleeItem(*Item);}
     auto Button=[this](const FString& ButtonText,TFunction<void()> Fn,bool Primary=false)
     {
         return SNew(SButton).ButtonStyle(Primary?&PrimaryButton:&NormalButton).ContentPadding(FMargin(14,10))
@@ -162,7 +163,7 @@ TSharedRef<SWidget> UM4GunsmithWidget::BuildWorkbench()
                 .ColorAndOpacity(Primary?GunsmithUI::Gray(22):GunsmithUI::Text).MinDesiredWidth(84).Justification(ETextJustify::Center)];
     };
     const auto* W=Model()->ModifiableWeapon(Model()->Definition());
-    const FString WeaponSubtitle=IsStaffWorkbench()?TEXT("   /   长杖 · 六槽改造"):IsBowWorkbench()?FString::Printf(TEXT("   /   双手弓 · %d 槽改造"),W ? W->Allowed.Num() : 0):IsToolWorkbench()?TEXT("   /   采集工具"):IsMeleeWorkbench()?TEXT("   /   双手近战武器"):
+    const FString WeaponSubtitle=IsStaffWorkbench()?TEXT("   /   长杖 · 六槽改造"):IsBowWorkbench()?FString::Printf(TEXT("   /   双手弓 · %d 槽改造"),W ? W->Allowed.Num() : 0):IsToolWorkbench()?TEXT("   /   采集工具"):IsShieldWorkbench()?TEXT("   /   盾牌 · 四槽改造"):IsMeleeWorkbench()?TEXT("   /   双手近战武器"):
         W&&W->Ammo==TEXT("ammo_357")?TEXT("   /   .357 Magnum"):W&&W->Ammo==TEXT("ammo_45acp")?TEXT("   /   .45 ACP"):
         W&&(W->Ammo==TEXT("ammo_9")||W->Ammo==TEXT("ammo_9mm"))?TEXT("   /   9 mm"):
         W&&W->Ammo==TEXT("ammo_58")?TEXT("   /   5.8 mm"):W&&W->Ammo==TEXT("ammo_762")?TEXT("   /   7.62 mm"):TEXT("   /   5.56 mm");
@@ -175,7 +176,7 @@ TSharedRef<SWidget> UM4GunsmithWidget::BuildWorkbench()
             TSharedRef<SWidget> IconContent=SNew(SImage).Image(CategoryBrushes.Contains(Key)?CategoryBrushes.FindChecked(Key).Get():FCoreStyle::Get().GetBrush("NoBrush"))
                 .ColorAndOpacity(FLinearColor::White);
             if(IsStandaloneWorkbench()&&!CategoryBrushes.Contains(Key))
-                IconContent=SNew(SMeleePartIcon).Part(Key).bTool(IsToolWorkbench()).Definition(Model()->Definition());
+                IconContent=SNew(SMeleePartIcon).Part(Key).bTool(IsToolWorkbench()).bShield(IsShieldWorkbench()).Definition(Model()->Definition());
             if(!IsStandaloneWorkbench()||IsBowWorkbench()||IsStaffWorkbench())
                 IconContent=SNew(SFramedAttachmentIcon).FramedImage(!IsStaffWorkbench()).Selected_Lambda([this,Key](){return SelectedCategory==Key;})
                     [SNew(SScaleBox).Stretch(EStretch::ScaleToFit)[IconContent]];
@@ -243,7 +244,7 @@ TSharedRef<SWidget> UM4GunsmithWidget::BuildWorkbench()
             +SHorizontalBox::Slot().AutoWidth()[SNew(SBox).Visibility(IsStandaloneWorkbench()?EVisibility::Collapsed:EVisibility::Visible)
                 [Button(TEXT("瞄准预览"),[this](){SetAimPreview(true);})]]]
         +SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
-        [SNew(STextBlock).Text(FText::FromString(IsToolWorkbench()?TEXT("工具模型暂不可用"):IsMeleeWorkbench()?TEXT("武器模型暂不可用"):TEXT("该枪械尚未装备\n应用配置后装备查看")))
+        [SNew(STextBlock).Text(FText::FromString(IsToolWorkbench()?TEXT("工具模型暂不可用"):IsShieldWorkbench()?TEXT("盾牌模型暂不可用"):IsMeleeWorkbench()?TEXT("武器模型暂不可用"):TEXT("该枪械尚未装备\n应用配置后装备查看")))
             .Font(GunsmithUI::TextFont(16)).ColorAndOpacity(GunsmithUI::Text).Justification(ETextJustify::Center)
             .Visibility_Lambda([this](){return HasSelectedPreview()?EVisibility::Collapsed:EVisibility::HitTestInvisible;})];
     auto Surface=SNew(SM4PreviewSurface).CanRotate_Lambda([this](){return HasSelectedPreview();})
@@ -273,7 +274,7 @@ TSharedRef<SWidget> UM4GunsmithWidget::BuildWorkbench()
         [SNew(STextBlock).Text_Lambda([this,Column](){return FText::FromString(Column==0?TEXT("项目"):Column==1?(bCompareFactory?TEXT("原厂"):TEXT("当前")):Column==2?TEXT("改造后"):TEXT("变化"));})
             .Font(GunsmithUI::TextFont(12,true)).ColorAndOpacity(Secondary).Justification(Column?ETextJustify::Right:ETextJustify::Left)];
     auto OverviewPanel=SNew(SVerticalBox)
-        +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)[Label(IsStaffWorkbench()?TEXT("长杖数值总览"):IsToolWorkbench()?TEXT("采集数值总览"):IsMeleeWorkbench()?TEXT("近战数值总览"):TEXT("整枪数值总览"),20,GunsmithUI::Text,true)]
+        +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)[Label(IsStaffWorkbench()?TEXT("长杖数值总览"):IsToolWorkbench()?TEXT("采集数值总览"):IsShieldWorkbench()?TEXT("盾牌数值总览"):IsMeleeWorkbench()?TEXT("近战数值总览"):TEXT("整枪数值总览"),20,GunsmithUI::Text,true)]
         +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)[SNew(SHorizontalBox)
             +SHorizontalBox::Slot().FillWidth(1).Padding(0,0,4,0)[CompareButton(false)]
             +SHorizontalBox::Slot().FillWidth(1).Padding(4,0,0,0)[CompareButton(true)]]
@@ -423,13 +424,13 @@ TSharedRef<SWidget> UM4GunsmithWidget::BuildOption(const FString& SlotKey,const 
     TSharedRef<SWidget> OptionIcon=SNew(SImage).Image(Icon).ToolTip(ColdSteelToolTip::Make(FText::FromString(O->Name)));
     if(IsStandaloneWorkbench()&&!IsBowWorkbench()&&AttachmentBrushes.Contains(IconKey))OptionIcon=SNew(SScaleBox).Stretch(EStretch::ScaleToFit)[OptionIcon];
     if(IsStandaloneWorkbench()&&!AttachmentBrushes.Contains(IconKey))
-        OptionIcon=SNew(SMeleePartIcon).Part(SlotKey).bTool(IsToolWorkbench()).Definition(Model()->Definition());
+        OptionIcon=SNew(SMeleePartIcon).Part(SlotKey).bTool(IsToolWorkbench()).bShield(IsShieldWorkbench()).Definition(Model()->Definition());
     if(!IsStandaloneWorkbench()||IsBowWorkbench()||IsStaffWorkbench())
         OptionIcon=SNew(SFramedAttachmentIcon).FramedImage(!IsStaffWorkbench()).Selected_Lambda(Selected).Installed_Lambda(Installed)
             [SNew(SScaleBox).Stretch(EStretch::ScaleToFit)[OptionIcon]];
     FString Appearance;
     // 工具四栏当前是数值改造：外观说明直接取目录的 appearance 字段，不查剑类模块 JSON。
-    if(IsToolWorkbench()||IsBowWorkbench()||IsStaffWorkbench()||SlotKey==TEXT("blade_material"))Appearance=O->Appearance;
+    if(IsToolWorkbench()||IsBowWorkbench()||IsStaffWorkbench()||IsShieldWorkbench()||SlotKey==TEXT("blade_material"))Appearance=O->Appearance;
     else if(IsMeleeWorkbench())if(const auto* Item=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>()->FindItem(Model()->Instance()))
         Appearance=ColdSteelModularSword::Appearance(*Item,SlotKey,Id);
     return SNew(SBox).WidthOverride(IsStandaloneWorkbench()?288:264).HeightOverride(142)

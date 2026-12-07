@@ -2,6 +2,7 @@
 #include "FPSCombatHealthComponent.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterTargeting.h"
+#include "../Combat/CombatStatusFormula.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "../Skills/FPSIceWall.h"
 #include "../Skills/FireMagicDamage.h"
@@ -412,7 +413,7 @@ void ALanternBurnZone::PulseDamage()
         if (!Target || Visited.Contains(Target)) continue;
         Visited.Add(Target);
         if (!IsHostile(Target) || !TouchesGround(MonsterTargeting::ContactBody(Target), Spread)) continue;
-        UGameplayStatics::ApplyDamage(Target, Tuning.Damage, DamageInstigator.Get(), this, UFireMagicDamage::StaticClass());
+        UGameplayStatics::ApplyDamage(Target, Tuning.Damage, DamageInstigator.Get(), this, UBurnStatusMagicDamage::StaticClass());
     }
 }
 

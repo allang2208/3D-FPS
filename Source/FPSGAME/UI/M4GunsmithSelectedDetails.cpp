@@ -13,6 +13,9 @@
 #include "../Weapons/MeleeWeaponStats.h"
 #include "../Weapons/PojunGrip.h"
 #include "../Weapons/ModularSwordVisual.h"
+#include "../Weapons/ShieldStats.h"
+#include "../Weapons/Shield/ModularShieldVisual.h"
+#include "../Weapons/RuneSwordGuardTuning.h"
 #include "../Production/ProductionToolStats.h"
 #include "../Production/RuneboundHammerTuning.h"
 #include "../Production/ProductionResource.h"
@@ -117,6 +120,13 @@ void UM4GunsmithWidget::RefreshSelectedOption()
         // 数值改造先行：外观归属如实写在目录的 appearance 字段里。
         if(!Option->Appearance.IsEmpty()&&Option->Appearance!=Option->Description)ModificationList->AddSlot().AutoHeight().Padding(0,0,0,10)
             [Paragraph(Option->Appearance,12,GunsmithUI::Secondary)];
+    }
+    else if(Item&&IsShieldWorkbench())
+    {
+        FString Appearance=Option->Appearance;
+        if(Appearance.IsEmpty())Appearance=ColdSteelModularShield::Appearance(*Item,SelectedCategory,Id);
+        if(!Appearance.IsEmpty()&&Appearance!=Option->Description)ModificationList->AddSlot().AutoHeight().Padding(0,0,0,10)
+            [Paragraph(Appearance,12,GunsmithUI::Secondary)];
     }
     else if(Item&&IsMeleeWorkbench())
     {
@@ -327,6 +337,58 @@ void UM4GunsmithWidget::RefreshSelectedOption()
         AddValue(ColdSteelWeaponText::AttackDistance,Was.CombatReachCM/100,Now.CombatReachCM/100,2,TEXT(" m"),false,Percent(T.CombatReach));
         ModificationList->AddSlot().AutoHeight().Padding(0,6,0,0)
             [Paragraph(TEXT("战斗与采集使用各自的数值行。树木与岩块均按采集伤害扣减生命值，归零后采尽；楔紧件提高采集伤害，不固定减少一次命中。"),12,GunsmithUI::Muted)];
+    }
+    else if(IsShieldWorkbench()&&Item)
+    {
+        const auto Was=ColdSteelShield::Evaluate(*Item,Profile,&WithoutPart);
+        const auto Now=ColdSteelShield::Evaluate(*Item,Profile,&Gunsmith->Draft());
+        const auto& S=Option->Shield;
+        auto Percent=[](double Mult){return (Mult-1.)*100.;};
+        AddValue(TEXT("物理防御"),Was.PhysicalDefense,Now.PhysicalDefense,0,TEXT(""),false,Percent(S.PhysicalDefense));
+        AddValue(TEXT("魔法防御"),Was.MagicDefense,Now.MagicDefense,0,TEXT(""),false,Percent(S.MagicDefense));
+        AddValue(ColdSteelWeaponText::BlockStaminaCost,RuneSwordGuardTuning::BlockStamina*Was.GuardStaminaMultiplier,
+            RuneSwordGuardTuning::BlockStamina*Now.GuardStaminaMultiplier,1,TEXT(""),true,Percent(S.GuardStamina));
+        AddValue(TEXT("弹反判定时间"),RuneSwordGuardTuning::ParrySeconds*Was.ParryWindowMultiplier,
+            RuneSwordGuardTuning::ParrySeconds*Now.ParryWindowMultiplier,3,TEXT(" s"),false,Percent(S.ParryWindow));
+        AddValue(TEXT("弹反眩晕时间"),RuneSwordGuardTuning::ParryStunSeconds*Was.ParryStunMultiplier,
+            RuneSwordGuardTuning::ParryStunSeconds*Now.ParryStunMultiplier,2,TEXT(" s"),false,Percent(S.ParryStun));
+        const double BaseBlockRed=(1.-RuneSwordGuardTuning::DamageTakenRatio)*100.;
+        AddValue(TEXT("防御时伤害减免"),FMath::Clamp(BaseBlockRed+Was.Modifiers.BlockReductionAdd*100.,0.,95.),
+            FMath::Clamp(BaseBlockRed+Now.Modifiers.BlockReductionAdd*100.,0.,95.),0,TEXT("%"),false,S.BlockReductionAdd*100.);
+        AddValue(TEXT("远程伤害减免"),Was.Modifiers.RangedDamageReduction*100.,Now.Modifiers.RangedDamageReduction*100.,0,TEXT("%"),false,S.RangedDamageReduction*100.);
+        AddValue(TEXT("物理伤害减免"),Was.Modifiers.PhysicalDamageReduction*100.,Now.Modifiers.PhysicalDamageReduction*100.,0,TEXT("%"),false,S.PhysicalDamageReduction*100.);
+        AddValue(TEXT("魔法伤害减免"),Was.Modifiers.MagicDamageReduction*100.,Now.Modifiers.MagicDamageReduction*100.,0,TEXT("%"),false,S.MagicDamageReduction*100.);
+        AddValue(TEXT("防御远程体力消耗倍率"),Was.Modifiers.GuardRangedStamina,Now.Modifiers.GuardRangedStamina,2,TEXT("×"),true,Percent(S.GuardRangedStamina));
+        AddValue(TEXT("防御魔法体力消耗倍率"),Was.Modifiers.GuardMagicStamina,Now.Modifiers.GuardMagicStamina,2,TEXT("×"),true,Percent(S.GuardMagicStamina));
+        AddValue(TEXT("防御移动速度"),FMath::Clamp(RuneSwordGuardTuning::MoveMultiplier*Was.Modifiers.GuardMoveSpeed,0.2,1.0)*100.,
+            FMath::Clamp(RuneSwordGuardTuning::MoveMultiplier*Now.Modifiers.GuardMoveSpeed,0.2,1.0)*100.,0,TEXT("%"),false,Percent(S.GuardMoveSpeed));
+        AddValue(TEXT("举盾与收盾速度"),Was.Modifiers.GuardRaiseSpeed*100.,Now.Modifiers.GuardRaiseSpeed*100.,0,TEXT("%"),false,Percent(S.GuardRaiseSpeed));
+        AddValue(TEXT("举盾耗时"),RuneSwordGuardTuning::RaiseSeconds/FMath::Clamp(Was.Modifiers.GuardRaiseSpeed,0.5,2.5),
+            RuneSwordGuardTuning::RaiseSeconds/FMath::Clamp(Now.Modifiers.GuardRaiseSpeed,0.5,2.5),3,TEXT(" s"),true,(1./FMath::Clamp(S.GuardRaiseSpeed,0.5,2.5)-1.)*100.);
+        AddValue(TEXT("复仇飞盾冷却倍率"),Was.Modifiers.ShieldThrowCooldown,Now.Modifiers.ShieldThrowCooldown,2,TEXT("×"),true,Percent(S.ShieldThrowCooldown));
+        AddValue(TEXT("主手持枪后坐力"),Was.Modifiers.FirearmRecoil*100.,Now.Modifiers.FirearmRecoil*100.,0,TEXT("%"),true,Percent(S.FirearmRecoil));
+        AddValue(TEXT("主手持枪稳定性"),Was.Modifiers.FirearmStabilityBonus*100.,Now.Modifiers.FirearmStabilityBonus*100.,0,TEXT("%"),false,S.FirearmStabilityBonus*100.);
+        AddValue(TEXT("主手持枪换弹速度"),Was.Modifiers.FirearmReloadSpeed*100.,Now.Modifiers.FirearmReloadSpeed*100.,0,TEXT("%"),false,Percent(S.FirearmReloadSpeed));
+        AddValue(TEXT("盾技伤害倍率"),Was.Modifiers.SkillDamage,Now.Modifiers.SkillDamage,2,TEXT("×"),false,Percent(S.SkillDamage));
+        AddValue(TEXT("非飞盾盾技伤害倍率"),Was.Modifiers.NonThrowSkillDamage,Now.Modifiers.NonThrowSkillDamage,2,TEXT("×"),false,Percent(S.NonThrowSkillDamage));
+        AddValue(TEXT("防御时返还近战伤害"),Was.Modifiers.GuardMeleeReflectRatio*100.,Now.Modifiers.GuardMeleeReflectRatio*100.,0,TEXT("%"),false,S.GuardMeleeReflectRatio*100.);
+        AddValue(TEXT("所有动作体力消耗倍率"),Was.Modifiers.ActionStamina,Now.Modifiers.ActionStamina,2,TEXT("×"),true,Percent(S.ActionStamina));
+        AddValue(TEXT("所有武技冷却倍率"),Was.Modifiers.MartialCooldown,Now.Modifiers.MartialCooldown,2,TEXT("×"),true,Percent(S.MartialCooldown));
+        AddValue(TEXT("盾牌猛击伤害倍率"),Was.Modifiers.SlamDamage,Now.Modifiers.SlamDamage,2,TEXT("×"),false,Percent(S.SlamDamage));
+        AddValue(TEXT("复仇飞盾伤害倍率"),Was.Modifiers.ThrowDamage,Now.Modifiers.ThrowDamage,2,TEXT("×"),false,Percent(S.ThrowDamage));
+        AddValue(TEXT("盾击击退倍率"),Was.Modifiers.BashKnockback,Now.Modifiers.BashKnockback,2,TEXT("×"),false,Percent(S.BashKnockback));
+        AddValue(TEXT("盾系武技冷却倍率"),Was.Modifiers.SkillCooldown,Now.Modifiers.SkillCooldown,2,TEXT("×"),true,Percent(S.SkillCooldown));
+        if(SpecialEffects.IsEmpty()&&S.ThrowBleedChance>0.&&S.ThrowBleedStacks>0)
+            AddEffect(FString::Printf(TEXT("飞盾流血｜复仇飞盾命中时有 %.0f%% 几率施加 %d 层持续 %.0f 秒的流血效果。"),
+                S.ThrowBleedChance*100.,S.ThrowBleedStacks,S.ThrowBleedSeconds>0.?S.ThrowBleedSeconds:5.));
+        if(SpecialEffects.IsEmpty()&&S.SlamBleedChance>0.&&S.SlamBleedStacks>0)
+            AddEffect(FString::Printf(TEXT("猛击流血｜盾牌猛击命中时有 %.0f%% 几率施加 %d 层持续 %.0f 秒的流血效果。"),
+                S.SlamBleedChance*100.,S.SlamBleedStacks,S.SlamBleedSeconds>0.?S.SlamBleedSeconds:5.));
+        if(SpecialEffects.IsEmpty()&&S.BashBleedChance>0.&&S.BashBleedStacks>0)
+            AddEffect(FString::Printf(TEXT("盾击流血｜快速盾击命中时有 %.0f%% 几率施加 %d 层持续 %.0f 秒的流血效果。"),
+                S.BashBleedChance*100.,S.BashBleedStacks,S.BashBleedSeconds>0.?S.BashBleedSeconds:5.));
+        ModificationList->AddSlot().AutoHeight().Padding(0,6,0,0)
+            [Paragraph(TEXT("盾牌装备于副手，当前武器组激活时提供防御、格挡与弹反加成；支持拖动 3D 预览查看正反四槽结构。"),12,GunsmithUI::Muted)];
     }
     else if(!IsMeleeWorkbench()&&!IsStaffWorkbench())
     {

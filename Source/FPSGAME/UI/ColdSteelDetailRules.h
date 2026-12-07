@@ -36,8 +36,14 @@ namespace Fields
     inline constexpr FField CastSpeed{TEXT("cast_speed"),ColdSteelWeaponText::CastSpeed,TEXT("%"),EGroup::Casting};
     inline constexpr FField Defense{TEXT("defense"),TEXT("防御力"),TEXT(""),EGroup::Defense};
     inline constexpr FField MagicDefense{TEXT("magic_defense"),TEXT("魔法防御力"),TEXT(""),EGroup::Defense};
+    inline constexpr FField ShieldBlockReduction{TEXT("shield_block_reduction"),ColdSteelWeaponText::ShieldBlockReduction,TEXT("%"),EGroup::Defense};
+    inline constexpr FField ShieldBlockStamina{TEXT("shield_block_stamina"),ColdSteelWeaponText::BlockStaminaCost,TEXT(""),EGroup::Defense};
+    inline constexpr FField ShieldParrySeconds{TEXT("shield_parry_seconds"),ColdSteelWeaponText::ParrySeconds,TEXT(" s"),EGroup::Defense};
+    inline constexpr FField ShieldGuardMoveSpeed{TEXT("shield_guard_move_speed"),ColdSteelWeaponText::ShieldGuardMoveSpeed,TEXT("%"),EGroup::Defense};
     inline constexpr FField ShieldGuardStamina{TEXT("shield_guard_stamina"),ColdSteelWeaponText::ShieldGuardStamina,TEXT("%"),EGroup::Defense};
     inline constexpr FField ShieldParryWindow{TEXT("shield_parry_window"),ColdSteelWeaponText::ShieldParryWindow,TEXT("%"),EGroup::Defense};
+    inline constexpr FField ShieldGuardRaiseSpeed{TEXT("shield_guard_raise_speed"),ColdSteelWeaponText::ShieldGuardRaiseSpeed,TEXT("%"),EGroup::Defense};
+    inline constexpr FField ShieldParryStunSeconds{TEXT("shield_parry_stun_seconds"),ColdSteelWeaponText::ParryStunSeconds,TEXT(" s"),EGroup::Defense};
     inline constexpr FField BasePhysical{TEXT("base_physical_damage"),ColdSteelWeaponText::BasePhysical,TEXT(""),EGroup::Ballistics};
     inline constexpr FField AddedPhysical{TEXT("added_physical_damage"),ColdSteelWeaponText::AddedPhysical,TEXT(""),EGroup::Ballistics};
     inline constexpr FField AddedMagic{TEXT("added_magic_damage"),ColdSteelWeaponText::AddedMagic,TEXT(""),EGroup::Ballistics};
@@ -59,6 +65,8 @@ namespace Fields
     inline constexpr FField SpreadGrowth{TEXT("spread_growth"),TEXT("连点扩散增速"),TEXT("%"),EGroup::Recoil};
     inline constexpr FField MobileRecoil{TEXT("mobile_recoil"),TEXT("移动/滞空后坐"),TEXT("%"),EGroup::Recoil};
     inline constexpr FField EnhancementLimit{TEXT("enhancement_limit"),ColdSteelWeaponText::EnhancementLimit,TEXT(""),EGroup::Enhancement};
+    inline constexpr FField BasePhysicalDefense{TEXT("base_physical_defense"),TEXT("基础物理防御"),TEXT(""),EGroup::Enhancement};
+    inline constexpr FField BaseMagicDefense{TEXT("base_magic_defense"),TEXT("基础魔法防御"),TEXT(""),EGroup::Enhancement};
     inline constexpr FField DefenseGrowth{TEXT("defense_per_level"),TEXT("每级强化防御"),TEXT(""),EGroup::Enhancement};
     inline constexpr FField MagicDefenseGrowth{TEXT("magic_defense_per_level"),TEXT("每级强化魔法防御"),TEXT(""),EGroup::Enhancement};
     inline constexpr FField AttackFormula{TEXT("formula_attack"),TEXT("攻击力计算公式"),TEXT(""),EGroup::Formula,TEXT("基础攻击力")};

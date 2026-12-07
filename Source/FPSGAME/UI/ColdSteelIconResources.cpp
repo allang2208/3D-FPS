@@ -22,6 +22,7 @@
 #include "ColdSteelMeleePreview.h"
 #include "ColdSteelStaffPreview.h"
 #include "../Weapons/ModularSwordVisual.h"
+#include "../Weapons/Shield/ModularShieldVisual.h"
 #include "../Weapons/Staff/StaffCatalog.h"
 #include "../Weapons/Staff/StaffAssembly.h"
 #include "../Weapons/Bow/BowAssembly.h"
@@ -119,8 +120,15 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
     }
     else if(const FSoftObjectPath OutfitMesh=ColdSteelEquipmentIconMesh(Item);OutfitMesh.IsValid())
     {
-        // 刚性装备（登山包）：预取佩戴网格本体，材质贴图由捕获列表顺带常驻。
-        Add(OutfitMesh.ToString(),true);
+        // 刚性装备（登山包、模块化盾牌）：预取佩戴网格或模块化盾牌部件，材质贴图由捕获列表顺带常驻。
+        if(ColdSteelModularShield::Supports(Item))
+        {
+            const FGunsmithParts Factory;
+            ColdSteelModularShield::GatherVisualResources(Item,RequiredResources,bCatalogExport?&Factory:nullptr,false);
+            for(const auto& Ref:RequiredResources)Paths.AddUnique(Ref);
+            Add(OutfitMesh.ToString(),false);
+        }
+        else Add(OutfitMesh.ToString(),true);
     }
     else if(ColdSteelMeleePreview::Supports(Item))
     {

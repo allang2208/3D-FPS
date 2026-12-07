@@ -51,3 +51,20 @@
   - **「多重弹射」反原地贴脚弹射门禁**：孤敌硬表面折返强制三维最小弹距 `≥2.2 m`、地面点水平离脚 `≥2.0 m`、移除垂直/陡角脚底射线、保持胸高起探（防逐跳贴地滚坠），并按 `135°` 转向与 `≥2.2 m` 点位错开交替折返；24 方向射线复用的 `TArray<FHitResult>` 须提到循环外零重复堆分配；弹射/折返判定优先锁定未命中新敌；长按快捷键红线轨迹预览始终保持简洁默认形态（首段直飞/壁弹折返与不重复连弹，不绘制核心 B 备选重复杂线）。
 - **盾牌冲撞高低差与火龙卷平面释放（`SkillElevationLinger20261204`）**：
   - 盾冲独立走 `ApplyShieldChargeStep`（`≤45 cm StepUp`、`≤55 cm` 贴地下阶、`>55 cm` 切 `MOVE_Falling` 空中续冲、空中停发脚尘、`撼地终结` 暂存落地双端同步）；火龙卷以玩家脚底水平面推进并遇障原地延续燃尽终爆（每 `0.4 s` 灼烧阻挡冰墙），预览改用平面双面自发光走廊 `M_FireTornadoAimCorridor`。
+
+---
+
+## 6. 模块化盾牌改造、单面剔除、盾技重平衡/裹挟、木工圆盾与换弹/切盾非线性动作（2026-12-06/07）
+
+- **4 槽模块化圆盾与单面剔除验收（`ModularShieldVisual.*`、`ShieldGunsmith.cpp`、`M4ShieldGunsmith.cpp`）**：
+  - `ue_wooden_buckler` 按 `boss / rim / grip_strap / wood_material` 四槽独立替换；`ModularShieldVisual::Apply` 必须屏蔽 `NM_DedicatedServer`（含掉落物）并将父组件的 `VisibleInRayTracing` / `AffectDistanceFieldLighting` / `bAffectDynamicIndirectLighting` / `bReceivesDecals` / `CullDistance` 全量继承至全部动态子件；1P 缓存 `bCachedNotchedRim / CachedGuardRaiseSpeedMul / CachedOffhandReloadLowerSpeedMul` 消除 Tick 反复 `Evaluate`。
+  - 全部 16 个圆盾/模块网格（频繁 `Movable` 模块替换 + 根木盘运行时 SM6 POM 材质覆写）按 UE 5.8 决策标准维持 **3 级自动 LOD（100%/55%/25%）+ Non-Nanite**，不占用 `640 MiB` Nanite 页池。
+  - 凡带开口、凹槽或外沿锯齿的包边/木盘（如 `notched_rim`、`serrated_bladed_rim`、清理后木盘），导出前必跑单面背面剔除测试（`SINGLE_SIDED_CULL_QA`，正反双面 0 破洞），防止 UE5 单面材质露孔；改造台左侧槽位卡片优先解析 `category_<slot>` 图标并回退至原厂部件图标，避免空槽/原厂槽无图；单手持枪改造后立即刷新 `PistolRightWeight` / IK 基准防主手扭曲。
+- **木工圆盾切割样板与防御品质通道（`WoodworkingQuality.*`、`woodworking.json`）**：
+  - 木工板纵横比为 `2:1`（`512×256`，`0.22 cm/px`），绘制圆形/正多边形样板（如 `wooden_buckler_disc` 正十六边形）必须按各自轴归一化（`Rx/512, Ry/256`）避免被拉成椭圆，且将 `requiredClearance` 设高于四刀方切清废率（如 `0.94 > 0.883`），防止四刀蒙混过关；盾牌统一走 `EChannel::Defense`（木芯 + 手艺最高 `+25%` 同步放大物防与魔防）。
+- **盾系专精重平衡与冲撞裹挟（`AvengerShieldProjectile.*`、`OffhandShieldCharge.cpp`）**：
+  - 复仇飞盾「递进震裂」封顶 4 层（`+5/10/15%` 最高 `+60%`，同目标每复击 2 次涨 1 层、复击易伤减半、回程穿透不吃递进）；核心 B 同目标复击按 `55%/40%/30%` 伤害与 `120/90/70` 削韧逐次衰减。
+  - 冲撞核心 A「撼地终结」融合沿途 `≤5` 名普通/已破韧可位移目标持续硬直裹挟至终点强制击倒（`AdvanceToughnessBar` 先行刷新防过期破韧漏网；`TraceShieldChargeSolidWall` 忽略已裹挟怪防吞撞墙射线；首领/Boss/不可位移目标双端阻停）。
+- **1P/3P 手枪+盾换弹后甩与切盾非机械回手（`OffhandShieldAssets.h`、`OffhandShieldComponent.cpp`、`FPSCastingMeshComponent.cpp`、`FPSBodyShieldPose.inl`）**：
+  - 禁止用线性垂直下沉 + `SmoothedOffset` 指数拖影来收盾：绕左肩枢轴 `ReloadSlingPivotCam(-6,-21,-18)` 做 `0–12%` 蓄力微提 → `12–66%` 前置爆发侧刃左后甩（峰值 `t=0.29` 在视野内）→ `66–100%` 贴合收至左后腰，旁路指数平滑并捕获 `ReloadCancelStartOffset/Rot` 实现中途取消零跳变回位；换弹空左手按 `Pow(P,1.45)` 同向左后甩出。
+  - 换弹回手（`SampleReloadSlingRaise`）与常规切盾（`EquipClipFraction` 时间扭曲 + `SampleEquipAccent`）均由左后腰宽弧扫出至小幅过冲，再经五次平滑阻尼落位至精确零位；主手 `PistolRightWeight` 同步联动换弹 `Lower/Raise` 进度并叠加绕枪柄枢轴的零端点微偏；3P 直接复用既有复制字段 `OffhandReloadPhase/Progress` 驱动三轴绕肩后甩与扫回（`+0 B` 带宽），音效复用 `UShieldAudioSubsystem` 的 `Whoosh`/`GuardBrace`。

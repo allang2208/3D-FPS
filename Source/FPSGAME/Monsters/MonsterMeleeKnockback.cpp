@@ -15,6 +15,7 @@
 #include "PoisonMaggotMonster.h"
 #include "HundredEyedSlagMonster.h"
 #include "NurseZombie.h"
+#include "MinerZombie.h"
 #include "HumanoidKnockdownComponent.h"
 #include "HandBrainMonster.h"
 #include "FleshHandMonster.h"
@@ -518,6 +519,337 @@ void UMonsterCombatComponent::TickForcedLaunch(float Delta)
             Move->StopMovementImmediately();Move->ClearAccumulatedForces();
             Move->SetMovementMode(static_cast<EMovementMode>(SuspendedMovementMode));
         }
+}
+
+bool UMonsterCombatComponent::ReceiveForcedLaunchEx(APawn* Attacker,FVector LaunchVelocity,float ControlSeconds,bool bAllowNormalRank)
+{
+    TGuardValue<bool> Scope(bBypassNormalKnockdownGate, bBypassNormalKnockdownGate || bAllowNormalRank);
+    return ReceiveForcedLaunch(Attacker, LaunchVelocity, ControlSeconds);
+}
+
+bool UMonsterCombatComponent::ReceiveKnockdownEx(APawn* Attacker,FVector LaunchVelocity,float DownSeconds,bool bAllowNormalRank)
+{
+    TGuardValue<bool> Scope(bBypassNormalKnockdownGate, bBypassNormalKnockdownGate || bAllowNormalRank);
+    return ReceiveKnockdown(Attacker, LaunchVelocity, DownSeconds);
+}
+
+bool UMonsterCombatComponent::IsShieldChargeImmovable() const
+{
+    const AActor* OwnerActor = GetOwner();
+    if (!IsValid(OwnerActor)) return true;
+    if (IsDead()) return false;
+    FMonsterCoreStats Stats;
+    if (MonsterCoreStats::Get(OwnerActor, Stats)
+        && (Stats.Rank == EMonsterRank::Boss || Stats.Rank == EMonsterRank::Lord))
+    {
+        return true;
+    }
+    if (OwnerActor->ActorHasTag(TEXT("Boss"))
+        || OwnerActor->ActorHasTag(TEXT("KnockbackImmune"))
+        || OwnerActor->ActorHasTag(TEXT("ControlImmune"))
+        || OwnerActor->ActorHasTag(TEXT("SpiralPillarM14"))
+        || OwnerActor->ActorHasTag(TEXT("HangingBellM09"))
+        || OwnerActor->ActorHasTag(TEXT("VortexCofferM25")))
+    {
+        return true;
+    }
+    if (Cast<ASpiralPillarM14>(OwnerActor) || Cast<AHangingBellM09>(OwnerActor) || Cast<AVortexCofferM25>(OwnerActor))
+    {
+        return true;
+    }
+    if (const auto* Status = OwnerActor->FindComponentByClass<UCombatStatusFormula>(); Status && Status->IsImmune())
+    {
+        return true;
+    }
+    const auto* Pawn = Cast<ACharacter>(OwnerActor);
+    const auto* Move = Pawn ? Pawn->GetCharacterMovement() : nullptr;
+    if (!Move || !Move->UpdatedComponent || Move->GravityScale <= SMALL_NUMBER || Move->MovementMode == MOVE_None)
+    {
+        return true;
+    }
+    return false;
+}
+
+bool UMonsterCombatComponent::CanBeShieldChargeCarried()
+{
+    const AActor* OwnerActor = GetOwner();
+    if (!IsValid(OwnerActor) || IsDead() || IsKnockedDown() || IsShieldChargeImmovable())
+        return false;
+    if (OwnerActor->HasAuthority())
+        AdvanceToughnessBar();
+    if (const auto* Miner = Cast<AMinerZombie>(OwnerActor); Miner && Miner->IsEmerging())
+        return false;
+    FMonsterCoreStats Stats;
+    const bool bHasStats = MonsterCoreStats::Get(OwnerActor, Stats);
+    const bool bOrdinary = !bHasStats || Stats.Rank == EMonsterRank::Normal || Stats.Rank == EMonsterRank::Minor;
+    return bOrdinary || IsToughnessBroken();
+}
+
+bool UMonsterCombatComponent::StepShieldChargeCarry(APawn* Attacker,const FVector& DesiredSlotWorld,const FVector& ChargeDir2D,const TArray<AActor*>& IgnoreActors,float Delta,bool& OutSlammedWall)
+{
+    OutSlammedWall = false;
+    auto* Pawn = Cast<ACharacter>(GetOwner());
+    auto* Move = Pawn ? Pawn->GetCharacterMovement() : nullptr;
+    if (!Pawn || !Pawn->HasAuthority() || !Move || !Move->UpdatedComponent || IsDead() || IsKnockedDown() || IsShieldChargeImmovable())
+        return false;
+
+    const FVector SafeDir = ChargeDir2D.GetSafeNormal2D(SMALL_NUMBER, Pawn->GetActorForwardVector().GetSafeNormal2D());
+    ParryPushDistance = 0.f;
+    MeleePushDistance = 0.f;
+    FormationPullDistance = 0.f;
+    if (ShieldChargeWallBonusDamage > 0.f && GetWorld())
+    {
+        ShieldChargeWallExpiresAt = FMath::Max(ShieldChargeWallExpiresAt, GetWorld()->GetTimeSeconds() + 0.65);
+    }
+
+    if (Move->IsMovingOnGround())
+    {
+        Move->Velocity.X = 0.;
+        Move->Velocity.Y = 0.;
+    }
+    Pawn->ConsumeMovementInputVector();
+    if (auto* AI = Cast<AMonsterAIController>(Pawn->GetController()))
+    {
+        AI->StopMovement();
+        if (IsValid(Attacker)) AI->RememberDamage(Attacker);
+    }
+
+    // Maintain continuous stagger across the carry without spamming hit-reaction restarts every frame.
+    const float RemainingReaction = IsControlled() ? FMath::Max(0.f, ReactionDuration - ReactionTime) : 0.f;
+    if (!IsControlled() || RemainingReaction < 0.22f)
+    {
+        ReceiveDirectedStun(Attacker, 0.45f, SafeDir, 0.f);
+        // Sub-120 cm feedback skips wake dust while replicating universal body-lean stagger to remote clients.
+        MulticastKnockbackFeedback(SafeDir, 90.f, false);
+    }
+
+    // Temporarily ignore attacker & sibling carried pawns during terrain sweep so the fan glides smoothly without self-blocking.
+    UCapsuleComponent* Capsule = Pawn->GetCapsuleComponent();
+    TArray<AActor*, TInlineAllocator<8>> AddedIgnores;
+    auto PushIgnore = [&](AActor* Other)
+    {
+        if (Capsule && IsValid(Other) && Other != Pawn && !Capsule->MoveIgnoreActors.Contains(Other))
+        {
+            Capsule->IgnoreActorWhenMoving(Other, true);
+            AddedIgnores.Add(Other);
+        }
+    };
+    PushIgnore(Attacker);
+    for (AActor* Ign : IgnoreActors) PushIgnore(Ign);
+
+    auto CleanupIgnores = [&]()
+    {
+        if (Capsule)
+        {
+            for (AActor* Ign : AddedIgnores)
+            {
+                if (IsValid(Ign)) Capsule->IgnoreActorWhenMoving(Ign, false);
+            }
+        }
+    };
+
+    const FVector CurLoc = Pawn->GetActorLocation();
+    const FVector ToSlot2D(DesiredSlotWorld.X - CurLoc.X, DesiredSlotWorld.Y - CurLoc.Y, 0.f);
+    const float DistToSlot = ToSlot2D.Size2D();
+    const float MaxStepThisFrame = FMath::Max(45.f, FMath::Max(Delta, 0.016f) * 2600.f);
+    float Pending = FMath::Min(DistToSlot, MaxStepThisFrame);
+    FVector StepDir = DistToSlot > 1.f ? (ToSlot2D / DistToSlot) : SafeDir;
+
+    auto ProjectFloorDelta = [Move](const FVector& Flat) -> FVector
+    {
+        if (!Move->IsMovingOnGround() || !Move->CurrentFloor.IsWalkableFloor()) return Flat;
+        const FVector N = Move->CurrentFloor.HitResult.ImpactNormal;
+        if (N.Z <= 0.05f || N.Z >= 0.9999f) return Flat;
+        const FVector Ramp(Flat.X, Flat.Y, -(Flat.X * N.X + Flat.Y * N.Y) / N.Z);
+        return Ramp.GetSafeNormal() * Flat.Size2D();
+    };
+
+    bool bHitHardWall = false;
+    FVector HardWallNormal = -SafeDir;
+    while (Pending > UE_SMALL_NUMBER)
+    {
+        const float Slice = FMath::Min(Pending, 28.f);
+        Pending -= Slice;
+        const FVector MoveDelta = ProjectFloorDelta(StepDir * Slice);
+        const float Fraction = MonsterObstacleCollision::LimitPush(Pawn, MoveDelta);
+        FHitResult Hit;
+        Move->SafeMoveUpdatedComponent(MoveDelta * Fraction, Pawn->GetActorQuat(), true, Hit);
+
+        if (Hit.bBlockingHit)
+        {
+            bool bSteppedUp = false;
+            if (Move->IsMovingOnGround() && Hit.ImpactNormal.Z < 0.70f && Hit.ImpactNormal.Z > -0.15f)
+            {
+                FStepDownResult StepDown;
+                if (Move->StepUp(Move->GetGravityDirection(), MoveDelta * (1.f - Hit.Time), Hit, &StepDown))
+                {
+                    bSteppedUp = true;
+                }
+            }
+            if (!bSteppedUp)
+            {
+                const FVector WallN2D(Hit.ImpactNormal.X, Hit.ImpactNormal.Y, 0.f);
+                const FVector NormWall = WallN2D.GetSafeNormal();
+                const float WallDot = NormWall.IsNearlyZero() ? 1.f : FVector::DotProduct(StepDir, -NormWall);
+                if (WallDot < 0.72f && !NormWall.IsNearlyZero())
+                {
+                    // Glancing pillar/wall contact: slide cleanly along wall tangent.
+                    const FVector SlideDir = (StepDir - NormWall * FVector::DotProduct(StepDir, NormWall)).GetSafeNormal2D();
+                    if (!SlideDir.IsNearlyZero())
+                    {
+                        StepDir = SlideDir;
+                        const float RemSlice = Slice * (1.f - Hit.Time) * 0.80f;
+                        if (RemSlice > 0.5f)
+                        {
+                            const FVector SlideDelta = ProjectFloorDelta(SlideDir * RemSlice);
+                            const float SlideFrac = MonsterObstacleCollision::LimitPush(Pawn, SlideDelta);
+                            FHitResult SlideHit;
+                            Move->SafeMoveUpdatedComponent(SlideDelta * SlideFrac, Pawn->GetActorQuat(), true, SlideHit);
+                            if (SlideHit.bBlockingHit || SlideFrac < 0.98f) break;
+                        }
+                    }
+                    else
+                    {
+                        bHitHardWall = true;
+                        HardWallNormal = NormWall;
+                        break;
+                    }
+                }
+                else
+                {
+                    bHitHardWall = true;
+                    if (!NormWall.IsNearlyZero()) HardWallNormal = NormWall;
+                    break;
+                }
+            }
+        }
+        else if (Fraction < 0.98f)
+        {
+            bHitHardWall = true;
+            break;
+        }
+
+        if (Move->IsMovingOnGround())
+        {
+            FFindFloorResult Floor;
+            Move->FindFloor(Move->UpdatedComponent->GetComponentLocation(), Floor, false);
+            if (Floor.IsWalkableFloor() && Floor.GetDistanceToFloor() <= Move->MaxStepHeight + 16.f)
+            {
+                if (Floor.GetDistanceToFloor() > 2.5f)
+                {
+                    FHitResult DownHit;
+                    Move->SafeMoveUpdatedComponent(FVector(0.f, 0.f, -(Floor.GetDistanceToFloor() - 2.f)), Pawn->GetActorQuat(), true, DownHit);
+                }
+                Move->CurrentFloor = Floor;
+                Move->bForceNextFloorCheck = true;
+            }
+            else if (!Floor.IsWalkableFloor() || Floor.GetDistanceToFloor() > Move->MaxStepHeight + 20.f)
+            {
+                Move->SetMovementMode(MOVE_Falling);
+                Move->Velocity = SafeDir * 320.f + FVector(0.f, 0.f, -55.f);
+                break;
+            }
+        }
+    }
+
+    CleanupIgnores();
+    Pawn->ForceNetUpdate();
+
+    const FVector EndLoc = Pawn->GetActorLocation();
+    const float LagFromSlot = FVector::Dist2D(EndLoc, DesiredSlotWorld);
+    const FVector AttackerLoc = IsValid(Attacker) ? Attacker->GetActorLocation() : EndLoc;
+    const float DistFromAttacker = IsValid(Attacker) ? FVector::Dist2D(EndLoc, AttackerLoc) : 0.f;
+    const float AlongFromAttacker = IsValid(Attacker)
+        ? FVector::DotProduct(FVector(EndLoc.X - AttackerLoc.X, EndLoc.Y - AttackerLoc.Y, 0.f), SafeDir)
+        : 0.f;
+    // Keep monsters pinned directly in front of the shield against a head-on wall/Boss until player arrest arrives;
+    // detach immediately when genuinely snagged behind the player on a side pillar/doorframe or pulled too far away.
+    if ((bHitHardWall && (LagFromSlot > 175.f || AlongFromAttacker < -20.f)) || DistFromAttacker > 265.f)
+    {
+        OutSlammedWall = bHitHardWall;
+        if (bHitHardWall)
+        {
+            MulticastKnockbackFeedback(HardWallNormal, 220.f, true);
+        }
+        return false;
+    }
+    return true;
+}
+
+bool UMonsterCombatComponent::FinishShieldChargeCarryKnockdown(APawn* Attacker,const FVector& ChargeDir2D,float DownSeconds,bool bArrestSlam,bool bCancelled)
+{
+    auto* Pawn = Cast<ACharacter>(GetOwner());
+    if (!Pawn || !Pawn->HasAuthority() || IsDead()) return false;
+
+    const FVector SafeDir = ChargeDir2D.GetSafeNormal2D(SMALL_NUMBER, Pawn->GetActorForwardVector().GetSafeNormal2D());
+    ParryPushDistance = 0.f;
+    MeleePushDistance = 0.f;
+    FormationPullDistance = 0.f;
+
+    if (bCancelled)
+    {
+        ShieldChargeWallBonusDamage = 0.f;
+        ShieldChargeWallBonusStun = 0.f;
+        ShieldChargeWallExpiresAt = 0.;
+        ShieldChargeWallAttacker.Reset();
+        if (!IsControlled() || (ReactionDuration - ReactionTime) < 0.30f)
+            ReceiveDirectedStun(Attacker, 0.35f, SafeDir, 0.f);
+        return true;
+    }
+
+    // If slammed into a solid wall or Boss/immovable arrest and 碎甲重震 armed wall-slam bonus, detonate it cleanly now!
+    if (bArrestSlam && ShieldChargeWallBonusDamage > 0.f && GetWorld()
+        && GetWorld()->GetTimeSeconds() <= ShieldChargeWallExpiresAt && !IsDead())
+    {
+        APawn* WallAttacker = ShieldChargeWallAttacker.Get() ? ShieldChargeWallAttacker.Get() : Attacker;
+        const float BonusDmg = ShieldChargeWallBonusDamage;
+        const float ExtraStun = ShieldChargeWallBonusStun;
+        ShieldChargeWallBonusDamage = 0.f;
+        ShieldChargeWallBonusStun = 0.f;
+        ShieldChargeWallExpiresAt = 0.;
+        ShieldChargeWallAttacker.Reset();
+        if (WallAttacker && IsValid(WallAttacker))
+        {
+            const float Applied = UGameplayStatics::ApplyDamage(
+                Pawn, BonusDmg, WallAttacker->GetController(), WallAttacker, UCombatDirectDamage::StaticClass());
+            if (auto* FPSAttacker = Cast<AFPSGAMECharacter>(WallAttacker); FPSAttacker && Applied > 0.f)
+            {
+                FWeaponDamageResult WallRes;
+                WallRes.Applied.BasePhysical = Applied;
+                WallRes.bResolved = true;
+                WallRes.bKilled = IsDead();
+                FPSAttacker->NotifyConfirmedWeaponHit(Pawn, Applied, &WallRes, false);
+            }
+            if (!IsDead() && ExtraStun > 0.f)
+            {
+                DownSeconds += ExtraStun;
+                if (auto* Status = UCombatStatusFormula::GetOrAdd(Pawn))
+                    Status->AddStunWithExtension(0.f, ExtraStun);
+            }
+            MulticastKnockbackFeedback(-SafeDir, 240.f, true);
+        }
+    }
+    if (IsDead()) return true;
+
+    const float ClampedDown = FMath::Clamp(DownSeconds, 0.6f, 4.0f);
+    const FVector LaunchVel = bArrestSlam
+        ? (-SafeDir * 60.f + FVector(0.f, 0.f, 260.f))
+        : (SafeDir * 220.f + FVector(0.f, 0.f, 240.f));
+
+    if (ReceiveKnockdownEx(Attacker, LaunchVel, ClampedDown, /*bAllowNormalRank=*/true))
+        return true;
+    if (ReceiveForcedLaunchEx(Attacker, LaunchVel, ClampedDown, /*bAllowNormalRank=*/true))
+    {
+        // Species without dedicated knockdown components (e.g. Wolf/Maggot/Animal) still retain the full hard-control duration.
+        if (!IsKnockedDown() && StunSecondsRemaining() < ClampedDown)
+        {
+            RegisterExplicitStun(ClampedDown);
+            InterruptOwnerAttack(ClampedDown, true);
+        }
+        return true;
+    }
+    ReceiveDirectedStun(Attacker, ClampedDown, SafeDir, bArrestSlam ? 0.f : 90.f);
+    return true;
 }
 
 bool UMonsterCombatComponent::ReceiveKnockdown(APawn* Attacker,FVector LaunchVelocity,float DownSeconds)

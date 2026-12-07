@@ -212,6 +212,13 @@ void UFPSCharacterMovementComponent::ProcessMeleeNetworkMove(const FFPSNetworkMo
             // Retry on the next cumulative move instead of permanently rejecting it.
             if(!PS||!PS->SwordWhirlwindMove(R.Sequence,Direction,WhirlwindLimit))return;
         }
+        if(R.Kind==EFPSMeleeMove::ShieldCharge)
+        {
+            const auto* PS=Player->GetPlayerState<AColdSteelPlayerState>();
+            // Movement RPC can arrive before reliable ServerShieldChargeStart on the PlayerState channel.
+            // Retry on the next cumulative move instead of permanently rejecting & rubberbanding.
+            if(!PS||!PS->IsShieldChargeDashOpen(Player))return;
+        }
         if(IsHammerSprintMove(R.Kind))
         {
             const auto* Action=Player->FindComponentByClass<UProductionToolComponent>();

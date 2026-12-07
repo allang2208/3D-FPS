@@ -32,6 +32,12 @@ struct FShieldSlamCast
     float ShieldMasteryBonus = 0.f;
     float ShieldPhysicalDefense = 0.f;
 
+    // Blacksmith shield gunsmith modifiers (e.g. non-throw shield skill damage mult, optional slam bleed)
+    float ModDamageMultiplier = 1.f;
+    float ModBleedChance = 0.f;
+    int32 ModBleedStacks = 0;
+    float ModBleedDurationSeconds = 5.f;
+
     // Path 1: 阔扫破阵 (wideSweep / boneCrusher / galeBlastCore)
     float StunSeconds = 0.f;
     int32 ArmorCorrosionStacks = 0;

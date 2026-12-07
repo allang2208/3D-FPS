@@ -1,0 +1,59 @@
+{
+  "revision": "WoodenBucklerForgedSteelGrip20261206-V1",
+  "part_id": "forged_steel_leather_grip",
+  "slot": "grip_strap",
+  "material_slots": [
+    "M_WoodenBuckler_GripIron",
+    "M_WoodenBuckler_GripLeather"
+  ],
+  "held_fbx": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Modules\\SM_WoodenBuckler_GripStrap_ForgedSteel.fbx",
+  "thrown_fbx": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Modules\\SM_WoodenBuckler_GripOnly_ForgedSteel.fbx",
+  "blend": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Modules\\SM_WoodenBuckler_GripStrap_ForgedSteel.blend",
+  "held_mesh": {
+    "verts": 8616,
+    "tris": 17216,
+    "comps": 4,
+    "bnd": 0,
+    "non_man": 0,
+    "bounds_min_cm": [
+      -7.84,
+      -2.72,
+      -15.1
+    ],
+    "bounds_max_cm": [
+      3.75,
+      17.73,
+      15.1
+    ],
+    "size_cm": [
+      11.59,
+      20.45,
+      30.2
+    ]
+  },
+  "thrown_mesh": {
+    "verts": 7090,
+    "tris": 14172,
+    "comps": 2,
+    "bnd": 0,
+    "non_man": 0,
+    "bounds_min_cm": [
+      -2.03,
+      -2.72,
+      -15.1
+    ],
+    "bounds_max_cm": [
+      3.75,
+      2.72,
+      15.1
+    ],
+    "size_cm": [
+      5.78,
+      5.44,
+      30.2
+    ]
+  },
+  "grip_centerline_x_cm": -0.35,
+  "forearm_brace_present_held": true,
+  "forearm_brace_present_thrown": false
+}

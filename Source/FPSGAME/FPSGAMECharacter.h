@@ -154,6 +154,7 @@ public:
     float GetOffhandReloadLowerWeight() const;
     float GetOffhandReloadProgress() const;
     float GetOffhandReloadProgressRate() const {return OffhandReload.ProgressRate();}
+    float GetOffhandReloadReturnWeight() const {return OffhandReload.ReturnWeight;}
     bool IsOffhandReturningFromReload() const {return OffhandReload.bReturnFromReload;}
     bool IsOffhandReloadArmExiting() const {return OffhandReload.bReloadArmExit&&GetOffhandReloadPhase()==EOffhandReloadPhase::Raise&&GetOffhandReloadProgress()<FOffhandReloadHandoff::BodyReturnTransferFraction;}
     /** 手枪版快速进战：单持松左手、右手持枪握把前砸；仲裁通过后转交动作组件。 */

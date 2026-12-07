@@ -111,9 +111,11 @@ FMeleeWeaponStats ColdSteelMelee::Evaluate(const FColdSteelItem& Item,const UCol
         ?RuneSwordGuardTuning::SingleHandBlockStaminaMultiplier
         :(PairedShield?ColdSteelShield::Evaluate(*PairedShield,Profile).GuardStaminaMultiplier:1.);
     const double GuardParryMul=PairedShield?ColdSteelShield::Evaluate(*PairedShield,Profile).ParryWindowMultiplier:1.;
+    const double GuardReductionAdd=PairedShield?ColdSteelShield::Evaluate(*PairedShield,Profile).Modifiers.BlockReductionAdd:0.;
+    if(Profile)R.Modifiers.MartialCooldown*=ColdSteelShield::ActiveMartialCooldownMultiplier(Profile);
     R.ParrySeconds=RuneSwordGuardTuning::ParrySeconds*GuardStatScale*R.Modifiers.ParryWindow*GuardParryMul;
     R.BlockStamina=BlockStamina(R.Modifiers,Profile)*GuardStaminaMul;
-    R.BlockReduction=FMath::Clamp((1.-RuneSwordGuardTuning::DamageTakenRatio)*GuardStatScale*R.Modifiers.BlockReduction,0.,1.);
+    R.BlockReduction=FMath::Clamp((1.-RuneSwordGuardTuning::DamageTakenRatio)*GuardStatScale*R.Modifiers.BlockReduction+GuardReductionAdd,0.,0.95);
     return R;
 }
 
@@ -143,7 +145,10 @@ double ColdSteelMelee::UppercutReachCM(const UColdSteelStatusModel* Profile,int3
 
 double ColdSteelMelee::BlockStamina(const FMeleeModifiers& Modifiers,const UColdSteelStatusModel* Profile)
 {
-    return RuneSwordGuardTuning::BlockStamina*Modifiers.BlockStamina*(Profile?Profile->ActionStaminaMultiplier():1.f);
+    // 防御耗体仅叠加套装 actionStaminaCost，不叠加副手盾自身提供的 action_stamina_mult，
+    // 防止“轻量化平面盾芯（动作-20% / 防御+20%）”自我抵消为净 -4%。
+    const double SetActionMul=Profile?Profile->SetEffect(TEXT("actionStaminaCost")):1.;
+    return RuneSwordGuardTuning::BlockStamina*Modifiers.BlockStamina*SetActionMul;
 }
 
 FMeleeModifiers ColdSteelMelee::ItemModifiers(const FColdSteelItem* Item,const UColdSteelStatusModel* Profile)
@@ -155,6 +160,7 @@ FMeleeModifiers ColdSteelMelee::ItemModifiers(const FColdSteelItem* Item,const U
     if(Item&&Profile&&ColdSteelInventory::IsOneHandedMelee(*Item)&&!ColdSteelInventory::IsWoodenTorch(*Item))
         Result.CriticalChanceAdd+=Profile->MasteryEffect(TEXT("oneHandedMastery")).CriticalChance;
     if(UKukriBerserkerComponent::Active(Item,Profile))Result.Stamina=0.;
+    if(Profile)Result.MartialCooldown*=ColdSteelShield::ActiveMartialCooldownMultiplier(Profile);
     return Result;
 }
 
@@ -186,8 +192,10 @@ FMeleeModifiers ColdSteelMelee::EquippedModifiers(const UColdSteelStatusModel* P
     // A held shovel/harvesting tool must continue to suppress the stored sword.
     const auto* Item=Tool?Tool:Profile?Profile->Equipped():nullptr;
     const auto* G=Profile?Profile->GetGameInstance()->GetSubsystem<UGunsmithSystem>():nullptr;
-    return Item&&G&&(ColdSteelInventory::IsTwoHandedSword(*Item)||ColdSteelInventory::IsTwoHandedBlunt(*Item))?
+    auto Result=Item&&G&&(ColdSteelInventory::IsTwoHandedSword(*Item)||ColdSteelInventory::IsTwoHandedBlunt(*Item))?
         G->Calculate(Item->Definition,G->Installed(*Item)).Melee:FMeleeModifiers{};
+    if(Profile)Result.MartialCooldown*=ColdSteelShield::ActiveMartialCooldownMultiplier(Profile);
+    return Result;
 }
 
 double ColdSteelMelee::ModifiedAttackStamina(double BaseCost,double WeaponMultiplier,double TemporaryMultiplier,const UColdSteelStatusModel* Profile)

@@ -10,6 +10,7 @@
 #include "../Weapons/Bow/BowStats.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
 #include "../Weapons/MeleeWeaponStats.h"
+#include "../Weapons/ShieldStats.h"
 #include "../Weapons/TangDaoGuardComponent.h"
 #include "../Production/ProductionToolComponent.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
@@ -95,7 +96,7 @@ float UColdSteelStatusModel::StaminaRecoveryRate() const
 { return StaminaTuning.RecoveryPerSecond*Derived(TEXT("staminaRegen"))*FoodStaminaRecoveryMultiplier(); }
 AFPSGAMECharacter* UColdSteelStatusModel::RuntimePawn() const {return CurrentPawn.Get();}
 float UColdSteelStatusModel::ActionStaminaMultiplier() const
-{ return float(SetEffect(TEXT("actionStaminaCost"))); }
+{ return float(SetEffect(TEXT("actionStaminaCost"))*ColdSteelShield::ActiveActionStaminaMultiplier(this)); }
 float UColdSteelStatusModel::HeavyChargeStaminaPerSecond() const
 {
     if(UEagleTalonGuardComponent::Ready(this))return 0.f;

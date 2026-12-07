@@ -1,5 +1,6 @@
 #include "WeaponStatEvaluation.h"
 #include "Bow/BowStats.h"
+#include "ShieldStats.h"
 #include "../Skills/LightningHasteSpeed.h"
 #include "Super90WeaponAssets.h"
 #include "TubeShotgunAssets.h"
@@ -14,13 +15,29 @@
 #include "Kismet/GameplayStatics.h"
 #include "UObject/UnrealType.h"
 
-void ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(FGunsmithStats& Stats,const UColdSteelStatusModel* Model)
+namespace
+{
+    bool CanPairFirearmWithActiveShield(const FColdSteelItem* Item,const UColdSteelStatusModel* Model)
+    {
+        if(!Model||!Model->ActiveShield())return false;
+        if(!Item)return true;
+        return ColdSteelInventory::IsDualPistol(*Item)
+            || (!ColdSteelInventory::Flag(*Item,TEXT("isTwoHanded"))&&!ColdSteelInventory::IsBow(*Item));
+    }
+}
+
+void ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(FGunsmithStats& Stats,const UColdSteelStatusModel* Model,const FColdSteelItem* Item)
 {
     if(!Model)return;
     // Equipment and full-set bonuses add within one layer, after weapon attachments.
-    const double Stability=1.+Model->EquipmentBonus(TEXT("firearmStabilityPercent"))+Model->SetEffect(TEXT("firearmStabilityPercent"));
-    const double Recoil=FMath::Max(0.,1.+Model->EquipmentBonus(TEXT("firearmRecoilPercent"))+Model->SetEffect(TEXT("firearmRecoilPercent")));
-    Stats.Handling=Stats.Handling.WithStabilityMultiplier(Stability);
+    double Stability=1.+Model->EquipmentBonus(TEXT("firearmStabilityPercent"))+Model->SetEffect(TEXT("firearmStabilityPercent"));
+    double Recoil=FMath::Max(0.,1.+Model->EquipmentBonus(TEXT("firearmRecoilPercent"))+Model->SetEffect(TEXT("firearmRecoilPercent")));
+    if(CanPairFirearmWithActiveShield(Item,Model))
+    {
+        Stability+=ColdSteelShield::ActiveFirearmStabilityBonus(Model);
+        Recoil*=ColdSteelShield::ActiveFirearmRecoilMultiplier(Model);
+    }
+    Stats.Handling=Stats.Handling.WithStabilityMultiplier(FMath::Max(0.1,Stability));
     Stats.Handling.RecoilIndex*=Recoil;
     Stats.Handling.RecoilScale*=Recoil;
     Stats.Recoil=Stats.Handling.RecoilIndex;
@@ -109,6 +126,8 @@ double ColdSteelWeaponStats::Reload(const FColdSteelItem* Item,const UColdSteelS
     double Speed=1.+FMath::Max(0.,Dex)*DexReloadSpeedPerPoint;
     Speed*=FMath::Max(0.05,Model->ReloadSpeedMultiplier());
     Speed*=FMath::Max(0.05,1.+Model->EquipmentBonus(TEXT("reloadSpeed"))+Model->SetEffect(TEXT("reloadSpeed")));
+    if(CanPairFirearmWithActiveShield(Item,Model))
+        Speed*=FMath::Max(0.05,ColdSteelShield::ActiveFirearmReloadSpeedMultiplier(Model));
     if(Item)if(const auto* Enhancement=Model->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
     {
         Speed*=FMath::Max(0.05,Enhancement->Effect(*Item,TEXT("reloadSpeedPercent"),1));

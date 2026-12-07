@@ -642,6 +642,13 @@ int32 UOffhandShieldComponent::ExecuteAuthoritativeShieldSlamFan(AFPSGAMECharact
 
             if (!bKilled)
             {
+                // Shield gunsmith modification: optional slam bleed trigger when configured on a shield part
+                if (Cast.ModBleedChance > 0.f && Cast.ModBleedStacks > 0
+                    && (Cast.ModBleedChance >= 1.f - KINDA_SMALL_NUMBER || FMath::FRand() < Cast.ModBleedChance))
+                {
+                    if (auto* TargetStatus = UCombatStatusFormula::GetOrAdd(Target))
+                        TargetStatus->AddBleedingHit(Pawn, Cast.ModBleedStacks, Hit, Cast.ModBleedDurationSeconds);
+                }
                 // Path 1 Col 1 (震骨碎阵): Armor Corrosion + wall-slam shock receipt!
                 if (Cast.ArmorCorrosionStacks > 0)
                 {

@@ -85,6 +85,10 @@ public:
     float BlockStaminaMultiplier() const;
     /** Effective parry window multiplier: shield multiplier (e.g. 1.3x) when shield-paired, 1.0x otherwise. */
     float ParryWindowMultiplier() const;
+    /** Effective guard movement speed multiplier (base 0.50 scaled by active shield grip mods, clamped [0.20, 1.00]). */
+    float GuardMoveSpeedMultiplier() const;
+    /** Effective shield guard raise/lower transition speed multiplier (1.0 when non-shield). */
+    float GuardRaiseSpeedMultiplier() const;
 
     void BeginGuard();
     void ReleaseGuard();
@@ -163,6 +167,8 @@ private:
     FMeleeModifiers ActiveModifiers;
     float ActiveShieldStaminaMultiplier=1.f;
     float ActiveShieldParryMultiplier=1.f;
+    float ActiveShieldMoveSpeedMultiplier=1.f;
+    float ActiveShieldRaiseSpeedMultiplier=1.f;
 
     bool bGuardHeld=false;
     bool bGuarding=false;

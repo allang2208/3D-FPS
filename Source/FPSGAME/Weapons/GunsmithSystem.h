@@ -103,6 +103,31 @@ struct FToolModifiers
     double HarvestRadiusAddCM=0, BonusHarvestChance=0, CriticalChanceAdd=0;
     int32 HarvestHitsAdd=0;
 };
+/**
+ * 副手盾牌改造倍率：倍率相乘、绝对值相加，1／0 = 未改造。
+ * 口径唯一权威是 `Content/ColdSteelData/shield-gunsmith.json` 与 `GunsmithSystem.cpp::Calculate`。
+ */
+struct FShieldModifiers
+{
+    double PhysicalDefense=1, PhysicalDefenseAdd=0;
+    double MagicDefense=1, MagicDefenseAdd=0;
+    double GuardStamina=1, ParryWindow=1, ParryStun=1;
+    double BlockReductionAdd=0;
+    double SkillDamage=1, NonThrowSkillDamage=1, BashKnockback=1, SkillCooldown=1;
+    double SlamDamage=1, SlamBleedChance=0, SlamBleedSeconds=0;
+    int32 SlamBleedStacks=0;
+    double ThrowDamage=1, ThrowBleedChance=0, ThrowBleedSeconds=0;
+    int32 ThrowBleedStacks=0;
+    double BashBleedChance=0, BashBleedSeconds=0;
+    int32 BashBleedStacks=0;
+    double GuardMeleeReflectRatio=0;
+    double ActionStamina=1, MartialCooldown=1;
+    double RangedDamageReduction=0, PhysicalDamageReduction=0, MagicDamageReduction=0;
+    double GuardRangedStamina=1, GuardMagicStamina=1;
+    double GuardMoveSpeed=1, GuardRaiseSpeed=1, ShieldThrowCooldown=1;
+    double FirearmRecoil=1, FirearmStabilityBonus=0, FirearmReloadSpeed=1;
+    bool bNotchedRim=false;
+};
 struct FGunsmithStats
 {
     // Bow factors are independent from firearm handling and magazine rules.
@@ -119,6 +144,7 @@ struct FGunsmithStats
     } Bow;
     FMeleeModifiers Melee;
     FToolModifiers Tool;
+    FShieldModifiers Shield;
     FWeaponHandling Handling;
     double ADS=0.3, ADSPercent=0, ADSSeconds=0, Recoil=100, Shake=100, RecoilMultiplier=1, ShakeMultiplier=1, StabilityMultiplier=1;
     // 武器自带的稳定系数（1 = 参考枪）：连点扩散增速/上限、移动与滞空的后坐力放大。
@@ -144,6 +170,7 @@ struct FGunsmithOption
     TSharedPtr<FJsonObject> BowVisual;
     FMeleeModifiers Melee;
     FToolModifiers Tool;
+    FShieldModifiers Shield;
     TArray<FString> CompatibleWeapons;
     FString Id, Name, Description;
     /** 数值改造先行时如实说明当前外观归属；空串表示沿用本槽 factory 外形。 */
@@ -210,6 +237,8 @@ public:
     bool IsMelee(const FString& Definition) const {return MeleeWeapons.Contains(Definition);}
     /** 采集工具（伐木斧、矿镐）：走工具四栏目录，不套用剑类连击／格挡口径。 */
     bool IsTool(const FString& Definition) const {return ToolWeapons.Contains(Definition);}
+    /** 副手盾牌（小圆盾等）：走盾牌四槽目录，在铁匠改造台改装。 */
+    bool IsShield(const FString& Definition) const {return ShieldWeapons.Contains(Definition);}
     bool IsStaff(const FString& Definition) const {return StaffWeapons.Contains(Definition);}
     bool IsBow(const FString& Definition) const {return BowWeapons.Contains(Definition);}
     /** Resolve a transient visual recipe; draft parts never mutate the equipped item. */
@@ -272,6 +301,9 @@ private:
     void LoadWarhammerCatalog();
     TArray<FString> ToolSlotKeys,ToolCategoryNames,ToolDefaultNames;
     void LoadToolCatalog();
+    TMap<FString,FGunsmithWeapon> ShieldWeapons;
+    TArray<FString> ShieldSlotKeys,ShieldCategoryNames,ShieldDefaultNames;
+    void LoadShieldCatalog();
     TArray<FString> SlotKeys,CategoryNames,DefaultNames;
     TArray<FString> RSHSlotKeys,RSHCategoryNames,RSHDefaultNames;
     FGunsmithParts Preview, Original;

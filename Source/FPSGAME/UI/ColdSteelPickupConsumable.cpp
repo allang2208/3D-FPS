@@ -6,6 +6,8 @@
 #include "../Weapons/MeleeRuneVisual.h"
 #include "../Weapons/MeleeGuardAssets.h"
 #include "../Weapons/ModularSwordVisual.h"
+#include "../Weapons/Shield/ModularShieldVisual.h"
+#include "../Weapons/Shield/OffhandShieldAssets.h"
 #include "../Weapons/Staff/StaffCatalog.h"
 #include "../Weapons/Staff/StaffAssembly.h"
 #include "Components/BoxComponent.h"
@@ -81,6 +83,31 @@ bool AColdSteelPickup::BuildConsumable(const FColdSteelItem& Item)
     if(ColdSteelStaff::IsStaff(Item))
     {
         return BuildStaff(Item);
+    }
+    if(ColdSteelInventory::IsShield(Item))
+    {
+        if(ColdSteelModularShield::Supports(Item))
+        {
+            Mesh->SetRelativeScale3D(FVector(1));
+            if(ColdSteelModularShield::Apply(Mesh,Item))
+            {
+                const FBox Bounds=ColdSteelModularShield::LocalBounds(Mesh);
+                Mesh->SetRelativeLocation(-Bounds.GetCenter());
+                Body->SetBoxExtent(Bounds.GetExtent().ComponentMax(FVector(1.f)));
+                return true;
+            }
+        }
+        FString Path=ColdSteelInventory::Text(Item,TEXT("world_mesh"));
+        if(Path.IsEmpty())Path=OffhandShieldAssets::BucklerMesh;
+        if(auto* Asset=LoadObject<UStaticMesh>(nullptr,*Path))
+        {
+            const auto Bounds=Asset->GetBounds();
+            Mesh->EmptyOverrideMaterials();
+            Mesh->SetStaticMesh(Asset);Mesh->SetRelativeScale3D(FVector(1));Mesh->SetRelativeLocation(-Bounds.Origin);
+            Body->SetBoxExtent(Bounds.BoxExtent.ComponentMax(FVector(1.f)));
+            return true;
+        }
+        return false;
     }
     const FString Category=ColdSteelInventory::Text(Item,TEXT("category"));
     if(Category==TEXT("equipment")||Category==TEXT("magic_book")||Category==TEXT("horse_equipment"))

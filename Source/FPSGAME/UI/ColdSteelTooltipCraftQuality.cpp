@@ -88,7 +88,7 @@ TArray<FColdSteelTooltipRow> AppendCraftQuality(const FColdSteelItem& I,UColdSte
                 auto& C=Out.Cards.AddDefaulted_GetRef();C.Title=TEXT("木芯材质");C.MinimumWidth=300;
                 Row(C,TEXT("材质保底"),Signed(Core->Bonus*100,TEXT("%")),Core->Bonus>0?1:0);
                 ForgeSummary.Append(C.Rows);
-                Note(C,TEXT("用途"),TEXT("木工制作每件投入 1 枚；弓提高物理伤害，法杖提高本件魔攻"));
+                Note(C,TEXT("用途"),TEXT("木工制作每件投入 1 枚；弓提高物理伤害，法杖提高本件魔攻，盾牌提高物理与魔法防御"));
                 Note(C,TEXT("加工"),TEXT("合格成品保留材质加成，小游戏额外提供最高 +15%"));
             }
     double WoodScore=0;
@@ -100,8 +100,11 @@ TArray<FColdSteelTooltipRow> AppendCraftQuality(const FColdSteelItem& I,UColdSte
         Row(C,ColdSteelWoodQuality::StatLabel(I),Signed(Percent,TEXT("%")),Percent>0?1:Percent<0?-1:0);
         ForgeSummary.Append(C.Rows);
         Row(C,TEXT("工艺倍率"),FString::Printf(TEXT("×%.3f"),Multiplier));
-        Note(C,TEXT("作用"),ColdSteelWoodQuality::Channel(I)==ColdSteelWoodQuality::EChannel::Physical?
+        const auto WoodChannel=ColdSteelWoodQuality::Channel(I);
+        Note(C,TEXT("作用"),WoodChannel==ColdSteelWoodQuality::EChannel::Physical?
             TEXT("已计入本弓物理伤害；附加魔法伤害不受此修正影响"):
+            WoodChannel==ColdSteelWoodQuality::EChannel::Defense?
+            TEXT("已计入本盾物理防御与魔法防御（随强化成长同步生效）；格挡减伤、耗体与弹反窗口不受此修正影响"):
             TEXT("已计入本件法杖魔法攻击，参与法术伤害计算；挥杖物理伤害不受此修正影响"));
         if(ColdSteelWoodQuality::UsesMaterials(I))
         {

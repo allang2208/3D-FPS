@@ -36,9 +36,19 @@ FShieldSlamCast UColdSteelStatusModel::ShieldSlamStats(int32 AtLevel, bool bAppl
     const float DefFactor = FMath::Lerp(D.ShieldSlam.ShieldDefenseFactorBase, D.ShieldSlam.ShieldDefenseFactorMax, Alpha);
 
     float ShieldPhysDef = 0.f;
+    float ShieldModDamageMul = 1.f;
+    float ShieldModCooldownMul = 1.f;
     if (const FColdSteelItem* Shield = ActiveShield())
     {
-        ShieldPhysDef = float(ColdSteelShield::Evaluate(*Shield, this).PhysicalDefense);
+        const FShieldStats ShieldEval = ColdSteelShield::Evaluate(*Shield, this);
+        ShieldPhysDef = float(ShieldEval.PhysicalDefense);
+        ShieldModDamageMul = float(ShieldEval.Modifiers.SkillDamage * ShieldEval.Modifiers.NonThrowSkillDamage * ShieldEval.Modifiers.SlamDamage);
+        ShieldModCooldownMul = float(ShieldEval.Modifiers.SkillCooldown);
+        C.ModDamageMultiplier = ShieldModDamageMul;
+        C.ModBleedChance = float(ShieldEval.Modifiers.SlamBleedChance);
+        C.ModBleedStacks = ShieldEval.Modifiers.SlamBleedStacks;
+        C.ModBleedDurationSeconds = ShieldEval.Modifiers.SlamBleedSeconds > 0.
+            ? float(ShieldEval.Modifiers.SlamBleedSeconds) : 5.f;
     }
     C.ShieldPhysicalDefense = ShieldPhysDef;
 
@@ -158,10 +168,10 @@ FShieldSlamCast UColdSteelStatusModel::ShieldSlamStats(int32 AtLevel, bool bAppl
 
     const auto Mods = ColdSteelMelee::EquippedModifiers(this);
     const float BaseRaw = C.Damage + Strength * StrFactor + ShieldPhysDef * DefFactor;
-    C.Damage = FMath::RoundToFloat(BaseRaw * (1.f + MasteryBonus) * (1.f + SpecDamageBonus) * float(Mods.AllAttackDamage));
+    C.Damage = FMath::RoundToFloat(BaseRaw * (1.f + MasteryBonus) * (1.f + SpecDamageBonus) * float(Mods.AllAttackDamage) * ShieldModDamageMul);
     C.KnockbackCM *= float(Mods.AllAttackKnockback);
     C.RangeCM *= float(Mods.MartialRange);
-    C.CooldownSeconds = FMath::Max(2.0f, (C.CooldownSeconds - SpecCooldownReduction) * float(Mods.MartialCooldownMultiplier()));
+    C.CooldownSeconds = FMath::Max(2.0f, (C.CooldownSeconds - SpecCooldownReduction) * float(Mods.MartialCooldownMultiplier()) * ShieldModCooldownMul);
     C.StaminaCost = float(ColdSteelMelee::ModifiedAttackStamina(
         C.StaminaCost * (1.f - SpecStaminaReduction), Mods.Stamina, ColdSteelMelee::TemporaryModifiers(this).Stamina, this));
 
@@ -262,9 +272,8 @@ void UColdSteelStatusModel::ApplyShieldSlamReflux(float SlamCooldownSeconds, flo
     }
     if (StaminaAmount > 0.f)
     {
-        const float MaxStam = FMath::Max(1.f, MaxStamina());
         const float Before = Current.Stamina;
-        Current.Stamina = FMath::Clamp(Before + StaminaAmount, 0.f, MaxStam);
+        RefundOathStamina(StaminaAmount);
         if (Current.Stamina > Before)
         {
             if (Current.Stamina > 0.f) Current.bSprintExhausted = false;

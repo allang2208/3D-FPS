@@ -311,6 +311,7 @@ bool UOffhandShieldComponent::BeginShieldCharge()
     bChargeDepenetrated = false;
     bChargeArrested = false;
     bChargeArrestImpact = false;
+    bChargeClientBrakeSent = false;
     ChargeWakeSlot = INDEX_NONE;
     ChargeSerial = Serial;
     ChargeAge = 0.f;
@@ -339,6 +340,7 @@ bool UOffhandShieldComponent::BeginShieldCharge()
     ChargeDirection = Forward;
     ChargePrevLocation = Pawn->GetActorLocation();
     ChargeHitTargets.Reset();
+    ChargeCarriedTargets.Reset();
 
     SetClip(OffhandShieldAssets::ClipCharge, false, 0.025f);
     // Play crisp shield-brace set sound at frame 0; bull-rush launch roar + air burst fire at BraceSeconds (0.20 s)!
@@ -368,6 +370,11 @@ void UOffhandShieldComponent::FinishShieldCharge(bool bCancelled)
 
     if (Pawn && Pawn->HasAuthority())
     {
+        if (ChargeCarriedTargets.Num() > 0)
+        {
+            ChargeKillCount += ReleaseAuthoritativeShieldChargeCarry(Pawn, ChargeDirection, ChargeCarriedTargets,
+                ChargeCastSnapshot.EarthshatterCarryKnockdownSeconds, false, bCancelled);
+        }
         UColdSteelStatusModel* ActiveModel = Model.Get();
         if (!ActiveModel && Pawn->GetGameInstance())
             ActiveModel = Pawn->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
@@ -382,7 +389,7 @@ void UOffhandShieldComponent::FinishShieldCharge(bool bCancelled)
     else if (Pawn && bChargeUsedClientRPC && ChargeSerial != 0)
     {
         if (auto* PS = Pawn->GetPlayerState<AColdSteelPlayerState>())
-            PS->FinishShieldCharge(ChargeSerial);
+            PS->FinishShieldCharge(ChargeSerial, bCancelled ? 1 : 0);
     }
 
     if (ChargeWakeSlot != INDEX_NONE)
@@ -400,6 +407,7 @@ void UOffhandShieldComponent::FinishShieldCharge(bool bCancelled)
     bChargeDepenetrated = false;
     bChargeArrested = false;
     bChargeArrestImpact = false;
+    bChargeClientBrakeSent = false;
     bChargeSlowImmune = false;
     bChargeEarthshatterFired = false;
     bChargeMomentumGranted = false;
@@ -420,6 +428,7 @@ void UOffhandShieldComponent::FinishShieldCharge(bool bCancelled)
     ChargeHitCount = 0;
     ChargeKillCount = 0;
     ChargeHitTargets.Reset();
+    ChargeCarriedTargets.Reset();
 
     if (!bCancelled && bEquipped && Animations.Contains(OffhandShieldAssets::ClipIdle))
         SetClip(OffhandShieldAssets::ClipIdle, true, 0.050f);
@@ -587,6 +596,12 @@ void UOffhandShieldComponent::AdvanceShieldCharge(float Delta)
             };
             TArray<FChargeCandidate, TInlineAllocator<8>> Candidates;
             FCollisionQueryParams OcclusionQuery(SCENE_QUERY_STAT(ShieldChargeOcclusion), true, Pawn);
+            // Carried / already-plowed monsters right in front of the shield must never occlude foes or Bosses behind them.
+            for (const TWeakObjectPtr<AActor>& Weak : ChargeCarriedTargets)
+                if (AActor* Ign = Weak.Get(); IsValid(Ign)) OcclusionQuery.AddIgnoredActor(Ign);
+            for (const TWeakObjectPtr<AActor>& Weak : ChargeHitTargets)
+                if (AActor* Ign = Weak.Get(); IsValid(Ign) && !Ign->ActorHasTag(TEXT("VillageDefense")))
+                    OcclusionQuery.AddIgnoredActor(Ign);
             TSet<AActor*> FrameSeen;
 
             for (const FOverlapResult& Ov : Overlaps)
@@ -630,7 +645,7 @@ void UOffhandShieldComponent::AdvanceShieldCharge(float Delta)
                     bool bKilled = false;
                     bool bBossArrest = false;
                     if (ExecuteAuthoritativeShieldChargeContact(Pawn, ActiveModel, Cand.Actor, SegEnd, ChargeDirection,
-                        ChargeCast, bKilled, bBossArrest, true, ChargeCounterStacks))
+                        ChargeCast, bKilled, bBossArrest, true, ChargeCounterStacks, &ChargeCarriedTargets))
                     {
                         if (ColdSteelSkills::IsMasteryTrainingTarget(Pawn, Cand.Actor))
                         {
@@ -671,7 +686,7 @@ void UOffhandShieldComponent::AdvanceShieldCharge(float Delta)
                             ChargeImpactStrength = 1.40f;
                             ChargeHitStopDuration = ShieldCharge::HitStopArrestSeconds;
                             ChargeHitStopRemaining = ChargeHitStopDuration;
-                            // Core A (撼地终结): Boss/Lord arrest unleashes upgraded 4.2m 180% seismic slam!
+                            // Core A (撼地终结): Boss/Lord/immovable arrest unleashes upgraded seismic slam + forced knockdown!
                             bool bBossEarthshatterHere = false;
                             if (ChargeCast.bEarthshatterCore && !bChargeEarthshatterFired)
                             {
@@ -679,9 +694,12 @@ void UOffhandShieldComponent::AdvanceShieldCharge(float Delta)
                                 bBossEarthshatterHere = true;
                                 int32 WaveKills = 0;
                                 const int32 WaveHits = ExecuteAuthoritativeShieldChargeEarthshatter(
-                                    Pawn, ActiveModel, SegEnd, ChargeCast, true, ChargeCounterStacks, WaveKills, true);
+                                    Pawn, ActiveModel, SegEnd, ChargeCast, true, ChargeCounterStacks, WaveKills, true, &ChargeCarriedTargets);
                                 ChargeHitCount += WaveHits;
                                 ChargeKillCount += WaveKills;
+                                ChargeKillCount += ReleaseAuthoritativeShieldChargeCarry(
+                                    Pawn, ChargeDirection, ChargeCarriedTargets,
+                                    ChargeCast.EarthshatterArrestCarryKnockdownSeconds, true, false);
                             }
                             if (!bBossEarthshatterHere)
                             {
@@ -703,7 +721,7 @@ void UOffhandShieldComponent::AdvanceShieldCharge(float Delta)
                     if (auto* PS = Pawn->GetPlayerState<AColdSteelPlayerState>())
                         PS->ReportShieldChargeHit(ChargeSerial, Cand.Actor, SegEnd, ChargeDirection);
 
-                    const bool bBossPredict = IsBossOrLordActor(Cand.Actor);
+                    const bool bBossPredict = IsShieldChargeArrestTarget(Cand.Actor);
                     if (auto* ShieldFX = World->GetSubsystem<UShieldImpactFXSubsystem>())
                     {
                         const FVector PartDir = ComputeShieldChargePartingDirection(SegEnd, Cand.Actor->GetActorLocation(), ChargeDirection);
@@ -762,16 +780,12 @@ void UOffhandShieldComponent::AdvanceShieldCharge(float Delta)
                 Pawn->RefreshQuickCombatCamera();
             }
 
-            // Solid wall / pillar / VillageDefense hard-arrest detection (excludes walkable slopes, low stairs, and oblique grazes).
+            // Solid wall / pillar / VillageDefense hard-arrest detection (ignores carried/bystander monsters in front of the shield).
             if (!bChargeArrested && DeltaDist >= 6.f && Accepted < DeltaDist * 0.35f)
             {
                 FHitResult WallHit;
-                FCollisionQueryParams WallQuery(SCENE_QUERY_STAT(ShieldChargeWall), false, Pawn);
                 const FVector TraceStart = SegEnd + FVector(0.f, 0.f, 20.f);
-                const bool bHitSolidWall = World->LineTraceSingleByChannel(WallHit, TraceStart, TraceStart + ChargeDirection * 92.f, ECC_Visibility, WallQuery)
-                    && WallHit.bBlockingHit
-                    && IsSolidWallBlockerForShieldCharge(WallHit.GetActor())
-                    && !Move->IsWalkable(WallHit);
+                const bool bHitSolidWall = TraceShieldChargeSolidWall(World, Pawn, TraceStart, ChargeDirection, 92.f, WallHit);
                 const FVector WallN2D = bHitSolidWall ? WallHit.ImpactNormal.GetSafeNormal2D() : FVector::ZeroVector;
                 const bool bHeadOnWall = bHitSolidWall && (WallN2D.IsNearlyZero() || FVector::DotProduct(ChargeDirection, -WallN2D) >= 0.65f);
                 if (bHeadOnWall)
@@ -785,7 +799,13 @@ void UOffhandShieldComponent::AdvanceShieldCharge(float Delta)
                     ChargeHitStopRemaining = ChargeHitStopDuration;
                     if (auto* ShieldFX = World->GetSubsystem<UShieldImpactFXSubsystem>())
                         ShieldFX->EmitShieldBashImpact(WallHit, ChargeDirection, true, 1.28f, Pawn->FirstPersonCamera);
-                    // Core A (撼地终结): solid wall arrest fires upgraded 4.2m 180% Earthshatter shockwave!
+                    // Notify authority of solid wall arrest for BOTH Earthshatter and non-Earthshatter charges.
+                    if (!Pawn->HasAuthority() && bChargeUsedClientRPC && ChargeSerial != 0)
+                    {
+                        if (auto* PS = Pawn->GetPlayerState<AColdSteelPlayerState>())
+                            PS->ReportShieldChargeWallArrest(ChargeSerial, SegEnd);
+                    }
+                    // Core A (撼地终结): solid wall arrest fires upgraded Earthshatter shockwave!
                     bool bWallEarthshatterHere = false;
                     if (ChargeCastSnapshot.bEarthshatterCore && !bChargeEarthshatterFired)
                     {
@@ -795,14 +815,15 @@ void UOffhandShieldComponent::AdvanceShieldCharge(float Delta)
                         {
                             int32 WaveKills = 0;
                             const int32 WaveHits = ExecuteAuthoritativeShieldChargeEarthshatter(
-                                Pawn, ActiveModel, SegEnd, ChargeCastSnapshot, true, ChargeCounterStacks, WaveKills, true);
+                                Pawn, ActiveModel, SegEnd, ChargeCastSnapshot, true, ChargeCounterStacks, WaveKills, true, &ChargeCarriedTargets);
                             ChargeHitCount += WaveHits;
                             ChargeKillCount += WaveKills;
+                            ChargeKillCount += ReleaseAuthoritativeShieldChargeCarry(
+                                Pawn, ChargeDirection, ChargeCarriedTargets,
+                                ChargeCastSnapshot.EarthshatterArrestCarryKnockdownSeconds, true, false);
                         }
                         else if (bChargeUsedClientRPC && ChargeSerial != 0)
                         {
-                            if (auto* PS = Pawn->GetPlayerState<AColdSteelPlayerState>())
-                                PS->ReportShieldChargeWallArrest(ChargeSerial, SegEnd);
                             if (auto* ShieldFX = World->GetSubsystem<UShieldImpactFXSubsystem>())
                             {
                                 const float HalfH = Pawn->GetCapsuleComponent() ? Pawn->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 88.f;
@@ -825,6 +846,11 @@ void UOffhandShieldComponent::AdvanceShieldCharge(float Delta)
                 }
             }
         }
+        if (!bChargeArrested && Pawn->HasAuthority() && ChargeCastSnapshot.bEarthshatterCore && ChargeCarriedTargets.Num() > 0)
+        {
+            ChargeKillCount += AdvanceAuthoritativeShieldChargeCarry(Pawn, ChargeDirection, ChargeCarriedTargets, SafeDelta,
+                ChargeCastSnapshot.EarthshatterCarryKnockdownSeconds, ChargeCastSnapshot.EarthshatterArrestCarryKnockdownSeconds);
+        }
         ChargePrevLocation = SegEnd;
     }
 
@@ -832,12 +858,23 @@ void UOffhandShieldComponent::AdvanceShieldCharge(float Delta)
     if (!bChargeArrested && ChargeMissBrakeAge < 0.f && ChargeAge >= ShieldCharge::RushEndSeconds)
     {
         ChargeMissBrakeAge = 0.f;
+        if (!Pawn->HasAuthority() && bChargeUsedClientRPC && ChargeSerial != 0 && !bChargeClientBrakeSent)
+        {
+            bChargeClientBrakeSent = true;
+            if (auto* PS = Pawn->GetPlayerState<AColdSteelPlayerState>())
+                PS->FinishShieldCharge(ChargeSerial, 2);
+        }
         // Core A (撼地终结): fire immediately if grounded; if airborne off a ledge/wall, arm landing dive-slam (2.5 s timeout).
         if (ChargeCastSnapshot.bEarthshatterCore && !bChargeEarthshatterFired)
         {
             bChargeEarthshatterFired = true;
             if (Move->IsFalling())
             {
+                if (Pawn->HasAuthority() && ChargeCarriedTargets.Num() > 0)
+                {
+                    ChargeKillCount += ReleaseAuthoritativeShieldChargeCarry(Pawn, ChargeDirection, ChargeCarriedTargets,
+                        ChargeCastSnapshot.EarthshatterCarryKnockdownSeconds, false, false);
+                }
                 bChargePendingAirEarthshatter = true;
                 ChargeAirEarthshatterRemaining = 2.5f;
                 ChargeAirEarthshatterCounterStacks = ChargeCounterStacks;
@@ -855,9 +892,14 @@ void UOffhandShieldComponent::AdvanceShieldCharge(float Delta)
                     {
                         int32 WaveKills = 0;
                         const int32 WaveHits = ExecuteAuthoritativeShieldChargeEarthshatter(
-                            Pawn, ActiveModel, SlamOrigin, ChargeCastSnapshot, false, ChargeCounterStacks, WaveKills, true);
+                            Pawn, ActiveModel, SlamOrigin, ChargeCastSnapshot, false, ChargeCounterStacks, WaveKills, true, &ChargeCarriedTargets);
                         ChargeHitCount += WaveHits;
                         ChargeKillCount += WaveKills;
+                    }
+                    if (ChargeCarriedTargets.Num() > 0)
+                    {
+                        ChargeKillCount += ReleaseAuthoritativeShieldChargeCarry(Pawn, ChargeDirection, ChargeCarriedTargets,
+                            ChargeCastSnapshot.EarthshatterCarryKnockdownSeconds, false, false);
                     }
                 }
                 else
@@ -982,9 +1024,162 @@ void UOffhandShieldComponent::AdvanceShieldChargePendingEarthshatter(float Delta
     }
 }
 
+bool UOffhandShieldComponent::IsShieldChargeArrestTarget(const AActor* Target)
+{
+    if (!IsValid(Target)) return false;
+    if (IsBossOrLordActor(Target)) return true;
+    if (const auto* Combat = Target->FindComponentByClass<UMonsterCombatComponent>())
+    {
+        return !Combat->IsDead() && Combat->IsShieldChargeImmovable();
+    }
+    return false;
+}
+
+bool UOffhandShieldComponent::TraceShieldChargeSolidWall(UWorld* World, const AFPSGAMECharacter* Pawn,
+    const FVector& TraceStart, const FVector& Dir, float TraceDistCM, FHitResult& OutWallHit)
+{
+    OutWallHit = FHitResult();
+    if (!World || !Pawn || TraceDistCM <= 0.f) return false;
+    const FVector SafeDir = Dir.GetSafeNormal2D(SMALL_NUMBER, Pawn->GetActorForwardVector().GetSafeNormal2D());
+    if (SafeDir.IsNearlyZero()) return false;
+
+    FCollisionQueryParams WallQuery(SCENE_QUERY_STAT(ShieldChargeWall), false, Pawn);
+    // Carried & nearby enemy skeletal meshes block ECC_Visibility; ignore non-VillageDefense characters/monsters
+    // so a carried enemy pressed against a wall never hides the solid wall behind it.
+    TArray<FOverlapResult> PawnOverlaps;
+    FCollisionQueryParams OverlapQ(SCENE_QUERY_STAT(ShieldChargeWallIgnorePawns), false, Pawn);
+    FCollisionObjectQueryParams PawnObj;
+    PawnObj.AddObjectTypesToQuery(ECC_Pawn);
+    const FVector Mid = TraceStart + SafeDir * (TraceDistCM * 0.5f);
+    if (World->OverlapMultiByObjectType(PawnOverlaps, Mid, FQuat::Identity, PawnObj,
+        FCollisionShape::MakeSphere(TraceDistCM + 90.f), OverlapQ))
+    {
+        for (const FOverlapResult& Ov : PawnOverlaps)
+        {
+            AActor* Act = Ov.GetActor();
+            if (!IsValid(Act) || Act == Pawn || Act->ActorHasTag(TEXT("VillageDefense"))) continue;
+            if (Act->IsA<ACharacter>() || Act->FindComponentByClass<UMonsterCombatComponent>() != nullptr)
+            {
+                WallQuery.AddIgnoredActor(Act);
+            }
+        }
+    }
+
+    const auto* Move = Pawn->GetCharacterMovement();
+    return World->LineTraceSingleByChannel(OutWallHit, TraceStart, TraceStart + SafeDir * TraceDistCM, ECC_Visibility, WallQuery)
+        && OutWallHit.bBlockingHit
+        && IsSolidWallBlockerForShieldCharge(OutWallHit.GetActor())
+        && (!Move || !Move->IsWalkable(OutWallHit));
+}
+
+int32 UOffhandShieldComponent::AdvanceAuthoritativeShieldChargeCarry(AFPSGAMECharacter* Pawn, const FVector& ChargeDir,
+    TArray<TWeakObjectPtr<AActor>>& CarriedTargets, float Delta, float NormalDownSeconds, float ArrestDownSeconds)
+{
+    if (!Pawn || !Pawn->HasAuthority() || CarriedTargets.Num() <= 0) return 0;
+
+    static constexpr float SlotForward[5] = { 92.f, 100.f, 100.f, 112.f, 112.f };
+    static constexpr float SlotLateral[5] = { 0.f, -48.f, 48.f, -92.f, 92.f };
+
+    const FVector Forward2D = ChargeDir.GetSafeNormal2D(SMALL_NUMBER, Pawn->GetActorForwardVector().GetSafeNormal2D());
+    const FVector Right2D = FVector::CrossProduct(FVector::UpVector, Forward2D).GetSafeNormal2D();
+    const FVector PawnLoc = Pawn->GetActorLocation();
+
+    TArray<AActor*> IgnoreList;
+    IgnoreList.Reserve(CarriedTargets.Num());
+    for (const TWeakObjectPtr<AActor>& Weak : CarriedTargets)
+    {
+        if (AActor* Actor = Weak.Get(); IsValid(Actor))
+            IgnoreList.Add(Actor);
+    }
+
+    int32 SnagKills = 0;
+    for (int32 i = 0; i < CarriedTargets.Num(); )
+    {
+        AActor* Target = CarriedTargets[i].Get();
+        auto* Combat = IsValid(Target) ? Target->FindComponentByClass<UMonsterCombatComponent>() : nullptr;
+        if (!Combat || Combat->IsDead() || Combat->IsKnockedDown() || Combat->IsShieldChargeImmovable())
+        {
+            CarriedTargets.RemoveAt(i);
+            continue;
+        }
+
+        float TargetRadius = 34.f;
+        if (const auto* Cap = Target->FindComponentByClass<UCapsuleComponent>())
+            TargetRadius = Cap->GetScaledCapsuleRadius();
+
+        float FwdOff = 92.f;
+        float LatOff = 0.f;
+        if (i < 5)
+        {
+            FwdOff = SlotForward[i];
+            LatOff = SlotLateral[i];
+        }
+        else
+        {
+            const int32 Extra = i - 5;
+            FwdOff = 124.f + float(Extra / 2) * 20.f;
+            LatOff = ((Extra % 2) == 0 ? -1.f : 1.f) * (64.f + float(Extra / 2) * 38.f);
+        }
+
+        const FVector DesiredSlot(
+            PawnLoc.X + Forward2D.X * (FwdOff + 0.55f * TargetRadius) + Right2D.X * LatOff,
+            PawnLoc.Y + Forward2D.Y * (FwdOff + 0.55f * TargetRadius) + Right2D.Y * LatOff,
+            Target->GetActorLocation().Z);
+
+        bool bSlammedWall = false;
+        if (!Combat->StepShieldChargeCarry(Pawn, DesiredSlot, Forward2D, IgnoreList, Delta, bSlammedWall))
+        {
+            const bool bWasAlive = !Combat->IsDead();
+            if (bWasAlive)
+            {
+                const float DownSec = bSlammedWall ? ArrestDownSeconds : NormalDownSeconds;
+                Combat->FinishShieldChargeCarryKnockdown(Pawn, Forward2D, DownSec, bSlammedWall, false);
+                if (Combat->IsDead() && ColdSteelSkills::IsMasteryTrainingTarget(Pawn, Target))
+                    ++SnagKills;
+            }
+            CarriedTargets.RemoveAt(i);
+            continue;
+        }
+        ++i;
+    }
+    return SnagKills;
+}
+
+int32 UOffhandShieldComponent::ReleaseAuthoritativeShieldChargeCarry(AFPSGAMECharacter* Pawn, const FVector& ChargeDir,
+    TArray<TWeakObjectPtr<AActor>>& CarriedTargets, float DownSeconds, bool bArrestSlam, bool bCancelled)
+{
+    if (CarriedTargets.Num() <= 0) return 0;
+    if (Pawn && !Pawn->HasAuthority())
+    {
+        CarriedTargets.Reset();
+        return 0;
+    }
+
+    const FVector Forward2D = ChargeDir.GetSafeNormal2D(SMALL_NUMBER,
+        Pawn ? Pawn->GetActorForwardVector().GetSafeNormal2D() : FVector::ForwardVector);
+    int32 ReleaseKills = 0;
+
+    for (const TWeakObjectPtr<AActor>& Weak : CarriedTargets)
+    {
+        AActor* Target = Weak.Get();
+        auto* Combat = IsValid(Target) ? Target->FindComponentByClass<UMonsterCombatComponent>() : nullptr;
+        if (!Combat || Combat->IsDead()) continue;
+        if (!Target->HasAuthority()) continue;
+
+        Combat->FinishShieldChargeCarryKnockdown(Pawn, Forward2D, DownSeconds, bArrestSlam, bCancelled);
+        if (Combat->IsDead() && Pawn && ColdSteelSkills::IsMasteryTrainingTarget(Pawn, Target))
+        {
+            ++ReleaseKills;
+        }
+    }
+    CarriedTargets.Reset();
+    return ReleaseKills;
+}
+
 bool UOffhandShieldComponent::ExecuteAuthoritativeShieldChargeContact(AFPSGAMECharacter* Pawn, UColdSteelStatusModel* Profile,
     AActor* Target, const FVector& Origin, const FVector& ChargeDir, const FShieldChargeCast& Cast,
-    bool& OutKilled, bool& OutBossArrest, bool bPlayLocalFX, int32 CounterStacks)
+    bool& OutKilled, bool& OutBossArrest, bool bPlayLocalFX, int32 CounterStacks,
+    TArray<TWeakObjectPtr<AActor>>* InOutCarriedTargets)
 {
     OutKilled = false;
     OutBossArrest = false;
@@ -997,7 +1192,7 @@ bool UOffhandShieldComponent::ExecuteAuthoritativeShieldChargeContact(AFPSGAMECh
     const FVector Forward2D = ChargeDir.GetSafeNormal2D(SMALL_NUMBER, Pawn->GetActorForwardVector().GetSafeNormal2D());
     const FVector TargetLoc = Target->GetActorLocation();
     const FVector PartingDir = ComputeShieldChargePartingDirection(Origin, TargetLoc, Forward2D);
-    OutBossArrest = IsBossOrLordActor(Target);
+    OutBossArrest = IsShieldChargeArrestTarget(Target);
 
     float TargetRadius = 34.f;
     if (const auto* Cap = Target->FindComponentByClass<UCapsuleComponent>())
@@ -1055,8 +1250,23 @@ bool UOffhandShieldComponent::ExecuteAuthoritativeShieldChargeContact(AFPSGAMECh
         {
             Combat->ArmShieldChargeWallSlam(Pawn, Cast.Damage * CounterMul * Cast.ArrestWallBonusDamageRatio, Cast.ArrestWallBonusStunSeconds);
         }
-        // Stun + directional forward/outward parting knockback through the unified terrain-aware impulse engine.
-        Combat->ReceiveDirectedStun(Pawn, EffectiveStun, PartingDir, Cast.KnockbackCM);
+        const bool bCapturedForCarry = Cast.bEarthshatterCore && !OutBossArrest
+            && InOutCarriedTargets
+            && Cast.EarthshatterMaxCarryTargets > 0
+            && InOutCarriedTargets->Num() < Cast.EarthshatterMaxCarryTargets
+            && Combat->CanBeShieldChargeCarried()
+            && !InOutCarriedTargets->Contains(Target);
+        if (bCapturedForCarry)
+        {
+            InOutCarriedTargets->Add(Target);
+            // Zero parting shove: lock straight into rolling frontal carry stagger until terminal slam!
+            Combat->ReceiveDirectedStun(Pawn, 0.45f, Forward2D, 0.f);
+        }
+        else
+        {
+            // Stun + directional forward/outward parting knockback through the unified terrain-aware impulse engine.
+            Combat->ReceiveDirectedStun(Pawn, EffectiveStun, PartingDir, Cast.KnockbackCM);
+        }
     }
 
     if (bPlayLocalFX && World)
@@ -1082,12 +1292,24 @@ bool UOffhandShieldComponent::ExecuteAuthoritativeShieldChargeContact(AFPSGAMECh
 
 int32 UOffhandShieldComponent::ExecuteAuthoritativeShieldChargeEarthshatter(AFPSGAMECharacter* Pawn, UColdSteelStatusModel* Profile,
     const FVector& Origin, const FShieldChargeCast& Cast, bool bArrestUpgraded, int32 CounterStacks,
-    int32& OutKills, bool bPlayLocalFX)
+    int32& OutKills, bool bPlayLocalFX, const TArray<TWeakObjectPtr<AActor>>* CarriedTargets)
 {
     OutKills = 0;
     if (!Pawn || !Profile || !Pawn->HasAuthority() || !Cast.bEarthshatterCore) return 0;
     UWorld* World = Pawn->GetWorld();
     if (!World) return 0;
+
+    TSet<AActor*> CarriedSet;
+    if (CarriedTargets)
+    {
+        for (const TWeakObjectPtr<AActor>& Weak : *CarriedTargets)
+        {
+            AActor* Carried = Weak.Get();
+            if (!IsValid(Carried)) continue;
+            if (const auto* C = Carried->FindComponentByClass<UMonsterCombatComponent>(); C && !C->IsDead())
+                CarriedSet.Add(Carried);
+        }
+    }
 
     const float RadiusCM = bArrestUpgraded ? Cast.EarthshatterArrestRadiusCM : Cast.EarthshatterRadiusCM;
     const float DamageRatio = bArrestUpgraded ? Cast.EarthshatterArrestDamageRatio : Cast.EarthshatterDamageRatio;
@@ -1095,7 +1317,11 @@ int32 UOffhandShieldComponent::ExecuteAuthoritativeShieldChargeEarthshatter(AFPS
     const float WaveStun = bArrestUpgraded ? Cast.EarthshatterArrestStunSeconds : Cast.EarthshatterStunSeconds;
     const float WaveKnockback = bArrestUpgraded ? Cast.EarthshatterArrestKnockbackCM : Cast.EarthshatterKnockbackCM;
     const float CounterMul = 1.f + float(FMath::Clamp(CounterStacks, 0, FMath::Max(0, Cast.CounterShockMaxStacks))) * Cast.CounterShockDamageBonusPerStack;
-    const float WaveDamage = FMath::RoundToFloat(Cast.Damage * DamageRatio * CounterMul);
+    const int32 CarryArrestStacks = (bArrestUpgraded && Cast.EarthshatterCarryArrestBonusPerTarget > 0.f)
+        ? FMath::Min(CarriedSet.Num(), FMath::Max(0, Cast.EarthshatterCarryArrestBonusMaxStacks))
+        : 0;
+    const float CarryArrestMul = 1.f + float(CarryArrestStacks) * Cast.EarthshatterCarryArrestBonusPerTarget;
+    const float WaveDamage = FMath::RoundToFloat(Cast.Damage * DamageRatio * CounterMul * CarryArrestMul);
 
     TArray<FOverlapResult> Overlaps;
     FCollisionQueryParams OverlapQuery(SCENE_QUERY_STAT(ShieldChargeEarthshatter), false, Pawn);
@@ -1106,6 +1332,8 @@ int32 UOffhandShieldComponent::ExecuteAuthoritativeShieldChargeEarthshatter(AFPS
     World->OverlapMultiByObjectType(Overlaps, Origin, FQuat::Identity, ObjParams, FCollisionShape::MakeSphere(RadiusCM + 80.f), OverlapQuery);
 
     FCollisionQueryParams OcclusionQuery(SCENE_QUERY_STAT(ShieldChargeEarthshatterOcc), true, Pawn);
+    for (AActor* Carried : CarriedSet)
+        if (IsValid(Carried)) OcclusionQuery.AddIgnoredActor(Carried);
     TSet<AActor*> Seen;
     int32 HitCount = 0;
     const FColdSteelItem* ShieldItem = Profile->ActiveShield();
@@ -1133,10 +1361,11 @@ int32 UOffhandShieldComponent::ExecuteAuthoritativeShieldChargeEarthshatter(AFPS
         float TargetRadius = 34.f;
         if (const auto* Cap = Target->FindComponentByClass<UCapsuleComponent>())
             TargetRadius = Cap->GetScaledCapsuleRadius();
+        const bool bIsCarried = CarriedSet.Contains(Target);
         const FVector TargetLoc = Target->GetActorLocation();
-        if (FVector::Dist2D(TargetLoc, Origin) > RadiusCM + TargetRadius) continue;
-        if (FMath::Abs(TargetLoc.Z - Origin.Z) > 220.f) continue;
-        if (!MagicOcclusion::HasExposure(World, Target, ProbeOrigin, OcclusionQuery, Pawn)) continue;
+        if (!bIsCarried && FVector::Dist2D(TargetLoc, Origin) > RadiusCM + TargetRadius) continue;
+        if (!bIsCarried && FMath::Abs(TargetLoc.Z - Origin.Z) > 220.f) continue;
+        if (!bIsCarried && !MagicOcclusion::HasExposure(World, Target, ProbeOrigin, OcclusionQuery, Pawn)) continue;
 
         const FVector PushDir = (TargetLoc - Origin).GetSafeNormal2D(SMALL_NUMBER, Pawn->GetActorForwardVector().GetSafeNormal2D());
         const FVector ImpactPoint = TargetLoc - PushDir * FMath::Min(FVector::Dist2D(TargetLoc, Origin), TargetRadius);
@@ -1180,13 +1409,16 @@ int32 UOffhandShieldComponent::ExecuteAuthoritativeShieldChargeEarthshatter(AFPS
                         TargetStatus->AddCriticalVulnerability(Cast.CritVulnerabilityStacks);
                 }
             }
-            if (bArrestUpgraded && Combat->CanReceiveLaunchOrKnockdown())
+            if (!bIsCarried)
             {
-                Combat->ReceiveForcedLaunch(Pawn, PushDir * 320.f + FVector(0.f, 0.f, 420.f), WaveStun);
-            }
-            else
-            {
-                Combat->ReceiveDirectedStun(Pawn, WaveStun, PushDir, WaveKnockback);
+                if (bArrestUpgraded && Combat->CanReceiveLaunchOrKnockdown())
+                {
+                    Combat->ReceiveForcedLaunch(Pawn, PushDir * 320.f + FVector(0.f, 0.f, 420.f), WaveStun);
+                }
+                else
+                {
+                    Combat->ReceiveDirectedStun(Pawn, WaveStun, PushDir, WaveKnockback);
+                }
             }
         }
     }
@@ -1207,8 +1439,8 @@ int32 UOffhandShieldComponent::ExecuteAuthoritativeShieldChargeEarthshatter(AFPS
     UMeleeGuardComponent::BroadcastShieldCombatEvent(Pawn, bArrestUpgraded ? 4 : 3, Origin,
         Pawn->GetActorForwardVector().GetSafeNormal2D(), RadiusCM, true);
 
-    UE_LOG(LogTemp, Log, TEXT("[ShieldCharge] 撼地终结 强化=%d 半径=%.0fcm 伤害=%.1f 削韧=%.0f 命中=%d 击杀=%d"),
-        bArrestUpgraded ? 1 : 0, RadiusCM, WaveDamage, WaveToughness, HitCount, OutKills);
+    UE_LOG(LogTemp, Log, TEXT("[ShieldCharge] 撼地终结 强化=%d 裹挟=%d(增伤层=%d) 半径=%.0fcm 伤害=%.1f 削韧=%.0f 命中=%d 击杀=%d"),
+        bArrestUpgraded ? 1 : 0, CarriedSet.Num(), CarryArrestStacks, RadiusCM, WaveDamage, WaveToughness, HitCount, OutKills);
     return HitCount;
 }
 

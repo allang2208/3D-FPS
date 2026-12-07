@@ -77,7 +77,9 @@ void AColdSteelPlayerState::ServerShieldSlam_Implementation(uint32 Sequence, APa
     {
         const auto State = ShadowModel ? ShadowModel->Snapshot() : FColdSteelProfile();
         ClientShieldSlamResult(Sequence, ActionPawn, Accepted, Hits, State.UppercutStaminaSpent,
-            State.ShieldSlamCooldown, State.ShieldSlamCooldownDuration, State.MartialCooldownRevision, Clock);
+            State.ShieldSlamCooldown, State.ShieldSlamCooldownDuration,
+            State.ShieldChargeCooldown, State.ShieldChargeCooldownDuration,
+            State.OathStaminaRestored, State.MartialCooldownRevision, Clock);
     };
 
     const FColdSteelItem* ActiveShield = ShadowModel ? ShadowModel->ActiveShield() : nullptr;
@@ -128,14 +130,23 @@ void AColdSteelPlayerState::ServerShieldSlam_Implementation(uint32 Sequence, APa
 }
 
 void AColdSteelPlayerState::ClientShieldSlamResult_Implementation(uint32 Sequence, APawn* ActionPawn, bool Accepted,
-    int32 HitCount, double TotalSpent, float Cooldown, float Duration, int64 Revision, double ServerAt)
+    int32 HitCount, double TotalSpent, float Cooldown, float Duration, float ChargeCooldown, float ChargeDuration,
+    double OathStaminaRestored, int64 Revision, double ServerAt)
 {
     if (HasAuthority() || !Sequence || static_cast<int32>(Sequence - ShieldSlamReceiptSequence) <= 0) return;
     ShieldSlamReceiptSequence = Sequence;
     auto* Pawn = Cast<AFPSGAMECharacter>(GetPawn());
     auto* Model = GetGameInstance() ? GetGameInstance()->GetSubsystem<UColdSteelStatusModel>() : nullptr;
     if (Model)
+    {
         Model->ApplyShieldSlamReceipt(Accepted ? TotalSpent : 0., Cooldown, Duration, Revision, ServerAt);
+        if (Accepted)
+        {
+            Model->ApplyShieldChargeReceipt(0., ChargeCooldown, ChargeDuration, Revision, ServerAt);
+            if (OathStaminaRestored > 0.)
+                Model->ApplyOathRefundReceipt(OathStaminaRestored);
+        }
+    }
     if (!Pawn || Pawn != ActionPawn || !Pawn->IsLocallyControlled()) return;
     auto* Shield = UOffhandShieldComponent::Find(Pawn);
     if (!Accepted && Sequence == ShieldSlamSequence)

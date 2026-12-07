@@ -41,9 +41,20 @@ FShieldThrowCast UColdSteelStatusModel::ShieldThrowStats(int32 AtLevel, bool bAp
     const float DefFactor = FMath::Lerp(D.ShieldThrow.ShieldDefenseFactorBase, D.ShieldThrow.ShieldDefenseFactorMax, Alpha);
 
     float ShieldPhysDef = 0.f;
+    float ShieldModDamageMul = 1.f;
+    float ShieldModCooldownMul = 1.f;
     if (const FColdSteelItem* Shield = ActiveShield())
     {
-        ShieldPhysDef = float(ColdSteelShield::Evaluate(*Shield, this).PhysicalDefense);
+        const FShieldStats ShieldEval = ColdSteelShield::Evaluate(*Shield, this);
+        ShieldPhysDef = float(ShieldEval.PhysicalDefense);
+        // 复仇飞盾属于投掷飞盾武技，仅受通用盾技伤害倍率与飞盾专属伤害倍率影响，不叠加 non_throw_shield_skill_damage_mult；
+        // 冷却同时受通用盾技冷却倍率与复仇飞盾专属冷却倍率（如轻型缠皮铁杆握把）乘算影响。
+        ShieldModDamageMul = float(ShieldEval.Modifiers.SkillDamage * ShieldEval.Modifiers.ThrowDamage);
+        ShieldModCooldownMul = float(ShieldEval.Modifiers.SkillCooldown * ShieldEval.Modifiers.ShieldThrowCooldown);
+        C.ModBleedChance = float(ShieldEval.Modifiers.ThrowBleedChance);
+        C.ModBleedStacks = ShieldEval.Modifiers.ThrowBleedStacks;
+        C.ModBleedDurationSeconds = ShieldEval.Modifiers.ThrowBleedSeconds > 0.
+            ? float(ShieldEval.Modifiers.ThrowBleedSeconds) : 5.f;
     }
     C.ShieldPhysicalDefense = ShieldPhysDef;
 
@@ -80,7 +91,8 @@ FShieldThrowCast UColdSteelStatusModel::ShieldThrowStats(int32 AtLevel, bool bAp
             SpecDamageBonus += PickShieldThrowTier(R, N,
                 TEXT("damageRank1"), 10.f, TEXT("damageRank2"), 18.f, TEXT("damageRank3"), 26.f) * 0.01f;
             C.BounceDamageBonusPerHit = PickShieldThrowTier(R, N,
-                TEXT("bounceBonusRank1"), 10.f, TEXT("bounceBonusRank2"), 16.f, TEXT("bounceBonusRank3"), 22.f) * 0.01f;
+                TEXT("bounceBonusRank1"), 5.f, TEXT("bounceBonusRank2"), 10.f, TEXT("bounceBonusRank3"), 15.f) * 0.01f;
+            C.BounceMaxStacks = FMath::Max(1, FMath::RoundToInt(N ? N->Param(TEXT("bounceMaxStacks"), 4.f) : 4.f));
             C.ArmorCorrosionStacks = FMath::Max(1, FMath::RoundToInt(PickShieldThrowTier(R, N,
                 TEXT("armorCorrosionRank1"), 2.f, TEXT("armorCorrosionRank2"), 3.f, TEXT("armorCorrosionRank3"), 4.f)));
             C.CritVulnerabilityStacks = FMath::Max(1, FMath::RoundToInt(PickShieldThrowTier(R, N,
@@ -163,25 +175,29 @@ FShieldThrowCast UColdSteelStatusModel::ShieldThrowStats(int32 AtLevel, bool bAp
         {
             const auto* N = NodeOf(TEXT("boomerangDuelistCore"));
             C.bBoomerangDuelistCore = true;
-            C.ReturnSweepDamageRatio = (N ? N->Param(TEXT("returnSweepDamagePercent"), 70.f) : 70.f) * 0.01f;
-            C.ReturnSweepToughness = N ? N->Param(TEXT("returnSweepToughness"), 180.f) : 180.f;
+            C.ReturnSweepDamageRatio = (N ? N->Param(TEXT("returnSweepDamagePercent"), 50.f) : 50.f) * 0.01f;
+            C.ReturnSweepToughness = N ? N->Param(TEXT("returnSweepToughness"), 120.f) : 120.f;
             C.ReturnSweepStunSeconds = N ? N->Param(TEXT("returnSweepStunSeconds"), 0.5f) : 0.5f;
             const float ReboundM = N ? N->Param(TEXT("surfaceReboundRadiusMeters"), N->Param(TEXT("lonePingPongDistanceMeters"), 4.8f)) : 4.8f;
             C.LonePingPongDistanceCM = FMath::Clamp(ReboundM * 100.f, 240.f, 650.f);
-            C.LonePingPongDamageRatio = (N ? N->Param(TEXT("repeatHitDamagePercent"), N->Param(TEXT("lonePingPongDamagePercent"), 75.f)) : 75.f) * 0.01f;
-            C.LonePingPongToughness = N ? N->Param(TEXT("repeatHitToughness"), N->Param(TEXT("lonePingPongToughness"), 200.f)) : 200.f;
+            C.LonePingPongDamageRatio = (N ? N->Param(TEXT("repeatHitDamagePercent"), N->Param(TEXT("lonePingPongDamagePercent"), 55.f)) : 55.f) * 0.01f;
+            C.RepeatHitDamageRatio2 = (N ? N->Param(TEXT("repeatHitDamageRank2"), 40.f) : 40.f) * 0.01f;
+            C.RepeatHitDamageRatioFloor = (N ? N->Param(TEXT("repeatHitDamageFloor"), 30.f) : 30.f) * 0.01f;
+            C.LonePingPongToughness = N ? N->Param(TEXT("repeatHitToughness"), N->Param(TEXT("lonePingPongToughness"), 120.f)) : 120.f;
+            C.RepeatHitToughness2 = N ? N->Param(TEXT("repeatHitToughnessRank2"), 90.f) : 90.f;
+            C.RepeatHitToughnessFloor = N ? N->Param(TEXT("repeatHitToughnessFloor"), 70.f) : 70.f;
             C.RepeatHitStunSeconds = N ? N->Param(TEXT("repeatHitStunSeconds"), 0.4f) : 0.4f;
             C.CatchMinHitsForTempo = FMath::Max(1, FMath::RoundToInt(N ? N->Param(TEXT("catchMinHitsForTempo"), 2.f) : 2.f));
-            C.CatchCdPercentRefund = (N ? N->Param(TEXT("catchCdPercentRefund"), 30.f) : 30.f) * 0.01f;
+            C.CatchCdPercentRefund = (N ? N->Param(TEXT("catchCdPercentRefund"), 20.f) : 20.f) * 0.01f;
             C.FreeShieldSkillSeconds = N ? N->Param(TEXT("freeShieldSkillSeconds"), 5.f) : 5.f;
         }
     }
 
     const auto Mods = ColdSteelMelee::EquippedModifiers(this);
     const float BaseRaw = C.Damage + Strength * StrFactor + ShieldPhysDef * DefFactor;
-    C.Damage = FMath::RoundToFloat(BaseRaw * (1.f + MasteryBonus) * (1.f + SpecDamageBonus) * float(Mods.AllAttackDamage));
+    C.Damage = FMath::RoundToFloat(BaseRaw * (1.f + MasteryBonus) * (1.f + SpecDamageBonus) * float(Mods.AllAttackDamage) * ShieldModDamageMul);
     C.KnockbackCM *= float(Mods.AllAttackKnockback);
-    C.CooldownSeconds = FMath::Max(2.0f, (C.CooldownSeconds - SpecCooldownReduction) * float(Mods.MartialCooldownMultiplier()));
+    C.CooldownSeconds = FMath::Max(2.0f, (C.CooldownSeconds - SpecCooldownReduction) * float(Mods.MartialCooldownMultiplier()) * ShieldModCooldownMul);
     C.StaminaCost = float(ColdSteelMelee::ModifiedAttackStamina(
         C.StaminaCost * (1.f - SpecStaminaReduction), Mods.Stamina, ColdSteelMelee::TemporaryModifiers(this).Stamina, this));
     return C;
@@ -275,9 +291,8 @@ void UColdSteelStatusModel::ApplyShieldThrowReflux(float ThrowCooldownSeconds, f
     }
     if (StaminaAmount > 0.f)
     {
-        const float MaxStam = FMath::Max(1.f, MaxStamina());
         const float Before = Current.Stamina;
-        Current.Stamina = FMath::Clamp(Before + StaminaAmount, 0.f, MaxStam);
+        RefundOathStamina(StaminaAmount);
         if (Current.Stamina > Before)
         {
             if (Current.Stamina > 0.f) Current.bSprintExhausted = false;

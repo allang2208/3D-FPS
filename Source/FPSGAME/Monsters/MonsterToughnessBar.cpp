@@ -1,4 +1,5 @@
 #include "MonsterCombatComponent.h"
+#include "MonsterCoreStats.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
@@ -22,7 +23,18 @@ void UMonsterCombatComponent::ConfigureToughnessBar(const FMonsterToughnessBarTu
 bool UMonsterCombatComponent::CanReceiveLaunchOrKnockdown()
 {
     if(GetOwner()->HasAuthority())AdvanceToughnessBar();
-    return ToughnessThreshold<=0.f||IsToughnessBroken();
+    if(ToughnessThreshold<=0.f||IsToughnessBroken())return true;
+    if(bBypassNormalKnockdownGate)
+    {
+        FMonsterCoreStats Stats;
+        if(!MonsterCoreStats::Get(GetOwner(),Stats)
+            || Stats.Rank==EMonsterRank::Normal
+            || Stats.Rank==EMonsterRank::Minor)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 void UMonsterCombatComponent::ResetToughnessOnReturnHome()

@@ -1,0 +1,27 @@
+{
+  "revision": "WoodenBucklerWoodBodyClean20261206-V2-WindingPreserved",
+  "fbx": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Modules\\SM_WoodenBuckler_WoodBody.fbx",
+  "backup": "F:\\FPSGAMEData\\ArtProduction\\WoodenBucklerWoodBodyClean20261206\\Before\\SM_WoodenBuckler_WoodBody.fbx",
+  "verts": 5712,
+  "tris": 8504,
+  "flipped_outside": 0,
+  "scar_fixed": 100,
+  "zones": {
+    "forearm_strap_top": {
+      "moved_verts": 176,
+      "reuv_faces": 149
+    },
+    "forearm_strap_bot": {
+      "moved_verts": 62,
+      "reuv_faces": 68
+    },
+    "center_tab_top": {
+      "moved_verts": 82,
+      "reuv_faces": 52
+    },
+    "center_tab_bot": {
+      "moved_verts": 67,
+      "reuv_faces": 50
+    }
+  }
+}

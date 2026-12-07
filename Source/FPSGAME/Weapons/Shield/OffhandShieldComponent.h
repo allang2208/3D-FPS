@@ -93,14 +93,26 @@ public:
     FString ShieldChargeStatusText() const;
     void GetShieldChargeCameraMotion(FVector& OutLoc, FRotator& OutRot, float& OutFOV) const;
     void NotifyShieldChargeServerResult(bool bAccepted, bool bArrested, int32 HitCount, const FVector& CuePos);
+    /** True if hitting Target must arrest Shield Charge (Boss/Lord or immovable/anchored/control-immune monster). */
+    static bool IsShieldChargeArrestTarget(const AActor* Target);
+    /** Traces head-on solid walls / VillageDefense masonry while ignoring carried & bystander monster meshes in front of the shield. */
+    static bool TraceShieldChargeSolidWall(UWorld* World, const AFPSGAMECharacter* Pawn,
+        const FVector& TraceStart, const FVector& Dir, float TraceDistCM, FHitResult& OutWallHit);
+    /** Authoritative Core A (撼地终结) single-tick carry step dragging captured targets in a compact frontal fan. */
+    static int32 AdvanceAuthoritativeShieldChargeCarry(AFPSGAMECharacter* Pawn, const FVector& ChargeDir,
+        TArray<TWeakObjectPtr<AActor>>& CarriedTargets, float Delta, float NormalDownSeconds, float ArrestDownSeconds);
+    /** Authoritative Core A (撼地终结) terminal release forcing knockdown on all carried targets. */
+    static int32 ReleaseAuthoritativeShieldChargeCarry(AFPSGAMECharacter* Pawn, const FVector& ChargeDir,
+        TArray<TWeakObjectPtr<AActor>>& CarriedTargets, float DownSeconds, bool bArrestSlam, bool bCancelled = false);
     /** Authoritative single-target Shield Charge ram contact shared by standalone/host and remote server RPC. */
     static bool ExecuteAuthoritativeShieldChargeContact(AFPSGAMECharacter* Pawn, UColdSteelStatusModel* Profile,
         AActor* Target, const FVector& Origin, const FVector& ChargeDir, const FShieldChargeCast& Cast,
-        bool& OutKilled, bool& OutBossArrest, bool bPlayLocalFX, int32 CounterStacks = 0);
+        bool& OutKilled, bool& OutBossArrest, bool bPlayLocalFX, int32 CounterStacks = 0,
+        TArray<TWeakObjectPtr<AActor>>* InOutCarriedTargets = nullptr);
     /** Authoritative Core A (撼地终结) 360-deg Earthshatter shockwave on arrest/brake. */
     static int32 ExecuteAuthoritativeShieldChargeEarthshatter(AFPSGAMECharacter* Pawn, UColdSteelStatusModel* Profile,
         const FVector& Origin, const FShieldChargeCast& Cast, bool bArrestUpgraded, int32 CounterStacks,
-        int32& OutKills, bool bPlayLocalFX);
+        int32& OutKills, bool bPlayLocalFX, const TArray<TWeakObjectPtr<AActor>>* CarriedTargets = nullptr);
     /** Authoritative Path 2 Col 1 (逆势蓄震) radial weakness shockwave + stamina refund on frontal block. */
     static void ExecuteAuthoritativeShieldChargeCounterShock(AFPSGAMECharacter* Pawn, UColdSteelStatusModel* Profile,
         const FVector& Origin, const FShieldChargeCast& Cast, bool bPlayLocalFX);
@@ -115,6 +127,8 @@ public:
     void CancelShieldThrow(bool bDestroyProjectile = true);
     FString ShieldThrowStatusText() const;
     void GetShieldThrowCameraMotion(FVector& OutLoc, FRotator& OutRot, float& OutFOV) const;
+    void GetShieldHandoffCameraMotion(FVector& OutLoc, FRotator& OutRot) const;
+    bool EvaluatePistolReloadAccent(FVector& OutOffset, FRotator& OutRot) const;
     bool GetShieldThrowCatchWorldTransform(FTransform& OutTransform) const;
     void NotifyShieldThrowRemoteImpact(float Strength = 1.f);
     void BeginShieldThrowCatchFromProjectile(AAvengerShieldProjectile* Projectile);
@@ -215,11 +229,16 @@ private:
     bool bChargeDepenetrated = false;
     bool bChargeArrested = false;
     bool bChargeArrestImpact = false;
+    bool bChargeClientBrakeSent = false;
+    bool bCachedNotchedRim = false;
+    float CachedGuardRaiseSpeedMul = 1.f;
+    float CachedOffhandReloadLowerSpeedMul = 1.f;
     int32 ChargeWakeSlot = INDEX_NONE;
     uint8 LastClearanceKind = 0; // 0=None, 1=Bash, 2=Slam, 3=Charge
 
     FString ShieldInstance;
     FString ShieldMeshPath;
+    FString ShieldVisualKey;
     FName CurrentClip = NAME_None;
     float Elapsed = 0.f;
     int32 SlamFanSlot = INDEX_NONE;
@@ -262,6 +281,7 @@ private:
     FVector ChargeDirection = FVector::ForwardVector;
     FVector ChargePrevLocation = FVector::ZeroVector;
     TSet<TWeakObjectPtr<AActor>> ChargeHitTargets;
+    TArray<TWeakObjectPtr<AActor>> ChargeCarriedTargets;
 
     enum class EShieldThrowPhase : uint8 { Inactive = 0, Throwing, InFlight, Catching };
     EShieldThrowPhase ThrowPhase = EShieldThrowPhase::Inactive;
@@ -281,6 +301,13 @@ private:
     float SwayBlend = 0.f;
     float GaitPhase = 0.f;
     FVector SmoothedOffset = FVector::ZeroVector;
+    uint8 LastReloadHandoffPhase = 0;
+    bool bReloadLowerWhooshPlayed = false;
+    bool bReloadRaiseBracePlayed = false;
+    bool bEquipWhooshPlayed = false;
+    bool bEquipBracePlayed = false;
+    FVector ReloadCancelStartOffset = FVector::ZeroVector;
+    FRotator ReloadCancelStartRot = FRotator::ZeroRotator;
     bool bWasBashClearanceActive = false;
     float BashClearanceProgress = 0.f;
     float BashReturnAge = -1.f;

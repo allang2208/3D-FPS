@@ -36,12 +36,17 @@
 #include "../Skills/MagicArrowRainDamage.h"
 #include "RuneOrbBladeDamage.h"
 #include "../Survival/FPSSurvivalTypes.h"
+#include "../Combat/CombatFormulaRuntime.h"
 #include "../Combat/CombatStatusFormula.h"
+#include "../Combat/RangedAttackQuery.h"
 #include "../Movement/PlayerGuardBreakComponent.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "../Monsters/MonsterCombatComponent.h"
 #include "../Monsters/PoisonMaggotMonster.h"
 #include "../Monsters/BoundCongregateCaptureComponent.h"
+#include "../Monsters/WildlifeAnimal.h"
+#include "../Skills/ColdSteelSpellFeedback.h"
+#include "../Skills/HolyLightTargets.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -52,6 +57,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/ProjectileMovementComponent.h"
+#include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
 
 namespace
@@ -74,30 +80,70 @@ float AdvanceSwordGuardView(const UAnimSequenceBase* Clip,float Time,float Delta
     while(Time>=Length)Time-=RuneSwordGuardTuning::ViewBreathSeconds;
     return Time;
 }
-bool IsExplicitUnblockableDamage(const UDamageType* Type)
+bool IsExplicitUnblockableDamage(const UDamageType* Type,bool bShieldGuard=false)
 {
     if(!Type)return false;
-    return Type->IsA<UCombatDirectDamage>()
+    // Always unblockable (even with a shield): true/direct damage, survival, shatter, and continuous DoTs / ground hazards
+    // (poison, corrosive pus, burn DoT, mine gas, hot oil, witch ground poison pool, M10 poison gas).
+    if(Type->IsA<UCombatDirectDamage>()
         || Type->IsA<UMaggotPoisonDamage>()
         || Type->IsA<UCorrosivePusDamage>()
         || Type->IsA<UFPSSurvivalDamage>()
-        || Type->IsA<UStatusMagicDamage>()
+        || Type->IsA<UAbsoluteZeroShatterDamage>())
+        return true;
+    // Offhand shields can front-block active magic attacks (fireball, ice spike, lightning, furnace breath,
+    // witch bolt, psychic/howl, M09 resonance, spells), whereas non-shield weapon guards still reject elemental spells.
+    if(bShieldGuard && ColdSteelShield::IsGuardableActiveMagicAttack(Type))
+        return false;
+    return Type->IsA<UStatusMagicDamage>()
         || Type->IsA<UFireballDamage>()
         || Type->IsA<UFireMagicDamage>()
         || Type->IsA<UIceSpikeDamage>()
         || Type->IsA<ULightningDamage>()
         || Type->IsA<UHolyLightDamage>()
-        || Type->IsA<UAbsoluteZeroShatterDamage>()
         || Type->IsA<UMagicArrowRainDamage>()
         || Type->IsA<URuneOrbBladeDamage>();
 }
+/**
+ * 近战伤害判定（统一口径）：排除直接/持续环境伤害、所有魔法伤害与所有投射物/远程攻击后，
+ * 其余物理攻击（UEnemyMeleeDamage 及其子类、近战削韧类型、无投射物组件的默认伤害）均判定为近战伤害。
+ */
+bool IsGuardMeleeAttack(const UDamageType* Type,const AActor* Causer)
+{
+    if(IsExplicitUnblockableDamage(Type,false))return false;
+    if(CombatFormulaRuntime::IsMagic(Type))return false;
+    if(Type && (Type->IsA<UEnemyRangedDamage>() || Type->IsA<UWildlifeGunDamage>()))return false;
+    if(Causer && Causer->FindComponentByClass<UProjectileMovementComponent>())return false;
+    if(const auto* WeaponHit=CombatFormulaRuntime::ActiveWeaponHit;WeaponHit && !WeaponHit->bMelee)return false;
+    return true;
+}
 bool IsParryableMeleeDamage(const UDamageType* Type,const AActor* Causer)
 {
-    if(IsExplicitUnblockableDamage(Type))return false;
-    if(Type && Type->IsA<UEnemyRangedDamage>())return false;
-    if(Causer && Causer->FindComponentByClass<UProjectileMovementComponent>())return false;
-    // Allow explicit UEnemyMeleeDamage as well as plain base UDamageType (used by unit/audit fixtures).
-    return !Type || Type->IsA<UEnemyMeleeDamage>() || Type->GetClass()==UDamageType::StaticClass();
+    return IsGuardMeleeAttack(Type,Causer);
+}
+void ApplyShieldGuardMeleeReflect(AFPSGAMECharacter* Pawn,const UColdSteelStatusModel* Profile,AActor* Source,float IncomingDamage)
+{
+    if(!Pawn || !Pawn->HasAuthority() || !Profile || IncomingDamage<=0.f)return;
+    if(!IsValid(Source) || Source==Pawn || Source->IsActorBeingDestroyed())return;
+    const double ReflectRatio=ColdSteelShield::ActiveGuardMeleeReflectRatio(Profile);
+    if(ReflectRatio<=0.)return;
+    static thread_local bool bInShieldGuardReflect=false;
+    if(bInShieldGuardReflect)return;
+    TGuardValue<bool> ReflectGuard(bInShieldGuardReflect,true);
+    if(HolyLightTargets::IsFriendly(Source) || RangedAttackQuery::IsFriendlyUnit(Pawn,Source))return;
+    auto* Combat=Source->FindComponentByClass<UMonsterCombatComponent>();
+    if(Combat && Combat->IsDead())return;
+    if(!Combat)
+    {
+        if(const auto* TargetHP=Source->FindComponentByClass<UFPSCombatHealthComponent>();TargetHP && TargetHP->IsDead())return;
+    }
+    const float ReflectDamage=FMath::Max(1.f,FMath::RoundToFloat(IncomingDamage*float(ReflectRatio)));
+    const float Applied=UGameplayStatics::ApplyDamage(Source,ReflectDamage,Pawn->GetController(),Pawn,UCombatDirectDamage::StaticClass());
+    if(Applied>0.f)
+    {
+        if(Combat)ColdSteelSpellFeedback::NotifyHit(Pawn,Source,Applied,*Combat,false,false);
+        else Pawn->NotifyConfirmedWeaponHit(Source,Applied,nullptr);
+    }
 }
 }
 
@@ -166,6 +212,17 @@ float UMeleeGuardComponent::BlockStaminaMultiplier() const
 float UMeleeGuardComponent::ParryWindowMultiplier() const
 {
     return IsShieldGuard()?ActiveShieldParryMultiplier:1.f;
+}
+
+float UMeleeGuardComponent::GuardMoveSpeedMultiplier() const
+{
+    const float ShieldMul=IsShieldGuard()?FMath::Clamp(ActiveShieldMoveSpeedMultiplier,0.5f,2.0f):1.f;
+    return FMath::Clamp(RuneSwordGuardTuning::MoveMultiplier*ShieldMul,0.20f,1.00f);
+}
+
+float UMeleeGuardComponent::GuardRaiseSpeedMultiplier() const
+{
+    return IsShieldGuard()?FMath::Clamp(ActiveShieldRaiseSpeedMultiplier,0.5f,2.5f):1.f;
 }
 
 const FColdSteelItem* UMeleeGuardComponent::ResolveGuardItem(const UColdSteelStatusModel* Profile,EMeleeGuardHost& OutHost,FString& OutOffhandId) const
@@ -268,6 +325,8 @@ void UMeleeGuardComponent::RefreshEquipment(UColdSteelStatusModel* Profile)
     ActiveModifiers=FMeleeModifiers{};
     ActiveShieldStaminaMultiplier=1.f;
     ActiveShieldParryMultiplier=1.f;
+    ActiveShieldMoveSpeedMultiplier=1.f;
+    ActiveShieldRaiseSpeedMultiplier=1.f;
     if(Item&&Profile)
     {
         if(ActiveHost!=EMeleeGuardHost::Shield&&ActiveHost!=EMeleeGuardHost::PistolShield)
@@ -289,6 +348,8 @@ void UMeleeGuardComponent::RefreshEquipment(UColdSteelStatusModel* Profile)
             {
                 ActiveShieldStaminaMultiplier=static_cast<float>(ColdSteelShield::ActiveGuardStaminaMultiplier(Profile));
                 ActiveShieldParryMultiplier=static_cast<float>(ColdSteelShield::ActiveParryWindowMultiplier(Profile));
+                ActiveShieldMoveSpeedMultiplier=static_cast<float>(ColdSteelShield::ActiveGuardMoveSpeedMultiplier(Profile));
+                ActiveShieldRaiseSpeedMultiplier=static_cast<float>(ColdSteelShield::ActiveGuardRaiseSpeedMultiplier(Profile));
             }
         }
     }
@@ -465,7 +526,8 @@ void UMeleeGuardComponent::TryBeginGuard()
     auto* Profile=GetWorld()&&GetWorld()->GetGameInstance()?GetWorld()->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr;
     if(!Profile||Profile->Stamina()<=0.f)return;
     const double Now=GetWorld()->GetTimeSeconds();
-    if(Now-GuardReleasedAt<RuneSwordGuardTuning::RaiseSeconds+RuneSwordGuardTuning::LowerSeconds)return;
+    const float ReGuardCooldown=(RuneSwordGuardTuning::RaiseSeconds+RuneSwordGuardTuning::LowerSeconds)/GuardRaiseSpeedMultiplier();
+    if(Now-GuardReleasedAt<ReGuardCooldown)return;
 
     const bool bWasReturning=bReturningGuard;
     const float Entry=bWasReturning?GuardPoseTime:0.f;
@@ -690,7 +752,7 @@ bool UMeleeGuardComponent::TickSwordGuard(float Delta)
         SyncRuneSwordMirrors();
         return true;
     }
-    const float Speed=LightningHaste::ActionSpeed(GetOwner());
+    const float Speed=LightningHaste::ActionSpeed(GetOwner())*GuardRaiseSpeedMultiplier();
     if(bGuarding)
     {
         GuardPoseTime=FMath::Min(RuneSwordGuardTuning::RaiseSeconds,GuardPoseTime+StepDelta*Speed);
@@ -767,7 +829,7 @@ void UMeleeGuardComponent::AdvanceToolGuard(float Delta)
         SyncRuneSwordMirrors();
         return;
     }
-    const float Speed=LightningHaste::ActionSpeed(GetOwner());
+    const float Speed=LightningHaste::ActionSpeed(GetOwner())*GuardRaiseSpeedMultiplier();
     if(bGuarding)
     {
         ToolGuardAge+=StepDelta*Speed;
@@ -859,7 +921,7 @@ bool UMeleeGuardComponent::TickKukriGuard(float Delta)
         SyncRuneSwordMirrors();
         return true;
     }
-    const float Speed=LightningHaste::ActionSpeed(GetOwner());
+    const float Speed=LightningHaste::ActionSpeed(GetOwner())*GuardRaiseSpeedMultiplier();
     if(bGuarding)
     {
         GuardPoseTime=FMath::Min(RuneSwordGuardTuning::RaiseSeconds,GuardPoseTime+StepDelta*Speed);
@@ -941,7 +1003,7 @@ bool UMeleeGuardComponent::TickShieldGuard(float Delta)
         SyncRuneSwordMirrors();
         return true;
     }
-    const float Speed=LightningHaste::ActionSpeed(GetOwner());
+    const float Speed=LightningHaste::ActionSpeed(GetOwner())*GuardRaiseSpeedMultiplier();
     if(bGuarding)
     {
         GuardPoseTime=FMath::Min(RuneSwordGuardTuning::RaiseSeconds,GuardPoseTime+StepDelta*Speed);
@@ -1005,7 +1067,8 @@ void UMeleeGuardComponent::HandleServerGuardIntent(const FString& Weapon,bool Ra
         SyncRuneSwordMirrors();
         return;
     }
-    if(Now-NetworkGuardLoweredAt<RuneSwordGuardTuning::RaiseSeconds+RuneSwordGuardTuning::LowerSeconds)
+    const float ReGuardCooldown=(RuneSwordGuardTuning::RaiseSeconds+RuneSwordGuardTuning::LowerSeconds)/GuardRaiseSpeedMultiplier();
+    if(Now-NetworkGuardLoweredAt<ReGuardCooldown)
     {bGuardHeld=bGuarding=false;SyncRuneSwordMirrors();ClientGuardResult(Weapon,3,0.f,Now,IntentSerial);return;}
     if(!CanMaintainNetworkGuard()||!Model||Model->Stamina()<=0.f)
     {bGuardHeld=bGuarding=false;SyncRuneSwordMirrors();ClientGuardResult(Weapon,3,0.f,Now,IntentSerial);return;}
@@ -1090,8 +1153,9 @@ float UMeleeGuardComponent::ResolveGuardDamage(float IncomingDamage,const UDamag
         else ClearGuard();
         return IncomingDamage;
     }
-    // P0-2 fix: reject unblockable damage types (direct, poison, pus, survival, magic/AOE spells).
-    if(IsExplicitUnblockableDamage(Type))return IncomingDamage;
+    // P0-2 / Shield Magic Guard: reject unblockable damage types (direct, survival, status/ground DoTs);
+    // offhand shields may front-block active magic attacks (still non-parryable), while weapon guards keep rejecting spells.
+    if(IsExplicitUnblockableDamage(Type,IsShieldGuard()))return IncomingDamage;
 
     AActor* Source=Instigator?Instigator->GetPawn():Causer;
     if(Causer&&(!Source||Source==Causer))
@@ -1112,7 +1176,8 @@ float UMeleeGuardComponent::ResolveGuardDamage(float IncomingDamage,const UDamag
 
     const double Now=GetWorld()->GetTimeSeconds();
     const float Scale=StatScale();
-    const bool bCanParry=IsParryableMeleeDamage(Type,Causer)&&bHasSourceDir
+    const bool bIsMeleeAttack=IsGuardMeleeAttack(Type,Causer);
+    const bool bCanParry=bIsMeleeAttack&&bHasSourceDir
         &&FacingDot>=FMath::Cos(FMath::DegreesToRadians(RuneSwordGuardTuning::ParryHalfAngleDegrees));
     if(bCanParry)
     {
@@ -1142,16 +1207,24 @@ float UMeleeGuardComponent::ResolveGuardDamage(float IncomingDamage,const UDamag
                 if(ActiveModifiers.RiposteSeconds>0)
                     UCombatStatusFormula::GetOrAdd(Pawn)->GrantRiposteGuard(ActiveModifiers.RiposteSeconds,ActiveModifiers.RiposteSpeed,ActiveModifiers.RiposteStamina);
             }
-            if(Type&&Type->IsA<UEnemyMeleeDamage>()&&!Source->ActorHasTag(TEXT("ParryImmune")))
+            if(bIsMeleeAttack&&IsValid(Source)&&!Source->ActorHasTag(TEXT("ParryImmune")))
                 if(auto* Combat=Source->FindComponentByClass<UMonsterCombatComponent>())
-                    Combat->ReceiveParry(Pawn,RuneSwordGuardTuning::ParryStunSeconds*Scale,RuneSwordGuardTuning::ParryKnockbackCM*Scale);
+                {
+                    const double ShieldParryStun=IsShieldGuard()?ColdSteelShield::ActiveParryStunMultiplier(Profile):1.;
+                    const float ParryStunSeconds=static_cast<float>(RuneSwordGuardTuning::ParryStunSeconds*Scale*ShieldParryStun);
+                    Combat->ReceiveParry(Pawn,ParryStunSeconds,RuneSwordGuardTuning::ParryKnockbackCM*Scale);
+                }
             BroadcastGuardClash(true,Source);
             if(IsShieldGuard()&&Profile)
             {
                 if(ColdSteelSkills::IsMasteryTrainingTarget(Pawn,Source))
                     Profile->TrainShieldMastery(8);
                 if(auto* FPSPawn=Cast<AFPSGAMECharacter>(Pawn))
+                {
                     UOffhandShieldComponent::HandleAuthoritativeShieldGuardEvent(FPSPawn,Profile,true,Source);
+                    if(bIsMeleeAttack)
+                        ApplyShieldGuardMeleeReflect(FPSPawn,Profile,Source,IncomingDamage);
+                }
             }
             if(Pawn->IsLocallyControlled())GuardFeedback(true);
             else ClientGuardResult(ActiveWeaponInstance,1,0.f,Now,ServerGuardIntentSerial);
@@ -1161,6 +1234,10 @@ float UMeleeGuardComponent::ResolveGuardDamage(float IncomingDamage,const UDamag
     }
 
     double ShieldStamina=IsShieldGuard()?ColdSteelShield::ActiveGuardStaminaMultiplier(Profile):1.;
+    if(IsShieldGuard()&&ColdSteelShield::IsRangedIncomingAttack(Type,Causer))
+        ShieldStamina*=ColdSteelShield::ActiveGuardRangedStaminaMultiplier(Profile);
+    if(IsShieldGuard()&&ColdSteelShield::IsMagicIncomingAttack(Type,Source,Pawn))
+        ShieldStamina*=ColdSteelShield::ActiveGuardMagicStaminaMultiplier(Profile);
     if(IsShieldGuard())
         if(const auto* GuardStatus=Pawn->FindComponentByClass<UCombatStatusFormula>())
             ShieldStamina*=double(GuardStatus->ShieldSlamBastionStaminaMultiplier());
@@ -1195,12 +1272,16 @@ float UMeleeGuardComponent::ResolveGuardDamage(float IncomingDamage,const UDamag
         // and skipped cleanly under control immunity). Do not invoke PresentGuardBreak a second time here.
         Stun->Apply(RuneSwordGuardTuning::BreakStunSeconds*UCombatStatusFormula::DebuffDurationMultiplier(Pawn));
     }
+    if(IsShieldGuard()&&Profile&&bIsMeleeAttack)
+        if(auto* FPSPawn=Cast<AFPSGAMECharacter>(Pawn))
+            ApplyShieldGuardMeleeReflect(FPSPawn,Profile,Source,IncomingDamage);
     if(!Pawn->IsLocallyControlled())ClientGuardResult(ActiveWeaponInstance,Broken?2:0,Spent,Now,ServerGuardIntentSerial);
     SyncRuneSwordMirrors();
 
     // P2: Guard-breaking hit scales block reduction proportionally by stamina fraction spent (Spent / BlockCost).
-    const double BaseReduction=(1.-RuneSwordGuardTuning::DamageTakenRatio)*Scale*ActiveModifiers.BlockReduction;
+    const double ShieldReductionAdd=(IsShieldGuard()&&Profile)?ColdSteelShield::ActiveBlockReductionAdd(Profile):0.;
+    const double BaseReduction=FMath::Clamp((1.-RuneSwordGuardTuning::DamageTakenRatio)*Scale*ActiveModifiers.BlockReduction+ShieldReductionAdd,0.,0.95);
     const double BreakScale=(Broken&&BlockCost>UE_SMALL_NUMBER)?FMath::Clamp(double(Spent/BlockCost),0.,1.):1.;
-    const double Reduction=FMath::Clamp(BaseReduction*BreakScale,0.,1.);
+    const double Reduction=FMath::Clamp(BaseReduction*BreakScale,0.,0.95);
     return IncomingDamage*(1.-Reduction);
 }

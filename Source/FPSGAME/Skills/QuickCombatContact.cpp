@@ -19,6 +19,8 @@
 #include "../Weapons/Spellbook/SpellbookComponent.h"
 #include "../Weapons/Spellbook/SpellbookAuthoredStrike.h"
 #include "../Weapons/Shield/OffhandShieldComponent.h"
+#include "../Weapons/ShieldStats.h"
+#include "../Combat/CombatStatusFormula.h"
 #include "../Weapons/Shield/OffhandShieldAssets.h"
 #include "../Weapons/Shield/ShieldAudioSubsystem.h"
 #include "../Weapons/Shield/ShieldImpactFXSubsystem.h"
@@ -132,6 +134,12 @@ void UFPSQuickCombatComponent::ContactHit()
         Player->RefreshQuickCombatCamera();
         const bool bAudioAllowed=GetNetMode()!=NM_DedicatedServer&&!IsRunningDedicatedServer();
         TSet<AActor*> HitTargets;
+        const FColdSteelItem* ActiveShieldItem=Profile->ActiveShield();
+        const FShieldStats ShieldEval=ActiveShieldItem?ColdSteelShield::Evaluate(*ActiveShieldItem,Profile):FShieldStats();
+        const float ShieldBashKnockbackCM=Stats.KnockbackCM*float(ShieldEval.Modifiers.BashKnockback);
+        const float ShieldBashBleedChance=float(ShieldEval.Modifiers.BashBleedChance);
+        const int32 ShieldBashBleedStacks=ShieldEval.Modifiers.BashBleedStacks;
+        const float ShieldBashBleedSeconds=ShieldEval.Modifiers.BashBleedSeconds>0.?float(ShieldEval.Modifiers.BashBleedSeconds):5.f;
         bool bAnyFleshHit=false,bAnyGlassHit=false;
         FHitResult FirstWallHit;
         FHitResult FirstFleshHit;
@@ -171,13 +179,19 @@ void UFPSQuickCombatComponent::ContactHit()
             if(Applied>0.f||bKilled)
             {
                 Player->NotifyConfirmedWeaponHit(T,Applied,&DamageResult,false);
-                MC->ReceiveMeleeKnockback(Player,Stats.KnockbackCM);
+                MC->ReceiveMeleeKnockback(Player,ShieldBashKnockbackCM);
+                if(Player->HasAuthority()&&!bKilled&&ShieldBashBleedChance>0.f&&ShieldBashBleedStacks>0
+                    &&(ShieldBashBleedChance>=1.f-KINDA_SMALL_NUMBER||FMath::FRand()<ShieldBashBleedChance))
+                {
+                    if(auto* TargetStatus=UCombatStatusFormula::GetOrAdd(T))
+                        TargetStatus->AddBleedingHit(Player,ShieldBashBleedStacks,SH,ShieldBashBleedSeconds);
+                }
                 if(Eligible&&bKilled)bKillPending=true;
             }
             if(auto* ShieldFX=GetWorld()->GetSubsystem<UShieldImpactFXSubsystem>())
             {
                 ShieldFX->EmitShieldBashImpact(SH,Direction,false,.95f,Player->FirstPersonCamera);
-                if(!bKilled&&Stats.KnockbackCM<120.f)ShieldFX->EmitKnockbackWake(T,Direction,Stats.KnockbackCM,Player->FirstPersonCamera);
+                if(!bKilled&&ShieldBashKnockbackCM<120.f)ShieldFX->EmitKnockbackWake(T,Direction,ShieldBashKnockbackCM,Player->FirstPersonCamera);
             }
         }
         if(!bAnyFleshHit&&!bAnyGlassHit&&!FirstWallHit.bBlockingHit&&Stats.bAreaHit)

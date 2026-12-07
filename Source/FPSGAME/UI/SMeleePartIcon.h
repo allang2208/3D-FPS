@@ -7,15 +7,22 @@
 class SMeleePartIcon : public SLeafWidget
 {
 public:
-    SLATE_BEGIN_ARGS(SMeleePartIcon){} SLATE_ARGUMENT(FString,Part)
+    SLATE_BEGIN_ARGS(SMeleePartIcon)
+        : _bTool(false)
+        , _bShield(false)
+        , _ColorAndOpacity(FLinearColor::White)
+    {}
+    SLATE_ARGUMENT(FString,Part)
     /** 采集工具四栏（握把／握柄／改件／主部件）用工具自己的矢量符号，不借剑类图形。 */
     SLATE_ARGUMENT(bool,bTool)
+    /** 副手盾牌四栏（盾芯／盾牌包边／绑带护手／木面材质）用盾牌专属矢量符号。 */
+    SLATE_ARGUMENT(bool,bShield)
     /** 主部件按工具类型分别画斧头或镐头。 */
     SLATE_ARGUMENT(FString,Definition)
     /** 禁用档位卡把图标整体压暗；不传＝原色。 */
     SLATE_ARGUMENT(FLinearColor,ColorAndOpacity)
     SLATE_END_ARGS()
-    void Construct(const FArguments& Args){Part=Args._Part;bTool=Args._bTool;Definition=Args._Definition;
+    void Construct(const FArguments& Args){Part=Args._Part;bTool=Args._bTool;bShield=Args._bShield;Definition=Args._Definition;
         ColorAndOpacity=Args._ColorAndOpacity;SetVisibility(EVisibility::HitTestInvisible);}
     virtual FVector2D ComputeDesiredSize(float)const override{return FVector2D(48,48);}
     virtual int32 OnPaint(const FPaintArgs&,const FGeometry& Geometry,const FSlateRect&,FSlateWindowElementList& Elements,
@@ -29,6 +36,64 @@ public:
             FSlateDrawElement::MakeLines(Elements,Layer,Geometry.ToPaintGeometry(),Path,ESlateDrawEffect::None,
                 (Accent?GunsmithUI::Silver:GunsmithUI::Muted)*Style.GetColorAndOpacityTint()*ColorAndOpacity,true,Width*Scale);
         };
+        if(bShield)
+        {
+            auto Circle=[&](float Radius,int32 Steps,float Width,bool Accent)
+            {
+                TArray<FVector2D> Ring;Ring.Reserve(Steps+1);
+                for(int32 I=0;I<=Steps;++I)
+                {
+                    const float A=2.f*PI*float(I)/float(Steps);
+                    Ring.Add(Offset+FVector2D(24.f+Radius*FMath::Cos(A),24.f+Radius*FMath::Sin(A))*Scale);
+                }
+                FSlateDrawElement::MakeLines(Elements,Layer,Geometry.ToPaintGeometry(),Ring,ESlateDrawEffect::None,
+                    (Accent?GunsmithUI::Silver:GunsmithUI::Muted)*Style.GetColorAndOpacityTint()*ColorAndOpacity,true,Width*Scale);
+            };
+            if(Part==TEXT("boss"))
+            {
+                // 盾芯：外圆弱化，中央凸起盾脐与四方位铆钉高亮
+                Circle(19.f,28,1.f,false);
+                Circle(10.5f,24,2.2f,true);
+                Circle(5.5f,18,1.8f,true);
+                Line({{24,11},{24,13.5}},2.f,true);Line({{24,34.5},{24,37}},2.f,true);
+                Line({{11,24},{13.5,24}},2.f,true);Line({{34.5,24},{37,24}},2.f,true);
+            }
+            else if(Part==TEXT("rim"))
+            {
+                // 盾牌包边：双层金属外圈与周边铆钉高亮，中心弱化
+                Circle(19.5f,32,2.4f,true);
+                Circle(15.0f,28,1.6f,true);
+                Circle(6.5f,16,1.f,false);
+                for(int32 I=0;I<8;++I)
+                {
+                    const float A=PI*.25f*float(I);
+                    const FVector2D P0(24.f+16.5f*FMath::Cos(A),24.f+16.5f*FMath::Sin(A));
+                    const FVector2D P1(24.f+18.2f*FMath::Cos(A),24.f+18.2f*FMath::Sin(A));
+                    Line({P0,P1},2.2f,true);
+                }
+            }
+            else if(Part==TEXT("grip_strap"))
+            {
+                // 绑带护手：盾盘轮廓弱化，背面竖直握柄/铁座与左侧弧形绑带高亮
+                Circle(19.f,28,1.f,false);
+                Line({{22,11},{28,11},{28,15},{22,15},{22,11}},1.8f,true);
+                Line({{22,33},{28,33},{28,37},{22,37},{22,33}},1.8f,true);
+                Line({{23.2,15},{26.8,15},{26.8,33},{23.2,33},{23.2,15}},2.2f,true);
+                Line({{15,15},{11.5,19},{10.5,24},{11.5,29},{15,33}},2.2f,true);
+                Line({{15,15},{17.5,15},{17.5,33},{15,33}},1.6f,true);
+            }
+            else
+            {
+                // 木面材质：圆盾盘面竖向橡木板拼缝与木纹线条高亮
+                Circle(19.f,28,1.6f,true);
+                Line({{14,8.5},{14,39.5}},2.0f,true);
+                Line({{20.5,5.5},{20.5,42.5}},2.0f,true);
+                Line({{27.5,5.5},{27.5,42.5}},2.0f,true);
+                Line({{34,8.5},{34,39.5}},2.0f,true);
+                Circle(6.5f,18,1.f,false);
+            }
+            return Layer;
+        }
         if(bTool)
         {
             if(Part==TEXT("head"))
@@ -114,6 +179,7 @@ public:
 private:
     FString Part;
     bool bTool=false;
+    bool bShield=false;
     FString Definition;
     FLinearColor ColorAndOpacity=FLinearColor::White;
 };

@@ -16,6 +16,10 @@ class FPSGAME_API UStatusMagicDamage : public UDamageType { GENERATED_BODY() };
 UCLASS()
 class FPSGAME_API UBurnStatusMagicDamage : public UStatusMagicDamage { GENERATED_BODY() };
 
+/** Burn status / ground fire DoT magic damage; uses mdef and Fire vulnerability, but cannot be guarded or treated as ranged. */
+UCLASS()
+class FPSGAME_API UBurnStatusMagicDamage : public UStatusMagicDamage { GENERATED_BODY() };
+
 class UZhenmoRuneComponent;
 class UPrimitiveComponent;
 class APawn;
@@ -162,7 +166,8 @@ public:
     float RiposteAttackSpeed()const{return RiposteTime>0?RiposteSpeed:1;}
     float RiposteStaminaMultiplier()const{return RiposteTime>0?RiposteStamina:1;}
     UFUNCTION(BlueprintCallable) void AddBleeding(AActor* Source,int32 Stacks=1);
-    void AddBleedingHit(AActor* Source,int32 Stacks,const FHitResult& Hit);
+    void AddBleedingDuration(AActor* Source,int32 Stacks,float DurationSeconds);
+    void AddBleedingHit(AActor* Source,int32 Stacks,const FHitResult& Hit,float DurationSeconds=10.f);
     void AddOilBurn(AActor* Source,float MagicAttack,int32 Stacks=1);
     int32 BurnCount() const { return Burns.Num(); }
     int32 ConsumeBurnStacks(int32 MaxConsume);
@@ -210,6 +215,8 @@ public:
     float DroneCritBonusPercent(const AActor* Attacker)const;
     bool IsStunned()const{return StunTime>0;}
     void AddStunWithExtension(float BaseSeconds,float ExtraSeconds);
+    /** 弹反等已自带打断与击退的硬控：同步写入正式 stun 状态、HUD 图标与联机复制，不重复触发 ReceiveStun。 */
+    void RegisterExternalStunStatus(float Seconds);
     bool IsFrozen()const{return FrozenTime>0;}
     bool IsPetrified()const{return PetrifyTime>0;}
     bool IsMinePoisoned()const{return MineTime>0;}

@@ -71,6 +71,11 @@ struct FShieldChargeCast
     float EarthshatterArrestToughness = 0.f;
     float EarthshatterArrestStunSeconds = 0.f;
     float EarthshatterArrestKnockbackCM = 0.f;
+    int32 EarthshatterMaxCarryTargets = 0;
+    float EarthshatterCarryKnockdownSeconds = 0.f;
+    float EarthshatterArrestCarryKnockdownSeconds = 0.f;
+    float EarthshatterCarryArrestBonusPerTarget = 0.f;
+    int32 EarthshatterCarryArrestBonusMaxStacks = 0;
 
     // Core B: 战阵连击 (exclusiveGroup: shieldChargeCore)
     bool bVanguardComboCore = false;

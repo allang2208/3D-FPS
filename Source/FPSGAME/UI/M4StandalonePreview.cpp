@@ -19,6 +19,7 @@ void UM4GunsmithWidget::SetStandaloneItem(const FColdSteelItem& Item)
     if(G->IsStaff(Item.Definition)){SetStandaloneStaffItem(Item);return;}
     // 采集工具没有 world_mesh，走 tool_mesh 的独立预览，不进剑类或角色枪架路径。
     if(G->IsTool(Item.Definition)){SetStandaloneToolItem(Item);return;}
+    if(G->IsShield(Item.Definition)){SetStandaloneShieldItem(Item);return;}
     if(ColdSteelMeleePreview::Supports(Item)){SetStandaloneMeleeItem(Item);return;}
     if(!G->Weapon(Item.Definition)){CloseStandalonePreview();return;}
     if(StandaloneMelee)CloseStandalonePreview();

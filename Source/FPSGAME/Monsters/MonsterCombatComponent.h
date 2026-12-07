@@ -90,8 +90,19 @@ public:
  void ShowFalconTug(FVector TowardPlayer,FVector HitPoint);
  UFUNCTION(BlueprintCallable,Category="Monster|Knockdown")
  bool ReceiveKnockdown(APawn* Attacker,FVector LaunchVelocity,float DownSeconds=.7f);
+ /** C++ helper allowing Shield Charge Earthshatter carry to knock down Normal/Minor targets regardless of un-broken bar. */
+ bool ReceiveKnockdownEx(APawn* Attacker,FVector LaunchVelocity,float DownSeconds,bool bAllowNormalRank);
  /** Special launch bypasses immunity tags, but still requires zero poise or a broken bar. */
  bool ReceiveForcedLaunch(APawn* Attacker,FVector LaunchVelocity,float ControlSeconds);
+ bool ReceiveForcedLaunchEx(APawn* Attacker,FVector LaunchVelocity,float ControlSeconds,bool bAllowNormalRank);
+ /** True if this monster is Boss/Lord, knockback/control immune, zero-gravity, or anchored and must arrest Shield Charge. */
+ bool IsShieldChargeImmovable() const;
+ /** True if this monster is eligible to be staggered and bulldozed by Core A Earthshatter (Normal/Minor or ToughnessBroken & movable). */
+ bool CanBeShieldChargeCarried();
+ /** Server-authoritative single-frame carry step following a Shield Charge fan slot; returns false if detached (snagged/dead/dropped). */
+ bool StepShieldChargeCarry(APawn* Attacker,const FVector& DesiredSlotWorld,const FVector& ChargeDir2D,const TArray<AActor*>& IgnoreActors,float Delta,bool& OutSlammedWall);
+ /** Server-authoritative terminal release for a carried Shield Charge victim (forced knockdown + optional wall-slam burst). */
+ bool FinishShieldChargeCarryKnockdown(APawn* Attacker,const FVector& ChargeDir2D,float DownSeconds,bool bArrestSlam,bool bCancelled=false);
  /** 技能硬控：打断当前攻击进入眩晕反应，并沿受击方向推退。无招架表现标记。 */
  void ReceiveStun(APawn* Attacker,float Seconds,float KnockbackCM);
  /** Explicit directional stun + knockback (Shield Charge bull-rush / directional shoves). */
@@ -170,6 +181,7 @@ private:
  double LastToughnessHitAt=0.,LastToughnessUpdateAt=0.,LastBrokenReactionAt=-100.,LastBreakEventAt=-100.;
  double ToughnessReactionUntil=0.;
  bool bApplyingToughnessReaction=false;
+ bool bBypassNormalKnockdownGate=false;
  double ToughnessClock() const;
  void PublishToughnessState();
  void AdvanceToughnessBar();

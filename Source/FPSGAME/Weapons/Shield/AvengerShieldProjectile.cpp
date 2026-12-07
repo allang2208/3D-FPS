@@ -1,5 +1,6 @@
 #include "AvengerShieldProjectile.h"
 #include "OffhandShieldAssets.h"
+#include "ModularShieldVisual.h"
 #include "OffhandShieldComponent.h"
 #include "ShieldAudioSubsystem.h"
 #include "ShieldImpactFXSubsystem.h"
@@ -22,10 +23,13 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Dom/JsonObject.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Net/UnrealNetwork.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
 
 namespace
 {
@@ -103,6 +107,10 @@ AAvengerShieldProjectile::AAvengerShieldProjectile()
     DiscMesh->SetCanEverAffectNavigation(false);
     DiscMesh->SetCastShadow(true);
     DiscMesh->bReceivesDecals = false;
+    DiscMesh->bVisibleInRayTracing = false;
+    DiscMesh->bAffectDistanceFieldLighting = false;
+    DiscMesh->bAffectDynamicIndirectLighting = false;
+    DiscMesh->LDMaxDrawDistance = 5000.f;
     DiscMesh->SetRelativeScale3D(FVector::OneVector);
 }
 
@@ -111,14 +119,70 @@ void AAvengerShieldProjectile::GetLifetimeReplicatedProps(TArray<FLifetimeProper
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(AAvengerShieldProjectile, OwnerPawn);
     DOREPLIFETIME(AAvengerShieldProjectile, ReplicatedState);
+    DOREPLIFETIME_CONDITION(AAvengerShieldProjectile, ReplicatedShieldDefinition, COND_InitialOnly);
+    DOREPLIFETIME_CONDITION(AAvengerShieldProjectile, ReplicatedShieldPartsJson, COND_InitialOnly);
+    DOREPLIFETIME_CONDITION(AAvengerShieldProjectile, ReplicatedMeshOverride, COND_InitialOnly);
+}
+
+void AAvengerShieldProjectile::OnRep_VisualShield()
+{
+    bModularVisualApplied = false;
+    ConfigureVisualMesh(ReplicatedMeshOverride);
 }
 
 void AAvengerShieldProjectile::ConfigureVisualMesh(const FString& MeshPathOverride)
 {
     if (!DiscMesh || GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer()) return;
+
+    if (!ReplicatedShieldDefinition.IsEmpty())
+    {
+        FColdSteelItem ReplicatedItem;
+        ReplicatedItem.Definition = ReplicatedShieldDefinition;
+        ReplicatedItem.Data = ReplicatedShieldPartsJson;
+        if (!ColdSteelModularShield::Supports(ReplicatedItem))
+        {
+            bModularVisualApplied = true;
+        }
+        else if (ColdSteelModularShield::Apply(DiscMesh, ReplicatedItem, nullptr, /*bThrownVariant=*/true))
+        {
+            bModularVisualApplied = true;
+            return;
+        }
+    }
+
+    UColdSteelStatusModel* VisualProfile = Profile.Get();
+    if (!VisualProfile)
+    {
+        if (AFPSGAMECharacter* Pawn = OwnerPawn.Get())
+        {
+            VisualProfile = Pawn->GetNetShadowProfile();
+            if (!VisualProfile && Pawn->IsLocallyControlled() && Pawn->GetGameInstance())
+                VisualProfile = Pawn->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
+        }
+    }
+    if (const FColdSteelItem* ShieldItem = VisualProfile ? VisualProfile->ActiveShield() : nullptr)
+    {
+        if (!ColdSteelModularShield::Supports(*ShieldItem))
+        {
+            bModularVisualApplied = true;
+        }
+        else if (ColdSteelModularShield::Apply(DiscMesh, *ShieldItem, nullptr, /*bThrownVariant=*/true))
+        {
+            bModularVisualApplied = true;
+            return;
+        }
+    }
+    else if (!HasAuthority() && OwnerPawn.IsValid())
+    {
+        // Initial replicated bunch arrived without a modular shield definition; stop retrying every tick.
+        bModularVisualApplied = true;
+    }
+
+    if (DiscMesh->GetStaticMesh()) return;
+    const FString& UseOverride = !MeshPathOverride.IsEmpty() ? MeshPathOverride : ReplicatedMeshOverride;
     UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, OffhandShieldAssets::BucklerThrownMesh);
-    if (!Mesh && !MeshPathOverride.IsEmpty())
-        Mesh = LoadObject<UStaticMesh>(nullptr, *MeshPathOverride);
+    if (!Mesh && !UseOverride.IsEmpty())
+        Mesh = LoadObject<UStaticMesh>(nullptr, *UseOverride);
     if (!Mesh)
         Mesh = LoadObject<UStaticMesh>(nullptr, OffhandShieldAssets::BucklerMesh);
     if (Mesh)
@@ -139,6 +203,27 @@ void AAvengerShieldProjectile::InitializeThrow(AFPSGAMECharacter* InOwner, UCold
 
     SetOwner(InOwner);
     SetInstigator(InOwner);
+    ReplicatedMeshOverride = InShieldMeshOverride;
+    ReplicatedShieldDefinition.Reset();
+    ReplicatedShieldPartsJson.Reset();
+    if (const FColdSteelItem* ShieldItem = InProfile ? InProfile->ActiveShield() : nullptr)
+    {
+        ReplicatedShieldDefinition = ShieldItem->Definition;
+        TSharedPtr<FJsonObject> SrcObj;
+        if (!ShieldItem->Data.IsEmpty()
+            && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(ShieldItem->Data), SrcObj) && SrcObj)
+        {
+            auto Compact = MakeShared<FJsonObject>();
+            const TSharedPtr<FJsonObject>* PartsObj = nullptr;
+            if (SrcObj->TryGetObjectField(TEXT("gunsmith_parts"), PartsObj) && PartsObj && *PartsObj)
+                Compact->SetObjectField(TEXT("gunsmith_parts"), *PartsObj);
+            FString CatalogStr;
+            if (SrcObj->TryGetStringField(TEXT("modular_shield_catalog"), CatalogStr) && !CatalogStr.IsEmpty())
+                Compact->SetStringField(TEXT("modular_shield_catalog"), CatalogStr);
+            FJsonSerializer::Serialize(Compact,
+                TJsonWriterFactory<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>::Create(&ReplicatedShieldPartsJson));
+        }
+    }
     ConfigureVisualMesh(InShieldMeshOverride);
 
     LaunchWorldQuat = InSpawnWorldTransform.GetRotation().GetNormalized();
@@ -150,6 +235,7 @@ void AAvengerShieldProjectile::InitializeThrow(AFPSGAMECharacter* InOwner, UCold
     OutboundTraveledCM = 0.f;
     TargetsHit = 0;
     Kills = 0;
+    EscalateStacks = 0;
     bUsedWallBank = false;
     bOpenedWithWallBank = false;
     bVortexDetonated = false;
@@ -159,6 +245,7 @@ void AAvengerShieldProjectile::InitializeThrow(AFPSGAMECharacter* InOwner, UCold
     SurfaceBounceIndex = 0;
     HitActors.Reset();
     ReturnHitActors.Reset();
+    TargetHitCounts.Reset();
     CurrentTarget.Reset();
     LastHitTarget.Reset();
     PingPongTarget.Reset();
@@ -232,6 +319,7 @@ void AAvengerShieldProjectile::FellOutOfWorld(const UDamageType& dmgType)
 
 void AAvengerShieldProjectile::Destroyed()
 {
+    if (DiscMesh) ColdSteelModularShield::Clear(DiscMesh);
     // Safety net: if actor is destroyed unexpectedly before notifying return, unlock owner's left hand cleanly.
     if (HasAuthority() && !bReturnCompleted)
     {
@@ -246,7 +334,7 @@ void AAvengerShieldProjectile::Tick(float DeltaTime)
     const float Dt = FMath::Clamp(DeltaTime, 0.f, 0.05f);
     if (Dt <= KINDA_SMALL_NUMBER) return;
 
-    if (DiscMesh && !DiscMesh->GetStaticMesh() && GetNetMode() != NM_DedicatedServer && !IsRunningDedicatedServer())
+    if (DiscMesh && (!DiscMesh->GetStaticMesh() || !bModularVisualApplied) && GetNetMode() != NM_DedicatedServer && !IsRunningDedicatedServer())
     {
         ConfigureVisualMesh(FString());
     }
@@ -264,11 +352,11 @@ void AAvengerShieldProjectile::Tick(float DeltaTime)
 
 void AAvengerShieldProjectile::TickVisualSpin(float DeltaTime)
 {
-    if (!DiscMesh || GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer()) return;
-
     const float PitchRad = FMath::DegreesToRadians(ShieldThrow::ProjectileCruisePitchDeg);
     const FVector CruiseBoss = (FVector::UpVector * FMath::Cos(PitchRad) - TravelDir * FMath::Sin(PitchRad)).GetSafeNormal();
 
+    // Update authoritative base flight attitude on BOTH Listen Server and Dedicated Server
+    // so replicated movement carries the horizontal disc tilt to all clients.
     if (HasAuthority())
     {
         const FQuat CruiseQuat = AlignShieldBossToAxis(BaseDiscQuat, CruiseBoss);
@@ -287,6 +375,8 @@ void AAvengerShieldProjectile::TickVisualSpin(float DeltaTime)
         }
         SetActorRotation(BaseDiscQuat, ETeleportType::TeleportPhysics);
     }
+
+    if (!DiscMesh || GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer()) return;
 
     const EAvengerShieldFlightState VisualState = HasAuthority()
         ? FlightState : static_cast<EAvengerShieldFlightState>(ReplicatedState);
@@ -560,7 +650,7 @@ bool AAvengerShieldProjectile::FindNearbyHardSurfaceBounce(const FVector& Impact
 }
 
 bool AAvengerShieldProjectile::ApplyAuthoritativeEnemyHit(AActor* Target, const FVector& HitPoint, const FVector& HitDir,
-    float DamageScale, float ToughnessOverride, float StunOverride, bool bAllowRepeatTarget)
+    float DamageScale, float ToughnessOverride, float StunOverride, bool bAllowRepeatTarget, bool bIsReturnSweep)
 {
     AFPSGAMECharacter* Pawn = OwnerPawn.Get();
     UWorld* World = GetWorld();
@@ -570,6 +660,9 @@ bool AAvengerShieldProjectile::ApplyAuthoritativeEnemyHit(AActor* Target, const 
     const bool bWasAlreadyHit = HitActors.Contains(Target);
     if (!bAllowRepeatTarget && bWasAlreadyHit)
         return false;
+
+    int32& HitCountOnTarget = TargetHitCounts.FindOrAdd(Target);
+    const int32 PriorHitsOnTarget = HitCountOnTarget;
 
     HitActors.Add(Target);
     LastHitTarget = Target;
@@ -586,18 +679,50 @@ bool AAvengerShieldProjectile::ApplyAuthoritativeEnemyHit(AActor* Target, const 
     Hit.ImpactPoint = HitPoint;
     Hit.ImpactNormal = -SafeDir;
 
-    // 核心 B 多重弹射: repeat ricochet hits on an already-hit enemy use repeat-hit scaling (75% dmg / 200 toughness / 0.4s stun);
-    // explicit overrides (e.g. zero-collision return sweep: 70% / 180 / 0.5s) are preserved untouched.
+    // 核心 B 多重弹射: progressive per-target repeat scaling (1st repeat 55%/120, 2nd repeat 40%/90, 3rd+ 30%/70);
+    // explicit overrides (e.g. zero-collision return sweep: 50% / 120 / 0.5s) are preserved untouched.
     const bool bApplyRepeatScaling = bWasAlreadyHit && CastSnapshot.bBoomerangDuelistCore
-        && ToughnessOverride < 0.f && StunOverride < 0.f;
+        && !bIsReturnSweep && ToughnessOverride < 0.f && StunOverride < 0.f;
+    float RepeatDamageRatio = CastSnapshot.LonePingPongDamageRatio;
+    float RepeatToughness = CastSnapshot.LonePingPongToughness;
+    if (bApplyRepeatScaling)
+    {
+        if (PriorHitsOnTarget >= 3)
+        {
+            RepeatDamageRatio = CastSnapshot.RepeatHitDamageRatioFloor > 0.f ? CastSnapshot.RepeatHitDamageRatioFloor : 0.30f;
+            RepeatToughness = CastSnapshot.RepeatHitToughnessFloor > 0.f ? CastSnapshot.RepeatHitToughnessFloor : 70.f;
+        }
+        else if (PriorHitsOnTarget == 2)
+        {
+            RepeatDamageRatio = CastSnapshot.RepeatHitDamageRatio2 > 0.f ? CastSnapshot.RepeatHitDamageRatio2 : 0.40f;
+            RepeatToughness = CastSnapshot.RepeatHitToughness2 > 0.f ? CastSnapshot.RepeatHitToughness2 : 90.f;
+        }
+    }
     const float EffectiveScale = bApplyRepeatScaling
-        ? FMath::Max(0.1f, CastSnapshot.LonePingPongDamageRatio)
+        ? FMath::Max(0.1f, RepeatDamageRatio)
         : FMath::Max(0.1f, DamageScale);
 
-    // 递进震裂 (escalatingImpact): cumulative bonus from 2nd bounce onward (+1 instant stack if opened via wall bank-shot).
-    const int32 EscalateStacks = TargetsHit + (bOpenedWithWallBank ? 1 : 0);
-    float EffectiveDamage = CastSnapshot.Damage * EffectiveScale
-        * (1.f + CastSnapshot.BounceDamageBonusPerHit * float(EscalateStacks));
+    // 递进震裂 (escalatingImpact):
+    //   - Fresh target from 2nd bounce onward grants +1 stack (wall-bank opener already seeds 1 stack).
+    //   - Repeat hits on the same target grant +1 stack only on every 2nd repeat hit (PriorHitsOnTarget = 2, 4, ...).
+    //   - Return sweep neither increments nor benefits from escalating stacks.
+    //   - Strictly capped at CastSnapshot.BounceMaxStacks (default 4 stacks -> +20%/+40%/+60%).
+    const int32 MaxEscalate = FMath::Max(1, CastSnapshot.BounceMaxStacks);
+    if (!bIsReturnSweep)
+    {
+        if (PriorHitsOnTarget == 0)
+        {
+            if (TargetsHit > 0)
+                EscalateStacks = FMath::Min(MaxEscalate, EscalateStacks + 1);
+        }
+        else if ((PriorHitsOnTarget % 2) == 0)
+        {
+            EscalateStacks = FMath::Min(MaxEscalate, EscalateStacks + 1);
+        }
+        ++HitCountOnTarget;
+    }
+    const float EscalateBonus = bIsReturnSweep ? 0.f : (CastSnapshot.BounceDamageBonusPerHit * float(FMath::Clamp(EscalateStacks, 0, MaxEscalate)));
+    float EffectiveDamage = CastSnapshot.Damage * EffectiveScale * (1.f + EscalateBonus);
 
     // 核心 A (judgmentVortexCore): +40% execute damage against already toughness-broken targets.
     if (CastSnapshot.bJudgmentVortexCore && CastSnapshot.BrokenExecuteBonus > 0.f && Combat->IsToughnessBroken())
@@ -616,7 +741,7 @@ bool AAvengerShieldProjectile::ApplyAuthoritativeEnemyHit(AActor* Target, const 
 
     const float UseToughness = ToughnessOverride >= 0.f
         ? ToughnessOverride
-        : (bApplyRepeatScaling ? CastSnapshot.LonePingPongToughness : CastSnapshot.ToughnessDamage);
+        : (bApplyRepeatScaling ? RepeatToughness : CastSnapshot.ToughnessDamage);
     const float UseStun = StunOverride >= 0.f
         ? StunOverride
         : (bApplyRepeatScaling ? CastSnapshot.RepeatHitStunSeconds : CastSnapshot.StunSeconds);
@@ -647,14 +772,31 @@ bool AAvengerShieldProjectile::ApplyAuthoritativeEnemyHit(AActor* Target, const 
         Pawn->NotifyConfirmedWeaponHit(Target, Applied, &DamageResult, false);
         if (!bKilled)
         {
+            if (CastSnapshot.ModBleedChance > 0.f && CastSnapshot.ModBleedStacks > 0
+                && (CastSnapshot.ModBleedChance >= 1.f - KINDA_SMALL_NUMBER || FMath::FRand() < CastSnapshot.ModBleedChance))
+            {
+                if (auto* TargetStatus = UCombatStatusFormula::GetOrAdd(Target))
+                    TargetStatus->AddBleedingHit(Pawn, CastSnapshot.ModBleedStacks, Hit, CastSnapshot.ModBleedDurationSeconds);
+            }
             if (CastSnapshot.ArmorCorrosionStacks > 0 || CastSnapshot.CritVulnerabilityStacks > 0)
             {
                 if (auto* TargetStatus = UCombatStatusFormula::GetOrAdd(Target))
                 {
+                    // Same-target repeat hits (and return sweep on already-hit targets) apply halved stacks (ceil).
                     if (CastSnapshot.ArmorCorrosionStacks > 0)
-                        TargetStatus->AddArmorCorrosion(CastSnapshot.ArmorCorrosionStacks);
+                    {
+                        const int32 CorrosionAdd = bWasAlreadyHit
+                            ? FMath::Max(1, (CastSnapshot.ArmorCorrosionStacks + 1) / 2)
+                            : CastSnapshot.ArmorCorrosionStacks;
+                        TargetStatus->AddArmorCorrosion(CorrosionAdd);
+                    }
                     if (CastSnapshot.CritVulnerabilityStacks > 0)
-                        TargetStatus->AddCriticalVulnerability(CastSnapshot.CritVulnerabilityStacks);
+                    {
+                        const int32 CritVulnAdd = bWasAlreadyHit
+                            ? FMath::Max(1, (CastSnapshot.CritVulnerabilityStacks + 1) / 2)
+                            : CastSnapshot.CritVulnerabilityStacks;
+                        TargetStatus->AddCriticalVulnerability(CritVulnAdd);
+                    }
                 }
             }
             if (UseStun > 0.f)
@@ -669,12 +811,12 @@ bool AAvengerShieldProjectile::ApplyAuthoritativeEnemyHit(AActor* Target, const 
     }
 
     const bool bPlayLocalFX = Pawn->IsLocallyControlled() && GetNetMode() != NM_DedicatedServer;
-    if (auto* ShieldAudio = World->GetSubsystem<UShieldAudioSubsystem>())
-    {
-        ShieldAudio->PlayCue3D(Pawn, EShieldAudioCue::BashHit, HitPoint, 1.0f, 1.04f + 0.04f * FMath::Min(TargetsHit - 1, 4));
-    }
     if (bPlayLocalFX)
     {
+        if (auto* ShieldAudio = World->GetSubsystem<UShieldAudioSubsystem>())
+        {
+            ShieldAudio->PlayCue3D(Pawn, EShieldAudioCue::BashHit, HitPoint, 1.0f, 1.04f + 0.04f * FMath::Min(TargetsHit - 1, 4));
+        }
         if (auto* ShieldFX = World->GetSubsystem<UShieldImpactFXSubsystem>())
         {
             ShieldFX->EmitShieldBashImpact(Hit, SafeDir, false, 1.05f, Pawn->FirstPersonCamera);
@@ -884,7 +1026,7 @@ void AAvengerShieldProjectile::ApplyReturnSweepHits(const FVector& SegStart, con
             CastSnapshot.ReturnSweepDamageRatio,
             CastSnapshot.ReturnSweepToughness,
             CastSnapshot.ReturnSweepStunSeconds,
-            true);
+            true, true);
     }
 }
 
@@ -903,12 +1045,12 @@ void AAvengerShieldProjectile::HandleHardSurfaceBank(const FHitResult& WallHit, 
     if (World)
     {
         const bool bPlayLocalFX = Pawn && Pawn->IsLocallyControlled() && GetNetMode() != NM_DedicatedServer;
-        if (auto* ShieldAudio = World->GetSubsystem<UShieldAudioSubsystem>())
-        {
-            ShieldAudio->PlayCue3D(Pawn, EShieldAudioCue::WallBossStop, SafeImpact, 0.95f, 1.08f);
-        }
         if (bPlayLocalFX)
         {
+            if (auto* ShieldAudio = World->GetSubsystem<UShieldAudioSubsystem>())
+            {
+                ShieldAudio->PlayCue3D(Pawn, EShieldAudioCue::WallBossStop, SafeImpact, 0.95f, 1.08f);
+            }
             if (auto* ShieldFX = World->GetSubsystem<UShieldImpactFXSubsystem>())
             {
                 ShieldFX->EmitShieldBashImpact(WallHit, InDir, true, 0.85f, Pawn->FirstPersonCamera);
@@ -933,6 +1075,7 @@ void AAvengerShieldProjectile::HandleHardSurfaceBank(const FHitResult& WallHit, 
     if (AActor* BankTarget = FindNextRicochetTarget(BounceOrigin, CastSnapshot.WallBankSearchRadiusCM))
     {
         bOpenedWithWallBank = true;
+        EscalateStacks = FMath::Min(FMath::Max(1, CastSnapshot.BounceMaxStacks), 1);
         CurrentTarget = BankTarget;
         RicochetLegElapsed = 0.f;
         FlightState = EAvengerShieldFlightState::Ricochet;
@@ -1009,11 +1152,14 @@ void AAvengerShieldProjectile::CompleteReturnToHand()
         if (Profile.IsValid())
         {
             // Aggregate Reflux + Synergy catch stamina + Core B % cooldown refund in one atomic update.
-            const int32 RefluxTriggers = CastSnapshot.RefluxMaxTriggers > 0
-                ? FMath::Min(CastSnapshot.RefluxMaxTriggers, TargetsHit + Kills) : 0;
-            const float ThrowCdRefund = float(RefluxTriggers) * CastSnapshot.RefluxCooldownRefund;
-            const float OtherCdRefund = float(RefluxTriggers) * CastSnapshot.RefluxOtherShieldCdRefund;
-            const float StamRefund = float(RefluxTriggers) * CastSnapshot.RefluxStaminaRefund
+            // Same-target repeat hits count at 0.5 weight toward Cyclone Reflux triggers so lone ping-pong cannot loop 2s CDs.
+            const int32 UniqueHits = HitActors.Num();
+            const int32 RepeatHits = FMath::Max(0, TargetsHit - UniqueHits);
+            const float RefluxTriggers = CastSnapshot.RefluxMaxTriggers > 0
+                ? FMath::Min(float(CastSnapshot.RefluxMaxTriggers), float(UniqueHits) + float(RepeatHits) * 0.5f + float(Kills)) : 0.f;
+            const float ThrowCdRefund = RefluxTriggers * CastSnapshot.RefluxCooldownRefund;
+            const float OtherCdRefund = RefluxTriggers * CastSnapshot.RefluxOtherShieldCdRefund;
+            const float StamRefund = RefluxTriggers * CastSnapshot.RefluxStaminaRefund
                 + (TargetsHit > 0 ? CastSnapshot.CatchStaminaRestore : 0.f);
             const float PctRefund = (CastSnapshot.bBoomerangDuelistCore && CastSnapshot.CatchMinHitsForTempo > 0
                 && TargetsHit >= CastSnapshot.CatchMinHitsForTempo) ? CastSnapshot.CatchCdPercentRefund : 0.f;
@@ -1047,7 +1193,12 @@ void AAvengerShieldProjectile::TickAuthorityFlight(float DeltaTime)
 {
     AFPSGAMECharacter* Pawn = OwnerPawn.Get();
     const auto* OwnerHP = Pawn ? Pawn->FindComponentByClass<UFPSCombatHealthComponent>() : nullptr;
-    if (!IsValid(Pawn) || (OwnerHP && OwnerHP->IsDead()) || FlightElapsed >= ShieldThrow::MaxFlightSeconds)
+    if (!IsValid(Pawn) || (OwnerHP && OwnerHP->IsDead()))
+    {
+        CancelSilently();
+        return;
+    }
+    if (FlightElapsed >= ShieldThrow::MaxFlightSeconds)
     {
         CompleteReturnToHand();
         return;
@@ -1223,13 +1374,13 @@ void AAvengerShieldProjectile::TickAuthorityFlight(float DeltaTime)
             if (UWorld* World = GetWorld())
             {
                 const bool bPlayLocalFX = Pawn->IsLocallyControlled() && GetNetMode() != NM_DedicatedServer;
-                if (auto* ShieldAudio = World->GetSubsystem<UShieldAudioSubsystem>())
-                {
-                    ShieldAudio->PlayCue3D(Pawn, EShieldAudioCue::WallBossStop, SurfaceImpactPt,
-                        0.88f, 1.06f + 0.04f * FMath::Min(SurfaceBounceIndex, 4));
-                }
                 if (bPlayLocalFX)
                 {
+                    if (auto* ShieldAudio = World->GetSubsystem<UShieldAudioSubsystem>())
+                    {
+                        ShieldAudio->PlayCue3D(Pawn, EShieldAudioCue::WallBossStop, SurfaceImpactPt,
+                            0.88f, 1.06f + 0.04f * FMath::Min(SurfaceBounceIndex, 4));
+                    }
                     if (auto* ShieldFX = World->GetSubsystem<UShieldImpactFXSubsystem>())
                     {
                         FHitResult SurfaceHit;

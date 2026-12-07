@@ -575,7 +575,12 @@ bool UCombatStatusFormula::HasJudgmentFreeHeavy() const
     return GetWorld()&&JudgmentFreeHeavyEndsAt>GetWorld()->GetTimeSeconds();
 }
 void UCombatStatusFormula::AddBleeding(AActor* Source,int32 Stacks)
-{if(!IsImmune()&&Stacks>0){BleedDuration=FMath::Max(.001f,ScaleDebuffSeconds(10.f));BleedStacks+=Stacks;BleedTime=BleedDuration;if(BleedTick<=0)BleedTick=1;BleedSource=Source;
+{AddBleedingDuration(Source,Stacks,10.f);}
+void UCombatStatusFormula::AddBleedingDuration(AActor* Source,int32 Stacks,float DurationSeconds)
+{if(!IsImmune()&&Stacks>0){const float Scaled=FMath::Max(.001f,ScaleDebuffSeconds(DurationSeconds>0.f?DurationSeconds:10.f));
+    if(BleedStacks<=0){BleedDuration=Scaled;BleedTime=Scaled;}
+    else{if(Scaled>=BleedDuration)BleedDuration=Scaled;BleedTime=FMath::Max(BleedTime,Scaled);}
+    BleedStacks+=Stacks;if(BleedTick<=0)BleedTick=1;BleedSource=Source;
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("bleed"),BleedTime,BleedStacks);
     EmitBleedingBurst();}}
 void UCombatStatusFormula::GrantMagicInspiration()
@@ -696,6 +701,13 @@ void UCombatStatusFormula::AddStunWithExtension(float BaseSeconds,float ExtraSec
     const auto* Combat=GetOwner()->FindComponentByClass<UMonsterCombatComponent>();
     const float Remaining=FMath::Max(StunTime,Combat?Combat->StunSecondsRemaining():0.f);
     AddStun(FMath::Max(Remaining,BaseSeconds)+FMath::Max(0.f,ExtraSeconds));
+}
+void UCombatStatusFormula::RegisterExternalStunStatus(float Seconds)
+{
+    if(CombatControl::IsImmune(GetOwner())||Seconds<=0.f)return;
+    Seconds=ScaleDebuffSeconds(Seconds);
+    StunTime=FMath::Max(StunTime,Seconds);
+    UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("stun"),StunTime);
 }
 void UCombatStatusFormula::AddStun(float Seconds)
 {

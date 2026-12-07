@@ -1,0 +1,33 @@
+{
+  "revision": "WoodenBucklerLatticeBoss20261206-V2",
+  "part_id": "openwork_lattice_boss",
+  "slot": "boss",
+  "material_slot": "M_WoodenBuckler_Boss",
+  "fbx": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Modules\\SM_WoodenBuckler_Boss_Lattice.fbx",
+  "blend": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Modules\\SM_WoodenBuckler_Boss_Lattice.blend",
+  "exported_mesh": {
+    "verts": 4337,
+    "tris": 8717,
+    "comps": 1,
+    "bnd": 3,
+    "non_man": 3,
+    "bounds_min_cm": [
+      3.4,
+      -9.73,
+      -9.64
+    ],
+    "bounds_max_cm": [
+      14.34,
+      9.66,
+      9.7
+    ],
+    "size_cm": [
+      10.94,
+      19.39,
+      19.34
+    ]
+  },
+  "dome_apex_x_cm": 14.34,
+  "factory_dome_x_cm": 14.51,
+  "open_window_diameter_cm": 13.32
+}

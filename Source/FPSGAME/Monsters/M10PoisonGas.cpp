@@ -1,4 +1,5 @@
 #include "M10PoisonGas.h"
+#include "../Combat/CombatStatusFormula.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "M10Mawcrawler.h"
 #include "HandBrainMonster.h"
@@ -78,7 +79,7 @@ void AM10PoisonGas::Tick(float DeltaSeconds)
             // Use the shared player poison path: stack badge, cleansing, immunity
             // and five-second decay remain consistent with other monster poison.
             Poison->AddStack(this);
-            UGameplayStatics::ApplyDamage(Pawn,MagicDamagePerSecond,GetInstigatorController(),this,UHandBrainMagicDamage::StaticClass());
+            UGameplayStatics::ApplyDamage(Pawn,MagicDamagePerSecond,GetInstigatorController(),this,UStatusMagicDamage::StaticClass());
         }
     }
     for(auto It=ExposureSeconds.CreateIterator();It;++It)

@@ -1,0 +1,195 @@
+{
+  "revision": "WoodenBucklerModSplit20261206-V1",
+  "source_glb": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\MeshyRaw\\Meshy_AI_Ironbound_Wooden_Shield_20261128_texture_remesh_quad.glb",
+  "diameter_cm": 52.5,
+  "cut_params_cm": {
+    "r_rim": 23.3,
+    "r_boss_front": 9.72,
+    "r_boss_hollow": 7.42,
+    "x_boss_step": 8.15,
+    "handle_y_half": 3.15,
+    "handle_z_range": [
+      -15.3,
+      15.3
+    ],
+    "strap_y_range": [
+      13.55,
+      17.4
+    ],
+    "strap_z_range": [
+      -11.4,
+      7.5
+    ]
+  },
+  "parts": {
+    "WoodBody": {
+      "name": "SM_WoodenBuckler_WoodBody",
+      "material_slot": "M_WoodenBuckler_Wood",
+      "orig_hires_tris": 123961,
+      "cap_hires_faces": 666,
+      "lod0_tris": 8504,
+      "lod0_verts": 5712,
+      "components": 1,
+      "boundary_edges": 42,
+      "non_manifold_edges": 68,
+      "signed_volume_cm3": 4870.22,
+      "bounds_cm_ue": {
+        "min": [
+          3.32,
+          -23.3,
+          -23.3
+        ],
+        "max": [
+          8.15,
+          23.3,
+          23.29
+        ],
+        "size": [
+          4.84,
+          46.6,
+          46.59
+        ]
+      },
+      "fbx": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Modules\\SM_WoodenBuckler_WoodBody.fbx"
+    },
+    "Boss_Factory": {
+      "name": "SM_WoodenBuckler_Boss_Factory",
+      "material_slot": "M_WoodenBuckler_Boss",
+      "orig_hires_tris": 30134,
+      "cap_hires_faces": 0,
+      "lod0_tris": 4600,
+      "lod0_verts": 2631,
+      "components": 1,
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "signed_volume_cm3": 679.51,
+      "bounds_cm_ue": {
+        "min": [
+          3.4,
+          -9.66,
+          -9.64
+        ],
+        "max": [
+          14.51,
+          9.73,
+          9.7
+        ],
+        "size": [
+          11.1,
+          19.39,
+          19.34
+        ]
+      },
+      "fbx": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Modules\\SM_WoodenBuckler_Boss_Factory.fbx"
+    },
+    "Rim_Factory": {
+      "name": "SM_WoodenBuckler_Rim_Factory",
+      "material_slot": "M_WoodenBuckler_Rim",
+      "orig_hires_tris": 46036,
+      "cap_hires_faces": 0,
+      "lod0_tris": 5600,
+      "lod0_verts": 3120,
+      "components": 1,
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "signed_volume_cm3": 911.91,
+      "bounds_cm_ue": {
+        "min": [
+          3.71,
+          -26.24,
+          -26.22
+        ],
+        "max": [
+          6.68,
+          26.25,
+          26.28
+        ],
+        "size": [
+          2.97,
+          52.49,
+          52.5
+        ]
+      },
+      "fbx": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Modules\\SM_WoodenBuckler_Rim_Factory.fbx"
+    },
+    "GripStrap_Factory": {
+      "name": "SM_WoodenBuckler_GripStrap_Factory",
+      "material_slot": "M_WoodenBuckler_GripStrap",
+      "orig_hires_tris": 17321,
+      "cap_hires_faces": 0,
+      "lod0_tris": 4199,
+      "lod0_verts": 2498,
+      "components": 2,
+      "boundary_edges": 2,
+      "non_manifold_edges": 3,
+      "signed_volume_cm3": 289.29,
+      "bounds_cm_ue": {
+        "min": [
+          -7.24,
+          -17.29,
+          -14.87
+        ],
+        "max": [
+          3.91,
+          3.02,
+          14.96
+        ],
+        "size": [
+          11.15,
+          20.31,
+          29.83
+        ]
+      },
+      "fbx": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Modules\\SM_WoodenBuckler_GripStrap_Factory.fbx"
+    },
+    "GripOnly_Factory": {
+      "name": "SM_WoodenBuckler_GripOnly_Factory",
+      "material_slot": "M_WoodenBuckler_GripStrap",
+      "orig_hires_tris": 12043,
+      "cap_hires_faces": 0,
+      "lod0_tris": 2699,
+      "lod0_verts": 1623,
+      "components": 1,
+      "boundary_edges": 2,
+      "non_manifold_edges": 3,
+      "signed_volume_cm3": 210.7,
+      "bounds_cm_ue": {
+        "min": [
+          -1.66,
+          -3.01,
+          -14.87
+        ],
+        "max": [
+          3.49,
+          3.02,
+          14.96
+        ],
+        "size": [
+          5.15,
+          6.03,
+          29.83
+        ]
+      },
+      "fbx": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Modules\\SM_WoodenBuckler_GripOnly_Factory.fbx"
+    }
+  },
+  "assembled_bounds_cm_ue": {
+    "min": [
+      -7.24,
+      -26.24,
+      -26.22
+    ],
+    "max": [
+      14.51,
+      26.25,
+      26.28
+    ],
+    "size": [
+      21.75,
+      52.49,
+      52.5
+    ]
+  },
+  "assembled_total_tris": 22903,
+  "blend": "D:\\FPS3D\\FPSGAME\\SourceAssets\\Weapons\\Shields\\WoodenBuckler\\Modules\\SM_WoodenBuckler_Modular.blend"
+}

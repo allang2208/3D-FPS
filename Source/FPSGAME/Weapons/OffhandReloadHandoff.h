@@ -14,7 +14,19 @@ struct FOffhandReloadHandoff
     static constexpr float BladeLowerSeconds=.30f;
     static constexpr float BodyReturnTransferFraction=.35f;
     static constexpr float BodyLowerTransferStart=.76f;
-    static float LowerSecondsFor(const FColdSteelItem& Item) {return ColdSteelInventory::UsesKukriMoveset(Item)?BladeLowerSeconds:LowerSeconds;}
+    static float LowerSecondsFor(const FColdSteelItem& Item,float ShieldSpeed=1.f)
+    {
+        if(ColdSteelInventory::UsesKukriMoveset(Item))return BladeLowerSeconds;
+        return ColdSteelInventory::IsShield(Item)
+            ? FMath::Clamp(LowerSeconds/FMath::Clamp(ShieldSpeed,.5f,3.25f),.17f,.85f)
+            : LowerSeconds;
+    }
+    static float RaiseSecondsFor(const FColdSteelItem& Item,float ShieldSpeed=1.f)
+    {
+        return ColdSteelInventory::IsShield(Item)
+            ? FMath::Clamp(RaiseSeconds/FMath::Clamp(ShieldSpeed,.5f,2.80f),.14f,.65f)
+            : RaiseSeconds;
+    }
     EOffhandReloadPhase Phase=EOffhandReloadPhase::None;
     FString Weapon,Offhand;
     int32 Slot=INDEX_NONE;

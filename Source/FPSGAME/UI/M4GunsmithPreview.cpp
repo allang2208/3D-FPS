@@ -1,6 +1,7 @@
 #include "M4GunsmithWidget.h"
 #include "GunsmithPreviewLighting.h"
 #include "../Weapons/ModularSwordVisual.h"
+#include "../Weapons/Shield/ModularShieldVisual.h"
 #include "../Weapons/Bow/BowAssembly.h"
 #include "Engine/StreamableManager.h"
 #include "ColdSteelStatusModel.h"
@@ -278,7 +279,7 @@ void UM4GunsmithWidget::ReleasePreview(bool bReleaseSurface)
     if(PreviewSurface&&PreviewSurface->HasMouseCapture()&&FSlateApplication::IsInitialized())FSlateApplication::Get().ReleaseAllPointerCapture();
     if(bReleaseSurface)PreviewSurface.Reset();
     if(BowPreviewLoad){BowPreviewLoad->CancelHandle();BowPreviewLoad.Reset();}BowPreviewInputKey.Reset();
-    if(StandaloneMelee){ColdSteelBowAssembly::Clear(StandaloneMelee);ColdSteelModularSword::Clear(StandaloneMelee);Studio->RemoveComponent(StandaloneMelee);StandaloneMelee->DestroyComponent();StandaloneMelee=nullptr;}
+    if(StandaloneMelee){ColdSteelBowAssembly::Clear(StandaloneMelee);ColdSteelModularSword::Clear(StandaloneMelee);ColdSteelModularShield::Clear(StandaloneMelee);Studio->RemoveComponent(StandaloneMelee);StandaloneMelee->DestroyComponent();StandaloneMelee=nullptr;}
     if(Capture){Capture->TextureTarget=nullptr;Studio->RemoveComponent(Capture);Capture->DestroyComponent();Capture=nullptr;}
     if(PreviewCoverageCapture){PreviewCoverageCapture->TextureTarget=nullptr;Studio->RemoveComponent(PreviewCoverageCapture);PreviewCoverageCapture->DestroyComponent();PreviewCoverageCapture=nullptr;}
     StudioCopies.Reset();PreviewBoundsCache.Reset();StudioFill=nullptr;Studio.Reset();

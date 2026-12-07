@@ -1,0 +1,389 @@
+{
+  "version": 1,
+  "columns": [
+    {
+      "key": "boss",
+      "name": "盾芯",
+      "default": "原装锻铁盾芯",
+      "description": "中央凸起半球形锻铁盾脐与八铆钉圆环座，保留背面护指凹腔与原有格挡重心。",
+      "options": [
+        {
+          "id": "spiked_iron_boss",
+          "name": "尖刺锻铁盾芯",
+          "description": "沿用同源锻铁与八铆钉底盘，将中央圆球盾脐重锻为八棱破甲突刺；近身盾技爆发显著增强，持盾招架或格挡时以尖刺反刺近战攻击者。",
+          "weapons": [
+            "ue_wooden_buckler"
+          ],
+          "effects": [
+            {
+              "text": "非飞盾盾系武技伤害+50%",
+              "benefit": 1
+            },
+            {
+              "text": "防御时返还20%近战伤害",
+              "benefit": 1
+            }
+          ],
+          "stats": {
+            "non_throw_shield_skill_damage_mult": 1.5,
+            "guard_melee_reflect_ratio": 0.2
+          },
+          "special_effects": [
+            "尖刺反震｜除复仇飞盾外，所有盾系武技（盾牌猛击、盾牌冲撞）伤害提高50%；持盾防御命中时，将20%的近战伤害返还给攻击者（无投射物与魔法属性的攻击均判定为近战伤害）。"
+          ],
+          "appearance": "八棱锻铁破甲尖刺 · 锻钢箍颈 · 八铆钉原装底盘"
+        },
+        {
+          "id": "lightweight_flat_boss",
+          "name": "轻量化平面盾芯",
+          "description": "沿用同源锻铁与八铆钉底盘，削去中央凸起圆球改为齐平轻量化平面盾板与同心减重槽；显著减轻挥击、闪避与奔跑等全身动作负担并加快武技周转，代价是格挡受击时的体力消耗提高。",
+          "weapons": [
+            "ue_wooden_buckler"
+          ],
+          "effects": [
+            {
+              "text": "所有动作体力消耗-20%",
+              "benefit": 1
+            },
+            {
+              "text": "防御时体力消耗+20%",
+              "benefit": -1
+            },
+            {
+              "text": "所有武技冷却时间-15%",
+              "benefit": 1
+            }
+          ],
+          "stats": {
+            "action_stamina_mult": 0.8,
+            "guard_stamina_mult": 1.2,
+            "martial_cooldown_mult": 0.85
+          },
+          "special_effects": [
+            "轻装迅势｜装备并激活本盾牌时，所有动作（普攻、重击、奔跑、闪避、快速近战与武技）体力消耗减少20%，所有武技冷却时间减少15%；但防御时体力消耗增加20%。"
+          ],
+          "appearance": "齐平轻量化锻铁平面盾芯 · 同心减重槽 · 八铆钉原装底盘"
+        },
+        {
+          "id": "openwork_lattice_boss",
+          "name": "镂空网格盾芯",
+          "description": "沿用同源锻铁与八铆钉底盘，将中央盾脐重锻为纵横交错的拱形镂空锻铁网笼并逐点铆固；镂空栅格既可透见背面皮裹握柄，又能在受击与拨挡时卸力稳势、延长弹反震晕时间。",
+          "weapons": [
+            "ue_wooden_buckler"
+          ],
+          "effects": [
+            {
+              "text": "防御时体力消耗-25%",
+              "benefit": 1
+            },
+            {
+              "text": "弹反眩晕时间+20%",
+              "benefit": 1
+            }
+          ],
+          "stats": {
+            "guard_stamina_mult": 0.75,
+            "parry_stun_mult": 1.2
+          },
+          "special_effects": [
+            "镂空卸力｜纵横交错的拱形锻铁网笼在受击时有效卸力，防御时体力消耗减少25%；精准弹反敌方近战攻击所造成的眩晕时间延长20%。"
+          ],
+          "appearance": "拱形锻铁镂空网格笼罩 · 纵横交错锻条与节点铆钉 · 八铆钉原装底盘"
+        }
+      ]
+    },
+    {
+      "key": "rim",
+      "name": "盾牌包边",
+      "default": "原装锻铁包边",
+      "description": "外缘整圈锻铁包边与周边铆钉护圈，紧箍橡木盾板边缘防止劈裂。",
+      "options": [
+        {
+          "id": "notched_lightweight_rim",
+          "name": "凹槽轻量包边",
+          "description": "在锻铁包边与橡木盾盘对称切出两处 180° 中心对称弧形凹槽，并以连续 U 型锻铁卷边紧密箍合；既大幅减重提升持盾机动与举收速度，又可在副手持盾搭配主手枪械时将枪管稳稳架入上方凹槽中心，显著压低后坐力、增强射击稳定并实现快降盾同步快换弹。",
+          "weapons": [
+            "ue_wooden_buckler"
+          ],
+          "effects": [
+            {
+              "text": "防御时移动速度+20%",
+              "benefit": 1
+            },
+            {
+              "text": "举盾与收盾速度+30%",
+              "benefit": 1
+            },
+            {
+              "text": "主手持枪后坐力-15%",
+              "benefit": 1
+            },
+            {
+              "text": "主手持枪稳定性+10%",
+              "benefit": 1
+            },
+            {
+              "text": "主手持枪换弹速度+25%（降盾与换弹同步提速）",
+              "benefit": 1
+            }
+          ],
+          "stats": {
+            "guard_move_speed_mult": 1.2,
+            "guard_raise_speed_mult": 1.3,
+            "firearm_recoil_mult": 0.85,
+            "firearm_stability_bonus": 0.1,
+            "firearm_reload_speed_mult": 1.25,
+            "notched_rim_ads_cradle": true
+          },
+          "special_effects": [
+            "凹槽架枪｜防御时移动速度提高20%，举盾与收盾速度提高30%；主手使用枪类武器时后坐力降低15%、稳定性提高10%、换弹速度提高25%（同步大幅加快换弹前副手收盾与换弹后复举衔接）；ADS 瞄准时自动将枪身精准架入上方凹槽中心。"
+          ],
+          "appearance": "双 180° 中心对称弧形凹槽锻铁包边 · 卷边架枪护槽 · 十六枚对称锻铆 · 贴合内切盾板"
+        },
+        {
+          "id": "serrated_bladed_rim",
+          "name": "锯刃旋锋包边",
+          "description": "在整圈暗黑锤纹锻铁包边外缘等距热锻十二片顺时针弧形锯齿钢刃，每片皆以鞍形锻铁箍卡穿铆咬合盾板并手工双面开出亮钢斜刃；掷出复仇飞盾或近身盾击猛扫时可凭旋锋锯刃撕裂敌甲并附加流血，仅因外扩钢刃增重而略微减缓举收盾速度。",
+          "weapons": [
+            "ue_wooden_buckler"
+          ],
+          "effects": [
+            {
+              "text": "复仇飞盾伤害+35%",
+              "benefit": 1
+            },
+            {
+              "text": "复仇飞盾命中必施加流血（2 层 / 5 s）",
+              "benefit": 1
+            },
+            {
+              "text": "盾牌猛击与盾击命中 60% 几率施加流血（2 层 / 5 s）",
+              "benefit": 1
+            },
+            {
+              "text": "盾击击退+20%",
+              "benefit": 1
+            },
+            {
+              "text": "举盾与收盾速度-10%",
+              "benefit": -1
+            }
+          ],
+          "stats": {
+            "shield_throw_damage_mult": 1.35,
+            "shield_throw_bleed_chance": 1.0,
+            "shield_throw_bleed_stacks": 2,
+            "shield_throw_bleed_seconds": 5.0,
+            "shield_slam_bleed_chance": 0.6,
+            "shield_slam_bleed_stacks": 2,
+            "shield_slam_bleed_seconds": 5.0,
+            "shield_bash_bleed_chance": 0.6,
+            "shield_bash_bleed_stacks": 2,
+            "shield_bash_bleed_seconds": 5.0,
+            "shield_bash_knockback_mult": 1.2,
+            "guard_raise_speed_mult": 0.9
+          },
+          "special_effects": [
+            "旋刃割裂｜复仇飞盾伤害提高35%，且飞盾命中敌方必定施加2层持续5秒的流血效果；盾牌猛击与快速盾击命中时有60%几率施加2层持续5秒的流血效果，盾击击退距离提高20%；代价为外扩钢刃增重，举盾与收盾速度降低10%。"
+          ],
+          "appearance": "十二片顺时针锻钢锯齿旋刃 · 十二道鞍形锻铁铆固箍卡 · 暗锻铁根与手磨亮钢双斜刃口"
+        }
+      ]
+    },
+    {
+      "key": "grip_strap",
+      "name": "绑带护手",
+      "default": "原装皮裹握柄与腕带",
+      "description": "背面皮裹竖直木握柄、上下锻铁铆钉固定座与小臂穿戴皮腕带。",
+      "options": [
+        {
+          "id": "lightweight_wrapped_grip",
+          "name": "轻型缠皮铁杆握把",
+          "description": "彻底拆除沉重的小臂皮腕带，换装决斗式纤细锻铁中握圆杆、螺旋斜缠深棕熟牛皮与圆弧舌形单铆钉固定座；挣脱腕带束缚后，持盾走位、瞬举弹反与顺手掷出复仇飞盾皆轻灵迅捷，仅因少了小臂承力而略增硬吃重击时的格挡体力消耗。",
+          "weapons": [
+            "ue_wooden_buckler"
+          ],
+          "effects": [
+            {
+              "text": "防御时移动速度+30%（50%→65%）",
+              "benefit": 1
+            },
+            {
+              "text": "举盾与收盾速度+40%",
+              "benefit": 1
+            },
+            {
+              "text": "弹反判定时间+15%",
+              "benefit": 1
+            },
+            {
+              "text": "复仇飞盾冷却时间-15%",
+              "benefit": 1
+            },
+            {
+              "text": "防御时体力消耗+15%",
+              "benefit": -1
+            }
+          ],
+          "stats": {
+            "guard_move_speed_mult": 1.3,
+            "guard_raise_speed_mult": 1.4,
+            "parry_window_mult": 1.15,
+            "shield_throw_cooldown_mult": 0.85,
+            "guard_stamina_mult": 1.15
+          },
+          "special_effects": [
+            "轻杆快举｜拆除小臂腕带改用轻型缠皮锻铁中握杆：防御时移动速度提高30%（50%→65%），举盾与收盾速度提高40%，弹反判定时间延长15%，复仇飞盾冷却时间减少15%；代价为防御时体力消耗增加15%。"
+          ],
+          "appearance": "纤细锻铁中握圆杆 · 螺旋斜缠深棕熟牛皮 · 圆弧舌形锻铁单铆钉固定座 · 无小臂腕带"
+        },
+        {
+          "id": "forged_steel_leather_grip",
+          "name": "锻钢皮革握把",
+          "description": "换装八角倒角精锻钢桥梁与上下六铆钉加强盾座，中部紧缠五道凸棱油浸熟牛皮并以双锻钢护手箍锁紧，搭配五钉锻钢脊条加固的小臂牛皮护腕；极强刚性大幅降低架盾承力耗体并提升防御减伤，代价是偏重结构拖慢盾系武技周转。",
+          "weapons": [
+            "ue_wooden_buckler"
+          ],
+          "effects": [
+            {
+              "text": "防御时体力消耗-25%",
+              "benefit": 1
+            },
+            {
+              "text": "防御时伤害减免+10%",
+              "benefit": 1
+            },
+            {
+              "text": "盾系武技冷却时间+10%",
+              "benefit": -1
+            }
+          ],
+          "stats": {
+            "guard_stamina_mult": 0.75,
+            "block_reduction_add": 0.1,
+            "shield_skill_cooldown_mult": 1.1
+          },
+          "special_effects": [
+            "锻钢承势｜以精锻钢骨架、中部厚实凸棱皮革缠绕与钢脊牛皮小臂护腕重构承力结构：防御时体力消耗减少25%，防御时伤害减免提高10%（50%→60%）；但因整体偏重，所有盾系武技（盾牌猛击、盾牌冲撞、复仇飞盾）冷却时间增加10%。"
+          ],
+          "appearance": "八角倒角锻钢桥梁与双护手箍 · 中部厚实凸棱熟牛皮缠绕 · 六铆钉盾形钢座 · 五钉钢脊牛皮小臂护腕"
+        }
+      ]
+    },
+    {
+      "key": "wood_material",
+      "name": "木面材质",
+      "default": "原装风干橡木",
+      "description": "保留原装风干橡木竖板盾面与背板材质，不影响盾芯、包边与绑带护手结构。",
+      "options": [
+        {
+          "id": "tanned_leather_wrap",
+          "name": "熟牛皮包覆",
+          "description": "以厚实油浸熟牛皮紧裹层压木盾面，下方以粗亚麻绳十字交叉缝合，外缘辅以 V 形系绳与二十八枚古旧黄铜铆钉定型；柔韧牛皮可有效缓冲箭矢、弹丸与法术轰击的远程冲击。",
+          "weapons": [
+            "ue_wooden_buckler"
+          ],
+          "effects": [
+            {
+              "text": "盾牌防御力+5%",
+              "benefit": 1
+            },
+            {
+              "text": "远程伤害减免+15%（含物理与魔法）",
+              "benefit": 1
+            },
+            {
+              "text": "防御远程攻击时体力消耗-40%",
+              "benefit": 1
+            }
+          ],
+          "stats": {
+            "physical_defense_mult": 1.05,
+            "magic_defense_mult": 1.05,
+            "ranged_damage_reduction": 0.15,
+            "guard_ranged_stamina_mult": 0.6
+          },
+          "special_effects": [
+            "熟皮卸箭｜使本盾牌提供的物理与魔法防御力提高5%；装备并激活期间获得15%远程伤害减免（同时涵盖物理远程与魔法攻击）；持盾防御状态下受到远程攻击时，防御时体力消耗减少40%。"
+          ],
+          "appearance": "油浸深栗色熟牛皮整面紧裹 · 亚麻粗绳十字缝线 · 周缘 V 形系绳与古旧黄铜铆钉"
+        },
+        {
+          "id": "ironwood_inlay",
+          "name": "铁木镶嵌",
+          "description": "将原装橡木盾板换装为致密深炭黑铁木，并在竖板拼缝处冷锻镶嵌四道铆钉熟铁加强条，背面同步加装双道横铁肋条；极高刚性与致密木质大幅强化物理防护与举盾抗冲击能力。",
+          "weapons": [
+            "ue_wooden_buckler"
+          ],
+          "effects": [
+            {
+              "text": "盾牌防御力+15%",
+              "benefit": 1
+            },
+            {
+              "text": "物理伤害减免+15%",
+              "benefit": 1
+            },
+            {
+              "text": "防御时体力消耗-10%",
+              "benefit": 1
+            }
+          ],
+          "stats": {
+            "physical_defense_mult": 1.15,
+            "magic_defense_mult": 1.15,
+            "physical_damage_reduction": 0.15,
+            "guard_stamina_mult": 0.9
+          },
+          "special_effects": [
+            "铁木固甲｜使本盾牌提供的物理与魔法防御力提高15%；装备并激活期间获得15%物理伤害减免；持盾防御状态下受到攻击时，体力消耗减少10%。"
+          ],
+          "appearance": "深炭黑铁木竖板 · 四道冷锻铆钉锻铁加强条 · 氧化锈迹包浆与劈砍战损木茬"
+        },
+        {
+          "id": "conductive_silver_walnut",
+          "name": "导魔银纹胡桃木",
+          "description": "换装致密油浸黑胡桃木竖板，沿盾面阴刻秘银双环导魔阵、八道径向引魔槽与八重防护符文，并以十六枚暗铜导魔钉锚定回路；可将正面袭来的元素与奥术冲击沿银纹导散，大幅减轻魔抗与举盾挡魔压力。",
+          "weapons": [
+            "ue_wooden_buckler"
+          ],
+          "effects": [
+            {
+              "text": "盾牌魔法防御+10%",
+              "benefit": 1
+            },
+            {
+              "text": "魔法伤害减免+15%",
+              "benefit": 1
+            },
+            {
+              "text": "防御魔法攻击时体力消耗-40%",
+              "benefit": 1
+            }
+          ],
+          "stats": {
+            "magic_defense_mult": 1.1,
+            "magic_damage_reduction": 0.15,
+            "guard_magic_stamina_mult": 0.6
+          },
+          "special_effects": [
+            "导魔银阵｜使本盾牌提供的魔法防御力提高10%；装备并激活期间获得15%魔法伤害减免；持盾防御状态下防御主动魔法攻击时，防御时体力消耗减少40%。"
+          ],
+          "appearance": "油浸深黑胡桃木竖板 · 阴刻秘银双环导魔阵与八重符文 · 十六枚暗铜导魔钉 · 克制冷蓝微光"
+        }
+      ]
+    }
+  ],
+  "weapons": [
+    {
+      "id": "ue_wooden_buckler",
+      "module_catalog": "wooden-buckler-modules.json",
+      "traits": [
+        {
+          "icon": "mechanic",
+          "text": "仅限副手装备，当前武器组激活时生效；可在铁匠铺进行盾芯、盾牌包边、绑带护手与木面材质四槽改造"
+        }
+      ]
+    }
+  ]
+}

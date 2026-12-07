@@ -168,7 +168,11 @@ void UColdSteelItemTooltip::BuildDetailParameters()
     }
     if(!Formula.IsEmpty())
     {
-        Divider();auto* Container=DetailGroup(DetailBody,TEXT("伤害公式"),true,TEXT("damage-formula"));bool HasLevel=false;
+        const bool bDefenseOnly=!Formula.ContainsByPredicate([](const FRow* R){
+            return R->FieldId!=ColdSteelDetail::Fields::PhysicalDefenseFormula.Id &&
+                   R->FieldId!=ColdSteelDetail::Fields::MagicDefenseFormula.Id;
+        });
+        Divider();auto* Container=DetailGroup(DetailBody,bDefenseOnly?TEXT("防御公式"):TEXT("伤害公式"),true,TEXT("damage-formula"));bool HasLevel=false;
         for(const auto* R:Formula)
         {
             Container->AddChildToVerticalBox(Text(ColdSteelDetail::Find(R->FieldId)->Caption,13,ColdSteelUI::ItemTooltipSecondary))->SetPadding(FMargin(0,5/Scale,0,2/Scale));

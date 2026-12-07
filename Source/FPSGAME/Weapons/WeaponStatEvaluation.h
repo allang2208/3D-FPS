@@ -8,8 +8,8 @@ struct FGunsmithStats;
 /** Shared post-processing for runtime weapons and read-only item inspectors. */
 namespace ColdSteelWeaponStats
 {
-    /** Apply once to freshly calculated firearm stats, using their wearer's equipment. */
-    void ApplyFirearmEquipmentHandling(FGunsmithStats& Stats,const UColdSteelStatusModel* Model);
+    /** Apply once to freshly calculated firearm stats, using their wearer's equipment and active offhand shield. */
+    void ApplyFirearmEquipmentHandling(FGunsmithStats& Stats,const UColdSteelStatusModel* Model,const FColdSteelItem* Item=nullptr);
     double Damage(const FColdSteelItem& Item,const UColdSteelStatusModel* Model,double WeaponBase);
     FWeaponDamageParts DamageParts(const FColdSteelItem& Item,const UColdSteelStatusModel* Model,double WeaponBase);
     FWeaponDamageParts DamageParts(const FColdSteelItem& Item,const UColdSteelStatusModel* Model,const FGunsmithStats& Firearm);

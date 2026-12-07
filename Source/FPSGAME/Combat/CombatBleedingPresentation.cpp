@@ -6,7 +6,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 
-void UCombatStatusFormula::AddBleedingHit(AActor* Source,int32 Stacks,const FHitResult& Hit)
+void UCombatStatusFormula::AddBleedingHit(AActor* Source,int32 Stacks,const FHitResult& Hit,float DurationSeconds)
 {
     if(IsImmune()||Stacks<=0)return;
     BleedSurface.Reset();BleedBone=NAME_None;
@@ -18,7 +18,7 @@ void UCombatStatusFormula::AddBleedingHit(AActor* Source,int32 Stacks,const FHit
         BleedLocalPoint=Frame.InverseTransformPosition(Hit.ImpactPoint);
         BleedLocalNormal=Frame.InverseTransformVectorNoScale(Hit.ImpactNormal.GetSafeNormal(SMALL_NUMBER,FVector::UpVector));
     }
-    AddBleeding(Source,Stacks);
+    AddBleedingDuration(Source,Stacks,DurationSeconds);
 }
 
 void UCombatStatusFormula::EmitBleedingBurst()

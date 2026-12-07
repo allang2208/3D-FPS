@@ -1,5 +1,5 @@
 {
-  "_comment": "木工固定配方加所选木芯1枚；原木0%、铁木2%、赤纹4%、古树6%、乌檀8%、灵纹10%。加工评分另计0～15%，总上限25%。InputsFor统一报价与扣料；旧工件保持原工艺，免费工件不扣料不返料。",
+  "_comment": "木工固定配方加所选木芯1枚；原木0%、铁木2%、赤纹4%、古树6%、乌檀8%、灵纹10%。加工评分另计0～15%，总上限25%。弓修正物理伤害，法杖修正本件魔攻，盾牌修正物理与魔法防御。InputsFor统一报价与扣料；旧工件保持原工艺，免费工件不扣料不返料。",
   "recipes": [
     {
       "id": "woodwork_bow",
@@ -82,6 +82,27 @@
       ],
       "output": {
         "item": "bow_frontier_compound",
+        "count": 1
+      }
+    },
+    {
+      "id": "woodwork_wooden_buckler",
+      "inputs": [
+        {
+          "item": "wood",
+          "count": 3
+        },
+        {
+          "item": "ironIngot",
+          "count": 2
+        },
+        {
+          "item": "deer_hide",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ue_wooden_buckler",
         "count": 1
       }
     }

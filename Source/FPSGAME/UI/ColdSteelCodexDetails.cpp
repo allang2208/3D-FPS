@@ -89,20 +89,23 @@ TArray<TSharedRef<SWidget>> UColdSteelCodexPage::WeaponDetailRows(const FString&
     {
         const FShieldStats Shield = ColdSteelShield::Evaluate(Probe, Model);
         TArray<TSharedRef<SWidget>> Rows;
-        Rows.Add(DetailRow(TEXT("物理防御"), FormatNumber(Shield.PhysicalDefense, 0), ColdSteelUI::TextPrimary));
+        Rows.Add(DetailRow(ColdSteelWeaponText::PhysicalDefense, FormatNumber(Shield.PhysicalDefense, 0), ColdSteelUI::TextPrimary));
         if (Shield.MagicDefense > 0. || Shield.BaseMagicDefense > 0.)
-            Rows.Add(DetailRow(TEXT("魔法防御"), FormatNumber(Shield.MagicDefense, 0), ColdSteelUI::TextPrimary));
+            Rows.Add(DetailRow(ColdSteelWeaponText::MagicDefense, FormatNumber(Shield.MagicDefense, 0), ColdSteelUI::TextPrimary));
         Rows.Add(DetailRow(ColdSteelWeaponText::EnhancementLimit, FString::Printf(TEXT("+%d"), Shield.MaxEnhanceLevel), ColdSteelUI::TextSecondary));
         Rows.Add(DetailRow(TEXT("物理防御公式"), ColdSteelShield::FormatPhysicalFormula(Shield), ColdSteelUI::TextSecondary));
         if (Shield.BaseMagicDefense > 0. || Shield.MagicPerEnhance > 0. || Shield.MagicEnhanceCurve > 0.)
             Rows.Add(DetailRow(TEXT("魔法防御公式"), ColdSteelShield::FormatMagicFormula(Shield), ColdSteelUI::TextSecondary));
+        Rows.Add(DetailRow(ColdSteelWeaponText::ShieldBlockReduction, FormatNumber(FMath::Clamp((1. - RuneSwordGuardTuning::DamageTakenRatio) + Shield.Modifiers.BlockReductionAdd, 0., 0.95) * 100., 0) + TEXT("%"), ColdSteelUI::TextSecondary));
+        Rows.Add(DetailRow(ColdSteelWeaponText::BlockStaminaCost, FormatNumber(RuneSwordGuardTuning::BlockStamina * Shield.GuardStaminaMultiplier, 1), ColdSteelUI::TextSecondary));
+        Rows.Add(DetailRow(ColdSteelWeaponText::ParrySeconds, FormatNumber(RuneSwordGuardTuning::ParrySeconds * Shield.ParryWindowMultiplier, 3) + TEXT(" s"), ColdSteelUI::TextSecondary));
+        Rows.Add(DetailRow(ColdSteelWeaponText::ShieldGuardMoveSpeed, FormatNumber(FMath::Clamp(RuneSwordGuardTuning::MoveMultiplier * Shield.Modifiers.GuardMoveSpeed, 0.2, 1.0) * 100., 0) + TEXT("%"), ColdSteelUI::TextSecondary));
         Rows.Add(DetailRow(ColdSteelWeaponText::ShieldGuardStamina,
             FString::Printf(TEXT("%+.0f%%"), Shield.GuardStaminaDeltaRatio() * 100.), ColdSteelUI::Success));
         Rows.Add(DetailRow(ColdSteelWeaponText::ShieldParryWindow,
             FString::Printf(TEXT("%+.0f%%"), Shield.ParryWindowDeltaRatio() * 100.), ColdSteelUI::Success));
-        Rows.Add(DetailRow(TEXT("基础格挡减免"), FormatNumber((1. - RuneSwordGuardTuning::DamageTakenRatio) * 100., 0) + TEXT("%"), ColdSteelUI::TextSecondary));
-        Rows.Add(DetailRow(ColdSteelWeaponText::BlockStaminaCost, FormatNumber(RuneSwordGuardTuning::BlockStamina * Shield.GuardStaminaMultiplier, 1), ColdSteelUI::TextSecondary));
-        Rows.Add(DetailRow(TEXT("弹反判定时间"), FormatNumber(RuneSwordGuardTuning::ParrySeconds * Shield.ParryWindowMultiplier, 3) + TEXT(" s"), ColdSteelUI::TextSecondary));
+        if (Gunsmith && Gunsmith->IsShield(Definition))
+            Rows.Add(DetailRow(TEXT("改造入口"), TEXT("铁匠改造台（盾芯 · 盾牌包边 · 绑带护手 · 木面材质）"), ColdSteelUI::TextSecondary));
         Rows.Add(DetailRow(TEXT("生效规则"), TEXT("仅限副手槽，当前武器组激活时生效"), ColdSteelUI::TextTertiary));
         Cards.Add(SectionCard(TEXT("盾牌数值"), Rows));
     }

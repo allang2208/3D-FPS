@@ -13,6 +13,9 @@
 #include "FPSPlayerBodyPoses.h"
 #include "FPSBodyWeaponMeshComponent.h"
 #include "FPSBodyRuneVisual.h"
+#include "FPSBodyKukriDualGripData.h"
+#include "../Weapons/Shield/OffhandShieldAssets.h"
+#include "../Weapons/Shield/ModularShieldVisual.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../Weapons/FPSGunplayAnimInstance.h"
 #include "../Weapons/WeaponGripProfile.h"
@@ -364,6 +367,51 @@ void UFPSPlayerBodyComponent::CaptureEquipment()
             Weapons.Add(MoveTemp(Entry));
         }
     }
+    if(WeatherProfile)
+    {
+        if(const auto* ShieldItem=WeatherProfile->ActiveShield())
+        {
+            FString ShieldMeshStr=ColdSteelInventory::Text(*ShieldItem,TEXT("world_mesh"));
+            if(ShieldMeshStr.IsEmpty())ShieldMeshStr=OffhandShieldAssets::BucklerMesh;
+            FFPSBodyWeapon Entry;
+            Entry.StaticMesh=TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(ShieldMeshStr));
+            if(ColdSteelModularShield::Supports(*ShieldItem))
+            {
+                const auto Modules=ColdSteelModularShield::DescribeGeometry(*ShieldItem,nullptr,false);
+                bool bHasRoot=false;
+                for(const auto& Mod:Modules)
+                {
+                    if(Mod.bRoot)
+                    {
+                        bHasRoot=true;
+                        Entry.StaticMesh=TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(Mod.Mesh));
+                        Entry.Materials.Reset();
+                        for(const FString& Mat:Mod.Materials)
+                            Entry.Materials.Add(Mat.IsEmpty()?TSoftObjectPtr<UMaterialInterface>():TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(Mat)));
+                    }
+                    else
+                    {
+                        FFPSBodyAttachment Part;
+                        Part.Mesh=TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(Mod.Mesh));
+                        Part.Slot=FName(*Mod.Slot);
+                        Part.RelativeTransform=Mod.RelativeTransform;
+                        Part.bVisible=true;
+                        for(const FString& Mat:Mod.Materials)
+                            Part.Materials.Add(Mat.IsEmpty()?TSoftObjectPtr<UMaterialInterface>():TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(Mat)));
+                        Entry.Parts.Add(MoveTemp(Part));
+                    }
+                }
+                if(!bHasRoot)Entry.Parts.Reset();
+            }
+            Entry.Mesh=TSoftObjectPtr<USkeletalMesh>(FSoftObjectPath(OffhandShieldAssets::ArmsMesh));
+            Entry.GripBone=TEXT("hand_l");
+            Entry.AttachHand=1;
+            Entry.PoseFamily=TEXT("OffhandShield");
+            Entry.StaticGrip=OffhandShieldAssets::ShieldInHandL();
+            Entry.ItemInstance=ShieldItem->InstanceId;
+            Weapons.Add(MoveTemp(Entry));
+        }
+    }
     for(auto& W:Weapons)
     {
         DescribeGun(W);
@@ -505,6 +553,78 @@ void UFPSPlayerBodyComponent::RebuildWeapons(const TArray<FFPSBodyWeapon>& Weapo
                     BodyAnimation->SpellbookEquipmentIndex=Index;
                 }
             }
+            if(Definition.PoseFamily==TEXT("OffhandShield"))
+            {
+                Part->ComponentTags.AddUnique(TEXT("OffhandShield"));
+                Part->bReceivesDecals=false;
+                Part->bAffectDynamicIndirectLighting=false;
+                Part->bAffectDistanceFieldLighting=false;
+                Part->LDMaxDrawDistance=5000.f;
+                if(BodyAnimation)BodyAnimation->bShieldEquipment=true;
+                if(auto* Native=Definition.Mesh.LoadSynchronous();Native&&Body->GetSkeletalMeshAsset())
+                {
+                    const auto& SrcRef=Native->GetRefSkeleton();
+                    const auto& BodyRef=Body->GetSkeletalMeshAsset()->GetRefSkeleton();
+                    auto SrcPose=SrcRef.GetRefBonePose();
+                    for(int32 I=0;I<SrcPose.Num();++I)
+                        if(SrcRef.GetParentIndex(I)>=0)SrcPose[I]=SrcPose[I]*SrcPose[SrcRef.GetParentIndex(I)];
+                    for(const auto& Bone:FPSBodyKukriDualGripData::Bones)
+                        if(const int32 I=SrcRef.FindBoneIndex(Bone.Name);I!=INDEX_NONE)SrcPose[I]=Bone.Transform;
+                    FFPSBodyGripRig Grip;
+                    Grip.Initialize(SrcRef,BodyRef,TEXT("hand_l"),BodyHand);
+                    if(Grip.IsValid())
+                    {
+                        if(BodyAnimation)
+                        {
+                            Grip.Transfer(SrcPose,BodyAnimation->EquipmentFingers);
+                            BodyAnimation->EquipmentGripHands|=2;
+                        }
+                        const int32 ElbowIdx=BodyRef.FindBoneIndex(TEXT("lowerarm_l"));
+                        const int32 WristIdx=BodyRef.FindBoneIndex(TEXT("hand_l"));
+                        const int32 Idx1=BodyRef.FindBoneIndex(TEXT("index_01_l"));
+                        const int32 Mid1=BodyRef.FindBoneIndex(TEXT("middle_01_l"));
+                        const int32 Mid3=BodyRef.FindBoneIndex(TEXT("middle_03_l"));
+                        const int32 Pnk1=BodyRef.FindBoneIndex(TEXT("pinky_01_l"));
+                        if(ElbowIdx!=INDEX_NONE&&WristIdx!=INDEX_NONE&&Idx1!=INDEX_NONE&&Mid1!=INDEX_NONE&&Mid3!=INDEX_NONE&&Pnk1!=INDEX_NONE)
+                        {
+                            TArray<FTransform> BodyPose=(BodyAnimation&&BodyAnimation->EquipmentFingers.Num()==BodyRef.GetNum())
+                                ?BodyAnimation->EquipmentFingers:BodyRef.GetRefBonePose();
+                            for(int32 I=0;I<BodyPose.Num();++I)
+                                if(BodyRef.GetParentIndex(I)>=0)BodyPose[I]=BodyPose[I]*BodyPose[BodyRef.GetParentIndex(I)];
+                            const FVector PElbow=BodyPose[ElbowIdx].GetLocation();
+                            const FVector PWrist=BodyPose[WristIdx].GetLocation();
+                            const FVector YSh=(PWrist-PElbow).GetSafeNormal();
+                            const FVector ZRaw=BodyPose[Idx1].GetLocation()-BodyPose[Pnk1].GetLocation();
+                            const FVector ZSh=(ZRaw-YSh*FVector::DotProduct(ZRaw,YSh)).GetSafeNormal();
+                            const FVector XSh=FVector::CrossProduct(YSh,ZSh).GetSafeNormal();
+                            if(!YSh.IsNearlyZero()&&!ZSh.IsNearlyZero()&&!XSh.IsNearlyZero())
+                            {
+                                const FQuat QSh=FMatrix(XSh,YSh,ZSh,FVector::ZeroVector).ToQuat().GetNormalized();
+                                const FVector Grip0=0.5*(BodyPose[Mid1].GetLocation()+BodyPose[Mid3].GetLocation());
+                                const FVector WIn0=QSh.UnrotateVector(PWrist-Grip0);
+                                const FVector Shift(WIn0.X-(-1.0),0.0,WIn0.Z-(-3.0));
+                                const FTransform ShieldInComp(QSh,Grip0+QSh.RotateVector(Shift),FVector::OneVector);
+                                FTransform WristRigid=BodyPose[WristIdx];WristRigid.SetScale3D(FVector::OneVector);
+                                FTransform Rel=ShieldInComp.GetRelativeTransform(WristRigid);Rel.SetScale3D(FVector::OneVector);
+                                Part->SetRelativeTransform(Rel);
+                                if(BodyAnimation){BodyAnimation->ShieldMountInHandL=Rel;BodyAnimation->bHasShieldMount=true;}
+                            }
+                            else
+                            {
+                                const FTransform Rel=Definition.StaticGrip*Grip.Mount;
+                                Part->SetRelativeTransform(Rel);
+                                if(BodyAnimation){BodyAnimation->ShieldMountInHandL=Rel;BodyAnimation->bHasShieldMount=true;}
+                            }
+                        }
+                        else
+                        {
+                            const FTransform Rel=Definition.StaticGrip*Grip.Mount;
+                            Part->SetRelativeTransform(Rel);
+                            if(BodyAnimation){BodyAnimation->ShieldMountInHandL=Rel;BodyAnimation->bHasShieldMount=true;}
+                        }
+                    }
+                }
+            }
             WorldEquipmentHands.Add(Part,static_cast<uint8>(Side));
             if(Definition.PoseFamily==TEXT("Staff"))if(auto* Native=Definition.Mesh.LoadSynchronous();Native&&BodyAnimation)
             {
@@ -547,6 +667,14 @@ void UFPSPlayerBodyComponent::RebuildWeapons(const TArray<FFPSBodyWeapon>& Weapo
                 GetOwner()->AddInstanceComponent(Child);
                 Child->SetStaticMesh(ChildMesh);Child->SetupAttachment(Part);Child->SetRelativeTransform(Attachment.RelativeTransform);
                 WorldEquipmentHands.Add(Child,static_cast<uint8>(Side));FPSBodyEquipment::WorldVisibility(Child);
+                if(Definition.PoseFamily==TEXT("OffhandShield"))
+                {
+                    Child->ComponentTags.AddUnique(TEXT("OffhandShield"));
+                    Child->bReceivesDecals=false;
+                    Child->bAffectDynamicIndirectLighting=false;
+                    Child->bAffectDistanceFieldLighting=false;
+                    Child->LDMaxDrawDistance=5000.f;
+                }
                 for(int32 I=0;I<Attachment.Materials.Num();++I)if(auto* M=Attachment.Materials[I].LoadSynchronous())Child->SetMaterial(I,M);
                 Child->RegisterComponent();WorldParts.Add(Child);
                 if(auto* Tail=Cast<USwordTasselMeshComponent>(Child))

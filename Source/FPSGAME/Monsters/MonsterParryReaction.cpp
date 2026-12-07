@@ -18,6 +18,8 @@
 #include "PoisonMaggotMonster.h"
 #include "HundredEyedSlagMonster.h"
 #include "WolfMonster.h"
+#include "../Combat/CombatControlImmunity.h"
+#include "../Combat/CombatStatusFormula.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
 void UMonsterCombatComponent::InterruptOwnerAttack(float Seconds,bool bAllowHandBrain)
@@ -58,7 +60,15 @@ void UMonsterCombatComponent::ReceiveParry(APawn* Defender,float Seconds,float K
     if(ParryPushDirection.IsNearlyZero())ParryPushDirection=-GetOwner()->GetActorForwardVector().GetSafeNormal2D();
     ParryPushDistance=0.f;ParryPushAge=0.f;
     const float Remaining=IsControlled()?FMath::Max(0.f,ReactionDuration-ReactionTime):0.f;
-    RegisterExplicitStun(Seconds);
+    const bool bControlImmune=CombatControl::IsImmune(GetOwner());
+    if(!bControlImmune && Seconds>0.f)
+    {
+        RegisterExplicitStun(Seconds);
+        // 同步写入正式眩晕状态（UCombatStatusFormula + UStatusEffectsComponent "stun"），
+        // 让怪物血条眩晕图标、联机同步以及所有基于 Status->IsStunned() 的 AI 门禁与弹反时长一致生效。
+        if(auto* Status=UCombatStatusFormula::GetOrAdd(GetOwner()))
+            Status->RegisterExternalStunStatus(Seconds);
+    }
     Seconds=FMath::Max(StunSecondsRemaining(),Remaining);
     if(!UsesToughnessBar()){Toughness=0.f;SinceHit=0.f;PublishToughnessState();}
     InterruptOwnerAttack(Seconds,true);
@@ -80,8 +90,8 @@ void UMonsterCombatComponent::ReceiveParry(APawn* Defender,float Seconds,float K
         MulticastKnockbackFeedback(ParryPushDirection, KnockbackCM, false);
         if(auto* Pawn = Cast<ACharacter>(GetOwner())) Pawn->ForceNetUpdate();
     }
-    UE_LOG(LogTemp,Display,TEXT("MONSTER_PARRY target=%s attack_time=%.3f controlled=%d initial_push_cm=%.2f remaining_push_cm=%.2f"),
-        *GetOwner()->GetName(),AttackTime,IsControlled(),FVector::Dist2D(Before,GetOwner()->GetActorLocation()),ParryPushDistance);
+    UE_LOG(LogTemp,Display,TEXT("MONSTER_PARRY target=%s attack_time=%.3f stun_seconds=%.2f controlled=%d initial_push_cm=%.2f remaining_push_cm=%.2f"),
+        *GetOwner()->GetName(),AttackTime,StunSecondsRemaining(),IsControlled(),FVector::Dist2D(Before,GetOwner()->GetActorLocation()),ParryPushDistance);
 }
 void UMonsterCombatComponent::TickParryPush(float Delta)
 {

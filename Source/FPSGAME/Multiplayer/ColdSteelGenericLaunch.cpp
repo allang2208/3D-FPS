@@ -42,7 +42,7 @@ bool AColdSteelPlayerState::IsGenericFirearm(const FColdSteelItem& Item) const
     return ColdSteelInventory::Text(Item,TEXT("category")).StartsWith(TEXT("weapon"))
         &&!ColdSteelInventory::IsMeleeWeapon(Item)&&!ColdSteelInventory::IsBow(Item)
         &&!ColdSteelInventory::IsDualPistol(Item)&&!SniperSuppressorAssets::SupportsZhiming(Item.Definition)
-        &&!TubeShotgunAssets::Supports(Item.Definition)&&G&&!G->IsStaff(Item.Definition)&&!G->IsTool(Item.Definition);
+        &&!TubeShotgunAssets::Supports(Item.Definition)&&G&&!G->IsStaff(Item.Definition)&&!G->IsTool(Item.Definition)&&!G->IsShield(Item.Definition);
 }
 
 void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* SourcePawn,const FString& Instance,uint32 Sequence,int32 Rounds)

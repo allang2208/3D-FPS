@@ -5,7 +5,7 @@ struct FColdSteelWoodworkingJob;
 
 namespace ColdSteelWoodQuality
 {
-    enum class EChannel : uint8 { None, Physical, MagicAttack };
+    enum class EChannel : uint8 { None, Physical, MagicAttack, Defense };
     EChannel Channel(const FColdSteelItem& Item);
     constexpr int32 Version=2;
     constexpr double MaxMaterialBonus=.10,MaxSkillBonus=.15;

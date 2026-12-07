@@ -44,8 +44,14 @@ struct FShieldThrowCast
     float ShieldMasteryBonus = 0.f;
     float ShieldPhysicalDefense = 0.f;
 
+    // Shield gunsmith modification bleed hook (e.g. serrated_bladed_rim)
+    float ModBleedChance = 0.f;
+    int32 ModBleedStacks = 0;
+    float ModBleedDurationSeconds = 5.f;
+
     // Row 1 Col 1: 递进震裂 (escalatingImpact)
     float BounceDamageBonusPerHit = 0.f;
+    int32 BounceMaxStacks = 4;
     int32 ArmorCorrosionStacks = 0;
     int32 CritVulnerabilityStacks = 0;
 
@@ -88,10 +94,14 @@ struct FShieldThrowCast
     float ReturnSweepDamageRatio = 0.f;
     float ReturnSweepToughness = 0.f;
     float ReturnSweepStunSeconds = 0.f;
-    float LonePingPongDistanceCM = 0.f;   // Hard-surface rebound search radius for lone-target bounces
-    float LonePingPongDamageRatio = 0.f;  // Repeat-hit damage ratio on already-hit targets (default 75%)
-    float LonePingPongToughness = 0.f;    // Repeat-hit toughness on already-hit targets (default 200)
-    float RepeatHitStunSeconds = 0.4f;    // Repeat-hit stun duration on already-hit targets
+    float LonePingPongDistanceCM = 0.f;     // Hard-surface rebound search radius for lone-target bounces
+    float LonePingPongDamageRatio = 0.f;    // 1st repeat-hit damage ratio on an already-hit target (default 55%)
+    float RepeatHitDamageRatio2 = 0.f;      // 2nd repeat-hit damage ratio on the same target (default 40%)
+    float RepeatHitDamageRatioFloor = 0.f;  // 3rd+ repeat-hit floor damage ratio on the same target (default 30%)
+    float LonePingPongToughness = 0.f;      // 1st repeat-hit toughness on an already-hit target (default 120)
+    float RepeatHitToughness2 = 0.f;        // 2nd repeat-hit toughness on the same target (default 90)
+    float RepeatHitToughnessFloor = 0.f;    // 3rd+ repeat-hit floor toughness on the same target (default 70)
+    float RepeatHitStunSeconds = 0.4f;      // Repeat-hit stun duration on already-hit targets
     int32 CatchMinHitsForTempo = 0;
     float CatchCdPercentRefund = 0.f;
     float FreeShieldSkillSeconds = 0.f;

@@ -2383,6 +2383,7 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
     const auto* ShieldThrowComp=UOffhandShieldComponent::Find(this);
     const bool bShieldThrowCamera=ShieldThrowComp&&ShieldThrowComp->IsShieldThrowActive();
     if(bShieldThrowCamera)ShieldThrowComp->GetShieldThrowCameraMotion(ShieldThrowLocation,ShieldThrowRotation,ShieldThrowFOV);
+    else if(ShieldThrowComp&&ShieldThrowComp->IsEquipped())ShieldThrowComp->GetShieldHandoffCameraMotion(ShieldThrowLocation,ShieldThrowRotation);
     const FQuat ControlAim = Controller ? Controller->GetControlRotation().Quaternion() : GetActorQuat();
     TargetLocation+=GetActorQuat().UnrotateVector(ControlAim.RotateVector(SwordCameraLocation))*CameraMotionScale;
     TargetLocation+=GetActorQuat().UnrotateVector(ControlAim.RotateVector(BashCameraLocation))*CameraMotionScale;
@@ -2756,6 +2757,15 @@ void AFPSGAMECharacter::UpdateViewmodel(float DeltaSeconds)
         {
             const FVector AimFraming(OffhandShieldPistolBrace::AimPullXForDefinition(ActiveInventoryWeaponDefinition),0.f,0.f);
             TargetLocation+=FMath::Lerp(OffhandShieldPistolBrace::PistolHipFraming,AimFraming,WeaponADSFactor)*FrameW;
+        }
+        FVector ReloadAccentOff;
+        FRotator ReloadAccentRot;
+        if(Shield->EvaluatePistolReloadAccent(ReloadAccentOff,ReloadAccentRot))
+        {
+            const FQuat AccentQ=ReloadAccentRot.Quaternion();
+            const FVector PistolPivot(21.894f,8.746f,-10.291f);
+            TargetLocation=PistolPivot+AccentQ.RotateVector(TargetLocation-PistolPivot)+ReloadAccentOff;
+            TargetRotation=(AccentQ*TargetRotation).GetNormalized();
         }
         if(Shield->HasMainHandBashClearance())
             Shield->EvaluatePistolBashClearance(WeaponADSFactor,TargetLocation,TargetRotation);

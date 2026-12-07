@@ -1011,7 +1011,11 @@ TSharedRef<SWidget> UColdSteelSkillTreeScreen::BuildSpecPreview()
         Rows.Add({ TEXT("核心 A · 撼地终结（二选一）"),
             TEXT("未激活"),
             Now.bEarthshatterCore
-                ? FString::Printf(TEXT("刹停 %.1f m %.0f%%（撞墙/领主 %.1f m %.0f%%）+%.0f 削韧"), Now.EarthshatterRadiusCM / 100.f, Now.EarthshatterDamageRatio * 100.f, Now.EarthshatterArrestRadiusCM / 100.f, Now.EarthshatterArrestDamageRatio * 100.f, Now.EarthshatterToughness)
+                ? FString::Printf(TEXT("裹挟≤%d 敌（终点强倒 %.1f / %.1f s）· %.1f m %.0f%%（急停 %.1f m %.0f%% +%.0f%%/敌限%d）+%.0f 削韧"),
+                    Now.EarthshatterMaxCarryTargets, Now.EarthshatterCarryKnockdownSeconds, Now.EarthshatterArrestCarryKnockdownSeconds,
+                    Now.EarthshatterRadiusCM / 100.f, Now.EarthshatterDamageRatio * 100.f,
+                    Now.EarthshatterArrestRadiusCM / 100.f, Now.EarthshatterArrestDamageRatio * 100.f,
+                    Now.EarthshatterCarryArrestBonusPerTarget * 100.f, Now.EarthshatterCarryArrestBonusMaxStacks, Now.EarthshatterToughness)
                 : (Now.bVanguardComboCore ? FString(TEXT("已选战阵连击（互斥）")) : FString(TEXT("未激活"))),
             Now.bEarthshatterCore });
         Rows.Add({ TEXT("核心 B · 战阵连击（二选一）"),
@@ -1079,7 +1083,10 @@ TSharedRef<SWidget> UColdSteelSkillTreeScreen::BuildSpecPreview()
         Rows.Add({ TEXT("飞盾伤害 / 递进弹射 / 破甲与暴击易伤"),
             FString::Printf(TEXT("%.0f · 无 · 无"), Base.Damage),
             Now.BounceDamageBonusPerHit > 0.f || Now.ArmorCorrosionStacks > 0
-                ? FString::Printf(TEXT("%.0f · +%.0f%%/跳 · %d 层破甲 / %d 层暴易伤"), Now.Damage, Now.BounceDamageBonusPerHit * 100.f, Now.ArmorCorrosionStacks, Now.CritVulnerabilityStacks)
+                ? FString::Printf(TEXT("%.0f · +%.0f%%/层（限 %d 层最高 +%.0f%%）· %d 层破甲 / %d 层暴易伤"),
+                    Now.Damage, Now.BounceDamageBonusPerHit * 100.f, Now.BounceMaxStacks,
+                    Now.BounceDamageBonusPerHit * float(Now.BounceMaxStacks) * 100.f,
+                    Now.ArmorCorrosionStacks, Now.CritVulnerabilityStacks)
                 : FString::Printf(TEXT("%.0f · 无 · 无"), Now.Damage),
             Now.Damage > Base.Damage + .5f || Now.BounceDamageBonusPerHit > 0.f || Now.ArmorCorrosionStacks > 0 });
         Rows.Add({ TEXT("脱手减伤 / 归盾磐石钢护（每敌 / 上限）"),
@@ -1120,7 +1127,11 @@ TSharedRef<SWidget> UColdSteelSkillTreeScreen::BuildSpecPreview()
         Rows.Add({ TEXT("核心 B · 多重弹射（二选一）"),
             TEXT("未激活"),
             Now.bBoomerangDuelistCore
-                ? FString::Printf(TEXT("可重复弹射（复击 %.0f%% 伤 / %.0f 削韧 / %.1f s 晕）· 孤敌借 %.1f–%.1f m 硬面/地面折返（新敌优先）· 回程穿透 %.0f%% 伤 · ≥%d 击 −%.0f%% CD 且 %.0f s 下次盾技免体"), Now.LonePingPongDamageRatio * 100.f, Now.LonePingPongToughness, Now.RepeatHitStunSeconds, MinReboundM, Now.LonePingPongDistanceCM / 100.f, Now.ReturnSweepDamageRatio * 100.f, Now.CatchMinHitsForTempo, Now.CatchCdPercentRefund * 100.f, Now.FreeShieldSkillSeconds)
+                ? FString::Printf(TEXT("往复弹射（复击 %.0f%%/%.0f%%/%.0f%% 伤 · %.0f/%.0f/%.0f 削韧 · %.1f s 晕）· 孤敌借 %.1f–%.1f m 硬面折返 · 回程穿透 %.0f%% 伤（不吃递进）· ≥%d 击 −%.0f%% CD 且 %.0f s 下次盾技免体"),
+                    Now.LonePingPongDamageRatio * 100.f, Now.RepeatHitDamageRatio2 * 100.f, Now.RepeatHitDamageRatioFloor * 100.f,
+                    Now.LonePingPongToughness, Now.RepeatHitToughness2, Now.RepeatHitToughnessFloor, Now.RepeatHitStunSeconds,
+                    MinReboundM, Now.LonePingPongDistanceCM / 100.f, Now.ReturnSweepDamageRatio * 100.f,
+                    Now.CatchMinHitsForTempo, Now.CatchCdPercentRefund * 100.f, Now.FreeShieldSkillSeconds)
                 : (Now.bJudgmentVortexCore ? FString(TEXT("已选裁决震环（互斥）")) : FString(TEXT("未激活"))),
             Now.bBoomerangDuelistCore });
     }

@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Animation/AnimSequenceBase.h"
+#include "../OffhandReloadHandoff.h"
 
 /**
  * Authored first-person & world asset bindings and clip timings for the Wooden Buckler shield.
@@ -187,5 +188,218 @@ namespace OffhandShieldAssets
         while (Time >= Length)
             Time -= GuardBreathSeconds;
         return Time;
+    }
+
+    // ----------------------------------------------------------------------- Organic 1P Reload Sling-Back & Weighty Re-Equip Motion
+    // Camera-space left-shoulder anchor: rotating the left shield rig around this pivot keeps the shoulder
+    // anatomically behind the eye plane while the forearm/buckler swings naturally around the left flank.
+    inline const FVector ReloadSlingPivotCam(-6.f, -21.f, -18.f);
+
+    inline float Smooth01(float U)
+    {
+        U = FMath::Clamp(U, 0.f, 1.f);
+        return U * U * (3.f - 2.f * U);
+    }
+
+    inline float Quintic01(float U)
+    {
+        U = FMath::Clamp(U, 0.f, 1.f);
+        return U * U * U * (10.f + U * (-15.f + 6.f * U));
+    }
+
+    /** Forceful non-linear reload sling-back (Lower phase, Progress in [0..1]):
+     *   0.00..0.12: crisp upward-inward muscular chamber (breaks mechanical linear onset)
+     *   0.12..0.66: explosive edge-first whip outward-left & behind left hip (peak speed ~t=0.29 in view)
+     *   0.66..1.00: smooth follow-through tuck behind flank as left hand releases for magazine reload. */
+    inline void SampleReloadSlingLower(float Progress, FVector& OutOffset, FRotator& OutRot)
+    {
+        const float P = FMath::Clamp(Progress, 0.f, 1.f);
+        if (P <= 0.12f)
+        {
+            const float U = Smooth01(P / 0.12f);
+            OutOffset = FMath::Lerp(FVector::ZeroVector, FVector(2.2f, 2.4f, 2.5f), U);
+            OutRot = FRotator(3.8f * U, 5.0f * U, 4.2f * U);
+        }
+        else if (P <= 0.66f)
+        {
+            const float S = (P - 0.12f) / 0.54f;
+            const float W = Smooth01(FMath::Pow(S, 0.78f));
+            const float Arc = FMath::Sin(PI * S);
+            OutOffset = FMath::Lerp(FVector(2.2f, 2.4f, 2.5f), FVector(-21.0f, -10.5f, -18.5f), W)
+                + FVector(0.f, -4.2f * Arc, 2.0f * Arc);
+            OutRot = FRotator(
+                FMath::Lerp(3.8f, -20.0f, W),
+                FMath::Lerp(5.0f, -40.0f, W),
+                FMath::Lerp(4.2f, -26.0f, W));
+        }
+        else
+        {
+            const float T = Smooth01((P - 0.66f) / 0.34f);
+            OutOffset = FMath::Lerp(FVector(-21.0f, -10.5f, -18.5f), FVector(-27.0f, -13.0f, -24.5f), T);
+            OutRot = FRotator(
+                FMath::Lerp(-20.0f, -24.0f, T),
+                FMath::Lerp(-40.0f, -46.0f, T),
+                FMath::Lerp(-26.0f, -30.0f, T));
+        }
+    }
+
+    /** Weighty non-linear shield return from behind the left hip (Raise phase, LiftProgress in [0..1]):
+     *   0.00..0.62: energetic wide-left forward sweep out from rear hip into ready pocket
+     *   0.62..1.00: oak-and-iron overshoot (+2.8 cm / +4.8..+6.0 deg) & critically damped settle to exact 0. */
+    inline void SampleReloadSlingRaise(float LiftProgress, float Scale, FVector& OutOffset, FRotator& OutRot)
+    {
+        const float L = FMath::Clamp(LiftProgress, 0.f, 1.f);
+        const float Scl = FMath::Clamp(Scale, 0.f, 1.f);
+        if (Scl <= UE_SMALL_NUMBER || L >= 1.f - UE_SMALL_NUMBER)
+        {
+            OutOffset = FVector::ZeroVector;
+            OutRot = FRotator::ZeroRotator;
+            return;
+        }
+        if (L <= 0.62f)
+        {
+            const float S = L / 0.62f;
+            const float U = 1.f - FMath::Pow(1.f - Smooth01(S), 1.35f);
+            const float Bow = FMath::Sin(PI * S);
+            OutOffset = FMath::Lerp(FVector(-27.0f, -13.0f, -24.5f), FVector(2.8f, 2.5f, 2.7f), U)
+                + FVector(-1.8f * Bow, -5.8f * Bow, -2.5f * Bow);
+            OutRot = FRotator(
+                FMath::Lerp(-24.0f, 4.8f, U),
+                FMath::Lerp(-46.0f, 6.0f, U),
+                FMath::Lerp(-30.0f, 4.2f, U));
+        }
+        else
+        {
+            const float T = (L - 0.62f) / 0.38f;
+            const float D = 1.f - Quintic01(T);
+            const float Dip = FMath::Sin(PI * T) * (1.f - T);
+            OutOffset = FVector(2.8f * D, 2.5f * D, 2.7f * D - 0.6f * Dip);
+            OutRot = FRotator(4.8f * D - 0.9f * Dip, 6.0f * D, 4.2f * D - 0.5f * Dip);
+        }
+        OutOffset *= Scl;
+        OutRot *= Scl;
+    }
+
+    /** Non-linear time warp for A_Shield_Equip so general shield draw has crisp load -> brisk haul -> weighty lock-in. */
+    inline float EquipClipFraction(float UnitProgress)
+    {
+        const float U = FMath::Clamp(UnitProgress, 0.f, 1.f);
+        if (U <= 0.12f)
+            return 0.06f * Smooth01(U / 0.12f);
+        if (U <= 0.66f)
+        {
+            const float S = (U - 0.12f) / 0.54f;
+            return 0.06f + 0.90f * (1.f - FMath::Pow(1.f - Smooth01(S), 1.35f));
+        }
+        return 0.96f + 0.04f * Smooth01((U - 0.66f) / 0.34f);
+    }
+
+    /** Additive camera-space rear-hip sweeping arc + oak-and-iron lock-in settle for general Shield Equip (bEquipping). */
+    inline void SampleEquipAccent(float UnitProgress, FVector& OutOffset, FRotator& OutRot)
+    {
+        const float U = FMath::Clamp(UnitProgress, 0.f, 1.f);
+        if (U >= 1.f - UE_SMALL_NUMBER)
+        {
+            OutOffset = FVector::ZeroVector;
+            OutRot = FRotator::ZeroRotator;
+            return;
+        }
+        if (U <= 0.64f)
+        {
+            const float S = U / 0.64f;
+            const float K = 1.f - FMath::Pow(1.f - Smooth01(S), 1.35f);
+            const float Bow = FMath::Sin(PI * S);
+            OutOffset = FMath::Lerp(FVector(-11.0f, -7.5f, -5.5f), FVector(2.4f, 2.2f, 2.4f), K)
+                + FVector(-1.0f * Bow, -3.8f * Bow, -1.5f * Bow);
+            OutRot = FRotator(
+                FMath::Lerp(-11.0f, 4.2f, K),
+                FMath::Lerp(-20.0f, 5.2f, K),
+                FMath::Lerp(-15.0f, 3.6f, K));
+        }
+        else
+        {
+            const float T = (U - 0.64f) / 0.36f;
+            const float D = 1.f - Quintic01(T);
+            const float Dip = FMath::Sin(PI * T) * (1.f - T);
+            OutOffset = FVector(2.4f * D, 2.2f * D, 2.4f * D - 0.5f * Dip);
+            OutRot = FRotator(4.2f * D - 0.8f * Dip, 5.2f * D, 3.6f * D - 0.4f * Dip);
+        }
+    }
+
+    /** Subtle sympathetic right-hand pistol counter-balance during Lower whip-back and snap-in settle during Raise.
+     *  Guaranteed exact 0 at endpoints so native reload clip start and final Idle/ADS sightline never drift. */
+    inline void SamplePistolReloadAccent(EOffhandReloadPhase Phase, float Progress, bool bReturnFromReload,
+        float ReturnWeight, FVector& OutOffset, FRotator& OutRot)
+    {
+        OutOffset = FVector::ZeroVector;
+        OutRot = FRotator::ZeroRotator;
+        const float P = FMath::Clamp(Progress, 0.f, 1.f);
+        if (Phase == EOffhandReloadPhase::Lower)
+        {
+            const float Skew = FMath::Pow(P, 0.78f);
+            const float Env = FMath::Sin(PI * Smooth01(Skew));
+            OutOffset = FVector(-1.2f, -1.8f, 1.5f) * Env;
+            OutRot = FRotator(2.2f * Env, -1.4f * Env, -4.8f * Env);
+        }
+        else if (Phase == EOffhandReloadPhase::Raise)
+        {
+            const float Lift = bReturnFromReload
+                ? FMath::Clamp((P - FOffhandReloadHandoff::BodyReturnTransferFraction) / (1.f - FOffhandReloadHandoff::BodyReturnTransferFraction), 0.f, 1.f)
+                : P;
+            if (Lift > 0.54f && Lift < 1.f)
+            {
+                const float S = (Lift - 0.54f) / 0.46f;
+                const float Env = FMath::Sin(PI * S) * FMath::Exp(-1.8f * S) * FMath::Clamp(ReturnWeight, 0.f, 1.f);
+                OutOffset = FVector(-0.6f, 0.9f, -0.9f) * Env;
+                OutRot = FRotator(-1.4f * Env, 0.8f * Env, 1.8f * Env);
+            }
+        }
+    }
+
+    /** Subtle grounded 1P torso-weight camera impulse for reload whip-back & re-equip lock-in (scaled by CameraMotionScale=0.45). */
+    inline void SampleReloadHandoffCamera(EOffhandReloadPhase Phase, float Progress, bool bReturnFromReload,
+        float ReturnWeight, FVector& OutLoc, FRotator& OutRot)
+    {
+        OutLoc = FVector::ZeroVector;
+        OutRot = FRotator::ZeroRotator;
+        const float P = FMath::Clamp(Progress, 0.f, 1.f);
+        if (Phase == EOffhandReloadPhase::Lower)
+        {
+            if (P > 0.10f && P < 0.72f)
+            {
+                const float S = (P - 0.10f) / 0.62f;
+                const float Env = FMath::Sin(PI * FMath::Pow(S, 0.75f)) * FMath::Exp(-1.4f * S);
+                OutLoc = FVector(-1.1f, -0.65f, -0.45f) * Env;
+                OutRot = FRotator(-1.25f * Env, -1.55f * Env, -1.75f * Env);
+            }
+        }
+        else if (Phase == EOffhandReloadPhase::Raise)
+        {
+            const float Lift = bReturnFromReload
+                ? FMath::Clamp((P - FOffhandReloadHandoff::BodyReturnTransferFraction) / (1.f - FOffhandReloadHandoff::BodyReturnTransferFraction), 0.f, 1.f)
+                : P;
+            if (Lift > 0.52f && Lift < 1.f)
+            {
+                const float S = (Lift - 0.52f) / 0.48f;
+                const float Env = FMath::Sin(PI * S) * FMath::Exp(-1.8f * S) * FMath::Clamp(ReturnWeight, 0.f, 1.f);
+                OutLoc = FVector(0.75f, 0.45f, -0.55f) * Env;
+                OutRot = FRotator(-1.15f * Env, 0.95f * Env, 1.35f * Env);
+            }
+        }
+    }
+
+    /** Subtle grounded 1P camera settle nod for general Shield Equip (bEquipping). */
+    inline void SampleEquipCamera(float UnitProgress, FVector& OutLoc, FRotator& OutRot)
+    {
+        OutLoc = FVector::ZeroVector;
+        OutRot = FRotator::ZeroRotator;
+        const float U = FMath::Clamp(UnitProgress, 0.f, 1.f);
+        if (U > 0.54f && U < 1.f)
+        {
+            const float S = (U - 0.54f) / 0.46f;
+            const float Env = FMath::Sin(PI * S) * FMath::Exp(-1.8f * S);
+            OutLoc = FVector(0.65f, 0.40f, -0.50f) * Env;
+            OutRot = FRotator(-1.05f * Env, 0.85f * Env, 1.20f * Env);
+        }
     }
 }

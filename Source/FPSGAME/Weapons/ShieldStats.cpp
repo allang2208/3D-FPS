@@ -1,9 +1,23 @@
 #include "ShieldStats.h"
+#include "StarMarrowComponent.h"
+#include "../Building/WoodworkingQuality.h"
+#include "../Combat/CombatFormulaRuntime.h"
 #include "../Combat/CombatItemFormula.h"
+#include "../Combat/CombatStatusFormula.h"
+#include "../Monsters/M09ResonanceDamage.h"
+#include "../Monsters/PoisonMaggotMonster.h"
+#include "../Monsters/WildlifeAnimal.h"
+#include "../Skills/AbsoluteZeroDamage.h"
+#include "../Skills/CorrosivePusDamage.h"
+#include "../Skills/EnemyAttackDamage.h"
+#include "../Survival/FPSSurvivalTypes.h"
 #include "../UI/ColdSteelEnhancementSystem.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "Dom/JsonObject.h"
 #include "Engine/GameInstance.h"
+#include "GameFramework/Actor.h"
+#include "GameFramework/DamageType.h"
+#include "GameFramework/ProjectileMovementComponent.h"
 
 namespace
 {
@@ -27,7 +41,7 @@ FString FormatCompact(double Value)
     return Text == TEXT("-0") ? TEXT("0") : Text;
 }
 
-FString FormatDefenseExpression(double Base, double PerEnhance, double Curve)
+FString FormatDefenseExpression(double Base, double PerEnhance, double Curve, double CraftMultiplier = 1.)
 {
     FString Expr = FormatCompact(Base);
     if (PerEnhance > 0.)
@@ -37,6 +51,10 @@ FString FormatDefenseExpression(double Base, double PerEnhance, double Curve)
     if (Curve > 0.)
     {
         Expr += TEXT(" + ") + FormatCompact(Curve) + TEXT("×L(L-1)/2");
+    }
+    if (!FMath::IsNearlyEqual(CraftMultiplier, 1.))
+    {
+        return TEXT("⌊⌊") + Expr + TEXT("⌋ × ") + FormatCompact(CraftMultiplier) + TEXT("⌋");
     }
     return TEXT("⌊") + Expr + TEXT("⌋");
 }
@@ -53,7 +71,10 @@ double PhysicalDefense(const FColdSteelItem& Item, int32 MaxLevel)
     const double Per = ReadNumber(Defense, TEXT("perEnhance"));
     const double Curve = ReadNumber(Defense, TEXT("enhanceCurve"));
     const double Level = FMath::Clamp(ColdSteelInventory::Number(Item, TEXT("enhanceLevel")), 0., double(FMath::Max(0, MaxLevel)));
-    return EvaluateDefenseCurve(Base, Per, Curve, Level);
+    double Value = EvaluateDefenseCurve(Base, Per, Curve, Level);
+    const double Mul = ColdSteelWoodQuality::Multiplier(Item, ColdSteelWoodQuality::EChannel::Defense);
+    if (Value > 0. && !FMath::IsNearlyEqual(Mul, 1.)) Value = FMath::FloorToDouble(Value * Mul);
+    return Value;
 }
 
 double MagicDefense(const FColdSteelItem& Item, int32 MaxLevel)
@@ -65,10 +86,13 @@ double MagicDefense(const FColdSteelItem& Item, int32 MaxLevel)
     const double Per = ReadNumber(Defense, TEXT("magicPerEnhance"));
     const double Curve = ReadNumber(Defense, TEXT("magicEnhanceCurve"));
     const double Level = FMath::Clamp(ColdSteelInventory::Number(Item, TEXT("enhanceLevel")), 0., double(FMath::Max(0, MaxLevel)));
-    return EvaluateDefenseCurve(Base, Per, Curve, Level);
+    double Value = EvaluateDefenseCurve(Base, Per, Curve, Level);
+    const double Mul = ColdSteelWoodQuality::Multiplier(Item, ColdSteelWoodQuality::EChannel::Defense);
+    if (Value > 0. && !FMath::IsNearlyEqual(Mul, 1.)) Value = FMath::FloorToDouble(Value * Mul);
+    return Value;
 }
 
-FShieldStats Evaluate(const FColdSteelItem& Item, const UColdSteelStatusModel* Profile)
+FShieldStats Evaluate(const FColdSteelItem& Item, const UColdSteelStatusModel* Profile, const FGunsmithParts* PartsOverride)
 {
     FShieldStats Result;
     const auto Data = CombatItemFormula::ReadOnly(Item);
@@ -97,11 +121,34 @@ FShieldStats Evaluate(const FColdSteelItem& Item, const UColdSteelStatusModel* P
         Result.BasePhysicalDefense, Result.PhysicalPerEnhance, Result.PhysicalEnhanceCurve, Result.EnhanceLevel);
     Result.MagicDefense = EvaluateDefenseCurve(
         Result.BaseMagicDefense, Result.MagicPerEnhance, Result.MagicEnhanceCurve, Result.EnhanceLevel);
+    const double CraftMul = ColdSteelWoodQuality::Multiplier(Item, ColdSteelWoodQuality::EChannel::Defense);
+    Result.CraftQualityMultiplier = CraftMul;
+    if (Result.PhysicalDefense > 0. && !FMath::IsNearlyEqual(CraftMul, 1.)) Result.PhysicalDefense = FMath::FloorToDouble(Result.PhysicalDefense * CraftMul);
+    if (Result.MagicDefense > 0. && !FMath::IsNearlyEqual(CraftMul, 1.)) Result.MagicDefense = FMath::FloorToDouble(Result.MagicDefense * CraftMul);
 
-    const double StaminaMul = ReadNumber(Shield, TEXT("guardStaminaMultiplier"), 1.);
-    const double ParryMul = ReadNumber(Shield, TEXT("parryWindowMultiplier"), 1.);
+    double StaminaMul = ReadNumber(Shield, TEXT("guardStaminaMultiplier"), 1.);
+    double ParryMul = ReadNumber(Shield, TEXT("parryWindowMultiplier"), 1.);
+    double ParryStunMul = 1.;
+
+    if (const auto* GI = Profile ? Profile->GetGameInstance() : nullptr)
+    {
+        if (const auto* Gunsmith = GI->GetSubsystem<UGunsmithSystem>(); Gunsmith && Gunsmith->IsShield(Item.Definition))
+        {
+            const FGunsmithParts ResolvedParts = PartsOverride ? *PartsOverride : Gunsmith->Installed(Item);
+            Result.Modifiers = Gunsmith->Calculate(Item.Definition, ResolvedParts).Shield;
+            if (!FMath::IsNearlyEqual(Result.Modifiers.PhysicalDefense, 1.) || !FMath::IsNearlyZero(Result.Modifiers.PhysicalDefenseAdd))
+                Result.PhysicalDefense = FMath::Max(0., FMath::RoundToDouble(Result.PhysicalDefense * Result.Modifiers.PhysicalDefense + Result.Modifiers.PhysicalDefenseAdd));
+            if (!FMath::IsNearlyEqual(Result.Modifiers.MagicDefense, 1.) || !FMath::IsNearlyZero(Result.Modifiers.MagicDefenseAdd))
+                Result.MagicDefense = FMath::Max(0., FMath::RoundToDouble(Result.MagicDefense * Result.Modifiers.MagicDefense + Result.Modifiers.MagicDefenseAdd));
+            StaminaMul *= Result.Modifiers.GuardStamina;
+            ParryMul *= Result.Modifiers.ParryWindow;
+            ParryStunMul *= Result.Modifiers.ParryStun;
+        }
+    }
+
     Result.GuardStaminaMultiplier = FMath::Clamp(StaminaMul, MinGuardStaminaMultiplier, MaxGuardStaminaMultiplier);
     Result.ParryWindowMultiplier = FMath::Clamp(ParryMul, MinParryWindowMultiplier, MaxParryWindowMultiplier);
+    Result.ParryStunMultiplier = FMath::Clamp(ParryStunMul, MinParryWindowMultiplier, MaxParryWindowMultiplier);
     return Result;
 }
 
@@ -125,6 +172,208 @@ double ActiveParryWindowMultiplier(const UColdSteelStatusModel* Profile)
     return FMath::Clamp(Mul, MinParryWindowMultiplier, MaxParryWindowMultiplier);
 }
 
+double ActiveParryStunMultiplier(const UColdSteelStatusModel* Profile)
+{
+    const FColdSteelItem* Shield = Profile ? Profile->ActiveShield() : nullptr;
+    if (!Shield) return 1.;
+    return FMath::Clamp(Evaluate(*Shield, Profile).ParryStunMultiplier, MinParryWindowMultiplier, MaxParryWindowMultiplier);
+}
+
+double ActiveGuardMeleeReflectRatio(const UColdSteelStatusModel* Profile)
+{
+    const FColdSteelItem* Shield = Profile ? Profile->ActiveShield() : nullptr;
+    if (!Shield) return 0.;
+    return FMath::Clamp(Evaluate(*Shield, Profile).Modifiers.GuardMeleeReflectRatio, 0., 1.);
+}
+
+double ActiveActionStaminaMultiplier(const UColdSteelStatusModel* Profile)
+{
+    const FColdSteelItem* Shield = Profile ? Profile->ActiveShield() : nullptr;
+    if (!Shield) return 1.;
+    return FMath::Clamp(Evaluate(*Shield, Profile).Modifiers.ActionStamina, 0.25, 2.0);
+}
+
+double ActiveMartialCooldownMultiplier(const UColdSteelStatusModel* Profile)
+{
+    const FColdSteelItem* Shield = Profile ? Profile->ActiveShield() : nullptr;
+    if (!Shield) return 1.;
+    return FMath::Clamp(Evaluate(*Shield, Profile).Modifiers.MartialCooldown, 0.25, 2.0);
+}
+
+double ActiveRangedDamageReduction(const UColdSteelStatusModel* Profile)
+{
+    const FColdSteelItem* Shield = Profile ? Profile->ActiveShield() : nullptr;
+    if (!Shield) return 0.;
+    return FMath::Clamp(Evaluate(*Shield, Profile).Modifiers.RangedDamageReduction, 0., 0.75);
+}
+
+double ActivePhysicalDamageReduction(const UColdSteelStatusModel* Profile)
+{
+    const FColdSteelItem* Shield = Profile ? Profile->ActiveShield() : nullptr;
+    if (!Shield) return 0.;
+    return FMath::Clamp(Evaluate(*Shield, Profile).Modifiers.PhysicalDamageReduction, 0., 0.75);
+}
+
+double ActiveMagicDamageReduction(const UColdSteelStatusModel* Profile)
+{
+    const FColdSteelItem* Shield = Profile ? Profile->ActiveShield() : nullptr;
+    if (!Shield) return 0.;
+    return FMath::Clamp(Evaluate(*Shield, Profile).Modifiers.MagicDamageReduction, 0., 0.75);
+}
+
+double ActiveGuardRangedStaminaMultiplier(const UColdSteelStatusModel* Profile)
+{
+    const FColdSteelItem* Shield = Profile ? Profile->ActiveShield() : nullptr;
+    if (!Shield) return 1.;
+    return FMath::Clamp(Evaluate(*Shield, Profile).Modifiers.GuardRangedStamina, MinGuardStaminaMultiplier, MaxGuardStaminaMultiplier);
+}
+
+double ActiveGuardMagicStaminaMultiplier(const UColdSteelStatusModel* Profile)
+{
+    const FColdSteelItem* Shield = Profile ? Profile->ActiveShield() : nullptr;
+    if (!Shield) return 1.;
+    return FMath::Clamp(Evaluate(*Shield, Profile).Modifiers.GuardMagicStamina, MinGuardStaminaMultiplier, MaxGuardStaminaMultiplier);
+}
+
+double ActiveGuardMoveSpeedMultiplier(const UColdSteelStatusModel* Profile)
+{
+    const FColdSteelItem* Shield = Profile ? Profile->ActiveShield() : nullptr;
+    if (!Shield) return 1.;
+    return FMath::Clamp(Evaluate(*Shield, Profile).Modifiers.GuardMoveSpeed, 0.50, 2.00);
+}
+
+double ActiveGuardRaiseSpeedMultiplier(const UColdSteelStatusModel* Profile)
+{
+    const FColdSteelItem* Shield = Profile ? Profile->ActiveShield() : nullptr;
+    if (!Shield) return 1.;
+    return FMath::Clamp(Evaluate(*Shield, Profile).Modifiers.GuardRaiseSpeed, 0.50, 2.50);
+}
+
+double ActiveShieldThrowCooldownMultiplier(const UColdSteelStatusModel* Profile)
+{
+    const FColdSteelItem* Shield = Profile ? Profile->ActiveShield() : nullptr;
+    if (!Shield) return 1.;
+    return FMath::Clamp(Evaluate(*Shield, Profile).Modifiers.ShieldThrowCooldown, 0.25, 2.00);
+}
+
+double ActiveBlockReductionAdd(const UColdSteelStatusModel* Profile)
+{
+    const FColdSteelItem* Shield = Profile ? Profile->ActiveShield() : nullptr;
+    if (!Shield) return 0.;
+    return FMath::Clamp(Evaluate(*Shield, Profile).Modifiers.BlockReductionAdd, 0., 0.45);
+}
+
+double ActiveFirearmRecoilMultiplier(const UColdSteelStatusModel* Profile)
+{
+    const FColdSteelItem* Shield = Profile ? Profile->ActiveShield() : nullptr;
+    if (!Shield) return 1.;
+    return FMath::Clamp(Evaluate(*Shield, Profile).Modifiers.FirearmRecoil, 0.40, 2.00);
+}
+
+double ActiveFirearmStabilityBonus(const UColdSteelStatusModel* Profile)
+{
+    const FColdSteelItem* Shield = Profile ? Profile->ActiveShield() : nullptr;
+    if (!Shield) return 0.;
+    return FMath::Clamp(Evaluate(*Shield, Profile).Modifiers.FirearmStabilityBonus, -0.50, 1.00);
+}
+
+double ActiveFirearmReloadSpeedMultiplier(const UColdSteelStatusModel* Profile)
+{
+    const FColdSteelItem* Shield = Profile ? Profile->ActiveShield() : nullptr;
+    if (!Shield) return 1.;
+    return FMath::Clamp(Evaluate(*Shield, Profile).Modifiers.FirearmReloadSpeed, 0.50, 2.50);
+}
+
+double ActiveOffhandReloadLowerSpeedMultiplier(const UColdSteelStatusModel* Profile)
+{
+    const FColdSteelItem* Shield = Profile ? Profile->ActiveShield() : nullptr;
+    if (!Shield) return 1.;
+    const FShieldModifiers Mods = Evaluate(*Shield, Profile).Modifiers;
+    // Pre-reload shield lowering accelerates tightly with guard raise speed, firearm reload speed,
+    // and an extra notched-rim drop-handoff boost (0.55 s -> ~0.25 s) synchronized with client & server!
+    const double Raise = FMath::Clamp(Mods.GuardRaiseSpeed, 0.50, 2.50);
+    const double Reload = FMath::Clamp(Mods.FirearmReloadSpeed, 0.50, 2.50);
+    const double NotchDrop = Mods.bNotchedRim ? 1.35 : 1.0;
+    return FMath::Clamp(Raise * Reload * NotchDrop, 0.50, 3.25);
+}
+
+double ActiveOffhandReloadRaiseSpeedMultiplier(const UColdSteelStatusModel* Profile)
+{
+    const FColdSteelItem* Shield = Profile ? Profile->ActiveShield() : nullptr;
+    if (!Shield) return 1.;
+    const FShieldModifiers Mods = Evaluate(*Shield, Profile).Modifiers;
+    const double Raise = FMath::Clamp(Mods.GuardRaiseSpeed, 0.50, 2.50);
+    const double Reload = FMath::Clamp(Mods.FirearmReloadSpeed, 0.50, 2.50);
+    return FMath::Clamp(Raise * Reload, 0.50, 2.80);
+}
+
+bool ActiveHasNotchedRim(const UColdSteelStatusModel* Profile)
+{
+    const FColdSteelItem* Shield = Profile ? Profile->ActiveShield() : nullptr;
+    if (!Shield) return false;
+    return Evaluate(*Shield, Profile).Modifiers.bNotchedRim;
+}
+
+bool IsGuardableActiveMagicAttack(const UDamageType* Type)
+{
+    if (!Type || !CombatFormulaRuntime::IsMagic(Type))
+        return false;
+    if (Type->IsA<UCorrosivePusDamage>())
+        return false;
+    // Allow Hanging Bell M09 active resonance shockwave (inherits UStatusMagicDamage),
+    // while strictly rejecting status/ground DoTs (burn DoT, mine poison, hot oil, witch poison pool, M10 gas).
+    if (Type->IsA<UStatusMagicDamage>() && !Type->IsA<UM09ResonanceDamage>())
+        return false;
+    return true;
+}
+
+bool IsRangedIncomingAttack(const UDamageType* Type, const AActor* Causer)
+{
+    if (Type && (Type->IsA<UCombatDirectDamage>()
+        || Type->IsA<UFPSSurvivalDamage>()
+        || Type->IsA<UMaggotPoisonDamage>()
+        || Type->IsA<UCorrosivePusDamage>()
+        || (Type->IsA<UStatusMagicDamage>() && !Type->IsA<UM09ResonanceDamage>())))
+        return false;
+    if (Causer && Causer->FindComponentByClass<UProjectileMovementComponent>())
+        return true;
+    if (Type && (Type->IsA<UEnemyRangedDamage>() || Type->IsA<UWildlifeGunDamage>()))
+        return true;
+    if (IsGuardableActiveMagicAttack(Type))
+        return true;
+    if (const auto* WeaponHit = CombatFormulaRuntime::ActiveWeaponHit; WeaponHit && !WeaponHit->bMelee)
+        return true;
+    return false;
+}
+
+bool IsPhysicalIncomingAttack(const UDamageType* Type, const AActor* Attacker, const AActor* Victim)
+{
+    if (Type && (Type->IsA<UCombatDirectDamage>()
+        || Type->IsA<UFPSSurvivalDamage>()
+        || Type->IsA<UMaggotPoisonDamage>()
+        || Type->IsA<UCorrosivePusDamage>()
+        || Type->IsA<UAbsoluteZeroShatterDamage>()))
+        return false;
+    if (CombatFormulaRuntime::IsMagic(Type))
+        return false;
+    if (Attacker && Attacker != Victim && UStarMarrowComponent::ChargesDamage(Attacker))
+        return false;
+    return true;
+}
+
+bool IsMagicIncomingAttack(const UDamageType* Type, const AActor* Attacker, const AActor* Victim)
+{
+    if (Type && (Type->IsA<UCombatDirectDamage>() || Type->IsA<UFPSSurvivalDamage>() || Type->IsA<UMaggotPoisonDamage>()))
+        return false;
+    if (CombatFormulaRuntime::IsMagic(Type))
+        return true;
+    if (Type && Type->IsA<UAbsoluteZeroShatterDamage>())
+        return true;
+    if (Attacker && Attacker != Victim && UStarMarrowComponent::ChargesDamage(Attacker))
+        return true;
+    return false;
+}
+
 const FColdSteelItem* PairedOffhandShield(const FColdSteelItem* Main, const UColdSteelStatusModel* Profile)
 {
     if (!Main || !Profile || Profile->ActiveProductionTool()) return nullptr;
@@ -137,14 +386,14 @@ const FColdSteelItem* PairedOffhandShield(const FColdSteelItem* Main, const UCol
 
 FString FormatPhysicalFormula(const FShieldStats& Stats)
 {
-    return FormatDefenseExpression(Stats.BasePhysicalDefense, Stats.PhysicalPerEnhance, Stats.PhysicalEnhanceCurve);
+    return FormatDefenseExpression(Stats.BasePhysicalDefense, Stats.PhysicalPerEnhance, Stats.PhysicalEnhanceCurve, Stats.CraftQualityMultiplier);
 }
 
 FString FormatMagicFormula(const FShieldStats& Stats)
 {
     if (Stats.BaseMagicDefense <= 0. && Stats.MagicPerEnhance <= 0. && Stats.MagicEnhanceCurve <= 0.)
         return TEXT("—");
-    return FormatDefenseExpression(Stats.BaseMagicDefense, Stats.MagicPerEnhance, Stats.MagicEnhanceCurve);
+    return FormatDefenseExpression(Stats.BaseMagicDefense, Stats.MagicPerEnhance, Stats.MagicEnhanceCurve, Stats.CraftQualityMultiplier);
 }
 }
 
