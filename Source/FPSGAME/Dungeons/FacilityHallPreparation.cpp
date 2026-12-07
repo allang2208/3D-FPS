@@ -44,8 +44,7 @@ int32 AFacilityHallEncounter::PreparationPriority(int32 SlotIndex, double& Dista
 {
     DistanceSquared = TNumericLimits<double>::Max();
     if (bStopping || bCleared || !HasAuthority() || GetNetMode() == NM_Client
-        || !Run.IsValid() || !Run->IsRunActive() || !Generator.IsValid() || Generator->IsPreparationPending()
-        || !Theme.IsValid() || !Slots.IsValidIndex(SlotIndex)) return INDEX_NONE;
+        || !Run.IsValid() || !Run->IsRunActive() || !Theme.IsValid() || Theme->IsGeometryPending() || !Slots.IsValidIndex(SlotIndex)) return INDEX_NONE;
     const auto& Slot = Slots[SlotIndex];
     if ((Slot.bIncinerationBasement&&!bIncinerationBasementEntered)||Slot.ReleaseGroup>CurrentReleaseGroup+1|| Slot.bDefeated || Slot.Monster.IsValid()
         || !Members.IsValidIndex(Slot.Member) || !Members[Slot.Member]) return INDEX_NONE;

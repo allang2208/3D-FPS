@@ -12,6 +12,10 @@
 #include "../Building/ColdSteelPlantingSystem.h"
 #include "../Dungeons/DungeonRunSubsystem.h"
 #include "../Dungeons/DungeonRoomSubsystem.h"
+#include "../UI/TransitLoadingSubsystem.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerStart.h"
 #include "Engine/World.h"
 #include "Engine/NetConnection.h"
 #include "Misc/CommandLine.h"
@@ -20,10 +24,43 @@
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 
+namespace
+{
+constexpr uint8 DirectWaiting=0, DirectArrival=1, DirectComplete=2, DirectFailed=3;
+
+FVector DirectDungeonSpawn(APlayerController& Controller,APawn& Pawn)
+{
+    // The game mode has already applied its spawn collision adjustment. Keep that spot
+    // for a fresh possession; a player still in a previous layout returns to PlayerStart.
+    AActor* Start=Controller.StartSpot.Get();
+    if(!Start || Start->GetWorld()!=Pawn.GetWorld() || Start->GetLevel()!=Pawn.GetWorld()->PersistentLevel)
+    {
+        Start=nullptr;
+        for(TActorIterator<APlayerStart> It(Pawn.GetWorld());It;++It)
+            if(It->GetLevel()==Pawn.GetWorld()->PersistentLevel){Start=*It;break;}
+    }
+    const FVector Here=Pawn.GetActorLocation();
+    return !Start || FVector::DistSquared(Start->GetActorLocation(),Here)<=FMath::Square(180.)?Here:Start->GetActorLocation();
+}
+
+bool PlaceDirectDungeonPawn(APlayerController& Controller,ACharacter& Character,const FVector& Target)
+{
+    if(!Character.TeleportTo(Target,Character.GetActorRotation()))return false;
+    Character.GetCharacterMovement()->StopMovementImmediately();
+    Controller.ClientSetLocation(Character.GetActorLocation(),Controller.GetControlRotation());
+    Character.ForceNetUpdate();
+    return true;
+}
+}
+
 void AColdSteelPlayerState::EnsureWorldStreamContext()
 {
     if(WorldStreamWorld.Get()==GetWorld())return;
     WorldStreamWorld=GetWorld();
+    bDirectDungeonMap=GetWorld() && GetWorld()->GetNetMode()!=NM_Standalone &&
+        UGameplayStatics::GetCurrentLevelName(this,true)==TEXT("L_Dungeon_Randomized");
+    DirectDungeonGenerator.Reset();DirectDungeonPawn.Reset();DirectDungeonRun.Reset();DirectArrivalCells.Reset();
+    DirectDungeonReceipt=0;NextDirectDungeonTick=0.;NextDirectDungeonReport=0.;
     PlantingClockPublishAt=0.;
     WorldOutgoing.Reset();WorldIncoming.Reset();WorldLastSent.Reset();
     LastDungeonLayoutSentRunId.Reset();
@@ -31,10 +68,110 @@ void AColdSteelPlayerState::EnsureWorldStreamContext()
     WorldChunk=WorldReceiveTotal=0;WorldSendAt=WorldSnapshotAt=WorldApplyAt=0.;bWorldHarvestApplied=false;
 }
 
+void AColdSteelPlayerState::TickDirectDungeonEntry(APlayerController* PC)
+{
+    const double Now=GetWorld()->GetRealTimeSeconds();
+    if(Now<NextDirectDungeonTick)return;
+    NextDirectDungeonTick=Now+.1;
+    auto* Character=Cast<ACharacter>(PC->GetPawn());
+    if(!Character || Character!=GetPawn() || Character->GetController()!=PC)return;
+    auto* Generator=DirectDungeonGenerator.Get();
+    if(!Generator)
+    {
+        for(TActorIterator<AAuthoredDungeonGenerator> It(GetWorld());It;++It)
+            if(It->GetLevel()==GetWorld()->PersistentLevel){Generator=*It;break;}
+        DirectDungeonGenerator=Generator;
+    }
+    if(!Generator || Generator->NetworkRunId.IsEmpty())return;
+    if(DirectDungeonPawn!=Character || DirectDungeonRun!=Generator->NetworkRunId)
+    {
+        DirectDungeonPawn=Character;DirectDungeonRun=Generator->NetworkRunId;
+        DirectDungeonReceipt=DirectWaiting;NextDirectDungeonReport=0.;DirectArrivalCells.Reset();
+        if(HasAuthority())DirectLastSafe=DirectSpawn=DirectDungeonSpawn(*PC,*Character);
+    }
+    const bool bFailed=!Generator->NetworkFailure.IsEmpty() || Generator->ActorHasTag(TEXT("DungeonAssembly.Failed"));
+    if(!bFailed && DirectDungeonReceipt==DirectComplete)
+    {
+        // The next possession or run resets the receipt. No geometry queries after admission.
+        NextDirectDungeonTick=Now+.5;return;
+    }
+    if(!HasAuthority())
+    {
+        if(!PC->IsLocalController() || Now<NextDirectDungeonReport)return;
+        uint8 Stage=DirectWaiting;
+        if(bFailed)Stage=DirectFailed;
+        else if(Generator->IsFacilityArrivalReady())
+        {
+            const auto* Loading=GetGameInstance()->GetSubsystem<UTransitLoadingSubsystem>();
+            if(Generator->ActorHasTag(TEXT("DungeonAssembly.Ready")))Stage=DirectComplete;
+            else if(Loading && !Loading->IsCompletePreloadSelected())Stage=DirectArrival;
+        }
+        if(Stage!=DirectWaiting && Stage!=DirectDungeonReceipt)
+        {
+            ServerConfirmDirectDungeonEntry(Generator,Character,DirectDungeonRun,Stage);
+            NextDirectDungeonReport=Now+1.;
+        }
+        return;
+    }
+
+    if(bFailed || DirectDungeonReceipt!=DirectArrival || !Generator->IsFacilityArrivalReady())
+    {
+        if(FVector::DistSquared(Character->GetActorLocation(),DirectSpawn)>FMath::Square(16.))
+            PlaceDirectDungeonPawn(*PC,*Character,DirectSpawn);
+        return;
+    }
+    if(DirectArrivalCells.IsEmpty())
+    {
+        auto* Run=UDungeonRunSubsystem::Get(GetWorld());
+        if(!Run || !Run->IsBoundTo(Generator) || Run->RunId()!=DirectDungeonRun)return;
+        if(Run->StartRoomBounds().IsValid)DirectArrivalCells.Add(Run->StartRoomBounds());
+        for(const auto& Node:Run->AllNodes())
+        {
+            if(Node.Module!=TEXT("FacilityEntrancePassage") && Node.Module!=TEXT("FacilityReceptionHall") &&
+                Node.Module!=TEXT("FacilityTransit"))continue;
+            if(!Node.Cells.IsEmpty())DirectArrivalCells.Append(Node.Cells);
+            else if(Node.Volume.IsValid)DirectArrivalCells.Add(Node.Volume);
+        }
+    }
+    const FVector Here=Character->GetActorLocation();
+    if(!DirectArrivalCells.ContainsByPredicate([&Here](const FBox& Cell)
+        {return Cell.ComputeSquaredDistanceToPoint(Here)<=FMath::Square(25.);}))
+    {
+        if(!PlaceDirectDungeonPawn(*PC,*Character,DirectLastSafe))PlaceDirectDungeonPawn(*PC,*Character,DirectSpawn);
+    }
+    else if(Character->GetCharacterMovement()->IsMovingOnGround())DirectLastSafe=Here;
+}
+
+void AColdSteelPlayerState::ServerConfirmDirectDungeonEntry_Implementation(AAuthoredDungeonGenerator* Generator,APawn* Pawn,const FString& RunId,uint8 Stage)
+{
+    EnsureWorldStreamContext();
+    APlayerController* PC=Cast<APlayerController>(GetOwner());
+    if(!bDirectDungeonMap || !PC || PC->IsLocalController() || !IsValid(Generator) || !IsValid(Pawn) ||
+        PC->GetPawn()!=Pawn || Pawn->GetController()!=PC || GetPawn()!=Pawn || Pawn!=DirectDungeonPawn.Get() ||
+        Generator!=DirectDungeonGenerator.Get() || RunId.IsEmpty() || RunId!=DirectDungeonRun || RunId!=Generator->NetworkRunId)return;
+    if(Stage!=DirectFailed)
+    {
+        if((Stage!=DirectArrival && Stage!=DirectComplete) || !Generator->IsFacilityArrivalReady() ||
+            (Stage==DirectComplete && !Generator->ActorHasTag(TEXT("DungeonAssembly.Ready"))))return;
+        if(DirectDungeonReceipt==DirectFailed || Stage<DirectDungeonReceipt)return;
+    }
+    DirectDungeonReceipt=Stage;
+    if(Stage==DirectComplete)DirectArrivalCells.Reset();
+    ClientConfirmDirectDungeonEntry(Pawn,RunId,Stage);
+}
+
+void AColdSteelPlayerState::ClientConfirmDirectDungeonEntry_Implementation(APawn* Pawn,const FString& RunId,uint8 Stage)
+{
+    if(!bDirectDungeonMap || !IsValid(Pawn) || GetPawn()!=Pawn || DirectDungeonPawn.Get()!=Pawn ||
+        RunId!=DirectDungeonRun || Stage<DirectDungeonReceipt)return;
+    DirectDungeonReceipt=Stage;
+}
+
 void AColdSteelPlayerState::TickWorldNetwork(float Delta)
 {
     EnsureWorldStreamContext();
     auto* PC=Cast<APlayerController>(GetOwner());if(!PC)return;
+    if(bDirectDungeonMap && (!HasAuthority() || !PC->IsLocalController()))TickDirectDungeonEntry(PC);
     if(!HasAuthority()){ApplyWorldState();return;}
     // Exactly one authority controller drives the shared clock, including
     // dedicated servers where no controller is local.
@@ -62,16 +199,25 @@ void AColdSteelPlayerState::TickWorldNetwork(float Delta)
             if((LastBuildingSentWorld.Get()!=*It||LastBuildingSentRevision!=It->NetworkRevision)&&It->MakeNetworkSnapshot(State->Building))BuildingSent=*It;
             break;
         }
-        if(auto* Run=UDungeonRunSubsystem::Get(GetWorld())){if(!UDungeonRoomSubsystem::Supports(GetWorld())||bInDungeonRoom)Run->EnsurePlayerRun(ShadowModel);Run->FillNetworkState(State);}
-        for(TActorIterator<AAuthoredDungeonGenerator> It(GetWorld());It;++It)
-            if(!It->IsPreparationPending()&&It->ActorHasTag(TEXT("DungeonAssembly.Ready"))
-                &&!It->NetworkRunId.IsEmpty()&&It->NetworkRunId!=LastDungeonLayoutSentRunId)
+        const auto* Room=UDungeonRoomSubsystem::Get(GetWorld());
+        const bool bRoomWorld=Room!=nullptr;
+        const bool bSendDungeon=!bRoomWorld || bInDungeonRoom || RoomTransferToken.IsValid();
+        if(auto* Run=UDungeonRunSubsystem::Get(GetWorld()))
+        {
+            if(!bRoomWorld || bInDungeonRoom)Run->EnsurePlayerRun(ShadowModel);
+            Run->FillNetworkState(State,bSendDungeon);
+        }
+        if(bSendDungeon)for(TActorIterator<AAuthoredDungeonGenerator> It(GetWorld());It;++It)
+        {
+            if(Room && It->GetLevel()!=Room->ReadyDungeonLevel())continue;
+            if(const FString* Layout=It->GetNetworkLayoutForTransfer())
             {
-                State->DungeonLayoutRunId=It->NetworkRunId;State->DungeonLayoutSeed=It->GeneratedSeed;
-                const FString& Layout=It->LayoutManifestJson;
-                for(int32 Offset=0;Offset<Layout.Len();Offset+=32768)State->DungeonLayoutParts.Add(Layout.Mid(Offset,32768));
+                State->DungeonLayoutRunId=It->NetworkRunId;State->DungeonLayoutSeed=It->NetworkSeed;
+                if(It->NetworkRunId!=LastDungeonLayoutSentRunId)
+                    for(int32 Offset=0;Offset<Layout->Len();Offset+=32768)State->DungeonLayoutParts.Add(Layout->Mid(Offset,32768));
                 break;
             }
+        }
         // Planting uses a fresh ordering token for each observation, including polls with
         // identical contents. Keep the token on the wire, outside the forest change key.
         const auto Sequence=State->Planting.SnapshotSequence;
@@ -129,7 +275,7 @@ void AColdSteelPlayerState::ClientWorldChunk_Implementation(int32 Serial,int32 I
     {
         if(PendingWorldState&&PendingWorldState->Map==State->Map&&!PendingWorldState->Building.IsEmpty()&&State->Building.IsEmpty())State->Building=MoveTemp(PendingWorldState->Building);
         if(PendingWorldState&&PendingWorldState->Map==State->Map&&State->DungeonLayoutParts.IsEmpty()
-            &&State->RunId==PendingWorldState->DungeonLayoutRunId)
+            &&!State->DungeonLayoutRunId.IsEmpty()&&State->DungeonLayoutRunId==PendingWorldState->DungeonLayoutRunId)
         {
             State->DungeonLayoutRunId=PendingWorldState->DungeonLayoutRunId;
             State->DungeonLayoutSeed=PendingWorldState->DungeonLayoutSeed;
@@ -158,28 +304,44 @@ bool AColdSteelPlayerState::ApplyWorldState()
             }
             Shared->ApplyHarvestMirror(PendingWorldState->Harvest,PendingWorldState->HarvestRemovals);bWorldHarvestApplied=true;
         }
+    const auto* Room=UDungeonRoomSubsystem::Get(GetWorld());
+    auto ApplySharedWorld=[this]()
+    {
+        if(!PendingWorldState->Building.IsEmpty())
+        {
+            bool Applied=false;
+            for(TActorIterator<AVoxelBuildWorld> It(GetWorld());It;++It){Applied=It->ApplyNetworkSnapshot(PendingWorldState->Building);break;}
+            if(!Applied)return false;
+            PendingWorldState->Building.Reset();
+        }
+        if(!PendingWorldState->Planting.WorldKey.IsEmpty())
+        {
+            if(auto* Planting=GetGameInstance()->GetSubsystem<UColdSteelPlantingSystem>())
+                if(!Planting->ApplyNetworkState(GetWorld(),PendingWorldState->Planting))return false;
+            PendingWorldState->Planting={};
+        }
+        return true;
+    };
+    const bool bHubApplied=!Room || ApplySharedWorld();
     // The layout must be consumed BEFORE waiting for local assembly. Waiting
     // first would deadlock clients which are correctly waiting for this stream.
     if(!PendingWorldState->DungeonLayoutParts.IsEmpty())
     {
         bool Accepted=false;
         for(TActorIterator<AAuthoredDungeonGenerator> It(GetWorld());It;++It)
+        {
+            if(Room && It->GetLevel()!=Room->ReadyDungeonLevel())continue;
             if(It->AcceptNetworkLayout(PendingWorldState->DungeonLayoutRunId,PendingWorldState->DungeonLayoutSeed,PendingWorldState->DungeonLayoutParts))
             {Accepted=true;break;}
+        }
         if(!Accepted)return false;
         PendingWorldState->DungeonLayoutParts.Reset();
     }
     // Do not consume a one-shot snapshot while deterministic actors are still assembling.
-    for(TActorIterator<AAuthoredDungeonGenerator> It(GetWorld());It;++It)
-        if(It->IsPreparationPending())return false;
-    if(!PendingWorldState->Building.IsEmpty())
-    {bool Applied=false;for(TActorIterator<AVoxelBuildWorld> It(GetWorld());It;++It){Applied=It->ApplyNetworkSnapshot(PendingWorldState->Building);break;}if(!Applied)return false;PendingWorldState->Building.Reset();}
-    if(!PendingWorldState->Planting.WorldKey.IsEmpty())
-    {
-        if(auto* Planting=GetGameInstance()->GetSubsystem<UColdSteelPlantingSystem>())
-            if(!Planting->ApplyNetworkState(GetWorld(),PendingWorldState->Planting))return false;
-        PendingWorldState->Planting={};
-    }
+    if(!Room || !PendingWorldState->DungeonLayoutRunId.IsEmpty() || !PendingWorldState->RunId.IsEmpty())
+        for(TActorIterator<AAuthoredDungeonGenerator> It(GetWorld());It;++It)
+            if((!Room || It->GetLevel()==Room->ReadyDungeonLevel()) && It->IsPreparationPending())return false;
+    if(!bHubApplied || (!Room && !ApplySharedWorld()))return false;
     auto* Run=UDungeonRunSubsystem::Get(GetWorld());
     if(!PendingWorldState->RunId.IsEmpty()&&(!Run||Run->RunId()!=PendingWorldState->RunId))return false;
     const bool SceneApplied=Run&&Run->ApplyNetworkState(PendingWorldState);

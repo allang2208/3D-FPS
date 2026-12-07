@@ -19,7 +19,7 @@ bool AFacilityHallEncounter::HasObjectiveSlot() const
 int32 AFacilityHallEncounter::SpawnPriority() const
 {
     if(!bConfigured||bStopping||bCleared||!HasAuthority()||!Run.IsValid()||!Run->IsRunActive()
-        ||!Generator.IsValid()||Generator->IsPreparationPending()||!Theme.IsValid()||!Theme->HasStarted()
+        ||!Theme.IsValid()||Theme->IsGeometryPending()||!Theme->HasStarted()
         ||GetWorld()->GetTimeSeconds()<NextSpawnAttemptAt)return INDEX_NONE;
     double Distance=0.;const int32 Area=Theme->PreparationPriority(Distance);
     if(Area!=0&&Area!=1&&!(Area==2&&Theme->IsPlayerOnSpawnApproach()))return INDEX_NONE;

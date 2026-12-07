@@ -3,6 +3,7 @@
 """
 import json
 import os
+import runpy
 from pathlib import Path
 
 try:
@@ -125,6 +126,27 @@ def _bake(requests):
             raise RuntimeError("Could not rebuild " + theme["name"])
     if not save.save_map(world, catalog["map"]):
         raise RuntimeError("Cannot save landscape theme changes")
+
+    for theme, file in inputs:
+        if theme["id"] != "HillsLandscape":
+            continue
+        project = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()
+        code = project / "Source/FPSGAME/WorldGeneration"
+        output = project / "Saved/ForestEntryBake/ForestEntryReplacements.inl"
+        if (code / "ForestEntryReplacementIndex.cpp").is_file() and code.resolve().is_relative_to(project):
+            output = code / output.name
+        if os.environ.get("FPS_FOREST_ENTRY_TABLE_OUT"):
+            output = Path(os.environ["FPS_FOREST_ENTRY_TABLE_OUT"])
+        # Use the already loaded trail actors. A staging host owns its own output.
+        try:
+            recipe = runpy.run_path(str(Path(__file__).with_name("bake_entry_replacements.py")))
+            recipe["write_index"](u.get_editor_subsystem(u.EditorActorSubsystem).get_all_level_actors(), Path(file).parent, output)
+        except Exception as error:
+            if os.environ.get("FPS_FOREST_ENTRY_TABLE_OUT"):
+                raise
+            u.log_warning(f"Hills theme saved; entry table was not updated ({error}). Changed components use the live scan.")
+        else:
+            u.log(f"Forest entry replacement table: {output}")
 
 
 def build(name, source=None):

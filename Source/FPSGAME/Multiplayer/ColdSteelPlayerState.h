@@ -32,6 +32,7 @@
 class UColdSteelStatusModel;
 class UColdSteelProfileSave;
 class APlayerController;
+class AAuthoredDungeonGenerator;
 class AFPSGAMECharacter;
 struct FColdSteelSkillShot;
 struct FKukriPairedHeavyHit;
@@ -284,13 +285,17 @@ public:
     UPROPERTY(Replicated) bool bInDungeonRoom=false;
     UPROPERTY(Replicated) bool bClaimedFinalDungeonTreasure=false;
     FGuid RoomTransferToken,RoomTransferInstance;
+    FGuid AdmittedRoomToken,AdmittedRoomInstance;
+    double NextRoomReadinessAt=0.;
     TWeakObjectPtr<APawn> RoomTransferPawn;
     bool bRoomEntryAckSent=false;
+    bool bRoomFailureSent=false;
     UFUNCTION(Client,Reliable) void ClientBeginRoomEntry(FGuid Token,FGuid Instance,APawn* Pawn);
-    UFUNCTION(Server,Reliable) void ServerRoomEntryReady(FGuid Token,FGuid Instance,APawn* Pawn);
+    UFUNCTION(Server,Reliable) void ServerRoomEntryReady(FGuid Token,FGuid Instance,APawn* Pawn,bool bCompletePreload);
+    UFUNCTION(Server,Reliable) void ServerFinishRoomLoading(FGuid Token,FGuid Instance,bool bSucceeded);
     UFUNCTION(Server,Reliable) void ServerCancelRoomEntry(FGuid Token);
     UFUNCTION(Client,Reliable) void ClientFinishRoomEntry(FGuid Token,bool Dungeon,const FString& Reason);
-    UFUNCTION(Client,Reliable) void ClientRoomRegionChanged(bool Dungeon);
+    UFUNCTION(Client,Reliable) void ClientRoomRegionChanged(bool Dungeon,const FString& Reason);
     UFUNCTION(Client,Reliable) void ClientTeamTravelFinished(FGuid TravelId);
     void TickRoomEntry();
     void FinishTravelBatch(FGuid Id);
@@ -344,6 +349,19 @@ public:
     TWeakObjectPtr<class AVoxelBuildWorld> LastBuildingSentWorld;
     TWeakObjectPtr<UWorld> WorldStreamWorld;
     void EnsureWorldStreamContext();
+    // Whole-map multiplayer travel has no streamed-room transfer token. Bind each receipt
+    // to this connection's current possession and the authority's unique generator run.
+    void TickDirectDungeonEntry(APlayerController* Controller);
+    UFUNCTION(Server,Reliable) void ServerConfirmDirectDungeonEntry(AAuthoredDungeonGenerator* Generator,APawn* Pawn,const FString& RunId,uint8 Stage);
+    UFUNCTION(Client,Reliable) void ClientConfirmDirectDungeonEntry(APawn* Pawn,const FString& RunId,uint8 Stage);
+    TWeakObjectPtr<AAuthoredDungeonGenerator> DirectDungeonGenerator;
+    TWeakObjectPtr<APawn> DirectDungeonPawn;
+    FString DirectDungeonRun;
+    TArray<FBox> DirectArrivalCells;
+    FVector DirectSpawn=FVector::ZeroVector,DirectLastSafe=FVector::ZeroVector;
+    uint8 DirectDungeonReceipt=0;
+    double NextDirectDungeonTick=0.,NextDirectDungeonReport=0.;
+    bool bDirectDungeonMap=false;
     bool ApplyWorldState();
     TArray<uint8> WorldOutgoing,WorldIncoming,WorldLastSent;
     FString LastDungeonLayoutSentRunId;

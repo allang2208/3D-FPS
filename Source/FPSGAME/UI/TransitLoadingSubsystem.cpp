@@ -14,6 +14,7 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/Character.h"
+#include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/ConfigCacheIni.h"
@@ -158,7 +159,7 @@ void UTransitLoadingSubsystem::BeginTransition(const FString& Map, FSimpleDelega
 {
     if(IsRunningCommandlet()||!FSlateApplication::IsInitialized())return;
     if(View)CancelTransition();
-    bRoomTransition=false;
+    bRoomTransition=false;bFixedEntranceReleased=false;
     ResourcePreparation.Reset();ReleasePreparedPlayer();
     if(SkillPreparation)SkillPreparation->Cancel();
     bSkillPreparationStarted=false;
@@ -386,11 +387,8 @@ void UTransitLoadingSubsystem::AfterMap(UWorld* World)
     {
         const FString Map=World->GetMapName();
         const bool LoadedHills=(Map.Contains(TEXT("L_TemperateHills_Initial")) || Map.Contains(ForestVillageMap::Name));
-        if(bHills||LoadedHills)
-        {
-            bHills=LoadedHills;
-            bDungeon=!bHills&&Map.Contains(TEXT("L_Dungeon_Randomized"));
-        }
+        bHills=LoadedHills;
+        bDungeon=!bHills&&Map.Contains(TEXT("L_Dungeon_Randomized"));
     }
     if(!View)return;
     // LoadMap invalidates viewport widgets. Keep IgnoreInput, rebuild a live overlay
@@ -426,7 +424,13 @@ void UTransitLoadingSubsystem::BeginHillsPreparation()
 
 void UTransitLoadingSubsystem::BeginDungeonPreparation()
 {
-    if (!View) BeginTransition(TEXT("L_Dungeon_Randomized"));
+    if(!View)
+    {
+        FSimpleDelegate ReturnAction;
+        if(bFixedEntranceReleased)ReturnAction=MoveTemp(CancelAction);
+        BeginTransition(TEXT("L_Dungeon_Randomized"),MoveTemp(ReturnAction));
+    }
+    bFixedEntranceReleased=false;
     ResourcePreparation.Reset();
     bDungeon=true;bHills=false;bScenePrepared=false;FinishedAt=0;
     if(SkillPreparation)SkillPreparation->Cancel();
@@ -437,6 +441,66 @@ void UTransitLoadingSubsystem::BeginDungeonPreparation()
         View->Status=FText::FromString(TEXT("正在规划房间与通路…"));
         View->Progress=0;
     }
+}
+
+bool UTransitLoadingSubsystem::CanReleaseFixedDungeonEntrance() const
+{
+    return bDungeon && !bRoomTransition && bStartupChosen && !bCompletePreload && !bMapLoading &&
+        !StartupView && !StartupOverlay && View && Overlay && !View->CancelRequested &&
+        FinishedAt==0 && !bPreparationFailed && !bScenePrepared && GetWorld() && GetWorld()->GetNetMode()==NM_Standalone;
+}
+
+void UTransitLoadingSubsystem::ReleaseFixedDungeonEntrance()
+{
+    ReleasePreparedPlayer();
+    RemoveOverlay();
+    View.Reset();
+    bFixedEntranceReleased=true;
+    if(auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())
+        Model->PostNotice(TEXT("设施入口已开放"),TEXT("可以移动和使用仓储柜。接待区准备完毕后，通道闸门将开放。"));
+}
+
+bool UTransitLoadingSubsystem::TryReleaseFacilityReception()
+{
+    UWorld* World=GetWorld();
+    if(!World || !bDungeon || bRoomTransition || bMapLoading || bCompletePreload || bPreparationFailed ||
+        StartupView || StartupOverlay || (!bStartupChosen && World->GetNetMode()==NM_Standalone))return false;
+    if(!bFixedEntranceReleased)
+    {
+        if(!View || !Overlay || FinishedAt!=0 || View->CancelRequested)return false;
+        auto* PC=UGameplayStatics::GetPlayerController(World,0);
+        auto* Pawn=PC?Cast<ACharacter>(PC->GetPawn()):nullptr;
+        if(!Pawn || !PC->IsLocalController() || !PC->PlayerInput || !Pawn->HasActorBegunPlay())return false;
+        // The overlay still holds movement, so CurrentFloor may not have ticked yet.
+        const auto* Movement=Pawn->GetCharacterMovement();
+        const FVector Foot=Pawn->GetActorLocation()-FVector::UpVector*Pawn->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+        FHitResult Floor;
+        if(!Movement || !World->LineTraceSingleByChannel(Floor,Foot+FVector::UpVector*Movement->MaxStepHeight,
+            Foot-FVector::UpVector*(Movement->MaxStepHeight+5.),ECC_Pawn,FCollisionQueryParams(SCENE_QUERY_STAT(FacilityReceptionSpawn),false,Pawn))
+            || !Movement->IsWalkable(Floor))return false;
+        ReleasePreparedPlayer();RemoveOverlay();View.Reset();
+    }
+    bStartupChosen=true;bFixedEntranceReleased=true;
+    if(auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())
+        Model->PostNotice(TEXT("接待区已开放"),TEXT("可以前往接待大厅和转运厅。其余区域正在准备。"));
+    return true;
+}
+
+void UTransitLoadingSubsystem::CompleteFixedDungeonBackground(bool bReceptionAlreadyOpen)
+{
+    if(bMapLoading || !bDungeon || bRoomTransition)return;
+    bFixedEntranceReleased=false;
+    if(View || StartupOverlay)
+    {
+        CompletePreparation();
+        ReleaseToGameplay();
+        return;
+    }
+    bScenePrepared=true;
+    CancelAction.Unbind();
+    if(auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())
+        Model->PostNotice(bReceptionAlreadyOpen?TEXT("设施准备完毕"):TEXT("接待区已开放"),
+            bReceptionAlreadyOpen?TEXT("深处通路已就绪，遭遇战的闸门按战斗进度开放。"):TEXT("入口通道闸门已开放。"));
 }
 
 void UTransitLoadingSubsystem::QueueDungeonResourceWarmup(AActor* Actor)
@@ -494,7 +558,7 @@ void UTransitLoadingSubsystem::Tick(float DeltaTime)
 {
     // Other destinations rely on server assembly. Hills clients cook their own
     // terrain and call CompletePreparation when the local pawn can actually move.
-    if(View&&!bRoomTransition&&!bHills&&FinishedAt==0&&GetWorld()&&GetWorld()->GetNetMode()==NM_Client
+    if(View&&!bRoomTransition&&!bHills&&!bDungeon&&FinishedAt==0&&GetWorld()&&GetWorld()->GetNetMode()==NM_Client
         &&UGameplayStatics::GetPlayerPawn(GetWorld(),0)&&!bScenePrepared)
     {
         UE_LOG(LogTemp,Warning,TEXT("TransitLoading: net-client bypass map=%s pawn=%s"),
@@ -516,7 +580,7 @@ void UTransitLoadingSubsystem::Tick(float DeltaTime)
         ShowStartupMenu(UGameplayStatics::GetPlayerController(GetWorld(),0));
     if(!View && bDungeon && !bMapLoading && ResourcePreparation && ResourcePreparation->HasResidencyWork())
         ResourcePreparation->TickResidency();
-    if(!View&&!bMapLoading&&bStartupChosen&&!StartupOverlay&&GetWorld()&&GetWorld()->IsGameWorld()&&!GetWorld()->IsPaused())
+    if(!View&&!bMapLoading&&bStartupChosen&&!bFixedEntranceReleased&&!StartupOverlay&&GetWorld()&&GetWorld()->IsGameWorld()&&!GetWorld()->IsPaused())
     {
         auto* Pawn=UGameplayStatics::GetPlayerPawn(GetWorld(),0);
           auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
@@ -614,6 +678,7 @@ void UTransitLoadingSubsystem::RemoveOverlay()
 
 void UTransitLoadingSubsystem::CancelTransition()
 {
+    bFixedEntranceReleased=false;
     bRoomTransition=false;
     if(SkillPreparation)SkillPreparation->Cancel();
     bSkillPreparationStarted=false;
@@ -732,7 +797,7 @@ void UTransitLoadingSubsystem::RetryResources()
 bool UTransitLoadingSubsystem::IsTickable() const
 {
     return !IsTemplate() && (bPendingMenuError || View.IsValid() || StartupView.IsValid() ||
-        (bStartupChosen&&!bMapLoading&&GetWorld()&&GetWorld()->IsGameWorld()&&GetWorld()->GetNetMode()!=NM_DedicatedServer&&
+        (bStartupChosen&&!bMapLoading&&!bFixedEntranceReleased&&GetWorld()&&GetWorld()->IsGameWorld()&&GetWorld()->GetNetMode()!=NM_DedicatedServer&&
             (!bSkillPreparationStarted||(SkillPreparation&&!SkillPreparation->IsReady()))) ||
         (bDungeon && ResourcePreparation && ResourcePreparation->HasResidencyWork()));
 }

@@ -37,6 +37,8 @@ public:
     UFUNCTION(CallInEditor, Category="Dungeon") void GeneratePreview();
     /** On-demand CPU preparation report. Never represents GPU work or frame-time savings. */
     FString GetGenerationMetricsJson() const;
+    bool IsFacilityArrivalReady() const;
+    const FString* GetNetworkLayoutForTransfer() const;
     FVector RuntimeOffset() const;
     bool IsPreparationPending() const { return bWaitingNetworkLayout || BuildState.IsValid(); }
 #if WITH_EDITOR
@@ -57,6 +59,12 @@ private:
     FString RequestedNetworkRunId;
     FString AcceptedNetworkRunId, PendingNetworkLayout;
     bool bWaitingNetworkLayout=false;
+    // Run identities prevent a previous generation's replicated readiness authorizing a new map.
+    UPROPERTY(Replicated) FString AuthorityArrivalRunId;
+    UPROPERTY(Replicated) FString AuthorityCompleteRunId;
+    bool RequestDungeonNavigation();
+    void PumpFacilityArrival(double Deadline,bool bEncounterResourcesReady);
+    void ReleaseFacilityArrivalInput();
     void PrepareAssembly();
     void PumpAssembly(bool bSynchronous);
     void FinishAssembly(bool bSynchronous);

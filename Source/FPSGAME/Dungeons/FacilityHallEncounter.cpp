@@ -570,7 +570,7 @@ void AFacilityHallEncounter::UpdateEncounter()
     if (!Run.IsValid() || !Run->IsRunActive() || !Generator.IsValid()) { Destroy(); return; }
     // The area's update is the single owner of optional preparation requests.
     // This room timer only advances its existing gameplay/wave state.
-    if (!bConfigured || Generator->IsPreparationPending() || !Theme.IsValid() || !Theme->HasStarted()) return;
+    if (!bConfigured || !Theme.IsValid() || Theme->IsGeometryPending() || !Theme->HasStarted()) return;
     // Entering the approach starts spawning, not omniscient aggro. Each monster
     // acquires through sight/damage or investigates a nearby ally's warning.
     if (PlayerInHall()) Run->MarkRoomExplored(Room.Id);

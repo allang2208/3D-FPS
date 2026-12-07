@@ -62,7 +62,7 @@ void UDungeonRunSubsystem::ApplySharedProgress(const FDungeonSharedProgress& Sta
     // This is a read-only client mirror. Do not save, grant rewards, or open local gates here.
 }
 
-void UDungeonRunSubsystem::FillNetworkState(UColdSteelWorldSnapshot* Out) const
+void UDungeonRunSubsystem::FillNetworkState(UColdSteelWorldSnapshot* Out,bool bIncludeDungeon) const
 {
     if (!Out) return;
     Out->RunId.Reset();
@@ -73,17 +73,23 @@ void UDungeonRunSubsystem::FillNetworkState(UColdSteelWorldSnapshot* Out) const
     // Shared scene visuals also exist in the hub and authored maps. A dungeon
     // run scopes generated names, but must not gate late-join chest/door state.
 
-    for(TActorIterator<AActor> It(GetWorld());It;++It)
+    for(const ULevel* Level:GetWorld()->GetLevels())
     {
-        const FString Key=SharedSceneKey(*It);
-        if(auto* Container=Cast<AColdSteelSceneContainer>(*It);Container&&Container->bSearched)Out->OpenedContainers.Add(Key);
-        if(It->ActorHasTag(TEXT("DungeonTreasure.Opened")))Out->OpenedChests.Add(Key);
-        if(auto* Glass=It->FindComponentByClass<UWardBreakableGlass>();Glass&&Glass->bBroken)Out->BrokenGlass.Add(Key);
-        if(auto* Door=Cast<AColdSteelDoor>(*It);Door&&!Door->GetIsReplicated())Out->DoorSwings.Add(Key,Door->NetworkSwing());
+        if(!Level || (Level!=GetWorld()->PersistentLevel && (!Level->bIsVisible ||
+            (!bIncludeDungeon && Level->GetOutermost()->GetName().Contains(TEXT("SessionDungeon_"))))))continue;
+        for(AActor* Actor:Level->Actors)
+        {
+            if(!IsValid(Actor))continue;
+            const FString Key=SharedSceneKey(Actor);
+            if(auto* Container=Cast<AColdSteelSceneContainer>(Actor);Container&&Container->bSearched)Out->OpenedContainers.Add(Key);
+            if(Actor->ActorHasTag(TEXT("DungeonTreasure.Opened")))Out->OpenedChests.Add(Key);
+            if(auto* Glass=Actor->FindComponentByClass<UWardBreakableGlass>();Glass&&Glass->bBroken)Out->BrokenGlass.Add(Key);
+            if(auto* Door=Cast<AColdSteelDoor>(Actor);Door&&!Door->GetIsReplicated())Out->DoorSwings.Add(Key,Door->NetworkSwing());
+        }
         // Generated service-door poses travel on their encounter actor. The
         // slower scene snapshot must not overwrite a newer open/close motion.
     }
-    if(bActive)Out->RunId = CurrentRunId;
+    if(bActive && bIncludeDungeon)Out->RunId = CurrentRunId;
     // Task progress travels on the generator's small replicated state, not this bulk transfer.
 }
 
@@ -133,7 +139,7 @@ void UDungeonRunSubsystem::EnsurePlayerRun(UColdSteelStatusModel* M)
     {
         M->SyncRuntime();auto P=M->Snapshot();P.DungeonRun={};auto& R=P.DungeonRun;
         R.RunId=CurrentRunId;R.Seed=Seed;R.GeneratorVersion=5;
-        if(Generator.IsValid())R.LayoutManifestJson=Generator->LayoutManifestJson;
+        if(Generator.IsValid())R.LayoutManifestJson=ProfileLayoutManifest();
         if(!M->CommitState(MoveTemp(P)))return;
     }
     SyncPlayerRun(M);

@@ -8,6 +8,8 @@
 #include "Components/PoseableMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/Texture.h"
+#include "Sound/SoundBase.h"
 #include "Engine/SkinnedAsset.h"
 #include "Engine/World.h"
 #include "Engine/AssetManager.h"
@@ -80,7 +82,7 @@ struct FDungeonMonsterRenderPreparation
             }
     }
 
-    void AddClass(UClass* Class)
+    void AddClass(UClass* Class,bool bNeedsRendering,bool bPrioritize=false)
     {
         if (!Class || !Class->IsChildOf(AActor::StaticClass())) return;
         if (Classes.Contains(Class)) return;
@@ -89,16 +91,25 @@ struct FDungeonMonsterRenderPreparation
         // Inspect authored property containers, not arbitrary UObject graphs.
         // Arrays/maps/structs can hold the same FX soft references as direct fields.
         TFunction<void(FProperty*,const void*)> CollectValue;
-        CollectValue = [this,&Paths,&CollectValue](FProperty* Property,const void* Value)
+        CollectValue = [this,&Paths,&CollectValue,bNeedsRendering](FProperty* Property,const void* Value)
         {
             if(const auto* Soft=CastField<FSoftObjectProperty>(Property))
             {
+                // Dedicated servers still need gameplay soft classes, movement
+                // animations and meshes used for authority collision.
+                if(!bNeedsRendering && Soft->PropertyClass &&
+                    (Soft->PropertyClass->IsChildOf(UFXSystemAsset::StaticClass()) ||
+                     Soft->PropertyClass->IsChildOf(UMaterialInterface::StaticClass()) ||
+                     Soft->PropertyClass->IsChildOf(UTexture::StaticClass()) ||
+                     Soft->PropertyClass->IsChildOf(USoundBase::StaticClass())))return;
                 const auto Path=Soft->GetPropertyValue(Value).ToSoftObjectPath();
                 if(!Path.IsNull()&&!RequestedDependencies.Contains(Path))
                 {RequestedDependencies.Add(Path);Paths.Add(Path);}
             }
             else if(const auto* Object=CastField<FObjectPropertyBase>(Property))
-                CombatEffects.Add(Object->GetObjectPropertyValue(Value));
+            {
+                if(bNeedsRendering)CombatEffects.Add(Object->GetObjectPropertyValue(Value));
+            }
             else if(const auto* Array=CastField<FArrayProperty>(Property))
             {
                 FScriptArrayHelper Values(Array,Value);
@@ -131,16 +142,17 @@ struct FDungeonMonsterRenderPreparation
         if (!Paths.IsEmpty())
         {
             DependencyPathsRequested += Paths.Num();
-            DependencyLoads.Add(UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths));
+            FStreamableAsyncLoadParams Params;
+            Params.TargetsToStream=MoveTemp(Paths);
+            if(bPrioritize)Params.Priority=FStreamableManager::AsyncLoadHighPriority;
+            DependencyLoads.Add(UAssetManager::GetStreamableManager().RequestAsyncLoad(MoveTemp(Params),TEXT("Dungeon.MonsterDependencies")));
         }
-        if (StartedAt == 0.) StartedAt = FPlatformTime::Seconds();
     }
 
-    bool Pump(double Deadline, FString& Error)
+    bool Pump(double Deadline, FString& Error,bool bNeedsRendering)
     {
         // Dedicated servers and NullRHI test peers still need the gameplay soft
         // dependencies, but cannot provide GPU render/PSO readiness.
-        const bool bNeedsRendering = FApp::CanEverRender();
         if (bNeedsRendering && !bReportedPSOMode)
         {
             bReportedPSOMode = true;
@@ -151,8 +163,16 @@ struct FDungeonMonsterRenderPreparation
         while(AdoptedDependencyLoads<DependencyLoads.Num()&&FPlatformTime::Seconds()<Deadline)
         {
             const auto& Handle=DependencyLoads[AdoptedDependencyLoads];
-            if(Handle.IsValid()&&!Handle->HasLoadCompleted()&&!Handle->WasCanceled())break;
-            if(Handle.IsValid()&&Handle->HasLoadCompleted())
+            if(!Handle.IsValid() || Handle->WasCanceled() || Handle->HasError())
+            {
+                TArray<FSoftObjectPath> Paths;
+                if(Handle.IsValid())Handle->GetRequestedAssets(Paths);
+                Error=FString::Printf(TEXT("地牢怪物依赖加载失败（首项：%s）"),
+                    Paths.IsEmpty()?TEXT("未知"):*Paths[0].ToString());
+                return false;
+            }
+            if(!Handle->HasLoadCompleted())break;
+            if(bNeedsRendering)
             {
                 TArray<UObject*> Loaded;Handle->GetLoadedAssets(Loaded);
                 for(auto* Asset:Loaded)CombatEffects.Add(Asset);
@@ -235,7 +255,9 @@ struct FDungeonMonsterRenderPreparation
         for (const auto& Handle : DependencyLoads)
             if (Handle.IsValid()) bReady &= Handle->HasLoadCompleted() || Handle->WasCanceled();
         for (const auto& Component : Components) bReady &= !Component->IsPSOPrecaching();
-        if (!bReady && FPlatformTime::Seconds() - StartedAt > 120.)
+        if(bReady)StartedAt=0.;
+        else if(StartedAt==0.)StartedAt=FPlatformTime::Seconds();
+        else if (FPlatformTime::Seconds() - StartedAt > 120.)
             Error = TEXT("怪物材质与渲染管线准备超时");
         return bReady;
     }

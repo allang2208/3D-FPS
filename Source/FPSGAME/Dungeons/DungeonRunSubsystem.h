@@ -10,6 +10,7 @@
 class AAuthoredDungeonGenerator;
 class ATargetPoint;
 class UColdSteelStatusModel;
+enum class EDungeonInteriorPreparation : uint8 { Pending, Ready, Failed };
 
 /** Deterministic gameplay streams derived from the layout seed. Never feed layout/dressing/stain streams. */
 namespace DungeonRunDomains
@@ -99,13 +100,16 @@ public:
 
     /** Generator entry: parse manifest+catalog, build the graph, begin a fresh profile run. */
     bool BindCompletedDungeon(AAuthoredDungeonGenerator* InGenerator);
+    bool BindFacilityArrival(AAuthoredDungeonGenerator* InGenerator,int32 InSeed,const FString& PendingManifest);
+    EDungeonInteriorPreparation PrepareFacilityInterior(AAuthoredDungeonGenerator* InGenerator,double Deadline);
+    bool IsFacilityArrivalBoundTo(const AAuthoredDungeonGenerator* InGenerator) const;
     void UnbindDungeon();
 
     void EnsurePlayerRun(UColdSteelStatusModel* Model);
     void RecordRoomDefeat(int32 NodeId);
     void PublishSharedProgress();
     void ApplySharedProgress(const FDungeonSharedProgress& State);
-    void FillNetworkState(class UColdSteelWorldSnapshot* Out) const;
+    void FillNetworkState(class UColdSteelWorldSnapshot* Out,bool bIncludeDungeon=true) const;
     bool ApplyNetworkState(class UColdSteelWorldSnapshot* State);
     bool IsRunActive() const { return bActive; }
     bool IsRunCompleted() const { return bActive&&bCompleted; }
@@ -184,6 +188,21 @@ public:
     FName ActiveShrineBlessing(const APawn* Viewer=nullptr) const { return HasShrineBlessing(Viewer) ? ShrineBlessing : NAME_None; }
 
 private:
+    bool BeginLayout(AAuthoredDungeonGenerator* InGenerator,int32 InSeed,const FString& Manifest);
+    bool BindWelcomeArea(AAuthoredDungeonGenerator* InGenerator,bool bArrivalOnly);
+    EDungeonInteriorPreparation PumpInteriorAreas(AAuthoredDungeonGenerator* InGenerator,double Deadline);
+    void BindMedicalTheme(AAuthoredDungeonGenerator* InGenerator);
+    bool BindInteriorRoom(AAuthoredDungeonGenerator* InGenerator,const FDungeonRunNode& Node);
+    bool BindRoomEncounter(AAuthoredDungeonGenerator* InGenerator,int32 NodeId,class ADungeonThemeEncounter* Area);
+    void FinishRunBinding();
+    void ReleaseArrivalExits();
+    const FString& ProfileLayoutManifest() const;
+    FString ArrivalManifest;
+    TArray<TWeakObjectPtr<class ADungeonRoomGate>> LocalArrivalExits;
+    bool bFacilityArrivalBound=false;
+    int32 InteriorThemeCursor=0;
+    int32 InteriorRoomCursor=0;
+    bool bInteriorPrepared=false;
     bool IsOptionalSideNode(int32 Id) const;
     void IncludeTreasureSideRooms(TArray<int32>& AreaRooms) const;
     bool BindReturnLinks(AAuthoredDungeonGenerator* InGenerator);

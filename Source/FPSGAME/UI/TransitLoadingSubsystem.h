@@ -38,6 +38,10 @@ public:
     void UpdatePreparation(const FText& Status, float Progress);
     void BeginHillsPreparation();
     void BeginDungeonPreparation();
+    bool CanReleaseFixedDungeonEntrance() const;
+    void ReleaseFixedDungeonEntrance();
+    bool TryReleaseFacilityReception();
+    void CompleteFixedDungeonBackground(bool bReceptionAlreadyOpen=false);
     /** Register generated actors after their current assembly job completes. */
     void QueueDungeonResourceWarmup(AActor* Actor);
     void CompletePreparation();
@@ -123,4 +127,5 @@ private:
     FDelegateHandle TravelFailureHandle;
     FString PendingMenuStatus;
     bool bPendingMenuError = false;
+    bool bFixedEntranceReleased=false;
 };

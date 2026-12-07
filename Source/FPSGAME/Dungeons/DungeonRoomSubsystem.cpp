@@ -11,6 +11,7 @@
 #include "Engine/LevelStreamingDynamic.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Components/CapsuleComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
@@ -85,13 +86,38 @@ void UDungeonRoomSubsystem::ApplyInstance(ADungeonRoomState* State)
 {
     if(!Supports(GetWorld())||!State)return;
     RoomState=State;
-    if(LoadedInstance==State->Instance)return;
+    FGuid Desired=State->Instance;
+    const bool bClient=GetWorld()->GetNetMode()==NM_Client;
+    if(bClient && Desired.IsValid())
+    {
+        // Replication of the room descriptor and the owner's entry RPC use different actor
+        // channels. Reconcile both here, including a restored occupant without a pending RPC.
+        bool bWanted=false;
+        for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
+        {
+            const auto* PC=It->Get();
+            const auto* PS=PC&&PC->IsLocalController()?PC->GetPlayerState<AColdSteelPlayerState>():nullptr;
+            if(PS && (PS->bInDungeonRoom || (PS->RoomTransferToken.IsValid() && PS->RoomTransferInstance==Desired)))
+            {bWanted=true;break;}
+        }
+        if(!bWanted)Desired.Invalidate();
+    }
+    if(LoadedInstance==Desired)return;
     if(Streaming)
     {
         Streaming->SetShouldBeVisible(false);Streaming->SetShouldBeLoaded(false);
         Streaming->SetIsRequestingUnloadAndRemoval(true);Retiring.Add(Streaming);Streaming=nullptr;
     }
-    LoadedInstance=State->Instance;bLoadFailed=false;
+    CachedGenerator.Reset();ArrivalCells.Reset();InventoryRunId.Reset();Admitted.Reset();
+    LoadedInstance.Invalidate();bLoadFailed=false;
+    if(bClient && Desired.IsValid())
+    {
+        Retiring.RemoveAll([](const auto& Level){return !Level.IsValid()||Level->GetLevelStreamingState()==ELevelStreamingState::Removed;});
+        // Rapid re-entry can request the identical deterministic package name before its
+        // previous streaming object leaves this world. The room tick retries after removal.
+        if(!Retiring.IsEmpty())return;
+    }
+    LoadedInstance=Desired;
     if(!LoadedInstance.IsValid())return;
     bool Loaded=false;
     Streaming=ULevelStreamingDynamic::LoadLevelInstance(this,TEXT("/Game/GameMaps/L_Dungeon_Randomized"),
@@ -101,15 +127,27 @@ void UDungeonRoomSubsystem::ApplyInstance(ADungeonRoomState* State)
 AAuthoredDungeonGenerator* UDungeonRoomSubsystem::Generator() const
 {
     if(!Streaming||!Streaming->GetLoadedLevel())return nullptr;
+    if(auto* G=CachedGenerator.Get();G&&G->GetLevel()==Streaming->GetLoadedLevel())return G;
     for(AActor* Actor:Streaming->GetLoadedLevel()->Actors)
-        if(auto* G=Cast<AAuthoredDungeonGenerator>(Actor))return G;
+        if(auto* G=Cast<AAuthoredDungeonGenerator>(Actor)){CachedGenerator=G;return G;}
     return nullptr;
 }
 bool UDungeonRoomSubsystem::LocalAssemblyReady(FGuid Instance) const
 {
-    auto* G=Generator();
-    return Instance.IsValid()&&Instance==LoadedInstance&&Streaming&&Streaming->IsLevelVisible()
-        &&G&&G->ActorHasTag(TEXT("DungeonAssembly.Ready"));
+    return LocalReadiness(Instance)==EDungeonRoomReadiness::Complete;
+}
+EDungeonRoomReadiness UDungeonRoomSubsystem::LocalReadiness(FGuid Instance) const
+{
+    if(!Instance.IsValid()||Instance!=LoadedInstance||!RoomState||Instance!=RoomState->Instance)return EDungeonRoomReadiness::Loading;
+    if(bLoadFailed||(Streaming&&Streaming->GetLevelStreamingState()==ELevelStreamingState::FailedToLoad))return EDungeonRoomReadiness::Failed;
+    if(!Streaming||!Streaming->IsLevelVisible())return EDungeonRoomReadiness::Loading;
+    const auto* G=Generator();
+    if(!G||!G->HasActorBegunPlay())return EDungeonRoomReadiness::Loading;
+    if(!G->NetworkFailure.IsEmpty()||G->ActorHasTag(TEXT("DungeonAssembly.Failed")))return EDungeonRoomReadiness::Failed;
+    const auto* Run=UDungeonRunSubsystem::Get(GetWorld());
+    if(!Run||!Run->IsRunActive()||!Run->IsBoundTo(G)||Run->RunId()!=G->NetworkRunId)return EDungeonRoomReadiness::Loading;
+    if(G->ActorHasTag(TEXT("DungeonAssembly.Ready")))return EDungeonRoomReadiness::Complete;
+    return G->IsFacilityArrivalReady()?EDungeonRoomReadiness::Arrival:EDungeonRoomReadiness::Loading;
 }
 ULevel* UDungeonRoomSubsystem::ReadyDungeonLevel() const
 {
@@ -143,15 +181,34 @@ bool UDungeonRoomSubsystem::QueueEntry(const TArray<AColdSteelPlayerState*>& Pla
     {
         FEntry Entry;Entry.Player=PS;Entry.Pawn=PS->GetPawn();Entry.Token=FGuid::NewGuid();Entry.Started=GetWorld()->GetRealTimeSeconds();
         Pending.Add(Entry);PS->RoomTransferToken=Entry.Token;
+        // A returning guest may have unloaded this same instance while another player stayed.
+        PS->LastDungeonLayoutSentRunId.Reset();
+        PS->WorldSnapshotAt=0.;
         ReturnPositions.Add(PS,PS->GetPawn()->GetActorTransform());
         PS->ClientBeginRoomEntry(Entry.Token,RoomState->Instance,PS->GetPawn());
     }
     RoomState->ForceNetUpdate();ApplyInstance(RoomState);return true;
 }
-void UDungeonRoomSubsystem::AcknowledgeEntry(AColdSteelPlayerState* Player,FGuid Token,FGuid Instance,APawn* Pawn)
+void UDungeonRoomSubsystem::AcknowledgeEntry(AColdSteelPlayerState* Player,FGuid Token,FGuid Instance,APawn* Pawn,bool bCompletePreload)
 {
     if(GetWorld()->GetNetMode()==NM_Client||!RoomState||Instance!=RoomState->Instance)return;
-    for(auto& Entry:Pending)if(Entry.Player==Player&&Entry.Token==Token&&Entry.Pawn==Pawn&&Player->GetPawn()==Pawn)Entry.Ready=true;
+    for(auto& Entry:Pending)
+        if(!Entry.Ready&&Entry.Player==Player&&Entry.Token==Token&&Entry.Pawn==Pawn&&Player->GetPawn()==Pawn)
+        {Entry.Ready=true;Entry.bCompletePreload=bCompletePreload;return;}
+}
+void UDungeonRoomSubsystem::FinishClientLoading(AColdSteelPlayerState* Player,FGuid Token,FGuid Instance,bool bSucceeded)
+{
+    if(GetWorld()->GetNetMode()==NM_Client||!Player||!HasInstance()||Instance!=LoadedInstance||!Token.IsValid())return;
+    if(auto* Active=Admitted.Find(Player);Active&&Active->Token==Token)
+    {
+        if(bSucceeded&&!Active->bReturnRequested)Admitted.Remove(Player);
+        else if(!bSucceeded)Active->bReturnRequested=true;
+        return;
+    }
+    if(!bSucceeded)
+        for(int32 I=Pending.Num()-1;I>=0;--I)
+            if(Pending[I].Player==Player&&Pending[I].Token==Token)
+            {FinishEntry(I,TEXT("本机地牢准备失败，你仍在主神空间"));return;}
 }
 void UDungeonRoomSubsystem::CancelEntry(AColdSteelPlayerState* Player,FGuid Token)
 {
@@ -161,11 +218,37 @@ void UDungeonRoomSubsystem::CancelEntry(AColdSteelPlayerState* Player,FGuid Toke
 }
 bool UDungeonRoomSubsystem::FindSpawn(bool Dungeon,APawn* Pawn,FTransform& Out) const
 {
+    const ULevel* Expected=Dungeon?ReadyDungeonLevel():GetWorld()->PersistentLevel.Get();
+    if(!Expected)return false;
+    const auto* Character=Cast<ACharacter>(Pawn);
     for(TActorIterator<APlayerStart> It(GetWorld());It;++It)
     {
-        if(IsDungeonActor(*It)!=Dungeon)continue;
-        FVector Point=It->GetActorLocation();const FRotator Facing=It->GetActorRotation();
-        if(!Pawn||GetWorld()->FindTeleportSpot(Pawn,Point,Facing)){Out=FTransform(Facing,Point);return true;}
+        if(Dungeon?It->GetLevel()!=Expected:IsDungeonActor(*It))continue;
+        const FVector Start=It->GetActorLocation();const FRotator Facing=It->GetActorRotation();
+        if(!Pawn){Out=FTransform(Facing,Start);return true;}
+        const int32 Candidates=Character?17:1;
+        for(int32 I=0;I<Candidates;++I)
+        {
+            FVector Point=Start;
+            if(I)
+            {
+                const double Angle=UE_PI*.25*((I-1)%8);
+                const double Spacing=(Character->GetCapsuleComponent()->GetScaledCapsuleRadius()*2.+10.)*(1+(I-1)/8);
+                Point+=FVector(FMath::Cos(Angle)*Spacing,FMath::Sin(Angle)*Spacing,0.);
+            }
+            if(!GetWorld()->FindTeleportSpot(Pawn,Point,Facing))continue;
+            if((Dungeon||I>0)&&Character)
+            {
+                const FVector Feet=Point-FVector::UpVector*Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+                const FVector Step=FVector::UpVector*(Character->GetCharacterMovement()->MaxStepHeight+5.);
+                FHitResult Hit;
+                if(!GetWorld()->LineTraceSingleByChannel(Hit,Feet+Step,Feet-Step,ECC_Pawn,
+                    FCollisionQueryParams(SCENE_QUERY_STAT(DungeonRoomEntryFloor),false,Pawn)) ||
+                    !Hit.GetActor()||(Dungeon?Hit.GetActor()->GetLevel()!=Expected:IsDungeonActor(Hit.GetActor()))||Cast<APawn>(Hit.GetActor())||
+                    !Character->GetCharacterMovement()->IsWalkable(Hit))continue;
+            }
+            Out=FTransform(Facing,Point);return true;
+        }
     }
     return false;
 }
@@ -184,7 +267,63 @@ void UDungeonRoomSubsystem::FinishEntry(int32 Index,const FString& Reason)
     if(auto* PS=Entry.Player.Get())
     {
         PS->RoomTransferToken.Invalidate();
+        if(!PS->bInDungeonRoom)ReturnPositions.Remove(PS);
         PS->ClientFinishRoomEntry(Entry.Token,PS->bInDungeonRoom,Reason);
+    }
+}
+bool UDungeonRoomSubsystem::MoveToHub(AColdSteelPlayerState* PS)
+{
+    APawn* Pawn=PS->GetPawn();
+    if(!Pawn)return false;
+    if(const auto* Saved=ReturnPositions.Find(PS))
+    {
+        FVector Point=Saved->GetLocation();
+        if(GetWorld()->FindTeleportSpot(Pawn,Point,Saved->Rotator())&&MovePlayer(PS,FTransform(Saved->Rotator(),Point)))return true;
+    }
+    FTransform Target;
+    return FindSpawn(false,Pawn,Target)&&MovePlayer(PS,Target);
+}
+void UDungeonRoomSubsystem::CacheArrivalCells(const UDungeonRunSubsystem& Run)
+{
+    if(!ArrivalCells.IsEmpty())return;
+    if(Run.StartRoomBounds().IsValid)ArrivalCells.Add(Run.StartRoomBounds());
+    for(const auto& Node:Run.AllNodes())
+    {
+        if(Node.Module!=TEXT("FacilityEntrancePassage")&&Node.Module!=TEXT("FacilityReceptionHall")&&Node.Module!=TEXT("FacilityTransit"))continue;
+        if(!Node.Cells.IsEmpty())ArrivalCells.Append(Node.Cells);
+        else if(Node.Volume.IsValid)ArrivalCells.Add(Node.Volume);
+    }
+}
+void UDungeonRoomSubsystem::RecoverFailedPlayers(bool bInstanceFailed)
+{
+    for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
+    {
+        auto* PC=It->Get();auto* PS=PC?PC->GetPlayerState<AColdSteelPlayerState>():nullptr;
+        if(!PS||!PS->bInDungeonRoom)continue;
+        auto* Entry=Admitted.Find(PS);
+        APawn* Pawn=PS->GetPawn();
+        if(bInstanceFailed||(Entry&&Entry->bReturnRequested))
+        {
+            // Without a pawn, clearing membership makes the pending respawn use the hub.
+            if(Pawn&&!MoveToHub(PS))continue;
+            PS->bInDungeonRoom=false;PS->ForceNetUpdate();
+            Admitted.Remove(PS);ReturnPositions.Remove(PS);
+            PS->ClientRoomRegionChanged(false,TEXT("地牢装配失败，已返回主神空间。"));
+            continue;
+        }
+        // A fast authority can finish the deep rooms before this particular guest.
+        if(!Entry||!Pawn||ArrivalCells.IsEmpty())continue;
+        const FVector Here=Pawn->GetActorLocation();
+        if(!ArrivalCells.ContainsByPredicate([&Here](const FBox& Box){return Box.ComputeSquaredDistanceToPoint(Here)<=FMath::Square(25.);}))
+        {
+            if(!MovePlayer(PS,Entry->LastWalkable))
+            {
+                FTransform Spawn;
+                if(FindSpawn(true,Pawn,Spawn))MovePlayer(PS,Spawn);
+            }
+        }
+        else if(const auto* Character=Cast<ACharacter>(Pawn);Character&&Character->GetCharacterMovement()->IsMovingOnGround())
+            Entry->LastWalkable=Pawn->GetActorTransform();
     }
 }
 bool UDungeonRoomSubsystem::ReturnPlayer(AColdSteelPlayerState* PS,AActor* Entrance,bool Confirm,FString& Reason)
@@ -200,14 +339,7 @@ bool UDungeonRoomSubsystem::ReturnPlayer(AColdSteelPlayerState* PS,AActor* Entra
     auto* Model=ColdSteelAuthority::ForPawn(PS->GetPawn());
     if(!Model){Reason=TEXT("个人档案尚未就绪");return false;}
     const FTransform Previous=PS->GetPawn()->GetActorTransform();
-    FTransform Target;bool Found=false;
-    if(const auto* Saved=ReturnPositions.Find(PS))
-    {
-        FVector Point=Saved->GetLocation();
-        if(GetWorld()->FindTeleportSpot(PS->GetPawn(),Point,Saved->Rotator())){Target=FTransform(Saved->Rotator(),Point);Found=true;}
-    }
-    if(!Found)Found=FindSpawn(false,PS->GetPawn(),Target);
-    if(!Found||!MovePlayer(PS,Target)){Reason=TEXT("主神空间落点暂时被占用，请稍后重试");return false;}
+    if(!MoveToHub(PS)){Reason=TEXT("主神空间落点暂时被占用，请稍后重试");return false;}
     const bool WasCompleted=Model->Snapshot().DungeonRun.bCompleted;
     auto* ReturnPC=Cast<APlayerController>(PS->GetOwner());
     if(Final&&(!Run->CompletePlayerReturn(Model)||(!(ReturnPC&&ReturnPC->IsLocalController())&&!PS->SaveShadowToHostDisk())))
@@ -218,7 +350,8 @@ bool UDungeonRoomSubsystem::ReturnPlayer(AColdSteelPlayerState* PS,AActor* Entra
         if(ReturnPC)ReturnPC->ClientSetLocation(Previous.GetLocation(),Previous.Rotator());
         Reason=TEXT("个人通关记录保存失败，已保留在地牢");return false;
     }
-    PS->bInDungeonRoom=false;PS->ForceNetUpdate();PS->ClientRoomRegionChanged(false);
+    Admitted.Remove(PS);ReturnPositions.Remove(PS);
+    PS->bInDungeonRoom=false;PS->ForceNetUpdate();PS->ClientRoomRegionChanged(false,FString());
     if(!HasOccupants()&&Pending.IsEmpty())ReleaseInstance();
     return true;
 }
@@ -229,7 +362,7 @@ void UDungeonRoomSubsystem::ReleaseInstance()
     RetireRetryAt=GetWorld()->GetRealTimeSeconds()+5.;
     const auto* Run=UDungeonRunSubsystem::Get(GetWorld());
     if(auto* Shared=GetWorld()->GetSubsystem<UColdSteelSharedInventorySubsystem>();
-        Shared&&!Shared->RetireDungeonInventory(Run&&Run->IsRunActive()?Run->RunId():FString()))return;
+        Shared&&!Shared->RetireDungeonInventory(Run&&Run->IsRunActive()?Run->RunId():InventoryRunId))return;
     RoomState->Instance.Invalidate();RoomState->ForceNetUpdate();ApplyInstance(RoomState);
     ReturnPositions.Reset();
 }
@@ -237,9 +370,14 @@ void UDungeonRoomSubsystem::Tick(float DeltaTime)
 {
     Accumulator+=DeltaTime;if(Accumulator<.1f)return;Accumulator=0.f;
     RefreshPresentation();
-    if(GetWorld()->GetNetMode()==NM_Client)return;
-    auto* G=Generator();
-    const bool Failed=bLoadFailed||(G&&G->ActorHasTag(TEXT("DungeonAssembly.Failed")));
+    if(GetWorld()->GetNetMode()==NM_Client)
+    {
+        if(RoomState)ApplyInstance(RoomState);
+        return;
+    }
+    const EDungeonRoomReadiness Local=LocalReadiness(LoadedInstance);
+    const bool Failed=Local==EDungeonRoomReadiness::Failed;
+    if(Failed||!Admitted.IsEmpty())RecoverFailedPlayers(Failed);
     for(int32 I=Pending.Num()-1;I>=0;--I)
     {
         const FEntry Entry=Pending[I];auto* PS=Entry.Player.Get();auto* Pawn=Entry.Pawn.Get();
@@ -248,7 +386,7 @@ void UDungeonRoomSubsystem::Tick(float DeltaTime)
         {FinishEntry(I,TEXT("角色已变化或正在重生，出征已取消"));continue;}
         if(Failed||GetWorld()->GetRealTimeSeconds()-Entry.Started>240.)
         {FinishEntry(I,Failed?TEXT("地牢准备失败，你仍在主神空间"):TEXT("地牢准备超时，请重新出征"));continue;}
-        if(!Entry.Ready||!LocalAssemblyReady(LoadedInstance))continue;
+        if(!Entry.Ready||(Local!=EDungeonRoomReadiness::Complete&&(Entry.bCompletePreload||Local!=EDungeonRoomReadiness::Arrival)))continue;
         FTransform Spawn;
         if(!FindSpawn(true,Pawn,Spawn)){FinishEntry(I,TEXT("地牢入口暂时没有安全落点"));continue;}
         auto* Run=UDungeonRunSubsystem::Get(GetWorld());auto* Model=ColdSteelAuthority::ForPawn(Pawn);
@@ -256,14 +394,26 @@ void UDungeonRoomSubsystem::Tick(float DeltaTime)
         if(PS->InventoryRequestPending())continue;
         if(Model->HasUnconfirmedTransactionSave())
         {FinishEntry(I,TEXT("物品交易保存尚待恢复，出征已取消"));continue;}
+        const FTransform PreviousLocation=Pawn->GetActorTransform();
+        if(!MovePlayer(PS,Spawn)){FinishEntry(I,TEXT("地牢入口被占用，请重新出征"));continue;}
+        const auto PreviousRun=Model->Snapshot().DungeonRun;
         PS->bInDungeonRoom=true;
         Run->EnsurePlayerRun(Model);
-        const auto* PC=Cast<APlayerController>(PS->GetOwner());
+        auto* PC=Cast<APlayerController>(PS->GetOwner());
         if(Model->Snapshot().DungeonRun.RunId!=Run->RunId()||(!(PC&&PC->IsLocalController())&&!PS->SaveShadowToHostDisk()))
-        {PS->bInDungeonRoom=false;FinishEntry(I,TEXT("个人地牢记录保存失败"));continue;}
-        if(!MovePlayer(PS,Spawn)){PS->bInDungeonRoom=false;FinishEntry(I,TEXT("地牢入口被占用，请重新出征"));continue;}
-        PS->bInDungeonRoom=true;
+        {
+            PS->bInDungeonRoom=false;
+            auto Restored=Model->Snapshot();Restored.DungeonRun=PreviousRun;
+            Model->CommitState(MoveTemp(Restored));
+            // The pawn left this exact hub transform earlier in this same game-thread call.
+            Pawn->TeleportTo(PreviousLocation.GetLocation(),PreviousLocation.Rotator(),false,true);
+            if(PC){PC->SetControlRotation(PreviousLocation.Rotator());PC->ClientSetLocation(Pawn->GetActorLocation(),PreviousLocation.Rotator());}
+            FinishEntry(I,TEXT("个人地牢记录保存失败，你仍在主神空间"));continue;
+        }
         PS->bClaimedFinalDungeonTreasure=Model->Snapshot().DungeonRun.Claimed.Contains(TEXT("FinalTreasure.Taken"));
+        InventoryRunId=Run->RunId();
+        CacheArrivalCells(*Run);
+        Admitted.Add(PS,FAdmittedPlayer{Entry.Token,Pawn->GetActorTransform(),false});
         PS->ForceNetUpdate();FinishEntry(I,FString());
     }
     if(Pending.IsEmpty()&&!HasOccupants())ReleaseInstance();

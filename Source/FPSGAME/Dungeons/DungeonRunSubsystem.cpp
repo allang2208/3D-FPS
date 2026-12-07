@@ -4,6 +4,7 @@
 #include "AuthoredDungeonGenerator.h"
 #include "FacilityHallEncounter.h"
 #include "DungeonThemeEncounter.h"
+#include "DungeonRoomGate.h"
 #include "DungeonShortcutGate.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
@@ -64,26 +65,34 @@ UDungeonRunSubsystem* UDungeonRunSubsystem::Get(const UWorld* World)
 ULevel* UDungeonRunSubsystem::MapLevel() const
 {
     const auto* G=Generator.Get();
-    if (!bActive || !G || !G->ActorHasTag(TEXT("DungeonAssembly.Ready")) ||
+    if (!bActive || !G || (!bFacilityArrivalBound && !G->ActorHasTag(TEXT("DungeonAssembly.Ready"))) ||
         (!G->NetworkRunId.IsEmpty() && G->NetworkRunId!=CurrentRunId)) return nullptr;
     ULevel* Level=G->GetLevel();
     if (!Level || !Level->bIsVisible) return nullptr;
     const auto* Room=UDungeonRoomSubsystem::Get(GetWorld());
-    return !Room || Room->ReadyDungeonLevel()==Level ? Level : nullptr;
+    return !UDungeonRoomSubsystem::Supports(GetWorld()) || (Room && Room->ReadyDungeonLevel()==Level) ? Level : nullptr;
 }
 
-bool UDungeonRunSubsystem::BindCompletedDungeon(AAuthoredDungeonGenerator* InGenerator)
+bool UDungeonRunSubsystem::IsFacilityArrivalBoundTo(const AAuthoredDungeonGenerator* InGenerator) const
+{
+    return bFacilityArrivalBound && bActive && InGenerator && Generator.Get()==InGenerator &&
+        CurrentRunId==InGenerator->NetworkRunId;
+}
+
+const FString& UDungeonRunSubsystem::ProfileLayoutManifest() const
+{
+    return bFacilityArrivalBound ? ArrivalManifest : Generator->LayoutManifestJson;
+}
+
+bool UDungeonRunSubsystem::BeginLayout(AAuthoredDungeonGenerator* InGenerator,int32 InSeed,const FString& Manifest)
 {
     UnbindDungeon();
-    if (!InGenerator) return false;
-    UWorld* World = GetWorld();
-    if (!World || !World->IsGameWorld()) return false;
-
+    if(!InGenerator || !GetWorld() || InGenerator->GetWorld()!=GetWorld() || !GetWorld()->IsGameWorld())return false;
     Generator = InGenerator;
     // Catalog first: room_ids classify combat rooms while the manifest is parsed.
     ParseCatalog(InGenerator->ModuleCatalogJson);
-    Seed = InGenerator->GeneratedSeed;
-    if (!ParseLayoutManifest(InGenerator->LayoutManifestJson))
+    Seed = InSeed;
+    if (!ParseLayoutManifest(Manifest))
     {
         UE_LOG(LogTemp, Warning, TEXT("[DungeonRun] 布局清单解析失败，运行状态服务未激活。"));
         UnbindDungeon();
@@ -105,104 +114,204 @@ bool UDungeonRunSubsystem::BindCompletedDungeon(AAuthoredDungeonGenerator* InGen
     CurrentRunId = InGenerator->NetworkRunId.IsEmpty()?FString::Printf(TEXT("%d-%08X"),Seed,(uint32)(FDateTime::UtcNow().GetTicks()>>20)):InGenerator->NetworkRunId;
     bActive = true;
 
-    if (World->GetNetMode() != NM_Client)
-    {
-        TArray<int32> HallRooms;
-        TArray<FDungeonRunDoor> ForwardDoors;
-        for (const auto& Node : Nodes)
-            if (AFacilityHallEncounter::IsHall(Node.Module)) HallRooms.Add(Node.Id);
-        // FacilityTransit is the authored three-way junction. Its fourth socket
-        // leads back into reception and belongs inside the same combat area.
-        for (const auto& Node : Nodes)
-            if (Node.Module == TEXT("FacilityTransit"))
-                for (const auto& Door : Node.Doors)
-                    if (!HallRooms.Contains(Door.Neighbor)) ForwardDoors.Add(Door);
-        FActorSpawnParameters ThemeParams;
-        ThemeParams.Owner = InGenerator; ThemeParams.ObjectFlags |= RF_Transient;
-        if (HallRooms.Num() == 2 && ForwardDoors.Num() == 3)
-        {
-            auto* Area = World->SpawnActor<ADungeonThemeEncounter>(ADungeonThemeEncounter::StaticClass(), FTransform::Identity, ThemeParams);
-            if (Area && Area->Configure(this, InGenerator, HallRooms, ForwardDoors)) HallTheme = Area;
-            else if (Area) Area->Destroy();
-        }
-        if (!HallRooms.IsEmpty() && !HallTheme.IsValid())
-            UE_LOG(LogTemp, Error, TEXT("[DungeonTheme] Hall area unavailable: rooms=%d forward_doors=%d; expected two halls and three authored exits."), HallRooms.Num(), ForwardDoors.Num());
-        TArray<int32> MedicalRooms;
-        TArray<FDungeonRunDoor> MedicalBoundaries;
-        for (const auto& Node:Nodes)
-            if (AFacilityHallEncounter::IsMedical(Node.Module)) MedicalRooms.Add(Node.Id);
-        // Include only connectors whose two endpoints belong to this theme.
-        TArray<int32> MedicalAreaRooms=MedicalRooms;
-        for (const auto& Node:Nodes) if (Node.bConnector)
-        {
-            TArray<int32> Neighbors; CollectNeighborRooms(Node.Id,Neighbors);
-            if (Neighbors.Num()>=2 && !Neighbors.ContainsByPredicate([&MedicalRooms](int32 Id){return !MedicalRooms.Contains(Id);}))
-                MedicalAreaRooms.Add(Node.Id);
-        }
-        IncludeTreasureSideRooms(MedicalAreaRooms);
-        for (const auto& Node:Nodes)
-        {
-            // Only the doctor's Entry (+Y) and theatre's Service (+X) face
-            // outside the medical area. Internal room/corridor doors stay free.
-            // Use authored normals: graph depth reverses near the branch merge.
-            FVector LocalOutward;
-            if (Node.Module==TEXT("MedicalDoctorOffice")) LocalOutward=FVector::RightVector;
-            else if (Node.Module==TEXT("AbandonedAnatomyTheatre")) LocalOutward=FVector::ForwardVector;
-            else continue;
-            const FVector Outward=FRotator(0,Node.Yaw,0).RotateVector(LocalOutward);
-            for (const auto& Door:Node.Doors)
-                if (!IsOptionalSideNode(Door.Neighbor)&&FVector::DotProduct(Door.OutwardNormal,Outward)>.9)
-                    MedicalBoundaries.Add(Door);
-        }
-        if (MedicalRooms.Num()==3 && MedicalBoundaries.Num()==2)
-        {
-            auto* Area=World->SpawnActor<ADungeonThemeEncounter>(ADungeonThemeEncounter::StaticClass(),FTransform::Identity,ThemeParams);
-            if (Area && Area->Configure(this,InGenerator,MedicalAreaRooms,MedicalBoundaries,EDungeonThemeObjective::MedicalBoss)) MedicalTheme=Area;
-            else if (Area) Area->Destroy();
-        }
-        if (!MedicalRooms.IsEmpty() && !MedicalTheme.IsValid())
-            UE_LOG(LogTemp,Error,TEXT("[MedicalEncounter] Expected three medical rooms and two outer boundaries; rooms=%d boundaries=%d"),MedicalRooms.Num(),MedicalBoundaries.Num());
-        BindFreightTheme(InGenerator);
-        BindEcologyTheme(InGenerator);
-        BindPowerTheme(InGenerator);
-        BindIncinerationTheme(InGenerator);
-        BindStaffLivingTheme(InGenerator);
-        BindFinalBossTheme(InGenerator);
-        for (const auto& Node : Nodes)
-        {
-            ADungeonThemeEncounter* Area=AFacilityHallEncounter::IsMedical(Node.Module) ? MedicalTheme.Get()
-                : AFacilityHallEncounter::IsFreight(Node.Module) ? FreightTheme.Get()
-                : AFacilityHallEncounter::IsEcology(Node.Module) ? EcologyTheme.Get()
-                : AFacilityHallEncounter::IsPower(Node.Module) ? PowerTheme.Get()
-                : AFacilityHallEncounter::IsIncineration(Node.Module) ? IncinerationTheme.Get()
-                : AFacilityHallEncounter::IsStaffLiving(Node.Module) ? StaffLivingTheme.Get()
-                : AFacilityHallEncounter::IsFinalBossRoom(Node.Module) ? FinalBossTheme.Get()
-                : AFacilityHallEncounter::IsHall(Node.Module) ? HallTheme.Get() : nullptr;
-            if (!Area)
-            {
-                const bool Required=AFacilityHallEncounter::IsHall(Node.Module)||AFacilityHallEncounter::IsMedical(Node.Module)
-                    ||AFacilityHallEncounter::IsFreight(Node.Module)||AFacilityHallEncounter::IsEcology(Node.Module)
-                    ||AFacilityHallEncounter::IsPower(Node.Module)||AFacilityHallEncounter::IsIncineration(Node.Module)
-                    ||AFacilityHallEncounter::IsStaffLiving(Node.Module)||AFacilityHallEncounter::IsFinalBossRoom(Node.Module);
-                if(Required){UnbindDungeon();return false;}
-                continue;
-            }
-            FActorSpawnParameters Params;
-            Params.Owner = InGenerator;
-            Params.ObjectFlags |= RF_Transient;
-            if (auto* Encounter = World->SpawnActor<AFacilityHallEncounter>(AFacilityHallEncounter::StaticClass(), FTransform::Identity, Params))
-            {
-                HallEncounters.Add(Encounter);
-                if(!Encounter->Configure(this, Node.Id, InGenerator, Area)){UnbindDungeon();return false;}
-            }
-            else {UnbindDungeon();return false;}
-        }
-        if(HallTheme.IsValid()&&!BindReturnLinks(InGenerator)){UnbindDungeon();return false;}
-    }
+    return true;
+}
 
+bool UDungeonRunSubsystem::BindRoomEncounter(AAuthoredDungeonGenerator* InGenerator,int32 NodeId,ADungeonThemeEncounter* Area)
+{
+    FActorSpawnParameters Params;
+    Params.Owner=InGenerator;Params.ObjectFlags|=RF_Transient;
+    auto* Encounter=GetWorld()->SpawnActor<AFacilityHallEncounter>(AFacilityHallEncounter::StaticClass(),FTransform::Identity,Params);
+    if(!Encounter)return false;
+    HallEncounters.Add(Encounter);
+    return Encounter->Configure(this,NodeId,InGenerator,Area);
+}
+
+bool UDungeonRunSubsystem::BindWelcomeArea(AAuthoredDungeonGenerator* InGenerator,bool bArrivalOnly)
+{
+    if(!bArrivalOnly && GetWorld()->GetNetMode()==NM_Client)return true;
+    TArray<int32> Halls;
+    TArray<FDungeonRunDoor> ForwardDoors;
+    for(const auto& Node:Nodes)
+        if(AFacilityHallEncounter::IsHall(Node.Module))Halls.Add(Node.Id);
+    if(Halls.IsEmpty())return !bArrivalOnly;
+    // The fourth transit socket opens back into reception, inside this same encounter.
+    for(const auto& Node:Nodes)if(Node.Module==TEXT("FacilityTransit"))
+        for(const auto& Door:Node.Doors)if(!Halls.Contains(Door.Neighbor))ForwardDoors.Add(Door);
+    if(Halls.Num()!=2 || ForwardDoors.Num()!=3)return false;
+    FActorSpawnParameters Params;
+    Params.Owner=InGenerator;Params.ObjectFlags|=RF_Transient;
+    Params.OverrideLevel=InGenerator->GetLevel();
+    if(GetWorld()->GetNetMode()==NM_Client)
+    {
+        // The server's replicated combat gates enforce authority readiness. These three
+        // local grilles additionally protect this client's unfinished collision after a late join.
+        for(FDungeonRunDoor Door:ForwardDoors)
+        {
+            Door.FloorCenter-=Door.OutwardNormal.GetSafeNormal2D()*90.;
+            auto* Gate=GetWorld()->SpawnActor<ADungeonRoomGate>(ADungeonRoomGate::StaticClass(),FTransform::Identity,Params);
+            if(!Gate)return false;
+            Gate->SetReplicates(false);
+            LocalArrivalExits.Add(Gate);
+            if(!Gate->Configure(Door))return false;
+            Gate->SetOpenFraction(0.f);Gate->SetEncounterLocked(true);
+        }
+        return true;
+    }
+    auto* Area=GetWorld()->SpawnActor<ADungeonThemeEncounter>(ADungeonThemeEncounter::StaticClass(),FTransform::Identity,Params);
+    if(!Area)return false;
+    HallTheme=Area;
+    if(!Area->Configure(this,InGenerator,Halls,ForwardDoors))return false;
+    if(bArrivalOnly)Area->HoldArrivalExits(true);
+    for(int32 NodeId:Halls)if(!BindRoomEncounter(InGenerator,NodeId,Area))return false;
+    return true;
+}
+
+void UDungeonRunSubsystem::BindMedicalTheme(AAuthoredDungeonGenerator* InGenerator)
+{
+    UWorld* World=GetWorld();
+    FActorSpawnParameters ThemeParams;ThemeParams.Owner=InGenerator;ThemeParams.ObjectFlags|=RF_Transient;
+    TArray<int32> MedicalRooms;
+    TArray<FDungeonRunDoor> MedicalBoundaries;
+    for (const auto& Node:Nodes)
+        if (AFacilityHallEncounter::IsMedical(Node.Module)) MedicalRooms.Add(Node.Id);
+    // Include only connectors whose two endpoints belong to this theme.
+    TArray<int32> MedicalAreaRooms=MedicalRooms;
+    for (const auto& Node:Nodes) if (Node.bConnector)
+    {
+        TArray<int32> Neighbors; CollectNeighborRooms(Node.Id,Neighbors);
+        if (Neighbors.Num()>=2 && !Neighbors.ContainsByPredicate([&MedicalRooms](int32 Id){return !MedicalRooms.Contains(Id);}))
+            MedicalAreaRooms.Add(Node.Id);
+    }
+    IncludeTreasureSideRooms(MedicalAreaRooms);
+    for (const auto& Node:Nodes)
+    {
+        // Only the doctor's Entry (+Y) and theatre's Service (+X) face
+        // outside the medical area. Internal room/corridor doors stay free.
+        // Use authored normals: graph depth reverses near the branch merge.
+        FVector LocalOutward;
+        if (Node.Module==TEXT("MedicalDoctorOffice")) LocalOutward=FVector::RightVector;
+        else if (Node.Module==TEXT("AbandonedAnatomyTheatre")) LocalOutward=FVector::ForwardVector;
+        else continue;
+        const FVector Outward=FRotator(0,Node.Yaw,0).RotateVector(LocalOutward);
+        for (const auto& Door:Node.Doors)
+            if (!IsOptionalSideNode(Door.Neighbor)&&FVector::DotProduct(Door.OutwardNormal,Outward)>.9)
+                MedicalBoundaries.Add(Door);
+    }
+    if (MedicalRooms.Num()==3 && MedicalBoundaries.Num()==2)
+    {
+        auto* Area=World->SpawnActor<ADungeonThemeEncounter>(ADungeonThemeEncounter::StaticClass(),FTransform::Identity,ThemeParams);
+        if (Area && Area->Configure(this,InGenerator,MedicalAreaRooms,MedicalBoundaries,EDungeonThemeObjective::MedicalBoss)) MedicalTheme=Area;
+        else if (Area) Area->Destroy();
+    }
+    if (!MedicalRooms.IsEmpty() && !MedicalTheme.IsValid())
+        UE_LOG(LogTemp,Error,TEXT("[MedicalEncounter] Expected three medical rooms and two outer boundaries; rooms=%d boundaries=%d"),MedicalRooms.Num(),MedicalBoundaries.Num());
+}
+
+bool UDungeonRunSubsystem::BindInteriorRoom(AAuthoredDungeonGenerator* InGenerator,const FDungeonRunNode& Node)
+{
+    ADungeonThemeEncounter* Area=nullptr;
+    if(AFacilityHallEncounter::IsMedical(Node.Module))Area=MedicalTheme.Get();
+    else if(AFacilityHallEncounter::IsFreight(Node.Module))Area=FreightTheme.Get();
+    else if(AFacilityHallEncounter::IsEcology(Node.Module))Area=EcologyTheme.Get();
+    else if(AFacilityHallEncounter::IsPower(Node.Module))Area=PowerTheme.Get();
+    else if(AFacilityHallEncounter::IsIncineration(Node.Module))Area=IncinerationTheme.Get();
+    else if(AFacilityHallEncounter::IsStaffLiving(Node.Module))Area=StaffLivingTheme.Get();
+    else if(AFacilityHallEncounter::IsFinalBossRoom(Node.Module))Area=FinalBossTheme.Get();
+    else return true;
+    return Area && BindRoomEncounter(InGenerator,Node.Id,Area);
+}
+
+EDungeonInteriorPreparation UDungeonRunSubsystem::PumpInteriorAreas(AAuthoredDungeonGenerator* InGenerator,double Deadline)
+{
+    if(GetWorld()->GetNetMode()==NM_Client || bInteriorPrepared)return EDungeonInteriorPreparation::Ready;
+
+    // Keep the original theme and room order. Each theme owns its gates and each room
+    // registers its encounter once. Neither becomes playable until the full commit.
+    using FThemeBinder=void (UDungeonRunSubsystem::*)(AAuthoredDungeonGenerator*);
+    static constexpr FThemeBinder Themes[]={
+        &UDungeonRunSubsystem::BindMedicalTheme, &UDungeonRunSubsystem::BindFreightTheme,
+        &UDungeonRunSubsystem::BindEcologyTheme, &UDungeonRunSubsystem::BindPowerTheme,
+        &UDungeonRunSubsystem::BindIncinerationTheme, &UDungeonRunSubsystem::BindStaffLivingTheme,
+        &UDungeonRunSubsystem::BindFinalBossTheme
+    };
+    while(InteriorThemeCursor<UE_ARRAY_COUNT(Themes))
+    {
+        if(FPlatformTime::Seconds()>=Deadline)return EDungeonInteriorPreparation::Pending;
+        (this->*Themes[InteriorThemeCursor++])(InGenerator);
+    }
+    while(InteriorRoomCursor<Nodes.Num())
+    {
+        if(FPlatformTime::Seconds()>=Deadline)return EDungeonInteriorPreparation::Pending;
+        if(!BindInteriorRoom(InGenerator,Nodes[InteriorRoomCursor++]))return EDungeonInteriorPreparation::Failed;
+    }
+    if(FPlatformTime::Seconds()>=Deadline)return EDungeonInteriorPreparation::Pending;
+    if(HallTheme.IsValid() && !BindReturnLinks(InGenerator))return EDungeonInteriorPreparation::Failed;
+    bInteriorPrepared=true;
+    return EDungeonInteriorPreparation::Ready;
+}
+
+EDungeonInteriorPreparation UDungeonRunSubsystem::PrepareFacilityInterior(AAuthoredDungeonGenerator* InGenerator,double Deadline)
+{
+    if(!IsFacilityArrivalBoundTo(InGenerator))return EDungeonInteriorPreparation::Failed;
+    const EDungeonInteriorPreparation Result=PumpInteriorAreas(InGenerator,Deadline);
+    if(Result==EDungeonInteriorPreparation::Failed)UnbindDungeon();
+    return Result;
+}
+
+void UDungeonRunSubsystem::ReleaseArrivalExits()
+{
+    for(auto& Gate:LocalArrivalExits)if(Gate.IsValid())Gate->Destroy();
+    LocalArrivalExits.Reset();
+    if(HallTheme.IsValid())HallTheme->HoldArrivalExits(false);
+}
+
+void UDungeonRunSubsystem::FinishRunBinding()
+{
+    AAuthoredDungeonGenerator* InGenerator=Generator.Get();
     BeginProfileRun();InitializeShrine();
-    if(World->GetNetMode()==NM_Client)ApplySharedProgress(InGenerator->SharedProgress);
+    if(GetWorld()->GetNetMode()==NM_Client)ApplySharedProgress(InGenerator->SharedProgress);
     else PublishSharedProgress();
+
+}
+
+bool UDungeonRunSubsystem::BindFacilityArrival(AAuthoredDungeonGenerator* InGenerator,int32 InSeed,const FString& PendingManifest)
+{
+    if(!InGenerator || InGenerator->NetworkRunId.IsEmpty() || PendingManifest.IsEmpty())return false;
+    if(bActive)return IsFacilityArrivalBoundTo(InGenerator) && Seed==InSeed && ArrivalManifest==PendingManifest;
+    if(!BeginLayout(InGenerator,InSeed,PendingManifest))return false;
+    if(!BindWelcomeArea(InGenerator,true)){UnbindDungeon();return false;}
+    ArrivalManifest=PendingManifest;
+    bFacilityArrivalBound=true;
+    FinishRunBinding();
+    return true;
+}
+
+bool UDungeonRunSubsystem::BindCompletedDungeon(AAuthoredDungeonGenerator* InGenerator)
+{
+    if(!InGenerator)return false;
+    if(bActive && !bFacilityArrivalBound && IsBoundTo(InGenerator) && !CurrentRunId.IsEmpty() &&
+        CurrentRunId==InGenerator->NetworkRunId && Seed==InGenerator->GeneratedSeed)return true;
+    const bool bResumeArrival=IsFacilityArrivalBoundTo(InGenerator);
+    if(bResumeArrival)
+    {
+        // A seed can recur. Only continue the same manifest, generator and run identity.
+        if(Seed!=InGenerator->GeneratedSeed || ArrivalManifest!=InGenerator->LayoutManifestJson){UnbindDungeon();return false;}
+    }
+    else
+    {
+        if(!BeginLayout(InGenerator,InGenerator->GeneratedSeed,InGenerator->LayoutManifestJson))return false;
+        if(!BindWelcomeArea(InGenerator,false)){UnbindDungeon();return false;}
+    }
+    if(PumpInteriorAreas(InGenerator,TNumericLimits<double>::Max())!=EDungeonInteriorPreparation::Ready)
+    {UnbindDungeon();return false;}
+    if(bResumeArrival)
+    {
+        ReleaseArrivalExits();
+        bFacilityArrivalBound=false;
+        ArrivalManifest.Reset();
+    }
+    else FinishRunBinding();
 
     int32 CombatCount = 0;
     for (const FDungeonRunNode& N : Nodes) if (N.bCombatRoom) ++CombatCount;
@@ -214,6 +323,9 @@ bool UDungeonRunSubsystem::BindCompletedDungeon(AAuthoredDungeonGenerator* InGen
 void UDungeonRunSubsystem::UnbindDungeon()
 {
     bActive = false;
+    InteriorThemeCursor=0;InteriorRoomCursor=0;bInteriorPrepared=false;
+    for(auto& Gate:LocalArrivalExits)if(Gate.IsValid())Gate->Destroy();
+    LocalArrivalExits.Reset();bFacilityArrivalBound=false;ArrivalManifest.Reset();
     for(auto& Gate:ReturnLinkGates)if(Gate.IsValid())Gate->Destroy();
     ReturnLinkGates.Reset();
     for (auto& Encounter : HallEncounters) if (Encounter.IsValid()) Encounter->Destroy();
@@ -705,7 +817,7 @@ void UDungeonRunSubsystem::BeginProfileRun()
     auto& Run = P.DungeonRun;
     Run.RunId = CurrentRunId;
     Run.Seed = Seed;
-    if(Generator.IsValid()){Run.GeneratorVersion=5;Run.LayoutManifestJson=Generator->LayoutManifestJson;}
+    if(Generator.IsValid()){Run.GeneratorVersion=5;Run.LayoutManifestJson=ProfileLayoutManifest();}
     Run.bCompleted = false;
     // Fresh run: all per-slot kill dedup and room state resets. Legacy Rooms/Connections/Events
     // fields stay untouched (save-compatible, never authored by the randomized dungeon).

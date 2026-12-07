@@ -1,0 +1,14 @@
+{
+  "status": "archived",
+  "items": 349,
+  "files": 9130,
+  "logical_bytes": 3312081925,
+  "dirs": 10197,
+  "reparse_links": 112,
+  "hardlinked_files": 6,
+  "review_png": 17,
+  "review_gif": 0,
+  "manifest_sha256": "6e39ad94b67e6cb17e48955879f711065863b6662803a54cbe48eca8004c49d3",
+  "archive": "F:/FPSGAMEData/trash/HillsFacilitySceneLoadingCloseout20261207/archive-manifest.json",
+  "size_kind": "Logical archived bytes. Same-volume moves and hardlinks do not indicate reclaimed physical disk space."
+}

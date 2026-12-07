@@ -12,8 +12,9 @@ class USceneComponent;
 class APostProcessVolume;
 class UPostProcessComponent;
 class UAudioComponent;
+enum class EDungeonRoomReadiness : uint8 { Loading, Arrival, Complete, Failed };
 
-/** The persistent hub owns this small descriptor; all peers load the same named instance. */
+/** The persistent hub publishes the shared instance name; participating clients stream that level. */
 UCLASS()
 class FPSGAME_API ADungeonRoomState : public AInfo
 {
@@ -49,10 +50,12 @@ public:
     bool HasInstance() const;
     bool QueueEntry(const TArray<AColdSteelPlayerState*>& Players,FString& Reason);
     bool ReturnPlayer(AColdSteelPlayerState* Player,AActor* Portal,bool Confirm,FString& Reason);
-    void AcknowledgeEntry(AColdSteelPlayerState* Player,FGuid Token,FGuid Instance,APawn* Pawn);
+    void AcknowledgeEntry(AColdSteelPlayerState* Player,FGuid Token,FGuid Instance,APawn* Pawn,bool bCompletePreload);
+    void FinishClientLoading(AColdSteelPlayerState* Player,FGuid Token,FGuid Instance,bool bSucceeded);
     void CancelEntry(AColdSteelPlayerState* Player,FGuid Token);
     void ApplyInstance(ADungeonRoomState* State);
     bool LocalAssemblyReady(FGuid Instance) const;
+    EDungeonRoomReadiness LocalReadiness(FGuid Instance) const;
     ULevel* ReadyDungeonLevel() const;
     bool FindSpawn(bool Dungeon,APawn* Pawn,FTransform& Out) const;
     void RefreshPresentation();
@@ -66,17 +69,31 @@ private:
         FGuid Token;
         double Started=0.;
         bool Ready=false;
+        bool bCompletePreload=false;
+    };
+    struct FAdmittedPlayer
+    {
+        FGuid Token;
+        FTransform LastWalkable;
+        bool bReturnRequested=false;
     };
     UPROPERTY(Transient) TObjectPtr<ADungeonRoomState> RoomState;
     UPROPERTY(Transient) TObjectPtr<ULevelStreamingDynamic> Streaming;
     TArray<TWeakObjectPtr<ULevelStreamingDynamic>> Retiring;
     TArray<FEntry> Pending;
     TMap<TWeakObjectPtr<AColdSteelPlayerState>,FTransform> ReturnPositions;
+    TMap<TWeakObjectPtr<AColdSteelPlayerState>,FAdmittedPlayer> Admitted;
+    mutable TWeakObjectPtr<AAuthoredDungeonGenerator> CachedGenerator;
+    TArray<FBox> ArrivalCells;
+    FString InventoryRunId;
     FGuid LoadedInstance;
     float Accumulator=0.f;
     bool bLoadFailed=false;
     double RetireRetryAt=0.;
     bool MovePlayer(AColdSteelPlayerState* Player,const FTransform& Destination);
+    bool MoveToHub(AColdSteelPlayerState* Player);
+    void RecoverFailedPlayers(bool bInstanceFailed);
+    void CacheArrivalCells(const class UDungeonRunSubsystem& Run);
     void FinishEntry(int32 Index,const FString& Reason);
     void ReleaseInstance();
     AAuthoredDungeonGenerator* Generator() const;

@@ -10,9 +10,6 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "TimerManager.h"
-#include "Dom/JsonObject.h"
-#include "Serialization/JsonReader.h"
-#include "Serialization/JsonSerializer.h"
 
 ADungeonThemeEncounter::ADungeonThemeEncounter()
 {
@@ -38,29 +35,9 @@ bool ADungeonThemeEncounter::Configure(UDungeonRunSubsystem* InRun, AAuthoredDun
         // The fixed entry/shrine space is not a generated run node. Start its
         // optional reservations while players are still there, not only in the
         // short generated passage immediately before the welcome encounter.
-        TSharedPtr<FJsonObject> Catalog;
-        if (!PreparationApproachNodes.IsEmpty()
-            && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(InGenerator->ModuleCatalogJson), Catalog)
-            && Catalog.IsValid())
-        {
-            const auto ReadVector = [&Catalog](const TCHAR* Key, FVector& Out)
-            {
-                const TArray<TSharedPtr<FJsonValue>>* Values = nullptr;
-                if (!Catalog->TryGetArrayField(Key, Values) || Values->Num() != 3) return false;
-                double Coordinates[3];
-                for (int32 I = 0; I < 3; ++I)
-                    if (!(*Values)[I].IsValid() || !(*Values)[I]->TryGetNumber(Coordinates[I])) return false;
-                Out = FVector(Coordinates[0], Coordinates[1], Coordinates[2]);
-                return !Out.ContainsNaN();
-            };
-            FVector Min, Max;
-            if (ReadVector(TEXT("reserved_min"), Min) && ReadVector(TEXT("reserved_max"), Max)
-                && Min.X < Max.X && Min.Y < Max.Y && Min.Z < Max.Z)
-            {
-                const FBox EntryVolume(Min, Max);
-                if (EntryVolume.IsInsideOrOn(InRun->EntryPosition())) PreparationStartVolume = EntryVolume;
-            }
-        }
+        if(!PreparationApproachNodes.IsEmpty() && InRun->StartRoomBounds().IsValid &&
+            InRun->StartRoomBounds().IsInsideOrOn(InRun->EntryPosition()))
+            PreparationStartVolume=InRun->StartRoomBounds();
     }
     else
     {
@@ -115,6 +92,32 @@ bool ADungeonThemeEncounter::Configure(UDungeonRunSubsystem* InRun, AAuthoredDun
     return true;
 }
 
+bool ADungeonThemeEncounter::IsGeometryPending() const
+{
+    return !Generator.IsValid() || (Generator->IsPreparationPending() &&
+        !(Objective==EDungeonThemeObjective::WelcomeElite && Run.IsValid() && Run->IsFacilityArrivalBoundTo(Generator.Get())));
+}
+
+void ADungeonThemeEncounter::HoldArrivalExits(bool bHold)
+{
+    if(!HasAuthority() || Objective!=EDungeonThemeObjective::WelcomeElite || bArrivalExitHold==bHold)return;
+    bArrivalExitHold=bHold;
+    if(bHold)
+    {
+        OpenFraction=0.f;
+        for(ADungeonRoomGate* Gate:Gates){Gate->SetEncounterLocked(true);Gate->SetOpenFraction(0.f);}
+        return;
+    }
+    // If combat already closed the exits, its objective still owns them. A defeated
+    // elite during assembly gets the normal gate lift, including its collision timing.
+    if(bCleared){SetActorTickEnabled(true);return;}
+    if(!bBoundaryActivated)
+    {
+        OpenFraction=1.f;
+        for(ADungeonRoomGate* Gate:Gates){Gate->SetOpenFraction(1.f);Gate->SetEncounterLocked(false);}
+    }
+}
+
 void ADungeonThemeEncounter::RegisterHall(AFacilityHallEncounter* Hall)
 {
     if (HasAuthority() && IsValid(Hall) && Hall->GetWorld() == GetWorld()) Halls.AddUnique(Hall);
@@ -131,7 +134,7 @@ void ADungeonThemeEncounter::UpdatePreparation()
     bPlayerOnSpawnApproach = false;
     PreparationRank = INDEX_NONE;
     PreparationDistanceSquared = TNumericLimits<double>::Max();
-    if (!Run.IsValid() || !Run->IsRunActive() || !Generator.IsValid() || Generator->IsPreparationPending()) return;
+    if (!Run.IsValid() || !Run->IsRunActive() || IsGeometryPending()) return;
     bool bAlivePlayer = false;
     for (auto It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
     {
@@ -236,7 +239,7 @@ void ADungeonThemeEncounter::UpdateEncounter()
         return;
     }
     UpdatePreparation();
-    if (Generator->IsPreparationPending()) return;
+    if (IsGeometryPending()) return;
     if (bCleared) return;
     if (!bStarted)
     {
@@ -312,6 +315,7 @@ const TCHAR* ADungeonThemeEncounter::ObjectiveId() const
 void ADungeonThemeEncounter::Tick(float Dt)
 {
     Super::Tick(Dt);
+    if(bArrivalExitHold){SetActorTickEnabled(false);return;}
     if (UsesBoundaryAdmission())
     {
         bool bAllSettled = true;

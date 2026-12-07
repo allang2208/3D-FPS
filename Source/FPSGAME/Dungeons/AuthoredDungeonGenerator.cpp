@@ -1,4 +1,5 @@
 #include "AuthoredDungeonGenerator.h"
+#include "FacilityQuickEntry.h"
 #include "RandomShrine.h"
 #include "DungeonRoomSubsystem.h"
 #include "Net/UnrealNetwork.h"
@@ -67,6 +68,7 @@
 #include "AuthoredDungeonRoomScenes.h"
 #include "../SceneTestPortal.h"
 #include "NavigationSystem.h"
+#include "NavigationData.h"
 #include "NavMesh/NavMeshBoundsVolume.h"
 #include "Components/BrushComponent.h"
 #include "EngineUtils.h"
@@ -355,6 +357,8 @@ struct FAuthoredDungeonBuildState
         TFunction<void()> Run;
         TArray<int32> Resources;
         int32 ReadyCursor=0;
+        bool bArrivalShell=false;
+        bool bArrivalCore=false;
     };
     struct FResourceBatch
     {
@@ -364,11 +368,33 @@ struct FAuthoredDungeonBuildState
         int32 AdoptCursor=0;
     };
     AuthoredDungeon::FPlan Plan;
+    FacilityQuickEntry::FEntrance FixedEntrance;
+    int32 RegionalActorCount=INDEX_NONE,RegionalReveal=0,RegionalPreviewCursor=0;
+    double RegionalReadyAt=0.,NextRegionalProbe=0.,FinalNavigationFenceAt=0.;
+    bool bRegionalBound=false,bRegionalHandoff=false,bSkipRegionalBind=false;
+    struct FHiddenPreview
+    {
+        TWeakObjectPtr<AActor> Actor;
+        bool Hidden=false,Collision=false;
+    };
+    TArray<FHiddenPreview> HiddenPreviews;
+    TSet<int32> ArrivalModules;
+    int32 ArrivalJobEnd=INDEX_NONE;
+    FBox ArrivalBounds{ForceInit};
+    FVector ArrivalNavAnchorA=FVector::ZeroVector,ArrivalNavAnchorB=FVector::ZeroVector;
+    TArray<int32> ArrivalCombatResources;
+    TSet<FString> ArrivalMonsterClasses;
     AuthoredDungeon::JObject Catalog;
     TArray<FJob> Jobs;
     TMap<FString,UObject*> Assets; // Retained by generator's GenerationResources during assembly.
     FDungeonMonsterRenderPreparation MonsterRendering;
     FDungeonGlassRenderPreparation GlassRendering;
+    // Feed the same deduplicating preparation objects in two phases. Far-room
+    // templates must not extend the readiness fence for the reception encounter.
+    TArray<TWeakObjectPtr<UClass>> DeferredMonsterClasses;
+    TArray<TWeakObjectPtr<UWardBreakableGlass>> DeferredGlassPanes;
+    int32 ArrivalCombatResourceCursor=0;
+    bool bArrivalCombatReady=false;
     TSet<FString> SelectedMonsterClasses;
     TMap<FString,TWeakObjectPtr<UInstancedStaticMeshComponent>> InstanceGroups;
     TMap<FString,int32> InstanceCandidates;
@@ -402,6 +428,7 @@ struct FAuthoredDungeonBuildState
     TArray<bool> ResourceReady;
     TArray<FResourceBatch> ResourceBatches;
     int32 ResourceCursor=0,ResourcesCompleted=0,PreviousResourceCount=0;
+    int32 ArrivalPriorityResourceCount=0;
     int32 JobsWhileLoading=0,ResourceWaitSlices=0;
     double LastBudgetMs=0;
     bool bStaging=false,bCommitted=false,bNavigationRequested=false;
@@ -496,10 +523,16 @@ bool UseDungeonLoadingBudget(const AActor* Actor)
     return Actor->GetWorld()->GetNetMode()==NM_Standalone&&Loading&&Loading->IsHoldingGameplayInput();
 }
 
-double DungeonGenerationBudgetSeconds(bool bLoading)
+double DungeonGenerationBudgetSeconds(bool bLoading,bool bPlayingInFacility=false)
 {
-    return FMath::Clamp(double(bLoading?DungeonLoadingBuildBudget.GetValueOnGameThread():
+    const double Budget=FMath::Clamp(double(bLoading?DungeonLoadingBuildBudget.GetValueOnGameThread():
         DungeonBuildBudget.GetValueOnGameThread()),.25,16.)/1000.;
+    if(bLoading || !bPlayingInFacility)return Budget;
+    // On a long rendered frame leave more time to the controls, combat and streaming.
+    // A lower bound keeps distant rooms making progress while the player explores.
+    const double Frame=FApp::GetDeltaTime();
+    const double Scale=Frame>0.?FMath::Clamp(.020/Frame,.35,1.):1.;
+    return FMath::Max(.00025,Budget*Scale);
 }
 
 FText AssemblyStatus(FName Stage)
@@ -540,12 +573,13 @@ void AAuthoredDungeonGenerator::ClearGenerated()
 void AAuthoredDungeonGenerator::GeneratePreview(){Generate(PreviewSeed);}
 void AAuthoredDungeonGenerator::BeginPlay()
 {
-    Super::BeginPlay();if(GetNetMode()==NM_Client){OnRep_NetworkRun();return;}
+    Super::BeginPlay();
     // The background map installer authors the entrance floor before a run
     // exists. Retire that floor with the previous assembly once the new one is ready.
     for(TActorIterator<AActor> It(GetWorld());It;++It)
         if(It->GetOwner()==this&&It->ActorHasTag(TEXT("DungeonFacilityEntryPreview")))
             GeneratedActors.AddUnique(*It);
+    if(GetNetMode()==NM_Client){OnRep_NetworkRun();return;}
     const TCHAR* Option=GetWorld()->URL.GetOption(TEXT("DungeonSeed="),nullptr);
     const int32 Seed=Option?FCString::Atoi(Option):bRandomizeOnEntry?int32(FDateTime::UtcNow().GetTicks()&0x7fffffff):PreviewSeed;
     Generate(Seed);
@@ -556,6 +590,8 @@ void AAuthoredDungeonGenerator::GetLifetimeReplicatedProps(TArray<FLifetimePrope
     DOREPLIFETIME(AAuthoredDungeonGenerator,NetworkRunId);
     DOREPLIFETIME(AAuthoredDungeonGenerator,NetworkSeed);
     DOREPLIFETIME(AAuthoredDungeonGenerator,NetworkFailure);
+    DOREPLIFETIME(AAuthoredDungeonGenerator,AuthorityArrivalRunId);
+    DOREPLIFETIME(AAuthoredDungeonGenerator,AuthorityCompleteRunId);
     DOREPLIFETIME(AAuthoredDungeonGenerator,SharedProgress);
 }
 void AAuthoredDungeonGenerator::OnRep_NetworkRun()
@@ -563,7 +599,8 @@ void AAuthoredDungeonGenerator::OnRep_NetworkRun()
     if(!HasActorBegunPlay()||GetNetMode()!=NM_Client||NetworkRunId.IsEmpty())return;
     if(!NetworkFailure.IsEmpty())
     {
-        CancelAssembly();Tags.AddUnique(TEXT("DungeonAssembly.Failed"));HoldPlayers();
+        if(auto* Loading=DungeonLoading(this))Loading->BeginDungeonPreparation();
+        CancelAssembly();Tags.Remove(TEXT("DungeonAssembly.Ready"));Tags.AddUnique(TEXT("DungeonAssembly.Failed"));HoldPlayers();
         if(auto* Loading=DungeonLoading(this))Loading->FailPreparation(FText::FromString(NetworkFailure));
         return;
     }
@@ -590,13 +627,32 @@ void AAuthoredDungeonGenerator::OnRep_SharedProgress()
 {
     if(auto* Run=UDungeonRunSubsystem::Get(GetWorld()))Run->ApplySharedProgress(SharedProgress);
 }
+
+bool AAuthoredDungeonGenerator::IsFacilityArrivalReady() const
+{
+    if(NetworkRunId.IsEmpty() || !NetworkFailure.IsEmpty() || ActorHasTag(TEXT("DungeonAssembly.Failed")))return false;
+    const bool bLocal=ActorHasTag(TEXT("DungeonAssembly.Ready")) ||
+        (BuildState && BuildState->bRegionalBound && BuildState->Error.IsEmpty());
+    return bLocal && (HasAuthority() || AuthorityArrivalRunId==NetworkRunId || AuthorityCompleteRunId==NetworkRunId);
+}
+
+const FString* AAuthoredDungeonGenerator::GetNetworkLayoutForTransfer() const
+{
+    if(!HasAuthority() || NetworkRunId.IsEmpty() || !NetworkFailure.IsEmpty())return nullptr;
+    if(BuildState)
+    {
+        if(BuildState->bPlanning || !BuildState->Error.IsEmpty() || BuildState->PendingManifest.IsEmpty())return nullptr;
+        return &BuildState->PendingManifest;
+    }
+    return ActorHasTag(TEXT("DungeonAssembly.Ready")) && !LayoutManifestJson.IsEmpty()?&LayoutManifestJson:nullptr;
+}
 void AAuthoredDungeonGenerator::Generate(int32 Seed)
 {
     using namespace AuthoredDungeon;
     if(GetWorld()->IsGameWorld()&&HasAuthority())
     {
         NetworkSeed=Seed;NetworkRunId=FGuid::NewGuid().ToString(EGuidFormats::Digits);
-        NetworkFailure.Reset();SharedProgress={};ForceNetUpdate();
+        NetworkFailure.Reset();AuthorityArrivalRunId.Reset();AuthorityCompleteRunId.Reset();SharedProgress={};ForceNetUpdate();
     }
     CancelAssembly();NetworkActorCounts.Reset();
     Tags.Remove(TEXT("DungeonAssembly.Ready"));Tags.Remove(TEXT("DungeonAssembly.Failed"));
@@ -702,6 +758,28 @@ void AAuthoredDungeonGenerator::Generate(int32 Seed)
     if(Plan.Modules[Plan.Transit].Ports.Num()!=2||Plan.Modules[Plan.Threshold].Ports.Num()!=2||Plan.Modules[Plan.Junction].Ports.Num()!=4)
     {State->Error=TEXT("连接件或岔路房端口数量错误");State->bPlanning=false;PumpAssembly(true);return;}
     const AuthoredDungeon::FSocket Start{Vec(Catalog,TEXT("start_position")),Vec(Catalog,TEXT("start_normal")),-1};
+    // The fixed workshop and its barrier are independent of the async layout search.
+    if(State->bRuntime && GenerationSerial==1 && FacilityQuickEntry::IsSelected(this))
+    {
+        const JObject* Flow=nullptr;
+        const JObject* Connection=nullptr;
+        const TArray<TSharedPtr<FJsonValue>>* Clear=nullptr;
+        FString Revision,MeshPath;
+        if(Catalog->TryGetObjectField(TEXT("facility_flow"),Flow) &&
+           (*Flow)->TryGetStringField(TEXT("fixed_start_revision"),Revision) && Revision==TEXT("original_workshop_shrine_entry_20261008") &&
+           Catalog->TryGetObjectField(TEXT("start_connection"),Connection) && (*Connection)->TryGetStringField(TEXT("mesh"),MeshPath) &&
+           (*Connection)->TryGetArrayField(TEXT("exit_clear_m"),Clear) && Clear->Num()==2)
+        {
+            auto& Entrance=State->FixedEntrance;
+            Entrance.Bounds=Plan.Reserved.ShiftBy(RuntimeOffset());
+            Entrance.Socket=Start.P+RuntimeOffset();
+            Entrance.Outward=Start.N.GetSafeNormal2D();
+            Entrance.Opening=FVector2D((*Clear)[0]->AsNumber(),(*Clear)[1]->AsNumber())*100.;
+            Entrance.ConnectorPackage=FName(*FPackageName::ObjectPathToPackageName(MeshPath));
+            Entrance.bEnabled=!Entrance.Outward.IsNearlyZero() && Entrance.Opening.X>0 && Entrance.Opening.Y>0 &&
+                FMath::IsFinite(Entrance.Opening.X) && FMath::IsFinite(Entrance.Opening.Y) && !Entrance.ConnectorPackage.IsNone();
+        }
+    }
     Plan.SearchProgress=&State->SearchAttempt;
     Plan.SearchProgressLimit=&State->SearchAttemptLimit;
     Plan.CancelRequested=&State->CancelRequested;
@@ -899,7 +977,35 @@ void AAuthoredDungeonGenerator::PrepareAssembly()
     const int32 EntryNode=Plan.EntryPiece(EntrySocket);
     if(EntryNode==INDEX_NONE){State->Error=TEXT("地牢入口没有匹配的实体接口");return;}
     ConnectLights(Plan.Pieces.Num(),EntryNode,EntrySocket.P);
-    const auto ProgressionDepths=Plan.PieceDepths(EntryNode,Plan.PieceGraph(false));
+    const auto Connections=Plan.PieceGraph(false);
+    const auto ProgressionDepths=Plan.PieceDepths(EntryNode,Connections);
+    int32 ArrivalReception=INDEX_NONE,ArrivalTransit=INDEX_NONE;
+    const bool bFixedEntry=State->bRuntime && GenerationSerial==1 && FacilityQuickEntry::IsSelected(this);
+    if(Plan.bPairedFacility && Plan.Pieces[EntryNode].Module==Plan.FacilityEntrance)
+    {
+        for(int32 Next:Connections[EntryNode])
+            if(Plan.Pieces[Next].Module==Plan.FacilityReception){ArrivalReception=Next;break;}
+        if(ArrivalReception!=INDEX_NONE)
+            for(int32 Next:Connections[ArrivalReception])
+                if(Plan.Pieces[Next].Module==Plan.Junction && Plan.Modules[Plan.Junction].Id==TEXT("FacilityTransit"))
+                {ArrivalTransit=Next;break;}
+    }
+    // A client has already cancelled its waiting state before it accepts the server's
+    // first layout. The committed runtime report distinguishes a replacement from that first build.
+    const bool bHallTopology=ArrivalTransit!=INDEX_NONE && Connections[EntryNode].Num()==1 &&
+        Connections[ArrivalReception].Num()==2 && Connections[ArrivalTransit].Num()==4;
+    const auto* Run=State->bRuntime?UDungeonRunSubsystem::Get(GetWorld()):nullptr;
+    const bool bRegional=bHallTopology && State->bRuntime && LastGenerationMetricsJson.IsEmpty() &&
+        (GenerationSerial==1 || GetNetMode()==NM_Client) && Run && !Run->IsBoundTo(this) &&
+        FacilityQuickEntry::WantsRegionalAssembly(this);
+    if(bRegional)
+    {
+        State->ArrivalModules={EntryNode,ArrivalReception,ArrivalTransit};
+        State->ArrivalBounds=Plan.Reserved.ShiftBy(Offset);
+        for(int32 Module:State->ArrivalModules)State->ArrivalBounds+=Plan.Pieces[Module].Bounds.ShiftBy(Offset);
+    }
+    const bool bSeparateHallGroups=bRegional || (bHallTopology && State->bRuntime && GetNetMode()!=NM_Standalone);
+    const bool bArrivalPrefix=bFixedEntry && EntryNode==0 && ArrivalReception==1;
     // Choose bounded visual recipes only after the socket plan is complete. The route RNG
     // and shared module data remain untouched; manifest and assembly use the same choices.
     TArray<JObject> SceneModules;
@@ -1075,6 +1181,15 @@ void AAuthoredDungeonGenerator::PrepareAssembly()
         }
         TArray<TSharedPtr<FJsonValue>> NavigationJson;
         for(const FVector& Anchor:NavigationAnchors)NavigationJson.Add(MakeShared<FJsonValueArray>(JsonVector(P.Transform.TransformPosition(Anchor))));
+        if(bRegional && (I==ArrivalReception || I==ArrivalTransit))
+        {
+            // Prefer a real aisle/port approach inside each room. A visual bounding-box
+            // center can be on furniture or on the wrong storey.
+            FVector Floor=NavigationAnchors.IsEmpty()?FVector::ZeroVector:NavigationAnchors[0];
+            for(const FVector& Point:NavigationAnchors)
+                if(Point.SizeSquared()<Floor.SizeSquared())Floor=Point;
+            (I==ArrivalReception?State->ArrivalNavAnchorA:State->ArrivalNavAnchorB)=P.Transform.TransformPosition(Floor)+Offset;
+        }
         N->SetArrayField(TEXT("navigation_anchors"),NavigationJson);
         if(P.LinkTurns>=0){N->SetNumberField(TEXT("entry_link_turns"),P.LinkTurns);N->SetNumberField(TEXT("entry_link_cm"),P.LinkLength);}
         if(P.Side>=0)N->SetStringField(TEXT("side_socket"),Plan.Modules[P.Module].SideSockets[P.Side].Data->GetStringField(TEXT("id")));
@@ -1122,8 +1237,15 @@ void AAuthoredDungeonGenerator::PrepareAssembly()
         // A shared asset must remain a dependency of every job using it.
         if(State->bRuntime)PendingJobResources.AddUnique(Resource);
     };
-    auto QueueJob=[State,&PendingJobResources](FAuthoredDungeonBuildState::FJob Job)
+    int32 JobModule=INDEX_NONE;
+    auto QueueJob=[State,&PendingJobResources,&JobModule](FAuthoredDungeonBuildState::FJob Job,bool bArrivalShell=false)
     {
+        Job.bArrivalShell=bArrivalShell;
+        // Dressing needs the complete occupancy scene and scatter order. Atmosphere
+        // sites are presented later by the existing lighting/atmosphere commit.
+        Job.bArrivalCore=State->ArrivalModules.Contains(JobModule) &&
+            Job.Stage!=TEXT("Dungeon.Dressing") && Job.Stage!=TEXT("Dungeon.Atmosphere") &&
+            Job.Stage!=TEXT("Dungeon.WardFurniture") && Job.Stage!=TEXT("Dungeon.WardBlood");
         Job.Resources=MoveTemp(PendingJobResources);
         State->Jobs.Add(MoveTemp(Job));
     };
@@ -1139,9 +1261,14 @@ void AAuthoredDungeonGenerator::PrepareAssembly()
     if(State->bRuntime&&Plan.Pieces.ContainsByPredicate([&Plan](const FPlaced& Piece)
         {return AFacilityHallEncounter::IsHall(Plan.Modules[Piece.Module].Id);}))
     {
-        for(const FString& Path:AFacilityHallEncounter::SelectedMonsterClassPaths(State->Seed))State->SelectedMonsterClasses.Add(Path);
+        for(const FString& Path:AFacilityHallEncounter::SelectedMonsterClassPaths(State->Seed))
+        {
+            State->SelectedMonsterClasses.Add(Path);
+            if(bRegional)State->ArrivalMonsterClasses.Add(Path);
+        }
         for(const FString& Path:AFacilityHallEncounter::PreparationAssetPaths(State->Seed))QueueAsset(Path);
         for(const FString& Path:ADungeonRoomGate::AssetPaths())QueueAsset(Path);
+        if(bRegional)State->ArrivalCombatResources=PendingJobResources;
     }
     if(State->bRuntime&&Plan.Pieces.ContainsByPredicate([&Plan](const FPlaced& Piece)
         {return AFacilityHallEncounter::IsMedical(Plan.Modules[Piece.Module].Id);}))
@@ -1238,6 +1365,10 @@ void AAuthoredDungeonGenerator::PrepareAssembly()
     for(int32 Index=0;Index<Plan.Pieces.Num();++Index)
     {
         FPlaced Piece=Plan.Pieces[Index];const JObject D=SceneModules[Index];
+        JobModule=Index;
+        const bool bArrivalPiece=bFixedEntry && ArrivalReception!=INDEX_NONE && (Index==EntryNode || Index==ArrivalReception);
+        // Match grouping on network peers even when a peer requests complete preload.
+        const bool bHallGroup=bSeparateHallGroups && (Index==EntryNode || Index==ArrivalReception || Index==ArrivalTransit);
         Piece.Transform.AddToTranslation(Offset);Piece.Bounds=Piece.Bounds.ShiftBy(Offset);
         for(FBox& Cell:Piece.Cells)Cell=Cell.ShiftBy(Offset);
         QueueAtmosphere(D,TEXT("atmosphere_sites"),Piece.Transform,Index);
@@ -1279,7 +1410,8 @@ void AAuthoredDungeonGenerator::PrepareAssembly()
                 &&PartMeshPath==TEXT("/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_Mirror_V4");
             QueueAsset(PartMeshPath);
             for(const auto& M:Part->GetArrayField(TEXT("materials")))QueueAsset(M->AsString());
-            const FString Key=InstanceKey(Part,Piece,bOptimizeLights);
+            FString Key=InstanceKey(Part,Piece,bOptimizeLights);
+            if(bHallGroup)Key+=TEXT("|Arrival");
             if(!bFacilityMirror&&!PartIsFluid(Part)&&!Part->HasField(TEXT("half_size")))++State->InstanceCandidates.FindOrAdd(Key);
             const FName Stage=Dressing?TEXT("Dungeon.Dressing"):Part->GetBoolField(TEXT("collision"))?TEXT("Dungeon.MeshCollision"):TEXT("Dungeon.MeshVisuals");
             QueueJob({Stage,[this,State,Part,Piece,Index,Params,bOptimizeLights,Key,Dressing,bDressRooms,bFacilityMirror,D]()
@@ -1409,7 +1541,7 @@ void AAuthoredDungeonGenerator::PrepareAssembly()
             }
             if(auto* WaterFX=GetWorld()->GetSubsystem<URiverPilotFXSubsystem>())WaterFX->RegisterWaterSurface(C);
             ++State->Parts;
-            }});
+            }},bArrivalPiece && !Dressing);
         }
         const TArray<TSharedPtr<FJsonValue>>* WardAssets=nullptr;
         if(D->TryGetArrayField(TEXT("runtime_assets"),WardAssets))
@@ -1695,31 +1827,59 @@ void AAuthoredDungeonGenerator::PrepareAssembly()
         FBox Bounds(ForceInit);for(const auto& Piece:State->Plan.Pieces) Bounds+=Piece.Bounds;
         State->DressingScene.AddPlacedActors(GetWorld(),this,Bounds.ShiftBy(RuntimeOffset()));
     }});
-    // Build every module's collidable structure first. Each actor's physics is drained
-    // by PumpAssembly before the next job; dressing still sees all geometry/fixed props.
-    State->Jobs.StableSort([](const auto& A,const auto& B)
+    // Preserve the dependency order within each group: frames precede glass actors,
+    // props precede dependent fixtures, and all occupied geometry precedes dressing.
+    State->Jobs.StableSort([bRegional,bArrivalPrefix](const auto& A,const auto& B)
     {
-        auto Rank=[](FName Stage)
+        auto Rank=[bRegional,bArrivalPrefix](const auto& Job)
         {
+            const FName Stage=Job.Stage;
             if(Stage==TEXT("Dungeon.Resources"))return 0;
-            if(Stage==TEXT("Dungeon.MeshCollision"))return 1;
-            if(Stage==TEXT("Dungeon.MeshVisuals"))return 2;
-            if(Stage==TEXT("Dungeon.Lights"))return 3;
-            if(Stage==TEXT("Dungeon.DressingScene"))return 5;
-            if(Stage==TEXT("Dungeon.Dressing"))return 6;
-            if(Stage==TEXT("Dungeon.WardFurniture"))return 7;
-            if(Stage==TEXT("Dungeon.WardBlood"))return 8;
-            return 4;
+            const bool bPriority=Job.bArrivalCore || (!bRegional && bArrivalPrefix && Job.bArrivalShell);
+            const int32 Base=bPriority?1:10;
+            if(Stage==TEXT("Dungeon.MeshCollision"))return Base;
+            if(Stage==TEXT("Dungeon.MeshVisuals"))return Base+1;
+            if(Stage==TEXT("Dungeon.Lights"))return Base+2;
+            if(Stage==TEXT("Dungeon.DressingScene"))return Base+4;
+            if(Stage==TEXT("Dungeon.Dressing"))return Base+5;
+            if(Stage==TEXT("Dungeon.WardFurniture"))return Base+6;
+            if(Stage==TEXT("Dungeon.WardBlood"))return Base+7;
+            return Base+3;
         };
-        return Rank(A.Stage)<Rank(B.Stage);
+        return Rank(A)<Rank(B);
     });
+    if(bRegional)
+    {
+        State->ArrivalJobEnd=0;
+        while(State->Jobs.IsValidIndex(State->ArrivalJobEnd))
+        {
+            const auto& Job=State->Jobs[State->ArrivalJobEnd];
+            if(!Job.bArrivalCore && Job.Stage!=TEXT("Dungeon.Resources"))break;
+            ++State->ArrivalJobEnd;
+        }
+    }
     // Match requests to the existing dependency-safe assembly order. Later decor
     // and delayed-use assets must not occupy every slot ahead of the first shell.
     State->ResourceReady.Init(false,State->ResourcePaths.Num());
     TArray<bool> Scheduled;
     Scheduled.Init(false,State->ResourcePaths.Num());
-    for(const auto& Job:State->Jobs)for(int32 Resource:Job.Resources)
-        if(!Scheduled[Resource]){Scheduled[Resource]=true;State->ResourceLoadOrder.Add(Resource);}
+    auto Schedule=[State,&Scheduled](const TArray<int32>& Resources)
+    {
+        for(int32 Resource:Resources)
+            if(!Scheduled[Resource]){Scheduled[Resource]=true;State->ResourceLoadOrder.Add(Resource);}
+    };
+    if(bRegional)
+    {
+        for(int32 I=0;I<State->ArrivalJobEnd;++I)
+            if(State->Jobs[I].Stage==TEXT("Dungeon.MeshCollision"))Schedule(State->Jobs[I].Resources);
+        // Let hall monster soft dependencies and render preparation overlap the local fit-out.
+        Schedule(State->ArrivalCombatResources);
+        for(int32 I=0;I<State->ArrivalJobEnd;++I)Schedule(State->Jobs[I].Resources);
+    }
+    else if(bFixedEntry && ArrivalReception!=INDEX_NONE)
+        for(const auto& Job:State->Jobs)if(Job.bArrivalShell)Schedule(Job.Resources);
+    State->ArrivalPriorityResourceCount=State->ResourceLoadOrder.Num();
+    for(const auto& Job:State->Jobs)Schedule(Job.Resources);
     for(int32 Resource=0;Resource<State->ResourcePaths.Num();++Resource)
         if(!Scheduled[Resource])State->ResourceLoadOrder.Add(Resource);
     State->PhaseMs.Add(TEXT("Dungeon.PrepareJobs"),(FPlatformTime::Seconds()-PrepareStarted)*1000.);
@@ -1728,7 +1888,14 @@ void AAuthoredDungeonGenerator::PrepareAssembly()
 void AAuthoredDungeonGenerator::OwnGenerated(AActor* Actor,int32 ModuleIndex)
 {
     if (Actor && BuildState->bRuntime && GetNetMode()!=NM_DedicatedServer && FApp::CanEverRender())
-        BuildState->GlassRendering.Add(Actor->FindComponentByClass<UWardBreakableGlass>());
+    {
+        if(auto* Pane=Actor->FindComponentByClass<UWardBreakableGlass>())
+        {
+            if(BuildState->ArrivalJobEnd!=INDEX_NONE && !BuildState->ArrivalModules.Contains(ModuleIndex))
+                BuildState->DeferredGlassPanes.Add(Pane);
+            else BuildState->GlassRendering.Add(Pane);
+        }
+    }
     if(Actor&&GetWorld()->IsGameWorld())
     {
         const FString Key=FString::Printf(TEXT("DGN_%d_%s_%08x"),ModuleIndex,*Actor->GetClass()->GetName(),FCrc::StrCrc32(*Actor->GetActorTransform().ToString()));
@@ -1767,9 +1934,15 @@ UObject* AAuthoredDungeonGenerator::ResolveGenerationAsset(const FString& Path)
     BuildState->Assets.Add(Path,Asset);++BuildState->AssetResolutions;
     if(Asset)GenerationResources.Add(Asset);
     else BuildState->Error=TEXT("地牢资源无法载入：")+Path;
-    if (Asset && BuildState->bRuntime && GetNetMode() != NM_DedicatedServer &&
-        BuildState->SelectedMonsterClasses.Contains(Path))
-        BuildState->MonsterRendering.AddClass(Cast<UClass>(Asset));
+    if(Asset && BuildState->bRuntime && BuildState->SelectedMonsterClasses.Contains(Path))
+    {
+        UClass* Class=Cast<UClass>(Asset);
+        if(!Class)BuildState->Error=TEXT("遭遇资源不是怪物类：")+Path;
+        else if(BuildState->ArrivalJobEnd!=INDEX_NONE && !BuildState->ArrivalMonsterClasses.Contains(Path))
+            BuildState->DeferredMonsterClasses.AddUnique(Class);
+        else BuildState->MonsterRendering.AddClass(Class,GetNetMode()!=NM_DedicatedServer && FApp::CanEverRender(),
+            BuildState->ArrivalJobEnd!=INDEX_NONE && BuildState->ArrivalMonsterClasses.Contains(Path));
+    }
     return Asset;
 }
 
@@ -1827,7 +2000,10 @@ bool AAuthoredDungeonGenerator::PumpGenerationResources(double Deadline,int32 Ma
     {
         FAuthoredDungeonBuildState::FResourceBatch Batch;
         FStreamableAsyncLoadParams Params;
-        for(int32 I=0;I<BatchSize&&State.ResourceCursor<State.ResourceLoadOrder.Num();++I)
+        const bool bArrivalBatch=State.ResourceCursor<State.ArrivalPriorityResourceCount;
+        const int32 End=bArrivalBatch?State.ArrivalPriorityResourceCount:State.ResourceLoadOrder.Num();
+        if(bArrivalBatch)Params.Priority=FStreamableManager::AsyncLoadHighPriority;
+        for(int32 I=0;I<BatchSize&&State.ResourceCursor<End;++I)
         {
             const int32 Resource=State.ResourceLoadOrder[State.ResourceCursor++];
             Batch.Resources.Add(Resource);Params.TargetsToStream.Add(GenerationAssetPath(State.ResourcePaths[Resource]));
@@ -1854,6 +2030,8 @@ void AAuthoredDungeonGenerator::CancelGenerationResources()
         if(Batch.Handle)Batch.Handle->CancelHandle();
     BuildState->ResourceBatches.Reset();
     BuildState->MonsterRendering.CancelDependencyLoads();
+    BuildState->DeferredMonsterClasses.Reset();
+    BuildState->DeferredGlassPanes.Reset();
     FPSResourceLifecycle::Record(this,TEXT("Dungeon.AfterCancelRequests"),{
         {TEXT("resource_batches"),BuildState->ResourceBatches.Num()},
         {TEXT("monster_dependency_handles"),BuildState->MonsterRendering.DependencyLoads.Num()},
@@ -1896,7 +2074,27 @@ void AAuthoredDungeonGenerator::Tick(float DeltaSeconds)
         return;
     }
     if(!BuildState)return;
-    HoldPlayers();
+    auto& Entrance=BuildState->FixedEntrance;
+    if(Entrance.bOpen)
+    {
+        auto* Loading=DungeonLoading(this);
+        if((Loading && Loading->IsCompletePreloadSelected()) || !Entrance.Maintain(*this))
+        {
+            if(Loading)Loading->BeginDungeonPreparation();
+            Entrance.Close();
+            Entrance.Status=TEXT("returned_to_full_preparation");
+        }
+    }
+    else if(Entrance.bEnabled && BuildState->Error.IsEmpty())
+    {
+        if(auto* Loading=DungeonLoading(this);Loading && Entrance.TryOpen(*this,*Loading))
+        {
+            ReleasePlayers();
+            DungeonPerformance::FMarker::Record(this,TEXT("Dungeon.FixedEntrancePlayable"),FString::FromInt(BuildState->Seed));
+        }
+    }
+    if(BuildState->bRegionalBound && !BuildState->bRegionalHandoff)ReleaseFacilityArrivalInput();
+    if(!Entrance.bOpen && !BuildState->bRegionalHandoff)HoldPlayers();
     if(BuildState->bPlanning)
     {
         if(auto* Loading=DungeonLoading(this))
@@ -1912,13 +2110,108 @@ void AAuthoredDungeonGenerator::Tick(float DeltaSeconds)
     PumpAssembly(false);
 }
 
+bool AAuthoredDungeonGenerator::RequestDungeonNavigation()
+{
+    auto& State=*BuildState;
+    if(State.bNavigationRequested)return true;
+    auto* Nav=FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+    if(!Nav)return false;
+    ANavMeshBoundsVolume* Volume=nullptr;
+    for(TActorIterator<ANavMeshBoundsVolume> It(GetWorld());It;++It)
+        if(It->GetLevel()==GetLevel() && It->ActorHasTag(TEXT("DungeonRouteNavigation"))){Volume=*It;break;}
+    if(!Volume || !Volume->GetBrushComponent())return false;
+    FBox Bounds=State.Plan.Reserved;
+    for(const auto& Piece:State.Plan.Pieces)Bounds+=Piece.Bounds;
+    Bounds=Bounds.ShiftBy(RuntimeOffset()).ExpandBy(FVector(250,250,350));
+    // Establish the final extent once; subsequently registered geometry dirties its own nav tiles.
+    Volume->GetBrushComponent()->SetMobility(EComponentMobility::Movable);
+    Volume->SetActorLocation(Bounds.GetCenter());Volume->SetActorScale3D(Bounds.GetSize()/100.);
+    Volume->UpdateComponentTransforms();Nav->OnNavigationBoundsUpdated(Volume);
+    State.bNavigationRequested=true;State.NavigationRequestedAt=FPlatformTime::Seconds();
+    return true;
+}
+
+void AAuthoredDungeonGenerator::PumpFacilityArrival(double Deadline,bool bEncounterResourcesReady)
+{
+    auto& State=*BuildState;
+    if(State.RegionalActorCount==INDEX_NONE || State.bRegionalBound || State.bSkipRegionalBind ||
+        !State.Error.IsEmpty())return;
+    // Only saved entrance previews can be temporarily hidden and restored on cancellation.
+    while(!State.bCommitted && State.RegionalPreviewCursor<State.PreviousActors.Num())
+    {
+        AActor* Actor=State.PreviousActors[State.RegionalPreviewCursor++];
+        if(IsValid(Actor))
+        {
+            if(!Actor->ActorHasTag(TEXT("DungeonFacilityEntryPreview"))){State.bSkipRegionalBind=true;return;}
+            State.HiddenPreviews.Add({Actor,Actor->IsHidden(),Actor->GetActorEnableCollision()});
+            Actor->SetActorHiddenInGame(true);Actor->SetActorEnableCollision(false);
+        }
+        if(FPlatformTime::Seconds()>=Deadline)return;
+    }
+    while(State.RegionalReveal<State.RegionalActorCount)
+    {
+        AActor* Actor=GeneratedActors[State.RegionalReveal++];
+        if(IsValid(Actor))Actor->SetActorHiddenInGame(false);
+        if(FPlatformTime::Seconds()>=Deadline)return;
+    }
+    const double Now=FPlatformTime::Seconds();
+    if(Now<State.NextRegionalProbe)return;
+    State.NextRegionalProbe=Now+.15;
+    if(GetNetMode()!=NM_Client && !RequestDungeonNavigation())return;
+    if(!bEncounterResourcesReady || (!HasAuthority() && AuthorityArrivalRunId!=NetworkRunId && AuthorityCompleteRunId!=NetworkRunId))return;
+    FVector Floors[2];
+    const FVector Anchors[]={State.ArrivalNavAnchorA,State.ArrivalNavAnchorB};
+    for(int32 I=0;I<2;++I)
+    {
+        FHitResult Hit;
+        if(!GetWorld()->LineTraceSingleByChannel(Hit,Anchors[I]+FVector(0,0,110),Anchors[I]-FVector(0,0,140),ECC_Pawn) ||
+            !Hit.GetActor() || Hit.GetActor()->GetOwner()!=this || Hit.ImpactNormal.Z<.7 ||
+            !State.ArrivalBounds.IsInsideOrOn(Hit.ImpactPoint))return;
+        Floors[I]=Hit.ImpactPoint;
+    }
+    if(HasAuthority())
+    {
+        if(Now-State.NavigationRequestedAt<.25)return;
+        auto* Nav=FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+        auto* Data=Nav?Nav->GetDefaultNavDataInstance(FNavigationSystem::DontCreate):nullptr;
+        FNavLocation A,B;
+        if(!Data || !Nav->ProjectPointToNavigation(Floors[0],A,FVector(90,90,80),Data) ||
+            !Nav->ProjectPointToNavigation(Floors[1],B,FVector(90,90,80),Data))return;
+        FPathFindingQuery Path(this,*Data,A.Location,B.Location);
+        Path.SetAllowPartialPaths(false);
+        if(!Nav->TestPathSync(Path,EPathFindingMode::Regular))return;
+    }
+    auto* Run=UDungeonRunSubsystem::Get(GetWorld());
+    if(!Run || !Run->BindFacilityArrival(this,State.Seed,State.PendingManifest))
+    {State.bSkipRegionalBind=true;return;}
+    State.bRegionalBound=true;State.RegionalReadyAt=FPlatformTime::Seconds();
+    if(HasAuthority()){AuthorityArrivalRunId=NetworkRunId;ForceNetUpdate();}
+    DungeonPerformance::FMarker::Record(this,TEXT("Dungeon.FacilityReceptionReady"),NetworkRunId);
+    ReleaseFacilityArrivalInput();
+}
+
+void AAuthoredDungeonGenerator::ReleaseFacilityArrivalInput()
+{
+    auto& State=*BuildState;
+    if(State.bRegionalHandoff || !IsFacilityArrivalReady())return;
+    if(!UDungeonRoomSubsystem::Supports(GetWorld()) && GetNetMode()!=NM_DedicatedServer)
+    {
+        auto* Loading=DungeonLoading(this);
+        if(!Loading || !Loading->TryReleaseFacilityReception())return;
+    }
+    State.FixedEntrance.Close();State.bRegionalHandoff=true;
+    // Streamed room occupants are moved individually by their acknowledged transfer token.
+    ReleasePlayers();
+}
+
 void AAuthoredDungeonGenerator::PumpAssembly(bool bSynchronous)
 {
     if(!BuildState||BuildState->bPlanning)return;
     auto* State=BuildState.Get();
     const double Start=FPlatformTime::Seconds();
     const bool bLoadingBudget=UseDungeonLoadingBudget(this);
-    const double Budget=DungeonGenerationBudgetSeconds(bLoadingBudget);
+    const bool bInteractive=(State->FixedEntrance.bOpen || State->bRegionalHandoff) && GetNetMode()!=NM_DedicatedServer;
+    const double Budget=DungeonGenerationBudgetSeconds(bLoadingBudget,bInteractive);
     State->LastBudgetMs=Budget*1000.;
     const int32 InitialResourcesCompleted=State->ResourcesCompleted;
     // Resource adoption shares the slice instead of adding a second full budget.
@@ -1927,13 +2220,36 @@ void AAuthoredDungeonGenerator::PumpAssembly(bool bSynchronous)
     const bool bPackagesReady=State->Error.IsEmpty()&&PumpGenerationResources(Start+Budget*.25,MaxInFlight);
     // Share the existing loading slice; poll only this encounter's PSOs, never
     // block the game thread or wait for unrelated editor/global compilation.
-    const bool bMonsterRenderingReady=State->MonsterRendering.Pump(Start+Budget*.35,State->Error);
+    const bool bNeedsRendering=GetNetMode()!=NM_DedicatedServer && FApp::CanEverRender();
+    // After regional readiness, adopt at most one far monster CDO and four panes
+    // per slice. Regional and far classes share the same soft-path and FX caches.
+    if(State->bArrivalCombatReady || State->ArrivalJobEnd==INDEX_NONE)
+    {
+        const double SourceDeadline=Start+Budget*.30;
+        if(!State->DeferredMonsterClasses.IsEmpty() && FPlatformTime::Seconds()<SourceDeadline)
+            State->MonsterRendering.AddClass(State->DeferredMonsterClasses.Pop(EAllowShrinking::No).Get(),bNeedsRendering);
+        for(int32 I=0;I<4 && !State->DeferredGlassPanes.IsEmpty() && FPlatformTime::Seconds()<SourceDeadline;++I)
+            State->GlassRendering.Add(State->DeferredGlassPanes.Pop(EAllowShrinking::No).Get());
+    }
+    const bool bMonsterRenderingReady=State->MonsterRendering.Pump(Start+Budget*.35,State->Error,bNeedsRendering);
     const bool bGlassRenderingReady=State->GlassRendering.Pump(Start+Budget*.45,State->Error);
     auto* ImpactFX=State->bRuntime&&GetNetMode()!=NM_DedicatedServer&&FApp::CanEverRender()
         ? GetWorld()->GetSubsystem<UFPSImpactFXSubsystem>() : nullptr;
     const bool bImpactRenderingReady=!ImpactFX||ImpactFX->PumpRenderPreparation(Start+Budget*.55,State->Error);
-    const bool bResourcesReady=bPackagesReady&&bMonsterRenderingReady&&bGlassRenderingReady&&bImpactRenderingReady;
+    if(!State->bArrivalCombatReady && State->ArrivalJobEnd!=INDEX_NONE)
+    {
+        while(State->ArrivalCombatResourceCursor<State->ArrivalCombatResources.Num() &&
+            State->ResourceReady[State->ArrivalCombatResources[State->ArrivalCombatResourceCursor]])
+            ++State->ArrivalCombatResourceCursor;
+        // All local pane actors have been authored by the end of this job prefix.
+        State->bArrivalCombatReady=State->Error.IsEmpty() && State->Cursor>=State->ArrivalJobEnd &&
+            State->ArrivalCombatResourceCursor==State->ArrivalCombatResources.Num() &&
+            bMonsterRenderingReady && bGlassRenderingReady && bImpactRenderingReady;
+    }
+    const bool bResourcesReady=bPackagesReady&&bMonsterRenderingReady&&bGlassRenderingReady&&bImpactRenderingReady&&
+        State->DeferredMonsterClasses.IsEmpty()&&State->DeferredGlassPanes.IsEmpty();
     bool bWaitingResources=false;
+    if(!bSynchronous)PumpFacilityArrival(Start+Budget*.7,State->bArrivalCombatReady);
     const int32 InitialJobCursor=State->Cursor,InitialPhysicsCursor=State->PhysicsActorCursor;
     const int32 InitialInstanceBatches=State->InstanceBatchSubmissions;
     const bool bInitialPhysicsRefresh=State->PhysicsRefreshActor.IsValid();
@@ -2033,6 +2349,13 @@ void AAuthoredDungeonGenerator::PumpAssembly(bool bSynchronous)
                 State->PhaseMs.FindOrAdd(TEXT("Dungeon.InstanceBatch"))+=(FPlatformTime::Seconds()-BatchStart)*1000.;
                 continue;
             }
+            if(State->bStaging && State->ArrivalJobEnd!=INDEX_NONE && State->Cursor==State->ArrivalJobEnd &&
+                State->RegionalActorCount==INDEX_NONE)
+            {
+                if(State->PendingInstances>0){State->bFlushingInstances=true;State->InstanceFlushCursor=0;continue;}
+                // At this boundary all regional jobs, including the last ISM's body, have drained.
+                State->RegionalActorCount=GeneratedActors.Num();
+            }
             const FName NextPhase=State->Jobs.IsValidIndex(State->Cursor)?State->Jobs[State->Cursor].Stage:NAME_None;
             if(NextPhase!=State->InstancePhase)
             {
@@ -2059,7 +2382,7 @@ void AAuthoredDungeonGenerator::PumpAssembly(bool bSynchronous)
             Job.Run=nullptr;++State->Cursor;
             // OwnGenerated runs before component setup; publish only after the
             // complete job so warmup cannot read half-configured materials.
-            if(auto* Loading=DungeonLoading(this);Loading&&State->bStaging)
+            if(auto* Loading=DungeonLoading(this);Loading && Loading->IsCompletePreloadSelected() && State->bStaging)
                 while(State->WarmupActorCursor<GeneratedActors.Num())
                     Loading->QueueDungeonResourceWarmup(GeneratedActors[State->WarmupActorCursor++]);
         }
@@ -2067,6 +2390,17 @@ void AAuthoredDungeonGenerator::PumpAssembly(bool bSynchronous)
     }
     if(!State->Error.IsEmpty())
     {
+        if(State->FixedEntrance.bOpen || State->bRegionalHandoff)
+        {
+            if(auto* Loading=DungeonLoading(this))Loading->BeginDungeonPreparation();
+            HoldPlayers();
+        }
+        State->FixedEntrance.Close();
+        if(State->bRegionalBound)
+        {
+            if(auto* Run=UDungeonRunSubsystem::Get(GetWorld());Run && Run->IsBoundTo(this))Run->UnbindDungeon();
+            State->bRegionalBound=false;State->bRegionalHandoff=false;
+        }
         CancelGenerationResources();
         RollbackAssembly();Tags.AddUnique(TEXT("DungeonAssembly.Failed"));
         State->FinishedAt=FPlatformTime::Seconds();SetActorTickEnabled(false);
@@ -2075,7 +2409,8 @@ void AAuthoredDungeonGenerator::PumpAssembly(bool bSynchronous)
         if(auto* Loading=DungeonLoading(this))Loading->FailPreparation(FText::FromString(State->Error+TEXT("；可取消并返回主场景。")));
         return;
     }
-    if(bResourcesReady&&State->GlassRendering.IsReady()&&State->Cursor>=State->Jobs.Num()&&State->PendingInstances==0&&
+    if(bResourcesReady&&State->GlassRendering.IsReady()&&State->DeferredGlassPanes.IsEmpty()&&
+        State->Cursor>=State->Jobs.Num()&&State->PendingInstances==0&&
         State->PhysicsActorCursor>=GeneratedActors.Num()&&!State->PhysicsRefreshActor.IsValid())
     {
         // Give commit its own frame budget instead of adding it to the final build slice.
@@ -2109,7 +2444,8 @@ void AAuthoredDungeonGenerator::FinishAssembly(bool bSynchronous)
     auto* State=BuildState.Get();
     auto RecordFinalize=[State,FinalizeStarted]()
     {State->PhaseMs.FindOrAdd(TEXT("Dungeon.Finalize"))+=(FPlatformTime::Seconds()-FinalizeStarted)*1000.;};
-    const double Budget=DungeonGenerationBudgetSeconds(UseDungeonLoadingBudget(this));
+    const bool bInteractive=(State->FixedEntrance.bOpen || State->bRegionalHandoff) && GetNetMode()!=NM_DedicatedServer;
+    const double Budget=DungeonGenerationBudgetSeconds(UseDungeonLoadingBudget(this),bInteractive);
     auto OutOfTime=[bSynchronous,FinalizeStarted,Budget]()
     {return !bSynchronous&&FPlatformTime::Seconds()-FinalizeStarted>=Budget;};
     if(!State->bCommitted)
@@ -2118,7 +2454,8 @@ void AAuthoredDungeonGenerator::FinishAssembly(bool bSynchronous)
         // From the first retirement onwards the new layout owns the scene; rolling back
         // to a partially destroyed old layout is no longer possible.
         ResetRoomLighting();
-        if(State->bRuntime)if(auto* Runs=UDungeonRunSubsystem::Get(GetWorld()))Runs->UnbindDungeon();
+        if(State->bRuntime && !State->bRegionalBound)
+            if(auto* Runs=UDungeonRunSubsystem::Get(GetWorld()))Runs->UnbindDungeon();
         State->bCommitted=true;
         LightModules=MoveTemp(State->NextLights);
         RenderGroups=MoveTemp(State->NextRenderGroups);
@@ -2126,7 +2463,7 @@ void AAuthoredDungeonGenerator::FinishAssembly(bool bSynchronous)
         RoomHideCursor=0;
     }
     // Destroying the saved preview and revealing thousands of new components can also
-    // stall the loading UI. Keep both operations resumable, with input still held.
+    // stall a frame. Keep both operations resumable while the facility is gated.
     while(State->RetireCursor<State->PreviousActors.Num())
     {
         const double StepStart=FPlatformTime::Seconds();
@@ -2163,29 +2500,32 @@ void AAuthoredDungeonGenerator::FinishAssembly(bool bSynchronous)
     }
     bool RequireNavigation=false;State->Catalog->TryGetBoolField(TEXT("navigation_required"),RequireNavigation);
     RequireNavigation&=GetNetMode()!=NM_Client;
-    if(RequireNavigation&&!State->bNavigationRequested)
+    if(RequireNavigation&&State->FinalNavigationFenceAt==0.)
     {
-        ANavMeshBoundsVolume* Volume=nullptr;
-        for(TActorIterator<ANavMeshBoundsVolume> It(GetWorld());It;++It)if(It->ActorHasTag(TEXT("DungeonRouteNavigation"))){Volume=*It;break;}
-        auto* Nav=FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
-        if(!Volume||!Nav){State->Error=TEXT("地牢导航模板缺失，不能启用战斗场景");RecordFinalize();PumpAssembly(false);return;}
-        FBox Bounds=State->Plan.Reserved;for(const auto& Piece:State->Plan.Pieces)Bounds+=Piece.Bounds;
-        Bounds=Bounds.ShiftBy(RuntimeOffset()).ExpandBy(FVector(250,250,350));
-        // Saved template brush has a 100 cm cube; transform updates work in cooked games too.
-        Volume->GetBrushComponent()->SetMobility(EComponentMobility::Movable);
-        Volume->SetActorLocation(Bounds.GetCenter());Volume->SetActorScale3D(Bounds.GetSize()/100.);
-        Volume->UpdateComponentTransforms();Nav->OnNavigationBoundsUpdated(Volume);
-        State->bNavigationRequested=true;State->NavigationRequestedAt=FPlatformTime::Seconds();
+        if(!RequestDungeonNavigation()){State->Error=TEXT("地牢导航模板缺失，不能启用战斗场景");RecordFinalize();PumpAssembly(false);return;}
+        State->FinalNavigationFenceAt=FPlatformTime::Seconds();
         if(State->bRuntime){RecordFinalize();return;}
     }
     if(RequireNavigation&&State->bRuntime)
     {
-        if(FPlatformTime::Seconds()-State->NavigationRequestedAt<.25||UNavigationSystemV1::IsNavigationBeingBuiltOrLocked(this))
+        if(FPlatformTime::Seconds()-State->FinalNavigationFenceAt<.25||UNavigationSystemV1::IsNavigationBeingBuiltOrLocked(this))
         {
             if(auto* Loading=DungeonLoading(this))Loading->UpdatePreparation(FText::FromString(TEXT("正在准备战斗导航…")),.97f);
             RecordFinalize();
             return;
         }
+    }
+    if(State->bRegionalBound)
+    {
+        auto* Run=UDungeonRunSubsystem::Get(GetWorld());
+        const auto Interior=Run?Run->PrepareFacilityInterior(this,bSynchronous?TNumericLimits<double>::Max():FinalizeStarted+Budget)
+            :EDungeonInteriorPreparation::Failed;
+        if(Interior==EDungeonInteriorPreparation::Failed)
+        {
+            State->Error=TEXT("设施深区遭遇准备失败，请返回后重试");
+            RecordFinalize();PumpAssembly(false);return;
+        }
+        if(Interior==EDungeonInteriorPreparation::Pending || OutOfTime()){RecordFinalize();return;}
     }
     {
         const double StainsStarted=FPlatformTime::Seconds();
@@ -2199,6 +2539,8 @@ void AAuthoredDungeonGenerator::FinishAssembly(bool bSynchronous)
             RecordFinalize();return;
         }
     }
+    // A fast client keeps its local frontier shut until the matching authority run has committed.
+    if(State->bRuntime && GetNetMode()==NM_Client && AuthorityCompleteRunId!=NetworkRunId){RecordFinalize();return;}
     GeneratedSeed=State->Seed;LayoutDescription=State->PendingDescription;LayoutManifestJson=State->PendingManifest;
     // Bind layout, shrine and the two explicitly enabled facility hall encounters.
     if(State->bRuntime)
@@ -2211,6 +2553,7 @@ void AAuthoredDungeonGenerator::FinishAssembly(bool bSynchronous)
         }
     }
     Tags.AddUnique(TEXT("DungeonAssembly.Ready"));Tags.Remove(TEXT("DungeonAssembly.Failed"));
+    if(State->bRuntime && HasAuthority()){AuthorityCompleteRunId=NetworkRunId;ForceNetUpdate();}
     BuildState->bCompleted=true;BuildState->FinishedAt=FPlatformTime::Seconds();
     RecordFinalize();
     LastGenerationMetricsJson=GetGenerationMetricsJson();
@@ -2230,14 +2573,21 @@ void AAuthoredDungeonGenerator::FinishAssembly(bool bSynchronous)
         {TEXT("generated_actors"),GeneratedActors.Num()},
         {TEXT("monster_render_templates"),State->MonsterRendering.Components.Num()},
         {TEXT("glass_fragment_templates"),State->GlassRendering.Fragments.Num()}});
+    const bool bFixedEntranceOpen=State->FixedEntrance.bOpen;
+    const bool bRegionalHandoff=State->bRegionalHandoff;
+    State->FixedEntrance.Close();
     BuildState.Reset();SetActorTickEnabled(false);
     GeneratedActors.RemoveAll([](const TObjectPtr<AActor>& Actor){return !IsValid(Actor);});
     for(AActor* Actor:GeneratedActors)if(auto* Hazard=Cast<ADungeonPusChannel>(Actor))Hazard->ActivateDamage();
     StartRoomLighting();ReleasePlayers();
     if(auto* Loading=DungeonLoading(this))
     {
-        Loading->CompletePreparation();
-        Loading->ReleaseToGameplay();
+        if(bRegionalHandoff || bFixedEntranceOpen)Loading->CompleteFixedDungeonBackground(bRegionalHandoff);
+        else
+        {
+            Loading->CompletePreparation();
+            Loading->ReleaseToGameplay();
+        }
     }
 }
 
@@ -2245,13 +2595,25 @@ void AAuthoredDungeonGenerator::RollbackAssembly()
 {
     if(!BuildState||!BuildState->bStaging||BuildState->bCommitted)return;
     for(AActor* Actor:GeneratedActors)if(IsValid(Actor))Actor->Destroy();
+    for(const auto& Preview:BuildState->HiddenPreviews)
+        if(AActor* Actor=Preview.Actor.Get())
+        {
+            Actor->SetActorHiddenInGame(Preview.Hidden);
+            Actor->SetActorEnableCollision(Preview.Collision);
+        }
     GeneratedActors=MoveTemp(BuildState->PreviousActors);BuildState->bStaging=false;
     StartRoomLighting();
 }
 
 void AAuthoredDungeonGenerator::CancelAssembly()
 {
-    if(BuildState)BuildState->CancelRequested.Store(true);
+    if(BuildState)
+    {
+        BuildState->CancelRequested.Store(true);
+        if(BuildState->bRegionalBound)
+            if(auto* Run=UDungeonRunSubsystem::Get(GetWorld());Run && Run->IsBoundTo(this))Run->UnbindDungeon();
+        BuildState->FixedEntrance.Close();
+    }
     CancelGenerationResources();
     ++GenerationSerial;RollbackAssembly();
     if(BuildState&&!BuildState->bCommitted)GenerationResources.SetNum(FMath::Min(GenerationResources.Num(),BuildState->PreviousResourceCount));
@@ -2280,6 +2642,15 @@ FString AAuthoredDungeonGenerator::GetGenerationMetricsJson() const
     Report->SetNumberField(TEXT("jobs_completed"),S.Cursor);Report->SetNumberField(TEXT("jobs_total"),S.Jobs.Num());
     Report->SetNumberField(TEXT("assembly_slices"),S.Slices);Report->SetNumberField(TEXT("peak_slice_ms"),S.PeakSliceMs);
     Report->SetNumberField(TEXT("unique_assets_resolved"),S.AssetResolutions);Report->SetNumberField(TEXT("parts"),S.Parts);
+    Report->SetNumberField(TEXT("entry_shell_priority_assets"),S.ArrivalPriorityResourceCount);
+    Report->SetStringField(TEXT("fixed_entry_status"),S.FixedEntrance.Status.ToString());
+    if(S.RegionalReadyAt>0.)
+        Report->SetNumberField(TEXT("reception_ready_ms"),(S.RegionalReadyAt-S.StartedAt)*1000.);
+    else Report->SetField(TEXT("reception_ready_ms"),MakeShared<FJsonValueNull>());
+    Report->SetNumberField(TEXT("reception_core_jobs"),FMath::Max(0,S.ArrivalJobEnd));
+    if(S.FixedEntrance.OpenedAt>0.)
+        Report->SetNumberField(TEXT("fixed_entry_playable_ms"),(S.FixedEntrance.OpenedAt-S.StartedAt)*1000.);
+    else Report->SetField(TEXT("fixed_entry_playable_ms"),MakeShared<FJsonValueNull>());
     Report->SetNumberField(TEXT("async_assets_requested"),S.ResourcePaths.Num());
     Report->SetNumberField(TEXT("async_assets_completed"),S.ResourcesCompleted);
     Report->SetNumberField(TEXT("jobs_while_resources_pending"),S.JobsWhileLoading);
@@ -2301,7 +2672,10 @@ FString AAuthoredDungeonGenerator::GetGenerationMetricsJson() const
     auto Phases=MakeShared<FJsonObject>();for(const auto& P:S.PhaseMs)Phases->SetNumberField(P.Key.ToString(),P.Value);
     Report->SetObjectField(TEXT("game_thread_phases_ms"),Phases);
     Report->SetNumberField(TEXT("monster_pso_components"),S.MonsterRendering.Components.Num());
-    Report->SetBoolField(TEXT("monster_render_warmup_enabled"),FApp::CanEverRender());
+    Report->SetBoolField(TEXT("arrival_combat_resources_ready"),S.bArrivalCombatReady);
+    Report->SetNumberField(TEXT("arrival_combat_assets_adopted"),S.ArrivalCombatResourceCursor);
+    Report->SetNumberField(TEXT("arrival_combat_assets_requested"),S.ArrivalCombatResources.Num());
+    Report->SetBoolField(TEXT("monster_render_warmup_enabled"),GetNetMode()!=NM_DedicatedServer && FApp::CanEverRender());
     Report->SetBoolField(TEXT("monster_component_pso_precaching_enabled"),IsComponentPSOPrecachingEnabled());
     Report->SetStringField(TEXT("monster_component_pso_status"),IsComponentPSOPrecachingEnabled()
         ?TEXT("enabled"):GIsEditor?TEXT("disabled_in_editor"):TEXT("disabled_or_nonrendering"));

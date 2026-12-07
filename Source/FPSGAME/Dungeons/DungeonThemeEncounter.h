@@ -21,6 +21,8 @@ public:
         const TArray<int32>& InRooms, const TArray<FDungeonRunDoor>& Boundaries,
         EDungeonThemeObjective InObjective = EDungeonThemeObjective::WelcomeElite);
     bool HasStarted() const { return bStarted; }
+    bool IsGeometryPending() const;
+    void HoldArrivalExits(bool bHold);
     bool HasEnteredArea() const { return bBoundaryActivated; }
     bool IsPlayerOnSpawnApproach() const { return bPlayerOnSpawnApproach; }
     APawn* PlayerInArea() const;
@@ -58,6 +60,7 @@ private:
     float OpenFraction = 1.f;
     bool bStarted = false, bCleared = false;
     bool bBoundaryActivated = false;
+    bool bArrivalExitHold = false;
     bool bPlayerOnSpawnApproach = false;
     EDungeonThemeObjective Objective = EDungeonThemeObjective::WelcomeElite;
     /** Fixed entry/shrine space is reserved by the catalog, outside generated nodes. */
