@@ -190,6 +190,31 @@ void UColdSteelStatusModel::ReduceAllAbilityCooldowns(float Seconds)
         if(auto* Blades=CurrentPawn->FindComponentByClass<URuneOrbBladesComponent>())Blades->ReduceCooldown(Seconds);
 }
 
+void UColdSteelStatusModel::ReduceMartialCooldowns(float Seconds)
+{
+    if(Seconds<=0.f||HasNoAbilityCooldown())return;
+    bool bChanged=false;
+    auto Step=[&](float& Remaining)
+    {
+        const float Next=FMath::Max(0.f,Remaining-Seconds);
+        if(Next<Remaining){Remaining=Next;bChanged=true;}
+    };
+    Step(Current.WhirlwindCooldown);
+    Step(Current.SwordUppercutCooldown);
+    Step(Current.ChainSlashCooldown);
+    Step(Current.LeapStrikeCooldown);
+    Step(Current.ShadowStepCooldown);
+    Step(Current.ShieldSlamCooldown);
+    Step(Current.ShieldChargeCooldown);
+    Step(Current.ShieldThrowCooldown);
+    if(bChanged)
+    {
+        Current.MartialCooldownRevision=FMath::Min(Current.MartialCooldownRevision,MAX_int64-1)+1;
+        bTrainingDirty=true;
+        SyncMartialCooldowns(true);
+    }
+}
+
 int32 UColdSteelStatusModel::TorchBurnRate(const FColdSteelItem& Item) const
 {
     if(Item.Place!=1||(Item.Cell!=Current.ActiveWeaponSlot&&Item.Cell!=ActiveOffhandSlot()))return 1;

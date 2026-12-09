@@ -130,7 +130,7 @@ void UKukriWeaponComponent::SampleSkillBladeWall(const FTransform& From,const FT
 bool UKukriWeaponComponent::PublishBladeHit(AActor* Attacker,const FHitResult& Hit,const FColdSteelSkillShot& Outcome)
 {
     if(!Attacker||!Attacker->HasAuthority()||Outcome.bRicochet||
-        (Outcome.ItemDefinition!=TEXT("ue_tactical_hatchet")&&Outcome.ItemDefinition!=TEXT("ue_kukri"))||
+        (Outcome.ItemDefinition!=TEXT("ue_tactical_hatchet")&&Outcome.ItemDefinition!=TEXT("ue_kukri")&&Outcome.ItemDefinition!=TEXT("ue_crystal_dagger"))||
         !Hit.GetActor()||!Hit.GetActor()->FindComponentByClass<UMonsterCombatComponent>())return false;
     if(auto* Executor=Attacker->FindComponentByClass<UKukriWeaponComponent>())
     {Executor->MulticastBladeTargetFX(Hit);return true;}

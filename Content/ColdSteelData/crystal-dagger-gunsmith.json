@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "weapon": "ue_crystal_dagger",
+  "columns": [
+    {
+      "key": "blade_1",
+      "name": "匕刃",
+      "default": "原装晶刃",
+      "description": "乳白晶矿雕琢而成，弧脊厚实而双侧刃口纤薄，保留原有攻击轮廓。",
+      "options": [
+        {
+          "id": "crescent_recurve_blade",
+          "name": "月弧双曲晶牙",
+          "description": "呼应星月尾锤的双曲反弯白晶牙刃，月牙饱满刃腹配流脊凹槽，保留原厂白晶材质。",
+          "appearance": "月弧双曲白晶牙 · 饱满反弯刃腹 · 保留原厂晶材",
+          "effects": [
+            {
+              "text": "暴击率+14%",
+              "benefit": 1
+            },
+            {
+              "text": "近战暴伤+20%",
+              "benefit": 1
+            },
+            {
+              "text": "攻击速度+5%",
+              "benefit": 1
+            },
+            {
+              "text": "削韧倍率-20%",
+              "benefit": -1
+            },
+            {
+              "text": "体力消耗+6%",
+              "benefit": -1
+            }
+          ],
+          "special_effects": [],
+          "stats": {
+            "melee_critical_chance_add": 14,
+            "melee_critical_damage_bonus": 0.2,
+            "attack_speed_mult": 1.05,
+            "toughness_damage_mult": 0.8,
+            "stamina_mult": 1.06
+          }
+        },
+        {
+          "id": "crystal_strata_blade",
+          "name": "层叠晶脉均衡刃",
+          "description": "均衡饱满白晶叶刃，主副双曲流脊间浮雕层叠天然晶脉阶梯，保留原厂白晶材质。",
+          "appearance": "层叠晶脉白晶刃 · 阶梯矿纹凹槽 · 保留原厂晶材",
+          "effects": [
+            {
+              "text": "有效射程+28%",
+              "benefit": 1
+            },
+            {
+              "text": "物理伤害+8%",
+              "benefit": 1
+            },
+            {
+              "text": "削韧倍率+15%",
+              "benefit": 1
+            },
+            {
+              "text": "攻击速度-6%",
+              "benefit": -1
+            },
+            {
+              "text": "体力消耗+10%",
+              "benefit": -1
+            }
+          ],
+          "special_effects": [],
+          "stats": {
+            "range_mult": 1.28,
+            "physical_damage_mult": 1.08,
+            "toughness_damage_mult": 1.15,
+            "attack_speed_mult": 0.94,
+            "stamina_mult": 1.1
+          }
+        }
+      ],
+      "options_library": "shared-knife-blade-options.json",
+      "option_copy": {
+        "swift_blade": {
+          "description": "沿原刃小幅收束轻量化，中段穿透三枚渐变棱形晶槽，保留原厂白晶材质与弧刃锋线。"
+        },
+        "heavy_back_blade": {
+          "description": "宽肩厚脊晶刃，加厚背部棱脊并收薄前刃缘，保留原厂白晶材质。"
+        },
+        "folded_balanced_blade": {
+          "description": "护手上收腰过渡至饱满柳叶晶腹，中轴双曲流动晶脊与凹槽浑然一体，保留原厂白晶材质。"
+        }
+      }
+    },
+    {
+      "key": "grip",
+      "name": "握柄",
+      "default": "原装皮绕握柄",
+      "description": "木芯绕以旧皮筋成组装配，保留金属箍环与现有握持轮廓。",
+      "options": [],
+      "options_library": "shared-knife-component-options.json",
+      "options_column": "grip",
+      "option_copy": {
+        "knife_grip_checkered": {
+          "description": "保留护手白晶与拉丝枪钢尾箍，石墨菱纹胶芯配微铆钉，外缠灰绿弹道织物防滑带。"
+        },
+        "knife_grip_leather": {
+          "description": "保留护手白晶与编织饰条，烟熏深胡桃刻纹原柄外缠双排缝线深栗鞍革握带。"
+        },
+        "knife_grip_laminate": {
+          "description": "保留护手白晶与铜锡饰环，烟熏暗胡桃层压木握把本体外缠深棕油鞣皮束带。"
+        }
+      }
+    },
+    {
+      "key": "pommel",
+      "name": "柄尾",
+      "default": "原装星月尾锤",
+      "description": "镂空新月与八芒星尾锤，保留穿绳环缘。",
+      "options": [],
+      "options_library": "shared-knife-component-options.json",
+      "options_column": "pommel"
+    },
+    {
+      "key": "lanyard",
+      "name": "挂绳／挂饰",
+      "default": "无挂坠",
+      "description": "卸下挂坠，保留星月尾锤底部穿绳空间。",
+      "options": [],
+      "options_library": "shared-knife-component-options.json",
+      "options_column": "lanyard"
+    },
+    {
+      "key": "blade_2",
+      "name": "刀身符文",
+      "default": "无附加符文",
+      "description": "保留原有晶石刃面，不添加额外符文。",
+      "options": [
+        {
+          "id": "crystal_rune_astral_eclipse",
+          "name": "星蚀·月晶纹",
+          "tag": "传说符文",
+          "description": "专为晶牙匕首锻刻的星蚀禁忌符文。沉银双月拱卫八芒星晶核，每次直击都会将月晶能量楔入敌躯；三层以上重击/武技可引爆碎晶并引发星辉回流，叠满六层更将向四周折射星蚀晶刺。",
+          "effects": [
+            {
+              "text": "暴击率+8%",
+              "benefit": 1
+            },
+            {
+              "text": "暴击伤害+15%",
+              "benefit": 1
+            },
+            {
+              "text": "体力消耗+8%",
+              "benefit": -1
+            },
+            {
+              "text": "星蚀·月晶纹（月晶嵌刺 / 星蚀碎晶 / 棱镜折射 / 星辉回流）",
+              "benefit": 1
+            }
+          ],
+          "special_effects": [
+            "月晶嵌刺：直接命中为目标叠加 1 层（暴击 2 层，每次挥砍至多 1 次）『月晶』，上限 6 层，持续 8 秒；本武器对该目标造成的削韧伤害每层额外 +4%（至高 +24%）。",
+            "星蚀碎晶：叠满 6 层时自动引爆；或目标身上已有至少 3 层时，重击／上挑／冲刺重击／影步斩／旋风斩／快速近战命中也可主动引爆。消耗全部层数造成 0.45 × 消耗层数 × 面板基伤 的可暴击魔法爆发伤害，并附加 25 × 消耗层数（满层 150）点固定削韧；单目标引爆冷却 0.4 秒，双持共享目标星蚀池且仅触发一次冷却。",
+            "棱镜折射：仅满 6 层引爆时，向周围 3.5 米内至多 4 名存活敌对目标折射月晶光矢，各造成主爆发 50% 的魔法伤害与 35 点削韧，并为其直接植入 2 层『月晶』（该次折射不递归引爆）。",
+            "星辉回流：每次成功引爆碎晶，立即返还 12 点体力并使全部已进入冷却的武技冷却缩减 1 秒。"
+          ],
+          "stats": {
+            "melee_critical_chance_add": 8,
+            "melee_critical_damage_bonus": 0.15,
+            "stamina_mult": 1.08
+          }
+        }
+      ],
+      "options_library": "shared-knife-component-options.json",
+      "options_column": "blade_2"
+    }
+  ]
+}

@@ -8,6 +8,7 @@
 #include "FrostSwordRunes.h"
 #include "Kukri/KukriEnchantment.h"
 #include "Kukri/GhostScytheMist.h"
+#include "Kukri/AstralEclipseRune.h"
 #include "../UI/ColdSteelInventoryTypes.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -42,6 +43,7 @@ TSharedPtr<FJsonObject> Catalog(const FColdSteelItem& Item)
     if(File.IsEmpty()&&Item.Definition==TEXT("ue_steel_warhammer"))File=TEXT("warhammer-modules.json");
     if(File.IsEmpty()&&Item.Definition==TEXT("ue_kukri"))File=TEXT("kukri-modules.json");
     if(File.IsEmpty()&&Item.Definition==TEXT("ue_tactical_hatchet"))File=TEXT("tactical-hatchet-modules.json");
+    if(File.IsEmpty()&&Item.Definition==TEXT("ue_crystal_dagger"))File=TEXT("crystal-dagger-modules.json");
     if(File.IsEmpty()&&Item.Definition==TEXT("ue_forged_steel_greatsword"))File=TEXT("forged-steel-greatsword-modules.json");
     if(File.IsEmpty())File=Item.Definition==TEXT("ue_frost_crystal_sword")?TEXT("frost-sword-modules.json"):
         Item.Definition==TEXT("ue_rune_sword")?TEXT("rune-sword-modules.json"):FString();
@@ -188,6 +190,7 @@ TSharedPtr<FJsonObject> ColdSteelModularSword::HangingDynamics(const UStaticMesh
     const TCHAR* Slot=TEXT("lanyard");
     if(MeshPath.StartsWith(TEXT("/Game/Weapons/Kukri20261020/")))Item.Definition=TEXT("ue_kukri");
     else if(MeshPath.StartsWith(TEXT("/Game/Weapons/TacticalHatchet20261101/")))Item.Definition=TEXT("ue_tactical_hatchet");
+    else if(MeshPath.StartsWith(TEXT("/Game/Weapons/CrystalDagger20261206/")))Item.Definition=TEXT("ue_crystal_dagger");
     else if(MeshPath.StartsWith(TEXT("/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/")))
     {Item.Definition=TEXT("ue_forged_steel_greatsword");Slot=TEXT("pommel");}
     else return nullptr;
@@ -448,6 +451,7 @@ void ColdSteelModularSword::Clear(UStaticMeshComponent* Blade)
 {
     if(!Blade)return;
     GhostScytheMist::Clear(Blade);
+    AstralEclipseRune::ClearBladeMotes(Blade);
     for(auto* Mesh:Components(Blade))if(Mesh!=Blade){if(auto* Owner=Mesh->GetOwner())Owner->RemoveInstanceComponent(Mesh);Mesh->DestroyComponent();}
     Blade->ComponentTags.RemoveAll([](FName Tag){return Tag.ToString().StartsWith(KeyPrefix);});
 }
@@ -557,9 +561,11 @@ bool ColdSteelModularSword::Apply(UStaticMeshComponent* Blade,const FColdSteelIt
     const auto Parts=Installed(Item,Draft);
     const bool bHatchet=Item.Definition==TEXT("ue_tactical_hatchet");
     const bool bMist=bHatchet&&IncludeRune&&Parts.FindRef(TEXT("blade_1"))==TEXT("hatchet_ghost_scythe");
+    const bool bAstral=IncludeRune&&AstralEclipseRune::InstalledInParts(Item.Definition,Parts);
     if(Blade->ComponentHasTag(FName(*(KeyPrefix+VisualKey))))
     {
         if(bHatchet)GhostScytheMist::Refresh(Blade,bMist);
+        AstralEclipseRune::RefreshBladeMotes(Blade,bAstral);
         return true;
     }
     const FString PrimarySlot=RootSlot(Item);
@@ -570,6 +576,7 @@ bool ColdSteelModularSword::Apply(UStaticMeshComponent* Blade,const FColdSteelIt
     TArray<FInstall> Plan;
     for(const FString& Slot:ModuleSlots(Item))
     {
+        if(!IncludeRune&&Slot==ColdSteelFrostRunes::Slot(Item.Definition))continue;
         const auto Spec=Part(Item,*Slot,Parts);if(!Spec)return false;
         bool Hidden=false;Spec->TryGetBoolField(TEXT("hidden"),Hidden);
         if(Hidden&&Slot!=PrimarySlot)continue;
@@ -638,7 +645,11 @@ bool ColdSteelModularSword::Apply(UStaticMeshComponent* Blade,const FColdSteelIt
                 Mesh->SetupAttachment(Blade);Mesh->SetMobility(EComponentMobility::Movable);
                 Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);Mesh->SetCanEverAffectNavigation(false);
                 Mesh->SetOnlyOwnerSee(Blade->bOnlyOwnerSee);Mesh->SetOwnerNoSee(Blade->bOwnerNoSee);
-                Mesh->SetCastShadow(Blade->CastShadow);Mesh->bReceivesDecals=Blade->bReceivesDecals;
+                const bool bIsRuneRelief=Entry.Slot==TEXT("blade_2");
+                Mesh->SetCastShadow(bIsRuneRelief?false:Blade->CastShadow);
+                Mesh->bCastContactShadow=bIsRuneRelief?false:Blade->bCastContactShadow;
+                Mesh->bReceivesDecals=bIsRuneRelief?false:Blade->bReceivesDecals;
+                if(bIsRuneRelief){Mesh->bAffectDynamicIndirectLighting=false;Mesh->bAffectDistanceFieldLighting=false;Mesh->bVisibleInRayTracing=false;Mesh->LDMaxDrawDistance=2800.f;}
                 Mesh->SetForcedLodModel(Blade->GetForcedLodModel());
                 Mesh->RegisterComponentWithWorld(Blade->GetWorld());
             }
@@ -661,6 +672,7 @@ bool ColdSteelModularSword::Apply(UStaticMeshComponent* Blade,const FColdSteelIt
     }
     const FString SelectedRune=IncludeRune?Parts.FindRef(ColdSteelFrostRunes::Slot(Item.Definition)):FString();
     GhostScytheMist::Refresh(Blade,bMist);
+    AstralEclipseRune::RefreshBladeMotes(Blade,bAstral);
     if(ColdSteelFrostRunes::IsWarhammer(Item.Definition))
     {
         // Clear the old center-seat overlay, then place ink only on the bare shaft.

@@ -26,3 +26,4 @@ description: 使用参考图、三视图和 5080 管线生成游戏模型，完�
 - 多工作台写实材质统一与重导入后绑定恢复，读取 [工作台材质绑定](references/workbench-material-binding.md)。 为什么：「工作台材质绑定」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
 
 - 程序化绳索（盘绳、绞盘缠绳、吊索）复用马车／仓库的 `M_StableWeatheredRope`，按平行移动框架、径向平滑法线与 22 cm 沿绳 UV 扫掠：读取 [程序化麻绳](references/procedural-braided-rope.md)。 为什么：旧风车绳材在部分宿主呈白模，面法线扫掠会出现纸花状棱面与尖刺。
+- 武器/冷兵器「CAD 珠宝浮雕工艺 / V5 精雕标准」（曲面共形纯解析 CAD 放样、CNC 双阶斜切 + `EdgeSplit` 与 BVH AO 顶点色）已独立拆分为 [武器 CAD 贴面珠宝浮雕工艺](../ue5-weapon-cad-relief-workflow/SKILL.md)（与灰度图/多面锥实体雕刻 [ornamental-relief-and-solid-shapes.md](references/ornamental-relief-and-solid-shapes.md) 分流）。 为什么：CAD 共形珠宝浮雕有独立的清隙门禁、顶点色编码与 3 槽 SM6 入库规范，独立归口查阅更清晰。

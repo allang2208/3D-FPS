@@ -150,6 +150,7 @@ public:
     void ClientConfirmHit(const FColdSteelNetHitReceipt& Receipt);
     UFUNCTION(Client,Reliable) void ClientConfirmBladeHit(const FColdSteelNetHitReceipt& Receipt,APawn* Attacker,const FHitResult& Hit,uint32 OwnerSwing,uint8 Phase);
     UFUNCTION(Client,Reliable) void ClientConfirmTorchHit(const FColdSteelNetHitReceipt& Receipt,APawn* Attacker,FVector_NetQuantize10 Point,uint32 StrikeSerial,bool bQuick);
+    UFUNCTION(Client,Reliable) void ClientAstralEclipseReward(float StaminaAmount,float MartialCooldownSeconds);
 
     /** 远端身体表现：客户端上报离散动作开始（换弹/检视/施法等），服务端写进身体复制态。 */
     UFUNCTION(Server, Reliable)

@@ -361,6 +361,7 @@ private:
     bool bRiftMirrored=false;            // RiftVisual holds the ribbon mirrored left-right (the dual sweep's left blade)
     bool bRiftDual=false;                // RiftVisual holds the dual heavy's two crossing crescents (KukriRhythm::DualHeavyRift)
     bool bRiftChop=false;                // RiftVisual holds the hatchet chop's crescent (HatchetChopRhythm::Ribbon)
+    bool bRiftAstral=false;              // RiftMID uses M_AstralSlashRift for Crystal Dagger Astral Eclipse
     float RiftTimeOffset=0.f;            // author seconds the revealing ribbon's window is shifted by (left blade: DualSweepOffset(Stage))
     // Uppercut (stage KukriRhythm::UppercutStage): martial clock, paid at the release, trained once per cast.
     bool bUppercut=false, bUppercutReleased=false, bUppercutTrainingPending=false, bUppercutLungeStarted=false, bUppercutLungeBlocked=false;
@@ -414,6 +415,7 @@ private:
     EKukriSkillRift SkillRift=EKukriSkillRift::None, SkillRiftMesh=EKukriSkillRift::None;
     bool bSkillRiftMirrored=false;    // the built dash crescent is the lone off-hand blade's mirror image
     bool bSkillRiftDual=false;        // ...or the pair's two crescents (KukriDualDashRhythm)
+    bool bSkillRiftAstral=false;      // SkillRiftMID uses M_AstralSlashRift for Crystal Dagger Astral Eclipse
     FTransform SkillRiftOrigin;
     FVector SkillRiftDirection=FVector::ZeroVector, SkillRiftPawnLocation=FVector::ZeroVector;
     float SkillRiftAge=0.f, SkillRiftFadeAge=-1.f;

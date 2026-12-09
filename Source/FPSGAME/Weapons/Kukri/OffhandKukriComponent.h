@@ -286,7 +286,7 @@ private:
     bool bHaveUpperPreviousBlade=false;
     FColdSteelSkillShot UpperShot;
     // Mirrored rift crescent (OffhandKukriUpper::Rift, camera space), frozen in world space at its start.
-    bool bUpperRiftStarted=false,bUpperRiftActive=false;
+    bool bUpperRiftStarted=false,bUpperRiftActive=false,bUpperRiftAstral=false;
     FTransform UpperRiftOrigin;
     FVector UpperRiftDirection=FVector::ForwardVector;
     float UpperRiftAge=0.f,UpperRiftFadeAge=-1.f;

@@ -185,6 +185,9 @@ FColdSteelSkillShot ColdSteelSkills::Snapshot(AActor* Shooter,const FColdSteelIt
                         Shot.bEmberWedge=Charm==TEXT("hatchet_lanyard_ember_wedge");
                         Shot.bRavenWhistle=Charm==TEXT("hatchet_lanyard_raven_whistle");
                     }
+                if(I->Definition==TEXT("ue_crystal_dagger"))
+                    if(const auto* Gunsmith=Shooter->GetGameInstance()->GetSubsystem<UGunsmithSystem>())
+                        Shot.bAstralEclipseRune=Gunsmith->Installed(*I).FindRef(TEXT("blade_2"))==TEXT("crystal_rune_astral_eclipse");
                 if(I->Definition==TEXT("ue_highland_claymore"))
                     if(const auto* Gunsmith=Shooter->GetGameInstance()->GetSubsystem<UGunsmithSystem>())
                     {

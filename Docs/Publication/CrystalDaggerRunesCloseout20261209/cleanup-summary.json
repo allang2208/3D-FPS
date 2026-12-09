@@ -1,0 +1,65 @@
+{
+  "batch": "CrystalDaggerRunesCloseout20261209",
+  "timestamp_utc": "2026-12-09T10:31:13.408127+00:00",
+  "d_drive_files": 11,
+  "d_drive_mb": 0.59,
+  "f_drive_files": 256,
+  "f_drive_mb": 248.99,
+  "total_files": 267,
+  "total_mb": 249.58,
+  "empty_dirs_removed": 19,
+  "sha256_mismatches": 0,
+  "f_trash_root": "F:\\FPSGAMEData\\trash\\CrystalDaggerRunesCloseout20261209",
+  "d_trash_root": "D:\\FPS3D\\FPSGAME\\trash\\CrystalDaggerRunesCloseout20261209",
+  "manifest_path": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\CrystalDaggerRunesCloseout20261209\\cleanup-manifest.json",
+  "preserved_receipts": [
+    {
+      "name": "cad_relief_v5_audit.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\CrystalDaggerRunesCloseout20261209\\Receipts\\cad_relief_v5_audit.json",
+      "sha256": "b0abbcbaa45548c81bcd544dd357483e4d9d48ac4dc43f39287aabba189b5519",
+      "bytes": 7302
+    },
+    {
+      "name": "relief3d_import_receipt.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\CrystalDaggerRunesCloseout20261209\\Receipts\\relief3d_import_receipt.json",
+      "sha256": "febadd34ec71a8cfe5b34549e77662870c7a0c1b2684698e860f45c6f86d648c",
+      "bytes": 3664
+    },
+    {
+      "name": "astral_visual_review_summary.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\CrystalDaggerRunesCloseout20261209\\Receipts\\astral_visual_review_summary.json",
+      "sha256": "e88b64c48ccb985cc77c4e3649568907b1da1f0ed0a1abe88764bd17fd31690d",
+      "bytes": 1926
+    },
+    {
+      "name": "v4_hybrid_all18_audit.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\CrystalDaggerRunesCloseout20261209\\Receipts\\v4_hybrid_all18_audit.json",
+      "sha256": "caf2d0a8b5b72965bf7212744c4fbef6f9807edd61f76815a2b50bfa5d111cfc",
+      "bytes": 18732
+    },
+    {
+      "name": "ue5_import_receipt.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\CrystalDaggerRunesCloseout20261209\\Receipts\\ue5_import_receipt.json",
+      "sha256": "ab4400c8e5bac64708a0b57002bca5d9afd9a4d35c6fc5290ee5e3d94638dcf6",
+      "bytes": 12419
+    },
+    {
+      "name": "closeout_uasset_audit.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\CrystalDaggerRunesCloseout20261209\\Receipts\\closeout_uasset_audit.json",
+      "sha256": "2f45c458cf210b85534bd5643359f3241ec6b91a8d82f13985b9291ba3efc338",
+      "bytes": 14876
+    },
+    {
+      "name": "universal_visual_review_summary.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\CrystalDaggerRunesCloseout20261209\\Receipts\\universal_visual_review_summary.json",
+      "sha256": "fe248a99c12c49d76672aa771097f07807ba3ba542f326e27da3aa9369367280",
+      "bytes": 1884
+    },
+    {
+      "name": "ue5_audit_closeout_34.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\CrystalDaggerRunesCloseout20261209\\Receipts\\ue5_audit_closeout_34.json",
+      "sha256": "0a686a20648f16c750fa8f4399c41d5158b88e6bc4516a9ce5cc3ebc17269dd2",
+      "bytes": 7628
+    }
+  ]
+}

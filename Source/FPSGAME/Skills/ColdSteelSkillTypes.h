@@ -184,6 +184,8 @@ struct FColdSteelSkillShot
     bool bBlackthornCriticalWeakness=false;
     bool bWhitehartCriticalVulnerability=false;
     bool bGhostScytheContact=false;
+    bool bAstralEclipseRune=false;
+    bool bPairedDashOffAstralEclipse=false;
     bool bEmberWedge=false,bRavenWhistle=false;
     bool bPairedDashOffGhostScythe=false;
     bool bExecutionerBlade=false,bRingChainPommel=false,bFishtailPommel=false;

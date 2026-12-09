@@ -5,6 +5,7 @@
 #include "FPSBodyKukriMotion.h"
 #include "../FPSGAMECharacter.h"
 #include "../Weapons/Kukri/KukriRhythm.h"
+#include "../Weapons/Kukri/AstralEclipseRune.h"
 #include "../Weapons/Kukri/SwiftFalconHeavy.h"
 #include "../Weapons/Kukri/SwiftFalconRibbons.h"
 #include "../Weapons/Kukri/HatchetDualChopRhythm.h"
@@ -74,8 +75,9 @@ void FFPSBodyKukriRifts::Sample(AActor* Owner,int32 Hand,const FString& Weapon,F
         T.Points.RemoveAt(0,1,EAllowShrinking::No);
     if(!T.Mesh.IsValid())
     {
-        auto* Base=Cast<UMaterialInterface>(FSoftObjectPath(KukriRhythm::RiftMaterial).ResolveObject());
-        if(!Base)Base=LoadObject<UMaterialInterface>(nullptr,KukriRhythm::RiftMaterial);
+        const TCHAR* RiftMatPath=T.bPendingAstral?AstralEclipseRune::SlashRiftMaterial:KukriRhythm::RiftMaterial;
+        auto* Base=Cast<UMaterialInterface>(FSoftObjectPath(RiftMatPath).ResolveObject());
+        if(!Base)Base=LoadObject<UMaterialInterface>(nullptr,RiftMatPath);
         if(!Base)return;
         auto* Mesh=NewObject<UDynamicMeshComponent>(Owner);Owner->AddInstanceComponent(Mesh);
         Mesh->ComponentTags.Add(Hand?TEXT("KukriObserverRiftLeft"):TEXT("KukriObserverRiftRight"));
@@ -85,8 +87,20 @@ void FFPSBodyKukriRifts::Sample(AActor* Owner,int32 Hand,const FString& Weapon,F
         Mesh->SetReceivesDecals(false);Mesh->bVisibleInRayTracing=false;Mesh->bAffectDistanceFieldLighting=false;
         Mesh->SetTangentsType(EDynamicMeshComponentTangentsMode::NoTangents);Mesh->RegisterComponent();
         Mesh->SetMesh(BodyKukriRift::Ribbon());T.Mesh=Mesh;
-        auto* MID=UMaterialInstanceDynamic::Create(Base,Mesh);Mesh->SetMaterial(0,MID);T.Material=MID;
+        auto* MID=UMaterialInstanceDynamic::Create(Base,Mesh);Mesh->SetMaterial(0,MID);T.Material=MID;T.bAstral=T.bPendingAstral;
         MID->SetScalarParameterValue(TEXT("SweepProgress"),1.06f);
+    }
+    else if(T.bAstral!=T.bPendingAstral)
+    {
+        const TCHAR* RiftMatPath=T.bPendingAstral?AstralEclipseRune::SlashRiftMaterial:KukriRhythm::RiftMaterial;
+        auto* Base=Cast<UMaterialInterface>(FSoftObjectPath(RiftMatPath).ResolveObject());
+        if(!Base)Base=LoadObject<UMaterialInterface>(nullptr,RiftMatPath);
+        if(Base)
+        {
+            auto* MID=UMaterialInstanceDynamic::Create(Base,T.Mesh.Get());
+            T.Mesh->SetMaterial(0,MID);T.Material=MID;T.bAstral=T.bPendingAstral;
+            MID->SetScalarParameterValue(TEXT("SweepProgress"),1.06f);
+        }
     }
     if(T.Points.Num()<2){T.Mesh->SetVisibility(false);return;}
     const FVector Origin=Owner->GetActorLocation();T.Mesh->SetWorldTransform(FTransform(Origin));
@@ -174,7 +188,8 @@ void UFPSPlayerBodyComponent::UpdateObserverKukriRifts()
     {if(ObserverKukriRifts){ObserverKukriRifts->Clear(GetOwner());ObserverKukriRifts.Reset();}return;}
     if(!ObserverKukriRifts)ObserverKukriRifts=MakeShared<FFPSBodyKukriRifts>();
     auto& R=*ObserverKukriRifts;
-    if(!R.MaterialLoad)R.MaterialLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(FSoftObjectPath(KukriRhythm::RiftMaterial));
+    if(!R.MaterialLoad)R.MaterialLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(
+        TArray<FSoftObjectPath>{FSoftObjectPath(KukriRhythm::RiftMaterial),FSoftObjectPath(AstralEclipseRune::SlashRiftMaterial)});
     for(int32 Hand=0;Hand<2;++Hand)
     {
         auto& T=R.Trails[Hand];
@@ -239,6 +254,7 @@ void UFPSPlayerBodyComponent::UpdateObserverKukriRifts()
             Start=(KukriRhythm::Rifts[Stage].Start+Offset)/Length;End=(KukriRhythm::Rifts[Stage].End+Offset)/Length;
         }
         auto* Blade=B.Static.Get();if(!Blade||!Blade->IsVisible()||Blade->bHiddenInGame||IsWorldWeaponStowed(Blade))continue;
+        R.Trails[Hand].bPendingAstral=AstralEclipseRune::HasAstralMaterial(Blade);
         auto* Parent=Blade->GetAttachParent();if(!Parent)continue;
         const FTransform Knife=Blade->GetRelativeTransform()*Parent->GetSocketTransform(Blade->GetAttachSocketName(),RTS_World);
         const double Now=GetWorld()->GetTimeSeconds();

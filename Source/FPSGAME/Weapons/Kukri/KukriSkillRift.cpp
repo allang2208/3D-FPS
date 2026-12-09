@@ -1,4 +1,5 @@
 #include "KukriWeaponComponent.h"
+#include "AstralEclipseRune.h"
 #include "KukriArmsMeshComponent.h"
 #include "KukriRhythm.h"
 #include "KukriDashRhythm.h"
@@ -80,9 +81,11 @@ bool UKukriWeaponComponent::PrepareSkillRift()
 {
     auto* P=Pawn();
     if(!P||!Viewmodel||!Camera)return false;
+    const UStaticMeshComponent* ActiveBlade=bLoneOffhand?OffhandBlade.Get():Blade.Get();
+    const bool bWantAstral=AstralEclipseRune::HasAstralMaterial(ActiveBlade);
     if(!SkillRiftVisual)
     {
-        auto* Material=LoadObject<UMaterialInterface>(nullptr,KukriRhythm::RiftMaterial);
+        auto* Material=LoadObject<UMaterialInterface>(nullptr,bWantAstral?AstralEclipseRune::SlashRiftMaterial:KukriRhythm::RiftMaterial);
         if(!Material)return false;
         SkillRiftVisual=NewObject<UDynamicMeshComponent>(P,TEXT("KukriSkillRift"));
         P->AddInstanceComponent(SkillRiftVisual);
@@ -94,6 +97,16 @@ bool UKukriWeaponComponent::PrepareSkillRift()
         SkillRiftVisual->RegisterComponent();
         SkillRiftMID=UMaterialInstanceDynamic::Create(Material,this);
         SkillRiftVisual->SetMaterial(0,SkillRiftMID);
+        bSkillRiftAstral=bWantAstral;
+    }
+    else if(bSkillRiftAstral!=bWantAstral)
+    {
+        if(auto* Material=LoadObject<UMaterialInterface>(nullptr,bWantAstral?AstralEclipseRune::SlashRiftMaterial:KukriRhythm::RiftMaterial))
+        {
+            SkillRiftMID=UMaterialInstanceDynamic::Create(Material,this);
+            SkillRiftVisual->SetMaterial(0,SkillRiftMID);
+            bSkillRiftAstral=bWantAstral;
+        }
     }
     return SkillRiftMID!=nullptr;
 }

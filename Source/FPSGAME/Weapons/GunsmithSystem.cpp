@@ -682,7 +682,7 @@ FString UGunsmithSystem::ApplyFeedback()const
 bool UGunsmithSystem::UsesFreePartReceipts(const FString& Definition)
 {
     return Definition==TEXT("ue_forged_steel_greatsword")||Definition==TEXT("ue_thunder_god_hammer")
-        ||Definition==TEXT("ue_kukri")||Definition==TEXT("ue_tactical_hatchet")||Definition==TEXT("ue_wooden_buckler")
+        ||Definition==TEXT("ue_kukri")||Definition==TEXT("ue_tactical_hatchet")||Definition==TEXT("ue_crystal_dagger")||Definition==TEXT("ue_wooden_buckler")
         ||LMGStabilityGrip::Supports(Definition);
 }
 
@@ -711,7 +711,7 @@ bool UGunsmithSystem::Apply()
     if(!Profile->CommitState(State)){Status=Profile->ResultMessage();return false;}
     // Thunder parts are free owner customizations. Material-consuming weapon
     // recipes retain their inventory transaction flow.
-    const bool bInventoryBlade=DefinitionId==TEXT("ue_kukri")||DefinitionId==TEXT("ue_tactical_hatchet")||IsShield(DefinitionId);
+    const bool bInventoryBlade=DefinitionId==TEXT("ue_kukri")||DefinitionId==TEXT("ue_tactical_hatchet")||DefinitionId==TEXT("ue_crystal_dagger")||IsShield(DefinitionId);
     if((bInventoryBlade||DefinitionId==TEXT("ue_m249")||DefinitionId==TEXT("bow_frontier_compound"))&&!Original.OrderIndependentCompareEqual(Preview))
         if(const auto* Committed=Profile->FindItem(InstanceId))
             if(auto* Icons=GetGameInstance()->GetSubsystem<UColdSteelWeaponIcons>())Icons->Request(*Committed,true);

@@ -9,6 +9,7 @@
 #include "CombatControlImmunity.h"
 #include "../Skills/IlluminationMarkComponent.h"
 #include "AncientBreakingSealComponent.h"
+#include "AstralCrystalMarkComponent.h"
 #include "../Weapons/AncientSealSeat.h"
 #include "../Skills/LightningHasteSpeed.h"
 #include "../Weapons/ColdSteelEnchantmentCombat.h"
@@ -1469,6 +1470,7 @@ void UCombatStatusFormula::PurgeTransient()
     ClearHolyAegis(false);
     if(ArmorCorrosionStacks>0)ClearArmorCorrosion();
     if(auto* Seal=GetOwner()->FindComponentByClass<UAncientBreakingSealComponent>())Seal->Clear();
+    if(auto* Astral=GetOwner()->FindComponentByClass<UAstralCrystalMarkComponent>())Astral->Clear();
     ChillTime=HasteTime=ChainTime=ElectrifiedTime=CorrosionTime=VulnerabilityTime=BleedTime=BurnTick=0;
     FrozenTime=StunTime=BindTime=SlowTime=WaxTime=WeaponHasteTime=PetrifyTime=MarkedTime=InspireTime=0;
     ExhaustionTime=MagicInspirationTime=0.f;
@@ -1516,6 +1518,7 @@ int32 UCombatStatusFormula::CleanseDebuffs(int32 Count)
     if(Take()&&PhysicalVulnerabilityRemaining()>0.f){PhysicalVulnerabilityBonus=0.f;PhysicalVulnerabilityEndsAt=0.;Clear(TEXT("physicalVulnerability"));++Cleansed;}
     if(Take()&&FireVulnerabilityRemaining()>0.f){FireVulnerabilityBonus=0.f;FireVulnerabilityEndsAt=0.;Clear(TEXT("fireVulnerability"));++Cleansed;}
     if(Take()&&BreakingSealRemaining()>0.f){if(auto* Seal=GetOwner()->FindComponentByClass<UAncientBreakingSealComponent>())Seal->Clear();++Cleansed;}
+    if(Take())if(auto* Astral=GetOwner()->FindComponentByClass<UAstralCrystalMarkComponent>();Astral&&Astral->StackCount()>0){Astral->Clear();++Cleansed;}
     if(Take()&&UIlluminationMarkComponent::IsMarked(Owner)){Owner->FindComponentByClass<UIlluminationMarkComponent>()->Clear();++Cleansed;}
     if(Cleansed>0&&Owner&&Owner->HasAuthority())Owner->ForceNetUpdate();
     return Cleansed;

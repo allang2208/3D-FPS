@@ -1619,6 +1619,15 @@
       "description": "急饮冰冷岩泉呛水受寒：移动速度-8%、体力恢复-15%，持续3分钟（180秒）。",
       "kind": "debuff",
       "group": "dungeon_event"
+    },
+    {
+      "type": "lunarCrystal",
+      "name": "月晶嵌刺",
+      "icon": "晶",
+      "color": "#7dd8ff",
+      "description": "目标体内嵌有星蚀月晶（最多6层，持续8秒）：本武器对其削韧每层+4%。叠满6层自动引爆，或3层以上命中重击/武技时主动碎晶爆发并触发星辉回流。",
+      "kind": "debuff",
+      "group": "combat"
     }
   ]
 }

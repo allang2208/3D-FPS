@@ -1,0 +1,816 @@
+{
+  "version": 1,
+  "interface": "kukri-grip-frame-v1-20261026",
+  "root_slot": "blade_1",
+  "module_slots": [
+    "blade_1",
+    "grip",
+    "pommel",
+    "lanyard",
+    "blade_2"
+  ],
+  "arms_mesh": "/Game/Weapons/FrostCrystalSword20260915/Modules20260915/SK_FrostSword_Arms.SK_FrostSword_Arms",
+  "bone_mount": {
+    "rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "location_cm": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.01,
+      0.01,
+      0.01
+    ]
+  },
+  "part_interface": "crystal-dagger-factory-cuts-v1",
+  "slots": {
+    "blade_1": {
+      "factory": {
+        "mesh": "/Game/Weapons/CrystalDagger20261206/ModulesV1/SM_CrystalDagger_Blade_Factory.SM_CrystalDagger_Blade_Factory",
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "material_slot_names": [
+          "M_CrystalDagger"
+        ],
+        "materials": {
+          "M_CrystalDagger": "/Game/Weapons/CrystalDagger20261206/Materials/M_CrystalDagger.M_CrystalDagger"
+        },
+        "appearance": "乳白晶刃 · 一体厚脊 · 皮绕护手",
+        "trace_base_cm": [
+          3.2101,
+          0.0,
+          8.0001
+        ],
+        "trace_tip_cm": [
+          0.2059,
+          0.0,
+          28.2459
+        ]
+      },
+      "swift_blade": {
+        "mesh": "/Game/Weapons/CrystalDagger20261206/BladeVariants/SM_CrystalDagger_Blade_Swift.SM_CrystalDagger_Blade_Swift",
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "material_slot_names": [
+          "M_CrystalDagger_Slot_Swift"
+        ],
+        "materials": {
+          "M_CrystalDagger_Slot_Swift": "/Game/Weapons/CrystalDagger20261206/Materials/M_CrystalDagger.M_CrystalDagger"
+        },
+        "appearance": "轻型收束白晶刃 · 中轴三连镂空槽 · 保留原厂晶材",
+        "trace_base_cm": [
+          3.114,
+          0.0,
+          8.0
+        ],
+        "trace_tip_cm": [
+          0.1812,
+          0.0,
+          28.5459
+        ]
+      },
+      "heavy_back_blade": {
+        "mesh": "/Game/Weapons/CrystalDagger20261206/BladeVariants/SM_CrystalDagger_Blade_HeavyBack.SM_CrystalDagger_Blade_HeavyBack",
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "material_slot_names": [
+          "M_CrystalDagger_Slot_HeavyBack"
+        ],
+        "materials": {
+          "M_CrystalDagger_Slot_HeavyBack": "/Game/Weapons/CrystalDagger20261206/Materials/M_CrystalDagger.M_CrystalDagger"
+        },
+        "appearance": "厚背斜脊白晶刃 · 宽肩重脊 · 凹磨锐刃",
+        "trace_base_cm": [
+          3.1221,
+          0.0,
+          8.0
+        ],
+        "trace_tip_cm": [
+          0.18,
+          0.0,
+          28.2459
+        ]
+      },
+      "folded_balanced_blade": {
+        "mesh": "/Game/Weapons/CrystalDagger20261206/BladeVariants/SM_CrystalDagger_Blade_FoldedBalanced.SM_CrystalDagger_Blade_FoldedBalanced",
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "material_slot_names": [
+          "M_CrystalDagger_Slot_FoldedBalanced"
+        ],
+        "materials": {
+          "M_CrystalDagger_Slot_FoldedBalanced": "/Game/Weapons/CrystalDagger20261206/Materials/M_CrystalDagger.M_CrystalDagger"
+        },
+        "appearance": "流云柳叶白晶刃 · S形流脊双槽 · 保留原厂晶材",
+        "trace_base_cm": [
+          2.4151,
+          0.0,
+          8.0
+        ],
+        "trace_tip_cm": [
+          -0.05,
+          0.0,
+          28.7959
+        ]
+      },
+      "crescent_recurve_blade": {
+        "mesh": "/Game/Weapons/CrystalDagger20261206/BladeVariants/SM_CrystalDagger_Blade_CrescentRecurve.SM_CrystalDagger_Blade_CrescentRecurve",
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "material_slot_names": [
+          "M_CrystalDagger_Slot_CrescentRecurve"
+        ],
+        "materials": {
+          "M_CrystalDagger_Slot_CrescentRecurve": "/Game/Weapons/CrystalDagger20261206/Materials/M_CrystalDagger.M_CrystalDagger"
+        },
+        "appearance": "月弧双曲白晶牙 · 饱满反弯刃腹 · 保留原厂晶材",
+        "trace_base_cm": [
+          2.4966,
+          0.0,
+          8.0
+        ],
+        "trace_tip_cm": [
+          -1.08,
+          0.0,
+          28.6459
+        ]
+      },
+      "crystal_strata_blade": {
+        "mesh": "/Game/Weapons/CrystalDagger20261206/BladeVariants/SM_CrystalDagger_Blade_CrystalStrata.SM_CrystalDagger_Blade_CrystalStrata",
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "material_slot_names": [
+          "M_CrystalDagger_Slot_CrystalStrata"
+        ],
+        "materials": {
+          "M_CrystalDagger_Slot_CrystalStrata": "/Game/Weapons/CrystalDagger20261206/Materials/M_CrystalDagger.M_CrystalDagger"
+        },
+        "appearance": "层叠晶脉白晶刃 · 阶梯矿纹凹槽 · 保留原厂晶材",
+        "trace_base_cm": [
+          2.6663,
+          0.0,
+          8.0
+        ],
+        "trace_tip_cm": [
+          0.02,
+          0.0,
+          28.6959
+        ]
+      }
+    },
+    "grip": {
+      "factory": {
+        "mesh": "/Game/Weapons/CrystalDagger20261206/ModulesV1/SM_CrystalDagger_Grip_Factory.SM_CrystalDagger_Grip_Factory",
+        "location_cm": [
+          0.0,
+          0.0,
+          6.615
+        ],
+        "pommel_offset_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "material_slot_names": [
+          "M_CrystalDagger"
+        ],
+        "materials": {
+          "M_CrystalDagger": "/Game/Weapons/CrystalDagger20261206/Materials/M_CrystalDagger.M_CrystalDagger"
+        },
+        "appearance": "旧皮绕柄 · 金属箍环 · 原装木芯"
+      },
+      "knife_grip_checkered": {
+        "mesh": "/Game/Weapons/CrystalDagger20261206/ModulesV1/SM_CrystalDagger_GripCheckered.SM_CrystalDagger_GripCheckered",
+        "location_cm": [
+          0.0,
+          0.0,
+          6.615
+        ],
+        "pommel_offset_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "material_slot_names": [
+          "M_CrystalDagger_GripCheckered"
+        ],
+        "materials": {
+          "M_CrystalDagger_GripCheckered": "/Game/Weapons/CrystalDagger20261206/ModulesV1/Materials/M_CrystalDagger_GripCheckered.M_CrystalDagger_GripCheckered"
+        },
+        "appearance": "黑铅棱纹胶芯 · 拉丝枪钢尾箍 · 灰绿织物缠带"
+      },
+      "knife_grip_leather": {
+        "mesh": "/Game/Weapons/CrystalDagger20261206/ModulesV1/SM_CrystalDagger_GripLeather.SM_CrystalDagger_GripLeather",
+        "location_cm": [
+          0.0,
+          0.0,
+          6.615
+        ],
+        "pommel_offset_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "material_slot_names": [
+          "M_CrystalDagger_GripLeather"
+        ],
+        "materials": {
+          "M_CrystalDagger_GripLeather": "/Game/Weapons/CrystalDagger20261206/ModulesV1/Materials/M_CrystalDagger_GripLeather.M_CrystalDagger_GripLeather"
+        },
+        "appearance": "深胡桃刻纹原柄 · 双缝线深栗鞍革缠带"
+      },
+      "knife_grip_laminate": {
+        "mesh": "/Game/Weapons/CrystalDagger20261206/ModulesV1/SM_CrystalDagger_GripLaminate.SM_CrystalDagger_GripLaminate",
+        "location_cm": [
+          0.0,
+          0.0,
+          6.615
+        ],
+        "pommel_offset_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "material_slot_names": [
+          "M_CrystalDagger_GripLaminate"
+        ],
+        "materials": {
+          "M_CrystalDagger_GripLaminate": "/Game/Weapons/CrystalDagger20261206/ModulesV1/Materials/M_CrystalDagger_GripLaminate.M_CrystalDagger_GripLaminate"
+        },
+        "appearance": "深浅斜痕木纹 · 暗胡桃层压 · 深棕油鞣束带"
+      }
+    },
+    "pommel": {
+      "factory": {
+        "mesh": "/Game/Weapons/CrystalDagger20261206/ModulesV1/SM_CrystalDagger_Pommel_Factory.SM_CrystalDagger_Pommel_Factory",
+        "location_cm": [
+          0.0,
+          0.0,
+          -5.985
+        ],
+        "lanyard_offset_cm": [
+          -0.22,
+          0.0,
+          -2.64
+        ],
+        "material_slot_names": [
+          "M_CrystalDagger"
+        ],
+        "materials": {
+          "M_CrystalDagger": "/Game/Weapons/CrystalDagger20261206/Materials/M_CrystalDagger.M_CrystalDagger"
+        },
+        "appearance": "镂空新月尾锤 · 八芒星徽 · 穿绳环缘"
+      },
+      "knife_pommel_steel": {
+        "mesh": "/Game/Weapons/CrystalDagger20261206/CommonPommels/SM_CrystalDagger_Pommel_Steel.SM_CrystalDagger_Pommel_Steel",
+        "location_cm": [
+          0.0,
+          0.0,
+          -5.985
+        ],
+        "material_slot_names": [
+          "M_CrystalDagger_Pommel_Steel"
+        ],
+        "materials": {
+          "M_CrystalDagger_Pommel_Steel": "/Game/Weapons/CrystalDagger20261206/CommonPommels/Materials/M_CrystalDagger_Pommel_Steel.M_CrystalDagger_Pommel_Steel"
+        },
+        "appearance": "包钢尾座 · 银灰边缘"
+      },
+      "knife_pommel_faceted": {
+        "mesh": "/Game/Weapons/CrystalDagger20261206/CommonPommels/SM_CrystalDagger_Pommel_Faceted.SM_CrystalDagger_Pommel_Faceted",
+        "location_cm": [
+          0.0,
+          0.0,
+          -5.985
+        ],
+        "material_slot_names": [
+          "M_CrystalDagger_Pommel_Faceted"
+        ],
+        "materials": {
+          "M_CrystalDagger_Pommel_Faceted": "/Game/Weapons/CrystalDagger20261206/CommonPommels/Materials/M_CrystalDagger_Pommel_Faceted.M_CrystalDagger_Pommel_Faceted"
+        },
+        "appearance": "古铜尾座 · 宽阔棱面"
+      },
+      "knife_pommel_ringed": {
+        "mesh": "/Game/Weapons/CrystalDagger20261206/CommonPommels/SM_CrystalDagger_Pommel_Ringed.SM_CrystalDagger_Pommel_Ringed",
+        "location_cm": [
+          0.0,
+          0.0,
+          -5.985
+        ],
+        "material_slot_names": [
+          "M_CrystalDagger_Pommel_Ringed"
+        ],
+        "materials": {
+          "M_CrystalDagger_Pommel_Ringed": "/Game/Weapons/CrystalDagger20261206/CommonPommels/Materials/M_CrystalDagger_Pommel_Ringed.M_CrystalDagger_Pommel_Ringed"
+        },
+        "appearance": "深灰尾座 · 三道浅纹"
+      },
+      "knife_pommel_chenheng": {
+        "mesh": "/Game/Weapons/CrystalDagger20261206/CommonPommels/SM_CrystalDagger_Pommel_Chenheng.SM_CrystalDagger_Pommel_Chenheng",
+        "location_cm": [
+          0.0,
+          0.0,
+          -5.985
+        ],
+        "material_slot_names": [
+          "M_CrystalDagger_Pommel_Chenheng"
+        ],
+        "materials": {
+          "M_CrystalDagger_Pommel_Chenheng": "/Game/Weapons/CrystalDagger20261206/CommonPommels/Materials/M_CrystalDagger_Pommel_Chenheng.M_CrystalDagger_Pommel_Chenheng"
+        },
+        "appearance": "发蓝钢尾座 · 钨色配重 · 铜带"
+      },
+      "knife_pommel_yangu": {
+        "mesh": "/Game/Weapons/CrystalDagger20261206/CommonPommels/SM_CrystalDagger_Pommel_Yangu.SM_CrystalDagger_Pommel_Yangu",
+        "location_cm": [
+          0.0,
+          0.0,
+          -5.985
+        ],
+        "material_slot_names": [
+          "M_CrystalDagger_Pommel_Yangu"
+        ],
+        "materials": {
+          "M_CrystalDagger_Pommel_Yangu": "/Game/Weapons/CrystalDagger20261206/CommonPommels/Materials/M_CrystalDagger_Pommel_Yangu.M_CrystalDagger_Pommel_Yangu"
+        },
+        "appearance": "钛灰尾座 · 斜弧筋 · 两道减重窗"
+      }
+    },
+    "lanyard": {
+      "factory": {
+        "hidden": true,
+        "appearance": "无挂坠 · 保留柄尾穿绳孔"
+      },
+      "knife_lanyard_braid": {
+        "mesh": "/Game/Weapons/CrystalDagger20261206/CommonLanyards/SM_CrystalDagger_LanyardBraid.SM_CrystalDagger_LanyardBraid",
+        "location_cm": [
+          -0.0803,
+          0.0,
+          -1.18
+        ],
+        "appearance": "深橄榄短绳 · 交错编织",
+        "parent_slot": "pommel",
+        "guides_cm": [
+          [
+            0.0,
+            0.0,
+            -1.8
+          ],
+          [
+            0.01,
+            -0.01,
+            -2.35
+          ],
+          [
+            0.02,
+            -0.02,
+            -3.2
+          ],
+          [
+            0.03,
+            -0.02,
+            -4.4
+          ],
+          [
+            0.02,
+            -0.01,
+            -5.65
+          ],
+          [
+            0.01,
+            -0.01,
+            -6.42
+          ],
+          [
+            0.0,
+            0.0,
+            -7.05
+          ],
+          [
+            0.02,
+            0.01,
+            -7.65
+          ]
+        ],
+        "inverse_masses": [
+          0.0,
+          0.95,
+          0.85,
+          0.75,
+          0.25,
+          0.25,
+          0.85,
+          1.0
+        ],
+        "collision_capsules_cm": [
+          [
+            -2.3,
+            0.0,
+            -0.25,
+            2.2,
+            0.0,
+            -0.25,
+            1.05
+          ],
+          [
+            0.0,
+            0.0,
+            1.8,
+            0.0,
+            0.0,
+            13.7,
+            1.45
+          ]
+        ],
+        "damping_per_second": 5.0,
+        "heavy_damping_per_second": 5.5,
+        "particle_radius_cm": 0.06,
+        "skin_uv_channel": 2,
+        "fixed_above_z_cm": -1.8,
+        "material_slot_names": [
+          "M_CrystalDagger_LanyardBraid_PhysicsV2",
+          "M_CrystalDagger_PendantCord"
+        ],
+        "materials": {
+          "M_CrystalDagger_LanyardBraid_PhysicsV2": "/Game/Weapons/CrystalDagger20261206/CommonLanyards/Materials/M_CrystalDagger_LanyardBraid_PhysicsV2.M_CrystalDagger_LanyardBraid_PhysicsV2",
+          "M_CrystalDagger_PendantCord": "/Game/Weapons/CrystalDagger20261206/CommonLanyards/M_CrystalDagger_PendantCord.M_CrystalDagger_PendantCord"
+        },
+        "physics": "SwordTasselMeshComponent: bounded gravity, inertia, damping and length constraints",
+        "mount_revision": "CrystalDaggerLanyardV4"
+      },
+      "knife_lanyard_tassel": {
+        "mesh": "/Game/Weapons/CrystalDagger20261206/CommonLanyards/SM_CrystalDagger_LanyardTassel.SM_CrystalDagger_LanyardTassel",
+        "location_cm": [
+          -0.0803,
+          0.0,
+          -1.18
+        ],
+        "appearance": "古铜挂环 · 四条短皮穗",
+        "parent_slot": "pommel",
+        "guides_cm": [
+          [
+            0.0,
+            0.0,
+            -1.8
+          ],
+          [
+            0.0,
+            -0.01,
+            -2.55
+          ],
+          [
+            0.01,
+            -0.01,
+            -3.3
+          ],
+          [
+            0.01,
+            -0.02,
+            -4.1
+          ],
+          [
+            0.02,
+            -0.02,
+            -5.2
+          ],
+          [
+            0.01,
+            -0.01,
+            -5.85
+          ],
+          [
+            0.02,
+            -0.02,
+            -7.0
+          ],
+          [
+            0.03,
+            -0.02,
+            -8.1
+          ]
+        ],
+        "inverse_masses": [
+          0.0,
+          1.0,
+          0.55,
+          0.4,
+          0.35,
+          0.8,
+          1.0,
+          1.0
+        ],
+        "collision_capsules_cm": [
+          [
+            -2.3,
+            0.0,
+            -0.25,
+            2.2,
+            0.0,
+            -0.25,
+            1.05
+          ],
+          [
+            0.0,
+            0.0,
+            1.8,
+            0.0,
+            0.0,
+            13.7,
+            1.45
+          ]
+        ],
+        "damping_per_second": 5.0,
+        "heavy_damping_per_second": 5.5,
+        "particle_radius_cm": 0.06,
+        "skin_uv_channel": 2,
+        "fixed_above_z_cm": -1.8,
+        "material_slot_names": [
+          "M_CrystalDagger_LanyardTassel_PhysicsV2",
+          "M_CrystalDagger_PendantCordLeather"
+        ],
+        "materials": {
+          "M_CrystalDagger_LanyardTassel_PhysicsV2": "/Game/Weapons/CrystalDagger20261206/CommonLanyards/Materials/M_CrystalDagger_LanyardTassel_PhysicsV2.M_CrystalDagger_LanyardTassel_PhysicsV2",
+          "M_CrystalDagger_PendantCordLeather": "/Game/Weapons/CrystalDagger20261206/CommonLanyards/M_CrystalDagger_PendantCordLeather.M_CrystalDagger_PendantCordLeather"
+        },
+        "physics": "SwordTasselMeshComponent: bounded gravity, inertia, damping and length constraints",
+        "mount_revision": "CrystalDaggerLanyardV4"
+      },
+      "knife_lanyard_tag": {
+        "mesh": "/Game/Weapons/CrystalDagger20261206/CommonLanyards/SM_CrystalDagger_LanyardTag.SM_CrystalDagger_LanyardTag",
+        "location_cm": [
+          -0.0803,
+          0.0,
+          -1.18
+        ],
+        "appearance": "金属扣环 · 方牌细银纹",
+        "parent_slot": "pommel",
+        "guides_cm": [
+          [
+            0.0,
+            0.0,
+            -1.8
+          ],
+          [
+            0.0,
+            -0.01,
+            -2.4
+          ],
+          [
+            0.01,
+            -0.01,
+            -3.0
+          ],
+          [
+            0.01,
+            -0.01,
+            -3.55
+          ],
+          [
+            0.0,
+            0.0,
+            -4.25
+          ],
+          [
+            0.0,
+            0.0,
+            -5.6
+          ],
+          [
+            0.0,
+            0.0,
+            -6.95
+          ],
+          [
+            0.0,
+            0.0,
+            -7.85
+          ]
+        ],
+        "inverse_masses": [
+          0.0,
+          1.0,
+          0.95,
+          0.45,
+          0.25,
+          0.12,
+          0.12,
+          0.12
+        ],
+        "collision_capsules_cm": [
+          [
+            -2.3,
+            0.0,
+            -0.25,
+            2.2,
+            0.0,
+            -0.25,
+            1.05
+          ],
+          [
+            0.0,
+            0.0,
+            1.8,
+            0.0,
+            0.0,
+            13.7,
+            1.45
+          ]
+        ],
+        "damping_per_second": 4.6,
+        "heavy_damping_per_second": 5.5,
+        "particle_radius_cm": 0.06,
+        "skin_uv_channel": 2,
+        "fixed_above_z_cm": -1.8,
+        "material_slot_names": [
+          "M_CrystalDagger_LanyardTag_PhysicsV2",
+          "M_CrystalDagger_PendantCordLeather"
+        ],
+        "materials": {
+          "M_CrystalDagger_LanyardTag_PhysicsV2": "/Game/Weapons/CrystalDagger20261206/CommonLanyards/Materials/M_CrystalDagger_LanyardTag_PhysicsV2.M_CrystalDagger_LanyardTag_PhysicsV2",
+          "M_CrystalDagger_PendantCordLeather": "/Game/Weapons/CrystalDagger20261206/CommonLanyards/M_CrystalDagger_PendantCordLeather.M_CrystalDagger_PendantCordLeather"
+        },
+        "physics": "SwordTasselMeshComponent: bounded gravity, inertia, damping and length constraints",
+        "mount_revision": "CrystalDaggerLanyardV4"
+      }
+    },
+    "blade_2": {
+      "factory": {
+        "appearance": "原厂晶石刃面 · 无符文",
+        "hidden": true
+      },
+      "knife_mark_wing": {
+        "appearance": "掠风金羽 · 嵌晶绕孔3D鎏金羽络 · 琥珀微芒",
+        "mesh": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneWing_Factory.SM_CrystalDagger_RuneWing_Factory",
+        "mesh_by_blade": {
+          "factory": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneWing_Factory.SM_CrystalDagger_RuneWing_Factory",
+          "swift_blade": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneWing_Swift.SM_CrystalDagger_RuneWing_Swift",
+          "heavy_back_blade": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneWing_HeavyBack.SM_CrystalDagger_RuneWing_HeavyBack",
+          "folded_balanced_blade": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneWing_FoldedBalanced.SM_CrystalDagger_RuneWing_FoldedBalanced",
+          "crescent_recurve_blade": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneWing_CrescentRecurve.SM_CrystalDagger_RuneWing_CrescentRecurve",
+          "crystal_strata_blade": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneWing_CrystalStrata.SM_CrystalDagger_RuneWing_CrystalStrata"
+        },
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "material_slot_names": [
+          "M_CrystalRuneRelief_Metal",
+          "M_CrystalRuneRelief_Bed",
+          "M_CrystalRuneRelief_Emissive"
+        ],
+        "materials": {
+          "M_CrystalRuneRelief_Metal": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/Materials/M_CrystalRuneRelief_Metal.M_CrystalRuneRelief_Metal",
+          "M_CrystalRuneRelief_Bed": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/Materials/MI_CrystalRuneV4_Wing.MI_CrystalRuneV4_Wing",
+          "M_CrystalRuneRelief_Emissive": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/Materials/M_CrystalRuneRelief_Emissive.M_CrystalRuneRelief_Emissive"
+        }
+      },
+      "knife_mark_knot": {
+        "appearance": "秘银灵络 · 3D双股立体秘银灵链与靛蓝珐琅 · 冰青星芒",
+        "mesh": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneKnot_Factory.SM_CrystalDagger_RuneKnot_Factory",
+        "mesh_by_blade": {
+          "factory": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneKnot_Factory.SM_CrystalDagger_RuneKnot_Factory",
+          "swift_blade": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneKnot_Swift.SM_CrystalDagger_RuneKnot_Swift",
+          "heavy_back_blade": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneKnot_HeavyBack.SM_CrystalDagger_RuneKnot_HeavyBack",
+          "folded_balanced_blade": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneKnot_FoldedBalanced.SM_CrystalDagger_RuneKnot_FoldedBalanced",
+          "crescent_recurve_blade": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneKnot_CrescentRecurve.SM_CrystalDagger_RuneKnot_CrescentRecurve",
+          "crystal_strata_blade": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneKnot_CrystalStrata.SM_CrystalDagger_RuneKnot_CrystalStrata"
+        },
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "material_slot_names": [
+          "M_CrystalRuneRelief_Metal",
+          "M_CrystalRuneRelief_Bed",
+          "M_CrystalRuneRelief_Emissive"
+        ],
+        "materials": {
+          "M_CrystalRuneRelief_Metal": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/Materials/M_CrystalRuneRelief_Metal.M_CrystalRuneRelief_Metal",
+          "M_CrystalRuneRelief_Bed": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/Materials/MI_CrystalRuneV4_Knot.MI_CrystalRuneV4_Knot",
+          "M_CrystalRuneRelief_Emissive": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/Materials/M_CrystalRuneRelief_Emissive.M_CrystalRuneRelief_Emissive"
+        }
+      },
+      "knife_mark_peaks": {
+        "appearance": "裂甲玄棱 · 嵌晶3D寒钢玄曜重凿棱楔 · 炽铜裂隙",
+        "mesh": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RunePeaks_Factory.SM_CrystalDagger_RunePeaks_Factory",
+        "mesh_by_blade": {
+          "factory": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RunePeaks_Factory.SM_CrystalDagger_RunePeaks_Factory",
+          "swift_blade": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RunePeaks_Swift.SM_CrystalDagger_RunePeaks_Swift",
+          "heavy_back_blade": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RunePeaks_HeavyBack.SM_CrystalDagger_RunePeaks_HeavyBack",
+          "folded_balanced_blade": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RunePeaks_FoldedBalanced.SM_CrystalDagger_RunePeaks_FoldedBalanced",
+          "crescent_recurve_blade": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RunePeaks_CrescentRecurve.SM_CrystalDagger_RunePeaks_CrescentRecurve",
+          "crystal_strata_blade": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RunePeaks_CrystalStrata.SM_CrystalDagger_RunePeaks_CrystalStrata"
+        },
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "material_slot_names": [
+          "M_CrystalRuneRelief_Metal",
+          "M_CrystalRuneRelief_Bed",
+          "M_CrystalRuneRelief_Emissive"
+        ],
+        "materials": {
+          "M_CrystalRuneRelief_Metal": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/Materials/M_CrystalRuneRelief_Metal.M_CrystalRuneRelief_Metal",
+          "M_CrystalRuneRelief_Bed": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/Materials/MI_CrystalRuneV4_Peaks.MI_CrystalRuneV4_Peaks",
+          "M_CrystalRuneRelief_Emissive": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/Materials/M_CrystalRuneRelief_Emissive.M_CrystalRuneRelief_Emissive"
+        }
+      },
+      "crystal_rune_astral_eclipse": {
+        "appearance": "星蚀·月晶纹 · 沉银双月弦弧与八芒星晶核",
+        "mesh": "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/SM_CrystalDagger_AstralEclipse_Factory.SM_CrystalDagger_AstralEclipse_Factory",
+        "mesh_by_blade": {
+          "factory": "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/SM_CrystalDagger_AstralEclipse_Factory.SM_CrystalDagger_AstralEclipse_Factory",
+          "swift_blade": "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/SM_CrystalDagger_AstralEclipse_Swift.SM_CrystalDagger_AstralEclipse_Swift",
+          "heavy_back_blade": "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/SM_CrystalDagger_AstralEclipse_HeavyBack.SM_CrystalDagger_AstralEclipse_HeavyBack",
+          "folded_balanced_blade": "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/SM_CrystalDagger_AstralEclipse_FoldedBalanced.SM_CrystalDagger_AstralEclipse_FoldedBalanced",
+          "crescent_recurve_blade": "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/SM_CrystalDagger_AstralEclipse_CrescentRecurve.SM_CrystalDagger_AstralEclipse_CrescentRecurve",
+          "crystal_strata_blade": "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/SM_CrystalDagger_AstralEclipse_CrystalStrata.SM_CrystalDagger_AstralEclipse_CrystalStrata"
+        },
+        "location_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "material_slot_names": [
+          "M_AstralRelief_Platinum",
+          "M_AstralRelief_IndigoEnamel",
+          "M_AstralRelief_StarGem"
+        ],
+        "materials": {
+          "M_AstralRelief_Platinum": "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/Materials/M_AstralRelief_Platinum.M_AstralRelief_Platinum",
+          "M_AstralRelief_IndigoEnamel": "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/Materials/M_AstralRelief_IndigoEnamel.M_AstralRelief_IndigoEnamel",
+          "M_AstralRelief_StarGem": "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/Materials/M_AstralRelief_StarGem.M_AstralRelief_StarGem"
+        }
+      }
+    }
+  }
+}

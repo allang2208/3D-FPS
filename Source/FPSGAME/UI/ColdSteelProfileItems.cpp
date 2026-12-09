@@ -291,7 +291,7 @@ bool UColdSteelStatusModel::SanitizeNetworkItem(FColdSteelItem& Item) const
         Data->SetStringField(TEXT("type"),CatalogEquipType);
         Changed=true;
     }
-    const bool FixedCatalogGrid=Item.Definition==TEXT("ue_tactical_hatchet")||Item.Definition==TEXT("ue_kukri")
+    const bool FixedCatalogGrid=Item.Definition==TEXT("ue_tactical_hatchet")||Item.Definition==TEXT("ue_kukri")||Item.Definition==TEXT("ue_crystal_dagger")
         ||Item.Definition==TEXT("ue_blue_mage_robe")||Item.Definition==TEXT("ue_arcane_templar_cuirass")
         ||Item.Definition==TEXT("ue_leather_quiver_belt")||Item.Definition==TEXT("ue_tactical_magazine_belt")
         ||Item.Definition==TEXT("ue_melee_combat_belt")||Item.Definition==TEXT("ue_arcane_conduit_belt")

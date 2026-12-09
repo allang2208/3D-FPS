@@ -45,6 +45,12 @@ FString CompactTime(const FStatusEffectView& V,float Remaining)
 void UStatusEffectTile::NativeOnInitialized()
 {
  Super::NativeOnInitialized();SetIsFocusable(false);SetVisibility(ESlateVisibility::Visible);
+ EnsureConstructed();
+}
+void UStatusEffectTile::EnsureConstructed()
+{
+ if(Surface)return;
+ if(!WidgetTree)WidgetTree=NewObject<UWidgetTree>(this,TEXT("WidgetTree"));
  Surface=WidgetTree->ConstructWidget<UBorder>();WidgetTree->RootWidget=Surface;
  Surface->SetPadding(FMargin(0));Surface->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
  auto* Canvas=WidgetTree->ConstructWidget<UCanvasPanel>();Surface->SetContent(Canvas);
@@ -52,7 +58,7 @@ void UStatusEffectTile::NativeOnInitialized()
  Icon->SetJustification(ETextJustify::Center);Icon->SetColorAndOpacity(FLinearColor::White);At(Canvas,Icon,{8,5},{56,36});
  NameText=WidgetTree->ConstructWidget<UTextBlock>();NameText->SetFont(UiText(12));
  NameText->SetColorAndOpacity(ColdSteelUI::TextPrimary);NameText->SetJustification(ETextJustify::Center);
- NameText->SetAutoWrapText(false);NameText->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);At(Canvas,NameText,{5,43},{62,17});
+ NameText->SetAutoWrapText(false);NameText->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);At(Canvas,NameText,{2,43},{68,17});
  StackBadge=WidgetTree->ConstructWidget<UBorder>();StackBadge->SetPadding(FMargin(1,0));
  StackBadge->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::Content,4,ColdSteelUI::Border,1));At(Canvas,StackBadge,{49,3},{21,17});
  StackText=WidgetTree->ConstructWidget<UTextBlock>();StackText->SetFont(UiNumber(11,true));
@@ -81,6 +87,7 @@ void UStatusEffectTile::RefreshAppearance()
 }
 void UStatusEffectTile::Update(const FStatusEffectView& V)
 {
+ EnsureConstructed();
  const double Now=GetWorld()?GetWorld()->GetTimeSeconds():0.;
  const bool SameType=bHasSnapshot&&View.Type==V.Type;
  const float Previous=ProgressAt(Now),PreviousRemaining=RemainingAt(Now);
@@ -92,7 +99,9 @@ void UStatusEffectTile::Update(const FStatusEffectView& V)
  View=V;SampledAt=Now;bHasSnapshot=true;
  if(Changed)
  {
-  RefreshAppearance();SetText(NameText,V.Name);
+  RefreshAppearance();
+  NameText->SetFont(UiText(V.Name.Len()>5?10.5f:12.f));
+  SetText(NameText,V.Name);
   const bool Tribute=V.Group==TEXT("tribute");
   Icon->SetVisibility(Tribute?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
   if(Tribute)
@@ -152,6 +161,12 @@ void UStatusEffectTile::NativeOnMouseLeave(const FPointerEvent& E)
 void UStatusEffectsHUD::NativeOnInitialized()
 {
  Super::NativeOnInitialized();SetIsFocusable(false);SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+ EnsureConstructed();
+}
+void UStatusEffectsHUD::EnsureConstructed()
+{
+ if(Wrap)return;
+ if(!WidgetTree)WidgetTree=NewObject<UWidgetTree>(this,TEXT("WidgetTree"));
  Root=WidgetTree->ConstructWidget<UCanvasPanel>();Root->SetVisibility(ESlateVisibility::SelfHitTestInvisible);WidgetTree->RootWidget=Root;
  Scroll=WidgetTree->ConstructWidget<UColdSteelScrollBox>();ColdSteelUI::ConfigureGoldScrollBox(Scroll,4.f,FMargin(2,0,0,0));
  Scroll->SetAllowOverscroll(false);Scroll->SetClipping(EWidgetClipping::ClipToBounds);At(Root,Scroll,{12,12},{398,172});
@@ -167,10 +182,12 @@ void UStatusEffectsHUD::NativeOnInitialized()
 }
 TSharedRef<SWidget> UStatusEffectsHUD::RebuildWidget()
 {
+ EnsureConstructed();
  return SNew(SDPIScaler).DPIScale_Lambda([this](){return 1.f/FMath::Max(.1f,UWidgetLayoutLibrary::GetViewportScale(this));})[Super::RebuildWidget()];
 }
 void UStatusEffectsHUD::BindPawn(APawn* Pawn)
 {
+ EnsureConstructed();
  if(Source.IsValid())Source->OnChanged.Remove(Changed);
  Changed.Reset();HideTip();Source=UStatusEffectsComponent::GetOrCreate(Pawn);
  if(Source.IsValid())Changed=Source->OnChanged.AddUObject(this,&ThisClass::Refresh);
@@ -194,7 +211,13 @@ void UStatusEffectsHUD::Refresh()
   for(const auto& V:Effects)
   {
    auto* Tile=TileFor(V.Type);USizeBox* Size=Tile?Cast<USizeBox>(Tile->GetParent()):nullptr;
-   if(!Tile){Tile=CreateWidget<UStatusEffectTile>(GetOwningPlayer());Tile->HUD=this;}
+   if(!Tile)
+   {
+    Tile=GetOwningPlayer()?CreateWidget<UStatusEffectTile>(GetOwningPlayer()):nullptr;
+    if(!Tile)Tile=CreateWidget<UStatusEffectTile>(this);
+    if(!Tile&&WidgetTree)Tile=WidgetTree->ConstructWidget<UStatusEffectTile>();
+    if(Tile){Tile->EnsureConstructed();Tile->HUD=this;}
+   }
    if(!Size){Size=WidgetTree->ConstructWidget<USizeBox>();Size->SetWidthOverride(TileWidth);Size->SetHeightOverride(TileHeight);Size->SetContent(Tile);}
    NextTiles.Add(Tile);Sizes.Add(Size);
   }

@@ -19,6 +19,7 @@ struct FFPSBodyKukriRifts
         float Progress=-1.f;
         double LastSample=-1.;
         bool Whirlwind=false;
+        bool bAstral=false,bPendingAstral=false;
         FTransform ProbeKnife;
         float ProbeProgress=-1.f;
         FTransform PreviousKnife;

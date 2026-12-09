@@ -1,4 +1,5 @@
 #include "KukriWeaponComponent.h"
+#include "AstralEclipseRune.h"
 #include "KukriArmsMeshComponent.h"
 #include "KukriRhythm.h"
 #include "KukriRiftRibbons.h"
@@ -97,9 +98,11 @@ void UKukriWeaponComponent::StartRift()
 {
     auto* P=Pawn();
     if(!P||!Viewmodel||!Camera)return;
+    const UStaticMeshComponent* ActiveBlade=bOffhandSwing?OffhandBlade.Get():(bLoneOffhand?OffhandBlade.Get():Blade.Get());
+    const bool bWantAstral=AstralEclipseRune::HasAstralMaterial(ActiveBlade);
     if(!RiftVisual)
     {
-        auto* Material=LoadObject<UMaterialInterface>(nullptr,KukriRhythm::RiftMaterial);
+        auto* Material=LoadObject<UMaterialInterface>(nullptr,bWantAstral?AstralEclipseRune::SlashRiftMaterial:KukriRhythm::RiftMaterial);
         if(!Material)return;
         RiftVisual=NewObject<UDynamicMeshComponent>(P,TEXT("KukriRift"));
         P->AddInstanceComponent(RiftVisual);
@@ -111,7 +114,17 @@ void UKukriWeaponComponent::StartRift()
         RiftVisual->RegisterComponent();
         RiftMID=UMaterialInstanceDynamic::Create(Material,this);
         RiftVisual->SetMaterial(0,RiftMID);
+        bRiftAstral=bWantAstral;
         RiftStage=INDEX_NONE;
+    }
+    else if(bRiftAstral!=bWantAstral)
+    {
+        if(auto* Material=LoadObject<UMaterialInterface>(nullptr,bWantAstral?AstralEclipseRune::SlashRiftMaterial:KukriRhythm::RiftMaterial))
+        {
+            RiftMID=UMaterialInstanceDynamic::Create(Material,this);
+            RiftVisual->SetMaterial(0,RiftMID);
+            bRiftAstral=bWantAstral;
+        }
     }
     // Two hatchets' chop: one crescent per head (bDual and bChop together); a hatchet + kukri pair only the hatchet's.
     const bool bDualChopRift=bAttacking&&IsHatchetDualChop();

@@ -35,7 +35,7 @@ const TArray<FString>& UGunsmithSystem::Defaults(const FString& Definition) cons
 void UGunsmithSystem::LoadWarhammerCatalog()
 {
     WarhammerColumns().Reset();
-    for(const TCHAR* CatalogFile:{TEXT("warhammer-gunsmith.json"),TEXT("runebound-warhammer-gunsmith.json"),TEXT("thunder-god-hammer-gunsmith.json"),TEXT("kukri-gunsmith.json"),TEXT("tactical-hatchet-gunsmith.json")})
+    for(const TCHAR* CatalogFile:{TEXT("warhammer-gunsmith.json"),TEXT("runebound-warhammer-gunsmith.json"),TEXT("thunder-god-hammer-gunsmith.json"),TEXT("kukri-gunsmith.json"),TEXT("tactical-hatchet-gunsmith.json"),TEXT("crystal-dagger-gunsmith.json")})
     {
     FString Text;TSharedPtr<FJsonObject> Root;
     if(!FFileHelper::LoadFileToString(Text,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData")/CatalogFile))||

@@ -1,0 +1,99 @@
+// CrystalDaggerAstralEclipse_20261208: 10-step physical POM + Iridescent Astral Prism Fresnel + Emissive-safe Cavity AO + MikkTSpace BC5 normal
+float2 uv = UV;
+float2 gx = ddx(uv);
+float2 gy = ddy(uv);
+float TexSize = 2048.0;
+float3 px = ddx(Position);
+float3 py = ddy(Position);
+float3 n = normalize(VertexNormal);
+float3 toCam = Camera - Position;
+float camDist = length(toCam);
+float3 view = toCam / max(camDist, 1.e-4);
+float ndv = saturate(dot(n, view));
+float mip = log2(max(max(length(gx * TexSize), length(gy * TexSize)), 1.0));
+
+float4 rc0 = Texture2DSampleGrad(RuneColor, RuneColorSampler, uv, gx, gy);
+float4 rm0 = Texture2DSampleGrad(RuneMask, RuneMaskSampler, uv, gx, gy);
+float cov0 = rc0.a;
+
+float fade = (1.0 - smoothstep(115.0, 270.0, camDist)) * smoothstep(0.16, 0.40, ndv) * (1.0 - smoothstep(1.4, 3.6, mip));
+float borderGate = smoothstep(0.015, 0.20, cov0);
+
+float2 uv_pom = uv;
+float determinant = dot(px, cross(py, n));
+float pomWeight = fade * borderGate;
+
+[branch]
+if (cov0 > 0.004 && pomWeight > 0.002 && DepthCm > 0.0001 && abs(determinant) > 1.e-12)
+{
+    float inv = 1.0 / determinant;
+    float3 gu = (gx.x * cross(py, n) + gy.x * cross(n, px)) * inv;
+    float3 gv = (gx.y * cross(py, n) + gy.y * cross(n, px)) * inv;
+    float2 ray = float2(dot(view, gu), dot(view, gv)) * clamp(DepthCm, 0.0, 0.24) / max(ndv, 0.25);
+    ray *= min(1.0, 12.0 / max(length(ray * TexSize), 1.e-8)) * pomWeight;
+
+    float curLayer = 1.0;
+    float stepSize = 1.0 / 10.0;
+    float2 dUV = ray * stepSize;
+    float2 curUV = uv + ray * 0.45;
+    float hSample = Texture2DSampleGrad(RuneMask, RuneMaskSampler, curUV, gx, gy).r;
+    float prevH = hSample;
+    float prevLayer = curLayer;
+
+    [loop]
+    for (int i = 1; i <= 10; ++i)
+    {
+        if (curLayer <= hSample)
+        {
+            break;
+        }
+        prevH = hSample;
+        prevLayer = curLayer;
+        curUV -= dUV;
+        curLayer -= stepSize;
+        hSample = Texture2DSampleGrad(RuneMask, RuneMaskSampler, curUV, gx, gy).r;
+    }
+
+    float afterD = hSample - curLayer;
+    float beforeD = prevH - prevLayer;
+    float wInterp = saturate(afterD / max(abs(afterD - beforeD), 1.e-5));
+    uv_pom = lerp(curUV, curUV + dUV, wInterp);
+}
+
+float4 rc = Texture2DSampleGrad(RuneColor, RuneColorSampler, uv_pom, gx, gy);
+float4 rm = Texture2DSampleGrad(RuneMask, RuneMaskSampler, uv_pom, gx, gy);
+float3 rn = UnpackNormalMap(Texture2DSampleGrad(RuneNormal, RuneNormalSampler, uv_pom, gx, gy)).xyz;
+
+float cov = saturate(max(rc.a, cov0 * 0.5) * smoothstep(0.005, 0.04, cov0));
+
+float cavDepth = saturate(0.56 + 0.44 * smoothstep(0.05, 0.52, rm.r));
+float cavFactor = lerp(cavDepth, 1.0, saturate(rm.b * 2.5));
+float3 runeCol = rc.rgb * lerp(1.0, cavFactor, 0.55);
+
+float3 outCol = lerp(BaseCol, runeCol, cov);
+float outRough = lerp(BaseRough, saturate(rm.g), cov);
+float outMetal = lerp(BaseMetal, saturate(rm.a), cov);
+float3 outNorm = normalize(lerp(BaseNormal, rn, saturate(cov * 1.18)));
+float runeAO = lerp(1.0, saturate(0.28 + 0.72 * smoothstep(0.05, 0.52, rm.r)), cov);
+runeAO = lerp(runeAO, 1.0, saturate(rm.b * 2.5));
+AO = lerp(BaseAO, min(BaseAO, runeAO), cov);
+NormalTangent = outNorm;
+Metallic = outMetal;
+
+// Legendary Iridescent Astral Prism Fresnel + Dual-Wave Starlight Pulse
+float t = PreviewTime >= 0.0 ? PreviewTime : T;
+float along = saturate((dot(LocalPos, FlowAxis.xyz) - FlowMin) / max(FlowSpan, 1.0));
+float ph = frac(t * (0.16 * max(FlowSpeed, 0.05)));
+float wave = exp2(-pow((along - lerp(-0.18, 1.18, ph)) / 0.16, 2.0) * 2.0) * smoothstep(0.0, 0.16, ph) * (1.0 - smoothstep(0.84, 1.0, ph));
+float breath = 0.5 + 0.5 * sin(t * 1.65 - along * 4.2);
+float pulse = 0.42 + 0.28 * breath + 0.80 * wave;
+
+float fres = pow(1.0 - ndv, 2.0);
+float iridMix = saturate(0.32 + 0.45 * fres + 0.25 * wave + 0.15 * sin(t * 2.1 + along * 3.14159));
+float3 prismCol = lerp(GlowColorPrimary, GlowColorSecondary, iridMix);
+
+float3 em = prismCol * saturate(rm.b) * cov * max(GlowStrength, 0.0) * pulse;
+float emPeak = max(em.r, max(em.g, em.b));
+Emissive = em * min(1.0, 2.40 / max(emPeak, 0.0001));
+
+return float4(outCol, outRough);

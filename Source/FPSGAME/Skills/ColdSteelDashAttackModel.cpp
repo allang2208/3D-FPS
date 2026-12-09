@@ -12,6 +12,7 @@ void ColdSteelSkills::CapturePairedDash(FColdSteelSkillShot& Shot,AActor* Shoote
 {
     Shot.PairedDashMainPhysical={};Shot.PairedDashOffPhysical={};Shot.PairedDashOffPenetration=0.f;
     Shot.bPairedDashOffGhostScythe=false;
+    Shot.bPairedDashOffAstralEclipse=false;
     const auto* Main=Profile?Profile->Equipped():nullptr;
     if(Shot.AttackMeta!=0x16||!Main||Main->InstanceId!=Shot.ItemInstance||!ColdSteelInventory::IsOneHandedMelee(*Main))return;
     const auto* Off=ColdSteelMelee::PairedOneHandedWeapon(Main,Profile);if(!Off)return;
@@ -22,6 +23,7 @@ void ColdSteelSkills::CapturePairedDash(FColdSteelSkillShot& Shot,AActor* Shoote
     Shot.PairedDashOffPhysical={Other.DamagePanel.BasePhysical*OffMods.MartialDamage,0.,Other.DamagePanel.AddedPhysical*OffMods.MartialDamage,0.};
     Shot.PairedDashOffPenetration=Other.ArmorPenetration;
     Shot.bPairedDashOffGhostScythe=Other.bGhostScytheContact;
+    Shot.bPairedDashOffAstralEclipse=Other.bAstralEclipseRune;
 }
 
 FDashAttackCast UColdSteelStatusModel::DashAttackStats(int32 AtLevel) const

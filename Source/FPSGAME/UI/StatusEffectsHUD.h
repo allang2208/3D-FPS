@@ -13,6 +13,7 @@ class FPSGAME_API UStatusEffectTile : public UUserWidget
 public:
  void Update(const FStatusEffectView& InView);FStatusEffectView View;
  void TickCountdown(double Now);
+ void EnsureConstructed();
  TWeakObjectPtr<UStatusEffectsHUD> HUD;
 protected:
  virtual void NativeOnInitialized() override;
@@ -56,6 +57,7 @@ protected:
  virtual void NativeDestruct() override;
  virtual void NativeTick(const FGeometry& Geometry,float Dt) override;
 private:
+ void EnsureConstructed();
  UPROPERTY(Transient) TObjectPtr<UCanvasPanel> Root;
  UPROPERTY(Transient) TObjectPtr<UWrapBox> Wrap;
  UPROPERTY(Transient) TObjectPtr<UScrollBox> Scroll;

@@ -8,6 +8,7 @@
 #include "../Weapons/Kukri/KukriFrostRavenComponent.h"
 #include "../Weapons/AncientSealSeat.h"
 #include "../Combat/AncientBreakingSealComponent.h"
+#include "../Combat/AstralCrystalMarkComponent.h"
 #include "LightningHasteSpeed.h"
 #include "../Monsters/RootCrownRigPreview.h"
 #include "../Weapons/ZhenmoRuneComponent.h"
@@ -534,11 +535,11 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
     // Damage-derived toughness already contains the pendant damage multiplier;
     // cancel it before applying the independent toughness multiplier.
     const float PendantToughness=PendantBonus.Y/(FixedToughness>=0.f?1.f:PendantBonus.X);
-    float ToughnessScale=bToughnessBlocked?0.f:Shot.ToughnessDamageMultiplier*PanChiToughness*UKukriFrostRavenComponent::ToughnessMultiplier(Shot,this)*PendantToughness*(FirstWedge?1.3f:1.f);
+    float ToughnessScale=bToughnessBlocked?0.f:Shot.ToughnessDamageMultiplier*PanChiToughness*UKukriFrostRavenComponent::ToughnessMultiplier(Shot,this)*PendantToughness*(FirstWedge?1.3f:1.f)*(Shot.bAstralEclipseRune?UAstralCrystalMarkComponent::ToughnessMultiplier(Victim):1.f);
     if(PairedHeavy)
     {
         const auto& Other=PairedHeavy->Second.Shot;
-        const float OtherScale=Other.ToughnessDamageMultiplier*Second.PanChi*UKukriFrostRavenComponent::ToughnessMultiplier(Other,this)*Second.Pendant.Y*(SecondWedge?1.3f:1.f);
+        const float OtherScale=Other.ToughnessDamageMultiplier*Second.PanChi*UKukriFrostRavenComponent::ToughnessMultiplier(Other,this)*Second.Pendant.Y*(SecondWedge?1.3f:1.f)*(Other.bAstralEclipseRune?UAstralCrystalMarkComponent::ToughnessMultiplier(Victim):1.f);
         // Fixed heavy poise is summed per actual blade, independently of HP damage.
         GuardToughnessBonus=GuardToughnessBonus*ToughnessScale+Second.GuardBonus*OtherScale;
         FixedToughness=FixedToughness*ToughnessScale+MeleeToughness::FixedBaseFor(Other.AttackMeta)*OtherScale;
@@ -610,6 +611,22 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
     if(ScytheContacts&&Shot.bMelee&&!Shot.bRicochet&&Shooter&&Shooter->HasAuthority()
         &&UFPSMeleeLightningComponent::IsEnemy(Victim,Shooter))
         UCombatStatusFormula::GetOrAdd(Victim)->AddArmorCorrosion(ScytheContacts);
+    if(bAliveBefore&&Applied>0.f&&Shot.bMelee&&!Shot.bRicochet&&Shooter&&Shooter->HasAuthority()
+        &&IsValid(Victim)&&!Victim->IsActorBeingDestroyed()&&!Combat->IsDead()
+        &&UFPSMeleeLightningComponent::IsEnemy(Victim,Shooter))
+    {
+        if(Shot.bAstralEclipseRune&&First.Amount>0.f)
+            UAstralCrystalMarkComponent::OnAstralHit(Victim,Shooter,this,Shot,Hit,First.Critical,Direction);
+        if(PairedHeavy&&PairedHeavy->Second.Shot.bAstralEclipseRune&&Second.Amount>0.f&&IsValid(Victim)&&!Combat->IsDead())
+            UAstralCrystalMarkComponent::OnAstralHit(Victim,Shooter,this,PairedHeavy->Second.Shot,Hit,Second.Critical,Direction);
+        if(Shot.AttackMeta==0x16&&Shot.bPairedDashOffAstralEclipse&&Shot.PairedDashOffPhysical.Total()>0.&&IsValid(Victim)&&!Combat->IsDead())
+        {
+            FColdSteelSkillShot DashOff=Shot;
+            DashOff.DamagePanel=Shot.PairedDashOffPhysical;
+            DashOff.ItemInstance+=TEXT("_off");
+            UAstralCrystalMarkComponent::OnAstralHit(Victim,Shooter,this,DashOff,Hit,First.Critical,Direction);
+        }
+    }
     if(bAliveBefore&&Applied>0.f&&IsValid(Victim)&&!Victim->IsActorBeingDestroyed()&&!Combat->IsDead()
         &&(Shot.bHammerRuneContact||Shot.HammerNativeStacks>0))
         ThunderHammerRunes::OnHit(Shooter,Victim,Shot);

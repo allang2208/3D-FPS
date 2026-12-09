@@ -560,6 +560,23 @@
       }
     ]
   },
+  "ue_crystal_dagger": {
+    "source": "CRYSTAL_DAGGER_KUKRI_110_20261206",
+    "base": 26.4,
+    "enhanceFlat": 3.245,
+    "attrs": [
+      {
+        "key": "dex",
+        "base": 2.97,
+        "perEnhance": 0.583
+      },
+      {
+        "key": "str",
+        "base": 2.31,
+        "perEnhance": 0.462
+      }
+    ]
+  },
   "ue_thunder_god_hammer": {
     "source": "THUNDER_GOD_HAMMER_STR_CON_20261028",
     "base": 40.5,

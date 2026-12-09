@@ -4,6 +4,7 @@
 #include "FPSPlayerBodyComponent.h"
 #include "FPSFaceCustomizationApply.h"
 #include "../Weapons/Kukri/KukriRhythm.h"
+#include "../Weapons/Kukri/AstralEclipseRune.h"
 #include "FPSBodyOutfitResources.h"
 #include "Engine/AssetManager.h"
 #include "Engine/StreamableManager.h"
@@ -79,6 +80,8 @@ void ApplyOwnerVisibilityFlags(UPrimitiveComponent* Mesh,bool bOnlyOwnerSee,bool
     const bool bOwnerChanged=Mesh->bOwnerNoSee!=bOwnerNoSee;
     if(bOnlyChanged)Mesh->SetOnlyOwnerSee(bOnlyOwnerSee);
     if(bOwnerChanged)Mesh->SetOwnerNoSee(bOwnerNoSee);
+    if((bOnlyChanged||bOwnerChanged)&&Mesh->ComponentHasTag(AstralEclipseRune::HolderTag))
+        AstralEclipseRune::MatchVisibility(Mesh);
     // Count changed fields in this instrumented path, not calls or render-state recreates.
     if(bOnlyChanged||bOwnerChanged)
         UFPSPerformanceMetricsSubsystem::CountVisibilityFlagChange(Mesh,
@@ -517,7 +520,7 @@ void UFPSPlayerBodyComponent::RebuildWeapons(const TArray<FFPSBodyWeapon>& Weapo
     else WorldKukriRiftMaterial=nullptr;
     for(auto Device:WorldTacticalDevices)if(Device)Device->DestroyComponent();WorldTacticalDevices.Reset();
     ClearGunPresentation();
-    for(auto Part:WorldParts)if(Part){ColdSteelStaffVisualFX::Clear(Part);Part->DestroyComponent();}WorldParts.Reset();
+    for(auto Part:WorldParts)if(Part){AstralEclipseRune::ClearBladeMotes(Part);ColdSteelStaffVisualFX::Clear(Part);Part->DestroyComponent();}WorldParts.Reset();
     for(auto Prop:WorldReloadProps)if(Prop)Prop->DestroyComponent();WorldReloadProps.Reset();
     for(auto Weapon:WorldWeapons)if(Weapon)Weapon->DestroyComponent();WorldWeapons.Reset();
     WorldEquipmentHands.Reset();
@@ -666,7 +669,14 @@ void UFPSPlayerBodyComponent::RebuildWeapons(const TArray<FFPSBodyWeapon>& Weapo
                 UStaticMeshComponent* Child=TailSpec?NewObject<USwordTasselMeshComponent>(GetOwner(),NAME_None,RF_Transient):NewObject<UStaticMeshComponent>(GetOwner(),NAME_None,RF_Transient);
                 GetOwner()->AddInstanceComponent(Child);
                 Child->SetStaticMesh(ChildMesh);Child->SetupAttachment(Part);Child->SetRelativeTransform(Attachment.RelativeTransform);
+                if(!Attachment.Slot.IsNone())Child->ComponentTags.AddUnique(FName(*(TEXT("SwordSlot=")+Attachment.Slot.ToString())));
                 WorldEquipmentHands.Add(Child,static_cast<uint8>(Side));FPSBodyEquipment::WorldVisibility(Child);
+                if(Attachment.Slot==TEXT("blade_2"))
+                {
+                    Child->SetCastShadow(false);Child->bCastContactShadow=false;Child->SetReceivesDecals(false);
+                    Child->bAffectDynamicIndirectLighting=false;Child->bAffectDistanceFieldLighting=false;
+                    Child->bVisibleInRayTracing=false;Child->LDMaxDrawDistance=2800.f;
+                }
                 if(Definition.PoseFamily==TEXT("OffhandShield"))
                 {
                     Child->ComponentTags.AddUnique(TEXT("OffhandShield"));
@@ -686,6 +696,7 @@ void UFPSPlayerBodyComponent::RebuildWeapons(const TArray<FFPSBodyWeapon>& Weapo
                 Motion.Parts.Add(Child);
                 MotionEquipmentIndices.Add(Child,Index);
             }
+            AstralEclipseRune::RefreshBladeMotes(Part);
             if(Definition.PoseFamily==TEXT("Staff"))
             {
                 Part->LDMaxDrawDistance=5000.f;
@@ -853,6 +864,7 @@ void UFPSPlayerBodyComponent::UpdateWorldWeaponPresentation()
         if(Mesh->IsVisible()!=Visible)Mesh->SetVisibility(Visible);
         if(Mesh->bHiddenInGame==Visible)Mesh->SetHiddenInGame(!Visible);
         if(Mesh->ComponentHasTag(ColdSteelStaffVisualFX::HolderTag))ColdSteelStaffVisualFX::MatchVisibility(Mesh);
+        if(Mesh->ComponentHasTag(AstralEclipseRune::HolderTag))AstralEclipseRune::MatchVisibility(Mesh);
         // A stowed weapon must not leave a floating weapon-shaped shadow.
         FPSBodyEquipment::ApplyShadowFlags(Mesh,BodyShadow&&bAllowShadow&&!Stowed);
     };
@@ -860,7 +872,8 @@ void UFPSPlayerBodyComponent::UpdateWorldWeaponPresentation()
     for(const auto& Part:WorldParts)
     {
         const bool bSubAttachment=Part&&Part->ComponentHasTag(TEXT("WorldSubAttachment"));
-        Apply(Part.Get(),!(SkipFirstPersonSubAttachmentShadow&&bSubAttachment));
+        const bool bBladeRuneRelief=Part&&Part->ComponentHasTag(TEXT("SwordSlot=blade_2"));
+        Apply(Part.Get(),!bBladeRuneRelief&&!(SkipFirstPersonSubAttachmentShadow&&bSubAttachment));
     }
 }
 

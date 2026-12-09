@@ -1,4 +1,5 @@
 #include "OffhandKukriComponent.h"
+#include "AstralEclipseRune.h"
 #include "../../Combat/FPSAttackQuery.h"
 #include "KukriDecisiveComponent.h"
 #include "OffhandKukriAuthoredPose.h"
@@ -418,9 +419,10 @@ bool UOffhandKukriComponent::PrepareRiftVisual()
 {
     auto* P=Cast<AFPSGAMECharacter>(GetOwner());
     if(!P||!Camera.IsValid())return false;
+    const bool bWantAstral=AstralEclipseRune::HasAstralMaterial(Blade.Get());
     if(!UpperRiftVisual)
     {
-        auto* Material=LoadObject<UMaterialInterface>(nullptr,KukriRhythm::RiftMaterial);
+        auto* Material=LoadObject<UMaterialInterface>(nullptr,bWantAstral?AstralEclipseRune::SlashRiftMaterial:KukriRhythm::RiftMaterial);
         if(!Material)return false;
         UpperRiftVisual=NewObject<UDynamicMeshComponent>(P,TEXT("OffhandKukriRift"));
         P->AddInstanceComponent(UpperRiftVisual);
@@ -432,6 +434,16 @@ bool UOffhandKukriComponent::PrepareRiftVisual()
         UpperRiftVisual->SetVisibility(false);
         UpperRiftVisual->RegisterComponent();
         UpperRiftMID=UMaterialInstanceDynamic::Create(Material,this);
+        bUpperRiftAstral=bWantAstral;
+    }
+    else if(bUpperRiftAstral!=bWantAstral)
+    {
+        if(auto* Material=LoadObject<UMaterialInterface>(nullptr,bWantAstral?AstralEclipseRune::SlashRiftMaterial:KukriRhythm::RiftMaterial))
+        {
+            UpperRiftMID=UMaterialInstanceDynamic::Create(Material,this);
+            UpperRiftVisual->SetMaterial(0,UpperRiftMID);
+            bUpperRiftAstral=bWantAstral;
+        }
     }
     return UpperRiftMID!=nullptr;
 }

@@ -47,6 +47,8 @@ void UM4GunsmithWidget::AppendMeleeOverview(const FColdSteelItem& Item)
         Row(TEXT("普通攻击体力消耗"),Before.AttackStamina,After.AttackStamina,1,TEXT(""),true);
         if(Before.Modifiers.CriticalChanceAdd!=0.||After.Modifiers.CriticalChanceAdd!=0.)
             Row(ColdSteelWeaponText::CriticalChance,Before.Modifiers.CriticalChanceAdd,After.Modifiers.CriticalChanceAdd,0,TEXT("%"));
+        if(Before.Modifiers.MeleeCriticalDamageBonus!=0.||After.Modifiers.MeleeCriticalDamageBonus!=0.)
+            Row(TEXT("暴击伤害"),Before.Modifiers.MeleeCriticalDamageBonus*100.,After.Modifiers.MeleeCriticalDamageBonus*100.,0,TEXT("%"));
         Row(ColdSteelWeaponText::ToughnessMultiplier,Before.Modifiers.ToughnessDamage,After.Modifiers.ToughnessDamage,2,TEXT("×"));
         Row(TEXT("重击蓄力速度加成"),Before.HeavyChargeSpeedBonus*100.,After.HeavyChargeSpeedBonus*100.,0,TEXT("%"));
         if(Before.Modifiers.MartialDamage!=1.||After.Modifiers.MartialDamage!=1.)

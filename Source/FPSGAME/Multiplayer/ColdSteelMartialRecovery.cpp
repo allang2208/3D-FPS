@@ -53,3 +53,14 @@ void AColdSteelPlayerState::ServerMartialCooldowns_Implementation(APawn* SourceP
     State.WhirlwindCooldownDuration=ShadowModel->Current.WhirlwindCooldownDuration;
     ShadowModel->AdoptNetMirror(State);bServerDirty=true;
 }
+
+void AColdSteelPlayerState::ClientAstralEclipseReward_Implementation(float StaminaAmount,float MartialCooldownSeconds)
+{
+    APlayerController* PC=GetPlayerController();
+    if(!PC||!PC->IsLocalController())return;
+    if(auto* Model=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr)
+    {
+        if(StaminaAmount>0.f)Model->RestoreCombatStamina(StaminaAmount);
+        if(MartialCooldownSeconds>0.f)Model->ReduceMartialCooldowns(MartialCooldownSeconds);
+    }
+}

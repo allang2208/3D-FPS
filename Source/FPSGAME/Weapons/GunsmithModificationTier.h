@@ -42,7 +42,7 @@ inline EGunsmithModificationTier Tier(const FString& Weapon,const FString& SlotK
     if(Weapon==TEXT("ue_tactical_hatchet")&&SlotKey==TEXT("grip")&&
         (Id==TEXT("hatchet_grip_long")||Id==TEXT("hatchet_grip_agile")))
         return EGunsmithModificationTier::Special;
-    if((Weapon==TEXT("ue_tactical_hatchet")||Weapon==TEXT("ue_kukri"))&&SlotKey==TEXT("pommel")&&
+    if((Weapon==TEXT("ue_tactical_hatchet")||Weapon==TEXT("ue_kukri")||Weapon==TEXT("ue_crystal_dagger"))&&SlotKey==TEXT("pommel")&&
         (Id==TEXT("knife_pommel_chenheng")||Id==TEXT("knife_pommel_yangu")))
         return EGunsmithModificationTier::Special;
     if(Weapon==TEXT("ue_rune_sword")&&SlotKey==TEXT("blade_material")&&(Id==TEXT("time_sand_gold")||Id==TEXT("frost_crystal")))
@@ -81,6 +81,11 @@ inline EGunsmithModificationTier Tier(const FString& Weapon,const FString& SlotK
         return EGunsmithModificationTier::Special;
     if(Weapon==TEXT("ue_kukri")&&SlotKey==TEXT("blade_1")&&
         (Id==TEXT("hunter_blade")||Id==TEXT("canine_blade")))
+        return EGunsmithModificationTier::Special;
+    if(Weapon==TEXT("ue_crystal_dagger")&&SlotKey==TEXT("blade_2")&&Id==TEXT("crystal_rune_astral_eclipse"))
+        return EGunsmithModificationTier::Legendary;
+    if(Weapon==TEXT("ue_crystal_dagger")&&SlotKey==TEXT("blade_1")&&
+        (Id==TEXT("crescent_recurve_blade")||Id==TEXT("crystal_strata_blade")))
         return EGunsmithModificationTier::Special;
     if(Weapon==TEXT("bow_frontier_compound")&&SlotKey==TEXT("riser")&&
         (Id==TEXT("frontier_eclipse")||Id==TEXT("frontier_aurora")))

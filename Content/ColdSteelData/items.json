@@ -7563,6 +7563,46 @@
     "melee_animation_family": "kukri",
     "offhand_melee_mesh": "/Game/Weapons/TacticalHatchet20261101/SM_TacticalHatchet.SM_TacticalHatchet"
   },
+  "ue_crystal_dagger": {
+    "modular_melee_catalog": "crystal-dagger-modules.json",
+    "id": "ue_crystal_dagger",
+    "name": "晶牙匕首",
+    "category": "weapon_melee",
+    "type": "晶牙匕首",
+    "weaponType": "dagger",
+    "weaponTypeTag": "单手近战武器",
+    "equipSlot": "weapon",
+    "isTwoHanded": false,
+    "stack_max": 1,
+    "grid_w": 1,
+    "grid_h": 3,
+    "price": 1400,
+    "level": 1,
+    "enhanceLevel": 0,
+    "desc": "锋刃由乳白晶矿细琢而成，弧脊厚实而双侧刃口纤薄，握柄以旧皮筋绕制，配以镂空星月尾锤。近身劈刺轻巧顺手，可换装各类握把、尾锤与护符铭文。",
+    "ue_icon": "Icons/ue_crystal_dagger.png",
+    "melee_damage": 33,
+    "melee_reach_cm": 220,
+    "attack_seconds": 0.8,
+    "viewmodel_mesh": "/Game/Weapons/FrostCrystalSword20260915/Modules20260915/SK_FrostSword_Arms.SK_FrostSword_Arms",
+    "world_mesh": "/Game/Weapons/CrystalDagger20261206/SM_CrystalDagger.SM_CrystalDagger",
+    "animation_folder": "/Game/Weapons/Kukri20261020/Animations",
+    "swing_sound": "/Game/Weapons/AzureRunesword20260913/Sword_Swing.Sword_Swing",
+    "hit_sound": "/Game/Weapons/AzureRunesword20260913/Sword_Hit.Sword_Hit",
+    "icon_fallback": "匕首",
+    "offhand_melee_mesh": "/Game/Weapons/CrystalDagger20261206/SM_CrystalDagger.SM_CrystalDagger",
+    "melee_animation_family": "kukri",
+    "melee_trace_base_cm": [
+      3.2101,
+      0.0,
+      8.0001
+    ],
+    "melee_trace_tip_cm": [
+      0.2059,
+      0.0,
+      28.2459
+    ]
+  },
   "stable_horseshoes": {
     "id": "stable_horseshoes",
     "name": "铁制马蹄铁",
