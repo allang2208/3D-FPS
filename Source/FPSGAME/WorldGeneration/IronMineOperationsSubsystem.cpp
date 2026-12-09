@@ -17,6 +17,7 @@
 #include "../FPSWeatherManager.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
 #include "../NPC/WitchHutResearcher.h"
+#include "../NPC/HunterLodgeNpc.h"
 #include "../Tasks/IronMineQuestTypes.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "Animation/AnimSequence.h"
@@ -938,6 +939,13 @@ void UIronMineOperationsSubsystem::CloseAutoControlledTavernDoorIfAny(bool bForc
             }
         }
         for (TActorIterator<AWitchHutResearcher> It(World); It; ++It)
+        {
+            if (IsValid(*It) && FVector::DistSquared2D(It->GetActorLocation(), DoorLoc) < FMath::Square(220.0))
+            {
+                return;
+            }
+        }
+        for (TActorIterator<AHunterLodgeNpc> It(World); It; ++It)
         {
             if (IsValid(*It) && FVector::DistSquared2D(It->GetActorLocation(), DoorLoc) < FMath::Square(220.0))
             {

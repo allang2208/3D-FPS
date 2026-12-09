@@ -7,7 +7,7 @@ float2 meters=P.xy*.01;
 float2 along=float2(dot(meters,leafAxis),dot(meters,leafCross))/2.35;
 // Take the footprint before diverging across empty cells or shoulder edges.
 float2 du=ddx(along),dv=ddy(along);
-float2 fuv=(P.xy-float2(-48000.,22400.))/float2(64000.,16000.);
+float2 fuv=(P.xy-float2(-54400.,-7200.))/float2(83200.,103200.);
 [branch] if(all(fuv>=0.) && all(fuv<=1.))
 {
     float amount=Texture2DSampleLevel(LeafField,LeafColorSampler,fuv,0.).r;

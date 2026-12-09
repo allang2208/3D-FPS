@@ -35,7 +35,7 @@ float4 r48Flow=float4(0.,.5,.5,0.);
     };
     FRoadCrop crop;
     const float pitch=1.18;
-    const float2 fieldOrigin=float2(-544.,24.),fieldSize=float2(768.,936.);
+    const float2 fieldOrigin=float2(-544.,-72.),fieldSize=float2(832.,1032.);
     float roadDist=distance(P,Eye);
     float extRelief=(1.-smoothstep(350.,1550.,roadDist))*.014;
     // Two-octave domain warp eliminates any hexagonal lattice trace while keeping isotropic metric sampling.

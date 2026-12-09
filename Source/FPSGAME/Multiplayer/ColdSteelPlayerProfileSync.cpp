@@ -315,6 +315,7 @@ static void NormalizeProfileForCompare(FColdSteelProfile& P)
     P.ForgeJob={};P.GunAssemblyJob={};P.WoodworkingJob={};P.AlchemyJob={};P.EnhancementItem={};
     P.BlacksmithApprenticeshipStage=0;
     P.CarpenterApprenticeshipStage=0;
+    P.ChefApprenticeshipStage=0;
     P.Infection = FInfectionState();
     P.DungeonRun = FDungeonRunState();
     // 弹药经济随每次开火/装填漂移（SyncRuntime 把 MagazineAmmo 回写进 item），
@@ -523,6 +524,7 @@ void AColdSteelPlayerState::OnRep_MirrorBlob()
     // have been captured before an acceptance or even before the final claim.
     Save->Profile.BlacksmithApprenticeshipStage=CurrentInventory.BlacksmithApprenticeshipStage;
     Save->Profile.CarpenterApprenticeshipStage=CurrentInventory.CarpenterApprenticeshipStage;
+    Save->Profile.ChefApprenticeshipStage=CurrentInventory.ChefApprenticeshipStage;
     // Elemental and illumination arrows commit cooldowns through the inventory channel.
     const bool KeepElementCooldowns=Save->Profile.CampfireInventoryRevision<CurrentInventory.CampfireInventoryRevision;
     const double MirrorUppercutSpent=Save->Profile.UppercutStaminaSpent;

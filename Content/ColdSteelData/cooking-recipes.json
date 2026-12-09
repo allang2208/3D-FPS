@@ -1,0 +1,205 @@
+{
+  "version": 2,
+  "settings": {
+    "stages": 3,
+    "stageNames": ["热锅下料", "控火翻炒", "调味收汁"],
+    "refinedScoreMin": 60,
+    "exquisiteScoreMin": 85,
+    "qualityBuffMultipliers": [1.0, 1.15, 1.30],
+    "qualityHungerMultipliers": [1.0, 1.10, 1.20],
+    "xpPerQuality": [15, 26, 40],
+    "xpPerChefLevel": 100,
+    "maxChefLevel": 10,
+    "sweetSpotBonusPerLevel": 0.025,
+    "defaultBuffDurationSeconds": 600
+  },
+  "recipes": [
+    {
+      "id": "cook_tomato_stir_fry_pork",
+      "name": "西红柿小炒肉",
+      "method": "stir_fry",
+      "methodLabel": "爆炒",
+      "output": "dish_tomato_stir_fry_pork",
+      "outputCount": 1,
+      "tier": 1,
+      "difficulty": "入门",
+      "requiredChefLevel": 1,
+      "unlockCostSouls": 0,
+      "unlockedByDefault": true,
+      "targetTempMin": 155,
+      "targetTempMax": 210,
+      "targetTosses": 6,
+      "cookSeconds": 10.0,
+      "manualSummary": "旺火热油快炒鲜嫩肉片与熟透番茄，茄汁酸甜浓亮、锅气十足，是林溪镇酒馆最受欢迎的家常下饭菜。",
+      "desc": "【爆炒菜系】先点击砧板厨刀切入垂直俯视备菜，按规定刀数逐刀切肉与番茄（1击1刀，多切少切均扣分），返回厨台后开中/旺火依序淋油、下肉片颠勺、下番茄与细海盐翻炒收汁。食用可获 600 秒独立共存的物攻与移速加成。",
+      "inputs": [
+        {"item": "raw_meat_chunk", "count": 4},
+        {"item": "tomato", "count": 2},
+        {"item": "seasoning_oil", "count": 1},
+        {"item": "seasoning_salt", "count": 1}
+      ],
+      "steps": [
+        {"action": "chop", "item": "raw_meat_chunk", "targetCuts": 4, "label": "备菜切肉 · 点厨刀切 4 刀"},
+        {"action": "chop", "item": "tomato", "targetCuts": 3, "label": "备菜切番茄 · 点厨刀切 3 刀"},
+        {"action": "heat", "targetHeat": 2, "label": "判定火候 · 拨开关至中/旺火热锅"},
+        {"action": "add", "item": "seasoning_oil", "count": 1, "label": "淋入菜籽清油（一次入锅）"},
+        {"action": "add", "item": "raw_meat_chunk", "count": 4, "label": "投入切好肉片（一次入锅）"},
+        {"action": "toss", "targetTosses": 3, "label": "旺火颠勺滑炒肉片（3次）"},
+        {"action": "add", "item": "tomato", "count": 2, "label": "投入切好番茄块（一次入锅）"},
+        {"action": "add", "item": "seasoning_salt", "count": 1, "label": "撒入细海盐调味（一次入锅）"},
+        {"action": "toss", "targetTosses": 3, "label": "继续颠勺收汁至 6 次且熟度达标"},
+        {"action": "plate", "label": "点击前方素陶盘起锅装盘"}
+      ],
+      "stageZones": [
+        {"label": "热油滑肉", "speed": 0.78, "targetCenter": 0.54, "perfectWidth": 0.14, "goodWidth": 0.34},
+        {"label": "番茄颠勺", "speed": 0.96, "targetCenter": 0.62, "perfectWidth": 0.12, "goodWidth": 0.30},
+        {"label": "加盐收汁", "speed": 1.06, "targetCenter": 0.46, "perfectWidth": 0.11, "goodWidth": 0.28}
+      ],
+      "buffs": [
+        {"buffId": "dish_tomato_pork_phys_atk", "displayName": "物理攻击", "statKey": "physicalAttackPercent", "magnitude": 8.0, "durationSeconds": 600},
+        {"buffId": "dish_tomato_pork_move_spd", "displayName": "移动速度", "statKey": "moveSpeedPercent", "magnitude": 6.0, "durationSeconds": 600}
+      ]
+    },
+    {
+      "id": "cook_tomato_scrambled_eggs",
+      "name": "西红柿炒鸡蛋",
+      "method": "stir_fry",
+      "methodLabel": "爆炒",
+      "output": "dish_tomato_scrambled_eggs",
+      "outputCount": 1,
+      "tier": 1,
+      "difficulty": "入门",
+      "requiredChefLevel": 1,
+      "unlockCostSouls": 0,
+      "unlockedByDefault": true,
+      "targetTempMin": 150,
+      "targetTempMax": 205,
+      "targetTosses": 5,
+      "cookSeconds": 9.0,
+      "manualSummary": "嫩滑金黄的农家土鸡蛋裹满酸甜鲜茄汁，蛋香柔润、色泽鲜亮，一碗暖胃提神，是灶房入门必学佳肴。",
+      "desc": "【爆炒菜系】先点击砧板厨刀切入垂直俯视备菜，仅需按刀数切好成熟番茄（3 刀）；新鲜鸡蛋免切配，开中/旺火淋油后直接单击鸡蛋陶碗磕入热锅颠勺滑蛋，再下番茄块与细海盐翻炒收汁。食用可获 600 秒法术伤害+8% 与体力恢复+10% 增益。",
+      "inputs": [
+        {"item": "tomato", "count": 2},
+        {"item": "egg", "count": 3},
+        {"item": "seasoning_oil", "count": 1},
+        {"item": "seasoning_salt", "count": 1}
+      ],
+      "steps": [
+        {"action": "chop", "item": "tomato", "targetCuts": 3, "label": "备菜切番茄 · 点厨刀切 3 刀（鸡蛋免切）"},
+        {"action": "heat", "targetHeat": 2, "label": "判定火候 · 拨开关至中/旺火热锅"},
+        {"action": "add", "item": "seasoning_oil", "count": 1, "label": "淋入菜籽清油（一次入锅）"},
+        {"action": "add", "item": "egg", "count": 3, "label": "免切直接下锅 · 磕入新鲜鸡蛋"},
+        {"action": "toss", "targetTosses": 2, "label": "热油颠勺滑炒嫩蛋（2次）"},
+        {"action": "add", "item": "tomato", "count": 2, "label": "投入切好番茄块（一次入锅）"},
+        {"action": "add", "item": "seasoning_salt", "count": 1, "label": "撒入细海盐调味（一次入锅）"},
+        {"action": "toss", "targetTosses": 3, "label": "继续颠勺合炒收汁至 5 次且熟度达标"},
+        {"action": "plate", "label": "点击前方素陶盘起锅装盘"}
+      ],
+      "stageZones": [
+        {"label": "热油滑蛋", "speed": 0.76, "targetCenter": 0.52, "perfectWidth": 0.14, "goodWidth": 0.34},
+        {"label": "番茄合炒", "speed": 0.94, "targetCenter": 0.60, "perfectWidth": 0.12, "goodWidth": 0.30},
+        {"label": "加盐收汁", "speed": 1.04, "targetCenter": 0.46, "perfectWidth": 0.11, "goodWidth": 0.28}
+      ],
+      "buffs": [
+        {"buffId": "dish_tomato_egg_magic_dmg", "displayName": "法术伤害", "statKey": "magicDamagePercent", "magnitude": 8.0, "durationSeconds": 600},
+        {"buffId": "dish_tomato_egg_stam_rec", "displayName": "体力恢复", "statKey": "staminaRecoveryPercent", "magnitude": 10.0, "durationSeconds": 600}
+      ]
+    },
+    {
+      "id": "cook_vegetable_meat_soup",
+      "name": "蔬菜肉汤",
+      "method": "simmer_stew",
+      "methodLabel": "炖煮",
+      "output": "dish_vegetable_meat_soup",
+      "outputCount": 1,
+      "tier": 1,
+      "difficulty": "入门",
+      "requiredChefLevel": 1,
+      "unlockCostSouls": 0,
+      "unlockedByDefault": true,
+      "targetTempMin": 88,
+      "targetTempMax": 102,
+      "targetTosses": 0,
+      "cookSeconds": 14.0,
+      "idealTimeMin": 12.0,
+      "idealTimeMax": 16.0,
+      "minPlateTime": 8.0,
+      "maxOvercookTime": 24.0,
+      "manualSummary": "粗陶砂锅文武慢炖厚切肉排与田间土豆、番茄，汤汁醇厚鲜甜、肉质软烂脱骨，最宜秋夜暖身补气。",
+      "desc": "【砂锅炖煮菜系】先点击砧板厨刀按刀数切配大生肉排、土豆与番茄，依序放入粗陶砂锅并撒入细海盐；再拨动火力开关合盖上汽，灶旁黄铜沙漏自动翻转计时。切菜准确度、文/中火稳温（88–102 °C）与沙尽黄金窗准点出锅（12–16 秒）为三大评分核心！食用可获 600 秒体力上限+12% 与体力恢复+14% 增益。",
+      "inputs": [
+        {"item": "raw_large_steak", "count": 2},
+        {"item": "potato", "count": 1},
+        {"item": "tomato", "count": 1},
+        {"item": "seasoning_salt", "count": 1}
+      ],
+      "steps": [
+        {"action": "chop", "item": "raw_large_steak", "targetCuts": 4, "label": "处理食材 · 切大生肉排（4 刀）"},
+        {"action": "chop", "item": "potato", "targetCuts": 3, "label": "处理食材 · 切土豆块（3 刀）"},
+        {"action": "chop", "item": "tomato", "targetCuts": 3, "label": "处理食材 · 切番茄块（3 刀）"},
+        {"action": "add", "item": "raw_large_steak", "count": 2, "label": "砂锅放料 · 投入切好大肉块（一次入锅）"},
+        {"action": "add", "item": "potato", "count": 1, "label": "砂锅放料 · 投入切好土豆块（一次入锅）"},
+        {"action": "add", "item": "tomato", "count": 1, "label": "砂锅放料 · 投入切好番茄块（一次入锅）"},
+        {"action": "add", "item": "seasoning_salt", "count": 1, "label": "砂锅放料 · 撒入细海盐提鲜（一次入锅）"},
+        {"action": "heat", "targetHeat": 2, "label": "合盖调火 · 开文/中火上汽翻转沙漏"},
+        {"action": "simmer", "duration": 14.0, "label": "控火计时 · 沙漏流尽入黄金窗（12–16 秒）"},
+        {"action": "plate", "label": "准点出锅 · 黄金窗口点击素陶盘盛汤"}
+      ],
+      "stageZones": [
+        {"label": "切配入锅", "speed": 0.72, "targetCenter": 0.50, "perfectWidth": 0.14, "goodWidth": 0.34},
+        {"label": "文武控火", "speed": 0.90, "targetCenter": 0.58, "perfectWidth": 0.12, "goodWidth": 0.30},
+        {"label": "准点出锅", "speed": 1.04, "targetCenter": 0.46, "perfectWidth": 0.11, "goodWidth": 0.28}
+      ],
+      "buffs": [
+        {"buffId": "dish_veg_meat_soup_stam_max", "displayName": "体力上限", "statKey": "maxStaminaPercent", "magnitude": 12.0, "durationSeconds": 600},
+        {"buffId": "dish_veg_meat_soup_stam_rec", "displayName": "体力恢复", "statKey": "staminaRecoveryPercent", "magnitude": 14.0, "durationSeconds": 600}
+      ]
+    },
+    {
+      "id": "cook_crystal_dumplings",
+      "name": "水晶粉饺",
+      "method": "simmer_stew",
+      "methodLabel": "蒸煮",
+      "output": "dish_crystal_dumplings",
+      "outputCount": 1,
+      "tier": 2,
+      "difficulty": "进阶",
+      "requiredChefLevel": 1,
+      "unlockCostSouls": 0,
+      "unlockedByDefault": true,
+      "targetTempMin": 92,
+      "targetTempMax": 104,
+      "targetTosses": 0,
+      "cookSeconds": 22.0,
+      "idealTimeMin": 20.0,
+      "idealTimeMax": 25.0,
+      "minPlateTime": 14.0,
+      "maxOvercookTime": 36.0,
+      "manualSummary": "风车石碾精磨细面裹入细剁鲜肉葱馅，捏出月牙薄褶入砂锅长时旺汽蒸熟，出锅皮薄晶莹、隐透暖褐肉馅与葱香，筋道弹嫩。",
+      "desc": "【砂锅蒸煮菜系】先点击砧板厨刀将 3 份小生肉块细剁 5 刀成馅（磨坊面粉免切直接投放），依序投入面粉、剁好肉馅与细海盐入砂锅；再拨动火力开关合盖上汽，灶旁黄铜沙漏自动翻转计时。本菜蒸煮耗时较长（黄金窗口 20–25 秒），精准控火与准点出锅可显著提升品质。食用可获 600 秒独立共存的物理伤害+10% 与暴击率+8% 增益。",
+      "inputs": [
+        {"item": "raw_meat_chunk", "count": 3},
+        {"item": "flour", "count": 1},
+        {"item": "seasoning_salt", "count": 1}
+      ],
+      "steps": [
+        {"action": "chop", "item": "raw_meat_chunk", "targetCuts": 5, "label": "处理食材 · 切小生肉块（5刀，面粉免切）"},
+        {"action": "add", "item": "flour", "count": 1, "label": "砂锅放料 · 投入磨坊面粉（免切入锅）"},
+        {"action": "add", "item": "raw_meat_chunk", "count": 3, "label": "砂锅放料 · 放入细剁肉馅（一次入锅）"},
+        {"action": "add", "item": "seasoning_salt", "count": 1, "label": "砂锅放料 · 撒入细海盐提鲜（一次入锅）"},
+        {"action": "heat", "targetHeat": 2, "label": "合盖调火 · 开中火上汽翻转沙漏"},
+        {"action": "simmer", "duration": 22.0, "label": "长时蒸煮 · 稳火待入黄金窗（20–25秒）"},
+        {"action": "plate", "label": "准点出锅 · 黄金窗口点击素陶盘装盘"}
+      ],
+      "stageZones": [
+        {"label": "细剁肉馅", "speed": 0.74, "targetCenter": 0.52, "perfectWidth": 0.13, "goodWidth": 0.32},
+        {"label": "长时稳汽", "speed": 0.92, "targetCenter": 0.58, "perfectWidth": 0.11, "goodWidth": 0.28},
+        {"label": "准点揭盖", "speed": 1.06, "targetCenter": 0.46, "perfectWidth": 0.10, "goodWidth": 0.26}
+      ],
+      "buffs": [
+        {"buffId": "dish_crystal_dumplings_phys_dmg", "displayName": "物理伤害", "statKey": "physicalDamagePercent", "magnitude": 10.0, "durationSeconds": 600},
+        {"buffId": "dish_crystal_dumplings_crit_rate", "displayName": "暴击率", "statKey": "critPercent", "magnitude": 8.0, "durationSeconds": 600}
+      ]
+    }
+  ]
+}

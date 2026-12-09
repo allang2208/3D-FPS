@@ -15,6 +15,8 @@ enum class EOutpostCompoundKind : uint8
     QuarryCavernEntrance,
     WitchHut,
     WitchHutFootpath,
+    HunterLodge,
+    HunterLodgeTrail,
 };
 
 /** Lightweight ~13 Hz organic ember/hearth flicker driver (distance-gated < 28 m, 0 cost on server or far away). */

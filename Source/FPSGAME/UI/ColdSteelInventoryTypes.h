@@ -405,6 +405,11 @@ struct FColdSteelProfile
     // Append-only (2026-12-04): Avenger's Shield (shieldThrow) cooldown tracking (SkillProgressVersion 39).
     UPROPERTY() float ShieldThrowCooldown = 0;
     UPROPERTY() float ShieldThrowCooldownDuration = 0;
+    // Append-only (2026-12-07): Legacy standalone CookingXp (migrated into Skills["cooking"] in SkillProgressVersion 41) and unlocked recipe IDs.
+    UPROPERTY() int32 CookingXp = 0;
+    UPROPERTY() TArray<FName> UnlockedCookingRecipes;
+    // Append-only (2026-12-09): Tavern Chef apprenticeship quest stage (0=NotStarted..5=Complete).
+    UPROPERTY() uint8 ChefApprenticeshipStage = 0;
 };
 
 UCLASS()
@@ -427,6 +432,7 @@ struct FColdSteelProposal
 namespace ColdSteelInventory
 {
     inline bool IsAlchemySpellbook(const FColdSteelItem& I) { return I.Definition==TEXT("ue_alchemy_spellbook"); }
+    inline bool IsCookingManual(const FColdSteelItem& I) { return I.Definition==TEXT("cooking_manual"); }
     inline bool IsDualPistol(const FColdSteelItem& I) { return (I.Definition==TEXT("ue_m1911")||I.Definition==TEXT("ue_g18")||I.Definition==TEXT("ue_pit_viper2011")) || (I.Definition==TEXT("ue_dan_wesson715")||I.Definition==TEXT("ue_rsh12")); }
     FPSGAME_API int32 Owner(const TArray<FColdSteelItem>& Items, int32 Place, int32 Cell);
     /**

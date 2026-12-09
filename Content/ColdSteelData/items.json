@@ -7914,5 +7914,327 @@
     "ue_icon_pitch": 0,
     "ue_icon_yaw": 0,
     "ue_icon_roll": 0
+  },
+  "cooking_manual": {
+    "id": "cooking_manual",
+    "name": "主厨手记",
+    "category": "book",
+    "type": "厨艺典籍",
+    "rarity": "epic",
+    "grade": "epic",
+    "stack": 1,
+    "stack_max": 1,
+    "maxStack": 1,
+    "price": 180,
+    "grid_w": 2,
+    "grid_h": 2,
+    "desc": "酒馆主厨巴纳比亲手编录的焦糖牛皮铜角精装手记，收录林溪镇炉火百味、爆炒颠勺与砂锅慢炖的切配刀数、控温区间及全部已习得菜谱。放在背包中右键或双击即可随时摊开翻阅。",
+    "icon": "Icons/cooking_manual.png",
+    "ue_icon": "Icons/cooking_manual.png",
+    "icon_fallback": "记",
+    "world_mesh": "/Game/Building/CookingManual20261208/Meshes/SM_CookingManual_Closed.SM_CookingManual_Closed",
+    "world_material": "",
+    "ue_equipment_icon_mesh": "",
+    "ue_icon_pitch": 0,
+    "ue_icon_yaw": 0,
+    "ue_icon_roll": 0,
+    "stats": [
+      {
+        "name": "随身翻阅",
+        "value": "背包内右键 / 双击摊开 3D 手记"
+      },
+      {
+        "name": "收录内容",
+        "value": "爆炒与炖煮菜谱 · 切配刀数 · 火候区间"
+      }
+    ]
+  },
+  "dish_tomato_stir_fry_pork": {
+    "id": "dish_tomato_stir_fry_pork",
+    "name": "西红柿小炒肉",
+    "category": "consumable",
+    "type": "菜肴",
+    "rarity": "uncommon",
+    "level": 1,
+    "price": 78,
+    "grid_w": 2,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 1,
+    "maxStack": 1,
+    "spoilDays": 4,
+    "desc": "以旺火热油快炒四份鲜嫩肉块与两份成熟番茄，佐细海盐颠勺收汁而成。茄汁酸甜浓亮、肉片焦香滑嫩，食用后大幅充饥并获得 10 分钟独立共存的物理攻击与移动速度增益（随烹饪品质提升）。",
+    "icon": "",
+    "icon_fallback": "西红柿小炒肉",
+    "ue_icon": "Icons/CookingWorkbench20261207/dish_tomato_stir_fry_pork.png",
+    "world_mesh": "/Game/Building/CookingWorkbench20261207/Props/SM_Dish_TomatoStirFryPork.SM_Dish_TomatoStirFryPork",
+    "maxUses": 1,
+    "useEffect": {
+      "maxHungerPercent": 42,
+      "hydration": 10
+    },
+    "useDuration": 2.4,
+    "useCooldown": 0,
+    "dishBuffs": [
+      {
+        "buffId": "dish_tomato_pork_phys_atk",
+        "displayName": "西红柿小炒肉 · 物理攻击",
+        "statKey": "physicalAttackPercent",
+        "magnitude": 8.0,
+        "durationSeconds": 600
+      },
+      {
+        "buffId": "dish_tomato_pork_move_spd",
+        "displayName": "西红柿小炒肉 · 移动速度",
+        "statKey": "moveSpeedPercent",
+        "magnitude": 6.0,
+        "durationSeconds": 600
+      }
+    ],
+    "stats": [
+      {
+        "name": "恢复饱食度",
+        "value": "+42%上限"
+      },
+      {
+        "name": "恢复水分",
+        "value": "+10"
+      },
+      {
+        "name": "菜肴增益（600秒）",
+        "value": "物理攻击+8% / 移动速度+6%"
+      }
+    ]
+  },
+  "dish_tomato_scrambled_eggs": {
+    "id": "dish_tomato_scrambled_eggs",
+    "name": "西红柿炒鸡蛋",
+    "category": "consumable",
+    "type": "菜肴",
+    "rarity": "uncommon",
+    "level": 1,
+    "price": 62,
+    "grid_w": 2,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 1,
+    "maxStack": 1,
+    "spoilDays": 4,
+    "desc": "鲜嫩鸡蛋免切直接滑入热油蓬松炒散，与切块成熟番茄及细海盐旺火合炒收汁。金黄蛋块裹满酸甜茄汁，食用后回复饱食、水分与理智，并获得 600 秒独立共存的法术伤害与体力恢复增益（随烹饪品质提升）。",
+    "icon": "",
+    "icon_fallback": "西红柿炒鸡蛋",
+    "ue_icon": "Icons/CookingWorkbench20261207/dish_tomato_scrambled_eggs.png",
+    "world_mesh": "/Game/Building/CookingWorkbench20261207/Props/SM_Dish_TomatoScrambledEggs.SM_Dish_TomatoScrambledEggs",
+    "maxUses": 1,
+    "useEffect": {
+      "maxHungerPercent": 34,
+      "hydration": 12,
+      "sanity": 10
+    },
+    "useDuration": 2.2,
+    "useCooldown": 0,
+    "dishBuffs": [
+      {
+        "buffId": "dish_tomato_egg_magic_dmg",
+        "displayName": "西红柿炒鸡蛋 · 法术伤害",
+        "statKey": "magicDamagePercent",
+        "magnitude": 8.0,
+        "durationSeconds": 600
+      },
+      {
+        "buffId": "dish_tomato_egg_stam_rec",
+        "displayName": "西红柿炒鸡蛋 · 体力恢复",
+        "statKey": "staminaRecoveryPercent",
+        "magnitude": 10.0,
+        "durationSeconds": 600
+      }
+    ],
+    "stats": [
+      {
+        "name": "恢复饱食度",
+        "value": "+34%上限"
+      },
+      {
+        "name": "恢复水分 / SAN",
+        "value": "+12 / +10"
+      },
+      {
+        "name": "菜肴增益（600秒）",
+        "value": "法术伤害+8% / 体力恢复+10%"
+      }
+    ]
+  },
+  "dish_vegetable_meat_soup": {
+    "id": "dish_vegetable_meat_soup",
+    "name": "蔬菜肉汤",
+    "category": "consumable",
+    "type": "菜肴",
+    "rarity": "uncommon",
+    "level": 1,
+    "price": 78,
+    "grid_w": 2,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 1,
+    "maxStack": 1,
+    "spoilDays": 4,
+    "desc": "以粗陶砂锅文武火慢炖大块厚切生肉排与新鲜时蔬，加细海盐提鲜。汤汁醇厚温润、肉酥菜甜，食用后大幅回复饱食度、水分与理智，并获得 600 秒独立共存的体力上限与体力恢复增益（随烹饪品质提升）。",
+    "icon": "",
+    "icon_fallback": "蔬菜肉汤",
+    "ue_icon": "Icons/CookingWorkbench20261207/dish_vegetable_meat_soup.png",
+    "world_mesh": "/Game/Building/CookingWorkbench20261207/Props/SM_Dish_VegetableMeatSoup.SM_Dish_VegetableMeatSoup",
+    "maxUses": 1,
+    "useEffect": {
+      "maxHungerPercent": 46,
+      "hydration": 26,
+      "sanity": 12
+    },
+    "useDuration": 2.5,
+    "useCooldown": 0,
+    "dishBuffs": [
+      {
+        "buffId": "dish_veg_meat_soup_stam_max",
+        "displayName": "蔬菜肉汤 · 体力上限",
+        "statKey": "maxStaminaPercent",
+        "magnitude": 12.0,
+        "durationSeconds": 600
+      },
+      {
+        "buffId": "dish_veg_meat_soup_stam_rec",
+        "displayName": "蔬菜肉汤 · 体力恢复",
+        "statKey": "staminaRecoveryPercent",
+        "magnitude": 14.0,
+        "durationSeconds": 600
+      }
+    ],
+    "stats": [
+      {
+        "name": "恢复饱食度",
+        "value": "+46%上限"
+      },
+      {
+        "name": "恢复水分 / SAN",
+        "value": "+26 / +12"
+      },
+      {
+        "name": "菜肴增益（600秒）",
+        "value": "体力上限+12% / 体力恢复+14%"
+      }
+    ]
+  },
+  "dish_hunter_pot_stew": {
+    "id": "dish_hunter_pot_stew",
+    "name": "乡野炖肉锅",
+    "category": "consumable",
+    "type": "菜肴",
+    "rarity": "uncommon",
+    "level": 1,
+    "price": 56,
+    "grid_w": 2,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 1,
+    "maxStack": 1,
+    "spoilDays": 4,
+    "desc": "以厨台慢火炖煮的乡野肉汤锅，肉香与根茎清甜融为一体。食用后大幅补充饱食度，并获得 10 分钟独立共存体力增益（随烹饪品质提升）。",
+    "icon": "",
+    "icon_fallback": "乡野炖肉锅",
+    "ue_icon": "Icons/CookingWorkbench20261207/dish_vegetable_meat_soup.png",
+    "world_mesh": "/Game/Building/CookingWorkbench20261207/Props/SM_Dish_VegetableMeatSoup.SM_Dish_VegetableMeatSoup",
+    "maxUses": 1,
+    "useEffect": {
+      "maxHungerPercent": 35,
+      "hydration": 12
+    },
+    "useDuration": 2.4,
+    "useCooldown": 0,
+    "dishBuffs": [
+      {
+        "buffId": "dish_hunter_pot_stew_stam_max",
+        "displayName": "乡野炖肉 · 体力上限",
+        "statKey": "maxStaminaPercent",
+        "magnitude": 10.0,
+        "durationSeconds": 600
+      },
+      {
+        "buffId": "dish_hunter_pot_stew_stam_rec",
+        "displayName": "乡野炖肉 · 体力恢复",
+        "statKey": "staminaRecoveryPercent",
+        "magnitude": 12.0,
+        "durationSeconds": 600
+      }
+    ],
+    "stats": [
+      {
+        "name": "恢复饱食度",
+        "value": "+35%上限"
+      },
+      {
+        "name": "恢复水分",
+        "value": "+12"
+      },
+      {
+        "name": "菜肴增益（600秒）",
+        "value": "体力上限+10% / 体力恢复+12%"
+      }
+    ]
+  },
+  "dish_crystal_dumplings": {
+    "id": "dish_crystal_dumplings",
+    "name": "水晶粉饺",
+    "category": "consumable",
+    "type": "菜肴",
+    "rarity": "uncommon",
+    "level": 1,
+    "price": 165,
+    "grid_w": 2,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 1,
+    "maxStack": 1,
+    "spoilDays": 4,
+    "desc": "以林溪风车石碾面粉包裹细剁五刀的鲜嫩肉馅与葱花，手工捏出月牙薄褶后入砂锅长时旺汽蒸熟。饺皮晶莹半透、隐现暖褐肉馅与葱星，口感软糯弹嫩。食用后大幅补充饱食度、水分与理智，并获得 600 秒独立共存的物理伤害与暴击率增益（随烹饪品质提升）。",
+    "icon": "",
+    "icon_fallback": "水晶粉饺",
+    "ue_icon": "Icons/CookingWorkbench20261207/dish_crystal_dumplings.png",
+    "world_mesh": "/Game/Building/CookingWorkbench20261207/Props/SM_Dish_CrystalDumplings.SM_Dish_CrystalDumplings",
+    "maxUses": 1,
+    "useEffect": {
+      "maxHungerPercent": 48,
+      "hydration": 14,
+      "sanity": 14
+    },
+    "useDuration": 2.4,
+    "useCooldown": 0,
+    "dishBuffs": [
+      {
+        "buffId": "dish_crystal_dumplings_phys_dmg",
+        "displayName": "水晶粉饺 · 物理伤害",
+        "statKey": "physicalDamagePercent",
+        "magnitude": 10.0,
+        "durationSeconds": 600
+      },
+      {
+        "buffId": "dish_crystal_dumplings_crit_rate",
+        "displayName": "水晶粉饺 · 暴击率",
+        "statKey": "critPercent",
+        "magnitude": 8.0,
+        "durationSeconds": 600
+      }
+    ],
+    "stats": [
+      {
+        "name": "恢复饱食度",
+        "value": "+48%上限"
+      },
+      {
+        "name": "恢复水分 / SAN",
+        "value": "+14 / +14"
+      },
+      {
+        "name": "菜肴增益（600秒）",
+        "value": "物理伤害+10% / 暴击率+8%"
+      }
+    ]
   }
 }

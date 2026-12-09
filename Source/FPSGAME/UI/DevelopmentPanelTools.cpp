@@ -4,6 +4,7 @@
 #include "DevelopmentItemPicker.h"
 #include "../Tasks/BlacksmithApprenticeship.h"
 #include "../Tasks/CarpenterApprenticeship.h"
+#include "../Tasks/ChefApprenticeship.h"
 #include "../FPSGAMECharacter.h"
 #include "GameFramework/PlayerController.h"
 #include "ColdSteelUIStyle.h"
@@ -34,7 +35,8 @@ struct FDevelopmentQuestLine
 
 constexpr FDevelopmentQuestLine ResettableQuests[] = {
     {BlacksmithApprenticeship::TaskId, TEXT("铁匠"), TEXT("采矿、冶炼与打铁"), BlacksmithApprenticeship::Reset},
-    {CarpenterApprenticeship::TaskId, TEXT("木匠"), TEXT("木工修炼"), CarpenterApprenticeship::Reset}
+    {CarpenterApprenticeship::TaskId, TEXT("木匠"), TEXT("木工修炼"), CarpenterApprenticeship::Reset},
+    {ChefApprenticeship::TaskId, TEXT("主厨"), TEXT("爆炒与慢炖修炼"), ChefApprenticeship::Reset}
 };
 }
 

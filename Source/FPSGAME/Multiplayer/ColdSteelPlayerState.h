@@ -104,6 +104,10 @@ public:
     UFUNCTION(Client,Reliable) void ClientRetryProfileUpload(int32 UploadId);
     UFUNCTION(Client,Reliable) void ClientBlacksmithLesson(FGuid ProfileId,uint8 StageValue);
     UFUNCTION(Client,Reliable) void ClientCarpenterLesson(FGuid ProfileId,uint8 StageValue);
+    UFUNCTION(Client,Reliable) void ClientChefLesson(FGuid ProfileId,uint8 StageValue);
+    /** Server-side daily Hilltop Hunting Lodge delivery (fresh raw meat/leather/woodland crops) riding the 16:45 Timber Wagon. */
+    void GrantHunterLodgeDelivery(const FGuid& WorldId,uint32 Generation,int32 DeliveryDay,uint64 OutpostRanksExt=0,int32 ScalePct=100);
+    UFUNCTION(Client,Reliable) void ClientNotifyHunterLodgeDelivery(int32 DeliveryDay,const FString& Summary,int32 ScalePct,bool bBountyCrit,int32 CritMultPct);
     void NotifyGunsmithApplied(const FString& InstanceId,const TSet<FString>& BowSlots);
     UFUNCTION(Client,Reliable) void ClientStarMarrowSpend(AFPSGAMECharacter* Character,double Total);
     void NotifyMagicCrystalMana(AFPSGAMECharacter* Character,double Total);
@@ -218,7 +222,7 @@ public:
     bool RequestInventoryAction(FColdSteelInventoryRequest Request);
     bool RequestWeaponLoadout(const FString& Item,int32 TargetSlot);
     int32 RequestedWeaponSlot(int32 ConfirmedSlot) const;
-    bool RequestArtisanLesson(class AVillageArtisanMerchant* Teacher,uint32 ConversationSession);
+    bool RequestArtisanLesson(class AActor* Teacher,uint32 ConversationSession);
     UFUNCTION(Server,Reliable) void ServerBeginConsumableUse(APawn* SourcePawn,FGuid UseId,const FString& Item,FName Definition);
     UFUNCTION(Server,Reliable) void ServerCancelConsumableUse(FGuid UseId);
     bool HasAuthorityConsumableReservation(const APawn* Pawn) const;

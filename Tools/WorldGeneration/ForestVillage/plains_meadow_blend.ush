@@ -27,7 +27,7 @@
         float plainsBlend = lerp(intrPl, 1.0, smoothstep(735.0, 835.0, pmPl.y));
 
         // Keep 100% pure Forest R48 Road (MF_TrailDirt + shoulder leaves) untouched everywhere along Y in [462..922] m!
-        float2 ruvPl = (pmPl - float2(-544.0, 24.0)) / float2(768.0, 936.0);
+        float2 ruvPl = (pmPl - float2(-544.0, -72.0)) / float2(832.0, 1032.0);
         float r48RoadPl = (ruvPl.x >= 0.0 && ruvPl.x <= 1.0 && ruvPl.y >= 0.0 && ruvPl.y <= 1.0)
             ? Texture2DSampleLevel(PlainsRoadMix, GetMaterialSharedSampler(PlainsRoadMixSampler, Material.Clamp_WorldGroupSettings), ruvPl, 0.0).r
             : 0.0;

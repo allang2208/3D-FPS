@@ -3,7 +3,7 @@
 float roadMix=0.;
 float3 compactColor=0., compactNormal=float3(0,0,1);
 float3 compactData=float3(1,.8,.5);
-float2 roadFieldUV=(P.xy-float2(-48000.,22400.))/float2(64000.,16000.);
+float2 roadFieldUV=(P.xy-float2(-54400.,-7200.))/float2(83200.,103200.);
 bool nearBend=all(P.xy>=float2(5700.,30300.)) && all(P.xy<=float2(9800.,32600.));
 [branch] if (Look>=0. && (Look>=1.5 || nearBend) && all(roadFieldUV>=0.) && all(roadFieldUV<=1.))
 {

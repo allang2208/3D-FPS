@@ -588,6 +588,9 @@ public:
     bool AddWarehouseItem(const FColdSteelItem& Item,int32 Preferred=-1);
     int64 WarehouseRemainingCapacity(const FColdSteelItem& Item) const;
     int64 DepositWarehouseAmount(const FColdSteelItem& Item);
+    bool ReceiveHunterLodgeDelivery(const FGuid& WorldId,uint32 Generation,int32 DeliveryDay,
+        const FString& GuestSlot,bool bPostNotice=true,uint64 OutpostRanksExt=0,int32 ScalePct=100,
+        FString* OutSummary=nullptr,bool* OutBountyCrit=nullptr,int32* OutCritMultPct=nullptr);
     bool RetrieveAllFromWarehouse();
     int64 CountWarehouseMaterial(TFunctionRef<bool(const FColdSteelItem&)> Predicate) const;
     int64 ConsumeWarehouseMaterial(TFunctionRef<bool(const FColdSteelItem&)> Predicate,int64 Amount);

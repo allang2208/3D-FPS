@@ -177,6 +177,19 @@ namespace
 			}(),
 		};
 
+		static const FWorkerFaceSpec HunterSpec = [] {
+			// HunterLodge R0 (Veteran Hilltop Woodsman · SK_MasterArtisan_Workwear): rugged hunter w/ dark brown layered hair & full beard
+			FWorkerFaceSpec S;
+			S.HairKey = TEXT("layered");
+			S.Face.FaceShapeId = 4; S.Face.EyeShapeId = 5; S.Face.NoseShapeId = 4; S.Face.MouthShapeId = 4;
+			S.Face.EyebrowStyleId = 2; S.Face.BeardStyleId = 4; S.Face.HairColorId = 1; S.Face.EyeColorId = 3;
+			S.Face.JawWidth = 14; S.Face.ChinShape = 14; S.Face.CheekWidth = 4; S.Face.CheekFullness = -10;
+			S.Face.BrowDepth = 26; S.Face.NoseHeight = 16; S.Face.EyeTilt = 4; S.Face.MouthWidth = 4;
+			S.Face.SkinToneLightness = -10; S.Face.SkinToneWarmth = 12; S.Face.HairBrightness = -36;
+			return S;
+		}();
+
+		if (Site == EWorkerSite::HunterLodge) return HunterSpec;
 		const uint8 Clamped = FMath::Clamp<uint8>(RoleIndex, 0, 2);
 		if (Site == EWorkerSite::LumberMill) return LumberSpecs[Clamped];
 		if (Site == EWorkerSite::IronMine) return IronMineSpecs[Clamped];

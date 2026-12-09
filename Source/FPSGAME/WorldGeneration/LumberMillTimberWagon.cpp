@@ -200,6 +200,11 @@ ALumberMillTimberWagon::ALumberMillTimberWagon()
     PassengerSeatAnchor->SetupAttachment(WagonRoot);
     PassengerSeatAnchor->SetRelativeLocation(FVector(LumberWagonGeom::DriverSeatX, LumberWagonGeom::DualSeatHalfSpacingY, LumberWagonGeom::DriverSeatZ));
 
+    // Extended rear tailboard passenger bench Slot 1 (right, Y=+28, top Z=97.0, Yaw=180 rearward -> leaves Slot 0 Y=-28 free for Player!).
+    RearSeatAnchor = CreateDefaultSubobject<USceneComponent>(TEXT("RearSeatAnchor"));
+    RearSeatAnchor->SetupAttachment(WagonRoot);
+    RearSeatAnchor->SetRelativeLocationAndRotation(FVector(-169.f, 28.f, 97.f), FRotator(0.f, 180.f, 0.f));
+
     // Compact wooden specimen crate carried cleanly in the 36 cm forward deck pocket right behind the Researcher's seat (X=+69, Y=+26, Z=95.1 -> ZERO log or rear-bench clip!).
     HerbCargoCrateMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HerbCargoCrateMesh"));
     HerbCargoCrateMesh->SetupAttachment(WagonRoot);
@@ -232,6 +237,8 @@ void ALumberMillTimberWagon::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
     DOREPLIFETIME(ALumberMillTimberWagon, NetState);
     DOREPLIFETIME(ALumberMillTimberWagon, DriverWorker);
     DOREPLIFETIME(ALumberMillTimberWagon, PassengerWorker);
+    DOREPLIFETIME(ALumberMillTimberWagon, RearPassengerWorker);
+    DOREPLIFETIME(ALumberMillTimberWagon, bRearSeatReservedForHunter);
     DOREPLIFETIME(ALumberMillTimberWagon, bHasHerbCargo);
 }
 
@@ -725,6 +732,33 @@ void ALumberMillTimberWagon::SetPassengerWorker(AActor* InPassenger)
         RefreshDualSeatLayout();
         ForceNetUpdate();
     }
+}
+
+void ALumberMillTimberWagon::SetRearPassengerWorker(AActor* InRearPassenger)
+{
+    if (!HasAuthority()) return;
+    if (RearPassengerWorker.Get() != InRearPassenger)
+    {
+        RearPassengerWorker = InRearPassenger;
+        ForceNetUpdate();
+    }
+}
+
+void ALumberMillTimberWagon::SetRearSeatReservedForHunter(bool bInReserved)
+{
+    if (!HasAuthority()) return;
+    if (bRearSeatReservedForHunter != bInReserved)
+    {
+        bRearSeatReservedForHunter = bInReserved;
+        ForceNetUpdate();
+    }
+}
+
+void ALumberMillTimberWagon::HydrateForHeadlessQA(bool bLoaded)
+{
+    LoadAndApplyLocalAssets();
+    UpdateWalkDeckForLoadState(bLoaded);
+    RefreshDualSeatLayout();
 }
 
 void ALumberMillTimberWagon::SetHasHerbCargo(bool bInHasHerbCargo)

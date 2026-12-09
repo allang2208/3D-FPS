@@ -1,0 +1,16 @@
+{
+  "source": "https://github.com/lxgw/LxgwWenKai/releases/tag/v1.520",
+  "license": "SIL OFL 1.1",
+  "family": "LXGW WenKai (霞鹜文楷)",
+  "usage": "Cooking Manual & Codex Handwritten Typography (Scheme A)",
+  "files": [
+    {
+      "file": "D:\\FPS3D\\FPSGAME\\Content\\UI\\CookingManual\\Fonts\\LXGWWenKai-Regular.ttf",
+      "weight": 400
+    },
+    {
+      "file": "D:\\FPS3D\\FPSGAME\\Content\\UI\\CookingManual\\Fonts\\LXGWWenKai-Medium.ttf",
+      "weight": 500
+    }
+  ]
+}

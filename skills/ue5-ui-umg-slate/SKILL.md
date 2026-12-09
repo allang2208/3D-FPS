@@ -20,7 +20,7 @@ description: Plan and implement UE5.6-UE5.8 panels, tabs, sections, cards and po
 
 - 锻造/炼药成品预览、配方切换和异步进入状态，读取 [成品参数与准备提示](references/product-preview-readiness.md)。 为什么：「成品参数与准备提示」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
 
-物理书本、纸面文字/图片、长按拖动与书签跳转，读取 [物理书本阅读器](references/physical-book-reader.md)。 为什么：「物理书本阅读器」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
+物理书本、纸面文字/图片、长按拖动、书签跳转与 3K 超采/骨骼纸页防马赛克/零自造词条规范，读取 [物理书本阅读器](references/physical-book-reader.md)。 为什么：「物理书本阅读器」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
 
 装备缩略摘要的原有分组与细线见[缩略浮窗分组](references/equipment-tooltip-tone.md)。
 

@@ -1,4 +1,5 @@
 #include "StatusEffectsComponent.h"
+#include "../Building/CookingSystem.h"
 #include "../Multiplayer/FPSStatusReplicationComponent.h"
 #include "../Weapons/Kukri/KukriRelentlessComponent.h"
 #include "../Weapons/Bow/BowCadenceComponent.h"
@@ -136,6 +137,28 @@ TArray<FStatusEffectView> UStatusEffectsComponent::Snapshot() const
   {auto V=Definition(TEXT("sausageRecovery"));V.Duration=FFPSSurvivalState::SausageRecoveryDuration;V.Remaining=State.SausageRecoverySeconds;Result.Add(V);}
   if(State.LargeLambMealSeconds>0.f)
   {auto V=Definition(TEXT("largeLambMeal"));V.Duration=FFPSSurvivalState::LargeLambMealDuration;V.Remaining=State.LargeLambMealSeconds;Result.Add(V);}
+  for(const auto& Dish:State.ActiveDishBuffs)
+  {
+   if(Dish.RemainingSeconds<=0.f)continue;
+   auto V=Definition(TEXT("largeLambMeal"));
+   V.Type=Dish.BuffId;
+   const TCHAR* QTag=Dish.QualityTier>=2?TEXT("珍馐"):Dish.QualityTier==1?TEXT("精制"):TEXT("普通");
+   const FString StatName=UColdSteelCookingSystem::StatEffectDisplayName(Dish.StatKey);
+   const FString EffectText=UColdSteelCookingSystem::FormatBuffEffectText(Dish.StatKey,Dish.Magnitude);
+   FString DishPrefix;
+   int32 DotPos=INDEX_NONE;
+   if(Dish.DisplayName.FindChar(TEXT('·'),DotPos))
+   {
+    DishPrefix=Dish.DisplayName.Left(DotPos).TrimStartAndEnd();
+   }
+   V.Name=DishPrefix.IsEmpty()
+    ? FString::Printf(TEXT("%s（%s）"),*StatName,QTag)
+    : FString::Printf(TEXT("%s · %s（%s）"),*DishPrefix,*StatName,QTag);
+   V.Description=FString::Printf(TEXT("厨台菜肴增益（独立共存）：%s"),*EffectText);
+   V.Duration=Dish.DurationSeconds;
+   V.Remaining=Dish.RemainingSeconds;
+   Result.Add(V);
+  }
   if(State.IsSanityDepleted())
   {auto V=Definition(TEXT("sanityCollapse"));V.Persistent=true;V.DurationText=TEXT("恢复 SAN 后解除");Result.Add(V);}
  }

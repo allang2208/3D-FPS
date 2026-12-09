@@ -67,6 +67,8 @@ public:
     void SetSupplyBlockState(bool bInBlocked, bool bInNightInvasion, int32 InRemainingRaiders);
     void SetDriverWorker(AActor* InDriver);
     void SetPassengerWorker(AActor* InPassenger);
+    void SetRearPassengerWorker(AActor* InRearPassenger);
+    void SetRearSeatReservedForHunter(bool bInReserved);
     void SetHasHerbCargo(bool bInHasHerbCargo);
     void RefreshDynamicReins();
 
@@ -81,7 +83,12 @@ public:
 
     USceneComponent* GetDriverSeatAnchor() const { return DriverSeatAnchor; }
     USceneComponent* GetPassengerSeatAnchor() const { return PassengerSeatAnchor; }
+    USceneComponent* GetRearSeatAnchor() const { return RearSeatAnchor; }
     AActor* GetPassengerWorker() const { return PassengerWorker.Get(); }
+    AActor* GetRearPassengerWorker() const { return RearPassengerWorker.Get(); }
+    bool IsRearSeatReservedForHunter() const { return bRearSeatReservedForHunter; }
+    UFUNCTION(BlueprintCallable, Category="HunterLodgeQA")
+    void HydrateForHeadlessQA(bool bLoaded);
     void ApplyArtAssets(
         class UStaticMesh* ChassisSM,
         class UStaticMesh* FrontAxleSM,
@@ -123,6 +130,7 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> HarnessMesh;
     UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> DriverSeatAnchor;
     UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> PassengerSeatAnchor;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> RearSeatAnchor;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> HerbCargoCrateMesh;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> ReinLeftRearMesh;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> ReinLeftFrontMesh;
@@ -134,6 +142,8 @@ private:
 
     UPROPERTY(Replicated) TWeakObjectPtr<AActor> DriverWorker;
     UPROPERTY(ReplicatedUsing=OnRep_PassengerState) TWeakObjectPtr<AActor> PassengerWorker;
+    UPROPERTY(Replicated) TWeakObjectPtr<AActor> RearPassengerWorker;
+    UPROPERTY(Replicated) bool bRearSeatReservedForHunter = false;
     UPROPERTY(ReplicatedUsing=OnRep_PassengerState) bool bHasHerbCargo = false;
     UFUNCTION() void OnRep_PassengerState();
     void RefreshDualSeatLayout();

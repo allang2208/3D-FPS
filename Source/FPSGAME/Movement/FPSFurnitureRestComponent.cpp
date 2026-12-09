@@ -7,6 +7,7 @@
 #include "../Characters/FPSPlayerBodyAnimInstance.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "../UI/ColdSteelWorldInteraction.h"
+#include "../WorldGeneration/LumberMillTimberWagon.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -256,6 +257,16 @@ bool UFPSFurnitureRestComponent::ResolveMovingWagonSeat(
     };
 
     bool Occupied[2]={false,false};
+    bool bIsTimberWagon = false;
+    if (const auto* TimberWagon = Cast<ALumberMillTimberWagon>(Wagon))
+    {
+        bIsTimberWagon = true;
+        if (IsValid(TimberWagon->GetRearPassengerWorker()) || TimberWagon->IsRearSeatReservedForHunter())
+        {
+            // Rear right slot (Y=+28) is occupied/reserved for the commuting Hilltop Hunter NPC -> player seamlessly takes left slot (Y=-28)!
+            Occupied[1] = true;
+        }
+    }
     const bool bAuthority=GetOwner()->HasAuthority();
     auto RecordWagonOccupant=[&](const UFPSFurnitureRestComponent* Other)
     {
@@ -283,6 +294,12 @@ bool UFPSFurnitureRestComponent::ResolveMovingWagonSeat(
         const float D=FVector::DistSquared(P,Hit.ImpactPoint);
         if(D<Best){Best=D;Slot=I;bOccupied=Occupied[I];}
         if(!Occupied[I]&&D<BestFree){BestFree=D;FreeSlot=I;}
+    }
+    // On Lumber Mill Timber Wagon, default-prefer Slot 0 (left seat Y=-28) whenever free so a solo player doesn't camp in the Hunter's Slot 1!
+    if (bIsTimberWagon && !Occupied[0])
+    {
+        FreeSlot = 0;
+        if (!bOccupied) Slot = 0;
     }
     if(Slot==INDEX_NONE)return false;
     if(bOccupied&&FreeSlot!=INDEX_NONE){Slot=FreeSlot;bOccupied=false;}

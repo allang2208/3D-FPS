@@ -536,6 +536,50 @@ void UVillageInteriorLighting::ApplyOutpostCompoundLighting(AActor* CompoundActo
             // 6 Normandy timber trail lantern posts (~26 m spacing -> warm rhythmic stepping-stone pools, -58% GPU pixel area!)
             ConfigureOutdoorPost(Light, 2.75f, 3000.f, true, 2.90f, 1950.f, 7600.f);
             break;
+
+        case EOutpostCompoundKind::HunterLodge:
+            if (Light->ComponentHasTag(TEXT("HunterCamp.Light.Hearth")))
+            {
+                // Cabin stone fireplace hearth firebox (warm flickering firelight, k=8.0 rapid falloff)
+                ConfigureFirebox(Light, 3.6f, 1250.f, false, 0.095f, 1.65f, 3.55f, 760.f);
+            }
+            else if (Light->ComponentHasTag(TEXT("HunterCamp.Light.Campfire")))
+            {
+                // Central courtyard stone-ring campfire firebox (outdoor 24/7 flickering focal hearth)
+                ConfigureFirebox(Light, 3.7f, 1600.f, true, 0.105f, 1.75f, 3.70f, 1020.f);
+            }
+            else if (Light->ComponentHasTag(TEXT("HunterCamp.Light.Chandelier")))
+            {
+                // Cabin interior main wrought-iron chandelier (village shop interior pendant standard + IES_PendantCone)
+                ConfigureInteriorFixture(Light, 3.4f, 1450.f, false, true, 4.15f, 1020.f, 6.5f);
+            }
+            else if (Light->ComponentHasTag(TEXT("HunterCamp.Light.DeskLamp")))
+            {
+                // Cabin map table / bunk bedside warm brass lantern fill
+                ConfigureInteriorFixture(Light, 2.5f, 980.f, false, false, 2.95f, 700.f, 7.0f);
+            }
+            else if (Light->ComponentHasTag(TEXT("HunterCamp.Light.Canopy")))
+            {
+                // Smokehouse butcher bay & SE supply dispatch canopy hanging lanterns
+                ConfigureInteriorFixture(Light, 3.1f, 1380.f, true, true, 3.65f, 960.f, 6.8f);
+            }
+            else if (Light->ComponentHasTag(TEXT("HunterCamp.Light.Porch")))
+            {
+                // Cabin front porch hanging iron sconce beside antler gable
+                ConfigureOutdoorSconce(Light, 2.35f, 1700.f, 2.65f, 1050.f);
+            }
+            else
+            {
+                // Gate Arch twin hanging chain lanterns & perimeter courtyard timber lamp posts
+                ConfigureOutdoorPost(Light, 2.45f, 2800.f, true, 2.50f, 1680.f, 6800.f);
+                Light->SetTemperature(3100.f);
+            }
+            break;
+
+        case EOutpostCompoundKind::HunterLodgeTrail:
+            // 3 Normandy timber trail lantern posts along the 90.5 m Lumber Mill -> Hunting Lodge S-curve road
+            ConfigureOutdoorPost(Light, 2.75f, 3000.f, true, 2.85f, 1850.f, 7400.f);
+            break;
         }
 
         Light->ComponentTags.AddUnique(AuthoredSoftTag);

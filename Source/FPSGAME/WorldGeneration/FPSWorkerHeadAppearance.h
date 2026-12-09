@@ -14,6 +14,7 @@ namespace FPSWorkerHeadAppearance
 		LumberMill = 0,
 		Quarry = 1,
 		IronMine = 2,
+		HunterLodge = 3,
 	};
 
 	/** Replaces a worker's HeadMesh with SKM_Jason_head_Customizable driven by UFPSPlayerHeadAnimInstance,

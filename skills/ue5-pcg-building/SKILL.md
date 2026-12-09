@@ -62,3 +62,7 @@ description: UE5 模块化建筑与场景搭建。适用于设计图到建筑灰
 ## 村庄双态商铺室内翻新、1:1 NPC 展衣、镜窗防闪与 Nanite/VSM 规范
 
 新建或翻新村庄双态商铺（高精木作/布料、橱窗与衣架展衣、实时试衣镜、交互窗及商铺级 Nanite/VSM 性能收口）时，读取 [村庄双态商铺高定室内翻新、1:1 NPC 展衣、镜窗防闪与 Nanite/VSM 规范](references/village-shop-couture-and-display-garments.md)。为什么：避免 ISM 木纹塌陷、缩放掉落物失真、玻璃镜面误转 Nanite 及打包后借用材质缺 `used_with_nanite` 退化为灰格。
+
+## 乡野/前哨建筑法医级零共面闪动、360° 实心封闭与多岛 BVH 做旧
+
+翻新或搭建野外据点/木石小屋（如狩猎小屋、林地棚屋）时，读取 [乡野/前哨建筑法医级零共面闪动、实心结构封闭与多岛 BVH 做旧规范](references/outpost-forensic-zero-zfighting-and-weathering.md)，执行全量 LOD0 三角形级零共面审计、360° 实心壁炉/门框体积互斥、14 射线多岛 BVH 做旧顶点色烘焙及前哨 Nanite/RT/DF 收尾门禁。为什么：单凭目测容易漏掉重叠贴片闪动、壁炉侧空洞与凹顶桶面穿模，多岛 BVH 做旧可在零新增显存下消除塑料干净感。

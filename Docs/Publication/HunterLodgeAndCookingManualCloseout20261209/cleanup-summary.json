@@ -1,0 +1,87 @@
+{
+  "batch": "HunterLodgeAndCookingManualCloseout20261209",
+  "timestamp_utc": "2026-12-09T12:50:03.648382+00:00",
+  "d_drive_files": 28,
+  "d_drive_mb": 2.4,
+  "f_drive_files": 359,
+  "f_drive_mb": 1088.71,
+  "total_files": 387,
+  "total_mb": 1091.11,
+  "empty_dirs_removed": 16,
+  "sha256_mismatches": 0,
+  "f_trash_root": "F:\\FPSGAMEData\\trash\\HunterLodgeAndCookingManualCloseout20261209",
+  "d_trash_root": "D:\\FPS3D\\FPSGAME\\trash\\HunterLodgeAndCookingManualCloseout20261209",
+  "preserved_receipts": [
+    {
+      "name": "crystal_dumplings_manual_report_final_2043.txt",
+      "source": "F:\\FPSGAMEData\\ArtReviews\\CookingManual20261209_CrystalDumplings\\report_final_2043.txt",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\HunterLodgeAndCookingManualCloseout20261209\\Receipts\\crystal_dumplings_manual_report_final_2043.txt",
+      "sha256": "9a7ed531aa42fe3d3cb86aec4af7f68452647e538ed49a7518281bd33a317778",
+      "bytes": 11984
+    },
+    {
+      "name": "buff_chef_fix_report.txt",
+      "source": "F:\\FPSGAMEData\\ArtReviews\\CookingManual20261209_BuffChefFix\\report.txt",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\HunterLodgeAndCookingManualCloseout20261209\\Receipts\\buff_chef_fix_report.txt",
+      "sha256": "8f01f66daa9462408ce45b4e7c41c7cd4e3bf89bcfb78bde7f54baa5df8d2849",
+      "bytes": 10900
+    },
+    {
+      "name": "hunter_lodge_r6_qa_metrics.json",
+      "source": "F:\\FPSGAMEData\\ArtReviews\\HunterLodge\\R6_Forensic_20261208\\hunter_lodge_r6_qa_metrics.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\HunterLodgeAndCookingManualCloseout20261209\\Receipts\\hunter_lodge_r6_qa_metrics.json",
+      "sha256": "85cd445e39804bf057ac47b0348b4271c659f3a3a14f420f3aabaf7c737dfeb4",
+      "bytes": 7116
+    },
+    {
+      "name": "forensic_audit_r6_clean.json",
+      "source": "F:\\FPSGAMEData\\ArtProduction\\HunterLodge\\R6_20261208\\forensic_audit_r6_clean.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\HunterLodgeAndCookingManualCloseout20261209\\Receipts\\forensic_audit_r6_clean.json",
+      "sha256": "ad2dcad46a0c2f6f645deb2fa62c898c2f9700bdb4faefabaf305497feaade0e",
+      "bytes": 20658
+    },
+    {
+      "name": "closeout_audit_ue5.json",
+      "source": "F:\\FPSGAMEData\\ArtProduction\\HunterLodge\\R6_20261208\\closeout_audit_ue5.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\HunterLodgeAndCookingManualCloseout20261209\\Receipts\\closeout_audit_ue5.json",
+      "sha256": "a4e661d01b1d3271d58355b27ed76a63f838fc8b09417f91f54835dd6e5e6ed9",
+      "bytes": 139367
+    },
+    {
+      "name": "ue-import-receipt.json",
+      "source": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\UI\\CookingManual20261208\\ue-import-receipt.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\HunterLodgeAndCookingManualCloseout20261209\\Receipts\\ue-import-receipt.json",
+      "sha256": "22624036cbde1818a626b5fba109cfead855b7115529c92c6bbec4b16eae1b97",
+      "bytes": 5652
+    },
+    {
+      "name": "ue-clarity-import-receipt.json",
+      "source": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\UI\\CookingManual20261208\\ue-clarity-import-receipt.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\HunterLodgeAndCookingManualCloseout20261209\\Receipts\\ue-clarity-import-receipt.json",
+      "sha256": "aefebab2281a6ed38010f0b9c5b866ea555c6d10625a95de0fc20f04ae78acb4",
+      "bytes": 1989
+    },
+    {
+      "name": "ue-etchings-import-receipt.json",
+      "source": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\UI\\CookingManual20261208\\ue-etchings-import-receipt.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\HunterLodgeAndCookingManualCloseout20261209\\Receipts\\ue-etchings-import-receipt.json",
+      "sha256": "b24b8aca58869dfde9ba37ee26244fe8a42a47f23ee62d99a34c55f55d97b47f",
+      "bytes": 303
+    },
+    {
+      "name": "cooking_manual_closed_lod_receipt.json",
+      "source": "C:\\Users\\allan\\.gemini\\antigravity\\brain\\2a35615f-f563-457c-812b-0186e34d5f9e\\scratch\\cooking_manual_closed_lod_receipt.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\HunterLodgeAndCookingManualCloseout20261209\\Receipts\\cooking_manual_closed_lod_receipt.json",
+      "sha256": "8debb877b9357d066427e170c4d57ea711caa41647dae9b135c3ad689c90927a",
+      "bytes": 281
+    },
+    {
+      "name": "ue5_closeout_assets.json",
+      "source": "C:\\Users\\allan\\.gemini\\antigravity\\brain\\2a35615f-f563-457c-812b-0186e34d5f9e\\scratch\\ue5_closeout_assets.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\HunterLodgeAndCookingManualCloseout20261209\\Receipts\\ue5_closeout_assets.json",
+      "sha256": "88782841ef7a794af55a49159bf0197c4de81b23547dbd6937ae8e9ab452da25",
+      "bytes": 22906
+    }
+  ],
+  "manifest_path": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\HunterLodgeAndCookingManualCloseout20261209\\cleanup-manifest.json"
+}

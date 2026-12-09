@@ -70,6 +70,13 @@ public:
     bool OpenWoodworking(AActor* Station,bool PracticeOnly=false);
     bool IsWoodworkingOpen() const { return WoodworkingPanel!=nullptr; }
     void CloseWoodworking();
+    bool OpenCooking(AActor* Station, bool bBypassTraceCheck = false);
+    bool IsCookingOpen() const { return CookingPanel!=nullptr; }
+    bool IsCookingPanelUnderLocation(FVector2D ScreenPosition) const;
+    void CloseCooking();
+    bool OpenCookingManualReader(FName InitialRecipeId = NAME_None);
+    bool IsCookingManualReaderOpen() const;
+    void CloseCookingManualReader();
     bool OpenAlchemy(AActor* Station);
     bool IsAlchemyOpen() const {return AlchemyPanel!=nullptr;}
     bool IsAlchemyPanelUnderLocation(FVector2D ScreenPosition) const;
@@ -158,6 +165,9 @@ private:
     TObjectPtr<UWeatherControlWidget> WeatherPanel;
     UPROPERTY(Transient) TObjectPtr<class UColdSteelWoodworkingWidget> WoodworkingPanel;
     bool bWoodworkingReturnToCursor=false;
+    UPROPERTY(Transient) TObjectPtr<class UColdSteelCookingWidget> CookingPanel;
+    UPROPERTY(Transient) TObjectPtr<class UColdSteelCookingBookPreviewWidget> StandaloneCookingManual;
+    bool bCookingReturnToCursor=false;
     UPROPERTY(Transient) TObjectPtr<class UColdSteelAlchemyWidget> AlchemyPanel;
     bool bAlchemyReturnToCursor=false;
     UPROPERTY(Transient) TObjectPtr<class UColdSteelFaceCustomizerWidget> FaceCustomizerPanel;

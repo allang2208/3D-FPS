@@ -471,7 +471,7 @@ def wire_plains_meadow_blend(mat, shade, *, is_plains_tile: bool, atlas_col=None
         old_cov = "float cover=saturate(F.r)*(1.-smoothstep(.69,.99,exposure));"
         new_cov = (
             "float _plClampFade=smoothstep(704.,720.,P.y*.01);\n"
-            "float2 _plRuv=(P.xy*.01-float2(-544.,24.))/float2(768.,936.);\n"
+            "float2 _plRuv=(P.xy*.01-float2(-544.,-72.))/float2(832.,1032.);\n"
             "float _plRoadBand=(_plRuv.x>=0.&&_plRuv.x<=1.&&_plRuv.y>=0.&&_plRuv.y<=1.)?Texture2DSampleLevel(PlainsRoadMix,GetMaterialSharedSampler(PlainsRoadMixSampler,Material.Clamp_WorldGroupSettings),_plRuv,0.).r:0.;\n"
             "float _plCovBase=saturate(F.r)*(1.-smoothstep(.69,.99,exposure));\n"
             "float cover=lerp(_plCovBase,0.90*(1.-smoothstep(.05,.48,_plRoadBand)),_plClampFade);"

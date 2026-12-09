@@ -29,6 +29,14 @@ FPSGAME 采用三个持久纸页实例、两个跨页 RT、各页正反独立材
 
 UE Python 的 SkeletalMaterial 数组元素是值拷贝：修改 `slot` 后需要 `materials[i] = slot`，再写回整个数组。检查实际材质引用及绑定到组件后的父材质，不只看槽名。详细材质/UV 处理见 [建模导入约束](../../asset-model-workflow/references/blender-hardsurface-checklist.md)。
 
+## 3K 清晰度、骨骼纸页材质与运行时防坑（2026-12-09《主厨手记》沉淀）
+
+- **骨骼纸页母材必开 `MATUSAGE_SKELETAL_MESH`**：挂接在 `UPoseableMeshComponent` / `USkeletalMeshComponent` 的纸面与页口材质，导入时必须显式置 `MATUSAGE_SKELETAL_MESH=True`，否则 UE 5.8 SM6 打包与运行时会退化为默认灰白马赛克棋盘格。
+- **书壳零穿模高度门禁**：展开精装书壳 `Binding` 顶面高度必须严格低于静止纸页厚度（如 `Binding MaxZ = 2.996 cm <= 3.01 cm` vs `LeafHeight = 3.05 cm`），否则四角皮壳会顶穿翻开的纸面。
+- **3K 超采清晰度与哑光深墨**：`PageRT` 使用 `3072×2304` + `SDPIScaler(1.5f)`、预览 `SceneCapture` 目标 `2220×1650`（1:1 匹配展开纸幅 `74:55` 纵横比并开启 `bAutoGenerateMips=true`）；手绘水彩插图与羊皮纸底图采用 `TC_EditorIcon` + `TMGS_SHARPEN3` 无损管线（1024² 主图 / 512² 食材小图）；纸面材质压低 `Specular=0.02` 消灰雾并配 `MipBias=-0.5`；全书体放大铺满阅读视口并去掉冗余底栏。
+- **首帧左页黑块防呆与无 RT 悬停金框**：首次绘页前使用单次预热标志（`bArtWarmed`）等待纹理编译完再绘制，避免首帧左页黑块；目录卡片与书签悬停高亮用纯 Slate 金框叠加在 3D 捕获视口上方，复用新手教程同款呼吸金框且不触发昂贵 RT 重绘；桌面实模与捕获组件统一关闭 RayTracing/DistanceField/Decal，静态闭合模型须带 3 级 LOD 与简单盒碰撞（Non-Nanite）。
+- **零自造增益别名**：书页或 UI 展示菜肴/药水增益时，必须直接按配置表真实 `StatKey`（如 `PhysicalAttack`→`物理攻击`、`MoveSpeed`→`移动速度`）动态渲染，严禁自行发明「劲力/轻步/强体/回气」等未定义专有名词；备料清单在城镇范围内复用全局仓库检测、出城自动退回纯背包检测，主机/客机/专用服共享同一边界判定。
+
 ## 证据与恢复入口
 
 正式源码在 `Building/BookLeafComponent`、`Building/AlchemyManualComponent` 与 `UI/ColdSteelAlchemyBookPreview`；恢复说明在工程 `Docs/Publication/AlchemyManual20261016/README.md`。当前组合为 V5 纸面/闭合书、V6 书签、V8 书签材质、V9 骨骼纸页、V10 书壳，不能按版本号整目录删除旧母版。 原因：当前成品由多版本有效输入组合，整目录按版本删除会破坏恢复链。

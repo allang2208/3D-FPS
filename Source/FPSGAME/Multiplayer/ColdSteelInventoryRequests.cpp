@@ -1,8 +1,10 @@
 #include "ColdSteelPlayerState.h"
 #include "../NPC/ChapelDialogueComponent.h"
 #include "../NPC/VillageArtisanMerchant.h"
+#include "../NPC/VillageTavernChef.h"
 #include "../Tasks/BlacksmithApprenticeship.h"
 #include "../Tasks/CarpenterApprenticeship.h"
+#include "../Tasks/ChefApprenticeship.h"
 #include "../UI/ColdSteelEnhancementSystem.h"
 #include "../Items/FPSPotionUseComponent.h"
 #include "TimerManager.h"
@@ -35,7 +37,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Misc/SecureHash.h"
 
-bool AColdSteelPlayerState::RequestArtisanLesson(AVillageArtisanMerchant* Teacher,uint32 ConversationSession)
+bool AColdSteelPlayerState::RequestArtisanLesson(AActor* Teacher,uint32 ConversationSession)
 {
     if(!IsValid(Teacher)||!ConversationSession||GetNetMode()!=NM_Client)return false;
     FColdSteelInventoryRequest Request;
@@ -255,11 +257,14 @@ void AColdSteelPlayerState::ProcessInventoryAction(const FColdSteelInventoryRequ
     else if(Request.Action==EColdSteelInventoryAction::ArtisanLesson)
     {
         const auto* Dialogue=PC->FindComponentByClass<UChapelDialogueComponent>();
+        const auto* Chef=Cast<AVillageTavernChef>(Request.Target.Get());
         const auto* Teacher=Cast<AVillageArtisanMerchant>(Request.Target.Get());
-        if(!Teacher||!Dialogue||!Dialogue->CanAcceptArtisanTask(Request.ConversationSession,Teacher))
+        if((!Chef&&!Teacher)||!Dialogue||!Dialogue->CanAcceptArtisanTask(Request.ConversationSession,Request.Target.Get()))
             Reason=TEXT("交谈已结束，请回到师傅身边。");
         else if(!IsGuestInitialized()||SlotName.IsEmpty()||Model->RuntimePawn()!=Pawn)
             Reason=TEXT("角色档案正在同步，请稍后再试。");
+        else if(Chef)
+            Success=ChefApprenticeship::Accept(Model,SlotName,Reason);
         else
             Success=Teacher->IsCarpenterMerchant()?CarpenterApprenticeship::Accept(Model,SlotName,Reason)
                                                :BlacksmithApprenticeship::Accept(Model,SlotName,Reason);

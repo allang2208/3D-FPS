@@ -9,6 +9,7 @@
 #include "../FPSUDSBridgeComponent.h"
 #include "../FPSWeatherManager.h"
 #include "../NPC/ChapelDialogueComponent.h"
+#include "../NPC/HunterLodgeNpc.h"
 #include "../NPC/WitchHutResearcher.h"
 
 #include "Camera/PlayerCameraManager.h"
@@ -407,6 +408,7 @@ int32 UHillsTavernAudioComponent::CountSeatedTaproomPatrons() const
     for (TActorIterator<ALumberMillWorker> It(World); It; ++It)    CheckInside(*It);
     for (TActorIterator<AQuarryWorker> It(World); It; ++It)        CheckInside(*It);
     for (TActorIterator<AWitchHutResearcher> It(World); It; ++It)  CheckInside(*It);
+    for (TActorIterator<AHunterLodgeNpc> It(World); It; ++It)      CheckInside(*It);
     return Count;
 }
 
