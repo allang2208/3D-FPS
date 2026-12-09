@@ -306,6 +306,7 @@ private:
     TWeakObjectPtr<AActor> HUDDisplayTarget;
     TWeakObjectPtr<AActor> HUDMeterTarget;
     FColdSteelMeterTransition HUDTargetHealthTransition;
+    FColdSteelMeterTransition HUDTargetShieldTransition;
     FColdSteelMeterTransition HUDTargetToughnessTransition;
     FString HUDTargetLevel;
     struct FHUDTargetEffect { FString Text; FLinearColor Color; };

@@ -59,3 +59,9 @@
 - 随机房间按已显示镜片的世界变换选择镜子，同一生成器的近处镜片共用捕获组件和 RT。注视镜面时，即使相机固定也按活动频率刷新角色姿态。换镜或离开后恢复原玻璃，撤销该驱动的镜像状态；闲置和驱动销毁时解除纹理引用并释放渲染资源。
 
 联机穿戴和独立端点的核对方法见[外观档案同步](../../_shared/ue5-save-load-replication/references/appearance-profile-sync.md#穿戴装备异步换装与联机核对)。镜面与布料的采样方法见[性能基线](../../_shared/ue5-performance-packaging/references/runtime-baseline-equivalence.md#镜面捕获与骨骼布料)。
+
+## 重铠/Boss 精简 578p Chaos Cloth 裙摆与断肢遮罩防误切（2026-12-09）
+
+- **精简 V8Final 求解器取代重型代理（约 6× 提速且摆荡更灵动）**：重铠开叉裙摆（如玩家 `ArcaneTemplarSet20261202` V26 与 1.40× Boss `SK_BlueCrystalKnight` V7）优先采用 `17×17×2 = 578` 粒子双面代理、`SubdivisionCount=2 / IterationCount=6 / SelfCollision=False`、`flipNrm=0` 朝外法线、胯甲下方 C2 净空微扩、`0.88` 强单侧腿跟随（保持上臀后缝 `pelvis` 闭合）及双股椭圆内切大腿+跨膝碰撞胶囊，可彻底根治高幅度冲刺/弓步/蹲走大腿穿模同时保持钢甲顶点零变动。
+- **带体表晶刺/硬饰 Boss 的选择性碰撞与全生命周期预算**：Boss 裙摆碰撞配方仅收录躯干/双腿/未断右臂，刻意不为体表晶刺建碰撞体（允许裙摆自然穿入装饰晶刺、严禁穿大腿）；运行时必须同时检查 `NM_DedicatedServer || IsRunningDedicatedServer() || IsDedicatedServerInstance()`（含 PIE 多进程专服）彻底跳过布料，本地按 `IsLocalController()` 相机实施 `1800 / 2200 cm` 滞回裁剪；进入死亡布娃娃或消散时立即 `ClothBlendWeight=0`、`SuspendClothingSimulation()` 并释放 `SetForcedLOD(0)` 与恢复 `URO=true`，禁止让尸体常驻 LOD0。
+- **全身合模可断肢体遮罩必须加高度下限（Z-Guard）**：在基于玩家铠甲改造带可断手臂的 Boss 网格时，按 X 坐标与臂轴投影筛选待剥离/侵蚀手臂顶点必须附带高度约束（如 `Z > 94 cm`），否则会误切同侧低垂裙摆下沿导致局部缺面（`author_knight_master.py` 曾因此误切 2,541 面）。参考实现：`Tools/ArcaneTemplarSet/at_robe_cloth_optimize.py`、`Tools/Monsters/BlueCrystalKnight/author_knight_master.py`。

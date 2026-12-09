@@ -1,9 +1,11 @@
 #include "MonsterAIController.h"
+#include "MonsterContextSteering.h"
 #include "Mutant3.h"
 #include "MantisM27Monster.h"
 #include "WolfMonster.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Navigation/PathFollowingComponent.h"
 #include "NavigationData.h"
 #include "NavigationPath.h"
@@ -30,19 +32,61 @@ bool AMonsterAIController::NavigateFeralTo(FVector Destination, float Acceptance
             : Canine->CanBiteFrom(VisibleTarget, From, Range);
     };
     const bool Moving = GetMoveStatus() == EPathFollowingStatus::Moving;
-    const float Now = GetWorld()->GetTimeSeconds();
-    if (Now-LastMove < (LiveMantisPursuit ? .12f : Mantis ? .35f : .65f)) return Moving;
+    const double Now = GetWorld()->GetTimeSeconds();
+    auto* Move = Hunter->GetCharacterMovement();
+
+    // Active Context-Steering unstick window for Feral hunters caught on wall corners / pillars!
+    if (Now < PursuitDirectSteerUntil)
+    {
+        const FVector Desired2D = (Destination - Hunter->GetNavAgentLocation()).GetSafeNormal2D();
+        const FVector SteerDir = MonsterContextSteering::ComputeGroundSteeringDir(
+            Hunter, Desired2D, VisibleTarget, SteerMemory, Now, 0.f, true, true);
+        if (!SteerDir.IsNearlyZero() && Move && Move->IsMovingOnGround())
+        {
+            ApplyTempLedgeOverride(Move, true);
+            Hunter->AddMovementInput(SteerDir, 1.f);
+            bNavigationFailed = false;
+            return true;
+        }
+        PursuitDirectSteerUntil = 0.;
+        RestoreLedgeOverride();
+    }
+    else
+    {
+        RestoreLedgeOverride();
+    }
+
+    // Active Local Bypass waypoint around a mid-corridor corner
+    if (Now < LocalBypassUntil)
+    {
+        if (FVector::DistSquared2D(Hunter->GetNavAgentLocation(), LocalBypassPoint) <= FMath::Square(42.f))
+        {
+            LocalBypassUntil = 0.;
+            LastMove = -100.f;
+        }
+        else if (Moving && Hunter->GetVelocity().Size2D() >= 25.f)
+        {
+            return true;
+        }
+        else
+        {
+            LocalBypassUntil = 0.;
+        }
+    }
+
+    if (Now - LastMove < (LiveMantisPursuit ? .12 : Mantis ? .35 : .65)) return Moving;
     const bool Blocked = Moving && Hunter->GetVelocity().Size2D() < 25.f;
     if (Moving && !Blocked && FVector::DistSquared(Destination, LastDestination) < FMath::Square(LiveMantisPursuit ? 20.f : 45.f))
         return true;
 
-    LastMove = Now;
+    LastMove = float(Now);
     LastDestination = Destination;
     ++NavigationRequests;
     auto* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
     const auto& Agent = GetNavAgentPropertiesRef();
     const FVector Feet = Hunter->GetNavAgentLocation();
-    const auto* Data = Nav ? Nav->GetNavDataForProps(Agent, Feet) : nullptr;
+    const ANavigationData* Data = Nav ? Nav->GetNavDataForProps(Agent, Feet) : nullptr;
+    if (!Data && Nav && !bHillsPursuitRecovery) Data = Nav->GetDefaultNavDataInstance();
     if (!Data)
     {
         StopMovement();
@@ -50,18 +94,40 @@ bool AMonsterAIController::NavigateFeralTo(FVector Destination, float Acceptance
         return false;
     }
 
-    const FVector CenterOffset = Hunter->GetActorLocation()-Feet;
+    // When physically blocked mid-corridor (e.g. corner snag or unseen obstacle), FIRST unhook around OUR OWN position!
+    if (Blocked)
+    {
+        const FVector NextPt = GetImmediateMoveDestination();
+        const FVector BlockedFwd = (FVector::DistSquared2D(NextPt, Feet) > 100.f)
+            ? (NextPt - Feet).GetSafeNormal2D()
+            : (Destination - Feet).GetSafeNormal2D();
+        FVector BypassPt;
+        if (MonsterContextSteering::FindLocalBypassWaypoint(
+            Hunter, this, Nav, Data, Destination, BlockedFwd, SteerMemory, Now, BypassPt))
+        {
+            const auto BypassRes = MoveToLocation(BypassPt, 20.f, false, true, false, false, nullptr, true);
+            if (BypassRes == EPathFollowingRequestResult::RequestSuccessful)
+            {
+                LocalBypassPoint = BypassPt;
+                LocalBypassUntil = Now + 1.45;
+                bNavigationFailed = false;
+                return true;
+            }
+        }
+    }
+
+    const FVector CenterOffset = Hunter->GetActorLocation() - Feet;
     FNavLocation Goal;
-    const bool Projected = Nav->ProjectPointToNavigation(Destination, Goal, FVector(100,100,100), Data);
+    const bool Projected = Nav->ProjectPointToNavigation(Destination, Goal, FVector(120, 120, 150), Data);
     // Keep a still-advancing path. Retry a stalled one after the normal request
     // interval, even if the target has not moved (the old shortcut held forever).
     if ((!Blocked || !VisibleTarget) && Projected)
     {
         // Acceptance is measured against the real target, not a nav projection
-        // that may already be up to 100 cm closer to the approaching monster.
-        float Reach = FMath::Max(5.f, Acceptance-FVector::Dist2D(Goal.Location, Destination));
-        if (VisibleTarget && !CanReach(Goal.Location+CenterOffset, AttackRange)) Reach = 5.f;
-        const auto Result = MoveToLocation(Goal.Location, Reach, false, true, false, false, nullptr, false);
+        // that may already be up to 120 cm closer to the approaching monster.
+        float Reach = FMath::Max(16.f, Acceptance - FVector::Dist2D(Goal.Location, Destination));
+        if (VisibleTarget && !CanReach(Goal.Location + CenterOffset, AttackRange)) Reach = 16.f;
+        auto Result = MoveToLocation(Goal.Location, Reach, false, true, false, false, nullptr, false);
         if (Result == EPathFollowingRequestResult::RequestSuccessful)
         {
             bNavigationFailed = false;
@@ -72,6 +138,13 @@ bool AMonsterAIController::NavigateFeralTo(FVector Destination, float Acceptance
         {
             bNavigationFailed = false;
             return false;
+        }
+        // Partial path fallback when target perches on a rock/crate/rail!
+        Result = MoveToLocation(Goal.Location, FMath::Min(Reach, 25.f), false, true, false, false, nullptr, true);
+        if (Result == EPathFollowingRequestResult::RequestSuccessful)
+        {
+            bNavigationFailed = false;
+            return true;
         }
     }
 
@@ -123,11 +196,27 @@ bool AMonsterAIController::NavigateFeralTo(FVector Destination, float Acceptance
     }
     if (Found)
     {
-        const auto Result = MoveToLocation(BestGoal, 10.f, false, true, false, false, nullptr, false);
+        const auto Result = MoveToLocation(BestGoal, 16.f, false, true, false, false, nullptr, true);
         if (Result != EPathFollowingRequestResult::Failed)
         {
             bNavigationFailed = false;
             return Result == EPathFollowingRequestResult::RequestSuccessful;
+        }
+    }
+    // Final Context-Steering obstacle slide fallback before giving up!
+    if (Move && Move->IsMovingOnGround())
+    {
+        const FVector Desired2D = (Destination - Feet).GetSafeNormal2D();
+        const FVector SteerDir = MonsterContextSteering::ComputeGroundSteeringDir(
+            Hunter, Desired2D, VisibleTarget, SteerMemory, Now, 0.f, true, true);
+        if (!SteerDir.IsNearlyZero())
+        {
+            StopMovement();
+            ApplyTempLedgeOverride(Move, true);
+            Hunter->AddMovementInput(SteerDir, 1.f);
+            PursuitDirectSteerUntil = Now + 0.65;
+            bNavigationFailed = false;
+            return true;
         }
     }
     StopMovement();

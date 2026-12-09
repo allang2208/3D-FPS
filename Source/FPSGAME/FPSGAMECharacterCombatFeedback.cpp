@@ -25,6 +25,7 @@ void AFPSGAMECharacter::NotifyConfirmedWeaponHit(AActor* Target, float AppliedDa
     LastMonsterHit = FMonsterHitFeedback();
     const auto* Combat = Target->FindComponentByClass<UMonsterCombatComponent>();
     if (!Combat || !Combat->GetVitals(LastMonsterHit.Health, LastMonsterHit.MaxHealth, LastMonsterHit.Name)) return;
+    Combat->GetShield(LastMonsterHit.Shield, LastMonsterHit.MaxShield);
     LastMonsterHit.Toughness = Combat->DisplayToughness();
     LastMonsterHit.ToughnessThreshold = Combat->ToughnessThreshold;
     LastMonsterHit.ToughnessPhase = Combat->GetToughnessPhase();
@@ -93,6 +94,7 @@ bool AFPSGAMECharacter::GetMonsterHitFeedback(FMonsterHitFeedback& Out) const
         if (const auto* Combat = Target->FindComponentByClass<UMonsterCombatComponent>())
         {
             Combat->GetVitals(Out.Health, Out.MaxHealth, Out.Name);
+            Combat->GetShield(Out.Shield, Out.MaxShield);
             Out.Toughness = Combat->DisplayToughness();
             Out.ToughnessThreshold = Combat->ToughnessThreshold;
             Out.ToughnessPhase = Combat->GetToughnessPhase();

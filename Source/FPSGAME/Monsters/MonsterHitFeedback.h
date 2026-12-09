@@ -14,6 +14,8 @@ struct FMonsterHitFeedback
     FWeaponDamageResult DamageResult;
     float Health = 0.f;
     float MaxHealth = 0.f;
+    float Shield = 0.f;
+    float MaxShield = 0.f;
     // 普通怪显示累积值；精英以上显示剩余韧性。阈值 0 视为无韧性栏。
     float Toughness = 0.f;
     float ToughnessThreshold = 0.f;

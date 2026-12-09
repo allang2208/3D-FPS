@@ -8,6 +8,10 @@
 #include "../Monsters/FatZombiePusPool.h"
 #include "../Monsters/LanternMinerProjectile.h"
 #include "../Monsters/DemolisherBombProjectile.h"
+#include "../Monsters/BlueCrystalShardProjectile.h"
+#include "../Monsters/BlueCrystalResearcherAttacks.h"
+#include "../Monsters/BlueCrystalKnightAttacks.h"
+#include "../Monsters/BlueCrystalSeveredHand.h"
 #include "EngineUtils.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
@@ -37,6 +41,10 @@ UDevelopmentSpawnComponent::UDevelopmentSpawnComponent()
     Add(TEXT("DemolisherMinerZombie"), TEXT("爆破专家"), TEXT("/Script/FPSGAME.DemolisherMinerZombie"), 44.f);
     Add(TEXT("ForemanZombie"), TEXT("僵尸工头"), TEXT("/Script/FPSGAME.ForemanZombie"), 62.f);
     Add(TEXT("SupportBeamBrute"), TEXT("矿井搬运工"), TEXT("/Script/FPSGAME.SupportBeamBrute"), 56.f);
+    Add(TEXT("BlueCrystalOreSpider"), TEXT("蓝晶矿石蜘蛛"), TEXT("/Script/FPSGAME.BlueCrystalOreSpider"), 64.f);
+    Add(TEXT("BlueCrystalResearcher"), TEXT("蓝晶受控研究员"), TEXT("/Script/FPSGAME.BlueCrystalResearcher"), 46.f);
+    Add(TEXT("BlueCrystalKnight"), TEXT("侵蚀骑士·Анна"), TEXT("/Script/FPSGAME.BlueCrystalKnight"), 70.f);
+    Add(TEXT("BlueCrystalSeveredHand"), TEXT("被侵蚀的左手"), TEXT("/Script/FPSGAME.BlueCrystalSeveredHand"), 48.f);
     Add(TEXT("WitchRebuilt"), TEXT("巫婆"), TEXT("/Script/FPSGAME.WitchRebuiltMonster"), 65.f);
     Add(TEXT("FleshHand"), TEXT("异变巨手"), TEXT("/Game/Monsters/FleshHand/BP_FleshHand.BP_FleshHand_C"), 120.f);
     Add(TEXT("FleshHandMinion"), TEXT("小皮肤手"), TEXT("/Game/Monsters/FleshHand/BP_FleshHandMinion.BP_FleshHandMinion_C"), 40.f);
@@ -116,8 +124,8 @@ bool UDevelopmentSpawnComponent::FindLocation(APlayerController* Player, const A
     // A physically empty floor is not necessarily covered by this body's navmesh.
     // Keep placement on the selected spot; do not warp to a distant nav polygon.
     FNavLocation Navigable;
-    // Wildlife steers without a navmesh, so placement only needs solid ground.
-    const bool bNavFree = Defaults->IsA<ALurkerM08Monster>() || Defaults->ActorHasTag(TEXT("Wildlife"));
+    // Wildlife and floating summons steer without a navmesh, so placement only needs solid ground.
+    const bool bNavFree = Defaults->IsA<ALurkerM08Monster>() || Defaults->ActorHasTag(TEXT("Wildlife")) || Defaults->ActorHasTag(TEXT("BlueCrystalSeveredHand"));
     if (!bNavFree && (!Navigation || !NavData ||
         !Navigation->ProjectPointToNavigation(Ground.ImpactPoint, Navigable, FVector(10,10,80), NavData)
         || FVector::DistSquared2D(Navigable.Location, Ground.ImpactPoint) > FMath::Square(10.f))) return false;
@@ -125,7 +133,8 @@ bool UDevelopmentSpawnComponent::FindLocation(APlayerController* Player, const A
     // Fit the upright capsule to the slope's tangent plane. A broad capsule
     // placed with its bottom at the centre sample otherwise starts in the hill.
     const float SlopeLift=Hills?Radius*(1.f/Ground.ImpactNormal.Z-1.f):0.f;
-    Location = Ground.ImpactPoint + FVector(0,0,HalfHeight + 3.f + SlopeLift);
+    const float HoverLift = Defaults->ActorHasTag(TEXT("BlueCrystalSeveredHand")) ? 95.f : 0.f;
+    Location = Ground.ImpactPoint + FVector(0,0,HalfHeight + 3.f + SlopeLift + HoverLift);
     if (GetWorld()->OverlapBlockingTestByChannel(Location, FQuat::Identity, ECC_Pawn,
         FCollisionShape::MakeCapsule(Radius + 2.f, HalfHeight), Query)) return false;
     for (const FVector Offset : { Forward * Footprint, -Forward * Footprint, Right * Footprint, -Right * Footprint })
@@ -198,7 +207,7 @@ int32 UDevelopmentSpawnComponent::SpawnInFront(FName Id, int32 Count, float Dist
     }
     const auto* Defaults = Class->GetDefaultObject<ACharacter>();
     const bool bSurfaceCrawler = Defaults->IsA<ALurkerM08Monster>();
-    const bool bNavFree = bSurfaceCrawler || Defaults->ActorHasTag(TEXT("Wildlife"));
+    const bool bNavFree = bSurfaceCrawler || Defaults->ActorHasTag(TEXT("Wildlife")) || Defaults->ActorHasTag(TEXT("BlueCrystalSeveredHand"));
     const auto* Capsule = Defaults->GetCapsuleComponent();
     const auto* Movement = Defaults->GetCharacterMovement();
     FNavAgentProperties Agent = Movement->GetNavAgentPropertiesRef();
@@ -295,6 +304,18 @@ int32 UDevelopmentSpawnComponent::ClearSpawned()
         if (It->GetOwner() == GetOwner() && It->ActorHasTag(TEXT("DevelopmentSpawned"))) It->Destroy();
     for (TActorIterator<ADemolisherBombProjectile> It(GetWorld()); It; ++It)
         if (It->ActorHasTag(TEXT("DevelopmentSpawned"))) It->Destroy();
+    for (TActorIterator<ABlueCrystalShardProjectile> It(GetWorld()); It; ++It)
+        if (It->ActorHasTag(TEXT("DevelopmentSpawned"))) It->Destroy();
+    for (TActorIterator<ABlueCrystalNeedleProjectile> It(GetWorld()); It; ++It)
+        if (It->ActorHasTag(TEXT("DevelopmentSpawned"))) It->Destroy();
+    for (TActorIterator<ABlueCrystalVeinSpike> It(GetWorld()); It; ++It)
+        if (It->ActorHasTag(TEXT("DevelopmentSpawned"))) It->Destroy();
+    for (TActorIterator<ABlueCrystalSeveredHand> It(GetWorld()); It; ++It)
+        if (It->ActorHasTag(TEXT("DevelopmentSpawned"))) It->Destroy();
+    for (TActorIterator<ABlueCrystalVolleyAttack> It(GetWorld()); It; ++It)
+        It->Destroy();
+    for (TActorIterator<ABlueCrystalDeathShard> It(GetWorld()); It; ++It)
+        It->Destroy();
     Spawned.Reset();
     return Count;
 }

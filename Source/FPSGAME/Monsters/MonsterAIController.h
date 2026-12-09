@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "AIController.h"
+#include "MonsterContextSteering.h"
 #include "Perception/AIPerceptionTypes.h"
 #include "MonsterAIController.generated.h"
 class UBehaviorTree;
@@ -28,6 +29,9 @@ public:
  UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="MonsterAI") bool bNavigationFailed=false;
  UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="MonsterAI") bool bDecisionEnabled=true;
  void UpdateKnowledge();
+ void RequestStopLogicSafe(const TCHAR* Reason);
+ void EnterBTNodeExecution() { ++BTExecutionDepth; }
+ void ExitBTNodeExecution() { BTExecutionDepth = FMath::Max(0, BTExecutionDepth - 1); }
  void RememberDamage(APawn* Attacker);
  bool CanSeePlayer(APawn* Player,bool RequireFacing) const;
  /** The encounter owns this lock and destroys/releases it on exit, death or completion. */
@@ -38,7 +42,9 @@ public:
  void NotePursuitAttempt();
  /** Shared area membership permits local warnings; it does not reveal a player. */
  void SetEncounterArea(AActor* Area) { EncounterArea=Area; }
- void NavigateTo(FVector Destination,float Acceptance,float RepathInterval=.65f);
+ bool NavigateTo(FVector Destination,float Acceptance,float RepathInterval=.65f,float DeltaSeconds=.016f,APawn* VisibleTarget=nullptr);
+ bool IsActivelySteering() const;
+ void RestoreLedgeOverride();
  bool ShouldAvoidNavigationGoal(const FVector& Goal,float Radius=75.f) const;
  /** Idle is a persistent BT task; never rebuild a wander path on each tick. */
  void TickWander();
@@ -106,9 +112,21 @@ private:
  bool bHillsPawnInvoker=false;
  FVector PursuitProgressPosition=FVector::ZeroVector;
  double PursuitProgressTime=0.;
+ float PursuitRemainingLength=MAX_flt;
+ double PursuitDirectSteerUntil=0.;
+ FVector LocalBypassPoint=FVector::ZeroVector;
+ double LocalBypassUntil=0.;
+ FMonsterSteerMemory SteerMemory;
+ bool bSavedLedgeOverride=false;
+ bool bOriginalCanWalkOffLedges=false;
+ double LastConfirmedSightTime=-100.;
  double MinerLastSightTime=-100.;
  double MinerDirectSteerUntil=0.;
  FVector MinerLastProgressPos=FVector::ZeroVector;
  double MinerLastProgressTime=0.;
+ double LastNavigateMinerAt=-100.;
+ int32 BTExecutionDepth=0;
+ bool bPendingDeadStopLogic=false;
+ void ApplyTempLedgeOverride(class UCharacterMovementComponent* Move,bool bAllowSafeStep);
  void RememberNavigationFailure(const FVector& Destination);
 };

@@ -77,3 +77,9 @@ M14 强调蓄势和释放的速度差，不能只整段加速。沿当前母版�
 - 只将成功跨阶/贴地的离散高度修正补偿到现有 Mesh，以 cm/s 线性收敛；不替换攻击时钟，不额外推进角色。死亡禁用移动后冻结补偿，分离或物理模拟的 Mesh 不再修改；传送清除补偿。 原因：离散高度补偿只负责 Mesh 的表现连续性，继续推进角色或修改已分离、模拟中的 Mesh 会干扰移动和死亡状态。
 - 宽胶囊的圆角可能把高台边缘当成地面。采用原生平底接地与踏面高度判定时，射线回退的支持高度用胶囊底部减 `LineDist`，因为 UE `SetFromLineTrace` 保留了原扫掠的 `ImpactPoint`。避免引用正在被 `FindFloor` 改写的候选作为自身高度基准。
 - 用正式模型验证上下楼梯、连续与密集矮障碍、临界高度、停止、斜坡、空中落地和死亡；同时检查真实 NavMesh 路径和 Mesh 世界位置曲线。整体平滑不等于逐脚/手掌贴地 IK。重建、运行与本轮结果见工程 `Docs/monster-stair-movement-20260912.md`。
+
+## 死亡期行为树防重入崩服、防卡墙转向与真实位移防太空步（2026-12-09）
+
+- **禁止在行为树执行栈内同步 `StopLogic()`（根治 `UBTCompositeNode::OnNodeRestart` `Array index 0/0` 闪退）**：`UBTService_MonsterKnowledge::TickNode`、`UBTTask_MonsterAction::ExecuteTask/TickTask/AbortTask` 执行期间调用 `RefreshKnowledge()` 触发死亡并同步 `BrainComponent->StopLogic("Dead")` 会当场清空 `InstanceStack` 引发 UE 5.8 `AIModule` 断言闪退。统一使用 `AMonsterAIController` 的 `BTExecutionDepth` + RAII 守卫 `FScopedMonsterBTExecution` + `RequestStopLogicSafe()`（`BTExecutionDepth > 0` 时清黑板并经 `SetTimerForNextTick` + `TWeakObjectPtr` 延后至次帧停树）。原因：该重入路径覆盖全游 `AMonsterAIController` 体系，局部单怪规避无法保护其他怪物。
+- **2D/3D Context Steering 防卡墙与目标提前量复用**：寻路受阻或墙角摩擦卡死时由共享 `MonsterContextSteering`（地面 16 向 / 浮空 3D 多向避障记忆）接管局部绕行；远程弹道与延迟 AOE 统一走 `MonsterSpellAim::LaunchAim` / `PredictTargetPosition`（含掩体回退与胶囊墙面夹紧），不各写一套无遮挡硬算提前量。
+- **真实水平位移驱动步态与禁止共用基类计时器字段**：怪物 `Chase` 态严禁仅凭 `GetVelocity().Size2D()` 驱动行走动画（顶墙/急转会产生原地太空步），应取 `FMath::Min(VelSpeed2D, Dist2D/Dt * 1.15f)` 经平滑后切 `Idle↔Walk`，并在 `AlignDot < 0.45` 时快速校偏航（如 `540–640°/s`）防止倒退滑行；子类关闭基类守卫（如 `ShouldRunLowSpeedChaseGuard()=false`）时不得继续读写基类被 `Super::Tick` 清零的 `LowSpeedChaseSeconds`，必须使用子类独立计时字段（参考 `ABlueCrystalResearcher::ResearcherLowSpeedSec`）。

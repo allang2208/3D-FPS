@@ -159,6 +159,7 @@ bool UColdSteelHUDWidget::ReadHUDTarget(const AFPSGAMECharacter& Player,FMonster
         if (!Combat->GetVitals(PreviewOut.Health, PreviewOut.MaxHealth, PreviewOut.Name) || PreviewOut.MaxHealth <= 0.f)
             return false;
         PreviewOut.Target = PreviewActor;
+        Combat->GetShield(PreviewOut.Shield, PreviewOut.MaxShield);
         PreviewOut.Toughness = Combat->DisplayToughness();
         PreviewOut.ToughnessThreshold = Combat->ToughnessThreshold;
         PreviewOut.ToughnessPhase = Combat->GetToughnessPhase();

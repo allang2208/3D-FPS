@@ -48,6 +48,10 @@
 #include "DemolisherMinerZombie.h"
 #include "ForemanZombie.h"
 #include "SupportBeamBrute.h"
+#include "BlueCrystalOreSpider.h"
+#include "BlueCrystalResearcher.h"
+#include "BlueCrystalKnight.h"
+#include "BlueCrystalSeveredHand.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/Skeleton.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -140,6 +144,8 @@ bool UMonsterCombatComponent::GetVitals(float& Health,float& MaxHealth,FText& Na
 
  if(const auto* Animal=Cast<AColdSteelAnimal>(GetOwner())){Health=Animal->Health;MaxHealth=Animal->MaxHealth;Name=Animal->GetDisplayName();return true;}
  if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner())){Health=HeQue->Health;MaxHealth=HeQue->MaxHealth;Name=FText::FromString(TEXT("合阙 M-36"));return true;}
+ if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner())){Health=BCK->Health;MaxHealth=BCK->MaxHealth;Name=FText::FromString(TEXT("侵蚀骑士·Анна"));return true;}
+ if(const auto* BSH=Cast<ABlueCrystalSeveredHand>(GetOwner())){Health=BSH->Health;MaxHealth=BSH->MaxHealth;Name=FText::FromString(TEXT("被侵蚀的左手"));return true;}
  if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner())){Health=M66->Health;MaxHealth=M66->MaxHealth;Name=FText::FromString(TEXT("焚骸 M-35"));return true;}
  if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner())){Health=Crown->Health;MaxHealth=Crown->MaxHealth;Name=FText::FromString(TEXT("根冠 M-34"));return true;}
  if(const auto* BC=Cast<ABoundCongregate>(GetOwner())){Health=BC->Health;MaxHealth=BC->MaxHealth;Name=FText::FromString(TEXT("缚群 M-32"));return true;}
@@ -169,6 +175,8 @@ bool UMonsterCombatComponent::GetVitals(float& Health,float& MaxHealth,FText& Na
   else if(N->ActorHasTag(TEXT("FacelessResearcher")))Name=FText::FromString(TEXT("研究员 M-01"));
   else if(N->ActorHasTag(TEXT("ForemanZombie")))Name=FText::FromString(TEXT("僵尸工头"));
   else if(N->ActorHasTag(TEXT("SupportBeamBrute")))Name=FText::FromString(TEXT("矿井搬运工"));
+  else if(N->ActorHasTag(TEXT("BlueCrystalOreSpider")))Name=FText::FromString(TEXT("蓝晶矿石蜘蛛"));
+  else if(N->ActorHasTag(TEXT("BlueCrystalResearcher")))Name=FText::FromString(TEXT("蓝晶受控研究员"));
   else if(N->ActorHasTag(TEXT("DemolisherMinerZombie")))Name=FText::FromString(TEXT("爆破专家"));
   else if(N->ActorHasTag(TEXT("LanternMinerZombie")))Name=FText::FromString(TEXT("提灯矿工"));
   else if(N->ActorHasTag(TEXT("HammerMinerZombie")))Name=FText::FromString(TEXT("矿工（短锤）"));
@@ -182,6 +190,17 @@ bool UMonsterCombatComponent::GetVitals(float& Health,float& MaxHealth,FText& Na
  {Health=M->Health;MaxHealth=M->MaxHealth;Name=FText::FromString(TEXT("毒蛆"));return true;}
  return false;
 }
+bool UMonsterCombatComponent::GetShield(float& OutShield,float& OutMaxShield) const
+{
+ OutShield=0.f;OutMaxShield=0.f;
+ if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))
+ {
+  OutShield=FMath::Max(0.f,BCK->CurrentShield);
+  OutMaxShield=FMath::Max(0.f,BCK->MaxShield);
+  return OutMaxShield>0.f;
+ }
+ return false;
+}
 bool UMonsterCombatComponent::IsDead() const
 {
  if(const auto* Unknown=Cast<AUnknownHumanoid>(GetOwner()))return Unknown->Dead();
@@ -189,6 +208,8 @@ bool UMonsterCombatComponent::IsDead() const
  if(const auto* Animal=Cast<AColdSteelAnimal>(GetOwner()))return Animal->IsDead();
  if(const auto* Warden=Cast<ANightWardenMonster>(GetOwner()))return Warden->IsActorBeingDestroyed();
  if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->Dead();
+ if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->IsDead();
+ if(const auto* BSH=Cast<ABlueCrystalSeveredHand>(GetOwner()))return BSH->IsDead();
  if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->Dead();
  if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->Dead();
  if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->Dead();
@@ -210,6 +231,8 @@ bool UMonsterCombatComponent::IsControlled() const
 
  if(const auto* Warden=Cast<ANightWardenMonster>(GetOwner()))return Warden->IsControlled();
  if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->Controlled();
+ if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->State==EBlueCrystalKnightState::HitReaction;
+ if(const auto* BSH=Cast<ABlueCrystalSeveredHand>(GetOwner()))return BSH->State==ESeveredHandState::Staggered||BSH->State==ESeveredHandState::HitReaction;
  if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->Controlled();
  if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->Controlled();
  if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->Controlled();
@@ -241,6 +264,8 @@ bool UMonsterCombatComponent::IsBusy() const
  if(IsDead()||IsControlled())return true;
  if(const auto* Warden=Cast<ANightWardenMonster>(GetOwner()))return Warden->IsAttacking();
  if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->Busy();
+ if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->IsBusy();
+ if(const auto* BSH=Cast<ABlueCrystalSeveredHand>(GetOwner()))return BSH->State==ESeveredHandState::Punch||BSH->State==ESeveredHandState::Staggered||BSH->State==ESeveredHandState::HitReaction||BSH->State==ESeveredHandState::AirToss;
  if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->Busy();
  if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->Busy();
  if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->Busy();
@@ -261,6 +286,7 @@ bool UMonsterCombatComponent::IsBusy() const
 void UMonsterCombatComponent::SetTarget(APawn* P)
 {
  if(auto* HeQue=Cast<AHeQueMonster>(GetOwner()))HeQue->SetCombatTarget(P);
+ if(auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))BCK->SetCombatTarget(P);
  if(auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))M66->SetCombatTarget(P);
  if(auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))Crown->SetTarget(P);
  if(auto* BC=Cast<ABoundCongregate>(GetOwner()))BC->SetTarget(P);
@@ -284,6 +310,7 @@ bool UMonsterCombatComponent::CanAttack(APawn* P) const
  if(!IsValid(P)||IsBusy())return false;
  if(const auto* Warden=Cast<ANightWardenMonster>(GetOwner()))return Warden->CanAttack(P);
  if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->CanAttack(P);
+ if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->CanAttackTarget(P);
  if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->CanAttack(P);
  if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->CanAttack(P);
  if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->CanAttack(P);
@@ -318,6 +345,7 @@ bool UMonsterCombatComponent::TryAttack(APawn* P)
  if(!GetOwner()->HasAuthority()||!CanAttack(P))return false;SetTarget(P);
  if(auto* Warden=Cast<ANightWardenMonster>(GetOwner()))return Warden->StartAttack(P);
  if(auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->StartAttack(P);
+ if(auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->TryStartAttack(P);
  if(auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->StartAttack(P);
  if(auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->StartAttack(P);
  if(auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->StartAttack(P);
@@ -340,11 +368,13 @@ bool UMonsterCombatComponent::TryAttack(APawn* P)
    if(SB->ShouldStartCharge(P))return SB->StartCharge(P);
    if(!SB->PrepareAttack(P))return false;
   }
+  if(auto* OS=Cast<ABlueCrystalOreSpider>(N))if(!OS->PrepareAttack(P))return false;
+  if(auto* CR=Cast<ABlueCrystalResearcher>(N))if(!CR->PrepareAttack(P))return false;
   if(auto* DM=Cast<ADemolisherMinerZombie>(N))if(!DM->PrepareAttack(P))return false;
   if(auto* LM=Cast<ALanternMinerZombie>(N))if(!LM->PrepareAttack(P))return false;
   if(auto* HM=Cast<AHammerMinerZombie>(N))if(!HM->PrepareAttack(P))return false;
   // The witch aligns before planting; rotating her actor here moves both support feet instantly.
-  if(!Cast<AWitchMonster>(N))N->SetActorRotation(FRotator(0,(VillageDefenseCombat::Aim(P,N->GetActorLocation())-N->GetActorLocation()).Rotation().Yaw,0));
+  if(!Cast<AWitchMonster>(N)&&!Cast<ABlueCrystalResearcher>(N))N->SetActorRotation(FRotator(0,(VillageDefenseCombat::Aim(P,N->GetActorLocation())-N->GetActorLocation()).Rotation().Yaw,0));
   N->SetState(ENurseState::Attack);
   if(Cast<ABlindSupplicantMonster>(N))if(auto* AI=Cast<AMonsterAIController>(N->GetController()))AI->UpdateKnowledge();
   return true;
@@ -356,6 +386,7 @@ void UMonsterCombatComponent::SetLocomotion(bool Moving,bool Returning)
 {
  if(auto* Unknown=Cast<AUnknownHumanoid>(GetOwner())){Unknown->SetTravelIntent(Moving,Returning);return;}
  if(auto* HeQue=Cast<AHeQueMonster>(GetOwner())){HeQue->SetLocomotion(Moving,Returning);return;}
+ if(auto* BCK=Cast<ABlueCrystalKnight>(GetOwner())){BCK->SetLocomotion(Moving,Returning);return;}
  if(auto* M66=Cast<AM66IncineratorMonster>(GetOwner())){M66->SetLocomotion(Moving,Returning);return;}
  if(auto* BC=Cast<ABoundCongregate>(GetOwner())){BC->SetLocomotion(Moving,Returning);return;}
  if(IsBusy())return;
@@ -372,29 +403,30 @@ void UMonsterCombatComponent::SetLocomotion(bool Moving,bool Returning)
 }
 float UMonsterCombatComponent::AggroRange() const{
  if(const auto* Unknown=Cast<AUnknownHumanoid>(GetOwner()))return Unknown->IsRanged()?3500.f:2000.f;
-if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->AggroRadius;if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->AggroRadius;if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->AggroRadius;if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->AggroRadius;if(const auto* M25=Cast<AVortexCofferM25>(GetOwner()))return M25->AggroRadius;if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))return M14->AggroRadius;
+if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->AggroRadius;if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->AggroRange;if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->AggroRadius;if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->AggroRadius;if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->AggroRadius;if(const auto* M25=Cast<AVortexCofferM25>(GetOwner()))return M25->AggroRadius;if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))return M14->AggroRadius;
  if(const auto* Warden=Cast<ANightWardenMonster>(GetOwner()))return Warden->AggroRadius;
  if(auto* M09=Cast<AHangingBellM09>(GetOwner()))return M09->AggroRadius;
  if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))return M10->AggroRadius;if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return S->AggroRadius;if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->AggroRadius;if(auto* W=Cast<AWolfMonster>(GetOwner()))return W->AggroRadius;if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return M->AggroRadius;if(auto* N=Cast<ANurseZombie>(GetOwner()))return N->AggroRadius;if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->AggroRadius;return 0;}
 float UMonsterCombatComponent::LeashRange() const{
  if(GetOwner()->IsA<AUnknownHumanoid>())return 4500.f;
-if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->LeashRadius;if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->LeashRadius;if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->LeashRadius;if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->LeashRadius;if(const auto* M25=Cast<AVortexCofferM25>(GetOwner()))return M25->LeashRadius;if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))return M14->LeashRadius;
+if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->LeashRadius;if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->LeashRange;if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->LeashRadius;if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->LeashRadius;if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->LeashRadius;if(const auto* M25=Cast<AVortexCofferM25>(GetOwner()))return M25->LeashRadius;if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))return M14->LeashRadius;
  if(auto* M09=Cast<AHangingBellM09>(GetOwner()))return M09->LeashRadius;
  if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))return M10->LeashRadius;if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return S->LeashRadius;if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->LeashRadius;if(auto* W=Cast<AWolfMonster>(GetOwner()))return W->LeashRadius;if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return M->LeashRadius;if(const auto* Miner=Cast<AMinerZombie>(GetOwner()))return Miner->LeashRadius;if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->LeashRadius;return 2400;}
 float UMonsterCombatComponent::StopRange() const{
  if(const auto* Unknown=Cast<AUnknownHumanoid>(GetOwner()))return Unknown->StopRange();
-if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->StoppingDistance;if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->StoppingDistance;if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->CombatStoppingRange();if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->BiteTriggerRange-15.f;if(const auto* M25=Cast<AVortexCofferM25>(GetOwner()))return M25->StoppingDistance;if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))return M14->AttackStopRange();
+if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->StoppingDistance;if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->StopRange;if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->StoppingDistance;if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->CombatStoppingRange();if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->BiteTriggerRange-15.f;if(const auto* M25=Cast<AVortexCofferM25>(GetOwner()))return M25->StoppingDistance;if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))return M14->AttackStopRange();
  if(const auto* Warden=Cast<ANightWardenMonster>(GetOwner()))return Warden->StoppingDistance;
  if(auto* M09=Cast<AHangingBellM09>(GetOwner()))return 180.f;
  if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))return M10->BiteTriggerRange-15.f;if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return FMath::Clamp(S->MeleeRange-35.f,80.f,155.f);if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->bMinion?5.f:F->HammerRange*.8f;if(auto* Witch=Cast<AWitchMonster>(GetOwner()))return FMath::Max(40.f,Witch->SpellRange*.75f);if(auto* W=Cast<AWolfMonster>(GetOwner()))return FMath::Max(55.f,W->BiteTriggerRange-30.f);if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return MonsterCombatTuning::AttackDistance(M->AttackRange)*.72f;if(const auto* M07=Cast<ABlindSupplicantMonster>(GetOwner()))return M07->CombatStoppingRange();if(const auto* Miner=Cast<AMinerZombie>(GetOwner()))return Miner->MinerCombatStoppingRange();if(auto* N=Cast<ANurseZombie>(GetOwner()))return FMath::Max(40.f,MonsterCombatTuning::AttackDistance(N->AttackRange)-30);if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->SlamTriggerRange*.65f;return 100;}
 FVector UMonsterCombatComponent::Home() const{
  if(const auto* Unknown=Cast<AUnknownHumanoid>(GetOwner()))return Unknown->Home;
-if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->Home;if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->Home;if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->Home;if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->Home;if(const auto* M25=Cast<AVortexCofferM25>(GetOwner()))return M25->Home;if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))return M14->Home;
+if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->Home;if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->HomeLocation;if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->Home;if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->Home;if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->Home;if(const auto* M25=Cast<AVortexCofferM25>(GetOwner()))return M25->Home;if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))return M14->Home;
  if(const auto* Warden=Cast<ANightWardenMonster>(GetOwner()))return Warden->Home;
  if(auto* M09=Cast<AHangingBellM09>(GetOwner()))return M09->Home;
  if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))return M10->Home;if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return S->Home;if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->Home;if(auto* W=Cast<AWolfMonster>(GetOwner()))return W->Home;if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return M->Home;if(auto* N=Cast<ANurseZombie>(GetOwner()))return N->SpawnPosition;if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->Home;return GetOwner()->GetActorLocation();}
 void UMonsterCombatComponent::ReachedHome(){if(auto* Unknown=Cast<AUnknownHumanoid>(GetOwner());Unknown&&!Unknown->Dead())Unknown->Health=Unknown->MaxHealth;
 if(auto* HeQue=Cast<AHeQueMonster>(GetOwner());HeQue&&!HeQue->Dead()){HeQue->Health=HeQue->MaxHealth;HeQue->ForceNetUpdate();}
+if(auto* BCK=Cast<ABlueCrystalKnight>(GetOwner());BCK&&!BCK->IsDead()){BCK->Health=BCK->MaxHealth;BCK->CurrentShield=BCK->MaxShield;BCK->ReachedHome();BCK->ForceNetUpdate();}
 if(auto* M66=Cast<AM66IncineratorMonster>(GetOwner());M66&&!M66->Dead()){M66->Health=M66->MaxHealth;M66->ForceNetUpdate();}
 if(auto* M25=Cast<AVortexCofferM25>(GetOwner());M25&&!M25->Dead())M25->Health=M25->MaxHealth;
 if(auto* Crown=Cast<ARootCrownRigPreview>(GetOwner());Crown&&!Crown->Dead()){Crown->Health=Crown->MaxHealth;Crown->ForceNetUpdate();}
@@ -562,6 +594,14 @@ void UMonsterCombatComponent::FinishReaction()
  if(auto* N=Cast<ANurseZombie>(GetOwner());N && N->State==ENurseState::Stagger)N->SetState(ENurseState::Recovery);
  if(auto* H=Cast<AHandBrainMonster>(GetOwner())){if(H->State==EHandBrainState::Stagger){H->State=EHandBrainState::Recovery;H->StateSeconds=0;}}
  if(auto* P=Cast<APawn>(GetOwner()))if(auto* AI=Cast<AMonsterAIController>(P->GetController()))AI->UpdateKnowledge();
+}
+void UMonsterCombatComponent::ForceClearAllReactions()
+{
+ ToughnessReactionUntil=0.;
+ bNetReacting=false;
+ ClearHumanoidStun();
+ ExplicitStunUntil=0.0;bStunned=false;bParryReaction=false;
+ if(GetOwner()&&GetOwner()->HasAuthority()){NetStunEndsAt=0.;NetStunSeconds=0.f;}
 }
 void UMonsterCombatComponent::TickComponent(float Dt,ELevelTick Type,FActorComponentTickFunction* Tick)
 {

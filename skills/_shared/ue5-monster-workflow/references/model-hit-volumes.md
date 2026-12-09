@@ -27,3 +27,9 @@
 - 移动后的世界点不能直接用后来姿态解释。接触时刻、弱点遮挡和已失效器官规则见 [怪物延迟命中](../../ue5-save-load-replication/references/monster-delayed-hit.md)。 原因：碰撞查询的命中对象未必等于真正遮挡面，错误分类会阻断可达目标。
 
 2026-10-18 案例：17 类人形配置，18 类非人形表面排查；16 个非人形模型引用的 15 个 PA 补洞。守寝者仅补碰撞，未增加 HP/伤害/死亡玩法。完整本机已有构建/保存回执；34 类隔离权威检查不等于真实双端联机或动态布料验收。源码、恢复前置与证据边界见工程 `Docs/Publication/FacilityMonsterHits20261019/README.md`。
+
+## 浮空/异形骨骼怪紧凑枪械命中盒（`bTraceComplex=True` 必备项，2026-12-09）
+
+- **导航胶囊与弹道命中解耦**：枪械 `FPSBallisticsComponent` 使用 `ECC_Visibility` 且 `bTraceComplex=true`。浮空或细长异形怪（如 `ABlueCrystalSeveredHand`）严禁保留宽大胶囊阻挡 `ECC_Visibility`（否则打周围空气即判命中），必须收紧导航胶囊并设 `GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore)`，由 `GetMesh()`（`CharacterMesh`、`ECC_Visibility=ECR_Block`，权威端 `AlwaysTickPoseAndRefreshBones`）承载精确骨骼命中。
+- **程序化 `UPhysicsAsset` 必须启用 `CTF_UseSimpleAsComplex` 并重建物理网格**：在 C++ 构建 `USkeletalBodySetup` 胶囊时，缺少以下四项会导致 `bTraceComplex=true` 射线直接穿透失效：① `Body->CollisionTraceFlag = CTF_UseSimpleAsComplex`；② `Body->DefaultInstance.SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics)`；③ 胶囊尺寸按 `ScaleInv = 1.f / BoneT.GetScale3D().GetAbsMax()` 归一化并调 `Body->InvalidatePhysicsData(); Body->CreatePhysicsMeshes();`；④ `InMesh->SetEnablePerPolyCollision(false)`。
+- **死亡同步关网格碰撞**：改为网格承载 `ECC_Visibility` 后，`EnterDeath()`、`OnRep_State(Dead)` 与晚加入 `BeginPlay(Dead)` 必须同步执行 `GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision)`，否则死亡碎裂/消散期内残尸仍会挡子弹。参考实现：`ABlueCrystalSeveredHand::PrepareHandPhysics`。

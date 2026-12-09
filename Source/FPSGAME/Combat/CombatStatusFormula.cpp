@@ -238,7 +238,25 @@ float UCombatStatusFormula::AbsorbHolyAegis(float IncomingDamage)
     return FMath::Max(0.f,IncomingDamage-Absorbed);
 }
 void UCombatStatusFormula::AddMagicVulnerability(int32 Stacks)
-{if(!IsImmune()&&Stacks>0){VulnerabilityDuration=FMath::Max(.001f,ScaleDebuffSeconds(5.f));VulnerabilityStacks=FMath::Min(20,VulnerabilityStacks+Stacks);VulnerabilityTime=VulnerabilityDuration;}}
+{
+    if(!IsImmune()&&Stacks>0)
+    {
+        VulnerabilityDuration=FMath::Max(.001f,ScaleDebuffSeconds(5.f));
+        VulnerabilityStacks=FMath::Min(20,VulnerabilityStacks+Stacks);
+        VulnerabilityTime=VulnerabilityDuration;
+        if(GetOwner())UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("magicVulnerability"),VulnerabilityTime,VulnerabilityStacks);
+    }
+}
+void UCombatStatusFormula::AddMagicVulnerabilityUncapped(int32 Stacks, float Seconds)
+{
+    if(!IsImmune()&&Stacks>0)
+    {
+        VulnerabilityDuration=FMath::Max(.001f,ScaleDebuffSeconds(Seconds>0.f?Seconds:5.f));
+        VulnerabilityStacks=FMath::Max(0,VulnerabilityStacks)+Stacks;
+        VulnerabilityTime=VulnerabilityDuration;
+        if(GetOwner())UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("magicVulnerability"),VulnerabilityTime,VulnerabilityStacks);
+    }
+}
 void UCombatStatusFormula::AddRuneMagicVulnerability(float Ratio,float Seconds)
 {
     if(IsImmune()||Ratio<=0||Seconds<=0)return;
@@ -1055,7 +1073,18 @@ void UCombatStatusFormula::TickComponent(float Delta,ELevelTick Type,FActorCompo
         if(const int32 Now2=CorrosionStacks;Now2!=Before) // 事件式刷新：只在层数变化时更新卡片，倒计时由 End 自然同步
         {auto* Display=UStatusEffectsComponent::GetOrCreate(GetOwner());
          if(Now2>0)Display->SetTimed(TEXT("corrosion"),CorrosionTime,Now2);else Display->Remove(TEXT("corrosion"));}}
-    if(VulnerabilityStacks>0){VulnerabilityTime-=Delta;while(VulnerabilityTime<=0&&VulnerabilityStacks>0){--VulnerabilityStacks;VulnerabilityTime+=VulnerabilityDuration;}}
+    if(VulnerabilityStacks>0)
+    {
+        const int32 BeforeVuln=VulnerabilityStacks;
+        VulnerabilityTime-=Delta;
+        while(VulnerabilityTime<=0&&VulnerabilityStacks>0){--VulnerabilityStacks;VulnerabilityTime+=VulnerabilityDuration;}
+        if(VulnerabilityStacks!=BeforeVuln&&GetOwner())
+        {
+            auto* Display=UStatusEffectsComponent::GetOrCreate(GetOwner());
+            if(VulnerabilityStacks>0)Display->SetTimed(TEXT("magicVulnerability"),VulnerabilityTime,VulnerabilityStacks);
+            else Display->Remove(TEXT("magicVulnerability"));
+        }
+    }
     if(!Drones.IsEmpty())
     {
         float MaxRemaining=0;TArray<FName> Dead;
@@ -1506,7 +1535,7 @@ int32 UCombatStatusFormula::CleanseDebuffs(int32 Count)
     if(Take())if(ExhaustionTime>0.f){ExhaustionTime=0.f;Clear(TEXT("exhaustion"));++Cleansed;}
     if(Take())if(WaxTime>0){WaxTime=0;WaxPct=0;Clear(TEXT("waxSealSlow"));++Cleansed;}
     if(Take())if(BindTime>0){BindTime=0;Clear(TEXT("bind"));++Cleansed;}
-    if(Take())if(VulnerabilityStacks>0){VulnerabilityStacks=0;VulnerabilityTime=0;++Cleansed;}
+    if(Take())if(VulnerabilityStacks>0){VulnerabilityStacks=0;VulnerabilityTime=0;Clear(TEXT("magicVulnerability"));++Cleansed;}
     if(Take())if(!Drones.IsEmpty()){Drones.Empty();Clear(TEXT("droneVulnerability"));++Cleansed;}
     if(Take())if(ElectrifiedStacks>0||ElectrifiedTime>0){ElectrifiedStacks=0;ElectrifiedTime=0;Clear(TEXT("electrified"));++Cleansed;} // 旧口径：净化感电须硬置层数归零
     if (Take()) if (auto* Mist = Owner->FindComponentByClass<USlagMistViewComponent>(); Mist && Mist->BlindRemaining() > 0.f)
@@ -1522,4 +1551,21 @@ int32 UCombatStatusFormula::CleanseDebuffs(int32 Count)
     if(Take()&&UIlluminationMarkComponent::IsMarked(Owner)){Owner->FindComponentByClass<UIlluminationMarkComponent>()->Clear();++Cleansed;}
     if(Cleansed>0&&Owner&&Owner->HasAuthority())Owner->ForceNetUpdate();
     return Cleansed;
+}
+void UCombatStatusFormula::ClearAllDebuffs()
+{
+    AActor* Owner=GetOwner();
+    if(!Owner||!Owner->HasAuthority())return;
+    CleanseDebuffs(999);
+    auto* Display=Owner->FindComponentByClass<UStatusEffectsComponent>();
+    auto Clear=[&](FName Tile){if(Display)Display->Remove(Tile);};
+    if(StunTime>0.f){StunTime=0.f;Clear(TEXT("stun"));}
+    if(PetrifyTime>0.f){PetrifyTime=0.f;Clear(TEXT("petrified"));}
+    if(MarkedTime>0.f){MarkedTime=0.f;MarkedValue=.15f;Clear(TEXT("marked"));}
+    if(CamelTime>0.f){CamelTime=0.f;CamelReduction=0.f;Clear(TEXT("camelFright"));}
+    if(MineTime>0.f){MineTime=0.f;MineTick=0.f;Clear(TEXT("minePoison"));}
+    if(CorrosionTime>0.f||CorrosionStacks>0){CorrosionTime=0.f;CorrosionStacks=0;Clear(TEXT("corrosion"));}
+    if(ShredTime>0.f){ShredTime=0.f;Shred=0.f;}
+    if(RuneVulnerabilityTime>0.f){RuneVulnerabilityTime=0.f;RuneVulnerability=0.f;Clear(TEXT("runeMagicVulnerability"));}
+    Owner->ForceNetUpdate();
 }

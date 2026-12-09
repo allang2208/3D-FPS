@@ -19,14 +19,33 @@
 #include "MinerZombie.h"
 #include "LanternMinerZombie.h"
 #include "DemolisherMinerZombie.h"
+#include "BlueCrystalOreSpider.h"
+#include "BlueCrystalResearcher.h"
+#include "BlueCrystalKnight.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "BehaviorTree/BehaviorTreeComponent.h"
 #include "BehaviorTree/BlackboardComponent.h"
+namespace
+{
+struct FScopedMonsterBTExecution
+{
+ AMonsterAIController* AI=nullptr;
+ explicit FScopedMonsterBTExecution(AMonsterAIController* InAI):AI(InAI){if(AI)AI->EnterBTNodeExecution();}
+ ~FScopedMonsterBTExecution(){if(AI)AI->ExitBTNodeExecution();}
+};
+}
 UBTTask_MonsterAction::UBTTask_MonsterAction(){bCreateNodeInstance=true;bNotifyTick=true;}
 EBTNodeResult::Type UBTTask_MonsterAction::ExecuteTask(UBehaviorTreeComponent& Owner,uint8* Memory)
 {
  TRACE_CPUPROFILER_EVENT_SCOPE(MonsterAI_TaskExecute);
  Elapsed=0;auto* AI=Cast<AMonsterAIController>(Owner.GetAIOwner());if(!AI||!AI->Combat())return EBTNodeResult::Failed;
+ FScopedMonsterBTExecution BTGuard(AI);
+ if(AI->Combat()->IsDead())
+ {
+  AI->StopWander();AI->StopMovement();
+  AI->RequestStopLogicSafe(TEXT("Dead"));
+  return Action==EMonsterAction::Hold?EBTNodeResult::InProgress:EBTNodeResult::Failed;
+ }
  AI->ActiveAction=NodeName;
  if(Action!=EMonsterAction::Idle)AI->StopWander();
  if(Action==EMonsterAction::Hold)if(auto* M09=Cast<AHangingBellM09>(AI->GetPawn()))M09->StopCeiling();
@@ -48,6 +67,14 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
 {
  TRACE_CPUPROFILER_EVENT_SCOPE(MonsterAI_TaskTick);
  auto* AI=Cast<AMonsterAIController>(Owner.GetAIOwner());if(!AI||!AI->Combat()){FinishLatentTask(Owner,EBTNodeResult::Failed);return;}
+ FScopedMonsterBTExecution BTGuard(AI);
+ if(AI->Combat()->IsDead())
+ {
+  AI->StopWander();AI->StopMovement();
+  AI->RequestStopLogicSafe(TEXT("Dead"));
+  if(Action!=EMonsterAction::Hold)FinishLatentTask(Owner,EBTNodeResult::Aborted);
+  return;
+ }
  Elapsed+=Dt;auto* C=AI->Combat();auto* B=Owner.GetBlackboardComponent();
  if(Action==EMonsterAction::Idle)
  {
@@ -180,7 +207,7 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
     ? M27->GetCharacterMovement()->IsMovingOnGround()&&InMelee&&M27->GetHorizontalDistanceTo(Victim)<=MeleeStop
     : SameLevel&&FVector::Dist2D(Dest,Feet)<=Stop;
    AI->ActiveAction=M27->bCloaked?TEXT("Cloak: committed ambush approach"):TEXT("M27: melee / pounce approach");
-   if(Reached){AI->StopMovement();C->SetLocomotion(false);}
+   if(Reached){AI->RestoreLedgeOverride();AI->StopMovement();C->SetLocomotion(false);}
    else C->SetLocomotion(AI->NavigateFeralTo(Dest,MeleeStop,Victim),Returning);
   }
   else if(auto* Mutant=Cast<AMutant3>(AI->GetPawn()))
@@ -190,7 +217,7 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
    const bool Reached=Victim
     ? Mutant->GetCharacterMovement()->IsMovingOnGround()&&Mutant->CanClawFrom(Victim,Mutant->GetActorLocation(),FeralStop)
     : SameLevel&&FVector::Dist2D(Dest,Feet)<=Stop;
-   if(Reached){AI->StopMovement();C->SetLocomotion(false);}
+   if(Reached){AI->RestoreLedgeOverride();AI->StopMovement();C->SetLocomotion(false);}
    else C->SetLocomotion(AI->NavigateFeralTo(Dest,FeralStop,Victim),Returning);
   }
   else if(auto* Canine=Cast<AWolfMonster>(AI->GetPawn());Canine&&Canine->bUsePredictiveHunting)
@@ -199,7 +226,7 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
    const bool Reached=Victim
     ? Canine->GetCharacterMovement()->IsMovingOnGround()&&Canine->CanBiteFrom(Victim,Canine->GetActorLocation(),Stop)
     : SameLevel&&FVector::Dist2D(Dest,Feet)<=Stop;
-   if(Reached){AI->StopMovement();C->SetLocomotion(false);}
+   if(Reached){AI->RestoreLedgeOverride();AI->StopMovement();C->SetLocomotion(false);}
    else C->SetLocomotion(AI->NavigateFeralTo(Dest,Stop,Victim),Returning);
   }
   else if(auto* Miner=Cast<AMinerZombie>(AI->GetPawn()))
@@ -208,11 +235,11 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
    // Eliminate BT service/task latency: strike, throw, or howl the exact tick a visible opponent enters reach!
    if(!Returning&&IsValid(Victim)&&C->TryAttack(Victim))
    {
-    AI->StopMovement();
+    AI->RestoreLedgeOverride();AI->StopMovement();
     FinishLatentTask(Owner,EBTNodeResult::Succeeded);return;
    }
    const FVector LiveDest=(!Returning&&IsValid(Victim))?Victim->GetNavAgentLocation():Dest;
-   const float MaxVertDelta=(!Returning&&(Miner->IsA<ALanternMinerZombie>()||Miner->IsA<ADemolisherMinerZombie>()))?420.f:145.f;
+   const float MaxVertDelta=(!Returning&&(Miner->IsA<ALanternMinerZombie>()||Miner->IsA<ADemolisherMinerZombie>()||Miner->IsA<ABlueCrystalOreSpider>()||Miner->IsA<ABlueCrystalResearcher>()))?420.f:145.f;
    const bool VertReachable=FMath::Abs(LiveDest.Z-Feet.Z)<=MaxVertDelta;
    const bool SightOK=Returning||!IsValid(Victim)||Miner->CanCloseSightToAttack(Victim);
    // Only stop at goal when horizontally in range, vertically reachable, AND clear sight to attack!
@@ -222,7 +249,7 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
    if(AtGoal)
    {
     if(!Returning&&!B->GetValueAsBool(TEXT("Visible")))AI->NotePursuitAttempt();
-    AI->StopMovement();C->SetLocomotion(false);
+    AI->RestoreLedgeOverride();AI->StopMovement();C->SetLocomotion(false);
     if(!Returning&&IsValid(Victim))Miner->FaceCombatTarget(Victim,Dt,540.f);
    }
    else
@@ -233,17 +260,43 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
     if(!bMoved&&!Returning&&IsValid(Victim))Miner->FaceCombatTarget(Victim,Dt,480.f);
    }
   }
+  else if(auto* Knight=Cast<ABlueCrystalKnight>(AI->GetPawn()))
+  {
+   APawn* Victim=!Returning&&B->GetValueAsBool(TEXT("Visible"))?Cast<APawn>(B->GetValueAsObject(TEXT("Target"))):nullptr;
+   if(!Returning&&IsValid(Victim)&&C->TryAttack(Victim))
+   {
+    AI->RestoreLedgeOverride();AI->StopMovement();
+    FinishLatentTask(Owner,EBTNodeResult::Succeeded);return;
+   }
+   const FVector LiveDest=(!Returning&&IsValid(Victim))?Victim->GetNavAgentLocation():Dest;
+   const bool VertOK=FMath::Abs(LiveDest.Z-Feet.Z)<=160.f;
+   if(VertOK&&FVector::Dist2D(LiveDest,Feet)<=Stop)
+   {
+    if(!Returning&&!B->GetValueAsBool(TEXT("Visible")))AI->NotePursuitAttempt();
+    AI->RestoreLedgeOverride();AI->StopMovement();C->SetLocomotion(false);
+   }
+   else
+   {
+    const bool bMoved=AI->NavigateTo(LiveDest,Stop,0.35f,Dt,Victim);
+    C->SetLocomotion(bMoved,Returning);
+   }
+  }
   else if(SameLevel&&FVector::Dist2D(Dest,Feet)<=Stop)
   {
    if(!Returning&&!B->GetValueAsBool(TEXT("Visible")))AI->NotePursuitAttempt();
-   AI->StopMovement();C->SetLocomotion(false);
+   AI->RestoreLedgeOverride();AI->StopMovement();C->SetLocomotion(false);
    if(!Returning&&B->GetValueAsBool(TEXT("Visible")))
    {
     if(auto* M25=Cast<AVortexCofferM25>(AI->GetPawn()))M25->FaceNearbyTarget(M10Victim,Dt);
     if(auto* Warden=Cast<ANightWardenMonster>(AI->GetPawn()))Warden->FaceMeleeTarget(Cast<APawn>(B->GetValueAsObject(TEXT("Target"))),Dt);
    }
   }
-  else{C->SetLocomotion(true,Returning);AI->NavigateTo(Dest,Stop);}
+  else
+  {
+   APawn* VisibleVictim=(!Returning&&B->GetValueAsBool(TEXT("Visible")))?Cast<APawn>(B->GetValueAsObject(TEXT("Target"))):nullptr;
+   const bool bMoved=AI->NavigateTo(Dest,Stop,0.65f,Dt,VisibleVictim);
+   C->SetLocomotion(bMoved,Returning);
+  }
  }
  if(Elapsed>=.25f)FinishLatentTask(Owner,EBTNodeResult::Succeeded);
 }
@@ -251,7 +304,8 @@ EBTNodeResult::Type UBTTask_MonsterAction::AbortTask(UBehaviorTreeComponent& Own
 {
  if(auto* AI=Owner.GetAIOwner())
  {
-  if(auto* MonsterAI=Cast<AMonsterAIController>(AI))MonsterAI->StopWander();
+  FScopedMonsterBTExecution BTGuard(Cast<AMonsterAIController>(AI));
+  if(auto* MonsterAI=Cast<AMonsterAIController>(AI)){MonsterAI->StopWander();MonsterAI->RestoreLedgeOverride();}
   const auto* B=Owner.GetBlackboardComponent();
   const bool MantisAttackHandoff=Action==EMonsterAction::Pursue&&Cast<AMantisM27Monster>(AI->GetPawn())&&B&&
    B->GetValueAsBool(TEXT("CanAttack"))&&!B->GetValueAsBool(TEXT("Hold"))&&!B->GetValueAsBool(TEXT("Returning"));
@@ -264,7 +318,10 @@ EBTNodeResult::Type UBTTask_MonsterAction::AbortTask(UBehaviorTreeComponent& Own
   const bool MinerAttackHandoff=Action==EMonsterAction::Pursue && Cast<AMinerZombie>(AI->GetPawn()) && B &&
    B->GetValueAsBool(TEXT("CanAttack")) && B->GetValueAsBool(TEXT("Visible")) &&
    !B->GetValueAsBool(TEXT("Hold")) && !B->GetValueAsBool(TEXT("Returning"));
-  if(!MantisAttackHandoff && !MeleeAttackHandoff && !MinerAttackHandoff)AI->StopMovement();
+  const bool KnightAttackHandoff=Action==EMonsterAction::Pursue && Cast<ABlueCrystalKnight>(AI->GetPawn()) && B &&
+   B->GetValueAsBool(TEXT("CanAttack")) && B->GetValueAsBool(TEXT("Visible")) &&
+   !B->GetValueAsBool(TEXT("Hold")) && !B->GetValueAsBool(TEXT("Returning"));
+  if(!MantisAttackHandoff && !MeleeAttackHandoff && !MinerAttackHandoff && !KnightAttackHandoff)AI->StopMovement();
   if(auto* M09=Cast<AHangingBellM09>(AI->GetPawn()))M09->StopCeiling();
   if(auto* M08=Cast<ALurkerM08Monster>(AI->GetPawn()))M08->StopSurfaceNavigation();
  }
@@ -289,6 +346,10 @@ void UBTService_MonsterKnowledge::TickNode(UBehaviorTreeComponent& Owner,uint8* 
 {
  TRACE_CPUPROFILER_EVENT_SCOPE(MonsterAI_KnowledgeService);
  Super::TickNode(Owner,Memory,Dt);
- if(auto* AI=Cast<AMonsterAIController>(Owner.GetAIOwner()))AI->UpdateKnowledge();
+ if(auto* AI=Cast<AMonsterAIController>(Owner.GetAIOwner()))
+ {
+  FScopedMonsterBTExecution BTGuard(AI);
+  AI->UpdateKnowledge();
+ }
 }
 void UBTDecorator_MonsterFlag::Configure(FName Key){BlackboardKey.SelectedKeyName=Key;OperationType=uint8(EBasicKeyOperation::Set);FlowAbortMode=EBTFlowAbortMode::Both;NotifyObserver=EBTBlackboardRestart::ResultChange;NodeName=Key.ToString();}

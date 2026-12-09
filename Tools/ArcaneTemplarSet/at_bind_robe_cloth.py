@@ -86,13 +86,13 @@ def main():
             raise RuntimeError(f"No mesh_clothing_assets found on {asset_path} after cloth build!")
 
         readback = readback_config_props(cloth_assets[0])
-        if readback.get("Shared_SubdivisionCount") != 4:
+        if int(readback.get("Shared_SubdivisionCount", 0)) < 2 or int(readback.get("Shared_IterationCount", 0)) < 6:
             raise RuntimeError(
-                f"Expected Plan A Shared_SubdivisionCount=4 on {asset_path}, got {readback}! "
+                f"Expected V8Final Plan A Shared_SubdivisionCount>=2 & IterationCount>=6 on {asset_path}, got {readback}! "
                 "Ensure FPSGAMEEditor C++ module was rebuilt with updated FPSMageRobeAuthoring.cpp."
             )
 
-        E.set_metadata_tag(mesh, "ATClothBound", "v22_planA_backstop_tasset_lock")
+        E.set_metadata_tag(mesh, "ATClothBound", "v26_planA_v8final_lean578")
         if not E.save_loaded_asset(mesh, False):
             raise RuntimeError(f"Failed saving cloth-bound {asset_path}")
 

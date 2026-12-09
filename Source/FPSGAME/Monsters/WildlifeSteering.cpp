@@ -80,7 +80,22 @@ void AColdSteelAnimal::SteerTo(const FVector& Destination, float Speed, float Ar
     if (!Move) return;
     Move->MaxWalkSpeed = Speed;
     if (Delta.SizeSquared2D() <= FMath::Square(ArriveRadius)) return;
-    AddMovementInput(Delta.GetSafeNormal(), 1.f, true);
+    const FVector DesiredDir = Delta.GetSafeNormal();
+    const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+    // Context-Steering obstacle avoidance prevents wildlife from jamming into tree trunks, rocks & fences!
+    const bool bNeedsAvoidance = (GetVelocity().Size2D() < FMath::Max(35.f, Speed * 0.42f))
+        || (Now < SteerMemory.CommitUntil);
+    FVector FinalDir = DesiredDir;
+    if (bNeedsAvoidance && Move->IsMovingOnGround())
+    {
+        const FVector Steer = MonsterContextSteering::ComputeGroundSteeringDir(
+            this, DesiredDir, Target.Get(), SteerMemory, Now, 0.f, true, false);
+        if (!Steer.IsNearlyZero())
+        {
+            FinalDir = Steer;
+        }
+    }
+    AddMovementInput(FinalDir, 1.f, true);
 }
 
 bool AColdSteelAnimal::BlockedTooLong(float DeltaSeconds)

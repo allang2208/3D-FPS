@@ -1,0 +1,52 @@
+{
+  "batch": "BlueCrystalMonstersCloseout20261209",
+  "timestamp_utc": "2026-12-09T14:11:35.356403+00:00",
+  "d_drive_files": 86,
+  "d_drive_mb": 13.4,
+  "f_drive_files": 1362,
+  "f_drive_mb": 736.51,
+  "total_files": 1448,
+  "total_mb": 749.91,
+  "empty_dirs_removed": 89,
+  "sha256_mismatches": 0,
+  "d_trash_root": "D:\\FPS3D\\FPSGAME\\trash\\BlueCrystalMonstersCloseout20261209",
+  "f_trash_root": "F:\\FPSGAMEData\\trash\\BlueCrystalMonstersCloseout20261209",
+  "manifest_path": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\BlueCrystalMonstersCloseout20261209\\cleanup-manifest.json",
+  "preserved_receipts": [
+    {
+      "name": "v7_qa_telemetry.json",
+      "src": "F:\\FPSGAMEData\\ArtReviews\\BlueCrystalKnight\\V7_SkirtClothAndDeathFix_20261209\\v7_qa_telemetry.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\BlueCrystalMonstersCloseout20261209\\Receipts\\v7_qa_telemetry.json",
+      "sha256": "c6da93fde951692adb9ced3a825d82d425fe347af8b9ae559d07945298f07a32",
+      "bytes": 1455
+    },
+    {
+      "name": "v7_hand_and_res_audit.json",
+      "src": "F:\\FPSGAMEData\\ArtReviews\\BlueCrystalKnight\\V7_SkirtClothAndDeathFix_20261209\\v7_hand_and_res_audit.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\BlueCrystalMonstersCloseout20261209\\Receipts\\v7_hand_and_res_audit.json",
+      "sha256": "e7facd227d9f04328e0d232c7e7a85a2d636ca2beecfa6663762d2b149f3bbb2",
+      "bytes": 1030
+    },
+    {
+      "name": "closeout_v7_asset_audit.json",
+      "src": "C:\\Users\\allan\\.gemini\\antigravity\\brain\\76040a60-7a62-4b6a-a0c4-0b97d766959b\\scratch\\closeout_v7_asset_audit.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\BlueCrystalMonstersCloseout20261209\\Receipts\\closeout_v7_asset_audit.json",
+      "sha256": "28ffaf1912f0301c0fae8079eefb2958b252b67f69bcfe06ba5729f997973e36",
+      "bytes": 4053
+    },
+    {
+      "name": "v7_all_assets_bake_receipt.json",
+      "src": "F:\\FPSGAMEData\\ArtProduction\\BlueCrystalKnight\\V1_20261208\\v7_all_assets_bake_receipt.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\BlueCrystalMonstersCloseout20261209\\Receipts\\v7_all_assets_bake_receipt.json",
+      "sha256": "f1cfdb97510131fce4d5a46feb0bc3dce6372f940c67379d06e38dbfad4da3e6",
+      "bytes": 2144
+    },
+    {
+      "name": "ue5_import_receipt.json",
+      "src": "F:\\FPSGAMEData\\ArtProduction\\BlueCrystalKnight\\V1_20261208\\ue5_import_receipt.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\BlueCrystalMonstersCloseout20261209\\Receipts\\ue5_import_receipt.json",
+      "sha256": "ced3f82c6d0db866f106af9fdceeb8228402cf8d1d9e4b7e42d3e5d426343b80",
+      "bytes": 3485
+    }
+  ]
+}

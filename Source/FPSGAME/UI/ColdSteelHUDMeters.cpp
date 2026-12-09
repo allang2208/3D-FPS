@@ -48,6 +48,9 @@ void UColdSteelHUDWidget::TickResourceBarAnimations()
         const float HealthRatio = Hit.MaxHealth > 0.f
             ? FMath::Clamp(Hit.Health / Hit.MaxHealth, 0.f, 1.f)
             : 0.f;
+        const float ShieldRatio = (Hit.MaxHealth > 0.f && Hit.Shield > 0.f)
+            ? FMath::Clamp(Hit.Shield / Hit.MaxHealth, 0.f, 1.f)
+            : 0.f;
         float ToughRatio = 0.f;
         if (Hit.ToughnessThreshold > 0.f)
         {
@@ -66,6 +69,7 @@ void UColdSteelHUDWidget::TickResourceBarAnimations()
         {
             HUDMeterTarget = Hit.Target;
             HUDTargetHealthTransition.SetTarget(HealthRatio, Now, true);
+            HUDTargetShieldTransition.SetTarget(ShieldRatio, Now, true);
             HUDTargetToughnessTransition.SetTarget(ToughRatio, Now, true);
 
             // Bootstrap a crisp trailing damage ghost even on the very first un-previewed hit.
@@ -91,6 +95,7 @@ void UColdSteelHUDWidget::TickResourceBarAnimations()
             const bool bPhaseChanged = Hit.ToughnessPhase != HUDTargetLastToughnessPhase;
 
             HUDTargetHealthTransition.SetTarget(HealthRatio, Now, false);
+            HUDTargetShieldTransition.SetTarget(ShieldRatio, Now, false);
             HUDTargetHealthGhost.SetTarget(HealthRatio, HUDTargetLastHealthRatio, Now, Hit.bAimPreview);
             if (!Hit.bAimPreview && (HealthRatio < HUDTargetLastHealthRatio - 0.002f || (bPromotedFromPreview && Hit.Damage > 0.f)))
             {
@@ -125,6 +130,7 @@ void UColdSteelHUDWidget::TickResourceBarAnimations()
     {
         HUDMeterTarget.Reset();
         HUDTargetHealthTransition = FColdSteelMeterTransition{};
+        HUDTargetShieldTransition = FColdSteelMeterTransition{};
         HUDTargetToughnessTransition = FColdSteelMeterTransition{};
         HUDTargetHealthGhost = FColdSteelGhostTransition{};
         HUDTargetToughnessGhost = FColdSteelGhostTransition{};

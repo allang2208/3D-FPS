@@ -102,6 +102,26 @@
       "lord": 600,
       "boss": 800
     },
+    "blue_crystal_ore_spider": {
+      "elite": 200,
+      "lord": 400,
+      "boss": 600
+    },
+    "blue_crystal_researcher": {
+      "elite": 200,
+      "lord": 400,
+      "boss": 600
+    },
+    "blue_crystal_knight": {
+      "elite": 400,
+      "lord": 600,
+      "boss": 1000
+    },
+    "blue_crystal_severed_hand": {
+      "elite": 200,
+      "lord": 400,
+      "boss": 600
+    },
     "witch": {
       "elite": 200,
       "lord": 200,

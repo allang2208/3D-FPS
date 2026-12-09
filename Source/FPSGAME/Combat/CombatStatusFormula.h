@@ -71,6 +71,8 @@ public:
     float HolyAegisShieldAmount() const { return HolyAegisRemaining()>0.f?HolyAegisAmount:0.f; }
     float AbsorbHolyAegis(float IncomingDamage);
     UFUNCTION(BlueprintCallable) void AddMagicVulnerability(int32 Stacks=1);
+    /** Uncapped Magic Vulnerability (e.g. Boss BlueCrystalKnight's Severed Left Hand): +Stacks, refreshes 5s timer, unlimited stacking. */
+    UFUNCTION(BlueprintCallable) void AddMagicVulnerabilityUncapped(int32 Stacks=1, float Seconds=5.f);
     void AddRuneMagicVulnerability(float Ratio,float Seconds);
     void AddZhenmoSource(UZhenmoRuneComponent* Source);
     void RemoveZhenmoSource(UZhenmoRuneComponent* Source);
@@ -303,6 +305,8 @@ public:
     UFUNCTION(BlueprintCallable) void PurgeTransient();
     /** 旧 SUPPORT_CLEANSE_TYPES 净化：按白名单顺序最多清除 Count 条负面状态（含毒/恐惧组件；感电连层数硬清）。 */
     UFUNCTION(BlueprintCallable) int32 CleanseDebuffs(int32 Count);
+    /** 清除全部负面状态与控制（含眩晕、石化、标记、矿毒、护甲/魔抗削减及全部 CleanseDebuffs 项，保留增益与状态免疫）。 */
+    UFUNCTION(BlueprintCallable) void ClearAllDebuffs();
     virtual void TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Fn)override;
 private:
     friend class UFPSStatusReplicationComponent;

@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/DamageType.h"
+#include "MonsterContextSteering.h"
 #include "Perception/AIPerceptionTypes.h"
 #include "WildlifeAnimal.generated.h"
 
@@ -251,4 +252,5 @@ private:
     bool bHerdRun = false;
     bool bHerdPanic = false;
     FVector GroupWaypoint = FVector::ZeroVector;
+    FMonsterSteerMemory SteerMemory;
 };

@@ -15,6 +15,7 @@ struct FTargetBarVisualSpec
 {
     float DisplayRatio = 0.f;
     float GhostRatio = -1.f;
+    float ShieldRatio = 0.f;
     float MaxPoints = 0.f;
     float FlashAlpha = 0.f;
     bool bLowHpPulse = false;
@@ -50,12 +51,16 @@ void PaintSculptedTargetBar(const FGeometry& Geometry, FSlateWindowElementList& 
     const float Inset = FMath::Max(1.f, 1.f * S);
     const float InnerR = FMath::Max(1.f, OuterR - Inset);
 
-    // Optional soft outer glow for low-HP execute warning or Broken burst window
-    if (Spec.bLowHpPulse || Spec.bBrokenStripes)
+    const bool bShielded = Spec.ShieldRatio > 0.001f;
+
+    // Optional soft outer glow for low-HP execute warning, Broken burst window, or active ice-crystal overshield (matching player bottom-left status bar rules)
+    if (Spec.bLowHpPulse || Spec.bBrokenStripes || bShielded)
     {
         const float Wave = 0.5f + 0.5f * FMath::Sin(float(Now * (Spec.bBrokenStripes ? 7.0 : 5.4)));
         const FLinearColor GlowCol = Spec.bBrokenStripes
             ? FLinearColor(0.95f, 0.79f, 0.42f, (0.20f + 0.22f * Wave)) * Tint
+            : bShielded
+            ? FLinearColor(0.37f, 0.78f, 0.92f, 0.26f) * Tint
             : FLinearColor(1.0f, 0.30f, 0.24f, (0.16f + 0.22f * Wave)) * Tint;
         const float Pad = 2.f * S;
         const auto GlowBrush = ColdSteelUI::RoundedBrush(FLinearColor::White, OuterR + Pad * 0.5f, FLinearColor::Transparent, 0.f);
@@ -64,11 +69,12 @@ void PaintSculptedTargetBar(const FGeometry& Geometry, FSlateWindowElementList& 
             &GlowBrush, ESlateDrawEffect::None, GlowCol);
     }
 
-    // Track border + deep recessed dark slot
+    // Track border + deep recessed dark slot (cyan rim when shielded, matching player bottom-left resource meter)
+    const FLinearColor EffectiveBorder = bShielded ? FLinearColor(0.46f, 0.84f, 0.95f, 0.86f) : Spec.BorderColor;
     const auto FrameBrush = ColdSteelUI::RoundedBrush(FLinearColor::White, OuterR, FLinearColor::Transparent, 0.f);
     FSlateDrawElement::MakeBox(Elements, BaseLayer + 1,
         Geometry.ToPaintGeometry(Size, FSlateLayoutTransform(Offset)),
-        &FrameBrush, ESlateDrawEffect::None, Spec.BorderColor * Tint);
+        &FrameBrush, ESlateDrawEffect::None, EffectiveBorder * Tint);
 
     const FVector2D InnerAt = Offset + FVector2D(Inset);
     const FVector2D InnerSize(FMath::Max(1.f, float(Size.X) - Inset * 2.f), FMath::Max(1.f, float(Size.Y) - Inset * 2.f));
@@ -198,6 +204,20 @@ void PaintSculptedTargetBar(const FGeometry& Geometry, FSlateWindowElementList& 
                 Geometry.ToPaintGeometry(FVector2D(FlareW, InnerSize.Y), FSlateLayoutTransform(InnerAt + FVector2D(FillW - FlareW, 0.f))),
                 FlareStops, Orient_Vertical, ESlateDrawEffect::None, FVector4f(0.f));
         }
+    }
+
+    // 2.5. Non-occluding ice-crystal overshield bar along top rim of the health track (exact mirror of Player bottom-left ColdSteelResourceMeter!)
+    if (bShielded)
+    {
+        const float ClampedShield = FMath::Clamp(Spec.ShieldRatio, 0.f, 1.f);
+        const float ShieldW = FMath::Max(FMath::Min(float(InnerSize.X), 10.f * S), float(InnerSize.X) * ClampedShield);
+        const float ShieldH = FMath::Clamp(float(InnerSize.Y) * 0.30f, 3.f * S, 4.5f * S);
+        TArray<FSlateGradientStop> ShieldStops;
+        ShieldStops.Emplace(FVector2f(0.f, 0.f), FLinearColor(0.33f, 0.73f, 0.88f, 0.94f) * Tint);
+        ShieldStops.Emplace(FVector2f(ShieldW, 0.f), FLinearColor(0.71f, 0.95f, 1.f, 0.98f) * Tint);
+        FSlateDrawElement::MakeGradient(Elements, BaseLayer + 5,
+            Geometry.ToPaintGeometry(FVector2D(ShieldW, ShieldH), FSlateLayoutTransform(InnerAt)),
+            ShieldStops, Orient_Vertical, ESlateDrawEffect::None, FVector4f(InnerR, InnerR, 1.f, 1.f));
     }
 
     // 3. Adaptive pacing tick marks (major every 5th step)
@@ -509,12 +529,17 @@ int32 UColdSteelHUDWidget::PaintTargetHUD(const FGeometry& Geometry, FSlateWindo
         const float RawHpRatio = FMath::Clamp(Feedback.Health / FMath::Max(1.f, Feedback.MaxHealth), 0.f, 1.f);
         const float DisplayHpRatio = bMatchingMeters ? HUDTargetHealthTransition.ValueAt(Now) : RawHpRatio;
         const float GhostHpRatio = (!bPreview && bMatchingMeters) ? HUDTargetHealthGhost.ValueAt(Now) : -1.f;
+        const float RawShieldRatio = (Feedback.Shield > 0.f && Feedback.MaxHealth > 0.f)
+            ? FMath::Clamp(Feedback.Shield / Feedback.MaxHealth, 0.f, 1.f)
+            : 0.f;
+        const float DisplayShieldRatio = bMatchingMeters ? HUDTargetShieldTransition.ValueAt(Now) : RawShieldRatio;
         const bool bLowHp = !bFriendly && !bPreview && Feedback.Health > 0.f && RawHpRatio <= 0.25f;
         const bool bCritHit = Feedback.DamageResult.bResolved && Feedback.DamageResult.bCritical;
 
         FTargetBarVisualSpec HpSpec;
         HpSpec.DisplayRatio = DisplayHpRatio;
         HpSpec.GhostRatio = GhostHpRatio;
+        HpSpec.ShieldRatio = DisplayShieldRatio;
         HpSpec.MaxPoints = Feedback.MaxHealth;
         HpSpec.FlashAlpha = (!bPreview && bMatchingMeters)
             ? FMath::Clamp(1.f - float((Now - HUDTargetHealthFlashAt) / 0.16), 0.f, 1.f)
@@ -554,7 +579,31 @@ int32 UColdSteelHUDWidget::PaintTargetHUD(const FGeometry& Geometry, FSlateWindo
         const FLinearColor HpValCol = bLowHp ? ColdSteelUI::Danger
             : bPreview ? FLinearColor::FromSRGBColor(FColor(207, 215, 224, 255))
             : FLinearColor::FromSRGBColor(FColor(239, 239, 239, 255));
-        PaintResourceRow(HpRowTop, HpTrackH, HpLabel, ColdSteelUI::TextSecondary, HpVal, HpValCol, HpSpec);
+        if (Feedback.Shield > 0.5f && bInline)
+        {
+            // Player bottom-left rule: crisp cyan "+N 盾" pill badge tucked right beside the HP readout!
+            const FString ShieldStr = FString::Printf(TEXT("+%.0f 盾"), Feedback.Shield);
+            const float ShieldTextW = float(Measure->Measure(ShieldStr, BadgeFont).X) / S;
+            const float ShieldPillW = ShieldTextW + 10.f;
+            const float HpValW = float(Measure->Measure(HpVal, NumberFont).X) / S;
+            const float RightTotalW = HpValW + 5.f + ShieldPillW;
+            const float AdjustedTrackW = FMath::Max(16.f, ContentW - LabelColW - RightTotalW - 10.f);
+            const float TextY = HpRowTop + (HpTrackH - 12.f) * 0.5f;
+            PaintText(Layer + 5, HpLabel, FVector2D(PadX, TextY), LabelColW, LabelFont, ColdSteelUI::TextSecondary);
+            const float ShieldPillX = CardWidth - PadX - ShieldPillW;
+            PaintBox(Layer + 3, At + FVector2D(ShieldPillX, HpRowTop + 1.f) * S, FVector2D(ShieldPillW, HpTrackH + 2.f),
+                FLinearColor::FromSRGBColor(FColor(34, 74, 94, 175)), 4.f,
+                FLinearColor::FromSRGBColor(FColor(118, 214, 242, 145)), 1.f);
+            PaintText(Layer + 5, ShieldStr, FVector2D(ShieldPillX + 5.f, TextY + 1.f), ShieldTextW + 4.f,
+                BadgeFont, FLinearColor::FromSRGBColor(FColor(139, 228, 255, 255)));
+            PaintText(Layer + 5, HpVal, FVector2D(ShieldPillX - 5.f - HpValW, TextY), HpValW + 4.f, NumberFont, HpValCol);
+            PaintSculptedTargetBar(Geometry, Elements, Layer + 2, At + FVector2D(TrackX, HpRowTop + 2.f) * S,
+                FVector2D(AdjustedTrackW, HpTrackH) * S, S, Now, HpSpec, Tint(FLinearColor::White));
+        }
+        else
+        {
+            PaintResourceRow(HpRowTop, HpTrackH, HpLabel, ColdSteelUI::TextSecondary, HpVal, HpValCol, HpSpec);
+        }
     }
 
     // ── 4. Row 3: Thick Sculpted Toughness / Poise Track (4-State Semantics) ────────

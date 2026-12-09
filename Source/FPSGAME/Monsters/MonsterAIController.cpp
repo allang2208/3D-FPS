@@ -25,6 +25,7 @@
 #include "WitchMonster.h"
 #include "MinerZombie.h"
 #include "LanternMinerZombie.h"
+#include "BlueCrystalKnight.h"
 #include "PoisonMaggotMonster.h"
 #include "SpiralPillarM14.h"
 #include "M10Mawcrawler.h"
@@ -100,6 +101,10 @@ void AMonsterAIController::OnPossess(APawn* P)
  LastMove=-100.f;bNavigationFailed=false;ApproachSearchOffset=0;
  bHillsPursuitRecovery=UWildlifeSubsystem::IsWildlifeMap(GetWorld());
  PursuitProgressPosition=P->GetActorLocation();PursuitProgressTime=GetWorld()->GetTimeSeconds();
+ PursuitRemainingLength=MAX_flt;PursuitDirectSteerUntil=0.;
+ LocalBypassPoint=FVector::ZeroVector;LocalBypassUntil=0.;
+ SteerMemory.Reset();bSavedLedgeOverride=false;
+ LastConfirmedSightTime=-100.;
  MinerLastSightTime=-100.;MinerDirectSteerUntil=0.;
  MinerLastProgressPos=P->GetActorLocation();MinerLastProgressTime=GetWorld()->GetTimeSeconds();
  // Wildlife wolves can spawn 82 m away while the player only invokes 60 m.
@@ -112,6 +117,7 @@ void AMonsterAIController::OnPossess(APawn* P)
  AlternateEvidence.Reset();FailedPlayers.Reset();ProgressTarget.Reset();LastAttempt=-100.;NextAlternativeCheck=0.;AlternativeRouteCursor=0;
  bAwaitingReplacement=bEncounterOwnsTarget=false;
  bConfirmedTarget=bPendingGroupAlert=bReturning=false;PassiveDiscoveryAt=-1.f;LastEvidence=-100.f;
+ bPendingDeadStopLogic=false;
  NextBroadcast=0.f;
  NextWanderUpdate=0.f;NextWanderMove=GetWorld()->GetTimeSeconds()+WanderRandom.FRandRange(.5f,3.f);
  const bool OmniSight=P->IsA<ALurkerM08Monster>()||P->IsA<AVortexCofferM25>();
@@ -169,9 +175,10 @@ void AMonsterAIController::OnPossess(APawn* P)
 }
 void AMonsterAIController::OnUnPossess()
 {
+ RestoreLedgeOverride();
  if(bHillsPawnInvoker&&GetPawn())UNavigationSystemV1::UnregisterNavigationInvoker(*GetPawn());
  bHillsPawnInvoker=false;
- StopWander();StopMovement();if(BrainComponent)BrainComponent->StopLogic(TEXT("Unpossessed"));
+ StopWander();StopMovement();bPendingDeadStopLogic=false;if(BrainComponent)BrainComponent->StopLogic(TEXT("Unpossessed"));
  KnownTarget.Reset();EncounterTarget.Reset();EncounterArea.Reset();PendingDamageTarget.Reset();
  bPendingGroupAlert=false;PassiveDiscoveryAt=-1.f;Super::OnUnPossess();
 }
@@ -180,6 +187,7 @@ void AMonsterAIController::SetDecisionEnabled(bool Enabled)
  bDecisionEnabled=Enabled;
  if(!Enabled)
  {
+  RestoreLedgeOverride();
   StopWander();StopMovement();
   if(auto* HeQue=Cast<AHeQueMonster>(GetPawn()))HeQue->CancelAttack();
   if(auto* M66=Cast<AM66IncineratorMonster>(GetPawn()))M66->CancelAttack();
@@ -192,6 +200,37 @@ void AMonsterAIController::SetEncounterTarget(APawn* P)
  EncounterTarget=IsCombatOpponent(P)&&P->IsPlayerControlled()?P:nullptr;
  bEncounterOwnsTarget=EncounterTarget.IsValid();
  UpdateKnowledge();
+}
+void AMonsterAIController::RequestStopLogicSafe(const TCHAR* Reason)
+{
+ if(!BrainComponent)return;
+ // UE5 UBehaviorTreeComponent::StopLogic() calls Cleanup() which immediately empties InstanceStack.
+ // Calling StopLogic() re-entrantly from inside UBTCompositeNode::OnNodeRestart / UBTService::OnSearchStart
+ // or UBTTask execution causes Array index out of bounds [0/0] inside AIModule. Defer to next tick instead.
+ if(BTExecutionDepth<=0)
+ {
+  bPendingDeadStopLogic=false;
+  BrainComponent->StopLogic(Reason);
+  return;
+ }
+ if(bPendingDeadStopLogic)return;
+ bPendingDeadStopLogic=true;
+ const FString ReasonCopy(Reason);
+ if(UWorld* W=GetWorld())
+ {
+  TWeakObjectPtr<AMonsterAIController> WeakSelf(this);
+  W->GetTimerManager().SetTimerForNextTick([WeakSelf,ReasonCopy]()
+  {
+   if(AMonsterAIController* Self=WeakSelf.Get())
+   {
+    Self->bPendingDeadStopLogic=false;
+    if(Self->BrainComponent && (!Self->Combat() || Self->Combat()->IsDead()))
+    {
+     Self->BrainComponent->StopLogic(ReasonCopy);
+    }
+   }
+  });
+ }
 }
 void AMonsterAIController::UpdateKnowledge()
 {
@@ -213,7 +252,17 @@ void AMonsterAIController::UpdateKnowledge()
  auto* TacticalHumanoid=Cast<AUnknownHumanoid>(GetPawn());
  if(!TacticalHumanoid)B->SetValueAsBool(TEXT("Hold"),Disabled||Busy||ReactingToHit);
  if(Canine && Canine->State==EWolfState::Flee) return;
- if(C->IsDead()){PendingDamageTarget.Reset();bPendingGroupAlert=false;StopMovement();if(BrainComponent)BrainComponent->StopLogic(TEXT("Dead"));ActiveAction=TEXT("Dead");return;}
+ if(C->IsDead())
+ {
+  PendingDamageTarget.Reset();bPendingGroupAlert=false;
+  RestoreLedgeOverride();StopWander();StopMovement();
+  B->SetValueAsBool(TEXT("Hold"),true);
+  B->SetValueAsBool(TEXT("CanAttack"),false);
+  B->SetValueAsBool(TEXT("HasTarget"),false);
+  RequestStopLogicSafe(TEXT("Dead"));
+  ActiveAction=TEXT("Dead");
+  return;
+ }
  const float Now=GetWorld()->GetTimeSeconds();
  if(!IsCombatOpponent(EncounterTarget.Get()))EncounterTarget.Reset();
  if(!IsCombatOpponent(KnownTarget.Get()))
@@ -254,7 +303,7 @@ void AMonsterAIController::UpdateKnowledge()
   // Reuse the existing 10 Hz service; enumerate players, never all monsters.
   const auto* Unknown=Cast<AUnknownHumanoid>(GetPawn());
   const bool RangedSight=!M07&&((Unknown&&Unknown->IsRanged())||M08||M09||M25||GetPawn()->IsA<ABellowSacLobber>()
-   ||GetPawn()->IsA<AWitchMonster>()||GetPawn()->IsA<AMinerZombie>()||GetPawn()->IsA<APoisonMaggotMonster>()
+   ||GetPawn()->IsA<AWitchMonster>()||GetPawn()->IsA<AMinerZombie>()||GetPawn()->IsA<ABlueCrystalKnight>()||GetPawn()->IsA<APoisonMaggotMonster>()
    ||GetPawn()->IsA<ASpiralPillarM14>()||GetPawn()->IsA<AM10Mawcrawler>()||GetPawn()->IsA<ARootCrownRigPreview>()
    ||GetPawn()->IsA<AHundredEyedSlagMonster>()||GetPawn()->IsA<AHandBrainMonster>()
    ||GetPawn()->IsA<ABoundCongregate>()||GetPawn()->IsA<AM66IncineratorMonster>()||GetPawn()->IsA<AHeQueMonster>());
@@ -284,19 +333,20 @@ void AMonsterAIController::UpdateKnowledge()
  // a target, honor perception's lose-sight radius instead of expiring memory
  // just because the player stepped outside the initial 12 m aggro radius.
  bool Visible=!ReactingToHit&&Valid&&CanSeePlayer(KnownTarget.Get(),!bConfirmedTarget);
- // Mine zombie family (Miner/Lantern/Foreman) combat lock stability:
- //   1) 0.55s sight hysteresis eliminates grass/rail/crowd flicker that used to abort Pursue mid-stride!
- //   2) 360-deg close-combat awareness (<= 420 cm) keeps locked onto strafing/dodging players!
- if(!ReactingToHit&&Valid&&bConfirmedTarget&&GetPawn()->IsA<AMinerZombie>())
+ // Universal combat-lock sight stability (all non-blind confirmed monsters):
+ //   1) 0.55s sight hysteresis eliminates grass/pillar/rail/crowd flicker that used to abort Pursue mid-stride!
+ //   2) 360-deg close-combat awareness (<= 420 cm with clear LOS) keeps locked onto strafing/dodging players!
+ if(!ReactingToHit&&Valid&&bConfirmedTarget&&!M07)
  {
   if(Visible)
   {
+   LastConfirmedSightTime=Now;
    MinerLastSightTime=Now;
   }
   else
   {
    const bool bCloseCombat=FVector::DistSquared(KnownTarget->GetActorLocation(),GetPawn()->GetActorLocation())<=FMath::Square(420.f);
-   if((Now-MinerLastSightTime)<=0.55 || (bCloseCombat && CanSeePlayer(KnownTarget.Get(),false)))
+   if((Now-LastConfirmedSightTime)<=0.55 || (bCloseCombat && CanSeePlayer(KnownTarget.Get(),false)))
     Visible=true;
   }
  }

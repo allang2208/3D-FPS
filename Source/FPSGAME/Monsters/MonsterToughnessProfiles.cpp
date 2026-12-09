@@ -24,6 +24,10 @@
 #include "DemolisherMinerZombie.h"
 #include "ForemanZombie.h"
 #include "SupportBeamBrute.h"
+#include "BlueCrystalOreSpider.h"
+#include "BlueCrystalResearcher.h"
+#include "BlueCrystalKnight.h"
+#include "BlueCrystalSeveredHand.h"
 #include "NurseZombie.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -57,6 +61,10 @@ const TCHAR* SpeciesOf(const AActor* Monster)
     if(Cast<AMantisM27Monster>(Monster))return TEXT("mantis_m27");
     if(Cast<AForemanZombie>(Monster)||Monster->ActorHasTag(TEXT("ForemanZombie")))return TEXT("foreman_zombie");
     if(Cast<ASupportBeamBrute>(Monster)||Monster->ActorHasTag(TEXT("SupportBeamBrute")))return TEXT("support_beam_brute");
+    if(Cast<ABlueCrystalOreSpider>(Monster)||Monster->ActorHasTag(TEXT("BlueCrystalOreSpider")))return TEXT("blue_crystal_ore_spider");
+    if(Cast<ABlueCrystalResearcher>(Monster)||Monster->ActorHasTag(TEXT("BlueCrystalResearcher")))return TEXT("blue_crystal_researcher");
+    if(Cast<ABlueCrystalKnight>(Monster)||Monster->ActorHasTag(TEXT("BlueCrystalKnight")))return TEXT("blue_crystal_knight");
+    if(Cast<ABlueCrystalSeveredHand>(Monster)||Monster->ActorHasTag(TEXT("BlueCrystalSeveredHand")))return TEXT("blue_crystal_severed_hand");
     if(Cast<ADemolisherMinerZombie>(Monster)||Monster->ActorHasTag(TEXT("DemolisherMinerZombie")))return TEXT("demolisher_miner_zombie");
     if(Cast<ALanternMinerZombie>(Monster)||Monster->ActorHasTag(TEXT("LanternMinerZombie")))return TEXT("lantern_miner_zombie");
     if(Cast<AHammerMinerZombie>(Monster)||Monster->ActorHasTag(TEXT("HammerMinerZombie")))return TEXT("hammer_miner_zombie");

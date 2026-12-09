@@ -134,7 +134,7 @@ void ANurseZombie::EnsureSharedHumanoidAudioLoaded()
     const bool bIncludeAttack = UsesSharedHumanoidAttackSound()
         && !ActorHasTag(TEXT("MinerZombie")) && !ActorHasTag(TEXT("HammerMinerZombie")) && !ActorHasTag(TEXT("LanternMinerZombie"))
         && !ActorHasTag(TEXT("ForemanZombie")) && !ActorHasTag(TEXT("DemolisherMinerZombie"))
-        && !ActorHasTag(TEXT("SupportBeamBrute"));
+        && !ActorHasTag(TEXT("SupportBeamBrute")) && !ActorHasTag(TEXT("BlueCrystalOreSpider")) && !ActorHasTag(TEXT("BlueCrystalResearcher"));
     if (ActorHasTag(TEXT("Witch")) || ActorHasTag(TEXT("WitchRebuilt"))) return;
     const struct { const TCHAR* Key; TObjectPtr<USoundBase>* Slot; bool bAllow; } AudioMap[] = {
         {TEXT("Idle"), &NurseIdleSound, true},
@@ -239,7 +239,11 @@ void ANurseZombie::OnRep_State()
 void ANurseZombie::SetState(ENurseState NewState)
 {
     const ENurseState PrevState = State;
-    if(HasAuthority())NetworkStateStarted=GetWorld()->GetTimeSeconds();
+    if(HasAuthority())
+    {
+        const auto* GS = GetWorld() ? GetWorld()->GetGameState() : nullptr;
+        NetworkStateStarted = GS ? GS->GetServerWorldTimeSeconds() : GetWorld()->GetTimeSeconds();
+    }
     State = NewState;
     StateTime = 0.f;
     UAnimSequence* Clip = State == ENurseState::Chase ? WalkClip : State == ENurseState::Attack ? AttackClip : IdleClip;

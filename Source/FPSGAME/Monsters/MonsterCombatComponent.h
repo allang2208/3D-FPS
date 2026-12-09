@@ -7,6 +7,7 @@
 class UAnimSequence;
 class APawn;
 class UCombatStatusFormula;
+struct FHitResult;
 /** Shared execution gate. Decisions belong to the AI tree, damage clocks to each monster. */
 UCLASS(ClassGroup=AI, meta=(BlueprintSpawnableComponent))
 class FPSGAME_API UMonsterCombatComponent : public UActorComponent
@@ -51,6 +52,7 @@ public:
 
  bool IsDead() const;
  bool GetVitals(float& Health,float& MaxHealth,FText& Name) const;
+ bool GetShield(float& OutShield,float& OutMaxShield) const;
  bool IsBusy() const;
  bool IsControlled() const;
  bool IsKnockedDown() const;
@@ -120,6 +122,8 @@ public:
  const FVector& GetParryDirection() const { return ParryPushDirection; }
  void BeginReaction(float Duration);
  void FinishReaction();
+ /** Force-clears explicit stun, toughness stagger & parry reaction (e.g., Boss phase-transition status immunity). */
+ void ForceClearAllReactions();
  UFUNCTION(BlueprintCallable,Category="MonsterAI|Editor") static bool AuthorHitClip(UAnimSequence* Clip,bool bHandBrain);
 private:
  float IncomingHitReactionMultiplier=1.f;

@@ -1,4 +1,6 @@
 #include "HumanoidRagdollBudget.h"
+#include "BlueCrystalResearcher.h"
+#include "BlueCrystalKnight.h"
 #include "HumanoidKnockdownComponent.h"
 #include "MonsterCorpseMeshComponent.h"
 #include "MonsterCorpseRagdollComponent.h"
@@ -17,7 +19,7 @@ bool UHumanoidRagdollBudget::Acquire(UObject* Candidate, int32 BodyCount, bool b
 {
     if (!Candidate || (!Cast<UHumanoidKnockdownComponent>(Candidate) &&
         !Cast<UMonsterCorpseRagdollComponent>(Candidate) && !Cast<AHundredEyedSlagMonster>(Candidate) &&
-        !Cast<UM14SoftBodyDeathComponent>(Candidate))) return false;
+        !Cast<UM14SoftBodyDeathComponent>(Candidate) && !Cast<ABlueCrystalResearcher>(Candidate) && !Cast<ABlueCrystalKnight>(Candidate))) return false;
     Active.RemoveAll([](const auto& Entry){ return !Entry.IsValid(); });
     if (Active.Contains(Candidate)) return true;
     auto Fits = [&]()
@@ -33,6 +35,10 @@ bool UHumanoidRagdollBudget::Acquire(UObject* Candidate, int32 BodyCount, bool b
             { Bodies+=Slag->SimulatedBodyCount(); ++Corpses; }
             else if (const auto* Soft=Cast<UM14SoftBodyDeathComponent>(Entry.Get()))
             { Bodies+=Soft->SimulatedBodyCount(); ++Corpses; }
+            else if (const auto* Researcher=Cast<ABlueCrystalResearcher>(Entry.Get()))
+            { Bodies+=Researcher->SimulatedBodyCount(); ++Corpses; }
+            else if (const auto* Knight=Cast<ABlueCrystalKnight>(Entry.Get()))
+            { Bodies+=Knight->SimulatedBodyCount(); ++Corpses; }
         }
         return Active.Num()<FMath::Max(0,CVarHumanoidRagdolls.GetValueOnGameThread()) &&
             Bodies<=FMath::Max(0,CVarHumanoidBodies.GetValueOnGameThread()) &&
@@ -52,6 +58,10 @@ bool UHumanoidRagdollBudget::Acquire(UObject* Candidate, int32 BodyCount, bool b
             { if (Slag->CanReleaseCorpseBudget()) Slag->FreezeForBudget(); }
             else if (auto* Soft=Cast<UM14SoftBodyDeathComponent>(Entry.Get()))
             { if (Soft->CanReleaseCorpseBudget()) Soft->FreezeForBudget(); }
+            else if (auto* Researcher=Cast<ABlueCrystalResearcher>(Entry.Get()))
+            { if (Researcher->CanReleaseCorpseBudget()) Researcher->FreezeForBudget(); }
+            else if (auto* Knight=Cast<ABlueCrystalKnight>(Entry.Get()))
+            { if (Knight->CanReleaseCorpseBudget()) Knight->FreezeForBudget(); }
             if (Fits()) break;
         }
     }

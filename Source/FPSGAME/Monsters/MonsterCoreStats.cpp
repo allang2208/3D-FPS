@@ -29,6 +29,10 @@
 #include "DemolisherMinerZombie.h"
 #include "ForemanZombie.h"
 #include "SupportBeamBrute.h"
+#include "BlueCrystalOreSpider.h"
+#include "BlueCrystalResearcher.h"
+#include "BlueCrystalKnight.h"
+#include "BlueCrystalSeveredHand.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterToughnessProfiles.h"
 #include "Components/ActorComponent.h"
@@ -103,6 +107,10 @@ bool Get(const AActor* Target,FMonsterCoreStats& Out)
     {Fill(M27->PhysicalDefense,M27->MagicalDefense,M27->CriticalResistance,M27->CombatAttributeWeight,M27->Level,M27->Rank,EMonsterToughnessClass::Light);}
     else if(const auto* FM=Cast<AForemanZombie>(Target)){Fill(87,22,45,15.02,FM->Level>0?FM->Level:8,FM->Rank,EMonsterToughnessClass::Colossal);}
     else if(const auto* SB=Cast<ASupportBeamBrute>(Target)){Fill(79,10,42,10.96,SB->Level>0?SB->Level:6,SB->Rank,EMonsterToughnessClass::Heavy);} // {56,14,3,42,8,7}
+    else if(const auto* OS=Cast<ABlueCrystalOreSpider>(Target)){Fill(46,22,20,12.40,OS->Level>0?OS->Level:6,OS->Rank,EMonsterToughnessClass::Heavy);} // {55,35,15,20,15,20}
+    else if(const auto* CR=Cast<ABlueCrystalResearcher>(Target)){Fill(33,61,18,11.40,CR->Level>0?CR->Level:6,CR->Rank,EMonsterToughnessClass::Caster);} // {22,34,18,52,38,18}
+    else if(const auto* BCK=Cast<ABlueCrystalKnight>(Target)){Fill(68,58,32,16.50,BCK->Level>0?BCK->Level:8,BCK->Rank,EMonsterToughnessClass::Heavy);}
+    else if(const auto* BSH=Cast<ABlueCrystalSeveredHand>(Target)){Fill(42,50,20,10.50,BSH->Level>0?BSH->Level:8,BSH->Rank,EMonsterToughnessClass::Light);}
     else if(const auto* DM=Cast<ADemolisherMinerZombie>(Target)){Fill(54,18,26,11.32,DM->Level>0?DM->Level:6,DM->Rank,EMonsterToughnessClass::Heavy);} // {50,28,14,26,12,10}
     else if(const auto* LM=Cast<ALanternMinerZombie>(Target)){Fill(40,32,18,11.4,LM->Level>0?LM->Level:6,LM->Rank,EMonsterToughnessClass::Heavy);} // {46,23,20,18,22,18}
     else if(const auto* HM=Cast<AHammerMinerZombie>(Target)){Fill(33,5,19,5.38,HM->Level>0?HM->Level:4,HM->Rank,EMonsterToughnessClass::Light);} // {18,16,3,19,4,5}

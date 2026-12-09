@@ -1,10 +1,13 @@
 {
   "body": "Kaitlin",
-  "method": "arcane_templar_planA_v22_fitted",
+  "method": "arcane_templar_planA_v26_ellipse_twin_thigh",
+  "min_free_eff_margin_cm": 0.2632,
+  "thigh_steel_outside_cap_plus_thick": 14,
+  "thigh_max_signed_dist_cm": 5.1498,
   "capsules": [
     {
       "bone": "pelvis",
-      "radius": 8.648,
+      "radius": 8.46,
       "start": [
         0.0,
         0.0,
@@ -18,21 +21,21 @@
     },
     {
       "bone": "pelvis",
-      "radius": 7.1171,
+      "radius": 8.434,
       "start": [
-        -3.5748,
-        -5.2632,
-        10.9332
+        -3.7593,
+        -5.1625,
+        10.7929
       ],
       "end": [
-        -3.5748,
-        -5.2632,
-        -10.9332
+        -3.7593,
+        -5.1625,
+        -10.7929
       ]
     },
     {
       "bone": "spine_02",
-      "radius": 9.212,
+      "radius": 9.024,
       "start": [
         0.0,
         0.0,
@@ -46,7 +49,7 @@
     },
     {
       "bone": "spine_04",
-      "radius": 9.776,
+      "radius": 9.588,
       "start": [
         0.0,
         0.0,
@@ -60,119 +63,119 @@
     },
     {
       "bone": "thigh_l",
-      "radius": 8.4902,
+      "radius": 8.0805,
       "start": [
-        -4.723,
-        0.6732,
-        -1.368
+        -2.5659,
+        1.2843,
+        -0.7893
       ],
       "end": [
-        -14.874,
-        0.811,
-        -0.8674
+        -19.5004,
+        1.3982,
+        -0.2522
       ]
     },
     {
       "bone": "thigh_l",
-      "radius": 7.9691,
+      "radius": 7.9189,
       "start": [
-        -15.7029,
-        0.0267,
-        -0.261
+        -2.6027,
+        -0.4821,
+        -1.0507
       ],
       "end": [
-        -26.6997,
-        0.1759,
-        0.2813
+        -19.5343,
+        -0.2268,
+        -0.4927
       ]
     },
     {
       "bone": "thigh_l",
-      "radius": 6.8576,
+      "radius": 6.9876,
       "start": [
-        -27.5737,
-        0.0203,
-        -0.2004
+        -19.4932,
+        1.1357,
+        -0.0343
       ],
       "end": [
-        -39.4165,
-        0.1809,
-        0.3836
+        -37.2736,
+        1.2937,
+        0.5354
       ]
     },
     {
       "bone": "thigh_l",
-      "radius": 5.68,
+      "radius": 6.8478,
       "start": [
-        -39.5314,
-        2.9343,
-        0.2317
+        -19.5301,
+        -0.6306,
+        -0.2957
       ],
       "end": [
-        -43.7559,
-        2.9916,
-        0.44
+        -37.3075,
+        -0.3313,
+        0.2948
+      ]
+    },
+    {
+      "bone": "thigh_l",
+      "radius": 5.7992,
+      "start": [
+        -39.1934,
+        1.0792,
+        -0.0386
+      ],
+      "end": [
+        -44.8338,
+        0.7837,
+        0.1841
       ]
     },
     {
       "bone": "calf_l",
-      "radius": 6.6165,
+      "radius": 6.5351,
       "start": [
-        0.7464,
-        -0.0373,
-        -0.6312
+        0.7411,
+        -0.1597,
+        -0.6597
       ],
       "end": [
-        -12.8349,
-        0.392,
-        0.0389
+        -18.6608,
+        0.4536,
+        0.2975
       ]
     },
     {
       "bone": "calf_l",
-      "radius": 6.413,
+      "radius": 5.9182,
       "start": [
-        -12.8707,
-        -0.0733,
-        -0.3885
+        -18.698,
+        0.1361,
+        -0.2545
       ],
       "end": [
-        -25.2879,
-        0.3192,
-        0.2241
-      ]
-    },
-    {
-      "bone": "calf_l",
-      "radius": 5.7829,
-      "start": [
-        -25.3219,
-        0.1708,
-        -0.3693
-      ],
-      "end": [
-        -38.1271,
-        0.5756,
-        0.2624
+        -38.0999,
+        0.7494,
+        0.7027
       ]
     },
     {
       "bone": "foot_l",
-      "radius": 6.2092,
+      "radius": 6.1152,
       "start": [
-        -3.835,
-        -3.311,
-        -1.6629
+        -3.8976,
+        -3.3555,
+        -1.6698
       ],
       "end": [
-        -3.1382,
-        18.7587,
-        1.644
+        -3.1967,
+        18.8396,
+        1.6558
       ]
     },
     {
       "bone": "upperarm_l",
-      "radius": 4.888,
+      "radius": 4.7,
       "start": [
         0.0,
         0.0,
@@ -186,7 +189,7 @@
     },
     {
       "bone": "lowerarm_l",
-      "radius": 4.136,
+      "radius": 3.948,
       "start": [
         0.0,
         0.0,
@@ -200,119 +203,119 @@
     },
     {
       "bone": "thigh_r",
-      "radius": 8.4886,
+      "radius": 8.1787,
       "start": [
-        4.7233,
-        -0.6731,
-        1.3697
+        2.5655,
+        -1.2933,
+        0.7809
       ],
       "end": [
-        14.8748,
-        -0.8109,
-        0.869
+        19.5008,
+        -1.4065,
+        0.2439
       ]
     },
     {
       "bone": "thigh_r",
-      "radius": 7.9711,
+      "radius": 8.0152,
       "start": [
-        15.7004,
-        -0.0183,
-        0.1944
+        2.6023,
+        0.4731,
+        1.0423
       ],
       "end": [
-        26.6978,
-        -0.1675,
-        -0.348
+        19.5347,
+        0.2186,
+        0.4844
       ]
     },
     {
       "bone": "thigh_r",
-      "radius": 6.86,
+      "radius": 6.9858,
       "start": [
-        27.5751,
-        -0.0196,
-        0.2008
+        19.4943,
+        -1.1345,
+        0.0378
       ],
       "end": [
-        39.4184,
-        -0.1803,
-        -0.3833
+        37.2756,
+        -1.2926,
+        -0.5319
       ]
     },
     {
       "bone": "thigh_r",
-      "radius": 5.6797,
+      "radius": 6.8461,
       "start": [
-        39.5335,
-        -2.9337,
-        -0.2318
+        19.5312,
+        0.6319,
+        0.2993
       ],
       "end": [
-        43.7579,
-        -2.9911,
-        -0.4402
+        37.3095,
+        0.3324,
+        -0.2913
+      ]
+    },
+    {
+      "bone": "thigh_r",
+      "radius": 5.7988,
+      "start": [
+        39.1955,
+        -1.0792,
+        0.0384
+      ],
+      "end": [
+        44.8359,
+        -0.7837,
+        -0.1843
       ]
     },
     {
       "bone": "calf_r",
-      "radius": 6.6165,
+      "radius": 6.5351,
       "start": [
-        -0.7464,
-        0.0373,
-        0.6312
+        -0.7411,
+        0.1595,
+        0.6597
       ],
       "end": [
-        12.8341,
-        -0.392,
-        -0.0389
+        18.6596,
+        -0.4538,
+        -0.2975
       ]
     },
     {
       "bone": "calf_r",
-      "radius": 6.413,
+      "radius": 5.9182,
       "start": [
-        12.8699,
-        0.0733,
-        0.3885
+        18.6969,
+        -0.1361,
+        0.2545
       ],
       "end": [
-        25.2864,
-        -0.3192,
-        -0.2241
-      ]
-    },
-    {
-      "bone": "calf_r",
-      "radius": 5.7829,
-      "start": [
-        25.3204,
-        -0.1708,
-        0.3693
-      ],
-      "end": [
-        38.1249,
-        -0.5755,
-        -0.2624
+        38.0977,
+        -0.7493,
+        -0.7027
       ]
     },
     {
       "bone": "foot_r",
-      "radius": 6.2445,
+      "radius": 6.1505,
       "start": [
-        3.812,
-        3.2993,
-        1.6266
+        3.8746,
+        3.3438,
+        1.6335
       ],
       "end": [
-        3.1167,
-        -18.7233,
-        -1.6732
+        3.1752,
+        -18.8042,
+        -1.685
       ]
     },
     {
       "bone": "upperarm_r",
-      "radius": 4.888,
+      "radius": 4.7,
       "start": [
         0.0,
         0.0,
@@ -326,7 +329,7 @@
     },
     {
       "bone": "lowerarm_r",
-      "radius": 4.136,
+      "radius": 3.948,
       "start": [
         0.0,
         0.0,
@@ -342,43 +345,43 @@
   "spheres": [
     {
       "bone": "foot_l",
-      "radius": 5.9742,
+      "radius": 5.9272,
       "center": [
-        -1.5306,
-        -3.7955,
-        -1.7246
+        -1.5312,
+        -3.8164,
+        -1.7277
       ]
     },
     {
       "bone": "ball_l",
-      "radius": 5.6452,
+      "radius": 5.5982,
       "center": [
-        6.8021,
-        -2.6951,
-        2.1636
+        6.8332,
+        -2.6655,
+        2.1682
       ]
     },
     {
       "bone": "foot_r",
-      "radius": 6.0095,
+      "radius": 5.9625,
       "center": [
-        1.5302,
-        3.7849,
-        1.6885
+        1.5309,
+        3.8058,
+        1.6917
       ]
     },
     {
       "bone": "ball_r",
-      "radius": 5.6805,
+      "radius": 5.6335,
       "center": [
-        -6.7729,
-        2.7171,
-        -2.1937
+        -6.8041,
+        2.6875,
+        -2.1982
       ]
     }
   ],
   "cloth_profile": {
-    "preset": "arcane_templar_planA_heavy_zero_clip",
+    "preset": "arcane_templar_planA_v26_lean_zero_clip",
     "pelvis_xy": [
       -0.0,
       2.1244
@@ -386,75 +389,75 @@
     "z_robe_top": 100.4096,
     "lock_drop_az_step_deg": 5.0,
     "lock_drop_by_az": [
-      10.716,
-      10.716,
-      10.869,
-      11.549,
-      12.923,
-      14.765,
-      16.81,
-      18.274,
-      19.738,
-      21.216,
-      21.812,
-      21.9,
-      21.498,
-      19.589,
-      17.444,
-      15.313,
-      13.614,
-      12.404,
-      11.574,
-      11.212,
-      11.273,
-      11.421,
-      11.468,
-      11.468,
-      11.468,
-      11.468,
-      11.468,
-      11.468,
-      11.468,
-      11.468,
-      11.468,
-      11.468,
-      11.468,
-      11.468,
-      11.468,
-      11.468,
-      11.468
+      9.87,
+      9.87,
+      10.07,
+      11.009,
+      12.828,
+      14.461,
+      16.105,
+      17.682,
+      19.226,
+      20.793,
+      21.383,
+      21.407,
+      21.075,
+      19.102,
+      16.968,
+      14.934,
+      13.387,
+      12.237,
+      11.198,
+      10.366,
+      9.957,
+      9.87,
+      9.87,
+      9.87,
+      9.87,
+      9.87,
+      9.87,
+      9.87,
+      9.87,
+      9.87,
+      9.87,
+      9.87,
+      9.87,
+      9.87,
+      9.87,
+      9.87,
+      9.87
     ],
-    "max_distance_hem": 15.04,
-    "max_distance_ramp_height": 13.16,
-    "max_distance_power": 0.55,
-    "backstop_radius": 8.46,
-    "backstop_distance_top": 0.235,
-    "backstop_distance_hem": 0.423,
-    "density": 0.48,
+    "max_distance_hem": 20.68,
+    "max_distance_ramp_height": 12.69,
+    "max_distance_power": 0.56,
+    "backstop_radius": 7.99,
+    "backstop_distance_top": 0.188,
+    "backstop_distance_hem": 0.517,
+    "density": 0.45,
     "edge_stiffness": 0.99,
     "area_stiffness": 0.98,
-    "bending_stiffness": 0.16,
-    "buckling_ratio": 0.45,
-    "buckling_stiffness": 0.08,
+    "bending_stiffness": 0.14,
+    "buckling_ratio": 0.48,
+    "buckling_stiffness": 0.06,
     "tether_stiffness": 1.0,
-    "tether_scale": 1.005,
-    "anim_drive_stiffness": 0.15,
-    "anim_drive_damping": 0.25,
-    "collision_thickness": 0.893,
-    "friction_coefficient": 0.16,
-    "damping_coefficient": 0.055,
-    "local_damping_coefficient": 0.26,
-    "linear_velocity_scale": 0.5,
-    "angular_velocity_scale": 0.4,
-    "max_linear_velocity": 450.0,
-    "max_angular_velocity": 140.0,
+    "tether_scale": 1.006,
+    "anim_drive_stiffness": 0.085,
+    "anim_drive_damping": 0.22,
+    "collision_thickness": 0.865,
+    "friction_coefficient": 0.14,
+    "damping_coefficient": 0.048,
+    "local_damping_coefficient": 0.22,
+    "linear_velocity_scale": 0.65,
+    "angular_velocity_scale": 0.55,
+    "max_linear_velocity": 460.0,
+    "max_angular_velocity": 150.0,
     "max_linear_acceleration": 18000.0,
     "max_angular_acceleration": 6000.0,
     "use_ccd": true,
-    "use_self_collision_spheres": true,
+    "use_self_collision_spheres": false,
     "self_collision_sphere_radius": 0.517,
-    "iteration_count": 8,
-    "max_iteration_count": 10,
-    "subdivision_count": 4
+    "iteration_count": 6,
+    "max_iteration_count": 8,
+    "subdivision_count": 2
   }
 }
