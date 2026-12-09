@@ -38,7 +38,7 @@ FIcon ResolveIcon(const FStatusEffectView& V)
         {TEXT("goddessBless"),{EGlyph::Sun,0}}, {TEXT("demonPrayer"),{EGlyph::Flame,1}},
         {TEXT("goddessWarBless"),{EGlyph::Sun,0}}, {TEXT("goddessAegisBless"),{EGlyph::Shield,1}}, {TEXT("goddessHuntBless"),{EGlyph::GaleWing,0}},
         {TEXT("minerGratitude"),{EGlyph::Shield,0}}, {TEXT("foremanDebtMark"),{EGlyph::Chain,1}},
-        {TEXT("steadyBreather"),{EGlyph::GaleWing,0}}, {TEXT("mineGasPoison"),{EGlyph::Cloud,1}}, {TEXT("hearthWarmth"),{EGlyph::Flame,0}}, {TEXT("canaryAlert"),{EGlyph::Eye,0}}, {TEXT("mineSpiritFavor"),{EGlyph::Stone,0}}, {TEXT("eternalTorchGrace"),{EGlyph::Flame,0}},
+        {TEXT("steadyBreather"),{EGlyph::GaleWing,0}}, {TEXT("mineGasPoison"),{EGlyph::Cloud,1}}, {TEXT("hearthWarmth"),{EGlyph::Flame,0}}, {TEXT("canaryAlert"),{EGlyph::Eye,0}}, {TEXT("mineSpiritFavor"),{EGlyph::Stone,0}}, {TEXT("eternalTorchGrace"),{EGlyph::Flame,0}}, {TEXT("karstSpringVitality"),{EGlyph::Drop,0}}, {TEXT("karstSpringChill"),{EGlyph::Snow,1}},
         {TEXT("fear"),{EGlyph::Skull,1}}, {TEXT("holyRenewal"),{EGlyph::Sun,1}},
         {TEXT("holyWard"),{EGlyph::Shield,1}}, {TEXT("holyAegis"),{EGlyph::Shield,0}}, {TEXT("sanctuaryDomain"),{EGlyph::Sun,0}}, {TEXT("chainSpell"),{EGlyph::Flame,0}}, {TEXT("crownArcStride"),{EGlyph::Lightning,1}}, {TEXT("crownLeafWard"),{EGlyph::Leaf,0}},
         {TEXT("weaponHaste"),{EGlyph::Arrow,0}}, {TEXT("chill"),{EGlyph::Snow,0}},

@@ -58,6 +58,33 @@ struct FColdSteelDungeonTunnelPath
     TArray<FVector> CenterlinePts;
 };
 
+/** Exact Marching-Squares world-space contour polyline for a newly scouted room (used for animated golden contour pulse). */
+struct FMineScoutContourLoop
+{
+    int32 NodeId = INDEX_NONE;
+    int32 Hop = 1;
+    bool bClosed = true;
+    TArray<FVector2D> WorldPoints;
+};
+
+/** Transient metadata recording the most recent map-exploration scout reveal for golden pulse animation & auto-framing. */
+struct FColdSteelDungeonScoutPulse
+{
+    uint32 Serial = 0;
+    int32 OriginNodeId = INDEX_NONE;
+    FVector2D OriginXY = FVector2D::ZeroVector;
+    int32 NewlyScoutedCount = 0;
+    TMap<int32, int32> NodeHops;             // Pulsed room NodeId -> BFS hop distance (>= 1)
+    TSet<int32> NewlyRevealedNodes;          // Rooms that transitioned Hidden -> Scouted in THIS pulse (hidden until ripple hits)
+    TSet<int32> UpgradedFromAdjacentNodes;   // Rooms that were ice-blue adjacent-scouted and upgraded to gold in THIS pulse
+    TMap<int32, double> NodeCenterDistCm;    // Pulsed room NodeId -> radial distance from OriginXY to room walkable centroid
+    TMap<int32, double> NodeMinDistCm;       // Pulsed room NodeId -> radial distance from OriginXY to nearest room point
+    TMap<int32, double> NodeMaxDistCm;       // Pulsed room NodeId -> radial distance from OriginXY to farthest room point
+    double MaxWaveRadiusCm = 2800.0;         // Radial world distance for primary discovery ripple to sweep past all pulsed rooms
+    TArray<int32> HighlightTunnels;          // Connecting tunnel indices leading into/between pulsed rooms
+    FBox2D HighlightBounds = FBox2D(ForceInit);
+};
+
 struct FColdSteelDungeonMapFloor
 {
     FBox2D Bounds = FBox2D(ForceInit);
@@ -91,8 +118,25 @@ struct FColdSteelDungeonMap
     EDungeonMapNodeVisibility GetRoomVisibility(int32 NodeId) const;
     int32 FindRoomNodeAt(FVector Position) const;
 
-    /** Physics-sampled high-resolution walkable-area silhouette & SDF contour rasterizer for Mine Cavern. */
-    bool BuildMineSilhouettePixels(UWorld* World, FBox2D& OutBounds, int32& OutTexW, int32& OutTexH, TArray<FColor>& OutPixels);
+    /** Physics-sampled high-resolution walkable-area silhouette & SDF contour rasterizer for Mine Cavern.
+     *  When PrePulseMask is supplied, hides NewlyRevealedNodes and renders UpgradedFromAdjacentNodes in pre-pulse ice-blue
+     *  so the expanding golden discovery ripple can unveil newly scouted rooms progressively from near to far! */
+    bool BuildMineSilhouettePixels(
+        UWorld* World,
+        FBox2D& OutBounds,
+        int32& OutTexW,
+        int32& OutTexH,
+        TArray<FColor>& OutPixels,
+        const FColdSteelDungeonScoutPulse* PrePulseMask = nullptr);
+    /** Builds dedicated golden contour + interior wash textures and exact Marching-Squares contour polylines for ActiveScoutPulse rooms. */
+    bool BuildMineScoutPulseOverlay(
+        UWorld* World,
+        FBox2D& OutBounds,
+        int32& OutTexW,
+        int32& OutTexH,
+        TArray<FColor>& OutContourPixels,
+        TArray<FColor>& OutFillPixels,
+        TArray<FMineScoutContourLoop>& OutLoops);
     bool GetRoomWalkableBounds(int32 NodeId, FBox2D& OutBounds, FVector2D& OutCentroid) const;
     int32 GetMineWalkableCellCount() const { return MineGrid.WalkableCount; }
     int32 GetMineRevealedCellCount() const { return MineGrid.RevealedCount; }
@@ -103,6 +147,7 @@ struct FColdSteelDungeonMap
     FString PlayerArea;
     uint32 Revision = 0;
     uint32 LayoutSerial = 0;
+    FColdSteelDungeonScoutPulse ActiveScoutPulse;
 
 private:
     friend class UColdSteelDungeonFogCheckCommandlet;

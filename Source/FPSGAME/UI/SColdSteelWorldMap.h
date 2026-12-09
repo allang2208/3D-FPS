@@ -17,6 +17,12 @@ struct FColdSteelWorldMapSession
     uint32 MarkerUIRevision = 0;
     FColdSteelMapSurfaceCache SurfaceCache;
     FColdSteelDungeonMap DungeonMap;
+
+    // Tracks which dungeon (LayoutSerial, Pulse.Serial) golden contour pulse has already played across runs.
+    uint32 PlayedScoutPulseLayout = MAX_uint32;
+    uint32 PlayedScoutPulseSerial = 0;
+    FString ScoutBannerTitle;
+    FString ScoutBannerDetail;
 };
 
 TSharedRef<SWidget> MakeColdSteelWorldMap(APlayerController* Player,

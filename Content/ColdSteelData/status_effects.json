@@ -1601,6 +1601,24 @@
       "description": "献出随身火把重燃地灵神龛长明火：暴击率+6%、体力恢复+25%、移动速度+8%，持续10分钟（600秒）。",
       "kind": "buff",
       "group": "dungeon_event"
+    },
+    {
+      "type": "karstSpringVitality",
+      "name": "泉润清心",
+      "icon": "泉",
+      "color": "#4fd8b0",
+      "description": "饮下喀斯特滴水石泉清冽岩水后神清气爽：体力恢复+20%、物理防御+8%、魔法防御+8%，持续10分钟（600秒）。",
+      "kind": "buff",
+      "group": "dungeon_event"
+    },
+    {
+      "type": "karstSpringChill",
+      "name": "寒泉滞息",
+      "icon": "寒",
+      "color": "#6fa8c8",
+      "description": "急饮冰冷岩泉呛水受寒：移动速度-8%、体力恢复-15%，持续3分钟（180秒）。",
+      "kind": "debuff",
+      "group": "dungeon_event"
     }
   ]
 }

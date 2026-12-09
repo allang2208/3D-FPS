@@ -1,5 +1,6 @@
 #include "FPSGAMEGameMode.h"
 #include "Dungeons/DungeonRoomSubsystem.h"
+#include "Dungeons/MineCavernDungeonGenerator.h"
 #include "FPSGAMECharacter.h"
 #include "FPSGAMEPlayerController.h"
 #include "Multiplayer/ColdSteelPlayerState.h"
@@ -102,6 +103,22 @@ void AFPSGAMEGameMode::RestartPlayer(AController* NewPlayer)
             if(Room->FindSpawn(true,nullptr,Spawn))RestartPlayerAtTransform(NewPlayer,Spawn);
             return;
         }
+    if (Map == TEXT("L_QuarryCavern_Subject") && IsValid(NewPlayer) && !NewPlayer->GetPawn())
+    {
+        for (TActorIterator<AMineCavernDungeonGenerator> It(GetWorld()); It; ++It)
+        {
+            FTransform GoddessSpawn;
+            if (IsValid(*It) && It->ConsumeCavernGoddessRespawnTransform(NewPlayer, GoddessSpawn))
+            {
+                RestartPlayerAtTransform(NewPlayer, GoddessSpawn);
+                if (NewPlayer->GetPawn())
+                {
+                    UE_LOG(LogTemp, Display, TEXT("QuarryCavern: Respawned player in front of R8 Goddess Statue at %s"), *GoddessSpawn.GetLocation().ToString());
+                    return;
+                }
+            }
+        }
+    }
     // The dungeon is deliberately NOT on this list: FindSafeSpawn probes from +500 cm
     // above each PlayerStart, which starts inside the dungeon's floor-1 ceiling slab,
     // so every probe is rejected as initially penetrating and no pawn spawns.

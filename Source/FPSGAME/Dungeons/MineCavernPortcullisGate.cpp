@@ -1,0 +1,496 @@
+#include "MineCavernPortcullisGate.h"
+
+#include "../Monsters/FPSCombatHealthComponent.h"
+#include "Components/BoxComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Components/SceneComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+#include "Net/UnrealNetwork.h"
+#include "Sound/SoundBase.h"
+
+namespace
+{
+constexpr TCHAR MineGateFrameMeshPath[]     = TEXT("/Game/ForestPathStudy/VillageRegion/QuarryCavern/TransitionRooms/Meshes/SM_CAV_MineGate_Frame.SM_CAV_MineGate_Frame");
+constexpr TCHAR MineGateLeafLowerMeshPath[] = TEXT("/Game/ForestPathStudy/VillageRegion/QuarryCavern/TransitionRooms/Meshes/SM_CAV_MineGate_LeafLower.SM_CAV_MineGate_LeafLower");
+constexpr TCHAR MineGateLeafMidMeshPath[]   = TEXT("/Game/ForestPathStudy/VillageRegion/QuarryCavern/TransitionRooms/Meshes/SM_CAV_MineGate_LeafMid.SM_CAV_MineGate_LeafMid");
+constexpr TCHAR MineGateLeafUpperMeshPath[] = TEXT("/Game/ForestPathStudy/VillageRegion/QuarryCavern/TransitionRooms/Meshes/SM_CAV_MineGate_LeafUpper.SM_CAV_MineGate_LeafUpper");
+
+constexpr TCHAR GateIronSfxPath[]   = TEXT("/Game/Audio/Interactions/DoorAudio20261004/S_Door_Iron.S_Door_Iron");
+constexpr TCHAR GateUnlockSfxPath[] = TEXT("/Game/Audio/Interactions/DoorAudio20261004/S_Door_Unlock.S_Door_Unlock");
+constexpr TCHAR GateCloseSfxPath[]  = TEXT("/Game/Audio/Interactions/DoorAudio20261004/S_Door_Close.S_Door_Close");
+
+constexpr double GateHalfWidthCm  = 206.0;
+constexpr double GateHalfThickCm  = 20.0;
+constexpr double GateClearHeightCm = 385.0;
+}
+
+AMineCavernPortcullisGate::AMineCavernPortcullisGate()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = false;
+	PrimaryActorTick.TickGroup = TG_PrePhysics;
+	bReplicates = true;
+	bAlwaysRelevant = true;
+	SetNetUpdateFrequency(4.0f);
+
+	GateRoot = CreateDefaultSubobject<USceneComponent>(TEXT("GateRoot"));
+	GateRoot->SetMobility(EComponentMobility::Movable);
+	SetRootComponent(GateRoot);
+
+	FrameMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FrameMesh"));
+	FrameMesh->SetupAttachment(GateRoot);
+	FrameMesh->SetMobility(EComponentMobility::Movable);
+	FrameMesh->SetCollisionProfileName(TEXT("BlockAll"));
+	FrameMesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	FrameMesh->SetCastShadow(true);
+	FrameMesh->bAffectDistanceFieldLighting = false;
+	FrameMesh->bReceivesDecals = false;
+	FrameMesh->SetCanEverAffectNavigation(false);
+
+	auto SetupLeaf = [this](TObjectPtr<UStaticMeshComponent>& Ptr, const TCHAR* CompName)
+	{
+		Ptr = CreateDefaultSubobject<UStaticMeshComponent>(CompName);
+		Ptr->SetupAttachment(GateRoot);
+		Ptr->SetMobility(EComponentMobility::Movable);
+		// Physical seal is handled deterministically by GateBarrier so animation & Entry-Only admission stay 100% glitch-free!
+		Ptr->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Ptr->SetGenerateOverlapEvents(false);
+		Ptr->SetCastShadow(true);
+		Ptr->bAffectDistanceFieldLighting = false;
+		Ptr->SetVisibleInRayTracing(false);
+		Ptr->bReceivesDecals = false;
+		Ptr->SetCanEverAffectNavigation(false);
+	};
+	SetupLeaf(LeafLowerMesh, TEXT("LeafLowerMesh"));
+	SetupLeaf(LeafMidMesh, TEXT("LeafMidMesh"));
+	SetupLeaf(LeafUpperMesh, TEXT("LeafUpperMesh"));
+
+	GateBarrier = CreateDefaultSubobject<UBoxComponent>(TEXT("GateBarrier"));
+	GateBarrier->SetupAttachment(GateRoot);
+	GateBarrier->SetMobility(EComponentMobility::Movable);
+	GateBarrier->SetRelativeLocation(FVector(0.0, 0.0, GateClearHeightCm * 0.5));
+	GateBarrier->SetBoxExtent(FVector(GateHalfThickCm, GateHalfWidthCm, GateClearHeightCm * 0.5 + 12.0));
+	GateBarrier->SetCollisionProfileName(TEXT("BlockAll"));
+	GateBarrier->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	GateBarrier->SetGenerateOverlapEvents(false);
+	GateBarrier->SetCanEverAffectNavigation(false);
+
+	SealIndicatorLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("SealIndicatorLight"));
+	SealIndicatorLight->SetupAttachment(GateRoot);
+	SealIndicatorLight->SetMobility(EComponentMobility::Movable);
+	// Positioned at eye-level center facing slightly into the room (-X) so locked Crimson vs Amber seals read unmistakably!
+	SealIndicatorLight->SetRelativeLocation(FVector(-32.0, 0.0, 205.0));
+	SealIndicatorLight->SetIntensityUnits(ELightUnits::Unitless);
+	SealIndicatorLight->bUseInverseSquaredFalloff = false;
+	SealIndicatorLight->SetLightFalloffExponent(7.2f);
+	SealIndicatorLight->SetAttenuationRadius(520.0f);
+	SealIndicatorLight->SetSourceRadius(32.0f);
+	SealIndicatorLight->SetSoftSourceRadius(56.0f);
+	SealIndicatorLight->InverseExposureBlend = 0.72f;
+	SealIndicatorLight->SpecularScale = 0.30f;
+	SealIndicatorLight->SetCastShadows(false);
+	SealIndicatorLight->bCastVolumetricShadow = false;
+	SealIndicatorLight->SetVolumetricScatteringIntensity(0.0f);
+	SealIndicatorLight->MaxDrawDistance = 2600.0f;
+	SealIndicatorLight->MaxDistanceFadeRange = 600.0f;
+	SealIndicatorLight->SetIntensity(0.0f);
+	SealIndicatorLight->SetVisibility(false);
+
+	Tags.Add(TEXT("MineCavern.PortcullisGate"));
+}
+
+void AMineCavernPortcullisGate::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AMineCavernPortcullisGate, NetRoomCode);
+	DOREPLIFETIME(AMineCavernPortcullisGate, NetGateMode);
+	DOREPLIFETIME(AMineCavernPortcullisGate, bNetLocked);
+	DOREPLIFETIME(AMineCavernPortcullisGate, bNetEntryOnly);
+	DOREPLIFETIME(AMineCavernPortcullisGate, NetTargetOpen);
+}
+
+void AMineCavernPortcullisGate::BeginPlay()
+{
+	Super::BeginPlay();
+	EnsureMeshesLoaded();
+	CurrentOpenAlpha = NetTargetOpen;
+	LastRepTargetOpen = NetTargetOpen;
+	bHadPriorRepState = true;
+	ApplyLeafTransforms(CurrentOpenAlpha);
+	RefreshBarrierAndIndicator();
+	SetActorTickEnabled(bNetLocked && bNetEntryOnly);
+}
+
+void AMineCavernPortcullisGate::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	ClearInboundAccess();
+	Super::EndPlay(EndPlayReason);
+}
+
+void AMineCavernPortcullisGate::EnsureMeshesLoaded()
+{
+	if (bVisualsInitialized)
+	{
+		return;
+	}
+	bVisualsInitialized = true;
+
+	auto BindMesh = [](UStaticMeshComponent* Comp, const TCHAR* AssetPath)
+	{
+		if (!Comp || Comp->GetStaticMesh())
+		{
+			return;
+		}
+		if (UStaticMesh* SM = Cast<UStaticMesh>(StaticLoadObject(UStaticMesh::StaticClass(), nullptr, AssetPath)))
+		{
+			Comp->SetStaticMesh(SM);
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[MineCavernGate] Missing gate mesh: %s"), AssetPath);
+		}
+	};
+
+	BindMesh(FrameMesh, MineGateFrameMeshPath);
+	// Dedicated server physics is 100% handled by FrameMesh + GateBarrier; skip loading purely visual NoCollision leaves!
+	if (GetNetMode() != NM_DedicatedServer)
+	{
+		BindMesh(LeafLowerMesh, MineGateLeafLowerMeshPath);
+		BindMesh(LeafMidMesh, MineGateLeafMidMeshPath);
+		BindMesh(LeafUpperMesh, MineGateLeafUpperMeshPath);
+	}
+
+	if (GetNetMode() == NM_DedicatedServer && SealIndicatorLight)
+	{
+		SealIndicatorLight->SetVisibility(false);
+		SealIndicatorLight->SetIntensity(0.0f);
+	}
+}
+
+void AMineCavernPortcullisGate::ConfigureGate(
+	FName InRoomCode,
+	EMineCavernGateMode InMode,
+	bool bInitiallyLocked,
+	bool bInitiallyOpen,
+	bool bInEntryOnly)
+{
+	EnsureMeshesLoaded();
+	NetRoomCode = InRoomCode;
+	NetGateMode = InMode;
+	bNetLocked = bInitiallyLocked;
+	bNetEntryOnly = bInEntryOnly;
+	NetTargetOpen = bInitiallyOpen ? 1.0f : 0.0f;
+	CurrentOpenAlpha = NetTargetOpen;
+	LastRepTargetOpen = NetTargetOpen;
+	LastAppliedAlpha = -1.0f;
+	bHadPriorRepState = true;
+
+	ApplyLeafTransforms(CurrentOpenAlpha);
+	RefreshBarrierAndIndicator();
+	SetActorTickEnabled(bNetLocked && bNetEntryOnly);
+
+	if (HasAuthority())
+	{
+		ForceNetUpdate();
+	}
+}
+
+void AMineCavernPortcullisGate::SetGateLocked(bool bLocked, bool bInstant)
+{
+	const bool bPrevLocked = bNetLocked;
+	const float NewTarget = bLocked ? 0.0f : 1.0f;
+	const bool bTargetChanged = !FMath::IsNearlyEqual(NetTargetOpen, NewTarget, 1e-3f);
+
+	bNetLocked = bLocked;
+	NetTargetOpen = NewTarget;
+
+	if (bInstant)
+	{
+		CurrentOpenAlpha = NetTargetOpen;
+		ApplyLeafTransforms(CurrentOpenAlpha);
+	}
+	else if (bTargetChanged)
+	{
+		PlayGateAudio(/*bOpening=*/!bLocked);
+	}
+
+	if (!bLocked)
+	{
+		ClearInboundAccess();
+	}
+	else if (bNetEntryOnly && !bPrevLocked)
+	{
+		UpdateInboundAccess(/*bStartingLock=*/true);
+	}
+
+	RefreshBarrierAndIndicator();
+	const bool bNeedAnim = !FMath::IsNearlyEqual(CurrentOpenAlpha, NetTargetOpen, 1e-3f);
+	SetActorTickEnabled(bNeedAnim || (bNetLocked && bNetEntryOnly));
+
+	if (HasAuthority())
+	{
+		ForceNetUpdate();
+	}
+}
+
+void AMineCavernPortcullisGate::SetGateOpenState(bool bOpen, bool bInstant)
+{
+	SetGateLocked(!bOpen, bInstant);
+}
+
+void AMineCavernPortcullisGate::OnRep_GateState()
+{
+	EnsureMeshesLoaded();
+	if (bHadPriorRepState && !FMath::IsNearlyEqual(LastRepTargetOpen, NetTargetOpen, 1e-3f))
+	{
+		PlayGateAudio(/*bOpening=*/NetTargetOpen > LastRepTargetOpen);
+	}
+	else if (!bHadPriorRepState)
+	{
+		CurrentOpenAlpha = NetTargetOpen;
+		ApplyLeafTransforms(CurrentOpenAlpha);
+	}
+	LastRepTargetOpen = NetTargetOpen;
+	bHadPriorRepState = true;
+
+	if (!bNetLocked)
+	{
+		ClearInboundAccess();
+	}
+	else if (bNetEntryOnly)
+	{
+		UpdateInboundAccess(false);
+	}
+
+	RefreshBarrierAndIndicator();
+	const bool bNeedAnim = !FMath::IsNearlyEqual(CurrentOpenAlpha, NetTargetOpen, 1e-3f);
+	SetActorTickEnabled(bNeedAnim || (bNetLocked && bNetEntryOnly));
+}
+
+void AMineCavernPortcullisGate::ApplyLeafTransforms(float Alpha)
+{
+	Alpha = FMath::Clamp(Alpha, 0.0f, 1.0f);
+	if (FMath::IsNearlyEqual(Alpha, LastAppliedAlpha, 1e-4f))
+	{
+		return;
+	}
+	LastAppliedAlpha = Alpha;
+	const float Smooth = FMath::SmoothStep(0.0f, 1.0f, Alpha);
+
+	if (LeafLowerMesh)
+	{
+		LeafLowerMesh->SetRelativeLocation(FVector(0.0, 0.0, Smooth * LowerLiftCm));
+	}
+	if (LeafMidMesh)
+	{
+		LeafMidMesh->SetRelativeLocation(FVector(0.0, 0.0, Smooth * MidLiftCm));
+	}
+	if (LeafUpperMesh)
+	{
+		LeafUpperMesh->SetRelativeLocation(FVector(0.0, 0.0, Smooth * UpperLiftCm));
+	}
+}
+
+void AMineCavernPortcullisGate::RefreshBarrierAndIndicator()
+{
+	if (GateBarrier)
+	{
+		// Keep doorway sealed while locked OR until the telescoping leaves clear player headroom (>= 85% open).
+		const bool bBlockNow = bNetLocked || (CurrentOpenAlpha < 0.85f);
+		const ECollisionEnabled::Type DesiredCol = bBlockNow ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision;
+		if (GateBarrier->GetCollisionEnabled() != DesiredCol)
+		{
+			GateBarrier->SetCollisionEnabled(DesiredCol);
+		}
+	}
+
+	if (SealIndicatorLight && GetNetMode() != NM_DedicatedServer)
+	{
+		const bool bShowGlow = bNetLocked && CurrentOpenAlpha < 0.5f;
+		SealIndicatorLight->SetVisibility(bShowGlow);
+		if (bShowGlow)
+		{
+			const bool bCrimson = (NetGateMode == EMineCavernGateMode::CrimsonEventLock);
+			SealIndicatorLight->SetLightColor(bCrimson ? FColor(255, 36, 26, 255) : FColor(255, 138, 36, 255));
+			SealIndicatorLight->SetIntensity(bCrimson ? 10.5f : 7.5f);
+		}
+		else
+		{
+			SealIndicatorLight->SetIntensity(0.0f);
+		}
+	}
+}
+
+bool AMineCavernPortcullisGate::IsSweepOccupied(const APawn* Pawn) const
+{
+	if (!IsValid(Pawn))
+	{
+		return false;
+	}
+	const ACharacter* Char = Cast<ACharacter>(Pawn);
+	const UCapsuleComponent* Cap = Char ? Char->GetCapsuleComponent() : nullptr;
+	const double Radius = Cap ? Cap->GetScaledCapsuleRadius() : 42.0;
+	const double HalfHeight = Cap ? Cap->GetScaledCapsuleHalfHeight() : 92.0;
+	const FVector Local = GetActorTransform().InverseTransformPosition(Pawn->GetActorLocation());
+	return FMath::Abs(Local.X) < (GateHalfThickCm + Radius + 26.0)
+		&& FMath::Abs(Local.Y) < (GateHalfWidthCm + Radius)
+		&& (Local.Z + HalfHeight) > -20.0
+		&& (Local.Z - HalfHeight) < (GateClearHeightCm + 40.0);
+}
+
+void AMineCavernPortcullisGate::SetInboundAccess(UPrimitiveComponent* Capsule, bool bAllowed)
+{
+	if (!Capsule || !GateBarrier)
+	{
+		return;
+	}
+	Capsule->IgnoreComponentWhenMoving(GateBarrier, bAllowed);
+	if (const ACharacter* Char = Cast<ACharacter>(Capsule->GetOwner()))
+	{
+		if (UCharacterMovementComponent* Move = Char->GetCharacterMovement())
+		{
+			if (bAllowed)
+			{
+				Move->AddTickPrerequisiteActor(this);
+			}
+			else
+			{
+				Move->RemoveTickPrerequisiteActor(this);
+			}
+		}
+	}
+}
+
+void AMineCavernPortcullisGate::ClearInboundAccess()
+{
+	for (const TWeakObjectPtr<UPrimitiveComponent>& Cap : InboundCapsules)
+	{
+		SetInboundAccess(Cap.Get(), false);
+	}
+	InboundCapsules.Reset();
+}
+
+void AMineCavernPortcullisGate::UpdateInboundAccess(bool bStartingLock)
+{
+	if (!bNetEntryOnly || !bNetLocked)
+	{
+		ClearInboundAccess();
+		return;
+	}
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+
+	// Local +X points INTO the theme room; outside tunnel is Local.X < 0.
+	const double OuterFaceX = -GateHalfThickCm;
+	const double InnerFaceX = GateHalfThickCm;
+
+	TSet<TWeakObjectPtr<UPrimitiveComponent>> Allowed;
+	for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+	{
+		APawn* Pawn = It->Get() ? It->Get()->GetPawn() : nullptr;
+		if (!IsValid(Pawn) || (!HasAuthority() && !Pawn->IsLocallyControlled()))
+		{
+			continue;
+		}
+		if (const UFPSCombatHealthComponent* Health = Pawn->FindComponentByClass<UFPSCombatHealthComponent>())
+		{
+			if (Health->IsDead())
+			{
+				continue;
+			}
+		}
+		UPrimitiveComponent* Capsule = Cast<UPrimitiveComponent>(Pawn->GetRootComponent());
+		if (!Capsule)
+		{
+			continue;
+		}
+		const FVector Local = GetActorTransform().InverseTransformPosition(Pawn->GetActorLocation());
+		const double Radius = Pawn->GetSimpleCollisionRadius();
+		const double HalfHeight = Pawn->GetSimpleCollisionHalfHeight();
+		const bool bNearOpening = FMath::Abs(Local.Y) < (GateHalfWidthCm + Radius + 40.0)
+			&& Local.X > -460.0
+			&& (Local.Z + HalfHeight) > -10.0
+			&& (Local.Z - HalfHeight) < GateClearHeightCm;
+		if (!bNearOpening)
+		{
+			continue;
+		}
+		const bool bAlreadyAdmitted = InboundCapsules.Contains(Capsule);
+		const bool bMayEnter = (bAlreadyAdmitted || bStartingLock)
+			? ((Local.X - Radius) < (InnerFaceX + 4.0))
+			: (Local.X < (OuterFaceX - 4.0));
+		if (!bMayEnter)
+		{
+			continue;
+		}
+		Allowed.Add(Capsule);
+		if (!bAlreadyAdmitted)
+		{
+			SetInboundAccess(Capsule, true);
+		}
+	}
+
+	for (const TWeakObjectPtr<UPrimitiveComponent>& Cap : InboundCapsules)
+	{
+		if (!Allowed.Contains(Cap))
+		{
+			SetInboundAccess(Cap.Get(), false);
+		}
+	}
+	InboundCapsules = MoveTemp(Allowed);
+}
+
+void AMineCavernPortcullisGate::PlayGateAudio(bool bOpening)
+{
+	if (GetNetMode() == NM_DedicatedServer || !GetWorld() || !GetWorld()->IsGameWorld())
+	{
+		return;
+	}
+	const FVector Loc = GetActorLocation() + FVector(0.0, 0.0, 180.0);
+	if (USoundBase* IronSfx = Cast<USoundBase>(StaticLoadObject(USoundBase::StaticClass(), nullptr, GateIronSfxPath)))
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, IronSfx, Loc, 0.92f, bOpening ? 0.94f : 0.82f);
+	}
+	const TCHAR* CuePath = bOpening ? GateUnlockSfxPath : GateCloseSfxPath;
+	if (USoundBase* CueSfx = Cast<USoundBase>(StaticLoadObject(USoundBase::StaticClass(), nullptr, CuePath)))
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, CueSfx, Loc, 0.88f, 1.0f);
+	}
+}
+
+void AMineCavernPortcullisGate::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	if (bNetLocked && bNetEntryOnly)
+	{
+		UpdateInboundAccess(false);
+	}
+
+	// An Entry-Only locked gate temporarily lifts its visible grille while an outside teammate walks in!
+	const float DesiredAlpha = WantsInboundOpening() ? 1.0f : NetTargetOpen;
+	const float PrevAlpha = CurrentOpenAlpha;
+	CurrentOpenAlpha = FMath::FInterpConstantTo(CurrentOpenAlpha, DesiredAlpha, DeltaSeconds, 1.0f / TravelSeconds);
+
+	if (!FMath::IsNearlyEqual(PrevAlpha, CurrentOpenAlpha, 1e-4f))
+	{
+		ApplyLeafTransforms(CurrentOpenAlpha);
+		RefreshBarrierAndIndicator();
+	}
+
+	const bool bSettled = FMath::IsNearlyEqual(CurrentOpenAlpha, DesiredAlpha, 1e-4f);
+	if (bSettled && !(bNetLocked && bNetEntryOnly))
+	{
+		SetActorTickEnabled(false);
+	}
+}

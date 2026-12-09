@@ -38,6 +38,8 @@ namespace ProductionTreeHealth
      * 没有树那样的固定缩放带，因此不做尺寸浮动。
      */
     FPSGAME_API double RockMaxHealth();
+    /** 按矿种分级返回岩块/矿脉生命上限（""/"stone"=60, iron/copper=75, silver=95, gold=115）。 */
+    FPSGAME_API double RockMaxHealthForOre(const FString& OreDefinition);
     /** 一次挥砍的伐木伤害（≥1：不会出现砍不动的树）。 */
     FPSGAME_API double StrikeDamage(const FProductionToolStats& Stats);
     /** Legacy hit-count adjustment expressed as its actual harvest damage multiplier. */

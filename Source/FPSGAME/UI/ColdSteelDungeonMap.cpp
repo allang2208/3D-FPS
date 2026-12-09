@@ -323,19 +323,19 @@ int32 FColdSteelDungeonMap::RevealNodesByDepth(int32 Depth)
     // Exact gamedev _revealNodesByDepth semantics adapted for 3D FPS backtracking:
     // Seed BFS distance 0 with all currently Visited rooms (or OriginNode if none visited yet)
     // so backtracking to an earlier event never wastes scout depth on already-explored chambers!
-    TSet<int32> Reached;
+    TMap<int32, int32> NodeDistance;
     TArray<int32> Frontier;
     for (const auto& Pair : RoomNodes)
     {
         if (Pair.Value.Visibility == EDungeonMapNodeVisibility::Visited)
         {
-            Reached.Add(Pair.Key);
+            NodeDistance.Add(Pair.Key, 0);
             Frontier.Add(Pair.Key);
         }
     }
     if (Frontier.IsEmpty())
     {
-        Reached.Add(OriginNode);
+        NodeDistance.Add(OriginNode, 0);
         Frontier.Add(OriginNode);
     }
     for (int32 Step = 0; Step < ClampedDepth && !Frontier.IsEmpty(); ++Step)
@@ -347,9 +347,9 @@ int32 FColdSteelDungeonMap::RevealNodesByDepth(int32 Depth)
             {
                 for (int32 Adj : N->AdjacentNodeIds)
                 {
-                    if (RoomNodes.Contains(Adj) && !Reached.Contains(Adj))
+                    if (RoomNodes.Contains(Adj) && !NodeDistance.Contains(Adj))
                     {
-                        Reached.Add(Adj);
+                        NodeDistance.Add(Adj, Step + 1);
                         NextFrontier.Add(Adj);
                     }
                 }
@@ -358,21 +358,29 @@ int32 FColdSteelDungeonMap::RevealNodesByDepth(int32 Depth)
         Frontier = MoveTemp(NextFrontier);
     }
 
-    TSet<int32> FinalReveal = Reached;
-    for (int32 Id : Reached)
+    TMap<int32, int32> FinalDistances = NodeDistance;
+    for (const auto& Pair : NodeDistance)
     {
-        if (const auto* N = RoomNodes.Find(Id))
+        if (const auto* N = RoomNodes.Find(Pair.Key))
         {
             for (int32 Adj : N->AdjacentNodeIds)
             {
-                if (RoomNodes.Contains(Adj)) FinalReveal.Add(Adj);
+                if (RoomNodes.Contains(Adj) && !FinalDistances.Contains(Adj))
+                {
+                    FinalDistances.Add(Adj, Pair.Value + 1);
+                }
             }
         }
     }
 
     int32 NewlyScouted = 0;
-    for (int32 Id : FinalReveal)
+    TMap<int32, int32> PulsedNodeHops;
+    TSet<int32> NewlyRevealedSet;
+    TSet<int32> UpgradedAdjacentSet;
+    for (const auto& Pair : FinalDistances)
     {
+        const int32 Id = Pair.Key;
+        const int32 Hop = Pair.Value;
         if (auto* N = RoomNodes.Find(Id))
         {
             if (N->Visibility == EDungeonMapNodeVisibility::Hidden)
@@ -380,6 +388,8 @@ int32 FColdSteelDungeonMap::RevealNodesByDepth(int32 Depth)
                 N->Visibility = EDungeonMapNodeVisibility::Scouted;
                 N->bScoutedByEvent = true;
                 ++NewlyScouted;
+                NewlyRevealedSet.Add(Id);
+                PulsedNodeHops.Add(Id, FMath::Max(1, Hop));
                 auto& Layer = Layers.FindOrAdd(N->Floor);
                 if (N->WorldBounds.IsValid)
                 {
@@ -392,10 +402,114 @@ int32 FColdSteelDungeonMap::RevealNodesByDepth(int32 Depth)
                     DiscoveredFloors.Sort();
                 }
             }
+            else if (N->Visibility == EDungeonMapNodeVisibility::Scouted && Hop >= 1)
+            {
+                // Upgrade previously adjacent-scouted frontier rooms to golden event-scouted & include them in the wave!
+                if (!N->bScoutedByEvent)
+                {
+                    UpgradedAdjacentSet.Add(Id);
+                }
+                N->bScoutedByEvent = true;
+                PulsedNodeHops.Add(Id, Hop);
+            }
         }
     }
-    if (NewlyScouted > 0)
+
+    // Fallback when every room ahead was already Visited: still pulse rooms within Hop >= 1 so exploration feedback is never silent.
+    if (PulsedNodeHops.IsEmpty())
     {
+        for (const auto& Pair : FinalDistances)
+        {
+            if (Pair.Value >= 1 && RoomNodes.Contains(Pair.Key))
+            {
+                PulsedNodeHops.Add(Pair.Key, Pair.Value);
+            }
+        }
+    }
+
+    if (!PulsedNodeHops.IsEmpty())
+    {
+        ActiveScoutPulse.Serial += 1;
+        ActiveScoutPulse.OriginNodeId = OriginNode;
+        if (LastSample.X < 1e30)
+        {
+            ActiveScoutPulse.OriginXY = FVector2D(LastSample);
+        }
+        else if (const auto* OrigNode = RoomNodes.Find(OriginNode))
+        {
+            ActiveScoutPulse.OriginXY = FVector2D(OrigNode->InteriorCenter);
+        }
+        ActiveScoutPulse.NewlyScoutedCount = FMath::Max(NewlyScouted, PulsedNodeHops.Num());
+        ActiveScoutPulse.NodeHops = MoveTemp(PulsedNodeHops);
+        ActiveScoutPulse.NewlyRevealedNodes = MoveTemp(NewlyRevealedSet);
+        ActiveScoutPulse.UpgradedFromAdjacentNodes = MoveTemp(UpgradedAdjacentSet);
+        ActiveScoutPulse.NodeCenterDistCm.Reset();
+        ActiveScoutPulse.NodeMinDistCm.Reset();
+        ActiveScoutPulse.NodeMaxDistCm.Reset();
+        ActiveScoutPulse.MaxWaveRadiusCm = 1800.0;
+        ActiveScoutPulse.HighlightTunnels.Reset();
+        ActiveScoutPulse.HighlightBounds = FBox2D(ForceInit);
+        ActiveScoutPulse.HighlightBounds += ActiveScoutPulse.OriginXY;
+        if (const auto* OrigNode = RoomNodes.Find(OriginNode))
+        {
+            if (OrigNode->WorldBounds.IsValid)
+            {
+                ActiveScoutPulse.HighlightBounds += FVector2D(OrigNode->WorldBounds.Min);
+                ActiveScoutPulse.HighlightBounds += FVector2D(OrigNode->WorldBounds.Max);
+            }
+        }
+        for (const auto& Pair : ActiveScoutPulse.NodeHops)
+        {
+            if (const auto* N = RoomNodes.Find(Pair.Key))
+            {
+                const FVector2D C(N->InteriorCenter);
+                const double CtrD = FVector2D::Distance(ActiveScoutPulse.OriginXY, C);
+                double MinD = CtrD;
+                double MaxD = CtrD;
+                ActiveScoutPulse.HighlightBounds += C;
+                if (N->WorldBounds.IsValid)
+                {
+                    const FVector2D BMin(N->WorldBounds.Min);
+                    const FVector2D BMax(N->WorldBounds.Max);
+                    ActiveScoutPulse.HighlightBounds += BMin;
+                    ActiveScoutPulse.HighlightBounds += BMax;
+                    const FVector2D Corners[4] = {
+                        FVector2D(BMin.X, BMin.Y), FVector2D(BMax.X, BMin.Y),
+                        FVector2D(BMax.X, BMax.Y), FVector2D(BMin.X, BMax.Y)
+                    };
+                    for (const FVector2D& K : Corners)
+                    {
+                        const double KD = FVector2D::Distance(ActiveScoutPulse.OriginXY, K);
+                        MinD = FMath::Min(MinD, KD);
+                        MaxD = FMath::Max(MaxD, KD);
+                    }
+                }
+                ActiveScoutPulse.NodeCenterDistCm.Add(Pair.Key, CtrD);
+                ActiveScoutPulse.NodeMinDistCm.Add(Pair.Key, MinD);
+                ActiveScoutPulse.NodeMaxDistCm.Add(Pair.Key, MaxD);
+                ActiveScoutPulse.MaxWaveRadiusCm = FMath::Max(ActiveScoutPulse.MaxWaveRadiusCm, MaxD + 450.0);
+            }
+        }
+        for (int32 Tid = 0; Tid < TunnelPaths.Num(); ++Tid)
+        {
+            const FColdSteelDungeonTunnelPath& TP = TunnelPaths[Tid];
+            const bool bA = ActiveScoutPulse.NodeHops.Contains(TP.FromNodeId);
+            const bool bB = ActiveScoutPulse.NodeHops.Contains(TP.ToNodeId);
+            if (!bA && !bB) continue;
+            const EDungeonMapNodeVisibility VA = GetRoomVisibility(TP.FromNodeId);
+            const EDungeonMapNodeVisibility VB = GetRoomVisibility(TP.ToNodeId);
+            if (VA != EDungeonMapNodeVisibility::Hidden && VB != EDungeonMapNodeVisibility::Hidden)
+            {
+                ActiveScoutPulse.HighlightTunnels.Add(Tid);
+                for (const FVector2D& Pt : TP.CenterlineXY)
+                {
+                    ActiveScoutPulse.HighlightBounds += Pt;
+                    ActiveScoutPulse.MaxWaveRadiusCm = FMath::Max(
+                        ActiveScoutPulse.MaxWaveRadiusCm,
+                        FVector2D::Distance(ActiveScoutPulse.OriginXY, Pt) + 350.0);
+                }
+            }
+        }
         ++Revision;
     }
     return NewlyScouted;
@@ -1629,7 +1743,8 @@ bool FColdSteelDungeonMap::BuildMineSilhouettePixels(
     FBox2D& OutBounds,
     int32& OutTexW,
     int32& OutTexH,
-    TArray<FColor>& OutPixels)
+    TArray<FColor>& OutPixels,
+    const FColdSteelDungeonScoutPulse* PrePulseMask)
 {
     if (!bMineCavernMode || !World || RoomNodes.IsEmpty()) return false;
     InitMineWalkableGrid();
@@ -1701,7 +1816,12 @@ bool FColdSteelDungeonMap::BuildMineSilhouettePixels(
 
         if (CellOwner >= 0)
         {
-            if (const auto* RN = RoomNodes.Find(int32(CellOwner)))
+            const int32 RoomId = int32(CellOwner);
+            if (PrePulseMask && PrePulseMask->NewlyRevealedNodes.Contains(RoomId))
+            {
+                return; // Hide newly revealed chambers in pre-pulse snapshot until expanding ripple reaches them!
+            }
+            if (const auto* RN = RoomNodes.Find(RoomId))
             {
                 if (RN->Visibility == EDungeonMapNodeVisibility::Visited)
                 {
@@ -1714,7 +1834,9 @@ bool FColdSteelDungeonMap::BuildMineSilhouettePixels(
                 else if (RN->Visibility == EDungeonMapNodeVisibility::Scouted)
                 {
                     bOutVisible = true;
-                    OutScoutKind = (RN->Role == TEXT("stage_boss")) ? 3 : (RN->bScoutedByEvent ? 2 : 1);
+                    const bool bWasEventScouted = RN->bScoutedByEvent
+                        && !(PrePulseMask && PrePulseMask->UpgradedFromAdjacentNodes.Contains(RoomId));
+                    OutScoutKind = (RN->Role == TEXT("stage_boss")) ? 3 : (bWasEventScouted ? 2 : 1);
                 }
             }
         }
@@ -1724,6 +1846,11 @@ bool FColdSteelDungeonMap::BuildMineSilhouettePixels(
             if (TunnelPaths.IsValidIndex(Tid))
             {
                 const auto& TP = TunnelPaths[Tid];
+                if (PrePulseMask && (PrePulseMask->NewlyRevealedNodes.Contains(TP.FromNodeId)
+                    || PrePulseMask->NewlyRevealedNodes.Contains(TP.ToNodeId)))
+                {
+                    return; // Hide newly revealed connecting tunnels until ripple sweeps along them!
+                }
                 const auto* RA = RoomNodes.Find(TP.FromNodeId);
                 const auto* RB = RoomNodes.Find(TP.ToNodeId);
                 if (RA && RB && RA->Visibility != EDungeonMapNodeVisibility::Hidden && RB->Visibility != EDungeonMapNodeVisibility::Hidden)
@@ -1733,9 +1860,11 @@ bool FColdSteelDungeonMap::BuildMineSilhouettePixels(
                     if (!bBothVisited)
                     {
                         const bool bBossEdge = (RA->Role == TEXT("stage_boss") || RB->Role == TEXT("stage_boss"));
-                        const bool bGoldEdge = (RA->Visibility == EDungeonMapNodeVisibility::Scouted && RA->bScoutedByEvent)
-                            || (RB->Visibility == EDungeonMapNodeVisibility::Scouted && RB->bScoutedByEvent);
-                        OutScoutKind = bBossEdge ? 3 : (bGoldEdge ? 2 : 1);
+                        const bool bAGold = (RA->Visibility == EDungeonMapNodeVisibility::Scouted && RA->bScoutedByEvent
+                            && !(PrePulseMask && PrePulseMask->UpgradedFromAdjacentNodes.Contains(RA->NodeId)));
+                        const bool bBGold = (RB->Visibility == EDungeonMapNodeVisibility::Scouted && RB->bScoutedByEvent
+                            && !(PrePulseMask && PrePulseMask->UpgradedFromAdjacentNodes.Contains(RB->NodeId)));
+                        OutScoutKind = bBossEdge ? 3 : ((bAGold || bBGold) ? 2 : 1);
                     }
                 }
             }
@@ -1766,7 +1895,7 @@ bool FColdSteelDungeonMap::BuildMineSilhouettePixels(
     }
     if (MaxC < MinC || MaxR < MinR) return false;
 
-    if (TightVisibleBounds.bIsValid)
+    if (!PrePulseMask && TightVisibleBounds.bIsValid)
     {
         auto& FloorLayer = Layers.FindOrAdd(0);
         FloorLayer.Bounds = TightVisibleBounds.ExpandBy(450.0);
@@ -2081,5 +2210,540 @@ bool FColdSteelDungeonMap::BuildMineSilhouettePixels(
                 uint8(FMath::Clamp(FMath::RoundToInt(OutA * 255.f), 0, 255)));
         }
     }
+    return true;
+}
+
+bool FColdSteelDungeonMap::BuildMineScoutPulseOverlay(
+    UWorld* World,
+    FBox2D& OutBounds,
+    int32& OutTexW,
+    int32& OutTexH,
+    TArray<FColor>& OutContourPixels,
+    TArray<FColor>& OutFillPixels,
+    TArray<FMineScoutContourLoop>& OutLoops)
+{
+    OutBounds = FBox2D(ForceInit);
+    OutTexW = 0;
+    OutTexH = 0;
+    OutContourPixels.Reset();
+    OutFillPixels.Reset();
+    OutLoops.Reset();
+
+    if (!bMineCavernMode || !World || !MineGrid.bInitialized || ActiveScoutPulse.Serial == 0 || ActiveScoutPulse.NodeHops.IsEmpty())
+    {
+        return false;
+    }
+
+    const int32 FullW = MineGrid.W;
+    const int32 FullH = MineGrid.H;
+    const double Cell = MineGrid.CellSize;
+    if (FullW <= 2 || FullH <= 2) return false;
+
+    TSet<int32> HighlightTunnelSet;
+    for (int32 Tid : ActiveScoutPulse.HighlightTunnels)
+    {
+        HighlightTunnelSet.Add(Tid);
+    }
+
+    auto IsPulseCell = [&](int32 FullIdx, int32& OutNodeId, int32& OutHop) -> bool
+    {
+        OutNodeId = INDEX_NONE;
+        OutHop = 1;
+        if (!MineGrid.Walkable[FullIdx]) return false;
+        const int16 CellOwner = MineGrid.OwnerNode[FullIdx];
+        if (CellOwner >= 0)
+        {
+            if (const int32* HopPtr = ActiveScoutPulse.NodeHops.Find(int32(CellOwner)))
+            {
+                OutNodeId = int32(CellOwner);
+                OutHop = *HopPtr;
+                return true;
+            }
+            return false;
+        }
+        if (CellOwner != MineSilhouetteInternal::OwnerUnset)
+        {
+            const int32 Tid = -(int32(CellOwner) + 1);
+            if (HighlightTunnelSet.Contains(Tid) && TunnelPaths.IsValidIndex(Tid))
+            {
+                const auto& TP = TunnelPaths[Tid];
+                const int32* HopA = ActiveScoutPulse.NodeHops.Find(TP.FromNodeId);
+                const int32* HopB = ActiveScoutPulse.NodeHops.Find(TP.ToNodeId);
+                OutNodeId = HopA ? TP.FromNodeId : (HopB ? TP.ToNodeId : INDEX_NONE);
+                OutHop = (HopA && HopB) ? FMath::Min(*HopA, *HopB) : (HopA ? *HopA : (HopB ? *HopB : 1));
+                return true;
+            }
+        }
+        return false;
+    };
+
+    int32 MinC = FullW, MaxC = -1, MinR = FullH, MaxR = -1;
+    TMap<int32, double> ExactMinDist;
+    TMap<int32, double> ExactMaxDist;
+    double ExactGlobalMaxDist = 1400.0;
+    for (int32 r = 0; r < FullH; ++r)
+    {
+        const int32 rb = r * FullW;
+        const double Wx = MineGrid.Bounds.Max.X - (double(r) + 0.5) * Cell;
+        for (int32 c = 0; c < FullW; ++c)
+        {
+            int32 NodeId = INDEX_NONE, Hop = 1;
+            if (!IsPulseCell(rb + c, NodeId, Hop)) continue;
+            if (c < MinC) MinC = c;
+            if (c > MaxC) MaxC = c;
+            if (r < MinR) MinR = r;
+            if (r > MaxR) MaxR = r;
+            const double Wy = MineGrid.Bounds.Min.Y + (double(c) + 0.5) * Cell;
+            const double DistCm = FVector2D::Distance(ActiveScoutPulse.OriginXY, FVector2D(Wx, Wy));
+            if (DistCm > ExactGlobalMaxDist) ExactGlobalMaxDist = DistCm;
+            if (NodeId != INDEX_NONE && MineGrid.OwnerNode[rb + c] >= 0)
+            {
+                if (double* Mn = ExactMinDist.Find(NodeId)) *Mn = FMath::Min(*Mn, DistCm);
+                else ExactMinDist.Add(NodeId, DistCm);
+                if (double* Mx = ExactMaxDist.Find(NodeId)) *Mx = FMath::Max(*Mx, DistCm);
+                else ExactMaxDist.Add(NodeId, DistCm);
+            }
+        }
+    }
+    if (MaxC < MinC || MaxR < MinR) return false;
+
+    // Refine exact walkable radial arrival distances so the circular wavefront & room labels lock 1:1 to real cavern geometry!
+    for (const auto& Pair : ActiveScoutPulse.NodeHops)
+    {
+        const int32 NodeId = Pair.Key;
+        FBox2D WB(ForceInit);
+        FVector2D WC = FVector2D::ZeroVector;
+        if (GetRoomWalkableBounds(NodeId, WB, WC))
+        {
+            ActiveScoutPulse.NodeCenterDistCm.Add(NodeId, FVector2D::Distance(ActiveScoutPulse.OriginXY, WC));
+        }
+        if (const double* Mn = ExactMinDist.Find(NodeId)) ActiveScoutPulse.NodeMinDistCm.Add(NodeId, *Mn);
+        if (const double* Mx = ExactMaxDist.Find(NodeId)) ActiveScoutPulse.NodeMaxDistCm.Add(NodeId, *Mx);
+    }
+    ActiveScoutPulse.MaxWaveRadiusCm = FMath::Max(1600.0, ExactGlobalMaxDist + 420.0);
+
+    constexpr int32 PadCells = 10;
+    const int32 CropC0 = FMath::Max(0, MinC - PadCells);
+    const int32 CropC1 = FMath::Min(FullW - 1, MaxC + PadCells);
+    const int32 CropR0 = FMath::Max(0, MinR - PadCells);
+    const int32 CropR1 = FMath::Min(FullH - 1, MaxR + PadCells);
+    const int32 W = CropC1 - CropC0 + 1;
+    const int32 H = CropR1 - CropR0 + 1;
+    const int32 Total = W * H;
+
+    const FBox2D CropBounds(
+        FVector2D(MineGrid.Bounds.Max.X - double(CropR1 + 1) * Cell, MineGrid.Bounds.Min.Y + double(CropC0) * Cell),
+        FVector2D(MineGrid.Bounds.Max.X - double(CropR0) * Cell,     MineGrid.Bounds.Min.Y + double(CropC1 + 1) * Cell));
+
+    TArray<uint8> RawMask;
+    RawMask.Init(0, Total);
+    TArray<int32> CropNode;
+    CropNode.Init(INDEX_NONE, Total);
+    TArray<int32> CropHop;
+    CropHop.Init(1, Total);
+
+    for (int32 r = 0; r < H; ++r)
+    {
+        const int32 FullRow = (CropR0 + r) * FullW;
+        const int32 CropRow = r * W;
+        for (int32 c = 0; c < W; ++c)
+        {
+            int32 NodeId = INDEX_NONE, Hop = 1;
+            if (IsPulseCell(FullRow + (CropC0 + c), NodeId, Hop))
+            {
+                const int32 Idx = CropRow + c;
+                RawMask[Idx] = 1;
+                CropNode[Idx] = NodeId;
+                CropHop[Idx] = Hop;
+            }
+        }
+    }
+
+    // 1-pass despeckle matching BuildMineSilhouettePixels so contours sit flush on the cavern walls
+    TArray<uint8> CleanMask = RawMask;
+    for (int32 r = 1; r + 1 < H; ++r)
+    {
+        const int32 rb = r * W;
+        for (int32 c = 1; c + 1 < W; ++c)
+        {
+            const int32 Idx = rb + c;
+            int32 N8 = 0;
+            int32 BestNode = CropNode[Idx];
+            int32 BestHop = CropHop[Idx];
+            for (int32 dr = -1; dr <= 1; ++dr)
+            {
+                for (int32 dc = -1; dc <= 1; ++dc)
+                {
+                    if (dr == 0 && dc == 0) continue;
+                    const int32 ni = (r + dr) * W + (c + dc);
+                    if (RawMask[ni])
+                    {
+                        ++N8;
+                        if (BestNode == INDEX_NONE) { BestNode = CropNode[ni]; BestHop = CropHop[ni]; }
+                    }
+                }
+            }
+            if (!RawMask[Idx] && N8 >= 6)
+            {
+                CleanMask[Idx] = 1;
+                CropNode[Idx] = BestNode;
+                CropHop[Idx] = BestHop;
+            }
+            else if (RawMask[Idx] && N8 <= 1)
+            {
+                CleanMask[Idx] = 0;
+            }
+        }
+    }
+
+    // 2-pass Chamfer SDF + 2-pass curve smoothing (identical smooth walls as MineSilhouette!)
+    constexpr float InfD = 64.f;
+    TArray<float> DistOut, DistIn;
+    DistOut.SetNumUninitialized(Total);
+    DistIn.SetNumUninitialized(Total);
+    for (int32 i = 0; i < Total; ++i)
+    {
+        DistOut[i] = CleanMask[i] ? 0.f : InfD;
+        DistIn[i]  = CleanMask[i] ? InfD : 0.f;
+    }
+    auto Chamfer2Pass = [&](TArray<float>& D)
+    {
+        for (int32 r = 0; r < H; ++r)
+        {
+            const int32 rb = r * W;
+            for (int32 c = 0; c < W; ++c)
+            {
+                float v = D[rb + c];
+                if (c > 0) v = FMath::Min(v, D[rb + c - 1] + 1.f);
+                if (r > 0)
+                {
+                    const int32 prb = (r - 1) * W;
+                    v = FMath::Min(v, D[prb + c] + 1.f);
+                    if (c > 0) v = FMath::Min(v, D[prb + c - 1] + 1.41421356f);
+                    if (c + 1 < W) v = FMath::Min(v, D[prb + c + 1] + 1.41421356f);
+                }
+                D[rb + c] = v;
+            }
+        }
+        for (int32 r = H - 1; r >= 0; --r)
+        {
+            const int32 rb = r * W;
+            for (int32 c = W - 1; c >= 0; --c)
+            {
+                float v = D[rb + c];
+                if (c + 1 < W) v = FMath::Min(v, D[rb + c + 1] + 1.f);
+                if (r + 1 < H)
+                {
+                    const int32 nrb = (r + 1) * W;
+                    v = FMath::Min(v, D[nrb + c] + 1.f);
+                    if (c + 1 < W) v = FMath::Min(v, D[nrb + c + 1] + 1.41421356f);
+                    if (c > 0) v = FMath::Min(v, D[nrb + c - 1] + 1.41421356f);
+                }
+                D[rb + c] = v;
+            }
+        }
+    };
+    Chamfer2Pass(DistOut);
+    Chamfer2Pass(DistIn);
+
+    TArray<float> Sdf;
+    Sdf.SetNumUninitialized(Total);
+    for (int32 i = 0; i < Total; ++i)
+    {
+        Sdf[i] = CleanMask[i] ? -(DistIn[i] - 0.5f) : (DistOut[i] - 0.5f);
+    }
+    MineSilhouetteInternal::SmoothField3x3(Sdf, W, H, 2);
+
+    // 1) Rasterize 2x supersampled Bold Golden Contour & Interior Golden Pulse Wash textures!
+    const int32 TexW = W * 2;
+    const int32 TexH = H * 2;
+    OutTexW = TexW;
+    OutTexH = TexH;
+    OutBounds = CropBounds;
+    OutContourPixels.SetNumUninitialized(TexW * TexH);
+    OutFillPixels.SetNumUninitialized(TexW * TexH);
+
+    for (int32 py = 0; py < TexH; ++py)
+    {
+        const float Gy = (float(py) + 0.5f) * 0.5f - 0.5f;
+        const int32 RowBase = py * TexW;
+        for (int32 px = 0; px < TexW; ++px)
+        {
+            const float Gx = (float(px) + 0.5f) * 0.5f - 0.5f;
+            const float S = MineSilhouetteInternal::SampleBilinear(Sdf, W, H, Gx, Gy);
+
+            // Bold luminous golden room contour ribbon (wide amber bloom + crisp bright imperial gold + white-gold core)
+            const float AbsS = FMath::Abs(S);
+            if (AbsS > 3.2f)
+            {
+                OutContourPixels[RowBase + px] = FColor(0, 0, 0, 0);
+            }
+            else
+            {
+                const float WideGlow  = 1.f - FMath::SmoothStep(0.35f, 3.05f, AbsS);
+                const float MidRibbon = 1.f - FMath::SmoothStep(0.18f, 1.05f, AbsS);
+                const float HotCore   = 1.f - FMath::SmoothStep(0.04f, 0.42f, AbsS);
+
+                const float R = FMath::Lerp(FMath::Lerp(255.f, 255.f, MidRibbon), 255.f, HotCore);
+                const float G = FMath::Lerp(FMath::Lerp(166.f, 220.f, MidRibbon), 250.f, HotCore);
+                const float B = FMath::Lerp(FMath::Lerp(34.f,  102.f, MidRibbon), 214.f, HotCore);
+                const float A = FMath::Clamp(FMath::Max3(WideGlow * 0.62f, MidRibbon * 0.96f, HotCore), 0.f, 1.f);
+                OutContourPixels[RowBase + px] = FColor(
+                    uint8(FMath::Clamp(FMath::RoundToInt(R), 0, 255)),
+                    uint8(FMath::Clamp(FMath::RoundToInt(G), 0, 255)),
+                    uint8(FMath::Clamp(FMath::RoundToInt(B), 0, 255)),
+                    uint8(FMath::Clamp(FMath::RoundToInt(A * 255.f), 0, 255)));
+            }
+
+            // Radiant golden room interior wash (brightest along the inner wall perimeter, luminous warm gold core)
+            const float Inside = 1.f - FMath::SmoothStep(-0.15f, 0.15f, S);
+            if (Inside <= 0.005f)
+            {
+                OutFillPixels[RowBase + px] = FColor(0, 0, 0, 0);
+            }
+            else
+            {
+                const float RimLift = FMath::SmoothStep(-5.0f, -0.15f, S);
+                const float FillA = Inside * FMath::Lerp(0.36f, 0.86f, RimLift);
+                const float R = FMath::Lerp(232.f, 255.f, RimLift);
+                const float G = FMath::Lerp(172.f, 224.f, RimLift);
+                const float B = FMath::Lerp(48.f,  112.f, RimLift);
+                OutFillPixels[RowBase + px] = FColor(
+                    uint8(FMath::Clamp(FMath::RoundToInt(R), 0, 255)),
+                    uint8(FMath::Clamp(FMath::RoundToInt(G), 0, 255)),
+                    uint8(FMath::Clamp(FMath::RoundToInt(B), 0, 255)),
+                    uint8(FMath::Clamp(FMath::RoundToInt(FillA * 255.f), 0, 255)));
+            }
+        }
+    }
+
+    // 2) Extract exact Marching-Squares Iso-0.0 world-space contour loops for racing vector gold sparks!
+    struct FMSeg
+    {
+        FVector2D A;
+        FVector2D B;
+        int32 NodeId;
+        int32 Hop;
+        bool bUsed;
+    };
+    TArray<FMSeg> Segs;
+    Segs.Reserve(1024);
+
+    auto GridToWorld = [&](double Gx, double Gy) -> FVector2D
+    {
+        return FVector2D(
+            CropBounds.Max.X - (Gy + 0.5) * Cell,
+            CropBounds.Min.Y + (Gx + 0.5) * Cell);
+    };
+
+    auto InterpEdge = [&](double x0, double y0, float v0, double x1, double y1, float v1) -> FVector2D
+    {
+        const float Den = v1 - v0;
+        const float T = (FMath::Abs(Den) > 1e-5f) ? FMath::Clamp(-v0 / Den, 0.f, 1.f) : 0.5f;
+        return GridToWorld(FMath::Lerp(x0, x1, double(T)), FMath::Lerp(y0, y1, double(T)));
+    };
+
+    // Standard 16-case Marching Squares table (edges: 0=Top(TL-TR), 1=Right(TR-BR), 2=Bottom(BR-BL), 3=Left(BL-TL))
+    static constexpr int8 MsCases[16][5] = {
+        { -1, -1, -1, -1, 0 }, // 0
+        {  3,  2, -1, -1, 1 }, // 1: BL inside
+        {  2,  1, -1, -1, 1 }, // 2: BR inside
+        {  3,  1, -1, -1, 1 }, // 3: BL+BR
+        {  1,  0, -1, -1, 1 }, // 4: TR inside
+        {  3,  0,  1,  2, 2 }, // 5: BL+TR saddle
+        {  2,  0, -1, -1, 1 }, // 6: BR+TR
+        {  3,  0, -1, -1, 1 }, // 7: BL+BR+TR
+        {  0,  3, -1, -1, 1 }, // 8: TL inside
+        {  0,  2, -1, -1, 1 }, // 9: TL+BL
+        {  0,  1,  2,  3, 2 }, // 10: TL+BR saddle
+        {  0,  1, -1, -1, 1 }, // 11: TL+BL+BR
+        {  1,  3, -1, -1, 1 }, // 12: TL+TR
+        {  1,  2, -1, -1, 1 }, // 13: TL+TR+BL
+        {  2,  3, -1, -1, 1 }, // 14: TL+TR+BR
+        { -1, -1, -1, -1, 0 }, // 15: all inside
+    };
+
+    for (int32 r = 0; r + 1 < H; ++r)
+    {
+        for (int32 c = 0; c + 1 < W; ++c)
+        {
+            const int32 iTL = r * W + c;
+            const int32 iTR = r * W + (c + 1);
+            const int32 iBR = (r + 1) * W + (c + 1);
+            const int32 iBL = (r + 1) * W + c;
+            const float vTL = Sdf[iTL];
+            const float vTR = Sdf[iTR];
+            const float vBR = Sdf[iBR];
+            const float vBL = Sdf[iBL];
+
+            int32 Mask = 0;
+            if (vBL < 0.f) Mask |= 1;
+            if (vBR < 0.f) Mask |= 2;
+            if (vTR < 0.f) Mask |= 4;
+            if (vTL < 0.f) Mask |= 8;
+            const int32 SegCount = MsCases[Mask][4];
+            if (SegCount == 0) continue;
+
+            int32 CellNode = CropNode[iTL];
+            int32 CellHop = CropHop[iTL];
+            if (CellNode == INDEX_NONE) { CellNode = CropNode[iTR]; CellHop = CropHop[iTR]; }
+            if (CellNode == INDEX_NONE) { CellNode = CropNode[iBR]; CellHop = CropHop[iBR]; }
+            if (CellNode == INDEX_NONE) { CellNode = CropNode[iBL]; CellHop = CropHop[iBL]; }
+
+            auto EdgePt = [&](int32 EdgeId) -> FVector2D
+            {
+                switch (EdgeId)
+                {
+                case 0: return InterpEdge(c, r, vTL, c + 1, r, vTR);
+                case 1: return InterpEdge(c + 1, r, vTR, c + 1, r + 1, vBR);
+                case 2: return InterpEdge(c + 1, r + 1, vBR, c, r + 1, vBL);
+                default: return InterpEdge(c, r + 1, vBL, c, r, vTL);
+                }
+            };
+
+            for (int32 s = 0; s < SegCount; ++s)
+            {
+                const FVector2D PA = EdgePt(MsCases[Mask][s * 2]);
+                const FVector2D PB = EdgePt(MsCases[Mask][s * 2 + 1]);
+                if (FVector2D::DistSquared(PA, PB) > 4.0)
+                {
+                    Segs.Add({ PA, PB, CellNode, CellHop, false });
+                }
+            }
+        }
+    }
+
+    // Stitch marching-squares segments into ordered smooth contour loops via spatial hash (O(N)!)
+    auto PtKey = [](const FVector2D& P) -> FIntPoint
+    {
+        return FIntPoint(FMath::RoundToInt(P.X * 0.25), FMath::RoundToInt(P.Y * 0.25)); // 4 cm quantization
+    };
+    TMultiMap<FIntPoint, int32> EndpointMap;
+    EndpointMap.Reserve(Segs.Num() * 2);
+    for (int32 i = 0; i < Segs.Num(); ++i)
+    {
+        EndpointMap.Add(PtKey(Segs[i].A), i);
+        EndpointMap.Add(PtKey(Segs[i].B), i);
+    }
+
+    auto FindNextSeg = [&](const FVector2D& CurPt, int32& OutSegIdx, FVector2D& OutNextPt) -> bool
+    {
+        const FIntPoint BaseK = PtKey(CurPt);
+        double BestD2 = 225.0; // 15 cm snap tolerance
+        OutSegIdx = INDEX_NONE;
+        for (int32 dx = -1; dx <= 1; ++dx)
+        {
+            for (int32 dy = -1; dy <= 1; ++dy)
+            {
+                TArray<int32, TInlineAllocator<8>> Bucket;
+                EndpointMap.MultiFind(FIntPoint(BaseK.X + dx, BaseK.Y + dy), Bucket);
+                for (int32 Cand : Bucket)
+                {
+                    if (Segs[Cand].bUsed) continue;
+                    const double dA = FVector2D::DistSquared(CurPt, Segs[Cand].A);
+                    const double dB = FVector2D::DistSquared(CurPt, Segs[Cand].B);
+                    if (dA < BestD2) { BestD2 = dA; OutSegIdx = Cand; OutNextPt = Segs[Cand].B; }
+                    if (dB < BestD2) { BestD2 = dB; OutSegIdx = Cand; OutNextPt = Segs[Cand].A; }
+                }
+            }
+        }
+        return OutSegIdx != INDEX_NONE;
+    };
+
+    for (int32 StartIdx = 0; StartIdx < Segs.Num(); ++StartIdx)
+    {
+        if (Segs[StartIdx].bUsed) continue;
+        Segs[StartIdx].bUsed = true;
+
+        TArray<FVector2D> Chain;
+        Chain.Reserve(128);
+        Chain.Add(Segs[StartIdx].A);
+        Chain.Add(Segs[StartIdx].B);
+        int32 LoopNode = Segs[StartIdx].NodeId;
+        int32 LoopHop = Segs[StartIdx].Hop;
+
+        // Walk forward
+        for (int32 Guard = 0; Guard < 4096; ++Guard)
+        {
+            int32 NextIdx = INDEX_NONE;
+            FVector2D NextPt;
+            if (!FindNextSeg(Chain.Last(), NextIdx, NextPt)) break;
+            Segs[NextIdx].bUsed = true;
+            Chain.Add(NextPt);
+            if (FVector2D::DistSquared(Chain.Last(), Chain[0]) < 225.0 && Chain.Num() >= 8) break;
+        }
+        // Walk backward if not already closed
+        bool bClosed = (Chain.Num() >= 8 && FVector2D::DistSquared(Chain.Last(), Chain[0]) < 400.0);
+        if (!bClosed)
+        {
+            TArray<FVector2D> Prefix;
+            for (int32 Guard = 0; Guard < 4096; ++Guard)
+            {
+                int32 PrevIdx = INDEX_NONE;
+                FVector2D PrevPt;
+                const FVector2D Head = Prefix.IsEmpty() ? Chain[0] : Prefix.Last();
+                if (!FindNextSeg(Head, PrevIdx, PrevPt)) break;
+                Segs[PrevIdx].bUsed = true;
+                Prefix.Add(PrevPt);
+            }
+            if (!Prefix.IsEmpty())
+            {
+                Algo::Reverse(Prefix);
+                Prefix.Append(Chain);
+                Chain = MoveTemp(Prefix);
+                bClosed = (Chain.Num() >= 8 && FVector2D::DistSquared(Chain.Last(), Chain[0]) < 400.0);
+            }
+        }
+
+        if (Chain.Num() < 8) continue;
+
+        // Decimate to ~75 cm vertex spacing for ultra-fast, smooth 60fps Slate rendering
+        TArray<FVector2D> Compact;
+        Compact.Reserve(Chain.Num() / 2 + 2);
+        Compact.Add(Chain[0]);
+        for (int32 i = 1; i + 1 < Chain.Num(); ++i)
+        {
+            if (FVector2D::DistSquared(Compact.Last(), Chain[i]) >= 5200.0)
+            {
+                Compact.Add(Chain[i]);
+            }
+        }
+        if (bClosed)
+        {
+            if (FVector2D::DistSquared(Compact.Last(), Compact[0]) < 900.0 && Compact.Num() > 4)
+            {
+                Compact.Pop();
+            }
+        }
+        else
+        {
+            Compact.Add(Chain.Last());
+        }
+        if (Compact.Num() < 5) continue;
+
+        // 1-pass Laplacian curve smoothing so the golden ribbon glides smoothly along curved cavern walls
+        TArray<FVector2D> Smooth = Compact;
+        const int32 N = Compact.Num();
+        for (int32 i = 0; i < N; ++i)
+        {
+            if (!bClosed && (i == 0 || i == N - 1)) continue;
+            const FVector2D Prev = Compact[(i + N - 1) % N];
+            const FVector2D Next = Compact[(i + 1) % N];
+            Smooth[i] = Compact[i] * 0.56 + (Prev + Next) * 0.22;
+        }
+        if (bClosed)
+        {
+            const FVector2D ClosePt = Smooth[0];
+            Smooth.Add(ClosePt);
+        }
+
+        FMineScoutContourLoop Loop;
+        Loop.NodeId = LoopNode;
+        Loop.Hop = LoopHop;
+        Loop.bClosed = bClosed;
+        Loop.WorldPoints = MoveTemp(Smooth);
+        OutLoops.Add(MoveTemp(Loop));
+    }
+
     return true;
 }

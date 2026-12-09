@@ -3,6 +3,7 @@
 
 class ATemperateHillsWorld;
 class ADevelopmentEnvironmentObject;
+class AMineCavernOreCluster;
 struct FHitResult;
 class UWorld;
 
@@ -11,6 +12,9 @@ struct FProductionResource
 {
     TWeakObjectPtr<ATemperateHillsWorld> World;
     TWeakObjectPtr<ADevelopmentEnvironmentObject> DevelopmentObject;
+    // Whitecliff Cavern per-run ore node binding (runtime only, never persisted to profile).
+    TWeakObjectPtr<AMineCavernOreCluster> CavernCluster;
+    int32 CavernNodeIndex = INDEX_NONE;
     float DevelopmentHealthRatio = 1.f;
     static bool ResolveHit(UWorld* Scene, const FHitResult& Hit, FProductionResource& Out, FString& Reason);
     void ApplySuccessfulStrike(const FHitResult& Hit, bool bDepleted) const;

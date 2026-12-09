@@ -1,0 +1,35 @@
+{
+  "batch": "QuarryCavernEventsCloseout20261209",
+  "timestamp_utc": "2026-12-09T08:42:05.448412+00:00",
+  "d_drive_files": 31,
+  "d_drive_mb": 31.93,
+  "f_drive_files": 184,
+  "f_drive_mb": 164.49,
+  "total_files": 215,
+  "total_mb": 196.42,
+  "empty_dirs_removed": 15,
+  "sha256_mismatches": 0,
+  "f_trash_root": "F:\\FPSGAMEData\\trash\\QuarryCavernEventsCloseout20261209",
+  "d_trash_root": "D:\\FPS3D\\FPSGAME\\trash\\QuarryCavernEventsCloseout20261209",
+  "manifest_path": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\QuarryCavernEventsCloseout20261209\\cleanup-manifest.json",
+  "preserved_receipts": [
+    {
+      "name": "karst_mineral_spring_qa_receipt.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\QuarryCavernEventsCloseout20261209\\Receipts\\karst_mineral_spring_qa_receipt.json",
+      "sha256": "eef46eba79df2502e872e3baf9e3c6787207c4e245268c2a7005c7f62ff4cb89",
+      "bytes": 2090
+    },
+    {
+      "name": "pool_selftest.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\QuarryCavernEventsCloseout20261209\\Receipts\\pool_selftest.json",
+      "sha256": "04baa6051459afcbf0cf73b6b7f5456679e713be453910cdf0b8c0fdc16de7c8",
+      "bytes": 545
+    },
+    {
+      "name": "event_props_repair_receipt.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\QuarryCavernEventsCloseout20261209\\Receipts\\event_props_repair_receipt.json",
+      "sha256": "286e3de49d5a298b2cbe8784009556ebff09639704e9bc1122f94b5d6949955d",
+      "bytes": 699
+    }
+  ]
+}

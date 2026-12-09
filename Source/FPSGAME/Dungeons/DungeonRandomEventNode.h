@@ -7,9 +7,13 @@
 
 class APlayerController;
 class APawn;
+class UAudioComponent;
 class UNiagaraComponent;
 class UPointLightComponent;
 class UStaticMeshComponent;
+class ADungeonRandomEventNode;
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnDungeonEventNodeResolved, ADungeonRandomEventNode*);
 
 /** Authoritative outcome type for universal dungeon random events. */
 UENUM(BlueprintType)
@@ -47,6 +51,7 @@ struct FDungeonEventResolution
 	FString ResultNarrative;
 	FString SummaryBadge;
 	float TrueDamageDealt = 0.f;
+	int32 RevealedMapDepth = 0;
 	bool bConsumed = false;
 };
 
@@ -119,11 +124,33 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_ShrineBrazierLit, VisibleAnywhere, BlueprintReadOnly, Category = "Dungeon Event")
 	bool bShrineBrazierLit = false;
 
+	/** True when this crimson high-risk event seals the room's exit iron portcullis until a choice is committed. */
+	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category = "Dungeon Event")
+	bool bLocksExitGate = false;
+
+	/** Server-side multicast delegate broadcast the instant a player commits a choice (used by MineCavernProgressionSubsystem). */
+	FOnDungeonEventNodeResolved OnEventResolved;
+
+	void SetLocksExitGate(bool bLocks) { bLocksExitGate = bLocks; }
+	bool LocksExitGate() const { return bLocksExitGate; }
+
 	/** Initializes identity & visual components right after spawn (safe on server, client, and editor preview). */
 	void ConfigureEvent(FName InEventId, const FString& InRoomCode, int32 InEventSeed, const FString& InGrade = TEXT("D"));
 
-	/** Supplies world-space room anchors (E_SpawnA/B/C, E_FlankA/B, E_Center) for ambush spawns. */
+	/** Supplies world-space room anchors (E_SpawnA/B/C, E_FlankA/B) for strict safe ambush spawns. */
 	void SetAmbushSpawnAnchors(const TArray<FVector>& InWorldAnchors);
+
+	/** Headless QA helper: audits every authored ambush anchor & simulated normal/elite squad placement against live NavMesh & collision. */
+	UFUNCTION(BlueprintCallable, Category = "Dungeon Event")
+	FString AuditAmbushSpawnsJson() const;
+
+	/** Headless QA helper (Editor-only): unlocks ENavigationBuildLock and synchronously builds Recast/APS NavMesh around Center±Extent. */
+	UFUNCTION(BlueprintCallable, Category = "Dungeon Event", meta = (WorldContext = "WorldContext"))
+	static bool ForceBuildNavMeshForQA(UObject* WorldContext, FVector Center, FVector Extent);
+
+	/** Headless QA helper: tests whether an arbitrary world-space probe point passes FindClearAmbushSpot (for negative culvert/chasm tests). */
+	UFUNCTION(BlueprintCallable, Category = "Dungeon Event")
+	bool TestProbeAmbushSpotForQA(FVector WorldProbe, bool bAsForeman = false) const;
 
 	/** Supplies the enclosing room's exact interior oriented bounding box & walkable floor anchors for room-wide hazards. */
 	void SetRoomHazardVolume(
@@ -143,6 +170,8 @@ public:
 	bool IsMinersRationCache() const { return EventId == FName(TEXT("minersRationCache")); }
 	bool IsCanaryCage() const { return EventId == FName(TEXT("canaryCage")); }
 	bool IsMineSpiritShrine() const { return EventId == FName(TEXT("mineSpiritShrine")); }
+	bool IsKarstMineralSpring() const { return EventId == FName(TEXT("karstMineralSpring")); }
+	bool IsLanternCode() const { return EventId == FName(TEXT("lanternCode")); }
 	/** Unified 2-color beacon rule: High-Risk / Special / Cursed events glow Crimson; standard events glow Gold. */
 	bool IsHighRiskCrimsonEvent() const;
 
@@ -267,6 +296,8 @@ private:
 
 	void RefreshCampfireVisuals();
 	void ClearCampfireVisuals();
+	void RefreshSpringVisualsAndAudio();
+	void ClearSpringAudio();
 
 	void ApplyDynamiteDetonatedVisualState();
 	void PlayDynamiteExplosionLocal(const FVector& BlastOrigin);
@@ -281,8 +312,26 @@ private:
 	static float EvaluateWeightedChestOpenRoll(float ElapsedSec);
 	bool IsCompletedInModel(const APlayerController* PC) const;
 	FString BuildPlayerCompletionKey(const APlayerController* PC) const;
-	int32 SpawnAmbushSquad(APawn* PlayerPawn, bool bEliteForeman = false, bool bLightSquad = false);
-	bool FindClearAmbushSpot(const FVector& Candidate, const APawn* PlayerPawn, const TArray<FVector>& UsedSpots, FVector& OutFloorPos) const;
+	int32 SpawnAmbushSquad(APawn* PlayerPawn, bool bEliteForeman = false, bool bLightSquad = false, bool bOreSpiderSquad = false);
+	bool FindClearAmbushSpot(
+		const FVector& Candidate,
+		const APawn* PlayerPawn,
+		const TArray<FVector>& UsedSpots,
+		FVector& OutFloorPos,
+		float CapsuleRadius = 34.f,
+		float CapsuleHalfHeight = 90.f,
+		float MaxDeltaZCm = 125.f,
+		float MaxWalkPathCm = 1950.f,
+		const FVector* OverridePlayerPos = nullptr) const;
+	bool PickAmbushSpotForMember(
+		bool bPreferBackSpot,
+		float CapsuleRadius,
+		float CapsuleHalfHeight,
+		const APawn* PlayerPawn,
+		const TArray<FVector>& UsedSpots,
+		FVector& OutFloorPos,
+		FString& OutSourceTag,
+		const FVector* OverridePlayerPos = nullptr) const;
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<USceneComponent> SceneRoot;
@@ -297,6 +346,10 @@ private:
 	/** Vaulted Mystery Chest lid attached to LidHinge; hidden for non-hinged props like supplyPile. */
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> PropLidMesh;
+
+	/** Secondary translucent water pool surface for karstMineralSpring (Warehouse.SkipOutline, NoCollision, skipped on Dedicated Server). */
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UStaticMeshComponent> SpringWaterMesh;
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> BeaconPillarMesh;
@@ -358,6 +411,10 @@ private:
 	/** Warm natural-falloff hearth point light (k=8.0, CastShadows=false) for minersRationCache (null on Dedicated Server). */
 	UPROPERTY(Transient)
 	TObjectPtr<UPointLightComponent> CampfireHearthLight;
+
+	/** Soft localized stalactite drip ambience for karstMineralSpring (null on Dedicated Server & editor preview). */
+	UPROPERTY(Transient)
+	TObjectPtr<UAudioComponent> SpringAudioComp;
 
 	float ToxicGasElapsedSec = 0.f;
 	float ToxicGasOriginSwapAccum = 0.f;

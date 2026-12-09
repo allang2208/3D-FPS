@@ -614,13 +614,27 @@ void UColdSteelGameMenuWidget::RecordDungeonPosition()
     MapSession->Markers.Update(Player,MapSession->DungeonMap,bReady);
 }
 
-int32 UColdSteelGameMenuWidget::RevealDungeonMapNodes(int32 Depth)
+int32 UColdSteelGameMenuWidget::RevealDungeonMapNodes(int32 Depth, const FString& BannerTitle, const FString& BannerDetail)
 {
     auto* Player = GetOwningPlayer();
     if (!Player || !Player->IsLocalController()) return 0;
     if (!MapSession) MapSession = MakeShared<FColdSteelWorldMapSession>();
     MapSession->DungeonMap.Update(Player);
-    return MapSession->DungeonMap.RevealNodesByDepth(Depth);
+    const int32 NewlyScouted = MapSession->DungeonMap.RevealNodesByDepth(Depth);
+    if (MapSession->DungeonMap.ActiveScoutPulse.Serial != 0)
+    {
+        const int32 ShownCount = FMath::Max(NewlyScouted, MapSession->DungeonMap.ActiveScoutPulse.NodeHops.Num());
+        if (!BannerTitle.IsEmpty())
+        {
+            MapSession->ScoutBannerTitle = FString::Printf(TEXT("✦ %s · 地图探索脉冲（已标出 %d 处矿室轮廓）"), *BannerTitle, ShownCount);
+        }
+        else
+        {
+            MapSession->ScoutBannerTitle = FString::Printf(TEXT("✦ 路线探索脉冲 · 已标出前方 %d 处未知矿室轮廓"), ShownCount);
+        }
+        MapSession->ScoutBannerDetail = BannerDetail;
+    }
+    return NewlyScouted;
 }
 
 const FColdSteelMapMarkers* UColdSteelGameMenuWidget::GetMapMarkers() const

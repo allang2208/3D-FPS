@@ -1539,23 +1539,53 @@ void AFPSGAMEPlayerController::ClientDungeonRandomEventResult_Implementation(
     }
 }
 
-void AFPSGAMEPlayerController::ClientRevealDungeonMapNodes_Implementation(int32 Depth)
+void AFPSGAMEPlayerController::ClientRevealDungeonMapNodes_Implementation(
+    int32 Depth,
+    bool bAutoOpenMap,
+    const FString& BannerTitle,
+    const FString& BannerDetail)
 {
     if (!IsLocalController() || Depth <= 0) return;
     int32 NewlyScouted = 0;
     if (GameMenu)
     {
-        NewlyScouted = GameMenu->RevealDungeonMapNodes(Depth);
+        NewlyScouted = GameMenu->RevealDungeonMapNodes(Depth, BannerTitle, BannerDetail);
     }
-    if (NewlyScouted > 0)
+
+    const auto* PawnHealth = GetPawn() ? GetPawn()->FindComponentByClass<UFPSCombatHealthComponent>() : nullptr;
+    const bool bAlive = (!PawnHealth || !PawnHealth->IsDead());
+
+    bool bOpenedMap = false;
+    if (bAutoOpenMap && bAlive && GameMenu)
+    {
+        if (IsDungeonRandomEventOpen())
+        {
+            CloseDungeonRandomEvent();
+        }
+        if (!GameMenu->IsWorldMapOpen())
+        {
+            OpenWorldMap();
+        }
+        bOpenedMap = GameMenu->IsWorldMapOpen();
+    }
+
+    if (NewlyScouted > 0 || !BannerDetail.IsEmpty())
     {
         if (auto* Model = GetGameInstance() ? GetGameInstance()->GetSubsystem<UColdSteelStatusModel>() : nullptr)
         {
+            const FString NoticeTitle = BannerTitle.IsEmpty()
+                ? TEXT("路线侦察成功！")
+                : FString::Printf(TEXT("%s · 路线侦察成功！"), *BannerTitle);
+            const FString NoticeSub = bOpenedMap
+                ? (!BannerDetail.IsEmpty()
+                    ? BannerDetail
+                    : FString::Printf(TEXT("已打开地图并以金色脉冲标出前方 %d 处未知矿室轮廓"), FMath::Max(1, NewlyScouted)))
+                : FString::Printf(TEXT("已揭开前方 %d 处未知矿室的战争迷雾（按 M 打开地图查看金色脉冲）"), FMath::Max(1, NewlyScouted));
             Model->PostNotice(
-                TEXT("路线侦察成功！"),
-                FString::Printf(TEXT("已揭开前方 %d 处未知矿室的战争迷雾（按 M 打开地图查看）"), NewlyScouted),
+                NoticeTitle,
+                NoticeSub,
                 FString(),
-                4.2f);
+                4.6f);
         }
     }
 }

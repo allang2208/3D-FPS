@@ -205,6 +205,8 @@ FString UDungeonEventSystemTools::RunAttributeCheckAndPoolSelfTest()
 	int64 RationCacheCount = 0;
 	int64 CanaryCageCount = 0;
 	int64 SpiritShrineCount = 0;
+	int64 KarstSpringCount = 0;
+	int64 LanternCodeCount = 0;
 	int32 UniversalDupRuns = 0;
 	int32 ExclusiveDupRuns = 0;
 
@@ -244,6 +246,8 @@ FString UDungeonEventSystemTools::RunAttributeCheckAndPoolSelfTest()
 				if (E.EventId == FName(TEXT("minersRationCache"))) { ++RationCacheCount; }
 				if (E.EventId == FName(TEXT("canaryCage"))) { ++CanaryCageCount; }
 				if (E.EventId == FName(TEXT("mineSpiritShrine"))) { ++SpiritShrineCount; }
+				if (E.EventId == FName(TEXT("karstMineralSpring"))) { ++KarstSpringCount; }
+				if (E.EventId == FName(TEXT("lanternCode"))) { ++LanternCodeCount; }
 			}
 		}
 		if (bUnivDup) { ++UniversalDupRuns; }
@@ -253,9 +257,10 @@ FString UDungeonEventSystemTools::RunAttributeCheckAndPoolSelfTest()
 	const double UnivPct = (100.0 * static_cast<double>(TotalUniversal)) / static_cast<double>(NumSeeds * RoomsPerRun);
 	const double ExclPct = (100.0 * static_cast<double>(TotalExclusive)) / static_cast<double>(NumSeeds * RoomsPerRun);
 	const bool bBalancedCounts =
-		CartCount >= 580 && LedgerCount >= 580 && CrystalCount >= 580
-		&& DynamiteCount >= 580 && ToxicGasCount >= 580 && RationCacheCount >= 580
-		&& CanaryCageCount >= 580 && SpiritShrineCount >= 580;
+		CartCount >= 460 && LedgerCount >= 460 && CrystalCount >= 460
+		&& DynamiteCount >= 460 && ToxicGasCount >= 460 && RationCacheCount >= 460
+		&& CanaryCageCount >= 460 && SpiritShrineCount >= 460 && KarstSpringCount >= 460
+		&& LanternCodeCount >= 460;
 	const bool bPoolOk =
 		(UnivPct >= 27.0 && UnivPct <= 33.0)
 		&& (ExclPct >= 67.0 && ExclPct <= 73.0)
@@ -264,11 +269,11 @@ FString UDungeonEventSystemTools::RunAttributeCheckAndPoolSelfTest()
 		&& bBalancedCounts;
 
 	return FString::Printf(
-		TEXT("{\"soft_bounds_ok\":%s,\"rates\":{\"r_m20\":%.3f,\"r_20\":%.3f,\"r_50\":%.3f,\"r_80\":%.3f,\"r_110\":%.3f,\"r_300\":%.3f},\"pool_ok\":%s,\"seeds\":%d,\"univ_pct\":%.2f,\"excl_pct\":%.2f,\"cart_total\":%lld,\"ledger_total\":%lld,\"crystal_total\":%lld,\"dynamite_total\":%lld,\"toxic_gas_total\":%lld,\"ration_cache_total\":%lld,\"canary_cage_total\":%lld,\"mine_spirit_shrine_total\":%lld,\"univ_dup_runs\":%d,\"excl_dup_runs\":%d}"),
+		TEXT("{\"soft_bounds_ok\":%s,\"rates\":{\"r_m20\":%.3f,\"r_20\":%.3f,\"r_50\":%.3f,\"r_80\":%.3f,\"r_110\":%.3f,\"r_300\":%.3f},\"pool_ok\":%s,\"seeds\":%d,\"univ_pct\":%.2f,\"excl_pct\":%.2f,\"cart_total\":%lld,\"ledger_total\":%lld,\"crystal_total\":%lld,\"dynamite_total\":%lld,\"toxic_gas_total\":%lld,\"ration_cache_total\":%lld,\"canary_cage_total\":%lld,\"mine_spirit_shrine_total\":%lld,\"karst_spring_total\":%lld,\"lantern_code_total\":%lld,\"univ_dup_runs\":%d,\"excl_dup_runs\":%d}"),
 		bSoftBoundsOk ? TEXT("true") : TEXT("false"),
 		R_Neg20, R_20, R_50, R_80, R_110, R_300,
 		bPoolOk ? TEXT("true") : TEXT("false"),
-		NumSeeds, UnivPct, ExclPct, CartCount, LedgerCount, CrystalCount, DynamiteCount, ToxicGasCount, RationCacheCount, CanaryCageCount, SpiritShrineCount, UniversalDupRuns, ExclusiveDupRuns);
+		NumSeeds, UnivPct, ExclPct, CartCount, LedgerCount, CrystalCount, DynamiteCount, ToxicGasCount, RationCacheCount, CanaryCageCount, SpiritShrineCount, KarstSpringCount, LanternCodeCount, UniversalDupRuns, ExclusiveDupRuns);
 }
 
 FString UDungeonEventSystemTools::CaptureDialogueLayoutQA(const FString& OutputDir, const FString& OptionalBackdropPng)
@@ -611,7 +616,7 @@ FString UDungeonEventSystemTools::CaptureMineCavernMapQA(const FString& OutputDi
 	}
 	if (!MineGen) return TEXT("{\"ok\":false,\"reason\":\"no_ready_mine_generator\"}");
 
-	// Flush all async StaticMesh compilation & ensure every level StaticMeshComponent (including R8/R9 terrain)
+	// Flush all async StaticMesh compilation & ensure every level StaticMeshComponent (including R8 terrain)
 	// has live Chaos physics bodies before casting walkable silhouette probes in headless commandlets!
 	FAssetCompilingManager::Get().FinishAllCompilation();
 	for (TActorIterator<AActor> It(World); It; ++It)
@@ -674,8 +679,7 @@ FString UDungeonEventSystemTools::CaptureMineCavernMapQA(const FString& OutputDi
 	const TArray<FMineCavernMapRoom>& Rooms = MineGen->GetMapRooms();
 	const TArray<FMineCavernMapTunnel>& Tunnels = MineGen->GetMapTunnels();
 
-	// Simulate authentic continuous player walk:
-	// R8 Camp -> archway passage -> R9 Split -> approach Tunnel 0 -> Tunnel 0 -> M-room 1 -> Tunnel 1 -> M-room 2
+	// Simulate authentic continuous player walk (R9 Split removed: R8 Camp -> Back Passage -> Tunnel 0 -> M-room 1 -> Tunnel 1 -> M-room 2)
 	auto WalkSegment = [&](const FVector& From, const FVector& To, int32 Steps, float YawDeg)
 	{
 		for (int32 s = 0; s <= Steps; ++s)
@@ -686,32 +690,31 @@ FString UDungeonEventSystemTools::CaptureMineCavernMapQA(const FString& OutputDi
 		}
 	};
 
-	if (Rooms.Num() >= 2)
+	if (Rooms.Num() >= 1 && !Tunnels.IsEmpty() && !Tunnels[0].CenterlinePoints.IsEmpty())
 	{
-		WalkSegment(Rooms[0].InteriorCenter, Rooms[1].InteriorCenter, 12, 0.f);
-		if (!Tunnels.IsEmpty() && !Tunnels[0].CenterlinePoints.IsEmpty())
-		{
-			WalkSegment(Rooms[1].InteriorCenter, Tunnels[0].CenterlinePoints[0], 8, -90.f);
-		}
+		// Walk Camp Island -> Back Stairs -> Back Passage -> Tunnel 0 portal socket
+		WalkSegment(Rooms[0].InteriorCenter, FVector(2185.0, -245.0, 185.0), 8, -15.f);
+		WalkSegment(FVector(2185.0, -245.0, 185.0), FVector(2460.0, -545.0, 78.0), 6, -45.f);
+		WalkSegment(FVector(2460.0, -545.0, 78.0), Tunnels[0].CenterlinePoints[0], 6, -45.f);
 	}
-	for (int32 r = 2; r < FMath::Min(4, Rooms.Num()); ++r)
+	for (int32 r = 1; r < FMath::Min(3, Rooms.Num()); ++r)
 	{
-		if ((r - 2) < Tunnels.Num())
+		if ((r - 1) < Tunnels.Num())
 		{
-			for (const FVector& Pt : Tunnels[r - 2].CenterlinePoints)
+			for (const FVector& Pt : Tunnels[r - 1].CenterlinePoints)
 			{
-				MovePawnTo(Pt, -90.f);
+				MovePawnTo(Pt, -45.f);
 				Session->DungeonMap.Update(PC);
 			}
 		}
-		MovePawnTo(Rooms[r].InteriorCenter, -90.f);
+		MovePawnTo(Rooms[r].InteriorCenter, -45.f);
 		Session->DungeonMap.Update(PC);
 	}
-	const int32 FinalWalkRoom = FMath::Min(3, Rooms.Num() - 1);
+	const int32 FinalWalkRoom = FMath::Min(2, Rooms.Num() - 1);
 	MovePawnTo(Rooms[FinalWalkRoom].InteriorCenter, -65.f);
 	const bool bMapReady = Session->DungeonMap.Update(PC);
 
-	// Audit: Wall 35 cm BEHIND player on open floor (R9 Split) must NOT blind open tiles ahead (Bug #1 fix verification!)
+	// Audit: Wall 35 cm BEHIND player on open floor (first mine room) must NOT blind open tiles ahead (Bug #1 fix verification!)
 	bool bWallBehindStillRevealsFront = false;
 	{
 		const FVector TestCtr = (Rooms.Num() >= 2) ? Rooms[1].InteriorCenter : Rooms[FinalWalkRoom].InteriorCenter;
@@ -774,10 +777,10 @@ FString UDungeonEventSystemTools::CaptureMineCavernMapQA(const FString& OutputDi
 
 	const int32 WalkableCells = Session->DungeonMap.GetMineWalkableCellCount();
 	const int32 RevealedCells = Session->DungeonMap.GetMineRevealedCellCount();
-	FBox2D R8Box(ForceInit), R9Box(ForceInit);
-	FVector2D R8Ctr = FVector2D::ZeroVector, R9Ctr = FVector2D::ZeroVector;
+	FBox2D R8Box(ForceInit), FirstMineBox(ForceInit);
+	FVector2D R8Ctr = FVector2D::ZeroVector, FirstMineCtr = FVector2D::ZeroVector;
 	const bool bR8Baked = Session->DungeonMap.GetRoomWalkableBounds(0, R8Box, R8Ctr);
-	const bool bR9Baked = Session->DungeonMap.GetRoomWalkableBounds(1, R9Box, R9Ctr);
+	const bool bFirstMineBaked = Session->DungeonMap.GetRoomWalkableBounds(1, FirstMineBox, FirstMineCtr);
 	const bool bAllChecksPass =
 		bMapReady
 		&& Session->DungeonMap.IsMineCavern()
@@ -788,12 +791,12 @@ FString UDungeonEventSystemTools::CaptureMineCavernMapQA(const FString& OutputDi
 		&& NewlyScouted >= 2
 		&& ScoutedAfter > ScoutedBefore
 		&& bR8Baked
-		&& bR9Baked
+		&& bFirstMineBaked
 		&& WalkableCells >= 2000
 		&& RevealedCells >= 800;
 
 	return FString::Printf(
-		TEXT("{\"ok\":%s,\"seed\":%d,\"rooms_total\":%d,\"tunnels_total\":%d,\"visited_before\":%d,\"scouted_before\":%d,\"boss_hidden_before\":%s,\"wall_behind_reveals_front\":%s,\"reveal_depth2_added\":%d,\"scouted_after\":%d,\"r8_baked\":%s,\"r9_baked\":%s,\"walkable_cells\":%d,\"revealed_cells\":%d}"),
+		TEXT("{\"ok\":%s,\"seed\":%d,\"rooms_total\":%d,\"tunnels_total\":%d,\"visited_before\":%d,\"scouted_before\":%d,\"boss_hidden_before\":%s,\"wall_behind_reveals_front\":%s,\"reveal_depth2_added\":%d,\"scouted_after\":%d,\"r8_baked\":%s,\"first_mine_baked\":%s,\"walkable_cells\":%d,\"revealed_cells\":%d}"),
 		bAllChecksPass ? TEXT("true") : TEXT("false"),
 		MineGen->GeneratedSeed,
 		TotalRooms,
@@ -805,8 +808,184 @@ FString UDungeonEventSystemTools::CaptureMineCavernMapQA(const FString& OutputDi
 		NewlyScouted,
 		ScoutedAfter,
 		bR8Baked ? TEXT("true") : TEXT("false"),
-		bR9Baked ? TEXT("true") : TEXT("false"),
+		bFirstMineBaked ? TEXT("true") : TEXT("false"),
 		WalkableCells,
 		RevealedCells);
+#endif
+}
+
+FString UDungeonEventSystemTools::CaptureMineScoutPulseGifFrames(const FString& OutputDir)
+{
+#if !WITH_EDITOR
+	return TEXT("{\"ok\":false,\"reason\":\"editor_only\"}");
+#else
+	UWorld* World = nullptr;
+	if (GEngine)
+	{
+		for (const FWorldContext& Ctx : GEngine->GetWorldContexts())
+		{
+			if (Ctx.World() && (Ctx.WorldType == EWorldType::Editor || Ctx.WorldType == EWorldType::PIE))
+			{
+				World = Ctx.World();
+				break;
+			}
+		}
+	}
+	if (!World) return TEXT("{\"ok\":false,\"reason\":\"no_world\"}");
+
+	AMineCavernDungeonGenerator* MineGen = nullptr;
+	for (TActorIterator<AMineCavernDungeonGenerator> It(World); It; ++It)
+	{
+		if (IsValid(*It) && It->IsLayoutReady()) { MineGen = *It; break; }
+	}
+	if (!MineGen) return TEXT("{\"ok\":false,\"reason\":\"no_ready_mine_generator\"}");
+
+	FAssetCompilingManager::Get().FinishAllCompilation();
+	for (TActorIterator<AActor> It(World); It; ++It)
+	{
+		if (!IsValid(*It)) continue;
+		TInlineComponentArray<UStaticMeshComponent*> Smcs(*It);
+		for (UStaticMeshComponent* Smc : Smcs)
+		{
+			if (Smc && Smc->IsCollisionEnabled() && !Smc->IsPhysicsStateCreated())
+			{
+				Smc->RecreatePhysicsState();
+			}
+		}
+	}
+
+	if (!FSlateApplication::IsInitialized())
+	{
+		auto& SlateRhiModule = FModuleManager::LoadModuleChecked<ISlateRHIRendererModule>(TEXT("SlateRHIRenderer"));
+		FSlateApplication::InitializeAsStandaloneApplication(SlateRhiModule.CreateSlateRHIRenderer());
+	}
+
+	IFileManager::Get().MakeDirectory(*OutputDir, true);
+
+	FActorSpawnParameters SP;
+	SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	APlayerController* PC = World->SpawnActor<APlayerController>(APlayerController::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, SP);
+	ACharacter* Pawn = World->SpawnActor<ACharacter>(ACharacter::StaticClass(), MineGen->GetMapEntryPosition() + FVector(0, 0, 100), FRotator::ZeroRotator, SP);
+	if (!PC || !Pawn)
+	{
+		if (Pawn) Pawn->Destroy();
+		if (PC) PC->Destroy();
+		return TEXT("{\"ok\":false,\"reason\":\"spawn_failed\"}");
+	}
+	PC->Player = NewObject<ULocalPlayer>(GEngine);
+	PC->SetAsLocalPlayerController();
+	PC->Possess(Pawn);
+	if (!PC->PlayerCameraManager)
+	{
+		PC->PlayerCameraManager = World->SpawnActor<APlayerCameraManager>(APlayerCameraManager::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, SP);
+		if (PC->PlayerCameraManager) PC->PlayerCameraManager->InitializeFor(PC);
+	}
+	Pawn->SetActorEnableCollision(false);
+
+	ON_SCOPE_EXIT
+	{
+		if (PC && PC->PlayerCameraManager) PC->PlayerCameraManager->Destroy();
+		if (Pawn) Pawn->Destroy();
+		if (PC) PC->Destroy();
+	};
+
+	auto MovePawnTo = [&](const FVector& FloorPt, float YawDeg)
+	{
+		const float HalfH = Pawn->GetCapsuleComponent() ? Pawn->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 88.f;
+		Pawn->SetActorLocation(FloorPt + FVector(0.0, 0.0, HalfH));
+		if (Pawn->GetCharacterMovement()) Pawn->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+		PC->SetControlRotation(FRotator(0.f, YawDeg, 0.f));
+	};
+
+	auto Session = MakeShared<FColdSteelWorldMapSession>();
+	const TArray<FMineCavernMapRoom>& Rooms = MineGen->GetMapRooms();
+	const TArray<FMineCavernMapTunnel>& Tunnels = MineGen->GetMapTunnels();
+
+	auto WalkSegment = [&](const FVector& From, const FVector& To, int32 Steps, float YawDeg)
+	{
+		for (int32 s = 0; s <= Steps; ++s)
+		{
+			const FVector Pt = FMath::Lerp(From, To, double(s) / double(FMath::Max(1, Steps)));
+			MovePawnTo(Pt, YawDeg);
+			Session->DungeonMap.Update(PC);
+		}
+	};
+
+	if (Rooms.Num() >= 1 && !Tunnels.IsEmpty() && !Tunnels[0].CenterlinePoints.IsEmpty())
+	{
+		WalkSegment(Rooms[0].InteriorCenter, FVector(2185.0, -245.0, 185.0), 8, -15.f);
+		WalkSegment(FVector(2185.0, -245.0, 185.0), FVector(2460.0, -545.0, 78.0), 6, -45.f);
+		WalkSegment(FVector(2460.0, -545.0, 78.0), Tunnels[0].CenterlinePoints[0], 6, -45.f);
+	}
+	for (int32 r = 1; r < FMath::Min(3, Rooms.Num()); ++r)
+	{
+		if ((r - 1) < Tunnels.Num())
+		{
+			for (const FVector& Pt : Tunnels[r - 1].CenterlinePoints)
+			{
+				MovePawnTo(Pt, -45.f);
+				Session->DungeonMap.Update(PC);
+			}
+		}
+		MovePawnTo(Rooms[r].InteriorCenter, -45.f);
+		Session->DungeonMap.Update(PC);
+	}
+	const int32 FinalWalkRoom = FMath::Min(2, Rooms.Num() - 1);
+	MovePawnTo(Rooms[FinalWalkRoom].InteriorCenter, -65.f);
+	Session->DungeonMap.Update(PC);
+
+	const FVector2D Size(1280.f, 720.f);
+	TSharedRef<SWidget> MapWidget = MakeColdSteelWorldMap(PC, Session, FSimpleDelegate());
+	FWidgetRenderer Renderer(/*bUseGammaCorrection=*/true, /*bClearTarget=*/true);
+	TStrongObjectPtr<UTextureRenderTarget2D> Target(FWidgetRenderer::CreateTargetFor(Size, TF_Bilinear, false));
+
+	// Warm up 4 ticks so initial map texture & layout settle before Frame 0
+	for (int32 w = 0; w < 4; ++w)
+	{
+		Renderer.DrawWidget(Target.Get(), MapWidget, Size, 0.05f);
+		FTaskGraphInterface::Get().ProcessThreadUntilIdle(ENamedThreads::GameThread);
+	}
+
+	constexpr int32 PreFrames = 8;
+	constexpr int32 PostFrames = 88;
+	constexpr int32 TotalFrames = PreFrames + PostFrames;
+	constexpr float FrameDt = 0.05f; // 20 FPS -> 4.80 seconds total (full near->far wave sweep + echo resonance!)
+	int32 NewlyScouted = 0;
+
+	for (int32 Frame = 0; Frame < TotalFrames; ++Frame)
+	{
+		if (Frame == PreFrames)
+		{
+			NewlyScouted = Session->DungeonMap.RevealNodesByDepth(2);
+			const int32 Shown = FMath::Max(NewlyScouted, Session->DungeonMap.ActiveScoutPulse.NodeHops.Num());
+			Session->ScoutBannerTitle = FString::Printf(TEXT("✦ 矿灯暗号 · 地图探索脉冲（已标出 %d 处矿室轮廓）"), Shown);
+			Session->ScoutBannerDetail = TEXT("智力译码成功 · 揭露前方 2 层矿室 · 中级魔法药水 ×1 · 灵魂 ×180");
+		}
+
+		Renderer.DrawWidget(Target.Get(), MapWidget, Size, FrameDt);
+		FTaskGraphInterface::Get().ProcessThreadUntilIdle(ENamedThreads::GameThread);
+		FlushRenderingCommands();
+
+		TArray<FColor> Pixels;
+		FReadSurfaceDataFlags ReadFlags(RCM_UNorm);
+		ReadFlags.SetLinearToGamma(false);
+		if (FTextureRenderTargetResource* Res = Target->GameThread_GetRenderTargetResource())
+		{
+			Res->ReadPixels(Pixels, ReadFlags);
+		}
+		for (FColor& P : Pixels) P.A = 255;
+		TArray64<uint8> PngBytes;
+		FImageUtils::PNGCompressImageArray(1280, 720, Pixels, PngBytes);
+		const FString FileName = FString::Printf(TEXT("frame_%03d.png"), Frame);
+		FFileHelper::SaveArrayToFile(PngBytes, *FPaths::Combine(OutputDir, FileName));
+	}
+
+	return FString::Printf(
+		TEXT("{\"ok\":true,\"seed\":%d,\"frames\":%d,\"fps\":20,\"newly_scouted\":%d,\"pulsed_nodes\":%d,\"tunnels\":%d}"),
+		MineGen->GeneratedSeed,
+		TotalFrames,
+		NewlyScouted,
+		Session->DungeonMap.ActiveScoutPulse.NodeHops.Num(),
+		Session->DungeonMap.ActiveScoutPulse.HighlightTunnels.Num());
 #endif
 }

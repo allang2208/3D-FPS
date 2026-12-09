@@ -33,6 +33,8 @@
 #include "../UI/ColdSteelStatusModel.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../Skills/ColdSteelSkillRules.h"
+#include "../Dungeons/MineCavernDungeonGenerator.h"
+#include "EngineUtils.h"
 #include "../WorldGeneration/NewPlayerTutorialSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Engine/Engine.h"
@@ -345,6 +347,49 @@ void UFPSCombatHealthComponent::ApplySurvivalDamage(float Amount)
         OnDamage(GetOwner(),Amount,GetDefault<UFPSSurvivalDamage>(),nullptr,nullptr);
 }
 
+float UFPSCombatHealthComponent::ApplyTrueDamage(float Amount, AActor* Source)
+{
+    if(!GetOwner()||!GetOwner()->HasAuthority()||IsDead()||!FMath::IsFinite(Amount)||Amount<=0.f)return 0.f;
+    float Accepted=0.f;
+    float* PreviousReceipt=AcceptedDamageReceipt;
+    AcceptedDamageReceipt=&Accepted;
+    // UFPSSurvivalDamage bypasses armor, Holy/Shield/Frost aegis, and Moonshadow invulnerability
+    // while preserving Invincible dev option, Peach Revive, death/respawn, HUD sync, and red hit flash.
+    OnDamage(GetOwner(),Amount,GetDefault<UFPSSurvivalDamage>(),nullptr,Source);
+    AcceptedDamageReceipt=PreviousReceipt;
+    if(Accepted>0.f && !IsDead())
+    {
+        if(auto* Body=GetOwner()->FindComponentByClass<UFPSPlayerBodyComponent>())
+            Body->RecordAcceptedHit(Source,Accepted,MaxHealth);
+    }
+    return Accepted;
+}
+
+void UFPSCombatHealthComponent::KillFromAbyssFall(AActor* Source)
+{
+    AActor* Actor = GetOwner();
+    if (!Actor || !Actor->HasAuthority() || IsDead()) return;
+    Health = 0.f;
+    ACharacter* Character = Cast<ACharacter>(Actor);
+    APlayerController* PC = Character ? Cast<APlayerController>(Character->GetController()) : nullptr;
+    if (Character && PC)
+    {
+        const auto* GS = GetWorld()->GetGameState();
+        DeathStartedAt = GS ? GS->GetServerWorldTimeSeconds() : GetWorld()->GetTimeSeconds();
+        bDeathFromCrouch = Character->bIsCrouched;
+        if (const auto* FPS = Cast<AFPSGAMECharacter>(Character)) bDeathFromCrouch |= FPS->IsSliding();
+        ApplyPlayerDeath();
+        Actor->ForceNetUpdate();
+        ClientAbyssDeathFeedback();
+        GetWorld()->GetTimerManager().SetTimer(RespawnTimer, this, &UFPSCombatHealthComponent::Respawn, FPSPlayerDeathMotion::RespawnSeconds, false);
+    }
+    if (auto* Model = ColdSteelAuthority::ForPawn(Cast<APawn>(Actor)); Model && Model->RuntimePawn() == Actor)
+    {
+        Model->SyncRuntime();
+    }
+    UE_LOG(LogTemp, Display, TEXT("PLAYER_ABYSS_KILL owner=%s source=%s"), *Actor->GetName(), Source ? *Source->GetName() : TEXT("None"));
+}
+
 void UFPSCombatHealthComponent::ClientApplyM10HowlCripple_Implementation(double ServerExpiresAt)
 {
     if(!GetOwner()||GetOwner()->HasAuthority()||IsDead())return;
@@ -375,6 +420,15 @@ void UFPSCombatHealthComponent::ClientDamageFeedback_Implementation(float Remain
         FString::Printf(TEXT("生命 %.0f / %.0f%s"),RemainingHealth,MaxHealth,RemainingHealth<=0?TEXT(" · 正在复活…"):TEXT("")));
 }
 
+void UFPSCombatHealthComponent::ClientAbyssDeathFeedback_Implementation()
+{
+    const auto* Pawn = Cast<APawn>(GetOwner());
+    auto* PC = Pawn ? Cast<APlayerController>(Pawn->GetController()) : nullptr;
+    if (!PC || !PC->IsLocalController()) return;
+    if (PC->PlayerCameraManager) PC->PlayerCameraManager->StartCameraFade(0.55f, 0.f, 0.65f, FLinearColor(0.08f, 0.f, 0.f), false, false);
+    if (GEngine) GEngine->AddOnScreenDebugMessage(91401, 4.f, FColor::Red, TEXT("坠入深渊 · 即将于营地女神像前复活…"));
+}
+
 void UFPSCombatHealthComponent::ClientPeachRevive_Implementation()
 {
     const auto* Pawn=Cast<APawn>(GetOwner());if(!Pawn||!Pawn->IsLocallyControlled())return;
@@ -392,6 +446,18 @@ void UFPSCombatHealthComponent::Respawn()
     // Capture the final dead state before destroying the old pawn. The new
     // attachment then performs the normal health/stamina/survival reset once.
     if(auto* Model=ColdSteelAuthority::ForPawn(Pawn))Model->SyncRuntime();
+    // In random dungeon (L_QuarryCavern_Subject), EVERY death respawns the player in front of the R8 Goddess Statue!
+    if (UWorld* World = GetWorld())
+    {
+        for (TActorIterator<AMineCavernDungeonGenerator> It(World); It; ++It)
+        {
+            if (IsValid(*It))
+            {
+                It->MarkControllerForGoddessRespawn(Controller);
+                break;
+            }
+        }
+    }
     Controller->UnPossess();
     Pawn->Destroy();
     Mode->RestartPlayer(Controller);
@@ -399,6 +465,12 @@ void UFPSCombatHealthComponent::Respawn()
 
 void UFPSCombatHealthComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
-    GetWorld()->GetTimerManager().ClearTimer(RespawnTimer);
+    if (RespawnTimer.IsValid())
+    {
+        if (UWorld* World = GetWorld(); World && !World->bIsTearingDown)
+        {
+            World->GetTimerManager().ClearTimer(RespawnTimer);
+        }
+    }
     Super::EndPlay(Reason);
 }

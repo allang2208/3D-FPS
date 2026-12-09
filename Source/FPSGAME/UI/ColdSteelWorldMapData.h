@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "ColdSteelDungeonMap.h"
 #include "../WorldGeneration/TemperateIronOutcrops.h"
 #include "UObject/StrongObjectPtr.h"
 #include "Engine/Texture2D.h"
@@ -60,7 +61,14 @@ struct FColdSteelWorldMapData
     TStrongObjectPtr<UTexture2D> ReliefOverlay;
     TStrongObjectPtr<UTexture2D> MineSilhouetteTexture;
     FBox2D MineSilhouetteBounds = FBox2D(ForceInit);
+    TStrongObjectPtr<UTexture2D> MineBasePrePulseSilhouetteTexture;
+    FBox2D MineBasePrePulseSilhouetteBounds = FBox2D(ForceInit);
+    TStrongObjectPtr<UTexture2D> MineScoutPulseContourTexture;
+    TStrongObjectPtr<UTexture2D> MineScoutPulseFillTexture;
+    FBox2D MineScoutPulseBounds = FBox2D(ForceInit);
+    TArray<FMineScoutContourLoop> MineScoutContourLoops;
     uint32 MineSilhouetteRevision = MAX_uint32;
+    uint32 MineScoutPulseSerial = 0;
     bool bDungeon = false;
     bool bMineCavern = false;
     bool bWaitingForDungeon = false;

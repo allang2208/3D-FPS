@@ -63,6 +63,15 @@ double ProductionTreeHealth::RockMaxHealth()
     return FMath::Max(1.,RockBaseHealth*RockHealthScale());
 }
 
+double ProductionTreeHealth::RockMaxHealthForOre(const FString& OreDefinition)
+{
+    double Base=RockBaseHealth;
+    if(OreDefinition==TEXT("iron_ore")||OreDefinition==TEXT("copper_ore"))Base=75.;
+    else if(OreDefinition==TEXT("silver_ore"))Base=95.;
+    else if(OreDefinition==TEXT("gold_ore"))Base=115.;
+    return FMath::Max(1.,Base*RockHealthScale());
+}
+
 double ProductionTreeHealth::RockHealthScale()
 {
     return FMath::Clamp(double(RockHealthScaleCVar.GetValueOnGameThread()),.05,100.);

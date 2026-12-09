@@ -10,7 +10,8 @@ int32 ProductionOreRocks::Shape(uint32 Seed)
 
 FSoftObjectPath ProductionOreRocks::Mesh(const FString& Definition,int32 Form)
 {
-    const TCHAR* Mineral=Definition==TEXT("iron_ore")?TEXT("Iron"):
+    const TCHAR* Mineral=Definition==TEXT("stone")?TEXT("Stone"):
+        Definition==TEXT("iron_ore")?TEXT("Iron"):
         Definition==TEXT("copper_ore")?TEXT("Copper"):
         Definition==TEXT("silver_ore")?TEXT("Silver"):
         Definition==TEXT("gold_ore")?TEXT("Gold"):nullptr;
@@ -24,11 +25,46 @@ const TArray<FSoftObjectPath>& ProductionOreRocks::AllMeshes()
     static const TArray<FSoftObjectPath> Paths=[]
     {
         TArray<FSoftObjectPath> Result;
-        for(const FString Ore:{TEXT("iron_ore"),TEXT("copper_ore"),TEXT("silver_ore"),TEXT("gold_ore")})
+        for(const FString Ore:{TEXT("stone"),TEXT("iron_ore"),TEXT("copper_ore"),TEXT("silver_ore"),TEXT("gold_ore")})
             for(int32 Form=0;Form<ShapeCount;++Form)Result.Add(Mesh(Ore,Form));
         return Result;
     }();
     return Paths;
+}
+
+FSoftObjectPath ProductionOreRocks::CavernHostMaterial()
+{
+    return FSoftObjectPath(TEXT("/Game/WorldGeneration/TemperateHills/OreRocks/MI_OreHost_Cavern.MI_OreHost_Cavern"));
+}
+
+bool ProductionOreRocks::ParseMineralFromMesh(const UStaticMesh* InMesh,FString& OutMineral)
+{
+    OutMineral.Reset();
+    if(!InMesh)return false;
+    const FString Name=InMesh->GetName();
+    if(!Name.StartsWith(TEXT("SM_LS_Rock_0")))return false;
+    if(Name.EndsWith(TEXT("_Stone")))return true;
+    if(Name.EndsWith(TEXT("_Iron"))){OutMineral=TEXT("iron_ore");return true;}
+    if(Name.EndsWith(TEXT("_Copper"))){OutMineral=TEXT("copper_ore");return true;}
+    if(Name.EndsWith(TEXT("_Silver"))){OutMineral=TEXT("silver_ore");return true;}
+    if(Name.EndsWith(TEXT("_Gold"))){OutMineral=TEXT("gold_ore");return true;}
+    return false;
+}
+
+FString ProductionOreRocks::DisplayNameForOre(const FString& OreDefinition)
+{
+    if(OreDefinition==TEXT("iron_ore"))return TEXT("含铁岩块");
+    if(OreDefinition==TEXT("copper_ore"))return TEXT("含铜岩块");
+    if(OreDefinition==TEXT("silver_ore"))return TEXT("含银岩块");
+    if(OreDefinition==TEXT("gold_ore"))return TEXT("含金岩块");
+    return TEXT("石块");
+}
+
+bool ProductionOreRocks::HasEmbeddedRoot(const UStaticMesh& Rock)
+{
+    FString Unused;
+    const FBox Box=Rock.GetBoundingBox();
+    return Box.Min.Z<=-10.0 && Box.Max.Z>15.0 && ParseMineralFromMesh(&Rock,Unused);
 }
 
 FTransform ProductionOreRocks::Placement(const UStaticMesh& Rock,uint32 Seed,

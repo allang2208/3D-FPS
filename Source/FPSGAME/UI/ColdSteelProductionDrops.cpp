@@ -1,6 +1,7 @@
 #include "ColdSteelStatusModel.h"
 #include "../FPSGAMECharacter.h"
 #include "../Dungeons/DungeonRoomSubsystem.h"
+#include "../Dungeons/MineCavernOreCluster.h"
 #include "../Production/ProductionResource.h"
 #include "../Development/DevelopmentEnvironmentObject.h"
 #include "../Production/ProductionHarvestAssets.h"
@@ -14,7 +15,8 @@ bool UColdSteelStatusModel::StageProductionDrops(FColdSteelProfile& State,const 
 {
     auto* World = Target.World.Get();
     const auto* DevelopmentObject = Target.DevelopmentObject.Get();
-    if (!DevelopmentObject && (!World || !World->WorldId.IsValid())) return false;
+    const auto* CavernCluster = Target.CavernCluster.Get();
+    if (!DevelopmentObject && !CavernCluster && (!World || !World->WorldId.IsValid())) return false;
     FVector Forward=Target.Direction;Forward.Z=0;if(!Forward.Normalize())Forward=FVector::ForwardVector;
     const FVector Side=FVector::CrossProduct(FVector::UpVector,Forward);
     // 树桩（bStump）没有倒树轴向：不做倒树计划，掉落像岩块那样绕目标散落。
@@ -35,7 +37,7 @@ bool UColdSteelStatusModel::StageProductionDrops(FColdSteelProfile& State,const 
             {
                 auto Item=CreateItem(Definition,Definition==TEXT("wood")?1:Amount);
                 if(Item.Data.IsEmpty()){Message=TEXT("材料目录缺失，原资源保留");return false;}
-                Item.bFreshMinedIron = World && !DevelopmentObject && Target.Layer==1 && Definition==TEXT("iron_ore");
+                Item.bFreshMinedIron = (World || CavernCluster) && !DevelopmentObject && Target.Layer==1 && Definition==TEXT("iron_ore");
                 FVector Position=Target.Transform.GetLocation();
                 if(bTreeFall)Position=Fall.Pivot+FallenAxis*(90+Index*95)+Side*Random.FRandRange(-22,22);
                 else Position+=FVector(Random.FRandRange(-65,65),Random.FRandRange(-65,65),0);
@@ -49,6 +51,26 @@ bool UColdSteelStatusModel::StageProductionDrops(FColdSteelProfile& State,const 
                     Position = Floor.ImpactPoint;
                     Normal = Floor.ImpactNormal;
                     StampProductionDrop(Item);
+                }
+                else if (CavernCluster)
+                {
+                    FHitResult Floor;
+                    FCollisionQueryParams TraceParams(SCENE_QUERY_STAT(CavernOreDropGround), true, CavernCluster);
+                    const UWorld* Scene = GetWorld();
+                    const bool bHit = Scene && (
+                        Scene->LineTraceSingleByChannel(Floor, Position + FVector(0,0,160), Position - FVector(0,0,260), ECC_Visibility, TraceParams) ||
+                        Scene->LineTraceSingleByChannel(Floor, Target.Transform.GetLocation() + FVector(0,0,160), Target.Transform.GetLocation() - FVector(0,0,260), ECC_Visibility, TraceParams));
+                    if (bHit)
+                    {
+                        Position = Floor.ImpactPoint;
+                        Normal = Floor.ImpactNormal;
+                    }
+                    else
+                    {
+                        Position = Target.Transform.GetLocation();
+                        Normal = FVector::UpVector;
+                    }
+                    Item.HarvestWorldId.Invalidate();
                 }
                 else
                 {

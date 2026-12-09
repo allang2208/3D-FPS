@@ -99,4 +99,8 @@ public:
 	/** Audits Mine Cavern War-Fog fixes + gamedev room scouting + RevealNodesByDepth and renders live Slate GPU M-map PNGs. */
 	UFUNCTION(BlueprintCallable, Category = "Dungeon Event|QA")
 	static FString CaptureMineCavernMapQA(const FString& OutputDir);
+
+	/** Renders a 78-frame live Slate GPU sequence (20 FPS) of the Mine Cavern Map golden room-contour exploration pulse for GIF review. */
+	UFUNCTION(BlueprintCallable, Category = "Dungeon Event|QA")
+	static FString CaptureMineScoutPulseGifFrames(const FString& OutputDir);
 };

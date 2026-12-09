@@ -92,7 +92,9 @@ TArray<FName> GetExclusivePool(EDungeonEventScope Scope)
 			FName(TEXT("toxicGasVent")),
 			FName(TEXT("minersRationCache")),
 			FName(TEXT("canaryCage")),
-			FName(TEXT("mineSpiritShrine"))
+			FName(TEXT("mineSpiritShrine")),
+			FName(TEXT("karstMineralSpring")),
+			FName(TEXT("lanternCode"))
 		};
 	default:
 		return {};
@@ -113,6 +115,8 @@ const TCHAR* GetEventEditorLabel(FName EventId)
 	if (EventId == FName(TEXT("minersRationCache")))   return TEXT("MinersRationCache");
 	if (EventId == FName(TEXT("canaryCage")))          return TEXT("CanaryCage");
 	if (EventId == FName(TEXT("mineSpiritShrine")))    return TEXT("MineSpiritShrine");
+	if (EventId == FName(TEXT("karstMineralSpring")))  return TEXT("KarstMineralSpring");
+	if (EventId == FName(TEXT("lanternCode")))         return TEXT("LanternCode");
 	return TEXT("Event");
 }
 

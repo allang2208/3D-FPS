@@ -266,26 +266,91 @@ bool FColdSteelWorldMapData::RefreshSmithDestination()
 bool FColdSteelWorldMapData::RefreshMineSilhouette(UWorld* World, FColdSteelDungeonMap& Discovery)
 {
     if (!bMineCavern || !World || !Discovery.IsMineCavern()) return false;
-    if (MineSilhouetteTexture.IsValid() && MineSilhouetteRevision == Discovery.Revision) return false;
-    FBox2D SilBounds(ForceInit);
-    int32 TexW = 0, TexH = 0;
-    TArray<FColor> Pixels;
-    if (!Discovery.BuildMineSilhouettePixels(World, SilBounds, TexW, TexH, Pixels) || TexW <= 0 || TexH <= 0)
-        return false;
-    UTexture2D* Tex = UTexture2D::CreateTransient(TexW, TexH, PF_B8G8R8A8, NAME_None,
-        TConstArrayView64<uint8>(reinterpret_cast<const uint8*>(Pixels.GetData()), Pixels.Num() * sizeof(FColor)));
-    if (!Tex) return false;
-    Tex->NeverStream = true;
-    Tex->SRGB = true;
-    Tex->Filter = TF_Bilinear;
-    Tex->AddressX = TA_Clamp;
-    Tex->AddressY = TA_Clamp;
-    Tex->LODGroup = TEXTUREGROUP_UI;
-    Tex->UpdateResource();
-    MineSilhouetteTexture.Reset(Tex);
-    MineSilhouetteBounds = SilBounds;
-    MineSilhouetteRevision = Discovery.Revision;
-    return true;
+    const bool bNeedSil = !(MineSilhouetteTexture.IsValid() && MineSilhouetteRevision == Discovery.Revision);
+    const uint32 PulseSerial = Discovery.ActiveScoutPulse.Serial;
+    const bool bNeedPulse = (PulseSerial != 0 && MineScoutPulseSerial != PulseSerial);
+    if (!bNeedSil && !bNeedPulse) return false;
+
+    auto MakeTransientUiTex = [](int32 W, int32 H, const TArray<FColor>& Pixels) -> UTexture2D*
+    {
+        UTexture2D* Tex = UTexture2D::CreateTransient(W, H, PF_B8G8R8A8, NAME_None,
+            TConstArrayView64<uint8>(reinterpret_cast<const uint8*>(Pixels.GetData()), Pixels.Num() * sizeof(FColor)));
+        if (!Tex) return nullptr;
+        Tex->NeverStream = true;
+        Tex->SRGB = true;
+        Tex->Filter = TF_Bilinear;
+        Tex->AddressX = TA_Clamp;
+        Tex->AddressY = TA_Clamp;
+        Tex->LODGroup = TEXTUREGROUP_UI;
+        Tex->UpdateResource();
+        return Tex;
+    };
+
+    bool bUpdated = false;
+    if (bNeedSil)
+    {
+        FBox2D SilBounds(ForceInit);
+        int32 TexW = 0, TexH = 0;
+        TArray<FColor> Pixels;
+        if (Discovery.BuildMineSilhouettePixels(World, SilBounds, TexW, TexH, Pixels) && TexW > 0 && TexH > 0)
+        {
+            if (UTexture2D* Tex = MakeTransientUiTex(TexW, TexH, Pixels))
+            {
+                MineSilhouetteTexture.Reset(Tex);
+                MineSilhouetteBounds = SilBounds;
+                MineSilhouetteRevision = Discovery.Revision;
+                bUpdated = true;
+            }
+        }
+    }
+
+    if (bNeedPulse)
+    {
+        FBox2D PreBounds(ForceInit);
+        int32 PreW = 0, PreH = 0;
+        TArray<FColor> PrePixels;
+        if (Discovery.BuildMineSilhouettePixels(World, PreBounds, PreW, PreH, PrePixels, &Discovery.ActiveScoutPulse) && PreW > 0 && PreH > 0)
+        {
+            if (UTexture2D* PreTex = MakeTransientUiTex(PreW, PreH, PrePixels))
+            {
+                MineBasePrePulseSilhouetteTexture.Reset(PreTex);
+                MineBasePrePulseSilhouetteBounds = PreBounds;
+                bUpdated = true;
+            }
+        }
+        else
+        {
+            MineBasePrePulseSilhouetteTexture.Reset();
+            MineBasePrePulseSilhouetteBounds = FBox2D(ForceInit);
+        }
+
+        FBox2D PulseBounds(ForceInit);
+        int32 PulseW = 0, PulseH = 0;
+        TArray<FColor> ContourPixels, FillPixels;
+        TArray<FMineScoutContourLoop> Loops;
+        if (Discovery.BuildMineScoutPulseOverlay(World, PulseBounds, PulseW, PulseH, ContourPixels, FillPixels, Loops) && PulseW > 0 && PulseH > 0)
+        {
+            UTexture2D* ContourTex = MakeTransientUiTex(PulseW, PulseH, ContourPixels);
+            UTexture2D* FillTex = MakeTransientUiTex(PulseW, PulseH, FillPixels);
+            if (ContourTex && FillTex)
+            {
+                MineScoutPulseContourTexture.Reset(ContourTex);
+                MineScoutPulseFillTexture.Reset(FillTex);
+                MineScoutPulseBounds = PulseBounds;
+                MineScoutContourLoops = MoveTemp(Loops);
+                MineScoutPulseSerial = PulseSerial;
+                bUpdated = true;
+            }
+        }
+        else if (PulseSerial != 0)
+        {
+            MineScoutPulseContourTexture.Reset();
+            MineScoutPulseFillTexture.Reset();
+            MineScoutContourLoops.Reset();
+            MineScoutPulseSerial = PulseSerial;
+        }
+    }
+    return bUpdated;
 }
 
 bool FColdSteelWorldMapData::RefreshMineCavernLandmarks(UWorld* World)

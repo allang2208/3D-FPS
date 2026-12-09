@@ -23,5 +23,13 @@
 - 在 `ADungeonRandomEventNode::ResolveChoiceOnAuthority`（`Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp`）中：
   1. **禁止在各分支零散调用 `NotifyWarehouseUpgradeCommitted()` 而不递增版本号**：统一在所有物品扣减/奖励发放/回蓝/状态附加/`Claimed` 写完后的函数末尾，对远端客机（`!PC->IsLocalController()`）原子递增一次 `++RevState.CampfireInventoryRevision`、`CommitState` 并调用单次 `PS->NotifyWarehouseUpgradeCommitted()`；确保客机 `bCampfireInventoryChanged == true` 且全量采纳本轮变更。
   2. **消耗已装备物品后立即刷新角色外观**：消耗 `Place == 1` 已装备火把等随身供品后，立即在权威/主机端调用 `Char->ApplyColdSteelProfile(Model)`，消除手部 1P/3P 残影火把（客机侧随 `bCampfireInventoryChanged` 同样自动触发 `ApplyColdSteelProfile`）。
-  3. **全局共享节点侦察广播全队**：地牢随机事件节点为全队一次性共享节点，触发 `RevealMapDepth > 0` 时遍历 `World->GetPlayerControllerIterator()` 向所有玩家调用 `ClientRevealDungeonMapNodes(RevealMapDepth)`，避免仅触发者开图而队友失明。
-  4. **专用服零表现预算**：`NM_DedicatedServer` 下严格跳过 3D 体积活火、Niagara 毒雾/火星、点光源与 2D 提示音效，同时保持权威逻辑、碰撞、状态复制与 `ForceNetUpdate()` 完整。
+  3. **全局共享节点侦察广播全队（触发者自动开图 / 队友静默揭雾）**：地牢随机事件节点为全队一次性共享节点，触发 `RevealMapDepth > 0` 时对触发玩家发 `ClientRevealDungeonMapNodes(Depth, bAutoOpenMap=true, ...)`（遇伏击/死亡时跳过开图），对其余队友遍历 `World->GetPlayerControllerIterator()` 发 `bAutoOpenMap=false`，既合作共享探图成果又不打断队友战斗。
+  4. **专用服零表现预算**：`NM_DedicatedServer` 下严格跳过 3D 体积活火、Niagara 毒雾/火星、点光源、2D 提示音效以及 `SetBeaconActive` 内的 `CreateDynamicMaterialInstance`（如 `lanternCode` 槽 1 灯罩 MID）与换材操作，同时保持权威逻辑、碰撞、状态复制与 `ForceNetUpdate()` 完整。
+
+## 4. Listen Server 客机解谜主机表现同步与多人女神像复活避让（`2026-12-09`）
+
+- **Listen Server 客机完成共享事件必须同步主机视觉**：
+  - UE 的 `OnRep_ConsumedState()` 仅在客户端触发，**不会在 Listen Server 主机本地触发**；若 `MarkCompletedLocally(PC)` 用 `if (!PC || PC->IsLocalController())` 门控 `SetBeaconActive(false)`，远端客机解完 `lanternCode` / `karstMineralSpring` / `mysteryChest` 后主机端的光柱、摩斯脉冲灯罩与宝箱盖会永久残亮。
+  - 正确写法：在 `GetNetMode() != NM_DedicatedServer` 下，只要 `bConsumedOnServer == true` 或 `PC->IsLocalController()`，即立即关闭本地信标/灯罩并播放开盖动画，同时清除本地主机控制器的准星高亮。
+- **地牢多人复活防叠人与地面射线通道**：
+  - `AMineCavernDungeonGenerator::GetCavernCampGoddessRespawnTransform` 探测地面必须使用 `ECC_WorldStatic`（严禁用 `ECC_Visibility`，否则会打中站在复活点的队友胶囊把新复活玩家抬到半空），并围绕雕像正前方探测 `5` 处扇面槽位（`0°, ±26°, ±50°`）避开 `115 cm` 内所有活体玩家。

@@ -9,6 +9,7 @@
 #include "../Production/ProductionTreeFallPlan.h"
 #include "../Production/ProductionTreeHealth.h"
 #include "../FPSGAMECharacter.h"
+#include "../Dungeons/MineCavernOreCluster.h"
 #include "../WorldGeneration/TemperateHillsWorld.h"
 #include "Dom/JsonObject.h"
 #include "Serialization/JsonSerializer.h"
@@ -278,7 +279,7 @@ bool UColdSteelStatusModel::CommitHarvestStrike(FProductionResource& Target, boo
 {
     Depleted=false;
     const auto* Tool=ActiveProductionTool();
-    if ((!Target.World.IsValid() && !Target.DevelopmentObject.IsValid()) || Target.Id.IsEmpty() || !Tool) return false;
+    if ((!Target.World.IsValid() && !Target.DevelopmentObject.IsValid() && !Target.CavernCluster.IsValid()) || Target.Id.IsEmpty() || !Tool) return false;
     // 幼树成熟门禁只约束整树目标；树桩是独立目标，任何时候都能劈（2026-09-28）。
     if(Target.Layer==0 && !Target.bStump && HasTreeGrowth(Target.Id) && !IsTreeMature(Target.Id))
     { Message=TEXT("树木正在生长，成熟后才能再次砍伐");return false; }
@@ -388,14 +389,17 @@ bool UColdSteelStatusModel::CommitRockStrike(FProductionResource& Target,const F
 {
     Depleted=false;
     const double Damage=ProductionTreeHealth::StrikeDamage(ToolStats);
-    const bool bTemporary = Target.DevelopmentObject.IsValid();
-    const float Before=FMath::Clamp(bTemporary ? Target.DevelopmentHealthRatio : RockHealthRatio(Target.Id),0.f,1.f);
+    AMineCavernOreCluster* Cavern=Target.CavernCluster.Get();
+    const bool bTemporary = Target.DevelopmentObject.IsValid() || (Cavern != nullptr);
+    const float Before=FMath::Clamp(Cavern ? Cavern->GetNodeHealthRatio(Target.CavernNodeIndex)
+        : (bTemporary ? Target.DevelopmentHealthRatio : RockHealthRatio(Target.Id)),0.f,1.f);
     if(Before<=0.f){Message=TEXT("此处资源已经采尽");return false;}
     const double Remaining=double(Before)*Target.MaxHealth-Damage;
     SyncRuntime(); auto P=Snapshot();
     if(Remaining>0.)
     {
-        if (bTemporary) Target.DevelopmentHealthRatio = float(Remaining/Target.MaxHealth);
+        if (Cavern) Cavern->SetNodeHealthRatio(Target.CavernNodeIndex, float(Remaining/Target.MaxHealth));
+        else if (bTemporary) Target.DevelopmentHealthRatio = float(Remaining/Target.MaxHealth);
         else
         {
             P.RockHealth.Add(Target.Id,float(Remaining/Target.MaxHealth));
@@ -418,6 +422,10 @@ bool UColdSteelStatusModel::CommitRockStrike(FProductionResource& Target,const F
     {
         P.RockHealth.Add(Target.Id,0.f);
         P.HarvestProgress.Add(Target.Id,FProductionResource::RequiredHits);
+    }
+    else if (Cavern)
+    {
+        Cavern->SetNodeHealthRatio(Target.CavernNodeIndex, 0.f);
     }
     if(!CommitState(MoveTemp(P)))return false;
     Depleted=true;

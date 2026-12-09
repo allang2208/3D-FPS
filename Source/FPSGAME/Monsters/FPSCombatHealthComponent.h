@@ -16,6 +16,10 @@ public:
     UFUNCTION(BlueprintPure, Category="Combat") bool IsInvulnerable() const;
     float DamageAfterArmor(float Damage,const UDamageType* Type,AActor* Attacker=nullptr) const;
     void ApplySurvivalDamage(float Amount);
+    /** Armor/shield/moonshadow-bypassing true damage (e.g. dungeon event traps); returns accepted damage dealt. */
+    float ApplyTrueDamage(float Amount, AActor* Source = nullptr);
+    /** Instant lethal environmental abyss fall (e.g. M4 chasm bridge): bypasses invuln/aegis/Peach-revive so player never revives trapped in a pit. */
+    void KillFromAbyssFall(AActor* Source = nullptr);
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
     /**
      * 滞延回放位姿查询：服务端按 25Hz 录制本目标的胶囊中轴（中心+头顶）环形历史，
@@ -40,6 +44,7 @@ private:
     UFUNCTION(Client,Reliable) void ClientApplyM10HowlCripple(double ServerExpiresAt);
     UFUNCTION(Client,Reliable) void ClientApplyM27HitStatus(AActor* Source, bool bPounce, bool bBleeding, double ServerHitAt);
     UFUNCTION(Client,Unreliable) void ClientDamageFeedback(float RemainingHealth);
+    UFUNCTION(Client,Reliable) void ClientAbyssDeathFeedback();
     UFUNCTION(Client,Reliable) void ClientPeachRevive();
     void Respawn();
     void RecordLagPose();

@@ -27,4 +27,10 @@
 
 - 三视图生成遵循「全实体贴地无悬浮火苗/无文字/主体与摆件分层清晰」；
 - Blender 精修统一对齐 `+X` 正面朝向、底台微埋 `Z = -2.0 cm` 贴合起伏地形、BVH-360 校验 `0` 背面，细小亮点部位（如金丝雀黑曜石双眼）采用局部 Taubin 平滑 + 独立高光次材质槽；
-- UE5 入库后统一满足：无损 Nanite（`fallback_percent_triangles = 1.0`）、2K PBR（`never_stream = False`）、4 凸包简单碰撞（`CTF_USE_DEFAULT`，禁止 `195k` 面复杂碰撞）、水密单面（`two_sided = False`），事件锚点与光柱交由 `ADungeonRandomEventNode` 统一管理（交互完成 100% 熄灭光柱）。
+- UE5 入库后统一满足：无损 Nanite（`fallback_percent_triangles = 1.0`、`explicit_tangents = True`）、2K PBR（`never_stream = False`）、4 凸包简单碰撞（`CTF_USE_DEFAULT`，禁止 `195k` 面复杂碰撞，且**必须回读断言 `convex_elems >= 1`**，防 `-NullRHI` 下漏建碰撞导致 `[E]` 无法聚焦）、水密单面（`two_sided = False`），事件锚点与光柱交由 `ADungeonRandomEventNode` 统一管理（交互完成 100% 熄灭光柱）。
+
+## 5. 环境房型绑定、零 Tick 材质状态联动与伏击预载（`2026-12-09`）
+
+- **环境主题小房专属绑定**：如 `karstMineralSpring`（喀斯特滴水石泉）仅应刷在潮湿/溶洞过渡小房，需在 `mine_cavern_catalog.json` 标注 `bIsWetKarstRoom`（12 间：`M3/M9/M10/M12/M16/M17/M19/M20/M23/M24/M25/M26`），并在 `MineCavernDungeonGenerator` 主调度与单房兜底双路径强制校验与改道，配合 40+ 种子审计确认 `0` 违规。
+- **零 Tick HLSL 材质状态随信标联动**：如 `lanternCode`（矿灯暗号）拆分菲涅尔灯罩为独立槽 1（`M_CAV_LanternCode_Lens`），由材质内 `Time` 驱动零 CPU Tick 的 `· · · —` 摩斯脉冲，通过单一 `SignalActive` 参数与 `SetBeaconActive(bool)` 绑定——事件完成熄灭金色光柱时灯罩同步切为暗色烟熏玻璃（专用服跳过 MID 创建）。
+- **新增伏击怪同步入预载池**：事件分支引入新精英伏击怪（如 `lanternCode` 顺光失败刷新 `ABlueCrystalOreSpider`）时，必须同步写入 `MonsterPreloadRegistry::GatherQuarryCavernPaths`，避免首次伏击触发同步加载卡顿。

@@ -24,3 +24,15 @@
   - 仅在 `Revision` 变化时重建纹理，常规每帧单次 Draw Call；未探岔口自然软雾渐隐不画假封墙，房间标题锚定可行走北缘并做视口防裁切与防重叠避让。
 - **前沿 BFS 事件侦察（`RevealNodesByDepth`）**：
   - 已访房间零耗跳数，按深度向前沿未知房间扩散（相邻侦察冰蓝虚线、事件侦察暖金虚线、领主房绯红虚线，未侦察区 100% 隐藏）。
+
+## 3. 全探索事件自动开图与波纹由近及远逐级显影（`2026-12-09`）
+
+- **自动开图输入解锁顺序（`FPSGAMEPlayerController::ClientRevealDungeonMapNodes_Implementation`）**：
+  - `OpenWorldMap()` 会拦截 `IsMoveInputIgnored() / IsLookInputIgnored() / bShowMouseCursor`；因此触发玩家侧必须先调 `CloseDungeonRandomEvent()` 恢复游戏输入态，再调 `OpenWorldMap()`（遇伏击 `TrapAmbush` 或已死亡时跳过自动开图防锁死操作）；联机队友仅传 `bAutoOpenMap = false` 静默揭雾并排队脉冲，不抢占队友屏幕。
+- **双态剪影 + `48×48` 顶点径向遮罩（零自定义着色器 / 零逐帧纹理上传）**：
+  - `RevealNodesByDepth` 快照 `NewlyRevealedNodes`、`UpgradedFromAdjacentNodes` 与基于真实步行网格的精确径向距离 `NodeCenterDistCm / MaxWaveRadiusCm`；
+  - `BuildMineSilhouettePixels(..., PrePulseMask)` 输出脉冲前基础剪影 `MineBasePrePulseSilhouetteTexture`（新房 100% 隐于暗雾、相邻升级房保持冰蓝）；
+  - `SColdSteelWorldMap` 以单一波前时钟 `ComputeScoutWavefront()` 通过 `PaintRadialMaskedTexture`（`48×48` 细分网格 `FSlateDrawElement::MakeCustomVerts` 按每顶点与 `OriginXY` 的世界距离计算 Alpha 与白金蚀刻高亮）同步驱动剪影揭幕、内腔金雾、轮廓光晕、矿道分段光流、Marching-Squares 曲线蚀刻、逐房发现光爆以及按距离升序防跳动的房间标签/地标淡入；主波前结束后自动回落单次 `MakeBox`。
+- **跨局唯一性防漏播（`PlayedScoutPulseLayout`）**：
+  - `FColdSteelDungeonMap::ResetExploration()` 会重置 `ActiveScoutPulse.Serial = 0`，但持久化在 `FColdSteelWorldMapSession` 上的 `PlayedScoutPulseSerial` 跨局留存；必须同时记录 `PlayedScoutPulseLayout` 并按 `(LayoutSerial, Pulse.Serial)` 组合判重，防止第二局首个探索事件因 `1 == 1` 静默跳过动画。
+- **无头 Slate GPU GIF 验证**：可复用 `UDungeonEventSystemTools::CaptureMineScoutPulseGifFrames`（`FWidgetRenderer` 离屏抓取 96 帧 `20 FPS` 序列）快速检验波纹节奏、标签防重叠与顶部横幅安全区。

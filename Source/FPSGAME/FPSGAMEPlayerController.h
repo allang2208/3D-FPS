@@ -49,8 +49,8 @@ public:
     bool IsDungeonRandomEventOpen() const { return ActiveDungeonEventDialogue != nullptr; }
     UFUNCTION(Server, Reliable) void ServerResolveDungeonRandomEvent(class ADungeonRandomEventNode* Node, int32 ChoiceIndex);
     UFUNCTION(Client, Reliable) void ClientDungeonRandomEventResult(class ADungeonRandomEventNode* Node, uint8 OutcomeType, const FString& ResultNarrative, const FString& SummaryBadge, float TrueDamageDealt, bool bConsumed);
-    /** Reveals Depth room hops ahead on this player's local dungeon map (gamedev F-REVEAL-NODES scouting hook). */
-    UFUNCTION(Client, Reliable) void ClientRevealDungeonMapNodes(int32 Depth);
+    /** Reveals Depth room hops ahead on this player's local dungeon map, optionally auto-opening the map with golden contour pulse VFX. */
+    UFUNCTION(Client, Reliable) void ClientRevealDungeonMapNodes(int32 Depth, bool bAutoOpenMap, const FString& BannerTitle, const FString& BannerDetail);
     /** 开发面板打开期间与背包共用右侧 HUD 让位规则。 */
     UColdSteelHUDWidget* GetColdSteelHUD() const { return ColdSteelHUD; }
     /** 训练靶命中只回传给实际攻击者的 HUD，避免全服广播/客户端过滤。 */

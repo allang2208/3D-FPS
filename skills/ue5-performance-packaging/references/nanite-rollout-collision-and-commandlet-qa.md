@@ -15,7 +15,7 @@
 
 - **禁止在 65k–200k 高模道具上保留 `CTF_USE_COMPLEX_AS_SIMPLE`**：
   - 单个 195k 面复杂碰撞网格会让 Chaos 物理内存与每帧扫掠成本暴涨；实际交互系统 `ColdSteelWorldInteraction` 的准星聚焦射线走 `ECC_Visibility` 且 `bTraceComplex = false`，使用紧致简单凸包即可兼顾阻挡与交互命中。
-  - 统一通过 `StaticMeshEditorSubsystem`（`-run=pythonscript` 命令行模式下使用 `u.get_editor_subsystem(u.StaticMeshEditorSubsystem) or u.new_object(u.StaticMeshEditorSubsystem)`）执行 `remove_collisions` → `set_convex_decomposition_collisions(sm, 4, 16, 50000)`，并以 `get_simple_collision_count + get_convex_collision_count` 校验凸包数（避免仅查 `get_simple_collision_count` 误加冗余 Box），再设 `collision_trace_flag = CTF_USE_DEFAULT`、`double_sided_geometry = False`（9 个事件高模实测由 `1,611,543` 复杂三角面降至 `36` 凸包，降幅 >99.9%）。
+  - 统一通过 `StaticMeshEditorSubsystem`（**关键避坑**：UE 5.8 `-NullRHI` / `-ExecutePythonScript` 下 `u.get_editor_subsystem(u.StaticMeshEditorSubsystem)` 常返回 `None`，若同时设 `auto_generate_collision = False` 会静默产出 `0` 凸包导致玩家穿模且 `[E]` 准星 `bTraceComplex = false` 失灵！必须写 **`sm_sub = u.get_editor_subsystem(u.StaticMeshEditorSubsystem) or u.new_object(u.StaticMeshEditorSubsystem)`**）执行 `remove_collisions` → `set_convex_decomposition_collisions(sm, 4, 16, 50000)`，再设 `collision_trace_flag = CTF_USE_DEFAULT`、`double_sided_geometry = False`，**保存前强制回读 `len(body_setup.agg_geom.convex_elems) >= 1`**；重建 Nanite 切线同步调用 `u.PlazaInstanceTools.build_nanite_data(sm)` 以确保 `explicit_tangents = True` 真正落盘。
 - **水密高模关闭冗余双面材质**：经 Blender BVH-360 验证背面为 `0` 的水密网格，应将主材质 `two_sided = False`，避免 Nanite/光栅化额外开销并需在真 Nanite D3D12 实拍下复核薄结构（如鸟笼细条）无背面漏洞。
 - **贴图流式红线**：事件/道具 PBR 贴图上限 2K（`max_texture_size <= 2048`），`never_stream = False`，严禁锁常驻触发显存红条。
 

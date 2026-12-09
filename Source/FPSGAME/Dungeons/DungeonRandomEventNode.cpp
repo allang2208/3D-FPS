@@ -14,11 +14,13 @@
 #include "../Skills/FPSFireMagicComponent.h"
 #include "../Skills/FPSFireballProjectile.h"
 #include "../Skills/MeteorAssets.h"
+#include "../Survival/FPSSurvivalComponent.h"
 #include "../UI/ColdSteelCurrency.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../UI/ColdSteelWorldInteraction.h"
 #include "../WorldGeneration/FluidPresentationSubsystem.h"
 #include "../WorldGeneration/VillageInteriorLighting.h"
+#include "Components/AudioComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -29,8 +31,19 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
+#include "NavigationData.h"
+#include "NavigationPath.h"
 #include "NavigationSystem.h"
+#include "NavMesh/NavMeshBoundsVolume.h"
+#include "EngineUtils.h"
+#if WITH_EDITOR
+#include "Builders/CubeBuilder.h"
+#include "Components/BrushComponent.h"
+#include "Engine/Polys.h"
+#include "Model.h"
+#endif
 #include "Net/UnrealNetwork.h"
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
@@ -65,6 +78,14 @@ constexpr TCHAR CanaryCageMeshAssetPath[] =
 	TEXT("/Game/Dungeons/UniversalEvents/MineEvents/Meshes/SM_DungeonEvent_CanaryCage.SM_DungeonEvent_CanaryCage");
 constexpr TCHAR MineSpiritShrineMeshAssetPath[] =
 	TEXT("/Game/Dungeons/UniversalEvents/MineEvents/Meshes/SM_DungeonEvent_MineSpiritShrine.SM_DungeonEvent_MineSpiritShrine");
+constexpr TCHAR KarstMineralSpringMeshAssetPath[] =
+	TEXT("/Game/Dungeons/UniversalEvents/MineEvents/Meshes/SM_DungeonEvent_KarstMineralSpring.SM_DungeonEvent_KarstMineralSpring");
+constexpr TCHAR KarstMineralSpringWaterMeshAssetPath[] =
+	TEXT("/Game/Dungeons/UniversalEvents/MineEvents/Meshes/SM_DungeonEvent_KarstMineralSpring_Water.SM_DungeonEvent_KarstMineralSpring_Water");
+constexpr TCHAR KarstMineralSpringDripAudioAssetPath[] =
+	TEXT("/Game/ForestPathStudy/VillageRegion/QuarryCavern/Audio/SC_CAV_T2_StalactiteDrips_RandomMix.SC_CAV_T2_StalactiteDrips_RandomMix");
+constexpr TCHAR LanternCodeMeshAssetPath[] =
+	TEXT("/Game/Dungeons/UniversalEvents/MineEvents/Meshes/SM_DungeonEvent_LanternCode.SM_DungeonEvent_LanternCode");
 constexpr TCHAR ApprovedCampfireFlameAssetPath[] =
 	TEXT("/Game/Building/Campfire20261013/TorchFire/NS_CampfireTorchFire.NS_CampfireTorchFire");
 constexpr TCHAR HearthFlameVolumeMeshAssetPath[] =
@@ -137,6 +158,29 @@ constexpr float CanaryCageSafeManaRestoreRatio = 0.15f;
 constexpr float MineSpiritShrineFoodHealHpRatio = 0.25f;
 constexpr float MineSpiritShrinePrayerManaRatio = 0.10f;
 
+/** Tunable framework parameters for Karst Mineral Spring (karstMineralSpring, wet/karst small rooms only). */
+constexpr float KarstSpringDrinkHydrationGain = 45.f;
+constexpr float KarstSpringDrinkSanityGain = 25.f;
+constexpr float KarstSpringDrinkHealHpRatio = 0.15f;
+constexpr float KarstSpringDrinkFailHydrationGain = 15.f;
+constexpr float KarstSpringChillDurationSec = 180.f;
+constexpr float KarstSpringCollectHydrationGain = 15.f;
+constexpr float KarstSpringWashHydrationGain = 20.f;
+constexpr float KarstSpringWashSanityGain = 12.f;
+const FVector KarstSpringAudioLocalPos(-4.f, -2.f, 26.f);
+
+/** Tunable framework parameters for Miner's Signal Lantern Post (lanternCode, Gold scout + ambush). */
+constexpr double LanternCodeDecodeBaseRatePct = 40.0;
+constexpr double LanternCodeFollowBaseRatePct = 35.0;
+constexpr int32 LanternCodeDecodeRevealDepth = 2;
+constexpr int32 LanternCodeSafeRevealDepth = 1;
+constexpr int64 LanternCodeDecodeSouls = 180;
+constexpr int64 LanternCodeFollowSoulsMin = 280;
+constexpr int64 LanternCodeFollowSoulsMax = 440;
+constexpr int64 LanternCodeFollowEnhancementStones = 2;
+constexpr int64 LanternCodeSafeSouls = 80;
+constexpr float LanternCodeSafeManaRestoreRatio = 0.12f;
+
 /** Exact local-space iron brazier charcoal center (cm) measured from SM_DungeonEvent_MineSpiritShrine. */
 const FVector MineSpiritShrineFlameLocalPos(17.7f, -21.1f, 85.9f);
 const FVector MineSpiritShrineHearthLightLocalPos(17.7f, -21.1f, 119.0f);
@@ -168,26 +212,28 @@ constexpr float MysteryChestFinalOpenRollDeg = -106.f;
 /** Total duration of weighted 4-phase chest lid opening swing (seconds). */
 constexpr float MysteryChestOpenDurationSec = 0.95f;
 
-/** Default grounded warm-amber beacon fill light intensity (cd), compliant with ue5-lighting-workflow. */
-constexpr float DefaultBeaconGlowIntensityCd = 6.5f;
+/** Default grounded warm-amber beacon fill light intensity (cd), calibrated for moody dark cavern lighting. */
+constexpr float DefaultBeaconGlowIntensityCd = 5.2f;
 
-/** Calibrated softer fill intensity (cd) for antique white marble SM_DungeonEvent_GoddessStatue (keeps Luma>240 <= 0.10%). */
-constexpr float GoddessBeaconGlowIntensityCd = 3.4f;
+/** Calibrated softer fill intensity (cd) for antique white marble SM_DungeonEvent_GoddessStatue (keeps Luma>240 <= 0.08%). */
+constexpr float GoddessBeaconGlowIntensityCd = 2.6f;
 
 /** Calibrated abyssal crimson fill intensity (cd) for dark basalt SM_DungeonEvent_DemonStatue (red has lower Rec.709 luma). */
-constexpr float DemonBeaconGlowIntensityCd = 6.8f;
+constexpr float DemonBeaconGlowIntensityCd = 5.4f;
 
 /** Calibrated golden fill intensity (cd) for derailed iron/oak SM_DungeonEvent_AbandonedOreCart. */
-constexpr float OreCartBeaconGlowIntensityCd = 6.0f;
+constexpr float OreCartBeaconGlowIntensityCd = 4.8f;
 
 /** Calibrated crimson fill intensity (cd) for cursed dark-oak SM_DungeonEvent_ForemanLedger. */
-constexpr float ForemanLedgerBeaconGlowIntensityCd = 5.8f;
-constexpr float CrystalVeinBeaconGlowIntensityCd = 5.4f;
-constexpr float DynamiteMagazineBeaconGlowIntensityCd = 5.4f;
-constexpr float ToxicGasVentBeaconGlowIntensityCd = 5.4f;
-constexpr float MinersRationCacheBeaconGlowIntensityCd = 4.6f;
-constexpr float CanaryCageBeaconGlowIntensityCd = 5.0f;
-constexpr float MineSpiritShrineBeaconGlowIntensityCd = 5.2f;
+constexpr float ForemanLedgerBeaconGlowIntensityCd = 4.6f;
+constexpr float CrystalVeinBeaconGlowIntensityCd = 4.6f;
+constexpr float DynamiteMagazineBeaconGlowIntensityCd = 4.3f;
+constexpr float ToxicGasVentBeaconGlowIntensityCd = 4.3f;
+constexpr float MinersRationCacheBeaconGlowIntensityCd = 3.7f;
+constexpr float CanaryCageBeaconGlowIntensityCd = 4.0f;
+constexpr float MineSpiritShrineBeaconGlowIntensityCd = 4.2f;
+constexpr float KarstSpringBeaconGlowIntensityCd = 3.7f;
+constexpr float LanternCodeBeaconGlowIntensityCd = 4.0f;
 
 FString FriendlyItemDisplayName(const FString& ItemDefId)
 {
@@ -202,14 +248,13 @@ FString FriendlyItemDisplayName(const FString& ItemDefId)
 	if (ItemDefId == TEXT("bread")) return TEXT("普通面包");
 	if (ItemDefId == TEXT("baguette_bread")) return TEXT("法棍面包");
 	if (ItemDefId == TEXT("roasted_sausage")) return TEXT("烤香肠");
-	if (ItemDefId == TEXT("roasted_meat_chunk")) return TEXT("烤肉块");
+	if (ItemDefId == TEXT("roasted_meat_chunk")) return TEXT("烤小肉块");
 	if (ItemDefId == TEXT("roasted_chicken_leg")) return TEXT("烤鸡腿");
-	if (ItemDefId == TEXT("roasted_fox_meat")) return TEXT("烤狐肉");
-	if (ItemDefId == TEXT("roasted_boar_meat")) return TEXT("烤野猪肉");
-	if (ItemDefId == TEXT("roasted_venison")) return TEXT("烤鹿肉");
 	if (ItemDefId == TEXT("roasted_lamb_ribs")) return TEXT("烤羊肋排");
+	if (ItemDefId == TEXT("roasted_large_steak")) return TEXT("烤大肉排");
 	if (ItemDefId == TEXT("roasted_large_lamb")) return TEXT("大份烤羊排");
 	if (ItemDefId == TEXT("mineral_water")) return TEXT("矿泉水");
+	if (ItemDefId == TEXT("purify_elixir")) return TEXT("清心解毒合剂");
 	if (ItemDefId == TEXT("soda_can")) return TEXT("罐装汽水");
 	if (ItemDefId == TEXT("beer_1999")) return TEXT("1999啤酒");
 	if (ItemDefId == TEXT("wine_baifei")) return TEXT("白非红酒");
@@ -224,8 +269,8 @@ const TArray<FString>& GetShrineFoodCandidates()
 	// Ordered lowest-tier first so basic rations are offered before rare feasts.
 	static const TArray<FString> Foods = {
 		TEXT("bread"), TEXT("baguette_bread"), TEXT("roasted_sausage"),
-		TEXT("roasted_meat_chunk"), TEXT("roasted_chicken_leg"), TEXT("roasted_fox_meat"),
-		TEXT("roasted_boar_meat"), TEXT("roasted_venison"), TEXT("roasted_lamb_ribs"),
+		TEXT("roasted_meat_chunk"), TEXT("roasted_chicken_leg"),
+		TEXT("roasted_lamb_ribs"), TEXT("roasted_large_steak"),
 		TEXT("roasted_large_lamb")
 	};
 	return Foods;
@@ -372,12 +417,28 @@ ADungeonRandomEventNode::ADungeonRandomEventNode()
 	PropLidMesh->bAffectDistanceFieldLighting = true;
 	PropLidMesh->bReceivesDecals = false;
 
+	// Translucent SingleLayerWater spring basin surface (excluded from green highlight outline, HWRT, Nav & collision).
+	SpringWaterMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SpringWaterMesh"));
+	SpringWaterMesh->SetupAttachment(PropMesh);
+	SpringWaterMesh->SetCollisionProfileName(TEXT("NoCollision"));
+	SpringWaterMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	SpringWaterMesh->SetVisibility(false, true);
+	SpringWaterMesh->SetHiddenInGame(true, true);
+	SpringWaterMesh->SetCastShadow(false);
+	SpringWaterMesh->bAffectDistanceFieldLighting = false;
+	SpringWaterMesh->SetVisibleInRayTracing(false);
+	SpringWaterMesh->SetCanEverAffectNavigation(false);
+	SpringWaterMesh->bReceivesDecals = false;
+	SpringWaterMesh->ComponentTags.AddUnique(TEXT("Warehouse.SkipOutline"));
+
 	BeaconPillarMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BeaconPillarMesh"));
 	BeaconPillarMesh->SetupAttachment(SceneRoot);
 	BeaconPillarMesh->SetCollisionProfileName(TEXT("NoCollision"));
 	BeaconPillarMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	BeaconPillarMesh->SetCastShadow(false);
 	BeaconPillarMesh->bAffectDistanceFieldLighting = false;
+	BeaconPillarMesh->SetVisibleInRayTracing(false);
+	BeaconPillarMesh->SetCanEverAffectNavigation(false);
 	BeaconPillarMesh->bReceivesDecals = false;
 	// Exclude the golden light pillar VFX from NPC-style green custom-depth focus outline!
 	BeaconPillarMesh->ComponentTags.AddUnique(TEXT("Warehouse.SkipOutline"));
@@ -413,6 +474,7 @@ void ADungeonRandomEventNode::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	DOREPLIFETIME(ADungeonRandomEventNode, bToxicGasReleased);
 	DOREPLIFETIME(ADungeonRandomEventNode, bCampfireStoked);
 	DOREPLIFETIME(ADungeonRandomEventNode, bShrineBrazierLit);
+	DOREPLIFETIME(ADungeonRandomEventNode, bLocksExitGate);
 	DOREPLIFETIME(ADungeonRandomEventNode, bHasRoomHazardVolume);
 	DOREPLIFETIME(ADungeonRandomEventNode, RoomHazardCenter);
 	DOREPLIFETIME(ADungeonRandomEventNode, RoomHazardRotation);
@@ -473,6 +535,7 @@ void ADungeonRandomEventNode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		ToxicGasNiagara = nullptr;
 	}
 	ClearCampfireVisuals();
+	ClearSpringAudio();
 	if (HasAuthority())
 	{
 		for (TWeakObjectPtr<AActor>& WeakMonster : SpawnedAmbushMonsters)
@@ -672,6 +735,15 @@ void ADungeonRandomEventNode::ApplyDynamiteDetonatedVisualState()
 		PropLidMesh->SetStaticMesh(nullptr);
 		PropLidMesh->MarkRenderStateDirty();
 	}
+	if (SpringWaterMesh)
+	{
+		SpringWaterMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		SpringWaterMesh->SetVisibility(false, true);
+		SpringWaterMesh->SetHiddenInGame(true, true);
+		SpringWaterMesh->SetStaticMesh(nullptr);
+		SpringWaterMesh->MarkRenderStateDirty();
+	}
+	ClearSpringAudio();
 
 	if (GetNetMode() != NM_DedicatedServer && GetWorld())
 	{
@@ -1543,6 +1615,81 @@ bool ADungeonRandomEventNode::IsHighRiskCrimsonEvent() const
 	return IsDemonStatue() || IsForemanLedger() || IsDynamiteMagazine() || IsToxicGasVent();
 }
 
+void ADungeonRandomEventNode::ClearSpringAudio()
+{
+	if (IsValid(SpringAudioComp))
+	{
+		SpringAudioComp->Stop();
+		SpringAudioComp->DestroyComponent();
+	}
+	SpringAudioComp = nullptr;
+}
+
+void ADungeonRandomEventNode::RefreshSpringVisualsAndAudio()
+{
+	const UWorld* World = GetWorld();
+	const UGameInstance* GI = World ? World->GetGameInstance() : nullptr;
+	const bool bDedicated = (GetNetMode() == NM_DedicatedServer)
+		|| IsRunningDedicatedServer()
+		|| (GI && GI->IsDedicatedServerInstance());
+	const bool bShowSpring = IsKarstMineralSpring() && !bDedicated && !bDynamiteDetonated;
+
+	if (SpringWaterMesh)
+	{
+		if (bShowSpring)
+		{
+			if (UStaticMesh* LoadedWater = Cast<UStaticMesh>(StaticLoadObject(UStaticMesh::StaticClass(), nullptr, KarstMineralSpringWaterMeshAssetPath)))
+			{
+				SpringWaterMesh->SetStaticMesh(LoadedWater);
+				SpringWaterMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				SpringWaterMesh->SetCastShadow(false);
+				SpringWaterMesh->SetVisibility(true, true);
+				SpringWaterMesh->SetHiddenInGame(false, true);
+				SpringWaterMesh->MarkRenderStateDirty();
+			}
+		}
+		else
+		{
+			SpringWaterMesh->SetStaticMesh(nullptr);
+			SpringWaterMesh->SetVisibility(false, true);
+			SpringWaterMesh->SetHiddenInGame(true, true);
+			SpringWaterMesh->MarkRenderStateDirty();
+		}
+	}
+
+	const bool bPlayDripAudio = bShowSpring && World && World->IsGameWorld();
+	if (!bPlayDripAudio)
+	{
+		ClearSpringAudio();
+		return;
+	}
+
+	if (!IsValid(SpringAudioComp))
+	{
+		if (USoundBase* DripCue = Cast<USoundBase>(StaticLoadObject(USoundBase::StaticClass(), nullptr, KarstMineralSpringDripAudioAssetPath)))
+		{
+			SpringAudioComp = NewObject<UAudioComponent>(this, TEXT("KarstSpringDripAudio"), RF_Transient);
+			SpringAudioComp->SetupAttachment(SceneRoot);
+			SpringAudioComp->SetRelativeLocation(KarstSpringAudioLocalPos);
+			SpringAudioComp->SetSound(DripCue);
+			SpringAudioComp->VolumeMultiplier = 0.42f;
+			SpringAudioComp->bAllowSpatialization = true;
+			SpringAudioComp->bOverrideAttenuation = true;
+			SpringAudioComp->AttenuationOverrides.bAttenuate = true;
+			SpringAudioComp->AttenuationOverrides.bSpatialize = true;
+			SpringAudioComp->AttenuationOverrides.AttenuationShape = EAttenuationShape::Sphere;
+			SpringAudioComp->AttenuationOverrides.AttenuationShapeExtents = FVector(110.f, 0.f, 0.f);
+			SpringAudioComp->AttenuationOverrides.FalloffDistance = 640.f;
+			SpringAudioComp->bIsUISound = false;
+			SpringAudioComp->bAutoDestroy = false;
+			SpringAudioComp->SetAutoActivate(false);
+			SpringAudioComp->RegisterComponent();
+			const float StartOffset = FMath::Fmod(static_cast<float>(FMath::Abs(EventSeed % 17)) * 0.9f, 12.f);
+			SpringAudioComp->Play(StartOffset);
+		}
+	}
+}
+
 void ADungeonRandomEventNode::RefreshVisualAssets()
 {
 	if (bDynamiteDetonated)
@@ -1562,6 +1709,8 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 	const bool bRationCache = IsMinersRationCache();
 	const bool bCanaryCage = IsCanaryCage();
 	const bool bSpiritShrine = IsMineSpiritShrine();
+	const bool bKarstSpring = IsKarstMineralSpring();
+	const bool bLanternCode = IsLanternCode();
 	const bool bCrimson = IsHighRiskCrimsonEvent();
 
 	if (PropMesh)
@@ -1586,7 +1735,11 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 											? MinersRationCacheMeshAssetPath
 											: (bCanaryCage
 												? CanaryCageMeshAssetPath
-												: (bSpiritShrine ? MineSpiritShrineMeshAssetPath : SupplyPileMeshAssetPath))))))))));
+												: (bSpiritShrine
+													? MineSpiritShrineMeshAssetPath
+													: (bKarstSpring
+														? KarstMineralSpringMeshAssetPath
+														: (bLanternCode ? LanternCodeMeshAssetPath : SupplyPileMeshAssetPath))))))))))));
 		if (UStaticMesh* LoadedBase = Cast<UStaticMesh>(StaticLoadObject(UStaticMesh::StaticClass(), nullptr, BaseMeshPath)))
 		{
 			PropMesh->SetStaticMesh(LoadedBase);
@@ -1674,7 +1827,11 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 									? FVector(1.06f, 1.06f, 1.08f)
 									: (bSpiritShrine
 										? FVector(1.08f, 1.08f, 1.15f)
-										: (bCrystal ? FVector(1.10f, 1.10f, 1.08f) : FVector::OneVector))))))));
+										: (bKarstSpring
+											? FVector(1.14f, 1.14f, 1.06f)
+											: (bLanternCode
+												? FVector(1.12f, 1.12f, 1.12f)
+												: (bCrystal ? FVector(1.10f, 1.10f, 1.08f) : FVector::OneVector))))))))));
 	}
 	if (BeaconGlowLight)
 	{
@@ -1750,6 +1907,15 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 			BeaconGlowLight->SpecularScale = 0.10f;
 			BeaconGlowLight->SetLightColor(FLinearColor(0.95f, 0.72f, 0.28f, 1.f));
 		}
+		else if (bKarstSpring)
+		{
+			BeaconGlowLight->SetRelativeLocation(FVector(10.f, -2.f, 118.f));
+			BeaconGlowLight->SetAttenuationRadius(430.f);
+			BeaconGlowLight->SetSourceRadius(48.f);
+			BeaconGlowLight->SetSoftSourceRadius(96.f);
+			BeaconGlowLight->SpecularScale = 0.10f;
+			BeaconGlowLight->SetLightColor(FLinearColor(0.95f, 0.72f, 0.28f, 1.f));
+		}
 		else if (bCrystal)
 		{
 			BeaconGlowLight->SetRelativeLocation(FVector(30.f, 0.f, 118.f));
@@ -1768,6 +1934,15 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 			BeaconGlowLight->SpecularScale = 0.14f;
 			BeaconGlowLight->SetLightColor(FLinearColor(0.95f, 0.68f, 0.24f, 1.f));
 		}
+		else if (bLanternCode)
+		{
+			BeaconGlowLight->SetRelativeLocation(FVector(58.f, -24.f, 126.f));
+			BeaconGlowLight->SetAttenuationRadius(450.f);
+			BeaconGlowLight->SetSourceRadius(42.f);
+			BeaconGlowLight->SetSoftSourceRadius(88.f);
+			BeaconGlowLight->SpecularScale = 0.14f;
+			BeaconGlowLight->SetLightColor(FLinearColor(0.98f, 0.72f, 0.24f, 1.f));
+		}
 		else
 		{
 			BeaconGlowLight->SetRelativeLocation(FVector(0.f, 0.f, 92.f));
@@ -1784,6 +1959,7 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 	const bool bShouldShowBeacon = !bDedicated && !bBeaconSuppressed && !bConsumedOnServer && !IsCompletedFor(LocalPC);
 
 	RefreshCampfireVisuals();
+	RefreshSpringVisualsAndAudio();
 
 	if (bShouldShowBeacon)
 	{
@@ -1826,9 +2002,13 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 										? CanaryCageBeaconGlowIntensityCd
 										: (bSpiritShrine
 											? MineSpiritShrineBeaconGlowIntensityCd
-											: (bCrystal
-												? CrystalVeinBeaconGlowIntensityCd
-												: (bCart ? OreCartBeaconGlowIntensityCd : DefaultBeaconGlowIntensityCd)))))))));
+											: (bKarstSpring
+												? KarstSpringBeaconGlowIntensityCd
+												: (bLanternCode
+													? LanternCodeBeaconGlowIntensityCd
+													: (bCrystal
+														? CrystalVeinBeaconGlowIntensityCd
+														: (bCart ? OreCartBeaconGlowIntensityCd : DefaultBeaconGlowIntensityCd)))))))))));
 			BeaconGlowLight->SetIntensity(InitIntensity);
 			BeaconGlowLight->SetVisibility(true);
 			BeaconGlowLight->SetHiddenInGame(false);
@@ -1933,16 +2113,22 @@ void ADungeonRandomEventNode::MarkCompletedLocally(const APlayerController* PC)
 {
 	CompletedPlayerKeys.Add(BuildPlayerCompletionKey(PC));
 	bBeaconSuppressed = true;
-	if (!PC || PC->IsLocalController())
+	// On a Listen Server, OnRep_ConsumedState never fires locally when a remote guest resolves the shared node!
+	// Therefore whenever the node is consumed on server (or resolved by local controller), update local visuals immediately.
+	const bool bUpdateLocalVisuals = (GetNetMode() != NM_DedicatedServer) && (!PC || PC->IsLocalController() || bConsumedOnServer);
+	if (bUpdateLocalVisuals)
 	{
 		SetBeaconActive(false);
 		if (IsMysteryChest())
 		{
 			StartChestOpenAnimation(/*bInstant=*/false);
 		}
-		if (PC)
+		const APlayerController* HighlightPC = (PC && PC->IsLocalController())
+			? PC
+			: (GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr);
+		if (HighlightPC)
 		{
-			ColdSteelWorldInteraction::UpdateResidentHighlight(PC, nullptr);
+			ColdSteelWorldInteraction::UpdateResidentHighlight(HighlightPC, nullptr);
 		}
 	}
 }
@@ -2009,17 +2195,40 @@ void ADungeonRandomEventNode::SetBeaconActive(bool bActive)
 									? CanaryCageBeaconGlowIntensityCd
 									: (IsMineSpiritShrine()
 										? MineSpiritShrineBeaconGlowIntensityCd
-										: (IsExposedCrystalVein()
-											? CrystalVeinBeaconGlowIntensityCd
-											: (IsAbandonedOreCart() ? OreCartBeaconGlowIntensityCd : DefaultBeaconGlowIntensityCd)))))))));
+										: (IsKarstMineralSpring()
+											? KarstSpringBeaconGlowIntensityCd
+											: (IsLanternCode()
+												? LanternCodeBeaconGlowIntensityCd
+												: (IsExposedCrystalVein()
+													? CrystalVeinBeaconGlowIntensityCd
+													: (IsAbandonedOreCart() ? OreCartBeaconGlowIntensityCd : DefaultBeaconGlowIntensityCd)))))))))));
 		BeaconGlowLight->SetIntensity(bActive ? TargetIntensity : 0.f);
 		BeaconGlowLight->SetVisibility(bActive);
 		BeaconGlowLight->SetHiddenInGame(!bActive);
 		BeaconGlowLight->MarkRenderStateDirty();
 	}
 
+	// For Lantern Code Signal Post: toggle Slot 1 Fresnel lens HLSL 3-short-1-long Morse pulse ('SignalActive' 1 -> 0)!
+	// Never allocate dynamic material instances on Dedicated Server.
+	if (GetNetMode() != NM_DedicatedServer && IsLanternCode() && PropMesh && PropMesh->GetNumMaterials() >= 2)
+	{
+		UMaterialInstanceDynamic* LensMid = Cast<UMaterialInstanceDynamic>(PropMesh->GetMaterial(1));
+		if (!LensMid)
+		{
+			if (UMaterialInterface* BaseLens = PropMesh->GetMaterial(1))
+			{
+				LensMid = PropMesh->CreateDynamicMaterialInstance(1, BaseLens);
+			}
+		}
+		if (LensMid)
+		{
+			LensMid->SetScalarParameterValue(TEXT("SignalActive"), bActive ? 1.0f : 0.0f);
+		}
+		PropMesh->MarkRenderStateDirty();
+	}
+
 	// For Mystery Chest Base: also extinguish Slot 2 LuminousGold rim & lock cabochon when opened!
-	if (IsMysteryChest() && PropMesh)
+	if (GetNetMode() != NM_DedicatedServer && IsMysteryChest() && PropMesh)
 	{
 		if (!bActive)
 		{
@@ -2038,6 +2247,14 @@ void ADungeonRandomEventNode::SetBeaconActive(bool bActive)
 
 FString ADungeonRandomEventNode::GetDisplayName() const
 {
+	if (IsLanternCode())
+	{
+		return TEXT("矿灯暗号");
+	}
+	if (IsKarstMineralSpring())
+	{
+		return TEXT("喀斯特滴水石泉");
+	}
 	if (IsMineSpiritShrine())
 	{
 		return TEXT("矿道地灵供龛");
@@ -2087,6 +2304,14 @@ FString ADungeonRandomEventNode::GetDisplayName() const
 
 FString ADungeonRandomEventNode::GetRoleTag() const
 {
+	if (IsLanternCode())
+	{
+		return TEXT("矿洞专属 · 信号灯暗号侦察");
+	}
+	if (IsKarstMineralSpring())
+	{
+		return TEXT("矿洞专属 · 溶洞清泉");
+	}
 	if (IsMineSpiritShrine())
 	{
 		return TEXT("矿洞专属 · 探险贡品祭龛");
@@ -2136,6 +2361,14 @@ FString ADungeonRandomEventNode::GetRoleTag() const
 
 FString ADungeonRandomEventNode::GetInteractVerb(bool bCanAct) const
 {
+	if (IsLanternCode())
+	{
+		return bCanAct ? TEXT("查探信号灯桩") : TEXT("矿灯已熄");
+	}
+	if (IsKarstMineralSpring())
+	{
+		return bCanAct ? TEXT("掬饮滴水石泉") : TEXT("石泉已歇");
+	}
 	if (IsMineSpiritShrine())
 	{
 		return bCanAct ? TEXT("查看地灵供龛") : TEXT("供奉已毕");
@@ -2188,7 +2421,15 @@ TArray<FColdSteelSpokenPassage> ADungeonRandomEventNode::BuildIntroPassages() co
 	TArray<FColdSteelSpokenPassage> Passages;
 
 	FColdSteelSpokenPassage Intro;
-	if (IsMineSpiritShrine())
+	if (IsLanternCode())
+	{
+		Intro.Text = TEXT("幽暗矿道旁立着一座铁箍石砌基座的旧矿队信号灯桩：粗凿暗橡木立柱顶端斜挑一盏黑铁遮光矿井信号灯，侧开的铁遮光门后，螺纹琥珀透镜正每隔数秒重复闪出「三短一长」的沉稳暗号。柱身铆接的风化石板上留着旧矿队以粉笔刻画的点划暗号表与巷道记号，一旁木垫台上还压着一只锈锁紧闭的铁箍密封箱。\n\n若凭智力对照石板译出暗号并回灯应答，便可借信号网直接点亮前方 2 层未知矿室的真实轮廓；若凭好运不加解码、径直循着尾灯摸向暗处，或许能顺藤摸到锈坏的旧矿队工资箱；亦可直接拉下遮光铁门熄灯静观，稳妥辨明前方 1 层路线再行上路。");
+	}
+	else if (IsKarstMineralSpring())
+	{
+		Intro.Text = TEXT("潮湿的溶洞岩壁前层叠堆起三阶灰白钙华石台，一汪澄澈微碧的天然岩泉蓄在光滑的石盆之中。后方悬垂的喀斯特钟乳石尖正不紧不慢地滴落清亮水珠，在碧绿水面上漾开一圈圈柔和涟漪；石沿边静静倚着老矿工留下的铁箍木水勺与木桩铁钩，微暖金辉在水波间微微轻晃。\n\n若凭强健体质俯身痛饮清冽岩泉，不仅能大口补足水分、安定心神，更能冲刷体内淤积的矿毒并令筋骨轻健；若以敏捷手法借木勺承接钟乳石乳，便可灌装成随身可带的净水与清心药剂；也可只轻拭面庞稍作喘息，稳妥上路。");
+	}
+	else if (IsMineSpiritShrine())
 	{
 		Intro.Text = TEXT("微暖金光映照着一座老矿工世代立在巷道转角的石砌地灵供龛：厚重玄武岩石座托起高耸的铁箍叠石龛身，上层加高石台上肃立着一尊铜绿斑驳的持镐老矿神铜像；腰高前伸的雕石供案上依次并排摆着三件供具——左侧盛放干粮的浅口石盘、居中敬酒的石铜酒盏，以及右侧堆满冰冷余炭、尚未引燃的铆钉锻铁火盆。\n\n若愿从随身背包中取出熟食干粮、饮品美酒或一支火把供奉给矿道地灵，必将换回实打实的丰厚赐礼（酒馆美酒更受矿神偏爱，火把还可重燃长明火盆并照亮深处矿路）；若随身暂未携带供品，也可先离开搜寻再折返，或空手行矿工礼祈祷。");
 	}
@@ -2298,6 +2539,58 @@ TArray<FDungeonEventChoiceSpec> ADungeonRandomEventNode::BuildChoices(const APla
 		return Spec;
 	};
 
+	if (IsLanternCode())
+	{
+		const auto IntCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Intelligence, LanternCodeDecodeBaseRatePct);
+		const auto LuckCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Luck, LanternCodeFollowBaseRatePct);
+		Choices.Add(MakeCheckChoice(
+			TEXT("对照石板暗号表译码并回灯应答"),
+			IntCheck,
+			TEXT("成功：自动展开地图并以金色脉冲揭露前方 2 层未知矿室轮廓，获中级魔法药水 ×1 与灵魂 · 失败：回错暗号惊动提灯矿工小队伏击"),
+			true,
+			false));
+		Choices.Add(MakeCheckChoice(
+			TEXT("不加译码，径直追随最后亮起的矿灯"),
+			LuckCheck,
+			TEXT("成功：摸到锈坏的密封工资箱，收获丰厚灵魂与强化石 · 失败：误闯巢区惊动蓝晶矿石蜘蛛伏击"),
+			true,
+			false));
+		Choices.Add(MakeSimpleChoice(
+			TEXT("拉下遮光门熄灯静默观察"),
+			TEXT("零风险保底"),
+			TEXT("零战斗风险：熄灯隐蔽并借远方余光自动展开地图，金色脉冲标出前方 1 层矿室轮廓，恢复少量魔力并拾得散落灵魂"),
+			false,
+			false,
+			false));
+		Choices.Add(MakeSimpleChoice(TEXT("暂不触碰信号灯，转身离开（可稍后折返）"), TEXT(""), TEXT(""), false, false, true));
+		return Choices;
+	}
+	if (IsKarstMineralSpring())
+	{
+		const auto ConCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Constitution, 45.0);
+		const auto DexCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Agility, 45.0);
+		Choices.Add(MakeCheckChoice(
+			TEXT("俯身痛饮清冽岩泉，洗去尘毒"),
+			ConCheck,
+			TEXT("成功：大幅恢复水分与理智、净化全部中毒、回复 15% 生命并获「泉润清心」（回体 +20%/双防 +8%，10 分钟） · 失败：寒泉呛水，小幅补水并附「寒泉滞息」（3 分钟）"),
+			true,
+			false));
+		Choices.Add(MakeCheckChoice(
+			TEXT("借铁箍木勺承接石乳，灌装随身净水"),
+			DexCheck,
+			TEXT("成功：获得矿泉水 ×2 与清心解毒合剂 ×1，并小幅补水 · 失败：石沿湿滑洒漏大半，仍保底收获矿泉水 ×1 与小幅补水"),
+			true,
+			false));
+		Choices.Add(MakeSimpleChoice(
+			TEXT("轻掬清泉拂面喘息，稳妥休整"),
+			TEXT("零风险保底"),
+			TEXT("适度恢复水分与理智，无任何风险"),
+			false,
+			false,
+			false));
+		Choices.Add(MakeSimpleChoice(TEXT("暂不饮用，转身离开（可稍后折返）"), TEXT(""), TEXT(""), false, false, true));
+		return Choices;
+	}
 	if (IsMineSpiritShrine())
 	{
 		FString FoodDef;
@@ -2430,7 +2723,11 @@ TArray<FDungeonEventChoiceSpec> ADungeonRandomEventNode::BuildChoices(const APla
 			TEXT("成功：获得「稳息行者」（移速 +10%/回体 +25%，10 分钟）与灵魂 ×200 · 失败：整间释放绿色毒雾（每 0.5 秒叠 1 层中毒）并受 15% 真伤"),
 			true,
 			true));
-		Choices.Add(MakeSimpleChoice(TEXT("屏息绕行，谨慎离开"), TEXT(""), TEXT(""), false, false, true));
+		Choices.Add(MakeSimpleChoice(
+			(bLocksExitGate && !bConsumedOnServer)
+				? TEXT("暂退准备（未作出抉择前，出口铁闸门仍将封锁）")
+				: TEXT("屏息绕行，谨慎离开"),
+			TEXT(""), TEXT(""), false, false, true));
 		return Choices;
 	}
 	if (IsDynamiteMagazine())
@@ -2449,7 +2746,11 @@ TArray<FDungeonEventChoiceSpec> ADungeonRandomEventNode::BuildChoices(const APla
 			TEXT("成功：获得强化石 ×2、中级魔力药水 ×1 与灵魂 ×260 · 失败：巨响引来矿工伏击"),
 			true,
 			true));
-		Choices.Add(MakeSimpleChoice(TEXT("暂不触碰，谨慎离开"), TEXT(""), TEXT(""), false, false, true));
+		Choices.Add(MakeSimpleChoice(
+			(bLocksExitGate && !bConsumedOnServer)
+				? TEXT("暂退准备（未作出抉择前，出口铁闸门仍将封锁）")
+				: TEXT("暂不触碰，谨慎离开"),
+			TEXT(""), TEXT(""), false, false, true));
 		return Choices;
 	}
 	if (IsExposedCrystalVein())
@@ -2487,7 +2788,11 @@ TArray<FDungeonEventChoiceSpec> ADungeonRandomEventNode::BuildChoices(const APla
 			TEXT("成功：获得「矿工谢意」（双防 +15%，持续 10 分钟） · 失败：惊动矿洞工头与矿工精英伏击"),
 			true,
 			true));
-		Choices.Add(MakeSimpleChoice(TEXT("合上账本，转身离开"), TEXT(""), TEXT(""), false, false, true));
+		Choices.Add(MakeSimpleChoice(
+			(bLocksExitGate && !bConsumedOnServer)
+				? TEXT("暂退准备（未作出抉择前，出口铁闸门仍将封锁）")
+				: TEXT("合上账本，转身离开"),
+			TEXT(""), TEXT(""), false, false, true));
 		return Choices;
 	}
 	if (IsAbandonedOreCart())
@@ -2523,7 +2828,11 @@ TArray<FDungeonEventChoiceSpec> ADungeonRandomEventNode::BuildChoices(const APla
 			TEXT("不会致死 · 立即获得强化石 ×4 与灵魂 ×450"),
 			true,
 			true));
-		Choices.Add(MakeSimpleChoice(TEXT("拒绝契约，转身离开"), TEXT(""), TEXT(""), false, false, true));
+		Choices.Add(MakeSimpleChoice(
+			(bLocksExitGate && !bConsumedOnServer)
+				? TEXT("暂退准备（未作出抉择前，出口铁闸门仍将封锁）")
+				: TEXT("拒绝契约，转身离开"),
+			TEXT(""), TEXT(""), false, false, true));
 		return Choices;
 	}
 	if (IsGoddessStatue())
@@ -2581,7 +2890,12 @@ bool ADungeonRandomEventNode::FindClearAmbushSpot(
 	const FVector& Candidate,
 	const APawn* PlayerPawn,
 	const TArray<FVector>& UsedSpots,
-	FVector& OutFloorPos) const
+	FVector& OutFloorPos,
+	float CapsuleRadius,
+	float CapsuleHalfHeight,
+	float MaxDeltaZCm,
+	float MaxWalkPathCm,
+	const FVector* OverridePlayerPos) const
 {
 	UWorld* World = GetWorld();
 	if (!World)
@@ -2590,17 +2904,25 @@ bool ADungeonRandomEventNode::FindClearAmbushSpot(
 	}
 
 	const FVector ChestLoc = GetActorLocation();
+	const bool bHasPlayerPos = IsValid(PlayerPawn) || (OverridePlayerPos != nullptr);
+	const FVector PlayerPos = IsValid(PlayerPawn)
+		? PlayerPawn->GetActorLocation()
+		: (OverridePlayerPos ? *OverridePlayerPos : ChestLoc);
+	const FVector PlayerFeet = IsValid(PlayerPawn)
+		? PlayerPawn->GetNavAgentLocation()
+		: (OverridePlayerPos ? *OverridePlayerPos : ChestLoc);
+
 	if (FVector::Dist2D(Candidate, ChestLoc) < 175.f)
 	{
 		return false;
 	}
-	if (IsValid(PlayerPawn) && FVector::Dist2D(Candidate, PlayerPawn->GetActorLocation()) < 165.f)
+	if (bHasPlayerPos && FVector::Dist2D(Candidate, PlayerPos) < 165.f)
 	{
 		return false;
 	}
 	for (const FVector& Used : UsedSpots)
 	{
-		if (FVector::Dist2D(Candidate, Used) < 130.f)
+		if (FVector::Dist2D(Candidate, Used) < 135.f)
 		{
 			return false;
 		}
@@ -2613,39 +2935,124 @@ bool ADungeonRandomEventNode::FindClearAmbushSpot(
 	{
 		FloorQuery.AddIgnoredActor(PlayerPawn);
 	}
-	const FVector TraceStart(Candidate.X, Candidate.Y, Candidate.Z + 170.f);
-	const FVector TraceEnd(Candidate.X, Candidate.Y, Candidate.Z - 260.f);
+	const FVector TraceStart(Candidate.X, Candidate.Y, Candidate.Z + 140.f);
+	const FVector TraceEnd(Candidate.X, Candidate.Y, Candidate.Z - 180.f);
 	if (!World->LineTraceSingleByChannel(FloorHit, TraceStart, TraceEnd, ECC_Visibility, FloorQuery) || !FloorHit.bBlockingHit)
 	{
 		return false;
 	}
-	if (FloorHit.ImpactNormal.Z < 0.72f || FMath::Abs(FloorHit.ImpactPoint.Z - ChestLoc.Z) > 190.f)
+	if (FloorHit.ImpactNormal.Z < 0.72f
+		|| FMath::Abs(FloorHit.ImpactPoint.Z - Candidate.Z) > 95.f
+		|| FMath::Abs(FloorHit.ImpactPoint.Z - ChestLoc.Z) > MaxDeltaZCm)
 	{
 		return false;
 	}
 
 	FVector FinalFloor = FloorHit.ImpactPoint;
 
+	// Hard NavMesh reachability gate: verifies contiguous floor connectivity on DefaultNavData (APS_NavigationData-Nurse,
+	// 34x184 cm — avoids false stalactite-tip cutouts from 312 cm giant boss RecastNavMesh-BlindSupplicantM07), while exact
+	// monster body clearance (e.g. 42x244 cm ForemanZombie) is enforced below via 3D Chaos capsule + 260 cm headroom trace!
 	if (UNavigationSystemV1* NavSys = FNavigationSystem::GetCurrent<UNavigationSystemV1>(World))
 	{
-		FNavLocation Projected;
-		if (NavSys->ProjectPointToNavigation(FinalFloor, Projected, FVector(120.f, 120.f, 140.f)))
+		ANavigationData* NavData = NavSys->GetDefaultNavDataInstance(FNavigationSystem::DontCreate);
+		if (!NavData)
 		{
-			if (FVector::Dist2D(Projected.Location, ChestLoc) >= 165.f)
+			NavData = NavSys->GetNavDataForProps(FNavAgentProperties(34.f, 184.f), PlayerFeet);
+		}
+		if (NavData)
+		{
+			FNavLocation TargetNav;
+			const bool bHasTargetNav =
+				(bHasPlayerPos && NavSys->ProjectPointToNavigation(PlayerFeet, TargetNav, FVector(120.f, 120.f, 140.f), NavData))
+				|| NavSys->ProjectPointToNavigation(ChestLoc, TargetNav, FVector(140.f, 140.f, 140.f), NavData);
+
+			if (bHasTargetNav)
 			{
-				FinalFloor = Projected.Location;
+				FNavLocation SpotNav;
+				// Tight projection extent (<= 65 cm) prevents snapping across culvert walls or cliff rims!
+				if (!NavSys->ProjectPointToNavigation(FinalFloor, SpotNav, FVector(65.f, 65.f, 65.f), NavData))
+				{
+					return false;
+				}
+				if (FMath::Abs(SpotNav.Location.Z - FinalFloor.Z) > 55.f
+					|| FMath::Abs(SpotNav.Location.Z - ChestLoc.Z) > MaxDeltaZCm)
+				{
+					return false;
+				}
+				if (FVector::Dist2D(SpotNav.Location, ChestLoc) < 165.f)
+				{
+					return false;
+				}
+				if (bHasPlayerPos && FVector::Dist2D(SpotNav.Location, PlayerPos) < 160.f)
+				{
+					return false;
+				}
+				for (const FVector& Used : UsedSpots)
+				{
+					if (FVector::Dist2D(SpotNav.Location, Used) < 125.f)
+					{
+						return false;
+					}
+				}
+
+				FPathFindingQuery PathQuery(this, *NavData, SpotNav.Location, TargetNav.Location, NavData->GetDefaultQueryFilter());
+				PathQuery.SetAllowPartialPaths(false);
+				const FNavAgentProperties WalkAgentProps(34.f, 184.f);
+				const FPathFindingResult PathRes = NavSys->FindPathSync(WalkAgentProps, PathQuery);
+				if (!PathRes.IsSuccessful() || !PathRes.Path.IsValid() || PathRes.Path->IsPartial())
+				{
+					return false;
+				}
+				if (PathRes.Path->GetLength() > MaxWalkPathCm)
+				{
+					return false;
+				}
+
+				// Re-snap exact floor surface at projected NavMesh XY so feet never float above NavMesh height.
+				FHitResult NavFloorHit;
+				if (World->LineTraceSingleByChannel(
+					NavFloorHit,
+					SpotNav.Location + FVector(0.f, 0.f, 90.f),
+					SpotNav.Location - FVector(0.f, 0.f, 120.f),
+					ECC_Visibility,
+					FloorQuery)
+					&& NavFloorHit.bBlockingHit
+					&& NavFloorHit.ImpactNormal.Z >= 0.72f
+					&& FMath::Abs(NavFloorHit.ImpactPoint.Z - SpotNav.Location.Z) <= 55.f)
+				{
+					FinalFloor = NavFloorHit.ImpactPoint;
+				}
+				else
+				{
+					FinalFloor = SpotNav.Location;
+				}
 			}
 		}
 	}
 
-	const FVector CapsuleCenter = FinalFloor + FVector(0.f, 0.f, 98.f);
+	// +16 cm step-able clearance avoids false rejects on 12 cm iron rails/sleepers while strictly catching walls, crates, carts & low decks.
+	const FVector CapsuleCenter = FinalFloor + FVector(0.f, 0.f, CapsuleHalfHeight + 16.f);
 	FCollisionQueryParams ClearQuery(SCENE_QUERY_STAT(MysteryChestAmbushClear), false);
 	ClearQuery.AddIgnoredActor(this);
 	if (IsValid(PlayerPawn))
 	{
 		ClearQuery.AddIgnoredActor(PlayerPawn);
 	}
-	if (World->OverlapBlockingTestByChannel(CapsuleCenter, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(32.f, 88.f), ClearQuery))
+	if (World->OverlapBlockingTestByChannel(CapsuleCenter, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(CapsuleRadius, CapsuleHalfHeight), ClearQuery))
+	{
+		return false;
+	}
+
+	// Explicit vertical headroom trace so 230 cm ForemanZombie never clips low scaffold undersides (e.g. M13 195 cm deck).
+	FHitResult HeadHit;
+	if (World->LineTraceSingleByChannel(
+		HeadHit,
+		FinalFloor + FVector(0.f, 0.f, 22.f),
+		FinalFloor + FVector(0.f, 0.f, CapsuleHalfHeight * 2.f + 16.f),
+		ECC_Visibility,
+		FloorQuery)
+		&& HeadHit.bBlockingHit)
 	{
 		return false;
 	}
@@ -2654,7 +3061,339 @@ bool ADungeonRandomEventNode::FindClearAmbushSpot(
 	return true;
 }
 
-int32 ADungeonRandomEventNode::SpawnAmbushSquad(APawn* PlayerPawn, bool bEliteForeman, bool bLightSquad)
+bool ADungeonRandomEventNode::PickAmbushSpotForMember(
+	bool bPreferBackSpot,
+	float CapsuleRadius,
+	float CapsuleHalfHeight,
+	const APawn* PlayerPawn,
+	const TArray<FVector>& UsedSpots,
+	FVector& OutFloorPos,
+	FString& OutSourceTag,
+	const FVector* OverridePlayerPos) const
+{
+	const FVector ChestLoc = GetActorLocation();
+
+	// Tier 1: Strictly prefer curated per-room fixed ambush anchors (zero blind radial scatter in special-terrain rooms!)
+	if (!AmbushSpawnAnchors.IsEmpty())
+	{
+		if (bPreferBackSpot)
+		{
+			float BestDist = -1.f;
+			bool bFoundBack = false;
+			for (const FVector& Anchor : AmbushSpawnAnchors)
+			{
+				FVector TestFloor;
+				if (FindClearAmbushSpot(Anchor, PlayerPawn, UsedSpots, TestFloor, CapsuleRadius, CapsuleHalfHeight, 135.f, 1950.f, OverridePlayerPos))
+				{
+					const float D = FVector::Dist2D(TestFloor, ChestLoc);
+					if (D >= 220.f && D <= 1150.f && D > BestDist)
+					{
+						BestDist = D;
+						OutFloorPos = TestFloor;
+						bFoundBack = true;
+					}
+				}
+			}
+			if (bFoundBack)
+			{
+				OutSourceTag = TEXT("FixedAnchorBack");
+				return true;
+			}
+		}
+
+		for (const FVector& Anchor : AmbushSpawnAnchors)
+		{
+			if (FindClearAmbushSpot(Anchor, PlayerPawn, UsedSpots, OutFloorPos, CapsuleRadius, CapsuleHalfHeight, 135.f, 1950.f, OverridePlayerPos))
+			{
+				OutSourceTag = TEXT("FixedAnchor");
+				return true;
+			}
+		}
+
+		// Tier 2: Tight 48 cm micro-jitter around curated fixed anchors (handles co-op players standing directly on an anchor)
+		static const FVector2D MicroOffsets[] = {
+			FVector2D(48.f, 0.f), FVector2D(-48.f, 0.f), FVector2D(0.f, 48.f), FVector2D(0.f, -48.f)
+		};
+		for (const FVector& Anchor : AmbushSpawnAnchors)
+		{
+			for (const FVector2D& Off : MicroOffsets)
+			{
+				const FVector Jittered = Anchor + FVector(Off.X, Off.Y, 0.f);
+				if (FindClearAmbushSpot(Jittered, PlayerPawn, UsedSpots, OutFloorPos, CapsuleRadius, CapsuleHalfHeight, 135.f, 1950.f, OverridePlayerPos))
+				{
+					OutSourceTag = TEXT("FixedAnchorJitter");
+					return true;
+				}
+			}
+		}
+	}
+
+	// Tier 3: NavMesh-gated radial fallback (ONLY when no fixed anchors are authored or all fixed anchors are occupied!)
+	const float BaseYawRad = FMath::DegreesToRadians(GetActorRotation().Yaw);
+	static constexpr float Radii[] = { 265.f, 345.f, 430.f, 220.f };
+	static constexpr float AnglesDeg[] = { -55.f, 55.f, 0.f, -105.f, 105.f, -150.f, 150.f, 180.f, -30.f, 30.f, -80.f, 80.f };
+	if (bPreferBackSpot)
+	{
+		float BestDist = -1.f;
+		bool bFoundBack = false;
+		for (float R : Radii)
+		{
+			for (float Deg : AnglesDeg)
+			{
+				const float A = BaseYawRad + FMath::DegreesToRadians(Deg);
+				const FVector Cand = ChestLoc + FVector(FMath::Cos(A) * R, FMath::Sin(A) * R, 0.f);
+				FVector TestFloor;
+				if (FindClearAmbushSpot(Cand, PlayerPawn, UsedSpots, TestFloor, CapsuleRadius, CapsuleHalfHeight, 110.f, 1750.f, OverridePlayerPos))
+				{
+					const float D = FVector::Dist2D(TestFloor, ChestLoc);
+					if (D >= 260.f && D <= 760.f && D > BestDist)
+					{
+						BestDist = D;
+						OutFloorPos = TestFloor;
+						bFoundBack = true;
+					}
+				}
+			}
+		}
+		if (bFoundBack)
+		{
+			OutSourceTag = TEXT("RadialFallbackBack");
+			return true;
+		}
+	}
+
+	for (float R : Radii)
+	{
+		for (float Deg : AnglesDeg)
+		{
+			const float A = BaseYawRad + FMath::DegreesToRadians(Deg);
+			const FVector Cand = ChestLoc + FVector(FMath::Cos(A) * R, FMath::Sin(A) * R, 0.f);
+			if (FindClearAmbushSpot(Cand, PlayerPawn, UsedSpots, OutFloorPos, CapsuleRadius, CapsuleHalfHeight, 110.f, 1750.f, OverridePlayerPos))
+			{
+				OutSourceTag = TEXT("RadialFallback");
+				return true;
+			}
+		}
+	}
+
+	// Tier 4: Reachable NavMesh ring around player/event (never blind pit fallback!)
+	if (UWorld* World = GetWorld())
+	{
+		if (UNavigationSystemV1* NavSys = FNavigationSystem::GetCurrent<UNavigationSystemV1>(World))
+		{
+			if (ANavigationData* NavData = NavSys->GetDefaultNavDataInstance(FNavigationSystem::DontCreate))
+			{
+				const FVector RefPt = IsValid(PlayerPawn)
+					? PlayerPawn->GetNavAgentLocation()
+					: (OverridePlayerPos ? *OverridePlayerPos : ChestLoc);
+				FNavLocation RefNav;
+				if (NavSys->ProjectPointToNavigation(RefPt, RefNav, FVector(120.f, 120.f, 140.f), NavData)
+					|| NavSys->ProjectPointToNavigation(ChestLoc, RefNav, FVector(140.f, 140.f, 140.f), NavData))
+				{
+					for (int32 Try = 0; Try < 8; ++Try)
+					{
+						FNavLocation ReachLoc;
+						if (NavSys->GetRandomReachablePointInRadius(RefNav.Location, 360.f, ReachLoc, NavData))
+						{
+							if (FVector::Dist2D(ReachLoc.Location, ChestLoc) >= 150.f)
+							{
+								OutFloorPos = ReachLoc.Location;
+								OutSourceTag = TEXT("NavReachableEmergency");
+								return true;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	return false;
+}
+
+FString ADungeonRandomEventNode::AuditAmbushSpawnsJson() const
+{
+	const FVector ChestLoc = GetActorLocation();
+	const FVector Fwd = GetActorForwardVector().GetSafeNormal2D();
+	const FVector SimPlayerPos = ChestLoc + (Fwd.IsNearlyZero() ? FVector::ForwardVector : Fwd) * 145.f;
+
+	int32 AnchorsTotal = AmbushSpawnAnchors.Num();
+	int32 AnchorsValidMiner = 0;
+	int32 AnchorsValidForeman = 0;
+	TArray<FString> FailedAnchors;
+
+	const TArray<FVector> EmptyUsed;
+	for (int32 i = 0; i < AmbushSpawnAnchors.Num(); ++i)
+	{
+		FVector FloorM, FloorF;
+		const bool bOkM = FindClearAmbushSpot(AmbushSpawnAnchors[i], nullptr, EmptyUsed, FloorM, 34.f, 90.f, 135.f, 1950.f, &SimPlayerPos);
+		const bool bOkF = FindClearAmbushSpot(AmbushSpawnAnchors[i], nullptr, EmptyUsed, FloorF, 42.f, 122.f, 135.f, 1950.f, &SimPlayerPos);
+		if (bOkM) { ++AnchorsValidMiner; }
+		if (bOkF) { ++AnchorsValidForeman; }
+		if (!bOkM || !bOkF)
+		{
+			FailedAnchors.Add(FString::Printf(TEXT("A%d(M=%d,F=%d,loc=%.0f,%.0f,%.0f)"),
+				i, bOkM ? 1 : 0, bOkF ? 1 : 0, AmbushSpawnAnchors[i].X, AmbushSpawnAnchors[i].Y, AmbushSpawnAnchors[i].Z));
+		}
+	}
+
+	auto SimSquad = [&](bool bEliteForeman, int32& OutPlaced, int32& OutFixedOnly, TArray<FString>& OutSources)
+	{
+		TArray<FVector> Used;
+		OutPlaced = 0;
+		OutFixedOnly = 0;
+		for (int32 i = 0; i < 3; ++i)
+		{
+			const bool bForeman = bEliteForeman && (i == 0);
+			const bool bBack = (!bEliteForeman && i == 2) || bForeman;
+			const float CapR = bForeman ? 42.f : 34.f;
+			const float CapH = bForeman ? 122.f : 90.f;
+			FVector Spot;
+			FString Src;
+			if (PickAmbushSpotForMember(bBack, CapR, CapH, nullptr, Used, Spot, Src, &SimPlayerPos))
+			{
+				Used.Add(Spot);
+				++OutPlaced;
+				if (Src.StartsWith(TEXT("FixedAnchor")))
+				{
+					++OutFixedOnly;
+				}
+				OutSources.Add(Src);
+			}
+			else
+			{
+				OutSources.Add(TEXT("FAILED"));
+			}
+		}
+	};
+
+	int32 NormPlaced = 0, NormFixed = 0, ElitePlaced = 0, EliteFixed = 0;
+	TArray<FString> NormSrc, EliteSrc;
+	SimSquad(false, NormPlaced, NormFixed, NormSrc);
+	SimSquad(true, ElitePlaced, EliteFixed, EliteSrc);
+
+	const bool bPass = (AnchorsTotal >= 5) && (AnchorsValidMiner == AnchorsTotal) && (AnchorsValidForeman == AnchorsTotal)
+		&& (NormPlaced == 3) && (NormFixed == 3) && (ElitePlaced == 3) && (EliteFixed == 3);
+
+	bool bHasLiveNav = false;
+	if (UWorld* World = GetWorld())
+	{
+		if (UNavigationSystemV1* NavSys = FNavigationSystem::GetCurrent<UNavigationSystemV1>(World))
+		{
+			ANavigationData* NavData = NavSys->GetNavDataForProps(FNavAgentProperties(34.f, 180.f), SimPlayerPos);
+			if (!NavData) { NavData = NavSys->GetDefaultNavDataInstance(FNavigationSystem::DontCreate); }
+			if (NavData)
+			{
+				FNavLocation DummyNav;
+				bHasLiveNav = NavSys->ProjectPointToNavigation(SimPlayerPos, DummyNav, FVector(120.f, 120.f, 140.f), NavData)
+					|| NavSys->ProjectPointToNavigation(ChestLoc, DummyNav, FVector(140.f, 140.f, 140.f), NavData);
+			}
+		}
+	}
+
+	return FString::Printf(
+		TEXT("{\"room\":\"%s\",\"event\":\"%s\",\"live_nav\":%s,\"anchors_total\":%d,\"anchors_valid_miner\":%d,\"anchors_valid_foreman\":%d,\"normal_placed\":%d,\"normal_fixed\":%d,\"elite_placed\":%d,\"elite_fixed\":%d,\"normal_sources\":\"%s\",\"elite_sources\":\"%s\",\"failed_anchors\":\"%s\",\"pass\":%s}"),
+		*RoomCode, *EventId.ToString(), bHasLiveNav ? TEXT("true") : TEXT("false"),
+		AnchorsTotal, AnchorsValidMiner, AnchorsValidForeman,
+		NormPlaced, NormFixed, ElitePlaced, EliteFixed,
+		*FString::Join(NormSrc, TEXT(",")),
+		*FString::Join(EliteSrc, TEXT(",")),
+		*FString::Join(FailedAnchors, TEXT(";")),
+		bPass ? TEXT("true") : TEXT("false"));
+}
+
+bool ADungeonRandomEventNode::ForceBuildNavMeshForQA(UObject* WorldContext, FVector Center, FVector Extent)
+{
+#if WITH_EDITOR
+	UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull) : nullptr;
+	if (!World)
+	{
+		return false;
+	}
+	ANavMeshBoundsVolume* Volume = nullptr;
+	for (TActorIterator<ANavMeshBoundsVolume> It(World); It; ++It)
+	{
+		if (It->ActorHasTag(TEXT("AmbushQANavigation")))
+		{
+			Volume = *It;
+			break;
+		}
+	}
+	if (!Volume)
+	{
+		Volume = World->SpawnActor<ANavMeshBoundsVolume>();
+	}
+	if (!Volume)
+	{
+		return false;
+	}
+	Volume->Tags.AddUnique(TEXT("AmbushQANavigation"));
+	Volume->SetActorLabel(TEXT("AmbushQANavigation"));
+	Volume->SupportedAgents = FNavAgentSelector();
+	Volume->SupportedAgents.MarkInitialized();
+	if (!Volume->Brush)
+	{
+		Volume->Brush = NewObject<UModel>(Volume, NAME_None, RF_Transactional);
+		Volume->Brush->Initialize(Volume, false);
+		Volume->Brush->Polys = NewObject<UPolys>(Volume->Brush, NAME_None, RF_Transactional);
+		Volume->GetBrushComponent()->Brush = Volume->Brush;
+	}
+	UCubeBuilder* Cube = NewObject<UCubeBuilder>(Volume);
+	Cube->X = Extent.X * 2.0;
+	Cube->Y = Extent.Y * 2.0;
+	Cube->Z = Extent.Z * 2.0;
+	if (!Cube->Build(World, Volume))
+	{
+		return false;
+	}
+	Volume->GetBrushComponent()->BuildSimpleBrushCollision();
+	Volume->SetActorLocation(Center);
+	Volume->ReregisterAllComponents();
+	if (!FNavigationSystem::GetCurrent<UNavigationSystemV1>(World))
+	{
+		FNavigationSystem::AddNavigationSystemToWorld(*World, FNavigationSystemRunMode::EditorMode);
+	}
+	if (UNavigationSystemV1* NavSys = FNavigationSystem::GetCurrent<UNavigationSystemV1>(World))
+	{
+		NavSys->RemoveNavigationBuildLock(
+			ENavigationBuildLock::NoUpdateInEditor
+			| ENavigationBuildLock::InitialLock
+			| ENavigationBuildLock::Custom
+			| ENavigationBuildLock::AsyncLoadLock);
+		NavSys->OnNavigationBoundsUpdated(Volume);
+		NavSys->Build();
+		// Pump navigation ticks briefly so dynamic Recast/APS tiles finalize immediately in headless Python
+		for (int32 TickIdx = 0; TickIdx < 60 && NavSys->IsNavigationBeingBuilt(World); ++TickIdx)
+		{
+			NavSys->Tick(0.05f);
+			FPlatformProcess::Sleep(0.01f);
+		}
+		return true;
+	}
+#endif
+	return false;
+}
+
+bool ADungeonRandomEventNode::TestProbeAmbushSpotForQA(FVector WorldProbe, bool bAsForeman) const
+{
+	const FVector ChestLoc = GetActorLocation();
+	const FVector Fwd = GetActorForwardVector().GetSafeNormal2D();
+	const FVector SimPlayerPos = ChestLoc + (Fwd.IsNearlyZero() ? FVector::ForwardVector : Fwd) * 145.f;
+	const TArray<FVector> EmptyUsed;
+	FVector OutFloor;
+	return FindClearAmbushSpot(
+		WorldProbe,
+		nullptr,
+		EmptyUsed,
+		OutFloor,
+		bAsForeman ? 42.f : 34.f,
+		bAsForeman ? 122.f : 90.f,
+		125.f,
+		1950.f,
+		&SimPlayerPos);
+}
+
+int32 ADungeonRandomEventNode::SpawnAmbushSquad(APawn* PlayerPawn, bool bEliteForeman, bool bLightSquad, bool bOreSpiderSquad)
 {
 	UWorld* World = GetWorld();
 	if (!HasAuthority() || !World || !IsValid(PlayerPawn))
@@ -2662,74 +3401,55 @@ int32 ADungeonRandomEventNode::SpawnAmbushSquad(APawn* PlayerPawn, bool bEliteFo
 		return 0;
 	}
 
-	TArray<FVector> Candidates = AmbushSpawnAnchors;
 	const FVector ChestLoc = GetActorLocation();
 	const float BaseYawRad = FMath::DegreesToRadians(GetActorRotation().Yaw);
-	const float Radii[] = { 265.f, 345.f, 430.f, 220.f };
-	const float AnglesDeg[] = { -55.f, 55.f, 0.f, -105.f, 105.f, -150.f, 150.f, 180.f, -30.f, 30.f, -80.f, 80.f };
-	for (float R : Radii)
-	{
-		for (float Deg : AnglesDeg)
-		{
-			const float A = BaseYawRad + FMath::DegreesToRadians(Deg);
-			Candidates.Add(ChestLoc + FVector(FMath::Cos(A) * R, FMath::Sin(A) * R, 0.f));
-		}
-	}
 
-	// Normal squad: 2 MinerZombie + 1 LanternMinerZombie; Elite Foreman squad: 1 ForemanZombie + 2 MinerZombie; Light squad: 2 MinerZombie
-	const TArray<UClass*> SquadClasses = bEliteForeman
-		? TArray<UClass*>{ AForemanZombie::StaticClass(), AMinerZombie::StaticClass(), AMinerZombie::StaticClass() }
-		: (bLightSquad
-			? TArray<UClass*>{ AMinerZombie::StaticClass(), AMinerZombie::StaticClass() }
-			: TArray<UClass*>{ AMinerZombie::StaticClass(), AMinerZombie::StaticClass(), ALanternMinerZombie::StaticClass() });
+	// Squad presets:
+	// - OreSpider: 1 BlueCrystalOreSpider (60cm capsule, safe in transition rooms!)
+	// - EliteForeman: 1 ForemanZombie + 2 MinerZombie
+	// - Light: 2 MinerZombie
+	// - Normal/Lantern: 2 MinerZombie + 1 LanternMinerZombie
+	UClass* OreSpiderClass = FindObject<UClass>(nullptr, TEXT("/Script/FPSGAME.BlueCrystalOreSpider"));
+	const TArray<UClass*> SquadClasses = bOreSpiderSquad
+		? TArray<UClass*>{ OreSpiderClass ? OreSpiderClass : ALanternMinerZombie::StaticClass() }
+		: (bEliteForeman
+			? TArray<UClass*>{ AForemanZombie::StaticClass(), AMinerZombie::StaticClass(), AMinerZombie::StaticClass() }
+			: (bLightSquad
+				? TArray<UClass*>{ AMinerZombie::StaticClass(), AMinerZombie::StaticClass() }
+				: TArray<UClass*>{ AMinerZombie::StaticClass(), AMinerZombie::StaticClass(), ALanternMinerZombie::StaticClass() }));
 
 	TArray<FVector> UsedSpots;
 	int32 SpawnedCount = 0;
 
 	for (int32 i = 0; i < SquadClasses.Num(); ++i)
 	{
+		const bool bIsForeman = (SquadClasses[i] == AForemanZombie::StaticClass());
+		const bool bIsSpider = (OreSpiderClass != nullptr && SquadClasses[i] == OreSpiderClass);
+		const bool bPreferBackSpot = (!bEliteForeman && i == 2) || bIsForeman || bIsSpider;
+		const float CapR = bIsSpider ? 60.f : (bIsForeman ? 42.f : 34.f);
+		const float CapH = bIsSpider ? 80.f : (bIsForeman ? 122.f : 90.f);
+
 		FVector FloorPos = FVector::ZeroVector;
-		bool bFound = false;
-
-		const bool bPreferBackSpot = (!bEliteForeman && i == 2) || (bEliteForeman && i == 0);
-		if (bPreferBackSpot)
-		{
-			float BestDist = -1.f;
-			for (const FVector& Cand : Candidates)
-			{
-				FVector TestFloor;
-				if (FindClearAmbushSpot(Cand, PlayerPawn, UsedSpots, TestFloor))
-				{
-					const float D = FVector::Dist2D(TestFloor, ChestLoc);
-					if (D >= 280.f && D <= 760.f && D > BestDist)
-					{
-						BestDist = D;
-						FloorPos = TestFloor;
-						bFound = true;
-					}
-				}
-			}
-		}
-		if (!bFound)
-		{
-			for (const FVector& Cand : Candidates)
-			{
-				if (FindClearAmbushSpot(Cand, PlayerPawn, UsedSpots, FloorPos))
-				{
-					bFound = true;
-					break;
-				}
-			}
-		}
+		FString SourceTag;
+		bool bFound = PickAmbushSpotForMember(bPreferBackSpot, CapR, CapH, PlayerPawn, UsedSpots, FloorPos, SourceTag);
 
 		if (!bFound)
 		{
-			const float FallbackAng = BaseYawRad + FMath::DegreesToRadians((i - 1) * 52.f);
-			FloorPos = ChestLoc + FVector(FMath::Cos(FallbackAng) * 235.f, FMath::Sin(FallbackAng) * 235.f, 0.f);
+			if (!AmbushSpawnAnchors.IsEmpty())
+			{
+				FloorPos = AmbushSpawnAnchors[i % AmbushSpawnAnchors.Num()];
+				SourceTag = TEXT("AuthoredAnchorLastResort");
+			}
+			else
+			{
+				const float FallbackAng = BaseYawRad + FMath::DegreesToRadians((i - 1) * 52.f);
+				FloorPos = ChestLoc + FVector(FMath::Cos(FallbackAng) * 235.f, FMath::Sin(FallbackAng) * 235.f, 0.f);
+				SourceTag = TEXT("GeometricLastResort");
+			}
 		}
 
 		UsedSpots.Add(FloorPos);
-		const float HalfHeightZ = (SquadClasses[i] == AForemanZombie::StaticClass()) ? 120.f : 94.f;
+		const float HalfHeightZ = bIsSpider ? 82.f : (bIsForeman ? 120.f : 94.f);
 		const FVector SpawnLoc = FloorPos + FVector(0.f, 0.f, HalfHeightZ);
 		const FVector ToPlayer = PlayerPawn->GetActorLocation() - SpawnLoc;
 		const FRotator FacePlayer(0.f, ToPlayer.Rotation().Yaw, 0.f);
@@ -2741,6 +3461,10 @@ int32 ADungeonRandomEventNode::SpawnAmbushSquad(APawn* PlayerPawn, bool bEliteFo
 		{
 			Monster->SpawnPosition = SpawnLoc;
 			Monster->Tags.AddUnique(TEXT("DungeonEvent.AmbushMonster"));
+			if (AForemanZombie* Foreman = Cast<AForemanZombie>(Monster))
+			{
+				Foreman->SetSafeRoomSummonAnchors(AmbushSpawnAnchors);
+			}
 			if (!Monster->GetController())
 			{
 				Monster->SpawnDefaultController();
@@ -2755,9 +3479,9 @@ int32 ADungeonRandomEventNode::SpawnAmbushSquad(APawn* PlayerPawn, bool bEliteFo
 		}
 	}
 
-	UE_LOG(LogTemp, Display, TEXT("[DungeonRandomEvent] %s ambush spawned %d/%d monsters in room=%s"),
+	UE_LOG(LogTemp, Display, TEXT("[DungeonRandomEvent] %s ambush spawned %d/%d monsters in room=%s (authoredAnchors=%d)"),
 		bEliteForeman ? TEXT("EliteForeman") : (bLightSquad ? TEXT("LightMiner") : TEXT("NormalMiner")),
-		SpawnedCount, SquadClasses.Num(), *RoomCode);
+		SpawnedCount, SquadClasses.Num(), *RoomCode, AmbushSpawnAnchors.Num());
 	return SpawnedCount;
 }
 
@@ -2780,11 +3504,13 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 	const bool bRationCache = IsMinersRationCache();
 	const bool bCanaryCage = IsCanaryCage();
 	const bool bSpiritShrine = IsMineSpiritShrine();
+	const bool bKarstSpring = IsKarstMineralSpring();
+	const bool bLanternCode = IsLanternCode();
 
 	// Leave option: MineSpiritShrine has 5 choices (0..3=Act, 4=Leave);
-	// GoddessStatue, MinersRationCache & CanaryCage have 4 choices (0..2=Act, 3=Leave);
+	// GoddessStatue, MinersRationCache, CanaryCage, KarstMineralSpring & LanternCode have 4 choices (0..2=Act, 3=Leave);
 	// MysteryChest has 2 choices (0=Open, 1=Leave); all 3-choice events (0..1=Act, 2=Leave).
-	const int32 LeaveIndex = bSpiritShrine ? 4 : ((bGoddess || bRationCache || bCanaryCage) ? 3 : (bChest ? 1 : 2));
+	const int32 LeaveIndex = bSpiritShrine ? 4 : ((bGoddess || bRationCache || bCanaryCage || bKarstSpring || bLanternCode) ? 3 : (bChest ? 1 : 2));
 	if (ChoiceIndex == LeaveIndex)
 	{
 		Result.bConsumed = false;
@@ -2807,7 +3533,11 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 	{
 		Result.bConsumed = true;
 		Result.OutcomeType = EDungeonEventOutcomeType::None;
-		Result.ResultNarrative = bSpiritShrine
+		Result.ResultNarrative = bLanternCode
+			? TEXT("信号灯桩上的黑铁遮光门已紧紧合拢，透镜余温尽散，只余下风化石板上静止的旧矿队暗号记号。")
+			: (bKarstSpring
+			? TEXT("钙华石盆里的泉水重归平静，只有钟乳石尖仍沿着微湿的岩棱滴落细碎水珠，留下一室清凉湿润的回响。")
+			: (bSpiritShrine
 			? (bShrineBrazierLit
 				? TEXT("地灵供龛右侧的铁火盆正燃着温暖的长明火，老矿神铜像在跳动火光中静默守护着这条深井矿道。")
 				: TEXT("这座矿道地灵供龛已经受领了你的供奉，雕石供案前弥漫着安宁沉静的地脉微息。"))
@@ -2833,7 +3563,7 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 									? TEXT("这座古老女神像的圣辉已经消散，神佑之力早已赐予了前来祈祷的旅人。")
 									: (bChest
 										? TEXT("这只神秘宝箱已经被开启，里面空空如也。")
-										: TEXT("这堆冒险者遗物已经被仔细搜寻过，里面只剩下些风化的碎布与空瓶。")))))))))));
+										: TEXT("这堆冒险者遗物已经被仔细搜寻过，里面只剩下些风化的碎布与空瓶。")))))))))))));
 		Result.SummaryBadge = GetInteractVerb(/*bCanAct=*/false);
 		return Result;
 	}
@@ -2850,7 +3580,7 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 	}
 
 	const FString PlayerKey = BuildPlayerCompletionKey(PC);
-	const uint32 EventSalt = bChest ? 541u : (bGoddess ? 997u : (bDemon ? 1483u : (bCart ? 2027u : (bLedger ? 2659u : (bCrystal ? 3217u : (bDynamite ? 3823u : (bToxicGas ? 4421u : (bRationCache ? 5003u : (bCanaryCage ? 5641u : (bSpiritShrine ? 6217u : 131u))))))))));
+	const uint32 EventSalt = bChest ? 541u : (bGoddess ? 997u : (bDemon ? 1483u : (bCart ? 2027u : (bLedger ? 2659u : (bCrystal ? 3217u : (bDynamite ? 3823u : (bToxicGas ? 4421u : (bRationCache ? 5003u : (bCanaryCage ? 5641u : (bSpiritShrine ? 6217u : (bKarstSpring ? 6841u : (bLanternCode ? 7457u : 131u))))))))))));
 	const uint32 RollSeed = HashCombine(
 		HashCombine(static_cast<uint32>(EventSeed), GetTypeHash(RoomCode)),
 		HashCombine(GetTypeHash(PlayerKey), static_cast<uint32>(ChoiceIndex * 7919) + EventSalt));
@@ -2864,6 +3594,7 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 	bool bDemonApplyWarPact = false;
 	bool bEliteAmbush = false;
 	bool bLightAmbush = false;
+	bool bOreSpiderAmbush = false;
 	bool bTriggerDynamiteBlast = false;
 	bool bTriggerToxicGasLeak = false;
 	bool bStokeCampfire = false;
@@ -2872,13 +3603,168 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 	int32 RevealMapDepth = 0;
 	float RestoreHealthMaxRatio = 0.f;
 	float RestoreManaMaxRatio = 0.f;
+	float RestoreHydrationAmount = 0.f;
+	float RestoreSanityAmount = 0.f;
+	bool bClearPoison = false;
 	float TrapTrueDamageRatio = TrapMaxHealthTrueDamageRatio;
 	FString CustomTrapNarrative;
 	FString CustomTrapBadge;
 	FString CustomAmbushNarrative;
 	FString CustomAmbushBadge;
 
-	if (bSpiritShrine)
+	if (bLanternCode)
+	{
+		// Mine-Exclusive Event #10: Miner's Signal Lantern Post (lanternCode, Gold scout + payroll/ambush)
+		if (ChoiceIndex == 0)
+		{
+			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Intelligence, LanternCodeDecodeBaseRatePct, Rng);
+			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
+			if (CheckRes.bSuccess)
+			{
+				Result.OutcomeType = EDungeonEventOutcomeType::RewardPotion;
+				RevealMapDepth = LanternCodeDecodeRevealDepth;
+				Loot.Add({ TEXT("mp_potion_medium"), 1 });
+				Loot.Add({ FString(ColdSteelCurrency::Definition), LanternCodeDecodeSouls });
+				Result.ResultNarrative = FString::Printf(
+					TEXT("%s\n\n你迅速对照石板上的点划暗号表拉动遮光门回灯应答，远处幽深矿道里接连闪回一串清晰应和！暗号标出了塌方、补给点与一条安全近路——地图已自动展开并以金色脉冲标出前方 %d 层未知矿室轮廓，同时收获中级魔法药水 ×1 与灵魂 ×%lld！"),
+					*CheckLine, LanternCodeDecodeRevealDepth, LanternCodeDecodeSouls);
+				Result.SummaryBadge = FString::Printf(
+					TEXT("智力译码成功 · 揭露前方 %d 层矿室 · 中级魔法药水 ×1 · 灵魂 ×%lld"),
+					LanternCodeDecodeRevealDepth, LanternCodeDecodeSouls);
+			}
+			else
+			{
+				Result.OutcomeType = EDungeonEventOutcomeType::TrapAmbush;
+				bEliteAmbush = false;
+				bLightAmbush = false;
+				CustomAmbushNarrative = FString::Printf(
+					TEXT("%s\n\n你拉错了一拍遮光节拍！对面巷道骤然响起急促警哨与摇铃回声，1 只提灯矿工率领 2 只巡逻矿工立刻朝信号灯桩扑杀而来！"),
+					*CheckLine);
+				CustomAmbushBadge = TEXT("译码失败 · 提灯矿工 ×1 + 矿工 ×2 伏击！");
+			}
+		}
+		else if (ChoiceIndex == 1)
+		{
+			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Luck, LanternCodeFollowBaseRatePct, Rng);
+			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
+			if (CheckRes.bSuccess)
+			{
+				Result.OutcomeType = EDungeonEventOutcomeType::RewardEnhancementStone;
+				const int64 PaySouls = static_cast<int64>(Rng.RandRange(
+					static_cast<int32>(LanternCodeFollowSoulsMin / 10),
+					static_cast<int32>(LanternCodeFollowSoulsMax / 10)) * 10);
+				Loot.Add({ TEXT("enhancement_stone"), LanternCodeFollowEnhancementStones });
+				Loot.Add({ FString(ColdSteelCurrency::Definition), PaySouls });
+				Result.ResultNarrative = FString::Printf(
+					TEXT("%s\n\n你没有理会暗号表，凭直觉顺着尾灯微光拐进侧后暗隅——一束余光正巧落在一只锁扣早已锈坏的旧矿队密封工资箱上！你顺利起出强化石 ×%lld 与灵魂 ×%lld！"),
+					*CheckLine, LanternCodeFollowEnhancementStones, PaySouls);
+				Result.SummaryBadge = FString::Printf(
+					TEXT("幸运追灯成功 · 强化石 ×%lld · 灵魂 ×%lld"),
+					LanternCodeFollowEnhancementStones, PaySouls);
+			}
+			else
+			{
+				Result.OutcomeType = EDungeonEventOutcomeType::TrapAmbush;
+				bOreSpiderAmbush = true;
+				CustomAmbushNarrative = FString::Printf(
+					TEXT("%s\n\n追随尾灯踏入暗处的一刹那，头顶岩缝猛然传来蓝晶摩擦的尖锐咔哒声——灯光将你引向了矿石蜘蛛的伏击巢区！1 只蓝晶矿石蜘蛛自暗影猛扑而下！"),
+					*CheckLine);
+				CustomAmbushBadge = TEXT("追灯失败 · 蓝晶矿石蜘蛛精英伏击！");
+			}
+		}
+		else
+		{
+			Result.OutcomeType = EDungeonEventOutcomeType::RewardSouls;
+			RevealMapDepth = LanternCodeSafeRevealDepth;
+			RestoreManaMaxRatio = LanternCodeSafeManaRestoreRatio;
+			Loot.Add({ FString(ColdSteelCurrency::Definition), LanternCodeSafeSouls });
+			Result.ResultNarrative = FString::Printf(
+				TEXT("你没有贸然回灯，而是顺手拉下遮光铁门掩去自身光源，静静循着远处信号灯熄灭前的微光辨明了前方 %d 层矿室的通道走向——地图已自动展开标出轮廓，顺手回复 12%% 最大魔力并拾得灯桩底座旁的灵魂 ×%lld。"),
+				LanternCodeSafeRevealDepth, LanternCodeSafeSouls);
+			Result.SummaryBadge = FString::Printf(
+				TEXT("零风险保底 · 侦察前方 %d 层矿室 · 回蓝 12%% · 灵魂 ×%lld"),
+				LanternCodeSafeRevealDepth, LanternCodeSafeSouls);
+		}
+	}
+	else if (bKarstSpring)
+	{
+		// Mine-Exclusive Event #9: Karst Mineral Spring (karstMineralSpring, Gold wet/karst-only sustain & water/SAN event)
+		if (ChoiceIndex == 0)
+		{
+			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Constitution, 45.0, Rng);
+			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
+			if (CheckRes.bSuccess)
+			{
+				Result.OutcomeType = EDungeonEventOutcomeType::RewardBlessing;
+				RestoreHydrationAmount = KarstSpringDrinkHydrationGain;
+				RestoreSanityAmount = KarstSpringDrinkSanityGain;
+				RestoreHealthMaxRatio = KarstSpringDrinkHealHpRatio;
+				bClearPoison = true;
+				BlessingBuffId = TEXT("karstSpringVitality");
+				BlessingEffects.Add(TEXT("staminaRegenPercent"), 20.f);
+				BlessingEffects.Add(TEXT("defPercent"), 8.f);
+				BlessingEffects.Add(TEXT("mdefPercent"), 8.f);
+				StatusDurationSec = MineEventStatusDurationSec;
+				const UMaggotPoisonComponent* PoisonComp = Pawn->FindComponentByClass<UMaggotPoisonComponent>();
+				const bool bHadPoison = (PoisonComp && PoisonComp->Stacks > 0);
+				Result.ResultNarrative = FString::Printf(
+					TEXT("%s\n\n你稳住呼吸，俯身连饮数口冰凉微甘的喀斯特岩泉。清冽水意顺喉而下，瞬间涤去肺腑矿尘与沉沉倦意%s——大幅恢复水分与理智、回复 15%% 最大生命，并在接下来 10 分钟内获得【泉润清心】（体力恢复 +20%%、双防 +8%%）！"),
+					*CheckLine,
+					bHadPoison ? TEXT("，体内残留的中毒症状亦随之彻底净化") : TEXT(""));
+				Result.SummaryBadge = bHadPoison
+					? TEXT("体质检定成功 · 净毒 · 补水/理智 · 回血 15% · 泉润清心（10 分钟）")
+					: TEXT("体质检定成功 · 补水/理智 · 回血 15% · 泉润清心（10 分钟）");
+			}
+			else
+			{
+				Result.OutcomeType = EDungeonEventOutcomeType::TrapDebuff;
+				RestoreHydrationAmount = KarstSpringDrinkFailHydrationGain;
+				BlessingBuffId = TEXT("karstSpringChill");
+				BlessingEffects.Add(TEXT("moveSpeedPercent"), -8.f);
+				BlessingEffects.Add(TEXT("staminaRegenPercent"), -15.f);
+				StatusDurationSec = KarstSpringChillDurationSec;
+				Result.ResultNarrative = FString::Printf(
+					TEXT("%s\n\n久行干渴之下饮得太急，刺骨冰凉的地底岩泉呛得你连连咳嗽，一股寒意直贯四肢——虽小幅解渴，却沾染了 3 分钟【寒泉滞息】（移速 -8%%、体力恢复 -15%%）。"),
+					*CheckLine);
+				Result.SummaryBadge = TEXT("体质检定失败 · 小幅补水 · 附带寒泉滞息（3 分钟）");
+			}
+		}
+		else if (ChoiceIndex == 1)
+		{
+			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Agility, 45.0, Rng);
+			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
+			if (CheckRes.bSuccess)
+			{
+				Result.OutcomeType = EDungeonEventOutcomeType::RewardPotion;
+				RestoreHydrationAmount = KarstSpringCollectHydrationGain;
+				Loot.Add({ TEXT("mineral_water"), 2 });
+				Loot.Add({ TEXT("purify_elixir"), 1 });
+				Result.ResultNarrative = FString::Printf(
+					TEXT("%s\n\n你顺手执起石沿旁的铁箍木水勺，稳稳承接钟乳石尖滴落的澄澈石乳并仔细分装封口——获得了矿泉水 ×2、清心解毒合剂 ×1，顺带抿了一口清泉解渴！"),
+					*CheckLine);
+				Result.SummaryBadge = TEXT("敏捷检定成功 · 矿泉水 ×2 · 清心解毒合剂 ×1 · 小幅补水");
+			}
+			else
+			{
+				Result.OutcomeType = EDungeonEventOutcomeType::RewardPotion;
+				RestoreHydrationAmount = KarstSpringCollectHydrationGain;
+				Loot.Add({ TEXT("mineral_water"), 1 });
+				Result.ResultNarrative = FString::Printf(
+					TEXT("%s\n\n长满青苔的钙华石沿比预想中湿滑，手腕一滑将大半勺清泉洒回了石盆，只勉强封存下矿泉水 ×1，顺手润了润干涩的喉咙。"),
+					*CheckLine);
+				Result.SummaryBadge = TEXT("敏捷检定失败 · 保底获得矿泉水 ×1 · 小幅补水");
+			}
+		}
+		else
+		{
+			Result.OutcomeType = EDungeonEventOutcomeType::RewardPotion;
+			RestoreHydrationAmount = KarstSpringWashHydrationGain;
+			RestoreSanityAmount = KarstSpringWashSanityGain;
+			Result.ResultNarrative = TEXT("你没有贪多，只是轻掬一捧清冽岩泉拍净面颊矿灰并浅啜润喉。冰凉清爽的触感令紧绷神经缓缓舒展，水分与理智随之安稳回升。");
+			Result.SummaryBadge = TEXT("零风险保底 · 适度恢复水分与理智");
+		}
+	}
+	else if (bSpiritShrine)
 	{
 		// Mine-Exclusive Event #8: Mine Spirit Offering Shrine (mineSpiritShrine, Gold carried-item payment event)
 		if (ChoiceIndex == 0)
@@ -3577,6 +4463,22 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 			Model->CommitState(MoveTemp(ManaState));
 		}
 	}
+	if (RestoreHydrationAmount > 0.f || RestoreSanityAmount > 0.f)
+	{
+		if (UFPSSurvivalComponent* Survival = Pawn->FindComponentByClass<UFPSSurvivalComponent>())
+		{
+			Survival->RestoreResources(0.f, RestoreHydrationAmount, RestoreSanityAmount);
+			Pawn->ForceNetUpdate();
+		}
+	}
+	if (bClearPoison)
+	{
+		if (UMaggotPoisonComponent* PoisonComp = Pawn->FindComponentByClass<UMaggotPoisonComponent>())
+		{
+			PoisonComp->ClearPoison();
+			Pawn->ForceNetUpdate();
+		}
+	}
 
 	if (Result.OutcomeType == EDungeonEventOutcomeType::RewardDemonPact)
 	{
@@ -3705,7 +4607,7 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 	}
 	else if (Result.OutcomeType == EDungeonEventOutcomeType::TrapAmbush)
 	{
-		SpawnAmbushSquad(Pawn, bEliteAmbush, bLightAmbush);
+		SpawnAmbushSquad(Pawn, bEliteAmbush, bLightAmbush, bOreSpiderAmbush);
 
 		if (Model && !RunId.IsEmpty())
 		{
@@ -3870,22 +4772,26 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 		}
 	}
 
+	Result.RevealedMapDepth = RevealMapDepth;
 	if (RevealMapDepth > 0)
 	{
 		if (UWorld* World = GetWorld())
 		{
-			// Broadcast map scout reveal to all players in the dungeon since the event node is shared/consumed globally.
+			// Broadcast map scout reveal to OTHER teammates in the dungeon (without auto-opening their map mid-combat!).
+			// The initiating player (PC) receives ClientRevealDungeonMapNodes with bAutoOpenMap=true right after ClientDungeonRandomEventResult.
+			const FString EventTitle = GetDisplayName();
 			for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
 			{
-				if (auto* FPSPC = Cast<AFPSGAMEPlayerController>(It->Get()))
+				if (auto* FPSPC = Cast<AFPSGAMEPlayerController>(It->Get()); FPSPC && FPSPC != PC)
 				{
-					FPSPC->ClientRevealDungeonMapNodes(RevealMapDepth);
+					FPSPC->ClientRevealDungeonMapNodes(RevealMapDepth, /*bAutoOpenMap=*/false, EventTitle, Result.SummaryBadge);
 				}
 			}
 		}
 	}
 	ForceNetUpdate();
 	Result.bConsumed = true;
+	OnEventResolved.Broadcast(this);
 
 	// Immediately extinguish golden/crimson VFX and trigger lid animation, dynamite detonation, or room toxic gas!
 	MarkCompletedLocally(PC);

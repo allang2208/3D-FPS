@@ -246,7 +246,7 @@ bool UColdSteelSharedInventorySubsystem::WorldAction(UColdSteelStatusModel* M,AC
         if(Item.Place==2&&!Before.Items.ContainsByPredicate([&](const auto& Old){return Old.InstanceId==Item.InstanceId;}))
         {auto Drop=Item;Drop.HarvestWorldId.Invalidate();After.Drops.Add(MoveTemp(Drop));Staged.Items.RemoveAt(I);}
     }
-    if(Depleted&&Resource.Layer<2&&!Resource.bStump&&!Resource.DevelopmentObject.IsValid()
+    if(Depleted&&Resource.Layer<2&&!Resource.bStump&&!Resource.DevelopmentObject.IsValid()&&!Resource.CavernCluster.IsValid()
         &&!After.HarvestRemovals.ContainsByPredicate([&](const auto& Old){return Old.Id==Resource.Id;}))
     {FColdSteelHarvestRemoval Removal;Removal.Id=Resource.Id;Removal.Mesh=Resource.Mesh;Removal.Location=Resource.Transform.GetLocation();Removal.Layer=Resource.Layer;After.HarvestRemovals.Add(Removal);}
     if(Building)After.bBuildingPending=true;
