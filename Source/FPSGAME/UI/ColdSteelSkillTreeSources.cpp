@@ -89,8 +89,8 @@ SColdSteelSkillTreeCanvas::FSource UColdSteelSkillTreeScreen::TreeSource() const
         V.Name = D.Name; V.Status = SkillStatus(Id); V.Icon = Mutable->Icon(D.Icon);
         int32 Met = 0; for(const auto& R : N->Requires) Met += RequirementMet(*P, R) ? 1 : 0;
         const int32 Level = SkillLevel(*P, Id);
-        static const TMap<FString, FString> Kinds = { { TEXT("magic"), TEXT("魔法") }, { TEXT("martial"), TEXT("武技") }, { TEXT("mastery"), TEXT("精通") }, { TEXT("general"), TEXT("通用") } };
-        const FString Kind = (N->bActive ? TEXT("主动") : TEXT("被动")) + Kinds.FindRef(N->Kind);
+        static const TMap<FString, FString> Kinds = { { TEXT("magic"), TEXT("魔法") }, { TEXT("martial"), TEXT("武技") }, { TEXT("mastery"), TEXT("精通") }, { TEXT("general"), TEXT("通用") }, { TEXT("life"), TEXT("生活") } };
+        const FString Kind = N->Kind == TEXT("life") ? FString(TEXT("生活技能")) : ((N->bActive ? TEXT("主动") : TEXT("被动")) + Kinds.FindRef(N->Kind));
         switch(V.Status)
         {
         case EStatus::Locked: V.State = FString::Printf(TEXT("条件 %d/%d"), Met, N->Requires.Num()); V.Progress = N->Requires.Num() ? float(Met) / N->Requires.Num() : 0.f; break;

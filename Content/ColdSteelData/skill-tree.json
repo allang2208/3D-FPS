@@ -40,6 +40,13 @@
       "branches": [
         "general"
       ]
+    },
+    {
+      "id": "life",
+      "name": "生活",
+      "branches": [
+        "life"
+      ]
     }
   ],
   "branches": {
@@ -79,6 +86,11 @@
       "name": "通用",
       "lanes": 1,
       "note": "根基 · 默认习得"
+    },
+    "life": {
+      "name": "生活技艺",
+      "lanes": 1,
+      "note": "生活技能 · 独立于战斗，默认习得"
     }
   },
   "skills": {
@@ -678,6 +690,14 @@
           "level": 3
         }
       ]
+    },
+    "cooking": {
+      "branch": "life",
+      "lane": 0,
+      "column": 0,
+      "kind": "life",
+      "active": false,
+      "requires": []
     }
   },
   "specializations": {

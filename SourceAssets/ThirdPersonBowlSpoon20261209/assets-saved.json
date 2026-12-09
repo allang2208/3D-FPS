@@ -1,0 +1,11 @@
+{
+  "jason": "/Game/Characters/JasonPlayer20261003/FoodNative20261010/Animations/J_Food_BowlSpoon_TwoHands.J_Food_BowlSpoon_TwoHands",
+  "kaitlin": "/Game/Characters/KaitlinPlayer20261023/Motion/Animations/K_9ff98e3473_J_Food_BowlSpoon_TwoHands.K_9ff98e3473_J_Food_BowlSpoon_TwoHands",
+  "duration_s": 3.85,
+  "markers": [
+    "Contact",
+    "Release",
+    "NativeConsumeArm",
+    "NativeTwoHandConsume"
+  ]
+}

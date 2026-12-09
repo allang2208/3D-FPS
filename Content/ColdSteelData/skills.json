@@ -1270,5 +1270,14 @@
     "multiKillExperience": 10,
     "source": "game-dev/data/skills.json:sanctuaryDomain + FPSGAME Phase2 Magic Rebalance (2026-12-05)",
     "conversion": "1 original 2D unit = 1.5 cm; base radius 360-645 cm, duration 8-12 s, 0.5 s tick, 2.0 s periodic cleanse; staff-gated Tier 2 Light Magic"
+  },
+  "cooking": {
+    "name": "厨艺",
+    "description": "生活技能，与战斗技能及战斗属性独立。在酒馆厨房或自建厨台完成三段控火烹饪即可积累厨艺经验；等级越高，控火仪表的金色完美甜区与良好区越宽，并可解锁更高阶厨师食谱。",
+    "icon": "Skills/cooking_life_cold_steel.png",
+    "upgradeSound": "Skills/player_upgrade.wav",
+    "maxLevel": 10,
+    "experiencePerLevel": 100,
+    "source": "FPSGAME: Dedicated Cooking Life Skill separated from combat skills (2026-12-07)"
   }
 }

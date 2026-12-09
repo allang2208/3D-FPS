@@ -1481,166 +1481,25 @@
     "type": "地牢钥匙",
     "ue_icon": "Icons/anchorTokenF.png"
   },
-  "apple": {
-    "category": "tribute",
-    "desc": "脆甜轻身，可惜不耐存放。",
-    "dropImage": "assets/items/tributes/plants/苹果.png",
-    "effects": {
-      "atkPercent": -2.0,
-      "moveSpeedPercent": 2.0
-    },
-    "icon": "res://assets/original_ui/assets/items/tributes/plants/苹果.png",
-    "iconImage": "assets/items/tributes/plants/苹果.png",
-    "icon_fallback": "🍎",
-    "id": "apple",
-    "level": 1.0,
-    "maxStack": 999.0,
-    "name": "苹果",
-    "price": 200.0,
-    "rarity": "uncommon",
-    "stack": 1.0,
-    "stack_max": 999,
-    "stats": [
-      {
-        "name": "移动速度",
-        "value": "+2%"
-      },
-      {
-        "name": "物理攻击",
-        "value": "-2%"
-      }
-    ],
-    "type": "祭品",
-    "ue_icon": "Icons/apple.png"
-  },
-  "blueberry": {
-    "category": "tribute",
-    "desc": "明目抗衰，小颗却金贵。",
-    "dropImage": "assets/items/tributes/plants/蓝莓.png",
-    "effects": {
-      "hpRegenPercent": 18.0,
-      "mpRegenPercent": 18.0
-    },
-    "icon": "res://assets/original_ui/assets/items/tributes/plants/蓝莓.png",
-    "iconImage": "assets/items/tributes/plants/蓝莓.png",
-    "icon_fallback": "🫐",
-    "id": "blueberry",
-    "level": 1.0,
-    "maxStack": 999.0,
-    "name": "蓝莓",
-    "price": 800.0,
-    "rarity": "epic",
-    "stack": 1.0,
-    "stack_max": 999,
-    "stats": [
-      {
-        "name": "魔法恢复",
-        "value": "+18%"
-      },
-      {
-        "name": "生命恢复",
-        "value": "+18%"
-      }
-    ],
-    "type": "祭品",
-    "ue_icon": "Icons/blueberry.png"
-  },
-  "cabbage": {
-    "category": "tribute",
-    "desc": "水嫩清淡，缺些油水。",
-    "dropImage": "assets/items/tributes/plants/白菜.png",
-    "effects": {
-      "atkPercent": -1.0,
-      "mpRegenPercent": 4.0
-    },
-    "icon": "res://assets/original_ui/assets/items/tributes/plants/白菜.png",
-    "iconImage": "assets/items/tributes/plants/白菜.png",
-    "icon_fallback": "🥬",
-    "id": "cabbage",
-    "level": 1.0,
-    "maxStack": 999.0,
-    "name": "白菜",
-    "price": 100.0,
-    "rarity": "common",
-    "stack": 1.0,
-    "stack_max": 999,
-    "stats": [
-      {
-        "name": "魔法恢复",
-        "value": "+4%"
-      },
-      {
-        "name": "物理攻击",
-        "value": "-1%"
-      }
-    ],
-    "type": "祭品",
-    "ue_icon": "Icons/cabbage.png"
-  },
   "carrot": {
-    "category": "tribute",
-    "desc": "明目脆甜，只是糖分偏高。",
-    "dropImage": "assets/items/tributes/plants/胡萝卜.png",
-    "effects": {
-      "critPercent": 1.0,
-      "mdefPercent": -1.0
-    },
-    "icon": "res://assets/original_ui/assets/items/tributes/plants/胡萝卜.png",
-    "iconImage": "assets/items/tributes/plants/胡萝卜.png",
-    "icon_fallback": "🥕",
+    "category": "material",
+    "desc": "清甜爽脆的根茎胡萝卜，生长周期短，广泛用于厨台浓汤与炖肉料理。",
+    "icon": "",
+    "icon_fallback": "胡萝卜",
     "id": "carrot",
     "level": 1.0,
-    "maxStack": 999.0,
+    "maxStack": 999,
     "name": "胡萝卜",
-    "price": 100.0,
+    "price": 12,
     "rarity": "common",
-    "stack": 1.0,
+    "stack": 1,
     "stack_max": 999,
-    "stats": [
-      {
-        "name": "暴击率",
-        "value": "+1%"
-      },
-      {
-        "name": "魔法防御",
-        "value": "-1%"
-      }
-    ],
-    "type": "祭品",
+    "type": "食材",
     "ue_icon": "Icons/carrot.png",
-    "world_mesh": "/Game/Items/CropHarvest20261111/Meshes/SM_Harvest_Carrot.SM_Harvest_Carrot"
-  },
-  "chili": {
-    "category": "tribute",
-    "desc": "火爆脾气，烧得胃里发烫。",
-    "dropImage": "assets/items/tributes/plants/辣椒.png",
-    "effects": {
-      "atkPercent": 6.0,
-      "mdefPercent": -3.0
-    },
-    "icon": "res://assets/original_ui/assets/items/tributes/plants/辣椒.png",
-    "iconImage": "assets/items/tributes/plants/辣椒.png",
-    "icon_fallback": "🌶️",
-    "id": "chili",
-    "level": 1.0,
-    "maxStack": 999.0,
-    "name": "辣椒",
-    "price": 400.0,
-    "rarity": "rare",
-    "stack": 1.0,
-    "stack_max": 999,
-    "stats": [
-      {
-        "name": "物理攻击",
-        "value": "+6%"
-      },
-      {
-        "name": "魔法防御",
-        "value": "-3%"
-      }
-    ],
-    "type": "祭品",
-    "ue_icon": "Icons/chili.png"
+    "world_mesh": "/Game/Items/CropHarvest20261111/Meshes/SM_Harvest_Carrot.SM_Harvest_Carrot",
+    "description": "清甜爽脆的根茎胡萝卜，生长周期短，广泛用于厨台浓汤与炖肉料理。",
+    "grid_w": 1,
+    "grid_h": 1
   },
   "coalOre": {
     "category": "tribute",
@@ -1726,38 +1585,6 @@
     "stack_max": 999,
     "type": "材料",
     "ue_icon": "Icons/copper_ore.png"
-  },
-  "corn": {
-    "category": "tribute",
-    "desc": "高产粗粮，金灿灿的平凡之味。",
-    "dropImage": "assets/items/tributes/plants/玉米.png",
-    "effects": {
-      "defPercent": -1.0,
-      "goldPercent": 2.0
-    },
-    "icon": "res://assets/original_ui/assets/items/tributes/plants/玉米.png",
-    "iconImage": "assets/items/tributes/plants/玉米.png",
-    "icon_fallback": "🌽",
-    "id": "corn",
-    "level": 1.0,
-    "maxStack": 999.0,
-    "name": "玉米",
-    "price": 100.0,
-    "rarity": "common",
-    "stack": 1.0,
-    "stack_max": 999,
-    "stats": [
-      {
-        "name": "灵魂掉落",
-        "value": "+2%"
-      },
-      {
-        "name": "物理防御",
-        "value": "-1%"
-      }
-    ],
-    "type": "祭品",
-    "ue_icon": "Icons/corn.png"
   },
   "craft_bear_skull": {
     "category": "tribute",
@@ -2428,38 +2255,6 @@
     "type": "祭品",
     "ue_icon": "Icons/craft_wolf_banner.png"
   },
-  "cucumber": {
-    "category": "tribute",
-    "desc": "清爽解渴，就是太寡淡。",
-    "dropImage": "assets/items/tributes/plants/黄瓜.png",
-    "effects": {
-      "defPercent": -1.0,
-      "mpRegenPercent": 8.0
-    },
-    "icon": "res://assets/original_ui/assets/items/tributes/plants/黄瓜.png",
-    "iconImage": "assets/items/tributes/plants/黄瓜.png",
-    "icon_fallback": "🥒",
-    "id": "cucumber",
-    "level": 1.0,
-    "maxStack": 999.0,
-    "name": "黄瓜",
-    "price": 200.0,
-    "rarity": "uncommon",
-    "stack": 1.0,
-    "stack_max": 999,
-    "stats": [
-      {
-        "name": "魔法恢复",
-        "value": "+8%"
-      },
-      {
-        "name": "物理防御",
-        "value": "-1%"
-      }
-    ],
-    "type": "祭品",
-    "ue_icon": "Icons/cucumber.png"
-  },
   "diamond": {
     "category": "tribute",
     "desc": "万物最坚。献祭生效期间，特效「金刚不坏」使单次伤害不超过最大生命值的 15%。",
@@ -2498,38 +2293,6 @@
     ],
     "type": "祭品",
     "ue_icon": "Icons/diamond.png"
-  },
-  "dragonFruit": {
-    "category": "tribute",
-    "desc": "异域烈性，甜中带火。",
-    "dropImage": "assets/items/tributes/plants/火龙果.png",
-    "effects": {
-      "atkPercent": 8.0,
-      "critPercent": 4.0
-    },
-    "icon": "res://assets/original_ui/assets/items/tributes/plants/火龙果.png",
-    "iconImage": "assets/items/tributes/plants/火龙果.png",
-    "icon_fallback": "🐉",
-    "id": "dragonFruit",
-    "level": 1.0,
-    "maxStack": 999.0,
-    "name": "火龙果",
-    "price": 800.0,
-    "rarity": "epic",
-    "stack": 1.0,
-    "stack_max": 999,
-    "stats": [
-      {
-        "name": "物理攻击",
-        "value": "+8%"
-      },
-      {
-        "name": "暴击率",
-        "value": "+4%"
-      }
-    ],
-    "type": "祭品",
-    "ue_icon": "Icons/dragonFruit.png"
   },
   "enchant_scroll_convergence": {
     "rarity": "rare",
@@ -2869,38 +2632,6 @@
     "type": "祭品",
     "ue_icon": "Icons/flatPeach.png"
   },
-  "garlic": {
-    "category": "tribute",
-    "desc": "杀菌健体，气味实在冲。",
-    "dropImage": "assets/items/tributes/plants/大蒜.png",
-    "effects": {
-      "hpRegenPercent": -4.0,
-      "mdefPercent": 4.0
-    },
-    "icon": "res://assets/original_ui/assets/items/tributes/plants/大蒜.png",
-    "iconImage": "assets/items/tributes/plants/大蒜.png",
-    "icon_fallback": "🧄",
-    "id": "garlic",
-    "level": 1.0,
-    "maxStack": 999.0,
-    "name": "大蒜",
-    "price": 200.0,
-    "rarity": "uncommon",
-    "stack": 1.0,
-    "stack_max": 999,
-    "stats": [
-      {
-        "name": "魔法防御",
-        "value": "+4%"
-      },
-      {
-        "name": "生命恢复",
-        "value": "-4%"
-      }
-    ],
-    "type": "祭品",
-    "ue_icon": "Icons/garlic.png"
-  },
   "ginseng": {
     "category": "tribute",
     "desc": "百草之王，须发皆全。特效：击杀目标后 1 秒内回复 5% 最大魔法值。",
@@ -2990,38 +2721,6 @@
     "stack_max": 999,
     "type": "材料",
     "ue_icon": "Icons/gold_ore.png"
-  },
-  "grape": {
-    "category": "tribute",
-    "desc": "酿酒上品，贪杯难免误事。",
-    "dropImage": "assets/items/tributes/plants/葡萄.png",
-    "effects": {
-      "goldPercent": 6.0,
-      "moveSpeedPercent": -2.0
-    },
-    "icon": "res://assets/original_ui/assets/items/tributes/plants/葡萄.png",
-    "iconImage": "assets/items/tributes/plants/葡萄.png",
-    "icon_fallback": "🍇",
-    "id": "grape",
-    "level": 1.0,
-    "maxStack": 999.0,
-    "name": "葡萄",
-    "price": 400.0,
-    "rarity": "rare",
-    "stack": 1.0,
-    "stack_max": 999,
-    "stats": [
-      {
-        "name": "灵魂掉落",
-        "value": "+6%"
-      },
-      {
-        "name": "移动速度",
-        "value": "-2%"
-      }
-    ],
-    "type": "祭品",
-    "ue_icon": "Icons/grape.png"
   },
   "hp_potion": {
     "category": "consumable",
@@ -3333,38 +3032,6 @@
     "type": "祭品",
     "ue_icon": "Icons/marble.png"
   },
-  "matsutake": {
-    "category": "tribute",
-    "desc": "山中珍馐，一口鲜掉眉毛。",
-    "dropImage": "assets/items/tributes/plants/松茸.png",
-    "effects": {
-      "defPercent": 8.0,
-      "mdefPercent": 7.0
-    },
-    "icon": "res://assets/original_ui/assets/items/tributes/plants/松茸.png",
-    "iconImage": "assets/items/tributes/plants/松茸.png",
-    "icon_fallback": "🍄",
-    "id": "matsutake",
-    "level": 1.0,
-    "maxStack": 999.0,
-    "name": "松茸",
-    "price": 800.0,
-    "rarity": "epic",
-    "stack": 1.0,
-    "stack_max": 999,
-    "stats": [
-      {
-        "name": "物理防御",
-        "value": "+8%"
-      },
-      {
-        "name": "魔法防御",
-        "value": "+7%"
-      }
-    ],
-    "type": "祭品",
-    "ue_icon": "Icons/matsutake.png"
-  },
   "mithrilOre": {
     "category": "tribute",
     "desc": "精灵之银，魔力在其中流淌。",
@@ -3585,38 +3252,6 @@
     "type": "祭品",
     "ue_icon": "Icons/obsidian.png"
   },
-  "onion": {
-    "category": "tribute",
-    "desc": "辛辣提神，熏得人睁不开眼。",
-    "dropImage": "assets/items/tributes/plants/洋葱.png",
-    "effects": {
-      "atkPercent": 4.0,
-      "mpRegenPercent": -2.0
-    },
-    "icon": "res://assets/original_ui/assets/items/tributes/plants/洋葱.png",
-    "iconImage": "assets/items/tributes/plants/洋葱.png",
-    "icon_fallback": "🧅",
-    "id": "onion",
-    "level": 1.0,
-    "maxStack": 999.0,
-    "name": "洋葱",
-    "price": 200.0,
-    "rarity": "uncommon",
-    "stack": 1.0,
-    "stack_max": 999,
-    "stats": [
-      {
-        "name": "物理攻击",
-        "value": "+4%"
-      },
-      {
-        "name": "魔法恢复",
-        "value": "-2%"
-      }
-    ],
-    "type": "祭品",
-    "ue_icon": "Icons/onion.png"
-  },
   "philosopherStone": {
     "category": "tribute",
     "desc": "炼金术的终极。特效「点石成金」：拾取祭品时品质提升一级；若为传说祭品，则额外再获得一件随机传说祭品。",
@@ -3657,69 +3292,24 @@
     "ue_icon": "Icons/philosopherStone.png"
   },
   "potato": {
-    "category": "tribute",
-    "desc": "朴实的块茎，淀粉顶饱，生食却涩口。",
-    "dropImage": "assets/items/tributes/plants/土豆.png",
-    "effects": {
-      "hpRegenPercent": 4.0,
-      "mpRegenPercent": -2.0
-    },
-    "icon": "res://assets/original_ui/assets/items/tributes/plants/土豆.png",
-    "iconImage": "assets/items/tributes/plants/土豆.png",
-    "icon_fallback": "🥔",
+    "category": "material",
+    "desc": "结实粉糯的田间土豆，耐储存且高产，适合作为种植地主粮及厨台炖烤配菜。",
+    "icon": "",
+    "icon_fallback": "土豆",
     "id": "potato",
     "level": 1.0,
-    "maxStack": 999.0,
+    "maxStack": 999,
     "name": "土豆",
-    "price": 100.0,
+    "price": 12,
     "rarity": "common",
-    "stack": 1.0,
+    "stack": 1,
     "stack_max": 999,
-    "stats": [
-      {
-        "name": "生命恢复",
-        "value": "+4%"
-      },
-      {
-        "name": "魔法恢复",
-        "value": "-2%"
-      }
-    ],
-    "type": "祭品",
+    "type": "食材",
     "ue_icon": "Icons/potato.png",
-    "world_mesh": "/Game/Items/CropHarvest20261111/Meshes/SM_Harvest_Potato.SM_Harvest_Potato"
-  },
-  "pumpkin": {
-    "category": "tribute",
-    "desc": "厚重耐储，抱在怀里沉甸甸的。",
-    "dropImage": "assets/items/tributes/plants/南瓜.png",
-    "effects": {
-      "defPercent": 2.0,
-      "moveSpeedPercent": -1.0
-    },
-    "icon": "res://assets/original_ui/assets/items/tributes/plants/南瓜.png",
-    "iconImage": "assets/items/tributes/plants/南瓜.png",
-    "icon_fallback": "🎃",
-    "id": "pumpkin",
-    "level": 1.0,
-    "maxStack": 999.0,
-    "name": "南瓜",
-    "price": 100.0,
-    "rarity": "common",
-    "stack": 1.0,
-    "stack_max": 999,
-    "stats": [
-      {
-        "name": "物理防御",
-        "value": "+2%"
-      },
-      {
-        "name": "移动速度",
-        "value": "-1%"
-      }
-    ],
-    "type": "祭品",
-    "ue_icon": "Icons/pumpkin.png"
+    "world_mesh": "/Game/Items/CropHarvest20261111/Meshes/SM_Harvest_Potato.SM_Harvest_Potato",
+    "description": "结实粉糯的田间土豆，耐储存且高产，适合作为种植地主粮及厨台炖烤配菜。",
+    "grid_w": 1,
+    "grid_h": 1
   },
   "reforge_ticket": {
     "category": "material",
@@ -3874,38 +3464,6 @@
     "type": "材料",
     "ue_icon": "Icons/stone.png"
   },
-  "strawberry": {
-    "category": "tribute",
-    "desc": "娇嫩欲滴的浆果，碰一碰就坏。",
-    "dropImage": "assets/items/tributes/plants/草莓.png",
-    "effects": {
-      "defPercent": -2.0,
-      "hpRegenPercent": 12.0
-    },
-    "icon": "res://assets/original_ui/assets/items/tributes/plants/草莓.png",
-    "iconImage": "assets/items/tributes/plants/草莓.png",
-    "icon_fallback": "🍓",
-    "id": "strawberry",
-    "level": 1.0,
-    "maxStack": 999.0,
-    "name": "草莓",
-    "price": 400.0,
-    "rarity": "rare",
-    "stack": 1.0,
-    "stack_max": 999,
-    "stats": [
-      {
-        "name": "生命恢复",
-        "value": "+12%"
-      },
-      {
-        "name": "物理防御",
-        "value": "-2%"
-      }
-    ],
-    "type": "祭品",
-    "ue_icon": "Icons/strawberry.png"
-  },
   "sulfurOre": {
     "category": "tribute",
     "desc": "刺鼻的气息让人难以安睡。",
@@ -4003,37 +3561,24 @@
     "ue_icon": "Icons/titaniumOre.png"
   },
   "tomato": {
-    "category": "tribute",
-    "desc": "多汁饱腹，吃多了有些撑。",
-    "dropImage": "assets/items/tributes/plants/番茄.png",
-    "effects": {
-      "hpRegenPercent": 8.0,
-      "moveSpeedPercent": -1.0
-    },
-    "icon": "res://assets/original_ui/assets/items/tributes/plants/番茄.png",
-    "iconImage": "assets/items/tributes/plants/番茄.png",
-    "icon_fallback": "🍅",
+    "category": "material",
+    "desc": "鲜红饱满的成熟番茄，既可作为种植地作物繁殖，也是厨台炖煮高阶菜肴的核心鲜味食材。",
+    "icon": "",
+    "icon_fallback": "番茄",
     "id": "tomato",
     "level": 1.0,
-    "maxStack": 999.0,
+    "maxStack": 999,
     "name": "番茄",
-    "price": 200.0,
+    "price": 18,
     "rarity": "uncommon",
-    "stack": 1.0,
+    "stack": 1,
     "stack_max": 999,
-    "stats": [
-      {
-        "name": "生命恢复",
-        "value": "+8%"
-      },
-      {
-        "name": "移动速度",
-        "value": "-1%"
-      }
-    ],
-    "type": "祭品",
+    "type": "食材",
     "ue_icon": "Icons/tomato.png",
-    "world_mesh": "/Game/Items/CropHarvest20261111/Meshes/SM_Harvest_Tomato.SM_Harvest_Tomato"
+    "world_mesh": "/Game/Items/CropHarvest20261111/Meshes/SM_Harvest_Tomato.SM_Harvest_Tomato",
+    "description": "鲜红饱满的成熟番茄，既可作为种植地作物繁殖，也是厨台炖煮高阶菜肴的核心鲜味食材。",
+    "grid_w": 1,
+    "grid_h": 1
   },
   "tribute_common": {
     "category": "tribute",
@@ -4239,70 +3784,25 @@
     "type": "建材",
     "ue_icon": "Icons/wood.png"
   },
-  "watermelon": {
-    "category": "tribute",
-    "desc": "解暑圣品，就是太沉。",
-    "dropImage": "assets/items/tributes/plants/西瓜.png",
-    "effects": {
-      "defPercent": 6.0,
-      "moveSpeedPercent": -2.0
-    },
-    "icon": "res://assets/original_ui/assets/items/tributes/plants/西瓜.png",
-    "iconImage": "assets/items/tributes/plants/西瓜.png",
-    "icon_fallback": "🍉",
-    "id": "watermelon",
-    "level": 1.0,
-    "maxStack": 999.0,
-    "name": "西瓜",
-    "price": 400.0,
-    "rarity": "rare",
-    "stack": 1.0,
-    "stack_max": 999,
-    "stats": [
-      {
-        "name": "物理防御",
-        "value": "+6%"
-      },
-      {
-        "name": "移动速度",
-        "value": "-2%"
-      }
-    ],
-    "type": "祭品",
-    "ue_icon": "Icons/watermelon.png"
-  },
   "wheat": {
-    "category": "tribute",
-    "desc": "一束金色的麦穗，蕴含着丰收的祝福。放入祭品池后，击杀怪物时掉落的灵魂增加25%，玩家生命值自然恢复每秒加1。",
-    "dropImage": "assets/items/麦穗.png",
-    "effects": {
-      "goldPercent": 25.0,
-      "hpRegenFlat": 1.0
-    },
-    "icon": "res://assets/original_ui/assets/items/麦穗.png",
-    "iconImage": "assets/items/麦穗.png",
-    "icon_fallback": "🌾",
+    "category": "material",
+    "desc": "饱满金黄的成熟麦穗，可在种植地批量收获，是烘焙面点与厨台肉派的基础谷物食材。",
+    "icon": "",
+    "icon_fallback": "小麦",
     "id": "wheat",
     "level": 1.0,
-    "maxStack": 999.0,
-    "name": "麦穗",
-    "price": 100.0,
+    "maxStack": 999,
+    "name": "小麦",
+    "price": 10,
     "rarity": "common",
-    "stack": 1.0,
+    "stack": 1,
     "stack_max": 999,
-    "stats": [
-      {
-        "name": "灵魂加成",
-        "value": "+25%"
-      },
-      {
-        "name": "生命恢复",
-        "value": "+1/秒"
-      }
-    ],
-    "type": "祭品",
+    "type": "食材",
     "ue_icon": "Icons/wheat.png",
-    "world_mesh": "/Game/Items/CropHarvest20261111/Meshes/SM_Harvest_Wheat.SM_Harvest_Wheat"
+    "world_mesh": "/Game/Items/CropHarvest20261111/Meshes/SM_Harvest_Wheat.SM_Harvest_Wheat",
+    "description": "饱满金黄的成熟麦穗，可在种植地批量收获，是烘焙面点与厨台肉派的基础谷物食材。",
+    "grid_w": 1,
+    "grid_h": 1
   },
   "woodworked_bow_limb": {
     "category": "material",
@@ -6826,205 +6326,24 @@
   },
   "raw_meat_chunk": {
     "id": "raw_meat_chunk",
-    "name": "生肉块",
+    "name": "小生肉块",
     "category": "material",
     "type": "食材",
     "rarity": "common",
     "level": 1,
+    "price": 10,
     "grid_w": 1,
     "grid_h": 1,
     "stack": 1,
-    "stack_max": 1,
-    "maxStack": 1,
+    "stack_max": 5,
+    "maxStack": 5,
     "spoilDays": 3,
-    "desc": "狩猎取得的新鲜肉块。可放在有燃料的篝火上烤熟。",
+    "weightedFreshnessMerge": true,
+    "desc": "野外狩猎取得的新鲜小份肉块，最多可叠放5份（合并堆叠按数量加权平均计算新鲜度）。可在篝火烤熟，或作为厨台烹饪的基础肉料。",
     "icon": "",
-    "icon_fallback": "生肉块",
-    "world_mesh": "/Game/Items/Consumables/WildGame20261026/SM_RawVenison.SM_RawVenison",
-    "ue_icon": "Icons/raw_venison.png"
-  },
-  "raw_venison": {
-    "id": "raw_venison",
-    "name": "生鹿肉",
-    "category": "material",
-    "type": "食材",
-    "rarity": "common",
-    "level": 1,
-    "grid_w": 1,
-    "grid_h": 1,
-    "stack": 1,
-    "stack_max": 1,
-    "maxStack": 1,
-    "spoilDays": 3,
-    "desc": "狩猎取得的生鹿肉，切成长条便于穿签烧烤。需要在篝火烤熟后食用，存放过久会腐败。",
-    "icon": "",
-    "icon_fallback": "生鹿肉",
-    "world_mesh": "/Game/Items/Consumables/WildGame20261026/SM_RawVenison.SM_RawVenison",
-    "ue_icon": "Icons/raw_venison.png"
-  },
-  "raw_boar_meat": {
-    "id": "raw_boar_meat",
-    "name": "生野猪肉",
-    "category": "material",
-    "type": "食材",
-    "rarity": "common",
-    "level": 1,
-    "grid_w": 1,
-    "grid_h": 1,
-    "stack": 1,
-    "stack_max": 1,
-    "maxStack": 1,
-    "spoilDays": 3,
-    "desc": "狩猎取得的生野猪肉，切成长条便于穿签烧烤。需要在篝火烤熟后食用，存放过久会腐败。",
-    "icon": "",
-    "icon_fallback": "生野猪肉",
-    "world_mesh": "/Game/Items/Consumables/WildGame20261026/SM_RawBoarMeat.SM_RawBoarMeat",
-    "ue_icon": "Icons/raw_boar_meat.png"
-  },
-  "raw_fox_meat": {
-    "id": "raw_fox_meat",
-    "name": "生狐肉",
-    "category": "material",
-    "type": "食材",
-    "rarity": "common",
-    "level": 1,
-    "grid_w": 1,
-    "grid_h": 1,
-    "stack": 1,
-    "stack_max": 1,
-    "maxStack": 1,
-    "spoilDays": 3,
-    "desc": "狩猎取得的生狐肉，切成长条便于穿签烧烤。需要在篝火烤熟后食用，存放过久会腐败。",
-    "icon": "",
-    "icon_fallback": "生狐肉",
-    "world_mesh": "/Game/Items/Consumables/WildGame20261026/SM_RawFoxMeat.SM_RawFoxMeat",
-    "ue_icon": "Icons/raw_fox_meat.png"
-  },
-  "deer_hide": {
-    "id": "deer_hide",
-    "name": "鹿皮",
-    "category": "material",
-    "type": "材料",
-    "rarity": "common",
-    "level": 1,
-    "grid_w": 1,
-    "grid_h": 1,
-    "stack": 20,
-    "stack_max": 20,
-    "maxStack": 20,
-    "desc": "柔韧的鹿皮，可作皮革工艺的原料。",
-    "icon": "",
-    "icon_fallback": "鹿皮",
-    "world_mesh": "/Game/Monsters/Wildlife/Trophies/SM_deer_hide.SM_deer_hide",
-    "artPending": "inventory icon"
-  },
-  "boar_hide": {
-    "id": "boar_hide",
-    "name": "野猪皮",
-    "category": "material",
-    "type": "材料",
-    "rarity": "common",
-    "level": 1,
-    "grid_w": 1,
-    "grid_h": 1,
-    "stack": 20,
-    "stack_max": 20,
-    "maxStack": 20,
-    "desc": "厚实耐磨的野猪皮，适合做护具与包具的衬底。",
-    "icon": "",
-    "icon_fallback": "野猪皮",
-    "world_mesh": "/Game/Monsters/Wildlife/Trophies/SM_boar_hide.SM_boar_hide",
-    "artPending": "inventory icon"
-  },
-  "fox_pelt": {
-    "id": "fox_pelt",
-    "name": "狐皮",
-    "category": "material",
-    "type": "材料",
-    "rarity": "common",
-    "level": 1,
-    "grid_w": 1,
-    "grid_h": 1,
-    "stack": 20,
-    "stack_max": 20,
-    "maxStack": 20,
-    "desc": "蓬松的狐皮，冬季毛色最完整。",
-    "icon": "",
-    "icon_fallback": "狐皮",
-    "world_mesh": "/Game/Monsters/Wildlife/Trophies/SM_fox_pelt.SM_fox_pelt",
-    "artPending": "inventory icon"
-  },
-  "wolf_pelt": {
-    "id": "wolf_pelt",
-    "name": "狼皮",
-    "category": "material",
-    "type": "材料",
-    "rarity": "common",
-    "level": 1,
-    "grid_w": 1,
-    "grid_h": 1,
-    "stack": 20,
-    "stack_max": 20,
-    "maxStack": 20,
-    "desc": "成年野狼的完整毛皮，脊背处留有旧伤痕。",
-    "icon": "",
-    "icon_fallback": "狼皮",
-    "world_mesh": "/Game/Monsters/Wildlife/Trophies/SM_wolf_pelt.SM_wolf_pelt",
-    "artPending": "inventory icon"
-  },
-  "crow_feather": {
-    "id": "crow_feather",
-    "name": "鸦羽",
-    "category": "material",
-    "type": "材料",
-    "rarity": "common",
-    "level": 1,
-    "grid_w": 1,
-    "grid_h": 1,
-    "stack": 20,
-    "stack_max": 20,
-    "maxStack": 20,
-    "desc": "漆黑的飞羽，常被用作箭羽与装饰。",
-    "icon": "",
-    "icon_fallback": "鸦羽",
-    "world_mesh": "/Game/Monsters/Wildlife/Trophies/SM_crow_feather.SM_crow_feather",
-    "artPending": "inventory icon"
-  },
-  "deer_antler": {
-    "id": "deer_antler",
-    "name": "鹿角",
-    "category": "material",
-    "type": "材料",
-    "rarity": "common",
-    "level": 1,
-    "grid_w": 1,
-    "grid_h": 1,
-    "stack": 20,
-    "stack_max": 20,
-    "maxStack": 20,
-    "desc": "公鹿脱落的角，可打磨成工具柄与饰件。",
-    "icon": "",
-    "icon_fallback": "鹿角",
-    "world_mesh": "/Game/Monsters/Wildlife/Trophies/SM_deer_antler.SM_deer_antler",
-    "artPending": "inventory icon"
-  },
-  "boar_tusk": {
-    "id": "boar_tusk",
-    "name": "野猪獠牙",
-    "category": "material",
-    "type": "材料",
-    "rarity": "common",
-    "level": 1,
-    "grid_w": 1,
-    "grid_h": 1,
-    "stack": 20,
-    "stack_max": 20,
-    "maxStack": 20,
-    "desc": "弯曲的獠牙，尖端仍带磨损。",
-    "icon": "",
-    "icon_fallback": "野猪獠牙",
-    "world_mesh": "/Game/Monsters/Wildlife/Trophies/SM_boar_tusk.SM_boar_tusk",
-    "artPending": "inventory icon"
+    "icon_fallback": "小生肉块",
+    "ue_icon": "Icons/WildlifeLoot20261207/raw_meat_chunk.png",
+    "world_mesh": "/Game/Items/WildlifeLoot20261207/Meshes/SM_RawMeatChunk.SM_RawMeatChunk"
   },
   "ue_runebound_warhammer": {
     "id": "ue_runebound_warhammer",
@@ -7291,141 +6610,33 @@
   },
   "roasted_meat_chunk": {
     "id": "roasted_meat_chunk",
-    "name": "烤肉块",
+    "name": "烤小肉块",
     "category": "consumable",
     "type": "食物",
-    "price": 20,
     "rarity": "common",
     "level": 1,
+    "price": 18,
     "grid_w": 1,
     "grid_h": 1,
     "stack": 1,
     "stack_max": 1,
     "maxStack": 1,
     "spoilDays": 4,
+    "desc": "在篝火上烤至外焦里嫩的小块烤肉，表面带有炙烤焦痕。可直接食用补充饱食度，存放过久会腐败。",
     "icon": "",
-    "icon_fallback": "烤肉块",
-    "world_mesh": "/Game/Items/Consumables/WildGame20261026/SM_RoastedVenison.SM_RoastedVenison",
-    "ue_icon": "Icons/roasted_venison.png",
-    "desc": "在篝火上烤熟的肉块，表面焦香。食用可恢复饱食度。",
+    "icon_fallback": "烤小肉块",
+    "ue_icon": "Icons/WildlifeLoot20261207/roasted_meat_chunk.png",
+    "world_mesh": "/Game/Items/WildlifeLoot20261207/Meshes/SM_RoastedMeatChunk.SM_RoastedMeatChunk",
     "maxUses": 1,
     "useEffect": {
-      "maxHungerPercent": 25
+      "maxHungerPercent": 20
     },
     "useDuration": 2.4,
     "useCooldown": 0,
     "stats": [
       {
         "name": "恢复饱食度",
-        "value": "+25%上限"
-      },
-      {
-        "name": "食用方式",
-        "value": "单次使用"
-      }
-    ]
-  },
-  "roasted_venison": {
-    "id": "roasted_venison",
-    "name": "烤鹿肉",
-    "category": "consumable",
-    "type": "食物",
-    "price": 22,
-    "rarity": "common",
-    "level": 1,
-    "grid_w": 1,
-    "grid_h": 1,
-    "stack": 1,
-    "stack_max": 1,
-    "maxStack": 1,
-    "spoilDays": 4,
-    "icon": "",
-    "icon_fallback": "烤鹿肉",
-    "world_mesh": "/Game/Items/Consumables/WildGame20261026/SM_RoastedVenison.SM_RoastedVenison",
-    "ue_icon": "Icons/roasted_venison.png",
-    "desc": "篝火烤熟的鹿肉，外层带有焦香色泽，切面保留肉的纤维纹理。可直接食用补充饱食度，及时领取并食用更为新鲜。",
-    "maxUses": 1,
-    "useEffect": {
-      "maxHungerPercent": 25
-    },
-    "useDuration": 2.4,
-    "useCooldown": 0,
-    "stats": [
-      {
-        "name": "恢复饱食度",
-        "value": "+25%上限"
-      },
-      {
-        "name": "食用方式",
-        "value": "单次使用"
-      }
-    ]
-  },
-  "roasted_boar_meat": {
-    "id": "roasted_boar_meat",
-    "name": "烤野猪肉",
-    "category": "consumable",
-    "type": "食物",
-    "price": 26,
-    "rarity": "common",
-    "level": 1,
-    "grid_w": 1,
-    "grid_h": 1,
-    "stack": 1,
-    "stack_max": 1,
-    "maxStack": 1,
-    "spoilDays": 4,
-    "icon": "",
-    "icon_fallback": "烤野猪肉",
-    "world_mesh": "/Game/Items/Consumables/WildGame20261026/SM_RoastedBoarMeat.SM_RoastedBoarMeat",
-    "ue_icon": "Icons/roasted_boar_meat.png",
-    "desc": "篝火烤熟的野猪肉，外层带有焦香色泽，切面保留肉的纤维纹理。可直接食用补充饱食度，及时领取并食用更为新鲜。",
-    "maxUses": 1,
-    "useEffect": {
-      "maxHungerPercent": 30
-    },
-    "useDuration": 2.4,
-    "useCooldown": 0,
-    "stats": [
-      {
-        "name": "恢复饱食度",
-        "value": "+30%上限"
-      },
-      {
-        "name": "食用方式",
-        "value": "单次使用"
-      }
-    ]
-  },
-  "roasted_fox_meat": {
-    "id": "roasted_fox_meat",
-    "name": "烤狐肉",
-    "category": "consumable",
-    "type": "食物",
-    "price": 14,
-    "rarity": "common",
-    "level": 1,
-    "grid_w": 1,
-    "grid_h": 1,
-    "stack": 1,
-    "stack_max": 1,
-    "maxStack": 1,
-    "spoilDays": 4,
-    "icon": "",
-    "icon_fallback": "烤狐肉",
-    "world_mesh": "/Game/Items/Consumables/WildGame20261026/SM_RoastedFoxMeat.SM_RoastedFoxMeat",
-    "ue_icon": "Icons/roasted_fox_meat.png",
-    "desc": "篝火烤熟的狐肉，外层带有焦香色泽，切面保留肉的纤维纹理。可直接食用补充饱食度，及时领取并食用更为新鲜。",
-    "maxUses": 1,
-    "useEffect": {
-      "maxHungerPercent": 15
-    },
-    "useDuration": 2.4,
-    "useCooldown": 0,
-    "stats": [
-      {
-        "name": "恢复饱食度",
-        "value": "+15%上限"
+        "value": "+20%上限"
       },
       {
         "name": "食用方式",
@@ -8236,5 +7447,270 @@
         "value": "物理伤害+10% / 暴击率+8%"
       }
     ]
+  },
+  "egg": {
+    "id": "egg",
+    "name": "新鲜鸡蛋",
+    "category": "material",
+    "type": "食材",
+    "rarity": "common",
+    "level": 1,
+    "price": 8,
+    "grid_w": 1,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 12,
+    "maxStack": 12,
+    "spoilDays": 5,
+    "weightedFreshnessMerge": true,
+    "desc": "色泽温润的新鲜农家土鸡蛋，蛋黄饱满金亮。烹饪时无需切配处理，可直接磕入热锅翻炒，是西红柿炒鸡蛋等家常爆炒菜肴的核心原料。",
+    "description": "色泽温润的新鲜农家土鸡蛋，蛋黄饱满金亮。烹饪时无需切配处理，可直接磕入热锅翻炒，是西红柿炒鸡蛋等家常爆炒菜肴的核心原料。",
+    "icon": "",
+    "icon_fallback": "鸡蛋",
+    "ue_icon": "Icons/CookingWorkbench20261207/egg.png",
+    "world_mesh": "/Game/Building/CookingWorkbench20261207/Props/SM_Ingredient_Egg.SM_Ingredient_Egg"
+  },
+  "flour": {
+    "category": "material",
+    "desc": "林溪镇风车磨坊以十份小麦经十二小时石碾精磨而成的粗麻袋装面粉，粉质细白蓬松，是制作各类面食与烘焙面点的核心基础食材。",
+    "description": "林溪镇风车磨坊以十份小麦经十二小时石碾精磨而成的粗麻袋装面粉，粉质细白蓬松，是制作各类面食与烘焙面点的核心基础食材。",
+    "icon": "Icons/flour.png",
+    "icon_fallback": "面粉",
+    "id": "flour",
+    "level": 1.0,
+    "maxStack": 10,
+    "name": "面粉",
+    "price": 120,
+    "rarity": "common",
+    "stack": 1,
+    "stack_max": 10,
+    "type": "食材",
+    "ue_icon": "Icons/flour.png",
+    "world_mesh": "/Game/Building/CookingWorkbench20261207/Props/SM_Ingredient_Flour.SM_Ingredient_Flour",
+    "grid_w": 2,
+    "grid_h": 2,
+    "stats": [
+      {
+        "name": "磨制配方",
+        "value": "小麦 ×10（风车磨坊 · 游戏时间 12 小时）"
+      },
+      {
+        "name": "背包占格",
+        "value": "2 × 2 格（每格可堆叠 10 袋）"
+      }
+    ]
+  },
+  "leather_t1": {
+    "id": "leather_t1",
+    "name": "初级皮革",
+    "category": "material",
+    "type": "材料",
+    "rarity": "common",
+    "level": 1,
+    "price": 18,
+    "grid_w": 1,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 20,
+    "maxStack": 20,
+    "desc": "经粗略剥制风干的普通兽皮，麻绳捆扎，质地轻软。可用于基础服装面料、木质小圆盾绑带与入门马具制作。",
+    "icon": "",
+    "icon_fallback": "初级皮革",
+    "ue_icon": "Icons/WildlifeLoot20261207/leather_t1.png",
+    "world_mesh": "/Game/Items/WildlifeLoot20261207/Meshes/SM_Leather_T1.SM_Leather_T1"
+  },
+  "leather_t2": {
+    "id": "leather_t2",
+    "name": "中级皮革",
+    "category": "material",
+    "type": "材料",
+    "rarity": "uncommon",
+    "level": 1,
+    "price": 45,
+    "grid_w": 1,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 20,
+    "maxStack": 20,
+    "desc": "经油脂鞣制收边的厚实熟皮，耐磨耐撕裂，附黑铁束带扣。常用于进阶裁缝面料、护甲内衬与战马护具制作。",
+    "icon": "",
+    "icon_fallback": "中级皮革",
+    "ue_icon": "Icons/WildlifeLoot20261207/leather_t2.png",
+    "world_mesh": "/Game/Items/WildlifeLoot20261207/Meshes/SM_Leather_T2.SM_Leather_T2"
+  },
+  "leather_t3": {
+    "id": "leather_t3",
+    "name": "高级皮革",
+    "category": "material",
+    "type": "材料",
+    "rarity": "rare",
+    "level": 1,
+    "price": 110,
+    "grid_w": 1,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 20,
+    "maxStack": 20,
+    "desc": "精选凶猛野兽致密背皮精鞣压纹而成，韧性极佳，配古铜铆钉束带。是高阶战术装具与精纺面料的关键素材。",
+    "icon": "",
+    "icon_fallback": "高级皮革",
+    "ue_icon": "Icons/WildlifeLoot20261207/leather_t3.png",
+    "world_mesh": "/Game/Items/WildlifeLoot20261207/Meshes/SM_Leather_T3.SM_Leather_T3"
+  },
+  "leather_t4": {
+    "id": "leather_t4",
+    "name": "特级皮革",
+    "category": "material",
+    "type": "材料",
+    "rarity": "epic",
+    "level": 1,
+    "price": 260,
+    "grid_w": 1,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 20,
+    "maxStack": 20,
+    "desc": "源自兽王级猎物或猎人营地宗师秘鞣的顶阶厚革，带天然鳞纹与鎏金行会蜡封，专用于顶阶史诗装备与星银织锦锻裁。",
+    "icon": "",
+    "icon_fallback": "特级皮革",
+    "ue_icon": "Icons/WildlifeLoot20261207/leather_t4.png",
+    "world_mesh": "/Game/Items/WildlifeLoot20261207/Meshes/SM_Leather_T4.SM_Leather_T4"
+  },
+  "raw_large_steak": {
+    "id": "raw_large_steak",
+    "name": "大生肉排",
+    "category": "material",
+    "type": "食材",
+    "rarity": "uncommon",
+    "level": 1,
+    "price": 24,
+    "grid_w": 2,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 5,
+    "maxStack": 5,
+    "spoilDays": 3,
+    "weightedFreshnessMerge": true,
+    "desc": "取自大型野兽的厚切带骨肉排，肉质紧实且油花丰沛，最多可叠放5份（合并堆叠按数量加权平均计算新鲜度）。可在篝火烤熟，也是厨台高阶菜肴的核心主肉。",
+    "icon": "",
+    "icon_fallback": "大生肉排",
+    "ue_icon": "Icons/WildlifeLoot20261207/raw_large_steak.png",
+    "world_mesh": "/Game/Items/WildlifeLoot20261207/Meshes/SM_RawLargeSteak.SM_RawLargeSteak"
+  },
+  "roasted_large_steak": {
+    "id": "roasted_large_steak",
+    "name": "烤大肉排",
+    "category": "consumable",
+    "type": "食物",
+    "rarity": "uncommon",
+    "level": 1,
+    "price": 38,
+    "grid_w": 2,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 1,
+    "maxStack": 1,
+    "spoilDays": 4,
+    "desc": "经明火厚烤的带骨大肉排，表面烙满焦香炭纹，油脂丰腴。握住肋骨食用可大幅恢复饱食度。",
+    "icon": "",
+    "icon_fallback": "烤大肉排",
+    "ue_icon": "Icons/WildlifeLoot20261207/roasted_large_steak.png",
+    "world_mesh": "/Game/Items/WildlifeLoot20261207/Meshes/SM_RoastedLargeSteak.SM_RoastedLargeSteak",
+    "maxUses": 1,
+    "useEffect": {
+      "maxHungerPercent": 40
+    },
+    "useDuration": 4.8,
+    "useCooldown": 0,
+    "stats": [
+      {
+        "name": "恢复饱食度",
+        "value": "+40%上限"
+      },
+      {
+        "name": "食用方式",
+        "value": "单次使用"
+      }
+    ]
+  },
+  "seasoning_oil": {
+    "id": "seasoning_oil",
+    "name": "菜籽清油",
+    "category": "material",
+    "type": "调料",
+    "rarity": "common",
+    "level": 1,
+    "price": 12,
+    "grid_w": 1,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 99,
+    "maxStack": 99,
+    "desc": "澄澈透亮的冷榨菜籽清油，装在黄铜包口的琥珀玻璃油壶中。热锅滑油起锅气、防止肉片粘锅，是所有爆炒菜肴的灵魂底料。",
+    "description": "澄澈透亮的冷榨菜籽清油，装在黄铜包口的琥珀玻璃油壶中。热锅滑油起锅气、防止肉片粘锅，是所有爆炒菜肴的灵魂底料。",
+    "icon": "",
+    "icon_fallback": "菜籽清油",
+    "ue_icon": "Icons/CookingWorkbench20261207/seasoning_oil.png",
+    "world_mesh": "/Game/Building/CookingWorkbench20261207/Props/SM_Seasoning_Oil.SM_Seasoning_Oil"
+  },
+  "seasoning_salt": {
+    "id": "seasoning_salt",
+    "name": "细海盐",
+    "category": "material",
+    "type": "调料",
+    "rarity": "common",
+    "level": 1,
+    "price": 8,
+    "grid_w": 1,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 99,
+    "maxStack": 99,
+    "desc": "由主厨巴纳比从沿海盐场购回的洁净细海盐，装在蓝纹釉陶盐罐中。无论是旺火爆炒还是文火炖煮，皆是提鲜定味的百味之首。",
+    "description": "由主厨巴纳比从沿海盐场购回的洁净细海盐，装在蓝纹釉陶盐罐中。无论是旺火爆炒还是文火炖煮，皆是提鲜定味的百味之首。",
+    "icon": "",
+    "icon_fallback": "细海盐",
+    "ue_icon": "Icons/CookingWorkbench20261207/seasoning_salt.png",
+    "world_mesh": "/Game/Building/CookingWorkbench20261207/Props/SM_Seasoning_Salt.SM_Seasoning_Salt"
+  },
+  "seasoning_sugar": {
+    "id": "seasoning_sugar",
+    "name": "细蔗糖",
+    "category": "material",
+    "type": "调料",
+    "rarity": "common",
+    "level": 1,
+    "price": 10,
+    "grid_w": 1,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 99,
+    "maxStack": 99,
+    "desc": "色泽微暖的精滤细蔗糖，盛于蜜釉双耳糖盅中。炒菜时少许入锅可中和酸涩、提亮色泽，红烧与慢炖更能赋予醇厚回甘。",
+    "description": "色泽微暖的精滤细蔗糖，盛于蜜釉双耳糖盅中。炒菜时少许入锅可中和酸涩、提亮色泽，红烧与慢炖更能赋予醇厚回甘。",
+    "icon": "",
+    "icon_fallback": "细蔗糖",
+    "ue_icon": "Icons/CookingWorkbench20261207/seasoning_sugar.png",
+    "world_mesh": "/Game/Building/CookingWorkbench20261207/Props/SM_Seasoning_Sugar.SM_Seasoning_Sugar"
+  },
+  "seasoning_vinegar": {
+    "id": "seasoning_vinegar",
+    "name": "陈酿香醋",
+    "category": "material",
+    "type": "调料",
+    "rarity": "common",
+    "level": 1,
+    "price": 10,
+    "grid_w": 1,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 99,
+    "maxStack": 99,
+    "desc": "红蜡封口的陶坛陈酿香醋，酸香柔和不呛鼻。沿锅边烹入一勺即可去腥解腻、激发复合锅香，适合酸爽小炒与凉拌炖卤。",
+    "description": "红蜡封口的陶坛陈酿香醋，酸香柔和不呛鼻。沿锅边烹入一勺即可去腥解腻、激发复合锅香，适合酸爽小炒与凉拌炖卤。",
+    "icon": "",
+    "icon_fallback": "陈酿香醋",
+    "ue_icon": "Icons/CookingWorkbench20261207/seasoning_vinegar.png",
+    "world_mesh": "/Game/Building/CookingWorkbench20261207/Props/SM_Seasoning_Vinegar.SM_Seasoning_Vinegar"
   }
 }

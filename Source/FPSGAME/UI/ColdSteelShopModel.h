@@ -12,6 +12,7 @@ class AVillageGunshopCounter;
 class AVillageHerbalist;
 class AVillageTailorClerk;
 class AVillageTavernKeeper;
+class AVillageTavernChef;
 struct FColdSteelResidentMenu;
 struct FColdSteelInventoryRequest;
 struct FColdSteelShopSelection { FString Id; int64 Count = 1; };
@@ -37,6 +38,7 @@ public:
     bool SellsSingleItems() const;
     bool SellsSingleItem(const FColdSteelItem& Item) const;
     bool BeginTavernSession(AVillageTavernKeeper* Seller);
+    bool BeginChefShopSession(AVillageTavernChef* Seller);
     bool BeginHerbalistSession(AVillageHerbalist* Seller);
     bool BeginTailorShopSession(AVillageTailorClerk* Seller);
     bool BeginStableSession(AActor* Seller);
@@ -49,6 +51,7 @@ public:
     bool IsTradePending() const { return bCommitting; }
     bool IsArtisanShop() const { return !Merchant.IsExplicitlyNull(); }
     bool IsTavernShop() const;
+    bool IsChefShop() const;
     bool IsHerbalistShop() const;
     bool IsTailorShop() const;
     bool HasResidentMenu() const { return Menu != nullptr; }

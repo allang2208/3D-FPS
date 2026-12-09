@@ -1,4 +1,5 @@
 #include "../Weapons/WoodenTorchItem.h"
+#include "../Building/CookingSystem.h"
 #include "ColdSteelQuickEquip.h"
 #include "../Weapons/MagicCrystalMana.h"
 #include "../Weapons/Staff/StaffCatalog.h"
@@ -112,6 +113,22 @@ bool UColdSteelStatusModel::SanitizeNetworkItem(FColdSteelItem& Item) const
     // representable by this host's catalog, and catalogue-owned numeric fields
     // are clamped here before any game rule reads Data.
     Item.Definition=ColdSteelStaff::CanonicalDefinition(Item.Definition);
+    // Stage 1 Wildlife Loot Consolidation: canonicalize any unmigrated legacy guest item IDs.
+    {
+        FString Remapped;
+        if(Item.Definition==TEXT("raw_venison")||Item.Definition==TEXT("raw_boar_meat")||Item.Definition==TEXT("raw_fox_meat"))
+            Remapped=TEXT("raw_meat_chunk");
+        else if(Item.Definition==TEXT("roasted_venison")||Item.Definition==TEXT("roasted_boar_meat")||Item.Definition==TEXT("roasted_fox_meat"))
+            Remapped=TEXT("roasted_meat_chunk");
+        else if(Item.Definition==TEXT("deer_hide")||Item.Definition==TEXT("crow_feather")||
+                Item.Definition==TEXT("deer_antler")||Item.Definition==TEXT("boar_tusk"))
+            Remapped=TEXT("leather_t1");
+        else if(Item.Definition==TEXT("boar_hide")||Item.Definition==TEXT("fox_pelt"))
+            Remapped=TEXT("leather_t2");
+        else if(Item.Definition==TEXT("wolf_pelt"))
+            Remapped=TEXT("leather_t3");
+        if(!Remapped.IsEmpty())Item.Definition=Remapped;
+    }
     const FString* CatalogJson=Definitions.Find(Item.Definition);
     if(!CatalogJson||CatalogJson->IsEmpty())return false;
     TSharedPtr<FJsonObject> Catalog;
@@ -176,6 +193,31 @@ bool UColdSteelStatusModel::SanitizeNetworkItem(FColdSteelItem& Item) const
     {Data->SetNumberField(TEXT("maxStack"),double(MaxStack));Changed=true;}
     if(Data->TryGetNumberField(TEXT("stack_max"),DataMax)&&DataMax>MaxStack)
     {Data->SetNumberField(TEXT("stack_max"),double(MaxStack));Changed=true;}
+    // Authoritative weighted-freshness-merge flag from host catalog so guests cannot forge mergeability.
+    bool CatalogWeighted=false;
+    const bool bCatalogHasWeighted=Catalog->TryGetBoolField(TEXT("weightedFreshnessMerge"),CatalogWeighted)&&CatalogWeighted;
+    bool StoredWeighted=false;
+    const bool bStoredHasWeighted=Data->TryGetBoolField(TEXT("weightedFreshnessMerge"),StoredWeighted);
+    if(bCatalogHasWeighted)
+    {
+        if(!bStoredHasWeighted||!StoredWeighted){Data->SetBoolField(TEXT("weightedFreshnessMerge"),true);Changed=true;}
+    }
+    else if(bStoredHasWeighted&&StoredWeighted)
+    {
+        Data->RemoveField(TEXT("weightedFreshnessMerge"));Changed=true;
+    }
+    // Clamp authoritative cooking workbench quality metadata on guest uploads so guests cannot forge Exquisite dishes.
+    double CookTier=0.;
+    if(Data->TryGetNumberField(TEXT("_cookingQualityTier"),CookTier))
+    {
+        const int32 ClampedTier=FMath::Clamp(int32(FMath::RoundToInt(CookTier)),0,2);
+        const double ExpectedBuffMul=ClampedTier>=2?1.30:(ClampedTier==1?1.15:1.0);
+        const double ExpectedHungerMul=ClampedTier>=2?1.20:(ClampedTier==1?1.10:1.0);
+        Data->SetNumberField(TEXT("_cookingQualityTier"),double(ClampedTier));
+        Data->SetNumberField(TEXT("_cookingQuality"),ExpectedBuffMul);
+        Data->SetNumberField(TEXT("_cookingHungerMul"),ExpectedHungerMul);
+        Changed=true;
+    }
 
     auto ClampField=[&](const TCHAR* Key,double AbsMax,double CatalogMultiplier,double CatalogBonus)
     {
@@ -398,26 +440,44 @@ bool UColdSteelStatusModel::UseConsumableAtContact(const FString& Id,bool bPotio
     if(CampfireFood::Contains(I.Definition)&&!CampfireFood::Cooked(I.Definition)){Message=TEXT("生肉需要先在篝火烤熟");return false;}
     TSharedPtr<FJsonObject> O;FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(I.Data),O);const TSharedPtr<FJsonObject>* Effect=nullptr;
     TSharedPtr<FJsonObject> CookedFood;
-    if(CampfireFood::Cooked(I.Definition))
+    const TArray<TSharedPtr<FJsonValue>>* CatalogDishBuffs=nullptr;
+    if(const FString* DefJson=Definitions.Find(I.Definition))
+    {
+        TSharedPtr<FJsonObject> CatObj;
+        if(FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(*DefJson),CatObj)&&CatObj)
+        {
+            if(CatObj->TryGetArrayField(TEXT("dishBuffs"),CatalogDishBuffs)&&CatalogDishBuffs&&!CatalogDishBuffs->IsEmpty())
+                CookedFood=CatObj;
+        }
+    }
+    if(CookedFood||CampfireFood::Cooked(I.Definition))
     {
         // The owner submits only the instance ID. Resolve this recipe's food
         // effect from this process's catalog, never an uploaded instance payload.
-        const FString* Definition=Definitions.Find(I.Definition);
-        if(!Definition||!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(*Definition),CookedFood)||!CookedFood)return false;
+        if(!CookedFood)
+        {
+            const FString* Definition=Definitions.Find(I.Definition);
+            if(!Definition||!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(*Definition),CookedFood)||!CookedFood)return false;
+        }
+        CookedFood->TryGetArrayField(TEXT("dishBuffs"),CatalogDishBuffs);
         O=CookedFood;
     }
+    const bool bHasDishBuffs=CatalogDishBuffs&&!CatalogDishBuffs->IsEmpty();
+    const int32 DishQualityTier=FMath::Clamp(int32(FMath::RoundToInt(Number(I,TEXT("_cookingQualityTier"),0.))),0,2);
+    const float DishBuffScale=DishQualityTier>=2?1.30f:(DishQualityTier==1?1.15f:1.0f);
+    const float DishHungerScale=DishQualityTier>=2?1.20f:(DishQualityTier==1?1.10f:1.0f);
     if(!O||!O->TryGetObjectField(TEXT("useEffect"),Effect)||!CurrentPawn.IsValid()){Message=TEXT("该物品当前无法使用");return false;}
     auto Num=[&](const TCHAR* K){double V=0;(*Effect)->TryGetNumberField(K,V);return V;};
     auto* Health=CurrentPawn->FindComponentByClass<UFPSCombatHealthComponent>();if(!Health||Health->IsDead())return false;
     const float HP=Num(TEXT("hp"))+Health->MaxHealth*Num(TEXT("maxHpPercent"))*.01;
     const float MP=Num(TEXT("mp"))+Derived(TEXT("maxMp"))*Num(TEXT("maxMpPercent"))*.01;
     const float Water=Num(TEXT("hydration"));
-    const float Food=Num(TEXT("hunger"))+P.Survival.MaxHunger*Num(TEXT("maxHungerPercent"))*.01;
+    const float Food=(Num(TEXT("hunger"))+P.Survival.MaxHunger*Num(TEXT("maxHungerPercent"))*.01)*DishHungerScale;
     const float Sanity=Num(TEXT("sanity"));
     // One food effect, refreshed by this successful contact transaction only.
     const bool SausageRecovery=I.Definition==TEXT("roasted_sausage");
     const bool LargeLambMeal=I.Definition==TEXT("roasted_large_lamb");
-    if(!SausageRecovery&&!LargeLambMeal&&(HP<=0||P.Health>=Health->MaxHealth)&&(MP<=0||Mana()>=Derived(TEXT("maxMp")))&&
+    if(!bHasDishBuffs&&!SausageRecovery&&!LargeLambMeal&&(HP<=0||P.Health>=Health->MaxHealth)&&(MP<=0||Mana()>=Derived(TEXT("maxMp")))&&
         (Water<=0||P.Survival.Hydration>=P.Survival.MaxHydration)&&
         (Food<=0||P.Survival.Hunger>=P.Survival.MaxHunger)&&
         (Sanity<=0||P.Survival.Sanity>=P.Survival.MaxSanity)){Message=TEXT("当前资源已满或效果不可用");return false;}
@@ -444,6 +504,37 @@ bool UColdSteelStatusModel::UseConsumableAtContact(const FString& Id,bool bPotio
     P.Survival.Sanity=FMath::Clamp(P.Survival.Sanity+Sanity,0.f,P.Survival.MaxSanity);
     if(SausageRecovery)P.Survival.SausageRecoverySeconds=FFPSSurvivalState::SausageRecoveryDuration;
     if(LargeLambMeal)P.Survival.LargeLambMealSeconds=FFPSSurvivalState::LargeLambMealDuration;
+    if(bHasDishBuffs)
+    {
+        FString BaseDishName=Text(I,TEXT("name"));
+        BaseDishName.RemoveFromStart(TEXT("珍馐 · "));
+        BaseDishName.RemoveFromStart(TEXT("精制 · "));
+        BaseDishName=BaseDishName.TrimStartAndEnd();
+        for(const auto& Val:*CatalogDishBuffs)
+        {
+            const TSharedPtr<FJsonObject> Obj=Val?Val->AsObject():nullptr;
+            if(!Obj)continue;
+            FString BuffIdStr,StatStr;
+            double Mag=0.,Dur=FFPSSurvivalState::DefaultFoodEffectDuration;
+            Obj->TryGetStringField(TEXT("buffId"),BuffIdStr);
+            Obj->TryGetStringField(TEXT("statKey"),StatStr);
+            Obj->TryGetNumberField(TEXT("magnitude"),Mag);
+            Obj->TryGetNumberField(TEXT("durationSeconds"),Dur);
+            if(BuffIdStr.IsEmpty()||StatStr.IsEmpty())continue;
+            FFPSFoodBuffSlot Slot;
+            Slot.BuffId=FName(*BuffIdStr);
+            Slot.StatKey=FName(*StatStr);
+            const FString StatName=UColdSteelCookingSystem::StatEffectDisplayName(Slot.StatKey);
+            Slot.DisplayName=BaseDishName.IsEmpty()
+                ? StatName
+                : FString::Printf(TEXT("%s · %s"),*BaseDishName,*StatName);
+            Slot.Magnitude=float(Mag)*DishBuffScale;
+            Slot.DurationSeconds=float(Dur);
+            Slot.RemainingSeconds=float(Dur);
+            Slot.QualityTier=DishQualityTier;
+            P.Survival.ActivateDishBuff(Slot);
+        }
+    }
     if(!P.Survival.IsDeprived())P.Survival.DeprivationSeconds=0.f;
     I.Cooldown=Number(I,TEXT("useCooldown"));
     if(I.Definition==TEXT("mineral_water"))

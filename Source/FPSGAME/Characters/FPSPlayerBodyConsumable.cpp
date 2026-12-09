@@ -38,8 +38,9 @@ void UFPSPlayerBodyComponent::CreateConsumable(FName Definition)
         BodyAnimation->bHasConsumeProp=false;
         BodyAnimation->CookedFoodTrajectory.Reset();
     }
-    if(Definition.IsNone())return;
+    if(Definition.IsNone()||GetNetMode()==NM_DedicatedServer)return;
     TArray<FSoftObjectPath> Paths;const FString Name=Definition.ToString();
+    const bool BowlDish=UFPSPotionUseComponent::IsBowlDish(Name);
     const int32 Tier=PotionVisuals::FindTier(Name);
     if(Tier!=INDEX_NONE)
     {
@@ -47,6 +48,9 @@ void UFPSPlayerBodyComponent::CreateConsumable(FName Definition)
         Paths={FSoftObjectPath(V.Shell),FSoftObjectPath(V.Liquid),FSoftObjectPath(V.Stopper),
             FSoftObjectPath(V.LiquidMaterial.IsEmpty()?PotionVisuals::LiquidMaterial(Name.StartsWith(TEXT("mp_"))):V.LiquidMaterial)};
     }
+    else if(BowlDish)
+        Paths={FSoftObjectPath(UFPSPotionUseComponent::BowlDishMeshPath(Name)),
+            FSoftObjectPath(UFPSPotionUseComponent::EatingSpoonMeshPath())};
     else if(Name==TEXT("bread")||Name==TEXT("baguette_bread"))
         Paths={FSoftObjectPath(Name==TEXT("bread")?TEXT("/Game/Items/Consumables/Bread20261003/SM_Bread.SM_Bread")
             :TEXT("/Game/Items/Consumables/Baguette20261003/SM_Baguette.SM_Baguette"))};
@@ -55,17 +59,26 @@ void UFPSPlayerBodyComponent::CreateConsumable(FName Definition)
     else return;
     const uint32 Request=ConsumableRequest;
     TArray<FSoftObjectPath> Wanted;for(const auto& P:Paths)if(!P.IsNull())Wanted.AddUnique(P);
-    ConsumableLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(Wanted,FStreamableDelegate::CreateWeakLambda(this,[this,Paths,Request]()
+    ConsumableLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(Wanted,FStreamableDelegate::CreateWeakLambda(this,[this,Paths,Request,BowlDish]()
     {
         if(Request!=ConsumableRequest||!GetBodyMesh())return;
         ConsumableParts.SetNum(3);
         for(int32 I=0;I<3&&I<Paths.Num();++I)if(auto* Asset=Cast<UStaticMesh>(Paths[I].ResolveObject()))
         {
             auto* Part=NewObject<UStaticMeshComponent>(GetOwner(),NAME_None,RF_Transient);GetOwner()->AddInstanceComponent(Part);
-            Part->SetStaticMesh(Asset);Part->SetupAttachment(GetBodyMesh(),TEXT("hand_l"));
-            Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetCanEverAffectNavigation(false);Part->SetVisibility(false);
+            const FName AttachSocket=(BowlDish&&I==1)?FName(TEXT("hand_r")):FName(TEXT("hand_l"));
+            Part->SetStaticMesh(Asset);Part->SetupAttachment(GetBodyMesh(),AttachSocket);
+            Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetCanEverAffectNavigation(false);
+            Part->SetVisibleInRayTracing(false);Part->bAffectDistanceFieldLighting=false;Part->bReceivesDecals=false;
+            Part->SetVisibility(false);
             Part->RegisterComponent();ConsumableParts[I]=Part;
-            if(I==0&&BodyAnimation)
+            if(BowlDish&&I==1&&BodyAnimation)
+            {
+                // Front lip contact point of SM_EatingSpoon in spoon-local cm (for subtle 3P lip-sip alignment).
+                BodyAnimation->ConsumePropContact=FVector(10.2,0.,0.05);
+                BodyAnimation->bHasConsumeProp=true;
+            }
+            else if(!BowlDish&&I==0&&BodyAnimation)
             {
                 const auto Bounds=Asset->GetBounds();
                 BodyAnimation->ConsumePropContact=Bounds.Origin+FVector(0,0,Bounds.BoxExtent.Z);

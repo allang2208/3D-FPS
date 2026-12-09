@@ -69,28 +69,64 @@ void UColdSteelStatusModel::LoadStaminaTuning()
 double UColdSteelStatusModel::StaminaMaximum(const FColdSteelProfile& State,const FColdSteelStaminaTuning& Tuning)
 {
     const double Con=(State.Attributes.FindRef(TEXT("con"))+EquipmentBonusFor(State,TEXT("con")))*State.Infection.AttributeMultiplier()*State.Survival.AttributeMultiplier();
-    return (Tuning.BaseMaximum+Con*Tuning.PerConstitution+EquipmentBonusFor(State,TEXT("maxStamina")))*(State.Survival.LargeLambMealSeconds>0.f?FFPSSurvivalState::LargeLambMaximumMultiplier:1.f);
+    return (Tuning.BaseMaximum+Con*Tuning.PerConstitution+EquipmentBonusFor(State,TEXT("maxStamina")))
+        *(State.Survival.LargeLambMealSeconds>0.f?FFPSSurvivalState::LargeLambMaximumMultiplier:1.f)
+        *State.Survival.DishStatMultiplier(TEXT("maxStaminaPercent"));
 }
 float UColdSteelStatusModel::MaxStamina() const
 {
     // Remove the saved snapshot factor, then use the live server clock factor.
-    const float SavedFactor=Current.Survival.LargeLambMealSeconds>0.f?FFPSSurvivalState::LargeLambMaximumMultiplier:1.f;
-    return float(StaminaMaximum(Current,StaminaTuning))/SavedFactor*FoodStaminaMaximumMultiplier();
+    const float SavedFactor=(Current.Survival.LargeLambMealSeconds>0.f?FFPSSurvivalState::LargeLambMaximumMultiplier:1.f)
+        *Current.Survival.DishStatMultiplier(TEXT("maxStaminaPercent"));
+    return float(StaminaMaximum(Current,StaminaTuning))/FMath::Max(0.1f,SavedFactor)*FoodStaminaMaximumMultiplier();
 }
 float UColdSteelStatusModel::FoodStaminaMaximumMultiplier() const
 {
     const auto* Survival=CurrentPawn.IsValid()?CurrentPawn->FindComponentByClass<UFPSSurvivalComponent>():nullptr;
     const float Remaining=Survival?Survival->LargeLambMealRemaining():Current.Survival.LargeLambMealSeconds;
-    return Remaining>0.f?FFPSSurvivalState::LargeLambMaximumMultiplier:1.f;
+    const float DishMul=Survival?Survival->GetState().DishStatMultiplier(TEXT("maxStaminaPercent")):Current.Survival.DishStatMultiplier(TEXT("maxStaminaPercent"));
+    return (Remaining>0.f?FFPSSurvivalState::LargeLambMaximumMultiplier:1.f)*DishMul;
 }
 float UColdSteelStatusModel::FoodStaminaRecoveryMultiplier() const
 {
     const auto* Survival=CurrentPawn.IsValid()?CurrentPawn->FindComponentByClass<UFPSSurvivalComponent>():nullptr;
     const float Remaining=Survival?Survival->SausageRecoveryRemaining():Current.Survival.SausageRecoverySeconds;
     const float LambRemaining=Survival?Survival->LargeLambMealRemaining():Current.Survival.LargeLambMealSeconds;
-    // Independent source multipliers compose; each named food refreshes one clock.
+    const float DishMul=Survival?Survival->GetState().DishStatMultiplier(TEXT("staminaRecoveryPercent")):Current.Survival.DishStatMultiplier(TEXT("staminaRecoveryPercent"));
+    // Independent source multipliers compose; each named food/dish refreshes one clock.
     return (Remaining>0.f?FFPSSurvivalState::SausageRecoveryRateMultiplier:1.f)*
-        (LambRemaining>0.f?FFPSSurvivalState::LargeLambRecoveryMultiplier:1.f);
+        (LambRemaining>0.f?FFPSSurvivalState::LargeLambRecoveryMultiplier:1.f)*DishMul;
+}
+float UColdSteelStatusModel::FoodMoveSpeedMultiplier() const
+{
+    const auto* Survival=CurrentPawn.IsValid()?CurrentPawn->FindComponentByClass<UFPSSurvivalComponent>():nullptr;
+    return Survival?Survival->GetState().DishStatMultiplier(TEXT("moveSpeedPercent")):Current.Survival.DishStatMultiplier(TEXT("moveSpeedPercent"));
+}
+float UColdSteelStatusModel::FoodPhysicalAttackMultiplier() const
+{
+    const auto* Survival=CurrentPawn.IsValid()?CurrentPawn->FindComponentByClass<UFPSSurvivalComponent>():nullptr;
+    return Survival?Survival->GetState().DishStatMultiplier(TEXT("physicalAttackPercent")):Current.Survival.DishStatMultiplier(TEXT("physicalAttackPercent"));
+}
+float UColdSteelStatusModel::FoodPhysicalDamageMultiplier() const
+{
+    const auto* Survival=CurrentPawn.IsValid()?CurrentPawn->FindComponentByClass<UFPSSurvivalComponent>():nullptr;
+    return Survival?Survival->GetState().DishStatMultiplier(TEXT("physicalDamagePercent")):Current.Survival.DishStatMultiplier(TEXT("physicalDamagePercent"));
+}
+float UColdSteelStatusModel::FoodMagicDamageMultiplier() const
+{
+    const auto* Survival=CurrentPawn.IsValid()?CurrentPawn->FindComponentByClass<UFPSSurvivalComponent>():nullptr;
+    return Survival?Survival->GetState().DishStatMultiplier(TEXT("magicDamagePercent")):Current.Survival.DishStatMultiplier(TEXT("magicDamagePercent"));
+}
+float UColdSteelStatusModel::FoodMagicCooldownMultiplier() const
+{
+    const auto* Survival=CurrentPawn.IsValid()?CurrentPawn->FindComponentByClass<UFPSSurvivalComponent>():nullptr;
+    return Survival?Survival->GetState().DishStatMultiplier(TEXT("magicCooldownPercent")):Current.Survival.DishStatMultiplier(TEXT("magicCooldownPercent"));
+}
+float UColdSteelStatusModel::FoodCritRateBonusPercent() const
+{
+    const auto* Survival=CurrentPawn.IsValid()?CurrentPawn->FindComponentByClass<UFPSSurvivalComponent>():nullptr;
+    const auto State=Survival?Survival->GetState():Current.Survival;
+    return State.DishStatSum(TEXT("critPercent"))+State.DishStatSum(TEXT("critRatePercent"));
 }
 float UColdSteelStatusModel::StaminaRecoveryRate() const
 { return StaminaTuning.RecoveryPerSecond*Derived(TEXT("staminaRegen"))*FoodStaminaRecoveryMultiplier(); }

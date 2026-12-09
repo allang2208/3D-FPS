@@ -146,6 +146,7 @@ public:
     UPROPERTY() FColdSteelGunAssemblyJob GunAssemblyJob;
     UPROPERTY() FColdSteelWoodworkingJob WoodworkingJob;
     UPROPERTY() FColdSteelAlchemyJob AlchemyJob;
+    UPROPERTY() FColdSteelFlourMillJob FlourMillJob;
     UPROPERTY() FColdSteelItem EnhancementItem;
     UPROPERTY() bool bContainerView=false;
     UPROPERTY() FString ContainerKey;

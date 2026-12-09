@@ -31,6 +31,8 @@
 4. **多人视角与网络带宽卫生**：
    - 客户端本地视觉/视距/相机震动是否用 `IsLocalController()` 而非无条件 `GetFirstPlayerController()`？
    - 关键状态切换是否调用 `ForceNetUpdate()`？同时避免空载/停泊状态每帧无条件 `ForceNetUpdate()` 或高频刷脏复制结构体。
+   - **客机工坊结算防 2s `TickUpload` 覆写**：客机发起的权威扣料/产菜/解锁/扣魂 RPC（如烹饪/磨粉），服务端修改档案后必须递进 `CampfireInventoryRevision++`、记入 `ServerSoulDebits`、走 `CommitWorkshopCheckpoint` 并立即 `bServerDirty + bForceOwnerMirror + TickShadowMirror(0.f) + ForceNetUpdate()`，避免客机周期上传把新产物覆写丢失。
+   - **长时世界时钟工坊防 RPC 洪泛**：挂在 `FColdSteelProfile` 上随 `AFPSWeatherManager` 逐秒推进的进度字段（如 `FlourMillJob.ElapsedGameHours/LastClockGameHours`），必须在 `ColdSteelPlayerProfileSync::TickShadowMirror` 的 `WithoutFoodTime` 判脏快照中清零屏蔽，仅在状态跳变时刷脏并于服务端完成瞬间 `MarkGuestProfileDirty()`，且在 `SanitizeGuestProfile` 清洗越界值。
    - 详见 [ue5-multiplayer-netcode](../../../ue5-multiplayer-netcode/SKILL.md) 已有 31 条工程铁律。
 
 ---

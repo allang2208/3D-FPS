@@ -88,8 +88,10 @@ public:
  virtual void Deinitialize() override;
  UStatusEffectsHUD* GetHUD() const {return HUD;}
  void SetWorldMapOpen(bool bOpen);
+ void SetMinigameHidden(bool bHidden);
 private:
- void EnsureHUD();FTimerHandle Timer;TWeakObjectPtr<APawn> BoundPawn;
+ void EnsureHUD();void RefreshHUDVisibility();FTimerHandle Timer;TWeakObjectPtr<APawn> BoundPawn;
  bool bWorldMapOpen=false;
+ bool bMinigameHidden=false;
  UPROPERTY(Transient) TObjectPtr<UStatusEffectsHUD> HUD;
 };

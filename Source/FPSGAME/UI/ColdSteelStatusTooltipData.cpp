@@ -284,12 +284,14 @@ void ColdSteelStatusTooltip::BuildSpec(
             const double EquipAtk = CoreCombatFormula::Round(Model->EquipmentBonus(TEXT("atk")));
             const auto MeleeMod = ColdSteelMelee::EquippedModifiers(Model);
             const float FoodMul = Model->FoodPhysicalAttackMultiplier();
+            const float FoodPhysDmgMul = Model->FoodPhysicalDamageMultiplier();
             const double HammerMul = RuneboundHammer::AttackMultiplier(Model->ProfileView(), TEXT("atk"));
             Out.Breakdown.Add({ TEXT("属性基础（10 + 力量×0.05 + 敏捷×0.10）"), FString::Printf(TEXT("%.0f"), BaseAtk), ColdSteelStatusTooltip::ERowTone::Neutral });
             if (FMath::Abs(EquipAtk) > 0.01) Out.Breakdown.Add({ TEXT("装备物理攻击"), FmtSigned(EquipAtk, 0), EquipAtk > 0.0 ? ColdSteelStatusTooltip::ERowTone::Positive : ColdSteelStatusTooltip::ERowTone::Negative });
             if (FMath::Abs(MeleeMod.PhysicalAttackAdd) > 0.01) Out.Breakdown.Add({ TEXT("近战武器附带物攻"), FmtSigned(MeleeMod.PhysicalAttackAdd, 0), ColdSteelStatusTooltip::ERowTone::Positive });
             if (!FMath::IsNearlyEqual(MeleeMod.PhysicalAttackMultiplier, 1.0, 0.001)) Out.Breakdown.Add({ TEXT("近战武器物攻倍率"), FString::Printf(TEXT("×%.2f"), MeleeMod.PhysicalAttackMultiplier), ColdSteelStatusTooltip::ERowTone::Gold });
-            if (FoodMul > 1.001f) Out.Breakdown.Add({ TEXT("酒饮物理攻击增益"), FString::Printf(TEXT("+%.0f%% (×%.2f)"), (FoodMul - 1.f) * 100.f, FoodMul), ColdSteelStatusTooltip::ERowTone::Positive });
+            if (FoodMul > 1.001f) Out.Breakdown.Add({ TEXT("酒饮与菜肴物理攻击增益"), FString::Printf(TEXT("+%.0f%% (×%.2f)"), (FoodMul - 1.f) * 100.f, FoodMul), ColdSteelStatusTooltip::ERowTone::Positive });
+            if (FoodPhysDmgMul > 1.001f) Out.Breakdown.Add({ TEXT("菜肴与酒饮物理伤害增益（结算）"), FString::Printf(TEXT("+%.0f%% (×%.2f)"), (FoodPhysDmgMul - 1.f) * 100.f, FoodPhysDmgMul), ColdSteelStatusTooltip::ERowTone::Gold });
             if (!FMath::IsNearlyEqual(HammerMul, 1.0, 0.001)) Out.Breakdown.Add({ TEXT("符文锤物攻倍率"), FString::Printf(TEXT("×%.2f"), HammerMul), ColdSteelStatusTooltip::ERowTone::Gold });
             Out.Formulas.Add(TEXT("基础物攻 = 四舍五入(10 + 力量×0.05 + 敏捷×0.10) + 装备物攻，再乘近战与酒饮倍率。"));
             Out.Formulas.Add(TEXT("枪械、近战与弓的最终单次伤害见右侧「当前武器实值」。"));
@@ -318,10 +320,12 @@ void ColdSteelStatusTooltip::BuildSpec(
             const double EquipCrit = CoreCombatFormula::Round(Model->EquipmentBonus(TEXT("crit")));
             const double MeleeCrit = ColdSteelMelee::EquippedModifiers(Model).CriticalChanceAdd;
             const double HasteCrit = LightningHaste::CritChanceBonus(Model->RuntimePawn());
+            const double FoodCrit = Model->FoodCritRateBonusPercent();
             Out.Breakdown.Add({ TEXT("属性基础（2 + 幸运）"), FString::Printf(TEXT("%.0f%%"), BaseCrit), ColdSteelStatusTooltip::ERowTone::Neutral });
             if (FMath::Abs(EquipCrit) > 0.01) Out.Breakdown.Add({ TEXT("装备暴击率"), FmtSigned(EquipCrit, 0, TEXT("%")), ColdSteelStatusTooltip::ERowTone::Positive });
             if (FMath::Abs(MeleeCrit) > 0.01) Out.Breakdown.Add({ TEXT("近战武器暴击率"), FmtSigned(MeleeCrit, 0, TEXT("%")), ColdSteelStatusTooltip::ERowTone::Positive });
             if (HasteCrit > 0.01) Out.Breakdown.Add({ TEXT("雷霆疾行增益"), FmtSigned(HasteCrit, 0, TEXT("%")), ColdSteelStatusTooltip::ERowTone::Gold });
+            if (FoodCrit > 0.01) Out.Breakdown.Add({ TEXT("菜肴暴击率增益"), FmtSigned(FoodCrit, 1, TEXT("%")), ColdSteelStatusTooltip::ERowTone::Gold });
             Out.Formulas.Add(TEXT("随机暴击率 = max(0, 暴击率 - 目标暴击抵抗)；头部要害可独立触发暴击。"));
             return;
         }

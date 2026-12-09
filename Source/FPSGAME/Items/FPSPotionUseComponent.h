@@ -43,6 +43,7 @@ public:
     float OffhandLowerWeight() const;
     bool IsOffhandWeaponHidden() const;
     bool IsTwoHanded() const { return bActive&&Motion.bTwoHanded; }
+    bool IsBowlSpoon() const { return bActive&&bBowlSpoon; }
     bool UsesBowSupport() const { return bActive&&bBowSupport; }
     bool IsReturningBow() const { return BowReturnWeight>0.f; }
     /** Reset the transient equipment offset before native weapon sampling. */
@@ -51,6 +52,10 @@ public:
     void ApplyHandPose(UFPSCastingMeshComponent& Mesh);
     static bool IsPotion(const FString& Definition);
     static bool IsDrink(const FString& Definition);
+    static bool IsBowlDish(const FString& Definition);
+    static bool IsShallowPlateDish(const FString& Definition);
+    static FString BowlDishMeshPath(const FString& Definition);
+    static const TCHAR* EatingSpoonMeshPath();
     static bool IsFood(const FString& Definition);
     static bool IsAnimatedConsumable(const FString& Definition);
     /** Shared by drinks and world refills. Zero duration plays one random swallow. */
@@ -64,6 +69,7 @@ private:
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Bottle;
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Liquid;
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Stopper;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Spoon;
     UPROPERTY(Transient) TObjectPtr<UFPSCastingMeshComponent> FallbackHands;
     UPROPERTY(Transient) TArray<TObjectPtr<UStaticMesh>> Assets;
     TSharedPtr<FStreamableHandle> LoadHandle;
@@ -121,6 +127,11 @@ private:
     FPotionUseMotion LargeLambMotion;
     UPROPERTY(Transient) TMap<FString,TObjectPtr<UStaticMesh>> CookedFoodMeshes;
     TMap<FString,FPotionUseMotion> CookedFoodMotions;
+    UPROPERTY(Transient) TObjectPtr<UStaticMesh> SpoonMesh;
+    UPROPERTY(Transient) TMap<FString,TObjectPtr<UStaticMesh>> DishMeshes;
+    FPotionUseMotion BowlSpoonMotion;
+    FPotionUseMotion PlateSpoonMotion;
+    bool bBowlSpoon=false,bSecondSwallowPlayed=false,bBowlDrinkPlayed=false;
     UPROPERTY(Transient) TArray<TObjectPtr<USoundBase>> WaterSwallowSounds;
     UPROPERTY(Transient) TObjectPtr<USoundBase> FoodSwallowSound;
     UPROPERTY(Transient) TObjectPtr<UAudioComponent> SwallowAudio;

@@ -1,5 +1,6 @@
 #include "ColdSteelHUDWidget.h"
 #include "ColdSteelWorkbenchWidget.h"
+#include "ColdSteelFlourMillingWidget.h"
 #include "ColdSteelIncineratorWidget.h"
 #include "ColdSteelIncineratorStorage.h"
 #include "ColdSteelGunAssemblyWidget.h"
@@ -37,6 +38,43 @@ void UColdSteelHUDWidget::BuildWorkbench(UCanvasPanel* Root)
     IncineratorSlot->SetAnchors(FAnchors(1,0,1,1));IncineratorSlot->SetAlignment(FVector2D(1,0));
     IncineratorSlot->SetOffsets(FMargin(0,ReferenceUnits(12),ReferenceUnits(720),ReferenceUnits(12)));
     IncineratorSlot->SetZOrder(42);IncineratorWidget->SetVisibility(ESlateVisibility::Collapsed);
+    FlourMillingWidget=CreateWidget<UColdSteelFlourMillingWidget>(GetOwningPlayer());
+    FlourMillingWidget->Configure(this);
+    FlourMillingSlot=Root->AddChildToCanvas(FlourMillingWidget);
+    FlourMillingSlot->SetAnchors(FAnchors(1,0,1,1));FlourMillingSlot->SetAlignment(FVector2D(1,0));
+    FlourMillingSlot->SetOffsets(FMargin(0,ReferenceUnits(12),ReferenceUnits(720),ReferenceUnits(12)));
+    FlourMillingSlot->SetZOrder(42);FlourMillingWidget->SetVisibility(ESlateVisibility::Collapsed);
+}
+
+bool UColdSteelHUDWidget::OpenFlourMill(AActor* MillKeeper)
+{
+    if(!MillKeeper||!FlourMillingWidget)return false;
+    CloseShop();
+    if(GunAssemblyInteraction){auto* Previous=GunAssemblyInteraction.Get();GunAssemblyInteraction=nullptr;if(Previous->IsRunning())Previous->Stop(false);Previous->Destroy();}
+    GunWorkbenchStation.Reset();
+    if(bSmeltingOpen)HideSmeltingInstantly();
+    if(bForgingOpen||bForgeRiding)HideForgingInstantly();
+    if(IncineratorWidget)IncineratorWidget->CloseStation();
+    if(bWarehouseOpen)CloseWarehouse();
+    bIncineratorPanel=false;
+    bGunWorkbenchPanel=false;
+    bFlourMillPanel=true;
+    FlourMillKeeper=MillKeeper;
+    WorkbenchWorld.Reset();
+    WorkbenchCell=FIntVector::ZeroValue;
+    if(!bInventoryOpen){SetInventoryTab(false);SetInventoryOpen(true);}
+    bWorkbenchOpen=true;bWorkbenchRiding=false;
+    WorkbenchWidget->SetVisibility(ESlateVisibility::Collapsed);
+    GunAssemblyWidget->SetVisibility(ESlateVisibility::Collapsed);
+    IncineratorWidget->SetVisibility(ESlateVisibility::Collapsed);
+    WorkbenchWidget->SetInputReady(false);
+    IncineratorWidget->SetInputReady(false);
+    FlourMillingWidget->SetVisibility(ESlateVisibility::Collapsed);
+    FlourMillingWidget->SetInputReady(false);
+    FlourMillingWidget->OpenForKeeper(MillKeeper);
+    FlourMillingWidget->SetKeyboardFocus();
+    InventoryLayoutSize=FVector2D::ZeroVector;
+    return true;
 }
 
 void UColdSteelHUDWidget::OpenWorkbench(AActor* Workbench)
@@ -56,6 +94,7 @@ void UColdSteelHUDWidget::OpenWorkbench(AActor* Workbench)
     if(bForgingOpen||bForgeRiding)HideForgingInstantly();
     if(IncineratorWidget)IncineratorWidget->CloseStation();
     bIncineratorPanel=Piece->PrefabId()==VoxelIncineratorId;
+    bFlourMillPanel=false;FlourMillKeeper.Reset();
     if(bIncineratorPanel&&bWarehouseOpen)CloseWarehouse();
     if(!bInventoryOpen){SetInventoryTab(false);SetInventoryOpen(true);}
     WorkbenchWorld=World;WorkbenchCell=Piece->AnchorCell();
@@ -63,6 +102,7 @@ void UColdSteelHUDWidget::OpenWorkbench(AActor* Workbench)
     bGunWorkbenchPanel=Piece->PrefabId()==VoxelGunWorkbenchId;
     WorkbenchWidget->SetVisibility(ESlateVisibility::Collapsed);GunAssemblyWidget->SetVisibility(ESlateVisibility::Collapsed);
     IncineratorWidget->SetVisibility(ESlateVisibility::Collapsed);IncineratorWidget->SetInputReady(false);
+    if(FlourMillingWidget){FlourMillingWidget->SetVisibility(ESlateVisibility::Collapsed);FlourMillingWidget->SetInputReady(false);}
     WorkbenchWidget->SetInputReady(false);
     if(Piece->PrefabId()==VoxelGunWorkbenchId)
     {
@@ -88,7 +128,9 @@ void UColdSteelHUDWidget::CloseWorkbench()
     bWorkbenchOpen=false;
     if(IncineratorWidget)IncineratorWidget->CloseStation();
     if(WorkbenchWidget)WorkbenchWidget->SetInputReady(false);
+    if(FlourMillingWidget)FlourMillingWidget->SetInputReady(false);
     WorkbenchWorld.Reset();
+    FlourMillKeeper.Reset();
     if(GunAssemblyInteraction&&!GunAssemblyInteraction->IsRunning()){GunAssemblyInteraction->Destroy();GunAssemblyInteraction=nullptr;GunWorkbenchStation.Reset();}
     // 关闭＝制作栏＋背包一个整体向右缩回（冶炼定稿口径）：立即关抽屉，
     // 面板在 Tick 里与抽屉同一位移曲线刚体骑乘；背包本就开着时面板单独滑出。
@@ -103,8 +145,10 @@ void UColdSteelHUDWidget::HideWorkbenchInstantly()
     // 互斥瞬收：不播骑乘动画，直接归位收起（两面板共用同一贴位，开另一个前清场）。
     bWorkbenchOpen=false;
     bWorkbenchRiding=false;
+    bFlourMillPanel=false;
     WorkbenchMotion=0.f;
     WorkbenchWorld.Reset();
+    FlourMillKeeper.Reset();
     if(WorkbenchWidget)
     {
         WorkbenchWidget->SetVisibility(ESlateVisibility::Collapsed);
@@ -116,6 +160,8 @@ void UColdSteelHUDWidget::HideWorkbenchInstantly()
     if(IncineratorSlot)IncineratorSlot->SetZOrder(42);
     if(GunAssemblyWidget){GunAssemblyWidget->SetVisibility(ESlateVisibility::Collapsed);GunAssemblyWidget->SetRenderTranslation(FVector2D::ZeroVector);GunAssemblyWidget->SetInputReady(false);}
     if(GunAssemblySlot)GunAssemblySlot->SetZOrder(42);
+    if(FlourMillingWidget){FlourMillingWidget->SetVisibility(ESlateVisibility::Collapsed);FlourMillingWidget->SetRenderTranslation(FVector2D::ZeroVector);FlourMillingWidget->SetInputReady(false);}
+    if(FlourMillingSlot)FlourMillingSlot->SetZOrder(42);
 }
 
 bool UColdSteelHUDWidget::SelectGunAssemblyRecipe(FName Recipe)

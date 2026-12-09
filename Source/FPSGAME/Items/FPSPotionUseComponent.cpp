@@ -50,9 +50,33 @@ bool UFPSPotionUseComponent::IsDrink(const FString& Definition)
 {
     return IsPotion(Definition)||Definition==TEXT("mineral_water")||Definition==TEXT("soda_can");
 }
+bool UFPSPotionUseComponent::IsBowlDish(const FString& Definition)
+{
+    return Definition==TEXT("dish_vegetable_meat_soup")||Definition==TEXT("dish_tomato_stir_fry_pork")||
+        Definition==TEXT("dish_tomato_scrambled_eggs")||Definition==TEXT("dish_hunter_pot_stew")||
+        Definition.StartsWith(TEXT("dish_"));
+}
+bool UFPSPotionUseComponent::IsShallowPlateDish(const FString& Definition)
+{
+    return Definition==TEXT("dish_tomato_scrambled_eggs")||Definition==TEXT("dish_tomato_stir_fry_pork")||Definition==TEXT("dish_crystal_dumplings");
+}
+FString UFPSPotionUseComponent::BowlDishMeshPath(const FString& Definition)
+{
+    if(Definition==TEXT("dish_tomato_scrambled_eggs"))
+        return TEXT("/Game/Building/CookingWorkbench20261207/Props/SM_Dish_TomatoScrambledEggs.SM_Dish_TomatoScrambledEggs");
+    if(Definition==TEXT("dish_tomato_stir_fry_pork"))
+        return TEXT("/Game/Building/CookingWorkbench20261207/Props/SM_Dish_TomatoStirFryPork.SM_Dish_TomatoStirFryPork");
+    if(Definition==TEXT("dish_crystal_dumplings"))
+        return TEXT("/Game/Building/CookingWorkbench20261207/Props/SM_Dish_CrystalDumplings.SM_Dish_CrystalDumplings");
+    return TEXT("/Game/Building/CookingWorkbench20261207/Props/SM_Dish_VegetableMeatSoup.SM_Dish_VegetableMeatSoup");
+}
+const TCHAR* UFPSPotionUseComponent::EatingSpoonMeshPath()
+{
+    return TEXT("/Game/Building/CookingWorkbench20261207/Props/SM_EatingSpoon.SM_EatingSpoon");
+}
 bool UFPSPotionUseComponent::IsFood(const FString& Definition)
 {
-    return Definition==TEXT("baguette_bread")||Definition==TEXT("bread")||CampfireFood::Cooked(Definition)!=nullptr;
+    return Definition==TEXT("baguette_bread")||Definition==TEXT("bread")||CampfireFood::Cooked(Definition)!=nullptr||IsBowlDish(Definition);
 }
 bool UFPSPotionUseComponent::IsAnimatedConsumable(const FString& Definition)
 {
@@ -67,12 +91,16 @@ void UFPSPotionUseComponent::BeginPlay()
     FoodMotion.Load(false,TEXT("baguette_bread"));
     BreadMotion.Load(false,TEXT("bread"));
     SodaMotion.Load(false,TEXT("soda_can"));
+    BowlSpoonMotion.Load(false,TEXT("bowl_spoon_meal"));
+    PlateSpoonMotion.Load(false,TEXT("plate_spoon_meal"));
     for(const auto& Food:CampfireFood::Catalog())CookedFoodMotions.FindOrAdd(Food.Cooked).Load(false,*Food.MotionProfile);
     // Retain named handles for existing authoring tools; runtime selection uses the catalog.
     ChickenMotion=CookedFoodMotions.FindRef(TEXT("roasted_chicken_leg"));
     LambRibsMotion=CookedFoodMotions.FindRef(TEXT("roasted_lamb_ribs"));
     SausageMotion=CookedFoodMotions.FindRef(TEXT("roasted_sausage"));
     LargeLambMotion=CookedFoodMotions.FindRef(TEXT("roasted_large_lamb"));
+    // Dedicated server only needs motion contact timing above; skip visual meshes, audio, and 1P arm components.
+    if(GetNetMode()==NM_DedicatedServer)return;
     TArray<FSoftObjectPath> Paths;
     for(const auto& Tier:PotionVisuals::Tiers())
     {
@@ -94,7 +122,13 @@ void UFPSPotionUseComponent::BeginPlay()
     Paths.Add(FSoftObjectPath(TEXT("/Game/Audio/Consumables20261003/S_FoodSwallow.S_FoodSwallow")));
     const int32 CatalogIndex=Paths.Num();
     for(const auto& Food:CampfireFood::Catalog())Paths.Add(FSoftObjectPath(Food.CookedMesh));
-    LoadHandle=UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths,FStreamableDelegate::CreateWeakLambda(this,[this,Paths,MeshCount,FoodIndex,AudioIndex,CatalogIndex]()
+    const int32 BowlDishIndex=Paths.Num();
+    Paths.Add(FSoftObjectPath(EatingSpoonMeshPath()));
+    Paths.Add(FSoftObjectPath(BowlDishMeshPath(TEXT("dish_vegetable_meat_soup"))));
+    Paths.Add(FSoftObjectPath(BowlDishMeshPath(TEXT("dish_tomato_stir_fry_pork"))));
+    Paths.Add(FSoftObjectPath(BowlDishMeshPath(TEXT("dish_tomato_scrambled_eggs"))));
+    Paths.Add(FSoftObjectPath(BowlDishMeshPath(TEXT("dish_crystal_dumplings"))));
+    LoadHandle=UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths,FStreamableDelegate::CreateWeakLambda(this,[this,Paths,MeshCount,FoodIndex,AudioIndex,CatalogIndex,BowlDishIndex]()
     {
         Assets.Reset();LiquidMaterials.Reset();
         for(int32 I=0;I<MeshCount;++I)Assets.Add(Cast<UStaticMesh>(Paths[I].ResolveObject()));
@@ -110,6 +144,12 @@ void UFPSPotionUseComponent::BeginPlay()
         for(int32 I=0;I<Catalog.Num();++I)CookedFoodMeshes.Add(Catalog[I].Cooked,Cast<UStaticMesh>(Paths[CatalogIndex+I].ResolveObject()));
         ChickenMesh=CookedFoodMeshes.FindRef(TEXT("roasted_chicken_leg"));LambRibsMesh=CookedFoodMeshes.FindRef(TEXT("roasted_lamb_ribs"));
         SausageMesh=CookedFoodMeshes.FindRef(TEXT("roasted_sausage"));LargeLambMesh=CookedFoodMeshes.FindRef(TEXT("roasted_large_lamb"));
+        SpoonMesh=Cast<UStaticMesh>(Paths[BowlDishIndex].ResolveObject());
+        if(auto* SoupMesh=Cast<UStaticMesh>(Paths[BowlDishIndex+1].ResolveObject()))
+        {DishMeshes.Add(TEXT("dish_vegetable_meat_soup"),SoupMesh);DishMeshes.Add(TEXT("dish_hunter_pot_stew"),SoupMesh);}
+        if(auto* PorkMesh=Cast<UStaticMesh>(Paths[BowlDishIndex+2].ResolveObject()))DishMeshes.Add(TEXT("dish_tomato_stir_fry_pork"),PorkMesh);
+        if(auto* EggMesh=Cast<UStaticMesh>(Paths[BowlDishIndex+3].ResolveObject()))DishMeshes.Add(TEXT("dish_tomato_scrambled_eggs"),EggMesh);
+        if(auto* DumpMesh=Cast<UStaticMesh>(Paths[BowlDishIndex+4].ResolveObject()))DishMeshes.Add(TEXT("dish_crystal_dumplings"),DumpMesh);
     }));
     auto* Camera=GetOwner()->FindComponentByClass<UCameraComponent>();if(!Camera)return;
     SwallowAudio=NewObject<UAudioComponent>(GetOwner(),TEXT("ConsumableSwallowAudio"));
@@ -122,9 +162,10 @@ void UFPSPotionUseComponent::BeginPlay()
         auto* Part=NewObject<UStaticMeshComponent>(GetOwner(),Name);GetOwner()->AddInstanceComponent(Part);
         Part->SetupAttachment(Camera);Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Part->SetCanEverAffectNavigation(false);Part->SetCastShadow(false);Part->SetOnlyOwnerSee(true);
+        Part->SetVisibleInRayTracing(false);Part->bAffectDistanceFieldLighting=false;
         Part->bReceivesDecals=false;Part->SetVisibility(false);Part->RegisterComponent();return Part;
     };
-    Bottle=MakePart(TEXT("HeldPotionBottle"));Liquid=MakePart(TEXT("HeldPotionLiquid"));Stopper=MakePart(TEXT("HeldPotionStopper"));
+    Bottle=MakePart(TEXT("HeldPotionBottle"));Liquid=MakePart(TEXT("HeldPotionLiquid"));Stopper=MakePart(TEXT("HeldPotionStopper"));Spoon=MakePart(TEXT("HeldEatingSpoon"));
     FallbackHands=NewObject<UFPSCastingMeshComponent>(GetOwner(),TEXT("PotionFallbackLeftArm"));
     GetOwner()->AddInstanceComponent(FallbackHands);FallbackHands->SetupAttachment(Camera);
     FallbackHands->SetRelativeRotation(FRotator(0,90,0));
@@ -167,6 +208,7 @@ bool UFPSPotionUseComponent::HandlePrimaryPress()
     ReleaseFoodGrip();
     Liquid->SetVisibility(false);
     Stopper->SetVisibility(false);
+    if (Spoon) Spoon->SetVisibility(false);
     if (ActiveHands == FallbackHands && FallbackHands) FallbackHands->SetVisibility(false);
     return true;
 }
@@ -192,6 +234,8 @@ const FPotionUseMotion& UFPSPotionUseComponent::MotionFor(const FString& Definit
 {
     if(const auto* Cooked=CookedFoodMotions.Find(Definition))return *Cooked;
     if(Definition==TEXT("bread"))return BreadMotion;
+    if(IsShallowPlateDish(Definition))return PlateSpoonMotion;
+    if(IsBowlDish(Definition))return BowlSpoonMotion;
     if(IsFood(Definition))return FoodMotion;
     if(Definition==TEXT("soda_can"))return SodaMotion;
     if(Definition==TEXT("mineral_water"))return WaterMotion;
@@ -239,10 +283,23 @@ bool UFPSPotionUseComponent::TryBegin(const FString& ItemId,const FString& Defin
     const bool bMana=Definition.StartsWith(TEXT("mp_"));
     const bool Water=Definition==TEXT("mineral_water");
     const bool Food=IsFood(Definition);
+    const bool BowlDish=IsBowlDish(Definition);
     const bool Soda=Definition==TEXT("soda_can");
     const bool Solid=Food||Soda;
     UStaticMesh* SolidVisual=Soda?SodaMesh.Get():Definition==TEXT("bread")?BreadMesh.Get():FoodMesh.Get();
     if(CampfireFood::Cooked(Definition))SolidVisual=CookedFoodMeshes.FindRef(Definition).Get();
+    if(BowlDish)
+    {
+        SolidVisual=DishMeshes.FindRef(Definition).Get();
+        if(!SolidVisual)
+        {
+            SolidVisual=Cast<UStaticMesh>(FSoftObjectPath(BowlDishMeshPath(Definition)).TryLoad());
+            if(SolidVisual)DishMeshes.Add(Definition,SolidVisual);
+        }
+        if(!SpoonMesh)
+            SpoonMesh=Cast<UStaticMesh>(FSoftObjectPath(EatingSpoonMeshPath()).TryLoad());
+        if(!SpoonMesh){Model->Message=TEXT("餐勺模型正在加载");return false;}
+    }
     const int32 TierIndex=Solid?INDEX_NONE:PotionVisuals::FindTier(Definition);
     if(!Solid&&TierIndex==INDEX_NONE){Model->Message=TEXT("饮用瓶型尚未配置");return false;}
     const int32 Base=Solid?0:TierIndex*3;
@@ -276,9 +333,9 @@ bool UFPSPotionUseComponent::TryBegin(const FString& ItemId,const FString& Defin
     // Bottle geometry is shared by HP/MP. Keep a common grasp and the existing
     // mouth-to-hand distance; height differences move only the bottle's bottom.
     Motion=MotionFor(Definition);
-    Motion.GripHeight=Visual.GripHeightCm;
+    if(!BowlDish)Motion.GripHeight=Visual.GripHeightCm;
     if(Motion.Keys.IsEmpty()){Model->Message=TEXT("消耗品动作尚未加载");return false;}
-    if(Food)
+    if(Food&&!BowlDish)
     {
         const auto& Bounds=SolidVisual->GetBounds();
         Motion.PrepareFirstPersonFood(Bounds.Origin+FVector(0,0,Bounds.BoxExtent.Z));
@@ -299,12 +356,14 @@ bool UFPSPotionUseComponent::TryBegin(const FString& ItemId,const FString& Defin
     if(AFPSGAMEPlayerController::BlocksOngoingActions(Cast<APlayerController>(Player->GetController())))return false;
     Player->PrepareForConsumableUse();
     Bottle->SetStaticMesh(Solid?SolidVisual:Assets[Base].Get());
+    Bottle->SetRelativeScale3D(FVector(Motion.LeftObjectScale));
+    if(Spoon){Spoon->SetStaticMesh(BowlDish?SpoonMesh.Get():nullptr);Spoon->SetRelativeScale3D(FVector(Motion.RightObjectScale));Spoon->SetVisibility(false);}
     if(!Solid)
     {
         Liquid->SetStaticMesh(Assets[Base+1]);Stopper->SetStaticMesh(Assets[Base+2]);
         Liquid->SetMaterial(0,LiquidMaterials[MaterialIndex]);
     }
-    bFood=Food;bWater=Water;bSoda=Soda;LastWaterLevel=-1.f;WaterMaterial=nullptr;
+    bFood=Food;bBowlSpoon=BowlDish;bSecondSwallowPlayed=false;bBowlDrinkPlayed=false;bWater=Water;bSoda=Soda;LastWaterLevel=-1.f;WaterMaterial=nullptr;
     if(bWater)
     {
         const auto* Item=Model->FindItem(PendingItemId);if(!Item)return false;
@@ -385,8 +444,25 @@ void UFPSPotionUseComponent::ApplyHandPose(UFPSCastingMeshComponent& Mesh)
         UpdateBottle(ObjectWorld);
         if(Motion.bTwoHanded)
         {
-            const auto* Camera=GetOwner()->FindComponentByClass<UCameraComponent>();
-            if(Camera&&Bottle)
+            if(bBowlSpoon&&Motion.bIndependentRightHand)
+            {
+                // Independent right-hand spoon scoop trajectory: right hand drives
+                // SM_EatingSpoon attached to hand_r while left hand holds the bowl.
+                const FTransform RightTarget=Motion.RightPalmAt(T);
+                FTransform RightPalmWorld,RightWristWorld;
+                if(RightArmPose.Apply(Mesh,Motion,T,RightPalmWorld,true,&RightTarget,true,&RightWristWorld)&&Spoon)
+                {
+                    const FTransform SpoonWorld=Motion.RightObjectFromPalm(RightPalmWorld);
+                    const bool ShowSpoon=T>=Motion.Grab&&T<Motion.Release&&!bDiscarded;
+                    if(ShowSpoon&&Spoon->GetAttachParent()!=&Mesh)
+                    {
+                        Spoon->AttachToComponent(&Mesh,FAttachmentTransformRules::KeepRelativeTransform,TEXT("hand_r"));
+                        Spoon->SetRelativeTransform(SpoonWorld.GetRelativeTransform(RightWristWorld));
+                    }
+                    Spoon->SetVisibility(ShowSpoon);
+                }
+            }
+            else if(const auto* Camera=GetOwner()->FindComponentByClass<UCameraComponent>();Camera&&Bottle)
             {
                 // Solve the support hand from the achieved food transform, so
                 // it cannot drift when the primary arm adjusts its reach.
@@ -401,9 +477,11 @@ void UFPSPotionUseComponent::ApplyHandPose(UFPSCastingMeshComponent& Mesh)
 }
 void UFPSPotionUseComponent::ReleaseFoodGrip()
 {
-    if(!bFood||!Bottle||!ActiveHands.IsValid()||Bottle->GetAttachParent()!=ActiveHands.Get())return;
-    if(auto* Camera=GetOwner()->FindComponentByClass<UCameraComponent>())
+    auto* Camera=GetOwner()->FindComponentByClass<UCameraComponent>();
+    if(bFood&&Bottle&&ActiveHands.IsValid()&&Bottle->GetAttachParent()==ActiveHands.Get()&&Camera)
         Bottle->AttachToComponent(Camera,FAttachmentTransformRules::SnapToTargetIncludingScale);
+    if(Spoon&&ActiveHands.IsValid()&&Spoon->GetAttachParent()==ActiveHands.Get()&&Camera)
+        Spoon->AttachToComponent(Camera,FAttachmentTransformRules::SnapToTargetIncludingScale);
 }
 void UFPSPotionUseComponent::UpdateBottle(const FTransform& World)
 {
@@ -523,7 +601,19 @@ void UFPSPotionUseComponent::TickComponent(float Delta,ELevelTick Type,FActorCom
     if(!bSwallowStarted&&T>=Motion.DrinkStart&&T<Motion.DrinkEnd)
     {
         bSwallowStarted=true;
-        if(bFood)PlayFoodSwallow();else PlayHydrationAudio(Motion.DrinkEnd-T);
+        if(bBowlSpoon)PlayHydrationAudio(0.f);
+        else if(bFood)PlayFoodSwallow();
+        else PlayHydrationAudio(Motion.DrinkEnd-T);
+    }
+    if(bBowlSpoon&&!bSecondSwallowPlayed&&Motion.SecondSwallowTime>0.f&&T>=Motion.SecondSwallowTime&&T<Motion.DrinkEnd)
+    {
+        bSecondSwallowPlayed=true;
+        PlayHydrationAudio(0.f);
+    }
+    if(bBowlSpoon&&!bBowlDrinkPlayed&&Motion.BowlDrinkTime>0.f&&T>=Motion.BowlDrinkTime&&T<Motion.DrinkEnd)
+    {
+        bBowlDrinkPlayed=true;
+        PlayHydrationAudio(FMath::Max(.45f,Motion.DrinkEnd-T));
     }
     if(!bFood&&!bSoda&&T>=Motion.Uncap&&!bUncapped){bUncapped=true;if(!bWater)Discard(Stopper,FVector(80,-140,160),2.5f);Stopper->SetVisibility(false);}
     if(T>=Motion.Contact&&!bCommitted&&!bContactSubmitted)
@@ -541,7 +631,7 @@ void UFPSPotionUseComponent::TickComponent(float Delta,ELevelTick Type,FActorCom
         if(!Applied){bCommitted=false;bContactSubmitted=false;Cancel();return;}
         if(!bWater)Liquid->SetVisibility(false);
     }
-    if(T>=Motion.Release&&!bDiscarded){bDiscarded=true;if(bCommitted&&!bWater&&!bFood&&!bSoda)Discard(Bottle,FVector(540,-360,190),7.f);Bottle->SetVisibility(false);ReleaseFoodGrip();Liquid->SetVisibility(false);Stopper->SetVisibility(false);}
+    if(T>=Motion.Release&&!bDiscarded){bDiscarded=true;if(bCommitted&&!bWater&&!bFood&&!bSoda)Discard(Bottle,FVector(540,-360,190),7.f);Bottle->SetVisibility(false);if(Spoon)Spoon->SetVisibility(false);ReleaseFoodGrip();Liquid->SetVisibility(false);Stopper->SetVisibility(false);}
     if(T>=Motion.Duration+(bStowOffhand?OffhandRaiseSeconds:0.f))Finish();
 }
 void UFPSPotionUseComponent::Cancel()
@@ -587,11 +677,12 @@ void UFPSPotionUseComponent::Finish()
     NetworkUseId.Invalidate();bContactSubmitted=false;
     bReturningFromMeal=false;
     BowReturnWeight=0.f;
-    if(Bottle)Bottle->SetVisibility(false);
+    if(Bottle){Bottle->SetVisibility(false);Bottle->SetRelativeScale3D(FVector::OneVector);}
+    if(Spoon){Spoon->SetVisibility(false);Spoon->SetRelativeScale3D(FVector::OneVector);}
     ReleaseFoodGrip();
     if(ActiveHands.IsValid())RemoveTickPrerequisiteComponent(ActiveHands.Get());
     RestoreEquipment();
-    bActive=false;bStowOffhand=false;bBowSupport=bWaitingForBow=false;UsingItem.Reset();ActiveHands.Reset();ArmPose.Reset();RightArmPose.Reset();SetComponentTickEnabled(false);
+    bActive=false;bBowlSpoon=false;bSecondSwallowPlayed=false;bBowlDrinkPlayed=false;bStowOffhand=false;bBowSupport=bWaitingForBow=false;UsingItem.Reset();ActiveHands.Reset();ArmPose.Reset();RightArmPose.Reset();SetComponentTickEnabled(false);
     if(Liquid)Liquid->SetVisibility(false);if(Stopper)Stopper->SetVisibility(false);
     if(FallbackHands){FallbackHands->SetVisibility(false);FallbackHands->HideBoneByName(TEXT("clavicle_r"),EPhysBodyOp::PBO_None);}
 }

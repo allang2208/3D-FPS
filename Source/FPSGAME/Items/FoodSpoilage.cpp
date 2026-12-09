@@ -8,16 +8,25 @@
 
 namespace ColdSteelFood
 {
-namespace {TMap<FString,double> CatalogLifetimes;}
+namespace {
+    TMap<FString,double> CatalogLifetimes;
+    TSet<FString> CatalogWeightedMerge;
+}
 void RegisterCatalog(const TMap<FString,FString>& Definitions)
 {
     CatalogLifetimes.Reset();
+    CatalogWeightedMerge.Reset();
     for(const auto& Pair:Definitions)
     {
         TSharedPtr<FJsonObject> Data;double Days=0.;
         if(FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Pair.Value),Data)&&Data
             &&Data->TryGetNumberField(TEXT("spoilDays"),Days)&&FMath::IsFinite(Days)&&Days>0.)
+        {
             CatalogLifetimes.Add(Pair.Key,Days);
+            bool bWeighted=false;
+            if(Data->TryGetBoolField(TEXT("weightedFreshnessMerge"),bWeighted)&&bWeighted)
+                CatalogWeightedMerge.Add(Pair.Key);
+        }
     }
 }
 FFoodClockSample Clock(const UObject* Context)
@@ -94,13 +103,43 @@ void ObserveReplicatedClock(FColdSteelProfile& P,const FFoodClockSample& Sample)
     P.FoodClockDay=FMath::Max(P.FoodClockDay,Sample.Day);
     P.FoodClockId=Sample.Id;P.FoodVersion=1;
 }
+bool AllowsWeightedMerge(const FColdSteelItem& Item)
+{
+    return LifetimeDays(Item)>0.&&CatalogWeightedMerge.Contains(Item.Definition);
+}
 bool Compatible(const FColdSteelItem& A,const FColdSteelItem& B)
 {
     if(LifetimeDays(A)<=0.&&LifetimeDays(B)<=0.)return true;
+    if(A.FoodVersion<=0||B.FoodVersion<=0||!A.FoodClockId.IsValid()||A.FoodClockId!=B.FoodClockId)return false;
+    if(AllowsWeightedMerge(A)&&A.Definition==B.Definition)
+    {
+        if(!FMath::IsFinite(A.FoodAgeDays)||!FMath::IsFinite(A.FoodSampleDay)
+            ||!FMath::IsFinite(B.FoodAgeDays)||!FMath::IsFinite(B.FoodSampleDay))return false;
+        const double Life=LifetimeDays(A);
+        if(A.FoodAgeDays>=Life||B.FoodAgeDays>=Life)return false;
+        return true;
+    }
     // Compare birth position on the same natural clock, not rounded freshness.
     // Splitting retains it exactly. Newly acquired food cannot refresh an older batch.
-    return A.FoodVersion>0&&B.FoodVersion>0&&A.FoodClockId==B.FoodClockId
-        &&A.FoodSampleDay-A.FoodAgeDays==B.FoodSampleDay-B.FoodAgeDays;
+    return A.FoodSampleDay-A.FoodAgeDays==B.FoodSampleDay-B.FoodAgeDays;
+}
+bool MergeWeightedFreshness(FColdSteelItem& Target,const FColdSteelItem& Source,int64 TransferCount,double MainWarehouseRate,const FFoodClockSample& Now)
+{
+    if(TransferCount<=0||Target.Count<=0||!AllowsWeightedMerge(Target)||Target.Definition!=Source.Definition)return false;
+    const double Life=LifetimeDays(Target);
+    if(Life<=0.||Target.FoodVersion<=0||Source.FoodVersion<=0||!Target.FoodClockId.IsValid()||Target.FoodClockId!=Source.FoodClockId)return false;
+    if(!FMath::IsFinite(Target.FoodAgeDays)||!FMath::IsFinite(Target.FoodSampleDay)
+        ||!FMath::IsFinite(Source.FoodAgeDays)||!FMath::IsFinite(Source.FoodSampleDay))return false;
+    const double MaxSample=FMath::Max(Target.FoodSampleDay,Source.FoodSampleDay);
+    const double RefDay=(Now.Id==Target.FoodClockId&&FMath::IsFinite(Now.Day))?FMath::Max(Now.Day,MaxSample):MaxSample;
+    const double AgeT=FMath::Clamp(Target.FoodAgeDays+FMath::Max(0.,RefDay-Target.FoodSampleDay),0.,Life);
+    const double AgeS=FMath::Clamp(Source.FoodAgeDays+FMath::Max(0.,RefDay-Source.FoodSampleDay),0.,Life);
+    const double Total=double(Target.Count)+double(TransferCount);
+    const double AvgAge=FMath::Clamp((double(Target.Count)*AgeT+double(TransferCount)*AgeS)/Total,0.,Life);
+    Target.FoodVersion=1;
+    Target.FoodSampleDay=RefDay;
+    Target.FoodAgeDays=AvgAge;
+    return true;
 }
 
 namespace

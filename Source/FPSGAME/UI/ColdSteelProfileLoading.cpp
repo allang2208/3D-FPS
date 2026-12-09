@@ -286,11 +286,12 @@ bool UColdSteelStatusModel::ReloadProfile()
     const bool Migrated=Clean.WarehouseLayoutVersion==0;
     if(!ColdSteelWarehouse::MigrateLayout(Clean)){bPersistenceBlocked=true;Message=TEXT("仓库布局迁移失败，原存档保留");return false;}
     const bool SkillsMigrated=ColdSteelSkills::Migrate(Clean);
+    const bool SkillTreeMigrated=ColdSteelSkillTree::Migrate(Clean);
     const bool QuickBarMigrated=ColdSteelQuickBar::Migrate(Clean);
     const bool StaminaMigrated=NormalizeStamina(Clean);
     Clean.Survival.Normalize();
     const bool Interrupted=ColdSteelProfileRecovery::InterruptedSpells(Clean,float(ResourceMaximum(Clean,true)));
-    bool Removed=RemoveRetiredItems(Clean)||Migrated||SkillsMigrated||QuickBarMigrated||StaminaMigrated||Interrupted||AmmoMigrated||BestFootprintMigrated;
+    bool Removed=RemoveRetiredItems(Clean)||Migrated||SkillsMigrated||SkillTreeMigrated||QuickBarMigrated||StaminaMigrated||Interrupted||AmmoMigrated||BestFootprintMigrated;
     // Refresh authorized material rarity and scroll presentation on existing instances.
     for(auto& I:Clean.Items)
     {
@@ -400,6 +401,33 @@ bool UColdSteelStatusModel::ReloadProfile()
                     if(Replacement.IsEmpty())(*Parts)->RemoveField(TEXT("blade_2"));
                     else (*Parts)->SetStringField(TEXT("blade_2"),Replacement);
                     I.Data.Reset();FJsonSerializer::Serialize(Data.ToSharedRef(),TJsonWriterFactory<>::Create(&I.Data));Removed=true;
+                }
+            }
+        }
+        // Stage 1 wildlife loot consolidation (2026-12-07):
+        // Migrate retired per-animal meats/hides/trophies losslessly BEFORE catalog lookup,
+        // keeping 1x1 footprint intact (zero overlap on packed old saves) and preserving freshness clocks.
+        {
+            FString RemappedDef;
+            if(I.Definition==TEXT("raw_venison")||I.Definition==TEXT("raw_boar_meat")||I.Definition==TEXT("raw_fox_meat"))
+                RemappedDef=TEXT("raw_meat_chunk");
+            else if(I.Definition==TEXT("roasted_venison")||I.Definition==TEXT("roasted_boar_meat")||I.Definition==TEXT("roasted_fox_meat"))
+                RemappedDef=TEXT("roasted_meat_chunk");
+            else if(I.Definition==TEXT("deer_hide")||I.Definition==TEXT("crow_feather")||I.Definition==TEXT("deer_antler")||I.Definition==TEXT("boar_tusk"))
+                RemappedDef=TEXT("leather_t1");
+            else if(I.Definition==TEXT("boar_hide")||I.Definition==TEXT("fox_pelt"))
+                RemappedDef=TEXT("leather_t2");
+            else if(I.Definition==TEXT("wolf_pelt"))
+                RemappedDef=TEXT("leather_t3");
+            if(!RemappedDef.IsEmpty())
+            {
+                if(const FString* NewCatalogJson=Definitions.Find(RemappedDef))
+                {
+                    I.Definition=RemappedDef;
+                    I.Data=*NewCatalogJson;
+                    I.StackMax=FMath::Max<int64>(1,int64(Number(I,TEXT("maxStack"),Number(I,TEXT("stack_max"),1.))));
+                    I.Count=FMath::Clamp<int64>(I.Count,1,I.StackMax);
+                    Removed=true;
                 }
             }
         }
@@ -606,17 +634,45 @@ bool UColdSteelStatusModel::ReloadProfile()
                     I.Data.Reset();FJsonSerializer::Serialize(ItemData.ToSharedRef(),TJsonWriterFactory<>::Create(&I.Data));Removed=true;
                 }
             }
-            // Previously acquired wildlife meat gains its completed presentation without
-            // recreating the item or resetting its natural-day freshness clock.
-            if((I.Definition==TEXT("raw_venison")||I.Definition==TEXT("raw_boar_meat")||I.Definition==TEXT("raw_fox_meat"))&&CatalogData&&
+            // Sync consolidated wildlife meats, tiered leathers, and promoted planted crops with catalog
+            // presentation and weighted-stack metadata without resetting natural-day freshness clocks.
+            const bool bConsolidatedLootSync=
+                I.Definition==TEXT("raw_meat_chunk")||I.Definition==TEXT("roasted_meat_chunk")||
+                I.Definition==TEXT("raw_large_steak")||I.Definition==TEXT("roasted_large_steak")||
+                I.Definition==TEXT("leather_t1")||I.Definition==TEXT("leather_t2")||
+                I.Definition==TEXT("leather_t3")||I.Definition==TEXT("leather_t4")||
+                I.Definition==TEXT("tomato")||I.Definition==TEXT("potato")||
+                I.Definition==TEXT("carrot")||I.Definition==TEXT("wheat");
+            if(bConsolidatedLootSync&&CatalogData&&
                 FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(I.Data),ItemData)&&ItemData)
             {
                 bool Updated=false;
-                for(const TCHAR* Key:{TEXT("ue_icon"),TEXT("world_mesh"),TEXT("desc")})
+                for(const TCHAR* Key:{TEXT("name"),TEXT("category"),TEXT("type"),TEXT("rarity"),TEXT("icon"),TEXT("ue_icon"),TEXT("world_mesh"),TEXT("desc"),TEXT("description"),TEXT("icon_fallback")})
                 {
                     FString StoredValue,CatalogValue;ItemData->TryGetStringField(Key,StoredValue);
-                    if(CatalogData->TryGetStringField(Key,CatalogValue)&&!CatalogValue.IsEmpty()&&StoredValue!=CatalogValue)
+                    if(CatalogData->TryGetStringField(Key,CatalogValue)&&StoredValue!=CatalogValue)
                     {ItemData->SetStringField(Key,CatalogValue);Updated=true;}
+                }
+                for(const TCHAR* NumKey:{TEXT("price"),TEXT("stack_max"),TEXT("maxStack")})
+                {
+                    double StoredNum=0.,CatalogNum=0.;
+                    if(CatalogData->TryGetNumberField(NumKey,CatalogNum)&&(!ItemData->TryGetNumberField(NumKey,StoredNum)||StoredNum!=CatalogNum))
+                    {ItemData->SetNumberField(NumKey,CatalogNum);Updated=true;}
+                }
+                bool CatalogWeighted=false,StoredWeighted=false;
+                if(CatalogData->TryGetBoolField(TEXT("weightedFreshnessMerge"),CatalogWeighted)&&
+                    (!ItemData->TryGetBoolField(TEXT("weightedFreshnessMerge"),StoredWeighted)||StoredWeighted!=CatalogWeighted))
+                {ItemData->SetBoolField(TEXT("weightedFreshnessMerge"),CatalogWeighted);Updated=true;}
+                double CatalogMaxStack=double(I.StackMax);
+                if(CatalogData->TryGetNumberField(TEXT("maxStack"),CatalogMaxStack))
+                {
+                    const int64 TargetStack=FMath::Max<int64>(1,int64(CatalogMaxStack));
+                    if(I.StackMax!=TargetStack){I.StackMax=TargetStack;Updated=true;}
+                }
+                if(I.Definition==TEXT("tomato")||I.Definition==TEXT("potato")||I.Definition==TEXT("carrot")||I.Definition==TEXT("wheat"))
+                {
+                    for(const TCHAR* LegacyCropField:{TEXT("effects"),TEXT("tributeEffects"),TEXT("stats"),TEXT("dropImage"),TEXT("iconImage")})
+                    {if(ItemData->HasField(LegacyCropField)){ItemData->RemoveField(LegacyCropField);Updated=true;}}
                 }
                 if(ItemData->HasField(TEXT("artPending"))){ItemData->RemoveField(TEXT("artPending"));Updated=true;}
                 if(Updated){I.Data.Reset();FJsonSerializer::Serialize(ItemData.ToSharedRef(),TJsonWriterFactory<>::Create(&I.Data));Removed=true;}
@@ -644,7 +700,7 @@ bool UColdSteelStatusModel::ReloadProfile()
             }
             // Animated consumable effects and display timings follow the catalog
             // for existing stacks too. Keep instance identity, quantity and place.
-            if(UFPSPotionUseComponent::IsAnimatedConsumable(I.Definition)&&CatalogData&&
+            if(UFPSPotionUseComponent::IsAnimatedConsumable(I.Definition)&&!UFPSPotionUseComponent::IsBowlDish(I.Definition)&&CatalogData&&
                 FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(I.Data),ItemData)&&ItemData)
             {
                 bool PotionUpdated=false;

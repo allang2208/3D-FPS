@@ -247,7 +247,7 @@ bool Insert(TArray<FColdSteelItem>& Items,FColdSteelItem I,int32 Preferred)
 {
     if(I.Count<=0||I.StackMax<=0) return false;
     auto Next=Items;
-    for(auto& T:Next) if(T.Place==0&&Compatible(T,I)) { const int64 Amount=FMath::Min(I.Count,T.StackMax-T.Count); T.Count+=Amount; I.Count-=Amount; if(!I.Count){Items=MoveTemp(Next);return true;} }
+    for(auto& T:Next) if(T.Place==0&&Compatible(T,I)) { const int64 Amount=FMath::Min(I.Count,T.StackMax-T.Count); if(Amount>0){ColdSteelFood::MergeWeightedFreshness(T,I,Amount);T.Count+=Amount;I.Count-=Amount;} if(!I.Count){Items=MoveTemp(Next);return true;} }
     const int32 Cells=BagRows(Next)*18;
     bool First=true;
     while(I.Count>0) {
@@ -394,6 +394,7 @@ FColdSteelProposal Move(const TArray<FColdSteelItem>& Items,const FString& Id,in
                 int32 N=*Blockers.CreateConstIterator(); auto Other=R.Items[N];
                 if(OldPlace==0&&Compatible(Moving,Other)) {
                     const int64 Amount=FMath::Min(Moving.Count,Other.StackMax-Other.Count); if(Amount<=0){R.Reason=TEXT("目标堆叠已满");return R;}
+                    ColdSteelFood::MergeWeightedFreshness(R.Items[N],Moving,Amount);
                     R.Items[N].Count+=Amount; Moving.Count-=Amount; if(Moving.Count>0){auto Remainder=Items[From];Remainder.Count=Moving.Count;R.Items.Add(Remainder);}
                     R.bValid=true;return R;
                 }
@@ -672,11 +673,13 @@ bool MigrateAuthoredItemFootprint(FColdSteelItem& Item,bool& Changed,FString& Re
     static const struct {const TCHAR* Prefix;const TCHAR* Exact;int32 W;int32 H;} Rules[]=
     {
         {TEXT("enchant_scroll_"),nullptr,1,2},
+        {TEXT("dish_"),nullptr,2,1},
         {nullptr,TEXT("ironIngot"),2,1},
         {nullptr,TEXT("copperIngot"),2,1},
         {nullptr,TEXT("silverIngot"),2,1},
         {nullptr,TEXT("goldIngot"),2,1},
         {nullptr,TEXT("ue_alchemy_spellbook"),2,2},
+        {nullptr,TEXT("flour"),2,2},
         {nullptr,TEXT("search_graphics_card"),2,1},
         {nullptr,TEXT("alchemy_compound_stabilizer"),1,2},
         {nullptr,TEXT("ue_st6_sleeves"),3,3},

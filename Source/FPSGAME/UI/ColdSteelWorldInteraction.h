@@ -51,6 +51,7 @@ namespace ColdSteelWorldInteraction
     bool IsAlchemyBench(const AActor* Target);
     bool IsEnhancementBench(const AActor* Target);
     bool IsWoodworkingBench(const AActor* Target);
+    bool IsCookingBench(const AActor* Target);
     bool IsWorkbench(const AActor* Target);
     FString WorkbenchPrompt(const AActor* Target);
     /** 2026-09-24 用户统一口径：准星下小浮窗（毛玻璃灰黑＋白字）承载一切 E 交互提示，

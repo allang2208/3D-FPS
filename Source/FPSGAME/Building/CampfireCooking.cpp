@@ -52,6 +52,50 @@ namespace
         }
         return true;
     }
+    FName CanonicalLegacyCampfireRecipe(FName Recipe)
+    {
+        if(Recipe==TEXT("roast_venison")||Recipe==TEXT("roast_boar_meat")||Recipe==TEXT("roast_fox_meat"))
+            return TEXT("roast_meat_chunk");
+        return Recipe;
+    }
+    bool MigrateLegacyCampfireItem(FColdSteelItem& Item,const UColdSteelStatusModel* Model)
+    {
+        FString Target;
+        if(Item.Definition==TEXT("raw_venison")||Item.Definition==TEXT("raw_boar_meat")||Item.Definition==TEXT("raw_fox_meat"))
+            Target=TEXT("raw_meat_chunk");
+        else if(Item.Definition==TEXT("roasted_venison")||Item.Definition==TEXT("roasted_boar_meat")||Item.Definition==TEXT("roasted_fox_meat"))
+            Target=TEXT("roasted_meat_chunk");
+        if(Target.IsEmpty()||!Model)return false;
+        auto Fresh=Model->CreateItem(Target,FMath::Max<int64>(1,Item.Count));
+        if(Fresh.Data.IsEmpty())return false;
+        Fresh.InstanceId=Item.InstanceId.IsEmpty()?Fresh.InstanceId:Item.InstanceId;
+        Fresh.FoodVersion=Item.FoodVersion;Fresh.FoodClockId=Item.FoodClockId;
+        Fresh.FoodAgeDays=Item.FoodAgeDays;Fresh.FoodSampleDay=Item.FoodSampleDay;
+        Item=MoveTemp(Fresh);
+        return true;
+    }
+    bool MigrateLegacyCampfireJob(FVoxelSmeltingJob& Job,const UColdSteelStatusModel* Model)
+    {
+        bool Changed=false;
+        const FName NewRecipe=CanonicalLegacyCampfireRecipe(Job.Recipe);
+        if(NewRecipe!=Job.Recipe){Job.Recipe=NewRecipe;Changed=true;}
+        for(auto& In:Job.Ingredients)Changed|=MigrateLegacyCampfireItem(In,Model);
+        for(auto& Order:Job.Queue)
+        {
+            const FName NewOrder=CanonicalLegacyCampfireRecipe(Order.Recipe);
+            if(NewOrder!=Order.Recipe){Order.Recipe=NewOrder;Changed=true;}
+            for(auto& In:Order.Ingredients)Changed|=MigrateLegacyCampfireItem(In,Model);
+        }
+        for(auto& Prod:Job.Products)
+        {
+            if(MigrateLegacyCampfireItem(Prod.Payload,Model)){Prod.Item=Prod.Payload.Definition;Changed=true;}
+            else if(Prod.Item==TEXT("roasted_venison")||Prod.Item==TEXT("roasted_boar_meat")||Prod.Item==TEXT("roasted_fox_meat"))
+            {Prod.Item=TEXT("roasted_meat_chunk");Changed=true;}
+            else if(Prod.Item==TEXT("raw_venison")||Prod.Item==TEXT("raw_boar_meat")||Prod.Item==TEXT("raw_fox_meat"))
+            {Prod.Item=TEXT("raw_meat_chunk");Changed=true;}
+        }
+        return Changed;
+    }
     bool MigrateCampfireEscrow(FVoxelSmeltingJob& Job,const UColdSteelSmeltingSystem* System,
         const UColdSteelStatusModel* Model,const FFoodClockSample& Clock,int64 Now)
     {
@@ -192,6 +236,7 @@ bool UColdSteelSmeltingSystem::SettleCampfire(AVoxelBuildWorld* World,FIntVector
         if(!Status||!Clock.Id.IsValid())return false;
         // Work on a proposal: a failed item conversion preserves the entire station.
         auto Job=*StoredJob;FString Reason;const bool Legacy=Job.FoodEscrowVersion==0;
+        bDirty|=MigrateLegacyCampfireJob(Job,Status);
         if(!MigrateCampfireEscrow(Job,this,Status,Clock,Now))return false;
         bDirty|=Legacy;
         // A building checkpoint can be newer than the restored host clock even

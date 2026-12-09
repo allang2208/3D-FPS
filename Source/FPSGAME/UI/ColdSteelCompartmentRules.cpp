@@ -1,6 +1,7 @@
 #include "ColdSteelInventoryTypes.h"
 #include "ColdSteelWarehouseRules.h"
 #include "ColdSteelSwapPlacement.h"
+#include "../Items/FoodSpoilage.h"
 using namespace ColdSteelInventory;
 
 // 夹层（Place 5）是背包装备撑出的独立格空间：网格尺寸＝长×宽（列×行），由装备的背包
@@ -25,7 +26,7 @@ static bool InsertCompartment(TArray<FColdSteelItem>& Items,FColdSteelItem I,FIn
     if(I.Count<=0||I.StackMax<=0||Grid.X<1)return false;
     const int32 Capacity=Grid.X*Grid.Y;
     auto Next=Items;
-    for(auto& T:Next)if(T.Place==Place&&Compatible(T,I)){const int64 Amount=FMath::Min(I.Count,T.StackMax-T.Count);T.Count+=Amount;I.Count-=Amount;if(!I.Count){Items=MoveTemp(Next);return true;}}
+    for(auto& T:Next)if(T.Place==Place&&Compatible(T,I)){const int64 Amount=FMath::Min(I.Count,T.StackMax-T.Count);if(Amount>0){ColdSteelFood::MergeWeightedFreshness(T,I,Amount);T.Count+=Amount;I.Count-=Amount;}if(!I.Count){Items=MoveTemp(Next);return true;}}
     bool First=true;
     while(I.Count>0)
     {
@@ -114,6 +115,7 @@ FColdSteelProposal Transfer(const TArray<FColdSteelItem>& Items,const FString& I
         {
             const int64 Amount=FMath::Min(Moving.Count,Target.StackMax-Target.Count);
             if(Amount<=0){R.Reason=TEXT("目标堆叠已满");return R;}
+            ColdSteelFood::MergeWeightedFreshness(Target,Moving,Amount);
             Target.Count+=Amount;
             if(Moving.Count>Amount){auto Remainder=Source;Remainder.Count-=Amount;Work.Add(Remainder);}
             return Complete();

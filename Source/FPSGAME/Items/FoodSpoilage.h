@@ -24,6 +24,9 @@ namespace ColdSteelFood
     bool RebaseProfile(FColdSteelProfile& Profile,const FFoodClockSample& Now);
     // Preserve the old domain checkpoint before an owner-only clock replaces it.
     void ObserveReplicatedClock(FColdSteelProfile& Profile,const FFoodClockSample& Sample);
+    bool AllowsWeightedMerge(const FColdSteelItem& Item);
+    /** Weighted-average freshness merge for stackable raw meats: conserves total remaining freshness across merged stacks. */
+    bool MergeWeightedFreshness(FColdSteelItem& Target,const FColdSteelItem& Source,int64 TransferCount,double MainWarehouseRate=1.,const FFoodClockSample& Now={});
     bool Compatible(const FColdSteelItem& A,const FColdSteelItem& B);
     // false + empty Reason means unchanged. Failure leaves the complete array intact.
     bool SettleLoose(TArray<FColdSteelItem>& Items,const UColdSteelStatusModel* Model,const FFoodClockSample& Now,FString& Reason);

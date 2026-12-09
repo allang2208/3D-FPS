@@ -8,6 +8,7 @@
 #include "ColdSteelIncineratorWidget.h"
 #include "ColdSteelSmeltingWidget.h"
 #include "ColdSteelWorkbenchWidget.h"
+#include "ColdSteelFlourMillingWidget.h"
 #include "../Building/VoxelBuildWorld.h"
 #include "Widgets/SWidget.h"
 #include "ColdSteelSkillPage.h"
@@ -20,6 +21,7 @@
 #include "ColdSteelInventoryWidget.h"
 #include "ColdSteelSmeltingWidget.h"
 #include "ColdSteelWorkbenchWidget.h"
+#include "ColdSteelFlourMillingWidget.h"
 #include "../Building/VoxelBuildWorld.h"
 #include "ColdSteelWorldClock.h"
 #include "ColdSteelStatusModel.h"
@@ -167,6 +169,13 @@ void UColdSteelHUDWidget::NativeOnInitialized()
 void UColdSteelHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
     Super::NativeTick(MyGeometry, InDeltaTime);
+    {
+        const auto* OwningFPSPC = Cast<AFPSGAMEPlayerController>(GetOwningPlayer());
+        const bool bWantMinigameHidden = IsWorldForging() || IsGunAssembly()
+            || (OwningFPSPC && (OwningFPSPC->IsCookingOpen() || OwningFPSPC->IsAlchemyOpen()
+                || OwningFPSPC->IsWoodworkingOpen()));
+        SetMinigameHUDHidden(bWantMinigameHidden);
+    }
     TickResourceBarAnimations();
     // NativePaint reads transient aim/hit data outside UMG property bindings.
     // Paint-only invalidation also removes the last frame when a hit expires.
@@ -229,7 +238,7 @@ void UColdSteelHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaT
     {
         // 整体骑乘收回时抽屉行程加长面板宽（多出的行程本就在屏幕外不可见），
         // 让面板与抽屉共用同一条位移曲线＝一个刚体向右缩回（2026-09-24 用户定稿口径）。
-        const float DrawerWidth = FMath::Max(1.0f, (InventoryWidth+ColdSteelUI::NavigationDrawerInset+(bSmeltRiding?SmeltSlidePx:0.f)+(bWorkbenchRiding?WorkbenchSlidePx:0.f)+(bForgeRiding?ForgeSlidePx:0.f)+(bWoodworkingManagement&&!bInventoryOpen?InventoryWidth+24.f:0.f)) / ColdSteelUI::PixelScale(this));
+        const float DrawerWidth = FMath::Max(1.0f, (InventoryWidth+ColdSteelUI::NavigationDrawerInset+(bSmeltRiding?SmeltSlidePx:0.f)+(bWorkbenchRiding?WorkbenchSlidePx:0.f)+(bForgeRiding?ForgeSlidePx:0.f)+((bWoodworkingManagement||bCookingManagement)&&!bInventoryOpen?InventoryWidth+24.f:0.f)) / ColdSteelUI::PixelScale(this));
         InventoryPanel->SetRenderTranslation(FVector2D((1.0f - DrawerEase) * DrawerWidth, 0.0f));
     }
     if (InventoryBackdrop)
@@ -280,32 +289,45 @@ void UColdSteelHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaT
     // 抽屉行程加长项两旗标互斥相加即可；Docs/UI/workbench-panel-plan-20260924.md）。
     if(WorkbenchWidget&&GunAssemblyWidget)
     {
-        UUserWidget* Panel=bIncineratorPanel?static_cast<UUserWidget*>(IncineratorWidget.Get()):bGunWorkbenchPanel?static_cast<UUserWidget*>(GunAssemblyWidget.Get()):static_cast<UUserWidget*>(WorkbenchWidget.Get());
-        UCanvasPanelSlot* PanelSlot=bIncineratorPanel?IncineratorSlot.Get():bGunWorkbenchPanel?GunAssemblySlot.Get():WorkbenchSlot.Get();
+        UUserWidget* Panel=bFlourMillPanel?static_cast<UUserWidget*>(FlourMillingWidget.Get()):bIncineratorPanel?static_cast<UUserWidget*>(IncineratorWidget.Get()):bGunWorkbenchPanel?static_cast<UUserWidget*>(GunAssemblyWidget.Get()):static_cast<UUserWidget*>(WorkbenchWidget.Get());
+        UCanvasPanelSlot* PanelSlot=bFlourMillPanel?FlourMillingSlot.Get():bIncineratorPanel?IncineratorSlot.Get():bGunWorkbenchPanel?GunAssemblySlot.Get():WorkbenchSlot.Get();
         GunAssemblyWidget->SetInputReady(bGunWorkbenchPanel&&bWorkbenchOpen&&!bWorkbenchRiding&&WorkbenchMotion>.999f);
-        WorkbenchWidget->SetInputReady(!bGunWorkbenchPanel&&!bIncineratorPanel&&bWorkbenchOpen&&!bWorkbenchRiding&&WorkbenchMotion>.999f);
+        WorkbenchWidget->SetInputReady(!bFlourMillPanel&&!bGunWorkbenchPanel&&!bIncineratorPanel&&bWorkbenchOpen&&!bWorkbenchRiding&&WorkbenchMotion>.999f);
         if(IncineratorWidget)IncineratorWidget->SetInputReady(bIncineratorPanel&&bWorkbenchOpen&&!bWorkbenchRiding&&WorkbenchMotion>.999f);
+        if(FlourMillingWidget)FlourMillingWidget->SetInputReady(bFlourMillPanel&&bWorkbenchOpen&&!bWorkbenchRiding&&WorkbenchMotion>.999f);
 
-        if(bWorkbenchOpen&&(!WorkbenchWorld.IsValid()||!WorkbenchWorld->HasPrefabAt(WorkbenchCell)))CloseWorkbench();
-        const float S=ColdSteelUI::PixelScale(this);
-        if(bWorkbenchRiding)
-        {   WorkbenchMotion=FMath::FInterpConstantTo(WorkbenchMotion,0.f,InDeltaTime,4.0f);   // 复位进度，下次弹出重新起步
-            Panel->SetVisibility(DrawerProgress>KINDA_SMALL_NUMBER?ESlateVisibility::SelfHitTestInvisible:ESlateVisibility::Collapsed);
-            if(PanelSlot)PanelSlot->SetZOrder(40);
-            Panel->SetRenderTranslation(FVector2D((1.f-DrawerEase)*(InventoryWidth+ColdSteelUI::NavigationDrawerInset+WorkbenchSlidePx)/S,0.f));
-            if(DrawerProgress<=KINDA_SMALL_NUMBER){bWorkbenchRiding=false;Panel->SetRenderTranslation(FVector2D::ZeroVector);}
-        }
-        else
+        if(bWorkbenchOpen)
         {
-            if(bWorkbenchOpen&&WorkbenchWidth>1.f)WorkbenchSlidePx=WorkbenchWidth+24.f;   // 开着时记住滑距（关闭瞬间布局会把 WorkbenchWidth 清零）
-            const float WorkbenchTarget=bWorkbenchOpen&&DrawerProgress>1.f-KINDA_SMALL_NUMBER&&WorkbenchWidth>1.f?1.f:0.f;
-            WorkbenchMotion=FMath::FInterpConstantTo(WorkbenchMotion,WorkbenchTarget,InDeltaTime,4.0f);
-            const float WorkbenchEase=ColdSteelUI::EaseSmooth(WorkbenchMotion);
-            Panel->SetVisibility(WorkbenchMotion>KINDA_SMALL_NUMBER?ESlateVisibility::SelfHitTestInvisible:ESlateVisibility::Collapsed);
-            if(PanelSlot)PanelSlot->SetZOrder(WorkbenchMotion>1.f-KINDA_SMALL_NUMBER?42:40);
-            if(WorkbenchMotion>KINDA_SMALL_NUMBER)
-                Panel->SetRenderTranslation(FVector2D((1.f-WorkbenchEase)*FMath::Max(WorkbenchSlidePx,24.f)/S,0.f));
-            else Panel->SetRenderTranslation(FVector2D::ZeroVector);
+            if(bFlourMillPanel)
+            {
+                if(!FlourMillKeeper.IsValid()||!GetOwningPlayerPawn()
+                    ||FVector::DistSquared(GetOwningPlayerPawn()->GetActorLocation(),FlourMillKeeper->GetActorLocation())>FMath::Square(550.f))
+                    CloseWorkbench();
+            }
+            else if(!WorkbenchWorld.IsValid()||!WorkbenchWorld->HasPrefabAt(WorkbenchCell))CloseWorkbench();
+        }
+        const float S=ColdSteelUI::PixelScale(this);
+        if(Panel)
+        {
+            if(bWorkbenchRiding)
+            {   WorkbenchMotion=FMath::FInterpConstantTo(WorkbenchMotion,0.f,InDeltaTime,4.0f);   // 复位进度，下次弹出重新起步
+                Panel->SetVisibility(DrawerProgress>KINDA_SMALL_NUMBER?ESlateVisibility::SelfHitTestInvisible:ESlateVisibility::Collapsed);
+                if(PanelSlot)PanelSlot->SetZOrder(40);
+                Panel->SetRenderTranslation(FVector2D((1.f-DrawerEase)*(InventoryWidth+ColdSteelUI::NavigationDrawerInset+WorkbenchSlidePx)/S,0.f));
+                if(DrawerProgress<=KINDA_SMALL_NUMBER){bWorkbenchRiding=false;bFlourMillPanel=false;Panel->SetRenderTranslation(FVector2D::ZeroVector);}
+            }
+            else
+            {
+                if(bWorkbenchOpen&&WorkbenchWidth>1.f)WorkbenchSlidePx=WorkbenchWidth+24.f;   // 开着时记住滑距（关闭瞬间布局会把 WorkbenchWidth 清零）
+                const float WorkbenchTarget=bWorkbenchOpen&&DrawerProgress>1.f-KINDA_SMALL_NUMBER&&WorkbenchWidth>1.f?1.f:0.f;
+                WorkbenchMotion=FMath::FInterpConstantTo(WorkbenchMotion,WorkbenchTarget,InDeltaTime,4.0f);
+                const float WorkbenchEase=ColdSteelUI::EaseSmooth(WorkbenchMotion);
+                Panel->SetVisibility(WorkbenchMotion>KINDA_SMALL_NUMBER?ESlateVisibility::SelfHitTestInvisible:ESlateVisibility::Collapsed);
+                if(PanelSlot)PanelSlot->SetZOrder(WorkbenchMotion>1.f-KINDA_SMALL_NUMBER?42:40);
+                if(WorkbenchMotion>KINDA_SMALL_NUMBER)
+                    Panel->SetRenderTranslation(FVector2D((1.f-WorkbenchEase)*FMath::Max(WorkbenchSlidePx,24.f)/S,0.f));
+                else Panel->SetRenderTranslation(FVector2D::ZeroVector);
+            }
         }
     }
     TickForging(InDeltaTime,DrawerEase);
@@ -321,10 +343,10 @@ void UColdSteelHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaT
         InventoryBackdrop->SetVisibility(ESlateVisibility::Collapsed);
         InventoryBlur->SetVisibility(ESlateVisibility::Collapsed);
     }
-    // The drawer hugs the right edge, so the world clock yields the corner while it is out.
-    if (WorldClock) WorldClock->SetVisibility(bDrawerOut ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
-    if (TopVitalsSurface) TopVitalsSurface->SetVisibility(bWarehouseOpen||WarehouseMotion>KINDA_SMALL_NUMBER||bShopOpen||ShopMotion>KINDA_SMALL_NUMBER ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
-    if(AcquisitionFeed)AcquisitionFeed->SetPresentationSuppressed(bWarehouseOpen||WarehouseMotion>KINDA_SMALL_NUMBER
+    // The drawer hugs the right edge, so the world clock yields the corner while it is out or in a minigame.
+    if (WorldClock) WorldClock->SetVisibility((bDrawerOut || bMinigameHUDHidden) ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+    if (TopVitalsSurface) TopVitalsSurface->SetVisibility(bMinigameHUDHidden||bWarehouseOpen||WarehouseMotion>KINDA_SMALL_NUMBER||bShopOpen||ShopMotion>KINDA_SMALL_NUMBER ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+    if(AcquisitionFeed)AcquisitionFeed->SetPresentationSuppressed(bMinigameHUDHidden||bWarehouseOpen||WarehouseMotion>KINDA_SMALL_NUMBER
         ||bShopOpen||ShopMotion>KINDA_SMALL_NUMBER||bForgingOpen||bForgeRiding||ForgeMotion>KINDA_SMALL_NUMBER
         ||bWorkbenchOpen||bWorkbenchRiding||WorkbenchMotion>KINDA_SMALL_NUMBER||bSmeltingOpen||bSmeltRiding||SmeltMotion>KINDA_SMALL_NUMBER);
 }
@@ -1226,6 +1248,47 @@ void UColdSteelHUDWidget::SetExternalDrawerOpen(bool bOpen)
     RefreshAmmo();
 }
 
+void UColdSteelHUDWidget::SetMinigameHUDHidden(bool bHidden)
+{
+    if (bMinigameHUDHidden == bHidden) return;
+    bMinigameHUDHidden = bHidden;
+
+    if (bHidden)
+    {
+        SetTimelineDetailsOpen(false);
+        HideItemTooltip(true);
+        HideStatusTooltip();
+        HideEquipmentTooltip();
+    }
+
+    if (HotbarCanvasSlot && HotbarCanvasSlot->Content)
+        HotbarCanvasSlot->Content->SetVisibility(bHidden ? ESlateVisibility::Collapsed : ESlateVisibility::SelfHitTestInvisible);
+    if (StaminaSlot && StaminaSlot->Content)
+        StaminaSlot->Content->SetVisibility(bHidden ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+    if (ExperienceBar)
+        ExperienceBar->SetVisibility(bHidden ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+    if (SoulHUD)
+        SoulHUD->SetVisibility(bHidden ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+    if (TimelineWidthBox)
+    {
+        const bool bHideTimeline = bHidden || bInventoryOpen || DrawerProgress > KINDA_SMALL_NUMBER || bExternalDrawerOpen;
+        TimelineWidthBox->SetVisibility(bHideTimeline ? ESlateVisibility::Collapsed : ESlateVisibility::SelfHitTestInvisible);
+    }
+    if (TimelinePopover && bHidden)
+        TimelinePopover->SetVisibility(ESlateVisibility::Collapsed);
+    if (PanelNavigation && bHidden)
+        PanelNavigation->SetVisibility(ESlateVisibility::Collapsed);
+    if (InteractHintBlur && bHidden)
+        InteractHintBlur->SetVisibility(ESlateVisibility::Collapsed);
+    if (TaskTracker)
+        TaskTracker->SetVisibility(bHidden ? ESlateVisibility::Collapsed : ESlateVisibility::SelfHitTestInvisible);
+    if (ProgressNotification)
+        ProgressNotification->SetVisibility(bHidden ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+    if (AcquisitionFeed && bHidden)
+        AcquisitionFeed->SetPresentationSuppressed(true);
+    RefreshAmmo();
+}
+
 void UColdSteelHUDWidget::SetInventoryOpen(bool bOpen)
 {
     if(!bOpen&&bAlchemyManagement&&!bAlchemyInventoryTransition)
@@ -1235,6 +1298,10 @@ void UColdSteelHUDWidget::SetInventoryOpen(bool bOpen)
     if(!bOpen&&bWoodworkingManagement&&!bWoodworkingInventoryTransition)
     {
         if(auto* PC=Cast<AFPSGAMEPlayerController>(GetOwningPlayer());PC&&PC->IsWoodworkingOpen()){PC->CloseWoodworking();return;}
+    }
+    if(!bOpen&&bCookingManagement&&!bCookingInventoryTransition)
+    {
+        if(auto* PC=Cast<AFPSGAMEPlayerController>(GetOwningPlayer());PC&&PC->IsCookingOpen()){PC->CloseCooking();return;}
     }
     if(!bOpen)CancelQuickDrag();
     if(!bOpen)HideItemTooltip(true);
@@ -1263,7 +1330,7 @@ void UColdSteelHUDWidget::SetInventoryOpen(bool bOpen)
         InventoryBackdrop->SetVisibility(ESlateVisibility::Visible);
         InventoryPanel->SetVisibility(ESlateVisibility::Visible);
     }
-    if (APlayerController* PC = GetOwningPlayer();PC&&!bWoodworkingInventoryTransition&&!bAlchemyInventoryTransition)
+    if (APlayerController* PC = GetOwningPlayer();PC&&!bWoodworkingInventoryTransition&&!bAlchemyInventoryTransition&&!bCookingInventoryTransition)
     {
         PC->SetIgnoreMoveInput(bOpen);
         PC->SetIgnoreLookInput(bOpen);
@@ -1342,7 +1409,7 @@ void UColdSteelHUDWidget::RefreshAmmo()
     {
         AmmoReadout->Refresh(Character,StatusModel,bInventoryOpen);
         // The bottom-right weapon readout and the drawer share the right edge; hide it during the slide too.
-        if(bInventoryOpen||DrawerProgress>KINDA_SMALL_NUMBER||bExternalDrawerOpen)AmmoReadout->SetVisibility(ESlateVisibility::Collapsed);
+        if(bInventoryOpen||DrawerProgress>KINDA_SMALL_NUMBER||bExternalDrawerOpen||bMinigameHUDHidden)AmmoReadout->SetVisibility(ESlateVisibility::Collapsed);
         const float S=ColdSteelUI::PixelScale(this);
         FVector2D View=GetCachedGeometry().GetLocalSize();
         if(View.X<100)View=UWidgetLayoutLibrary::GetViewportSize(this)/S;

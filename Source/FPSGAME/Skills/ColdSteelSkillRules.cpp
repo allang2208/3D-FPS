@@ -49,6 +49,7 @@ FColdSteelSkillDefinition ColdSteelSkills::LoadDefinition(FName Id)
     {D.Name=TEXT("水晶照明");D.Description=TEXT("学徒长杖的特殊功能：按 G 切换水晶照明，无冷却、无消耗。抬杖动作只播放一次，照明持续至再次按 G 或卸下法杖。");D.Icon=TEXT("Skills/staff_light_cold_steel.png");return D;}
     if(Id==TEXT("dodge")){D.Name=TEXT("闪避");D.Description=TEXT("短按左 Shift 后松开，朝输入方向快速闪避；无输入时沿朝向。动作期间无敌。");D.Icon=TEXT("Skills/dodge_cold_steel.png");}
     if(Id==TEXT("dexterousHands")){D.Name=TEXT("巧手");D.Description=TEXT("提高敏捷、换弹与拉弓速度。换弹、近战及完美节拍箭命中敌人可修炼，被动效果常驻。");D.Icon=TEXT("Skills/dexterous_hands.png");D.BowDrawSpeedPerLevel=.0125f;D.PerfectBowHitExperience=4;D.PerfectBowKillExperience=6;}
+    if(Id==TEXT("cooking")){D.Name=TEXT("厨艺");D.Description=TEXT("生活技能，与战斗技能及战斗属性独立。在酒馆厨房或自建厨台完成三段控火烹饪即可积累厨艺经验；等级越高，控火仪表的金色完美甜区与良好区越宽，并可解锁更高阶厨师食谱。");D.Icon=TEXT("Skills/cooking_life_cold_steel.png");D.MaxLevel=10;D.ExperiencePerLevel=100;}
     if(Id==TEXT("pistolMastery")){D.Name=TEXT("手枪精通");D.Description=TEXT("精通手枪的快速射击，在移动中也能精准命中。");D.Icon=TEXT("Skills/pistol_mastery_cold_steel.png");}
     if(Id==TEXT("criticalStrike")){D.Name=TEXT("暴击");D.Description=TEXT("精通暴击之道，每次暴击都能造成更致命的打击。");D.Icon=TEXT("Skills/critical_strike_cold_steel.png");}
     if(Id==TEXT("fireball")){D.Name=TEXT("火球");D.Description=TEXT("按绑定键凝聚火球，再次按键朝准星发射。直击要害必定暴击，普通直击与爆炸波及目标各自随机判定暴击。");D.Icon=TEXT("Skills/fireball_ember_red.png");D.KillExperience=24;}
@@ -221,6 +222,7 @@ FColdSteelSkillDefinition ColdSteelSkills::LoadDefinition(FName Id)
     D.CooldownReductionPerLevel=Num(TEXT("cooldownReductionPerLevel"),0);
     D.CriticalChancePerLevel=FMath::Clamp(float(Num(TEXT("criticalChancePerLevel"),0)),0.f,20.f);
     // Version 1's save contract fixes the level cap; tuning accepts positive, bounded coefficients.
+    if(Id==TEXT("cooking"))D.MaxLevel=FMath::Clamp(int32(Num(TEXT("maxLevel"),10)),1,20);
     D.ExperiencePerLevel = FMath::Clamp(int32(Num(TEXT("experiencePerLevel"),100)),1,100000);
     D.KillExperience = FMath::Clamp(int32(Num(TEXT("killExperience"),D.KillExperience)),0,10000);
     D.CriticalExperience = FMath::Clamp(int32(Num(TEXT("criticalExperience"),5)),0,10000);

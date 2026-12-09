@@ -1,0 +1,111 @@
+{
+  "3p": {
+    "frames": 232,
+    "max_err_bowl_cm": 0.348,
+    "max_err_spoon_cm": 0.822,
+    "flex_l_range_deg": [
+      76.0,
+      129.3
+    ],
+    "flex_r_range_deg": [
+      82.3,
+      119.3
+    ],
+    "roll_l_range_deg": [
+      39.0,
+      54.9
+    ],
+    "roll_r_range_deg": [
+      -68.9,
+      -33.0
+    ],
+    "max_wrist_l_deg": 42.3,
+    "max_wrist_r_deg": 50.3,
+    "max_bowl_tilt_deg": 46.5,
+    "min_bowl_chest_gap_cm": 8.29,
+    "scoop1_peak": {
+      "frame": 34,
+      "t": 0.5667,
+      "err_bowl_cm": 0.004,
+      "err_spoon_cm": 0.002,
+      "flex_l_deg": 115.4,
+      "roll_l_deg": 54.9,
+      "wrist_l_deg": 8.7,
+      "flex_r_deg": 110.3,
+      "roll_r_deg": -44.0,
+      "wrist_r_deg": 4.9,
+      "spoon_in_bowl_cm": [
+        0.26,
+        0.33,
+        3.24
+      ],
+      "spoon_tip_to_mouth_cm": 27.9,
+      "bowl_lip_to_mouth_cm": 22.54,
+      "bowl_chest_gap_cm": 8.68,
+      "bowl_tilt_deg": 10.7
+    },
+    "bite1_peak": {
+      "frame": 61,
+      "t": 1.0167,
+      "err_bowl_cm": 0.004,
+      "err_spoon_cm": 0.166,
+      "flex_l_deg": 115.7,
+      "roll_l_deg": 54.2,
+      "wrist_l_deg": 10.2,
+      "flex_r_deg": 106.8,
+      "roll_r_deg": -55.2,
+      "wrist_r_deg": 50.1,
+      "spoon_in_bowl_cm": [
+        -7.03,
+        10.75,
+        24.52
+      ],
+      "spoon_tip_to_mouth_cm": 2.13,
+      "bowl_lip_to_mouth_cm": 22.4,
+      "bowl_chest_gap_cm": 8.29,
+      "bowl_tilt_deg": 10.6
+    },
+    "bite2_peak": {
+      "frame": 113,
+      "t": 1.8833,
+      "err_bowl_cm": 0.004,
+      "err_spoon_cm": 0.167,
+      "flex_l_deg": 115.7,
+      "roll_l_deg": 54.2,
+      "wrist_l_deg": 10.2,
+      "flex_r_deg": 106.9,
+      "roll_r_deg": -55.2,
+      "wrist_r_deg": 50.1,
+      "spoon_in_bowl_cm": [
+        -7.03,
+        10.77,
+        24.54
+      ],
+      "spoon_tip_to_mouth_cm": 2.12,
+      "bowl_lip_to_mouth_cm": 22.4,
+      "bowl_chest_gap_cm": 8.29,
+      "bowl_tilt_deg": 10.6
+    },
+    "bowl_drink_peak": {
+      "frame": 163,
+      "t": 2.7167,
+      "err_bowl_cm": 0.021,
+      "err_spoon_cm": 0.628,
+      "flex_l_deg": 123.2,
+      "roll_l_deg": 39.3,
+      "wrist_l_deg": 29.3,
+      "flex_r_deg": 83.7,
+      "roll_r_deg": -51.5,
+      "wrist_r_deg": 43.9,
+      "spoon_in_bowl_cm": [
+        -30.78,
+        20.01,
+        -34.11
+      ],
+      "spoon_tip_to_mouth_cm": 51.4,
+      "bowl_lip_to_mouth_cm": 2.03,
+      "bowl_chest_gap_cm": 2.69,
+      "bowl_tilt_deg": 43.9
+    }
+  }
+}

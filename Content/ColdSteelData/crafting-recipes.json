@@ -50,8 +50,16 @@
     },
     {
       "id": "craft_wooden_torch",
-      "inputs": [{ "item": "wood", "count": 2 }],
-      "output": { "item": "ue_wooden_torch", "count": 1 }
+      "inputs": [
+        {
+          "item": "wood",
+          "count": 2
+        }
+      ],
+      "output": {
+        "item": "ue_wooden_torch",
+        "count": 1
+      }
     },
     {
       "id": "craft_stable_horseshoes",
@@ -70,7 +78,7 @@
       "id": "craft_stable_saddle",
       "inputs": [
         {
-          "item": "deer_hide",
+          "item": "leather_t1",
           "count": 2
         },
         {
@@ -91,8 +99,8 @@
           "count": 2
         },
         {
-          "item": "boar_hide",
-          "count": 1
+          "item": "leather_t2",
+          "count": 2
         }
       ],
       "output": {
@@ -104,7 +112,7 @@
       "id": "craft_stable_saddlebags",
       "inputs": [
         {
-          "item": "deer_hide",
+          "item": "leather_t1",
           "count": 2
         },
         {

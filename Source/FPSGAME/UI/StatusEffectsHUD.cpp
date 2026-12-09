@@ -316,15 +316,26 @@ FName UStatusEffectsHUD::TooltipType() const{return HoverTile.IsValid()?HoverTil
 FVector2D UStatusEffectsHUD::TooltipPosition() const{return Tooltip?CastChecked<UCanvasPanelSlot>(Tooltip->Slot)->GetPosition():FVector2D::ZeroVector;}
 UStatusEffectTile* UStatusEffectsHUD::TileFor(FName Type) const{for(const auto& Tile:Tiles)if(Tile->View.Type==Type)return Tile;return nullptr;}
 void UStatusEffectsHUDSubsystem::OnWorldBeginPlay(UWorld& W){Super::OnWorldBeginPlay(W);if(W.IsGameWorld()&&W.GetNetMode()!=NM_DedicatedServer)W.GetTimerManager().SetTimer(Timer,this,&ThisClass::EnsureHUD,.25f,true);}
+void UStatusEffectsHUDSubsystem::RefreshHUDVisibility()
+{
+ if(!HUD)return;
+ const bool bHide=bWorldMapOpen||bMinigameHidden;
+ HUD->HideTip();
+ // Effects keep their gameplay lifetime while maps/minigames hide only their presentation.
+ if(!bHide)HUD->Refresh();
+ HUD->SetVisibility(bHide?ESlateVisibility::Collapsed:ESlateVisibility::SelfHitTestInvisible);
+}
 void UStatusEffectsHUDSubsystem::SetWorldMapOpen(bool bOpen)
 {
  if(bWorldMapOpen==bOpen)return;
  bWorldMapOpen=bOpen;
- if(!HUD)return;
- HUD->HideTip();
- // Effects keep their gameplay lifetime while the map hides only their presentation.
- if(!bOpen)HUD->Refresh();
- HUD->SetVisibility(bOpen?ESlateVisibility::Collapsed:ESlateVisibility::SelfHitTestInvisible);
+ RefreshHUDVisibility();
+}
+void UStatusEffectsHUDSubsystem::SetMinigameHidden(bool bHidden)
+{
+ if(bMinigameHidden==bHidden)return;
+ bMinigameHidden=bHidden;
+ RefreshHUDVisibility();
 }
 void UStatusEffectsHUDSubsystem::EnsureHUD()
 {
@@ -332,7 +343,7 @@ void UStatusEffectsHUDSubsystem::EnsureHUD()
  if(!HUD)
  {
   HUD=CreateWidget<UStatusEffectsHUD>(PC);
-  HUD->SetVisibility(bWorldMapOpen?ESlateVisibility::Collapsed:ESlateVisibility::SelfHitTestInvisible);
+  HUD->SetVisibility((bWorldMapOpen||bMinigameHidden)?ESlateVisibility::Collapsed:ESlateVisibility::SelfHitTestInvisible);
   HUD->AddToViewport(45);
  }
  if(BoundPawn.Get()!=PC->GetPawn()){BoundPawn=PC->GetPawn();HUD->BindPawn(BoundPawn.Get());}

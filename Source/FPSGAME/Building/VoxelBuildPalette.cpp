@@ -1,4 +1,5 @@
 #include "VoxelBuildPalette.h"
+#include "VoxelBuildTypes.h"
 #include "VillageBuildDefense.h"
 #include "../WorldGeneration/VillageHotOil.h"
 #include "../WorldGeneration/VillageLightningSpire.h"
@@ -28,6 +29,20 @@ void UVoxelBuildPalette::PostLoad()
         Entry.Footprint=FIntVector(10,10,2);
         // Center the 29.6 cm mesh in the 40 cm placement envelope, then align its base to the grid.
         Entry.PivotOffsetCm=FVector(0.,0.,-5.2);
+        Components.Add(MoveTemp(Entry));
+    }
+
+    const FSoftObjectPath CookingMeshPath(TEXT("/Game/Building/CookingWorkbench20261207/Meshes/SM_CookingWorkbench_V2.SM_CookingWorkbench_V2"));
+    if(!FindComponent(VoxelCookingBenchId)&&!Components.ContainsByPredicate([&CookingMeshPath](const FVoxelBuildPrefab& Entry)
+        {return Entry.Mesh.ToSoftObjectPath()==CookingMeshPath;}))
+    {
+        FVoxelBuildPrefab Entry;
+        Entry.Id=VoxelCookingBenchId;
+        Entry.DisplayName=NSLOCTEXT("VoxelBuilding", "CookingWorkbench", "厨台");
+        Entry.Mesh=TSoftObjectPtr<UStaticMesh>(CookingMeshPath);
+        Entry.Footprint=FIntVector(11,5,9);
+        // 177.2 cm tall V2 oak butcher-block & 3D ashlar stone stove mesh inside 180 cm (9-cell) envelope: align minZ=0.0 cm flush to floor.
+        Entry.PivotOffsetCm=FVector(0.,0.,-1.4);
         Components.Add(MoveTemp(Entry));
     }
 

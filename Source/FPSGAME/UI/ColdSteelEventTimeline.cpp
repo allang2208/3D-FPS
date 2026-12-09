@@ -218,7 +218,7 @@ void UColdSteelHUDWidget::UpdateEventTimelineLayout()
     const float S=ColdSteelUI::PixelScale(this),A=TimelineCSSEase(TimelineExpansion),D=TimelineCSSEase(TimelineDetailMotion);
     FVector2D View=GetCachedGeometry().GetLocalSize();if(View.X<100 || View.Y<100)View=UWidgetLayoutLibrary::GetViewportSize(this)/S;
     if(View.X<100 || View.Y<100)View=FVector2D(1280,720)/S;
-    const bool DrawerOut=bInventoryOpen||DrawerProgress>KINDA_SMALL_NUMBER||bExternalDrawerOpen;
+    const bool DrawerOut=bInventoryOpen||DrawerProgress>KINDA_SMALL_NUMBER||bExternalDrawerOpen||bMinigameHUDHidden;
     const float ExpandedDesiredY=TimelineExpandedContent?float(TimelineExpandedContent->GetDesiredSize().Y):0.f;
     const float MarkerDesiredX=TimelineMarkerButton?float(TimelineMarkerButton->GetDesiredSize().X):0.f;
     if(GTimelineLayoutCache.Num()>4)

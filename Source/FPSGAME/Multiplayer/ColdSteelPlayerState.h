@@ -334,6 +334,10 @@ public:
     bool CloseStationSessions();
     UFUNCTION(Server,Reliable) void ServerStationInput(APawn* InputPawn,const FString& JobId,FName System,uint8 Op,FName Recipe,int32 Index,FVector2D A,FVector2D B,uint32 Sequence);
     UFUNCTION(Server,Reliable) void ServerOpenWoodworking(APawn* InputPawn,const FString& JobId,AActor* Station,uint32 Sequence);
+    UFUNCTION(Server,Reliable) void ServerSubmitCooking(AActor* Station,FName RecipeId,int32 FinalScore,uint32 Sequence);
+    UFUNCTION(Server,Reliable) void ServerUnlockCookingRecipe(AActor* Station,FName RecipeId,uint32 Sequence);
+    UFUNCTION(Client,Reliable) void ClientCookingResult(uint32 Sequence,bool bSuccess,int32 QualityTier,int32 NewCookingXp,const FString& Message);
+    uint32 CookingInputSerial=0;
     void TickWoodNetwork();
     UFUNCTION(Client,Reliable) void ClientWoodChunk(int32 Transfer,uint32 Ack,int32 Index,int32 Total,const TArray<uint8>& Bytes,APawn* SourcePawn);
     uint32 WoodInputSerial=0,WoodAuthoritySequence=0,WoodOutgoingAck=0,WoodIncomingAck=0;

@@ -2,6 +2,8 @@
 #include "NPC/VillageMasterArtisan.h"
 #include "Dungeons/DungeonRoomSubsystem.h"
 #include "UI/ColdSteelWoodworkingWidget.h"
+#include "UI/ColdSteelCookingWidget.h"
+#include "UI/StatusEffectsHUD.h"
 #include "Skills/FPSElementalArrowComponent.h"
 #include "Movement/FPSFurnitureRestComponent.h"
 #include "Movement/HorseRiderComponent.h"
@@ -41,6 +43,7 @@
 #include "NPC/VillageArtisanMerchant.h"
 #include "NPC/VillageHerbalist.h"
 #include "NPC/VillageMillKeeper.h"
+#include "NPC/VillageTavernChef.h"
 #include "WorldGeneration/VillageGunshopServices.h"
 #include "NPC/ResidentConversation.h"
 #include "NPC/ChapelDialogueComponent.h"
@@ -363,6 +366,7 @@ void AFPSGAMEPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
     CloseDungeonRandomEvent();
     CloseFaceCustomizer();
     CloseSmartTurretDrawer();
+    CloseCooking();
     Super::EndPlay(EndPlayReason);
 }
 
@@ -459,6 +463,11 @@ void AFPSGAMEPlayerController::BeginPlay()
         if (WoodworkingPanel)
         {
             if (bEsc) { if (!bRepeat) WoodworkingPanel->RequestClose(); return true; }
+            return false;
+        }
+        if (CookingPanel)
+        {
+            if (bEsc) { if (!bRepeat) CookingPanel->HandleCookKey(EKeys::Escape); return true; }
             return false;
         }
         if (SmartTurretDrawer.IsValid())
@@ -711,6 +720,11 @@ bool AFPSGAMEPlayerController::InputKey(const FInputKeyEventArgs& Params)
         if(Params.Event==IE_Pressed&&Params.Key==EKeys::Escape)WoodworkingPanel->RequestClose();
         return true;
     }
+    if(CookingPanel)
+    {
+        if(Params.Event==IE_Pressed) CookingPanel->HandleCookKey(Params.Key);
+        return true;
+    }
     if(SmartTurretDrawer.IsValid())
     {
         if(Params.Event==IE_Pressed&&(Params.Key==EKeys::Escape||Params.Key==EKeys::E))
@@ -869,6 +883,7 @@ bool AFPSGAMEPlayerController::InputKey(const FInputKeyEventArgs& Params)
             }
             if(auto* Master=Cast<AVillageMasterArtisan>(Target)){InterruptInspection();ChapelDialogue->OpenMerchant(Master);return true;}
             if(auto* Miller=Cast<AVillageMillKeeper>(Target)){InterruptInspection();ChapelDialogue->OpenMerchant(Miller);return true;}
+            if(auto* Chef=Cast<AVillageTavernChef>(Target)){InterruptInspection();ChapelDialogue->OpenMerchant(Chef);return true;}
             if(auto* EventNode=Cast<ADungeonRandomEventNode>(Target))
             {
                 if(EventNode->CanInteract(this)){InterruptInspection();OpenDungeonRandomEvent(EventNode);}
@@ -903,6 +918,7 @@ bool AFPSGAMEPlayerController::InputKey(const FInputKeyEventArgs& Params)
             if(ColdSteelWorldInteraction::IsEnhancementBench(Target)){OpenEnhancement(Target);return true;}
             if(ColdSteelWorldInteraction::IsAlchemyBench(Target)){OpenAlchemy(Target);return true;}
             if(ColdSteelWorldInteraction::IsWoodworkingBench(Target)){OpenWoodworking(Target);return true;}
+            if(ColdSteelWorldInteraction::IsCookingBench(Target)){OpenCooking(Target);return true;}
             if(ColdSteelWorldInteraction::IsWorkbench(Target)&&ColdSteelHUD)
             {ColdSteelHUD->OpenWorkbench(Target);return true;}
             // Door System 的门：准星命中后按门自己的交互入口开门／关门（隐藏玩家代理在子系统里维护）。
@@ -962,7 +978,7 @@ void AFPSGAMEPlayerController::PlayerTick(float DeltaTime)
             SmartTurretDrawer->RequestClose();
         }
     }
-    if(IsLocalController()&&!(ChapelDialogue&&ChapelDialogue->IsOpen())&&!IsDungeonRandomEventOpen()&&!IsGameMenuOpen()&&!AlchemyPanel&&!WoodworkingPanel&&!ExpeditionPanel&&!GunsmithPanel&&!EnhancementPanel&&!SmartTurretDrawer.IsValid()
+    if(IsLocalController()&&!(ChapelDialogue&&ChapelDialogue->IsOpen())&&!IsDungeonRandomEventOpen()&&!IsGameMenuOpen()&&!AlchemyPanel&&!WoodworkingPanel&&!CookingPanel&&!ExpeditionPanel&&!GunsmithPanel&&!EnhancementPanel&&!SmartTurretDrawer.IsValid()
         &&(!ColdSteelHUD||(!ColdSteelHUD->IsWorldForging()&&!ColdSteelHUD->IsGunAssembly()))
         &&(!WeatherPanel||!WeatherPanel->IsPanelOpen())
         &&(!ColdSteelHUD||!ColdSteelHUD->IsInventoryOpen()))
@@ -980,15 +996,55 @@ void AFPSGAMEPlayerController::PlayerTick(float DeltaTime)
                 Loading->ReleaseToGameplay();
         }
     }
+    SyncMinigameHUDSuppression();
     // ADS changes only the optical presentation. Each panel retains its own
     // visibility lifecycle (inventory, menus, death, wheel and loading states).
     // Never blanket-hide/restore top-level widgets when the scope changes.
 }
 
+bool AFPSGAMEPlayerController::IsAnyMinigameActive() const
+{
+    if (CookingPanel && CookingPanel->IsInTabletopMinigame()) return true;
+    if (AlchemyPanel && AlchemyPanel->IsInTabletopMinigame()) return true;
+    if (WoodworkingPanel && WoodworkingPanel->IsInMinigame()) return true;
+    if (ColdSteelHUD && (ColdSteelHUD->IsWorldForging() || ColdSteelHUD->IsGunAssembly())) return true;
+    return false;
+}
+
+void AFPSGAMEPlayerController::SyncMinigameHUDSuppression()
+{
+    if (!IsLocalController()) return;
+    const bool bActive = IsAnyMinigameActive();
+    if (bActive == bMinigameHUDSuppressed)
+    {
+        if (bActive && GameMenu && !IsGameMenuOpen() && GameMenu->GetVisibility() != ESlateVisibility::Collapsed)
+        {
+            GameMenu->SetVisibility(ESlateVisibility::Collapsed);
+        }
+        return;
+    }
+    bMinigameHUDSuppressed = bActive;
+    if (ColdSteelHUD)
+    {
+        ColdSteelHUD->SetMinigameHUDHidden(bActive);
+    }
+    if (UWorld* World = GetWorld())
+    {
+        if (auto* StatusHUD = World->GetSubsystem<UStatusEffectsHUDSubsystem>())
+        {
+            StatusHUD->SetMinigameHidden(bActive);
+        }
+    }
+    if (GameMenu && !IsGameMenuOpen())
+    {
+        GameMenu->SetVisibility(bActive ? ESlateVisibility::Collapsed : ESlateVisibility::SelfHitTestInvisible);
+    }
+}
+
 void AFPSGAMEPlayerController::ToggleInventory()
 {
     if (IsGameMenuOpen() || IsDungeonRandomEventOpen()) return;
-    if(FaceCustomizerPanel||AlchemyPanel||WoodworkingPanel)return;
+    if(FaceCustomizerPanel||AlchemyPanel||WoodworkingPanel||CookingPanel)return;
     if (WeatherPanel && WeatherPanel->IsPanelOpen()) WeatherPanel->SetPanelOpen(false);
     if (ColdSteelHUD)
     {
@@ -1006,7 +1062,7 @@ bool AFPSGAMEPlayerController::IsItemIconPanelOpen() const
 bool AFPSGAMEPlayerController::IsCursorOnlyInteraction() const
 {
     return bShowMouseCursor && !IsGameMenuOpen() && !IsDungeonRandomEventOpen() && !IsMoveInputIgnored() && !IsLookInputIgnored() &&
-        !FaceCustomizerPanel && !AlchemyPanel && !WoodworkingPanel && !GunsmithPanel && !EnhancementPanel && !ExpeditionPanel && !SmartTurretDrawer.IsValid() && (!WeatherPanel || !WeatherPanel->IsPanelOpen()) &&
+        !FaceCustomizerPanel && !AlchemyPanel && !WoodworkingPanel && !CookingPanel && !GunsmithPanel && !EnhancementPanel && !ExpeditionPanel && !SmartTurretDrawer.IsValid() && (!WeatherPanel || !WeatherPanel->IsPanelOpen()) &&
         ColdSteelHUD && !ColdSteelHUD->IsInventoryOpen() && (!VoxelBuilder || !VoxelBuilder->IsPanelOpen());
 }
 
@@ -1022,7 +1078,7 @@ bool AFPSGAMEPlayerController::BlocksOngoingActions(const APlayerController* Pla
 bool AFPSGAMEPlayerController::IsActionPreservingPanelOpen() const
 {
     if (GameMenu && GameMenu->IsWorldMapOpen()) return true;
-    if(IsGameMenuOpen()||FaceCustomizerPanel||AlchemyPanel||WoodworkingPanel||SmartTurretDrawer.IsValid())return false;
+    if(IsGameMenuOpen()||FaceCustomizerPanel||AlchemyPanel||WoodworkingPanel||CookingPanel||SmartTurretDrawer.IsValid())return false;
     if(ColdSteelHUD&&(ColdSteelHUD->IsWorldForging()||ColdSteelHUD->IsGunAssembly()))return false;
     return (ColdSteelHUD&&(ColdSteelHUD->IsInventoryOpen()||ColdSteelHUD->IsSkillTreeOpen()))||GunsmithPanel||EnhancementPanel||ExpeditionPanel||
         (WeatherPanel&&WeatherPanel->IsPanelOpen());
@@ -1040,7 +1096,7 @@ void AFPSGAMEPlayerController::ToggleTimelineInteraction()
 {
     if (IsGameMenuOpen() || (ChapelDialogue && ChapelDialogue->IsOpen()) || IsDungeonRandomEventOpen()) return;
     if(ColdSteelHUD&&(ColdSteelHUD->IsWorldForging()||ColdSteelHUD->IsGunAssembly()))return;
-    if (FaceCustomizerPanel || AlchemyPanel || WoodworkingPanel || GunsmithPanel || EnhancementPanel || ExpeditionPanel || SmartTurretDrawer.IsValid()) return;
+    if (FaceCustomizerPanel || AlchemyPanel || WoodworkingPanel || CookingPanel || GunsmithPanel || EnhancementPanel || ExpeditionPanel || SmartTurretDrawer.IsValid()) return;
     if (WeatherPanel && WeatherPanel->IsPanelOpen()) return;
     if (!ColdSteelHUD || ColdSteelHUD->IsInventoryOpen()) return;
     if (bShowMouseCursor)
@@ -1066,7 +1122,7 @@ void AFPSGAMEPlayerController::ToggleWeatherPanel()
 void AFPSGAMEPlayerController::ToggleDevelopmentPanel()
 {
     if (IsGameMenuOpen()) return;
-    if(FaceCustomizerPanel||AlchemyPanel||WoodworkingPanel)return;
+    if(FaceCustomizerPanel||AlchemyPanel||WoodworkingPanel||CookingPanel)return;
     if (!WeatherPanel) return;
     CloseExpedition();
     if (GunsmithPanel) CloseGunsmith();
@@ -1267,6 +1323,7 @@ bool AFPSGAMEPlayerController::OpenFaceCustomizer()
     if(EnhancementPanel)CloseEnhancement();
     if(AlchemyPanel)CloseAlchemy();
     if(WoodworkingPanel)CloseWoodworking();
+    if(CookingPanel)CloseCooking();
     if(ColdSteelHUD&&ColdSteelHUD->IsInventoryOpen())ColdSteelHUD->ToggleInventory();
     CloseSmartTurretDrawer();
 

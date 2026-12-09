@@ -27,7 +27,7 @@
 
 FString FStatusEffectView::TimeText() const
 {
- if(Type==TEXT("fountainBlessing")||Type==TEXT("sausageRecovery")||Type==TEXT("largeLambMeal")||Type==TEXT("goddessWarBless")||Type==TEXT("goddessAegisBless")||Type==TEXT("goddessHuntBless")||Type==TEXT("demonPrayer")||Type==TEXT("minerGratitude")||Type==TEXT("foremanDebtMark")||Type==TEXT("steadyBreather")||Type==TEXT("mineGasPoison")||Type==TEXT("hearthWarmth")||Type==TEXT("canaryAlert")||Type==TEXT("mineSpiritFavor")||Type==TEXT("eternalTorchGrace")||Type==TEXT("karstSpringVitality")||Type==TEXT("karstSpringChill"))
+ if(Type==TEXT("fountainBlessing")||Type==TEXT("sausageRecovery")||Type==TEXT("largeLambMeal")||Type.ToString().StartsWith(TEXT("dish_"))||Type==TEXT("goddessWarBless")||Type==TEXT("goddessAegisBless")||Type==TEXT("goddessHuntBless")||Type==TEXT("demonPrayer")||Type==TEXT("minerGratitude")||Type==TEXT("foremanDebtMark")||Type==TEXT("steadyBreather")||Type==TEXT("mineGasPoison")||Type==TEXT("hearthWarmth")||Type==TEXT("canaryAlert")||Type==TEXT("mineSpiritFavor")||Type==TEXT("eternalTorchGrace")||Type==TEXT("karstSpringVitality")||Type==TEXT("karstSpringChill"))
  {const int32 Seconds=FMath::CeilToInt(FMath::Max(0.f,Remaining));return FString::Printf(TEXT("%d:%02d"),Seconds/60,Seconds%60);}
  return Persistent?(DurationText.IsEmpty()?TEXT("持续"):DurationText):Battles>=0?FString::Printf(TEXT("%d场"),Battles):FString::Printf(TEXT("%ds"),FMath::CeilToInt(FMath::Max(0.f,Remaining)));
 }

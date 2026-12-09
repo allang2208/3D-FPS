@@ -1,0 +1,47 @@
+{
+  "batch": "CookingFlourCloseout20261209",
+  "timestamp_utc": "2026-12-09T12:51:48.051239+00:00",
+  "d_drive_files": 47,
+  "d_drive_mb": 5.29,
+  "f_drive_files": 166,
+  "f_drive_mb": 117.1,
+  "total_files": 213,
+  "total_mb": 122.38,
+  "empty_dirs_removed": 27,
+  "sha256_mismatches": 0,
+  "d_trash_root": "D:\\FPS3D\\FPSGAME\\trash\\CookingFlourCloseout20261209",
+  "f_trash_root": "F:\\FPSGAMEData\\trash\\CookingFlourCloseout20261209",
+  "manifest_path": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\CookingFlourCloseout20261209\\cleanup-manifest.json",
+  "preserved_receipts": [
+    {
+      "name": "ue5_crystal_dumplings_audit.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\CookingFlourCloseout20261209\\Receipts\\ue5_crystal_dumplings_audit.json",
+      "sha256": "ce6bf20c234be79d95fcd9f973ac8b09b2a91eaac1fd2a3602a43a7f3b253057",
+      "bytes": 1009
+    },
+    {
+      "name": "ue5_flour_audit.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\CookingFlourCloseout20261209\\Receipts\\ue5_flour_audit.json",
+      "sha256": "42df1987c5dad31f1fd005369144045cf4f7876fad74affa3c929c49137bf922",
+      "bytes": 1359
+    },
+    {
+      "name": "cooking_uasset_audit.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\CookingFlourCloseout20261209\\Receipts\\cooking_uasset_audit.json",
+      "sha256": "aad5843cfaf7348b5e5bbf7d80b900b987817f2cb0ca3a3dc74c5058a2e0c472",
+      "bytes": 137770
+    },
+    {
+      "name": "manual_lod_fix_receipt.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\CookingFlourCloseout20261209\\Receipts\\manual_lod_fix_receipt.json",
+      "sha256": "054da7895aaf69e1b22462a646da8fc2e99fc3a057a065d20bf73fca06c567a7",
+      "bytes": 874
+    },
+    {
+      "name": "verify_manual_closed.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\CookingFlourCloseout20261209\\Receipts\\verify_manual_closed.json",
+      "sha256": "ea4eded56a4d018c4bce60669b67c1623c2b725a3781818ed8d0fa1a2d504da3",
+      "bytes": 182
+    }
+  ]
+}

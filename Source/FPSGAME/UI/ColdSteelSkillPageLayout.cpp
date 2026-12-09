@@ -33,16 +33,16 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
     ElectricDetailButtons.Reset();LightningDetailButton.Reset();HolyLightDetailButton.Reset();SanctuaryDomainDetailButton.Reset();
     LightningHasteDetailButton.Reset();IceArmorDetailButton.Reset();IceSpikeDetailButton.Reset();
     BlizzardDetailButton.Reset();AbsoluteZeroDetailButton.Reset();ThunderJudgmentDetailButton.Reset();FireTornadoDetailButton.Reset();IceWallDetailButton.Reset();
-    ChainSlashDetailButton.Reset();LeapStrikeDetailButton.Reset();ShadowStepDetailButton.Reset();ShieldSlamDetailButton.Reset();ShieldChargeDetailButton.Reset();ShieldThrowDetailButton.Reset();UppercutDetailButton.Reset();DetailButton.Reset();PistolDetailButton.Reset();CriticalDetailButton.Reset();FireballDetailButton.Reset();HeavyDetailButton.Reset();DodgeDetailButton.Reset();DexterousHandsDetailButton.Reset();BackButton.Reset();FilterButtons.Reset();
+    ChainSlashDetailButton.Reset();LeapStrikeDetailButton.Reset();ShadowStepDetailButton.Reset();ShieldSlamDetailButton.Reset();ShieldChargeDetailButton.Reset();ShieldThrowDetailButton.Reset();CookingDetailButton.Reset();UppercutDetailButton.Reset();DetailButton.Reset();PistolDetailButton.Reset();CriticalDetailButton.Reset();FireballDetailButton.Reset();HeavyDetailButton.Reset();DodgeDetailButton.Reset();DexterousHandsDetailButton.Reset();BackButton.Reset();FilterButtons.Reset();
     if (!Model) return Label(TEXT("技能数据暂不可用"),14,ColdSteelUI::TextSecondary);
     auto Column=SNew(SVerticalBox);
     // 2026-11-17: 配置快捷魔法 removed; the skill tree header's 魔法轮盘 button configures the staff wheel.
     if (!bDetail)
     {
         auto Filters=SNew(SHorizontalBox);
-        const TCHAR* Captions[]={TEXT("全部"),TEXT("被动"),TEXT("主动"),TEXT("魔法")};
-        FilterButtons.SetNum(4);
-        for(int32 I=0;I<4;++I) Filters->AddSlot().FillWidth(1).Padding(I?4/Scale:0,0,0,0)
+        const TCHAR* Captions[]={TEXT("全部"),TEXT("被动"),TEXT("主动"),TEXT("魔法"),TEXT("生活")};
+        FilterButtons.SetNum(5);
+        for(int32 I=0;I<5;++I) Filters->AddSlot().FillWidth(1).Padding(I?4/Scale:0,0,0,0)
             [SNew(SBox).HeightOverride(ColdSteelUI::ActionHeight/Scale)[SAssignNew(FilterButtons[I],SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Center).VAlign(VAlign_Center)
                 .OnClicked_UObject(this,&ThisClass::SelectCategory,I)[Label(Captions[I],14,Category==I?ColdSteelUI::TextPrimary:ColdSteelUI::TextTertiary)]]];
         Column->AddSlot().AutoHeight().Padding(16/Scale,12/Scale)[Filters];
@@ -158,6 +158,9 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
         if(Category==0||Category==2)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
             [SAssignNew(ShieldThrowDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
                 .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("shieldThrow")))[Overview(true,TEXT("shieldThrow"))]];
+        if(Category==0||Category==4)Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)
+            [SAssignNew(CookingDetailButton,SButton).ButtonStyle(&ActionStyle).HAlign(HAlign_Fill).ContentPadding(16/Scale)
+                .OnClicked_UObject(this,&ThisClass::OpenDetail,FName(TEXT("cooking")))[Overview(true,TEXT("cooking"))]];
         Column->AddSlot().FillHeight(1)[Scroll.ToSharedRef()];
         Column->AddSlot().AutoHeight().Padding(16/Scale,8/Scale)[Paragraph(TEXT("拖动主动技能卡到 Q/E/X/1–0；空槽移动，占用槽交换，拖出解绑。F 为快速进战，G 为当前武器特殊功能，专属槽不可替换。E 优先交互；左 Shift 短按仍可闪避。"),12,ColdSteelUI::TextTertiary,PageWidth-32)];
     }
@@ -659,6 +662,42 @@ TSharedRef<SWidget> UColdSteelSkillPage::BuildPage()
             Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("方向键决定闪避方向；无输入时沿朝向。持续 0.3 秒，全程无敌；碰撞可能缩短实际距离。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
             Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[Note(TEXT("每级增加 0.1 米，体力消耗减少 1.5%。"),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+        }
+        else if(SelectedSkill==TEXT("cooking"))
+        {
+            const auto& D=Definition(SelectedSkill);
+            Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(TEXT("金色控火甜区加成"),0)];
+            Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(TEXT("良好控火区加成"),1)];
+            Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(TEXT("可解锁食谱阶位"),2)];
+            Scroll->AddSlot().Padding(16/Scale,4/Scale)[EffectRow(TEXT("升级所需修炼"),3)];
+            Scroll->AddSlot().Padding(16/Scale,16/Scale,16/Scale,12/Scale)[TrainingCard()];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(TEXT("生活技能与战斗技能完全独立：不计入任何战斗属性、武器伤害或魔法冷却，也不占用战斗快捷栏。在酒馆一楼厨房或自建厨台完成三段控火烹饪即可获得厨艺经验。"),14,ColdSteelUI::TextSecondary,PageWidth-44)];
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,12/Scale)[Note(FString::Printf(
+                TEXT("1–%d 级线性成长：每升 1 级扩大控火仪表的金色完美甜区与良好区各 +2.5%%（满级 +%0.1f%%），更容易稳定做出「精制」（增益 ×1.15）与「珍馐」（增益 ×1.30）菜肴，并解锁高阶厨师食谱。"),
+                D.MaxLevel,float(FMath::Max(0,D.MaxLevel-1))*2.5f),12,ColdSteelUI::TextTertiary,PageWidth-44)];
+            auto Growth=SNew(SVerticalBox)
+                +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,10/Scale)[Label(FString::Printf(TEXT("完整成长 · %d 级"),D.MaxLevel),16,ColdSteelUI::TextPrimary)];
+            if(PageWidth>=420)Growth->AddSlot().AutoHeight().Padding(0,0,0,6/Scale)[SNew(SHorizontalBox)
+                +SHorizontalBox::Slot().FillWidth(.75f)[Label(TEXT("等级"),12,ColdSteelUI::TextPrimary)]
+                +SHorizontalBox::Slot().FillWidth(1.1f)[Label(TEXT("控火甜区"),12,ColdSteelUI::TextPrimary)]
+                +SHorizontalBox::Slot().FillWidth(1.f)[Label(TEXT("食谱权限"),12,ColdSteelUI::TextPrimary)]
+                +SHorizontalBox::Slot().FillWidth(.9f)[Label(TEXT("升下级"),12,ColdSteelUI::TextPrimary)]];
+            const int32 CurLv=FMath::Max(1,Progress(SelectedSkill).Level);
+            for(int32 L=1;L<=D.MaxLevel;++L)
+            {
+                const float Bonus=float(L-1)*2.5f;
+                const int32 Need=ColdSteelSkills::ExperienceRequired(D,L);
+                const auto Color=L==CurLv?ColdSteelUI::Accent:ColdSteelUI::TextSecondary;
+                const FString NeedText=Need>0?FString::Printf(TEXT("%d XP"),Need):TEXT("MAX");
+                if(PageWidth>=420)Growth->AddSlot().AutoHeight().Padding(0,4/Scale)[SNew(SHorizontalBox)
+                    +SHorizontalBox::Slot().FillWidth(.75f)[Label(FString::Printf(TEXT("Lv.%02d"),L),13,Color,true)]
+                    +SHorizontalBox::Slot().FillWidth(1.1f)[Label(FString::Printf(TEXT("+%.1f%%"),Bonus),13,Color,true)]
+                    +SHorizontalBox::Slot().FillWidth(1.f)[Label(FString::Printf(TEXT("≤ Lv.%d 食谱"),L),13,Color,true)]
+                    +SHorizontalBox::Slot().FillWidth(.9f)[Label(NeedText,13,Color,true)]];
+                else Growth->AddSlot().AutoHeight().Padding(0,4/Scale)[Paragraph(
+                    FString::Printf(TEXT("Lv.%02d · 甜区 +%.1f%% · ≤Lv.%d 食谱 · %s"),L,Bonus,L,*NeedText),13,Color,PageWidth-76)];
+            }
+            Scroll->AddSlot().Padding(16/Scale,0,16/Scale,16/Scale)[SNew(SBorder).BorderImage(&CardBrush).Padding(12/Scale)[Growth]];
         }
         else if(SelectedSkill==TEXT("dexterousHands"))
         {

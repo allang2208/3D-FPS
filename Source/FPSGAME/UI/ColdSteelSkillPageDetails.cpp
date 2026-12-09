@@ -3,6 +3,7 @@
 #include "ColdSteelQuickDrag.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelUIStyle.h"
+#include "../Building/CookingSystem.h"
 #include "../Combat/CombatChill.h"
 #include "../Skills/ColdSteelSkillRules.h"
 #include "../Skills/SwordUppercutTuning.h"
@@ -517,6 +518,20 @@ FString UColdSteelSkillPage::EffectValue(int32 Index,bool bNext) const
         if(Index==1)return FString::Printf(TEXT("%.2fx"),1+E.CriticalDamageBonus);
         return FString::Printf(TEXT("+%d"),E.Luck);
     }
+    if(SelectedSkill==TEXT("cooking"))
+    {
+        const auto& D=Definition(SelectedSkill);
+        const int32 L=FMath::Clamp(Progress(SelectedSkill).Level+(bNext?1:0),1,D.MaxLevel);
+        float BonusPerLevel=0.025f;
+        if(const auto* GI=GetGameInstance())
+            if(const auto* CookingSys=GI->GetSubsystem<UColdSteelCookingSystem>())
+                BonusPerLevel=CookingSys->Settings().SweetSpotBonusPerLevel;
+        const float BonusPct=float(FMath::Max(0,L-1))*BonusPerLevel*100.f;
+        if(Index==0||Index==1)return FString::Printf(TEXT("+%.1f%%"),BonusPct);
+        if(Index==2)return FString::Printf(TEXT("厨艺 Lv.%d"),L);
+        const int32 Need=ColdSteelSkills::ExperienceRequired(D,L);
+        return Need?FString::Printf(TEXT("%d XP"),Need):TEXT("MAX");
+    }
     if(SelectedSkill==TEXT("dexterousHands"))
     {
         const auto E=Model->DexterousHandsEffect(Model->DexterousHandsProgress().Level+(bNext?1:0));
@@ -826,6 +841,23 @@ TSharedRef<SWidget> UColdSteelSkillPage::TrainingCard()
         AddReward(TEXT("触发快速进战"),D.UseExperience);
         AddReward(TEXT("使用技能击杀目标"),D.KillExperience);
         Content->AddSlot().AutoHeight().Padding(0,12/Scale,0,0)[Note(TEXT("动作实际开始后扣一次体力并获得施放修炼，挥空也算；动作未结束时重复按键不重复扣费或计经验。可修炼目标被本次打击直接击杀时额外获得击杀经验，每次施放至多一个目标。命中按当前武器精通与暴击规则修炼。满级后停止积累。"),12,ColdSteelUI::TextTertiary,PageWidth-76)];
+    }
+    else if(SelectedSkill==TEXT("cooking"))
+    {
+        int32 XpNormal=12,XpRefined=22,XpExquisite=35;
+        if(const auto* GI=GetGameInstance())
+            if(const auto* CookingSys=GI->GetSubsystem<UColdSteelCookingSystem>())
+            {
+                XpNormal=CookingSys->Settings().XpPerQuality[0];
+                XpRefined=CookingSys->Settings().XpPerQuality[1];
+                XpExquisite=CookingSys->Settings().XpPerQuality[2];
+            }
+        AddReward(TEXT("厨台烹饪 · 普通成品（火候 <60 分）"),XpNormal);
+        AddReward(TEXT("厨台烹饪 · 精制成品（火候 ≥60 分）"),XpRefined);
+        AddReward(TEXT("厨台烹饪 · 珍馐成品（火候 ≥85 分）"),XpExquisite);
+        Content->AddSlot().AutoHeight().Padding(0,12/Scale,0,0)[Note(FString::Printf(
+            TEXT("在酒馆一楼厨房或自建厨台完成爆炒颠勺或煮炖控火烹饪即可结算厨艺经验；「试火练习」模式不消耗食材与调料，亦不提供厨艺经验。升下一级需要当前等级 × %d XP，上限 %d 级，满级后停止积累。"),
+            D.ExperiencePerLevel,D.MaxLevel),12,ColdSteelUI::TextTertiary,PageWidth-76)];
     }
     else if(SelectedSkill==TEXT("dexterousHands"))
     {

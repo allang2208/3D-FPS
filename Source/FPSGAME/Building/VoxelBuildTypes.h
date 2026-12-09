@@ -190,6 +190,7 @@ inline const FName VoxelWorkbenchId(TEXT("workbench_table"));
 inline const FName VoxelGunWorkbenchId(TEXT("gun_workbench_table"));
 inline const FName VoxelWoodworkingBenchId(TEXT("woodworking_bench"));
 inline const FName VoxelTailoringBenchId(TEXT("tailoring_workbench"));
+inline const FName VoxelCookingBenchId(TEXT("cooking_workbench"));
 inline const FName VoxelIncineratorId(TEXT("incinerator"));
 
 // VBX v5（只读兼容）：纯挂钟冶炼任务——今天引入 v5 后当天就升级成燃料模型，

@@ -153,8 +153,8 @@ int32 UFoodSpoilageAuditCommandlet::Main(const FString& Params)
         {TEXT("raw_chicken_leg"),3},{TEXT("raw_lamb_ribs"),3},{TEXT("raw_sausage"),3},{TEXT("raw_large_lamb"),3},
         {TEXT("roasted_chicken_leg"),4},{TEXT("roasted_lamb_ribs"),4},{TEXT("roasted_sausage"),4},{TEXT("roasted_large_lamb"),4},
         {TEXT("bread"),8},{TEXT("baguette_bread"),8},
-        {TEXT("raw_venison"),3},{TEXT("raw_boar_meat"),3},{TEXT("raw_fox_meat"),3},
-        {TEXT("roasted_venison"),4},{TEXT("roasted_boar_meat"),4},{TEXT("roasted_fox_meat"),4}};
+        {TEXT("raw_meat_chunk"),3},{TEXT("roasted_meat_chunk"),4},
+        {TEXT("raw_large_steak"),3},{TEXT("roasted_large_steak"),4}};
     const FFoodClockSample Start{FGuid::NewGuid(),100.};
     FString Reason;
     for(const auto& Pair:Expected)
@@ -385,6 +385,17 @@ int32 UFoodSpoilageAuditCommandlet::Main(const FString& Params)
             Check(ColdSteelFood::Compatible(SplitState.Items[0],SplitState.Items[1])&&ColdSteelInventory::Compatible(SplitState.Items[0],SplitState.Items[1]),TEXT("halves of one batch remain stack compatible"));
             auto New=SplitState.Items[0];ColdSteelFood::Stamp(New,Clock->Sample());
             Check(!ColdSteelFood::Compatible(SplitState.Items[0],New)&&!ColdSteelInventory::Compatible(SplitState.Items[0],New),TEXT("different freshness cannot merge and refresh old meat"));
+        }
+        {
+            // Verify weighted-average freshness stacking for consolidated raw meat cuts.
+            auto OldChunk=Model->CreateItem(TEXT("raw_meat_chunk"),2);
+            auto FreshChunk=Model->CreateItem(TEXT("raw_meat_chunk"),1);
+            ColdSteelFood::Stamp(OldChunk,Start,1.5);
+            ColdSteelFood::Stamp(FreshChunk,Start,0.0);
+            TArray<FColdSteelItem> Bag{OldChunk};
+            Check(ColdSteelFood::Compatible(OldChunk,FreshChunk)&&ColdSteelInventory::Insert(Bag,FreshChunk)
+                &&Bag.Num()==1&&Bag[0].Count==3&&Near(ColdSteelFood::AgeDays(Bag[0],Start),1.0,1.e-5),
+                TEXT("raw meat chunk stacks merge freshness by count-weighted average"));
         }
         Model->BeginStorageSession(TEXT("FoodAuditCrate"),1,TEXT("隔离食物容器"));
         const bool Stored=Model->TransferWarehouse(Meat.InstanceId,4,7);const auto* StoredItem=Model->FindItem(Meat.InstanceId);

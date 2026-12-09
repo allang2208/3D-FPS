@@ -39,6 +39,7 @@ const FSpeaker* MerchantSpeaker(const UChapelDialogueComponent* Conversation)
     if (Conversation && Conversation->IsBaker()) return &ColdSteelMerchantDialogue::Baker;
     if (Conversation && Conversation->IsMillKeeper()) return &ColdSteelMerchantDialogue::MillKeeper;
     if (Conversation && Conversation->IsTavernKeeper()) return &ColdSteelMerchantDialogue::TavernKeeper;
+    if (Conversation && Conversation->IsTavernChef()) return &ColdSteelMerchantDialogue::TavernChef;
     if (Conversation && Conversation->IsHerbalist()) return &ColdSteelMerchantDialogue::Herbalist;
     return nullptr;
 }
@@ -372,11 +373,13 @@ void UColdSteelNpcDialogue::ChooseMerchantAction(int32 Choice)
     {
     case 1: ShowPage(MerchantTopicsPage); break;
     case 2:
-        if(Conversation->IsMasterArtisan())ShowPage(WorkshopPage);
+        if(Conversation->IsMillKeeper())Conversation->OpenMillFlourPanel();
+        else if(Conversation->IsMasterArtisan())ShowPage(WorkshopPage);
         else Conversation->TradeWithMerchant();
         break;
     case 3:
-        ShowPage(ArtisanLessonPage);
+        if(Conversation->IsTavernChef())Conversation->OpenChefCookingBench();
+        else ShowPage(ArtisanLessonPage);
         break;
     }
 }

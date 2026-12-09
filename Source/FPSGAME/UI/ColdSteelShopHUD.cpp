@@ -1,12 +1,15 @@
 #include "ColdSteelHUDWidget.h"
 #include "ColdSteelShopWidget.h"
 #include "ColdSteelShopModel.h"
+#include "../NPC/ChapelDialogueComponent.h"
+#include "../NPC/VillageTavernChef.h"
 #include "ColdSteelUIStyle.h"
 #include "Blueprint/WidgetTree.h"
 #include "Blueprint/WidgetBlueprintLibrary.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Engine/GameInstance.h"
+#include "GameFramework/PlayerController.h"
 
 void UColdSteelHUDWidget::OpenShop()
 {
@@ -29,12 +32,42 @@ void UColdSteelHUDWidget::OpenShop()
     bShopOpen=true;InventoryLayoutSize=FVector2D::ZeroVector;
     ShopWidget->ResetSession();ShopWidget->SetVisibility(ESlateVisibility::HitTestInvisible);ShopWidget->SetRenderOpacity(0);
 }
+bool UColdSteelHUDWidget::OpenChefShop(AVillageTavernChef* Seller)
+{
+    if(bShopOpen||!IsValid(Seller))return false;
+    auto* ShopModel=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelShopModel>():nullptr;
+    if(!ShopModel||!ShopModel->BeginChefShopSession(Seller))return false;
+    UWidgetBlueprintLibrary::CancelDragDrop();
+    CloseWarehouse();HideForgingInstantly();HideSmeltingInstantly();HideWorkbenchInstantly();
+    SetInventoryPage(1);SetInventoryOpen(true);HideItemTooltip(true);
+    if(!ShopWidget)
+    {
+        ShopWidget=CreateWidget<UColdSteelShopWidget>(GetOwningPlayer());ShopWidget->Configure(this);
+        auto* Root=CastChecked<UCanvasPanel>(WidgetTree->RootWidget);
+        ShopSlot=Root->AddChildToCanvas(ShopWidget);
+        ShopSlot->SetAnchors(FAnchors(1,0,1,1));ShopSlot->SetAlignment(FVector2D(1,0));ShopSlot->SetAutoSize(false);ShopSlot->SetZOrder(40);
+        const float Scale=ColdSteelUI::PixelScale(this);
+        ShopSlot->SetOffsets(FMargin(-(InventoryWidth+ColdSteelUI::NavigationDrawerInset)/Scale,12/Scale,InventoryWidth/Scale,12/Scale));
+    }
+    bShopOpen=true;InventoryLayoutSize=FVector2D::ZeroVector;
+    ShopModel->WatchSeller(FSimpleDelegate::CreateWeakLambda(this,[this]{SetInventoryOpen(false);}));
+    ShopWidget->ResetSession();ShopWidget->SetVisibility(ESlateVisibility::HitTestInvisible);ShopWidget->SetRenderOpacity(0);
+    return true;
+}
 void UColdSteelHUDWidget::CloseShop()
 {
     if(!bShopOpen)return;
     UWidgetBlueprintLibrary::CancelDragDrop();bShopOpen=false;
     ShopWidget->CancelConfirmation();ShopWidget->SetVisibility(ESlateVisibility::HitTestInvisible);
-    GetGameInstance()->GetSubsystem<UColdSteelShopModel>()->EndSession();
+    auto* ShopModel=GetGameInstance()->GetSubsystem<UColdSteelShopModel>();
+    const bool bChefShop=ShopModel&&ShopModel->IsChefShop();
+    if(ShopModel)ShopModel->EndSession();
+    if(bChefShop)
+    {
+        auto* Player=GetOwningPlayer();
+        if(auto* Dialogue=Player?Player->FindComponentByClass<UChapelDialogueComponent>():nullptr)
+            Dialogue->EndHerbalistTrade();
+    }
 }
 void UColdSteelHUDWidget::ToggleShop(){if(bShopOpen)SetInventoryOpen(false);else OpenShop();}
 bool UColdSteelHUDWidget::AddShopSaleItem(const FString& Id){return bShopOpen&&ShopWidget&&ShopWidget->AddToSale(Id);}

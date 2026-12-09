@@ -62,7 +62,7 @@ namespace
                 FNode N; N.Id = *Pair.Key; N.Branch = *O->GetStringField(TEXT("branch"));
                 double V = 0; O->TryGetNumberField(TEXT("lane"), V); N.Lane = FMath::Clamp(int32(V), 0, 8);
                 V = 0; O->TryGetNumberField(TEXT("column"), V); N.Column = FMath::Clamp(int32(V), 0, 3);
-                N.Tier = N.Branch == TEXT("general") ? 0 : N.Column + 1;
+                N.Tier = (N.Branch == TEXT("general") || N.Branch == TEXT("life")) ? 0 : N.Column + 1;
                 O->TryGetStringField(TEXT("kind"), N.Kind); O->TryGetBoolField(TEXT("active"), N.bActive);
                 N.Requires = ParseRequirements(O);
                 T.Nodes.Add(MoveTemp(N));
@@ -139,6 +139,11 @@ const FBranch* FTree::FindBranch(FName Id) const { return Branches.FindByPredica
 
 const FTree& Get() { static const FTree Tree = Load(); return Tree; }
 bool InTree(FName Skill) { return Get().Find(Skill) != nullptr; }
+bool IsLifeSkill(FName Skill)
+{
+    const FNode* N = Get().Find(Skill);
+    return N && N->Kind == TEXT("life");
+}
 
 bool IsLearned(const FColdSteelProfile& P, FName Skill)
 {
@@ -211,7 +216,9 @@ bool Migrate(FColdSteelProfile& P)
         }
     }
     // v2 -> v3 (2026-11-29): dedicated shield branch opens with shieldMastery root (no prerequisites).
-    P.LearnedSkills.AddUnique(TEXT("shieldMastery"));
+    if(P.SkillTreeVersion < 3) P.LearnedSkills.AddUnique(TEXT("shieldMastery"));
+    // v3 -> v4 (2026-12-07): independent life skill cooking (厨艺) opens at Lv.1 root.
+    if(P.SkillTreeVersion < 4) P.LearnedSkills.AddUnique(TEXT("cooking"));
     P.SkillTreeVersion = CurrentVersion;
     return true;
 }

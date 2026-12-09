@@ -205,6 +205,22 @@ struct FColdSteelAlchemyJob
 };
 
 USTRUCT()
+struct FColdSteelFlourMillJob
+{
+    GENERATED_BODY()
+    UPROPERTY() bool bActive = false;
+    /** Number of flour sacks being milled (1..20); each sack takes 10 wheat and 12 in-game hours. */
+    UPROPERTY() int32 BatchCount = 0;
+    UPROPERTY() double TotalGameHours = 12.0;
+    UPROPERTY() double ElapsedGameHours = 0.0;
+    /** Last observed world calendar hour (DaySerial * 24 + NormalizedDayTime * 24) from AFPSWeatherManager. */
+    UPROPERTY() double LastClockGameHours = -1.0;
+    /** Normalized map name anchoring LastClockGameHours so cross-world loads never corrupt elapsed progress. */
+    UPROPERTY() FString ClockWorldKey;
+    UPROPERTY() bool bComplete = false;
+};
+
+USTRUCT()
 struct FColdSteelProfile
 {
     GENERATED_BODY()
@@ -410,6 +426,8 @@ struct FColdSteelProfile
     UPROPERTY() TArray<FName> UnlockedCookingRecipes;
     // Append-only (2026-12-09): Tavern Chef apprenticeship quest stage (0=NotStarted..5=Complete).
     UPROPERTY() uint8 ChefApprenticeshipStage = 0;
+    // Append-only (2026-12-09): Windmill flour-milling job (10 wheat -> 1 flour, 12 in-game hours per bag).
+    UPROPERTY() FColdSteelFlourMillJob FlourMillJob;
 };
 
 UCLASS()

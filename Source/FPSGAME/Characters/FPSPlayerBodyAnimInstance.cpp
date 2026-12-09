@@ -1,5 +1,7 @@
 #include "FPSPlayerBodyAnimInstance.h"
 #include "../Items/PotionUseMotion.h"
+#include "../Items/FPSPotionUseComponent.h"
+#include "../Items/CampfireFoodCatalog.h"
 #include "../Skills/ChainSlashMotion.h"
 #include "../Movement/FPSFurnitureRestComponent.h"
 #include "FPSPlayerBodyPoses.h"
@@ -174,9 +176,9 @@ struct FControls : FAnimNode_Base
     float StaffCastProgress=0.f,LastStaffCastProgress=0.f,StaffCastEntryProgress=0.f;
     TArray<FTransform> LastStaffCastPose,StaffCastEntryPose;
     FTransform LastStaffCastChest=FTransform::Identity,StaffCastEntryChest=FTransform::Identity;
-    float ConsumeWeight=0.f,ConsumeContactWeight=0.f;
+    float ConsumeWeight=0.f,ConsumeContactWeight=0.f,ConsumeBowlDrinkWeight=0.f;
     FVector ConsumeBiteOffset=FVector::ZeroVector;
-    bool bHasConsumeProp=false,bConsumeNativeArm=false,bConsumeTwoHands=false,bConsumeFood=false;
+    bool bHasConsumeProp=false,bConsumeNativeArm=false,bConsumeTwoHands=false,bConsumeBowlSpoon=false,bConsumeFood=false;
     struct FConsumeHelper
     {
         FBoneReference Bone;
@@ -1259,13 +1261,16 @@ struct FProxy : FAnimInstanceProxy
         const auto& Use=D->BodyState;
         FName ConsumeKey;
         if(Use.Action==EFPSBodyAction::Consume&&!FPSBodyPoses::Traversing(Use.Motion))
-            ConsumeKey=Use.Contacts.Consumable==TEXT("roasted_large_lamb")?TEXT("Consume.EatLargeLamb"):
+            ConsumeKey=UFPSPotionUseComponent::IsBowlDish(Use.Contacts.Consumable.ToString())?TEXT("Consume.EatBowlSpoon"):
+                Use.Contacts.Consumable==TEXT("roasted_large_lamb")?TEXT("Consume.EatLargeLamb"):
                 Use.Contacts.Consumable==TEXT("baguette_bread")?TEXT("Consume.EatBaguette"):
-                (Use.Contacts.Consumable==TEXT("bread")||Use.Contacts.Consumable==TEXT("roasted_chicken_leg")||Use.Contacts.Consumable==TEXT("roasted_lamb_ribs")||Use.Contacts.Consumable==TEXT("roasted_sausage")||Use.Contacts.Consumable==TEXT("roasted_large_lamb"))?TEXT("Consume.EatBread"):TEXT("Consume.Drink");
+                (Use.Contacts.Consumable==TEXT("bread")||CampfireFood::Cooked(Use.Contacts.Consumable.ToString()))?TEXT("Consume.EatBread"):TEXT("Consume.Drink");
         auto* NextConsume=D->Clips.FindRef(ConsumeKey).Get();
         const bool HasConsume=NextConsume&&IdleClip&&NextConsume->GetSkeleton()==IdleClip->GetSkeleton();
         Controls.ConsumeContactWeight=0.f;
+        Controls.ConsumeBowlDrinkWeight=0.f;
         Controls.ConsumeBiteOffset=FVector::ZeroVector;
+        Controls.bConsumeBowlSpoon=HasConsume&&ConsumeKey==TEXT("Consume.EatBowlSpoon");
         if(HasConsume)
         {
             if(NextConsume!=ConsumeAsset)
@@ -1291,9 +1296,17 @@ struct FProxy : FAnimInstanceProxy
                 P<=Release?FMath::Lerp(ConsumeContact,ConsumeRelease,(P-Contact)/(Release-Contact)):
                 FMath::Lerp(ConsumeRelease,1.f,(P-Release)/(1.f-Release));
             Set(Consume,ConsumeAsset,Sample*ConsumeAsset->GetPlayLength(),false);
-            // Only correct the food's final bite with the rigid arm/prop lever;
-            // do not pull the whole slow approach onto the lips prematurely.
-            if(NativeFood&&D->CookedFoodTrajectory)
+            if(Controls.bConsumeBowlSpoon)
+            {
+                // V7.0 3.85s timeline:
+                //  - Two rhythmic spoon-to-mouth sip windows (Bite 1 ~0.26..0.30, Bite 2 ~0.48..0.52) -> align right spoon tip
+                //  - Post-spoon direct bowl-rim broth drink window (~0.68..0.81) -> align left bowl near rim cleanly to lips!
+                const float Bite1=Ease((Sample-.22f)/.04f)*(1.f-Ease((Sample-.305f)/.04f));
+                const float Bite2=Ease((Sample-.445f)/.04f)*(1.f-Ease((Sample-.525f)/.04f));
+                Controls.ConsumeContactWeight=FMath::Max(Bite1,Bite2);
+                Controls.ConsumeBowlDrinkWeight=Ease((Sample-.63f)/.05f)*(1.f-Ease((Sample-.80f)/.05f));
+            }
+            else if(NativeFood&&D->CookedFoodTrajectory)
             {
                 // The donor was fitted to short bread. A rib, sausage or leg can
                 // pass through the cheek long before that clip's bite marker.

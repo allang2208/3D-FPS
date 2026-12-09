@@ -22,6 +22,7 @@
 #include "../Multiplayer/ColdSteelPlayerState.h"
 #include "ColdSteelStatusModel.h"
 #include "../Building/ColdSteelCampfire.h"
+#include "../NPC/VillageTavernChef.h"
 #include "Kismet/GameplayStatics.h"
 #include "ColdSteelWarehouseChest.h"
 #include "ColdSteelSceneContainer.h"
@@ -73,7 +74,7 @@ AActor* ColdSteelWorldInteraction::TraceTarget(const APlayerController* PC,float
             return PC->GetNetMode()!=NM_Client||UFPSDoorPushComponent::IsNativeDoor(Target)
                 ||Cast<AColdSteelCampfire>(Target)||Cast<AColdSteelFountain>(Target)||Cast<AColdSteelPickup>(Target)
                 ||Cast<AColdSteelWarehouseChest>(Target)||Cast<AColdSteelSceneContainer>(Target)||Cast<ADungeonRandomEventNode>(Target)||IsTreasureChest(Target)||IsExpeditionAltar(Target)
-                ||Cast<AVoxelBuildPrefabActor>(Target)||Cast<AApartmentDeviceControl>(Target)
+                ||Cast<AVoxelBuildPrefabActor>(Target)||Cast<AApartmentDeviceControl>(Target)||Cast<AVillageTavernChef>(Target)
                 ||(UDungeonRunSubsystem::Get(PC->GetWorld())&&UDungeonRunSubsystem::Get(PC->GetWorld())->IsShrine(Target))?Target:nullptr;
         }
     }
@@ -261,6 +262,12 @@ bool ColdSteelWorldInteraction::IsWoodworkingBench(const AActor* Target)
     return Piece&&Piece->PrefabId()==VoxelWoodworkingBenchId&&!Piece->IsFalling();
 }
 
+bool ColdSteelWorldInteraction::IsCookingBench(const AActor* Target)
+{
+    const auto* Piece=Cast<AVoxelBuildPrefabActor>(Target);
+    return Piece&&Piece->PrefabId()==VoxelCookingBenchId&&!Piece->IsFalling();
+}
+
 bool ColdSteelWorldInteraction::IsWorkbench(const AActor* Target)
 {
     // 工作台与高炉同一口径：普通静态构件（调色板 `workbench_table`，无逻辑件），
@@ -396,6 +403,8 @@ ColdSteelWorldInteraction::FInteractionHint ColdSteelWorldInteraction::ResolveIn
     if(IsSmeltingFurnace(Target)){Hint.Text=SmeltingFurnacePrompt(Target);return Hint;}
     if(IsAlchemyBench(Target)){Hint.Text=TEXT("药水工作台 · 魔法药水炼制");return Hint;}
     if(IsWoodworkingBench(Target)){Hint.Text=TEXT("木工工作台 · 打开加工界面");return Hint;}
+    if(IsCookingBench(Target)){Hint.Text=TEXT("厨台 · 进入烹饪界面");return Hint;}
+    if(Cast<AVillageTavernChef>(Target)){Hint.Text=TEXT("与主厨巴纳比交谈");return Hint;}
     if(IsWorkbench(Target)){Hint.Text=WorkbenchPrompt(Target);return Hint;}
     if(UColdSteelDoorInteraction::IsDoor(Target))
     {

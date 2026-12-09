@@ -1,5 +1,6 @@
 #include "ColdSteelWarehouseRules.h"
 #include "ColdSteelSwapPlacement.h"
+#include "../Items/FoodSpoilage.h"
 using namespace ColdSteelInventory;
 namespace ColdSteelWarehouse
 {
@@ -38,7 +39,8 @@ bool Insert(TArray<FColdSteelItem>& Items,FColdSteelItem I,int32 Capacity,int32 
     if(PreferredStack>=0)Stacks.Add(PreferredStack);
     for(int32 N=0;N<Next.Num();++N)if(N!=PreferredStack&&Next[N].Place==Place&&Next[N].Container==I.Container)Stacks.Add(N);
     for(int32 N:Stacks)if(Compatible(Next[N],I)){
-        const int64 Added=FMath::Min(I.Count,Next[N].StackMax-Next[N].Count);Next[N].Count+=Added;I.Count-=Added;
+        const int64 Added=FMath::Min(I.Count,Next[N].StackMax-Next[N].Count);
+        if(Added>0){ColdSteelFood::MergeWeightedFreshness(Next[N],I,Added);Next[N].Count+=Added;I.Count-=Added;}
         if(!I.Count){Items=MoveTemp(Next);return true;}
     }
     bool First=true;
@@ -98,6 +100,7 @@ FColdSteelProposal Transfer(const TArray<FColdSteelItem>& Items,const FString& I
             for(int32 Y=0;Y<I.Height;++Y)for(int32 X=0;X<I.Width;++X){const int32 N=Owner(R.Items,Destination,Cell+Y*Columns+X,I.Container);if(N>=0)Blockers.Add(N);}
             if(Blockers.Num()==1){auto& T=R.Items[*Blockers.CreateConstIterator()];if(Compatible(T,I)){
                 const int64 Amount=FMath::Min(I.Count,T.StackMax-T.Count);if(Amount<=0){R.Reason=TEXT("目标堆叠已满");return R;}
+                ColdSteelFood::MergeWeightedFreshness(T,I,Amount);
                 T.Count+=Amount;I.Count-=Amount;if(I.Count>0){I.Container=SourceContainer;I.Width=SourceWidth;I.Height=SourceHeight;I.bRotated=SourceRotated;R.Items.Add(I);}R.bValid=true;R.Reason.Empty();return R;
             }}
         }

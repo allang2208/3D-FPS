@@ -5,7 +5,9 @@
 
 class ATemperateHillsWorld;
 class AVillageTavernBard;
+class AVillageTavernChef;
 class AVillageTavernKeeper;
+class AHillsTavernCookingStation;
 class AColdSteelDoor;
 class ABuildingDaylight;
 class UHillsTavernAudioComponent;
@@ -43,12 +45,16 @@ private:
     void UpdateFloorLightCulling();
     void UpdateKeeper(bool bRepaired);
     void UpdateBard(bool bRepaired);
+    void UpdateChef(bool bRepaired);
+    void UpdateCookingStation(bool bRepaired);
     void UpdateRoomDoors(bool bRepaired);
     bool RepairAreaOccupied() const;
     TWeakObjectPtr<ATemperateHillsWorld> Hills;
     TWeakObjectPtr<AActor> Furnishings;
     TWeakObjectPtr<AVillageTavernKeeper> Keeper;
     TWeakObjectPtr<AVillageTavernBard> Bard;
+    TWeakObjectPtr<AVillageTavernChef> Chef;
+    TWeakObjectPtr<AHillsTavernCookingStation> CookingStation;
     TWeakObjectPtr<ABuildingDaylight> InteriorVision;
     TWeakObjectPtr<UHillsTavernAudioComponent> TavernAudio;
     TWeakObjectPtr<UTavernMirrorReflectionComponent> MirrorReflection;

@@ -50,6 +50,7 @@ class FPSGAME_API UColdSteelAlchemyWidget : public UUserWidget
     GENERATED_BODY()
 public:
     bool Configure(AActor* Station);
+    bool IsInTabletopMinigame() const { return bWorld && !bEnded; }
     void RequestClose();
     void EndSession();
     void Act(int32 Action,bool Release=false);

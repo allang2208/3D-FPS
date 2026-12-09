@@ -1,5 +1,6 @@
 #include "ColdSteelHUDWidget.h"
 #include "ColdSteelWorkbenchWidget.h"
+#include "ColdSteelFlourMillingWidget.h"
 #include "ColdSteelSmeltingWidget.h"
 #include "ColdSteelItemTooltip.h"
 #include "ColdSteelWarehouseWidget.h"
@@ -115,11 +116,13 @@ bool UColdSteelHUDWidget::HandleInventoryOutsideClick(FVector2D Position)
         const bool InSmelting=bSmeltingOpen&&SmeltingWidget&&SmeltingWidget->GetCachedGeometry().IsUnderLocation(Position);
         const auto* AlchemyOwner=Cast<AFPSGAMEPlayerController>(GetOwningPlayer());
         const bool InAlchemy=bAlchemyManagement&&AlchemyOwner&&AlchemyOwner->IsAlchemyPanelUnderLocation(Position);
+        const bool InCooking=bCookingManagement&&AlchemyOwner&&AlchemyOwner->IsCookingPanelUnderLocation(Position);
         const bool InWorkbench=bWorkbenchOpen&&WorkbenchWidget&&WorkbenchWidget->IsVisible()&&WorkbenchWidget->GetCachedGeometry().IsUnderLocation(Position);
+        const bool InFlourMill=bWorkbenchOpen&&bFlourMillPanel&&FlourMillingWidget&&FlourMillingWidget->IsVisible()&&FlourMillingWidget->GetCachedGeometry().IsUnderLocation(Position);
         const bool InDetails=WarehouseDetails&&WarehouseDetails->GetCachedGeometry().IsUnderLocation(Position);
         const auto Inside=[&](UWidget* W){return W&&W->IsVisible()&&W->GetCachedGeometry().IsUnderLocation(Position);};
         const bool InTooltip=Inside(ItemTooltip)||Inside(StatusTooltip)||Inside(EquipmentTooltip);
-        if(!InBag&&!InWarehouse&&!InAlchemy&&!InSmelting&&!InWorkbench&&!InDetails&&!InTooltip){SetInventoryOpen(false);return true;}
+        if(!InBag&&!InWarehouse&&!InAlchemy&&!InCooking&&!InSmelting&&!InWorkbench&&!InFlourMill&&!InDetails&&!InTooltip){SetInventoryOpen(false);return true;}
     }
     return false;
 }

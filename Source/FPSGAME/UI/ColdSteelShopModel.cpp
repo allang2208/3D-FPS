@@ -8,6 +8,7 @@
 #include "../NPC/VillageHerbalist.h"
 #include "../NPC/VillageTailorClerk.h"
 #include "../NPC/VillageTavernKeeper.h"
+#include "../NPC/VillageTavernChef.h"
 #include "../NPC/ResidentConversation.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
 #include "../Multiplayer/ColdSteelInventoryRequestTypes.h"
@@ -236,6 +237,20 @@ AFPSWeatherManager* MarketClock(UWorld* World)
     return nullptr;
 }
 
+constexpr FColdSteelMenuOffer ChefShopStock[] = {
+    {TEXT("seasoning_salt"), 8},
+    {TEXT("seasoning_sugar"), 10},
+    {TEXT("seasoning_oil"), 12},
+    {TEXT("seasoning_vinegar"), 10}
+};
+
+const FColdSteelResidentMenu ChefShopMenu = {
+    MakeArrayView(ChefShopStock), TEXT("chef.buy"), TEXT("主厨调料架"),
+    TEXT("选购细海盐、细蔗糖、菜籽清油与陈酿香醋（1～99 份），备齐后即可上灶爆炒或文火慢炖。"),
+    TEXT("请回到主厨巴纳比身边再购买"),
+    TEXT("请选择货架上的厨房调料，购买数量为 1～99")
+};
+
 const FColdSteelResidentMenu* MenuForSeller(const AActor* Seller)
 {
     if (!IsValid(Seller)) return nullptr;
@@ -243,6 +258,7 @@ const FColdSteelResidentMenu* MenuForSeller(const AActor* Seller)
     if (StableHorseMarket::IsSeller(Seller)) return &StableMenu;
     if (Seller->IsA<AVillageBaker>()) return &BakeryShopMenu;
     if (Seller->IsA<AVillageTavernKeeper>()) return &TavernShopMenu;
+    if (Seller->IsA<AVillageTavernChef>()) return &ChefShopMenu;
     if (Seller->IsA<AVillageHerbalist>()) return &HerbalistShopMenu;
     if (Seller->IsA<AVillageTailorClerk>()) return &TailorShopMenu;
     return nullptr;
@@ -298,6 +314,11 @@ bool UColdSteelShopModel::BeginTavernSession(AVillageTavernKeeper* Seller)
     return BeginMenuSession(Seller);
 }
 
+bool UColdSteelShopModel::BeginChefShopSession(AVillageTavernChef* Seller)
+{
+    return BeginMenuSession(Seller);
+}
+
 bool UColdSteelShopModel::BeginBakerSession(AVillageBaker* Seller)
 {
     return BeginMenuSession(Seller);
@@ -332,6 +353,7 @@ bool UColdSteelShopModel::BeginTailorShopSession(AVillageTailorClerk* Seller)
 }
 
 bool UColdSteelShopModel::IsTavernShop() const { return Menu == &TavernShopMenu; }
+bool UColdSteelShopModel::IsChefShop() const { return Menu == &ChefShopMenu; }
 bool UColdSteelShopModel::IsHerbalistShop() const { return Menu == &HerbalistShopMenu; }
 bool UColdSteelShopModel::IsTailorShop() const { return Menu == &TailorShopMenu; }
 bool UColdSteelShopModel::IsPurchaseOnly() const { return Menu != nullptr && Menu->SellMode == nullptr; }

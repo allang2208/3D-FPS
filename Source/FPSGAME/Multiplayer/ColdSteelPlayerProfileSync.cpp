@@ -174,6 +174,9 @@ void AColdSteelPlayerState::TickShadowMirror(float DeltaSeconds)
         Save->Profile = ShadowModel->Snapshot();
         const double FoodDay=Save->Profile.FoodClockDay;
         Save->Profile.FoodClockDay=0.;
+        const FColdSteelFlourMillJob LiveMillJob=Save->Profile.FlourMillJob;
+        Save->Profile.FlourMillJob.ElapsedGameHours=0.;
+        Save->Profile.FlourMillJob.LastClockGameHours=0.;
         Save->Profile.MountRoster.ClearVolatileCondition();
         // Prediction drives the owner's clock between mirrors. Only a minute boundary
         // or another profile change needs to carry a new exact fuel checkpoint.
@@ -182,6 +185,7 @@ void AColdSteelPlayerState::TickShadowMirror(float DeltaSeconds)
         TArray<uint8> WithoutFoodTime;
         if(!SaveToBlob(Save,WithoutFoodTime)||(!bForceOwnerMirror&&WithoutFoodTime==LastMirrorWithoutFoodTime))return;
         Save->Profile.FoodClockDay=FoodDay;
+        Save->Profile.FlourMillJob=LiveMillJob;
         Save->Profile.MountRoster=ShadowModel->ProfileView().MountRoster;
         const auto& LiveItems=ShadowModel->Items();
         for(int32 I=0;I<LiveItems.Num();++I)
@@ -312,7 +316,7 @@ static void NormalizeProfileForCompare(FColdSteelProfile& P)
     P.TreeGrowthDay = 0.0;
     P.FoodClockDay = 0.0;
     for(auto& Item:P.Items)Item.TorchBurnedSeconds=0.;
-    P.ForgeJob={};P.GunAssemblyJob={};P.WoodworkingJob={};P.AlchemyJob={};P.EnhancementItem={};
+    P.ForgeJob={};P.GunAssemblyJob={};P.WoodworkingJob={};P.AlchemyJob={};P.FlourMillJob={};P.EnhancementItem={};
     P.BlacksmithApprenticeshipStage=0;
     P.CarpenterApprenticeshipStage=0;
     P.ChefApprenticeshipStage=0;
@@ -593,7 +597,7 @@ void AColdSteelPlayerState::OnRep_MirrorBlob()
         Save->Profile.Items=CurrentInventory.Items;
         Save->Profile.ActiveWeaponSlot=CurrentInventory.ActiveWeaponSlot;Save->Profile.ActiveProductionTool=CurrentInventory.ActiveProductionTool;
         Save->Profile.ForgeJob=CurrentInventory.ForgeJob;Save->Profile.GunAssemblyJob=CurrentInventory.GunAssemblyJob;
-        Save->Profile.WoodworkingJob=CurrentInventory.WoodworkingJob;Save->Profile.AlchemyJob=CurrentInventory.AlchemyJob;Save->Profile.EnhancementItem=CurrentInventory.EnhancementItem;Save->Profile.DungeonRun=CurrentInventory.DungeonRun;
+        Save->Profile.WoodworkingJob=CurrentInventory.WoodworkingJob;Save->Profile.AlchemyJob=CurrentInventory.AlchemyJob;Save->Profile.FlourMillJob=CurrentInventory.FlourMillJob;Save->Profile.EnhancementItem=CurrentInventory.EnhancementItem;Save->Profile.DungeonRun=CurrentInventory.DungeonRun;
         Save->Profile.AmmoPouch=CurrentInventory.AmmoPouch;
         Save->Profile.CampfireInventoryRevision=CurrentInventory.CampfireInventoryRevision;
         Save->Profile.CampfireWorldReceipts=CurrentInventory.CampfireWorldReceipts;
@@ -714,7 +718,7 @@ void AColdSteelPlayerState::OnRep_MirrorBlob()
         Merged.SoulCurrencyVersion=CurrencyState.SoulCurrencyVersion;
         if(!bInventoryRequestPending&&Save->Profile.CampfireInventoryRevision>=CurrentInventory.CampfireInventoryRevision)
         {
-            Merged.ForgeJob=Save->Profile.ForgeJob;Merged.GunAssemblyJob=Save->Profile.GunAssemblyJob;Merged.WoodworkingJob=Save->Profile.WoodworkingJob;Merged.AlchemyJob=Save->Profile.AlchemyJob;Merged.EnhancementItem=Save->Profile.EnhancementItem;
+            Merged.ForgeJob=Save->Profile.ForgeJob;Merged.GunAssemblyJob=Save->Profile.GunAssemblyJob;Merged.WoodworkingJob=Save->Profile.WoodworkingJob;Merged.AlchemyJob=Save->Profile.AlchemyJob;Merged.FlourMillJob=Save->Profile.FlourMillJob;Merged.EnhancementItem=Save->Profile.EnhancementItem;
             if(!Merged.EnhancementItem.InstanceId.IsEmpty())
                 Merged.Items.RemoveAll([&](const auto& Item){return Item.InstanceId==Merged.EnhancementItem.InstanceId;});
             Merged.DungeonRun=Save->Profile.DungeonRun;
@@ -751,7 +755,8 @@ void AColdSteelPlayerState::OnRep_MirrorBlob()
         !FColdSteelForgeJob::StaticStruct()->CompareScriptStruct(&CurrentInventory.ForgeJob,&Save->Profile.ForgeJob,0)||
         !FColdSteelGunAssemblyJob::StaticStruct()->CompareScriptStruct(&CurrentInventory.GunAssemblyJob,&Save->Profile.GunAssemblyJob,0)||
         !FColdSteelWoodworkingJob::StaticStruct()->CompareScriptStruct(&CurrentInventory.WoodworkingJob,&Save->Profile.WoodworkingJob,0)||
-        !FColdSteelAlchemyJob::StaticStruct()->CompareScriptStruct(&CurrentInventory.AlchemyJob,&Save->Profile.AlchemyJob,0))
+        !FColdSteelAlchemyJob::StaticStruct()->CompareScriptStruct(&CurrentInventory.AlchemyJob,&Save->Profile.AlchemyJob,0)||
+        !FColdSteelFlourMillJob::StaticStruct()->CompareScriptStruct(&CurrentInventory.FlourMillJob,&Save->Profile.FlourMillJob,0))
         Model->NotifyChanged();
     UE_LOG(LogTemp, Warning, TEXT("MPTEST mirror applied: %dB lv=%d"), MirrorBlob.Num(), Save->Profile.Level);
     TickSuper90Recovery();

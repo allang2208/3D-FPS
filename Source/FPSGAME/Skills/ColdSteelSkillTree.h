@@ -17,8 +17,8 @@ namespace ColdSteelSkillTree
     struct FNode
     {
         FName Id, Branch;
-        int32 Lane = 0, Column = 0, Tier = 1; // Tier 0 = 根基 (general), 1..4 = 初级..终极
-        FString Kind;                          // magic / martial / mastery / general
+        int32 Lane = 0, Column = 0, Tier = 1; // Tier 0 = 根基 (general / life), 1..4 = 初级..终极
+        FString Kind;                          // magic / martial / mastery / general / life
         bool bActive = true;
         TArray<FRequirement> Requires;
     };
@@ -65,6 +65,7 @@ namespace ColdSteelSkillTree
     /** Parsed once per process; returns an empty tree when the file is missing (then nothing is gated). */
     FPSGAME_API const FTree& Get();
     FPSGAME_API bool InTree(FName Skill);
+    FPSGAME_API bool IsLifeSkill(FName Skill);
 
     /** Not in the tree (rune blades, staff light...) or listed in LearnedSkills. */
     FPSGAME_API bool IsLearned(const FColdSteelProfile& Profile, FName Skill);
@@ -74,9 +75,9 @@ namespace ColdSteelSkillTree
     FPSGAME_API FString RequirementText(const FRequirement& Requirement);
 
     /** Latest SkillTreeVersion written by Migrate and accepted by Validate/Sanitize. */
-    inline constexpr int32 CurrentVersion = 3;
+    inline constexpr int32 CurrentVersion = 4;
 
-    /** SkillTreeVersion 0 -> CurrentVersion. Legacy saves: every tree skill learned; v2->v3 adds shieldMastery root. */
+    /** SkillTreeVersion 0 -> CurrentVersion. Legacy saves: every tree skill learned; v2->v3 adds shieldMastery root; v3->v4 adds life skill cooking root. */
     FPSGAME_API bool Migrate(FColdSteelProfile& Profile);
     /** Reconciles saved specialization ranks against rebalanced MaxRank/Cost/Prerequisites before full-profile validation.
         Leaves negative/corrupt ranks untouched so Validate still rejects tampered saves. Returns true when modified. */

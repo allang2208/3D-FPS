@@ -12,7 +12,9 @@
 #include "../Building/WoodworkingSystem.h"
 #include "../Building/AlchemySystem.h"
 #include "../Building/CraftingSystem.h"
+#include "../Building/FlourMillingSystem.h"
 #include "../Building/SmeltingSystem.h"
+#include "../NPC/VillageMillKeeper.h"
 #include "../Building/VoxelBuildWorld.h"
 #include "../Building/VoxelBuildPrefabActor.h"
 #include "../FPSGAMECharacter.h"
@@ -211,6 +213,22 @@ bool AColdSteelPlayerState::ExecuteStation(const FColdSteelInventoryRequest& R,U
         else if(Mode==TEXT("smelt.fuel"))Ok=Smelt->AddFuel(W,R.Anchor,Reason);
         else if(Mode==TEXT("smelt.collect"))Ok=Smelt->CollectSmelting(W,R.Anchor,Reason);
         else if(Mode==TEXT("smelt.upgrade"))Ok=Smelt->UpgradeFurnace(W,R.Anchor,Reason,int32(R.Count));
+    }
+    else if(Mode.StartsWith(TEXT("mill.")))
+    {
+        auto* Keeper=Cast<AVillageMillKeeper>(R.Target.Get());
+        const auto* Pawn=GetPawn();
+        const auto* Health=Pawn?Pawn->FindComponentByClass<UFPSCombatHealthComponent>():nullptr;
+        if(!Keeper||Keeper->GetWorld()!=GetWorld()||!Pawn||(Health&&Health->IsDead())
+            ||FVector::DistSquared(Pawn->GetActorLocation(),Keeper->GetActorLocation())>FMath::Square(550.f))
+        {Reason=TEXT("请靠近风车管理员后再操作磨坊");return false;}
+        if(auto* Mill=GetGameInstance()->GetSubsystem<UFlourMillingSystem>())
+        {
+            if(Mode==TEXT("mill.start"))Ok=Mill->StartMilling(R.Count,Reason,Keeper);
+            else if(Mode==TEXT("mill.collect"))Ok=Mill->CollectFlour(Reason,Keeper);
+            else Reason=TEXT("未知磨坊操作");
+        }
+        else Reason=TEXT("风车磨坊系统未就绪");
     }
     bStationDirty=true;if(Mode.StartsWith(TEXT("wood.")))bWoodDirty=true;return Ok;
 }

@@ -110,6 +110,7 @@ float CombatFormulaRuntime::MitigateMonster(AActor* Target,float Damage,const UD
                 const auto Aura=P->ActiveMountAura();
                 const float AuraBonus=Magic?Aura.PlayerMagicDamageBonus:Aura.PlayerPhysicalDamageBonus;
                 if(AuraBonus>0.f)Final=std::floor(Final*(1.+AuraBonus));
+                if(!Magic&&P->FoodPhysicalDamageMultiplier()!=1.f)Final=std::floor(Final*double(P->FoodPhysicalDamageMultiplier()));
             }
             if(Status)Final=std::floor(Final*Status->MarkedMultiplier());
             return FMath::Max(0.,std::floor(Final*Common*(Status?Status->FinalMultiplier():1)));
@@ -140,6 +141,7 @@ float CombatFormulaRuntime::MitigateMonster(AActor* Target,float Damage,const UD
         const auto Aura=P->ActiveMountAura();
         const float AuraBonus=Magic?Aura.PlayerMagicDamageBonus:Aura.PlayerPhysicalDamageBonus;
         if(AuraBonus>0.f)Result=std::floor(Result*(1.+AuraBonus));
+        if(!Magic&&P->FoodPhysicalDamageMultiplier()!=1.f)Result=std::floor(Result*double(P->FoodPhysicalDamageMultiplier()));
     }
     if(Magic&&Status)Result=std::floor(Result*Status->MagicVulnerabilityMultiplier());
     if(IsFire(Type)&&Status)Result=std::floor(Result*Status->FireVulnerabilityMultiplier());

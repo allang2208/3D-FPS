@@ -426,7 +426,22 @@ void UFPSPlayerBodyComponent::CaptureMotion(FFPSBodyState& State)
             CaptureMotionHand(Source,TEXT("hand_r"),0,true,Sample);
             Sample.HasSupportGrip=false;
         }
-        if(auto* Map=MotionMap(Source,TEXT("hand_l"),1);Map&&Map->IsValid())
+        if(Potion->IsBowlSpoon())
+        {
+            if(auto* LeftMap=MotionMap(Source,TEXT("hand_l"),1);LeftMap&&LeftMap->IsValid()&&Potion->Bottle)
+            {
+                const FTransform HandL=BodyMotionRigidTransform(Source->GetSocketTransform(TEXT("hand_l")));
+                Sample.Props[0]=Potion->Bottle->GetComponentTransform().GetRelativeTransform(HandL)*LeftMap->Mount;
+                if(Drawn(Potion->Bottle))Sample.PropVisibility|=1;
+            }
+            if(auto* RightMap=MotionMap(Source,TEXT("hand_r"),0);RightMap&&RightMap->IsValid()&&Potion->Spoon)
+            {
+                const FTransform HandR=BodyMotionRigidTransform(Source->GetSocketTransform(TEXT("hand_r")));
+                Sample.Props[1]=Potion->Spoon->GetComponentTransform().GetRelativeTransform(HandR)*RightMap->Mount;
+                if(Drawn(Potion->Spoon))Sample.PropVisibility|=2;
+            }
+        }
+        else if(auto* Map=MotionMap(Source,TEXT("hand_l"),1);Map&&Map->IsValid())
         {
             const FTransform Hand=BodyMotionRigidTransform(Source->GetSocketTransform(TEXT("hand_l")));
             UStaticMeshComponent* Parts[]={Potion->Bottle,Potion->Liquid,Potion->Stopper};

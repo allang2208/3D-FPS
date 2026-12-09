@@ -33,6 +33,7 @@ namespace ColdSteelProfileMerge
             auto& Skill=Into.Skills.FindOrAdd(Pair.Key);
             Progress(Skill.Level,Skill.Experience,Pair.Value.Level,Pair.Value.Experience);
         }
+        for(FName RecipeId:Other.UnlockedCookingRecipes)Into.UnlockedCookingRecipes.AddUnique(RecipeId);
         // Learning is monotonic like levels: union the learned lists. A version-0 profile counts
         // every tree skill as learned. Specialization ranks are not merged (reset may lower them);
         // the owner's upload stays authoritative and the host sanitizes it.

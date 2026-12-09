@@ -357,7 +357,13 @@ void UColdSteelStatusModel::TickRuntime(float Delta,AFPSGAMECharacter* Pawn)
     if(const auto* Survival=Pawn->FindComponentByClass<UFPSSurvivalComponent>())
     {
         const auto Next=Survival->GetState();
-        if(Current.Survival.Hunger!=Next.Hunger||Current.Survival.Hydration!=Next.Hydration||Current.Survival.Sanity!=Next.Sanity||Current.Survival.DeprivationSeconds!=Next.DeprivationSeconds||Current.Survival.FountainBlessingSeconds!=Next.FountainBlessingSeconds||Current.Survival.SausageRecoverySeconds!=Next.SausageRecoverySeconds||Current.Survival.LargeLambMealSeconds!=Next.LargeLambMealSeconds)
+        bool bDishBuffChanged=Current.Survival.ActiveDishBuffs.Num()!=Next.ActiveDishBuffs.Num();
+        if(!bDishBuffChanged)
+            for(int32 I=0;I<Next.ActiveDishBuffs.Num();++I)
+                if(Current.Survival.ActiveDishBuffs[I].BuffId!=Next.ActiveDishBuffs[I].BuffId
+                   ||FMath::Abs(Current.Survival.ActiveDishBuffs[I].RemainingSeconds-Next.ActiveDishBuffs[I].RemainingSeconds)>=1.f)
+                {bDishBuffChanged=true;break;}
+        if(bDishBuffChanged||Current.Survival.Hunger!=Next.Hunger||Current.Survival.Hydration!=Next.Hydration||Current.Survival.Sanity!=Next.Sanity||Current.Survival.DeprivationSeconds!=Next.DeprivationSeconds||Current.Survival.FountainBlessingSeconds!=Next.FountainBlessingSeconds||Current.Survival.SausageRecoverySeconds!=Next.SausageRecoverySeconds||Current.Survival.LargeLambMealSeconds!=Next.LargeLambMealSeconds)
         {SetSurvivalState(Next,Pawn);}
     }
     // 修行经验与击杀奖励已经落在实时档案里（StageTraining），这里只负责把「有未写盘增量」的档案

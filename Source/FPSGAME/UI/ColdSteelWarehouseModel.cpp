@@ -3,6 +3,7 @@
 #include "ColdSteelCurrency.h"
 #include "ColdSteelItemRarity.h"
 #include "ColdSteelWarehouseRules.h"
+#include "../Items/FoodSpoilage.h"
 #include "../Multiplayer/ColdSteelInventoryRequestTypes.h"
 using namespace ColdSteelInventory;
 int32 UColdSteelStatusModel::OpenStorageCapacity() const
@@ -211,6 +212,30 @@ bool UColdSteelStatusModel::SortWarehouse(const FString& Mode,int32 Category)
         if(AR!=BR)return AR>BR;if(Mode==TEXT("rarity")&&AC!=BC)return AC<BC;
         return Text(A,TEXT("name"))<Text(B,TEXT("name"));
     });
+    const auto FoodNow=ColdSteelFood::Clock(this);
+    if(ActiveContainer.IsEmpty()&&Stored.ContainsByPredicate([](const auto& S){return ColdSteelFood::AllowsWeightedMerge(S);}))
+    {
+        TArray<FColdSteelItem> Compacted;
+        for(auto& Item:Stored)
+        {
+            if(Item.Count<=0)continue;
+            for(auto& Existing:Compacted)
+            {
+                if(Existing.Count<Existing.StackMax&&Compatible(Existing,Item))
+                {
+                    const int64 Add=FMath::Min(Item.Count,Existing.StackMax-Existing.Count);
+                    if(Add>0)
+                    {
+                        ColdSteelFood::MergeWeightedFreshness(Existing,Item,Add,1.,FoodNow);
+                        Existing.Count+=Add;Item.Count-=Add;
+                    }
+                    if(Item.Count<=0)break;
+                }
+            }
+            if(Item.Count>0)Compacted.Add(Item);
+        }
+        Stored=MoveTemp(Compacted);
+    }
     const FString Active=ActiveContainer;
     P.Items.RemoveAll([Active](const auto& I){return I.Place==4&&I.Container==Active;});
     for(auto I:Stored){int32 Cell=-1;for(int32 C=0;C<OpenStorageCapacity();++C)if(ColdSteelWarehouse::Fits(P.Items,I,C,OpenStorageCapacity())){Cell=C;break;}

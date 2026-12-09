@@ -11,6 +11,7 @@
 #include "../NPC/VillageHerbalist.h"
 #include "../NPC/VillageTailorClerk.h"
 #include "../NPC/VillageTavernKeeper.h"
+#include "../NPC/VillageTavernChef.h"
 #include "../WorldGeneration/HillsBlacksmith.h"
 #include "../WorldGeneration/HillsCarpenterWorkshop.h"
 #include "../WorldGeneration/HillsHerbalistWorkshop.h"
@@ -64,6 +65,8 @@ namespace
             return FBox(FVector(-575.,-300.,-45.),FVector(365.,510.,320.)).IsInsideOrOn(P);
         if (Resident.IsA<AVillageTavernKeeper>())
             return FBox(FVector(-220.,-590.,-45.),FVector(755.,830.,320.)).IsInsideOrOn(P);
+        if (Resident.IsA<AVillageTavernChef>())
+            return FBox(FVector(-460.,-460.,-60.),FVector(520.,460.,300.)).IsInsideOrOn(P);
         if (Resident.IsA<AVillageTailorClerk>())
             return FBox(FVector(-660.,-660.,-80.),FVector(660.,660.,320.)).IsInsideOrOn(P);
         return false;

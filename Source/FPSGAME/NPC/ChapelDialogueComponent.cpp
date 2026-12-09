@@ -8,6 +8,8 @@
 #include "VillageHerbalist.h"
 #include "VillageTailorClerk.h"
 #include "VillageTavernKeeper.h"
+#include "VillageTavernChef.h"
+#include "../WorldGeneration/HillsTavernCookingStation.h"
 #include "../FPSGAMEPlayerController.h"
 #include "../FPSGAMECharacter.h"
 #include "../UI/ColdSteelNpcDialogue.h"
@@ -29,7 +31,7 @@ namespace
 bool IsVillageSpeaker(const AActor* Speaker)
 {
     return IsValid(Speaker) && (Speaker->IsA<AVillageArtisanMerchant>() ||
-        Speaker->IsA<AVillageBaker>() || Speaker->IsA<AVillageTavernKeeper>() || Speaker->IsA<AVillageHerbalist>() || Speaker->IsA<AVillageTailorClerk>() ||
+        Speaker->IsA<AVillageBaker>() || Speaker->IsA<AVillageTavernKeeper>() || Speaker->IsA<AVillageTavernChef>() || Speaker->IsA<AVillageHerbalist>() || Speaker->IsA<AVillageTailorClerk>() ||
         Speaker->IsA<AVillageMillKeeper>() || Speaker->IsA<AVillageMasterArtisan>());
 }
 }
@@ -102,6 +104,10 @@ void UChapelDialogueComponent::OpenTailorClerk(AVillageTailorClerk* Tailor)
 bool UChapelDialogueComponent::IsTavernKeeper() const
 {
     return Cast<AVillageTavernKeeper>(LocalMerchant.Get()) != nullptr;
+}
+bool UChapelDialogueComponent::IsTavernChef() const
+{
+    return Cast<AVillageTavernChef>(LocalMerchant.Get()) != nullptr;
 }
 bool UChapelDialogueComponent::IsMasterArtisan() const
 {
@@ -214,11 +220,49 @@ void UChapelDialogueComponent::TradeWithMerchant()
         if (!HUD->OpenHerbalistShop(Herbalist)) EndHerbalistTrade();
         return;
     }
+    if (auto* Chef = Cast<AVillageTavernChef>(Seller))
+    {
+        if (HUD->IsShopOpen()) return;
+        DismissDialogueScreen();
+        bTradingWithHerbalist = true;
+        if (!HUD->OpenChefShop(Chef)) EndHerbalistTrade();
+        return;
+    }
     // The shop lives in the normal HUD layer and owns its inventory input mode.
     Close();
     if(auto* Baker=Cast<AVillageBaker>(Seller))HUD->OpenBakerShop(Baker);
     else if(auto* Keeper=Cast<AVillageTavernKeeper>(Seller))HUD->OpenTavernShop(Keeper);
     else if(auto* Artisan=Cast<AVillageArtisanMerchant>(Seller))HUD->OpenArtisanShop(Artisan);
+}
+void UChapelDialogueComponent::OpenChefCookingBench()
+{
+    auto* PC=Cast<AFPSGAMEPlayerController>(GetOwner());
+    auto* Chef=Cast<AVillageTavernChef>(LocalMerchant.Get());
+    if(!Screen||!Chef||!PC||!PC->IsLocalController())return;
+    if(PC->GetPawn()!=ConversationPawn.Get()||!InReach(Chef)){Close();return;}
+    auto* Model=GetWorld()&&GetWorld()->GetGameInstance()?GetWorld()->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr;
+    AHillsTavernCookingStation* Station=Chef->FindNearbyCookingStation();
+    if(!Station)
+    {
+        Message=TEXT("附近的酒馆厨台尚未就绪，请走到厨台前按 [E] 尝试。");
+        if(Model)Model->PostNotice(TEXT("无法开启厨台"),Message,TEXT("Skills/cooking_life_cold_steel.png"),3.2f);
+        OnChanged.Broadcast();
+        return;
+    }
+    Close();
+    if(!PC->OpenCooking(Station,true) && Model)
+        Model->PostNotice(TEXT("无法开启厨台"),TEXT("请走近厨台正面按 [E] 烹饪，或确认当前无其他占用面板。"),TEXT("Skills/cooking_life_cold_steel.png"),3.2f);
+}
+void UChapelDialogueComponent::OpenMillFlourPanel()
+{
+    auto* PC=Cast<AFPSGAMEPlayerController>(GetOwner());
+    auto* Keeper=Cast<AVillageMillKeeper>(LocalMerchant.Get());
+    if(!Screen||!Keeper||!PC||!PC->IsLocalController())return;
+    if(PC->GetPawn()!=ConversationPawn.Get()||!InReach(Keeper)){Close();return;}
+    auto* HUD=PC->GetColdSteelHUD();
+    if(!HUD||HUD->IsFlourMillOpen())return;
+    Close();
+    HUD->OpenFlourMill(Keeper);
 }
 void UChapelDialogueComponent::EndHerbalistTrade()
 {
@@ -328,10 +372,13 @@ void UChapelDialogueComponent::SetAuthorityMerchant(AActor* Merchant)
     auto* NextHerbalist = Cast<AVillageHerbalist>(Merchant);
     auto* PrevTailor = Cast<AVillageTailorClerk>(AuthorityMerchant.Get());
     auto* NextTailor = Cast<AVillageTailorClerk>(Merchant);
+    auto* PrevChef = Cast<AVillageTavernChef>(AuthorityMerchant.Get());
+    auto* NextChef = Cast<AVillageTavernChef>(Merchant);
     AuthorityMerchant = Merchant;
     if (PrevHerbalist && PrevHerbalist != NextHerbalist) PrevHerbalist->SetConversationParticipant(PC, false);
     if (PrevTailor && PrevTailor != NextTailor) PrevTailor->SetConversationParticipant(PC, false);
-    const bool bHasNextRoamer = (NextHerbalist != nullptr) || (NextTailor != nullptr);
+    if (PrevChef && PrevChef != NextChef) PrevChef->SetConversationParticipant(PC, false);
+    const bool bHasNextRoamer = (NextHerbalist != nullptr) || (NextTailor != nullptr) || (NextChef != nullptr);
     if (!bHasNextRoamer)
     {
         GetWorld()->GetTimerManager().ClearTimer(HerbalistWatchTimer);
@@ -340,6 +387,7 @@ void UChapelDialogueComponent::SetAuthorityMerchant(AActor* Merchant)
     {
         if (NextHerbalist && NextHerbalist != PrevHerbalist) NextHerbalist->SetConversationParticipant(PC, true);
         if (NextTailor && NextTailor != PrevTailor) NextTailor->SetConversationParticipant(PC, true);
+        if (NextChef && NextChef != PrevChef) NextChef->SetConversationParticipant(PC, true);
         GetWorld()->GetTimerManager().SetTimer(HerbalistWatchTimer, this,
             &UChapelDialogueComponent::WatchAuthorityHerbalist, .4f, true);
     }

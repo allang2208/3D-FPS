@@ -652,7 +652,7 @@ void UColdSteelHUDWidget::TickPanelNavigation(const FGeometry& Geometry, float D
 
     auto* PC = GetOwningPlayer();
     const bool bInteractive = PC && PC->bShowMouseCursor;
-    const bool bDrawerOut = bInventoryOpen || DrawerProgress > KINDA_SMALL_NUMBER || bExternalDrawerOpen;
+    const bool bDrawerOut = bInventoryOpen || DrawerProgress > KINDA_SMALL_NUMBER || bExternalDrawerOpen || bMinigameHUDHidden;
     const ESlateVisibility NavVis = bDrawerOut
         ? ESlateVisibility::Collapsed
         : (bInteractive ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::HitTestInvisible);

@@ -119,5 +119,5 @@ private:
     TMap<FName,TSharedPtr<SButton>> ElectricDetailButtons;
     UPROPERTY(Transient) TObjectPtr<UTexture2D> UppercutIconTexture;
     FSlateBrush UppercutIconBrush;
-    TSharedPtr<SButton> UppercutDetailButton,ChainSlashDetailButton,LeapStrikeDetailButton,ShadowStepDetailButton,ShieldSlamDetailButton,ShieldChargeDetailButton,ShieldThrowDetailButton;
+    TSharedPtr<SButton> UppercutDetailButton,ChainSlashDetailButton,LeapStrikeDetailButton,ShadowStepDetailButton,ShieldSlamDetailButton,ShieldChargeDetailButton,ShieldThrowDetailButton,CookingDetailButton;
 };

@@ -24,6 +24,7 @@ class FPSGAME_API UColdSteelWoodworkingWidget : public UUserWidget
 public:
     bool Configure(AActor* Station,bool PracticeOnly);
     bool IsWorldMode() const {return EntryFlow.InWorkshop()&&!bCanvasFallback;}
+    bool IsInMinigame() const {return EntryFlow.InWorkshop();}
     bool IsProjectMenu() const {return EntryFlow.Selecting()||EntryFlow.Preparing();}
     bool IsPreparingProject() const {return EntryFlow.Preparing();}
     bool CanConfirmProject() const;

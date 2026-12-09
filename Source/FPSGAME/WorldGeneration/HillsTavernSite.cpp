@@ -4,6 +4,7 @@
 #include "ForestVillageRegion.h"
 
 #include "HillsTavernInterior.h"
+#include "HillsTavernCookingStation.h"
 #include "HillsTavernAudio.h"
 #include "TavernMirrorReflection.h"
 #include "SmithSignMotion.h"
@@ -14,6 +15,7 @@
 #include "TemperateHillsStreamingPrivate.h"
 #include "AI/NavigationSystemBase.h"
 #include "../NPC/VillageTavernBard.h"
+#include "../NPC/VillageTavernChef.h"
 #include "../NPC/VillageTavernKeeper.h"
 #include "../Building/ColdSteelDoor.h"
 #include "../Building/BuildingDaylight.h"
@@ -210,6 +212,8 @@ void UHillsTavernSite::Refresh()
     {
         UpdateKeeper(bRepaired);
         UpdateBard(bRepaired);
+        UpdateChef(bRepaired);
+        UpdateCookingStation(bRepaired);
     }
     if (Furnishings.IsValid() && bShowingRepaired == bRepaired) return;
     if (InteriorVision.IsValid())
@@ -489,6 +493,17 @@ void UHillsTavernSite::UpdateFloorLightCulling()
                 }
             }
         }
+        if (!Chef.IsValid())
+        {
+            for (TActorIterator<AVillageTavernChef> It(World); It; ++It)
+            {
+                if (IsValid(*It))
+                {
+                    Chef = *It;
+                    break;
+                }
+            }
+        }
     };
 
     const bool bCullEnabled = (GTavernFloorLightCulling != 0) && (LocalPC != nullptr);
@@ -514,6 +529,10 @@ void UHillsTavernSite::UpdateFloorLightCulling()
         if (AVillageTavernKeeper* KeeperActor = Keeper.Get())
         {
             KeeperActor->SetPerformanceDetailActive(true);
+        }
+        if (AVillageTavernChef* ChefActor = Chef.Get())
+        {
+            ChefActor->SetPerformanceDetailActive(true);
         }
         return;
     }
@@ -594,6 +613,10 @@ void UHillsTavernSite::UpdateFloorLightCulling()
     if (AVillageTavernKeeper* KeeperActor = Keeper.Get())
     {
         KeeperActor->SetPerformanceDetailActive(bWant1FResidentDetail);
+    }
+    if (AVillageTavernChef* ChefActor = Chef.Get())
+    {
+        ChefActor->SetPerformanceDetailActive(bWant1FResidentDetail);
     }
 }
 
@@ -679,6 +702,51 @@ void UHillsTavernSite::UpdateBard(bool bRepaired)
         StandingPoint * Shell->GetActorTransform(), Spawn);
 }
 
+void UHillsTavernSite::UpdateChef(bool bRepaired)
+{
+    if (!bRepaired)
+    {
+        if (Chef.IsValid()) Chef->Destroy();
+        Chef.Reset();
+        return;
+    }
+    if (Chef.IsValid()) return;
+
+    AActor* Shell = GetOwner();
+    if (!Shell) return;
+    FActorSpawnParameters Spawn;
+    Spawn.Owner = Hills.Get();
+    Spawn.OverrideLevel = Shell->GetLevel();
+    Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    Chef = GetWorld()->SpawnActor<AVillageTavernChef>(
+        AVillageTavernChef::StaticClass(),
+        AVillageTavernChef::GetStandingTransform(*Shell), Spawn);
+}
+
+void UHillsTavernSite::UpdateCookingStation(bool bRepaired)
+{
+    if (!bRepaired)
+    {
+        if (CookingStation.IsValid()) CookingStation->Destroy();
+        CookingStation.Reset();
+        return;
+    }
+    if (CookingStation.IsValid())
+    {
+        CookingStation->ApplyVillageState();
+        return;
+    }
+    AActor* Shell = GetOwner();
+    if (!Shell) return;
+    FActorSpawnParameters Spawn;
+    Spawn.Owner = Hills.Get();
+    Spawn.OverrideLevel = Shell->GetLevel();
+    Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    CookingStation = GetWorld()->SpawnActor<AHillsTavernCookingStation>(
+        AHillsTavernCookingStation::StaticClass(),
+        AHillsTavernCookingStation::GetStationTransform(*Shell), Spawn);
+}
+
 void UHillsTavernSite::EndPlay(EEndPlayReason::Type Reason)
 {
     SetComponentTickEnabled(false);
@@ -693,6 +761,8 @@ void UHillsTavernSite::EndPlay(EEndPlayReason::Type Reason)
     {
         UpdateKeeper(false);
         UpdateBard(false);
+        UpdateChef(false);
+        UpdateCookingStation(false);
         UpdateRoomDoors(false);
     }
     else
@@ -700,6 +770,8 @@ void UHillsTavernSite::EndPlay(EEndPlayReason::Type Reason)
         // Multiplayer clients only hold non-owning weak refs to server-replicated NPCs & doors.
         Keeper.Reset();
         Bard.Reset();
+        Chef.Reset();
+        CookingStation.Reset();
         RoomDoors.Reset();
     }
     if (Furnishings.IsValid()) Furnishings->Destroy();

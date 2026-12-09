@@ -109,7 +109,7 @@ bool FPotionArmPose::Apply(USkeletalMeshComponent& Mesh,const FPotionUseMotion& 
                     // Carry opposition through the native thumb chain. MCP/IP
                     // flex about their own hinge, including entry and release,
                     // instead of re-aiming each segment against the palm plane.
-                    const FQuat Delta=FQuat::Slerp(FQuat::Identity,DigitPose.LocalRotations[Segment],Closure);
+                    const FQuat Delta=DigitPose.SampleLocalRotation(Segment,Age,Closure);
                     Goal[I].SetRotation((Goal[I].GetRotation()*Delta).GetNormalized());
                     break;
                 }

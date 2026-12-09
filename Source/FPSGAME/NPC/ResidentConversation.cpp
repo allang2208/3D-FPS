@@ -10,6 +10,7 @@
 #include "GameFramework/Character.h"
 #include "../WorldGeneration/VillageGunshopServices.h"
 #include "VillageTavernKeeper.h"
+#include "VillageTavernChef.h"
 #include "ResidentTurnAnimInstance.h"
 #include "Animation/AnimSequence.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
@@ -31,6 +32,7 @@ void ResidentConversation::SetLocalFacing(AActor* Speaker, APlayerController* Vi
     else if (auto* Master=Cast<AVillageMasterArtisan>(Speaker)) Master->SetLocalConversation(Viewer);
     else if (auto* Miller=Cast<AVillageMillKeeper>(Speaker)) Miller->SetLocalConversation(Viewer);
     else if (auto* Keeper=Cast<AVillageTavernKeeper>(Speaker)) Keeper->SetLocalConversation(Viewer);
+    else if (auto* Chef=Cast<AVillageTavernChef>(Speaker)) Chef->SetLocalConversation(Viewer);
     else if (auto* Herbalist=Cast<AVillageHerbalist>(Speaker)) Herbalist->SetLocalConversation(Viewer);
     else if (auto* Tailor=Cast<AVillageTailorClerk>(Speaker)) Tailor->SetLocalConversation(Viewer);
     else if (auto* Gunshop=Cast<AVillageGunshopCounter>(Speaker)) Gunshop->SetLocalConversation(Viewer);

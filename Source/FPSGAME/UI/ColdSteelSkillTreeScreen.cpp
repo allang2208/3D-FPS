@@ -195,7 +195,8 @@ const FSlateBrush* UColdSteelSkillTreeScreen::Icon(const FString& Path)
 TSharedRef<SWidget> UColdSteelSkillTreeScreen::BuildHeader()
 { using namespace ColdSteelUI;
     const TArray<ColdSteelTreePanel::FTab> Items = {{NAME_None, TEXT("全部")}, {TEXT("magic"), TEXT("魔法")},
-        {TEXT("ranged"), TEXT("远程")}, {TEXT("melee"), TEXT("近战")}, {TEXT("general"), TEXT("通用")}};
+        {TEXT("ranged"), TEXT("远程")}, {TEXT("melee"), TEXT("近战")}, {TEXT("general"), TEXT("通用")},
+        {TEXT("life"), TEXT("生活")}};
     auto TabRow = ColdSteelTreePanel::Tabs(TreeStyle, Items,
         TAttribute<FName>::CreateLambda([this] { return Group; }), TAttribute<bool>::CreateLambda([this] { return !bSpec; }),
         [this](FName G) { Group = G; if(bSpec) CloseSpec(); Relayout(); });
@@ -204,10 +205,16 @@ TSharedRef<SWidget> UColdSteelSkillTreeScreen::BuildHeader()
     Header.Breadcrumb = TAttribute<FText>::CreateLambda([this] { return FText::FromString(bSpec ? TEXT("技能树  /  ") + SkillName(SpecSkill) + TEXT("专精") : TEXT("技能树")); });
     Header.Summary = TAttribute<FText>::CreateLambda([this]
     {
-        int32 Learned = 0, Ready = 0, Total = 0;
+        int32 CombatLearned = 0, CombatTotal = 0, LifeLearned = 0, LifeTotal = 0, Ready = 0;
         if(Model) for(const auto& N : ColdSteelSkillTree::Get().Nodes)
-        { ++Total; if(Model->IsSkillLearned(N.Id)) ++Learned; else if(Model->CanLearnSkill(N.Id)) ++Ready; }
-        return FText::FromString(FString::Printf(TEXT("角色等级 %d　·　已习得 %d / %d　·　可免费习得 %d"), Model ? Model->ProfileView().Level : 1, Learned, Total, Ready));
+        {
+            const bool bLife = (N.Kind == TEXT("life"));
+            if(bLife) { ++LifeTotal; if(Model->IsSkillLearned(N.Id)) ++LifeLearned; else if(Model->CanLearnSkill(N.Id)) ++Ready; }
+            else { ++CombatTotal; if(Model->IsSkillLearned(N.Id)) ++CombatLearned; else if(Model->CanLearnSkill(N.Id)) ++Ready; }
+        }
+        return FText::FromString(Ready > 0
+            ? FString::Printf(TEXT("角色等级 %d　·　战斗 %d / %d　·　生活 %d / %d　·　可习得 %d"), Model ? Model->ProfileView().Level : 1, CombatLearned, CombatTotal, LifeLearned, LifeTotal, Ready)
+            : FString::Printf(TEXT("角色等级 %d　·　战斗 %d / %d　·　生活 %d / %d"), Model ? Model->ProfileView().Level : 1, CombatLearned, CombatTotal, LifeLearned, LifeTotal));
     });
     Header.OnSearch = [this](const FText& T) { Query = T.ToString().TrimStartAndEnd(); RefreshAll(); };
     Header.OnClose = [this] { Close(); };

@@ -29,6 +29,20 @@ void FFPSSurvivalState::Normalize()
     FountainBlessingSeconds=FMath::IsFinite(FountainBlessingSeconds)?FMath::Clamp(FountainBlessingSeconds,0.f,FountainBlessingDuration):0.f;
     SausageRecoverySeconds=FMath::IsFinite(SausageRecoverySeconds)?FMath::Clamp(SausageRecoverySeconds,0.f,SausageRecoveryDuration):0.f;
     LargeLambMealSeconds=FMath::IsFinite(LargeLambMealSeconds)?FMath::Clamp(LargeLambMealSeconds,0.f,LargeLambMealDuration):0.f;
+    for(int32 I=ActiveDishBuffs.Num()-1;I>=0;--I)
+    {
+        auto& B=ActiveDishBuffs[I];
+        if(B.BuffId.IsNone()||B.StatKey.IsNone()||!FMath::IsFinite(B.RemainingSeconds)||B.RemainingSeconds<=0.f||!FMath::IsFinite(B.Magnitude))
+        {
+            ActiveDishBuffs.RemoveAt(I);
+            continue;
+        }
+        B.DurationSeconds=FMath::IsFinite(B.DurationSeconds)?FMath::Clamp(B.DurationSeconds,1.f,3600.f):DefaultFoodEffectDuration;
+        B.RemainingSeconds=FMath::Clamp(B.RemainingSeconds,0.f,B.DurationSeconds);
+        B.Magnitude=FMath::Clamp(B.Magnitude,-90.f,200.f);
+        B.QualityTier=FMath::Clamp(B.QualityTier,0,2);
+    }
+    if(ActiveDishBuffs.Num()>MaxActiveDishBuffs)ActiveDishBuffs.SetNum(MaxActiveDishBuffs);
 }
 
 UFPSSurvivalComponent::UFPSSurvivalComponent()
@@ -144,11 +158,12 @@ void UFPSSurvivalComponent::RestoreState(const FFPSSurvivalState& Saved)
     const bool WasBlessed=State.FountainBlessingSeconds>0.f;
     const float PreviousSausageSeconds=State.SausageRecoverySeconds;
     const float PreviousLargeLambSeconds=State.LargeLambMealSeconds;
+    const int32 PreviousDishCount=State.ActiveDishBuffs.Num();
     const bool WasDepleted=State.IsSanityDepleted();
     State=Saved;State.Normalize();HungerIntegrationRemainder=HydrationIntegrationRemainder=0.;
     SausageRecoveryEndsAt=State.SausageRecoverySeconds>0.f?ServerTime()+State.SausageRecoverySeconds:0.;
     LargeLambMealEndsAt=State.LargeLambMealSeconds>0.f?ServerTime()+State.LargeLambMealSeconds:0.;
-    if(PreviousSausageSeconds!=State.SausageRecoverySeconds||PreviousLargeLambSeconds!=State.LargeLambMealSeconds)
+    if(PreviousDishCount!=State.ActiveDishBuffs.Num()||State.ActiveDishBuffs.Num()>0||PreviousSausageSeconds!=State.SausageRecoverySeconds||PreviousLargeLambSeconds!=State.LargeLambMealSeconds)
     {GetOwner()->ForceNetUpdate();UStatusEffectsComponent::Notify(GetOwner());}
     NotifySanityChange(WasDepleted);
     if(WasBlessed!=(State.FountainBlessingSeconds>0.f))UStatusEffectsComponent::Notify(GetOwner());
@@ -159,7 +174,8 @@ void UFPSSurvivalComponent::OnRep_State(const FFPSSurvivalState& Previous)
     NotifySanityChange(Previous.IsSanityDepleted());
     if((Previous.FountainBlessingSeconds>0.f)!=(State.FountainBlessingSeconds>0.f)||
        (Previous.SausageRecoverySeconds>0.f)!=(State.SausageRecoverySeconds>0.f)||
-       (Previous.LargeLambMealSeconds>0.f)!=(State.LargeLambMealSeconds>0.f))
+       (Previous.LargeLambMealSeconds>0.f)!=(State.LargeLambMealSeconds>0.f)||
+       Previous.ActiveDishBuffs.Num()!=State.ActiveDishBuffs.Num())
         UStatusEffectsComponent::Notify(GetOwner());
 }
 
@@ -250,6 +266,18 @@ void UFPSSurvivalComponent::TickComponent(float DeltaTime,ELevelTick TickType,FA
     State.LargeLambMealSeconds=LargeLambMealRemaining();
     if(State.LargeLambMealSeconds<=0.f)LargeLambMealEndsAt=0.;
     if(PreviousLargeLambSeconds>0.f&&State.LargeLambMealSeconds<=0.f)UStatusEffectsComponent::Notify(GetOwner());
+    // Tick extensible coexisting culinary dish buffs in gameplay seconds (pauses offline, clears on respawn).
+    bool bDishBuffExpired=false;
+    for(int32 I=State.ActiveDishBuffs.Num()-1;I>=0;--I)
+    {
+        State.ActiveDishBuffs[I].RemainingSeconds=FMath::Max(0.f,State.ActiveDishBuffs[I].RemainingSeconds-DeltaTime);
+        if(State.ActiveDishBuffs[I].RemainingSeconds<=0.f)
+        {
+            State.ActiveDishBuffs.RemoveAt(I);
+            bDishBuffExpired=true;
+        }
+    }
+    if(bDishBuffExpired)UStatusEffectsComponent::Notify(GetOwner());
     const float BlessedTime=FMath::Min(DeltaTime,State.FountainBlessingSeconds);
     const float SanityTime=FMath::Min(DeltaTime,DepletedAt);
     const float Boundaries[]={FMath::Min(BlessedTime,SanityTime),FMath::Max(BlessedTime,SanityTime),DeltaTime};

@@ -79,7 +79,7 @@ TSharedRef<SWidget> UColdSteelSkillTreeScreen::BuildSkillDetail()
     int32 Met = 0; for(const auto& R : N->Requires) Met += RequirementMet(P, R) ? 1 : 0;
     const FBranch* B = Get().FindBranch(N->Branch);
     static const TCHAR* Tier[] = { TEXT("根基"), TEXT("初级 I"), TEXT("中级 II"), TEXT("高级 III"), TEXT("终极 IV") };
-    static const TMap<FString, FString> Kinds = { { TEXT("magic"), TEXT("魔法") }, { TEXT("martial"), TEXT("武技") }, { TEXT("mastery"), TEXT("精通") }, { TEXT("general"), TEXT("通用") } };
+    static const TMap<FString, FString> Kinds = { { TEXT("magic"), TEXT("魔法") }, { TEXT("martial"), TEXT("武技") }, { TEXT("mastery"), TEXT("精通") }, { TEXT("general"), TEXT("通用") }, { TEXT("life"), TEXT("生活") } };
     const bool bLearned = St == SColdSteelSkillTreeCanvas::EStatus::Learned || St == SColdSteelSkillTreeCanvas::EStatus::Maxed;
     const bool bTrainer = Selected==TEXT("holyLight")&&!bLearned;
     const FString StatusText = bTrainer ? TEXT("修女传授") : St == SColdSteelSkillTreeCanvas::EStatus::Locked ? TEXT("未解锁") : St == SColdSteelSkillTreeCanvas::EStatus::Available ? TEXT("可免费习得")

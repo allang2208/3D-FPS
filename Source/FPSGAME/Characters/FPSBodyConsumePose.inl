@@ -83,9 +83,41 @@ void FControls::BlendConsume(FPoseContext& Out,FCSPose<FCompactPose>& Pose)
     Pose.LocalBlendCSBoneTransforms(Anchor,1.f);
     if(bConsumeTwoHands)
     {
+        if(bConsumeBowlSpoon)
+        {
+            // V7.0 Bowl + Spoon:
+            //  1) During Spoon Bites 1 & 2, gently align ONLY the right spoon hand to each character's exact lips.
+            //  2) During the post-spoon Direct Bowl-Rim Broth Drink, gently align ONLY the left bowl hand so
+            //     its near ceramic rim (-9.05, 0, 5.35) kisses each character's lower lip cleanly!
+            if(bHasConsumeProp && (State.Contacts.PropVisibility & 2) && ConsumeContactWeight > ZERO_ANIMWEIGHT_THRESH && Head.IsValidToEvaluate(Bones)
+                && Hands[0].IsValidToEvaluate(Bones))
+            {
+                FTransform RightTarget = Pose.GetComponentSpaceTransform(Hands[0].GetCompactPoseIndex(Bones));
+                const FVector Mouth = Pose.GetComponentSpaceTransform(Head.GetCompactPoseIndex(Bones)).TransformPosition(ConsumeMouthInHead)
+                    + FVector(0., .9, -.3) * PoseScale;
+                const FVector SpoonTip = (State.Contacts.Props[1] * RightTarget).TransformPosition(ConsumePropContact);
+                const FVector Offset = (Mouth - SpoonTip).GetClampedToMaxSize(3.5 * FMath::Max(double(PoseScale.Z), 0.5)) * ConsumeContactWeight;
+                RightTarget.AddToTranslation(Offset);
+                const auto Elbow = Bones.GetParentBoneIndex(Hands[0].GetCompactPoseIndex(Bones));
+                Solve(Pose, Hands[0], RightTarget, Pose.GetComponentSpaceTransform(Elbow).GetLocation(), 1.f);
+            }
+            if(bHasConsumeProp && (State.Contacts.PropVisibility & 1) && ConsumeBowlDrinkWeight > ZERO_ANIMWEIGHT_THRESH && Head.IsValidToEvaluate(Bones)
+                && Hands[1].IsValidToEvaluate(Bones))
+            {
+                FTransform LeftTarget = Pose.GetComponentSpaceTransform(Hands[1].GetCompactPoseIndex(Bones));
+                const FVector Mouth = Pose.GetComponentSpaceTransform(Head.GetCompactPoseIndex(Bones)).TransformPosition(ConsumeMouthInHead)
+                    + FVector(0., 1.2, -1.5) * PoseScale;
+                // Unscaled SM_Dish_VegetableMeatSoup near rim (-12.57, 0, 7.43) * 0.72 Props[0] scale = (-9.05, 0, 5.35) cm.
+                const FVector BowlLip = (State.Contacts.Props[0] * LeftTarget).TransformPosition(FVector(-12.57, 0., 7.43));
+                const FVector Offset = (Mouth - BowlLip).GetClampedToMaxSize(3.5 * FMath::Max(double(PoseScale.Z), 0.5)) * ConsumeBowlDrinkWeight;
+                LeftTarget.AddToTranslation(Offset);
+                const auto Elbow = Bones.GetParentBoneIndex(Hands[1].GetCompactPoseIndex(Bones));
+                Solve(Pose, Hands[1], LeftTarget, Pose.GetComponentSpaceTransform(Elbow).GetLocation(), 1.f);
+            }
+        }
         // Keep the authored two-handed grip. Both wrists need the same small
         // correction when the owner's face has a different mouth position.
-        if(bHasConsumeProp && ConsumeContactWeight > ZERO_ANIMWEIGHT_THRESH && Head.IsValidToEvaluate(Bones)
+        else if(bHasConsumeProp && ConsumeContactWeight > ZERO_ANIMWEIGHT_THRESH && Head.IsValidToEvaluate(Bones)
             && Hands[0].IsValidToEvaluate(Bones) && Hands[1].IsValidToEvaluate(Bones))
         {
             FTransform Targets[2] = {Pose.GetComponentSpaceTransform(Hands[0].GetCompactPoseIndex(Bones)),

@@ -169,7 +169,7 @@ double UColdSteelStatusModel::SetEffect(FName Key)const
         else if(S==TEXT("oracle_robe"))Reduction=.28;
         // magicCooldownPercent follows bonusStats sign: negative = shorter cooldown.
         const double Equipment=FMath::Max(.1,1.+EquipmentBonus(TEXT("magicCooldownPercent")));
-        return 1.-(1.-Reduction)*Equipment;
+        return 1.-(1.-Reduction)*Equipment*double(FoodMagicCooldownMultiplier());
     }
     if(Key==TEXT("magicDamage"))
     {
@@ -179,7 +179,7 @@ double UColdSteelStatusModel::SetEffect(FName Key)const
         else if(S==TEXT("lunar"))Armor=1.30;
         else if(S==TEXT("oracle_robe"))Armor=1.35;
         const auto* Aurora=ColdSteelBow::AuroraRiser(this,ActiveBow());
-        return Armor*(Aurora?Aurora->Bow.MagicDamage:1.)-1.;
+        return Armor*(Aurora?Aurora->Bow.MagicDamage:1.)*double(FoodMagicDamageMultiplier())-1.;
     }
     if(Key==TEXT("atk")){if(S==TEXT("stellar"))return .10;if(S==TEXT("holy"))return .15;}
     if(Key==TEXT("crit")){if(RangerFieldSetComplete())return 10;if(S==TEXT("stellar"))return 15;if(S==TEXT("holy"))return 20;}
@@ -269,7 +269,7 @@ double UColdSteelStatusModel::DungeonEffect(FName Key)const
 double UColdSteelStatusModel::AdjustCombatStat(FName Key,double Value)const
 {
     if(Key==TEXT("atk"))Value=std::floor(Value*(1+SetEffect(TEXT("atk"))));
-    if(Key==TEXT("crit"))Value+=SetEffect(TEXT("crit"))+DungeonEffect(TEXT("critChanceFlat"));
+    if(Key==TEXT("crit"))Value+=SetEffect(TEXT("crit"))+DungeonEffect(TEXT("critChanceFlat"))+FoodCritRateBonusPercent();
     if(Key==TEXT("matk"))
     {
         const double WeaponMagicAttack=ColdSteelMelee::EquippedModifiers(this).MagicAttack;

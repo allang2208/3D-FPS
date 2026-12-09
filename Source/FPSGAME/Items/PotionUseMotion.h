@@ -1,6 +1,11 @@
 #pragma once
 #include "CoreMinimal.h"
 
+struct FPotionDigitKey
+{
+    float Time=0.f;
+    FQuat Rotations[3]={FQuat::Identity,FQuat::Identity,FQuat::Identity};
+};
 struct FPotionDigitPose
 {
     FVector Spread=FVector::ZeroVector;
@@ -10,7 +15,10 @@ struct FPotionDigitPose
     // Optional rotations relative to each native local joint. Authored for the
     // loaded binding; the two-hand lamb uses the fixed Traversal hand family.
     FQuat LocalRotations[3]={FQuat::Identity,FQuat::Identity,FQuat::Identity};
+    // Optional time-keyed joint rotations for subtle phase-driven finger articulation (e.g. scoop press vs sip).
+    TArray<FPotionDigitKey> KeyRotations;
     bool bHasLocalRotations=false;
+    FQuat SampleLocalRotation(int32 Segment,float Age,float Closure) const;
 };
 struct FPotionMotionKey
 {
@@ -35,13 +43,19 @@ struct FPotionUseMotion
     FQuat ObjectRotation=FQuat::Identity;
     // Per-food palm bases keep the object path independent of wrist orientation.
     FQuat PalmRotation=FQuat::Identity,RightPalmRotation=FQuat::Identity;
+    FQuat RightObjectRotation=FQuat::Identity;
+    float LeftObjectScale=1.f,RightObjectScale=1.f;
+    float SecondSwallowTime=-1.f;
+    float BowlDrinkTime=-1.f;
     bool bHasObjectGrip=false;
     bool bHasBiteInObject=false;
     bool bTwoHanded=false;
+    bool bIndependentRightHand=false;
     FVector RightObjectGrip=FVector::ZeroVector,RightGripInPalm{6.95,0,3.3};
     FVector ObjectGripPoint() const { return bHasObjectGrip?ObjectGrip:FVector(0,0,GripHeight); }
     bool bOpensContainer=true;
     TArray<FPotionMotionKey> Keys;
+    TArray<FPotionMotionKey> RightKeys;
     TMap<FName,FPotionDigitPose> Digits;
     TMap<FName,FPotionDigitPose> RightDigits;
     // Asymmetric two-hand foods may need a separately authored support thumb.
@@ -49,12 +63,15 @@ struct FPotionUseMotion
     bool bHasRightThumb=false;
     void Load(bool bMana,const TCHAR* Definition=nullptr);
     void PrepareFirstPersonFood(const FVector& MeshTop);
-    bool IsFirstPersonFood() const { return !FoodBiteTrack.IsEmpty(); }
+    bool IsFirstPersonFood() const { return bIndependentRightHand||!FoodBiteTrack.IsEmpty(); }
     static float Ease(float X) { X=FMath::Clamp(X,0.f,1.f);return X*X*X*(X*(X*6.f-15.f)+10.f); }
     FTransform GripAt(float Age) const;
+    FTransform RightGripAt(float Age) const;
     FTransform BottleAt(float Age) const;
     FTransform ObjectFromPalm(const FTransform& PalmWorld) const;
+    FTransform RightObjectFromPalm(const FTransform& RightPalmWorld) const;
     FTransform PalmAt(float Age) const;
+    FTransform RightPalmAt(float Age) const;
     FQuat PalmBasis(bool bRight=false) const;
     float Layer(float Age) const;
     float FingerClosure(float Age) const;

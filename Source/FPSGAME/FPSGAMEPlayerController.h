@@ -77,6 +77,8 @@ public:
     bool OpenCookingManualReader(FName InitialRecipeId = NAME_None);
     bool IsCookingManualReaderOpen() const;
     void CloseCookingManualReader();
+    /** True while actively playing ANY 3D crafting/tabletop minigame (Cooking, Alchemy, Woodworking, Forging, GunAssembly). */
+    bool IsAnyMinigameActive() const;
     bool OpenAlchemy(AActor* Station);
     bool IsAlchemyOpen() const {return AlchemyPanel!=nullptr;}
     bool IsAlchemyPanelUnderLocation(FVector2D ScreenPosition) const;
@@ -177,4 +179,6 @@ private:
     bool bDungeonEventReturnCursor = false;
     TSharedPtr<class SSmartTurretDrawer> SmartTurretDrawer;
     TWeakObjectPtr<class AVillageSmartTurret> ActiveSmartTurret;
+    bool bMinigameHUDSuppressed=false;
+    void SyncMinigameHUDSuppression();
 };

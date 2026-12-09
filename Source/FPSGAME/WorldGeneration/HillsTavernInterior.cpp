@@ -252,13 +252,19 @@ void FurnishKitchen(TArray<FPlacement>& Out, bool bRepaired, bool bRefit)
     constexpr double ScreenBase = -3.;
     constexpr double PassHeight = ScreenBase + 104.;
     if (!bRefit) Out.Add({bRepaired ? EProp::Screen : EProp::DamagedScreen,{0.,0.,ScreenBase}});
-    const FVector PrepShift=bRefit ? FVector(20.,277.,0.) : FVector::ZeroVector;
     Out.Append({
         {bRepaired ? EProp::Hearth : EProp::ColdHearth, {615.,79.,-2.1},180.},
-        {bRepaired ? EProp::PrepBench : EProp::BrokenPrepBench, FVector(337.,335.,-1.3)+PrepShift,-90.},
-        {bRepaired ? EProp::WashStand : EProp::BrokenWashStand, FVector(579.,bRefit ? 624. : 246.,-2.),180.},
+        // HallRoadR3: WashStand relocated cleanly beneath the North window bay (between AleCask and Pantry, towel facing South).
+        {bRepaired ? EProp::WashStand : EProp::BrokenWashStand,
+            bRefit ? FVector(308.,772.,-2.) : FVector(579.,246.,-2.), bRefit ? -90. : 180.},
         {bRepaired ? EProp::DryingRack : EProp::EmptyDryingRack, FVector(bRefit ? 432. : 390.,bRefit ? 478. : 262.,305.)}
     });
+    // When repaired, AHillsTavernCookingStation occupies the East stone wall bay (HallRoadR3: (561, 455, -2.0), yaw=-90).
+    if (!bRepaired)
+    {
+        Out.Add({EProp::BrokenPrepBench,
+            bRefit ? FVector(561.,455.,-2.) : FVector(337.,335.,-1.3), bRefit ? 0. : -90.});
+    }
     if (!bRepaired)
     {
         Out.Append({
@@ -301,7 +307,7 @@ void FurnishKitchen(TArray<FPlacement>& Out, bool bRepaired, bool bRefit)
         }
     }
     Out.Add({EProp::Cask,FVector(bRefit ? 175. : 195.,bRefit ? 758. : 362.,-1.2),38.});
-    Out.Add({EProp::Carrots,FVector(337.,335.,89.7)+PrepShift,17.,23.});
+    // Carrots are built directly onto AHillsTavernCookingStation's carving board when repaired.
     // Stacked oak firewood rack beside the kitchen hearth (hearth flame uses approved Niagara NS_CampfireTorchFire).
     if (bRefit)
     {

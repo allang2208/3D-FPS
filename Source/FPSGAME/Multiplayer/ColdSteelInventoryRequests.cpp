@@ -14,6 +14,7 @@
 #include "../Building/WoodworkingSystem.h"
 #include "../Building/GunAssemblySystem.h"
 #include "../Building/CraftingSystem.h"
+#include "../Building/FlourMillingSystem.h"
 #include "../Building/ColdSteelPlantingSystem.h"
 #include "../Building/VoxelBuildWorld.h"
 #include "../Building/VoxelBuildPrefabActor.h"
@@ -391,7 +392,7 @@ void AColdSteelPlayerState::QueueInventoryReply(const FColdSteelInventoryRequest
         }
     Reply->ServerSoulCredits=After.ServerSoulCredits;Reply->ServerSoulDebits=After.ServerSoulDebits;
     Reply->bWorldAction=Request.Action>=EColdSteelInventoryAction::Shrine&&Request.Action<=EColdSteelInventoryAction::Workstation;
-    if(Reply->bWorldAction){Reply->DungeonRun=After.DungeonRun;Reply->ForgeJob=After.ForgeJob;Reply->GunAssemblyJob=After.GunAssemblyJob;Reply->WoodworkingJob=After.WoodworkingJob;Reply->AlchemyJob=After.AlchemyJob;Reply->EnhancementItem=After.EnhancementItem;}
+    if(Reply->bWorldAction){Reply->DungeonRun=After.DungeonRun;Reply->ForgeJob=After.ForgeJob;Reply->GunAssemblyJob=After.GunAssemblyJob;Reply->WoodworkingJob=After.WoodworkingJob;Reply->AlchemyJob=After.AlchemyJob;Reply->FlourMillJob=After.FlourMillJob;Reply->EnhancementItem=After.EnhancementItem;}
     if(Success)
     {
         for(const auto& Item:After.Items)
@@ -558,6 +559,9 @@ void AColdSteelPlayerState::ClientInventoryReplyChunk_Implementation(uint32 Sequ
                 GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>()->NetworkFinished(Confirmed,Result);
             if(PendingInventoryRequest.Mode==TEXT("craft"))
                 GetGameInstance()->GetSubsystem<UColdSteelCraftingSystem>()->OnNetworkResult.Broadcast(PendingInventoryRequest.Definition,Confirmed,Result);
+            if(PendingInventoryRequest.Mode.StartsWith(TEXT("mill.")))
+                if(auto* Mill=GetGameInstance()->GetSubsystem<UFlourMillingSystem>())
+                    Mill->OnNetworkResult.Broadcast(PendingInventoryRequest.Mode,Confirmed,Result);
         }
         if(PendingInventoryRequest.Action==EColdSteelInventoryAction::Shop)
             GetGameInstance()->GetSubsystem<UColdSteelShopModel>()->NetworkTradeFinished(OwnerAppliedReceipt,

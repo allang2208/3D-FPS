@@ -317,7 +317,7 @@ bool AColdSteelPlayerState::ApplyGuestProfile(const FColdSteelProfile& GuestProf
         Adopted.CampfireWorldReceipts=Prev.CampfireWorldReceipts;
         Adopted.BlacksmithApprenticeshipStage=Prev.BlacksmithApprenticeshipStage;
         Adopted.CarpenterApprenticeshipStage=Prev.CarpenterApprenticeshipStage;
-        Adopted.ForgeJob=Prev.ForgeJob;Adopted.GunAssemblyJob=Prev.GunAssemblyJob;Adopted.WoodworkingJob=Prev.WoodworkingJob;Adopted.AlchemyJob=Prev.AlchemyJob;Adopted.EnhancementItem=Prev.EnhancementItem;
+        Adopted.ForgeJob=Prev.ForgeJob;Adopted.GunAssemblyJob=Prev.GunAssemblyJob;Adopted.WoodworkingJob=Prev.WoodworkingJob;Adopted.AlchemyJob=Prev.AlchemyJob;Adopted.FlourMillJob=Prev.FlourMillJob;Adopted.EnhancementItem=Prev.EnhancementItem;
         // Uploads may move ordinary inventory, never duplicate or modify escrow.
         if(!Prev.EnhancementItem.InstanceId.IsEmpty())
             Adopted.Items.RemoveAll([&](const auto& Item){return Item.InstanceId==Prev.EnhancementItem.InstanceId;});
@@ -490,6 +490,21 @@ bool AColdSteelPlayerState::SanitizeGuestProfile(FColdSteelProfile& Profile,FStr
     Profile.Mana=FMath::Clamp(Profile.Mana,0.f,
         float(Host->ResourceMaximum(Profile,true)));
     if(!ShadowModel)Profile.CampfireInventoryRevision=0;
+    if(!Profile.FlourMillJob.bActive)
+    {
+        Profile.FlourMillJob=FColdSteelFlourMillJob{};
+    }
+    else
+    {
+        Profile.FlourMillJob.BatchCount=FMath::Clamp(Profile.FlourMillJob.BatchCount,1,20);
+        Profile.FlourMillJob.TotalGameHours=12.0*static_cast<double>(Profile.FlourMillJob.BatchCount);
+        if(!FMath::IsFinite(Profile.FlourMillJob.ElapsedGameHours)||Profile.FlourMillJob.ElapsedGameHours<0.0)
+            Profile.FlourMillJob.ElapsedGameHours=0.0;
+        Profile.FlourMillJob.ElapsedGameHours=FMath::Clamp(Profile.FlourMillJob.ElapsedGameHours,0.0,Profile.FlourMillJob.TotalGameHours);
+        if(!FMath::IsFinite(Profile.FlourMillJob.LastClockGameHours))
+            Profile.FlourMillJob.LastClockGameHours=-1.0;
+        Profile.FlourMillJob.bComplete=(Profile.FlourMillJob.ElapsedGameHours>=Profile.FlourMillJob.TotalGameHours-1e-4);
+    }
 
     // Fresh profiles can bring legitimate personal escrow from another world.
     // Existing authority profiles replace uploads below; normalize new seeds just

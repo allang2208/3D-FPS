@@ -582,7 +582,8 @@
     "Rest.ChapelPew.Exit": "/Game/Characters/JasonPlayer20261003/FurnitureRest20261022/ChapelPewHangingHandsR3_20261116/A_Rest_ChapelPew_Exit.A_Rest_ChapelPew_Exit",
     "Kukri.FullBody.Dual.Guard": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Jason/A_Dual_Guard_R1.A_Dual_Guard_R1",
     "Kukri.FullBody.Dual.GuardHit": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Jason/A_Dual_GuardHit_R1.A_Dual_GuardHit_R1",
-    "Kukri.FullBody.Dual.GuardBreak": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Jason/A_Dual_GuardBreak_R1.A_Dual_GuardBreak_R1"
+    "Kukri.FullBody.Dual.GuardBreak": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Jason/A_Dual_GuardBreak_R1.A_Dual_GuardBreak_R1",
+    "Consume.EatBowlSpoon": "/Game/Characters/JasonPlayer20261003/FoodNative20261010/Animations/J_Food_BowlSpoon_TwoHands.J_Food_BowlSpoon_TwoHands"
   },
   "outfits": {
     "ue_mountain_backpack": {
@@ -11984,7 +11985,8 @@
         "Rest.ChapelPew.Exit": "/Game/Characters/KaitlinPlayer20261023/ChapelPewHangingHandsR3_20261116/K_A_Rest_ChapelPew_Exit.K_A_Rest_ChapelPew_Exit",
         "Kukri.FullBody.Dual.Guard": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Kaitlin/A_Dual_Guard_R1.A_Dual_Guard_R1",
         "Kukri.FullBody.Dual.GuardHit": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Kaitlin/A_Dual_GuardHit_R1.A_Dual_GuardHit_R1",
-        "Kukri.FullBody.Dual.GuardBreak": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Kaitlin/A_Dual_GuardBreak_R1.A_Dual_GuardBreak_R1"
+        "Kukri.FullBody.Dual.GuardBreak": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Kaitlin/A_Dual_GuardBreak_R1.A_Dual_GuardBreak_R1",
+        "Consume.EatBowlSpoon": "/Game/Characters/KaitlinPlayer20261023/Motion/Animations/K_9ff98e3473_J_Food_BowlSpoon_TwoHands.K_9ff98e3473_J_Food_BowlSpoon_TwoHands"
       },
       "outfits": {
         "ue_mountain_backpack": {

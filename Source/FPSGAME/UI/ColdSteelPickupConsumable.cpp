@@ -18,17 +18,23 @@
 bool AColdSteelPickup::BuildConsumable(const FColdSteelItem& Item)
 {
     const FString& Id=Item.Definition;
-    static const TSet<FString> WildlifeTrophies = {
-        TEXT("deer_hide"), TEXT("boar_hide"), TEXT("fox_pelt"), TEXT("wolf_pelt"),
-        TEXT("deer_antler"), TEXT("boar_tusk"), TEXT("crow_feather")
+    static const TSet<FString> TieredLeathers = {
+        TEXT("leather_t1"), TEXT("leather_t2"), TEXT("leather_t3"), TEXT("leather_t4")
     };
-    if (WildlifeTrophies.Contains(Id))
+    if (TieredLeathers.Contains(Id))
     {
         FString Path = ColdSteelInventory::Text(Item, TEXT("world_mesh"));
-        if (Path.IsEmpty()) Path = FString::Printf(TEXT("/Game/Monsters/Wildlife/Trophies/SM_%s.SM_%s"), *Id, *Id);
+        if (Path.IsEmpty())
+        {
+            const TCHAR* MeshKey = Id == TEXT("leather_t1") ? TEXT("SM_Leather_T1")
+                : (Id == TEXT("leather_t2") ? TEXT("SM_Leather_T2")
+                : (Id == TEXT("leather_t3") ? TEXT("SM_Leather_T3") : TEXT("SM_Leather_T4")));
+            Path = FString::Printf(TEXT("/Game/Items/WildlifeLoot20261207/Meshes/%s.%s"), MeshKey, MeshKey);
+        }
         auto* Asset = LoadObject<UStaticMesh>(nullptr, *Path);
         if (!Asset) return false;
         const auto Bounds = Asset->GetBounds();
+        Mesh->EmptyOverrideMaterials();
         Mesh->SetStaticMesh(Asset);
         Mesh->SetRelativeScale3D(FVector::OneVector);
         Mesh->SetRelativeLocation(-Bounds.Origin);
@@ -163,7 +169,7 @@ bool AColdSteelPickup::BuildConsumable(const FColdSteelItem& Item)
     const bool bLivingCollectible=Id==TEXT("search_private_perfume")||Id==TEXT("search_business_laptop")||
         Id==TEXT("search_portable_music_player")||Id==TEXT("search_compact_camera");
     const bool bWoodCore=Id.StartsWith(TEXT("wood_core_"));
-    if(Id==TEXT("baguette_bread")||Id==TEXT("bread")||Id==TEXT("soda_can")||CampfireFood::Contains(Id)||bDocumentCollectible||bMaintenanceCollectible||bServerCollectible||bAlchemyMaterial||bIncinerationCollectible||bLivingCollectible||bWoodCore)
+    if(Id==TEXT("baguette_bread")||Id==TEXT("bread")||Id==TEXT("soda_can")||Id==TEXT("beer_dalishi")||CampfireFood::Contains(Id)||bDocumentCollectible||bMaintenanceCollectible||bServerCollectible||bAlchemyMaterial||bIncinerationCollectible||bLivingCollectible||bWoodCore)
     {
         auto* Asset=LoadObject<UStaticMesh>(nullptr,*ColdSteelInventory::Text(Item,TEXT("world_mesh")));
         if(!Asset)return false;
@@ -177,13 +183,17 @@ bool AColdSteelPickup::BuildConsumable(const FColdSteelItem& Item)
     const bool bScroll=Id.StartsWith(TEXT("enchant_scroll_"))||Id==TEXT("siege_blueprint_insulated_oil_pack");
     const bool bHealthPotion=Id==TEXT("hp_potion")||Id.StartsWith(TEXT("hp_potion_"));
     const bool bManaPotion=Id==TEXT("mp_potion")||Id.StartsWith(TEXT("mp_potion_"));
+    const bool bUtilityElixir=Id==TEXT("stamina_elixir")||Id==TEXT("purify_elixir")||Id==TEXT("focus_elixir");
     const bool bWater=Id==TEXT("mineral_water");
-    if(bHealthPotion||bManaPotion||bWater)
+    const bool bBeer=Id==TEXT("beer_1999")||Id==TEXT("wine_baifei")||Id==TEXT("liquor_chongtian");
+    if(bHealthPotion||bManaPotion||bUtilityElixir||bWater||bBeer)
     {
         const int32 TierIndex=PotionVisuals::FindTier(Id);
         if(TierIndex==INDEX_NONE)return false;
         const auto& Visual=PotionVisuals::Tiers()[TierIndex];
-        const FString& Closed=bWater&&ColdSteelInventory::Number(Item,TEXT("remainingUses"),2)==1&&!Visual.HalfClosed.IsEmpty()?Visual.HalfClosed:Visual.Closed;
+        const int32 MaxUses=FMath::Max(1,int32(ColdSteelInventory::Number(Item,TEXT("maxUses"),1)));
+        const int32 RemUses=FMath::Clamp(int32(ColdSteelInventory::Number(Item,TEXT("remainingUses"),MaxUses)),1,MaxUses);
+        const FString& Closed=(bWater||bBeer)&&MaxUses>1&&RemUses<MaxUses&&!Visual.HalfClosed.IsEmpty()?Visual.HalfClosed:Visual.Closed;
         auto* Asset=LoadObject<UStaticMesh>(nullptr,*Closed);
         auto* LiquidMaterial=LoadObject<UMaterialInterface>(nullptr,*(Visual.LiquidMaterial.IsEmpty()?PotionVisuals::LiquidMaterial(bManaPotion):Visual.LiquidMaterial));
         if(!Asset||!LiquidMaterial)return false;

@@ -169,6 +169,12 @@ public:
     UFUNCTION(BlueprintPure, Category="Stamina") float StaminaRecoveryRate() const;
     float FoodStaminaRecoveryMultiplier() const;
     float FoodStaminaMaximumMultiplier() const;
+    float FoodMoveSpeedMultiplier() const;
+    float FoodPhysicalAttackMultiplier() const;
+    float FoodPhysicalDamageMultiplier() const;
+    float FoodMagicDamageMultiplier() const;
+    float FoodMagicCooldownMultiplier() const;
+    float FoodCritRateBonusPercent() const;
     UFUNCTION(BlueprintPure, Category="Stamina") bool CanSprint() const;
     bool CanSpendStamina(float Amount) const;
     bool SpendStamina(float Amount);
@@ -701,6 +707,8 @@ public:
     const FColdSteelWoodworkingJob& WoodworkingJob() const {return Current.WoodworkingJob;}
     bool CommitWoodworkingProgress(const FColdSteelWoodworkingJob& Job);
     const FColdSteelAlchemyJob& AlchemyJob() const {return Current.AlchemyJob;}
+    const FColdSteelFlourMillJob& FlourMillJob() const {return Current.FlourMillJob;}
+    void SyncFlourMillJob(const FColdSteelFlourMillJob& Job,bool bPersist=false);
     bool CommitAlchemyProgress(const FColdSteelAlchemyJob& Job,const FString& GuestSaveSlot=FString());
     void MirrorAlchemyProgress(const FColdSteelAlchemyJob& Job);
     int64 InventoryRevision() const {return Current.CampfireInventoryRevision;}
@@ -708,6 +716,7 @@ public:
     // Hit feedback cannot run the synchronous checked-save transaction every click.
     void StageForgeContact(const FString& JobId,bool bHit);
     bool CommitWorkshopCheckpoint(FColdSteelProfile State,const FString& GuestSlot);
+    bool IsNetShadowProfile() const {return bNetShadowProfile;}
     bool CommitState(FColdSteelProfile State);
     bool CommitMountRoster(FStableMountRoster Roster);
     bool ChangeMountGear(FGuid HorseId,int32 Slot,const FString& ItemId,bool Equip,FString& Reason);

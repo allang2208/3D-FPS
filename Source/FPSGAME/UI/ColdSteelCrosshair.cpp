@@ -69,6 +69,7 @@ int32 UColdSteelHUDWidget::NativePaint(const FPaintArgs& Args,const FGeometry& G
     auto* PC=GetOwningPlayer();
     const auto* Character=PC?Cast<AFPSGAMECharacter>(PC->GetPawn()):nullptr;
     int32 Result=Super::NativePaint(Args,Geometry,Clip,Elements,Layer,Style,Enabled);
+    if(bMinigameHUDHidden)return Result;
     Result=PaintHUDNavigation(Geometry,Elements,Result,Style);
     Result=ColdSteelExplosiveWarnings::Paint(PC,Geometry,Elements,Result,Style.GetColorAndOpacityTint());
     if(!Character||bInventoryOpen||bExternalDrawerOpen||bWarehouseOpen||PC->bShowMouseCursor||Character->IsAmmoWheelOpen())return Result;

@@ -12,6 +12,7 @@ class AVillageArtisanMerchant;
 class AVillageHerbalist;
 class AVillageTailorClerk;
 class AVillageTavernKeeper;
+class AVillageTavernChef;
 class AFPSGAMEPlayerController;
 class ATemperateHillsWorld;
 class UColdSteelNpcDialogue;
@@ -36,6 +37,8 @@ public:
     TOptional<float> FirstAidProgress(const AActor* Target) const;
     void TradeWithArtisan();
     void TradeWithMerchant();
+    void OpenChefCookingBench();
+    void OpenMillFlourPanel();
     void EndHerbalistTrade();
     void RequestSmithTraining();
     int32 SmithTrainingStage() const;
@@ -59,6 +62,7 @@ public:
     bool IsBaker() const;
     bool IsMillKeeper() const;
     bool IsTavernKeeper() const;
+    bool IsTavernChef() const;
     void Close();
     void HandleEscapeKey();
     bool IsOpen() const { return Screen!=nullptr; }
