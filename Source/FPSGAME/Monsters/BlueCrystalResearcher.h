@@ -145,6 +145,19 @@ protected:
     virtual void StartHitPresentation(UAnimSequence* Clip, float Duration) override;
     virtual void StartDeathPresentation() override;
 
+    /** Virtual asset & bone hooks so derived Freshly Corrupted Researcher reuses 100% of combat/AI/ragdoll cleanly. */
+    virtual const TCHAR* GetResearcherMeshAssetPath() const;
+    virtual const TCHAR* GetResearcherIdleAnimPath() const;
+    virtual const TCHAR* GetResearcherWalkAnimPath() const;
+    virtual const TCHAR* GetResearcherNeedleAnimPath() const;
+    virtual const TCHAR* GetResearcherVeinAnimPath() const;
+    virtual const TCHAR* GetResearcherPulseAnimPath() const;
+    virtual const TCHAR* GetResearcherHitAnimPath() const;
+    virtual const TCHAR* GetResearcherStaggerAnimPath() const;
+    virtual const TCHAR* GetResearcherDeathAnimPath() const;
+    virtual bool IsBodyRigidCrystalBone(FName BoneName) const { return IsRigidCrystalBone(BoneName); }
+    virtual bool HasLeftCrystalHandVFX() const { return true; }
+
 private:
     UStaticMeshComponent* GetHoverNeedle(int32 Index) const;
     FVector ComputeHoverNeedleWorldPos(int32 Index, float ElapsedSec) const;

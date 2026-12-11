@@ -112,6 +112,11 @@
       "lord": 400,
       "boss": 600
     },
+    "freshly_corrupted_researcher": {
+      "elite": 200,
+      "lord": 400,
+      "boss": 600
+    },
     "blue_crystal_knight": {
       "elite": 400,
       "lord": 600,

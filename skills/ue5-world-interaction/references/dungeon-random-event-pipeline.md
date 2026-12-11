@@ -34,3 +34,14 @@
 - **环境主题小房专属绑定**：如 `karstMineralSpring`（喀斯特滴水石泉）仅应刷在潮湿/溶洞过渡小房，需在 `mine_cavern_catalog.json` 标注 `bIsWetKarstRoom`（12 间：`M3/M9/M10/M12/M16/M17/M19/M20/M23/M24/M25/M26`），并在 `MineCavernDungeonGenerator` 主调度与单房兜底双路径强制校验与改道，配合 40+ 种子审计确认 `0` 违规。
 - **零 Tick HLSL 材质状态随信标联动**：如 `lanternCode`（矿灯暗号）拆分菲涅尔灯罩为独立槽 1（`M_CAV_LanternCode_Lens`），由材质内 `Time` 驱动零 CPU Tick 的 `· · · —` 摩斯脉冲，通过单一 `SignalActive` 参数与 `SetBeaconActive(bool)` 绑定——事件完成熄灭金色光柱时灯罩同步切为暗色烟熏玻璃（专用服跳过 MID 创建）。
 - **新增伏击怪同步入预载池**：事件分支引入新精英伏击怪（如 `lanternCode` 顺光失败刷新 `ABlueCrystalOreSpider`）时，必须同步写入 `MonsterPreloadRegistry::GatherQuarryCavernPaths`，避免首次伏击触发同步加载卡顿。
+
+## 6. 洞壁表皮原生裂隙、深颈全封闭洞室与 2 Draw Calls 金币山规范（`2026-12-11`）
+
+- **OpenVDB 附生藏宝洞室三铁律（参考 `treasureVault` V2，`M9 / M10 / M11 / M19`）**：
+  1. **严选纯岩壁宿主房 + 深颈基岩隔离**：淘汰带木支架或侧壁采空副室的复杂过渡房（如 `M1`），选用纯喀斯特无水外凸岩壁房，主洞室推深至 `u >= 235 cm` 并强制断言与主厅间基岩隔离厚度 `>= 150 cm`，杜绝主洞室反穿主厅漏空；
+  2. **置换后硬雕刻通行走廊（根治水平岩层横梁封门）**：OpenVDB 壳体在施加 `sin(Z)` 水平层理置换（`±40–60 cm`）后，必须在颈道内执行**后置换硬清空** `sdf_vol = min(sdf_vol, d_walk_clear)`（`184 × 232 cm`，`u ∈ [-30..+390]`），并强制通过 **`63/63` 站立通行射线零阻挡**与 **`1,272` 射线零漏空（含 `Z=206..282` 顶拱带）** 双重 BVH 门禁；
+  3. **原位表皮原生裂隙切片（告别“硬塞独立岩块”）**：直接从宿主房未开洞精确等值面 `D_closed_disp` 切出同曲率、同层理、同 `M_CAV_VDB_TriplanarKarst` LINEAR 顶点色（注意 `VC.g = 0.25` 为深暗裂隙 AO、`1.0` 为明面，勿写反）的表皮裂壁；计算 `sin(u*pi)^p` 裂口轮廓前**必须 `np.maximum(0.0, sin(...))`**，防止 float32 `sin(pi) = -8.7e-8` 开幂变 `NaN` 把裂壁上半截整体截平；裂口周边装饰直接融合进同一体积 SDF，避免贴低面平直多边形块。
+- **2 Draw Calls 零浮空金币山与 UE 5.8 Python 材质硬门禁**：
+  - 藏宝室内地形高度图统一压平下沉至 `-10 cm` 平盆（`calm = 1.0` 清零宏起伏），彻底杜绝灰岩地面穿帮吞没金币前坡；开放单面网格（如金币丘）在 Blender 导出前必须断言 `sum(f.normal.z) > 0` 防背面剔除；
+  - UE 5.8 Python 构建材质时：对 `TextureSample` 必须使用 `"RGB"` / `"R"` 等显式引脚名（不能用 `""`）、`MaterialExpressionCustom` 默认输出引脚为 `""`（不能写 `"return"`）、`srgb=False` 的 `TC_GRAYSCALE` 高度图**必须使用 `SAMPLERTYPE_LINEAR_GRAYSCALE`**（错用 `SAMPLERTYPE_GRAYSCALE` 会导致 SM6 编译静默回退 `WorldGridMaterial` 棋盘格），且每根连线外包 `must_wire(...)` 断言；
+  - 底层 POM 金币丘保留 Non-Nanite + 3 LODs，表层高密不透明静态 3D 立体散币（`SM_CAV_TreasureVault_HeroCoins`，`100k+` 三角、无 WPO/POM）开启 **无损 Nanite ON + `used_with_nanite=True`**，兼顾近距立体感与 GPU 光栅性能。

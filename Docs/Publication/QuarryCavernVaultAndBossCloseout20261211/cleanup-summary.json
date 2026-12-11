@@ -1,0 +1,59 @@
+{
+  "batch": "QuarryCavernVaultAndBossCloseout20261211",
+  "timestamp_utc": "2026-12-11T09:40:05.877536+00:00",
+  "d_drive_files": 16,
+  "d_drive_mb": 1.32,
+  "f_drive_files": 72,
+  "f_drive_mb": 167.94,
+  "total_files": 88,
+  "total_mb": 169.26,
+  "empty_dirs_removed": 5,
+  "sha256_mismatches": 0,
+  "d_trash_root": "D:\\FPS3D\\FPSGAME\\trash\\QuarryCavernVaultAndBossCloseout20261211",
+  "f_trash_root": "F:\\FPSGAMEData\\trash\\QuarryCavernVaultAndBossCloseout20261211",
+  "manifest_path": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\QuarryCavernVaultAndBossCloseout20261211\\cleanup-manifest.json",
+  "preserved_receipts": [
+    {
+      "name": "treasure_vault_v2_d3d12_qa_receipt.json",
+      "src": "F:\\FPSGAMEData\\ArtReviews\\QuarryCavernTreasureVaultV2_20261211\\treasure_vault_v2_d3d12_qa_receipt.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\QuarryCavernVaultAndBossCloseout20261211\\Receipts\\treasure_vault_v2_d3d12_qa_receipt.json",
+      "sha256": "a66350f3f1138b9b9297d723abc3825fc779e259efcaba7d0a8324226c3380ba",
+      "bytes": 1237
+    },
+    {
+      "name": "ue5_treasure_vault_v2_import_receipt.json",
+      "src": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\WorldGeneration\\QuarryCavern\\TreasureVault\\ue5_treasure_vault_v2_import_receipt.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\QuarryCavernVaultAndBossCloseout20261211\\Receipts\\ue5_treasure_vault_v2_import_receipt.json",
+      "sha256": "66118dea8aed6da5e0072eb01b53f90901471ad1d1b94a0d6a33e43356016d13",
+      "bytes": 9731
+    },
+    {
+      "name": "treasure_vault_v2_meta.json",
+      "src": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\WorldGeneration\\QuarryCavern\\TreasureVault\\treasure_vault_v2_meta.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\QuarryCavernVaultAndBossCloseout20261211\\Receipts\\treasure_vault_v2_meta.json",
+      "sha256": "44584bd62eb24dafd41aea87133d8455b0d55b49c1ac4afc3200f667b845d3f4",
+      "bytes": 5357
+    },
+    {
+      "name": "gold_coin_pile_v2_meta.json",
+      "src": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\WorldGeneration\\QuarryCavern\\TreasureVault\\gold_coin_pile_v2_meta.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\QuarryCavernVaultAndBossCloseout20261211\\Receipts\\gold_coin_pile_v2_meta.json",
+      "sha256": "53736a12a6d59e6e9d91a7e8f8d868b2befb9dd1b966b14f94ccc03e11fab650",
+      "bytes": 432
+    },
+    {
+      "name": "ue5_fresh_researcher_import_receipt.json",
+      "src": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Monsters\\FreshlyCorruptedResearcher\\ue5_fresh_researcher_import_receipt.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\QuarryCavernVaultAndBossCloseout20261211\\Receipts\\ue5_fresh_researcher_import_receipt.json",
+      "sha256": "67b234d4c413e1a9754f5ad3cdd023a9841247ed20af56a0acdd682a22e98f87",
+      "bytes": 2862
+    },
+    {
+      "name": "ue5_symbiotic_heart_import_receipt.json",
+      "src": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Monsters\\SymbioticHeart\\ue5_symbiotic_heart_import_receipt.json",
+      "dest": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\QuarryCavernVaultAndBossCloseout20261211\\Receipts\\ue5_symbiotic_heart_import_receipt.json",
+      "sha256": "f284c28cad146ebbe13b59fa9e11a193a250a3e4e9470f1db63580f126d2676d",
+      "bytes": 8964
+    }
+  ]
+}

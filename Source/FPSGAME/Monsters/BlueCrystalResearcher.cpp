@@ -278,6 +278,16 @@ void ABlueCrystalResearcher::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool
     }
 }
 
+const TCHAR* ABlueCrystalResearcher::GetResearcherMeshAssetPath() const   { return ResearcherMeshPath; }
+const TCHAR* ABlueCrystalResearcher::GetResearcherIdleAnimPath() const    { return ResearcherIdleAnimPath; }
+const TCHAR* ABlueCrystalResearcher::GetResearcherWalkAnimPath() const    { return ResearcherWalkAnimPath; }
+const TCHAR* ABlueCrystalResearcher::GetResearcherNeedleAnimPath() const  { return ResearcherNeedleAnimPath; }
+const TCHAR* ABlueCrystalResearcher::GetResearcherVeinAnimPath() const    { return ResearcherVeinAnimPath; }
+const TCHAR* ABlueCrystalResearcher::GetResearcherPulseAnimPath() const   { return ResearcherPulseAnimPath; }
+const TCHAR* ABlueCrystalResearcher::GetResearcherHitAnimPath() const     { return ResearcherHitAnimPath; }
+const TCHAR* ABlueCrystalResearcher::GetResearcherStaggerAnimPath() const { return ResearcherStaggerAnimPath; }
+const TCHAR* ABlueCrystalResearcher::GetResearcherDeathAnimPath() const   { return ResearcherDeathAnimPath; }
+
 void ABlueCrystalResearcher::EnsureAssetsLoaded()
 {
     if (bMinerAssetsLoaded || HasAnyFlags(RF_ClassDefaultObject)) return;
@@ -285,15 +295,15 @@ void ABlueCrystalResearcher::EnsureAssetsLoaded()
 
     EnsureCommonMinerAudioAndAI();
 
-    if (!VisualMesh) VisualMesh = LoadObject<USkeletalMesh>(nullptr, ResearcherMeshPath);
-    if (!IdleClip) IdleClip = LoadObject<UAnimSequence>(nullptr, ResearcherIdleAnimPath);
-    if (!WalkClip) WalkClip = LoadObject<UAnimSequence>(nullptr, ResearcherWalkAnimPath);
-    if (!NeedleVolleyClip) NeedleVolleyClip = LoadObject<UAnimSequence>(nullptr, ResearcherNeedleAnimPath);
-    if (!VeinEruptClip) VeinEruptClip = LoadObject<UAnimSequence>(nullptr, ResearcherVeinAnimPath);
-    if (!ResonancePulseClip) ResonancePulseClip = LoadObject<UAnimSequence>(nullptr, ResearcherPulseAnimPath);
-    if (!HitReactionClip) HitReactionClip = LoadObject<UAnimSequence>(nullptr, ResearcherHitAnimPath);
-    if (!StaggerClip) StaggerClip = LoadObject<UAnimSequence>(nullptr, ResearcherStaggerAnimPath);
-    if (!DeathClip) DeathClip = LoadObject<UAnimSequence>(nullptr, ResearcherDeathAnimPath);
+    if (!VisualMesh) VisualMesh = LoadObject<USkeletalMesh>(nullptr, GetResearcherMeshAssetPath());
+    if (!IdleClip) IdleClip = LoadObject<UAnimSequence>(nullptr, GetResearcherIdleAnimPath());
+    if (!WalkClip) WalkClip = LoadObject<UAnimSequence>(nullptr, GetResearcherWalkAnimPath());
+    if (!NeedleVolleyClip) NeedleVolleyClip = LoadObject<UAnimSequence>(nullptr, GetResearcherNeedleAnimPath());
+    if (!VeinEruptClip) VeinEruptClip = LoadObject<UAnimSequence>(nullptr, GetResearcherVeinAnimPath());
+    if (!ResonancePulseClip) ResonancePulseClip = LoadObject<UAnimSequence>(nullptr, GetResearcherPulseAnimPath());
+    if (!HitReactionClip) HitReactionClip = LoadObject<UAnimSequence>(nullptr, GetResearcherHitAnimPath());
+    if (!StaggerClip) StaggerClip = LoadObject<UAnimSequence>(nullptr, GetResearcherStaggerAnimPath());
+    if (!DeathClip) DeathClip = LoadObject<UAnimSequence>(nullptr, GetResearcherDeathAnimPath());
 
     AttackClip = NeedleVolleyClip ? NeedleVolleyClip.Get() : (VeinEruptClip ? VeinEruptClip.Get() : ResonancePulseClip.Get());
 
@@ -457,7 +467,7 @@ void ABlueCrystalResearcher::Tick(float DeltaSeconds)
                 {
                     for (const USkeletalBodySetup* Setup : PA->SkeletalBodySetups)
                     {
-                        if (!Setup || Setup->BoneName == TEXT("root") || IsRigidCrystalBone(Setup->BoneName)) continue;
+                        if (!Setup || Setup->BoneName == TEXT("root") || IsBodyRigidCrystalBone(Setup->BoneName)) continue;
                         if (FBodyInstance* Body = GetMesh()->GetBodyInstance(Setup->BoneName); Body && Body->IsValidBodyInstance() && Body->IsInstanceSimulatingPhysics())
                         {
                             const bool bCoat = IsSoftCoatBone(Setup->BoneName);
@@ -1648,9 +1658,12 @@ void ABlueCrystalResearcher::StartHybridDeathRagdoll()
     {
         HeadVFX->LaunchCrystalImpact(HeadLoc, FVector::UpVector, 200.f, 14, false, 0.50f);
     }
-    if (auto* HandVFX = GetWorld()->SpawnActor<ABlueCrystalImpactVFX>(HandLoc, FRotator::ZeroRotator, SP))
+    if (HasLeftCrystalHandVFX())
     {
-        HandVFX->LaunchCrystalImpact(HandLoc, GetActorRightVector() * -1.f + FVector(0.f, 0.f, 0.5f), 150.f, 10, false, 0.40f);
+        if (auto* HandVFX = GetWorld()->SpawnActor<ABlueCrystalImpactVFX>(HandLoc, FRotator::ZeroRotator, SP))
+        {
+            HandVFX->LaunchCrystalImpact(HandLoc, GetActorRightVector() * -1.f + FVector(0.f, 0.f, 0.5f), 150.f, 10, false, 0.40f);
+        }
     }
 
     // Engage Chaos Physics on SK_BlueCrystalResearcher cleanly
@@ -1696,7 +1709,7 @@ void ABlueCrystalResearcher::StartHybridDeathRagdoll()
         Body->UpdatePhysicsFilterData();
         Body->SetUseCCD(true);
 
-        if (IsRigidCrystalBone(Setup->BoneName))
+        if (IsBodyRigidCrystalBone(Setup->BoneName))
         {
             // HARD RIGID MINERAL CRYSTAL: crisp low damping, fast lively tumble & bounce!
             Body->LinearDamping = 0.04f;

@@ -4,6 +4,7 @@
 #include "../FPSGAMECharacter.h"
 #include "../Characters/VillageArtisanVitalsComponent.h"
 #include "FPSCombatHealthComponent.h"
+#include "MonsterCombatComponent.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "GameFramework/Controller.h"
@@ -12,6 +13,12 @@
 
 namespace
 {
+TArray<TWeakObjectPtr<APawn>>& PlayerAllyRegistry()
+{
+    static TArray<TWeakObjectPtr<APawn>> Registry;
+    return Registry;
+}
+
 const UVillageArtisanVitalsComponent* ArtisanVitals(const APawn* Pawn)
 {
     if (!IsValid(Pawn) || !Pawn->ActorHasTag(TEXT("NPC"))) return nullptr;
@@ -44,15 +51,62 @@ bool MonsterTargeting::IsDownedArtisan(const APawn* Pawn)
     return Vitals && Vitals->IsDowned();
 }
 
+bool MonsterTargeting::IsActivePlayerAlly(const APawn* Pawn)
+{
+    if (!IsValid(Pawn) || !Pawn->HasActorBegunPlay() || !Pawn->ActorHasTag(TEXT("PlayerAlly"))) return false;
+    if (const auto* MC = Pawn->FindComponentByClass<UMonsterCombatComponent>())
+    {
+        return !MC->IsDead();
+    }
+    return true;
+}
+
+void MonsterTargeting::RegisterPlayerAlly(APawn* Pawn)
+{
+    if (!IsValid(Pawn)) return;
+    auto& Reg = PlayerAllyRegistry();
+    Reg.RemoveAllSwap([](const TWeakObjectPtr<APawn>& W) { return !W.IsValid(); });
+    for (const auto& W : Reg)
+    {
+        if (W.Get() == Pawn) return;
+    }
+    Reg.Add(Pawn);
+}
+
+void MonsterTargeting::UnregisterPlayerAlly(APawn* Pawn)
+{
+    auto& Reg = PlayerAllyRegistry();
+    Reg.RemoveAllSwap([Pawn](const TWeakObjectPtr<APawn>& W) { return !W.IsValid() || W.Get() == Pawn; });
+}
+
+void MonsterTargeting::GatherActivePlayerAllies(UWorld* World, TArray<APawn*>& Out)
+{
+    if (!World) return;
+    auto& Reg = PlayerAllyRegistry();
+    for (int32 I = Reg.Num() - 1; I >= 0; --I)
+    {
+        APawn* P = Reg[I].Get();
+        if (!IsValid(P))
+        {
+            Reg.RemoveAtSwap(I);
+            continue;
+        }
+        if (P->GetWorld() == World && IsActivePlayerAlly(P))
+        {
+            Out.Add(P);
+        }
+    }
+}
+
 bool MonsterTargeting::IsOpponentPawn(const APawn* Pawn)
 {
-    return IsValid(Pawn) && (Pawn->IsPlayerControlled() || IsActiveArtisan(Pawn));
+    return IsValid(Pawn) && (Pawn->IsPlayerControlled() || IsActiveArtisan(Pawn) || IsActivePlayerAlly(Pawn));
 }
 
 bool MonsterTargeting::IsLivingOpponent(const APawn* Pawn)
 {
     if (!IsValid(Pawn) || !Pawn->HasActorBegunPlay()) return false;
-    if (!Pawn->IsPlayerControlled()) return IsActiveArtisan(Pawn);
+    if (!Pawn->IsPlayerControlled()) return IsActiveArtisan(Pawn) || IsActivePlayerAlly(Pawn);
     if (!Pawn->GetController() || Pawn->GetController()->GetPawn() != Pawn) return false;
     const auto* Health = Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
     return !Health || !Health->IsDead();
@@ -61,7 +115,7 @@ bool MonsterTargeting::IsLivingOpponent(const APawn* Pawn)
 void MonsterTargeting::GatherAreaOpponents(UWorld* World, const FVector& Origin, float Radius, TArray<APawn*>& Out)
 {
     // Keep player contacts even when their capsule temporarily uses a different
-    // collision profile. Artisans are ordinary Pawn query bodies in the village.
+    // collision profile. Artisans & player allies are ordinary Pawn query bodies.
     Out.Reset();
     for (auto It = World->GetPlayerControllerIterator(); It; ++It)
         if (const auto* PC = It->Get())
@@ -70,5 +124,5 @@ void MonsterTargeting::GatherAreaOpponents(UWorld* World, const FVector& Origin,
     World->OverlapMultiByObjectType(Hits, Origin, FQuat::Identity, FCollisionObjectQueryParams(ECC_Pawn),
         FCollisionShape::MakeSphere(FMath::Max(1.f,Radius)));
     for (const auto& Hit : Hits)
-        if (auto* Pawn = Cast<APawn>(Hit.GetActor()); IsActiveArtisan(Pawn)) Out.AddUnique(Pawn);
+        if (auto* Pawn = Cast<APawn>(Hit.GetActor()); IsActiveArtisan(Pawn) || IsActivePlayerAlly(Pawn)) Out.AddUnique(Pawn);
 }
