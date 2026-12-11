@@ -33,6 +33,7 @@
 #include "BlueCrystalResearcher.h"
 #include "FreshlyCorruptedResearcher.h"
 #include "BlueCrystalKnight.h"
+#include "ScorchedFireMage.h"
 #include "SymbioticHeartBoss.h"
 #include "BlueCrystalSeveredHand.h"
 #include "MonsterCombatComponent.h"
@@ -67,7 +68,18 @@ bool Get(const AActor* Target,FMonsterCoreStats& Out)
     FMonsterCoreStats S;bool bKnown=false;
     auto Fill=[&](int32 Def,int32 Mdef,int32 CritRes,double Weight,int32 Level,EMonsterRank Rank,EMonsterToughnessClass TClass)
     {S.Def=Def;S.Mdef=Mdef;S.CritRes=CritRes;S.AttrWeight=Weight;S.Level=Level;S.Rank=Rank;S.ToughnessClass=TClass;bKnown=true;};
-    if(const auto* Unknown=Cast<AUnknownHumanoid>(Target))
+    if(const auto* SFM=Cast<AScorchedFireMage>(Target))
+    {
+        if(SFM->HasAnyFlags(RF_ClassDefaultObject))
+        {
+            Fill(48,66,30,16.50,SFM->BossLevel>0?SFM->BossLevel:8,SFM->BossRank,EMonsterToughnessClass::Caster);
+        }
+        else
+        {
+            SFM->CoreStats(S);bKnown=true;
+        }
+    }
+    else if(const auto* Unknown=Cast<AUnknownHumanoid>(Target))
     {
         if(Unknown->HasAnyFlags(RF_ClassDefaultObject))return false;
         Unknown->CoreStats(S);bKnown=true;

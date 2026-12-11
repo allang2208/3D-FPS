@@ -42,7 +42,7 @@ namespace
 
 void AUnknownHumanoid::UpdateBowTactics(APawn* Target,bool bVisible)
 {
-    if (Loadout.Role!=EUnknownRole::Bow || !HasAuthority() || Controlled()) return;
+    if (!ShouldAllowBowBackupSwap() || Loadout.Role!=EUnknownRole::Bow || !HasAuthority() || Controlled()) return;
     PrepareArchery(); if (!Archery) return;
     auto& B=*Archery; const double Now=ServerTime();
     if (Dead()) return;

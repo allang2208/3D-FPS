@@ -17,7 +17,7 @@ namespace MonsterDamageBalance
     }
 }
 
-struct FFireballCast; struct FIceSpikeCast; struct FIceWallCast; struct FBlizzardCast;
+struct FFireballCast; struct FFireTornadoCast; struct FIceSpikeCast; struct FIceWallCast; struct FBlizzardCast;
 struct FLightningCast; struct FHolyLightCast; struct FFireMagicCast; struct FElectricMagicCast;
 struct FElementalArrowCast; struct FMagicArrowRainCast; struct FIlluminationArrowCast;
 namespace UnknownDamageBalance
@@ -26,6 +26,7 @@ namespace UnknownDamageBalance
     float Weapon(float Raw,FName Type,bool Gun,bool Automatic,int32 Level,float Interval,int32 Contacts=1);
     float Piercing(float Raw,int32 Level);
     void Tune(int32 Level,FFireballCast& Cast);
+    void Tune(int32 Level,FFireTornadoCast& Cast);
     void Tune(int32 Level,FIceSpikeCast& Cast);
     void Tune(int32 Level,FIceWallCast& Cast);
     void Tune(int32 Level,FBlizzardCast& Cast);

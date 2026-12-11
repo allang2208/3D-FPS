@@ -186,6 +186,11 @@
       "elite": 200,
       "lord": 600,
       "boss": 1000
+    },
+    "scorched_fire_mage": {
+      "elite": 400,
+      "lord": 600,
+      "boss": 1000
     }
   }
 }

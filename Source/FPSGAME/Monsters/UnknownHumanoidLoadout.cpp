@@ -326,6 +326,7 @@ void AUnknownHumanoid::CacheStats()
         PhysicalPenetration=FMath::Clamp(PhysicalPenetration,0.f,.2f);
         MagicPenetration=FMath::Clamp(MagicPenetration,0.f,.15f);
     }
+    OnStatsCached();
 }
 
 void AUnknownHumanoid::CoreStats(FMonsterCoreStats& Out) const

@@ -45,6 +45,7 @@ UDevelopmentSpawnComponent::UDevelopmentSpawnComponent()
     Add(TEXT("BlueCrystalResearcher"), TEXT("蓝晶受控研究员"), TEXT("/Script/FPSGAME.BlueCrystalResearcher"), 46.f);
     Add(TEXT("FreshlyCorruptedResearcher"), TEXT("刚被侵蚀的研究员（精英）"), TEXT("/Script/FPSGAME.FreshlyCorruptedResearcher"), 38.f);
     Add(TEXT("BlueCrystalKnight"), TEXT("侵蚀骑士·Анна"), TEXT("/Script/FPSGAME.BlueCrystalKnight"), 70.f);
+    Add(TEXT("ScorchedFireMage"), TEXT("侵蚀魔法师·Павел（首领）"), TEXT("/Script/FPSGAME.ScorchedFireMage"), 58.f);
     Add(TEXT("BlueCrystalSeveredHand"), TEXT("被侵蚀的左手"), TEXT("/Script/FPSGAME.BlueCrystalSeveredHand"), 48.f);
     Add(TEXT("SymbioticHeart"), TEXT("共生心脏（隐藏首领）"), TEXT("/Script/FPSGAME.SymbioticHeartBoss"), 72.f);
     Add(TEXT("WitchRebuilt"), TEXT("巫婆"), TEXT("/Script/FPSGAME.WitchRebuiltMonster"), 65.f);

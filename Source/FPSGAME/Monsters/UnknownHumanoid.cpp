@@ -6,6 +6,7 @@
 #include "../Skills/FPSElectricMagicComponent.h"
 #include "UnknownSpellCombat.h"
 #include "../Skills/FPSFireMagicComponent.h"
+#include "../Skills/FPSFireTornadoComponent.h"
 #include "../Skills/FPSBlizzardComponent.h"
 #include "MonsterAIController.h"
 #include "MonsterCombatComponent.h"
@@ -94,7 +95,7 @@ void AUnknownHumanoid::BeginPlay()
 {
     Home = GetActorLocation();
     Super::BeginPlay();
-    if (HasAuthority() && !Sheet && !Configure(EUnknownRole::Melee,10)) { Destroy(); return; }
+    if (ShouldAutoConfigureOnBeginPlay() && HasAuthority() && !Sheet && !Configure(EUnknownRole::Melee,10)) { Destroy(); return; }
     OnRep_Loadout();
 }
 
@@ -530,6 +531,7 @@ float AUnknownHumanoid::TakeDamage(float Amount, const FDamageEvent& Event, ACon
     {
         SetAction(EUnknownAction::Dead);
         if(auto* Fire=FindComponentByClass<UFPSFireMagicComponent>())Fire->FinishFireMagicForRemoval();
+        if(auto* Tornado=FindComponentByClass<UFPSFireTornadoComponent>())Tornado->FinishTornadoesForRemoval();
         if(auto* Blizzard=FindComponentByClass<UFPSBlizzardComponent>())Blizzard->FinishZonesForRemoval();
         if(auto* Electric=FindComponentByClass<UFPSElectricMagicComponent>())Electric->ClearEffects();
         if(auto* Armor=FindComponentByClass<UFPSIceArmorComponent>())Armor->FinishForRemoval();
@@ -540,10 +542,11 @@ float AUnknownHumanoid::TakeDamage(float Amount, const FDamageEvent& Event, ACon
         SetLifeSpan(12.f);
     }
     Super::TakeDamage(Applied,Event,InstigatorController,Causer);
+    OnDamagedHook(Applied, Killed);
     if (Killed)
     {
         ColdSteelSkills::NotifyKillByOwner(GetGameInstance(),InstigatorController,this);
-        ColdSteelSkills::AwardKillByOwner(GetGameInstance(),InstigatorController,this,Loadout.Level*10);
+        ColdSteelSkills::AwardKillByOwner(GetGameInstance(),InstigatorController,this,GetKillExperienceReward());
     }
     else Combat->ReceiveHit(Applied,InstigatorController?InstigatorController->GetPawn().Get():Cast<APawn>(Causer),MonsterToughness::FormOf(Event.DamageTypeClass));
     return Applied;

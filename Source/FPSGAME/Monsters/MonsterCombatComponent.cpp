@@ -51,6 +51,7 @@
 #include "BlueCrystalOreSpider.h"
 #include "BlueCrystalResearcher.h"
 #include "BlueCrystalKnight.h"
+#include "ScorchedFireMage.h"
 #include "SymbioticHeartBoss.h"
 #include "BlueCrystalSeveredHand.h"
 #include "Animation/AnimSequence.h"
@@ -141,7 +142,7 @@ bool UMonsterCombatComponent::ResolveNetworkHit(FHitResult& Hit,double At) const
 }
 bool UMonsterCombatComponent::GetVitals(float& Health,float& MaxHealth,FText& Name) const
 {
- if(const auto* Unknown=Cast<AUnknownHumanoid>(GetOwner())){Health=Unknown->Health;MaxHealth=Unknown->MaxHealth;Name=FText::FromString(TEXT("未知"));return true;}
+ if(const auto* Unknown=Cast<AUnknownHumanoid>(GetOwner())){Health=Unknown->Health;MaxHealth=Unknown->MaxHealth;Name=Unknown->GetDisplayNameText();return true;}
 
  if(const auto* Animal=Cast<AColdSteelAnimal>(GetOwner())){Health=Animal->Health;MaxHealth=Animal->MaxHealth;Name=Animal->GetDisplayName();return true;}
  if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner())){Health=HeQue->Health;MaxHealth=HeQue->MaxHealth;Name=FText::FromString(TEXT("合阙 M-36"));return true;}
@@ -200,6 +201,12 @@ bool UMonsterCombatComponent::GetShield(float& OutShield,float& OutMaxShield) co
  {
   OutShield=FMath::Max(0.f,BCK->CurrentShield);
   OutMaxShield=FMath::Max(0.f,BCK->MaxShield);
+  return OutMaxShield>0.f;
+ }
+ if(const auto* SFM=Cast<AScorchedFireMage>(GetOwner()))
+ {
+  OutShield=FMath::Max(0.f,SFM->CurrentShield);
+  OutMaxShield=FMath::Max(0.f,SFM->MaxShield);
   return OutMaxShield>0.f;
  }
  return false;
@@ -437,6 +444,7 @@ if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->Home;if(const
 void UMonsterCombatComponent::ReachedHome(){if(auto* Unknown=Cast<AUnknownHumanoid>(GetOwner());Unknown&&!Unknown->Dead())Unknown->Health=Unknown->MaxHealth;
 if(auto* HeQue=Cast<AHeQueMonster>(GetOwner());HeQue&&!HeQue->Dead()){HeQue->Health=HeQue->MaxHealth;HeQue->ForceNetUpdate();}
 if(auto* BCK=Cast<ABlueCrystalKnight>(GetOwner());BCK&&!BCK->IsDead()){BCK->Health=BCK->MaxHealth;BCK->CurrentShield=BCK->MaxShield;BCK->ReachedHome();BCK->ForceNetUpdate();}
+if(auto* SFM=Cast<AScorchedFireMage>(GetOwner());SFM&&!SFM->Dead()){SFM->Health=SFM->MaxHealth;SFM->CurrentShield=SFM->MaxShield;SFM->ForceNetUpdate();}
 if(auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner());SHB&&!SHB->IsDead()){SHB->Health=SHB->MaxHealth;SHB->ReachedHome();SHB->ForceNetUpdate();}
 if(auto* M66=Cast<AM66IncineratorMonster>(GetOwner());M66&&!M66->Dead()){M66->Health=M66->MaxHealth;M66->ForceNetUpdate();}
 if(auto* M25=Cast<AVortexCofferM25>(GetOwner());M25&&!M25->Dead())M25->Health=M25->MaxHealth;

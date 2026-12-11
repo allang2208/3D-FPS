@@ -1,0 +1,35 @@
+{
+  "batch": "ScorchedFireMageAndMirrorCloseout20261211",
+  "executed_at": "2026-12-11 22:10:24",
+  "total_files": 59,
+  "total_bytes": 22193251,
+  "total_mb": 21.17,
+  "sha256_mismatches": 0,
+  "by_drive": {
+    "D": {
+      "files": 13,
+      "bytes": 2389460,
+      "mb": 2.28
+    },
+    "F": {
+      "files": 46,
+      "bytes": 19803791,
+      "mb": 18.89
+    }
+  },
+  "removed_empty_dirs_count": 4,
+  "full_manifest_path": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\ScorchedFireMageAndMirrorCloseout20261211\\cleanup-manifest.json",
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\ScorchedFireMageAndMirrorCloseout20261211",
+    "F": "F:\\FPSGAMEData\\trash\\ScorchedFireMageAndMirrorCloseout20261211"
+  },
+  "retained_editable_sources": [
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/ScorchedFireMage/BlenderMaster/SK_ScorchedFireMage_Head_Master.blend",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/ScorchedFireMage/Authored/scorched_head_Jason.json.gz",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/ScorchedFireMage/Textures/T_ScorchedFireMage_Head_{BC,N,ORM,Emissive}.png",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/ScorchedFireMage/MotionsColab/warped_punches_60fps.json",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/ScorchedFireMage/MotionsColab/LeftPunch_R2/Candidates/pavel_lpunch_r2_v01.{npz,bvh}",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/ScorchedFireMage/MotionsColab/LeftPunch_R3/Candidates/pavel_lpunch_r3_v01.{npz,bvh}",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/QuarryCavern/UniversalEvents/EerieMirror/*"
+  ]
+}

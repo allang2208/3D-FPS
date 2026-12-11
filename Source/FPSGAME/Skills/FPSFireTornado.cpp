@@ -10,6 +10,7 @@
 #include "NetCastUtils.h"
 #include "../Dungeons/WardBreakableGlass.h"
 #include "../Monsters/MonsterCombatComponent.h"
+#include "../Monsters/UnknownSpellCombat.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../Weapons/ThermalTargetSubsystem.h"
 #include "../WorldGeneration/GrassDeform/GrassDeformSubsystem.h"
@@ -431,14 +432,22 @@ void AFPSFireTornado::TriggerEndBlast()
     GetWorld()->OverlapMultiByObjectType(Overlaps, Center, FQuat::Identity,
         FCollisionObjectQueryParams(ECC_Pawn), FCollisionShape::MakeSphere(BlastR + 90.f), Query);
 
+    const bool bMonsterCaster = UnknownSpell::IsCaster(Caster.Get());
     TSet<AActor*> Candidates;
     for (const auto& O : Overlaps)
     {
         AActor* Target = O.GetActor();
         if (!IsValid(Target) || Target == Caster.Get()) continue;
-        if (HolyLightTargets::IsFriendly(Target)) continue;
-        const auto* Combat = Target->FindComponentByClass<UMonsterCombatComponent>();
-        if (!Combat || Combat->IsDead()) continue;
+        if (bMonsterCaster)
+        {
+            if (!UnknownSpell::IsTarget(Caster.Get(), Target)) continue;
+        }
+        else
+        {
+            if (HolyLightTargets::IsFriendly(Target)) continue;
+            const auto* Combat = Target->FindComponentByClass<UMonsterCombatComponent>();
+            if (!Combat || Combat->IsDead()) continue;
+        }
 
         const FVector TargetLoc = Target->GetActorLocation();
         float CapsuleR = 32.f;
@@ -608,14 +617,22 @@ void AFPSFireTornado::DamageScan()
     GetWorld()->OverlapMultiByObjectType(Overlaps, Center, FQuat::Identity,
         FCollisionObjectQueryParams(ECC_Pawn), FCollisionShape::MakeSphere(FMath::Max(SearchR, HalfH)), Query);
 
+    const bool bMonsterCaster = UnknownSpell::IsCaster(Caster.Get());
     TSet<AActor*> Candidates;
     for (const auto& O : Overlaps)
     {
         AActor* Target = O.GetActor();
         if (!IsValid(Target) || Target == Caster.Get()) continue;
-        if (HolyLightTargets::IsFriendly(Target)) continue;
-        const auto* Combat = Target->FindComponentByClass<UMonsterCombatComponent>();
-        if (!Combat || Combat->IsDead()) continue;
+        if (bMonsterCaster)
+        {
+            if (!UnknownSpell::IsTarget(Caster.Get(), Target)) continue;
+        }
+        else
+        {
+            if (HolyLightTargets::IsFriendly(Target)) continue;
+            const auto* Combat = Target->FindComponentByClass<UMonsterCombatComponent>();
+            if (!Combat || Combat->IsDead()) continue;
+        }
 
         const FVector TargetLoc = Target->GetActorLocation();
         float CapsuleR = 32.f;

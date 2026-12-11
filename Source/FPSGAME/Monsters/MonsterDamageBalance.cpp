@@ -1,5 +1,6 @@
 #include "MonsterDamageBalance.h"
 #include "../Skills/FireballTypes.h"
+#include "../Skills/FireTornadoTypes.h"
 #include "../Skills/IceSpikeTypes.h"
 #include "../Skills/IceWallTypes.h"
 #include "../Skills/BlizzardTypes.h"
@@ -68,6 +69,17 @@ void UnknownDamageBalance::Tune(int32 Level,FFireballCast& C)
     C.BurnMagicAttack=FMath::Min(C.BurnMagicAttack,Burn/FMath::Max(.01f,C.BurnMultiplier));
     C.SpecBurnMagicAttack=FMath::Min(C.SpecBurnMagicAttack,Burn/FMath::Max(.01f,C.SpecBurnMultiplier));
     C.SpecBurnStacks=FMath::Min(C.SpecBurnStacks,1);
+}
+void UnknownDamageBalance::Tune(int32 Level,FFireTornadoCast& C)
+{
+    const float Factor=Magic(C);
+    const float TickBudget=Tier(Level,14,18,22);
+    C.Damage=Limit(C.Damage*Factor,TickBudget);
+    if(C.EndBlastDamage>0.f)C.EndBlastDamage=Limit(C.EndBlastDamage*Factor,Tier(Level,54,68,82));
+    const float BurnMul=FMath::Max(C.BurnMultiplier,C.PendantBurnMultiplier);
+    if(BurnMul>0.f)C.MagicAttack=FMath::Min(C.MagicAttack,Tier(Level,2,3,4)/FMath::Max(.01f,BurnMul));
+    C.BurnStacks=FMath::Min(C.BurnStacks,1);
+    C.EndBlastStunSeconds=FMath::Min(C.EndBlastStunSeconds,.75f);
 }
 void UnknownDamageBalance::Tune(int32 Level,FIceSpikeCast& C)
 {

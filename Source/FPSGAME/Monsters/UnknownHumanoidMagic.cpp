@@ -1,5 +1,6 @@
 #include "UnknownHumanoid.h"
 #include "MonsterDamageBalance.h"
+#include "MonsterSpellAim.h"
 #include "UnknownSpellCombat.h"
 #include "GameFramework/Controller.h"
 #include "../Combat/CombatStatusFormula.h"
@@ -12,6 +13,9 @@
 #include "../Skills/FPSFireballComponent.h"
 #include "../Skills/FPSFireballProjectile.h"
 #include "../Skills/FPSFireMagicComponent.h"
+#include "../Skills/FPSFireTornadoComponent.h"
+#include "../Skills/FireTornadoPath.h"
+#include "Components/CapsuleComponent.h"
 #include "../Skills/FPSHolyLightComponent.h"
 #include "../Skills/FPSIceArmorComponent.h"
 #include "../Skills/FPSIceSpikeComponent.h"
@@ -23,7 +27,7 @@
 
 namespace
 {
-enum class ESpell : uint8 { Fireball, Spikes, Wall, Blizzard, Lightning, Holy, Haste, IceArmor, Meteor, FlameArmor, Breath, Domain, Lance };
+enum class ESpell : uint8 { Fireball, FireTornado, Spikes, Wall, Blizzard, Lightning, Holy, Haste, IceArmor, Meteor, FlameArmor, Breath, Domain, Lance };
 struct FChoice
 {
     ESpell Spell;
@@ -57,26 +61,52 @@ struct FUnknownSpellbook
     FLightningHasteCast Haste;
     FIceArmorCast IceArmor;
     FFireMagicCast Meteor, FlameArmor, Breath;
+    FFireTornadoCast FireTornado;
     FElectricMagicCast Domain,Lance;
 };
 
 void AUnknownHumanoid::PrepareMagic()
 {
     if (!HasAuthority() || !Sheet || Spellbook || Loadout.Role!=EUnknownRole::Magic) return;
+    PrepareMagicForSheet(Sheet.Get(), nullptr);
+}
+
+void AUnknownHumanoid::PrepareMagicForSheet(UColdSteelStatusModel* MagicSheet, const TMap<FName, int32>* LearnedSpellLevels)
+{
+    if (!HasAuthority() || !MagicSheet || Spellbook) return;
     Spellbook=MakeShared<FUnknownSpellbook>();
     auto& B=*Spellbook;
-    const int32 Rank=FMath::Clamp(Loadout.Level/10,1,3);
-    Spell=Sheet->FireballStats(Rank);
-    B.Spikes=Sheet->IceSpikeStats(Rank); B.Wall=Sheet->IceWallStats(Rank);
-    B.Blizzard=Sheet->BlizzardStats(Rank); B.Lightning=Sheet->LightningStats(Rank);
-    B.Holy=Sheet->HolyLightStats(Rank,false); B.Haste=Sheet->LightningHasteStats(Rank);
-    B.IceArmor=Sheet->IceArmorStats(Rank);
-    B.Meteor=Sheet->FireMagicStats(TEXT("meteor"),Rank);
-    B.FlameArmor=Sheet->FireMagicStats(TEXT("flameArmor"),Rank);
-    B.Breath=Sheet->FireMagicStats(TEXT("dragonBreath"),Rank);
-    B.Domain=Sheet->ElectricMagicStats(TEXT("stormDomain"),Rank,false);
-    B.Lance=Sheet->ElectricMagicStats(TEXT("thunderLance"),Rank,false);
+    const int32 DefaultRank=FMath::Clamp(Loadout.Level/10,1,3);
+    auto RankFor=[&](FName SkillId) -> int32
+    {
+        if (!LearnedSpellLevels) return DefaultRank;
+        if (const int32* Lvl=LearnedSpellLevels->Find(SkillId); Lvl && *Lvl>0)
+            return FMath::Clamp(*Lvl,1,5);
+        return 0;
+    };
+    const bool bFilterByLearned = (LearnedSpellLevels != nullptr);
+    auto Allowed=[&](FName SkillId) -> bool
+    {
+        return !bFilterByLearned || RankFor(SkillId) > 0;
+    };
+
+    const int32 FireballRank = FMath::Max(1, RankFor(TEXT("fireball")));
+    Spell=MagicSheet->FireballStats(FireballRank);
+    B.Spikes=MagicSheet->IceSpikeStats(FMath::Max(1, RankFor(TEXT("iceSpike"))));
+    B.Wall=MagicSheet->IceWallStats(FMath::Max(1, RankFor(TEXT("iceWall"))));
+    B.Blizzard=MagicSheet->BlizzardStats(FMath::Max(1, RankFor(TEXT("blizzard"))));
+    B.Lightning=MagicSheet->LightningStats(FMath::Max(1, RankFor(TEXT("lightningStrike"))));
+    B.Holy=MagicSheet->HolyLightStats(FMath::Max(1, RankFor(TEXT("holyLight"))),false);
+    B.Haste=MagicSheet->LightningHasteStats(FMath::Max(1, RankFor(TEXT("lightningHaste"))));
+    B.IceArmor=MagicSheet->IceArmorStats(FMath::Max(1, RankFor(TEXT("iceArmor"))));
+    B.Meteor=MagicSheet->FireMagicStats(TEXT("meteor"),FMath::Max(1, RankFor(TEXT("meteor"))));
+    B.FlameArmor=MagicSheet->FireMagicStats(TEXT("flameArmor"),FMath::Max(1, RankFor(TEXT("flameArmor"))));
+    B.Breath=MagicSheet->FireMagicStats(TEXT("dragonBreath"),FMath::Max(1, RankFor(TEXT("dragonBreath"))));
+    B.FireTornado=MagicSheet->FireTornadoStats(FMath::Max(1, RankFor(TEXT("fireTornado"))));
+    B.Domain=MagicSheet->ElectricMagicStats(TEXT("stormDomain"),FMath::Max(1, RankFor(TEXT("stormDomain"))),false);
+    B.Lance=MagicSheet->ElectricMagicStats(TEXT("thunderLance"),FMath::Max(1, RankFor(TEXT("thunderLance"))),false);
     UnknownDamageBalance::Tune(Loadout.Level,Spell);
+    UnknownDamageBalance::Tune(Loadout.Level,B.FireTornado);
     UnknownDamageBalance::Tune(Loadout.Level,B.Spikes);
     UnknownDamageBalance::Tune(Loadout.Level,B.Wall);
     UnknownDamageBalance::Tune(Loadout.Level,B.Blizzard);
@@ -88,8 +118,11 @@ void AUnknownHumanoid::PrepareMagic()
     UnknownDamageBalance::Tune(Loadout.Level,B.Domain,false);
     UnknownDamageBalance::Tune(Loadout.Level,B.Lance,true);
     auto Add=[&](ESpell Type,FName Id,const auto& Stats,float Range)
-    { B.Choices.Add({Type,Id,Stats.Cooldown,Range,Stats.CastSpeed}); };
+    {
+        if (Allowed(Id)) B.Choices.Add({Type,Id,Stats.Cooldown,Range,Stats.CastSpeed});
+    };
     Add(ESpell::Fireball,TEXT("fireball"),Spell,Spell.Range);
+    Add(ESpell::FireTornado,TEXT("fireTornado"),B.FireTornado,B.FireTornado.Distance);
     Add(ESpell::Spikes,TEXT("iceSpike"),B.Spikes,B.Spikes.Range);
     Add(ESpell::Wall,TEXT("iceWall"),B.Wall,B.Wall.Range);
     Add(ESpell::Blizzard,TEXT("blizzard"),B.Blizzard,B.Blizzard.Range);
@@ -102,17 +135,78 @@ void AUnknownHumanoid::PrepareMagic()
     Add(ESpell::Breath,TEXT("dragonBreath"),B.Breath,B.Breath.Radius);
     Add(ESpell::Domain,TEXT("stormDomain"),B.Domain.Hit,B.Domain.Radius);
     Add(ESpell::Lance,TEXT("thunderLance"),B.Lance.Hit,B.Lance.Hit.Range);
-    Install<UFPSIceSpikeComponent>(this); Install<UFPSIceWallComponent>(this);
-    Install<UFPSBlizzardComponent>(this); Install<UFPSLightningComponent>(this);
-    Install<UFPSHolyLightComponent>(this); Install<UFPSIceArmorComponent>(this);
-    Install<UFPSLightningHasteComponent>(this); Install<UFPSFireMagicComponent>(this);
-    Install<UFPSElectricMagicComponent>(this);
+
+    // If a player equipped a staff/spellbook without leveling spells yet, ensure baseline combat magic works cleanly!
+    if (B.Choices.IsEmpty())
+    {
+        B.Choices.Add({ESpell::Fireball,TEXT("fireball"),Spell.Cooldown,Spell.Range,Spell.CastSpeed});
+        B.Choices.Add({ESpell::Spikes,TEXT("iceSpike"),B.Spikes.Cooldown,B.Spikes.Range,B.Spikes.CastSpeed});
+        B.Choices.Add({ESpell::Lightning,TEXT("lightningStrike"),B.Lightning.Cooldown,B.Lightning.Range,B.Lightning.CastSpeed});
+    }
+
+    if (!FindComponentByClass<UFPSFireballComponent>())
+    {
+        Fireball=NewObject<UFPSFireballComponent>(this,TEXT("UnknownFireball"));
+        AddInstanceComponent(Fireball);
+        Fireball->RegisterComponent();
+    }
+    if (!FindComponentByClass<UFPSIceSpikeComponent>()) Install<UFPSIceSpikeComponent>(this);
+    if (!FindComponentByClass<UFPSIceWallComponent>()) Install<UFPSIceWallComponent>(this);
+    if (!FindComponentByClass<UFPSBlizzardComponent>()) Install<UFPSBlizzardComponent>(this);
+    if (!FindComponentByClass<UFPSLightningComponent>()) Install<UFPSLightningComponent>(this);
+    if (!FindComponentByClass<UFPSHolyLightComponent>()) Install<UFPSHolyLightComponent>(this);
+    if (!FindComponentByClass<UFPSIceArmorComponent>()) Install<UFPSIceArmorComponent>(this);
+    if (!FindComponentByClass<UFPSLightningHasteComponent>()) Install<UFPSLightningHasteComponent>(this);
+    if (!FindComponentByClass<UFPSFireMagicComponent>()) Install<UFPSFireMagicComponent>(this);
+    if (!FindComponentByClass<UFPSFireTornadoComponent>()) Install<UFPSFireTornadoComponent>(this);
+    if (!FindComponentByClass<UFPSElectricMagicComponent>()) Install<UFPSElectricMagicComponent>(this);
+}
+
+void AUnknownHumanoid::OverrideMagicCooldown(FName SkillId, float CooldownSeconds)
+{
+    if (!Spellbook) return;
+    for (FChoice& C : Spellbook->Choices)
+    {
+        if (C.Id == SkillId)
+        {
+            C.Cooldown = FMath::Max(0.5f, CooldownSeconds);
+            break;
+        }
+    }
+}
+
+bool AUnknownHumanoid::HasReadySelfHealMagic() const
+{
+    if (!Spellbook) return false;
+    const double Now = ServerTime();
+    for (const FChoice& C : Spellbook->Choices)
+    {
+        if (C.Spell == ESpell::Holy && Now >= FMath::Max(C.Available, C.RetryAfter))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool AUnknownHumanoid::HasReadyOffensiveMagic(float TargetDistance) const
+{
+    if (!Spellbook) return false;
+    const double Now = ServerTime();
+    for (const FChoice& C : Spellbook->Choices)
+    {
+        if (Now < FMath::Max(C.Available, C.RetryAfter)) continue;
+        if (C.Spell == ESpell::Wall || C.Spell == ESpell::IceArmor || C.Spell == ESpell::Haste) continue;
+        if (TargetDistance <= C.Range * 1.05f) return true;
+    }
+    return false;
 }
 
 bool AUnknownHumanoid::HasChosenMagic() const
 {
     return Spellbook && Spellbook->Choices.IsValidIndex(Spellbook->Selected);
 }
+
 bool AUnknownHumanoid::SelfCast() const { return HasChosenMagic() && Spellbook->bSelf; }
 FName AUnknownHumanoid::ChosenMagicId() const
 {
@@ -187,9 +281,16 @@ void AUnknownHumanoid::SelectMagic(float Distance,bool bVisible)
         case ESpell::Blizzard:
             if (Cluster || Immobilized) Score+=1.f;
             break;
+        case ESpell::Fireball:
+            Score += 0.25f;
+            break;
         case ESpell::Meteor:
             if (Cluster || Immobilized) Score+=1.f;
             else if (SlowTarget) Score+=.45f;
+            else Score+=.35f;
+            break;
+        case ESpell::FireTornado:
+            if (Distance >= 240.f && Distance <= C.Range * 0.92f) Score += Cluster ? 1.15f : 0.72f;
             break;
         case ESpell::Lance:
             if (!CanPlant) continue;
@@ -212,13 +313,11 @@ void AUnknownHumanoid::SelectMagic(float Distance,bool bVisible)
         case ESpell::Haste:
             Self=true; Score+=Pressed?1.1f:Distance>Spell.Range?.6f:(bVisible?-.45f:.45f); break;
         case ESpell::FlameArmor: case ESpell::Domain:
-            // Both effects are centred on the caster. Only spend a cast on a visible opponent inside the effect.
-            if (!bVisible || Distance>C.Range) continue;
-            // These effects follow their caster. Once chosen near a threat,
-            // keep withdrawing while applying them instead of adopting their
-            // short damage radius as a new pursuit/standing distance.
+            // Both effects are centred on the caster. Use predictive closing distance so the caster ignites
+            // FlameArmor proactively as an opponent rushes into aura range!
+            if (!bVisible || (Distance - FMath::Max(0.f, Closing) * 0.45f) > C.Range) continue;
             Self=true;
-            Score+=C.Spell==ESpell::Domain && Cluster ? 1.2f : .5f;
+            Score+=C.Spell==ESpell::Domain && Cluster ? 1.2f : .55f;
             break;
         case ESpell::Breath:
             if (Distance<C.Range*.88f) Score+=Cluster || Immobilized ? 1.f : .6f;
@@ -270,6 +369,25 @@ bool AUnknownHumanoid::ReleaseMagic(APawn* Target,FVector Aim)
             {
                 Orb->LaunchAt(Aim,Target); Cast=Orb->IsFlying();
             } break;
+        case ESpell::FireTornado:
+        {
+            if (auto* TornadoComp = FindComponentByClass<UFPSFireTornadoComponent>())
+            {
+                const float HalfH = GetCapsuleComponent() ? GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 92.f;
+                const FVector CasterBase(GetActorLocation().X, GetActorLocation().Y, GetActorLocation().Z - HalfH);
+                const FVector LeadTarget = MonsterSpellAim::LaunchAim(
+                    this, Target, CasterBase + FVector(0.f, 0.f, 70.f), Target->GetActorLocation(),
+                    FMath::Max(180.f, B.FireTornado.MoveSpeed), B.FireTornado.Distance, 0.f);
+                FVector Fwd = (LeadTarget - GetActorLocation()).GetSafeNormal2D();
+                if (Fwd.IsNearlyZero()) Fwd = (Aim - GetActorLocation()).GetSafeNormal2D();
+                if (Fwd.IsNearlyZero()) Fwd = GetActorForwardVector().GetSafeNormal2D();
+                if (Fwd.IsNearlyZero()) Fwd = FVector::ForwardVector;
+                Req.AimAxis = Fwd;
+                Req.AimPoint = CasterBase + Fwd * 130.f;
+                Cast = TornadoComp->NetCommitTornado(this, Req, Sheet, B.FireTornado);
+            }
+            break;
+        }
         case ESpell::Spikes:
             if(auto* V=FindComponentByClass<UFPSIceSpikeComponent>()->SpawnVolleyForCast(this,B.Spikes))
             { V->LaunchAt(Aim,Target); Cast=V->IsFlying(); } break;
@@ -289,21 +407,17 @@ bool AUnknownHumanoid::ReleaseMagic(APawn* Target,FVector Aim)
         case ESpell::Meteor:
         {
             Req.AimNormal=FVector::UpVector;
-            // The meteor has a fixed fall time at a ground location. Lock a visible
-            // floor under the forecast, falling back to the original point when invalid.
-            const FVector Travel=Target->GetVelocity()*FVector(1,1,0)*B.Meteor.FallSeconds;
-            if (!Travel.IsNearlyZero())
+            // Wall-clamped predictive meteor drop along target's live velocity across Meteor.FallSeconds!
+            const FVector PredictedPos = MonsterSpellAim::PredictTargetPosition(this, Target, B.Meteor.FallSeconds, 460.f, 0.90f);
+            FHitResult Floor;
+            if (BlizzardEnvironment::Floor(this, PredictedPos, 110.f, 200.f, Floor))
             {
-                FHitResult Floor;
-                if (BlizzardEnvironment::Floor(this,Req.AimPoint+Travel,90.f,160.f,Floor))
+                FVector Point = Floor.ImpactPoint, Normal = Floor.ImpactNormal;
+                FString Failure;
+                if (MeteorGround::Validate(this, B.Meteor.Range, Point, Normal, true, Failure))
                 {
-                    FVector Point=Floor.ImpactPoint, Normal=Floor.ImpactNormal;
-                    FString Failure;
-                    if (MeteorGround::Validate(this,B.Meteor.Range,Point,Normal,true,Failure))
-                    {
-                        Req.AimPoint=Point;
-                        Req.AimNormal=Normal;
-                    }
+                    Req.AimPoint = Point;
+                    Req.AimNormal = Normal;
                 }
             }
             Cast=FindComponentByClass<UFPSFireMagicComponent>()->NetRelease(this,Req,Sheet,B.Meteor);
@@ -311,11 +425,15 @@ bool AUnknownHumanoid::ReleaseMagic(APawn* Target,FVector Aim)
         }
         case ESpell::FlameArmor: Cast=FindComponentByClass<UFPSFireMagicComponent>()->NetRelease(this,Req,Sheet,B.FlameArmor); break;
         case ESpell::Breath:
-            if(GetController())GetController()->SetControlRotation(Req.AimNormal.Rotation());
+        {
+            const FVector LeadBreathPt = MonsterSpellAim::PredictTargetPosition(this, Target, 0.32f, 240.f, 0.80f) + FVector(0.f, 0.f, 14.f);
+            const FVector BreathDir = (LeadBreathPt - GetPawnViewLocation()).GetSafeNormal();
+            if(GetController())GetController()->SetControlRotation((BreathDir.IsNearlyZero() ? Req.AimNormal : BreathDir).Rotation());
             Req.AimPoint=FVector(75,15,0);
             Cast=FindComponentByClass<UFPSFireMagicComponent>()->NetRelease(this,Req,Sheet,B.Breath);
             if(Cast) { Motion.Duration=ServerTime()-Motion.Started+B.Breath.Duration+Motion.Recovery; ForceNetUpdate(); }
             break;
+        }
         case ESpell::Domain: Cast=FindComponentByClass<UFPSElectricMagicComponent>()->NetRelease(this,Req,Sheet,B.Domain); break;
         case ESpell::Lance:
             Req.Charge=FMath::Clamp(Motion.Windup,B.Lance.MinCharge,B.Lance.MaxCharge);

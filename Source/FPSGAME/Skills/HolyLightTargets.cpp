@@ -46,7 +46,7 @@ bool HolyLightTargets::IsZombie(const AActor* Target)
     return Target&&(Target->ActorHasTag(TEXT("Zombie"))||Target->ActorHasTag(TEXT("NurseZombie"))
         ||Target->ActorHasTag(TEXT("FatZombie"))||Target->ActorHasTag(TEXT("SpitterZombie"))
         ||Target->ActorHasTag(TEXT("MinerZombie"))||Target->ActorHasTag(TEXT("HammerMinerZombie"))||Target->ActorHasTag(TEXT("LanternMinerZombie"))||Target->ActorHasTag(TEXT("DemolisherMinerZombie"))
-        ||Target->ActorHasTag(TEXT("ForemanZombie"))||Target->ActorHasTag(TEXT("SupportBeamBrute"))||Target->ActorHasTag(TEXT("BlueCrystalOreSpider"))||Target->ActorHasTag(TEXT("BlueCrystalResearcher"))||Target->ActorHasTag(TEXT("FreshlyCorruptedResearcher"))||Target->ActorHasTag(TEXT("BlueCrystalKnight"))||Target->ActorHasTag(TEXT("BlueCrystalSeveredHand"))||Target->ActorHasTag(TEXT("InfectedDog"))
+        ||Target->ActorHasTag(TEXT("ForemanZombie"))||Target->ActorHasTag(TEXT("SupportBeamBrute"))||Target->ActorHasTag(TEXT("BlueCrystalOreSpider"))||Target->ActorHasTag(TEXT("BlueCrystalResearcher"))||Target->ActorHasTag(TEXT("FreshlyCorruptedResearcher"))||Target->ActorHasTag(TEXT("BlueCrystalKnight"))||Target->ActorHasTag(TEXT("ScorchedFireMage"))||Target->ActorHasTag(TEXT("BlueCrystalSeveredHand"))||Target->ActorHasTag(TEXT("InfectedDog"))
         ||Target->ActorHasTag(TEXT("Undead"))||Target->ActorHasTag(TEXT("HandBrain"))
         ||Target->ActorHasTag(TEXT("Mutant3"))||Target->ActorHasTag(TEXT("Witch")));
 }

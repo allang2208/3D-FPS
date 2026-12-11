@@ -303,6 +303,7 @@ struct FUnknownHumanoidAnimProxy : FAnimInstanceProxy
     bool bLastBlades=false;
     bool bGunAiming=false;
     uint16 ActionSerial = 0;
+    uint32 SeenClipsRevision = 0;
     TMap<const UAnimSequence*, FPSBodyAnimation::FStrideTiming> Strides;
     float GaitCycles = 0.f, Heading = 0.f;
     bool bHasHeading = false;
@@ -370,11 +371,19 @@ struct FUnknownHumanoidAnimProxy : FAnimInstanceProxy
         const auto* Pawn = Cast<AUnknownHumanoid>(Instance->TryGetPawnOwner());
         if (!Pawn || !Pawn->bVisualReady) return;
 
-        if (!Idle.GetSequence())
+        if (!Idle.GetSequence() || SeenClipsRevision != Pawn->ClipsRevision)
         {
+            const bool bSwapped = (SeenClipsRevision != 0 && SeenClipsRevision != Pawn->ClipsRevision);
+            SeenClipsRevision = Pawn->ClipsRevision;
             Idle.SetSequence(Pawn->Clips.FindRef(TEXT("Idle")));
             StaffCarry.SetSequence(Pawn->Clips.FindRef(TEXT("StaffCarry")));
             BookCarry.SetSequence(Pawn->Clips.FindRef(TEXT("BookCarry")));
+            Strides.Reset();
+            Implements.FingerSourceCount = INDEX_NONE;
+            if (bSwapped)
+            {
+                Transition.RequestBlend(0.22f);
+            }
         }
 
         if (Pawn->Loadout.Role==EUnknownRole::Bow)
@@ -453,7 +462,8 @@ struct FUnknownHumanoidAnimProxy : FAnimInstanceProxy
         const float WalkDistance=FMath::Lerp(Timing(WA).Distance(300.f),Timing(WB).Distance(300.f),Walk.Alpha);
         const float RunDistance=FMath::Lerp(Timing(RA).Distance(RA==WA?300.f:600.f),Timing(RB).Distance(RB==WB?300.f:600.f),Run.Alpha);
         const float CrouchDistance=HasCrouch?FMath::Lerp(Timing(CA).Distance(150.f),Timing(CB).Distance(150.f),CrouchWalk.Alpha):WalkDistance;
-        const float Distance=FMath::Lerp(FMath::Lerp(WalkDistance,RunDistance,Pace.Alpha),CrouchDistance,CrouchBlend.Alpha);
+        const float MeshScale = Instance->GetSkelMeshComponent() ? FMath::Max(0.25f, Instance->GetSkelMeshComponent()->GetRelativeScale3D().Z) : 1.f;
+        const float Distance=FMath::Lerp(FMath::Lerp(WalkDistance,RunDistance,Pace.Alpha),CrouchDistance,CrouchBlend.Alpha)*MeshScale;
         GaitCycles=FMath::Fmod(GaitCycles+Dt*Speed/FMath::Max(Distance,1.f),12.f);
         const auto Sample=[&](FAnimNode_SequenceEvaluator_Standalone& Player,UAnimSequence* Clip)
         {
@@ -465,7 +475,9 @@ struct FUnknownHumanoidAnimProxy : FAnimInstanceProxy
         CrouchIdle.SetSequence(HasCrouch?CI:Idle.GetSequence());CrouchIdle.SetExplicitTime(0.f);
 
         const FUnknownMotion& Motion = Pawn->Motion;
-        const bool bLiveLegs=Motion.Action!=EUnknownAction::Dead && Motion.Action!=EUnknownAction::Stagger;
+        const bool bPavelFullBodyPunch = (Motion.Action == EUnknownAction::Swing)
+            && (Motion.Skill == TEXT("PavelLeftPunch") || Motion.Skill == TEXT("PavelLeftPunchCharge"));
+        const bool bLiveLegs=Motion.Action!=EUnknownAction::Dead && Motion.Action!=EUnknownAction::Stagger && !bPavelFullBodyPunch;
         const bool bHammer=Pawn->Clips.Contains(TEXT("HammerSwing"));
         const bool bSword=Pawn->Loadout.Role==EUnknownRole::Melee&&!bHammer&&!Pawn->Clips.Contains(TEXT("BladeSwing"));
         Transition.bPairedGrip=(bHammer||bSword)&&bLiveLegs;
@@ -479,8 +491,9 @@ struct FUnknownHumanoidAnimProxy : FAnimInstanceProxy
                 Motion.Action!=EUnknownAction::Swing,Dt);
         Implements.bHolding=(Pawn->Loadout.Role==EUnknownRole::Magic || Pawn->bBowBlades) && Motion.Action!=EUnknownAction::Dead && Motion.Action!=EUnknownAction::Stagger;
         const bool GunFingers=Pawn->Loadout.Role==EUnknownRole::Gun&&Pawn->bHasGunSupport;
-        Implements.bFitFingers=bLiveLegs&&(Implements.bHolding||Pawn->Loadout.Role==EUnknownRole::Melee||GunFingers);
-        const bool RightOnly=GunFingers&&Motion.Action==EUnknownAction::Reload;
+        Implements.bFitFingers=(Motion.Action!=EUnknownAction::Dead && Motion.Action!=EUnknownAction::Stagger)
+            && (Implements.bHolding||Pawn->Loadout.Role==EUnknownRole::Melee||GunFingers);
+        const bool RightOnly=(GunFingers&&Motion.Action==EUnknownAction::Reload) || bPavelFullBodyPunch;
         if(Implements.FingerSourceCount!=Pawn->ImplementFingers.Num()||Implements.bRightFingersOnly!=RightOnly)
         {
             Implements.FingerSourceCount=Pawn->ImplementFingers.Num();Implements.bRightFingersOnly=RightOnly;
@@ -495,7 +508,8 @@ struct FUnknownHumanoidAnimProxy : FAnimInstanceProxy
         }
         if (Implements.bHolding)
         {
-            Implements.BlendWeights[0]=StaffCarry.GetSequence() && Motion.Action!=EUnknownAction::Cast ? 1.f : 0.f;
+            const bool bCustomFullBodyArm = (Motion.Action == EUnknownAction::Cast) || bPavelFullBodyPunch;
+            Implements.BlendWeights[0]=StaffCarry.GetSequence() && !bCustomFullBodyArm ? 1.f : 0.f;
             Implements.BlendWeights[1]=BookCarry.GetSequence() ? 1.f : 0.f;
         }
         float Start = Motion.Started, Duration = Motion.Duration;
@@ -503,7 +517,20 @@ struct FUnknownHumanoidAnimProxy : FAnimInstanceProxy
         FName Key;
         switch (Motion.Action)
         {
-        case EUnknownAction::Swing: Key = Pawn->bBowBlades?TEXT("DualSwing"):bHammer?TEXT("HammerSwing"):Pawn->Clips.Contains(TEXT("BladeSwing"))?TEXT("BladeSwing"):TEXT("Swing"); break;
+        case EUnknownAction::Swing:
+            if (Motion.Skill == TEXT("PavelLeftPunchCharge") && Pawn->Clips.Contains(TEXT("LeftPunchCharge")))
+            {
+                Key = TEXT("LeftPunchCharge");
+            }
+            else if (bPavelFullBodyPunch && Pawn->Clips.Contains(TEXT("LeftPunch")))
+            {
+                Key = TEXT("LeftPunch");
+            }
+            else
+            {
+                Key = Pawn->bBowBlades?TEXT("DualSwing"):bHammer?TEXT("HammerSwing"):Pawn->Clips.Contains(TEXT("BladeSwing"))?TEXT("BladeSwing"):(Pawn->Loadout.Role==EUnknownRole::Magic && Pawn->Clips.Contains(TEXT("StaffStrike")))?TEXT("StaffStrike"):TEXT("Swing");
+            }
+            break;
         case EUnknownAction::DrawBow:
             if (Now<Start+Motion.Preparation) { Key=TEXT("BowDraw"); Duration=Motion.Preparation; }
             else if (Now<Start+Motion.Windup && Pawn->Clips.Contains(TEXT("BowHold")))
@@ -512,7 +539,9 @@ struct FUnknownHumanoidAnimProxy : FAnimInstanceProxy
             else { Key=TEXT("BowRelease"); Start+=Motion.Windup; Duration-=Motion.Windup; }
             break;
         case EUnknownAction::Reload: Key = TEXT("Reload"); break;
-        case EUnknownAction::Stagger: Key = TEXT("Stagger"); break;
+        case EUnknownAction::Stagger:
+            Key = (Motion.Duration >= 1.2f && Pawn->Clips.Contains(TEXT("StunLoop"))) ? TEXT("StunLoop") : TEXT("Stagger");
+            break;
         case EUnknownAction::Dead: Key = TEXT("Dead"); break;
         case EUnknownAction::Cast:
             if (Now < Start + Motion.Preparation) { Key = TEXT("Gather"); Duration=Motion.Preparation; }
@@ -531,7 +560,7 @@ struct FUnknownHumanoidAnimProxy : FAnimInstanceProxy
         auto* Clip = Key.IsNone() ? nullptr : Pawn->Clips.FindRef(Key).Get();
         Layers.bTravelOnly = !Clip;
         if (!Clip) return;
-        Action.SetLoopAnimation(Key==TEXT("BowHold"));
+        Action.SetLoopAnimation(Key==TEXT("BowHold") || Key==TEXT("StunLoop"));
 
         Layers.BlendWeights[0] = bLiveLegs ? FMath::Max(TravelWeight,CrouchBlend.Alpha) : 0.f;
         // While swinging, the stationary end of this blend is the attack's own stance.
@@ -592,6 +621,16 @@ struct FUnknownHumanoidAnimProxy : FAnimInstanceProxy
             const float Length=Clip->GetPlayLength();
             const float Position=HammerPlayback.Advance(State,Dt,Length,HammerContact*Length,HammerRelease*Length);
             Action.SetPlayRate(0.f); Action.SetStartPosition(Position); Action.SetAccumulatedTime(Position);
+        }
+        else if (Motion.Action==EUnknownAction::Swing && (Key==TEXT("LeftPunch") || Key==TEXT("LeftPunchCharge")) && Motion.Duration>0.f)
+        {
+            // Exact 1:1 authored clock for Pavel's Colab 0.55s raised-left-fist windup -> full-body lunge punch!
+            const float Length = Clip->GetPlayLength();
+            const float Progress = FMath::Clamp((Now - Start) / Motion.Duration, 0.f, 1.f);
+            const float Position = Progress * Length;
+            Action.SetPlayRate(0.f);
+            Action.SetStartPosition(Position);
+            Action.SetAccumulatedTime(Position);
         }
         else if (Motion.Action==EUnknownAction::Swing && Motion.Duration>0.f)
         {

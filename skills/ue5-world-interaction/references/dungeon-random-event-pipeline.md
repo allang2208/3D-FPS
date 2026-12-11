@@ -45,3 +45,9 @@
   - 藏宝室内地形高度图统一压平下沉至 `-10 cm` 平盆（`calm = 1.0` 清零宏起伏），彻底杜绝灰岩地面穿帮吞没金币前坡；开放单面网格（如金币丘）在 Blender 导出前必须断言 `sum(f.normal.z) > 0` 防背面剔除；
   - UE 5.8 Python 构建材质时：对 `TextureSample` 必须使用 `"RGB"` / `"R"` 等显式引脚名（不能用 `""`）、`MaterialExpressionCustom` 默认输出引脚为 `""`（不能写 `"return"`）、`srgb=False` 的 `TC_GRAYSCALE` 高度图**必须使用 `SAMPLERTYPE_LINEAR_GRAYSCALE`**（错用 `SAMPLERTYPE_GRAYSCALE` 会导致 SM6 编译静默回退 `WorldGridMaterial` 棋盘格），且每根连线外包 `must_wire(...)` 断言；
   - 底层 POM 金币丘保留 Non-Nanite + 3 LODs，表层高密不透明静态 3D 立体散币（`SM_CAV_TreasureVault_HeroCoins`，`100k+` 三角、无 WPO/POM）开启 **无损 Nanite ON + `used_with_nanite=True`**，兼顾近距立体感与 GPU 光栅性能。
+
+## 7. 绑定优先零重复事件匹配、实景镜面剪影与矿洞 R12 多首领池（`2026-12-11`）
+
+- **绑定优先 Kuhn 二分图匹配 + 全局零重复路由（`DungeonEventPoolRouter.cpp`）**：当事件库同时包含专属房型绑定事件（如潮湿溶洞/纯岩壁藏宝库/祭坛）与通用事件（如 `eerieMirror`）时，先对有房型约束的候选做 Kuhn 二分图最大匹配锁定宿主房，再维护全图 `UsedEventIds` 集合按洗牌袋分配剩余通用房间，确保全 23 事件在任意随机种子下 `0` 越界、`0` 重复。
+- **实景剪影镜面事件（`eerieMirror` + `UEerieMirrorReflectionComponent`）**：静态雕花高模镜框（`80,908` 面、不透明）开启无损 Nanite（`explicit_tangents=True`、`fallback=1.00`、`used_with_nanite=True`、`CTF_USE_DEFAULT`）；镜面与裂镜片（`270 / 504` 面）保持 Non-Nanite 并全关阴影/RT/DF/Decal/碰撞；剪影反射仅在非专服由 `IsLocalController()` 驱动 `160×256` `SceneCapture2D` RT，按视距与视线自动在 `12 Hz / 2.8 Hz / 1.3 Hz` 梯度降频，空闲 `15 s` 自动释放 RT；由镜面诞生的 `AMirrorPhantomBoss` 在专用服与独立调试兜底中使用 `GetPlayerControllerIterator()` 替代 `GetFirstPlayerController()`。
+- **矿洞最终首领池（R12）多首领随机抽取规范**：新增标准矿洞最终首领（如 `AScorchedFireMage` 与 `ABlueCrystalKnight` 同入 `GetStandardMineBossPool()` 按 `Seed ^ 0x52313242` 50/50 随机抽选）时，必须同步完成四件事：① 隐藏首领（`AMagicCrystalConstructBoss`）仍严格保持独立契约覆写不混入常规池；② `R12` 决战目标标题/提示按实际抽中首领动态生成，`R_Conv` 进门前常规提示去具体首领名防剧透；③ 统一首领等级档位（Lv.8）、`EMonsterRank::Boss` CDO 查询与 `OmniSight`；④ 将新首领及其服装/武器/技能资产同步写入 `MonsterPreloadRegistry::GatherQuarryCavernPaths`。

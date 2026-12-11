@@ -70,18 +70,19 @@ class FPSGAME_API AUnknownHumanoid : public ACharacter
 public:
     AUnknownHumanoid();
     bool Configure(EUnknownRole InRole, int32 Level);
-    bool CanAttack(APawn* Target) const;
-    bool StartAttack(APawn* Target);
-    void Pursue(AMonsterAIController& AI, APawn* Visible, FVector LastKnown);
+    virtual FText GetDisplayNameText() const { return FText::FromString(TEXT("未知")); }
+    virtual bool CanAttack(APawn* Target) const;
+    virtual bool StartAttack(APawn* Target);
+    virtual void Pursue(AMonsterAIController& AI, APawn* Visible, FVector LastKnown);
     APawn* ConsiderVisibleOpponent(AMonsterAIController& AI, APawn* Current, bool bVisible, bool bMaySwitch);
-    void UpdateTactics(APawn* Target, bool bVisible, FVector LastKnown);
+    virtual void UpdateTactics(APawn* Target, bool bVisible, FVector LastKnown);
     bool CanActOutOfSight() const;
     bool FollowingRangedPlan() const { return IsRanged() && (Position!=EUnknownPosition::Open || BypassUntil>0.); }
     void Interrupt(float Duration);
     void FireballImpact(const FVector& Center, const FFireballCast& Cast, const FHitResult* Direct);
     float HitWithRound(const FHitResult& Hit, float Damage, FVector Direction, float CriticalRoll);
     float HitWithArrow(const FHitResult& Hit,float Damage,FVector Direction,const FColdSteelSkillShot& Shot);
-    void CoreStats(FMonsterCoreStats& Out) const;
+    virtual void CoreStats(FMonsterCoreStats& Out) const;
     bool Dead() const { return Motion.Action == EUnknownAction::Dead; }
     bool Busy() const { return Motion.Action != EUnknownAction::Ready; }
     bool Controlled() const;
@@ -106,7 +107,15 @@ public:
 protected:
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
-private:
+    virtual bool ShouldAutoConfigureOnBeginPlay() const { return true; }
+    virtual bool ShouldUseCustomPresentation() const { return false; }
+    virtual void RefreshCustomPresentation() {}
+    virtual bool ShouldAllowBowBackupSwap() const { return true; }
+    virtual void OnStatsCached() {}
+    virtual void OnDamagedHook(float AppliedDamage, bool bKilled) {}
+    virtual int32 GetKillExperienceReward() const { return Loadout.Level * 10; }
+    uint32 ClipsRevision = 0;
+
     UPROPERTY(ReplicatedUsing=OnRep_Loadout) FUnknownLoadout Loadout;
     UPROPERTY(ReplicatedUsing=OnRep_Motion) FUnknownMotion Motion;
     UPROPERTY(Replicated) FVector_NetQuantize GunAimPoint;
@@ -251,7 +260,11 @@ private:
     bool bHasCover = false;
     bool FindFiringPosition(APawn* Target, FVector LastKnown, bool bVisible);
     TSharedPtr<FUnknownSpellbook> Spellbook;
-    void PrepareMagic();
+    virtual void PrepareMagic();
+    void PrepareMagicForSheet(UColdSteelStatusModel* MagicSheet, const TMap<FName, int32>* LearnedSpellLevels = nullptr);
+    void OverrideMagicCooldown(FName SkillId, float CooldownSeconds);
+    bool HasReadySelfHealMagic() const;
+    bool HasReadyOffensiveMagic(float TargetDistance) const;
     void SelectMagic(float Distance, bool bVisible);
     bool HasChosenMagic() const;
     FName ChosenMagicId() const;
@@ -262,9 +275,9 @@ private:
     void CacheStats();
     void UpdateResources(float Delta);
     void SetAction(EUnknownAction Action, float Duration = 0);
-    void ReleaseAttack();
+    virtual void ReleaseAttack();
     float RollDamage(APawn* Victim, float Damage, float Roll, bool Weak, float Bonus) const;
-    FVector AimOrigin() const;
+    virtual FVector AimOrigin() const;
     FVector MeleeDirection(const APawn& Target) const;
     float MeleeWindup() const;
     bool InMeleeStartRange(const APawn& Target) const;

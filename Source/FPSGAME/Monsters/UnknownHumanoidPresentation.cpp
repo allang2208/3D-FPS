@@ -461,6 +461,11 @@ void AUnknownHumanoid::MulticastMeleeSound_Implementation(bool bImpact,FVector_N
 
 void AUnknownHumanoid::OnRep_Loadout()
 {
+    if (ShouldUseCustomPresentation())
+    {
+        RefreshCustomPresentation();
+        return;
+    }
     if (Loadout.Body.IsNone() || !GetGameInstance() || (!HasActorBegunPlay() && !IsActorBeginningPlay())) return;
     if (Loadout.Role==EUnknownRole::Magic && !Fireball)
     {

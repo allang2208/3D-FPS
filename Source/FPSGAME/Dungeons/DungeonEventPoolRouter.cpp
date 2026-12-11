@@ -28,7 +28,7 @@ void ShufflePlanned(TArray<FDungeonPlannedEvent>& Items, FRandomStream& Rng)
 	}
 }
 
-void DrawFromShuffleBag(
+void DrawUniqueWithoutReplacement(
 	const TArray<FName>& Pool,
 	int32 Count,
 	bool bIsUniversal,
@@ -40,30 +40,15 @@ void DrawFromShuffleBag(
 		return;
 	}
 
-	TArray<FName> Bag;
-	FName LastPicked = NAME_None;
-
-	for (int32 k = 0; k < Count; ++k)
+	TArray<FName> Bag = Pool;
+	ShuffleNames(Bag, Rng);
+	const int32 Take = FMath::Min(Count, Bag.Num());
+	for (int32 k = 0; k < Take; ++k)
 	{
-		if (Bag.Num() == 0)
-		{
-			Bag = Pool;
-			ShuffleNames(Bag, Rng);
-			// Prevent back-to-back repeat across bag refill when pool has >= 2 distinct events
-			if (Bag.Num() >= 2 && Bag[0] == LastPicked)
-			{
-				Bag.Swap(0, Bag.Num() - 1);
-			}
-		}
-
-		const FName Pick = Bag[0];
-		Bag.RemoveAt(0);
-		LastPicked = Pick;
-
 		FDungeonPlannedEvent Planned;
-		Planned.EventId = Pick;
+		Planned.EventId = Bag[k];
 		Planned.bIsUniversal = bIsUniversal;
-		Planned.EditorLabel = GetEventEditorLabel(Pick);
+		Planned.EditorLabel = GetEventEditorLabel(Bag[k]);
 		OutEvents.Add(Planned);
 	}
 }
@@ -75,7 +60,8 @@ TArray<FName> GetUniversalPool()
 		FName(TEXT("supplyPile")),
 		FName(TEXT("mysteriousChest")),
 		FName(TEXT("goddessStatue")),
-		FName(TEXT("demonStatue"))
+		FName(TEXT("demonStatue")),
+		FName(TEXT("eerieMirror"))
 	};
 }
 
@@ -107,6 +93,7 @@ const TCHAR* GetEventEditorLabel(FName EventId)
 	if (EventId == FName(TEXT("mysteriousChest")))  return TEXT("MysteryChest");
 	if (EventId == FName(TEXT("goddessStatue")))    return TEXT("GoddessStatue");
 	if (EventId == FName(TEXT("demonStatue")))      return TEXT("DemonStatue");
+	if (EventId == FName(TEXT("eerieMirror")))      return TEXT("EerieMirror");
 	if (EventId == FName(TEXT("abandonedOreCart")))    return TEXT("AbandonedOreCart");
 	if (EventId == FName(TEXT("foremanLedger")))       return TEXT("ForemanLedger");
 	if (EventId == FName(TEXT("exposedCrystalVein")))  return TEXT("ExposedCrystalVein");
@@ -134,7 +121,7 @@ TArray<FDungeonPlannedEvent> PlanRoomEvents(EDungeonEventScope Scope, int32 Room
 
 	if (ExclusivePool.Num() == 0)
 	{
-		DrawFromShuffleBag(UniversalPool, RoomCount, /*bIsUniversal=*/true, Rng, Result);
+		DrawUniqueWithoutReplacement(UniversalPool, RoomCount, /*bIsUniversal=*/true, Rng, Result);
 		return Result;
 	}
 
@@ -153,8 +140,8 @@ TArray<FDungeonPlannedEvent> PlanRoomEvents(EDungeonEventScope Scope, int32 Room
 	}
 	const int32 ExclusiveCount = RoomCount - UniversalCount;
 
-	DrawFromShuffleBag(UniversalPool, UniversalCount, /*bIsUniversal=*/true, Rng, Result);
-	DrawFromShuffleBag(ExclusivePool, ExclusiveCount, /*bIsUniversal=*/false, Rng, Result);
+	DrawUniqueWithoutReplacement(UniversalPool, UniversalCount, /*bIsUniversal=*/true, Rng, Result);
+	DrawUniqueWithoutReplacement(ExclusivePool, ExclusiveCount, /*bIsUniversal=*/false, Rng, Result);
 
 	// Interleave Universal and Exclusive rooms across M1..M8 deterministically
 	ShufflePlanned(Result, Rng);
