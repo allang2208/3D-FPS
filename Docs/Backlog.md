@@ -1,5 +1,9 @@
 # 待办事项（未做清单）
 
+## 白崖深窟 · 蓝晶矿冢（2026-12-12 暂停）
+
+- [ ] **蓝晶矿冢 `BlueCrystalMineTomb`** 暂停在无头版 V2 概念设计。保留晶化手脚、工装躯干、腰灯、整片软足与双触手，不使用矿工头部或头盔。待用户明确恢复后再进行建模、绑骨、喷吐与触手攻击及 UE 接入。尚未进入游戏。[主图](F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/BlueCrystalMineTomb/ConceptV2_20261212/BlueCrystalMineTomb_Hero_V2.png) · [三视图](F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/BlueCrystalMineTomb/ConceptV2_20261212/BlueCrystalMineTomb_3View_V2.png) · [攻击图](F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/BlueCrystalMineTomb/ConceptV2_20261212/BlueCrystalMineTomb_Attacks_V2.png)
+
 ## AKM 传说枪身 · 铁鲟·赤脊与玄隼（2026-12-03，待用户试玩）
 
 - [ ] **玄隼 R4** 在游戏中确认裸护木与短前握把两种外观，重点看上脊向前收口、首个侧窗的弧形反光和下排槽的暗部。正式枪匠台已有同机位对照及原厂机瞄居中记录，外观接受度待用户确认。

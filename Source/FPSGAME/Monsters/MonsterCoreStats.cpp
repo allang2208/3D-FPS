@@ -33,6 +33,7 @@
 #include "BlueCrystalResearcher.h"
 #include "FreshlyCorruptedResearcher.h"
 #include "BlueCrystalKnight.h"
+#include "MagicCrystalObelisk.h"
 #include "ScorchedFireMage.h"
 #include "SymbioticHeartBoss.h"
 #include "BlueCrystalSeveredHand.h"
@@ -125,6 +126,7 @@ bool Get(const AActor* Target,FMonsterCoreStats& Out)
     else if(const auto* FCR=Cast<AFreshlyCorruptedResearcher>(Target)){Fill(30,58,18,11.40,FCR->Level>0?FCR->Level:6,FCR->Rank,EMonsterToughnessClass::Caster);}
     else if(const auto* CR=Cast<ABlueCrystalResearcher>(Target)){Fill(33,61,18,11.40,CR->Level>0?CR->Level:6,CR->Rank,EMonsterToughnessClass::Caster);} // {22,34,18,52,38,18}
     else if(const auto* BCK=Cast<ABlueCrystalKnight>(Target)){Fill(68,58,32,16.50,BCK->Level>0?BCK->Level:8,BCK->Rank,EMonsterToughnessClass::Heavy);}
+    else if(const auto* ObeliskBoss=Cast<AMagicCrystalObelisk>(Target)){Fill(72,62,26,22.00,ObeliskBoss->Level>0?ObeliskBoss->Level:8,ObeliskBoss->Rank,EMonsterToughnessClass::Heavy);}
     else if(const auto* SHB=Cast<ASymbioticHeartBoss>(Target)){Fill(66,68,28,21.00,SHB->Level>0?SHB->Level:8,SHB->Rank,EMonsterToughnessClass::Heavy);}
     else if(const auto* BSH=Cast<ABlueCrystalSeveredHand>(Target)){Fill(42,50,20,10.50,BSH->Level>0?BSH->Level:8,BSH->Rank,EMonsterToughnessClass::Light);}
     else if(const auto* DM=Cast<ADemolisherMinerZombie>(Target)){Fill(54,18,26,11.32,DM->Level>0?DM->Level:6,DM->Rank,EMonsterToughnessClass::Heavy);} // {50,28,14,26,12,10}

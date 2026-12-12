@@ -142,6 +142,7 @@ public:
     void SetLocomotion(bool bMoving, bool bReturning);
     void SetCombatTarget(APawn* Target) { CombatTarget = Target; }
     APawn* GetActiveCombatTarget() const { return CombatTarget.Get(); }
+    APawn* GetAllyBossTarget() const { return AllyBossTarget.Get(); }
     void InterruptCurrentAttack(float StunSeconds);
     void PlayHitReaction(float Duration);
     void ReachedHome();
@@ -301,6 +302,8 @@ private:
     UFUNCTION(NetMulticast, Unreliable) void MulticastSwordHitAudio(FVector_NetQuantize Pos, bool bHeavy);
 
     UPROPERTY(ReplicatedUsing=OnRep_ActionCue) FKnightActionCue NetActionCue;
+    // Assignment survives a temporary clearing of the AI's current target.
+    TWeakObjectPtr<APawn> AllyBossTarget;
     TWeakObjectPtr<APawn> CombatTarget;
     TWeakObjectPtr<ABlueCrystalSeveredHand> SpawnedLeftHand;
     TWeakObjectPtr<ABlueCrystalVolleyAttack> ActiveVolleyAttack;
@@ -379,7 +382,9 @@ private:
     bool bSkirtClothPermanentlyDisabled = false;
     float NextSkirtClothCheckAt = 0.f;
     float ArcaneFadeElapsed = 0.f;
-    float ArcaneFadeDuration = 2.05f;
+    UPROPERTY(Replicated) float ArcaneFadeDuration = 2.05f;
+    UPROPERTY(Replicated) double ArcaneFadeStartedAt = -1.0;
+    double KeepsakeClock() const;
     TArray<TWeakObjectPtr<UMaterialInstanceDynamic>> ArcaneFadeMIDs;
     UPROPERTY(Transient) TObjectPtr<UPointLightComponent> ArcaneFadeLight;
 };

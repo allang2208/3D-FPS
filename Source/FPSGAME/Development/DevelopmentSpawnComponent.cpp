@@ -47,6 +47,7 @@ UDevelopmentSpawnComponent::UDevelopmentSpawnComponent()
     Add(TEXT("BlueCrystalKnight"), TEXT("侵蚀骑士·Анна"), TEXT("/Script/FPSGAME.BlueCrystalKnight"), 70.f);
     Add(TEXT("ScorchedFireMage"), TEXT("侵蚀魔法师·Павел（首领）"), TEXT("/Script/FPSGAME.ScorchedFireMage"), 58.f);
     Add(TEXT("BlueCrystalSeveredHand"), TEXT("被侵蚀的左手"), TEXT("/Script/FPSGAME.BlueCrystalSeveredHand"), 48.f);
+    Add(TEXT("MagicCrystalObelisk"), TEXT("魔晶方尖碑（首领）"), TEXT("/Script/FPSGAME.MagicCrystalObelisk"), 166.f);
     Add(TEXT("SymbioticHeart"), TEXT("共生心脏（隐藏首领）"), TEXT("/Script/FPSGAME.SymbioticHeartBoss"), 72.f);
     Add(TEXT("WitchRebuilt"), TEXT("巫婆"), TEXT("/Script/FPSGAME.WitchRebuiltMonster"), 65.f);
     Add(TEXT("FleshHand"), TEXT("异变巨手"), TEXT("/Game/Monsters/FleshHand/BP_FleshHand.BP_FleshHand_C"), 120.f);
@@ -128,7 +129,7 @@ bool UDevelopmentSpawnComponent::FindLocation(APlayerController* Player, const A
     // Keep placement on the selected spot; do not warp to a distant nav polygon.
     FNavLocation Navigable;
     // Wildlife and floating summons steer without a navmesh, so placement only needs solid ground.
-    const bool bNavFree = Defaults->IsA<ALurkerM08Monster>() || Defaults->ActorHasTag(TEXT("Wildlife")) || Defaults->ActorHasTag(TEXT("BlueCrystalSeveredHand"));
+    const bool bNavFree = Defaults->IsA<ALurkerM08Monster>() || Defaults->ActorHasTag(TEXT("Wildlife")) || Defaults->ActorHasTag(TEXT("BlueCrystalSeveredHand")) || Defaults->ActorHasTag(TEXT("MagicCrystalObelisk"));
     if (!bNavFree && (!Navigation || !NavData ||
         !Navigation->ProjectPointToNavigation(Ground.ImpactPoint, Navigable, FVector(10,10,80), NavData)
         || FVector::DistSquared2D(Navigable.Location, Ground.ImpactPoint) > FMath::Square(10.f))) return false;
@@ -137,7 +138,8 @@ bool UDevelopmentSpawnComponent::FindLocation(APlayerController* Player, const A
     // placed with its bottom at the centre sample otherwise starts in the hill.
     const float SlopeLift=Hills?Radius*(1.f/Ground.ImpactNormal.Z-1.f):0.f;
     const float HoverLift = Defaults->ActorHasTag(TEXT("BlueCrystalSeveredHand")) ? 95.f : 0.f;
-    Location = Ground.ImpactPoint + FVector(0,0,HalfHeight + 3.f + SlopeLift + HoverLift);
+    const float FloorGap = Defaults->ActorHasTag(TEXT("MagicCrystalObelisk")) ? .25f : 3.f;
+    Location = Ground.ImpactPoint + FVector(0,0,HalfHeight + FloorGap + SlopeLift + HoverLift);
     if (GetWorld()->OverlapBlockingTestByChannel(Location, FQuat::Identity, ECC_Pawn,
         FCollisionShape::MakeCapsule(Radius + 2.f, HalfHeight), Query)) return false;
     for (const FVector Offset : { Forward * Footprint, -Forward * Footprint, Right * Footprint, -Right * Footprint })
@@ -210,7 +212,7 @@ int32 UDevelopmentSpawnComponent::SpawnInFront(FName Id, int32 Count, float Dist
     }
     const auto* Defaults = Class->GetDefaultObject<ACharacter>();
     const bool bSurfaceCrawler = Defaults->IsA<ALurkerM08Monster>();
-    const bool bNavFree = bSurfaceCrawler || Defaults->ActorHasTag(TEXT("Wildlife")) || Defaults->ActorHasTag(TEXT("BlueCrystalSeveredHand"));
+    const bool bNavFree = bSurfaceCrawler || Defaults->ActorHasTag(TEXT("Wildlife")) || Defaults->ActorHasTag(TEXT("BlueCrystalSeveredHand")) || Defaults->ActorHasTag(TEXT("MagicCrystalObelisk"));
     const auto* Capsule = Defaults->GetCapsuleComponent();
     const auto* Movement = Defaults->GetCharacterMovement();
     FNavAgentProperties Agent = Movement->GetNavAgentPropertiesRef();

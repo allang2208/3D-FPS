@@ -78,8 +78,8 @@ public:
     virtual void UpdateTactics(APawn* Target, bool bVisible, FVector LastKnown);
     bool CanActOutOfSight() const;
     bool FollowingRangedPlan() const { return IsRanged() && (Position!=EUnknownPosition::Open || BypassUntil>0.); }
-    void Interrupt(float Duration);
-    void FireballImpact(const FVector& Center, const FFireballCast& Cast, const FHitResult* Direct);
+    virtual void Interrupt(float Duration);
+    virtual void FireballImpact(const FVector& Center, const FFireballCast& Cast, const FHitResult* Direct);
     float HitWithRound(const FHitResult& Hit, float Damage, FVector Direction, float CriticalRoll);
     float HitWithArrow(const FHitResult& Hit,float Damage,FVector Direction,const FColdSteelSkillShot& Shot);
     virtual void CoreStats(FMonsterCoreStats& Out) const;
@@ -112,6 +112,7 @@ protected:
     virtual void RefreshCustomPresentation() {}
     virtual bool ShouldAllowBowBackupSwap() const { return true; }
     virtual void OnStatsCached() {}
+    virtual float DamageHealthFloor() const { return 0.f; }
     virtual void OnDamagedHook(float AppliedDamage, bool bKilled) {}
     virtual int32 GetKillExperienceReward() const { return Loadout.Level * 10; }
     uint32 ClipsRevision = 0;

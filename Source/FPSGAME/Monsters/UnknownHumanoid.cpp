@@ -518,14 +518,16 @@ float AUnknownHumanoid::TakeDamage(float Amount, const FDamageEvent& Event, ACon
     if (!HasAuthority() || Dead() || Amount<=0.f) return 0;
     const float Damage = UDevelopmentTuningSubsystem::ShouldOneHitKill(this,InstigatorController,Causer) ? Health :
         CombatFormulaRuntime::MitigateMonster(this,Amount,Event.DamageTypeClass?Event.DamageTypeClass->GetDefaultObject<UDamageType>():nullptr,Causer);
-    const float Applied = FMath::Clamp(Damage,0.f,Health);
+    // Clamp after mitigation and development overrides, before any death side effects.
+    const float Floor = DamageHealthFloor();
+    const float Applied = FMath::Clamp(Damage,0.f,FMath::Max(0.f,Health-Floor));
     if (Applied<=0.f) return 0;
     LastIncomingHit = ServerTime();
     if(auto* Armor=FindComponentByClass<UFPSIceArmorComponent>())
         Armor->ObserveAcceptedDamage(InstigatorController&&InstigatorController->GetPawn()?
             InstigatorController->GetPawn().Get():Causer,
             Event.DamageTypeClass?Event.DamageTypeClass->GetDefaultObject<UDamageType>():nullptr,Applied);
-    Health -= Applied;
+    Health = FMath::Max(Floor, Health-Applied);
     const bool Killed = Health<=0.f;
     if (Killed)
     {
@@ -548,6 +550,6 @@ float AUnknownHumanoid::TakeDamage(float Amount, const FDamageEvent& Event, ACon
         ColdSteelSkills::NotifyKillByOwner(GetGameInstance(),InstigatorController,this);
         ColdSteelSkills::AwardKillByOwner(GetGameInstance(),InstigatorController,this,GetKillExperienceReward());
     }
-    else Combat->ReceiveHit(Applied,InstigatorController?InstigatorController->GetPawn().Get():Cast<APawn>(Causer),MonsterToughness::FormOf(Event.DamageTypeClass));
+    else if (Health>Floor) Combat->ReceiveHit(Applied,InstigatorController?InstigatorController->GetPawn().Get():Cast<APawn>(Causer),MonsterToughness::FormOf(Event.DamageTypeClass));
     return Applied;
 }

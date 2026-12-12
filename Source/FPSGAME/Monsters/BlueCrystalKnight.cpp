@@ -319,6 +319,8 @@ void ABlueCrystalKnight::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
     DOREPLIFETIME(ABlueCrystalKnight, NetActionCue);
     DOREPLIFETIME(ABlueCrystalKnight, bPlayerAlly);
     DOREPLIFETIME(ABlueCrystalKnight, bArcaneFadingOut);
+    DOREPLIFETIME(ABlueCrystalKnight, ArcaneFadeStartedAt);
+    DOREPLIFETIME(ABlueCrystalKnight, ArcaneFadeDuration);
 }
 
 void ABlueCrystalKnight::EnsureAssetsLoaded()
@@ -549,17 +551,18 @@ void ABlueCrystalKnight::ConfigureAsPlayerAlly(APawn* InitialBossTarget)
     bTrialSurrenderTriggered = false;
     Tags.AddUnique(TEXT("Friendly"));
     Tags.AddUnique(TEXT("PlayerAlly"));
-    // (Optional questline ally registry omitted until BrokenDaggerQuest publishes.)
+    MonsterTargeting::RegisterPlayerAlly(this);
     if (IsValid(InitialBossTarget))
     {
+        AllyBossTarget = InitialBossTarget;
         CombatTarget = InitialBossTarget;
         if (auto* AI = Cast<AMonsterAIController>(GetController()))
         {
+            if (!AI->bDecisionEnabled) AI->SetDecisionEnabled(true);
             AI->SetEncounterTarget(InitialBossTarget);
-            AI->UpdateKnowledge();
         }
     }
-    if (HasAuthority())
+    if (HasAuthority() && HasActorBegunPlay())
     {
         ForceNetUpdate();
     }
@@ -586,6 +589,10 @@ void ABlueCrystalKnight::EnterTrialKneelSurrender()
     bTrialSurrenderTriggered = true;
     State = EBlueCrystalKnightState::KneelSurrender;
     ActionElapsed = 0.f;
+    ++NetActionCue.Serial;
+    NetActionCue.ActionState = static_cast<uint8>(State);
+    NetActionCue.StartServerTime = KeepsakeClock();
+    LastSeenActionSerial = NetActionCue.Serial;
     CurrentShield = 0.f;
     Health = FMath::Max(Health, MaxHealth * 0.50f);
     SetPhase2TransitionImmunity(true);
@@ -699,10 +706,23 @@ void ABlueCrystalKnight::StepQuestVisualsForQA(float ElapsedSec)
     }
 }
 
+double ABlueCrystalKnight::KeepsakeClock() const
+{
+    const UWorld* World = GetWorld();
+    const auto* GS = World ? World->GetGameState() : nullptr;
+    return GS ? GS->GetServerWorldTimeSeconds() : (World ? World->GetTimeSeconds() : 0.);
+}
+
 void ABlueCrystalKnight::BeginArcaneFadeOut(float DurationSec)
 {
-    if (bArcaneFadingOut) return;
+    if (!HasAuthority() || bArcaneFadingOut || IsDead()) return;
+    ArcaneFadeStartedAt = KeepsakeClock();
+    SetActorEnableCollision(false);
     bArcaneFadingOut = true;
+    AllyBossTarget.Reset();
+    CombatTarget.Reset();
+    Tags.Remove(TEXT("PlayerAlly"));
+    MonsterTargeting::UnregisterPlayerAlly(this);
     ArcaneFadeDuration = FMath::Max(0.45f, DurationSec);
     ArcaneFadeElapsed = 0.f;
     TrialDialogueDelayRemaining = -1.f;
@@ -749,7 +769,6 @@ void ABlueCrystalKnight::StartArcaneFadeVisualsLocal(float DurationSec)
     bFadeVisualsStarted = true;
     DisableSkirtClothImmediately();
     ArcaneFadeDuration = FMath::Max(0.45f, DurationSec);
-    ArcaneFadeElapsed = 0.f;
     ArcaneFadeMIDs.Reset();
 
     UMaterialInterface* DissolveMaster = LoadObject<UMaterialInterface>(nullptr, FElfRescueFadeController::DissolveMasterPath);
@@ -835,11 +854,14 @@ void ABlueCrystalKnight::StartArcaneFadeVisualsLocal(float DurationSec)
 void ABlueCrystalKnight::TickArcaneFadeVisuals(float DeltaSeconds)
 {
     if (!bArcaneFadingOut) return;
-    ArcaneFadeElapsed += FMath::Max(0.f, DeltaSeconds);
+    if (GetNetMode()==NM_DedicatedServer || !bAssetsLoaded) return;
+    if (ArcaneFadeStartedAt>=0. && GetWorld() && GetWorld()->IsGameWorld())
+        ArcaneFadeElapsed = FMath::Max(0.f,float(KeepsakeClock()-ArcaneFadeStartedAt));
+    else
+        ArcaneFadeElapsed += FMath::Max(0.f, DeltaSeconds);
     const float RawT = FMath::Clamp(ArcaneFadeElapsed / FMath::Max(0.45f, ArcaneFadeDuration), 0.f, 1.f);
     const float Alpha = FMath::SmoothStep(0.f, 1.f, RawT);
 
-    if (GetNetMode() == NM_DedicatedServer) return;
     if (!bFadeVisualsStarted)
     {
         StartArcaneFadeVisualsLocal(ArcaneFadeDuration);
@@ -879,11 +901,11 @@ void ABlueCrystalKnight::TickArcaneFadeVisuals(float DeltaSeconds)
 
 void ABlueCrystalKnight::OnRep_PlayerAlly()
 {
-    if (bPlayerAlly)
+    if (bPlayerAlly && !bArcaneFadingOut && !IsDead())
     {
         Tags.AddUnique(TEXT("Friendly"));
         Tags.AddUnique(TEXT("PlayerAlly"));
-        // (Optional questline ally registry omitted until BrokenDaggerQuest publishes.)
+        MonsterTargeting::RegisterPlayerAlly(this);
     }
 }
 
@@ -891,6 +913,9 @@ void ABlueCrystalKnight::OnRep_ArcaneFadingOut()
 {
     if (bArcaneFadingOut)
     {
+        Tags.Remove(TEXT("PlayerAlly"));
+        MonsterTargeting::UnregisterPlayerAlly(this);
+        SetActorEnableCollision(false);
         GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         if (GetNetMode() != NM_DedicatedServer && bAssetsLoaded)
         {
@@ -901,12 +926,7 @@ void ABlueCrystalKnight::OnRep_ArcaneFadingOut()
 
 void ABlueCrystalKnight::ReconcileReplicatedStateOnBeginPlay()
 {
-    if (bPlayerAlly)
-    {
-        Tags.AddUnique(TEXT("Friendly"));
-        Tags.AddUnique(TEXT("PlayerAlly"));
-        // (Optional questline ally registry omitted until BrokenDaggerQuest publishes.)
-    }
+    OnRep_PlayerAlly();
     if (bPhase2 && !bLeftArmSeveredVisual)
     {
         ApplyPhase2VisualSever();
@@ -948,7 +968,8 @@ void ABlueCrystalKnight::ReconcileReplicatedStateOnBeginPlay()
         GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         StartArcaneFadeVisualsLocal(ArcaneFadeDuration);
     }
-    if (!HasAuthority() && NetActionCue.Serial != 0 && NetActionCue.StartServerTime > 0.0)
+    if (!HasAuthority() && NetActionCue.Serial != 0 && NetActionCue.StartServerTime > 0.0
+        && NetActionCue.ActionState == static_cast<uint8>(State))
     {
         const auto* GS = GetWorld() ? GetWorld()->GetGameState() : nullptr;
         const double ServerNow = GS ? GS->GetServerWorldTimeSeconds() : (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0);
@@ -1045,7 +1066,7 @@ void ABlueCrystalKnight::SetPhase2TransitionImmunity(bool bActive)
 
 void ABlueCrystalKnight::EndPlay(const EEndPlayReason::Type Reason)
 {
-    // (Optional questline ally registry omitted until BrokenDaggerQuest publishes.)
+    MonsterTargeting::UnregisterPlayerAlly(this);
     SetPhase2TransitionImmunity(false);
     if (GetWorld())
     {
@@ -2130,7 +2151,11 @@ void ABlueCrystalKnight::TickActiveSkill(float DeltaSeconds)
         HitReactionRemaining -= DeltaSeconds;
         if (HasAuthority() && HitReactionRemaining <= 0.f)
         {
+            const auto* Status = FindComponentByClass<UCombatStatusFormula>();
+            if ((Combat && Combat->StunSecondsRemaining() > 0.f) ||
+                (Status && (Status->IsFrozen() || Status->IsPetrified() || Status->IsStunned()))) break;
             State = EBlueCrystalKnightState::Idle;
+            if (Combat) Combat->FinishReaction();
             UpdateMovementSpeed();
             ForceNetUpdate();
         }
@@ -2779,6 +2804,13 @@ void ABlueCrystalKnight::EnterDeath()
 
     SetPhase2TransitionImmunity(false);
     State = EBlueCrystalKnightState::Dead;
+    AllyBossTarget.Reset();
+    CombatTarget.Reset();
+    if (bPlayerAlly && HasAuthority() && ActiveVolleyAttack.IsValid())
+    {
+        ActiveVolleyAttack->Destroy();
+        ActiveVolleyAttack.Reset();
+    }
     CurrentShield = 0.f;
     DisableSkirtClothImmediately();
     PlantSwordInGround(false);
@@ -3332,7 +3364,8 @@ void ABlueCrystalKnight::OnRep_State()
     }
     else if (State == EBlueCrystalKnightState::KneelSurrender)
     {
-        ActionElapsed = 0.f;
+        ActionElapsed = NetActionCue.ActionState==static_cast<uint8>(State) && NetActionCue.StartServerTime>=0.
+            ? FMath::Max(0.f,float(KeepsakeClock()-NetActionCue.StartServerTime)) : 0.f;
         Tags.AddUnique(TEXT("Friendly"));
         if (auto* Move = GetCharacterMovement())
         {
@@ -3378,6 +3411,7 @@ void ABlueCrystalKnight::OnRep_Phase2()
 
 void ABlueCrystalKnight::OnRep_ActionCue()
 {
+    if (State==EBlueCrystalKnightState::KneelSurrender && NetActionCue.ActionState!=static_cast<uint8>(State)) return;
     if (NetActionCue.Serial == LastSeenActionSerial) return;
     LastSeenActionSerial = NetActionCue.Serial;
     if (NetActionCue.StartServerTime > 0.0)

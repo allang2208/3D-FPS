@@ -1,0 +1,556 @@
+diff --git a/Source/FPSGAME/Monsters/BlueCrystalKnight.cpp b/Source/FPSGAME/Monsters/BlueCrystalKnight.cpp
+--- a/Source/FPSGAME/Monsters/BlueCrystalKnight.cpp
++++ b/Source/FPSGAME/Monsters/BlueCrystalKnight.cpp
+@@ -12,0 +13 @@
++#include "MagicCrystalConstructBoss.h"
+@@ -1075,0 +1077,8 @@
++    if (HasAuthority() && Reason == EEndPlayReason::Destroyed && bBrokenDaggerTrialMode && !bArcaneFadingOut)
++    {
++        // On unexpected removal, release the gates without awarding an unearned pact.
++        if (ADungeonRandomEventNode* EventNode = SourceDaggerEventNode.Get(); IsValid(EventNode))
++        {
++            EventNode->CompleteTrialDialogueOnAuthority(nullptr);
++        }
++    }
+@@ -1096,0 +1106,20 @@
++EBlueCrystalKnightState ABlueCrystalKnight::SelectReadyAttack(APawn* Victim) const
++{
++    using EState = EBlueCrystalKnightState;
++    if (IsDead() || IsBusy() || !IsValid(Victim) || Victim->IsActorBeingDestroyed()) return EState::Idle;
++    if (bPlayerAlly)
++    {
++        if (Victim != AllyBossTarget.Get() || !IsHostileTarget(Victim)) return EState::Idle;
++        if (const auto* Boss = Cast<AMagicCrystalConstructBoss>(Victim);
++            Boss && Boss->Phase == ECrystalConstructPhase::PhaseTransition) return EState::Idle;
++    }
++    // The BT and execution must agree even when one of the overlapping skills
++    // is cooling down. Use the actual cast thresholds and original priority.
++    const float Dist = FVector::Dist2D(GetActorLocation(), Victim->GetActorLocation());
++    if (Dist <= WhirlwindRadius * 1.08f && WhirlwindCooldownRemaining <= 0.f) return EState::GreatWhirlwind;
++    if (Dist >= 375.f && Dist <= JudgmentTriggerMaxRange && JudgmentCooldownRemaining <= 0.f) return EState::JudgmentCharge;
++    if (Dist >= 450.f && Dist <= 2000.f && CrystalVolleyCooldownRemaining <= 0.f) return EState::CrystalVolley;
++    if (Dist <= BasicSlashRange && BasicSlashCooldownRemaining <= 0.f) return EState::BasicSlash;
++    return EState::Idle;
++}
++
+@@ -1099,7 +1128 @@
+-    if (IsDead() || IsBusy() || !Victim || Victim->IsActorBeingDestroyed()) return false;
+-    const float Dist = FVector::Dist2D(GetActorLocation(), Victim->GetActorLocation());
+-    if (Dist <= BasicSlashRange && BasicSlashCooldownRemaining <= 0.f) return true;
+-    if (Dist <= WhirlwindRadius * 1.12f && WhirlwindCooldownRemaining <= 0.f) return true;
+-    if (Dist >= 325.f && Dist <= JudgmentTriggerMaxRange && JudgmentCooldownRemaining <= 0.f) return true;
+-    if (Dist >= 400.f && Dist <= 2000.f && CrystalVolleyCooldownRemaining <= 0.f) return true;
+-    return false;
++    return SelectReadyAttack(Victim) != EBlueCrystalKnightState::Idle;
+@@ -1110 +1133,3 @@
+-    if (!HasAuthority() || !CanAttackTarget(Victim)) return false;
++    if (!HasAuthority()) return false;
++    const EBlueCrystalKnightState Skill = SelectReadyAttack(Victim);
++    if (Skill == EBlueCrystalKnightState::Idle) return false;
+@@ -1112,24 +1137,7 @@
+-    const float Dist = FVector::Dist2D(GetActorLocation(), Victim->GetActorLocation());
+-
+-    // Smart Boss skill priority based on range & cooldowns:
+-    if (Dist <= WhirlwindRadius * 1.08f && WhirlwindCooldownRemaining <= 0.f)
+-    {
+-        StartSkill(EBlueCrystalKnightState::GreatWhirlwind);
+-        return true;
+-    }
+-    if (Dist >= 375.f && Dist <= JudgmentTriggerMaxRange && JudgmentCooldownRemaining <= 0.f)
+-    {
+-        StartSkill(EBlueCrystalKnightState::JudgmentCharge);
+-        return true;
+-    }
+-    if (Dist >= 450.f && Dist <= 2000.f && CrystalVolleyCooldownRemaining <= 0.f)
+-    {
+-        StartSkill(EBlueCrystalKnightState::CrystalVolley);
+-        return true;
+-    }
+-    if (Dist <= BasicSlashRange && BasicSlashCooldownRemaining <= 0.f)
+-    {
+-        StartSkill(EBlueCrystalKnightState::BasicSlash);
+-        return true;
+-    }
+-    return false;
++    if (bPlayerAlly)
++    {
++        const FVector ToBoss = (Victim->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
++        if (!ToBoss.IsNearlyZero()) SetActorRotation(ToBoss.Rotation());
++    }
++    StartSkill(Skill);
++    return true;
+@@ -1967,0 +1976,15 @@
++            // A transformation or kill can occur between wind-up and thrust.
++            // Don't launch the ally into the last position of a vanished target.
++            if (bPlayerAlly)
++            {
++                auto* Boss = Cast<AMagicCrystalConstructBoss>(AllyBossTarget.Get());
++                if (!IsValid(Boss) || Boss->IsDead() || CombatTarget.Get() != Boss ||
++                    Boss->Phase == ECrystalConstructPhase::PhaseTransition)
++                {
++                    State = EBlueCrystalKnightState::Idle;
++                    ActionElapsed = 0.f;
++                    UpdateMovementSpeed();
++                    ForceNetUpdate();
++                    break;
++                }
++            }
+@@ -3515 +3538,4 @@
+-                // (Optional BrokenDaggerTrial dialogue handoff omitted until DungeonRandomEventNode publishes.)
++                if (ADungeonRandomEventNode* Node = SourceDaggerEventNode.Get())
++                {
++                    Node->NotifyTrialReadyForDialogue(this);
++                }
+diff --git a/Source/FPSGAME/Monsters/BlueCrystalKnight.h b/Source/FPSGAME/Monsters/BlueCrystalKnight.h
+--- a/Source/FPSGAME/Monsters/BlueCrystalKnight.h
++++ b/Source/FPSGAME/Monsters/BlueCrystalKnight.h
+@@ -249,0 +250 @@
++    EBlueCrystalKnightState SelectReadyAttack(APawn* Victim) const;
+diff --git a/Source/FPSGAME/Monsters/BlueCrystalKnightAttacks.cpp b/Source/FPSGAME/Monsters/BlueCrystalKnightAttacks.cpp
+--- a/Source/FPSGAME/Monsters/BlueCrystalKnightAttacks.cpp
++++ b/Source/FPSGAME/Monsters/BlueCrystalKnightAttacks.cpp
+@@ -1,0 +2,2 @@
++#include "MagicCrystalConstructBoss.h"
++#include "../Combat/RangedAttackQuery.h"
+@@ -172 +174,3 @@
+-        if (const auto* Char = Cast<ACharacter>(Tgt))
++        if (const auto* Boss = Cast<AMagicCrystalConstructBoss>(Tgt))
++            BasePt = Boss->GetCoreWorldCenter();
++        else if (Tgt->IsA<ACharacter>())
+@@ -325,3 +329,8 @@
+-        const bool bHit = World->SweepSingleByChannel(
+-            Hit, F.Position, NextPos, FQuat::Identity, ECC_Pawn,
+-            FCollisionShape::MakeSphere(12.f), Query);
++        // An ally in front must not consume the whole flight step. Re-query
++        // the same segment behind them, keeping opaque cover and the boss.
++        const bool bAllyVolley = Caster.IsValid() && Caster->ActorHasTag(TEXT("PlayerAlly"));
++        const bool bHit = bAllyVolley
++            ? RangedAttackQuery::SweepSingle(World, Caster.Get(), Hit, F.Position, NextPos,
++                FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(12.f), Query)
++            : World->SweepSingleByChannel(Hit, F.Position, NextPos, FQuat::Identity, ECC_Pawn,
++                FCollisionShape::MakeSphere(12.f), Query);
+diff --git a/Source/FPSGAME/Monsters/BlueCrystalSeveredHand.cpp b/Source/FPSGAME/Monsters/BlueCrystalSeveredHand.cpp
+--- a/Source/FPSGAME/Monsters/BlueCrystalSeveredHand.cpp
++++ b/Source/FPSGAME/Monsters/BlueCrystalSeveredHand.cpp
+@@ -2,0 +3,2 @@
++#include "MagicCrystalConstructBoss.h"
++#include "../Combat/RangedAttackQuery.h"
+@@ -156,0 +159 @@
++    DOREPLIFETIME(ABlueCrystalSeveredHand, bPlayerAlly);
+@@ -244 +247 @@
+-    // (Optional questline ally registry omitted until BrokenDaggerQuest publishes.)
++    MonsterTargeting::UnregisterPlayerAlly(this);
+@@ -260 +263,11 @@
+-    if (InOwnerKnight && InOwnerKnight->ActorHasTag(TEXT("Friendly")))
++    if (InOwnerKnight && InOwnerKnight->IsPlayerAlly())
++    {
++        bPlayerAlly = true;
++        OnRep_PlayerAlly();
++        ForceNetUpdate();
++    }
++}
++
++void ABlueCrystalSeveredHand::OnRep_PlayerAlly()
++{
++    if (bPlayerAlly && !IsDead())
+@@ -264 +277 @@
+-        // (Optional questline ally registry omitted until BrokenDaggerQuest publishes.)
++        MonsterTargeting::RegisterPlayerAlly(this);
+@@ -298,0 +312,10 @@
++    if (bPlayerAlly)
++    {
++        // The construct remains the assignment through the transformation.
++        // Do not punch a dead pawn or switch to a spider during invulnerability.
++        const auto* Knight = OwnerKnight.Get();
++        if (!Knight || Knight->IsDead() || Knight->IsArcaneFadingOut()) return nullptr;
++        auto* Boss = Cast<AMagicCrystalConstructBoss>(Knight->GetAllyBossTarget());
++        return IsValid(Boss) && !Boss->IsDead() && Boss->Phase != ECrystalConstructPhase::PhaseTransition
++            ? Boss : nullptr;
++    }
+@@ -593 +616,10 @@
+-    World->SweepMultiByChannel(Hits, Start, End, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeSphere(70.f), Query);
++    if (bPlayerAlly)
++    {
++        if (!CurrentTarget.IsValid()) return;
++        RangedAttackQuery::SweepMulti(World, this, Hits, Start, End, FQuat::Identity, ECC_Visibility,
++            FCollisionShape::MakeSphere(70.f), Query);
++    }
++    else
++    {
++        World->SweepMultiByChannel(Hits, Start, End, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeSphere(70.f), Query);
++    }
+@@ -632 +664 @@
+-    if (OwnerKnight.IsValid() && OwnerKnight->IsDead())
++    if ((bPlayerAlly && !OwnerKnight.IsValid()) || (OwnerKnight.IsValid() && (OwnerKnight->IsDead() || OwnerKnight->IsArcaneFadingOut())))
+diff --git a/Source/FPSGAME/Monsters/BlueCrystalSeveredHand.h b/Source/FPSGAME/Monsters/BlueCrystalSeveredHand.h
+--- a/Source/FPSGAME/Monsters/BlueCrystalSeveredHand.h
++++ b/Source/FPSGAME/Monsters/BlueCrystalSeveredHand.h
+@@ -119,0 +120,2 @@
++    UFUNCTION() void OnRep_PlayerAlly();
++    UPROPERTY(ReplicatedUsing=OnRep_PlayerAlly) bool bPlayerAlly = false;
+diff --git a/Source/FPSGAME/Monsters/ScorchedFireMageBook.cpp b/Source/FPSGAME/Monsters/ScorchedFireMageBook.cpp
+new file mode 100644
+--- /dev/null
++++ b/Source/FPSGAME/Monsters/ScorchedFireMageBook.cpp
+@@ -0,0 +1,349 @@
++#include "ScorchedFireMage.h"
++#include "BlueCrystalKnightAnimInstance.h"
++#include "MagicCrystalConstructAttacks.h"
++#include "MagicCrystalConstructBoss.h"
++#include "MonsterAIController.h"
++#include "MonsterTargeting.h"
++#include "MonsterSpellAim.h"
++#include "PavelCrystalNovaFX.h"
++#include "../Dungeons/DungeonRandomEventNode.h"
++#include "../Skills/FPSFireMagicComponent.h"
++#include "../Skills/FPSFireTornadoComponent.h"
++#include "../Skills/FPSFireballComponent.h"
++#include "../Skills/FPSFireballProjectile.h"
++#include "../Skills/MagicOcclusion.h"
++#include "../Combat/CombatStatusFormula.h"
++#include "../Combat/RangedAttackQuery.h"
++#include "Animation/AnimSequence.h"
++#include "Components/InstancedStaticMeshComponent.h"
++#include "Components/SkeletalMeshComponent.h"
++#include "Engine/Texture.h"
++#include "Materials/MaterialInstanceDynamic.h"
++#include "Materials/MaterialInterface.h"
++#include "Engine/World.h"
++#include "GameFramework/CharacterMovementComponent.h"
++#include "Kismet/GameplayStatics.h"
++
++namespace LostBook
++{
++	constexpr TCHAR FadeMaterial[] =
++		TEXT("/Game/Dungeons/UniversalEvents/MineEvents/Materials/M_CAV_LostSpellbook_Dissolve.M_CAV_LostSpellbook_Dissolve");
++	constexpr float FadeSeconds = 2.1f;
++	constexpr float SurrenderRatio = .51f;
++}
++
++void AScorchedFireMage::ConfigureBookTrial(ADungeonRandomEventNode* Node)
++{
++	BookTrial = Node;
++	Home = GetActorLocation();
++}
++
++float AScorchedFireMage::BookSurrenderHealth() const
++{
++	return BookTrial.IsValid() ? MaxHealth * LostBook::SurrenderRatio : 0.f;
++}
++
++APawn* AScorchedFireMage::GetBookAllyTarget() const
++{
++	return AllyOpponent.Get();
++}
++
++void AScorchedFireMage::ConfigureBookAlly(AMagicCrystalConstructBoss* Boss)
++{
++	if (!HasAuthority() || !IsValid(Boss) || Dead() || IsBookKneeling() || IsArcaneFadingOut()) return;
++	if (!bPlayerAlly)
++	{
++		bPlayerAlly = true;
++		// Discard all old phase crossings and any pending release before enabling the ally AI.
++		ResetNovaEncounter();
++		BookTrial.Reset();
++		AttackTarget.Reset();
++	}
++	AllyOpponent = Boss;
++	OnRep_BookState();
++	if (HasActorBegunPlay())
++	{
++		Home = GetActorLocation();
++		// Let the behavior tree own pursuit and attack timing. Disabling decisions
++		// puts the tree in Hold, which repeatedly cancels outstanding movement.
++		if (auto* AI = Cast<AMonsterAIController>(GetController()))
++		{
++			if (!AI->bDecisionEnabled) AI->SetDecisionEnabled(true);
++			AI->SetEncounterTarget(Boss);
++		}
++		ForceNetUpdate();
++	}
++}
++
++void AScorchedFireMage::EndPlay(const EEndPlayReason::Type Reason)
++{
++	if (HasAuthority() && Reason == EEndPlayReason::Destroyed && !IsArcaneFadingOut() && BookTrial.IsValid())
++		BookTrial->CompleteTrialDialogueOnAuthority(nullptr);
++	if (bPlayerAlly) MonsterTargeting::UnregisterPlayerAlly(this);
++	Super::EndPlay(Reason);
++}
++
++void AScorchedFireMage::OnRep_BookState()
++{
++	if (!AllowsCrystalNova())
++	{
++		Tags.AddUnique(TEXT("Friendly"));
++		if (NovaFX) NovaFX->HideEffect();
++	}
++	if (bPlayerAlly && !IsArcaneFadingOut())
++	{
++		Tags.AddUnique(TEXT("PlayerAlly"));
++		MonsterTargeting::RegisterPlayerAlly(this);
++	}
++	if (IsArcaneFadingOut())
++	{
++		Tags.Remove(TEXT("PlayerAlly"));
++		MonsterTargeting::UnregisterPlayerAlly(this);
++		SetActorEnableCollision(false);
++	}
++	if (IsBookKneeling() || IsArcaneFadingOut())
++	{
++		SetCanBeDamaged(false);
++		if (!HasAuthority() && GetCharacterMovement())
++		{
++			GetCharacterMovement()->StopMovementImmediately();
++			GetCharacterMovement()->DisableMovement();
++		}
++		if (LeftPunchLinesISM) LeftPunchLinesISM->SetVisibility(false);
++	}
++}
++
++void AScorchedFireMage::StopBookCombat()
++{
++	CancelRangedAction();
++	ResetNovaEncounter();
++	SetAction(EUnknownAction::Ready);
++	AttackTarget.Reset();
++	if (auto* AI = Cast<AMonsterAIController>(GetController())) AI->SetDecisionEnabled(false);
++	GetCharacterMovement()->StopMovementImmediately();
++	GetCharacterMovement()->DisableMovement();
++	if (PendingDomain.IsValid()) PendingDomain->Destroy();
++	if (FireMagicComp) FireMagicComp->FinishFireMagicForRemoval();
++	if (FireTornadoComp) FireTornadoComp->FinishTornadoesForRemoval();
++	OnRep_BookState();
++	ForceNetUpdate();
++}
++
++void AScorchedFireMage::EnterBookKneel()
++{
++	KneelAt = ServerTime();
++	CurrentShield = 0.f;
++	Health = MaxHealth * LostBook::SurrenderRatio;
++	HealthRegen = 0.f;
++	StopBookCombat();
++}
++
++void AScorchedFireMage::BeginArcaneFadeOut()
++{
++	if (!HasAuthority() || Dead() || IsArcaneFadingOut()) return;
++	FadeAt = ServerTime();
++	StopBookCombat();
++	SetLifeSpan(LostBook::FadeSeconds + .3f);
++}
++
++void AScorchedFireMage::TickBookPresentation()
++{
++	const float Now = ServerTime();
++	const float KneelAge = Now - KneelAt;
++	if (HasAuthority() && IsBookKneeling() && !bTrialNotified && KneelAge >= 1.15f)
++	{
++		bTrialNotified = true;
++		if (BookTrial.IsValid()) BookTrial->NotifyTrialReadyForDialogue(this);
++		else BeginArcaneFadeOut();
++	}
++
++	if (GetNetMode() == NM_DedicatedServer || !bVisualReady) return;
++	if (IsBookKneeling())
++	{
++		// The two bodies share the MetaHuman hierarchy. Use Jason's own base
++		// clip and the knight's ground-aware two-bone knee and hand solver.
++		auto* Pose = Cast<UBlueCrystalKnightAnimInstance>(GetMesh()->GetAnimInstance());
++		if (!Pose)
++		{
++			HeldWeapon->SetHiddenInGame(true, true);
++			GetMesh()->SetAnimInstanceClass(UBlueCrystalKnightAnimInstance::StaticClass());
++			Pose = Cast<UBlueCrystalKnightAnimInstance>(GetMesh()->GetAnimInstance());
++		}
++		if (Pose)
++		{
++			UAnimSequence* Idle = Clips.FindRef(TEXT("Idle"));
++			const float T = Idle ? FMath::Fmod(FMath::Max(0.f, KneelAge), FMath::Max(.01f, Idle->GetPlayLength())) : 0.f;
++			Pose->SetAnimInputs(EBlueCrystalKnightAnimState::Kneel, Idle, T, Idle, T,
++				nullptr, 0.f, nullptr, 0.f, 0.f, 0.f, 0.f, false, .18f, KneelAge);
++		}
++	}
++	if (!IsArcaneFadingOut()) return;
++	const float Fade = FMath::SmoothStep(0.f, LostBook::FadeSeconds, Now - FadeAt);
++	if (!bBookFadeBound)
++	{
++		bBookFadeBound = true;
++		// Bind all modular outfit, head and staff parts once. Do not change the
++		// source assets or the ordinary boss materials.
++		auto* Master = Cast<UMaterialInterface>(FSoftObjectPath(LostBook::FadeMaterial).ResolveObject());
++		TInlineComponentArray<UMeshComponent*> Parts(this);
++		for (UMeshComponent* Part : Parts)
++		{
++			if (!Master || !IsValid(Part) || !Part->IsVisible() || Part == LeftPunchLinesISM) continue;
++			for (int32 Index = 0; Index < Part->GetNumMaterials(); ++Index)
++			{
++				UMaterialInterface* Original = Part->GetMaterial(Index);
++				if (!Original) continue;
++				auto* MID = UMaterialInstanceDynamic::Create(Master, this);
++				if (!MID) continue;
++				UTexture* Texture = nullptr;
++				if (Original->GetTextureParameterValue(FHashedMaterialParameterInfo(TEXT("BaseColorTex")), Texture)
++					|| Original->GetTextureParameterValue(FHashedMaterialParameterInfo(TEXT("BaseColor")), Texture))
++				{
++					MID->SetTextureParameterValue(TEXT("BaseColorTex"), Texture);
++				}
++				MID->SetScalarParameterValue(TEXT("UseBaseTex"), Texture ? 1.f : 0.f);
++				Part->SetMaterial(Index, MID);
++				BookFadeMaterials.Add(MID);
++			}
++		}
++	}
++	for (auto& Weak : BookFadeMaterials)
++		if (auto* MID = Weak.Get()) MID->SetScalarParameterValue(TEXT("RescueFade"), Fade);
++	if (Fade >= 1.f) SetActorHiddenInGame(true);
++}
++
++bool AScorchedFireMage::FindAllyAim(const FVector& Origin, FVector& OutAim) const
++{
++	const auto* Boss = AllyOpponent.Get();
++	if (!Boss || Boss->IsDead()) return false;
++	// Match the 14 cm projectile sweep. The mound itself is a valid impact,
++	// while a pillar between the staff and the core requires a new position.
++	const FCollisionQueryParams Query(SCENE_QUERY_STAT(PavelAllyLane), false, this);
++	for (const FVector& Aim : {Boss->GetCoreWorldCenter(), Boss->GetActorLocation()})
++	{
++		if (FVector::DistSquared(Origin, Aim) > FMath::Square(Spell.Range * .92f)) continue;
++		FHitResult Hit;
++		if (!RangedAttackQuery::SweepSingle(GetWorld(), this, Hit, Origin, Aim, FQuat::Identity,
++			ECC_Visibility, FCollisionShape::MakeSphere(14.f), Query) || Hit.GetActor() == Boss)
++		{
++			OutAim = Aim;
++			return true;
++		}
++	}
++	return false;
++}
++
++void AScorchedFireMage::Pursue(AMonsterAIController& AI, APawn* Visible, FVector LastKnown)
++{
++	if (!bPlayerAlly)
++	{
++		Super::Pursue(AI, Visible, LastKnown);
++		return;
++	}
++	auto* Boss = AllyOpponent.Get();
++	if (!HasAuthority() || !AI.bDecisionEnabled || Dead() || Busy() || Controlled() || IsArcaneFadingOut()) return;
++	if (!Boss || Boss->IsDead())
++	{
++		AI.StopMovement();
++		return;
++	}
++	const float Now = ServerTime();
++	if (Now < NextAllyMove) return;
++	NextAllyMove = Now + .10f;
++	FVector Aim;
++	if (Visible == Boss && Fireball && FindAllyAim(Fireball->HeldOrbPosition(), Aim))
++	{
++		bSprintIntent = false;
++		AI.RestoreLedgeOverride();
++		AI.StopMovement();
++		SetActorRotation(FRotator(0.f, (Aim - GetActorLocation()).Rotation().Yaw, 0.f));
++		return;
++	}
++
++	// Reuse the cavern navigation's partial paths and local obstacle bypass.
++	// Aim for a firing position on the near side, never the solid mound center.
++	const FVector Feet = GetNavAgentLocation();
++	const FVector Goal = Boss->GetNavAgentLocation();
++	const FVector Radial = (Feet - Goal).GetSafeNormal2D(UE_SMALL_NUMBER, -GetActorForwardVector());
++	const float Distance = FVector::Dist2D(Feet, Goal);
++	const float StandOff = FMath::Clamp(Spell.Range * .58f, 450.f, 1100.f);
++	bSprintIntent = Distance > StandOff + 150.f;
++	FVector Destination = Goal + Radial * StandOff;
++	if (Distance <= StandOff + 160.f || (Distance < Spell.Range && Visible != Boss))
++	{
++		// Alternate flanks only after giving the current path time to round a pillar.
++		const float Side = (FMath::FloorToInt(Now / 2.5f) & 1) ? 1.f : -1.f;
++		Destination = Goal + Radial.RotateAngleAxis(42.f * Side, FVector::UpVector)
++			* FMath::Clamp(Distance * .75f, 440.f, StandOff);
++	}
++	AI.NavigateTo(Destination, 65.f, .35f, .1f, Visible);
++}
++
++bool AScorchedFireMage::CanStartAllySpell(const APawn* Target) const
++{
++	auto* Boss = AllyOpponent.Get();
++	const auto* AI = Cast<AMonsterAIController>(GetController());
++	if (!Boss || Target != Boss || Boss->IsDead() || Boss->Phase == ECrystalConstructPhase::PhaseTransition
++		|| !AI || !AI->bDecisionEnabled || !Fireball || ServerTime() < NextAttack) return false;
++	FVector Aim;
++	return FindAllyAim(Fireball->HeldOrbPosition(), Aim);
++}
++
++bool AScorchedFireMage::StartAllySpell(APawn* Target)
++{
++	if (!CanStartAllySpell(Target)) return false;
++	if (auto* AI = Cast<AMonsterAIController>(GetController())) AI->StopMovement();
++	SetActorRotation(FRotator(0.f, (Target->GetActorLocation() - GetActorLocation()).Rotation().Yaw, 0.f));
++	AttackTarget = Target;
++	SetAction(EUnknownAction::Cast, 1.5f);
++	Motion.Skill = TEXT("fireball");
++	Motion.Preparation = .4f;
++	Motion.Windup = .72f;
++	Motion.Recovery = .78f;
++	ContactAt = Motion.Started + Motion.Windup;
++	bPendingContact = true;
++	ForceNetUpdate();
++	return true;
++}
++
++void AScorchedFireMage::ReleaseAllySpell()
++{
++	bPendingContact = false;
++	auto* Boss = AllyOpponent.Get();
++	if (!bPlayerAlly || Motion.Action != EUnknownAction::Cast || Motion.Skill != TEXT("fireball")
++		|| !Boss || AttackTarget.Get() != Boss || Dead() || Controlled() || !CanStartAllySpell(Boss)) return;
++	FVector Aim;
++	if (!FindAllyAim(AFPSFireballProjectile::HoverPosition(this), Aim)) return;
++	auto* Orb = Fireball->SpawnOrbForCast(this, Spell);
++	if (!Orb) return; // Assets still streaming. Retry after recovery without spending cooldown.
++	Orb->LaunchAt(Aim, Boss);
++	if (!Orb->IsFlying()) return;
++	OnMagicReleased();
++	NextAttack = FMath::Max(double(ServerTime()), double(Motion.Started) + FireballCooldownSeconds);
++	if (!bAllyLaunchReported)
++	{
++		bAllyLaunchReported = true;
++		UE_LOG(LogTemp, Display, TEXT("[MineCavern] R12 Pavel launched fireball at %s (range %.0f cm)"),
++			*Boss->GetName(), FVector::Dist(GetActorLocation(), Aim));
++	}
++}
++
++void AScorchedFireMage::FireballImpact(const FVector& Center, const FFireballCast& CastData, const FHitResult* Direct)
++{
++	if (!HasAuthority() || Dead() || IsBookKneeling() || IsArcaneFadingOut()) return;
++	if (!bPlayerAlly)
++	{
++		Super::FireballImpact(Center, CastData, Direct);
++		return;
++	}
++	auto* Boss = AllyOpponent.Get();
++	if (!IsValid(Boss) || Boss->IsDead()) return;
++	float Distance = 0.f;
++	FCollisionQueryParams Query(SCENE_QUERY_STAT(PavelAllyBlast), false, this);
++	Query.AddIgnoredActor(Boss);
++	if ((!Direct || MonsterTargeting::DamageRecipient(Direct->GetActor()) != Boss)
++		&& !MagicOcclusion::BlastExposure(GetWorld(), this, Boss, Center, CastData.Radius, Query, Distance)) return;
++	const float Damage = CastData.Damage * (1.f + CastData.MagicDamageBonus)
++		* (1.f - .5f * Distance / FMath::Max(1.f, CastData.Radius));
++	UGameplayStatics::ApplyDamage(Boss, Damage, GetController(), this, UStatusMagicDamage::StaticClass());
++}
+diff --git a/Source/FPSGAME/Monsters/MonsterCombatComponent.cpp b/Source/FPSGAME/Monsters/MonsterCombatComponent.cpp
+--- a/Source/FPSGAME/Monsters/MonsterCombatComponent.cpp
++++ b/Source/FPSGAME/Monsters/MonsterCombatComponent.cpp
+@@ -150 +150 @@
+- if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner())){Health=BCK->Health;MaxHealth=BCK->MaxHealth;Name=FText::FromString(TEXT("侵蚀骑士·Анна"));return true;}
++ if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner())){Health=BCK->Health;MaxHealth=BCK->MaxHealth;Name=FText::FromString(BCK->IsPlayerAlly()?TEXT("侵蚀骑士·安娜（协战）"):TEXT("侵蚀骑士·安娜"));return true;}
+diff --git a/Source/FPSGAME/Development/DevelopmentSpawnComponent.cpp b/Source/FPSGAME/Development/DevelopmentSpawnComponent.cpp
+--- a/Source/FPSGAME/Development/DevelopmentSpawnComponent.cpp
++++ b/Source/FPSGAME/Development/DevelopmentSpawnComponent.cpp
+@@ -47 +47 @@
+-    Add(TEXT("BlueCrystalKnight"), TEXT("侵蚀骑士·Анна"), TEXT("/Script/FPSGAME.BlueCrystalKnight"), 70.f);
++    Add(TEXT("BlueCrystalKnight"), TEXT("侵蚀骑士·安娜"), TEXT("/Script/FPSGAME.BlueCrystalKnight"), 70.f);

@@ -34,3 +34,7 @@ M66 焚骸的不对称绑定、侧倒/起身地形支撑、缩放根骨和权威
 林图夜袭只出现同一种怪、扩充怪池或调整群怪攻城寻路时，读[林图夜袭怪池与攻城寻路](references/hills-night-raid-roster.md)。
 
 怪物能找到墙却停在近战范围外，或用户要求自主攻城检查时，读取 [村庄攻城与联机边界](../ue5-save-load-replication/references/village-dialogue-and-defenses.md#怪物自主破墙)。
+
+## 矿洞试炼、协战和持续攻击
+
+试炼停战、指定首领索敌、友军禁招和召唤物晚加入见[怪物 AI](references/monster-ai.md)。持续攻击的起音、循环与尾音见[怪物音频](references/monster-audio.md)。光束、旋转门和扩散波共用服务器时钟的做法见[持续魔法联机](../ue5-skill-magic-workflow/references/persistent-magic-network.md)。

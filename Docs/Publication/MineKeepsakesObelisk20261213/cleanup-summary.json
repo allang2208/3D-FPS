@@ -1,0 +1,59 @@
+{
+  "batch": "MineKeepsakesObelisk20261213",
+  "count": 178,
+  "bytes": 704204920,
+  "by_drive": {
+    "D": {
+      "count": 111,
+      "bytes": 15020852
+    },
+    "F": {
+      "count": 67,
+      "bytes": 689184068
+    }
+  },
+  "by_use": {
+    "failed-animation": {
+      "count": 8,
+      "bytes": 4124399
+    },
+    "ghost-v2": {
+      "count": 12,
+      "bytes": 247607013
+    },
+    "old-illustrations": {
+      "count": 5,
+      "bytes": 5995134
+    },
+    "preview-tools": {
+      "count": 4,
+      "bytes": 20601
+    },
+    "screens": {
+      "count": 36,
+      "bytes": 97466678
+    },
+    "superseded-notes": {
+      "count": 1,
+      "bytes": 4770
+    },
+    "superseded-recipe": {
+      "count": 3,
+      "bytes": 57185
+    },
+    "tomb-v1": {
+      "count": 4,
+      "bytes": 8571487
+    },
+    "unused-exports": {
+      "count": 10,
+      "bytes": 329543756
+    },
+    "work": {
+      "count": 95,
+      "bytes": 10813897
+    }
+  },
+  "sha256_mismatches": 0,
+  "manifest": "F:/FPSGAMEData/ArtProduction/StorageLayout/MineKeepsakesObelisk20261213/cleanup-manifest.json"
+}

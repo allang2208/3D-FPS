@@ -528,7 +528,9 @@ void AMinerZombie::BeginPlay()
     {
         GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
     }
-    if (bEmerging) ApplyEmergePresentation();
+    // Reconcile after AlignVisual and the base animation initialisation. Initial
+    // replication may have arrived before either had a usable anim instance.
+    if (bEmerging) OnRep_Emerging();
     UpdateEquipmentVisuals(0.f);
 }
 
@@ -547,15 +549,15 @@ void AMinerZombie::BeginUndergroundEmerge(float DurationSeconds)
 
 void AMinerZombie::OnRep_Emerging()
 {
+    if (!HasActorBegunPlay() && !IsActorBeginningPlay()) return;
     if (bEmerging && State != ENurseState::Dead)
     {
         const float AlreadyElapsed = (EmergeStartServerTime > 0.f)
             ? FMath::Clamp(float(CurrentSyncedServerTime() - double(EmergeStartServerTime)), 0.f, EmergeDuration)
             : 0.f;
         EmergeElapsed = AlreadyElapsed;
-        // Skip replaying emerge + full smoke if a late-joining client enters relevancy in the final 0.35s of climb!
-        if (AlreadyElapsed < EmergeDuration - 0.35f)
-            ApplyEmergePresentation();
+        // Always seek the actual pose, but do not replay the eruption at the end.
+        ApplyEmergePresentation();
     }
     else if (!bEmerging && GetMesh())
     {
@@ -599,7 +601,7 @@ void AMinerZombie::ApplyEmergePresentation()
     if (GetMesh()) GetMesh()->SetBoundsScale(1.75f);
     if (GetNetMode() != NM_DedicatedServer)
     {
-        SpawnEmergeBlackSmoke();
+        if (EmergeElapsed<EmergeDuration-.35f) SpawnEmergeBlackSmoke();
         if (EmergeClip)
         {
             if (auto* Animation = GetBlendedAnimation())
@@ -623,7 +625,9 @@ void AMinerZombie::Tick(float DeltaSeconds)
     }
     if (bEmerging && State != ENurseState::Dead)
     {
-        EmergeElapsed += DeltaSeconds;
+        EmergeElapsed = !HasAuthority() && EmergeStartServerTime>0.f
+            ? FMath::Clamp(float(CurrentSyncedServerTime()-double(EmergeStartServerTime)),0.f,EmergeDuration)
+            : EmergeElapsed+DeltaSeconds;
         if (GetCharacterMovement()) GetCharacterMovement()->StopMovementImmediately();
         if (GetNetMode() != NM_DedicatedServer && EmergeClip)
         {

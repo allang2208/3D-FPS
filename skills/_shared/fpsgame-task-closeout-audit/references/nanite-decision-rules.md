@@ -53,3 +53,9 @@ Nanite 在 UE 5.8 中以 **128 三角面簇（Cluster）** 和 **流送页池（
 2. **回退与碰撞完整**：可行走表面设 `fallback_percent_triangles = 1.0`；高模非行走道具将复杂碰撞收敛为紧致简单/凸包碰撞（`CTF_USE_DEFAULT`），杜绝百万面 Chaos 物理碰撞。
 3. **法线与显式切线**：带精细法线/硬边倒角的模型保留 `explicit_tangents = True`，避免切线重算引发着色黑缝。
 4. **资产与依赖材质已真正落盘保存**：不能只改内存属性或只改脚本；必须确认 `.uasset` 与被自动标脏的材质均已 `save_loaded_asset` 落盘。若需视觉抽检真 Nanite，按 [真 Nanite 无头实拍规范](../../../ue5-performance-packaging/references/nanite-rollout-collision-and-commandlet-qa.md#3-ue-58-无头-d3d12-真-nanite-流式实拍铁律) 使用 `-run=pythonscript -AllowCommandletRendering -d3d12` + `RenderCommandletCamera(28..32)`，避免单帧截图出现根页折纸假象。
+
+## 组合怪物的独立分件及回退面数（2026-12-13）
+
+- 按绘制分件判断。高面、只做刚体变换的不透明底座和晶体可以采用 Nanite。半透明眼部、光幕单独保留普通 LOD；微型实例碎屑无需强开 Nanite。物理交给原有玩法胶囊时，不再加一层高面碰撞。运行时换色或发光用的母材质同样要启用 Nanite 用量。
+- 保留已有手工 LOD 时，首次打开 Nanite 后应另起进程读回每一级三角面数。若生成的回退 LOD0 少于手工 LOD1，距离拉远会反向增加面数。提高回退比例或协调手工链，在必须保持接缝的面上保留完整回退首级。重导配方要同步处理。报告分别列出启用前源面数、回退面数和是否有实际 GPU 数据。
+- 案例与重导入口见 [矿洞收尾](../../../../Docs/Production/MineCloseout_20261212.md)。

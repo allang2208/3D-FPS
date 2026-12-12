@@ -669,9 +669,15 @@ void ABlueCrystalSeveredHand::TickServerAI(float DeltaSeconds)
     if (State == ESeveredHandState::Staggered)
     {
         StaggerRemaining -= DeltaSeconds;
-        if (StaggerRemaining <= 0.f && (!Combat || !Combat->IsControlled()))
+        // Combat->IsControlled() reads this same Staggered state. Waiting for
+        // it to clear here deadlocks the hand. Only independent effects extend it.
+        if (StaggerRemaining <= 0.f)
         {
+            const auto* Status = FindComponentByClass<UCombatStatusFormula>();
+            if ((Combat && Combat->StunSecondsRemaining() > 0.f) ||
+                (Status && (Status->IsFrozen() || Status->IsPetrified() || Status->IsStunned()))) return;
             State = ESeveredHandState::Hover;
+            if (Combat) Combat->FinishReaction();
             StaggerRemaining = 0.f;
             PlayHandClip(IdleClip, true, 1.f);
             ForceNetUpdate();
