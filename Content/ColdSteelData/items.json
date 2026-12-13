@@ -3457,7 +3457,10 @@
   "stone": {
     "category": "material",
     "desc": "使用矿镐采集石块获得。用于搭建石质体素，每块消耗 1 份。",
+    "grid_h": 2,
+    "grid_w": 2,
     "icon": "res://assets/ui/building/stone_floor.png",
+    "maxStack": 10,
     "name": "石块",
     "rarity": "common",
     "stack_max": 10,
