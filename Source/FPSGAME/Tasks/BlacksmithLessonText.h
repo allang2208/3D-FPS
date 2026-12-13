@@ -6,20 +6,10 @@ namespace BlacksmithLessonText
 {
 inline const TCHAR* Quality()
 {
-    return TEXT("来，我教你从矿石到成剑。先收下这把十字镐，跟着地图找矿。等你带回矿石，合金胚和烧炉的木材由我出。")
+    return TEXT("来，我教你从冶炼到成剑。练手用的铁矿、烧炉木材和合金胚都由我先备好。")
         TEXT("看看我架上的兵器，留意「锻造伤害修正」。")
         TEXT("同样的兵器，有的比底子低 25%，有的能高出 5%。")
         TEXT("自己开炉，铁锭从原样起步，换金锭还能先添 10%。");
-}
-
-inline const TCHAR* Mining()
-{
-    return TEXT("地图上标的是离铺子最近、还有矿可采的露天铁矿脉。装备十字镐，把带铁纹的岩块敲开，再拾取掉下的铁矿石。攒够十块就回来。");
-}
-
-inline const TCHAR* Delivery()
-{
-    return TEXT("十块铁矿石带在身上了吗？交给我。我从里面挑三块让你练冶炼，再给你木材和一块合金胚。");
 }
 
 inline const TCHAR* Smelting()

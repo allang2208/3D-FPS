@@ -282,6 +282,20 @@ void UStableMarketShowcaseSubsystem::Tick(float DeltaTime)
         return;
     }
 
+    // Do not spawn market display horses inside a destroyed East Gate Stable before Part 4 repairs it.
+    for (TActorIterator<ATemperateHillsWorld> It(World); It; ++It)
+    {
+        if (It->IsForestVillage() && !It->IsStableRepaired())
+        {
+            if (!LiveDisplay.IsEmpty() || bClipsResolved || ClipRequest.IsValid())
+            {
+                ReleaseShowcaseForDistance();
+            }
+            return;
+        }
+        break;
+    }
+
     // Distance-gated showcase residency: do NOT load clips or spawn 4 local display horses while viewer is far (>105 m),
     // and destroy + release showcase clips after 10 s beyond 125 m (headless !bHasView always keeps showcase active).
     const FVector StableCenter = VillageToWorld.TransformPosition(FVector(4600., 3100., 0.));

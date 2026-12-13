@@ -9,7 +9,7 @@
 
 float AStableRidingHorse::TakeDamage(float Amount,const FDamageEvent& Event,AController* Source,AActor* Causer)
 {
-    if(bMarketShowcase)return 0.f;
+    if(bMarketShowcase || bWildernessQuestHorse)return 0.f;
     // Village mounts share the artisans' protection from friendly fire.
     const auto Hostile=[](const AActor* Actor)
     {

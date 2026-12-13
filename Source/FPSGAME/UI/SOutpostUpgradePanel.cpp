@@ -269,10 +269,10 @@ TSharedRef<SWidget> SOutpostUpgradePanel::BuildCampCard(EOutpost Outpost, uint64
                 : (bObservatory ? TEXT("18:00 结算 · 灵魂 / 天象预报 / 副产")
                     : (bWitch ? TEXT("16:45 搭车 · 草药 / 药水 / 粉尘 / 卷轴")
                         : (bQuarry ? TEXT("15:30 发车 · 石料 / 矿脉 / 建材") : TEXT("16:45 发车 · 木材 / 木芯 / 建材"))))))
-        : (bHunterLodge ? TEXT("待完成「重建伐木场」贯通运木马车")
+        : (bHunterLodge ? TEXT("待完成主线「收复伐木场」贯通运木马车")
             : (bIronMine ? TEXT("待完成「重夺赤岭铁矿场」")
                 : (bObservatory ? TEXT("待完成「拯救科学家」")
-                    : (bWitch ? TEXT("待占领「女巫小屋」") : (bQuarry ? TEXT("待完成「重建采石场」") : TEXT("待完成「重建伐木场」"))))));
+                    : (bWitch ? TEXT("待占领「女巫小屋」") : (bQuarry ? TEXT("待完成「重建采石场」") : TEXT("待完成主线「收复伐木场」"))))));
     const FString StateText = !bRepaired
         ? (bHunterLodge ? TEXT("待通车") : (bObservatory ? TEXT("未解救") : (bWitch ? TEXT("未占领") : TEXT("未修复"))))
         : (bSelected ? TEXT("★ 检视") : TEXT("运行中"));

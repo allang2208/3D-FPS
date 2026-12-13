@@ -5,8 +5,10 @@
 #include "Animation/AnimSequence.h"
 #include "AssetCompilingManager.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Engine/Engine.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -117,5 +119,80 @@ static void Run(const TArray<FString>& Args)
     World->DestroyWorld(false);UE_LOG(LogTemp,Display,TEXT("SWORD_POSE_DIAGNOSIS %s"),*Path);
 }
 static FAutoConsoleCommand Command(TEXT("fps.body.DiagnoseSwordPose"),TEXT("Explicit body contact diagnosis: [output file] [dash-arm]."),FConsoleCommandWithArgsDelegate::CreateStatic(&Run));
+
+// Editor-only headless D3D12 visual QA helper: configures a tagged SkeletalMeshActor with the live
+// UFPSPlayerBodyAnimInstance Bow.Sparrow.* graph (including ApplyBowArmRefinement) and ticks to steady state.
+// Usage: fps.body.PreviewBowPose <ActorTag> <Jason|Kaitlin> <Hold|Draw|Carry|Release> [Progress=0.8] [AimPitch=0]
+static void PreviewBowPose(const TArray<FString>& Args)
+{
+    if(Args.Num()<3||!GEngine)return;
+    const FName Tag(*Args[0]);
+    const bool bKaitlin=Args[1].Equals(TEXT("Kaitlin"),ESearchCase::IgnoreCase);
+    const FName Phase(*Args[2]);
+    const float Progress=Args.Num()>=4?FCString::Atof(*Args[3]):0.80f;
+    const float AimPitch=Args.Num()>=5?FCString::Atof(*Args[4]):0.f;
+
+    FString Text;TSharedPtr<FJsonObject> Root;
+    if(!FFileHelper::LoadFileToString(Text,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData/player_body.json")))||
+        !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text),Root)||!Root)return;
+    const TSharedPtr<FJsonObject> Cfg=bKaitlin?Root->GetObjectField(TEXT("body_variants"))->GetObjectField(TEXT("kaitlin")):Root;
+    auto* Asset=LoadObject<USkeletalMesh>(nullptr,*Cfg->GetStringField(TEXT("body_mesh")));
+    if(!Asset)return;
+
+    TMap<FName,TObjectPtr<UAnimSequence>> Clips;
+    for(const auto& Pair:Cfg->GetObjectField(TEXT("clips"))->Values)
+    {
+        if(Pair.Key.ToView().StartsWith(TEXT("Bow."))||Pair.Key.ToView().StartsWith(TEXT("Unarmed.")))
+            if(auto* Clip=LoadObject<UAnimSequence>(nullptr,*Pair.Value->AsString()))Clips.Add(*Pair.Key,Clip);
+    }
+    const auto& Scale=Cfg->GetArrayField(TEXT("pose_scale"));
+    const FVector PoseScale(Scale[0]->AsNumber(),Scale[1]->AsNumber(),Scale[2]->AsNumber());
+
+    int32 Configured=0;
+    for(const FWorldContext& Ctx:GEngine->GetWorldContexts())
+    {
+        UWorld* W=Ctx.World();
+        if(!W)continue;
+        for(TActorIterator<AActor> It(W);It;++It)
+        {
+            AActor* Actor=*It;
+            if(!IsValid(Actor)||!Actor->Tags.Contains(Tag))continue;
+            USkeletalMeshComponent* Body=Actor->FindComponentByClass<USkeletalMeshComponent>();
+            if(!Body)continue;
+            Body->SetSkeletalMeshAsset(Asset);
+            Body->SetDisablePostProcessBlueprint(false);
+            Body->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+            Body->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+            Body->SetAnimInstanceClass(nullptr);
+            Body->SetAnimInstanceClass(UFPSPlayerBodyAnimInstance::StaticClass());
+            auto* Anim=Cast<UFPSPlayerBodyAnimInstance>(Body->GetAnimInstance());
+            if(!Anim)continue;
+            Anim->Clips=Clips;
+            Anim->PoseScale=PoseScale;
+            Anim->bBowPose=true;
+            Anim->BodyState=FFPSBodyState();
+            Anim->BodyState.Family=TEXT("Bow");
+            Anim->BodyState.Weapon=TEXT("bow_woodsteel");
+            Anim->BodyState.BowClip=Phase;
+            Anim->BodyState.BowClipLength=1.f;
+            Anim->BodyState.BowClipTime=FMath::Clamp(Progress,0.f,1.f);
+            Anim->BodyState.bBowClipLooping=(Phase==TEXT("Hold")||Phase==TEXT("Carry"));
+            Anim->BodyState.BowClipRate=0.f;
+            Anim->BodyState.AimPitch=AimPitch;
+            Anim->BodyState.bBowArrow=(Phase!=TEXT("Carry"));
+            Anim->BodyState.BowStringContact=(Phase==TEXT("Hold")||Phase==TEXT("Draw"))?1.f:0.f;
+            for(int32 I=0;I<35;++I)
+            {
+                Anim->Clock+=1.f/60.f;
+                Body->TickAnimation(1.f/60.f,false);
+                Body->RefreshBoneTransforms();
+            }
+            ++Configured;
+        }
+    }
+    UE_LOG(LogTemp,Display,TEXT("BOW_PREVIEW_CONFIGURED tag=%s body=%s phase=%s progress=%.2f pitch=%.1f count=%d"),
+        *Tag.ToString(),bKaitlin?TEXT("Kaitlin"):TEXT("Jason"),*Phase.ToString(),Progress,AimPitch,Configured);
+}
+static FAutoConsoleCommand BowPreviewCommand(TEXT("fps.body.PreviewBowPose"),TEXT("Configure tagged actor with live UFPSPlayerBodyAnimInstance Bow.Sparrow graph."),FConsoleCommandWithArgsDelegate::CreateStatic(&PreviewBowPose));
 }
 #endif

@@ -1,0 +1,23 @@
+{
+  "total_bones": 62,
+  "new_hand_bones": 38,
+  "material_slots": [
+    "M_Stablemaster_Body_0",
+    "MI_Body_Baked"
+  ],
+  "body_verts_total": 75246,
+  "body_polys_total": 97782,
+  "hand_counts": {
+    "Left": {
+      "verts": 5597,
+      "faces": 10358
+    },
+    "Right": {
+      "verts": 5597,
+      "faces": 10358
+    }
+  },
+  "scale_applied": 0.9468,
+  "fbx": "D:\\FPS3D\\FPSGAME\\SourceAssets\\HillsVillageStable\\StablemasterHandsR8\\SK_Stablemaster_Body_R8.fbx",
+  "blend": "D:\\FPS3D\\FPSGAME\\SourceAssets\\HillsVillageStable\\StablemasterHandsR8\\StablemasterHandsR8.blend"
+}

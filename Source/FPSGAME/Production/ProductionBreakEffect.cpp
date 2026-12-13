@@ -21,44 +21,121 @@ AProductionBreakEffect::AProductionBreakEffect()
 }
 void AProductionBreakEffect::Start(bool Wood,uint32 Seed,bool Landing)
 {
-    SetLifeSpan(2.4f);
-    if(auto* Template=Cast<UParticleSystem>(ProductionHarvestAssets::Destruction(Wood).ResolveObject()))
+    if (!Wood)
     {
-        Dust=NewObject<UParticleSystemComponent>(this);AddInstanceComponent(Dust);Dust->SetupAttachment(RootComponent);
-        Dust->bAutoActivate=false;Dust->SetTemplate(Template);Dust->SetRelativeScale3D(FVector(Wood?.7f:1.f));
-        Dust->SetCastShadow(false);Dust->SetCullDistance(5000.f);Dust->RegisterComponent();Dust->ActivateSystem(true);
-    }
-    if(Wood)
-    {
-        if(auto* System=Cast<UNiagaraSystem>(ProductionHarvestAssets::Leaves().ResolveObject()))
-        {
-            Leaves=NewObject<UNiagaraComponent>(this);AddInstanceComponent(Leaves);Leaves->SetupAttachment(RootComponent);
-            Leaves->bAutoActivate=false;Leaves->SetAsset(System);Leaves->SetRelativeLocation(FVector(0,0,Landing?90:250));
-            Leaves->SetRelativeScale3D(FVector(.35f));Leaves->SetCastShadow(false);Leaves->SetCullDistance(5000.f);
-            Leaves->RegisterComponent();Leaves->Activate(true);
-        }
+        StartRockShatter(Seed, false);
         return;
     }
-    auto* Mesh=Cast<UStaticMesh>(ProductionHarvestAssets::Debris().ResolveObject());if(!Mesh)return;
-    const auto Bounds=Mesh->GetBounds();FRandomStream Random(Seed);
-    for(int32 N=0;N<6;++N)
+    SetLifeSpan(2.4f);
+    if(auto* Template=Cast<UParticleSystem>(ProductionHarvestAssets::Destruction(true).ResolveObject()))
     {
-        const float Scale=Random.FRandRange(9,18)/FMath::Max(1.f,float(Bounds.BoxExtent.GetMax()));
-        auto* Body=NewObject<UBoxComponent>(this);AddInstanceComponent(Body);Body->SetupAttachment(RootComponent);
-        Body->SetRelativeLocation(FVector(Random.FRandRange(-18,18),Random.FRandRange(-18,18),25+N*7));
-        Body->SetBoxExtent((Bounds.BoxExtent*Scale).ComponentMax(FVector(3)));
-        Body->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);Body->SetCollisionObjectType(ECC_PhysicsBody);
-        Body->SetCollisionResponseToAllChannels(ECR_Ignore);Body->SetCollisionResponseToChannel(ECC_WorldStatic,ECR_Block);
-        Body->SetCanEverAffectNavigation(false);Body->SetLinearDamping(.8f);Body->SetAngularDamping(2.f);Body->SetUseCCD(true);
-        Body->RegisterComponent();Bodies.Add(Body);
-        auto* Piece=NewObject<UStaticMeshComponent>(this);AddInstanceComponent(Piece);Piece->SetupAttachment(Body);
-        Piece->SetStaticMesh(Mesh);Piece->SetRelativeScale3D(FVector(Scale));Piece->SetRelativeLocation(-Bounds.Origin*Scale);
-        Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);Piece->SetCastShadow(false);
-        Piece->bAffectDistanceFieldLighting=false;Piece->bAffectDynamicIndirectLighting=false;Piece->SetVisibleInRayTracing(false);
-        Piece->SetCullDistance(4000.f);Piece->RegisterComponent();
-        Body->SetSimulatePhysics(true);Body->SetMassOverrideInKg(NAME_None,.2f);
-        FVector Velocity=Random.VRand();Velocity.Z=FMath::Abs(Velocity.Z)+.8f;
-        Body->SetPhysicsLinearVelocity(Velocity*Random.FRandRange(150,230));Body->SetPhysicsAngularVelocityInDegrees(Random.VRand()*220);
+        Dust=NewObject<UParticleSystemComponent>(this);AddInstanceComponent(Dust);Dust->SetupAttachment(RootComponent);
+        Dust->bAutoActivate=false;Dust->SetTemplate(Template);Dust->SetRelativeScale3D(FVector(.7f));
+        Dust->SetCastShadow(false);Dust->SetCullDistance(5000.f);Dust->RegisterComponent();Dust->ActivateSystem(true);
+    }
+    if(auto* System=Cast<UNiagaraSystem>(ProductionHarvestAssets::Leaves().ResolveObject()))
+    {
+        Leaves=NewObject<UNiagaraComponent>(this);AddInstanceComponent(Leaves);Leaves->SetupAttachment(RootComponent);
+        Leaves->bAutoActivate=false;Leaves->SetAsset(System);Leaves->SetRelativeLocation(FVector(0,0,Landing?90:250));
+        Leaves->SetRelativeScale3D(FVector(.35f));Leaves->SetCastShadow(false);Leaves->SetCullDistance(5000.f);
+        Leaves->RegisterComponent();Leaves->Activate(true);
+    }
+}
+void AProductionBreakEffect::StartRockShatter(uint32 Seed, bool bMinorChip)
+{
+    if (GetNetMode() == NM_DedicatedServer)
+    {
+        Destroy();
+        return;
+    }
+
+    ShardLifeSeconds = bMinorChip ? 1.05f : 1.85f;
+    ShardShrinkStartAge = bMinorChip ? 0.65f : 1.20f;
+    SetLifeSpan(ShardLifeSeconds);
+
+    // 1) Preloaded stone dust burst (scaled down on non-lethal chips; strictly ResolveObject, 0 TryLoad)
+    if (auto* Template = Cast<UParticleSystem>(ProductionHarvestAssets::Destruction(false).ResolveObject()))
+    {
+        Dust = NewObject<UParticleSystemComponent>(this);
+        AddInstanceComponent(Dust);
+        Dust->SetupAttachment(RootComponent);
+        Dust->bAutoActivate = false;
+        Dust->SetTemplate(Template);
+        Dust->SetRelativeScale3D(FVector(bMinorChip ? 0.42f : 0.95f));
+        Dust->SetCastShadow(false);
+        Dust->SetCullDistance(5000.f);
+        Dust->RegisterComponent();
+        Dust->ActivateSystem(true);
+    }
+
+    // 2) Single lightweight InstancedStaticMeshComponent driving analytic ballistic stone chunks:
+    //    Reuses Magic Crystal Vein optimization — ZERO Chaos CCD rigid bodies, ZERO PointLight, ZERO Lumen DF/RT updates!
+    auto* DebrisMesh = Cast<UStaticMesh>(ProductionHarvestAssets::Debris().ResolveObject());
+    if (!DebrisMesh) return;
+
+    float BaseFloorLocalZ = -60.f;
+    if (const UWorld* World = GetWorld())
+    {
+        FHitResult FloorHit;
+        FCollisionQueryParams TraceParams(SCENE_QUERY_STAT(RockShardFloorProbe), false, this);
+        const FVector Loc = GetActorLocation();
+        if (World->LineTraceSingleByChannel(FloorHit, Loc + FVector(0.f, 0.f, 70.f), Loc - FVector(0.f, 0.f, 320.f), ECC_WorldStatic, TraceParams))
+        {
+            BaseFloorLocalZ = float(FloorHit.ImpactPoint.Z - Loc.Z);
+        }
+    }
+
+    CrystalShards = NewObject<UInstancedStaticMeshComponent>(this, TEXT("RockShardISM"));
+    AddInstanceComponent(CrystalShards);
+    CrystalShards->SetupAttachment(RootComponent);
+    CrystalShards->SetMobility(EComponentMobility::Movable);
+    CrystalShards->SetStaticMesh(DebrisMesh);
+    if (DebrisMesh->GetNumLODs() > 1)
+    {
+        CrystalShards->ForcedLodModel = 2;
+    }
+    CrystalShards->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    CrystalShards->SetCanEverAffectNavigation(false);
+    CrystalShards->SetCastShadow(false);
+    CrystalShards->bAffectDistanceFieldLighting = false;
+    CrystalShards->bAffectDynamicIndirectLighting = false;
+    CrystalShards->SetVisibleInRayTracing(false);
+    CrystalShards->bReceivesDecals = false;
+    CrystalShards->SetCullDistance(4500.f);
+    CrystalShards->RegisterComponent();
+
+    const auto Bounds = DebrisMesh->GetBounds();
+    const float MaxExtent = FMath::Max(1.f, float(Bounds.BoxExtent.GetMax()));
+    const int32 Count = bMinorChip ? 3 : 6;
+    const float Spread = bMinorChip ? 12.f : 28.f;
+    ShardMotions.Reserve(Count);
+    FRandomStream Random(Seed ^ 0x524F434Bu);
+    for (int32 N = 0; N < Count; ++N)
+    {
+        const float TargetSizeCm = bMinorChip ? Random.FRandRange(5.5f, 9.5f) : Random.FRandRange(9.5f, 17.5f);
+        const float Scale = TargetSizeCm / MaxExtent;
+
+        FCrystalShardMotion Motion;
+        Motion.LocalPos = FVector(
+            Random.FRandRange(-Spread, Spread),
+            Random.FRandRange(-Spread, Spread),
+            (bMinorChip ? 8.f : 20.f) + N * (bMinorChip ? 4.f : 6.f));
+        Motion.Rotation = FRotator(
+            Random.FRandRange(-180.f, 180.f),
+            Random.FRandRange(-180.f, 180.f),
+            Random.FRandRange(-180.f, 180.f));
+        FVector Dir = Random.VRand();
+        Dir.Z = FMath::Abs(Dir.Z) + (bMinorChip ? 0.60f : 0.85f);
+        Motion.Velocity = Dir.GetSafeNormal() * Random.FRandRange(bMinorChip ? 130.f : 180.f, bMinorChip ? 220.f : 310.f);
+        Motion.SpinDegPerSec = FRotator(
+            Random.FRandRange(-300.f, 300.f),
+            Random.FRandRange(-300.f, 300.f),
+            Random.FRandRange(-300.f, 300.f));
+        Motion.BaseScale = Scale;
+        Motion.FloorLocalZ = BaseFloorLocalZ + TargetSizeCm * 0.45f;
+
+        CrystalShards->AddInstance(FTransform(Motion.Rotation, Motion.LocalPos, FVector(Motion.BaseScale)), false);
+        ShardMotions.Add(Motion);
     }
 }
 void AProductionBreakEffect::StartCrystalShatter(uint32 Seed, bool bMinorChip)

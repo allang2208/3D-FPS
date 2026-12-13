@@ -114,7 +114,7 @@ AStableRidingHorse* UHorseRiderComponent::Focus() const
     FCollisionQueryParams Q(SCENE_QUERY_STAT(StableHorseUse),false,Player.Get());
     GetWorld()->LineTraceSingleByChannel(Hit,Eye,Eye+View.Vector()*ColdSteelWorldInteraction::DefaultUseReach,ECC_Visibility,Q);
     auto* Horse=Cast<AStableRidingHorse>(Hit.GetActor());
-    return Horse&&!Horse->IsMarketShowcase()&&!Horse->IsRetreating()&&Horse->Visit()==EStableHorseVisit::Present?Horse:nullptr;
+    return Horse&&!Horse->IsMarketShowcase()&&!Horse->IsWildernessQuestHorse()&&!Horse->IsRetreating()&&Horse->Visit()==EStableHorseVisit::Present?Horse:nullptr;
 }
 bool UHorseRiderComponent::ClearGround(const AStableRidingHorse& Horse,const FVector& At) const
 {

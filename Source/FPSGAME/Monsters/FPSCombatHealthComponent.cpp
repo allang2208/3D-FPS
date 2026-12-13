@@ -53,8 +53,45 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 
+bool UFPSCombatHealthComponent::IsDialogueInvulnerable() const
+{
+    if (DialogueInvulnUntil <= 0.0) return false;
+    const UWorld* World = GetWorld();
+    if (!World) return false;
+    const AGameStateBase* GS = World->GetGameState();
+    const double Now = GS ? GS->GetServerWorldTimeSeconds() : World->GetTimeSeconds();
+    return Now < DialogueInvulnUntil;
+}
+
+void UFPSCombatHealthComponent::SetDialogueInvulnerable(float SafetyTimeoutSeconds)
+{
+    AActor* Owner = GetOwner();
+    UWorld* World = GetWorld();
+    if (!Owner || !Owner->HasAuthority() || !World) return;
+    const AGameStateBase* GS = World->GetGameState();
+    const double Now = GS ? GS->GetServerWorldTimeSeconds() : World->GetTimeSeconds();
+    const double TargetUntil = Now + FMath::Clamp(static_cast<double>(SafetyTimeoutSeconds), 5.0, 90.0);
+    DialogueInvulnUntil = FMath::Max(DialogueInvulnUntil, TargetUntil);
+    // Cleanse lingering poison & transient DoTs so Witch venom cannot kill during or right after forced dialogue.
+    if (auto* Poison = Owner->FindComponentByClass<UMaggotPoisonComponent>()) Poison->ClearPoison();
+    if (auto* Status = Owner->FindComponentByClass<UCombatStatusFormula>()) Status->PurgeTransient();
+    Owner->ForceNetUpdate();
+}
+
+void UFPSCombatHealthComponent::ClearDialogueInvulnerable()
+{
+    AActor* Owner = GetOwner();
+    if (!Owner || !Owner->HasAuthority()) return;
+    if (DialogueInvulnUntil > 0.0)
+    {
+        DialogueInvulnUntil = -1.0;
+        Owner->ForceNetUpdate();
+    }
+}
+
 bool UFPSCombatHealthComponent::IsInvulnerable() const
 {
+    if (IsDialogueInvulnerable()) return true;
     const auto* Character=Cast<ACharacter>(GetOwner());
     if (UDevelopmentTuningSubsystem::IsPlayerOptionEnabled(Character, EDevelopmentTuningOption::Invincible)) return true;
     const auto* Move=Character?Cast<UFPSCharacterMovementComponent>(Character->GetCharacterMovement()):nullptr;
@@ -68,6 +105,7 @@ void UFPSCombatHealthComponent::GetLifetimeReplicatedProps(TArray<FLifetimePrope
     DOREPLIFETIME(UFPSCombatHealthComponent, MaxHealth);
     DOREPLIFETIME(UFPSCombatHealthComponent, DeathStartedAt);
     DOREPLIFETIME(UFPSCombatHealthComponent, bDeathFromCrouch);
+    DOREPLIFETIME(UFPSCombatHealthComponent, DialogueInvulnUntil);
 }
 void UFPSCombatHealthComponent::OnRep_Health()
 {
@@ -215,6 +253,13 @@ float UFPSCombatHealthComponent::DamageAfterArmor(float Damage,const UDamageType
 void UFPSCombatHealthComponent::OnDamage(AActor* Actor, float Damage, const UDamageType* Type, AController* Instigator, AActor* Causer)
 {
     if (!Actor->HasAuthority() || IsDead() || Damage <= 0.f) return;
+    // Forced dialogue / rescue scene protection blocks ALL damage types (including Witch poison & direct/true damage)
+    // and is strictly time-bounded on the server so it can never get stuck on.
+    if (IsDialogueInvulnerable())
+    {
+        if (AcceptedDamageReceipt) *AcceptedDamageReceipt = 0.f;
+        return;
+    }
     const bool bSurvivalLoss=Type&&Type->IsA<UFPSSurvivalDamage>();
     auto* Model=ColdSteelAuthority::ForPawn(Cast<APawn>(Actor));
     // 月影庇护：参战（首次受击）触发短暂无敌，窗口内全部承伤无效（旧 moonstone special）。

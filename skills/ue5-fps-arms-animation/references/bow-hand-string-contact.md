@@ -52,3 +52,13 @@
 - 只在移动时上身剧烈抖动，先看原生上身局部姿态是否再次继承了步态骨盆的旋转。此案以活动骨盆位置承接作者胸部朝向，再进行瞄准和嘴部接触；不通过修改手指或长时间平滑掩盖双重变换。 原因：不同武器或角色的参考姿态并不相同，直接套用供体会改变实际接触与变形。
 
 当前制作源为 `SourceAssets/BowSparrowThirdPerson20261018` 的 AnimationsV3；动作、取消及网络记录见 `Docs/Characters/bow-handoff-network-review-20261018.md`。历史 180 项隔离及 28 组本地 UDP 结果只覆盖文中条件；没有渲染或手指自然度验收。交接秒数、握距均为本绑定参数，不是通用标准。Sparrow 供体、密集姿态与派生 UE 包留本机。
+
+## NPC 38 骨高精手模嫁接、BVHTree 零穿模握弓刚体契约与 3P 拉弓手臂防扭曲（2026-12-13）
+
+本节沉淀主线第一章任务四（骑马 NPC 珀金斯 `SK_Stablemaster_Body_R8` 持高地长弓 + 玩家 3P 拉弓手肘修复）的可复用手部绑定与手臂求解经验：
+
+- **无手指绑骨 Meshy NPC 嫁接 AAA 38 骨手模**：当既有 Meshy NPC 身体仅含 24 根主干骨、手部呈整块直板无指骨时，优先保留原身体主干拓扑与颈/袖口接缝，将已验证的 AAA 38 骨手模（`Kaitlin` 左右手各 19 根掌/指骨）在 Blender 5.1 中对齐腕关节缩放（本案 `0.9468`）嫁接至袖口内并归并入原骨架（`SK_Stablemaster_Body_Skeleton` 升至 62 骨，`face_r6_same_skeleton = true`）。导入 UE 5.8 后须抽查全部非根指骨的参考轴偏差（实测 `max_nonroot_axis_error_deg <= 0.004°`），确保手势四元数可直接复用玩家弓手姿态库而零轴向翻转。
+- **左手握弓刚体契约（`LeftHand -> BowRoot`）优先于运行时逐帧反算**：先在 Blender 中以真实长弓握把网格建立 `BVHTree`，围绕左手掌基架（`EFwd = middle_01_l - LeftHand`、`ERad = proj(index_01_l - pinky_01_l)`、`EPalm = ERad × EFwd`）联合求解握把偏移/倾角与 5 指弯曲角，达到贴合零穿模（保留 `source` 回执如 `SourceAssets/HillsVillageStable/StablemasterHandsR8/fitted_left_grip.json`）。UE 运行时无论在「骑马战斗瞄准」还是「战后收弓平静对话」姿态下，均采用同一组参考空间算出的 `CachedBowInLeftHand * LeftHandWorld` 刚体变换挂接 `BowRoot`（禁止两套独立偏移导致收弓/对话时穿模）；右手地中海勾弦点固定落在食指/中指 PIP 与 DIP 之间 72% 凹槽内并向掌心微缩 `0.4 cm`，防止弓弦横切指节。
+- **3P 拉弓右臂/手肘过扭根治原则**：玩家 3P（`Jason` 与 `Kaitlin`）及骑马 NPC 满拉弓时出现手肘外翻或前臂绞拧，根因多为双骨 IK 极向量（`JointTarget`）过度上抬或手腕前臂滚转未与拉弓平面协同。统一在 `FAnimInstanceProxy` 内通过 `ApplyBowArmRefinement`（[FPSBodyRifleArmSolver.inl](../../../Source/FPSGAME/Characters/FPSBodyRifleArmSolver.inl) + [FPSBodyBowPose.inl](../../../Source/FPSGAME/Characters/FPSBodyBowPose.inl)）将拉弓臂肘部极向收敛至肩-腕弓平面偏后下方自然发力弧线、钳制前臂滚转角并维持弓弦锚点连续；纯内存零分配求解，天然同步本地与远端 3P 网格且专用服零开销。
+
+制作与验证脚本入口：`Tools/WorldGeneration/VillageStable/Stablemaster/HandsR8/{rig_stablemaster_hands.py,fit_perkins_bow_grip.py,import_r8_ue5.py}`、`Tools/WorldGeneration/ForestVillage/verify_ch1q4_perkins_d3d12.py`；运行时实现：`Source/FPSGAME/NPC/{VillageStablemasterMounted.{h,cpp},PerkinsBowFingerPoses.h}`。

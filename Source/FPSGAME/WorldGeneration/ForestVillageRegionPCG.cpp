@@ -86,7 +86,7 @@ ELayer Classify(int32 Slot,const UStaticMesh* Mesh)
     if(ForestCourtyardShrubs::LeafOverride(Mesh))return ELayer::Shrubs;
     const FString Path=Mesh->GetOutermost()->GetName();
     if(Mesh->GetName().StartsWith(TEXT("SM_ShoreAlderSapling")))return ELayer::Shrubs;
-    if(Path.StartsWith(TEXT("/Game/ForestPathStudy/VillageRegion/Granite/")) || Path.Contains(TEXT("/WhiteCliffs/Meshes/Fractures/")))return ELayer::Rocks;
+    if(Path.StartsWith(TEXT("/Game/ForestPathStudy/VillageRegion/Granite/")) || Path.Contains(TEXT("/WhiteCliffs/Meshes/Fractures/")) || Path.Contains(TEXT("/OreRocks/")) || Mesh->GetName().StartsWith(TEXT("SM_LS_Rock_0")))return ELayer::Rocks;
     if(Mesh->GetFName()==TEXT("SM_RiverDense_grass_04_03_mesh"))return ELayer::Wetland;
     for(const TCHAR* Rock:{TEXT("/vikrdcnaw/"),TEXT("/vimrfjsaw/"),TEXT("/xiemca1/"),TEXT("/xisffer/"),TEXT("/xjijdiz/"),TEXT("/xjiifd1/")})
         if(Path.Contains(Rock))return ELayer::Rocks;
@@ -323,6 +323,15 @@ UPCGNode* AddSpawner(UPCGGraph* Graph,int32 ThemeIndex,int32 I,FName Pin,UStatic
                     D.bCastShadow=false; D.bEnableDensityScaling=true;
                     D.bAffectDistanceFieldLighting=false; D.bAffectDynamicIndirectLighting=false; D.bReceivesDecals=false;
                 }
+            }
+            else if(MeshPkg.Contains(TEXT("/OreRocks/")) || Meshes[I]->GetName().StartsWith(TEXT("SM_LS_Rock_0")))
+            {
+                D.InstanceEndCullDistance=14000; D.InstanceStartCullDistance=10500;
+                D.bCastShadow=true; D.bEnableDensityScaling=false;
+                D.bAffectDistanceFieldLighting=false; D.bVisibleInRayTracing=false;
+                D.bReceivesDecals=false;
+                D.BodyInstance.SetCollisionProfileName(FName(TEXT("BlockAll")));
+                D.bCanEverAffectNavigation=false;
             }
             else if(MeshPkg.Contains(TEXT("/WhiteCliffs/Meshes/Fractures/")))
             {
@@ -593,6 +602,6 @@ bool BakeForestRegionPCG(AForestVillageRegion& Owner,const TArray<TArray<FTransf
     }
     const int32 Placed=InstanceCount(),Pools=PoolCount();
     UE_LOG(LogTemp,Display,TEXT("FOREST_THEMES %s meshes %d/%d; pools %d/%d"),*OnlyTheme.ToString(),Placed,Expected,Pools,ExpectedPools);
-    return Placed==Expected && Pools==ExpectedPools;
+    return Placed==Expected && Pools==ExpectedPools && Owner.ArchiveRebakedPCGOutputs();
 }
 #endif

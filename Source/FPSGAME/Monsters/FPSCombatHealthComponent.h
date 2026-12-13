@@ -14,6 +14,10 @@ public:
     float GetDeathStartedAt() const { return DeathStartedAt; }
     bool DeathFromCrouch() const { return bDeathFromCrouch; }
     UFUNCTION(BlueprintPure, Category="Combat") bool IsInvulnerable() const;
+    /** Server-authoritative time-bounded dialogue/cutscene invulnerability (clears active poison/DOT and auto-expires as safety net). */
+    void SetDialogueInvulnerable(float SafetyTimeoutSeconds = 45.f);
+    void ClearDialogueInvulnerable();
+    UFUNCTION(BlueprintPure, Category="Combat") bool IsDialogueInvulnerable() const;
     float DamageAfterArmor(float Damage,const UDamageType* Type,AActor* Attacker=nullptr) const;
     void ApplySurvivalDamage(float Amount);
     /** Armor/shield/moonshadow-bypassing true damage (e.g. dungeon event traps); returns accepted damage dealt. */
@@ -37,6 +41,7 @@ private:
     float* AcceptedDamageReceipt=nullptr;
     UPROPERTY(Replicated) float DeathStartedAt=-1.f;
     UPROPERTY(Replicated) bool bDeathFromCrouch=false;
+    UPROPERTY(Replicated) double DialogueInvulnUntil=-1.0;
     bool bDeathApplied=false;
     void ApplyPlayerDeath();
     UFUNCTION() void OnRep_Health();

@@ -54,7 +54,7 @@ void UColdSteelHUDWidget::RunWarehouseAudit()
     {
         auto P=M->Snapshot();P.Items.Empty();
         auto Mountain=M->CreateItem(TEXT("ue_mountain_backpack"));
-        auto Stone=M->CreateItem(TEXT("stone"),50);Stone.Cell=9;
+        auto Stone=M->CreateItem(TEXT("iron_ore"),50);Stone.Cell=9;
         P.Items={Mountain,Stone};
         Check(M->CommitState(P),TEXT("mountain bag fixture committed"));
         Check(M->MoveItem(Mountain.InstanceId,1,14),TEXT("mountain bag equips to slot 14"));
@@ -94,10 +94,10 @@ void UColdSteelHUDWidget::RunWarehouseAudit()
         // 背包满时自动卸下应兜底到夹层；卸下宿主背包时夹层物品应自动搬回背包。
         auto FullBag=M->Snapshot();
         for(int32 C=0;C<BagRows(FullBag.Items)*18;++C)
-            if(Owner(FullBag.Items,0,C)==INDEX_NONE){auto Filler=M->CreateItem(TEXT("stone"));Filler.Cell=C;FullBag.Items.Add(Filler);}
+            if(Owner(FullBag.Items,0,C)==INDEX_NONE){auto Filler=M->CreateItem(TEXT("iron_ore"));Filler.Cell=C;FullBag.Items.Add(Filler);}
         Check(M->CommitState(FullBag),TEXT("full bag fixture committed"));
         Check(M->DefaultAction(CompGloves.InstanceId)&&M->FindItem(CompGloves.InstanceId)->Place==ColdSteelCompartment::Place,TEXT("full bag unequip falls back to the compartment"));
-        auto CleanBag=M->Snapshot();CleanBag.Items.RemoveAll([](const auto& I){return I.Definition==TEXT("stone");});
+        auto CleanBag=M->Snapshot();CleanBag.Items.RemoveAll([](const auto& I){return I.Definition==TEXT("iron_ore");});
         Check(M->CommitState(CleanBag),TEXT("full bag fixture cleared"));
         Check(M->MoveItem(Mountain.InstanceId,0,-1)&&BagRows(M->Items())==4,TEXT("unequipping restores four rows"));
         Check(M->FindItem(CompGloves.InstanceId)&&M->FindItem(CompGloves.InstanceId)->Place==0,TEXT("unequipping the host bag evacuates its compartment"));

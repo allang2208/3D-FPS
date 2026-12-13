@@ -1,0 +1,33 @@
+{
+  "batch": "Ch1Q3toQ6Closeout20261213",
+  "executed_at": "2026-12-13 23:41:11",
+  "total_files": 91,
+  "total_bytes": 73766534,
+  "total_mb": 70.35,
+  "sha256_mismatches": 0,
+  "by_drive": {
+    "D": {
+      "files": 42,
+      "bytes": 11731721,
+      "mb": 11.19
+    },
+    "F": {
+      "files": 49,
+      "bytes": 62034813,
+      "mb": 59.16
+    }
+  },
+  "removed_empty_dirs_count": 4,
+  "full_manifest_path": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\Ch1Q3toQ6Closeout20261213\\cleanup-manifest.json",
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\Ch1Q3toQ6Closeout20261213",
+    "F": "F:\\FPSGAMEData\\trash\\Ch1Q3toQ6Closeout20261213"
+  },
+  "retained_editable_sources": [
+    "D:/FPS3D/FPSGAME/SourceAssets/HillsVillageStable/StablemasterHandsR8/{StablemasterHandsR8.blend,SK_Stablemaster_Body_R8.fbx,fitted_left_grip.json,hand_rig_metrics.json,ue_import_receipt.json}",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageStable/Stablemaster/HandsR8/*.py",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/{prepare_stream_stones_r1.py,bake_stream_stones_r1.py,verify_ch1q4_perkins_d3d12.py}",
+    "F:/FPSGAMEData/ArtProduction/HillsForestPath/StreamStones-R1/{Before/*,published.json,stream-stones-r1-audit.json}",
+    "F:/FPSGAMEData/ArtProduction/StorageLayout/Ch1Q3toQ6Closeout20261213/Receipts/{perkins_and_player_bow_after_metrics.json,nullrhi_session_assets_audit.json}"
+  ]
+}

@@ -16,6 +16,7 @@
 #include "UObject/MetaData.h"
 #include "TemperateVillageSite.h"
 #include "TemperateVillageGround.h"
+#include "../Production/ProductionOreRocks.h"
 
 namespace
 {
@@ -798,6 +799,7 @@ bool AForestVillageRegion::BakeVegetation(const FString& PointsFile,const TArray
         const bool bRLRock=RLCat.StartsWith(TEXT("rock_"));
         const bool bRLFol=RLCat.StartsWith(TEXT("flora_"));
         const bool bRLWood=RLCat.StartsWith(TEXT("wood_"));
+        const bool bHarvestOreRock=(P.Slot>=16 && Meshes[P.Slot] && ProductionOreRocks::HasEmbeddedRoot(*Meshes[P.Slot]));
         const bool bPlainsRock=(PlainsCat==TEXT("rock_outcrop"));
         const bool bPlainsShrub=(PlainsCat==TEXT("shrub_plains") || PlainsCat==TEXT("tree_subcanopy"));
         const bool bPlainsFol=(PlainsCat==TEXT("flora_plains") || PlainsCat==TEXT("flower_shade"));
@@ -818,6 +820,17 @@ bool AForestVillageRegion::BakeVegetation(const FString& PointsFile,const TArray
         else if(bPlainsFol) Up=FMath::Lerp(FVector::UpVector,GroundN,.45).GetSafeNormal();
         else if(bRLFol) Up=FMath::Lerp(FVector::UpVector,GroundN,RLCat==TEXT("flora_fern")?.45:.22).GetSafeNormal();
         else if(bRLWood) Up=FMath::Lerp(FVector::UpVector,GroundN,.82).GetSafeNormal();
+        else if(bHarvestOreRock)
+        {
+            Up=FMath::Lerp(FVector::UpVector,GroundN,.30).GetSafeNormal();
+            const double Cos10=FMath::Cos(FMath::DegreesToRadians(10.0));
+            if(Up.Z<Cos10)
+            {
+                FVector H(Up.X,Up.Y,0.0);
+                if(H.Normalize()) Up=FVector(H.X*FMath::Sin(FMath::DegreesToRadians(10.0)),H.Y*FMath::Sin(FMath::DegreesToRadians(10.0)),Cos10).GetSafeNormal();
+                else Up=FVector::UpVector;
+            }
+        }
         else if(bRLRock) Up=FMath::Lerp(FVector::UpVector,GroundN,RLCat==TEXT("rock_hero")?.48:.82).GetSafeNormal();
         else if(bRoadProp) Up=FMath::Lerp(FVector::UpVector,GroundN,(RoleTag==TEXT("prop_beam")||RoleTag==TEXT("prop_wheel"))?.75:.15).GetSafeNormal();
         else if(bRoadFol) Up=FMath::Lerp(FVector::UpVector,GroundN,.55).GetSafeNormal();
@@ -862,6 +875,18 @@ bool AForestVillageRegion::BakeVegetation(const FString& PointsFile,const TArray
         {
             const double Embed=bPlainsShrub?7.5:3.0;
             Pos-=Rotation.RotateVector(FVector(Box.GetCenter().X,Box.GetCenter().Y,Box.Min.Z)*Scale)+Up*Embed;
+        }
+        else if(bHarvestOreRock)
+        {
+            // Rooted harvestable outcrops (SM_LS_Rock_0*_Stone): pivot Z=0 is groundline collar with -36 cm flared root.
+            // Sample lowest terrain point across the rock's footprint and bury collar 10 cm for 0 floating corners on sloped banks.
+            const double FootR=FMath::Max(Size.X,Size.Y)*Scale*0.36;
+            double LowZ=Pos.Z;
+            LowZ=FMath::Min(LowZ,GroundHeight(P.X+FootR,P.Y));
+            LowZ=FMath::Min(LowZ,GroundHeight(P.X-FootR,P.Y));
+            LowZ=FMath::Min(LowZ,GroundHeight(P.X,P.Y+FootR));
+            LowZ=FMath::Min(LowZ,GroundHeight(P.X,P.Y-FootR));
+            Pos.Z=LowZ-10.0;
         }
         else if(bRLRock)
         {

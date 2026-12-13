@@ -110,6 +110,8 @@ public:
     void BeginVisit(EStableHorseVisit Phase,AFPSGAMECharacter* KeeperPawn);
     void ApplyHorseFade(float Fade);
     bool IsMarketShowcase() const { return bMarketShowcase; }
+    bool IsWildernessQuestHorse() const { return bWildernessQuestHorse; }
+    void ConfigureWildernessQuestHorse(FGuid InHorseId, bool bInPerkinsMount);
     bool IsShowcaseFading() const { return bMarketShowcase && ShowcaseFadeDir!=0; }
     bool IsShowcaseFadingOut() const { return bMarketShowcase && ShowcaseFadeDir>0; }
     int32 MarketShowcasePrice() const { return ShowcasePrice; }
@@ -268,6 +270,8 @@ private:
     float RecallParkYaw=0.f;
     float RecallSettleSeconds=0.f;
     bool bMarketShowcase=false;
+    UPROPERTY(Replicated) bool bWildernessQuestHorse=false;
+    UPROPERTY(Replicated) bool bPerkinsMountedHorse=false;
     bool bShowcaseCanRoam=false;
     bool bShowcaseCanFeed=false;
     int32 ShowcasePrice=0;

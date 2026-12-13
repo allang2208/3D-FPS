@@ -53,7 +53,7 @@ void UHorseRiderComponent::ServerRequestHorseClock_Implementation()
 }
 bool UHorseRiderComponent::MayUseResident(AStableRidingHorse& Horse)
 {
-    if(Horse.IsMarketShowcase())return false;
+    if(Horse.IsMarketShowcase() || Horse.IsWildernessQuestHorse())return false;
     auto* Pawn=Player.Get();
     auto* Model=ColdSteelAuthority::ForPawn(Pawn);
     if(!Pawn||!Model||!Horse.ResolveIdentity())return false;

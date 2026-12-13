@@ -21,5 +21,9 @@ void FProductionResource::ApplySuccessfulStrike(const FHitResult& Hit, bool bDep
         if (bDepleted) Cavern->DepleteNode(CavernNodeIndex, Hit.ImpactPoint, Seed);
         else Cavern->NotifyNodeStruck(CavernNodeIndex, Hit.ImpactPoint);
     }
-    else if (bDepleted && World.IsValid()) World->CompleteProductionHarvest(*this, Hit, Direction);
+    else if (World.IsValid())
+    {
+        if (bDepleted) World->CompleteProductionHarvest(*this, Hit, Direction);
+        else if (Layer == 1) World->NotifyRockStruck(*this, Hit);
+    }
 }

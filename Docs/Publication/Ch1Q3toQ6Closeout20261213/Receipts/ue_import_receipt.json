@@ -1,0 +1,47 @@
+{
+  "asset": "/Game/WorldGeneration/TemperateHills/VillageStable/StablemasterHandsR8/Meshes/SK_Stablemaster_Body_R8.SK_Stablemaster_Body_R8",
+  "skeleton": "/Game/WorldGeneration/TemperateHills/VillageStable/StablemasterMeshyR3/Meshes/SK_Stablemaster_Body_Skeleton.SK_Stablemaster_Body_Skeleton",
+  "num_bones": 62,
+  "materials": [
+    {
+      "slot": "M_Stablemaster_Body_0",
+      "mat": "/Game/WorldGeneration/TemperateHills/VillageStable/StablemasterMeshyR3/Materials/M_Stablemaster_Body_0.M_Stablemaster_Body_0"
+    },
+    {
+      "slot": "MI_Body_Baked",
+      "mat": "/Game/Characters/KaitlinPlayer20261023/Native/Kaitlin/Body/Materials/MI_Body_Baked.MI_Body_Baked"
+    }
+  ],
+  "face_r6_same_skeleton": true,
+  "max_nonroot_axis_error_deg": 0.004,
+  "nonroot_axis_errors_deg": {
+    "thumb_02_l": 0.002,
+    "thumb_03_l": 0.0,
+    "index_01_l": 0.001,
+    "index_02_l": 0.0,
+    "index_03_l": 0.0,
+    "middle_01_l": 0.0,
+    "middle_02_l": 0.0,
+    "middle_03_l": 0.001,
+    "ring_01_l": 0.003,
+    "ring_02_l": 0.0,
+    "ring_03_l": 0.0,
+    "pinky_01_l": 0.003,
+    "pinky_02_l": 0.0,
+    "pinky_03_l": 0.0,
+    "thumb_02_r": 0.001,
+    "thumb_03_r": 0.003,
+    "index_01_r": 0.004,
+    "index_02_r": 0.0,
+    "index_03_r": 0.001,
+    "middle_01_r": 0.001,
+    "middle_02_r": 0.0,
+    "middle_03_r": 0.001,
+    "ring_01_r": 0.001,
+    "ring_02_r": 0.0,
+    "ring_03_r": 0.0,
+    "pinky_01_r": 0.001,
+    "pinky_02_r": 0.0,
+    "pinky_03_r": 0.0
+  }
+}

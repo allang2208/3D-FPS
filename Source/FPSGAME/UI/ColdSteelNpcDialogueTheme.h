@@ -160,6 +160,19 @@ FString FormatAttributeRichMarkup(
     EDungeonCheckAttribute ContextAttr = EDungeonCheckAttribute::None,
     bool bColorAllAttributeNames = false);
 
+/**
+ * Formats NPC/event spoken text into SRichTextBlock markup up to VisibleCodeUnits characters:
+ *  - Friendly NPC names highlighted in Emerald Green (<StylePrefix.NpcAlly>)
+ *  - Enemy monster names highlighted in Crimson Red (<StylePrefix.EnemyName>)
+ *  - Optional dungeon attribute checks (<属性>判定/检定, 【判定成功】/【判定失败】) when bHighlightDungeonChecks == true
+ * Scans the full string before slicing to VisibleCodeUnits so typewriter reveal colors names from character #1.
+ */
+FString FormatDialogueSpeechMarkup(
+    const FString& FullPlainText,
+    int32 VisibleCodeUnits,
+    const TCHAR* StylePrefix,
+    bool bHighlightDungeonChecks = false);
+
 /** Formats result summary badge text ("检定成功 · 获得 ..." / "检定失败 · 受到 ...") with semantic colors. */
 FString FormatMetaOutcomeMarkup(const FString& PlainText, bool bIsDanger);
 

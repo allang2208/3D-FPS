@@ -201,9 +201,9 @@ void SColdSteelNpcSpeech::StartLine(int32 Index, double Now, bool bInstantReveal
     StartedAt = Now;
     NextLineAt = 0.;
     VisibleCharacters = 0;
-    const FString FullFormatted = Passage.bHighlightDungeonChecks
-        ? ColdSteelNpcDialogueTheme::FormatAttributeRichMarkup(Current.Text, TEXT("Speech"), EDungeonCheckAttribute::None, false)
-        : ColdSteelNpcDialogueTheme::EscapeRichText(Current.Text);
+    const TCHAR* SpeechPrefix = bCompactEvent ? TEXT("Speech") : TEXT("NpcSpeech");
+    const FString FullFormatted = ColdSteelNpcDialogueTheme::FormatDialogueSpeechMarkup(
+        Current.Text, Current.Text.Len(), SpeechPrefix, Passage.bHighlightDungeonChecks);
     FullSentence->SetText(FText::FromString(FullFormatted));
     if (ScrollContainer) ScrollContainer->ScrollToStart();
     Reveal(bInstantReveal ? CharacterEnds.Num() : 1, Now);
@@ -216,19 +216,18 @@ void SColdSteelNpcSpeech::Reveal(int32 Count, double Now)
     const FLine& Current = Lines[Line];
     const bool bHighlight = Passages.IsValidIndex(Current.Passage) && Passages[Current.Passage].bHighlightDungeonChecks;
     const FString& Text = Current.Text;
+    const TCHAR* SpeechPrefix = bCompactEvent ? TEXT("Speech") : TEXT("NpcSpeech");
     if (IsRevealing())
     {
-        const FString Slice = Text.Left(CharacterEnds[VisibleCharacters - 1]);
-        const FString Formatted = bHighlight
-            ? ColdSteelNpcDialogueTheme::FormatAttributeRichMarkup(Slice, TEXT("Speech"), EDungeonCheckAttribute::None, false)
-            : ColdSteelNpcDialogueTheme::EscapeRichText(Slice);
+        const int32 VisibleCodeUnits = (VisibleCharacters > 0) ? CharacterEnds[VisibleCharacters - 1] : 0;
+        const FString Formatted = ColdSteelNpcDialogueTheme::FormatDialogueSpeechMarkup(
+            Text, VisibleCodeUnits, SpeechPrefix, bHighlight);
         SpokenText->SetText(FText::FromString(Formatted));
         return;
     }
 
-    const FString FullFormatted = bHighlight
-        ? ColdSteelNpcDialogueTheme::FormatAttributeRichMarkup(Text, TEXT("Speech"), EDungeonCheckAttribute::None, false)
-        : ColdSteelNpcDialogueTheme::EscapeRichText(Text);
+    const FString FullFormatted = ColdSteelNpcDialogueTheme::FormatDialogueSpeechMarkup(
+        Text, Text.Len(), SpeechPrefix, bHighlight);
     SpokenText->SetText(FText::FromString(FullFormatted));
     if (Lines.IsValidIndex(Line + 1))
     {

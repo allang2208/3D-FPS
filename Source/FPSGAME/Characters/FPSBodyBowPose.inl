@@ -54,28 +54,67 @@ void FControls::BlendNativeBow(FPoseContext& Out,FCSPose<FCompactPose>& Pose)
     TArray<FBoneTransform,TInlineAllocator<1>> Anchor;Anchor.Emplace(Chest,AuthoredChest);
     Desired.LocalBlendCSBoneTransforms(Anchor,1.f);
     FTransform BowAimFrame=FTransform::Identity;
+    FQuat BowAimRotation=FQuat::Identity;
     const float Pitch=FMath::Clamp(State.AimPitch,-65.f,65.f),Yaw=FMath::Clamp(State.AimYaw,-60.f,60.f);
+    FTransform BowTargets[2];
+    FVector BowPoles[2];
+    for(int32 Side=0;Side<2;++Side)
+    {
+        const auto Hand=Hands[Side].GetCompactPoseIndex(Bones),Elbow=Bones.GetParentBoneIndex(Hand);
+        BowTargets[Side]=Desired.GetComponentSpaceTransform(Hand);
+        BowPoles[Side]=Desired.GetComponentSpaceTransform(Elbow).GetLocation();
+    }
     if(FMath::Abs(Pitch)+FMath::Abs(Yaw)>.01f)
     {
-        const FQuat AimRotation=FQuat(FVector::UpVector,FMath::DegreesToRadians(Yaw))
+        BowAimRotation=FQuat(FVector::UpVector,FMath::DegreesToRadians(Yaw))
             *FQuat(FVector::ForwardVector,FMath::DegreesToRadians(Pitch));
         auto ChestPose=Desired.GetComponentSpaceTransform(Chest);
-        const FVector Pivot=ChestPose.GetLocation();FTransform Targets[2];FVector Poles[2];
-        BowAimFrame=FTransform(AimRotation,Pivot-AimRotation.RotateVector(Pivot));
+        const FVector Pivot=ChestPose.GetLocation();
+        BowAimFrame=FTransform(BowAimRotation,Pivot-BowAimRotation.RotateVector(Pivot));
         for(int32 Side=0;Side<2;++Side)
         {
-            const auto Hand=Hands[Side].GetCompactPoseIndex(Bones),Elbow=Bones.GetParentBoneIndex(Hand);
-            Targets[Side]=Desired.GetComponentSpaceTransform(Hand);
-            Targets[Side].SetLocation(Pivot+AimRotation.RotateVector(Targets[Side].GetLocation()-Pivot));
-            Targets[Side].SetRotation((AimRotation*Targets[Side].GetRotation()).GetNormalized());
-            Poles[Side]=Pivot+AimRotation.RotateVector(Desired.GetComponentSpaceTransform(Elbow).GetLocation()-Pivot);
+            BowTargets[Side].SetLocation(Pivot+BowAimRotation.RotateVector(BowTargets[Side].GetLocation()-Pivot));
+            BowTargets[Side].SetRotation((BowAimRotation*BowTargets[Side].GetRotation()).GetNormalized());
+            BowPoles[Side]=Pivot+BowAimRotation.RotateVector(BowPoles[Side]-Pivot);
         }
-        const FQuat Torso=FQuat::Slerp(FQuat::Identity,AimRotation,.35f);
+        const FQuat Torso=FQuat::Slerp(FQuat::Identity,BowAimRotation,.35f);
         ChestPose.SetRotation((Torso*ChestPose.GetRotation()).GetNormalized());
         TArray<FBoneTransform,TInlineAllocator<1>> Change;Change.Emplace(Chest,ChestPose);
         Desired.LocalBlendCSBoneTransforms(Change,1.f);
-        FitHandPair(Desired,Targets);
-        for(int32 Side=0;Side<2;++Side)Solve(Desired,Hands[Side],Targets[Side],Poles[Side],1.f);
+        FitHandPair(Desired,BowTargets);
+    }
+    // Lower Sparrow's exaggerated +14 cm high drawing elbow down to a natural shoulder/arrow-level draw plane
+    // AND distribute radius-ulna forearm pronation across lowerarm_twist_01/02 (fixes 106-121 deg wrist pinch
+    // on both Kaitlin and Jason while keeping hand_l / hand_r 100% locked onto bow grip & bowstring nock).
+    {
+        float DrawPoleAlpha=0.f;
+        if(NativeBowPhase==TEXT("Bow.Sparrow.Hold"))DrawPoleAlpha=1.f;
+        else if(NativeBowPhase==TEXT("Bow.Sparrow.Draw"))DrawPoleAlpha=FMath::SmoothStep(0.15f,0.85f,NativeBowProgress);
+        else if(NativeBowPhase==TEXT("Bow.Sparrow.Release"))DrawPoleAlpha=1.f-FMath::SmoothStep(0.0f,0.70f,NativeBowProgress);
+
+        if(DrawPoleAlpha>0.01f&&Hands[0].IsValidToEvaluate(Bones))
+        {
+            const auto W0=Hands[0].GetCompactPoseIndex(Bones);
+            const auto E0=Bones.GetParentBoneIndex(W0);
+            const auto U0=E0!=INDEX_NONE?Bones.GetParentBoneIndex(E0):FCompactPoseBoneIndex(INDEX_NONE);
+            if(U0!=INDEX_NONE)
+            {
+                const FVector AimUp=BowAimRotation.RotateVector(FVector::UpVector).GetSafeNormal();
+                const FVector ShoulderPos=Desired.GetComponentSpaceTransform(U0).GetLocation();
+                const FVector WristPos=BowTargets[0].GetLocation();
+                const double ElbowUp=FVector::DotProduct(BowPoles[0]-ShoulderPos,AimUp);
+                const double WristUp=FVector::DotProduct(WristPos-ShoulderPos,AimUp);
+                // Keep drawing elbow comfortably level with shoulder/arrow line instead of shooting +14 cm above ear
+                const double ScaleZ=FMath::Max(0.5,double(PoseScale.Z));
+                const double TargetUp=FMath::Min(5.0*ScaleZ,WristUp-2.0*ScaleZ);
+                const double Drop=FMath::Clamp(ElbowUp-TargetUp,0.0,15.0*ScaleZ)*double(DrawPoleAlpha);
+                BowPoles[0]-=AimUp*Drop;
+            }
+        }
+        for(int32 Side=0;Side<2;++Side)
+        {
+            RifleArmSolver.ApplyBowArmRefinement(Desired,Hands[Side],Side,BowTargets[Side],BowPoles[Side]);
+        }
     }
     if(State.BowCastTransfer>0.f)
     {

@@ -15,6 +15,7 @@
 #include "../NPC/ChapelDialogueComponent.h"
 #include "../NPC/ChapelNun.h"
 #include "../NPC/VillageCarpenterResident.h"
+#include "../Production/ProductionHarvestSubsystem.h"
 #include "../Tasks/NewPlayerTutorialTypes.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "Components/PointLightComponent.h"
@@ -41,7 +42,8 @@ namespace
                 return Auth;
             }
         }
-        if (World && World->GetNetMode() != NM_DedicatedServer)
+        // Never alias a Guest PC whose shadow model is not yet ready onto the Host's local GameInstance model!
+        if ((!PC || PC->IsLocalController()) && World && World->GetNetMode() != NM_DedicatedServer)
         {
             if (UGameInstance* GI = World->GetGameInstance())
             {
@@ -379,7 +381,7 @@ bool UVillageRebuildQuestSubsystem::HandleNunCrystalHandInAuthority(APlayerContr
     UWorld* World = GetWorld();
     if (!World || !Hills.IsValid() || !Hills->HasAuthority()) return false;
     const FVillageRebuildQuestState State = Hills->GetVillageRebuildQuestState();
-    if (State.IsPart2() || State.IsCompleted())
+    if (State.IsPart2() || State.IsPart3() || State.IsPart4() || State.IsPart5() || State.IsPart6() || State.IsCompleted())
     {
         OutMessage = TEXT("「修复水晶」已解锁，金色悬浮魔晶已经恢复运转。");
         return true;
@@ -456,6 +458,18 @@ bool UVillageRebuildQuestSubsystem::HandleNunAxeBriefingAuthority(APlayerControl
     if (!State.HasFlag(FVillageRebuildQuestState::FlagAxeGranted))
     {
         GrantQuestItemSafe(PC, VillageRebuildQuest::AxeItemId, 1, bDropped);
+        // Also idempotently grant a woodcutting axe to connected co-op teammates who do not yet carry one.
+        for (auto It = World->GetPlayerControllerIterator(); It; ++It)
+        {
+            APlayerController* OtherPC = It->Get();
+            if (!IsValid(OtherPC) || OtherPC == PC) continue;
+            if (const UColdSteelStatusModel* OtherModel = ResolveModelForQuestPC(World, OtherPC);
+                OtherModel && OtherModel->CountMaterial(VillageRebuildQuest::AxeItemId) <= 0)
+            {
+                bool bIgnoredDrop = false;
+                GrantQuestItemSafe(OtherPC, VillageRebuildQuest::AxeItemId, 1, bIgnoredDrop);
+            }
+        }
         NextFlags |= FVillageRebuildQuestState::FlagAxeGranted;
     }
 
@@ -491,14 +505,128 @@ bool UVillageRebuildQuestSubsystem::HandleArtisanIntroAckAuthority(APlayerContro
     const uint8 NextFlags = State.Flags | Bit;
     const bool bBothDone = (NextFlags & FVillageRebuildQuestState::FlagTalkedBlacksmith) != 0u
         && (NextFlags & FVillageRebuildQuestState::FlagTalkedCarpenter) != 0u;
-    const EVillageRebuildStage NextStage = bBothDone ? EVillageRebuildStage::Completed : EVillageRebuildStage::VisitArtisans;
+    const EVillageRebuildStage AfterWall = !Hills->IsStableRepaired()
+        ? EVillageRebuildStage::TalkNunForStable
+        : (!Hills->IsLumberMillRepaired() ? EVillageRebuildStage::TalkNunForLumberMill : EVillageRebuildStage::TalkNunForMine);
+    const EVillageRebuildStage NextStage = !bBothDone
+        ? EVillageRebuildStage::VisitArtisans
+        : (Hills->IsVillageWallRepaired() ? AfterWall : EVillageRebuildStage::TalkFoxForPickaxe);
     Hills->SetVillageRebuildStateAuthority(NextStage, State.DefeatedMask, NextFlags);
 
-    OutMessage = bBothDone
-        ? TEXT("两位工匠的店铺与工作台都已熟悉，主线第一章「重建村庄」圆满完成！")
-        : (bCarpenter
+    OutMessage = !bBothDone
+        ? (bCarpenter
             ? TEXT("已了解木工工坊情况！别忘了去对面铁匠铺找铁匠·福克斯聊聊。")
-            : TEXT("已了解铁匠铺情况！别忘了去对面木工工坊找木匠·劳伦斯聊聊。"));
+            : TEXT("已了解铁匠铺情况！别忘了去对面木工工坊找木匠·劳伦斯聊聊。"))
+        : (NextStage == EVillageRebuildStage::TalkFoxForPickaxe
+            ? TEXT("任务二「重建铁匠铺和木工工坊」完成！已自动接取任务三「采集石材」——向铁匠·福克斯了解情况并领取十字镐。")
+            : TEXT("任务二「重建铁匠铺和木工工坊」完成！已自动接取下一阶段主线任务，前往教堂找修女了解情况。"));
+    return true;
+}
+
+bool UVillageRebuildQuestSubsystem::HandleFoxAcceptStoneQuestAuthority(APlayerController* PC, FString& OutMessage)
+{
+    UWorld* World = GetWorld();
+    if (!World || !Hills.IsValid() || !Hills->HasAuthority()) return false;
+    const FVillageRebuildQuestState State = Hills->GetVillageRebuildQuestState();
+    if (Hills->IsVillageWallRepaired())
+    {
+        const EVillageRebuildStage NextStage = !Hills->IsStableRepaired()
+            ? EVillageRebuildStage::TalkNunForStable
+            : (!Hills->IsLumberMillRepaired() ? EVillageRebuildStage::TalkNunForLumberMill : EVillageRebuildStage::TalkNunForMine);
+        Hills->SetVillageRebuildStateAuthority(NextStage, State.DefeatedMask, State.Flags);
+        OutMessage = TEXT("村庄围墙已经修复完毕！");
+        return true;
+    }
+    if (State.GetStage() != EVillageRebuildStage::TalkFoxForPickaxe)
+    {
+        OutMessage = TEXT("十字镐已经交给你了，去村东溪流边采齐 20 块石块再回来吧。");
+        return true;
+    }
+
+    uint8 NextFlags = State.Flags;
+    bool bDropped = false;
+    if (!State.HasFlag(FVillageRebuildQuestState::FlagPickaxeGranted))
+    {
+        GrantQuestItemSafe(PC, VillageRebuildQuest::PickaxeItemId, 1, bDropped);
+        // Also idempotently grant a pickaxe to connected co-op teammates who do not yet carry one.
+        for (auto It = World->GetPlayerControllerIterator(); It; ++It)
+        {
+            APlayerController* OtherPC = It->Get();
+            if (!IsValid(OtherPC) || OtherPC == PC) continue;
+            if (const UColdSteelStatusModel* OtherModel = ResolveModelForQuestPC(World, OtherPC);
+                OtherModel && OtherModel->CountMaterial(VillageRebuildQuest::PickaxeItemId) <= 0)
+            {
+                bool bIgnoredDrop = false;
+                GrantQuestItemSafe(OtherPC, VillageRebuildQuest::PickaxeItemId, 1, bIgnoredDrop);
+            }
+        }
+        NextFlags |= FVillageRebuildQuestState::FlagPickaxeGranted;
+    }
+
+    const EVillageRebuildStage NextStage = (MaxTeamStoneAuthority() >= VillageRebuildQuest::StoneCostForWall)
+        ? EVillageRebuildStage::DeliverStoneToFox
+        : EVillageRebuildStage::GatherStone;
+    Hills->SetVillageRebuildStateAuthority(NextStage, State.DefeatedMask, NextFlags);
+    OutMessage = bDropped
+        ? TEXT("背包已满，十字镐已放在你脚边！装备十字镐去村东溪流边采集 20 块石块后回来找我。")
+        : TEXT("铁匠·福克斯赠予了你一把「十字镐」！前往村东溪流边采集 20 块石块后回来交付。");
+    return true;
+}
+
+bool UVillageRebuildQuestSubsystem::HandleFoxDeliverStoneAuthority(APlayerController* PC, FString& OutMessage)
+{
+    UWorld* World = GetWorld();
+    if (!World || !Hills.IsValid() || !Hills->HasAuthority()) return false;
+    const FVillageRebuildQuestState State = Hills->GetVillageRebuildQuestState();
+    if (Hills->IsVillageWallRepaired())
+    {
+        const EVillageRebuildStage NextStage = !Hills->IsStableRepaired()
+            ? EVillageRebuildStage::TalkNunForStable
+            : (!Hills->IsLumberMillRepaired() ? EVillageRebuildStage::TalkNunForLumberMill : EVillageRebuildStage::TalkNunForMine);
+        Hills->SetVillageRebuildStateAuthority(NextStage, State.DefeatedMask, State.Flags);
+        OutMessage = TEXT("村庄围墙已经修好了，干得漂亮！");
+        return true;
+    }
+    if (State.GetStage() != EVillageRebuildStage::DeliverStoneToFox)
+    {
+        OutMessage = TEXT("快带着石块回教堂找修女修建矮墙吧。");
+        return true;
+    }
+
+    const int64 Held = MaxTeamStoneAuthority();
+    if (Held < VillageRebuildQuest::StoneCostForWall)
+    {
+        OutMessage = FString::Printf(TEXT("还需要采齐 %d 块石块才能动工修墙（当前持有 %lld 块）。"),
+            VillageRebuildQuest::StoneCostForWall, Held);
+        return false;
+    }
+
+    // Fox verifies the 20 stones without consuming them so the player brings them straight to the Nun to repair the wall!
+    const uint8 NextFlags = State.Flags | FVillageRebuildQuestState::FlagStoneDeliveredFox;
+    Hills->SetVillageRebuildStateAuthority(EVillageRebuildStage::TalkNunForWall, State.DefeatedMask, NextFlags);
+    OutMessage = TEXT("好石料！这 20 块石头你直接带回教堂交给修女，让她安排修建村里的矮墙吧！");
+    return true;
+}
+
+bool UVillageRebuildQuestSubsystem::HandleNunWallBriefingAuthority(APlayerController* PC, FString& OutMessage)
+{
+    UWorld* World = GetWorld();
+    if (!World || !Hills.IsValid() || !Hills->HasAuthority()) return false;
+    const FVillageRebuildQuestState State = Hills->GetVillageRebuildQuestState();
+    if (Hills->IsVillageWallRepaired())
+    {
+        const EVillageRebuildStage NextStage = !Hills->IsStableRepaired()
+            ? EVillageRebuildStage::TalkNunForStable
+            : (!Hills->IsLumberMillRepaired() ? EVillageRebuildStage::TalkNunForLumberMill : EVillageRebuildStage::TalkNunForMine);
+        Hills->SetVillageRebuildStateAuthority(NextStage, State.DefeatedMask, State.Flags);
+        OutMessage = TEXT("村庄围墙已经修复完成，村子安全多了！");
+        return true;
+    }
+    if (State.GetStage() == EVillageRebuildStage::TalkNunForWall)
+    {
+        Hills->SetVillageRebuildStateAuthority(EVillageRebuildStage::RepairWall, State.DefeatedMask, State.Flags);
+    }
+    OutMessage = TEXT("已为你定位「修复城墙」，消耗 20 块石块即可修筑矮墙与村门，抵挡夜晚入侵的怪物！");
     return true;
 }
 
@@ -538,6 +666,21 @@ int64 UVillageRebuildQuestSubsystem::MaxTeamWoodAuthority() const
     return Best;
 }
 
+int64 UVillageRebuildQuestSubsystem::MaxTeamStoneAuthority() const
+{
+    UWorld* World = GetWorld();
+    if (!World) return 0;
+    int64 Best = 0;
+    for (auto It = World->GetPlayerControllerIterator(); It; ++It)
+    {
+        if (const UColdSteelStatusModel* Model = ResolveModelForQuestPC(World, It->Get()))
+        {
+            Best = FMath::Max(Best, Model->CountMaterial(VillageRebuildQuest::StoneItemId));
+        }
+    }
+    return Best;
+}
+
 void UVillageRebuildQuestSubsystem::DestroyGuidanceBeacon()
 {
     if (AActor* B = GuidanceBeacon.Get())
@@ -550,11 +693,20 @@ void UVillageRebuildQuestSubsystem::DestroyGuidanceBeacon()
 void UVillageRebuildQuestSubsystem::UpdateGuidanceBeacon(const FVillageRebuildQuestState& State)
 {
     UWorld* World = GetWorld();
-    if (!World || World->GetNetMode() == NM_DedicatedServer || !Hills.IsValid() || !Hills->GetVillageSite().bPlaced)
+    if (!World || World->GetNetMode() == NM_DedicatedServer || !Hills.IsValid())
     {
+        bGuidanceBeaconDirty = false;
         DestroyGuidanceBeacon();
         return;
     }
+    if (!Hills->GetVillageSite().bPlaced)
+    {
+        // Client deterministic village placement may still be running when initial quest replication arrives; retry in Tick.
+        bGuidanceBeaconDirty = State.IsActive();
+        DestroyGuidanceBeacon();
+        return;
+    }
+    bGuidanceBeaconDirty = false;
 
     const EVillageRebuildStage Stage = State.GetStage();
     FVector TargetLoc = FVector::ZeroVector;
@@ -570,12 +722,129 @@ void UVillageRebuildQuestSubsystem::UpdateGuidanceBeacon(const FVillageRebuildQu
     }
     else if (Stage == EVillageRebuildStage::ReportCrystalToNun
         || Stage == EVillageRebuildStage::TalkNunForAxe
-        || Stage == EVillageRebuildStage::RebuildWorkshops)
+        || Stage == EVillageRebuildStage::RebuildWorkshops
+        || Stage == EVillageRebuildStage::TalkNunForWall
+        || Stage == EVillageRebuildStage::RepairWall
+        || Stage == EVillageRebuildStage::TalkNunForStable
+        || Stage == EVillageRebuildStage::TalkNunForStableRepair
+        || Stage == EVillageRebuildStage::RepairStable
+        || Stage == EVillageRebuildStage::TalkNunForLumberMill
+        || Stage == EVillageRebuildStage::TalkNunForLumberCampaign
+        || Stage == EVillageRebuildStage::ReportLumberMillToNun
+        || Stage == EVillageRebuildStage::TalkNunForMine
+        || Stage == EVillageRebuildStage::ReportMineToNun)
     {
         const FTemperateChapelSite& Chapel = Hills->GetChapelSite();
         if (Chapel.bPlaced)
         {
             TargetLoc = SnapToVillageGround(Chapel.Entry(), 16.f);
+            bWant = true;
+        }
+    }
+    else if (Stage == EVillageRebuildStage::ExploreMineCavern)
+    {
+        if (!Hills->IsQuarryRepaired())
+        {
+            const FQuarryQuestState QS = Hills->GetQuarryQuestState();
+            if (QuarryQuest::AreAllMonstersDefeated(QS.DefeatedMask))
+            {
+                const FTemperateChapelSite& Chapel = Hills->GetChapelSite();
+                if (Chapel.bPlaced)
+                {
+                    TargetLoc = SnapToVillageGround(Chapel.Entry(), 16.f);
+                    bWant = true;
+                }
+            }
+            else
+            {
+                TargetLoc = SnapToVillageGround(FVector2D(QuarryQuest::CompoundCenter.X, QuarryQuest::CompoundCenter.Y), 16.f);
+                bWant = true;
+            }
+        }
+        else
+        {
+            const FVector CavernApron = QuarryQuest::LocalToWorld(FVector(-600.0, 1680.0, 0.0));
+            TargetLoc = SnapToVillageGround(FVector2D(CavernApron.X, CavernApron.Y), 16.f);
+            bWant = true;
+        }
+    }
+    else if (Stage == EVillageRebuildStage::RepairTavern)
+    {
+        const APlayerController* LocalPC = UGameplayStatics::GetPlayerController(World, 0);
+        const int64 HeldW = CountCarriedWood(LocalPC);
+        const int64 HeldS = CountCarriedStone(LocalPC);
+        if (HeldW >= VillageRebuildQuest::WoodCostForTavern && HeldS >= VillageRebuildQuest::StoneCostForTavern)
+        {
+            const FTemperateChapelSite& Chapel = Hills->GetChapelSite();
+            if (Chapel.bPlaced)
+            {
+                TargetLoc = SnapToVillageGround(Chapel.Entry(), 16.f);
+                bWant = true;
+            }
+        }
+        else if (HeldS < VillageRebuildQuest::StoneCostForTavern)
+        {
+            FVector2D RefXY(5850.0, 56000.0);
+            if (LocalPC && IsValid(LocalPC->GetPawn()))
+            {
+                const FVector PLoc = LocalPC->GetPawn()->GetActorLocation();
+                RefXY = FVector2D(PLoc.X, PLoc.Y);
+            }
+            FVector StoneLoc;
+            if (const auto* Harvest = World->GetSubsystem<UProductionHarvestSubsystem>();
+                Harvest && Harvest->FindNearestLiveStreamStone(RefXY, StoneLoc))
+            {
+                TargetLoc = StoneLoc + FVector(0.0, 0.0, 24.0);
+                bWant = true;
+            }
+        }
+    }
+    else if (Stage == EVillageRebuildStage::ClearLumberMillMonsters)
+    {
+        TargetLoc = SnapToVillageGround(FVector2D(LumberMillQuest::CompoundOrigin.X, LumberMillQuest::CompoundOrigin.Y), 16.f);
+        bWant = true;
+    }
+    else if (Stage == EVillageRebuildStage::TalkPerkinsWilderness)
+    {
+        TargetLoc = SnapToVillageGround(FVector2D(VillageRebuildQuest::PerkinsEncounterOrigin.X, VillageRebuildQuest::PerkinsEncounterOrigin.Y), 16.f);
+        bWant = true;
+    }
+    else if (Stage == EVillageRebuildStage::TalkPerkinsAtStable)
+    {
+        const FVector2D StableXY = Hills->GetVillageSite().World(3850.0, 3250.0);
+        TargetLoc = SnapToVillageGround(StableXY, 16.f);
+        bWant = true;
+    }
+    else if (Stage == EVillageRebuildStage::TalkFoxForPickaxe
+        || Stage == EVillageRebuildStage::DeliverStoneToFox)
+    {
+        for (TActorIterator<AHillsBlacksmith> It(World); It; ++It)
+        {
+            TargetLoc = It->GetActorLocation() + FVector(0.0, 0.0, 40.0);
+            bWant = true;
+            break;
+        }
+    }
+    else if (Stage == EVillageRebuildStage::GatherStone)
+    {
+        // Guide player dynamically to the nearest live stream-bank stone rock (fallback to East River Bridge bank).
+        FVector2D RefXY(5850.0, 56000.0);
+        if (const APlayerController* LocalPC = UGameplayStatics::GetPlayerController(World, 0);
+            LocalPC && IsValid(LocalPC->GetPawn()))
+        {
+            const FVector PLoc = LocalPC->GetPawn()->GetActorLocation();
+            RefXY = FVector2D(PLoc.X, PLoc.Y);
+        }
+        FVector StoneLoc;
+        if (const auto* Harvest = World->GetSubsystem<UProductionHarvestSubsystem>();
+            Harvest && Harvest->FindNearestLiveStreamStone(RefXY, StoneLoc))
+        {
+            TargetLoc = StoneLoc + FVector(0.0, 0.0, 24.0);
+            bWant = true;
+        }
+        else
+        {
+            TargetLoc = SnapToVillageGround(FVector2D(5200.0, 55800.0), 16.f);
             bWant = true;
         }
     }
@@ -609,7 +878,10 @@ void UVillageRebuildQuestSubsystem::UpdateGuidanceBeacon(const FVillageRebuildQu
 
     if (AActor* Existing = GuidanceBeacon.Get(); IsValid(Existing))
     {
-        Existing->SetActorLocation(TargetLoc);
+        if (FVector::DistSquared(Existing->GetActorLocation(), TargetLoc) > 25.0)
+        {
+            Existing->SetActorLocation(TargetLoc);
+        }
         return;
     }
 

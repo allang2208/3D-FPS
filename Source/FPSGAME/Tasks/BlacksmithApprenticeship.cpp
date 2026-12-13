@@ -45,10 +45,9 @@ bool InsertPickup(FColdSteelProfile& Profile,FColdSteelItem Item)
 
 int32 LessonStep(EStage Value)
 {
-    if (IsMining(Value)) return 1;
-    if (Value == EStage::ReturnOre) return 2;
-    if (Value >= EStage::Smelting) return 3;
-    return Value == EStage::NotStarted ? 0 : int32(Value) + 3;
+    if (Value == EStage::NotStarted || IsMining(Value) || Value == EStage::ReturnOre) return 0;
+    if (Value >= EStage::Smelting && Value <= EStage::TwoIngots) return 1;
+    return int32(Value) + 1;
 }
 
 int32 IngotsCollected(EStage Value)
@@ -75,12 +74,21 @@ EStage Stage(const FColdSteelProfile& Profile)
 {
     const uint8 Value = Profile.BlacksmithApprenticeshipStage;
     const EStage Saved = Value <= uint8(EStage::ReturnOre) ? EStage(Value) : EStage::NotStarted;
+    // Legacy mining/pickaxe stages removed: migrate cleanly to NotStarted (or Smelting if supplies already granted).
+    if (IsMining(Saved) || Saved == EStage::ReturnOre)
+    {
+        if (Profile.CampfireWorldReceipts.Contains(SuppliesReceipt))
+        {
+            const auto Workpiece = WorkpieceStage(Profile);
+            return Workpiece == EStage::Materials ? EStage::Smelting : Workpiece;
+        }
+        return EStage::NotStarted;
+    }
     if (Saved == EStage::NotStarted && Profile.CampfireWorldReceipts.Contains(SuppliesReceipt))
     {
         const auto Workpiece = WorkpieceStage(Profile);
         return Workpiece == EStage::Materials ? EStage::Smelting : Workpiece;
     }
-    if (Saved == EStage::NotStarted && Profile.CampfireWorldReceipts.Contains(PickReceipt)) return EStage::Mining;
     if (Saved == EStage::Complete || Saved >= EStage::Smelting || Profile.CampfireWorldReceipts.Contains(SuppliesReceipt))
         return Saved;
     if (Saved == EStage::NotStarted && !Profile.CampfireWorldReceipts.Contains(ForgeSuppliesReceipt)
@@ -107,7 +115,7 @@ bool Reset(FColdSteelProfile& Profile)
 bool NeedsSupplies(const FColdSteelProfile& Profile)
 {
     const EStage Current = Stage(Profile);
-    if (Current == EStage::NotStarted || Current == EStage::ReturnOre) return true;
+    if (Current == EStage::NotStarted) return true;
     return Current >= EStage::Smelting && Current <= EStage::TwoIngots && !Profile.CampfireWorldReceipts.Contains(SuppliesReceipt);
 }
 
@@ -152,11 +160,6 @@ bool Accept(UColdSteelStatusModel* Model, const FString& HostSlot, FString& Mess
         return false;
     }
     const auto& Current = Model->ProfileView();
-    if (ForestVillageMap::Is(Model->GetWorld()) && Stage(Current)==EStage::NotStarted)
-    {
-        Message=TEXT("这片林地的村外采矿教学暂缓开放。");
-        return false;
-    }
     if (!NeedsSupplies(Current))
     {
         Message = Stage(Current) == EStage::Complete ? TEXT("打铁修炼已完成。") : TEXT("教学材料已领取。打开任务栏可查看当前步骤。");
@@ -164,32 +167,6 @@ bool Accept(UColdSteelStatusModel* Model, const FString& HostSlot, FString& Mess
     }
     Model->SyncRuntime();
     auto Next = Model->Snapshot();
-    const EStage CurrentStage = Stage(Next);
-    if (CurrentStage == EStage::NotStarted)
-    {
-        Next.BlacksmithApprenticeshipStage = uint8(EStage::Mining);
-        if (!ApprenticeMaterials::Grant(*Model, MoveTemp(Next), HostSlot, PickReceipt, {{TEXT("tool_pickaxe"),1}}, Message)) return false;
-        Message += TEXT("地图上标出了最近可采的露天铁矿脉。用十字镐采矿，拾取十块铁矿石后回来交给我。");
-        return true;
-    }
-    if (CurrentStage == EStage::ReturnOre)
-    {
-        int64 Left = RequiredOre;
-        for (int32 Index=Next.Items.Num()-1; Index>=0 && Left>0; --Index)
-        {
-            auto& Ore = Next.Items[Index];
-            if (Ore.Definition!=TEXT("iron_ore") || (Ore.Place!=0 && Ore.Place!=ColdSteelInventory::ColdSteelCompartment::Place)) continue;
-            const int64 Take = FMath::Min(Left,Ore.Count);
-            Left-=Take;
-            Ore.Count-=Take;
-            if (!Ore.Count) Next.Items.RemoveAt(Index);
-        }
-        if (Left>0)
-        {
-            Message=FString::Printf(TEXT("交付需要随身携带十块铁矿石，还差 %lld 块。"),Left);
-            return false;
-        }
-    }
     const auto* Workstation = Model->GetWorld()->GetGameInstance()->GetSubsystem<UColdSteelForgingSystem>();
     TArray<FColdSteelCraftingInput> Inputs;
     if (!Workstation || !Workstation->InputsFor(TargetRecipe, TEXT("ironIngot"), Inputs))
@@ -197,7 +174,7 @@ bool Accept(UColdSteelStatusModel* Model, const FString& HostSlot, FString& Mess
         Message = TEXT("锻钢双手剑的教学配方暂未就绪，请稍后再来。");
         return false;
     }
-    // Replace the ready-made iron with ore and fuel. An old material grant already included the blank.
+    // Grant smelting & forging training kit directly (no pickaxe gift or iron ore mining step).
     const bool HadKit = Next.CampfireWorldReceipts.Contains(ForgeSuppliesReceipt) || Next.CampfireWorldReceipts.Contains(LegacyReceipt);
     Inputs.RemoveAll([HadKit](const FColdSteelCraftingInput& Input) {
         return Input.Item == TEXT("ironIngot") || (HadKit && Input.Item == TEXT("search_forging_alloy_blank"));
@@ -206,8 +183,7 @@ bool Accept(UColdSteelStatusModel* Model, const FString& HostSlot, FString& Mess
     Inputs.Add({TEXT("wood"), 1});
     Next.BlacksmithApprenticeshipStage = uint8(EStage::Smelting);
     if (!ApprenticeMaterials::Grant(*Model, MoveTemp(Next), HostSlot, SuppliesReceipt, Inputs, Message)) return false;
-    if (CurrentStage == EStage::ReturnOre) Message=TEXT("收到十块铁矿石。三块分给你练手，合金胚和木材也拿好。");
-    Message += TEXT("先去铺外的高炉添木材，把三份铁矿炼成铁锭，取锭后再回来打铁。");
+    Message = TEXT("练手用的三块铁矿、木材和合金胚都拿好。先去铺外的高炉添木材，把三份铁矿炼成铁锭，取锭后再回来打铁。");
     return true;
 }
 }

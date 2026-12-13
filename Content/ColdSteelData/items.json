@@ -3460,7 +3460,7 @@
     "icon": "res://assets/ui/building/stone_floor.png",
     "name": "石块",
     "rarity": "common",
-    "stack_max": 999,
+    "stack_max": 10,
     "type": "材料",
     "ue_icon": "Icons/stone.png"
   },

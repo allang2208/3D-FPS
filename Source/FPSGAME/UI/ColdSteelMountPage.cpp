@@ -534,7 +534,7 @@ void UColdSteelHUDWidget::RefreshMountPage()
         {
             MountCards->SetRoster(Book);MountLabelsRevision=Book.Revision;MountListProfile=P.NetworkProfileId;
             MountPageHint->SetVisibility(Book.Horses.IsEmpty()?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
-            SetTextIfChanged(MountPageHint,TEXT("可向东门马厩管理员购马，也可点按 E 让身边的马跟随。"));
+            SetTextIfChanged(MountPageHint,TEXT("可向东门马厩管理员·珀金斯购马，也可点按 E 让身边的马跟随。"));
         }
         return;
     }

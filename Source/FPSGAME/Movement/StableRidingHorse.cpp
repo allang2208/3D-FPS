@@ -215,6 +215,35 @@ void AStableRidingHorse::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
     DOREPLIFETIME(AStableRidingHorse,RetreatStartedAt);
     DOREPLIFETIME_CONDITION(AStableRidingHorse,Stamina,COND_OwnerOnly);
     DOREPLIFETIME(AStableRidingHorse,PivotDegreesPerSecond);
+    DOREPLIFETIME(AStableRidingHorse,bWildernessQuestHorse);
+    DOREPLIFETIME(AStableRidingHorse,bPerkinsMountedHorse);
+}
+
+void AStableRidingHorse::ConfigureWildernessQuestHorse(FGuid InHorseId, bool bInPerkinsMount)
+{
+    bWildernessQuestHorse = true;
+    bPerkinsMountedHorse = bInPerkinsMount;
+    bLeftStall = true;
+    bNeedsRecall = false;
+    VisitState = EStableHorseVisit::Present;
+    if (InHorseId.IsValid())
+    {
+        IndividualId = InHorseId;
+        BirthVersion = FStableHorseTraits::IndependentRolls;
+        HorseLevel = 1;
+        OnRep_Individual();
+    }
+    Health = MaxHealth;
+    Stamina = MaxStamina;
+    if (auto* Skin = GetMesh())
+    {
+        Skin->VisibilityBasedAnimTickOption = bInPerkinsMount
+            ? EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones
+            : EVisibilityBasedAnimTickOption::AlwaysTickPose;
+        Skin->bAffectDistanceFieldLighting = false;
+        Skin->SetVisibleInRayTracing(false);
+    }
+    ForceNetUpdate();
 }
 FQuat AStableRidingHorse::GroundTilt() const
 {

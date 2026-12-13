@@ -1,0 +1,165 @@
+{
+  "batch": "Ch1Q3toQ6Closeout20261213",
+  "generated_at": "2026-12-13 23:47:59",
+  "origin_main_base": "8c8045b21",
+  "local_verified_dll": {
+    "path": "Binaries/Win64/UnrealEditor-FPSGAME.dll",
+    "timestamp": "2026-12-13 22:54:11",
+    "size_mb": 76.89,
+    "build_exit": 0,
+    "our_stale": 0
+  },
+  "note": "Shared host integration glue compiled cleanly in local host; deferred from public commit strictly to avoid leaking unpublished parallel-session base refactors onto origin/main.",
+  "deferred_shared_host_files": [
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyAnimInstance.cpp",
+      "bytes": 209019,
+      "sha256": "da89c9de75c5b436c036254653bf002100d019d83d81a16e351f59bdcdb0d8d4"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/MineCavernProgressionSubsystem.cpp",
+      "bytes": 112954,
+      "sha256": "1b8765a5b144e06a3223fac45fcbae978006d2b69ee9994e14a6446d3f81f28f"
+    },
+    {
+      "path": "Source/FPSGAME/NPC/ChapelDialogueComponent.h",
+      "bytes": 12832,
+      "sha256": "402a0c0a1cf4be2cdc8b7879d3f709e7b4eaa9db6ba19b8f6a50f143ab772135"
+    },
+    {
+      "path": "Source/FPSGAME/NPC/ChapelDialogueComponent.cpp",
+      "bytes": 104109,
+      "sha256": "b97864ca7d4a4452d5ccad886443524da38368abd5b00448ee0433e9cbf88a65"
+    },
+    {
+      "path": "Source/FPSGAME/NPC/ChapelDialogueSmithTraining.cpp",
+      "bytes": 23415,
+      "sha256": "d50ef2a16182d8813a90d3cf222ed2008313c8e03fca80e3059db4da43d702c3"
+    },
+    {
+      "path": "Source/FPSGAME/NPC/ResidentConversation.cpp",
+      "bytes": 8887,
+      "sha256": "2c10db40f190d48f10c0f926d96978aeb12f4182b97b4c14dfbf2c3f4f428154"
+    },
+    {
+      "path": "Source/FPSGAME/Production/ProductionHarvestSubsystem.h",
+      "bytes": 8136,
+      "sha256": "fc3148d841fcab7c660e60a22e3f2b51d8270e688dd4041542da0fab99b54cf5"
+    },
+    {
+      "path": "Source/FPSGAME/Production/ProductionHarvestSubsystem.cpp",
+      "bytes": 44468,
+      "sha256": "f3cd61f4cbe74e4d3e7d7de780d5f81c67e312b482005a2ca0ca3076fbd6a9e3"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelHUDWidget.h",
+      "bytes": 57397,
+      "sha256": "cfbf6201184dcf726b803a741a01471f00731a9a788f70128fcb172621fbdda0"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp",
+      "bytes": 63294,
+      "sha256": "0d7b92276b54ea75f1e69000817d65d9eec00706f3ce56eb737b697a26ff9066"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelNpcDialogue.cpp",
+      "bytes": 47973,
+      "sha256": "c2cf03237b9937bb9d671452bdae1bd66a6df789bff852f8d60b3fb4d9a43ad6"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelNpcDialogueActions.cpp",
+      "bytes": 41804,
+      "sha256": "11d688a59813ff96521f1d9e6efa21ccefaa9941106f4513a26adee7e8fc8412"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelNpcDialogueCatalog.cpp",
+      "bytes": 55989,
+      "sha256": "701a0558d610b5936f732a40d22e0082ace5dc1e6e60b005b755e01a37927bd5"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelNpcDialogueQuests.cpp",
+      "bytes": 51681,
+      "sha256": "a3cc67ef6924744b3f1c9e034d3f06c094e1f28bc6ee92c82c81c3c3986dd793"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelNpcDialogueTypes.h",
+      "bytes": 3193,
+      "sha256": "6fe1d8429f03c8dc0b258f25ae342be4c633397dd6db0874540c7a7a911db23b"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelProfileLoading.cpp",
+      "bytes": 54812,
+      "sha256": "863fd34cc5c07dd5294da07079a08dea878c7d2e7cdb5937df1942dfd73c21ef"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelShopModel.cpp",
+      "bytes": 44454,
+      "sha256": "2638de1bd670b316685ebe22092789409ee1b42d8322f4157390e3ff4f3c11e6"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelTutorialBanner.cpp",
+      "bytes": 12873,
+      "sha256": "24b681ea427f92141e7901fb62d8082bb2d9561e4bb972e0a3037031f966e21e"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelVillageTree.cpp",
+      "bytes": 49452,
+      "sha256": "1549fe6a25efedbfe6e3f783a04a06357bf6d0b4bab3cf0af6a047da8d504c4c"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelWorldInteraction.cpp",
+      "bytes": 65207,
+      "sha256": "362c43188a77c357312b27efdf6fb133ee673eb0557e2a743e004fad0adfd682"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelWorldMapData.h",
+      "bytes": 9222,
+      "sha256": "3d4acfe6033bf6c9d1bc11eb77e944d02db72cdb6393bd288a1ff8162b0aec43"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelWorldMapData.cpp",
+      "bytes": 97490,
+      "sha256": "9e4e5641d81e29cdafb1db426d7ebcaa3cbde82bdfa314b1569d6813f7fc1bdd"
+    },
+    {
+      "path": "Source/FPSGAME/UI/SColdSteelWorldMap.cpp",
+      "bytes": 268953,
+      "sha256": "90ec7710e2cecb56102db00a57534989b7661a8957a8cd189ec47a9810583faa"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/HillsTavernSite.cpp",
+      "bytes": 39196,
+      "sha256": "309276fe387383ff42e75881290dcbd79423c793dc312c7d7c515e5b1a353218"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/LumberMillQuestSubsystem.cpp",
+      "bytes": 41220,
+      "sha256": "7eaed125d128bae8009deaf270486d1d1477d5ce510a5ed626328e2bf6525b85"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/TemperateHillsProduction.cpp",
+      "bytes": 43543,
+      "sha256": "50a848badd7954969e951fbb624eb77c5a079598d5328779231a248c4f757c42"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/TemperateHillsTerrain.cpp",
+      "bytes": 22951,
+      "sha256": "f221a73c01dddf7f59c646036dd65719d89c13e6caf1b3979207bae20f01a8b3"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/TemperateHillsWorld.h",
+      "bytes": 61638,
+      "sha256": "2e6dd21ceb1d8deda7a0b4802d0cbb5c444999f3e3187835640d17062e96cd80"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/TemperateHillsWorld.cpp",
+      "bytes": 63145,
+      "sha256": "4ebfac07a9b5d68cd8fc42c67506f1c90ed3c90413f379e440fe2dff1eb8fa77"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/TemperateVillagePlans.cpp",
+      "bytes": 77812,
+      "sha256": "31b6a1ea992920c5f3cd6ae14244b1e7689bc634a402b621da393cea8b8ac7f3"
+    }
+  ]
+}

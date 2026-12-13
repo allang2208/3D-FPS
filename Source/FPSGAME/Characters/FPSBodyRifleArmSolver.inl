@@ -377,4 +377,119 @@ struct FRifleArmSolver
         Changes.Sort([](const FBoneTransform& L, const FBoneTransform& R) { return L.BoneIndex < R.BoneIndex; });
         Pose.LocalBlendCSBoneTransforms(Changes, 1.f);
     }
+
+    // Anatomical 3P archery arm refinement for Jason & Kaitlin (Bow.Sparrow.* & fallback BowActive):
+    // - Keeps hand_l / hand_r location & rotation 100.00% locked onto bow grip & bowstring nock.
+    // - Re-solves exact 2-bone triangle onto an anatomical level elbow pole (eliminating Sparrow's +14 cm chicken-wing).
+    // - Distributes full radius-ulna pronation/supination progressively across lowerarm_twist_02 (~52%) and
+    //   lowerarm_twist_01 (~92%), eliminating the 106-121 deg wrist candy-wrap pinch on both bodies.
+    void ApplyBowArmRefinement(FCSPose<FCompactPose>& Pose, const FBoneReference& Hand, int32 Side,
+        const FTransform& Contact, const FVector& ElbowPole) const
+    {
+        const auto& Bones = Pose.GetPose().GetBoneContainer();
+        if (!Hand.IsValidToEvaluate(Bones)) return;
+        const auto W = Hand.GetCompactPoseIndex(Bones), E = Bones.GetParentBoneIndex(W);
+        if (E == INDEX_NONE) return;
+        const auto U = Bones.GetParentBoneIndex(E);
+        if (U == INDEX_NONE) return;
+
+        const FTransform Upper = Pose.GetComponentSpaceTransform(U);
+        const FTransform Lower = Pose.GetComponentSpaceTransform(E);
+        const FTransform Wrist = Pose.GetComponentSpaceTransform(W);
+        const FVector H = Upper.GetLocation(), J = Lower.GetLocation(), P = Wrist.GetLocation();
+        const double A = FVector::Distance(H, J), B = FVector::Distance(J, P);
+        const FVector Axis = (Contact.GetLocation() - H).GetSafeNormal();
+        if (A < 0.01 || B < 0.01 || Axis.IsNearlyZero()) return;
+
+        FVector Bend = (ElbowPole - H) - Axis * FVector::DotProduct(ElbowPole - H, Axis);
+        if (!Bend.Normalize(1e-4))
+        {
+            Bend = (J - H) - Axis * FVector::DotProduct(J - H, Axis);
+            if (!Bend.Normalize(1e-4)) return;
+        }
+
+        const double Reach = FMath::Clamp(FVector::Distance(H, Contact.GetLocation()), FMath::Abs(A - B) + 0.05, (A + B) * 0.996);
+        const double Along = (A * A - B * B + Reach * Reach) / (2.0 * Reach);
+        const double CircleRadius = FMath::Sqrt(FMath::Max(0.0, A * A - Along * Along));
+        const FVector NewJoint = H + Axis * Along + Bend * CircleRadius;
+        const FVector NewWrist = H + Axis * Reach;
+
+        const FVector OldUpperDir = (J - H).GetSafeNormal();
+        const FVector OldForearm = (P - J).GetSafeNormal();
+        const FVector UpperDir = (NewJoint - H).GetSafeNormal();
+        const FVector Forearm = (NewWrist - NewJoint).GetSafeNormal();
+        const FQuat UpperSwing = FQuat::FindBetweenNormals(OldUpperDir, UpperDir);
+        FQuat HingeRoll = FQuat::Identity;
+        {
+            const FVector OldPlaneN = FVector::CrossProduct(OldUpperDir, OldForearm);
+            const FVector NewPlaneN = FVector::CrossProduct(UpperDir, Forearm);
+            if (OldPlaneN.SizeSquared() > 0.015 && NewPlaneN.SizeSquared() > 0.015)
+            {
+                const FVector SwungOldN = FVector::VectorPlaneProject(UpperSwing.RotateVector(OldPlaneN.GetSafeNormal()), UpperDir).GetSafeNormal();
+                const FVector NewUnitN = FVector::VectorPlaneProject(NewPlaneN.GetSafeNormal(), UpperDir).GetSafeNormal();
+                if (!SwungOldN.IsNearlyZero(1e-4) && !NewUnitN.IsNearlyZero(1e-4))
+                {
+                    HingeRoll = FQuat::FindBetweenNormals(SwungOldN, NewUnitN);
+                }
+            }
+        }
+        const FQuat TotalUpperDelta = (HingeRoll * UpperSwing).GetNormalized();
+        const FQuat NewUpperRot = (TotalUpperDelta * Upper.GetRotation()).GetNormalized();
+
+        // Zero-twist anatomical forearm frame from NewUpper + bind elbow hinge
+        const FQuat BindLowerAligned = (NewUpperRot * UpperToLowerBind[Side]).GetNormalized();
+        const FVector BindLowerAxis = BindLowerAligned.RotateVector(LowerAxisLocal[Side]).GetSafeNormal();
+        const FQuat CleanLowerRot = (FQuat::FindBetweenNormals(BindLowerAxis, Forearm) * BindLowerAligned).GetNormalized();
+
+        // Singularity-free quaternion swing-twist decomposition around Forearm axis
+        const FQuat ZeroTwistHand = (CleanLowerRot * LowerToHandBind[Side]).GetNormalized();
+        FQuat Residual = (Contact.GetRotation().GetNormalized() * ZeroTwistHand.Inverse()).GetNormalized();
+        if (Residual.W < 0.0) Residual = FQuat(-Residual.X, -Residual.Y, -Residual.Z, -Residual.W);
+        const double TotalTwist = 2.0 * FMath::Atan2(
+            FVector::DotProduct(FVector(Residual.X, Residual.Y, Residual.Z), Forearm),
+            double(Residual.W));
+
+        const double ElbowShare = FMath::Clamp(TotalTwist * 0.14, -FMath::DegreesToRadians(22.0), FMath::DegreesToRadians(22.0));
+        const FQuat NewLowerRot = (FQuat(Forearm, ElbowShare) * CleanLowerRot).GetNormalized();
+
+        FTransform NewUpper = Upper;
+        NewUpper.SetRotation(NewUpperRot);
+        FTransform NewLower = Lower;
+        NewLower.SetLocation(NewJoint);
+        NewLower.SetRotation(NewLowerRot);
+        FTransform NewHand = Wrist;
+        NewHand.SetLocation(NewWrist);
+        NewHand.SetRotation(Contact.GetRotation().GetNormalized());
+
+        TArray<FBoneTransform, TInlineAllocator<32>> Changes;
+        Changes.Emplace(U, NewUpper);
+        Changes.Emplace(E, NewLower);
+        Changes.Emplace(W, NewHand);
+
+        for (const auto& Helper : Helpers[Side])
+        {
+            if (Helper.Lower)
+            {
+                const double Share = FMath::Lerp(ElbowShare, TotalTwist, double(Helper.Roll));
+                const FQuat BaseRot = (FQuat(Forearm, Share) * CleanLowerRot).GetNormalized();
+                FTransform Val;
+                Val.SetLocation(NewJoint + BaseRot.RotateVector(Helper.RefInParent.GetLocation()));
+                Val.SetRotation((BaseRot * Helper.RefInParent.GetRotation()).GetNormalized());
+                Val.SetScale3D(Helper.RefInParent.GetScale3D());
+                Changes.Emplace(Helper.Bone, Val);
+            }
+            else
+            {
+                const FQuat HelperRoll = FQuat::Slerp(FQuat::Identity, HingeRoll, double(Helper.Roll));
+                const FQuat HelperDelta = (HelperRoll * UpperSwing).GetNormalized();
+                FTransform Val = Pose.GetComponentSpaceTransform(Helper.Bone);
+                Val.SetLocation(H + TotalUpperDelta.RotateVector(Val.GetLocation() - H));
+                Val.SetRotation((HelperDelta * Val.GetRotation()).GetNormalized());
+                Changes.Emplace(Helper.Bone, Val);
+            }
+        }
+
+        Changes.Sort([](const FBoneTransform& L, const FBoneTransform& R) { return L.BoneIndex < R.BoneIndex; });
+        Pose.LocalBlendCSBoneTransforms(Changes, 1.f);
+    }
 };

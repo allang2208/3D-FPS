@@ -601,6 +601,8 @@ void FDialogueStyle::Initialize()
 
     static const FLinearColor AppearanceInk = FLinearColor::FromSRGBColor(FColor(224, 219, 208, 255));
     static const FLinearColor DangerInk = FLinearColor::FromSRGBColor(FColor(246, 116, 112, 255));
+    static const FLinearColor NpcAllyInk = FLinearColor::FromSRGBColor(FColor(102, 224, 148, 255));
+    static const FLinearColor EnemyNameInk = FLinearColor::FromSRGBColor(FColor(246, 108, 108, 255));
     static const FLinearColor RateGreenInk  = FLinearColor::FromSRGBColor(FColor(92, 224, 155, 255));
     static const FLinearColor RateBlueInk   = FLinearColor::FromSRGBColor(FColor(107, 180, 248, 255));
     static const FLinearColor RateYellowInk = FLinearColor::FromSRGBColor(FColor(242, 201, 76, 255));
@@ -632,6 +634,8 @@ void FDialogueStyle::Initialize()
         RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.Luck"),    Prefix)), MakeTextStyle(AccentFont, AttrLuck));
         RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.Success"), Prefix)), MakeTextStyle(AccentFont, Success));
         RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.Danger"),  Prefix)), MakeTextStyle(AccentFont, DangerInk));
+        RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.NpcAlly"), Prefix)), MakeTextStyle(AccentFont, NpcAllyInk));
+        RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.EnemyName"), Prefix)), MakeTextStyle(AccentFont, EnemyNameInk));
         RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.Gold"),    Prefix)), MakeTextStyle(AccentFont, HUDGoldLight));
         RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.Muted"),   Prefix)), MakeTextStyle(Font(UseAccentPx, false), TextTertiary));
         RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.Label"),   Prefix)), MakeTextStyle(Font(UseAccentPx, false), TextSecondary));
@@ -640,12 +644,13 @@ void FDialogueStyle::Initialize()
         RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.RateYellow"), Prefix)), MakeTextStyle(Font(UseAccentPx, true), RateYellowInk));
         RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.RateRed"),    Prefix)), MakeTextStyle(Font(UseAccentPx, true), RateRedInk));
     };
-    RegisterTier(TEXT("Title"),  14.f,  ChoiceTitleInk, true);
-    RegisterTier(TEXT("Detail"), 12.f,  TextSecondary,  false);
-    RegisterTier(TEXT("Speech"), 14.f,  TextPrimary,    false);
-    RegisterTier(TEXT("Meta"),   12.f,  HUDGoldLight,   true);
-    RegisterTier(TEXT("Pill"),   12.f,  TextSecondary,  false, 12.5f);
-    RegisterTier(TEXT("Banner"), 13.f,  TextSecondary,  false, 13.f);
+    RegisterTier(TEXT("Title"),     14.f,  ChoiceTitleInk, true);
+    RegisterTier(TEXT("Detail"),    12.f,  TextSecondary,  false);
+    RegisterTier(TEXT("Speech"),    14.f,  TextPrimary,    false);
+    RegisterTier(TEXT("NpcSpeech"), 16.f,  TextPrimary,    false);
+    RegisterTier(TEXT("Meta"),      12.f,  HUDGoldLight,   true);
+    RegisterTier(TEXT("Pill"),      12.f,  TextSecondary,  false, 12.5f);
+    RegisterTier(TEXT("Banner"),    13.f,  TextSecondary,  false, 13.f);
 }
 
 const FDialogueStyle& Get()
@@ -808,6 +813,206 @@ FString FormatAttributeRichMarkup(
         else if (Ch == TEXT('>'))  Out += TEXT("&gt;");
         else if (Ch == TEXT('"'))  Out += TEXT("&quot;");
         else                       Out.AppendChar(Ch);
+    }
+    return Out;
+}
+
+FString FormatDialogueSpeechMarkup(
+    const FString& FullPlainText,
+    int32 VisibleCodeUnits,
+    const TCHAR* StylePrefix,
+    bool bHighlightDungeonChecks)
+{
+    const int32 FullLen = FullPlainText.Len();
+    const int32 Limit = (VisibleCodeUnits < 0 || VisibleCodeUnits > FullLen) ? FullLen : VisibleCodeUnits;
+    if (Limit <= 0) return FString();
+
+    struct FEntityToken
+    {
+        const TCHAR* Word;
+        int32 WordLen;
+        const TCHAR* TagSuffix;
+        bool bSkipInsideQuotes;
+    };
+
+    // Ordered longest-first per semantic family so titled names match cleanly before short names,
+    // and corrupted/enemy variants match before friendly names.
+    static constexpr FEntityToken EntityTokens[] = {
+        // Enemy monster names (Crimson Red)
+        { TEXT("刚被侵蚀的研究员"), 8, TEXT("EnemyName"), false },
+        { TEXT("侵蚀魔法师·帕维尔"), 9, TEXT("EnemyName"), false },
+        { TEXT("侵蚀骑士·安娜"),    7, TEXT("EnemyName"), false },
+        { TEXT("魔晶构造体"),       5, TEXT("EnemyName"), false },
+        { TEXT("结晶构造体"),       5, TEXT("EnemyName"), false },
+        { TEXT("魔晶方尖碑"),       5, TEXT("EnemyName"), false },
+        { TEXT("十字镐矿工"),       5, TEXT("EnemyName"), false },
+        { TEXT("发狂的矿工"),       5, TEXT("EnemyName"), false },
+        { TEXT("伏击的矿工"),       5, TEXT("EnemyName"), false },
+        { TEXT("侵蚀魔法师"),       5, TEXT("EnemyName"), false },
+        { TEXT("深渊鸣母"),         4, TEXT("EnemyName"), false },
+        { TEXT("拟态魔晶"),         4, TEXT("EnemyName"), false },
+        { TEXT("绞骸铁魔"),         4, TEXT("EnemyName"), false },
+        { TEXT("共生心脏"),         4, TEXT("EnemyName"), false },
+        { TEXT("侵蚀骑士"),         4, TEXT("EnemyName"), false },
+        { TEXT("提灯矿工"),         4, TEXT("EnemyName"), false },
+        { TEXT("爆破专家"),         4, TEXT("EnemyName"), false },
+        { TEXT("爆破矿工"),         4, TEXT("EnemyName"), false },
+        { TEXT("晶蚀矿工"),         4, TEXT("EnemyName"), false },
+        { TEXT("矿工工头"),         4, TEXT("EnemyName"), false },
+        { TEXT("矿工僵尸"),         4, TEXT("EnemyName"), false },
+        { TEXT("毒液僵尸"),         4, TEXT("EnemyName"), false },
+        { TEXT("晶矿蜘蛛"),         4, TEXT("EnemyName"), false },
+        { TEXT("矿石蜘蛛"),         4, TEXT("EnemyName"), false },
+        { TEXT("魔晶学者"),         4, TEXT("EnemyName"), false },
+        { TEXT("撑梁怪"),           3, TEXT("EnemyName"), false },
+        { TEXT("锤矿工"),           3, TEXT("EnemyName"), false },
+        { TEXT("宝箱蛇"),           3, TEXT("EnemyName"), false },
+        { TEXT("感染犬"),           3, TEXT("EnemyName"), false },
+        { TEXT("感染者"),           3, TEXT("EnemyName"), false },
+        { TEXT("毒巫"),             2, TEXT("EnemyName"), false },
+        { TEXT("巫婆"),             2, TEXT("EnemyName"), false },
+        { TEXT("手脑"),             2, TEXT("EnemyName"), false },
+        { TEXT("巨手"),             2, TEXT("EnemyName"), false },
+
+        // Friendly NPC names (Emerald Green)
+        { TEXT("马厩管理员·珀金斯"), 9, TEXT("NpcAlly"), false },
+        { TEXT("工坊工匠·劳伦斯"),   8, TEXT("NpcAlly"), false },
+        { TEXT("魔法师·帕维尔"),     7, TEXT("NpcAlly"), false },
+        { TEXT("魔法师帕维尔"),      6, TEXT("NpcAlly"), false },
+        { TEXT("铁匠·福克斯"),       6, TEXT("NpcAlly"), false },
+        { TEXT("木匠·劳伦斯"),       6, TEXT("NpcAlly"), false },
+        { TEXT("骑士·安娜"),         5, TEXT("NpcAlly"), false },
+        { TEXT("精灵大法师"),        5, TEXT("NpcAlly"), false },
+        { TEXT("天文台科学家"),      6, TEXT("NpcAlly"), true  },
+        { TEXT("骑士安娜"),          4, TEXT("NpcAlly"), false },
+        { TEXT("福克斯大叔"),        5, TEXT("NpcAlly"), false },
+        { TEXT("教堂修女"),          4, TEXT("NpcAlly"), true  },
+        { TEXT("精灵学徒"),          4, TEXT("NpcAlly"), true  },
+        { TEXT("劳伦斯"),            3, TEXT("NpcAlly"), false },
+        { TEXT("福克斯"),            3, TEXT("NpcAlly"), false },
+        { TEXT("珀金斯"),            3, TEXT("NpcAlly"), false },
+        { TEXT("帕维尔"),            3, TEXT("NpcAlly"), false },
+        { TEXT("安娜"),              2, TEXT("NpcAlly"), false },
+        { TEXT("修女"),              2, TEXT("NpcAlly"), true  }
+    };
+
+    struct FAttrToken
+    {
+        const TCHAR* Name;
+        const TCHAR* TagSuffix;
+    };
+    static constexpr FAttrToken AttrTokens[] = {
+        { TEXT("力量"), TEXT("Str")  },
+        { TEXT("敏捷"), TEXT("Dex")  },
+        { TEXT("智力"), TEXT("Int")  },
+        { TEXT("体质"), TEXT("Con")  },
+        { TEXT("精神"), TEXT("Wis")  },
+        { TEXT("幸运"), TEXT("Luck") }
+    };
+
+    auto MatchesAt = [&](int32 Pos, const TCHAR* Literal, int32 LitLen) -> bool
+    {
+        if (Pos + LitLen > FullLen) return false;
+        return FCString::Strncmp(*FullPlainText + Pos, Literal, LitLen) == 0;
+    };
+
+    auto AppendEscapedSlice = [](FString& Dst, const FString& Src, int32 Start, int32 Count)
+    {
+        for (int32 k = Start; k < Start + Count; ++k)
+        {
+            const TCHAR Ch = Src[k];
+            if (Ch == TEXT('&'))       Dst += TEXT("&amp;");
+            else if (Ch == TEXT('<'))  Dst += TEXT("&lt;");
+            else if (Ch == TEXT('>'))  Dst += TEXT("&gt;");
+            else if (Ch == TEXT('"'))  Dst += TEXT("&quot;");
+            else                       Dst.AppendChar(Ch);
+        }
+    };
+
+    FString Out;
+    Out.Reserve(Limit + 96);
+
+    int32 QuoteDepth = 0;
+    int32 i = 0;
+    while (i < Limit)
+    {
+        const TCHAR CurCh = FullPlainText[i];
+        if (CurCh == TEXT('「') || CurCh == TEXT('《'))
+        {
+            ++QuoteDepth;
+            Out.AppendChar(CurCh);
+            ++i;
+            continue;
+        }
+        if ((CurCh == TEXT('」') || CurCh == TEXT('》')) && QuoteDepth > 0)
+        {
+            --QuoteDepth;
+            Out.AppendChar(CurCh);
+            ++i;
+            continue;
+        }
+
+        // 1) Optional dungeon attribute check tags when enabled
+        if (bHighlightDungeonChecks)
+        {
+            if (MatchesAt(i, TEXT("【判定成功】"), 6) || MatchesAt(i, TEXT("【检定成功】"), 6))
+            {
+                const int32 VisLen = FMath::Min(6, Limit - i);
+                Out += FString::Printf(TEXT("<%s.Success>"), StylePrefix);
+                AppendEscapedSlice(Out, FullPlainText, i, VisLen);
+                Out += TEXT("</>");
+                i += VisLen;
+                continue;
+            }
+            if (MatchesAt(i, TEXT("【判定失败】"), 6) || MatchesAt(i, TEXT("【检定失败】"), 6))
+            {
+                const int32 VisLen = FMath::Min(6, Limit - i);
+                Out += FString::Printf(TEXT("<%s.Danger>"), StylePrefix);
+                AppendEscapedSlice(Out, FullPlainText, i, VisLen);
+                Out += TEXT("</>");
+                i += VisLen;
+                continue;
+            }
+            bool bMatchedAttr = false;
+            for (const FAttrToken& Tok : AttrTokens)
+            {
+                if (MatchesAt(i, Tok.Name, 2) && (MatchesAt(i + 2, TEXT("判定"), 2) || MatchesAt(i + 2, TEXT("检定"), 2)))
+                {
+                    const int32 VisLen = FMath::Min(4, Limit - i);
+                    Out += FString::Printf(TEXT("<%s.%s>"), StylePrefix, Tok.TagSuffix);
+                    AppendEscapedSlice(Out, FullPlainText, i, VisLen);
+                    Out += TEXT("</>");
+                    i += VisLen;
+                    bMatchedAttr = true;
+                    break;
+                }
+            }
+            if (bMatchedAttr) continue;
+        }
+
+        // 2) Friendly NPC (Green) & Enemy Monster (Red) semantic entity highlighting
+        bool bMatchedEntity = false;
+        for (const FEntityToken& Tok : EntityTokens)
+        {
+            if (Tok.bSkipInsideQuotes && QuoteDepth > 0) continue;
+            if (!MatchesAt(i, Tok.Word, Tok.WordLen)) continue;
+            // Guard place-name compounds like "巫婆小屋" so location names stay neutral.
+            if (Tok.WordLen == 2 && FCString::Strncmp(Tok.Word, TEXT("巫婆"), 2) == 0 && MatchesAt(i + 2, TEXT("小屋"), 2))
+            {
+                continue;
+            }
+            const int32 VisLen = FMath::Min(Tok.WordLen, Limit - i);
+            Out += FString::Printf(TEXT("<%s.%s>"), StylePrefix, Tok.TagSuffix);
+            AppendEscapedSlice(Out, FullPlainText, i, VisLen);
+            Out += TEXT("</>");
+            i += VisLen;
+            bMatchedEntity = true;
+            break;
+        }
+        if (bMatchedEntity) continue;
+
+        AppendEscapedSlice(Out, FullPlainText, i, 1);
+        ++i;
     }
     return Out;
 }

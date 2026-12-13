@@ -346,7 +346,7 @@ struct FRun
             Record(TEXT("personal-smith"),
                    BlacksmithApprenticeship::Stage(M->ProfileView()) !=
                            BlacksmithApprenticeship::EStage::NotStarted &&
-                       CountItem(*M, TEXT("tool_pickaxe")) > 0,
+                       CountItem(*M, TEXT("search_forging_alloy_blank")) > 0,
                    M->ProfileView().NetworkProfileId.ToString());
             if (Position(PC, Site.Carpenter))
             {
@@ -465,7 +465,7 @@ struct FRun
                     CarpenterApprenticeship::Stage(State) != CarpenterApprenticeship::EStage::NotStarted;
                 Record(Joining + TEXT("-authority"),
                        HasSmith == Returning && HasCarpenter == Returning &&
-                           (!Returning || CountItem(*Profile, TEXT("tool_pickaxe")) > 0),
+                           (!Returning || CountItem(*Profile, TEXT("search_forging_alloy_blank")) > 0),
                        State.NetworkProfileId.ToString());
                 Advance();
                 break;
@@ -637,6 +637,7 @@ struct FRun
             if (const auto *Controller = Cast<AFPSGAMEPlayerController>(PC))
                 if (auto *HUD = Controller->GetColdSteelHUD())
                     HUD->HandlePanelShortcut(EKeys::Tab);
+            if (D->IsOpen()) D->Close();
             Advance();
         }
         else if (Step == 6 && Has(TEXT("server.at-carpenter")) && S.Carpenter &&
