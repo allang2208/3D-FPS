@@ -1,4 +1,5 @@
 #include "TemperateHillsWorld.h"
+#include "../Dungeons/DungeonRoomSubsystem.h"
 #include "EastRiverRoad.h"
 #include "HillsFixedTerrainCells.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
@@ -522,7 +523,7 @@ void ATemperateHillsWorld::TickStreaming()
     const int32 Count=FMath::RoundToInt(SizeMeters*100/Size);
     const double Half=SizeMeters*50;
     auto* Pawn=UGameplayStatics::GetPlayerCharacter(this,0);
-    const FVector Center=Pawn?Pawn->GetActorLocation():GetStartLocation();
+    const FVector Center=(Pawn&&!UDungeonRoomSubsystem::IsDungeonPawn(Pawn))?Pawn->GetActorLocation():GetStartLocation();
     TArray<FVector> ViewCenters{Center};
     TArray<FVector> RaidCenters;FVector RaidVillage=FVector::ZeroVector;float RaidVillageRadius=0.f;
     if(auto* Raid=GetWorld()->GetSubsystem<UHillsNightRaidSubsystem>())Raid->GetGroundPins(RaidCenters,RaidVillage,RaidVillageRadius);
@@ -534,7 +535,7 @@ void ATemperateHillsWorld::TickStreaming()
         {
             APlayerController* PC=It->Get();
             if(!PC)continue;
-            if(APawn* Player=PC->GetPawn())ViewCenters.AddUnique(Player->GetActorLocation());
+            if(APawn* Player=PC->GetPawn();Player&&!UDungeonRoomSubsystem::IsDungeonPawn(Player))ViewCenters.AddUnique(Player->GetActorLocation());
             if(!Sources||PC->IsLocalController()||S.GuestSources.Contains(PC))continue;
             auto* Guest=NewObject<UTemperateHillsGuestSource>(this);
             Guest->Controller=PC;
@@ -793,6 +794,8 @@ void ATemperateHillsWorld::TickStreaming()
     {
         auto* Player=Cast<ACharacter>(It->Get()->GetPawn());
         if(!Player||(!HasAuthority()&&!Player->IsLocallyControlled()))continue;
+        if(UDungeonRoomSubsystem::IsDungeonPawn(Player))
+        {S.HeldPawns.Remove(Player);continue;}
         if(const auto* Health=Player->FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead())
         {S.HeldPawns.Remove(Player);continue;}
         Guarded.Add(Player);

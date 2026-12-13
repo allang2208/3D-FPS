@@ -27,7 +27,9 @@
 #include "../Monsters/SymbioticHeartBoss.h"
 #include "../Monsters/GantryWinchJuggernautBoss.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
+#include "../Dungeons/DungeonRoomSubsystem.h"
 #include "../UI/ColdSteelStatusModel.h"
+#include "Kismet/GameplayStatics.h"
 #include "../FPSGAMECharacter.h"
 #include "../UI/ColdSteelEnhancementSystem.h"
 #include "../Weapons/MeleeWeaponStats.h"
@@ -311,9 +313,59 @@ ColdSteelSkills::FColdSteelNetHitForward& ColdSteelSkills::NetHitForward()
 }
 void ColdSteelSkills::AwardKillByOwner(UGameInstance* GameInstance,AController* Instigator,AActor* Victim,int64 ExperienceReward)
 {
+    if(!GameInstance||!Victim||!Victim->HasAuthority())return;
+    APlayerController* KillerPC=Cast<APlayerController>(Instigator);
     const auto* Killer=Cast<AFPSGAMECharacter>(Instigator?Instigator->GetPawn():nullptr);
-    if(!GameInstance||!Victim||!Victim->HasAuthority()||!Killer||!Killer->IsPlayerControlled())return;
-    if(auto* Model=ColdSteelAuthority::ForPawn(Killer))Model->AwardKill(Victim,ExperienceReward);
+    if(!KillerPC&&(!Killer||!Killer->IsPlayerControlled()))return;
+    if(!KillerPC&&Killer)KillerPC=Cast<APlayerController>(Killer->GetController());
+    if(!KillerPC)return;
+    AColdSteelPlayerState* KillerPS=KillerPC->GetPlayerState<AColdSteelPlayerState>();
+    UColdSteelStatusModel* KillerModel=Killer?ColdSteelAuthority::ForPawn(Killer):nullptr;
+    if(!KillerModel)
+    {
+        KillerModel=KillerPC->IsLocalController()
+            ?GameInstance->GetSubsystem<UColdSteelStatusModel>()
+            :(KillerPS?KillerPS->GetShadowModel():nullptr);
+    }
+    if(!KillerModel||!KillerModel->AwardKill(Victim,ExperienceReward))return;
+
+    UWorld* World=Victim->GetWorld();
+    if(!World||World->GetNetMode()==NM_Standalone)return;
+
+    // 同一地牢内队友共享击杀经验与灵魂；非地牢地图或身处地牢外（如丘陵、主神空间）的队友绝不获得任何地牢奖励。
+    const bool bRoomWorld=UDungeonRoomSubsystem::Supports(World);
+    bool bShareInDungeon=false;
+    if(bRoomWorld)
+    {
+        const UDungeonRoomSubsystem* Room=UDungeonRoomSubsystem::Get(World);
+        const bool bVictimInDungeon=UDungeonRoomSubsystem::IsDungeonActor(Victim)
+            ||(Room&&Room->HasInstance()&&Victim->GetActorLocation().X>120000.0&&Victim->GetActorLocation().Z>25000.0);
+        bShareInDungeon=bVictimInDungeon&&KillerPS&&KillerPS->bInDungeonRoom;
+    }
+    else
+    {
+        const FString LevelName=UGameplayStatics::GetCurrentLevelName(World,true);
+        bShareInDungeon=(LevelName==TEXT("L_Dungeon_Randomized")
+            ||LevelName==TEXT("L_QuarryCavern_Subject")
+            ||LevelName==TEXT("L_HedgeMaze_Subject"));
+    }
+    if(!bShareInDungeon)return;
+
+    for(FConstPlayerControllerIterator It=World->GetPlayerControllerIterator();It;++It)
+    {
+        APlayerController* OtherPC=It->Get();
+        if(!OtherPC||OtherPC==KillerPC)continue;
+        AColdSteelPlayerState* OtherPS=OtherPC->GetPlayerState<AColdSteelPlayerState>();
+        if(bRoomWorld&&(!OtherPS||!OtherPS->bInDungeonRoom))continue;
+        UColdSteelStatusModel* OtherModel=OtherPC->IsLocalController()
+            ?GameInstance->GetSubsystem<UColdSteelStatusModel>()
+            :(OtherPS?OtherPS->GetShadowModel():nullptr);
+        if(!OtherModel)continue;
+        if(OtherModel->AwardSharedDungeonKill(Victim,ExperienceReward)&&!OtherPC->IsLocalController()&&OtherPS)
+        {
+            OtherPS->NotifySharedDungeonReward();
+        }
+    }
 }
 void ColdSteelSkills::NotifyKillByOwner(UGameInstance* GameInstance,AController* Instigator,AActor* Victim)
 {

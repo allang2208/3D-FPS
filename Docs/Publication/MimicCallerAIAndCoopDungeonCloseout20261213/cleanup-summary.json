@@ -1,0 +1,40 @@
+﻿{
+    "batch":  "MimicCallerAIAndCoopDungeonCloseout20261213",
+    "executed_at":  "2026-12-13 22:36:17",
+    "total_files":  116,
+    "total_bytes":  61597557,
+    "total_mb":  58.74,
+    "sha256_mismatches":  0,
+    "by_drive":  {
+                     "D":  {
+                               "files":  90,
+                               "bytes":  21337044,
+                               "mb":  20.35
+                           },
+                     "F":  {
+                               "files":  26,
+                               "bytes":  40260513,
+                               "mb":  38.4
+                           }
+                 },
+    "removed_empty_dirs_count":  9,
+    "promoted_tools":  [
+                           {
+                               "src":  "D:\\FPS3D\\FPSGAME\\Work\\MimicCaller\\verify_mimic_caller_headless.py",
+                               "dst":  "D:\\FPS3D\\FPSGAME\\Tools\\WorldGeneration\\QuarryCavern\\MimicCaller\\verify_mimic_caller_headless.py",
+                               "sha256":  "163a5cb03c36aa768913dd5fc051ef3dba39c692eaf64f7aa06e30ae7265927a"
+                           }
+                       ],
+    "preserved_receipts_dir":  "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\MimicCallerAIAndCoopDungeonCloseout20261213\\Receipts",
+    "full_manifest_path":  "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\MimicCallerAIAndCoopDungeonCloseout20261213\\cleanup-manifest.json",
+    "trash_roots":  {
+                        "D":  "D:\\FPS3D\\FPSGAME\\trash\\MimicCallerAIAndCoopDungeonCloseout20261213",
+                        "F":  "F:\\FPSGAMEData\\trash\\MimicCallerAIAndCoopDungeonCloseout20261213"
+                    },
+    "retained_editable_sources":  [
+                                      "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/QuarryCavern/MimicCaller/{Exports,Heightmaps,Props,ResearcherAnims,Audio/V2_Emotion_20261213/Masters}/*",
+                                      "F:/FPSGAMEData/ArtProduction/MimicCaller/V1_20261211/*.json",
+                                      "D:/FPS3D/FPSGAME/Tools/WorldGeneration/QuarryCavern/MimicCaller/*.{py,ps1,json}",
+                                      "D:/FPS3D/FPSGAME/Tools/Monsters/MimicSprite/disguise_*.{py,ps1}"
+                                  ]
+}

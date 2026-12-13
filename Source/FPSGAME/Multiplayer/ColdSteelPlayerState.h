@@ -210,6 +210,8 @@ public:
     /** 服务端：影子档案落盘到主机磁盘（玩家离开时由 NetWorldSubsystem 调用）。 */
     bool SaveShadowToHostDisk();
     void MarkGuestProfileDirty() { bServerDirty=true; }
+    /** 服务端：向远端客机快速同步地牢共享经验/灵魂（0.25s 合并防抖，避免 AOE 连杀重复推包）。 */
+    void NotifySharedDungeonReward();
     void PrepareForDisconnect();
     const FString& CampfireGuestSlot() const { return SlotName; }
     /** UI sends intents on the owned PlayerState channel, never on a world-owned campfire. */

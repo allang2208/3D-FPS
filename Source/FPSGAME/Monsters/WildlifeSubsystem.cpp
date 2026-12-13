@@ -9,6 +9,7 @@
 #include "WildlifeDistanceActivity.h"
 #include "FPSCombatHealthComponent.h"
 #include "../WorldGeneration/TemperateHillsWorld.h"
+#include "../Dungeons/DungeonRoomSubsystem.h"
 #include "../UI/TransitLoadingSubsystem.h"
 #include "../FPSWeatherManager.h"
 #include "Components/CapsuleComponent.h"
@@ -158,7 +159,7 @@ bool UWildlifeSubsystem::FindSpawnPoint(const FVector& Center, const FWildlifeSp
         {
             const APlayerController* PC = It->Get();
             const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
-            if (Pawn && FVector::Dist2D(Pawn->GetActorLocation(), OutLocation) < S.MinPlayerDistance)
+            if (Pawn && !UDungeonRoomSubsystem::IsDungeonPawn(Pawn) && FVector::Dist2D(Pawn->GetActorLocation(), OutLocation) < S.MinPlayerDistance)
             {
                 bTooClose = true;
                 break;
@@ -303,7 +304,7 @@ void UWildlifeSubsystem::Tick(float DeltaTime)
     {
         const auto* PC = It->Get();
         const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
-        if (!Pawn) continue;
+        if (!Pawn || UDungeonRoomSubsystem::IsDungeonPawn(Pawn)) continue;
         const FVector Here = Pawn->GetActorLocation();
         Players.Add(Here);
         if (bUpdateActivity && !HillsGroups.IsEmpty())

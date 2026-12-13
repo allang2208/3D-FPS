@@ -63,14 +63,17 @@ void AColdSteelPlayerState::ServerTeamTravel_Implementation(AActor* Entrance,boo
     else if(ColdSteelWorldInteraction::IsExpeditionAltar(Entrance)&&Focused)
         Destination=TEXT("/Game/GameMaps/L_Dungeon_Randomized");
     if(Destination.IsEmpty()||!FPackageName::DoesPackageExist(Destination))return;
-    const bool EnterDungeon=Room&&Destination.EndsWith(TEXT("L_Dungeon_Randomized"));
-    const bool ReturnToHub=Room&&bInDungeonRoom&&Destination.EndsWith(TEXT("DayNight_Lighting"));
+    const FString RoomDungeonMap=Room?UDungeonRoomSubsystem::HostedDungeonMapName(GetWorld()):FString();
+    const FString HostMapName=UGameplayStatics::GetCurrentLevelName(this,true);
+    const bool EnterDungeon=Room&&!RoomDungeonMap.IsEmpty()&&Destination.EndsWith(RoomDungeonMap);
+    const bool ReturnToHub=Room&&bInDungeonRoom&&Destination.EndsWith(HostMapName);
     if(Room&&((EnterDungeon&&bInDungeonRoom)||(ReturnToHub&&!UDungeonRoomSubsystem::IsDungeonActor(Entrance))))return;
     if(Room&&!EnterDungeon&&!ReturnToHub&&(Room->HasOccupants()||Room->HasPendingEntry()))
     {ClientTeamTravelRejected(TEXT("还有队员在地牢或准备出征，当前房间暂时不能整体换图"));return;}
     if(!Room&&Destination.EndsWith(TEXT("DayNight_Lighting"))&&UGameplayStatics::GetCurrentLevelName(this,true)==TEXT("L_Dungeon_Randomized"))
     {ClientTeamTravelRejected(TEXT("此地牢使用旧版换图房间；请重新从主神空间创建房间并出征，以启用单独返程"));return;}
-    const bool Individual=ReturnToHub||(EnterDungeon&&(Room->HasInstance()||Room->HasPendingEntry()));
+    // 进入地牢与返程均为单人独立切换：先入地牢者建立共享地牢实例，其他队员留在原地；后续队员再入时自动汇入同一个地牢。
+    const bool Individual=ReturnToHub||EnterDungeon;
     // Keep the batch exclusive even after ServerTravel accepts it and clears the URL.
     for(TActorIterator<AColdSteelPlayerState> It(GetWorld());It;++It)if(It->TeamTravelId.IsValid())return;
     TeamDestination=Destination;TeamOptions=Options;TeamTravelStarted=GetWorld()->GetRealTimeSeconds();
@@ -251,11 +254,13 @@ void AColdSteelPlayerState::TickTeamTravel()
     for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
         if(auto* PS=It->Get()->GetPlayerState<AColdSteelPlayerState>();PS&&PS->TeamTravelId==TeamTravelId&&!PS->SaveTeamTravelParticipant())return;
     for(TActorIterator<AVoxelBuildWorld> It(GetWorld());It;++It)if(!It->FlushCampfirePersistence()){AbortTeamTravel(TEXT("建筑存档保存失败，请稍后重试"));return;}
-    if(Room&&(TeamDestination.EndsWith(TEXT("L_Dungeon_Randomized"))||
-        (bInDungeonRoom&&TeamDestination.EndsWith(TEXT("DayNight_Lighting")))))
+    const FString RoomDungeonMap=Room?UDungeonRoomSubsystem::HostedDungeonMapName(GetWorld()):FString();
+    const FString HostMapName=UGameplayStatics::GetCurrentLevelName(this,true);
+    if(Room&&((!RoomDungeonMap.IsEmpty()&&TeamDestination.EndsWith(RoomDungeonMap))||
+        (bInDungeonRoom&&TeamDestination.EndsWith(HostMapName))))
     {
         const FGuid Batch=TeamTravelId;FString Reason;bool Accepted=false;
-        if(TeamDestination.EndsWith(TEXT("L_Dungeon_Randomized")))
+        if(!RoomDungeonMap.IsEmpty()&&TeamDestination.EndsWith(RoomDungeonMap))
         {
             TArray<AColdSteelPlayerState*> Players;
             for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)

@@ -157,10 +157,12 @@ bool UColdSteelSharedInventorySubsystem::InitializeAuthority()
     InventoryChanged|=Migrated.Drops.RemoveAll(RetiredQuartz)>0;
     if(UDungeonRoomSubsystem::Supports(GetWorld()))
     {
-        // A fresh hub session cannot resume the previous streamed dungeon instance.
-        InventoryChanged|=Migrated.Drops.RemoveAll([](const FColdSteelItem& I){return I.Map==TEXT("L_Dungeon_Randomized");})>0;
+        // A fresh host session cannot resume the previous streamed dungeon instance.
+        const FString DungeonMap=UDungeonRoomSubsystem::HostedDungeonMapName(GetWorld());
+        const FString SearchPrefix=TEXT("SceneSearch.")+DungeonMap+TEXT(".");
+        InventoryChanged|=Migrated.Drops.RemoveAll([&DungeonMap](const FColdSteelItem& I){return I.Map==DungeonMap;})>0;
         for(auto It=Migrated.Containers.CreateIterator();It;++It)
-            if(It.Key().Contains(TEXT(".Run."))&&(It.Key().StartsWith(TEXT("DungeonChest."))||It.Key().StartsWith(TEXT("SceneSearch.L_Dungeon_Randomized."))))
+            if(It.Key().Contains(TEXT(".Run."))&&(It.Key().StartsWith(TEXT("DungeonChest."))||It.Key().StartsWith(SearchPrefix)))
             {It.RemoveCurrent();InventoryChanged=true;}
     }
     for(auto& Entry:Migrated.Containers)
@@ -457,11 +459,13 @@ bool UColdSteelSharedInventorySubsystem::RetireDungeonInventory(const FString& R
     if(!bInitialized)return true;
     if(bBlocked||bCommitting||!UDungeonRoomSubsystem::Supports(GetWorld()))return false;
     CaptureDropTransforms();auto After=Current;
-    bool Changed=After.Drops.RemoveAll([](const FColdSteelItem& Item){return Item.Map==TEXT("L_Dungeon_Randomized");})>0;
+    const FString DungeonMap=UDungeonRoomSubsystem::HostedDungeonMapName(GetWorld());
+    const FString SearchPrefix=TEXT("SceneSearch.")+DungeonMap+TEXT(".");
+    bool Changed=After.Drops.RemoveAll([&DungeonMap](const FColdSteelItem& Item){return Item.Map==DungeonMap;})>0;
     const FString Suffix=TEXT(".Run.")+RunId;
     for(auto It=After.Containers.CreateIterator();It;++It)
         if(!RunId.IsEmpty()&&It.Key().EndsWith(Suffix)
-            &&(It.Key().StartsWith(TEXT("DungeonChest."))||It.Key().StartsWith(TEXT("SceneSearch.L_Dungeon_Randomized."))))
+            &&(It.Key().StartsWith(TEXT("DungeonChest."))||It.Key().StartsWith(SearchPrefix)))
         {It.RemoveCurrent();Changed=true;}
     if(!Changed)return true;
     if(!SaveWorld(After))return false;

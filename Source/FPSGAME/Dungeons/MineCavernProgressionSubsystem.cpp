@@ -1,6 +1,7 @@
 #include "MineCavernProgressionSubsystem.h"
 
 #include "DungeonRandomEventNode.h"
+#include "DungeonRoomSubsystem.h"
 #include "MineCavernDungeonGenerator.h"
 #include "MineCavernPortcullisGate.h"
 #include "../Monsters/MonsterCombatComponent.h"
@@ -1048,17 +1049,21 @@ void UMineCavernProgressionSubsystem::UpdateBossRewardPortcullis(float DeltaTime
 
 void UMineCavernProgressionSubsystem::EnsureLocalTaskSelected()
 {
-	if (bAutoSelectedLocalTask)
-	{
-		return;
-	}
 	UWorld* World = GetWorld();
 	if (!World || !World->IsGameWorld() || World->GetNetMode() == NM_DedicatedServer)
 	{
 		return;
 	}
-	const FString MapName = UGameplayStatics::GetCurrentLevelName(World, true);
-	if (MapName != TEXT("L_QuarryCavern_Subject"))
+	const APawn* LocalPawn = UGameplayStatics::GetPlayerPawn(World, 0);
+	const FString LogicalName = LocalPawn
+		? UDungeonRoomSubsystem::LogicalMap(LocalPawn)
+		: UGameplayStatics::GetCurrentLevelName(World, true);
+	if (LogicalName != TEXT("L_QuarryCavern_Subject"))
+	{
+		bAutoSelectedLocalTask = false;
+		return;
+	}
+	if (bAutoSelectedLocalTask)
 	{
 		return;
 	}
@@ -1430,6 +1435,10 @@ void UMineCavernProgressionSubsystem::AppendTrackedTasks(const APawn* Viewer, TA
 		}
 	}
 	if (!IsValid(Viewer) || !BoundGenerator.IsValid() || !BoundGenerator->IsLayoutReady())
+	{
+		return;
+	}
+	if (UDungeonRoomSubsystem::Supports(GetWorld()) && !UDungeonRoomSubsystem::IsDungeonPawn(Viewer))
 	{
 		return;
 	}

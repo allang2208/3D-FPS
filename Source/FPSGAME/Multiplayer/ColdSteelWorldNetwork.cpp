@@ -193,7 +193,7 @@ void AColdSteelPlayerState::TickWorldNetwork(float Delta)
         AVoxelBuildWorld* BuildingSent=nullptr;
         if(auto* Shared=GetWorld()->GetSubsystem<UColdSteelSharedInventorySubsystem>();Shared&&Shared->InitializeAuthority()){State->Harvest=Shared->Data().Harvest;State->HarvestRemovals=Shared->Data().HarvestRemovals;}
         if (ForestVillageMap::Is(GetWorld())) State->Harvest.TreeGrowthDay=0.;
-        for(TActorIterator<AVoxelBuildWorld> It(GetWorld());It;++It)if(It->IsReady())
+        for(TActorIterator<AVoxelBuildWorld> It(GetWorld());It;++It)if(It->IsReady()&&!UDungeonRoomSubsystem::IsDungeonActor(*It))
         {
             if(auto* Planting=GetGameInstance()->GetSubsystem<UColdSteelPlantingSystem>())State->Planting=Planting->NetworkState(*It);
             if((LastBuildingSentWorld.Get()!=*It||LastBuildingSentRevision!=It->NetworkRevision)&&It->MakeNetworkSnapshot(State->Building))BuildingSent=*It;

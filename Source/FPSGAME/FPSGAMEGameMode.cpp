@@ -99,6 +99,20 @@ void AFPSGAMEGameMode::RestartPlayer(AController* NewPlayer)
         if(auto* PS=NewPlayer?NewPlayer->GetPlayerState<AColdSteelPlayerState>():nullptr;PS&&PS->bInDungeonRoom)
         {
             if(NewPlayer->GetPawn())return;
+            if(UDungeonRoomSubsystem::IsMineCavernHost(GetWorld()))
+            {
+                const ULevel* CavernLevel=Room->ReadyDungeonLevel();
+                for(TActorIterator<AMineCavernDungeonGenerator> It(GetWorld());It;++It)
+                {
+                    if(CavernLevel&&It->GetLevel()!=CavernLevel)continue;
+                    FTransform GoddessSpawn;
+                    if(IsValid(*It)&&It->ConsumeCavernGoddessRespawnTransform(NewPlayer,GoddessSpawn))
+                    {
+                        RestartPlayerAtTransform(NewPlayer,GoddessSpawn);
+                        if(NewPlayer->GetPawn())return;
+                    }
+                }
+            }
             FTransform Spawn;
             if(Room->FindSpawn(true,nullptr,Spawn))RestartPlayerAtTransform(NewPlayer,Spawn);
             return;

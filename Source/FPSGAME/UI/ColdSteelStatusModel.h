@@ -417,6 +417,8 @@ public:
     float Derived(FName Key) const;
     UFUNCTION(BlueprintCallable, Category="Character") bool GainExperience(int64 Amount);
     UFUNCTION(BlueprintCallable, Category="Character") bool AwardKill(AActor* Victim, int64 ExperienceReward);
+    /** 地牢联机队友共享击杀奖励：仅发放角色经验与灵魂（含升级与坐骑经验），不增加击杀者武器/法术熟练度、击杀计数或击杀触发效果。 */
+    bool AwardSharedDungeonKill(AActor* Victim, int64 ExperienceReward);
     /** 开发面板：直接提升角色等级，按正常升级发放属性点，经验夹到当前等级门槛以下。 */
     UFUNCTION(BlueprintCallable, Category="Development") bool GrantLevel(int32 Count=1);
     /** 开发面板：存档中的技能目录（规范顺序，与 ColdSteelSkills::Migrate 的键一致）。 */

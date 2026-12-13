@@ -7,6 +7,7 @@
 #include "HillsNightPortal.h"
 #include "ChapelShrine.h"
 #include "TemperateHillsWorld.h"
+#include "../Dungeons/DungeonRoomSubsystem.h"
 #include "../FPSWeatherManager.h"
 #include "../Monsters/NurseZombie.h"
 #include "../Monsters/FatZombie.h"
@@ -93,7 +94,7 @@ void UHillsNightRaidSubsystem::UpdateInvokers()
     Raiders.RemoveAll([](const auto& Raider){return !Raider.IsValid();});
     PlayerInvokers.RemoveAll([](const auto& Player){return !Player.IsValid();});
     for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
-        if(auto* PC=It->Get())if(APawn* Pawn=PC->GetPawn();Pawn&&!PlayerInvokers.Contains(Pawn))
+        if(auto* PC=It->Get())if(APawn* Pawn=PC->GetPawn();Pawn&&!UDungeonRoomSubsystem::IsDungeonPawn(Pawn)&&!PlayerInvokers.Contains(Pawn))
         {
             UNavigationSystemV1::RegisterNavigationInvoker(*Pawn,6000,8000);PlayerInvokers.Add(Pawn);
         }
@@ -126,7 +127,7 @@ bool UHillsNightRaidSubsystem::IsPortalSpaceClear(const FVector& Ground) const
 bool UHillsNightRaidSubsystem::IsPlayerNear(const FVector& Point,float Distance) const
 {
     for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
-        if(auto* PC=It->Get())if(APawn* Pawn=PC->GetPawn())
+        if(auto* PC=It->Get())if(APawn* Pawn=PC->GetPawn();Pawn&&!UDungeonRoomSubsystem::IsDungeonPawn(Pawn))
             if(FVector::DistSquared2D(Pawn->GetActorLocation(),Point)<FMath::Square(Distance))return true;
     return false;
 }

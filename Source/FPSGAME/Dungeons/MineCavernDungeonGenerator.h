@@ -181,6 +181,9 @@ public:
 
 	/** Read-only spatial graph consumed by FColdSteelDungeonMap & FColdSteelWorldMapData (valid once IsLayoutReady()). */
 	bool IsLayoutReady() const { return GeneratedSeed != 0 && !MapRooms.IsEmpty(); }
+	/** True when layout AND all frame-spread zones have finished materializing (consumed by UDungeonRoomSubsystem). */
+	bool IsCavernAssemblyReady() const;
+	bool HasCavernAssemblyFailed() const { return bAssemblyFailed; }
 	FString GetMapRunId() const { return GeneratedSeed != 0 ? FString::Printf(TEXT("MineSeed_%d"), GeneratedSeed) : FString(); }
 	FVector GetMapEntryPosition() const { return MapEntryPosition; }
 	const TArray<FMineCavernMapRoom>& GetMapRooms() const { return MapRooms; }
@@ -201,7 +204,11 @@ private:
 	TSharedPtr<struct FMineCavernStreamingState> StreamingState;
 	float StreamPollAccumSec = 0.0f;
 	int32 LastSolvedInputSeed = 0;
+	bool bAssemblyFailed = false;
 	TSet<TWeakObjectPtr<AController>> PendingGoddessRespawnControllers;
+
+	bool IsStreamedRoomInstance() const;
+	FVector GetCavernInstanceOffset() const;
 
 	void SpawnSolvedLayout(int32 Seed, bool bEditorPreview);
 	void StepLoadingScreenPreparation();

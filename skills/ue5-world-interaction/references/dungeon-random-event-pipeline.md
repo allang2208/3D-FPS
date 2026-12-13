@@ -132,3 +132,14 @@
 - **ClearCoat 折射蓝晶事件资产 Non-Nanite 例外与汇聚房壳体绕序校验**：
   - 复用 `M_BlueCrystalSpider_Crystal`（`MSM_CLEAR_COAT` 双瓣蓝宝石自定义折射像素着色器）的静态晶石事件网格（如 `SM_DungeonEvent_ResonantStalactite*`、`SM_DungeonEvent_ExposedCrystalVein`）按 F 类例外刻意关闭 Nanite 并配 3 级 LOD（`100%/52%/24%`），收尾审计不可盲目重开 Nanite 破坏折射光学；
   - OpenVDB/Blender 导出的多路汇聚溶洞壳体（如 `R_Conv`）若出现内腔双层墙穿模卡人，需做三角面绕序一致性与内外壁隔离审计（参考 `Tools/WorldGeneration/QuarryCavern/fix_rconv_shell_winding_ue5.py`），确保单层水密内壳。
+
+## 11. `mimicCaller` 溶洞装饰合批、研究员伪装解剖动作与多人收尾红线（`2026-12-13`）
+
+- **支线溶洞 HISM 合批与零变体冗余预载**：
+  - 溶洞地形贴坡碎石与双端实心钟乳石在 `MineCavernDungeonGenerator` 按 `(MeshPath, bSolid)` 合批为 HISM；非碰撞装饰碎石必须关闭阴影（`bCastShadow=false`）且 `NM_DedicatedServer` 零生成；
+  - 7 变体支线溶洞（`M12/M18/M22/M23 L/R`）严禁无条件全量预载，仅按当前种子实际生成的单一变体按需加载（节省 ~106.8 MB 内存）。
+- **模块化人形坐姿伪装 + 零偏移 Groom 发束**：
+  - 坐地伪装动作（`A_MimicCaller_ResearcherHuddle` / `ResearcherSnap`）优先采用纯解剖学单自由度 FK 铰链（`spine_05=0°`、`|前臂旋前|≤12°`、`腕扭=0°`），严禁盲目世界 IK 造成腕肘/踝靴扭曲；突变抖动严禁在 C++ 对角色施加非均匀缩放抖动或父级旋转，以保证模块化头模 `CopyPoseFromMesh` 与 3 束 Groom 发丝保持 `0.000 cm` 锁头；退出伪装/进战斗/离场时立即销毁临时 Groom 组件。
+- **纯动作多玩家三层事件联机与性能闭环**：
+  - 异变区追踪必须按玩家集合 `DistortedVisitors` 维护（禁止全局布尔串扰 2–4 人逃离/心悸/低 SAN 幻觉）；角色死亡或解控时自动释放输入锁与 `PalpitationMix`；
+  - 落石/烧灼音效在晚加入时不重播；核心暗区 `DarknessBox` 使用 `QueryOnly` 保证 Chaos 局部后处理体积生效；离区必停 `FrictionAudio`、`MutationFlashLight` 关闭体积雾散射、结算 `Finished` 后全端关闭 `Tick`；`MineCavernProgressionSubsystem` 同步 `bEventResolved` 时不解开怪物锁门。

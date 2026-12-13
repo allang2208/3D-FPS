@@ -1,8 +1,10 @@
 #include "DungeonSpawnAudio.h"
 
+#include "DungeonRoomSubsystem.h"
 #include "DungeonRunSubsystem.h"
 #include "MineCavernProgressionSubsystem.h"
 #include "../FPSGAMEPlayerController.h"
+#include "../Multiplayer/ColdSteelPlayerState.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
@@ -119,11 +121,17 @@ void BroadcastMonsterSpawn(UWorld* World, const FVector& WorldLocation, float De
 		return;
 	}
 
+	const bool bRoomWorld = UDungeonRoomSubsystem::Supports(World);
 	const FVector_NetQuantize QuantizedLoc(WorldLocation);
 	for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
 	{
 		if (AFPSGAMEPlayerController* PC = Cast<AFPSGAMEPlayerController>(It->Get()))
 		{
+			if (bRoomWorld)
+			{
+				const AColdSteelPlayerState* PS = PC->GetPlayerState<AColdSteelPlayerState>();
+				if (!PS || !PS->bInDungeonRoom) continue;
+			}
 			PC->ClientPlayDungeonMonsterSpawnSfx(QuantizedLoc);
 		}
 	}

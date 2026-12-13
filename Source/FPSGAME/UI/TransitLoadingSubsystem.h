@@ -33,7 +33,7 @@ public:
     virtual UWorld* GetTickableGameObjectWorld() const override { return GetWorld(); }
 
     void BeginTransition(const FString& Map, FSimpleDelegate OnCancel = FSimpleDelegate());
-    void BeginRoomTransition(FSimpleDelegate OnCancel);
+    void BeginRoomTransition(FSimpleDelegate OnCancel, const FString& TargetMap = TEXT("L_Dungeon_Randomized"));
     void FinishRoomTransition();
     void UpdatePreparation(const FText& Status, float Progress);
     void BeginHillsPreparation();

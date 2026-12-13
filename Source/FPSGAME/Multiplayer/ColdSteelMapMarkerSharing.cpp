@@ -1,6 +1,7 @@
 #include "ColdSteelMapMarkerSharing.h"
 #include "../UI/ColdSteelMapMarkers.h"
 #include "../Dungeons/DungeonRunSubsystem.h"
+#include "../Dungeons/DungeonRoomSubsystem.h"
 #include "../Dungeons/MineCavernDungeonGenerator.h"
 #include "../WorldGeneration/TemperateHillsWorld.h"
 #include "Engine/World.h"
@@ -94,7 +95,8 @@ bool UColdSteelMapMarkerSharing::RegionIsCurrent(const FColdSteelSharedMapMarker
     {
         if(const auto* Run=UDungeonRunSubsystem::Get(GetWorld()); Run&&Run->MapLevel()&&Marker.Region==TEXT("L_Dungeon_Randomized/")+Run->RunId())
             return true;
-        if(UGameplayStatics::GetCurrentLevelName(GetWorld(),true)==TEXT("L_QuarryCavern_Subject"))
+        if(UGameplayStatics::GetCurrentLevelName(GetWorld(),true)==TEXT("L_QuarryCavern_Subject")
+            || UDungeonRoomSubsystem::IsMineCavernHost(GetWorld()))
         {
             for(TActorIterator<AMineCavernDungeonGenerator> It(GetWorld());It;++It)
                 if(IsValid(*It)&&It->IsLayoutReady()&&Marker.Region==TEXT("L_QuarryCavern_Subject/")+It->GetMapRunId())
@@ -124,7 +126,8 @@ bool UColdSteelMapMarkerSharing::Validate(const FColdSteelSharedMapMarker& Marke
             bInside=Run->StartRoomBounds().IsValid&&Run->StartRoomBounds().ExpandBy(150.).IsInsideOrOn(Position);
             for(const auto& Node:Run->AllNodes())bInside|=Node.Volume.IsValid&&Node.Volume.ExpandBy(150.).IsInsideOrOn(Position);
         }
-        else if(UGameplayStatics::GetCurrentLevelName(GetWorld(),true)==TEXT("L_QuarryCavern_Subject"))
+        else if(UGameplayStatics::GetCurrentLevelName(GetWorld(),true)==TEXT("L_QuarryCavern_Subject")
+            || UDungeonRoomSubsystem::IsMineCavernHost(GetWorld()))
         {
             for(TActorIterator<AMineCavernDungeonGenerator> It(GetWorld());It;++It)
             {

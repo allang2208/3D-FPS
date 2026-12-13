@@ -108,3 +108,25 @@ bool UColdSteelStatusModel::AwardKill(AActor* Victim,int64 Reward)
         if(CurrentPawn.IsValid()){KillProcMp+=Derived(TEXT("maxMp"))*MpRatio;KillProcTime=1;if(auto* S=UCombatStatusFormula::GetOrAdd(CurrentPawn.Get()))S->ShowProcTile(TEXT("ginsengHeal"),1);}
     return true;
 }
+bool UColdSteelStatusModel::AwardSharedDungeonKill(AActor* Victim,int64 Reward)
+{
+    if(!Victim||RewardedVictims.Contains(Victim)||Victim->ActorHasTag(NewPlayerTutorial::TagMinerZombie)||Reward<=0||Reward>1000000000)return false;
+    SyncRuntime();
+    auto P=Snapshot();
+    if(!DungeonLayout::RecordKill(P.DungeonRun,Victim))return false;
+    const int64 Granted=FMath::FloorToInt64(MonsterCoreStats::ScaleKillExperience(Victim,Level,Reward)*TributeEffect(TEXT("expPercent")));
+    const int64 Souls=MonsterCoreStats::KillSoulsFromExperience(Granted);
+    if(Granted<=0&&Souls<=0)
+    {
+        RewardedVictims.Add(Victim);
+        return false;
+    }
+    UE_LOG(LogTemp,Display,TEXT("EXP_SHARED_DUNGEON_KILL victim=%s base=%lld granted=%lld souls=%lld playerLv=%d tribute=%.2f exp=%lld/need=%lld"),
+        *Victim->GetName(),Reward,Granted,Souls,Level,TributeEffect(TEXT("expPercent")),P.Experience,MaxExperience());
+    P.Experience+=Granted;
+    if(Souls>0&&!CreditCombatSouls(P,Souls))return false;
+    ColdSteelSpellRewards::ApplyExperienceLevels(P);
+    if(!StageTraining(MoveTemp(P)))return false;
+    RewardedVictims.Add(Victim);
+    return true;
+}

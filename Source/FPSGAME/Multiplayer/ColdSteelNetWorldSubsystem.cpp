@@ -132,5 +132,6 @@ void UColdSteelNetWorldSubsystem::OnLogout(AGameModeBase* GameMode, AController*
     {
         // 玩家离开时把影子档案立即落盘（正常节流靠 bServerDirty，这里抢在销毁前）。
         PS->PrepareForDisconnect();
+        PS->bInDungeonRoom = false;
     }
 }

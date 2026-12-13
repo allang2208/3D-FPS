@@ -1,6 +1,8 @@
 #include "MineCavernDungeonGenerator.h"
 #include "DungeonEventPoolRouter.h"
 #include "DungeonRandomEventNode.h"
+#include "DungeonRoomSubsystem.h"
+#include "../Multiplayer/ColdSteelPlayerState.h"
 #include "MineCavernOreCluster.h"
 #include "MineCavernPortcullisGate.h"
 #include "MineCavernProgressionSubsystem.h"
@@ -4023,10 +4025,46 @@ void AMineCavernDungeonGenerator::GetLifetimeReplicatedProps(TArray<FLifetimePro
 	DOREPLIFETIME(AMineCavernDungeonGenerator, ReplicatedRoomProgress);
 }
 
+static bool IsLocalPlayerEnteringCavernRoom(const UWorld* World)
+{
+	if (!World || World->GetNetMode() == NM_DedicatedServer)
+	{
+		return false;
+	}
+	for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+	{
+		const APlayerController* PC = It->Get();
+		if (PC && PC->IsLocalController())
+		{
+			if (const AColdSteelPlayerState* PS = PC->GetPlayerState<AColdSteelPlayerState>())
+			{
+				return PS->RoomTransferToken.IsValid();
+			}
+		}
+	}
+	return false;
+}
+
+bool AMineCavernDungeonGenerator::IsStreamedRoomInstance() const
+{
+	return UDungeonRoomSubsystem::IsDungeonActor(this) && UDungeonRoomSubsystem::Supports(GetWorld());
+}
+
+FVector AMineCavernDungeonGenerator::GetCavernInstanceOffset() const
+{
+	return IsStreamedRoomInstance() ? UDungeonRoomSubsystem::DungeonOffset() : FVector::ZeroVector;
+}
+
+bool AMineCavernDungeonGenerator::IsCavernAssemblyReady() const
+{
+	return IsLayoutReady() && StreamingState.IsValid() && !StreamingState->bFrontLoadingInOverlay;
+}
+
 void AMineCavernDungeonGenerator::BeginPlay()
 {
 	Super::BeginPlay();
 
+	const bool bStreamedRoom = IsStreamedRoomInstance();
 	if (HasAuthority())
 	{
 		if (NetworkSeed == 0)
@@ -4053,8 +4091,14 @@ void AMineCavernDungeonGenerator::BeginPlay()
 			{
 				if (UTransitLoadingSubsystem* Loading = GetMineCavernLoadingSubsystem(GetWorld()))
 				{
-					Loading->BeginDungeonPreparation();
-					Loading->UpdatePreparation(FText::FromString(TEXT("正在接收服务器矿洞布局…")), 0.05f);
+					if (!bStreamedRoom)
+					{
+						Loading->BeginDungeonPreparation();
+					}
+					if (!bStreamedRoom || IsLocalPlayerEnteringCavernRoom(GetWorld()))
+					{
+						Loading->UpdatePreparation(FText::FromString(TEXT("正在接收服务器矿洞布局…")), 0.05f);
+					}
 				}
 			}
 		}
@@ -4175,11 +4219,12 @@ void AMineCavernDungeonGenerator::ClearGenerated()
 	// Also sweep any persisted tagged actors left from a previous Editor preview save!
 	if (World)
 	{
+		const bool bStreamedRoom = IsStreamedRoomInstance();
 		TArray<AActor*> Stale;
 		for (TActorIterator<AActor> It(World); It; ++It)
 		{
 			AActor* A = *It;
-			if (IsValid(A) && A != this && A->Tags.Contains(MineCavernGen::GeneratedActorTag))
+			if (IsValid(A) && A != this && (!bStreamedRoom || A->GetLevel() == GetLevel()) && A->Tags.Contains(MineCavernGen::GeneratedActorTag))
 			{
 				Stale.Add(A);
 			}
@@ -4335,13 +4380,24 @@ void AMineCavernDungeonGenerator::SpawnSolvedLayout(int32 Seed, bool bEditorPrev
 	}
 
 	ClearGenerated();
+	bAssemblyFailed = false;
 
 	TSharedPtr<FMineCavernStreamingState> State = MakeShared<FMineCavernStreamingState>();
 	State->bEditorPreview = bEditorPreview;
 	if (!MineCavernGen::LoadCatalogFromDisk(CatalogRelativePath, State->Cat))
 	{
+		bAssemblyFailed = true;
 		UE_LOG(LogTemp, Error, TEXT("[MineCavernGen] Cannot spawn dungeon: catalog invalid (%s)"), *CatalogRelativePath);
 		return;
+	}
+	const FVector InstanceOffset = GetCavernInstanceOffset();
+	if (!InstanceOffset.IsNearlyZero())
+	{
+		State->Cat.RootEntrySocket.Pos += InstanceOffset;
+		for (FBox& RB : State->Cat.ReservedEntryBoxes)
+		{
+			RB = RB.ShiftBy(InstanceOffset);
+		}
 	}
 
 	// Solve layout deterministically (bounded fallback retry only if an extreme seed ever exceeds DFS budget)
@@ -4354,6 +4410,7 @@ void AMineCavernDungeonGenerator::SpawnSolvedLayout(int32 Seed, bool bEditorPrev
 	}
 	if (!bSolved)
 	{
+		bAssemblyFailed = true;
 		UE_LOG(LogTemp, Error, TEXT("[MineCavernGen] Layout solver failed for seed %d"), Seed);
 		return;
 	}
@@ -4619,7 +4676,7 @@ void AMineCavernDungeonGenerator::SpawnSolvedLayout(int32 Seed, bool bEditorPrev
 
 	MapRooms.Reset();
 	MapTunnels.Reset();
-	MapEntryPosition = FVector(1200.0, -150.0, 185.0);
+	MapEntryPosition = InstanceOffset + FVector(1200.0, -150.0, 185.0);
 	if (State->Cat.ReservedEntryBoxes.Num() >= 1)
 	{
 		FBox CampBounds = State->Cat.ReservedEntryBoxes[0];
@@ -4633,8 +4690,8 @@ void AMineCavernDungeonGenerator::SpawnSolvedLayout(int32 Seed, bool bEditorPrev
 		Camp.BranchTag = TEXT("Entry");
 		Camp.ZoneId = 0;
 		Camp.WorldBounds = CampBounds;
-		Camp.InteriorCenter = FVector(1100.0, -150.0, 185.0);
-		Camp.GroundZ = 90.0;
+		Camp.InteriorCenter = InstanceOffset + FVector(1100.0, -150.0, 185.0);
+		Camp.GroundZ = InstanceOffset.Z + 90.0;
 		const FBox2D Pad(FVector2D(CampBounds.Min.X + 260.0, CampBounds.Min.Y + 320.0), FVector2D(CampBounds.Max.X - 180.0, CampBounds.Max.Y - 320.0));
 		Camp.FootprintPolygon = {
 			{ Pad.Min.X, Pad.Min.Y }, { Pad.Max.X, Pad.Min.Y },
@@ -4782,16 +4839,26 @@ void AMineCavernDungeonGenerator::SpawnSolvedLayout(int32 Seed, bool bEditorPrev
 		ProgSub->BindGenerator(this);
 	}
 
+	const bool bStreamedRoom = IsStreamedRoomInstance();
 	UTransitLoadingSubsystem* Loading = GetMineCavernLoadingSubsystem(World);
-	const bool bUseLoadingFrontLoad = (!bEditorPreview && bFrontLoadAllZonesInLoadingScreen && Loading != nullptr);
+	const bool bDriveLoadingOverlay = !bStreamedRoom && (Loading != nullptr);
+	const bool bUseLoadingFrontLoad = (!bEditorPreview && bFrontLoadAllZonesInLoadingScreen
+		&& (bDriveLoadingOverlay || (bStreamedRoom && World->IsGameWorld() && GetNetMode() != NM_DedicatedServer)));
 	const bool bUseDeferredAsyncZones = (!bEditorPreview && !bUseLoadingFrontLoad && bEnableZoneAsyncStreaming && State->Solved.bIsThreeRoute && World->IsGameWorld() && GetNetMode() != NM_DedicatedServer);
 
 	if (bUseLoadingFrontLoad)
 	{
 		// Front-load ALL 5 zones (assets + actors + C2 closing tunnels + NavMesh + initial light hibernation)
 		// inside UTransitLoadingSubsystem's entry Loading Screen so entering R10 / combat has ZERO hitches!
-		Loading->BeginDungeonPreparation();
-		Loading->UpdatePreparation(FText::FromString(TEXT("正在预载白崖深窟三路资产与模型…")), 0.14f);
+		if (bDriveLoadingOverlay)
+		{
+			Loading->BeginDungeonPreparation();
+			Loading->UpdatePreparation(FText::FromString(TEXT("正在预载白崖深窟三路资产与模型…")), 0.14f);
+		}
+		else if (Loading && IsLocalPlayerEnteringCavernRoom(World))
+		{
+			Loading->UpdatePreparation(FText::FromString(TEXT("正在预载白崖深窟三路资产与模型…")), 0.14f);
+		}
 
 		TArray<FSoftObjectPath> AllPaths;
 		TSet<FString> SeenAll;
@@ -4856,7 +4923,7 @@ void AMineCavernDungeonGenerator::SpawnSolvedLayout(int32 Seed, bool bEditorPrev
 		{
 			SetActorTickEnabled(true);
 		}
-		if (Loading)
+		if (bDriveLoadingOverlay && Loading)
 		{
 			Loading->CompletePreparation();
 		}
@@ -4909,6 +4976,7 @@ static UMaterialInterface* LoadCavernMatCached(FMineCavernStreamingState& State,
 
 static AActor* SpawnCavernContainerActor(
 	UWorld* World,
+	ULevel* OverrideLevel,
 	TArray<TObjectPtr<AActor>>& GeneratedActors,
 	int32 ZoneId,
 	EComponentMobility::Type MeshMobility,
@@ -4917,6 +4985,7 @@ static AActor* SpawnCavernContainerActor(
 	const FName& ExtraTag)
 {
 	FActorSpawnParameters SP;
+	SP.OverrideLevel = OverrideLevel;
 	SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	AActor* Cont = World->SpawnActor<AActor>(AActor::StaticClass(), Tf, SP);
 	if (!Cont) return nullptr;
@@ -4944,7 +5013,9 @@ void AMineCavernDungeonGenerator::StepLoadingScreenPreparation()
 	}
 	FMineCavernStreamingState& State = *StreamingState;
 	UWorld* World = GetWorld();
-	UTransitLoadingSubsystem* Loading = GetMineCavernLoadingSubsystem(World);
+	const bool bStreamedRoom = IsStreamedRoomInstance();
+	UTransitLoadingSubsystem* RawLoading = GetMineCavernLoadingSubsystem(World);
+	UTransitLoadingSubsystem* Loading = (!bStreamedRoom || IsLocalPlayerEnteringCavernRoom(World)) ? RawLoading : nullptr;
 
 	// 1) Wait for parallel async asset preload of all 5 zones to finish without freezing Slate!
 	if (State.AllZonesHandle.IsValid() && !State.AllZonesHandle->HasLoadCompleted())
@@ -5048,7 +5119,7 @@ void AMineCavernDungeonGenerator::StepLoadingScreenPreparation()
 	SetActorTickEnabled(World && World->IsGameWorld());
 	const double Elapsed = FPlatformTime::Seconds() - State.PrepStartSec;
 	UE_LOG(LogTemp, Display, TEXT("[MineCavernGen] Loading-screen front-load complete (all 5 zones + 3x C2 tunnels + NavMesh + 68m light hibernation ready) in %.2fs!"), Elapsed);
-	if (Loading)
+	if (!bStreamedRoom && Loading)
 	{
 		Loading->CompletePreparation();
 	}
@@ -5098,7 +5169,7 @@ void AMineCavernDungeonGenerator::MaterializeSingleTunnel(int32 ZoneId, int32 ti
 	const FString TLabel = FString::Printf(TEXT("CAV_GEN_Tunnel_%02d_%s"), ti,
 		Tun.Code.IsEmpty() ? *Tun.Archetype : *FString::Printf(TEXT("%s_%s"), *Tun.Code, *Tun.Archetype));
 	AActor* TunActor = SpawnCavernContainerActor(
-		World, GeneratedActors, ZoneId, MeshMobility, TLabel, FTransform::Identity,
+		World, GetLevel(), GeneratedActors, ZoneId, MeshMobility, TLabel, FTransform::Identity,
 		FName(*FString::Printf(TEXT("MineCavern.Tunnel.%02d"), ti)));
 	if (!TunActor) return;
 
@@ -5344,7 +5415,7 @@ void AMineCavernDungeonGenerator::MaterializeSingleRoom(int32 ZoneId, int32 ri, 
 	}
 	const FString RLabel = FString::Printf(TEXT("CAV_GEN_Room_%02d_%s_%s"), ri, *PR.SegmentTag, *Spec.Code);
 	AActor* RoomActor = SpawnCavernContainerActor(
-		World, GeneratedActors, ZoneId, MeshMobility, RLabel, FTransform::Identity,
+		World, GetLevel(), GeneratedActors, ZoneId, MeshMobility, RLabel, FTransform::Identity,
 		FName(*FString::Printf(TEXT("MineCavern.Room.%s"), *Spec.Code)));
 	if (!RoomActor) return;
 
@@ -5749,6 +5820,7 @@ void AMineCavernDungeonGenerator::MaterializeSingleRoom(int32 ZoneId, int32 ri, 
 				}
 			}
 			FActorSpawnParameters EventSP;
+			EventSP.OverrideLevel = GetLevel();
 			EventSP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 			if (ADungeonRandomEventNode* EventNode = World->SpawnActor<ADungeonRandomEventNode>(
 				ADungeonRandomEventNode::StaticClass(), SpawnLoc, SpawnRot, EventSP))
@@ -5819,6 +5891,7 @@ void AMineCavernDungeonGenerator::MaterializeSingleRoom(int32 ZoneId, int32 ri, 
 	if (bNeedsOreCluster && (bEditorPreview || HasAuthority()))
 	{
 		FActorSpawnParameters OreSP;
+		OreSP.OverrideLevel = GetLevel();
 		OreSP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		if (AMineCavernOreCluster* OreCluster = World->SpawnActor<AMineCavernOreCluster>(AMineCavernOreCluster::StaticClass(), PR.WorldTf, OreSP))
 		{
@@ -5838,6 +5911,7 @@ void AMineCavernDungeonGenerator::MaterializeSingleRoom(int32 ZoneId, int32 ri, 
 		if (const FVector* BossLocLocal = Spec.EventAnchors.Find(TEXT("E_BossSpawn")))
 		{
 			FActorSpawnParameters SP;
+			SP.OverrideLevel = GetLevel();
 			SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 			const FVector BossWorld = PR.WorldTf.TransformPosition(*BossLocLocal);
 			const FRotator BossRot(0.0, PR.WorldEntry.YawDeg + 180.0, 0.0);
@@ -5937,6 +6011,7 @@ void AMineCavernDungeonGenerator::MaterializeZoneGates(int32 ZoneId, bool bEdito
 	{
 		const FVector SnappedPos = SnapGateFloorZ(SockPos);
 		FActorSpawnParameters GSP;
+		GSP.OverrideLevel = GetLevel();
 		GSP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		if (AMineCavernPortcullisGate* Gate = World->SpawnActor<AMineCavernPortcullisGate>(
 			AMineCavernPortcullisGate::StaticClass(), SnappedPos, FRotator(0.0, SockYaw, 0.0), GSP))
@@ -6063,6 +6138,7 @@ bool AMineCavernDungeonGenerator::EnsureRoomCombatGatesSpawned(FName RoomCode)
 	{
 		const FVector SnappedPos = SnapFloorRuntime(SockPos);
 		FActorSpawnParameters GSP;
+		GSP.OverrideLevel = GetLevel();
 		GSP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		if (AMineCavernPortcullisGate* Gate = World->SpawnActor<AMineCavernPortcullisGate>(
 			AMineCavernPortcullisGate::StaticClass(), SnappedPos, FRotator(0.0, SockYaw, 0.0), GSP))
@@ -6145,6 +6221,7 @@ void AMineCavernDungeonGenerator::UpdateZoneStreamingAndLights()
 	}
 	FMineCavernStreamingState& State = *StreamingState;
 
+	const bool bStreamedRoom = IsStreamedRoomInstance();
 	TArray<FVector> PlayerLocs;
 	TArray<FVector> LocalViewerLocs;
 	for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
@@ -6152,6 +6229,10 @@ void AMineCavernDungeonGenerator::UpdateZoneStreamingAndLights()
 		const APlayerController* PC = It->Get();
 		if (const APawn* P = PC ? PC->GetPawn() : nullptr)
 		{
+			if (bStreamedRoom && !UDungeonRoomSubsystem::IsDungeonPawn(P))
+			{
+				continue;
+			}
 			const FVector PL = P->GetActorLocation();
 			PlayerLocs.Add(PL);
 			if (PC->IsLocalController())
@@ -6277,10 +6358,11 @@ void AMineCavernDungeonGenerator::UpdateNavMeshBounds(const FBox& CombinedBounds
 	{
 		return;
 	}
+	const bool bStreamedRoom = IsStreamedRoomInstance();
 	for (TActorIterator<ANavMeshBoundsVolume> It(World); It; ++It)
 	{
 		ANavMeshBoundsVolume* NavVol = *It;
-		if (!IsValid(NavVol)) continue;
+		if (!IsValid(NavVol) || (bStreamedRoom && NavVol->GetLevel() != GetLevel())) continue;
 		const FVector Center = CombinedBounds.GetCenter();
 		const FVector Size = CombinedBounds.GetSize();
 		NavVol->SetActorLocation(Center);
@@ -6774,11 +6856,13 @@ void AMineCavernDungeonGenerator::CheckBridgeChasmFalls()
 	{
 		return;
 	}
+	const bool bStreamedRoom = IsStreamedRoomInstance();
 	for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
 	{
 		APlayerController* PC = It->Get();
 		APawn* Pawn = PC ? PC->GetPawn() : nullptr;
 		if (!IsValid(Pawn)) continue;
+		if (bStreamedRoom && !UDungeonRoomSubsystem::IsDungeonPawn(Pawn)) continue;
 		UFPSCombatHealthComponent* Health = Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
 		if (!Health || Health->IsDead()) continue;
 
@@ -6803,20 +6887,22 @@ bool AMineCavernDungeonGenerator::GetCavernCampGoddessRespawnTransform(FTransfor
 	{
 		return false;
 	}
-	FVector StatuePos(1560.0, 15.0, 0.0);
+	const FVector InstanceOffset = GetCavernInstanceOffset();
+	const bool bStreamedRoom = IsStreamedRoomInstance();
+	FVector StatuePos = InstanceOffset + FVector(1560.0, 15.0, 0.0);
 	FVector FrontDir(-1.0, 0.0, 0.0);
 	bool bFoundDiana = false;
 
 	for (TActorIterator<AStaticMeshActor> It(World); It; ++It)
 	{
 		const AStaticMeshActor* SMA = *It;
-		if (!IsValid(SMA)) continue;
+		if (!IsValid(SMA) || (bStreamedRoom && SMA->GetLevel() != GetLevel())) continue;
 		const UStaticMeshComponent* SMC = SMA->GetStaticMeshComponent();
 		const UStaticMesh* SM = SMC ? SMC->GetStaticMesh() : nullptr;
 		if (SM && SM->GetName().Contains(TEXT("GoddessStatue_Diana")))
 		{
 			StatuePos = SMA->GetActorLocation();
-			FVector TowardPlaza = FVector(1330.0, 15.0, StatuePos.Z) - StatuePos;
+			FVector TowardPlaza = FVector(InstanceOffset.X + 1330.0, InstanceOffset.Y + 15.0, StatuePos.Z) - StatuePos;
 			TowardPlaza.Z = 0.0;
 			if (TowardPlaza.Normalize())
 			{
@@ -6842,6 +6928,7 @@ bool AMineCavernDungeonGenerator::GetCavernCampGoddessRespawnTransform(FTransfor
 		{
 			if (const APawn* P = PC->GetPawn(); IsValid(P))
 			{
+				if (bStreamedRoom && !UDungeonRoomSubsystem::IsDungeonPawn(P)) continue;
 				const UFPSCombatHealthComponent* H = P->FindComponentByClass<UFPSCombatHealthComponent>();
 				if (!H || !H->IsDead())
 				{
@@ -6854,12 +6941,12 @@ bool AMineCavernDungeonGenerator::GetCavernCampGoddessRespawnTransform(FTransfor
 	// Probe 5 lateral fan slots in front of Diana statue (0 deg, +/-26 deg, +/-50 deg), tracing WorldStatic only
 	// (never ECC_Visibility so standing teammates or dynamic props are never mistaken for the floor!).
 	static constexpr double FanAnglesDeg[5] = { 0.0, 26.0, -26.0, 50.0, -50.0 };
-	FVector SpawnLoc = bFoundDiana ? (StatuePos + BaseDir * 230.0) : FVector(1330.0, 15.0, StatuePos.Z + 96.0);
+	FVector SpawnLoc = bFoundDiana ? (StatuePos + BaseDir * 230.0) : FVector(InstanceOffset.X + 1330.0, InstanceOffset.Y + 15.0, StatuePos.Z + 96.0);
 	FCollisionQueryParams QP(SCENE_QUERY_STAT(MineCavernGoddessRespawnSnap), true);
 	for (int32 SlotIdx = 0; SlotIdx < 5; ++SlotIdx)
 	{
 		const FVector Dir = BaseDir.RotateAngleAxis(FanAnglesDeg[SlotIdx], FVector::UpVector);
-		FVector Cand = bFoundDiana ? (StatuePos + Dir * 230.0) : (FVector(1330.0, 15.0, StatuePos.Z) + FVector(0.0, FanAnglesDeg[SlotIdx] * 2.2, 0.0));
+		FVector Cand = bFoundDiana ? (StatuePos + Dir * 230.0) : (FVector(InstanceOffset.X + 1330.0, InstanceOffset.Y + 15.0, StatuePos.Z) + FVector(0.0, FanAnglesDeg[SlotIdx] * 2.2, 0.0));
 		FHitResult GroundHit;
 		if (World->LineTraceSingleByChannel(
 			GroundHit,

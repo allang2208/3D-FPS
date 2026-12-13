@@ -7,6 +7,7 @@
 
 class AColdSteelPlayerState;
 class AAuthoredDungeonGenerator;
+class AMineCavernDungeonGenerator;
 class ULevelStreamingDynamic;
 class USceneComponent;
 class APostProcessVolume;
@@ -34,6 +35,14 @@ class FPSGAME_API UDungeonRoomSubsystem : public UTickableWorldSubsystem
 public:
     static UDungeonRoomSubsystem* Get(const UWorld* World);
     static bool Supports(const UWorld* World);
+    /** True when World is the Temperate Hills / Forest Village map hosting streamed Quarry Cavern (L_QuarryCavern_Subject). */
+    static bool IsMineCavernHost(const UWorld* World);
+    /** Full package path of the dungeon hosted by World (Facility for DayNight_Lighting, Quarry Cavern for L_ForestPathVillage). */
+    static FString HostedDungeonMapPackage(const UWorld* World);
+    /** Short map name of the dungeon hosted by World (e.g. L_Dungeon_Randomized / L_QuarryCavern_Subject). */
+    static FString HostedDungeonMapName(const UWorld* World);
+    /** Localized label of the host region for return / cancel notices. */
+    static FString HostReturnLabel(const UWorld* World);
     static bool IsDungeonPawn(const APawn* Pawn);
     static bool IsDungeonActor(const AActor* Actor);
     static FVector DungeonOffset() { return FVector(200000,0,50000); }
@@ -84,6 +93,7 @@ private:
     TMap<TWeakObjectPtr<AColdSteelPlayerState>,FTransform> ReturnPositions;
     TMap<TWeakObjectPtr<AColdSteelPlayerState>,FAdmittedPlayer> Admitted;
     mutable TWeakObjectPtr<AAuthoredDungeonGenerator> CachedGenerator;
+    mutable TWeakObjectPtr<AMineCavernDungeonGenerator> CachedMineGenerator;
     TArray<FBox> ArrivalCells;
     FString InventoryRunId;
     FGuid LoadedInstance;
@@ -97,6 +107,7 @@ private:
     void FinishEntry(int32 Index,const FString& Reason);
     void ReleaseInstance();
     AAuthoredDungeonGenerator* Generator() const;
+    AMineCavernDungeonGenerator* MineGenerator() const;
 
     struct FEnvironmentComponent { TWeakObjectPtr<USceneComponent> Component; bool Hidden=false; bool Dungeon=false; bool Suppressed=false; };
     struct FEnvironmentVolume { TWeakObjectPtr<APostProcessVolume> Volume; bool Enabled=true; bool Dungeon=false; bool Suppressed=false; };

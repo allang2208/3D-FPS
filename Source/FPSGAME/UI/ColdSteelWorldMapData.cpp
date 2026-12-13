@@ -209,7 +209,7 @@ bool FColdSteelWorldMapData::TrackLandmark(AActor* Actor)
     else if (!Hills.IsValid() && Actor->IsA<APlayerStart>()) Name=TEXT("出生点");
     else return false;
 
-    if ((!bMineCavern && UDungeonRoomSubsystem::IsDungeonActor(Actor)!=bDungeon) ||
+    if ((UDungeonRoomSubsystem::IsDungeonActor(Actor)!=bDungeon) ||
         Landmarks.ContainsByPredicate([Actor](const auto& Mark){return Mark.Actor.Get()==Actor;})) return false;
     const FVector At=Actor->GetActorLocation();
     Landmarks.Add({FVector2D(At),MoveTemp(Name),Fog?Fog->LandmarkFloor(At):0,Actor,MoveTemp(Destination),At.Z});

@@ -36,6 +36,7 @@
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../Skills/ColdSteelSkillRules.h"
 #include "../Dungeons/MineCavernDungeonGenerator.h"
+#include "../Dungeons/DungeonRoomSubsystem.h"
 #include "EngineUtils.h"
 #include "../WorldGeneration/NewPlayerTutorialSubsystem.h"
 #include "Engine/GameInstance.h"
@@ -451,7 +452,8 @@ void UFPSCombatHealthComponent::Respawn()
     // attachment then performs the normal health/stamina/survival reset once.
     if(auto* Model=ColdSteelAuthority::ForPawn(Pawn))Model->SyncRuntime();
     // In random dungeon (L_QuarryCavern_Subject), EVERY death respawns the player in front of the R8 Goddess Statue!
-    if (UWorld* World = GetWorld())
+    // In Hills+Cavern coexistence mode, only players currently inside the streamed Cavern respawn at the R8 Goddess Statue.
+    if (UWorld* World = GetWorld(); World && (!UDungeonRoomSubsystem::Supports(World) || UDungeonRoomSubsystem::IsDungeonPawn(Pawn)))
     {
         for (TActorIterator<AMineCavernDungeonGenerator> It(World); It; ++It)
         {

@@ -1,6 +1,9 @@
 #include "DungeonRoomSubsystem.h"
 #include "AuthoredDungeonGenerator.h"
+#include "MineCavernDungeonGenerator.h"
+#include "MineCavernProgressionSubsystem.h"
 #include "DungeonRunSubsystem.h"
+#include "../WorldGeneration/ForestVillageMap.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../Multiplayer/ColdSteelSharedInventorySubsystem.h"
@@ -37,8 +40,29 @@ UDungeonRoomSubsystem* UDungeonRoomSubsystem::Get(const UWorld* World)
 }
 bool UDungeonRoomSubsystem::Supports(const UWorld* World)
 {
-    return World&&World->IsGameWorld()&&World->GetNetMode()!=NM_Standalone
-        &&UGameplayStatics::GetCurrentLevelName(World,true)==TEXT("DayNight_Lighting");
+    if(!World||!World->IsGameWorld()||World->GetNetMode()==NM_Standalone)return false;
+    const FString Level=UGameplayStatics::GetCurrentLevelName(World,true);
+    return Level==TEXT("DayNight_Lighting")||Level==ForestVillageMap::Name;
+}
+bool UDungeonRoomSubsystem::IsMineCavernHost(const UWorld* World)
+{
+    return Supports(World)&&UGameplayStatics::GetCurrentLevelName(World,true)==ForestVillageMap::Name;
+}
+FString UDungeonRoomSubsystem::HostedDungeonMapPackage(const UWorld* World)
+{
+    return IsMineCavernHost(World)
+        ?TEXT("/Game/GameMaps/Design/L_QuarryCavern_Subject")
+        :TEXT("/Game/GameMaps/L_Dungeon_Randomized");
+}
+FString UDungeonRoomSubsystem::HostedDungeonMapName(const UWorld* World)
+{
+    return IsMineCavernHost(World)
+        ?TEXT("L_QuarryCavern_Subject")
+        :TEXT("L_Dungeon_Randomized");
+}
+FString UDungeonRoomSubsystem::HostReturnLabel(const UWorld* World)
+{
+    return IsMineCavernHost(World)?TEXT("温带丘陵"):TEXT("主神空间");
 }
 bool UDungeonRoomSubsystem::IsDungeonPawn(const APawn* Pawn)
 {
@@ -48,12 +72,17 @@ bool UDungeonRoomSubsystem::IsDungeonPawn(const APawn* Pawn)
         const auto* PS=Pawn->GetPlayerState<AColdSteelPlayerState>();
         return PS?PS->bInDungeonRoom:IsDungeonActor(Pawn);
     }
-    return UGameplayStatics::GetCurrentLevelName(Pawn,true)==TEXT("L_Dungeon_Randomized");
+    const FString Map=UGameplayStatics::GetCurrentLevelName(Pawn,true);
+    return Map==TEXT("L_Dungeon_Randomized")||Map==TEXT("L_QuarryCavern_Subject");
 }
 bool UDungeonRoomSubsystem::IsDungeonActor(const AActor* Actor)
 {
     if(!Actor)return false;
-    if(!Supports(Actor->GetWorld()))return UGameplayStatics::GetCurrentLevelName(Actor,true)==TEXT("L_Dungeon_Randomized");
+    if(!Supports(Actor->GetWorld()))
+    {
+        const FString Map=UGameplayStatics::GetCurrentLevelName(Actor,true);
+        return Map==TEXT("L_Dungeon_Randomized")||Map==TEXT("L_QuarryCavern_Subject");
+    }
     // The package predicate works during streamed actors' BeginPlay, before GetLoadedLevel is published.
     const auto* Level=Actor->GetLevel();
     return Level&&Level!=Actor->GetWorld()->PersistentLevel
@@ -61,7 +90,10 @@ bool UDungeonRoomSubsystem::IsDungeonActor(const AActor* Actor)
 }
 FString UDungeonRoomSubsystem::LogicalMap(const AActor* Actor)
 {
-    return (Cast<APawn>(Actor)?IsDungeonPawn(Cast<APawn>(Actor)):IsDungeonActor(Actor))?TEXT("L_Dungeon_Randomized"):UGameplayStatics::GetCurrentLevelName(Actor,true);
+    if(!Actor)return FString();
+    const bool bInDungeon=Cast<APawn>(Actor)?IsDungeonPawn(Cast<APawn>(Actor)):IsDungeonActor(Actor);
+    if(bInDungeon&&Supports(Actor->GetWorld()))return HostedDungeonMapName(Actor->GetWorld());
+    return UGameplayStatics::GetCurrentLevelName(Actor,true);
 }
 FString UDungeonRoomSubsystem::SceneActorKey(const AActor* Actor)
 {
@@ -108,7 +140,7 @@ void UDungeonRoomSubsystem::ApplyInstance(ADungeonRoomState* State)
         Streaming->SetShouldBeVisible(false);Streaming->SetShouldBeLoaded(false);
         Streaming->SetIsRequestingUnloadAndRemoval(true);Retiring.Add(Streaming);Streaming=nullptr;
     }
-    CachedGenerator.Reset();ArrivalCells.Reset();InventoryRunId.Reset();Admitted.Reset();
+    CachedGenerator.Reset();CachedMineGenerator.Reset();ArrivalCells.Reset();InventoryRunId.Reset();Admitted.Reset();
     LoadedInstance.Invalidate();bLoadFailed=false;
     if(bClient && Desired.IsValid())
     {
@@ -120,7 +152,7 @@ void UDungeonRoomSubsystem::ApplyInstance(ADungeonRoomState* State)
     LoadedInstance=Desired;
     if(!LoadedInstance.IsValid())return;
     bool Loaded=false;
-    Streaming=ULevelStreamingDynamic::LoadLevelInstance(this,TEXT("/Game/GameMaps/L_Dungeon_Randomized"),
+    Streaming=ULevelStreamingDynamic::LoadLevelInstance(this,HostedDungeonMapPackage(GetWorld()),
         DungeonOffset(),FRotator::ZeroRotator,Loaded,TEXT("SessionDungeon_")+LoadedInstance.ToString(EGuidFormats::Digits));
     bLoadFailed=!Loaded||!Streaming;
 }
@@ -132,6 +164,14 @@ AAuthoredDungeonGenerator* UDungeonRoomSubsystem::Generator() const
         if(auto* G=Cast<AAuthoredDungeonGenerator>(Actor)){CachedGenerator=G;return G;}
     return nullptr;
 }
+AMineCavernDungeonGenerator* UDungeonRoomSubsystem::MineGenerator() const
+{
+    if(!Streaming||!Streaming->GetLoadedLevel())return nullptr;
+    if(auto* G=CachedMineGenerator.Get();G&&G->GetLevel()==Streaming->GetLoadedLevel())return G;
+    for(AActor* Actor:Streaming->GetLoadedLevel()->Actors)
+        if(auto* G=Cast<AMineCavernDungeonGenerator>(Actor)){CachedMineGenerator=G;return G;}
+    return nullptr;
+}
 bool UDungeonRoomSubsystem::LocalAssemblyReady(FGuid Instance) const
 {
     return LocalReadiness(Instance)==EDungeonRoomReadiness::Complete;
@@ -141,6 +181,13 @@ EDungeonRoomReadiness UDungeonRoomSubsystem::LocalReadiness(FGuid Instance) cons
     if(!Instance.IsValid()||Instance!=LoadedInstance||!RoomState||Instance!=RoomState->Instance)return EDungeonRoomReadiness::Loading;
     if(bLoadFailed||(Streaming&&Streaming->GetLevelStreamingState()==ELevelStreamingState::FailedToLoad))return EDungeonRoomReadiness::Failed;
     if(!Streaming||!Streaming->IsLevelVisible())return EDungeonRoomReadiness::Loading;
+    if(IsMineCavernHost(GetWorld()))
+    {
+        const auto* MG=MineGenerator();
+        if(!MG||!MG->HasActorBegunPlay())return EDungeonRoomReadiness::Loading;
+        if(MG->HasCavernAssemblyFailed())return EDungeonRoomReadiness::Failed;
+        return MG->IsCavernAssemblyReady()?EDungeonRoomReadiness::Complete:EDungeonRoomReadiness::Loading;
+    }
     const auto* G=Generator();
     if(!G||!G->HasActorBegunPlay())return EDungeonRoomReadiness::Loading;
     if(!G->NetworkFailure.IsEmpty()||G->ActorHasTag(TEXT("DungeonAssembly.Failed")))return EDungeonRoomReadiness::Failed;
@@ -208,13 +255,13 @@ void UDungeonRoomSubsystem::FinishClientLoading(AColdSteelPlayerState* Player,FG
     if(!bSucceeded)
         for(int32 I=Pending.Num()-1;I>=0;--I)
             if(Pending[I].Player==Player&&Pending[I].Token==Token)
-            {FinishEntry(I,TEXT("本机地牢准备失败，你仍在主神空间"));return;}
+            {FinishEntry(I,FString::Printf(TEXT("本机地牢准备失败，你仍在%s"),*HostReturnLabel(GetWorld())));return;}
 }
 void UDungeonRoomSubsystem::CancelEntry(AColdSteelPlayerState* Player,FGuid Token)
 {
     if(GetWorld()->GetNetMode()==NM_Client)return;
     for(int32 I=Pending.Num()-1;I>=0;--I)if(Pending[I].Player==Player&&Pending[I].Token==Token)
-        FinishEntry(I,TEXT("已取消出征，你仍在主神空间"));
+        FinishEntry(I,FString::Printf(TEXT("已取消出征，你仍在%s"),*HostReturnLabel(GetWorld())));
 }
 bool UDungeonRoomSubsystem::FindSpawn(bool Dungeon,APawn* Pawn,FTransform& Out) const
 {
@@ -248,6 +295,28 @@ bool UDungeonRoomSubsystem::FindSpawn(bool Dungeon,APawn* Pawn,FTransform& Out) 
                     !Character->GetCharacterMovement()->IsWalkable(Hit))continue;
             }
             Out=FTransform(Facing,Point);return true;
+        }
+    }
+    if(Dungeon&&IsMineCavernHost(GetWorld()))
+    {
+        if(const auto* MG=MineGenerator())
+        {
+            FTransform CampSpawn;
+            if(MG->GetCavernCampGoddessRespawnTransform(CampSpawn))
+            {
+                FVector Point=CampSpawn.GetLocation();
+                if(!Pawn||GetWorld()->FindTeleportSpot(Pawn,Point,CampSpawn.Rotator()))
+                {
+                    Out=FTransform(CampSpawn.Rotator(),Point);
+                    return true;
+                }
+            }
+            FVector Fallback=MG->GetMapEntryPosition()+FVector(0.,0.,96.);
+            if(!Pawn||GetWorld()->FindTeleportSpot(Pawn,Fallback,FRotator::ZeroRotator))
+            {
+                Out=FTransform(FRotator::ZeroRotator,Fallback);
+                return true;
+            }
         }
     }
     return false;
@@ -308,7 +377,7 @@ void UDungeonRoomSubsystem::RecoverFailedPlayers(bool bInstanceFailed)
             if(Pawn&&!MoveToHub(PS))continue;
             PS->bInDungeonRoom=false;PS->ForceNetUpdate();
             Admitted.Remove(PS);ReturnPositions.Remove(PS);
-            PS->ClientRoomRegionChanged(false,TEXT("地牢装配失败，已返回主神空间。"));
+            PS->ClientRoomRegionChanged(false,FString::Printf(TEXT("地牢装配失败，已返回%s。"),*HostReturnLabel(GetWorld())));
             continue;
         }
         // A fast authority can finish the deep rooms before this particular guest.
@@ -332,6 +401,14 @@ bool UDungeonRoomSubsystem::ReturnPlayer(AColdSteelPlayerState* PS,AActor* Entra
     if(GetWorld()->GetNetMode()==NM_Client||!PS||!PS->bInDungeonRoom||!Portal
         ||!IsDungeonActor(Portal)||!Portal->IsWithinInteractionRange(PS->GetPawn()))
     {Reason=TEXT("请靠近地牢返程入口重试");return false;}
+    if(IsMineCavernHost(GetWorld()))
+    {
+        if(!MoveToHub(PS)){Reason=FString::Printf(TEXT("%s落点暂时被占用，请稍后重试"),*HostReturnLabel(GetWorld()));return false;}
+        Admitted.Remove(PS);ReturnPositions.Remove(PS);
+        PS->bInDungeonRoom=false;PS->ForceNetUpdate();PS->ClientRoomRegionChanged(false,FString());
+        if(!HasOccupants()&&Pending.IsEmpty())ReleaseInstance();
+        return true;
+    }
     auto* Run=UDungeonRunSubsystem::Get(GetWorld());
     const bool Final=Portal->ActorHasTag(TEXT("DungeonFinalReturn"));
     if(Final&&(!Run||!Run->CanUseFinalReturn())){Reason=TEXT("尚未击败最终首领");return false;}
@@ -385,15 +462,27 @@ void UDungeonRoomSubsystem::Tick(float DeltaTime)
         if(!PS||!Cast<APlayerController>(PS->GetOwner())||!Pawn||Pawn!=PS->GetPawn()||!Health||Health->IsDead())
         {FinishEntry(I,TEXT("角色已变化或正在重生，出征已取消"));continue;}
         if(Failed||GetWorld()->GetRealTimeSeconds()-Entry.Started>240.)
-        {FinishEntry(I,Failed?TEXT("地牢准备失败，你仍在主神空间"):TEXT("地牢准备超时，请重新出征"));continue;}
+        {FinishEntry(I,Failed?FString::Printf(TEXT("地牢准备失败，你仍在%s"),*HostReturnLabel(GetWorld())):TEXT("地牢准备超时，请重新出征"));continue;}
         if(!Entry.Ready||(Local!=EDungeonRoomReadiness::Complete&&(Entry.bCompletePreload||Local!=EDungeonRoomReadiness::Arrival)))continue;
         FTransform Spawn;
         if(!FindSpawn(true,Pawn,Spawn)){FinishEntry(I,TEXT("地牢入口暂时没有安全落点"));continue;}
-        auto* Run=UDungeonRunSubsystem::Get(GetWorld());auto* Model=ColdSteelAuthority::ForPawn(Pawn);
-        if(!Run||!Model){FinishEntry(I,TEXT("个人档案尚未就绪"));continue;}
+        auto* Model=ColdSteelAuthority::ForPawn(Pawn);
+        if(!Model){FinishEntry(I,TEXT("个人档案尚未就绪"));continue;}
         if(PS->InventoryRequestPending())continue;
         if(Model->HasUnconfirmedTransactionSave())
         {FinishEntry(I,TEXT("物品交易保存尚待恢复，出征已取消"));continue;}
+        if(IsMineCavernHost(GetWorld()))
+        {
+            if(!MovePlayer(PS,Spawn)){FinishEntry(I,TEXT("地牢入口被占用，请重新出征"));continue;}
+            const auto* MG=MineGenerator();
+            PS->bInDungeonRoom=true;
+            InventoryRunId=MG?MG->GetMapRunId():FString();
+            Admitted.Add(PS,FAdmittedPlayer{Entry.Token,Pawn->GetActorTransform(),false});
+            PS->ForceNetUpdate();FinishEntry(I,FString());
+            continue;
+        }
+        auto* Run=UDungeonRunSubsystem::Get(GetWorld());
+        if(!Run){FinishEntry(I,TEXT("个人档案尚未就绪"));continue;}
         const FTransform PreviousLocation=Pawn->GetActorTransform();
         if(!MovePlayer(PS,Spawn)){FinishEntry(I,TEXT("地牢入口被占用，请重新出征"));continue;}
         const auto PreviousRun=Model->Snapshot().DungeonRun;

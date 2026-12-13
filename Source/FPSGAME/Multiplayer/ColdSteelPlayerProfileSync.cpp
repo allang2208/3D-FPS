@@ -162,6 +162,14 @@ bool AColdSteelPlayerState::SaveShadowToHostDisk()
     return false;
 }
 
+void AColdSteelPlayerState::NotifySharedDungeonReward()
+{
+    if (!HasAuthority() || !ShadowModel) return;
+    bServerDirty = true;
+    bForceOwnerMirror = true;
+    ShadowMirrorTimer = FMath::Max(ShadowMirrorTimer, 2.75f);
+}
+
 void AColdSteelPlayerState::TickShadowMirror(float DeltaSeconds)
 {
     if (!ShadowModel || !GetPawn() || ShadowModel->RuntimePawn()!=GetPawn()) return;

@@ -114,10 +114,10 @@ namespace
         return true;
     }
 
-    AMineCavernDungeonGenerator* FindReadyMineCavernGenerator(const UWorld* World)
+    AMineCavernDungeonGenerator* FindReadyMineCavernGenerator(const UWorld* World, const APawn* Viewer = nullptr)
     {
         if (!World) return nullptr;
-        const FString MapName = UGameplayStatics::GetCurrentLevelName(World, true);
+        const FString MapName = Viewer ? UDungeonRoomSubsystem::LogicalMap(Viewer) : UGameplayStatics::GetCurrentLevelName(World, true);
         if (MapName != TEXT("L_QuarryCavern_Subject")) return nullptr;
         for (TActorIterator<AMineCavernDungeonGenerator> It(const_cast<UWorld*>(World)); It; ++It)
         {
@@ -524,7 +524,8 @@ bool FColdSteelDungeonMap::Update(APlayerController* Player)
     }
 
     // White Cliffs Quarry Cavern (L_QuarryCavern_Subject) — seeded modular mine dungeon!
-    if (AMineCavernDungeonGenerator* MineGen = FindReadyMineCavernGenerator(World))
+    APawn* MineViewerPawn = Player->GetPawn();
+    if (AMineCavernDungeonGenerator* MineGen = FindReadyMineCavernGenerator(World, MineViewerPawn))
     {
         ULevel* MineLevel = MineGen->GetLevel();
         const FString MineRunId = MineGen->GetMapRunId();
@@ -532,9 +533,9 @@ bool FColdSteelDungeonMap::Update(APlayerController* Player)
         {
             BindMineCavern(*MineGen);
         }
-        APawn* Pawn = Player->GetPawn();
+        APawn* Pawn = MineViewerPawn;
         const auto* State = Pawn ? Pawn->GetPlayerState<AColdSteelPlayerState>() : nullptr;
-        if (!Pawn || Pawn->GetController()!=Player || (State && State->RoomTransferToken.IsValid()))
+        if (!Pawn || Pawn->GetController()!=Player || !UDungeonRoomSubsystem::IsDungeonPawn(Pawn) || (State && State->RoomTransferToken.IsValid()))
         {
             PauseSampling();
             return false;

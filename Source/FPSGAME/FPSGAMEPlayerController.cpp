@@ -1407,7 +1407,7 @@ void AFPSGAMEPlayerController::RefreshRegionMusic()
     if(!IsLocalController()||GetNetMode()==NM_DedicatedServer)return;
     const FString Level=UGameplayStatics::GetCurrentLevelName(this,true);
     FString Path;
-    if(UDungeonRoomSubsystem::IsDungeonPawn(GetPawn()) || Level==TEXT("L_Dungeon_Randomized"))
+    if(UDungeonRoomSubsystem::IsDungeonPawn(GetPawn()) || Level==TEXT("L_Dungeon_Randomized") || Level==TEXT("L_QuarryCavern_Subject"))
         Path=TEXT("/Game/Audio/DungeonBGM20261017/S_DungeonEcho.S_DungeonEcho");
     else if(Level==TEXT("L_TemperateHills_Initial") || Level==TEXT("L_ForestPathVillage"))
         Path=TEXT("/Game/Audio/HillsDesertBGM/S_HillsDesert.S_HillsDesert");

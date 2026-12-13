@@ -15,7 +15,9 @@ void AColdSteelPlayerState::ClientBeginRoomEntry_Implementation(FGuid Token,FGui
     bRoomFailureSent=false;AdmittedRoomToken.Invalidate();AdmittedRoomInstance.Invalidate();NextRoomReadinessAt=0.;
     if(auto* PC=Cast<AFPSGAMEPlayerController>(GetOwner())){PC->CloseExpedition();PC->CloseWoodworking();}
     if(auto* Loading=GetGameInstance()->GetSubsystem<UTransitLoadingSubsystem>())
-        Loading->BeginRoomTransition(FSimpleDelegate::CreateWeakLambda(this,[this,Token](){ServerCancelRoomEntry(Token);}));
+        Loading->BeginRoomTransition(
+            FSimpleDelegate::CreateWeakLambda(this,[this,Token](){ServerCancelRoomEntry(Token);}),
+            UDungeonRoomSubsystem::HostedDungeonMapName(GetWorld()));
 }
 void AColdSteelPlayerState::TickRoomEntry()
 {

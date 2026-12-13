@@ -178,9 +178,9 @@ void UTransitLoadingSubsystem::BeginTransition(const FString& Map, FSimpleDelega
     AttachOverlay(true);
 }
 
-void UTransitLoadingSubsystem::BeginRoomTransition(FSimpleDelegate OnCancel)
+void UTransitLoadingSubsystem::BeginRoomTransition(FSimpleDelegate OnCancel, const FString& TargetMap)
 {
-    BeginTransition(TEXT("L_Dungeon_Randomized"),MoveTemp(OnCancel));
+    BeginTransition(TargetMap.IsEmpty()?TEXT("L_Dungeon_Randomized"):TargetMap,MoveTemp(OnCancel));
     bRoomTransition=true;
 }
 void UTransitLoadingSubsystem::FinishRoomTransition()

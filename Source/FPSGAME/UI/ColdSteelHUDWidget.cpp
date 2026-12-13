@@ -122,6 +122,8 @@ namespace
 
     FString WeatherRegionName(const UWorld* World)
     {
+        if(const APawn* LocalPawn=UGameplayStatics::GetPlayerPawn(World,0);UDungeonRoomSubsystem::IsDungeonPawn(LocalPawn))
+            return UDungeonRoomSubsystem::LogicalMap(LocalPawn)==TEXT("L_QuarryCavern_Subject")?TEXT("白崖深窟"):TEXT("废弃设施");
         const FString Map = World ? World->GetMapName() : FString();
         if (Map.Contains(TEXT("DayNight_Lighting"))) return TEXT("天空基地");
         if (Map.Contains(TEXT("L_Normandy_FPS_Test"))) return TEXT("诺曼底村庄");

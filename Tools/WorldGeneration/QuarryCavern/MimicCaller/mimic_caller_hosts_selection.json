@@ -1,0 +1,12 @@
+{
+  "note": "mimicCaller grotto host selection (probe_mimic_caller_hosts_blender.py, 2026-12-11). t = station on entry->exit Bezier, yoff = out_dir yaw offset (deg, signed with side), bend = S-neck lateral sign. M23R skipped: creek water plane reaches the +Y wall (water_clear 0). M17/M25/M16 skipped: brook/stream/culvert water at both lateral walls. M3 skipped: flooded basin + 8 HISM at the only clear station.",
+  "hosts": [
+    {"room": "M12", "side": "L", "t": 0.58, "yoff": -9.0,  "bend": -1.0, "drop": 95.0},
+    {"room": "M12", "side": "R", "t": 0.66, "yoff": -18.0, "bend": -1.0, "drop": 80.0},
+    {"room": "M18", "side": "L", "t": 0.50, "yoff": 18.0,  "bend": 1.0,  "drop": 100.0},
+    {"room": "M18", "side": "R", "t": 0.46, "yoff": 18.0,  "bend": 1.0,  "drop": 85.0},
+    {"room": "M22", "side": "L", "t": 0.48, "yoff": -18.0, "bend": -1.0, "drop": 90.0},
+    {"room": "M22", "side": "R", "t": 0.44, "yoff": 18.0,  "bend": 1.0,  "drop": 105.0},
+    {"room": "M23", "side": "L", "t": 0.54, "yoff": -9.0,  "bend": 1.0,  "drop": 90.0}
+  ]
+}
