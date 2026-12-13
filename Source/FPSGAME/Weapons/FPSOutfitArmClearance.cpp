@@ -1,6 +1,7 @@
 #include "FPSOutfitArmClearance.h"
 #include "FPSGunplayAnimInstance.h"
 #include "../Characters/FPSModularOutfitComponent.h"
+#include "../Movement/PlayerKnockdownComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -104,7 +105,8 @@ void FFPSOutfitArmClearance::Apply(USkeletalMeshComponent& Mesh, TArray<FTransfo
     const bool bM870=CachedMesh->GetFName()==M870Viewmodel;
     const bool bChainmail=Equipment&&Equipment->IsChainmailEquipped();
     if (!View || (!bChainmail&&!bM870)) return;
-    const FTransform MeshToCamera = Mesh.GetComponentTransform().GetRelativeTransform(View->GetComponentTransform());
+    const USceneComponent* Frame = UPlayerKnockdownComponent::ViewmodelFrame(Mesh.GetOwner(), View, &Mesh);
+    const FTransform MeshToCamera = Mesh.GetComponentTransform().GetRelativeTransform(Frame->GetComponentTransform());
     for (int32 Side = 0; bChainmail&&Side < 2; ++Side)
     {
         const FArm& Arm = Arms[Side];

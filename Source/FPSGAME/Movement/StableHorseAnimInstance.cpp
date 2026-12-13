@@ -13,12 +13,12 @@ namespace StableTurn
 struct FProxy final : FAnimSingleNodeInstanceProxy
 {
     explicit FProxy(UAnimInstance* Instance):FAnimSingleNodeInstanceProxy(Instance){}
-    TWeakObjectPtr<UAnimationAsset> PreviousAsset;
+    TWeakObjectPtr<UAnimationAsset> PreviousAsset, FromAsset;
     TArray<FTransform> LastPose, FromPose;
-    float BlendAge=1.f, Turn=0.f, WalkLength=0.f, ClipLength=0.f;
+    float BlendAge=1.f, BlendDuration=.26f, Turn=0.f, WalkLength=0.f, ClipLength=0.f;
     float Speed2D=0.f, TurnRateDeg=0.f, FwdAccel=0.f;
     float AnimTime=0.f, PhaseSeed=0.f, TailSwingDeg=0.f, TailSwingVel=0.f;
-    bool bLiveMotion=false, bTransferring=false, bIsCanter=false, bIsIdle=false, bIsRear=false, bIsJump=false;
+    bool bLiveMotion=false, bTransferring=false, bIsCanter=false, bIsRunStart=false, bIsIdle=false, bIsRear=false, bIsJump=false;
 
     void PreUpdate(UAnimInstance* Instance,float Dt) override
     {
@@ -28,8 +28,16 @@ struct FProxy final : FAnimSingleNodeInstanceProxy
         auto* Clip=Single->GetCurrentAsset();
         if(Clip!=PreviousAsset.Get())
         {
+            FromAsset=PreviousAsset;
             FromPose=LastPose;
             BlendAge=0.f;
+            const bool bSeamlessDepartHandoff=Horse && Horse->CanterAnimation && Horse->RunStartAnimation
+                && Clip==Horse->CanterAnimation && FromAsset.Get()==Horse->RunStartAnimation;
+            const bool bEnterRunStart=Horse && Horse->RunStartAnimation && Clip==Horse->RunStartAnimation;
+            const bool bSlowDownToWalk=Horse && Horse->WalkAnimation && Clip==Horse->WalkAnimation
+                && (FromAsset.Get()==Horse->CanterAnimation || FromAsset.Get()==Horse->RunStartAnimation);
+            const bool bQuickAction=Horse && (Horse->IsPlayingRear() || Horse->InJump());
+            BlendDuration=bSeamlessDepartHandoff?.10f:(bEnterRunStart?.16f:(bQuickAction?.18f:(bSlowDownToWalk?.30f:.26f)));
             PreviousAsset=Clip;
         }
         BlendAge+=Dt;
@@ -45,6 +53,7 @@ struct FProxy final : FAnimSingleNodeInstanceProxy
             TurnRateDeg=Horse->GetTurnRateDegrees();
             FwdAccel=Horse->GetForwardAccel();
             bIsCanter=Horse->CanterAnimation && Clip==Horse->CanterAnimation;
+            bIsRunStart=Horse->RunStartAnimation && Clip==Horse->RunStartAnimation;
             bIsIdle=(Horse->IdleAnimation && Clip==Horse->IdleAnimation) || (Horse->StallAnimation && Clip==Horse->StallAnimation);
             bIsRear=Horse->IsPlayingRear();
             bIsJump=Horse->InJump();
@@ -67,7 +76,7 @@ struct FProxy final : FAnimSingleNodeInstanceProxy
         else
         {
             Speed2D=TurnRateDeg=FwdAccel=0.f;
-            bLiveMotion=bTransferring=bIsCanter=bIsIdle=bIsRear=bIsJump=false;
+            bLiveMotion=bTransferring=bIsCanter=bIsRunStart=bIsIdle=bIsRear=bIsJump=false;
         }
     }
 
@@ -141,8 +150,8 @@ struct FProxy final : FAnimSingleNodeInstanceProxy
         };
 
         const float TurnNorm=FMath::Clamp(TurnRateDeg/88.f,-1.25f,1.25f);
-        const float SpeedAlpha=FMath::Clamp(Speed2D/1160.f,0.f,1.f);
-        const float AccelNorm=FMath::Clamp(FwdAccel/950.f,-1.2f,1.2f);
+        const float SpeedAlpha=FMath::Clamp(Speed2D/870.f,0.f,1.f);
+        const float AccelNorm=FMath::Clamp(FwdAccel/950.f,-1.2f,1.2f)*(bIsRunStart?.30f:1.f);
         const float CanterWave=(bIsCanter && ClipLength>.01f)?FMath::Sin(2.f*PI*GetCurrentTime()/ClipLength):0.f;
         const float Breath=bIsIdle?FMath::Sin(2.f*PI*.27f*AnimTime+PhaseSeed):0.f;
         const float IdleLook=bIsIdle?FMath::Sin(2.f*PI*.11f*AnimTime+PhaseSeed*1.7f):0.f;
@@ -231,8 +240,7 @@ struct FProxy final : FAnimSingleNodeInstanceProxy
         if(bLiveMotion)ApplyEquineSecondaryMotion(Output.Pose,HorseForward);
 
         const int32 Count=Output.Pose.GetNumBones();
-        const float BlendDuration=(bIsRear || bIsJump)?.18f:.26f;
-        const float Alpha=FMath::SmoothStep(0.f,BlendDuration,BlendAge);
+        const float Alpha=FMath::SmoothStep(0.f,FMath::Max(BlendDuration,.01f),BlendAge);
         LastPose.SetNumUninitialized(Count);
         for(auto Bone:Output.Pose.ForEachBoneIndex())
         {

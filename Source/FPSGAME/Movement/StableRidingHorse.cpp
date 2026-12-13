@@ -13,6 +13,7 @@
 #include "../WorldGeneration/VillagePresentationView.h"
 #include "HAL/IConsoleManager.h"
 #include "Animation/AnimSequence.h"
+#include "Animation/AnimSingleNodeInstance.h"
 #include "Materials/MaterialInterface.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -97,8 +98,9 @@ AStableRidingHorse::AStableRidingHorse(const FObjectInitializer& ObjectInitializ
     static ConstructorHelpers::FObjectFinder<USkeletalMesh> Body(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/SK_StableWarhorse"));
     static ConstructorHelpers::FObjectFinder<UAnimSequence> Idle(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Animations/A_Warhorse_Idle"));
     static ConstructorHelpers::FObjectFinder<UAnimSequence> Walk(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Animations/A_Warhorse_Walk"));
+    static ConstructorHelpers::FObjectFinder<UAnimSequence> RunStart(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Animations/A_Warhorse_RunStart"));
     static ConstructorHelpers::FObjectFinder<UAnimSequence> Canter(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/Animations/A_Warhorse_Canter"));
-    IdleAnimation=StallAnimation=Idle.Object;WalkAnimation=Walk.Object;CanterAnimation=Canter.Object;
+    IdleAnimation=StallAnimation=Idle.Object;WalkAnimation=Walk.Object;RunStartAnimation=RunStart.Object;CanterAnimation=Canter.Object;
     if(Body.Succeeded())
     {
         GetMesh()->SetSkeletalMeshAsset(Body.Object);
@@ -231,9 +233,13 @@ FVector AStableRidingHorse::Stirrup(bool bLeft) const
     const FName Joint=bLeft?TEXT("stirrup_L"):TEXT("stirrup_R");
     const int32 Index=Skin->GetBoneIndex(Joint);
     if(Index==INDEX_NONE)return Skin->GetSocketLocation(Joint);
-    // Offset from the leather pivot to the centre of the source mesh's iron tread,
-    // measured in the horse's forward/right/up frame at bind pose (centimetres).
-    const FVector RestOffset=bLeft?FVector(1.07,-3.75,-35.16):FVector(.51,5.16,-35.14);
+    // Offset from the leather pivot to the top center of the active stirrup iron tread bar:
+    // - Tack saddle equipped (EquippedTackMask bit 1): R57 tailored cavalry stirrups (+12 cm up, +4 fwd, +2.5 out).
+    // - Default horse without tack saddle: base SK_StableWarhorse stirrups.
+    const bool bHasTackSaddle=(EquippedTackMask&(1u<<1))!=0;
+    const FVector RestOffset=bHasTackSaddle
+        ?(bLeft?FVector(5.73,-5.72,-22.73):FVector(4.78,7.63,-22.70))
+        :(bLeft?FVector(1.72,-3.21,-34.73):FVector(.78,5.13,-34.70));
     const FTransform Bind=Skin->GetSkeletalMeshAsset()->GetRefSkeleton().GetBoneAbsoluteTransform(Index);
     // Preserve the bind frame when client smoothing rotates the displayed mesh.
     const FTransform MountingFrame(GetBaseRotationOffset(),FVector::ZeroVector,Skin->GetRelativeScale3D());
@@ -331,6 +337,16 @@ void AStableRidingHorse::SetRider(AFPSGAMECharacter* NewRider)
     }
     ForceNetUpdate();
 }
+float AStableRidingHorse::WalkSpeedScale() const
+{
+    // Scale walk modestly with Agility (~158..236 cm/s across Lv1..50) so walk stays within
+    // A_Warhorse_Walk's natural 220 cm/s cadence without fast-forward leg-chopping, while Canter keeps full SpeedScale.
+    return FMath::Max(.85f,1.f+(Traits.SpeedScale()-1.f)*.45f);
+}
+float AStableRidingHorse::ExpectedWalkSpeed() const
+{
+    return 165.f*WalkSpeedScale()*AffixBonuses.BaseMoveMultiplier;
+}
 void AStableRidingHorse::Drive(float Forward,float Turn,bool bCanter)
 {
     Throttle=FMath::Clamp(Forward,-1.f,1.f);
@@ -357,6 +373,9 @@ void AStableRidingHorse::Halt()
 {
     Drive(0,0,false);
     SmoothedSteering=0.f;
+    bPlayingRunStart=false;
+    bUsingCanterGait=false;
+    RunStartTime=0.f;
     ConsumeMovementInputVector();
     GetCharacterMovement()->StopMovementImmediately();
 }
@@ -656,8 +675,9 @@ void AStableRidingHorse::Tick(float Delta)
             if(auto* OwnerPawn=KeeperModel->RuntimePawn())
                 UpdateFollowFeedback(Now,FVector::Dist(GetActorLocation(),OwnerPawn->GetActorLocation()));
         }
-        const bool Running=(Rider?bRiddenCanter:bFollowing && !bExhausted) &&
-            GetVelocity().SizeSquared2D()>FMath::Square(325.f);
+        const bool Running=Rider
+            ? (bRiddenCanter && GetVelocity().SizeSquared2D()>FMath::Square(325.f))
+            : (bFollowing && !bExhausted && bUsingCanterGait && GetVelocity().SizeSquared2D()>FMath::Square(FMath::Max(260.f,ExpectedWalkSpeed()*1.25f)));
         UpdateStamina(Delta,Running);
         if(AffixBonuses.NaturalRegenPerSecondPct>0.f && !IsRetreating() && HasActiveKeeper() && Health>0.f && Health<MaxHealth)
         {
@@ -685,8 +705,10 @@ void AStableRidingHorse::Tick(float Delta)
         auto* Move=GetCharacterMovement();
         const auto Tack=TackBonuses();
         const float BaseSpeed=Throttle<0.f?93.75f:(bRiddenCanter?870.f:165.f);
+        const float GaitTraitScale=bRiddenCanter?Traits.SpeedScale():WalkSpeedScale();
         const float AffixSpeed=AffixBonuses.BaseMoveMultiplier*(bRiddenCanter?AffixBonuses.CanterSpeedMultiplier:1.f);
-        Move->MaxWalkSpeed=BaseSpeed*Traits.SpeedScale()*AffixSpeed*(1.f+Tack.SpeedBonus)*MovementScale;
+        const float TackSpeed=bRiddenCanter?(1.f+Tack.SpeedBonus):1.f;
+        Move->MaxWalkSpeed=BaseSpeed*GaitTraitScale*AffixSpeed*TackSpeed*MovementScale;
         SmoothedSteering=FMath::Lerp(SmoothedSteering,Steering,1.f-FMath::Exp(-13.f*Delta));
         if(FMath::Abs(SmoothedSteering)>.005f)
         {
@@ -843,13 +865,16 @@ void AStableRidingHorse::UpdateGait(float Delta)
     }
     const float Turn=InJump()?0.f:FMath::Sign(float(PivotDegreesPerSecond))*FMath::SmoothStep(2.f,28.f,float(FMath::Abs(int(PivotDegreesPerSecond))))*(1.f-FMath::SmoothStep(12.f,115.f,Speed));
     PivotWeight=FMath::Lerp(PivotWeight,Turn,1.f-FMath::Exp(-18.f*Delta));
-    if(InJump()&&JumpAnimation){PoseJump();return;}
+    if(InJump()&&JumpAnimation){bWasInJumpGait=true;bPlayingRunStart=false;RunStartTime=0.f;PoseJump();return;}
     // The authored rider holds these same irons and saddle through the horse's idle.
     if(Rider && IdleAnimation)
     {
         const auto* Transfer=Rider->FindComponentByClass<UHorseRiderComponent>();
         if(Transfer && Transfer->Transferring())
         {
+            bPlayingRunStart=false;
+            bWasInJumpGait=false;
+            RunStartTime=0.f;
             if(CurrentClip!=IdleAnimation)
             {
                 GetMesh()->SetAnimation(IdleAnimation);
@@ -861,17 +886,106 @@ void AStableRidingHorse::UpdateGait(float Delta)
             return;
         }
     }
+    const bool bLandedFromJump=bWasInJumpGait;
+    bWasInJumpGait=false;
+    const float WalkRefSpeed=ExpectedWalkSpeed();
     const bool bBacking=FVector::DotProduct(GetVelocity(),GetActorForwardVector())<-8.f;
-    if(bBacking || Speed<206.f)bUsingCanterGait=false;
-    else if(Speed>251.f)bUsingCanterGait=true;
-    UAnimSequence* Clip=bUsingCanterGait?CanterAnimation.Get():(Speed>8.f||IsSteppingInPlace())?WalkAnimation.Get():
-        (!Rider&&!Leader&&!bLeftStall?StallAnimation.Get():IdleAnimation.Get());
-    if(!Clip)return;
-    if(CurrentClip!=Clip){GetMesh()->SetAnimation(Clip);GetMesh()->Play(true);CurrentClip=Clip;}
-    float Rate=1.f;
-    if(Clip==WalkAnimation||Clip==CanterAnimation)
+    const bool bWantFastStart=(bRiddenCanter || IsRetreating()) && !bBacking;
+    const bool bWasUsingCanter=bUsingCanterGait;
+
+    // Ridden horses only enter Canter/RunStart when Shift (bRiddenCanter) or Retreat is active — never from
+    // leveled/buffed walking speed alone — and always drop cleanly back to Walk as they decelerate.
+    const float CanterExitSpeed=Rider
+        ? FMath::Max(206.f,WalkRefSpeed*1.24f)
+        : FMath::Max(215.f,WalkRefSpeed*1.28f);
+    const float UnriddenCanterEnterSpeed=FMath::Max(265.f,WalkRefSpeed*1.52f);
+
+    if(bBacking || Speed<8.f || (!bWantFastStart && Speed<=CanterExitSpeed))
     {
-        Rate=FMath::Clamp(Speed/(Clip==WalkAnimation?220.f:660.f),Clip==CanterAnimation?.55f:.38f,Clip==CanterAnimation?2.f:1.52f);
+        bUsingCanterGait=false;
+        bPlayingRunStart=false;
+        RunStartTime=0.f;
+    }
+    else if(bWantFastStart || (!Rider && Speed>UnriddenCanterEnterSpeed))
+    {
+        bUsingCanterGait=true;
+    }
+    // If the rider released Shift mid-RunStart, cancel the departure surge cleanly instead of finishing it.
+    if(Rider && !bWantFastStart && bPlayingRunStart)
+    {
+        bPlayingRunStart=false;
+        RunStartTime=0.f;
+        if(Speed<=CanterExitSpeed)bUsingCanterGait=false;
+    }
+
+    // Trigger athletic canter-depart transition (A_Warhorse_RunStart) when accelerating from Idle/Walk into run,
+    // instead of snapping directly into full-speed gallop at phase 0.00 (which froze a straight elevated foreleg).
+    if(bUsingCanterGait && !bWasUsingCanter)
+    {
+        if(RunStartAnimation && !bLandedFromJump)
+        {
+            bPlayingRunStart=true;
+            // If already briskly walking/trotting, enter slightly past the initial standstill crouch for immediate drive.
+            RunStartTime=Speed>100.f
+                ? FMath::GetMappedRangeValueClamped(FVector2D(100.f,FMath::Max(260.f,WalkRefSpeed*1.15f)),FVector2D(.06f,.11f),Speed)
+                : 0.f;
+        }
+        else
+        {
+            bPlayingRunStart=false;
+            RunStartTime=0.f;
+        }
+    }
+
+    bool bHandoffToCanter=false;
+    float RunStartRate=1.f;
+    if(bPlayingRunStart && RunStartAnimation)
+    {
+        RunStartRate=FMath::Clamp(FMath::Lerp(.85f,1.25f,Speed/680.f),.85f,1.25f);
+        const float StartLen=FMath::Max(RunStartAnimation->GetPlayLength(),.1f);
+        if(CurrentClip==RunStartAnimation)
+        {
+            RunStartTime+=FMath::Max(Delta,0.f)*RunStartRate;
+            const auto* Single=GetMesh()->GetSingleNodeInstance();
+            const float Played=Single?FMath::Max(Single->GetCurrentTime(),RunStartTime):RunStartTime;
+            if(Played>=StartLen-.012f)
+            {
+                bPlayingRunStart=false;
+                bHandoffToCanter=true;
+            }
+        }
+    }
+
+    UAnimSequence* Clip=(bUsingCanterGait && bPlayingRunStart && RunStartAnimation)?RunStartAnimation.Get()
+        : (bUsingCanterGait?CanterAnimation.Get()
+        : (Speed>8.f||IsSteppingInPlace())?WalkAnimation.Get()
+        : (!Rider&&!Leader&&!bLeftStall?StallAnimation.Get():IdleAnimation.Get()));
+    if(!Clip)return;
+    if(CurrentClip!=Clip)
+    {
+        const bool bLoop=(Clip!=RunStartAnimation);
+        GetMesh()->SetAnimation(Clip);
+        GetMesh()->Play(bLoop);
+        if(Clip==RunStartAnimation)
+        {
+            GetMesh()->SetPosition(RunStartTime,false);
+        }
+        else if(Clip==CanterAnimation)
+        {
+            // Match exact RunStart handoff phase (0.65: gathered suspension) or jump-landing continuation (0.42).
+            const float EntryPhase=bHandoffToCanter?.65f:(bLandedFromJump?.42f:.65f);
+            GetMesh()->SetPosition(Clip->GetPlayLength()*EntryPhase,false);
+        }
+        CurrentClip=Clip;
+    }
+    float Rate=1.f;
+    if(Clip==RunStartAnimation)
+    {
+        Rate=RunStartRate;
+    }
+    else if(Clip==WalkAnimation||Clip==CanterAnimation)
+    {
+        Rate=FMath::Clamp(Speed/(Clip==WalkAnimation?180.f:660.f),Clip==CanterAnimation?.55f:.38f,Clip==CanterAnimation?2.f:1.65f);
         if(Clip==WalkAnimation)
         {
             const float StepRate=WalkAnimation->GetPlayLength()*FMath::Abs(int(PivotDegreesPerSecond))/60.f;
@@ -1455,7 +1569,7 @@ void AStableRidingHorse::TickShowcase(float Delta)
     {
         if(WalkAnimation)
         {
-            float Rate=FMath::Clamp(EffectiveWalkSpeed/220.f,0.48f,1.15f);
+            float Rate=FMath::Clamp(EffectiveWalkSpeed/180.f,0.48f,1.25f);
             if(EffectiveWalkSpeed<=12.f)Rate=0.72f;
             PlayShowcaseClip(WalkAnimation.Get(),Rate);
         }

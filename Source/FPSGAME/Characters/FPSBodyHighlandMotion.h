@@ -40,7 +40,7 @@ inline float DashLegWeight(const FFPSBodyState& S,float P)
 // peer when equipment is rebuilt; do not infer grip length from wrist distance.
 inline void SelectGrip(TMap<FName,TObjectPtr<UAnimSequence>>& Clips,bool LongGrip)
 {
-    for(const TCHAR* Role:{TEXT("Melee.FullBody.HighlandBreakSweep"),TEXT("Melee.FullBody.HighlandBreakSweepReady"),TEXT("Melee.FullBody.HighlandRidgeThrust")})
+    for(const TCHAR* Role:{TEXT("Melee.FullBody.HighlandBreakSweep"),TEXT("Melee.FullBody.HighlandBreakSweepReady"),TEXT("Melee.FullBody.HighlandRidgeThrust"),TEXT("Melee.FullBody.Thrust")})
     {
         const FName Source(*(FString(Role)+(LongGrip?TEXT(".LongGrip"):TEXT(".Standard"))));
         if(auto* Sequence=Clips.FindRef(Source).Get())Clips.Add(FName(Role),Sequence);

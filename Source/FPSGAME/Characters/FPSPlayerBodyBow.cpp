@@ -15,6 +15,7 @@
 #include "../Skills/FPSQuickCombatComponent.h"
 #include "../Skills/BowHeldMagicVisual.h"
 #include "../Items/FPSPotionUseComponent.h"
+#include "../Movement/PlayerKnockdownComponent.h"
 #include "Animation/AnimSequence.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -316,7 +317,7 @@ void UFPSPlayerBodyComponent::UpdateBow()
 void UFPSPlayerBodyComponent::UpdateNativeBowContacts()
 {
     auto* Body=GetBodyMesh();
-    if(!Body||!BowRig||!BodyAnimation||DisplayState.Family!=TEXT("Bow")||BowItemInstance!=DisplayState.WeaponInstance)return;
+    if(!Body||!BowRig||!BodyAnimation||DisplayState.Family!=TEXT("Bow")||BowItemInstance!=DisplayState.WeaponInstance||UPlayerKnockdownComponent::IsKnockedDown(GetOwner()))return;
     const float Weight=FMath::Clamp(BodyAnimation->GetCurveValue(FPSBodyBowMotion::WeightCurve),0.f,1.f);
     if(Weight<=ZERO_ANIMWEIGHT_THRESH)return;
     const auto Find=[&](FName Slot)->UBowPartComponent*

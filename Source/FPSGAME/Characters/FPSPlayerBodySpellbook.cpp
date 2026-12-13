@@ -1,6 +1,7 @@
 #include "FPSPlayerBodyComponent.h"
 #include "FPSBodyWeaponMeshComponent.h"
 #include "../FPSGAMECharacter.h"
+#include "../Movement/PlayerKnockdownComponent.h"
 #include "Engine/AssetManager.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StreamableManager.h"
@@ -47,6 +48,7 @@ void UFPSPlayerBodyComponent::UpdateFloatingBook(const FFPSBodyMotionSample& Sam
         SmoothedBookPose.Reset();
     }
     const bool Show=Sample.FloatingBook&&!IsWorldBodyPresentationHidden()
+        &&!UPlayerKnockdownComponent::IsKnockedDown(Character.Get())
         &&Sample.BookPose.Num()==WorldFloatingBook->GetSkeletalMeshAsset()->GetRefSkeleton().GetNum();
     FPSBodyEquipment::ApplyOwnerVisibilityFlags(WorldFloatingBook,false,!IsThirdPersonViewEnabled());
     FPSBodyEquipment::ApplyShadowFlags(WorldFloatingBook,Show&&ShouldWorldBodyCastShadow());

@@ -14,6 +14,7 @@
 #include "Weapons/Staff/StaffWeaponComponent.h"
 #include "Weapons/Kukri/KukriWeaponComponent.h"
 #include "Weapons/Spellbook/SpellbookComponent.h"
+#include "Weapons/Unarmed/FPSUnarmedIdleComponent.h"
 #include "Weapons/RuneOrbBladesComponent.h"
 #include "Production/ProductionToolComponent.h"
 #include "Movement/FPSTraversalComponent.h"
@@ -96,6 +97,8 @@ void AFPSGAMECharacter::InterruptActionsForPriority(bool bWeaponSwitch)
         // Cancel the draw before FireReleased: priority interrupts never loose an arrow.
         if(Bow && Bow->IsEquipped())Bow->CancelAction();
         if(Staff && Staff->IsEquipped())Staff->CancelAction();
+        if(Spellbook)Spellbook->CancelFocus();
+        if(auto* Unarmed=FindComponentByClass<UFPSUnarmedIdleComponent>())Unarmed->CancelAttack();
         if(auto* Kukri=FindComponentByClass<UKukriWeaponComponent>();Kukri && Kukri->IsBusy())Kukri->CancelAction();
         if(RuneSword && (RuneSword->IsBusy() || RuneSword->IsInspecting()))RuneSword->CancelAction();
         if(auto* Guard=UMeleeGuardComponent::Find(this))Guard->ClearGuard();

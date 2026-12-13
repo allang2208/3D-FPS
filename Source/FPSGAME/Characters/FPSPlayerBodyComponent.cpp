@@ -25,6 +25,7 @@
 #include "../FPSGAMECharacter.h"
 #include "../Movement/FPSTraversalComponent.h"
 #include "../Weapons/RuneSwordComponent.h"
+#include "../Weapons/WeaponGripProfile.h"
 #include "../Weapons/Kukri/KukriWeaponComponent.h"
 #include "../Weapons/PistolDualWieldComponent.h"
 #include "../Production/ProductionToolComponent.h"
@@ -375,7 +376,12 @@ void UFPSPlayerBodyComponent::InitializeBody(bool bRefreshAppearance)
             if(Pair.Key.ToView().StartsWith(TEXT("Forge.")))continue;
             if(auto* Sequence=LoadObject<UAnimSequence>(nullptr,*Pair.Value->AsString()))BodyAnimation->Clips.Add(FName(*Pair.Key),Sequence);
         }
-        FPSBodyHighlandMotion::SelectGrip(BodyAnimation->Clips,false);
+        const bool bLongSwordGrip = !MotionBindings.IsEmpty()
+            && MotionBindings[0].Definition.PoseFamily == TEXT("Sword")
+            && MotionBindings[0].Mesh.IsValid()
+            && MotionBindings[0].Mesh->GripProfile
+            && MotionBindings[0].Mesh->GripProfile->Family == TEXT("Sword_LongGrip");
+        FPSBodyHighlandMotion::SelectGrip(BodyAnimation->Clips, bLongSwordGrip);
     }
     Body->AddTickPrerequisiteComponent(this);
     BodyPoseFinalizedHandle=Body->RegisterOnBoneTransformsFinalizedDelegate(FOnBoneTransformsFinalizedMultiCast::FDelegate::CreateUObject(this,&ThisClass::OnBodyPoseFinalized));

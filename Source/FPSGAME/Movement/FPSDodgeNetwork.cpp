@@ -83,8 +83,9 @@ void UFPSCharacterMovementComponent::MoveAutonomous(float ClientTimeStamp,float 
         }
         if(Jump)
         {
+            const FVector LaunchHoriz=FVector(Velocity.X,Velocity.Y,0.f).GetClampedToMaxSize(Player->EffectiveSlideMaxSpeed());
             Player->LastSlideJumpAt=GetWorld()->GetTimeSeconds();Player->StopSlide(true);
-            Player->LaunchCharacter(FVector(Velocity.X,Velocity.Y,650.f),true,true);
+            Player->LaunchCharacter(FVector(LaunchHoriz.X,LaunchHoriz.Y,650.f),true,true);
         }
     }
     if(Player)if(const auto* Data=static_cast<const FFPSNetworkMoveData*>(GetCurrentNetworkMoveData()))

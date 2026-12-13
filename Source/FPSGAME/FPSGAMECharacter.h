@@ -58,6 +58,7 @@ class FPSGAME_API AFPSGAMECharacter : public ACharacter
     friend class UWarhammerSprintAuditCommandlet;
     friend class ULeapStrikeAuditCommandlet;
     friend class UWeaponEquipCameraAuditCommandlet;
+    friend class UHorseGroundContactReviewCommandlet;
     friend class AWeaponEquipWireController;
     friend class UWarhammerNetworkAuditCommandlet;
     friend class UShotgunAttachmentAuditCommandlet;
@@ -258,6 +259,8 @@ public:
     void SetLPVOMagnification(float Value);
     float GetScopePresentationAlpha() const;
     float GetCameraADSFactor() const { return CameraADSFactor; }
+    /** 0..1 smooth stabilization weight when locally seated on a horse in first-person firearm or bow ADS. */
+    float GetMountedFirstPersonADSAimWeight() const;
     /** True when the equipped weapon/bow carries a physical-lens optic family (independent of fps.Scope.Mode). */
     bool HasPhysicalScopeOptic() const;
     bool UsesPhysicalScope() const;
@@ -528,6 +531,17 @@ public:
      */
     UPROPERTY(EditDefaultsOnly, Category = "FPS Movement|Slide") float SlideMinimumSpeedFloor = 402.0f;
     UPROPERTY(EditDefaultsOnly, Category = "FPS Movement|Slide") float SlideSpeedMultiplier = 2.0f;
+    // Absolute horizontal slide speed ceiling (cm/s): prevents infinite downhill or stacked-buff acceleration.
+    UPROPERTY(EditDefaultsOnly, Category = "FPS Movement|Slide", meta=(ClampMin="300.0", Units="cm/s")) float SlideMaxSpeed = 1100.0f;
+    // Minimum sustained downhill slope angle (deg) required to engage continuous downhill sliding
+    // (~21.3% grade at 12 deg): filters out random dungeon heightmap ripples and <=10 deg cavern tunnels.
+    UPROPERTY(EditDefaultsOnly, Category = "FPS Movement|Slide", meta=(ClampMin="1.0", ClampMax="44.0", Units="deg")) float SlideDownhillEnterAngleDeg = 12.0f;
+    // Hysteresis slope angle (deg) to sustain an already-active downhill slide across gentle undulations (~15.8% grade).
+    UPROPERTY(EditDefaultsOnly, Category = "FPS Movement|Slide", meta=(ClampMin="1.0", ClampMax="44.0", Units="deg")) float SlideDownhillMaintainAngleDeg = 9.0f;
+    // Target cruise speed (cm/s) right at the minimum downhill slope angle; scales smoothly up to SlideMaxSpeed on steep slopes (~28 deg+).
+    UPROPERTY(EditDefaultsOnly, Category = "FPS Movement|Slide", meta=(ClampMin="250.0", Units="cm/s")) float SlideDownhillMinSpeed = 800.0f;
+    // Steepest reference angle (deg) where downhill slide speed reaches SlideMaxSpeed.
+    UPROPERTY(EditDefaultsOnly, Category = "FPS Movement|Slide", meta=(ClampMin="15.0", ClampMax="45.0", Units="deg")) float SlideDownhillFullSpeedAngleDeg = 28.0f;
     UPROPERTY(EditDefaultsOnly, Category = "FPS Movement|Slide") float SlideFriction = 1.5f;
     UPROPERTY(EditDefaultsOnly, Category = "FPS Movement|Slide") float SlideMaximumTime = 2.0f;
     UPROPERTY(EditDefaultsOnly, Category = "FPS Movement|Slide") float SlideBoostCooldown = 2.0f;
@@ -699,6 +713,7 @@ private:
     void RefreshMovementState();
     void StartSlide();
     void StopSlide(bool bTryToStand);
+    float EffectiveSlideMaxSpeed() const;
     void TryCowboyReload();
     void TryBufferedJump();
     void UpdateSlide(float DeltaSeconds);

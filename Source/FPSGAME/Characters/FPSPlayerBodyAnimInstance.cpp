@@ -948,12 +948,12 @@ struct FProxy : FAnimInstanceProxy
     FAnimNode_TwoWayBlend FurnitureBlend;
     FFurnitureMirrorLayer FurnitureMirror;
     FFurnitureFloorLayer FurnitureFloor;
-    FAnimNode_SequenceEvaluator_Standalone Idle,Neutral,WalkA,WalkB,JogA,JogB,Air,Action,Death,Grip,Sword,StaffCast,StaffCarry,BookCarry,BookPush,Consume,BowNative;
+    FAnimNode_SequenceEvaluator_Standalone Idle,Neutral,WalkA,WalkB,JogA,JogB,AirJump,AirFall,AirLand,Action,Death,Grip,Sword,StaffCast,StaffCarry,BookCarry,BookPush,Consume,BowNative;
     FAnimNode_SequenceEvaluator_Standalone Traversal;
     UAnimSequence* NativeBowAsset=nullptr;
     FTraversalLayer TraversalLayer;
     FTraversalPlayback TraversalPlayback;
-    FAnimNode_TwoWayBlend Walk,Jog,Pace,Movement,AirBlend,DeathBlend;
+    FAnimNode_TwoWayBlend Walk,Jog,Pace,Movement,AirFallBlend,AirLandBlend,AirBlend,DeathBlend;
     FUpperLayer Upper,AirHold;
     FControls Controls;
     UAnimSequence* SwordAsset=nullptr;
@@ -977,7 +977,9 @@ struct FProxy : FAnimInstanceProxy
         Jog.A.SetLinkNode(&JogA);Jog.B.SetLinkNode(&JogB);
         Pace.A.SetLinkNode(&Walk);Pace.B.SetLinkNode(&Jog);
         Movement.A.SetLinkNode(&Idle);Movement.B.SetLinkNode(&Pace);
-        AirBlend.A.SetLinkNode(&Movement);AirBlend.B.SetLinkNode(&Air);
+        AirFallBlend.A.SetLinkNode(&AirJump);AirFallBlend.B.SetLinkNode(&AirFall);
+        AirLandBlend.A.SetLinkNode(&AirFallBlend);AirLandBlend.B.SetLinkNode(&AirLand);
+        AirBlend.A.SetLinkNode(&Movement);AirBlend.B.SetLinkNode(&AirLandBlend);
         AirHold.Base.SetLinkNode(&AirBlend);AirHold.Upper.SetLinkNode(&Idle);
         Upper.Base.SetLinkNode(&AirHold);Upper.Upper.SetLinkNode(&Action);
         Controls.Source.SetLinkNode(&Upper);Controls.Neutral.SetLinkNode(&Neutral);Controls.Grip.SetLinkNode(&Grip);
@@ -997,7 +999,7 @@ struct FProxy : FAnimInstanceProxy
     virtual FAnimNode_Base* GetCustomRootNode() override {return &DeathBlend;}
     virtual void GetCustomNodes(TArray<FAnimNode_Base*>& Nodes) override
     {Nodes.Append({&Furniture,&FurnitureMirror,&FurnitureBlend,&FurnitureFloor,&Idle,&Neutral,&WalkA,&WalkB,&JogA,&JogB,&Walk,&Jog,&Pace,&Movement,
-        &Air,&AirBlend,&AirHold,&Action,&Upper,&Grip,&Sword,&StaffCast,&StaffCarry,&BookCarry,&BookPush,&Consume,&BowNative,&Controls,&Traversal,&TraversalLayer,&Death,&DeathBlend});}
+        &AirJump,&AirFall,&AirLand,&AirFallBlend,&AirLandBlend,&AirBlend,&AirHold,&Action,&Upper,&Grip,&Sword,&StaffCast,&StaffCarry,&BookCarry,&BookPush,&Consume,&BowNative,&Controls,&Traversal,&TraversalLayer,&Death,&DeathBlend});}
     virtual void PreUpdate(UAnimInstance* Instance,float Delta) override
     {
         FAnimInstanceProxy::PreUpdate(Instance,Delta);
@@ -1070,8 +1072,14 @@ struct FProxy : FAnimInstanceProxy
         Controls.GaitPhase=GaitCycles;
         Set(WalkA,WA,Timing(WA).Sample(GaitCycles),true);Set(WalkB,WB,Timing(WB).Sample(GaitCycles),true);
         Set(JogA,JA,Timing(JA).Sample(GaitCycles),true);Set(JogB,JB,Timing(JB).Sample(GaitCycles),true);
-        const bool Landing=!D->bFalling&&D->LandTime<.22f;
-        Set(Air,Clip(Landing?TEXT("Land"):(D->VerticalSpeed>0.f?TEXT("Jump"):TEXT("Fall"))),Landing?D->LandTime:D->AirTime,!Landing&&D->VerticalSpeed<=0.f);
+        UAnimSequence* JumpClip=(D->bAirRunJump&&Clip(TEXT("JumpRun")))?Clip(TEXT("JumpRun")):Clip(TEXT("Jump"));
+        UAnimSequence* FallClip=Clip(TEXT("Fall"));
+        UAnimSequence* LandClip=Clip(TEXT("Land"));
+        Set(AirJump,JumpClip?JumpClip:IdleClip,D->AirTime,false);
+        Set(AirFall,FallClip?FallClip:(JumpClip?JumpClip:IdleClip),D->FallTime,true);
+        Set(AirLand,LandClip?LandClip:IdleClip,D->LandTime,false);
+        AirFallBlend.Alpha=D->AirFallAlpha;
+        AirLandBlend.Alpha=D->AirLandAlpha;
         AirBlend.Alpha=D->AirAlpha*(1.f-D->MotionAlpha);
         AirHold.Weight=(Family!=TEXT("Unarmed"))?AirBlend.Alpha:0.f;
         const bool Reload=D->UpperState.Action==EFPSBodyAction::Reload||D->UpperState.Action==EFPSBodyAction::ReloadEmpty;
@@ -1361,9 +1369,49 @@ void UFPSPlayerBodyAnimInstance::NativeUpdateAnimation(float Delta)
     AimAlpha=FMath::FInterpTo(AimAlpha,BodyState.bAiming?1.f:0.f,Dt,12.f);
     const bool Sprint=BodyState.bSprinting&&BodyState.Action==EFPSBodyAction::None&&!BodyState.bCrouched&&!SpecialMove;
     SprintAlpha=FMath::FInterpTo(SprintAlpha,Sprint?1.f:0.f,Dt,10.f);
-    if(bFalling){AirTime+=Dt;LandTime=1.f;}else{if(bPreviouslyFalling)LandTime=0.f;else LandTime+=Dt;AirTime=0.f;}
+    if(bFalling)
+    {
+        if(!bPreviouslyFalling)
+        {
+            AirTime=0.f;FallTime=0.f;PeakFallSpeed=0.f;
+            bAirWalkedOffLedge=VerticalSpeed<=120.f;
+            bAirRunJump=!bAirWalkedOffLedge&&Speed>=200.f;
+            AirFallAlpha=bAirWalkedOffLedge?1.f:0.f;
+            AirLandAlpha=0.f;bLandingActive=false;
+        }
+        else AirTime+=Dt;
+        PeakFallSpeed=FMath::Max(PeakFallSpeed,FMath::Max(0.f,-VerticalSpeed));
+        const bool bWantFall=bAirWalkedOffLedge||VerticalSpeed<=110.f||AirTime>=.34f;
+        if(bWantFall)
+        {
+            FallTime+=Dt;
+            AirFallAlpha=FMath::FInterpConstantTo(AirFallAlpha,1.f,Dt,6.5f);
+        }
+        else AirFallAlpha=FMath::FInterpConstantTo(AirFallAlpha,0.f,Dt,10.f);
+        AirLandAlpha=FMath::FInterpConstantTo(AirLandAlpha,0.f,Dt,18.f);
+        LandTime=1.f;
+    }
+    else
+    {
+        if(bPreviouslyFalling)
+        {
+            LandTime=0.f;bLandingActive=true;
+            const float DropExtra=FMath::Clamp((PeakFallSpeed-650.f)/800.f,0.f,.10f);
+            LandDuration=(Speed>80.f?.28f:.46f)+DropExtra;
+        }
+        else if(bLandingActive)
+        {
+            LandTime+=Dt;
+            if(LandTime>=LandDuration&&AirAlpha<=ZERO_ANIMWEIGHT_THRESH)bLandingActive=false;
+        }
+        else LandTime+=Dt;
+        if(bLandingActive)AirLandAlpha=FMath::FInterpConstantTo(AirLandAlpha,1.f,Dt,22.f);
+        AirTime=0.f;
+    }
     bPreviouslyFalling=bFalling;
-    AirAlpha=FMath::FInterpTo(AirAlpha,bFalling||LandTime<.16f?1.f:0.f,Dt,14.f);
+    const bool bKeepAirWeight=bFalling||(bLandingActive&&LandTime<LandDuration*.72f);
+    const float AirBlendRate=bFalling?18.f:(Speed>80.f?12.f:9.f);
+    AirAlpha=FMath::FInterpTo(AirAlpha,bKeepAirWeight?1.f:0.f,Dt,AirBlendRate);
     const bool Gun=BodyState.Family==TEXT("Rifle")||BodyState.Family==TEXT("Pistol");
     const bool HasUpper=Gun&&!BodyState.bDual&&(BodyState.Action==EFPSBodyAction::Reload||BodyState.Action==EFPSBodyAction::ReloadEmpty||BodyState.Action==EFPSBodyAction::Equip);
     if(HasUpper)UpperState=BodyState;

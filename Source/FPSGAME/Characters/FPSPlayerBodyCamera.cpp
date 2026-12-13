@@ -1,6 +1,7 @@
 #include "FPSPlayerBodyComponent.h"
 #include "../UI/FPSPerformanceMetrics.h"
 #include "../Movement/FPSFurnitureRestComponent.h"
+#include "../Movement/PlayerKnockdownComponent.h"
 #include "../Movement/HorseRiderComponent.h"
 #include "../Movement/StableRidingHorse.h"
 #include "../FPSGAMECharacter.h"
@@ -83,13 +84,10 @@ void AFPSGAMECharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
         if(IsLocallyControlled())
             if(const auto* Ride=FindComponentByClass<UHorseRiderComponent>();Ride&&Ride->Active())
             {
-                OutResult.Location+=Ride->SaddleViewCorrection();
-                if(!Body->IsThirdPersonViewEnabled())
-                {
-                    const float Aim=Bow&&Bow->IsEquipped()?Bow->AimZoomAlpha():CameraADSFactor;
-                    OutResult.Location+=Ride->SeatedViewOffset()*FMath::Clamp(CameraMotionScale/.45f,0.f,1.5f)
-                        *(1.f-FMath::SmoothStep(0.f,1.f,Aim));
-                }
+                // In first person, saddle stabilization and seated inertia are applied directly to
+                // FirstPersonCamera in UpdateCamera so CalcCamera matches 1P sights and firing traces identically.
+                if(Body->IsThirdPersonViewEnabled())
+                    OutResult.Location+=Ride->SaddleViewCorrection();
             }
         Body->ConstrainCloseCameraPoint(OutResult.Location);
         Body->ApplyCameraView(OutResult);Body->ApplyReactionCamera(DeltaTime,OutResult);
@@ -112,7 +110,7 @@ void UFPSPlayerBodyComponent::UpdateCloseCameraClearance(float Delta)
 {
     AppliedCloseCameraOffset=FVector::ZeroVector;
     if(!Character.IsValid()||!Character->IsLocallyControlled()||!Character->FirstPersonCamera||IsThirdPersonViewEnabled()
-        ||IsDeathViewActive()||UFPSFurnitureRestComponent::IsResting(Character.Get())||IsWorkstationIdle()||Character->IsTraversing())
+        ||IsDeathViewActive()||UFPSFurnitureRestComponent::IsResting(Character.Get())||UPlayerKnockdownComponent::IsKnockedDown(Character.Get())||IsWorkstationIdle()||Character->IsTraversing())
     {
         CloseCameraClearanceOffset=FVector::ZeroVector;
         return;
@@ -141,7 +139,7 @@ void UFPSPlayerBodyComponent::UpdateCloseCameraClearance(float Delta)
 void UFPSPlayerBodyComponent::ConstrainCloseCameraPoint(FVector& WorldPoint) const
 {
     if(!Character.IsValid()||!Character->IsLocallyControlled()||IsThirdPersonViewEnabled()
-        ||IsDeathViewActive()||UFPSFurnitureRestComponent::IsResting(Character.Get())||IsWorkstationIdle()||Character->IsTraversing())
+        ||IsDeathViewActive()||UFPSFurnitureRestComponent::IsResting(Character.Get())||UPlayerKnockdownComponent::IsKnockedDown(Character.Get())||IsWorkstationIdle()||Character->IsTraversing())
         return;
     ResolveHorseCameraPoint(*Character,WorldPoint);
 }
@@ -238,7 +236,7 @@ void UFPSPlayerBodyComponent::ApplyCameraView(FMinimalViewInfo& View)
 {
     if(ApplyDeathCameraView(View))return;
     bool bClose=false;
-    if(Character.IsValid()&&!IsThirdPersonViewEnabled()&&!IsDeathViewActive()&&!UFPSFurnitureRestComponent::IsResting(Character.Get()))
+    if(Character.IsValid()&&!IsThirdPersonViewEnabled()&&!IsDeathViewActive()&&!UFPSFurnitureRestComponent::IsResting(Character.Get())&&!UPlayerKnockdownComponent::IsKnockedDown(Character.Get()))
     {
         const bool bHasLowerBody=FirstPersonLowerBody&&ShouldShowFirstPersonLowerBody();
         const bool bCheckTorso=UHorseRiderComponent::IsRiding(Character.Get())

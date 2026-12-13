@@ -82,6 +82,21 @@ bool UPlayerKnockdownComponent::IsKnockedDown(const AActor* Owner)
     return Found&&Found->IsRunning();
 }
 
+const USceneComponent* UPlayerKnockdownComponent::ViewmodelFrame(const AActor* Owner,const USceneComponent* FallbackCamera,const USceneComponent* Component)
+{
+    if(const auto* Found=Find(Owner);Found&&Found->bActive&&Found->ViewmodelDropRoot
+        &&(!Component||Component->IsAttachedTo(Found->ViewmodelDropRoot)))
+        return Found->ViewmodelDropRoot.Get();
+    return FallbackCamera;
+}
+
+USceneComponent* UPlayerKnockdownComponent::MutableViewmodelFrame(const AActor* Owner,USceneComponent* FallbackCamera)
+{
+    if(auto* Found=Find(Owner);Found&&Found->bActive&&Found->ViewmodelDropRoot)
+        return Found->ViewmodelDropRoot.Get();
+    return FallbackCamera;
+}
+
 bool UPlayerKnockdownComponent::HidesOwnerLowerBody(const AActor* Owner)
 {
     const auto* Found=Find(Owner);
@@ -437,6 +452,7 @@ void UPlayerKnockdownComponent::ApplyCamera(UCameraComponent& Camera)
     auto* Pawn=Cast<AFPSGAMECharacter>(GetOwner());
     if(!Pawn||!Pawn->IsLocallyControlled()||!Pawn->GetCapsuleComponent())return;
     const float T=Age();
+    SyncViewmodelDrop();
     if(ViewmodelDropRoot&&!DroppedViewmodels.IsEmpty())ViewmodelDropRoot->SetRelativeTransform(PlayerKnockdownMotion::ViewmodelDrop(T));
     const UFPSPlayerBodyComponent* Body=CachedBody.Get();
     const FVector Base=Camera.GetComponentLocation();
@@ -486,31 +502,46 @@ void UPlayerKnockdownComponent::BeginViewmodelDrop()
 {
     auto* Pawn=Cast<AFPSGAMECharacter>(GetOwner());
     UCameraComponent* Camera=Pawn?Pawn->FirstPersonCamera.Get():nullptr;
-    if(!Camera||!DroppedViewmodels.IsEmpty())return;
-    // A weapon with its own knockdown clip keeps it: the camera child that carries the sword arms stays.
-    const USceneComponent* Keep=nullptr;
-    if(const auto* Sword=Pawn->FindComponentByClass<URuneSwordComponent>();Sword&&Sword->IsEquipped())
-        for(const USceneComponent* Node=Sword->ArmsMesh();Node;Node=Node->GetAttachParent())
-            if(Node->GetAttachParent()==Camera){Keep=Node;break;}
+    if(!Camera)return;
     if(!ViewmodelDropRoot)
     {
         ViewmodelDropRoot=NewObject<USceneComponent>(Pawn,TEXT("KnockdownViewmodelDrop"),RF_Transient);
         ViewmodelDropRoot->SetupAttachment(Camera);ViewmodelDropRoot->RegisterComponent();
     }
-    ViewmodelDropRoot->SetRelativeTransform(FTransform::Identity);
-    TArray<USceneComponent*> Children;Camera->GetChildrenComponents(false,Children);
-    for(USceneComponent* Child:Children)
+    ViewmodelDropRoot->SetRelativeTransform(PlayerKnockdownMotion::ViewmodelDrop(Age()));
+    SyncViewmodelDrop();
+}
+
+void UPlayerKnockdownComponent::SyncViewmodelDrop()
+{
+    auto* Pawn=Cast<AFPSGAMECharacter>(GetOwner());
+    UCameraComponent* Camera=Pawn?Pawn->FirstPersonCamera.Get():nullptr;
+    if(!Camera||!ViewmodelDropRoot)return;
+    // A weapon with its own knockdown clip keeps it: the camera child that carries the sword arms stays.
+    const USceneComponent* Keep=nullptr;
+    if(const auto* Sword=Pawn->FindComponentByClass<URuneSwordComponent>();Sword&&Sword->IsEquipped()&&Sword->IsKnockdownPose())
+        for(const USceneComponent* Node=Sword->ArmsMesh();Node;Node=Node->GetAttachParent())
+            if(Node->GetAttachParent()==Camera){Keep=Node;break;}
+    TArray<USceneComponent*> ToDrop;
+    for(USceneComponent* Child:Camera->GetAttachChildren())
     {
         if(!Child||Child==ViewmodelDropRoot||Child==Keep)continue;
         // Only first-person presentation: owner-only primitives somewhere below this child.
         bool bViewmodel=false;
-        TArray<USceneComponent*> Subtree;Child->GetChildrenComponents(true,Subtree);Subtree.Add(Child);
-        for(const USceneComponent* Node:Subtree)
-            if(const auto* Primitive=Cast<UPrimitiveComponent>(Node);Primitive&&Primitive->bOnlyOwnerSee){bViewmodel=true;break;}
-        if(!bViewmodel)continue;
+        if(const auto* RootPrim=Cast<UPrimitiveComponent>(Child);RootPrim&&RootPrim->bOnlyOwnerSee)bViewmodel=true;
+        else
+        {
+            TArray<USceneComponent*> Subtree;Child->GetChildrenComponents(true,Subtree);
+            for(const USceneComponent* Node:Subtree)
+                if(const auto* SubPrim=Cast<UPrimitiveComponent>(Node);SubPrim&&SubPrim->bOnlyOwnerSee){bViewmodel=true;break;}
+        }
+        if(bViewmodel)ToDrop.Add(Child);
+    }
+    for(USceneComponent* Child:ToDrop)
+    {
         // Keep the relative transform: each weapon still animates its own component, now inside the drop root.
         Child->AttachToComponent(ViewmodelDropRoot,FAttachmentTransformRules::KeepRelativeTransform);
-        DroppedViewmodels.Add(Child);
+        DroppedViewmodels.AddUnique(Child);
     }
 }
 

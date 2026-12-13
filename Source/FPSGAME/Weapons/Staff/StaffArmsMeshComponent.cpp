@@ -7,6 +7,7 @@
 #include "../../Skills/FPSQuickCombatComponent.h"
 #include "../../Skills/FPSFireballComponent.h"
 #include "../../FPSGAMECharacter.h"
+#include "../../Movement/PlayerKnockdownComponent.h"
 #include "GameFramework/Character.h"
 #include "Camera/CameraComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -73,7 +74,8 @@ void UStaffArmsMeshComponent::FinalizeBoneTransform()
             for(int32 I=0;I<Pose.Num();++I)
             {const int32 P=Skeleton.GetParentIndex(I);if(P>=0)Pose[I]=Pose[I]*Pose[P];}
 
-            const FTransform CameraToMesh=Camera->GetComponentTransform().GetRelativeTransform(GetComponentTransform());
+            const USceneComponent* Frame=UPlayerKnockdownComponent::ViewmodelFrame(GetOwner(),Camera,this);
+            const FTransform CameraToMesh=Frame->GetComponentTransform().GetRelativeTransform(GetComponentTransform());
             // Read the assembly transform already applied by this weapon tick.
             // Equip, movement, casts and melee share the exact current contact.
             const FTransform Grip=Weapon->AssemblyRoot()->GetRelativeTransform();

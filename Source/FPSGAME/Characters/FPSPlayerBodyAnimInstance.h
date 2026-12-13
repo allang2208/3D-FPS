@@ -33,13 +33,23 @@ public:
     float SprintAlpha = 0.f;
     float AirAlpha = 0.f;
     float AirTime = 0.f;
+    float FallTime = 0.f;
     float LandTime = 1.f;
+    float AirFallAlpha = 0.f;
+    float AirLandAlpha = 0.f;
+    float LandDuration = 0.46f;
+    float PeakFallSpeed = 0.f;
     bool bPreviouslyFalling = false;
+    bool bAirRunJump = false;
+    bool bAirWalkedOffLedge = false;
+    bool bLandingActive = false;
     FVector PoseScale = FVector::OneVector;
     virtual void NativeUpdateAnimation(float DeltaSeconds) override;
     // Game-thread equipment adapter; the proxy copies these before evaluation.
     TArray<FTransform> EquipmentFingers;
     uint8 EquipmentGripHands = 0;
+    /** Bit 0 = right hand holds an attached world weapon, bit 1 = left hand holds one (excludes bare fists/empty support hands). */
+    uint8 HeldWeaponHands = 0;
     bool bShieldEquipment = false;
     bool bHasShieldMount = false;
     FTransform ShieldMountInHandL = FTransform::Identity;

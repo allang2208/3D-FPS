@@ -11,7 +11,7 @@ float UHorseRiderComponent::EyeHeightOffset() const
     if(!Active())return 0.f;
     // The character root already follows the stirrup and saddle. Only the lean
     // and gait need an eye offset on top of the standard anatomical camera.
-    return EyeBob*GaitViewScale-6.f*FMath::Sin(PI*MountAmount());
+    return EyeBob*GaitViewScale*(1.f-FirstPersonADSAimWeight())-6.f*FMath::Sin(PI*MountAmount());
 }
 
 namespace RiderPose
@@ -24,33 +24,44 @@ namespace RiderPose
         if(Angle<=FMath::DegreesToRadians(LimitDegrees))return Goal;
         return FQuat::Slerp(Neutral,Goal,FMath::DegreesToRadians(LimitDegrees)/Angle).GetNormalized();
     }
-    // Solve in component space from bone lengths; pole points distinguish elbows from knees.
+    // Solve in component space using a true 1-DOF elbow hinge axis (matching Leg() & motion SKILL §7-8)
+    // so arms never accumulate wild axial shoulder/forearm twist during high flexion or buck-off flail.
     static void Solve(const FReferenceSkeleton& Ref,const TArray<FTransform>& Base,
         FName Upper,FName Lower,FName End,const FVector& Goal,const FVector& Pole,
         TArray<FJoint,TInlineAllocator<16>>& Joints)
     {
         const int32 A=Ref.FindBoneIndex(Upper),B=Ref.FindBoneIndex(Lower),C=Ref.FindBoneIndex(End);
         if(A==INDEX_NONE||B==INDEX_NONE||C==INDEX_NONE)return;
-        const FVector Hip=Base[A].GetLocation(),Knee=Base[B].GetLocation(),Tip=Base[C].GetLocation();
-        const FVector Axis=(Goal-Hip).GetSafeNormal();
+        const FVector Shoulder=Base[A].GetLocation(),Elbow=Base[B].GetLocation(),Wrist=Base[C].GetLocation();
+        const FVector Seg1=Elbow-Shoulder,Seg2=Wrist-Elbow;
+        const FVector Axis=(Goal-Shoulder).GetSafeNormal();
         const FVector Bend=FVector::VectorPlaneProject(Pole,Axis).GetSafeNormal();
         if(Axis.IsNearlyZero()||Bend.IsNearlyZero())return;
-        const double L1=(Knee-Hip).Size(),L2=(Tip-Knee).Size();
-        if(L1<1||L2<1)return;
-        // Ease into extension as the saddle moves past elbow reach. A straight-arm
-        // clamp snaps from a locked joint to deep flexion on the following frame.
-        const double Reach=L1+L2, SoftZone=Reach*.18, Limit=Reach*.985;
+        const double L1=Seg1.Size(),L2=Seg2.Size();
+        if(L1<1.||L2<1.)return;
+        // Ease smoothly into extension before full lock to avoid straight-arm snapping.
+        const double Reach=L1+L2,SoftZone=Reach*.18,Limit=Reach*.985;
         const double Start=Limit-SoftZone;
-        const double Requested=FMath::Max((Goal-Hip).Size(),FMath::Abs(L1-L2)+.01);
+        const double Requested=FMath::Max((Goal-Shoulder).Size(),FMath::Abs(L1-L2)+1.5);
         const double D=Requested<=Start?Requested:Limit-SoftZone*FMath::Exp(-(Requested-Start)/SoftZone);
         const double Along=(D*D+L1*L1-L2*L2)/(2.*D);
-        const FVector Joint=Hip+Axis*Along+Bend*FMath::Sqrt(FMath::Max(0.,L1*L1-Along*Along));
-        const FQuat UpperQ=FQuat::FindBetweenNormals((Knee-Hip).GetSafeNormal(),(Joint-Hip).GetSafeNormal());
-        const FQuat LowerQ=FQuat::FindBetweenNormals(UpperQ.RotateVector((Tip-Knee).GetSafeNormal()),
-            (Hip+Axis*D-Joint).GetSafeNormal())*UpperQ;
-        Joints.Add({A,UpperQ*Base[A].GetRotation()});
-        Joints.Add({B,LowerQ*Base[B].GetRotation()});
-        Joints.Add({C,LowerQ*Base[C].GetRotation()});
+        const FVector ToElbow=Axis*Along+Bend*FMath::Sqrt(FMath::Max(0.,L1*L1-Along*Along));
+        const FVector ToWrist=Axis*D-ToElbow;
+        // Derive consistent bind hinge axis perpendicular to the natural A-pose elbow bend plane.
+        FVector RestHinge=FVector::CrossProduct(Seg1.GetSafeNormal(),Seg2.GetSafeNormal());
+        if(RestHinge.SizeSquared()<1e-5)
+            RestHinge=FVector::CrossProduct(Seg1.GetSafeNormal(),FVector::UpVector);
+        RestHinge.Normalize();
+        FVector Hinge=FVector::CrossProduct(Axis,Bend).GetSafeNormal();
+        if(FVector::DotProduct(Hinge,RestHinge)<0.)Hinge*=-1.;
+        const FQuat UpperBind=FRotationMatrix::MakeFromXY(Seg1,RestHinge).ToQuat();
+        const FQuat LowerBind=FRotationMatrix::MakeFromXY(Seg2,RestHinge).ToQuat();
+        const FQuat UpperQ=(FRotationMatrix::MakeFromXY(ToElbow,Hinge).ToQuat()*UpperBind.Inverse()*Base[A].GetRotation()).GetNormalized();
+        const FQuat LowerQ=(FRotationMatrix::MakeFromXY(ToWrist,Hinge).ToQuat()*LowerBind.Inverse()*Base[B].GetRotation()).GetNormalized();
+        const FQuat HandQ=(LowerQ*Base[B].GetRotation().Inverse()*Base[C].GetRotation()).GetNormalized();
+        Joints.Add({A,UpperQ});
+        Joints.Add({B,LowerQ});
+        Joints.Add({C,HandQ});
     }
     // Keep the knee's hinge axis on the same side for both segments. Using two
     // independent shortest-arc swings loses the axial rotation at high hip flexion.
@@ -187,12 +198,14 @@ void UHorseRiderComponent::BuildContactPose(USkeletalMeshComponent& Mesh,TArray<
         if(A==INDEX_NONE||B==INDEX_NONE||C==INDEX_NONE||Ball==INDEX_NONE)continue;
         const bool Support=Left!=State.bFromRight;
         const FVector Out=Left?-R:R;
-        const float ToeOut=Left?-8.f:9.f;
+        const float ToeOut=Left?-18.f:19.f;
+        // R57: Heels-down (-7.0 deg) cavalry boot pitch seated on top of SK_Tack_Saddle_Mounted's stirrup tread bar.
+        const float BootPitchDeg=Seated?-7.0f:(Support?0.f:22.f*Flight);
         const FQuat BootTurn=FQuat(Axis(Z),FMath::DegreesToRadians(ToeOut*S(.2f,.8f)))*
-            FQuat(Axis(RiderRight),FMath::DegreesToRadians(Support?0.f:22.f*Flight));
+            FQuat(Axis(RiderRight),FMath::DegreesToRadians(BootPitchDeg));
         const FVector Toe=ReferenceCS[Ball].GetLocation()-ReferenceCS[C].GetLocation();
         const FVector Tread=Horse.Stirrup(Left);
-        const FVector SeatedFoot=Tread+Z*3.5f-Frame.TransformVector(BootTurn.RotateVector(Toe));
+        const FVector SeatedFoot=Tread+Z*2.8f-Frame.TransformVector(BootTurn.RotateVector(Toe));
         const FVector Planted=GroundFrame.TransformPosition(Bones[C].GetLocation());
         FVector Foot;
         if(Support)
@@ -212,9 +225,9 @@ void UHorseRiderComponent::BuildContactPose(USkeletalMeshComponent& Mesh,TArray<
             Foot=FMath::Lerp(Foot,SeatedFoot,S(.78f,.99f));
         }
         const float StepUp=Support?S(.05f,.22f)*(1.f-S(.40f,.63f)):0.f;
-        // Lead the swing with the knee. Let the foot trail the shin until it approaches the far iron.
+        // Lead the swing with the knee; seated knees abduct cleanly around SK_Tack_Saddle_Mounted's tailored leather flaps.
         const FVector StandingPole=RiderForward+RiderRight*(Left?-.20f:.20f);
-        const FVector RidingPole=F+Out*(Support?.32f:.45f);
+        const FVector RidingPole=F*(Seated?.30f:1.f)+Out*(Seated?1.00f:(Support?.45f:.52f))+Z*(Seated?.12f:0.f);
         const FVector Pole=FMath::Lerp(StandingPole,RidingPole,S(.10f,.72f))
             +Out*(Support?0.f:.75f*Flight)+(F*.30f+Z*.45f)*StepUp;
         RiderPose::Leg(ReferenceCS,A,B,C,Goal(Foot),Axis(Pole),RefFront,
@@ -268,6 +281,21 @@ void UHorseRiderComponent::BuildContactPose(USkeletalMeshComponent& Mesh,TArray<
         const bool bApplyUpperTilt=!UpperTilt.IsIdentity(1e-5f) && Spine1!=INDEX_NONE;
         const FVector SpinePivot=bApplyUpperTilt?(Bones[Spine1].GetLocation()+OffsetToSeat):FVector::ZeroVector;
 
+        // R56: Distribute horizontal aim-vs-horse yaw smoothly across spine_01..spine_04 so looking/aiming
+        // sideways or behind on horseback never wrings 90-150 deg into the single pelvis->spine_01 joint,
+        // while spine_05, clavicles, arms, hands and ik_hand_gun keep 100% exact aim/weapon alignment.
+        const int32 SpineBones[4]={
+            Ref.FindBoneIndex(TEXT("spine_01")),
+            Ref.FindBoneIndex(TEXT("spine_02")),
+            Ref.FindBoneIndex(TEXT("spine_03")),
+            Ref.FindBoneIndex(TEXT("spine_04")),
+        };
+        static constexpr float SpineHorseTwistShare[4]={0.76f,0.52f,0.28f,0.10f};
+        const float HorseRelYawDeg=FMath::Clamp(
+            FMath::FindDeltaAngleDegrees(Player->GetActorRotation().Yaw,Horse.GetActorRotation().Yaw),-155.f,155.f);
+        const FVector BodyUp=BodyFrame.InverseTransformVectorNoScale(FVector::UpVector).GetSafeNormal();
+        const bool bDistributeSpineTwist=FMath::Abs(HorseRelYawDeg)>1.0f && !BodyUp.IsNearlyZero();
+
         // Keep the complete evaluated weapon pose (including root-space weapon/hand IK,
         // spine correctives and melee windup). All of it receives the same seat translation.
         for(int32 I=1;I<Bones.Num();++I)
@@ -291,6 +319,19 @@ void UHorseRiderComponent::BuildContactPose(USkeletalMeshComponent& Mesh,TArray<
             else
             {
                 Bones[I].AddToTranslation(OffsetToSeat);
+                if(bDistributeSpineTwist)
+                {
+                    for(int32 SIdx=0;SIdx<4;++SIdx)
+                    {
+                        if(I==SpineBones[SIdx])
+                        {
+                            const FQuat TwistQ(BodyUp,FMath::DegreesToRadians(HorseRelYawDeg*SpineHorseTwistShare[SIdx]));
+                            Bones[I].SetLocation(HipInBody+TwistQ.RotateVector(Bones[I].GetLocation()-HipInBody));
+                            Bones[I].SetRotation((TwistQ*Bones[I].GetRotation()).GetNormalized());
+                            break;
+                        }
+                    }
+                }
                 if(bApplyUpperTilt)
                 {
                     Bones[I].SetLocation(SpinePivot+UpperTilt.RotateVector(Bones[I].GetLocation()-SpinePivot));

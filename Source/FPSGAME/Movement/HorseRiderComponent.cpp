@@ -16,6 +16,7 @@
 #include "Misc/Paths.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Camera/CameraComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameStateBase.h"
@@ -76,6 +77,7 @@ bool UHorseRiderComponent::IsCantering(const AActor* Actor)
 {
     const auto* Ride=Actor?Actor->FindComponentByClass<UHorseRiderComponent>():nullptr;
     return Ride&&Ride->State.Phase==ERiderPhase::Seated&&IsValid(Ride->State.Horse)&&
+        Ride->State.Horse->IsUsingCanterGait()&&
         Ride->State.Horse->GetVelocity().SizeSquared2D()>FMath::Square(325.f)&&
         FVector::DotProduct(Ride->State.Horse->GetVelocity(),Ride->State.Horse->GetActorForwardVector())>0.f;
 }
@@ -282,10 +284,12 @@ void UHorseRiderComponent::ApplyState()
     {
         if(auto* Previous=AppliedHorse.Get())
         {
+            RemoveTickPrerequisiteActor(Previous);
             RemoveTickPrerequisiteComponent(Previous->GetCharacterMovement());
             RemoveTickPrerequisiteComponent(Previous->GetMesh());
             StableRide::SetIgnoreHorseCapsules(*Pawn,Previous,false);
         }
+        Pawn->RemoveTickPrerequisiteComponent(this);
         Pawn->bUseControllerRotationYaw=bSavedControllerYaw;
         bApplied=false;
     }
@@ -293,6 +297,7 @@ void UHorseRiderComponent::ApplyState()
     {
         bApplied=true;
         AppliedHorse=State.Horse;
+        bCanter=false;
         LastDrive=FIntPoint::ZeroValue;bLastCanter=false;
         LastHeading=State.Horse->GetActorRotation().Yaw;
         EntryYawTravel=FMath::FindDeltaAngleDegrees(Pawn->GetControlRotation().Yaw,LastHeading);
@@ -304,8 +309,12 @@ void UHorseRiderComponent::ApplyState()
         Pawn->GetCharacterMovement()->StopMovementImmediately();
         Pawn->GetCharacterMovement()->DisableMovement();
         StableRide::SetIgnoreHorseCapsules(*Pawn,State.Horse.Get(),true);
+        AddTickPrerequisiteActor(State.Horse.Get());
         AddTickPrerequisiteComponent(State.Horse->GetCharacterMovement());
         AddTickPrerequisiteComponent(State.Horse->GetMesh());
+        // Order Pawn::Tick (UpdateCamera/UpdateViewmodel/ServiceHeldFire) after HorseRiderComponent
+        // so FirstPersonCamera and firing origins read this exact frame's saddle position and cancellation.
+        Pawn->AddTickPrerequisiteComponent(this);
         Pawn->GetMesh()->AddTickPrerequisiteComponent(this);
         SetComponentTickEnabled(true);
     }
@@ -314,12 +323,15 @@ void UHorseRiderComponent::ApplyState()
         bApplied=false;
         if(AppliedHorse.IsValid())
         {
+            RemoveTickPrerequisiteActor(AppliedHorse.Get());
             RemoveTickPrerequisiteComponent(AppliedHorse->GetCharacterMovement());
             RemoveTickPrerequisiteComponent(AppliedHorse->GetMesh());
             if(State.bLeapExit)DepartedHorse=AppliedHorse;
             else StableRide::SetIgnoreHorseCapsules(*Pawn,AppliedHorse.Get(),false);
         }
+        Pawn->RemoveTickPrerequisiteComponent(this);
         Pawn->GetMesh()->RemoveTickPrerequisiteComponent(this);
+        if(Pawn->FirstPersonCamera)RestoreFirstPersonCameraOffset(*Pawn->FirstPersonCamera);
         AppliedHorse.Reset();
         Pawn->bUseControllerRotationYaw=bSavedControllerYaw;
         const auto* Health=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
@@ -351,8 +363,9 @@ void UHorseRiderComponent::ApplyState()
                     Down->StartBuckOffAirborneLocal(State.ThrowVelocity,FMath::Min(Lag,.35f));
         }
         SetComponentTickEnabled(bAwaitingHorseImpact||DepartedHorse.IsValid());
-        ViewSeatHorse.Reset();ViewSeatCorrection=FVector::ZeroVector;ViewStrideWeight=0.f;
-        Axes=FVector2D::ZeroVector;bCanter=false;EyeBob=0;CanterEnvelope=0;EyeInertia=FVector::ZeroVector;SeatCompression=0.f;CanterRotation=FRotator::ZeroRotator;
+        ViewSeatHorse.Reset();ViewSeatCorrection=FVector::ZeroVector;FullSeatCorrection=FVector::ZeroVector;AppliedCameraRelativeOffset=FVector::ZeroVector;ViewStrideWeight=0.f;
+        Axes=FVector2D::ZeroVector;bCanter=false;EyeBob=0;CanterEnvelope=0;EyeInertia=FVector::ZeroVector;SeatCompression=0.f;
+        CanterRotation=FRotator::ZeroRotator;RideMotionRotation=FRotator::ZeroRotator;RideRearRotation=FRotator::ZeroRotator;
     }
     // The seated capsule already has MOVE_None. Combat uses the controller's
     // movement lock to detect interruptions, so only take our lock for the transfer.
@@ -387,16 +400,22 @@ FRotator UHorseRiderComponent::RiderFacing(float P) const
 }
 FVector UHorseRiderComponent::RiderRoot(float P) const
 {
-    const FVector SeatUp=State.Phase==ERiderPhase::Seated?State.Horse->GroundTilt().GetUpVector():FVector::UpVector;
-    const FVector Seat=State.Horse->Saddle()+SeatUp*6.f;
-    const FVector NearSide=State.Horse->GetActorRightVector()*(State.bFromRight?1.f:-1.f);
+    // Smoothly align with horse ground tilt from approach to saddle so hillside mounts never drift off the saddle.
+    const float TiltWeight=State.Phase==ERiderPhase::Seated?1.f:StableRide::Ease(P,.35f,.95f);
+    const FQuat Tilt=FQuat::Slerp(FQuat::Identity,State.Horse->GroundTilt(),TiltWeight).GetNormalized();
+    const FVector SeatUp=Tilt.GetUpVector();
+    const FVector SeatFwd=Tilt.RotateVector(State.Horse->GetActorForwardVector());
+    const FVector NearSide=Tilt.RotateVector(State.Horse->GetActorRightVector())*(State.bFromRight?1.f:-1.f);
+    // R57: Align seated pelvis cleanly onto the active saddle seat (+11.5 cm for tack saddle, +9.0 cm bare/default).
+    const bool bHasTackSaddle=(State.Horse->GetEquippedTackMask()&(1u<<1))!=0;
+    const FVector Seat=State.Horse->Saddle()+SeatFwd*2.5f+SeatUp*(bHasTackSaddle?11.5f:9.0f);
     const FVector Approach=State.Ground;
-    const FVector AboveStirrup=Seat+NearSide*35.f+State.Horse->GetActorForwardVector()*7.f+FVector(0,0,15);
+    const FVector AboveStirrup=Seat+NearSide*34.f+SeatFwd*4.f+SeatUp*13.f;
     // Load the ground leg before rising into the near iron; land with flexed knees on descent.
-    const float Load=StableRide::Ease(P,.14f,.28f)*(1.f-StableRide::Ease(P,.28f,.46f));
-    const FVector Loaded=Approach-FVector(0,0,(State.Phase==ERiderPhase::Dismounting?8.f:5.f)*Load);
-    const FVector Stand=FMath::Lerp(Loaded,AboveStirrup,StableRide::Ease(P,.31f,.64f));
-    return FMath::Lerp(Stand,Seat,StableRide::Ease(P,.57f,.99f));
+    const float Load=StableRide::Ease(P,.12f,.26f)*(1.f-StableRide::Ease(P,.26f,.44f));
+    const FVector Loaded=Approach-FVector(0,0,(State.Phase==ERiderPhase::Dismounting?7.f:5.f)*Load);
+    const FVector Stand=FMath::Lerp(Loaded,AboveStirrup,StableRide::Ease(P,.28f,.60f));
+    return FMath::Lerp(Stand,Seat,StableRide::Ease(P,.54f,.96f));
 }
 void UHorseRiderComponent::UpdateInput()
 {
@@ -406,6 +425,7 @@ void UHorseRiderComponent::UpdateInput()
     const FViewport* Viewport=Client?Client->Viewport:nullptr;
     const bool bHasFocus=!Viewport || Viewport->HasFocus() || Viewport->HasMouseCapture();
     const bool Allowed=PC&&bHasFocus&&!PC->bShowMouseCursor&&!PC->IsGameMenuOpen()&&(!Tool||!Tool->IsLeapStrikeActive());
+    if(!Allowed){bCanter=false;Axes=FVector2D::ZeroVector;}
     const FIntPoint Drive=Allowed?FIntPoint(FMath::RoundToInt(Axes.X*100),FMath::RoundToInt(Axes.Y*100)):FIntPoint::ZeroValue;
     const bool Fast=Allowed&&bCanter;
     if(Drive==LastDrive&&Fast==bLastCanter)return;
@@ -631,19 +651,25 @@ void UHorseRiderComponent::TickComponent(float Delta,ELevelTick Type,FActorCompo
         }
         const bool bStride=!Horse->InJump() && (bWalking || Canter);
         ViewStrideWeight=FMath::FInterpConstantTo(ViewStrideWeight,bStride?1.f:0.f,Delta,7.5f);
-        if (!bStride && ViewStrideWeight<=0.f && !Horse->InJump()) RestSeatLocal=SeatLocal;
-        ViewSeatCorrection=Horse->GroundTilt().RotateVector(MeshWorld.TransformVector(RestSeatLocal-SeatLocal))*((1.f-GaitViewScale)*ViewStrideWeight);
+        // Lock the neutral rest saddle anchor while aiming down sights in 1P so even idle breathing
+        // and Idle <-> Walk/RunStart/Canter transitions cannot shift the sightline or impact point.
+        const bool bLockRestSeat = FirstPersonADSAimWeight() > 0.01f;
+        if (!bStride && ViewStrideWeight<=0.f && !Horse->InJump() && !bLockRestSeat) RestSeatLocal=SeatLocal;
+        const FVector RawSeatCorrection=Horse->GroundTilt().RotateVector(MeshWorld.TransformVector(RestSeatLocal-SeatLocal));
+        ViewSeatCorrection=RawSeatCorrection*((1.f-GaitViewScale)*ViewStrideWeight);
+        FullSeatCorrection=!Horse->IsRetreating()?RawSeatCorrection:ViewSeatCorrection;
     }
     else
     {
         ViewSeatHorse.Reset();
         ViewStrideWeight=0.f;
         ViewSeatCorrection=FVector::ZeroVector;
+        FullSeatCorrection=FVector::ZeroVector;
     }
     const float WalkBob=bWalking?2.f*FMath::Sin(2.f*Phase):0.f;
     EyeBob=FMath::Lerp(EyeBob,WalkBob,Alpha);
     // Keep the seat, rider and rendered eye on the evaluated stride, including remote mounts.
-    const float Walk=bWalking?FMath::Max(FMath::Clamp(Speed/220.f,0.f,1.f),.35f*FMath::Abs(Horse->GetPivotWeight())):0.f;
+    const float Walk=bWalking?FMath::Max(FMath::Clamp(Speed/180.f,0.f,1.f),.35f*FMath::Abs(Horse->GetPivotWeight())):0.f;
     const float Bounce=FMath::Sin(Phase-.42f);
     const float Run=Canter?CanterEnvelope:0.f;
     const float RearP=(State.Phase==ERiderPhase::Seated && Horse->IsRetreating())
@@ -681,7 +707,43 @@ void UHorseRiderComponent::TickComponent(float Delta,ELevelTick Type,FActorCompo
         ? FMath::Clamp(Horse->GetTurnRateDegrees()*FMath::Clamp(Speed/1160.f,0.f,1.f)*.035f,-2.8f,2.8f) : 0.f;
     const FRotator Beat=Canter?FRotator(.72f*FMath::Cos(Phase)-.18f*FMath::Sin(2.f*Phase),0,
         .30f*FMath::Sin(Phase)):FRotator::ZeroRotator;
-    CanterRotation=FMath::Lerp(CanterRotation,Beat*CanterEnvelope+FRotator(0.f,0.f,TurnBankView)+RearKick+JumpKick,Alpha);
+    RideMotionRotation=FMath::Lerp(RideMotionRotation,Beat*CanterEnvelope+FRotator(0.f,0.f,TurnBankView)+JumpKick,Alpha);
+    RideRearRotation=FMath::Lerp(RideRearRotation,RearKick,Alpha);
+    CanterRotation=RideMotionRotation+RideRearRotation;
+}
+bool UHorseRiderComponent::IsSeatedOnMount() const
+{
+    return State.Phase==ERiderPhase::Seated && IsValid(State.Horse);
+}
+float UHorseRiderComponent::FirstPersonADSAimWeight() const
+{
+    return Player.IsValid()?Player->GetMountedFirstPersonADSAimWeight():0.f;
+}
+FRotator UHorseRiderComponent::MountedCameraRotation(float ADSAimWeight) const
+{
+    const float ClampedAim=FMath::Clamp(ADSAimWeight,0.f,1.f);
+    return (RideMotionRotation*(1.f-ClampedAim)+RideRearRotation*(1.f-.8f*ClampedAim))*GaitViewScale;
+}
+void UHorseRiderComponent::RestoreFirstPersonCameraOffset(UCameraComponent& Camera)
+{
+    if(!AppliedCameraRelativeOffset.IsNearlyZero())
+    {
+        Camera.SetRelativeLocation(Camera.GetRelativeLocation()-AppliedCameraRelativeOffset);
+        AppliedCameraRelativeOffset=FVector::ZeroVector;
+    }
+}
+void UHorseRiderComponent::ApplyFirstPersonCameraOffset(UCameraComponent& Camera,float ADSAimWeight,float MotionScale)
+{
+    AppliedCameraRelativeOffset=FVector::ZeroVector;
+    if(State.Phase!=ERiderPhase::Seated || !IsValid(State.Horse))return;
+    const float ClampedAim=FMath::Clamp(ADSAimWeight,0.f,1.f);
+    const FVector SeatFix=FMath::Lerp(ViewSeatCorrection,FullSeatCorrection,ClampedAim);
+    const FVector InertiaFix=SeatedViewOffset()*FMath::Clamp(MotionScale/.45f,0.f,1.5f)*(1.f-ClampedAim);
+    const FVector WorldOffset=SeatFix+InertiaFix;
+    if(WorldOffset.IsNearlyZero(1e-4f))return;
+    const FVector BeforeRel=Camera.GetRelativeLocation();
+    Camera.SetWorldLocation(Camera.GetComponentLocation()+WorldOffset);
+    AppliedCameraRelativeOffset=Camera.GetRelativeLocation()-BeforeRel;
 }
 void UHorseRiderComponent::EndPlay(EEndPlayReason::Type Reason)
 {

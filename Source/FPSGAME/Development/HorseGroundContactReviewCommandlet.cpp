@@ -5,6 +5,14 @@
 #include "../Movement/StableHorseAnimInstance.h"
 #include "../Movement/HorseRiderComponent.h"
 #include "../FPSGAMECharacter.h"
+#include "../FPSGAMEPlayerController.h"
+#include "../Characters/FPSPlayerBodyComponent.h"
+#include "../Weapons/Bow/BowWeaponComponent.h"
+#include "../Weapons/Bow/BowPartComponent.h"
+#include "../Combat/RangedAttackQuery.h"
+#include "Camera/CameraComponent.h"
+#include "Camera/CameraTypes.h"
+#include "Engine/LocalPlayer.h"
 #include "Serialization/JsonSerializer.h"
 #include "../Monsters/MonsterSurfaceAudit.h"
 #include "Components/BoxComponent.h"
@@ -14,6 +22,7 @@
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Animation/AnimSequence.h"
+#include "Animation/AnimSingleNodeInstance.h"
 #include "AssetCompilingManager.h"
 #include "Misc/FileHelper.h"
 
@@ -59,6 +68,421 @@ int32 UHorseGroundContactReviewCommandlet::Main(const FString& Params)
     using namespace HorseContactReview;
     FString Dir;if(!FParse::Value(*Params,TEXT("Output="),Dir))return 1;
     IFileManager::Get().MakeDirectory(*Dir,true);
+    if(FParse::Param(*Params,TEXT("MountedADSAudit")))
+    {
+        const auto Settings=UWorld::InitializationValues().AllowAudioPlayback(false).CreatePhysicsScene(true)
+            .RequiresHitProxies(false).CreateNavigation(false).CreateAISystem(false).ShouldSimulatePhysics(false).SetTransactional(false);
+        auto* World=UWorld::CreateWorld(EWorldType::Game,false,TEXT("MountedADSAudit"),nullptr,true,ERHIFeatureLevel::Num,&Settings);
+        if(!World)return 2;
+        GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
+        World->InitializeActorsForPlay(FURL());
+        AddSurface(*World,{-2000.,0.,0.},{20000.,0.,0.});
+        {
+            auto* Wall=World->SpawnActor<AActor>();
+            auto* Box=NewObject<UBoxComponent>(Wall);
+            Wall->AddInstanceComponent(Box);Wall->SetRootComponent(Box);
+            Box->SetBoxExtent(FVector(25.,4000.,2000.));
+            Box->SetCollisionProfileName(TEXT("BlockAll"));
+            Box->SetWorldLocation(FVector(18000.,0.,1000.));
+            Box->RegisterComponent();
+        }
+        World->GetPhysicsScene()->EnsureCollisionTreeIsBuilt(World);
+        auto* Horse=World->SpawnActor<AStableRidingHorse>(FVector(0.,0.,98.),FRotator::ZeroRotator);
+        auto* Pawn=World->SpawnActor<AFPSGAMECharacter>(FVector(0.,0.,150.),FRotator::ZeroRotator);
+        auto* PC=World->SpawnActor<APlayerController>(FVector::ZeroVector,FRotator::ZeroRotator);
+        if(!Horse||!Pawn||!PC)return 3;
+        auto* Skin=Horse->GetMesh();
+        if(!Skin||!Horse->WalkAnimation||!Horse->CanterAnimation)return 3;
+        FAssetCompilingManager::Get().FinishAllCompilation();
+        Skin->SetAnimInstanceClass(UStableHorseAnimInstance::StaticClass());
+        Skin->bEnableUpdateRateOptimizations=false;
+        Skin->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+        auto* LP=NewObject<ULocalPlayer>(GEngine);
+        PC->SetPlayer(LP);
+        PC->Possess(Pawn);
+        PC->SetControlRotation(FRotator(0.f,0.f,0.f));
+        auto* Ride=Pawn->FindComponentByClass<UHorseRiderComponent>();
+        if(!Ride)return 4;
+        Ride->Player=Pawn;
+        Horse->SetRider(Pawn);
+        Ride->State.Horse=Horse;
+        Ride->State.Phase=ERiderPhase::Seated;
+        Ride->State.Since=0.f;
+        Ride->ApplyState();
+
+        FString Report;
+        auto AppendLine=[&](const FString& Line)
+        {
+            UE_LOG(LogTemp,Display,TEXT("[MountedADSAudit] %s"),*Line);
+            Report+=Line+TEXT("\n");
+        };
+
+        const bool bPawnAfterRide=Pawn->PrimaryActorTick.GetPrerequisites().ContainsByPredicate(
+            [Ride](const FTickPrerequisite& P){ return P.PrerequisiteObject.Get()==Ride; });
+        const bool bRideAfterHorse=Ride->PrimaryComponentTick.GetPrerequisites().ContainsByPredicate(
+            [Horse](const FTickPrerequisite& P){ return P.PrerequisiteObject.Get()==Horse; });
+        AppendLine(FString::Printf(TEXT("TickPrereq PawnAfterRide=%d RideAfterHorse=%d LocalCtrl=%d"),
+            bPawnAfterRide?1:0,bRideAfterHorse?1:0,Pawn->IsLocallyControlled()?1:0));
+
+        auto StepFrame=[&](float Dt)
+        {
+            ++GFrameCounter;
+            World->TimeSeconds+=Dt;
+            World->DeltaTimeSeconds=Dt;
+            Horse->Tick(Dt);
+            Horse->GetCharacterMovement()->TickComponent(Dt,LEVELTICK_All,&Horse->GetCharacterMovement()->PrimaryComponentTick);
+            Skin->TickAnimation(Dt,false);
+            Skin->RefreshBoneTransforms();
+            Ride->TickComponent(Dt,LEVELTICK_All,&Ride->PrimaryComponentTick);
+            Pawn->UpdateWeaponFeedback(Dt);
+            Pawn->UpdateCamera(Dt);
+            Pawn->UpdateViewmodel(Dt);
+            if(auto* BodyComp=Pawn->FindComponentByClass<UFPSPlayerBodyComponent>())
+                if(auto* BodyMesh=BodyComp->GetBodyMesh()){BodyMesh->TickAnimation(Dt,false);BodyMesh->RefreshBoneTransforms();}
+            if(Pawn->Bow && Pawn->Bow->IsEquipped())
+                Pawn->Bow->TickComponent(Dt,LEVELTICK_All,&Pawn->Bow->PrimaryComponentTick);
+        };
+
+        auto RunPhase=[&](const TCHAR* Name,float Fwd,float Turn,bool bFast,bool bAimGun,bool bEquipBow,bool bCompoundBow,int32 WarmFrames,int32 MeasureFrames)
+        {
+            Horse->SetActorLocationAndRotation(FVector(0.,0.,98.),FRotator::ZeroRotator,false,nullptr,ETeleportType::TeleportPhysics);
+            Horse->Halt();
+            Horse->GetCharacterMovement()->SetUpdatedComponent(Horse->GetCapsuleComponent());
+            Horse->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+            Horse->GetCharacterMovement()->FindFloor(Horse->GetActorLocation(),Horse->GetCharacterMovement()->CurrentFloor,false);
+            PC->SetControlRotation(FRotator(0.f,0.f,0.f));
+            if(Pawn->Bow)
+            {
+                if(bEquipBow)
+                {
+                    Pawn->Bow->InstanceId=TEXT("audit_bow");
+                    Pawn->Bow->EquippedDefinition=bCompoundBow?TEXT("bow_frontier_compound"):TEXT("bow_ash_longbow");
+                    Pawn->Bow->bArrowNocked=true;
+                    Pawn->Bow->Stage=EBowStage::Holding;
+                    Pawn->Bow->bSteadyHeld=true;
+                    Pawn->Bow->AimProgress=1.f;
+                    Pawn->Bow->AimSegmentDuration=0.f;
+                    Pawn->Bow->bAimBlendTarget=true;
+                    Pawn->Bow->bHasAimSight=bCompoundBow;
+                    Pawn->Bow->OpticalMinimum=bCompoundBow?3.f:1.f;
+                    Pawn->Bow->OpticalMaximum=bCompoundBow?6.f:1.f;
+                    Pawn->SetAimingState(false);
+                }
+                else
+                {
+                    Pawn->Bow->InstanceId.Empty();
+                    Pawn->Bow->bSteadyHeld=false;
+                    Pawn->Bow->AimProgress=0.f;
+                    Pawn->bInventoryWeaponReady=true;
+                    Pawn->SetAimingState(bAimGun);
+                }
+            }
+            Horse->Drive(0.f,0.f,false);
+            for(int I=0;I<20;++I)
+            {
+                if(bEquipBow&&Pawn->Bow){Pawn->Bow->AimProgress=1.f;Pawn->Bow->bSteadyHeld=true;Pawn->Bow->Stage=EBowStage::Holding;}
+                if(bAimGun){Pawn->bIsAiming=true;Pawn->ADSStartProgress=1.f;Pawn->ADSProgress=1.f;Pawn->CameraADSFactor=1.f;Pawn->WeaponADSFactor=1.f;}
+                StepFrame(1.f/60.f);
+            }
+            Horse->Drive(Fwd,Turn,bFast);
+            double MinSaddleZ=1e9,MaxSaddleZ=-1e9;
+            double MinGroundOffZ=1e9,MaxGroundOffZ=-1e9;
+            double MinEyeZ=1e9,MaxEyeZ=-1e9;
+            double MinPitch=1e9,MaxPitch=-1e9;
+            double MinRoll=1e9,MaxRoll=-1e9;
+            double MaxCalcVsFPC=0.,MaxShotAngleDeg=0.,MaxImpactDesyncCM=0.;
+            double MinImpactZ=1e9,MaxImpactZ=-1e9;
+            double MaxOwnerOffX=-1e9,MinOwnerOffX=1e9;
+            FString LastClip;
+            for(int Frame=0;Frame<WarmFrames+MeasureFrames;++Frame)
+            {
+                if(bEquipBow&&Pawn->Bow){Pawn->Bow->AimProgress=1.f;Pawn->Bow->bSteadyHeld=true;Pawn->Bow->Stage=EBowStage::Holding;}
+                if(bAimGun){Pawn->bIsAiming=true;Pawn->ADSStartProgress=1.f;Pawn->ADSProgress=1.f;Pawn->CameraADSFactor=1.f;Pawn->WeaponADSFactor=1.f;}
+                StepFrame(1.f/60.f);
+                if(Frame<WarmFrames)continue;
+                FMinimalViewInfo CalcView;
+                Pawn->CalcCamera(1.f/60.f,CalcView);
+                const FVector FPCLoc=Pawn->FirstPersonCamera->GetComponentLocation();
+                const double CalcVsFPC=FVector::Dist(CalcView.Location,FPCLoc);
+                MaxCalcVsFPC=FMath::Max(MaxCalcVsFPC,CalcVsFPC);
+                const FVector SaddleW=Horse->Saddle();
+                MinSaddleZ=FMath::Min(MinSaddleZ,SaddleW.Z);MaxSaddleZ=FMath::Max(MaxSaddleZ,SaddleW.Z);
+                const double GOZ=Horse->GroundOffset().Z;
+                MinGroundOffZ=FMath::Min(MinGroundOffZ,GOZ);MaxGroundOffZ=FMath::Max(MaxGroundOffZ,GOZ);
+                MinEyeZ=FMath::Min(MinEyeZ,CalcView.Location.Z);MaxEyeZ=FMath::Max(MaxEyeZ,CalcView.Location.Z);
+                const double P=FRotator::NormalizeAxis(CalcView.Rotation.Pitch);
+                const double R=FRotator::NormalizeAxis(CalcView.Rotation.Roll);
+                MinPitch=FMath::Min(MinPitch,P);MaxPitch=FMath::Max(MaxPitch,P);
+                MinRoll=FMath::Min(MinRoll,R);MaxRoll=FMath::Max(MaxRoll,R);
+                if(const auto* BodyComp=Pawn->FindComponentByClass<UFPSPlayerBodyComponent>())
+                {
+                    const double OX=BodyComp->GetGameplayCameraOffset(FVector(0,0,64)).X;
+                    MinOwnerOffX=FMath::Min(MinOwnerOffX,OX);MaxOwnerOffX=FMath::Max(MaxOwnerOffX,OX);
+                }
+                const FVector ViewFwd=CalcView.Rotation.Vector();
+                const FVector ShotDir=bEquipBow?Pawn->FirstPersonCamera->GetForwardVector():Pawn->ComputeShotDirection();
+                const double AngleDeg=FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(ViewFwd,ShotDir),-1.,1.)));
+                MaxShotAngleDeg=FMath::Max(MaxShotAngleDeg,AngleDeg);
+                FHitResult ViewHit,ShotHit;
+                FCollisionQueryParams Q(SCENE_QUERY_STAT(MountedADSAuditRay),true,Pawn);
+                const bool bVH=RangedAttackQuery::LineTraceSingle(World,Pawn,ViewHit,CalcView.Location,CalcView.Location+ViewFwd*25000.,ECC_Visibility,Q);
+                const bool bSH=RangedAttackQuery::LineTraceSingle(World,Pawn,ShotHit,FPCLoc,FPCLoc+ShotDir*25000.,ECC_Visibility,Q);
+                if(bVH&&bSH)
+                {
+                    MaxImpactDesyncCM=FMath::Max(MaxImpactDesyncCM,FVector::Dist(ViewHit.ImpactPoint,ShotHit.ImpactPoint));
+                    MinImpactZ=FMath::Min(MinImpactZ,ShotHit.ImpactPoint.Z);
+                    MaxImpactZ=FMath::Max(MaxImpactZ,ShotHit.ImpactPoint.Z);
+                }
+                if(auto* Anim=Skin->GetSingleNodeInstance())LastClip=GetNameSafe(Anim->GetCurrentAsset());
+            }
+            AppendLine(FString::Printf(
+                TEXT("%-24s clip=%-22s AimW=%.2f SaddleZ_pp=%.2fcm GroundOffZ_pp=%.2fcm EyeZ_pp=%.2fcm OwnerOffX_pp=%.2fcm Pitch_pp=%.3fdeg Roll_pp=%.3fdeg CalcVsFPC=%.4fcm ShotAng=%.4fdeg ImpactDesync=%.4fcm ImpactZ_pp=%.2fcm"),
+                Name,*LastClip,Pawn->GetMountedFirstPersonADSAimWeight(),MaxSaddleZ-MinSaddleZ,MaxGroundOffZ-MinGroundOffZ,MaxEyeZ-MinEyeZ,MaxOwnerOffX-MinOwnerOffX,
+                MaxPitch-MinPitch,MaxRoll-MinRoll,MaxCalcVsFPC,MaxShotAngleDeg,MaxImpactDesyncCM,
+                (MaxImpactZ>=MinImpactZ)?(MaxImpactZ-MinImpactZ):-1.));
+        };
+
+        RunPhase(TEXT("Gun_Hip_Canter"),     1.f, 0.f,  true,  false, false, false, 45, 90);
+        RunPhase(TEXT("Gun_ADS_Walk"),       1.f, 0.f,  false, true,  false, false, 30, 90);
+        RunPhase(TEXT("Gun_ADS_RunStart"),   1.f, 0.f,  true,  true,  false, false, 2,  45);
+        RunPhase(TEXT("Gun_ADS_Canter"),     1.f, 0.f,  true,  true,  false, false, 45, 90);
+        RunPhase(TEXT("Gun_ADS_CanterTurn"), 1.f, 0.4f, true,  true,  false, false, 45, 90);
+        RunPhase(TEXT("BowTrad_ADS_Canter"), 1.f, 0.f,  true,  false, true,  false, 45, 90);
+        RunPhase(TEXT("BowComp_ADS_Canter"), 1.f, 0.f,  true,  false, true,  true,  45, 90);
+
+        FFileHelper::SaveStringToFile(Report,*(Dir/TEXT("mounted_ads_audit.txt")));
+        GEngine->DestroyWorldContext(World);World->DestroyWorld(false);
+        return (bPawnAfterRide && bRideAfterHorse) ? 0 : 10;
+    }
+    if(FParse::Param(*Params,TEXT("WalkGaitAudit")))
+    {
+        const auto Settings=UWorld::InitializationValues().AllowAudioPlayback(false).CreatePhysicsScene(true)
+            .RequiresHitProxies(false).CreateNavigation(false).CreateAISystem(false).ShouldSimulatePhysics(false).SetTransactional(false);
+        auto* World=UWorld::CreateWorld(EWorldType::Game,false,TEXT("WalkGaitAudit"),nullptr,true,ERHIFeatureLevel::Num,&Settings);
+        if(!World)return 2;
+        GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
+        World->InitializeActorsForPlay(FURL());
+        AddSurface(*World,{-4000.,0.,0.},{60000.,0.,0.});
+        World->GetPhysicsScene()->EnsureCollisionTreeIsBuilt(World);
+        auto* Horse=World->SpawnActor<AStableRidingHorse>(FVector(0.,0.,98.),FRotator::ZeroRotator);
+        auto* Pawn=World->SpawnActor<AFPSGAMECharacter>(FVector(0.,0.,150.),FRotator::ZeroRotator);
+        auto* PC=World->SpawnActor<AFPSGAMEPlayerController>(FVector::ZeroVector,FRotator::ZeroRotator);
+        if(!Horse||!Pawn||!PC)return 3;
+        auto* Skin=Horse->GetMesh();
+        auto* Move=Horse->GetCharacterMovement();
+        if(!Skin||!Move||!Horse->WalkAnimation||!Horse->RunStartAnimation||!Horse->CanterAnimation)return 3;
+        FAssetCompilingManager::Get().FinishAllCompilation();
+        Skin->SetAnimInstanceClass(UStableHorseAnimInstance::StaticClass());
+        Skin->bEnableUpdateRateOptimizations=false;
+        Skin->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+        auto* LP=NewObject<ULocalPlayer>(GEngine);
+        PC->SetPlayer(LP);
+        PC->Possess(Pawn);
+        auto* Ride=Pawn->FindComponentByClass<UHorseRiderComponent>();
+        if(!Ride)return 4;
+        Ride->Player=Pawn;
+
+        FString Report;
+        int32 FailCount=0;
+        auto Check=[&](bool bCond,const FString& Label,const FString& Detail)
+        {
+            const TCHAR* Tag=bCond?TEXT("PASS"):TEXT("FAIL");
+            if(!bCond)++FailCount;
+            const FString Line=FString::Printf(TEXT("[%s] %-34s %s"),Tag,*Label,*Detail);
+            UE_LOG(LogTemp,Display,TEXT("[WalkGaitAudit] %s"),*Line);
+            Report+=Line+TEXT("\n");
+        };
+        auto StepSim=[&](int32 Frames,float Dt=1.f/60.f)
+        {
+            for(int32 I=0;I<Frames;++I)
+            {
+                ++GFrameCounter;
+                World->TimeSeconds+=Dt;World->DeltaTimeSeconds=Dt;
+                Horse->Tick(Dt);
+                Move->TickComponent(Dt,LEVELTICK_All,&Move->PrimaryComponentTick);
+                Skin->TickAnimation(Dt,false);
+                Skin->RefreshBoneTransforms();
+                if(Horse->GetRider())Ride->TickComponent(Dt,LEVELTICK_All,&Ride->PrimaryComponentTick);
+            }
+        };
+        auto ResetHorse=[&](bool bMounted)
+        {
+            Horse->SetActorLocationAndRotation(FVector(0.,0.,98.),FRotator::ZeroRotator,false,nullptr,ETeleportType::TeleportPhysics);
+            Horse->Halt();
+            Horse->bExhausted=false;
+            Horse->Stamina=Horse->MaxStamina;
+            if(bMounted)
+            {
+                Horse->SetRider(Pawn);
+                Ride->State.Horse=Horse;
+                Ride->State.Phase=ERiderPhase::Seated;
+                Ride->State.Since=0.f;
+                Ride->ApplyState();
+            }
+            else
+            {
+                if(Horse->GetRider())Horse->SetRider(nullptr);
+                Ride->State.Horse=nullptr;
+                Ride->State.Phase=ERiderPhase::OnFoot;
+                Ride->ApplyState();
+                Move->SetMovementMode(MOVE_Walking);
+            }
+            StepSim(4);
+        };
+
+        struct FProfile { const TCHAR* Name; float Agility; uint8 TackMask; float BaseMoveMult; float CanterMult; };
+        const FProfile Profiles[]={
+            {TEXT("Lv1_Bare"),              10.f,  0x00, 1.00f, 1.00f},
+            {TEXT("Lv25_FullTack"),         24.f,  0x0F, 1.00f, 1.00f},
+            {TEXT("Lv50_MaxTack_Affixes"),  42.35f,0x0F, 1.05f, 1.20f},
+        };
+        for(const auto& P:Profiles)
+        {
+            Horse->Traits.Agility=P.Agility;
+            Horse->AffixBonuses.BaseMoveMultiplier=P.BaseMoveMult;
+            Horse->AffixBonuses.CanterSpeedMultiplier=P.CanterMult;
+            Horse->SetEquippedTackMask(P.TackMask);
+            ResetHorse(true);
+
+            // 1. Ridden Walk from standstill (W only, no Shift)
+            Horse->Drive(1.f,0.f,false);
+            int32 HijackFrames=0;
+            float PeakWalkSpeed=0.f, LastWalkRate=0.f;
+            for(int32 I=0;I<120;++I)
+            {
+                StepSim(1);
+                const float Spd=Horse->GetVelocity().Size2D();
+                PeakWalkSpeed=FMath::Max(PeakWalkSpeed,Spd);
+                if(Horse->PlayingCanter() || Horse->IsUsingCanterGait())++HijackFrames;
+                LastWalkRate=Skin->GetPlayRate();
+            }
+            Check(HijackFrames==0 && Horse->PlayingWalk() && !UHorseRiderComponent::IsCantering(Pawn),
+                FString::Printf(TEXT("%s_RiddenWalk"),P.Name),
+                FString::Printf(TEXT("clip=%s speed=%.1f expected=%.1f rate=%.3f hijack=%d isCanter=%d"),
+                    *GetNameSafe(Horse->CurrentClip.Get()),PeakWalkSpeed,Horse->ExpectedWalkSpeed(),LastWalkRate,HijackFrames,int(UHorseRiderComponent::IsCantering(Pawn))));
+
+            // 2. Walk -> Shift+W -> RunStart -> Canter
+            Horse->Drive(1.f,0.f,true);
+            bool bSawRunStart=false, bSawCanter=false;
+            float PeakCanterSpeed=0.f;
+            for(int32 I=0;I<120;++I)
+            {
+                StepSim(1);
+                if(Horse->IsPlayingRunStart())bSawRunStart=true;
+                if(Horse->CurrentClip==Horse->CanterAnimation)bSawCanter=true;
+                PeakCanterSpeed=FMath::Max(PeakCanterSpeed,Horse->GetVelocity().Size2D());
+            }
+            Check(bSawRunStart && bSawCanter && UHorseRiderComponent::IsCantering(Pawn),
+                FString::Printf(TEXT("%s_WalkToCanter"),P.Name),
+                FString::Printf(TEXT("sawRunStart=%d sawCanter=%d clip=%s peakSpeed=%.1f isCanter=%d"),
+                    int(bSawRunStart),int(bSawCanter),*GetNameSafe(Horse->CurrentClip.Get()),PeakCanterSpeed,int(UHorseRiderComponent::IsCantering(Pawn))));
+
+            // 3. Release Shift while holding W -> decelerates back to Walk and stays in Walk
+            Horse->Drive(1.f,0.f,false);
+            StepSim(120);
+            const float PostReleaseSpeed=Horse->GetVelocity().Size2D();
+            Check(Horse->PlayingWalk() && !Horse->IsUsingCanterGait() && !UHorseRiderComponent::IsCantering(Pawn),
+                FString::Printf(TEXT("%s_CanterToWalk"),P.Name),
+                FString::Printf(TEXT("clip=%s speed=%.1f rate=%.3f isCanter=%d"),
+                    *GetNameSafe(Horse->CurrentClip.Get()),PostReleaseSpeed,Skin->GetPlayRate(),int(UHorseRiderComponent::IsCantering(Pawn))));
+
+            // 4. Brief Shift tap during Walk -> cancels RunStart cleanly back to Walk
+            Horse->Drive(1.f,0.f,true);
+            StepSim(8);
+            const bool bEnteredStart=Horse->IsPlayingRunStart();
+            Horse->Drive(1.f,0.f,false);
+            StepSim(30);
+            Check(bEnteredStart && Horse->PlayingWalk() && !Horse->IsPlayingRunStart(),
+                FString::Printf(TEXT("%s_BriefShiftCancel"),P.Name),
+                FString::Printf(TEXT("enteredStart=%d clip=%s speed=%.1f"),
+                    int(bEnteredStart),*GetNameSafe(Horse->CurrentClip.Get()),Horse->GetVelocity().Size2D()));
+
+            // 5. Reverse (S) -> Walk played backward (negative PlayRate)
+            ResetHorse(true);
+            Horse->Drive(-1.f,0.f,false);
+            StepSim(45);
+            Check(Horse->PlayingWalk() && Skin->GetPlayRate()<-0.1f,
+                FString::Printf(TEXT("%s_ReverseWalk"),P.Name),
+                FString::Printf(TEXT("clip=%s speed=%.1f rate=%.3f"),
+                    *GetNameSafe(Horse->CurrentClip.Get()),Horse->GetVelocity().Size2D(),Skin->GetPlayRate()));
+
+            // 6. Pivot in place (A/D, no W) -> Walk with stepping-in-place
+            ResetHorse(true);
+            Horse->Drive(0.f,1.f,false);
+            StepSim(45);
+            Check(Horse->PlayingWalk() && Horse->IsSteppingInPlace(),
+                FString::Printf(TEXT("%s_PivotInPlace"),P.Name),
+                FString::Printf(TEXT("clip=%s pivotW=%.3f rate=%.3f"),
+                    *GetNameSafe(Horse->CurrentClip.Get()),Horse->GetPivotWeight(),Skin->GetPlayRate()));
+
+            // 7. Exhaustion during Canter (still holding Shift+W) -> drops to Walk
+            ResetHorse(true);
+            Horse->Drive(1.f,0.f,true);
+            StepSim(90);
+            Horse->Stamina=0.f;
+            Horse->bExhausted=true;
+            StepSim(120);
+            Check(Horse->PlayingWalk() && !Horse->IsRiddenCantering(),
+                FString::Printf(TEXT("%s_ExhaustedToWalk"),P.Name),
+                FString::Printf(TEXT("clip=%s speed=%.1f bRiddenCanter=%d"),
+                    *GetNameSafe(Horse->CurrentClip.Get()),Horse->GetVelocity().Size2D(),int(Horse->IsRiddenCantering())));
+        }
+
+        // 8. Unridden Follow Lv50 max: cruise walk stays Walk, distant catch-up enters Canter, approach returns Walk
+        ResetHorse(false);
+        const float UnriddenWalkCruise=Horse->ExpectedWalkSpeed()*1.03f;
+        Move->MaxWalkSpeed=UnriddenWalkCruise;
+        int32 UnriddenHijack=0;
+        for(int32 I=0;I<60;++I)
+        {
+            Horse->AddMovementInput(Horse->GetActorForwardVector(),1.f,true);
+            StepSim(1);
+            if(Horse->PlayingCanter())++UnriddenHijack;
+        }
+        Check(UnriddenHijack==0 && Horse->PlayingWalk(),
+            TEXT("Lv50_UnriddenFollowWalk"),
+            FString::Printf(TEXT("clip=%s speed=%.1f hijack=%d"),*GetNameSafe(Horse->CurrentClip.Get()),Horse->GetVelocity().Size2D(),UnriddenHijack));
+
+        Move->MaxWalkSpeed=650.f;
+        bool bUnriddenSawStart=false, bUnriddenSawCanter=false;
+        for(int32 I=0;I<90;++I)
+        {
+            Horse->AddMovementInput(Horse->GetActorForwardVector(),1.f,true);
+            StepSim(1);
+            if(Horse->IsPlayingRunStart())bUnriddenSawStart=true;
+            if(Horse->CurrentClip==Horse->CanterAnimation)bUnriddenSawCanter=true;
+        }
+        Check(bUnriddenSawStart && bUnriddenSawCanter,
+            TEXT("Lv50_UnriddenCatchUpCanter"),
+            FString::Printf(TEXT("sawStart=%d sawCanter=%d speed=%.1f"),int(bUnriddenSawStart),int(bUnriddenSawCanter),Horse->GetVelocity().Size2D()));
+
+        Move->MaxWalkSpeed=UnriddenWalkCruise;
+        for(int32 I=0;I<90;++I)
+        {
+            Horse->AddMovementInput(Horse->GetActorForwardVector(),1.f,true);
+            StepSim(1);
+        }
+        Check(Horse->PlayingWalk(),
+            TEXT("Lv50_UnriddenApproachWalk"),
+            FString::Printf(TEXT("clip=%s speed=%.1f"),*GetNameSafe(Horse->CurrentClip.Get()),Horse->GetVelocity().Size2D()));
+
+        // 9. Stale Shift menu reset guard (Allowed=true keeps bCanter; cursor/menu clears bCanter)
+        ResetHorse(true);
+        PC->bShowMouseCursor=false;
+        Ride->SetCanter(true);
+        Ride->UpdateInput();
+        const bool bKeptWhileAllowed=Ride->IsCanterInputHeld();
+        PC->bShowMouseCursor=true;
+        Ride->UpdateInput();
+        PC->bShowMouseCursor=false;
+        Check(bKeptWhileAllowed && !Ride->IsCanterInputHeld(),
+            TEXT("StaleShiftMenuReset"),
+            FString::Printf(TEXT("keptAllowed=%d clearedOnMenu=%d"),int(bKeptWhileAllowed),int(!Ride->IsCanterInputHeld())));
+
+        FFileHelper::SaveStringToFile(Report,*(Dir/TEXT("walk_gait_audit.txt")));
+        GEngine->DestroyWorldContext(World);World->DestroyWorld(false);
+        return FailCount==0 ? 0 : 11;
+    }
     const auto Settings=UWorld::InitializationValues().AllowAudioPlayback(false).CreatePhysicsScene(true)
         .RequiresHitProxies(false).CreateNavigation(false).CreateAISystem(false).ShouldSimulatePhysics(false).SetTransactional(false);
     auto* World=UWorld::CreateWorld(EWorldType::Game,false,TEXT("HorseContactReview"),nullptr,true,ERHIFeatureLevel::Num,&Settings);

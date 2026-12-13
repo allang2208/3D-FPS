@@ -10,6 +10,7 @@
 #include "../../Characters/FPSPlayerBodyComponent.h"
 #include "../../Monsters/FPSCombatHealthComponent.h"
 #include "../../Movement/FPSFootstepAudioComponent.h"
+#include "../../Movement/PlayerKnockdownComponent.h"
 #include "../../UI/ColdSteelStatusModel.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/AssetManager.h"
@@ -107,7 +108,10 @@ void UFPSUnarmedArmsMeshComponent::FinalizeBoneTransform()
     if(IsVisible()&&!bHiddenInGame&&GetSkeletalMeshAsset())
     {
         CacheIdlePose();auto& Pose=GetEditableComponentSpaceTransforms();
-        const auto* ViewCamera=Cast<UCameraComponent>(GetAttachParent());
+        const auto* Pawn=Cast<AFPSGAMECharacter>(GetOwner());
+        const auto* OwnerCamera=Pawn?Pawn->FirstPersonCamera.Get():nullptr;
+        const auto* ViewCamera=OwnerCamera&&IsAttachedTo(OwnerCamera)
+            ?UPlayerKnockdownComponent::ViewmodelFrame(GetOwner(),OwnerCamera,this):nullptr;
         if(ViewCamera&&Pose.Num()==Reference.Num())
         {
             namespace Motion=UnarmedAuthoredLocomotion20261001;
@@ -288,7 +292,7 @@ void UFPSUnarmedIdleComponent::TickComponent(float Delta,ELevelTick Type,FActorC
     const float Enter=FMath::SmoothStep(0.f,.18f,VisibleAge);
     const auto* Movement=Pawn->GetCharacterMovement();
     const float Speed=Pawn->GetVelocity().Size2D();
-    const bool Grounded=Movement&&Movement->IsMovingOnGround()&&!Pawn->IsSliding()&&!Pawn->IsDodging();
+    const bool Grounded=Movement&&Movement->IsMovingOnGround()&&!Pawn->IsSliding()&&!Pawn->IsDodging()&&!UPlayerKnockdownComponent::IsKnockedDown(Pawn);
     const bool Moving=Grounded&&Speed>15.f;
     const float MoveTarget=Moving?FMath::Clamp((Speed-15.f)/FMath::Max(1.f,Movement->MaxWalkSpeed-15.f),0.f,1.f):0.f;
     const bool Running=Moving&&Pawn->IsSprinting()&&!Pawn->bIsCrouched;

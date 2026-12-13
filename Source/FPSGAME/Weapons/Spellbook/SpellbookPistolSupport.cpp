@@ -4,6 +4,7 @@
 #include "SpellbookPistolArmSolver.h"
 #include "SpellbookPistolThumbPose.h"
 #include "../../FPSGAMECharacter.h"
+#include "../../Movement/PlayerKnockdownComponent.h"
 #include "../../Characters/FPSPlayerBodyComponent.h"
 #include "../../Items/FPSPotionUseComponent.h"
 #include "../../Skills/FPSFireballComponent.h"
@@ -103,7 +104,8 @@ void USpellbookArmsMeshComponent::UpdatePistolSupport(float Delta,bool Equipped)
         return;
     }
     namespace T=SpellbookPistolSupport;
-    const FVector Right=Pawn->FirstPersonCamera->GetComponentTransform().InverseTransformPosition(
+    const USceneComponent* Frame=UPlayerKnockdownComponent::ViewmodelFrame(GetOwner(),Pawn->FirstPersonCamera,Gun);
+    const FVector Right=Frame->GetComponentTransform().InverseTransformPosition(
         Gun->GetBoneTransform(PistolRightHand).GetLocation());
     const FVector AimWrist=Right+T::WristFromGunHand;
     const float Cross=FMath::SmoothStep(.18f,.9f,PistolAimWeight);
@@ -171,8 +173,9 @@ void USpellbookArmsMeshComponent::ApplyPistolRightArm(USkeletalMeshComponent& Gu
         !Pawn->FirstPersonCamera||PistolSupportGun.Get()!=Gun.GetSkeletalMeshAsset()||
         PistolRightClavicle<0||PistolRightUpper<0||PistolRightLower<0||PistolRightHand<0||
         Pose.Num()!=PistolRightReference.Num())return;
-    const FTransform ToCamera=Gun.GetComponentTransform().GetRelativeTransform(Pawn->FirstPersonCamera->GetComponentTransform());
-    const FTransform ToMesh=Pawn->FirstPersonCamera->GetComponentTransform().GetRelativeTransform(Gun.GetComponentTransform());
+    const FTransform FrameWorld=UPlayerKnockdownComponent::ViewmodelFrame(GetOwner(),Pawn->FirstPersonCamera,&Gun)->GetComponentTransform();
+    const FTransform ToCamera=Gun.GetComponentTransform().GetRelativeTransform(FrameWorld);
+    const FTransform ToMesh=FrameWorld.GetRelativeTransform(Gun.GetComponentTransform());
     for(int32 I=0;I<Pose.Num();++I)PistolRightSource[I]=Pose[I]*ToCamera;
     namespace T=SpellbookPistolSupport;
     const FVector Shoulder=FMath::Lerp(PistolRightSource[PistolRightUpper].GetLocation(),T::RightShoulder,Weight);

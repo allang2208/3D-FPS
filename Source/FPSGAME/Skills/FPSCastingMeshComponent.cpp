@@ -7,6 +7,7 @@
 #include "../Weapons/WoodenTorchComponent.h"
 #include "../Items/FPSPotionUseComponent.h"
 #include "../Movement/FPSDoorPushComponent.h"
+#include "../Movement/PlayerKnockdownComponent.h"
 #include "FPSFireballComponent.h"
 #include "QuickCombatPistolMotion.h"
 #include "QuickCombatRifleMotion.h"
@@ -105,7 +106,8 @@ void UFPSCastingMeshComponent::ApplyOffhandReloadExit()
     {
         // Last actually displayed native arm, including fingers/helpers. Keep
         // its camera-relative pose before the source clip's pistol regrip tail.
-        const FTransform ToCamera=GetComponentTransform().GetRelativeTransform(Camera->GetComponentTransform());
+        const FTransform FrameWorld=UPlayerKnockdownComponent::ViewmodelFrame(GetOwner(),Camera,this)->GetComponentTransform();
+        const FTransform ToCamera=GetComponentTransform().GetRelativeTransform(FrameWorld);
         OffhandReloadExitCameraPose.SetNum(Pose.Num());
         for(int32 I:LeftBones)OffhandReloadExitCameraPose[I]=Pose[I]*ToCamera;
     }
@@ -113,7 +115,8 @@ void UFPSCastingMeshComponent::ApplyOffhandReloadExit()
     {
         if(OffhandReloadExitCameraPose.Num()!=Pose.Num())return;
         const float P=FMath::Clamp(Pawn->GetOffhandReloadProgress()/FOffhandReloadHandoff::BodyReturnTransferFraction,0.f,1.f);
-        const FTransform ToMesh=Camera->GetComponentTransform().GetRelativeTransform(GetComponentTransform());
+        const FTransform FrameWorld=UPlayerKnockdownComponent::ViewmodelFrame(GetOwner(),Camera,this)->GetComponentTransform();
+        const FTransform ToMesh=FrameWorld.GetRelativeTransform(GetComponentTransform());
         if(Pawn->HasOffhandShield())
         {
             // Forceful rear-left hip flick: whisks the empty left reload hand back toward the slung buckler
@@ -150,7 +153,7 @@ void UFPSCastingMeshComponent::ApplyCastPose(UFPSFireballComponent* Magic)
     if(Pose.Num()!=ReferencePose.Num())return;
     const auto* Camera=GetOwner()->FindComponentByClass<UCameraComponent>();if(!Camera)return;
     const auto& Ref=PoseMesh->GetRefSkeleton();
-    const FTransform MeshWorld=GetComponentTransform(),CameraWorld=Camera->GetComponentTransform();
+    const FTransform MeshWorld=GetComponentTransform(),CameraWorld=UPlayerKnockdownComponent::ViewmodelFrame(GetOwner(),Camera,this)->GetComponentTransform();
     const auto ToCamera=[&](const FTransform& Bone){return (Bone*MeshWorld).GetRelativeTransform(CameraWorld);};
     const auto ToMesh=[&](const FVector& Point){return MeshWorld.InverseTransformPosition(CameraWorld.TransformPosition(Point));};
     const FQuat CameraToMesh=MeshWorld.GetRotation().Inverse()*CameraWorld.GetRotation();

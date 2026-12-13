@@ -1,0 +1,38 @@
+{
+  "batch": "PlayerMotionHorseBanditCloseout20261213",
+  "executed_at": "2026-12-13 16:24:01",
+  "total_files": 1168,
+  "total_bytes": 440529143,
+  "total_mb": 420.12,
+  "sha256_mismatches": 0,
+  "by_drive": {
+    "D": {
+      "files": 36,
+      "bytes": 2995216,
+      "mb": 2.86
+    },
+    "F": {
+      "files": 1132,
+      "bytes": 437533927,
+      "mb": 417.26
+    }
+  },
+  "removed_empty_dirs_count": 47803,
+  "full_manifest_path": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\PlayerMotionHorseBanditCloseout20261213\\cleanup-manifest.json",
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\PlayerMotionHorseBanditCloseout20261213",
+    "F": "F:\\FPSGAMEData\\trash\\PlayerMotionHorseBanditCloseout20261213"
+  },
+  "retained_editable_sources": [
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Characters/GreatswordThrust3P20261209/Masters/*",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Characters/PlayerJump3P20261209/Masters/*",
+    "F:/FPSGAMEData/ArtProduction/GreatswordThrust3P20261209/V1_20261209/{authored_manifest,ue5_bake_receipt,published_config_receipt,archive_manifest}.json",
+    "F:/FPSGAMEData/ArtProduction/PlayerJump3P20261209/V1_20261209/{authored_manifest,ue5_bake_receipt,published_config_receipt}.json",
+    "F:/FPSGAMEData/ArtProduction/PlayerKnockdown3P20261209/kaitlin_knockdown_receipt.json",
+    "F:/FPSGAMEData/ArtProduction/BanditMarksmanSet20261209/{WaistFix20261209,GloveBackFix20261210}/{Before*,published.json}",
+    "F:/FPSGAMEData/ArtProduction/HillsVillageStable/HorseStartRunR55-20261209/{Before/,*.glb,*.json*}",
+    "F:/FPSGAMEData/ArtProduction/HillsVillageStable/HorseInteractionR56/{HorseInteractionR56_Master.blend,Before/,Clips/,Inputs/,*.json}",
+    "F:/FPSGAMEData/ArtProduction/HillsVillageStable/HorseWalkR59-20261213/Before/A_Warhorse_Walk.uasset",
+    "F:/FPSGAMEData/ArtProduction/HillsVillageStable/HorseWalkR60-20261213/{Warhorse_Walk_R60.glb,lateral_walk_r60.json.gz,walk_fit.json,ue_install_receipt.json}"
+  ]
+}

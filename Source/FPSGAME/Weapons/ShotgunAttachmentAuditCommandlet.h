@@ -15,4 +15,5 @@ public:
     int32 RunPistolBodyReview(const FString& Params);
     int32 RunAnimationHandoffAudit(const FString& Params);
     int32 RunPistolAmmoAudit(const FString& Params);
+    int32 RunRifleReload3PAudit(const FString& Params);
 };

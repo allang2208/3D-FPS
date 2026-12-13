@@ -362,12 +362,13 @@ void AStableRidingHorse::Follow(float Delta,float MovementScale)
     const FRotator Facing(0,Heading+Turn,0);
     const bool CanTurn=FMath::Abs(Turn)<.05f||ClearBody(FVector::ZeroVector,Facing);
     if(CanTurn)SetActorRotation(Facing);
-    const float CatchUp=FMath::Clamp(float(Leader->GetVelocity().Size2D())+100.f,520.f,860.f);
-    const float Cruise=FMath::Lerp(225.f,CatchUp,FMath::SmoothStep(StopDist+90.f,StopDist+480.f,Distance));
-    const float ApproachCap=FMath::Max(85.f,(Distance-StopDist+24.f)*1.6f);
-    const float DesiredSpeed=Reverse?125.f:FMath::Min(bExhausted?220.f:Cruise,ApproachCap);
-    const float AffixSpeed=AffixBonuses.BaseMoveMultiplier*(DesiredSpeed>325.f?AffixBonuses.CanterSpeedMultiplier:1.f);
-    Move->MaxWalkSpeed=DesiredSpeed*Traits.SpeedScale()*AffixSpeed*MovementScale;
+    const float CatchUp=FMath::Clamp(float(Leader->GetVelocity().Size2D())+75.f,390.f,645.f);
+    const float Cruise=FMath::Lerp(168.75f,CatchUp,FMath::SmoothStep(StopDist+90.f,StopDist+480.f,Distance));
+    const float ApproachCap=FMath::Max(65.f,(Distance-StopDist+24.f)*1.4f);
+    const float DesiredSpeed=Reverse?93.75f:FMath::Min(bExhausted?165.f:Cruise,ApproachCap);
+    const float FollowTraitScale=FMath::Lerp(WalkSpeedScale(),Traits.SpeedScale(),FMath::SmoothStep(175.f,320.f,DesiredSpeed));
+    const float AffixSpeed=AffixBonuses.BaseMoveMultiplier*(DesiredSpeed>244.f?AffixBonuses.CanterSpeedMultiplier:1.f);
+    Move->MaxWalkSpeed=DesiredSpeed*FollowTraitScale*AffixSpeed*MovementScale;
     const FVector Advance=GetActorForwardVector()*(Reverse?-1.f:1.f);
 
     // Performance-friendly 0.25s (4 Hz) horse-block & real-displacement stall guard:

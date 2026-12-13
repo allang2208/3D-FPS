@@ -78,6 +78,7 @@ UCLASS(ClassGroup=(Weapons))
 class FPSGAME_API USpellbookComponent : public UActorComponent
 {
     GENERATED_BODY()
+    friend class UPlayerKnockdown1PAuditCommandlet;
 public:
     USpellbookComponent();
     bool IsEquipped() const {return bEquipped&&!bMainHand;}

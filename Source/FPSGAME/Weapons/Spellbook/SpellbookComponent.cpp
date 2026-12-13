@@ -14,6 +14,7 @@
 #include "../../UI/ColdSteelStatusModel.h"
 #include "../../Movement/FPSFootstepAudioComponent.h"
 #include "../../Movement/FPSDoorPushComponent.h"
+#include "../../Movement/PlayerKnockdownComponent.h"
 #include "../../Monsters/FPSCombatHealthComponent.h"
 #include "../../Items/FPSPotionUseComponent.h"
 #include "../../Skills/FPSFireballComponent.h"
@@ -102,7 +103,8 @@ FTransform USpellbookArmsMeshComponent::GetCarryHandInCamera()
 void USpellbookArmsMeshComponent::CaptureQuickCombatEntry(uint32 Serial)
 {
     CachePose();const auto* Mesh=GetSkeletalMeshAsset();
-    const auto* View=GetOwner()?GetOwner()->FindComponentByClass<UCameraComponent>():nullptr;
+    const auto* Camera=GetOwner()?GetOwner()->FindComponentByClass<UCameraComponent>():nullptr;
+    const auto* View=UPlayerKnockdownComponent::ViewmodelFrame(GetOwner(),Camera,this);
     const auto& Pose=GetComponentSpaceTransforms();
     if(!Mesh||!View||Pose.Num()!=Reference.Num())return;
     auto InCamera=Reference;const auto& Ref=Mesh->GetRefSkeleton();
@@ -176,7 +178,8 @@ void USpellbookArmsMeshComponent::FinalizeBoneTransform()
         ApplyPistolSupport(Pose);
         ApplyFocusPose(Pose);ApplyQuickCombat(Pose);
         for(int32 I=0;I<Pose.Num();++I)if(Ref.GetParentIndex(I)>=0)Pose[I]=Pose[I]*Pose[Ref.GetParentIndex(I)];
-        const FTransform ToMesh=Camera->GetComponentTransform().GetRelativeTransform(GetComponentTransform());
+        const auto* Frame=UPlayerKnockdownComponent::ViewmodelFrame(GetOwner(),Camera,this);
+        const FTransform ToMesh=Frame->GetComponentTransform().GetRelativeTransform(GetComponentTransform());
         const FVector LowCarry(0,0,-SpellbookCarryTuning::LowerCm);
         const auto* Spellbook=GetOwner()->FindComponentByClass<USpellbookComponent>();
         const FTransform Sway=Spellbook?Spellbook->FocusHandSway(FocusPoseTime):FTransform::Identity;
@@ -374,7 +377,7 @@ void USpellbookComponent::TickComponent(float Delta,ELevelTick Type,FActorCompon
     const auto* Staff=Pawn->FindComponentByClass<UStaffWeaponComponent>();
     const auto* Magic=Pawn->FindComponentByClass<UFPSFireballComponent>();
     const bool FocusTransition=IsFocusActive()&&(bFocusClosing||bFocusInterrupted||FocusAge<SpellbookFocusMotion::OpenLength);
-    const bool Action=IsQuickCombatActive()||FocusTransition||Pawn->IsOffhandReloadActive()||(Potion&&Potion->IsActive())||(Staff&&Staff->IsEquipped()&&Staff->IsBusy())||(Magic&&Magic->IsGestureActive())||Pawn->IsDoorPushActive();
+    const bool Action=IsQuickCombatActive()||FocusTransition||Pawn->IsOffhandReloadActive()||(Potion&&Potion->IsActive())||(Staff&&Staff->IsEquipped()&&Staff->IsBusy())||(Magic&&Magic->IsGestureActive())||Pawn->IsDoorPushActive()||UPlayerKnockdownComponent::IsKnockedDown(Pawn);
     Locomotion.Update(*Pawn,Footsteps.Get(),Delta,Action);
     Arms->StridePhase=Locomotion.StridePhase();Arms->MoveWeight=Locomotion.MoveWeight()*(Pawn->bIsCrouched?.6f:1.f);
     Arms->RunWeight=Locomotion.RunWeight();Arms->MotionTime=Locomotion.MotionTime();

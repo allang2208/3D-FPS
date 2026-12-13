@@ -529,7 +529,7 @@ void UFPSPlayerBodyComponent::RebuildWeapons(const TArray<FFPSBodyWeapon>& Weapo
     SmoothedContacts=FFPSBodyMotionSample();bMotionSampleValid=false;
     if(WorldStaffLight){WorldStaffLight->DestroyComponent();WorldStaffLight=nullptr;}WorldStaffMaterials.Reset();LastWorldLight=-1.f;
     ClearBow();
-    if(BodyAnimation){BodyAnimation->bHasLeftGrip=false;BodyAnimation->RifleHold=FFPSBodyRifleHold();BodyAnimation->EquipmentGripHands=0;BodyAnimation->SpellbookEquipmentIndex=INDEX_NONE;BodyAnimation->EquipmentFingers.Reset();BodyAnimation->bBowPose=false;}
+    if(BodyAnimation){BodyAnimation->bHasLeftGrip=false;BodyAnimation->RifleHold=FFPSBodyRifleHold();BodyAnimation->EquipmentGripHands=0;BodyAnimation->HeldWeaponHands=0;BodyAnimation->SpellbookEquipmentIndex=INDEX_NONE;BodyAnimation->EquipmentFingers.Reset();BodyAnimation->bBowPose=false;}
     for(int32 Index=0;Index<Weapons.Num();++Index)
     {
         const auto& Definition=Weapons[Index];
@@ -629,6 +629,7 @@ void UFPSPlayerBodyComponent::RebuildWeapons(const TArray<FFPSBodyWeapon>& Weapo
                 }
             }
             WorldEquipmentHands.Add(Part,static_cast<uint8>(Side));
+            if(BodyAnimation)BodyAnimation->HeldWeaponHands|=static_cast<uint8>(1u<<Side);
             if(Definition.PoseFamily==TEXT("Staff"))if(auto* Native=Definition.Mesh.LoadSynchronous();Native&&BodyAnimation)
             {
                 const auto& Ref=Native->GetRefSkeleton();auto Bind=Ref.GetRefBonePose();
@@ -726,6 +727,7 @@ void UFPSPlayerBodyComponent::RebuildWeapons(const TArray<FFPSBodyWeapon>& Weapo
         GetOwner()->AddInstanceComponent(Weapon);Weapon->SetSkeletalMeshAsset(Asset);
         Weapon->SetupAttachment(Body,BodyHand);
         WorldEquipmentHands.Add(Weapon,static_cast<uint8>(Side));
+        if(BodyAnimation)BodyAnimation->HeldWeaponHands|=static_cast<uint8>(1u<<Side);
         FPSBodyEquipment::WorldVisibility(Weapon);Weapon->RegisterComponent();
         Weapon->SetAnimationMode(EAnimationMode::AnimationSingleNode);
         if(auto* Hold=Definition.HoldClip.LoadSynchronous())
@@ -826,6 +828,9 @@ void UFPSPlayerBodyComponent::RebuildWeapons(const TArray<FFPSBodyWeapon>& Weapo
         if(Binding.Mesh.IsValid())Binding.Mount=Binding.Mesh->GetRelativeTransform();
         else if(Binding.Static.IsValid())Binding.Mount=Binding.Static->GetRelativeTransform();
         for(const auto& Part:Binding.Parts)Binding.FrozenParts.Add(Part.IsValid()?Part->GetRelativeTransform():FTransform::Identity);
+        if(GetNetMode()!=NM_DedicatedServer&&Binding.Definition.PoseFamily==TEXT("Gun")&&!Binding.Definition.bGunPistol)
+            Binding.RifleMagazineFit.Prepare(Binding.Mesh.Get(),Binding.Parts,Binding.FrozenPose,Binding.FrozenParts,
+                Binding.Definition.HiddenMaterials,Binding.IncomingFeedHighMaterials,Binding.Definition.bGunPistol);
     }
     if(BodyAnimation)BaseSupportGrip=BodyAnimation->LeftGripFromRight;
     UpdateWorldWeaponPresentation();

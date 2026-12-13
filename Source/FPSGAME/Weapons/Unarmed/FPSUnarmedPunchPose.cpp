@@ -1,4 +1,6 @@
 #include "FPSUnarmedIdleComponent.h"
+#include "../../FPSGAMECharacter.h"
+#include "../../Movement/PlayerKnockdownComponent.h"
 #include "UnarmedAuthoredPunch20261002.h"
 #include "../Staff/StaffQuickCombatMotion.h"
 #include "Camera/CameraComponent.h"
@@ -36,7 +38,10 @@ void UFPSUnarmedArmsMeshComponent::CachePunchPose()
 void UFPSUnarmedArmsMeshComponent::CapturePunchEntry()
 {
     CacheIdlePose();CachePunchPose();
-    const auto* Camera=Cast<UCameraComponent>(GetAttachParent());
+    const auto* Pawn=Cast<AFPSGAMECharacter>(GetOwner());
+    const auto* OwnerCamera=Pawn?Pawn->FirstPersonCamera.Get():nullptr;
+    const auto* Camera=OwnerCamera&&IsAttachedTo(OwnerCamera)
+        ?UPlayerKnockdownComponent::ViewmodelFrame(GetOwner(),OwnerCamera,this):nullptr;
     const auto* Mesh=GetSkeletalMeshAsset();
     const auto& Source=GetComponentSpaceTransforms();
     if(!Camera||!Mesh||Source.Num()!=Reference.Num())return;

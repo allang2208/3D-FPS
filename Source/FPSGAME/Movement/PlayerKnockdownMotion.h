@@ -39,28 +39,12 @@ inline float EyeTrackWeight(float T)
     return FMath::SmoothStep(0.f,EyeBlendIn,T)*(1.f-FMath::SmoothStep(EyeReturnStart,EyeReturnEnd,T));
 }
 
-/**
- * Generic first-person weapon handling (every weapon without its own knockdown clip; the two-handed sword keeps
- * A_RuneSword_Knockdown): the hit knocks arms and weapon down out of the frame, they stay out while lying and
- * come back up while standing. Camera-component space: X forward, Y right, Z up.
- */
 /** Death during a knockdown: before the body has settled it keeps falling to the lying frame; while rising it sinks
  *  back to that frame at real speed; from DeathStandingFrom on (almost upright) the normal standing death plays. */
 inline constexpr float DeathLieSeconds=1.00f;
 inline constexpr float DeathStandingFrom=1.95f;
 /** A knockdown received in the air starts on landing; after this long without ground it is dropped. */
 inline constexpr float LandingWait=4.f;
-
-inline constexpr float ViewmodelDropEnd=.24f;
-inline constexpr float ViewmodelReturnStart=1.95f;
-inline constexpr float ViewmodelReturnEnd=2.50f;
-inline FTransform ViewmodelDrop(float T)
-{
-    const float Out=FMath::Clamp(T/ViewmodelDropEnd,0.f,1.f);
-    const float Down=(1.f-FMath::Square(1.f-Out))   // leaves fast with the blow
-        *(1.f-FMath::SmoothStep(ViewmodelReturnStart,ViewmodelReturnEnd,T));
-    return FTransform(FRotator(-38.f*Down,6.f*Down,18.f*Down),FVector(-12.f,5.f,-50.f)*Down);
-}
 
 /** Auto: monotone cubic through the key (no stop, no overshoot). In: arrive at speed (impact). Out: leave at speed. */
 enum class ETangent : uint8 { Auto, In, Out };
@@ -92,6 +76,55 @@ float Track(const FKey (&Keys)[N],float T,float Base)
     const float M1=Keys[I+1].Tangent==ETangent::In?2.f*Secant(I):Slope(I+1);
     const float S=(T-Keys[I].T)/FMath::Max(1e-4f,H),S2=S*S,S3=S2*S;
     return (2.f*S3-3.f*S2+1.f)*Y(I)+(S3-2.f*S2+S)*H*M0+(-2.f*S3+3.f*S2)*Y(I+1)+(S3-S2)*H*M1;
+}
+
+/**
+ * Generic first-person weapon handling (every weapon without its own knockdown clip; the two-handed sword keeps
+ * A_RuneSword_Knockdown). Synchronized to the greatsword's 7-phase rhythm (SourceAssets/PlayerKnockdown20261114):
+ *   0.10 hit recoil -> 0.30 falling brace -> 0.62 ground impact (+0.72 rebound) -> 1.05 lying low ->
+ *   1.40 sit-up push -> 1.75 kneel-rise dip -> 2.20-2.60 stand recovery.
+ * Camera-component space: X forward, Y right, Z up. Keeps X <= 0, Z <= 0, Pitch <= 0 so arm shoulder stumps stay
+ * behind/below the camera plane throughout the fall and recovery.
+ */
+inline FTransform ViewmodelDrop(float T)
+{
+    constexpr ETangent A=ETangent::Auto,In=ETangent::In;
+    static constexpr FKey XTrack[]={
+        {0.f,0.f,0.f,A},{.10f,-4.5f,0.f,A},{.30f,-4.0f,0.f,A},{Impact,-11.0f,0.f,In},{.72f,-10.0f,0.f,A},
+        {1.05f,-11.0f,0.f,A},{1.40f,-8.0f,0.f,A},{1.75f,-9.0f,0.f,A},{2.20f,-1.5f,0.f,A},{Duration,0.f,0.f,A}};
+    static constexpr FKey YTrack[]={
+        {0.f,0.f,0.f,A},{.10f,2.5f,0.f,A},{.30f,-3.0f,0.f,A},{Impact,2.0f,0.f,In},{.72f,1.5f,0.f,A},
+        {1.05f,2.5f,0.f,A},{1.40f,-2.5f,0.f,A},{1.75f,2.0f,0.f,A},{2.20f,.5f,0.f,A},{Duration,0.f,0.f,A}};
+    static constexpr FKey ZTrack[]={
+        {0.f,0.f,0.f,A},{.10f,-5.5f,0.f,A},{.30f,-5.5f,0.f,A},{Impact,-35.0f,0.f,In},{.72f,-29.5f,0.f,A},
+        {1.05f,-36.0f,0.f,A},{1.40f,-20.5f,0.f,A},{1.75f,-26.5f,0.f,A},{2.20f,-3.5f,0.f,A},{Duration,0.f,0.f,A}};
+    static constexpr FKey PitchTrack[]={
+        {0.f,0.f,0.f,A},{.10f,-7.0f,0.f,A},{.30f,-11.0f,0.f,A},{Impact,-33.0f,0.f,In},{.72f,-29.0f,0.f,A},
+        {1.05f,-34.0f,0.f,A},{1.40f,-21.0f,0.f,A},{1.75f,-25.0f,0.f,A},{2.20f,-4.0f,0.f,A},{Duration,0.f,0.f,A}};
+    static constexpr FKey YawTrack[]={
+        {0.f,0.f,0.f,A},{.10f,3.0f,0.f,A},{.30f,-4.0f,0.f,A},{Impact,5.0f,0.f,In},{.72f,4.0f,0.f,A},
+        {1.05f,5.0f,0.f,A},{1.40f,-3.0f,0.f,A},{1.75f,4.0f,0.f,A},{2.20f,1.0f,0.f,A},{Duration,0.f,0.f,A}};
+    static constexpr FKey RollTrack[]={
+        {0.f,0.f,0.f,A},{.10f,11.0f,0.f,A},{.30f,18.0f,0.f,A},{Impact,21.0f,0.f,In},{.72f,18.5f,0.f,A},
+        {1.05f,19.0f,0.f,A},{1.40f,15.0f,0.f,A},{1.75f,13.0f,0.f,A},{2.20f,3.0f,0.f,A},{Duration,0.f,0.f,A}};
+
+    const float X=Track(XTrack,T,0.f);
+    const float Y=Track(YTrack,T,0.f);
+    float Z=Track(ZTrack,T,0.f);
+    float Pitch=Track(PitchTrack,T,0.f);
+    const float Yaw=Track(YawTrack,T,0.f);
+    float Roll=Track(RollTrack,T,0.f);
+
+    // Damped ground-impact tremor synchronized with the camera impact clock.
+    const float Since=T-Impact;
+    if(Since>=0.f&&Since<.28f)
+    {
+        const float Amp=FMath::Exp(-Since/.075f)*(1.f-FMath::SmoothStep(.20f,.28f,Since));
+        Z+=1.8f*Amp*FMath::Sin(UE_TWO_PI*11.f*Since);
+        Pitch+=2.2f*Amp*FMath::Sin(UE_TWO_PI*13.f*Since+.4f);
+        Roll+=1.6f*Amp*FMath::Sin(UE_TWO_PI*9.f*Since+1.4f);
+    }
+    return FTransform(FRotator(Pitch,Yaw,Roll),FVector(X,Y,Z));
 }
 
 struct FCameraSample

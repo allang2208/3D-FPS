@@ -59,6 +59,7 @@ void Parts(FColdSteelItem& Item,const TCHAR* Muzzle,bool Tube,bool Loader=false)
 int32 UShotgunAttachmentAuditCommandlet::Main(const FString& Params)
 {
     if(FParse::Param(*Params,TEXT("PistolAmmo")))return RunPistolAmmoAudit(Params);
+    if(FParse::Param(*Params,TEXT("RifleReload3P")))return RunRifleReload3PAudit(Params);
     if(FParse::Param(*Params,TEXT("AnimationHandoff")))return RunAnimationHandoffAudit(Params);
     if(FParse::Param(*Params,TEXT("PistolBody")))return RunPistolBodyReview(Params);
     if(FParse::Param(*Params,TEXT("SVCHReview")))return RunSVCHReview(Params);

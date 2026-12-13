@@ -49,8 +49,14 @@ def require(path):
 
 
 def save(obj):
-    if not ASSETS.save_loaded_asset(obj, False):
-        raise RuntimeError(f'Failed to save UE asset: {obj.get_path_name()}')
+    if ASSETS.save_loaded_asset(obj, False):
+        return
+    if ue.EditorLoadingAndSavingUtils.save_packages([obj.get_outer()], False):
+        return
+    pkg = obj.get_outer().get_name() if hasattr(obj, 'get_outer') and obj.get_outer() else obj.get_path_name()
+    if ASSETS.save_asset(pkg, False):
+        return
+    raise RuntimeError(f'Failed to save UE asset: {obj.get_path_name()}')
 
 
 def _sampler_type_for(tex):
@@ -586,9 +592,6 @@ def _fresh_import_static_fbx(fbx_path: Path, dest_folder: str, asset_name: str):
 
 def _fresh_import_skeletal_fbx(fbx_path: Path, dest_folder: str, asset_name: str, skeleton):
     pkg_path = dest_folder + '/' + asset_name
-    if ASSETS.does_asset_exist(pkg_path):
-        if not ASSETS.delete_asset(pkg_path):
-            raise RuntimeError(f'Could not delete old SkeletalMesh before fresh import: {pkg_path}')
 
     opts = ue.FbxImportUI()
     opts.automated_import_should_detect_type = False
@@ -615,20 +618,27 @@ def _fresh_import_skeletal_fbx(fbx_path: Path, dest_folder: str, asset_name: str
     task.destination_path = dest_folder
     task.destination_name = asset_name
     task.automated = True
-    task.replace_existing = False
-    task.save = False
+    task.replace_existing = True
+    task.save = True
     task.options = opts
-    task.factory = ue.FbxFactory()
     TOOLS.import_asset_tasks([task])
 
     imported = task.get_objects()
     sk_list = [o for o in imported if isinstance(o, ue.SkeletalMesh)]
+    if not sk_list:
+        loaded = ue.load_asset(pkg_path)
+        if isinstance(loaded, ue.SkeletalMesh):
+            sk_list = [loaded]
     if len(sk_list) != 1:
-        raise RuntimeError(f'Expected 1 SkeletalMesh for {fbx_path}, got {imported}')
+        raise RuntimeError(f'Expected 1 SkeletalMesh for {fbx_path}, got {imported} (paths={task.imported_object_paths})')
     return sk_list[0]
 
 
 def run():
+    try:
+        ue.SystemLibrary.execute_console_command(None, 'Interchange.FeatureFlags.Import.FBX 0')
+    except Exception:
+        pass
     ASSETS.make_directory(TACK_DEST)
     resolved_mats, imported_textures = build_all_tack_materials()
     upgraded_coats = upgrade_warhorse_coat_materials()

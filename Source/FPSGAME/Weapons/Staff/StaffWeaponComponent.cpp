@@ -30,6 +30,7 @@
 #include "../../UI/ColdSteelStatusModel.h"
 #include "../../Monsters/FPSCombatHealthComponent.h"
 #include "../../Movement/FPSFootstepAudioComponent.h"
+#include "../../Movement/PlayerKnockdownComponent.h"
 #include "../../Monsters/MonsterCombatComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -386,7 +387,7 @@ void UStaffWeaponComponent::TickComponent(float Delta,ELevelTick Type,FActorComp
     if((PC&&PC->bShowMouseCursor)||(Health&&Health->IsDead()))CancelAction();
     const auto* Magic=GetOwner()->FindComponentByClass<UFPSFireballComponent>();
     if(Pawn)Locomotion.Update(*Pawn,Footsteps.Get(),Delta,IsBusy()||IlluminationGestureAge>=0.f||(Magic&&Magic->IsGestureActive())
-        ||Pawn->IsSpellGestureBlocking()||(PC&&PC->bShowMouseCursor)||(Health&&Health->IsDead()));
+        ||Pawn->IsSpellGestureBlocking()||(PC&&PC->bShowMouseCursor)||(Health&&Health->IsDead())||UPlayerKnockdownComponent::IsKnockedDown(Pawn));
     // Character::UpdateCamera already advanced the one action clock and sampled
     // its feedback this frame. Only publish the matching staff/arm pose here.
     Staff->SetRelativeTransform(GripInCamera());

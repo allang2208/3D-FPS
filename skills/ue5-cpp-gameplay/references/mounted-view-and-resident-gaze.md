@@ -27,3 +27,15 @@
 - **纯矢状面四肢解剖约束（零离面扭转）**：重制战马扬蹄（`A_Warhorse_Rear`）与跨栏跳跃（`A_Warhorse_HurdleJump`）时，四肢屈伸严格限制在矢状面（离面扭转 `0.0°`），消除前腕反向折弯与飞节外拧；跃顶前后蹄同步高折（`73–77 cm`）并在腾空期将 `ClearBody` 胶囊下沿上提 `+24 cm` 防擦栏急停。
 - **生命归零甩落一气呵成与背墙保护**：战马归零经 `0.18 s` 急刹滑移进入扬蹄，骑手叠加后仰拉缰 IK，脱鞍 `0.16 s` 内对齐抛飞朝向并直接切入 `UPlayerKnockdownComponent` 腾空仰落段（`0.18→0.56 s`）与 `0.58 s` 砸地帧（消除空中直立端枪与落地二次假摔）；脱离期间忽略前后躯辅助胶囊并执行 `94 cm` 背墙退让扫掠（`PushClearOfBackWall`），Simulated Proxy 同步切 `MOVE_Falling`。
 - **跳跃落地动静分流根除站姿溜冰**：复制 `bMovingLanding`——移动态触地仅播 `0.16 s` 动态屈肢缓冲（`f30→f37`）即 `0.18 s` 混回 `Canter/Walk`（消除 `3.48 m` 站姿滑行），仅原地跳走完整收势回待机；起跳首帧保持 `ViewSeatCorrection` 连续插值避免 1P 视点瞬断。
+
+## 战马起步/步行步态解耦、上下马防扭转与 1P 骑马 ADS 稳像（R55–R60 模式）
+
+- **全等级步态解耦与起步过渡（R55/R60）**：禁止用硬编码绝对速度阈值从 `Walk` 切 `Canter`（升级/马具加速步行会直接顶掉步行动画或在松 `Shift` 后卡死疾驰）。骑乘态**仅由复制 `bRiddenCanter`（按 `Shift`）或 `IsRetreating()` 进入奔跑**，退出阈值按 `ExpectedWalkSpeed()*1.24` 动态缩放，中途松 `Shift` 立即取消 `A_Warhorse_RunStart`；起跑走 `Idle/Walk → RunStart (0.80 s) → Canter @ ph=0.65`（跳跃落地直入 `0.42`），减速 `Canter/RunStart → Walk` 用 `0.30 s` 融合。步行速度随敏捷柔和缩放（`158–236 cm/s`），将 `马蹄 +12%` 与全敏捷倍率留给 `Shift` 疾驰。
+- **四足步行生物力学与世界空间蹄底角约束（R60）**：`A_Warhorse_Walk` 步幅与代码步频 1:1 绑定（`1.62 m / 0.90 s = 180 cm/s` 零滑步），并在世界空间直控四蹄底平面角 `sole_pitch` 与趾尖滚转轴（`0°` 下肢离面扭转）：落蹄轻触 `+2.7°/+3.5°`（禁 `+17°..+21°` 仰趾脚跟拍地）→ 满支撑 `0.0°` 贴平（`MinZ ≥ +0.2 cm`）→ 趾尖滚转翻蹄 `-29°..-33.5°`（零插地）→ 摆动柔垂离地 `5–10 cm`、前腕 `-56.8°..-8.6°` 柔曲且提前折腕、后飞节峰值收敛至 `+71.7°` 防鹅步。
+- **男女上下马过鞍零扭转与马鞍/脚蹬双档自适应（R57/R58）**：
+  - `AStableRidingHorse::Stirrup` 与 `UHorseRiderComponent::RiderRoot` 按既有复制位 `EquippedTackMask & (1<<1)` 自适应切换骑兵马鞍蹬位（`+11.5 cm` 座高）与无鞍默认蹬位（`+9.0 cm` 座高）；`TackVisuals` 创建时同时关闭 `bAffectDistanceFieldLighting` 与 `bReceivesDecals`。
+  - 过鞍挥腿段以骨盆参考帧做平行输运零扭转膝极向量与二段式高弧过鞍（`cantle_clr ≈ 20 cm`），配合 `pel_roll = -sgn * 22°` 正确侧倾符号，把髋轴扭转从 `146°` 压至 `≤36°`；坐姿侧后 `±155°` 瞄准均匀分摊至 `spine_01..04`（`76%/52%/28%/10%`），保持 `spine_05 + 双臂 + 枪械` `0°` 瞄准保真；`FFixedHorseTransferNode` 仅对 `clavicle_l/r + 臂 + ik_hand_root` 淡出 `ArmWeight`。
+- **第一人称骑马弓/枪 ADS 零延迟稳像与视弹同源（2026-12-13）**：
+  - 1P 下禁止仅在 `CalcCamera` 叠加 `SaddleViewCorrection`（会导致 1P 视模/瞄具/射线读取未稳像的 `FirstPersonCamera` 而视弹脱节）。必须在 `UpdateCamera` 的 `Exp(-18*Dt)` 之外先 `RestoreFirstPersonCameraOffset` 再零延迟直写 `ApplyFirstPersonCameraOffset` 到 `FirstPersonCamera`（并取消 1P `CalcCamera` 重复叠加），且在 `ApplyState` 补齐 `Ride->AddTickPrerequisiteActor(Horse)` 与 `Pawn->AddTickPrerequisiteComponent(Ride)` 消除同帧/跨帧滞后。
+  - 1P 弓（`Bow->AimAlpha()`）或枪 ADS 下锁死基准鞍座 `RestSeatLocal` 100% 抵消 `Idle/Walk/RunStart/Canter` 起伏、`EyeBob`、`SeatedViewOffset` 与 `RideMotionRotation`（保留受惊扬蹄告警），本机偏移 `≤18 cm` 远小于服务端 `150 cm` 校验容差，单机与联机客机着弹点 0 偏差。
+- **骑马输入失焦防卡键**：`MoveForward` / `MoveRight` 中的 Win32 `GetAsyncKeyState` 物理键防卡保护必须在 `Ride->Active()` 分支之前执行，且 `UHorseRiderComponent::UpdateInput()` 在 `!Allowed`（失焦/开菜单/显示鼠标）时同步清零 `Axes` 与 `bCanter`。

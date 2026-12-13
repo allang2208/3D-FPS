@@ -25,6 +25,7 @@ class FPSGAME_API UStaffWeaponComponent : public UActorComponent
     GENERATED_BODY()
     friend class UFPSPlayerBodyComponent;
     friend class UFPSConsumableAuditCommandlet;
+    friend class UPlayerKnockdown1PAuditCommandlet;
 public:
     UStaffWeaponComponent();
     virtual void BeginPlay() override;

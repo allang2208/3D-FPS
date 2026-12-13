@@ -21,6 +21,7 @@
 #include "../../Monsters/FPSCombatHealthComponent.h"
 #include "../../Characters/FPSPlayerBodyComponent.h"
 #include "../../Characters/FPSModularOutfitComponent.h"
+#include "../../Movement/PlayerKnockdownComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/AssetManager.h"
@@ -337,7 +338,8 @@ void UOffhandKukriArmsMeshComponent::FinalizeBoneTransform()
             Target[Clavicle].SetRotation(Turned);
             Target[Clavicle].SetLocation(Target[Upper].GetLocation()-Turned.RotateVector(UpperInClavicle));
         }
-        const FTransform ToMesh=Camera->GetComponentTransform().GetRelativeTransform(GetComponentTransform());
+        const USceneComponent* Frame=UPlayerKnockdownComponent::ViewmodelFrame(GetOwner(),Camera,this);
+        const FTransform ToMesh=Frame->GetComponentTransform().GetRelativeTransform(GetComponentTransform());
         Pose=Reference;
         for(const int32 I:LeftBones)
         {
@@ -680,7 +682,8 @@ void UOffhandKukriComponent::TickComponent(float Delta,ELevelTick Type,FActorCom
     if(Gun&&Gun->GetSkeletalMeshAsset()&&Camera.IsValid())
         if(const int32 Index=Gun->GetBoneIndex(TEXT("hand_r"));Index!=INDEX_NONE)
         {
-            Arms->RightHandInCamera=Camera->GetComponentTransform().InverseTransformPosition(Gun->GetBoneTransform(Index).GetLocation());
+            const USceneComponent* Frame=UPlayerKnockdownComponent::ViewmodelFrame(GetOwner(),Camera.Get(),Gun);
+            Arms->RightHandInCamera=Frame->GetComponentTransform().InverseTransformPosition(Gun->GetBoneTransform(Index).GetLocation());
             if(bQuickCombat&&!bStaffQuickCombat)
             {
                 const FTransform Presented=bHasAppliedPistolFraming?LastAppliedPistolFraming:
@@ -769,7 +772,7 @@ void UOffhandKukriComponent::ApplyNativeReloadEntry(USkeletalMeshComponent& Gun,
     if(GunMesh.Get()!=Gun.GetSkeletalMeshAsset())CacheGun(Gun);
     // The clip's support hand dives for the magazine within ~0.2 s anyway; it now arrives from where the knife
     // hand left instead of appearing on the grip.
-    const FTransform CameraTransform=Pawn->FirstPersonCamera->GetComponentTransform();
+    const FTransform CameraTransform=UPlayerKnockdownComponent::ViewmodelFrame(GetOwner(),Pawn->FirstPersonCamera,&Gun)->GetComponentTransform();
     const FTransform ToCamera=Gun.GetComponentTransform().GetRelativeTransform(CameraTransform);
     const FTransform ToMesh=CameraTransform.GetRelativeTransform(Gun.GetComponentTransform());
     for(const int32 I:GunLeftBones)
@@ -784,8 +787,9 @@ void UOffhandKukriComponent::ApplyPistolRightArm(USkeletalMeshComponent& Gun,TAr
     if(!bPair||Weight<=UE_SMALL_NUMBER||!Pawn||Pawn->AKMViewmodel.Get()!=&Gun||!Pawn->FirstPersonCamera||!Gun.GetSkeletalMeshAsset())return;
     if(GunMesh.Get()!=Gun.GetSkeletalMeshAsset())CacheGun(Gun);
     if(RightClavicle<0||RightUpper<0||RightLower<0||RightHand<0||Pose.Num()!=RightReference.Num())return;
-    const FTransform ToCamera=Gun.GetComponentTransform().GetRelativeTransform(Pawn->FirstPersonCamera->GetComponentTransform());
-    const FTransform ToMesh=Pawn->FirstPersonCamera->GetComponentTransform().GetRelativeTransform(Gun.GetComponentTransform());
+    const FTransform FrameWorld=UPlayerKnockdownComponent::ViewmodelFrame(GetOwner(),Pawn->FirstPersonCamera,&Gun)->GetComponentTransform();
+    const FTransform ToCamera=Gun.GetComponentTransform().GetRelativeTransform(FrameWorld);
+    const FTransform ToMesh=FrameWorld.GetRelativeTransform(Gun.GetComponentTransform());
     for(int32 I=0;I<Pose.Num();++I)RightSource[I]=Pose[I]*ToCamera;
     namespace K=OffhandKukriPose;
     const float A=K::Ease(AimWeight);

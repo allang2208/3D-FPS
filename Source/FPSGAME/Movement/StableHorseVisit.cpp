@@ -204,6 +204,6 @@ void AStableRidingHorse::TickVisit(float Delta)
     {
         GetMesh()->SetAnimation(Clip);GetMesh()->Play(true);CurrentClip=Clip;
     }
-    GetMesh()->SetPlayRate(Clip==WalkAnimation?FMath::Clamp(Speed/220.f,.45f,1.f):1.f);
+    GetMesh()->SetPlayRate(Clip==WalkAnimation?FMath::Clamp(Speed/180.f,.45f,1.15f):1.f);
     Mane->UpdateMotion(Delta);
 }

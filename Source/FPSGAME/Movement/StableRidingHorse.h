@@ -58,8 +58,14 @@ public:
     void EndPlay(EEndPlayReason::Type Reason) override;
     void Tick(float Delta) override;
     void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Props) const override;
-    bool PlayingCanter() const { return CanterAnimation && CurrentClip==CanterAnimation; }
+    bool PlayingCanter() const { return (CanterAnimation && CurrentClip==CanterAnimation) || (RunStartAnimation && CurrentClip==RunStartAnimation); }
+    bool PlayingWalk() const { return WalkAnimation && CurrentClip==WalkAnimation; }
+    bool IsUsingCanterGait() const { return bUsingCanterGait; }
+    bool IsRiddenCantering() const { return bRiddenCanter; }
+    bool IsPlayingRunStart() const { return RunStartAnimation && CurrentClip==RunStartAnimation; }
     bool IsPlayingRear() const { return RearAnimation && CurrentClip==RearAnimation; }
+    float WalkSpeedScale() const;
+    float ExpectedWalkSpeed() const;
     bool InJump() const { return JumpState.Phase!=EStableJumpPhase::Grounded; }
     float GetPivotWeight() const { return PivotWeight; }
     float GetTurnRateDegrees() const { return SmoothedTurnRate; }
@@ -126,9 +132,11 @@ public:
     UPROPERTY(EditAnywhere,Category="Horse") TObjectPtr<UAnimSequence> StallAnimation;
     UPROPERTY(EditAnywhere,Category="Horse") TObjectPtr<UAnimSequence> IdleAnimation;
     UPROPERTY(EditAnywhere,Category="Horse") TObjectPtr<UAnimSequence> WalkAnimation;
+    UPROPERTY(EditAnywhere,Category="Horse") TObjectPtr<UAnimSequence> RunStartAnimation;
     UPROPERTY(EditAnywhere,Category="Horse") TObjectPtr<UAnimSequence> CanterAnimation;
     UPROPERTY(EditDefaultsOnly,Category="Horse") TObjectPtr<UAnimSequence> JumpAnimation;
 private:
+    friend class UHorseGroundContactReviewCommandlet;
     UPROPERTY(VisibleAnywhere,Category="Horse") TObjectPtr<class UStableManeComponent> Mane;
     UPROPERTY(VisibleAnywhere,Category="Horse|Collision") TObjectPtr<UCapsuleComponent> ForebodyCollision;
     UPROPERTY(VisibleAnywhere,Category="Horse|Collision") TObjectPtr<UCapsuleComponent> HindbodyCollision;
@@ -218,7 +226,8 @@ private:
     float Throttle=0.f, Steering=0.f, SmoothedSteering=0.f;
     float SmoothedTurnRate=0.f, SmoothedForwardAccel=0.f;
     float LastSignedFwdSpeed=0.f, LastMotionYaw=0.f;
-    bool bHasMotionHistory=false, bUsingCanterGait=false;
+    bool bHasMotionHistory=false, bUsingCanterGait=false, bPlayingRunStart=false, bWasInJumpGait=false;
+    float RunStartTime=0.f;
     void UpdateSecondaryMotionTelemetry(float Delta);
     bool bWantsForwardCanter=false;
     UPROPERTY(ReplicatedUsing=OnRep_RiddenCanter) bool bRiddenCanter=false;

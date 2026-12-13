@@ -29,6 +29,7 @@
 #include "../../Movement/FPSFurnitureRestComponent.h"
 #include "../../Movement/HorseRiderComponent.h"
 #include "../../Movement/FPSFootstepAudioComponent.h"
+#include "../../Movement/PlayerKnockdownComponent.h"
 #include "../../Building/FPSForgeWorkComponent.h"
 #include "../../Building/VoxelBuildComponent.h"
 #include "../../WorldGeneration/VillageOilCarry.h"
@@ -1718,7 +1719,7 @@ void UOffhandShieldComponent::UpdatePistolBraceKinematics(float Delta, const AFP
     if (!Gun || !Gun->GetSkeletalMeshAsset() || !Gun->IsVisible())
         return;
 
-    const FTransform CamWorld = Camera->GetComponentTransform();
+    const FTransform CamWorld = UPlayerKnockdownComponent::ViewmodelFrame(GetOwner(), Camera.Get(), Gun)->GetComponentTransform();
     const bool bHasWpn = Gun->DoesSocketExist(TEXT("WPN_root"));
     const bool bHasHandR = Gun->DoesSocketExist(TEXT("hand_r"));
     const bool bHasLowerR = Gun->DoesSocketExist(TEXT("lowerarm_r"));
@@ -1803,8 +1804,9 @@ void UOffhandShieldComponent::ApplyPistolLeftArm(USkeletalMeshComponent& ShieldA
 {
     if (!LeftBraceIK.bActive || LeftBraceIK.Weight <= UE_SMALL_NUMBER || !Camera.IsValid() || !ShieldArms.GetSkeletalMeshAsset())
         return;
-    const FTransform ToCamera = ShieldArms.GetComponentTransform().GetRelativeTransform(Camera->GetComponentTransform());
-    const FTransform ToMesh = Camera->GetComponentTransform().GetRelativeTransform(ShieldArms.GetComponentTransform());
+    const FTransform FrameWorld = UPlayerKnockdownComponent::ViewmodelFrame(GetOwner(), Camera.Get(), &ShieldArms)->GetComponentTransform();
+    const FTransform ToCamera = ShieldArms.GetComponentTransform().GetRelativeTransform(FrameWorld);
+    const FTransform ToMesh = FrameWorld.GetRelativeTransform(ShieldArms.GetComponentTransform());
     OffhandShieldPistolBrace::SolveLeftArmBraceIK(
         ShieldArms.GetSkeletalMeshAsset()->GetRefSkeleton(),
         LeftChain,
@@ -1858,8 +1860,9 @@ void UOffhandShieldComponent::ApplyPistolRightArm(USkeletalMeshComponent& Gun, T
 
     const float Weight = OffhandQuickTransition::Quintic(FMath::Clamp(PistolRightWeight, 0.f, 1.f));
     const float AimW = OffhandQuickTransition::Quintic(FMath::Clamp(Pawn->GetWeaponADSFactor(), 0.f, 1.f));
-    const FTransform ToCamera = Gun.GetComponentTransform().GetRelativeTransform(Pawn->FirstPersonCamera->GetComponentTransform());
-    const FTransform ToMesh = Pawn->FirstPersonCamera->GetComponentTransform().GetRelativeTransform(Gun.GetComponentTransform());
+    const FTransform FrameWorld = UPlayerKnockdownComponent::ViewmodelFrame(GetOwner(), Pawn->FirstPersonCamera, &Gun)->GetComponentTransform();
+    const FTransform ToCamera = Gun.GetComponentTransform().GetRelativeTransform(FrameWorld);
+    const FTransform ToMesh = FrameWorld.GetRelativeTransform(Gun.GetComponentTransform());
     for (int32 I = 0; I < Pose.Num(); ++I)
         PistolRightSource[I] = Pose[I] * ToCamera;
 

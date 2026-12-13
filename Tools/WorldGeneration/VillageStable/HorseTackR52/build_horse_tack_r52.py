@@ -555,7 +555,8 @@ def _build_saddle_core(b: AssetBuilder, ref: WarhorseRef | None, origin_y_cm=0.0
                 hit = ref.ray_surface_ue(ray_o, ray_d, 72.0)
                 if hit is not None:
                     p_h, n_h, _ = hit
-                    clr = 1.25 + 0.45 * (av ** 1.2)
+                    # R57: Tailored close-contact cavalry blanket hugging horse barrel cleanly (no balloon overhang!)
+                    clr = 0.65 + 0.22 * (av ** 1.2)
                     out_dir = Vector((sgn * math.sin(abs(ang)), 0.0, math.cos(abs(ang)))).normalized()
                     p_out = p_h + out_dir * clr
                     if p_out.z < seat_z_cm - 47.0:
@@ -590,7 +591,7 @@ def _build_saddle_core(b: AssetBuilder, ref: WarhorseRef | None, origin_y_cm=0.0
                     nxt[i][j] = (nx_c, cur[1] * 0.55 + py * 0.45, max(cur[2], cur[2] * 0.55 + pz * 0.45))
             pad_grid = nxt
 
-    b.thick_grid('CavalryBlanket', pad_grid, thick_cm=1.30, mat='TackBlanket', rim_mat='TackLeatherDark')
+    b.thick_grid('CavalryBlanket', pad_grid, thick_cm=0.90 if ref is not None else 1.30, mat='TackBlanket', rim_mat='TackLeatherDark')
     for side_idx in (0, nv_b - 1):
         hem_pts = [pad_grid[i][side_idx] for i in range(nu_b)]
         b.tube(f'BlanketPiping_{side_idx}', hem_pts, 0.50, mat='TackLeatherDark', sides=8)
@@ -609,7 +610,8 @@ def _build_saddle_core(b: AssetBuilder, ref: WarhorseRef | None, origin_y_cm=0.0
         cantle_rise = 14.5 * max(0.0, (0.35 - u) / 0.35) ** 1.85
         pommel_rise = 12.2 * max(0.0, (u - 0.65) / 0.35) ** 1.75
         pocket_dip = -3.8 * math.sin(max(0.0, min(1.0, (u - 0.12) / 0.70)) * math.pi)
-        half_w = (20.0 if ref is not None else 17.5) * (0.72 + 0.32 * math.sin(u * math.pi) - 0.20 * max(0.0, (u - 0.66) / 0.34))
+        # R57: Authentic narrow equestrian saddle "twist" (17.6 cm vs old 20.0 cm) so rider upper thighs drape without clipping!
+        half_w = (17.6 if ref is not None else 17.5) * (0.72 + 0.30 * math.sin(u * math.pi) - 0.20 * max(0.0, (u - 0.66) / 0.34))
         row = []
         for j in range(nv_s):
             v = (j / (nv_s - 1)) * 2.0 - 1.0
@@ -690,9 +692,9 @@ def _build_saddle_core(b: AssetBuilder, ref: WarhorseRef | None, origin_y_cm=0.0
             for j in range(nv_u):
                 v = j / (nv_u - 1)
                 p = sample_pad_side(u_pad + 0.04 * (0.5 - u) * v, v * (0.64 + 0.34 * env))
-                row.append((sx * (abs(p.x) + 1.55), p.y, p.z + 0.4 * (1.0 - v)))
+                row.append((sx * (abs(p.x) + (0.68 if ref is not None else 1.55)), p.y, p.z + 0.4 * (1.0 - v)))
             under_grid.append(row)
-        b.thick_grid(f'UnderSkirt_{sx}', under_grid, thick_cm=0.95, mat='TackLeatherDark')
+        b.thick_grid(f'UnderSkirt_{sx}', under_grid, thick_cm=0.72 if ref is not None else 0.95, mat='TackLeatherDark')
 
         nu_f, nv_f = 18, 12
         flap_grid = []
@@ -704,10 +706,12 @@ def _build_saddle_core(b: AssetBuilder, ref: WarhorseRef | None, origin_y_cm=0.0
             for j in range(nv_f):
                 v = j / (nv_f - 1)
                 p = sample_pad_side(u_pad + 0.05 * (u - 0.35) * v, v * (0.56 + 0.34 * env))
-                knee_bulge = 1.85 * math.exp(-(((u - 0.74) / 0.18) ** 2 + ((v - 0.48) / 0.28) ** 2))
-                row.append((sx * (abs(p.x) + 2.85 + knee_bulge), p.y, p.z + 0.5 * (1.0 - v)))
+                bulge_amp = 0.45 if ref is not None else 1.85
+                flap_off = 1.32 if ref is not None else 2.85
+                knee_bulge = bulge_amp * math.exp(-(((u - 0.74) / 0.18) ** 2 + ((v - 0.48) / 0.28) ** 2))
+                row.append((sx * (abs(p.x) + flap_off + knee_bulge), p.y, p.z + 0.5 * (1.0 - v)))
             flap_grid.append(row)
-        b.thick_grid(f'MainFlap_{sx}', flap_grid, thick_cm=1.10, mat='TackLeather', rim_mat='TackLeatherDark')
+        b.thick_grid(f'MainFlap_{sx}', flap_grid, thick_cm=0.78 if ref is not None else 1.10, mat='TackLeather', rim_mat='TackLeatherDark')
 
         st_flap = [(flap_grid[i][-1][0] + sx * 0.48, flap_grid[i][-1][1], flap_grid[i][-1][2] + 1.0)
                    for i in range(1, nu_f - 1)]
@@ -797,21 +801,23 @@ def build_saddle_mounted_skinned(ref: WarhorseRef):
                                        include_stirrups=False, include_breastplate=True)
 
     # Add BOTH forged steel stirrups + buckled leather straps inside SK_Tack_Saddle_Mounted (weighted 100% to stirrup_L/R!)
+    # R57: Shortened cavalry combat stirrup length (+12.0 cm up, +4.0 cm fwd, +2.5 cm out) so rider's knees flex naturally
+    # (62-74 deg) and thighs/knees wrap cleanly OUTSIDE the tailored saddle flaps with zero saddle/barrel clipping!
     for tag, bone, sx in (('StirrupL', 'stirrup_L', 1), ('StirrupR', 'stirrup_R', -1)):
         pts = ref.vg_pts_ue[bone]
         z_min = min(p.z for p in pts)
         iron_pts = [p for p in pts if p.z <= z_min + 18.0] or pts
-        cx = 0.5 * (min(p.x for p in iron_pts) + max(p.x for p in iron_pts))
-        cy = 0.5 * (min(p.y for p in iron_pts) + max(p.y for p in iron_pts))
+        cx = 0.5 * (min(p.x for p in iron_pts) + max(p.x for p in iron_pts)) + sx * 2.5
+        cy = 0.5 * (min(p.y for p in iron_pts) + max(p.y for p in iron_pts)) + 4.0
         iron_span_y = max(p.y for p in iron_pts) - min(p.y for p in iron_pts)
         scale_s = max(1.06, min(1.18, (iron_span_y + 2.2) / 14.2))
-        eye_z = z_min + 15.6 * scale_s
-        top_z = 128.0
-        b.strap(f'{tag}_Leather', [(cx, cy, top_z), (cx + sx * 0.25, cy, eye_z)],
+        eye_z = z_min + 15.6 * scale_s + 12.0
+        top_z = eye_z + 16.0  # tucks cleanly underneath MainFlap lower hem (~142 cm)
+        b.strap(f'{tag}_Leather', [(cx - sx * 1.2, cy, top_z), (cx + sx * 0.15, cy, eye_z)],
                 3.3, 1.35, mat='TackLeatherDark', up_hint=(0, 1, 0))
-        add_3d_buckle(b, f'{tag}_Buckle', (cx + sx * 0.85, cy, eye_z + 8.5),
+        add_3d_buckle(b, f'{tag}_Buckle', (cx + sx * 0.55, cy, eye_z + 7.2),
                       3.9, 4.3, 1.1, frame_mat='Brass', pin_mat='TackSteel', rot_deg=(0, 0, sx * 90))
-        b.block(f'{tag}_Keeper', (cx + sx * 0.55, cy, eye_z + 4.8), (1.45, 3.8, 1.8), mat='TackLeather', bevel_cm=0.12)
+        b.block(f'{tag}_Keeper', (cx + sx * 0.35, cy, eye_z + 4.0), (1.45, 3.8, 1.8), mat='TackLeather', bevel_cm=0.12)
         _add_forged_stirrup_iron(b, f'{tag}_Iron', (cx, cy, eye_z), yaw_deg=sx * 90.0, scale_s=scale_s, arch_rad=1.18)
 
     medallion_w = ref.sample_weights_ue(medallion_ctr) if medallion_ctr is not None else {'spine_03': 1.0}
@@ -1412,11 +1418,20 @@ def render_icons_and_qa(ref: WarhorseRef):
 
 
 def main():
+    import os
     SRC_ROOT.mkdir(parents=True, exist_ok=True)
     EXCHANGE_DIR.mkdir(parents=True, exist_ok=True)
 
     ref = WarhorseRef()
     ref.hide_for_export(True)
+
+    if os.environ.get('HORSE_TACK_ONLY_SADDLE') == '1':
+        s_mount = build_saddle_mounted_skinned(ref)
+        manifest = json.loads(MANIFEST_OUT.read_text(encoding='utf-8'))
+        manifest['assets'] = [s_mount if a['name'] == 'SK_Tack_Saddle_Mounted' else a for a in manifest['assets']]
+        MANIFEST_OUT.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding='utf-8')
+        print(f"HORSE_TACK_R57_SADDLE_REBUILT LOD0={s_mount['lods'][0]['triangles']} size={s_mount['size_cm']} open={s_mount['open_edges']}", flush=True)
+        return
 
     assets = []
     # 1. Horseshoes (standalone SM + 4-hoof skinned SK)

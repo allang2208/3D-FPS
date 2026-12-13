@@ -71,6 +71,7 @@ class FPSGAME_API UBowWeaponComponent : public UActorComponent
     friend class UFPSPlayerBodyComponent;
     friend class UFPSConsumableAuditCommandlet;
     friend class UBowSkillTrainingAuditCommandlet;
+    friend class UHorseGroundContactReviewCommandlet;
     friend class AShotgunWireAuditController;
     friend class UBowScopeOptics;
     friend class UBowArmsMeshComponent;

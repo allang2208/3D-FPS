@@ -38,6 +38,7 @@ UCLASS(ClassGroup=(Weapons), meta=(BlueprintSpawnableComponent))
 class FPSGAME_API UOffhandShieldComponent : public UActorComponent
 {
     GENERATED_BODY()
+    friend class UPlayerKnockdown1PAuditCommandlet;
 public:
     UOffhandShieldComponent();
 

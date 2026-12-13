@@ -4,6 +4,7 @@
 #include "SpellbookBookSampling.h"
 #include "SpellbookFocusInterruptMotion.h"
 #include "../../UI/ColdSteelStatusModel.h"
+#include "../../Movement/PlayerKnockdownComponent.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimSingleNodeInstance.h"
 #include "Camera/CameraComponent.h"
@@ -105,7 +106,8 @@ void USpellbookComponent::PresentFocusInterruptBook()
     using SpellbookFocusMotion::Ease;
     const float Age=InterruptAge;
     FTransform Hand=Arms->GetSocketTransform(TEXT("hand_l"),RTS_World);Hand.SetScale3D(FVector::OneVector);
-    const FTransform CatchFrame=(SpellbookBookOrientation::InHand()*Hand).GetRelativeTransform(Camera->GetComponentTransform());
+    const FTransform FrameWorld=UPlayerKnockdownComponent::ViewmodelFrame(GetOwner(),Camera.Get(),FocusBook)->GetComponentTransform();
+    const FTransform CatchFrame=(SpellbookBookOrientation::InHand()*Hand).GetRelativeTransform(FrameWorld);
     FTransform AbovePalm=CatchFrame;AbovePalm.AddToTranslation(FVector(0,0,Hit::DropHeight));
     FTransform Frame;
     if(Age<Hit::DropStart)Frame.Blend(InterruptBookFrame,AbovePalm,Ease(Hit::BookClearanceStart,Hit::DropStart,Age));

@@ -286,6 +286,23 @@ void UFPSPlayerBodyComponent::ApplyMotion(float Delta)
             }
             const bool Reloading=DisplayState.Action==EFPSBodyAction::Reload||DisplayState.Action==EFPSBodyAction::ReloadEmpty;
             ApplyRigSections(Mesh,Binding,Reloading?R.Sections:R.Sections&~Binding.IncomingFeedSections,!bHiddenFirstPersonGun&&Reloading);
+            if(I==0&&DisplayState.Family==TEXT("Rifle")&&!DisplayState.bDual&&!Binding.Definition.bGunPistol&&GetNetMode()!=NM_DedicatedServer)
+            {
+                if(Reloading&&!bHiddenFirstPersonGun&&!DisplayState.bSprinting&&(BodyAnimation->ActionWristMask&2)&&(BodyAnimation->ActionFingerMask&2))
+                {
+                    auto LivePose=Binding.FrozenPose;
+                    for(int32 B=0;B<R.Bones.Num();++B)if(LivePose.IsValidIndex(Binding.Definition.MotionBones[B]))LivePose[Binding.Definition.MotionBones[B]]=Smooth.Bones[B];
+                    Binding.RifleMagazineFit.Apply(Ref,Smooth.Root,LivePose,Smooth.Parts,R.VisibleParts,
+                        R.Sections,!bHiddenFirstPersonGun&&Reloading,
+                        BodyAnimation->LeftGripFromRight,BodyAnimation->ActionFingers,
+                        BodyAnimation->ActionHands[0],BodyAnimation->ActionHands[1],Delta);
+                }
+                else
+                {
+                    Binding.RifleMagazineFit.SmoothedPalmPush=FVector::ZeroVector;
+                    Binding.RifleMagazineFit.bHasPushHistory=false;
+                }
+            }
         }
         for(int32 P=0;P<Binding.Parts.Num();++P)if(auto* Part=Binding.Parts[P].Get())
         {

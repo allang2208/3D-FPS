@@ -29,7 +29,7 @@ struct FFixedHorseTransferNode : FAnimNode_Base
             const int32 MeshIndex=Bones.MakeMeshPoseIndex(Bone).GetInt();
             const FName Name=Ref.GetBoneName(MeshIndex);
             const auto Parent=Bones.GetParentBoneIndex(Bone);
-            UsesArms[I]=Name==TEXT("spine_01")||Name==TEXT("ik_hand_root")||
+            UsesArms[I]=Name==TEXT("clavicle_l")||Name==TEXT("clavicle_r")||Name==TEXT("ik_hand_root")||
                 (Parent!=INDEX_NONE && UsesArms[Parent.GetInt()]);
         }
     }

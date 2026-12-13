@@ -64,6 +64,11 @@
 - 原生层播放时应统一动作所有权，完整整臂写入后再覆手指；恢复／切换后不能让上一次的攻击标记继续压制持握。普通持书、书本开合和书本收回是不同动作，前者的局部认可不能升级为后者已完成。 原因：整臂姿态、手指覆盖和动作占用有明确先后顺序，旧标记残留会阻止新持握生效。
 - 进食与饮用的适配、最终骨骼覆盖陷阱及 Cook 边界见[进食与饮水](../../ue5-fps-arms-animation/references/food-and-drink-grasp.md)。用户只对当前饮用与最后进食版作了相应反馈，不把历史抓握废案、数据检查或基础 DLL 构建宣称为所有装备组合的视觉验收。
 
+### 火把原生持握与第三人称近战挥击动链（2026-11-26 更新）
+
+- **禁止把第三人称火把／长杖手腕钉死在第一人称相机空间**：旧版 `ActionHands` 相机空间手腕 IK 在转向、低头、走跑或左持时会迫使肩肘腕反折扭曲。第三人称火把（右持、单左持、双持）统一走身体原生手臂层（`FPSBodyTorchPose.inl`），左臂按原生绑定坐标系（以 `spine_05` 为镜像胸腔参考）完整镜像 `clavicle → hand` 及全部 twist/corrective 辅助骨，并只在实时胸腔朝向架内施加 1-DOF 肘铰链与肩球窝调姿，不覆盖手指握持。
+- **淘汰第三人称单轴机械挥击**：旧版 `Staff.FullBody.Strike` 仅对右臂做 1D 俯仰角与 1D 伸肘插值，缺乏躯干扭转、锁骨带动、腕部鞭打与斜向回收，观感僵硬。第三人称长杖／火把挥击必须包含**上胸（`spine_03..05`）蓄力反向扭转与随挥转肩、锁骨抬升／前探、斜向肩弧、纯 1-DOF 肘屈伸、解剖安全限位内的手腕滞后与甩腕、以及与第一人称同源的非对称快慢节奏与椭圆收势**，同时保证杖尾与火把火焰全程与躯干、头部及腿部保持安全净空。 原因：单靠手臂单轴摆动缺少全身发力链与重量传递，且第一人称相机锚点与第三人称身体拓扑不兼容。
+
 ## 联机瞄准与接触
 
 - 本地观察相机和服务器取向要分别追踪。在本项目 UE 5.8 路径中，远端 Pawn 的 `GetBaseAimRotation()` 经 PlayerController 读取相机缓存，而客户端相机更新受移动输入／速度门控，原地转向可能留下旧缓存。服务器全身表现使用已由角色移动同步的 Controller 控制旋转，无 Controller 时回退；本地仍遵从原相机合同。不能用客户端表现包的 aim 字段替代服务端取向。更换控制器／相机实现后按实际调用链判断。 原因：本地 Authority 标记和共享世界的服务器身份并不总是等价，需要保留现有网络分工。
@@ -80,3 +85,19 @@
 消耗品事务已结束而武器仍在抬回时，表现状态需继续描述恢复，避免瞬间重现并挂到未回位的手。保留的丢瓶事件与当前动作正交；不能用旧事件覆盖新动作。武器最终挂点、双手指型、显示与隐藏应由同一接收状态重建。身体表现包不能扣物品、发箭或结算效果。
 
 当前弓沿用 0.6 秒租期及最多 0.12 秒外推；这些为 FPSGAME 当前合同。限定范围见 `Docs/Characters/bow-handoff-network-review-20261018.md`，不据此宣称全部装备和互联网环境通过。
+
+## 3P 步枪/机枪/散弹枪换弹弹匣握持防穿模（2026-12-09）
+
+- 换弹期间副手抓取不同尺寸弹匣（标准箱匣、长弧匣、弹鼓、布袋弹箱）时，不要逐枪手写硬编码偏移或每帧读网格顶点。使用 `FFPSBodyRifleMagazineFit`（`Source/FPSGAME/Characters/FPSBodyRifleMagazineFit.h`）在装备装配时按武器本地骨骼/附件网格离线构建弹匣有向距离包络（`NM_DedicatedServer` 跳过，本机 1P 隐藏世界枪跳过）。
+- 每帧仅在非冲刺 3P 换弹窗口运行两阶段求解：① 掌心与掌指探针迭代外推；② 以真实解剖折指铰链 `HandAcrossHandL` 与 `Atan2` 有符号屈曲角展开受压手指（PIP/DIP 硬限位 `≤+2°` 杜绝向后反折与轴向拧指，拇指沿外法线外展）；若限位后仍有残余穿透，沿远离弹匣中心方向反馈退掌并从原始卷曲重新包裹，最后做时间平滑。
+
+## 全武器 1P/3P 击倒参考系与持械指骨保留（2026-12-09）
+
+- **1P 统一视模参考系（`ViewmodelFrame`）**：击倒期间通用武器通过 `UPlayerKnockdownComponent::ViewmodelDropRoot` 挂接下沉。凡执行相机空间手臂 IK 或位姿反算的 1P 组件（法杖 `StaffArmsMeshComponent`、法书 `SpellbookComponent`、空手 `FPSUnarmedIdleComponent`、副手盾/弯刀、镜像手枪 `ViewmodelMirror`、施法手臂 `FPSCastingMeshComponent`、护甲避让 `FPSOutfitArmClearance`），必须统一向 `UPlayerKnockdownComponent::ViewmodelFrame / MutableViewmodelFrame` 查询参考系而非裸 `FirstPersonCamera`；否则反算 `CameraToMesh` 会抵消 `ViewmodelDropRoot` 导致「武器下沉消失而手部悬空」或手臂拉长 ~50 cm。
+- **3P 持械指骨保留与男女同源全包覆盖**：在 `UFPSPlayerBodyAnimInstance` 顶层（`DeathBlend` 之上）挂接 `FKnockdownGripLayer`，仅对 `HeldWeaponHands & EquipmentGripHands`（由 `RebuildWorldWeapons` 在本机与远端代理同源写入）保留握持指骨，空手侧自由张掌撑地；击倒期同时抑制 `Grounding` 腿部 IK、置位 `bFullBodyPoseActive`、禁止 `bRideEyeOccluded` 误藏 1P 本人下半身、并立即隐藏远端 `WorldFloatingBook`。
+- 新增/维护 JSON 运行期加载的击倒动画目录（如 `/Game/Characters/JasonPlayer20261003/Knockdown20261114/Animations`）必须同步登记 `Config/DefaultGame.ini` 的 `DirectoriesToAlwaysCook`。
+
+## 3P 双手剑突刺与跳跃 V2 跨体型烘焙门禁（2026-12-09）
+
+- **共享骨架跨体型零漂移**：Jason（`SKM_Jason_body_Skeleton`）与 Kaitlin（`metahuman_base_skel`）复用同一母动作（如侵蚀骑士 `anna_judgment_pierce_v01` 重击突刺或跳跃 V2）时，每个 `AnimSequence` 必须锁定各自体型 `retarget_source_asset` + `update_retarget_source_asset_data()`，帧数取偶数/4 的倍数（防 UE 5.8 30 Hz 压缩重采样出错），并验证压缩回读双手握距漂移 `< 0.20 cm`。
+- **长柄路由与跳跃接缝**：`FPSBodyHighlandMotion::SelectGrip` 与异步动画加载均需保持 `.Standard/.LongGrip` 后缀不回退；3P 跳跃需保证 `Jump/JumpRun` 尾帧与 `FallLoop t=0` 双脚接缝 `< 1.0 cm`、落地前掌不穿地（`Z ≥ 0.4 cm`）、空中最大屈膝 `≤ 88°` 防炮弹式过折。

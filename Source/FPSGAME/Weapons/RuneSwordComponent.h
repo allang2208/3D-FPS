@@ -60,6 +60,7 @@ UCLASS(ClassGroup=(Weapons), meta=(BlueprintSpawnableComponent))
 class FPSGAME_API URuneSwordComponent : public UActorComponent
 {
     GENERATED_BODY()
+    friend class UPlayerKnockdown1PAuditCommandlet;
 public:
     URuneSwordComponent();
     void SpawnAuthoritySlashWave(const FTransform& Aim,float WaveDamage,float Range,float Speed,const FColdSteelSkillShot& Shot);
@@ -99,6 +100,7 @@ public:
     void PresentGuardBreak();
     /** Player knockdown (UPlayerKnockdownComponent): the two-handed fall/lie/get-up arms on the knockdown clock. */
     void PresentKnockdown(float Age);
+    bool IsKnockdownPose() const { return bKnockdownPose; }
     float ResolveGuardDamage(float IncomingDamage,const class UDamageType* Type,class AController* Instigator,AActor* Causer);
     float EquippedDamage() const { return Damage; }
     float AttackSeconds() const { return RuneSwordRhythm::AttackEnd/AttackRate; }

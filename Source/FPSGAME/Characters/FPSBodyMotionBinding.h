@@ -2,6 +2,7 @@
 #include "FPSPlayerBodyTypes.h"
 #include "FPSPlayerBodyGrip.h"
 #include "FPSBodyRevolverReload.h"
+#include "FPSBodyRifleMagazineFit.h"
 
 struct FFPSBodyMotionBinding
 {
@@ -37,6 +38,7 @@ struct FFPSBodyMotionBinding
     bool bMagazineDropArmed=false,bMagazineDropped=false;
     bool bMagazineOverride=false,bMagazineHidden=false;
     FFPSBodyRevolverReload Revolver;
+    FFPSBodyRifleMagazineFit RifleMagazineFit;
 };
 struct FFPSBodyMotionMap
 {

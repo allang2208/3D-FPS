@@ -10,6 +10,7 @@ class AController;
 class AStableRidingHorse;
 class AFPSGAMECharacter;
 class USkeletalMeshComponent;
+class UCameraComponent;
 class UAnimSequence;
 class USkeletalMesh;
 class USoundWave;
@@ -44,6 +45,7 @@ public:
     void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Props) const override;
     void TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Fn) override;
     bool Active() const { return State.Phase!=ERiderPhase::OnFoot; }
+    bool IsSeatedOnMount() const;
     bool Transferring() const { return State.Phase==ERiderPhase::Mounting||State.Phase==ERiderPhase::Dismounting; }
     static bool IsRiding(const AActor* Actor);
     static AStableRidingHorse* MountOf(const AActor* Actor);
@@ -65,11 +67,16 @@ public:
     void SetForward(float Value) { Axes.Y=Value; }
     void SetTurn(float Value) { Axes.X=Value; }
     void SetCanter(bool Value) { bCanter=Value; }
+    bool IsCanterInputHeld() const { return bCanter; }
     float EyeHeightOffset() const;
     FVector SaddleViewCorrection() const { return State.Phase==ERiderPhase::Seated?ViewSeatCorrection:FVector::ZeroVector; }
+    float FirstPersonADSAimWeight() const;
+    void RestoreFirstPersonCameraOffset(UCameraComponent& Camera);
+    void ApplyFirstPersonCameraOffset(UCameraComponent& Camera,float ADSAimWeight,float MotionScale);
     static bool IsCantering(const AActor* Actor);
     static bool IsSeated(const AActor* Actor);
     FRotator CanterCameraRotation() const { return CanterRotation*GaitViewScale; }
+    FRotator MountedCameraRotation(float ADSAimWeight) const;
     void LeaveSeatForLeap();
     void AbortLowTransferOnRetreat(AStableRidingHorse& Horse);
     void ThrowFromHorse(AStableRidingHorse& Horse);
@@ -126,11 +133,15 @@ private:
     FIntPoint LastDrive=FIntPoint::ZeroValue;
     float LastHeading=0,EyeBob=0,EntryYawTravel=0,AppliedEntryYaw=0;
     FRotator CanterRotation=FRotator::ZeroRotator;
+    FRotator RideMotionRotation=FRotator::ZeroRotator;
+    FRotator RideRearRotation=FRotator::ZeroRotator;
     static constexpr float GaitViewScale=.7f;
     FVector EyeInertia=FVector::ZeroVector;
     TWeakObjectPtr<AStableRidingHorse> ViewSeatHorse;
     FVector RestSeatLocal=FVector::ZeroVector;
     FVector ViewSeatCorrection=FVector::ZeroVector;
+    FVector FullSeatCorrection=FVector::ZeroVector;
+    FVector AppliedCameraRelativeOffset=FVector::ZeroVector;
     float ViewStrideWeight=0.f;
     float SeatCompression=0.f;
     float CanterEnvelope=0.f;

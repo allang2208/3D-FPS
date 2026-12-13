@@ -1,5 +1,6 @@
 #include "FPSGAMECharacter.h"
 #include "Movement/FPSFurnitureRestComponent.h"
+#include "Movement/HorseRiderComponent.h"
 #include "Weapons/StarMarrowComponent.h"
 #include "Weapons/Super90WeaponAssets.h"
 #include "Weapons/TubeShotgunAssets.h"
@@ -966,6 +967,7 @@ void AFPSGAMECharacter::Tick(float DeltaSeconds)
     // 联机护栏：窗口失焦时输入绑定收不到 KeyUp（PIE 多窗口/Alt+Tab），按住的移动键变"僵尸"
     // 导致弃管玩家永续冲刺跑出场。IsInputKeyDown 读同一份失焦事件流同样瞎——改用 Win32
     // 物理键态（GetAsyncKeyState）轮询，单向清零，不覆盖正常按下路径。
+    UHorseRiderComponent* StaleRideCheck = IsLocallyControlled() ? FindComponentByClass<UHorseRiderComponent>() : nullptr;
     if (IsLocallyControlled() && !bMPAutoInputActive) // 合成输入豁免（-MPClientWalk）
     {
         auto PhysKey=[](int32 Vk){ return (GetAsyncKeyState(Vk)&0x8000)!=0; };
@@ -976,6 +978,7 @@ void AFPSGAMECharacter::Tick(float DeltaSeconds)
         const bool LeftDown = PhysKey(0x41)||PhysKey(VK_LEFT);
         bool bClearedStale=false;
         if (!ShiftDown && bSprintHeld) { bSprintHeld = false; bClearedStale=true; }
+        if (!ShiftDown && StaleRideCheck && StaleRideCheck->IsCanterInputHeld()) { StaleRideCheck->SetCanter(false); bClearedStale=true; }
         if (!ForwardDown && MoveInput.Y > 0.5f) { MoveInput.Y = 0.f; bClearedStale=true; }
         if (!BackDown && MoveInput.Y < -0.5f) { MoveInput.Y = 0.f; bClearedStale=true; }
         if (!RightDown && MoveInput.X > 0.5f) { MoveInput.X = 0.f; bClearedStale=true; }
@@ -1129,6 +1132,11 @@ void AFPSGAMECharacter::SprintPressed()
 }
 void AFPSGAMECharacter::SprintReleased()
 {
+    if(auto* Ride=FindComponentByClass<UHorseRiderComponent>();Ride&&(Ride->Active()||Ride->IsCanterInputHeld()))
+    {
+        Ride->SetCanter(false);
+        if(Ride->Active())return;
+    }
     const bool bTap=bSprintHeld && SprintPressedAt>=0.0 &&
         GetWorld()->GetTimeSeconds()-SprintPressedAt<=DodgeTapMaximumHold;
     bSprintHeld=false;
@@ -2027,11 +2035,16 @@ void AFPSGAMECharacter::StartSlide()
     Movement->GroundFriction = 0.0f;
     Movement->BrakingDecelerationWalking = 0.0f;
     FVector HorizontalVelocity = Movement->Velocity; HorizontalVelocity.Z = 0.0f;
+    const float MaxSlideSpeed = EffectiveSlideMaxSpeed();
     if (SlideBoostCooldownRemaining <= 0.0f)
     {
         HorizontalVelocity = HorizontalVelocity.GetClampedToMaxSize(SprintSpeed) * SlideSpeedMultiplier;
-        HorizontalVelocity = HorizontalVelocity.GetClampedToMaxSize(SprintSpeed * SlideSpeedMultiplier);
+        HorizontalVelocity = HorizontalVelocity.GetClampedToMaxSize(FMath::Min(SprintSpeed * SlideSpeedMultiplier, MaxSlideSpeed));
         SlideBoostCooldownRemaining = SlideBoostCooldown;
+    }
+    else
+    {
+        HorizontalVelocity = HorizontalVelocity.GetClampedToMaxSize(MaxSlideSpeed);
     }
     Movement->Velocity.X = HorizontalVelocity.X; Movement->Velocity.Y = HorizontalVelocity.Y;
 }
@@ -2052,7 +2065,7 @@ void AFPSGAMECharacter::TryBufferedJump()
     if (bIsSliding)
     {
         if (SlideAge < SlideJumpLockTime && HorizontalSpeed() > SprintSpeed * 1.75f) return;
-        const FVector HorizontalVelocity(GetVelocity().X, GetVelocity().Y, 0.0f);
+        const FVector HorizontalVelocity = FVector(GetVelocity().X, GetVelocity().Y, 0.0f).GetClampedToMaxSize(EffectiveSlideMaxSpeed());
         LastSlideJumpAt = GetWorld()->GetTimeSeconds();
         StopSlide(true); JumpBufferRemaining = 0.0f;
         LaunchCharacter(HorizontalVelocity + FVector(0.0f, 0.0f, 650.0f), true, true);
@@ -2282,9 +2295,23 @@ void AFPSGAMECharacter::RefreshQuickCombatCamera()
     UpdateCamera(0.f);
 }
 
+float AFPSGAMECharacter::GetMountedFirstPersonADSAimWeight() const
+{
+    if (!IsLocallyControlled()) return 0.f;
+    const auto* Ride = FindComponentByClass<UHorseRiderComponent>();
+    if (!Ride || !Ride->IsSeatedOnMount()) return 0.f;
+    if (const auto* Body = FindComponentByClass<UFPSPlayerBodyComponent>(); Body && Body->IsThirdPersonViewEnabled()) return 0.f;
+    if (Bow && Bow->IsEquipped()) return FMath::Clamp(Bow->AimAlpha(), 0.f, 1.f);
+    if (bInventoryWeaponReady && (!HasOffhandPistol() || IsLoneLeftHandRig()))
+        return FMath::Clamp(CameraADSFactor, 0.f, 1.f);
+    return 0.f;
+}
+
 void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
 {
     if(BipodDeployment)BipodDeployment->RestoreCameraOffset();
+    auto* RideCam = FindComponentByClass<UHorseRiderComponent>();
+    if(RideCam)RideCam->RestoreFirstPersonCameraOffset(*FirstPersonCamera);
     auto* ProductionTools=FindComponentByClass<UProductionToolComponent>();
     if(ProductionTools)ProductionTools->AdvanceActionBeforeCamera(DeltaSeconds);
     // 弓的拉距时钟与镜头同帧：先推进动作，再合成相机，抖动与释放冲量读到同一个 age。
@@ -2299,7 +2326,9 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
     AdvanceScopeOptics(DeltaSeconds);
     // Bow owns its sight pose/clock; keep rifle pose state independent while
     // sharing the existing camera bob suppression and movement presentation.
-    if (Bow && Bow->IsEquipped()) CameraADSFactor = Bow->AimAlpha();
+    const bool bBowEquipped = Bow && Bow->IsEquipped();
+    if (bBowEquipped) CameraADSFactor = Bow->AimAlpha();
+    const float MountedADSAim = GetMountedFirstPersonADSAimWeight();
     UpdateLocomotionPresentation(DeltaSeconds);
     auto* ActionCamera = FindComponentByClass<UWeaponActionCameraComponent>();
     const auto* TacticalSprint = FindComponentByClass<UM4TacticalSprintComponent>();
@@ -2399,6 +2428,11 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
     const auto* WhirlKukri = FindComponentByClass<UKukriWeaponComponent>();
     FirstPersonCamera->SetRelativeLocation((bShieldThrowCamera || IsTraversing() || Traversal->IsCameraRecovering() || (RuneSword && (RuneSword->IsWhirlwindActive()||RuneSword->IsStarMarrowChargeMotionPlaying())) || (WhirlKukri && WhirlKukri->IsWhirlwindActive()))?TargetLocation:
         FMath::Lerp(FirstPersonCamera->GetRelativeLocation(), TargetLocation, 1.0f - FMath::Exp(-18.0f * DeltaSeconds)));
+    // Apply zero-lag horseback eye stabilization directly on FirstPersonCamera (outside the Exp(-18*Dt) lerp)
+    // so rendered view, 1P gun/bow sights, physical scopes, and bullet/arrow traces share the exact same stabilized origin.
+    const auto* BodyCam = FindComponentByClass<UFPSPlayerBodyComponent>();
+    if (RideCam && RideCam->Active() && (!BodyCam || !BodyCam->IsThirdPersonViewEnabled()))
+        RideCam->ApplyFirstPersonCameraOffset(*FirstPersonCamera, MountedADSAim, CameraMotionScale);
 
     const float NoisePitch = FMath::PerlinNoise1D(FeedbackTime * 9.0f + 17.0f) * 0.03f * TraumaStrength;
     const float NoiseYaw = FMath::PerlinNoise1D(FeedbackTime * 7.0f + 55.0f) * 0.03f * TraumaStrength;
@@ -2414,6 +2448,16 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
     CameraFeedback+=KukriCameraRotation*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
     CameraFeedback+=FireMagicRotation*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
     CameraFeedback+=ShieldThrowRotation*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
+    if (RideCam && RideCam->Active())
+    {
+        if (!BodyCam || !BodyCam->IsThirdPersonViewEnabled())
+            CameraFeedback += RideCam->MountedCameraRotation(MountedADSAim) * CameraMotionScale;
+        else
+        {
+            const float AimWeight = bBowEquipped ? Bow->AimZoomAlpha() : CameraADSFactor;
+            CameraFeedback += RideCam->CanterCameraRotation() * (CameraMotionScale * (1.f - .8f * AimWeight));
+        }
+    }
     FirstPersonCamera->SetWorldRotation(ControlAim * CameraFeedback.Quaternion());
 
     const float AimVerticalFOV = Bow && Bow->IsEquipped()

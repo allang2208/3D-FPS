@@ -86,6 +86,8 @@ void AStableRidingHorse::RefreshTackVisuals()
             Comp->SetGenerateOverlapEvents(false);
             Comp->SetCanEverAffectNavigation(false);
             Comp->SetCastShadow(true);
+            Comp->bAffectDistanceFieldLighting=false;
+            Comp->bReceivesDecals=false;
             Comp->BoundsScale=1.15f;
             Comp->RegisterComponent();
             Comp->AttachToComponent(Skin,FAttachmentTransformRules::SnapToTargetNotIncludingScale);
@@ -98,6 +100,7 @@ void AStableRidingHorse::RefreshTackVisuals()
             Comp->SetCustomPrimitiveDataFloat(0,LastHorseFade);
             Comp->SetVisibility(bShow,true);
             Comp->SetHiddenInGame(!bShow,true);
+            Comp->SetVisibleInRayTracing(bHorseRTVisible);
         }
     }
     AppliedTackVisualMask=EquippedTackMask;

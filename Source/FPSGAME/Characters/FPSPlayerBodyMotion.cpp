@@ -8,6 +8,7 @@
 #include "../FPSGAMECharacter.h"
 #include "../Items/FPSPotionUseComponent.h"
 #include "../Movement/FPSDoorPushComponent.h"
+#include "../Movement/PlayerKnockdownComponent.h"
 #include "../Skills/FPSCastingMeshComponent.h"
 #include "../Skills/FPSFireballComponent.h"
 #include "../Skills/FPSQuickCombatComponent.h"
@@ -148,7 +149,8 @@ void UFPSPlayerBodyComponent::CaptureMotion(FFPSBodyState& State)
     const auto* Magic=Pawn->FindComponentByClass<UFPSFireballComponent>();
     const auto* Quick=Pawn->FindComponentByClass<UFPSQuickCombatComponent>();
     const auto* Book=Pawn->FindComponentByClass<USpellbookComponent>();
-    const bool BookFocus=Book&&Book->IsFocusActive();
+    const bool bKnockedDown=UPlayerKnockdownComponent::IsKnockedDown(Pawn);
+    const bool BookFocus=!bKnockedDown&&Book&&Book->IsFocusActive();
     if(BookFocus)if(auto* Pages=Book->FloatingBookMesh();Drawn(Pages)&&Pages->GetSkeletalMeshAsset())
     {
         Sample.FloatingBook=true;
@@ -187,7 +189,7 @@ void UFPSPlayerBodyComponent::CaptureMotion(FFPSBodyState& State)
         const auto& D=LocalWeapons[I];auto& Rig=Sample.Rigs[I];auto* Source=D.Source.Get();
         if(D.PoseFamily==TEXT("Bow"))
         {
-            if(State.Family==TEXT("Bow")&&!Cast&&State.Action!=EFPSBodyAction::Consume
+            if(!bKnockedDown&&State.Family==TEXT("Bow")&&!Cast&&State.Action!=EFPSBodyAction::Consume
                 &&State.Action!=EFPSBodyAction::Dead&&!FPSBodyPoses::Traversing(State.Motion))
                 CaptureBowMotion(D,Sample,Rig);
             continue;
@@ -243,7 +245,7 @@ void UFPSPlayerBodyComponent::CaptureMotion(FFPSBodyState& State)
         // An authored third-person action owns the wrists. Use only the frozen
         // equipment bind for fingers, sword bones and attachments; an FPS swing
         // must not rotate the blade a second time after the body has moved it.
-        const bool FrozenSword=FullBodySword&&MotionBindings.IsValidIndex(I)&&!MotionBindings[I].FrozenPose.IsEmpty();
+        const bool FrozenSword=(FullBodySword||(bKnockedDown&&D.PoseFamily==TEXT("Sword")))&&MotionBindings.IsValidIndex(I)&&!MotionBindings[I].FrozenPose.IsEmpty();
         const auto& SourcePose=FrozenSword?MotionBindings[I].FrozenPose:
             (CarryRig?CarryRig->GetComponentSpaceTransforms():Source->GetComponentSpaceTransforms());
         const FTransform NativeMount=Map->Mount; // CaptureMotionHand may grow the map array.
@@ -251,8 +253,8 @@ void UFPSPlayerBodyComponent::CaptureMotion(FFPSBodyState& State)
         const bool NativeMelee=(D.PoseFamily==TEXT("Sword")&&!FrozenSword)||D.PoseFamily==TEXT("Tool");
         const bool StaffAction=D.PoseFamily==TEXT("Staff")&&(Cast||Bash||Staff->IlluminationGestureAge>=0.f||Staff->IsEquipping()||Staff->IsPrimaryAttacking());
         const auto& HandState=Side==0?State.RightHand:State.LeftHand;
-        const bool Drive=NativeMelee||Reload||Inspect||Mount||StaffAction||(Side==1&&(Bash||BookFocus))||HandState.bReloading||HandState.bEquipping
-            ||(D.PoseFamily==TEXT("Gun")&&State.Action==EFPSBodyAction::Equip);
+        const bool Drive=!bKnockedDown&&(NativeMelee||Reload||Inspect||Mount||StaffAction||(Side==1&&(Bash||BookFocus))||HandState.bReloading||HandState.bEquipping
+            ||(D.PoseFamily==TEXT("Gun")&&State.Action==EFPSBodyAction::Equip));
         const bool Rifle=State.Family==TEXT("Rifle")&&D.PoseFamily==TEXT("Gun")&&I==0;
         const TArray<FTransform>* RifleCarryPose=nullptr;
         // A firing M870's support palm follows its moving fore-end. Capture
@@ -358,10 +360,10 @@ void UFPSPlayerBodyComponent::CaptureMotion(FFPSBodyState& State)
     }
     // The cached FPS unarmed fist owns ordinary staff carry/run. Sample the
     // live left hand only when its actual action takes over that free hand.
-    if(Staff&&Staff->IsEquipped()&&!Pawn->HasOffhandPistol()&&!Pawn->IsOffhandSpellbookPresented()
+    if(!bKnockedDown&&Staff&&Staff->IsEquipped()&&!Pawn->HasOffhandPistol()&&!Pawn->IsOffhandSpellbookPresented()
         &&(Bash||Staff->IlluminationGestureAge>=0.f))
         CaptureMotionHand(Staff->ArmsMesh(),TEXT("hand_l"),1,Bash,Sample);
-    if(auto* Unarmed=Pawn->FindComponentByClass<UFPSUnarmedIdleComponent>();Unarmed&&Unarmed->IsEquipped())
+    if(!bKnockedDown)if(auto* Unarmed=Pawn->FindComponentByClass<UFPSUnarmedIdleComponent>();Unarmed&&Unarmed->IsEquipped())
         for(int32 Side=0;Side<(Pawn->HasOffhandSpellbook()?1:2);++Side)CaptureMotionHand(Unarmed->Arms,Side==0?TEXT("hand_r"):TEXT("hand_l"),Side,Bash,Sample);
     // Native overlays run after base weapon motion. Read their actual owning mesh.
     if(Cast&&!Magic->IsStaffCasting())

@@ -51,6 +51,7 @@ class FPSGAME_API UFPSUnarmedIdleComponent : public UActorComponent
     GENERATED_BODY()
     friend class UFPSPlayerBodyComponent;
     friend class UFPSConsumableAuditCommandlet;
+    friend class UPlayerKnockdown1PAuditCommandlet;
 public:
     UFPSUnarmedIdleComponent();
     bool IsEquipped() const {return (bHandsEmpty||bBookOffhandOnly)&&bEquipmentResolved;}

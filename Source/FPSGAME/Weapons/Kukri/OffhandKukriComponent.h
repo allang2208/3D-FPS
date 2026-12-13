@@ -98,6 +98,7 @@ UCLASS(ClassGroup=(Weapons))
 class FPSGAME_API UOffhandKukriComponent : public UActorComponent
 {
     GENERATED_BODY()
+    friend class UPlayerKnockdown1PAuditCommandlet;
 public:
     UOffhandKukriComponent();
     static bool IsOffhandKukri(const struct FColdSteelItem& Item);

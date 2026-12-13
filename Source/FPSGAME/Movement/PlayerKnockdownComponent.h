@@ -24,12 +24,17 @@ UCLASS(ClassGroup=(Combat),meta=(BlueprintSpawnableComponent))
 class FPSGAME_API UPlayerKnockdownComponent : public UActorComponent
 {
     GENERATED_BODY()
+    friend class UPlayerKnockdown1PAuditCommandlet;
 public:
     UPlayerKnockdownComponent();
     static UPlayerKnockdownComponent* GetOrCreate(AActor* Owner);
     /** Hash lookup (no component scan); every knockdown component registers itself with its owner. */
     static UPlayerKnockdownComponent* Find(const AActor* Owner);
     static bool IsKnockedDown(const AActor* Owner);
+    /** Reference frame for camera-space first-person arm solvers: ViewmodelDropRoot while reparented, else FallbackCamera. */
+    static const USceneComponent* ViewmodelFrame(const AActor* Owner,const USceneComponent* FallbackCamera,const USceneComponent* Component=nullptr);
+    /** Attach parent for first-person viewmodels that maintain their own camera attachment (e.g. mirrored pistol). */
+    static USceneComponent* MutableViewmodelFrame(const AActor* Owner,USceneComponent* FallbackCamera);
     /** The owner's first-person legs are hidden only when no full-body knockdown is available for this body. */
     static bool HidesOwnerLowerBody(const AActor* Owner);
     /** Death camera while the body is held on the ground (see Death* in PlayerKnockdownMotion). */
@@ -72,6 +77,7 @@ private:
     /** Generic weapon drop: reparent the camera's first-person children (except a weapon with its own clip)
      *  under one root for the knockdown, drive that root, and put them back unchanged at the end. */
     void BeginViewmodelDrop();
+    void SyncViewmodelDrop();
     void EndViewmodelDrop();
     UPROPERTY(Transient) TObjectPtr<USceneComponent> ViewmodelDropRoot;
     TArray<TWeakObjectPtr<USceneComponent>> DroppedViewmodels;
