@@ -454,6 +454,11 @@ void AVillageOilField::Pulse(double Now)
             if(bCustomLanternField)
             {
                 UGameplayStatics::ApplyDamage(Unit,Damage,GetInstigatorController(),this,UFireMagicDamage::StaticClass());
+                if(CustomBurnStacks>0 && Living(*Unit))
+                {
+                    AActor* BurnOwner=CustomSourcePawn.IsValid()?static_cast<AActor*>(CustomSourcePawn.Get()):static_cast<AActor*>(this);
+                    UCombatStatusFormula::GetOrAdd(Unit)->AddOilBurn(BurnOwner,CustomBurnMagicAttack,CustomBurnStacks);
+                }
                 continue;
             }
             const float Applied=UGameplayStatics::ApplyDamage(Unit,Damage,GetInstigatorController(),this,UVillageOilDamage::StaticClass());

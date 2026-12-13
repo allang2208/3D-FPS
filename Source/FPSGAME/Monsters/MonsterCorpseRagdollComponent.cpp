@@ -28,6 +28,7 @@ FName UMonsterCorpseRagdollComponent::SelectAnchor(USkeletalMeshComponent* Mesh)
 {
     if (!Mesh || !Mesh->GetSkeletalMeshAsset() || !Mesh->GetPhysicsAsset()) return NAME_None;
     if (Rig == EMonsterCorpseRig::M66 && Mesh->GetBodyInstance(TEXT("Bone_001"))) return TEXT("Bone_001");
+    if (Rig == EMonsterCorpseRig::GantryJuggernaut && Mesh->GetBodyInstance(TEXT("pelvis"))) return TEXT("pelvis");
     if (Rig == EMonsterCorpseRig::SpiralPillar && Mesh->GetBodyInstance(TEXT("base"))) return TEXT("base");
     if (Rig == EMonsterCorpseRig::HangingBell && Mesh->GetBodyInstance(TEXT("spine_01"))) return TEXT("spine_01");
     if (Rig == EMonsterCorpseRig::Maggot && Mesh->GetBodyInstance(TEXT("body_04"))) return TEXT("body_04");
@@ -57,6 +58,10 @@ void UMonsterCorpseRagdollComponent::PrepareDeath(USkeletalMeshComponent* Mesh)
     if (Mesh && Rig == EMonsterCorpseRig::FleshHand)
         if (auto* Asset = LoadObject<UPhysicsAsset>(nullptr,
             TEXT("/Game/Monsters/FleshHand/PA_FleshHand_Corpse.PA_FleshHand_Corpse")))
+            Mesh->SetPhysicsAsset(Asset);
+    if (Mesh && Rig == EMonsterCorpseRig::GantryJuggernaut)
+        if (auto* Asset = LoadObject<UPhysicsAsset>(nullptr,
+            TEXT("/Game/Monsters/MineZombies/GantryWinchJuggernaut/Meshes/PA_GantryWinchJuggernaut_Corpse.PA_GantryWinchJuggernaut_Corpse")))
             Mesh->SetPhysicsAsset(Asset);
     AnchorBone = SelectAnchor(Mesh);
     InheritedVelocity = GetOwner()->GetVelocity().GetClampedToMaxSize(600.f);
@@ -152,9 +157,10 @@ bool UMonsterCorpseRagdollComponent::Start(USkeletalMeshComponent* Mesh, const F
     bBudgetOwned = true;
 
     Mesh->SetComponentTickEnabled(true);
+    MonsterRagdollPhysics::PrepareMeshForRagdoll(Mesh);
     Mesh->SetForcedLOD(1);
     Mesh->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipSimulatingBones;
-    if (!bKeepCurrentPose) { Mesh->TickAnimation(0.f, false); Mesh->RefreshBoneTransforms(); }
+    if (!bKeepCurrentPose) { MonsterRagdollPhysics::ForceEvaluatePose(Mesh); }
     Mesh->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
     Mesh->SetCollisionProfileName(TEXT("Ragdoll"));
     Mesh->SetCollisionObjectType(ECC_Pawn);
@@ -202,7 +208,7 @@ void UMonsterCorpseRagdollComponent::AlignRootAndTune()
     FName Helper = MonsterRagdollPhysics::ContainerRoot(BodyMesh, RootAnchor);
     // The custom rigs already use a non-contact "root" body, even when the FBX
     // adds another container above it. Retain that existing collision contract.
-    if (Helper.IsNone() && (Rig == EMonsterCorpseRig::Maggot || Rig == EMonsterCorpseRig::HandBrain || Rig == EMonsterCorpseRig::Mawcrawler || Rig == EMonsterCorpseRig::HangingBell || Rig == EMonsterCorpseRig::SpiralPillar) &&
+    if (Helper.IsNone() && (Rig == EMonsterCorpseRig::Maggot || Rig == EMonsterCorpseRig::HandBrain || Rig == EMonsterCorpseRig::Mawcrawler || Rig == EMonsterCorpseRig::HangingBell || Rig == EMonsterCorpseRig::SpiralPillar || Rig == EMonsterCorpseRig::GantryJuggernaut) &&
         BodyMesh->GetBodyInstance(TEXT("root"))) Helper = TEXT("root");
     MonsterRagdollPhysics::AlignContainerRoot(BodyMesh, RootAnchor);
     const float LinearDamping = Rig == EMonsterCorpseRig::HangingBell ? 1.2f : Rig == EMonsterCorpseRig::Maggot ? .6f : .25f;
@@ -216,14 +222,23 @@ void UMonsterCorpseRagdollComponent::AlignRootAndTune()
         if (!Setup) continue;
         auto* Body = BodyMesh->GetBodyInstance(Setup->BoneName);
         if (!Body || !Body->IsValidBodyInstance()) continue;
-        if (Setup->BoneName == Helper) { Body->SetCollisionEnabled(ECollisionEnabled::NoCollision); continue; }
+        if (Setup->BoneName == Helper)
+        {
+            // UE 5.8 FIX: NEVER call Body->SetCollisionEnabled(NoCollision) on an individual bone —
+            // in UE 5.8 that recreates the entire skeletal physics state, discarding AlignContainerRoot()
+            // and invalidating body/constraint pointers. Toggle per-shape collision only!
+            const int32 ShapeCount = Setup->AggGeom.GetElementCount();
+            for (int32 ShapeIdx = 0; ShapeIdx < ShapeCount; ++ShapeIdx)
+                Body->SetShapeCollisionEnabled(ShapeIdx, ECollisionEnabled::NoCollision, false);
+            Body->UpdatePhysicsFilterData();
+            continue;
+        }
         if (Rig == EMonsterCorpseRig::FleshHand && OriginalMass > UE_SMALL_NUMBER)
             Body->SetMassOverride(25.f * FMath::Pow(float(BodyMesh->GetComponentScale().GetAbsMax()), 3.f) *
                 Body->GetBodyMass() / OriginalMass, true);
         Body->SetUseCCD(true);
-        // M66's fitted convex asset authors its own damping. The generic
-        // defaults lowered .65/1.8 to .25/.9 and prolonged residual limb motion.
-        if(Rig!=EMonsterCorpseRig::M66)
+        // M66 & GantryJuggernaut's fitted convex assets author their own heavy iron damping (.65/1.8).
+        if(Rig!=EMonsterCorpseRig::M66 && Rig!=EMonsterCorpseRig::GantryJuggernaut)
         {
             Body->LinearDamping = LinearDamping;
             Body->AngularDamping = AngularDamping;
@@ -260,7 +275,7 @@ void UMonsterCorpseRagdollComponent::TickComponent(float DeltaSeconds, ELevelTic
     FHitResult Ground;
     bGrounded = MonsterRagdollPhysics::FindSupport(BodyMesh, Ground);
     const bool bSlow=MonsterRagdollPhysics::IsSettled(BodyMesh,10.f,.3f);
-    if(!bGrounded&&bSlow&&Rig==EMonsterCorpseRig::M66)
+    if(!bGrounded&&bSlow&&(Rig==EMonsterCorpseRig::M66||Rig==EMonsterCorpseRig::GantryJuggernaut))
         bGrounded=M66CorpseSurface::FindPhysicalSupport(BodyMesh,Ground);
     const bool bStable = bGrounded && bSlow;
     StableAge = bStable ? StableAge + ProbeDelta : 0.f;
@@ -286,9 +301,8 @@ void UMonsterCorpseRagdollComponent::FreezeAnimatedPose(USkeletalMeshComponent* 
     BodyMesh = Mesh;
     if (!Mesh) return;
     Mesh->SetForcedLOD(1);
-    Mesh->TickAnimation(0.f, false);
-    Mesh->RefreshBoneTransforms();
-    if(Rig!=EMonsterCorpseRig::M66||!M66CorpseSurface::GroundAnimated(Mesh))
+    MonsterRagdollPhysics::ForceEvaluatePose(Mesh);
+    if((Rig!=EMonsterCorpseRig::M66&&Rig!=EMonsterCorpseRig::GantryJuggernaut)||!M66CorpseSurface::GroundAnimated(Mesh))
         MonsterRagdollPhysics::GroundAnimatedPose(Mesh);
     FreezePose(false);
 }
@@ -314,8 +328,7 @@ void UMonsterCorpseRagdollComponent::FreezePose(bool bFromPhysics)
     BodyMesh->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
     BodyMesh->SetCollisionObjectType(ECC_Pawn);
     BodyMesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
-    BodyMesh->TickAnimation(0.f, false);
-    BodyMesh->RefreshBoneTransforms();
+    MonsterRagdollPhysics::ForceEvaluatePose(BodyMesh);
     Handoff.FramesRemaining = 0;
     bSimulating = false;
     bFrozen = true;

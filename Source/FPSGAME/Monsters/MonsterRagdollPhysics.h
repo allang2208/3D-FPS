@@ -44,6 +44,12 @@ namespace MonsterRagdollPhysics
     // Death-only retirement; status/FX timers and corpse lifespan stay owned
     // by their original systems. Living knockdown never calls this.
     void RetireCorpseTicks(USkeletalMeshComponent* Mesh);
+    // Disables URO and offscreen tick culling so Chaos BlendInPhysics and
+    // handoff pose sampling always update rendered ComponentSpaceTransforms.
+    void PrepareMeshForRagdoll(USkeletalMeshComponent* Mesh);
+    // Guarantees a synchronous animation/snapshot evaluation writes into
+    // ComponentSpaceTransforms even if URO or offscreen culling was active.
+    void ForceEvaluatePose(USkeletalMeshComponent* Mesh);
     void CapturePose(USkeletalMeshComponent* Mesh, FPoseSnapshot& Out);
     void RebasePose(FPoseSnapshot& Pose, const FTransform& OldMeshWorld, const FTransform& NewMeshWorld);
 }

@@ -12,6 +12,7 @@ class UMaterialInstanceDynamic;
 class UPavelCrystalNovaFX;
 class UInstancedStaticMeshComponent;
 class UMonsterCombatComponent;
+class UNiagaraComponent;
 class UPointLightComponent;
 class UStaticMeshComponent;
 struct FStreamableHandle;
@@ -90,6 +91,9 @@ public:
 #if WITH_EDITOR
     UFUNCTION(BlueprintCallable, Category="Obelisk|Authoring")
     bool PreviewLance(const FVector& Impact, float Age);
+
+    UFUNCTION(BlueprintCallable, CallInEditor, Category="Obelisk|Authoring")
+    static FString CaptureShatterDeathShowcaseD3D12(const FString& OutDir);
 #endif
 
     bool IsCasting() const { return CastState.Spell != EObeliskSpell::Idle; }
@@ -189,4 +193,37 @@ private:
     UFUNCTION()
     void OnRep_Health(float PreviousHealth);
     float ReactionTime = 1.f;
+
+    // ShatterDeathV11 (client-only presentation; zero Dedicated Server allocation or tick)
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> ShatterPlinth;
+    UPROPERTY(Transient) TArray<TObjectPtr<UInstancedStaticMeshComponent>> ShatterISMs;
+    UPROPERTY(Transient) TObjectPtr<UNiagaraComponent> ShatterVFX;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> ShatterCrystalMID;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> ShatterCoreMID;
+    UPROPERTY(Transient) TObjectPtr<USoundBase> DeathOverloadPulseSfx;
+    UPROPERTY(Transient) TObjectPtr<USoundBase> DeathOverloadCrackleSfx;
+    UPROPERTY(Transient) TObjectPtr<USoundBase> DeathShatterSfx;
+    UPROPERTY(Transient) TObjectPtr<USoundBase> DeathRuptureSfx;
+    UPROPERTY(Transient) TObjectPtr<USoundBase> DeathSubTailSfx;
+    UPROPERTY(Transient) TObjectPtr<USoundAttenuation> DeathShatterAtten;
+    TArray<TArray<FTransform>> ShatterBucketTransforms;
+    TArray<int32> ShatterShardBucketSlot;
+    float DeathFloorZ = 0.f;
+    float DeathCrystalYaw = 0.f;
+    bool bShatterBuilt = false;
+    bool bDeathOverloadStarted = false;
+    bool bDeathDetonated = false;
+    bool bDeathVFXActivated = false;
+    bool bDeathClatterA = false;
+    bool bDeathClatterB = false;
+    bool bDeathFloorSampled = false;
+    bool bDeathQASilent = false;
+
+    static void GatherDeathAssets(TArray<FSoftObjectPath>& Out);
+    void BuildDeathShatter();
+    void SampleDeathFloor();
+    void UpdateDeathShatter(float DeathAge, float Dt);
+    void UpdateDeathOverloadFilaments(float Progress, float DeathAge);
+    void UpdateDeathDetonationFilaments(float BurstAge);
+    void UpdateShatterPieces(float DeathAge, float BurstAge);
 };

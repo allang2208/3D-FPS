@@ -23,8 +23,8 @@ class UStaticMeshComponent;
  * Phase 2 Skill 1 — 「紫晶星阵连射」 (`AConstructPurpleVolleyArray`):
  * - Opens a massive 380 cm royal-amethyst ArcaneCirclesV3 magic circle floating vertically behind
  *   `AMagicCrystalConstructBoss`'s back for 10.0 seconds.
- * - Fires a crystal lance every 250 ms (0.25 s, 40 bolts total) straight at the target's LIVE current
- *   position with ZERO lead prediction (strictly no velocity intercept!), dealing Magic Damage
+ * - Fires a crystal lance every 250 ms (0.25 s, 40 bolts total) aimed with `MonsterSpellAim::LaunchAim`
+ *   ballistic intercept lead prediction (wall-clamped with 1.0x/0.5x/0.0x cover fallback), dealing Magic Damage
  *   (`UStatusMagicDamage`) so it combos naturally with Skill 2's 3-stack Magic Vulnerability.
  * - Zero visual/light/particle/audio cost on `NM_DedicatedServer`.
  */
@@ -41,7 +41,7 @@ public:
 		AActor* InTarget,
 		float InDurationSeconds = 10.0f,
 		float InFireIntervalSeconds = 0.25f,
-		float InDamagePerBolt = 22.f,
+		float InDamagePerBolt = 20.f,
 		float InBoltSpeed = 2450.f);
 
 	void CancelArray();
@@ -56,6 +56,7 @@ public:
 private:
 	struct FActiveBolt
 	{
+		uint16 BoltId = 0;
 		FVector Position = FVector::ZeroVector;
 		FVector Velocity = FVector::ZeroVector;
 		float Age = 0.f;
@@ -65,18 +66,31 @@ private:
 		TWeakObjectPtr<UStaticMeshComponent> Visual;
 	};
 
+	struct FImpactBurstRing
+	{
+		TWeakObjectPtr<UStaticMeshComponent> Mesh;
+		TWeakObjectPtr<UMaterialInstanceDynamic> MID;
+		float Age = 0.f;
+		float Duration = 0.24f;
+		float StartScale = 0.36f;
+		float EndScale = 1.75f;
+	};
+
 	void EnsureVisualAssets();
 	void UpdateArrayTransform(float DeltaSeconds);
 	void ComputePortalOriginAndBasis(FVector& OutCenter, FVector& OutFwd, FVector& OutRight, FVector& OutUp) const;
-	void SpawnBoltLocalOrAuthority(const FVector& SpawnPos, const FVector& Dir, bool bIsAuthority, int32 PortalIndex);
+	void SpawnBoltLocalOrAuthority(uint16 BoltId, const FVector& SpawnPos, const FVector& Dir, bool bIsAuthority, int32 PortalIndex);
+	bool SweepBoltSegment(UWorld* World, const FVector& Start, const FVector& End, float SweepRadius, FHitResult& OutHit) const;
 	void StepBolts(float DeltaSeconds);
+	void StepImpactBurstRings(float DeltaSeconds);
+	void EmitBoltShatterLocal(const FVector& Pos, const FVector& Normal, bool bHitTarget);
 	void CleanupBoltVisual(FActiveBolt& Bolt);
 
 	UFUNCTION(NetMulticast, Unreliable)
-	void MulticastFireCrystalBolt(FVector_NetQuantize SpawnPos, FVector_NetQuantizeNormal Dir, uint8 PortalIndex);
+	void MulticastFireCrystalBolt(uint16 BoltId, FVector_NetQuantize SpawnPos, FVector_NetQuantizeNormal Dir, uint8 PortalIndex);
 
 	UFUNCTION(NetMulticast, Unreliable)
-	void MulticastBoltImpact(FVector_NetQuantize ImpactPos);
+	void MulticastBoltImpact(uint16 BoltId, FVector_NetQuantize ImpactPos, FVector_NetQuantizeNormal ImpactNormal, bool bHitTarget);
 
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> Root;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> SigilPlane;
@@ -91,7 +105,10 @@ private:
 
 	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> SigilMID;
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMesh>> SpikeMeshVariants;
+	UPROPERTY(Transient) TObjectPtr<UStaticMesh> PlaneMeshAsset;
+	UPROPERTY(Transient) TObjectPtr<UStaticMesh> ShardMeshAsset;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> CrystalMat;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> ShockwaveMat;
 	UPROPERTY(Transient) TObjectPtr<UParticleSystem> ImpactParticles;
 	UPROPERTY(Transient) TObjectPtr<USoundBase> FireSound;
 	UPROPERTY(Transient) TObjectPtr<USoundAttenuation> FireAttenuation;
@@ -99,11 +116,13 @@ private:
 
 	TWeakObjectPtr<AController> CasterController;
 	TArray<FActiveBolt> ActiveBolts;
+	TArray<FImpactBurstRing> ImpactBurstRings;
+	uint16 NextBoltId = 0;
 	float Age = 0.f;
 	float FireAccum = 0.f;
 	float PulseFlash = 0.f;
 	float FadeOutAge = 0.f;
-	float DamagePerBolt = 22.f;
+	float DamagePerBolt = 20.f;
 	int32 FiredCount = 0;
 	bool bVisualsInit = false;
 
@@ -132,7 +151,7 @@ public:
 		APawn* InCaster,
 		const FVector& InGroundCenter,
 		const FVector& InGroundNormal,
-		float InRadiusCM = 560.f,
+		float InRadiusCM = 700.f,
 		float InWindupSeconds = 1.15f,
 		float InDamage = 78.f);
 
@@ -174,7 +193,7 @@ private:
 	UPROPERTY(Replicated) TObjectPtr<APawn> Caster;
 	UPROPERTY(Replicated) FVector_NetQuantize NetCenter = FVector::ZeroVector;
 	UPROPERTY(Replicated) FVector_NetQuantizeNormal NetNormal = FVector::UpVector;
-	UPROPERTY(Replicated) float RadiusCM = 560.f;
+	UPROPERTY(Replicated) float RadiusCM = 700.f;
 	UPROPERTY(Replicated) float WindupSeconds = 1.15f;
 	UPROPERTY(Replicated) float ExpandSeconds = 0.42f;
 	UPROPERTY(ReplicatedUsing = OnRep_Detonated) bool bDetonated = false;
@@ -227,7 +246,7 @@ public:
 		const FVector& InGroundImpactPoint,
 		const FVector& InGroundNormal,
 		const FVector& InCleaveForward,
-		float InPhysicalDamage = 128.f);
+		float InPhysicalDamage = 120.f);
 
 	static void GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIncludeVisuals = true);
 
@@ -277,12 +296,13 @@ private:
 
 	TWeakObjectPtr<AController> CasterController;
 	float Age = 0.f;
-	float PhysicalDamage = 128.f;
+	float PhysicalDamage = 120.f;
 	bool bVisualsBuilt = false;
 	bool bCurrentlySolid = false;
 	bool bImpactFXPlayed = false;
 
-	static constexpr float SwordScale    = 3.0f;
+	static constexpr float AttackScale   = 1.25f;
+	static constexpr float SwordScale    = 3.0f * AttackScale; // 3.75x (13.16 m colossal crystal greatsword!)
 	static constexpr float FadeInEnd     = 0.58f;
 	static constexpr float RaiseEnd      = 1.24f;
 	static constexpr float CleaveHitTime = 1.44f;

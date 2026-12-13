@@ -11,7 +11,7 @@ class UM14SoftBodyDeathComponent;
 DECLARE_MULTICAST_DELEGATE_TwoParams(FMonsterSoftBodyImpact, const FVector&, float);
 
 UENUM(BlueprintType)
-enum class EMonsterCorpseRig : uint8 { Canine, Maggot, HandBrain, FleshHand, Mawcrawler, HangingBell, SpiralPillar, M66 };
+enum class EMonsterCorpseRig : uint8 { Canine, Maggot, HandBrain, FleshHand, Mawcrawler, HangingBell, SpiralPillar, M66, GantryJuggernaut };
 
 /** Death-only physics; no living knockdown/get-up behavior and no idle tick. */
 UCLASS(ClassGroup=AI)

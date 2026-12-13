@@ -48,8 +48,10 @@ UDevelopmentSpawnComponent::UDevelopmentSpawnComponent()
     Add(TEXT("BlueCrystalKnight"), TEXT("侵蚀骑士·Анна"), TEXT("/Script/FPSGAME.BlueCrystalKnight"), 70.f);
     Add(TEXT("ScorchedFireMage"), TEXT("侵蚀魔法师·Павел（首领）"), TEXT("/Script/FPSGAME.ScorchedFireMage"), 58.f);
     Add(TEXT("BlueCrystalSeveredHand"), TEXT("被侵蚀的左手"), TEXT("/Script/FPSGAME.BlueCrystalSeveredHand"), 48.f);
+    Add(TEXT("MagicCrystalConstruct"), TEXT("魔晶构造体"), TEXT("/Script/FPSGAME.MagicCrystalConstructBoss"), 132.f);
     Add(TEXT("MagicCrystalObelisk"), TEXT("魔晶方尖碑（首领）"), TEXT("/Script/FPSGAME.MagicCrystalObelisk"), 166.f);
     Add(TEXT("SymbioticHeart"), TEXT("共生心脏（隐藏首领）"), TEXT("/Script/FPSGAME.SymbioticHeartBoss"), 72.f);
+    Add(TEXT("GantryWinchJuggernaut"), TEXT("绞骸铁魔（首领）"), TEXT("/Script/FPSGAME.GantryWinchJuggernautBoss"), 95.f);
     Add(TEXT("WitchRebuilt"), TEXT("巫婆"), TEXT("/Script/FPSGAME.WitchRebuiltMonster"), 65.f);
     Add(TEXT("FleshHand"), TEXT("异变巨手"), TEXT("/Game/Monsters/FleshHand/BP_FleshHand.BP_FleshHand_C"), 120.f);
     Add(TEXT("FleshHandMinion"), TEXT("小皮肤手"), TEXT("/Game/Monsters/FleshHand/BP_FleshHandMinion.BP_FleshHandMinion_C"), 40.f);

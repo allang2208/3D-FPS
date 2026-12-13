@@ -454,12 +454,15 @@ FVector AForemanSummonSmokeVFX::ResolveActiveCameraLocation() const
 {
     if (const UWorld* World = GetWorld())
     {
-        if (const APlayerController* PC = World->GetFirstPlayerController())
+        for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
         {
-            FVector ViewLoc;
-            FRotator ViewRot;
-            PC->GetPlayerViewPoint(ViewLoc, ViewRot);
-            return ViewLoc;
+            if (const APlayerController* PC = It->Get(); PC && PC->IsLocalController())
+            {
+                FVector ViewLoc;
+                FRotator ViewRot;
+                PC->GetPlayerViewPoint(ViewLoc, ViewRot);
+                return ViewLoc;
+            }
         }
     }
     return GetActorLocation() + FVector(380.f, 0.f, 165.f);

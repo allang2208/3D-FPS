@@ -82,6 +82,14 @@ private:
     UPROPERTY(Replicated) uint64 UpgradeRanks=0;
     UPROPERTY(Replicated) bool bDirectSplash=false;
     UPROPERTY(Replicated) bool bIgnoreFriendlies=false;
+    UPROPERTY(Replicated) bool bCustomLanternField=false;
+    UPROPERTY(Replicated) float CustomRadius=230.f;
+    UPROPERTY(Replicated) float CustomLife=4.5f;
+    float CustomDamage=16.f;
+    float CustomInterval=.5f;
+    int32 CustomBurnStacks=0;
+    float CustomBurnMagicAttack=0.f;
+    TWeakObjectPtr<APawn> CustomSourcePawn;
     uint64 InitialUpgradeRanks=0;
     UPROPERTY(ReplicatedUsing=OnRep_Surface) FVillageOilSurfacePacket SurfacePacket;
 public:
@@ -91,6 +99,28 @@ public:
         InitialUpgradeRanks=Ranks;
         bDirectSplash=true;
         bIgnoreFriendlies=bFriendlySafe;
+    }
+    /** Reuses full Village Defense Hot Oil ground spill (M_OilFilm + M_OilBubble + NS_OilSeaOfFire + audio) for monster kerosene lanterns. */
+    void ConfigureMonsterLanternSplash(const FVector& SplashOrigin,float InRadius,float InLife,float InDamage,float InInterval,APawn* InSourcePawn)
+    {
+        Lip=SplashOrigin;
+        bDirectSplash=true;
+        bIgnoreFriendlies=false;
+        bCustomLanternField=true;
+        CustomRadius=FMath::Clamp(InRadius,100.f,500.f);
+        CustomLife=FMath::Max(.8f,InLife);
+        CustomDamage=FMath::Max(1.f,InDamage);
+        CustomInterval=FMath::Max(.15f,InInterval);
+        CustomBurnStacks=0;
+        CustomBurnMagicAttack=0.f;
+        CustomSourcePawn=InSourcePawn;
+    }
+    /** Reuses full Village Defense Hot Oil burning ground (M_OilFilm + NS_OilSeaOfFire + audio) for Boss molten slag with per-interval Burn stacking. */
+    void ConfigureBossSlagBurnField(const FVector& SplashOrigin,float InRadius,float InLife,float InDamage,float InInterval,int32 InBurnStacks,float InBurnMagicAttack,APawn* InSourcePawn)
+    {
+        ConfigureMonsterLanternSplash(SplashOrigin,InRadius,InLife,InDamage,InInterval,InSourcePawn);
+        CustomBurnStacks=FMath::Max(0,InBurnStacks);
+        CustomBurnMagicAttack=FMath::Max(0.f,InBurnMagicAttack);
     }
 private:
     float FieldDamage() const;

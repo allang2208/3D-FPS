@@ -18,6 +18,11 @@ namespace MonsterRagdollPhysics
 {
 void RetireCorpseTicks(USkeletalMeshComponent* Mesh)
 {
+    if (!Mesh) return;
+    // Keep URO disabled on non-ticking frozen corpses (zero steady-state cost) so
+    // UHumanoidRagdollBudget::UpdateFrozenLODs can never skip a LOD-change pose eval.
+    Mesh->bEnableUpdateRateOptimizations = false;
+    Mesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
     Mesh->SuspendClothingSimulation();
     Mesh->bPerBoneMotionBlur=false;
     Mesh->SetComponentTickEnabled(false);
@@ -35,6 +40,25 @@ void RetireCorpseTicks(USkeletalMeshComponent* Mesh)
         Budget->RegisterFrozenMesh(Mesh);
     if (auto* Body = Cast<UMonsterCorpseMeshComponent>(Mesh))
         Body->BeginFrozenShadowCaching();
+}
+
+void PrepareMeshForRagdoll(USkeletalMeshComponent* Mesh)
+{
+    if (!Mesh) return;
+    Mesh->bEnableUpdateRateOptimizations = false;
+    Mesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+    Mesh->bNoSkeletonUpdate = false;
+}
+
+void ForceEvaluatePose(USkeletalMeshComponent* Mesh)
+{
+    if (!Mesh) return;
+    Mesh->bEnableUpdateRateOptimizations = false;
+    Mesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+    Mesh->bNoSkeletonUpdate = false;
+    Mesh->bPauseAnims = false;
+    Mesh->TickAnimation(0.f, false);
+    Mesh->RefreshBoneTransforms();
 }
 
 bool ReadBody(const USkeletalMeshComponent* Mesh, FName Bone, FMonsterRagdollBodyState& Out)
@@ -200,9 +224,11 @@ bool FindSupport(const USkeletalMeshComponent* Mesh, FHitResult& Out)
         const FBox Bounds = Body->GetBodyBounds();
         if (!Bounds.IsValid) continue;
         const FVector Bottom(Bounds.GetCenter().X, Bounds.GetCenter().Y, Bounds.Min.Z);
-        if (Mesh->GetWorld()->LineTraceSingleByObjectType(Out, Bottom + FVector(0, 0, 6),
-            Bottom - FVector(0, 0, 6), Objects, Query) && Out.ImpactNormal.Z > .5f &&
-            FMath::Abs(Bottom.Z - Out.ImpactPoint.Z) <= 2.f) return true;
+        // Rotated capsules/convex bodies have AABB Min.Z slightly below the true contact plane;
+        // start the trace high enough to avoid starting inside the floor while still rejecting airborne bodies.
+        if (Mesh->GetWorld()->LineTraceSingleByObjectType(Out, Bottom + FVector(0, 0, 18),
+            Bottom - FVector(0, 0, 10), Objects, Query) && Out.ImpactNormal.Z > .5f &&
+            (Bottom.Z - Out.ImpactPoint.Z) <= 6.f && (Out.ImpactPoint.Z - Bottom.Z) <= 16.f) return true;
     }
     return false;
 }

@@ -51,6 +51,9 @@
 #include "Sound/SoundBase.h"
 #if WITH_EDITOR
 #include "AssetRegistry/AssetRegistryModule.h"
+#include "CompGeom/ConvexHull3.h"
+#include "Rendering/SkeletalMeshLODModel.h"
+#include "Rendering/SkeletalMeshModel.h"
 #endif
 
 namespace
@@ -70,7 +73,7 @@ constexpr TCHAR ResearcherHitAnimPath[]       = TEXT("/Game/Monsters/MineZombies
 constexpr TCHAR ResearcherStaggerAnimPath[]   = TEXT("/Game/Monsters/MineZombies/BlueCrystalResearcher/Animations/A_CrystalResearcher_Stagger.A_CrystalResearcher_Stagger");
 constexpr TCHAR ResearcherDeathAnimPath[]     = TEXT("/Game/Monsters/MineZombies/BlueCrystalResearcher/Animations/A_CrystalResearcher_Death.A_CrystalResearcher_Death");
 constexpr TCHAR ResearcherChargeSfxPath[]     = TEXT("/Game/Monsters/MineZombies/BlueCrystalResearcher/Audio/S_CrystalResearcher_NeedleCharge.S_CrystalResearcher_NeedleCharge");
-constexpr TCHAR ResearcherFireSfxPath[]       = TEXT("/Game/Skills/IceSpike/S_IceImpact.S_IceImpact");
+constexpr TCHAR ResearcherFireSfxPath[]       = TEXT("/Game/Monsters/MineZombies/BlueCrystalResearcher/Audio/S_CrystalResearcher_NeedleFire.S_CrystalResearcher_NeedleFire");
 constexpr TCHAR ResearcherVeinSfxPath[]       = TEXT("/Game/Skills/IceSpike/S_IceImpact.S_IceImpact");
 constexpr TCHAR ResearcherPulseSfxPath[]      = TEXT("/Game/Monsters/MineZombies/BlueCrystalResearcher/Audio/S_CrystalResearcher_ResonancePulse.S_CrystalResearcher_ResonancePulse");
 constexpr TCHAR ResearcherDeathSfxPath[]      = TEXT("/Game/Monsters/MineZombies/BlueCrystalResearcher/Audio/S_CrystalResearcher_DeathShatter.S_CrystalResearcher_DeathShatter");
@@ -448,33 +451,136 @@ void ABlueCrystalResearcher::Tick(float DeltaSeconds)
         }
         if (bHybridRagdollSimulating && GetMesh())
         {
-            const float PrevAge = HybridPhysicsAge;
-            HybridPhysicsAge += FMath::Max(0.f, DeltaSeconds);
-            MonsterRagdollPhysics::LimitHandoffSpeed(GetMesh(), HybridHandoff, DeltaSeconds);
+            const float SafeDt = FMath::Clamp(DeltaSeconds, 0.f, 0.05f);
+            HybridPhysicsAge += SafeDt;
+            auto* BodyMesh = GetMesh();
+            MonsterRagdollPhysics::LimitHandoffSpeed(BodyMesh, HybridHandoff, SafeDt);
 
-            // Progressive soft-body settle damping:
-            //   0.00..0.95s -> ultra-low damping (0.03/0.06) so knees buckle deep, 5-segment spine curls & arms flop completely limp!
-            //   0.95..1.90s -> smoothly ramp damping up on humanoid/coat bodies ONLY (never touching the 19 rigid crystals!)
-            //                  so the draped soft corpse settles plush & dead-still with zero jitter!
-            if (HybridPhysicsAge > 0.95f && PrevAge < 1.95f)
+            float PelvisAboveFloor = 0.f;
+            float HeadAboveFloor = 0.f;
+            const float TorsoUpAbs = ComputeTorsoVerticality(PelvisAboveFloor, HeadAboveFloor);
+
+            // 1) Active Anti-Vertical Topple Assist (0.20..2.60s):
+            //    If the upper torso is still vertical/tilted (>25 deg off floor), nudge spine_03..head smoothly along
+            //    DeathToppleDir so a corpse can NEVER balance perpendicular to the ground!
+            if (HybridPhysicsAge >= 0.20f && HybridPhysicsAge <= 2.60f && TorsoUpAbs > 0.42f && SafeDt > 1e-4f)
             {
-                const float Alpha = FMath::Clamp((HybridPhysicsAge - 0.95f) / 0.95f, 0.f, 1.f);
-                const float SoftLin = FMath::Lerp(0.03f, 0.45f, Alpha);
-                const float SoftAng = FMath::Lerp(0.06f, 1.15f, Alpha);
-                const float CoatLin = FMath::Lerp(0.08f, 0.80f, Alpha);
-                const float CoatAng = FMath::Lerp(0.16f, 1.75f, Alpha);
-                if (const UPhysicsAsset* PA = GetMesh()->GetPhysicsAsset())
+                const FVector ToppleDir = !DeathToppleDir.IsNearlyZero()
+                    ? DeathToppleDir
+                    : (-GetActorForwardVector()).GetSafeNormal2D(UE_SMALL_NUMBER, FVector::ForwardVector);
+                const FVector ToppleAxis = FVector::CrossProduct(FVector::UpVector, ToppleDir).GetSafeNormal();
+                const float Urgency = FMath::Clamp((TorsoUpAbs - 0.35f) / 0.55f, 0.35f, 1.35f);
+                static const TPair<const TCHAR*, float> ToppleBones[] = {
+                    { TEXT("spine_03"), 0.55f },
+                    { TEXT("spine_04"), 0.80f },
+                    { TEXT("spine_05"), 1.00f },
+                    { TEXT("neck_01"),  1.10f },
+                    { TEXT("head"),     1.20f },
+                };
+                for (const auto& Entry : ToppleBones)
                 {
-                    for (const USkeletalBodySetup* Setup : PA->SkeletalBodySetups)
+                    if (FBodyInstance* Body = BodyMesh->GetBodyInstance(Entry.Key);
+                        Body && Body->IsValidBodyInstance() && Body->IsInstanceSimulatingPhysics())
                     {
-                        if (!Setup || Setup->BoneName == TEXT("root") || IsBodyRigidCrystalBone(Setup->BoneName)) continue;
-                        if (FBodyInstance* Body = GetMesh()->GetBodyInstance(Setup->BoneName); Body && Body->IsValidBodyInstance() && Body->IsInstanceSimulatingPhysics())
+                        Body->AddImpulse(ToppleDir * (240.f * Urgency * Entry.Value * SafeDt), true);
+                        Body->AddAngularImpulseInRadians(ToppleAxis * (4.2f * Urgency * Entry.Value * SafeDt), true);
+                    }
+                }
+            }
+
+            // 2) Floor Anti-Tunnel Guard (0.04..3.20s):
+            //    Prevent pelvis/thigh/calf/foot from ever sinking vertically beneath thin floor slabs!
+            if (bHasDeathFloorZ && HybridPhysicsAge >= 0.04f && HybridPhysicsAge <= 3.20f)
+            {
+                static const TCHAR* LowerBones[] = {
+                    TEXT("pelvis"), TEXT("thigh_l"), TEXT("thigh_r"),
+                    TEXT("calf_l"), TEXT("calf_r"), TEXT("foot_l"), TEXT("foot_r")
+                };
+                for (const TCHAR* BoneName : LowerBones)
+                {
+                    if (FBodyInstance* Body = BodyMesh->GetBodyInstance(BoneName);
+                        Body && Body->IsValidBodyInstance() && Body->IsInstanceSimulatingPhysics())
+                    {
+                        const FVector Pos = Body->GetUnrealWorldTransform(false, true).GetLocation();
+                        if (Pos.Z < DeathFloorZ - 10.f)
                         {
-                            const bool bCoat = IsSoftCoatBone(Setup->BoneName);
-                            Body->LinearDamping = bCoat ? CoatLin : SoftLin;
-                            Body->AngularDamping = bCoat ? CoatAng : SoftAng;
+                            FVector Vel = Body->GetUnrealWorldVelocity();
+                            if (Vel.Z < 90.f)
+                            {
+                                Vel.Z = 140.f;
+                                Body->SetLinearVelocity(Vel, false);
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3) Verticality-Gated Humanoid Settle Damping + Progressive Rigid-Crystal Settle Brake:
+            //    - Humanoid bodies stay ultra-supple until torso is genuinely horizontal (TorsoUpAbs < 0.42),
+            //      preventing early damping from ever freezing a vertical upper body!
+            //    - All 19 faceted rigid crystals progressively ramp damping after 0.55s and brake residual
+            //      floor spin after 0.85s so shards make 1-2 crisp clatters and stop dead still (~1.3-1.8s)!
+            const bool bAllowHumanoidRamp = (HybridPhysicsAge > 0.85f && TorsoUpAbs < 0.42f) || (HybridPhysicsAge > 2.85f);
+            if (bAllowHumanoidRamp && HumanoidSettleRamp < 1.f)
+            {
+                HumanoidSettleRamp = FMath::Clamp(HumanoidSettleRamp + SafeDt / 0.85f, 0.f, 1.f);
+            }
+            const float CrystalRamp = FMath::Clamp((HybridPhysicsAge - 0.55f) / 1.10f, 0.f, 1.f);
+            const float SoftLin = FMath::Lerp(0.03f, 0.65f, HumanoidSettleRamp);
+            const float SoftAng = FMath::Lerp(0.06f, 1.65f, HumanoidSettleRamp);
+            const float CoatLin = FMath::Lerp(0.08f, 0.95f, HumanoidSettleRamp);
+            const float CoatAng = FMath::Lerp(0.16f, 2.10f, HumanoidSettleRamp);
+            const float CrysLin = FMath::Lerp(0.16f, 1.85f, CrystalRamp);
+            const float CrysAng = FMath::Lerp(0.42f, 5.60f, CrystalRamp);
+
+            if (const UPhysicsAsset* PA = BodyMesh->GetPhysicsAsset())
+            {
+                for (const USkeletalBodySetup* Setup : PA->SkeletalBodySetups)
+                {
+                    if (!Setup || Setup->BoneName == TEXT("root")) continue;
+                    FBodyInstance* Body = BodyMesh->GetBodyInstance(Setup->BoneName);
+                    if (!Body || !Body->IsValidBodyInstance() || !Body->IsInstanceSimulatingPhysics()) continue;
+
+                    if (IsRigidCrystalBone(Setup->BoneName))
+                    {
+                        if (CrystalRamp > 0.f)
+                        {
+                            Body->LinearDamping = CrysLin;
+                            Body->AngularDamping = CrysAng;
                             Body->UpdateDampingProperties();
                         }
+                        if (HybridPhysicsAge >= 0.85f && SafeDt > 1e-4f)
+                        {
+                            const FVector Pos = Body->GetUnrealWorldTransform(false, true).GetLocation();
+                            const bool bNearFloor = !bHasDeathFloorZ || (Pos.Z <= DeathFloorZ + 52.f);
+                            const FVector LinV = Body->GetUnrealWorldVelocity();
+                            const FVector AngV = Body->GetUnrealWorldAngularVelocityInRadians();
+                            const float LinSq = float(LinV.SizeSquared());
+                            const float AngSq = float(AngV.SizeSquared());
+                            if (bNearFloor && LinSq < FMath::Square(36.f) && AngSq < FMath::Square(3.6f))
+                            {
+                                if (HybridPhysicsAge >= 1.10f && LinSq < FMath::Square(10.f) && AngSq < FMath::Square(0.65f))
+                                {
+                                    Body->SetLinearVelocity(FVector::ZeroVector, false);
+                                    Body->SetAngularVelocityInRadians(FVector::ZeroVector, false);
+                                    Body->PutInstanceToSleep();
+                                }
+                                else
+                                {
+                                    const float LinDecay = FMath::Exp(-5.5f * SafeDt);
+                                    const float AngDecay = FMath::Exp(-10.5f * SafeDt);
+                                    Body->SetLinearVelocity(LinV * LinDecay, false);
+                                    Body->SetAngularVelocityInRadians(AngV * AngDecay, false);
+                                }
+                            }
+                        }
+                    }
+                    else if (HumanoidSettleRamp > 0.f)
+                    {
+                        const bool bCoat = IsSoftCoatBone(Setup->BoneName);
+                        Body->LinearDamping = bCoat ? CoatLin : SoftLin;
+                        Body->AngularDamping = bCoat ? CoatAng : SoftAng;
+                        Body->UpdateDampingProperties();
                     }
                 }
             }
@@ -1042,7 +1148,7 @@ void ABlueCrystalResearcher::SetAttackAnimationTime(float Seconds)
                     const FVector LaunchPos = ComputeHoverNeedleWorldPos(I, Seconds);
                     if (NeedleFireSound)
                     {
-                        UGameplayStatics::PlaySoundAtLocation(this, NeedleFireSound, LaunchPos, 0.78f, FMath::FRandRange(1.24f, 1.36f) + I * 0.04f, 0.f, GetCachedSoundAttenuation(1800.f));
+                        UGameplayStatics::PlaySoundAtLocation(this, NeedleFireSound, LaunchPos, 0.96f, FMath::FRandRange(0.95f, 1.03f) + I * 0.03f, 0.f, GetCachedSoundAttenuation(2000.f));
                     }
                     if (UWorld* World = GetWorld())
                     {
@@ -1485,6 +1591,12 @@ void ABlueCrystalResearcher::StartDeathPresentation()
 
     if (HasAuthority())
     {
+        const FVector BackDir = (-GetActorForwardVector()).GetSafeNormal2D(UE_SMALL_NUMBER, FVector::ForwardVector);
+        const FVector Hit2D = IncomingHitDirection.GetSafeNormal2D();
+        const FVector BlendDir = (!Hit2D.IsNearlyZero() && FVector::DotProduct(BackDir, Hit2D) > -0.25f)
+            ? (BackDir * 0.65f + Hit2D * 0.35f).GetSafeNormal2D()
+            : (!Hit2D.IsNearlyZero() ? Hit2D : BackDir);
+        ReplicatedDeathPushDir = BlendDir.IsNearlyZero() ? BackDir : BlendDir;
         DeathStartServerTime = CurrentSyncedServerTime();
         ForceNetUpdate();
     }
@@ -1543,8 +1655,7 @@ void ABlueCrystalResearcher::PresentDeathShatter()
             {
                 Animation->TransitionTo(DeathClip, false, true, 0.0f);
                 Animation->SetCombatTime(DeathClip->GetPlayLength());
-                GetMesh()->TickAnimation(0.f, false);
-                GetMesh()->RefreshBoneTransforms();
+                MonsterRagdollPhysics::ForceEvaluatePose(GetMesh());
                 FreezeHybridRagdollPose(false);
                 return;
             }
@@ -1613,29 +1724,39 @@ void ABlueCrystalResearcher::StartHybridDeathRagdoll()
         bHybridBudgetOwned = true;
     }
 
-    // Sample exact 0.34s overload fracture pose cleanly right before physics takeover
+    // Sample exact 0.34s overload fracture pose cleanly right before physics takeover (URO OFF so SpaceBases never stale!)
+    MonsterRagdollPhysics::PrepareMeshForRagdoll(BodyMesh);
     if (DeathClip)
     {
         if (auto* Animation = GetBlendedAnimation())
         {
             Animation->HoldClipAtTime(0.34f);
-            BodyMesh->TickAnimation(0.f, false);
+            MonsterRagdollPhysics::ForceEvaluatePose(BodyMesh);
         }
     }
-    BodyMesh->RefreshBoneTransforms();
+    else
+    {
+        BodyMesh->RefreshBoneTransforms();
+    }
 
-    // Ensure lowest boot never starts buried inside floor terrain
+    // Ensure lowest foot/leg/pelvis never starts buried inside floor terrain (even if killed mid-VeinErupt deep squat!)
+    bHasDeathFloorZ = false;
+    DeathFloorZ = 0.f;
     const FVector PelvisLoc = BodyMesh->GetBoneLocation(TEXT("pelvis"));
     FHitResult FloorHit;
-    if (TraceWalkableDeathFloor(PelvisLoc, 60.f, 240.f, FloorHit))
+    if (TraceWalkableDeathFloor(PelvisLoc, 80.f, 280.f, FloorHit))
     {
-        const float FootLZ = BodyMesh->GetBoneLocation(TEXT("foot_l")).Z;
-        const float FootRZ = BodyMesh->GetBoneLocation(TEXT("foot_r")).Z;
-        const float LowestZ = FMath::Min(FootLZ, FootRZ) - 4.f;
-        const float Gap = LowestZ - FloorHit.ImpactPoint.Z;
-        if (Gap < 1.0f && Gap > -60.f)
+        DeathFloorZ = float(FloorHit.ImpactPoint.Z);
+        bHasDeathFloorZ = true;
+        float LowestZ = float(BodyMesh->GetBoneLocation(TEXT("foot_l")).Z) - 5.f;
+        LowestZ = FMath::Min(LowestZ, float(BodyMesh->GetBoneLocation(TEXT("foot_r")).Z) - 5.f);
+        LowestZ = FMath::Min(LowestZ, float(BodyMesh->GetBoneLocation(TEXT("calf_l")).Z) - 8.f);
+        LowestZ = FMath::Min(LowestZ, float(BodyMesh->GetBoneLocation(TEXT("calf_r")).Z) - 8.f);
+        LowestZ = FMath::Min(LowestZ, float(PelvisLoc.Z) - 13.f);
+        const float Gap = LowestZ - DeathFloorZ;
+        if (Gap < 2.0f && Gap > -95.f)
         {
-            BodyMesh->AddWorldOffset(FVector(0.f, 0.f, FMath::Clamp(1.5f - Gap, 0.f, 28.f)), false, nullptr, ETeleportType::TeleportPhysics);
+            BodyMesh->AddWorldOffset(FVector(0.f, 0.f, FMath::Clamp(2.5f - Gap, 0.f, 72.f)), false, nullptr, ETeleportType::TeleportPhysics);
             BodyMesh->RefreshBoneTransforms();
         }
     }
@@ -1645,8 +1766,6 @@ void ABlueCrystalResearcher::StartHybridDeathRagdoll()
         ? BodyMesh->GetBoneLocation(TEXT("head")) + FVector(0.f, 0.f, 16.f) : GetActorLocation() + FVector(0.f, 0.f, 78.f);
     const FVector HandLoc = (BodyMesh->GetBoneIndex(TEXT("hand_l")) != INDEX_NONE)
         ? BodyMesh->GetBoneLocation(TEXT("hand_l")) : GetActorLocation() + FVector(0.f, 0.f, 18.f);
-    const FVector ChestLoc = (BodyMesh->GetBoneIndex(TEXT("spine_04")) != INDEX_NONE)
-        ? BodyMesh->GetBoneLocation(TEXT("spine_04")) : GetActorLocation() + FVector(0.f, 0.f, 36.f);
 
     if (DeathShatterSound)
     {
@@ -1668,6 +1787,7 @@ void ABlueCrystalResearcher::StartHybridDeathRagdoll()
 
     // Engage Chaos Physics on SK_BlueCrystalResearcher cleanly
     BodyMesh->SetComponentTickEnabled(true);
+    MonsterRagdollPhysics::PrepareMeshForRagdoll(BodyMesh);
     BodyMesh->SetForcedLOD(1);
     BodyMesh->SetBoundsScale(3.5f);
     BodyMesh->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
@@ -1675,6 +1795,7 @@ void ABlueCrystalResearcher::StartHybridDeathRagdoll()
     BodyMesh->SetCollisionObjectType(ECC_Pawn);
     BodyMesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
     BodyMesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+    BodyMesh->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
     BodyMesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
     BodyMesh->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
     BodyMesh->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Block);
@@ -1684,8 +1805,8 @@ void ABlueCrystalResearcher::StartHybridDeathRagdoll()
     MonsterRagdollPhysics::RelaxJointDrives(BodyMesh);
 
     // Distinct per-body physics separation:
-    //   1) 19 Unconstrained Crystal Chunks -> HARD RIGID BODIES (low damping, crisp mineral bounce, high spin!)
-    //   2) 21 Constrained Humanoid + CoatTail Bodies -> SOFT BODY RAGDOLL (heavy flesh damping, zero bounce, supple drape!)
+    //   1) 19 Unconstrained Crystal Chunks -> FACETED HARD RIGID BODIES (exact vertex convex hulls, quartz friction, realistic tumble!)
+    //   2) 22 Constrained Humanoid + CoatTail Bodies -> SOFT BODY RAGDOLL (high depenetration, zero floor tunneling, guaranteed topple!)
     for (const USkeletalBodySetup* Setup : Physics->SkeletalBodySetups)
     {
         if (!Setup) continue;
@@ -1709,38 +1830,39 @@ void ABlueCrystalResearcher::StartHybridDeathRagdoll()
         Body->UpdatePhysicsFilterData();
         Body->SetUseCCD(true);
 
-        if (IsBodyRigidCrystalBone(Setup->BoneName))
+        if (IsRigidCrystalBone(Setup->BoneName))
         {
-            // HARD RIGID MINERAL CRYSTAL: crisp low damping, fast lively tumble & bounce!
-            Body->LinearDamping = 0.04f;
-            Body->AngularDamping = 0.07f;
+            // FACETED QUARTZ MINERAL CRYSTAL: crisp impact & 1-2 natural facet tumbles, then settles cleanly!
+            Body->LinearDamping = 0.16f;
+            Body->AngularDamping = 0.42f;
             Body->UpdateDampingProperties();
-            Body->SetMaxAngularVelocityInRadians(26.f, false);
-            Body->SetMaxDepenetrationVelocity(120.f);
+            Body->SetMaxAngularVelocityInRadians(11.f, false);
+            Body->SetMaxDepenetrationVelocity(95.f);
             Body->SetPositionSolverIterationCount(12);
             Body->SetVelocitySolverIterationCount(6);
         }
         else if (IsSoftCoatBone(Setup->BoneName))
         {
-            // SOFT DRAPING COAT TAILS: ultra-low initial damping so cloth actually flops & drapes over floor/legs!
+            // SOFT DRAPING COAT TAILS: supple initial drape with clean floor depenetration
             Body->LinearDamping = 0.08f;
             Body->AngularDamping = 0.16f;
             Body->UpdateDampingProperties();
             Body->SetMaxAngularVelocityInRadians(14.f, false);
-            Body->SetMaxDepenetrationVelocity(45.f);
+            Body->SetMaxDepenetrationVelocity(140.f);
             Body->SetPositionSolverIterationCount(12);
             Body->SetVelocitySolverIterationCount(6);
         }
         else
         {
-            // SUPPLE SOFT-BODY HUMANOID CORPSE: near-zero active fall damping (0.03/0.06) so knees buckle deep,
-            // 5-segment spine curls & arms/head flop completely limp instead of tipping over like a rigid board!
-            // (Tick() progressively ramps settle damping after t=0.95s once the corpse lands!)
+            // SUPPLE SOFT-BODY HUMANOID CORPSE:
+            //   - High MaxDepenetrationVelocity (220 cm/s) guarantees floor contacts ALWAYS expel penetrating feet/legs
+            //     instead of letting legs sink beneath thin floors!
+            //   - Low initial damping (0.03/0.06) is held until Tick() confirms TorsoUpAbs < 0.42 (collapsed flat!).
             Body->LinearDamping = 0.03f;
             Body->AngularDamping = 0.06f;
             Body->UpdateDampingProperties();
-            Body->SetMaxAngularVelocityInRadians(20.f, false);
-            Body->SetMaxDepenetrationVelocity(65.f);
+            Body->SetMaxAngularVelocityInRadians(18.f, false);
+            Body->SetMaxDepenetrationVelocity(220.f);
             Body->SetPositionSolverIterationCount(18);
             Body->SetVelocitySolverIterationCount(10);
         }
@@ -1749,9 +1871,9 @@ void ABlueCrystalResearcher::StartHybridDeathRagdoll()
     for (FConstraintInstance* Joint : BodyMesh->Constraints)
     {
         if (!Joint) continue;
-        // Bounded linear-only projection + shock propagation OFF prevents stacked spine/leg bodies
-        // from freezing upright like a rigid tower!
-        Joint->SetProjectionParams(true, 0.30f, 0.f, 2.0f, 180.f);
+        // CRITICAL: Disable linear constraint projection + shock propagation so joints NEVER teleport
+        // thigh/calf/foot downward through thin floor slabs or stack spine bodies vertically!
+        Joint->DisableProjection();
         Joint->SetShockPropagationParams(false, 0.f);
     }
 
@@ -1759,20 +1881,51 @@ void ABlueCrystalResearcher::StartHybridDeathRagdoll()
     BodyMesh->bPauseAnims = true;
     BodyMesh->bUpdateJointsFromAnimation = false;
     BodyMesh->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipAllBones;
-    BodyMesh->SetAllBodiesSimulatePhysics(true);
-    BodyMesh->SetSimulatePhysics(true);
-    BodyMesh->SetAllBodiesPhysicsBlendWeight(1.f);
+    // Simulate pelvis + all 40 descendants (22 humanoid/coat + 19 rigid crystals) while leaving kinematic root out of the solver!
+    BodyMesh->SetAllBodiesBelowSimulatePhysics(TEXT("pelvis"), true, true);
+    BodyMesh->SetAllBodiesBelowPhysicsBlendWeight(TEXT("pelvis"), 1.0f, false, true);
+    int32 SimCrystalCount = 0;
+    for (const USkeletalBodySetup* Setup : Physics->SkeletalBodySetups)
+    {
+        if (!Setup || Setup->BoneName == TEXT("root")) continue;
+        if (FBodyInstance* Body = BodyMesh->GetBodyInstance(Setup->BoneName); Body && Body->IsValidBodyInstance())
+        {
+            if (!Body->IsInstanceSimulatingPhysics())
+                Body->SetInstanceSimulatePhysics(true);
+            if (IsBodyRigidCrystalBone(Setup->BoneName) && Body->IsInstanceSimulatingPhysics())
+                ++SimCrystalCount;
+        }
+    }
 
-    // 1) Differential "Marionette Strings Cut" Soft-Body Crumple Impulse!
-    //    Instead of tipping the whole body backward like a stiff plank, immediately drop the pelvis downward,
-    //    buckle both knees forward/outward, slump each spine vertebra asynchronously & flop the arms limp!
+    // 1) Monotonic Upper-Torso Topple Impulse (ZERO vertical standing / ZERO floor-piercing pelvis slam!):
+    //    - Choose diagonal fall direction away from nearby walls so the corpse never props vertically against a wall.
+    //    - Velocity increases monotonically from pelvis -> spine_01..05 -> head with aligned overturning angular speed,
+    //      while boots keep slight upward clearance so legs fold ON TOP of the floor and torso ALWAYS collapses flat!
     const FVector Fwd = GetActorForwardVector().GetSafeNormal2D(UE_SMALL_NUMBER, FVector::ForwardVector);
     const FVector Right = GetActorRightVector().GetSafeNormal2D(UE_SMALL_NUMBER, FVector::RightVector);
-    const FVector PushDir = !ReplicatedDeathPushDir.IsNearlyZero() ? FVector(ReplicatedDeathPushDir).GetSafeNormal2D() : -Fwd;
-    const FVector BaseLinearVel = PushDir * 42.f + FVector(0.f, 0.f, -55.f);
-    MonsterRagdollPhysics::BeginHandoff(BodyMesh, TEXT("pelvis"), BaseLinearVel, FVector::ZeroVector, HybridHandoff);
-
+    const FVector PushDir = !ReplicatedDeathPushDir.IsNearlyZero() ? FVector(ReplicatedDeathPushDir).GetSafeNormal2D(UE_SMALL_NUMBER, -Fwd) : -Fwd;
     const float SideSign = (FMath::FRand() < 0.5f) ? 1.f : -1.f;
+    FVector ToppleDir = (PushDir * 0.88f + Right * (SideSign * 0.47f)).GetSafeNormal2D();
+    {
+        FHitResult WallHit;
+        FCollisionObjectQueryParams WallObj;
+        WallObj.AddObjectTypesToQuery(ECC_WorldStatic);
+        WallObj.AddObjectTypesToQuery(ECC_WorldDynamic);
+        FCollisionQueryParams WallQ(SCENE_QUERY_STAT(ResearcherDeathToppleWall), false, this);
+        const FVector ChestProbe = BodyMesh->GetBoneLocation(TEXT("spine_03"));
+        if (GetWorld()->LineTraceSingleByObjectType(WallHit, ChestProbe, ChestProbe + ToppleDir * 115.f, WallObj, WallQ))
+        {
+            // Wall right behind: slide topple direction tangentially along wall so torso collapses flat parallel to wall!
+            const FVector WallTangent = FVector::CrossProduct(FVector::UpVector, WallHit.ImpactNormal).GetSafeNormal2D();
+            if (!WallTangent.IsNearlyZero())
+                ToppleDir = (WallTangent * SideSign).GetSafeNormal2D();
+        }
+    }
+    DeathToppleDir = ToppleDir;
+    const FVector ToppleRollAxis = FVector::CrossProduct(FVector::UpVector, ToppleDir).GetSafeNormal();
+    const FVector BaseLinearVel = ToppleDir * 42.f + FVector(0.f, 0.f, -22.f);
+    MonsterRagdollPhysics::BeginHandoff(BodyMesh, TEXT("pelvis"), BaseLinearVel, ToppleRollAxis * 1.4f, HybridHandoff);
+
     auto NudgeSoftBody = [&](const TCHAR* Bone, const FVector& AddLin, const FVector& AddAng)
     {
         if (FBodyInstance* Body = BodyMesh->GetBodyInstance(Bone); Body && Body->IsValidBodyInstance() && Body->IsInstanceSimulatingPhysics())
@@ -1782,36 +1935,37 @@ void ABlueCrystalResearcher::StartHybridDeathRagdoll()
         }
     };
 
-    // Drop hips straight out from under him & twist slightly so he crumples instead of falling board-straight!
-    NudgeSoftBody(TEXT("pelvis"),     PushDir * 24.f + FVector(0.f, 0.f, -95.f), Right * 1.4f + Fwd * (SideSign * 0.9f));
-    NudgeSoftBody(TEXT("spine_01"),   PushDir * 16.f + FVector(0.f, 0.f, -85.f), Right * 2.1f + Fwd * (SideSign * 1.2f));
-    NudgeSoftBody(TEXT("spine_02"),   PushDir * 10.f + FVector(0.f, 0.f, -72.f), Right * 2.6f + Fwd * (SideSign * 1.5f));
-    NudgeSoftBody(TEXT("spine_03"),   PushDir *  6.f + FVector(0.f, 0.f, -62.f), Right * 2.8f - Fwd * (SideSign * 1.1f));
-    NudgeSoftBody(TEXT("spine_04"),   PushDir *  4.f + FVector(0.f, 0.f, -55.f), Right * 2.2f + Fwd * (SideSign * 1.8f));
-    NudgeSoftBody(TEXT("spine_05"),   PushDir *  2.f + FVector(0.f, 0.f, -50.f), Right * 1.8f + Fwd * (SideSign * 2.0f));
-    NudgeSoftBody(TEXT("head"),       -Fwd * 25.f + Right * (SideSign * 35.f) + FVector(0.f, 0.f, -45.f), Right * 3.5f + Fwd * (SideSign * 3.2f));
+    // Monotonic toppling gradient: pelvis drops gently, upper spine + head carry clean overturning momentum!
+    NudgeSoftBody(TEXT("pelvis"),     ToppleDir *  12.f + FVector(0.f, 0.f, -34.f), ToppleRollAxis * 2.1f + Fwd * (SideSign * 0.6f));
+    NudgeSoftBody(TEXT("spine_01"),   ToppleDir *  32.f + FVector(0.f, 0.f, -26.f), ToppleRollAxis * 2.7f + Fwd * (SideSign * 0.8f));
+    NudgeSoftBody(TEXT("spine_02"),   ToppleDir *  56.f + FVector(0.f, 0.f, -20.f), ToppleRollAxis * 3.2f + Fwd * (SideSign * 1.0f));
+    NudgeSoftBody(TEXT("spine_03"),   ToppleDir *  82.f + FVector(0.f, 0.f, -15.f), ToppleRollAxis * 3.6f + Fwd * (SideSign * 1.1f));
+    NudgeSoftBody(TEXT("spine_04"),   ToppleDir * 108.f + FVector(0.f, 0.f, -12.f), ToppleRollAxis * 4.0f + Fwd * (SideSign * 1.2f));
+    NudgeSoftBody(TEXT("spine_05"),   ToppleDir * 132.f + FVector(0.f, 0.f, -10.f), ToppleRollAxis * 4.3f + Fwd * (SideSign * 1.3f));
+    NudgeSoftBody(TEXT("neck_01"),    ToppleDir * 144.f + FVector(0.f, 0.f,  -8.f), ToppleRollAxis * 4.5f + Fwd * (SideSign * 1.5f));
+    NudgeSoftBody(TEXT("head"),       ToppleDir * 158.f + FVector(0.f, 0.f,  -6.f), ToppleRollAxis * 4.8f + Fwd * (SideSign * 1.8f));
 
-    // Buckle BOTH knees forward-outward immediately while boots anchor briefly -> true knees-first limp crumple!
-    NudgeSoftBody(TEXT("thigh_l"),    Fwd * 95.f - Right * 42.f + FVector(0.f, 0.f, -60.f), -Right * 4.2f);
-    NudgeSoftBody(TEXT("thigh_r"),    Fwd * 88.f + Right * 46.f + FVector(0.f, 0.f, -60.f), -Right * 3.8f);
-    NudgeSoftBody(TEXT("calf_l"),     -Fwd * 35.f - Right * 18.f + FVector(0.f, 0.f, -20.f),  Right * 4.8f);
-    NudgeSoftBody(TEXT("calf_r"),     -Fwd * 30.f + Right * 20.f + FVector(0.f, 0.f, -20.f),  Right * 4.5f);
-    NudgeSoftBody(TEXT("foot_l"),     FVector::ZeroVector, FVector::ZeroVector);
-    NudgeSoftBody(TEXT("foot_r"),     FVector::ZeroVector, FVector::ZeroVector);
+    // Legs fold cleanly ON TOP of the floor (zero downward slam on thighs/calves/boots -> zero floor penetration!)
+    NudgeSoftBody(TEXT("thigh_l"),    -ToppleDir * 24.f - Right * 34.f + FVector(0.f, 0.f,  12.f), -ToppleRollAxis * 2.4f);
+    NudgeSoftBody(TEXT("thigh_r"),    -ToppleDir * 22.f + Right * 36.f + FVector(0.f, 0.f,  12.f), -ToppleRollAxis * 2.2f);
+    NudgeSoftBody(TEXT("calf_l"),     -ToppleDir * 14.f - Right * 16.f + FVector(0.f, 0.f,  16.f),  ToppleRollAxis * 2.6f);
+    NudgeSoftBody(TEXT("calf_r"),     -ToppleDir * 12.f + Right * 18.f + FVector(0.f, 0.f,  16.f),  ToppleRollAxis * 2.4f);
+    NudgeSoftBody(TEXT("foot_l"),     -ToppleDir * 20.f + FVector(0.f, 0.f,  26.f), FVector::ZeroVector);
+    NudgeSoftBody(TEXT("foot_r"),     -ToppleDir * 20.f + FVector(0.f, 0.f,  26.f), FVector::ZeroVector);
 
-    // Flop arms & hands loose/limp outward and downward like lifeless puppet limbs!
-    NudgeSoftBody(TEXT("upperarm_l"), -Right * 65.f + Fwd * 22.f + FVector(0.f, 0.f, -65.f), Fwd * -2.8f + Right * 1.8f);
-    NudgeSoftBody(TEXT("lowerarm_l"), -Right * 85.f + Fwd * 38.f + FVector(0.f, 0.f, -80.f), Fwd * -4.0f + Right * 2.5f);
-    NudgeSoftBody(TEXT("hand_l"),     -Right * 95.f + Fwd * 45.f + FVector(0.f, 0.f, -90.f), Fwd * -5.0f);
-    NudgeSoftBody(TEXT("upperarm_r"),  Right * 72.f - Fwd * 18.f + FVector(0.f, 0.f, -65.f), Fwd *  3.0f - Right * 2.0f);
-    NudgeSoftBody(TEXT("lowerarm_r"),  Right * 92.f - Fwd * 28.f + FVector(0.f, 0.f, -80.f), Fwd *  4.2f - Right * 2.6f);
-    NudgeSoftBody(TEXT("hand_r"),      Right * 105.f - Fwd * 32.f + FVector(0.f, 0.f, -90.f), Fwd *  5.2f);
-    NudgeSoftBody(TEXT("CoatTail_L"), -Fwd * 40.f - Right * 30.f + FVector(0.f, 0.f, -45.f), Right * 2.5f);
-    NudgeSoftBody(TEXT("CoatTail_R"), -Fwd * 40.f + Right * 30.f + FVector(0.f, 0.f, -45.f), Right * 2.5f);
+    // Flop arms & hands loose/limp outward and along the fall direction
+    NudgeSoftBody(TEXT("upperarm_l"), ToppleDir * 55.f - Right * 62.f + FVector(0.f, 0.f, -20.f), ToppleRollAxis * 2.6f - Fwd * 2.0f);
+    NudgeSoftBody(TEXT("lowerarm_l"), ToppleDir * 72.f - Right * 82.f + FVector(0.f, 0.f, -26.f), ToppleRollAxis * 3.2f - Fwd * 2.8f);
+    NudgeSoftBody(TEXT("hand_l"),     ToppleDir * 85.f - Right * 92.f + FVector(0.f, 0.f, -30.f), ToppleRollAxis * 3.6f - Fwd * 3.2f);
+    NudgeSoftBody(TEXT("upperarm_r"), ToppleDir * 55.f + Right * 66.f + FVector(0.f, 0.f, -20.f), ToppleRollAxis * 2.6f + Fwd * 2.2f);
+    NudgeSoftBody(TEXT("lowerarm_r"), ToppleDir * 72.f + Right * 86.f + FVector(0.f, 0.f, -26.f), ToppleRollAxis * 3.2f + Fwd * 2.8f);
+    NudgeSoftBody(TEXT("hand_r"),     ToppleDir * 85.f + Right * 96.f + FVector(0.f, 0.f, -30.f), ToppleRollAxis * 3.6f + Fwd * 3.2f);
+    NudgeSoftBody(TEXT("CoatTail_L"), ToppleDir * 35.f - Right * 28.f + FVector(0.f, 0.f, -18.f), ToppleRollAxis * 2.2f);
+    NudgeSoftBody(TEXT("CoatTail_R"), ToppleDir * 35.f + Right * 28.f + FVector(0.f, 0.f, -18.f), ToppleRollAxis * 2.2f);
 
-    // 2) Radial Hard Rigid-Body Crystal Shatter Detonation across ALL 19 unconstrained crystal chunks!
-    //    Each chunk flies outward from its anatomical core (head/chest/hand) + upward arc + crisp spin,
-    //    physically colliding, bouncing & clattering across real cavern floors, rocks, stairs & walls!
+    // 2) Radial Hard Rigid-Body Crystal Shatter Detonation across ALL 19 unconstrained faceted crystal chunks!
+    //    Weighted quartz burst speeds & realistic spin (2.6..5.8 rad/s) so every faceted prism pops off cleanly,
+    //    impacts the floor with 1-2 heavy mineral clatters, and comes to a flat resting stop (~1.3-1.8s)!
     struct FCrystalBurstSpec
     {
         const TCHAR* Bone;
@@ -1821,35 +1975,35 @@ void ABlueCrystalResearcher::StartHybridDeathRagdoll()
         FVector SpinRad;
     };
     static const FCrystalBurstSpec BurstSpecs[] = {
-        // 4-Piece Crystal Head -> skyward radial crown detonation
-        { TEXT("CrystalHead_Core"),      135.f,   45.f, 210.f, FVector( 7.5f, -6.2f,  4.8f) },
-        { TEXT("CrystalHead_SpireL"),     70.f, -185.f, 235.f, FVector(-6.4f,  9.5f, -7.2f) },
-        { TEXT("CrystalHead_SpireR"),     55.f,  190.f, 225.f, FVector( 6.8f, -8.8f,  6.5f) },
-        { TEXT("CrystalHead_CrownB"),   -175.f,  -40.f, 215.f, FVector(-8.2f,  5.4f,  7.0f) },
-        // Left Crystal Gauntlet + Palm + ALL 5 Crystal Fingers -> wide forward-left blast
-        { TEXT("CrystalArm_Upper"),       85.f, -155.f, 155.f, FVector( 8.0f,  6.5f, -5.5f) },
-        { TEXT("CrystalArm_Lower"),      125.f, -185.f, 175.f, FVector(-7.2f,  9.0f,  6.2f) },
-        { TEXT("CrystalHand_Palm"),      150.f, -205.f, 190.f, FVector( 9.5f, -7.8f,  8.4f) },
-        { TEXT("thumb_01_l"),            180.f, -135.f, 195.f, FVector(13.0f,  8.5f, -9.8f) },
-        { TEXT("index_01_l"),            195.f, -195.f, 215.f, FVector(-11.5f, 10.5f,  9.2f) },
-        { TEXT("middle_01_l"),           155.f, -230.f, 220.f, FVector(11.0f, -12.8f,  7.4f) },
-        { TEXT("ring_01_l"),             105.f, -215.f, 190.f, FVector(-13.5f, -9.0f, -10.5f) },
-        { TEXT("pinky_01_l"),             35.f, -185.f, 170.f, FVector(12.2f,  9.8f, -9.0f) },
+        // 4-Piece Crystal Head -> heavy radial crown fracture
+        { TEXT("CrystalHead_Core"),       95.f,   32.f, 155.f, FVector( 3.2f, -2.8f,  2.0f) },
+        { TEXT("CrystalHead_SpireL"),     52.f, -140.f, 175.f, FVector(-3.0f,  4.0f, -2.8f) },
+        { TEXT("CrystalHead_SpireR"),     42.f,  145.f, 170.f, FVector( 3.1f, -3.8f,  2.6f) },
+        { TEXT("CrystalHead_CrownB"),   -130.f,  -28.f, 160.f, FVector(-3.5f,  2.6f,  2.8f) },
+        // Left Crystal Gauntlet + Palm + ALL 5 Crystal Fingers -> natural forward-left scatter
+        { TEXT("CrystalArm_Upper"),       65.f, -118.f, 125.f, FVector( 3.6f,  3.0f, -2.4f) },
+        { TEXT("CrystalArm_Lower"),       92.f, -138.f, 138.f, FVector(-3.4f,  4.0f,  2.8f) },
+        { TEXT("CrystalHand_Palm"),      112.f, -152.f, 148.f, FVector( 4.2f, -3.6f,  3.4f) },
+        { TEXT("thumb_01_l"),            128.f, -104.f, 150.f, FVector( 5.2f,  3.8f, -4.0f) },
+        { TEXT("index_01_l"),            142.f, -144.f, 162.f, FVector(-4.8f,  4.4f,  3.8f) },
+        { TEXT("middle_01_l"),           118.f, -168.f, 166.f, FVector( 4.6f, -5.2f,  3.2f) },
+        { TEXT("ring_01_l"),              84.f, -156.f, 146.f, FVector(-5.4f, -3.8f, -4.2f) },
+        { TEXT("pinky_01_l"),             30.f, -138.f, 134.f, FVector( 5.0f,  4.0f, -3.6f) },
         // Chest Core, 3 Dorsal Wings, Right Forearm Splinters & 2 Leg Shards
-        { TEXT("CrystalChest_Core"),     195.f,   25.f, 165.f, FVector( 9.0f, -5.2f,  4.8f) },
-        { TEXT("CrystalBack_WingL"),    -155.f, -185.f, 195.f, FVector(-7.0f,  8.5f, -6.0f) },
-        { TEXT("CrystalBack_WingR"),    -150.f,  185.f, 190.f, FVector( 7.4f, -8.2f,  5.8f) },
-        { TEXT("CrystalBack_Spine"),    -205.f,  -25.f, 175.f, FVector(-9.5f,  4.6f,  6.8f) },
-        { TEXT("CrystalArmR_Splinters"), 115.f,  185.f, 165.f, FVector(10.5f, -9.2f, -7.0f) },
-        { TEXT("CrystalLeg_ShardR"),     135.f,  115.f, 130.f, FVector(-9.8f,  7.5f,  5.8f) },
-        { TEXT("CrystalLeg_ShardL"),     130.f, -115.f, 125.f, FVector( 9.4f, -7.2f, -6.0f) },
+        { TEXT("CrystalChest_Core"),     142.f,   20.f, 132.f, FVector( 4.0f, -2.5f,  2.2f) },
+        { TEXT("CrystalBack_WingL"),    -118.f, -138.f, 148.f, FVector(-3.2f,  3.6f, -2.6f) },
+        { TEXT("CrystalBack_WingR"),    -114.f,  138.f, 144.f, FVector( 3.3f, -3.5f,  2.5f) },
+        { TEXT("CrystalBack_Spine"),    -150.f,  -20.f, 136.f, FVector(-3.8f,  2.2f,  2.8f) },
+        { TEXT("CrystalArmR_Splinters"),  86.f,  138.f, 132.f, FVector( 4.6f, -4.0f, -3.2f) },
+        { TEXT("CrystalLeg_ShardR"),      98.f,   88.f, 108.f, FVector(-4.4f,  3.4f,  2.6f) },
+        { TEXT("CrystalLeg_ShardL"),      94.f,  -88.f, 104.f, FVector( 4.2f, -3.2f, -2.8f) },
     };
 
     for (const FCrystalBurstSpec& Spec : BurstSpecs)
     {
         if (FBodyInstance* Body = BodyMesh->GetBodyInstance(Spec.Bone); Body && Body->IsValidBodyInstance() && Body->IsInstanceSimulatingPhysics())
         {
-            const float Jitter = FMath::FRandRange(0.88f, 1.14f);
+            const float Jitter = FMath::FRandRange(0.90f, 1.12f);
             const FVector Vel = (Fwd * Spec.FwdSpd + Right * Spec.RightSpd + FVector(0.f, 0.f, Spec.UpSpd)) * Jitter;
             Body->ClearForces();
             Body->ClearTorques();
@@ -1857,17 +2011,37 @@ void ABlueCrystalResearcher::StartHybridDeathRagdoll()
             Body->SetAngularVelocityInRadians(Spec.SpinRad * Jitter, false);
         }
     }
-    // Allow rigid crystal burst arcs (up to ~390 cm/s) without clamping them down to soft-body walk speed!
-    HybridHandoff.SpeedLimit = FMath::Max(HybridHandoff.SpeedLimit, 420.f);
+    // Allow rigid crystal burst arcs (up to ~340 cm/s) without clamping them down to soft-body walk speed!
+    HybridHandoff.SpeedLimit = FMath::Max(HybridHandoff.SpeedLimit, 360.f);
     BodyMesh->WakeAllRigidBodies();
 
     bRagdollActive = true;
     bHybridRagdollSimulating = true;
     HybridPhysicsAge = 0.f;
+    HumanoidSettleRamp = 0.f;
     HybridFreezeChecks = 0;
 
-    // Poll settlement cleanly starting at 2.0s (captures exact resting pose of soft corpse + all 19 bounced crystals!)
-    GetWorldTimerManager().SetTimer(HybridRagdollTimer, this, &ABlueCrystalResearcher::CheckFreezeHybridRagdoll, 2.0f, false);
+    UE_LOG(LogTemp, Display, TEXT("RESEARCHER_HYBRID_RAGDOLL_STARTED %s sim_crystals=%d floor_z=%.1f topple=(%.2f,%.2f)"),
+        *GetName(), SimCrystalCount, DeathFloorZ, DeathToppleDir.X, DeathToppleDir.Y);
+
+    // Poll settlement cleanly starting at 1.8s (captures exact collapsed soft corpse + all 19 settled faceted crystals!)
+    GetWorldTimerManager().SetTimer(HybridRagdollTimer, this, &ABlueCrystalResearcher::CheckFreezeHybridRagdoll, 1.8f, false);
+}
+
+float ABlueCrystalResearcher::ComputeTorsoVerticality(float& OutPelvisAboveFloor, float& OutHeadAboveFloor) const
+{
+    OutPelvisAboveFloor = 0.f;
+    OutHeadAboveFloor = 0.f;
+    const auto* BodyMesh = GetMesh();
+    if (!BodyMesh) return 0.f;
+    const FVector PelvisP = MonsterRagdollPhysics::BoneWorldTransform(BodyMesh, TEXT("pelvis")).GetLocation();
+    const FVector Spine5P = MonsterRagdollPhysics::BoneWorldTransform(BodyMesh, TEXT("spine_05")).GetLocation();
+    const FVector HeadP   = MonsterRagdollPhysics::BoneWorldTransform(BodyMesh, TEXT("head")).GetLocation();
+    const float FloorRef = bHasDeathFloorZ ? DeathFloorZ : float(GetActorLocation().Z - 96.f);
+    OutPelvisAboveFloor = float(PelvisP.Z) - FloorRef;
+    OutHeadAboveFloor = float(HeadP.Z) - FloorRef;
+    const FVector Axis = (Spine5P - PelvisP).GetSafeNormal();
+    return Axis.IsNearlyZero() ? 0.f : FMath::Abs(float(Axis.Z));
 }
 
 void ABlueCrystalResearcher::CheckFreezeHybridRagdoll()
@@ -1879,15 +2053,20 @@ void ABlueCrystalResearcher::CheckFreezeHybridRagdoll()
     ++HybridFreezeChecks;
     FHitResult SupportHit;
     const bool bHasSupport = MonsterRagdollPhysics::FindSupport(BodyMesh, SupportHit);
-    const bool bSettled = MonsterRagdollPhysics::IsSettled(BodyMesh, 14.f, 0.45f);
-    const bool bTimedOut = (HybridPhysicsAge >= 5.2f) || (HybridFreezeChecks >= 16);
+    const bool bSettled = MonsterRagdollPhysics::IsSettled(BodyMesh, 12.f, 0.40f);
+    float PelvisAbove = 0.f, HeadAbove = 0.f;
+    const float TorsoUpAbs = ComputeTorsoVerticality(PelvisAbove, HeadAbove);
+    const bool bCollapsedFlat = (TorsoUpAbs <= 0.45f) && (!bHasDeathFloorZ || HeadAbove <= 54.f);
+    const bool bTimedOut = (HybridPhysicsAge >= 5.5f) || (HybridFreezeChecks >= 18);
 
-    if (!bTimedOut && (!bHasSupport || !bSettled))
+    if (!bTimedOut && (!bHasSupport || !bSettled || !bCollapsedFlat))
     {
         GetWorldTimerManager().SetTimer(HybridRagdollTimer, this, &ABlueCrystalResearcher::CheckFreezeHybridRagdoll, 0.25f, false);
         return;
     }
 
+    UE_LOG(LogTemp, Display, TEXT("RESEARCHER_HYBRID_RAGDOLL_FROZEN %s age=%.2f torso_up=%.2f pelvis_h=%.1f head_h=%.1f settled=%d support=%d timeout=%d"),
+        *GetName(), HybridPhysicsAge, TorsoUpAbs, PelvisAbove, HeadAbove, bSettled ? 1 : 0, bHasSupport ? 1 : 0, bTimedOut ? 1 : 0);
     FreezeHybridRagdollPose(true);
 }
 
@@ -1919,8 +2098,7 @@ void ABlueCrystalResearcher::FreezeHybridRagdollPose(bool bFromPhysics)
         {
             PoseInst->HoldPose(FrozenCorpsePose);
         }
-        BodyMesh->TickAnimation(0.f, false);
-        BodyMesh->RefreshBoneTransforms();
+        MonsterRagdollPhysics::ForceEvaluatePose(BodyMesh);
     }
 
     BodyMesh->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
@@ -1952,7 +2130,10 @@ int32 ABlueCrystalResearcher::SimulatedBodyCount() const
 
 bool ABlueCrystalResearcher::CanReleaseCorpseBudget() const
 {
-    return bHybridRagdollFrozen || (bHybridRagdollSimulating && HybridPhysicsAge >= 1.4f);
+    if (bHybridRagdollFrozen) return true;
+    if (!bHybridRagdollSimulating || HybridPhysicsAge < 1.6f) return false;
+    float PelvisAbove = 0.f, HeadAbove = 0.f;
+    return ComputeTorsoVerticality(PelvisAbove, HeadAbove) <= 0.48f || HybridPhysicsAge >= 4.0f;
 }
 
 void ABlueCrystalResearcher::FreezeForBudget()
@@ -2007,7 +2188,7 @@ bool ABlueCrystalResearcher::PrepareResearcherPhysics(USkeletalMesh* InMesh, boo
     UPhysicalMaterial* RigidPM = GetOrCreatePhysMat(
         TEXT("/Game/Monsters/MineZombies/BlueCrystalResearcher/Physics/PM_CrystalResearcher_RigidCrystal"),
         TEXT("PM_CrystalResearcher_RigidCrystal"),
-        0.34f, 0.40f, 0.48f, 2.65f, EFrictionCombineMode::Max);
+        0.76f, 0.86f, 0.18f, 2.65f, EFrictionCombineMode::Average);
 
     TArray<FTransform> Frames = Ref.GetRefBonePose();
     for (int32 I = 0; I < Frames.Num(); ++I)
@@ -2020,8 +2201,10 @@ bool ABlueCrystalResearcher::PrepareResearcherPhysics(USkeletalMesh* InMesh, boo
 
     auto FinalizeBody = [&](USkeletalBodySetup* Body, float MassKg, bool bRigidCrystal, bool bSoftCoat, bool bNoCollisionLiving, bool bForBounds)
     {
+        const bool bIsRoot = (Body->BoneName == TEXT("root"));
         Body->CollisionTraceFlag = CTF_UseSimpleAsComplex;
-        Body->PhysicsType = PhysType_Default;
+        // Keep root strictly Kinematic (matches BlueCrystalKnight -> ZERO locked-root torque fighting pelvis topple!)
+        Body->PhysicsType = bIsRoot ? PhysType_Kinematic : PhysType_Default;
         Body->bConsiderForBounds = bForBounds;
         Body->PhysMaterial = bRigidCrystal ? RigidPM : SoftPM;
         Body->DefaultInstance.SetCollisionProfileName(TEXT("Ragdoll"));
@@ -2029,14 +2212,14 @@ bool ABlueCrystalResearcher::PrepareResearcherPhysics(USkeletalMesh* InMesh, boo
         Body->DefaultInstance.SetResponseToChannel(ECC_Pawn, ECR_Ignore);
         Body->DefaultInstance.SetResponseToChannel(ECC_WorldStatic, ECR_Block);
         Body->DefaultInstance.SetResponseToChannel(ECC_WorldDynamic, ECR_Block);
-        // Keep DefaultInstance QueryAndPhysics on all physical bodies (except container root) so
+        // Keep DefaultInstance QueryAndPhysics on all physical bodies (except kinematic root) so
         // enabling Ragdoll on death ALWAYS collides cleanly with floors/walls for coat tails & all 19 crystals;
         // while living, Mesh itself is QueryOnly and bNoCollisionLiving bodies ignore ECC_Visibility!
-        Body->DefaultInstance.SetCollisionEnabled(Body->BoneName == TEXT("root") ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics);
+        Body->DefaultInstance.SetCollisionEnabled(bIsRoot ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics);
         Body->DefaultInstance.SetMassOverride(MassKg, true);
-        Body->DefaultInstance.bUseCCD = true;
-        Body->DefaultInstance.LinearDamping = bRigidCrystal ? 0.04f : (bSoftCoat ? 0.08f : 0.03f);
-        Body->DefaultInstance.AngularDamping = bRigidCrystal ? 0.07f : (bSoftCoat ? 0.16f : 0.06f);
+        Body->DefaultInstance.bUseCCD = !bIsRoot;
+        Body->DefaultInstance.LinearDamping = bRigidCrystal ? 0.16f : (bSoftCoat ? 0.08f : 0.03f);
+        Body->DefaultInstance.AngularDamping = bRigidCrystal ? 0.42f : (bSoftCoat ? 0.16f : 0.06f);
         Body->DefaultInstance.PositionSolverIterationCount = bRigidCrystal ? 12 : 18;
         Body->DefaultInstance.VelocitySolverIterationCount = bRigidCrystal ? 6 : 10;
         Body->InvalidatePhysicsData();
@@ -2169,30 +2352,224 @@ bool ABlueCrystalResearcher::PrepareResearcherPhysics(USkeletalMesh* InMesh, boo
 
     // =========================================================================
     // PART B: 19 UNCONSTRAINED HARD RIGID-BODY CRYSTAL CHUNKS (0 Constraints!)
-    //   - Core combat head/gauntlet/chest chunks stay QueryOnly while living for crisp hitboxes;
-    //   - Dorsal wings, fingers & splinters stay NoCollision while living -> QueryAndPhysics at shatter!
+    //   Fitted directly from SK_BlueCrystalResearcher's actual UE5 LOD0 vertices as crisp faceted
+    //   FKConvexElem hulls (ZERO floating 30-cm offset boxes, ZERO round rolling capsules!).
+    //   Finger distal phalanges (_02_l / _03_l) aggregate onto their rigid _01_l root crystal body!
     // =========================================================================
-    AddBoxBody(TEXT("CrystalHead_Core"),      FVector(13.0f, 12.0f, 26.0f), FVector( 0.f,  1.f, 13.f), 7.5f, true, false, false, true);
-    AddDirCapsuleBody(TEXT("CrystalHead_SpireL"), FVector( 4.f, -1.f, 13.f), FVector( 0.34f, -0.14f, 0.93f), 4.2f, 22.f, 3.2f, true, false, false, true);
-    AddDirCapsuleBody(TEXT("CrystalHead_SpireR"), FVector(-4.f, -1.f, 12.f), FVector(-0.38f, -0.12f, 0.92f), 4.2f, 20.f, 3.0f, true, false, false, true);
-    AddDirCapsuleBody(TEXT("CrystalHead_CrownB"), FVector( 0.f, -4.f, 11.f), FVector( 0.02f, -0.34f, 0.94f), 4.4f, 18.f, 3.0f, true, false, false, true);
+    TMap<FName, TArray<FVector>> CrystalLocalVerts;
+    if (const FSkeletalMeshModel* ImportedModel = InMesh->GetImportedModel();
+        ImportedModel && !ImportedModel->LODModels.IsEmpty())
+    {
+        const FSkeletalMeshLODModel& LOD0 = ImportedModel->LODModels[0];
+        TArray<FName> BoneToCrystalTarget;
+        BoneToCrystalTarget.Init(NAME_None, Ref.GetNum());
+        for (int32 BIdx = 0; BIdx < Ref.GetNum(); ++BIdx)
+        {
+            const FName BName = Ref.GetBoneName(BIdx);
+            if (IsRigidCrystalBone(BName))
+            {
+                BoneToCrystalTarget[BIdx] = BName;
+                continue;
+            }
+            // Aggregate distal crystal finger phalanges (_02_l / _03_l) onto their _01_l rigid crystal root!
+            for (int32 Anc = Ref.GetParentIndex(BIdx); Anc >= 0; Anc = Ref.GetParentIndex(Anc))
+            {
+                const FName AncName = Ref.GetBoneName(Anc);
+                if (IsRigidCrystalBone(AncName))
+                {
+                    BoneToCrystalTarget[BIdx] = AncName;
+                    break;
+                }
+            }
+        }
 
-    AddBoxBody(TEXT("CrystalArm_Upper"),      FVector( 8.0f,  8.0f, 12.0f), FVector::ZeroVector,       2.6f, true, false, false, true);
-    AddBoxBody(TEXT("CrystalArm_Lower"),      FVector( 7.5f,  7.5f, 11.0f), FVector::ZeroVector,       2.4f, true, false, false, true);
-    AddBoxBody(TEXT("CrystalHand_Palm"),      FVector( 7.5f,  6.5f,  8.0f), FVector::ZeroVector,       2.0f, true, false, false, true);
-    AddBoxBody(TEXT("CrystalChest_Core"),     FVector( 8.5f,  7.5f, 13.0f), FVector( 0.f,  2.f,  4.f), 2.2f, true, false, false, true);
+        for (const FSkelMeshSection& Section : LOD0.Sections)
+        {
+            if (Section.bDisabled) continue;
+            for (const FSoftSkinVertex& V : Section.SoftVertices)
+            {
+                int32 BestBone = INDEX_NONE;
+                uint16 BestWeight = 0;
+                for (int32 W = 0; W < MAX_TOTAL_INFLUENCES; ++W)
+                {
+                    if (V.InfluenceWeights[W] > BestWeight && Section.BoneMap.IsValidIndex(V.InfluenceBones[W]))
+                    {
+                        BestWeight = V.InfluenceWeights[W];
+                        BestBone = Section.BoneMap[V.InfluenceBones[W]];
+                    }
+                }
+                if (BestBone == INDEX_NONE || !BoneToCrystalTarget.IsValidIndex(BestBone)) continue;
+                const FName TargetCrystal = BoneToCrystalTarget[BestBone];
+                if (TargetCrystal.IsNone()) continue;
+                const int32 TargetIdx = Ref.FindBoneIndex(TargetCrystal);
+                if (TargetIdx == INDEX_NONE) continue;
+                const FVector LocalPos = Frames[TargetIdx].InverseTransformPosition(FVector(V.Position));
+                CrystalLocalVerts.FindOrAdd(TargetCrystal).Add(LocalPos);
+            }
+        }
+    }
 
-    AddBoxBody(TEXT("CrystalBack_WingL"),     FVector( 9.5f,  7.5f, 20.0f), FVector( 3.f, -4.f,  8.f), 3.2f, true, false, true, false);
-    AddBoxBody(TEXT("CrystalBack_WingR"),     FVector( 9.5f,  7.5f, 20.0f), FVector(-3.f, -4.f,  8.f), 3.2f, true, false, true, false);
-    AddBoxBody(TEXT("CrystalBack_Spine"),     FVector( 8.0f,  7.0f, 16.0f), FVector( 0.f, -4.f,  6.f), 2.6f, true, false, true, false);
-    AddBoxBody(TEXT("CrystalArmR_Splinters"), FVector( 4.5f,  4.5f,  8.5f), FVector::ZeroVector,       0.85f, true, false, true, false);
-    AddBoxBody(TEXT("CrystalLeg_ShardR"),     FVector( 4.0f,  4.0f,  7.0f), FVector::ZeroVector,       0.75f, true, false, true, false);
-    AddBoxBody(TEXT("CrystalLeg_ShardL"),     FVector( 4.0f,  4.0f,  7.0f), FVector::ZeroVector,       0.75f, true, false, true, false);
+    // 42 uniformly distributed support directions (6 axes + 12 edge diagonals + 8 corners + 16 Fibonacci sphere)
+    // produce crisp 18..42-vertex faceted crystal convex polyhedra with exact geometric COM & flat faces!
+    TArray<FVector> HullSampleDirs;
+    HullSampleDirs.Reserve(42);
+    for (int32 Axis = 0; Axis < 3; ++Axis)
+    {
+        for (float Sgn : { -1.f, 1.f })
+        {
+            FVector D = FVector::ZeroVector; D[Axis] = Sgn;
+            HullSampleDirs.Add(D);
+        }
+    }
+    for (float A : { -1.f, 1.f })
+    {
+        for (float B : { -1.f, 1.f })
+        {
+            HullSampleDirs.Add(FVector(A, B, 0.f).GetSafeNormal());
+            HullSampleDirs.Add(FVector(A, 0.f, B).GetSafeNormal());
+            HullSampleDirs.Add(FVector(0.f, A, B).GetSafeNormal());
+            for (float C : { -1.f, 1.f })
+                HullSampleDirs.Add(FVector(A, B, C).GetSafeNormal());
+        }
+    }
+    constexpr int32 FibCount = 16;
+    const float GoldenAngle = PI * (3.f - FMath::Sqrt(5.f));
+    for (int32 K = 0; K < FibCount; ++K)
+    {
+        const float Y = 1.f - (2.f * (float(K) + 0.5f) / float(FibCount));
+        const float Rad = FMath::Sqrt(FMath::Max(0.f, 1.f - Y * Y));
+        const float Theta = GoldenAngle * float(K);
+        HullSampleDirs.Add(FVector(FMath::Cos(Theta) * Rad, Y, FMath::Sin(Theta) * Rad).GetSafeNormal());
+    }
 
-    // All 5 Left Crystal Finger chains (child phalanges _02_l/_03_l ride rigidly on _01_l rigid bodies!)
+    auto AddFittedCrystalBody = [&](const TCHAR* BoneName, float MassKg, bool bNoCollLiving, bool bForBounds, const FVector& FallbackExtentsCm)
+    {
+        const int32 Idx = Ref.FindBoneIndex(BoneName);
+        if (Idx == INDEX_NONE) return;
+        auto* Body = NewObject<USkeletalBodySetup>(Asset, NAME_None, RF_Transactional);
+        Body->BoneName = BoneName;
+
+        const TArray<FVector>* LocalVerts = CrystalLocalVerts.Find(FName(BoneName));
+        bool bBuiltConvex = false;
+        FBox LocalBounds(ForceInit);
+        if (LocalVerts && LocalVerts->Num() >= 8)
+        {
+            for (const FVector& P : *LocalVerts) LocalBounds += P;
+
+            // Gather extremal support vertices along 42 directions (deduplicated within 0.35 cm)
+            TArray<FVector> ExtremalPts;
+            ExtremalPts.Reserve(HullSampleDirs.Num());
+            for (const FVector& Dir : HullSampleDirs)
+            {
+                double BestDot = -DBL_MAX;
+                FVector BestPt = FVector::ZeroVector;
+                for (const FVector& P : *LocalVerts)
+                {
+                    const double D = FVector::DotProduct(P, Dir);
+                    if (D > BestDot) { BestDot = D; BestPt = P; }
+                }
+                bool bDup = false;
+                for (const FVector& E : ExtremalPts)
+                {
+                    if (FVector::DistSquared(E, BestPt) < FMath::Square(0.35f)) { bDup = true; break; }
+                }
+                if (!bDup) ExtremalPts.Add(BestPt);
+            }
+
+            UE::Geometry::FConvexHull3d Hull;
+            if (ExtremalPts.Num() >= 4 && Hull.Solve(ExtremalPts.Num(), [&](int32 I) { return ExtremalPts[I]; }))
+            {
+                TSet<int32> UsedIdx;
+                for (const UE::Geometry::FIndex3i& Tri : Hull.GetTriangles())
+                {
+                    UsedIdx.Add(Tri.A); UsedIdx.Add(Tri.B); UsedIdx.Add(Tri.C);
+                }
+                if (UsedIdx.Num() >= 4)
+                {
+                    FKConvexElem Convex;
+                    Convex.VertexData.Reserve(UsedIdx.Num());
+                    for (int32 VIdx : UsedIdx) Convex.VertexData.Add(ExtremalPts[VIdx]);
+                    Convex.UpdateElemBox();
+                    Convex.SetName(FName(*FString::Printf(TEXT("CrystalHull_%s"), BoneName)));
+                    Convex.SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+                    Convex.SetContributeToMass(true);
+                    Body->AggGeom.ConvexElems.Add(MoveTemp(Convex));
+                    bBuiltConvex = true;
+                }
+            }
+        }
+
+        if (!bBuiltConvex)
+        {
+            FKBoxElem Box;
+            if (LocalBounds.IsValid)
+            {
+                Box.Center = LocalBounds.GetCenter();
+                Box.Rotation = FRotator::ZeroRotator;
+                const FVector Sz = LocalBounds.GetSize();
+                Box.X = FMath::Max(2.0f, float(Sz.X));
+                Box.Y = FMath::Max(2.0f, float(Sz.Y));
+                Box.Z = FMath::Max(2.0f, float(Sz.Z));
+            }
+            else
+            {
+                Box.Center = FVector::ZeroVector;
+                Box.Rotation = FRotator::ZeroRotator;
+                Box.X = FallbackExtentsCm.X;
+                Box.Y = FallbackExtentsCm.Y;
+                Box.Z = FallbackExtentsCm.Z;
+            }
+            Body->AggGeom.BoxElems.Add(Box);
+        }
+
+        FinalizeBody(Body, MassKg, true, false, bNoCollLiving, bForBounds);
+
+        // Verify Chaos actually cooked a valid convex mesh; fall back to fitted AABB box if degenerate!
+        if (bBuiltConvex && Body->AggGeom.ConvexElems.Num() > 0 && !Body->AggGeom.ConvexElems[0].GetChaosConvexMesh())
+        {
+            Body->AggGeom.ConvexElems.Reset();
+            FKBoxElem Box;
+            Box.Center = LocalBounds.IsValid ? LocalBounds.GetCenter() : FVector::ZeroVector;
+            Box.Rotation = FRotator::ZeroRotator;
+            const FVector Sz = LocalBounds.IsValid ? LocalBounds.GetSize() : FallbackExtentsCm;
+            Box.X = FMath::Max(2.0f, float(Sz.X));
+            Box.Y = FMath::Max(2.0f, float(Sz.Y));
+            Box.Z = FMath::Max(2.0f, float(Sz.Z));
+            Body->AggGeom.BoxElems.Add(Box);
+            Body->InvalidatePhysicsData();
+            Body->CreatePhysicsMeshes();
+            bBuiltConvex = false;
+        }
+
+        const int32 HullPts = (bBuiltConvex && Body->AggGeom.ConvexElems.Num() > 0) ? Body->AggGeom.ConvexElems[0].VertexData.Num() : 0;
+        const FVector LC = LocalBounds.IsValid ? LocalBounds.GetCenter() : FVector::ZeroVector;
+        const FVector LS = LocalBounds.IsValid ? LocalBounds.GetSize() : FallbackExtentsCm;
+        UE_LOG(LogTemp, Display, TEXT("RESEARCHER_CRYSTAL_HULL bone=%s verts=%d convex=%d hull_pts=%d local_center=(%.1f,%.1f,%.1f) local_size=(%.1f,%.1f,%.1f)"),
+            BoneName, LocalVerts ? LocalVerts->Num() : 0, bBuiltConvex ? 1 : 0, HullPts,
+            LC.X, LC.Y, LC.Z, LS.X, LS.Y, LS.Z);
+    };
+
+    AddFittedCrystalBody(TEXT("CrystalHead_Core"),      7.5f, false, true,  FVector(19.f, 40.f, 16.f));
+    AddFittedCrystalBody(TEXT("CrystalHead_SpireL"),    3.4f, false, true,  FVector(11.f, 46.f, 13.f));
+    AddFittedCrystalBody(TEXT("CrystalHead_SpireR"),    3.2f, false, true,  FVector(12.f, 44.f, 10.f));
+    AddFittedCrystalBody(TEXT("CrystalHead_CrownB"),    3.2f, false, true,  FVector(18.f, 35.f, 11.f));
+
+    AddFittedCrystalBody(TEXT("CrystalArm_Upper"),      2.6f, false, true,  FVector(12.f, 18.f, 11.f));
+    AddFittedCrystalBody(TEXT("CrystalArm_Lower"),      2.4f, false, true,  FVector(10.f, 18.f, 10.f));
+    AddFittedCrystalBody(TEXT("CrystalHand_Palm"),      2.0f, false, true,  FVector( 9.f, 14.f, 10.f));
+    AddFittedCrystalBody(TEXT("CrystalChest_Core"),     2.2f, false, true,  FVector(12.f, 17.f, 10.f));
+
+    AddFittedCrystalBody(TEXT("CrystalBack_WingL"),     4.0f, true,  false, FVector(18.f, 44.f, 20.f));
+    AddFittedCrystalBody(TEXT("CrystalBack_WingR"),     4.0f, true,  false, FVector(16.f, 43.f, 18.f));
+    AddFittedCrystalBody(TEXT("CrystalBack_Spine"),     3.8f, true,  false, FVector(37.f, 34.f, 23.f));
+    AddFittedCrystalBody(TEXT("CrystalArmR_Splinters"), 1.0f, true,  false, FVector(18.f, 13.f,  7.f));
+    AddFittedCrystalBody(TEXT("CrystalLeg_ShardR"),     0.75f, true, false, FVector( 4.f,  9.f,  3.f));
+    AddFittedCrystalBody(TEXT("CrystalLeg_ShardL"),     0.75f, true, false, FVector( 3.f,  7.f,  3.f));
+
+    // All 5 Left Crystal Finger chains (child phalanges _02_l/_03_l aggregated directly into _01_l convex hulls!)
     for (const TCHAR* FingerRoot : { TEXT("thumb_01_l"), TEXT("index_01_l"), TEXT("middle_01_l"), TEXT("ring_01_l"), TEXT("pinky_01_l") })
     {
-        AddBoxBody(FingerRoot, FVector(2.4f, 2.4f, 7.5f), FVector::ZeroVector, 0.35f, true, false, true, false);
+        AddFittedCrystalBody(FingerRoot, 0.40f, true, false, FVector(3.5f, 11.5f, 3.0f));
     }
 
     Asset->UpdateBodySetupIndexMap();
@@ -2253,14 +2630,15 @@ bool ABlueCrystalResearcher::PrepareResearcherPhysics(USkeletalMesh* InMesh, boo
     for (int32 I = 0; I < Asset->SkeletalBodySetups.Num(); ++I)
     {
         const FName Name = Asset->SkeletalBodySetups[I]->BoneName;
-        if (IsRigidCrystalBone(Name)) continue; // Deliberately UNCONSTRAINED rigid crystal!
+        // Skip kinematic root, free pelvis root of ragdoll, and all 19 unconstrained rigid crystal chunks!
+        if (Name == TEXT("root") || Name == TEXT("pelvis") || IsRigidCrystalBone(Name)) continue;
 
         const int32 Bone = Ref.FindBoneIndex(Name);
         int32 Parent = Ref.GetParentIndex(Bone);
         while (Parent >= 0)
         {
             const FName Cand = Ref.GetBoneName(Parent);
-            if (!IsRigidCrystalBone(Cand) && Asset->FindBodyIndex(Cand) != INDEX_NONE) break;
+            if (Cand != TEXT("root") && !IsRigidCrystalBone(Cand) && Asset->FindBodyIndex(Cand) != INDEX_NONE) break;
             Parent = Ref.GetParentIndex(Parent);
         }
         if (Parent < 0) continue;
@@ -2392,6 +2770,13 @@ bool ABlueCrystalResearcher::PrepareResearcherPhysics(USkeletalMesh* InMesh, boo
             const FVector C = T.TransformPosition(E.Center);
             const float R = FVector(E.X, E.Y, E.Z).Size() * 0.5f * Sc;
             Box += FBox(C - FVector(R), C + FVector(R));
+        }
+        for (const FKConvexElem& E : B->AggGeom.ConvexElems)
+        {
+            for (const FVector& V : E.VertexData)
+            {
+                Box += T.TransformPosition(V);
+            }
         }
         if (Box.IsValid)
         {

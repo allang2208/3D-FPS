@@ -10,6 +10,7 @@
 #include "MonsterCombatComponent.h"
 #include "MonsterCorpsePoseAnimInstance.h"
 #include "MonsterSpellAim.h"
+#include "MagicCrystalConstructBoss.h"
 #include "MonsterTargeting.h"
 #include "../Combat/CombatFormulaRuntime.h"
 #include "../Combat/CombatStatusFormula.h"
@@ -108,6 +109,7 @@ namespace BlueCrystalKnightAssets
     const TCHAR* SwordAttackLayerSoundPath = TEXT("/Game/Audio/SwordAttack20260914/S_Sword_Attack.S_Sword_Attack");
     const TCHAR* SwordHitSoundPath = TEXT("/Game/Weapons/AzureRunesword20260913/Sword_Hit.Sword_Hit");
     const TCHAR* CrystalVolleyCastSoundPath = TEXT("/Game/Monsters/MineZombies/BlueCrystalKnight/Audio/S_Anna_CrystalVolleyCast.S_Anna_CrystalVolleyCast");
+    const TCHAR* CrystalVolleyLaunchSoundPath = TEXT("/Game/Monsters/MineZombies/BlueCrystalResearcher/Audio/S_CrystalResearcher_NeedleFire.S_CrystalResearcher_NeedleFire");
     const TCHAR* CrystalVolleyAttenPath = TEXT("/Game/Monsters/MineZombies/BlueCrystalKnight/Audio/ATT_Anna_CrystalSpell_3D.ATT_Anna_CrystalSpell_3D");
     const TCHAR* OathReadySoundPath = TEXT("/Game/Weapons/HighlandClaymore20260922/OathRune20261106/S_OathReady.S_OathReady");
     const TCHAR* OathImpactSoundPath = TEXT("/Game/Weapons/HighlandClaymore20260922/OathRune20261106/S_OathImpact.S_OathImpact");
@@ -291,6 +293,7 @@ void ABlueCrystalKnight::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIn
         Out.AddUnique(FSoftObjectPath(BlueCrystalKnightAssets::SwordAttackLayerSoundPath));
         Out.AddUnique(FSoftObjectPath(BlueCrystalKnightAssets::SwordHitSoundPath));
         Out.AddUnique(FSoftObjectPath(BlueCrystalKnightAssets::CrystalVolleyCastSoundPath));
+        Out.AddUnique(FSoftObjectPath(BlueCrystalKnightAssets::CrystalVolleyLaunchSoundPath));
         Out.AddUnique(FSoftObjectPath(BlueCrystalKnightAssets::CrystalVolleyAttenPath));
         Out.AddUnique(FSoftObjectPath(BlueCrystalKnightAssets::OathReadySoundPath));
         Out.AddUnique(FSoftObjectPath(BlueCrystalKnightAssets::OathImpactSoundPath));
@@ -1094,45 +1097,47 @@ bool ABlueCrystalKnight::IsBusy() const
         || bArcaneFadingOut;
 }
 
+EBlueCrystalKnightState ABlueCrystalKnight::SelectReadyAttack(APawn* Victim) const
+{
+    using EState = EBlueCrystalKnightState;
+    if (IsDead() || IsBusy() || !IsValid(Victim) || Victim->IsActorBeingDestroyed()) return EState::Idle;
+    if (bPlayerAlly)
+    {
+        if (Victim != AllyBossTarget.Get() || !IsHostileTarget(Victim)) return EState::Idle;
+        if (const auto* Boss = Cast<AMagicCrystalConstructBoss>(Victim);
+            Boss && Boss->Phase == ECrystalConstructPhase::PhaseTransition) return EState::Idle;
+    }
+    // The BT and execution must agree even when one of the overlapping skills
+    // is cooling down. Account for the enlarged 1.25x Phase 1 Crystal Mound outer radius (+65 cm)
+    // so Allied Anna triggers melee/whirlwind cleanly at her wider stand-off distance.
+    const auto* ConstructVictim = Cast<AMagicCrystalConstructBoss>(Victim);
+    const float ExtraTargetR = (ConstructVictim && ConstructVictim->IsPhase1Immovable()) ? 65.f : 0.f;
+    const float Dist = FMath::Max(0.f, FVector::Dist2D(GetActorLocation(), Victim->GetActorLocation()) - ExtraTargetR);
+    if (Dist <= WhirlwindRadius * 1.08f && WhirlwindCooldownRemaining <= 0.f) return EState::GreatWhirlwind;
+    if (Dist >= 375.f && Dist <= JudgmentTriggerMaxRange && JudgmentCooldownRemaining <= 0.f) return EState::JudgmentCharge;
+    if (Dist >= 450.f && Dist <= 2000.f && CrystalVolleyCooldownRemaining <= 0.f) return EState::CrystalVolley;
+    if (Dist <= BasicSlashRange && BasicSlashCooldownRemaining <= 0.f) return EState::BasicSlash;
+    return EState::Idle;
+}
+
 bool ABlueCrystalKnight::CanAttackTarget(APawn* Victim) const
 {
-    if (IsDead() || IsBusy() || !Victim || Victim->IsActorBeingDestroyed()) return false;
-    const float Dist = FVector::Dist2D(GetActorLocation(), Victim->GetActorLocation());
-    if (Dist <= BasicSlashRange && BasicSlashCooldownRemaining <= 0.f) return true;
-    if (Dist <= WhirlwindRadius * 1.12f && WhirlwindCooldownRemaining <= 0.f) return true;
-    if (Dist >= 325.f && Dist <= JudgmentTriggerMaxRange && JudgmentCooldownRemaining <= 0.f) return true;
-    if (Dist >= 400.f && Dist <= 2000.f && CrystalVolleyCooldownRemaining <= 0.f) return true;
-    return false;
+    return SelectReadyAttack(Victim) != EBlueCrystalKnightState::Idle;
 }
 
 bool ABlueCrystalKnight::TryStartAttack(APawn* Victim)
 {
-    if (!HasAuthority() || !CanAttackTarget(Victim)) return false;
+    if (!HasAuthority()) return false;
+    const EBlueCrystalKnightState Skill = SelectReadyAttack(Victim);
+    if (Skill == EBlueCrystalKnightState::Idle) return false;
     CombatTarget = Victim;
-    const float Dist = FVector::Dist2D(GetActorLocation(), Victim->GetActorLocation());
-
-    // Smart Boss skill priority based on range & cooldowns:
-    if (Dist <= WhirlwindRadius * 1.08f && WhirlwindCooldownRemaining <= 0.f)
+    if (bPlayerAlly)
     {
-        StartSkill(EBlueCrystalKnightState::GreatWhirlwind);
-        return true;
+        const FVector ToBoss = (Victim->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
+        if (!ToBoss.IsNearlyZero()) SetActorRotation(ToBoss.Rotation());
     }
-    if (Dist >= 375.f && Dist <= JudgmentTriggerMaxRange && JudgmentCooldownRemaining <= 0.f)
-    {
-        StartSkill(EBlueCrystalKnightState::JudgmentCharge);
-        return true;
-    }
-    if (Dist >= 450.f && Dist <= 2000.f && CrystalVolleyCooldownRemaining <= 0.f)
-    {
-        StartSkill(EBlueCrystalKnightState::CrystalVolley);
-        return true;
-    }
-    if (Dist <= BasicSlashRange && BasicSlashCooldownRemaining <= 0.f)
-    {
-        StartSkill(EBlueCrystalKnightState::BasicSlash);
-        return true;
-    }
-    return false;
+    StartSkill(Skill);
+    return true;
 }
 
 void ABlueCrystalKnight::StartSkill(EBlueCrystalKnightState NewSkill)
@@ -1965,6 +1970,21 @@ void ABlueCrystalKnight::TickActiveSkill(float DeltaSeconds)
         }
         if (HasAuthority() && ActionElapsed >= EffectiveCharge)
         {
+            // A transformation or kill can occur between wind-up and thrust.
+            // Don't launch the ally into the last position of a vanished target.
+            if (bPlayerAlly)
+            {
+                auto* Boss = Cast<AMagicCrystalConstructBoss>(AllyBossTarget.Get());
+                if (!IsValid(Boss) || Boss->IsDead() || CombatTarget.Get() != Boss ||
+                    Boss->Phase == ECrystalConstructPhase::PhaseTransition)
+                {
+                    State = EBlueCrystalKnightState::Idle;
+                    ActionElapsed = 0.f;
+                    UpdateMovementSpeed();
+                    ForceNetUpdate();
+                    break;
+                }
+            }
             StartSkill(EBlueCrystalKnightState::JudgmentThrust);
         }
         break;
@@ -2524,11 +2544,11 @@ void ABlueCrystalKnight::DisableSkirtClothImmediately()
             M->SuspendClothingSimulation();
         }
         M->bDisableClothSimulation = true;
-        if (!bDeathRagdollActive)
+        if (State != EBlueCrystalKnightState::Dead && !bPreRagdollDeathAnimActive && !bDeathRagdollActive && !bDeathRagdollFrozen)
         {
             M->bEnableUpdateRateOptimizations = true;
         }
-        if (M->GetForcedLOD() == 1)
+        if (M->GetForcedLOD() == 1 && !bDeathRagdollActive)
         {
             M->SetForcedLOD(0);
         }
@@ -2627,7 +2647,10 @@ void ABlueCrystalKnight::UpdateSkirtClothBudget(float DeltaSeconds, bool bForce)
             if (bSkirtClothActive)
             {
                 bSkirtClothActive = false;
-                M->bEnableUpdateRateOptimizations = true;
+                if (State != EBlueCrystalKnightState::Dead && !bPreRagdollDeathAnimActive && !bDeathRagdollActive && !bDeathRagdollFrozen)
+                {
+                    M->bEnableUpdateRateOptimizations = true;
+                }
                 if (!bDeathRagdollActive && M->GetForcedLOD() == 1)
                 {
                     M->SetForcedLOD(0);
@@ -2973,7 +2996,13 @@ void ABlueCrystalKnight::StartHybridDeathRagdollLocal()
     bPreRagdollDeathAnimActive = false;
     bDeathRagdollActive = true;
     DeathRagdollElapsed = 0.f;
+    DeathSettleRamp = 0.f;
     HybridFreezeChecks = 0;
+    bHasDeathFloorZ = false;
+    DeathFloorZ = 0.f;
+
+    // CRITICAL: Disable URO & offscreen culling BEFORE sampling handoff pose and throughout live Chaos ragdoll + freeze!
+    MonsterRagdollPhysics::PrepareMeshForRagdoll(M);
 
     // Sample exact 0.36s knee-buckle fracture pose cleanly right before Chaos physics takeover
     if (DeathClip)
@@ -2984,10 +3013,13 @@ void ABlueCrystalKnight::StartHybridDeathRagdollLocal()
                 EBlueCrystalKnightAnimState::Death, DeathClip.Get(), 0.36f,
                 IdleClip.Get(), 0.f, WalkClip.Get(), 0.f, SprintClip.Get(), 0.f,
                 0.f, 0.f, 0.f, bPhase2, 0.0f);
-            M->TickAnimation(0.f, false);
+            MonsterRagdollPhysics::ForceEvaluatePose(M);
         }
     }
-    M->RefreshBoneTransforms();
+    else
+    {
+        M->RefreshBoneTransforms();
+    }
 
     // Floor clearance check so armored boots never start buried below terrain!
     {
@@ -2997,16 +3029,18 @@ void ABlueCrystalKnight::StartHybridDeathRagdollLocal()
         FCollisionObjectQueryParams StaticObj;
         StaticObj.AddObjectTypesToQuery(ECC_WorldStatic);
         StaticObj.AddObjectTypesToQuery(ECC_WorldDynamic);
-        if (GetWorld()->LineTraceSingleByObjectType(FloorHit, PelvisLoc + FVector(0.f, 0.f, 60.f), PelvisLoc - FVector(0.f, 0.f, 240.f), StaticObj, FloorQ)
+        if (GetWorld()->LineTraceSingleByObjectType(FloorHit, PelvisLoc + FVector(0.f, 0.f, 60.f), PelvisLoc - FVector(0.f, 0.f, 260.f), StaticObj, FloorQ)
             && FloorHit.bBlockingHit && FloorHit.ImpactNormal.Z >= 0.50f)
         {
+            DeathFloorZ = float(FloorHit.ImpactPoint.Z);
+            bHasDeathFloorZ = true;
             const float FootLZ = M->GetBoneLocation(TEXT("foot_l")).Z;
             const float FootRZ = M->GetBoneLocation(TEXT("foot_r")).Z;
             const float LowestZ = FMath::Min(FootLZ, FootRZ) - 5.f;
-            const float Gap = LowestZ - FloorHit.ImpactPoint.Z;
-            if (Gap < 1.0f && Gap > -75.f)
+            const float Gap = LowestZ - DeathFloorZ;
+            if (Gap < 1.5f && Gap > -75.f)
             {
-                M->AddWorldOffset(FVector(0.f, 0.f, FMath::Clamp(1.8f - Gap, 0.f, 35.f)), false, nullptr, ETeleportType::TeleportPhysics);
+                M->AddWorldOffset(FVector(0.f, 0.f, FMath::Clamp(2.2f - Gap, 0.f, 40.f)), false, nullptr, ETeleportType::TeleportPhysics);
                 M->RefreshBoneTransforms();
             }
         }
@@ -3014,6 +3048,7 @@ void ABlueCrystalKnight::StartHybridDeathRagdollLocal()
 
     // 2. Engage Researcher-grade Live Chaos Soft-Body Armored Ragdoll (works identically in Phase 1 AND Phase 2!)
     M->SetComponentTickEnabled(true);
+    MonsterRagdollPhysics::PrepareMeshForRagdoll(M);
     M->SetForcedLOD(1);
     M->SetBoundsScale(3.5f);
     M->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
@@ -3056,13 +3091,13 @@ void ABlueCrystalKnight::StartHybridDeathRagdollLocal()
             Body->SetShapeCollisionEnabled(S, ECollisionEnabled::QueryAndPhysics, false);
         Body->UpdatePhysicsFilterData();
         Body->SetUseCCD(true);
-        // Ultra-low initial fall damping (0.04/0.08) so knees buckle deep & plate torso collapses immediately;
-        // Tick() smoothly ramps settle damping after 0.95s so the heavy armored corpse settles dead-still!
+        // Ultra-low initial fall damping (0.04/0.08) held until torso actually collapses flat,
+        // plus high MaxDepenetrationVelocity (220 cm/s) so armored boots never sink through thin floors!
         Body->LinearDamping = 0.04f;
         Body->AngularDamping = 0.08f;
         Body->UpdateDampingProperties();
-        Body->SetMaxAngularVelocityInRadians(20.f, false);
-        Body->SetMaxDepenetrationVelocity(65.f);
+        Body->SetMaxAngularVelocityInRadians(18.f, false);
+        Body->SetMaxDepenetrationVelocity(220.f);
         Body->SetPositionSolverIterationCount(18);
         Body->SetVelocitySolverIterationCount(10);
     }
@@ -3070,8 +3105,9 @@ void ABlueCrystalKnight::StartHybridDeathRagdollLocal()
     for (FConstraintInstance* Joint : M->Constraints)
     {
         if (!Joint) continue;
-        // Bounded linear projection + shock propagation OFF prevents stacked armored spine/legs from locking upright!
-        Joint->SetProjectionParams(true, 0.30f, 0.f, 2.0f, 180.f);
+        // Disable linear projection + shock propagation so joints NEVER lock stacked spine upright
+        // or push boots downward through thin floor slabs!
+        Joint->DisableProjection();
         Joint->SetShockPropagationParams(false, 0.f);
     }
 
@@ -3082,14 +3118,29 @@ void ABlueCrystalKnight::StartHybridDeathRagdollLocal()
     M->SetAllBodiesBelowSimulatePhysics(TEXT("pelvis"), true, true);
     M->SetAllBodiesBelowPhysicsBlendWeight(TEXT("pelvis"), 1.0f, false, true);
 
-    // 3. Researcher-style Differential "Marionette Strings Cut" Armored Crumple Impulse!
-    //    Immediately buckles both knees forward-outward while dropping pelvis straight down and slumping the
-    //    heavy cuirass & helmet diagonally backward so Anna collapses fluidly onto the floor (zero stiff pause!).
+    // 3. Wall-Aware Monotonic Upper-Torso Topple Impulse (ZERO vertical lock / ZERO floor-piercing pelvis slam!)
     const FVector Fwd = GetActorForwardVector().GetSafeNormal2D(UE_SMALL_NUMBER, FVector::ForwardVector);
     const FVector Right = GetActorRightVector().GetSafeNormal2D(UE_SMALL_NUMBER, FVector::RightVector);
     const float SideSign = (FMath::FRand() < 0.5f) ? 1.f : -1.f;
-    const FVector BaseLinearVel = -Fwd * 55.f + Right * (SideSign * 24.f) + FVector(0.f, 0.f, -60.f);
-    MonsterRagdollPhysics::BeginHandoff(M, TEXT("pelvis"), BaseLinearVel, FVector::ZeroVector, HybridHandoff);
+    FVector ToppleDir = (-Fwd * 0.88f + Right * (SideSign * 0.47f)).GetSafeNormal2D();
+    {
+        FHitResult WallHit;
+        FCollisionObjectQueryParams WallObj;
+        WallObj.AddObjectTypesToQuery(ECC_WorldStatic);
+        WallObj.AddObjectTypesToQuery(ECC_WorldDynamic);
+        FCollisionQueryParams WallQ(SCENE_QUERY_STAT(AnnaDeathToppleWall), false, this);
+        const FVector ChestProbe = M->GetBoneLocation(TEXT("spine_03"));
+        if (GetWorld()->LineTraceSingleByObjectType(WallHit, ChestProbe, ChestProbe + ToppleDir * 135.f, WallObj, WallQ))
+        {
+            const FVector WallTangent = FVector::CrossProduct(FVector::UpVector, WallHit.ImpactNormal).GetSafeNormal2D();
+            if (!WallTangent.IsNearlyZero())
+                ToppleDir = (WallTangent * SideSign).GetSafeNormal2D();
+        }
+    }
+    DeathToppleDir = ToppleDir;
+    const FVector ToppleRollAxis = FVector::CrossProduct(FVector::UpVector, ToppleDir).GetSafeNormal();
+    const FVector BaseLinearVel = ToppleDir * 44.f + FVector(0.f, 0.f, -24.f);
+    MonsterRagdollPhysics::BeginHandoff(M, TEXT("pelvis"), BaseLinearVel, ToppleRollAxis * 1.4f, HybridHandoff);
 
     auto NudgeBody = [&](const TCHAR* Bone, const FVector& AddLin, const FVector& AddAng)
     {
@@ -3100,28 +3151,29 @@ void ABlueCrystalKnight::StartHybridDeathRagdollLocal()
         }
     };
 
-    NudgeBody(TEXT("pelvis"),     -Fwd * 38.f + Right * (SideSign * 22.f) + FVector(0.f, 0.f, -110.f), Right * 1.6f + Fwd * (SideSign * 1.1f));
-    NudgeBody(TEXT("spine_01"),   -Fwd * 52.f + Right * (SideSign * 30.f) + FVector(0.f, 0.f,  -85.f), Right * 2.2f + Fwd * (SideSign * 1.4f));
-    NudgeBody(TEXT("spine_02"),   -Fwd * 72.f + Right * (SideSign * 38.f) + FVector(0.f, 0.f,  -65.f), Right * 2.5f + Fwd * (SideSign * 1.6f));
-    NudgeBody(TEXT("spine_03"),   -Fwd * 95.f + Right * (SideSign * 48.f) + FVector(0.f, 0.f,  -48.f), Right * 2.8f + Fwd * (SideSign * 1.8f));
-    NudgeBody(TEXT("head"),       -Fwd * 115.f + Right * (SideSign * 60.f) + FVector(0.f, 0.f, -35.f), Right * 3.4f + Fwd * (SideSign * 2.6f));
+    NudgeBody(TEXT("pelvis"),     ToppleDir *  14.f + FVector(0.f, 0.f, -38.f), ToppleRollAxis * 2.0f + Fwd * (SideSign * 0.6f));
+    NudgeBody(TEXT("spine_01"),   ToppleDir *  42.f + FVector(0.f, 0.f, -28.f), ToppleRollAxis * 2.6f + Fwd * (SideSign * 0.8f));
+    NudgeBody(TEXT("spine_02"),   ToppleDir *  76.f + FVector(0.f, 0.f, -20.f), ToppleRollAxis * 3.1f + Fwd * (SideSign * 1.0f));
+    NudgeBody(TEXT("spine_03"),   ToppleDir * 114.f + FVector(0.f, 0.f, -14.f), ToppleRollAxis * 3.6f + Fwd * (SideSign * 1.2f));
+    NudgeBody(TEXT("neck_01"),    ToppleDir * 136.f + FVector(0.f, 0.f, -10.f), ToppleRollAxis * 4.0f + Fwd * (SideSign * 1.4f));
+    NudgeBody(TEXT("head"),       ToppleDir * 156.f + FVector(0.f, 0.f,  -8.f), ToppleRollAxis * 4.4f + Fwd * (SideSign * 1.6f));
 
-    // Knees buckle forward-outward while armored boots anchor briefly -> crisp knees-first heavy collapse!
-    NudgeBody(TEXT("thigh_l"),    Fwd * 92.f - Right * 40.f + FVector(0.f, 0.f, -65.f), -Right * 4.2f);
-    NudgeBody(TEXT("thigh_r"),    Fwd * 86.f + Right * 44.f + FVector(0.f, 0.f, -65.f), -Right * 3.8f);
-    NudgeBody(TEXT("calf_l"),     -Fwd * 32.f - Right * 16.f + FVector(0.f, 0.f, -20.f), Right * 4.6f);
-    NudgeBody(TEXT("calf_r"),     -Fwd * 28.f + Right * 18.f + FVector(0.f, 0.f, -20.f), Right * 4.4f);
-    NudgeBody(TEXT("foot_l"),     FVector::ZeroVector, FVector::ZeroVector);
-    NudgeBody(TEXT("foot_r"),     FVector::ZeroVector, FVector::ZeroVector);
+    // Legs fold cleanly ON TOP of the floor (zero downward slam on thighs/calves/boots -> zero thin-floor penetration!)
+    NudgeBody(TEXT("thigh_l"),    -ToppleDir * 24.f - Right * 38.f + FVector(0.f, 0.f,  10.f), -ToppleRollAxis * 2.2f);
+    NudgeBody(TEXT("thigh_r"),    -ToppleDir * 22.f + Right * 40.f + FVector(0.f, 0.f,  10.f), -ToppleRollAxis * 2.0f);
+    NudgeBody(TEXT("calf_l"),     -ToppleDir * 14.f - Right * 16.f + FVector(0.f, 0.f,  16.f),  ToppleRollAxis * 2.4f);
+    NudgeBody(TEXT("calf_r"),     -ToppleDir * 12.f + Right * 18.f + FVector(0.f, 0.f,  16.f),  ToppleRollAxis * 2.2f);
+    NudgeBody(TEXT("foot_l"),     -ToppleDir * 18.f + FVector(0.f, 0.f,  22.f), FVector::ZeroVector);
+    NudgeBody(TEXT("foot_r"),     -ToppleDir * 18.f + FVector(0.f, 0.f,  22.f), FVector::ZeroVector);
 
-    NudgeBody(TEXT("upperarm_r"),  Right * 75.f - Fwd * 22.f + FVector(0.f, 0.f, -65.f), Fwd * 2.8f - Right * 1.8f);
-    NudgeBody(TEXT("lowerarm_r"),  Right * 95.f - Fwd * 32.f + FVector(0.f, 0.f, -80.f), Fwd * 4.0f - Right * 2.4f);
-    NudgeBody(TEXT("hand_r"),      Right * 105.f - Fwd * 36.f + FVector(0.f, 0.f, -90.f), Fwd * 4.8f);
+    NudgeBody(TEXT("upperarm_r"),  ToppleDir * 58.f + Right * 68.f + FVector(0.f, 0.f, -20.f), ToppleRollAxis * 2.6f + Fwd * 2.2f);
+    NudgeBody(TEXT("lowerarm_r"),  ToppleDir * 78.f + Right * 88.f + FVector(0.f, 0.f, -26.f), ToppleRollAxis * 3.2f + Fwd * 2.6f);
+    NudgeBody(TEXT("hand_r"),      ToppleDir * 90.f + Right * 98.f + FVector(0.f, 0.f, -30.f), ToppleRollAxis * 3.6f + Fwd * 3.0f);
     if (!bLeftArmSeveredVisual)
     {
-        NudgeBody(TEXT("upperarm_l"), -Right * 68.f + Fwd * 18.f + FVector(0.f, 0.f, -65.f), Fwd * -2.6f + Right * 1.6f);
-        NudgeBody(TEXT("lowerarm_l"), -Right * 88.f + Fwd * 30.f + FVector(0.f, 0.f, -80.f), Fwd * -3.8f + Right * 2.2f);
-        NudgeBody(TEXT("hand_l"),     -Right * 98.f + Fwd * 36.f + FVector(0.f, 0.f, -90.f), Fwd * -4.6f);
+        NudgeBody(TEXT("upperarm_l"), ToppleDir * 56.f - Right * 64.f + FVector(0.f, 0.f, -20.f), ToppleRollAxis * 2.6f - Fwd * 2.0f);
+        NudgeBody(TEXT("lowerarm_l"), ToppleDir * 74.f - Right * 84.f + FVector(0.f, 0.f, -26.f), ToppleRollAxis * 3.2f - Fwd * 2.6f);
+        NudgeBody(TEXT("hand_l"),     ToppleDir * 86.f - Right * 94.f + FVector(0.f, 0.f, -30.f), ToppleRollAxis * 3.6f - Fwd * 3.0f);
     }
 
     HybridHandoff.SpeedLimit = FMath::Max(HybridHandoff.SpeedLimit, 380.f);
@@ -3129,6 +3181,22 @@ void ABlueCrystalKnight::StartHybridDeathRagdollLocal()
 
     // Poll clean floor settlement starting at 2.0s (freezes exact resting pose into UMonsterCorpsePoseAnimInstance!)
     GetWorldTimerManager().SetTimer(HybridRagdollTimer, this, &ABlueCrystalKnight::CheckFreezeHybridRagdoll, 2.0f, false);
+}
+
+float ABlueCrystalKnight::ComputeTorsoVerticality(float& OutPelvisAboveFloor, float& OutHeadAboveFloor) const
+{
+    OutPelvisAboveFloor = 0.f;
+    OutHeadAboveFloor = 0.f;
+    const auto* M = GetMesh();
+    if (!M) return 0.f;
+    const FVector PelvisP = MonsterRagdollPhysics::BoneWorldTransform(M, TEXT("pelvis")).GetLocation();
+    const FVector Spine3P = MonsterRagdollPhysics::BoneWorldTransform(M, TEXT("spine_03")).GetLocation();
+    const FVector HeadP   = MonsterRagdollPhysics::BoneWorldTransform(M, TEXT("head")).GetLocation();
+    const float FloorRef = bHasDeathFloorZ ? DeathFloorZ : float(GetActorLocation().Z - 102.f);
+    OutPelvisAboveFloor = float(PelvisP.Z) - FloorRef;
+    OutHeadAboveFloor = float(HeadP.Z) - FloorRef;
+    const FVector Axis = (Spine3P - PelvisP).GetSafeNormal();
+    return Axis.IsNearlyZero() ? 0.f : FMath::Abs(float(Axis.Z));
 }
 
 void ABlueCrystalKnight::CheckFreezeHybridRagdoll()
@@ -3141,9 +3209,12 @@ void ABlueCrystalKnight::CheckFreezeHybridRagdoll()
     FHitResult SupportHit;
     const bool bHasSupport = MonsterRagdollPhysics::FindSupport(M, SupportHit);
     const bool bSettled = MonsterRagdollPhysics::IsSettled(M, 14.f, 0.45f);
-    const bool bTimedOut = (DeathRagdollElapsed >= 5.2f) || (HybridFreezeChecks >= 16);
+    float PelvisAbove = 0.f, HeadAbove = 0.f;
+    const float TorsoUpAbs = ComputeTorsoVerticality(PelvisAbove, HeadAbove);
+    const bool bCollapsedFlat = (TorsoUpAbs <= 0.45f) && (!bHasDeathFloorZ || HeadAbove <= 62.f);
+    const bool bTimedOut = (DeathRagdollElapsed >= 5.5f) || (HybridFreezeChecks >= 18);
 
-    if (!bTimedOut && (!bHasSupport || !bSettled))
+    if (!bTimedOut && (!bHasSupport || !bSettled || !bCollapsedFlat))
     {
         GetWorldTimerManager().SetTimer(HybridRagdollTimer, this, &ABlueCrystalKnight::CheckFreezeHybridRagdoll, 0.25f, false);
         return;
@@ -3180,8 +3251,7 @@ void ABlueCrystalKnight::FreezeHybridRagdollPose(bool bFromPhysics)
         {
             PoseInst->HoldPose(FrozenCorpsePose);
         }
-        M->TickAnimation(0.f, false);
-        M->RefreshBoneTransforms();
+        MonsterRagdollPhysics::ForceEvaluatePose(M);
     }
 
     M->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
@@ -3461,18 +3531,36 @@ void ABlueCrystalKnight::Tick(float DeltaSeconds)
                     FreezeHybridRagdollPose(false);
                 }
             }
-            // Stage 2 live Chaos soft-body armored ragdoll: handoff speed limit + progressive settle damping ramp!
+            // Stage 2 live Chaos soft-body armored ragdoll: handoff speed limit + upright topple assist + collapse-gated settle ramp!
             else if (bDeathRagdollActive && !bDeathRagdollFrozen && GetMesh())
             {
-                const float PrevAge = DeathRagdollElapsed;
-                DeathRagdollElapsed += FMath::Max(0.f, DeltaSeconds);
+                const float Dt = FMath::Max(0.f, DeltaSeconds);
+                DeathRagdollElapsed += Dt;
                 MonsterRagdollPhysics::LimitHandoffSpeed(GetMesh(), HybridHandoff, DeltaSeconds);
 
-                if (DeathRagdollElapsed > 0.95f && PrevAge < 1.95f)
+                float PelvisAbove = 0.f, HeadAbove = 0.f;
+                const float TorsoUpAbs = ComputeTorsoVerticality(PelvisAbove, HeadAbove);
+
+                // Anti-vertical-lock safety: if torso is still upright after 0.85s, apply gentle overturning assist!
+                if (DeathRagdollElapsed >= 0.85f && DeathRagdollElapsed <= 3.2f && TorsoUpAbs > 0.42f)
                 {
-                    const float Alpha = FMath::Clamp((DeathRagdollElapsed - 0.95f) / 0.95f, 0.f, 1.f);
-                    const float LinDamp = FMath::Lerp(0.04f, 0.55f, Alpha);
-                    const float AngDamp = FMath::Lerp(0.08f, 1.35f, Alpha);
+                    const FVector ToppleImpulse = DeathToppleDir * (540.f * Dt);
+                    for (const TCHAR* UpperBone : { TEXT("spine_02"), TEXT("spine_03"), TEXT("head") })
+                    {
+                        if (FBodyInstance* Body = GetMesh()->GetBodyInstance(UpperBone); Body && Body->IsValidBodyInstance() && Body->IsInstanceSimulatingPhysics())
+                        {
+                            Body->AddImpulse(ToppleImpulse, true);
+                        }
+                    }
+                    GetMesh()->WakeAllRigidBodies();
+                }
+
+                // Hold ultra-low damping until torso actually collapses flat (TorsoUpAbs < 0.42), then smoothly ramp settle damping!
+                if (DeathRagdollElapsed > 0.85f && (TorsoUpAbs < 0.42f || DeathRagdollElapsed > 3.2f) && DeathSettleRamp < 1.f)
+                {
+                    DeathSettleRamp = FMath::Min(1.f, DeathSettleRamp + Dt / 0.95f);
+                    const float LinDamp = FMath::Lerp(0.04f, 0.55f, DeathSettleRamp);
+                    const float AngDamp = FMath::Lerp(0.08f, 1.35f, DeathSettleRamp);
                     if (const UPhysicsAsset* PA = GetMesh()->GetPhysicsAsset())
                     {
                         for (const USkeletalBodySetup* Setup : PA->SkeletalBodySetups)

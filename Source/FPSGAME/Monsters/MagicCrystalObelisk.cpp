@@ -39,7 +39,7 @@ namespace Obelisk
 {
     constexpr float HalfHeight = 360.f;
     constexpr float Afterglow = 210.f;
-    constexpr float CollapseDuration = 1.35f;
+    constexpr float CollapseDuration = 4.65f;
     constexpr float Charge = 1.5f;
     constexpr float RiseSeconds = 1.5f;
     constexpr float DropSeconds = .18f;
@@ -190,6 +190,7 @@ void AMagicCrystalObelisk::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool b
     UPavelCrystalNovaFX::GatherAssetPaths(Out);
     GatherGateAssets(Out);
     GatherAttackAudio(Out);
+    GatherDeathAssets(Out);
     for (const TCHAR* Path : {Obelisk::ShockSurface,Obelisk::ImpactSound,Obelisk::SpellAtten})
         Out.AddUnique(FSoftObjectPath(Path));
     for (const auto& Part : Obelisk::Model) Out.AddUnique(Obelisk::MeshPath(Part));
@@ -235,6 +236,7 @@ void AMagicCrystalObelisk::BindMeshes()
         ContactGlow->SetMaterial(0,Orb);
         BuildGateWalls();
         BindAttackAudio();
+        BuildDeathShatter();
     }
     // The handle also keeps the summoned pair's shared animations resident.
     bLoaded = true;
@@ -411,14 +413,14 @@ void AMagicCrystalObelisk::Tick(float DeltaSeconds)
         return;
     }
     const float DeathAge = CollapseAt>=0. ? float(Now-CollapseAt) : ReactionTime;
-    const float Collapse = FMath::Clamp(DeathAge / Obelisk::CollapseDuration,0.f,1.f);
-    EyeGlow->SetIntensity(Obelisk::Afterglow * (1.f - Collapse));
-    Base->SetRelativeLocation(FVector(0,0,-Obelisk::HalfHeight - 775.f * Collapse * Collapse));
-    if (Collapse >= 1.f)
+    if (DeathAge >= Obelisk::CollapseDuration)
     {
         Base->SetVisibility(false,true);
+        UpdateDeathShatter(Obelisk::CollapseDuration, DeltaSeconds);
         SetActorTickEnabled(false);
+        return;
     }
+    UpdateDeathShatter(FMath::Max(0.f, DeathAge), DeltaSeconds);
 }
 
 // The server owns targeting, spell transitions, hit cadence, cover and spawn placement.

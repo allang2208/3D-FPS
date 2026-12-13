@@ -247,6 +247,7 @@ public:
     UPROPERTY(Transient) TObjectPtr<USoundAttenuation> SwordAudioAttenuation;
 
 private:
+    EBlueCrystalKnightState SelectReadyAttack(APawn* Victim) const;
     void EnsureAssetsLoaded();
     void ReconcileReplicatedStateOnBeginPlay();
     void AttachCorruptedHighlandSword();
@@ -264,6 +265,7 @@ private:
     void EnterDeath();
     void BeginDeathPresentationLocal();
     void StartHybridDeathRagdollLocal();
+    float ComputeTorsoVerticality(float& OutPelvisAboveFloor, float& OutHeadAboveFloor) const;
     void CheckFreezeHybridRagdoll();
     void FreezeHybridRagdollPose(bool bFromPhysics);
     void ReleaseHybridRagdollBudget();
@@ -360,6 +362,10 @@ private:
     bool bDeathRagdollFrozen = false;
     bool bHybridBudgetOwned = false;
     float DeathRagdollElapsed = 0.f;
+    float DeathSettleRamp = 0.f;
+    float DeathFloorZ = 0.f;
+    bool bHasDeathFloorZ = false;
+    FVector DeathToppleDir = FVector::BackwardVector;
     int32 HybridFreezeChecks = 0;
     FTimerHandle HybridRagdollTimer;
     FMonsterRagdollHandoff HybridHandoff;

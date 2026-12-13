@@ -1,0 +1,35 @@
+{
+  "batch": "MineBossesCloseout20261213",
+  "executed_at": "2026-12-13 20:08:42",
+  "total_files": 128,
+  "total_bytes": 204161541,
+  "total_mb": 194.7,
+  "sha256_mismatches": 0,
+  "by_drive": {
+    "D": {
+      "files": 8,
+      "bytes": 56468,
+      "mb": 0.05
+    },
+    "F": {
+      "files": 120,
+      "bytes": 204105073,
+      "mb": 194.65
+    }
+  },
+  "removed_empty_dirs_count": 17,
+  "full_manifest_path": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\MineBossesCloseout20261213\\cleanup-manifest.json",
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\MineBossesCloseout20261213",
+    "F": "F:\\FPSGAMEData\\trash\\MineBossesCloseout20261213"
+  },
+  "retained_editable_sources": [
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/MagicCrystalConstruct/{BlenderMaster/*.blend,Exports/*,Textures/*,UserReference/*}",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/GantryWinchJuggernaut/{Raw/*.glb,BlenderMaster/*.blend,Exports/{Mesh/*,Animations/*,VFX/SM_GantrySlagBoulder_LOD0.fbx},Textures/*,*_receipt.json}",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/MagicCrystalObelisk/ShatterDeathV11_20261213/FBX/*",
+    "F:/FPSGAMEData/ArtProduction/MagicCrystalObelisk/ShatterDeathV11_20261213/import_receipt.json",
+    "D:/FPS3D/FPSGAME/Tools/Monsters/MagicCrystalConstruct/*",
+    "D:/FPS3D/FPSGAME/Tools/Monsters/GantryWinchJuggernaut/{prepare_juggernaut_blender,author_juggernaut_anims,build_slag_boulder_blender,import_juggernaut_ue5,import_juggernaut_vfx_ue5}.py",
+    "D:/FPS3D/FPSGAME/Tools/Monsters/MagicCrystalObelisk/{author_shatter_death_v11_blender,import_shatter_death_v11_ue5}.py"
+  ]
+}

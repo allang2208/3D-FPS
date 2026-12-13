@@ -1,6 +1,7 @@
 #include "HumanoidRagdollBudget.h"
 #include "BlueCrystalResearcher.h"
 #include "BlueCrystalKnight.h"
+#include "GantryWinchJuggernautBoss.h"
 #include "HumanoidKnockdownComponent.h"
 #include "MonsterCorpseMeshComponent.h"
 #include "MonsterCorpseRagdollComponent.h"
@@ -19,7 +20,8 @@ bool UHumanoidRagdollBudget::Acquire(UObject* Candidate, int32 BodyCount, bool b
 {
     if (!Candidate || (!Cast<UHumanoidKnockdownComponent>(Candidate) &&
         !Cast<UMonsterCorpseRagdollComponent>(Candidate) && !Cast<AHundredEyedSlagMonster>(Candidate) &&
-        !Cast<UM14SoftBodyDeathComponent>(Candidate) && !Cast<ABlueCrystalResearcher>(Candidate) && !Cast<ABlueCrystalKnight>(Candidate))) return false;
+        !Cast<UM14SoftBodyDeathComponent>(Candidate) && !Cast<ABlueCrystalResearcher>(Candidate) && !Cast<ABlueCrystalKnight>(Candidate) &&
+        !Cast<AGantryWinchJuggernautBoss>(Candidate))) return false;
     Active.RemoveAll([](const auto& Entry){ return !Entry.IsValid(); });
     if (Active.Contains(Candidate)) return true;
     auto Fits = [&]()
@@ -39,6 +41,8 @@ bool UHumanoidRagdollBudget::Acquire(UObject* Candidate, int32 BodyCount, bool b
             { Bodies+=Researcher->SimulatedBodyCount(); ++Corpses; }
             else if (const auto* Knight=Cast<ABlueCrystalKnight>(Entry.Get()))
             { Bodies+=Knight->SimulatedBodyCount(); ++Corpses; }
+            else if (const auto* Juggernaut=Cast<AGantryWinchJuggernautBoss>(Entry.Get()))
+            { Bodies+=Juggernaut->SimulatedBodyCount(); ++Corpses; }
         }
         return Active.Num()<FMath::Max(0,CVarHumanoidRagdolls.GetValueOnGameThread()) &&
             Bodies<=FMath::Max(0,CVarHumanoidBodies.GetValueOnGameThread()) &&
@@ -62,6 +66,8 @@ bool UHumanoidRagdollBudget::Acquire(UObject* Candidate, int32 BodyCount, bool b
             { if (Researcher->CanReleaseCorpseBudget()) Researcher->FreezeForBudget(); }
             else if (auto* Knight=Cast<ABlueCrystalKnight>(Entry.Get()))
             { if (Knight->CanReleaseCorpseBudget()) Knight->FreezeForBudget(); }
+            else if (auto* Juggernaut=Cast<AGantryWinchJuggernautBoss>(Entry.Get()))
+            { if (Juggernaut->CanReleaseCorpseBudget()) Juggernaut->FreezeForBudget(); }
             if (Fits()) break;
         }
     }
@@ -134,7 +140,10 @@ void UHumanoidRagdollBudget::UpdateFrozenLODs()
         // Poseable soft corpses already hold every render-bone transform and
         // must not restart animation or the solver when the distance changes.
         if (auto* SkeletalMesh = Cast<USkeletalMeshComponent>(Mesh))
+        {
+            SkeletalMesh->bEnableUpdateRateOptimizations = false;
             SkeletalMesh->TickAnimation(0.f, false);
+        }
         Mesh->RefreshBoneTransforms();
         if (auto* Body = Cast<UMonsterCorpseMeshComponent>(Mesh))
             Body->BeginFrozenShadowCaching();

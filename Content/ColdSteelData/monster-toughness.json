@@ -196,6 +196,21 @@
       "elite": 400,
       "lord": 600,
       "boss": 1000
+    },
+    "magic_crystal_obelisk": {
+      "elite": 400,
+      "lord": 600,
+      "boss": 1000
+    },
+    "gantry_winch_juggernaut": {
+      "elite": 600,
+      "lord": 800,
+      "boss": 1000
+    },
+    "magic_crystal_construct": {
+      "elite": 600,
+      "lord": 800,
+      "boss": 1000
     }
   }
 }

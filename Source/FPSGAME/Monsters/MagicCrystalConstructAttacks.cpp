@@ -4,11 +4,15 @@
 #include "BlueCrystalResearcherAttacks.h"
 #include "DemolisherBombProjectile.h"
 #include "FPSCombatHealthComponent.h"
+#include "MagicCrystalConstructBoss.h"
 #include "MonsterCombatComponent.h"
+#include "MonsterSpellAim.h"
 #include "MonsterTargeting.h"
 #include "../Combat/CombatStatusFormula.h"
+#include "../Combat/RangedAttackQuery.h"
 #include "../Skills/EnemyAttackDamage.h"
 #include "../Skills/FPSFrostSurfaceMesh.h"
+#include "../Skills/FPSIceSpikeVolley.h"
 #include "../Skills/FPSIceWall.h"
 #include "../Skills/MagicOcclusion.h"
 #include "../WorldGeneration/FluidPresentationSubsystem.h"
@@ -44,6 +48,8 @@ namespace ConstructV3AttackAssets
 	const TCHAR* CrystalDomainFloorMatPath = TEXT("/Game/Monsters/MineZombies/MagicCrystalConstruct/Materials/M_MagicCrystalConstruct_CrystalDomainFloor.M_MagicCrystalConstruct_CrystalDomainFloor");
 	const TCHAR* CrystalMatPath            = TEXT("/Game/Monsters/MineZombies/BlueCrystalKnight/Materials/M_BlueCrystalKnight_Crystal.M_BlueCrystalKnight_Crystal");
 	const TCHAR* HostRockMatPath           = TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Materials/M_BlueCrystalSpider_HostRock.M_BlueCrystalSpider_HostRock");
+	const TCHAR* SpiderShockwaveMatPath    = TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Materials/M_BlueCrystalSpider_Shockwave.M_BlueCrystalSpider_Shockwave");
+	const TCHAR* ShardMeshPath             = TEXT("/Game/Skills/IceSpike/SM_IceShard.SM_IceShard");
 	const TCHAR* DebrisMeshPaths[4]        = {
 		TEXT("/Game/Monsters/MineZombies/MagicCrystalConstruct/Props/SM_MagicCrystalConstruct_Debris_01.SM_MagicCrystalConstruct_Debris_01"),
 		TEXT("/Game/Monsters/MineZombies/MagicCrystalConstruct/Props/SM_MagicCrystalConstruct_Debris_02.SM_MagicCrystalConstruct_Debris_02"),
@@ -106,17 +112,18 @@ AConstructPurpleVolleyArray::AConstructPurpleVolleyArray()
 	ConfigureNonShadowVfxPrim(SigilPlane, 7200.f);
 	SigilPlane->SetTranslucentSortPriority(4);
 
-	// Compliant shadowless purple sigil halo glow (ue5-lighting-workflow: k=7.2, NoShadow, InvExp=0.76)
+	// Compliant shadowless purple sigil halo glow (ue5-lighting-workflow: k=7.2, NoShadow, InvExp=0.76, scaled 1.25x)
+	constexpr float S = AMagicCrystalConstructBoss::ModelScale;
 	SigilGlowLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("SigilGlowLight"));
 	SigilGlowLight->SetupAttachment(Root);
 	SigilGlowLight->SetUseInverseSquaredFalloff(false);
 	SigilGlowLight->SetIntensityUnits(ELightUnits::Unitless);
 	SigilGlowLight->SetLightFalloffExponent(7.2f);
-	SigilGlowLight->SetAttenuationRadius(440.f);
+	SigilGlowLight->SetAttenuationRadius(440.f * S);
 	SigilGlowLight->SetIntensity(0.f);
 	SigilGlowLight->SetLightColor(FLinearColor(0.64f, 0.18f, 1.0f, 1.f));
-	SigilGlowLight->SetSourceRadius(36.f);
-	SigilGlowLight->SetSoftSourceRadius(72.f);
+	SigilGlowLight->SetSourceRadius(36.f * S);
+	SigilGlowLight->SetSoftSourceRadius(72.f * S);
 	SigilGlowLight->SetSpecularScale(0.18f);
 	SigilGlowLight->SetInverseExposureBlend(0.76f);
 	SigilGlowLight->SetCastShadows(false);
@@ -132,6 +139,8 @@ void AConstructPurpleVolleyArray::GatherAssetPaths(TArray<FSoftObjectPath>& Out,
 	Out.AddUnique(FSoftObjectPath(ConstructV3AttackAssets::PurpleSigilTexPath));
 	Out.AddUnique(FSoftObjectPath(ConstructV3AttackAssets::PurpleSigilMatPath));
 	Out.AddUnique(FSoftObjectPath(ConstructV3AttackAssets::CrystalMatPath));
+	Out.AddUnique(FSoftObjectPath(ConstructV3AttackAssets::SpiderShockwaveMatPath));
+	Out.AddUnique(FSoftObjectPath(ConstructV3AttackAssets::ShardMeshPath));
 	for (const TCHAR* P : ConstructV3AttackAssets::SpikeMeshes) Out.AddUnique(FSoftObjectPath(P));
 	Out.AddUnique(FSoftObjectPath(ConstructV3AttackAssets::ImpactParticlePath));
 	Out.AddUnique(FSoftObjectPath(ConstructV3AttackAssets::NeedleFireSfxPath));
@@ -210,6 +219,14 @@ void AConstructPurpleVolleyArray::EndPlay(const EEndPlayReason::Type Reason)
 		CleanupBoltVisual(B);
 	}
 	ActiveBolts.Reset();
+	for (FImpactBurstRing& R : ImpactBurstRings)
+	{
+		if (UStaticMeshComponent* Comp = R.Mesh.Get())
+		{
+			Comp->DestroyComponent();
+		}
+	}
+	ImpactBurstRings.Reset();
 	Super::EndPlay(Reason);
 }
 
@@ -218,11 +235,15 @@ void AConstructPurpleVolleyArray::EnsureVisualAssets()
 	if (bVisualsInit || GetNetMode() == NM_DedicatedServer) return;
 	bVisualsInit = true;
 
+	PlaneMeshAsset = LoadObject<UStaticMesh>(nullptr, ConstructV3AttackAssets::PlaneMeshPath);
+	ShardMeshAsset = LoadObject<UStaticMesh>(nullptr, ConstructV3AttackAssets::ShardMeshPath);
+	ShockwaveMat   = LoadObject<UMaterialInterface>(nullptr, ConstructV3AttackAssets::SpiderShockwaveMatPath);
+
 	if (SigilPlane)
 	{
-		if (UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, ConstructV3AttackAssets::PlaneMeshPath))
+		if (PlaneMeshAsset)
 		{
-			SigilPlane->SetStaticMesh(Plane);
+			SigilPlane->SetStaticMesh(PlaneMeshAsset);
 		}
 		if (UMaterialInterface* BaseMat = LoadObject<UMaterialInterface>(nullptr, ConstructV3AttackAssets::PurpleSigilMatPath))
 		{
@@ -232,7 +253,8 @@ void AConstructPurpleVolleyArray::EnsureVisualAssets()
 			SigilMID->SetScalarParameterValue(TEXT("Fade"), 0.f);
 			SigilMID->SetScalarParameterValue(TEXT("PulseFlash"), 0.f);
 		}
-		SigilPlane->SetRelativeScale3D(FVector(3.85f, 3.85f, 1.f)); // 385 cm towering purple astrolabe!
+		constexpr float S = AMagicCrystalConstructBoss::ModelScale;
+		SigilPlane->SetRelativeScale3D(FVector(3.85f * S, 3.85f * S, 1.f)); // 481 cm towering purple astrolabe (1.25x)!
 	}
 
 	SpikeMeshVariants.Reset();
@@ -270,8 +292,9 @@ void AConstructPurpleVolleyArray::ComputePortalOriginAndBasis(FVector& OutCenter
 	OutFwd   = Fwd;
 	OutUp    = FVector::UpVector;
 	OutRight = FVector::CrossProduct(OutUp, OutFwd).GetSafeNormal();
-	// Mount vertically behind the Boss's 12 floating crystal wings!
-	OutCenter = BossLoc - OutFwd * 88.f + FVector(0.f, 0.f, 162.f);
+	// Mount vertically behind the Boss's 12 floating crystal wings (scaled 1.25x)!
+	constexpr float S = AMagicCrystalConstructBoss::ModelScale;
+	OutCenter = BossLoc - OutFwd * (88.f * S) + FVector(0.f, 0.f, 162.f * S);
 }
 
 void AConstructPurpleVolleyArray::UpdateArrayTransform(float DeltaSeconds)
@@ -305,14 +328,15 @@ void AConstructPurpleVolleyArray::UpdateArrayTransform(float DeltaSeconds)
 	}
 	if (SigilGlowLight)
 	{
-		SigilGlowLight->SetWorldLocation(Center + Fwd * 25.f);
+		SigilGlowLight->SetWorldLocation(Center + Fwd * (25.f * AMagicCrystalConstructBoss::ModelScale));
 		SigilGlowLight->SetIntensity((2.4f + 2.2f * PulseFlash) * Fade);
 	}
 }
 
-void AConstructPurpleVolleyArray::SpawnBoltLocalOrAuthority(const FVector& SpawnPos, const FVector& Dir, bool bIsAuthority, int32 PortalIndex)
+void AConstructPurpleVolleyArray::SpawnBoltLocalOrAuthority(uint16 BoltId, const FVector& SpawnPos, const FVector& Dir, bool bIsAuthority, int32 PortalIndex)
 {
 	FActiveBolt Bolt;
+	Bolt.BoltId     = BoltId;
 	Bolt.Position   = SpawnPos;
 	Bolt.Velocity   = Dir.GetSafeNormal() * BoltSpeed;
 	Bolt.Age        = 0.f;
@@ -330,7 +354,7 @@ void AConstructPurpleVolleyArray::SpawnBoltLocalOrAuthority(const FVector& Spawn
 		FRotator Rot = Dir.Rotation();
 		Rot.Roll += float(PortalIndex) * 47.f;
 		Comp->SetWorldLocationAndRotation(SpawnPos, Rot);
-		Comp->SetWorldScale3D(FVector(1.30f, 1.05f, 1.05f));
+		Comp->SetWorldScale3D(FVector(1.30f, 1.05f, 1.05f) * AMagicCrystalConstructBoss::ModelScale);
 		Comp->RegisterComponent();
 		Bolt.Visual = Comp;
 	}
@@ -338,7 +362,7 @@ void AConstructPurpleVolleyArray::SpawnBoltLocalOrAuthority(const FVector& Spawn
 	ActiveBolts.Add(Bolt);
 }
 
-void AConstructPurpleVolleyArray::MulticastFireCrystalBolt_Implementation(FVector_NetQuantize SpawnPos, FVector_NetQuantizeNormal Dir, uint8 PortalIndex)
+void AConstructPurpleVolleyArray::MulticastFireCrystalBolt_Implementation(uint16 BoltId, FVector_NetQuantize SpawnPos, FVector_NetQuantizeNormal Dir, uint8 PortalIndex)
 {
 	if (GetNetMode() == NM_DedicatedServer) return;
 	EnsureVisualAssets();
@@ -347,7 +371,7 @@ void AConstructPurpleVolleyArray::MulticastFireCrystalBolt_Implementation(FVecto
 	// Dedicated clients spawn visual-only bolts; ListenServer already spawned visual inside Authority bolt!
 	if (!HasAuthority())
 	{
-		SpawnBoltLocalOrAuthority(FVector(SpawnPos), FVector(Dir), false, int32(PortalIndex));
+		SpawnBoltLocalOrAuthority(BoltId, FVector(SpawnPos), FVector(Dir), false, int32(PortalIndex));
 	}
 	if (FireSound)
 	{
@@ -355,22 +379,100 @@ void AConstructPurpleVolleyArray::MulticastFireCrystalBolt_Implementation(FVecto
 	}
 }
 
-void AConstructPurpleVolleyArray::MulticastBoltImpact_Implementation(FVector_NetQuantize ImpactPos)
+void AConstructPurpleVolleyArray::EmitBoltShatterLocal(const FVector& Pos, const FVector& Normal, bool bHitTarget)
 {
-	if (GetNetMode() == NM_DedicatedServer || !GetWorld()) return;
-	const FVector Pos(ImpactPos);
+	UWorld* World = GetWorld();
+	if (GetNetMode() == NM_DedicatedServer || !World) return;
+	EnsureVisualAssets();
+
+	const FVector Norm = Normal.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
+	constexpr float S = AMagicCrystalConstructBoss::ModelScale;
+
+	// 1) High-visibility crystal shatter particle burst oriented along impact normal
 	if (ImpactParticles)
 	{
-		UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ImpactParticles, Pos, FRotator::ZeroRotator, FVector(0.75f), true);
+		const float ParticleScale = (bHitTarget ? 1.55f : 1.05f) * S;
+		UGameplayStatics::SpawnEmitterAtLocation(World, ImpactParticles, Pos, Norm.Rotation(), FVector(ParticleScale), true, EPSCPoolMethod::AutoRelease);
 	}
-	if (auto* Fluid = GetWorld()->GetSubsystem<UFluidPresentationSubsystem>())
+
+	// 2) 12x 3D tumbling sapphire crystal shards bursting violently outward (`AFPSIceSpikeFragments`, +0 MB VRAM!)
+	if (ShardMeshAsset && CrystalMat)
 	{
-		Fluid->EmitColdImpact(Pos, FVector::UpVector);
+		FActorSpawnParameters SP;
+		SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		if (auto* Frags = World->SpawnActor<AFPSIceSpikeFragments>(Pos, FRotator::ZeroRotator, SP))
+		{
+			Frags->SetActorScale3D(FVector((bHitTarget ? 1.12f : 0.85f) * S));
+			Frags->Setup(ShardMeshAsset, CrystalMat, Norm);
+			Frags->ForEachComponent<UStaticMeshComponent>(false, [](UStaticMeshComponent* Comp)
+			{
+				ConfigureNonShadowVfxPrim(Comp, 4800.f);
+			});
+		}
+	}
+
+	// 3) Lightweight expanding sapphire fracture shock-ring facing outward from impact (shadowless, zero extra Actor/Light!)
+	if (PlaneMeshAsset && ShockwaveMat && ImpactBurstRings.Num() < 12)
+	{
+		auto* RingComp = NewObject<UStaticMeshComponent>(this);
+		RingComp->SetupAttachment(Root);
+		ConfigureNonShadowVfxPrim(RingComp, 5200.f);
+		RingComp->SetStaticMesh(PlaneMeshAsset);
+		RingComp->SetTranslucentSortPriority(5);
+		const FQuat RingRot = FRotationMatrix::MakeFromZ(Norm).ToQuat();
+		const float StartS = (bHitTarget ? 0.36f : 0.24f) * S;
+		const float EndS   = (bHitTarget ? 1.65f : 1.05f) * S;
+		RingComp->SetWorldLocationAndRotation(Pos + Norm * 6.f, RingRot);
+		RingComp->SetWorldScale3D(FVector(StartS, StartS, 1.f));
+		UMaterialInstanceDynamic* RingMID = RingComp->CreateDynamicMaterialInstance(0, ShockwaveMat);
+		if (RingMID)
+		{
+			RingMID->SetScalarParameterValue(TEXT("Progress"), 0.f);
+			RingMID->SetScalarParameterValue(TEXT("Opacity"), bHitTarget ? 1.f : 0.72f);
+		}
+		RingComp->RegisterComponent();
+
+		FImpactBurstRing Ring;
+		Ring.Mesh = RingComp;
+		Ring.MID = RingMID;
+		Ring.Age = 0.f;
+		Ring.Duration = bHitTarget ? 0.24f : 0.18f;
+		Ring.StartScale = StartS;
+		Ring.EndScale = EndS;
+		ImpactBurstRings.Add(Ring);
+	}
+
+	// 4) Cold cryo mist splash + crisp spatialized crystal shatter audio
+	if (auto* Fluid = World->GetSubsystem<UFluidPresentationSubsystem>())
+	{
+		Fluid->EmitColdImpact(Pos, Norm);
 	}
 	if (ImpactSound)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, ImpactSound, Pos, 0.58f, FMath::FRandRange(1.02f, 1.18f));
+		UGameplayStatics::PlaySoundAtLocation(
+			this, ImpactSound, Pos, bHitTarget ? 0.92f : 0.62f, FMath::FRandRange(0.94f, 1.12f), 0.f, FireAttenuation);
 	}
+}
+
+void AConstructPurpleVolleyArray::MulticastBoltImpact_Implementation(uint16 BoltId, FVector_NetQuantize ImpactPos, FVector_NetQuantizeNormal ImpactNormal, bool bHitTarget)
+{
+	if (GetNetMode() == NM_DedicatedServer || !GetWorld()) return;
+
+	// Immediately retire matching remote-client visual bolt at the authoritative impact point
+	if (!HasAuthority())
+	{
+		for (int32 I = ActiveBolts.Num() - 1; I >= 0; --I)
+		{
+			if (ActiveBolts[I].BoltId == BoltId)
+			{
+				CleanupBoltVisual(ActiveBolts[I]);
+				ActiveBolts.RemoveAtSwap(I);
+				break;
+			}
+		}
+	}
+
+	EmitBoltShatterLocal(FVector(ImpactPos), FVector(ImpactNormal), bHitTarget);
 }
 
 void AConstructPurpleVolleyArray::CleanupBoltVisual(FActiveBolt& Bolt)
@@ -382,13 +484,87 @@ void AConstructPurpleVolleyArray::CleanupBoltVisual(FActiveBolt& Bolt)
 	Bolt.Visual.Reset();
 }
 
+void AConstructPurpleVolleyArray::StepImpactBurstRings(float DeltaSeconds)
+{
+	for (int32 I = ImpactBurstRings.Num() - 1; I >= 0; --I)
+	{
+		FImpactBurstRing& R = ImpactBurstRings[I];
+		R.Age += DeltaSeconds;
+		UStaticMeshComponent* Comp = R.Mesh.Get();
+		if (!Comp || R.Age >= R.Duration)
+		{
+			if (Comp) Comp->DestroyComponent();
+			ImpactBurstRings.RemoveAtSwap(I);
+			continue;
+		}
+		const float T = FMath::Clamp(R.Age / FMath::Max(0.05f, R.Duration), 0.f, 1.f);
+		const float Ease = 1.f - FMath::Pow(1.f - T, 2.3f);
+		const float CurS = FMath::Lerp(R.StartScale, R.EndScale, Ease);
+		Comp->SetWorldScale3D(FVector(CurS, CurS, 1.f));
+		if (UMaterialInstanceDynamic* MID = R.MID.Get())
+		{
+			const float Op = (T < 0.55f) ? 1.f : FMath::Clamp(1.f - (T - 0.55f) / 0.45f, 0.f, 1.f);
+			MID->SetScalarParameterValue(TEXT("Progress"), T);
+			MID->SetScalarParameterValue(TEXT("Opacity"), Op);
+		}
+	}
+}
+
+bool AConstructPurpleVolleyArray::SweepBoltSegment(UWorld* World, const FVector& Start, const FVector& End, float SweepRadius, FHitResult& OutHit) const
+{
+	if (!World) return false;
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(ConstructPurpleVolleyBolt), false, this);
+	if (IsValid(Caster.Get())) Query.AddIgnoredActor(Caster.Get());
+
+	// Multi-object sweep (WorldStatic + WorldDynamic + Pawn + PhysicsBody):
+	// CRITICAL: Player capsules use UE "Pawn" profile which ignores ECC_Visibility!
+	// Sweeping object types guarantees reliable hits on foot players, mounted horses, Allied Anna/Pavel, IceWalls & cover!
+	FCollisionObjectQueryParams Objects;
+	Objects.AddObjectTypesToQuery(ECC_WorldStatic);
+	Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
+	Objects.AddObjectTypesToQuery(ECC_Pawn);
+	Objects.AddObjectTypesToQuery(ECC_PhysicsBody);
+
+	TArray<FHitResult> Contacts;
+	RangedAttackQuery::SweepObjects(World, Caster.Get(), Contacts, Start, End, FQuat::Identity, Objects, FCollisionShape::MakeSphere(SweepRadius), Query);
+
+	bool bFound = false;
+	for (const FHitResult& Contact : Contacts)
+	{
+		const UPrimitiveComponent* Comp = Contact.GetComponent();
+		AActor* HitActor = Contact.GetActor();
+		if (!Comp || !IsValid(HitActor)) continue;
+
+		AActor* Recipient = MonsterTargeting::DamageRecipient(HitActor);
+		const APawn* RecipientPawn = Cast<APawn>(Recipient);
+		const APawn* RawPawn = Cast<APawn>(HitActor);
+
+		const bool bOpponentBody = RecipientPawn && MonsterTargeting::IsOpponentPawn(RecipientPawn)
+			&& (Comp == HitActor->GetRootComponent());
+		const auto* IceWall = Cast<AFPSIceWall>(HitActor);
+		const bool bSolidIceWall = IceWall && IceWall->IsSolid();
+
+		if (!bOpponentBody && !bSolidIceWall && Comp->GetCollisionResponseToChannel(ECC_Visibility) != ECR_Block)
+			continue;
+		// Pass cleanly through fellow hostile monsters or non-root pawn sub-components
+		if (RawPawn && !bOpponentBody)
+			continue;
+
+		if (!bFound || Contact.Time < OutHit.Time)
+		{
+			OutHit = Contact;
+			bFound = true;
+		}
+	}
+	return bFound;
+}
+
 void AConstructPurpleVolleyArray::StepBolts(float DeltaSeconds)
 {
 	UWorld* World = GetWorld();
 	if (!World) return;
 
-	FCollisionQueryParams Query(SCENE_QUERY_STAT(ConstructPurpleVolleyBolt), false, this);
-	if (IsValid(Caster.Get())) Query.AddIgnoredActor(Caster.Get());
+	constexpr float BoltSweepRadius = 11.f * AMagicCrystalConstructBoss::ModelScale; // 13.75 cm matching 1.25x bolt girth
 
 	for (int32 I = ActiveBolts.Num() - 1; I >= 0; --I)
 	{
@@ -405,37 +581,48 @@ void AConstructPurpleVolleyArray::StepBolts(float DeltaSeconds)
 		const FVector End   = Start + B.Velocity * DeltaSeconds;
 
 		FHitResult Hit;
-		bool bHit = World->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Query);
-		if (bHit && Hit.GetActor())
+		if (SweepBoltSegment(World, Start, End, BoltSweepRadius, Hit))
 		{
-			AActor* HitActor = Hit.GetActor();
-			// Pass cleanly through fellow hostile monsters (never friendly-fire summoned OreSpiders!)
-			if (HitActor->FindComponentByClass<UMonsterCombatComponent>() != nullptr && !HitActor->ActorHasTag(TEXT("Friendly")))
-			{
-				bHit = false;
-			}
-		}
+			const FVector Dir = B.Velocity.GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
+			const FVector ImpactPos = Hit.ImpactPoint.IsNearlyZero() ? Start : FVector(Hit.ImpactPoint);
+			const FVector ImpactNormal = Hit.ImpactNormal.IsNearlyZero() ? -Dir : FVector(Hit.ImpactNormal).GetSafeNormal();
 
-		if (bHit)
-		{
-			B.bAlive = false;
-			if (B.bAuthority && HasAuthority() && IsValid(Hit.GetActor()))
+			if (B.bAuthority && HasAuthority())
 			{
-				const FVector Dir = B.Velocity.GetSafeNormal();
-				// Magic Damage (`UStatusMagicDamage`) -> benefits from Magic Def & Skill 2's 3-stack Magic Vulnerability!
-				UGameplayStatics::ApplyPointDamage(
-					Hit.GetActor(),
-					DamagePerBolt,
-					Dir,
-					Hit,
-					CasterController.Get(),
-					IsValid(Caster.Get()) ? static_cast<AActor*>(Caster.Get()) : static_cast<AActor*>(this),
-					UStatusMagicDamage::StaticClass());
-				MulticastBoltImpact(Hit.ImpactPoint);
+				B.bAlive = false;
+				AActor* HitActor = Hit.GetActor();
+				AActor* Recipient = IsValid(HitActor) ? MonsterTargeting::DamageRecipient(HitActor) : nullptr;
+				AActor* Causer = IsValid(Caster.Get()) ? static_cast<AActor*>(Caster.Get()) : static_cast<AActor*>(this);
+				bool bHitTarget = false;
+
+				if (auto* Wall = Cast<AFPSIceWall>(Recipient); Wall && Wall->IsSolid())
+				{
+					bHitTarget = true;
+					UGameplayStatics::ApplyPointDamage(
+						Wall, DamagePerBolt * 1.35f, Dir, Hit, CasterController.Get(), Causer, UStatusMagicDamage::StaticClass());
+				}
+				else if (APawn* VictimPawn = Cast<APawn>(Recipient); IsValid(VictimPawn) && MonsterTargeting::IsLivingOpponent(VictimPawn) && VictimPawn->CanBeDamaged())
+				{
+					bHitTarget = true;
+					// Magic Damage (`UStatusMagicDamage`) -> benefits from Magic Def & Skill 2's 3-stack Magic Vulnerability!
+					UGameplayStatics::ApplyPointDamage(
+						VictimPawn, DamagePerBolt, Dir, Hit, CasterController.Get(), Causer, UStatusMagicDamage::StaticClass());
+				}
+
+				MulticastBoltImpact(B.BoltId, ImpactPos, ImpactNormal, bHitTarget);
+				CleanupBoltVisual(B);
+				ActiveBolts.RemoveAtSwap(I);
+				continue;
 			}
-			CleanupBoltVisual(B);
-			ActiveBolts.RemoveAtSwap(I);
-			continue;
+			else if (!HasAuthority())
+			{
+				// Remote client visual bolt: stop visually right at impact instead of flying through walls/players
+				// while waiting for the authoritative MulticastBoltImpact shatter RPC.
+				B.bAlive = false;
+				CleanupBoltVisual(B);
+				ActiveBolts.RemoveAtSwap(I);
+				continue;
+			}
 		}
 
 		B.Position = End;
@@ -489,11 +676,25 @@ void AConstructPurpleVolleyArray::Tick(float DeltaSeconds)
 			FVector Center, Fwd, Right, Up;
 			ComputePortalOriginAndBasis(Center, Fwd, Right, Up);
 
-			// Pick one of the 12 amethyst portal medallions around the sigil ring (golden-angle non-repetitive order)
+			// Pick one of the 12 amethyst portal medallions around the 1.25x sigil ring (golden-angle non-repetitive order)
+			constexpr float S = AMagicCrystalConstructBoss::ModelScale;
 			const int32 PortalIdx = (FiredCount * 5) % 12;
 			const float Ang = float(PortalIdx) * (TWO_PI / 12.f) + Age * 0.24f;
-			const float Rad = (FiredCount & 1) ? 156.f : 118.f;
-			const FVector SpawnPos = Center + Right * (FMath::Cos(Ang) * Rad) + Up * (FMath::Sin(Ang) * Rad) + Fwd * 18.f;
+			const float Rad = ((FiredCount & 1) ? 156.f : 118.f) * S;
+			FVector SpawnPos = Center + Right * (FMath::Cos(Ang) * Rad) + Up * (FMath::Sin(Ang) * Rad) + Fwd * (18.f * S);
+
+			// Guard against spawning embedded inside a cave wall when Boss backs up tightly against cavern geometry
+			if (const APawn* C = Caster.Get())
+			{
+				const FVector SafeRef = C->GetActorLocation() + FVector(0.f, 0.f, 120.f * S);
+				FHitResult WallCheck;
+				FCollisionQueryParams WallQ(SCENE_QUERY_STAT(ConstructPurpleVolleySpawnClear), false, this);
+				WallQ.AddIgnoredActor(C);
+				if (GetWorld()->LineTraceSingleByChannel(WallCheck, SafeRef, SpawnPos, ECC_WorldStatic, WallQ) && WallCheck.bBlockingHit)
+				{
+					SpawnPos = WallCheck.ImpactPoint - (SpawnPos - SafeRef).GetSafeNormal() * 24.f;
+				}
+			}
 
 			// Re-acquire nearest living opponent if current TargetActor died mid-10s volley (MP teammates / Allied Anna)
 			APawn* LiveTarget = Cast<APawn>(TargetActor.Get());
@@ -517,26 +718,40 @@ void AConstructPurpleVolleyArray::Tick(float DeltaSeconds)
 				LiveTarget = BestOpp;
 			}
 
-			// STRICT ZERO-LEAD AIMING: directly read live current position of target (NO velocity prediction!)
+			// Ballistic intercept lead prediction (`MonsterSpellAim::LaunchAim`, straight flight -> Gravity=0)
+			// with wall-clamping and 1.0x/0.5x/0.0x cover fallback!
 			FVector AimPt = Center + Fwd * 1200.f;
-			if (const AActor* T = TargetActor.Get(); IsValid(T))
+			if (const APawn* TPawn = Cast<APawn>(TargetActor.Get()); IsValid(TPawn))
+			{
+				const APawn* Body = MonsterTargeting::ContactBody(TPawn);
+				FVector BasePt = Body ? Body->GetActorLocation() : TPawn->GetActorLocation();
+				if (Cast<ACharacter>(Body ? Body : TPawn)) BasePt.Z += 18.f;
+				AimPt = IsValid(Caster.Get())
+					? MonsterSpellAim::LaunchAim(Caster.Get(), TPawn, SpawnPos, BasePt, BoltSpeed, 3200.f, 0.f)
+					: BasePt;
+			}
+			else if (const AActor* T = TargetActor.Get(); IsValid(T))
 			{
 				AimPt = T->GetActorLocation();
-				if (Cast<ACharacter>(T)) AimPt.Z += 18.f;
 			}
 			const FVector Dir = (AimPt - SpawnPos).GetSafeNormal();
 			if (!Dir.IsNearlyZero())
 			{
-				SpawnBoltLocalOrAuthority(SpawnPos, Dir, true, PortalIdx);
-				MulticastFireCrystalBolt(SpawnPos, Dir, uint8(PortalIdx));
+				const uint16 BoltId = ++NextBoltId;
+				SpawnBoltLocalOrAuthority(BoltId, SpawnPos, Dir, true, PortalIdx);
+				MulticastFireCrystalBolt(BoltId, SpawnPos, Dir, uint8(PortalIdx));
 			}
 			++FiredCount;
 		}
 	}
 
 	StepBolts(DeltaSeconds);
+	if (GetNetMode() != NM_DedicatedServer)
+	{
+		StepImpactBurstRings(DeltaSeconds);
+	}
 
-	if (HasAuthority() && FadeOutAge >= FadeOutSeconds && ActiveBolts.IsEmpty())
+	if (HasAuthority() && FadeOutAge >= FadeOutSeconds && ActiveBolts.IsEmpty() && ImpactBurstRings.IsEmpty())
 	{
 		Destroy();
 	}
@@ -600,7 +815,7 @@ void AConstructGlacialDomainAttack::ConfigureAndStart(
 	CasterController = InCaster ? InCaster->GetController() : nullptr;
 	NetCenter = InGroundCenter;
 	NetNormal = InGroundNormal.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
-	RadiusCM = FMath::Clamp(InRadiusCM, 260.f, 900.f);
+	RadiusCM = FMath::Clamp(InRadiusCM, 260.f, 1050.f);
 	WindupSeconds = FMath::Clamp(InWindupSeconds, 0.5f, 2.5f);
 	ExpandSeconds = 0.42f;
 	DamageAmount = FMath::Max(1.f, InDamage);
@@ -793,6 +1008,7 @@ void AConstructGlacialDomainAttack::BuildEruptionVisuals()
 	const int32 HeroBuckets = FMath::Min(3, SpikeISMs.Num());
 	const int32 FangBucket  = (SpikeISMs.Num() >= 4) ? 3 : (SpikeISMs.Num() - 1);
 	const float BaseAngle   = Rng.FRandRange(0.f, TWO_PI);
+	const float SpireScale  = FMath::Max(1.f, RadiusCM / 560.f);
 
 	auto PlaceSpire = [&](float RadialFrac, float AngleRad, float HeightM, float WidthM, float TiltOutDeg, int32 Bucket, bool bHero)
 	{
@@ -814,10 +1030,10 @@ void AConstructGlacialDomainAttack::BuildEruptionVisuals()
 			* FQuat::FindBetweenNormals(FVector::UpVector, Up)).GetNormalized();
 
 		FRadialConeSpire S;
-		S.BasePos = Sample - Nrm * (6.f + WidthM * 3.f);
+		S.BasePos = Sample - Nrm * (6.f + WidthM * SpireScale * 3.f);
 		S.Rotation = Rot;
-		S.FullScale = FVector(WidthM, WidthM * Rng.FRandRange(0.90f, 1.12f), HeightM);
-		S.TriggerRadius = FMath::Max(48.f, Dist);
+		S.FullScale = FVector(WidthM, WidthM * Rng.FRandRange(0.90f, 1.12f), HeightM) * SpireScale;
+		S.TriggerRadius = FMath::Max(48.f * SpireScale, Dist);
 		S.RiseSeconds = Rng.FRandRange(0.085f, 0.13f);
 		S.HoldSeconds = 1.28f + Rng.FRandRange(-0.10f, 0.18f);
 		S.MeshBucket = FMath::Clamp(Bucket, 0, SpikeISMs.Num() - 1);
@@ -875,7 +1091,8 @@ void AConstructGlacialDomainAttack::UpdateEruptionVisuals(float DeltaSeconds, fl
 	{
 		const float RingR = FMath::Max(45.f, CurrRadius);
 		const float S = RingR / 100.f;
-		ShockRing->SetWorldScale3D(FVector(S, S, FMath::Lerp(1.1f, 0.45f, WaveFrac)));
+		const float ZScale = FMath::Max(1.f, RadiusCM / 560.f);
+		ShockRing->SetWorldScale3D(FVector(S, S, FMath::Lerp(1.1f, 0.45f, WaveFrac) * ZScale));
 		ShockRingMID->SetScalarParameterValue(TEXT("WaveProgress"), WaveFrac);
 		ShockRingMID->SetScalarParameterValue(TEXT("Fade"), FMath::Clamp(1.f - CurEruptAge / 0.65f, 0.f, 1.f));
 	}
@@ -947,6 +1164,7 @@ void AConstructGlacialDomainAttack::StepWaveAuthority(float PrevRadius, float Cu
 	const FVector Center(NetCenter);
 	const FVector Norm = FVector(NetNormal).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
 	AActor* Causer = IsValid(Caster.Get()) ? static_cast<AActor*>(Caster.Get()) : static_cast<AActor*>(this);
+	const float DomainScale = FMath::Max(1.f, RadiusCM / 560.f);
 
 	// 1) Shatter overlapping player IceWalls as wave sweeps across them
 	{
@@ -955,7 +1173,7 @@ void AConstructGlacialDomainAttack::StepWaveAuthority(float PrevRadius, float Cu
 		FCollisionObjectQueryParams WallObj;
 		WallObj.AddObjectTypesToQuery(ECC_WorldDynamic);
 		WallObj.AddObjectTypesToQuery(ECC_WorldStatic);
-		if (GetWorld()->OverlapMultiByObjectType(WallOvs, Center + FVector(0.f, 0.f, 70.f), FQuat::Identity, WallObj, FCollisionShape::MakeSphere(CurrRadius + 40.f), WallQuery))
+		if (GetWorld()->OverlapMultiByObjectType(WallOvs, Center + FVector(0.f, 0.f, 70.f), FQuat::Identity, WallObj, FCollisionShape::MakeSphere(CurrRadius + 40.f * DomainScale), WallQuery))
 		{
 			for (const FOverlapResult& Ov : WallOvs)
 			{
@@ -972,7 +1190,7 @@ void AConstructGlacialDomainAttack::StepWaveAuthority(float PrevRadius, float Cu
 
 	// 2) Hostile-only expanding wave AOE Magic Damage + 5s Slow + 3 stacks Magic Vulnerability!
 	TArray<APawn*> Opponents;
-	MonsterTargeting::GatherAreaOpponents(GetWorld(), Center, CurrRadius + 85.f, Opponents);
+	MonsterTargeting::GatherAreaOpponents(GetWorld(), Center, CurrRadius + 85.f * DomainScale, Opponents);
 
 	FCollisionQueryParams OcclQuery(SCENE_QUERY_STAT(ConstructGlacialOccl), false, this);
 	if (IsValid(Caster.Get())) OcclQuery.AddIgnoredActor(Caster.Get());
@@ -988,7 +1206,7 @@ void AConstructGlacialDomainAttack::StepWaveAuthority(float PrevRadius, float Cu
 		if (Body) Body->GetSimpleCollisionCylinder(BodyR, BodyHalfH);
 		const FVector BodyLoc = Body ? Body->GetActorLocation() : Candidate->GetActorLocation();
 		const FVector FeetLoc = BodyLoc - FVector(0.f, 0.f, BodyHalfH);
-		if (FMath::Abs(FeetLoc.Z - Center.Z) > 220.f) continue;
+		if (FMath::Abs(FeetLoc.Z - Center.Z) > 220.f * DomainScale) continue;
 
 		const float Dist2D = FMath::Max(0.f, FVector::Dist2D(BodyLoc, Center) - BodyR);
 		if (Dist2D > CurrRadius) continue;
@@ -1047,6 +1265,12 @@ void AConstructGlacialDomainAttack::Tick(float DeltaSeconds)
 		const float P = FMath::Clamp(Age / FMath::Max(0.1f, WindupSeconds), 0.f, 1.f);
 		if (GetNetMode() != NM_DedicatedServer)
 		{
+			// Remote client late-bunch safety: build windup sigil/ring/mist once NetCenter arrives if missed in BeginPlay.
+			if (!bWindupBuilt && !NetCenter.IsNearlyZero())
+			{
+				SetActorLocation(FVector(NetCenter));
+				BuildWindupVisuals();
+			}
 			if (WarningRing && WarningRing->IsVisible())
 			{
 				ADemolisherBombProjectile::UpdateGroundWarningMaterial(WarningRing, P, P > 0.72f ? 1.f : 0.f, RadiusCM);
@@ -1070,7 +1294,7 @@ void AConstructGlacialDomainAttack::Tick(float DeltaSeconds)
 			PrevWaveRadius = 0.f;
 			ForceNetUpdate();
 			if (GetNetMode() != NM_DedicatedServer) BuildEruptionVisuals();
-			const float FirstR = FMath::Min(RadiusCM, 150.f);
+			const float FirstR = FMath::Min(RadiusCM, 150.f * FMath::Max(1.f, RadiusCM / 560.f));
 			StepWaveAuthority(0.f, FirstR);
 			PrevWaveRadius = FirstR;
 		}
@@ -1125,17 +1349,17 @@ AConstructCrystalGreatswordAttack::AConstructCrystalGreatswordAttack()
 	TrailGhostB->SetRelativeScale3D(FVector(SwordScale));
 	TrailGhostB->SetVisibility(false);
 
-	// Shadowless compliant sapphire scorch afterglow light (ue5-lighting-workflow: k=7.2, NoShadow, InvExp=0.76)
+	// Shadowless compliant sapphire scorch afterglow light (ue5-lighting-workflow: k=7.2, NoShadow, InvExp=0.76, scaled 1.25x)
 	ScorchGlowLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("ScorchGlowLight"));
 	ScorchGlowLight->SetupAttachment(Root);
 	ScorchGlowLight->SetUseInverseSquaredFalloff(false);
 	ScorchGlowLight->SetIntensityUnits(ELightUnits::Unitless);
 	ScorchGlowLight->SetLightFalloffExponent(7.2f);
-	ScorchGlowLight->SetAttenuationRadius(480.f);
+	ScorchGlowLight->SetAttenuationRadius(480.f * AttackScale);
 	ScorchGlowLight->SetIntensity(0.f);
 	ScorchGlowLight->SetLightColor(FLinearColor(0.18f, 0.62f, 1.0f, 1.f));
-	ScorchGlowLight->SetSourceRadius(36.f);
-	ScorchGlowLight->SetSoftSourceRadius(72.f);
+	ScorchGlowLight->SetSourceRadius(36.f * AttackScale);
+	ScorchGlowLight->SetSoftSourceRadius(72.f * AttackScale);
 	ScorchGlowLight->SetSpecularScale(0.22f);
 	ScorchGlowLight->SetInverseExposureBlend(0.76f);
 	ScorchGlowLight->SetCastShadows(false);
@@ -1290,30 +1514,30 @@ void AConstructCrystalGreatswordAttack::EnsureVisualsBuilt()
 
 	const FVector BossBase = NetBossOrigin.IsNearlyZero() ? FVector(NetImpactPoint) : FVector(NetBossOrigin);
 	const FVector Fwd = FVector(NetCleaveForward).GetSafeNormal2D(UE_SMALL_NUMBER, FVector::ForwardVector);
-	const FVector TrenchCenter = BossBase + Fwd * 585.f;
+	const FVector TrenchCenter = BossBase + Fwd * (585.f * AttackScale);
 
-	// Elongated terrain-conforming ground cleave telegraph covering the full 8.8 m x 3.2 m strike trench!
+	// Elongated terrain-conforming ground cleave telegraph covering the full 11.0 m x 4.1 m (1.25x) strike trench!
 	if (UMaterialInterface* WarnMat = ADemolisherBombProjectile::ResolveWarningZoneMaterial())
 	{
 		WarningZoneMesh = FrostSurfaceMesh::BuildConformingDisc(
 			this, Root, Caster.Get(), TrenchCenter, Fwd,
-			440.f, 165.f, WarnMat, WarningZoneMID, 40, 10, true, 3.8f);
-		ConfigureNonShadowVfxPrim(WarningZoneMesh, 8200.f);
+			440.f * AttackScale, 165.f * AttackScale, WarnMat, WarningZoneMID, 40, 10, true, 3.8f);
+		ConfigureNonShadowVfxPrim(WarningZoneMesh, 8800.f);
 	}
 
-	// Airborne inward-suction sapphire mist coalescing high above the Boss around the 3x colossal greatsword!
+	// Airborne inward-suction sapphire mist coalescing high above the Boss around the 3.75x colossal greatsword!
 	if (UNiagaraSystem* MistSys = LoadObject<UNiagaraSystem>(nullptr, FrostSurfaceMesh::InwardMistPath))
 	{
-		const FVector AirCenter = BossBase + Fwd * 20.f + FVector(0.f, 0.f, 595.f);
+		const FVector AirCenter = BossBase + Fwd * (20.f * AttackScale) + FVector(0.f, 0.f, 595.f * AttackScale);
 		SummonMistFX = UNiagaraFunctionLibrary::SpawnSystemAtLocation(
-			GetWorld(), MistSys, AirCenter, FRotator::ZeroRotator, FVector::OneVector, false, false);
+			GetWorld(), MistSys, AirCenter, FRotator::ZeroRotator, FVector(AttackScale), false, false);
 		if (SummonMistFX)
 		{
 			SummonMistFX->SetCastShadow(false);
 			SummonMistFX->SetVariablePosition(TEXT("User.Center"), AirCenter);
 			SummonMistFX->SetVariableFloat(TEXT("User.Progress"), 0.f);
 			SummonMistFX->SetVariableFloat(TEXT("User.Strength"), 0.95f);
-			SummonMistFX->SetVariableFloat(TEXT("User.Radius"), 340.f);
+			SummonMistFX->SetVariableFloat(TEXT("User.Radius"), 340.f * AttackScale);
 			SummonMistFX->SetVariableFloat(TEXT("User.Synergy"), 1.f);
 			SummonMistFX->Activate(true);
 		}
@@ -1321,7 +1545,7 @@ void AConstructCrystalGreatswordAttack::EnsureVisualsBuilt()
 
 	if (SummonSound)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, SummonSound, BossBase + FVector(0.f, 0.f, 520.f), 1.22f, 0.72f);
+		UGameplayStatics::PlaySoundAtLocation(this, SummonSound, BossBase + FVector(0.f, 0.f, 520.f * AttackScale), 1.22f, 0.72f);
 	}
 }
 
@@ -1367,11 +1591,11 @@ void AConstructCrystalGreatswordAttack::UpdateSwordKinematics(float CurrentAge)
 	const FVector Up = FVector::UpVector;
 	const float SlopeZ = FMath::Clamp(float(Impact.Z - BossBase.Z), -180.f, 180.f);
 
-	// 3x Greatsword geometry (pivot at hilt-guard): blade tip = +798 cm, pommel = -255 cm!
+	// 3.75x Greatsword geometry (pivot at hilt-guard): blade tip = +997.5 cm, pommel = -318.75 cm!
 	// Overhead Boss spawn -> slow weighty cock-back raise -> explosive accelerating cleave embedding tip into floor!
-	const FVector SpawnPivot  = BossBase + Fwd * 24.f + Up * 545.f;
-	const FVector CockPivot   = BossBase - Fwd * 48.f + Up * 645.f;
-	const FVector StrikePivot = BossBase + Fwd * 195.f + Up * (165.f + SlopeZ * 0.55f);
+	const FVector SpawnPivot  = BossBase + Fwd * (24.f * AttackScale) + Up * (545.f * AttackScale);
+	const FVector CockPivot   = BossBase - Fwd * (48.f * AttackScale) + Up * (645.f * AttackScale);
+	const FVector StrikePivot = BossBase + Fwd * (195.f * AttackScale) + Up * (165.f * AttackScale + SlopeZ * 0.55f);
 
 	auto ComputePose = [&](float T, FVector& OutPivot, float& OutAngleDeg)
 	{
@@ -1380,7 +1604,7 @@ void AConstructCrystalGreatswordAttack::UpdateSwordKinematics(float CurrentAge)
 			// Phase A: Airborne fade-in directly overhead above the Boss!
 			const float U = FMath::Clamp(T / FadeInEnd, 0.f, 1.f);
 			const float Ease = U * U * (3.f - 2.f * U);
-			OutPivot = SpawnPivot + Up * (24.f * Ease - 16.f * (1.f - Ease));
+			OutPivot = SpawnPivot + Up * ((24.f * Ease - 16.f * (1.f - Ease)) * AttackScale);
 			OutAngleDeg = FMath::Lerp(-8.f, -14.f, Ease);
 		}
 		else if (T < RaiseEnd)
@@ -1392,7 +1616,7 @@ void AConstructCrystalGreatswordAttack::UpdateSwordKinematics(float CurrentAge)
 			const float HeavyLift = FMath::Lerp(Smooth, FMath::Sin(U * HALF_PI), 0.25f);
 			const float Tension = FMath::SmoothStep(0.72f, 1.0f, U);
 			const float MicroTremor = Tension * FMath::Sin(T * 62.f) * 1.15f;
-			OutPivot = FMath::Lerp(SpawnPivot + Up * 24.f, CockPivot, HeavyLift) + Up * (Tension * 8.f);
+			OutPivot = FMath::Lerp(SpawnPivot + Up * (24.f * AttackScale), CockPivot, HeavyLift) + Up * (Tension * 8.f * AttackScale);
 			OutAngleDeg = FMath::Lerp(-14.f, -58.f, HeavyLift) + MicroTremor;
 		}
 		else if (T < CleaveHitTime)
@@ -1402,8 +1626,8 @@ void AConstructCrystalGreatswordAttack::UpdateSwordKinematics(float CurrentAge)
 			const float AccelAngle = FMath::Pow(U, 4.2f);
 			const float AccelPos   = FMath::Pow(U, 3.4f);
 			// Natural curved downward overhead sweep arc (bows slightly forward/upward before plunging!)
-			const float ArcLift = FMath::Sin(U * PI) * 85.f * (1.f - AccelPos * 0.6f);
-			OutPivot = FMath::Lerp(CockPivot + Up * 8.f, StrikePivot, AccelPos) + Up * ArcLift;
+			const float ArcLift = FMath::Sin(U * PI) * (85.f * AttackScale) * (1.f - AccelPos * 0.6f);
+			OutPivot = FMath::Lerp(CockPivot + Up * (8.f * AttackScale), StrikePivot, AccelPos) + Up * ArcLift;
 			OutAngleDeg = FMath::Lerp(-58.f, 104.f, AccelAngle);
 		}
 		else
@@ -1483,7 +1707,7 @@ void AConstructCrystalGreatswordAttack::UpdateSwordKinematics(float CurrentAge)
 		else
 		{
 			const float WarnP = FMath::Clamp(CurrentAge / CleaveHitTime, 0.f, 1.f);
-			ADemolisherBombProjectile::UpdateGroundWarningMaterial(WarningZoneMesh, WarnP, WarnP > 0.78f ? 1.f : 0.f, 440.f);
+			ADemolisherBombProjectile::UpdateGroundWarningMaterial(WarningZoneMesh, WarnP, WarnP > 0.78f ? 1.f : 0.f, 440.f * AttackScale);
 		}
 	}
 }
@@ -1518,6 +1742,8 @@ void AConstructCrystalGreatswordAttack::UpdateScorchVisuals(float CurrentAge)
 void AConstructCrystalGreatswordAttack::PlayImpactBurstLocal()
 {
 	if (bImpactFXPlayed || GetNetMode() == NM_DedicatedServer || !GetWorld()) return;
+	// Ensure sound/Niagara/debris asset handles are loaded even if OnRep_ImpactExecuted arrives before BeginPlay/Tick built visuals.
+	EnsureVisualsBuilt();
 	bImpactFXPlayed = true;
 
 	const FVector BossBase = NetBossOrigin.IsNearlyZero() ? FVector(NetImpactPoint) : FVector(NetBossOrigin);
@@ -1538,40 +1764,40 @@ void AConstructCrystalGreatswordAttack::PlayImpactBurstLocal()
 		return FVector(Probe.X, Probe.Y, NetImpactPoint.Z);
 	};
 
-	const FVector TrenchCenter = SampleGround(595.f);
+	const FVector TrenchCenter = SampleGround(595.f * AttackScale);
 	const FVector BurstPts[4] = {
-		SampleGround(330.f),
-		SampleGround(540.f),
-		SampleGround(740.f),
-		SampleGround(920.f),
+		SampleGround(330.f * AttackScale),
+		SampleGround(540.f * AttackScale),
+		SampleGround(740.f * AttackScale),
+		SampleGround(920.f * AttackScale),
 	};
 
-	// 1) Massive ground-cleave crystal shockwave detonation along the trench!
+	// 1) Massive ground-cleave crystal shockwave detonation along the trench (scaled 1.25x = 575 cm)!
 	FActorSpawnParameters SP;
 	SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	if (auto* Burst = GetWorld()->SpawnActor<ABlueCrystalPulseBurstVFX>(TrenchCenter, FRotator::ZeroRotator, SP))
 	{
-		Burst->LaunchPulseBurst(TrenchCenter, 460.f, 1.45f);
+		Burst->LaunchPulseBurst(TrenchCenter, 460.f * AttackScale, 1.55f);
 	}
 
-	// 2) Twin Niagara IceWall slam bursts + 4 staggered crystal shatter eruptions down the 7.5 m impact line!
+	// 2) Twin Niagara IceWall slam bursts + 4 staggered crystal shatter eruptions down the 9.4 m impact line!
 	if (SlamNiagaraAsset)
 	{
-		UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), SlamNiagaraAsset, BurstPts[1], Fwd.Rotation(), FVector(1.85f), true, true);
-		UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), SlamNiagaraAsset, BurstPts[2], Fwd.Rotation(), FVector(1.85f), true, true);
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), SlamNiagaraAsset, BurstPts[1], Fwd.Rotation(), FVector(1.85f * AttackScale), true, true);
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), SlamNiagaraAsset, BurstPts[2], Fwd.Rotation(), FVector(1.85f * AttackScale), true, true);
 	}
 	if (ImpactParticleAsset)
 	{
 		for (int32 K = 0; K < 4; ++K)
 		{
-			UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ImpactParticleAsset, BurstPts[K] + FVector(0.f, 0.f, 26.f), FRotator::ZeroRotator, FVector(1.75f), true);
+			UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ImpactParticleAsset, BurstPts[K] + FVector(0.f, 0.f, 26.f * AttackScale), FRotator::ZeroRotator, FVector(1.75f * AttackScale), true);
 		}
 	}
 	if (auto* Fluid = GetWorld()->GetSubsystem<UFluidPresentationSubsystem>())
 	{
-		Fluid->EmitColdImpact(BurstPts[0] + FVector(0.f, 0.f, 18.f), FVector::UpVector);
-		Fluid->EmitColdImpact(BurstPts[2] + FVector(0.f, 0.f, 18.f), FVector::UpVector);
-		Fluid->EmitColdImpact(BurstPts[3] + FVector(0.f, 0.f, 18.f), FVector::UpVector);
+		Fluid->EmitColdImpact(BurstPts[0] + FVector(0.f, 0.f, 18.f * AttackScale), FVector::UpVector);
+		Fluid->EmitColdImpact(BurstPts[2] + FVector(0.f, 0.f, 18.f * AttackScale), FVector::UpVector);
+		Fluid->EmitColdImpact(BurstPts[3] + FVector(0.f, 0.f, 18.f * AttackScale), FVector::UpVector);
 	}
 
 	// 3) 14 Chaos physics basalt+crystal boulders blasting sideways out of the cleaved quarry stone trench!
@@ -1583,25 +1809,25 @@ void AConstructCrystalGreatswordAttack::PlayImpactBurstLocal()
 			const FVector BasePt = FMath::Lerp(BurstPts[0], BurstPts[3], T);
 			const float SideSign = (I & 1) ? 1.f : -1.f;
 			const FVector SideDir = (Right * SideSign * FMath::FRandRange(0.72f, 1.0f) + Fwd * FMath::FRandRange(-0.30f, 0.45f)).GetSafeNormal2D();
-			const FVector SpawnPos = BasePt + SideDir * FMath::FRandRange(18.f, 65.f) + FVector(0.f, 0.f, FMath::FRandRange(16.f, 55.f));
+			const FVector SpawnPos = BasePt + SideDir * FMath::FRandRange(18.f * AttackScale, 65.f * AttackScale) + FVector(0.f, 0.f, FMath::FRandRange(16.f * AttackScale, 55.f * AttackScale));
 			const FRotator SpawnRot(FMath::FRandRange(-180.f, 180.f), FMath::FRandRange(-180.f, 180.f), FMath::FRandRange(-180.f, 180.f));
-			const FVector Vel = SideDir * FMath::FRandRange(340.f, 820.f) + FVector(0.f, 0.f, FMath::FRandRange(240.f, 560.f));
+			const FVector Vel = SideDir * FMath::FRandRange(340.f * 1.15f, 820.f * 1.15f) + FVector(0.f, 0.f, FMath::FRandRange(240.f * 1.15f, 560.f * 1.15f));
 			const FVector AngVel(FMath::FRandRange(-420.f, 420.f), FMath::FRandRange(-420.f, 420.f), FMath::FRandRange(-420.f, 420.f));
 			UStaticMesh* ChunkSM = DebrisMeshes[I % DebrisMeshes.Num()];
 			if (auto* Shard = GetWorld()->SpawnActor<ABlueCrystalDeathShard>(SpawnPos, SpawnRot, SP))
 			{
-				Shard->LaunchRigidChunk(ChunkSM, nullptr, SpawnPos, SpawnRot, FVector(FMath::FRandRange(0.55f, 1.15f)), Vel, AngVel, FMath::FRandRange(5.5f, 8.5f));
+				Shard->LaunchRigidChunk(ChunkSM, nullptr, SpawnPos, SpawnRot, FVector(FMath::FRandRange(0.55f * AttackScale, 1.15f * AttackScale)), Vel, AngVel, FMath::FRandRange(5.5f, 8.5f));
 			}
 		}
 	}
 
-	// 4) Persistent terrain-conforming charred obsidian + glowing BLUE SCORCH SCAR along the ground cleave trench!
+	// 4) Persistent terrain-conforming charred obsidian + glowing BLUE SCORCH SCAR along the ground cleave trench (1.25x)!
 	if (UMaterialInterface* ScorchMat = LoadObject<UMaterialInterface>(nullptr, ConstructV3AttackAssets::BlueScorchMatPath))
 	{
 		ScorchMesh = FrostSurfaceMesh::BuildConformingDisc(
 			this, Root, Caster.Get(), TrenchCenter, Fwd,
-			435.f, 152.f, ScorchMat, ScorchMID, 42, 10, true, 4.2f);
-		ConfigureNonShadowVfxPrim(ScorchMesh, 8200.f);
+			435.f * AttackScale, 152.f * AttackScale, ScorchMat, ScorchMID, 42, 10, true, 4.2f);
+		ConfigureNonShadowVfxPrim(ScorchMesh, 8800.f);
 		if (ScorchMesh) ScorchMesh->SetTranslucentSortPriority(3);
 		if (ScorchMID)
 		{
@@ -1612,7 +1838,7 @@ void AConstructCrystalGreatswordAttack::PlayImpactBurstLocal()
 	}
 	if (ScorchGlowLight)
 	{
-		ScorchGlowLight->SetWorldLocation(TrenchCenter + FVector(0.f, 0.f, 60.f));
+		ScorchGlowLight->SetWorldLocation(TrenchCenter + FVector(0.f, 0.f, 60.f * AttackScale));
 		ScorchGlowLight->SetIntensity(4.4f);
 		ScorchGlowLight->SetVisibility(true);
 	}
@@ -1640,11 +1866,11 @@ void AConstructCrystalGreatswordAttack::ExecutePhysicalCleaveImpactAuthority()
 	const FVector Right = FVector::CrossProduct(FVector::UpVector, Fwd).GetSafeNormal();
 	AActor* Causer = IsValid(Caster.Get()) ? static_cast<AActor*>(Caster.Get()) : static_cast<AActor*>(this);
 
-	// 3x Greatsword ground cleave trench: runs from Boss + 140 cm out to Boss + 1030 cm, half-width 170 cm!
-	const FVector Mid = BossBase + Fwd * 585.f;
+	// 3.75x Greatsword ground cleave trench (1.25x): runs from Boss + 175 cm out to Boss + 1287.5 cm, half-width 212.5 cm!
+	const FVector Mid = BossBase + Fwd * (585.f * AttackScale);
 	const float RefZ = 0.5f * float(BossBase.Z + NetImpactPoint.Z);
 
-	// 1) Shatter blocking IceWalls anywhere along the 8.9 m colossal cleave path
+	// 1) Shatter blocking IceWalls anywhere along the 11.1 m colossal cleave path
 	{
 		TArray<FOverlapResult> WallOvs;
 		FCollisionQueryParams WallQuery(SCENE_QUERY_STAT(ConstructSwordWalls), false, this);
@@ -1652,7 +1878,7 @@ void AConstructCrystalGreatswordAttack::ExecutePhysicalCleaveImpactAuthority()
 		WallObj.AddObjectTypesToQuery(ECC_WorldDynamic);
 		WallObj.AddObjectTypesToQuery(ECC_WorldStatic);
 		TSet<AActor*> HitWalls;
-		if (GetWorld()->OverlapMultiByObjectType(WallOvs, Mid + FVector(0.f, 0.f, 95.f), FQuat::Identity, WallObj, FCollisionShape::MakeSphere(520.f), WallQuery))
+		if (GetWorld()->OverlapMultiByObjectType(WallOvs, Mid + FVector(0.f, 0.f, 95.f * AttackScale), FQuat::Identity, WallObj, FCollisionShape::MakeSphere(520.f * AttackScale), WallQuery))
 		{
 			for (const FOverlapResult& Ov : WallOvs)
 			{
@@ -1668,7 +1894,7 @@ void AConstructCrystalGreatswordAttack::ExecutePhysicalCleaveImpactAuthority()
 
 	// 2) Hostile-only colossal cleave hit detection -> PHYSICAL damage (`UEnemyMeleeDamage`) + 5.0 s Slow!
 	TArray<APawn*> Opponents;
-	MonsterTargeting::GatherAreaOpponents(GetWorld(), Mid, 620.f, Opponents);
+	MonsterTargeting::GatherAreaOpponents(GetWorld(), Mid, 620.f * AttackScale, Opponents);
 
 	for (APawn* Candidate : Opponents)
 	{
@@ -1680,12 +1906,12 @@ void AConstructCrystalGreatswordAttack::ExecutePhysicalCleaveImpactAuthority()
 		if (Body) Body->GetSimpleCollisionCylinder(BodyR, BodyHalfH);
 		const FVector BodyLoc = Body ? Body->GetActorLocation() : Candidate->GetActorLocation();
 		const FVector FeetLoc = BodyLoc - FVector(0.f, 0.f, BodyHalfH);
-		if (FMath::Abs(FeetLoc.Z - RefZ) > 280.f) continue;
+		if (FMath::Abs(FeetLoc.Z - RefZ) > 280.f * AttackScale) continue;
 
 		const FVector Rel = BodyLoc - BossBase;
 		const float Along = FVector::DotProduct(Rel, Fwd);
 		const float Across = FMath::Abs(FVector::DotProduct(Rel, Right));
-		if (Along < 140.f - BodyR || Along > 1030.f + BodyR || Across > 170.f + BodyR) continue;
+		if (Along < 140.f * AttackScale - BodyR || Along > 1030.f * AttackScale + BodyR || Across > 170.f * AttackScale + BodyR) continue;
 
 		const float SideSign = (FVector::DotProduct(Rel, Right) >= 0.f) ? 1.f : -1.f;
 		FVector PushDir = (Fwd * 0.45f + Right * SideSign * 0.89f).GetSafeNormal2D();
@@ -1694,7 +1920,7 @@ void AConstructCrystalGreatswordAttack::ExecutePhysicalCleaveImpactAuthority()
 		const auto* Vitals = Candidate->FindComponentByClass<UFPSCombatHealthComponent>();
 		const float HPBefore = Vitals ? Vitals->Health : 0.f;
 		FHitResult Hit(Candidate, Cast<UPrimitiveComponent>(Candidate->GetRootComponent()), BodyLoc, -PushDir);
-		Hit.TraceStart = BossBase + Fwd * FMath::Clamp(Along, 180.f, 980.f) + FVector(0.f, 0.f, 340.f);
+		Hit.TraceStart = BossBase + Fwd * FMath::Clamp(Along, 180.f * AttackScale, 980.f * AttackScale) + FVector(0.f, 0.f, 340.f * AttackScale);
 		Hit.TraceEnd = BodyLoc;
 
 		// Physical Damage (`UEnemyMeleeDamage`) + 5.0s Slow per user spec!
@@ -1734,6 +1960,12 @@ void AConstructCrystalGreatswordAttack::Tick(float DeltaSeconds)
 	}
 	if (GetNetMode() != NM_DedicatedServer)
 	{
+		// Remote client late-bunch safety: build 3.75x sword, telegraph trench & mist once replicated origin arrives.
+		if (!bVisualsBuilt && (!NetBossOrigin.IsNearlyZero() || !NetImpactPoint.IsNearlyZero()))
+		{
+			SetActorLocation(NetBossOrigin.IsNearlyZero() ? FVector(NetImpactPoint) : FVector(NetBossOrigin));
+			EnsureVisualsBuilt();
+		}
 		UpdateSwordKinematics(Age);
 		UpdateScorchVisuals(Age);
 	}

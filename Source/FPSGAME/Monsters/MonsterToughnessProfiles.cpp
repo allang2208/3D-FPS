@@ -31,6 +31,9 @@
 #include "BlueCrystalKnight.h"
 #include "ScorchedFireMage.h"
 #include "BlueCrystalSeveredHand.h"
+#include "MagicCrystalObelisk.h"
+#include "GantryWinchJuggernautBoss.h"
+#include "MagicCrystalConstructBoss.h"
 #include "NurseZombie.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -69,6 +72,9 @@ const TCHAR* SpeciesOf(const AActor* Monster)
     if(Cast<ABlueCrystalResearcher>(Monster)||Monster->ActorHasTag(TEXT("BlueCrystalResearcher")))return TEXT("blue_crystal_researcher");
     if(Cast<ABlueCrystalKnight>(Monster)||Monster->ActorHasTag(TEXT("BlueCrystalKnight")))return TEXT("blue_crystal_knight");
     if(Cast<AScorchedFireMage>(Monster)||Monster->ActorHasTag(TEXT("ScorchedFireMage")))return TEXT("scorched_fire_mage");
+    if(Cast<AMagicCrystalObelisk>(Monster)||Monster->ActorHasTag(TEXT("MagicCrystalObelisk")))return TEXT("magic_crystal_obelisk");
+    if(Cast<AGantryWinchJuggernautBoss>(Monster)||Monster->ActorHasTag(TEXT("GantryWinchJuggernautBoss")))return TEXT("gantry_winch_juggernaut");
+    if(Cast<AMagicCrystalConstructBoss>(Monster)||Monster->ActorHasTag(TEXT("MagicCrystalConstructBoss")))return TEXT("magic_crystal_construct");
     if(Cast<ABlueCrystalSeveredHand>(Monster)||Monster->ActorHasTag(TEXT("BlueCrystalSeveredHand")))return TEXT("blue_crystal_severed_hand");
     if(Cast<ADemolisherMinerZombie>(Monster)||Monster->ActorHasTag(TEXT("DemolisherMinerZombie")))return TEXT("demolisher_miner_zombie");
     if(Cast<ACrystalCorruptedMiner>(Monster)||Monster->ActorHasTag(TEXT("CrystalCorruptedMiner")))return TEXT("crystal_corrupted_miner");

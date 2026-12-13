@@ -184,6 +184,7 @@ private:
     void CheckFreezeHybridRagdoll();
     void FreezeHybridRagdollPose(bool bFromPhysics);
     void ReleaseHybridRagdollBudget();
+    float ComputeTorsoVerticality(float& OutPelvisAboveFloor, float& OutHeadAboveFloor) const;
     static bool IsRigidCrystalBone(FName BoneName);
     static bool IsSoftCoatBone(FName BoneName);
 
@@ -216,8 +217,12 @@ private:
     FTimerHandle HybridRagdollTimer;
     FMonsterRagdollHandoff HybridHandoff;
     UPROPERTY(Transient) FPoseSnapshot FrozenCorpsePose;
+    FVector DeathToppleDir = FVector::ZeroVector;
+    float DeathFloorZ = 0.f;
     float HybridPhysicsAge = 0.f;
+    float HumanoidSettleRamp = 0.f;
     int32 HybridFreezeChecks = 0;
+    bool bHasDeathFloorZ = false;
     bool bHybridRagdollSimulating = false;
     bool bHybridRagdollFrozen = false;
     bool bHybridBudgetOwned = false;
