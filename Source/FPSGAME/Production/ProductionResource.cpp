@@ -16,6 +16,10 @@ bool FProductionResource::ResolveHit(UWorld* Scene, const FHitResult& Hit, FProd
 void FProductionResource::ApplySuccessfulStrike(const FHitResult& Hit, bool bDepleted) const
 {
     if (auto* Object = DevelopmentObject.Get()) Object->ApplyStrike(*this, Hit, bDepleted);
-    else if (auto* Cavern = CavernCluster.Get()) { if (bDepleted) Cavern->DepleteNode(CavernNodeIndex, Hit.ImpactPoint, Seed); }
+    else if (auto* Cavern = CavernCluster.Get())
+    {
+        if (bDepleted) Cavern->DepleteNode(CavernNodeIndex, Hit.ImpactPoint, Seed);
+        else Cavern->NotifyNodeStruck(CavernNodeIndex, Hit.ImpactPoint);
+    }
     else if (bDepleted && World.IsValid()) World->CompleteProductionHarvest(*this, Hit, Direction);
 }

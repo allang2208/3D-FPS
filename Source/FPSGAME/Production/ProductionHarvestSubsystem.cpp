@@ -85,6 +85,21 @@ void UProductionHarvestSubsystem::Burst(bool Wood,const FVector& At,uint32 Seed,
     if(auto* Effect=GetWorld()->SpawnActor<AProductionBreakEffect>(At,FRotator::ZeroRotator,Spawn))
     { Effect->Start(Wood,Seed,Landing);Effects.Add(Effect); }
 }
+void UProductionHarvestSubsystem::BurstCrystal(const FVector& At,uint32 Seed,bool bMinorChip)
+{
+    if(!GetWorld()||GetWorld()->GetNetMode()==NM_DedicatedServer)return;
+    Effects.RemoveAll([](const auto& E){return !E.IsValid();});
+    // Keep at most 2 concurrent lightweight crystal ISM bursts; recycle oldest on full shatter so fresh breaks always play crisply.
+    while(Effects.Num()>=2)
+    {
+        if(bMinorChip)return;
+        if(AProductionBreakEffect* Oldest=Effects[0].Get())Oldest->Destroy();
+        Effects.RemoveAt(0);
+    }
+    FActorSpawnParameters Spawn;Spawn.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    if(auto* Effect=GetWorld()->SpawnActor<AProductionBreakEffect>(At,FRotator::ZeroRotator,Spawn))
+    { Effect->StartCrystalShatter(Seed,bMinorChip);Effects.Add(Effect); }
+}
 void UProductionHarvestSubsystem::Tick(float Delta)
 {
 

@@ -16,6 +16,9 @@
 #include "Dungeons/DungeonRunSubsystem.h"
 #include "Dungeons/HeQuePumpControl.h"
 #include "Dungeons/DungeonRandomEventNode.h"
+#include "Dungeons/MineCavernBoleteCluster.h"
+#include "Multiplayer/ColdSteelAuthorityContext.h"
+#include "Multiplayer/ColdSteelPlayerState.h"
 #include "UI/ColdSteelDungeonEventDialogue.h"
 #include "UI/ColdSteelDialogueViewport.h"
 #include "SceneTestPortal.h"
@@ -889,6 +892,15 @@ bool AFPSGAMEPlayerController::InputKey(const FInputKeyEventArgs& Params)
                 if(EventNode->CanInteract(this)){InterruptInspection();OpenDungeonRandomEvent(EventNode);}
                 return true;
             }
+            if(auto* Bolete=Cast<AMineCavernBoleteCluster>(Target))
+            {
+                if(Bolete->CanHarvest())
+                {
+                    InterruptInspection();
+                    ServerHarvestBoleteCluster(Bolete);
+                }
+                return true;
+            }
             if(Rest&&Rest->Interact())return true;
             if(auto* Nun=Cast<AChapelNun>(Target)){InterruptInspection();ChapelDialogue->Open(Nun);return true;}
             if(auto* Herbalist=Cast<AVillageHerbalist>(Target)){InterruptInspection();ChapelDialogue->OpenHerbalist(Herbalist);return true;}
@@ -1658,4 +1670,106 @@ void AFPSGAMEPlayerController::ClientRevealDungeonMapNodes_Implementation(
                 4.6f);
         }
     }
+}
+
+void AFPSGAMEPlayerController::ServerHarvestBoleteCluster_Implementation(AMineCavernBoleteCluster* Cluster)
+{
+    if (!HasAuthority() || !IsValid(Cluster) || Cluster->GetWorld() != GetWorld() || !Cluster->CanHarvest())
+    {
+        return;
+    }
+
+    APawn* MyPawn = GetPawn();
+    if (!IsValid(MyPawn))
+    {
+        return;
+    }
+    if (const auto* Health = MyPawn->FindComponentByClass<UFPSCombatHealthComponent>(); Health && Health->IsDead())
+    {
+        return;
+    }
+
+    const FVector ClusterLoc = Cluster->GetActorLocation();
+    const FString DisplayName = Cluster->GetDisplayName();
+    const FString ClusterTitle = Cluster->GetClusterTitle();
+    const FString GridDesc = Cluster->GetGridSizeDesc();
+    const FName HarvestItemId = Cluster->GetHarvestItemId();
+
+    const double DistCm = FVector::Dist(MyPawn->GetActorLocation(), ClusterLoc);
+    if (DistCm > static_cast<double>(AMineCavernBoleteCluster::ServerMaxReachCm))
+    {
+        ClientNotifyBoleteHarvestResult(
+            false,
+            0,
+            ClusterLoc,
+            DisplayName,
+            FString::Printf(TEXT("距离过远，请靠近%s后再采集"), *ClusterTitle));
+        return;
+    }
+
+    // Resolve authoritative inventory model (Guest ShadowModel on server vs Host/Standalone local subsystem)
+    AColdSteelPlayerState* CSPS = GetPlayerState<AColdSteelPlayerState>();
+    UColdSteelStatusModel* Operator = ColdSteelAuthority::ForPawn(MyPawn);
+    const bool bIsGuestShadow = (CSPS && CSPS->IsGuestInitialized() && CSPS->GetShadowModel() && Operator == CSPS->GetShadowModel());
+    if (!Operator && GetGameInstance())
+    {
+        Operator = GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
+    }
+    if (!Operator)
+    {
+        ClientNotifyBoleteHarvestResult(false, 0, ClusterLoc, DisplayName, TEXT("背包数据暂未就绪，请稍后再试"));
+        return;
+    }
+
+    const int32 Yield = Cluster->GetYieldCount();
+    if (!Operator->AddItem(HarvestItemId.ToString(), static_cast<int64>(Yield)))
+    {
+        ClientNotifyBoleteHarvestResult(
+            false,
+            0,
+            ClusterLoc,
+            DisplayName,
+            FString::Printf(TEXT("背包空间不足（%s%s，最大堆叠 10 个），请整理后再采集"), *DisplayName, *GridDesc));
+        return;
+    }
+
+    // Only consume cluster AFTER atomic AddItem succeeded
+    Cluster->MarkHarvestedOnAuthority();
+
+    if (bIsGuestShadow && CSPS)
+    {
+        FColdSteelProfile State = Operator->Snapshot();
+        State.CampfireInventoryRevision += 1;
+        Operator->CommitState(MoveTemp(State));
+        CSPS->NotifyWarehouseUpgradeCommitted();
+    }
+
+    ClientNotifyBoleteHarvestResult(
+        true,
+        Yield,
+        ClusterLoc,
+        DisplayName,
+        FString::Printf(TEXT("已采集新鲜食材「%s」×%d（%s · 最多堆叠 10 个）"), *DisplayName, Yield, *GridDesc));
+}
+
+void AFPSGAMEPlayerController::ClientNotifyBoleteHarvestResult_Implementation(
+    bool bSuccess,
+    int32 HarvestedCount,
+    FVector_NetQuantize WorldLoc,
+    const FString& SpeciesDisplayName,
+    const FString& FeedbackMessage)
+{
+    (void)HarvestedCount;
+    (void)SpeciesDisplayName;
+    (void)FeedbackMessage;
+    if (!IsLocalController() || GetNetMode() == NM_DedicatedServer)
+    {
+        return;
+    }
+    if (bSuccess)
+    {
+        AMineCavernBoleteCluster::PlayHarvestCue(this, FVector(WorldLoc));
+        ColdSteelWorldInteraction::UpdateResidentHighlight(this, nullptr);
+    }
+    // 2026-12-13: Do not post any top banner notice on mushroom harvest (acquisition feed handles item pickup quietly).
 }

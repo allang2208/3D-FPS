@@ -7,10 +7,11 @@ bool IsMaterial(const FString& Definition)
 {
     return Definition==TEXT("wood")||Definition==TEXT("stone")||Definition==TEXT("iron_ore")||
         Definition==TEXT("copper_ore")||Definition==TEXT("silver_ore")||Definition==TEXT("gold_ore")||
+        Definition==TEXT("magic_crystal_ore")||
         IsSmeltingIngot(Definition); // 金属锭共用落地物理、拾取与稀有度表现。
 }
 /** Explicit ore and ingot families; new ingots can carry their own authored geometry. */
-static bool IsSmeltingOre(const FString& D){return D==TEXT("iron_ore")||D==TEXT("copper_ore")||D==TEXT("silver_ore")||D==TEXT("gold_ore");}
+static bool IsSmeltingOre(const FString& D){return D==TEXT("iron_ore")||D==TEXT("copper_ore")||D==TEXT("silver_ore")||D==TEXT("gold_ore")||D==TEXT("magic_crystal_ore");}
 bool IsSmeltingIngot(const FString& D){return D==TEXT("ironIngot")||D==TEXT("copperIngot")||D==TEXT("steelIngot")||D==TEXT("silverIngot")||D==TEXT("platinumIngot")||D==TEXT("goldIngot");}
 FSoftObjectPath PickupMesh(const FString& Definition,int32 Variant)
 {
@@ -18,6 +19,8 @@ FSoftObjectPath PickupMesh(const FString& Definition,int32 Variant)
         return FSoftObjectPath(TEXT("/Game/Items/CraftingMaterialTiers20261026/SM_Ingot_Steel.SM_Ingot_Steel"));
     if(Definition==TEXT("platinumIngot"))
         return FSoftObjectPath(TEXT("/Game/Items/CraftingMaterialTiers20261026/SM_Ingot_Platinum.SM_Ingot_Platinum"));
+    if(Definition==TEXT("magic_crystal_ore"))
+        return FSoftObjectPath(TEXT("/Game/Items/Smelting/Ore/SM_MagicCrystalOre.SM_MagicCrystalOre"));
     if(Definition==TEXT("wood"))
     {
         (void)Variant;
@@ -46,7 +49,7 @@ bool IsIconSubject(const FString& Definition)
     // 木材已有离线渲染的 1x2 竖幅目录图，不进捕获通道；其余生产材料都是 1x1 方格，
     // 捕获画布按同一规则推成 320x320，与格子比例一致。
     // These new ingots use production PNGs rendered from their actual meshes.
-    return IsMaterial(Definition)&&Definition!=TEXT("wood")&&Definition!=TEXT("steelIngot")&&Definition!=TEXT("platinumIngot");
+    return IsMaterial(Definition)&&Definition!=TEXT("wood")&&Definition!=TEXT("steelIngot")&&Definition!=TEXT("platinumIngot")&&Definition!=TEXT("magic_crystal_ore");
 }
 int32 TreeVariant(const FSoftObjectPath& Tree)
 {
@@ -117,6 +120,13 @@ FSoftObjectPath Destruction(bool Wood)
 }
 FSoftObjectPath Leaves(){return FSoftObjectPath(TEXT("/Game/RuralAustralia/Effects/FallingLeaves/FX_FallingLeaves.FX_FallingLeaves"));}
 FSoftObjectPath Debris(){return FSoftObjectPath(TEXT("/Game/Realistic_Starter_VFX_Pack_Vol2/Mesh/SM_Derbis_B.SM_Derbis_B"));}
+FSoftObjectPath CrystalDebrisMesh(){return FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Props/SM_BlueCrystalSpider_Debris.SM_BlueCrystalSpider_Debris"));}
+FSoftObjectPath CrystalShardMesh(){return FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Props/SM_BlueCrystalSpider_Shard.SM_BlueCrystalSpider_Shard"));}
+FSoftObjectPath CrystalDebrisMaterial(){return FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Materials/MI_BlueCrystalSpider_CrystalDebris.MI_BlueCrystalSpider_CrystalDebris"));}
+FSoftObjectPath CrystalShardMaterial(){return FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Materials/MI_BlueCrystalSpider_CrystalShard.MI_BlueCrystalSpider_CrystalShard"));}
+FSoftObjectPath CrystalImpactSound(){return FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Audio/S_OreSpider_CrystalImpact.S_OreSpider_CrystalImpact"));}
+FSoftObjectPath CrystalShatterSound(){return FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Audio/S_OreSpider_DeathShatter.S_OreSpider_DeathShatter"));}
+FSoftObjectPath CrystalShatterMist(){return FSoftObjectPath(TEXT("/Game/Fluids/FluidPolish20260924/NS_IceImpactMist.NS_IceImpactMist"));}
 TArray<FSoftObjectPath> LoadSet(bool Wood)
 {
     TArray<FSoftObjectPath> Paths={PickupMesh(Wood?TEXT("wood"):TEXT("stone")),Destruction(Wood),Wood?Leaves():Debris(),
@@ -131,6 +141,21 @@ TArray<FSoftObjectPath> LoadSet(bool Wood)
             FSoftObjectPath(TEXT("/Game/Items/HarvestTimber/MI_CutUpper_Foliage.MI_CutUpper_Foliage"))});
         Paths.Append({FallingMaterial(0,4),FallingMaterial(1,4)});
         for(int32 Variant=0;Variant<TreeVariantCount;++Variant)Paths.Append({Stump(Variant),CutProfile(Variant),CutCap(Variant)});
+    }
+    else
+    {
+        // 矿石晶体网格、魔晶矿与五种矿石材质以及蓝晶碎裂特效/音效一并预载，避免首次采集卡顿或灰材质。
+        Paths.AddUnique(PickupMesh(TEXT("iron_ore")));
+        Paths.AddUnique(PickupMesh(TEXT("magic_crystal_ore")));
+        for(const TCHAR* Ore:{TEXT("iron_ore"),TEXT("copper_ore"),TEXT("silver_ore"),TEXT("gold_ore"),TEXT("magic_crystal_ore")})
+            if(const FSoftObjectPath Mat=PickupMaterial(Ore);Mat.IsValid())Paths.AddUnique(Mat);
+        Paths.AddUnique(CrystalDebrisMesh());
+        Paths.AddUnique(CrystalShardMesh());
+        Paths.AddUnique(CrystalDebrisMaterial());
+        Paths.AddUnique(CrystalShardMaterial());
+        Paths.AddUnique(CrystalImpactSound());
+        Paths.AddUnique(CrystalShatterSound());
+        Paths.AddUnique(CrystalShatterMist());
     }
     return Paths;
 }

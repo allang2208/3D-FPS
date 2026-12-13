@@ -40,6 +40,7 @@ UDevelopmentSpawnComponent::UDevelopmentSpawnComponent()
     Add(TEXT("LanternMinerZombie"), TEXT("提灯矿工"), TEXT("/Script/FPSGAME.LanternMinerZombie"), 44.f);
     Add(TEXT("DemolisherMinerZombie"), TEXT("爆破专家"), TEXT("/Script/FPSGAME.DemolisherMinerZombie"), 44.f);
     Add(TEXT("ForemanZombie"), TEXT("僵尸工头"), TEXT("/Script/FPSGAME.ForemanZombie"), 62.f);
+    Add(TEXT("CrystalCorruptedMiner"), TEXT("晶体侵蚀的矿工（首领）"), TEXT("/Script/FPSGAME.CrystalCorruptedMiner"), 48.f);
     Add(TEXT("SupportBeamBrute"), TEXT("矿井搬运工"), TEXT("/Script/FPSGAME.SupportBeamBrute"), 56.f);
     Add(TEXT("BlueCrystalOreSpider"), TEXT("蓝晶矿石蜘蛛"), TEXT("/Script/FPSGAME.BlueCrystalOreSpider"), 64.f);
     Add(TEXT("BlueCrystalResearcher"), TEXT("蓝晶受控研究员"), TEXT("/Script/FPSGAME.BlueCrystalResearcher"), 46.f);

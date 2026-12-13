@@ -1,0 +1,34 @@
+{
+  "batch": "CavernMushroomCrystalAndMinerCloseout20261213",
+  "executed_at": "2026-12-13 11:04:24",
+  "total_files": 156,
+  "total_bytes": 182278888,
+  "total_mb": 173.83,
+  "sha256_mismatches": 0,
+  "by_drive": {
+    "D": {
+      "files": 18,
+      "bytes": 224326,
+      "mb": 0.21
+    },
+    "F": {
+      "files": 138,
+      "bytes": 182054562,
+      "mb": 173.62
+    }
+  },
+  "removed_empty_dirs_count": 13,
+  "full_manifest_path": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\CavernMushroomCrystalAndMinerCloseout20261213\\cleanup-manifest.json",
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\CavernMushroomCrystalAndMinerCloseout20261213",
+    "F": "F:\\FPSGAMEData\\trash\\CavernMushroomCrystalAndMinerCloseout20261213"
+  },
+  "retained_editable_sources": [
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/CrystalCorruptedMiner/BlenderMaster/CrystalCorruptedMiner_Master.blend",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/CrystalCorruptedMiner/ColabMotion_R1/crystal_miner_chant/Candidates/crystal_miner_chant_v02.{npz,bvh}",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/CrystalCorruptedMiner/ColabMotion_R1/crystal_miner_frenzy_charge/Candidates/crystal_miner_frenzy_charge_v02.{npz,bvh}",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/CrystalCorruptedMiner/Exports/*",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/MineCavernBoleteMushrooms/{Blender/BoleteMushrooms_Master.blend,Exports/*,Fab/*,fab-manifest.json}",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/MineCavernWhiteButtonMushrooms/{Blender/WhiteButtonMushrooms_Master.blend,Exports/*,Fab/*,fab-manifest.json}"
+  ]
+}

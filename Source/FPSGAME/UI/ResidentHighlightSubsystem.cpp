@@ -1,5 +1,6 @@
 #include "ResidentHighlightSubsystem.h"
 #include "../Dungeons/DungeonRandomEventNode.h"
+#include "../Dungeons/MineCavernBoleteCluster.h"
 #include "../PostProcessShaderGuardSubsystem.h"
 #include "../NPC/VillageResidentStatus.h"
 #include "ColdSteelWorldInteraction.h"
@@ -21,6 +22,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/AssetManager.h"
 #include "Engine/LocalPlayer.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -81,11 +83,38 @@ void ColdSteelWorldInteraction::UpdateResidentHighlight(const APlayerController*
     auto* Player = PC->GetLocalPlayer()->GetPlayerController(World);
     if (Player != PC) return;
     const auto* EventNode = Cast<ADungeonRandomEventNode>(Target);
+    const auto* BoleteCluster = Cast<AMineCavernBoleteCluster>(Target);
     const bool bAllowedHighlight = IsValid(Target) && Target->GetWorld() == World
-        && (VillageResidentStatus::Name(Target) || (EventNode && EventNode->CanInteract(Player)));
+        && (VillageResidentStatus::Name(Target)
+            || (EventNode && EventNode->CanInteract(Player))
+            || (BoleteCluster && BoleteCluster->CanHarvest()));
     if (!bAllowedHighlight)
         Target = nullptr;
-    if (auto* Focus = World->GetSubsystem<UResidentHighlightSubsystem>()) Focus->SetFocus(Player, Target);
+    if (auto* Focus = World->GetSubsystem<UResidentHighlightSubsystem>()) Focus->SetFocus(Player, Target, nullptr);
+}
+
+void ColdSteelWorldInteraction::UpdateOreHighlight(const APlayerController* PC, const FOreFocusTarget& Target)
+{
+    if (!IsValid(PC) || !PC->GetLocalPlayer()) return;
+    UWorld* World = PC->GetWorld();
+    if (!World || World->GetNetMode() == NM_DedicatedServer) return;
+    auto* Player = PC->GetLocalPlayer()->GetPlayerController(World);
+    if (Player != PC) return;
+    auto* Focus = World->GetSubsystem<UResidentHighlightSubsystem>();
+    if (!Focus) return;
+    if (!Target.IsValid() || Target.Actor->GetWorld() != World)
+    {
+        Focus->SetFocus(Player, nullptr, nullptr);
+        return;
+    }
+    if (Target.InstanceMesh)
+    {
+        Focus->SetFocusStaticMeshProxy(Player, Target.InstanceMesh, Target.InstanceTransform);
+    }
+    else if (Target.Component)
+    {
+        Focus->SetFocus(Player, Target.Actor, Target.Component);
+    }
 }
 
 void UResidentHighlightSubsystem::RegisterShopkeeper(AActor& Resident)
@@ -171,9 +200,12 @@ void UResidentHighlightSubsystem::ApplyShopResponse(FVector Eye, FSceneView* Vie
     ShopParameters->OverrideBlendableSettings(*View, 1.f);
 }
 
-int32 UResidentHighlightSubsystem::FindOrAddResident(AActor* Actor)
+int32 UResidentHighlightSubsystem::FindOrAddResident(AActor* Actor, UMeshComponent* OnlyComponent)
 {
-    int32 Slot = Residents.IndexOfByPredicate([Actor](const FResident& Entry) { return Entry.Actor == Actor; });
+    int32 Slot = Residents.IndexOfByPredicate([Actor, OnlyComponent](const FResident& Entry)
+    {
+        return Entry.Actor == Actor && Entry.OnlyComponent == OnlyComponent;
+    });
     if (Slot != INDEX_NONE) return Slot;
     Slot = Residents.IndexOfByPredicate([](const FResident& Entry) { return !Entry.Actor.IsValid() && !Entry.Viewers && !Entry.bShopLighting; });
     if (Slot == INDEX_NONE)
@@ -183,8 +215,51 @@ int32 UResidentHighlightSubsystem::FindOrAddResident(AActor* Actor)
     }
     auto& Entry = Residents[Slot];
     Entry.Actor = Actor;
+    Entry.OnlyComponent = OnlyComponent;
     RefreshMeshes(Entry);
     return Slot;
+}
+
+void UResidentHighlightSubsystem::EnsureOreProxy()
+{
+    if (IsValid(OreProxyActor) && IsValid(OreProxyMesh)) return;
+    UWorld* World = GetWorld();
+    if (!World || World->GetNetMode() == NM_DedicatedServer) return;
+    FActorSpawnParameters SP;
+    SP.ObjectFlags |= RF_Transient;
+    SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    OreProxyActor = World->SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, SP);
+    if (!OreProxyActor) return;
+    OreProxyActor->SetReplicates(false);
+    OreProxyActor->SetCanBeDamaged(false);
+    OreProxyActor->SetActorEnableCollision(false);
+    OreProxyMesh = NewObject<UStaticMeshComponent>(OreProxyActor, TEXT("OreOutlineProxyMesh"));
+    OreProxyActor->SetRootComponent(OreProxyMesh);
+    OreProxyActor->AddInstanceComponent(OreProxyMesh);
+    OreProxyMesh->SetMobility(EComponentMobility::Movable);
+    OreProxyMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    OreProxyMesh->SetCanEverAffectNavigation(false);
+    OreProxyMesh->SetCastShadow(false);
+    OreProxyMesh->bAffectDistanceFieldLighting = false;
+    OreProxyMesh->bAffectDynamicIndirectLighting = false;
+    OreProxyMesh->SetVisibleInRayTracing(false);
+    OreProxyMesh->SetRenderInMainPass(false);
+    OreProxyMesh->bReceivesDecals = false;
+    OreProxyMesh->SetVisibility(false, false);
+    OreProxyMesh->RegisterComponent();
+}
+
+void UResidentHighlightSubsystem::HideOreProxyIfUnused()
+{
+    if (!IsValid(OreProxyMesh) || !OreProxyMesh->IsVisible()) return;
+    const bool bInUse = Residents.ContainsByPredicate([this](const FResident& Entry)
+    {
+        return Entry.Actor == OreProxyActor && Entry.Viewers > 0;
+    });
+    if (!bInUse)
+    {
+        OreProxyMesh->SetVisibility(false, false);
+    }
 }
 
 void UResidentHighlightSubsystem::RefreshMeshes(FResident& Entry)
@@ -192,13 +267,12 @@ void UResidentHighlightSubsystem::RefreshMeshes(FResident& Entry)
     auto* Actor = Entry.Actor.Get();
     if (!Actor) return;
     Entry.Meshes.RemoveAllSwap([](const FMeshState& Saved) { return !Saved.Mesh.IsValid(); });
-    // Modular appearance can add a component while the player is already looking at the NPC.
-    for (auto* Component : Actor->GetComponents())
+    auto TryTrackMesh = [&](UMeshComponent* Mesh, bool bAllowProxyNoMainPass)
     {
-        auto* Mesh = Cast<UMeshComponent>(Component);
-        if (!Mesh || Mesh->bRenderCustomDepth || !Mesh->bRenderInMainPass || !(Mesh->IsA<USkeletalMeshComponent>()
-            || Mesh->IsA<UStaticMeshComponent>() || Mesh->IsA<UGroomComponent>())) continue;
-        if (Entry.Meshes.ContainsByPredicate([Mesh](const FMeshState& Saved) { return Saved.Mesh == Mesh; })) continue;
+        if (!Mesh || !Mesh->IsVisible() || Mesh->bHiddenInGame || Mesh->ComponentHasTag(TEXT("Warehouse.SkipOutline"))
+            || Mesh->bRenderCustomDepth || (!Mesh->bRenderInMainPass && !bAllowProxyNoMainPass) || !(Mesh->IsA<USkeletalMeshComponent>()
+            || Mesh->IsA<UStaticMeshComponent>() || Mesh->IsA<UGroomComponent>())) return;
+        if (Entry.Meshes.ContainsByPredicate([Mesh](const FMeshState& Saved) { return Saved.Mesh == Mesh; })) return;
         Entry.Meshes.Add({Mesh, Mesh->CustomDepthStencilValue, Mesh->CustomDepthStencilWriteMask});
         if (Entry.Stencil != INDEX_NONE)
         {
@@ -206,6 +280,16 @@ void UResidentHighlightSubsystem::RefreshMeshes(FResident& Entry)
             Mesh->SetCustomDepthStencilValue(Entry.Stencil);
             Mesh->SetRenderCustomDepth(true);
         }
+    };
+    if (UMeshComponent* Only = Entry.OnlyComponent.Get())
+    {
+        TryTrackMesh(Only, Only == OreProxyMesh.Get());
+        return;
+    }
+    // Modular appearance can add a component while the player is already looking at the NPC.
+    for (auto* Component : Actor->GetComponents())
+    {
+        TryTrackMesh(Cast<UMeshComponent>(Component), false);
     }
 }
 
@@ -265,23 +349,32 @@ void UResidentHighlightSubsystem::MaterialLoaded()
         FocusParameters = UMaterialInstanceDynamic::Create(Outline, this);
 }
 
-void UResidentHighlightSubsystem::SetFocus(APlayerController* Player, AActor* Target)
+void UResidentHighlightSubsystem::SetFocus(APlayerController* Player, AActor* Target, UMeshComponent* OnlyComponent)
 {
     if (int32* Slot = Viewers.Find(Player))
     {
-        if (Target && Residents[*Slot].Actor == Target)
+        if (Target && Residents[*Slot].Actor == Target && Residents[*Slot].OnlyComponent == OnlyComponent)
         {
             RefreshMeshes(Residents[*Slot]);
             return;
         }
         RemoveViewer(Player);
     }
-    if (!Target) return;
-    const int32 Slot = FindOrAddResident(Target);
-    if (Slot == INDEX_NONE) return;
+    if (!Target)
+    {
+        HideOreProxyIfUnused();
+        return;
+    }
+    const int32 Slot = FindOrAddResident(Target, OnlyComponent);
+    if (Slot == INDEX_NONE)
+    {
+        HideOreProxyIfUnused();
+        return;
+    }
     Viewers.Add(Player, Slot);
     ++Residents[Slot].Viewers;
     UpdateStencil(Slot);
+    HideOreProxyIfUnused();
     Player->OnEndPlay.AddUniqueDynamic(this, &ThisClass::PlayerEnded);
     if (!FocusViewHandle.IsValid())
     {
@@ -293,11 +386,34 @@ void UResidentHighlightSubsystem::SetFocus(APlayerController* Player, AActor* Ta
             FStreamableDelegate::CreateUObject(this, &ThisClass::MaterialLoaded));
 }
 
+void UResidentHighlightSubsystem::SetFocusStaticMeshProxy(APlayerController* Player, UStaticMesh* Mesh, const FTransform& WorldTransform)
+{
+    if (!Player || !Mesh || !GetWorld() || GetWorld()->GetNetMode() == NM_DedicatedServer)
+    {
+        SetFocus(Player, nullptr, nullptr);
+        return;
+    }
+    EnsureOreProxy();
+    if (!IsValid(OreProxyActor) || !IsValid(OreProxyMesh)) return;
+    if (OreProxyMesh->GetStaticMesh() != Mesh)
+    {
+        OreProxyMesh->SetStaticMesh(Mesh);
+    }
+    OreProxyActor->SetActorTransform(WorldTransform);
+    OreProxyMesh->SetHiddenInGame(false);
+    if (!OreProxyMesh->IsVisible())
+    {
+        OreProxyMesh->SetVisibility(true, false);
+    }
+    SetFocus(Player, OreProxyActor, OreProxyMesh);
+}
+
 void UResidentHighlightSubsystem::RemoveViewer(APlayerController* Player)
 {
     int32 Slot;
     if (!Viewers.RemoveAndCopyValue(Player, Slot)) return;
     Release(Slot);
+    HideOreProxyIfUnused();
     Player->OnEndPlay.RemoveDynamic(this, &ThisClass::PlayerEnded);
     if (Viewers.IsEmpty())
     {
@@ -334,5 +450,11 @@ void UResidentHighlightSubsystem::Deinitialize()
         }
     Residents.Reset();
     Shopkeepers.Reset();
+    if (IsValid(OreProxyActor))
+    {
+        OreProxyActor->Destroy();
+    }
+    OreProxyActor = nullptr;
+    OreProxyMesh = nullptr;
     Super::Deinitialize();
 }

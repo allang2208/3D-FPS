@@ -92,6 +92,11 @@
       "lord": 400,
       "boss": 600
     },
+    "crystal_corrupted_miner": {
+      "elite": 400,
+      "lord": 600,
+      "boss": 800
+    },
     "foreman_zombie": {
       "elite": 400,
       "lord": 600,

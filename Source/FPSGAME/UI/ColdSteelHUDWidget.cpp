@@ -36,6 +36,10 @@
 #include "ColdSteelUIStyle.h"
 #include "GunsmithUIStyle.h"
 #include "ColdSteelWorldInteraction.h"
+#include "../Dungeons/DungeonRandomEventNode.h"
+#include "../Dungeons/MineCavernBoleteCluster.h"
+#include "../NPC/VillageResidentStatus.h"
+#include "../Production/ProductionToolComponent.h"
 
 #include "Blueprint/WidgetTree.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
@@ -489,6 +493,8 @@ void UColdSteelHUDWidget::UpdateInteractHint()
     AActor* ContainerFocus=ColdSteelWorldInteraction::UpdateSceneContainerHighlight(PC,bWorldInteraction&&!UFPSFurnitureRestComponent::IsResting(Character));
     if(auto* Rest=Character?Character->FindComponentByClass<UFPSFurnitureRestComponent>():nullptr)
         Text=Rest->UpdateFocus(bWorldInteraction&&!ContainerFocus);
+    AActor* ResidentFocus=nullptr;
+    ColdSteelWorldInteraction::FOreFocusTarget OreFocus;
     if(bWorldInteraction)
     {
         FMonsterHitFeedback Feedback;
@@ -496,15 +502,45 @@ void UColdSteelHUDWidget::UpdateInteractHint()
         {
             if(Text.IsEmpty())
             {
-                const auto Hint=ColdSteelWorldInteraction::ResolveInteractionHint(ContainerFocus?ContainerFocus:ColdSteelWorldInteraction::TraceTarget(PC), PC->GetPawn());
+                AActor* AimTarget=ContainerFocus?ContainerFocus:ColdSteelWorldInteraction::TraceTarget(PC);
+                const auto Hint=ColdSteelWorldInteraction::ResolveInteractionHint(AimTarget, PC->GetPawn());
                 if(!Hint.Text.IsEmpty())
                 {
                     Text=Hint.Title.IsEmpty()?Hint.Text:Hint.Title+TEXT("\n")+Hint.Text;
                     if(!Hint.ActionMeta.IsEmpty())Text+=TEXT(" · ")+Hint.ActionMeta;
                     bAction=Hint.bAction;
                 }
+                if(auto* EventNode=Cast<ADungeonRandomEventNode>(AimTarget); EventNode && EventNode->CanInteract(PC))
+                    ResidentFocus=EventNode;
+                else if(auto* Bolete=Cast<AMineCavernBoleteCluster>(AimTarget); Bolete && Bolete->CanHarvest())
+                    ResidentFocus=Bolete;
+                else if(VillageResidentStatus::Name(AimTarget))
+                    ResidentFocus=AimTarget;
+            }
+            if(!UFPSFurnitureRestComponent::IsResting(Character) && !ContainerFocus && !ResidentFocus && Text.IsEmpty())
+            {
+                OreFocus=ColdSteelWorldInteraction::TraceFocusedOreVein(PC, 320.f);
             }
         }
+    }
+    if(ResidentFocus)
+    {
+        ColdSteelWorldInteraction::UpdateResidentHighlight(PC, ResidentFocus);
+    }
+    else if(OreFocus.IsValid())
+    {
+        ColdSteelWorldInteraction::UpdateOreHighlight(PC, OreFocus);
+        const auto* ToolComp=Character?Character->FindComponentByClass<UProductionToolComponent>():nullptr;
+        const bool bPickaxeEquipped=ToolComp && ToolComp->IsPickaxeEquipped();
+        if(!bPickaxeEquipped)
+        {
+            Text=OreFocus.DisplayName+TEXT("\n需要装备十字镐才能采集");
+            bAction=false;
+        }
+    }
+    else
+    {
+        ColdSteelWorldInteraction::UpdateResidentHighlight(PC, nullptr);
     }
     if(Text.IsEmpty()){InteractHintBlur->SetVisibility(ESlateVisibility::Collapsed);LastInteractHintText.Reset();return;}
     InteractHintBlur->SetVisibility(ESlateVisibility::HitTestInvisible);

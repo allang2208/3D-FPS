@@ -10,6 +10,8 @@ class ISceneViewExtension;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
 class UMeshComponent;
+class UStaticMesh;
+class UStaticMeshComponent;
 class FSceneView;
 enum class ERendererStencilMask : uint8;
 struct FStreamableHandle;
@@ -21,7 +23,8 @@ class UResidentHighlightSubsystem : public UWorldSubsystem
     GENERATED_BODY()
 
 public:
-    void SetFocus(APlayerController* Player, AActor* Target);
+    void SetFocus(APlayerController* Player, AActor* Target, UMeshComponent* OnlyComponent = nullptr);
+    void SetFocusStaticMeshProxy(APlayerController* Player, UStaticMesh* Mesh, const FTransform& WorldTransform);
     static void RegisterShopkeeper(AActor& Resident);
     virtual void Deinitialize() override;
 
@@ -35,6 +38,7 @@ private:
     struct FResident
     {
         TWeakObjectPtr<AActor> Actor;
+        TWeakObjectPtr<UMeshComponent> OnlyComponent;
         TArray<FMeshState> Meshes;
         int32 Viewers = 0;
         bool bShopLighting = false;
@@ -46,6 +50,8 @@ private:
     FDelegateHandle FocusViewHandle;
     TSharedPtr<FStreamableHandle> Load;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> FocusParameters;
+    UPROPERTY(Transient) TObjectPtr<AActor> OreProxyActor;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> OreProxyMesh;
     TArray<TWeakObjectPtr<AActor>> Shopkeepers;
     UPROPERTY(Transient) TObjectPtr<UMaterialInterface> ShopResponse;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> ShopParameters;
@@ -56,7 +62,9 @@ private:
     void UpdateShopkeepers();
     void ApplyShopResponse(FVector Eye, FSceneView* View);
     void ShopMaterialLoaded();
-    int32 FindOrAddResident(AActor* Actor);
+    int32 FindOrAddResident(AActor* Actor, UMeshComponent* OnlyComponent = nullptr);
+    void EnsureOreProxy();
+    void HideOreProxyIfUnused();
     void RefreshMeshes(FResident& Entry);
     void UpdateStencil(int32 Slot);
     void Release(int32 Slot);

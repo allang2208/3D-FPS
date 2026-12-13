@@ -33,6 +33,7 @@
 #include "BlueCrystalResearcher.h"
 #include "FreshlyCorruptedResearcher.h"
 #include "BlueCrystalKnight.h"
+#include "CrystalCorruptedMiner.h"
 #include "MagicCrystalObelisk.h"
 #include "ScorchedFireMage.h"
 #include "SymbioticHeartBoss.h"
@@ -120,6 +121,7 @@ bool Get(const AActor* Target,FMonsterCoreStats& Out)
     {Fill(M07->PhysicalDefense,M07->MagicalDefense,M07->CriticalResistance,M07->CombatAttributeWeight,M07->Level,M07->Rank,EMonsterToughnessClass::Light);}
     else if(const auto* M27=Cast<AMantisM27Monster>(Target))
     {Fill(M27->PhysicalDefense,M27->MagicalDefense,M27->CriticalResistance,M27->CombatAttributeWeight,M27->Level,M27->Rank,EMonsterToughnessClass::Light);}
+    else if(const auto* CCM=Cast<ACrystalCorruptedMiner>(Target)){Fill(56,48,24,15.50,CCM->Level>0?CCM->Level:7,CCM->Rank,EMonsterToughnessClass::Heavy);}
     else if(const auto* FM=Cast<AForemanZombie>(Target)){Fill(87,22,45,15.02,FM->Level>0?FM->Level:8,FM->Rank,EMonsterToughnessClass::Colossal);}
     else if(const auto* SB=Cast<ASupportBeamBrute>(Target)){Fill(79,10,42,10.96,SB->Level>0?SB->Level:6,SB->Rank,EMonsterToughnessClass::Heavy);} // {56,14,3,42,8,7}
     else if(const auto* OS=Cast<ABlueCrystalOreSpider>(Target)){Fill(46,22,20,12.40,OS->Level>0?OS->Level:6,OS->Rank,EMonsterToughnessClass::Heavy);} // {55,35,15,20,15,20}

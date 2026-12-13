@@ -4570,6 +4570,16 @@ void AMineCavernDungeonGenerator::SpawnSolvedLayout(int32 Seed, bool bEditorPrev
 		State->ZoneEntryPoints[Z].Add(PR.WorldEntry.Pos);
 		for (const MineCavernGen::FMeshItemSpec& M : PR.Spec->Meshes) { AddZoneAsset(Z, M.MeshPath); }
 		for (const MineCavernGen::FHismGroupSpec& H : PR.Spec->HismGroups) { AddZoneAsset(Z, H.MeshPath); }
+		if (AMineCavernOreCluster::RoomHasHarvestableCrystals(FName(*PR.Spec->Code)))
+		{
+			AddZoneAsset(Z, TEXT("/Game/Items/Smelting/Ore/SM_MagicCrystalOre"));
+			AddZoneAsset(Z, TEXT("/Game/Items/Smelting/Ore/MI_magic_crystal_ore"));
+			AddZoneAsset(Z, TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Props/SM_BlueCrystalSpider_Debris"));
+			AddZoneAsset(Z, TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Materials/MI_BlueCrystalSpider_CrystalDebris"));
+			AddZoneAsset(Z, TEXT("/Game/Fluids/FluidPolish20260924/NS_IceImpactMist"));
+			AddZoneAsset(Z, TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Audio/S_OreSpider_CrystalImpact"));
+			AddZoneAsset(Z, TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Audio/S_OreSpider_DeathShatter"));
+		}
 	}
 
 	// Publish complete world-space 3-route graph immediately on Frame 0 (M-key Map, War Fog, Top-Left HUD Tracker!)
@@ -5420,6 +5430,20 @@ void AMineCavernDungeonGenerator::MaterializeSingleRoom(int32 ZoneId, int32 ri, 
 	{
 		if (HG.Instances.Num() == 0) continue;
 		if (bIsDedicatedServer && !HG.bSolid) continue;
+		const bool bIsHarvestableCrystalGroup = AMineCavernOreCluster::IsHarvestableCrystalMeshPath(HG.MeshPath);
+		TArray<FTransform> WorldInstTfs;
+		WorldInstTfs.Reserve(HG.Instances.Num());
+		for (const MineCavernGen::FTransformSpec& IS : HG.Instances)
+		{
+			// Reachable floor/low-wall blue crystal outcrops (local Z <= 300 cm) are promoted into pickaxe-harvestable
+			// AMineCavernOreCluster nodes; skip them here to guarantee zero overlapping duplicate geometry!
+			if (bIsHarvestableCrystalGroup && IS.Loc.Z <= AMineCavernOreCluster::MaxHarvestableCrystalLocalZ)
+			{
+				continue;
+			}
+			WorldInstTfs.Add(IS.ToTransform() * PR.WorldTf);
+		}
+		if (WorldInstTfs.IsEmpty()) continue;
 		UStaticMesh* SM = LoadCavernMeshCached(State, HG.MeshPath);
 		if (!SM) continue;
 		UHierarchicalInstancedStaticMeshComponent* HISM = NewObject<UHierarchicalInstancedStaticMeshComponent>(RoomActor, NAME_None, RF_Transactional);
@@ -5453,9 +5477,6 @@ void AMineCavernDungeonGenerator::MaterializeSingleRoom(int32 ZoneId, int32 ri, 
 		HISM->bAffectDistanceFieldLighting = HG.bSolid;
 		HISM->bReceivesDecals = false;
 		HISM->RegisterComponent();
-		TArray<FTransform> WorldInstTfs;
-		WorldInstTfs.Reserve(HG.Instances.Num());
-		for (const MineCavernGen::FTransformSpec& IS : HG.Instances) { WorldInstTfs.Add(IS.ToTransform() * PR.WorldTf); }
 		HISM->AddInstances(WorldInstTfs, false);
 	}
 
@@ -5793,9 +5814,9 @@ void AMineCavernDungeonGenerator::MaterializeSingleRoom(int32 ZoneId, int32 ri, 
 		}
 	}
 
-	// Large-room Ore Clusters in theme rooms and Boss Arena
-	if ((Spec.Role == TEXT("fixed_theme_1") || Spec.Role == TEXT("fixed_theme_2") || Spec.Role == TEXT("stage_boss"))
-		&& (bEditorPreview || HasAuthority()))
+	// 2026-12-13: Random cavern dungeon spawns ONLY harvestable Magic Crystal veins (non-crystal copper/silver/gold removed).
+	const bool bNeedsOreCluster = AMineCavernOreCluster::RoomHasHarvestableCrystals(FName(*Spec.Code));
+	if (bNeedsOreCluster && (bEditorPreview || HasAuthority()))
 	{
 		FActorSpawnParameters OreSP;
 		OreSP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;

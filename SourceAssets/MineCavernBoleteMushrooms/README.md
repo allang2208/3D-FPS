@@ -1,0 +1,22 @@
+# MineCavernBoleteMushrooms（白崖深窟矿洞野生牛肝菌簇）跨盘制作源索引
+
+- **实际制作源目录（F 盘）**：`F:/FPSGAMEData/ArtProduction/SourceAssets/MineCavernBoleteMushrooms/`
+  - `fab-manifest.json`（Fab Quixel Megascans 官方源：`bolete_pdvcb` / `83c5683b-19c3-483f-bf9e-1e2c35de1ba8` 5 变体 + `bolete_qdzrt` / `6c750219-c6fb-437c-8db2-209c4e90ac8a` 3 完整直立变体；`qdzrT_LOD0_TIER2_003` 为无柄侧躺残盖已剔除）
+  - `Raw/`（原始 Quixel ZIP / 解压 GLB / 贴图归档）
+  - `Blender/BoleteMushrooms_Master.blend`（Blender 5.1 二次开发母版：游戏尺度校准 + 闭合 `-5.2 cm` 地下菌丝根裙防悬空 + `Z=0` 菌柄基部枢轴）
+  - `Exports/Meshes/SM_BoleteMushroom_V01..V08.fbx`（8 变体水密网格，`open_edges=0, non_manifold=0, 346..990 tris, aboveH=9.98..22.45 cm, minZ=-5.20 cm`）
+  - `Exports/bolete_mesh_metrics.json` / `Exports/ue_import_receipt.json`
+- **正式 UE 5.8 包（F 盘 `Content/`，已由既有 `/Game/ForestPathStudy` 常驻 Cook 覆盖）**：
+  - `/Game/ForestPathStudy/VillageRegion/QuarryCavern/Forageables/BoleteMushrooms/Meshes/SM_BoleteMushroom_V01..V08`（Non-Nanite、4 级 `SmallProp` LOD、简易碰撞、`0` 切线告警）
+  - `/Game/ForestPathStudy/VillageRegion/QuarryCavern/Forageables/BoleteMushrooms/Materials/{M_BoleteMushroom_Master,MI_BoleteMushroom_PdvcB,MI_BoleteMushroom_QdzrT}`（SM6 Opaque、`TwoSided=False`）
+  - `/Game/ForestPathStudy/VillageRegion/QuarryCavern/Forageables/BoleteMushrooms/Textures/T_BoleteMushroom_{PdvcB,QdzrT}_{BC,N,ORM}`（6× 2K 流式贴图、`NeverStream=False`、`TMGS_SHARPEN2`、`TC_NORMALMAP` / `TC_MASKS`）
+- **背包图标与物品配置（D 盘 `Content/ColdSteelData/`）**：
+  - `D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/Forageables/bolete_mushroom.png`（`512×1024 RGBA`，`1×2` 默认竖直构图）
+  - `D:/FPS3D/FPSGAME/Content/ColdSteelData/items.json`（ID `bolete_mushroom`、名称「牛肝菌」、类型 `食材`、品质 `common`、尺寸 `1×2`、最大堆叠 `10`、`spoilDays=4`、`weightedFreshnessMerge=true`）
+- **审查截图与报告（F 盘）**：`F:/FPSGAMEData/ArtReviews/MineCavernBoleteMushrooms_20261210/`
+  - `bolete_cavern_d3d12_4view_sheet.png`（UE 5.8 真 GPU D3D12 四联验收板：有水主题房 `T2` 干岸 / 有水过渡房 `M3` 钟乳石旁 / 低角零悬空微距 / 原生绿色轮廓高亮）
+  - `bolete_dungeon_d3d12_qa_receipt.json`（3 种子定量审计与 8 网格指标回执）
+  - `bolete_mushroom_icon_preview.png` / `bolete_9variants_sheet.png`
+- **工程脚本与 C++ 入口（D 盘）**：
+  - 脚本：`D:/FPS3D/FPSGAME/Tools/Dungeons/MineCavernBoleteMushrooms/{acquire_quixel_bolete_mushrooms.py,author_bolete_mushrooms.py,postprocess_bolete_icon.py,import_bolete_mushrooms_ue.py,qa_bolete_dungeon_d3d12.py,stitch_bolete_qa_sheet.py}`
+  - C++：`Source/FPSGAME/Dungeons/MineCavernBoleteCluster.{h,cpp}`、`MineCavernDungeonGenerator.{h,cpp}`、`UI/ResidentHighlightSubsystem.cpp`、`UI/ColdSteelHUDInteractHint.cpp`、`UI/ColdSteelWorldInteraction.cpp`、`FPSGAMEPlayerController.{h,cpp}`

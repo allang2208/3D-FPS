@@ -43,3 +43,15 @@
   引用它们=弹药链断；items.json 存在驼峰/下划线两套矿石命名分裂（ironOre 遗存 vs iron_ore
   实际掉落），合并视图查数值时注意。
 - **实机验收欠**：离线四矿渲染 2026-10-03 确认可辨；游戏内色彩/可采手感未验。
+
+## 5. 单矿脉绿色轮廓高亮、未装备十字镐提示与魔晶碎裂防卡顿标准（2026-12-13）
+
+- **单矿脉 / 单 HISM 实例精准绿边**：矿洞 `AMineCavernOreCluster` 一个 Actor 含多簇魔晶，野外 `ForestHarvestOre` 为共享 `HISM`——严禁按整 Actor 开 CustomDepth。通过 `UResidentHighlightSubsystem::SetFocus(Player, Target, OnlyComponent)`（单 SMC）与 `SetFocusStaticMeshProxy(Player, Mesh, WorldTransform)`（客户端瞬态透明代理 `bRenderInMainPass=false, bRenderCustomDepth=true`，关碰撞/阴影/DF/RT，失焦自动隐藏、`Deinitialize()` 销毁）配合 `ColdSteelWorldInteraction::TraceFocusedOreVein`（复用 `FProductionResource::ResolveHit` 且 `Layer==1 && RequiredTool=="pickaxe"`），精准给任意单脉加 `M_ResidentFocusOutline` 绿色轮廓；未装备十字镐（`!UProductionToolComponent::IsPickaxeEquipped()`）时在 `ColdSteelHUDInteractHint` 弹出只读冷钢提示卡「`需要装备十字镐才能采集`」。
+- **高面数可破坏矿脉 / 魔晶碎裂防卡顿六项铁律**：
+  1. 严禁在挥击/碎裂单帧批量注册多组 Chaos CCD 刚体盒 + 高面 ClearCoat `UStaticMeshComponent` + 动态点光源 + 冗余 Cascade；改用 **1 个 `ForcedLodModel=2` 轻量化 `UInstancedStaticMeshComponent`**（碎裂 6 块 / 敲击 3 块、单次落地射线解析弹跳、`NoCollision`、全关阴影/DF/动态间接光/RT）。
+  2. 命中/碎裂回调内**严格只用 `.ResolveObject()`，禁止同步 `.TryLoad()`**；所有碎块网格/材质/Niagara/音效在区域加载阶段由 `AddZoneAsset` + `UProductionHarvestSubsystem::Prepare(false)` 提前异步预载。
+  3. 可破坏矿脉 SMC 须设 `bAffectDistanceFieldLighting=false`、`SetVisibleInRayTracing(false)`、`SetCanEverAffectNavigation(false)`，避免销毁隐藏瞬间触发 Lumen GDF/TLAS 重建卡帧；`ApplyDepletedVisibility()` 仅修改状态真正变更的单节点，严禁脏化同房兄弟节点。
+  4. 临时副本矿脉（`bTemporary`）非致命挥击跳过全档案 `SyncRuntime()+Snapshot()` 深拷贝；致命碎裂的 `RefreshDrops()` 通过 `0.15 s` 定时器错峰出帧，并发碎裂特效上限控在 2。
+- **矿洞可采集蘑菇随机池与联机晚进防复活（参考 `AMineCavernBoleteCluster`）**：
+  - 同生态位多菌种（牛肝菌 `1×2` + 双孢菇 `1×1`）共用 `RollRandomSpecies()` 加权随机池与 `-5.2 cm` 埋地裙边 5 点足迹贴地，单簇固定产出 `1` 且静音上方横幅（左栏获取流照常提示）；丢弃到地面须把 `ItemId` 加入 `ColdSteelPickupConsumable::BuildConsumable` 的 `world_mesh` 白名单防掉白块。
+  - 客户端流式地形就绪后的 `RebuildFloorSnapIfNeeded()` 建完簇后**必须紧接 `ApplyHarvestedState()`**（晚进已采簇直接跳过视觉组件创建），防止已采簇在地形回调后凭空复活；采集音效须指向工程实存且 `DefaultGame.ini` 常驻 Cook 资产并静态缓存。

@@ -242,10 +242,21 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
    const float MaxVertDelta=(!Returning&&(Miner->IsA<ALanternMinerZombie>()||Miner->IsA<ADemolisherMinerZombie>()||Miner->IsA<ABlueCrystalOreSpider>()||Miner->IsA<ABlueCrystalResearcher>()))?420.f:145.f;
    const bool VertReachable=FMath::Abs(LiveDest.Z-Feet.Z)<=MaxVertDelta;
    const bool SightOK=Returning||!IsValid(Victim)||Miner->CanCloseSightToAttack(Victim);
-   // Only stop at goal when horizontally in range, vertically reachable, AND clear sight to attack!
-   // Ranged hold hysteresis (65 cm) stops Demolisher/Lantern from flickering Idle<->Chase on the stopping ring.
-   const float StopGrace=(Stop>300.f&&Miner->State!=ENurseState::Chase)?65.f:0.f;
-   const bool AtGoal=VertReachable&&SightOK&&FVector::Dist2D(LiveDest,Feet)<=(Stop+StopGrace);
+   // Use Miner's own VertReachable (145/420 cm) rather than generic SameLevel (50 cm), so cave ramps/stairs
+   // NEVER collapse Stop to 40 cm (smaller than capsule-sum ~65 cm -> infinite capsule-grinding moonwalk)!
+   float MinerStop=Stop;
+   if(!Returning&&IsValid(Victim)&&!Cast<AVillageDefenseSection>(Victim))
+   {
+    MinerStop=VertReachable?FMath::Max(92.f,C->StopRange()):92.f;
+   }
+   // Hold hysteresis while stationary (Idle/Recovery):
+   // - Ranged miners (Stop > 300 cm): 65 cm hold ring prevents Idle<->Chase flicker on the throw boundary.
+   // - Melee miners during attack cooldown (!AttackCooldownReady): 30 cm hold cushion stops close-range cooldown micro-walking,
+   //   dropping immediately to 0 cm once cooldown finishes so ready attacks NEVER stall outside TriggerDist!
+   const float StopGrace=(Miner->State!=ENurseState::Chase)
+    ?(MinerStop>300.f?65.f:(!Miner->IsMinerAttackCooldownReady()?30.f:0.f))
+    :0.f;
+   const bool AtGoal=VertReachable&&SightOK&&FVector::Dist2D(LiveDest,Feet)<=(MinerStop+StopGrace);
    if(AtGoal)
    {
     if(!Returning&&!B->GetValueAsBool(TEXT("Visible")))AI->NotePursuitAttempt();
@@ -255,7 +266,7 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
    else
    {
     // SetLocomotion ONLY reflects actual active movement — NEVER leave Chase running when genuinely blocked!
-    const bool bMoved=AI->NavigateMinerTo(LiveDest,Stop,Victim,Dt);
+    const bool bMoved=AI->NavigateMinerTo(LiveDest,MinerStop,Victim,Dt);
     C->SetLocomotion(bMoved,Returning);
     if(!bMoved&&!Returning&&IsValid(Victim))Miner->FaceCombatTarget(Victim,Dt,480.f);
    }

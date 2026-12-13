@@ -1,0 +1,22 @@
+# MineCavernWhiteButtonMushrooms（白崖深窟矿洞野生双孢菇）跨盘制作源索引
+
+- **实际制作源目录（F 盘）**：`F:/FPSGAMEData/ArtProduction/SourceAssets/MineCavernWhiteButtonMushrooms/`
+  - `fab-manifest.json`（Fab Quixel Megascans 官方源：`white_button_pdww2` / `1763bdb6-8157-454b-89d9-678832204ac3`，全 6 株完整直立变体）
+  - `Fab/white_button_pdww2/`（原始 Quixel `white_button_mushroom_pdww2_ue_mid.zip`、glTF 与 2K 贴图归档）
+  - `Blender/WhiteButtonMushrooms_Master.blend`（Blender 5.1 二次开发母版：游戏尺度校准 + 底部齐平截切至 `Z=0` 菌柄基部枢轴 + 闭合 `-5.2 cm` 地下菌丝根裙防悬空）
+  - `Exports/Meshes/SM_WhiteButtonMushroom_V01..V06.fbx`（6 变体水密网格，`open_edges=0, non_manifold=0, 444..1,172 tris, aboveH=8.15..16.69 cm, minZ=-5.20 cm`）
+  - `Exports/white_button_mesh_metrics.json` / `Exports/ue_import_receipt.json`
+- **正式 UE 5.8 包（F 盘 `Content/`，已由既有 `/Game/ForestPathStudy` 常驻 Cook 覆盖）**：
+  - `/Game/ForestPathStudy/VillageRegion/QuarryCavern/Forageables/WhiteButtonMushrooms/Meshes/SM_WhiteButtonMushroom_V01..V06`（Non-Nanite、4 级 `SmallProp` LOD、简易碰撞、`0` 报错）
+  - `/Game/ForestPathStudy/VillageRegion/QuarryCavern/Forageables/WhiteButtonMushrooms/Materials/MI_WhiteButtonMushroom_Pdww2`（复用 SM6 Opaque `M_BoleteMushroom_Master`，零新增着色器编译）
+  - `/Game/ForestPathStudy/VillageRegion/QuarryCavern/Forageables/WhiteButtonMushrooms/Textures/T_WhiteButton_Pdww2_{BC,N,ORM}`（3× 2K 流式贴图、`NeverStream=False`、`TMGS_SHARPEN2`、`TC_NORMALMAP` / `TC_MASKS`）
+- **背包图标与物品配置（D 盘 `Content/ColdSteelData/`）**：
+  - `D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/Forageables/white_button_mushroom.png`（`512×512 RGBA`，`1×1` 三株紧凑构图）
+  - `D:/FPS3D/FPSGAME/Content/ColdSteelData/items.json`（ID `white_button_mushroom`、名称「双孢菇」、类型 `食材`、品质 `common`、尺寸 `1×1`、最大堆叠 `10`、`spoilDays=4`、`weightedFreshnessMerge=true`）
+- **审查截图与报告（F 盘）**：`F:/FPSGAMEData/ArtReviews/MineCavernWhiteButtonMushrooms_20261213/`
+  - `white_button_cavern_d3d12_4view_sheet.png`（UE 5.8 真 GPU D3D12 四联验收板）
+  - `cavern_mushroom_pool_d3d12_qa_receipt.json`（3 种子双菇随机池定量审计回执）
+  - `white_button_mushroom_icon_preview.png` / `white_button_6variants_sheet.png`
+- **工程脚本与 C++ 入口（D 盘）**：
+  - 脚本：`D:/FPS3D/FPSGAME/Tools/Dungeons/MineCavernWhiteButtonMushrooms/{acquire_quixel_white_button_mushrooms.py,author_white_button_mushrooms.py,postprocess_white_button_icon.py,import_white_button_mushrooms_ue.py,qa_cavern_mushroom_pool_d3d12.py,stitch_white_button_qa_sheet.py}`
+  - C++ 共享矿洞蘑菇随机池（牛肝菌 + 双孢菇）：`Source/FPSGAME/Dungeons/MineCavernBoleteCluster.{h,cpp}`、`MineCavernDungeonGenerator.cpp`、`UI/ColdSteelWorldInteraction.cpp`、`FPSGAMEPlayerController.{h,cpp}`

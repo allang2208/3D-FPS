@@ -69,6 +69,7 @@ double ProductionTreeHealth::RockMaxHealthForOre(const FString& OreDefinition)
     if(OreDefinition==TEXT("iron_ore")||OreDefinition==TEXT("copper_ore"))Base=75.;
     else if(OreDefinition==TEXT("silver_ore"))Base=95.;
     else if(OreDefinition==TEXT("gold_ore"))Base=115.;
+    else if(OreDefinition==TEXT("magic_crystal_ore"))Base=120.;
     return FMath::Max(1.,Base*RockHealthScale());
 }
 

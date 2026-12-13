@@ -49,6 +49,9 @@ public:
     bool IsDungeonRandomEventOpen() const { return ActiveDungeonEventDialogue != nullptr; }
     UFUNCTION(Server, Reliable) void ServerResolveDungeonRandomEvent(class ADungeonRandomEventNode* Node, int32 ChoiceIndex, uint32 DialogueId);
     UFUNCTION(Client, Reliable) void ClientDungeonRandomEventResult(class ADungeonRandomEventNode* Node, uint32 DialogueId, uint8 OutcomeType, const FString& ResultNarrative, const FString& SummaryBadge, int32 RevealDepth, bool bConsumed);
+    /** Authoritative foraging RPCs for wild cavern mushroom clusters (AMineCavernBoleteCluster: Bolete / WhiteButton random pool). */
+    UFUNCTION(Server, Reliable) void ServerHarvestBoleteCluster(class AMineCavernBoleteCluster* Cluster);
+    UFUNCTION(Client, Reliable) void ClientNotifyBoleteHarvestResult(bool bSuccess, int32 HarvestedCount, FVector_NetQuantize WorldLoc, const FString& SpeciesDisplayName, const FString& FeedbackMessage);
     /** Reveals Depth room hops ahead on this player's local dungeon map, optionally auto-opening the map with golden contour pulse VFX. */
     UFUNCTION(Client, Reliable) void ClientRevealDungeonMapNodes(int32 Depth, bool bAutoOpenMap, const FString& BannerTitle, const FString& BannerDetail);
     /** 开发面板打开期间与背包共用右侧 HUD 让位规则。 */

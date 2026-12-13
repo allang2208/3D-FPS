@@ -8,91 +8,135 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Materials/MaterialInterface.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "Net/UnrealNetwork.h"
+#include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 
 namespace
 {
-    struct FCavernOreNodeTemplate
+    // 2026-12-13: Random cavern dungeon spawns ONLY harvestable Magic Crystal veins (magic_crystal_ore).
+    // All non-crystal cavern ore templates (copper/silver/gold) were removed; overworld ForestHarvestOre is unaffected.
+    struct FCavernCrystalCatalogNode
     {
-        const TCHAR* OreDef;
-        const TCHAR* ZoneLabel;
-        FVector LocalPos;   // Pre-verified via UE5 3D physics probe on L_QuarryCavern_Subject (dry floor, >=108 cm obs clearance, strictly off lanes!)
-        float BaseYawDeg;   // Faces inward toward room interior so 3D mineral seams greet exploring players
-        float TargetWidthCm;
+        FString MeshPath;
+        TArray<FString> MatOverrides;
+        FTransform LocalTransform;
+        bool bCastShadow = true;
     };
 
-    // R10 (360 m2 — 矿工一区 · 轨道转盘采掘厅): 2 off-lane perimeter alcoves (2 Copper; Iron is strictly exclusive to Redridge Iron Mine!)
-    // Strictly clear of Entry->Turntable->Exit spine, West Mezzanine stairs, East flank loop, carts & blacksmith nook.
-    const FCavernOreNodeTemplate R10Templates[] = {
-        { TEXT("copper_ore"), TEXT("R10_SE_ExcavationFace"),   FVector(2660.0, 1080.0, -25.0), -135.f, 158.f },
-        { TEXT("copper_ore"), TEXT("R10_SW_OuterWallCove"),    FVector(2900.0,-1060.0, -27.6),  130.f, 148.f },
-    };
-
-    // R11 (540 m2 — 矿工二区 · 龙门绞车决战大厅): 4 off-lane perimeter alcoves (1 Copper + 2 Silver + 1 Gold; Iron removed — Redridge Iron Mine only!)
-    // Strictly clear of Grand Stairs, Ø22 m Hoist Gantry arena, East Switchback Ramp, West Sump Water & East Hopper.
-    const FCavernOreNodeTemplate R11Templates[] = {
-        { TEXT("copper_ore"), TEXT("R11_NE_UnderTerraceCove"), FVector(1600.0,  570.0,-352.1),  -35.f, 152.f },
-        { TEXT("silver_ore"), TEXT("R11_SW_PerimeterAlcove"),  FVector(4540.0,-1250.0,-359.3),  145.f, 162.f },
-        { TEXT("silver_ore"), TEXT("R11_SE_OuterWallAlcove"),  FVector(4400.0, 1550.0,-373.7), -145.f, 160.f },
-        { TEXT("gold_ore"),   TEXT("R11_DeepSW_HiddenSeam"),   FVector(4680.0,-1810.0,-366.2),  128.f, 166.f },
-    };
-
-    // R12 (1180 m2 — 阶段首领战 · 断脉矿炉领主殿): 6 outer dry curb alcoves (3 Silver + 3 Gold)
-    // Strictly outside Ø26 m Boss Combat Ring, 4-Pillar kiting ring, North spine, Boss Dais, SE Reward Gate & East/West Moat Water (Z=-97)!
-    const FCavernOreNodeTemplate R12Templates[] = {
-        { TEXT("silver_ore"), TEXT("R12_NW_OuterCurbPocket"),  FVector(2100.0,-1080.0, -47.0),   42.f, 162.f },
-        { TEXT("silver_ore"), TEXT("R12_NE_OuterCurbPocket"),  FVector(2100.0, 1160.0, -49.0),  -42.f, 162.f },
-        { TEXT("gold_ore"),   TEXT("R12_W_OuterMoatEdge"),     FVector(3060.0,-1720.0, -50.7),   82.f, 168.f },
-        { TEXT("gold_ore"),   TEXT("R12_E_OuterMoatEdge"),     FVector(3380.0, 1800.0, -53.8),  -92.f, 168.f },
-        { TEXT("silver_ore"), TEXT("R12_SW_PerimeterAlcove"),  FVector(4500.0,-1400.0, -46.4),  125.f, 164.f },
-        { TEXT("gold_ore"),   TEXT("R12_DeepSW_CrusherSeam"),  FVector(5780.0, -760.0, -47.4),  160.f, 170.f },
-    };
-
-    // T1..T5 Theme Rooms (fixed_theme2_pool expansion — 4 off-lane perimeter alcoves each: 1 Copper + 2 Silver + 1 Gold, matching R11!)
-    const FCavernOreNodeTemplate T1Templates[] = {
-        { TEXT("copper_ore"), TEXT("T1_NW_BasaltBank"),        FVector( 980.0, -760.0, -32.0),   45.f, 152.f },
-        { TEXT("silver_ore"), TEXT("T1_SW_CrystalRim"),        FVector(3420.0, -740.0, -32.0),  135.f, 160.f },
-        { TEXT("silver_ore"), TEXT("T1_NE_BasaltBank"),        FVector( 980.0,  760.0, -32.0),  -45.f, 158.f },
-        { TEXT("gold_ore"),   TEXT("T1_SE_DeepCrystalAlcove"), FVector(3420.0,  740.0, -32.0), -135.f, 164.f },
-    };
-    const FCavernOreNodeTemplate T2Templates[] = {
-        { TEXT("copper_ore"), TEXT("T2_NW_MossyBank"),         FVector(1040.0, -980.0,  -8.0),   55.f, 152.f },
-        { TEXT("silver_ore"), TEXT("T2_SW_CalciteShelf"),      FVector(3460.0, -960.0, -10.0),  125.f, 158.f },
-        { TEXT("silver_ore"), TEXT("T2_NE_DryRim"),            FVector(1060.0, 1020.0,  -6.0),  -55.f, 158.f },
-        { TEXT("gold_ore"),   TEXT("T2_SE_DeepKarstNook"),     FVector(3480.0,  980.0, -10.0), -125.f, 164.f },
-    };
-    const FCavernOreNodeTemplate T3Templates[] = {
-        { TEXT("copper_ore"), TEXT("T3_NE_ShaftAlcove"),       FVector(1140.0,  940.0, -14.0),  -50.f, 154.f },
-        { TEXT("silver_ore"), TEXT("T3_SE_ShaftAlcove"),       FVector(3060.0,  940.0, -14.0), -130.f, 160.f },
-        { TEXT("silver_ore"), TEXT("T3_SW_PitEdge"),           FVector(3060.0, -940.0, -14.0),  130.f, 160.f },
-        { TEXT("gold_ore"),   TEXT("T3_E_OuterCribbing"),      FVector(2100.0, 1260.0, -12.0),  -90.f, 166.f },
-    };
-    const FCavernOreNodeTemplate T4Templates[] = {
-        { TEXT("copper_ore"), TEXT("T4_NE_ArcadePocket"),      FVector(1020.0, 1180.0,   0.0),  -75.f, 152.f },
-        { TEXT("silver_ore"), TEXT("T4_MidE_ArcadePocket"),    FVector(2250.0, 1220.0,   0.0),  -90.f, 160.f },
-        { TEXT("silver_ore"), TEXT("T4_SE_ArcadePocket"),      FVector(3480.0, 1180.0,   0.0), -110.f, 160.f },
-        { TEXT("gold_ore"),   TEXT("T4_FarSE_VaultCorner"),    FVector(3820.0,  820.0,   0.0), -145.f, 164.f },
-    };
-    const FCavernOreNodeTemplate T5Templates[] = {
-        { TEXT("copper_ore"), TEXT("T5_NW_CampFlank"),         FVector( 980.0,-1060.0,   6.0),   55.f, 152.f },
-        { TEXT("silver_ore"), TEXT("T5_SW_CampFlank"),         FVector(3360.0,-1080.0,   6.0),  125.f, 160.f },
-        { TEXT("silver_ore"), TEXT("T5_NE_CampFlank"),         FVector( 980.0, 1060.0,   6.0),  -55.f, 158.f },
-        { TEXT("gold_ore"),   TEXT("T5_S_DeepCampAlcove"),     FVector(2200.0,-1280.0,   8.0),   90.f, 164.f },
-    };
-
-    TConstArrayView<FCavernOreNodeTemplate> TemplatesForRoom(FName Code)
+    /** Cached one-time parse of reachable SM_CAV_OreSpiderCrystal_* nodes per room from mine_cavern_catalog.json. */
+    const TMap<FName, TArray<FCavernCrystalCatalogNode>>& GetCachedCrystalNodesByRoom()
     {
-        if (Code == TEXT("R10")) return R10Templates;
-        if (Code == TEXT("R11")) return R11Templates;
-        if (Code == TEXT("R12")) return R12Templates;
-        if (Code == TEXT("T1"))  return T1Templates;
-        if (Code == TEXT("T2"))  return T2Templates;
-        if (Code == TEXT("T3"))  return T3Templates;
-        if (Code == TEXT("T4"))  return T4Templates;
-        if (Code == TEXT("T5"))  return T5Templates;
-        return {};
+        static bool bLoaded = false;
+        static TMap<FName, TArray<FCavernCrystalCatalogNode>> Map;
+        if (bLoaded) return Map;
+        bLoaded = true;
+
+        FString JsonText;
+        const FString Path = FPaths::ProjectContentDir() / TEXT("ColdSteelData/mine_cavern_catalog.json");
+        if (!FFileHelper::LoadFileToString(JsonText, *Path)) return Map;
+
+        TSharedPtr<FJsonObject> Root;
+        if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(JsonText), Root) || !Root.IsValid()) return Map;
+
+        auto ParseRoomObj = [](const TSharedPtr<FJsonObject>& RoomObj)
+        {
+            if (!RoomObj.IsValid()) return;
+            FString CodeStr;
+            if (!RoomObj->TryGetStringField(TEXT("code"), CodeStr) || CodeStr.IsEmpty()) return;
+            const TArray<TSharedPtr<FJsonValue>>* HisArr = nullptr;
+            if (!RoomObj->TryGetArrayField(TEXT("his_instances"), HisArr) || !HisArr) return;
+
+            TArray<FCavernCrystalCatalogNode> RoomNodes;
+            for (const TSharedPtr<FJsonValue>& Val : *HisArr)
+            {
+                const TSharedPtr<FJsonObject>* GObj = nullptr;
+                if (!Val.IsValid() || !Val->TryGetObject(GObj) || !GObj || !GObj->IsValid()) continue;
+                FString MeshPath;
+                if (!(*GObj)->TryGetStringField(TEXT("mesh"), MeshPath)) continue;
+                if (!AMineCavernOreCluster::IsHarvestableCrystalMeshPath(MeshPath)) continue;
+
+                bool bCastShadow = true;
+                (*GObj)->TryGetBoolField(TEXT("cast_shadow"), bCastShadow);
+                TArray<FString> MatOv;
+                const TArray<TSharedPtr<FJsonValue>>* OvArr = nullptr;
+                if ((*GObj)->TryGetArrayField(TEXT("mat_overrides"), OvArr) && OvArr)
+                {
+                    for (const TSharedPtr<FJsonValue>& MV : *OvArr)
+                    {
+                        FString MS;
+                        if (MV.IsValid() && MV->TryGetString(MS)) MatOv.Add(MoveTemp(MS));
+                    }
+                }
+
+                const TArray<TSharedPtr<FJsonValue>>* InstArr = nullptr;
+                if (!(*GObj)->TryGetArrayField(TEXT("instances"), InstArr) || !InstArr) continue;
+                for (const TSharedPtr<FJsonValue>& IV : *InstArr)
+                {
+                    const TSharedPtr<FJsonObject>* IObj = nullptr;
+                    if (!IV.IsValid() || !IV->TryGetObject(IObj) || !IObj || !IObj->IsValid()) continue;
+                    auto ReadVec3 = [](const TSharedPtr<FJsonObject>& O, const TCHAR* Key, const FVector& Def) -> FVector
+                    {
+                        const TArray<TSharedPtr<FJsonValue>>* Arr = nullptr;
+                        if (O->TryGetArrayField(Key, Arr) && Arr && Arr->Num() >= 3)
+                        {
+                            return FVector((*Arr)[0]->AsNumber(), (*Arr)[1]->AsNumber(), (*Arr)[2]->AsNumber());
+                        }
+                        return Def;
+                    };
+                    const FVector Loc = ReadVec3(*IObj, TEXT("loc"), FVector::ZeroVector);
+                    // Only reachable floor / low-wall crystal outcrops become harvestable; high ceiling crystals remain decorative HISM.
+                    if (Loc.Z > AMineCavernOreCluster::MaxHarvestableCrystalLocalZ) continue;
+                    const FVector RotPyr = ReadVec3(*IObj, TEXT("rot_pyr"), FVector::ZeroVector);
+                    const FVector Scale = ReadVec3(*IObj, TEXT("scale"), FVector::OneVector);
+
+                    FCavernCrystalCatalogNode Node;
+                    Node.MeshPath = MeshPath;
+                    Node.MatOverrides = MatOv;
+                    Node.LocalTransform = FTransform(FRotator(RotPyr.X, RotPyr.Y, RotPyr.Z), Loc, Scale);
+                    Node.bCastShadow = bCastShadow;
+                    RoomNodes.Add(MoveTemp(Node));
+                }
+            }
+            if (!RoomNodes.IsEmpty())
+            {
+                Map.Add(FName(*CodeStr), MoveTemp(RoomNodes));
+            }
+        };
+
+        for (const TCHAR* ArrKey : { TEXT("small_rooms"), TEXT("fixed_theme2_pool") })
+        {
+            const TArray<TSharedPtr<FJsonValue>>* Arr = nullptr;
+            if (Root->TryGetArrayField(ArrKey, Arr) && Arr)
+            {
+                for (const TSharedPtr<FJsonValue>& V : *Arr)
+                {
+                    const TSharedPtr<FJsonObject>* O = nullptr;
+                    if (V.IsValid() && V->TryGetObject(O) && O) ParseRoomObj(*O);
+                }
+            }
+        }
+        for (const TCHAR* SingleKey : { TEXT("fixed_theme1"), TEXT("boss_room"), TEXT("convergence_room") })
+        {
+            const TSharedPtr<FJsonObject>* O = nullptr;
+            if (Root->TryGetObjectField(SingleKey, O) && O) ParseRoomObj(*O);
+        }
+        return Map;
     }
+}
+
+bool AMineCavernOreCluster::IsHarvestableCrystalMeshPath(const FString& MeshPath)
+{
+    return MeshPath.Contains(TEXT("SM_CAV_OreSpiderCrystal_"));
+}
+
+bool AMineCavernOreCluster::RoomHasHarvestableCrystals(FName InRoomCode)
+{
+    if (InRoomCode.IsNone()) return false;
+    const TArray<FCavernCrystalCatalogNode>* Found = GetCachedCrystalNodesByRoom().Find(InRoomCode);
+    return Found != nullptr && !Found->IsEmpty();
 }
 
 AMineCavernOreCluster::AMineCavernOreCluster()
@@ -121,6 +165,13 @@ void AMineCavernOreCluster::BeginPlay()
     if (!bBuilt && !RoomCode.IsNone())
     {
         BuildNodes();
+    }
+    if (UWorld* World = GetWorld())
+    {
+        if (auto* Harvest = World->GetSubsystem<UProductionHarvestSubsystem>())
+        {
+            Harvest->Prepare(false);
+        }
     }
 }
 
@@ -167,210 +218,73 @@ void AMineCavernOreCluster::BuildNodes()
     NodeMeshes.Reset();
     Nodes.Reset();
     bBuilt = true;
-    bFloorSnapped = false;
+    bFloorSnapped = true;
 
-    const TConstArrayView<FCavernOreNodeTemplate> Templates = TemplatesForRoom(RoomCode);
-    if (Templates.IsEmpty()) return;
+    const TArray<FCavernCrystalCatalogNode>* CrystalNodes = GetCachedCrystalNodesByRoom().Find(RoomCode);
+    if (!CrystalNodes || CrystalNodes->IsEmpty()) return;
 
-    UWorld* World = GetWorld();
     const bool bIsDedicatedServer = (GetNetMode() == NM_DedicatedServer);
-    UMaterialInterface* CavernHostMat = bIsDedicatedServer
-        ? nullptr
-        : Cast<UMaterialInterface>(ProductionOreRocks::CavernHostMaterial().TryLoad());
     const EComponentMobility::Type Mobility = EComponentMobility::Movable;
-    const FTransform RoomWorldTf = GetActorTransform();
-    int32 AnySnappedNodes = 0;
 
-    for (int32 I = 0; I < Templates.Num(); ++I)
+    // Harvestable Magic Crystal Veins (SM_CAV_OreSpiderCrystal_* at reachable floor/wall Z <= 300 cm)
+    // Replaces decorative HISM instances 1:1 with exact catalog transforms & authentic glowing blue crystal shaders.
+    for (int32 ci = 0; ci < CrystalNodes->Num() && Nodes.Num() < 64; ++ci)
     {
-        const FCavernOreNodeTemplate& T = Templates[I];
-        const uint32 NodeSeed = HashCombine(uint32(ClusterSeed ^ 0x51F2A319u), uint32(I * 2654435761u + GetTypeHash(RoomCode)));
-        FRandomStream Rng(static_cast<int32>(NodeSeed));
-        const int32 Shape = ProductionOreRocks::Shape(NodeSeed);
-        const FSoftObjectPath MeshPath = ProductionOreRocks::Mesh(T.OreDef, Shape);
+        const FCavernCrystalCatalogNode& CN = (*CrystalNodes)[ci];
+        const FSoftObjectPath MeshPath(CN.MeshPath);
         UStaticMesh* SM = Cast<UStaticMesh>(MeshPath.TryLoad());
         if (!SM) continue;
 
-        const FBox Box = SM->GetBoundingBox();
-        const bool bRooted = ProductionOreRocks::HasEmbeddedRoot(*SM);
-        const FVector Size = Box.GetSize();
-        const FVector BoxCenter = Box.GetCenter();
-        const FVector BoxExtent = Box.GetExtent();
-        // Size against visible groundline collar width & above-ground crown height (V2.4 flared root extends -36 cm underground!)
-        const double GroundlineHoriz = FMath::Max(1.0, FMath::Max(Size.X, Size.Y) * (bRooted ? 0.88 : 1.0));
-        const double ExposedHeight = bRooted ? FMath::Max(1.0, Box.Max.Z) : FMath::Max(1.0, Size.Z);
-        const double Width = T.TargetWidthCm * Rng.FRandRange(0.95f, 1.08f);
-        const double UniformScale = FMath::Min(Width / GroundlineHoriz, 112.0 / ExposedHeight);
-        const FVector Scale3D(
-            UniformScale * Rng.FRandRange(0.95f, 1.06f),
-            UniformScale * Rng.FRandRange(0.95f, 1.06f),
-            UniformScale * Rng.FRandRange(0.92f, 1.04f));
-
-        const float YawDeg = T.BaseYawDeg + Rng.FRandRange(-24.f, 24.f);
-        const FQuat BaseYawQ = RoomWorldTf.GetRotation() * FRotator(0.f, YawDeg, 0.f).Quaternion();
-
-        // 9-point perimeter footprint physics grounding on live cavern floor:
-        // Eliminates single-ray high-hump cantilevers & stiff single-triangle tilt!
-        FVector WorldPos = RoomWorldTf.TransformPosition(T.LocalPos);
-        struct FFootprintSample
+        const uint32 NodeSeed = HashCombine(uint32(ClusterSeed ^ 0x43525956u), uint32(ci * 2654435761u + GetTypeHash(RoomCode)));
+        UStaticMeshComponent* SMC = NewObject<UStaticMeshComponent>(this,
+            *FString::Printf(TEXT("CavernCrystal_%s_%02d"), *RoomCode.ToString(), ci));
+        AddInstanceComponent(SMC);
+        SMC->SetupAttachment(GetRootComponent());
+        SMC->SetStaticMesh(SM);
+        SMC->SetRelativeTransform(CN.LocalTransform);
+        SMC->SetMobility(Mobility);
+        if (!bIsDedicatedServer)
         {
-            FVector ScaledLocal;
-            double FloorZ;
-        };
-        TArray<FFootprintSample> Samples;
-        Samples.Reserve(9);
-        FVector SumNormal = FVector::ZeroVector;
-        double CenterZ = WorldPos.Z;
-        double MinFloorZ = DBL_MAX;
-        double MaxFloorZ = -DBL_MAX;
-
-        if (World)
-        {
-            FCollisionQueryParams Params(SCENE_QUERY_STAT(CavernOreFootprintSnap), true, this);
-            const double ProbeLocalZ = bRooted ? 0.0 : Box.Min.Z;
-            const double FootprintFrac = bRooted ? 0.72 : 0.82;
-
-            // 1) Center reference trace first
+            for (int32 mi = 0; mi < CN.MatOverrides.Num(); ++mi)
             {
-                FHitResult CenterHit;
-                if (World->LineTraceSingleByChannel(
-                    CenterHit,
-                    WorldPos + FVector(0.0, 0.0, 140.0),
-                    WorldPos - FVector(0.0, 0.0, 160.0),
-                    ECC_Visibility,
-                    Params) && CenterHit.ImpactNormal.Z >= 0.65f
-                    && FMath::Abs(CenterHit.ImpactPoint.Z - WorldPos.Z) <= 55.0)
+                if (!CN.MatOverrides[mi].IsEmpty())
                 {
-                    CenterZ = CenterHit.ImpactPoint.Z;
-                    SumNormal += CenterHit.ImpactNormal.GetSafeNormal();
-                    MinFloorZ = FMath::Min(MinFloorZ, CenterZ);
-                    MaxFloorZ = FMath::Max(MaxFloorZ, CenterZ);
-                    Samples.Add({ FVector(BoxCenter.X * Scale3D.X, BoxCenter.Y * Scale3D.Y, ProbeLocalZ * Scale3D.Z), CenterZ });
-                }
-            }
-
-            // 2) 8 perimeter groundline probes around rock collar
-            for (int32 iy = -1; iy <= 1; ++iy)
-            {
-                for (int32 ix = -1; ix <= 1; ++ix)
-                {
-                    if (ix == 0 && iy == 0) continue;
-                    const FVector ScaledLocal(
-                        (BoxCenter.X + ix * BoxExtent.X * FootprintFrac) * Scale3D.X,
-                        (BoxCenter.Y + iy * BoxExtent.Y * FootprintFrac) * Scale3D.Y,
-                        ProbeLocalZ * Scale3D.Z);
-                    const FVector ProbeW = WorldPos + BaseYawQ.RotateVector(FVector(ScaledLocal.X, ScaledLocal.Y, 0.0));
-                    FHitResult Hit;
-                    if (World->LineTraceSingleByChannel(
-                        Hit,
-                        FVector(ProbeW.X, ProbeW.Y, CenterZ + 120.0),
-                        FVector(ProbeW.X, ProbeW.Y, CenterZ - 140.0),
-                        ECC_Visibility,
-                        Params) && Hit.ImpactNormal.Z >= 0.65f
-                        && FMath::Abs(Hit.ImpactPoint.Z - CenterZ) <= 36.0)
+                    if (UMaterialInterface* Mat = Cast<UMaterialInterface>(FSoftObjectPath(CN.MatOverrides[mi]).TryLoad()))
                     {
-                        const double FZ = Hit.ImpactPoint.Z;
-                        SumNormal += Hit.ImpactNormal.GetSafeNormal();
-                        MinFloorZ = FMath::Min(MinFloorZ, FZ);
-                        MaxFloorZ = FMath::Max(MaxFloorZ, FZ);
-                        Samples.Add({ ScaledLocal, FZ });
+                        SMC->SetMaterial(mi, Mat);
                     }
                 }
             }
         }
-
-        // Damped macro-plane normal (25% follow, clamped <= 7.5 deg) so outcrops emerge naturally upright!
-        FVector DampedUp = FVector::UpVector;
-        if (!SumNormal.IsNearlyZero())
-        {
-            const FVector MacroUp = SumNormal.GetSafeNormal();
-            DampedUp = FMath::Lerp(FVector::UpVector, MacroUp, 0.25).GetSafeNormal();
-            const double CosMax = FMath::Cos(FMath::DegreesToRadians(7.5));
-            if (DampedUp.Z < CosMax)
-            {
-                FVector Horiz(DampedUp.X, DampedUp.Y, 0.0);
-                if (Horiz.Normalize())
-                {
-                    const double SinMax = FMath::Sin(FMath::DegreesToRadians(7.5));
-                    DampedUp = FVector(Horiz.X * SinMax, Horiz.Y * SinMax, CosMax).GetSafeNormal();
-                }
-                else
-                {
-                    DampedUp = FVector::UpVector;
-                }
-            }
-        }
-
-        const FQuat WorldRot = FQuat::FindBetweenNormals(FVector::UpVector, DampedUp) * BaseYawQ;
-
-        // Seat rock groundline collar cleanly below the LOWEST perimeter floor contact!
-        double LowSupportZ = CenterZ;
-        if (!Samples.IsEmpty())
-        {
-            ++AnySnappedNodes;
-            LowSupportZ = DBL_MAX;
-            for (const FFootprintSample& S : Samples)
-            {
-                const FVector RotOff = WorldRot.RotateVector(S.ScaledLocal);
-                LowSupportZ = FMath::Min(LowSupportZ, S.FloorZ - RotOff.Z);
-            }
-        }
-
-        double BuriedRootCm = 0.0;
-        if (bRooted)
-        {
-            // Pivot Z=0 groundline sits 10 cm below lowest perimeter floor -> solid flared bedrock root goes ~35-44 cm underground!
-            constexpr double ExtraCollarBurialCm = 10.0;
-            WorldPos.Z = LowSupportZ - ExtraCollarBurialCm;
-            BuriedRootCm = ExtraCollarBurialCm + FMath::Abs(Box.Min.Z * Scale3D.Z);
-        }
-        else
-        {
-            const double BurialCm = FMath::Clamp(Size.Z * Scale3D.Z * 0.20, 12.0, 22.0);
-            WorldPos.Z = LowSupportZ - (Box.Min.Z * Scale3D.Z + BurialCm);
-            BuriedRootCm = BurialCm;
-        }
-
-        const float FootprintReliefCm = (Samples.Num() >= 2 && MaxFloorZ >= MinFloorZ) ? float(MaxFloorZ - MinFloorZ) : 0.f;
-        const FTransform WorldTf(WorldRot, WorldPos, Scale3D);
-        const FTransform RelTf = WorldTf.GetRelativeTransform(RoomWorldTf);
-
-        UStaticMeshComponent* SMC = NewObject<UStaticMeshComponent>(this,
-            *FString::Printf(TEXT("CavernOre_%s_%02d"), *RoomCode.ToString(), I));
-        AddInstanceComponent(SMC);
-        SMC->SetupAttachment(GetRootComponent());
-        SMC->SetStaticMesh(SM);
-        SMC->SetRelativeTransform(RelTf);
-        SMC->SetMobility(Mobility);
-        if (CavernHostMat)
-        {
-            SMC->SetMaterial(0, CavernHostMat);
-        }
         SMC->SetCollisionProfileName(TEXT("BlockAll"));
         SMC->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-        SMC->SetCastShadow(true);
+        SMC->SetCanEverAffectNavigation(false);
+        SMC->SetCastShadow(CN.bCastShadow);
+        // Disable DistanceField & RayTracing card registration on destructible 13k-tri crystals to prevent
+        // Lumen GDF/TLAS rebuild frame hitches when a vein breaks and hides.
+        SMC->bAffectDistanceFieldLighting = false;
+        SMC->SetVisibleInRayTracing(false);
         SMC->bReceivesDecals = false;
         SMC->ComponentTags.Add(TEXT("CavernHarvestOre"));
+        SMC->ComponentTags.Add(TEXT("CavernHarvestCrystal"));
         SMC->RegisterComponent();
 
         FRuntimeNode Node;
         Node.Index = Nodes.Num();
-        Node.OreDefinition = T.OreDef;
+        Node.OreDefinition = TEXT("magic_crystal_ore");
         Node.MeshPath = MeshPath;
-        Node.LocalPos = RelTf.GetLocation();
-        Node.LocalYawDeg = YawDeg;
-        Node.Scale = float(UniformScale);
+        Node.LocalPos = CN.LocalTransform.GetLocation();
+        Node.LocalYawDeg = CN.LocalTransform.GetRotation().Rotator().Yaw;
+        Node.Scale = float(CN.LocalTransform.GetScale3D().GetMax());
         Node.Seed = NodeSeed;
-        Node.ZoneLabel = T.ZoneLabel;
+        Node.ZoneLabel = FString::Printf(TEXT("%s_MagicCrystal_%02d"), *RoomCode.ToString(), ci);
         Node.HealthRatio = 1.f;
-        Node.FootprintReliefCm = FootprintReliefCm;
-        Node.BuriedRootCm = float(BuriedRootCm);
+        Node.bIsCrystalVein = true;
 
         NodeMeshes.Add(SMC);
         Nodes.Add(MoveTemp(Node));
     }
 
-    bFloorSnapped = (AnySnappedNodes > 0);
     ApplyDepletedVisibility();
 }
 
@@ -381,8 +295,16 @@ void AMineCavernOreCluster::ApplyDepletedVisibility()
         UStaticMeshComponent* SMC = NodeMeshes[I];
         if (!IsValid(SMC)) continue;
         const bool bDepleted = IsNodeDepleted(I);
-        SMC->SetVisibility(!bDepleted, true);
-        SMC->SetCollisionEnabled(bDepleted ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics);
+        const bool bWantVisible = !bDepleted;
+        if (SMC->IsVisible() != bWantVisible)
+        {
+            SMC->SetVisibility(bWantVisible, false);
+        }
+        const ECollisionEnabled::Type WantCollision = bDepleted ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics;
+        if (SMC->GetCollisionEnabled() != WantCollision)
+        {
+            SMC->SetCollisionEnabled(WantCollision);
+        }
         if (bDepleted && Nodes.IsValidIndex(I))
         {
             Nodes[I].HealthRatio = 0.f;
@@ -392,7 +314,7 @@ void AMineCavernOreCluster::ApplyDepletedVisibility()
 
 bool AMineCavernOreCluster::IsNodeDepleted(int32 NodeIndex) const
 {
-    return NodeIndex >= 0 && NodeIndex < 32 && ((DepletedMask & (1u << uint32(NodeIndex))) != 0u);
+    return NodeIndex >= 0 && NodeIndex < 64 && ((DepletedMask & (1ull << uint64(NodeIndex))) != 0ull);
 }
 
 float AMineCavernOreCluster::GetNodeHealthRatio(int32 NodeIndex) const
@@ -417,7 +339,7 @@ bool AMineCavernOreCluster::ResolveNodeHit(const UPrimitiveComponent* HitCompone
     if (Index == INDEX_NONE || !Nodes.IsValidIndex(Index)) return false;
     if (IsNodeDepleted(Index))
     {
-        OutReason = TEXT("此处矿脉已经采尽");
+        OutReason = Nodes[Index].bIsCrystalVein ? TEXT("此处魔晶矿已经采尽") : TEXT("此处矿脉已经采尽");
         return false;
     }
 
@@ -432,45 +354,84 @@ bool AMineCavernOreCluster::ResolveNodeHit(const UPrimitiveComponent* HitCompone
     OutResource.Id = FString::Printf(TEXT("cavern:%d:%s:%d"), ClusterSeed, *RoomCode.ToString(), Index);
     OutResource.Name = ProductionOreRocks::DisplayNameForOre(Node.OreDefinition);
     OutResource.RequiredTool = TEXT("pickaxe");
-    OutResource.Rewards.Add(TEXT("stone"), 1);
-    OutResource.Rewards.Add(Node.OreDefinition, 3); // Deep cavern veins yield slightly richer ore (3 vs surface 2)
+    if (Node.bIsCrystalVein)
+    {
+        // Magic crystal outcrops drop pure magic_crystal_ore (2x2 footprint, max stack 10) without stone filler.
+        OutResource.Rewards.Add(Node.OreDefinition, 2);
+    }
+    else
+    {
+        OutResource.Rewards.Add(TEXT("stone"), 1);
+        OutResource.Rewards.Add(Node.OreDefinition, 3); // Deep cavern veins yield slightly richer ore (3 vs surface 2)
+    }
     OutResource.MaxHealth = ProductionTreeHealth::RockMaxHealthForOre(Node.OreDefinition);
     return true;
 }
 
-void AMineCavernOreCluster::DepleteNode(int32 NodeIndex, const FVector& ImpactPoint, uint32 ImpactSeed)
+void AMineCavernOreCluster::NotifyNodeStruck(int32 NodeIndex, const FVector& ImpactPoint)
 {
-    if (NodeIndex < 0 || NodeIndex >= 32 || !Nodes.IsValidIndex(NodeIndex)) return;
-    DepletedMask |= (1u << uint32(NodeIndex));
-    Nodes[NodeIndex].HealthRatio = 0.f;
-    ApplyDepletedVisibility();
+    if (!Nodes.IsValidIndex(NodeIndex) || !Nodes[NodeIndex].bIsCrystalVein) return;
+    const uint32 HitSeed = Nodes[NodeIndex].Seed ^ uint32(GetWorld() ? FMath::RoundToInt(GetWorld()->GetTimeSeconds() * 1000.0) : 1337);
     if (HasAuthority())
     {
-        ForceNetUpdate();
-        MulticastNodeBroken(NodeIndex, ImpactPoint, ImpactSeed);
+        MulticastCrystalStruck(ImpactPoint, HitSeed);
     }
     else if (GetNetMode() == NM_Standalone)
     {
         if (auto* Harvest = GetWorld()->GetSubsystem<UProductionHarvestSubsystem>())
         {
             Harvest->Prepare(false);
-            Harvest->Burst(false, ImpactPoint, ImpactSeed);
+            Harvest->BurstCrystal(ImpactPoint, HitSeed, /*bMinorChip=*/true);
         }
     }
 }
 
-void AMineCavernOreCluster::MulticastNodeBroken_Implementation(int32 NodeIndex, FVector_NetQuantize ImpactPoint, uint32 ImpactSeed)
+void AMineCavernOreCluster::MulticastCrystalStruck_Implementation(FVector_NetQuantize ImpactPoint, uint32 ImpactSeed)
 {
     if (GetNetMode() == NM_DedicatedServer) return;
-    if (NodeIndex >= 0 && NodeIndex < 32)
+    if (auto* Harvest = GetWorld()->GetSubsystem<UProductionHarvestSubsystem>())
     {
-        DepletedMask |= (1u << uint32(NodeIndex));
+        Harvest->Prepare(false);
+        Harvest->BurstCrystal(ImpactPoint, ImpactSeed, /*bMinorChip=*/true);
+    }
+}
+
+void AMineCavernOreCluster::DepleteNode(int32 NodeIndex, const FVector& ImpactPoint, uint32 ImpactSeed)
+{
+    if (NodeIndex < 0 || NodeIndex >= 64 || !Nodes.IsValidIndex(NodeIndex)) return;
+    const bool bIsCrystal = Nodes[NodeIndex].bIsCrystalVein;
+    DepletedMask |= (1ull << uint64(NodeIndex));
+    Nodes[NodeIndex].HealthRatio = 0.f;
+    ApplyDepletedVisibility();
+    if (HasAuthority())
+    {
+        ForceNetUpdate();
+        MulticastNodeBroken(NodeIndex, ImpactPoint, ImpactSeed, bIsCrystal);
+    }
+    else if (GetNetMode() == NM_Standalone)
+    {
+        if (auto* Harvest = GetWorld()->GetSubsystem<UProductionHarvestSubsystem>())
+        {
+            Harvest->Prepare(false);
+            if (bIsCrystal) Harvest->BurstCrystal(ImpactPoint, ImpactSeed, /*bMinorChip=*/false);
+            else Harvest->Burst(false, ImpactPoint, ImpactSeed);
+        }
+    }
+}
+
+void AMineCavernOreCluster::MulticastNodeBroken_Implementation(int32 NodeIndex, FVector_NetQuantize ImpactPoint, uint32 ImpactSeed, bool bIsCrystal)
+{
+    if (GetNetMode() == NM_DedicatedServer) return;
+    if (NodeIndex >= 0 && NodeIndex < 64)
+    {
+        DepletedMask |= (1ull << uint64(NodeIndex));
         ApplyDepletedVisibility();
     }
     if (auto* Harvest = GetWorld()->GetSubsystem<UProductionHarvestSubsystem>())
     {
         Harvest->Prepare(false);
-        Harvest->Burst(false, ImpactPoint, ImpactSeed);
+        if (bIsCrystal) Harvest->BurstCrystal(ImpactPoint, ImpactSeed, /*bMinorChip=*/false);
+        else Harvest->Burst(false, ImpactPoint, ImpactSeed);
     }
 }
 

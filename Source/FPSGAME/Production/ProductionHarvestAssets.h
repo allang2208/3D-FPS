@@ -27,5 +27,12 @@ namespace ProductionHarvestAssets
     FSoftObjectPath Destruction(bool Wood);
     FSoftObjectPath Leaves();
     FSoftObjectPath Debris();
+    FSoftObjectPath CrystalDebrisMesh();
+    FSoftObjectPath CrystalShardMesh();
+    FSoftObjectPath CrystalDebrisMaterial();
+    FSoftObjectPath CrystalShardMaterial();
+    FSoftObjectPath CrystalImpactSound();
+    FSoftObjectPath CrystalShatterSound();
+    FSoftObjectPath CrystalShatterMist();
     TArray<FSoftObjectPath> LoadSet(bool Wood);
 }

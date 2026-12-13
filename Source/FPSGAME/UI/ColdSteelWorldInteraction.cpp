@@ -31,6 +31,10 @@
 #include "ColdSteelDungeonLoot.h"
 #include "../Dungeons/DungeonRunSubsystem.h"
 #include "../Dungeons/DungeonRandomEventNode.h"
+#include "../Dungeons/MineCavernBoleteCluster.h"
+#include "../Production/ProductionResource.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "../FPSGAMEPlayerController.h"
 #include "ColdSteelHUDWidget.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -73,7 +77,7 @@ AActor* ColdSteelWorldInteraction::TraceTarget(const APlayerController* PC,float
             // 直接用同一个 IsNativeDoor 口径，避免新增门子类时这条白名单漏项。
             return PC->GetNetMode()!=NM_Client||UFPSDoorPushComponent::IsNativeDoor(Target)
                 ||Cast<AColdSteelCampfire>(Target)||Cast<AColdSteelFountain>(Target)||Cast<AColdSteelPickup>(Target)
-                ||Cast<AColdSteelWarehouseChest>(Target)||Cast<AColdSteelSceneContainer>(Target)||Cast<ADungeonRandomEventNode>(Target)||IsTreasureChest(Target)||IsExpeditionAltar(Target)
+                ||Cast<AColdSteelWarehouseChest>(Target)||Cast<AColdSteelSceneContainer>(Target)||Cast<ADungeonRandomEventNode>(Target)||Cast<AMineCavernBoleteCluster>(Target)||IsTreasureChest(Target)||IsExpeditionAltar(Target)
                 ||Cast<AVoxelBuildPrefabActor>(Target)||Cast<AApartmentDeviceControl>(Target)||Cast<AVillageTavernChef>(Target)
                 ||(UDungeonRunSubsystem::Get(PC->GetWorld())&&UDungeonRunSubsystem::Get(PC->GetWorld())->IsShrine(Target))?Target:nullptr;
         }
@@ -83,6 +87,15 @@ AActor* ColdSteelWorldInteraction::TraceTarget(const APlayerController* PC,float
         && Cast<ADungeonRandomEventNode>(EventHit.GetActor()))
     {
         return EventHit.GetActor();
+    }
+    // Low-profile wild cavern mushroom clusters (2.9 m reach): allow crisp targeting when looking down beside rocks/stalagmites.
+    FHitResult BoleteHit;
+    if(PC->GetWorld()->LineTraceSingleByChannel(BoleteHit,Eye,Eye+View.Vector()*AMineCavernBoleteCluster::InteractReachCm,ECC_Visibility,Query))
+    {
+        if(auto* Bolete=Cast<AMineCavernBoleteCluster>(BoleteHit.GetActor()); Bolete && Bolete->CanHarvest())
+        {
+            return Bolete;
+        }
     }
     return nullptr;
 }
@@ -386,6 +399,15 @@ ColdSteelWorldInteraction::FInteractionHint ColdSteelWorldInteraction::ResolveIn
         Hint.bAction = bCanAct;
         return Hint;
     }
+    if(const auto* Cluster=Cast<AMineCavernBoleteCluster>(Target))
+    {
+        const bool bCanAct = Cluster->CanHarvest();
+        Hint.Title = Cluster->GetClusterTitle();
+        Hint.Text = bCanAct ? Cluster->GetHarvestActionText() : FString();
+        Hint.ActionMeta = bCanAct ? Cluster->GetHarvestActionMeta() : FString();
+        Hint.bAction = bCanAct;
+        return Hint;
+    }
     if(IsTreasureChest(Target))
     {
         Hint.Text=TreasureChestPrompt(Target);
@@ -425,4 +447,46 @@ ColdSteelWorldInteraction::FInteractionHint ColdSteelWorldInteraction::ResolveIn
         Hint.Text=TEXT("门 · 开／关");return Hint;
     }
     return Hint;
+}
+
+ColdSteelWorldInteraction::FOreFocusTarget ColdSteelWorldInteraction::TraceFocusedOreVein(const APlayerController* PC, float Reach)
+{
+    FOreFocusTarget Out;
+    if (!IsValid(PC) || !PC->GetPawn() || PC->bShowMouseCursor) return Out;
+    UWorld* World = PC->GetWorld();
+    if (!World) return Out;
+    FVector Eye;
+    FRotator View;
+    GetReachViewPoint(PC, Eye, View);
+    const FVector End = Eye + View.Vector() * FMath::Max(120.f, Reach);
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(ColdSteelOreFocusTrace), true, PC->GetPawn());
+    Query.bReturnFaceIndex = false;
+    FHitResult Hit;
+    if (!World->LineTraceSingleByChannel(Hit, Eye, End, ECC_Visibility, Query)) return Out;
+    if (!Hit.GetActor() || !Hit.GetComponent()) return Out;
+
+    FProductionResource Resource;
+    FString Reason;
+    if (!FProductionResource::ResolveHit(World, Hit, Resource, Reason)) return Out;
+    if (Resource.Layer != 1 || Resource.RequiredTool != TEXT("pickaxe")) return Out;
+
+    Out.Actor = Hit.GetActor();
+    Out.DisplayName = Resource.Name.IsEmpty() ? TEXT("矿脉") : Resource.Name;
+    if (const auto* ISM = Cast<UInstancedStaticMeshComponent>(Hit.GetComponent()))
+    {
+        FTransform InstanceTf;
+        if (ISM->GetStaticMesh() && ISM->GetInstanceTransform(Hit.Item, InstanceTf, true))
+        {
+            Out.InstanceMesh = ISM->GetStaticMesh();
+            Out.InstanceTransform = InstanceTf;
+            return Out;
+        }
+        return {};
+    }
+    if (auto* SMC = Cast<UStaticMeshComponent>(Hit.GetComponent()))
+    {
+        Out.Component = SMC;
+        return Out;
+    }
+    return {};
 }

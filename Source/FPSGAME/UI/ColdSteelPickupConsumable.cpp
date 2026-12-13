@@ -169,7 +169,8 @@ bool AColdSteelPickup::BuildConsumable(const FColdSteelItem& Item)
     const bool bLivingCollectible=Id==TEXT("search_private_perfume")||Id==TEXT("search_business_laptop")||
         Id==TEXT("search_portable_music_player")||Id==TEXT("search_compact_camera");
     const bool bWoodCore=Id.StartsWith(TEXT("wood_core_"));
-    if(Id==TEXT("baguette_bread")||Id==TEXT("bread")||Id==TEXT("soda_can")||Id==TEXT("beer_dalishi")||CampfireFood::Contains(Id)||bDocumentCollectible||bMaintenanceCollectible||bServerCollectible||bAlchemyMaterial||bIncinerationCollectible||bLivingCollectible||bWoodCore)
+    const bool bCavernForageMushroom=Id==TEXT("bolete_mushroom")||Id==TEXT("white_button_mushroom");
+    if(Id==TEXT("baguette_bread")||Id==TEXT("bread")||Id==TEXT("soda_can")||Id==TEXT("beer_dalishi")||CampfireFood::Contains(Id)||bDocumentCollectible||bMaintenanceCollectible||bServerCollectible||bAlchemyMaterial||bIncinerationCollectible||bLivingCollectible||bWoodCore||bCavernForageMushroom)
     {
         auto* Asset=LoadObject<UStaticMesh>(nullptr,*ColdSteelInventory::Text(Item,TEXT("world_mesh")));
         if(!Asset)return false;

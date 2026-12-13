@@ -487,6 +487,7 @@ bool UHumanoidKnockdownComponent::IsMinerCorpseOwner() const
         N->ActorHasTag(TEXT("HammerMinerZombie")) ||
         N->ActorHasTag(TEXT("LanternMinerZombie")) ||
         N->ActorHasTag(TEXT("DemolisherMinerZombie")) ||
+        N->ActorHasTag(TEXT("CrystalCorruptedMiner")) ||
         N->ActorHasTag(TEXT("ForemanZombie")) ||
         N->ActorHasTag(TEXT("SupportBeamBrute")));
 }

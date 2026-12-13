@@ -8,16 +8,16 @@ class UStaticMeshComponent;
 struct FProductionResource;
 
 /**
- * White Cliffs Quarry Cavern — Large-Room Ore Vein Cluster (R10 / R11 / R12 ONLY).
+ * White Cliffs Quarry Cavern — Harvestable Magic Crystal Vein Cluster.
  *
- * Design contract:
- * - Spawned ONLY inside the 3 Large Rooms (R10 Turntable Hall, R11 Gantry Hall, R12 Boss Cathedral);
- *   ZERO nodes are ever spawned in small transition rooms (M1..M8) or curved tunnels (T01..T10).
- * - Every node sits in a physics-verified perimeter alcove strictly off main & flank navigation lanes
- *   and outside combat/pillar/event/water keepout zones.
- * - Fresh on EVERY dungeon entry: runtime-only health & replicated DepletedMask bitfield, ZERO writes
- *   to persistent profile RockHealth / RockDepletedDay.
- * - Uses V2 3D embedded-ore meshes with MI_OreHost_Cavern override on Slot 0 (zero surface soil blend).
+ * Design contract (2026-12-13):
+ * - Random dungeon spawns ONLY Magic Crystal veins (magic_crystal_ore); regular copper/silver/gold
+ *   veins are removed from the cavern dungeon (overworld ForestHarvestOre stays untouched).
+ * - Crystal Rooms (M18/M20/M22/M24/M26 & T1/T5): reachable floor/low-wall SM_CAV_OreSpiderCrystal_*
+ *   outcrops (local Z <= 300 cm) promoted from decorative HISM into pickaxe-harvestable magic_crystal_ore
+ *   veins with lightweight ISM crystal chip/shatter VFX & SFX (high ceiling crystals stay decorative HISM).
+ * - Fresh on EVERY dungeon entry: runtime-only health & replicated 64-bit DepletedMask bitfield,
+ *   ZERO writes to persistent profile RockHealth / RockDepletedDay.
  */
 UCLASS()
 class FPSGAME_API AMineCavernOreCluster : public AActor
@@ -26,6 +26,11 @@ class FPSGAME_API AMineCavernOreCluster : public AActor
 
 public:
     AMineCavernOreCluster();
+
+    /** Shared filter contract between MineCavernDungeonGenerator HISM skipping and OreCluster crystal spawning. */
+    static constexpr double MaxHarvestableCrystalLocalZ = 300.0;
+    static bool IsHarvestableCrystalMeshPath(const FString& MeshPath);
+    static bool RoomHasHarvestableCrystals(FName InRoomCode);
 
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
@@ -43,11 +48,17 @@ public:
     void SetNodeHealthRatio(int32 NodeIndex, float NewRatio);
     bool IsNodeDepleted(int32 NodeIndex) const;
 
+    /** Called on non-lethal pickaxe strikes to trigger crystal chip sparks & chime on magic_crystal_ore nodes. */
+    void NotifyNodeStruck(int32 NodeIndex, const FVector& ImpactPoint);
+
     /** Called by authority/standalone when a node is mined to 0 HP: hides mesh, disables collision, triggers burst VFX. */
     void DepleteNode(int32 NodeIndex, const FVector& ImpactPoint, uint32 ImpactSeed);
 
     UFUNCTION(NetMulticast, Unreliable)
-    void MulticastNodeBroken(int32 NodeIndex, FVector_NetQuantize ImpactPoint, uint32 ImpactSeed);
+    void MulticastCrystalStruck(FVector_NetQuantize ImpactPoint, uint32 ImpactSeed);
+
+    UFUNCTION(NetMulticast, Unreliable)
+    void MulticastNodeBroken(int32 NodeIndex, FVector_NetQuantize ImpactPoint, uint32 ImpactSeed, bool bIsCrystal);
 
     UPROPERTY(ReplicatedUsing = OnRep_RoomConfig, VisibleAnywhere, BlueprintReadOnly, Category = "CavernOre")
     FName RoomCode;
@@ -56,7 +67,7 @@ public:
     int32 ClusterSeed = 0;
 
     UPROPERTY(ReplicatedUsing = OnRep_DepletedMask, VisibleAnywhere, Category = "CavernOre")
-    uint32 DepletedMask = 0;
+    uint64 DepletedMask = 0;
 
     /** Read-only summary JSON of spawned node world positions & mineral types (for headless QA & inspection). */
     UFUNCTION(BlueprintPure, Category = "CavernOre")
@@ -69,7 +80,7 @@ private:
     struct FRuntimeNode
     {
         int32 Index = 0;
-        FString OreDefinition; // copper_ore / silver_ore / gold_ore (iron_ore is exclusive to Redridge Iron Mine)
+        FString OreDefinition; // copper_ore / silver_ore / gold_ore / magic_crystal_ore
         FSoftObjectPath MeshPath;
         FVector LocalPos = FVector::ZeroVector;
         float LocalYawDeg = 0.f;
@@ -79,6 +90,7 @@ private:
         float HealthRatio = 1.f;
         float FootprintReliefCm = 0.f;
         float BuriedRootCm = 0.f;
+        bool bIsCrystalVein = false;
     };
 
     UPROPERTY(Transient)

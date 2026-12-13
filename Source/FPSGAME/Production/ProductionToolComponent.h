@@ -72,6 +72,7 @@ public:
     bool IsPojunChainOccupied() const;
     bool IsBusy() const { return IsPojunChainOccupied() || IsLeapStrikeActive() || IsThunderRecallLocked() || Elapsed>=0.f || EquipElapsed>=0.f || ThunderCallReleaseAge>=0.f || ThunderCatchAge>=0.f || bBluntCharging || bBluntReturningCharge || bBluntWhirlwind || bBluntUppercut || IsQuickCombatActive() || IsGuardActive(); }
     bool IsWarhammerEquipped() const { return IsEquipped() && Kind==TEXT("warhammer"); }
+    bool IsPickaxeEquipped() const { return IsEquipped() && Kind==TEXT("pickaxe"); }
     bool IsGuardActive() const;
     bool HasAuthorityAttackInFlight() const;
     bool CanQueueGuard() const;

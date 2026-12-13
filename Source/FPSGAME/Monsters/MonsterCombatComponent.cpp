@@ -51,6 +51,7 @@
 #include "BlueCrystalOreSpider.h"
 #include "BlueCrystalResearcher.h"
 #include "BlueCrystalKnight.h"
+#include "CrystalCorruptedMiner.h"
 #include "MagicCrystalObelisk.h"
 #include "ScorchedFireMage.h"
 #include "SymbioticHeartBoss.h"
@@ -178,6 +179,7 @@ bool UMonsterCombatComponent::GetVitals(float& Health,float& MaxHealth,FText& Na
   else if(N->ActorHasTag(TEXT("FacelessReceptionist")))Name=FText::FromString(TEXT("接待员 M-01"));
   else if(N->ActorHasTag(TEXT("EcologyGardener")))Name=FText::FromString(TEXT("园艺师 M-01"));
   else if(N->ActorHasTag(TEXT("FacelessResearcher")))Name=FText::FromString(TEXT("研究员 M-01"));
+  else if(N->ActorHasTag(TEXT("CrystalCorruptedMiner")))Name=FText::FromString(TEXT("晶体侵蚀的矿工"));
   else if(N->ActorHasTag(TEXT("ForemanZombie")))Name=FText::FromString(TEXT("僵尸工头"));
   else if(N->ActorHasTag(TEXT("SupportBeamBrute")))Name=FText::FromString(TEXT("矿井搬运工"));
   else if(N->ActorHasTag(TEXT("BlueCrystalOreSpider")))Name=FText::FromString(TEXT("蓝晶矿石蜘蛛"));
@@ -385,6 +387,7 @@ bool UMonsterCombatComponent::TryAttack(APawn* P)
  if(auto* N=Cast<ANurseZombie>(GetOwner()))
  {
   if(auto* M07=Cast<ABlindSupplicantMonster>(N))if(!M07->PrepareAttack(P))return false;
+  if(auto* CCM=Cast<ACrystalCorruptedMiner>(N))if(!CCM->PrepareAttack(P))return false;
   if(auto* FM=Cast<AForemanZombie>(N))if(!FM->PrepareAttack(P))return false;
   if(auto* SB=Cast<ASupportBeamBrute>(N))
   {

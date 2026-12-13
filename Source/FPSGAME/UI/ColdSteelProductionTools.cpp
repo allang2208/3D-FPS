@@ -395,16 +395,20 @@ bool UColdSteelStatusModel::CommitRockStrike(FProductionResource& Target,const F
         : (bTemporary ? Target.DevelopmentHealthRatio : RockHealthRatio(Target.Id)),0.f,1.f);
     if(Before<=0.f){Message=TEXT("此处资源已经采尽");return false;}
     const double Remaining=double(Before)*Target.MaxHealth-Damage;
+    if(Remaining>0. && bTemporary)
+    {
+        // Runtime-only cavern/dev veins: avoid full profile SyncRuntime() + Snapshot() deep-copy on non-lethal pickaxe strikes!
+        if (Cavern) Cavern->SetNodeHealthRatio(Target.CavernNodeIndex, float(Remaining/Target.MaxHealth));
+        else Target.DevelopmentHealthRatio = float(Remaining/Target.MaxHealth);
+        Message=FString::Printf(TEXT("%s  %d / %d · 还需 %d 击"),*Target.Name,FMath::CeilToInt(Remaining),
+            FMath::CeilToInt(Target.MaxHealth),ProductionTreeHealth::SwingsToFell(Remaining,Damage));
+        return true;
+    }
     SyncRuntime(); auto P=Snapshot();
     if(Remaining>0.)
     {
-        if (Cavern) Cavern->SetNodeHealthRatio(Target.CavernNodeIndex, float(Remaining/Target.MaxHealth));
-        else if (bTemporary) Target.DevelopmentHealthRatio = float(Remaining/Target.MaxHealth);
-        else
-        {
-            P.RockHealth.Add(Target.Id,float(Remaining/Target.MaxHealth));
-            if(!CommitState(MoveTemp(P)))return false;
-        }
+        P.RockHealth.Add(Target.Id,float(Remaining/Target.MaxHealth));
+        if(!CommitState(MoveTemp(P)))return false;
         Message=FString::Printf(TEXT("%s  %d / %d · 还需 %d 击"),*Target.Name,FMath::CeilToInt(Remaining),
             FMath::CeilToInt(Target.MaxHealth),ProductionTreeHealth::SwingsToFell(Remaining,Damage));
         return true;
@@ -430,8 +434,22 @@ bool UColdSteelStatusModel::CommitRockStrike(FProductionResource& Target,const F
     if(!CommitState(MoveTemp(P)))return false;
     Depleted=true;
     if (!Drops.IsEmpty()) Harvest->DelayDrops(Drops,.25f);
-    else if (bTemporary) RefreshDrops();
-    Message=TEXT("岩石已破碎，对准石材或矿石按 E 拾取");
+    else if (bTemporary)
+    {
+        // Defer pickup actor spawn off the exact shatter frame (matching CommitTreeStrike) so crystal break stays smooth.
+        if (UWorld* Scene = GetWorld())
+        {
+            FTimerHandle DropTimer;
+            Scene->GetTimerManager().SetTimer(DropTimer,this,&UColdSteelStatusModel::RefreshDrops,0.15f,false);
+        }
+        else
+        {
+            RefreshDrops();
+        }
+    }
+    Message=Target.Rewards.Contains(TEXT("magic_crystal_ore"))
+        ? TEXT("魔晶矿已碎裂，对准魔晶矿按 E 拾取")
+        : TEXT("岩石已破碎，对准石材或矿石按 E 拾取");
     return true;
 }
 

@@ -134,6 +134,7 @@ void ANurseZombie::EnsureSharedHumanoidAudioLoaded()
     const bool bIncludeAttack = UsesSharedHumanoidAttackSound()
         && !ActorHasTag(TEXT("MinerZombie")) && !ActorHasTag(TEXT("HammerMinerZombie")) && !ActorHasTag(TEXT("LanternMinerZombie"))
         && !ActorHasTag(TEXT("ForemanZombie")) && !ActorHasTag(TEXT("DemolisherMinerZombie"))
+        && !ActorHasTag(TEXT("CrystalCorruptedMiner"))
         && !ActorHasTag(TEXT("SupportBeamBrute")) && !ActorHasTag(TEXT("BlueCrystalOreSpider")) && !ActorHasTag(TEXT("BlueCrystalResearcher"));
     if (ActorHasTag(TEXT("Witch")) || ActorHasTag(TEXT("WitchRebuilt"))) return;
     const struct { const TCHAR* Key; TObjectPtr<USoundBase>* Slot; bool bAllow; } AudioMap[] = {

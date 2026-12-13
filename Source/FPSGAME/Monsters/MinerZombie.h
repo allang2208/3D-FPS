@@ -60,6 +60,7 @@ public:
     virtual bool CanMinerAttackTarget(APawn* Victim) const;
     virtual float MinerCombatStoppingRange() const;
     virtual bool CanCloseSightToAttack(APawn* Victim) const { return HasMeleeSight(Victim); }
+    bool IsMinerAttackCooldownReady() const { return AttackCooldownReady(); }
     void FaceCombatTarget(const APawn* Victim, float DeltaSeconds, float TurnRateDeg = 540.f);
     bool IsHeadOrHelmetHit(const FHitResult& Hit) const;
     virtual void OnHelmetDetachedStateChanged(bool bDetached);
@@ -145,6 +146,8 @@ protected:
     bool bHelmetCapsuleAdapted = false;
     float ActiveAttackTime = 0.f;
     float LowSpeedChaseSeconds = 0.f;
+    float VisualLowSpeedChaseSeconds = 0.f;
+    bool bChaseVisualIdle = false;
     double HelmetBlockGraceUntil = -1.0;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> LastIdleVariant;
     UPROPERTY(Transient) TObjectPtr<UAnimSequence> LastWalkVariant;

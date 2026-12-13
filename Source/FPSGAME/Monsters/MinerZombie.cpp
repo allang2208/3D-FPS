@@ -644,40 +644,71 @@ void AMinerZombie::Tick(float DeltaSeconds)
         if (GetNetMode() != NM_DedicatedServer) UpdateEquipmentVisuals(DeltaSeconds);
         return;
     }
-    // Anti-freeze walk guard: NEVER let any Miner/Lantern/Foreman freeze on a mid-stride walk frame when stationary!
+    // Instant visual anti-moonwalk guard (Listen-Host, Standalone & Remote Clients; zero extra RPCs!):
+    // Whenever Chase ground speed drops below 18 cm/s for >= 0.16s (capsule contact, rock block, micro-stall, steering),
+    // smoothly crossfade the visual animation to IdleClip WITHOUT fighting authoritative BT State (so BT cannot ping-pong it back
+    // to WalkClip on the next tick while still stationary!). Resumes WalkClip immediately once ground speed >= 26 cm/s.
     if (ShouldRunLowSpeedChaseGuard() && State == ENurseState::Chase && !(Knockdown && Knockdown->IsControlling()))
     {
+        const auto* MinerAI = Cast<AMonsterAIController>(GetController());
+        const bool bSteeringRecovery = MinerAI && MinerAI->IsActivelySteering();
         const float Speed2D = GetVelocity().Size2D();
-        if (Speed2D < 16.f)
+        if (GetNetMode() != NM_DedicatedServer)
+        {
+            if (Speed2D < 18.f)
+            {
+                VisualLowSpeedChaseSeconds += DeltaSeconds;
+                if (VisualLowSpeedChaseSeconds >= 0.16f && !bChaseVisualIdle)
+                {
+                    bChaseVisualIdle = true;
+                    if (auto* Animation = GetBlendedAnimation(); Animation && IdleClip)
+                    {
+                        FMonsterClipTransition Settings;
+                        Settings.bContinueOutgoingLoop = true;
+                        Settings.InitialPlayRate = 1.f;
+                        Animation->TransitionTo(IdleClip, true, false, 0.15f, Settings);
+                        Animation->SetLocomotionRate(1.f);
+                    }
+                }
+            }
+            else if (Speed2D >= 26.f)
+            {
+                VisualLowSpeedChaseSeconds = 0.f;
+                if (bChaseVisualIdle)
+                {
+                    bChaseVisualIdle = false;
+                    if (auto* Animation = GetBlendedAnimation(); Animation && WalkClip)
+                    {
+                        UAnimSequence* ResumeWalk = !WalkVariants.IsEmpty()
+                            ? PickRandomVariant(WalkVariants, WalkClip, LastWalkVariant)
+                            : WalkClip.Get();
+                        FMonsterClipTransition Settings;
+                        Settings.bContinueOutgoingLoop = true;
+                        Settings.InitialPlayRate = FMath::Clamp(Speed2D / FMath::Max(1.f, AnimationWalkSpeed), 0.20f, 2.2f);
+                        Animation->TransitionTo(ResumeWalk, true, false, 0.16f, Settings);
+                    }
+                }
+            }
+        }
+        // Authority stall guard (gives NavigateMinerTo's 0.72s local bypass enough window before clearing locomotion state)
+        if (Speed2D < 16.f && !bSteeringRecovery)
         {
             LowSpeedChaseSeconds += DeltaSeconds;
-            if (LowSpeedChaseSeconds >= 0.18f)
+            if (LowSpeedChaseSeconds >= 0.95f && HasAuthority())
             {
-                if (HasAuthority())
-                {
-                    if (Combat) Combat->SetLocomotion(false);
-                }
-                else if (auto* Animation = GetBlendedAnimation(); Animation && IdleClip && Animation->ActiveClip != IdleClip)
-                {
-                    Animation->TransitionTo(IdleClip, true, false, AnimationBlendSeconds);
-                    Animation->SetLocomotionRate(1.f);
-                }
+                if (Combat) Combat->SetLocomotion(false);
             }
         }
         else
         {
             LowSpeedChaseSeconds = 0.f;
-            // On clients, if local velocity resumes while still replicated in Chase, blend smoothly back into Walk!
-            if (!HasAuthority())
-            {
-                if (auto* Animation = GetBlendedAnimation(); Animation && WalkClip && Animation->ActiveClip == IdleClip)
-                    Animation->TransitionTo(WalkClip, true, false, AnimationBlendSeconds);
-            }
         }
     }
     else
     {
         LowSpeedChaseSeconds = 0.f;
+        VisualLowSpeedChaseSeconds = 0.f;
+        bChaseVisualIdle = false;
     }
     // Track strafing targets during early attack windup (first ~65% before impact) so swings stay dangerous while remaining dodgeable!
     if (HasAuthority() && State == ENurseState::Attack && !bMinerMeleeConsumed && CombatTarget() && ActiveAttackTime < ContactTime * 0.65f)
@@ -705,16 +736,17 @@ bool AMinerZombie::CanMinerAttackTarget(APawn* Victim) const
     if (IceWallCombat::BlockingWall(this, Victim, TriggerDist)) return true;
     const FVector Aim = VillageDefenseCombat::Aim(Victim, GetActorLocation());
     const float D = FVector::Dist2D(Aim, GetActorLocation());
-    return D <= TriggerDist && FMath::Abs(Aim.Z - GetActorLocation().Z) < 115.f && HasMeleeSight(Victim);
+    // Align vertical delta with MonsterBTNodes MaxVertDelta (145 cm) so cave ramps/stairs never cause "AtGoal=true yet CanAttack=false"!
+    return D <= TriggerDist && FMath::Abs(Aim.Z - GetActorLocation().Z) <= 145.f && HasMeleeSight(Victim);
 }
 
 float AMinerZombie::MinerCombatStoppingRange() const
 {
     if (APawn* TargetPawn = CombatTarget(); IsValid(TargetPawn) && !HasMeleeSight(TargetPawn))
-        return 60.f; // Never stop at melee range behind cover — keep stepping around to get clear sight!
+        return 95.f; // Never shrink below capsule-sum (~65 cm) while sidestepping around cover!
     const float BaseDist = MonsterCombatTuning::AttackDistance(AttackRange);
-    // Keep pressuring closer during brief cooldown so targets cannot passively kite out of reach between swings!
-    return AttackCooldownReady() ? FMath::Max(60.f, BaseDist - 25.f) : FMath::Max(60.f, BaseDist - 85.f);
+    // Keep ready stop strictly inside TriggerDist - 25 cm hold grace; avoid aggressive cooldown plunge that triggers close-range micro-walks!
+    return AttackCooldownReady() ? FMath::Max(95.f, BaseDist - 40.f) : FMath::Max(95.f, BaseDist - 35.f);
 }
 
 void AMinerZombie::UpdateEquipmentVisuals(float DeltaSeconds)
@@ -803,7 +835,25 @@ void AMinerZombie::StartStateAnimation(UAnimSequence* Clip, bool bLoop)
         Clip = PickRandomVariant(StaggerVariants, Clip, LastStaggerVariant);
 
     if (auto* Animation = GetBlendedAnimation())
-        Animation->TransitionTo(Clip, bLoop, !bLoop, AnimationBlendSeconds);
+    {
+        bChaseVisualIdle = false;
+        VisualLowSpeedChaseSeconds = 0.f;
+        // Avoid redundant Recovery -> Idle crossfade reset when already looping an Idle clip smoothly!
+        if (bLoop && State == ENurseState::Idle && Animation->bLooping && Animation->ActiveClip &&
+            (Animation->ActiveClip == IdleClip || IdleVariants.Contains(Animation->ActiveClip)))
+        {
+            return;
+        }
+        FMonsterClipTransition Settings;
+        Settings.bContinueOutgoingLoop = true;
+        if (bLoop && State == ENurseState::Chase)
+        {
+            const float SpeedRatio = GetVelocity().Size2D() / FMath::Max(1.f, AnimationWalkSpeed);
+            Settings.InitialPlayRate = FMath::Clamp(SpeedRatio, 0.14f, 2.2f);
+        }
+        const float BlendSec = bLoop ? FMath::Max(0.20f, AnimationBlendSeconds) : AnimationBlendSeconds;
+        Animation->TransitionTo(Clip, bLoop, !bLoop, BlendSec, Settings);
+    }
 }
 
 void AMinerZombie::SetAttackAnimationTime(float Seconds)
@@ -822,29 +872,43 @@ void AMinerZombie::SetAttackAnimationTime(float Seconds)
 
 void AMinerZombie::SetWalkAnimationRate(float Rate)
 {
+    if (bChaseVisualIdle) return;
     if (auto* Animation = GetBlendedAnimation())
     {
-        // Floor at 0.35x during deceleration so Walk NEVER freezes dead on one mid-stride frame!
-        // Sustained zero speed (>= 0.18s) cleanly transitions to Idle in Tick().
+        // Track physical ground velocity smoothly down to 0.14x while braking (0.16s stationary guard crossfades cleanly into Idle!).
         const float SpeedRatio = GetVelocity().Size2D() / FMath::Max(1.f, AnimationWalkSpeed);
-        Animation->SetLocomotionRate(FMath::Clamp(SpeedRatio, 0.35f, 2.2f));
+        Animation->SetLocomotionRate(FMath::Clamp(SpeedRatio, 0.14f, 2.2f));
     }
 }
 
 bool AMinerZombie::HasMeleeSight(const AActor* Actor) const
 {
     if (!IsValid(Actor) || !GetWorld()) return false;
-    FHitResult Hit;
     FCollisionQueryParams Params(SCENE_QUERY_STAT(MinerMeleeSight), false, this);
     Params.AddIgnoredActor(Actor);
     Params.AddIgnoredActor(MonsterTargeting::ContactBody(Cast<APawn>(Actor)));
-    const FVector Start = GetActorLocation() + FVector(0.f, 0.f, 85.f);
+    TArray<AActor*> Attached;
+    Actor->GetAttachedActors(Attached, true, true);
+    if (!Attached.IsEmpty()) Params.AddIgnoredActors(Attached);
+
     const FVector Aim = VillageDefenseCombat::Aim(Actor, GetActorLocation());
-    if (!GetWorld()->LineTraceSingleByChannel(Hit, Start, Aim, ECC_Visibility, Params)) return true;
-    // Fellow monsters standing in front never blind a miner's melee sight!
-    if (const auto* Blocker = Cast<APawn>(Hit.GetActor()); Blocker && !Blocker->IsPlayerControlled() && Blocker->FindComponentByClass<UMonsterCombatComponent>())
-        return true;
-    return false;
+    auto RayClear = [&](const FVector& Start) -> bool
+    {
+        FHitResult Hit;
+        if (!GetWorld()->LineTraceSingleByChannel(Hit, Start, Aim, ECC_Visibility, Params)) return true;
+        const AActor* Blocker = Hit.GetActor();
+        if (!Blocker) return false;
+        // Ignore target's owned/attached equipment actors, fellow monsters, and low floor event props (e.g. Red Event #13 ore sack)!
+        if (Blocker == Actor || Blocker->GetOwner() == Actor || Blocker->GetAttachParentActor() == Actor) return true;
+        if (const auto* BlockerPawn = Cast<APawn>(Blocker); BlockerPawn && !BlockerPawn->IsPlayerControlled() && BlockerPawn->FindComponentByClass<UMonsterCombatComponent>())
+            return true;
+        if (Blocker->GetClass()->GetFName() == FName(TEXT("DungeonRandomEventNode")))
+            return true;
+        return false;
+    };
+    // Test chest height (+48 cm = 140 cm above floor, clears low mine-tunnel timber beams!) with eye-height (+76 cm) fallback!
+    return RayClear(GetActorLocation() + FVector(0.f, 0.f, 48.f))
+        || RayClear(GetActorLocation() + FVector(0.f, 0.f, 76.f));
 }
 
 void AMinerZombie::TryMinerMelee()
@@ -861,7 +925,7 @@ void AMinerZombie::TryMinerMelee()
     }
     const FVector Aim = VillageDefenseCombat::Aim(Victim, GetActorLocation());
     const FVector Offset = Aim - GetActorLocation();
-    if (Offset.Size2D() > EffectiveReach || FMath::Abs(Offset.Z) > 110.f ||
+    if (Offset.Size2D() > EffectiveReach || FMath::Abs(Offset.Z) > 145.f ||
         FVector::DotProduct(GetActorForwardVector(), Offset.GetSafeNormal2D()) < 0.48f || !HasMeleeSight(Victim))
     {
         return;

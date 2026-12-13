@@ -57,6 +57,7 @@ FString ProductionOreRocks::DisplayNameForOre(const FString& OreDefinition)
     if(OreDefinition==TEXT("copper_ore"))return TEXT("含铜岩块");
     if(OreDefinition==TEXT("silver_ore"))return TEXT("含银岩块");
     if(OreDefinition==TEXT("gold_ore"))return TEXT("含金岩块");
+    if(OreDefinition==TEXT("magic_crystal_ore"))return TEXT("魔晶矿脉");
     return TEXT("石块");
 }
 

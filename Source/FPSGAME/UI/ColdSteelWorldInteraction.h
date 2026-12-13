@@ -5,6 +5,8 @@ class APawn;
 class AActor;
 class AColdSteelSceneContainer;
 class AVillageDefenseSection;
+class UMeshComponent;
+class UStaticMesh;
 class UWorld;
 enum class EHighGateUse : uint8;
 namespace ColdSteelWorldInteraction
@@ -27,6 +29,19 @@ namespace ColdSteelWorldInteraction
     AColdSteelSceneContainer* UpdateSceneContainerHighlight(const APlayerController* Controller,bool bAllowed);
     /** Display the resident selected by this local player's active E prompt, or clear with nullptr. */
     void UpdateResidentHighlight(const APlayerController* PC, AActor* Target);
+    /** Single targeted harvestable ore/rock vein resolved via FProductionResource::ResolveHit. */
+    struct FOreFocusTarget
+    {
+        AActor* Actor = nullptr;
+        UMeshComponent* Component = nullptr;
+        UStaticMesh* InstanceMesh = nullptr;
+        FTransform InstanceTransform = FTransform::Identity;
+        FString DisplayName;
+        bool IsValid() const { return Actor != nullptr && (Component != nullptr || InstanceMesh != nullptr); }
+    };
+    FOreFocusTarget TraceFocusedOreVein(const APlayerController* Controller, float Reach = 320.f);
+    /** Display the native green focus outline on a single targeted ore vein (component or HISM instance), or clear. */
+    void UpdateOreHighlight(const APlayerController* PC, const FOreFocusTarget& Target);
     bool IsFocused(const APawn* Pawn,const AActor* Target,float Reach=DefaultUseReach);
     bool CanReachPickup(const UWorld* World,const APawn* Pawn,const AActor* Target,const FVector& Position);
     /** Authored hub altar; the same target predicate drives its prompt and E action. */

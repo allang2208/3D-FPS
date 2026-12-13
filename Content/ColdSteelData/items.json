@@ -8093,5 +8093,77 @@
     "icon_fallback": "🍶",
     "ue_icon": "Icons/liquor_chongtian.png",
     "world_mesh": "/Game/Items/Consumables/Chongtian_20261202/SM_Chongtian_Full.SM_Chongtian_Full"
+  },
+  "bolete_mushroom": {
+    "id": "bolete_mushroom",
+    "name": "牛肝菌",
+    "category": "material",
+    "type": "食材",
+    "rarity": "common",
+    "level": 1,
+    "price": 18,
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 10,
+    "maxStack": 10,
+    "spoilDays": 4,
+    "weightedFreshnessMerge": true,
+    "icon": "",
+    "icon_fallback": "牛肝菌",
+    "ue_icon": "Icons/Forageables/bolete_mushroom.png",
+    "world_mesh": "/Game/ForestPathStudy/VillageRegion/QuarryCavern/Forageables/BoleteMushrooms/Meshes/SM_BoleteMushroom_V01.SM_BoleteMushroom_V01",
+    "desc": "生长于矿洞暗溪、潮湿钟乳石与石块边缘的野生簇生牛肝菌，伞盖肥厚圆润、菌肉紧实鲜香。采集后可作为普通品质食材原料（默认竖直占1×2格，最多堆叠10个），适用于后续炖煮与烤制料理。",
+    "description": "生长于矿洞暗溪、潮湿钟乳石与石块边缘的野生簇生牛肝菌，伞盖肥厚圆润、菌肉紧实鲜香。采集后可作为普通品质食材原料（默认竖直占1×2格，最多堆叠10个），适用于后续炖煮与烤制料理。",
+    "stats": [
+      {
+        "name": "原料分类",
+        "value": "普通食材原料"
+      },
+      {
+        "name": "单格堆叠上限",
+        "value": "10 个"
+      },
+      {
+        "name": "背包占格",
+        "value": "1×2（竖直）"
+      }
+    ]
+  },
+  "white_button_mushroom": {
+    "id": "white_button_mushroom",
+    "name": "双孢菇",
+    "category": "material",
+    "type": "食材",
+    "rarity": "common",
+    "level": 1,
+    "price": 16,
+    "grid_w": 1,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 10,
+    "maxStack": 10,
+    "spoilDays": 4,
+    "weightedFreshnessMerge": true,
+    "icon": "",
+    "icon_fallback": "双孢菇",
+    "ue_icon": "Icons/Forageables/white_button_mushroom.png",
+    "world_mesh": "/Game/ForestPathStudy/VillageRegion/QuarryCavern/Forageables/WhiteButtonMushrooms/Meshes/SM_WhiteButtonMushroom_V04.SM_WhiteButtonMushroom_V04",
+    "desc": "生长于矿洞暗溪、潮湿钟乳石与石块边缘的野生簇生双孢菇，乳白圆盖饱满细嫩、菌香清甜。采集后可作为普通品质食材原料（占1×1格，最多堆叠10个），适用于后续炖汤、煎烤与炒制料理。",
+    "description": "生长于矿洞暗溪、潮湿钟乳石与石块边缘的野生簇生双孢菇，乳白圆盖饱满细嫩、菌香清甜。采集后可作为普通品质食材原料（占1×1格，最多堆叠10个），适用于后续炖汤、煎烤与炒制料理。",
+    "stats": [
+      {
+        "name": "原料分类",
+        "value": "普通食材原料"
+      },
+      {
+        "name": "单格堆叠上限",
+        "value": "10 个"
+      },
+      {
+        "name": "背包占格",
+        "value": "1×1"
+      }
+    ]
   }
 }
