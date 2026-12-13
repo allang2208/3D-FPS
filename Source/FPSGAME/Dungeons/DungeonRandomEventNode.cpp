@@ -1,5 +1,11 @@
 #include "DungeonRandomEventNode.h"
 #include "DungeonAttributeCheck.h"
+#include "DungeonRoomSubsystem.h"
+#include "EerieMirrorReflection.h"
+#include "MineCavernProgressionSubsystem.h"
+#include "../Monsters/BlueCrystalOreSpider.h"
+#include "../Monsters/BlueCrystalResearcher.h"
+#include "../Monsters/MirrorPhantomBoss.h"
 
 #include "../FPSGAMECharacter.h"
 #include "../FPSGAMEPlayerController.h"
@@ -52,6 +58,14 @@
 
 namespace
 {
+constexpr TCHAR EerieMirrorFrameMeshAssetPath[] =
+	TEXT("/Game/Dungeons/UniversalEvents/EerieMirror/Meshes/SM_DungeonEvent_EerieMirror_Frame.SM_DungeonEvent_EerieMirror_Frame");
+constexpr TCHAR EerieMirrorGlassMeshAssetPath[] =
+	TEXT("/Game/Dungeons/UniversalEvents/EerieMirror/Meshes/SM_DungeonEvent_EerieMirror_Glass.SM_DungeonEvent_EerieMirror_Glass");
+constexpr TCHAR EerieMirrorGlassShatteredMeshAssetPath[] =
+	TEXT("/Game/Dungeons/UniversalEvents/EerieMirror/Meshes/SM_DungeonEvent_EerieMirror_GlassShattered.SM_DungeonEvent_EerieMirror_GlassShattered");
+constexpr TCHAR EerieMirrorShatterVfxAssetPath[] =
+	TEXT("/Game/Dungeons/FacilityDetailRepair20261010/FX/NS_GlassShatter_NoMarks.NS_GlassShatter_NoMarks");
 constexpr TCHAR SupplyPileMeshAssetPath[] =
 	TEXT("/Game/Dungeons/UniversalEvents/SupplyPile/Meshes/SM_DungeonEvent_SupplyPile.SM_DungeonEvent_SupplyPile");
 constexpr TCHAR MysteryChestBaseMeshAssetPath[] =
@@ -111,8 +125,36 @@ constexpr TCHAR BlessingCueAssetPath[] =
 constexpr TCHAR DemonPactCueAssetPath[] =
 	TEXT("/Game/Dungeons/UniversalEvents/Audio/S_DungeonEvent_DemonPact.S_DungeonEvent_DemonPact");
 
-/** Exact trap true damage ratio for Supply Pile: 20% of player's MaxHealth. */
-constexpr float TrapMaxHealthTrueDamageRatio = 0.20f;
+/** Exact trap true damage ratio for Supply Pile: 10% of player's MaxHealth (2026-12-11 tuning pass, was 20%). */
+constexpr float TrapMaxHealthTrueDamageRatio = 0.10f;
+
+// =============================================================================
+// 属性检定五档基准（2026-12-11 数值精修）
+// 边界 [10%, 99%]，软拐点 20 / 80，每级 3 属性点、初始六维各 10 点。
+// 锚点：Lv20 把 57 点全投单一属性（属性值 67）时
+//   T1 89.9% / T2 82.8% / T3 75.0% / T4 67.0% / T5 60.0%
+// 禁止在事件里再写裸字面量基准率；新增检定一律引用本表。
+// =============================================================================
+constexpr double DungeonCheckTierTrivialBasePct  = 27.0;  // T1 极易
+constexpr double DungeonCheckTierEasyBasePct     = 16.0;  // T2 简单
+constexpr double DungeonCheckTierStandardBasePct = 8.0;   // T3 标准
+constexpr double DungeonCheckTierHardBasePct     = 0.0;   // T4 困难
+constexpr double DungeonCheckTierSevereBasePct   = -7.0;  // T5 极难
+
+/** Supply Pile (冒险者遗物) — 2026-12-11: pure-RNG tails replaced by two attribute checks. */
+constexpr int64 SupplyPilePotionCount = 2;               // 2 瓶随机生命药水
+constexpr int64 SupplyPileStoneCount = 2;                // 2 瓶随机生命药水 + 2 强化石
+
+/** Goddess Statue (古老女神像) — 2026-12-11: blessing magnitudes re-tuned down. */
+constexpr float GoddessWarAtkPct = 10.f;                 // 战辉赐福：物攻/魔攻 +10%
+constexpr float GoddessAegisDefPct = 10.f;               // 圣佑庇护：物防/魔防 +10%
+constexpr float GoddessHuntMovePct = 5.f;                // 狩月灵佑：移动速度 +5%
+constexpr float GoddessHuntRegenPct = 50.f;              // 狩月灵佑：体力/魔力恢复速度 +50%
+
+/** Demon Statue (恶魔雕像) — 2026-12-11: war pact +20%, bounty = stones only, refusal triggers a fight. */
+constexpr float DemonPactAtkPct = 20.f;                  // 战契：物攻/魔攻 +20%
+constexpr int64 DemonBountyStones = 4;                   // 深渊重礼：强化石 ×4（灵魂已移除）
+constexpr int32 DemonRefusalMinerCount = 2;              // 拒绝契约：2 只矿工强行遭遇战
 
 /** Uniform scale for hinged Mystery Chest (~187x116x134 cm -> ~157x97x112 cm) fitting cleanly in M1-M8. */
 constexpr float MysteryChestMeshScale = 0.84f;
@@ -128,58 +170,84 @@ constexpr float GoddessBlessDurationSec = 600.f;
 constexpr float DemonPrayerDurationSec = 600.f;
 constexpr float MineEventStatusDurationSec = 600.f;
 
-/** Exact true damage ratio for Abandoned Ore Cart failed pry check: 10% MaxHealth. */
-constexpr float OreCartTrapTrueDamageRatio = 0.10f;
+/** Abandoned Ore Cart (脱轨的矿车) — 2026-12-12 Excel alignment: T2/T2, stone+magic_crystal_ore, 15% MaxHP trap. */
+constexpr float OreCartTrapTrueDamageRatio = 0.15f;
+constexpr int64 OreCartSuccessStones = 1;
+constexpr int64 OreCartSuccessMagicOre = 10;
 
-/** Exact true damage ratio & mana restore ratio for Exposed Crystal Vein (15% MaxHP shatter / +20% MaxMP arc channel). */
+/** Foreman's Black Ledger (工头的黑账本) — 2026-12-12 Excel alignment: T3/T3 + Choice 2 forced combat, -10% ATK/MATK, +5% DEF/MDEF. */
+constexpr int64 ForemanLedgerTreasureStones = 2;
+constexpr int64 ForemanLedgerTreasureSouls = 1000;
+constexpr float ForemanLedgerDebtAtkPct = -10.f;
+constexpr float ForemanLedgerGratitudeDefPct = 5.f;
+
+/** Exposed Crystal Vein (裸露的晶矿脉) — 2026-12-12 Excel alignment: T2/T2, 15% shatter, 50% mana + 500 souls, Researcher ambush. */
 constexpr float CrystalVeinTrapTrueDamageRatio = 0.15f;
-constexpr float CrystalVeinManaRestoreRatio = 0.20f;
+constexpr float CrystalVeinManaRestoreRatio = 0.50f;
+constexpr int64 CrystalVeinSuccessStones = 1;
+constexpr int64 CrystalVeinSuccessMagicOre = 10;
+constexpr int64 CrystalVeinMagicSouls = 500;
 
-/** Exact true damage ratio for Dynamite Magazine failed disarm check: 20% MaxHealth blast damage. */
+/** Dynamite Magazine (炸药储藏库) — 2026-12-12 Excel alignment: T3/T4, 20% blast true damage. */
 constexpr float DynamiteMagazineTrapTrueDamageRatio = 0.20f;
+constexpr int64 DynamiteDisarmStones = 2;
+constexpr int64 DynamiteDisarmSouls = 360;
+constexpr int64 DynamiteBlastStones = 2;
+constexpr int64 DynamiteBlastSouls = 260;
 
-/** Exact true damage ratios for Toxic Gas Vent failed checks: 12% poison inhalation / 15% pressure valve burst. */
-constexpr float ToxicGasVentPoisonDamageRatio = 0.12f;
+/** Toxic Gas Vent (封堵的毒气泄压阀) — 2026-12-12 Excel alignment: T3/T2, 15% true damage, 2 stones + 1000 souls. */
+constexpr float ToxicGasVentPoisonDamageRatio = 0.15f;
 constexpr float ToxicGasVentBurstDamageRatio = 0.15f;
+constexpr int64 ToxicGasVentSuccessStones = 2;
+constexpr int64 ToxicGasVentSuccessSouls = 1000;
 
-/** Exact healing & ember-scald ratios for Miner's Ration Campfire Cache (minersRationCache). */
-constexpr float RationCacheFullHealHpRatio = 0.45f;
-constexpr float RationCacheFullHealMpRatio = 0.30f;
-constexpr float RationCacheFailHealHpRatio = 0.15f;
+/** Miner's Ration Campfire Cache (矿工补给篝火箱) — 2026-12-12 Excel alignment: deterministic rest + T2 Luck. */
+constexpr float RationCacheFullHealHpRatio = 0.50f;
+constexpr float RationCacheFullHealMpRatio = 0.50f;
+constexpr float RationCacheFullHealSanRatio = 0.50f;
 constexpr float RationCacheLuckyHealHpRatio = 0.20f;
-constexpr float RationCacheSafeHealHpRatio = 0.20f;
+constexpr int64 RationCacheLuckySouls = 300;
 constexpr float RationCacheScaldDamageRatio = 0.10f;
+constexpr int64 RationCacheScaldSouls = 60;
 
-/** Exact rust-clasp injury & safe wind-listening mana recovery ratios for Mine Canary Cage (canaryCage). */
-constexpr float CanaryCageTrapTrueDamageRatio = 0.08f;
-constexpr float CanaryCageSafeManaRestoreRatio = 0.15f;
+/** Mine Canary Cage (矿井金丝雀笼) — 2026-12-12 Excel alignment: T2/T2, 10% scratch, reveal 4/3/2. */
+constexpr float CanaryCageTrapTrueDamageRatio = 0.10f;
+constexpr int32 CanaryCageFlyRevealDepth = 4;
+constexpr float CanaryCageAlertCritPct = 5.f;
+constexpr float CanaryCageAlertMovePct = 2.f;
+constexpr int32 CanaryCageDrawerRevealDepth = 3;
+constexpr int64 CanaryCageDrawerStones = 1;
+constexpr int64 CanaryCageDrawerSouls = 300;
+constexpr int32 CanaryCageSafeRevealDepth = 2;
 
-/** Exact healing & prayer mana recovery ratios for Mine Spirit Offering Shrine (mineSpiritShrine). */
+/** Mine Spirit Offering Shrine (矿道地灵供龛) — 2026-12-12 Excel alignment. */
 constexpr float MineSpiritShrineFoodHealHpRatio = 0.25f;
-constexpr float MineSpiritShrinePrayerManaRatio = 0.10f;
+constexpr int64 MineSpiritShrineFoodStones = 2;
+constexpr int64 MineSpiritShrineFoodMagicOre = 10;
+constexpr int64 MineSpiritShrineFoodSouls = 500;
+constexpr float MineSpiritShrineFavorStatPct = 15.f;
+constexpr int64 MineSpiritShrineDrinkStones = 2;
+constexpr int64 MineSpiritShrineDrinkSouls = 500;
+constexpr float MineSpiritShrineTorchCritPct = 5.f;
+constexpr float MineSpiritShrineTorchMovePct = 2.f;
+constexpr int32 MineSpiritShrineTorchRevealDepth = 3;
 
-/** Tunable framework parameters for Karst Mineral Spring (karstMineralSpring, wet/karst small rooms only). */
-constexpr float KarstSpringDrinkHydrationGain = 45.f;
-constexpr float KarstSpringDrinkSanityGain = 25.f;
-constexpr float KarstSpringDrinkHealHpRatio = 0.15f;
-constexpr float KarstSpringDrinkFailHydrationGain = 15.f;
-constexpr float KarstSpringChillDurationSec = 180.f;
-constexpr float KarstSpringCollectHydrationGain = 15.f;
-constexpr float KarstSpringWashHydrationGain = 20.f;
-constexpr float KarstSpringWashSanityGain = 12.f;
+/** Karst Mineral Spring (喀斯特滴水石泉) — 2026-12-12 Excel alignment: T1/T2, +100 water, +50% SAN, +25% HP/all-regen. */
+constexpr float KarstSpringDrinkHydrationGain = 100.f;
+constexpr float KarstSpringDrinkSanityRatio = 0.50f;
+constexpr float KarstSpringDrinkHealHpRatio = 0.25f;
+constexpr float KarstSpringVitalityRegenPct = 25.f;
 const FVector KarstSpringAudioLocalPos(-4.f, -2.f, 26.f);
 
-/** Tunable framework parameters for Miner's Signal Lantern Post (lanternCode, Gold scout + ambush). */
-constexpr double LanternCodeDecodeBaseRatePct = 40.0;
-constexpr double LanternCodeFollowBaseRatePct = 35.0;
-constexpr int32 LanternCodeDecodeRevealDepth = 2;
-constexpr int32 LanternCodeSafeRevealDepth = 1;
-constexpr int64 LanternCodeDecodeSouls = 180;
-constexpr int64 LanternCodeFollowSoulsMin = 280;
-constexpr int64 LanternCodeFollowSoulsMax = 440;
-constexpr int64 LanternCodeFollowEnhancementStones = 2;
-constexpr int64 LanternCodeSafeSouls = 80;
-constexpr float LanternCodeSafeManaRestoreRatio = 0.12f;
+/** Miner's Signal Lantern Post (矿灯暗号) — 2026-12-12 Excel alignment: T3/T3, reveal 6/2, 500 souls, 15% MP. */
+constexpr double LanternCodeDecodeBaseRatePct = DungeonCheckTierStandardBasePct;
+constexpr double LanternCodeFollowBaseRatePct = DungeonCheckTierStandardBasePct;
+constexpr int32 LanternCodeDecodeRevealDepth = 6;
+constexpr int32 LanternCodeSafeRevealDepth = 2;
+constexpr int64 LanternCodeDecodeSouls = 500;
+constexpr int64 LanternCodeFollowSouls = 500;
+constexpr int64 LanternCodeFollowEnhancementStones = 1;
+constexpr float LanternCodeSafeManaRestoreRatio = 0.15f;
 
 /** Exact local-space iron brazier charcoal center (cm) measured from SM_DungeonEvent_MineSpiritShrine. */
 const FVector MineSpiritShrineFlameLocalPos(17.7f, -21.1f, 85.9f);
@@ -235,14 +303,33 @@ constexpr float MineSpiritShrineBeaconGlowIntensityCd = 4.2f;
 constexpr float KarstSpringBeaconGlowIntensityCd = 3.7f;
 constexpr float LanternCodeBeaconGlowIntensityCd = 4.0f;
 
+/** Tunable framework parameters for Universal Gold Event #5: Eerie Floor Mirror (eerieMirror). */
+constexpr float EerieMirrorInspectMinSanity = 60.f;           // Prerequisite: SAN >= 60
+constexpr double EerieMirrorInspectSpiritBaseRatePct = DungeonCheckTierStandardBasePct; // Option 0: Spirit check (T3 = 8.0)
+constexpr int32 EerieMirrorInspectRevealDepth = 3;            // Option 0 success: scout next 3 rooms
+constexpr float EerieMirrorInsightBonusPct = 15.f;            // Buff "镜中洞察": +15% check success rate
+constexpr int32 EerieMirrorInsightCheckCharges = 3;           // Buff "镜中洞察": lasts for next 3 random event checks
+constexpr float EerieMirrorInspectFailMaxSanityRatio = 0.25f; // Option 0 failure: lose 25% of MaxSanity
+constexpr float EerieMirrorMentalWeaknessDurationSec = 600.f; // Debuff "精神虚弱": 10 min (600s)
+constexpr float EerieMirrorMentalWeaknessMagicDmgPct = -15.f; // Magic damage -15%
+constexpr float EerieMirrorMentalWeaknessMagicCdPct = 25.f;   // Magic cooldown +25% (excludes martial skills)
+const FVector EerieMirrorGlassLocalCenter(1.15f, 0.f, 116.25f);
+const FVector EerieMirrorGlassLocalNormal(1.f, 0.f, 0.f);
+constexpr float EerieMirrorGlassWidthCm = 62.4f;
+constexpr float EerieMirrorGlassHeightCm = 161.5f;
+
+constexpr float EerieMirrorBeaconGlowIntensityCd = 4.1f;
+
 FString FriendlyItemDisplayName(const FString& ItemDefId)
 {
 	if (ItemDefId == TEXT("hp_potion")) return TEXT("治疗药水");
 	if (ItemDefId == TEXT("hp_potion_medium")) return TEXT("中级生命药水");
 	if (ItemDefId == TEXT("hp_potion_high")) return TEXT("高级生命药水");
+	if (ItemDefId == TEXT("hp_potion_special")) return TEXT("特级生命药水");
 	if (ItemDefId == TEXT("mp_potion")) return TEXT("魔力药水");
 	if (ItemDefId == TEXT("mp_potion_medium")) return TEXT("中级魔法药水");
 	if (ItemDefId == TEXT("mp_potion_high")) return TEXT("高级魔法药水");
+	if (ItemDefId == TEXT("mp_potion_special")) return TEXT("特级魔法药水");
 	if (ItemDefId == TEXT("enhancement_stone")) return TEXT("强化石");
 	if (ItemDefId == TEXT("souls")) return TEXT("灵魂");
 	if (ItemDefId == TEXT("bread")) return TEXT("普通面包");
@@ -255,12 +342,38 @@ FString FriendlyItemDisplayName(const FString& ItemDefId)
 	if (ItemDefId == TEXT("roasted_large_lamb")) return TEXT("大份烤羊排");
 	if (ItemDefId == TEXT("mineral_water")) return TEXT("矿泉水");
 	if (ItemDefId == TEXT("purify_elixir")) return TEXT("清心解毒合剂");
+	if (ItemDefId == TEXT("stamina_elixir")) return TEXT("活力耐力药剂");
 	if (ItemDefId == TEXT("soda_can")) return TEXT("罐装汽水");
 	if (ItemDefId == TEXT("beer_1999")) return TEXT("1999啤酒");
 	if (ItemDefId == TEXT("wine_baifei")) return TEXT("白非红酒");
 	if (ItemDefId == TEXT("beer_dalishi")) return TEXT("大力士精酿");
 	if (ItemDefId == TEXT("liquor_chongtian")) return TEXT("冲天");
 	if (ItemDefId == TEXT("ue_wooden_torch")) return TEXT("火把");
+	if (ItemDefId == TEXT("ironOre")) return TEXT("铁矿石");
+	if (ItemDefId == TEXT("silverOre")) return TEXT("银矿石");
+	if (ItemDefId == TEXT("goldOre")) return TEXT("金矿石");
+	if (ItemDefId == TEXT("mithrilOre")) return TEXT("秘银矿石");
+	if (ItemDefId == TEXT("starSapphire")) return TEXT("星蓝宝石");
+	if (ItemDefId == TEXT("magic_crystal_ore")) return TEXT("魔晶矿");
+	if (ItemDefId == TEXT("wood")) return TEXT("木材");
+	if (ItemDefId == TEXT("enchant_scroll_convergence")) return TEXT("附魔卷轴：汇聚");
+	if (ItemDefId == TEXT("enchant_scroll_heavy")) return TEXT("附魔卷轴：沉重");
+	if (ItemDefId == TEXT("enchant_scroll_sharp")) return TEXT("附魔卷轴：锋利的");
+	if (ItemDefId == TEXT("enchant_scroll_calm")) return TEXT("附魔卷轴：冷静的");
+	if (ItemDefId == TEXT("enchant_scroll_boundless_strength")) return TEXT("附魔卷轴：力大无穷");
+	if (ItemDefId == TEXT("enchant_scroll_blood_wolf")) return TEXT("附魔卷轴：血狼");
+	if (ItemDefId == TEXT("enchant_scroll_frost_hawk")) return TEXT("附魔卷轴：霜鸦");
+	if (ItemDefId == TEXT("enchant_scroll_azure_dragon")) return TEXT("附魔卷轴：苍龙");
+	if (ItemDefId == TEXT("enchant_scroll_dealer")) return TEXT("附魔卷轴：庄家");
+	if (ItemDefId == TEXT("enchant_scroll_big_blind")) return TEXT("附魔卷轴：大盲注");
+	if (ItemDefId == TEXT("enchant_scroll_berserk")) return TEXT("附魔卷轴：狂暴的");
+	if (ItemDefId == TEXT("enchant_scroll_cowboy")) return TEXT("附魔卷轴：牛仔");
+	if (ItemDefId == TEXT("enchant_scroll_rift_slash")) return TEXT("附魔卷轴：裂空");
+	if (ItemDefId == TEXT("enchant_scroll_electrified")) return TEXT("附魔卷轴：感电的");
+	if (ItemDefId == TEXT("enchant_scroll_shatter_bullet")) return TEXT("附魔卷轴：碎裂子弹");
+	if (ItemDefId == TEXT("enchant_scroll_skeleton")) return TEXT("附魔卷轴：骷髅射手");
+	if (ItemDefId == TEXT("enchant_scroll_tarantula")) return TEXT("附魔卷轴：狼蛛");
+	if (ItemDefId == TEXT("enchant_scroll_turbocharger")) return TEXT("附魔卷轴：涡轮增压");
 	return ItemDefId;
 }
 
@@ -341,43 +454,34 @@ bool FindCarriedOffering(
 	return false;
 }
 
-bool ConsumeCarriedOffering(UColdSteelStatusModel* Model, const FString& Def, bool bAllowEquipped)
+bool StageCarriedOffering(FColdSteelProfile& State, const FString& Def, bool bAllowEquipped, int64 Quantity)
 {
-	if (!Model || Def.IsEmpty() || CountCarriedItem(Model, Def, bAllowEquipped) < 1)
+	if (Def.IsEmpty() || Quantity <= 0) return false;
+	int64 Remaining = Quantity;
+	for (int32 Place : { 0, 5, 1 })
 	{
-		return false;
-	}
-	Model->SyncRuntime();
-	FColdSteelProfile State = Model->Snapshot();
-	TArray<int32> PlaceOrder = { 0, 5 };
-	if (bAllowEquipped)
-	{
-		PlaceOrder.Add(1);
-	}
-	bool bConsumed = false;
-	for (int32 Place : PlaceOrder)
-	{
-		for (int32 i = State.Items.Num() - 1; i >= 0; --i)
+		if (!bAllowEquipped && Place == 1) break;
+		for (int32 i = State.Items.Num() - 1; i >= 0 && Remaining > 0; --i)
 		{
 			FColdSteelItem& Item = State.Items[i];
 			if (Item.Place == Place && Item.Definition == Def && Item.Count > 0)
 			{
-				Item.Count -= 1;
-				bConsumed = true;
-				break;
+				const int64 Take = FMath::Min<int64>(Item.Count, Remaining);
+				Item.Count -= Take;
+				Remaining -= Take;
 			}
 		}
-		if (bConsumed)
+		if (Remaining <= 0)
 		{
 			break;
 		}
 	}
-	if (!bConsumed)
+	if (Remaining > 0)
 	{
 		return false;
 	}
 	State.Items.RemoveAll([](const FColdSteelItem& Item) { return Item.Count <= 0; });
-	return Model->CommitState(MoveTemp(State));
+	return true;
 }
 }
 
@@ -388,6 +492,8 @@ ADungeonRandomEventNode::ADungeonRandomEventNode()
 	bReplicates = true;
 	SetReplicateMovement(false);
 	bAlwaysRelevant = true;
+	// Static nodes only change on interaction (ForceNetUpdate); wandering researchers opt into 8 Hz.
+	SetNetUpdateFrequency(2.f);
 
 	SceneRoot = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	SetRootComponent(SceneRoot);
@@ -399,6 +505,23 @@ ADungeonRandomEventNode::ADungeonRandomEventNode()
 	PropMesh->SetCastShadow(true);
 	PropMesh->bAffectDistanceFieldLighting = true;
 	PropMesh->bReceivesDecals = false;
+	// Planar gothic mirror glass pane (or shattered shards after Option 2) for universal event eerieMirror (client-only).
+	EerieMirrorGlassMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("EerieMirrorGlassMesh"));
+	EerieMirrorGlassMesh->SetupAttachment(PropMesh);
+	EerieMirrorGlassMesh->SetCollisionProfileName(TEXT("NoCollision"));
+	EerieMirrorGlassMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	EerieMirrorGlassMesh->SetVisibility(false, true);
+	EerieMirrorGlassMesh->SetHiddenInGame(true, true);
+	EerieMirrorGlassMesh->SetCastShadow(false);
+	EerieMirrorGlassMesh->bAffectDistanceFieldLighting = false;
+	EerieMirrorGlassMesh->SetVisibleInRayTracing(false);
+	EerieMirrorGlassMesh->SetCanEverAffectNavigation(false);
+	EerieMirrorGlassMesh->bReceivesDecals = false;
+	EerieMirrorGlassMesh->ComponentTags.AddUnique(TEXT("Warehouse.SkipOutline"));
+
+	// Proximity-gated ultra-low-cost ShowOnly player silhouette reflection driver (zero Tick/RT on Dedicated Server).
+	EerieMirrorReflection = CreateDefaultSubobject<UEerieMirrorReflectionComponent>(TEXT("EerieMirrorReflection"));
+
 
 	// Rear iron barrel hinge pivot attached directly to PropMesh so it inherits chest -90 deg Yaw & 0.84 scale automatically!
 	LidHinge = CreateDefaultSubobject<USceneComponent>(TEXT("LidHinge"));
@@ -474,6 +597,7 @@ void ADungeonRandomEventNode::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	DOREPLIFETIME(ADungeonRandomEventNode, bToxicGasReleased);
 	DOREPLIFETIME(ADungeonRandomEventNode, bCampfireStoked);
 	DOREPLIFETIME(ADungeonRandomEventNode, bShrineBrazierLit);
+	DOREPLIFETIME(ADungeonRandomEventNode, bMirrorShattered);
 	DOREPLIFETIME(ADungeonRandomEventNode, bLocksExitGate);
 	DOREPLIFETIME(ADungeonRandomEventNode, bHasRoomHazardVolume);
 	DOREPLIFETIME(ADungeonRandomEventNode, RoomHazardCenter);
@@ -494,14 +618,17 @@ void ADungeonRandomEventNode::BeginPlay()
 		return;
 	}
 
+	bool bAlreadyConsumed = bConsumedOnServer;
 	if (bConsumedOnServer)
 	{
 		bBeaconSuppressed = true;
 	}
-	else if (const APlayerController* LocalPC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr)
+	else if (const APlayerController* LocalPC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
+		LocalPC && LocalPC->IsLocalController())
 	{
 		if (IsCompletedFor(LocalPC))
 		{
+			bAlreadyConsumed = true;
 			bBeaconSuppressed = true;
 		}
 	}
@@ -512,7 +639,7 @@ void ADungeonRandomEventNode::BeginPlay()
 	{
 		SetBeaconActive(false);
 	}
-	if (bBeaconSuppressed && IsMysteryChest())
+	if (bAlreadyConsumed && IsMysteryChest())
 	{
 		StartChestOpenAnimation(/*bInstant=*/true);
 	}
@@ -536,6 +663,10 @@ void ADungeonRandomEventNode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	}
 	ClearCampfireVisuals();
 	ClearSpringAudio();
+	if (EerieMirrorReflection)
+	{
+		EerieMirrorReflection->SetMirrorEnabled(false);
+	}
 	if (HasAuthority())
 	{
 		for (TWeakObjectPtr<AActor>& WeakMonster : SpawnedAmbushMonsters)
@@ -697,7 +828,7 @@ void ADungeonRandomEventNode::OnRep_ConsumedState()
 		SetBeaconActive(false);
 		if (IsMysteryChest())
 		{
-			StartChestOpenAnimation(/*bInstant=*/false);
+			StartChestOpenAnimation(/*bInstant=*/!HasActorBegunPlay());
 		}
 		if (const APlayerController* LocalPC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr)
 		{
@@ -1615,6 +1746,89 @@ bool ADungeonRandomEventNode::IsHighRiskCrimsonEvent() const
 	return IsDemonStatue() || IsForemanLedger() || IsDynamiteMagazine() || IsToxicGasVent();
 }
 
+void ADungeonRandomEventNode::OnRep_MirrorShattered()
+{
+	RefreshEerieMirrorVisuals(/*bJustShattered=*/bMirrorShattered && HasActorBegunPlay());
+}
+
+void ADungeonRandomEventNode::RefreshEerieMirrorVisuals(bool bJustShattered)
+{
+	const UWorld* World = GetWorld();
+	const UGameInstance* GI = World ? World->GetGameInstance() : nullptr;
+	const bool bDedicated = (GetNetMode() == NM_DedicatedServer)
+		|| IsRunningDedicatedServer()
+		|| (GI && GI->IsDedicatedServerInstance());
+
+	if (!EerieMirrorGlassMesh)
+	{
+		return;
+	}
+
+	if (bDedicated || !IsEerieMirror())
+	{
+		if (EerieMirrorReflection)
+		{
+			EerieMirrorReflection->SetMirrorEnabled(false);
+		}
+		EerieMirrorGlassMesh->SetStaticMesh(nullptr);
+		EerieMirrorGlassMesh->SetVisibility(false, true);
+		EerieMirrorGlassMesh->SetHiddenInGame(true, true);
+		EerieMirrorGlassMesh->MarkRenderStateDirty();
+		return;
+	}
+
+	const TCHAR* GlassPath = bMirrorShattered ? EerieMirrorGlassShatteredMeshAssetPath : EerieMirrorGlassMeshAssetPath;
+	if (UStaticMesh* LoadedGlass = Cast<UStaticMesh>(StaticLoadObject(UStaticMesh::StaticClass(), nullptr, GlassPath)))
+	{
+		if (EerieMirrorGlassMesh->GetStaticMesh() != LoadedGlass)
+		{
+			EerieMirrorGlassMesh->EmptyOverrideMaterials();
+			EerieMirrorGlassMesh->SetStaticMesh(LoadedGlass);
+		}
+		EerieMirrorGlassMesh->SetRelativeLocation(FVector::ZeroVector);
+		EerieMirrorGlassMesh->SetRelativeRotation(FRotator::ZeroRotator);
+		EerieMirrorGlassMesh->SetRelativeScale3D(FVector::OneVector);
+		EerieMirrorGlassMesh->SetVisibility(true, true);
+		EerieMirrorGlassMesh->SetHiddenInGame(false, true);
+		EerieMirrorGlassMesh->MarkRenderStateDirty();
+	}
+
+	if (EerieMirrorReflection)
+	{
+		if (bMirrorShattered)
+		{
+			EerieMirrorReflection->SetMirrorEnabled(false);
+		}
+		else
+		{
+			EerieMirrorReflection->ConfigureMirrorGlass(
+				EerieMirrorGlassMesh,
+				EerieMirrorGlassLocalCenter,
+				EerieMirrorGlassLocalNormal,
+				EerieMirrorGlassWidthCm,
+				EerieMirrorGlassHeightCm);
+			EerieMirrorReflection->SetMirrorEnabled(true);
+		}
+	}
+
+	if (bJustShattered && World && !World->IsPreviewWorld())
+	{
+		if (UNiagaraSystem* ShatterVfx = Cast<UNiagaraSystem>(StaticLoadObject(UNiagaraSystem::StaticClass(), nullptr, EerieMirrorShatterVfxAssetPath)))
+		{
+			const FVector BurstPos = EerieMirrorGlassMesh->GetComponentTransform().TransformPosition(EerieMirrorGlassLocalCenter);
+			UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+				GetWorld(),
+				ShatterVfx,
+				BurstPos,
+				GetActorRotation(),
+				FVector(1.35f),
+				true,
+				true,
+				ENCPoolMethod::AutoRelease);
+		}
+	}
+}
+
 void ADungeonRandomEventNode::ClearSpringAudio()
 {
 	if (IsValid(SpringAudioComp))
@@ -1711,11 +1925,12 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 	const bool bSpiritShrine = IsMineSpiritShrine();
 	const bool bKarstSpring = IsKarstMineralSpring();
 	const bool bLanternCode = IsLanternCode();
+	const bool bEerieMirror = IsEerieMirror();
 	const bool bCrimson = IsHighRiskCrimsonEvent();
 
 	if (PropMesh)
 	{
-		const TCHAR* BaseMeshPath = bChest
+		const TCHAR* BaseMeshPath = bEerieMirror ? EerieMirrorFrameMeshAssetPath : bChest
 			? MysteryChestBaseMeshAssetPath
 			: (bGoddess
 				? GoddessStatueMeshAssetPath
@@ -1810,10 +2025,11 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 		}
 	}
 
-	if (BeaconPillarMesh)
+	const bool bDedicated = (GetNetMode() == NM_DedicatedServer);
+	if (!bDedicated && BeaconPillarMesh)
 	{
 		BeaconPillarMesh->SetRelativeScale3D(
-			(bDemon || bGoddess)
+			(bDemon || bGoddess || bEerieMirror)
 				? FVector(1.12f, 1.12f, 1.18f)
 				: (bCart
 					? FVector(1.18f, 1.18f, 1.04f)
@@ -1833,7 +2049,7 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 												? FVector(1.12f, 1.12f, 1.12f)
 												: (bCrystal ? FVector(1.10f, 1.10f, 1.08f) : FVector::OneVector))))))))));
 	}
-	if (BeaconGlowLight)
+	if (!bDedicated && BeaconGlowLight)
 	{
 		if (bGoddess)
 		{
@@ -1943,6 +2159,16 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 			BeaconGlowLight->SpecularScale = 0.14f;
 			BeaconGlowLight->SetLightColor(FLinearColor(0.98f, 0.72f, 0.24f, 1.f));
 		}
+		else if (bEerieMirror)
+		{
+			// Conventional Gold event fill light placed gently in front (+X) to reveal carved walnut/bronze scrollwork without washing out the eerie mirror glass.
+			BeaconGlowLight->SetRelativeLocation(FVector(56.f, 0.f, 152.f));
+			BeaconGlowLight->SetAttenuationRadius(440.f);
+			BeaconGlowLight->SetSourceRadius(50.f);
+			BeaconGlowLight->SetSoftSourceRadius(104.f);
+			BeaconGlowLight->SpecularScale = 0.09f;
+			BeaconGlowLight->SetLightColor(FLinearColor(0.95f, 0.72f, 0.30f, 1.f));
+		}
 		else
 		{
 			BeaconGlowLight->SetRelativeLocation(FVector(0.f, 0.f, 92.f));
@@ -1954,7 +2180,7 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 		}
 	}
 
-	const bool bDedicated = (GetNetMode() == NM_DedicatedServer);
+	RefreshEerieMirrorVisuals();
 	const APlayerController* LocalPC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
 	const bool bShouldShowBeacon = !bDedicated && !bBeaconSuppressed && !bConsumedOnServer && !IsCompletedFor(LocalPC);
 
@@ -2008,7 +2234,7 @@ void ADungeonRandomEventNode::RefreshVisualAssets()
 													? LanternCodeBeaconGlowIntensityCd
 													: (bCrystal
 														? CrystalVeinBeaconGlowIntensityCd
-														: (bCart ? OreCartBeaconGlowIntensityCd : DefaultBeaconGlowIntensityCd)))))))))));
+														: (bCart ? OreCartBeaconGlowIntensityCd : bEerieMirror ? EerieMirrorBeaconGlowIntensityCd : DefaultBeaconGlowIntensityCd)))))))))));
 			BeaconGlowLight->SetIntensity(InitIntensity);
 			BeaconGlowLight->SetVisibility(true);
 			BeaconGlowLight->SetHiddenInGame(false);
@@ -2051,7 +2277,7 @@ bool ADungeonRandomEventNode::IsCompletedInModel(const APlayerController* PC) co
 {
 	const APawn* Pawn = IsValid(PC) ? PC->GetPawn() : nullptr;
 	const UColdSteelStatusModel* Model = Pawn ? ColdSteelAuthority::ForPawn(Pawn) : nullptr;
-	if (!Model && GetWorld() && GetWorld()->GetGameInstance())
+	if (!Model && (!PC || PC->IsLocalController()) && GetWorld() && GetWorld()->GetGameInstance())
 	{
 		Model = GetWorld()->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
 	}
@@ -2072,8 +2298,7 @@ bool ADungeonRandomEventNode::IsCompletedFor(const APlayerController* PC) const
 	{
 		return true;
 	}
-	const FString PlayerKey = BuildPlayerCompletionKey(PC);
-	if (CompletedPlayerKeys.Contains(PlayerKey))
+	if (!CompletedPlayerKeys.IsEmpty() && CompletedPlayerKeys.Contains(BuildPlayerCompletionKey(PC)))
 	{
 		return true;
 	}
@@ -2088,6 +2313,13 @@ bool ADungeonRandomEventNode::IsWithinInteractRange(const APawn* Pawn) const
 	}
 	const float DistSq = FVector::DistSquared(Pawn->GetActorLocation(), GetActorLocation());
 	return DistSq <= FMath::Square(EventServerMaxRangeCm);
+}
+
+bool ADungeonRandomEventNode::IsBridgeAmbushActive() const
+{
+	if (!IsCursedBrokenBridge() || bConsumedOnServer || RoomCode.IsEmpty()) return false;
+	const auto* Progress = UMineCavernProgressionSubsystem::Get(GetWorld());
+	return Progress && Progress->IsEventCombatLocked(FName(*RoomCode));
 }
 
 bool ADungeonRandomEventNode::CanInteract(const APlayerController* PC) const
@@ -2201,7 +2433,7 @@ void ADungeonRandomEventNode::SetBeaconActive(bool bActive)
 												? LanternCodeBeaconGlowIntensityCd
 												: (IsExposedCrystalVein()
 													? CrystalVeinBeaconGlowIntensityCd
-													: (IsAbandonedOreCart() ? OreCartBeaconGlowIntensityCd : DefaultBeaconGlowIntensityCd)))))))))));
+													: (IsAbandonedOreCart() ? OreCartBeaconGlowIntensityCd : IsEerieMirror() ? EerieMirrorBeaconGlowIntensityCd : DefaultBeaconGlowIntensityCd)))))))))));
 		BeaconGlowLight->SetIntensity(bActive ? TargetIntensity : 0.f);
 		BeaconGlowLight->SetVisibility(bActive);
 		BeaconGlowLight->SetHiddenInGame(!bActive);
@@ -2291,6 +2523,10 @@ FString ADungeonRandomEventNode::GetDisplayName() const
 	{
 		return TEXT("恶魔雕像");
 	}
+	if (IsEerieMirror())
+	{
+		return TEXT("诡异的落地镜");
+	}
 	if (IsGoddessStatue())
 	{
 		return TEXT("古老女神像");
@@ -2348,6 +2584,10 @@ FString ADungeonRandomEventNode::GetRoleTag() const
 	{
 		return TEXT("随机事件 · 深渊魔龛");
 	}
+	if (IsEerieMirror())
+	{
+		return TEXT("通用事件 · 诡异古镜");
+	}
 	if (IsGoddessStatue())
 	{
 		return TEXT("随机事件 · 古老神龛");
@@ -2363,57 +2603,61 @@ FString ADungeonRandomEventNode::GetInteractVerb(bool bCanAct) const
 {
 	if (IsLanternCode())
 	{
-		return bCanAct ? TEXT("查探信号灯桩") : TEXT("矿灯已熄");
+		return bCanAct ? TEXT("查探") : TEXT("矿灯已熄");
 	}
 	if (IsKarstMineralSpring())
 	{
-		return bCanAct ? TEXT("掬饮滴水石泉") : TEXT("石泉已歇");
+		return bCanAct ? TEXT("查看") : TEXT("石泉已歇");
 	}
 	if (IsMineSpiritShrine())
 	{
-		return bCanAct ? TEXT("查看地灵供龛") : TEXT("供奉已毕");
+		return bCanAct ? TEXT("查看") : TEXT("供奉已毕");
 	}
 	if (IsCanaryCage())
 	{
-		return bCanAct ? TEXT("查看金丝雀笼") : TEXT("金丝雀已放飞");
+		return bCanAct ? TEXT("查看") : TEXT("金丝雀已放飞");
 	}
 	if (IsMinersRationCache())
 	{
-		return bCanAct ? TEXT("查看补给篝火箱") : TEXT("补给已取用");
+		return bCanAct ? TEXT("查看") : TEXT("补给已取用");
 	}
 	if (IsToxicGasVent())
 	{
-		return bCanAct ? TEXT("检查毒气泄压阀") : TEXT("泄压阀已闭");
+		return bCanAct ? TEXT("检查") : TEXT("泄压阀已闭");
 	}
 	if (IsDynamiteMagazine())
 	{
-		return bCanAct ? TEXT("检查炸药储藏库") : TEXT("炸药库已封");
+		return bCanAct ? TEXT("检查") : TEXT("炸药库已封");
 	}
 	if (IsExposedCrystalVein())
 	{
-		return bCanAct ? TEXT("开采晶矿脉") : TEXT("矿脉已竭");
+		return bCanAct ? TEXT("勘察") : TEXT("矿脉已竭");
 	}
 	if (IsForemanLedger())
 	{
-		return bCanAct ? TEXT("翻阅黑账本") : TEXT("账本已封");
+		return bCanAct ? TEXT("翻阅") : TEXT("账本已封");
 	}
 	if (IsAbandonedOreCart())
 	{
-		return bCanAct ? TEXT("检查脱轨矿车") : TEXT("已搜查完毕");
+		return bCanAct ? TEXT("检查") : TEXT("已搜查完毕");
 	}
 	if (IsDemonStatue())
 	{
-		return bCanAct ? TEXT("凝视魔像") : TEXT("契约已定");
+		return bCanAct ? TEXT("凝视") : TEXT("契约已定");
+	}
+	if (IsEerieMirror())
+	{
+		return bCanAct ? TEXT("靠近") : (bMirrorShattered ? TEXT("落地镜已碎裂") : TEXT("镜影已归沉寂"));
 	}
 	if (IsGoddessStatue())
 	{
-		return bCanAct ? TEXT("向女神祈祷") : TEXT("已承蒙赐福");
+		return bCanAct ? TEXT("祈祷") : TEXT("已承蒙赐福");
 	}
 	if (IsMysteryChest())
 	{
-		return bCanAct ? TEXT("查看宝箱") : TEXT("已开启");
+		return bCanAct ? TEXT("查看") : TEXT("已开启");
 	}
-	return bCanAct ? TEXT("查看遗物") : TEXT("已搜寻完毕");
+	return bCanAct ? TEXT("查看") : TEXT("已搜寻完毕");
 }
 
 TArray<FColdSteelSpokenPassage> ADungeonRandomEventNode::BuildIntroPassages() const
@@ -2423,59 +2667,63 @@ TArray<FColdSteelSpokenPassage> ADungeonRandomEventNode::BuildIntroPassages() co
 	FColdSteelSpokenPassage Intro;
 	if (IsLanternCode())
 	{
-		Intro.Text = TEXT("幽暗矿道旁立着一座铁箍石砌基座的旧矿队信号灯桩：粗凿暗橡木立柱顶端斜挑一盏黑铁遮光矿井信号灯，侧开的铁遮光门后，螺纹琥珀透镜正每隔数秒重复闪出「三短一长」的沉稳暗号。柱身铆接的风化石板上留着旧矿队以粉笔刻画的点划暗号表与巷道记号，一旁木垫台上还压着一只锈锁紧闭的铁箍密封箱。\n\n若凭智力对照石板译出暗号并回灯应答，便可借信号网直接点亮前方 2 层未知矿室的真实轮廓；若凭好运不加解码、径直循着尾灯摸向暗处，或许能顺藤摸到锈坏的旧矿队工资箱；亦可直接拉下遮光铁门熄灯静观，稳妥辨明前方 1 层路线再行上路。");
+		Intro.Text = TEXT("幽暗矿道旁立着一座铁箍石砌基座的旧矿队信号灯桩：粗凿暗橡木立柱顶端斜挑一盏黑铁遮光矿井信号灯，侧开的铁遮光门后，螺纹琥珀透镜正每隔数秒重复闪出「三短一长」的沉稳暗号。柱身铆接的风化石板上留着旧矿队以粉笔刻画的点划暗号表与巷道记号，一旁木垫台上还压着一只锈锁紧闭的铁箍密封箱。\n\n明灭不定的灯光仿佛在向深处传递着某种讯息——你打算如何回应这座旧信号灯桩？");
 	}
 	else if (IsKarstMineralSpring())
 	{
-		Intro.Text = TEXT("潮湿的溶洞岩壁前层叠堆起三阶灰白钙华石台，一汪澄澈微碧的天然岩泉蓄在光滑的石盆之中。后方悬垂的喀斯特钟乳石尖正不紧不慢地滴落清亮水珠，在碧绿水面上漾开一圈圈柔和涟漪；石沿边静静倚着老矿工留下的铁箍木水勺与木桩铁钩，微暖金辉在水波间微微轻晃。\n\n若凭强健体质俯身痛饮清冽岩泉，不仅能大口补足水分、安定心神，更能冲刷体内淤积的矿毒并令筋骨轻健；若以敏捷手法借木勺承接钟乳石乳，便可灌装成随身可带的净水与清心药剂；也可只轻拭面庞稍作喘息，稳妥上路。");
+		Intro.Text = TEXT("潮湿的溶洞岩壁前层叠堆起三阶灰白钙华石台，一汪澄澈微碧的天然岩泉蓄在光滑的石盆之中。后方悬垂的喀斯特钟乳石尖正不紧不慢地滴落清亮水珠，在碧绿水面上漾开一圈圈柔和涟漪；石沿边静静倚着老矿工留下的铁箍木水勺与木桩铁钩，微暖金辉在水波间微微轻晃。\n\n这汪清冽天然岩泉透着沁人心脾的灵润气息——你要痛饮一番还是装瓶带走？");
 	}
 	else if (IsMineSpiritShrine())
 	{
-		Intro.Text = TEXT("微暖金光映照着一座老矿工世代立在巷道转角的石砌地灵供龛：厚重玄武岩石座托起高耸的铁箍叠石龛身，上层加高石台上肃立着一尊铜绿斑驳的持镐老矿神铜像；腰高前伸的雕石供案上依次并排摆着三件供具——左侧盛放干粮的浅口石盘、居中敬酒的石铜酒盏，以及右侧堆满冰冷余炭、尚未引燃的铆钉锻铁火盆。\n\n若愿从随身背包中取出熟食干粮、饮品美酒或一支火把供奉给矿道地灵，必将换回实打实的丰厚赐礼（酒馆美酒更受矿神偏爱，火把还可重燃长明火盆并照亮深处矿路）；若随身暂未携带供品，也可先离开搜寻再折返，或空手行矿工礼祈祷。");
+		Intro.Text = TEXT("微暖金光映照着一座老矿工世代立在巷道转角的石砌地灵供龛：厚重玄武岩石座托起高耸的铁箍叠石龛身，上层加高石台上肃立着一尊铜绿斑驳的持镐老矿神铜像；腰高前伸的雕石供案上依次并排摆着三件供具——左侧盛放干粮的浅口石盘、居中敬酒的石铜酒盏，以及右侧堆满冰冷余炭、尚未引燃的铆钉锻铁火盆。\n\n若愿献上随身携带的祭品，或许能得地灵眷顾；若身无长物，亦可空手致礼或先行离去。");
 	}
 	else if (IsCanaryCage())
 	{
-		Intro.Text = TEXT("微暖金光洒在一座固定于厚重玄武岩底座上的老旧橡木铁箍巡检台：上层悬着一盏铜绿斑驳的穹顶黄铜鸟笼，一只羽色鲜亮的矿井金丝雀正立在木栖棍上轻偏小头，乌黑透亮的小眼睛警觉地凝视着前方幽深矿风的来向；下层暗红拉手抽屉与黄铜卷轴图筒里还留着早年矿区巡检员手绘的通风巷道残图。\n\n若凭敏锐感知轻启铜门放飞金丝雀循风探路，不仅能在地图上一次揭开前方 3 层未知矿室的真实轮廓，还能借金丝雀示警保持高度敏锐；若凭好运细检笼底抽屉与巡检图筒，或许能翻出完好补给与残图；亦可静听清脆啼鸣，稳妥辨明风向。");
+		Intro.Text = TEXT("微暖金光洒在一座固定于厚重玄武岩底座上的老旧橡木铁箍巡检台：上层悬着一盏铜绿斑驳的穹顶黄铜鸟笼，一只羽色鲜亮的矿井金丝雀正立在木栖棍上轻偏小头，乌黑透亮的小眼睛警觉地凝视着前方幽深矿风的来向；下层暗红拉手抽屉与黄铜卷轴图筒里似乎还留着早年巡检员的物件。\n\n前路幽深莫测，你打算如何借助这座巡检台探明前情？");
 	}
 	else if (IsMinersRationCache())
 	{
-		Intro.Text = TEXT("微暖的金辉映照着矿道转角处一处完整的矿工补给营地：厚实玄武岩石台前方围着一圈暖意未绝的石砌篝火坑，弧形石砌隔热矮墙稳稳护住后方那只铆钉铁箍橡木补给箱；箱顶齐整码放着麻绳捆扎的帆布铺盖、干粮铁盒与缝线皮水壶，火塘边石台上还煨着一口厚重铸铁炖锅与旧铁杯。\n\n若凭强健体质挑旺炉火、温热干粮休整片刻，便可大幅恢复血蓝并驱散地底湿寒；若凭好运细翻补给箱夹层暗格，或许还能摸出老矿工私藏的应急药水与私房赏金；也可以稳妥取走干粮即刻上路。");
+		Intro.Text = TEXT("微暖的金辉映照着矿道转角处一处完整的矿工补给营地：厚实玄武岩石台前方围着一圈暖意未绝的石砌篝火坑，弧形石砌隔热矮墙稳稳护住后方那只铆钉铁箍橡木补给箱；箱顶齐整码放着帆布铺盖与干粮铁盒，火塘边石台上还煨着一口厚重铸铁炖锅。\n\n摇曳余火透着难得的安稳气息，补给箱底层似乎还留着些未被动过的缝隙——你要在此休整还是探查一番？");
 	}
 	else if (IsToxicGasVent())
 	{
-		Intro.Text = TEXT("暗红微光映照着一座牢牢锚入暗玄武岩石台的铸铁毒气泄压阀：厚重铁柱正中立着斑驳暗红六辐手轮，上方裂纹黄铜压力表的指针已死死顶入赤红超压区，双侧黄铜螺母弯管微微震颤，空气中弥漫着呛喉的硫磺与地底毒瘴味，阀座后方的石台上还紧坐着一只沉甸甸的铆钉挂锁铁箱。\n\n若凭强健体质闭气硬拧主阀，便可强行封堵毒口并撬开阀后封存铁箱夺取重宝；若以敏捷手法巧卸旁路铜螺母安全泄压，还能借清冽矿风振奋身心——但稍有失手，轻则高压崩震伤身，重则呛入矿毒令体力与步履沉滞。");
+		Intro.Text = TEXT("暗红微光映照着一座牢牢锚入暗玄武岩石台的铸铁毒气泄压阀：厚重铁柱正中立着斑驳暗红六辐手轮，上方裂纹黄铜压力表的指针已死死顶入赤红超压区，双侧黄铜螺母弯管微微震颤，空气中弥漫着呛喉的硫磺与地底毒瘴味，阀座后方的石台上还紧坐着一只沉甸甸的铆钉挂锁铁箱。\n\n超压阀体随时可能失控爆裂，而出入口已被高危结界暂时封锁——你打算如何处置这座泄压阀？");
 	}
 	else if (IsDynamiteMagazine())
 	{
-		Intro.Text = TEXT("暗红微光笼罩着一架铁角包边的沉重橡木炸药托盘：敞开的铁箍木箱里整齐码放着三捆渗油的暗红蜡纸炸药卷，箱前摆着铜木压杆起爆箱与盘卷引信绳，右侧紧靠着两只刷有褪色红环的黑火药桶，刺鼻的硝烟与硝化甘油气味弥漫在潮湿矿风之中。\n\n若凭敏捷手法剥离潮湿引信并隔离药卷，或许能从箱底安全取出强化石与丰厚赏金；若以智力测算药量实施定向爆破，还可震开暗壁富矿层——但稍有差池，轻则爆燃炸伤，重则巨响惊动深处矿工围剿。");
+		Intro.Text = TEXT("暗红微光笼罩着一架铁角包边的沉重橡木炸药托盘：敞开的铁箍木箱里整齐码放着三捆渗油的暗红蜡纸炸药卷，箱前摆着铜木压杆起爆箱与盘卷引信绳，右侧紧靠着两只刷有褪色红环的黑火药桶，刺鼻的硝烟与硝化甘油气味弥漫在潮湿矿风之中。\n\n箱底与暗壁深处或许藏着可观的收获，但这些受潮渗油的炸药随时可能失控——你要如何处理这座炸药储藏库？");
 	}
 	else if (IsExposedCrystalVein())
 	{
-		Intro.Text = TEXT("岩层崩裂处裸露出一簇交错生长的蓝宝与琥珀晶矿脉，一把采石十字镐仍深深斜楔在暗色矿岩缝隙里。晶柱棱面间游走着细密微弱的魔力微弧，空气里弥漫着臭氧与精纯奥术的清冽气息。\n\n若凭蛮力顺着天然晶理凿取，或许能切下完好的强化晶石；若以智力引导逸散电弧，便可吸纳残余魔力回复自身法力——但高压晶簇极不稳定，一旦失手，轻则晶爆伤身，重则震动引来深层工头与矿工精英围攻。");
+		Intro.Text = TEXT("岩层崩裂处裸露出一簇交错生长的蓝宝与琥珀晶矿脉，一把采石十字镐仍深深斜楔在暗色矿岩缝隙里。晶柱棱面间游走着细密微弱的魔力微弧，空气里弥漫着臭氧与精纯奥术的清冽气息。\n\n高压晶簇蕴含着诱人的矿脉与魔力，却极不稳定——你打算如何处置这处裸露的晶矿脉？");
 	}
 	else if (IsForemanLedger())
 	{
-		Intro.Text = TEXT("暗红微光笼罩着一座饱经矿尘侵蚀的工头值班木案。厚重的黑皮账本被粗大熟铁链死死锁在斜案之上，泛黄纸页间残留着干涸墨渍与令人不安的契约烙印，仿佛仍困着未散的矿工亡魂。\n\n若凭借智力还原暗账编号，或许能取回克扣的矿区物资；若以精神撕毁亡魂债契，也许能赢得亡灵庇护——但一旦失手，恐遭恶毒债印缠身，甚至惊动暴怒的矿洞工头。");
+		Intro.Text = TEXT("暗红微光笼罩着一座饱经矿尘侵蚀的工头值班木案。厚重的黑皮账本被粗大熟铁链死死锁在斜案之上，泛黄纸页间残留着干涸墨渍与令人不安的契约烙印，仿佛仍困着未散的矿工亡魂。\n\n纸页深处似乎藏着工头私藏的隐秘与沉重债契——你打算如何处置这本黑账？");
 	}
 	else if (IsAbandonedOreCart())
 	{
-		Intro.Text = TEXT("一辆装满杂乱矿石的铁木矿车侧倾脱轨，前轮死死卡在断裂枕木与碎岩之间。倾泻而出的矿渣旁压着一只锈迹斑斑的矿工铁工具箱和半截矿镐，车斗底部的暗影里偶尔传来细微的抓挠声。\n\n靠蛮力将车斗撬起或许能取出压在底下的工具箱，屏息细察车底异响也可能摸清藏着的应急药瓶——你打算如何处置这辆脱轨矿车？");
+		Intro.Text = TEXT("一辆装满杂乱矿石的铁木矿车侧倾脱轨，前轮死死卡在断裂枕木与碎岩之间。倾泻而出的矿渣旁压着一只锈迹斑斑的矿工铁工具箱和半截矿镐，车斗底部的暗影里偶尔传来细微的抓挠声。\n\n车底与矿渣间似乎藏着些被压住的物件，而那阵断续异响却让人心生警惕——你打算如何处置这辆脱轨矿车？");
 	}
 	else if (IsDemonStatue())
 	{
-		Intro.Text = TEXT("幽暗岩窟深处矗立着一座深炭玄武岩雕成的魅魔石像。双角如冠、折翼覆背，清冷纤细的面容低眸凝视，双手捧着嵌有暗红血石的古铁圣杯，八角石座刻满古老的深渊契文。\n\n低沉的魅惑回声在颅内响起——若愿献祭当前 30% 的生命与魔力（不会致死），便可换取远超常理的深渊战力或丰厚重礼。你要与恶魔雕像缔结契约吗？");
+		Intro.Text = TEXT("幽暗岩窟深处矗立着一座深炭玄武岩雕成的魅魔石像。双角如冠、折翼覆背，清冷纤细的面容低眸凝视，双手捧着嵌有暗红血石的古铁圣杯，八角石座刻满古老的深渊契文。\n\n低沉的魅惑回声在颅内响起——它渴望饮下你的气血与灵力，作为换取深渊恩赐的筹码。你要与恶魔雕像缔结契约吗？");
+	}
+	else if (IsEerieMirror())
+	{
+		Intro.Text = TEXT("昏暗的房间中央突兀地矗立着一面华丽却透着寒意的哥特式雕花落地镜。暗沉的胡桃木镜框缠满氧化古铜藤纹与铆钉铁箍，尖拱顶冠下蒙着一层泛起微雾的暗银古镜面。\n\n当你停步凝望镜面时，一股莫名的寒意顺着脊背爬升——镜中映出的并非你清晰的容貌，而是一道模糊、漆黑、仿佛慢了半拍的人形黑影，正隔着烟雾般的镜水静静注视着你。");
 	}
 	else if (IsGoddessStatue())
 	{
-		Intro.Text = TEXT("幽深岩窟间矗立着一座历经岁月风化却依然圣洁的白色大理石天使女神像。厚实羽翼收拢肩背，女神垂眸凝视前方，右手轻按竖直插地长剑，左手自然搭于倚身鸢盾之上，一缕微暖圣辉自穹顶倾泻而下。\n\n八角石座铭文尚可辨认——向神像虔诚祈祷，可在三道持续 10 分钟的神佑赐福中择一加身。你要向古老女神像祈求哪一种祝福？");
+		Intro.Text = TEXT("幽深岩窟间矗立着一座历经岁月风化却依然圣洁的白色大理石天使女神像。厚实羽翼收拢肩背，女神垂眸凝视前方，右手轻按竖直插地长剑，左手自然搭于倚身鸢盾之上，一缕微暖圣辉自穹顶倾泻而下。\n\n八角石座上的古老铭文尚可辨认，向神像虔诚祈祷或许能承接一道神佑——你要向古老女神像祈求哪一种祝福？");
 	}
 	else if (IsMysteryChest())
 	{
-		Intro.Text = TEXT("矿道一隅静静陈放着一只铁带箍身、雕着做旧古铜暗纹的沉重宝箱。锁扣早已松动，箱盖微隙间透出隐约金辉，四周却弥漫着煤灰与铁锈交织的诡异死寂。\n\n箱中或许封存着丰厚的灵魂与强化石，但也可能暗藏惊动矿道游魂的警戒机括——你要打开这只神秘宝箱吗？");
+		Intro.Text = TEXT("矿道一隅静静陈放着一只铁带箍身、雕着做旧古铜暗纹的沉重宝箱。锁扣早已松动，箱盖微隙间透出隐约金辉，四周却弥漫着煤灰与铁锈交织的诡异死寂。\n\n箱盖之下不知封存着尘封的宝物，还是暗藏惊动矿道游魂的警戒机括——你要打开这只神秘宝箱吗？");
 	}
 	else
 	{
-		Intro.Text = TEXT("昏暗矿道旁堆着一处早已弃置的冒险者行囊：破损的旧披风下压着磨旧的帆布背包、数支未启封的药水瓶与一只铁皮包角木箱，旁边的铜制防风油灯仍跳动着微弱的余火。\n\n行囊中或许藏着完好的补给药水或强化石，但铁箱扣环边缘隐约缠着一根细若游丝的绊线——你打算如何处置这堆遗物？");
+		Intro.Text = TEXT("昏暗矿道旁堆着一处早已弃置的冒险者行囊：破损的旧披风下压着磨旧的帆布背包与一只铁皮包角木箱，旁边的铜制防风油灯仍跳动着微弱的余火。\n\n行囊深处或许还留着些完好的遗物，但铁箱扣环边缘隐约缠着一根细若游丝的绊线——你打算如何处置这堆行囊？");
 	}
 	Intro.Kind = EColdSteelSpeechKind::Appearance;
 	Intro.bKeepWhole = true;
@@ -2493,7 +2741,7 @@ TArray<FDungeonEventChoiceSpec> ADungeonRandomEventNode::BuildChoices(const APla
 	{
 		Model = ColdSteelAuthority::ForPawn(Pawn);
 	}
-	if (!Model && GetWorld() && GetWorld()->GetGameInstance())
+	if (!Model && (!PC || PC->IsLocalController()) && GetWorld() && GetWorld()->GetGameInstance())
 	{
 		Model = GetWorld()->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
 	}
@@ -2510,7 +2758,9 @@ TArray<FDungeonEventChoiceSpec> ADungeonRandomEventNode::BuildChoices(const APla
 		Spec.CheckBadge = DungeonAttributeCheck::FormatChoiceTag(Preview);
 		Spec.DetailHint = DetailHint;
 		Spec.TrailingTag = DungeonAttributeCheck::FormatChoiceTag(Preview, DetailHint);
+		Spec.CheckAttribute = Preview.Attribute;
 		Spec.SuccessRatePct = static_cast<float>(Preview.FinalRatePct);
+		Spec.CheckBonusPct = static_cast<float>(Preview.EventBuffBonusPct);
 		Spec.bHighlightGold = bGold;
 		Spec.bHighRisk = bHighRisk;
 		Spec.bIsLeave = false;
@@ -2544,51 +2794,44 @@ TArray<FDungeonEventChoiceSpec> ADungeonRandomEventNode::BuildChoices(const APla
 		const auto IntCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Intelligence, LanternCodeDecodeBaseRatePct);
 		const auto LuckCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Luck, LanternCodeFollowBaseRatePct);
 		Choices.Add(MakeCheckChoice(
-			TEXT("对照石板暗号表译码并回灯应答"),
+			TEXT("对照暗号表译码并回灯应答"),
 			IntCheck,
-			TEXT("成功：自动展开地图并以金色脉冲揭露前方 2 层未知矿室轮廓，获中级魔法药水 ×1 与灵魂 · 失败：回错暗号惊动提灯矿工小队伏击"),
+			TEXT("是摩斯密码？"),
 			true,
 			false));
 		Choices.Add(MakeCheckChoice(
-			TEXT("不加译码，径直追随最后亮起的矿灯"),
+			TEXT("径直追随最后亮起的矿灯"),
 			LuckCheck,
-			TEXT("成功：摸到锈坏的密封工资箱，收获丰厚灵魂与强化石 · 失败：误闯巢区惊动蓝晶矿石蜘蛛伏击"),
+			TEXT("相信直觉没准有好东西"),
 			true,
 			false));
 		Choices.Add(MakeSimpleChoice(
 			TEXT("拉下遮光门熄灯静默观察"),
-			TEXT("零风险保底"),
-			TEXT("零战斗风险：熄灯隐蔽并借远方余光自动展开地图，金色脉冲标出前方 1 层矿室轮廓，恢复少量魔力并拾得散落灵魂"),
+			TEXT("零风险"),
+			TEXT("稳妥侦察"),
 			false,
 			false,
 			false));
-		Choices.Add(MakeSimpleChoice(TEXT("暂不触碰信号灯，转身离开（可稍后折返）"), TEXT(""), TEXT(""), false, false, true));
+		Choices.Add(MakeSimpleChoice(TEXT("暂不触碰信号灯，转身离开"), TEXT(""), TEXT("暂时离开"), false, false, true));
 		return Choices;
 	}
 	if (IsKarstMineralSpring())
 	{
-		const auto ConCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Constitution, 45.0);
-		const auto DexCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Agility, 45.0);
+		const auto ConCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Constitution, DungeonCheckTierTrivialBasePct);
+		const auto DexCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Agility, DungeonCheckTierEasyBasePct);
 		Choices.Add(MakeCheckChoice(
-			TEXT("俯身痛饮清冽岩泉，洗去尘毒"),
+			TEXT("俯身痛饮岩泉，洗去尘毒"),
 			ConCheck,
-			TEXT("成功：大幅恢复水分与理智、净化全部中毒、回复 15% 生命并获「泉润清心」（回体 +20%/双防 +8%，10 分钟） · 失败：寒泉呛水，小幅补水并附「寒泉滞息」（3 分钟）"),
+			TEXT("看起来没啥危险"),
 			true,
 			false));
 		Choices.Add(MakeCheckChoice(
-			TEXT("借铁箍木勺承接石乳，灌装随身净水"),
+			TEXT("借木勺承接石乳，灌装净水"),
 			DexCheck,
-			TEXT("成功：获得矿泉水 ×2 与清心解毒合剂 ×1，并小幅补水 · 失败：石沿湿滑洒漏大半，仍保底收获矿泉水 ×1 与小幅补水"),
+			TEXT("尝试将泉水装瓶带走"),
 			true,
 			false));
-		Choices.Add(MakeSimpleChoice(
-			TEXT("轻掬清泉拂面喘息，稳妥休整"),
-			TEXT("零风险保底"),
-			TEXT("适度恢复水分与理智，无任何风险"),
-			false,
-			false,
-			false));
-		Choices.Add(MakeSimpleChoice(TEXT("暂不饮用，转身离开（可稍后折返）"), TEXT(""), TEXT(""), false, false, true));
+		Choices.Add(MakeSimpleChoice(TEXT("暂不饮用，转身离开"), TEXT(""), TEXT("没时间休息了"), false, false, true));
 		return Choices;
 	}
 	if (IsMineSpiritShrine())
@@ -2600,9 +2843,9 @@ TArray<FDungeonEventChoiceSpec> ADungeonRandomEventNode::BuildChoices(const APla
 			? FString::Printf(TEXT("消耗：%s ×1（余 %lld）"), *FriendlyItemDisplayName(FoodDef), FoodCount)
 			: TEXT("缺少随身食物");
 		Choices.Add(MakeSimpleChoice(
-			TEXT("在石盘上供奉一份随身熟食"),
+			TEXT("供奉一份随身熟食"),
 			*FoodBadge,
-			TEXT("必得：强化石 ×2 · 中级生命药水 ×1 · 灵魂 ×260，并立即回复 25% 最大生命（仅消耗随身背包熟食）"),
+			TEXT("消耗背包熟食 ×1（不扣仓库）"),
 			bHasFood,
 			false,
 			false,
@@ -2617,13 +2860,10 @@ TArray<FDungeonEventChoiceSpec> ADungeonRandomEventNode::BuildChoices(const APla
 				? FString::Printf(TEXT("美酒加码：%s ×1（余 %lld）"), *FriendlyItemDisplayName(DrinkDef), DrinkCount)
 				: FString::Printf(TEXT("消耗：%s ×1（余 %lld）"), *FriendlyItemDisplayName(DrinkDef), DrinkCount))
 			: TEXT("缺少随身饮品/酒水");
-		const TCHAR* DrinkDetail = bDrinkIsBooze
-			? TEXT("矿神大悦加码！必得「矿脉庇护」（物攻/魔攻/双防 +12%，10 分钟）· 强化石 ×2 · 灵魂 ×360 · 侦察前方 2 层矿室")
-			: TEXT("必得「矿脉庇护」（物攻/魔攻/双防 +12%，10 分钟）· 强化石 ×1 · 灵魂 ×220（献酒馆美酒可升级至强化石 ×2 + 360 魂 + 侦察 2 层）");
 		Choices.Add(MakeSimpleChoice(
-			TEXT("向石铜酒盏敬献一瓶饮品或美酒"),
+			TEXT("敬献一瓶饮品或美酒"),
 			*DrinkBadge,
-			DrinkDetail,
+			TEXT("消耗饮品/美酒 ×1，酒馆美酒加码"),
 			bHasDrink,
 			false,
 			false,
@@ -2635,9 +2875,9 @@ TArray<FDungeonEventChoiceSpec> ADungeonRandomEventNode::BuildChoices(const APla
 			? FString::Printf(TEXT("消耗：火把 ×1（余 %lld）"), TorchCount)
 			: TEXT("缺少随身火把");
 		Choices.Add(MakeSimpleChoice(
-			TEXT("献出一支随身火把，重燃神龛铁火盆"),
+			TEXT("献出火把，重燃长明火盆"),
 			*TorchBadge,
-			TEXT("点燃长明火！必得：强化石 ×3 · 灵魂 ×320 · 侦察前方 3 层矿室 ·「长明照路」（暴击 +6%/回体 +25%/移速 +8%，10 分钟）"),
+			TEXT("消耗随身火把 ×1，点燃 3D 体积活火"),
 			bHasTorch,
 			false,
 			false,
@@ -2645,245 +2885,288 @@ TArray<FDungeonEventChoiceSpec> ADungeonRandomEventNode::BuildChoices(const APla
 
 		Choices.Add(MakeSimpleChoice(
 			TEXT("空手行矿工礼，默念祈祷"),
-			TEXT("零消耗保底"),
-			TEXT("无需支付任何物品，获得灵魂 ×80 并恢复 10% 最大魔力"),
+			TEXT("零消耗"),
+			TEXT("无需支付任何物品"),
 			false,
 			false,
 			false,
 			true));
-
-		Choices.Add(MakeSimpleChoice(TEXT("暂不供奉，转身离开（可稍后折返）"), TEXT(""), TEXT(""), false, false, true, true));
 		return Choices;
 	}
 	if (IsCanaryCage())
 	{
-		const auto WisCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Spirit, 45.0);
-		const auto LuckCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Luck, 40.0);
+		const auto WisCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Spirit, DungeonCheckTierEasyBasePct);
+		const auto LuckCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Luck, DungeonCheckTierEasyBasePct);
 		Choices.Add(MakeCheckChoice(
 			TEXT("放飞金丝雀循风探路"),
 			WisCheck,
-			TEXT("成功：侦察前方 3 层未知矿室、获「金丝雀预警」（暴击率 +8%/移速 +8%，10 分钟）与灵魂 ×220 · 失败：惊动 2 只矿工伏击，但保底侦察前方 1 层"),
+			TEXT("金丝雀没准能带来好消息"),
 			true,
 			false));
 		Choices.Add(MakeCheckChoice(
-			TEXT("轻手翻检笼底抽屉与巡检图筒"),
+			TEXT("翻检笼底抽屉与图筒"),
 			LuckCheck,
-			TEXT("成功：获得强化石 ×2、中级生命药水 ×1、灵魂 ×300 并侦察前方 2 层未知矿室 · 失败：锈扣弹手受 8% 真伤，仍拾得灵魂 ×80"),
+			TEXT("没准能获得点好东西"),
 			true,
 			false));
 		Choices.Add(MakeSimpleChoice(
 			TEXT("静听啼鸣辨别风向"),
-			TEXT("零风险保底"),
-			TEXT("侦察前方 1 层未知矿室，立即恢复 15% 最大魔力并获得灵魂 ×80"),
+			TEXT("零风险"),
+			TEXT("稳妥侦察"),
 			false,
 			false,
 			false));
-		Choices.Add(MakeSimpleChoice(TEXT("暂不打扰，轻步离开"), TEXT(""), TEXT(""), false, false, true));
+		Choices.Add(MakeSimpleChoice(TEXT("暂不打扰，轻步离开"), TEXT(""), TEXT("不计入节点消耗"), false, false, true));
 		return Choices;
 	}
 	if (IsMinersRationCache())
 	{
-		const auto ConCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Constitution, 45.0);
-		const auto LuckCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Luck, 40.0);
-		Choices.Add(MakeCheckChoice(
-			TEXT("挑旺篝火，热食休整驱散湿寒"),
-			ConCheck,
-			TEXT("成功：回复 45% 生命与 30% 魔力并获「炉火暖胃」（回血 +4/秒、回体 +20%，10 分钟） · 失败：柴湿呛烟但仍保底回复 15% 生命"),
-			true,
-			false));
-		Choices.Add(MakeCheckChoice(
-			TEXT("借火光翻找补给箱底夹层暗格"),
-			LuckCheck,
-			TEXT("成功：获得中级生命药水 ×2、灵魂 ×320 并回复 20% 生命 · 失败：仅获灵魂 ×60 并被暗炭烫伤受 10% 真伤"),
-			true,
-			false));
+		const auto LuckCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Luck, DungeonCheckTierEasyBasePct);
 		Choices.Add(MakeSimpleChoice(
-			TEXT("取走干粮稍作歇息，稳妥上路"),
-			TEXT("零风险保底"),
-			TEXT("立即回复 20% 最大生命，无任何风险"),
-			false,
+			TEXT("挑旺篝火，热食休整"),
+			TEXT(""),
+			TEXT("休息一会"),
+			true,
 			false,
 			false));
-		Choices.Add(MakeSimpleChoice(TEXT("暂不触碰，转身离开"), TEXT(""), TEXT(""), false, false, true));
+		Choices.Add(MakeCheckChoice(
+			TEXT("借火光翻找箱底夹层"),
+			LuckCheck,
+			TEXT("找找还有什么留下"),
+			true,
+			false));
+		Choices.Add(MakeSimpleChoice(TEXT("暂不触碰，转身离开"), TEXT(""), TEXT("没时间休息了"), false, false, true));
 		return Choices;
 	}
 	if (IsToxicGasVent())
 	{
-		const auto ConCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Constitution, 35.0);
-		const auto DexCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Agility, 35.0);
+		const auto ConCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Constitution, DungeonCheckTierStandardBasePct);
+		const auto DexCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Agility, DungeonCheckTierEasyBasePct);
 		Choices.Add(MakeCheckChoice(
-			TEXT("闭气强拧主阀，撬开阀后封存铁箱"),
+			TEXT("闭气强拧主阀，撬开阀后铁箱"),
 			ConCheck,
-			TEXT("成功：获得强化石 ×2、中级生命药水 ×2 与灵魂 ×220 · 失败：整间释放绿色毒雾（每 0.5 秒叠 1 层中毒）、受 12% 真伤并附「矿毒侵蚀」"),
+			TEXT("拧紧阀门顺便看看有啥好东西"),
 			true,
 			true));
 		Choices.Add(MakeCheckChoice(
-			TEXT("巧卸旁路螺母，借压安全泄放毒气"),
+			TEXT("巧卸旁路螺母，安全泄放"),
 			DexCheck,
-			TEXT("成功：获得「稳息行者」（移速 +10%/回体 +25%，10 分钟）与灵魂 ×200 · 失败：整间释放绿色毒雾（每 0.5 秒叠 1 层中毒）并受 15% 真伤"),
+			TEXT("只处理机关不碰别的"),
 			true,
 			true));
 		Choices.Add(MakeSimpleChoice(
-			(bLocksExitGate && !bConsumedOnServer)
-				? TEXT("暂退准备（未作出抉择前，出口铁闸门仍将封锁）")
-				: TEXT("屏息绕行，谨慎离开"),
-			TEXT(""), TEXT(""), false, false, true));
+			TEXT("屏息绕行，谨慎离开"),
+			TEXT(""),
+			(bLocksExitGate && !bConsumedOnServer) ? TEXT("出口仍封锁，试试找找别的路") : TEXT(""),
+			false, false, true));
 		return Choices;
 	}
 	if (IsDynamiteMagazine())
 	{
-		const auto DexCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Agility, 30.0);
-		const auto IntCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Intelligence, 25.0);
+		const auto DexCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Agility, DungeonCheckTierStandardBasePct);
+		const auto IntCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Intelligence, DungeonCheckTierHardBasePct);
 		Choices.Add(MakeCheckChoice(
-			TEXT("敏捷排险，拆离潮湿引信与药卷"),
+			TEXT("尝试拆弹，拆离引信与药卷"),
 			DexCheck,
-			TEXT("成功：获得强化石 ×2 与灵魂 ×360 · 失败：炸药爆燃造成 20% 最大生命真实伤害"),
+			TEXT("没准能获得点好东西"),
 			true,
 			true));
 		Choices.Add(MakeCheckChoice(
-			TEXT("智力定爆，控量引爆暗壁富矿层"),
+			TEXT("定向爆破，控量引爆富矿层"),
 			IntCheck,
-			TEXT("成功：获得强化石 ×2、中级魔力药水 ×1 与灵魂 ×260 · 失败：巨响引来矿工伏击"),
+			TEXT("收益更高但可能会引来麻烦"),
 			true,
 			true));
 		Choices.Add(MakeSimpleChoice(
-			(bLocksExitGate && !bConsumedOnServer)
-				? TEXT("暂退准备（未作出抉择前，出口铁闸门仍将封锁）")
-				: TEXT("暂不触碰，谨慎离开"),
-			TEXT(""), TEXT(""), false, false, true));
+			TEXT("暂不触碰，谨慎离开"),
+			TEXT(""),
+			(bLocksExitGate && !bConsumedOnServer) ? TEXT("高危事件未结算前出口仍封锁") : TEXT(""),
+			false, false, true));
 		return Choices;
 	}
 	if (IsExposedCrystalVein())
 	{
-		const auto StrCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Strength, 35.0);
-		const auto IntCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Intelligence, 35.0);
+		const auto StrCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Strength, DungeonCheckTierEasyBasePct);
+		const auto IntCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Intelligence, DungeonCheckTierEasyBasePct);
 		Choices.Add(MakeCheckChoice(
-			TEXT("力量凿矿，顺晶理切下晶簇"),
+			TEXT("蛮力凿矿，顺晶理切下晶簇"),
 			StrCheck,
-			TEXT("成功：获得强化石 ×2 与灵魂 ×180 · 失败：晶簇碎爆造成 15% 最大生命真实伤害"),
+			TEXT("没准能获得点好东西"),
 			true,
 			false));
 		Choices.Add(MakeCheckChoice(
-			TEXT("智力导流，引出逸散魔力"),
+			TEXT("魔力导流，引出逸散魔力"),
 			IntCheck,
-			TEXT("成功：立即恢复 20% 最大魔力并获得中级魔力药水 ×1 与灵魂 ×220 · 失败：惊动工头与矿工精英伏击"),
+			TEXT("尝试恢复魔法值"),
 			true,
 			false));
-		Choices.Add(MakeSimpleChoice(TEXT("不扰矿脉，安静绕行"), TEXT(""), TEXT(""), false, false, true));
+		Choices.Add(MakeSimpleChoice(TEXT("不扰矿脉，安静绕行"), TEXT(""), TEXT("多一事不如少一事"), false, false, true));
 		return Choices;
 	}
 	if (IsForemanLedger())
 	{
-		const auto IntCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Intelligence, 30.0);
-		const auto WisCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Spirit, 30.0);
+		const auto IntCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Intelligence, DungeonCheckTierStandardBasePct);
+		const auto WisCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Spirit, DungeonCheckTierStandardBasePct);
 		Choices.Add(MakeCheckChoice(
-			TEXT("智力查账，核对暗库编号"),
+			TEXT("尝试读读账本"),
 			IntCheck,
-			TEXT("成功：取回克扣的矿区物资 · 失败：施加「工头债印」（魔攻 -15%，持续 10 分钟）"),
+			TEXT("看看藏了什么好东西"),
 			true,
 			false));
 		Choices.Add(MakeCheckChoice(
 			TEXT("精神毁账，撕毁亡魂契约"),
 			WisCheck,
-			TEXT("成功：获得「矿工谢意」（双防 +15%，持续 10 分钟） · 失败：惊动矿洞工头与矿工精英伏击"),
+			TEXT("强大的精神才能摧毁账本"),
 			true,
 			true));
 		Choices.Add(MakeSimpleChoice(
-			(bLocksExitGate && !bConsumedOnServer)
-				? TEXT("暂退准备（未作出抉择前，出口铁闸门仍将封锁）")
-				: TEXT("合上账本，转身离开"),
-			TEXT(""), TEXT(""), false, false, true));
+			TEXT("暴力撕毁账本"),
+			TEXT(""),
+			TEXT("进入一场艰难的战斗"),
+			false,
+			true,
+			false));
 		return Choices;
 	}
 	if (IsAbandonedOreCart())
 	{
-		const auto StrCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Strength, 40.0);
-		const auto WisCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Spirit, 45.0);
+		const auto StrCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Strength, DungeonCheckTierEasyBasePct);
+		const auto WisCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Spirit, DungeonCheckTierEasyBasePct);
 		Choices.Add(MakeCheckChoice(
-			TEXT("力量撬车，拉出车底工具箱"),
+			TEXT("蛮力撬车，拉出工具箱"),
 			StrCheck,
-			TEXT("成功：取得强化石与灵魂 · 失败：车斗滑坠造成 10% 真实伤害"),
+			TEXT("没准能获得点好东西"),
 			true,
 			false));
 		Choices.Add(MakeCheckChoice(
-			TEXT("感知查车，辨听车斗异响"),
+			TEXT("感知查车，辨听异响"),
 			WisCheck,
-			TEXT("成功：安全搜出应急药水与灵魂 · 失败：惊动暗处矿工伏击"),
-			false,
+			TEXT("没准能获得点好东西"),
+			true,
 			false));
-		Choices.Add(MakeSimpleChoice(TEXT("绕过矿车，继续前行"), TEXT(""), TEXT(""), false, false, true));
+		Choices.Add(MakeSimpleChoice(TEXT("绕过矿车，继续前行"), TEXT(""), TEXT("多一事不如少一事"), false, false, true));
+		return Choices;
+	}
+	if (IsEerieMirror())
+	{
+		const auto WisCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Spirit, EerieMirrorInspectSpiritBaseRatePct);
+		float CurSanity = 100.f;
+		if (const APawn* Pawn = IsValid(PC) ? PC->GetPawn() : nullptr)
+		{
+			if (const UFPSSurvivalComponent* Survival = Pawn->FindComponentByClass<UFPSSurvivalComponent>())
+			{
+				CurSanity = Survival->GetState().Sanity;
+			}
+		}
+		const bool bHasEnoughSanity = (CurSanity >= EerieMirrorInspectMinSanity - 0.01f);
+		const int32 RoundedSan = FMath::RoundToInt(CurSanity);
+
+		FDungeonEventChoiceSpec InspectOpt = MakeCheckChoice(
+			TEXT("仔细观察"),
+			WisCheck,
+			TEXT("需要清醒的精神才能发现真相"),
+			true,
+			false);
+		if (!bHasEnoughSanity)
+		{
+			InspectOpt.CheckBadge = FString::Printf(TEXT("需 SAN ≥ 60（当前 %d）"), RoundedSan);
+		}
+		InspectOpt.bEnabled = bHasEnoughSanity;
+		Choices.Add(MoveTemp(InspectOpt));
+
+		Choices.Add(MakeSimpleChoice(
+			TEXT("砸碎镜子"),
+			TEXT(""),
+			TEXT("进入隐藏首领战「镜中虚影」并封锁房间"),
+			false,
+			true));
+
+		Choices.Add(MakeSimpleChoice(
+			TEXT("直接绕开"),
+			TEXT(""),
+			TEXT("还是别管了"),
+			false,
+			false,
+			true));
 		return Choices;
 	}
 	if (IsDemonStatue())
 	{
 		Choices.Add(MakeSimpleChoice(
 			TEXT("缔结恶魔战契"),
-			TEXT("献祭 30% 当前血蓝"),
-			TEXT("不会致死 · 获得「恶魔战契」物理攻击与魔法攻击 +35%（持续 10 分钟）"),
+			TEXT(""),
+			TEXT("献祭生命（30%）获得强悍的力量"),
 			true,
 			true));
 		Choices.Add(MakeSimpleChoice(
 			TEXT("索取深渊重礼"),
-			TEXT("献祭 30% 当前血蓝"),
-			TEXT("不会致死 · 立即获得强化石 ×4 与灵魂 ×450"),
+			TEXT(""),
+			TEXT("献祭生命（30%）获得珍贵的礼物"),
 			true,
 			true));
 		Choices.Add(MakeSimpleChoice(
-			(bLocksExitGate && !bConsumedOnServer)
-				? TEXT("暂退准备（未作出抉择前，出口铁闸门仍将封锁）")
-				: TEXT("拒绝契约，转身离开"),
-			TEXT(""), TEXT(""), false, false, true));
+			TEXT("拒绝契约，转身离开"),
+			TEXT(""),
+			TEXT("进入一场艰难的战斗"),
+			false,
+			true,
+			false));
 		return Choices;
 	}
 	if (IsGoddessStatue())
 	{
 		Choices.Add(MakeSimpleChoice(
 			TEXT("祈求战辉赐福"),
-			TEXT("神佑 · 10 分钟"),
-			TEXT("物理攻击与魔法攻击 +18%"),
+			TEXT(""),
+			TEXT("获得伤害相关的祝福"),
 			true,
 			false));
 		Choices.Add(MakeSimpleChoice(
 			TEXT("祈求圣佑庇护"),
-			TEXT("神佑 · 10 分钟"),
-			TEXT("物理防御与魔法防御 +20% · 生命回复 +3 / 秒"),
+			TEXT(""),
+			TEXT("获得防御相关的祝福"),
 			true,
 			false));
 		Choices.Add(MakeSimpleChoice(
 			TEXT("祈求狩月灵佑"),
-			TEXT("神佑 · 10 分钟"),
-			TEXT("移动速度 +12% · 魔力与体力回复 +35%"),
+			TEXT(""),
+			TEXT("获得续航相关的祝福"),
 			true,
 			false));
-		Choices.Add(MakeSimpleChoice(TEXT("静默行礼离开"), TEXT(""), TEXT(""), false, false, true));
+		Choices.Add(MakeSimpleChoice(TEXT("静默行礼离开"), TEXT(""), TEXT("安静离开"), false, false, true));
 		return Choices;
 	}
 	if (IsMysteryChest())
 	{
 		Choices.Add(MakeSimpleChoice(
 			TEXT("打开神秘宝箱"),
-			TEXT("灵魂 / 强化石"),
-			TEXT("可能封存丰厚灵魂与强化石，但也可能触动警戒机括引来矿工伏击"),
+			TEXT(""),
+			TEXT(""),
 			true,
 			false));
 		Choices.Add(MakeSimpleChoice(TEXT("转身离开"), TEXT(""), TEXT(""), false, false, true));
 		return Choices;
 	}
 
-	Choices.Add(MakeSimpleChoice(
-		TEXT("仔细翻找背包与药囊"),
-		TEXT("稳妥搜寻"),
-		TEXT("优先寻找完好的补给药水与强化石，避开可疑的铁箱绊线"),
-		true,
-		false));
-	Choices.Add(MakeSimpleChoice(
-		TEXT("撬开铁木箱探查暗格"),
-		TEXT("高风险偏向"),
-		TEXT("更高几率获得强化石，但可能触发绊线陷阱造成真实伤害"),
-		false,
-		true));
-	Choices.Add(MakeSimpleChoice(TEXT("暂不触碰，转身离开"), TEXT(""), TEXT(""), false, false, true));
-	return Choices;
+	// Supply Pile (冒险者遗物) — 2026-12-11 pilot: standardized choice titles & after-slash subtitles per Excel model.
+	{
+		const auto DexCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Agility, DungeonCheckTierTrivialBasePct);
+		const auto StrCheck = DungeonAttributeCheck::EvaluatePreview(Model, EDungeonCheckAttribute::Strength, DungeonCheckTierEasyBasePct);
+		Choices.Add(MakeCheckChoice(
+			TEXT("仔细翻找背包与药囊"),
+			DexCheck,
+			TEXT("没准能获得点好东西"),
+			true,
+			false));
+		Choices.Add(MakeCheckChoice(
+			TEXT("撬开铁木箱探查暗格"),
+			StrCheck,
+			TEXT("没准能获得点好东西"),
+			true,
+			true));
+		Choices.Add(MakeSimpleChoice(TEXT("暂不触碰，转身离开"), TEXT(""), TEXT(""), false, false, true));
+		return Choices;
+	}
 }
 
 bool ADungeonRandomEventNode::FindClearAmbushSpot(
@@ -3393,7 +3676,7 @@ bool ADungeonRandomEventNode::TestProbeAmbushSpotForQA(FVector WorldProbe, bool 
 		&SimPlayerPos);
 }
 
-int32 ADungeonRandomEventNode::SpawnAmbushSquad(APawn* PlayerPawn, bool bEliteForeman, bool bLightSquad, bool bOreSpiderSquad)
+int32 ADungeonRandomEventNode::SpawnAmbushSquad(APawn* PlayerPawn, bool bEliteForeman, bool bLightSquad, bool bOreSpiderSquad, bool bResearcherSquad)
 {
 	UWorld* World = GetWorld();
 	if (!HasAuthority() || !World || !IsValid(PlayerPawn))
@@ -3405,29 +3688,46 @@ int32 ADungeonRandomEventNode::SpawnAmbushSquad(APawn* PlayerPawn, bool bEliteFo
 	const float BaseYawRad = FMath::DegreesToRadians(GetActorRotation().Yaw);
 
 	// Squad presets:
+	// - Researcher: 1 BlueCrystalResearcher (40x96cm capsule, elite ambush for ExposedCrystalVein)
 	// - OreSpider: 1 BlueCrystalOreSpider (60cm capsule, safe in transition rooms!)
 	// - EliteForeman: 1 ForemanZombie + 2 MinerZombie
 	// - Light: 2 MinerZombie
 	// - Normal/Lantern: 2 MinerZombie + 1 LanternMinerZombie
-	UClass* OreSpiderClass = FindObject<UClass>(nullptr, TEXT("/Script/FPSGAME.BlueCrystalOreSpider"));
-	const TArray<UClass*> SquadClasses = bOreSpiderSquad
-		? TArray<UClass*>{ OreSpiderClass ? OreSpiderClass : ALanternMinerZombie::StaticClass() }
-		: (bEliteForeman
-			? TArray<UClass*>{ AForemanZombie::StaticClass(), AMinerZombie::StaticClass(), AMinerZombie::StaticClass() }
-			: (bLightSquad
-				? TArray<UClass*>{ AMinerZombie::StaticClass(), AMinerZombie::StaticClass() }
-				: TArray<UClass*>{ AMinerZombie::StaticClass(), AMinerZombie::StaticClass(), ALanternMinerZombie::StaticClass() }));
+	TArray<UClass*> SquadClasses;
+	if (bResearcherSquad)
+	{
+		SquadClasses = { ABlueCrystalResearcher::StaticClass() };
+	}
+	else if (bOreSpiderSquad)
+	{
+		SquadClasses = { ABlueCrystalOreSpider::StaticClass() };
+	}
+	else if (bEliteForeman)
+	{
+		SquadClasses = { AForemanZombie::StaticClass(), AMinerZombie::StaticClass(), AMinerZombie::StaticClass() };
+	}
+	else if (bLightSquad)
+	{
+		SquadClasses = { AMinerZombie::StaticClass(), AMinerZombie::StaticClass() };
+	}
+	else
+	{
+		SquadClasses = { AMinerZombie::StaticClass(), AMinerZombie::StaticClass(), ALanternMinerZombie::StaticClass() };
+	}
 
 	TArray<FVector> UsedSpots;
+	TArray<AActor*> SpawnedList;
 	int32 SpawnedCount = 0;
 
 	for (int32 i = 0; i < SquadClasses.Num(); ++i)
 	{
 		const bool bIsForeman = (SquadClasses[i] == AForemanZombie::StaticClass());
-		const bool bIsSpider = (OreSpiderClass != nullptr && SquadClasses[i] == OreSpiderClass);
-		const bool bPreferBackSpot = (!bEliteForeman && i == 2) || bIsForeman || bIsSpider;
-		const float CapR = bIsSpider ? 60.f : (bIsForeman ? 42.f : 34.f);
-		const float CapH = bIsSpider ? 80.f : (bIsForeman ? 122.f : 90.f);
+		const bool bIsSpider = (SquadClasses[i] == ABlueCrystalOreSpider::StaticClass());
+		const bool bIsResearcher = (SquadClasses[i] == ABlueCrystalResearcher::StaticClass());
+		const bool bIsLantern = (SquadClasses[i] == ALanternMinerZombie::StaticClass());
+		const bool bPreferBackSpot = bIsLantern || (!bEliteForeman && i == 2) || bIsForeman || bIsSpider || bIsResearcher;
+		const float CapR = bIsSpider ? 60.f : ((bIsForeman) ? 42.f : (bIsResearcher ? 40.f : 34.f));
+		const float CapH = bIsSpider ? 80.f : (bIsForeman ? 122.f : (bIsResearcher ? 96.f : 90.f));
 
 		FVector FloorPos = FVector::ZeroVector;
 		FString SourceTag;
@@ -3449,7 +3749,7 @@ int32 ADungeonRandomEventNode::SpawnAmbushSquad(APawn* PlayerPawn, bool bEliteFo
 		}
 
 		UsedSpots.Add(FloorPos);
-		const float HalfHeightZ = bIsSpider ? 82.f : (bIsForeman ? 120.f : 94.f);
+		const float HalfHeightZ = bIsSpider ? 82.f : (bIsForeman ? 120.f : (bIsResearcher ? 98.f : 94.f));
 		const FVector SpawnLoc = FloorPos + FVector(0.f, 0.f, HalfHeightZ);
 		const FVector ToPlayer = PlayerPawn->GetActorLocation() - SpawnLoc;
 		const FRotator FacePlayer(0.f, ToPlayer.Rotation().Yaw, 0.f);
@@ -3474,10 +3774,17 @@ int32 ADungeonRandomEventNode::SpawnAmbushSquad(APawn* PlayerPawn, bool bEliteFo
 				AI->SetEncounterTarget(PlayerPawn);
 				AI->UpdateKnowledge();
 			}
-			SpawnedAmbushMonsters.Add(Monster);
+			SpawnedList.Add(Monster);
 			++SpawnedCount;
 		}
 	}
+
+	if (SpawnedCount != SquadClasses.Num() || SpawnedList.ContainsByPredicate([](AActor* Member){ return !IsValid(Member); }))
+	{
+		for (AActor* Member : SpawnedList) if (IsValid(Member)) Member->Destroy();
+		return 0;
+	}
+	for (AActor* Member : SpawnedList) SpawnedAmbushMonsters.Add(Member);
 
 	UE_LOG(LogTemp, Display, TEXT("[DungeonRandomEvent] %s ambush spawned %d/%d monsters in room=%s (authoredAnchors=%d)"),
 		bEliteForeman ? TEXT("EliteForeman") : (bLightSquad ? TEXT("LightMiner") : TEXT("NormalMiner")),
@@ -3485,13 +3792,161 @@ int32 ADungeonRandomEventNode::SpawnAmbushSquad(APawn* PlayerPawn, bool bEliteFo
 	return SpawnedCount;
 }
 
+TArray<AActor*> ADungeonRandomEventNode::SpawnDemonRefusalSquad(APawn* PlayerPawn)
+{
+	// Demon Statue «拒绝契约» forced encounter: DemonRefusalMinerCount miners seal the room.
+	// Reuses the standard miner capsule envelope (34 x 90) so the authored ambush anchors stay valid.
+	TArray<AActor*> SpawnedList;
+	UWorld* World = GetWorld();
+	if (!HasAuthority() || !World || !IsValid(PlayerPawn))
+	{
+		return SpawnedList;
+	}
+
+	const FVector NodeLoc = GetActorLocation();
+	const float BaseYawRad = FMath::DegreesToRadians(GetActorRotation().Yaw);
+
+	TArray<FVector> UsedSpots;
+	for (int32 i = 0; i < DemonRefusalMinerCount; ++i)
+	{
+		const bool bPreferBackSpot = (i == 0);
+		FVector FloorPos = FVector::ZeroVector;
+		FString SourceTag;
+		bool bFound = PickAmbushSpotForMember(bPreferBackSpot, 34.f, 90.f, PlayerPawn, UsedSpots, FloorPos, SourceTag);
+		if (!bFound)
+		{
+			if (!AmbushSpawnAnchors.IsEmpty())
+			{
+				FloorPos = AmbushSpawnAnchors[i % AmbushSpawnAnchors.Num()];
+				SourceTag = TEXT("AuthoredAnchorLastResort");
+			}
+			else
+			{
+				const float FallbackAng = BaseYawRad + FMath::DegreesToRadians((i - 0.5f) * 70.f);
+				FloorPos = NodeLoc + FVector(FMath::Cos(FallbackAng) * 235.f, FMath::Sin(FallbackAng) * 235.f, 0.f);
+				SourceTag = TEXT("GeometricLastResort");
+			}
+		}
+
+		UsedSpots.Add(FloorPos);
+		const FVector SpawnLoc = FloorPos + FVector(0.f, 0.f, 94.f);
+		const FVector ToPlayer = PlayerPawn->GetActorLocation() - SpawnLoc;
+		const FRotator FacePlayer(0.f, ToPlayer.Rotation().Yaw, 0.f);
+
+		FActorSpawnParameters SP;
+		SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+
+		if (AMinerZombie* Monster = Cast<AMinerZombie>(
+			World->SpawnActor<AActor>(AMinerZombie::StaticClass(), SpawnLoc, FacePlayer, SP)))
+		{
+			Monster->SpawnPosition = SpawnLoc;
+			Monster->Tags.AddUnique(TEXT("DungeonEvent.AmbushMonster"));
+			Monster->Tags.AddUnique(TEXT("DungeonEvent.DemonRefusalFight"));
+			if (!Monster->GetController())
+			{
+				Monster->SpawnDefaultController();
+			}
+			if (auto* AI = Cast<AMonsterAIController>(Monster->GetController()))
+			{
+				AI->SetEncounterTarget(PlayerPawn);
+				AI->UpdateKnowledge();
+			}
+			SpawnedAmbushMonsters.Add(Monster);
+			SpawnedList.Add(Monster);
+		}
+	}
+
+	UE_LOG(LogTemp, Display, TEXT("[DungeonRandomEvent] DemonStatue refusal spawned %d/%d miners in room=%s"),
+		SpawnedList.Num(), DemonRefusalMinerCount, *RoomCode);
+	return SpawnedList;
+}
+
+AMirrorPhantomBoss* ADungeonRandomEventNode::SpawnMirrorPhantomBoss(APawn* PlayerPawn)
+{
+	UWorld* World = GetWorld();
+	if (!HasAuthority() || !World || !IsValid(PlayerPawn))
+	{
+		return nullptr;
+	}
+
+	// Pick a clean floor-snapped spawn spot right in front of the shattered mirror (+X forward) so the shadow steps straight out of the broken glass!
+	const FVector FrontCand = GetActorLocation() + GetActorForwardVector() * 145.f;
+	FVector FloorPos = FrontCand;
+	FString SourceTag = TEXT("MirrorFront");
+	TArray<FVector> UsedSpots;
+	if (!FindClearAmbushSpot(FrontCand, PlayerPawn, UsedSpots, FloorPos, 34.f, 92.f))
+	{
+		if (!PickAmbushSpotForMember(false, 34.f, 92.f, PlayerPawn, UsedSpots, FloorPos, SourceTag))
+		{
+			if (!AmbushSpawnAnchors.IsEmpty())
+			{
+				FloorPos = AmbushSpawnAnchors[0];
+				SourceTag = TEXT("AuthoredAnchorLastResort");
+			}
+			else
+			{
+				FHitResult FloorHit;
+				FCollisionQueryParams Q(SCENE_QUERY_STAT(MirrorPhantomSpawnFloor), true, this);
+				if (World->LineTraceSingleByChannel(FloorHit, FrontCand + FVector(0.f, 0.f, 160.f), FrontCand - FVector(0.f, 0.f, 240.f), ECC_Visibility, Q))
+				{
+					FloorPos = FloorHit.ImpactPoint;
+				}
+				else
+				{
+					FloorPos = GetActorLocation() + GetActorForwardVector() * 115.f;
+				}
+				SourceTag = TEXT("MirrorFrontDirectFallback");
+			}
+		}
+	}
+
+	const FVector SpawnLoc = FloorPos + FVector(0.f, 0.f, 94.f);
+	const FVector ToPlayer = (PlayerPawn->GetActorLocation() - SpawnLoc).GetSafeNormal2D();
+	const FRotator FacePlayer(0.f, ToPlayer.IsNearlyZero() ? GetActorRotation().Yaw : ToPlayer.Rotation().Yaw, 0.f);
+	const FTransform SpawnTf(FacePlayer, SpawnLoc);
+
+	AMirrorPhantomBoss* Boss = World->SpawnActorDeferred<AMirrorPhantomBoss>(
+		AMirrorPhantomBoss::StaticClass(),
+		SpawnTf,
+		nullptr,
+		nullptr,
+		ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
+	if (!Boss)
+	{
+		UE_LOG(LogTemp, Error, TEXT("[DungeonRandomEvent] Failed to spawn AMirrorPhantomBoss in room=%s"), *RoomCode);
+		return nullptr;
+	}
+
+	Boss->Home = SpawnLoc;
+	Boss->Tags.AddUnique(TEXT("DungeonEvent.AmbushMonster"));
+	Boss->Tags.AddUnique(TEXT("DungeonEvent.MirrorPhantomBoss"));
+	Boss->ConfigureFromPlayer(PlayerPawn);
+	Boss->FinishSpawning(SpawnTf);
+
+	if (!Boss->GetController())
+	{
+		Boss->SpawnDefaultController();
+	}
+	if (auto* AI = Cast<AMonsterAIController>(Boss->GetController()))
+	{
+		AI->SetEncounterTarget(PlayerPawn);
+		AI->UpdateKnowledge();
+	}
+	SpawnedAmbushMonsters.Add(Boss);
+
+	UE_LOG(LogTemp, Display, TEXT("[DungeonRandomEvent] EerieMirror shattered & spawned Boss AMirrorPhantomBoss in room=%s (source=%s pos=(%.0f,%.0f,%.0f) maxHp=%.0f)"),
+		*RoomCode, *SourceTag, SpawnLoc.X, SpawnLoc.Y, SpawnLoc.Z, Boss->MaxHealth);
+	return Boss;
+}
+
 FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlayerController* PC, int32 ChoiceIndex)
 {
 	FDungeonEventResolution Result;
-	if (!HasAuthority() || !IsValid(PC))
+	if (!HasAuthority() || !IsValid(PC) || PC->GetWorld() != GetWorld() || bResolvingChoice || IsActorBeingDestroyed())
 	{
 		return Result;
 	}
+	TGuardValue<bool> ResolveGuard(bResolvingChoice, true);
 
 	const bool bChest = IsMysteryChest();
 	const bool bGoddess = IsGoddessStatue();
@@ -3506,26 +3961,45 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 	const bool bSpiritShrine = IsMineSpiritShrine();
 	const bool bKarstSpring = IsKarstMineralSpring();
 	const bool bLanternCode = IsLanternCode();
+	const bool bEerieMirror = IsEerieMirror();
+	const bool bSupplyPile = IsSupplyPile();
+	if (!bChest && !bGoddess && !bDemon && !bCart && !bLedger && !bCrystal && !bDynamite
+		&& !bToxicGas && !bRationCache && !bCanaryCage && !bSpiritShrine && !bKarstSpring
+		&& !bLanternCode && !bEerieMirror && !bSupplyPile) return Result;
 
-	// Leave option: MineSpiritShrine has 5 choices (0..3=Act, 4=Leave);
-	// GoddessStatue, MinersRationCache, CanaryCage, KarstMineralSpring & LanternCode have 4 choices (0..2=Act, 3=Leave);
-	// MysteryChest has 2 choices (0=Open, 1=Leave); all 3-choice events (0..1=Act, 2=Leave).
-	const int32 LeaveIndex = bSpiritShrine ? 4 : ((bGoddess || bRationCache || bCanaryCage || bKarstSpring || bLanternCode) ? 3 : (bChest ? 1 : 2));
-	if (ChoiceIndex == LeaveIndex)
+	const int32 ActionCount = bSpiritShrine ? 4 : ((bDemon || bLedger || bGoddess || bCanaryCage || bLanternCode) ? 3 : (bChest ? 1 : 2));
+	if (ChoiceIndex < 0 || ChoiceIndex >= ActionCount)
 	{
 		Result.bConsumed = false;
 		return Result;
 	}
 
 	APawn* Pawn = PC->GetPawn();
-	if (!IsValid(Pawn) || !IsWithinInteractRange(Pawn))
+	if (!IsValid(Pawn) || Pawn->GetController() != PC || !IsWithinInteractRange(Pawn)
+		|| (UDungeonRoomSubsystem::Supports(GetWorld()) && !UDungeonRoomSubsystem::IsDungeonPawn(Pawn)))
 	{
 		return Result;
 	}
 
 	UFPSCombatHealthComponent* Health = Pawn->FindComponentByClass<UFPSCombatHealthComponent>();
-	if (Health && Health->IsDead())
+	if (!Health || Health->IsDead())
 	{
+		return Result;
+	}
+
+	UColdSteelStatusModel* Model = ColdSteelAuthority::ForPawn(Pawn);
+	AColdSteelPlayerState* Guest = PC->IsLocalController() ? nullptr : PC->GetPlayerState<AColdSteelPlayerState>();
+	// During admission/respawn the guest shadow may be absent or still attached to the previous pawn.
+	// A remote request must never read or write the listen host's GameInstance profile.
+	const auto* PlayerState = PC->GetPlayerState<AColdSteelPlayerState>();
+	if (!IsValid(Model) || Model->RuntimePawn() != Pawn || Model->IsCampfireInventoryPending()
+		|| (PlayerState && PlayerState->RoomTransferToken.IsValid())
+		|| Model->IsStagingNetworkContainer() || Model->HasUnconfirmedTransactionSave()
+		|| (!PC->IsLocalController() && (!IsValid(Guest) || Guest->GetShadowModel() != Model
+			|| !Model->IsNetShadowProfile() || Guest->CampfireGuestSlot().IsEmpty())))
+	{
+		Result.ResultNarrative = TEXT("档案暂未就绪，请稍后重试。");
+		Result.SummaryBadge = TEXT("未结算");
 		return Result;
 	}
 
@@ -3559,28 +4033,21 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 							? TEXT("这辆脱轨的矿车已经被彻底翻查过，只剩下些散落碎矿。")
 							: (bDemon
 								? TEXT("这座恶魔雕像的血石圣杯已黯淡无光，深渊契约早已缔结完毕。")
-								: (bGoddess
+								: (bEerieMirror
+									? (bMirrorShattered
+										? TEXT("这面华丽的哥特落地镜已被砸得支离破碎，只余下挂在雕花木框边缘的残缺镜片与散落一地的碎玻璃。")
+										: TEXT("诡异的落地镜已恢复一片死寂的灰雾，镜面深处不再有异样的黑影浮现。"))
+									: (bGoddess
 									? TEXT("这座古老女神像的圣辉已经消散，神佑之力早已赐予了前来祈祷的旅人。")
 									: (bChest
 										? TEXT("这只神秘宝箱已经被开启，里面空空如也。")
-										: TEXT("这堆冒险者遗物已经被仔细搜寻过，里面只剩下些风化的碎布与空瓶。")))))))))))));
+										: TEXT("这堆冒险者遗物已经被仔细搜寻过，里面只剩下些风化的碎布与空瓶。"))))))))))))));
 		Result.SummaryBadge = GetInteractVerb(/*bCanAct=*/false);
 		return Result;
 	}
 
-	if (ChoiceIndex < 0 || ChoiceIndex >= LeaveIndex)
-	{
-		return Result;
-	}
-
-	UColdSteelStatusModel* Model = ColdSteelAuthority::ForPawn(Pawn);
-	if (!Model && GetWorld() && GetWorld()->GetGameInstance())
-	{
-		Model = GetWorld()->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
-	}
-
 	const FString PlayerKey = BuildPlayerCompletionKey(PC);
-	const uint32 EventSalt = bChest ? 541u : (bGoddess ? 997u : (bDemon ? 1483u : (bCart ? 2027u : (bLedger ? 2659u : (bCrystal ? 3217u : (bDynamite ? 3823u : (bToxicGas ? 4421u : (bRationCache ? 5003u : (bCanaryCage ? 5641u : (bSpiritShrine ? 6217u : (bKarstSpring ? 6841u : (bLanternCode ? 7457u : 131u))))))))))));
+	const uint32 EventSalt = bEerieMirror ? 1759u : bChest ? 541u : (bGoddess ? 997u : (bDemon ? 1483u : (bCart ? 2027u : (bLedger ? 2659u : (bCrystal ? 3217u : (bDynamite ? 3823u : (bToxicGas ? 4421u : (bRationCache ? 5003u : (bCanaryCage ? 5641u : (bSpiritShrine ? 6217u : (bKarstSpring ? 6841u : (bLanternCode ? 7457u : 131u))))))))))));
 	const uint32 RollSeed = HashCombine(
 		HashCombine(static_cast<uint32>(EventSeed), GetTypeHash(RoomCode)),
 		HashCombine(GetTypeHash(PlayerKey), static_cast<uint32>(ChoiceIndex * 7919) + EventSalt));
@@ -3591,45 +4058,197 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 	FName BlessingBuffId = NAME_None;
 	TMap<FName, float> BlessingEffects;
 	float StatusDurationSec = GoddessBlessDurationSec;
+	int32 EventCheckBuffCharges = 0;
 	bool bDemonApplyWarPact = false;
+	bool bDemonRefusalFight = false;
 	bool bEliteAmbush = false;
 	bool bLightAmbush = false;
 	bool bOreSpiderAmbush = false;
+	bool bResearcherAmbush = false;
+	bool bMirrorPhantomBossFight = false;
+	bool bShatterEerieMirror = false;
 	bool bTriggerDynamiteBlast = false;
 	bool bTriggerToxicGasLeak = false;
 	bool bStokeCampfire = false;
 	bool bIgniteShrineBrazier = false;
-	bool bConsumedCarriedOffering = false;
+	FString Offering;
+	int64 OfferingQuantity = 1;
+	bool bAllowEquippedOffering = false;
 	int32 RevealMapDepth = 0;
 	float RestoreHealthMaxRatio = 0.f;
 	float RestoreManaMaxRatio = 0.f;
 	float RestoreHydrationAmount = 0.f;
 	float RestoreSanityAmount = 0.f;
+	float RestoreSanityMaxRatio = 0.f;
+	float DrainSanityAmount = 0.f;
 	bool bClearPoison = false;
 	float TrapTrueDamageRatio = TrapMaxHealthTrueDamageRatio;
 	FString CustomTrapNarrative;
 	FString CustomTrapBadge;
 	FString CustomAmbushNarrative;
 	FString CustomAmbushBadge;
-
-	if (bLanternCode)
+	bool bConsumeCheckCharge = false;
+	auto RollEventCheck = [&](EDungeonCheckAttribute Attribute, double BaseRate, FRandomStream& Stream)
 	{
-		// Mine-Exclusive Event #10: Miner's Signal Lantern Post (lanternCode, Gold scout + payroll/ambush)
+		// The const overload rolls without spending a charge before the reward can be committed.
+		const auto Check = DungeonAttributeCheck::ExecuteRoll(static_cast<const UColdSteelStatusModel*>(Model), Attribute, BaseRate, Stream);
+		bConsumeCheckCharge = Check.Preview.EventBuffBonusPct > 0.0;
+		return Check;
+	};
+	auto NotSettled = []()
+	{
+		FDungeonEventResolution Failure;
+		Failure.ResultNarrative = TEXT("本次结算未能保存，请稍后重试。");
+		Failure.SummaryBadge = TEXT("未结算 · 可重试");
+		return Failure;
+	};
+	float ManaCost = 0.f;
+	auto CommitEventProfile = [&](bool bClaim) -> bool
+	{
+		// ApplyTrueDamage already synchronizes live state, including death/revive callbacks.
+		if (Model->RuntimePawn() != Pawn || Pawn->GetController() != PC) return false;
+		if (Result.TrueDamageDealt <= 0.f) Model->SyncRuntime();
+		FColdSteelProfile State = Model->Snapshot();
+		const FName Claim = bClaim && !State.DungeonRun.RunId.IsEmpty() ? GetClaimKey() : NAME_None;
+		if (!Offering.IsEmpty() && !StageCarriedOffering(State, Offering, bAllowEquippedOffering, OfferingQuantity)) return false;
+		if (bConsumeCheckCharge && !UColdSteelStatusModel::StageDungeonCheckCharge(State)) return false;
+		if (!BlessingBuffId.IsNone())
+		{
+			UColdSteelStatusModel::StageDungeonBuff(State, BlessingBuffId, BlessingEffects,
+				EventCheckBuffCharges > 0 ? 0.f : StatusDurationSec, EventCheckBuffCharges);
+		}
+		if (RestoreHealthMaxRatio > 0.f && !Health->IsDead())
+		{
+			const float Gain = FMath::Max(1.f, FMath::RoundToFloat(Health->MaxHealth * RestoreHealthMaxRatio));
+			State.Health = FMath::Min(Health->MaxHealth, Health->Health + Gain);
+		}
+		if (RestoreManaMaxRatio > 0.f)
+		{
+			const float MaxMana = static_cast<float>(UColdSteelStatusModel::ResourceMaximum(State, true));
+			State.Mana = FMath::Min(MaxMana, State.Mana + FMath::Max(1.f, FMath::RoundToFloat(MaxMana * RestoreManaMaxRatio)));
+		}
+		State.Mana = FMath::Max(0.f, State.Mana - ManaCost);
+		// ApplyColdSteelProfile restores these only after a successful save, including depletion
+		// notifications. A rejected reward must not mutate live vitals.
+		auto& Survival = State.Survival;
+		Survival.Hydration = FMath::Clamp(Survival.Hydration + RestoreHydrationAmount, 0.f, Survival.MaxHydration);
+		Survival.Sanity = FMath::Clamp(Survival.Sanity + RestoreSanityAmount + Survival.MaxSanity * RestoreSanityMaxRatio
+			- DrainSanityAmount, 0.f, Survival.MaxSanity);
+		if (RestoreHydrationAmount > 0.f && !Survival.IsDeprived()) Survival.DeprivationSeconds = 0.f;
+		if (!Model->CommitDungeonEvent(MoveTemp(State), Claim, Loot, GetActorLocation(), Guest)) return false;
+		if (bConsumeCheckCharge || !BlessingBuffId.IsNone()) Model->SyncDungeonBattleTiles();
+		if (RestoreHealthMaxRatio > 0.f || RestoreHydrationAmount > 0.f || RestoreSanityAmount > 0.f
+			|| RestoreSanityMaxRatio > 0.f || DrainSanityAmount > 0.f) Pawn->ForceNetUpdate();
+		if (Guest) Guest->NotifyWarehouseUpgradeCommitted();
+		return true;
+	};
+	const int32 PreviousMonsterCount = SpawnedAmbushMonsters.Num();
+	auto DiscardEncounter = [&]()
+	{
+		while (SpawnedAmbushMonsters.Num() > PreviousMonsterCount)
+		{
+			if (AActor* Member = SpawnedAmbushMonsters.Pop(EAllowShrinking::No).Get()) Member->Destroy();
+		}
+	};
+	auto LockEncounter = [&](const TCHAR* Objective)
+	{
+		auto* Progress = UMineCavernProgressionSubsystem::Get(GetWorld());
+		if (!Progress || RoomCode.IsEmpty()) return;
+		TArray<AActor*> Wave;
+		for (int32 I = PreviousMonsterCount; I < SpawnedAmbushMonsters.Num(); ++I)
+			if (AActor* Member = SpawnedAmbushMonsters[I].Get()) Wave.Add(Member);
+		Progress->LockRoomExitForEventCombat(FName(*RoomCode), FText::FromString(Objective), Wave);
+	};
+	const TCHAR* CombatObjective = TEXT("清理房内全部伏击怪物以开启来路与出口门禁");
+
+	if (bEerieMirror)
+	{
+		// Universal Gold Event #5: Eerie Floor Mirror (eerieMirror)
 		if (ChoiceIndex == 0)
 		{
-			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Intelligence, LanternCodeDecodeBaseRatePct, Rng);
+			// Server-authoritative SAN >= 60 prerequisite gate
+			float CurSanity = 100.f;
+			if (const UFPSSurvivalComponent* Survival = Pawn->FindComponentByClass<UFPSSurvivalComponent>())
+			{
+				CurSanity = Survival->GetState().Sanity;
+			}
+			if (CurSanity < EerieMirrorInspectMinSanity - 0.01f)
+			{
+				Result.OutcomeType = EDungeonEventOutcomeType::None;
+				Result.bConsumed = false;
+				Result.ResultNarrative = TEXT("你的心神过于动荡，目光刚触及镜中黑影便一阵眩晕，无法镇定细察。");
+				Result.SummaryBadge = FString::Printf(TEXT("理智不足 · 当前 SAN %d / 需要 %d"),
+					FMath::FloorToInt(CurSanity), FMath::RoundToInt(EerieMirrorInspectMinSanity));
+				return Result;
+			}
+
+			const auto CheckRes = RollEventCheck(EDungeonCheckAttribute::Spirit, EerieMirrorInspectSpiritBaseRatePct, Rng);
 			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
 			if (CheckRes.bSuccess)
 			{
-				Result.OutcomeType = EDungeonEventOutcomeType::RewardPotion;
+				Result.OutcomeType = EDungeonEventOutcomeType::RewardBlessing;
+				RevealMapDepth = EerieMirrorInspectRevealDepth;
+				BlessingBuffId = TEXT("mirrorInsight");
+				BlessingEffects.Add(TEXT("eventCheckRateBonusPct"), EerieMirrorInsightBonusPct);
+				EventCheckBuffCharges = EerieMirrorInsightCheckCharges;
+				Result.ResultNarrative = FString::Printf(
+					TEXT("%s\n\n你强压住心悸，死死盯住镜中那道模糊的黑影。随着镜面微雾缓缓褪去，黑影背后的空间竟映出了幽深通道的错位倒影——前路轮廓在脑海中清晰浮现，一股冰冷而敏锐的直觉悄然沉淀在心底。"),
+					*CheckLine);
+				Result.SummaryBadge = FString::Printf(
+					TEXT("判定成功 · 侦察前方 %d 层矿室 · 获得「镜中洞察」（后续 %d 次判定 +%d%%）"),
+					EerieMirrorInspectRevealDepth,
+					EerieMirrorInsightCheckCharges,
+					FMath::RoundToInt(EerieMirrorInsightBonusPct));
+			}
+			else
+			{
+				float MaxSanity = 100.f;
+				if (const UFPSSurvivalComponent* Survival = Pawn->FindComponentByClass<UFPSSurvivalComponent>())
+				{
+					MaxSanity = FMath::Max(1.f, Survival->GetState().MaxSanity);
+				}
+				const float SanLoss = FMath::Max(1.f, FMath::RoundToFloat(MaxSanity * EerieMirrorInspectFailMaxSanityRatio));
+				Result.OutcomeType = EDungeonEventOutcomeType::TrapDebuff;
+				DrainSanityAmount = SanLoss;
+				BlessingBuffId = TEXT("mentalWeakness");
+				BlessingEffects.Add(TEXT("magicDamagePercent"), EerieMirrorMentalWeaknessMagicDmgPct);
+				BlessingEffects.Add(TEXT("magicCooldownPercent"), EerieMirrorMentalWeaknessMagicCdPct);
+				StatusDurationSec = EerieMirrorMentalWeaknessDurationSec;
+				Result.ResultNarrative = FString::Printf(
+					TEXT("%s\n\n镜中的漆黑剪影忽然微微偏过头颅，与你的动作彻底错开。冰冷的深渊凝视直刺识海，一阵尖锐耳鸣猛然炸响，思绪仿佛被寒雾死死扼住。"),
+					*CheckLine);
+				Result.SummaryBadge = FString::Printf(
+					TEXT("判定失败 · 失去 25%% 最大 SAN（-%d）· 精神虚弱（魔法伤害-15%%、魔法冷却+25%%，10 分钟）"),
+					FMath::RoundToInt(SanLoss));
+			}
+		}
+		else
+		{
+			// Option 1: 【砸碎镜子】 — shatter mirror glass across network & awaken Boss 「镜中虚影」
+			Result.OutcomeType = EDungeonEventOutcomeType::TrapAmbush;
+			bMirrorPhantomBossFight = true;
+			bShatterEerieMirror = true;
+			CustomAmbushNarrative = TEXT("你毫不犹豫地狠狠砸向古镜！刺耳的碎裂声在房间内回荡，暗银镜片四散崩飞——镜中那道模糊的漆黑倒影竟踏碎镜框缓步走出，周身溢散着令人窒息的灰黑死雾！");
+			CustomAmbushBadge = TEXT("镜面碎裂 · 首领战：镜中虚影（封锁出入口）");
+		}
+	}
+	else if (bLanternCode)
+	{
+		// Mine-Exclusive Event #10: Miner's Signal Lantern Post (lanternCode) — 2026-12-12 Excel alignment (T3/T3).
+		if (ChoiceIndex == 0)
+		{
+			const auto CheckRes = RollEventCheck(EDungeonCheckAttribute::Intelligence, LanternCodeDecodeBaseRatePct, Rng);
+			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
+			if (CheckRes.bSuccess)
+			{
+				Result.OutcomeType = EDungeonEventOutcomeType::RewardSouls;
 				RevealMapDepth = LanternCodeDecodeRevealDepth;
-				Loot.Add({ TEXT("mp_potion_medium"), 1 });
 				Loot.Add({ FString(ColdSteelCurrency::Definition), LanternCodeDecodeSouls });
 				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n你迅速对照石板上的点划暗号表拉动遮光门回灯应答，远处幽深矿道里接连闪回一串清晰应和！暗号标出了塌方、补给点与一条安全近路——地图已自动展开并以金色脉冲标出前方 %d 层未知矿室轮廓，同时收获中级魔法药水 ×1 与灵魂 ×%lld！"),
-					*CheckLine, LanternCodeDecodeRevealDepth, LanternCodeDecodeSouls);
+					TEXT("%s\n\n你迅速对照石板上的点划暗号表拉动遮光门回灯应答，远处幽深矿道里接连闪回一串清晰应和！暗码勾连起整片矿区的巷道脉络，你在灯桩暗格下亦顺手取走了前人留存的物事。"),
+					*CheckLine);
 				Result.SummaryBadge = FString::Printf(
-					TEXT("智力译码成功 · 揭露前方 %d 层矿室 · 中级魔法药水 ×1 · 灵魂 ×%lld"),
+					TEXT("判定成功 · 侦察前方 %d 层矿室 · 获得灵魂 ×%lld"),
 					LanternCodeDecodeRevealDepth, LanternCodeDecodeSouls);
 			}
 			else
@@ -3638,38 +4257,35 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 				bEliteAmbush = false;
 				bLightAmbush = false;
 				CustomAmbushNarrative = FString::Printf(
-					TEXT("%s\n\n你拉错了一拍遮光节拍！对面巷道骤然响起急促警哨与摇铃回声，1 只提灯矿工率领 2 只巡逻矿工立刻朝信号灯桩扑杀而来！"),
+					TEXT("%s\n\n你拉错了一拍遮光节拍！对面巷道骤然响起急促警哨与摇铃回声，刺目的提灯光晕随即在暗影中晃动——巡逻的矿工小队已朝信号灯桩扑杀而来！"),
 					*CheckLine);
-				CustomAmbushBadge = TEXT("译码失败 · 提灯矿工 ×1 + 矿工 ×2 伏击！");
+				CustomAmbushBadge = TEXT("判定失败 · 伏击：提灯矿工 ×1 + 矿工 ×2");
 			}
 		}
 		else if (ChoiceIndex == 1)
 		{
-			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Luck, LanternCodeFollowBaseRatePct, Rng);
+			const auto CheckRes = RollEventCheck(EDungeonCheckAttribute::Luck, LanternCodeFollowBaseRatePct, Rng);
 			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
 			if (CheckRes.bSuccess)
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::RewardEnhancementStone;
-				const int64 PaySouls = static_cast<int64>(Rng.RandRange(
-					static_cast<int32>(LanternCodeFollowSoulsMin / 10),
-					static_cast<int32>(LanternCodeFollowSoulsMax / 10)) * 10);
 				Loot.Add({ TEXT("enhancement_stone"), LanternCodeFollowEnhancementStones });
-				Loot.Add({ FString(ColdSteelCurrency::Definition), PaySouls });
+				Loot.Add({ FString(ColdSteelCurrency::Definition), LanternCodeFollowSouls });
 				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n你没有理会暗号表，凭直觉顺着尾灯微光拐进侧后暗隅——一束余光正巧落在一只锁扣早已锈坏的旧矿队密封工资箱上！你顺利起出强化石 ×%lld 与灵魂 ×%lld！"),
-					*CheckLine, LanternCodeFollowEnhancementStones, PaySouls);
+					TEXT("%s\n\n你抛开暗号表，凭直觉顺着尾灯微光拐进侧后暗隅——一束余光正巧落在一只锁扣早已锈坏的旧矿队密封箱上，箱内完好保存着前人遗留的财货。"),
+					*CheckLine);
 				Result.SummaryBadge = FString::Printf(
-					TEXT("幸运追灯成功 · 强化石 ×%lld · 灵魂 ×%lld"),
-					LanternCodeFollowEnhancementStones, PaySouls);
+					TEXT("判定成功 · 获得强化石 ×%lld、灵魂 ×%lld"),
+					LanternCodeFollowEnhancementStones, LanternCodeFollowSouls);
 			}
 			else
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::TrapAmbush;
 				bOreSpiderAmbush = true;
 				CustomAmbushNarrative = FString::Printf(
-					TEXT("%s\n\n追随尾灯踏入暗处的一刹那，头顶岩缝猛然传来蓝晶摩擦的尖锐咔哒声——灯光将你引向了矿石蜘蛛的伏击巢区！1 只蓝晶矿石蜘蛛自暗影猛扑而下！"),
+					TEXT("%s\n\n追随尾灯踏入暗处的一刹那，头顶岩缝猛然传来蓝晶摩擦的尖锐咔哒声——幽光竟将你引向了蜘蛛巢区，一道闪烁冷蓝寒芒的节肢巨影自岩顶猛扑而下！"),
 					*CheckLine);
-				CustomAmbushBadge = TEXT("追灯失败 · 蓝晶矿石蜘蛛精英伏击！");
+				CustomAmbushBadge = TEXT("判定失败 · 伏击：蓝晶矿石蜘蛛 ×1");
 			}
 		}
 		else
@@ -3677,102 +4293,83 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 			Result.OutcomeType = EDungeonEventOutcomeType::RewardSouls;
 			RevealMapDepth = LanternCodeSafeRevealDepth;
 			RestoreManaMaxRatio = LanternCodeSafeManaRestoreRatio;
-			Loot.Add({ FString(ColdSteelCurrency::Definition), LanternCodeSafeSouls });
-			Result.ResultNarrative = FString::Printf(
-				TEXT("你没有贸然回灯，而是顺手拉下遮光铁门掩去自身光源，静静循着远处信号灯熄灭前的微光辨明了前方 %d 层矿室的通道走向——地图已自动展开标出轮廓，顺手回复 12%% 最大魔力并拾得灯桩底座旁的灵魂 ×%lld。"),
-				LanternCodeSafeRevealDepth, LanternCodeSafeSouls);
+			Result.ResultNarrative = TEXT("你没有贸然回灯，而是顺手拉下遮光铁门掩去自身光源。静默之中，你循着远方余光沉稳辨清了前方巷道走势，凝神调息间心神也随之回暖。");
 			Result.SummaryBadge = FString::Printf(
-				TEXT("零风险保底 · 侦察前方 %d 层矿室 · 回蓝 12%% · 灵魂 ×%lld"),
-				LanternCodeSafeRevealDepth, LanternCodeSafeSouls);
+				TEXT("稳妥侦察 · 侦察前方 %d 层矿室 · 回蓝 15%%"),
+				LanternCodeSafeRevealDepth);
 		}
 	}
 	else if (bKarstSpring)
 	{
-		// Mine-Exclusive Event #9: Karst Mineral Spring (karstMineralSpring, Gold wet/karst-only sustain & water/SAN event)
+		// Mine-Exclusive Event #9: Karst Mineral Spring (karstMineralSpring) — 2026-12-12 Excel alignment (T1/T2, 3 choices).
 		if (ChoiceIndex == 0)
 		{
-			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Constitution, 45.0, Rng);
+			const auto CheckRes = RollEventCheck(EDungeonCheckAttribute::Constitution, DungeonCheckTierTrivialBasePct, Rng);
 			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
 			if (CheckRes.bSuccess)
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::RewardBlessing;
 				RestoreHydrationAmount = KarstSpringDrinkHydrationGain;
-				RestoreSanityAmount = KarstSpringDrinkSanityGain;
+				RestoreSanityMaxRatio = KarstSpringDrinkSanityRatio;
 				RestoreHealthMaxRatio = KarstSpringDrinkHealHpRatio;
 				bClearPoison = true;
 				BlessingBuffId = TEXT("karstSpringVitality");
-				BlessingEffects.Add(TEXT("staminaRegenPercent"), 20.f);
-				BlessingEffects.Add(TEXT("defPercent"), 8.f);
-				BlessingEffects.Add(TEXT("mdefPercent"), 8.f);
+				BlessingEffects.Add(TEXT("hpRegenPercent"), KarstSpringVitalityRegenPct);
+				BlessingEffects.Add(TEXT("staminaRegenPercent"), KarstSpringVitalityRegenPct);
+				BlessingEffects.Add(TEXT("mpRegenPercent"), KarstSpringVitalityRegenPct);
 				StatusDurationSec = MineEventStatusDurationSec;
 				const UMaggotPoisonComponent* PoisonComp = Pawn->FindComponentByClass<UMaggotPoisonComponent>();
 				const bool bHadPoison = (PoisonComp && PoisonComp->Stacks > 0);
 				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n你稳住呼吸，俯身连饮数口冰凉微甘的喀斯特岩泉。清冽水意顺喉而下，瞬间涤去肺腑矿尘与沉沉倦意%s——大幅恢复水分与理智、回复 15%% 最大生命，并在接下来 10 分钟内获得【泉润清心】（体力恢复 +20%%、双防 +8%%）！"),
+					TEXT("%s\n\n你俯身连饮数口冰凉微甘的喀斯特岩泉，清冽水意顺喉而下%s。一阵痛饮洗去了今天的疲惫，浑身气息都舒展轻快了许多，足以更好地应对接下来的挑战了。"),
 					*CheckLine,
-					bHadPoison ? TEXT("，体内残留的中毒症状亦随之彻底净化") : TEXT(""));
+					bHadPoison ? TEXT("，体内残留的中毒滞涩亦随之涤净") : TEXT(""));
 				Result.SummaryBadge = bHadPoison
-					? TEXT("体质检定成功 · 净毒 · 补水/理智 · 回血 15% · 泉润清心（10 分钟）")
-					: TEXT("体质检定成功 · 补水/理智 · 回血 15% · 泉润清心（10 分钟）");
-			}
-			else
-			{
-				Result.OutcomeType = EDungeonEventOutcomeType::TrapDebuff;
-				RestoreHydrationAmount = KarstSpringDrinkFailHydrationGain;
-				BlessingBuffId = TEXT("karstSpringChill");
-				BlessingEffects.Add(TEXT("moveSpeedPercent"), -8.f);
-				BlessingEffects.Add(TEXT("staminaRegenPercent"), -15.f);
-				StatusDurationSec = KarstSpringChillDurationSec;
-				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n久行干渴之下饮得太急，刺骨冰凉的地底岩泉呛得你连连咳嗽，一股寒意直贯四肢——虽小幅解渴，却沾染了 3 分钟【寒泉滞息】（移速 -8%%、体力恢复 -15%%）。"),
-					*CheckLine);
-				Result.SummaryBadge = TEXT("体质检定失败 · 小幅补水 · 附带寒泉滞息（3 分钟）");
-			}
-		}
-		else if (ChoiceIndex == 1)
-		{
-			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Agility, 45.0, Rng);
-			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
-			if (CheckRes.bSuccess)
-			{
-				Result.OutcomeType = EDungeonEventOutcomeType::RewardPotion;
-				RestoreHydrationAmount = KarstSpringCollectHydrationGain;
-				Loot.Add({ TEXT("mineral_water"), 2 });
-				Loot.Add({ TEXT("purify_elixir"), 1 });
-				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n你顺手执起石沿旁的铁箍木水勺，稳稳承接钟乳石尖滴落的澄澈石乳并仔细分装封口——获得了矿泉水 ×2、清心解毒合剂 ×1，顺带抿了一口清泉解渴！"),
-					*CheckLine);
-				Result.SummaryBadge = TEXT("敏捷检定成功 · 矿泉水 ×2 · 清心解毒合剂 ×1 · 小幅补水");
+					? TEXT("判定成功 · 水分 +100 · SAN 恢复 50% · 回血 25% · 净化中毒 · 获得「泉润清心」（生命/体力/魔法自然恢复+25%，10 分钟）")
+					: TEXT("判定成功 · 水分 +100 · SAN 恢复 50% · 回血 25% · 获得「泉润清心」（生命/体力/魔法自然恢复+25%，10 分钟）");
 			}
 			else
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::RewardPotion;
-				RestoreHydrationAmount = KarstSpringCollectHydrationGain;
-				Loot.Add({ TEXT("mineral_water"), 1 });
+				RestoreHydrationAmount = KarstSpringDrinkHydrationGain;
+				RestoreSanityMaxRatio = KarstSpringDrinkSanityRatio;
 				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n长满青苔的钙华石沿比预想中湿滑，手腕一滑将大半勺清泉洒回了石盆，只勉强封存下矿泉水 ×1，顺手润了润干涩的喉咙。"),
+					TEXT("%s\n\n你俯身掬起岩泉喝了两口，清凉泉水虽润湿了干渴的喉咙、缓解了些许疲惫，除此之外却并无其他特效。"),
 					*CheckLine);
-				Result.SummaryBadge = TEXT("敏捷检定失败 · 保底获得矿泉水 ×1 · 小幅补水");
+				Result.SummaryBadge = TEXT("判定失败 · 水分 +100 · SAN 恢复 50%");
 			}
 		}
 		else
 		{
-			Result.OutcomeType = EDungeonEventOutcomeType::RewardPotion;
-			RestoreHydrationAmount = KarstSpringWashHydrationGain;
-			RestoreSanityAmount = KarstSpringWashSanityGain;
-			Result.ResultNarrative = TEXT("你没有贪多，只是轻掬一捧清冽岩泉拍净面颊矿灰并浅啜润喉。冰凉清爽的触感令紧绷神经缓缓舒展，水分与理智随之安稳回升。");
-			Result.SummaryBadge = TEXT("零风险保底 · 适度恢复水分与理智");
+			const auto CheckRes = RollEventCheck(EDungeonCheckAttribute::Agility, DungeonCheckTierEasyBasePct, Rng);
+			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
+			if (CheckRes.bSuccess)
+			{
+				Result.OutcomeType = EDungeonEventOutcomeType::RewardPotion;
+				Loot.Add({ TEXT("purify_elixir"), 1 });
+				Result.ResultNarrative = FString::Printf(
+					TEXT("%s\n\n你顺手执起石沿旁的铁箍木水勺，稳稳承接钟乳石尖滴落的澄澈石乳，细心灌装封口收入囊中。"),
+					*CheckLine);
+				Result.SummaryBadge = TEXT("判定成功 · 获得清心解毒合剂 ×1");
+			}
+			else
+			{
+				Result.OutcomeType = EDungeonEventOutcomeType::None;
+				Result.ResultNarrative = FString::Printf(
+					TEXT("%s\n\n长满青苔的钙华石沿比预想中湿滑得多，你笨手笨脚地歪斜了木勺，清澈石乳哗啦全洒回石盆，折腾半天啥也没装到。"),
+					*CheckLine);
+				Result.SummaryBadge = TEXT("判定失败 · 一无所获");
+			}
 		}
 	}
 	else if (bSpiritShrine)
 	{
-		// Mine-Exclusive Event #8: Mine Spirit Offering Shrine (mineSpiritShrine, Gold carried-item payment event)
+		// Mine-Exclusive Event #8: Mine Spirit Offering Shrine (mineSpiritShrine) — 2026-12-12 Excel alignment (4 choices).
 		if (ChoiceIndex == 0)
 		{
 			FString FoodDef;
 			int64 FoodCnt = 0;
-			if (!FindCarriedOffering(Model, GetShrineFoodCandidates(), /*bAllowEquipped=*/false, FoodDef, FoodCnt)
-				|| !ConsumeCarriedOffering(Model, FoodDef, /*bAllowEquipped=*/false))
+			if (!FindCarriedOffering(Model, GetShrineFoodCandidates(), /*bAllowEquipped=*/false, FoodDef, FoodCnt))
 			{
 				Result.bConsumed = false;
 				Result.OutcomeType = EDungeonEventOutcomeType::None;
@@ -3780,19 +4377,19 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 				Result.SummaryBadge = TEXT("缺少随身食物 · 未消耗节点");
 				return Result;
 			}
-			bConsumedCarriedOffering = true;
+			Offering = FoodDef;
 			Result.OutcomeType = EDungeonEventOutcomeType::RewardEnhancementStone;
-			Loot.Add({ TEXT("enhancement_stone"), 2 });
-			Loot.Add({ TEXT("hp_potion_medium"), 1 });
-			Loot.Add({ FString(ColdSteelCurrency::Definition), 260 });
+			Loot.Add({ TEXT("enhancement_stone"), MineSpiritShrineFoodStones });
+			Loot.Add({ TEXT("magic_crystal_ore"), MineSpiritShrineFoodMagicOre });
+			Loot.Add({ FString(ColdSteelCurrency::Definition), MineSpiritShrineFoodSouls });
 			RestoreHealthMaxRatio = MineSpiritShrineFoodHealHpRatio;
 			const FString PaidName = FriendlyItemDisplayName(FoodDef);
 			Result.ResultNarrative = FString::Printf(
-				TEXT("你将随身携带的【%s ×1】郑重摆上左侧浅口石盘。一阵温润地脉暖流自石龛底座升腾而起，冲淡了满身矿尘疲惫——老矿神回赠了强化石 ×2、中级生命药水 ×1 与灵魂 ×260，并为你恢复了 25%% 最大生命！"),
+				TEXT("你将随身携带的【%s】郑重摆上左侧浅口石盘。一阵温润地脉暖流自石龛底座升腾而起，冲淡了满身矿尘疲惫，供案石缝中悄然显露出老矿神的丰厚回赠。"),
 				*PaidName);
 			Result.SummaryBadge = FString::Printf(
-				TEXT("供奉 %s ×1 · 强化石 ×2 · 中级生命药水 ×1 · 灵魂 ×260 · 回血 25%%"),
-				*PaidName);
+				TEXT("供奉 %s ×1 · 获得强化石 ×%lld、魔晶矿 ×%lld、灵魂 ×%lld · 回血 25%%"),
+				*PaidName, MineSpiritShrineFoodStones, MineSpiritShrineFoodMagicOre, MineSpiritShrineFoodSouls);
 		}
 		else if (ChoiceIndex == 1)
 		{
@@ -3800,7 +4397,7 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 			int64 DrinkCnt = 0;
 			const bool bIsBooze = FindCarriedOffering(Model, GetShrineBoozeCandidates(), /*bAllowEquipped=*/false, DrinkDef, DrinkCnt);
 			const bool bFoundDrink = bIsBooze || FindCarriedOffering(Model, GetShrineWaterCandidates(), /*bAllowEquipped=*/false, DrinkDef, DrinkCnt);
-			if (!bFoundDrink || !ConsumeCarriedOffering(Model, DrinkDef, /*bAllowEquipped=*/false))
+			if (!bFoundDrink)
 			{
 				Result.bConsumed = false;
 				Result.OutcomeType = EDungeonEventOutcomeType::None;
@@ -3808,42 +4405,40 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 				Result.SummaryBadge = TEXT("缺少随身饮品/酒水 · 未消耗节点");
 				return Result;
 			}
-			bConsumedCarriedOffering = true;
+			Offering = DrinkDef;
 			Result.OutcomeType = EDungeonEventOutcomeType::RewardBlessing;
 			BlessingBuffId = TEXT("mineSpiritFavor");
-			BlessingEffects.Add(TEXT("atkPercent"), 12.f);
-			BlessingEffects.Add(TEXT("matkPercent"), 12.f);
-			BlessingEffects.Add(TEXT("defPercent"), 12.f);
-			BlessingEffects.Add(TEXT("mdefPercent"), 12.f);
+			BlessingEffects.Add(TEXT("atkPercent"), MineSpiritShrineFavorStatPct);
+			BlessingEffects.Add(TEXT("matkPercent"), MineSpiritShrineFavorStatPct);
+			BlessingEffects.Add(TEXT("defPercent"), MineSpiritShrineFavorStatPct);
+			BlessingEffects.Add(TEXT("mdefPercent"), MineSpiritShrineFavorStatPct);
 			StatusDurationSec = MineEventStatusDurationSec;
+			Loot.Add({ TEXT("enhancement_stone"), MineSpiritShrineDrinkStones });
+			Loot.Add({ FString(ColdSteelCurrency::Definition), MineSpiritShrineDrinkSouls });
 			const FString PaidName = FriendlyItemDisplayName(DrinkDef);
 			if (bIsBooze)
 			{
-				Loot.Add({ TEXT("enhancement_stone"), 2 });
-				Loot.Add({ FString(ColdSteelCurrency::Definition), 360 });
 				RevealMapDepth = 2;
 				Result.ResultNarrative = FString::Printf(
-					TEXT("你将珍藏的酒馆美酒【%s ×1】满斟入石铜酒盏！醇厚酒香在石龛间弥漫开来，青铜矿神像仿佛微微颔首——矿神大悦赐下【矿脉庇护】（物攻/魔攻/双防 +12%%，持续 10 分钟），额外回赠强化石 ×2、灵魂 ×360，并借地脉回声为你揭露前方 2 层未知矿室！"),
+					TEXT("你将珍藏的酒馆美酒【%s】满斟入石铜酒盏！醇厚酒香在石龛间弥漫开来，青铜矿神像仿佛微微颔首——温厚地脉庇护瞬间环绕周身，石龛暗缝中显露厚礼，悠远的地脉回声更为你勾勒出前方深处矿道的轮廓。"),
 					*PaidName);
 				Result.SummaryBadge = FString::Printf(
-					TEXT("美酒加码 %s ×1 · 矿脉庇护（10 分钟）· 强化石 ×2 · 灵魂 ×360 · 侦察 2 层"),
-					*PaidName);
+					TEXT("美酒加码 %s ×1 · 获得「矿脉庇护」（攻/魔/双防 +15%%，10 分钟）· 强化石 ×%lld · 灵魂 ×%lld · 侦察前方 2 层矿室"),
+					*PaidName, MineSpiritShrineDrinkStones, MineSpiritShrineDrinkSouls);
 			}
 			else
 			{
-				Loot.Add({ TEXT("enhancement_stone"), 1 });
-				Loot.Add({ FString(ColdSteelCurrency::Definition), 220 });
 				Result.ResultNarrative = FString::Printf(
-					TEXT("你将随身的【%s ×1】缓缓斟满石铜酒盏。清冽水光映出矿神古像的柔和光泽——你获得了【矿脉庇护】（物攻/魔攻/双防 +12%%，持续 10 分钟），并在石盘暗缝中收获强化石 ×1 与灵魂 ×220！"),
+					TEXT("你将随身的【%s】缓缓斟满石铜酒盏。清冽水光映出矿神古像的柔和光泽，温厚地脉庇护缓缓流遍周身，石盘暗缝间亦静静显露出老矿神的回礼。"),
 					*PaidName);
 				Result.SummaryBadge = FString::Printf(
-					TEXT("敬献 %s ×1 · 矿脉庇护（10 分钟）· 强化石 ×1 · 灵魂 ×220"),
-					*PaidName);
+					TEXT("敬献 %s ×1 · 获得「矿脉庇护」（攻/魔/双防 +15%%，10 分钟）· 强化石 ×%lld · 灵魂 ×%lld"),
+					*PaidName, MineSpiritShrineDrinkStones, MineSpiritShrineDrinkSouls);
 			}
 		}
 		else if (ChoiceIndex == 2)
 		{
-			if (!ConsumeCarriedOffering(Model, TEXT("ue_wooden_torch"), /*bAllowEquipped=*/true))
+			if (CountCarriedItem(Model, TEXT("ue_wooden_torch"), true) < 1)
 			{
 				Result.bConsumed = false;
 				Result.OutcomeType = EDungeonEventOutcomeType::None;
@@ -3851,49 +4446,48 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 				Result.SummaryBadge = TEXT("缺少随身火把 · 未消耗节点");
 				return Result;
 			}
-			bConsumedCarriedOffering = true;
+			Offering = TEXT("ue_wooden_torch");
+			bAllowEquippedOffering = true;
 			bIgniteShrineBrazier = true;
 			Result.OutcomeType = EDungeonEventOutcomeType::RewardBlessing;
 			BlessingBuffId = TEXT("eternalTorchGrace");
-			BlessingEffects.Add(TEXT("critChanceFlat"), 6.f);
-			BlessingEffects.Add(TEXT("staminaRegenPercent"), 25.f);
-			BlessingEffects.Add(TEXT("moveSpeedPercent"), 8.f);
+			BlessingEffects.Add(TEXT("critChanceFlat"), MineSpiritShrineTorchCritPct);
+			BlessingEffects.Add(TEXT("moveSpeedPercent"), MineSpiritShrineTorchMovePct);
 			StatusDurationSec = MineEventStatusDurationSec;
-			Loot.Add({ TEXT("enhancement_stone"), 3 });
-			Loot.Add({ FString(ColdSteelCurrency::Definition), 320 });
-			RevealMapDepth = 3;
-			Result.ResultNarrative = TEXT("你将随身的一支【火把 ×1】投入右侧锻铁火盆——沉寂多年的冷炭轰然复燃，温暖澄澈的橘红火焰瞬间照亮了整座石龛与高台铜像！借着长明地脉之火，前方 3 层未知矿室的真实轮廓即刻浮现于地图之上，你获得强化石 ×3、灵魂 ×320 与 10 分钟【长明照路】（暴击率 +6%、体力恢复 +25%、移动速度 +8%）！");
-			Result.SummaryBadge = TEXT("献上火把 ×1 · 点燃长明火 · 侦察 3 层 · 强化石 ×3 · 灵魂 ×320 · 长明照路");
+			RevealMapDepth = MineSpiritShrineTorchRevealDepth;
+			Result.ResultNarrative = TEXT("你将随身的一支火把投入右侧锻铁火盆——沉寂多年的冷炭轰然复燃，温暖澄澈的橘红火焰瞬间照亮了整座石龛与高台铜像！借着长明地脉之火，前方深处矿道的真实轮廓豁然明晰，浑身感官也随之锐利轻盈。");
+			Result.SummaryBadge = FString::Printf(
+				TEXT("献上火把 ×1 · 点燃长明火 · 获得「长明照路」（暴击率+5%%、移速+2%%，10 分钟）· 侦察前方 %d 层矿室"),
+				MineSpiritShrineTorchRevealDepth);
 		}
 		else
 		{
-			Result.OutcomeType = EDungeonEventOutcomeType::RewardSouls;
-			RestoreManaMaxRatio = MineSpiritShrinePrayerManaRatio;
-			Loot.Add({ FString(ColdSteelCurrency::Definition), 80 });
-			Result.ResultNarrative = TEXT("你未携多余补给，便依老矿工的规矩向高台青铜矿神像躬身叩拳致意。微弱而安定的地脉清气拂过眉心，为你恢复了 10% 最大魔力，案角石缝里静静躺着前人遗留的灵魂 ×80。");
-			Result.SummaryBadge = TEXT("零消耗保底 · 灵魂 ×80 · 恢复 10% 最大魔力");
+			Result.OutcomeType = EDungeonEventOutcomeType::None;
+			Result.ResultNarrative = TEXT("你依老矿工的规矩向高台青铜矿神像躬身叩拳、低声默念祈祷。石龛前寂静无声，冷清的矿风缓缓掠过石案——看来无任何神灵回应你的祈祷，只能继续上路了。");
+			Result.SummaryBadge = TEXT("空手祈祷 · 无事发生");
 		}
 	}
 	else if (bCanaryCage)
 	{
-		// Mine-Exclusive Event #7: Mine Canary Cage (canaryCage, Gold scout + War-Fog map reveal + crit/speed buff)
+		// Mine-Exclusive Event #7: Mine Canary Cage (canaryCage) — 2026-12-12 Excel alignment (T2/T2).
 		if (ChoiceIndex == 0)
 		{
-			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Spirit, 45.0, Rng);
+			const auto CheckRes = RollEventCheck(EDungeonCheckAttribute::Spirit, DungeonCheckTierEasyBasePct, Rng);
 			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
 			if (CheckRes.bSuccess)
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::RewardBlessing;
-				RevealMapDepth = 3;
+				RevealMapDepth = CanaryCageFlyRevealDepth;
 				BlessingBuffId = TEXT("canaryAlert");
-				BlessingEffects.Add(TEXT("critChanceFlat"), 8.f);
-				BlessingEffects.Add(TEXT("moveSpeedPercent"), 8.f);
+				BlessingEffects.Add(TEXT("critChanceFlat"), CanaryCageAlertCritPct);
+				BlessingEffects.Add(TEXT("moveSpeedPercent"), CanaryCageAlertMovePct);
 				StatusDurationSec = MineEventStatusDurationSec;
-				Loot.Add({ FString(ColdSteelCurrency::Definition), 220 });
 				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n你轻声安抚后推开铜门，金丝雀振翅掠入幽暗风道，清脆的鸣叫在深处岔口接连回响！你的地图即刻勾勒出前方 3 层未知矿室的真实轮廓，警觉直觉随之绷紧——获得【金丝雀预警】（暴击率 +8%%、移动速度 +8%%，持续 10 分钟）与灵魂 ×220！"),
+					TEXT("%s\n\n你轻声安抚后推开铜门，金丝雀振翅掠入幽暗风道，清脆的鸣叫在深处岔口接连回响！前方幽深矿道的脉络随之在脑海中清晰勾勒，警觉直觉也悄然绷紧。"),
 					*CheckLine);
-				Result.SummaryBadge = TEXT("侦察成功 · 揭露前方 3 层未知矿室 · 金丝雀预警（10 分钟）· 灵魂 ×220");
+				Result.SummaryBadge = FString::Printf(
+					TEXT("判定成功 · 侦察前方 %d 层矿室 · 获得「金丝雀预警」（暴击率+5%%、移速+2%%，10 分钟）"),
+					CanaryCageFlyRevealDepth);
 			}
 			else
 			{
@@ -3901,132 +4495,112 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 				bLightAmbush = true;
 				RevealMapDepth = 1;
 				CustomAmbushNarrative = FString::Printf(
-					TEXT("%s\n\n铜门刚一开启，受惊的金丝雀拍打着羽翼尖鸣乱窜，瞬间惊动了藏在暗巷里的 2 只游荡矿工！混乱中你仍凭它的飞掠方向保底探明了前方 1 层未知矿室的轮廓——先击退扑来的矿工！"),
+					TEXT("%s\n\n铜门刚一开启，受惊的金丝雀竟尖鸣乱窜直扑暗巷——这是个陷阱！刺耳的鸣叫瞬间惊动了潜伏在阴影中的游荡矿工，混乱中你只勉强借它的掠影辨清前方一隅走向，伏兵已然扑杀而至！"),
 					*CheckLine);
-				CustomAmbushBadge = TEXT("检定失败 · 惊动 2 只矿工伏击 · 保底侦察前方 1 层矿室");
+				CustomAmbushBadge = TEXT("判定失败 · 伏击：矿工 ×2 · 保底侦察前方 1 层矿室");
 			}
 		}
 		else if (ChoiceIndex == 1)
 		{
-			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Luck, 40.0, Rng);
+			const auto CheckRes = RollEventCheck(EDungeonCheckAttribute::Luck, DungeonCheckTierEasyBasePct, Rng);
 			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
 			if (CheckRes.bSuccess)
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::RewardEnhancementStone;
-				RevealMapDepth = 2;
-				Loot.Add({ TEXT("enhancement_stone"), 2 });
-				Loot.Add({ TEXT("hp_potion_medium"), 1 });
-				Loot.Add({ FString(ColdSteelCurrency::Definition), 300 });
+				RevealMapDepth = CanaryCageDrawerRevealDepth;
+				Loot.Add({ TEXT("enhancement_stone"), CanaryCageDrawerStones });
+				Loot.Add({ FString(ColdSteelCurrency::Definition), CanaryCageDrawerSouls });
 				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n你顺手拉开笼底抽屉并旋开黄铜图筒——里面竟藏着一卷标注清晰的老矿区通风详图与巡检员私存补给！地图即刻显露前方 2 层未知矿室，同时收获强化石 ×2、中级生命药水 ×1 与灵魂 ×300！"),
+					TEXT("%s\n\n你顺手拉开笼底抽屉并旋开黄铜图筒，在巡检杂物下翻出一卷受潮泛黄的残缺地图。纸面墨迹虽已模糊得看不清细节，但循着残留的巷道标注仍勉强辨认出了前方的走向，暗格里还压着几样巡检员遗留的物件。"),
 					*CheckLine);
-				Result.SummaryBadge = TEXT("幸运检定成功 · 揭露前方 2 层 · 强化石 ×2 · 中级生命药水 ×1 · 灵魂 ×300");
+				Result.SummaryBadge = FString::Printf(
+					TEXT("判定成功 · 获得强化石 ×%lld、灵魂 ×%lld · 侦察前方 %d 层矿室"),
+					CanaryCageDrawerStones, CanaryCageDrawerSouls, CanaryCageDrawerRevealDepth);
 			}
 			else
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::TrapTrueDamage;
 				TrapTrueDamageRatio = CanaryCageTrapTrueDamageRatio;
-				Loot.Add({ FString(ColdSteelCurrency::Definition), 80 });
 				CustomTrapNarrative = FString::Printf(
-					TEXT("%s\n\n抽屉内的锈蚀弹簧卡扣猛然弹回划伤了你的手背！巡检图筒里只剩受潮发霉的碎纸，你只在夹缝里摸出散落的灵魂 ×80。"),
+					TEXT("%s\n\n你笨手笨脚地在窄小的笼底抽屉里一通乱摸，指节猛地刮上锈蚀锋利的铁皮卡扣，手背顿时被划出一道火辣辣的口子；图筒里则只剩受潮发霉的碎纸，什么也没能捞着。"),
 					*CheckLine);
-				CustomTrapBadge = TEXT("幸运检定失败 · 锈扣弹伤真伤 8% · 拾得灵魂 ×80");
+				CustomTrapBadge = TEXT("判定失败 · 10% 真伤");
 			}
 		}
 		else
 		{
 			Result.OutcomeType = EDungeonEventOutcomeType::RewardSouls;
-			RevealMapDepth = 1;
-			RestoreManaMaxRatio = CanaryCageSafeManaRestoreRatio;
-			Loot.Add({ FString(ColdSteelCurrency::Definition), 80 });
-			Result.ResultNarrative = TEXT("你没有惊扰笼中的生灵，只是静立一旁聆听金丝雀迎风而起的长短啼鸣，顺着微凉矿风辨明了前方 1 层未知矿室的通道轮廓，并沉心调息回复了 15% 最大魔力，顺手拾得台面遗落的灵魂 ×80。");
-			Result.SummaryBadge = TEXT("零风险保底 · 侦察前方 1 层矿室 · 回蓝 15% · 灵魂 ×80");
+			RevealMapDepth = CanaryCageSafeRevealDepth;
+			Result.ResultNarrative = TEXT("你没有惊扰笼中的生灵，只是静立一旁聆听金丝雀迎风而起的长短啼鸣，顺着微凉矿风的起伏沉稳辨明了前方深处矿道的走势。");
+			Result.SummaryBadge = FString::Printf(TEXT("稳妥侦察 · 侦察前方 %d 层矿室"), CanaryCageSafeRevealDepth);
 		}
 	}
 	else if (bRationCache)
 	{
-		// Mine-Exclusive Event #6: Miner's Ration Campfire Cache (minersRationCache, Gold sustain + first Luck check)
+		// Mine-Exclusive Event #6: Miner's Ration Campfire Cache (minersRationCache) — 2026-12-12 Excel alignment (deterministic rest + T2 Luck, 3 choices).
 		if (ChoiceIndex == 0)
 		{
-			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Constitution, 45.0, Rng);
-			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
-			if (CheckRes.bSuccess)
-			{
-				Result.OutcomeType = EDungeonEventOutcomeType::RewardBlessing;
-				BlessingBuffId = TEXT("hearthWarmth");
-				BlessingEffects.Add(TEXT("hpRegenFlat"), 4.f);
-				BlessingEffects.Add(TEXT("staminaRegenPercent"), 20.f);
-				StatusDurationSec = MineEventStatusDurationSec;
-				RestoreHealthMaxRatio = RationCacheFullHealHpRatio;
-				RestoreManaMaxRatio = RationCacheFullHealMpRatio;
-				bStokeCampfire = true;
-				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n你拨旺石圈里的橡木炭火，在铸铁炖锅里温热咸肉与麦饼。滚烫暖流迅速驱散地底湿寒——立即恢复 45%% 最大生命与 30%% 最大魔力，并在接下来 10 分钟内获得【炉火暖胃】（生命恢复 +4/秒、体力恢复 +20%%）！"),
-					*CheckLine);
-				Result.SummaryBadge = TEXT("检定成功 · 回血 45% / 回蓝 30% · 获得炉火暖胃（10 分钟）");
-			}
-			else
-			{
-				Result.OutcomeType = EDungeonEventOutcomeType::RewardPotion;
-				RestoreHealthMaxRatio = RationCacheFailHealHpRatio;
-				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n底层的潮湿木柴腾起一阵浓烟呛得你连连咳嗽，未能将炉火烧旺。你只得草草咽下冷硬的铁盒干粮与清水——虽无增益，仍保底恢复了 15%% 最大生命。"),
-					*CheckLine);
-				Result.SummaryBadge = TEXT("检定失败 · 柴湿呛烟 · 保底回复 15% 最大生命");
-			}
+			Result.OutcomeType = EDungeonEventOutcomeType::RewardBlessing;
+			BlessingBuffId = TEXT("hearthWarmth");
+			BlessingEffects.Add(TEXT("hpRegenFlat"), 4.f);
+			BlessingEffects.Add(TEXT("staminaRegenPercent"), 20.f);
+			StatusDurationSec = MineEventStatusDurationSec;
+			RestoreHealthMaxRatio = RationCacheFullHealHpRatio;
+			RestoreManaMaxRatio = RationCacheFullHealMpRatio;
+			RestoreSanityMaxRatio = RationCacheFullHealSanRatio;
+			bStokeCampfire = true;
+			Result.ResultNarrative = TEXT("你拨旺石圈里的橡木炭火，在铸铁炖锅里温热咸肉与麦饼。滚烫暖意伴着食物香气缓缓流遍四肢，驱散了地底渗骨的湿寒与沉沉疲惫，连紧绷的心神也随之松弛下来。");
+			Result.SummaryBadge = TEXT("篝火休整 · 回血 50% · 回蓝 50% · SAN 恢复 50% · 获得「炉火暖胃」（回血 +4/秒、回体 +20%，10 分钟）");
 		}
-		else if (ChoiceIndex == 1)
+		else
 		{
-			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Luck, 40.0, Rng);
+			const auto CheckRes = RollEventCheck(EDungeonCheckAttribute::Luck, DungeonCheckTierEasyBasePct, Rng);
 			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
 			if (CheckRes.bSuccess)
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::RewardPotion;
 				Loot.Add({ TEXT("hp_potion_medium"), 2 });
-				Loot.Add({ FString(ColdSteelCurrency::Definition), 320 });
+				Loot.Add({ FString(ColdSteelCurrency::Definition), RationCacheLuckySouls });
 				RestoreHealthMaxRatio = RationCacheLuckyHealHpRatio;
 				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n借着摇曳火光，你的指尖在橡木补给箱底层摸到一块松动活板——暗格里整整齐齐藏着老矿工的私房补给：中级生命药水 ×2、灵魂 ×320，顺手咽下的应急干粮也为你恢复了 20%% 最大生命！"),
+					TEXT("%s\n\n借着摇曳火光，你的指尖在橡木补给箱底层摸到一块松动活板——暗格里整整齐齐藏着老矿工留下的应急补给与私房存货，你顺手咽下几口干粮缓了缓气力。"),
 					*CheckLine);
-				Result.SummaryBadge = TEXT("幸运检定成功 · 中级生命药水 ×2 · 灵魂 ×320 · 回血 20%");
+				Result.SummaryBadge = FString::Printf(
+					TEXT("判定成功 · 获得中级生命药水 ×2、灵魂 ×%lld · 回血 20%%"),
+					RationCacheLuckySouls);
 			}
 			else
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::TrapTrueDamage;
 				TrapTrueDamageRatio = RationCacheScaldDamageRatio;
-				Loot.Add({ FString(ColdSteelCurrency::Definition), 60 });
+				Loot.Add({ FString(ColdSteelCurrency::Definition), RationCacheScaldSouls });
 				CustomTrapNarrative = FString::Printf(
-					TEXT("%s\n\n箱底并无暗格，起身时脚滑踢翻了火塘边滚烫的暗炭！你只拾得散落的灵魂 ×60，小腿却被飞溅的灼热灰烬烫伤。"),
+					TEXT("%s\n\n箱底并无暗格，起身时脚下一滑踢翻了火塘边滚烫的暗炭！飞溅的灼热灰烬狠狠烫伤了小腿，你只得仓促收拢散落在石边的一点零碎退开。"),
 					*CheckLine);
-				CustomTrapBadge = TEXT("幸运检定失败 · 获得灵魂 ×60 · 暗炭烫伤真伤 10%");
+				CustomTrapBadge = FString::Printf(
+					TEXT("判定失败 · 10%% 真伤 · 保底获得灵魂 ×%lld"),
+					RationCacheScaldSouls);
 			}
-		}
-		else
-		{
-			Result.OutcomeType = EDungeonEventOutcomeType::RewardPotion;
-			RestoreHealthMaxRatio = RationCacheSafeHealHpRatio;
-			Result.ResultNarrative = TEXT("你没有冒然折腾火塘或翻撬木箱，只是从箱顶铁盒里取用了一整份干净干粮与皮囊清水，靠着隔热石墙稍作歇息——稳妥恢复了 20% 最大生命。");
-			Result.SummaryBadge = TEXT("零风险保底 · 立即回复 20% 最大生命");
 		}
 	}
 	else if (bToxicGas)
 	{
-		// Mine-Exclusive Event #5: Abandoned Mine Toxic Gas Relief Valve (toxicGasVent)
-		// [PLACEHOLDER REWARD HOOK]: Rewards below use minimal placeholder grants until custom reward system plugs in.
+		// Mine-Exclusive Event #5: Abandoned Mine Toxic Gas Relief Valve (toxicGasVent) — 2026-12-12 Excel alignment (T3/T2).
 		if (ChoiceIndex == 0)
 		{
-			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Constitution, 35.0, Rng);
+			const auto CheckRes = RollEventCheck(EDungeonCheckAttribute::Constitution, DungeonCheckTierStandardBasePct, Rng);
 			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
 			if (CheckRes.bSuccess)
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::RewardEnhancementStone;
-				Loot.Add({ TEXT("enhancement_stone"), 2 });
-				Loot.Add({ TEXT("hp_potion_medium"), 2 });
-				Loot.Add({ FString(ColdSteelCurrency::Definition), 220 });
+				Loot.Add({ TEXT("enhancement_stone"), ToxicGasVentSuccessStones });
+				Loot.Add({ FString(ColdSteelCurrency::Definition), ToxicGasVentSuccessSouls });
 				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n你强忍刺鼻硫磺毒雾死死咬牙拧紧暗红手轮，高压表针应声回落！你顺势撬开阀后坐实的铆钉挂锁铁箱，起出了完好的强化石 ×2、中级生命药水 ×2 与灵魂 ×220。"),
+					TEXT("%s\n\n你强忍刺鼻硫磺毒雾死死咬牙拧紧暗红手轮，高压表针应声回落！险情平息后，你顺势撬开阀后坐实的铆钉挂锁铁箱，取走了箱中完好封存的物资。"),
 					*CheckLine);
-				Result.SummaryBadge = TEXT("体质检定成功 · 强化石 ×2 · 中级生命药水 ×2 · 灵魂 ×220");
+				Result.SummaryBadge = FString::Printf(
+					TEXT("判定成功 · 获得强化石 ×%lld、灵魂 ×%lld"),
+					ToxicGasVentSuccessStones, ToxicGasVentSuccessSouls);
 			}
 			else
 			{
@@ -4038,27 +4612,22 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 				BlessingEffects.Add(TEXT("moveSpeedPercent"), -8.f);
 				StatusDurationSec = MineEventStatusDurationSec;
 				CustomTrapNarrative = FString::Printf(
-					TEXT("%s\n\n锈死的手轮猛然打滑，浓烈刺喉的绿色毒雾瞬间自阀体喷涌并吞没整间矿室！你呛入毒瘴陷入【矿毒侵蚀】（10 分钟），房间内每停留 0.5 秒都将叠加 1 层【中毒】——立刻撤离！"),
+					TEXT("%s\n\n锈死的手轮猛然打滑，浓烈刺喉的绿色毒雾瞬间自阀体喷涌并吞没整间矿室！呛鼻毒瘴死死灌入肺腑，四肢顿时沉滞发沉——整间矿室已被毒雾笼罩，必须立刻撤离！"),
 					*CheckLine);
-				CustomTrapBadge = TEXT("毒气失控！每 0.5 秒叠 1 层中毒 · 真伤 12% + 矿毒侵蚀 10 分钟");
+				CustomTrapBadge = TEXT("判定失败 · 15% 真伤 · 附加「矿毒侵蚀」（10 分钟）· 整间毒雾（每 0.5 秒叠 1 层中毒）");
 			}
 		}
 		else
 		{
-			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Agility, 35.0, Rng);
+			const auto CheckRes = RollEventCheck(EDungeonCheckAttribute::Agility, DungeonCheckTierEasyBasePct, Rng);
 			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
 			if (CheckRes.bSuccess)
 			{
-				Result.OutcomeType = EDungeonEventOutcomeType::RewardBlessing;
-				BlessingBuffId = TEXT("steadyBreather");
-				BlessingEffects.Add(TEXT("moveSpeedPercent"), 10.f);
-				BlessingEffects.Add(TEXT("staminaRegenPercent"), 25.f);
-				StatusDurationSec = MineEventStatusDurationSec;
-				Loot.Add({ FString(ColdSteelCurrency::Definition), 200 });
+				Result.OutcomeType = EDungeonEventOutcomeType::None;
 				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n你灵巧旋松侧旁黄铜六角螺母，借旁路将超压毒气平稳导入废井，清冽流畅的矿风顿时涌回通道——你在接下来 10 分钟内获得【稳息行者】（移动速度 +10%%、体力恢复 +25%%），并顺手收起阀台遗落的灵魂 ×200！"),
+					TEXT("%s\n\n你灵巧旋松侧旁黄铜六角螺母，借旁路将超压毒气平稳导入废井。尖锐嘶鸣渐趋平息，压在矿道尽头的高危封锁随之轰然解开。"),
 					*CheckLine);
-				Result.SummaryBadge = TEXT("敏捷检定成功 · 稳息行者（移速 +10%/回体 +25%，10 分钟）· 灵魂 ×200");
+				Result.SummaryBadge = TEXT("判定成功 · 毒气已安全泄放，出口门禁已开启");
 			}
 			else
 			{
@@ -4066,29 +4635,28 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 				TrapTrueDamageRatio = ToxicGasVentBurstDamageRatio;
 				bTriggerToxicGasLeak = true;
 				CustomTrapNarrative = FString::Printf(
-					TEXT("%s\n\n旁路铜螺母在超压冲击下骤然崩脱！失控喷涌的高压绿色毒雾瞬间覆盖整间矿室，房间内每停留 0.5 秒都将叠加 1 层【中毒】——立刻撤离！"),
+					TEXT("%s\n\n旁路铜螺母在超压冲击下骤然崩脱！失控喷涌的高压绿色毒雾瞬间覆盖整间矿室，刺骨气浪震得胸口发闷——整间毒雾正在迅速弥漫，必须立刻撤离！"),
 					*CheckLine);
-				CustomTrapBadge = TEXT("毒气失控！每 0.5 秒叠 1 层中毒 · 高压崩震真伤 15%");
+				CustomTrapBadge = TEXT("判定失败 · 15% 真伤 · 整间毒雾（每 0.5 秒叠 1 层中毒）");
 			}
 		}
 	}
 	else if (bDynamite)
 	{
-		// Mine-Exclusive Event #4: Abandoned Mine Dynamite Magazine (dynamiteMagazine)
-		// [PLACEHOLDER REWARD HOOK]: Rewards below use minimal placeholder grants until custom reward system plugs in.
+		// Mine-Exclusive Event #4: Abandoned Mine Dynamite Magazine (dynamiteMagazine) — 2026-12-12 Excel alignment (T3/T4).
 		if (ChoiceIndex == 0)
 		{
-			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Agility, 30.0, Rng);
+			const auto CheckRes = RollEventCheck(EDungeonCheckAttribute::Agility, DungeonCheckTierStandardBasePct, Rng);
 			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
 			if (CheckRes.bSuccess)
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::RewardEnhancementStone;
-				Loot.Add({ TEXT("enhancement_stone"), 2 });
-				Loot.Add({ FString(ColdSteelCurrency::Definition), 360 });
+				Loot.Add({ TEXT("enhancement_stone"), DynamiteDisarmStones });
+				Loot.Add({ FString(ColdSteelCurrency::Definition), DynamiteDisarmSouls });
 				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n你屏住呼吸稳稳剥离潮湿雷管，将高危药卷逐一隔离妥当，在木箱暗底起出了完好的强化石 ×2 与矿区赏金灵魂 ×360。"),
+					TEXT("%s\n\n你屏住呼吸，指尖稳稳剥离受潮的雷管并将高危药卷逐一隔离妥当。掀开木箱暗底的松动隔板，里面整齐封存着完好的物品。"),
 					*CheckLine);
-				Result.SummaryBadge = TEXT("敏捷检定成功 · 强化石 ×2 · 灵魂 ×360");
+				Result.SummaryBadge = FString::Printf(TEXT("判定成功 · 获得强化石 ×%lld、灵魂 ×%lld"), DynamiteDisarmStones, DynamiteDisarmSouls);
 			}
 			else
 			{
@@ -4096,25 +4664,25 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 				TrapTrueDamageRatio = DynamiteMagazineTrapTrueDamageRatio;
 				bTriggerDynamiteBlast = true;
 				CustomTrapNarrative = FString::Printf(
-					TEXT("%s\n\n渗油的蜡纸药卷在指尖骤然摩擦走火！轰鸣爆燃将整堆炸药储藏库彻底炸得灰飞烟灭，滚烫气浪狠狠将你震飞！"),
+					TEXT("%s\n\n渗油的蜡纸药卷在指尖骤然摩擦走火！震耳欲聋的爆燃瞬间吞没了整座炸药储藏库，滚烫气浪裹挟着木屑狠狠将你震飞！"),
 					*CheckLine);
-				CustomTrapBadge = TEXT("敏捷检定失败 · 爆燃真伤（最大生命 20%）");
+				CustomTrapBadge = TEXT("判定失败 · 爆燃真伤（最大生命 20%）");
 			}
 		}
 		else
 		{
-			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Intelligence, 25.0, Rng);
+			const auto CheckRes = RollEventCheck(EDungeonCheckAttribute::Intelligence, DungeonCheckTierHardBasePct, Rng);
 			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
 			if (CheckRes.bSuccess)
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::RewardEnhancementStone;
-				Loot.Add({ TEXT("enhancement_stone"), 2 });
+				Loot.Add({ TEXT("enhancement_stone"), DynamiteBlastStones });
 				Loot.Add({ TEXT("mp_potion_medium"), 1 });
-				Loot.Add({ FString(ColdSteelCurrency::Definition), 260 });
+				Loot.Add({ FString(ColdSteelCurrency::Definition), DynamiteBlastSouls });
 				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n你精准测算装药量并压下起爆杆，一声闷响震塌暗壁却未伤及托盘，裂隙后滚出丰厚富矿——获得强化石 ×2、中级魔力药水 ×1、灵魂 ×260。"),
+					TEXT("%s\n\n你精准测算装药量并压下起爆杆，一声沉闷低响震塌暗壁却未伤及托盘——烟尘散尽，裂隙后滚出一批封存完好的富矿与补给。"),
 					*CheckLine);
-				Result.SummaryBadge = TEXT("智力检定成功 · 强化石 ×2 · 中级魔力药水 ×1 · 灵魂 ×260");
+				Result.SummaryBadge = FString::Printf(TEXT("判定成功 · 获得强化石 ×%lld、中级魔法药水 ×1、灵魂 ×%lld"), DynamiteBlastStones, DynamiteBlastSouls);
 			}
 			else
 			{
@@ -4122,195 +4690,215 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 				bEliteAmbush = false;
 				bTriggerDynamiteBlast = true;
 				CustomAmbushNarrative = FString::Printf(
-					TEXT("%s\n\n引爆装药偏了半寸！剧烈殉爆瞬间将整座炸药储藏库炸得粉身碎骨，震耳轰响在矿道间激荡——矿工与提灯矿工循声从四周扑杀而来！"),
+					TEXT("%s\n\n引爆装药偏了半寸！剧烈殉爆瞬间将整座炸药储藏库炸得粉身碎骨，震耳轰响在矿道间回荡不绝——暗处骚动的身影正循声从四周扑杀而来！"),
 					*CheckLine);
-				CustomAmbushBadge = TEXT("智力检定失败 · 殉爆惊动矿工伏击！");
+				CustomAmbushBadge = TEXT("判定失败 · 殉爆触发伏击：2 只矿工 + 1 只提灯矿工");
 			}
 		}
 	}
 	else if (bCrystal)
 	{
-		// Mine-Exclusive Event #3: Exposed Crystal Vein (exposedCrystalVein)
-		// [PLACEHOLDER REWARD HOOK]: Rewards below use minimal placeholder grants until custom reward system plugs in.
+		// Mine-Exclusive Event #3: Exposed Crystal Vein (exposedCrystalVein) — 2026-12-12 Excel alignment (T2/T2).
 		if (ChoiceIndex == 0)
 		{
-			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Strength, 35.0, Rng);
+			const auto CheckRes = RollEventCheck(EDungeonCheckAttribute::Strength, DungeonCheckTierEasyBasePct, Rng);
 			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
 			if (CheckRes.bSuccess)
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::RewardEnhancementStone;
-				Loot.Add({ TEXT("enhancement_stone"), 2 });
-				Loot.Add({ FString(ColdSteelCurrency::Definition), 180 });
+				Loot.Add({ TEXT("enhancement_stone"), CrystalVeinSuccessStones });
+				Loot.Add({ TEXT("magic_crystal_ore"), CrystalVeinSuccessMagicOre });
 				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n你借着岩缝十字镐精准敲击晶理，整簇晶柱应声整齐崩落，留下一捧精纯晶核——获得强化石 ×2、灵魂 ×180。"),
+					TEXT("%s\n\n你握紧岩缝中残存的十字镐，顺着天然晶理干脆利落地一击敲下——整簇晶柱应声整齐崩落，留下一捧光泽剔透、切口完好的矿藏。"),
 					*CheckLine);
-				Result.SummaryBadge = TEXT("力量检定成功 · 强化石 ×2 · 灵魂 ×180");
+				Result.SummaryBadge = FString::Printf(TEXT("判定成功 · 获得强化石 ×%lld、魔晶矿 ×%lld"), CrystalVeinSuccessStones, CrystalVeinSuccessMagicOre);
 			}
 			else
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::TrapTrueDamage;
 				TrapTrueDamageRatio = CrystalVeinTrapTrueDamageRatio;
 				CustomTrapNarrative = FString::Printf(
-					TEXT("%s\n\n矿镐偏离了天然晶理！高压晶柱骤然碎爆，锐利晶屑穿透护甲飞溅而来！"),
+					TEXT("%s\n\n矿镐不慎偏离了天然晶理！高压晶柱在闷响中骤然碎爆，漫天锐利晶屑穿透护甲飞溅而来。"),
 					*CheckLine);
-				CustomTrapBadge = TEXT("力量检定失败 · 晶爆真伤（最大生命 15%）");
+				CustomTrapBadge = TEXT("判定失败 · 晶爆真伤（最大生命 15%）");
 			}
 		}
 		else
 		{
-			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Intelligence, 35.0, Rng);
+			const auto CheckRes = RollEventCheck(EDungeonCheckAttribute::Intelligence, DungeonCheckTierEasyBasePct, Rng);
 			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
 			if (CheckRes.bSuccess)
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::RewardPotion;
 				RestoreManaMaxRatio = CrystalVeinManaRestoreRatio;
 				Loot.Add({ TEXT("mp_potion_medium"), 1 });
-				Loot.Add({ FString(ColdSteelCurrency::Definition), 220 });
+				Loot.Add({ FString(ColdSteelCurrency::Definition), CrystalVeinMagicSouls });
 				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n你沉心梳导晶簇表面跳动的奥术电弧，温润清冽的精纯魔力顺着经脉涌入体内（回复 20%% 最大魔力），同时凝出中级魔法药水 ×1 与灵魂 ×220！"),
+					TEXT("%s\n\n你沉心梳导晶簇表面跃动的奥术电弧，温润清冽的魔力顺着指尖平稳涌入经脉，疲惫干涸的精神顿时一振，散落的晶辉间还凝出了几件完好的收获。"),
 					*CheckLine);
-				Result.SummaryBadge = TEXT("智力检定成功 · 回复 20% 最大魔力 · 中级魔法药水 ×1 · 灵魂 ×220");
+				Result.SummaryBadge = FString::Printf(
+					TEXT("判定成功 · 回复 %d%% 最大魔力 · 获得中级魔法药水 ×1、灵魂 ×%lld"),
+					FMath::RoundToInt(CrystalVeinManaRestoreRatio * 100.f), CrystalVeinMagicSouls);
 			}
 			else
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::TrapAmbush;
-				bEliteAmbush = true;
+				bResearcherAmbush = true;
 				CustomAmbushNarrative = FString::Printf(
-					TEXT("%s\n\n失控的蓝白电弧猛然炸裂，刺耳晶鸣震彻矿道！重甲工头挥舞巨镐率领 2 只矿工冲出岩影，朝你猛扑而来！"),
+					TEXT("%s\n\n失控的蓝白电弧猛然炸裂，刺耳晶鸣震彻矿道！一道身披晶化风衣的诡异身影循着魔力共鸣踏出岩影，周身锋锐晶针正缓缓浮起！"),
 					*CheckLine);
-				CustomAmbushBadge = TEXT("智力检定失败 · 精英伏击：工头 ×1 + 矿工 ×2！");
+				CustomAmbushBadge = TEXT("判定失败 · 精英伏击：侵蚀研究员 ×1");
 			}
 		}
 	}
 	else if (bLedger)
 	{
-		// Mine-Exclusive Event: Foreman's Black Ledger (foremanLedger)
-		// [PLACEHOLDER REWARD HOOK]: Rewards below use minimal placeholder grants until custom reward system plugs in.
+		// Mine-Exclusive Event: Foreman's Black Ledger (foremanLedger) — 2026-12-12 Excel alignment (T3/T3 + Choice 2 forced combat).
 		if (ChoiceIndex == 0)
 		{
-			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Intelligence, 30.0, Rng);
+			const auto CheckRes = RollEventCheck(EDungeonCheckAttribute::Intelligence, DungeonCheckTierStandardBasePct, Rng);
 			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
 			if (CheckRes.bSuccess)
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::RewardSouls;
-				const int64 PlaceholderSouls = static_cast<int64>(Rng.RandRange(35, 55) * 10);
-				Loot.Add({ FString(ColdSteelCurrency::Definition), PlaceholderSouls });
-				Loot.Add({ TEXT("enhancement_stone"), 1 });
+				Loot.Add({ TEXT("enhancement_stone"), ForemanLedgerTreasureStones });
+				Loot.Add({ FString(ColdSteelCurrency::Definition), ForemanLedgerTreasureSouls });
 				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n你顺着暗账夹页破译出仓库编号，撬开案下暗格取回了被私吞的工钱与封存物资——获得灵魂 ×%lld、强化石 ×1。"),
-					*CheckLine, PlaceholderSouls);
-				Result.SummaryBadge = FString::Printf(TEXT("智力检定成功 · 灵魂 ×%lld · 强化石 ×1"), PlaceholderSouls);
+					TEXT("%s\n\n你顺着泛黄账页间密密麻麻的暗记反复推演，终于破译出藏匿暗格的机关手法。撬开案下隐蔽夹层，工头生前私藏的宝藏静静映入眼帘。"),
+					*CheckLine);
+				Result.SummaryBadge = FString::Printf(TEXT("判定成功 · 获得强化石 ×%lld、灵魂 ×%lld"), ForemanLedgerTreasureStones, ForemanLedgerTreasureSouls);
 			}
 			else
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::TrapDebuff;
 				BlessingBuffId = TEXT("foremanDebtMark");
-				BlessingEffects.Add(TEXT("matkPercent"), -15.f);
+				BlessingEffects.Add(TEXT("atkPercent"), ForemanLedgerDebtAtkPct);
+				BlessingEffects.Add(TEXT("matkPercent"), ForemanLedgerDebtAtkPct);
 				StatusDurationSec = MineEventStatusDurationSec;
 				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n黑账页脚的暗红印泥骤然渗出阴寒怨念，一道冰冷铁印烙上你的手背——在接下来 10 分钟内陷入【工头债印】（魔法攻击 -15%%）！"),
+					TEXT("%s\n\n黑账页脚的暗红印泥骤然渗出刺骨阴寒，一道漆黑铁印凭空烙上你的手背，沉滞的债怨顺着脉络蔓延全身。"),
 					*CheckLine);
-				Result.SummaryBadge = TEXT("智力检定失败 · 附加减益：工头债印（魔攻 -15%，10 分钟）");
+				Result.SummaryBadge = TEXT("判定失败 · 附加减益「工头债印」（物攻/魔攻 -10%，10 分钟）");
 			}
 		}
-		else
+		else if (ChoiceIndex == 1)
 		{
-			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Spirit, 30.0, Rng);
+			const auto CheckRes = RollEventCheck(EDungeonCheckAttribute::Spirit, DungeonCheckTierStandardBasePct, Rng);
 			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
 			if (CheckRes.bSuccess)
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::RewardBlessing;
 				BlessingBuffId = TEXT("minerGratitude");
-				BlessingEffects.Add(TEXT("defPercent"), 15.f);
-				BlessingEffects.Add(TEXT("mdefPercent"), 15.f);
+				BlessingEffects.Add(TEXT("defPercent"), ForemanLedgerGratitudeDefPct);
+				BlessingEffects.Add(TEXT("mdefPercent"), ForemanLedgerGratitudeDefPct);
 				StatusDurationSec = MineEventStatusDurationSec;
 				RevealMapDepth = 3; // gamedev F-REVEAL-NODES: 矿工亡魂指引深层 3 层路线迷雾!
 				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n你稳住心神撕碎束缚矿工亡魂的卖身契，微暖的慰藉微光化作护佑环绕周身，残留意志更在脑海中勾勒出前方深层矿道走向——在接下来 10 分钟内获得【矿工谢意】（双防 +15%%），并揭开前方 3 层矿室迷雾！"),
+					TEXT("%s\n\n你稳住心神，以清明意志冲散纸页间缠绕的怨念，亲手将束缚亡魂的卖身契撕成碎屑。一道温润微光化作护佑环绕周身，残留意志更在脑海中勾勒出前方深处矿道的走向。"),
 					*CheckLine);
-				Result.SummaryBadge = TEXT("精神检定成功 · 矿工谢意（双防 +15%，10 分钟）· 揭示前方 3 层路线");
+				Result.SummaryBadge = TEXT("判定成功 · 获得「矿工谢意」（物防/魔防 +5%，10 分钟）· 侦察前方 3 层矿室");
 			}
 			else
 			{
-				Result.OutcomeType = EDungeonEventOutcomeType::TrapAmbush;
-				bEliteAmbush = true;
-				CustomAmbushNarrative = FString::Printf(
-					TEXT("%s\n\n账本铁链猛然绷断！凄厉哨声震彻岩壁，沉重铁靴踏碎黑暗——1 只暴怒的矿洞工头率领 2 只矿工从四周扑杀而来！"),
+				Result.OutcomeType = EDungeonEventOutcomeType::TrapDebuff;
+				BlessingBuffId = TEXT("foremanDebtMark");
+				BlessingEffects.Add(TEXT("atkPercent"), ForemanLedgerDebtAtkPct);
+				BlessingEffects.Add(TEXT("matkPercent"), ForemanLedgerDebtAtkPct);
+				StatusDurationSec = MineEventStatusDurationSec;
+				Result.ResultNarrative = FString::Printf(
+					TEXT("%s\n\n黑账纸页在灵压冲击下纹丝不动，反倒迸出一道刺骨反噬！暗红契文顺着指尖倒卷而上，冰冷沉滞的怨念烙印死死攀附在你的手背。"),
 					*CheckLine);
-				CustomAmbushBadge = TEXT("精神检定失败 · 精英伏击：工头 ×1 + 矿工 ×2！");
+				Result.SummaryBadge = TEXT("判定失败 · 附加减益「工头债印」（物攻/魔攻 -10%，10 分钟）");
 			}
+		}
+		else
+		{
+			// Choice 2: 「暴力撕毁账本」 — forced elite foreman ambush (1 Foreman + 2 Miners, locks room exit until cleared)
+			Result.OutcomeType = EDungeonEventOutcomeType::TrapAmbush;
+			bEliteAmbush = true;
+			CustomAmbushNarrative = TEXT("你一把扯断锈铁锁链，将整本黑账狠狠撕得粉碎！凄厉的哨声骤然在岩壁间炸响，沉重铁靴踏碎黑暗——暴怒的矿洞工头已率领手下从四周合围而来！");
+			CustomAmbushBadge = TEXT("暴力撕毁 · 精英伏击：工头 ×1 + 矿工 ×2");
 		}
 	}
 	else if (bCart)
 	{
-		// Mine-Exclusive Event: Abandoned Derailed Ore Cart (abandonedOreCart)
-		// [PLACEHOLDER REWARD HOOK]: Rewards below use minimal placeholder grants until custom reward system plugs in.
+		// Mine-Exclusive Event: Abandoned Derailed Ore Cart (abandonedOreCart) — 2026-12-12 Excel alignment (T2/T2).
 		if (ChoiceIndex == 0)
 		{
-			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Strength, 40.0, Rng);
+			const auto CheckRes = RollEventCheck(EDungeonCheckAttribute::Strength, DungeonCheckTierEasyBasePct, Rng);
 			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
 			if (CheckRes.bSuccess)
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::RewardEnhancementStone;
-				const int64 PlaceholderSouls = static_cast<int64>(Rng.RandRange(14, 22) * 10);
-				Loot.Add({ TEXT("enhancement_stone"), 1 });
-				Loot.Add({ FString(ColdSteelCurrency::Definition), PlaceholderSouls });
+				Loot.Add({ TEXT("enhancement_stone"), OreCartSuccessStones });
+				Loot.Add({ TEXT("magic_crystal_ore"), OreCartSuccessMagicOre });
 				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n你咬紧牙关将沉重的脱轨铁车撬离断轨，顺利拉出压在车底的工具箱——获得了强化石 ×1、灵魂 ×%lld。"),
-					*CheckLine, PlaceholderSouls);
-				Result.SummaryBadge = FString::Printf(TEXT("力量检定成功 · 强化石 ×1 · 灵魂 ×%lld"), PlaceholderSouls);
+					TEXT("%s\n\n你咬紧牙关借着断木发力，沉重的铁木车斗在刺耳摩擦声中缓缓抬离枕木。你趁机拉出压在车底的铁皮工具箱，掀开卡扣，从中取走了留存完好的物品。"),
+					*CheckLine);
+				Result.SummaryBadge = FString::Printf(TEXT("判定成功 · 获得强化石 ×%lld、魔晶矿 ×%lld"), OreCartSuccessStones, OreCartSuccessMagicOre);
 			}
 			else
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::TrapTrueDamage;
 				TrapTrueDamageRatio = OreCartTrapTrueDamageRatio;
 				CustomTrapNarrative = FString::Printf(
-					TEXT("%s\n\n生锈的矿车车轴突然崩断，倾覆的沉重矿岩砸落下来！"),
+					TEXT("%s\n\n生锈的矿车车轴在重压下突然崩断！倾斜的车斗轰然滑落，崩塌的矿岩狠狠砸在身上。"),
 					*CheckLine);
-				CustomTrapBadge = TEXT("力量检定失败 · 砸伤真伤（最大生命 10%）");
+				CustomTrapBadge = TEXT("判定失败 · 砸伤真伤（最大生命 15%）");
 			}
 		}
 		else
 		{
-			const auto CheckRes = DungeonAttributeCheck::ExecuteRoll(Model, EDungeonCheckAttribute::Spirit, 45.0, Rng);
+			const auto CheckRes = RollEventCheck(EDungeonCheckAttribute::Spirit, DungeonCheckTierEasyBasePct, Rng);
 			const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
 			if (CheckRes.bSuccess)
 			{
-				Result.OutcomeType = EDungeonEventOutcomeType::RewardPotion;
-				Loot.Add({ TEXT("hp_potion_medium"), 1 });
+				Result.OutcomeType = EDungeonEventOutcomeType::RewardEnhancementStone;
+				Loot.Add({ TEXT("enhancement_stone"), OreCartSuccessStones });
+				Loot.Add({ TEXT("magic_crystal_ore"), OreCartSuccessMagicOre });
 				Result.ResultNarrative = FString::Printf(
-					TEXT("%s\n\n你静心辨别出抓挠声只是松动矿石滑落所致，避开险情并从车斗夹缝中安全取出了中级生命药水 ×1。"),
+					TEXT("%s\n\n你屏息凝神辨明那阵细微抓挠不过是松动碎岩滑落所致，避开失稳的矿渣堆，从车斗暗格里安然摸出了几件留存完好的物品。"),
 					*CheckLine);
-				Result.SummaryBadge = TEXT("精神检定成功 · 获得中级生命药水 ×1");
+				Result.SummaryBadge = FString::Printf(TEXT("判定成功 · 获得强化石 ×%lld、魔晶矿 ×%lld"), OreCartSuccessStones, OreCartSuccessMagicOre);
 			}
 			else
 			{
 				Result.OutcomeType = EDungeonEventOutcomeType::TrapAmbush;
 				bEliteAmbush = false;
 				CustomAmbushNarrative = FString::Printf(
-					TEXT("%s\n\n抓挠声并非矿石滑落！暗处数道黑影骤然扑出，2 只矿工与 1 只提灯矿工封住了你的退路！"),
+					TEXT("%s\n\n那阵抓挠声根本不是碎岩滑落！车底暗影骤然翻涌，数道枯槁身影嘶吼着从矿道四周猛扑而出！"),
 					*CheckLine);
-				CustomAmbushBadge = TEXT("精神检定失败 · 遭遇矿工伏击！");
+				CustomAmbushBadge = TEXT("判定失败 · 遭遇伏击：2 只矿工 + 1 只提灯矿工");
 			}
 		}
 	}
 	else if (bDemon)
 	{
 		// Ancient Succubus Demon Statue: Sacrifice 30% current HP & MP (strictly non-lethal, min 1 HP)
-		// Choice 0: 10-minute Demon War Pact (+35% ATK / +35% MATK)
-		// Choice 1: Abyssal Bounty (Enhancement Stone x4 + Souls x450)
+		// Choice 0: 10-minute Demon War Pact (+20% ATK / +20% MATK)
+		// Choice 1: Abyssal Bounty (Enhancement Stone x4 — souls removed 2026-12-11)
+		// Choice 2: Refuse the pact -> 2 miners engage in a forced fight
 		Result.OutcomeType = EDungeonEventOutcomeType::RewardDemonPact;
 		if (ChoiceIndex == 0)
 		{
 			bDemonApplyWarPact = true;
+			StatusDurationSec = DemonPrayerDurationSec;
 			BlessingBuffId = TEXT("demonPrayer");
-			BlessingEffects.Add(TEXT("atkPercent"), 35.f);
-			BlessingEffects.Add(TEXT("matkPercent"), 35.f);
+			BlessingEffects.Add(TEXT("atkPercent"), DemonPactAtkPct);
+			BlessingEffects.Add(TEXT("matkPercent"), DemonPactAtkPct);
+		}
+		else if (ChoiceIndex == 1)
+		{
+			Loot.Add({ TEXT("enhancement_stone"), DemonBountyStones });
 		}
 		else
 		{
-			Loot.Add({ TEXT("enhancement_stone"), 4 });
-			Loot.Add({ FString(ColdSteelCurrency::Definition), 450 });
+			// Refusal is an act, not a leave: the statue forces a 2-miner encounter.
+			// No blood sacrifice is taken because OutcomeType switches to TrapAmbush (bypassing RewardDemonPact).
+			bDemonRefusalFight = true;
+			Result.OutcomeType = EDungeonEventOutcomeType::TrapAmbush;
+			CustomAmbushNarrative = TEXT("你拂袖拒绝，转身欲走——八角石座上的深渊契文骤然泛起暗红血光！沉重脚步自矿道暗影里踏出，被契约驱使的身影横刃拦住了你的去路，出口铁闸门随之轰然落下。");
+			CustomAmbushBadge = TEXT("拒绝契约 · 2 只矿工强行遭遇战（封锁出入口）");
 		}
 	}
 	else if (bGoddess)
@@ -4320,28 +4908,117 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 		if (ChoiceIndex == 0)
 		{
 			BlessingBuffId = TEXT("goddessWarBless");
-			BlessingEffects.Add(TEXT("atkPercent"), 18.f);
-			BlessingEffects.Add(TEXT("matkPercent"), 18.f);
-			Result.ResultNarrative = TEXT("暖金色的神辉自女神像双眸流淌而出，沿着双臂渗入兵刃与法印——战意如焰升腾！你在接下来 10 分钟内获得【女神·战辉赐福】（物理攻击 +18%、魔法攻击 +18%）。");
-			Result.SummaryBadge = TEXT("获得祝福：女神·战辉赐福（物攻/魔攻 +18%，持续 10 分钟）");
+			BlessingEffects.Add(TEXT("atkPercent"), GoddessWarAtkPct);
+			BlessingEffects.Add(TEXT("matkPercent"), GoddessWarAtkPct);
+			Result.ResultNarrative = TEXT("暖金色的圣辉自女神像双眸流淌而出，沿着双臂缓缓渗入兵刃与法印之间，一股炽烈而沉稳的战意自胸腔升腾而起。");
+			Result.SummaryBadge = FString::Printf(
+				TEXT("获得祝福 · 女神·战辉赐福（物攻/魔攻 +%d%%，持续 10 分钟）"),
+				FMath::RoundToInt(GoddessWarAtkPct));
 		}
 		else if (ChoiceIndex == 1)
 		{
 			BlessingBuffId = TEXT("goddessAegisBless");
-			BlessingEffects.Add(TEXT("defPercent"), 20.f);
-			BlessingEffects.Add(TEXT("mdefPercent"), 20.f);
-			BlessingEffects.Add(TEXT("hpRegenFlat"), 3.f);
-			Result.ResultNarrative = TEXT("柔和而坚定的圣光如薄纱覆满甲胄，疲惫与伤痛在温润辉光中悄然抚平——你在接下来 10 分钟内获得【女神·圣佑庇护】（物理防御 +20%、魔法防御 +20%、生命恢复 +3/秒）。");
-			Result.SummaryBadge = TEXT("获得祝福：女神·圣佑庇护（双防 +20% · 回血 +3/秒，持续 10 分钟）");
+			BlessingEffects.Add(TEXT("defPercent"), GoddessAegisDefPct);
+			BlessingEffects.Add(TEXT("mdefPercent"), GoddessAegisDefPct);
+			Result.ResultNarrative = TEXT("柔和而坚定的圣光如薄纱般覆满肩甲，连日跋涉积攒的疲惫与痛楚在温润辉光中悄然抚平，周身仿佛凝起一层无形壁垒。");
+			Result.SummaryBadge = FString::Printf(
+				TEXT("获得祝福 · 女神·圣佑庇护（物防/魔防 +%d%%，持续 10 分钟）"),
+				FMath::RoundToInt(GoddessAegisDefPct));
 		}
 		else
 		{
 			BlessingBuffId = TEXT("goddessHuntBless");
-			BlessingEffects.Add(TEXT("moveSpeedPercent"), 12.f);
-			BlessingEffects.Add(TEXT("mpRegenPercent"), 35.f);
-			BlessingEffects.Add(TEXT("staminaRegenPercent"), 35.f);
-			Result.ResultNarrative = TEXT("清冽如月光的风息环绕双足，呼吸骤然轻盈，魔力与体力源源不绝地涌回脉络——你在接下来 10 分钟内获得【女神·狩月灵佑】（移动速度 +12%、魔力恢复 +35%、体力恢复 +35%）。");
-			Result.SummaryBadge = TEXT("获得祝福：女神·狩月灵佑（移速 +12% · 回蓝/回体 +35%，持续 10 分钟）");
+			BlessingEffects.Add(TEXT("moveSpeedPercent"), GoddessHuntMovePct);
+			BlessingEffects.Add(TEXT("mpRegenPercent"), GoddessHuntRegenPct);
+			BlessingEffects.Add(TEXT("staminaRegenPercent"), GoddessHuntRegenPct);
+			Result.ResultNarrative = TEXT("清冽如月华的微风悄然环绕双足，呼吸骤然变得轻盈悠长，源源不绝的生机沿着脉络缓缓回涌。");
+			Result.SummaryBadge = FString::Printf(
+				TEXT("获得祝福 · 女神·狩月灵佑（移速 +%d%% · 体力/魔法恢复速度 +%d%%，持续 10 分钟）"),
+				FMath::RoundToInt(GoddessHuntMovePct),
+				FMath::RoundToInt(GoddessHuntRegenPct));
+		}
+	}
+	else if (bSupplyPile)
+	{
+		// Supply Pile (冒险者遗物) — 2026-12-12 Excel alignment (T1/T2, pure scene prose + concrete SummaryBadge).
+		const bool bCrateChoice = (ChoiceIndex == 1);
+		const EDungeonCheckAttribute CheckAttr = bCrateChoice ? EDungeonCheckAttribute::Strength : EDungeonCheckAttribute::Agility;
+		const double CheckBase = bCrateChoice ? DungeonCheckTierEasyBasePct : DungeonCheckTierTrivialBasePct;
+		const auto CheckRes = RollEventCheck(CheckAttr, CheckBase, Rng);
+		const FString CheckLine = DungeonAttributeCheck::FormatResultLine(CheckRes);
+
+		if (CheckRes.bSuccess)
+		{
+			Result.OutcomeType = EDungeonEventOutcomeType::RewardPotion;
+			// Roll 2 independent random health potions (never mana variants): 50% basic / 32% medium / 14% high / 4% special.
+			auto RollRandomHpPotion = [&Rng]() -> FString
+			{
+				const float R = Rng.FRand();
+				if (R < 0.50f) return TEXT("hp_potion");
+				if (R < 0.82f) return TEXT("hp_potion_medium");
+				if (R < 0.96f) return TEXT("hp_potion_high");
+				return TEXT("hp_potion_special");
+			};
+			TArray<TPair<FString, int64>> RolledPotions;
+			for (int64 p = 0; p < SupplyPilePotionCount; ++p)
+			{
+				const FString PotionId = RollRandomHpPotion();
+				bool bMerged = false;
+				for (TPair<FString, int64>& Entry : RolledPotions)
+				{
+					if (Entry.Key == PotionId)
+					{
+						++Entry.Value;
+						bMerged = true;
+						break;
+					}
+				}
+				if (!bMerged)
+				{
+					RolledPotions.Add({ PotionId, 1 });
+				}
+			}
+			FString PotionSummary;
+			for (const TPair<FString, int64>& Entry : RolledPotions)
+			{
+				Loot.Add(Entry);
+				if (!PotionSummary.IsEmpty())
+				{
+					PotionSummary += TEXT("、");
+				}
+				PotionSummary += FString::Printf(TEXT("%s ×%lld"), *FriendlyItemDisplayName(Entry.Key), Entry.Value);
+			}
+
+			if (bCrateChoice)
+			{
+				Loot.Add({ TEXT("enhancement_stone"), SupplyPileStoneCount });
+				Result.ResultNarrative = FString::Printf(
+					TEXT("%s\n\n你用随身匕首沿着锈蚀铁扣一点点撬动，卡死的箱盖「咔」地弹开——夹层里整齐码着完好的补给，底层暗格中还压着几块沉甸甸的物件。"),
+					*CheckLine);
+				Result.SummaryBadge = FString::Printf(
+					TEXT("判定成功 · 获得 %s + 强化石 ×%lld"),
+					*PotionSummary, SupplyPileStoneCount);
+			}
+			else
+			{
+				Result.ResultNarrative = FString::Printf(
+					TEXT("%s\n\n你指尖贴着帆布缝隙缓缓摸索，避开了缠绕在铁箱扣环上的那根细若游丝的绊线，顺利掏出一只软木衬垫的小药匣——里面躺着密封完好的物品。"),
+					*CheckLine);
+				Result.SummaryBadge = FString::Printf(TEXT("判定成功 · 获得 %s"), *PotionSummary);
+			}
+		}
+		else
+		{
+			// Trap: 绊线被触发，10% 最大生命真实伤害（无拾取）。
+			Result.OutcomeType = EDungeonEventOutcomeType::TrapTrueDamage;
+			TrapTrueDamageRatio = TrapMaxHealthTrueDamageRatio;
+			CustomTrapNarrative = FString::Printf(
+				TEXT("%s\n\n%s你拨动了藏在铁箱扣环边缘的那根细若游丝的绊线——「铮」的一声脆响，铁皮包角的夹层猛地弹出一道锈钩，擦着你的手臂划出一道血口，箱中物件也随震动散落一地，再也无法辨认。"),
+				*CheckLine,
+				bCrateChoice ? TEXT("锈死的铁扣在蛮力下骤然崩断，连带扯动了整条绷紧的铁丝！\n\n") : TEXT(""));
+			CustomTrapBadge = FString::Printf(
+				TEXT("判定失败 · 受到 %d%% 最大生命真实伤害，一无所获"),
+				FMath::RoundToInt(TrapMaxHealthTrueDamageRatio * 100.f));
 		}
 	}
 	else if (bChest)
@@ -4353,133 +5030,26 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 			Result.OutcomeType = EDungeonEventOutcomeType::RewardSouls;
 			const int64 SoulAmount = static_cast<int64>(Rng.RandRange(22, 36) * 10);
 			Loot.Add({ FString(ColdSteelCurrency::Definition), SoulAmount });
-			Result.ResultNarrative = FString::Printf(
-				TEXT("沉重的铁木箱盖缓缓掀开，一团凝练的幽白魂火自暗绒衬垫间升腾而起，化作暖流汇入体内——你获得了 %lld 灵魂！"),
-				SoulAmount);
-			Result.SummaryBadge = FString::Printf(TEXT("获得奖励：灵魂 ×%lld"), SoulAmount);
+			Result.ResultNarrative = TEXT("沉重的铁木箱盖缓缓掀开，一团凝练的幽白微光自暗绒衬垫间升腾而起，化作温润暖流悄然汇入体内。");
+			Result.SummaryBadge = FString::Printf(TEXT("获得奖励 · 灵魂 ×%lld"), SoulAmount);
 		}
 		else if (Roll < 0.70f)
 		{
 			Result.OutcomeType = EDungeonEventOutcomeType::RewardEnhancementStone;
 			const int64 Qty = (Rng.FRand() < 0.45f) ? 3 : 2;
 			Loot.Add({ TEXT("enhancement_stone"), Qty });
-			Result.ResultNarrative = FString::Printf(
-				TEXT("锈蚀的古铜锁扣应声弹开，暗格绒布中整齐码放着未经开采损耗的精纯矿晶——你获得了强化石 ×%lld！"),
-				Qty);
-			Result.SummaryBadge = FString::Printf(TEXT("获得奖励：强化石 ×%lld"), Qty);
+			Result.ResultNarrative = TEXT("锈蚀的古铜锁扣应声弹开，暗格绒布中整齐码放着数枚未经开采损耗、仍泛着微光的精纯物件。");
+			Result.SummaryBadge = FString::Printf(TEXT("获得奖励 · 强化石 ×%lld"), Qty);
 		}
 		else
 		{
 			Result.OutcomeType = EDungeonEventOutcomeType::TrapAmbush;
-		}
-	}
-	else if (ChoiceIndex == 0)
-	{
-		if (Roll < 0.42f)
-		{
-			Result.OutcomeType = EDungeonEventOutcomeType::RewardPotion;
-			const bool bMana = (Rng.FRand() < 0.35f);
-			const FString PotionId = bMana ? TEXT("mp_potion_medium") : TEXT("hp_potion_medium");
-			const int64 Qty = (Rng.FRand() < 0.45f) ? 2 : 1;
-			Loot.Add({ PotionId, Qty });
-			const FString ItemName = FriendlyItemDisplayName(PotionId);
-			Result.ResultNarrative = FString::Printf(
-				TEXT("你小心拨开残破的斗篷与帆布夹层，在软木衬垫中找到了密封完好的%s ×%lld，瓶口蜡封仍未破裂。"),
-				*ItemName, Qty);
-			Result.SummaryBadge = FString::Printf(TEXT("获得奖励：%s ×%lld"), *ItemName, Qty);
-		}
-		else if (Roll < 0.77f)
-		{
-			Result.OutcomeType = EDungeonEventOutcomeType::RewardEnhancementStone;
-			const int64 Qty = (Rng.FRand() < 0.50f) ? 2 : 1;
-			Loot.Add({ TEXT("enhancement_stone"), Qty });
-			Result.ResultNarrative = FString::Printf(
-				TEXT("你在背包底部的皮袋中摸到几枚沉甸甸的晶石——抖落矿灰后，露出了闪烁冷辉的强化石 ×%lld。"),
-				Qty);
-			Result.SummaryBadge = FString::Printf(TEXT("获得奖励：强化石 ×%lld"), Qty);
-		}
-		else
-		{
-			Result.OutcomeType = EDungeonEventOutcomeType::TrapTrueDamage;
-		}
-	}
-	else
-	{
-		if (Roll < 0.50f)
-		{
-			Result.OutcomeType = EDungeonEventOutcomeType::RewardEnhancementStone;
-			const int64 Qty = (Rng.FRand() < 0.50f) ? 3 : 2;
-			Loot.Add({ TEXT("enhancement_stone"), Qty });
-			Result.ResultNarrative = FString::Printf(
-				TEXT("你用匕首撬开锈蚀的铁扣，夹层暗格随之弹开——绒布里整齐码放着强化石 ×%lld！"),
-				Qty);
-			Result.SummaryBadge = FString::Printf(TEXT("获得奖励：强化石 ×%lld"), Qty);
-		}
-		else if (Roll < 0.65f)
-		{
-			Result.OutcomeType = EDungeonEventOutcomeType::RewardPotion;
-			Loot.Add({ TEXT("hp_potion_medium"), 2 });
-			Loot.Add({ TEXT("mp_potion_medium"), 1 });
-			Result.ResultNarrative = TEXT("铁木箱的暗格比想象中稳固，里面藏着一支远征小队的应急药盒：中级生命药水 ×2、中级魔法药水 ×1。");
-			Result.SummaryBadge = TEXT("获得奖励：中级生命药水 ×2 · 中级魔法药水 ×1");
-		}
-		else
-		{
-			Result.OutcomeType = EDungeonEventOutcomeType::TrapTrueDamage;
+			CustomAmbushNarrative = TEXT("「铛」的一声刺耳铁响！箱盖下的警戒机括骤然击发，回音在死寂矿道里炸开——四周暗影瞬间骚动，沉重脚步声正朝你合围而来！");
+			CustomAmbushBadge = TEXT("遭遇伏击 · 周围刷新 2 只矿工与 1 只提灯矿工");
 		}
 	}
 
-	const FName ClaimKey = GetClaimKey();
-	const FString RunId = Model ? Model->ProfileView().DungeonRun.RunId : FString();
-
-	// Unified instant HP / MP restoration for sustain events (e.g. minersRationCache, exposedCrystalVein).
-	if (RestoreHealthMaxRatio > 0.f && Health && !Health->IsDead())
-	{
-		const float MaxHp = FMath::Max(1.f, Health->MaxHealth);
-		const float CurHp = FMath::Clamp(Health->Health, 0.f, MaxHp);
-		const float GainHp = FMath::Max(1.f, FMath::RoundToFloat(MaxHp * RestoreHealthMaxRatio));
-		const float NewHp = FMath::Min(MaxHp, CurHp + GainHp);
-		if (NewHp > CurHp + 0.01f)
-		{
-			Health->Health = NewHp;
-			Pawn->ForceNetUpdate();
-			if (Model)
-			{
-				Model->SyncRuntime();
-			}
-		}
-	}
-	if (RestoreManaMaxRatio > 0.f && Model)
-	{
-		Model->SyncRuntime();
-		FColdSteelProfile ManaState = Model->Snapshot();
-		const float MaxMp = static_cast<float>(UColdSteelStatusModel::ResourceMaximum(ManaState, /*Mana=*/true));
-		const float CurMp = FMath::Max(0.f, ManaState.Mana);
-		const float GainMp = FMath::Max(1.f, FMath::RoundToFloat(MaxMp * RestoreManaMaxRatio));
-		const float NewMp = FMath::Min(MaxMp, CurMp + GainMp);
-		if (NewMp > CurMp + 0.01f)
-		{
-			ManaState.Mana = NewMp;
-			Model->CommitState(MoveTemp(ManaState));
-		}
-	}
-	if (RestoreHydrationAmount > 0.f || RestoreSanityAmount > 0.f)
-	{
-		if (UFPSSurvivalComponent* Survival = Pawn->FindComponentByClass<UFPSSurvivalComponent>())
-		{
-			Survival->RestoreResources(0.f, RestoreHydrationAmount, RestoreSanityAmount);
-			Pawn->ForceNetUpdate();
-		}
-	}
-	if (bClearPoison)
-	{
-		if (UMaggotPoisonComponent* PoisonComp = Pawn->FindComponentByClass<UMaggotPoisonComponent>())
-		{
-			PoisonComp->ClearPoison();
-			Pawn->ForceNetUpdate();
-		}
-	}
-
+	const float HealthBefore = Health->Health;
 	if (Result.OutcomeType == EDungeonEventOutcomeType::RewardDemonPact)
 	{
 		// Non-lethal 30% current HP & MP blood/mana sacrifice (always leaves >= 1 HP!)
@@ -4495,133 +5065,53 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 		}
 		Result.TrueDamageDealt = HpSacrificed;
 
-		float MpSacrificed = 0.f;
-		if (Model)
-		{
-			Model->SyncRuntime();
-			FColdSteelProfile ManaState = Model->Snapshot();
-			const float CurMp = FMath::Max(0.f, ManaState.Mana);
-			MpSacrificed = FMath::FloorToFloat(CurMp * DemonSacrificeCurrentRatio);
-			if (MpSacrificed >= 1.f)
-			{
-				ManaState.Mana = FMath::Max(0.f, CurMp - MpSacrificed);
-				Model->CommitState(MoveTemp(ManaState));
-			}
-		}
-
-		bool bRewarded = false;
-		if (bDemonApplyWarPact && Model && !BlessingBuffId.IsNone())
-		{
-			bRewarded = Model->ApplyDungeonTimedBuff(BlessingBuffId, BlessingEffects, DemonPrayerDurationSec);
-			if (!RunId.IsEmpty())
-			{
-				Model->SyncRuntime();
-				FColdSteelProfile State = Model->Snapshot();
-				if (!State.DungeonRun.Claimed.Contains(ClaimKey))
-				{
-					State.DungeonRun.Claimed.Add(ClaimKey);
-					Model->CommitState(MoveTemp(State));
-				}
-			}
-		}
-		else if (Loot.Num() > 0 && Model)
-		{
-			if (!RunId.IsEmpty())
-			{
-				bRewarded = Model->GrantDungeonReward(RunId, ClaimKey, Loot, GetActorLocation());
-			}
-			else
-			{
-				bRewarded = true;
-				for (const TPair<FString, int64>& Entry : Loot)
-				{
-					if (ColdSteelCurrency::IsCurrency(Entry.Key))
-					{
-						bRewarded &= Model->GrantSouls(Entry.Value);
-					}
-					else
-					{
-						bRewarded &= Model->AddItem(Entry.Key, Entry.Value);
-					}
-				}
-			}
-		}
+		ManaCost = FMath::FloorToFloat(FMath::Max(0.f, Model->ProfileView().Mana) * DemonSacrificeCurrentRatio);
 
 		const int32 RoundedHp = FMath::RoundToInt(HpSacrificed);
-		const int32 RoundedMp = FMath::RoundToInt(MpSacrificed);
+		const int32 RoundedMp = FMath::RoundToInt(ManaCost);
+		const int32 PactAtkPctInt = FMath::RoundToInt(DemonPactAtkPct);
 		if (bDemonApplyWarPact)
 		{
-			Result.ResultNarrative = FString::Printf(
-				TEXT("暗红血石骤然沸燃！一缕冰冷剧痛自心口抽离（献祭 %d 生命、%d 魔力），随之奔涌而入的却是狂暴炽烈的深渊魔焰——你在接下来 10 分钟内获得【恶魔·战契祈祷】（物理攻击 +35%%、魔法攻击 +35%%）！"),
-				RoundedHp, RoundedMp);
+			Result.ResultNarrative = TEXT("暗红血石骤然沸燃！一缕刺骨寒意自心口抽离，随之倒灌而入的却是狂暴炽烈的深渊魔焰，血管仿佛在漆黑契文的灼烧下轰鸣沸腾。");
 			Result.SummaryBadge = FString::Printf(
-				TEXT("献祭 %d血/%d蓝 · 获得恶魔战契（物攻/魔攻 +35%%，10 分钟）"),
-				RoundedHp, RoundedMp);
+				TEXT("献祭 %d血/%d蓝 · 获得恶魔·战契祈祷（物攻/魔攻 +%d%%，持续 10 分钟）"),
+				RoundedHp, RoundedMp, PactAtkPctInt);
 		}
 		else
 		{
-			Result.ResultNarrative = FString::Printf(
-				TEXT("血石圣杯吞下你的献祭（消耗 %d 生命、%d 魔力），杯底暗焰翻涌凝结成沉甸甸的深渊重礼——你获得了强化石 ×4、灵魂 ×450！"),
-				RoundedHp, RoundedMp);
+			Result.ResultNarrative = TEXT("血石圣杯悄然吞下你的血气与灵力，杯底暗焰翻涌凝结，片刻后在冰冷石座上析出几枚泛着微光的沉重物件。");
 			Result.SummaryBadge = FString::Printf(
-				TEXT("献祭 %d血/%d蓝 · 获得强化石 ×4、灵魂 ×450"),
-				RoundedHp, RoundedMp);
+				TEXT("献祭 %d血/%d蓝 · 获得强化石 ×%lld"),
+				RoundedHp, RoundedMp, DemonBountyStones);
 		}
-	}
-	else if ((Result.OutcomeType == EDungeonEventOutcomeType::RewardBlessing || Result.OutcomeType == EDungeonEventOutcomeType::TrapDebuff)
-		&& !BlessingBuffId.IsNone() && Model)
-	{
-		bool bApplied = Model->ApplyDungeonTimedBuff(BlessingBuffId, BlessingEffects, StatusDurationSec);
-		if (Loot.Num() > 0)
-		{
-			if (!RunId.IsEmpty())
-			{
-				bApplied |= Model->GrantDungeonReward(RunId, ClaimKey, Loot, GetActorLocation());
-			}
-			else
-			{
-				for (const TPair<FString, int64>& Entry : Loot)
-				{
-					if (ColdSteelCurrency::IsCurrency(Entry.Key))
-					{
-						bApplied |= Model->GrantSouls(Entry.Value);
-					}
-					else
-					{
-						bApplied |= Model->AddItem(Entry.Key, Entry.Value);
-					}
-				}
-			}
-		}
-		else if (!RunId.IsEmpty())
-		{
-			Model->SyncRuntime();
-			FColdSteelProfile State = Model->Snapshot();
-			if (!State.DungeonRun.Claimed.Contains(ClaimKey))
-			{
-				State.DungeonRun.Claimed.Add(ClaimKey);
-				Model->CommitState(MoveTemp(State));
-			}
-		}
-		(void)bApplied;
 	}
 	else if (Result.OutcomeType == EDungeonEventOutcomeType::TrapAmbush)
 	{
-		SpawnAmbushSquad(Pawn, bEliteAmbush, bLightAmbush, bOreSpiderAmbush);
-
-		if (Model && !RunId.IsEmpty())
+		if (bMirrorPhantomBossFight)
 		{
-			Model->SyncRuntime();
-			FColdSteelProfile State = Model->Snapshot();
-			if (!State.DungeonRun.Claimed.Contains(ClaimKey))
-			{
-				State.DungeonRun.Claimed.Add(ClaimKey);
-				Model->CommitState(MoveTemp(State));
-			}
+			SpawnMirrorPhantomBoss(Pawn);
+			CombatObjective = TEXT("击败首领「镜中虚影」以开启来路与出口门禁");
+		}
+		else if (bDemonRefusalFight)
+		{
+			// 「拒绝契约」— statue forces a 2-miner encounter; gates seal until the room is cleared.
+			SpawnDemonRefusalSquad(Pawn);
+			CombatObjective = TEXT("击杀深渊契约驱使的 2 只矿工以开启来路与出口门禁");
+		}
+		else
+		{
+			SpawnAmbushSquad(Pawn, bEliteAmbush, bLightAmbush, bOreSpiderAmbush, bResearcherAmbush);
 		}
 
+		if (SpawnedAmbushMonsters.Num() == PreviousMonsterCount
+			|| (bDemonRefusalFight && SpawnedAmbushMonsters.Num() - PreviousMonsterCount != DemonRefusalMinerCount)
+			|| !SpawnedAmbushMonsters.Last().IsValid())
+		{
+			DiscardEncounter();
+			return NotSettled();
+		}
 		Result.ResultNarrative = CustomAmbushNarrative.IsEmpty()
-			? TEXT("「铛」的一声刺耳铁响！箱盖下的警戒机关骤然触发，暗影中冲出 2 只矿工与 1 只提灯矿工！")
+			? TEXT("「铛」的一声刺耳铁响！箱盖下的警戒机关骤然触发，暗影中冲出一群矿工！")
 			: CustomAmbushNarrative;
 		Result.SummaryBadge = CustomAmbushBadge.IsEmpty()
 			? TEXT("遭遇伏击 · 周围刷新 2 只矿工与 1 只提灯矿工！")
@@ -4629,115 +5119,56 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 	}
 	else if (Result.OutcomeType == EDungeonEventOutcomeType::TrapTrueDamage)
 	{
-		float RawDamage = 20.f;
-		float DealtDamage = 0.f;
-		if (Health)
-		{
-			RawDamage = FMath::Max(1.f, FMath::RoundToFloat(Health->MaxHealth * TrapTrueDamageRatio));
-			DealtDamage = Health->ApplyTrueDamage(RawDamage, this);
-		}
-		Result.TrueDamageDealt = DealtDamage > 0.f ? DealtDamage : RawDamage;
+		const float RawDamage = FMath::Max(1.f, FMath::RoundToFloat(Health->MaxHealth * TrapTrueDamageRatio));
+		Result.TrueDamageDealt = Health->ApplyTrueDamage(RawDamage, this);
 
-		bool bAppliedCompanionDebuff = false;
-		if (!BlessingBuffId.IsNone() && Model)
-		{
-			bAppliedCompanionDebuff = Model->ApplyDungeonTimedBuff(BlessingBuffId, BlessingEffects, StatusDurationSec);
-		}
-		if (Loot.Num() > 0 && Model)
-		{
-			if (!RunId.IsEmpty())
-			{
-				bAppliedCompanionDebuff |= Model->GrantDungeonReward(RunId, ClaimKey, Loot, GetActorLocation());
-			}
-			else
-			{
-				for (const TPair<FString, int64>& Entry : Loot)
-				{
-					if (ColdSteelCurrency::IsCurrency(Entry.Key))
-					{
-						bAppliedCompanionDebuff |= Model->GrantSouls(Entry.Value);
-					}
-					else
-					{
-						bAppliedCompanionDebuff |= Model->AddItem(Entry.Key, Entry.Value);
-					}
-				}
-			}
-		}
-
-		if (Model && !RunId.IsEmpty())
-		{
-			Model->SyncRuntime();
-			FColdSteelProfile State = Model->Snapshot();
-			if (!State.DungeonRun.Claimed.Contains(ClaimKey))
-			{
-				State.DungeonRun.Claimed.Add(ClaimKey);
-				Model->CommitState(MoveTemp(State));
-			}
-		}
-
-		(void)bAppliedCompanionDebuff;
 		const int32 RoundedDmg = FMath::RoundToInt(Result.TrueDamageDealt);
 		const int32 PctInt = FMath::RoundToInt(TrapTrueDamageRatio * 100.f);
 		if (!CustomTrapNarrative.IsEmpty())
 		{
-			Result.ResultNarrative = FString::Printf(
-				TEXT("%s\n你受到了 %d 点真实伤害（最大生命的 %d%%）！"),
-				*CustomTrapNarrative, RoundedDmg, PctInt);
+			// Keep ResultNarrative strictly event prose (no mechanical damage numbers appended); exact damage stays in SummaryBadge.
+			Result.ResultNarrative = CustomTrapNarrative;
 			Result.SummaryBadge = CustomTrapBadge.IsEmpty()
-				? FString::Printf(TEXT("检定失败 · 受到 %d 点真实伤害（最大生命 %d%%）"), RoundedDmg, PctInt)
+				? FString::Printf(TEXT("判定失败 · 受到 %d 点真实伤害（最大生命 %d%%）"), RoundedDmg, PctInt)
 				: CustomTrapBadge;
 		}
 		else
 		{
-			Result.ResultNarrative = FString::Printf(
-				TEXT("「咔哒」一声脆响！隐藏在铁箱扣环下的弹簧机括骤然击发，数枚淬寒铁针穿透护甲直击要害——你受到了 %d 点真实伤害（最大生命的 %d%%）！"),
-				RoundedDmg, PctInt);
+			Result.ResultNarrative = TEXT("「咔哒」一声脆响！隐藏在铁箱扣环下的弹簧机括骤然击发，数枚淬寒铁针穿透护甲直击要害。");
 			Result.SummaryBadge = FString::Printf(TEXT("遭遇陷阱 · 受到 %d 点真实伤害（最大生命 %d%%）"), RoundedDmg, PctInt);
 		}
 	}
-	else if (Loot.Num() > 0 && Model)
-	{
-		bool bGranted = false;
-		if (!RunId.IsEmpty())
-		{
-			bGranted = Model->GrantDungeonReward(RunId, ClaimKey, Loot, GetActorLocation());
-		}
-		else
-		{
-			bGranted = true;
-			for (const TPair<FString, int64>& Entry : Loot)
-			{
-				if (ColdSteelCurrency::IsCurrency(Entry.Key))
-				{
-					if (!Model->GrantSouls(Entry.Value))
-					{
-						bGranted = false;
-					}
-				}
-				else if (!Model->AddItem(Entry.Key, Entry.Value))
-				{
-					bGranted = false;
-				}
-			}
-		}
 
-		(void)bGranted;
-	}
-	else if (Model && !RunId.IsEmpty())
+	if (!CommitEventProfile(true))
 	{
-		// Heal-only / no-loot outcomes (e.g. minersRationCache safe ration heal or damp-wood consolation heal) still record ClaimKey!
-		Model->SyncRuntime();
-		FColdSteelProfile State = Model->Snapshot();
-		if (!State.DungeonRun.Claimed.Contains(ClaimKey))
+		UE_LOG(LogTemp, Warning, TEXT("[DungeonRandomEvent] Profile commit rejected: %s in %s"), *EventId.ToString(), *RoomCode);
+		if (Result.OutcomeType == EDungeonEventOutcomeType::TrapAmbush) DiscardEncounter();
+		// Only undo this event's nonlethal loss. Do not rewind death, revival or a different pawn.
+		if (Result.TrueDamageDealt > 0.f && Model->RuntimePawn() == Pawn && !Health->IsDead()
+			&& FMath::IsNearlyEqual(Health->Health, HealthBefore - Result.TrueDamageDealt, 0.01f))
 		{
-			State.DungeonRun.Claimed.Add(ClaimKey);
-			Model->CommitState(MoveTemp(State));
+			Health->Health = HealthBefore;
+			Model->SyncRuntime();
+			Pawn->ForceNetUpdate();
 		}
+		return NotSettled();
 	}
 
-	CompletedPlayerKeys.Add(PlayerKey);
 	bConsumedOnServer = true;
+	if (Result.OutcomeType == EDungeonEventOutcomeType::TrapAmbush) LockEncounter(CombatObjective);
+	if (bClearPoison)
+	{
+		if (auto* Poison = Pawn->FindComponentByClass<UMaggotPoisonComponent>())
+		{
+			Poison->ClearPoison();
+			Pawn->ForceNetUpdate();
+		}
+	}
+	if (bShatterEerieMirror)
+	{
+		bMirrorShattered = true;
+		RefreshEerieMirrorVisuals(/*bJustShattered=*/true);
+	}
 	if (bStokeCampfire)
 	{
 		bCampfireStoked = true;
@@ -4748,43 +5179,23 @@ FDungeonEventResolution ADungeonRandomEventNode::ResolveChoiceOnAuthority(APlaye
 		bShrineBrazierLit = true;
 		RefreshCampfireVisuals();
 	}
-	if (bConsumedCarriedOffering && Model)
-	{
-		if (auto* Char = Cast<AFPSGAMECharacter>(Pawn))
-		{
-			// Immediately refresh 1P/3P held gear so sacrificing an equipped wooden torch (Place==1) never leaves a ghost torch.
-			Char->ApplyColdSteelProfile(Model);
-		}
-	}
-
-	// Unified authoritative sync for remote guest clients: bump CampfireInventoryRevision so the guest's
-	// OnRep_MirrorBlob partial merge deterministically adopts server-granted items, consumed offerings,
-	// mana changes, timed FormulaBuffs, and Claimed flags in one single atomic mirror push!
-	if (Model && !PC->IsLocalController())
-	{
-		if (auto* PS = PC->GetPlayerState<AColdSteelPlayerState>())
-		{
-			Model->SyncRuntime();
-			FColdSteelProfile RevState = Model->Snapshot();
-			++RevState.CampfireInventoryRevision;
-			Model->CommitState(MoveTemp(RevState));
-			PS->NotifyWarehouseUpgradeCommitted();
-		}
-	}
-
 	Result.RevealedMapDepth = RevealMapDepth;
 	if (RevealMapDepth > 0)
 	{
 		if (UWorld* World = GetWorld())
 		{
 			// Broadcast map scout reveal to OTHER teammates in the dungeon (without auto-opening their map mid-combat!).
-			// The initiating player (PC) receives ClientRevealDungeonMapNodes with bAutoOpenMap=true right after ClientDungeonRandomEventResult.
+			// The initiating player's result RPC carries the reveal and originating dialogue ID.
 			const FString EventTitle = GetDisplayName();
+			const bool bStreamedDungeon = UDungeonRoomSubsystem::Supports(World);
 			for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
 			{
 				if (auto* FPSPC = Cast<AFPSGAMEPlayerController>(It->Get()); FPSPC && FPSPC != PC)
 				{
-					FPSPC->ClientRevealDungeonMapNodes(RevealMapDepth, /*bAutoOpenMap=*/false, EventTitle, Result.SummaryBadge);
+					const auto* Teammate = FPSPC->GetPlayerState<AColdSteelPlayerState>();
+					if (!FPSPC->GetPawn() || (Teammate && Teammate->RoomTransferToken.IsValid())
+						|| (bStreamedDungeon && !UDungeonRoomSubsystem::IsDungeonPawn(FPSPC->GetPawn()))) continue;
+					FPSPC->ClientRevealDungeonMapNodes(RevealMapDepth, /*bAutoOpenMap=*/false, EventTitle, FString());
 				}
 			}
 		}

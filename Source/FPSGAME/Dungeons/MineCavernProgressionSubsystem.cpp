@@ -3,6 +3,7 @@
 #include "DungeonRandomEventNode.h"
 #include "MineCavernDungeonGenerator.h"
 #include "MineCavernPortcullisGate.h"
+#include "../Monsters/MonsterCombatComponent.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
@@ -294,6 +295,30 @@ void UMineCavernProgressionSubsystem::RegisterRoomGate(FName RoomCode, AMineCave
 	}
 }
 
+bool UMineCavernProgressionSubsystem::HasRoomEntryGate(FName RoomCode) const
+{
+	if (const FRoomRuntimeBinding* Binding = RoomBindings.Find(RoomCode))
+	{
+		return Binding->EntryGate.IsValid();
+	}
+	return false;
+}
+
+bool UMineCavernProgressionSubsystem::HasRoomExitGates(FName RoomCode) const
+{
+	if (const FRoomRuntimeBinding* Binding = RoomBindings.Find(RoomCode))
+	{
+		for (const TWeakObjectPtr<AMineCavernPortcullisGate>& G : Binding->ExitGates)
+		{
+			if (G.IsValid())
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 void UMineCavernProgressionSubsystem::RegisterBossRewardPortcullis(UStaticMeshComponent* LeafComp)
 {
 	BossRewardLeafComp = LeafComp;
@@ -360,10 +385,20 @@ void UMineCavernProgressionSubsystem::NotifyCrimsonEventResolved(FName RoomCode,
 	{
 		return;
 	}
+	bool bStillInEventCombat = false;
 	if (FMineCavernRoomProgressRep* Prog = FindProgressMutable(RoomCode))
 	{
 		Prog->bEventResolved = true;
+		bStillInEventCombat = Prog->bEventCombatLocked;
 		PushProgressToGenerator();
+	}
+
+	// If resolving this crimson event spawned an ambush wave, keep gates sealed until all monsters in the room are cleared!
+	if (bStillInEventCombat)
+	{
+		UE_LOG(LogTemp, Display, TEXT("[MineCavernProgression] Crimson event resolved in %s while event combat active -> keeping gates sealed until room cleared!"),
+			*RoomCode.ToString());
+		return;
 	}
 
 	if (FRoomRuntimeBinding* Binding = RoomBindings.Find(RoomCode))
@@ -381,6 +416,124 @@ void UMineCavernProgressionSubsystem::NotifyCrimsonEventResolved(FName RoomCode,
 			}
 		}
 	}
+}
+
+void UMineCavernProgressionSubsystem::LockRoomExitForEventCombat(
+	FName RoomCode,
+	const FText& ObjectiveText,
+	const TArray<AActor*>& TrackedEnemies)
+{
+	if (RoomCode.IsNone()) return;
+
+	// Ensure BOTH incoming Entry (来路入口) and Exit iron portcullis gates exist before slamming them shut!
+	if (BoundGenerator.IsValid())
+	{
+		BoundGenerator->EnsureRoomCombatGatesSpawned(RoomCode);
+	}
+
+	FMineCavernRoomProgressRep* Prog = FindProgressMutable(RoomCode);
+	const bool bAlreadyCombatLocked = (Prog && Prog->bEventCombatLocked);
+
+	FRoomRuntimeBinding& Binding = RoomBindings.FindOrAdd(RoomCode);
+	Binding.RoomCode = RoomCode;
+	if (!bAlreadyCombatLocked)
+	{
+		Binding.EventCombatMonsters.Reset();
+	}
+	else
+	{
+		Binding.EventCombatMonsters.RemoveAll([](const TWeakObjectPtr<AActor>& Ptr) { return !Ptr.IsValid(); });
+	}
+	for (AActor* Mon : TrackedEnemies)
+	{
+		if (IsValid(Mon))
+		{
+			Binding.EventCombatMonsters.AddUnique(Mon);
+		}
+	}
+
+	// Seal incoming Entry portcullis (来路入口, Entry-Only so inside players & monsters cannot retreat/escape!).
+	if (AMineCavernPortcullisGate* EntryGate = Binding.EntryGate.Get())
+	{
+		if (!EntryGate->IsGateLocked())
+		{
+			EntryGate->SetGateLocked(true, /*bInstant=*/false);
+		}
+	}
+	// Seal all Exit portcullises until the entire room is cleared.
+	for (const TWeakObjectPtr<AMineCavernPortcullisGate>& GateWeak : Binding.ExitGates)
+	{
+		if (AMineCavernPortcullisGate* ExitGate = GateWeak.Get())
+		{
+			if (!ExitGate->IsGateLocked())
+			{
+				ExitGate->SetGateLocked(true, /*bInstant=*/false);
+			}
+		}
+	}
+
+	if (Prog)
+	{
+		Prog->bEventCombatLocked = true;
+		Prog->CustomObjectiveText = ObjectiveText.ToString();
+		Prog->TargetKillCount = Binding.EventCombatMonsters.Num();
+		if (!bAlreadyCombatLocked)
+		{
+			Prog->KilledCount = 0;
+		}
+		PushProgressToGenerator();
+	}
+	UE_LOG(LogTemp, Display, TEXT("[MineCavernProgression] Event combat sealed Entry & Exit Portcullises in %s (HasEntry=%d Exits=%d Tracked=%d)"),
+		*RoomCode.ToString(), Binding.EntryGate.IsValid() ? 1 : 0, Binding.ExitGates.Num(), Binding.EventCombatMonsters.Num());
+}
+
+void UMineCavernProgressionSubsystem::UnlockRoomExitForEventCombat(FName RoomCode)
+{
+	if (RoomCode.IsNone()) return;
+	FMineCavernRoomProgressRep* Prog = FindProgressMutable(RoomCode);
+	// Repeatable unresolved crimson events (e.g. M4 broken bridge before repair) keep Exit locked until resolved,
+	// while Entry (incoming corridor) always reopens once room monsters are cleared!
+	const bool bKeepCrimsonExitLocked = (Prog && Prog->bHasCrimsonEventLock && !Prog->bEventResolved);
+
+	if (FRoomRuntimeBinding* Binding = RoomBindings.Find(RoomCode))
+	{
+		Binding->EventCombatMonsters.Reset();
+		if (AMineCavernPortcullisGate* EntryGate = Binding->EntryGate.Get())
+		{
+			if (EntryGate->IsGateLocked())
+			{
+				EntryGate->SetGateLocked(false, /*bInstant=*/false);
+			}
+		}
+		if (!bKeepCrimsonExitLocked)
+		{
+			for (const TWeakObjectPtr<AMineCavernPortcullisGate>& GateWeak : Binding->ExitGates)
+			{
+				if (AMineCavernPortcullisGate* ExitGate = GateWeak.Get())
+				{
+					if (ExitGate->IsGateLocked())
+					{
+						ExitGate->SetGateLocked(false, /*bInstant=*/false);
+					}
+				}
+			}
+		}
+	}
+	if (Prog)
+	{
+		Prog->bEventCombatLocked = false;
+		if (!bKeepCrimsonExitLocked)
+		{
+			Prog->bEventResolved = true;
+		}
+		if (Prog->TargetKillCount > 0)
+		{
+			Prog->KilledCount = Prog->TargetKillCount;
+		}
+		PushProgressToGenerator();
+	}
+	UE_LOG(LogTemp, Display, TEXT("[MineCavernProgression] Event combat cleared in %s -> unlocked Entry%s Iron Portcullis!"),
+		*RoomCode.ToString(), bKeepCrimsonExitLocked ? TEXT(" (Crimson Exit still awaits event)") : TEXT(" & Exit"));
 }
 
 void UMineCavernProgressionSubsystem::ConfigureThemeRoomEncounter(
@@ -546,6 +699,10 @@ void UMineCavernProgressionSubsystem::UnlockAllGatesForDebug()
 		{
 			Prog.bEventResolved = true;
 		}
+		if (Prog.bEventCombatLocked)
+		{
+			Prog.bEventCombatLocked = false;
+		}
 		if (Prog.bIsThemeCombatRoom && !Prog.bRoomCleared)
 		{
 			Prog.bRoomCleared = true;
@@ -678,8 +835,83 @@ void UMineCavernProgressionSubsystem::PollAuthorityEncounters()
 	TArray<FMineCavernRoomProgressRep>& ProgressList = BoundGenerator->GetMutableRoomProgress();
 	bool bDirty = false;
 
+	auto IsMonsterActorDead = [](AActor* Mon) -> bool
+	{
+		if (!IsValid(Mon)) return true;
+		if (const UMonsterCombatComponent* MC = Mon->FindComponentByClass<UMonsterCombatComponent>())
+		{
+			return MC->IsDead();
+		}
+		if (const UFPSCombatHealthComponent* Health = Mon->FindComponentByClass<UFPSCombatHealthComponent>())
+		{
+			return Health->IsDead();
+		}
+		return false;
+	};
+
 	for (FMineCavernRoomProgressRep& Prog : ProgressList)
 	{
+		// Poll active small-room event combat locks (e.g. Broken Crystal Dagger Option 2: 2 OreSpiders + 1 Researcher -> open gate on clear!)
+		if (Prog.bEventCombatLocked)
+		{
+			if (FRoomRuntimeBinding* EvBinding = RoomBindings.Find(Prog.RoomCode); EvBinding && EvBinding->EventCombatMonsters.Num() > 0)
+			{
+				int32 DeadEvCount = 0;
+				for (const TWeakObjectPtr<AActor>& MonWeak : EvBinding->EventCombatMonsters)
+				{
+					if (IsMonsterActorDead(MonWeak.Get()))
+					{
+						++DeadEvCount;
+					}
+				}
+				if (DeadEvCount != Prog.KilledCount)
+				{
+					Prog.KilledCount = DeadEvCount;
+					bDirty = true;
+				}
+				if (DeadEvCount >= EvBinding->EventCombatMonsters.Num())
+				{
+					// Guarantee the ENTIRE room is clear (including mid-fight summons such as Foreman Zombie minions!) before reopening gates.
+					const FMineCavernMapRoom* EvRoomGeo = MapRooms.FindByPredicate([&](const FMineCavernMapRoom& R)
+					{
+						return R.NodeId == Prog.NodeId;
+					});
+					int32 SurvivingRoomAdds = 0;
+					if (EvRoomGeo && EvRoomGeo->WorldBounds.IsValid)
+					{
+						const FBox RoomCheckBox = EvRoomGeo->WorldBounds.ExpandBy(FVector(160.0, 160.0, 220.0));
+						for (TActorIterator<APawn> PIt(World); PIt; ++PIt)
+						{
+							APawn* Cand = *PIt;
+							if (!IsValid(Cand) || Cand->IsPlayerControlled() || Cand->ActorHasTag(TEXT("Friendly")) || Cand->ActorHasTag(TEXT("PlayerAlly")))
+							{
+								continue;
+							}
+							if (!Cand->FindComponentByClass<UMonsterCombatComponent>())
+							{
+								continue;
+							}
+							if (IsMonsterActorDead(Cand) || !RoomCheckBox.IsInsideOrOn(Cand->GetActorLocation()))
+							{
+								continue;
+							}
+							EvBinding->EventCombatMonsters.AddUnique(Cand);
+							++SurvivingRoomAdds;
+						}
+					}
+					if (SurvivingRoomAdds > 0)
+					{
+						Prog.TargetKillCount = EvBinding->EventCombatMonsters.Num();
+						bDirty = true;
+						continue;
+					}
+
+					UnlockRoomExitForEventCombat(Prog.RoomCode);
+					bDirty = false;
+				}
+			}
+		}
+
 		if (!Prog.bIsThemeCombatRoom || Prog.bRoomCleared)
 		{
 			continue;
@@ -1125,6 +1357,27 @@ bool UMineCavernProgressionSubsystem::BuildTrackingView(
 			HintStr = DefaultThemeHintText(CurRoom->Role, CurRoom->bRoomCleared);
 		}
 		Out.Hint = FText::FromString(HintStr);
+		return true;
+	}
+
+	// 3A) Small Transition Room with ACTIVE Event-Triggered Combat Lock (Entry + Exit sealed until all monsters cleared!)
+	if (CurRoom->bEventCombatLocked)
+	{
+		Out.Stage = FText::FromString(TEXT("突发战斗 · 出入口已封锁"));
+		FTrackedObjectiveView& Obj = Out.Objectives.AddDefaulted_GetRef();
+		Obj.Id = FName(*FString::Printf(TEXT("mine_cavern.event_combat.%s"), *CurRoom->RoomCode.ToString()));
+		Obj.Text = FText::FromString(!CurRoom->CustomObjectiveText.IsEmpty()
+			? CurRoom->CustomObjectiveText
+			: TEXT("清理矿室内的全部怪物以解除门禁封锁"));
+		if (CurRoom->TargetKillCount > 0)
+		{
+			Obj.Current = CurRoom->KilledCount;
+			Obj.Target = CurRoom->TargetKillCount;
+		}
+		Obj.State = ETrackedObjectiveState::Active;
+		Out.Hint = FText::FromString(CurRoom->TargetKillCount == 0
+			? TEXT("对方恢复清醒后，与其交谈即可开启出入口")
+			: TEXT("来路入口与前方出口铁闸门已封锁 · 清理完房内全部怪物后自动开启"));
 		return true;
 	}
 

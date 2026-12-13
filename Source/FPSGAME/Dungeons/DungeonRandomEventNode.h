@@ -1,12 +1,15 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "DungeonAttributeCheck.h"
 #include "GameFramework/Actor.h"
 #include "../UI/ColdSteelNpcDialogueSpeech.h"
 #include "DungeonRandomEventNode.generated.h"
 
 class APlayerController;
 class APawn;
+class AMirrorPhantomBoss;
+class UEerieMirrorReflectionComponent;
 class UAudioComponent;
 class UNiagaraComponent;
 class UPointLightComponent;
@@ -37,7 +40,9 @@ struct FDungeonEventChoiceSpec
 	FString CheckBadge;
 	FString DetailHint;
 	FString TrailingTag;
+	EDungeonCheckAttribute CheckAttribute = EDungeonCheckAttribute::None;
 	float SuccessRatePct = -1.f;
+	float CheckBonusPct = 0.f;
 	bool bHighlightGold = false;
 	bool bHighRisk = false;
 	bool bIsLeave = false;
@@ -60,7 +65,7 @@ struct FDungeonEventResolution
  *
  * Supported EventId templates:
  *  - "supplyPile"      : Adventurer's Relic Pile (SM_DungeonEvent_SupplyPile)
- *                        -> 3 choices (potions / enhancement stone / 20% MaxHP true damage)
+ *                        -> Agility / Strength / Leave; failure costs 10% maximum health.
  *  - "mysteriousChest" : Articulated Mystery Chest (SM_DungeonEvent_MysteryChest_Base + hinged Lid)
  *                        -> 2 choices (open / leave -> souls / enhancement stone / 2 Miner + 1 LanternMiner ambush)
  *                        -> Plays weighted 4-phase 0.95s lid open animation + Foley SFX, then rests permanently at -106 deg open!
@@ -68,8 +73,7 @@ struct FDungeonEventResolution
  *                        -> 4 choices (3 distinct 10-minute timed combat buffs + leave, zero gift items)
  *                        -> Applies live 600s timed buffs to UColdSteelStatusModel + M:SS HUD status tile + holy chime SFX!
  *  - "demonStatue"     : Ancient Succubus Demon Statue (SM_DungeonEvent_DemonStatue)
- *                        -> 3 choices (Sacrifice 30% current HP/MP [non-lethal min 1 HP] for 10-min +35% ATK/MATK pact OR
- *                           4 Enhancement Stones + 450 Souls / Leave) + dedicated dark pact SFX!
+ *                        -> Sacrifice 30% current HP/MP (non-lethal) for +20% ATK/MATK or 4 stones; refusal starts combat.
  *
  * Visual & Interaction Contract:
  *  - PropMesh (+ PropLidMesh on chests): solid complex collision + NPC-identical green focus outline (M_ResidentFocusOutline).
@@ -93,7 +97,7 @@ public:
 	FName EventId = TEXT("supplyPile");
 
 	/** Transition room code where this node spawned (e.g. "M6"). */
-	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Dungeon Event")
+	UPROPERTY(ReplicatedUsing = OnRep_EventConfig, EditAnywhere, BlueprintReadWrite, Category = "Dungeon Event")
 	FString RoomCode;
 
 	/** Deterministic seed combining dungeon run seed & room index. */
@@ -128,6 +132,10 @@ public:
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category = "Dungeon Event")
 	bool bLocksExitGate = false;
 
+	/** True once a player chooses Option 2 ("砸碎镜子") on eerieMirror; swaps planar mirror glass to shattered shards & stops live silhouette capture. */
+	UPROPERTY(ReplicatedUsing = OnRep_MirrorShattered, VisibleAnywhere, BlueprintReadOnly, Category = "Dungeon Event")
+	bool bMirrorShattered = false;
+
 	/** Server-side multicast delegate broadcast the instant a player commits a choice (used by MineCavernProgressionSubsystem). */
 	FOnDungeonEventNodeResolved OnEventResolved;
 
@@ -160,6 +168,7 @@ public:
 		const TArray<FVector>& InInteriorAnchors);
 
 	bool IsMysteryChest() const { return EventId == FName(TEXT("mysteriousChest")); }
+	bool IsSupplyPile() const { return EventId == FName(TEXT("supplyPile")); }
 	bool IsGoddessStatue() const { return EventId == FName(TEXT("goddessStatue")); }
 	bool IsDemonStatue() const { return EventId == FName(TEXT("demonStatue")); }
 	bool IsAbandonedOreCart() const { return EventId == FName(TEXT("abandonedOreCart")); }
@@ -172,6 +181,9 @@ public:
 	bool IsMineSpiritShrine() const { return EventId == FName(TEXT("mineSpiritShrine")); }
 	bool IsKarstMineralSpring() const { return EventId == FName(TEXT("karstMineralSpring")); }
 	bool IsLanternCode() const { return EventId == FName(TEXT("lanternCode")); }
+	bool IsCursedBrokenBridge() const { return EventId == FName(TEXT("cursedBrokenBridge")); }
+	bool IsEerieMirror() const { return EventId == FName(TEXT("eerieMirror")); }
+	bool IsBridgeAmbushActive() const;
 	/** Unified 2-color beacon rule: High-Risk / Special / Cursed events glow Crimson; standard events glow Gold. */
 	bool IsHighRiskCrimsonEvent() const;
 
@@ -277,6 +289,9 @@ protected:
 
 private:
 	UFUNCTION()
+	void OnRep_MirrorShattered();
+
+	UFUNCTION()
 	void OnRep_EventConfig();
 
 	UFUNCTION()
@@ -307,12 +322,16 @@ private:
 	void UpdateToxicGasVisuals(float DeltaSeconds);
 	void UpdateToxicGasHazardAuthority(float DeltaSeconds);
 
+	void RefreshEerieMirrorVisuals(bool bJustShattered = false);
 	void RefreshVisualAssets();
 	void ApplyLidRollDegrees(float RollDeg);
 	static float EvaluateWeightedChestOpenRoll(float ElapsedSec);
 	bool IsCompletedInModel(const APlayerController* PC) const;
 	FString BuildPlayerCompletionKey(const APlayerController* PC) const;
-	int32 SpawnAmbushSquad(APawn* PlayerPawn, bool bEliteForeman = false, bool bLightSquad = false, bool bOreSpiderSquad = false);
+	int32 SpawnAmbushSquad(APawn* PlayerPawn, bool bEliteForeman = false, bool bLightSquad = false, bool bOreSpiderSquad = false, bool bResearcherSquad = false);
+	/** Demon Statue refusal («拒绝契约») forced encounter: 2 miners that seal the room until cleared. */
+	TArray<AActor*> SpawnDemonRefusalSquad(APawn* PlayerPawn);
+	AMirrorPhantomBoss* SpawnMirrorPhantomBoss(APawn* PlayerPawn);
 	bool FindClearAmbushSpot(
 		const FVector& Candidate,
 		const APawn* PlayerPawn,
@@ -338,6 +357,14 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> PropMesh;
+
+	/** Planar gothic mirror glass pane (or shattered shards after Option 2) for universal event eerieMirror (Non-Nanite, Warehouse.SkipOutline, skipped on Dedicated Server). */
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UStaticMeshComponent> EerieMirrorGlassMesh;
+
+	/** Proximity-gated ultra-low-cost ShowOnly player silhouette reflection driver for eerieMirror (zero Tick/RT on Dedicated Server or non-mirror events). */
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UEerieMirrorReflectionComponent> EerieMirrorReflection;
 
 	/** Rear barrel hinge pivot attached to PropMesh at exact local pin axis (0, -50.2, 79.4). */
 	UPROPERTY(VisibleAnywhere, Category = "Components")
@@ -420,6 +447,8 @@ private:
 	float ToxicGasOriginSwapAccum = 0.f;
 	float ToxicGasBudgetAccum = 0.f;
 	int32 ToxicGasOriginCursor = 0;
+
+	bool bResolvingChoice = false;
 
 	/** Server-authoritative player dwell seconds inside the contaminated room (+1 poison stack per 0.5s). */
 	TMap<TWeakObjectPtr<APawn>, float> ToxicGasExposureSeconds;

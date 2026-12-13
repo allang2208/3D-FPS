@@ -148,6 +148,17 @@ public:
     UFUNCTION(BlueprintCallable) bool ApplyDungeonFormulaBuff(FName Id,const TMap<FName,float>& Effects,int32 Battles);
     /** 限时地牢事件增益（如古老女神像 10 分钟赐福）：按 RemainingSeconds 倒计时，不受战斗场次扣减影响。 */
     UFUNCTION(BlueprintCallable) bool ApplyDungeonTimedBuff(FName Id,const TMap<FName,float>& Effects,float DurationSeconds);
+    /** 按随机事件判定次数消耗的地牢增益（如「镜中洞察」：后续 3 次随机事件判定成功率 +15%）。 */
+    UFUNCTION(BlueprintCallable) bool ApplyDungeonEventCheckBuff(FName Id,const TMap<FName,float>& Effects,int32 CheckCharges);
+    /** 当前生效中的随机事件判定成功率总加成（百分点，如 +15.0）。 */
+    UFUNCTION(BlueprintPure) double EventCheckSuccessBonusPct() const;
+    /** 当前生效中的随机事件判定加成剩余次数。 */
+    UFUNCTION(BlueprintPure) int32 EventCheckBonusCharges() const;
+    /** 消耗 1 次随机事件判定加成次数（权威端掷骰后调用；归零自动移除并刷新状态栏）。 */
+    UFUNCTION(BlueprintCallable) bool ConsumeDungeonEventCheckCharge();
+    // Stage event changes alongside the offering, loot and claim in one authoritative profile commit.
+    static bool StageDungeonCheckCharge(FColdSteelProfile& State);
+    static void StageDungeonBuff(FColdSteelProfile& State,FName Id,const TMap<FName,float>& Effects,float Seconds,int32 Checks);
     /** 旧 _applyTemporaryBuff 通道：按事件 ID 从 dungeon_event_buffs.json 取参数并挂「N场」buff。 */
     UFUNCTION(BlueprintCallable) bool ApplyDungeonEventBuff(FName Id);
     UFUNCTION(BlueprintCallable) bool CompleteDungeonFormulaBattle();
@@ -511,7 +522,11 @@ public:
     UFUNCTION(BlueprintCallable, Category="Inventory") bool AddItem(const FString& Definition,int64 Count=1);
     /** Claim and all items commit together; full backpacks receive saved world drops. */
     bool GrantDungeonReward(const FString& RunId,FName Claim,const TArray<TPair<FString,int64>>& Loot,FVector DropPosition);
-    bool AppendDungeonReward(FColdSteelProfile& State,FName Claim,const TArray<TPair<FString,int64>>& Loot,FVector DropPosition)const;
+    bool AppendDungeonReward(FColdSteelProfile& State,FName Claim,const TArray<TPair<FString,int64>>& Loot,
+        FVector DropPosition,TArray<FColdSteelItem>* Overflow=nullptr)const;
+    /** Save the staged event and any overflow in one player/world transaction. */
+    bool CommitDungeonEvent(FColdSteelProfile State,FName Claim,const TArray<TPair<FString,int64>>& Loot,
+        FVector DropPosition,class AColdSteelPlayerState* Guest);
     /** 地牢宝箱战利品入箱（2026-10-02）：roll 结果写进宝箱自己的仓库容器（Place 4 + Container 键），
      *  同事务登记页数与领取标记；重复调用（已领取）直接返回 true 不再写入，面板改由交互层打开。
      *  弹药条目按全局拾取口径直接入弹药池——弹药物品只作为地面/宝箱暂存态存在。
@@ -716,6 +731,8 @@ public:
     // Hit feedback cannot run the synchronous checked-save transaction every click.
     void StageForgeContact(const FString& JobId,bool bHit);
     bool CommitWorkshopCheckpoint(FColdSteelProfile State,const FString& GuestSlot);
+    // Persist a remote player's checkpoint in its own slot before publishing the shadow.
+    bool CommitGuestCheckpoint(FColdSteelProfile State,const FString& GuestSlot);
     bool IsNetShadowProfile() const {return bNetShadowProfile;}
     bool CommitState(FColdSteelProfile State);
     bool CommitMountRoster(FStableMountRoster Roster);

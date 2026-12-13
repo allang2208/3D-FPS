@@ -122,11 +122,20 @@ TArray<FDungeonPlannedEvent> PlanRoomEvents(EDungeonEventScope Scope, int32 Room
 	if (ExclusivePool.Num() == 0)
 	{
 		DrawUniqueWithoutReplacement(UniversalPool, RoomCount, /*bIsUniversal=*/true, Rng, Result);
+		while (Result.Num() < RoomCount)
+		{
+			FDungeonPlannedEvent Empty;
+			Empty.EventId = NAME_None;
+			Empty.bIsUniversal = false;
+			Empty.EditorLabel = TEXT("None");
+			Result.Add(Empty);
+		}
+		ShufflePlanned(Result, Rng);
 		return Result;
 	}
 
-	// Exact stochastic rounding of RoomCount * 0.30 -> expectation == 30.0% Universal / 70.0% Exclusive across seeds!
-	// For RoomCount=8: 2.4 -> 60% of seeds draw 2 Universal + 6 Exclusive; 40% draw 3 Universal + 5 Exclusive.
+	// Exact stochastic rounding of RoomCount * 0.30 -> expectation == 30.0% Universal / 70.0% Exclusive for small runs,
+	// STRICTLY capped to unique pool sizes so a single dungeon run NEVER generates duplicate random events!
 	const float ExactUniversal = static_cast<float>(RoomCount) * UniversalPoolChance;
 	int32 UniversalCount = FMath::FloorToInt(ExactUniversal);
 	const float Frac = ExactUniversal - static_cast<float>(UniversalCount);
@@ -138,12 +147,30 @@ TArray<FDungeonPlannedEvent> PlanRoomEvents(EDungeonEventScope Scope, int32 Room
 	{
 		UniversalCount = FMath::Clamp(UniversalCount, 1, RoomCount - 1);
 	}
-	const int32 ExclusiveCount = RoomCount - UniversalCount;
+
+	// Hard zero-duplicate caps: never draw more than pool size from either pool; spill deficit into the other pool's unused events.
+	UniversalCount = FMath::Min(UniversalCount, UniversalPool.Num());
+	int32 ExclusiveCount = FMath::Min(RoomCount - UniversalCount, ExclusivePool.Num());
+	if (UniversalCount + ExclusiveCount < RoomCount && UniversalCount < UniversalPool.Num())
+	{
+		UniversalCount = FMath::Min(UniversalPool.Num(), RoomCount - ExclusiveCount);
+	}
 
 	DrawUniqueWithoutReplacement(UniversalPool, UniversalCount, /*bIsUniversal=*/true, Rng, Result);
 	DrawUniqueWithoutReplacement(ExclusivePool, ExclusiveCount, /*bIsUniversal=*/false, Rng, Result);
 
-	// Interleave Universal and Exclusive rooms across M1..M8 deterministically
+	// If RoomCount exceeds total distinct events across both pools, leave overflow rooms cleanly empty (EventId=NAME_None)
+	// rather than introducing duplicate events into the same dungeon run!
+	while (Result.Num() < RoomCount)
+	{
+		FDungeonPlannedEvent Empty;
+		Empty.EventId = NAME_None;
+		Empty.bIsUniversal = false;
+		Empty.EditorLabel = TEXT("None");
+		Result.Add(Empty);
+	}
+
+	// Interleave Universal, Exclusive, and any empty overflow rooms deterministically
 	ShufflePlanned(Result, Rng);
 	return Result;
 }

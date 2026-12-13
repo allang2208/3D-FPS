@@ -24,8 +24,10 @@ struct FDungeonAttributeCheckConfig
 {
 	double BaseSuccessRate = 20.0;
 	double AttrMultiplier = 1.0;
-	double MinSuccessRate = 5.0;
-	double MaxSuccessRate = 95.0;
+	/** Hard floor: no check ever drops below 10% (2026-12-11 tuning pass, was 5%). */
+	double MinSuccessRate = 10.0;
+	/** Hard ceiling: no check ever reaches 100%; 99% keeps a narrative 1% chance of failure (was 95%). */
+	double MaxSuccessRate = 99.0;
 	double SoftMinStart = 20.0;
 	double SoftMaxStart = 80.0;
 };
@@ -37,6 +39,7 @@ struct FDungeonAttributeCheckPreview
 	double AttrValue = 0.0;
 	double BaseRate = 20.0;
 	double RawRate = 20.0;
+	double EventBuffBonusPct = 0.0;
 	double FinalRatePct = 20.0;
 };
 
@@ -48,6 +51,18 @@ struct FDungeonAttributeCheckResult
 	bool bSuccess = false;
 };
 
+/** Parsed header extracted from DungeonAttributeCheck::FormatResultLine for standardized dialogue check banners. */
+struct FDungeonParsedCheckHeader
+{
+	bool bSuccess = false;
+	EDungeonCheckAttribute Attribute = EDungeonCheckAttribute::None;
+	FString AttrName;
+	int32 AttrPoints = 0;
+	FString BonusNote;
+	double FinalRatePct = 0.0;
+	double RollPct = 0.0;
+};
+
 namespace DungeonAttributeCheck
 {
 	/** Maps enum to UColdSteelStatusModel::Attribute() FName key ("str"|"dex"|"intt"|"con"|"wis"|"luck"). */
@@ -55,6 +70,9 @@ namespace DungeonAttributeCheck
 
 	/** Localized Chinese display name for UI option tags & result banners. */
 	FPSGAME_API FString GetAttributeDisplayName(EDungeonCheckAttribute Attr);
+
+	/** Reverse lookup from Chinese attribute name ("力量"|"敏捷"|"智力"|"体质"|"精神"|"幸运") to enum. */
+	FPSGAME_API EDungeonCheckAttribute ParseAttributeDisplayName(const FString& Name);
 
 	/** Exact legacy F-CHECK-RATE C1-continuous exponential soft-bound curve clamped to [Min, Max]. */
 	FPSGAME_API double ApplySoftBounds(double RawRate, const FDungeonAttributeCheckConfig& Config = FDungeonAttributeCheckConfig());
@@ -74,11 +92,25 @@ namespace DungeonAttributeCheck
 		FRandomStream& Rng,
 		const FDungeonAttributeCheckConfig& Config = FDungeonAttributeCheckConfig());
 
+	/** Authoritative roll on mutable player model: applies active event-check buffs (e.g. mirrorInsight +15%) and consumes 1 charge. */
+	FPSGAME_API FDungeonAttributeCheckResult ExecuteRoll(
+		UColdSteelStatusModel* Model,
+		EDungeonCheckAttribute Attr,
+		double BaseRate,
+		FRandomStream& Rng,
+		const FDungeonAttributeCheckConfig& Config = FDungeonAttributeCheckConfig());
+
 	/** Formats concise trailing tag for Cold Steel choice buttons, e.g. "力量检定 · 68%" or with risk suffix. */
 	FPSGAME_API FString FormatChoiceTag(const FDungeonAttributeCheckPreview& Preview, const FString& ExtraHint = FString());
 
-	/** Formats result summary line for dialogue resolution card, e.g. "【成功】力量检定（28点 → 68.0%，掷出 31.4）". */
+	/** Formats result summary line for dialogue resolution card, e.g. "【检定成功】力量检定（28点 → 68.0% 成功率，掷出 31.4）". */
 	FPSGAME_API FString FormatResultLine(const FDungeonAttributeCheckResult& Result);
+
+	/** Splits a leading FormatResultLine header from ResultNarrative so UI can render a dedicated colored check banner. */
+	FPSGAME_API bool TryParseResultLine(
+		const FString& InNarrative,
+		FDungeonParsedCheckHeader& OutHeader,
+		FString& OutRemainingBody);
 }
 
 /** Exposes deterministic self-test hooks for headless Python QA verification of check math & two-pool distribution. */
@@ -95,6 +127,10 @@ public:
 	/** Renders real Slate GPU previews of Dungeon Event & NPC dialogues across 1080p & 720p PIE and audits zero button overflow. */
 	UFUNCTION(BlueprintCallable, Category = "Dungeon Event|QA")
 	static FString CaptureDialogueLayoutQA(const FString& OutputDir, const FString& OptionalBackdropPng = TEXT(""));
+
+	/** Renders the dialogue pilot, optionally checking all event cards instead of recording pulse frames. */
+	UFUNCTION(BlueprintCallable, Category = "Dungeon Event|QA")
+	static FString CaptureSupplyPilePilotQA(const FString& OutputDir, const FString& OptionalBackdropPng = TEXT(""), bool bAllEventCards = false);
 
 	/** Audits Mine Cavern War-Fog fixes + gamedev room scouting + RevealNodesByDepth and renders live Slate GPU M-map PNGs. */
 	UFUNCTION(BlueprintCallable, Category = "Dungeon Event|QA")

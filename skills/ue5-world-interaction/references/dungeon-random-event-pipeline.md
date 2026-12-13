@@ -7,8 +7,9 @@
 - **双池洗牌袋（`Source/FPSGAME/Dungeons/DungeonEventPoolRouter.{h,cpp}`）**：
   - 按 `30% 通用事件池 / 70% 区域专属事件池` 切分，单次地牢进程内采用无放回洗牌袋保证两池 `0` 重复；
   - 每次新增事件同步更新 `UDungeonEventSystemTools::RunAttributeCheckAndPoolSelfTest()`（`DungeonAttributeCheck.cpp`），以 1,000 种子压测确认两池占比均衡且 `univ_dup_runs = 0`、`excl_dup_runs = 0`。
-- **软边界属性检定（`DungeonAttributeCheck.{h,cpp}`）**：
-  - `[20%, 80%]` 区间保持线性直观映射，两端平滑渐近至 `[5%, 95%]` 软上下限，避免低属性 0% 绝望或高属性 100% 失去博弈感。
+- **软边界属性判定（`DungeonAttributeCheck.{h,cpp}`）**：
+  - `[20%, 80%]` 区间保持线性直观映射，两端平滑渐近至 **`[10%, 99%]`** 硬上下限（保留 1% 叙事悬念、永不归零）；
+  - 统一引用 `DungeonRandomEventNode.cpp` 五档常量（严禁裸字面量基准率）：`T1 极易 = 27.0` / `T2 简单 = 16.0` / `T3 标准 = 8.0` / `T4 困难 = 0.0` / `T5 极难 = -7.0`（Lv20 全点单属性 67 点对应 `89.9% / 82.8% / 75.0% / 67.0% / 60.0%`）。
 
 ## 2. 随身探险道具真实支付契约
 
@@ -16,7 +17,7 @@
   - 仅允许扫描随身背包（`Place == 0`）与夹层（`Place == 5`）；火把等可持握道具可额外兼容已装备槽（`Place == 1`）；
   - **严禁扣除家中仓库/储物箱（`Place == 4`）**，防止玩家身处地牢却隔空消耗据点存货；
   - 客户端对话选项通过 `FRichChoiceSpec::bEnabled = false` 置灰红标缺货项；服务端 `ResolveChoiceOnAuthority` 必须再次复检随身库存，不足时直接返回失败且**不消耗节点**（允许离开搜齐后折返）；
-  - 若消耗了 `Place == 1` 已装备物品，必须立即调用 `Char->ApplyColdSteelProfile(Model)` 刷新手持网格。
+  - 消耗 `Place == 1` 已装备物品时，随档案提交成功刷新手持网格，不能在保存前提前清空外观。
 
 ## 3. 零新包 3D 活火与满房空间毒雾复用模式
 
@@ -51,6 +52,68 @@
 - **绑定优先 Kuhn 二分图匹配 + 全局零重复路由（`DungeonEventPoolRouter.cpp`）**：当事件库同时包含专属房型绑定事件（如潮湿溶洞/纯岩壁藏宝库/祭坛）与通用事件（如 `eerieMirror`）时，先对有房型约束的候选做 Kuhn 二分图最大匹配锁定宿主房，再维护全图 `UsedEventIds` 集合按洗牌袋分配剩余通用房间，确保全 23 事件在任意随机种子下 `0` 越界、`0` 重复。
 - **实景剪影镜面事件（`eerieMirror` + `UEerieMirrorReflectionComponent`）**：静态雕花高模镜框（`80,908` 面、不透明）开启无损 Nanite（`explicit_tangents=True`、`fallback=1.00`、`used_with_nanite=True`、`CTF_USE_DEFAULT`）；镜面与裂镜片（`270 / 504` 面）保持 Non-Nanite 并全关阴影/RT/DF/Decal/碰撞；剪影反射仅在非专服由 `IsLocalController()` 驱动 `160×256` `SceneCapture2D` RT，按视距与视线自动在 `12 Hz / 2.8 Hz / 1.3 Hz` 梯度降频，空闲 `15 s` 自动释放 RT；由镜面诞生的 `AMirrorPhantomBoss` 在专用服与独立调试兜底中使用 `GetPlayerControllerIterator()` 替代 `GetFirstPlayerController()`。
 - **矿洞最终首领池（R12）多首领随机抽取规范**：新增标准矿洞最终首领（如 `AScorchedFireMage` 与 `ABlueCrystalKnight` 同入 `GetStandardMineBossPool()` 按 `Seed ^ 0x52313242` 50/50 随机抽选）时，必须同步完成四件事：① 隐藏首领（`AMagicCrystalConstructBoss`）仍严格保持独立契约覆写不混入常规池；② `R12` 决战目标标题/提示按实际抽中首领动态生成，`R_Conv` 进门前常规提示去具体首领名防剧透；③ 统一首领等级档位（Lv.8）、`EMonsterRank::Boss` CDO 查询与 `OmniSight`；④ 将新首领及其服装/武器/技能资产同步写入 `MonsterPreloadRegistry::GatherQuarryCavernPaths`。
+
+## 8. 随机事件对话框格式与文案写作标准规范（`2026-12-12` 定案）
+
+> 所有新建与翻新的地牢随机事件必须严格执行本节视觉排版与文案口径，确保全事件体验一致、信息分层清晰且无剧透/无错位（实现真源：`ColdSteelUIStyle.h`、`ColdSteelNpcDialogueTheme.{h,cpp}`、`ColdSteelDungeonEventDialogue.{h,cpp}`、`DungeonAttributeCheck.{h,cpp}`、`DungeonRandomEventNode.cpp`）。
+
+### 8.1 选项卡视觉格式（`MakeRichChoiceButton`）
+- **准星提示**：沿用 [统一世界交互卡片](../../../Docs/UI/ui-cold-steel-design-system.md) 的 `152 px` 最小宽、`14×9 px` 内边距、`20×20 px` 键帽。第一行只显示对象名，第二行 `[E] 简短动词 · 随机事件`；只读时隐藏键帽和副参，显示实际状态。`GetInteractVerb` 的动作不复述对象名。
+- **交互后对话**：共享外壳选择 `CompactEvent`，恢复 `54%` 宽（`680–860 px`，窄窗留两侧各 `12 px`）、`44%` 高度上限（`300–410 px`）。标题 `16 px`，正文、选项与同行判定 `14 px`，副说明与胶囊 `12 px`。单行/双行最小高 `38/44 px`、间距 `4 px`，避免叠加行距和内边距把双行按钮撑成 `60 px`。正文过长在正文区滚动，超过四个双行选项的内容在操作区独立滚动。
+- **统一卡底（禁止多色铺底）**：所有带属性判定的选项卡统一采用冷钢深灰卡底（`StandardAction`）、中性按键帽与中性黑底胶囊边框，杜绝多色卡底与六维属性字色互撞。
+- **主标题同行判定**：带属性判定的选项，第 1 行用单段 `SRichTextBlock` 拼合 **`<选项主标题> · <属性>判定`**（如 `仔细翻找背包与药囊 · 敏捷判定`），其中 `<属性>判定` 固定使用六维属性语义色并与主标题共享同一文字基线（0 px 错位）。
+- **六维属性语义色（`ColdSteelUIStyle.h`，最小色差 `ΔE = 51.1`，暗玻璃对比度 `5.95:1–12.47:1`）**：
+  - 力量（`Strength`）：炽绯红 `#FF6262`
+  - 敏捷（`Agility`）：翠林绿 `#56E068`
+  - 智力（`Intelligence`）：钴星蓝 `#58A2FF`
+  - 体质（`Constitution`）：琥珀黄 `#F7CE46`
+  - 精神（`Spirit`）：苍灵青 `#38E8F0`
+  - 幸运（`Luck`）：紫晶紫 `#D87CFF`
+- **子内容（第 2 行）**：对应设计表 `选项简述` 中 `/` 后的引导句（无 `/` 则取整句，如 `没准能获得点好东西`、`需要清醒的精神才能发现真相`）；仅对明确 `<属性>判定/检定` 或当前选项所检定属性词上色，无判定选项不误染叙事词（如 `获得强悍的力量` 保持中性灰）。
+- **右侧成功率胶囊与呼吸脉冲（`SColdSteelPulsingRateText`）**：
+  - 右侧深黑胶囊统一显示 **`成功率 <Pct>%`**（若有镜中洞察等事件加成，尾随金色 `(+15%)`）；
+  - 百分比数字颜色严格对齐**事件进度条连续色带**（`0% #E5413E 红 → 33% #F1C13F 黄 → 66% #418BE7 蓝 → 100% #3DC45B 绿`，`50%` 附近保色防灰）；
+  - 成功率数字自带 1.8 s 无框羽化柔光脉冲（渐隐光束 + 底部 1.5 px 渐隐光丝 + 亮度/1.055× 微缩放呼吸，仅弹窗打开时 30 Hz 运行、专用服零开销）。
+
+### 8.2 结算对话框格式（成功 / 失败）
+- **顶部判定横幅（`MakeCheckResultBanner`）**：自动解析 `DungeonAttributeCheck::FormatResultLine` 首行，于正文上方渲染 `36 px` 统一高度横幅：
+  - 左侧：`[判定成功]`（翠绿）或 `[判定失败]`（绯红）状态标 + 六维属性色 `<属性>判定`；
+  - 右侧：`属性色 <属性名> <点数> · 成功率 <脉冲百分比%> · <通俗判定结论>`；
+  - **严禁展示晦涩的「掷出小数」**，统一按实际余量转译为通俗中文：成功用 `轻松通过`（`Roll <= 0.35 * Rate`）/ `顺利通过` / `惊险通过`（压线 `≤ 8%`），失败用 `仅差一线`（差 `≤ 8%`）/ `未能通过`；
+  - 整行全部使用单族 `NotoSansSC` 字体与对称 0 纵向内边距，保证 **0 px 严格同水平线对齐**。
+- **语义联动收尾**：正文左侧 2 px 竖线、底部汇总栏（`MetaNote`）及底部确认钮按成功（翠绿+暖金）/ 失败（绯红）联动分色；非属性判定事件自动折叠顶部横幅，普通 NPC 对话零改动。
+
+### 8.3 文案写作与信息分层铁律
+1. **引入正文（`BuildIntroPassages`）**：只描绘环境氛围、物体形态与潜藏风险/契机，不剧透具体道具名、精确数量、具体 Buff 百分比或持续秒数。
+2. **选项主标题 & 子内容（`BuildChoices`）**：
+   - 主标题简洁动词短语（对应策划表 `选项` 列，如 `仔细翻找背包与药囊`、`尝试拆弹，拆离引信与药卷`），不在标题括号里塞规则注解；
+   - 子内容取 `选项简述` `/` 后的悬念或倾向提示（如 `没准能获得点好东西`、`收益更高但可能会引来麻烦`、`进入一场艰难的战斗`），禁止在选项子内容写具体掉落清单（如 `成功：强化石×2+灵魂360`）。
+3. **成功 / 失败正文（`ResultNarrative`）**：
+   - **只描述事件经过与画面结果，严禁出现具体获得什么物品、具体数量、具体回血/回蓝/真伤点数或具体 Buff 数值与持续时间**；
+   - 正例：`你指尖贴着帆布缝隙缓缓摸索，避开了缠绕在铁箱扣环上的那根细若游丝的绊线，顺利掏出一只软木衬垫的小药匣——里面躺着密封完好的物品。`
+   - 失败真伤分支禁止在正文末尾拼接「你受到了 X 点真实伤害」系统句。
+4. **下方结算汇总栏（`SummaryBadge`）**：唯一承载精确数值与物品明细的层，格式统一为：
+   - 成功奖励：`判定成功 · 获得 <精确物品×数量 / 回复百分比 / Buff名(效果, 时长) / 侦察层数>`（非判定事件前缀为 `获得奖励 ·` / `获得祝福 ·` / `献祭 X血/Y蓝 ·`）；
+   - 失败惩罚：`判定失败 · <精确真伤/减益名(效果, 时长)/伏击编队>`。
+5. **高危无免费离开事件边界**：若事件第 3 项为强制战斗（如 `demonStatue` `拒绝契约`、`foremanLedger` `暴力撕毁账本`），须同时确保 `BuildChoices` 该项 `bIsLeave = false`、`ResolveChoiceOnAuthority` 将 `LeaveIndex = INDEX_NONE` 且 `MaxActiveChoices = (LeaveIndex == INDEX_NONE) ? 3 : LeaveIndex`，防止所有选项被 `ChoiceIndex >= LeaveIndex` 误拦。
+
+### 8.4 权威结算与可重试事件
+
+- 按事件 ID 和选项下标，把策划表、`BuildChoices` 与 `ResolveChoiceOnAuthority` 三处逐项对应。预览和实判共享属性、难度常量及加成顺序：先做软边界，再加次数增益，最后夹到 `[10%, 99%]`。分开核对成功、失败、无奖励和离开；有外门和内箱的事件将奖励记在真正领取的节点。
+- `status_effects.json` 按 `type` 更新现有条目，不能直接在末尾追加同名状态。`Definition` 按键取最后一条，`AllDefinitions` 会把重复行全部显示在图鉴中。
+- **发布前按目标版本核对物品**：从待发布节点收集固定奖励、随机抽取分支和供奉候选，逐个查同一暂存树 `Content/ColdSteelData/items.json` 的顶层键。`ColdSteelProfileRuntime` 按顶层键注册，旧条目可省略 `id`，有 `id` 时应与键一致。显示名、图标或拾取代码中出现同名字符串不代表已注册；`AppendDungeonReward` 遇到未知物品会拒绝整笔结算。共享物品表只合入缺失且属于本次事件的条目，另记饮用效果等宿主依赖。
+- 客户端缺材料置灰只是提示。权威端重查数量、前置状态和可用选项，先在候选档分摊随身堆叠，再与判定次数、费用及奖励一起保存。详见[客机结算、掉落与旧包保护](../../ue5-multiplayer-netcode/references/dungeon-event-authority-and-profile-sync.md)。
+- **失败不等于拒绝**：M4 断桥失败保留节点；实际失败才推进 `BridgeAttemptCount`。力量失败先确认伏兵齐全并提交适用次数，再锁门、扣血；精神失败把费用和次数一起提交。余额不足、波次不全或保存被拒时不推进随机序列。伏击存活期间同时拦截交互与服务端重试。
+- **回滚范围**：记录本轮生成前的怪物数和临时让位组件的碰撞状态。失败只销毁本轮新增成员并恢复碰撞。真伤保留死亡/复活回调，仅当仍为同一 Pawn、未死亡且当前血量恰等于原值减本次伤害时才回补。完成标记、锁门、道具消失、唤醒特效均随提交成功发布。
+- **晚加入**：种子建图、房间进度和节点复制可乱序。`OnRep_RoomProgress` 和建图完成时均补读 M4 已修复态，旧进度不能把桥改回断裂。静态节点低频复制（2 Hz），关键变化 `ForceNetUpdate`；只有游走研究员需要 8 Hz，停止游走后降回低频。
+
+## 9. 纯动作红色事件、外侧附生支线溶洞与三层触发区（`mimicCaller`，`2026-12-12`）
+
+- **附生洞室生成判定（承接 §6 藏宝库方法）**：宿主变体由 `Content/ColdSteelData/mimic_caller_hosts.json` 驱动（每间纯喀斯特宿主房 `L/R` 双侧各一套 `Shell/Terrain/Dressing`，原位替换 `_Shell/_Terrain`，Dressing 取原 `_Shell` 条目变换）；仅 `BranchTag = Left/Right` 的过渡房可用，溶洞方向须与「主路折线最近点 → 本房」外向量夹角 ≤ 60°（选最外向的可用侧），OBB（+115/+90 cm）对全部房间、入口预留盒与矿道 OBB 链零相交；与已排 `treasureVault` 洞室 OBB 相交时保留藏宝库、清空本事件；洞口半径与洞室 OBB 内 HISM 杂物全部剔除。
+- **纯动作事件拆分**：`ADungeonRandomEventNode(mimicCaller)` 只做洞口红色地图钉与完成记账（无道具、无光柱、`CanInteract=false`、`ResolveChoiceOnAuthority` 直接拒绝；进度子系统按红色事件标记但**不封门**，`bHasCrimsonEventLock=false`），玩法全部由 `AMimicCallerEncounter`（洞室深处）承担，结算后调用 `CompleteExternalEventOnAuthority(PC)`；火焰结局再生成金色交互节点 `mimicCallerRemains`（焦骸 + 光柱 + 掉落）。
+- **三层触发与防穿岩**：外层半径按洞口距离自适应 `clamp(d+4.5 m, 15, 20 m)`；8 m 异变区与 3/4 m 核心区只统计**位于洞室 OBB 内**的玩家，避免邻房隔岩触发；火系魔法以 5 类火焰 Actor（火球/冲击波/野火/火龙卷/陨星）距目标 3.4 m 判定，伪装体挂查询胶囊让火球在其身上引爆。
+- **玩家侧状态**：`UMimicCallerPlayerComponent`（服务端按需创建、复制）——警戒步行同时作用于两端 CMC（`GetMaxSpeed ×0.55`、`UpdateFromCompressedFlags/PerformMovement` 清除冲刺位），镜头层经角色镜头管线 `GetCameraMotion` 叠加；心悸/幻觉/弹反镜头走 `Client` RPC；心悸用运行时 SoundMix（默认 SoundClass 低通+降音）并让心跳走独立 SoundClass 不被压低。
+- **音频占位规则**：计划音频包（`S_MimicCaller_*`）未入库前全部回退到工程现有声音，预载只登记 `DoesPackageExist` 为真的包，避免请求缺失包。
 
 ## 同房强制交谈与双信物试炼（2026-12-13）
 

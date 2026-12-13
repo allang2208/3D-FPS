@@ -169,7 +169,8 @@ double UColdSteelStatusModel::SetEffect(FName Key)const
         else if(S==TEXT("oracle_robe"))Reduction=.28;
         // magicCooldownPercent follows bonusStats sign: negative = shorter cooldown.
         const double Equipment=FMath::Max(.1,1.+EquipmentBonus(TEXT("magicCooldownPercent")));
-        return 1.-(1.-Reduction)*Equipment*double(FoodMagicCooldownMultiplier());
+        const double DungeonMagicCd=FMath::Max(.2,1.+DungeonEffect(TEXT("magicCooldownPercent"))/100.);
+        return 1.-(1.-Reduction)*Equipment*double(FoodMagicCooldownMultiplier())*DungeonMagicCd;
     }
     if(Key==TEXT("magicDamage"))
     {
@@ -179,7 +180,8 @@ double UColdSteelStatusModel::SetEffect(FName Key)const
         else if(S==TEXT("lunar"))Armor=1.30;
         else if(S==TEXT("oracle_robe"))Armor=1.35;
         const auto* Aurora=ColdSteelBow::AuroraRiser(this,ActiveBow());
-        return Armor*(Aurora?Aurora->Bow.MagicDamage:1.)*double(FoodMagicDamageMultiplier())-1.;
+        const double DungeonMagicDmg=FMath::Max(.1,1.+DungeonEffect(TEXT("magicDamagePercent"))/100.);
+        return Armor*(Aurora?Aurora->Bow.MagicDamage:1.)*double(FoodMagicDamageMultiplier())*DungeonMagicDmg-1.;
     }
     if(Key==TEXT("atk")){if(S==TEXT("stellar"))return .10;if(S==TEXT("holy"))return .15;}
     if(Key==TEXT("crit")){if(RangerFieldSetComplete())return 10;if(S==TEXT("stellar"))return 15;if(S==TEXT("holy"))return 20;}
@@ -372,12 +374,61 @@ bool UColdSteelStatusModel::ApplyDungeonFormulaBuff(FName Id,const TMap<FName,fl
     if(!CommitState(P))return false;
     SyncDungeonBattleTiles();return true;
 }
+void UColdSteelStatusModel::StageDungeonBuff(FColdSteelProfile& State,FName Id,const TMap<FName,float>& Effects,float Seconds,int32 Checks)
+{
+    State.FormulaBuffs.RemoveAll([&](const auto& B){return !B.bTribute&&B.Id==Id;});
+    FColdSteelFormulaBuff B;B.Id=Id;B.Effects=Effects;B.Battles=0;B.EventChecks=Checks;B.RemainingSeconds=Seconds;B.bTribute=false;
+    State.FormulaBuffs.Add(MoveTemp(B));
+}
 bool UColdSteelStatusModel::ApplyDungeonTimedBuff(FName Id,const TMap<FName,float>& Effects,float DurationSeconds)
 {
     if(Id.IsNone()||DurationSeconds<=0.f)return false;
-    SyncRuntime();auto P=Snapshot();P.FormulaBuffs.RemoveAll([&](const auto& B){return !B.bTribute&&B.Id==Id;});
-    FColdSteelFormulaBuff B;B.Id=Id;B.Effects=Effects;B.Battles=0;B.RemainingSeconds=DurationSeconds;B.bTribute=false;P.FormulaBuffs.Add(MoveTemp(B));
-    if(!CommitState(P))return false;
+    SyncRuntime();auto P=Snapshot();StageDungeonBuff(P,Id,Effects,DurationSeconds,0);
+    if(!CommitState(MoveTemp(P)))return false;
+    SyncDungeonBattleTiles();return true;
+}
+bool UColdSteelStatusModel::ApplyDungeonEventCheckBuff(FName Id,const TMap<FName,float>& Effects,int32 CheckCharges)
+{
+    if(Id.IsNone()||CheckCharges<=0)return false;
+    SyncRuntime();auto P=Snapshot();StageDungeonBuff(P,Id,Effects,0.f,CheckCharges);
+    if(!CommitState(MoveTemp(P)))return false;
+    SyncDungeonBattleTiles();return true;
+}
+double UColdSteelStatusModel::EventCheckSuccessBonusPct() const
+{
+    double Bonus=0.0;
+    for(const auto& B:Current.FormulaBuffs)
+        if(!B.bTribute&&B.EventChecks>0)
+            Bonus+=static_cast<double>(B.Effects.FindRef(TEXT("eventCheckRateBonusPct")));
+    return Bonus;
+}
+int32 UColdSteelStatusModel::EventCheckBonusCharges() const
+{
+    int32 Best=0;
+    for(const auto& B:Current.FormulaBuffs)
+        if(!B.bTribute&&B.EventChecks>0&&B.Effects.FindRef(TEXT("eventCheckRateBonusPct"))>0.f)
+            Best=FMath::Max(Best,B.EventChecks);
+    return Best;
+}
+bool UColdSteelStatusModel::StageDungeonCheckCharge(FColdSteelProfile& P)
+{
+    bool bConsumed=false;
+    for(auto& B:P.FormulaBuffs)
+    {
+        if(!B.bTribute&&B.EventChecks>0&&B.Effects.FindRef(TEXT("eventCheckRateBonusPct"))>0.f)
+        {
+            --B.EventChecks;
+            bConsumed=true;
+        }
+    }
+    if(!bConsumed)return false;
+    P.FormulaBuffs.RemoveAll([](const auto& B){return !B.bTribute&&B.Battles<=0&&B.EventChecks<=0&&B.RemainingSeconds<=0.f;});
+    return true;
+}
+bool UColdSteelStatusModel::ConsumeDungeonEventCheckCharge()
+{
+    SyncRuntime();auto P=Snapshot();
+    if(!StageDungeonCheckCharge(P)||!CommitState(MoveTemp(P)))return false;
     SyncDungeonBattleTiles();return true;
 }
 bool UColdSteelStatusModel::ApplyDungeonEventBuff(FName Id)
@@ -406,20 +457,25 @@ bool UColdSteelStatusModel::ApplyDungeonEventBuff(FName Id)
 bool UColdSteelStatusModel::CompleteDungeonFormulaBattle()
 {
     SyncRuntime();auto P=Snapshot();for(auto& B:P.FormulaBuffs)if(!B.bTribute&&B.Battles>0)--B.Battles;
-    P.FormulaBuffs.RemoveAll([](const auto& B){return !B.bTribute&&B.Battles<=0&&B.RemainingSeconds<=0.f;});
+    P.FormulaBuffs.RemoveAll([](const auto& B){return !B.bTribute&&B.Battles<=0&&B.EventChecks<=0&&B.RemainingSeconds<=0.f;});
     if(!CommitState(P))return false;
     SyncDungeonBattleTiles();return true;
 }
 void UColdSteelStatusModel::SyncDungeonBattleTiles()
 {
-    // 旧 2.34/2.45：地牢事件 buff 以自身 ID 作卡片 type，按场次（>0 编码）或限时秒数（负值编码）展示；
+    // 旧 2.34/2.45：地牢事件 buff 以自身 ID 作卡片 type，按场次（>0 编码）、事件次数（100000+N 编码）或限时秒数（负值编码）展示；
     // 目录门（HasType）确保 dungeon_relay 等无目录条目 ID 不渲染 "?" 卡；diff 发布避免逐帧广播。
+    constexpr int32 EventCheckEncodeBase = 100000;
     TMap<FName,int32> Active;
     TMap<FName,float> ActiveTimedSec;
     for(const auto& B:Current.FormulaBuffs)
     {
         if(B.bTribute||B.Id.IsNone()||!UStatusEffectsComponent::HasType(B.Id))continue;
-        if(B.Battles>0)
+        if(B.EventChecks>0)
+        {
+            Active.FindOrAdd(B.Id)=FMath::Max(Active.FindRef(B.Id),EventCheckEncodeBase+B.EventChecks);
+        }
+        else if(B.Battles>0)
         {
             Active.FindOrAdd(B.Id)=FMath::Max(Active.FindRef(B.Id),B.Battles);
         }
@@ -440,7 +496,12 @@ void UColdSteelStatusModel::SyncDungeonBattleTiles()
         for(const auto& Pair:Active)
         {
             const int32* Prev=PublishedDungeonTiles.Find(Pair.Key);
-            if(Pair.Value>0)
+            if(Pair.Value>=EventCheckEncodeBase)
+            {
+                const int32 Charges=Pair.Value-EventCheckEncodeBase;
+                if(!Prev||*Prev!=Pair.Value)Display->SetPersistent(Pair.Key,FString::Printf(TEXT("剩%d次"),Charges),Charges);
+            }
+            else if(Pair.Value>0)
             {
                 if(!Prev||*Prev!=Pair.Value)Display->SetBattles(Pair.Key,Pair.Value);
             }
@@ -457,8 +518,8 @@ void UColdSteelStatusModel::SyncDungeonBattleTiles()
 
 void UColdSteelStatusModel::TickFormulaBuffs(float Delta)
 {
-    for(auto& B:Current.FormulaBuffs)if(B.bTribute||(B.Battles<=0&&B.RemainingSeconds>0.f))B.RemainingSeconds-=Delta;
-    if(Current.FormulaBuffs.RemoveAll([](const auto& B){return B.bTribute?(B.RemainingSeconds<=0.f):(B.Battles<=0&&B.RemainingSeconds<=0.f);})>0){SyncRuntime();ApplyToPawn();}
+    for(auto& B:Current.FormulaBuffs)if(B.bTribute||(B.Battles<=0&&B.EventChecks<=0&&B.RemainingSeconds>0.f))B.RemainingSeconds-=Delta;
+    if(Current.FormulaBuffs.RemoveAll([](const auto& B){return B.bTribute?(B.RemainingSeconds<=0.f):(B.Battles<=0&&B.EventChecks<=0&&B.RemainingSeconds<=0.f);})>0){SyncRuntime();ApplyToPawn();}
     SyncTributeTiles();
     SyncDungeonBattleTiles();
 }

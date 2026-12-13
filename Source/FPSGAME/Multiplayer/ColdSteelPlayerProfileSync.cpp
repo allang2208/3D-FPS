@@ -502,6 +502,10 @@ void AColdSteelPlayerState::OnRep_MirrorBlob()
     if(!ReceivingMirrorPawn.IsValid()){bMirrorReady=false;MirrorBlob.Reset();return;}
     // The actor may arrive before possession/profile attachment. Defer until both are ready.
     if(ReceivingMirrorPawn.Get()!=GetPawn())return;
+    // An inventory request can race a dungeon reward on the controller channel. Keep the
+    // completed blob for Tick after its reply instead of discarding the reward inventory.
+    // Campfire requests wait for this mirror themselves, so do not defer those.
+    if(bInventoryRequestPending)return;
     // 仅拥有者收到：服务端权威档案回写（下行通道——原组件里预留未实现的回程）。
     APlayerController* PC = Cast<APlayerController>(GetOwner());
     if (!PC || !PC->IsLocalController()) return;
@@ -529,8 +533,7 @@ void AColdSteelPlayerState::OnRep_MirrorBlob()
     Save->Profile.BlacksmithApprenticeshipStage=CurrentInventory.BlacksmithApprenticeshipStage;
     Save->Profile.CarpenterApprenticeshipStage=CurrentInventory.CarpenterApprenticeshipStage;
     Save->Profile.ChefApprenticeshipStage=CurrentInventory.ChefApprenticeshipStage;
-    // Elemental and illumination arrows commit cooldowns through the inventory channel.
-    const bool KeepElementCooldowns=Save->Profile.CampfireInventoryRevision<CurrentInventory.CampfireInventoryRevision;
+    const bool bOlderInventory=Save->Profile.CampfireInventoryRevision<CurrentInventory.CampfireInventoryRevision;
     const double MirrorUppercutSpent=Save->Profile.UppercutStaminaSpent;
     const double MirrorOathRefund=Save->Profile.OathStaminaRestored;
     const double MirrorStarMarrowSpend=Save->Profile.StarMarrowManaSpent;
@@ -587,12 +590,18 @@ void AColdSteelPlayerState::OnRep_MirrorBlob()
             const auto* Local=CurrentInventory.Items.FindByPredicate([&](const auto& E){return E.InstanceId==Item.InstanceId&&E.Definition==Item.Definition;});
             if(Local)CopyFreeWeaponCustomization(Item,*Local,Gunsmith,*Slots);
         }
-    for(auto& I:Save->Profile.Items)
-        if(const auto* Local=CurrentInventory.Items.FindByPredicate([&](const auto& E){return E.InstanceId==I.InstanceId;}))
-        ColdSteelProfileRecovery::LoadedAmmo(I,*Local);
-    for(const auto& Item:CurrentInventory.Items)if(Item.Container.StartsWith(TEXT("NetView.")))Save->Profile.Items.Add(Item);
+    if(!bOlderInventory)
+    {
+        // Reconcile each instance once, including when a full backpack changes revision.
+        TMap<FString,const FColdSteelItem*> LocalItems;
+        LocalItems.Reserve(CurrentInventory.Items.Num());
+        for(const auto& Item:CurrentInventory.Items)LocalItems.Add(Item.InstanceId,&Item);
+        for(auto& I:Save->Profile.Items)
+            if(const auto* Local=LocalItems.FindRef(I.InstanceId))ColdSteelProfileRecovery::LoadedAmmo(I,*Local);
+        for(const auto& Item:CurrentInventory.Items)if(Item.Container.StartsWith(TEXT("NetView.")))Save->Profile.Items.Add(Item);
+    }
     for(const auto& Page:CurrentInventory.StoragePages)if(Page.Key.StartsWith(TEXT("NetView.")))Save->Profile.StoragePages.Add(Page.Key,Page.Value);
-    if(bInventoryRequestPending||Save->Profile.CampfireInventoryRevision<CurrentInventory.CampfireInventoryRevision)
+    if(bOlderInventory)
     {
         Save->Profile.Items=CurrentInventory.Items;
         Save->Profile.ActiveWeaponSlot=CurrentInventory.ActiveWeaponSlot;Save->Profile.ActiveProductionTool=CurrentInventory.ActiveProductionTool;
@@ -601,6 +610,8 @@ void AColdSteelPlayerState::OnRep_MirrorBlob()
         Save->Profile.AmmoPouch=CurrentInventory.AmmoPouch;
         Save->Profile.CampfireInventoryRevision=CurrentInventory.CampfireInventoryRevision;
         Save->Profile.CampfireWorldReceipts=CurrentInventory.CampfireWorldReceipts;
+        // An older mirror must not restore an event charge consumed by a later receipt.
+        Save->Profile.FormulaBuffs=CurrentInventory.FormulaBuffs;
         Save->Profile.Health=CurrentInventory.Health;Save->Profile.Mana=CurrentInventory.Mana;
         Save->Profile.StarMarrowManaSpent=CurrentInventory.StarMarrowManaSpent;
         Save->Profile.MagicCrystalManaRestored=CurrentInventory.MagicCrystalManaRestored;
@@ -612,7 +623,6 @@ void AColdSteelPlayerState::OnRep_MirrorBlob()
     Save->Profile.MergeOathStamina(FMath::Max(MirrorOathRefund,CurrentInventory.OathStaminaRestored),Model->MaxStamina());
     Save->Profile.MergeStarMarrowSpend(FMath::Max(MirrorStarMarrowSpend,CurrentInventory.StarMarrowManaSpent));
     MagicCrystalMana::Merge(Save->Profile,FMath::Max(MirrorCrystalMana,CurrentInventory.MagicCrystalManaRestored),Model->Derived(TEXT("maxMp")));
-    Model->SyncRuntime();
     ColdSteelProfileRecovery::StationProgress(Save->Profile,CurrentInventory);
     // A newer local cast must keep its prediction until this snapshot acknowledges it.
     if(ReceivingMirrorCastSequence==LocalCastSequence)
@@ -621,9 +631,10 @@ void AColdSteelPlayerState::OnRep_MirrorBlob()
         const double Now=GS?GS->GetServerWorldTimeSeconds():ReceivingMirrorCapturedAt;
         ColdSteelProfileRecovery::NetworkSpells(Save->Profile,Save->Profile,float(FMath::Max(0.,Now-ReceivingMirrorCapturedAt)));
     }
-    else ColdSteelProfileRecovery::NetworkSpells(Save->Profile,Model->Snapshot());
-    if(KeepElementCooldowns)
+    else ColdSteelProfileRecovery::NetworkSpells(Save->Profile,CurrentInventory);
+    if(bOlderInventory)
     {
+        // Elemental and illumination arrows commit cooldowns through the inventory channel.
         Save->Profile.FireballCooldown=CurrentInventory.FireballCooldown;Save->Profile.FireballCooldownDuration=CurrentInventory.FireballCooldownDuration;
         Save->Profile.IceSpikeCooldown=CurrentInventory.IceSpikeCooldown;Save->Profile.IceSpikeCooldownDuration=CurrentInventory.IceSpikeCooldownDuration;
         Save->Profile.LightningCooldown=CurrentInventory.LightningCooldown;Save->Profile.LightningCooldownDuration=CurrentInventory.LightningCooldownDuration;
@@ -637,7 +648,9 @@ void AColdSteelPlayerState::OnRep_MirrorBlob()
 
     const auto* MartialGS=GetWorld()->GetGameState();
     const float MartialAge=MartialGS?float(FMath::Max(0.,MartialGS->GetServerWorldTimeSeconds()-ReceivingMirrorCapturedAt)):0.f;
-    auto MartialState=Model->Snapshot();ColdSteelProfileRecovery::MartialCooldowns(MartialState,Save->Profile,MartialAge);
+    auto Merged=CurrentInventory;
+    ColdSteelProfileRecovery::MartialCooldowns(Merged,Save->Profile,MartialAge);
+    const auto& MartialState=Merged;
     Save->Profile.MartialCooldownRevision=MartialState.MartialCooldownRevision;
     Save->Profile.WhirlwindCooldown=MartialState.WhirlwindCooldown;Save->Profile.WhirlwindCooldownDuration=MartialState.WhirlwindCooldownDuration;
     Save->Profile.SwordUppercutCooldown=MartialState.SwordUppercutCooldown;Save->Profile.SwordUppercutCooldownDuration=MartialState.SwordUppercutCooldownDuration;
@@ -648,32 +661,31 @@ void AColdSteelPlayerState::OnRep_MirrorBlob()
     Save->Profile.ShieldChargeCooldown=MartialState.ShieldChargeCooldown;Save->Profile.ShieldChargeCooldownDuration=MartialState.ShieldChargeCooldownDuration;
     Save->Profile.ShieldThrowCooldown=MartialState.ShieldThrowCooldown;Save->Profile.ShieldThrowCooldownDuration=MartialState.ShieldThrowCooldownDuration;
 
-    auto CurrencyState=Model->Snapshot();
-    if(!ColdSteelCurrency::MergeServerCredits(CurrencyState,Save->Profile))return;
-    Save->Profile.Souls=CurrencyState.Souls;
-    Save->Profile.ServerSoulCredits=CurrencyState.ServerSoulCredits;
-    Save->Profile.ServerSoulDebits=CurrencyState.ServerSoulDebits;
-    Save->Profile.SoulCurrencyVersion=CurrencyState.SoulCurrencyVersion;
-    ColdSteelProfileMerge::Progression(Save->Profile,CurrencyState);
-    ColdSteelProfileMerge::OfferingUsage(Save->Profile,CurrencyState);
+    if(!ColdSteelCurrency::MergeServerCredits(Merged,Save->Profile))return;
+    Save->Profile.Souls=Merged.Souls;
+    Save->Profile.ServerSoulCredits=Merged.ServerSoulCredits;
+    Save->Profile.ServerSoulDebits=Merged.ServerSoulDebits;
+    Save->Profile.SoulCurrencyVersion=Merged.SoulCurrencyVersion;
+    ColdSteelProfileMerge::Progression(Save->Profile,Merged);
+    ColdSteelProfileMerge::OfferingUsage(Save->Profile,Merged);
 
     // 冲突消解：本机在上次上行后未改 → 全量镜像；有本地变更 → 只并入服务端口径的修行字段。
+    const bool bCampfireInventoryChanged=Save->Profile.CampfireInventoryRevision!=CurrentInventory.CampfireInventoryRevision;
     bool bLocalClean = false;
-    if (bHasLastSent)
+    if (bHasLastSent && !bOlderInventory && !bCampfireInventoryChanged && ReceivingMirrorCastSequence==LocalCastSequence
+        && Save->Profile.SpellbookFocusManaLoss>=Model->SpellbookFocusManaLossTotal())
     {
         if (!ScratchSave)
         {
             ScratchSave = Cast<UColdSteelProfileSave>(
                 UGameplayStatics::CreateSaveGameObject(UColdSteelProfileSave::StaticClass()));
         }
-        ScratchSave->Profile = Model->Snapshot();
+        ScratchSave->Profile = CurrentInventory;
         TArray<uint8> CurrentBlob;
-        SaveToBlob(ScratchSave, CurrentBlob);
-        bLocalClean = (CurrentBlob == LastSentBlob);
+        bLocalClean = SaveToBlob(ScratchSave, CurrentBlob) && CurrentBlob == LastSentBlob;
     }
-    const bool bCampfireInventoryChanged=Save->Profile.CampfireInventoryRevision!=Model->Snapshot().CampfireInventoryRevision;
     // An otherwise clean upload may already include a later cast. Preserve its balance through the partial merge.
-    if (bLocalClean&&ReceivingMirrorCastSequence==LocalCastSequence&&!bInventoryRequestPending&&!bCampfireInventoryChanged&&Save->Profile.SpellbookFocusManaLoss>=Model->SpellbookFocusManaLossTotal())
+    if (bLocalClean)
     {
         PreserveSuper90ClientAmmo(Save->Profile);
         PreservePistolClientAmmo(Save->Profile);
@@ -681,7 +693,6 @@ void AColdSteelPlayerState::OnRep_MirrorBlob()
     }
     else
     {
-        FColdSteelProfile Merged = Model->Snapshot();
         Merged.MountRoster=Save->Profile.MountRoster;
         if(!bCampfireInventoryChanged)
             for(auto& I:Merged.Items)if(ColdSteelInventory::IsWoodenTorch(I))
@@ -694,11 +705,7 @@ void AColdSteelPlayerState::OnRep_MirrorBlob()
                 CopyFreeWeaponCustomization(Item,*ServerItem,Gunsmith,*Slots);
         if(bCampfireInventoryChanged)
         {
-            auto ServerItems=Save->Profile.Items;
-            // Campfire materials never modify loaded ammunition. Preserve firing since upload.
-            for(auto& I:ServerItems)if(const auto* Local=Merged.Items.FindByPredicate([&](const auto& E){return E.InstanceId==I.InstanceId;}))
-            ColdSteelProfileRecovery::LoadedAmmo(I,*Local);
-            Merged.Items=MoveTemp(ServerItems);Merged.CampfireInventoryRevision=Save->Profile.CampfireInventoryRevision;
+            Merged.Items=Save->Profile.Items;Merged.CampfireInventoryRevision=Save->Profile.CampfireInventoryRevision;
             Merged.ActiveWeaponSlot=Save->Profile.ActiveWeaponSlot;Merged.ActiveProductionTool=Save->Profile.ActiveProductionTool;
             Merged.AmmoPouch=Save->Profile.AmmoPouch;
             Merged.Mana=Save->Profile.Mana;
@@ -706,17 +713,12 @@ void AColdSteelPlayerState::OnRep_MirrorBlob()
         }
         Merged.FormulaBuffs=Save->Profile.FormulaBuffs;
         ColdSteelProfileRecovery::NetworkSpells(Merged,Save->Profile);
-        ColdSteelProfileRecovery::MartialCooldowns(Merged,Save->Profile);
         Merged.MergeStarMarrowSpend(Save->Profile.StarMarrowManaSpent);
         MagicCrystalMana::Merge(Merged,Save->Profile.MagicCrystalManaRestored,Model->Derived(TEXT("maxMp")));
         SpellbookFocusMana::Merge(Merged,Save->Profile.SpellbookFocusManaLoss);
         UppercutStaminaReceipt::Merge(Merged,Save->Profile.UppercutStaminaSpent);
         Merged.MergeOathStamina(Save->Profile.OathStaminaRestored,Model->MaxStamina());
-        Merged.Souls=CurrencyState.Souls;
-        Merged.ServerSoulCredits=CurrencyState.ServerSoulCredits;
-        Merged.ServerSoulDebits=CurrencyState.ServerSoulDebits;
-        Merged.SoulCurrencyVersion=CurrencyState.SoulCurrencyVersion;
-        if(!bInventoryRequestPending&&Save->Profile.CampfireInventoryRevision>=CurrentInventory.CampfireInventoryRevision)
+        if(!bOlderInventory)
         {
             Merged.ForgeJob=Save->Profile.ForgeJob;Merged.GunAssemblyJob=Save->Profile.GunAssemblyJob;Merged.WoodworkingJob=Save->Profile.WoodworkingJob;Merged.AlchemyJob=Save->Profile.AlchemyJob;Merged.FlourMillJob=Save->Profile.FlourMillJob;Merged.EnhancementItem=Save->Profile.EnhancementItem;
             if(!Merged.EnhancementItem.InstanceId.IsEmpty())
@@ -741,6 +743,8 @@ void AColdSteelPlayerState::OnRep_MirrorBlob()
         for(int32 bi=0;bi<CurrentInventory.FormulaBuffs.Num();++bi)
         {
             if(CurrentInventory.FormulaBuffs[bi].Id!=Save->Profile.FormulaBuffs[bi].Id
+                || CurrentInventory.FormulaBuffs[bi].Battles!=Save->Profile.FormulaBuffs[bi].Battles
+                || CurrentInventory.FormulaBuffs[bi].EventChecks!=Save->Profile.FormulaBuffs[bi].EventChecks
                 || FMath::Abs(CurrentInventory.FormulaBuffs[bi].RemainingSeconds-Save->Profile.FormulaBuffs[bi].RemainingSeconds)>2.f)
             {
                 bFormulaBuffsChanged=true;
@@ -808,7 +812,7 @@ void AColdSteelPlayerState::ServerSubmitProfileChunk_Implementation(int32 Upload
         if (UColdSteelProfileSave* Save = BlobToSave(Completed))
         {
             UE_LOG(LogTemp, Warning, TEXT("MPTEST profile upload complete: %d bytes"), Completed.Num());
-            const bool StaleInventory=ShadowModel&&Save->Profile.CampfireInventoryRevision!=ShadowModel->Snapshot().CampfireInventoryRevision;
+            const bool StaleInventory=ShadowModel&&Save->Profile.CampfireInventoryRevision!=ShadowModel->InventoryRevision();
             const bool Applied=ApplyGuestProfile(Save->Profile,true);
             if(Applied){LastAcceptedUploadId=UploadId;LastAppliedBlob=MoveTemp(Completed);SendInventoryBaseline();}
             // A revision reconciliation discarded uploaded inventory, so it

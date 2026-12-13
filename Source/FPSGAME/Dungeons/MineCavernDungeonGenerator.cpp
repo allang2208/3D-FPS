@@ -4361,6 +4361,23 @@ void AMineCavernDungeonGenerator::SpawnSolvedLayout(int32 Seed, bool bEditorPrev
 	State->PlannedTransitionEvents = DungeonEventPoolRouter::PlanRoomEvents(
 		EDungeonEventScope::AbandonedMine, State->Solved.SmallRoomCount, EffectiveSeed);
 
+	auto UseUnusedUniversalOrEmpty = [&](int32 Slot, FRandomStream& Rng)
+	{
+		TArray<FName> Unused;
+		for (const FName& Ev : DungeonEventPoolRouter::GetUniversalPool())
+		{
+			if (!State->PlannedTransitionEvents.ContainsByPredicate(
+				[&](const FDungeonPlannedEvent& P) { return P.EventId == Ev; })) Unused.Add(Ev);
+		}
+		if (Unused.IsEmpty())
+		{
+			State->PlannedTransitionEvents[Slot] = { NAME_None, false, TEXT("None") };
+			return;
+		}
+		const FName Pick = Unused[Rng.RandRange(0, Unused.Num() - 1)];
+		State->PlannedTransitionEvents[Slot] = { Pick, true, DungeonEventPoolRouter::GetEventEditorLabel(Pick) };
+	};
+
 	// Map each small_transition room index deterministically to its planned random event slot
 	TArray<int32> SmallRoomIndices;
 	int32 EvOrder = 0;
@@ -4427,13 +4444,14 @@ void AMineCavernDungeonGenerator::SpawnSolvedLayout(int32 Seed, bool bEditorPrev
 						UnusedExcl.Add(Ev);
 					}
 				}
-				const TArray<FName>& SrcPool = (UnusedExcl.Num() > 0) ? UnusedExcl : NonCartExcl;
-				if (SrcPool.Num() > 0)
+				if (!UnusedExcl.IsEmpty())
 				{
-					const FName Repl = SrcPool[RailRng.RandRange(0, SrcPool.Num() - 1)];
-					State->PlannedTransitionEvents[ei].EventId = Repl;
-					State->PlannedTransitionEvents[ei].bIsUniversal = false;
-					State->PlannedTransitionEvents[ei].EditorLabel = DungeonEventPoolRouter::GetEventEditorLabel(Repl);
+					const FName Pick = UnusedExcl[RailRng.RandRange(0, UnusedExcl.Num() - 1)];
+					State->PlannedTransitionEvents[ei] = { Pick, false, DungeonEventPoolRouter::GetEventEditorLabel(Pick) };
+				}
+				else
+				{
+					UseUnusedUniversalOrEmpty(ei, RailRng);
 				}
 			}
 		}
@@ -4493,13 +4511,14 @@ void AMineCavernDungeonGenerator::SpawnSolvedLayout(int32 Seed, bool bEditorPrev
 						UnusedExcl.Add(Ev);
 					}
 				}
-				const TArray<FName>& SrcPool = (UnusedExcl.Num() > 0) ? UnusedExcl : NonSpringExcl;
-				if (SrcPool.Num() > 0)
+				if (!UnusedExcl.IsEmpty())
 				{
-					const FName Repl = SrcPool[WetRng.RandRange(0, SrcPool.Num() - 1)];
-					State->PlannedTransitionEvents[ei].EventId = Repl;
-					State->PlannedTransitionEvents[ei].bIsUniversal = false;
-					State->PlannedTransitionEvents[ei].EditorLabel = DungeonEventPoolRouter::GetEventEditorLabel(Repl);
+					const FName Pick = UnusedExcl[WetRng.RandRange(0, UnusedExcl.Num() - 1)];
+					State->PlannedTransitionEvents[ei] = { Pick, false, DungeonEventPoolRouter::GetEventEditorLabel(Pick) };
+				}
+				else
+				{
+					UseUnusedUniversalOrEmpty(ei, WetRng);
 				}
 			}
 		}
@@ -5653,7 +5672,8 @@ void AMineCavernDungeonGenerator::MaterializeSingleRoom(int32 ZoneId, int32 ri, 
 			}
 		}
 
-		const bool bUseRailAnchor = (Planned.EventId == FName(TEXT("abandonedOreCart")))
+		const bool bUseRailAnchor = !Planned.EventId.IsNone()
+			&& (Planned.EventId == FName(TEXT("abandonedOreCart")))
 			&& Spec.EventAnchors.Contains(TEXT("E_RailCartAnchor"))
 			&& Spec.EventAnchors.Contains(TEXT("E_RailCartLookAt"));
 		const FVector* PropLocLocal = bUseRailAnchor
@@ -5662,7 +5682,7 @@ void AMineCavernDungeonGenerator::MaterializeSingleRoom(int32 ZoneId, int32 ri, 
 		const FVector* LookAtLocal = bUseRailAnchor
 			? Spec.EventAnchors.Find(TEXT("E_RailCartLookAt"))
 			: Spec.EventAnchors.Find(TEXT("E_EventPropLookAt"));
-		if (PropLocLocal && LookAtLocal)
+		if (!Planned.EventId.IsNone() && PropLocLocal && LookAtLocal)
 		{
 			const FVector AnchorWorld = PR.WorldTf.TransformPosition(*PropLocLocal);
 			const FVector LookAtWorld = PR.WorldTf.TransformPosition(*LookAtLocal);
@@ -5953,6 +5973,114 @@ void AMineCavernDungeonGenerator::MaterializeZoneGates(int32 ZoneId, bool bEdito
 			}
 		}
 	}
+}
+
+bool AMineCavernDungeonGenerator::EnsureRoomCombatGatesSpawned(FName RoomCode)
+{
+	UWorld* World = GetWorld();
+	if (!World || !HasAuthority() || !StreamingState.IsValid() || RoomCode.IsNone())
+	{
+		return false;
+	}
+	UMineCavernProgressionSubsystem* ProgSub = UMineCavernProgressionSubsystem::Get(World);
+	if (!ProgSub)
+	{
+		return false;
+	}
+
+	const bool bHasEntry = ProgSub->HasRoomEntryGate(RoomCode);
+	const bool bHasExits = ProgSub->HasRoomExitGates(RoomCode);
+	if (bHasEntry && bHasExits)
+	{
+		return true;
+	}
+
+	const MineCavernGen::FPlacedRoomPlan* FoundRoom = nullptr;
+	for (const MineCavernGen::FPlacedRoomPlan& PR : StreamingState->Solved.Rooms)
+	{
+		if (PR.Spec && FName(*PR.Spec->Code) == RoomCode)
+		{
+			FoundRoom = &PR;
+			break;
+		}
+	}
+	if (!FoundRoom || !FoundRoom->Spec)
+	{
+		return false;
+	}
+
+	auto SnapFloorRuntime = [&](const FVector& SockPos) -> FVector
+	{
+		FCollisionQueryParams QP(SCENE_QUERY_STAT(MineCavernCombatGateFloorSnap), true);
+		const FVector Start = SockPos + FVector(0.0, 0.0, 140.0);
+		const FVector End = SockPos - FVector(0.0, 0.0, 220.0);
+		TArray<FHitResult> Hits;
+		if (World->LineTraceMultiByChannel(Hits, Start, End, ECC_WorldStatic, QP))
+		{
+			bool bFoundFloor = false;
+			double BestZ = SockPos.Z;
+			for (const FHitResult& H : Hits)
+			{
+				if (H.bBlockingHit && H.ImpactNormal.Z >= 0.70f && FMath::Abs(H.ImpactPoint.Z - SockPos.Z) <= 95.0)
+				{
+					if (!bFoundFloor || H.ImpactPoint.Z > BestZ)
+					{
+						BestZ = H.ImpactPoint.Z;
+						bFoundFloor = true;
+					}
+				}
+			}
+			if (bFoundFloor)
+			{
+				return FVector(SockPos.X, SockPos.Y, BestZ);
+			}
+		}
+		return SockPos;
+	};
+
+	auto SpawnRuntimeGate = [&](const FString& Suffix, EMineCavernGateMode Mode, const FVector& SockPos, double SockYaw, bool bEntryOnly, bool bIsEntry)
+	{
+		const FVector SnappedPos = SnapFloorRuntime(SockPos);
+		FActorSpawnParameters GSP;
+		GSP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		if (AMineCavernPortcullisGate* Gate = World->SpawnActor<AMineCavernPortcullisGate>(
+			AMineCavernPortcullisGate::StaticClass(), SnappedPos, FRotator(0.0, SockYaw, 0.0), GSP))
+		{
+			Gate->ConfigureGate(RoomCode, Mode, /*bInitiallyLocked=*/false, /*bInitiallyOpen=*/true, bEntryOnly);
+			Gate->Tags.Add(MineCavernGen::GeneratedActorTag);
+			Gate->Tags.Add(FName(*FString::Printf(TEXT("MineCavern.Zone.%d"), FoundRoom->ZoneId)));
+			Gate->Tags.Add(bIsEntry ? TEXT("MineCavern.Gate.Entry") : TEXT("MineCavern.Gate.Exit"));
+#if WITH_EDITOR
+			Gate->SetActorLabel(FString::Printf(TEXT("CAV_GEN_Gate_%s_%s"), *RoomCode.ToString(), *Suffix));
+#endif
+			GeneratedActors.Add(Gate);
+			ProgSub->RegisterRoomGate(RoomCode, Gate, bIsEntry);
+		}
+	};
+
+	const MineCavernGen::FRoomSpec& Spec = *FoundRoom->Spec;
+	if (!bHasEntry)
+	{
+		SpawnRuntimeGate(TEXT("Entry"), EMineCavernGateMode::ThemeCombatEntry,
+			FoundRoom->WorldEntry.Pos, FoundRoom->WorldEntry.YawDeg, /*bEntryOnly=*/true, /*bIsEntry=*/true);
+	}
+	if (!bHasExits)
+	{
+		if (Spec.bHasExit)
+		{
+			SpawnRuntimeGate(TEXT("Exit"), EMineCavernGateMode::ThemeCombatExit,
+				FoundRoom->WorldExit.Pos, FoundRoom->WorldExit.YawDeg, /*bEntryOnly=*/false, /*bIsEntry=*/false);
+		}
+		for (const MineCavernGen::FNamedSocketSpec& EX : FoundRoom->WorldExtraExits)
+		{
+			SpawnRuntimeGate(EX.Name.IsEmpty() ? TEXT("Exit_Side") : EX.Name,
+				EMineCavernGateMode::ThemeCombatExit, EX.Pos, EX.YawDeg, /*bEntryOnly=*/false, /*bIsEntry=*/false);
+		}
+	}
+
+	UE_LOG(LogTemp, Display, TEXT("[MineCavern] EnsureRoomCombatGatesSpawned Room=%s (HadEntry=%d HadExits=%d)"),
+		*RoomCode.ToString(), bHasEntry ? 1 : 0, bHasExits ? 1 : 0);
+	return true;
 }
 
 void AMineCavernDungeonGenerator::MaterializeZone(int32 ZoneId, bool bEditorPreview)

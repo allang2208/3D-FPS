@@ -50,6 +50,10 @@ struct FPSGAME_API FMineCavernRoomProgressRep
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "MineCavern")
 	bool bEventResolved = false;
 
+	/** True while a small-room event combat (e.g. Broken Crystal Dagger Option 1/2) actively locks the exit portcullis. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "MineCavern")
+	bool bEventCombatLocked = false;
+
 	/** True for large theme rooms (R10, R11, R12) whose gates lock until monsters/boss are cleared. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "MineCavern")
 	bool bIsThemeCombatRoom = false;
@@ -117,6 +121,8 @@ public:
 
 	/** Registers a spawned iron portcullis gate for a room (Entry or Exit). */
 	void RegisterRoomGate(FName RoomCode, AMineCavernPortcullisGate* Gate, bool bIsEntryGate);
+	bool HasRoomEntryGate(FName RoomCode) const;
+	bool HasRoomExitGates(FName RoomCode) const;
 
 	/** Registers R12's Reward Vault portcullis leaf mesh so it lifts cleanly when R12 is cleared. */
 	void RegisterBossRewardPortcullis(UStaticMeshComponent* LeafComp);
@@ -126,6 +132,12 @@ public:
 
 	/** Called when a room's crimson high-risk event choice resolves on authority; immediately opens its exit gate. */
 	void NotifyCrimsonEventResolved(FName RoomCode, ADungeonRandomEventNode* EventNode);
+
+	/** Locks BOTH incoming Entry (Entry-Only seal) & Exit iron portcullises for event-triggered combat until all monsters clear. */
+	void LockRoomExitForEventCombat(FName RoomCode, const FText& ObjectiveText, const TArray<AActor*>& TrackedEnemies);
+
+	/** Unlocks incoming Entry & Exit iron portcullises once event-triggered combat / covenant dialogue completes. */
+	void UnlockRoomExitForEventCombat(FName RoomCode);
 
 	// =========================================================================
 	// Developer Interface for Future Theme-Room Monster Placement (R10/R11/R12)
@@ -171,6 +183,12 @@ public:
 	UFUNCTION(BlueprintPure, Category = "MineCavern|Encounter")
 	bool IsCrimsonEventResolved(FName RoomCode) const;
 
+	bool IsEventCombatLocked(FName RoomCode) const
+	{
+		const auto* Progress = FindProgressConst(RoomCode);
+		return Progress && Progress->bEventCombatLocked;
+	}
+
 	/** Queries the exact world-space bounding box & center of a generated room (R10/R11/R12/M1..M8) for monster spawning. */
 	UFUNCTION(BlueprintPure, Category = "MineCavern|Encounter")
 	bool GetGeneratedRoomBounds(FName RoomCode, FBox& OutBounds, FVector& OutCenter) const;
@@ -199,6 +217,7 @@ private:
 		FDelegateHandle ResolvedHandle;
 		TArray<TWeakObjectPtr<AActor>> TrackedMonsters;
 		TSet<TWeakObjectPtr<AActor>> CountedDeadMonsters;
+		TArray<TWeakObjectPtr<AActor>> EventCombatMonsters;
 	};
 
 	void PollAuthorityEncounters();

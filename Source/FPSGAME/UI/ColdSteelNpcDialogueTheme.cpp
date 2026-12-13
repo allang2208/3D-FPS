@@ -18,6 +18,7 @@
 #include "Widgets/SCompoundWidget.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/SPanel.h"
+#include "Widgets/Text/SRichTextBlock.h"
 #include "Widgets/Text/STextBlock.h"
 
 namespace
@@ -30,6 +31,18 @@ static const FLinearColor CrimsonAccentLight = FLinearColor::FromSRGBColor(FColo
 static const FLinearColor RateBlueAccent = FLinearColor::FromSRGBColor(FColor(107, 180, 248, 255));
 static const FLinearColor RateBlueText = FLinearColor::FromSRGBColor(FColor(198, 230, 255, 255));
 static const FLinearColor RateGreenText = FLinearColor::FromSRGBColor(FColor(196, 244, 224, 255));
+
+// The disabled button still owns input and focus. Its row already uses muted ink;
+// avoid applying Slate's disabled tint a second time to the prerequisite text.
+class SUnavailableChoiceContent final : public SBox
+{
+public:
+    virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, const FSlateRect& CullRect,
+        FSlateWindowElementList& Elements, int32 Layer, const FWidgetStyle& Style, bool) const override
+    {
+        return SBox::OnPaint(Args, Geometry, CullRect, Elements, Layer, Style, true);
+    }
+};
 
 /** Subtle vertical dark vignette covering the lower portion of the viewport behind the floating dialogue card. */
 class SDialogueBottomScrim final : public SCompoundWidget
@@ -280,12 +293,148 @@ private:
     bool bStretchShortRow = true;
 };
 
-TSharedRef<SWidget> MakeKeycapWidget(const FString& KeyText, const FSlateBrush* Brush, const FLinearColor& TextCol, float BoxHeight = 20.f)
+/**
+ * Luminous breathing-pulse readout widget for random-event success rate percentages.
+ * Paints a soft multi-layer bloom halo + subtle underline bar behind the digits and pulses digit brightness/micro-scale
+ * with zero layout shift and exact NotoSansSC baseline alignment.
+ */
+class SColdSteelPulsingRateText final : public SCompoundWidget
+{
+public:
+    SLATE_BEGIN_ARGS(SColdSteelPulsingRateText)
+        : _RatePct(50.f)
+        , _FontPx(12.5f)
+        , _bBold(true)
+        , _PhaseOffsetSec(0.f)
+    {}
+        SLATE_ARGUMENT(float, RatePct)
+        SLATE_ARGUMENT(float, FontPx)
+        SLATE_ARGUMENT(bool, bBold)
+        SLATE_ARGUMENT(float, PhaseOffsetSec)
+    SLATE_END_ARGS()
+
+    void Construct(const FArguments& InArgs)
+    {
+        RatePct = FMath::Clamp(InArgs._RatePct, 0.f, 100.f);
+        BaseColor = ColdSteelNpcDialogueTheme::SuccessRateTierColor(RatePct);
+        HotColor = FMath::Lerp(BaseColor, FLinearColor(1.f, 1.f, 1.f, 1.f), 0.36f);
+        ElapsedSec = InArgs._PhaseOffsetSec;
+        const FString TextStr = FString::Printf(TEXT("%d%%"), FMath::RoundToInt(RatePct));
+
+        ChildSlot
+        [
+            SAssignNew(NumberText, STextBlock)
+            .Text(FText::FromString(TextStr))
+            .Font(ColdSteelNpcDialogueTheme::Font(InArgs._FontPx, InArgs._bBold))
+            .ColorAndOpacity(BaseColor)
+            .ShadowOffset(FVector2D(0.f, 1.f))
+            .ShadowColorAndOpacity(FLinearColor(BaseColor.R * 0.45f, BaseColor.G * 0.45f, BaseColor.B * 0.45f, 0.55f))
+            .AutoWrapText(false)
+        ];
+
+        if (NumberText)
+        {
+            NumberText->SetRenderTransformPivot(FVector2D(0.5f, 0.5f));
+        }
+
+        // Start slightly past mid-rise so static frames and initial open immediately display the luminous pulse.
+        UpdateVisuals();
+        RegisterActiveTimer(0.033f, FWidgetActiveTimerDelegate::CreateSP(this, &SColdSteelPulsingRateText::OnPulseTick));
+    }
+
+    virtual void Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime) override
+    {
+        SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
+        if (InDeltaTime > 0.f && InDeltaTime < 0.25f)
+        {
+            ElapsedSec += InDeltaTime;
+            UpdateVisuals();
+        }
+    }
+
+    virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
+        FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override
+    {
+        const FVector2D Size = AllottedGeometry.GetLocalSize();
+        if (Size.X > 4.f && Size.Y > 4.f)
+        {
+            const float AlphaMul = InWidgetStyle.GetColorAndOpacityTint().A;
+            const float Peak = CachedPeak;
+
+            // 1) Unboxed soft feathered horizontal light-flare behind the digits (fades smoothly to 0% at edges — zero harsh box!)
+            const float FlareW = Size.X + 14.f;
+            const float FlareH = Size.Y + 2.f;
+            const FLinearColor TransparentCol(BaseColor.R, BaseColor.G, BaseColor.B, 0.f);
+            const FLinearColor CenterGlowCol(BaseColor.R, BaseColor.G, BaseColor.B, (0.07f + 0.22f * Peak) * AlphaMul);
+            const TArray<FSlateGradientStop> FlareStops = {
+                FSlateGradientStop(FVector2D(0.f, 0.f), TransparentCol),
+                FSlateGradientStop(FVector2D(FlareW * 0.5f, 0.f), CenterGlowCol),
+                FSlateGradientStop(FVector2D(FlareW, 0.f), TransparentCol)
+            };
+            FSlateDrawElement::MakeGradient(
+                OutDrawElements, LayerId,
+                AllottedGeometry.ToPaintGeometry(
+                    FVector2f(FlareW, FlareH),
+                    FSlateLayoutTransform(FVector2f(-7.f, -1.f))),
+                FlareStops, Orient_Vertical, ESlateDrawEffect::None);
+
+            // 2) Delicate feathered 1.5px luminous pulse underline right beneath the digits (zero layout impact)
+            const float BarW = Size.X * (0.72f + 0.36f * Peak);
+            const float BarX = (Size.X - BarW) * 0.5f;
+            const FLinearColor BarEdge(HotColor.R, HotColor.G, HotColor.B, 0.f);
+            const FLinearColor BarMid(HotColor.R, HotColor.G, HotColor.B, (0.28f + 0.64f * Peak) * AlphaMul);
+            const TArray<FSlateGradientStop> BarStops = {
+                FSlateGradientStop(FVector2D(0.f, 0.f), BarEdge),
+                FSlateGradientStop(FVector2D(BarW * 0.5f, 0.f), BarMid),
+                FSlateGradientStop(FVector2D(BarW, 0.f), BarEdge)
+            };
+            FSlateDrawElement::MakeGradient(
+                OutDrawElements, LayerId + 1,
+                AllottedGeometry.ToPaintGeometry(
+                    FVector2f(BarW, 1.5f),
+                    FSlateLayoutTransform(FVector2f(BarX, Size.Y + 0.5f))),
+                BarStops, Orient_Vertical, ESlateDrawEffect::None);
+        }
+
+        return SCompoundWidget::OnPaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId + 2, InWidgetStyle, bParentEnabled);
+    }
+
+private:
+    EActiveTimerReturnType OnPulseTick(double, float)
+    {
+        Invalidate(EInvalidateWidgetReason::Paint);
+        return EActiveTimerReturnType::Continue;
+    }
+
+    void UpdateVisuals()
+    {
+        // Smooth 1.8s breathing pulse wave (peak at 0.9s)
+        const float Wave01 = 0.5f - 0.5f * FMath::Cos(ElapsedSec * (2.f * PI / 1.8f));
+        CachedPeak = FMath::Pow(FMath::Clamp(Wave01, 0.f, 1.f), 1.3f);
+        if (NumberText)
+        {
+            const FLinearColor CurCol = FMath::Lerp(BaseColor, HotColor, 0.58f * CachedPeak);
+            NumberText->SetColorAndOpacity(CurCol);
+            NumberText->SetShadowColorAndOpacity(FLinearColor(BaseColor.R, BaseColor.G, BaseColor.B, 0.32f + 0.42f * CachedPeak));
+            const float Scale = 1.0f + 0.055f * CachedPeak;
+            NumberText->SetRenderTransform(FSlateRenderTransform(FScale2D(Scale, Scale)));
+        }
+    }
+
+    TSharedPtr<STextBlock> NumberText;
+    FLinearColor BaseColor = FLinearColor::White;
+    FLinearColor HotColor = FLinearColor::White;
+    float RatePct = 50.f;
+    float ElapsedSec = 0.f;
+    float CachedPeak = 0.5f;
+};
+
+TSharedRef<SWidget> MakeKeycapWidget(const FString& KeyText, const FSlateBrush* Brush, const FLinearColor& TextCol, bool bEventKey = false)
 {
     const bool bWide = KeyText.Len() > 1;
     return SNew(SBox)
-        .MinDesiredWidth(bWide ? 32.f : 22.f)
-        .HeightOverride(BoxHeight)
+        .MinDesiredWidth(bWide ? 32.f : (bEventKey ? 20.f : 22.f))
+        .HeightOverride(20.f)
         [
             SNew(SBorder)
             .BorderImage(Brush)
@@ -295,7 +444,7 @@ TSharedRef<SWidget> MakeKeycapWidget(const FString& KeyText, const FSlateBrush* 
             [
                 SNew(STextBlock)
                 .Text(FText::FromString(KeyText))
-                .Font(ColdSteelNpcDialogueTheme::MonoFont(11.f, true))
+                .Font(ColdSteelNpcDialogueTheme::MonoFont(bEventKey ? 12.f : 11.f, true))
                 .ColorAndOpacity(TextCol)
                 .AutoWrapText(false)
             ]
@@ -341,6 +490,15 @@ void FDialogueStyle::Initialize()
     BadgeNeutralBrush = RoundedBrush(FLinearColor::FromSRGBColor(FColor(22, 24, 28, 212)), 4.f,
         FLinearColor(222.f / 255.f, 222.f / 255.f, 222.f / 255.f, 0.22f), 1.f);
 
+    const FLinearColor DarkPillFill = FLinearColor::FromSRGBColor(FColor(15, 17, 21, 238));
+    BadgeDarkPillNeutralBorder = RoundedBrush(DarkPillFill, 4.f,
+        FLinearColor(222.f / 255.f, 222.f / 255.f, 222.f / 255.f, 0.24f), 1.f);
+
+    CheckBannerSuccessBrush = RoundedBrush(FLinearColor::FromSRGBColor(FColor(15, 25, 22, 230)), 5.f,
+        FLinearColor(Success.R, Success.G, Success.B, 0.42f), 1.f);
+    CheckBannerFailBrush = RoundedBrush(FLinearColor::FromSRGBColor(FColor(28, 15, 18, 232)), 5.f,
+        FLinearColor(CrimsonAccent.R, CrimsonAccent.G, CrimsonAccent.B, 0.48f), 1.f);
+
     QuestAction = ButtonStyle();
     QuestAction.SetNormal(RoundedBrush(FLinearColor::FromSRGBColor(FColor(54, 45, 29, 236)), ButtonRadius, HUDGoldLight, 1.2f));
     QuestAction.SetHovered(RoundedBrush(FLinearColor::FromSRGBColor(FColor(74, 62, 39, 246)), ButtonRadius, HUDGoldLight, 1.4f));
@@ -358,43 +516,43 @@ void FDialogueStyle::Initialize()
     HighRiskAction.SetDisabled(RoundedBrush(Gray(24, 165), ButtonRadius, Gray(120, 72), 1.f));
     HighRiskAction.SetNormalPadding(0).SetPressedPadding(0);
 
-    // 4-tier probability card fills (Low -> High = Red -> Yellow -> Blue -> Green)
+    // 4-tier probability card fills (Low -> High = Red -> Yellow -> Blue -> Green), tuned dark enough for >= 6:1 contrast with all 6 attribute colors
     RateRedAction = ButtonStyle();
-    RateRedAction.SetNormal(RoundedBrush(FLinearColor::FromSRGBColor(FColor(56, 22, 26, 234)), ButtonRadius,
+    RateRedAction.SetNormal(RoundedBrush(FLinearColor::FromSRGBColor(FColor(46, 20, 24, 234)), ButtonRadius,
         FLinearColor(CrimsonAccent.R, CrimsonAccent.G, CrimsonAccent.B, 0.80f), 1.2f));
-    RateRedAction.SetHovered(RoundedBrush(FLinearColor::FromSRGBColor(FColor(78, 31, 37, 246)), ButtonRadius,
+    RateRedAction.SetHovered(RoundedBrush(FLinearColor::FromSRGBColor(FColor(66, 28, 34, 246)), ButtonRadius,
         CrimsonAccentLight, 1.4f));
-    RateRedAction.SetPressed(RoundedBrush(FLinearColor::FromSRGBColor(FColor(40, 16, 19, 246)), ButtonRadius,
+    RateRedAction.SetPressed(RoundedBrush(FLinearColor::FromSRGBColor(FColor(34, 15, 18, 246)), ButtonRadius,
         CrimsonAccent, 1.3f));
     RateRedAction.SetDisabled(RoundedBrush(Gray(24, 165), ButtonRadius, Gray(120, 72), 1.f));
     RateRedAction.SetNormalPadding(0).SetPressedPadding(0);
 
     RateYellowAction = ButtonStyle();
-    RateYellowAction.SetNormal(RoundedBrush(FLinearColor::FromSRGBColor(FColor(56, 45, 22, 234)), ButtonRadius,
+    RateYellowAction.SetNormal(RoundedBrush(FLinearColor::FromSRGBColor(FColor(46, 37, 19, 234)), ButtonRadius,
         FLinearColor(HUDGoldLight.R, HUDGoldLight.G, HUDGoldLight.B, 0.80f), 1.2f));
-    RateYellowAction.SetHovered(RoundedBrush(FLinearColor::FromSRGBColor(FColor(78, 63, 31, 246)), ButtonRadius,
+    RateYellowAction.SetHovered(RoundedBrush(FLinearColor::FromSRGBColor(FColor(66, 53, 27, 246)), ButtonRadius,
         HUDGoldLight, 1.4f));
-    RateYellowAction.SetPressed(RoundedBrush(FLinearColor::FromSRGBColor(FColor(40, 32, 16, 246)), ButtonRadius,
+    RateYellowAction.SetPressed(RoundedBrush(FLinearColor::FromSRGBColor(FColor(34, 27, 14, 246)), ButtonRadius,
         HUDGold, 1.3f));
     RateYellowAction.SetDisabled(RoundedBrush(Gray(24, 165), ButtonRadius, HUDGoldDim, 1.f));
     RateYellowAction.SetNormalPadding(0).SetPressedPadding(0);
 
     RateBlueAction = ButtonStyle();
-    RateBlueAction.SetNormal(RoundedBrush(FLinearColor::FromSRGBColor(FColor(21, 39, 58, 234)), ButtonRadius,
+    RateBlueAction.SetNormal(RoundedBrush(FLinearColor::FromSRGBColor(FColor(19, 34, 51, 234)), ButtonRadius,
         FLinearColor(RateBlueAccent.R, RateBlueAccent.G, RateBlueAccent.B, 0.78f), 1.2f));
-    RateBlueAction.SetHovered(RoundedBrush(FLinearColor::FromSRGBColor(FColor(30, 56, 84, 246)), ButtonRadius,
+    RateBlueAction.SetHovered(RoundedBrush(FLinearColor::FromSRGBColor(FColor(28, 50, 76, 246)), ButtonRadius,
         RateBlueText, 1.4f));
-    RateBlueAction.SetPressed(RoundedBrush(FLinearColor::FromSRGBColor(FColor(15, 28, 42, 246)), ButtonRadius,
+    RateBlueAction.SetPressed(RoundedBrush(FLinearColor::FromSRGBColor(FColor(14, 25, 38, 246)), ButtonRadius,
         RateBlueAccent, 1.3f));
     RateBlueAction.SetDisabled(RoundedBrush(Gray(24, 165), ButtonRadius, Gray(90, 110), 1.f));
     RateBlueAction.SetNormalPadding(0).SetPressedPadding(0);
 
     RateGreenAction = ButtonStyle();
-    RateGreenAction.SetNormal(RoundedBrush(FLinearColor::FromSRGBColor(FColor(18, 47, 37, 234)), ButtonRadius,
+    RateGreenAction.SetNormal(RoundedBrush(FLinearColor::FromSRGBColor(FColor(16, 40, 32, 234)), ButtonRadius,
         FLinearColor(Success.R, Success.G, Success.B, 0.78f), 1.2f));
-    RateGreenAction.SetHovered(RoundedBrush(FLinearColor::FromSRGBColor(FColor(26, 68, 53, 246)), ButtonRadius,
+    RateGreenAction.SetHovered(RoundedBrush(FLinearColor::FromSRGBColor(FColor(24, 58, 46, 246)), ButtonRadius,
         RateGreenText, 1.4f));
-    RateGreenAction.SetPressed(RoundedBrush(FLinearColor::FromSRGBColor(FColor(13, 34, 27, 246)), ButtonRadius,
+    RateGreenAction.SetPressed(RoundedBrush(FLinearColor::FromSRGBColor(FColor(12, 30, 24, 246)), ButtonRadius,
         Success, 1.3f));
     RateGreenAction.SetDisabled(RoundedBrush(Gray(24, 165), ButtonRadius, Gray(80, 110), 1.f));
     RateGreenAction.SetNormalPadding(0).SetPressedPadding(0);
@@ -432,6 +590,62 @@ void FDialogueStyle::Initialize()
     PlainTextButton.SetPressed(RoundedBrush(Gray(222, 30), 3.f, FLinearColor::Transparent, 0.f));
     PlainTextButton.SetDisabled(ClearBrush);
     PlainTextButton.SetNormalPadding(0).SetPressedPadding(0);
+
+    auto MakeTextStyle = [](const FSlateFontInfo& InFont, const FLinearColor& InColor) -> FTextBlockStyle
+    {
+        FTextBlockStyle S;
+        S.SetFont(InFont);
+        S.SetColorAndOpacity(InColor);
+        return S;
+    };
+
+    static const FLinearColor AppearanceInk = FLinearColor::FromSRGBColor(FColor(224, 219, 208, 255));
+    static const FLinearColor DangerInk = FLinearColor::FromSRGBColor(FColor(246, 116, 112, 255));
+    static const FLinearColor RateGreenInk  = FLinearColor::FromSRGBColor(FColor(92, 224, 155, 255));
+    static const FLinearColor RateBlueInk   = FLinearColor::FromSRGBColor(FColor(107, 180, 248, 255));
+    static const FLinearColor RateYellowInk = FLinearColor::FromSRGBColor(FColor(242, 201, 76, 255));
+    static const FLinearColor RateRedInk    = FLinearColor::FromSRGBColor(FColor(255, 115, 115, 255));
+    static const FLinearColor ChoiceTitleInk = FLinearColor::FromSRGBColor(FColor(240, 242, 245, 255));
+
+    SpeechDefaultTextStyle    = MakeTextStyle(Font(16.f, false), TextPrimary);
+    SpeechAppearanceTextStyle = MakeTextStyle(Font(16.f, false), AppearanceInk);
+    EventSpeechTextStyle      = MakeTextStyle(Font(14.f, false), TextPrimary);
+    EventAppearanceTextStyle  = MakeTextStyle(Font(14.f, false), AppearanceInk);
+    TitleDefaultTextStyle     = MakeTextStyle(SemiBoldFont(14.f), ChoiceTitleInk);
+    DetailDefaultTextStyle    = MakeTextStyle(Font(12.f, false), TextSecondary);
+    MetaDefaultTextStyle      = MakeTextStyle(SemiBoldFont(12.f), HUDGoldLight);
+    PillDefaultTextStyle      = MakeTextStyle(Font(12.f, false), TextSecondary);
+    BannerDefaultTextStyle    = MakeTextStyle(Font(13.f, false), TextSecondary);
+
+    RichTextStyle = MakeUnique<FSlateStyleSet>(TEXT("ColdSteelDialogueRichText"));
+    auto RegisterTier = [&](const TCHAR* Prefix, float Px, const FLinearColor& DefaultCol, bool bDefaultSemiBold, float AccentPx = 0.f)
+    {
+        const float UseAccentPx = (AccentPx > 0.f) ? AccentPx : Px;
+        const FSlateFontInfo BaseFont = bDefaultSemiBold ? SemiBoldFont(Px) : Font(Px, false);
+        const FSlateFontInfo AccentFont = SemiBoldFont(UseAccentPx);
+        RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.Default"), Prefix)), MakeTextStyle(BaseFont, DefaultCol));
+        RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.Str"),     Prefix)), MakeTextStyle(AccentFont, AttrStrength));
+        RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.Dex"),     Prefix)), MakeTextStyle(AccentFont, AttrAgility));
+        RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.Int"),     Prefix)), MakeTextStyle(AccentFont, AttrIntelligence));
+        RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.Con"),     Prefix)), MakeTextStyle(AccentFont, AttrConstitution));
+        RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.Wis"),     Prefix)), MakeTextStyle(AccentFont, AttrSpirit));
+        RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.Luck"),    Prefix)), MakeTextStyle(AccentFont, AttrLuck));
+        RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.Success"), Prefix)), MakeTextStyle(AccentFont, Success));
+        RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.Danger"),  Prefix)), MakeTextStyle(AccentFont, DangerInk));
+        RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.Gold"),    Prefix)), MakeTextStyle(AccentFont, HUDGoldLight));
+        RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.Muted"),   Prefix)), MakeTextStyle(Font(UseAccentPx, false), TextTertiary));
+        RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.Label"),   Prefix)), MakeTextStyle(Font(UseAccentPx, false), TextSecondary));
+        RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.RateGreen"),  Prefix)), MakeTextStyle(Font(UseAccentPx, true), RateGreenInk));
+        RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.RateBlue"),   Prefix)), MakeTextStyle(Font(UseAccentPx, true), RateBlueInk));
+        RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.RateYellow"), Prefix)), MakeTextStyle(Font(UseAccentPx, true), RateYellowInk));
+        RichTextStyle->Set(FName(*FString::Printf(TEXT("%s.RateRed"),    Prefix)), MakeTextStyle(Font(UseAccentPx, true), RateRedInk));
+    };
+    RegisterTier(TEXT("Title"),  14.f,  ChoiceTitleInk, true);
+    RegisterTier(TEXT("Detail"), 12.f,  TextSecondary,  false);
+    RegisterTier(TEXT("Speech"), 14.f,  TextPrimary,    false);
+    RegisterTier(TEXT("Meta"),   12.f,  HUDGoldLight,   true);
+    RegisterTier(TEXT("Pill"),   12.f,  TextSecondary,  false, 12.5f);
+    RegisterTier(TEXT("Banner"), 13.f,  TextSecondary,  false, 13.f);
 }
 
 const FDialogueStyle& Get()
@@ -439,6 +653,312 @@ const FDialogueStyle& Get()
     static FDialogueStyle Instance;
     Instance.Initialize();
     return Instance;
+}
+
+FLinearColor AttributeCheckColor(EDungeonCheckAttribute Attr)
+{
+    switch (Attr)
+    {
+    case EDungeonCheckAttribute::Strength:     return AttrStrength;
+    case EDungeonCheckAttribute::Agility:      return AttrAgility;
+    case EDungeonCheckAttribute::Intelligence: return AttrIntelligence;
+    case EDungeonCheckAttribute::Constitution: return AttrConstitution;
+    case EDungeonCheckAttribute::Spirit:       return AttrSpirit;
+    case EDungeonCheckAttribute::Luck:         return AttrLuck;
+    default:                                   return HUDGoldLight;
+    }
+}
+
+FLinearColor SuccessRateTierColor(float RatePct)
+{
+    // Exact Event Timeline progression (Docs/UI/ui-cold-steel-design-system.md §事件进度条):
+    // 0% #E5413E (Red) -> 33% #F1C13F (Yellow) -> 66% #418BE7 (Blue) -> 100% #3DC45B (Green),
+    // with a clean chroma-preserving bridge across 48%-58% so 50% stays crisp warm gold instead of desaturated grey.
+    struct FStop { float P; FColor C; };
+    static const FStop Stops[] = {
+        { 0.00f, FColor(229,  65,  62) }, // 0%   #E5413E 红
+        { 0.33f, FColor(241, 193,  63) }, // 33%  #F1C13F 黄
+        { 0.50f, FColor(235, 191,  72) }, // 50%  #EBBF48 暖金（避免黄蓝直插灰区）
+        { 0.58f, FColor(116, 174, 240) }, // 58%  #74AEF0 天蓝过渡
+        { 0.66f, FColor( 65, 139, 231) }, // 66%  #418BE7 蓝
+        { 1.00f, FColor( 61, 196,  91) }  // 100% #3DC45B 绿
+    };
+    const float P = FMath::Clamp(RatePct / 100.f, 0.f, 1.f);
+    for (int32 i = 0; i < UE_ARRAY_COUNT(Stops) - 1; ++i)
+    {
+        if (P <= Stops[i + 1].P || i == UE_ARRAY_COUNT(Stops) - 2)
+        {
+            const float Span = Stops[i + 1].P - Stops[i].P;
+            const float T = (Span > KINDA_SMALL_NUMBER) ? FMath::Clamp((P - Stops[i].P) / Span, 0.f, 1.f) : 0.f;
+            const FColor& A = Stops[i].C;
+            const FColor& B = Stops[i + 1].C;
+            return FLinearColor::FromSRGBColor(FColor(
+                FMath::RoundToInt(FMath::Lerp(float(A.R), float(B.R), T)),
+                FMath::RoundToInt(FMath::Lerp(float(A.G), float(B.G), T)),
+                FMath::RoundToInt(FMath::Lerp(float(A.B), float(B.B), T)),
+                255));
+        }
+    }
+    return FLinearColor::FromSRGBColor(FColor(61, 196, 91, 255));
+}
+
+TSharedRef<SWidget> MakePulsingRateText(float RatePct, float FontPx, bool bBold, float PhaseOffsetSec)
+{
+    return SNew(SColdSteelPulsingRateText)
+        .RatePct(RatePct)
+        .FontPx(FontPx)
+        .bBold(bBold)
+        .PhaseOffsetSec(PhaseOffsetSec);
+}
+
+FString EscapeRichText(const FString& PlainText)
+{
+    FString Out;
+    Out.Reserve(PlainText.Len() + 16);
+    for (TCHAR Ch : PlainText)
+    {
+        if (Ch == TEXT('&'))       Out += TEXT("&amp;");
+        else if (Ch == TEXT('<'))  Out += TEXT("&lt;");
+        else if (Ch == TEXT('>'))  Out += TEXT("&gt;");
+        else if (Ch == TEXT('"'))  Out += TEXT("&quot;");
+        else                       Out.AppendChar(Ch);
+    }
+    return Out;
+}
+
+FString FormatAttributeRichMarkup(
+    const FString& PlainText,
+    const TCHAR* StylePrefix,
+    EDungeonCheckAttribute ContextAttr,
+    bool bColorAllAttributeNames)
+{
+    struct FAttrToken
+    {
+        EDungeonCheckAttribute Attr;
+        const TCHAR* Name;
+        const TCHAR* TagSuffix;
+    };
+    static constexpr FAttrToken Tokens[] = {
+        { EDungeonCheckAttribute::Strength,     TEXT("力量"), TEXT("Str")  },
+        { EDungeonCheckAttribute::Agility,      TEXT("敏捷"), TEXT("Dex")  },
+        { EDungeonCheckAttribute::Intelligence, TEXT("智力"), TEXT("Int")  },
+        { EDungeonCheckAttribute::Constitution, TEXT("体质"), TEXT("Con")  },
+        { EDungeonCheckAttribute::Spirit,       TEXT("精神"), TEXT("Wis")  },
+        { EDungeonCheckAttribute::Luck,         TEXT("幸运"), TEXT("Luck") }
+    };
+
+    const int32 Len = PlainText.Len();
+    FString Out;
+    Out.Reserve(Len + 64);
+
+    auto MatchesAt = [&](int32 Pos, const TCHAR* Literal, int32 LitLen) -> bool
+    {
+        if (Pos + LitLen > Len) return false;
+        return FCString::Strncmp(*PlainText + Pos, Literal, LitLen) == 0;
+    };
+
+    int32 i = 0;
+    while (i < Len)
+    {
+        // 1) Explicit status tags
+        if (MatchesAt(i, TEXT("【判定成功】"), 6) || MatchesAt(i, TEXT("【检定成功】"), 6))
+        {
+            const FString Span = PlainText.Mid(i, 6);
+            Out += FString::Printf(TEXT("<%s.Success>%s</>"), StylePrefix, *Span);
+            i += 6;
+            continue;
+        }
+        if (MatchesAt(i, TEXT("【判定失败】"), 6) || MatchesAt(i, TEXT("【检定失败】"), 6))
+        {
+            const FString Span = PlainText.Mid(i, 6);
+            Out += FString::Printf(TEXT("<%s.Danger>%s</>"), StylePrefix, *Span);
+            i += 6;
+            continue;
+        }
+
+        // 2) Attribute check phrases ("<属性>判定" / "<属性>检定") and context-scoped attribute words
+        bool bMatchedAttr = false;
+        for (const FAttrToken& Tok : Tokens)
+        {
+            if (MatchesAt(i, Tok.Name, 2))
+            {
+                const bool bExplicitCheckPhrase = MatchesAt(i + 2, TEXT("判定"), 2) || MatchesAt(i + 2, TEXT("检定"), 2);
+                if (bExplicitCheckPhrase)
+                {
+                    const FString Span = PlainText.Mid(i, 4);
+                    Out += FString::Printf(TEXT("<%s.%s>%s</>"), StylePrefix, Tok.TagSuffix, *Span);
+                    i += 4;
+                    bMatchedAttr = true;
+                    break;
+                }
+                if (bColorAllAttributeNames || (ContextAttr != EDungeonCheckAttribute::None && ContextAttr == Tok.Attr))
+                {
+                    Out += FString::Printf(TEXT("<%s.%s>%s</>"), StylePrefix, Tok.TagSuffix, Tok.Name);
+                    i += 2;
+                    bMatchedAttr = true;
+                    break;
+                }
+            }
+        }
+        if (bMatchedAttr) continue;
+
+        const TCHAR Ch = PlainText[i++];
+        if (Ch == TEXT('&'))       Out += TEXT("&amp;");
+        else if (Ch == TEXT('<'))  Out += TEXT("&lt;");
+        else if (Ch == TEXT('>'))  Out += TEXT("&gt;");
+        else if (Ch == TEXT('"'))  Out += TEXT("&quot;");
+        else                       Out.AppendChar(Ch);
+    }
+    return Out;
+}
+
+FString FormatMetaOutcomeMarkup(const FString& PlainText, bool bIsDanger)
+{
+    const FString Escaped = EscapeRichText(PlainText);
+    if (PlainText.StartsWith(TEXT("判定成功")) || PlainText.StartsWith(TEXT("检定成功")))
+    {
+        const FString Lead = EscapeRichText(PlainText.Left(4));
+        const FString Rest = EscapeRichText(PlainText.Mid(4));
+        return FString::Printf(TEXT("<Meta.Success>%s</><Meta.Gold>%s</>"), *Lead, *Rest);
+    }
+    if (PlainText.StartsWith(TEXT("判定失败")) || PlainText.StartsWith(TEXT("检定失败")))
+    {
+        const FString Rest = EscapeRichText(PlainText.Mid(4));
+        const FString Lead = EscapeRichText(PlainText.Left(4));
+        return FString::Printf(TEXT("<Meta.Danger>%s%s</>"), *Lead, *Rest);
+    }
+    return FString::Printf(TEXT("<Meta.%s>%s</>"), bIsDanger ? TEXT("Danger") : TEXT("Gold"), *Escaped);
+}
+
+TSharedRef<SWidget> MakeCheckResultBanner(const FDungeonParsedCheckHeader& Header)
+{
+    const FDialogueStyle& Style = Get();
+    const FLinearColor StatusAccent = Header.bSuccess ? Success : CrimsonAccent;
+    const FLinearColor StatusTextCol = Header.bSuccess ? Success : FLinearColor::FromSRGBColor(FColor(255, 134, 130, 255));
+    const FLinearColor AttrCol = AttributeCheckColor(Header.Attribute);
+    const FString AttrName = Header.AttrName.IsEmpty()
+        ? DungeonAttributeCheck::GetAttributeDisplayName(Header.Attribute)
+        : Header.AttrName;
+
+    auto AttrTagFor = [](EDungeonCheckAttribute Attr) -> const TCHAR*
+    {
+        switch (Attr)
+        {
+        case EDungeonCheckAttribute::Strength:     return TEXT("Str");
+        case EDungeonCheckAttribute::Agility:      return TEXT("Dex");
+        case EDungeonCheckAttribute::Intelligence: return TEXT("Int");
+        case EDungeonCheckAttribute::Constitution: return TEXT("Con");
+        case EDungeonCheckAttribute::Spirit:       return TEXT("Wis");
+        case EDungeonCheckAttribute::Luck:         return TEXT("Luck");
+        default:                                   return TEXT("Gold");
+        }
+    };
+
+    // Plain-Chinese intuitive outcome phrasing instead of cryptic roll-under numbers (RollPct < FinalRatePct).
+    const TCHAR* OutcomePhrase = TEXT("顺利通过");
+    if (Header.bSuccess)
+    {
+        if (Header.RollPct <= Header.FinalRatePct * 0.35)
+        {
+            OutcomePhrase = TEXT("轻松通过");
+        }
+        else if (Header.RollPct >= Header.FinalRatePct - 8.0)
+        {
+            OutcomePhrase = TEXT("惊险通过");
+        }
+        else
+        {
+            OutcomePhrase = TEXT("顺利通过");
+        }
+    }
+    else
+    {
+        OutcomePhrase = (Header.RollPct <= Header.FinalRatePct + 8.0) ? TEXT("仅差一线") : TEXT("未能通过");
+    }
+
+    const FString BonusPart = !Header.BonusNote.IsEmpty()
+        ? FString::Printf(TEXT(" <Banner.Gold>(%s)</>"), *EscapeRichText(Header.BonusNote))
+        : FString();
+    const FString RightPrefixMarkup = FString::Printf(
+        TEXT("<Banner.%s>%s %d</>%s<Banner.Muted>  ·  </><Banner.Label>成功率 </>"),
+        AttrTagFor(Header.Attribute),
+        *EscapeRichText(AttrName),
+        Header.AttrPoints,
+        *BonusPart);
+    const FString RightSuffixMarkup = FString::Printf(
+        TEXT("<Banner.Muted>  ·  </><Banner.%s>%s</>"),
+        Header.bSuccess ? TEXT("Success") : TEXT("Danger"),
+        OutcomePhrase);
+
+    // Single uniform 36px bar height & single-family NotoSansSC 13px runs guarantee 0.0px horizontal baseline alignment.
+    auto RightMetricsRow = SNew(SHorizontalBox)
+        + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+        [
+            SNew(SRichTextBlock)
+            .Text(FText::FromString(RightPrefixMarkup))
+            .TextStyle(&Style.BannerDefaultTextStyle)
+            .DecoratorStyleSet(Style.RichTextStyle.Get())
+            .AutoWrapText(false)
+        ]
+        + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(3.f, 0.f, 2.f, 0.f)
+        [
+            MakePulsingRateText(static_cast<float>(Header.FinalRatePct), 13.f, true, 0.55f)
+        ]
+        + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+        [
+            SNew(SRichTextBlock)
+            .Text(FText::FromString(RightSuffixMarkup))
+            .TextStyle(&Style.BannerDefaultTextStyle)
+            .DecoratorStyleSet(Style.RichTextStyle.Get())
+            .AutoWrapText(false)
+        ];
+
+    auto BannerRow = SNew(SHorizontalBox)
+        + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Fill)
+        [
+            SNew(SBox).WidthOverride(3.f)[Rule(StatusAccent)]
+        ]
+        + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 8.f, 0.f)
+        [
+            SNew(SBox).HeightOverride(22.f)
+            [
+                SNew(SBorder)
+                .BorderImage(Header.bSuccess ? &Style.BadgeSuccessBrush : &Style.BadgeCrimsonBrush)
+                .Padding(FMargin(8.f, 0.f))
+                .HAlign(HAlign_Center)
+                .VAlign(VAlign_Center)
+                [
+                    SNew(STextBlock)
+                    .Text(FText::FromString(Header.bSuccess ? TEXT("判定成功") : TEXT("判定失败")))
+                    .Font(SemiBoldFont(12.f))
+                    .ColorAndOpacity(StatusTextCol)
+                    .AutoWrapText(false)
+                ]
+            ]
+        ]
+        + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(2.f, 0.f, 10.f, 0.f)
+        [
+            SNew(STextBlock)
+            .Text(FText::FromString(FString::Printf(TEXT("%s判定"), *AttrName)))
+            .Font(SemiBoldFont(13.f))
+            .ColorAndOpacity(AttrCol)
+            .AutoWrapText(false)
+        ]
+        + SHorizontalBox::Slot().FillWidth(1.f)[SNew(SSpacer)]
+        + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f, 12.f, 0.f)
+        [
+            RightMetricsRow
+        ];
+
+    return SNew(SBox)
+        .HeightOverride(36.f)
+        [
+            SNew(SBorder)
+            .BorderImage(Header.bSuccess ? &Style.CheckBannerSuccessBrush : &Style.CheckBannerFailBrush)
+            .Clipping(EWidgetClipping::ClipToBounds)
+            .Padding(0)
+            [BannerRow]
+        ];
 }
 
 FSlateFontInfo Font(float Px, bool bBold)
@@ -476,12 +996,32 @@ TSharedRef<SWidget> Rule(const FLinearColor& Color)
         .Visibility(EVisibility::HitTestInvisible);
 }
 
-FDialogueShellMetrics ComputeShellMetrics(const FVector2D& ViewportSize, bool bTallPage)
+static float GetCompactScale(const FVector2D& Size)
+{
+    return Size.X > 0.f && Size.Y > 0.f
+        ? FMath::Min3(1.f, float(Size.X / 640.f), float(Size.Y / 420.f)) : 1.f;
+}
+
+FDialogueShellMetrics ComputeShellMetrics(const FVector2D& ViewportSize, EDialogueLayout Layout)
 {
     const float ViewW = ViewportSize.X > 100.f ? float(ViewportSize.X) : 1440.f;
     const float ViewH = ViewportSize.Y > 100.f ? float(ViewportSize.Y) : 900.f;
 
     FDialogueShellMetrics M;
+    if (Layout == EDialogueLayout::CompactEvent)
+    {
+        // Match the pre-expansion card. On tiny viewports SDPIScaler already scales the whole shell.
+        const float Scale = GetCompactScale(FVector2D(ViewW, ViewH));
+        const float W = ViewW / Scale;
+        const float H = ViewH / Scale;
+        M.CardWidth = FMath::Min(W - 24.f, FMath::Clamp(W * 0.54f, 680.f, 860.f));
+        M.MinHeight = 0.f;
+        M.MaxHeight = FMath::Clamp(H * 0.44f, 300.f, 410.f);
+        M.BottomPadding = H < 640.f ? 12.f : 24.f;
+        M.InnerContentWidth = M.CardWidth - EventHorizontalPadding * 2.f;
+        return M;
+    }
+
     if (ViewW < 880.f)
     {
         M.CardWidth = FMath::Max(320.f, ViewW - 24.f);
@@ -493,7 +1033,7 @@ FDialogueShellMetrics ComputeShellMetrics(const FVector2D& ViewportSize, bool bT
 
     const float RawMaxH = FMath::Clamp(ViewH * 0.64f, 360.f, 580.f);
     M.MaxHeight = FMath::Min(FMath::Max(260.f, ViewH - 44.f), RawMaxH);
-    const float RawMinH = bTallPage
+    const float RawMinH = Layout == EDialogueLayout::TallNpc
         ? FMath::Clamp(ViewH * 0.25f, 220.f, 300.f)
         : FMath::Clamp(ViewH * 0.20f, 184.f, 244.f);
     M.MinHeight = FMath::Min(RawMinH, M.MaxHeight);
@@ -502,10 +1042,10 @@ FDialogueShellMetrics ComputeShellMetrics(const FVector2D& ViewportSize, bool bT
     return M;
 }
 
-FDialogueShellMetrics ComputeShellMetricsFor(const UUserWidget* Widget, bool bTallPage)
+FDialogueShellMetrics ComputeShellMetricsFor(const UUserWidget* Widget, EDialogueLayout Layout)
 {
     const FVector2D Size = Widget ? UWidgetLayoutLibrary::GetViewportSize(const_cast<UUserWidget*>(Widget)) : FVector2D(1920.f, 1080.f);
-    return ComputeShellMetrics(Size, bTallPage);
+    return ComputeShellMetrics(Size, Layout);
 }
 
 TSharedRef<SWidget> MakeBottomScrim()
@@ -543,6 +1083,8 @@ TSharedRef<SWidget> MakeCardChrome(TSharedRef<SWidget> InnerContent, EDialogueAc
 FDialogueShellHandles WrapDialogueShell(const UUserWidget* OwnerWidget, const FDialogueShellSpec& Spec)
 {
     const FDialogueStyle& Style = Get();
+    const EDialogueLayout Layout = Spec.Layout;
+    const bool bEvent = Layout == EDialogueLayout::CompactEvent;
     const bool bCrimson = (Spec.Accent == EDialogueAccent::Crimson);
     const FLinearColor BarColor = bCrimson ? CrimsonAccent : HUDGold;
     const FLinearColor TitleColor = bCrimson ? CrimsonAccentLight : HUDGoldLight;
@@ -556,7 +1098,7 @@ FDialogueShellHandles WrapDialogueShell(const UUserWidget* OwnerWidget, const FD
         [
             SNew(STextBlock)
             .Text(FText::FromString(Spec.DisplayName))
-            .Font(Font(20.f, true))
+            .Font(bEvent ? SemiBoldFont(16.f) : Font(20.f, true))
             .ColorAndOpacity(TitleColor)
             .AutoWrapText(false)
         ]
@@ -607,7 +1149,7 @@ FDialogueShellHandles WrapDialogueShell(const UUserWidget* OwnerWidget, const FD
         [
             SNew(SBorder)
             .BorderImage(&Style.HeaderBrush)
-            .Padding(FMargin(CardHorizontalPadding, 9.f, 20.f, 8.f))
+            .Padding(bEvent ? FMargin(EventHorizontalPadding, 5.f) : FMargin(CardHorizontalPadding, 9.f, 20.f, 8.f))
             [HeaderRow]
         ]
         + SVerticalBox::Slot().AutoHeight()
@@ -615,7 +1157,9 @@ FDialogueShellHandles WrapDialogueShell(const UUserWidget* OwnerWidget, const FD
             SNew(SBox).HeightOverride(1.f)
             [Rule(bCrimson ? FLinearColor(CrimsonAccent.R, CrimsonAccent.G, CrimsonAccent.B, 0.34f) : Border)]
         ]
-        + SVerticalBox::Slot().FillHeight(1.f).Padding(FMargin(CardHorizontalPadding, 10.f, CardHorizontalPadding, 12.f))
+        + SVerticalBox::Slot().FillHeight(1.f)
+        .Padding(bEvent ? FMargin(EventHorizontalPadding, 4.f, EventHorizontalPadding, 6.f)
+                        : FMargin(CardHorizontalPadding, 10.f, CardHorizontalPadding, 12.f))
         [
             SAssignNew(Out.ContentHost, SBox)
             .Clipping(EWidgetClipping::ClipToBounds)
@@ -623,21 +1167,20 @@ FDialogueShellHandles WrapDialogueShell(const UUserWidget* OwnerWidget, const FD
         ];
 
     const TWeakObjectPtr<const UUserWidget> WeakOwner(OwnerWidget);
-    const bool bTall = Spec.bTallPage;
 
     TSharedRef<SWidget> FloatingCard = SAssignNew(Out.CardAnimHost, SBox)
         .Clipping(EWidgetClipping::ClipToBounds)
-        .WidthOverride_Lambda([WeakOwner, bTall]
+        .WidthOverride_Lambda([WeakOwner, Layout]
         {
-            return FOptionalSize(ComputeShellMetricsFor(WeakOwner.Get(), bTall).CardWidth);
+            return FOptionalSize(ComputeShellMetricsFor(WeakOwner.Get(), Layout).CardWidth);
         })
-        .MinDesiredHeight_Lambda([WeakOwner, bTall]
+        .MinDesiredHeight_Lambda([WeakOwner, Layout]
         {
-            return FOptionalSize(ComputeShellMetricsFor(WeakOwner.Get(), bTall).MinHeight);
+            return FOptionalSize(ComputeShellMetricsFor(WeakOwner.Get(), Layout).MinHeight);
         })
-        .MaxDesiredHeight_Lambda([WeakOwner, bTall]
+        .MaxDesiredHeight_Lambda([WeakOwner, Layout]
         {
-            return FOptionalSize(ComputeShellMetricsFor(WeakOwner.Get(), bTall).MaxHeight);
+            return FOptionalSize(ComputeShellMetricsFor(WeakOwner.Get(), Layout).MaxHeight);
         })
         [
             MakeCardChrome(CardInner, Spec.Accent)
@@ -660,17 +1203,15 @@ FDialogueShellHandles WrapDialogueShell(const UUserWidget* OwnerWidget, const FD
         const UUserWidget* Widget = WeakOwner.Get();
         if (!Widget) return 1.f;
         const FVector2D Size = UWidgetLayoutLibrary::GetViewportSize(const_cast<UUserWidget*>(Widget));
-        const float CompactScale = Size.X > 0.f && Size.Y > 0.f
-            ? FMath::Min3(1.f, float(Size.X / 640.f), float(Size.Y / 420.f)) : 1.f;
-        return CompactScale / FMath::Max(0.1f, PixelScale(Widget));
+        return GetCompactScale(Size) / FMath::Max(0.1f, PixelScale(Widget));
     })
     [
         SNew(SOverlay).Visibility(EVisibility::Visible)
         + SOverlay::Slot()[MakeBottomScrim()]
         + SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom)
-        .Padding(TAttribute<FMargin>::CreateLambda([WeakOwner, bTall]
+        .Padding(TAttribute<FMargin>::CreateLambda([WeakOwner, Layout]
         {
-            const float BottomPad = ComputeShellMetricsFor(WeakOwner.Get(), bTall).BottomPadding;
+            const float BottomPad = ComputeShellMetricsFor(WeakOwner.Get(), Layout).BottomPadding;
             return FMargin(12.f, 0.f, 12.f, BottomPad);
         }))
         [FloatingCard]
@@ -682,7 +1223,7 @@ FDialogueShellHandles WrapDialogueShell(const UUserWidget* OwnerWidget, const FD
 TSharedRef<SWidget> MakeBoundedChoiceDeck(
     TSharedRef<SWidget> ChoiceContent,
     const UUserWidget* OwnerWidget,
-    bool bTallPage,
+    EDialogueLayout Layout,
     bool bShowTopRule)
 {
     const TWeakObjectPtr<const UUserWidget> WeakOwner(OwnerWidget);
@@ -698,7 +1239,7 @@ TSharedRef<SWidget> MakeBoundedChoiceDeck(
     auto DeckCol = SNew(SVerticalBox);
     if (bShowTopRule)
     {
-        DeckCol->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 7.f)
+        DeckCol->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, Layout == EDialogueLayout::CompactEvent ? EventChoiceGap : 7.f)
         [
             SNew(SBox).HeightOverride(1.f)[Rule(Gray(222, 30))]
         ];
@@ -707,9 +1248,14 @@ TSharedRef<SWidget> MakeBoundedChoiceDeck(
     [
         SNew(SBox)
         .Clipping(EWidgetClipping::ClipToBounds)
-        .MaxDesiredHeight_Lambda([WeakOwner, bTallPage]
+        .MaxDesiredHeight_Lambda([WeakOwner, Layout]
         {
-            const FDialogueShellMetrics M = ComputeShellMetricsFor(WeakOwner.Get(), bTallPage);
+            if (Layout == EDialogueLayout::CompactEvent)
+            {
+                // Leave room for Slate's scroll panel insets so four full rows don't trigger a 1px scroll.
+                return FOptionalSize(4.f * RichChoiceHeight + 3.f * EventChoiceGap + 2.f);
+            }
+            const FDialogueShellMetrics M = ComputeShellMetricsFor(WeakOwner.Get(), Layout);
             return FOptionalSize(FMath::Clamp(M.MaxHeight * 0.56f, 168.f, 324.f));
         })
         [BoundedScroll]
@@ -821,7 +1367,7 @@ TSharedRef<SButton> MakeChoiceButton(
     if (bShortcutLeft && !Shortcut.IsEmpty())
     {
         Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f, 0.f, 0.f)
-        [MakeKeycapWidget(Shortcut, KeycapBrush, KeycapTextCol, 20.f)];
+        [MakeKeycapWidget(Shortcut, KeycapBrush, KeycapTextCol)];
     }
 
     if (bShowStarGlyph)
@@ -865,7 +1411,7 @@ TSharedRef<SButton> MakeChoiceButton(
     if (!bShortcutLeft && !Shortcut.IsEmpty())
     {
         Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 9.f, 0.f)
-        [MakeKeycapWidget(Shortcut, KeycapBrush, KeycapTextCol, 20.f)];
+        [MakeKeycapWidget(Shortcut, KeycapBrush, KeycapTextCol)];
     }
 
     Button->SetContent(SNew(SBox).MinDesiredHeight(ChoiceHeight).Clipping(EWidgetClipping::ClipToBounds)[Row]);
@@ -893,9 +1439,9 @@ TSharedRef<SButton> MakeRichChoiceButton(const FRichChoiceSpec& Spec)
     }
     else if (bHasRate)
     {
-        ButtonStylePtr = (RateTier == 3) ? &Style.RateGreenAction
-            : (RateTier == 2 ? &Style.RateBlueAction
-                : (RateTier == 1 ? &Style.RateYellowAction : &Style.RateRedAction));
+        // Unified calm Cold Steel dark slate surface for all attribute-check choice cards;
+        // color coding is focused cleanly on the 6-attribute check label and the 4-tier success rate %.
+        ButtonStylePtr = &Style.StandardAction;
     }
     else if (bCrimson) ButtonStylePtr = &Style.HighRiskAction;
     else if (bQuestGold) ButtonStylePtr = &Style.QuestAction;
@@ -928,39 +1474,13 @@ TSharedRef<SButton> MakeRichChoiceButton(const FRichChoiceSpec& Spec)
 
     if (bHasRate)
     {
-        bAlwaysShowAccentBar = true;
-        if (RateTier == 3)
-        {
-            KeycapBrush = &Style.KeycapGreenBrush;
-            KeycapTextCol = Success;
-            AccentBarCol = Success;
-            StarColor = Success;
-            TitleColor = RateGreenText;
-        }
-        else if (RateTier == 2)
-        {
-            KeycapBrush = &Style.KeycapBlueBrush;
-            KeycapTextCol = RateBlueAccent;
-            AccentBarCol = RateBlueAccent;
-            StarColor = RateBlueAccent;
-            TitleColor = RateBlueText;
-        }
-        else if (RateTier == 1)
-        {
-            KeycapBrush = &Style.KeycapGoldBrush;
-            KeycapTextCol = HUDGoldLight;
-            AccentBarCol = HUDGoldLight;
-            StarColor = HUDGoldLight;
-            TitleColor = HUDGoldLight;
-        }
-        else
-        {
-            KeycapBrush = &Style.KeycapCrimsonBrush;
-            KeycapTextCol = CrimsonAccentLight;
-            AccentBarCol = CrimsonAccentLight;
-            StarColor = CrimsonAccentLight;
-            TitleColor = FLinearColor::FromSRGBColor(FColor(246, 224, 224, 255));
-        }
+        // Unified Cold Steel neutral chrome for attribute-check cards (no multi-color card/keycap clutter).
+        bAlwaysShowAccentBar = false;
+        KeycapBrush = &Style.KeycapNeutralBrush;
+        KeycapTextCol = TextSecondary;
+        AccentBarCol = HUDGold;
+        StarColor = HUDGoldLight;
+        TitleColor = FLinearColor::FromSRGBColor(FColor(240, 242, 245, 255));
     }
     else if (bCrimson)
     {
@@ -1013,8 +1533,8 @@ TSharedRef<SButton> MakeRichChoiceButton(const FRichChoiceSpec& Spec)
 
     if (!Spec.Shortcut.IsEmpty())
     {
-        Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 0.f, 0.f)
-        [MakeKeycapWidget(Spec.Shortcut, KeycapBrush, KeycapTextCol, 22.f)];
+        Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(bShowLeftBar ? 7.5f : 12.f, 0.f, 0.f, 0.f)
+        [MakeKeycapWidget(Spec.Shortcut, KeycapBrush, KeycapTextCol, /*bEventKey=*/true)];
     }
 
     if (Spec.bShowStarGlyph && !Spec.bIsLeave)
@@ -1029,37 +1549,132 @@ TSharedRef<SButton> MakeRichChoiceButton(const FRichChoiceSpec& Spec)
         ];
     }
 
-    auto TextCol = SNew(SVerticalBox)
-        + SVerticalBox::Slot().AutoHeight()
+    const bool bStructuredAttrCheck = (Spec.bEnabled && bHasRate && Spec.CheckAttribute != EDungeonCheckAttribute::None);
+    auto AttrStyleSuffix = [](EDungeonCheckAttribute Attr) -> const TCHAR*
+    {
+        switch (Attr)
+        {
+        case EDungeonCheckAttribute::Strength:     return TEXT("Str");
+        case EDungeonCheckAttribute::Agility:      return TEXT("Dex");
+        case EDungeonCheckAttribute::Intelligence: return TEXT("Int");
+        case EDungeonCheckAttribute::Constitution: return TEXT("Con");
+        case EDungeonCheckAttribute::Spirit:       return TEXT("Wis");
+        case EDungeonCheckAttribute::Luck:         return TEXT("Luck");
+        default:                                   return TEXT("Gold");
+        }
+    };
+
+    auto TextCol = SNew(SVerticalBox);
+    if (bStructuredAttrCheck && Style.RichTextStyle.IsValid())
+    {
+        // Place colored "<属性>判定" directly after the main title on the exact same typographic baseline.
+        const FString AttrCheckText = DungeonAttributeCheck::GetAttributeDisplayName(Spec.CheckAttribute) + TEXT("判定");
+        const FString TitleMarkup = FString::Printf(
+            TEXT("<Title.Default>%s</><Title.Muted>  ·  </><Title.%s>%s</>"),
+            *EscapeRichText(Spec.Label),
+            AttrStyleSuffix(Spec.CheckAttribute),
+            *EscapeRichText(AttrCheckText));
+        TextCol->AddSlot().AutoHeight()
+        [
+            SNew(SRichTextBlock)
+            .Text(FText::FromString(TitleMarkup))
+            .TextStyle(&Style.TitleDefaultTextStyle)
+            .DecoratorStyleSet(Style.RichTextStyle.Get())
+            .AutoWrapText(true)
+        ];
+    }
+    else
+    {
+        TextCol->AddSlot().AutoHeight()
         [
             SNew(STextBlock)
             .Text(FText::FromString(Spec.Label))
-            .Font(Spec.bIsLeave ? Font(14.f, false) : SemiBoldFont(15.f))
+            .Font(Spec.bIsLeave ? Font(14.f, false) : SemiBoldFont(14.f))
             .ColorAndOpacity(TitleColor)
             .AutoWrapText(true)
-            .LineHeightPercentage(1.20f)
-        ];
-
-    if (bHasDetail)
-    {
-        TextCol->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)
-        [
-            SNew(STextBlock)
-            .Text(FText::FromString(Spec.DetailHint))
-            .Font(Font(12.5f, false))
-            .ColorAndOpacity(TextSecondary)
-            .AutoWrapText(true)
-            .LineHeightPercentage(1.24f)
         ];
     }
 
+    if (bHasDetail)
+    {
+        if (Spec.bEnabled && Style.RichTextStyle.IsValid())
+        {
+            const FString RichDetail = FormatAttributeRichMarkup(Spec.DetailHint, TEXT("Detail"), Spec.CheckAttribute, false);
+            TextCol->AddSlot().AutoHeight()
+            [
+                SNew(SRichTextBlock)
+                .Text(FText::FromString(RichDetail))
+                .TextStyle(&Style.DetailDefaultTextStyle)
+                .DecoratorStyleSet(Style.RichTextStyle.Get())
+                .AutoWrapText(true)
+            ];
+        }
+        else
+        {
+            TextCol->AddSlot().AutoHeight()
+            [
+                SNew(STextBlock)
+                .Text(FText::FromString(Spec.DetailHint))
+                .Font(Font(12.f, false))
+                .ColorAndOpacity(Spec.bEnabled ? TextSecondary : TextTertiary)
+                .AutoWrapText(true)
+            ];
+        }
+    }
+
     Row->AddSlot().FillWidth(1.f).VAlign(VAlign_Center)
-        .Padding(10.f, bHasDetail ? 6.f : 5.f, 12.f, bHasDetail ? 6.f : 5.f)
+        .Padding(8.f, 2.f)
     [
         SNew(SBox).Clipping(EWidgetClipping::ClipToBounds)[TextCol]
     ];
 
-    if (!Spec.CheckBadge.IsEmpty())
+    if (bStructuredAttrCheck)
+    {
+        // Right pill shows "成功率 " + pulsing percentage digits colored by the continuous Event Timeline ramp (0% Red -> 33% Yellow -> 66% Blue -> 100% Green).
+        const float PhaseOffset = 0.55f + static_cast<float>(static_cast<uint8>(Spec.CheckAttribute)) * 0.12f;
+        auto PillRow = SNew(SHorizontalBox)
+            + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+            [
+                SNew(STextBlock)
+                .Text(FText::FromString(TEXT("成功率")))
+                .Font(Font(12.f, false))
+                .ColorAndOpacity(TextSecondary)
+                .AutoWrapText(false)
+            ]
+            + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6.f, 0.f, 1.f, 0.f)
+            [
+                MakePulsingRateText(Spec.SuccessRatePct, 12.f, true, PhaseOffset)
+            ];
+
+        if (Spec.CheckBonusPct > 0.5f)
+        {
+            PillRow->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(5.f, 0.f, 0.f, 0.f)
+            [
+                SNew(STextBlock)
+                .Text(FText::FromString(FString::Printf(TEXT("(+%d%%)"), FMath::RoundToInt(Spec.CheckBonusPct))))
+                .Font(SemiBoldFont(12.f))
+                .ColorAndOpacity(HUDGoldLight)
+                .AutoWrapText(false)
+            ];
+        }
+
+        Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 12.f, 0.f)
+        [
+            SNew(SBox)
+            .MaxDesiredWidth(212.f)
+            .HeightOverride(24.f)
+            .Clipping(EWidgetClipping::ClipToBounds)
+            [
+                SNew(SBorder)
+                .BorderImage(&Style.BadgeDarkPillNeutralBorder)
+                .HAlign(HAlign_Center)
+                .VAlign(VAlign_Center)
+                .Padding(FMargin(8.f, 0.f))
+                [PillRow]
+            ]
+        ];
+    }
+    else if (!Spec.CheckBadge.IsEmpty())
     {
         const FSlateBrush* PillBrush = &Style.BadgeNeutralBrush;
         FLinearColor PillTextCol = TextSecondary;
@@ -1107,7 +1722,7 @@ TSharedRef<SButton> MakeRichChoiceButton(const FRichChoiceSpec& Spec)
         [
             SNew(SBox)
             .MaxDesiredWidth(236.f)
-            .HeightOverride(26.f)
+            .HeightOverride(24.f)
             .Clipping(EWidgetClipping::ClipToBounds)
             [
                 SNew(SBorder)
@@ -1129,11 +1744,15 @@ TSharedRef<SButton> MakeRichChoiceButton(const FRichChoiceSpec& Spec)
     else if (Spec.bIsLeave)
     {
         Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 12.f, 0.f)
-        [MakeKeycapWidget(TEXT("Esc"), &Style.KeycapNeutralBrush, TextTertiary, 20.f)];
+        [MakeKeycapWidget(TEXT("Esc"), &Style.KeycapNeutralBrush, TextTertiary, /*bEventKey=*/true)];
     }
 
-    const float MinH = Spec.bIsLeave ? 36.f : (bHasDetail ? RichChoiceHeight : 42.f);
-    Button->SetContent(SNew(SBox).MinDesiredHeight(MinH).Clipping(EWidgetClipping::ClipToBounds)[Row]);
+    const float MinH = bHasDetail ? RichChoiceHeight : EventChoiceHeight;
+    TSharedRef<SBox> ChoiceBox = Spec.bEnabled ? SNew(SBox) : StaticCastSharedRef<SBox>(SNew(SUnavailableChoiceContent));
+    ChoiceBox->SetMinDesiredHeight(MinH);
+    ChoiceBox->SetClipping(EWidgetClipping::ClipToBounds);
+    ChoiceBox->SetContent(Row);
+    Button->SetContent(ChoiceBox);
     return Button;
 }
 

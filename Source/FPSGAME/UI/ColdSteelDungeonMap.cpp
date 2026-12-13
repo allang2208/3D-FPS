@@ -298,8 +298,8 @@ bool FColdSteelDungeonMap::MarkRoomNodeVisited(int32 NodeId)
 
 int32 FColdSteelDungeonMap::RevealNodesByDepth(int32 Depth)
 {
-    if (RoomNodes.IsEmpty()) return 0;
-    const int32 ClampedDepth = FMath::Clamp(Depth, 1, 4);
+    if (RoomNodes.IsEmpty() || Depth <= 0) return 0;
+    const int32 MaxHops = 1 + FMath::Min(Depth, 6); // Normal adjacency plus up to six lantern layers.
 
     // Choose BFS seed: player's current room, or nearest visited room, or entry node 0.
     int32 OriginNode = CurrentRoomNodeId;
@@ -323,52 +323,32 @@ int32 FColdSteelDungeonMap::RevealNodesByDepth(int32 Depth)
     // Exact gamedev _revealNodesByDepth semantics adapted for 3D FPS backtracking:
     // Seed BFS distance 0 with all currently Visited rooms (or OriginNode if none visited yet)
     // so backtracking to an earlier event never wastes scout depth on already-explored chambers!
-    TMap<int32, int32> NodeDistance;
+    TMap<int32, int32> FinalDistances;
     TArray<int32> Frontier;
     for (const auto& Pair : RoomNodes)
     {
         if (Pair.Value.Visibility == EDungeonMapNodeVisibility::Visited)
         {
-            NodeDistance.Add(Pair.Key, 0);
+            FinalDistances.Add(Pair.Key, 0);
             Frontier.Add(Pair.Key);
         }
     }
     if (Frontier.IsEmpty())
     {
-        NodeDistance.Add(OriginNode, 0);
+        FinalDistances.Add(OriginNode, 0);
         Frontier.Add(OriginNode);
     }
-    for (int32 Step = 0; Step < ClampedDepth && !Frontier.IsEmpty(); ++Step)
+    for (int32 Index = 0; Index < Frontier.Num(); ++Index)
     {
-        TArray<int32> NextFrontier;
-        for (int32 Id : Frontier)
+        const int32 Id = Frontier[Index];
+        const int32 Hops = FinalDistances.FindChecked(Id);
+        if (Hops >= MaxHops) break; // Multi-source FIFO: all remaining nodes are at the limit.
+        for (int32 Adj : RoomNodes.FindChecked(Id).AdjacentNodeIds)
         {
-            if (const auto* N = RoomNodes.Find(Id))
+            if (RoomNodes.Contains(Adj) && !FinalDistances.Contains(Adj))
             {
-                for (int32 Adj : N->AdjacentNodeIds)
-                {
-                    if (RoomNodes.Contains(Adj) && !NodeDistance.Contains(Adj))
-                    {
-                        NodeDistance.Add(Adj, Step + 1);
-                        NextFrontier.Add(Adj);
-                    }
-                }
-            }
-        }
-        Frontier = MoveTemp(NextFrontier);
-    }
-
-    TMap<int32, int32> FinalDistances = NodeDistance;
-    for (const auto& Pair : NodeDistance)
-    {
-        if (const auto* N = RoomNodes.Find(Pair.Key))
-        {
-            for (int32 Adj : N->AdjacentNodeIds)
-            {
-                if (RoomNodes.Contains(Adj) && !FinalDistances.Contains(Adj))
-                {
-                    FinalDistances.Add(Adj, Pair.Value + 1);
-                }
+                FinalDistances.Add(Adj, Hops + 1);
+                Frontier.Add(Adj);
             }
         }
     }

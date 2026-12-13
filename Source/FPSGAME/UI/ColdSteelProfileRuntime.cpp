@@ -416,11 +416,16 @@ bool UColdSteelStatusModel::CommitWorkshopCheckpoint(FColdSteelProfile State,con
     // Lesson acceptance and autonomous workpiece settlement share this path.
     // A staged workstation request owns its final journaled save and rollback.
     if(!bNetShadowProfile||IsStagingNetworkContainer())return CommitState(MoveTemp(State));
+    return CommitGuestCheckpoint(MoveTemp(State),GuestSlot);
+}
+bool UColdSteelStatusModel::CommitGuestCheckpoint(FColdSteelProfile State,const FString& GuestSlot)
+{
+    if(!bNetShadowProfile||IsStagingNetworkContainer())return false;
     auto* Pawn=RuntimePawn();
     const auto* Owner=Pawn?Pawn->GetPlayerState<AColdSteelPlayerState>():nullptr;
     if(!Owner||Owner->GetShadowModel()!=this||GuestSlot.IsEmpty()||Owner->CampfireGuestSlot()!=GuestSlot)
     {
-        Message=TEXT("客机工坊档案尚未就绪，请稍后再试。");
+        Message=TEXT("客机档案尚未就绪，请稍后再试。");
         return false;
     }
     TGuardValue<FString> SlotGuard(CampfireGuestSaveSlot,GuestSlot);

@@ -61,6 +61,7 @@ namespace ColdSteelWorldInteraction
         FString Text;
         bool bAction=true;
         FString Title;
+        FString ActionMeta;
     };
     FInteractionHint ResolveInteractionHint(const AActor* Target,APawn* Viewer,EHighGateUse GateUse={});
 }

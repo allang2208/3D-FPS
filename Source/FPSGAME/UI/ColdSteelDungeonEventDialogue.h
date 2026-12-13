@@ -5,8 +5,10 @@
 #include "../Dungeons/DungeonRandomEventNode.h"
 #include "ColdSteelDungeonEventDialogue.generated.h"
 
+class SBorder;
 class SBox;
 class SButton;
+class SRichTextBlock;
 class STextBlock;
 class SColdSteelNpcSpeech;
 
@@ -24,6 +26,16 @@ class FPSGAME_API UColdSteelDungeonEventDialogue : public UUserWidget
 
 public:
 	void Configure(ADungeonRandomEventNode* InNode, TFunction<void(int32)> InOnChoose, TFunction<void()> InOnClose);
+
+	/** Configures a standalone story dialogue (e.g., awakened Corrupted Knight covenant) reusing the Cold Steel dialogue chrome. */
+	void ConfigureCustomDialogue(
+		ADungeonRandomEventNode* InNode,
+		const FString& InDisplayName,
+		const FString& InRoleTag,
+		TArray<FColdSteelSpokenPassage> InPassages,
+		TArray<FDungeonEventChoiceSpec> InChoices,
+		TFunction<void(int32)> InOnChoose,
+		TFunction<void()> InOnClose);
 
 	/** Transitions the dialogue card cleanly to the outcome narration + reward/trap badge. */
 	void ShowResolution(EDungeonEventOutcomeType OutcomeType, const FString& ResultNarrative, const FString& SummaryBadge);
@@ -55,6 +67,11 @@ private:
 	bool bShowingResult = false;
 	bool bPendingResponse = false;
 	bool bIntroFinished = false;
+	bool bCustomDialogueMode = false;
+	FString CustomDisplayName;
+	FString CustomRoleTag;
+	TArray<FColdSteelSpokenPassage> CustomPassages;
+	TArray<FDungeonEventChoiceSpec> CustomChoices;
 	EDungeonEventOutcomeType LastOutcome = EDungeonEventOutcomeType::None;
 	FString ResultText;
 	FString ResultBadgeText;
@@ -70,7 +87,8 @@ private:
 	TSharedPtr<STextBlock> CounterText;
 	TSharedPtr<SWidget> MetaRowHost;
 	TSharedPtr<SWidget> MetaNoteHost;
-	TSharedPtr<STextBlock> MetaNoteText;
+	TSharedPtr<SBorder> MetaNoteBar;
+	TSharedPtr<SRichTextBlock> MetaNoteText;
 	TSharedPtr<SButton> PrevLineButton;
 	TSharedPtr<STextBlock> ContinueHintText;
 	TSharedPtr<SWidget> ActionsDeckHost;

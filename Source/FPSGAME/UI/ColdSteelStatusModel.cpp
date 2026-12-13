@@ -158,7 +158,12 @@ float UColdSteelStatusModel::Derived(FName Key) const
         if (CachedMaxMp < 0.0) CachedMaxMp = ResourceMaximum(Current, true);
         return float(CachedMaxMp);
     }
-    if (Key == TEXT("hpRegen")) return (1+TributeEffect(TEXT("hpRegenFlat"))+DungeonEffect(TEXT("hpRegenFlat")))*TributeEffect(TEXT("hpRegenPercent"))*(1.+ActiveMountAura().PlayerHealthRegenBonus);
+    if (Key == TEXT("hpRegen"))
+    {
+        const double BaseRegen = (1+TributeEffect(TEXT("hpRegenFlat"))+DungeonEffect(TEXT("hpRegenFlat")))*TributeEffect(TEXT("hpRegenPercent"))*(1.+DungeonEffect(TEXT("hpRegenPercent"))/100.)*(1.+ActiveMountAura().PlayerHealthRegenBonus);
+        const double MaxHpPctPerSec = DungeonEffect(TEXT("hpRegenMaxHpPercent"));
+        return float(BaseRegen + (MaxHpPctPerSec != 0. ? Derived(TEXT("maxHp")) * (MaxHpPctPerSec / 100.) : 0.));
+    }
     auto Total=[&](FName Key){return Attribute(Key);};
     const CoreCombatFormula::Attributes A{Total(TEXT("str")),Total(TEXT("dex")),Total(TEXT("intt")),
         Total(TEXT("con")),Total(TEXT("wis")),Total(TEXT("luck"))};

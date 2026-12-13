@@ -4,7 +4,9 @@
 #include "Widgets/DeclarativeSyntaxSupport.h"
 #include "Widgets/SCompoundWidget.h"
 
+class SBorder;
 class SBox;
+class SRichTextBlock;
 class SScrollBox;
 class STextBlock;
 
@@ -23,6 +25,10 @@ struct FColdSteelSpokenPassage
     EColdSteelSpeechKind Kind = EColdSteelSpeechKind::Dialogue;
     /** Keep the entire passage as one beat instead of splitting on sentence punctuation. */
     bool bKeepWhole = false;
+    /** Highlight random-event attribute check terms (<Attr>判定/<Attr>检定) with the 6-attribute semantic palette. */
+    bool bHighlightDungeonChecks = false;
+    /** Optional tint for the 2px left appearance hairline (e.g. success emerald / failure crimson on event outcomes). */
+    TOptional<FLinearColor> AccentBarColorOverride;
     /** Reserved for Phase 3 NPC voice assets (/Game/Audio/NpcVoice/...). */
     FString VoiceAsset;
 };
@@ -36,9 +42,11 @@ class SColdSteelNpcSpeech : public SCompoundWidget
 public:
     SLATE_BEGIN_ARGS(SColdSteelNpcSpeech)
         : _bAutoAdvance(false)
+        , _bCompactEvent(false)
     {}
         SLATE_ARGUMENT(TArray<FColdSteelSpokenPassage>, Passages)
         SLATE_ARGUMENT(bool, bAutoAdvance)
+        SLATE_ARGUMENT(bool, bCompactEvent)
         SLATE_EVENT(FSimpleDelegate, OnFinished)
         SLATE_EVENT(FSimpleDelegate, OnStateChanged)
     SLATE_END_ARGS()
@@ -55,6 +63,7 @@ public:
 
     bool RevealOrAdvance();
     bool GoPrevious();
+    bool ScrollPage(bool bForward);
     void SetAutoAdvance(bool bEnable);
     void Stop();
 
@@ -73,14 +82,16 @@ private:
     double StartedAt = 0.;
     double NextLineAt = 0.;
     bool bAutoAdvance = false;
+    bool bCompactEvent = false;
     bool bNotifiedFinished = false;
 
     TSharedPtr<SScrollBox> ScrollContainer;
     TSharedPtr<SBox> AppearanceBar;
+    TSharedPtr<SBorder> AppearanceBarRule;
     TSharedPtr<SBox> TextIndentBox;
     TSharedPtr<STextBlock> Heading;
-    TSharedPtr<STextBlock> FullSentence;
-    TSharedPtr<STextBlock> SpokenText;
+    TSharedPtr<SRichTextBlock> FullSentence;
+    TSharedPtr<SRichTextBlock> SpokenText;
     TSharedPtr<SBox> Illustration;
     TWeakPtr<FActiveTimerHandle> Playback;
     FSimpleDelegate OnFinished;

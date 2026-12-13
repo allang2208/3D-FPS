@@ -7712,5 +7712,386 @@
     "icon_fallback": "陈酿香醋",
     "ue_icon": "Icons/CookingWorkbench20261207/seasoning_vinegar.png",
     "world_mesh": "/Game/Building/CookingWorkbench20261207/Props/SM_Seasoning_Vinegar.SM_Seasoning_Vinegar"
+  },
+  "magic_crystal_ore": {
+    "id": "magic_crystal_ore",
+    "name": "魔晶矿",
+    "category": "material",
+    "type": "材料",
+    "rarity": "rare",
+    "price": 280,
+    "desc": "白崖深窟矿洞内用十字镐采掘得到的天然蓝晶原矿，暗沉玄武岩母石上簇生着锐利深蓝魔晶棱柱，断口间流转着微弱奥术裂纹。原矿块体沉重占格较大，可投入冶炼高炉高温提纯为高密度魔晶锭。",
+    "grid_w": 2,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 10,
+    "maxStack": 10,
+    "inventory_unit": "块",
+    "icon": "Icons/magic_crystal_ore.png",
+    "ue_icon": "Icons/magic_crystal_ore.png",
+    "icon_fallback": "魔晶矿",
+    "world_mesh": "/Game/Items/Smelting/Ore/SM_MagicCrystalOre.SM_MagicCrystalOre"
+  },
+  "purify_elixir": {
+    "id": "purify_elixir",
+    "name": "清心解毒合剂",
+    "category": "consumable",
+    "type": "消耗品",
+    "desc": "以银叶花精华与复合稳定剂冷萃而成的碧青合剂。饮用后立即恢复 35 点 SAN、恢复最大生命的 15%，并净化全部中毒与至多 3 项负面状态；6 分钟内受到的负面状态持续时间缩短 35%。",
+    "rarity": "epic",
+    "level": 18.0,
+    "price": 460.0,
+    "stack": 1.0,
+    "stack_max": 99,
+    "maxStack": 99.0,
+    "equipSlot": "",
+    "useCooldown": 5.0,
+    "useEffect": {
+      "maxHpPercent": 15.0,
+      "sanity": 35.0,
+      "cleanseDebuffs": 3.0
+    },
+    "buffs": [
+      {
+        "label": "负面状态持续",
+        "value": -35.0,
+        "unit": "%",
+        "duration": 360.0,
+        "note": "立即清除中毒与至多 3 项负面状态；重复饮用刷新持续时间，倍率不叠加；死亡重生后清除。"
+      }
+    ],
+    "stats": [
+      {
+        "name": "恢复生命",
+        "value": "+最大生命值15%"
+      },
+      {
+        "name": "恢复 SAN",
+        "value": "+35"
+      },
+      {
+        "name": "状态净化",
+        "value": "清除中毒与 3 项负面"
+      },
+      {
+        "name": "负面状态持续",
+        "value": "-35%"
+      },
+      {
+        "name": "增益持续",
+        "value": "6分钟"
+      }
+    ],
+    "icon": "Icons/purify_elixir.png",
+    "iconImage": "Icons/purify_elixir.png",
+    "dropImage": "Icons/purify_elixir.png",
+    "ue_icon": "Icons/purify_elixir.png",
+    "icon_fallback": "🧪"
+  },
+  "beer_1999": {
+    "id": "beer_1999",
+    "name": "1999啤酒",
+    "category": "consumable",
+    "type": "酒饮",
+    "desc": "相传由另一位面商路带来的棕色瓶装清爽啤酒，配有红色拉环瓶盖与白红蓝贴标。入口清冽、酒精度较低，喝多了只想找茅房。一瓶可饮用两次，每次补充水分并获得1999啤酒增益；未喝完时扣回瓶盖收回。",
+    "rarity": "uncommon",
+    "level": 1,
+    "price": 36,
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 1,
+    "maxStack": 1,
+    "remainingUses": 2,
+    "maxUses": 2,
+    "useEffect": {
+      "hydration": 25,
+      "alcohol": 15
+    },
+    "buffs": [
+      {
+        "label": "移动速度",
+        "value": 5,
+        "unit": "%",
+        "duration": 1440,
+        "note": "水分已满也可饮用；一瓶可饮用2次，每次叠加15点醉酒度；重复饮用只刷新持续时间，倍率不叠加；死亡重生后清除。"
+      },
+      {
+        "label": "物理攻击力",
+        "value": 5,
+        "unit": "%",
+        "duration": 1440
+      }
+    ],
+    "useCooldown": 0,
+    "stats": [
+      {
+        "name": "恢复水分",
+        "value": "+25 / 次"
+      },
+      {
+        "name": "可饮用次数",
+        "value": "2次"
+      },
+      {
+        "name": "酒精度",
+        "value": "2.5%vol (+15醉酒/次)"
+      },
+      {
+        "name": "移动速度",
+        "value": "+5%"
+      },
+      {
+        "name": "物理攻击力",
+        "value": "+5%"
+      },
+      {
+        "name": "增益持续",
+        "value": "24分钟"
+      }
+    ],
+    "icon": "",
+    "icon_fallback": "🍺",
+    "ue_icon": "Icons/beer_1999.png",
+    "world_mesh": "/Game/Items/Consumables/Beer1999_20261202/SM_Beer1999_Full.SM_Beer1999_Full",
+    "abv": 2.5,
+    "alcohol": 15
+  },
+  "wine_baifei": {
+    "id": "wine_baifei",
+    "name": "白非红酒",
+    "category": "consumable",
+    "type": "酒饮",
+    "desc": "相传流落自另一个位面的高档陈酿红酒，墨绿高肩瓶配酒红烫金锡封与庄园版画贴标。启封时果香与橡木气息馥郁扑鼻，浅酌即觉灵思澄明、魔力流转格外顺畅，向来是魔法师们在酒馆里念念不忘的心头好；一瓶可分三次慢酌，未饮尽时塞回软木塞收回，只是后劲绵长、颇易上头，一不留神便会步履发沉、微醺难醒。",
+    "rarity": "rare",
+    "level": 1,
+    "price": 68,
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 1,
+    "maxStack": 1,
+    "remainingUses": 3,
+    "maxUses": 3,
+    "abv": 14.5,
+    "alcohol": 35,
+    "useEffect": {
+      "hydration": 20,
+      "alcohol": 35
+    },
+    "buffs": [
+      {
+        "label": "移动速度",
+        "value": -10,
+        "unit": "%",
+        "duration": 600,
+        "note": "水分已满也可饮用；一瓶可饮用3次，每次叠加35点醉酒度；重复饮用只刷新持续时间，倍率不叠加；死亡重生后清除。"
+      },
+      {
+        "label": "魔法伤害",
+        "value": 10,
+        "unit": "%",
+        "duration": 600
+      },
+      {
+        "label": "魔法冷却时间",
+        "value": -10,
+        "unit": "%",
+        "duration": 600
+      }
+    ],
+    "useCooldown": 0,
+    "stats": [
+      {
+        "name": "恢复水分",
+        "value": "+20 / 次"
+      },
+      {
+        "name": "可饮用次数",
+        "value": "3次"
+      },
+      {
+        "name": "酒精度",
+        "value": "14.5%vol (+35醉酒/次)"
+      },
+      {
+        "name": "移动速度",
+        "value": "-10%"
+      },
+      {
+        "name": "魔法伤害",
+        "value": "+10%"
+      },
+      {
+        "name": "魔法冷却时间",
+        "value": "-10%"
+      },
+      {
+        "name": "增益持续",
+        "value": "10分钟"
+      }
+    ],
+    "icon": "",
+    "icon_fallback": "🍷",
+    "ue_icon": "Icons/wine_baifei.png",
+    "world_mesh": "/Game/Items/Consumables/BaifeiWine_20261202/SM_BaifeiWine_Full.SM_BaifeiWine_Full"
+  },
+  "beer_dalishi": {
+    "id": "beer_dalishi",
+    "name": "大力士精酿",
+    "category": "consumable",
+    "type": "酒饮",
+    "desc": "相传流落自另一个位面的氮气黑麦精酿，通体玄黑哑光铝罐配鎏金战弓纹章与亮金拉环顶盖。开罐泡沫绵密如脂、焦糖烘麦香顺滑入喉，喝下后双臂沉稳有力、引弓拉弦如行云流水，向来是猎手与射手们的酒馆至爱；一罐可饮用两次，偏偏口感过于温润顺口、喝着像全无度数，待到兴尽起身踏上归途，后劲才冷不防漫上脑门，走不出几步便在回家路上摇晃栽倒。",
+    "rarity": "rare",
+    "level": 1,
+    "price": 58,
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 1,
+    "maxStack": 1,
+    "remainingUses": 2,
+    "maxUses": 2,
+    "abv": 5.8,
+    "alcohol": 25,
+    "useEffect": {
+      "hydration": 20,
+      "alcohol": 25
+    },
+    "buffs": [
+      {
+        "label": "拉弓速度",
+        "value": 25,
+        "unit": "%",
+        "duration": 600,
+        "note": "水分已满也可饮用；一罐可饮用2次，每次叠加25点醉酒度；重复饮用只刷新持续时间，倍率不叠加；死亡重生后清除。"
+      },
+      {
+        "label": "拉弓体力消耗",
+        "value": -15,
+        "unit": "%",
+        "duration": 600
+      },
+      {
+        "label": "物理攻击力",
+        "value": 5,
+        "unit": "%",
+        "duration": 600
+      }
+    ],
+    "useCooldown": 0,
+    "stats": [
+      {
+        "name": "恢复水分",
+        "value": "+20 / 次"
+      },
+      {
+        "name": "可饮用次数",
+        "value": "2次"
+      },
+      {
+        "name": "酒精度",
+        "value": "5.8%vol (+25醉酒/次)"
+      },
+      {
+        "name": "拉弓速度",
+        "value": "+25%"
+      },
+      {
+        "name": "拉弓体力消耗",
+        "value": "-15%"
+      },
+      {
+        "name": "物理攻击力",
+        "value": "+5%"
+      },
+      {
+        "name": "增益持续",
+        "value": "10分钟"
+      }
+    ],
+    "icon": "",
+    "icon_fallback": "🍺",
+    "ue_icon": "Icons/beer_dalishi.png",
+    "world_mesh": "/Game/Items/Consumables/DalishiCraft_20261202/SM_DalishiCan.SM_DalishiCan"
+  },
+  "liquor_chongtian": {
+    "id": "liquor_chongtian",
+    "name": "冲天",
+    "category": "consumable",
+    "type": "酒饮",
+    "desc": "相传源自异界古法窖藏的高度酱香烈酒，乳白三阶瓷瓶配朱红织锦双飘带、防伪红盖与鎏金斜标。开盖酱香扑鼻、入喉烈醇滚烫，豪饮之后浑身燥热、豪气冲天，纵使身受重击亦能咬牙硬扛；一瓶可分三次痛饮，未饮尽时拧紧红盖收回，然酒劲极猛，每口皆足以令人酣醉摇晃，连饮数口更是直入迷离极境。",
+    "rarity": "epic",
+    "level": 1,
+    "price": 118,
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 1,
+    "maxStack": 1,
+    "remainingUses": 3,
+    "maxUses": 3,
+    "abv": 53.0,
+    "alcohol": 65,
+    "useEffect": {
+      "hydration": 10,
+      "alcohol": 65
+    },
+    "buffs": [
+      {
+        "label": "所受所有伤害",
+        "value": -25,
+        "unit": "%",
+        "duration": 600,
+        "note": "水分已满也可饮用；一瓶可饮用3次，每次叠加65点醉酒度；重复饮用只刷新持续时间，倍率不叠加；死亡重生后清除。"
+      },
+      {
+        "label": "物理伤害",
+        "value": 10,
+        "unit": "%",
+        "duration": 600
+      },
+      {
+        "label": "武技冷却",
+        "value": -10,
+        "unit": "%",
+        "duration": 600
+      }
+    ],
+    "useCooldown": 0,
+    "stats": [
+      {
+        "name": "恢复水分",
+        "value": "+10 / 次"
+      },
+      {
+        "name": "可饮用次数",
+        "value": "3次"
+      },
+      {
+        "name": "酒精度",
+        "value": "53%vol (+65醉酒/次)"
+      },
+      {
+        "name": "所受所有伤害",
+        "value": "-25%"
+      },
+      {
+        "name": "物理伤害",
+        "value": "+10%"
+      },
+      {
+        "name": "武技冷却",
+        "value": "-10%"
+      },
+      {
+        "name": "增益持续",
+        "value": "10分钟"
+      }
+    ],
+    "icon": "",
+    "icon_fallback": "🍶",
+    "ue_icon": "Icons/liquor_chongtian.png",
+    "world_mesh": "/Game/Items/Consumables/Chongtian_20261202/SM_Chongtian_Full.SM_Chongtian_Full"
   }
 }

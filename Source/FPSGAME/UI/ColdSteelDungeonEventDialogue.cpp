@@ -6,8 +6,10 @@
 #include "ColdSteelUIStyle.h"
 #include "InputCoreTypes.h"
 #include "Widgets/Input/SButton.h"
+#include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/Text/SRichTextBlock.h"
 #include "Widgets/Text/STextBlock.h"
 
 namespace
@@ -41,6 +43,37 @@ void UColdSteelDungeonEventDialogue::Configure(
 	bShowingResult = false;
 	bPendingResponse = false;
 	bIntroFinished = false;
+	bCustomDialogueMode = false;
+	CustomDisplayName.Reset();
+	CustomRoleTag.Reset();
+	CustomPassages.Reset();
+	CustomChoices.Reset();
+	LastOutcome = EDungeonEventOutcomeType::None;
+	ResultText.Reset();
+	ResultBadgeText.Reset();
+	SetIsFocusable(true);
+}
+
+void UColdSteelDungeonEventDialogue::ConfigureCustomDialogue(
+	ADungeonRandomEventNode* InNode,
+	const FString& InDisplayName,
+	const FString& InRoleTag,
+	TArray<FColdSteelSpokenPassage> InPassages,
+	TArray<FDungeonEventChoiceSpec> InChoices,
+	TFunction<void(int32)> InOnChoose,
+	TFunction<void()> InOnClose)
+{
+	EventNode = InNode;
+	OnChooseCallback = MoveTemp(InOnChoose);
+	OnCloseCallback = MoveTemp(InOnClose);
+	bShowingResult = false;
+	bPendingResponse = false;
+	bIntroFinished = false;
+	bCustomDialogueMode = true;
+	CustomDisplayName = InDisplayName;
+	CustomRoleTag = InRoleTag;
+	CustomPassages = MoveTemp(InPassages);
+	CustomChoices = MoveTemp(InChoices);
 	LastOutcome = EDungeonEventOutcomeType::None;
 	ResultText.Reset();
 	ResultBadgeText.Reset();
@@ -82,6 +115,18 @@ void UColdSteelDungeonEventDialogue::NativeDestruct()
 void UColdSteelDungeonEventDialogue::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
+	// Another player may have resolved the shared node while we were reading. A submitted
+	// choice must still wait for its own result (actor replication can beat the controller RPC).
+	if (!bCustomDialogueMode && !bPendingResponse)
+	{
+		const ADungeonRandomEventNode* Node = EventNode.Get();
+		if ((!bShowingResult && (!Node || Node->bConsumedOnServer || Node->bDynamiteDetonated))
+			|| (Node && Node->IsBridgeAmbushActive()))
+		{
+			CloseDialogue();
+			return;
+		}
+	}
 	if (!CardAnimHost || OpenAnim >= 1.f)
 	{
 		return;
@@ -106,6 +151,7 @@ void UColdSteelDungeonEventDialogue::ReleaseSlateResources(bool bReleaseChildren
 	CounterText.Reset();
 	MetaRowHost.Reset();
 	MetaNoteHost.Reset();
+	MetaNoteBar.Reset();
 	MetaNoteText.Reset();
 	PrevLineButton.Reset();
 	ContinueHintText.Reset();
@@ -138,6 +184,7 @@ void UColdSteelDungeonEventDialogue::Refresh()
 	CounterText.Reset();
 	MetaRowHost.Reset();
 	MetaNoteHost.Reset();
+	MetaNoteBar.Reset();
 	MetaNoteText.Reset();
 	PrevLineButton.Reset();
 	ContinueHintText.Reset();
@@ -169,14 +216,18 @@ void UColdSteelDungeonEventDialogue::SyncSpeechIndicators()
 		MetaNoteHost->SetVisibility(bShowNote ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
 		if (bShowNote)
 		{
-			MetaNoteText->SetText(FText::FromString(ResultBadgeText));
 			const bool bIsDanger = (LastOutcome == EDungeonEventOutcomeType::TrapTrueDamage
 				|| LastOutcome == EDungeonEventOutcomeType::TrapAmbush
-				|| LastOutcome == EDungeonEventOutcomeType::TrapDebuff);
-			const FLinearColor BadgeColor = bIsDanger
-				? FLinearColor::FromSRGBColor(FColor(235, 102, 98, 255))
-				: HUDGoldLight;
-			MetaNoteText->SetColorAndOpacity(BadgeColor);
+				|| LastOutcome == EDungeonEventOutcomeType::TrapDebuff)
+				|| ResultBadgeText.StartsWith(TEXT("判定失败"));
+			MetaNoteText->SetText(FText::FromString(FormatMetaOutcomeMarkup(ResultBadgeText, bIsDanger)));
+			if (MetaNoteBar)
+			{
+				const FLinearColor BarCol = bIsDanger
+					? FLinearColor::FromSRGBColor(FColor(214, 78, 86, 255))
+					: Success;
+				MetaNoteBar->SetBorderBackgroundColor(BarCol);
+			}
 		}
 	}
 
@@ -213,7 +264,18 @@ void UColdSteelDungeonEventDialogue::TriggerChoice(int32 ChoiceIndex)
 	}
 	if (bShowingResult)
 	{
-		CloseDialogue();
+		ColdSteelUIAudio::Play(this, ColdSteelUIAudio::ECue::Button);
+		if (EventNode.IsValid() && EventNode->IsCursedBrokenBridge()
+			&& LastOutcome != EDungeonEventOutcomeType::RewardBlessing && EventNode->CanInteract(GetOwningPlayer()))
+		{
+			bShowingResult = false;
+			LastOutcome = EDungeonEventOutcomeType::None;
+			ResultText.Reset();
+			ResultBadgeText.Reset();
+			Refresh();
+			FocusCard();
+		}
+		else CloseDialogue();
 		return;
 	}
 	if (!ActiveChoices.IsValidIndex(ChoiceIndex))
@@ -252,17 +314,32 @@ TSharedRef<SWidget> UColdSteelDungeonEventDialogue::BuildBody()
 {
 	const FDialogueStyle& Style = ColdSteelNpcDialogueTheme::Get();
 	TArray<FColdSteelSpokenPassage> Passages;
+	FDungeonParsedCheckHeader ParsedCheckHeader;
+	bool bHasCheckBanner = false;
+	bool bIsDangerOutcome = false;
 
 	if (bShowingResult)
 	{
-		FColdSteelSpokenPassage Res;
-		Res.Text = ResultText;
-		Res.Kind = (LastOutcome == EDungeonEventOutcomeType::TrapTrueDamage
+		FString CleanBody;
+		bHasCheckBanner = DungeonAttributeCheck::TryParseResultLine(ResultText, ParsedCheckHeader, CleanBody);
+		bIsDangerOutcome = (LastOutcome == EDungeonEventOutcomeType::TrapTrueDamage
+			|| LastOutcome == EDungeonEventOutcomeType::TrapAmbush
 			|| LastOutcome == EDungeonEventOutcomeType::TrapDebuff)
-			? EColdSteelSpeechKind::System
-			: EColdSteelSpeechKind::Dialogue;
+			|| (bHasCheckBanner && !ParsedCheckHeader.bSuccess);
+
+		FColdSteelSpokenPassage Res;
+		Res.Text = bHasCheckBanner ? CleanBody : ResultText;
+		Res.Kind = EColdSteelSpeechKind::Appearance;
 		Res.bKeepWhole = true;
+		Res.AccentBarColorOverride = bIsDangerOutcome
+			? FLinearColor(214.f / 255.f, 78.f / 255.f, 86.f / 255.f, 0.72f)
+			: FLinearColor(Success.R, Success.G, Success.B, 0.68f);
 		Passages.Add(MoveTemp(Res));
+	}
+	else if (bCustomDialogueMode)
+	{
+		Passages = CustomPassages;
+		ActiveChoices = CustomChoices;
 	}
 	else if (EventNode.IsValid())
 	{
@@ -270,8 +347,16 @@ TSharedRef<SWidget> UColdSteelDungeonEventDialogue::BuildBody()
 		ActiveChoices = EventNode->BuildChoices(GetOwningPlayer());
 	}
 
+	for (FColdSteelSpokenPassage& Passage : Passages)
+	{
+		Passage.bHighlightDungeonChecks = true;
+		// Keep authored paragraphs without paying for an empty text row between them.
+		Passage.Text.ReplaceInline(TEXT("\n\n"), TEXT("\n"));
+	}
+
 	SAssignNew(Speech, SColdSteelNpcSpeech)
 		.Passages(MoveTemp(Passages))
+		.bCompactEvent(true)
 		.bAutoAdvance(false)
 		.OnFinished(FSimpleDelegate::CreateWeakLambda(this, [this]
 		{
@@ -303,18 +388,27 @@ TSharedRef<SWidget> UColdSteelDungeonEventDialogue::BuildBody()
 			Label(TEXT("‹ 上一句"), 12.f, TextSecondary)
 		];
 
-	SAssignNew(MetaNoteText, STextBlock)
-		.Font(SemiBoldFont(12.5f))
-		.ColorAndOpacity(HUDGoldLight)
+	SAssignNew(MetaNoteText, SRichTextBlock)
+		.TextStyle(&Style.MetaDefaultTextStyle)
+		.DecoratorStyleSet(Style.RichTextStyle.Get())
 		.AutoWrapText(true)
-		.LineHeightPercentage(1.32f);
+		.LineHeightPercentage(1.12f);
 
 	SAssignNew(MetaNoteHost, SBox)
 		.Visibility(EVisibility::Collapsed)
 		[
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)
-			[SNew(SBox).WidthOverride(2.f).HeightOverride(12.f)[Rule(HUDGold)]]
+			[
+				SNew(SBox).WidthOverride(2.5f).HeightOverride(13.f)
+				[
+					SAssignNew(MetaNoteBar, SBorder)
+					.BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
+					.BorderBackgroundColor(HUDGold)
+					.Padding(0)
+					.Visibility(EVisibility::HitTestInvisible)
+				]
+			]
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 			[MetaNoteText.ToSharedRef()]
 		];
@@ -331,7 +425,7 @@ TSharedRef<SWidget> UColdSteelDungeonEventDialogue::BuildBody()
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[ContinueHintText.ToSharedRef()];
 
 	SAssignNew(MetaRowHost, SBox)
-		.Padding(FMargin(0.f, 3.f, 0.f, 2.f))
+		.Padding(FMargin(0.f, 4.f, 0.f, 2.f))
 		.Visibility(EVisibility::Collapsed)
 		[MetaRow];
 
@@ -340,27 +434,37 @@ TSharedRef<SWidget> UColdSteelDungeonEventDialogue::BuildBody()
 
 	if (bShowingResult)
 	{
-		const FString ConfirmText = (LastOutcome == EDungeonEventOutcomeType::TrapTrueDamage)
-			? TEXT("强忍剧痛，离开此地")
-			: (LastOutcome == EDungeonEventOutcomeType::TrapDebuff
-				? TEXT("忍下债印反噬，离开此地")
-				: (LastOutcome == EDungeonEventOutcomeType::RewardBlessing
-					? TEXT("沐浴余辉，继续前行")
-					: (LastOutcome == EDungeonEventOutcomeType::RewardDemonPact
-						? TEXT("承受契约反噬，踏入深渊")
-						: TEXT("收起收获，离开此地"))));
+		const bool bBridgeEvent = EventNode.IsValid() && EventNode->IsCursedBrokenBridge();
+		const bool bBridgeRetryable = bBridgeEvent
+			&& (LastOutcome != EDungeonEventOutcomeType::RewardBlessing)
+			&& !EventNode->bConsumedOnServer;
+
+		const FString ConfirmText = bBridgeEvent
+			? (bBridgeRetryable
+				? TEXT("继续尝试修复断桥")
+				: TEXT("「我恨桥。」（踏上断桥继续前行）"))
+			: ((LastOutcome == EDungeonEventOutcomeType::TrapTrueDamage)
+				? TEXT("强忍剧痛，离开此地")
+				: (LastOutcome == EDungeonEventOutcomeType::TrapDebuff
+					? TEXT("忍下反噬，离开此地")
+					: ((bHasCheckBanner && !ParsedCheckHeader.bSuccess)
+						? TEXT("整理气息，离开此地")
+						: (LastOutcome == EDungeonEventOutcomeType::None
+							? TEXT("继续前行")
+							: (LastOutcome == EDungeonEventOutcomeType::RewardBlessing
+								? TEXT("沐浴余辉，继续前行")
+								: (LastOutcome == EDungeonEventOutcomeType::RewardDemonPact
+									? TEXT("承受契约反噬，踏入深渊")
+									: TEXT("收起收获，离开此地")))))));
 
 		FRichChoiceSpec ConfirmSpec;
-		ConfirmSpec.Tone = ENpcActionTone::QuestHighlight;
+		ConfirmSpec.Tone = bIsDangerOutcome ? ENpcActionTone::Standard : ENpcActionTone::QuestHighlight;
+		ConfirmSpec.bHighRisk = bIsDangerOutcome;
 		ConfirmSpec.Label = ConfirmText;
 		ConfirmSpec.Shortcut = TEXT("1");
-		ConfirmSpec.CheckBadge = TEXT("Esc / 回车");
+		ConfirmSpec.CheckBadge = bBridgeRetryable ? TEXT("回车重试 · Esc 离开") : TEXT("Esc / 回车");
 		ConfirmSpec.bShowStarGlyph = false;
-		ConfirmSpec.OnClick = [this]
-		{
-			ColdSteelUIAudio::Play(this, ColdSteelUIAudio::ECue::Button);
-			CloseDialogue();
-		};
+		ConfirmSpec.OnClick = [this] { if (bShowingResult) TriggerChoice(0); };
 		auto Btn = MakeRichChoiceButton(ConfirmSpec);
 		DefaultChoiceButton = Btn;
 		ChoiceList->AddSlot().AutoHeight()[Btn];
@@ -379,7 +483,9 @@ TSharedRef<SWidget> UColdSteelDungeonEventDialogue::BuildBody()
 			Spec.DetailHint = Opt.DetailHint;
 			Spec.CheckBadge = !Opt.CheckBadge.IsEmpty() ? Opt.CheckBadge : (Opt.DetailHint.IsEmpty() ? Opt.TrailingTag : FString());
 			Spec.Shortcut = FString::Printf(TEXT("%d"), i + 1);
+			Spec.CheckAttribute = Opt.CheckAttribute;
 			Spec.SuccessRatePct = Opt.SuccessRatePct;
+			Spec.CheckBonusPct = Opt.CheckBonusPct;
 			Spec.bShowStarGlyph = Opt.bHighlightGold && !Opt.bIsLeave;
 			Spec.bHighRisk = Opt.bHighRisk;
 			Spec.bIsLeave = Opt.bIsLeave;
@@ -391,35 +497,47 @@ TSharedRef<SWidget> UColdSteelDungeonEventDialogue::BuildBody()
 			{
 				DefaultChoiceButton = Btn;
 			}
-			const float TopGap = (i == 0) ? 0.f : (Opt.bIsLeave ? 8.f : 6.f);
+			const float TopGap = (i == 0) ? 0.f : EventChoiceGap;
 			ChoiceList->AddSlot().AutoHeight().Padding(0.f, TopGap, 0.f, 0.f)[Btn];
 		}
 	}
 
 	SAssignNew(ActionsDeckHost, SBox)
-		.Padding(FMargin(0.f, 6.f, 0.f, 0.f))
+		.Padding(FMargin(0.f, EventChoiceGap, 0.f, 0.f))
 		[
-			MakeBoundedChoiceDeck(ChoiceList, this, /*bTallPage=*/!bShowingResult, /*bShowTopRule=*/true)
+			MakeBoundedChoiceDeck(ChoiceList, this, EDialogueLayout::CompactEvent)
 		];
 
-	return SNew(SVerticalBox)
-		+ SVerticalBox::Slot().FillHeight(1.f)
+	auto BodyCol = SNew(SVerticalBox);
+	if (bHasCheckBanner)
+	{
+		BodyCol->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)
 		[
-			SNew(SBox).MinDesiredHeight(72.f)[Speech.ToSharedRef()]
-		]
-		+ SVerticalBox::Slot().AutoHeight()[MetaRowHost.ToSharedRef()]
-		+ SVerticalBox::Slot().AutoHeight()[ActionsDeckHost.ToSharedRef()];
+			MakeCheckResultBanner(ParsedCheckHeader)
+		];
+	}
+	BodyCol->AddSlot().FillHeight(1.f)
+	[
+		SNew(SBox).MinDesiredHeight(44.f)[Speech.ToSharedRef()]
+	];
+	BodyCol->AddSlot().AutoHeight()[MetaRowHost.ToSharedRef()];
+	BodyCol->AddSlot().AutoHeight()[ActionsDeckHost.ToSharedRef()];
+	return BodyCol;
 }
 
 TSharedRef<SWidget> UColdSteelDungeonEventDialogue::BuildFrame()
 {
 	FDialogueShellSpec ShellSpec;
-	ShellSpec.DisplayName = EventNode.IsValid() ? EventNode->GetDisplayName() : TEXT("冒险者遗物");
-	ShellSpec.RoleTag = EventNode.IsValid() ? EventNode->GetRoleTag() : TEXT("随机事件");
-	ShellSpec.Accent = (EventNode.IsValid() && EventNode->IsHighRiskCrimsonEvent())
+	ShellSpec.DisplayName = bCustomDialogueMode
+		? CustomDisplayName
+		: (EventNode.IsValid() ? EventNode->GetDisplayName() : TEXT("冒险者遗物"));
+	ShellSpec.RoleTag = bCustomDialogueMode
+		? CustomRoleTag
+		: (EventNode.IsValid() ? EventNode->GetRoleTag() : TEXT("随机事件"));
+	ShellSpec.Accent = (!bCustomDialogueMode && EventNode.IsValid() && EventNode->IsHighRiskCrimsonEvent())
 		? EDialogueAccent::Crimson
 		: EDialogueAccent::Gold;
-	ShellSpec.bTallPage = !bShowingResult;
+	ShellSpec.Layout = EDialogueLayout::CompactEvent;
 	ShellSpec.bShowHeaderExit = true;
 	ShellSpec.OnHeaderExit = [this]
 	{
@@ -460,6 +578,13 @@ FReply UColdSteelDungeonEventDialogue::NativeOnPreviewKeyDown(const FGeometry& G
 		return FReply::Handled();
 	}
 
+	const bool bPageDown = Key == EKeys::PageDown || Key == EKeys::Gamepad_RightShoulder;
+	const bool bPageUp = Key == EKeys::PageUp || Key == EKeys::Gamepad_LeftShoulder;
+	if ((bPageDown || bPageUp) && Speech && Speech->ScrollPage(bPageDown))
+	{
+		return FReply::Handled();
+	}
+
 	const bool bAdvanceKey = Key == EKeys::SpaceBar || Key == EKeys::Gamepad_FaceButton_Left;
 	const bool bAcceptKey = Key == EKeys::Enter || Key == EKeys::Gamepad_FaceButton_Bottom;
 	if (Speech && (bAdvanceKey || bAcceptKey) && Event.IsRepeat())
@@ -478,8 +603,15 @@ FReply UColdSteelDungeonEventDialogue::NativeOnPreviewKeyDown(const FGeometry& G
 
 	if (bShowingResult && (bAdvanceKey || bAcceptKey))
 	{
-		ColdSteelUIAudio::Play(this, ColdSteelUIAudio::ECue::Button);
-		CloseDialogue();
+		TriggerChoice(0);
+		return FReply::Handled();
+	}
+
+	if (bCustomDialogueMode && !bShowingResult && ActiveChoices.Num() == 1
+		&& ActionsDeckHost && ActionsDeckHost->GetVisibility() == EVisibility::Visible
+		&& (bAdvanceKey || bAcceptKey))
+	{
+		TriggerChoice(0);
 		return FReply::Handled();
 	}
 
@@ -497,8 +629,7 @@ FReply UColdSteelDungeonEventDialogue::NativeOnPreviewKeyDown(const FGeometry& G
 	{
 		if (bShowingResult && ChoiceNum == 1)
 		{
-			ColdSteelUIAudio::Play(this, ColdSteelUIAudio::ECue::Button);
-			CloseDialogue();
+			TriggerChoice(0);
 			return FReply::Handled();
 		}
 		const bool bChoicesVisible = ActionsDeckHost && ActionsDeckHost->GetVisibility() == EVisibility::Visible;

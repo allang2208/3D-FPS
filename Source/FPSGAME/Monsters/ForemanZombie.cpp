@@ -30,6 +30,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInterface.h"
+#include "NavigationData.h"
+#include "NavigationPath.h"
 #include "NavigationSystem.h"
 #include "Net/UnrealNetwork.h"
 #include "PhysicsEngine/BodyInstance.h"
@@ -796,69 +798,120 @@ void AForemanZombie::ExecuteHowlBuff()
     UE_LOG(LogTemp, Display, TEXT("FOREMAN_HOWL_INSPIRE %s buffed=%d radius=%.0f dur=%.1fs"), *GetName(), InspiredCount, HowlBuffRadiusCM, InspireDurationSeconds);
 }
 
+void AForemanZombie::SetSafeRoomSummonAnchors(const TArray<FVector>& InWorldAnchors)
+{
+    SafeRoomSummonAnchors = InWorldAnchors;
+}
+
 bool AForemanZombie::FindSummonSpot(const FVector& Origin, const FVector& ForwardDir, float PreferredAngleDeg, float PreferredDistCM,
                                     const TArray<FVector>& ExistingSpots, FVector& OutGroundPoint) const
 {
     UWorld* World = GetWorld();
     if (!World) return false;
     UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(World);
+    const FNavAgentProperties MinionAgentProps(34.f, 184.f);
+    ANavigationData* NavData = Nav ? Nav->GetNavDataForProps(MinionAgentProps, Origin) : nullptr;
+    if (!NavData && Nav)
+    {
+        NavData = Nav->GetDefaultNavDataInstance(FNavigationSystem::DontCreate);
+    }
     const float HalfH = GetCapsuleComponent() ? GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 118.f;
     const float RefFloorZ = Origin.Z - HalfH;
+
+    // Resolve authoritative NavMesh reachability target (prefer live combat target, fallback to Foreman's own feet)
+    FNavLocation RefNav;
+    bool bHasRefNav = false;
+    if (Nav && NavData)
+    {
+        APawn* Victim = CombatTarget();
+        if (IsValid(Victim))
+        {
+            bHasRefNav = Nav->ProjectPointToNavigation(Victim->GetNavAgentLocation(), RefNav, FVector(120.f, 120.f, 140.f), NavData);
+        }
+        if (!bHasRefNav)
+        {
+            bHasRefNav = Nav->ProjectPointToNavigation(FVector(Origin.X, Origin.Y, RefFloorZ), RefNav, FVector(120.f, 120.f, 140.f), NavData);
+        }
+    }
+
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(ForemanSummonSpot), false, this);
+
+    auto TryValidateCandidate = [&](const FVector& ProbePt, float MaxDeltaZ) -> bool
+    {
+        FHitResult Ground;
+        if (!World->LineTraceSingleByChannel(Ground, ProbePt + FVector(0.f, 0.f, 180.f), ProbePt - FVector(0.f, 0.f, 240.f), ECC_WorldStatic, Params))
+            return false;
+        if (Ground.ImpactNormal.Z < 0.72f || FMath::Abs(Ground.ImpactPoint.Z - RefFloorZ) > MaxDeltaZ)
+            return false;
+
+        FVector FinalPt = Ground.ImpactPoint;
+        if (Nav && NavData && bHasRefNav)
+        {
+            FNavLocation NavLoc;
+            // Tight projection (<= 65 cm) prevents snapping across culvert/chasm walls into trapped pits!
+            if (!Nav->ProjectPointToNavigation(Ground.ImpactPoint, NavLoc, FVector(65.f, 65.f, 65.f), NavData))
+                return false;
+            if (FMath::Abs(NavLoc.Location.Z - Ground.ImpactPoint.Z) > 55.f || FMath::Abs(NavLoc.Location.Z - RefFloorZ) > MaxDeltaZ)
+                return false;
+
+            FPathFindingQuery PathQuery(this, *NavData, NavLoc.Location, RefNav.Location, NavData->GetDefaultQueryFilter());
+            PathQuery.SetAllowPartialPaths(false);
+            const FPathFindingResult PathRes = Nav->FindPathSync(MinionAgentProps, PathQuery);
+            if (!PathRes.IsSuccessful() || !PathRes.Path.IsValid() || PathRes.Path->IsPartial() || PathRes.Path->GetLength() > 1650.f)
+                return false;
+
+            // Re-trace to true ground surface at projected XY
+            FHitResult SnapHit;
+            if (World->LineTraceSingleByChannel(SnapHit, NavLoc.Location + FVector(0.f, 0.f, 120.f), NavLoc.Location - FVector(0.f, 0.f, 160.f), ECC_WorldStatic, Params)
+                && SnapHit.ImpactNormal.Z >= 0.72f
+                && FMath::Abs(SnapHit.ImpactPoint.Z - NavLoc.Location.Z) <= 55.f)
+            {
+                FinalPt = SnapHit.ImpactPoint;
+            }
+            else
+            {
+                FinalPt = NavLoc.Location;
+            }
+        }
+
+        // Ensure clear spacing from Foreman and other emergence pits (>= 108 cm)
+        if (FVector::Dist2D(FinalPt, Origin) < 135.f) return false;
+        for (const FVector& Other : ExistingSpots)
+        {
+            if (FVector::Dist2D(FinalPt, Other) < 108.f) return false;
+        }
+
+        // Verify body clearance above ground (avoid spawning inside walls, low scaffold decks, or solid props)
+        const FVector CapCenter = FinalPt + FVector(0.f, 0.f, 94.f);
+        if (World->OverlapBlockingTestByChannel(CapCenter, FQuat::Identity, ECC_WorldStatic, FCollisionShape::MakeCapsule(34.f, 84.f), Params))
+            return false;
+
+        OutGroundPoint = FinalPt;
+        return true;
+    };
 
     static constexpr float AngleOffsets[] = { 0.f, 22.f, -22.f, 48.f, -48.f, 82.f, -82.f, 125.f, -125.f };
     const float DistTries[] = { PreferredDistCM, FMath::Lerp(SummonMinRadiusCM, SummonMaxRadiusCM, 0.35f), SummonMaxRadiusCM, SummonMinRadiusCM };
 
-    FCollisionQueryParams Params(SCENE_QUERY_STAT(ForemanSummonSpot), false, this);
+    // Stage 1: NavMesh-reachable semicircle probes around Foreman (strict <= 125 cm Z delta blocks culverts & chasm ledges)
     for (float AngOff : AngleOffsets)
     {
         const FVector Dir = ForwardDir.RotateAngleAxis(PreferredAngleDeg + AngOff, FVector::UpVector).GetSafeNormal2D();
         for (float Dist : DistTries)
         {
-            const FVector ProbeXY = Origin + Dir * Dist;
-            FHitResult Ground;
-            if (!World->LineTraceSingleByChannel(Ground, ProbeXY + FVector(0.f, 0.f, 240.f), ProbeXY - FVector(0.f, 0.f, 380.f), ECC_WorldStatic, Params))
-                continue;
-            if (Ground.ImpactNormal.Z < 0.72f || FMath::Abs(Ground.ImpactPoint.Z - RefFloorZ) > 210.f)
-                continue;
-
-            FVector FinalPt = Ground.ImpactPoint;
-            if (Nav)
-            {
-                FNavLocation NavLoc;
-                if (Nav->ProjectPointToNavigation(Ground.ImpactPoint, NavLoc, FVector(110.f, 110.f, 160.f)))
-                {
-                    // Re-trace to true ground surface at projected XY
-                    FHitResult SnapHit;
-                    if (World->LineTraceSingleByChannel(SnapHit, NavLoc.Location + FVector(0.f, 0.f, 160.f), NavLoc.Location - FVector(0.f, 0.f, 220.f), ECC_WorldStatic, Params) &&
-                        SnapHit.ImpactNormal.Z >= 0.72f)
-                    {
-                        FinalPt = SnapHit.ImpactPoint;
-                    }
-                    else
-                    {
-                        FinalPt = NavLoc.Location;
-                    }
-                }
-            }
-
-            // Ensure clear spacing from Foreman and other emergence pits (>= 108 cm)
-            if (FVector::Dist2D(FinalPt, Origin) < 135.f) continue;
-            bool bTooClose = false;
-            for (const FVector& Other : ExistingSpots)
-            {
-                if (FVector::Dist2D(FinalPt, Other) < 108.f) { bTooClose = true; break; }
-            }
-            if (bTooClose) continue;
-
-            // Verify body clearance above ground (avoid spawning inside walls or low solid pillars)
-            const FVector CapCenter = FinalPt + FVector(0.f, 0.f, 94.f);
-            if (World->OverlapBlockingTestByChannel(CapCenter, FQuat::Identity, ECC_WorldStatic, FCollisionShape::MakeCapsule(32.f, 82.f), Params))
-                continue;
-
-            OutGroundPoint = FinalPt;
-            return true;
+            const FVector ProbeXY(Origin.X + Dir.X * Dist, Origin.Y + Dir.Y * Dist, RefFloorZ);
+            if (TryValidateCandidate(ProbeXY, 125.f))
+                return true;
         }
     }
+
+    // Stage 2: Curated room-level safe anchors fallback (when Foreman stands near a culvert/chasm rim)
+    for (const FVector& SafeAnchor : SafeRoomSummonAnchors)
+    {
+        if (TryValidateCandidate(SafeAnchor, 135.f))
+            return true;
+    }
+
     return false;
 }
 

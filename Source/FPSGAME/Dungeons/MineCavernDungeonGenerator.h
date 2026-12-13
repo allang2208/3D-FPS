@@ -176,6 +176,9 @@ public:
 	const TArray<FMineCavernRoomProgressRep>& GetRoomProgress() const { return ReplicatedRoomProgress; }
 	TArray<FMineCavernRoomProgressRep>& GetMutableRoomProgress() { return ReplicatedRoomProgress; }
 
+	/** Ensures Entry (incoming corridor) & Exit portcullis gates exist for RoomCode before locking room combat. */
+	bool EnsureRoomCombatGatesSpawned(FName RoomCode);
+
 	/** Read-only spatial graph consumed by FColdSteelDungeonMap & FColdSteelWorldMapData (valid once IsLayoutReady()). */
 	bool IsLayoutReady() const { return GeneratedSeed != 0 && !MapRooms.IsEmpty(); }
 	FString GetMapRunId() const { return GeneratedSeed != 0 ? FString::Printf(TEXT("MineSeed_%d"), GeneratedSeed) : FString(); }

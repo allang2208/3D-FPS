@@ -277,11 +277,11 @@ bool AColdSteelPlayerState::ApplyGuestProfile(const FColdSteelProfile& GuestProf
         }
         if(Adopted.CampfireInventoryRevision!=Prev.CampfireInventoryRevision || bStaleMountBagUpload)
         {
-            // A profile sent before a host-committed wall repair still contains
-            // the pre-purchase balance. Replaying it must not refund the fee.
+            // A stale upload must not undo a server-side purchase, dungeon reward or bridge debit.
             for(const auto& Receipt:Prev.CampfireWorldReceipts)
             {
-                if(Receipt.Value>Adopted.CampfireInventoryRevision&&Receipt.Key.StartsWith(TEXT("VillageDefenses_")))
+                if(Receipt.Value>Adopted.CampfireInventoryRevision
+                    &&(Receipt.Key==TEXT("DungeonEventSouls")||Receipt.Key.StartsWith(TEXT("VillageDefenses_"))))
                 {
                     Adopted.Souls=Prev.Souls;
                     break;
@@ -626,3 +626,12 @@ void AColdSteelPlayerState::ClientProfileSyncRejected_Implementation(const FStri
     if(auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())Model->PostNotice(TEXT("角色档案未接入"),Reason);
 }
 
+void AColdSteelPlayerState::NotifyWarehouseUpgradeCommitted()
+{
+    if(!HasAuthority()||!ShadowModel||SlotName.IsEmpty())return;
+    bServerDirty=true;
+    ServerSaveTimer=FMath::Min(ServerSaveTimer,5.f);
+    ShadowMirrorTimer=3.f;
+    TickShadowMirror(0.f);
+    ForceNetUpdate();
+}

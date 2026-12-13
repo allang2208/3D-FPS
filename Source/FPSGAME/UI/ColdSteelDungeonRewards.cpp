@@ -1,6 +1,8 @@
 #include "ColdSteelStatusModel.h"
 #include "../FPSGAMECharacter.h"
 #include "../Dungeons/DungeonRoomSubsystem.h"
+#include "../Multiplayer/ColdSteelPlayerState.h"
+#include "../Multiplayer/ColdSteelSharedInventorySubsystem.h"
 #include "ColdSteelCurrency.h"
 #include "ColdSteelWarehouseRules.h"
 #include "Kismet/GameplayStatics.h"
@@ -15,9 +17,11 @@ bool UColdSteelStatusModel::GrantDungeonReward(const FString& RunId,FName Claim,
 }
 
 bool UColdSteelStatusModel::AppendDungeonReward(FColdSteelProfile& State,FName Claim,
-    const TArray<TPair<FString,int64>>& Loot,FVector DropPosition)const
+    const TArray<TPair<FString,int64>>& Loot,FVector DropPosition,TArray<FColdSteelItem>* Overflow)const
 {
-    if(State.DungeonRun.Claimed.Contains(Claim))return true;
+    // A standalone cavern without a DungeonRun still needs the guest credit watermark
+    // and overflow drops, but its one-shot latch belongs to the event actor.
+    if(!Claim.IsNone()&&State.DungeonRun.Claimed.Contains(Claim))return true;
     for(const auto& Pair:Loot)
     {
         if(Pair.Value<=0||Pair.Value>9007199254740991ll)return false;
@@ -29,10 +33,47 @@ bool UColdSteelStatusModel::AppendDungeonReward(FColdSteelProfile& State,FName C
         {
             Item.Place=2;Item.Cell=-1;Item.BackpackCell=-1;
             Item.Map=RuntimePawn()?UDungeonRoomSubsystem::LogicalMap(RuntimePawn()):UGameplayStatics::GetCurrentLevelName(this,true);
-            Item.Position=DropPosition+FVector(0,0,12);State.Items.Add(MoveTemp(Item));
+            Item.Position=DropPosition+FVector(0,0,12);
+            (Overflow?*Overflow:State.Items).Add(MoveTemp(Item));
         }
     }
-    State.DungeonRun.Claimed.Add(Claim);
+    if(!Claim.IsNone())State.DungeonRun.Claimed.Add(Claim);
+    return true;
+}
+
+bool UColdSteelStatusModel::CommitDungeonEvent(FColdSteelProfile State,FName Claim,
+    const TArray<TPair<FString,int64>>& Loot,FVector DropPosition,AColdSteelPlayerState* Guest)
+{
+    auto* Pawn=RuntimePawn();
+    if(!IsValid(Pawn)||!Pawn->HasAuthority()||IsStagingNetworkContainer()
+        ||bNetShadowProfile!=(Guest!=nullptr)||State.CampfireInventoryRevision!=InventoryRevision()
+        ||(!Claim.IsNone()&&State.DungeonRun.Claimed.Contains(Claim)))return false;
+    if(Guest&&(!IsValid(Guest)||Pawn->GetPlayerState<AColdSteelPlayerState>()!=Guest
+        ||Guest->GetShadowModel()!=this||Guest->CampfireGuestSlot().IsEmpty()))return false;
+
+    TArray<FColdSteelItem> Overflow;
+    if(!AppendDungeonReward(State,Claim,Loot,DropPosition,&Overflow))return false;
+    const bool SharedDrops=!Overflow.IsEmpty()&&Pawn->GetNetMode()!=NM_Standalone;
+    if(Guest||SharedDrops)
+    {
+        if(InventoryRevision()==MAX_int64)return false;
+        // Keep one watermark per guest, including unlimited bridge retries. The shared
+        // inventory journal advances the same revision itself when the backpack is full.
+        if(Guest&&State.Souls!=Current.Souls)
+            State.CampfireWorldReceipts.FindOrAdd(TEXT("DungeonEventSouls"))=InventoryRevision()+1;
+        if(SharedDrops)
+        {
+            auto* Shared=Pawn->GetWorld()->GetSubsystem<UColdSteelSharedInventorySubsystem>();
+            FString Reason;
+            return Shared&&Shared->CommitProfileWithDrops(this,Guest,MoveTemp(State),Overflow,Reason);
+        }
+        ++State.CampfireInventoryRevision;
+        return CommitGuestCheckpoint(MoveTemp(State),Guest->CampfireGuestSlot());
+    }
+    const bool HasDrops=!Overflow.IsEmpty();
+    if(HasDrops)State.Items.Append(MoveTemp(Overflow));
+    if(!CommitState(MoveTemp(State)))return false;
+    if(HasDrops)RefreshDrops();
     return true;
 }
 

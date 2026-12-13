@@ -4,11 +4,13 @@
 #include "ColdSteelUIStyle.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Internationalization/BreakIterator.h"
+#include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SNullWidget.h"
 #include "Widgets/SOverlay.h"
+#include "Widgets/Text/SRichTextBlock.h"
 #include "Widgets/Text/STextBlock.h"
 
 namespace
@@ -30,6 +32,7 @@ void SColdSteelNpcSpeech::Construct(const FArguments& Args)
 {
     Passages = Args._Passages;
     bAutoAdvance = Args._bAutoAdvance;
+    bCompactEvent = Args._bCompactEvent;
     OnFinished = Args._OnFinished;
     OnStateChanged = Args._OnStateChanged;
 
@@ -61,10 +64,9 @@ void SColdSteelNpcSpeech::Construct(const FArguments& Args)
 
     using namespace ColdSteelUI;
     using namespace ColdSteelNpcDialogueTheme;
+    const FDialogueStyle& Style = ColdSteelNpcDialogueTheme::Get();
 
-    // Strict Cold Steel 16px body (16 * 0.75 = 12pt), tighter 1.38 line height; 14px SemiBold gold heading.
-    const FSlateFontInfo SpeechFont = Font(16.f, false);
-    constexpr float SpeechLineHeight = 1.38f;
+    const float SpeechLineHeight = bCompactEvent ? 1.10f : 1.38f;
 
     auto TextColumn = SNew(SVerticalBox)
         + SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 3.f)
@@ -79,21 +81,21 @@ void SColdSteelNpcSpeech::Construct(const FArguments& Args)
             SNew(SOverlay)
             + SOverlay::Slot()
             [
-                SAssignNew(FullSentence, STextBlock)
+                SAssignNew(FullSentence, SRichTextBlock)
                 .Visibility(EVisibility::HitTestInvisible)
                 .RenderOpacity(0.f)
-                .Font(SpeechFont)
+                .TextStyle(&Style.SpeechDefaultTextStyle)
+                .DecoratorStyleSet(Style.RichTextStyle.Get())
                 .AutoWrapText(true)
                 .LineHeightPercentage(SpeechLineHeight)
             ]
             + SOverlay::Slot()
             [
-                SAssignNew(SpokenText, STextBlock)
-                .Font(SpeechFont)
+                SAssignNew(SpokenText, SRichTextBlock)
+                .TextStyle(&Style.SpeechDefaultTextStyle)
+                .DecoratorStyleSet(Style.RichTextStyle.Get())
                 .AutoWrapText(true)
                 .LineHeightPercentage(SpeechLineHeight)
-                .ColorAndOpacity(TextPrimary)
-                .AccessibleParams(FAccessibleWidgetData(EAccessibleBehavior::NotAccessible, EAccessibleBehavior::NotAccessible, false))
             ]
         ]
         + SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)
@@ -101,7 +103,7 @@ void SColdSteelNpcSpeech::Construct(const FArguments& Args)
             SAssignNew(Illustration, SBox).Visibility(EVisibility::Collapsed)
         ];
 
-    // Unboxed appearance cue: a single refined 2px vertical gold hairline on the left (zero nested box!).
+    // Unboxed appearance cue: a single refined 2px vertical hairline on the left (zero nested box!).
     auto FramedRow = SNew(SHorizontalBox)
         + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Fill).Padding(0.f, 3.f, 0.f, 3.f)
         [
@@ -109,7 +111,11 @@ void SColdSteelNpcSpeech::Construct(const FArguments& Args)
             .WidthOverride(2.f)
             .Visibility(EVisibility::Collapsed)
             [
-                Rule(FLinearColor(HUDGold.R, HUDGold.G, HUDGold.B, 0.58f))
+                SAssignNew(AppearanceBarRule, SBorder)
+                .BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
+                .BorderBackgroundColor(FLinearColor(HUDGold.R, HUDGold.G, HUDGold.B, 0.58f))
+                .Padding(0)
+                .Visibility(EVisibility::HitTestInvisible)
             ]
         ]
         + SHorizontalBox::Slot().FillWidth(1.f)
@@ -156,20 +162,28 @@ void SColdSteelNpcSpeech::StartLine(int32 Index, double Now, bool bInstantReveal
 
     if (OldPassage != Current.Passage)
     {
+        const ColdSteelNpcDialogueTheme::FDialogueStyle& Style = ColdSteelNpcDialogueTheme::Get();
         const bool bAppearance = Passage.Kind == EColdSteelSpeechKind::Appearance;
         if (AppearanceBar)
         {
             AppearanceBar->SetVisibility(bAppearance ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
         }
+        if (AppearanceBarRule)
+        {
+            const FLinearColor BarCol = Passage.AccentBarColorOverride.IsSet()
+                ? Passage.AccentBarColorOverride.GetValue()
+                : FLinearColor(ColdSteelUI::HUDGold.R, ColdSteelUI::HUDGold.G, ColdSteelUI::HUDGold.B, 0.58f);
+            AppearanceBarRule->SetBorderBackgroundColor(BarCol);
+        }
         if (TextIndentBox)
         {
             TextIndentBox->SetPadding(bAppearance ? FMargin(12.f, 0.f, 0.f, 0.f) : FMargin(0.f));
         }
-        if (SpokenText)
-        {
-            static const FLinearColor AppearanceInk = FLinearColor::FromSRGBColor(FColor(224, 219, 208, 255));
-            SpokenText->SetColorAndOpacity(bAppearance ? AppearanceInk : ColdSteelUI::TextPrimary);
-        }
+        const FTextBlockStyle& BodyStyle = bCompactEvent
+            ? (bAppearance ? Style.EventAppearanceTextStyle : Style.EventSpeechTextStyle)
+            : (bAppearance ? Style.SpeechAppearanceTextStyle : Style.SpeechDefaultTextStyle);
+        if (FullSentence) FullSentence->SetTextStyle(BodyStyle);
+        if (SpokenText) SpokenText->SetTextStyle(BodyStyle);
         Heading->SetText(FText::FromString(Passage.Heading));
         Heading->SetVisibility(Passage.Heading.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible);
         Illustration->SetContent(Passage.Illustration ? Passage.Illustration.ToSharedRef() : SNullWidget::NullWidget);
@@ -187,7 +201,10 @@ void SColdSteelNpcSpeech::StartLine(int32 Index, double Now, bool bInstantReveal
     StartedAt = Now;
     NextLineAt = 0.;
     VisibleCharacters = 0;
-    FullSentence->SetText(FText::FromString(Current.Text));
+    const FString FullFormatted = Passage.bHighlightDungeonChecks
+        ? ColdSteelNpcDialogueTheme::FormatAttributeRichMarkup(Current.Text, TEXT("Speech"), EDungeonCheckAttribute::None, false)
+        : ColdSteelNpcDialogueTheme::EscapeRichText(Current.Text);
+    FullSentence->SetText(FText::FromString(FullFormatted));
     if (ScrollContainer) ScrollContainer->ScrollToStart();
     Reveal(bInstantReveal ? CharacterEnds.Num() : 1, Now);
     OnStateChanged.ExecuteIfBound();
@@ -196,14 +213,23 @@ void SColdSteelNpcSpeech::StartLine(int32 Index, double Now, bool bInstantReveal
 void SColdSteelNpcSpeech::Reveal(int32 Count, double Now)
 {
     VisibleCharacters = FMath::Min(Count, CharacterEnds.Num());
-    const FString& Text = Lines[Line].Text;
+    const FLine& Current = Lines[Line];
+    const bool bHighlight = Passages.IsValidIndex(Current.Passage) && Passages[Current.Passage].bHighlightDungeonChecks;
+    const FString& Text = Current.Text;
     if (IsRevealing())
     {
-        SpokenText->SetText(FText::FromString(Text.Left(CharacterEnds[VisibleCharacters - 1])));
+        const FString Slice = Text.Left(CharacterEnds[VisibleCharacters - 1]);
+        const FString Formatted = bHighlight
+            ? ColdSteelNpcDialogueTheme::FormatAttributeRichMarkup(Slice, TEXT("Speech"), EDungeonCheckAttribute::None, false)
+            : ColdSteelNpcDialogueTheme::EscapeRichText(Slice);
+        SpokenText->SetText(FText::FromString(Formatted));
         return;
     }
 
-    SpokenText->SetText(FText::FromString(Text));
+    const FString FullFormatted = bHighlight
+        ? ColdSteelNpcDialogueTheme::FormatAttributeRichMarkup(Text, TEXT("Speech"), EDungeonCheckAttribute::None, false)
+        : ColdSteelNpcDialogueTheme::EscapeRichText(Text);
+    SpokenText->SetText(FText::FromString(FullFormatted));
     if (Lines.IsValidIndex(Line + 1))
     {
         NextLineAt = Now + FMath::Clamp(1.1 + CharacterEnds.Num() * 0.085, 1.8, 8.5);
@@ -241,6 +267,17 @@ bool SColdSteelNpcSpeech::GoPrevious()
     const double Now = FSlateApplication::Get().GetCurrentTime();
     StartLine(Line - 1, Now, true);
     EnsurePlaybackTimer();
+    return true;
+}
+
+bool SColdSteelNpcSpeech::ScrollPage(bool bForward)
+{
+    if (!ScrollContainer) return false;
+    const float End = ScrollContainer->GetScrollOffsetOfEnd();
+    if (End <= 0.5f) return false;
+    // Retain a line of context when moving through a long description.
+    const float Step = FMath::Max(1.f, float(ScrollContainer->GetTickSpaceGeometry().GetLocalSize().Y) - 22.f);
+    ScrollContainer->SetScrollOffset(FMath::Clamp(ScrollContainer->GetScrollOffset() + (bForward ? Step : -Step), 0.f, End));
     return true;
 }
 

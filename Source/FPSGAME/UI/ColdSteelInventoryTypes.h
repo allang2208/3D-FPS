@@ -70,6 +70,8 @@ struct FColdSteelFormulaBuff
     UPROPERTY() float RemainingSeconds=0;
     UPROPERTY() FString Rarity;
     UPROPERTY() int32 Battles=0;
+    /** Random-event attribute check charge counter (e.g. mirrorInsight: 3 checks, +15% success rate). */
+    UPROPERTY() int32 EventChecks=0;
     UPROPERTY() bool bTribute=false;
     // Persistent per-offering identity. Legacy offerings use the invalid GUID until replaced.
     UPROPERTY() int32 UsageVersion=1;

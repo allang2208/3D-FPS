@@ -496,8 +496,13 @@ void UColdSteelHUDWidget::UpdateInteractHint()
         {
             if(Text.IsEmpty())
             {
-                const auto Hint=ColdSteelWorldInteraction::ResolveInteractionHint(ContainerFocus?ContainerFocus:ColdSteelWorldInteraction::TraceTarget(PC));
-                if(!Hint.Text.IsEmpty()){Text=Hint.Text;bAction=Hint.bAction;}
+                const auto Hint=ColdSteelWorldInteraction::ResolveInteractionHint(ContainerFocus?ContainerFocus:ColdSteelWorldInteraction::TraceTarget(PC), PC->GetPawn());
+                if(!Hint.Text.IsEmpty())
+                {
+                    Text=Hint.Title.IsEmpty()?Hint.Text:Hint.Title+TEXT("\n")+Hint.Text;
+                    if(!Hint.ActionMeta.IsEmpty())Text+=TEXT(" · ")+Hint.ActionMeta;
+                    bAction=Hint.bAction;
+                }
             }
         }
     }

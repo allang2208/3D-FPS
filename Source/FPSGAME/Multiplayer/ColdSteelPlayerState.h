@@ -108,6 +108,8 @@ public:
     /** Server-side daily Hilltop Hunting Lodge delivery (fresh raw meat/leather/woodland crops) riding the 16:45 Timber Wagon. */
     void GrantHunterLodgeDelivery(const FGuid& WorldId,uint32 Generation,int32 DeliveryDay,uint64 OutpostRanksExt=0,int32 ScalePct=100);
     UFUNCTION(Client,Reliable) void ClientNotifyHunterLodgeDelivery(int32 DeliveryDay,const FString& Summary,int32 ScalePct,bool bBountyCrit,int32 CritMultPct);
+    /** Flush dirty flag, host disk timer and immediate shadow mirror after a server-side guest warehouse upgrade. */
+    void NotifyWarehouseUpgradeCommitted();
     void NotifyGunsmithApplied(const FString& InstanceId,const TSet<FString>& BowSlots);
     UFUNCTION(Client,Reliable) void ClientStarMarrowSpend(AFPSGAMECharacter* Character,double Total);
     void NotifyMagicCrystalMana(AFPSGAMECharacter* Character,double Total);

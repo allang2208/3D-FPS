@@ -58,6 +58,9 @@ public:
     virtual bool CanMinerAttackTarget(APawn* Victim) const override { return CanForemanAttackTarget(Victim); }
     virtual float MinerCombatStoppingRange() const override { return ForemanStoppingRange(); }
 
+    /** Supplies curated room-level safe floor anchors (e.g. from QuarryCavern special-terrain rooms) as NavMesh-verified summon fallback spots. */
+    void SetSafeRoomSummonAnchors(const TArray<FVector>& InWorldAnchors);
+
     /** Editor authoring: builds 19-body one-way hinge PhysicsAsset on SK_ForemanZombie. */
     UFUNCTION(BlueprintCallable, Category="ForemanZombie|Authoring")
     static bool PrepareForemanPhysics(USkeletalMesh* InMesh, bool bApply = true);
@@ -196,6 +199,8 @@ private:
     UPROPERTY(ReplicatedUsing=OnRep_ActionCue) FForemanActionCue ActionCue;
 
     TArray<TWeakObjectPtr<AActor>> SummonedMinions;
+    /** Optional authority-only room floor anchors passed by ADungeonRandomEventNode for culvert/chasm/scaffold safety. */
+    TArray<FVector> SafeRoomSummonAnchors;
     double NextHowlAt = 0.0;
     double NextSummonAt = 0.0;
     EForemanActionType ActiveActionType = EForemanActionType::Whip;

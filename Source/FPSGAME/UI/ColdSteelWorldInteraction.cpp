@@ -365,7 +365,7 @@ bool ColdSteelWorldInteraction::OpenTreasureChest(const APlayerController* PC,AA
     return true;
 }
 
-ColdSteelWorldInteraction::FInteractionHint ColdSteelWorldInteraction::ResolveInteractionHint(const AActor* Target)
+ColdSteelWorldInteraction::FInteractionHint ColdSteelWorldInteraction::ResolveInteractionHint(const AActor* Target,APawn* Viewer,EHighGateUse GateUse)
 {
     // 准星统一小浮窗的唯一文案来源（2026-09-24 用户指令：一切 E 交互走小浮窗，模型上方不再挂名牌）。
     // 分派顺序与 PlayerController 的 E 键处理一致：先特异后泛化；空文本＝不显示浮窗。
@@ -378,11 +378,12 @@ ColdSteelWorldInteraction::FInteractionHint ColdSteelWorldInteraction::ResolveIn
     {Hint.Text=Run->ShrinePrompt();Hint.bAction=Run->CanClaimShrine();return Hint;}
     if(const auto* EventNode=Cast<ADungeonRandomEventNode>(Target))
     {
-        const APlayerController* ViewerPC=Target->GetWorld()?Target->GetWorld()->GetFirstPlayerController():nullptr;
-        const bool bCanAct=EventNode->CanInteract(ViewerPC);
-        Hint.Title=EventNode->GetDisplayName();
-        Hint.Text=EventNode->GetInteractVerb(bCanAct);
-        Hint.bAction=bCanAct;
+        const APlayerController* ViewerPC = Viewer ? Cast<APlayerController>(Viewer->GetController()) : nullptr;
+        const bool bCanAct = EventNode->CanInteract(ViewerPC);
+        Hint.Title = EventNode->GetDisplayName();
+        Hint.Text = EventNode->GetInteractVerb(bCanAct);
+        if (bCanAct) Hint.ActionMeta = TEXT("随机事件");
+        Hint.bAction = bCanAct;
         return Hint;
     }
     if(IsTreasureChest(Target))

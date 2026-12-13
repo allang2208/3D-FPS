@@ -1,6 +1,6 @@
 # 地牢随机事件服务端权威结算与客机档案同步规范
 
-> 适用范围：地牢随机事件节点（`ADungeonRandomEventNode`）、服务端授予限时 `FormulaBuffs`、客机消耗随身背包/装备槽物品、事件回蓝/掉落物与全队地图侦察广播（参考实践：`MineEventsMultiplayerAndNaniteHardening_20261205`）。
+> 适用范围：地牢随机事件、按次数消费的状态、客机档案及跨玩家/世界掉落。实现入口：[权威节点](../../../Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp)、[结算](../../../Source/FPSGAME/UI/ColdSteelDungeonRewards.cpp)、[客机检查点](../../../Source/FPSGAME/UI/ColdSteelProfileRuntime.cpp)。
 
 ## 1. 服务端准入锁保 `FormulaBuffs`（防客机上行擦除）
 
@@ -9,22 +9,25 @@
   ```cpp
   Adopted.FormulaBuffs = Prev.FormulaBuffs;
   ```
-  防止客机定时上行档案包用旧的 `FormulaBuffs` 数组覆盖服务端刚刚授予或刷新的 10 分钟事件状态。
+  防止旧上传覆盖服务端刚刷新的状态或恢复已消耗的 `EventChecks`。若客机灵魂余额变化，以 `DungeonEventSouls` 记录本次目标库存版本。旧上传的 `CampfireInventoryRevision` 落后于该回执时保留服务端余额；加款、扣款还要维护各自累计账本。按玩家复用一个回执键，不按每次重试增加键。
 
 ## 2. 客机部分合并路径与 HUD 即时刷新
 
-- 客机收到服务端镜像（`Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileSync.cpp` `OnRep_MirrorBlob`）时，常因本地血量/耐力/移动变化落入 `else` 部分合并分支：
+- `ColdSteelPlayerProfileSync.cpp::OnRep_MirrorBlob` 收齐分块后先核对所属 Pawn。普通库存请求仍在途时保留完整包和 `bMirrorReady`，交给 Tick 在应答后处理。不要连等待镜像本身的营火请求一起阻塞。
+- `SyncRuntime()` 后取一次当前快照。镜像库存版本较旧时保留本地物品、领取记录和 `FormulaBuffs`；可采纳的物品按 `InstanceId` 建表对齐装填状态，避免嵌套扫描。只有可能整包采纳时才序列化比较。部分合并时：
   1. 在 `if (bCampfireInventoryChanged)` 块内同步采纳 `Merged.Mana = Save->Profile.Mana;`（避免事件回蓝被客机本地旧蓝量覆盖）；
-  2. 无条件采纳 `Merged.FormulaBuffs = Save->Profile.FormulaBuffs;`；
-  3. 在 `Model->AdoptNetMirror(...)` 之后立即调用 `Model->SyncDungeonBattleTiles();`，并将 `bFormulaBuffsChanged` 纳入 `Model->NotifyChanged()` 触发条件，确保客机 HUD 状态图标、倒计时与属性面板即时生效而无需等待下一次背包变更。
+  2. 采纳通过版本保护的 `FormulaBuffs`；比较状态变化时必须包含 `Battles` 与 `EventChecks`，不能只比较数组长度、ID 和时间；
+  3. `AdoptNetMirror` 后执行 `SyncDungeonBattleTiles()`，将 `bFormulaBuffsChanged` 纳入 `NotifyChanged()` 条件。
 
 ## 3. 远端客机事件结算原子提交与装备槽同步
 
-- 在 `ADungeonRandomEventNode::ResolveChoiceOnAuthority`（`Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp`）中：
-  1. **禁止在各分支零散调用 `NotifyWarehouseUpgradeCommitted()` 而不递增版本号**：统一在所有物品扣减/奖励发放/回蓝/状态附加/`Claimed` 写完后的函数末尾，对远端客机（`!PC->IsLocalController()`）原子递增一次 `++RevState.CampfireInventoryRevision`、`CommitState` 并调用单次 `PS->NotifyWarehouseUpgradeCommitted()`；确保客机 `bCampfireInventoryChanged == true` 且全量采纳本轮变更。
-  2. **消耗已装备物品后立即刷新角色外观**：消耗 `Place == 1` 已装备火把等随身供品后，立即在权威/主机端调用 `Char->ApplyColdSteelProfile(Model)`，消除手部 1P/3P 残影火把（客机侧随 `bCampfireInventoryChanged` 同样自动触发 `ApplyColdSteelProfile`）。
-  3. **全局共享节点侦察广播全队（触发者自动开图 / 队友静默揭雾）**：地牢随机事件节点为全队一次性共享节点，触发 `RevealMapDepth > 0` 时对触发玩家发 `ClientRevealDungeonMapNodes(Depth, bAutoOpenMap=true, ...)`（遇伏击/死亡时跳过开图），对其余队友遍历 `World->GetPlayerControllerIterator()` 发 `bAutoOpenMap=false`，既合作共享探图成果又不打断队友战斗。
-  4. **专用服零表现预算**：`NM_DedicatedServer` 下严格跳过 3D 体积活火、Niagara 毒雾/火星、点光源、2D 提示音效以及 `SetBeaconActive` 内的 `CreateDynamicMaterialInstance`（如 `lanternCode` 槽 1 灯罩 MID）与换材操作，同时保持权威逻辑、碰撞、状态复制与 `ForceNetUpdate()` 完整。
+1. **准入**：在服务端重新核对节点、选项、距离、存活、房间和转场令牌。`ColdSteelAuthority::ForPawn` 的 `RuntimePawn()` 必须等于当前受控角色；远端还要确认 `PlayerState`、影子档和非空 `CampfireGuestSlot()` 一致。换人、档案未就绪、库存占用或前次存档未确认时拒绝结算，禁止回退到主机档。
+2. **准备**：用 `const UColdSteelStatusModel*` 重载掷骰，避免可写重载当场扣次。将供品、灵魂、`StageDungeonCheckCharge`、`StageDungeonBuff`、生存值、奖励与领取键放到同一份候选档。先扣旧次数再写新状态；无 RunId 时由节点保证一次性。
+3. **只提交一次**：`CommitDungeonEvent` 再核对归属、版本和重复领取。普通客机由该函数增加一次版本并用 `CommitGuestCheckpoint` 保存到所属槽；多人满包统一交 `CommitProfileWithDrops` 写玩家和世界日志，由日志路径推进版本。单机满包将掉落写入候选档，`CommitState` 成功后才 `RefreshDrops()`。
+4. **发布**：成功后同步状态卡、装备外观与客机镜像（`NotifyWarehouseUpgradeCommitted`），再消费节点、锁门、发布变身/开箱等状态。失败补偿见[事件重试与回滚](../../ue5-world-interaction/references/dungeon-random-event-pipeline.md#84-权威结算与可重试事件)。专服保留碰撞、状态与复制，跳过灯光、材质、音效和粒子。
+5. **侦察**：触发者的 `ClientDungeonRandomEventResult` 携带深度和会话号；仅向其他在地牢且未转场的队友发 `ClientRevealDungeonMapNodes(..., false, ...)`。会话失效仍可同步地图，不得抢焦点或关闭新卡。
+
+用户要求验证时，用独立 `-UserDir` 和测试档执行 `ColdSteelDungeonFogCheck -EventSettlement -NullRHI`，另跑 `-NetworkLifecycle`。前者直接调用收包处理器模拟乱序和旧版本；没有 NetDriver 时，两者都不能证明真实传输、丢包重连或双端输入。
 
 ## 4. Listen Server 客机解谜主机表现同步与多人女神像复活避让（`2026-12-09`）
 

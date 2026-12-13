@@ -159,4 +159,11 @@ inline constexpr float NavigationDrawerInset=0.f;
     inline const FLinearColor Enhanced = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("E9BF63FF")));
     inline const FLinearColor Crafted = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("54D9DCFF")));
     inline const FLinearColor Enchanted = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("6FA7DEFF")));
+    // Six RPG attribute semantic colors for Random Event checks (2026-12-11, min pairwise CIELAB dE = 51.1, WCAG >= 5.95:1 on glass).
+    inline const FLinearColor AttrStrength     = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF6262FF"))); // 力量 · 炽绯红
+    inline const FLinearColor AttrAgility      = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("56E068FF"))); // 敏捷 · 翠林绿
+    inline const FLinearColor AttrIntelligence = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("58A2FFFF"))); // 智力 · 钴星蓝
+    inline const FLinearColor AttrConstitution = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("F7CE46FF"))); // 体质 · 琥珀黄
+    inline const FLinearColor AttrSpirit       = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("38E8F0FF"))); // 精神 · 苍灵青
+    inline const FLinearColor AttrLuck         = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("D87CFFFF"))); // 幸运 · 紫晶紫
 }

@@ -105,7 +105,7 @@ struct FColdSteelDungeonMap
     int32 LandmarkFloor(FVector Position) const;
     static FString FloorName(int32 Floor);
 
-    /** gamedev F-REVEAL-NODES: BFS reveal Depth hops (1..4) ahead from player's current room + immediate neighbors. Returns newly scouted count. */
+    /** Reveal 1..6 layers beyond the visited rooms' adjacent frontier. Returns newly scouted count. */
     int32 RevealNodesByDepth(int32 Depth);
     bool IsMineCavern() const { return bMineCavernMode; }
     const FString& ActiveRunId() const { return RunId; }

@@ -309,6 +309,10 @@ void ColdSteelStatusTooltip::BuildSpec(
             if (FMath::Abs(EquipBonus) > 0.01) Out.Breakdown.Add({ TEXT("其他装备词缀魔攻"), FmtSigned(EquipBonus, 0), EquipBonus > 0.0 ? ColdSteelStatusTooltip::ERowTone::Positive : ColdSteelStatusTooltip::ERowTone::Negative });
             const float FoodMag = Model->FoodMagicDamageMultiplier();
             if (FoodMag > 1.001f) Out.Breakdown.Add({ TEXT("食物魔法伤害增益（施法结算）"), FString::Printf(TEXT("+%.0f%%"), (FoodMag - 1.f) * 100.f), ColdSteelStatusTooltip::ERowTone::Gold });
+            const double DungeonMagDmg = Model->DungeonEffect(TEXT("magicDamagePercent"));
+            if (FMath::Abs(DungeonMagDmg) > 0.01) Out.Breakdown.Add({ TEXT("地牢事件魔法伤害修正（施法结算）"), FmtSigned(DungeonMagDmg, 0, TEXT("%")), DungeonMagDmg > 0.0 ? ColdSteelStatusTooltip::ERowTone::Positive : ColdSteelStatusTooltip::ERowTone::Negative });
+            const double DungeonMagCd = Model->DungeonEffect(TEXT("magicCooldownPercent"));
+            if (FMath::Abs(DungeonMagCd) > 0.01) Out.Breakdown.Add({ TEXT("地牢事件魔法冷却修正（不含武技）"), FmtSigned(DungeonMagCd, 0, TEXT("%")), DungeonMagCd < 0.0 ? ColdSteelStatusTooltip::ERowTone::Positive : ColdSteelStatusTooltip::ERowTone::Negative });
             Out.Formulas.Add(TEXT("总魔攻 = 向下取整(智力×1.5 + 精神×0.5) + 装备魔攻 + 法杖魔攻。"));
             return;
         }
@@ -387,11 +391,16 @@ void ColdSteelStatusTooltip::BuildSpec(
             Out.Kicker = TEXT("核心资源 · 生命与回复");
             const float Regen = Model->Derived(TEXT("hpRegen"));
             const auto Aura = Model->ActiveMountAura();
-            Out.Badge = FString::Printf(TEXT("恢复 +%.2f/秒"), Regen);
+            Out.Badge = (Regen >= 0.f) ? FString::Printf(TEXT("恢复 +%.2f/秒"), Regen) : FString::Printf(TEXT("流失 %.2f/秒"), Regen);
             Out.Breakdown.Add({ TEXT("基础自然恢复"), TEXT("+1.00/秒"), ColdSteelStatusTooltip::ERowTone::Neutral });
             const double TribFlat = Model->TributeEffect(TEXT("hpRegenFlat"));
             const double DungFlat = Model->DungeonEffect(TEXT("hpRegenFlat"));
             if (TribFlat + DungFlat > 0.01) Out.Breakdown.Add({ TEXT("祭品/地牢固定恢复"), FmtSigned(TribFlat + DungFlat, 2, TEXT("/秒")), ColdSteelStatusTooltip::ERowTone::Positive });
+            const double DungHpRegenPct = Model->DungeonEffect(TEXT("hpRegenPercent"));
+            if (FMath::Abs(DungHpRegenPct) > 0.01) Out.Breakdown.Add({ TEXT("地牢自然回复倍率"), FmtSigned(DungHpRegenPct, 0, TEXT("%")), DungHpRegenPct > 0 ? ColdSteelStatusTooltip::ERowTone::Positive : ColdSteelStatusTooltip::ERowTone::Negative });
+            const double DungMaxHpPct = Model->DungeonEffect(TEXT("hpRegenMaxHpPercent"));
+            if (DungMaxHpPct > 0.001) Out.Breakdown.Add({ TEXT("荧光菌群持续回复"), FString::Printf(TEXT("+%.1f%%最大生命/秒（+%.2f/秒）"), DungMaxHpPct, Model->Derived(TEXT("maxHp")) * (DungMaxHpPct / 100.0)), ColdSteelStatusTooltip::ERowTone::Positive });
+            else if (DungMaxHpPct < -0.001) Out.Breakdown.Add({ TEXT("地牢诅咒持续流失"), FString::Printf(TEXT("%.1f%%最大生命/秒（%.2f/秒）"), DungMaxHpPct, Model->Derived(TEXT("maxHp")) * (DungMaxHpPct / 100.0)), ColdSteelStatusTooltip::ERowTone::Negative });
             if (Aura.PlayerHealthRegenBonus > 0.001f) Out.Breakdown.Add({ TEXT("战马坐骑光环"), FString::Printf(TEXT("+%.0f%%"), Aura.PlayerHealthRegenBonus * 100.f), ColdSteelStatusTooltip::ERowTone::Gold });
             Out.Formulas.Add(TEXT("生命上限 = (100 + 体质×10 + (等级-1)×10) × (1 + 装备最大生命%) + 装备固定生命。"));
             return;
@@ -404,6 +413,8 @@ void ColdSteelStatusTooltip::BuildSpec(
             const auto Aura = Model->ActiveMountAura();
             Out.Badge = FString::Printf(TEXT("恢复 +%.2f/秒"), Regen);
             Out.Breakdown.Add({ TEXT("基础回蓝（1 + 精神×0.08 + 智力×0.02）"), FString::Printf(TEXT("%.2f/秒"), 1.0 + Model->Attribute(TEXT("wis")) * 0.08 + Model->Attribute(TEXT("intt")) * 0.02), ColdSteelStatusTooltip::ERowTone::Neutral });
+            const double DungMpRegenPct = Model->DungeonEffect(TEXT("mpRegenPercent"));
+            if (FMath::Abs(DungMpRegenPct) > 0.01) Out.Breakdown.Add({ TEXT("地牢自然回复倍率"), FmtSigned(DungMpRegenPct, 0, TEXT("%")), DungMpRegenPct > 0 ? ColdSteelStatusTooltip::ERowTone::Positive : ColdSteelStatusTooltip::ERowTone::Negative });
             if (Aura.PlayerManaRegenBonus > 0.001f) Out.Breakdown.Add({ TEXT("灵驹坐骑光环"), FString::Printf(TEXT("+%.0f%%"), Aura.PlayerManaRegenBonus * 100.f), ColdSteelStatusTooltip::ERowTone::Gold });
             Out.Formulas.Add(TEXT("魔法上限 = (100 + 精神×10 + 智力×5 + (等级-1)×10) × (1 + 装备最大魔法%) + 固定加成；战斗中持续恢复。"));
             return;
@@ -417,6 +428,8 @@ void ColdSteelStatusTooltip::BuildSpec(
             Out.Breakdown.Add({ TEXT("恢复延迟"), FString::Printf(TEXT("%.1f s"), T.RecoveryDelay), ColdSteelStatusTooltip::ERowTone::Neutral });
             Out.Breakdown.Add({ TEXT("冲刺消耗"), FString::Printf(TEXT("%.1f/秒"), Model->SprintStaminaPerSecond()), ColdSteelStatusTooltip::ERowTone::Neutral });
             Out.Breakdown.Add({ TEXT("近战基础 / 采集基础"), FString::Printf(TEXT("%.1f / %.1f"), T.MeleeCost, T.HarvestCost), ColdSteelStatusTooltip::ERowTone::Neutral });
+            const double DungStamRegenPct = Model->DungeonEffect(TEXT("staminaRegenPercent"));
+            if (FMath::Abs(DungStamRegenPct) > 0.01) Out.Breakdown.Add({ TEXT("地牢体力恢复倍率"), FmtSigned(DungStamRegenPct, 0, TEXT("%")), DungStamRegenPct > 0 ? ColdSteelStatusTooltip::ERowTone::Positive : ColdSteelStatusTooltip::ERowTone::Negative });
             Out.Formulas.Add(FString::Printf(TEXT("体力上限 = (%.0f + 体质×%.0f + 装备加成) × 食物增益 %.2f。"), T.BaseMaximum, T.PerConstitution, Model->FoodStaminaMaximumMultiplier()));
             return;
         }

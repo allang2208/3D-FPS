@@ -1433,20 +1433,21 @@ bool AFPSGAMEPlayerController::OpenDungeonRandomEvent(ADungeonRandomEventNode* N
     TWeakObjectPtr<ADungeonRandomEventNode> WeakNode(Node);
     ActiveDungeonEventDialogue->Configure(
         Node,
-        [this, WeakNode](int32 ChoiceIndex)
+        [this, WeakNode, DialogueId = DungeonEventDialogueId](int32 ChoiceIndex)
         {
+            if (DialogueId != DungeonEventDialogueId) return;
             if(WeakNode.IsValid())
             {
-                ServerResolveDungeonRandomEvent(WeakNode.Get(), ChoiceIndex);
+                ServerResolveDungeonRandomEvent(WeakNode.Get(), ChoiceIndex, DialogueId);
             }
             else
             {
                 CloseDungeonRandomEvent();
             }
         },
-        [this]()
+        [this, DialogueId = DungeonEventDialogueId]()
         {
-            CloseDungeonRandomEvent();
+            if (DialogueId == DungeonEventDialogueId) CloseDungeonRandomEvent();
         });
 
     auto* Layer=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelDialogueViewport>():nullptr;
@@ -1476,6 +1477,7 @@ bool AFPSGAMEPlayerController::OpenDungeonRandomEvent(ADungeonRandomEventNode* N
 
 void AFPSGAMEPlayerController::CloseDungeonRandomEvent()
 {
+    ++DungeonEventDialogueId;
     if(ActiveDungeonEventDialogue)
     {
         if(UGameInstance* GI=ActiveDungeonEventDialogue->GetGameInstance())
@@ -1514,35 +1516,47 @@ void AFPSGAMEPlayerController::CloseDungeonRandomEvent()
     bDungeonEventOwnsInput=false;
 }
 
-void AFPSGAMEPlayerController::ServerResolveDungeonRandomEvent_Implementation(ADungeonRandomEventNode* Node, int32 ChoiceIndex)
+void AFPSGAMEPlayerController::ServerResolveDungeonRandomEvent_Implementation(ADungeonRandomEventNode* Node, int32 ChoiceIndex, uint32 DialogueId)
 {
     if(!HasAuthority()||!IsValid(Node)||Node->GetWorld()!=GetWorld())
     {
-        ClientDungeonRandomEventResult(Node, static_cast<uint8>(EDungeonEventOutcomeType::None), FString(), FString(), 0.f, false);
+        ClientDungeonRandomEventResult(nullptr, DialogueId, static_cast<uint8>(EDungeonEventOutcomeType::None), FString(), FString(), 0, false);
         return;
     }
     const FDungeonEventResolution Res=Node->ResolveChoiceOnAuthority(this, ChoiceIndex);
-    ClientDungeonRandomEventResult(Node, static_cast<uint8>(Res.OutcomeType), Res.ResultNarrative, Res.SummaryBadge, Res.TrueDamageDealt, Res.bConsumed);
+    ClientDungeonRandomEventResult(Node, DialogueId, static_cast<uint8>(Res.OutcomeType), Res.ResultNarrative, Res.SummaryBadge, Res.RevealedMapDepth, Res.bConsumed);
 }
 
 void AFPSGAMEPlayerController::ClientDungeonRandomEventResult_Implementation(
     ADungeonRandomEventNode* Node,
+    uint32 DialogueId,
     uint8 OutcomeType,
     const FString& ResultNarrative,
     const FString& SummaryBadge,
-    float TrueDamageDealt,
+    int32 RevealDepth,
     bool bConsumed)
 {
+    if (!IsLocalController() || GetNetMode() == NM_DedicatedServer) return;
     const EDungeonEventOutcomeType Outcome=static_cast<EDungeonEventOutcomeType>(OutcomeType);
-    if(bConsumed && IsValid(Node))
+    const bool bCurrent = DialogueId == DungeonEventDialogueId && ActiveDungeonEventDialogue;
+    if (!IsValid(Node) || (bCurrent && ActiveDungeonEventNode.Get() != Node))
     {
-        Node->MarkCompletedLocally(this);
+        if (bCurrent) CloseDungeonRandomEvent();
+        return;
     }
+    // The listen host already applied the completion on authority. Remote clients may receive the RPC before OnRep.
+    if (bCurrent && bConsumed && !HasAuthority() && !Node->bConsumedOnServer) Node->MarkCompletedLocally(this);
 
-    if(Outcome!=EDungeonEventOutcomeType::None)
+    if (bCurrent && Outcome != EDungeonEventOutcomeType::None)
     {
         ADungeonRandomEventNode::PlayOutcomeCue(this, Outcome);
     }
+    const bool bAmbush = Outcome == EDungeonEventOutcomeType::TrapAmbush;
+    if (RevealDepth > 0)
+    {
+        ClientRevealDungeonMapNodes_Implementation(RevealDepth, bCurrent && !bAmbush, Node->GetDisplayName(), SummaryBadge);
+    }
+    if (!bCurrent || DialogueId != DungeonEventDialogueId) return;
 
     const auto* PawnHealth=GetPawn()?GetPawn()->FindComponentByClass<UFPSCombatHealthComponent>():nullptr;
     if(PawnHealth && PawnHealth->IsDead())
@@ -1553,7 +1567,7 @@ void AFPSGAMEPlayerController::ClientDungeonRandomEventResult_Implementation(
 
     // Ambush trap (e.g. Mystery Chest spawning 2 Miners + 1 LanternMiner): immediately return combat control
     // to the player and flash an urgent Cold Steel banner so they never take free hits while locked in UI!
-    if(Outcome == EDungeonEventOutcomeType::TrapAmbush)
+    if(bAmbush)
     {
         if(auto* Model=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr)
         {
@@ -1633,11 +1647,10 @@ void AFPSGAMEPlayerController::ClientRevealDungeonMapNodes_Implementation(
             const FString NoticeTitle = BannerTitle.IsEmpty()
                 ? TEXT("路线侦察成功！")
                 : FString::Printf(TEXT("%s · 路线侦察成功！"), *BannerTitle);
-            const FString NoticeSub = bOpenedMap
-                ? (!BannerDetail.IsEmpty()
-                    ? BannerDetail
-                    : FString::Printf(TEXT("已打开地图并以金色脉冲标出前方 %d 处未知矿室轮廓"), FMath::Max(1, NewlyScouted)))
-                : FString::Printf(TEXT("已揭开前方 %d 处未知矿室的战争迷雾（按 M 打开地图查看金色脉冲）"), FMath::Max(1, NewlyScouted));
+            const FString NoticeSub = !BannerDetail.IsEmpty() ? BannerDetail
+                : bOpenedMap
+                    ? FString::Printf(TEXT("已打开地图并以金色脉冲标出前方 %d 处未知矿室轮廓"), NewlyScouted)
+                    : FString::Printf(TEXT("已揭开前方 %d 处未知矿室的战争迷雾（按 M 打开地图查看金色脉冲）"), NewlyScouted);
             Model->PostNotice(
                 NoticeTitle,
                 NoticeSub,
