@@ -13,6 +13,16 @@ bool AVoxelBuildWorld::IsFurnaceAt(FIntVector Cell) const
     return Prefabs.ContainsByPredicate([Cell](const FVoxelBuildPrefabInstance& E) { return E.Cell == Cell && E.Id == VoxelSmeltingFurnaceId; });
 }
 
+bool AVoxelBuildWorld::IsCampfireAt(FIntVector Cell) const
+{
+    if (const auto* Station = SceneStations.FindRef(Cell).Get())
+    {
+        if (Station->PrefabId() == FName(TEXT("campfire")) && Station->IsSceneStationAvailable())
+            return true;
+    }
+    return Prefabs.ContainsByPredicate([Cell](const FVoxelBuildPrefabInstance& E) { return E.Cell == Cell && E.Id == FName(TEXT("campfire")); });
+}
+
 void AVoxelBuildWorld::RegisterSceneStation(AVoxelBuildPrefabActor* Station)
 {
     if(!IsValid(Station)||Station->GetOwner()!=this||!Station->IsSceneStationAvailable()||Station->PrefabId().IsNone())return;

@@ -402,13 +402,21 @@ bool UColdSteelStatusModel::ApplyDungeonEventCheckBuff(FName Id,const TMap<FName
     if(!CommitState(MoveTemp(P)))return false;
     SyncDungeonBattleTiles();return true;
 }
-double UColdSteelStatusModel::EventCheckSuccessBonusPct() const
+double UColdSteelStatusModel::ConsumableEventCheckBonusPct() const
 {
     double Bonus=0.0;
     for(const auto& B:Current.FormulaBuffs)
         if(!B.bTribute&&B.EventChecks>0)
             Bonus+=static_cast<double>(B.Effects.FindRef(TEXT("eventCheckRateBonusPct")));
-    return Bonus;
+    return FMath::Max(0.0,Bonus);
+}
+double UColdSteelStatusModel::PersistentEventCheckBonusPct() const
+{
+    return FMath::Max(0.0,DungeonEffect(TEXT("eventCheckRateBonusPct")));
+}
+double UColdSteelStatusModel::EventCheckSuccessBonusPct() const
+{
+    return ConsumableEventCheckBonusPct()+PersistentEventCheckBonusPct();
 }
 int32 UColdSteelStatusModel::EventCheckBonusCharges() const
 {

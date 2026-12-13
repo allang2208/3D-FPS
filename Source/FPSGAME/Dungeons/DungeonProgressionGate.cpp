@@ -1,5 +1,6 @@
 #include "DungeonProgressionGate.h"
 #include "DungeonRunSubsystem.h"
+#include "DungeonSpawnAudio.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/BoxComponent.h"
@@ -53,6 +54,7 @@ void ADungeonProgressionGate::Tick(float DeltaSeconds)
             return;
         }
         bReleased=true;SetActorTickInterval(0.f);
+        DungeonSpawnAudio::PlayLocalIronGateSound(GetWorld(), GetActorLocation() + FVector(0, 0, Opening.Z * 0.5));
         UE_LOG(LogTemp, Display, TEXT("[DungeonProgressionGate] 放行：Node=%d AnyRoute=%s Gate=%s"),
             RequiredNode, bRequireAnyRoute ? TEXT("是") : TEXT("否"), *GetName());
     }

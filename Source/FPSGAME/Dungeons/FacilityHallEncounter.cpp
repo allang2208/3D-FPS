@@ -5,6 +5,7 @@
 #include "FacilityHallSpawnSubsystem.h"
 #include "../UI/FPSPerformanceMetrics.h"
 #include "AuthoredDungeonGenerator.h"
+#include "DungeonSpawnAudio.h"
 #include "DungeonThemeEncounter.h"
 #include "../Development/DevelopmentSpawnComponent.h"
 #include "UObject/UnrealType.h"
@@ -353,7 +354,7 @@ bool AFacilityHallEncounter::SpawnSlot(int32 SlotIndex)
         : bStaffLiving ? Slot.Member < StaffClassCount : !Slot.bObjectiveElite && !bFinalBossRoom;
     if (auto* Staff = Cast<ANurseZombie>(Monster); Staff && bOrdinaryStaff) Staff->Rank = EMonsterRank::Normal;
     if (auto* Bellow = Cast<ABellowSacLobber>(Monster)) Bellow->Rank = EMonsterRank::Normal;
-    if (auto* Bell = Cast<AHangingBellM09>(Monster); Bell && bMedical) Bell->Rank = EMonsterRank::Normal;
+    if (auto* Bell = Cast<AHangingBellM09>(Monster); Bell && bMedical) { Bell->Rank = EMonsterRank::Normal; Bell->MaxHealth = Bell->Health = 360.f; Bell->ExperienceReward = 240; }
     if (bStaffLiving)
     {
         // Mantis and BlindSupplicant inherit NurseZombie too; retain their species ranks.
@@ -444,6 +445,7 @@ bool AFacilityHallEncounter::SpawnSlot(int32 SlotIndex)
     }
     UFPSPerformanceMetricsSubsystem::RecordMarker(this,TEXT("Hall.SpawnActivated"),
         PerfKey+FString::Printf(TEXT(" prepared=%d actor=%s class=%s"),bPreparedHit?1:0,*Monster->GetPathName(),*Monster->GetClass()->GetPathName())+PreparationDetail,true);
+    DungeonSpawnAudio::BroadcastMonsterSpawn(GetWorld(), Monster->GetActorLocation(), 2.2f);
     if (!Monster->GetController()) Monster->SpawnDefaultController();
     if (Exit)
     {

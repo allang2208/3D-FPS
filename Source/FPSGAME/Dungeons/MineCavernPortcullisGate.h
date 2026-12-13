@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "MineCavernPortcullisGate.generated.h"
 
+class UAudioComponent;
 class UBoxComponent;
 class UPointLightComponent;
 class UPrimitiveComponent;
@@ -120,6 +121,10 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UPointLightComponent> SealIndicatorLight;
 
+	/** Forged-iron portcullis open/close audio (matches Town AHighVillageGate S_VillageIronGate). */
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UAudioComponent> GateMotionAudio;
+
 	UPROPERTY(ReplicatedUsing = OnRep_GateState)
 	FName NetRoomCode = NAME_None;
 
@@ -140,6 +145,7 @@ private:
 	bool bVisualsInitialized = false;
 	bool bHadPriorRepState = false;
 	float LastRepTargetOpen = 0.0f;
+	bool bLastInboundOpening = false;
 
 	TSet<TWeakObjectPtr<UPrimitiveComponent>> InboundCapsules;
 };

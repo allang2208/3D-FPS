@@ -35,7 +35,9 @@
 #include "../Items/FoodSpoilage.h"
 #include "../UI/ColdSteelProfileRecovery.h"
 #include "../Dungeons/WardBreakableGlass.h"
+#include "../Combat/PlayerExperienceFormula.h"
 #include "../Combat/CombatStatusFormula.h"
+#include "../Dungeons/DungeonRunSubsystem.h"
 #include "../Monsters/BoundCongregateCaptureComponent.h"
 #include "../Monsters/BoundCongregate.h"
 #include "Components/PrimitiveComponent.h"
@@ -375,7 +377,15 @@ bool AColdSteelPlayerState::ApplyGuestProfile(const FColdSteelProfile& GuestProf
         Adopted.ServerSoulDebits=Prev.ServerSoulDebits;
         if(!ColdSteelCurrency::Normalize(Adopted,CurrencyChanged,CurrencyReason) || !ColdSteelCurrency::MergeServerCredits(Adopted,Prev))return false;
         Adopted.Souls=FMath::Clamp<int64>(Adopted.Souls,0,1000000000ll);
-        const double MaxHealth=UColdSteelStatusModel::ResourceMaximum(Adopted,false);
+        auto EffectiveGuestMaxHp=[this](const FColdSteelProfile& P) -> double
+        {
+            const double Base=UColdSteelStatusModel::ResourceMaximum(P,false);
+            double Pct=0.;
+            if(const auto* Run=UDungeonRunSubsystem::Get(GetWorld()))Pct+=Run->ShrineEffectForProfile(TEXT("maxHpPercent"),P);
+            for(const auto& B:P.FormulaBuffs)if(!B.bTribute&&(B.Battles>0||B.RemainingSeconds>0.f))Pct+=B.Effects.FindRef(TEXT("maxHpPercent"));
+            return FMath::Max(1.,FMath::FloorToDouble(Base*FMath::Max(.1,1.+Pct/100.)));
+        };
+        const double MaxHealth=EffectiveGuestMaxHp(Adopted);
         const double MaxMana=UColdSteelStatusModel::ResourceMaximum(Adopted,true);
         const double MaxStamina=UColdSteelStatusModel::StaminaMaximum(Adopted,ShadowModel->StaminaSettings());
         Adopted.Health=FMath::Clamp(double(Adopted.Health),0.,MaxHealth);
@@ -392,7 +402,7 @@ bool AColdSteelPlayerState::ApplyGuestProfile(const FColdSteelProfile& GuestProf
         if(const auto* Pawn=GetPawn())
             if(const auto* Health=Pawn->FindComponentByClass<UFPSCombatHealthComponent>())
             {
-                const float Maximum=float(UColdSteelStatusModel::ResourceMaximum(Adopted,false));
+                const float Maximum=float(MaxHealth);
                 // Equipment/attribute growth preserves missing HP, exactly as
                 // local PersistState does, without trusting uploaded health.
                 Adopted.Health=Health->IsDead()?0.f:FMath::Clamp(Health->Health+Maximum-Health->MaxHealth,0.f,Maximum);
@@ -460,8 +470,8 @@ bool AColdSteelPlayerState::SanitizeGuestProfile(FColdSteelProfile& Profile,FStr
         Profile.Items.SetNum(10000);
         UE_LOG(LogTemp,Warning,TEXT("MPTEST guest profile item cap trimmed upload"));
     }
-    Profile.Level=FMath::Clamp(Profile.Level,1,10000);
-    const int64 LevelNeed=(20ll+int64(Profile.Level)*20ll+int64(Profile.Level)*Profile.Level*12ll)*8ll;
+    Profile.Level=FMath::Clamp(Profile.Level,1,PlayerExperienceFormula::MaxPlayerLevel);
+    const int64 LevelNeed=PlayerExperienceFormula::ExperienceForNextLevel(Profile.Level);
     Profile.Experience=FMath::Clamp<int64>(Profile.Experience,0,FMath::Max<int64>(0,LevelNeed-1));
     const int64 PointCap=3ll*Profile.Level+100ll;
     Profile.Points=FMath::Clamp<int32>(Profile.Points,0,int32(FMath::Min<int64>(PointCap,1000000)));

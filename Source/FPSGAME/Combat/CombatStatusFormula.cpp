@@ -28,6 +28,7 @@
 #include "../Monsters/WolfMonster.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "../Monsters/MonsterCombatComponent.h"
+#include "../Monsters/MonsterTraits.h"
 #include "../Monsters/M66IncineratorMonster.h"
 #include "../Skills/FireballDamage.h"
 #include "../Movement/PlayerGuardBreakComponent.h"
@@ -596,7 +597,7 @@ bool UCombatStatusFormula::HasJudgmentFreeHeavy() const
 void UCombatStatusFormula::AddBleeding(AActor* Source,int32 Stacks)
 {AddBleedingDuration(Source,Stacks,10.f);}
 void UCombatStatusFormula::AddBleedingDuration(AActor* Source,int32 Stacks,float DurationSeconds)
-{if(!IsImmune()&&Stacks>0){const float Scaled=FMath::Max(.001f,ScaleDebuffSeconds(DurationSeconds>0.f?DurationSeconds:10.f));
+{if(!IsImmune()&&!MonsterTraits::IsBleedImmune(GetOwner())&&Stacks>0){const float Scaled=FMath::Max(.001f,ScaleDebuffSeconds(DurationSeconds>0.f?DurationSeconds:10.f));
     if(BleedStacks<=0){BleedDuration=Scaled;BleedTime=Scaled;}
     else{if(Scaled>=BleedDuration)BleedDuration=Scaled;BleedTime=FMath::Max(BleedTime,Scaled);}
     BleedStacks+=Stacks;if(BleedTick<=0)BleedTick=1;BleedSource=Source;
@@ -723,14 +724,14 @@ void UCombatStatusFormula::AddStunWithExtension(float BaseSeconds,float ExtraSec
 }
 void UCombatStatusFormula::RegisterExternalStunStatus(float Seconds)
 {
-    if(CombatControl::IsImmune(GetOwner())||Seconds<=0.f)return;
+    if(CombatControl::IsImmune(GetOwner())||MonsterTraits::IsStunImmune(GetOwner())||Seconds<=0.f)return;
     Seconds=ScaleDebuffSeconds(Seconds);
     StunTime=FMath::Max(StunTime,Seconds);
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("stun"),StunTime);
 }
 void UCombatStatusFormula::AddStun(float Seconds)
 {
-    if(CombatControl::IsImmune(GetOwner())||Seconds<=0)return;
+    if(CombatControl::IsImmune(GetOwner())||MonsterTraits::IsStunImmune(GetOwner())||Seconds<=0)return;
     // Absolute Zero, Dragon Scale & Shield Charge Bulwark Momentum grant light-stagger resistance (micro-stuns <=0.35s); hard CC still interrupts.
     if(Seconds<=.35f)
     {
@@ -894,7 +895,7 @@ void UCombatStatusFormula::AddCamelFright(float Seconds,float Reduction)
 }
 void UCombatStatusFormula::AddMinePoison(float RefreshSeconds,float LingerSeconds)
 {
-    if(IsImmune()||RefreshSeconds<=0)return;
+    if(IsImmune()||MonsterTraits::IsPoisonImmune(GetOwner())||RefreshSeconds<=0)return;
     const float ScaledLinger=FMath::Max(.001f,ScaleDebuffSeconds(LingerSeconds));
     MineTime=FMath::Max(MineTime,ScaleDebuffSeconds(RefreshSeconds));MineLinger=ScaledLinger;
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("minePoison"),MineLinger);

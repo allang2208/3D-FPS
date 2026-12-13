@@ -8,6 +8,7 @@
 #include "Monsters/FPSCombatHealthComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/InputComponent.h"
 #include "Engine/StaticMesh.h"
@@ -142,6 +143,7 @@ void ASceneTestPortal::Configure(const FString& Map, const FString& Label, const
     DestinationLabel = Label;
     Sign->SetText(PortalTravelPrompt(Label));
     Sign->SetTextRenderColor(Color);
+    if (bUsePurpleVortexVisual) { ApplyPurpleVortexVisual(); return; }
 
     auto* PortalFrame=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Props/GamedevPortal20260922/SM_GamedevPortal_Frame.SM_GamedevPortal_Frame"));
     auto* PortalEnergy=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Props/GamedevPortal20260922/SM_GamedevPortal_Energy.SM_GamedevPortal_Energy"));
@@ -173,38 +175,180 @@ void ASceneTestPortal::Configure(const FString& Map, const FString& Label, const
 }
 
 void ASceneTestPortal::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
-{Super::GetLifetimeReplicatedProps(OutLifetimeProps);DOREPLIFETIME(ASceneTestPortal,Destination);DOREPLIFETIME(ASceneTestPortal,DestinationOptions);DOREPLIFETIME(ASceneTestPortal,DestinationLabel);}
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME(ASceneTestPortal,Destination);
+    DOREPLIFETIME(ASceneTestPortal,DestinationOptions);
+    DOREPLIFETIME(ASceneTestPortal,DestinationLabel);
+    DOREPLIFETIME(ASceneTestPortal,bUsePurpleVortexVisual);
+    DOREPLIFETIME(ASceneTestPortal,bPortalLocked);
+    DOREPLIFETIME(ASceneTestPortal,bMineCavernFinalReturn);
+}
 void ASceneTestPortal::OnRep_Destination(){if(!Destination.IsEmpty())Configure(Destination,DestinationLabel,DestinationOptions);}
+void ASceneTestPortal::OnRep_PurpleVortexVisual(){if(bUsePurpleVortexVisual)ApplyPurpleVortexVisual();}
+void ASceneTestPortal::OnRep_PortalLocked()
+{
+    if (bPortalLocked) { Tags.AddUnique(TEXT("DungeonReward.Locked")); }
+    else { Tags.Remove(TEXT("DungeonReward.Locked")); }
+}
+void ASceneTestPortal::SetUsePurpleVortexVisual(bool bEnable)
+{
+    bUsePurpleVortexVisual = bEnable;
+    if (bUsePurpleVortexVisual) { ApplyPurpleVortexVisual(); }
+    if (HasAuthority()) { ForceNetUpdate(); }
+}
+void ASceneTestPortal::SetPortalLocked(bool bLocked)
+{
+    bPortalLocked = bLocked;
+    if (bLocked) { Tags.AddUnique(TEXT("DungeonReward.Locked")); }
+    else { Tags.Remove(TEXT("DungeonReward.Locked")); }
+    if (HasAuthority()) { ForceNetUpdate(); }
+}
+void ASceneTestPortal::SetMineCavernFinalReturn(bool bInFinalReturn)
+{
+    bMineCavernFinalReturn = bInFinalReturn;
+    if (bInFinalReturn) { Tags.AddUnique(TEXT("MineCavern.FinalReturnPortal")); }
+    else { Tags.Remove(TEXT("MineCavern.FinalReturnPortal")); }
+    if (HasAuthority()) { ForceNetUpdate(); }
+}
+void ASceneTestPortal::ApplyPurpleVortexVisual()
+{
+    TInlineComponentArray<UStaticMeshComponent*> Pieces(this);
+    for (UStaticMeshComponent* Piece : Pieces)
+    {
+        if (!Piece) continue;
+        const FName PieceName = Piece->GetFName();
+        if (PieceName == TEXT("Frame0") || PieceName == TEXT("Frame1") || PieceName == TEXT("Frame2"))
+        {
+            Piece->SetVisibility(false, true);
+            Piece->SetHiddenInGame(true, true);
+            Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Piece->SetCastShadow(false);
+        }
+    }
+    if (Sign) { Sign->SetVisibility(false, true); Sign->SetHiddenInGame(true, true); }
+    if (GetNetMode() == NM_DedicatedServer) { return; }
+    auto EnsureVortexLayer = [this](TObjectPtr<UStaticMeshComponent>& Comp, const TCHAR* CompName, const TCHAR* MeshPath, int32 TranslucencySortPriority)
+    {
+        UStaticMesh* SM = LoadObject<UStaticMesh>(nullptr, MeshPath);
+        if (!SM) return;
+        if (!Comp)
+        {
+            Comp = NewObject<UStaticMeshComponent>(this, CompName, RF_Transient);
+            AddInstanceComponent(Comp);
+            Comp->SetupAttachment(RootComponent);
+            Comp->SetRelativeTransform(FTransform::Identity);
+            Comp->SetCollisionProfileName(TEXT("NoCollision"));
+            Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Comp->SetGenerateOverlapEvents(false);
+            Comp->SetCanEverAffectNavigation(false);
+            Comp->SetCastShadow(false);
+            Comp->bAffectDistanceFieldLighting = false;
+            Comp->bAffectDynamicIndirectLighting = false;
+            Comp->SetVisibleInRayTracing(false);
+            Comp->bReceivesDecals = false;
+            Comp->SetTranslucentSortPriority(TranslucencySortPriority);
+            Comp->LDMaxDrawDistance = 7500.f;
+            Comp->SetCachedMaxDrawDistance(7500.f);
+            Comp->SetStaticMesh(SM);
+            Comp->RegisterComponent();
+        }
+        else
+        {
+            if (Comp->GetStaticMesh() != SM) { Comp->SetStaticMesh(SM); }
+            Comp->SetVisibility(true, true);
+            Comp->SetHiddenInGame(false, true);
+        }
+    };
+    EnsureVortexLayer(VortexCoreMesh, TEXT("PurpleVortexCoreLens"), TEXT("/Game/Dungeons/PurpleVortexPortal20261213/Meshes/SM_PurpleVortex_CoreLens.SM_PurpleVortex_CoreLens"), 10);
+    EnsureVortexLayer(VortexMistMesh, TEXT("PurpleVortexRimMist"), TEXT("/Game/Dungeons/PurpleVortexPortal20261213/Meshes/SM_PurpleVortex_RimMist.SM_PurpleVortex_RimMist"), 14);
+    EnsureVortexLayer(VortexMotesMesh, TEXT("PurpleVortexMotes"), TEXT("/Game/Dungeons/PurpleVortexPortal20261213/Meshes/SM_PurpleVortex_Motes.SM_PurpleVortex_Motes"), 18);
+    if (!VortexLight)
+    {
+        VortexLight = NewObject<UPointLightComponent>(this, TEXT("PurpleVortexLight"), RF_Transient);
+        AddInstanceComponent(VortexLight);
+        VortexLight->SetupAttachment(RootComponent);
+        VortexLight->SetRelativeLocation(FVector(52.0, 0.0, 166.0));
+        VortexLight->SetLightColor(FLinearColor::FromSRGBColor(FColor(168, 96, 255)));
+        VortexLight->bUseInverseSquaredFalloff = false;
+        VortexLight->SetLightFalloffExponent(6.8f);
+        VortexLight->SetAttenuationRadius(920.0f);
+        VortexLight->SetIntensity(9.5f);
+        VortexLight->SetCastShadows(false);
+        VortexLight->SetVolumetricScatteringIntensity(0.0f);
+        VortexLight->MaxDrawDistance = 4200.0f;
+        VortexLight->MaxDistanceFadeRange = 800.0f;
+        VortexLight->SpecularScale = 0.55f;
+        VortexLight->SourceRadius = 42.0f;
+        VortexLight->SoftSourceRadius = 64.0f;
+        VortexLight->RegisterComponent();
+    }
+}
 void ASceneTestPortal::BeginPlay()
 {
     Super::BeginPlay();
     ColdSteelWorldText::RestoreInstanceDefault(*Sign);
-    if (!DestinationLabel.IsEmpty()) Sign->SetText(PortalTravelPrompt(DestinationLabel));
-
-    EnableInput(UGameplayStatics::GetPlayerController(this, 0));
-    if (InputComponent)
+    if (ActorHasTag(TEXT("QuarryCavern.ReturnPortal")))
     {
-        InputComponent->BindKey(EKeys::E, IE_Pressed, this, &ASceneTestPortal::UsePortal).bConsumeInput = false;
-        InputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &ASceneTestPortal::CancelLoading).bConsumeInput = false;
+        if (Destination.IsEmpty())
+        {
+            Configure(ScenePortalMaps::Hills, TEXT("返回白崖采石场"), TEXT("HillsContinue?QuarryCavernReturn"), FColor(168, 96, 255));
+        }
+        SetUsePurpleVortexVisual(true);
+    }
+    if (bUsePurpleVortexVisual) { ApplyPurpleVortexVisual(); }
+    else if (!DestinationLabel.IsEmpty()) { Sign->SetText(PortalTravelPrompt(DestinationLabel)); }
+    if (bPortalLocked) { Tags.AddUnique(TEXT("DungeonReward.Locked")); }
+    if (bMineCavernFinalReturn) { Tags.AddUnique(TEXT("MineCavern.FinalReturnPortal")); }
+
+    if (GetNetMode() != NM_DedicatedServer)
+    {
+        if (APlayerController* LocalPC = UGameplayStatics::GetPlayerController(this, 0); LocalPC && LocalPC->IsLocalController())
+        {
+            EnableInput(LocalPC);
+            if (InputComponent)
+            {
+                InputComponent->BindKey(EKeys::E, IE_Pressed, this, &ASceneTestPortal::UsePortal).bConsumeInput = false;
+                InputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &ASceneTestPortal::CancelLoading).bConsumeInput = false;
+            }
+        }
     }
 }
 
 bool ASceneTestPortal::IsWithinInteractionRange(const APawn* Pawn) const
 {
-    if(!Pawn||ActorHasTag(TEXT("DungeonReward.Locked")))return false;
+    if(!Pawn||IsPortalLocked())return false;
     if(ActorHasTag(TEXT("DungeonFinalReturn")))
     {
         const auto* Run=UDungeonRunSubsystem::Get(GetWorld());if(!Run||!Run->CanUseFinalReturn())return false;
         if(const auto* Health=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead())return false;
     }
+    if(bMineCavernFinalReturn||ActorHasTag(TEXT("MineCavern.FinalReturnPortal"))||ActorHasTag(TEXT("QuarryCavern.ReturnPortal")))
+    {
+        if(const auto* Health=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead())return false;
+    }
     const FVector Delta=Pawn->GetActorLocation()-GetActorLocation();
-    return Delta.SizeSquared2D()<=FMath::Square(200.f)&&FMath::Abs(Delta.Z)<=250.f;
+    return Delta.SizeSquared2D()<=FMath::Square(210.f)&&FMath::Abs(Delta.Z)<=250.f;
+}
+
+void ASceneTestPortal::TryInteract(APlayerController* PC)
+{
+    if (!PC || !PC->IsLocalController()) return;
+    if (LastInteractFrame == GFrameCounter) return;
+    LastInteractFrame = GFrameCounter;
+    UsePortalForController(PC);
 }
 
 void ASceneTestPortal::UsePortal()
 {
-    APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
-    APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+    if (LastInteractFrame == GFrameCounter) return;
+    LastInteractFrame = GFrameCounter;
+    UsePortalForController(UGameplayStatics::GetPlayerController(this, 0));
+}
+
+void ASceneTestPortal::UsePortalForController(APlayerController* PC)
+{
+    APawn* Pawn = (PC && PC->IsLocalController()) ? PC->GetPawn() : nullptr;
     if (bTravelling || ReturnConfirmation || !Pawn || PC->bShowMouseCursor) return;
     if(const auto* PS=PC->GetPlayerState<AColdSteelPlayerState>();PS&&PS->TeamTravelId.IsValid())return;
     if (!IsWithinInteractionRange(Pawn)) return;

@@ -48,7 +48,7 @@ using namespace ColdSteelInventory;
 #include "../Skills/ColdSteelSpellRewards.h"
 #include "../Tasks/NewPlayerTutorialTypes.h"
 
-int64 UColdSteelStatusModel::MaxExperience()const{return(20ll+Level*20ll+int64(Level)*Level*12)*8;}
+int64 UColdSteelStatusModel::MaxExperience()const{return PlayerExperienceFormula::ExperienceForNextLevel(Level);}
 bool UColdSteelStatusModel::GainExperience(int64 Amount)
 {
     if(Amount<=0||Amount>1000000000000ll)return false;SyncRuntime();auto P=Snapshot();const int64 Granted=FMath::FloorToInt64(Amount*TributeEffect(TEXT("expPercent")));P.Experience+=Granted;
@@ -69,15 +69,14 @@ bool UColdSteelStatusModel::AwardKill(AActor* Victim,int64 Reward)
     if(!Victim||RewardedVictims.Contains(Victim)||Victim->ActorHasTag(NewPlayerTutorial::TagMinerZombie)||Reward<=0||Reward>1000000000)return false;
     if(ActiveFireballRewards && ActiveFireballRewards->Victim==Victim){ActiveFireballRewards->Kills.FindOrAdd(Victim)=Reward;return true;}
     SyncRuntime();auto P=Snapshot();if(!DungeonLayout::RecordKill(P.DungeonRun,Victim))return false;P.Kills=FMath::Min(P.Kills+1,MAX_int32-1);
-    // 2026-09-23 迁移原 exp-system.js/goldDrop：经验按玩家与怪物配置等级的压级/越级倍率
-    // ×阶级经验乘区（elite2/lord4/boss20，2026-09-29 起接入结算，未注册目标恒 1），
-    // 灵魂与最终击杀经验等额，复用等级、阶级与经验祭品加成后的同一整数奖励。
+    // 2026-12-13：全怪物击杀经验统一为原口径 1/5（不随玩家等级动态浮动），
+    // 灵魂固定为最终实得击杀经验的一半（floor(Granted / 2)）；召唤物返回 0。
     const int64 Granted=FMath::FloorToInt64(MonsterCoreStats::ScaleKillExperience(Victim,Level,Reward)*TributeEffect(TEXT("expPercent")));
-    // 诊断（2026-09-29"杀怪零经验"排查）：逐杀打印基础/到账/等级差/当前进度，
-    // 下次实测若仍见零经验，本行可直接定位是压级、满级钳制还是提交被拒。
-    UE_LOG(LogTemp,Display,TEXT("EXP_KILL victim=%s base=%lld granted=%lld playerLv=%d tribute=%.2f exp=%lld/need=%lld"),*Victim->GetName(),Reward,Granted,Level,TributeEffect(TEXT("expPercent")),P.Experience,MaxExperience());
+    const int64 Souls=MonsterCoreStats::KillSoulsFromExperience(Granted);
+    // 诊断（2026-09-29"杀怪零经验"排查）：逐杀打印基础/到账/灵魂/当前进度。
+    UE_LOG(LogTemp,Display,TEXT("EXP_KILL victim=%s base=%lld granted=%lld souls=%lld playerLv=%d tribute=%.2f exp=%lld/need=%lld"),*Victim->GetName(),Reward,Granted,Souls,Level,TributeEffect(TEXT("expPercent")),P.Experience,MaxExperience());
     P.Experience+=Granted;
-    if(Granted>0 && !CreditCombatSouls(P,Granted))return false;
+    if(Souls>0 && !CreditCombatSouls(P,Souls))return false;
     if(ActiveTrainingHit && ActiveTrainingHit->Victim==Victim && ActiveTrainingHit->bEligible)
     {
         ActiveTrainingHit->bKillAttempted=true;

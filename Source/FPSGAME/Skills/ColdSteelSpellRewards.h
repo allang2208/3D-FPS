@@ -1,8 +1,11 @@
 #pragma once
 
 #include "ColdSteelSkillRules.h"
+#include "../Combat/PlayerExperienceFormula.h"
 #include "../Dungeon/DungeonLayout.h"
 #include "../Monsters/MonsterCombatComponent.h"
+#include "../Monsters/MonsterCoreStats.h"
+#include "../UI/ColdSteelCurrency.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "GameFramework/Actor.h"
 
@@ -64,27 +67,37 @@ inline void AccumulateCriticalTraining(FColdSteelProfile& Profile,
 // Apply the shared level/point progression after each caller finishes awarding experience.
 inline void ApplyExperienceLevels(FColdSteelProfile& Profile)
 {
-    while(Profile.Level<10000)
+    while(Profile.Level<PlayerExperienceFormula::MaxPlayerLevel)
     {
-        const int64 Need=(20ll+Profile.Level*20ll+int64(Profile.Level)*Profile.Level*12)*8;
+        const int64 Need=PlayerExperienceFormula::ExperienceForNextLevel(Profile.Level);
         if(Profile.Experience<Need)break;
         Profile.Experience-=Need;
         ++Profile.Level;
         Profile.Points=FMath::Min(Profile.Points+3,1000000);
     }
-    if(Profile.Level==10000)
+    if(Profile.Level==PlayerExperienceFormula::MaxPlayerLevel)
         Profile.Experience=FMath::Min(Profile.Experience,
-            (20ll+Profile.Level*20ll+int64(Profile.Level)*Profile.Level*12)*8-1);
+            PlayerExperienceFormula::ExperienceForNextLevel(Profile.Level)-1);
 }
 
 inline void AccumulateKillExperience(FColdSteelProfile& Profile,
     const TMap<TWeakObjectPtr<AActor>,int64>& KillRewards,const UColdSteelStatusModel& Model)
 {
+    const double ExpMult=Model.TributeEffect(TEXT("expPercent"));
+    const bool bShadow=Model.IsNetShadowProfile();
     for(const auto& Reward:KillRewards)
     {
-        if(!DungeonLayout::RecordKill(Profile.DungeonRun,Reward.Key.Get()))continue;
+        AActor* Victim=Reward.Key.Get();
+        if(!DungeonLayout::RecordKill(Profile.DungeonRun,Victim))continue;
         Profile.Kills=FMath::Min(Profile.Kills+1,MAX_int32-1);
-        Profile.Experience+=FMath::FloorToInt64(Reward.Value*Model.TributeEffect(TEXT("expPercent")));
+        const int64 Granted=FMath::FloorToInt64(
+            MonsterCoreStats::ScaleKillExperience(Victim,Profile.Level,Reward.Value)*ExpMult);
+        Profile.Experience+=Granted;
+        const int64 Souls=MonsterCoreStats::KillSoulsFromExperience(Granted);
+        if(Souls>0 && (!bShadow || Souls<=ColdSteelCurrency::MaxSouls-Profile.ServerSoulCredits))
+        {
+            if(ColdSteelCurrency::Credit(Profile,Souls) && bShadow)Profile.ServerSoulCredits+=Souls;
+        }
     }
     ApplyExperienceLevels(Profile);
 }

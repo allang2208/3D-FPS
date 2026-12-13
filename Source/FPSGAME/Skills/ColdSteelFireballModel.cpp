@@ -314,7 +314,8 @@ void UColdSteelStatusModel::ApplyFireballExplosion(APawn* Shooter,const FVector&
         P.Kills=FMath::Min(P.Kills+1,MAX_int32-1);
         const int64 Granted=FMath::FloorToInt64(MonsterCoreStats::ScaleKillExperience(K.Key.Get(),Level,K.Value)*TributeEffect(TEXT("expPercent")));
         P.Experience+=Granted;
-        if(Granted>0 && !CreditCombatSouls(P,Granted))return;
+        const int64 Souls=MonsterCoreStats::KillSoulsFromExperience(Granted);
+        if(Souls>0 && !CreditCombatSouls(P,Souls))return;
     }
     ColdSteelSpellRewards::ApplyExperienceLevels(P);
     if(StageTraining(MoveTemp(P)))for(const auto& K:Rewards.Kills)RewardedVictims.Add(K.Key);
@@ -377,7 +378,8 @@ void UColdSteelStatusModel::ApplyFireballAftershock(APawn* Shooter,const FVector
         P.Kills=FMath::Min(P.Kills+1,MAX_int32-1);
         const int64 Granted=FMath::FloorToInt64(MonsterCoreStats::ScaleKillExperience(K.Key.Get(),Level,K.Value)*TributeEffect(TEXT("expPercent")));
         P.Experience+=Granted;
-        if(Granted>0 && !CreditCombatSouls(P,Granted))return;
+        const int64 Souls=MonsterCoreStats::KillSoulsFromExperience(Granted);
+        if(Souls>0 && !CreditCombatSouls(P,Souls))return;
     }
     ColdSteelSpellRewards::ApplyExperienceLevels(P);
     if(StageTraining(MoveTemp(P)))for(const auto& K:Rewards.Kills)RewardedVictims.Add(K.Key);

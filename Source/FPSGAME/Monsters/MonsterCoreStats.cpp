@@ -33,12 +33,12 @@
 #include "BlueCrystalResearcher.h"
 #include "FreshlyCorruptedResearcher.h"
 #include "BlueCrystalKnight.h"
+#include "ScorchedFireMage.h"
 #include "CrystalCorruptedMiner.h"
 #include "MagicCrystalConstructBoss.h"
 #include "MagicCrystalObelisk.h"
-#include "GantryWinchJuggernautBoss.h"
-#include "ScorchedFireMage.h"
 #include "SymbioticHeartBoss.h"
+#include "GantryWinchJuggernautBoss.h"
 #include "BlueCrystalSeveredHand.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterToughnessProfiles.h"
@@ -76,7 +76,7 @@ bool Get(const AActor* Target,FMonsterCoreStats& Out)
     {
         if(SFM->HasAnyFlags(RF_ClassDefaultObject))
         {
-            Fill(48,66,30,16.50,SFM->BossLevel>0?SFM->BossLevel:8,SFM->BossRank,EMonsterToughnessClass::Caster);
+            Fill(50,72,30,16.50,SFM->BossLevel>0?SFM->BossLevel:9,SFM->BossRank,EMonsterToughnessClass::Caster);
         }
         else
         {
@@ -88,61 +88,62 @@ bool Get(const AActor* Target,FMonsterCoreStats& Out)
         if(Unknown->HasAnyFlags(RF_ClassDefaultObject))return false;
         Unknown->CoreStats(S);bKnown=true;
     }
-    else if(const auto* HeQue=Cast<AHeQueMonster>(Target))Fill(45,35,25,10.,HeQue->Level,HeQue->Rank,EMonsterToughnessClass::Colossal);
-    else if(const auto* M66=Cast<AM66IncineratorMonster>(Target))Fill(45,35,25,10.,M66->Level,M66->Rank,EMonsterToughnessClass::Colossal);
-    else if(const auto* Crown=Cast<ARootCrownRigPreview>(Target))Fill(45,30,25,10.,Crown->Level,Crown->Rank,EMonsterToughnessClass::Colossal);
-    else if(const auto* BC=Cast<ABoundCongregate>(Target))Fill(BC->PhysicalDefense,BC->MagicDefense,25,10.,BC->Level,BC->Rank,EMonsterToughnessClass::Colossal);
-    else if(const auto* M25=Cast<AVortexCofferM25>(Target))Fill(M25->PhysicalDefense,M25->MagicalDefense,18,9.0,M25->Level,M25->Rank,EMonsterToughnessClass::Caster);
-    else if(const auto* M14=Cast<ASpiralPillarM14>(Target))Fill(FMath::RoundToInt(M14->PhysicalDefense),FMath::RoundToInt(M14->MagicDefense),25,10.0,M14->Level,M14->Rank,EMonsterToughnessClass::Colossal);
+    else if(const auto* HeQue=Cast<AHeQueMonster>(Target))Fill(66,52,30,10.,HeQue->Level,HeQue->Rank,EMonsterToughnessClass::Colossal);
+    else if(const auto* M66=Cast<AM66IncineratorMonster>(Target))Fill(68,46,30,10.,M66->Level,M66->Rank,EMonsterToughnessClass::Colossal);
+    else if(const auto* Crown=Cast<ARootCrownRigPreview>(Target))Fill(64,48,28,10.,Crown->Level,Crown->Rank,EMonsterToughnessClass::Colossal);
+    else if(const auto* BC=Cast<ABoundCongregate>(Target))Fill(BC->PhysicalDefense,BC->MagicDefense,28,10.,BC->Level,BC->Rank,EMonsterToughnessClass::Colossal);
+    else if(const auto* M25=Cast<AVortexCofferM25>(Target))Fill(M25->PhysicalDefense,M25->MagicalDefense,24,9.0,M25->Level,M25->Rank,EMonsterToughnessClass::Caster);
+    else if(const auto* M14=Cast<ASpiralPillarM14>(Target))Fill(FMath::RoundToInt(M14->PhysicalDefense),FMath::RoundToInt(M14->MagicDefense),26,10.0,M14->Level,M14->Rank,EMonsterToughnessClass::Colossal);
     else if(const auto* M09=Cast<AHangingBellM09>(Target))Fill(M09->PhysicalDefense,M09->MagicalDefense,22,9.0,M09->Level,M09->Rank,EMonsterToughnessClass::Caster);
-    else if(const auto* M10=Cast<AM10Mawcrawler>(Target))Fill(FMath::RoundToInt(M10->PhysicalDefense),FMath::RoundToInt(M10->MagicDefense),25,10.0,M10->Level,M10->Rank,EMonsterToughnessClass::Colossal);
-    else if(const auto* Slag=Cast<AHundredEyedSlagMonster>(Target))Fill(40,34,26,10.5,Slag->Level,Slag->Rank,EMonsterToughnessClass::Heavy);
+    else if(const auto* M10=Cast<AM10Mawcrawler>(Target))Fill(FMath::RoundToInt(M10->PhysicalDefense),FMath::RoundToInt(M10->MagicDefense),28,10.0,M10->Level,M10->Rank,EMonsterToughnessClass::Colossal);
+    else if(const auto* Slag=Cast<AHundredEyedSlagMonster>(Target))Fill(46,38,24,10.5,Slag->Level,Slag->Rank,EMonsterToughnessClass::Heavy);
     else if(const auto* Hand=Cast<AFleshHandMonster>(Target))
     {
-        if(Hand->bMinion)Fill(21,55,10,6.6,Hand->Level,Hand->Rank,EMonsterToughnessClass::Light);   // 小手 {20,30,5,10,10,10}
-        else Fill(84,30,45,13.3,Hand->Level,Hand->Rank,EMonsterToughnessClass::Colossal);           // 大手 {55,25,10,45,15,10}
+        if(Hand->bMinion)Fill(20,30,10,6.6,Hand->Level,Hand->Rank,EMonsterToughnessClass::Light);
+        else Fill(70,42,30,13.3,Hand->Level,Hand->Rank,EMonsterToughnessClass::Colossal);
     }
-    else if(const auto* H=Cast<AHandBrainMonster>(Target)){Fill(75,65,40,14.4,H->Level>0?H->Level:12,H->Rank,EMonsterToughnessClass::Colossal);} // {50,25,30,40,20,10}
-    else if(const auto* Mg=Cast<APoisonMaggotMonster>(Target)){Fill(35,36,22,8.16,Mg->Level>0?Mg->Level:4,Mg->Rank,EMonsterToughnessClass::Caster);} // {7,13,24,22,24,13}
-    else if(const auto* D=Cast<AInfectedDogMonster>(Target)){Fill(34,13,18,7.64,D->Level,D->Rank,EMonsterToughnessClass::Canine);} // {24,32,4,18,10,6}
+    else if(const auto* H=Cast<AHandBrainMonster>(Target)){Fill(66,62,30,14.4,H->Level>0?H->Level:12,H->Rank,EMonsterToughnessClass::Colossal);}
+    else if(const auto* Mg=Cast<APoisonMaggotMonster>(Target)){Fill(36,42,20,8.16,Mg->Level>0?Mg->Level:6,Mg->Rank,EMonsterToughnessClass::Caster);}
+    else if(const auto* D=Cast<AInfectedDogMonster>(Target)){Fill(26,12,14,7.64,D->Level,D->Rank,EMonsterToughnessClass::Canine);}
     // Must precede the AWolfMonster catch-all: M08 inherits it, and its authored
-    // defenses (24/14/12) were previously shadowed by the wolf row's 12/8/5.
+    // defenses were previously shadowed by the wolf row.
     else if(const auto* M08=Cast<ALurkerM08Monster>(Target)){Fill(FMath::RoundToInt(M08->PhysicalDefense),FMath::RoundToInt(M08->MagicDefense),FMath::RoundToInt(M08->CriticalResistance),6.5,M08->Level,M08->Rank,EMonsterToughnessClass::Canine);}
-    else if(const auto* W=Cast<AWolfMonster>(Target)){Fill(12,8,5,5.06,W->Level>0?W->Level:5,W->Rank,EMonsterToughnessClass::Canine);} // {16,28,3,5,6,8}
+    else if(const auto* W=Cast<AWolfMonster>(Target)){Fill(16,8,10,5.06,W->Level>0?W->Level:5,W->Rank,EMonsterToughnessClass::Canine);}
     // Wildlife reads its own row so defence, level and experience stay in one data file.
     else if(const auto* WL=Cast<AColdSteelAnimal>(Target))
     {
         const FWildlifeSpecies* Row=WL->Species();
         if(Row)Fill(FMath::RoundToInt(Row->PhysicalDefense),FMath::RoundToInt(Row->MagicDefense),5,6.0,Row->Level,EMonsterRank::Normal,EMonsterToughnessClass::Light);
     }
-    else if(const auto* F=Cast<AFatZombie>(Target)){Fill(35,4,20,4.6,F->Level>0?F->Level:4,F->Rank,EMonsterToughnessClass::Heavy);} // {18,6,3,20,3,5}
-    else if(const auto* U=Cast<AMutant3>(Target)){Fill(75,13,40,11.84,U->Level>0?U->Level:9,U->Rank,EMonsterToughnessClass::Heavy);} // {50,30,5,40,10,6}
-    else if(const auto* C=Cast<AWitchMonster>(Target)){Fill(55,55,33,11.02,C->Level>0?C->Level:8,C->Rank,EMonsterToughnessClass::Caster);} // {20,15,30,33,25,13} mdef 字段覆盖 55
-    else if(const auto* Sp=Cast<ASpitterZombie>(Target)){Fill(36,10,20,8.28,Sp->Level,Sp->Rank,EMonsterToughnessClass::Light);} // {22,38,10,20,6,5}
+    else if(const auto* F=Cast<AFatZombie>(Target)){Fill(36,8,18,4.6,F->Level>0?F->Level:4,F->Rank,EMonsterToughnessClass::Heavy);}
+    else if(const auto* U=Cast<AMutant3>(Target)){Fill(54,24,26,11.84,U->Level>0?U->Level:9,U->Rank,EMonsterToughnessClass::Heavy);}
+    else if(const auto* C=Cast<AWitchMonster>(Target)){Fill(48,66,26,11.02,C->Level>0?C->Level:8,C->Rank,EMonsterToughnessClass::Caster);}
+    else if(const auto* Sp=Cast<ASpitterZombie>(Target)){Fill(24,14,14,8.28,Sp->Level,Sp->Rank,EMonsterToughnessClass::Light);}
     else if(const auto* M07=Cast<ABlindSupplicantMonster>(Target))
     {Fill(M07->PhysicalDefense,M07->MagicalDefense,M07->CriticalResistance,M07->CombatAttributeWeight,M07->Level,M07->Rank,EMonsterToughnessClass::Light);}
+    {Fill(MS->PhysicalDefense,MS->MagicalDefense,MS->CriticalResistance,MS->CombatAttributeWeight,MS->Level,MS->Rank,EMonsterToughnessClass::Heavy);}
     else if(const auto* M27=Cast<AMantisM27Monster>(Target))
     {Fill(M27->PhysicalDefense,M27->MagicalDefense,M27->CriticalResistance,M27->CombatAttributeWeight,M27->Level,M27->Rank,EMonsterToughnessClass::Light);}
-    else if(const auto* CCM=Cast<ACrystalCorruptedMiner>(Target)){Fill(56,48,24,15.50,CCM->Level>0?CCM->Level:7,CCM->Rank,EMonsterToughnessClass::Heavy);}
-    else if(const auto* FM=Cast<AForemanZombie>(Target)){Fill(87,22,45,15.02,FM->Level>0?FM->Level:8,FM->Rank,EMonsterToughnessClass::Colossal);}
-    else if(const auto* SB=Cast<ASupportBeamBrute>(Target)){Fill(79,10,42,10.96,SB->Level>0?SB->Level:6,SB->Rank,EMonsterToughnessClass::Heavy);} // {56,14,3,42,8,7}
+    else if(const auto* CCM=Cast<ACrystalCorruptedMiner>(Target)){Fill(48,42,24,15.50,CCM->Level>0?CCM->Level:7,CCM->Rank,EMonsterToughnessClass::Heavy);}
+    else if(const auto* FM=Cast<AForemanZombie>(Target)){Fill(74,24,36,15.02,FM->Level>0?FM->Level:7,FM->Rank,EMonsterToughnessClass::Colossal);}
+    else if(const auto* SB=Cast<ASupportBeamBrute>(Target)){Fill(70,16,36,10.96,SB->Level>0?SB->Level:7,SB->Rank,EMonsterToughnessClass::Heavy);} // V2 Lord 模板
     else if(const auto* OS=Cast<ABlueCrystalOreSpider>(Target)){Fill(46,22,20,12.40,OS->Level>0?OS->Level:6,OS->Rank,EMonsterToughnessClass::Heavy);} // {55,35,15,20,15,20}
-    else if(const auto* FCR=Cast<AFreshlyCorruptedResearcher>(Target)){Fill(30,58,18,11.40,FCR->Level>0?FCR->Level:6,FCR->Rank,EMonsterToughnessClass::Caster);}
-    else if(const auto* CR=Cast<ABlueCrystalResearcher>(Target)){Fill(33,61,18,11.40,CR->Level>0?CR->Level:6,CR->Rank,EMonsterToughnessClass::Caster);} // {22,34,18,52,38,18}
-    else if(const auto* BCK=Cast<ABlueCrystalKnight>(Target)){Fill(68,58,32,16.50,BCK->Level>0?BCK->Level:8,BCK->Rank,EMonsterToughnessClass::Heavy);}
-    else if(const auto* ObeliskBoss=Cast<AMagicCrystalObelisk>(Target)){Fill(72,62,26,22.00,ObeliskBoss->Level>0?ObeliskBoss->Level:8,ObeliskBoss->Rank,EMonsterToughnessClass::Heavy);}
+    else if(const auto* FCR=Cast<AFreshlyCorruptedResearcher>(Target)){Fill(32,54,18,11.40,FCR->Level>0?FCR->Level:6,FCR->Rank,EMonsterToughnessClass::Caster);}
+    else if(const auto* CR=Cast<ABlueCrystalResearcher>(Target)){Fill(34,58,18,11.40,CR->Level>0?CR->Level:6,CR->Rank,EMonsterToughnessClass::Caster);}
+    else if(const auto* BCK=Cast<ABlueCrystalKnight>(Target)){Fill(68,58,32,16.50,BCK->Level>0?BCK->Level:9,BCK->Rank,EMonsterToughnessClass::Heavy);}
+    else if(const auto* ObeliskBoss=Cast<AMagicCrystalObelisk>(Target)){Fill(66,60,26,22.00,ObeliskBoss->Level>0?ObeliskBoss->Level:8,ObeliskBoss->Rank,EMonsterToughnessClass::Heavy);}
     else if(const auto* MCC=Cast<AMagicCrystalConstructBoss>(Target)){Fill(72,64,32,22.00,MCC->Level>0?MCC->Level:10,MCC->Rank,EMonsterToughnessClass::Heavy);}
+    else if(const auto* SHB=Cast<ASymbioticHeartBoss>(Target)){Fill(62,60,28,21.00,SHB->Level>0?SHB->Level:8,SHB->Rank,EMonsterToughnessClass::Heavy);}
     else if(const auto* GWJ=Cast<AGantryWinchJuggernautBoss>(Target)){Fill(72,48,30,22.00,GWJ->Level>0?GWJ->Level:8,GWJ->Rank,EMonsterToughnessClass::Colossal);}
-    else if(const auto* SHB=Cast<ASymbioticHeartBoss>(Target)){Fill(66,68,28,21.00,SHB->Level>0?SHB->Level:8,SHB->Rank,EMonsterToughnessClass::Heavy);}
     else if(const auto* BSH=Cast<ABlueCrystalSeveredHand>(Target)){Fill(42,50,20,10.50,BSH->Level>0?BSH->Level:8,BSH->Rank,EMonsterToughnessClass::Light);}
-    else if(const auto* DM=Cast<ADemolisherMinerZombie>(Target)){Fill(54,18,26,11.32,DM->Level>0?DM->Level:6,DM->Rank,EMonsterToughnessClass::Heavy);} // {50,28,14,26,12,10}
+    else if(const auto* DM=Cast<ADemolisherMinerZombie>(Target)){Fill(48,20,24,11.32,DM->Level>0?DM->Level:6,DM->Rank,EMonsterToughnessClass::Heavy);} // V2 Elite 模板
     else if(const auto* LM=Cast<ALanternMinerZombie>(Target)){Fill(40,32,18,11.4,LM->Level>0?LM->Level:6,LM->Rank,EMonsterToughnessClass::Heavy);} // {46,23,20,18,22,18}
     else if(const auto* HM=Cast<AHammerMinerZombie>(Target)){Fill(33,5,19,5.38,HM->Level>0?HM->Level:4,HM->Rank,EMonsterToughnessClass::Light);} // {18,16,3,19,4,5}
     else if(const auto* MZ=Cast<AMinerZombie>(Target)){Fill(31,5,18,4.88,MZ->Level>0?MZ->Level:4,MZ->Rank,EMonsterToughnessClass::Light);} // {16,13,3,18,4,5}
-    else if(const auto* N=Cast<ANurseZombie>(Target)){Fill(0,0,0,2.76,N->Level>0?N->Level:3,N->Rank,EMonsterToughnessClass::Light);} // {3,27,3,0,0,3}
-    else if(Target->ActorHasTag(TEXT("FatZombie")))Fill(35,4,20,4.6,4,EMonsterRank::Normal,EMonsterToughnessClass::Heavy);
-    else if(Target->ActorHasTag(TEXT("Mutant3")))Fill(75,13,40,11.84,9,EMonsterRank::Elite,EMonsterToughnessClass::Heavy);
-    else if(Target->ActorHasTag(TEXT("Witch")))Fill(55,55,33,11.02,8,EMonsterRank::Lord,EMonsterToughnessClass::Caster);
+    else if(const auto* N=Cast<ANurseZombie>(Target)){Fill(14,6,8,2.76,N->Level>0?N->Level:3,N->Rank,EMonsterToughnessClass::Light);}
+    else if(Target->ActorHasTag(TEXT("FatZombie")))Fill(36,8,18,4.6,4,EMonsterRank::Normal,EMonsterToughnessClass::Heavy);
+    else if(Target->ActorHasTag(TEXT("Mutant3")))Fill(54,24,26,11.84,9,EMonsterRank::Elite,EMonsterToughnessClass::Heavy);
+    else if(Target->ActorHasTag(TEXT("Witch")))Fill(48,66,26,11.02,8,EMonsterRank::Lord,EMonsterToughnessClass::Caster);
     if(!bKnown)return false;
     const double Infection=UProgressiveInfectionComponent::AttributeMultiplier(Target);
     S.Def=(int32)(S.Def*Infection);S.Mdef=(int32)(S.Mdef*Infection);
@@ -164,28 +165,29 @@ int32 CombatLevel(const FMonsterCoreStats& S,double MaxHp,double SpeedPx)
 
 double LevelDifferenceMultiplier(const AActor* Victim,int32 PlayerLevel)
 {
-    FMonsterCoreStats S;if(!Get(Victim,S))return 1.;
-    // 原版 exp-system.js getExpLevelMultiplier：压级 diff>5 每级 -15%（rank 下限
-    // normal.01/elite.03/lord.05/boss.10）；越级 diff<-5 每级 +10%，封顶 1.5。
-    // UE 无地牢 grade 锚点，有效等级=配置等级（等价 F 档 anchor 3 + (L-3)）。
-    const int32 Diff=PlayerLevel-S.Level;
-    if(Diff>5)
-    {
-        double Floor=.01;
-        if(S.Rank==EMonsterRank::Elite)Floor=.03;else if(S.Rank==EMonsterRank::Lord)Floor=.05;else if(S.Rank==EMonsterRank::Boss)Floor=.1;
-        return FMath::Max(Floor,1.-.15*(Diff-5));
-    }
-    if(Diff<-5)return FMath::Min(1.5,1.+.1*(-Diff-5));
+    // 2026-12-13 用户拍板：怪物击杀经验不再随玩家等级变更而动态调整，
+    // 彻底移除旧版压级/越级倍率（±5 级衰减/增幅），本接口保留签名恒返回 1.0。
+    (void)Victim;
+    (void)PlayerLevel;
     return 1.;
 }
 
 int64 ScaleKillExperience(const AActor* Victim,int32 PlayerLevel,int64 BaseReward)
 {
-    FMonsterCoreStats S;if(!Get(Victim,S))return BaseReward;
-    // 2026-09-29 修复：阶级经验乘区（elite×2/lord×4/boss×20）此前只在图鉴显示、
-    // 未进结算——AwardKill 与火球延迟击杀两条路径都经由本函数，在此一处乘上即成对生效。
-    // 未注册目标恒为 1，行为不变。
-    return FMath::Max<int64>(1,FMath::FloorToInt64((double)BaseReward*LevelDifferenceMultiplier(Victim,PlayerLevel)*RankExperienceMultiplier(S.Rank)));
+    (void)PlayerLevel;
+    if(BaseReward<=0)return 0;
+    if(Victim && (Victim->ActorHasTag(TEXT("DungeonSummonMinion")) || Victim->ActorHasTag(TEXT("ObeliskSummon"))))return 0;
+    FMonsterCoreStats S;
+    // 2026-12-13：全怪物击杀经验统一按原口径 1/5 结算，且不随玩家等级动态浮动；
+    // 已注册目标按 基础经验 × 阶级经验乘区（elite×2/lord×4/boss×20）/ 5，未注册目标按原值 / 5（正奖励保底 1）。
+    if(!Get(Victim,S))return FMath::Max<int64>(1,BaseReward/KillExperienceDivisor);
+    const int64 Scaled=FMath::FloorToInt64((double)BaseReward*RankExperienceMultiplier(S.Rank));
+    return FMath::Max<int64>(1,Scaled/KillExperienceDivisor);
+}
+
+int64 KillSoulsFromExperience(int64 GrantedExperience)
+{
+    return GrantedExperience>0?(GrantedExperience/2ll):0;
 }
 
 int64 RollKillGold(const AActor* Victim,double GoldTribute)

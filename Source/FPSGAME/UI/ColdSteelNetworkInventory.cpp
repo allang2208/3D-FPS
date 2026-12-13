@@ -6,6 +6,7 @@
 #include "../Multiplayer/ColdSteelInventoryRequestTypes.h"
 #include "../FPSGAMECharacter.h"
 #include "ColdSteelProfileRecovery.h"
+#include "StatusEffectsComponent.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
 
 bool UColdSteelStatusModel::ApplyNetworkInventoryReply(const UColdSteelInventoryReply* Reply,APawn* ExpectedPawn)
@@ -104,7 +105,11 @@ bool UColdSteelStatusModel::ApplyNetworkInventoryReply(const UColdSteelInventory
             EndMountBagSession();
     }
     // Publish immediately; the normal local save policy persists the receipt.
-    if(SameLivingPawn)ApplyToPawn();
+    if(SameLivingPawn)
+    {
+        ApplyToPawn();
+        if(Reply->bWorldAction)UStatusEffectsComponent::Notify(RuntimePawn());
+    }
     OnChanged.Broadcast();
     return PersistState(Snapshot(),false);
 }

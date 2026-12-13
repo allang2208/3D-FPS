@@ -1,5 +1,6 @@
 #include "CombatStatusFormula.h"
 #include "../Monsters/MonsterCombatComponent.h"
+#include "../Monsters/MonsterTraits.h"
 #include "../Multiplayer/FPSStatusReplicationComponent.h"
 #include "../Weapons/FPSImpactFXSubsystem.h"
 #include "Components/PrimitiveComponent.h"
@@ -8,7 +9,7 @@
 
 void UCombatStatusFormula::AddBleedingHit(AActor* Source,int32 Stacks,const FHitResult& Hit,float DurationSeconds)
 {
-    if(IsImmune()||Stacks<=0)return;
+    if(IsImmune()||MonsterTraits::IsBleedImmune(GetOwner())||Stacks<=0)return;
     BleedSurface.Reset();BleedBone=NAME_None;
     if(auto* Surface=Hit.GetComponent();Surface&&Surface->GetOwner()==GetOwner())
     {

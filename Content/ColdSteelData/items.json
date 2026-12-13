@@ -8184,5 +8184,54 @@
     "ue_icon": "Icons/golden_high_energy_crystal_block.png",
     "icon_fallback": "金晶块",
     "world_mesh": "/Game/Items/Smelting/Ore/SM_GoldenEnergyCrystalBlock.SM_GoldenEnergyCrystalBlock"
+  },
+  "cavern_glowing_purple_mushroom": {
+    "id": "cavern_glowing_purple_mushroom",
+    "name": "洞穴荧光紫蘑菇",
+    "category": "material",
+    "type": "食材",
+    "rarity": "epic",
+    "level": 1,
+    "price": 180,
+    "grid_w": 1,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 10,
+    "maxStack": 10,
+    "icon": "",
+    "icon_fallback": "荧光紫菇",
+    "ue_icon": "Icons/cavern_glowing_purple_mushroom.png",
+    "world_mesh": "/Game/Dungeons/UniversalEvents/MineEvents/Meshes/SM_Item_CavernGlowingPurpleMushroom.SM_Item_CavernGlowingPurpleMushroom",
+    "desc": "生长于深窟暗溪湿岩间的珍稀异变真菌，紫灰伞盖裂纹与菌褶中渗出幽微荧光。辨别采摘后可作为特殊史诗级食材原料（每格最多堆叠10个），可用于后续高阶料理烹饪。",
+    "description": "生长于深窟暗溪湿岩间的珍稀异变真菌，紫灰伞盖裂纹与菌褶中渗出幽微荧光。辨别采摘后可作为特殊史诗级食材原料（每格最多堆叠10个），可用于后续高阶料理烹饪。",
+    "stats": [
+      {
+        "name": "原料分类",
+        "value": "特殊食材原料（史诗）"
+      },
+      {
+        "name": "单格堆叠上限",
+        "value": "10 个"
+      }
+    ]
+  },
+  "magicCrystalIngot": {
+    "id": "magicCrystalIngot",
+    "name": "高密度魔晶锭",
+    "category": "material",
+    "type": "金属材料",
+    "rarity": "epic",
+    "price": 560,
+    "desc": "将矿洞魔晶矿投入高炉高温熔融并压铸成型的高密度蓝色魔晶铸锭。沿用标准金属铸锭形制与顶面压槽，通体凝结为致密深蓝晶体质感，棱边泛出冷冽蓝晶光泽，可供后续高阶锻造与附魔工艺使用。",
+    "grid_w": 2,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 999,
+    "maxStack": 999,
+    "inventory_unit": "块",
+    "icon": "Icons/magicCrystalIngot.png",
+    "ue_icon": "Icons/magicCrystalIngot.png",
+    "icon_fallback": "高密度魔晶锭",
+    "world_mesh": "/Game/Items/Smelting/Ingot/SM_Ingot.SM_Ingot"
   }
 }

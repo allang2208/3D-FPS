@@ -47,3 +47,16 @@
 - **逐房网格选择字段回调与破壁 Multicast/OnRep 竞态保护**：
   - 当事件节点需依据 `RoomCode` 加载逐房贴合网格（如 `SM_CAV_T_M{9,10,11,19}_Vault_FissureSkin`）时，`RoomCode` 必须标 `ReplicatedUsing = OnRep_EventConfig` 防分包错序错载回退皮；
   - 破壁演出若先在客机收到 `OnRep_TreasureVaultState(1)` 隐藏裂壁再收到 `MulticastPlayTreasureVaultWallFX(true)`，需在 `Multicast` 置 `bAnimatingVaultBreach = true` 后立即补调一次 `RefreshTreasureVaultVisuals()` 确保震裂动画期间壁面可见，迟到加入客机则直接由 `OnRep` 走稳态无碰撞通行。
+
+## 6. 神像百分比最大生命值防截断、客机赐福反馈与传送门/动态神像原子同步（`2026-12-13`）
+
+- **有效最大生命值钳位铁律（防单机存盘截断 & 客机每 2 秒掉血回弹）**：
+  - 当神像赐福（如大母神 `shrineMagnaMater` `maxHpPercent +15%`）或定时 `FormulaBuffs` 提升玩家最大生命上限时，[ColdSteelProfileRuntime.cpp](../../../Source/FPSGAME/UI/ColdSteelProfileRuntime.cpp) 的 `PersistState` / `StageTraining` 与 [ColdSteelPlayerProfileAdmission.cpp](../../../Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileAdmission.cpp) 的 `AdoptGuestUpload` **严禁**使用裸 `ResourceMaximum(State, false)` 钳位 `State.Health`；
+  - 必须统一通过 `EffectiveMaxHp`（基础上限 × `(1 + ShrineEffectForProfile("maxHpPercent", P) + FormulaBuffs.maxHpPercent)`）执行上限钳位，且在 `ClaimShrine` 中不与 `PersistState` 重复叠加新增血量增量。
+- **客机赐福 HUD 即时同步与专有 Toast**：
+  - [ColdSteelNetworkInventory.cpp](../../../Source/FPSGAME/UI/ColdSteelNetworkInventory.cpp) 收到 `Reply->bWorldAction` 应用最新 `DungeonRun` 后必须调用 `UStatusEffectsComponent::Notify(RuntimePawn())`，让远端客机立刻点亮顶部神像赐福 Buff 图标；
+  - [ColdSteelInventoryRequests.cpp](../../../Source/FPSGAME/Multiplayer/ColdSteelInventoryRequests.cpp) 在 `ClientInventoryReplyChunk_Implementation` 中对 `EColdSteelInventoryAction::Shrine` 成功回复专用显示 `<神像名> · <赐福名>` + 完整效果文案（`✦`），避免退化为通用 `"联机物品操作"` 提示。
+- **传送门专用服隔离与同帧 RPC 去重**：
+  - [SceneTestPortal.cpp](../../../Source/FPSGAME/SceneTestPortal.cpp) 的 `BeginPlay` 须用 `if (GetNetMode() != NM_DedicatedServer)` 守卫 `EnableInput`，并统一经 `UsePortalForController(APlayerController*)` 与 `LastInteractFrame == GFrameCounter` 同帧去重，防止新版交互器与旧版 `InputComponent` 绑定同帧双发 `ServerTeamTravel` RPC。
+- **动态营地神像单原子 `USTRUCT` 复制**：
+  - [MineCavernCampStation.h](../../../Source/FPSGAME/Dungeons/MineCavernCampStation.h) 的 `AMineCavernCampShrineActor` 将 `RunId`、`ShrineSeed`、`FaceTarget`、`StatueScale` 打包进单个 `FMineCampShrineIdentity`（单 `OnRep_ShrineIdentity` 且拒绝 `FreshSeed == 0`），确保 Late-Join 客机单包到位，零半更新错款/朝向偏移。

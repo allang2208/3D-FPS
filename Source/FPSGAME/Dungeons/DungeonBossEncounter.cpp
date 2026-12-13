@@ -1,5 +1,6 @@
 #include "DungeonBossEncounter.h"
 #include "DungeonRunSubsystem.h"
+#include "DungeonSpawnAudio.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
 #include "Components/BoxComponent.h"
@@ -97,6 +98,7 @@ void ADungeonBossEncounter::UpdateFinalProgress()
     if(!bRewardReleased&&Run->IsFinalBossDefeated())
     {
         bRewardReleased=true;SetActorTickEnabled(true);
+        DungeonSpawnAudio::PlayLocalIronGateSound(GetWorld(), RewardGate ? RewardGate->GetComponentLocation() : GetActorLocation());
         if(RewardChest.IsValid())RewardChest->Tags.Remove(TEXT("DungeonReward.Locked"));
     }
     if(Run->CanUseFinalReturn())

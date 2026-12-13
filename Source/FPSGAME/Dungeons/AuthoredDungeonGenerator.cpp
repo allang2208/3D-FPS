@@ -1698,7 +1698,8 @@ void AAuthoredDungeonGenerator::PrepareAssembly()
                     auto* Portal=GetWorld()->SpawnActorDeferred<ASceneTestPortal>(ASceneTestPortal::StaticClass(),ReturnTransform,this,nullptr,ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
                     if(!Portal){E->Destroy();State->Error=TEXT("最终宝箱房返程入口创建失败");return;}
                     Portal->Tags.Add(TEXT("DungeonFinalReturn"));
-                    Portal->Configure(Return->GetStringField(TEXT("destination")),TEXT("返回基地"),FString(),FColor(130,230,195));
+                    Portal->Configure(Return->GetStringField(TEXT("destination")),TEXT("返回基地"),FString(),FColor(168,96,255));
+                    Portal->SetUsePurpleVortexVisual(true);
                     Portal->FinishSpawning(ReturnTransform);OwnGenerated(Portal,Index);
                     E->ConfigureRewardExit(Leaf,Vec(Reward,TEXT("door_position")),Vec(Reward,TEXT("door_travel")),
                         Vec(Reward,TEXT("door_clear_size")),Chest,Portal);

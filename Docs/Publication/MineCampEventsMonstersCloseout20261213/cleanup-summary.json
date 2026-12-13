@@ -1,0 +1,43 @@
+{
+  "batch": "MineCampEventsMonstersCloseout20261213",
+  "executed_at": "2026-12-13 21:30:46",
+  "total_files": 114,
+  "total_bytes": 70247016,
+  "total_mb": 66.99,
+  "sha256_mismatches": 0,
+  "by_drive": {
+    "D": {
+      "files": 50,
+      "bytes": 12431951,
+      "mb": 11.86
+    },
+    "F": {
+      "files": 64,
+      "bytes": 57815065,
+      "mb": 55.14
+    }
+  },
+  "removed_empty_dirs_count": 14,
+  "promoted_tools": [
+    {
+      "src": "D:\\FPS3D\\FPSGAME\\Work\\MineCampUpgrade20261213\\update_r8_camp_map_and_capture.py",
+      "dst": "D:\\FPS3D\\FPSGAME\\Tools\\WorldGeneration\\QuarryCavern\\update_r8_camp_map_and_capture.py",
+      "sha256": "93a58ddc2a3a1a5c281e8e9892d47469048442f210978d69438e07718d12eabb"
+    }
+  ],
+  "preserved_receipts_dir": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\MineCampEventsMonstersCloseout20261213\\Receipts",
+  "full_manifest_path": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\MineCampEventsMonstersCloseout20261213\\cleanup-manifest.json",
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\MineCampEventsMonstersCloseout20261213",
+    "F": "F:\\FPSGAMEData\\trash\\MineCampEventsMonstersCloseout20261213"
+  },
+  "retained_editable_sources": [
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/QuarryCavern/UniversalEvents/{ShoringWinch,ResonantStalactite,StrangeCaveMushroom}/*",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/QuarryCavern/PurpleVortexPortal/20261213/*",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Audio/DungeonMonsterSpawn/20261213/*",
+    "F:/FPSGAMEData/ArtProduction/PurpleVortexPortal/20261213/ue_import_receipt.json",
+    "F:/FPSGAMEData/ArtProduction/DungeonMonsterSpawn/20261213/{audio_import_receipt,audio_qa_receipt}.json",
+    "F:/FPSGAMEData/ArtProduction/QuarryCavern/R8_CampGrotto/BackupBeforeCampUpgrade20261213/L_QuarryCavern_Subject.umap",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/QuarryCavern/{PurpleVortexPortal,UniversalEvents,*m4*,*rconv*,update_r8_camp_map_and_capture,verify_*}.py"
+  ]
+}

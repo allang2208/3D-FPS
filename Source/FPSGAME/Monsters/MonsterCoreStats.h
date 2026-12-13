@@ -46,12 +46,17 @@ namespace MonsterCoreStats
     // HP 与移速提供封顶的非线性补充；图鉴/威胁显示用，配置等级仍驱动奖励。
     FPSGAME_API int32 CombatLevel(const FMonsterCoreStats& S, double MaxHp, double SpeedPx);
 
-    // 原版压级/越级经验倍率（exp-system.js getExpLevelMultiplier）：UE 无地牢锚点，
-    // 有效等级=配置等级（等价 F 档 anchor 3 + (L-3)）。未注册目标恒为 1。
+    // 2026-12-13：怪物击杀经验不再随玩家等级变更而动态缩放（原压级/越级倍率已取消），恒返回 1.0。
     FPSGAME_API double LevelDifferenceMultiplier(const AActor* Victim, int32 PlayerLevel);
 
-    // max(1, floor(Base×倍率))；未注册返回原值。
+    // 2026-12-13：全怪物击杀经验统一调整为原口径 1/5，灵魂固定为最终击杀经验的一半。
+    inline constexpr int64 KillExperienceDivisor = 5ll;
+
+    // floor(Base × RankExperienceMultiplier) / 5（正奖励保底 1，0/召唤物返回 0）；不随玩家等级变化。
     FPSGAME_API int64 ScaleKillExperience(const AActor* Victim, int32 PlayerLevel, int64 BaseReward);
+
+    // 2026-12-13：怪物击杀灵魂固定为实得经验的一半（floor(GrantedExperience / 2)）。
+    FPSGAME_API int64 KillSoulsFromExperience(int64 GrantedExperience);
 
     // 原版 goldDrop：((L×4 + rand[1,10])×0.5)×rankMul{elite2,lord3}×祭品系数，两次 floor。
     FPSGAME_API int64 RollKillGold(const AActor* Victim, double GoldTribute = 1.);

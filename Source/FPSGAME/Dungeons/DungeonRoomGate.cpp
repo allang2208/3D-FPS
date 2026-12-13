@@ -1,7 +1,9 @@
 #include "DungeonRoomGate.h"
+#include "DungeonSpawnAudio.h"
 #include "Net/UnrealNetwork.h"
 #include "DungeonRoomGateDimensions.h"
 #include "DungeonRunSubsystem.h"
+#include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -13,6 +15,7 @@
 #include "GameFramework/PlayerController.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "Engine/World.h"
+#include "Sound/SoundWave.h"
 #include "UObject/ConstructorHelpers.h"
 
 TArray<FString> ADungeonRoomGate::AssetPaths()
@@ -86,6 +89,12 @@ ADungeonRoomGate::ADungeonRoomGate()
     EncounterBarrier->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     EncounterBarrier->SetGenerateOverlapEvents(false);
     EncounterBarrier->SetCanEverAffectNavigation(false);
+    GateMotionAudio = CreateDefaultSubobject<UAudioComponent>(TEXT("GateMotionAudio"));
+    GateMotionAudio->SetupAttachment(RootComponent);
+    GateMotionAudio->SetRelativeLocation(FVector(0., 0., 140.));
+    GateMotionAudio->bAutoActivate = false;
+    static ConstructorHelpers::FObjectFinder<USoundWave> TownIronGateCue(TEXT("/Game/WorldGeneration/TemperateHills/VillageDefenses/GateAudio/S_VillageIronGate"));
+    if (TownIronGateCue.Succeeded()) GateMotionAudio->SetSound(TownIronGateCue.Object);
 }
 
 bool ADungeonRoomGate::Configure(const FDungeonRunDoor& Door)
@@ -135,6 +144,7 @@ bool ADungeonRoomGate::Configure(const FDungeonRunDoor& Door)
         Blockers[Index]->SetBoxExtent(FVector(ClearWidth * .5 + SideOverlap, PanelThickness * .5, PanelHeight * .5));
     }
     LastOpenFraction = -1.f;
+    LastMotionDirection = 0;
     SetOpenFraction(1.f);
     return true;
 }
@@ -145,7 +155,40 @@ void ADungeonRoomGate::SetOpenFraction(float Fraction)
     Fraction = FMath::Clamp(Fraction, 0.f, 1.f);
     if(HasAuthority())NetOpen=Fraction;
     if (ClearHeight <= 0. || Fraction == LastOpenFraction) return;
+    const float PrevFraction = LastOpenFraction;
     LastOpenFraction = Fraction;
+    if (PrevFraction >= 0.f && GateMotionAudio && GetWorld() && GetWorld()->IsGameWorld() && GetNetMode() != NM_DedicatedServer)
+    {
+        const float Delta = Fraction - PrevFraction;
+        if (FMath::Abs(Delta) > 0.001f && FMath::Abs(Delta) < 0.75f)
+        {
+            const int8 NewDir = (Delta > 0.f) ? 1 : -1;
+            if (NewDir != LastMotionDirection)
+            {
+                LastMotionDirection = NewDir;
+                if (!GateMotionAudio->Sound)
+                {
+                    if (USoundWave* TownGateSfx = Cast<USoundWave>(StaticLoadObject(USoundWave::StaticClass(), nullptr, DungeonSpawnAudio::TownIronGateAssetPath())))
+                    {
+                        GateMotionAudio->SetSound(TownGateSfx);
+                    }
+                }
+                if (GateMotionAudio->Sound)
+                {
+                    if (GateMotionAudio->IsPlaying()) GateMotionAudio->Stop();
+                    GateMotionAudio->Play();
+                }
+            }
+        }
+        else if (FMath::Abs(Delta) >= 0.75f)
+        {
+            LastMotionDirection = 0;
+        }
+        if (Fraction <= 0.001f || Fraction >= 0.999f)
+        {
+            LastMotionDirection = 0;
+        }
+    }
     const double Lift = FMath::SmoothStep(0.f, 1.f, Fraction);
     const double NominalPanelHeight = NominalHeight / PanelCount + PanelOverlap;
     const FVector Scale((ClearWidth + SideOverlap * 2.) / (NominalWidth + SideOverlap * 2.), 1., PanelHeight / NominalPanelHeight);

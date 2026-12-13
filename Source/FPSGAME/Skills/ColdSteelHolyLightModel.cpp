@@ -227,7 +227,7 @@ bool UColdSteelStatusModel::ApplyHolyLightHit(APawn* Shooter,AActor* Target,cons
         if(auto* Pane=UWardBreakableGlass::IntactPane(Target))
         {Pane->BreakAt(Pane->GetComponentLocation(),Pane->GetComponentLocation()-Origin);return false;}
     auto* Combat=IsValid(Target)?Target->FindComponentByClass<UMonsterCombatComponent>():nullptr;
-    if(!Shooter||!Shooter->IsPlayerControlled()||!Shooter->HasAuthority()||Target==Shooter||!Combat||Combat->IsDead()||HolyLightTargets::IsFriendly(Target))return false;
+    if(!Shooter||!Shooter->IsPlayerControlled()||!Shooter->HasAuthority()||Target==Shooter||!Combat||Combat->IsDead()||HolyLightTargets::IsFriendly(Target)||!HolyLightTargets::IsZombie(Target))return false;
     FFireballRewards Rewards;Rewards.Victim=Target;TGuardValue<FFireballRewards*> Scope(ActiveFireballRewards,&Rewards);
     bool Critical=false;
     // A locked spell has no aimed bone contact; it can randomly crit but cannot invent a headshot.

@@ -1,4 +1,5 @@
 #include "HolyLightTargets.h"
+#include "../Monsters/MonsterTraits.h"
 #include "../Monsters/UnknownHumanoid.h"
 #include "../FPSGAMECharacter.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
@@ -42,13 +43,8 @@ bool HolyLightTargets::IsAlive(AActor* Target)
 }
 bool HolyLightTargets::IsZombie(const AActor* Target)
 {
-    // Include all zombie & undead species tags across village/mine/dungeon rosters.
-    return Target&&(Target->ActorHasTag(TEXT("Zombie"))||Target->ActorHasTag(TEXT("NurseZombie"))
-        ||Target->ActorHasTag(TEXT("FatZombie"))||Target->ActorHasTag(TEXT("SpitterZombie"))
-        ||Target->ActorHasTag(TEXT("MinerZombie"))||Target->ActorHasTag(TEXT("HammerMinerZombie"))||Target->ActorHasTag(TEXT("LanternMinerZombie"))||Target->ActorHasTag(TEXT("DemolisherMinerZombie"))||Target->ActorHasTag(TEXT("CrystalCorruptedMiner"))
-        ||Target->ActorHasTag(TEXT("ForemanZombie"))||Target->ActorHasTag(TEXT("SupportBeamBrute"))||Target->ActorHasTag(TEXT("BlueCrystalOreSpider"))||Target->ActorHasTag(TEXT("BlueCrystalResearcher"))||Target->ActorHasTag(TEXT("FreshlyCorruptedResearcher"))||Target->ActorHasTag(TEXT("BlueCrystalKnight"))||Target->ActorHasTag(TEXT("ScorchedFireMage"))||Target->ActorHasTag(TEXT("BlueCrystalSeveredHand"))||Target->ActorHasTag(TEXT("InfectedDog"))
-        ||Target->ActorHasTag(TEXT("Undead"))||Target->ActorHasTag(TEXT("HandBrain"))
-        ||Target->ActorHasTag(TEXT("Mutant3"))||Target->ActorHasTag(TEXT("Witch")));
+    // 2026-12-13 词条统一口径：严格依据 MonsterTraits 判定僵尸词条（矿洞/城镇/设施全量一致）。
+    return MonsterTraits::IsZombie(Target);
 }
 float HolyLightTargets::Heal(AActor* Target,float Amount)
 {

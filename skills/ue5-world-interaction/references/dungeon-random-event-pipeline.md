@@ -121,3 +121,14 @@
 - 强制交谈由服务器按房间和存活状态维护参与者。只在等待确认期间复查名单，加入或退出时分别通过本人控制器发可靠请求。给新参与者一并发送交谈分支，避免控制器 RPC 比事件配置先到。先更新完整名单再调用 RPC，监听主机可能同步回调。确认时重验房间、存活和名单，结算幂等，超时、销毁及切图清定时器。退场通知按事件实例匹配，避免关闭其他房间的对话。
 - 多件信物各有独立复制标记，生成新局时一起清零。决战读标记组合，只将实际首领计为目标；分别给友军找不重叠的战位。延迟退场回调再次检查各自存活状态。单一标记、双标记、无标记以及交谈期间离场/死亡是独立场景。
 - 本机实现可查 [矿洞双信物](../../../Docs/Dungeons/lost-spellbook-20261212.md)。以上是实现与审查要点，双端运行结果仍须单独记录。
+
+## 10. R8 入口营地瞬态工位、紫渊漩涡门、常驻判定加成与渲染/壳体红线（`2026-12-13`）
+
+- **零存档污染的地牢营地原生工位（`AMineCavernCampStation`）**：地牢安全营地提供与主城完全一致的工作台（`UColdSteelWorkbenchWidget`）和篝火（`AColdSteelCampfire` + `UColdSteelCampfirePanel`）时，在权威端创建瞬态 `AVoxelBuildWorld::SetTransientDungeonMode(true)` 挂载复制工位并隐藏静态占位模，严禁写入玩家个人建造存档。
+- **入口/返程紫渊漩涡传送门与防误触距离**：无石框纯特效紫渊漩涡门（`SM_PurpleVortex_{CoreLens,RimMist,Motes}`）作为 `TRANSLUCENT / ADDITIVE` VFX 保持 Non-Nanite、全关阴影/RT/DF/碰撞且专用服跳过视觉构建；入口出生点 `PlayerStart` 必须退离传送门交互触发半径以上（如 `235.5 cm > 210 cm`），避免进图首帧误弹退出卡片。
+- **动态营地神像池、双焦点重定向与常驻不耗次判定加成**：
+  - 营地神像入场从 `Content/ColdSteelData/shrines.json` 6 神像池随机抽取并全端同步，射线交互同时识别石座与雕像本体（`3.4 m` 重定向至 `AMineCavernCampShrineActor`），接入 NPC 同款绿轮廓高亮与结构化冷钢赐福卡；
+  - 芙罗拉「繁花赐福」的 `+5%` 事件判定成功率为**常驻不耗次加成**（`eventCheckRateBonusPct` / `PersistentEventCheckBonusPct`），与次耗型 `mirrorInsight`（`+15%`）在 `DungeonAttributeCheck` 中正交叠加，消费次数分支严禁误扣常驻神像加成；维纳斯新增固定回蓝 `mpRegenFlat +2/s` 汇入 `Derived("mpRegen")`。
+- **ClearCoat 折射蓝晶事件资产 Non-Nanite 例外与汇聚房壳体绕序校验**：
+  - 复用 `M_BlueCrystalSpider_Crystal`（`MSM_CLEAR_COAT` 双瓣蓝宝石自定义折射像素着色器）的静态晶石事件网格（如 `SM_DungeonEvent_ResonantStalactite*`、`SM_DungeonEvent_ExposedCrystalVein`）按 F 类例外刻意关闭 Nanite 并配 3 级 LOD（`100%/52%/24%`），收尾审计不可盲目重开 Nanite 破坏折射光学；
+  - OpenVDB/Blender 导出的多路汇聚溶洞壳体（如 `R_Conv`）若出现内腔双层墙穿模卡人，需做三角面绕序一致性与内外壁隔离审计（参考 `Tools/WorldGeneration/QuarryCavern/fix_rconv_shell_winding_ue5.py`），确保单层水密内壳。

@@ -176,14 +176,24 @@ public:
     FName EnemySlotTag(int32 NodeId, int32 SlotIndex) const;
 
     bool IsShrine(const AActor* Actor) const;
+    AActor* GetShrineActor() const { return ShrineActor.Get(); }
+    const FString& GetShrineName() const { return ShrineName; }
+    const FString& GetShrineBlessingName() const { return ShrineBlessingName; }
+    const FString& GetShrineDescription() const { return ShrineDescription; }
+    FString GetShrineShortEffectText() const;
     bool CanClaimShrine() const { return IsShrine(ShrineActor.Get()) && ShrineAvailable() && !HasShrineBlessing(); }
     bool ShrineAvailable() const;
     bool BindHillsShrine(AActor* Actor,FGuid WorldId,const TSharedPtr<FJsonObject>& Choice);
     void UnbindHillsShrine(const AActor* Actor);
+    /** Bind a standalone dungeon camp shrine (e.g. Hedge Maze or Quarry Cavern entry camp) with per-entry random RunId & Seed. */
+    bool BindExternalDungeonShrine(AActor* Actor,FGuid RunId,int32 InSeed,const TSharedPtr<FJsonObject>& Choice,const TCHAR* RunPrefix=TEXT("HedgeMaze."));
+    void UnbindExternalDungeonShrine(const AActor* Actor);
     FString ShrineLifetimeText() const { return HillsShrineWorldId.IsValid()?TEXT("当前丘陵世界"):TEXT("本次地牢"); }
     FString ShrinePrompt() const;
     bool ClaimShrine(class APlayerController* Controller,AActor* Target);
     double ShrineEffect(FName Key,const APawn* Viewer=nullptr) const;
+    /** Evaluates this world's active shrine effect against an explicit profile snapshot (safe pre-commit & in guest admission). */
+    double ShrineEffectForProfile(FName Key,const struct FColdSteelProfile& Profile) const;
     bool HasShrineBlessing(const APawn* Viewer=nullptr) const;
     FName ActiveShrineBlessing(const APawn* Viewer=nullptr) const { return HasShrineBlessing(Viewer) ? ShrineBlessing : NAME_None; }
 
@@ -264,11 +274,12 @@ private:
     bool ApplyShrineChoice(const TSharedPtr<FJsonObject>& Choice);
     FString HillsShrineReceipt() const;
     FGuid HillsShrineWorldId;
+    FGuid ExternalDungeonShrineRunId;
     TSharedPtr<FJsonObject> ShrineConfig;
     TWeakObjectPtr<AActor> ShrineActor;
     TWeakObjectPtr<class APawn> ShrineRecipient;
     FName ShrineBlessing;
-    FString ShrineName,ShrineDescription;
+    FString ShrineName,ShrineBlessingName,ShrineDescription;
     TMap<FName,double> ShrineEffects;
     double ShrineHealFraction=0;
     bool bShrineClaimed=false;

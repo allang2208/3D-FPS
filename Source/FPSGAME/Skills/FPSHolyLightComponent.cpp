@@ -84,7 +84,7 @@ void ExecuteOffensiveSmite(APawn* Caster,AActor* Target,const FVector& Origin,UC
     for(const auto& Ov:Overlaps)
     {
         AActor* Enemy=Ov.GetActor();
-        if(!IsValid(Enemy)||Enemy==Target||Enemy==Caster||Seen.Contains(Enemy)||HolyLightTargets::IsFriendly(Enemy))continue;
+        if(!IsValid(Enemy)||Enemy==Target||Enemy==Caster||Seen.Contains(Enemy)||HolyLightTargets::IsFriendly(Enemy)||!HolyLightTargets::IsZombie(Enemy))continue;
         Seen.Add(Enemy);
         auto* Combat=Enemy->FindComponentByClass<UMonsterCombatComponent>();
         if(!Combat||Combat->IsDead())continue;
@@ -175,7 +175,7 @@ void UFPSHolyLightComponent::DetonateAegisNova(APawn* Caster,AActor* ShieldedOwn
     for(const auto& Ov:Overlaps)
     {
         AActor* Enemy=Ov.GetActor();
-        if(!IsValid(Enemy)||Enemy==ShieldedOwner||Enemy==Caster||Seen.Contains(Enemy)||HolyLightTargets::IsFriendly(Enemy))continue;
+        if(!IsValid(Enemy)||Enemy==ShieldedOwner||Enemy==Caster||Seen.Contains(Enemy)||HolyLightTargets::IsFriendly(Enemy)||!HolyLightTargets::IsZombie(Enemy))continue;
         Seen.Add(Enemy);
         auto* Combat=Enemy->FindComponentByClass<UMonsterCombatComponent>();
         if(!Combat||Combat->IsDead())continue;
@@ -214,7 +214,10 @@ UFPSFireballComponent* UFPSHolyLightComponent::Hands() const{return GetOwner()->
 bool UFPSHolyLightComponent::IsTarget(AActor* Target) const
 {
     if(UWardBreakableGlass::IntactPane(Target))return true;
-    return HolyLightTargets::IsAlive(Target)&&(HolyLightTargets::IsFriendly(Target)||Target->FindComponentByClass<UMonsterCombatComponent>());
+    if(!HolyLightTargets::IsAlive(Target))return false;
+    if(HolyLightTargets::IsFriendly(Target))return true;
+    // 2026-12-13 词条规则：圣光仅可锁定拥有「僵尸」词条的敌对怪物，其余怪物判定为无目标。
+    return Target->FindComponentByClass<UMonsterCombatComponent>()&&HolyLightTargets::IsZombie(Target);
 }
 bool UFPSHolyLightComponent::VisibleFrom(AActor* Origin,AActor* Target,const FVector& Start) const
 {

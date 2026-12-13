@@ -27,6 +27,7 @@ M66 焚骸的不对称绑定、侧倒/起身地形支撑、缩放根骨和权威
 - 设施主题刷怪分派、出生范围和漏刷排查：读取 [facility-spawn-routing](references/facility-spawn-routing.md)。 为什么：「facility-spawn-routing」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
 - 程序化长软鞭（`UDynamicMeshComponent` + XPBD + McMillen-Goriely 滚环波）、矿工族三层防卡寻路与群体激励状态栏/脚下光环：读取 [程序化长软鞭与矿工族模式](references/procedural-whip-and-mine-zombie-patterns.md)。 为什么：线性蒙皮长鞭与单一 NavMesh 路径极易产生拧结瞬移、平地空气墙定格及未预挂组件静默丢 Buff。
 - Meshy 重甲+柔体闭合流形测地绑骨、晶石/静态首领 1:1 剪影采样解析碎裂爆炸死亡、60 Hz 真粒子无头 D3D12 实拍与无头 `StaticMeshEditorSubsystem` 避坑：读取 [矿洞首领闭合流形测地绑骨与解析碎裂死亡](references/mine-bosses-geodesic-rig-and-shatter-death.md)。 为什么：Meshy 碎片断缝易致攻击拉丝、普通下沉死亡表现单薄，且无头命令列 `get_editor_subsystem` 返回 `None` 会静默丢弃 LOD。
+- 全游怪物词条标签（僵尸/魔晶/构造/大体积的圣光克制、异常免疫、韧性翻倍与魔晶 25% 掉锭）、艾尔登法环 150% 升级经验曲线与怪物固定经验/半额灵魂模板：读取 [怪物词条标签与固定经验曲线规范](references/monster-traits-and-fixed-xp-curve.md)。 为什么：词条规则与经验公式由唯一真源统一消费，避免技能/掉落硬编码类名白名单与同档面板撕裂。
 
 ## 玩家装备驱动的人形敌人
 

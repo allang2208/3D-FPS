@@ -18,11 +18,14 @@
 #include "../Weapons/Kukri/KukriFrostRavenComponent.h"
 #include "../Weapons/AncientSealSeat.h"
 #include "../Monsters/MonsterCombatComponent.h"
+#include "../Monsters/MonsterTraits.h"
 #include "FPSLightningHasteComponent.h"
 #include "FPSFireMagicComponent.h"
 #include "IlluminationMarkComponent.h"
 #include "../Monsters/RootCrownRigPreview.h"
 #include "../Monsters/HeQueMonster.h"
+#include "../Monsters/SymbioticHeartBoss.h"
+#include "../Monsters/GantryWinchJuggernautBoss.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../FPSGAMECharacter.h"
@@ -48,6 +51,7 @@
 #include "../Monsters/VortexCofferM25.h"
 #include "../Monsters/SpiralPillarM14.h"
 #include "../Monsters/BoundCongregate.h"
+#include "../Monsters/MagicCrystalConstructBoss.h"
 #include "../Monsters/MinerZombie.h"
 #include "../Monsters/HumanoidHitVolumeData.h"
 #include "../Props/FPSPracticeTarget.h"
@@ -81,6 +85,12 @@ bool ColdSteelSkills::IsCriticalHit(const FHitResult& Hit)
     if(const auto* M09=Cast<AHangingBellM09>(Hit.GetActor()))return M09->IsWeakpointHit(Hit);
     if(const auto* M10=Cast<AM10Mawcrawler>(Hit.GetActor()))return M10->IsWeakpointHit(Hit);
     if(const auto* M66=Cast<AM66IncineratorMonster>(Hit.GetActor()))return M66->IsWeakpointHit(Hit);
+    // 魔晶构造体 Boss 要害自定义：一阶段凹陷魔晶核心 / 二阶段胸口蓝色漩涡核心为唯一弱点，远程精确命中触发要害必暴。
+    if(const auto* Construct=Cast<AMagicCrystalConstructBoss>(Hit.GetActor()))return Construct->IsWeakpointHit(Hit);
+    // 共生心脏 Boss 要害自定义：胸骨祭盆中央搏动的暴露心脏核心（heart_core）为唯一弱点，精确命中触发要害必暴。
+    if(const auto* SymbHeart=Cast<ASymbioticHeartBoss>(Hit.GetActor()))return SymbHeart->IsWeakpointHit(Hit);
+    // 绞骸铁魔 Boss 要害自定义：胸口铁笼内燃烧的绞车核心（winch_core）为唯一弱点，精确命中触发要害必暴。
+    if(const auto* Juggernaut=Cast<AGantryWinchJuggernautBoss>(Hit.GetActor()))return Juggernaut->IsWeakpointHit(Hit);
     // 手脑怪要害自定义：只有释放吼叫（Howl）期间命中张开的口部才算弱点；其余时间头部
     // （cranium）一律不触发要害必暴。随机暴击是角色属性驱动（见 Snapshot 的 crit chance），
     // 不经此处，所以近战/枪械仍可按概率对其暴击，符合"平时无固定弱点、可被随机暴击"的口径。
@@ -235,6 +245,13 @@ FColdSteelSkillShot ColdSteelSkills::Snapshot(AActor* Shooter,const FColdSteelIt
                     Shot.BluntRuneVulnerability=float(Melee.Modifiers.RuneVulnerability);
                     Shot.BluntRuneVulnerabilitySeconds=float(Melee.Modifiers.RuneVulnerabilitySeconds);
                 }
+                else if(ColdSteelInventory::IsEquippedProductionTool(*I))
+                {
+                    const auto Tool=ColdSteelTool::Evaluate(*I,M);
+                    Shot.DamagePanel=Tool.Damage;
+                    Shot.ToughnessDamageMultiplier=float(Tool.ToughnessDamage);
+                    Shot.CriticalChance=float(FMath::Clamp(double(Shot.CriticalChance)+Tool.CriticalChanceAdd,0.,100.));
+                }
                 if(const auto* E=Shooter->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>();E&&!bFiredRound)
                 {
                     if(E->Effect(*I,TEXT("electrifiedMelee"))>0.)
@@ -302,6 +319,7 @@ void ColdSteelSkills::NotifyKillByOwner(UGameInstance* GameInstance,AController*
 {
     if(!GameInstance||!Victim||!Victim->HasAuthority())return;
     FEclipseBowImpact::OnDeath(Victim);
+    MonsterTraits::TryRollCrystalDeathDrop(Victim,Instigator);
     const auto* Killer=Cast<AFPSGAMECharacter>(Instigator?Instigator->GetPawn():nullptr);
     if(!Killer||Killer==Victim)return;
     UColdSteelStatusModel* Model=ColdSteelAuthority::ForPawn(Killer);

@@ -141,7 +141,7 @@ bool AVoxelBuildWorld::Initialize(const FString& InWorldKey,UVoxelBuildPalette* 
     // 审计 C6：原来任何失败都笼统报"建筑存档版本不兼容，已保留原档"并直接让初始化失败——
     // 于是一个 CRC 损坏（而非版本问题）的存档会让整个建造功能不可用，且玩家看到的原因是错的，
     // 也没有日志。现在按 ELoadResult 区分原因，损坏时尝试 .pre-structure 备份。
-    if(HasAuthority()&&UGameplayStatics::DoesSaveGameExist(SaveSlot,0))
+    if(HasAuthority()&&!bTransientDungeonMode&&UGameplayStatics::DoesSaveGameExist(SaveSlot,0))
     {
         VoxelPersistence::ELoadResult LoadResult=VoxelPersistence::ELoadResult::Ok;
         LoadedData=VoxelPersistence::Load(SaveSlot,LoadResult);

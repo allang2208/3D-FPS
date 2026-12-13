@@ -28,6 +28,9 @@
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "../Survival/FPSSurvivalComponent.h"
 #include "../Combat/CombatStatusFormula.h"
+#include "../Combat/PlayerExperienceFormula.h"
+#include "../Dungeons/DungeonRunSubsystem.h"
+#include "../Skills/ColdSteelSpellRewards.h"
 #include "../Monsters/MonsterCoreStats.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -207,7 +210,7 @@ int64 UColdSteelStatusModel::GainedCharacterExperience(const FColdSteelProfile& 
 {
     int64 Gained=After.Experience-Current.Experience;
     for(int32 L=Current.Level;L<After.Level;++L)
-        Gained+=(20ll+L*20ll+int64(L)*L*12)*8;
+        Gained+=PlayerExperienceFormula::ExperienceForNextLevel(L);
     return FMath::Max<int64>(0,Gained);
 }
 
@@ -541,7 +544,17 @@ bool UColdSteelStatusModel::PersistState(FColdSteelProfile State,bool bApplyPawn
     NormalizeStamina(State);
     State.Survival.Normalize();
     // Original updateMaxStats preserves the missing HP/MP amount when maxima grow.
-    if(State.Health>0)State.Health=FMath::Clamp(double(State.Health)+ResourceMaximum(State,false)-ResourceMaximum(Current,false),0.,ResourceMaximum(State,false));
+    auto EffectiveMaxHp=[this](const FColdSteelProfile& P) -> double
+    {
+        const double Base=ResourceMaximum(P,false);
+        double Pct=0.;
+        if(const auto* Run=UDungeonRunSubsystem::Get(GetWorld()))Pct+=Run->ShrineEffectForProfile(TEXT("maxHpPercent"),P);
+        for(const auto& B:P.FormulaBuffs)if(!B.bTribute&&(B.Battles>0||B.RemainingSeconds>0.f))Pct+=B.Effects.FindRef(TEXT("maxHpPercent"));
+        return FMath::Max(1.,FMath::FloorToDouble(Base*FMath::Max(.1,1.+Pct/100.)));
+    };
+    const double NextMaxHp=EffectiveMaxHp(State);
+    const double PrevMaxHp=EffectiveMaxHp(Current);
+    if(State.Health>0)State.Health=FMath::Clamp(double(State.Health)+NextMaxHp-PrevMaxHp,0.,NextMaxHp);
     State.Mana=FMath::Clamp(double(State.Mana)+ResourceMaximum(State,true)-ResourceMaximum(Current,true),0.,ResourceMaximum(State,true));
     if(!ColdSteelWarehouse::MigrateLayout(State)){Message=TEXT("仓库布局迁移失败，原存档保留");return false;}
     FString Reason;if(!Validate(State,Reason)){Message=Reason;return false;}
@@ -626,7 +639,17 @@ bool UColdSteelStatusModel::StageTraining(FColdSteelProfile&& State)
         // Publish the public mirrors as well, so a later snapshot cannot roll it
         // back; callers must also mark these kills rewarded to prevent duplicates.
         NormalizeStamina(State);
-        if(State.Health>0)State.Health=FMath::Clamp(double(State.Health)+ResourceMaximum(State,false)-ResourceMaximum(Current,false),0.,ResourceMaximum(State,false));
+        auto EffectiveMaxHpFallback=[this](const FColdSteelProfile& P) -> double
+        {
+            const double Base=ResourceMaximum(P,false);
+            double Pct=0.;
+            if(const auto* Run=UDungeonRunSubsystem::Get(GetWorld()))Pct+=Run->ShrineEffectForProfile(TEXT("maxHpPercent"),P);
+            for(const auto& B:P.FormulaBuffs)if(!B.bTribute&&(B.Battles>0||B.RemainingSeconds>0.f))Pct+=B.Effects.FindRef(TEXT("maxHpPercent"));
+            return FMath::Max(1.,FMath::FloorToDouble(Base*FMath::Max(.1,1.+Pct/100.)));
+        };
+        const double FallbackNextMaxHp=EffectiveMaxHpFallback(State);
+        const double FallbackPrevMaxHp=EffectiveMaxHpFallback(Current);
+        if(State.Health>0)State.Health=FMath::Clamp(double(State.Health)+FallbackNextMaxHp-FallbackPrevMaxHp,0.,FallbackNextMaxHp);
         State.Mana=FMath::Clamp(double(State.Mana)+ResourceMaximum(State,true)-ResourceMaximum(Current,true),0.,ResourceMaximum(State,true));
         QueueProgressNotices(Current,State);
         QueueAcquisitionNotices(Current,State);

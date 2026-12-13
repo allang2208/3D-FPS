@@ -187,8 +187,11 @@ public:
     FVoxelSmeltingJob* FindSmeltingMutable(FIntVector Cell);
     /** 该锚格上是一件**在记录里**的高炉（Id 匹配稳定键）。燃料/开炉入口用它把关。 */
     bool IsFurnaceAt(FIntVector Cell) const;
-    bool IsCampfireAt(FIntVector Cell) const
-    {return Prefabs.ContainsByPredicate([Cell](const FVoxelBuildPrefabInstance& E){return E.Cell==Cell&&E.Id==FName(TEXT("campfire"));});}
+    bool IsCampfireAt(FIntVector Cell) const;
+    /** Dungeon entry camps use an isolated in-memory building host so interactive campfires/workbenches
+     *  never read, overwrite, or pollute player construction saves or campfire disk journals. */
+    void SetTransientDungeonMode(bool bEnable) { bTransientDungeonMode = bEnable; }
+    bool IsTransientDungeonMode() const { return bTransientDungeonMode; }
     bool IsFuelStationAt(FIntVector Cell) const {return IsFurnaceAt(Cell)||IsCampfireAt(Cell);}
     /** 结算改写任务字段后标脏存档（FindSmeltingMutable 的写回配套；SetFuel 自带标脏）。 */
     void MarkSmeltingDirty(){MarkSaveDirty();}
@@ -283,7 +286,7 @@ private:
     TMap<FName,int32> MaterialSlots;
     FString WorldKey,SaveSlot,Message;
     uint64 Revision=0;
-    bool bReady=false,bClosing=false;
+    bool bReady=false,bClosing=false,bTransientDungeonMode=false;
     bool bWorkshopTowerGranted=false;
     FTimerHandle WorkshopTowerRetry;
     bool Commit(const TArray<FVoxelEditCell>& Edit,bool bRemember);

@@ -1,6 +1,8 @@
 #include "MineCavernPortcullisGate.h"
 
+#include "DungeonSpawnAudio.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
+#include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/PointLightComponent.h"
@@ -14,6 +16,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
 #include "Sound/SoundBase.h"
+#include "Sound/SoundWave.h"
+#include "UObject/ConstructorHelpers.h"
 
 namespace
 {
@@ -21,10 +25,6 @@ constexpr TCHAR MineGateFrameMeshPath[]     = TEXT("/Game/ForestPathStudy/Villag
 constexpr TCHAR MineGateLeafLowerMeshPath[] = TEXT("/Game/ForestPathStudy/VillageRegion/QuarryCavern/TransitionRooms/Meshes/SM_CAV_MineGate_LeafLower.SM_CAV_MineGate_LeafLower");
 constexpr TCHAR MineGateLeafMidMeshPath[]   = TEXT("/Game/ForestPathStudy/VillageRegion/QuarryCavern/TransitionRooms/Meshes/SM_CAV_MineGate_LeafMid.SM_CAV_MineGate_LeafMid");
 constexpr TCHAR MineGateLeafUpperMeshPath[] = TEXT("/Game/ForestPathStudy/VillageRegion/QuarryCavern/TransitionRooms/Meshes/SM_CAV_MineGate_LeafUpper.SM_CAV_MineGate_LeafUpper");
-
-constexpr TCHAR GateIronSfxPath[]   = TEXT("/Game/Audio/Interactions/DoorAudio20261004/S_Door_Iron.S_Door_Iron");
-constexpr TCHAR GateUnlockSfxPath[] = TEXT("/Game/Audio/Interactions/DoorAudio20261004/S_Door_Unlock.S_Door_Unlock");
-constexpr TCHAR GateCloseSfxPath[]  = TEXT("/Game/Audio/Interactions/DoorAudio20261004/S_Door_Close.S_Door_Close");
 
 constexpr double GateHalfWidthCm  = 206.0;
 constexpr double GateHalfThickCm  = 20.0;
@@ -102,6 +102,23 @@ AMineCavernPortcullisGate::AMineCavernPortcullisGate()
 	SealIndicatorLight->MaxDistanceFadeRange = 600.0f;
 	SealIndicatorLight->SetIntensity(0.0f);
 	SealIndicatorLight->SetVisibility(false);
+
+	GateMotionAudio = CreateDefaultSubobject<UAudioComponent>(TEXT("GateMotionAudio"));
+	GateMotionAudio->SetupAttachment(GateRoot);
+	GateMotionAudio->SetRelativeLocation(FVector(0.0, 0.0, 180.0));
+	GateMotionAudio->bAutoActivate = false;
+	// Ensure large boss halls (R11 53m, R12 45m) clearly hear iron portcullis lift/slam from center arena while staying localized to the hall.
+	GateMotionAudio->bOverrideAttenuation = true;
+	GateMotionAudio->AttenuationOverrides.bAttenuate = true;
+	GateMotionAudio->AttenuationOverrides.bSpatialize = true;
+	GateMotionAudio->AttenuationOverrides.AttenuationShape = EAttenuationShape::Sphere;
+	GateMotionAudio->AttenuationOverrides.AttenuationShapeExtents = FVector(1200.0f, 0.0f, 0.0f);
+	GateMotionAudio->AttenuationOverrides.FalloffDistance = 4200.0f;
+	static ConstructorHelpers::FObjectFinder<USoundWave> TownIronGateCue(TEXT("/Game/WorldGeneration/TemperateHills/VillageDefenses/GateAudio/S_VillageIronGate"));
+	if (TownIronGateCue.Succeeded())
+	{
+		GateMotionAudio->SetSound(TownIronGateCue.Object);
+	}
 
 	Tags.Add(TEXT("MineCavern.PortcullisGate"));
 }
@@ -191,6 +208,7 @@ void AMineCavernPortcullisGate::ConfigureGate(
 	LastRepTargetOpen = NetTargetOpen;
 	LastAppliedAlpha = -1.0f;
 	bHadPriorRepState = true;
+	bLastInboundOpening = false;
 
 	ApplyLeafTransforms(CurrentOpenAlpha);
 	RefreshBarrierAndIndicator();
@@ -224,10 +242,12 @@ void AMineCavernPortcullisGate::SetGateLocked(bool bLocked, bool bInstant)
 	if (!bLocked)
 	{
 		ClearInboundAccess();
+		bLastInboundOpening = false;
 	}
 	else if (bNetEntryOnly && !bPrevLocked)
 	{
 		UpdateInboundAccess(/*bStartingLock=*/true);
+		bLastInboundOpening = WantsInboundOpening();
 	}
 
 	RefreshBarrierAndIndicator();
@@ -263,10 +283,12 @@ void AMineCavernPortcullisGate::OnRep_GateState()
 	if (!bNetLocked)
 	{
 		ClearInboundAccess();
+		bLastInboundOpening = false;
 	}
 	else if (bNetEntryOnly)
 	{
 		UpdateInboundAccess(false);
+		bLastInboundOpening = WantsInboundOpening();
 	}
 
 	RefreshBarrierAndIndicator();
@@ -452,19 +474,29 @@ void AMineCavernPortcullisGate::UpdateInboundAccess(bool bStartingLock)
 
 void AMineCavernPortcullisGate::PlayGateAudio(bool bOpening)
 {
+	(void)bOpening;
 	if (GetNetMode() == NM_DedicatedServer || !GetWorld() || !GetWorld()->IsGameWorld())
 	{
 		return;
 	}
-	const FVector Loc = GetActorLocation() + FVector(0.0, 0.0, 180.0);
-	if (USoundBase* IronSfx = Cast<USoundBase>(StaticLoadObject(USoundBase::StaticClass(), nullptr, GateIronSfxPath)))
+	if (GateMotionAudio)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, IronSfx, Loc, 0.92f, bOpening ? 0.94f : 0.82f);
-	}
-	const TCHAR* CuePath = bOpening ? GateUnlockSfxPath : GateCloseSfxPath;
-	if (USoundBase* CueSfx = Cast<USoundBase>(StaticLoadObject(USoundBase::StaticClass(), nullptr, CuePath)))
-	{
-		UGameplayStatics::PlaySoundAtLocation(this, CueSfx, Loc, 0.88f, 1.0f);
+		if (!GateMotionAudio->Sound)
+		{
+			if (USoundWave* TownGateSfx = Cast<USoundWave>(StaticLoadObject(USoundWave::StaticClass(), nullptr, DungeonSpawnAudio::TownIronGateAssetPath())))
+			{
+				GateMotionAudio->SetSound(TownGateSfx);
+			}
+		}
+		if (GateMotionAudio->Sound)
+		{
+			// Match Town AHighVillageGate (UVillageGateMotionAudio): play S_VillageIronGate cleanly on both open & close, replacing any active stroke.
+			if (GateMotionAudio->IsPlaying())
+			{
+				GateMotionAudio->Stop();
+			}
+			GateMotionAudio->Play();
+		}
 	}
 }
 
@@ -475,6 +507,16 @@ void AMineCavernPortcullisGate::Tick(float DeltaSeconds)
 	if (bNetLocked && bNetEntryOnly)
 	{
 		UpdateInboundAccess(false);
+		const bool bInboundNow = WantsInboundOpening();
+		if (bInboundNow != bLastInboundOpening)
+		{
+			bLastInboundOpening = bInboundNow;
+			PlayGateAudio(bInboundNow);
+		}
+	}
+	else
+	{
+		bLastInboundOpening = false;
 	}
 
 	// An Entry-Only locked gate temporarily lifts its visible grille while an outside teammate walks in!

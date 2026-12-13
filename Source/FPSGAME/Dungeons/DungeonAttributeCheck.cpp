@@ -142,8 +142,11 @@ FDungeonAttributeCheckPreview EvaluatePreview(
 	const double Mult = FMath::IsFinite(Config.AttrMultiplier) ? Config.AttrMultiplier : 1.0;
 	Out.RawRate = Out.BaseRate + Out.AttrValue * Mult;
 	const double BoundedRate = ApplySoftBounds(Out.RawRate, Config);
-	const double EventBonus = Model ? Model->EventCheckSuccessBonusPct() : 0.0;
-	Out.EventBuffBonusPct = FMath::IsFinite(EventBonus) ? FMath::Max(0.0, EventBonus) : 0.0;
+	const double ConsumableBonus = Model ? Model->ConsumableEventCheckBonusPct() : 0.0;
+	const double PersistentBonus = Model ? Model->PersistentEventCheckBonusPct() : 0.0;
+	Out.ConsumableCheckBonusPct = FMath::IsFinite(ConsumableBonus) ? FMath::Max(0.0, ConsumableBonus) : 0.0;
+	Out.PersistentCheckBonusPct = FMath::IsFinite(PersistentBonus) ? FMath::Max(0.0, PersistentBonus) : 0.0;
+	Out.EventBuffBonusPct = Out.ConsumableCheckBonusPct + Out.PersistentCheckBonusPct;
 	const double MinRate = FMath::IsFinite(Config.MinSuccessRate) ? Config.MinSuccessRate : 10.0;
 	const double MaxRate = FMath::Max(MinRate, FMath::IsFinite(Config.MaxSuccessRate) ? Config.MaxSuccessRate : 99.0);
 	Out.FinalRatePct = FMath::Clamp(BoundedRate + Out.EventBuffBonusPct, MinRate, MaxRate);

@@ -1,6 +1,7 @@
 #include "ResidentHighlightSubsystem.h"
 #include "../WorldGeneration/ChapelShrine.h"
 #include "../Dungeons/DungeonRandomEventNode.h"
+#include "../Dungeons/DungeonRunSubsystem.h"
 #include "../Dungeons/MineCavernBoleteCluster.h"
 #include "../PostProcessShaderGuardSubsystem.h"
 #include "../NPC/VillageResidentStatus.h"
@@ -86,10 +87,12 @@ void ColdSteelWorldInteraction::UpdateResidentHighlight(const APlayerController*
     const auto* EventNode = Cast<ADungeonRandomEventNode>(Target);
     const auto* BoleteCluster = Cast<AMineCavernBoleteCluster>(Target);
     const auto* Core=Cast<AChapelShrine>(Target);
+    const auto* DungeonRun = UDungeonRunSubsystem::Get(World);
     const bool bAllowedHighlight = IsValid(Target) && Target->GetWorld() == World
         && ((Core && Core->IsCore()) || VillageResidentStatus::Name(Target)
             || (EventNode && EventNode->CanInteract(Player))
-            || (BoleteCluster && BoleteCluster->CanHarvest()));
+            || (BoleteCluster && BoleteCluster->CanHarvest())
+            || (DungeonRun && DungeonRun->IsShrine(Target) && DungeonRun->ShrineAvailable()));
     if (!bAllowedHighlight)
         Target = nullptr;
     if (auto* Focus = World->GetSubsystem<UResidentHighlightSubsystem>()) Focus->SetFocus(Player, Target, nullptr);

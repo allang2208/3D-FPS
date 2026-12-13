@@ -1139,7 +1139,7 @@
       "name": "狩猎赐福",
       "icon": "🏹",
       "color": "#b0c994",
-      "description": "物理攻击提高12%，移动速度提高8%；本次地牢有效。",
+      "description": "物理攻击提高5%，移动速度提高2%；本次地牢有效。",
       "kind": "buff",
       "group": "tribute"
     },
@@ -1148,7 +1148,7 @@
       "name": "和悦赐福",
       "icon": "♡",
       "color": "#d5a5ba",
-      "description": "每秒额外恢复2点生命，法力恢复速度提高10%；本次地牢有效。",
+      "description": "每秒额外恢复2点生命，每秒额外恢复2点法力；本次地牢有效。",
       "kind": "buff",
       "group": "tribute"
     },
@@ -1157,7 +1157,7 @@
       "name": "繁花赐福",
       "icon": "✿",
       "color": "#b3c57b",
-      "description": "每秒额外恢复1点生命，耐力恢复速度提高25%；本次地牢有效。",
+      "description": "耐力恢复速度提高25%，各类随机事件判定成功率提高5%；本次地牢有效。",
       "kind": "buff",
       "group": "tribute"
     },
@@ -1166,7 +1166,7 @@
       "name": "灵感赐福",
       "icon": "♫",
       "color": "#a6b5dd",
-      "description": "魔法攻击提高15%，法力恢复速度提高20%；本次地牢有效。",
+      "description": "魔法攻击提高5%，魔法冷却缩短10%；本次地牢有效。",
       "kind": "buff",
       "group": "tribute"
     },
@@ -1175,7 +1175,7 @@
       "name": "慈佑赐福",
       "icon": "✚",
       "color": "#d8c49d",
-      "description": "领取时恢复最大生命的30%，物理防御提高15%；本次地牢有效。",
+      "description": "最大生命值提高15%，物理防御和魔法防御提高5%；本次地牢有效。",
       "kind": "buff",
       "group": "tribute"
     },
@@ -1184,7 +1184,7 @@
       "name": "守望赐福",
       "icon": "⛨",
       "color": "#b8bdc8",
-      "description": "物理防御提高10%，魔法防御提高20%；本次地牢有效。",
+      "description": "物理防御提高10%，魔法防御提高10%；本次地牢有效。",
       "kind": "buff",
       "group": "tribute"
     },

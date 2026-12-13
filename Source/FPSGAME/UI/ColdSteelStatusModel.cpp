@@ -40,6 +40,8 @@ void UColdSteelStatusModel::EnsureStatCacheFresh() const
         CachedEquipmentBonusMap.Reset();
         CachedMaxHp = -1.0;
         CachedMaxMp = -1.0;
+        CachedRawMpRegen = -1.0;
+        CachedRawStaminaRegen = -1.0;
     }
 }
 double UColdSteelStatusModel::EquipmentBonus(FName Key) const
@@ -150,7 +152,8 @@ float UColdSteelStatusModel::Derived(FName Key) const
     {
         EnsureStatCacheFresh();
         if (CachedMaxHp < 0.0) CachedMaxHp = ResourceMaximum(Current, false);
-        return float(CachedMaxHp);
+        const double DungeonMaxHpPct = DungeonEffect(TEXT("maxHpPercent"));
+        return float(FMath::Max(1.0, FMath::FloorToDouble(CachedMaxHp * FMath::Max(0.1, 1.0 + DungeonMaxHpPct / 100.0))));
     }
     if (Key == TEXT("maxMp"))
     {
@@ -163,6 +166,29 @@ float UColdSteelStatusModel::Derived(FName Key) const
         const double BaseRegen = (1+TributeEffect(TEXT("hpRegenFlat"))+DungeonEffect(TEXT("hpRegenFlat")))*TributeEffect(TEXT("hpRegenPercent"))*(1.+DungeonEffect(TEXT("hpRegenPercent"))/100.)*(1.+ActiveMountAura().PlayerHealthRegenBonus);
         const double MaxHpPctPerSec = DungeonEffect(TEXT("hpRegenMaxHpPercent"));
         return float(BaseRegen + (MaxHpPctPerSec != 0. ? Derived(TEXT("maxHp")) * (MaxHpPctPerSec / 100.) : 0.));
+    }
+    if (Key == TEXT("mpRegen") || Key == TEXT("staminaRegen"))
+    {
+        EnsureStatCacheFresh();
+        if (CachedRawMpRegen < 0.0 || CachedRawStaminaRegen < 0.0)
+        {
+            auto Total=[&](FName AttrKey){return Attribute(AttrKey);};
+            const CoreCombatFormula::Attributes A{Total(TEXT("str")),Total(TEXT("dex")),Total(TEXT("intt")),
+                Total(TEXT("con")),Total(TEXT("wis")),Total(TEXT("luck"))};
+            const double AttributeScale=EffectiveAttributeMultiplier();
+            auto Raw=A;
+            Raw.Str-=(MasteryEffect(TEXT("machineGunMastery")).Strength+MasteryEffect(TEXT("heavyStrike")).Strength+MasteryEffect(TEXT("swordUppercut")).Strength+MasteryEffect(TEXT("whirlwind")).Strength)*AttributeScale;
+            Raw.Con-=MasteryEffect(TEXT("shotgunMastery")).Constitution*AttributeScale;
+            Raw.Dex-=(DexterousHandsEffect().Dexterity+PistolEffect().Dexterity+MasteryEffect(TEXT("bowMastery")).Dexterity)*AttributeScale;
+            Raw.Wis-=RifleEffect().Wisdom*AttributeScale*RuneboundHammer::AttributeMultiplier(Current,TEXT("wis"));
+            Raw.Luck-=CriticalStrikeEffect().Luck*AttributeScale;
+            const auto Resources=CoreCombatFormula::Player(Raw,Level);
+            CachedRawMpRegen=Resources.MpRegen;
+            CachedRawStaminaRegen=Resources.StaminaRegen;
+        }
+        if (Key == TEXT("mpRegen"))
+            return float((CachedRawMpRegen + TributeEffect(TEXT("mpRegenFlat")) + DungeonEffect(TEXT("mpRegenFlat")))*(1.+SetEffect(TEXT("mpRegenPercent")))*TributeEffect(TEXT("mpRegenPercent"))*(1+DungeonEffect(TEXT("mpRegenPercent"))/100.)*(1.+ActiveMountAura().PlayerManaRegenBonus));
+        return float(CachedRawStaminaRegen*SetEffect(Key)*TributeEffect(TEXT("staminaRegenPercent"))*(1+DungeonEffect(TEXT("staminaRegenPercent"))/100.)*LightningHaste::StaminaRegenMultiplier(RuntimePawn()));
     }
     auto Total=[&](FName Key){return Attribute(Key);};
     const CoreCombatFormula::Attributes A{Total(TEXT("str")),Total(TEXT("dex")),Total(TEXT("intt")),

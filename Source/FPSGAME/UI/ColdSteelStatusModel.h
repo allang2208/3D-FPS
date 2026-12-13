@@ -152,6 +152,8 @@ public:
     UFUNCTION(BlueprintCallable) bool ApplyDungeonEventCheckBuff(FName Id,const TMap<FName,float>& Effects,int32 CheckCharges);
     /** 当前生效中的随机事件判定成功率总加成（百分点，如 +15.0）。 */
     UFUNCTION(BlueprintPure) double EventCheckSuccessBonusPct() const;
+    UFUNCTION(BlueprintPure) double ConsumableEventCheckBonusPct() const;
+    UFUNCTION(BlueprintPure) double PersistentEventCheckBonusPct() const;
     /** 当前生效中的随机事件判定加成剩余次数。 */
     UFUNCTION(BlueprintPure) int32 EventCheckBonusCharges() const;
     /** 消耗 1 次随机事件判定加成次数（权威端掷骰后调用；归零自动移除并刷新状态栏）。 */
@@ -930,6 +932,8 @@ private:
     mutable TMap<FName, double> CachedEquipmentBonusMap;
     mutable double CachedMaxHp = -1.0;
     mutable double CachedMaxMp = -1.0;
+    mutable double CachedRawMpRegen = -1.0;
+    mutable double CachedRawStaminaRegen = -1.0;
     mutable FStatCacheKey CachedManaMultKey;
     mutable int32 CachedManaMultChain[2] = {-1, -1};
     mutable bool CachedManaMultFocus[2] = {false, false};

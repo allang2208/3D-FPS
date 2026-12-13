@@ -3,6 +3,7 @@
 #include "GameFramework/Actor.h"
 #include "DungeonRoomGate.generated.h"
 
+class UAudioComponent;
 class UBoxComponent;
 class UInstancedStaticMeshComponent;
 class UStaticMeshComponent;
@@ -52,6 +53,8 @@ private:
     float LastOpenFraction = -1.f;
     UPROPERTY() TArray<TObjectPtr<UBoxComponent>> FrameBlockers;
     UPROPERTY() TObjectPtr<UBoxComponent> EncounterBarrier;
+    UPROPERTY() TObjectPtr<UAudioComponent> GateMotionAudio;
+    int8 LastMotionDirection = 0;
     TSet<TWeakObjectPtr<UPrimitiveComponent>> InboundCapsules;
     void UpdateInboundAccess(bool bStartingLock = false);
     void ClearInboundAccess();

@@ -39,6 +39,8 @@ struct FDungeonAttributeCheckPreview
 	double AttrValue = 0.0;
 	double BaseRate = 20.0;
 	double RawRate = 20.0;
+	double ConsumableCheckBonusPct = 0.0;
+	double PersistentCheckBonusPct = 0.0;
 	double EventBuffBonusPct = 0.0;
 	double FinalRatePct = 20.0;
 };

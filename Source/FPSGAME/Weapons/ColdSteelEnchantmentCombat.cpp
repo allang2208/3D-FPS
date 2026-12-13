@@ -10,6 +10,7 @@
 #include "TimerManager.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "../Monsters/MonsterCombatComponent.h"
+#include "../Monsters/MonsterTraits.h"
 #include "../Monsters/BoundCongregate.h"
 #include "GunsmithSystem.h"
 
@@ -115,13 +116,14 @@ void ColdSteelCombat::OnHit(const FHitResult& Hit,AActor* Shooter,int32 Poison)
 }
 void ColdSteelCombat::OnHit(AActor* Target,AActor* Shooter,int32 Poison)
 {
-    if(!IsValid(Target)||Target==Shooter||Target->ActorHasTag(TEXT("Friendly"))||Target->ActorHasTag(TEXT("Companion"))||!Target->HasAuthority()||!Cast<APawn>(Target)||Poison<=0)return;
+    if(!IsValid(Target)||Target==Shooter||Target->ActorHasTag(TEXT("Friendly"))||Target->ActorHasTag(TEXT("Companion"))||!Target->HasAuthority()||!Cast<APawn>(Target)||Poison<=0||MonsterTraits::IsPoisonImmune(Target))return;
     auto* C=Target->FindComponentByClass<UColdSteelPoisonComponent>();if(!C){C=NewObject<UColdSteelPoisonComponent>(Target);Target->AddInstanceComponent(C);C->RegisterComponent();}C->AddStacks(Shooter,Poison);
 }
 void UColdSteelPoisonComponent::AddStacks(AActor* Source,int32 Amount)
 {
     if(!GetOwner()->HasAuthority()||Amount<=0)return;
     if(const auto* Status=GetOwner()->FindComponentByClass<UCombatStatusFormula>();Status&&Status->IsImmune())return;
+    if(MonsterTraits::IsPoisonImmune(GetOwner()))return;
     DecayTicks=FMath::Max(1,FMath::RoundToInt(5.f*UCombatStatusFormula::DebuffDurationMultiplier(GetOwner())));
     Stacks+=Amount;TicksLeft=DecayTicks;Shooter=Source;
     UStatusEffectsComponent::GetOrCreate(GetOwner())->SetTimed(TEXT("poison"),float(DecayTicks),Stacks);
@@ -134,6 +136,8 @@ void UColdSteelPoisonComponent::Pulse()
     // 中毒跳伤不进入硬直闸门（伤害类型不变，避免影响减伤结算）。
     auto Deal=[&](){ return UGameplayStatics::ApplyDamage(GetOwner(),Stacks,Instigator.Get(),Shooter.Get(),UCombatDirectDamage::StaticClass()); };
     if(auto* Combat=GetOwner()->FindComponentByClass<UMonsterCombatComponent>())Combat->ApplyHitWithReactionScale(0.f,Deal);else Deal();
+    // A damage threshold may cleanse this very pulse before ApplyDamage returns.
+    if(Stacks<=0)return;
     if(--TicksLeft<=0)
     {
         --Stacks;TicksLeft=DecayTicks;

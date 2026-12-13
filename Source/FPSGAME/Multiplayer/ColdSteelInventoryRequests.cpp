@@ -572,7 +572,21 @@ void AColdSteelPlayerState::ClientInventoryReplyChunk_Implementation(uint32 Sequ
         if(Decoded&&InventoryRequestPawn.Get()==GetPawn()&&(InitialOpen||Model->bWarehouseOpen))
             Model->ApplyNetworkContainerView(Reply,PendingInventoryRequest.Target);
         const bool QuietSwitch=PendingInventoryRequest.Action==EColdSteelInventoryAction::WeaponLoadout && PendingInventoryRequest.Item.IsEmpty();
-        if(!Applied||!Reply->bSuccess||(!QuietSwitch&&(PendingInventoryRequest.Action!=EColdSteelInventoryAction::ContainerOpen||PendingInventoryRequest.Count!=-1)))
+        if(PendingInventoryRequest.Action==EColdSteelInventoryAction::Shrine && Applied && Reply->bSuccess)
+        {
+            if(const auto* Run=UDungeonRunSubsystem::Get(GetWorld()); Run && !Run->GetShrineName().IsEmpty())
+            {
+                const FString NoticeTitle=Run->GetShrineBlessingName().IsEmpty()
+                    ? Run->GetShrineName()
+                    : FString::Printf(TEXT("%s · %s"),*Run->GetShrineName(),*Run->GetShrineBlessingName());
+                Model->PostNotice(NoticeTitle,Run->GetShrineDescription(),TEXT("✦"),3.6f,EColdSteelNoticeTone::Success);
+            }
+            else
+            {
+                Model->PostNotice(TEXT("神像赐福"),Reply->Message,TEXT("✦"),3.6f,EColdSteelNoticeTone::Success);
+            }
+        }
+        else if(!Applied||!Reply->bSuccess||(!QuietSwitch&&(PendingInventoryRequest.Action!=EColdSteelInventoryAction::ContainerOpen||PendingInventoryRequest.Count!=-1)))
             Model->PostNotice(PendingInventoryRequest.Action==EColdSteelInventoryAction::Building?TEXT("建造"):TEXT("联机物品操作"),
                 Applied?Reply->Message:TEXT("结果正在重新同步"));
     }

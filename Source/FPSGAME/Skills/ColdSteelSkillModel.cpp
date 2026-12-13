@@ -22,6 +22,7 @@
 #include "../Combat/CoreCombatFormula.h"
 #include "../Combat/CombatFormulaRuntime.h"
 #include "../Monsters/MonsterCombatComponent.h"
+#include "../Monsters/MonsterTraits.h"
 #include "../Monsters/WildlifeAnimal.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "../Monsters/WolfMonster.h"
@@ -117,13 +118,13 @@ float UColdSteelStatusModel::DodgeStaminaCost(int32 AtLevel) const
 }
 bool UColdSteelStatusModel::TrainDodge(int32 Amount)
 {
-    if(Amount<=0||DodgeProgress().Level>=DodgeSkill.MaxLevel)return false;
+    if(Amount<=0||!IsSkillLearned(DodgeSkill.Id)||DodgeProgress().Level>=DodgeSkill.MaxLevel)return false;
     // 进度型修炼与命中修炼同口径：实时档案立即更新，写盘交给定时自动存档。
     SyncRuntime();auto P=Snapshot();ColdSteelSkills::AddExperience(P,DodgeSkill,Amount);return StageTraining(MoveTemp(P));
 }
 bool UColdSteelStatusModel::TrainDexterousHands(int32 Amount)
 {
-    if(Amount<=0||DexterousHandsProgress().Level>=DexterousHandsSkill.MaxLevel)return false;
+    if(Amount<=0||!IsSkillLearned(DexterousHandsSkill.Id)||DexterousHandsProgress().Level>=DexterousHandsSkill.MaxLevel)return false;
     SyncRuntime();auto P=Snapshot();ColdSteelSkills::AddExperience(P,DexterousHandsSkill,Amount);return StageTraining(MoveTemp(P));
 }
 FColdSteelSkillProgress UColdSteelStatusModel::QuickCombatProgress() const
@@ -744,7 +745,7 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
     {
         if(Shot.AmmoBleedStacks>0)
             UCombatStatusFormula::GetOrAdd(Victim)->AddBleedingHit(Shooter,Shot.AmmoBleedStacks,Hit);
-        if(Shot.AmmoPoisonStacks>0)
+        if(Shot.AmmoPoisonStacks>0&&!MonsterTraits::IsPoisonImmune(Victim))
         {
             auto* Poison=Victim->FindComponentByClass<UMaggotPoisonComponent>();
             if(!Poison){Poison=NewObject<UMaggotPoisonComponent>(Victim);Victim->AddInstanceComponent(Poison);Poison->RegisterComponent();}
