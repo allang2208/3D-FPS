@@ -11,6 +11,8 @@
 #include "NiagaraSystem.h"
 #include "AKMSovietCalibration.h"
 #include "A762WeaponAssets.h"
+#include "A762EMRail.h"
+#include "A762Amethyst.h"
 #include "LMG201WeaponAssets.h"
 #include "PKMLowpolyWeaponAssets.h"
 #include "ASH12WeaponAssets.h"
@@ -42,15 +44,30 @@
 using namespace WeaponFXRuntime;
 namespace WeaponFX
 {
+    // Relative to the existing live controls. The enchanted helix and NPCs keep their own scale.
+    constexpr float FinePixelScale=.45f;    // 1.8 px at the stock setting
+    constexpr float FineHaloScale=.68f;     // 1.90 times the core
+    constexpr float FineMinCM=.24f;
+    constexpr float FineMaxCM=12.f;
+    constexpr float FineScopedMaxCM=6.f;
+
     constexpr float RedRidgeHoldSeconds = .12f;
     constexpr float RedRidgeFadeSeconds = .20f;
     constexpr float RedRidgeLifetime = RedRidgeHoldSeconds + RedRidgeFadeSeconds;
+    constexpr float EMRailHoldSeconds = .04f;
+    constexpr float EMRailFadeSeconds = .10f;
+    constexpr float EMRailLifetime = EMRailHoldSeconds + EMRailFadeSeconds;
+    constexpr float AmethystHoldSeconds = .045f;
+    constexpr float AmethystFadeSeconds = .115f;
+    constexpr float AmethystLifetime = AmethystHoldSeconds + AmethystFadeSeconds;
 
     void SetRedRidgeOpacity(FFPSWeaponFXTracer& Tracer)
     {
-        const float Opacity=FMath::SmoothStep(0.f,1.f,(RedRidgeLifetime-Tracer.FlashAge)/RedRidgeFadeSeconds);
+        const float Lifetime = Tracer.bAmethystBeam ? AmethystLifetime : (Tracer.bEMRailBeam ? EMRailLifetime : RedRidgeLifetime);
+        const float FadeSeconds = Tracer.bAmethystBeam ? AmethystFadeSeconds : (Tracer.bEMRailBeam ? EMRailFadeSeconds : RedRidgeFadeSeconds);
+        const float Opacity=FMath::SmoothStep(0.f,1.f,(Lifetime-Tracer.FlashAge)/FadeSeconds);
         Tracer.Material->SetScalarParameterValue(TEXT("Opacity"),Opacity);
-        Tracer.TrailMaterial->SetScalarParameterValue(TEXT("Opacity"),.48f*Opacity);
+        Tracer.TrailMaterial->SetScalarParameterValue(TEXT("Opacity"),(Tracer.bAmethystBeam?.54f:Tracer.bEMRailBeam?.58f:.48f)*Opacity);
     }
 
     // 生成一次螺旋管（含法线与 UV）：法线必须正确，材质用 NormalWS 做侧面衰减。
@@ -136,6 +153,38 @@ namespace WeaponFX
         return Mesh;
     }
 }
+bool UFPSWeaponFXComponent::UsesFineTracer(const FFPSWeaponFXTracer& T) const
+{
+    return (!bTracersOnly || bMountedTracers) && !T.bConverged && !T.bRedRidgeBeam;
+}
+
+float UFPSWeaponFXComponent::TracerFadeTime(const FFPSWeaponFXTracer& T) const
+{
+    return FMath::Clamp(TracerLingerSeconds.GetValueOnGameThread(),0.f,2.f)*(UsesFineTracer(T)?.5f:1.f);
+}
+
+void UFPSWeaponFXComponent::PlayWorldTracer(const FVector& Start,const FVector& End,float VisualSpeedCM,bool bConverged)
+{
+    if(!bReady || !bMountedTracers || !TracerMaterial || !GetWorld())return;
+    const FVector Span=End-Start;
+    const float Distance=static_cast<float>(Span.Size());
+    if(!FMath::IsFinite(Distance) || Distance<.1f || !FMath::IsFinite(VisualSpeedCM) || VisualSpeedCM<=0.f)return;
+    auto* T=AcquireTracer(INDEX_NONE);
+    if(!T)return;
+    T->bConverged=bConverged;
+    T->bFlash=false;
+    T->Direction=Span/Distance;
+    T->TraveledCM=FMath::Min(Distance,VisualSpeedCM*FMath::Max(GetWorld()->GetDeltaSeconds(),.001f));
+    T->ReplayRemainingCM=Distance-T->TraveledCM;
+    T->ReplaySpeedCM=VisualSpeedCM;
+    T->Head=Start+T->Direction*T->TraveledCM;
+    T->Length=FMath::Min(T->TraveledCM,TracerMaxLengthCM());
+    T->LastUpdateFrame=GFrameCounter;
+    ++TracerSegments;
+    LastTracerEnd=End;
+    ApplyTracerTransform(*T);
+}
+
 void UFPSWeaponFXComponent::OnTracerSegment(const FVector& Start,const FVector& End,bool bConverged)
 {
     if(!bReady||!TracerMaterial)return;
@@ -189,9 +238,12 @@ void UFPSWeaponFXComponent::OnTracerSegment(int32 RoundId,const FVector& Start,c
     ApplyTracerTransform(*T);
 }
 
-void UFPSWeaponFXComponent::SpawnRedRidgeBeam(FVector Start,const FVector& End,float ShotAge)
+void UFPSWeaponFXComponent::SpawnRedRidgeBeam(FVector Start,const FVector& End,float ShotAge,EWeaponTracerStyle Style)
 {
-    if(!TracerMaterial || !ConvergedMaterial || GetNetMode()==NM_DedicatedServer || ShotAge>=WeaponFX::RedRidgeLifetime)
+    const bool bAmethyst=Style==EWeaponTracerStyle::Amethyst;
+    const bool bEMRail=Style==EWeaponTracerStyle::EMRail;
+    const float MaxLifetime=bAmethyst?WeaponFX::AmethystLifetime:(bEMRail?WeaponFX::EMRailLifetime:WeaponFX::RedRidgeLifetime);
+    if(!TracerMaterial || !ConvergedMaterial || GetNetMode()==NM_DedicatedServer || ShotAge>=MaxLifetime)
         return;
     // A wall can be closer than the cosmetic muzzle, especially with a long
     // muzzle attachment. In that pose there is no exposed forward beam.
@@ -214,11 +266,13 @@ void UFPSWeaponFXComponent::SpawnRedRidgeBeam(FVector Start,const FVector& End,f
     const double Length=Span.Size();
     if(!FMath::IsFinite(Length) || Length<.1)return;
 
-    auto* T=AcquireTracer(INDEX_NONE);
+    auto* T=AcquireTracer(INDEX_NONE, true);
     if(!T)return;
     EnsureTrail(*T);
     T->bFlash=true;
     T->bRedRidgeBeam=true;
+    T->bEMRailBeam=bEMRail;
+    T->bAmethystBeam=bAmethyst;
     T->FlashAge=FMath::Max(0.f,ShotAge);
     T->LastUpdateFrame=GFrameCounter;
     T->Head=End;
@@ -226,7 +280,7 @@ void UFPSWeaponFXComponent::SpawnRedRidgeBeam(FVector Start,const FVector& End,f
     ++TracerSegments;
     LastTracerEnd=End;
 
-    float CoreWidth=1.1f;
+    float CoreWidth=.72f;
     if(Viewer && PC)
     {
         int32 W=0,H=0;
@@ -234,7 +288,7 @@ void UFPSWeaponFXComponent::SpawnRedRidgeBeam(FVector Start,const FVector& End,f
         const FVector Eye=Viewer->GetCameraLocation();
         const double Depth=FVector::Dist(Eye,FMath::ClosestPointOnSegment(Eye,Start,End));
         if(W>0)
-            CoreWidth=FMath::Clamp(static_cast<float>(2.3*Depth*FMath::Tan(FMath::DegreesToRadians(Viewer->GetFOVAngle()*.5f))/W),CoreWidth,6.f);
+            CoreWidth=FMath::Clamp(static_cast<float>(2.3*Depth*FMath::Tan(FMath::DegreesToRadians(Viewer->GetFOVAngle()*.5f))/W),CoreWidth,4.5f);
     }
     const auto Along=FRotationMatrix::MakeFromZ(Span).ToQuat();
     const FVector Center=(Start+End)*.5;
@@ -243,27 +297,72 @@ void UFPSWeaponFXComponent::SpawnRedRidgeBeam(FVector Start,const FVector& End,f
         T->Material=UMaterialInstanceDynamic::Create(ConvergedMaterial,T->Mesh);
         T->Mesh->SetMaterial(0,T->Material);
     }
-    T->Mesh->SetWorldTransform(FTransform(Along,Center,FVector(CoreWidth,CoreWidth,Length)*.01));
-    T->Material->SetVectorParameterValue(TEXT("Tint"),FLinearColor(1.f,.022f,.014f));
-    T->Material->SetScalarParameterValue(TEXT("Emission"),4.f);
-    T->HaloMesh->SetVisibility(false);
+    const float EffectiveCoreWidth=(bEMRail||bAmethyst)?CoreWidth*.78f:CoreWidth;
+    T->Mesh->SetWorldTransform(FTransform(Along,Center,FVector(EffectiveCoreWidth,EffectiveCoreWidth,Length)*.01));
+    T->Material->SetVectorParameterValue(TEXT("Tint"),bAmethyst?FLinearColor(1.0f,.84f,.58f):(bEMRail?FLinearColor(.26f,.92f,1.f):FLinearColor(1.f,.022f,.014f)));
+    T->Material->SetScalarParameterValue(TEXT("Emission"),bAmethyst?4.2f:(bEMRail?4.6f:4.f));
+    if(T->HaloMesh && T->HaloMesh->IsVisible())T->HaloMesh->SetVisibility(false);
 
-    const float GlowWidth=CoreWidth*2.8f;
+    const float GlowWidth=EffectiveCoreWidth*(bAmethyst?2.32f:(bEMRail?2.1f:2.2f));
     T->TrailMesh->SetWorldTransform(FTransform(Along,Center,FVector(GlowWidth,GlowWidth,Length)*.01));
-    T->TrailMaterial->SetVectorParameterValue(TEXT("Tint"),FLinearColor(1.f,.002f,.007f));
-    T->TrailMaterial->SetScalarParameterValue(TEXT("Emission"),1.65f);
+    T->TrailMaterial->SetVectorParameterValue(TEXT("Tint"),bAmethyst?FLinearColor(.58f,.12f,1.f):(bEMRail?FLinearColor(.04f,.52f,1.f):FLinearColor(1.f,.002f,.007f)));
+    T->TrailMaterial->SetScalarParameterValue(TEXT("Emission"),bAmethyst?2.05f:(bEMRail?1.9f:1.65f));
     T->TrailMaterial->SetScalarParameterValue(TEXT("LengthCM"),T->Length);
     T->TrailMaterial->SetScalarParameterValue(TEXT("NearFadeCM"),2.f);
     WeaponFX::SetRedRidgeOpacity(*T);
-    T->TrailMesh->SetVisibility(true);
+    if(!T->TrailMesh->IsVisible())T->TrailMesh->SetVisibility(true);
+
+    // Fine drifting amethyst crystal light-dust motes along the bullet trajectory (prewarmed isolated spark pool!)
+    if (bAmethyst && CardMesh && FlashMaterial && (!bTracersOnly || bMountedTracers))
+    {
+        const FVector Dir = Span / FMath::Max(1.0, Length);
+        const float DustReach = FMath::Min(static_cast<float>(Length), 1800.f);
+        const int32 MoteCount = FMath::Clamp(FMath::FloorToInt(DustReach / 260.f), 2, 4);
+        for (int32 I = 0; I < MoteCount; ++I)
+        {
+            if (FFPSWeaponFXParticle* P = Acquire(WeaponFX::Spark, CardMesh, FlashMaterial))
+            {
+                const float Dist = FMath::Lerp(48.f, DustReach * 0.92f, (static_cast<float>(I) + FMath::FRandRange(0.15f, 0.85f)) / static_cast<float>(MoteCount));
+                P->Position = Start + Dir * Dist + FMath::VRand() * FMath::FRandRange(1.8f, 5.5f);
+                P->Velocity = Dir * FMath::FRandRange(22.f, 55.f) + FMath::VRand() * 24.f + FVector(0.f, 0.f, 12.f);
+                P->Acceleration = FVector(0.f, 0.f, -38.f);
+                P->Lifetime = FMath::FRandRange(0.20f, 0.34f);
+                const float Sz = FMath::FRandRange(0.55f, 1.05f);
+                P->Size = FVector(Sz, Sz * 1.45f, 1.f);
+                P->Rotation.Roll = FMath::FRandRange(-180.f, 180.f);
+                const bool bGoldDust = (I % 3 == 0);
+                P->Material->SetVectorParameterValue(TEXT("Tint"), bGoldDust ? FLinearColor(1.f, 0.84f, 0.44f) : FLinearColor(0.76f, 0.22f, 1.f));
+                P->Material->SetScalarParameterValue(TEXT("Emission"), 3.4f);
+                P->Opacity = 0.82f;
+                ApplyParticleTransform(*P);
+            }
+        }
+    }
 }
 
-FFPSWeaponFXTracer* UFPSWeaponFXComponent::AcquireTracer(int32 RoundId)
+FFPSWeaponFXTracer* UFPSWeaponFXComponent::AcquireTracer(int32 RoundId, bool bBeamMode)
 {
     if(RoundId!=INDEX_NONE)
         for(FFPSWeaponFXTracer& T:Tracers)
             if(T.bActive&&!T.bFlash&&T.RoundId==RoundId)return &T;
-    FFPSWeaponFXTracer* Result=Tracers.FindByPredicate([](const FFPSWeaponFXTracer& T){return !T.bActive;});
+    // Warm the same materials that the pooled slot will actually display (ConvergedMaterial directly for Beam guns!).
+    UMaterialInterface* DefaultStreak=(bBeamMode && ConvergedMaterial) ? ConvergedMaterial.Get()
+        : ((!bTracersOnly || bMountedTracers) && FineTracerMaterial ? FineTracerMaterial.Get() : TracerMaterial.Get());
+    FFPSWeaponFXTracer* Result=nullptr;
+    if(bBeamMode)
+    {
+        Result=Tracers.FindByPredicate([DefaultStreak](const FFPSWeaponFXTracer& T){
+            return !T.bActive && T.TrailMesh && T.Material && T.Material->Parent==DefaultStreak;
+        });
+    }
+    else
+    {
+        Result=Tracers.FindByPredicate([DefaultStreak](const FFPSWeaponFXTracer& T){
+            return !T.bActive && T.Material && T.Material->Parent==DefaultStreak;
+        });
+    }
+    if(!Result)
+        Result=Tracers.FindByPredicate([](const FFPSWeaponFXTracer& T){return !T.bActive;});
     if(!Result)
     {
         if(Tracers.Num()>=MaxTracers)
@@ -284,10 +383,13 @@ FFPSWeaponFXTracer* UFPSWeaponFXComponent::AcquireTracer(int32 RoundId)
             Result->Mesh->SetGenerateOverlapEvents(false);
             Result->Mesh->SetCastShadow(false);
             Result->Mesh->bReceivesDecals=false;
+            Result->Mesh->bVisibleInRayTracing=false;
+            Result->Mesh->bAffectDynamicIndirectLighting=false;
+            Result->Mesh->bAffectDistanceFieldLighting=false;
             Result->Mesh->SetCanEverAffectNavigation(false);
-            Result->Mesh->RegisterComponent();
             Result->Mesh->SetStaticMesh(CylinderMesh);
-            Result->Material=UMaterialInstanceDynamic::Create(TracerMaterial,Result->Mesh);
+            Result->Mesh->RegisterComponent();
+            Result->Material=UMaterialInstanceDynamic::Create(DefaultStreak,Result->Mesh);
             Result->Mesh->SetMaterial(0,Result->Material);
             Result->HaloMesh=NewObject<UStaticMeshComponent>(GetOwner());
             GetOwner()->AddInstanceComponent(Result->HaloMesh);
@@ -296,35 +398,48 @@ FFPSWeaponFXTracer* UFPSWeaponFXComponent::AcquireTracer(int32 RoundId)
             Result->HaloMesh->SetGenerateOverlapEvents(false);
             Result->HaloMesh->SetCastShadow(false);
             Result->HaloMesh->bReceivesDecals=false;
+            Result->HaloMesh->bVisibleInRayTracing=false;
+            Result->HaloMesh->bAffectDynamicIndirectLighting=false;
+            Result->HaloMesh->bAffectDistanceFieldLighting=false;
             Result->HaloMesh->SetCanEverAffectNavigation(false);
-            Result->HaloMesh->RegisterComponent();
             Result->HaloMesh->SetStaticMesh(CylinderMesh);
-            Result->HaloMaterial=UMaterialInstanceDynamic::Create(TracerMaterial,Result->HaloMesh);
+            Result->HaloMesh->SetVisibility(false);
+            Result->HaloMesh->RegisterComponent();
+            Result->HaloMaterial=UMaterialInstanceDynamic::Create(DefaultStreak,Result->HaloMesh);
             Result->HaloMesh->SetMaterial(0,Result->HaloMaterial);
         }
     }
     Result->bActive=true;
     Result->RoundId=RoundId;
     Result->TraveledCM=0.f;
+    Result->ReplayRemainingCM=0.f;
+    Result->ReplaySpeedCM=0.f;
     Result->FlashAge=0.f;
     Result->LingerAge=0.f;
     Result->Head=FVector::ZeroVector;
-    Result->Mesh->SetStaticMesh(CylinderMesh);
-    if(!Result->Material)Result->Material=UMaterialInstanceDynamic::Create(TracerMaterial,Result->Mesh);
-    Result->Mesh->SetMaterial(0,Result->Material);
-    Result->Mesh->SetVisibility(true);
-    Result->Material->SetVectorParameterValue(TEXT("Tint"),WeaponFX::TracerTint);
-    Result->Material->SetScalarParameterValue(TEXT("Emission"),WeaponFX::TracerEmission);
-    Result->Material->SetScalarParameterValue(TEXT("Opacity"),1.f);
-    if(Result->HaloMesh)
+    if(Result->Mesh->GetStaticMesh()!=CylinderMesh)Result->Mesh->SetStaticMesh(CylinderMesh);
+    if(!Result->Material || Result->Material->Parent!=DefaultStreak)
     {
-        Result->HaloMesh->SetStaticMesh(CylinderMesh);
-        if(!Result->HaloMaterial)Result->HaloMaterial=UMaterialInstanceDynamic::Create(TracerMaterial,Result->HaloMesh);
-        Result->HaloMesh->SetMaterial(0,Result->HaloMaterial);
-        Result->HaloMesh->SetVisibility(true);
-        Result->HaloMaterial->SetVectorParameterValue(TEXT("Tint"),WeaponFX::TracerTint);
-        Result->HaloMaterial->SetScalarParameterValue(TEXT("Emission"),TracerHaloEmission.GetValueOnGameThread());
-        Result->HaloMaterial->SetScalarParameterValue(TEXT("Opacity"),1.f);
+        Result->Material=UMaterialInstanceDynamic::Create(DefaultStreak,Result->Mesh);
+        Result->Mesh->SetMaterial(0,Result->Material);
+    }
+    else if(Result->Mesh->GetMaterial(0)!=Result->Material)Result->Mesh->SetMaterial(0,Result->Material);
+    if(!Result->Mesh->IsVisible())Result->Mesh->SetVisibility(true);
+    if(!bBeamMode)
+    {
+        Result->Material->SetVectorParameterValue(TEXT("Tint"),WeaponFX::TracerTint);
+        Result->Material->SetScalarParameterValue(TEXT("Emission"),WeaponFX::TracerEmission);
+        Result->Material->SetScalarParameterValue(TEXT("Opacity"),1.f);
+        if(Result->HaloMesh)
+        {
+            if(Result->HaloMesh->GetStaticMesh()!=CylinderMesh)Result->HaloMesh->SetStaticMesh(CylinderMesh);
+            if(!Result->HaloMaterial)Result->HaloMaterial=UMaterialInstanceDynamic::Create(DefaultStreak,Result->HaloMesh);
+            if(Result->HaloMesh->GetMaterial(0)!=Result->HaloMaterial)Result->HaloMesh->SetMaterial(0,Result->HaloMaterial);
+            if(!Result->HaloMesh->IsVisible())Result->HaloMesh->SetVisibility(true);
+            Result->HaloMaterial->SetVectorParameterValue(TEXT("Tint"),WeaponFX::TracerTint);
+            Result->HaloMaterial->SetScalarParameterValue(TEXT("Emission"),TracerHaloEmission.GetValueOnGameThread());
+            Result->HaloMaterial->SetScalarParameterValue(TEXT("Opacity"),1.f);
+        }
     }
     SetComponentTickEnabled(true);
     return Result;
@@ -336,12 +451,14 @@ void UFPSWeaponFXComponent::ReleaseTracer(FFPSWeaponFXTracer& T)
     T.bFlash=false;
     T.bConverged=false;
     T.bRedRidgeBeam=false;
+    T.bEMRailBeam=false;
+    T.bAmethystBeam=false;
     T.LingerAge=0.f;
     T.RoundId=INDEX_NONE;
-    if(T.Mesh)T.Mesh->SetVisibility(false);
-    if(T.HaloMesh)T.HaloMesh->SetVisibility(false);
-    if(T.SpiralMesh)T.SpiralMesh->SetVisibility(false);
-    if(T.TrailMesh)T.TrailMesh->SetVisibility(false);
+    if(IsValid(T.Mesh) && T.Mesh->IsVisible())T.Mesh->SetVisibility(false);
+    if(IsValid(T.HaloMesh) && T.HaloMesh->IsVisible())T.HaloMesh->SetVisibility(false);
+    if(IsValid(T.SpiralMesh) && T.SpiralMesh->IsVisible())T.SpiralMesh->SetVisibility(false);
+    if(IsValid(T.TrailMesh) && T.TrailMesh->IsVisible())T.TrailMesh->SetVisibility(false);
 }
 
 void UFPSWeaponFXComponent::EnsureSpiral(FFPSWeaponFXTracer& T,float Turns,float CoilRadiusCM,float ThicknessCM)
@@ -356,6 +473,9 @@ void UFPSWeaponFXComponent::EnsureSpiral(FFPSWeaponFXTracer& T,float Turns,float
         T.SpiralMesh->SetGenerateOverlapEvents(false);
         T.SpiralMesh->SetCastShadow(false);
         T.SpiralMesh->bReceivesDecals=false;
+        T.SpiralMesh->bVisibleInRayTracing=false;
+        T.SpiralMesh->bAffectDynamicIndirectLighting=false;
+        T.SpiralMesh->bAffectDistanceFieldLighting=false;
         T.SpiralMesh->SetCanEverAffectNavigation(false);
         T.SpiralMesh->SetTangentsType(EDynamicMeshComponentTangentsMode::AutoCalculated);
         T.SpiralMesh->RegisterComponent();
@@ -389,6 +509,9 @@ void UFPSWeaponFXComponent::EnsureTrail(FFPSWeaponFXTracer& T)
     T.TrailMesh->SetGenerateOverlapEvents(false);
     T.TrailMesh->SetCastShadow(false);
     T.TrailMesh->bReceivesDecals=false;
+    T.TrailMesh->bVisibleInRayTracing=false;
+    T.TrailMesh->bAffectDynamicIndirectLighting=false;
+    T.TrailMesh->bAffectDistanceFieldLighting=false;
     T.TrailMesh->SetCanEverAffectNavigation(false);
     T.TrailMesh->SetTangentsType(EDynamicMeshComponentTangentsMode::AutoCalculated);
     T.TrailMesh->RegisterComponent();
@@ -412,7 +535,9 @@ void UFPSWeaponFXComponent::ApplyTracerTransform(FFPSWeaponFXTracer& T)
         if(T.HaloMesh)T.HaloMesh->SetVisibility(false);
         return;
     }
-    UMaterialInterface* BeamMaterial=T.bConverged&&ConvergedMaterial?ConvergedMaterial.Get():TracerMaterial.Get();
+    const bool bFine=UsesFineTracer(T);
+    UMaterialInterface* BeamMaterial=T.bConverged&&ConvergedMaterial?ConvergedMaterial.Get():
+        (bFine && FineTracerMaterial ? FineTracerMaterial.Get() : TracerMaterial.Get());
     // A pooled slot can alternate between ordinary and enchanted rounds. Rebind
     // only on that transition, never recreate the MID every frame.
     if(T.Material->Parent!=BeamMaterial)
@@ -427,7 +552,12 @@ void UFPSWeaponFXComponent::ApplyTracerTransform(FFPSWeaponFXTracer& T)
     }
     // Head on the round, tail Length behind it: the dash always covers the most recent
     // stretch of the real path, so it can never leave the bore or pierce a wall behind it.
-    const FVector Tail=T.Head-T.Direction*T.Length;
+    const float Linger=TracerFadeTime(T);
+    const float Fade=T.bFlash?FMath::Clamp(1.f-T.FlashAge/WeaponFX::TracerFlashSeconds,0.f,1.f)
+        :(T.LingerAge>0.f&&Linger>0.f?FMath::Clamp(1.f-T.LingerAge/Linger,0.f,1.f):1.f);
+    // During the last few frames the tail closes towards the head, leaving no stationary rod.
+    const float VisibleLength=bFine?T.Length*(.26f+.74f*Fade):T.Length;
+    const FVector Tail=T.Head-T.Direction*VisibleLength;
     int32 ViewWidth=1920,ViewHeight=1080;
     if(bWorldGun)
     {
@@ -446,9 +576,12 @@ void UFPSWeaponFXComponent::ApplyTracerTransform(FFPSWeaponFXTracer& T)
         FMath::Clamp(ViewFOV,5.f,150.f)*.5f))/(ViewWidth>0?ViewWidth:1920);
     // Screen-size compensation, with separate convergence clearance below.
     const float WidthScale=T.bConverged?FMath::Clamp(TracerConvergedWidth.GetValueOnGameThread(),1.f,6.f):1.f;
-    float Diameter=FMath::Clamp(PixelWidth*FMath::Clamp(TracerWidthPixels.GetValueOnGameThread(),.2f,16.f)*WidthScale,
-        WeaponFX::TracerMinDiameterCM*WidthScale,
-        (ShouldHideCasings()?WeaponFX::TracerScopedDiameterMaxCM:WeaponFX::TracerDiameterMaxCM)*WidthScale);
+    const float PixelTarget=FMath::Clamp(TracerWidthPixels.GetValueOnGameThread(),.2f,16.f);
+    const bool bScoped=ShouldHideCasings();
+    float Diameter=bFine?FMath::Clamp(PixelWidth*PixelTarget*WeaponFX::FinePixelScale,WeaponFX::FineMinCM,
+        bScoped?WeaponFX::FineScopedMaxCM:WeaponFX::FineMaxCM):
+        FMath::Clamp(PixelWidth*PixelTarget*WidthScale,WeaponFX::TracerMinDiameterCM*WidthScale,
+            (bScoped?WeaponFX::TracerScopedDiameterMaxCM:WeaponFX::TracerDiameterMaxCM)*WidthScale);
     if(T.bConverged)
     {
         const float CoilRadius=FMath::Clamp(TracerConvergedSpiralRadiusCM.GetValueOnGameThread(),1.f,120.f);
@@ -457,18 +590,15 @@ void UFPSWeaponFXComponent::ApplyTracerTransform(FFPSWeaponFXTracer& T)
         Diameter=FMath::Min(Diameter,FMath::Max(.5f,FMath::Min(
             TracerConvergedMaxWidthCM.GetValueOnGameThread(),2.f*CoilRadius-TubeWidth-2.f)));
     }
-    T.Mesh->SetWorldLocationAndRotation(Center,FRotationMatrix::MakeFromZ(T.Head-Tail).Rotator());
-    T.Mesh->SetWorldScale3D(FVector(Diameter,Diameter,FMath::Max(1.f,T.Length))/100.f);
-    // Colour and brightness are re-applied every frame so console changes show up on streaks
-    // that are already flying instead of only on the next shot.
-    FLinearColor Tint=WeaponFX::TracerTint;
-    ParseTracerTint(T.bConverged?TracerConvergedTint.GetValueOnGameThread():TracerTintSetting.GetValueOnGameThread(),Tint);
+    const FQuat Along=FRotationMatrix::MakeFromZ(T.Direction).ToQuat();
+    T.Mesh->SetWorldTransform(FTransform(Along,Center,FVector(Diameter,Diameter,FMath::Max(1.f,VisibleLength))/100.f));
+    // Colour and brightness are re-applied every frame from a zero-allocation CVar cache
+    // so live console changes show up without heap-parsing strings per tracer per frame.
+    const FLinearColor Tint=CachedTracerTint(T.bConverged);
     T.Material->SetVectorParameterValue(TEXT("Tint"),Tint);
     T.Material->SetScalarParameterValue(TEXT("Emission"),FMath::Clamp(
-        T.bConverged?TracerConvergedEmission.GetValueOnGameThread():TracerEmissionScale.GetValueOnGameThread(),0.f,20.f));
-    const float Linger=FMath::Clamp(TracerLingerSeconds.GetValueOnGameThread(),0.f,2.f);
-    const float Opacity=T.bFlash?FMath::Clamp(1.f-T.FlashAge/WeaponFX::TracerFlashSeconds,0.f,1.f)
-        :(T.LingerAge>0.f&&Linger>0.f?FMath::Clamp(1.f-T.LingerAge/Linger,0.f,1.f):1.f);
+        T.bConverged?TracerConvergedEmission.GetValueOnGameThread():TracerEmissionScale.GetValueOnGameThread()*(bFine?.84f:1.f),0.f,20.f));
+    const float Opacity=bFine?Fade*Fade:Fade;
     T.Material->SetScalarParameterValue(TEXT("Opacity"),Opacity);
     // 曳光段自己的淡出走完就先隐藏：光柱拖尾比它活得久，同一格里还要继续淡。
     const bool bDashVisible=Opacity>.002f;
@@ -478,15 +608,14 @@ void UFPSWeaponFXComponent::ApplyTracerTransform(FFPSWeaponFXTracer& T)
     if(T.HaloMesh&&T.HaloMaterial)
     {
         const float HaloScale=FMath::Clamp(TracerHaloWidth.GetValueOnGameThread(),0.f,6.f)
-            *(T.bConverged?FMath::Clamp(TracerConvergedHaloScale.GetValueOnGameThread(),1.f,4.f):1.f);
-        const float HaloEmission=FMath::Clamp(TracerHaloEmission.GetValueOnGameThread(),0.f,20.f)*(T.bConverged?.35f:1.f);
+            *(T.bConverged?FMath::Clamp(TracerConvergedHaloScale.GetValueOnGameThread(),1.f,4.f):(bFine?WeaponFX::FineHaloScale:1.f));
+        const float HaloEmission=FMath::Clamp(TracerHaloEmission.GetValueOnGameThread(),0.f,20.f)*(T.bConverged?.35f:bFine?.34f:1.f);
         const bool bHalo=bDashVisible&&HaloScale>1.001f&&HaloEmission>0.f;
         T.HaloMesh->SetVisibility(bHalo);
         if(bHalo)
         {
             const float HaloDiameter=Diameter*HaloScale;
-            T.HaloMesh->SetWorldLocationAndRotation(Center,FRotationMatrix::MakeFromZ(T.Head-Tail).Rotator());
-            T.HaloMesh->SetWorldScale3D(FVector(HaloDiameter,HaloDiameter,FMath::Max(1.f,T.Length))/100.f);
+            T.HaloMesh->SetWorldTransform(FTransform(Along,Center,FVector(HaloDiameter,HaloDiameter,FMath::Max(1.f,VisibleLength))/100.f));
             T.HaloMaterial->SetVectorParameterValue(TEXT("Tint"),Tint);
             T.HaloMaterial->SetScalarParameterValue(TEXT("Emission"),HaloEmission);
             T.HaloMaterial->SetScalarParameterValue(TEXT("Opacity"),Opacity);
@@ -508,7 +637,6 @@ void UFPSWeaponFXComponent::ApplyTracerTransform(FFPSWeaponFXTracer& T)
             const double Now=(GetWorld()?GetWorld()->GetTimeSeconds():0.0)-(T.bFlash?T.FlashAge:T.LingerAge);
             const float SpinDeg=FMath::Fmod(static_cast<float>(Now)
                 *FMath::Clamp(TracerConvergedSpiralSpin.GetValueOnGameThread(),-3600.f,3600.f)+T.RoundId*37.f,360.f);
-            const FQuat Along=FRotationMatrix::MakeFromZ(T.Head-Tail).ToQuat();
             T.SpiralMesh->SetVisibility(true);
             T.SpiralMesh->SetWorldLocationAndRotation(T.Head,
                 (Along*FQuat(FVector::UpVector,FMath::DegreesToRadians(SpinDeg))).Rotator());
@@ -607,27 +735,35 @@ void UFPSWeaponFXComponent::UpdateTracerLights()
             else if(Distance<PickDistance[1]){PickDistance[1]=Distance;Pick[1]=I;}
         }
     }
-    FLinearColor LightColor=WeaponFX::TracerTint;
-    ParseTracerTint(TracerTintSetting.GetValueOnGameThread(),LightColor);
-    FLinearColor ConvergedLightColor=FLinearColor::White;
-    ParseTracerTint(TracerConvergedTint.GetValueOnGameThread(),ConvergedLightColor);
+    const FLinearColor LightColor=CachedTracerTint(false);
+    const FLinearColor ConvergedLightColor=CachedTracerTint(true);
     for(int32 Slot=0;Slot<Slots;++Slot)
     {
         if(Pick[Slot]==INDEX_NONE)
         {
             // Park the slot without creating components for a weapon that is not firing.
-            if(Slot<TracerLights.Num()&&TracerLights[Slot]!=nullptr)TracerLights[Slot]->SetVisibility(false);
+            if(Slot<TracerLights.Num()&&TracerLights[Slot]!=nullptr&&TracerLights[Slot]->IsVisible())
+                TracerLights[Slot]->SetVisibility(false);
             continue;
         }
         UPointLightComponent* Light=EnsureTracerLight(Slot);
         const FFPSWeaponFXTracer& T=Tracers[Pick[Slot]];
         Light->SetWorldLocation(T.Head-T.Direction*(T.Length*.35f));
-        Light->SetAttenuationRadius(Radius);
+        if(!FMath::IsNearlyEqual(CachedTracerLightRadius[Slot],Radius,.5f))
+        {
+            CachedTracerLightRadius[Slot]=Radius;
+            Light->SetAttenuationRadius(Radius);
+        }
         // 汇聚弹的随弹光跟着段一起转白并略增亮：白色光带扫过地面比加亮度更能读出"这一发不一样"。
         const bool bConverged=T.bConverged;
         Light->SetIntensity(bConverged?Lumens*FMath::Clamp(TracerConvergedLightScale.GetValueOnGameThread(),1.f,4.f):Lumens);
-        Light->SetLightColor(bConverged?ConvergedLightColor:LightColor);
-        Light->SetVisibility(true);
+        const FLinearColor& TargetColor=bConverged?ConvergedLightColor:LightColor;
+        if(!CachedTracerLightColor[Slot].Equals(TargetColor,1e-3f))
+        {
+            CachedTracerLightColor[Slot]=TargetColor;
+            Light->SetLightColor(TargetColor);
+        }
+        if(!Light->IsVisible())Light->SetVisibility(true);
     }
 }
 
@@ -659,7 +795,8 @@ void UFPSWeaponFXComponent::TickTracers(float DeltaTime)
         if(T.bRedRidgeBeam)
         {
             if(T.LastUpdateFrame!=GFrameCounter)T.FlashAge+=DeltaTime;
-            if(T.FlashAge>=WeaponFX::RedRidgeLifetime)
+            const float BeamLifetime=T.bAmethystBeam?WeaponFX::AmethystLifetime:(T.bEMRailBeam?WeaponFX::EMRailLifetime:WeaponFX::RedRidgeLifetime);
+            if(T.FlashAge>=BeamLifetime)
             {
                 ReleaseTracer(T);
                 ++ExpiredTracerSegments;
@@ -672,11 +809,19 @@ void UFPSWeaponFXComponent::TickTracers(float DeltaTime)
             &&TracerTrailEmission.GetValueOnGameThread()>0.f
             ?FMath::Clamp(TracerTrailLingerSeconds.GetValueOnGameThread(),0.f,3.f)
                 +FMath::Clamp(TracerTrailFadeSeconds.GetValueOnGameThread(),0.f,3.f):0.f;
-        const float StreakHold=FMath::Max(FMath::Clamp(TracerLingerSeconds.GetValueOnGameThread(),0.f,2.f),
-            TrailLinger);
+        const float StreakHold=FMath::Max(TracerFadeTime(T),TrailLinger);
+        if(T.ReplayRemainingCM>0.f && T.LastUpdateFrame!=GFrameCounter)
+        {
+            const float Step=FMath::Min(T.ReplayRemainingCM,T.ReplaySpeedCM*DeltaTime);
+            T.Head+=T.Direction*Step;
+            T.ReplayRemainingCM-=Step;
+            T.TraveledCM+=Step;
+            T.Length=FMath::Min(T.TraveledCM,FMath::Clamp(Step,TracerBaseLengthCM(),TracerMaxLengthCM()));
+            T.LastUpdateFrame=GFrameCounter;
+        }
         if (T.bFlash)
         {
-            T.FlashAge += DeltaTime;
+            if(!UsesFineTracer(T) || T.LastUpdateFrame!=GFrameCounter)T.FlashAge += DeltaTime;
             if (T.FlashAge >= FMath::Max(WeaponFX::TracerFlashSeconds,TrailLinger))
             { ReleaseTracer(T); ++ExpiredTracerSegments; continue; }
         }

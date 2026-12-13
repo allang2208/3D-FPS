@@ -459,6 +459,7 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
             }
             else {
             Delta(C,TEXT("子弹物理伤害"),(S.FirearmPhysicalDamageMultiplier-1.)*100.,TEXT("%"));
+            Delta(C,TEXT("物理护甲穿透"),S.FirearmArmorPenetration*100.,TEXT("%"));
             Delta(C,ColdSteelWeaponText::CriticalBonus,S.FirearmCriticalDamageBonus*100.,TEXT("%"));
             Delta(C,ColdSteelWeaponText::BaseDamageModifier,S.Damage-B.Damage,TEXT(""));Delta(C,ColdSteelWeaponText::Capacity,S.Capacity-B.Capacity,TEXT("发"));
             Delta(C,ColdSteelWeaponText::ADS,(S.ADS-B.ADS)*1000,TEXT("ms"),true);Delta(C,TEXT("射击间隔"),(S.Interval-B.Interval)*1000,TEXT("ms"),true);
@@ -892,8 +893,8 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
             Row(Main,DF::CriticalBonus,TEXT("+")+N(CritBonus*100)+DF::CriticalBonus.Unit);
         // 武器自带护甲穿透（物品定义 innate_armor_penetration）：与弹种穿透分开显示，
         // 结算时按「改造 + 附魔 + 自带 + 弹种」相加后 clamp 到 100%。
-        if(const double InnatePenetration=ColdSteelInventory::Number(I,TEXT("innate_armor_penetration"));InnatePenetration>0)
-            Row(Main,TEXT("护甲穿透"),N(InnatePenetration*100)+TEXT("% 物理防御"));
+        if(const double InnatePenetration=ColdSteelInventory::Number(I,TEXT("innate_armor_penetration"))+S.FirearmArmorPenetration;InnatePenetration>0)
+            Row(Main,TEXT("护甲穿透"),N(FMath::Min(InnatePenetration,1.)*100)+TEXT("% 物理防御"));
         // 要害伤害：物品自带（innate_weakpoint_percent）与步枪精通合并显示；机枪没有精通要害项。
         double Weakpoint=ColdSteelInventory::Number(I,TEXT("innate_weakpoint_percent"));
         if(Model&&ColdSteelSkills::IsRifle(&I))Weakpoint+=Model->RifleEffect().WeakpointPercent;

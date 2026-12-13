@@ -1,5 +1,5 @@
-#include "ColdSteelDetailRules.h"
 #include "ColdSteelItemTooltip.h"
+#include "ColdSteelDetailRules.h"
 #include "ColdSteelDisclosureIndicator.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelWeaponIcons.h"
@@ -182,11 +182,14 @@ void UColdSteelItemTooltip::RefreshIcon()
         Icon->SetVisibility(ESlateVisibility::HitTestInvisible);MissingIcon->SetVisibility(ESlateVisibility::Collapsed);return;
     }
     FString CatalogName=Item->Definition;
-    if(Live&&Item->Definition==M249WeaponAssets::Definition)
+    if(Live)
     {
-        const auto* Guns=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
-        const FString Variant=UColdSteelWeaponIcons::CatalogVariantIcon(Item->Definition,Guns->Installed(*Item));
-        if(!Variant.IsEmpty())CatalogName=Variant;
+        if(const auto* Guns=GetGameInstance()->GetSubsystem<UGunsmithSystem>())
+        {
+            const FString Variant=UColdSteelWeaponIcons::CatalogVariantIcon(Item->Definition,Guns->Installed(*Item));
+            if(!Variant.IsEmpty()&&FPaths::FileExists(FPaths::ProjectContentDir()/TEXT("ColdSteelData/Icons")/(Variant+TEXT(".png"))))
+                CatalogName=Variant;
+        }
     }
     const FString Path=Live?TEXT("Icons/")+CatalogName+TEXT(".png"):Presentation.Icon;
     if(!Path.IsEmpty()&&!TextureCache.Contains(Path))

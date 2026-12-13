@@ -20,6 +20,8 @@
 #include "../Weapons/FPSBallisticsComponent.h"
 #include "../Weapons/FPSWeaponFXComponent.h"
 #include "../Weapons/GunsmithSystem.h"
+#include "../Weapons/ColdSteelEnchantmentCombat.h"
+#include "../UI/ColdSteelEnhancementSystem.h"
 #include "../Weapons/LMG201WeaponAssets.h"
 #include "../Weapons/M16WeaponAssets.h"
 #include "../Weapons/M249WeaponAssets.h"
@@ -265,6 +267,11 @@ FSmartTurretWeaponStats AVillageSmartTurret::ComputeWeaponStats(const FColdSteel
         GunStats.Spread = ColdSteelInventory::Number(Item, TEXT("spread_mult"), 2.);
     }
 
+    Out.TracerStyle=WeaponTracerStyle::FromParts(Item.Definition,Parts);
+    if(Out.TracerStyle==EWeaponTracerStyle::Standard && GI &&
+        ColdSteelCombat::Convergence(GI->GetSubsystem<UColdSteelEnhancementSystem>(),&Item).Enabled)
+        Out.TracerStyle=EWeaponTracerStyle::Convergence;
+
     const int32 RDamage = Rank(Ranks, Index(SmartTurret, TurretDamage));
     const int32 RFeed = Rank(Ranks, Index(SmartTurret, TurretFeed));
     const int32 ROptics = Rank(Ranks, Index(SmartTurret, TurretOptics));
@@ -376,7 +383,7 @@ FString AVillageSmartTurret::ComputeWeaponVisualKey(const FColdSteelItem& Item)
 void AVillageSmartTurret::BeginPlay()
 {
     Super::BeginPlay();
-    if (WeaponFX) WeaponFX->InitializeWorldTracers();
+    if (WeaponFX) WeaponFX->InitializeWorldTracers(true);
     EnsureVisualAssembly();
     if (HasAuthority() && !bRestoredFromSave && WorldId.IsValid() && PlacedId.IsValid())
     {
@@ -536,7 +543,8 @@ void AVillageSmartTurret::RebuildMountedGunVisual()
     if (WeaponFX)
     {
         const FSmartTurretWeaponStats Stats = ComputeWeaponStats(MountedWeapon, GI, CurrentAllRanks());
-        WeaponFX->InitializeWorldTracers();
+        WeaponFX->InitializeWorldTracers(true);
+        WeaponFX->PrepareMountedTracerStyle(Stats.TracerStyle);
         WeaponFX->SetWorldGunType(FName(*MountedWeapon.Definition), false, false, FTransform::Identity);
         WeaponFX->SetWorldGunSuppressed(Stats.bSuppressed);
     }
@@ -1085,15 +1093,16 @@ void AVillageSmartTurret::FireRound(const FSmartTurretWeaponStats& Stats, const 
             nullptr,
             Stats.WeaponEffectiveRangeCm,
             &MountedWeapon,
-            false,
+            Stats.TracerStyle==EWeaponTracerStyle::Convergence,
             false,
             FireSequence,
             1,
             Stats.BonusPierce,
-            Stats.CritDamageMultiplier);
+            Stats.CritDamageMultiplier,
+            !WeaponTracerStyle::IsBeam(Stats.TracerStyle));
     }
 
-    MulticastShotFX(Start, AimDir, Stats.bSuppressed, uint8(FMath::Min(255, Pellets)));
+    MulticastShotFX(Start, AimDir, Stats.bSuppressed, static_cast<uint8>(Stats.TracerStyle));
 
     if (CurrentAmmo <= 0)
     {
@@ -1101,7 +1110,7 @@ void AVillageSmartTurret::FireRound(const FSmartTurretWeaponStats& Stats, const 
     }
 }
 
-void AVillageSmartTurret::MulticastShotFX_Implementation(FVector_NetQuantize MuzzlePos, FVector_NetQuantizeNormal AimDir, bool bSuppressed, uint8 FiredPellets)
+void AVillageSmartTurret::MulticastShotFX_Implementation(FVector_NetQuantize MuzzlePos, FVector_NetQuantizeNormal AimDir, bool bSuppressed, uint8 VisualStyle)
 {
     if (GetNetMode() == NM_DedicatedServer || GetHealth() <= 0.f || MountedWeapon.Definition.IsEmpty()) return;
     SlideRecoilOffset = TurretMaxRecoilSlideCm;
@@ -1126,12 +1135,17 @@ void AVillageSmartTurret::MulticastShotFX_Implementation(FVector_NetQuantize Muz
             ? MountedGunMesh->GetComponentTransform().TransformPosition(CosmeticMuzzleInMesh.GetValue())
             : FVector(MuzzlePos);
         const FTransform ShotXform(AimDir.Rotation(), VisualStart);
-        WeaponFX->OnShotAtMuzzle(false, ShotXform, 1.f, 0.f);
-        if (!HasAuthority())
+        const auto Style=static_cast<EWeaponTracerStyle>(VisualStyle);
+        const bool bBeam=WeaponTracerStyle::IsBeam(Style);
+        FVector TracerEnd=VisualStart;
+        float ReplaySpeed=0.f;
+        if (bBeam || !HasAuthority())
         {
             const FVector Dir = FVector(AimDir).GetSafeNormal();
-            const float TraceLen = FMath::Min(GetCurrentWeaponStats().EffectiveScanRangeCm, 5500.f);
-            FVector TracerEnd = FVector(MuzzlePos) + Dir * TraceLen;
+            const auto ReplayStats=GetCurrentWeaponStats();
+            ReplaySpeed=ReplayStats.BulletSpeedCm;
+            const float TraceLen=ReplayStats.EffectiveScanRangeCm;
+            TracerEnd = FVector(MuzzlePos) + Dir * TraceLen;
             if (UWorld* World = GetWorld())
             {
                 FFPSAttackQuery Q(SCENE_QUERY_STAT(SmartTurretClientTracer), false, this);
@@ -1142,8 +1156,12 @@ void AVillageSmartTurret::MulticastShotFX_Implementation(FVector_NetQuantize Muz
                     TracerEnd = Hit.ImpactPoint;
                 }
             }
-            WeaponFX->OnTracerSegment(VisualStart, TracerEnd, false);
         }
+        WeaponFX->OnShotAtMuzzle(false,ShotXform,1.f,0.f,bBeam?&TracerEnd:nullptr,Style);
+        // The host already draws flight segments. Other viewers replay just one
+        // local streak per event and never create another gameplay round.
+        if(!HasAuthority() && !bBeam)
+            WeaponFX->PlayWorldTracer(VisualStart,TracerEnd,ReplaySpeed,Style==EWeaponTracerStyle::Convergence);
     }
     if (IsValid(CachedFireSound))
     {

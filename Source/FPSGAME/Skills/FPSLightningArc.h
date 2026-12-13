@@ -24,10 +24,11 @@ public:
     void InitializeColumn(UStaticMesh* RibbonMesh,UStaticMesh* IrisMesh,UMaterialInterface* BeamMaterial,UMaterialInterface* IrisMaterial,const FVector& Start,const FVector& End,const FLightningCast& Spell,float ChargeRatio=1.f,float WidthScale=1.f);
     /** 天罚神雷终结天柱：三层错角体积化交叉 ribbon + 顶部云眼自然羽化融合材质（无浮空虹膜环、无平切三角帽）。 */
     void InitializeJudgmentColumn(UStaticMesh* RibbonMesh,UMaterialInterface* BeamMaterial,const FVector& Start,const FVector& End,const FLightningCast& Spell,float WidthScale=1.f);
-    void InitializeBladeArc(UNiagaraSystem* System,USceneComponent* BladeAnchor,float Length,int32 Seed);
+    void InitializeBladeArc(UNiagaraSystem* System,USceneComponent* BladeAnchor,float Length,int32 Seed,bool bFirstPersonOnly=true,float CustomRadiusCM=0.f,FLinearColor CustomLightColor=FLinearColor(.42f,.28f,1.f),float CustomBaseLight=60.f);
     /** 雷云附着闪电：复刻闪电魔法 NS_LightningChain，本地非复制挂接云底，随角色 XYZ 同步移动且不随镜头偏航旋转。 */
     void InitializeCloudArc(UNiagaraSystem* System,USceneComponent* CloudAnchor,const FVector& LocalStart,const FVector& LocalEnd,const FLightningCast& Spell,float Width=.55f,float Brightness=52.f,bool bDetail=true,float DownBow=0.f);
     float BladeFlash() const;
+    float BladeLightFactor() const;
     void SetBladeLightVisible(bool bVisible);
     virtual void Tick(float Delta) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;

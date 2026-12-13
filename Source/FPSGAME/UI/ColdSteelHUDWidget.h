@@ -663,4 +663,14 @@ private:
     float HotbarLayoutScale=0.f;
     int32 HotbarLayoutMode=INDEX_NONE;
     bool bHotbarLayoutHasSpecial=false;
+    // AKM Legendary Gun Shield bottom energy bar (2026-12-13): appended to preserve reflection offsets.
+    UPROPERTY(Transient) TObjectPtr<UCanvasPanelSlot> GunShieldSlot;
+    UPROPERTY(Transient) TObjectPtr<class UGridPanel> GunShieldBarGrid;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> GunShieldGlyphSize;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> GunShieldMeterSize;
+    UPROPERTY(Transient) TObjectPtr<class UColdSteelResourceMeter> GunShieldMeter;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> GunShieldValueText;
+    TSharedPtr<class SColdSteelVitalsGlyph> GunShieldGlyphWidget;
+    FIntPoint DisplayedGunShield = FIntPoint(-1, -1);
+    int32 DisplayedGunShieldMode = -1;
 };

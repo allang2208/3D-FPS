@@ -26,6 +26,7 @@
 #include "../Weapons/MeleeGuardComponent.h"
 #include "../Weapons/TangDaoGuardComponent.h"
 #include "../Weapons/PanChiGuardComponent.h"
+#include "../Weapons/AKMGunShieldComponent.h"
 #include "Engine/DamageEvents.h"
 #include "Engine/GameInstance.h"
 #include "GameFramework/ProjectileMovementComponent.h"
@@ -158,6 +159,11 @@ float AFPSGAMECharacter::TakeDamage(float DamageAmount, const FDamageEvent& Dama
     }
     if(!Direct)
     {
+        if(auto* GunShield=FindComponentByClass<UAKMGunShieldComponent>(); GunShield && DamageAmount>0.f)
+        {
+            DamageAmount=GunShield->AbsorbFrontAttack(DamageAmount,DamageEvent,EventInstigator,DamageCauser,Type);
+            if(DamageAmount<=0.f)return 0.f;
+        }
         if(Guard&&Guard->IsGuarding())DamageAmount=Guard->ResolveGuardDamage(DamageAmount,Type,EventInstigator,DamageCauser);
         auto* Shield=UOffhandShieldComponent::Find(this);
         auto* PS=GetPlayerState<AColdSteelPlayerState>();

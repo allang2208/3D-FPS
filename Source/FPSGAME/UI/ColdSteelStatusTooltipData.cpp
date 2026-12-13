@@ -6,6 +6,8 @@
 #include "../Production/RuneboundHammerTuning.h"
 #include "../Skills/FPSIceArmorComponent.h"
 #include "../Skills/LightningHasteSpeed.h"
+#include "../Weapons/A762Amethyst.h"
+#include "../Weapons/A762AmethystComponent.h"
 #include "../Weapons/JingangRuneComponent.h"
 #include "../Weapons/MeleeWeaponStats.h"
 #include "../Weapons/ShieldStats.h"
@@ -330,6 +332,10 @@ void ColdSteelStatusTooltip::BuildSpec(
             if (FMath::Abs(MeleeCrit) > 0.01) Out.Breakdown.Add({ TEXT("近战武器暴击率"), FmtSigned(MeleeCrit, 0, TEXT("%")), ColdSteelStatusTooltip::ERowTone::Positive });
             if (HasteCrit > 0.01) Out.Breakdown.Add({ TEXT("雷霆疾行增益"), FmtSigned(HasteCrit, 0, TEXT("%")), ColdSteelStatusTooltip::ERowTone::Gold });
             if (FoodCrit > 0.01) Out.Breakdown.Add({ TEXT("菜肴暴击率增益"), FmtSigned(FoodCrit, 1, TEXT("%")), ColdSteelStatusTooltip::ERowTone::Gold });
+            if (const auto* Am = UA762AmethystComponent::From(Model); Am && Am->CritRateBonusPercent() > 0.01f)
+            {
+                Out.Breakdown.Add({ TEXT("魔力紫水晶（5层）"), FmtSigned(Am->CritRateBonusPercent(), 0, TEXT("%")), ColdSteelStatusTooltip::ERowTone::Gold });
+            }
             Out.Formulas.Add(TEXT("随机暴击率 = max(0, 暴击率 - 目标暴击抵抗)；头部要害可独立触发暴击。"));
             return;
         }
@@ -381,6 +387,10 @@ void ColdSteelStatusTooltip::BuildSpec(
             if (PistolMul > 1.001f) Out.Breakdown.Add({ TEXT("手枪精通持械提速"), FString::Printf(TEXT("+%.0f%%"), (PistolMul - 1.f) * 100.f), ColdSteelStatusTooltip::ERowTone::Positive });
             if (MGMul < 0.999f) Out.Breakdown.Add({ TEXT("机枪持械减速"), FString::Printf(TEXT("-%.0f%%"), (1.f - MGMul) * 100.f), ColdSteelStatusTooltip::ERowTone::Negative });
             if (FoodMul > 1.001f) Out.Breakdown.Add({ TEXT("饮品移速增益"), FString::Printf(TEXT("+%.0f%%"), (FoodMul - 1.f) * 100.f), ColdSteelStatusTooltip::ERowTone::Positive });
+            if (const auto* Am = UA762AmethystComponent::From(Model); Am && Am->MoveSpeedMultiplier() > 1.001f)
+            {
+                Out.Breakdown.Add({ TEXT("魔力紫水晶（20层）"), FString::Printf(TEXT("+%.0f%%"), (Am->MoveSpeedMultiplier() - 1.f) * 100.f), ColdSteelStatusTooltip::ERowTone::Gold });
+            }
             Out.Formulas.Add(TEXT("读取角色当前步行/冲刺配置上限并乘持械与饮品倍率；不含滑铲、开镜或过渡状态。"));
             return;
         }
@@ -411,11 +421,17 @@ void ColdSteelStatusTooltip::BuildSpec(
             Out.Kicker = TEXT("核心资源 · 魔法与回蓝");
             const float Regen = Model->Derived(TEXT("mpRegen"));
             const auto Aura = Model->ActiveMountAura();
-            Out.Badge = FString::Printf(TEXT("恢复 +%.2f/秒"), Regen);
+            const auto* Am = UA762AmethystComponent::From(Model);
+            const float AmDrain = (Am && Am->ShouldDrainMana() && !Model->HasInfiniteMana())
+                ? (A762Amethyst::ZeroStackManaDrainPerSecond * static_cast<float>(Model->Derived(TEXT("maxMp")))) : 0.f;
+            const float NetRegen = Regen - AmDrain;
+            Out.Badge = (NetRegen >= 0.f) ? FString::Printf(TEXT("恢复 +%.2f/秒"), NetRegen) : FString::Printf(TEXT("流失 %.2f/秒"), NetRegen);
+            if (NetRegen < 0.f) Out.bBadgeDanger = true;
             Out.Breakdown.Add({ TEXT("基础回蓝（1 + 精神×0.08 + 智力×0.02）"), FString::Printf(TEXT("%.2f/秒"), 1.0 + Model->Attribute(TEXT("wis")) * 0.08 + Model->Attribute(TEXT("intt")) * 0.02), ColdSteelStatusTooltip::ERowTone::Neutral });
             const double DungMpRegenPct = Model->DungeonEffect(TEXT("mpRegenPercent"));
             if (FMath::Abs(DungMpRegenPct) > 0.01) Out.Breakdown.Add({ TEXT("地牢自然回复倍率"), FmtSigned(DungMpRegenPct, 0, TEXT("%")), DungMpRegenPct > 0 ? ColdSteelStatusTooltip::ERowTone::Positive : ColdSteelStatusTooltip::ERowTone::Negative });
             if (Aura.PlayerManaRegenBonus > 0.001f) Out.Breakdown.Add({ TEXT("灵驹坐骑光环"), FString::Printf(TEXT("+%.0f%%"), Aura.PlayerManaRegenBonus * 100.f), ColdSteelStatusTooltip::ERowTone::Gold });
+            if (AmDrain > 0.001f) Out.Breakdown.Add({ TEXT("魔力紫水晶（0层渴求）"), FString::Printf(TEXT("-1%%最大魔法/秒（-%.2f/秒）"), AmDrain), ColdSteelStatusTooltip::ERowTone::Negative });
             Out.Formulas.Add(TEXT("魔法上限 = (100 + 精神×10 + 智力×5 + (等级-1)×10) × (1 + 装备最大魔法%) + 固定加成；战斗中持续恢复。"));
             return;
         }
@@ -487,6 +503,10 @@ void ColdSteelStatusTooltip::BuildSpec(
             if (HandMul > 1.001) Out.Breakdown.Add({ TEXT("巧手技能乘区"), FString::Printf(TEXT("%.2f×"), HandMul), ColdSteelStatusTooltip::ERowTone::Positive });
             if (FMath::Abs(EqMul - 1.0) > 0.001) Out.Breakdown.Add({ TEXT("装备换弹词缀"), FString::Printf(TEXT("%.2f×"), EqMul), EqMul > 1.0 ? ColdSteelStatusTooltip::ERowTone::Positive : ColdSteelStatusTooltip::ERowTone::Negative });
             if (FMath::Abs(ShieldReloadMul - 1.0) > 0.001) Out.Breakdown.Add({ TEXT("副手盾牌换弹乘区"), FString::Printf(TEXT("%.2f×"), ShieldReloadMul), ShieldReloadMul > 1.0 ? ColdSteelStatusTooltip::ERowTone::Positive : ColdSteelStatusTooltip::ERowTone::Negative });
+            if (const auto* Am = UA762AmethystComponent::From(Model); Am && Am->ReloadSpeedMultiplier() > 1.001f)
+            {
+                Out.Breakdown.Add({ TEXT("魔力紫水晶（15层）"), FString::Printf(TEXT("%.2f×"), Am->ReloadSpeedMultiplier()), ColdSteelStatusTooltip::ERowTone::Gold });
+            }
             Out.Formulas.Add(TEXT("实际换弹耗时 = 基础耗时 ÷ (敏捷 × 巧手 × 装备 × 盾牌 × 附魔/改造)，普通与空仓换弹同步生效。"));
             return;
         }
@@ -505,7 +525,11 @@ void ColdSteelStatusTooltip::BuildSpec(
         if (Key == TEXT("moveMul"))
         {
             Out.Kicker = TEXT("行动明细 · 综合移速倍率");
-            Out.Formulas.Add(TEXT("综合手枪精通提速、机枪持械减速与食物饮品移速增益后的最终移动倍率。"));
+            if (const auto* Am = UA762AmethystComponent::From(Model); Am && Am->MoveSpeedMultiplier() > 1.001f)
+            {
+                Out.Breakdown.Add({ TEXT("魔力紫水晶（20层）"), FString::Printf(TEXT("+%.0f%%"), (Am->MoveSpeedMultiplier() - 1.f) * 100.f), ColdSteelStatusTooltip::ERowTone::Gold });
+            }
+            Out.Formulas.Add(TEXT("综合手枪精通提速、机枪持械减速、食物饮品与武器改造移速增益后的最终移动倍率。"));
             return;
         }
 

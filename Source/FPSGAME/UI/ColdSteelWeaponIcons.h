@@ -26,6 +26,7 @@ public:
     bool Supports(const FColdSteelItem& Item) const;
     FString Key(const FColdSteelItem& Item) const;
     static FString CatalogVariantIcon(const FString& Definition,const TMap<FString,FString>& Installed);
+    static TMap<FString,FString> CatalogExportParts(const FColdSteelItem& Item);
     FString Request(const FColdSteelItem& Item,bool bJustModified=false);
     const FSlateBrush* Find(const FColdSteelItem& Item) const;
     const FSlateBrush* FindRecipe(const FString& Recipe) const;
@@ -35,7 +36,7 @@ public:
     FFPSIconTaskState GetPerformanceState() const;
 #if WITH_EDITOR
     /** Author a base catalog PNG with the same assembly and materials as live inventory icons. */
-    bool ExportCatalogIcon(const FString& Definition,const FString& Filename,const FString& BladePart=FString());
+    bool ExportCatalogIcon(const FString& Definition,const FString& Filename,const FString& BladePart=FString(),const TMap<FString,FString>* PartOverrides=nullptr);
 #endif
 private:
     struct FJob {FColdSteelItem Item;FString Key;double RequestedSeconds=0.0;int32 DeferredAttempts=0;double RetryAfterSeconds=0.0;bool bJustModified=false;};

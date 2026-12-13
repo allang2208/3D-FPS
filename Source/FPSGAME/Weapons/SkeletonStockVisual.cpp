@@ -151,7 +151,9 @@ void AFPSGAMECharacter::SetGunsmithStock(const FString& Variant)
         bool HasFactorySection=false;
         for(const auto& Material:Asset->GetMaterials())HasFactorySection|=IsFactoryStock(Material.MaterialSlotName.ToString());
         if(!HasFactorySection){UE_LOG(LogTemp,Error,TEXT("TACTICAL_STOCK: factory section missing on %s"),*Asset->GetPathName());return;}
-        auto* FittedStockMesh=LoadObject<UStaticMesh>(nullptr,*LegendaryTacticalStock::MeshPath(ActiveInventoryWeaponDefinition));
+        const FString StockAssetPath=(AKMSoviet::Matches(Rifle)&&AKMRedRidge::InstalledOn(Rifle)&&AKMRedRidge::PlateFreeStockPath(Variant))
+            ?FString(AKMRedRidge::PlateFreeStockPath(Variant)):LegendaryTacticalStock::MeshPath(ActiveInventoryWeaponDefinition);
+        auto* FittedStockMesh=LoadObject<UStaticMesh>(nullptr,*StockAssetPath);
         if(!FittedStockMesh){UE_LOG(LogTemp,Error,TEXT("TACTICAL_STOCK: fitted mesh missing for %s"),*ActiveInventoryWeaponDefinition);return;}
         if(!StockAttachment)
         {
@@ -219,6 +221,10 @@ void AFPSGAMECharacter::SetGunsmithStock(const FString& Variant)
             StockPath=AKM?TEXT("/Game/Weapons/CoreStock20260914/Meshy0914005605/AKM/SM_CoreStock.SM_CoreStock"):TEXT("/Game/Weapons/CoreStock20260914/Meshy0914005605/M4/SM_CoreStock.SM_CoreStock");
         else if(Tactical)
             StockPath=AKM?AKMBlackFalcon::StockPath:TEXT("/Game/Weapons/TacticalTelescopicStock20260914/M4/SM_TacticalTelescopicStock.SM_TacticalTelescopicStock");
+        if(RedRidge&&!ShiftFactoryWood)
+        {
+            if(const TCHAR* PlateFree=AKMRedRidge::PlateFreeStockPath(Variant))StockPath=PlateFree;
+        }
         if(ShiftFactoryWood)StockPath=AKMRedRidge::FactoryStockPath;
         auto* StockMesh=LoadObject<UStaticMesh>(nullptr,Stock416?*AR416Furniture::MeshPath(ActiveInventoryWeaponDefinition,Variant):LMG201?*LMG201Attachments::MeshPath(Variant):SVD?*SVDAttachments::MeshPath(Variant):PKM?*PKMAttachments::MeshPath(Variant):A762?*A762Attachments::MeshPath(Variant):bUseM16?*M16Attachments::MeshPath(Variant):CheekRest?ASH12WeaponAssets::CheekRestMeshPath:(bUseQBZ191?*QBZ191Attachments::MeshPath(Variant):StockPath));
         if(!StockMesh){UE_LOG(LogTemp,Error,TEXT("SKELETON_STOCK: mesh missing"));return;}

@@ -82,4 +82,5 @@ extern TAutoConsoleVariable<float> TracerTrailMaxLengthCM;
 extern TAutoConsoleVariable<float> TracerTrailFadePower;
 extern TAutoConsoleVariable<int32> TracerDiag;
 bool ParseTracerTint(const FString& Text,FLinearColor& Out);
+FLinearColor CachedTracerTint(bool bConverged);
 }

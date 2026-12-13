@@ -2,6 +2,8 @@
 #include "MeleeToughnessTuning.h"
 #include "RedRidgeFireball.h"
 #include "../Weapons/AKMRedRidge.h"
+#include "../Weapons/A762EMRail.h"
+#include "../Weapons/A762Amethyst.h"
 #include "../Weapons/Bow/EclipseBowMark.h"
 #include "../Weapons/PojunGrip.h"
 #include "../Weapons/Kukri/KukriWeaponComponent.h"
@@ -259,6 +261,11 @@ FColdSteelSkillShot ColdSteelSkills::Snapshot(AActor* Shooter,const FColdSteelIt
                 {
                     Shot.bRedRidgeFireballOnKill=I->Definition==AKMRedRidge::Weapon
                         &&Installed.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id;
+                    Shot.bA762EMRailLightning=I->Definition==A762EMRail::Weapon
+                        &&Installed.FindRef(A762EMRail::Slot)==A762EMRail::Id;
+                    Shot.bA762AmethystEnergy=I->Definition==A762Amethyst::Weapon
+                        &&Installed.FindRef(A762Amethyst::Slot)==A762Amethyst::Id;
+                    Shot.ArmorPenetration=FMath::Clamp(Shot.ArmorPenetration+float(Stats.FirearmArmorPenetration),0.f,1.f);
                     Shot.CriticalDamageBonus+=float(Stats.FirearmCriticalDamageBonus);
                     Shot.FirearmCriticalStunSeconds=float(Stats.CriticalStunSeconds);
                 }
@@ -402,8 +409,12 @@ float ColdSteelSkills::ApplyHit(AActor* Shooter,const FHitResult& Hit,float Dama
         }
         auto* RedRidgeShooter=Shot.bRedRidgeFireballOnKill&&!Shot.bMelee&&!Shot.bMeleeStrike
             &&Shooter->HasAuthority()&&Hit.GetActor()?Cast<AFPSGAMECharacter>(Shooter):nullptr;
+        auto* EMRailShooter=Shot.bA762EMRailLightning&&!Shot.bMelee&&!Shot.bMeleeStrike&&!Shot.bRicochet
+            &&Shooter->HasAuthority()&&Hit.GetActor()?Cast<AFPSGAMECharacter>(Shooter):nullptr;
+        auto* AmethystShooter=Shot.bA762AmethystEnergy&&!Shot.bMelee&&!Shot.bMeleeStrike
+            &&Shooter->HasAuthority()&&Hit.GetActor()?Cast<AFPSGAMECharacter>(Shooter):nullptr;
         // Some actors destroy their root during the lethal TakeDamage call.
-        const FVector LastVictimLocation=RedRidgeShooter?Hit.GetActor()->GetActorLocation():FVector::ZeroVector;
+        const FVector LastVictimLocation=(RedRidgeShooter||EMRailShooter)?Hit.GetActor()->GetActorLocation():FVector::ZeroVector;
         FWeaponDamageResult& Contact=Result?*Result:Receipt;
         const float Applied=M->ApplySkillWeaponHit(Shooter,Hit,EffectiveDamage,Direction,EffectiveShot,&Contact,PairedHeavy);
         if(RedRidgeShooter&&Contact.bCritical&&Contact.bKilled)
@@ -411,6 +422,16 @@ float ColdSteelSkills::ApplyHit(AActor* Shooter,const FHitResult& Hit,float Dama
             AActor* Victim=Hit.GetActor();
             const FVector DeathLocation=IsValid(Victim)&&Victim->GetRootComponent()?Victim->GetActorLocation():LastVictimLocation;
             RedRidgeFireball::ExplodeAtDeath(*RedRidgeShooter,DeathLocation,Victim);
+        }
+        if(EMRailShooter&&(Contact.bKilled||(Contact.bCritical&&Applied>0.f)))
+        {
+            AActor* Victim=Hit.GetActor();
+            const FVector ImpactLocation=IsValid(Victim)&&Victim->GetRootComponent()?Victim->GetActorLocation():LastVictimLocation;
+            A762EMRail::HandleBulletHit(EMRailShooter,M,Victim,ImpactLocation,Contact.bCritical,Contact.bKilled);
+        }
+        if(AmethystShooter&&Contact.bKilled)
+        {
+            A762Amethyst::HandleBulletKill(AmethystShooter,M,Hit.GetActor());
         }
         BashImpact.Confirm(Applied);
         if(bTorchContact)

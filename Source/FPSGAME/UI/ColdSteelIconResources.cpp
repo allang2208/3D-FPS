@@ -40,6 +40,8 @@
 #include "../Weapons/SVCHWeaponAssets.h"
 #include "../Weapons/M24WeaponAssets.h"
 #include "../Weapons/AKMRedRidge.h"
+#include "../Weapons/A762EMRail.h"
+#include "../Weapons/A762Amethyst.h"
 #include "../Weapons/AKMBodyExterior.h"
 #include "../Weapons/M24Attachments.h"
 #include "../Weapons/M24Bipod.h"
@@ -217,7 +219,7 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
             Add(TEXT("/Game/Weapons/AKMIntegration/SovietFab/RearGrip20260913/SK_AKM_MannyNative"),true);
             Add(TEXT("/Game/Weapons/AKMIntegration/SourceMatched/A_AKM_idle"),true);
         }
-        const auto Parts=bCatalogExport?(D==M24WeaponAssets::Definition?M24WeaponAssets::FactoryParts():FGunsmithParts()):GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Installed(Item);
+        const auto Parts=bCatalogExport?CatalogExportParts(Item):GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Installed(Item);
         if(D==M249WeaponAssets::Definition&&M249WeaponAssets::HasFactoryBipod(Parts.FindRef(TEXT("bipod"))))
         {
             Add(M249Bipod::Base,true);Add(M249Bipod::LegA,true);Add(M249Bipod::LegB,true);
@@ -231,6 +233,20 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
         for(const auto& Part:Parts)
         {
             FString Key=Part.Value;
+            if(D==A762EMRail::Weapon && Part.Key==A762EMRail::Slot && Key==A762EMRail::Id)
+            {
+                Add(A762EMRail::MeshPath,true);
+                continue;
+            }
+            if(D==A762Amethyst::Weapon && Part.Key==A762Amethyst::Slot && Key==A762Amethyst::Id)
+            {
+                Add(A762Amethyst::MeshPath,true);
+                Add(A762Amethyst::MuzzleFlashMeshPath,false);
+                Add(A762Amethyst::MuzzleFlashMaterialPath,false);
+                Add(A762Amethyst::VentMistMaterialPath,false);
+                Add(A762Amethyst::ReloadChimeSoundPath,false);
+                continue;
+            }
             if(D==AKMRedRidge::Weapon && Part.Key==AKMRedRidge::Slot && Key==AKMBlackFalcon::Id)
             {
                 Add(AKMBlackFalcon::MeshPath,true);
@@ -249,8 +265,11 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                     if(Optic==TEXT("holographic"))Add(AKMRedRidge::RailHolographicPath,true);
                     if(Optic==PSO1AttachmentAssets::Variant)Add(AKMRedRidge::RailPSO1Path,true);
                 }
-                if (Parts.FindRef(TEXT("stock")).IsEmpty() || Parts.FindRef(TEXT("stock"))==TEXT("false"))
+                const FString Stock=Parts.FindRef(TEXT("stock"));
+                if (Stock.IsEmpty() || Stock==TEXT("false"))
                     Add(AKMRedRidge::FactoryStockPath,true);
+                else if (const TCHAR* PlateFree=AKMRedRidge::PlateFreeStockPath(Stock))
+                    Add(PlateFree,true);
                 continue;
             }
             if(Part.Key==TEXT("underbarrel")&&Key==LMGStabilityGrip::Id&&LMGStabilityGrip::Supports(D))

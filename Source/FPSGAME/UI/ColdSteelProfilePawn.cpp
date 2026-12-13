@@ -3,6 +3,8 @@
 #include "../Skills/ColdSteelSkillTree.h"
 #include "../Dungeon/DungeonLayout.h"
 #include "../Weapons/JingangRuneComponent.h"
+#include "../Weapons/A762Amethyst.h"
+#include "../Weapons/A762AmethystComponent.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "../Production/ProductionToolComponent.h"
 #include "ColdSteelStatusModel.h"
@@ -104,6 +106,12 @@ void UColdSteelStatusModel::SyncRuntime()
     }
     // Guest shadow inventories do not own the host's local drop actors.
     if(!bNetShadowProfile)for(TActorIterator<AColdSteelPickup> It(GetWorld());It;++It)if(auto* I=Current.Items.FindByPredicate([&](const auto& V){return V.InstanceId==It->ItemId&&V.Place==2;})){I->Position=It->GetActorLocation();I->WorldRotation=It->GetActorRotation();}
+}
+void UColdSteelStatusModel::SyncDualPistolAmmoOnly()
+{
+    if(!CurrentPawn.IsValid() || CurrentPawn->IsResolvingActionInterrupt())return;
+    if(const auto* Dual=CurrentPawn->FindComponentByClass<UPistolDualWieldComponent>();Dual&&Dual->IsActive())
+        Dual->SyncInventory(Current.Items);
 }
 void UColdSteelStatusModel::ApplyToPawn(){if(CurrentPawn.IsValid())CurrentPawn->ApplyColdSteelProfile(this);}
 void UColdSteelStatusModel::AttachPawn(AFPSGAMECharacter* Pawn)
@@ -341,8 +349,11 @@ void UColdSteelStatusModel::TickRuntime(float Delta,AFPSGAMECharacter* Pawn)
         const auto* PawnStatus=Pawn->FindComponentByClass<UCombatStatusFormula>();
         const bool bJudgmentResonance=PawnStatus&&PawnStatus->HasThunderJudgmentResonance();
         const float HoldCost=ThunderDrawing?(bJudgmentResonance?0.f:ThunderHammerCall::ManaPerSecond):BowSkillMana;
-        const float ManaDelta=AuroraDrawing?0.f:(ThunderDrawing||RainDrawing||ElementDrawing)
-            ?(HasInfiniteMana()?0.f:-HoldCost):float(Derived(TEXT("mpRegen")));
+        const auto* AmethystComp=Pawn->FindComponentByClass<UA762AmethystComponent>();
+        const float AmethystDrain=(AmethystComp&&AmethystComp->ShouldDrainMana()&&!HasInfiniteMana())
+            ?(A762Amethyst::ZeroStackManaDrainPerSecond*float(Derived(TEXT("maxMp")))):0.f;
+        const float ManaDelta=(AuroraDrawing?0.f:(ThunderDrawing||RainDrawing||ElementDrawing)
+            ?(HasInfiniteMana()?0.f:-HoldCost):float(Derived(TEXT("mpRegen"))))-AmethystDrain;
         Current.Mana=FMath::Clamp(Current.Mana+ManaDelta*Delta,0.f,float(Derived(TEXT("maxMp"))));
         // Stamina exhaustion can end the hold inside TickStamina. Include this
         // final frame's mana debit in the next authority resource checkpoint.

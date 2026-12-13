@@ -34,12 +34,16 @@ void AFPSGAMECharacter::UpdateGunsmithCapture(USceneCaptureComponent2D* Capture,
     TArray<USceneComponent*> CapturedChildren;AKMViewmodel->GetChildrenComponents(true,CapturedChildren);
     for(auto* Child:CapturedChildren)if(auto* Primitive=Cast<UPrimitiveComponent>(Child))
     {
-        // Outfit followers share the weapon hierarchy, but are not gun parts.
-        // Keep them for the held ADS view only, including any nested children.
+        // Outfit followers and transient VFX meshes (e.g. EM-Rail barrel orbit arcs, BigBlind pulse)
+        // share the weapon hierarchy, but are not static gun parts.
         bool bOutfit=false;
+        bool bTransientFX=false;
         for(auto* Branch=Child;Branch&&Branch!=AKMViewmodel;Branch=Branch->GetAttachParent())
+        {
             if(Branch->ComponentHasTag(TEXT("ModularOutfit"))){bOutfit=true;break;}
-        if(bAim||!bOutfit)Capture->ShowOnlyComponent(Primitive);
+            if(Branch->ComponentHasTag(TEXT("WeaponTransientFX"))){bTransientFX=true;break;}
+        }
+        if(!bTransientFX&&(bAim||!bOutfit))Capture->ShowOnlyComponent(Primitive);
     }
     const auto CameraTransform=FirstPersonCamera->GetComponentTransform();
     Capture->SetWorldTransform(CameraTransform);

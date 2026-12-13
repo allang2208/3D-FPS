@@ -1,4 +1,4 @@
-﻿#include "ColdSteelHUDWidget.h"
+#include "ColdSteelHUDWidget.h"
 #include "../FPSGAMEPlayerController.h"
 #include "../WorldGeneration/VillageSiegeControl.h"
 #include "../Movement/HorseRiderComponent.h"
@@ -28,6 +28,7 @@
 #include "../Production/ProductionToolComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "../Weapons/WeaponBipodDeploymentComponent.h"
+#include "../Weapons/AKMGunShieldComponent.h"
 #include "../Skills/FPSElectricMagicComponent.h"
 #include "../Monsters/BoundCongregateCaptureComponent.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
@@ -87,6 +88,43 @@ void UColdSteelHUDWidget::BuildStamina(UCanvasPanel* Root)
     MountStaminaText->SetVisibility(ESlateVisibility::Collapsed);
     DisplayedStaminaMount.Reset();
     StaminaLayoutScale=0.f;
+
+    // Plate-less AKM Legendary Magic-Crystal Gun Shield energy bar (anchored directly above StaminaSlot).
+    GunShieldBarGrid=WidgetTree->ConstructWidget<UGridPanel>();
+    GunShieldBarGrid->SetVisibility(ESlateVisibility::Collapsed);
+    GunShieldBarGrid->SetColumnFill(0,0.f);
+    GunShieldBarGrid->SetColumnFill(1,1.f);
+    GunShieldBarGrid->SetColumnFill(2,0.f);
+    GunShieldBarGrid->SetRowFill(0,1.f);
+    GunShieldSlot=Root->AddChildToCanvas(GunShieldBarGrid);
+    GunShieldSlot->SetAnchors(FAnchors(.5f,1));GunShieldSlot->SetAlignment(FVector2D(.5f,1));GunShieldSlot->SetZOrder(29);
+    {
+        GunShieldGlyphSize=WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(),TEXT("GunShieldGlyphSize"));
+        auto* GlyphHost=WidgetTree->ConstructWidget<UNativeWidgetHost>();
+        GunShieldGlyphWidget=SNew(SColdSteelVitalsGlyph).Kind(EColdSteelVitalsGlyphKind::GunShield);
+        GlyphHost->SetContent(GunShieldGlyphWidget.ToSharedRef());
+        GunShieldGlyphSize->SetContent(GlyphHost);
+        auto* GSlot=GunShieldBarGrid->AddChildToGrid(GunShieldGlyphSize,0,0);
+        GSlot->SetHorizontalAlignment(HAlign_Center);GSlot->SetVerticalAlignment(VAlign_Center);
+
+        GunShieldMeterSize=WidgetTree->ConstructWidget<USizeBox>();
+        auto* TSlot=GunShieldBarGrid->AddChildToGrid(GunShieldMeterSize,0,1);
+        TSlot->SetHorizontalAlignment(HAlign_Fill);TSlot->SetVerticalAlignment(VAlign_Center);
+        GunShieldMeter=WidgetTree->ConstructWidget<UColdSteelResourceMeter>();
+        GunShieldMeter->SetSemanticGhostTrail(true);
+        GunShieldMeter->SetShieldRatio(0.f);
+        GunShieldMeterSize->SetContent(GunShieldMeter);
+
+        GunShieldValueText=WidgetTree->ConstructWidget<UTextBlock>();
+        GunShieldValueText->SetJustification(ETextJustify::Right);
+        GunShieldValueText->SetAutoWrapText(false);
+        GunShieldValueText->SetShadowOffset(FVector2D(1,1));
+        GunShieldValueText->SetShadowColorAndOpacity(FLinearColor(0,0,0,.85f));
+        auto* NSlot=GunShieldBarGrid->AddChildToGrid(GunShieldValueText,0,2);
+        NSlot->SetHorizontalAlignment(HAlign_Right);NSlot->SetVerticalAlignment(VAlign_Center);
+    }
+    DisplayedGunShield=FIntPoint(-1,-1);
+    DisplayedGunShieldMode=-1;
 
     auto* Hints=WidgetTree->ConstructWidget<UVerticalBox>();Hints->SetVisibility(ESlateVisibility::HitTestInvisible);
     BottomHintsSlot=Root->AddChildToCanvas(Hints);
@@ -292,9 +330,128 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
     const float TrackHeight=22.f/S;
     const FVector2D TracksSize(FMath::Min(360.f/S,FMath::Max(1.f,View.X-24/S)),TrackHeight*(ShowMount?2.f:1.f));
     if(StaminaSlot->GetSize()!=TracksSize)StaminaSlot->SetSize(TracksSize);
+
+    // AKM Legendary Magic-Crystal Gun Shield bottom energy bar (sits cleanly above StaminaSlot)
+    const auto* GunShield=HintPawn?HintPawn->FindComponentByClass<UAKMGunShieldComponent>():nullptr;
+    const bool ShowGunShield=ShowCombatHints&&!bMinigameHUDHidden&&GunShield&&GunShield->IsEquipped()&&GunShieldBarGrid&&GunShieldSlot;
+    float ExtraShieldStackHeight=0.f;
+    if(GunShieldBarGrid&&GunShieldSlot)
+    {
+        const ESlateVisibility ShieldVis=ShowGunShield?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed;
+        if(GunShieldBarGrid->GetVisibility()!=ShieldVis)
+        {
+            GunShieldBarGrid->SetVisibility(ShieldVis);
+            if(ShowGunShield&&GunShieldMeter)GunShieldMeter->ResetAnimation();
+            DisplayedGunShield=FIntPoint(-1,-1);
+            DisplayedGunShieldMode=-1;
+        }
+        if(ShowGunShield&&GunShieldMeter&&GunShieldValueText)
+        {
+            // Match Stamina bar's exact sleek proportions (360px wide x 11px tall sculpted bar)
+            const float ShieldHeight=22.f/S;
+            const float ShieldGap=5.f/S;
+            ExtraShieldStackHeight=ShieldHeight+ShieldGap;
+            const FVector2D ShieldSize(TracksSize.X,ShieldHeight);
+            const FVector2D ShieldPos=StaminaSlot->GetPosition()-FVector2D(0,TracksSize.Y+ShieldGap);
+            if(!GunShieldSlot->GetPosition().Equals(ShieldPos,.05f))GunShieldSlot->SetPosition(ShieldPos);
+            if(!GunShieldSlot->GetSize().Equals(ShieldSize,.05f))GunShieldSlot->SetSize(ShieldSize);
+
+            const float CurHP=GunShield->GetCurrentHP();
+            const float MaxHP=GunShield->GetMaxHP();
+            const float Ratio=GunShield->GetDurabilityRatio();
+            const bool bBroken=GunShield->IsBroken();
+            const bool bDeployed=GunShield->IsDeployed();
+            const bool bRegen=GunShield->IsRegenerating();
+            const float LockoutRem=GunShield->GetBreakLockoutRemaining();
+            const float DangerRed=FMath::Clamp(GunShield->GetDangerRedAlpha(),0.f,1.f);
+            const bool bCriticalRed=GunShield->IsCriticalRed();
+
+            GunShieldMeter->SetMaxPoints(MaxHP);
+            GunShieldMeter->SetShieldRatio(0.f);
+            int32 Mode=0;
+            FLinearColor FillCol,DeepCol,TextCol,GlyphCol;
+            float TargetOpacity=0.82f;
+
+            // Synchronized color palette: sci-fi sapphire cyan -> urgent crimson red (mirrors 1P/3P Gun Shield!)
+            const FLinearColor SafeFill=bDeployed
+                ?FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("42CCFFFF")))
+                :FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("2E9CE6FF")));
+            const FLinearColor SafeDeep=bDeployed
+                ?FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("0E4E99FF")))
+                :FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("0C386BFF")));
+            const FLinearColor SafeText=bDeployed
+                ?FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("E6F7FFFF")))
+                :ColdSteelUI::TextPrimary;
+            const FLinearColor SafeGlyph=bDeployed
+                ?FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("6EDBFFFF")))
+                :FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("48B2EEFF")));
+
+            const FLinearColor CritFill=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF3B3BFF")));
+            const FLinearColor CritDeep=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("8C1018FF")));
+            const FLinearColor CritText=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF6B6BFF")));
+            const FLinearColor CritGlyph=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("FF4545FF")));
+
+            if(bBroken&&LockoutRem>0.05f)
+            {
+                Mode=1;
+                FillCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("D9303BFF")));
+                DeepCol=FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("6E0E17FF")));
+                TextCol=CritText;
+                GlyphCol=CritGlyph;
+                GunShieldMeter->SetSemanticValue(GunShield->GetBreakLockoutFraction(),FillCol,DeepCol,false);
+                GunShieldMeter->SetCriticalAlert(true);
+                TargetOpacity=1.0f;
+            }
+            else if(bBroken)
+            {
+                Mode=2;
+                // Post-lockout recharge toward 25% redeploy: crimson -> ice blue as charge recovers
+                const float RecFrac=FMath::Clamp(Ratio/AKMGunShield::BreakRedeployThreshold,0.f,1.f);
+                FillCol=FMath::Lerp(CritFill,FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("55B4F8FF"))),RecFrac*0.75f);
+                DeepCol=FMath::Lerp(CritDeep,FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("184680FF"))),RecFrac*0.75f);
+                TextCol=FMath::Lerp(CritText,FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("B8E2FFFF"))),RecFrac*0.75f);
+                GlyphCol=FMath::Lerp(CritGlyph,FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("6EC8FFFF"))),RecFrac*0.75f);
+                GunShieldMeter->SetSemanticValue(Ratio,FillCol,DeepCol,false);
+                GunShieldMeter->SetCriticalAlert(RecFrac<0.75f);
+                TargetOpacity=1.0f;
+            }
+            else
+            {
+                Mode=bCriticalRed?4:(bDeployed?3:(bRegen?5:6));
+                FillCol=FMath::Lerp(SafeFill,CritFill,DangerRed);
+                DeepCol=FMath::Lerp(SafeDeep,CritDeep,DangerRed);
+                TextCol=FMath::Lerp(SafeText,CritText,FMath::Clamp(DangerRed*1.15f,0.f,1.f));
+                GlyphCol=FMath::Lerp(SafeGlyph,CritGlyph,DangerRed);
+                GunShieldMeter->SetSemanticValue(Ratio,FillCol,DeepCol,false);
+                GunShieldMeter->SetCriticalAlert(bCriticalRed);
+                TargetOpacity=(bDeployed||bRegen||bCriticalRed||Ratio<0.995f)?1.0f:0.80f;
+            }
+
+            if(!FMath::IsNearlyEqual(GunShieldBarGrid->GetRenderOpacity(),TargetOpacity,0.01f))
+                GunShieldBarGrid->SetRenderOpacity(TargetOpacity);
+            if(GunShieldGlyphWidget)GunShieldGlyphWidget->SetTintColor(GlyphCol);
+            if(!GunShieldValueText->GetColorAndOpacity().GetSpecifiedColor().Equals(TextCol,0.004f))
+                GunShieldValueText->SetColorAndOpacity(TextCol);
+
+            // Stamina-matched compact numeric readout so column width aligns crisply with Player Stamina below
+            const FIntPoint Key=(Mode==1)
+                ?FIntPoint(FMath::CeilToInt(LockoutRem*10.f),FMath::RoundToInt(MaxHP))
+                :FIntPoint(FMath::RoundToInt(CurHP),FMath::RoundToInt(MaxHP));
+            if(DisplayedGunShield!=Key||DisplayedGunShieldMode!=Mode)
+            {
+                DisplayedGunShield=Key;
+                DisplayedGunShieldMode=Mode;
+                FString Label;
+                if(Mode==1)Label=FString::Printf(TEXT("充能 %.1fs"),LockoutRem);
+                else Label=FString::Printf(TEXT("%d / %d"),Key.X,Key.Y);
+                GunShieldValueText->SetText(FText::FromString(Label));
+            }
+        }
+    }
+
     if(BottomHintsSlot)
     {
-        const FVector2D HintsPos=StaminaSlot->GetPosition()-FVector2D(0,TracksSize.Y+3.f/S);
+        const FVector2D HintsPos=StaminaSlot->GetPosition()-FVector2D(0,TracksSize.Y+ExtraShieldStackHeight+3.f/S);
         if(!BottomHintsSlot->GetPosition().Equals(HintsPos,.05f))BottomHintsSlot->SetPosition(HintsPos);
         const FVector2D HintsSize(FMath::Min(600.f/S,FMath::Max(1.f,View.X-24/S)),VisibleRows*28/S);
         if(!BottomHintsSlot->GetSize().Equals(HintsSize,.05f))BottomHintsSlot->SetSize(HintsSize);
@@ -308,12 +465,13 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
     for(USizeBox* Row:BottomHintRows)
         if(Row){Row->SetHeightOverride(22/S);Cast<UVerticalBoxSlot>(Row->Slot)->SetPadding(FMargin(0,0,0,6/S));}
     const auto NumberFont=ColdSteelUI::NumberFont(16*.75f/S);
-    for(auto* Value:{StaminaValue.Get(),MountStaminaText.Get()})
+    for(auto* Value:{StaminaValue.Get(),MountStaminaText.Get(),GunShieldValueText.Get()})
     {
+        if(!Value)continue;
         Value->SetFont(NumberFont);
         CastChecked<UGridSlot>(Value->Slot)->SetPadding(FMargin(10/S,0,0,0));
     }
-    for(const TCHAR* GlyphName:{TEXT("MountStaminaGlyphSize"),TEXT("PlayerStaminaGlyphSize")})
+    for(const TCHAR* GlyphName:{TEXT("MountStaminaGlyphSize"),TEXT("PlayerStaminaGlyphSize"),TEXT("GunShieldGlyphSize")})
     {
         if(auto* GSize=Cast<USizeBox>(WidgetTree->FindWidget(GlyphName)))
         {
@@ -324,6 +482,7 @@ void UColdSteelHUDWidget::UpdateStaminaLayout(const FGeometry& Geometry)
     }
     if(StaminaMeterSize)StaminaMeterSize->SetHeightOverride(11/S);
     if(MountStaminaMeterSize)MountStaminaMeterSize->SetHeightOverride(10/S);
+    if(GunShieldMeterSize)GunShieldMeterSize->SetHeightOverride(11/S);
 }
 void UColdSteelHUDWidget::RefreshStamina()
 {

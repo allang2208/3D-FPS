@@ -11,6 +11,7 @@
 #include "NiagaraSystem.h"
 #include "AKMSovietCalibration.h"
 #include "A762WeaponAssets.h"
+#include "A762Amethyst.h"
 #include "LMG201WeaponAssets.h"
 #include "PKMLowpolyWeaponAssets.h"
 #include "ASH12WeaponAssets.h"
@@ -45,12 +46,39 @@ bool UFPSWeaponFXComponent::SpawnEpicFX(FVector Position,FVector Forward,float S
     UNiagaraSystem* System=EpicMuzzleSystem.Get();
     if(!System)return false;
     UNiagaraComponent* FX=nullptr;
-    for(const auto& Candidate:EpicFXPool)if(Candidate->GetAsset()==System&&!Candidate->IsActive()){FX=Candidate;break;}
-    if(!FX&&EpicFXPool.Num()<24){
+    int32 MuzzleSlotCount=0;
+    for(const auto& Candidate:EpicFXPool)
+    {
+        if(Candidate && Candidate->GetAsset()==System)
+        {
+            ++MuzzleSlotCount;
+            if(!FX && !Candidate->IsActive())FX=Candidate;
+        }
+    }
+    constexpr int32 MaxMuzzlePoolSlots=6;
+    if(!FX && MuzzleSlotCount<MaxMuzzlePoolSlots && EpicFXPool.Num()<24){
         FX=NewObject<UNiagaraComponent>(GetOwner());FX->SetAutoActivate(false);FX->SetAutoDestroy(false);
         // Keep Niagara batched, but consume this frame's PostUpdateWork muzzle placement.
         FX->SetTickBehavior(ENiagaraTickBehavior::ForceTickLast);
-        FX->SetAsset(System);FX->SetCastShadow(false);FX->RegisterComponent();EpicFXPool.Add(FX);
+        FX->SetAsset(System);FX->SetCastShadow(false);
+        FX->bReceivesDecals=false;FX->bVisibleInRayTracing=false;FX->bAffectDynamicIndirectLighting=false;FX->bAffectDistanceFieldLighting=false;
+        FX->RegisterComponent();EpicFXPool.Add(FX);
+    }
+    if(!FX && MuzzleSlotCount>0)
+    {
+        // All prewarmed muzzle flash slots are busy (1200+ RPM / Haste / Turbo):
+        // round-robin recycle the oldest muzzle slot instead of creating new Niagara components mid-burst.
+        const int32 Target = EpicMuzzleCursor++ % MuzzleSlotCount;
+        int32 Seen = 0;
+        for(const auto& Candidate:EpicFXPool)
+        {
+            if(Candidate && Candidate->GetAsset()==System)
+            {
+                if(Seen == Target){ FX = Candidate; break; }
+                ++Seen;
+            }
+        }
+        if(FX)FX->DeactivateImmediate();
     }
     if(!FX)return true;
     const bool bScope = ShouldHideCasings(); // The same LPVO 1-6x presentation contract.
@@ -71,8 +99,13 @@ bool UFPSWeaponFXComponent::SpawnEpicFX(FVector Position,FVector Forward,float S
     FX->SetVariableFloat(TEXT("User.Side Flash Angle"), FMath::FRandRange(0.f, 360.f));
     FX->SetVariableFloat(TEXT("User.Side Flash Probability"), bScope
         ? FMath::FRandRange(.45f, .75f) : FMath::FRandRange(.70f, 1.f));
-    const FLinearColor SourceFlash=System->GetExposedParameters().GetParameterValue<FLinearColor>(
-        FNiagaraVariable(FNiagaraTypeDefinition::GetColorDef(),TEXT("User.Flash Base Color")));
+    if (!bSourceFlashColorCached)
+    {
+        CachedSourceFlashColor = System->GetExposedParameters().GetParameterValue<FLinearColor>(
+            FNiagaraVariable(FNiagaraTypeDefinition::GetColorDef(), TEXT("User.Flash Base Color")));
+        bSourceFlashColorCached = true;
+    }
+    const FLinearColor& SourceFlash = CachedSourceFlashColor;
     const auto* FlashOwner = Cast<AFPSGAMECharacter>(GetOwner());
     const bool bAiming = FlashOwner && FlashOwner->IsAiming();
     const float FlashGain = (bScope ? .35f : bAiming ? .42f : .55f) * FMath::FRandRange(.92f, 1.08f)
@@ -91,16 +124,25 @@ bool UFPSWeaponFXComponent::SpawnEpicFX(FVector Position,FVector Forward,float S
 
 void UFPSWeaponFXComponent::SpawnSmokeImpulse(bool bADS)
 {
-    if (!SmokeImpulseSystem) return;
+    if (!SmokeImpulseSystem || !GetWorld()) return;
+    // Throttle shot smoke impulses to ~8.7 Hz during sustained bursts (continuous SmokeStream runs underneath),
+    // and cap to the 6 prewarmed slots so rapid fire NEVER calls NewObject<UNiagaraComponent> / RegisterComponent!
+    const double Now = GetWorld()->GetTimeSeconds();
+    if (Now - LastSmokeImpulseTime < 0.115) return;
+    LastSmokeImpulseTime = Now;
     // Reuse the existing capped cosmetic pool, with the same stop/end-play cleanup.
     UNiagaraComponent* FX = nullptr;
+    int32 SmokeSlotCount = 0;
     for (const auto& Candidate : EpicFXPool)
-        if (Candidate->GetAsset() == SmokeImpulseSystem && !Candidate->IsActive())
+    {
+        if (Candidate && Candidate->GetAsset() == SmokeImpulseSystem)
         {
-            FX = Candidate;
-            break;
+            ++SmokeSlotCount;
+            if (!FX && !Candidate->IsActive()) FX = Candidate;
         }
-    if (!FX && EpicFXPool.Num() < 24)
+    }
+    constexpr int32 MaxSmokePoolSlots = 6;
+    if (!FX && SmokeSlotCount < MaxSmokePoolSlots && EpicFXPool.Num() < 24)
     {
         FX = NewObject<UNiagaraComponent>(GetOwner());
         FX->SetAutoActivate(false);
@@ -108,6 +150,10 @@ void UFPSWeaponFXComponent::SpawnSmokeImpulse(bool bADS)
         FX->SetTickBehavior(ENiagaraTickBehavior::ForceTickLast);
         FX->SetAsset(SmokeImpulseSystem);
         FX->SetCastShadow(false);
+        FX->bReceivesDecals = false;
+        FX->bVisibleInRayTracing = false;
+        FX->bAffectDynamicIndirectLighting = false;
+        FX->bAffectDistanceFieldLighting = false;
         FX->RegisterComponent();
         EpicFXPool.Add(FX);
     }
@@ -160,6 +206,10 @@ void UFPSWeaponFXComponent::UpdateSmokeStream(float DeltaTime)
         SmokeStream->SetTickBehavior(ENiagaraTickBehavior::ForceTickLast);
         SmokeStream->SetAsset(EpicSmokeSystem);
         SmokeStream->SetCastShadow(false);
+        SmokeStream->bReceivesDecals = false;
+        SmokeStream->bVisibleInRayTracing = false;
+        SmokeStream->bAffectDynamicIndirectLighting = false;
+        SmokeStream->bAffectDistanceFieldLighting = false;
         SmokeStream->RegisterComponent();
     }
     if (!SmokeStream->IsActive() && TargetRate > 0.f) SmokeEmissionRate = TargetRate;
@@ -199,8 +249,8 @@ void UFPSWeaponFXComponent::UpdateSmokeStream(float DeltaTime)
 void UFPSWeaponFXComponent::OnShot(bool bADS)
 {if(bReady)OnShotAtMuzzle(bADS,MuzzleTransform());}
 
-void UFPSWeaponFXComponent::OnReplicatedShot(bool bADS,float PumpRate,float ShotAge,const FVector* RedRidgeEnd)
-{if(bReady)OnShotAtMuzzle(bADS,MuzzleTransform(),PumpRate,ShotAge,RedRidgeEnd);}
+void UFPSWeaponFXComponent::OnReplicatedShot(bool bADS,float PumpRate,float ShotAge,const FVector* RedRidgeEnd,EWeaponTracerStyle Style)
+{if(bReady)OnShotAtMuzzle(bADS,MuzzleTransform(),PumpRate,ShotAge,RedRidgeEnd,Style);}
 
 void UFPSWeaponFXComponent::SchedulePumpEjection(float Rate,float ShotAge)
 {
@@ -214,7 +264,7 @@ void UFPSWeaponFXComponent::SchedulePumpEjection(float Rate,float ShotAge)
     {if(FiredMesh.IsValid()&&WeaponMesh==FiredMesh.Get())EjectPumpCasing();}),Delay,false);
 }
 
-void UFPSWeaponFXComponent::OnShotAtMuzzle(bool bADS,const FTransform& ShotMuzzle,float AcceptedPumpRate,float ShotAge,const FVector* RedRidgeEnd)
+void UFPSWeaponFXComponent::OnShotAtMuzzle(bool bADS,const FTransform& ShotMuzzle,float AcceptedPumpRate,float ShotAge,const FVector* RedRidgeEnd,EWeaponTracerStyle Style)
 {
     if (!bReady) return;
     TGuardValue<FTransform> FrameGuard(MuzzleSnapshot,ShotMuzzle);
@@ -233,8 +283,36 @@ void UFPSWeaponFXComponent::OnShotAtMuzzle(bool bADS,const FTransform& ShotMuzzl
     LastFXShotTime=GetWorld()->GetTimeSeconds();
     const bool bScope = ShouldHideCasings();
     const float ShotVariation=FMath::FRandRange(bScope ? .76f : .86f,1.18f);
-    if(RedRidgeEnd)SpawnRedRidgeBeam(ShotMuzzle.GetLocation(),*RedRidgeEnd,ShotAge);
-    const bool bDrawFallbackFlash=!RedRidgeEnd && !SpawnEpicFX(MuzzleLocation(),MuzzleForward(),
+    const bool bAmethystMuzzle = Style==EWeaponTracerStyle::Amethyst || A762Amethyst::InstalledOn(WeaponMesh);
+    if(RedRidgeEnd)
+    {
+        if(!WeaponTracerStyle::IsBeam(Style))Style=WeaponTracerStyle::FromMesh(WorldGunDefinition,WeaponMesh);
+        if(WeaponTracerStyle::IsBeam(Style))SpawnRedRidgeBeam(ShotMuzzle.GetLocation(),*RedRidgeEnd,ShotAge,Style);
+    }
+    if(bAmethystMuzzle)
+    {
+        SpawnAmethystMuzzleFlash(Scale*ShotVariation,Suppression,bADS);
+        // Forward-ejected crystalline violet & champagne-gold micro-sparks (prewarmed isolated spark pool!)
+        if(Suppression>=1.f && !bTracersOnly && CardMesh && FlashMaterial)
+        {
+            for(int32 I=0; I<2; ++I)
+            {
+                if(FFPSWeaponFXParticle* P=Acquire(WeaponFX::Spark,CardMesh,FlashMaterial))
+                {
+                    P->Position=MuzzleLocation()+MuzzleForward()*FMath::FRandRange(2.f,5.f);
+                    P->Velocity=MuzzleForward()*FMath::FRandRange(310.f,520.f)+FMath::VRand()*95.f;
+                    P->Acceleration=FVector(0.f,0.f,-260.f);
+                    P->Lifetime=FMath::FRandRange(0.08f,0.14f);
+                    P->Size=FVector(0.32f,1.85f,1.f)*LastADSMultiplier;
+                    P->Material->SetVectorParameterValue(TEXT("Tint"),I==0?FLinearColor(1.f,.82f,.36f):FLinearColor(.74f,.18f,1.f));
+                    P->Material->SetScalarParameterValue(TEXT("Emission"),3.8f);
+                    P->Opacity=0.90f;
+                    ApplyParticleTransform(*P);
+                }
+            }
+        }
+    }
+    const bool bDrawFallbackFlash=!RedRidgeEnd && !bAmethystMuzzle && !SpawnEpicFX(MuzzleLocation(),MuzzleForward(),
         Scale*ShotVariation*(Suppression<1.f?.085f:(bScope?.25f:.27f)));
     if (bTracersOnly)
     {
@@ -291,13 +369,26 @@ void UFPSWeaponFXComponent::OnShotAtMuzzle(bool bADS,const FTransform& ShotMuzzl
         UpdateSmokeStream(0.f);
     }
     else SpawnSmoke(true, 0.0f, MuzzleLocation(), MuzzleForward(), FMath::Min(1.0f, BarrelHeat + PendingHeat));
-    FlashTime = bDrawFallbackFlash?0.045f:0.f;
-    FlashBirthFrame = GFrameCounter;
-    if (FlashLight)
+    if (!bAmethystMuzzle)
     {
-        FlashLight->SetWorldLocation(MuzzleLocation() + MuzzleForward() * 2.0f);
-        FlashLight->SetIntensity(350.0f * Scale * LastSuppression);
-        FlashLight->SetVisibility(bDrawFallbackFlash && Scale > 0.0f);
+        FlashDuration = 0.045f;
+        FlashPeakLumens = 350.0f * Scale * LastSuppression;
+        FlashTime = bDrawFallbackFlash ? FlashDuration : 0.f;
+        FlashBirthFrame = GFrameCounter;
+        if (FlashLight)
+        {
+            const FLinearColor StandardCol(1.0f, 0.56f, 0.20f);
+            if (!CachedFlashLightColor.Equals(StandardCol, 1e-3f))
+            {
+                CachedFlashLightColor = StandardCol;
+                FlashLight->SetLightColor(StandardCol);
+            }
+            FlashLight->SetWorldLocation(MuzzleLocation() + MuzzleForward() * 2.0f);
+            FlashLight->SetIntensity(FlashPeakLumens);
+            const bool bWantLight = bDrawFallbackFlash && Scale > 0.0f;
+            if (FlashLight->IsVisible() != bWantLight)
+                FlashLight->SetVisibility(bWantLight);
+        }
     }
     SetComponentTickEnabled(true);
 }
@@ -432,6 +523,11 @@ void UFPSWeaponFXComponent::OnImpact(const FHitResult& Hit)
 {
     if (!GetWorld() || !Hit.bBlockingHit || !IsValid(Camera)) return;
     if (const auto* Pawn=Cast<APawn>(GetOwner()); Pawn && !Pawn->IsLocallyControlled()) return;
-    if (auto* Impacts=GetWorld()->GetSubsystem<UFPSImpactFXSubsystem>()) Impacts->SpawnImpact(Hit,Camera);
+    if (auto* Impacts=GetWorld()->GetSubsystem<UFPSImpactFXSubsystem>())
+    {
+        Impacts->SpawnImpact(Hit,Camera);
+        if (A762Amethyst::InstalledOn(WeaponMesh))
+            Impacts->SpawnAmethystImpactSparks(Hit.ImpactPoint,Hit.ImpactNormal,Camera);
+    }
 }
 

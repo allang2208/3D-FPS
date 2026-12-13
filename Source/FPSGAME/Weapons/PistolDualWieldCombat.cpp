@@ -85,31 +85,31 @@ void UPistolDualWieldComponent::TryFire(int32 Index)
         H.NextShot=Now+FMath::Max(ShotInterval,double(H.Action->GetPlayLength()/FireRate));
     if(!bOffhandOnly || Player->IsLoneLeftHandRig())
     {const auto& Active=Hands[bOffhandOnly?1:0];Player->MagazineAmmo=Active.Rounds;Player->RevolverCaseCount=Active.Cases;}
-    // A blocked-muzzle hit may award XP and commit the profile synchronously.
-    // Publish the consumed round before entering that callback, from the hand
-    // counters, without saving or resetting either hand's action clock.
-    Profile->SyncRuntime();
+    // Lightweight magazine counter sync only — never run full food-spoilage + world pickup
+    // TActorIterator scans inside the 1200+ RPM dual-G18 firing hot path!
+    Profile->SyncDualPistolAmmoOnly();
     ++Player->ShotsFired;Player->LastShotWorldTime=Now;
     if(!Player->HasAuthority())if(auto* PS=Player->GetPlayerState<AColdSteelPlayerState>())
         PS->RequestPistolShot(uint32(Player->ShotsFired),H.Item.InstanceId,Profile->Snapshot().ActiveWeaponSlot,1);
+    auto Shot=ColdSteelSkills::Snapshot(Player,&H.Item,true);
+    const auto Effects=ColdSteelCombat::Snapshot(Player,&H.Item);
     if(MuzzleBlocked)
     {
         if(Blocked.GetActor())
         {
             const float Damage=float(H.Stats.Damage)*WeaponDamageFalloff::Multiplier(FVector::Distance(Muzzle,Blocked.ImpactPoint),float(H.Stats.Range)*100.f);
             FWeaponDamageResult DamageResult;
-            auto Shot=ColdSteelSkills::Snapshot(Player,&H.Item,true);
             Shot.FireSequence=uint32(Player->ShotsFired);
             Shot.FiredRounds=1;
             Shot.BulletSource=H.Ballistics;
             Shot.BulletFX=H.FX;
             const float Applied=ColdSteelSkills::ApplyHit(Player,Blocked,Damage,Direction,Shot,&DamageResult);
             Player->NotifyConfirmedWeaponHit(Blocked.GetActor(),Applied,&DamageResult,true);
-            ColdSteelCombat::OnHit(Blocked,Player,ColdSteelCombat::Snapshot(Player,&H.Item).Poison);
+            ColdSteelCombat::OnHit(Blocked,Player,Effects.Poison);
         }
         H.FX->OnImpact(Blocked);
     }
-    else H.Ballistics->Launch(Muzzle,(Target-Muzzle).GetSafeNormal(),float(H.Stats.Speed)*100.f,Range,float(H.Stats.Damage),H.FX,Player->CriticalHitSound,float(H.Stats.Range)*100.f,&H.Item,false,false,uint32(Player->ShotsFired),1);
+    else H.Ballistics->Launch(Muzzle,(Target-Muzzle).GetSafeNormal(),float(H.Stats.Speed)*100.f,Range,float(H.Stats.Damage),H.FX,Player->CriticalHitSound,float(H.Stats.Range)*100.f,&H.Item,false,false,uint32(Player->ShotsFired),1,0,1.f,true,&Shot,&Effects);
     H.FX->OnShotAtMuzzle(false,ShotMuzzle);
     USoundBase* Sound=H.Suppressed?H.Sounds.FindRef(TEXT("Suppressed")):nullptr;
     if(!Sound)Sound=H.Sounds.FindRef(TEXT("Fire"));
@@ -117,15 +117,17 @@ void UPistolDualWieldComponent::TryFire(int32 Index)
     {
         if(!H.Suppressed)
         {
-            int32 Choice=FMath::RandRange(1,4);
-            auto* Variant=H.Sounds.FindRef(FString::Printf(TEXT("Fire_%02d"),Choice)).Get();
-            if(Variant && Variant==H.Sounds.FindRef(TEXT("PreviousFireVariant")).Get())
+            static const FString FireKeys[4] = {TEXT("Fire_01"), TEXT("Fire_02"), TEXT("Fire_03"), TEXT("Fire_04")};
+            static const FString PrevKey(TEXT("PreviousFireVariant"));
+            int32 Choice=FMath::RandRange(0,3);
+            auto* Variant=H.Sounds.FindRef(FireKeys[Choice]).Get();
+            if(Variant && Variant==H.Sounds.FindRef(PrevKey).Get())
             {
-                Choice=(Choice-1+FMath::RandRange(1,3))%4+1;
-                Variant=H.Sounds.FindRef(FString::Printf(TEXT("Fire_%02d"),Choice)).Get();
+                Choice=(Choice+FMath::RandRange(1,3))%4;
+                Variant=H.Sounds.FindRef(FireKeys[Choice]).Get();
             }
             if(Variant)Sound=Variant;
-            H.Sounds.Add(TEXT("PreviousFireVariant"),Sound);
+            H.Sounds.Add(PrevKey,Sound);
         }
         if(Sound)Player->PlayFireVoice(Sound,H.Suppressed?.7f:1.5f);
     }

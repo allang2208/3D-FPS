@@ -4,6 +4,7 @@
 #include "VillageDefenseSection.h"
 #include "VillageSiegeUpgrades.h"
 #include "../UI/ColdSteelItemInstance.h"
+#include "../Weapons/WeaponTracerStyle.h"
 #include "VillageSmartTurret.generated.h"
 
 class UBoxComponent;
@@ -23,6 +24,7 @@ struct FPSGAME_API FSmartTurretWeaponStats
     bool bSuppressed = false;
     bool bShotgun = false;
     bool bTubeShotgun = false;
+    EWeaponTracerStyle TracerStyle = EWeaponTracerStyle::Standard;
     int32 PelletCount = 1;
     int32 BaseCapacity = 30;
     int32 ExpandedCapacity = 30;
@@ -90,7 +92,7 @@ protected:
     virtual void ApplyHealth() override;
 
     UFUNCTION() void OnRep_MountedWeapon();
-    UFUNCTION(NetMulticast, Unreliable) void MulticastShotFX(FVector_NetQuantize MuzzlePos, FVector_NetQuantizeNormal AimDir, bool bSuppressed, uint8 FiredPellets);
+    UFUNCTION(NetMulticast, Unreliable) void MulticastShotFX(FVector_NetQuantize MuzzlePos, FVector_NetQuantizeNormal AimDir, bool bSuppressed, uint8 VisualStyle);
 
 private:
     enum class EOpticState : uint8 { Idle = 1, Tracking = 2, Firing = 3, Reloading = 4 };

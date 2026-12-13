@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Engine/NetSerialization.h"
+#include "../Weapons/WeaponTracerStyle.h"
 #include "FPSGunPresentationTypes.generated.h"
 
 UENUM()
@@ -12,6 +13,9 @@ struct FFPSRedRidgeBeamEnd
 {
     GENERATED_BODY()
     UPROPERTY() bool bPresent=false;
+    // Only the authority chooses the relayed colour. Do not infer it from a proxy whose
+    // cosmetic body attachment may not have streamed in yet.
+    UPROPERTY() uint8 BeamStyle=0;
     UPROPERTY() FVector_NetQuantize Position=FVector::ZeroVector;
 
     bool NetSerialize(FArchive& Ar,UPackageMap* Map,bool& bSuccess)
@@ -19,7 +23,14 @@ struct FFPSRedRidgeBeamEnd
         uint8 Present=bPresent?1:0;
         Ar.SerializeBits(&Present,1);
         bPresent=Present!=0;
-        if(bPresent)return Position.NetSerialize(Ar,Map,bSuccess);
+        if(bPresent)
+        {
+            static_assert(static_cast<uint8>(EWeaponTracerStyle::Amethyst)<8);
+            if(Ar.IsLoading())BeamStyle=0;
+            Ar.SerializeBits(&BeamStyle,3);
+            return Position.NetSerialize(Ar,Map,bSuccess);
+        }
+        BeamStyle=0;
         Position=FVector::ZeroVector;
         bSuccess=!Ar.IsError();
         return true;
@@ -60,7 +71,9 @@ struct FFPSRemoteGunHand
 {
     GENERATED_BODY()
     UPROPERTY(Transient) TObjectPtr<class UFPSWeaponFXComponent> FX;
+    UPROPERTY(Transient) TArray<TObjectPtr<class UAudioComponent>> ShotVoices;
     UPROPERTY(Transient) TArray<TObjectPtr<class UAudioComponent>> MechanicalVoices;
     UPROPERTY(Transient) TObjectPtr<class USoundConcurrency> FireConcurrency;
+    int32 NextShotVoice=0;
     FString Instance;
 };

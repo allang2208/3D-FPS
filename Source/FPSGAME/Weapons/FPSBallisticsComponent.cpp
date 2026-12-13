@@ -7,6 +7,7 @@
 #include "../Combat/RangedAttackQuery.h"
 #include "WeaponDamageFalloff.h"
 #include "WeaponStatEvaluation.h"
+#include "GunsmithSystem.h"
 #include "../Skills/ColdSteelSkillRules.h"
 #include "../FPSGAMECharacter.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
@@ -38,25 +39,29 @@ float UFPSBallisticsComponent::ScaledBulletSpeed(float SpeedCM)
 {
     return SpeedCM*FMath::Clamp(CVarBulletSpeedScale.GetValueOnGameThread(),.05f,10.f);
 }
-void UFPSBallisticsComponent::Launch(FVector Start,FVector Direction,float SpeedCM,float RangeCM,float Damage,UFPSWeaponFXComponent* FX,USoundBase* Headshot,float EffectiveRangeCM,const FColdSteelItem* ShotItem,bool bConverged,bool bCosmeticOnly,uint32 FireSequence,int32 FiredRounds,int32 BonusPiercing,float TurretWeakpointCritMultiplier,bool bShowStandardTracer)
+void UFPSBallisticsComponent::Launch(FVector Start,FVector Direction,float SpeedCM,float RangeCM,float Damage,UFPSWeaponFXComponent* FX,USoundBase* Headshot,float EffectiveRangeCM,const FColdSteelItem* ShotItem,bool bConverged,bool bCosmeticOnly,uint32 FireSequence,int32 FiredRounds,int32 BonusPiercing,float TurretWeakpointCritMultiplier,bool bShowStandardTracer,const FColdSteelSkillShot* PrecomputedTraining,const FColdSteelShotEffects* PrecomputedEffects)
 {
     if(!GetWorld()||!FMath::IsFinite(SpeedCM)||SpeedCM<=0||RangeCM<=0||Direction.IsNearlyZero())return;
     LastLaunchStart=Start;
     WeaponFX=FX;HeadshotSound=Headshot;
     const int32 TracerInterval=FMath::Max(1,CVarTracerEvery.GetValueOnGameThread());
-    const auto Effects=ColdSteelCombat::Snapshot(GetOwner(),ShotItem);
-    FFPSFlyingRound Round;Round.Id=NextRoundId++;Round.Training=ColdSteelSkills::Snapshot(GetOwner(),ShotItem,true);Round.Position=Start;Round.Direction=Direction.GetSafeNormal();Round.Speed=ScaledBulletSpeed(SpeedCM);Round.Remaining=RangeCM;Round.Damage=Damage;Round.Timestamp=GetWorld()->GetTimeSeconds();Round.Piercing=Effects.Piercing+FMath::Max(0,BonusPiercing);Round.Poison=Effects.Poison;Round.TurretWeakpointCritMultiplier=FMath::Max(1.f,TurretWeakpointCritMultiplier);
+    const auto Effects=PrecomputedEffects?*PrecomputedEffects:ColdSteelCombat::Snapshot(GetOwner(),ShotItem);
+    FFPSFlyingRound Round;Round.Id=NextRoundId++;Round.Training=PrecomputedTraining?*PrecomputedTraining:ColdSteelSkills::Snapshot(GetOwner(),ShotItem,true);Round.Position=Start;Round.Direction=Direction.GetSafeNormal();Round.Speed=ScaledBulletSpeed(SpeedCM);Round.Remaining=RangeCM;Round.Damage=Damage;Round.Timestamp=GetWorld()->GetTimeSeconds();Round.Piercing=Effects.Piercing+FMath::Max(0,BonusPiercing);Round.Poison=Effects.Poison;Round.TurretWeakpointCritMultiplier=FMath::Max(1.f,TurretWeakpointCritMultiplier);
     if(ShotItem && GetOwner() && GetOwner()->IsA<AVillageSmartTurret>())
     {
         Round.Training.DamagePanel=ColdSteelWeaponStats::DamageParts(*ShotItem,nullptr,Damage);
         float ArmorPen=float(ColdSteelInventory::Number(*ShotItem,TEXT("innate_armor_penetration")));
         float MagicPen=0.f;
         if(const auto* GI=GetWorld()->GetGameInstance())
+        {
+            if(const auto* Gunsmith=GI->GetSubsystem<UGunsmithSystem>();Gunsmith&&Gunsmith->Weapon(ShotItem->Definition))
+                ArmorPen+=float(Gunsmith->Calculate(ShotItem->Definition,Gunsmith->Installed(*ShotItem)).FirearmArmorPenetration);
             if(const auto* Enhance=GI->GetSubsystem<UColdSteelEnhancementSystem>())
             {
                 ArmorPen+=Enhance->CraftEffect(*ShotItem,TEXT("armorPenetrationPercent"))+Enhance->Effect(*ShotItem,TEXT("armorPenetrationPercent"));
                 MagicPen+=Enhance->CraftEffect(*ShotItem,TEXT("magicPenetrationPercent"))+Enhance->Effect(*ShotItem,TEXT("magicPenetrationPercent"));
             }
+        }
         Round.Training.ArmorPenetration=FMath::Clamp(ArmorPen,0.f,1.f);
         Round.Training.MagicPenetration=FMath::Clamp(MagicPen,0.f,1.f);
     }

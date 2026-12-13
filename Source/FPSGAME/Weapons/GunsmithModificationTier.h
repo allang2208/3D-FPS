@@ -12,6 +12,8 @@
 #include "LMGStabilityGrip.h"
 #include "AKMRedRidge.h"
 #include "AKMBodyExterior.h"
+#include "A762EMRail.h"
+#include "A762Amethyst.h"
 
 enum class EGunsmithModificationTier : uint8 { Common, Special, Legendary };
 namespace ColdSteelModification
@@ -23,6 +25,8 @@ inline bool IsSharedSpecialBowstring(const FString& Slot,const FString& Id)
 inline EGunsmithModificationTier Tier(const FString& Weapon,const FString& SlotKey,const FString& Id)
 {
     if (Weapon == AKMRedRidge::Weapon && SlotKey == AKMRedRidge::Slot && (Id == AKMRedRidge::Id || Id == AKMBlackFalcon::Id))
+        return EGunsmithModificationTier::Legendary;
+    if (Weapon == A762EMRail::Weapon && SlotKey == A762EMRail::Slot && (Id == A762EMRail::Id || Id == A762Amethyst::Id))
         return EGunsmithModificationTier::Legendary;
     if(Weapon==PojunGrip::Weapon&&SlotKey==TEXT("grip")&&Id==PojunGrip::Part)return EGunsmithModificationTier::Special;
     if(SlotKey==TEXT("underbarrel")&&Id==LMGStabilityGrip::Id&&LMGStabilityGrip::Supports(Weapon))

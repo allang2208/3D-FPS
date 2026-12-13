@@ -34,6 +34,8 @@ public:
     void SpawnShieldSlamFanWave(const FVector& Origin,const FVector& Forward,float RangeCM,float HalfAngleDeg,UCameraComponent* ViewCamera);
     /** Crisp restrained iron-rim sparks ONLY on verified metal/stone/armored shield strikes (zero air/flesh welding sparks). */
     void SpawnShieldRimSparks(const FVector& Point,const FVector& Normal,int32 Count,UCameraComponent* ViewCamera);
+    /** Brief realistic geometric amethyst-violet & champagne-gold crystalline lattice impact sparks (zero allocation). */
+    void SpawnAmethystImpactSparks(const FVector& Point,const FVector& Normal,UCameraComponent* ViewCamera);
     /** High-impact 360-deg Avenger's Shield Core A (裁决震环) triple HDR shockwave rings + optical pressure ring + radial spark burst. */
     void SpawnShieldVortexBurst(const FVector& ImpactOrigin,const FVector& GroundPoint,const FVector& GroundNormal,
         float RadiusCM,bool bBankEmpowered,UCameraComponent* ViewCamera);

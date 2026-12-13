@@ -2,6 +2,8 @@
 #include "CoreMinimal.h"
 #include "../Weapons/SVCHWeaponAssets.h"
 #include "../Weapons/AKMBodyExterior.h"
+#include "../Weapons/A762EMRail.h"
+#include "../Weapons/A762Amethyst.h"
 
 // Generated from saved stock surfaces by read_stock_contacts.py.
 // WPN_root units (including the native FBX 100x scale), not wrist centimetres.
@@ -23,7 +25,7 @@ inline const FVector* Find(const FString& Mesh)
     static const FVector Stock5(0.0002206065,-0.3274466648,0.0351930975);
     if(Mesh==TEXT("/Game/Weapons/M16A2/Gameplay20260919/SK_M16_Manny.SK_M16_Manny"))return &Stock5;
     static const FVector Stock6(0.0005609117,-0.3258066926,0.0179999788);
-    if(Mesh==TEXT("/Game/Weapons/A762/Integrated20260920/SK_A762_Manny.SK_A762_Manny"))return &Stock6;
+    if(Mesh==TEXT("/Game/Weapons/A762/Integrated20260920/SK_A762_Manny.SK_A762_Manny")||Mesh==A762EMRail::MeshPath||Mesh==A762Amethyst::MeshPath)return &Stock6;
     static const FVector Stock7(0.0000388854,-0.3480299390,-0.0154545373);
     if(Mesh==TEXT("/Game/Weapons/SVDDragunov20260922/StockAdapter20260923/SK_SVD_ModularStock.SK_SVD_ModularStock"))return &Stock7;
     static const FVector Stock8(0.0008022252,-0.3358733326,-0.0079286860);

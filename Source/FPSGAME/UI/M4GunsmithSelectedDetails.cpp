@@ -405,6 +405,8 @@ void UM4GunsmithWidget::RefreshSelectedOption()
     AddValue(ColdSteelWeaponText::ADS,Before.ADS*1000,After.ADS*1000,0,TEXT(" ms"),true,Option->ADS*100.);
     if(Before.FirearmCriticalDamageBonus!=0.||After.FirearmCriticalDamageBonus!=0.)
         AddValue(ColdSteelWeaponText::CriticalBonus,Before.FirearmCriticalDamageBonus*100.,After.FirearmCriticalDamageBonus*100.,0,TEXT("%"),false,Option->FirearmCriticalDamageBonus*100.);
+    if(!FMath::IsNearlyZero(Before.FirearmArmorPenetration)||!FMath::IsNearlyZero(After.FirearmArmorPenetration))
+        AddValue(TEXT("物理护甲穿透"),Before.FirearmArmorPenetration*100.,After.FirearmArmorPenetration*100.,0,TEXT("%"),false,Option->FirearmArmorPenetration*100.);
     if(!FMath::IsNearlyZero(Before.EquipSpeedBonus)||!FMath::IsNearlyZero(After.EquipSpeedBonus))
         AddValue(ColdSteelWeaponText::EquipSpeedBonus,Before.EquipSpeedBonus*100.,After.EquipSpeedBonus*100.,0,TEXT("%"),false,Option->EquipSpeedBonus*100.);
     AddValue(ColdSteelWeaponText::Capacity,Before.Capacity,After.Capacity,0,TEXT(" 发"),false,Ratio(Before.Capacity,After.Capacity));

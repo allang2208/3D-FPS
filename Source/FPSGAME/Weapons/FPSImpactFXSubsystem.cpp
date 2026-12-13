@@ -127,6 +127,8 @@ void UFPSImpactFXSubsystem::OnWorldBeginPlay(UWorld& InWorld)
         Renderer->SetCanEverAffectNavigation(false);
         Renderer->SetCastShadow(false);
         Renderer->bReceivesDecals = false;
+        Renderer->bVisibleInRayTracing = false;
+        Renderer->bAffectDynamicIndirectLighting = false;
         Renderer->bAffectDistanceFieldLighting = false;
         Renderer->SetStaticMesh(Group == 2 ? ChipMesh : PlaneMesh);
         Renderer->SetMaterial(0, ParticleMaterials[Group]);
@@ -412,6 +414,68 @@ void UFPSImpactFXSubsystem::RenderContact(const FHitResult& Hit,UCameraComponent
     for(int32 I=0;I<ChipCount;++I)AddParticle(2,Position,Normal,Surface,1.f);
     if (bDecal && ApparentDistance<3000.f) AddDecal(Hit,Surface,Now);
     if (bPlaySound) PlayImpactSound(Hit.ImpactPoint,Surface,Distance,Now);
+}
+
+void UFPSImpactFXSubsystem::SpawnAmethystImpactSparks(const FVector& Point,const FVector& Normal,UCameraComponent* ViewCamera)
+{
+    if(!bReady||!GetWorld()||GetWorld()->GetNetMode()==NM_DedicatedServer||!IsValid(ViewCamera)||ActiveParticles>=MaxActiveParticles-16)
+        return;
+    const FVector To=Point-ViewCamera->GetComponentLocation();
+    if(To.SizeSquared()>FMath::Square(6000.))return;
+    Camera=ViewCamera;
+    const double Now=GetWorld()->GetTimeSeconds();
+    const FVector N=Normal.GetSafeNormal(1e-4f,FVector::UpVector);
+
+    // 1) Crisp geometric lattice spark streaks (Group 0: alternating vivid royal-violet & champagne-gold!)
+    {
+        const int32 Start=FPSImpact::Starts[0],End=Start+FPSImpact::Counts[0];
+        int32 Spawned=0;
+        for(int32 I=Start;I<End&&Spawned<7&&ActiveParticles<MaxActiveParticles;++I)
+        {
+            if(Particles[I].Life>0.f)continue;
+            auto& P=Particles[I];P=FParticle();
+            const FVector Side=FVector::VectorPlaneProject(FMath::VRand(),N).GetSafeNormal();
+            // Angular 60-deg crystalline lattice directions around surface normal!
+            const float Angle=FMath::DegreesToRadians(Spawned*51.4f+FMath::FRandRange(-12.f,12.f));
+            const FVector T1=Side.IsNearlyZero()?FVector::RightVector:Side;
+            const FVector T2=FVector::CrossProduct(N,T1).GetSafeNormal();
+            const FVector LatticeDir=(N*FMath::FRandRange(0.45f,0.95f)+(T1*FMath::Cos(Angle)+T2*FMath::Sin(Angle))*FMath::FRandRange(0.55f,1.0f)).GetSafeNormal();
+            P.Position=Point+N*1.6f;
+            P.Born=Now;
+            P.Velocity=LatticeDir*FMath::FRandRange(175.f,360.f);
+            P.Gravity=-320.f;
+            P.Life=FMath::FRandRange(0.14f,0.26f);
+            P.Size=FVector(0.55f,FMath::FRandRange(2.4f,5.2f),1.f);
+            const bool bGold=(Spawned%3==0);
+            P.Color=bGold?FLinearColor(1.0f,0.82f,0.38f):FLinearColor(0.74f,0.20f,1.0f);
+            P.Opacity=0.95f;
+            ++ActiveParticles;
+            ++Spawned;
+        }
+    }
+    // 2) Sharp spinning faceted crystal lattice micro-shards (Group 2: angular 3D crystal splinters!)
+    {
+        const int32 Start=FPSImpact::Starts[2],End=Start+FPSImpact::Counts[2];
+        int32 Spawned=0;
+        for(int32 I=Start;I<End&&Spawned<4&&ActiveParticles<MaxActiveParticles;++I)
+        {
+            if(Particles[I].Life>0.f)continue;
+            auto& P=Particles[I];P=FParticle();
+            const FVector Side=FVector::VectorPlaneProject(FMath::VRand(),N);
+            P.Position=Point+N*1.8f;
+            P.Born=Now;
+            P.Velocity=N*FMath::FRandRange(95.f,210.f)+Side*FMath::FRandRange(80.f,185.f);
+            P.Gravity=-560.f;
+            P.Life=FMath::FRandRange(0.18f,0.34f);
+            P.Size=FVector(0.24f,0.68f,1.35f);
+            P.Rotation=FRotator(FMath::FRandRange(-180.f,180.f),FMath::FRandRange(-180.f,180.f),FMath::FRandRange(-180.f,180.f));
+            P.Spin=FRotator(640.f,-520.f,780.f);
+            P.Color=(Spawned==0)?FLinearColor(0.96f,0.80f,0.44f):FLinearColor(0.62f,0.18f,0.95f);
+            P.Opacity=1.f;
+            ++ActiveParticles;
+            ++Spawned;
+        }
+    }
 }
 
 void UFPSImpactFXSubsystem::ShedTorchEmbers(const FVector& Point,const FVector& Airflow,UCameraComponent* ViewCamera)

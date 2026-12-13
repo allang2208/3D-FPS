@@ -23,6 +23,7 @@ inline const FPort Ports[] =
     {TEXT("/Weapons/QBZ191/"), FVector(-2.036330, 13.507045, 7.250817), TEXT("WPN_root"), 1.0f}, // qbz191
     {TEXT("/Weapons/A762/"), FVector(-2.104001, 10.120000, 6.640000), TEXT("WPN_root"), 1.0f}, // a762
     {TEXT("/Weapons/AKMIntegration/"), FVector(-1.655246, 11.994928, 7.048167), TEXT("WPN_root"), 1.0f}, // akm
+    {TEXT("/Weapons/AKMBlackFalcon/"), FVector(-1.655246, 11.994928, 7.048167), TEXT("WPN_root"), 1.0f}, // akm black falcon raised irons
     {TEXT("/Weapons/ASH12/"), FVector(-2.008546, -17.346387, 6.950923), TEXT("WPN_root"), 1.0f}, // ash12
     {TEXT("/Weapons/M16A2/"), FVector(-2.000000, 12.901771, 10.118269), TEXT("WPN_root"), 1.0f}, // m16a2
     {TEXT("/Weapons/SVDDragunov20260922/"), FVector(-2.009651, 13.632129, 4.519658), TEXT("WPN_root"), 1.0f}, // svd

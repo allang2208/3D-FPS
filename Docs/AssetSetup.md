@@ -1,5 +1,9 @@
 # 恢复完整 UE5 内容
 
+## A762 V2.0/双传说枪身、AKM 魔晶护盾/火长矛 R23 与全自动开火卡顿收尾（2026-12-13）
+
+本批公开 A762 V2.0 主枪与弹匣、A762「电磁加速导轨枪机系统 / 魔力紫水晶能量系统」、AKM「魔晶护盾系统 / 火长矛枪身系统 R23（4 LOD）」、全枪身切换零残留修复与全自动枪械开火卡顿根治的 C++ 源码、JSON 配置、Blender/UE 作者配方、4 份领域 SKILL 与退役清理摘要。用户提供音频原件与衍生消音母带（`SourceAssets/A762SuppressedAudio20261209/`）、正式 UE `.uasset` 包与图标 PNG 严格保留本机恢复，264 份退役中间文件（`412.97 MB`）已带 SHA-256 清单移入 `trash/LegendaryWeaponsStutterCloseout20261213/`。完整恢复链、许可隔离与并行拆分边界见[本批发布与恢复记录](Publication/LegendaryWeaponsStutterCloseout20261213/README.md) · [退役清理摘要](Publication/LegendaryWeaponsStutterCloseout20261213/cleanup-summary.json)。
+
 ## 骑士重板甲、苍穹秘典重铠与房间镜面（2026-12-04）
 
 重建两套铠甲时，从对应功能的 `SourceAssets/` 读取男女胸铠、腿甲及碰撞配方。苍穹胸铠另外依赖六份已定型的前臂和表面修形输入。生活区镜子使用 `/Game/Dungeons/FacilityStaffLivingToneR6/Materials/M_StaffLiving_LiveMirror`。本机 UE 包与稠密网格输入通过 D/F 盘恢复，Git 收录运行源码、作者脚本与版本散列。[28 个网格、六份输入和镜面材质的依赖清单](Publication/HeavyArmorCloseout20261203/asset-dependencies-20261204.json) · [本批发布与恢复记录](Publication/HeavyArmorCloseout20261203/README.md)

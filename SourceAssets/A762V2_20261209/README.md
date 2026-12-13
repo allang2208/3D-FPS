@@ -1,0 +1,22 @@
+# A762 V2.0（6П68）硬表面重制、PBR 升级与全配件性能/LOD 治理（2026-12-09）
+
+- **主制作源（F 盘）**：`F:/FPSGAMEData/ArtProduction/A762V2_20261209/`
+  - `Source/A762_V2_Master.blend`：Blender 5.1 精雕主工程（7 套武器模块 + CNC 折叠机瞄）。
+  - `Bake/`：Cycles 离线烘焙的 IEEE-754 float32 位置、法线、PartID、Seated AO 与凸边/凹腔图。
+  - `Textures/`：36 张 4K/2K/1K PBR 源贴图（`T_A762V2_*_{BC,R,N,Mask}.png`）。
+  - `Exports/`：绑定姿态 UE 5.8 索引网格缓冲与清单（`manifest.json`）。
+  - `Before/`：修改前 44 个正式 `.uasset` 及 `modular_outfits.json` / `ue_a762.png` 不可变备份（含 `backup_manifest.json` SHA-256）。
+  - `Contracts/`：骨骼、坐姿、手部接触与配件包络实测数据。
+- **脚本入口（D 盘工程）**：`D:/FPS3D/FPSGAME/Tools/A762V2_20261209/`
+  - `step1_backup_and_measure.py` / `measure_exact_specs.py`：备份与毫米级接口测量。
+  - `step2_optimize_attachments_ue.py`：阶段 1 全配件减面、4 级 LOD 与 R06 法线纹理组修复。
+  - `step3_author_a762_v2_blender.py` + `rebake_float32_pos.py`：Blender 5.1 精雕建模、UV0 展开与 Cycles 烘焙。
+  - `step4_synthesize_pbr_textures.py`：4K/2K 物理分级 PBR 材质、菱形咬花法线与激光铭文合成。
+  - `step5_import_a762_v2_ue.py`：UE 5.8 原位导入 `SK_A762_Manny`（25→9 槽、4 LOD、字节级保留 Manny 手臂）、更新折叠机瞄并同步 `modular_outfits.json`。
+  - `step6_qa_a762_v2_d3d12.py` + `step6b_compose_qa_and_icon.py`：15 镜 UE 5.8 D3D12 验收实拍、图板合成与 `ue_a762.png` 重渲。
+- **正式 UE 5.8 资产（F 盘 `Content`）**：
+  - `/Game/Weapons/A762/Integrated20260920/SK_A762_Manny`（原位更新）
+  - `/Game/Weapons/A762/Accessories05/Meshes/SM_A762_{Rear,Front}Sight`（原位更新）
+  - `/Game/Weapons/A762/V2_20261209/{Textures,Materials}/`
+  - `/Game/Weapons/A762/Accessories05/Meshes/*` 等全部 40 个配件（已减面并补齐 3–4 级 LOD，Non-Nanite）
+- **D3D12 审查图板（F 盘）**：`F:/FPSGAMEData/ArtReviews/A762V2_20261209/`

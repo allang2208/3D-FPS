@@ -1,10 +1,12 @@
 #include "AKMRedRidge.h"
 #include "AKMBodyExterior.h"
 #include "AKMSovietCalibration.h"
+#include "WeaponPresentationMaterials.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMeshSocket.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Actor.h"
+#include "Materials/MaterialInterface.h"
 
 const TCHAR* const AKMBlackFalcon::MeshPath=TEXT("/Game/Weapons/AKMBlackFalcon/R3/SM_AKM_BlackFalcon_Exterior.SM_AKM_BlackFalcon_Exterior");
 #include "Rendering/SkeletalMeshRenderData.h"
@@ -153,19 +155,58 @@ bool AKMBlackFalcon::SetFactorySightPose(USkeletalMeshComponent* Host, bool bRai
     if (!Current || Current->GetPathName()!=(bRaised ? FactoryMeshPath : RaisedMeshPath)) return false;
     auto* Next=LoadObject<USkeletalMesh>(nullptr,bRaised ? RaisedMeshPath : FactoryMeshPath);
     if (!Next || Next->GetSkeleton()!=Current->GetSkeleton()) return false;
-    // Material sections belong to this equipped instance (stock, grip, mag and hands).
-    // Both meshes use identical section order and bones.
-    TArray<FIntVector,TInlineAllocator<12>> Hidden;
+    // Preserve ONLY 1P arm overrides and hidden material sections by MaterialSlotName across the sight-pose swap.
+    TMap<FName, UMaterialInterface*> PreservedArmOverrides;
+    const TArray<FSkeletalMaterial>& CurrentMaterials = Current->GetMaterials();
+    for (int32 M = 0; M < CurrentMaterials.Num(); ++M)
+    {
+        if (WeaponPresentationMaterials::IsArmSection(CurrentMaterials[M])
+            && Host->OverrideMaterials.IsValidIndex(M) && Host->OverrideMaterials[M] != nullptr)
+        {
+            PreservedArmOverrides.Add(CurrentMaterials[M].MaterialSlotName, Host->OverrideMaterials[M]);
+        }
+    }
+    TArray<TSet<FName>> HiddenSlotsByLOD;
     if (const auto* Render=Current->GetResourceForRendering())
+    {
+        HiddenSlotsByLOD.SetNum(Render->LODRenderData.Num());
         for (int32 L=0;L<Render->LODRenderData.Num();++L)
         {
             const auto& Sections=Render->LODRenderData[L].RenderSections;
             for (int32 S=0;S<Sections.Num();++S)
-                if (!Host->IsMaterialSectionShown(Sections[S].MaterialIndex,L))
-                    Hidden.Emplace(L,S,Sections[S].MaterialIndex);
+            {
+                const int32 MatIdx=Sections[S].MaterialIndex;
+                if (CurrentMaterials.IsValidIndex(MatIdx) && !Host->IsMaterialSectionShown(MatIdx,L))
+                    HiddenSlotsByLOD[L].Add(CurrentMaterials[MatIdx].MaterialSlotName);
+            }
         }
+    }
+    Host->EmptyOverrideMaterials();
     Host->SetSkinnedAssetAndUpdate(Next,false);
-    for (const FIntVector& Binding:Hidden) Host->ShowMaterialSection(Binding.Z,Binding.Y,false,Binding.X);
+    for (int32 L=0;L<Next->GetLODNum();++L) Host->ShowAllMaterialSections(L);
+    const TArray<FSkeletalMaterial>& NextMaterials = Next->GetMaterials();
+    for (int32 M = 0; M < NextMaterials.Num(); ++M)
+    {
+        if (UMaterialInterface* const* SavedArm = PreservedArmOverrides.Find(NextMaterials[M].MaterialSlotName))
+            Host->SetMaterial(M, *SavedArm);
+    }
+    if (const auto* NextRender=Next->GetResourceForRendering())
+    {
+        for (int32 L=0;L<NextRender->LODRenderData.Num();++L)
+        {
+            const TSet<FName>* Hidden = HiddenSlotsByLOD.IsValidIndex(L)
+                ? &HiddenSlotsByLOD[L]
+                : (HiddenSlotsByLOD.Num() > 0 ? &HiddenSlotsByLOD[0] : nullptr);
+            if (!Hidden || Hidden->IsEmpty()) continue;
+            const auto& Sections=NextRender->LODRenderData[L].RenderSections;
+            for (int32 S=0;S<Sections.Num();++S)
+            {
+                const int32 MatIdx=Sections[S].MaterialIndex;
+                if (NextMaterials.IsValidIndex(MatIdx) && Hidden->Contains(NextMaterials[MatIdx].MaterialSlotName))
+                    Host->ShowMaterialSection(MatIdx,S,false,L);
+            }
+        }
+    }
     Host->RefreshBoneTransforms();
     Host->UpdateChildTransforms();
     return true;
@@ -180,13 +221,23 @@ void AKMBodyExterior::Apply(USkeletalMeshComponent* Host, const FString& Body)
     const bool BlackFalcon = Body == AKMBlackFalcon::Id;
     if (!BlackFalcon) AKMBlackFalcon::SetFactorySightPose(Host,false);
     const FName WantedTag = RedRidge ? ExteriorTag : BlackFalcon ? BlackFalconTag : NAME_None;
-    auto* Existing = FindExterior(Host);
-    if (!Existing) Existing = FindExterior(Host, BlackFalconTag);
-    if (Existing)
+    // Sweep every attach child so no duplicate or stale RedRidge/BlackFalcon shell can ever coexist.
+    UStaticMeshComponent* KeptExterior = nullptr;
+    TArray<UStaticMeshComponent*> StaleExteriors;
+    for (USceneComponent* Child : Host->GetAttachChildren())
     {
-        if (Existing->ComponentHasTag(WantedTag) && AKMSoviet::Matches(Host)) return;
-        Existing->DestroyComponent();
+        auto* StaticChild = Cast<UStaticMeshComponent>(Child);
+        if (!IsValid(StaticChild)) continue;
+        if (!StaticChild->ComponentHasTag(ExteriorTag) && !StaticChild->ComponentHasTag(BlackFalconTag)) continue;
+        if (!KeptExterior && !WantedTag.IsNone() && StaticChild->ComponentHasTag(WantedTag) && AKMSoviet::Matches(Host))
+            KeptExterior = StaticChild;
+        else
+            StaleExteriors.Add(StaticChild);
     }
+    for (UStaticMeshComponent* Stale : StaleExteriors)
+        Stale->DestroyComponent();
+    if (KeptExterior)
+        return;
 
     if (WantedTag.IsNone() || !AKMSoviet::Matches(Host))
         return;
@@ -205,6 +256,7 @@ void AKMBodyExterior::Apply(USkeletalMeshComponent* Host, const FString& Body)
     Exterior->SetOwnerNoSee(Host->bOwnerNoSee);
     Exterior->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);
     Exterior->SetVisibleInRayTracing(false);
+    Exterior->bAffectDynamicIndirectLighting = false;
     Exterior->bAffectDistanceFieldLighting = false;
     Exterior->bReceivesDecals = false;
     Exterior->RegisterComponent();

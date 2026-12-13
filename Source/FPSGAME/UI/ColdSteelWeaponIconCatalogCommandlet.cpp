@@ -2,6 +2,8 @@
 #include "ColdSteelWeaponIcons.h"
 #include "ColdSteelMeleePreview.h"
 #include "../Weapons/ModularSwordVisual.h"
+#include "../Weapons/A762Amethyst.h"
+#include "../Weapons/A762EMRail.h"
 #include "Engine/GameInstance.h"
 #include "HAL/FileManager.h"
 #include "Misc/Paths.h"
@@ -31,14 +33,35 @@ int32 UColdSteelWeaponIconCatalogCommandlet::Main(const FString& Params)
     FString RequestedBatch;
     if(FParse::Value(*Params,TEXT("Definitions="),RequestedBatch,false))
     {Definitions.Reset();RequestedBatch.ParseIntoArray(Definitions,TEXT(","),true);}
+    FString PartsParam;FParse::Value(*Params,TEXT("Parts="),PartsParam,false);
+    TMap<FString,FString> PartOverrides;
+    if(!PartsParam.IsEmpty())
+    {
+        TArray<FString> Pairs;PartsParam.ParseIntoArray(Pairs,TEXT(","),true);
+        for(const FString& Pair:Pairs)
+        {
+            FString K,V;
+            if(Pair.Split(TEXT("="),&K,&V)&&!K.IsEmpty()&&!V.IsEmpty())PartOverrides.Add(K.TrimStartAndEnd(),V.TrimStartAndEnd());
+        }
+    }
+    FString OutputFile;FParse::Value(*Params,TEXT("OutputFile="),OutputFile);
     for(const FString& Definition:Definitions)
     {
-        if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT(".png"))))++Failures;
-        if(FParse::Param(*Params,TEXT("WithBladeVariants"))&&ColdSteelMeleePreview::HasBladeCatalogIcons(Definition))
+        const FString TargetFile=(!OutputFile.IsEmpty()&&Definitions.Num()==1)?OutputFile:(Directory/(Definition+TEXT(".png")));
+        if(!Icons->ExportCatalogIcon(Definition,TargetFile,FString(),PartOverrides.IsEmpty()?nullptr:&PartOverrides))++Failures;
+        if(PartOverrides.IsEmpty()&&FParse::Param(*Params,TEXT("WithBladeVariants"))&&ColdSteelMeleePreview::HasBladeCatalogIcons(Definition))
         {
             FColdSteelItem Item;Item.Definition=Definition;Item.Data=TEXT("{}");
             for(const FString& Blade:ColdSteelModularSword::CatalogBladeOptions(Item))
                 if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT("_")+Blade+TEXT(".png")),Blade))++Failures;
+        }
+        if(PartOverrides.IsEmpty()&&FParse::Param(*Params,TEXT("WithBodyVariants"))&&Definition==A762Amethyst::Weapon)
+        {
+            for(const TCHAR* BodyId:{A762Amethyst::Id,A762EMRail::Id})
+            {
+                TMap<FString,FString> BodyParts;BodyParts.Add(A762Amethyst::Slot,BodyId);
+                if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT("_")+BodyId+TEXT(".png")),FString(),&BodyParts))++Failures;
+            }
         }
     }
     FlushRenderingCommands();Icons->Deinitialize();

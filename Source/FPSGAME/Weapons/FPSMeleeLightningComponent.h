@@ -11,6 +11,7 @@ class UNiagaraSystem;
 class UStaticMesh;
 class UStaticMeshComponent;
 class UMaterialInterface;
+class UPointLightComponent;
 class USceneComponent;
 struct FStreamableHandle;
 
@@ -24,6 +25,8 @@ public:
     static bool IsEnemy(AActor* Target,AActor* Owner);
     void QueueDischarge(const FHitResult& Hit,float RadiusCM,int32 MinimumLevel,const FLightningCast& RuneSource);
     void QueueRandomLightning(const FVector& Center,float RadiusCM,const FLightningCast& Spell,int32 Bolts);
+    /** Refreshes local 1P/3P and remote multiplayer A762 EM-Rail barrel lightning anchor. */
+    void NotifyWorldWeaponChanged();
 protected:
     virtual void BeginPlay() override;
     virtual void EndPlay(EEndPlayReason::Type Reason) override;
@@ -56,7 +59,11 @@ private:
     UPROPERTY(Transient) TObjectPtr<UStaticMesh> OrbitMesh;
     UPROPERTY(Transient) TObjectPtr<UMaterialInterface> OrbitMaterial;
     UPROPERTY(Transient) TObjectPtr<USceneComponent> BladeAnchor;
+    UPROPERTY(Transient) TObjectPtr<UPointLightComponent> BladeLight;
     UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> BladeRings;
+    FLinearColor CachedBladeLightColor=FLinearColor(-1.f,-1.f,-1.f,1.f);
+    float CachedBladeLightRadius=-1.f;
+    float CachedBladeLightLength=-1.f;
     TSharedPtr<FStreamableHandle> LoadHandle;
     TWeakObjectPtr<UColdSteelStatusModel> Profile;
     FDelegateHandle ProfileChanged;
@@ -67,11 +74,14 @@ private:
     FString VisualItem;
     uint32 VisualDataHash=0;
     bool bBladeEnabled=false;
+    bool bEMRailBarrelEnabled=false;
+    bool bBladeOwnerOnly=true;
     float BladeCountdown=0.f;
     float BladeAge=0.f;
+    void EnsureVisualAssetsLoaded();
     void RefreshEquipment();
     void TickBlade(float Delta);
-    void UpdateBladeRings(float Length);
+    void UpdateBladeRings(float Length,bool bEMRailStyle,bool bOwnerOnly);
     void ClearBlade();
     void ProcessWave(const FWave& Wave);
     void Gather(const FWave& Wave,TArray<AActor*>& Out) const;

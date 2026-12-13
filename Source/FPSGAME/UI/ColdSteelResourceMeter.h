@@ -12,6 +12,8 @@ public:
     void SetValue(float InRatio, bool bInMana);
     void SetStaminaValue(float InRatio);
     void SetSemanticValue(float InRatio,const FLinearColor& Fill,const FLinearColor& Deep, bool bWarnOnLowFill=true);
+    void SetSemanticGhostTrail(bool bEnable);
+    void SetCriticalAlert(bool bEnable);
     void SetPendingCostRatio(float InRatio);
     void SetShieldRatio(float InRatio);
     void SetMaxPoints(float InMaxPoints);
@@ -28,6 +30,8 @@ private:
     TSharedPtr<class SColdSteelResourceMeter> Meter;
     bool bSemantic=false;
     bool bWarnOnLowFill=true;
+    bool bSemanticGhostTrail=false;
+    bool bCriticalAlert=false;
     FLinearColor SemanticFill=FLinearColor::White,SemanticDeep=FLinearColor::White;
     float PendingCostRatio=0.f;
     float ShieldRatio=0.f;

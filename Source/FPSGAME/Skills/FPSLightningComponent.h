@@ -31,6 +31,8 @@ public:
     void NetCastAccepted(uint8 Phase);
     void NetCastRejected(uint8 Phase,uint8 Code);
     void NetCastCancelled(uint8 Phase);
+    /** Authoritative firearm legendary proc: matches caster's lightning magic params with DamageScale (0.5 crit / 1.0 kill), zero mana/cooldown cost. */
+    void TriggerWeaponProcLightning(APawn* Caster,UColdSteelStatusModel* M,AActor* Victim,const FVector& Origin,const FVector& VictimLocation,float DamageScale,bool bTargetAlreadyDead);
 protected:
     virtual void BeginPlay() override;
     virtual void TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Tick) override;

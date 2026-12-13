@@ -32,6 +32,7 @@ void AFPSLightningArc::InitializeColumn(UStaticMesh* RibbonMesh,UStaticMesh* Iri
         auto* Mesh=NewObject<UStaticMeshComponent>(this,*Name);AddInstanceComponent(Mesh);Mesh->SetupAttachment(Path);
         Mesh->SetStaticMesh(RibbonMesh);Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);Mesh->SetCanEverAffectNavigation(false);
         Mesh->SetCastShadow(false);Mesh->SetReceivesDecals(false);
+        Mesh->bVisibleInRayTracing=false;Mesh->bAffectDynamicIndirectLighting=false;Mesh->bAffectDistanceFieldLighting=false;
         Mesh->SetRelativeRotation(FRotator(90.f,0.f,0.f).Quaternion()*FQuat(FVector(0,0,1),FMath::DegreesToRadians(Spin)));
         Mesh->SetRelativeLocation(FVector(Length*.5f,0,0));
         Mesh->SetRelativeScale3D(FVector(HalfWidth,HalfWidth,Length/100.f));Mesh->SetBoundsScale(1.7f);
@@ -45,6 +46,7 @@ void AFPSLightningArc::InitializeColumn(UStaticMesh* RibbonMesh,UStaticMesh* Iri
         auto* Mesh=NewObject<UStaticMeshComponent>(this,*Name);AddInstanceComponent(Mesh);Mesh->SetupAttachment(Path);
         Mesh->SetStaticMesh(IrisMesh);Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);Mesh->SetCanEverAffectNavigation(false);
         Mesh->SetCastShadow(false);Mesh->SetReceivesDecals(false);
+        Mesh->bVisibleInRayTracing=false;Mesh->bAffectDynamicIndirectLighting=false;Mesh->bAffectDistanceFieldLighting=false;
         Mesh->SetRelativeRotation(FRotator(90.f,0.f,0.f));
         Mesh->SetRelativeLocation(FVector(X,0,0));Mesh->SetRelativeScale3D(FVector(Radius));
         Mesh->SetMaterial(0,UMaterialInstanceDynamic::Create(IrisMaterial,Mesh));
@@ -53,7 +55,7 @@ void AFPSLightningArc::InitializeColumn(UStaticMesh* RibbonMesh,UStaticMesh* Iri
     MakeIris(TEXT("RayIrisTail"),4.f,BeamWidth*.5f);
     MakeIris(TEXT("RayIrisHead"),Length,BeamWidth*.9f);
     ImpactLight->SetRelativeLocation(FVector(Length,0,0));ImpactLight->SetLightColor(FLinearColor(.4f,.7f,1.f));ImpactLight->SetAttenuationRadius(210.f);
-    BaseLight=3600.f*Visual;ImpactLight->SetIntensity(BaseLight);SetLifeSpan(Hold+Fade*1.55f+.05f);
+    BaseLight=3600.f*Visual;ImpactLight->SetIntensity(BaseLight);if(!ImpactLight->IsVisible())ImpactLight->SetVisibility(true);SetLifeSpan(Hold+Fade*1.55f+.05f);
 }
 
 void AFPSLightningArc::InitializeJudgmentColumn(UStaticMesh* RibbonMesh,UMaterialInterface* BeamMaterial,const FVector& Start,const FVector& End,const FLightningCast& Spell,float WidthScale)
@@ -83,6 +85,7 @@ void AFPSLightningArc::InitializeJudgmentColumn(UStaticMesh* RibbonMesh,UMateria
         auto* Mesh=NewObject<UStaticMeshComponent>(this,*Name);AddInstanceComponent(Mesh);Mesh->SetupAttachment(Path);
         Mesh->SetStaticMesh(RibbonMesh);Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);Mesh->SetCanEverAffectNavigation(false);
         Mesh->SetCastShadow(false);Mesh->SetReceivesDecals(false);
+        Mesh->bVisibleInRayTracing=false;Mesh->bAffectDynamicIndirectLighting=false;Mesh->bAffectDistanceFieldLighting=false;
         Mesh->SetRelativeRotation(FRotator(90.f,0.f,0.f).Quaternion()*FQuat(FVector(0,0,1),FMath::DegreesToRadians(Spin)));
         Mesh->SetRelativeLocation(FVector(Length*.5f,0,0));
         Mesh->SetRelativeScale3D(FVector(HalfWidth,HalfWidth,Length/100.f));Mesh->SetBoundsScale(1.75f);
@@ -108,6 +111,7 @@ void AFPSLightningArc::InitializeJudgmentColumn(UStaticMesh* RibbonMesh,UMateria
     ImpactLight->SetAttenuationRadius(260.f);
     BaseLight=3600.f*Visual;
     ImpactLight->SetIntensity(BaseLight);
+    if(!ImpactLight->IsVisible())ImpactLight->SetVisibility(true);
     SetLifeSpan(Hold+Fade*1.55f+.05f);
 }
 
@@ -117,9 +121,12 @@ AFPSLightningArc::AFPSLightningArc()
     Path=CreateDefaultSubobject<USplineComponent>(TEXT("LightningPath"));SetRootComponent(Path);
     Path->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     FX=CreateDefaultSubobject<UNiagaraComponent>(TEXT("ElectricArc"));FX->SetupAttachment(Path);FX->SetAutoActivate(false);
+    FX->SetCastShadow(false);FX->bReceivesDecals=false;
+    FX->bVisibleInRayTracing=false;FX->bAffectDynamicIndirectLighting=false;FX->bAffectDistanceFieldLighting=false;
     ImpactLight=CreateDefaultSubobject<UPointLightComponent>(TEXT("ContactLight"));ImpactLight->SetupAttachment(Path);
     ImpactLight->SetCastShadows(false);ImpactLight->SetIntensity(0);ImpactLight->SetAttenuationRadius(140);
     ImpactLight->SetLightColor(FLinearColor(.40f,.20f,1));ImpactLight->SetVolumetricScatteringIntensity(0);
+    ImpactLight->SetIndirectLightingIntensity(0);ImpactLight->SetVisibility(false);
     // 联机：链式电弧/雷枪柱由服务端生成，复制到各端自建表现。
     bReplicates=true;
 }
@@ -170,19 +177,21 @@ void AFPSLightningArc::InitializeArc(UNiagaraSystem* System,const FVector& Start
     FX->SetVariableFloat(TEXT("User.MainPowerSpeed"),8);FX->SetVariableFloat(TEXT("User._DetailSpeedOffset"),6);FX->SetVariableBool(TEXT("User.AddDetail"),true);
     FX->SetVariableBool(TEXT("User.AddMainPower"),true);FX->Activate(true);
     ImpactLight->SetRelativeLocation(Delta);BaseLight=bContactLight?1800*Width:0.f;ImpactLight->SetIntensity(BaseLight);
+    if(ImpactLight->IsVisible()!=bContactLight)ImpactLight->SetVisibility(bContactLight);
     SetLifeSpan(Hold+Fade+.05f);
 }
-void AFPSLightningArc::InitializeBladeArc(UNiagaraSystem* System,USceneComponent* BladeAnchor,float Length,int32 Seed)
+void AFPSLightningArc::InitializeBladeArc(UNiagaraSystem* System,USceneComponent* BladeAnchor,float Length,int32 Seed,bool bFirstPersonOnly,float CustomRadiusCM,FLinearColor CustomLightColor,float CustomBaseLight)
 {
     if(!IsValid(BladeAnchor)){Destroy();return;}
+    SetReplicates(false);
     BoundBlade=BladeAnchor;bBladeAttached=true;
     FLightningCast Visual;Visual.Duration=.065f;Visual.Fade=.115f;
     BladeLength=FMath::Max(1.f,Length);
     InitializeArc(System,FVector::ZeroVector,FVector(BladeLength,0,0),Visual,.032f,false,56.f);
     FRandomStream Random(Seed);const float Phase=Random.FRandRange(0.f,2*PI);
-    // A short-lived, angular discharge along the blade. It does not trace a
+    // A short-lived, angular discharge along the blade or EM barrel corridor. It does not trace a
     // regular multi-turn coil; each strike picks a new silhouette.
-    const float Radius=FMath::Clamp(BladeLength*.06f,3.2f,6.5f);
+    const float Radius=CustomRadiusCM>0.f?CustomRadiusCM:FMath::Clamp(BladeLength*.06f,3.2f,6.5f);
     const float Turns=Random.FRandRange(.35f,.72f)*(Random.RandRange(0,1)?1.f:-1.f);
     Path->ClearSplinePoints(false);
     for(int32 I=0;I<=24;++I)
@@ -194,7 +203,7 @@ void AFPSLightningArc::InitializeBladeArc(UNiagaraSystem* System,USceneComponent
         Path->SetSplinePointType(I,ESplinePointType::Linear,false);
     }
     Path->UpdateSpline();FX->SetSystemFixedBounds(Path->CalcBounds(FTransform::Identity).GetBox().ExpandBy(16));
-    FX->SetVariableBool(TEXT("User.AddDetail"),false);FX->SetOnlyOwnerSee(true);
+    FX->SetVariableBool(TEXT("User.AddDetail"),false);FX->SetOnlyOwnerSee(bFirstPersonOnly);
     AttachToComponent(BladeAnchor,FAttachmentTransformRules::SnapToTargetNotIncludingScale);
     Path->SetRelativeTransform(FTransform::Identity);
     // Bone publication -> enchant anchor -> local rotation -> Niagara. The
@@ -202,17 +211,24 @@ void AFPSLightningArc::InitializeBladeArc(UNiagaraSystem* System,USceneComponent
     PrimaryActorTick.TickGroup=TG_PostUpdateWork;
     FX->SetTickBehavior(ENiagaraTickBehavior::UsePrereqs);
     FX->AddTickPrerequisiteActor(this);
-    // Reuse the arc's light, with only the newest blade arc allowed to light
-    // the scene. The light remains attached through inspect and swing motion.
-    ImpactLight->SetIntensityUnits(ELightUnits::Lumens);
-    ImpactLight->SetLightColor(FLinearColor(.42f,.28f,1.f));
-    ImpactLight->SetUseInverseSquaredFalloff(true);
-    ImpactLight->SetAttenuationRadius(145.f);ImpactLight->SetSourceRadius(4.f);
-    ImpactLight->SetSourceLength(FMath::Min(60.f,BladeLength*.55f));
-    ImpactLight->SetRelativeLocation(FVector(BladeLength*.48f,0.f,3.f));
-    ImpactLight->SetRelativeRotation(FRotator(90.f,0.f,0.f));
-    ImpactLight->SetIndirectLightingIntensity(0.f);ImpactLight->SetVolumetricScatteringIntensity(0.f);
-    BaseLight=60.f;ImpactLight->SetIntensity(BaseLight*1.35f);ImpactLight->SetVisibility(true);
+    // Reuse the arc's light only when caller requests per-arc lighting; otherwise
+    // UFPSMeleeLightningComponent drives one persistent BladeLight on BladeAnchor to avoid LightGrid churn.
+    if(CustomBaseLight>0.f)
+    {
+        ImpactLight->SetIntensityUnits(ELightUnits::Lumens);
+        ImpactLight->SetLightColor(CustomLightColor);
+        ImpactLight->SetUseInverseSquaredFalloff(true);
+        ImpactLight->SetAttenuationRadius(CustomRadiusCM>0.f?95.f:145.f);ImpactLight->SetSourceRadius(4.f);
+        ImpactLight->SetSourceLength(FMath::Min(60.f,BladeLength*.55f));
+        ImpactLight->SetRelativeLocation(FVector(BladeLength*.48f,0.f,3.f));
+        ImpactLight->SetRelativeRotation(FRotator(90.f,0.f,0.f));
+        ImpactLight->SetIndirectLightingIntensity(0.f);ImpactLight->SetVolumetricScatteringIntensity(0.f);
+        BaseLight=CustomBaseLight;ImpactLight->SetIntensity(BaseLight*1.35f);ImpactLight->SetVisibility(true);
+    }
+    else
+    {
+        BaseLight=0.f;ImpactLight->SetIntensity(0.f);if(ImpactLight->IsVisible())ImpactLight->SetVisibility(false);
+    }
 }
 void AFPSLightningArc::InitializeCloudArc(UNiagaraSystem* System,USceneComponent* CloudAnchor,const FVector& LocalStart,const FVector& LocalEnd,const FLightningCast& Spell,float Width,float Brightness,bool bDetail,float DownBow)
 {
@@ -297,6 +313,13 @@ float AFPSLightningArc::BladeFlash() const
     // An initial spark followed by a smaller restrike, with a soft decay.
     return FMath::Clamp(FMath::Exp(-Age*28.f)+.45f*FMath::Exp(-FMath::Square((Age-.082f)/.017f)),0.f,1.f);
 }
+float AFPSLightningArc::BladeLightFactor() const
+{
+    if(!bBladeAttached)return 0.f;
+    const float T=FMath::Clamp((Age-Hold)/FMath::Max(.01f,Fade),0.f,1.f);
+    const float Alpha=FMath::Min(1.f,Age/.06f)*FMath::Pow(1.f-T,1.7f);
+    return Alpha*(.45f+.90f*BladeFlash());
+}
 void AFPSLightningArc::SetBladeLightVisible(bool bVisible)
 {
     if(bBladeAttached)ImpactLight->SetVisibility(bVisible);
@@ -340,6 +363,6 @@ void AFPSLightningArc::Tick(float Delta)
         ?FMath::Clamp(FMath::Exp(-Age*26.f)+.50f*FMath::Exp(-FMath::Square((Age-Hold*.55f)/.018f)),0.f,1.f)
         :BladeFlash();
     FX->SetVariableFloat(TEXT("User._Brightness"),BaseBrightness*Alpha*(1.f+.55f*Flash));
-    ImpactLight->SetIntensity(BaseLight*Alpha*(bBladeAttached?.45f+.90f*Flash:FMath::Max(0.f,1-Age/.3f)));
+    if(BaseLight>0.f)ImpactLight->SetIntensity(BaseLight*Alpha*(bBladeAttached?.45f+.90f*Flash:FMath::Max(0.f,1-Age/.3f)));
     if(Age>=Hold+Fade){FX->DeactivateImmediate();Destroy();}
 }

@@ -1,4 +1,7 @@
 #include "../Weapons/AKMRedRidge.h"
+#include "../Weapons/FPSMeleeLightningComponent.h"
+#include "../Weapons/A762AmethystComponent.h"
+#include "../Weapons/AKMGunShieldComponent.h"
 #include "../Weapons/AKMBodyExterior.h"
 #include "../Weapons/AKMSovietCalibration.h"
 #include "FPSPlayerBodyComponent.h"
@@ -224,6 +227,10 @@ FFPSBodyWeapon UFPSPlayerBodyComponent::CaptureWeapon(USkeletalMeshComponent* So
     const auto* RuneItem=RuneTool?RuneTool:RuneProfile?RuneProfile->Equipped():nullptr;
     for(auto* Child:Children)if(auto* Part=Cast<UStaticMeshComponent>(Child);Part&&Part->GetStaticMesh()&&Result.Parts.Num()<64)
     {
+        bool bTransientFX=false;
+        for(const USceneComponent* Walk=Part;Walk&&Walk!=Source;Walk=Walk->GetAttachParent())
+            if(Walk->ComponentHasTag(TEXT("WeaponTransientFX"))){bTransientFX=true;break;}
+        if(bTransientFX)continue;
         FFPSBodyAttachment Entry;Entry.Mesh=Part->GetStaticMesh();
         // A hidden first-person carrier still owns installed warhammer modules.
         // World fallback poses must not capture that temporary hidden state.
@@ -880,6 +887,12 @@ void UFPSPlayerBodyComponent::UpdateWorldWeaponPresentation()
         const bool bBladeRuneRelief=Part&&Part->ComponentHasTag(TEXT("SwordSlot=blade_2"));
         Apply(Part.Get(),!bBladeRuneRelief&&!(SkipFirstPersonSubAttachmentShadow&&bSubAttachment));
     }
+    if(auto* ML=GetOwner()?GetOwner()->FindComponentByClass<UFPSMeleeLightningComponent>():nullptr)
+        ML->NotifyWorldWeaponChanged();
+    if(auto* Am=GetOwner()?GetOwner()->FindComponentByClass<UA762AmethystComponent>():nullptr)
+        Am->NotifyWorldWeaponChanged();
+    if(auto* GS=GetOwner()?GetOwner()->FindComponentByClass<UAKMGunShieldComponent>():nullptr)
+        GS->NotifyWorldWeaponChanged();
 }
 
 void UFPSPlayerBodyComponent::ClearOutfitPresentation()

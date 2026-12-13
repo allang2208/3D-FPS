@@ -17,7 +17,8 @@ enum class EColdSteelVitalsGlyphKind : uint8
     Sanity,
     Stamina,
     MountStamina,
-    Experience
+    Experience,
+    GunShield
 };
 
 /** Compact 12px Cold Steel vector glyph for bottom-left player vitals & survival labels. */
@@ -68,11 +69,14 @@ public:
             case EColdSteelVitalsGlyphKind::Stamina:      return FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("C9CE73FF")));
             case EColdSteelVitalsGlyphKind::MountStamina: return FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("7DC0F2FF")));
             case EColdSteelVitalsGlyphKind::Experience:   return ColdSteelUI::HUDGoldLight;
+            case EColdSteelVitalsGlyphKind::GunShield:    return FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("5CCBFF")));
             default:                                      return FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("BAABD0FF")));
             }
         };
         const FLinearColor Col = (bHasCustomTint ? CustomTint : DefaultColor()) * StyleTint;
-        const bool bShadowed = (Kind == EColdSteelVitalsGlyphKind::Stamina || Kind == EColdSteelVitalsGlyphKind::MountStamina);
+        const bool bShadowed = (Kind == EColdSteelVitalsGlyphKind::Stamina
+            || Kind == EColdSteelVitalsGlyphKind::MountStamina
+            || Kind == EColdSteelVitalsGlyphKind::GunShield);
 
         auto DrawPoly = [&](std::initializer_list<FVector2D> Pts, float WScale = 1.f)
         {
@@ -141,6 +145,11 @@ public:
         case EColdSteelVitalsGlyphKind::Experience:
             // Crisp Cold Steel 4-point brass star
             DrawPoly({{7.0,1.4},{8.5,5.5},{12.6,7.0},{8.5,8.5},{7.0,12.6},{5.5,8.5},{1.4,7.0},{5.5,5.5},{7.0,1.4}}, 1.0f);
+            break;
+        case EColdSteelVitalsGlyphKind::GunShield:
+            // Sleek curved holographic visor shield crest with inner crystal core
+            DrawPoly({{2.0,3.6},{4.8,2.2},{7.0,1.9},{9.2,2.2},{12.0,3.6},{11.5,8.2},{9.2,11.0},{7.0,12.5},{4.8,11.0},{2.5,8.2},{2.0,3.6}}, 1.05f);
+            DrawPoly({{7.0,4.2},{9.0,6.8},{7.0,9.6},{5.0,6.8},{7.0,4.2}}, 0.85f);
             break;
         }
         return Layer + 2;

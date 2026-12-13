@@ -20,6 +20,8 @@
 #include "../Weapons/GunsmithSystem.h"
 #include "../Weapons/M24Attachments.h"
 #include "../Weapons/AKMRedRidge.h"
+#include "../Weapons/A762EMRail.h"
+#include "../Weapons/A762Amethyst.h"
 #include "../Weapons/AKMBodyExterior.h"
 #include "../Weapons/RSH12MuzzleAssets.h"
 #include "../Weapons/Super90WeaponAssets.h"
@@ -63,10 +65,38 @@ FString UColdSteelWeaponIcons::CatalogVariantIcon(const FString& Definition,cons
 {
     if(Definition==M249WeaponAssets::Definition&&!M249WeaponAssets::HasFactoryBipod(Installed.FindRef(TEXT("bipod"))))
         return TEXT("ue_m249_no_bipod");
+    if(Definition==A762Amethyst::Weapon)
+    {
+        const FString Body=Installed.FindRef(A762Amethyst::Slot);
+        if(Body==A762Amethyst::Id||Body==A762EMRail::Id)
+            return Definition+TEXT("_")+Body;
+    }
     if(ColdSteelMeleePreview::HasBladeCatalogIcons(Definition))
         if(const FString* Blade=Installed.Find(TEXT("blade_1"));Blade&&!Blade->IsEmpty()&&*Blade!=TEXT("false")&&*Blade!=TEXT("factory"))
             return Definition+TEXT("_")+*Blade;
     return {};
+}
+TMap<FString,FString> UColdSteelWeaponIcons::CatalogExportParts(const FColdSteelItem& I)
+{
+    FGunsmithParts Result=I.Definition==M24WeaponAssets::Definition?M24WeaponAssets::FactoryParts():FGunsmithParts();
+#if WITH_EDITOR
+    TSharedPtr<FJsonObject> Data;
+    if(!I.Data.IsEmpty()&&FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(I.Data),Data)&&Data)
+    {
+        const TSharedPtr<FJsonObject>* PartsObj=nullptr;
+        if(Data->TryGetObjectField(TEXT("gunsmith_parts"),PartsObj)&&PartsObj&&PartsObj->IsValid())
+        {
+            for(const auto& Pair:(*PartsObj)->Values)
+            {
+                if(!Pair.Value.IsValid())continue;
+                FString Value;bool BoolVal=false;
+                if(Pair.Value->TryGetString(Value)&&!Value.IsEmpty()&&Value!=TEXT("false"))Result.Add(FString(Pair.Key),Value);
+                else if(Pair.Value->TryGetBool(BoolVal)&&BoolVal)Result.Add(FString(Pair.Key),TEXT("true"));
+            }
+        }
+    }
+#endif
+    return Result;
 }
 FString UColdSteelWeaponIcons::Key(const FColdSteelItem& I) const
 {
@@ -82,13 +112,17 @@ FString UColdSteelWeaponIcons::Key(const FColdSteelItem& I) const
     // 刚性装备挂件的图标就是佩戴网格本身；模块化盾牌按装配方案区分图标缓存键。
     if(ColdSteelModularShield::Supports(I))return bCatalogExport?I.Definition:(I.Definition+TEXT("|")+ColdSteelModularShield::Key(I,nullptr,false));
     if(ColdSteelEquipmentIconMesh(I).IsValid())return I.Definition;
-    const auto Parts=bCatalogExport?(I.Definition==M24WeaponAssets::Definition?M24WeaponAssets::FactoryParts():FGunsmithParts()):GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Installed(I);TArray<FString> Names;Parts.GetKeys(Names);Names.Sort();
+    const auto Parts=bCatalogExport?CatalogExportParts(I):GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Installed(I);TArray<FString> Names;Parts.GetKeys(Names);Names.Sort();
     FString Result=I.Definition;
     if(I.Definition==M870WeaponAssets::Definition)Result+=TEXT("|gun_only=2");
     if(I.Definition==TEXT("ue_rsh12"))Result+=TEXT("|barrel_frame=2|mechanism=1");
     if(I.Definition==TEXT("ue_m249"))Result+=TEXT("|icon_studio=4");
     if(I.Definition==AKMRedRidge::Weapon && Parts.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id)
-        Result+=TEXT("|red_ridge_mounts=19");
+        Result+=TEXT("|red_ridge_mounts=23");
+    if(I.Definition==A762EMRail::Weapon && Parts.FindRef(A762EMRail::Slot)==A762EMRail::Id)
+        Result+=TEXT("|em_rail=1");
+    if(I.Definition==A762Amethyst::Weapon && Parts.FindRef(A762Amethyst::Slot)==A762Amethyst::Id)
+        Result+=TEXT("|amethyst=1");
     for(const auto& N:Names)Result+=TEXT("|")+N+TEXT("=")+Parts[N];return Result;
 }
 FString UColdSteelWeaponIcons::Request(const FColdSteelItem& I,bool bJustModified)
@@ -281,15 +315,27 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
     Mesh->SetRelativeTransform(FTransform::Identity);Mesh->SetVisibility(true,true);
     if(!Rig->SampleRSH12Presentation(Rig->IdleAnimation)){Mesh->PlayAnimation(Rig->IdleAnimation,false);Mesh->SetPosition(0.f,false);}Mesh->TickAnimation(0.f,false);Mesh->RefreshBoneTransforms();Mesh->UpdateComponentToWorld();
     }
-    const auto Parts=bCatalogExport?(I.Definition==M24WeaponAssets::Definition?M24WeaponAssets::FactoryParts():FGunsmithParts()):GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Installed(I);
+    const auto Parts=bCatalogExport?CatalogExportParts(I):GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Installed(I);
     // One fitting per tick; the game-thread component APIs are not thread safe.
     if(AttachmentStep<11){
         const bool bAkm=I.Definition==AKMRedRidge::Weapon;
-        const TCHAR* Slots[]={bAkm?TEXT("body"):TEXT("underbarrel"),TEXT("optic"),TEXT("magazine"),TEXT("muzzle"),TEXT("stock"),TEXT("reargrip"),TEXT("tactical"),TEXT("bipod"),TEXT("reload_device"),bAkm?TEXT("underbarrel"):TEXT("bolt"),TEXT("sights")};
+        const bool bA762=I.Definition==A762EMRail::Weapon;
+        const bool bHasBodyMod=bAkm||bA762;
+        const TCHAR* Slots[]={bHasBodyMod?TEXT("body"):TEXT("underbarrel"),TEXT("optic"),TEXT("magazine"),TEXT("muzzle"),TEXT("stock"),TEXT("reargrip"),TEXT("tactical"),TEXT("bipod"),TEXT("reload_device"),bHasBodyMod?TEXT("underbarrel"):TEXT("bolt"),TEXT("sights")};
         FFPSPerformanceScope FitScope(bCatalogExport?nullptr:GetGameInstance(),TEXT("Icon.AttachmentSlice"),Slots[AttachmentStep]);
         switch(AttachmentStep++){
         case 0:
             if(bAkm)AKMBodyExterior::Apply(Mesh,Parts.FindRef(AKMRedRidge::Slot));
+            else if(bA762)
+            {
+                const USkeletalMesh* PrevMesh=Mesh->GetSkeletalMeshAsset();
+                A762EMRail::Apply(Mesh,Parts.FindRef(A762EMRail::Slot));
+                if(Mesh->GetSkeletalMeshAsset()!=PrevMesh)
+                {
+                    if(!Rig->SampleRSH12Presentation(Rig->IdleAnimation)){Mesh->PlayAnimation(Rig->IdleAnimation,false);Mesh->SetPosition(0.f,false);}
+                    Mesh->TickAnimation(0.f,false);Mesh->RefreshBoneTransforms();Mesh->UpdateComponentToWorld();
+                }
+            }
             else Rig->SetGunsmithHandstop(Parts.FindRef(I.Definition==M24WeaponAssets::Definition?TEXT("body"):TEXT("underbarrel")));
             break;
         case 1:Rig->SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));break;
@@ -539,7 +585,7 @@ void UColdSteelWeaponIcons::MaterialCompiled(UMaterialInterface* Material)
     if(Ready.IsEmpty())return;
     if(const auto* Profile=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())
         for(const auto& Item:Profile->Items())
-            if(Item.Definition==TEXT("ue_m249")&&Ready.Contains(Key(Item)))Request(Item);
+            if(Supports(Item)&&Ready.Contains(Key(Item)))Request(Item,Item.Place==1);
 }
 #endif
 
@@ -570,7 +616,7 @@ void UColdSteelWeaponIcons::DeferCurrentJob(double Now)
     ResetPreparation();
     FJob Deferred=MoveTemp(Queue[0]);++Deferred.DeferredAttempts;
     Deferred.RetryAfterSeconds=Now+2.0*FMath::Min(Deferred.DeferredAttempts,4);
-    UE_LOG(LogTemp,Display,TEXT("WeaponIcon: deferred %s reason=%s retry_in=%.1fs"),*Deferred.Key,*WaitReason.ToString(),Deferred.RetryAfterSeconds-Now);
+    UE_LOG(LogTemp,Display,TEXT("WeaponIcon: deferred %s reason=%s resource=%s retry_in=%.1fs"),*Deferred.Key,*WaitReason.ToString(),*WaitResource,Deferred.RetryAfterSeconds-Now);
     Queue.RemoveAt(0);Queue.Add(MoveTemp(Deferred));
     Stage=0;Warmup=0;AttemptStartSeconds=0.0;CaptureMaterialStatus.Reset();
     WaitReason=NAME_None;WaitResource.Reset();WaitStartSeconds=0.0;ReadinessPolls=CaptureSubmissions=0;bBoundsCacheHit=false;
@@ -642,7 +688,7 @@ void UColdSteelWeaponIcons::Tick(float Delta)
     }
     else if(Stage==5){
         if(!Prepare(Queue[0].Item)){FinishJob(false);return;}
-        if(PrepareStep>=7){Warmup=0;Stage=1;SetWaitState(TEXT("Warmup"));}
+        if(PrepareStep>=7){Warmup=0;AttemptStartSeconds=Now;Stage=1;SetWaitState(TEXT("Warmup"));}
         return;
     }
     else if(Stage==1){
@@ -682,7 +728,7 @@ void UColdSteelWeaponIcons::Tick(float Delta)
 }
 
 #if WITH_EDITOR
-bool UColdSteelWeaponIcons::ExportCatalogIcon(const FString& Definition,const FString& Filename,const FString& BladePart)
+bool UColdSteelWeaponIcons::ExportCatalogIcon(const FString& Definition,const FString& Filename,const FString& BladePart,const TMap<FString,FString>* PartOverrides)
 {
     // The commandlet supplies an uninitialized GameInstance solely as an UObject outer.
     // No profile subsystems, gameplay world or player equipment are created.
@@ -697,9 +743,14 @@ bool UColdSteelWeaponIcons::ExportCatalogIcon(const FString& Definition,const FS
         const TSharedPtr<FJsonObject>* Data=nullptr;
         if(Catalog->TryGetObjectField(Definition,Data))
         {
-            if(!BladePart.IsEmpty())
+            if(!BladePart.IsEmpty()||(PartOverrides&&!PartOverrides->IsEmpty()))
             {
-                auto Parts=MakeShared<FJsonObject>();Parts->SetStringField(TEXT("blade_1"),BladePart);
+                auto Parts=MakeShared<FJsonObject>();
+                if(!BladePart.IsEmpty())Parts->SetStringField(TEXT("blade_1"),BladePart);
+                if(PartOverrides)
+                    for(const auto& Pair:*PartOverrides)
+                        if(!Pair.Key.IsEmpty()&&!Pair.Value.IsEmpty()&&Pair.Value!=TEXT("false"))
+                            Parts->SetStringField(Pair.Key,Pair.Value);
                 (*Data)->SetObjectField(TEXT("gunsmith_parts"),Parts);
             }
             Item.Data.Reset();FJsonSerializer::Serialize((*Data).ToSharedRef(),TJsonWriterFactory<>::Create(&Item.Data));break;

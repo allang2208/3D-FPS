@@ -15,6 +15,7 @@
 #include "../Weapons/Spellbook/SpellbookComponent.h"
 #include "../Weapons/MeleeWeaponStats.h"
 #include "../Weapons/Spellbook/SpellbookFocusMana.h"
+#include "../Weapons/A762AmethystComponent.h"
 #include "../Dungeons/DungeonRunSubsystem.h"
 namespace
 {
@@ -271,7 +272,11 @@ double UColdSteelStatusModel::DungeonEffect(FName Key)const
 double UColdSteelStatusModel::AdjustCombatStat(FName Key,double Value)const
 {
     if(Key==TEXT("atk"))Value=std::floor(Value*(1+SetEffect(TEXT("atk"))));
-    if(Key==TEXT("crit"))Value+=SetEffect(TEXT("crit"))+DungeonEffect(TEXT("critChanceFlat"))+FoodCritRateBonusPercent();
+    if(Key==TEXT("crit"))
+    {
+        Value+=SetEffect(TEXT("crit"))+DungeonEffect(TEXT("critChanceFlat"))+FoodCritRateBonusPercent();
+        if(const auto* Am=UA762AmethystComponent::From(this))Value+=Am->CritRateBonusPercent();
+    }
     if(Key==TEXT("matk"))
     {
         const double WeaponMagicAttack=ColdSteelMelee::EquippedModifiers(this).MagicAttack;
@@ -351,7 +356,10 @@ void UColdSteelStatusModel::ReconcileSpellbookFocusManaLoss(double Total)
     OnChanged.Broadcast();
 }
 float UColdSteelStatusModel::CombatMoveMultiplier()const
-{return SetEffect(TEXT("speed"))*FMath::Max(.5,1+DungeonEffect(TEXT("moveSpeedPercent"))/100.)*TributeEffect(TEXT("moveSpeedPercent"))*FMath::Max(.5,1.+EquipmentBonus(TEXT("moveSpeedPercent")));}
+{
+    const float AmMove=[&](){const auto* Am=UA762AmethystComponent::From(this);return Am?Am->MoveSpeedMultiplier():1.f;}();
+    return SetEffect(TEXT("speed"))*FMath::Max(.5,1+DungeonEffect(TEXT("moveSpeedPercent"))/100.)*TributeEffect(TEXT("moveSpeedPercent"))*FMath::Max(.5,1.+EquipmentBonus(TEXT("moveSpeedPercent")))*AmMove;
+}
 bool UColdSteelStatusModel::OfferTribute(const FString& Id)
 {
     SyncRuntime();auto P=Snapshot();const int32 Index=P.Items.IndexOfByPredicate([&](const auto& I){return I.InstanceId==Id&&(I.Place==0||I.Place==ColdSteelInventory::ColdSteelCompartment::Place)&&I.Count>0;});if(Index<0)return false;

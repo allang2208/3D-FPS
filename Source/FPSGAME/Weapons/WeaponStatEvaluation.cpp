@@ -7,6 +7,7 @@
 #include "WeaponDamagePanel.h"
 #include "Bow/BowDamageTuning.h"
 #include "Bow/BowCadenceComponent.h"
+#include "A762AmethystComponent.h"
 #include "GunsmithSystem.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../UI/ColdSteelEnhancementSystem.h"
@@ -36,6 +37,11 @@ void ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(FGunsmithStats& Stats,c
     {
         Stability+=ColdSteelShield::ActiveFirearmStabilityBonus(Model);
         Recoil*=ColdSteelShield::ActiveFirearmRecoilMultiplier(Model);
+    }
+    if(const auto* Am=Item?UA762AmethystComponent::ForItem(Model,*Item):UA762AmethystComponent::From(Model))
+    {
+        Stability+=Am->StabilityBonus();
+        Recoil*=Am->RecoilMultiplier();
     }
     Stats.Handling=Stats.Handling.WithStabilityMultiplier(FMath::Max(0.1,Stability));
     Stats.Handling.RecoilIndex*=Recoil;
@@ -68,6 +74,7 @@ FWeaponDamageParts ColdSteelWeaponStats::DamageParts(const FColdSteelItem& Item,
     const auto* Enhancement=Model?Model->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>():nullptr;
     auto Parts=ColdSteelWeaponDamage::Evaluate(Item,Model,Enhancement?Enhancement->ProcessedDamage(Item,Base,Attack,-1,Model):Base+Attack*ColdSteelBow::DamageCoefficientScale(Item)).Scaled(ShotDamage);
     if(const auto* Cadence=UBowCadenceComponent::ForItem(Model,Item))PhysicalDamage*=Cadence->PhysicalMultiplier();
+    if(const auto* Am=UA762AmethystComponent::ForItem(Model,Item))PhysicalDamage*=Am->PhysicalDamageMultiplier();
     Parts.BasePhysical*=PhysicalDamage;Parts.AddedPhysical*=PhysicalDamage;
     if(Model && Item.Definition==TEXT("bow_frontier_compound"))
     {
@@ -115,6 +122,7 @@ double ColdSteelWeaponStats::Interval(const FColdSteelItem* Item,const UColdStee
     if(Item)if(const auto* Enhancement=Model->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
         Result*=Enhancement->Effect(*Item,TEXT("attackIntervalMul"),1);
     if(Item&&Model->WeaponMastery(Item)==TEXT("bowMastery"))Result*=1-Model->MasteryEffect(TEXT("bowMastery")).CooldownReduction;
+    if(Item)if(const auto* Am=UA762AmethystComponent::ForItem(Model,*Item))Result/=FMath::Max(0.1f,Am->FireRateMultiplier());
     return bSuper90?FMath::Max(TubeShotgunAssets::MinimumInterval(Item->Definition),double(Result)):Result;
 }
 double ColdSteelWeaponStats::Reload(const FColdSteelItem* Item,const UColdSteelStatusModel* Model,double Base)
@@ -128,6 +136,8 @@ double ColdSteelWeaponStats::Reload(const FColdSteelItem* Item,const UColdSteelS
     Speed*=FMath::Max(0.05,1.+Model->EquipmentBonus(TEXT("reloadSpeed"))+Model->SetEffect(TEXT("reloadSpeed")));
     if(CanPairFirearmWithActiveShield(Item,Model))
         Speed*=FMath::Max(0.05,ColdSteelShield::ActiveFirearmReloadSpeedMultiplier(Model));
+    if(Item)if(const auto* Am=UA762AmethystComponent::ForItem(Model,*Item))
+        Speed*=FMath::Max(0.05,double(Am->ReloadSpeedMultiplier()));
     if(Item)if(const auto* Enhancement=Model->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
     {
         Speed*=FMath::Max(0.05,Enhancement->Effect(*Item,TEXT("reloadSpeedPercent"),1));

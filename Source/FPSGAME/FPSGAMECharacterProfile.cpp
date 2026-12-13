@@ -8,6 +8,11 @@
 #include "Weapons/M24Attachments.h"
 #include "Weapons/AKMRedRidge.h"
 #include "Weapons/AKMBodyExterior.h"
+#include "Weapons/A762EMRail.h"
+#include "Weapons/A762Amethyst.h"
+#include "Weapons/A762AmethystComponent.h"
+#include "Weapons/AKMGunShieldComponent.h"
+#include "Weapons/FPSMeleeLightningComponent.h"
 #include "Weapons/LMGStabilityGrip.h"
 #include "Weapons/FullAutoTrigger.h"
 #include "Weapons/Saiga12KMagazineAssets.h"
@@ -82,7 +87,22 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
     };
     const bool bBodyChanged=Changed(AKMRedRidge::Slot);
     const bool bAkmMountsChanged=bBodyChanged && ActiveInventoryWeaponDefinition==AKMRedRidge::Weapon;
-    if(bBodyChanged)AKMBodyExterior::Apply(AKMViewmodel,Parts.FindRef(AKMRedRidge::Slot));
+    if(bBodyChanged)
+    {
+        AKMBodyExterior::Apply(AKMViewmodel,Parts.FindRef(AKMRedRidge::Slot));
+        A762EMRail::Apply(AKMViewmodel,Parts.FindRef(A762EMRail::Slot));
+        if(ActiveInventoryWeaponDefinition==A762EMRail::Weapon)
+        {
+            bSightCalibrated=false;
+            if(auto* ML=FindComponentByClass<UFPSMeleeLightningComponent>())ML->NotifyWorldWeaponChanged();
+            if(auto* Am=FindComponentByClass<UA762AmethystComponent>())Am->NotifyWorldWeaponChanged();
+            if(WeaponFX && !A762Amethyst::InstalledOn(AKMViewmodel))WeaponFX->StopAmethystFlash();
+        }
+        if(ActiveInventoryWeaponDefinition==AKMRedRidge::Weapon)
+        {
+            if(auto* GS=FindComponentByClass<UAKMGunShieldComponent>())GS->NotifyWorldWeaponChanged();
+        }
+    }
     if(bAkmMountsChanged)bSightCalibrated=false;
     if(bAkmMountsChanged || Changed(TEXT("optic")))SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));
     if(Changed(TEXT("magazine")))SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));
@@ -117,6 +137,11 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
             }
         }
     }
+    if(bBodyChanged)
+    {
+        if(WeaponFX)WeaponFX->PrewarmShotFX();
+        if(auto* BodyComp=FindComponentByClass<UFPSPlayerBodyComponent>())BodyComp->RefreshEquipment();
+    }
     AppliedWeaponVisualParts=Parts;
     bWeaponVisualPartsApplied=true;
 }
@@ -138,6 +163,8 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
     if(HatchetCharms)HatchetCharms->Configure(Profile);
     if(auto* Pendant=FindComponentByClass<UKukriDecisiveComponent>())Pendant->Configure(Profile);
     if(auto* Rune=FindComponentByClass<UJingangRuneComponent>())Rune->Configure(Profile);
+    if(auto* Am=FindComponentByClass<UA762AmethystComponent>())Am->Configure(Profile);
+    if(auto* GS=FindComponentByClass<UAKMGunShieldComponent>())GS->Configure(Profile);
     const auto* I=Profile->ActiveFirearm();const FString Id=I?I->InstanceId:TEXT("");
     const FString Definition=I?I->Definition:TEXT("");
     // Inventory/HUD identify the lone pistol; its left-hand controller owns presentation.

@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "TimerManager.h"
 #include "Components/ActorComponent.h"
+#include "WeaponTracerStyle.h"
 #include "FPSWeaponFXComponent.generated.h"
 
 class UNiagaraSystem;
@@ -77,8 +78,13 @@ struct FFPSWeaponFXTracer
     float FlashAge = 0.0f;
     /** Age since the owning round ended: the streak then holds still and fades out. */
     float LingerAge = 0.0f;
+    // A remote world effect interpolates its local visual segment without spawning a gameplay round.
+    float ReplayRemainingCM = 0.f;
+    float ReplaySpeedCM = 0.f;
     bool bFlash = false;
     bool bRedRidgeBeam = false;
+    bool bEMRailBeam = false;
+    bool bAmethystBeam = false;
     bool bActive = false;
     uint64 LastUpdateFrame = 0;
 };
@@ -93,7 +99,9 @@ public:
     UFUNCTION(BlueprintCallable, Category="Weapon FX")
     void Initialize(USkeletalMeshComponent* InWeaponMesh, UCameraComponent* InCamera);
     /** World-space tracers for NPCs that have no first-person weapon or camera. */
-    void InitializeWorldTracers();
+    void InitializeWorldTracers(bool bMountedPlayerLook=false);
+    void PrepareMountedTracerStyle(EWeaponTracerStyle Style);
+    void PlayWorldTracer(const FVector& Start,const FVector& End,float VisualSpeedCM,bool bConverged);
     void SetIndependentPistol(bool Revolver,bool Suppressed,class USceneComponent* Exit);
     void SetWorldGunSuppressed(bool Suppressed){bWorldGun=true;bWorldGunSuppressed=Suppressed;bUseCharacterMuzzle=false;}
     void SetWorldMuzzle(UStaticMeshComponent* Part,FVector Tip,FVector Axis);
@@ -116,8 +124,10 @@ public:
     bool bUseCharacterMuzzle=true;
     UFUNCTION(BlueprintCallable, Category="Weapon FX") void OnShot(bool bADS);
     /** The trigger captures this frame before restarting fire animation/recoil. */
-    void OnShotAtMuzzle(bool bADS,const FTransform& ShotMuzzle,float AcceptedPumpRate=0.f,float ShotAge=0.f,const FVector* RedRidgeEnd=nullptr);
-    void OnReplicatedShot(bool bADS,float PumpRate,float ShotAge,const FVector* RedRidgeEnd=nullptr);
+    void OnShotAtMuzzle(bool bADS,const FTransform& ShotMuzzle,float AcceptedPumpRate=0.f,float ShotAge=0.f,const FVector* RedRidgeEnd=nullptr,
+        EWeaponTracerStyle Style=EWeaponTracerStyle::Standard);
+    void OnReplicatedShot(bool bADS,float PumpRate,float ShotAge,const FVector* RedRidgeEnd=nullptr,
+        EWeaponTracerStyle Style=EWeaponTracerStyle::Standard);
     bool PausePumpEjection();
     void EjectPumpCasing();
     float MuzzleFlashVisualScale() const;
@@ -139,6 +149,8 @@ public:
     bool HasEpicGunFX() const { return EpicMuzzleSystem && EpicSmokeSystem; }
     FVector LastTracerEnd=FVector::ZeroVector;
     UFUNCTION(BlueprintCallable, Category="Weapon FX") void StopEmission();
+    void StopAmethystFlash();
+    void PrewarmShotFX();
     UFUNCTION(BlueprintPure, Category="Weapon FX") int32 GetActiveParticleCount() const;
     UFUNCTION(BlueprintPure, Category="Weapon FX") bool IsReady() const { return bReady; }
 
@@ -164,12 +176,14 @@ private:
     void SpawnSmokeImpulse(bool bADS);
     void UpdateSmokeStream(float DeltaTime);
     void ResolveCasingAsset(bool bRifle, bool bSuper90, UStaticMesh*& OutMesh, UMaterialInterface*& OutMaterial) const;
-    void PrewarmShotFX();
     UPROPERTY(EditDefaultsOnly, Category="Weapon FX|Assets") TObjectPtr<UNiagaraSystem> EpicMuzzleSystem;
     UPROPERTY(EditDefaultsOnly, Category="Weapon FX|Assets") TObjectPtr<UNiagaraSystem> EpicSmokeSystem;
     UPROPERTY(EditDefaultsOnly, Category="Weapon FX|Assets") TObjectPtr<UNiagaraSystem> SmokeImpulseSystem;
     UPROPERTY(Transient) TArray<TObjectPtr<UNiagaraComponent>> EpicFXPool;
     UPROPERTY(Transient) TObjectPtr<UNiagaraComponent> SmokeStream;
+    FLinearColor CachedSourceFlashColor = FLinearColor(1.f, 0.72f, 0.35f, 1.f);
+    bool bSourceFlashColorCached = false;
+    int32 EpicMuzzleCursor = 0;
     FFPSWeaponFXParticle* Acquire(uint8 Kind, UStaticMesh* Geometry, UMaterialInterface* Material);
     void Release(FFPSWeaponFXParticle& Particle);
     void SpawnSmoke(bool bImmediate, float InitialAge, const FVector& BirthPosition,
@@ -184,12 +198,15 @@ private:
     void ApplyParticleTransform(FFPSWeaponFXParticle& Particle);
     // Tracer streaks live in their own pool: a streak's primitive must keep a continuous
     // transform history (motion vectors) and must never be taken over by a casing or smoke puff.
-    FFPSWeaponFXTracer* AcquireTracer(int32 RoundId);
-    void SpawnRedRidgeBeam(FVector Start,const FVector& End,float ShotAge);
+    FFPSWeaponFXTracer* AcquireTracer(int32 RoundId, bool bBeamMode = false);
+    void SpawnRedRidgeBeam(FVector Start,const FVector& End,float ShotAge,EWeaponTracerStyle Style);
     void ReleaseTracer(FFPSWeaponFXTracer& Tracer);
     void ApplyTracerTransform(FFPSWeaponFXTracer& Tracer);
     void TickTracers(float DeltaTime);
     bool bTracersOnly=false;
+    bool bMountedTracers=false;
+    bool UsesFineTracer(const FFPSWeaponFXTracer& T) const;
+    float TracerFadeTime(const FFPSWeaponFXTracer& T) const;
     /** 汇聚段第一次用到时创建螺旋管组件，并在几何参数变化时重建（几何只生成，不在逐帧里重建）。 */
     void EnsureSpiral(FFPSWeaponFXTracer& Tracer,float Turns,float CoilRadiusCM,float ThicknessCM);
     /** 汇聚段第一次用到光柱拖尾时创建它的组件；普通曳光从不创建。 */
@@ -209,6 +226,7 @@ private:
     UPROPERTY(EditDefaultsOnly, Category="Weapon FX|Assets") TObjectPtr<UMaterialInterface> SmokeMaterial;
     UPROPERTY(EditDefaultsOnly, Category="Weapon FX|Assets") TObjectPtr<UMaterialInterface> BrassMaterial;
     UPROPERTY(EditDefaultsOnly, Category="Weapon FX|Assets") TObjectPtr<UMaterialInterface> TracerMaterial;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInterface> FineTracerMaterial;
     UPROPERTY(EditDefaultsOnly, Category="Weapon FX|Assets") TObjectPtr<UMaterialInterface> ConvergedMaterial;
     UPROPERTY(Transient) TArray<FFPSWeaponFXParticle> Particles;
     static constexpr int32 MaxParticles = 64;
@@ -218,6 +236,8 @@ private:
     /** Travelling lights for the two streaks closest to the muzzle: the beam spills light on
         the world around it. Fixed count, so cost does not follow the fire rate. */
     UPROPERTY(Transient) TArray<TObjectPtr<UPointLightComponent>> TracerLights;
+    FLinearColor CachedTracerLightColor[2] = { FLinearColor(-1.f, -1.f, -1.f, 1.f), FLinearColor(-1.f, -1.f, -1.f, 1.f) };
+    float CachedTracerLightRadius[2] = { -1.f, -1.f };
     UPointLightComponent* EnsureTracerLight(int32 Index);
     void UpdateTracerLights();
     float BarrelHeat = 0.0f;
@@ -225,6 +245,7 @@ private:
     float PendingHeat = 0.0f;
     double SmokeClock = 0.0;
     double LastFXShotTime = -10.0;
+    double LastSmokeImpulseTime = -10.0;
     double SmokeFeedUntil = -10.0;
     double SmokeTailUntil = -10.0;
     float SmokeHeatAtLastShot = 0.0f;
@@ -233,6 +254,9 @@ private:
     FVector PreviousMuzzlePosition = FVector::ZeroVector;
     FVector PreviousMuzzleForward = FVector::ForwardVector;
     float FlashTime = 0.0f;
+    float FlashDuration = 0.045f;
+    float FlashPeakLumens = 350.0f;
+    FLinearColor CachedFlashLightColor = FLinearColor(-1.f, -1.f, -1.f, 1.f);
     uint64 FlashBirthFrame = 0;
     float LastADSMultiplier = 1.0f;
     float LastWeaponFlashMultiplier = 1.0f;
@@ -253,4 +277,19 @@ private:
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> BigBlindMID;
     UPROPERTY(Transient) TObjectPtr<UPointLightComponent> BigBlindLight;
     TSharedPtr<FStreamableHandle> BigBlindLoad;
+    /** Realistic angular violet + champagne-gold crystalline muzzle flash for A762 Amethyst Energy System. */
+    void EnsureAmethystFlashComponent();
+    void SpawnAmethystMuzzleFlash(float Scale, float Suppression, bool bADS);
+    void UpdateAmethystMuzzleFlash(float DeltaTime);
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> AmethystFlashComp;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> AmethystFlashMID;
+    UPROPERTY(Transient) TObjectPtr<UStaticMesh> AmethystFlashMesh;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInterface> AmethystFlashMaterial;
+    TSharedPtr<FStreamableHandle> MountedFlashAssets;
+    FTransform MountedFlashTransform=FTransform::Identity;
+    float AmethystFlashAge = -1.f;
+    float AmethystFlashDuration = 0.055f;
+    float AmethystFlashScale = 1.f;
+    float AmethystFlashRoll = 0.f;
+    float AmethystFlashOpacity = 1.f;
 };

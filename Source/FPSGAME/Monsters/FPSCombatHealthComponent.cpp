@@ -12,6 +12,8 @@
 #include "../Multiplayer/ColdSteelPlayerState.h"
 #include "../Weapons/Spellbook/SpellbookComponent.h"
 #include "../Weapons/JingangRuneComponent.h"
+#include "../Weapons/AKMGunShieldComponent.h"
+#include "../Weapons/A762AmethystComponent.h"
 #include "../Survival/FPSSurvivalComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "../Combat/CoreCombatFormula.h"
@@ -80,6 +82,8 @@ void UFPSCombatHealthComponent::ApplyPlayerDeath()
     bDeathApplied=true;
     if(auto* Eagle=Character->FindComponentByClass<UEagleTalonGuardComponent>())Eagle->ClearCharge();
     if(auto* Sword=Character->FindComponentByClass<URuneSwordComponent>())Sword->ClearRingChainProgress();
+    if(auto* GunShield=Character->FindComponentByClass<UAKMGunShieldComponent>())GunShield->HandleOwnerDeath();
+    if(auto* Amethyst=Character->FindComponentByClass<UA762AmethystComponent>())Amethyst->HandleOwnerDeath();
     // Use the existing priority cancellation path without reapplying a profile
     // snapshot: a stale health snapshot must not revive a confirmed death.
     if(auto* FPS=Cast<AFPSGAMECharacter>(Character))FPS->InterruptActionsForPriority(true);

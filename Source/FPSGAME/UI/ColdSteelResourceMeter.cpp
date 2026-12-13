@@ -243,6 +243,8 @@ public:
     bool bStamina = false;
     bool bSemantic = false;
     bool bWarnOnLowFill = true;
+    bool bSemanticGhostTrail = false;
+    bool bCriticalAlert = false;
     FLinearColor SemanticFill = FLinearColor::White, SemanticDeep = FLinearColor::White;
     float PendingCostRatio = 0.f;
     float ShieldRatio = 0.f;
@@ -253,6 +255,7 @@ public:
         if (Transition.IsAnimating(Now) || GhostTransition.IsAnimating(Now)) return true;
         if (Now - LastDropFlashAt < 0.18) return true;
         if (PendingCostRatio > 0.001f) return true;
+        if (bCriticalAlert) return true;
         if (!bMana && !bStamina && !bSemantic && Transition.bInitialized && Transition.Target > 0.f && Transition.Target <= 0.25f) return true;
         if (bSemantic && bWarnOnLowFill && Transition.bInitialized && Transition.Target <= 0.f) return true;
         return false;
@@ -273,7 +276,7 @@ public:
         const float PreviousTarget = Transition.Target;
         Transition.SetTarget(Ratio, Now, bSnap);
         GhostTransition.SetTarget(Ratio, PreviousTarget, Now, bSnap);
-        if (!bSnap && !bSemantic && Ratio < PreviousTarget - 0.01f)
+        if (!bSnap && (!bSemantic || bSemanticGhostTrail) && Ratio < PreviousTarget - 0.01f)
         {
             LastDropFlashAt = Now;
         }
@@ -336,17 +339,20 @@ public:
         const FLinearColor GhostColor = bMana
             ? FLinearColor(0.81f, 0.72f, 0.50f, 0.62f)
             : bStamina ? FLinearColor(0.78f, 0.72f, 0.44f, 0.58f)
-            : (!bSemantic ? FLinearColor(0.89f, 0.44f, 0.46f, 0.80f) : FLinearColor::Transparent);
+            : (!bSemantic ? FLinearColor(0.89f, 0.44f, 0.46f, 0.80f)
+                : (bSemanticGhostTrail
+                    ? (bCriticalAlert ? FLinearColor(0.95f, 0.34f, 0.34f, 0.82f) : FLinearColor(0.56f, 0.85f, 0.99f, 0.72f))
+                    : FLinearColor::Transparent));
 
         const float TickSpacing = AdaptiveMeterTickSpacing(MaxPoints);
-        const float FlashAlpha = !bSemantic
+        const float FlashAlpha = (!bSemantic || bSemanticGhostTrail)
             ? FMath::Clamp(1.f - float((Now - LastDropFlashAt) / 0.16), 0.f, 1.f)
             : 0.f;
-        const FLinearColor FrameBorder = bLowDanger || bSemanticCrit
+        const FLinearColor FrameBorder = bLowDanger || bSemanticCrit || bCriticalAlert
             ? ColdSteelUI::Danger
             : bSemanticWarn ? ColdSteelUI::Warning
             : ColdSteelUI::Border;
-        const bool bPulseBorder = bLowDanger || bSemanticCrit;
+        const bool bPulseBorder = bLowDanger || bSemanticCrit || bCriticalAlert;
 
         return ColdSteelUI::PaintResourceMeter(G, Out, Layer, FVector2D::ZeroVector, G.GetLocalSize(),
             DisplayRatio, Light, Deep, FrameBorder, Style.GetColorAndOpacityTint(),
@@ -373,6 +379,8 @@ TSharedRef<SWidget> UColdSteelResourceMeter::RebuildWidget()
     Meter->bStamina = bStamina;
     Meter->bSemantic = bSemantic;
     Meter->bWarnOnLowFill = bWarnOnLowFill;
+    Meter->bSemanticGhostTrail = bSemanticGhostTrail;
+    Meter->bCriticalAlert = bCriticalAlert;
     Meter->SemanticFill = SemanticFill;
     Meter->SemanticDeep = SemanticDeep;
     Meter->PendingCostRatio = PendingCostRatio;
@@ -380,6 +388,29 @@ TSharedRef<SWidget> UColdSteelResourceMeter::RebuildWidget()
     Meter->MaxPoints = MaxPoints;
     if (bHasValue) Meter->SetTarget(Value, true);
     return Meter.ToSharedRef();
+}
+
+void UColdSteelResourceMeter::SetSemanticGhostTrail(bool bEnable)
+{
+    if (bSemanticGhostTrail == bEnable) return;
+    bSemanticGhostTrail = bEnable;
+    if (Meter)
+    {
+        Meter->bSemanticGhostTrail = bSemanticGhostTrail;
+        Meter->Invalidate(EInvalidateWidgetReason::Paint);
+    }
+}
+
+void UColdSteelResourceMeter::SetCriticalAlert(bool bEnable)
+{
+    if (bCriticalAlert == bEnable) return;
+    bCriticalAlert = bEnable;
+    if (Meter)
+    {
+        Meter->bCriticalAlert = bCriticalAlert;
+        Meter->Invalidate(EInvalidateWidgetReason::Paint);
+        Meter->EnsureAnimated(FPlatformTime::Seconds());
+    }
 }
 
 void UColdSteelResourceMeter::SetPendingCostRatio(float InRatio)

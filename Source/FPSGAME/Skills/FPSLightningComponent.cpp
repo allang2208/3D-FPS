@@ -394,6 +394,64 @@ bool UFPSLightningComponent::NetRelease(APawn* Caster,const FColdSteelNetCastReq
     {if(Spell.bGrantChain)Status->AddChainSpell();if(Spell.CastHasteStacks>0)Status->AddHaste(Spell.CastHasteStacks,Spell.CastHasteDuration);}
     return true;
 }
+void UFPSLightningComponent::TriggerWeaponProcLightning(APawn* Caster,UColdSteelStatusModel* M,AActor* Victim,const FVector& Origin,const FVector& VictimLocation,float DamageScale,bool bTargetAlreadyDead)
+{
+    UWorld* World=GetWorld();
+    if(!World||!Caster||!Caster->HasAuthority()||!M||DamageScale<=0.f)return;
+    if(!ArcSystem)
+        ArcSystem=PlayerSkillAssets::Resolve<UNiagaraSystem>(TEXT("/Game/Skills/Lightning/NS_LightningChain.NS_LightningChain"));
+    if(CastSounds.Num()!=2||CastSounds.Contains(nullptr))
+    {
+        CastSounds.Reset();
+        for(int32 I=1;I<=2;++I)
+            CastSounds.Add(PlayerSkillAssets::Resolve<USoundBase>(*FString::Printf(TEXT("/Game/Skills/Lightning/S_LightningCast%d.S_LightningCast%d"),I,I)));
+    }
+    ColdSteelAuthority::FScope AuthorityScope(M);
+    FLightningCast Spell=M->LightningStats();
+    Spell.Damage=FMath::FloorToFloat(Spell.Damage*DamageScale);
+    Spell.OverloadDamage=FMath::FloorToFloat(Spell.OverloadDamage*DamageScale);
+    if(Spell.Damage<=0.f&&Spell.OverloadDamage<=0.f)return;
+
+    auto PlaySoundsAt=[&](const FVector& Loc)
+    {
+        if(World->GetNetMode()==NM_DedicatedServer)return;
+        for(const auto& Sound:CastSounds)if(Sound)UGameplayStatics::PlaySoundAtLocation(this,Sound.Get(),Loc);
+    };
+
+    FLightningRewards Rewards;
+    if(!bTargetAlreadyDead)
+    {
+        if(!IsValid(Victim)||!IsTarget(Victim))return;
+        PlaySoundsAt(VictimLocation);
+        RunChain(Caster,M,Victim,Origin,Spell,Rewards);
+        M->FinishLightningCast(Rewards);
+        return;
+    }
+
+    // Kill proc (100% guaranteed): always discharge onto death location, then chain into nearest living enemy in ChainRange.
+    SpawnArc(Origin,VictimLocation,Spell,1.05f,false,true,68.f);
+    PlaySoundsAt(VictimLocation);
+    if(Spell.OverloadDamage>0.f)
+        UWardBreakableGlass::BreakInRadius(World,VictimLocation,Spell.OverloadRange,Caster);
+
+    AActor* Nearest=nullptr;
+    float BestDist=Spell.ChainRange;
+    AActor* TraceOrigin=IsValid(Victim)?Victim:Caster;
+    for(TActorIterator<AActor> It(World);It;++It)
+    {
+        AActor* Candidate=*It;
+        if(Candidate==Victim||!IsTarget(Candidate)||UWardBreakableGlass::IntactPane(Candidate))continue;
+        const float D=FVector::Dist(VictimLocation,Candidate->GetActorLocation());
+        if(D>BestDist||!VisibleFrom(TraceOrigin,Candidate,VictimLocation))continue;
+        BestDist=D;
+        Nearest=Candidate;
+    }
+    if(Nearest)
+    {
+        RunChain(Caster,M,Nearest,VictimLocation,Spell,Rewards);
+        M->FinishLightningCast(Rewards);
+    }
+}
 void UFPSLightningComponent::NetCastAccepted(uint8 Phase)
 {if(Phase==1){NetPaidMana=0.f;bNetResultPending=false;}}
 void UFPSLightningComponent::NetCastRejected(uint8 /*Phase*/,uint8 /*Code*/)

@@ -506,9 +506,10 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
     auto* Animal = Cast<AColdSteelAnimal>(Victim);
     // Wildlife and player-health actors settle their own HP outside MonsterCombat.
     // A Red Ridge round can still deliver a lethal weak-point hit to such a target.
-    auto* OtherHealth=Shot.bRedRidgeFireballOnKill && !Combat && !Animal && IsValid(Victim)
+    const bool bTrackOtherDeath=Shot.bRedRidgeFireballOnKill||Shot.bA762EMRailLightning||Shot.bA762AmethystEnergy;
+    auto* OtherHealth=bTrackOtherDeath && !Combat && !Animal && IsValid(Victim)
         ? Victim->FindComponentByClass<UFPSCombatHealthComponent>() : nullptr;
-    const bool bOtherTargetAlive=Shot.bRedRidgeFireballOnKill &&
+    const bool bOtherTargetAlive=bTrackOtherDeath &&
         ((Animal && !Animal->IsDead()) || (OtherHealth && !OtherHealth->IsDead()));
     auto ApplyDamage=[&](){ return UGameplayStatics::ApplyPointDamage(Victim,Amount,Direction,Hit,
         Pawn?Pawn->GetController():nullptr,Shooter,Animal && bFirearmContact ? UWildlifeGunDamage::StaticClass() : nullptr); };

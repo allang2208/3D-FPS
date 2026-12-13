@@ -3,6 +3,10 @@
 #include "../FPSGAMECharacter.h"
 #include "../Weapons/FPSWeaponFXComponent.h"
 #include "../Weapons/AKMRedRidge.h"
+#include "../Weapons/WeaponTracerStyle.h"
+#include "../Weapons/A762EMRail.h"
+#include "../Weapons/A762Amethyst.h"
+#include "../Weapons/A762AmethystComponent.h"
 #include "../Weapons/GunsmithSystem.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -103,6 +107,8 @@ void UFPSPlayerBodyComponent::DescribeGun(FFPSBodyWeapon& W) const
                 const FString Path=FString(Cue).StartsWith(TEXT("Charge"))?PKMLowpolyWeaponAssets::ChargeSoundPath(Cue):PKMLowpolyWeaponAssets::ReloadSoundPath(Cue);
                 W.GunSounds.AddUnique(TSoftObjectPtr<USoundBase>(FSoftObjectPath(Path)));
             }
+        else if(W.GunDefinition==FName(A762Amethyst::Weapon))
+            W.GunSounds.AddUnique(TSoftObjectPtr<USoundBase>(FSoftObjectPath(A762Amethyst::ReloadChimeSoundPath)));
     }
     W.GunMuzzleInRoot=Muzzle.GetRelativeTransform(Source->GetSocketTransform(TEXT("WPN_root")));
     W.GunSounds.Sort([](const auto& A,const auto& B){return A.ToSoftObjectPath().ToString()<B.ToSoftObjectPath().ToString();});
@@ -175,12 +181,13 @@ bool UFPSPlayerBodyComponent::AcceptGunEvent(FFPSGunEvent& E)
         const auto* Pawn=Character.Get();
         const auto* Model=ColdSteelAuthority::ForPawn(Pawn);
         const auto* Item=Model?Model->Equipped():nullptr;
-        const auto* Gunsmith=Pawn->GetGameInstance()->GetSubsystem<UGunsmithSystem>();
+        const auto* Gunsmith=Pawn && Pawn->GetGameInstance()?Pawn->GetGameInstance()->GetSubsystem<UGunsmithSystem>():nullptr;
         // The endpoint is cosmetic. Allow for movement between the shooter's sample and relay.
-        const double Reach=Pawn->TraceDistance+200.+Pawn->GetVelocity().Size()*FMath::Max(0.f,Age);
-        E.RedRidgeBeam.bPresent=E.Kind==EFPSGunEvent::Shot && E.Hand==0 && W.GunDefinition==AKMRedRidge::Weapon
-            && Item && Item->InstanceId==E.Instance && Item->Definition==AKMRedRidge::Weapon && Gunsmith
-            && Gunsmith->Installed(*Item).FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id
+        const double Reach=Pawn?Pawn->TraceDistance+200.+Pawn->GetVelocity().Size()*FMath::Max(0.f,Age):0.;
+        const EWeaponTracerStyle Style=Item && Item->InstanceId==E.Instance && Gunsmith && W.GunDefinition==FName(*Item->Definition)
+            ?WeaponTracerStyle::FromParts(Item->Definition,Gunsmith->Installed(*Item)):EWeaponTracerStyle::Standard;
+        E.RedRidgeBeam.BeamStyle=static_cast<uint8>(Style);
+        E.RedRidgeBeam.bPresent=E.Kind==EFPSGunEvent::Shot && E.Hand==0 && WeaponTracerStyle::IsBeam(Style)
             && !E.RedRidgeBeam.Position.ContainsNaN()
             && FVector::DistSquared(E.RedRidgeBeam.Position,Pawn->GetPawnViewLocation())<=FMath::Square(Reach);
     }
@@ -267,6 +274,9 @@ void UFPSPlayerBodyComponent::ClearGunPresentation()
     for(uint8 H=0;H<2;++H)
     {
         StopRemoteGunMechanical(H);
+        for(auto& Voice:RemoteGunHands[H].ShotVoices)if(IsValid(Voice)){Voice->Stop();Voice->DestroyComponent();}
+        RemoteGunHands[H].ShotVoices.Reset();
+        RemoteGunHands[H].NextShotVoice=0;
         if(RemoteGunHands[H].FX)RemoteGunHands[H].FX->DestroyComponent();
         RemoteGunHands[H].FX=nullptr;RemoteGunHands[H].Instance.Reset();RemoteGunLoads[H].Reset();
     }
@@ -328,26 +338,49 @@ bool UFPSPlayerBodyComponent::PresentGunEvent(const FFPSGunEvent& E,float Age)
         auto* Sound=SoundRef.Get();if(!SoundRef.IsNull()&&!Sound)return false;
         if(Shot)
         {
+            const EWeaponTracerStyle RepStyle=E.RedRidgeBeam.bPresent?static_cast<EWeaponTracerStyle>(E.RedRidgeBeam.BeamStyle):EWeaponTracerStyle::Standard;
             H.FX->SetWorldGunSuppressed(E.bSuppressed);
-            H.FX->OnReplicatedShot(E.bAiming,E.PumpRate,Age,E.RedRidgeBeam.bPresent?&E.RedRidgeBeam.Position:nullptr);
+            H.FX->OnReplicatedShot(E.bAiming,E.PumpRate,Age,E.RedRidgeBeam.bPresent?&E.RedRidgeBeam.Position:nullptr,RepStyle);
+            if(RepStyle==EWeaponTracerStyle::Amethyst || A762Amethyst::InstalledOn(Mesh))
+                if(auto* Am=Character->FindComponentByClass<UA762AmethystComponent>())Am->NotifyShot();
         }
         if(!Sound)return true;
         // Preserve short contact attacks across network latency. Source-clock
         // lateness/pre-roll is already supplied by the native cue executor.
         const float Offset=Shot?0.f:E.StartTime;
         if(Offset>=Sound->GetDuration())return true;
+        FSoundAttenuationSettings Settings;Settings.bAttenuate=true;Settings.bSpatialize=true;
+        Settings.AttenuationShapeExtents=FVector(Shot?150.f:80.f);Settings.FalloffDistance=Shot?(E.bSuppressed?3000.f:12000.f):1600.f;
+        if(Shot)
+        {
+            UAudioComponent* Audio=nullptr;
+            for(auto& Candidate:H.ShotVoices)if(IsValid(Candidate)&&!Candidate->IsPlaying()){Audio=Candidate;break;}
+            constexpr int32 MaxRemoteShotVoices=4;
+            if(!Audio&&H.ShotVoices.Num()<MaxRemoteShotVoices)
+            {
+                Audio=NewObject<UAudioComponent>(GetOwner());
+                Audio->bAutoActivate=false;Audio->bAutoDestroy=false;
+                Audio->bIsUISound=false;Audio->bAllowSpatialization=true;Audio->bStopWhenOwnerDestroyed=true;
+                Audio->ConcurrencySet.Add(H.FireConcurrency);
+                Audio->RegisterComponent();
+                H.ShotVoices.Add(Audio);
+            }
+            if(!Audio&&!H.ShotVoices.IsEmpty())
+            {
+                Audio=H.ShotVoices[H.NextShotVoice++%H.ShotVoices.Num()];
+                if(IsValid(Audio))Audio->Stop();
+            }
+            if(!IsValid(Audio))return true;
+            Audio->SetSound(Sound);Audio->SetVolumeMultiplier(E.Volume);Audio->SetPitchMultiplier(E.Pitch);
+            Audio->SetWorldLocation(H.FX->ShotOrigin());
+            Audio->AdjustAttenuation(Settings);Audio->Play(Offset);return true;
+        }
         auto* Audio=NewObject<UAudioComponent>(GetOwner());Audio->bAutoActivate=false;Audio->bAutoDestroy=true;
         Audio->bIsUISound=false;Audio->bAllowSpatialization=true;Audio->bStopWhenOwnerDestroyed=true;
         Audio->SetSound(Sound);Audio->SetVolumeMultiplier(E.Volume);Audio->SetPitchMultiplier(E.Pitch);
-        FSoundAttenuationSettings Settings;Settings.bAttenuate=true;Settings.bSpatialize=true;
-        Settings.AttenuationShapeExtents=FVector(Shot?150.f:80.f);Settings.FalloffDistance=Shot?(E.bSuppressed?3000.f:12000.f):1600.f;
-        if(Shot){Audio->ConcurrencySet.Add(H.FireConcurrency);Audio->RegisterComponent();Audio->SetWorldLocation(H.FX->ShotOrigin());}
-        else
-        {
-            H.MechanicalVoices.RemoveAll([](const auto& V){return !IsValid(V)||!V->IsPlaying();});
-            if(H.MechanicalVoices.Num()>=12){H.MechanicalVoices[0]->Stop();H.MechanicalVoices.RemoveAt(0);}
-            Audio->SetupAttachment(Mesh,TEXT("WPN_root"));Audio->RegisterComponent();H.MechanicalVoices.Add(Audio);
-        }
+        H.MechanicalVoices.RemoveAll([](const auto& V){return !IsValid(V)||!V->IsPlaying();});
+        if(H.MechanicalVoices.Num()>=12){H.MechanicalVoices[0]->Stop();H.MechanicalVoices.RemoveAt(0);}
+        Audio->SetupAttachment(Mesh,TEXT("WPN_root"));Audio->RegisterComponent();H.MechanicalVoices.Add(Audio);
         Audio->AdjustAttenuation(Settings);Audio->Play(Offset);return true;
     }
     return false;

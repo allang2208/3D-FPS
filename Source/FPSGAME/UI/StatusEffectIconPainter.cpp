@@ -86,7 +86,8 @@ FIcon ResolveIcon(const FStatusEffectView& V)
         {TEXT("jingangHigh"),{EGlyph::Lotus,0}}, {TEXT("jingangMiddle"),{EGlyph::Lotus,2}},
         {TEXT("jingangLow"),{EGlyph::Lotus,3}}, {TEXT("jingangLeech"),{EGlyph::Lotus,4}},
         {TEXT("panchiCharge"),{EGlyph::Dragon,1}}, {TEXT("panchiCooldown"),{EGlyph::Hourglass,0}},
-        {TEXT("lunarCrystal"),{EGlyph::Crystal,2}}
+        {TEXT("lunarCrystal"),{EGlyph::Crystal,2}},
+        {TEXT("amethystFocus"),{EGlyph::Crystal,0}}
     };
     if(V.Type==TEXT("slow") && (V.Name.Contains(TEXT("残")) || V.Icon==TEXT("🦴")))return {EGlyph::Bone,0};
     if(const auto* Icon=Icons.Find(V.Type))return *Icon;

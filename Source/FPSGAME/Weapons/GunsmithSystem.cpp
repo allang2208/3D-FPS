@@ -180,6 +180,7 @@ void UGunsmithSystem::Initialize(FSubsystemCollectionBase& Collection)
                 const auto T=P->GetObjectField(TEXT("stats"));A.ADS=Num(T,TEXT("ads_percent"));A.Recoil=Num(T,TEXT("recoil_mult"),1);A.Shake=Num(T,TEXT("shake_mult"),1);A.Stability=Num(T,TEXT("stability_mult"),1);
                 A.EquipSpeedBonus=Num(T,TEXT("equip_speed_bonus"));
                 A.FirearmPhysicalDamageMultiplier=Num(T,TEXT("physical_damage_mult"),1.);
+                A.FirearmArmorPenetration=FMath::Clamp(Num(T,TEXT("physical_armor_penetration")),0.,1.);
                 T->TryGetBoolField(TEXT("semi_auto_only"),A.bSemiAutoOnly);
                 A.FirearmCriticalDamageBonus=Num(T,TEXT("crit_damage_bonus"));
                 A.CriticalStunSeconds=Num(T,TEXT("critical_stun_seconds"));
@@ -524,6 +525,7 @@ FGunsmithStats UGunsmithSystem::Calculate(const FString& D,const FGunsmithParts&
         }
         R.EquipSpeedBonus+=A.EquipSpeedBonus;
         R.FirearmPhysicalDamageMultiplier*=A.FirearmPhysicalDamageMultiplier;
+        R.FirearmArmorPenetration=FMath::Clamp(R.FirearmArmorPenetration+A.FirearmArmorPenetration,0.,1.);
         R.bSemiAutoOnly|=A.bSemiAutoOnly;
         R.FirearmCriticalDamageBonus+=A.FirearmCriticalDamageBonus;
         R.CriticalStunSeconds=FMath::Max(R.CriticalStunSeconds,A.CriticalStunSeconds);
@@ -556,7 +558,7 @@ FString UGunsmithSystem::OptionLockReason(const FString& Slot,const FString& Id)
     if(DefinitionId==TEXT("ue_m24")&&RequiresM24AdvancedAction(Slot,Id)
         &&!M24Attachments::AdvancedInterfacesUnlocked(Preview))return TEXT("需先安装先进枪机系统");
     if(RequiresAKMModernChassis(DefinitionId,Slot,Id)&&!AKMBlackFalcon::TacticalUnlocked(Preview))
-        return TEXT("需先安装现代战术枪身");
+        return TEXT("需先安装魔晶护盾系统");
     return FString();
 }
 bool UGunsmithSystem::Select(const FString& Slot,const FString& Id)
@@ -584,7 +586,7 @@ bool UGunsmithSystem::Select(const FString& Slot,const FString& Id)
                     RemovedParts.Add(CategoryLabel(DefinitionId,Key)+TEXT("·")+Removed->Name);
     if(Id==TEXT("false"))Preview.Remove(Slot);else Preview.Add(Slot,Id);
     if(DefinitionId==TEXT("ue_m24")||DefinitionId==AKMRedRidge::Weapon)Preview=Normalize(DefinitionId,Preview);
-    const TCHAR* BodyChange=LeavesModernChassis?TEXT("已换下现代战术枪身"):TEXT("已换回原厂枪身");
+    const TCHAR* BodyChange=LeavesModernChassis?TEXT("已换下魔晶护盾系统"):TEXT("已换回原厂枪身");
     Status=RemovedParts.IsEmpty()?TEXT("预览已更新，应用后保存")
         :FString::Printf(TEXT("%s，并卸下%s。应用后保存"),BodyChange,*FString::Join(RemovedParts,TEXT("、")));
     OnChanged.Broadcast();return true;
@@ -709,12 +711,12 @@ bool UGunsmithSystem::Apply()
     // Staff customization follows the same free apply/save transaction as firearms.
     if(IsStaff(DefinitionId))I=ColdSteelStaff::Resolve(I);
     if(!Profile->CommitState(State)){Status=Profile->ResultMessage();return false;}
-    // Thunder parts are free owner customizations. Material-consuming weapon
-    // recipes retain their inventory transaction flow.
-    const bool bInventoryBlade=DefinitionId==TEXT("ue_kukri")||DefinitionId==TEXT("ue_tactical_hatchet")||DefinitionId==TEXT("ue_crystal_dagger")||IsShield(DefinitionId);
-    if((bInventoryBlade||DefinitionId==TEXT("ue_m249")||DefinitionId==TEXT("bow_frontier_compound"))&&!Original.OrderIndependentCompareEqual(Preview))
+    // Any modified item supported by the live icon studio requests an immediate
+    // high-priority render on commit so equipment bar, bag, tooltip and workbench sync promptly.
+    if(!Original.OrderIndependentCompareEqual(Preview))
         if(const auto* Committed=Profile->FindItem(InstanceId))
-            if(auto* Icons=GetGameInstance()->GetSubsystem<UColdSteelWeaponIcons>())Icons->Request(*Committed,true);
+            if(auto* Icons=GetGameInstance()->GetSubsystem<UColdSteelWeaponIcons>();Icons&&Icons->Supports(*Committed))
+                Icons->Request(*Committed,true);
     TSet<FString> BowSlots;
     if(IsBow(DefinitionId))for(const FString& Slot:Slots(DefinitionId))
         if(BowPartReceipt::CanMerge(*this,DefinitionId,Slot,Part(Original,Slot),Part(Preview,Slot)))BowSlots.Add(Slot);

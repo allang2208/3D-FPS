@@ -9,6 +9,7 @@
 #include "../Weapons/Super90SpeedloaderAssets.h"
 #include "../Weapons/M24Attachments.h"
 #include "../Weapons/AKMRedRidge.h"
+#include "../Weapons/A762EMRail.h"
 #include "../Weapons/AKMBodyExterior.h"
 #include "PreviewScene.h"
 #include "Components/BoxComponent.h"
@@ -50,6 +51,7 @@ bool AColdSteelPickup::AssembleWorldGun(const FColdSteelItem& Item,UGameInstance
     Source->SetWorldTransform(FTransform::Identity);if(!Rig->SampleRSH12Presentation(Rig->IdleAnimation)){Source->PlayAnimation(Rig->IdleAnimation,false);Source->SetPosition(0,false);}Source->TickAnimation(0,false);Source->RefreshBoneTransforms();Source->UpdateComponentToWorld();
     const auto Parts=Context.GetSubsystem<UGunsmithSystem>()->Installed(Item);
     AKMBodyExterior::Apply(Source,Parts.FindRef(AKMRedRidge::Slot));
+    A762EMRail::Apply(Source,Parts.FindRef(A762EMRail::Slot));
     ApplyUnderbarrel(Rig,Parts.FindRef(Item.Definition==TEXT("ue_m24")?TEXT("body"):TEXT("underbarrel")));Rig->SetGunsmithBipod(Parts.FindRef(TEXT("bipod")));Rig->SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));Rig->SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));Rig->SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));Rig->SetGunsmithStock(Parts.FindRef(TEXT("stock")));Rig->SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),Context.GetSubsystem<UGunsmithSystem>()->Weapon(Item.Definition),Parts.FindRef(TEXT("grip_body")));Rig->SetGunsmithTactical(Parts.FindRef(TEXT("tactical")),Parts.FindRef(TEXT("tactical_secondary")));Rig->UpdateFoldingSights(1);
     // Keep the complete visual recipe, including parts omitted by the old pickup path.
     Rig->SetSuper90Speedloader((Item.Definition==TEXT("ue_super90")||Item.Definition==TEXT("ue_m870"))

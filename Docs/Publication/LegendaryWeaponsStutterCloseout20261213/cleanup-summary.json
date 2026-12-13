@@ -1,0 +1,24 @@
+{
+  "task": "LegendaryWeaponsStutterCloseout20261213",
+  "timestamp": "2026-12-13T18:07:41",
+  "sha256_mismatches": 0,
+  "totals": {
+    "files": 264,
+    "bytes": 433032157,
+    "mb": 412.97,
+    "d_files": 39,
+    "d_mb": 2.04,
+    "f_files": 225,
+    "f_mb": 410.93
+  },
+  "d_trash_root": "D:/FPS3D/FPSGAME/trash/LegendaryWeaponsStutterCloseout20261213",
+  "f_trash_root": "F:/FPSGAMEData/trash/LegendaryWeaponsStutterCloseout20261213",
+  "full_manifest_local": "F:/FPSGAMEData/ArtProduction/StorageLayout/LegendaryWeaponsStutterCloseout20261213/cleanup-manifest.json",
+  "categories": {
+    "abandoned_r22_firelance": 35,
+    "qa_review_renders_and_sheets": 142,
+    "superseded_v3_amethyst_intermediates": 37,
+    "oneoff_qa_scripts_and_pycache": 29,
+    "oneoff_build_and_import_logs_and_blend1": 43
+  }
+}

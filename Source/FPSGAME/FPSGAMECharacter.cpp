@@ -70,6 +70,11 @@
 #include "Perception/AISense_Hearing.h"
 #include "Weapons/AKMSovietCalibration.h"
 #include "Weapons/AKMRedRidge.h"
+#include "Weapons/A762EMRail.h"
+#include "Weapons/A762Amethyst.h"
+#include "Weapons/A762AmethystComponent.h"
+#include "Weapons/AKMGunShieldComponent.h"
+#include "Weapons/WeaponTracerStyle.h"
 #include "Weapons/A762WeaponAssets.h"
 #include "Weapons/PKMLowpolyWeaponAssets.h"
 #include "Weapons/PKMAttachments.h"
@@ -271,6 +276,8 @@ AFPSGAMECharacter::AFPSGAMECharacter(const FObjectInitializer& ObjectInitializer
     CreateDefaultSubobject<UZhenmoRuneComponent>(TEXT("ZhenmoRuneEffects"));
     CreateDefaultSubobject<UTimeSandEchoComponent>(TEXT("TimeSandEcho"));
     CreateDefaultSubobject<UJingangRuneComponent>(TEXT("JingangRuneEffects"));
+    CreateDefaultSubobject<UA762AmethystComponent>(TEXT("A762AmethystEffects"));
+    CreateDefaultSubobject<UAKMGunShieldComponent>(TEXT("AKMGunShield"));
     RuneOrbBlades=CreateDefaultSubobject<URuneOrbBladesComponent>(TEXT("RuneOrbBlades"));
     Bow=CreateDefaultSubobject<UBowWeaponComponent>(TEXT("Bow"));
     Staff=CreateDefaultSubobject<UStaffWeaponComponent>(TEXT("Staff"));
@@ -355,7 +362,7 @@ AFPSGAMECharacter::AFPSGAMECharacter(const FObjectInitializer& ObjectInitializer
     // its slot for the sample length (about 0.13 s) and the shortest interval is
     // 0.0923 s, so three slots cover it with room to spare; the M4 keeps slot 0.
     FireVoices.Add(M4FireVoice);
-    for (int32 Index = 1; Index < 4; ++Index)
+    for (int32 Index = 1; Index < 6; ++Index)
     {
         UAudioComponent* Voice = CreateDefaultSubobject<UAudioComponent>(*FString::Printf(TEXT("FireVoice%d"), Index));
         Voice->SetupAttachment(FirstPersonCamera);
@@ -2947,7 +2954,11 @@ void AFPSGAMECharacter::FireShot()
     const FVector TraceStart = FirstPersonCamera->GetComponentLocation();
     FVector TraceDirection = ComputeShotDirection();
     const FTransform ShotMuzzle=GetEffectiveMuzzleTransform();
-    const bool bRedRidgeShot=ActiveInventoryWeaponDefinition==AKMRedRidge::Weapon && AKMRedRidge::InstalledOn(AKMViewmodel);
+    const EWeaponTracerStyle BeamStyle=WeaponTracerStyle::FromMesh(FName(*ActiveInventoryWeaponDefinition),AKMViewmodel);
+    const bool bRedRidgeShot=BeamStyle==EWeaponTracerStyle::RedRidge;
+    const bool bBeamShot=WeaponTracerStyle::IsBeam(BeamStyle);
+    if (BeamStyle==EWeaponTracerStyle::Amethyst)
+        if (auto* Am = FindComponentByClass<UA762AmethystComponent>()) Am->NotifyShot();
     const FTransform ShotVisualMuzzle=bRedRidgeShot?GetEffectiveMuzzleTransform(true):ShotMuzzle;
     const FVector Muzzle=ShotMuzzle.GetLocation()+ShotMuzzle.GetRotation().GetAxisX()*2.f; // 2 cm clearance beyond the visible exit, before animation.
     FRandomStream Super90Random;
@@ -3022,7 +3033,7 @@ void AFPSGAMECharacter::FireShot()
     }
     else PlayFireVoice(ShotSound, AKMSource::FireVolume * (IsPistolWeapon() ? 1.5f : 1.0f) * WeaponAudioGain);
     FVector RedRidgeEnd=FVector::ZeroVector;
-    const FVector* BeamEnd=bRedRidgeShot?&RedRidgeEnd:nullptr;
+    const FVector* BeamEnd=bBeamShot?&RedRidgeEnd:nullptr;
 
     // 汇聚把整匣伤害聚合到这一发；伤害类型仍由 Shot.DamagePanel 的比例决定，不因缩放改变。
     const auto* ShotProfile=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
@@ -3035,9 +3046,9 @@ void AFPSGAMECharacter::FireShot()
     // 暴击每发只掷一次（2026-10-19）：霰弹多弹丸、穿透多目标共用同一个样本，
     // 面板暴击率就是这一发的真实概率；没有预掷的路径（近战/快捷进战）仍按接触点同各掷。
     ShotCriticalRoll=FMath::FRand();
-    auto Training=ColdSteelSkills::Snapshot(this,nullptr,true);
+    auto Training=ColdSteelSkills::Snapshot(this,ShotItem,true);
     Training.CriticalRoll=ShotCriticalRoll;
-    if(bRedRidgeShot)
+    if(bBeamShot)
     {
         Training.FireSequence=uint32(ShotsFired);
         Training.FiredRounds=ConvergenceRounds;
@@ -3068,17 +3079,17 @@ void AFPSGAMECharacter::FireShot()
         {
             const FVector Flight=(AimTarget-Muzzle).GetSafeNormal();
             if(IsTubeShotgunWeapon())ShotDirections.Add(Flight);
-            Ballistics->Launch(Muzzle,Flight,ProjectileSpeedCM,TraceDistance,ShotDamage,WeaponFX,CriticalHitSound,EffectiveWeaponRangeCM,ShotItem,ConvergenceParams.Enabled,PredictSuper90,bRedRidgeShot?uint32(ShotsFired):0,bRedRidgeShot?ConvergenceRounds:1,0,1.f,!bRedRidgeShot);
+            Ballistics->Launch(Muzzle,Flight,ProjectileSpeedCM,TraceDistance,ShotDamage,WeaponFX,CriticalHitSound,EffectiveWeaponRangeCM,ShotItem,ConvergenceParams.Enabled,PredictSuper90,bBeamShot?uint32(ShotsFired):0,bBeamShot?ConvergenceRounds:1,0,1.f,!bBeamShot,&Training,&Effects);
         }
         else
         {
             bHit=GetWorld()->LineTraceSingleByChannel(Hit,Muzzle,AimTarget+PelletDirection*2.f,ECC_Visibility,Params);
-            if(!bRedRidgeShot)WeaponFX->OnTracerSegment(Muzzle,bHit?Hit.ImpactPoint:AimTarget,ConvergenceParams.Enabled);
+            if(!bBeamShot)WeaponFX->OnTracerSegment(Muzzle,bHit?Hit.ImpactPoint:AimTarget,ConvergenceParams.Enabled);
         }
     }
     if(Pellet==0)
     {
-        if(bRedRidgeShot)
+        if(bBeamShot)
         {
             RedRidgeEnd=bHit?Hit.ImpactPoint:AimTarget;
             FHitResult Cover;
@@ -3117,7 +3128,7 @@ void AFPSGAMECharacter::FireShot()
     }
     if(Super90PS&&HasAuthority()&&GetNetMode()!=NM_Standalone)
         Super90PS->MulticastSuper90Shot(this,Muzzle,ShotDirections,ProjectileSpeedCM,TraceDistance,PreciseSuper90Aim,bSuppressedNoise,ActiveInventoryWeapon,GetWorld()->GetTimeSeconds(),M870PumpPlayRate());
-    WeaponFX->OnShotAtMuzzle(bIsAiming,ShotVisualMuzzle,0.f,0.f,BeamEnd);
+    WeaponFX->OnShotAtMuzzle(bIsAiming,ShotVisualMuzzle,0.f,0.f,BeamEnd,BeamStyle);
     ApplyShotFeedback();
     // 连点扩散按武器系数缩放（1 = 参考枪），上限同步缩放：耐用型武器连打不劣化。
     if(!bIsAiming){const float Growth=WeaponHandling.SpreadGrowthScale;CurrentSpread = FMath::Min(0.018f*Growth, CurrentSpread + 0.003f*Growth);}
@@ -4414,7 +4425,17 @@ void AFPSGAMECharacter::EmitMechanicalCue(int32 CueIndex)
     const bool bRecordedLoader = (bUseDanWesson715 && IsReloading() && !bRevolverSingleReload)
         || (bSuper90CueClock && bSuper90SpeedReload);
     if (bPlayContact && (!bRecordedLoader || Lateness < Sound->GetDuration()))
+    {
         PlayMechanicalSound(Sound, ContactVolume, bRecordedLoader ? Lateness : 0.f);
+        if (IsReloading() && A762Amethyst::InstalledOn(AKMViewmodel))
+        {
+            if (auto* Am = FindComponentByClass<UA762AmethystComponent>())
+            {
+                if (CueIndex == 0) Am->NotifyReloadMagOut();
+                else if (CueIndex == 1) Am->NotifyReloadMagInsert();
+            }
+        }
+    }
     if (bDrumInstalled && FParse::Param(FCommandLine::Get(),TEXT("DrumGripAudit")))
         UE_LOG(LogTemp,Display,TEXT("DRUM_AUDIO: empty=%d index=%d target=%.6f runtime=%.6f late=%.6f sound=%s played=%d"),bPendingEmptyReload,CueIndex,MechanicalCueTimes[CueIndex],WeaponStateElapsed,Lateness,*GetNameSafe(Sound),bPlayContact);
     if (bRunGunplayAcceptance && bUsingM4Infima && !FParse::Param(FCommandLine::Get(), TEXT("EquipFramingAudit")))

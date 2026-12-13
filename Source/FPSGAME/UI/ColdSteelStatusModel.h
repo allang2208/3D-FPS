@@ -655,6 +655,8 @@ public:
     float MagicInspirationAttackSpeedMultiplier() const;
     void SyncMartialCooldowns(bool Immediate=false);
     void SyncRuntime();
+    /** Lightweight hot-path sync for dual-wield/offhand pistol shots (updates magazine counters only; skips spoilage & world pickup scans). */
+    void SyncDualPistolAmmoOnly();
     FString AmmoDefinitionFor(const FColdSteelItem& Item) const;
     const TArray<FColdSteelAmmoType>& AmmoCatalog() const { return AmmoTypes; }
     const FColdSteelAmmoType* AmmoType(const FString& Id) const;

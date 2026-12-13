@@ -131,7 +131,14 @@ void UM4GunsmithWidget::SyncStudioPreview()
             {CopyStatic->EmptyOverrideMaterials();CopyStatic->SetStaticMesh(SourceStatic->GetStaticMesh());bPreviewStreamingDirty=true;}
         if(auto* SourceSkinned=Cast<USkeletalMeshComponent>(Source))
             if(auto* CopySkinned=Cast<USkeletalMeshComponent>(Copy);CopySkinned&&CopySkinned->GetSkeletalMeshAsset()!=SourceSkinned->GetSkeletalMeshAsset())
-            {CopySkinned->EmptyOverrideMaterials();CopySkinned->SetSkeletalMeshAsset(SourceSkinned->GetSkeletalMeshAsset());CopySkinned->SetLeaderPoseComponent(SourceSkinned);bPreviewStreamingDirty=true;}
+            {
+                CopySkinned->EmptyOverrideMaterials();
+                CopySkinned->SetSkeletalMeshAsset(SourceSkinned->GetSkeletalMeshAsset());
+                if(const auto* NextAsset=CopySkinned->GetSkeletalMeshAsset())
+                    for(int32 L=0;L<NextAsset->GetLODNum();++L)CopySkinned->ShowAllMaterialSections(L);
+                CopySkinned->SetLeaderPoseComponent(SourceSkinned);
+                bPreviewStreamingDirty=true;
+            }
         if(auto* Skinned=Cast<USkeletalMeshComponent>(Source))
             if(const auto* Asset=Skinned->GetSkeletalMeshAsset())if(const auto* Render=Asset->GetResourceForRendering())
             {

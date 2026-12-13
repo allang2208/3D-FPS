@@ -33,7 +33,8 @@
    - 关键状态切换是否调用 `ForceNetUpdate()`？同时避免空载/停泊状态每帧无条件 `ForceNetUpdate()` 或高频刷脏复制结构体。
    - **客机工坊结算防 2s `TickUpload` 覆写**：客机发起的权威扣料/产菜/解锁/扣魂 RPC（如烹饪/磨粉），服务端修改档案后必须递进 `CampfireInventoryRevision++`、记入 `ServerSoulDebits`、走 `CommitWorkshopCheckpoint` 并立即 `bServerDirty + bForceOwnerMirror + TickShadowMirror(0.f) + ForceNetUpdate()`，避免客机周期上传把新产物覆写丢失。
    - **长时世界时钟工坊防 RPC 洪泛**：挂在 `FColdSteelProfile` 上随 `AFPSWeatherManager` 逐秒推进的进度字段（如 `FlourMillJob.ElapsedGameHours/LastClockGameHours`），必须在 `ColdSteelPlayerProfileSync::TickShadowMirror` 的 `WithoutFoodTime` 判脏快照中清零屏蔽，仅在状态跳变时刷脏并于服务端完成瞬间 `MarkGuestProfileDirty()`，且在 `SanitizeGuestProfile` 清洗越界值。
-   - 详见 [ue5-multiplayer-netcode](../../../ue5-multiplayer-netcode/SKILL.md) 已有 31 条工程铁律。
+   - **武器专属复制组件防串号与晚进幽灵特效**：核查武器 Buff/枪盾组件的 `OnRep_State` 是否存在远端代理（`SimulatedProxy`）回退读取本地 `GameInstance` 单例污染队友/本地 HUD；带修订号（`HitRevision/BreakRevision`）的瞬时音画事件是否用 `bReceivedInitialState` 抑制 `>1s` 历史重播；死亡清零是否走 `ApplyPlayerDeath()` 且不重刷 `ApplyColdSteelProfile()`。
+   - 详见 [ue5-multiplayer-netcode](../../../ue5-multiplayer-netcode/SKILL.md) 已有 36 条工程铁律。
 
 ---
 
@@ -47,6 +48,7 @@
 - **高频路径与内存/GC 卫生**：
   - 热路径/Tick 中有无每帧 `NewObject`（如音频衰减应复用 `GetCachedSoundAttenuation`）、每帧同步 `LoadObject`、每帧全图 `TActorIterator<APawn>` 或 `FindComponentByClass`？
   - 新增贴图分辨率是否合理（角色/道具默认 1K–2K，不无故上 4K/8K）、`NeverStream=False`、压缩格式（`_BC` `TC_DEFAULT sRGB=True`，`_N` `TC_NORMALMAP sRGB=False`，`_ORM` `TC_MASKS sRGB=False`）是否正确？优先复用已有材质/贴图做到 `+0 MB VRAM`。
+  - **高模非 Nanite 模块化武器/后托 1-LOD 陷阱与 MID 脏缓存**：克隆或新建传说枪身外壳与专用后托（如 `SM_AKM_RR_*Stock`）须用 `-NullRHI` 核验 `num_lods >= 4` 且独立重载确认 `lod_screen_sizes` 非全 0；动态武器/护盾 MID 每帧标量写入须加脏检查（`>1e-3`）防腰射态 120 Hz 空刷 RenderThread。
   - 详见 [fpsgame-performance-development.md](../../../ue5-performance-packaging/references/fpsgame-performance-development.md)。
 
 ---

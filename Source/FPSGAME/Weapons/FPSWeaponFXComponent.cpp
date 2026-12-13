@@ -10,7 +10,10 @@
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
 #include "AKMSovietCalibration.h"
+#include "AKMRedRidge.h"
 #include "A762WeaponAssets.h"
+#include "A762EMRail.h"
+#include "A762Amethyst.h"
 #include "LMG201WeaponAssets.h"
 #include "PKMLowpolyWeaponAssets.h"
 #include "ASH12WeaponAssets.h"
@@ -65,11 +68,11 @@ TAutoConsoleVariable<float> TracerLengthScale(TEXT("fps.Tracer.LengthScale"),1.f
 // Fast rounds cross a room in a few frames, so a streak that vanishes the instant the round
 // lands is hard to see at all. It now holds its last position and fades out instead.
 TAutoConsoleVariable<float> TracerLingerSeconds(TEXT("fps.Tracer.LingerSeconds"),.12f,
-    TEXT("Seconds a finished tracer streak stays visible and fades out (0 = vanish at once)."));
+    TEXT("Base fade in seconds. Player and mounted standard streaks use 50% (0 = vanish at once)."));
 // Width and colour are the two knobs behind "too thin / not vivid"; both apply live, including
 // to streaks already in flight (ApplyTracerTransform re-applies them every frame).
 TAutoConsoleVariable<float> TracerWidthPixels(TEXT("fps.Tracer.PixelWidth"),4.f,
-    TEXT("Tracer screen width in pixels at 1080p reference (higher = thicker beam)."));
+    TEXT("Base screen width in pixels. Player and mounted standard streaks use 45% (1.8 px by default)."));
 TAutoConsoleVariable<float> TracerEmissionScale(TEXT("fps.Tracer.Emission"),2.6f,
     TEXT("Additive emission of the tracer. Very high values clip every channel and read white."));
 TAutoConsoleVariable<FString> TracerTintSetting(TEXT("fps.Tracer.Tint"),TEXT("1.0,0.30,0.03"),
@@ -81,10 +84,36 @@ bool ParseTracerTint(const FString& Text,FLinearColor& Out)
     Out=FLinearColor(FCString::Atof(*Parts[0]),FCString::Atof(*Parts[1]),FCString::Atof(*Parts[2]),1.f);
     return true;
 }
+FLinearColor CachedTracerTint(bool bConverged)
+{
+    if(bConverged)
+    {
+        static FString CachedRaw;
+        static FLinearColor CachedColor=FLinearColor::White;
+        const FString& Current=TracerConvergedTint.GetValueOnGameThread();
+        if(Current!=CachedRaw)
+        {
+            CachedRaw=Current;
+            CachedColor=FLinearColor::White;
+            ParseTracerTint(Current,CachedColor);
+        }
+        return CachedColor;
+    }
+    static FString CachedRaw;
+    static FLinearColor CachedColor=WeaponFX::TracerTint;
+    const FString& Current=TracerTintSetting.GetValueOnGameThread();
+    if(Current!=CachedRaw)
+    {
+        CachedRaw=Current;
+        CachedColor=WeaponFX::TracerTint;
+        ParseTracerTint(Current,CachedColor);
+    }
+    return CachedColor;
+}
 // "Strengthen the streak" tier: a wider dim halo pass around the core, and a real light that
 // travels with the newest rounds so the beam spills onto the world around it.
 TAutoConsoleVariable<float> TracerHaloWidth(TEXT("fps.Tracer.HaloWidth"),2.8f,
-    TEXT("Width multiplier of the soft halo pass around the core (<=1 hides it)."));
+    TEXT("Base halo/core ratio. Standard player and mounted streaks take 68% (<=1 hides the halo)."));
 TAutoConsoleVariable<float> TracerHaloEmission(TEXT("fps.Tracer.HaloEmission"),.55f,
     TEXT("Additive emission of the halo pass; keep well below fps.Tracer.Emission."));
 TAutoConsoleVariable<float> TracerLightLumens(TEXT("fps.Tracer.LightLumens"),220.f,
@@ -169,6 +198,9 @@ UFPSWeaponFXComponent::UFPSWeaponFXComponent()
     RifleCasingMaterial = RifleShellSurface.Object;
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> Tracer(TEXT("/Game/Weapons/GunplayFX/M_BallisticTracerVisibleV13.M_BallisticTracerVisibleV13"));
     TracerMaterial = Tracer.Object;
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> FineTracer(
+        TEXT("/Game/Weapons/GunplayFX/M_BallisticTracerFineV14.M_BallisticTracerFineV14"));
+    FineTracerMaterial=FineTracer.Object;
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> Convergence(
         TEXT("/Game/Weapons/GunplayFX/M_ConvergenceBeamV2.M_ConvergenceBeamV2"));
     ConvergedMaterial = Convergence.Object;
@@ -212,6 +244,8 @@ void UFPSWeaponFXComponent::CreateBigBlindGlow(UMaterialInterface* Material)
         BigBlindGlow->SetOnlyOwnerSee(true);
         BigBlindGlow->SetFirstPersonPrimitiveType(WeaponMesh->FirstPersonPrimitiveType);
         BigBlindGlow->SetCanEverAffectNavigation(false);BigBlindGlow->bReceivesDecals=false;
+        BigBlindGlow->bVisibleInRayTracing=false;BigBlindGlow->bAffectDynamicIndirectLighting=false;BigBlindGlow->bAffectDistanceFieldLighting=false;
+        BigBlindGlow->ComponentTags.AddUnique(TEXT("WeaponTransientFX"));
         BigBlindGlow->SetStaticMesh(CardMesh);BigBlindGlow->SetupAttachment(WeaponMesh);
         BigBlindGlow->RegisterComponent();
         BigBlindMID=UMaterialInstanceDynamic::Create(Material,BigBlindGlow);BigBlindGlow->SetMaterial(0,BigBlindMID);
@@ -220,6 +254,7 @@ void UFPSWeaponFXComponent::CreateBigBlindGlow(UMaterialInterface* Material)
         BigBlindLight->SetCastShadows(false);BigBlindLight->SetLightColor(FLinearColor(1.f,.55f,.06f));
         BigBlindLight->SetIntensityUnits(ELightUnits::Lumens);BigBlindLight->SetAttenuationRadius(32.f);
         BigBlindLight->SetSourceRadius(2.f);BigBlindLight->SetSpecularScale(.15f);
+        BigBlindLight->SetIndirectLightingIntensity(0.f);
         BigBlindLight->SetVolumetricScatteringIntensity(0.f);BigBlindLight->RegisterComponent();
     }
     SetComponentTickEnabled(true);UpdateBigBlindGlow();
@@ -229,7 +264,8 @@ void UFPSWeaponFXComponent::UpdateBigBlindGlow()
     if(!BigBlindGlow||!BigBlindLight||!BigBlindMID)return;
     const bool Visible=bBigBlindEnabled&&IsValid(WeaponMesh)&&IsValid(Camera)
         &&WeaponMesh->IsVisible()&&!GetOwner()->IsHidden();
-    BigBlindGlow->SetVisibility(Visible);BigBlindLight->SetVisibility(Visible);
+    if(BigBlindGlow->IsVisible()!=Visible)BigBlindGlow->SetVisibility(Visible);
+    if(BigBlindLight->IsVisible()!=Visible)BigBlindLight->SetVisibility(Visible);
     if(!Visible)return;
     // 直接使用已有枪口接口：包含消音器/左手配件出口，检视与换弹仍逐帧跟随。
     const FVector Position=MuzzleLocation()+MuzzleForward()*1.2f;
@@ -243,12 +279,21 @@ void UFPSWeaponFXComponent::UpdateBigBlindGlow()
     BigBlindMID->SetScalarParameterValue(TEXT("Strength"),AimDim);
     BigBlindLight->SetWorldLocation(Position);BigBlindLight->SetIntensity((1.f+5.f*Pulse)*AimDim);
 }
-void UFPSWeaponFXComponent::InitializeWorldTracers()
+void UFPSWeaponFXComponent::InitializeWorldTracers(bool bMountedPlayerLook)
 {
+    bMountedTracers=bMountedPlayerLook;
     bWorldGun=true;
     bTracersOnly=true;
     WorldViewCamera=UGameplayStatics::GetPlayerCameraManager(this,0);
     bReady=GetNetMode()!=NM_DedicatedServer && CylinderMesh && TracerMaterial;
+}
+
+void UFPSWeaponFXComponent::PrepareMountedTracerStyle(EWeaponTracerStyle Style)
+{
+    if(!bMountedTracers || !bReady || Style!=EWeaponTracerStyle::Amethyst || MountedFlashAssets.IsValid())return;
+    const TArray<FSoftObjectPath> Assets{FSoftObjectPath(A762Amethyst::MuzzleFlashMeshPath),
+        FSoftObjectPath(A762Amethyst::MuzzleFlashMaterialPath)};
+    MountedFlashAssets=UAssetManager::GetStreamableManager().RequestAsyncLoad(Assets);
 }
 
 void UFPSWeaponFXComponent::Initialize(USkeletalMeshComponent* InWeaponMesh, UCameraComponent* InCamera)
@@ -301,7 +346,8 @@ void UFPSWeaponFXComponent::Initialize(USkeletalMeshComponent* InWeaponMesh, UCa
         FlashLight->SetSpecularScale(0.35f);
         FlashLight->SetVolumetricScatteringIntensity(0.0f);
         FlashLight->SetIndirectLightingIntensity(0.0f);
-        FlashLight->SetLightColor(FLinearColor(1.0f, 0.56f, 0.20f));
+        CachedFlashLightColor = FLinearColor(1.0f, 0.56f, 0.20f);
+        FlashLight->SetLightColor(CachedFlashLightColor);
         FlashLight->SetVisibility(false);
         FlashLight->RegisterComponent();
     }
@@ -351,6 +397,9 @@ void UFPSWeaponFXComponent::ResolveCasingAsset(bool bRifle, bool bSuper90, UStat
 void UFPSWeaponFXComponent::PrewarmShotFX()
 {
     if (!bReady || !GetWorld() || GetWorld()->GetNetMode() == NM_DedicatedServer) return;
+    // Reserve full pool capacity upfront so Acquire/AcquireTracer never reallocate backing TArrays.
+    Particles.Reserve(MaxParticles);
+    Tracers.Reserve(MaxTracers);
     // The Niagara instances were previously created inside the first shot: SetAsset and
     // registration issue the async system compile, and the first Activate waited on it.
     // Doing it at equip hides the compile inside the already-blocking weapon swap.
@@ -364,25 +413,52 @@ void UFPSWeaponFXComponent::PrewarmShotFX()
         FX->SetTickBehavior(ENiagaraTickBehavior::ForceTickLast);
         FX->SetAsset(System);
         FX->SetCastShadow(false);
+        FX->bReceivesDecals = false;
+        FX->bVisibleInRayTracing = false;
+        FX->bAffectDynamicIndirectLighting = false;
+        FX->bAffectDistanceFieldLighting = false;
         FX->RegisterComponent();
         FX->Activate(false);
         FX->DeactivateImmediate();
         return FX;
     };
-    const auto WarmIntoPool = [this,&WarmSystem](UNiagaraSystem* System)
+    const auto WarmIntoPool = [this,&WarmSystem](UNiagaraSystem* System, int32 DesiredCount)
     {
-        if (!System || EpicFXPool.ContainsByPredicate([System](const UNiagaraComponent* FX) { return FX->GetAsset() == System; })) return;
-        EpicFXPool.Add(WarmSystem(System));
+        if (!System) return;
+        int32 Existing = 0;
+        for (const UNiagaraComponent* FX : EpicFXPool)
+            if (FX && FX->GetAsset() == System) ++Existing;
+        while (Existing < DesiredCount && EpicFXPool.Num() < 24)
+        {
+            EpicFXPool.Add(WarmSystem(System));
+            ++Existing;
+        }
     };
-    WarmIntoPool(EpicMuzzleSystem.Get());
-    WarmIntoPool(SmokeImpulseSystem.Get());
+
+    const bool bAmethystWeapon = A762Amethyst::InstalledOn(WeaponMesh);
+    const bool bEMRailWeapon = A762EMRail::InstalledOn(WeaponMesh);
+    const bool bRedRidgeWeapon = AKMRedRidge::InstalledOn(WeaponMesh);
+    const bool bBeamWeapon = bAmethystWeapon || bEMRailWeapon || bRedRidgeWeapon;
+    const auto* Character = Cast<AFPSGAMECharacter>(GetOwner());
+    const bool bSlowCycle = bWorldRevolver || bIndependentRevolver
+        || (Character && (Character->IsM870Weapon() || Character->IsM24Weapon() || Character->IsRSH12Weapon()));
+
+    if (EpicMuzzleSystem && !bSourceFlashColorCached)
+    {
+        CachedSourceFlashColor = EpicMuzzleSystem->GetExposedParameters().GetParameterValue<FLinearColor>(
+            FNiagaraVariable(FNiagaraTypeDefinition::GetColorDef(), TEXT("User.Flash Base Color")));
+        bSourceFlashColorCached = true;
+    }
+
+    // Prewarm 6 Niagara muzzle flashes for full-auto guns (600-1200+ RPM with Haste/Turbo)
+    // and 6 smoke impulse instances (0.46 s lifetime @ ~8.7 Hz) -> ZERO mid-burst Niagara RegisterComponent hitches!
+    WarmIntoPool(EpicMuzzleSystem.Get(), bBeamWeapon ? 2 : 6);
+    WarmIntoPool(SmokeImpulseSystem.Get(), bSlowCycle ? 2 : 6);
     if (!SmokeStream && EpicSmokeSystem.Get()) SmokeStream = WarmSystem(EpicSmokeSystem.Get());
 
-    // The first casing and tracer also allocate their mesh components and dynamic
-    // materials inside the shot path; build and release one entry each now.
+    // Prewarm casing & spark particle slots at equip so rapid full-auto fire executes ZERO NewObject / RegisterComponent / SetStaticMesh!
     if (!ShouldHideCasings())
     {
-        const auto* Character = Cast<AFPSGAMECharacter>(GetOwner());
         const bool bRifle = bWorldGun?!bWorldPistol:(!bIndependentPistol && Character && !Character->IsPistolWeapon());
         const bool bSuper90 = bRifle && WeaponMesh && WeaponMesh->GetSkeletalMeshAsset()
             &&(TubeShotgunAssets::MatchesMesh(WeaponMesh->GetSkeletalMeshAsset()->GetPathName())||Saiga12KWeaponAssets::Matches(WeaponMesh));
@@ -390,10 +466,67 @@ void UFPSWeaponFXComponent::PrewarmShotFX()
         UMaterialInterface* Surface = nullptr;
         ResolveCasingAsset(bRifle, bSuper90, Geometry, Surface);
         if (Geometry && Surface)
-            if (FFPSWeaponFXParticle* P = Acquire(WeaponFX::Casing, Geometry, Surface)) Release(*P);
+        {
+            const int32 CasingWarmCount = bSlowCycle ? 4 : 24;
+            TArray<int32> WarmedIndices;
+            WarmedIndices.Reserve(CasingWarmCount);
+            for (int32 I = 0; I < CasingWarmCount; ++I)
+                if (FFPSWeaponFXParticle* P = Acquire(WeaponFX::Casing, Geometry, Surface))
+                    WarmedIndices.Add(static_cast<int32>(P - Particles.GetData()));
+            for (int32 Idx : WarmedIndices)
+                if (Particles.IsValidIndex(Idx)) Release(Particles[Idx]);
+        }
     }
-    if (TracerMaterial && CylinderMesh)
-        if (FFPSWeaponFXTracer* T = AcquireTracer(INDEX_NONE)) ReleaseTracer(*T);
+    if (bBeamWeapon)
+    {
+        if (bAmethystWeapon)
+        {
+            EnsureAmethystFlashComponent();
+            if (CardMesh && FlashMaterial)
+            {
+                TArray<int32> WarmedSparkIndices;
+                WarmedSparkIndices.Reserve(24);
+                for (int32 I = 0; I < 24; ++I)
+                    if (FFPSWeaponFXParticle* P = Acquire(WeaponFX::Spark, CardMesh, FlashMaterial))
+                        WarmedSparkIndices.Add(static_cast<int32>(P - Particles.GetData()));
+                for (int32 Idx : WarmedSparkIndices)
+                    if (Particles.IsValidIndex(Idx)) Release(Particles[Idx]);
+            }
+        }
+        if (TracerMaterial && CylinderMesh)
+        {
+            const int32 BeamWarmCount = 10;
+            TArray<int32> WarmedBeamIndices;
+            WarmedBeamIndices.Reserve(BeamWarmCount);
+            for (int32 I = 0; I < BeamWarmCount; ++I)
+            {
+                if (FFPSWeaponFXTracer* T = AcquireTracer(INDEX_NONE, true))
+                {
+                    EnsureTrail(*T);
+                    WarmedBeamIndices.Add(static_cast<int32>(T - Tracers.GetData()));
+                }
+            }
+            for (int32 Idx : WarmedBeamIndices)
+                if (Tracers.IsValidIndex(Idx)) ReleaseTracer(Tracers[Idx]);
+        }
+    }
+    else if (TracerMaterial && CylinderMesh)
+    {
+        // Sustained 600-1200 RPM bursts (or 8-pellet Saiga-12K volleys) keep 10-16 rounds in flight.
+        const int32 TracerWarmCount = bSlowCycle ? 4 : 16;
+        TArray<int32> WarmedTracerIndices;
+        WarmedTracerIndices.Reserve(TracerWarmCount);
+        for (int32 I = 0; I < TracerWarmCount; ++I)
+            if (FFPSWeaponFXTracer* T = AcquireTracer(INDEX_NONE, false))
+                WarmedTracerIndices.Add(static_cast<int32>(T - Tracers.GetData()));
+        for (int32 Idx : WarmedTracerIndices)
+            if (Tracers.IsValidIndex(Idx)) ReleaseTracer(Tracers[Idx]);
+        if (!bTracersOnly)
+        {
+            EnsureTracerLight(0);
+            EnsureTracerLight(1);
+        }
+    }
 }
 
 void UFPSWeaponFXComponent::SetIndependentPistol(bool Revolver,bool Suppressed,USceneComponent* Exit)
@@ -442,10 +575,35 @@ FVector UFPSWeaponFXComponent::MuzzleForward() const
 
 FFPSWeaponFXParticle* UFPSWeaponFXComponent::Acquire(uint8 Kind, UStaticMesh* Geometry, UMaterialInterface* BaseMaterial)
 {
-    FFPSWeaponFXParticle* Result = Particles.FindByPredicate([](const FFPSWeaponFXParticle& P) { return !P.bActive; });
-    if (!Result)
+    // Pass 1: Reuse an inactive slot with the EXACT same StaticMesh & base Material -> ZERO proxy rebuilds & ZERO UObject MID allocs!
+    FFPSWeaponFXParticle* Result = Particles.FindByPredicate([Geometry, BaseMaterial](const FFPSWeaponFXParticle& P)
     {
-        if (Particles.Num() >= MaxParticles) return nullptr;
+        return !P.bActive && P.Mesh && P.Mesh->GetStaticMesh() == Geometry && P.Material && P.Material->Parent == BaseMaterial;
+    });
+    // Pass 1.5: Cap fired casings at 24 prewarmed matching slots — recycle the oldest live fired casing
+    // instead of spawning brand-new UStaticMeshComponents mid-burst at 1200+ RPM!
+    if (!Result && Kind == WeaponFX::Casing)
+    {
+        int32 MatchingCasings = 0;
+        FFPSWeaponFXParticle* OldestCasing = nullptr;
+        for (FFPSWeaponFXParticle& P : Particles)
+        {
+            if (P.Kind == WeaponFX::Casing && P.Mesh && P.Mesh->GetStaticMesh() == Geometry && P.Material && P.Material->Parent == BaseMaterial)
+            {
+                ++MatchingCasings;
+                if (P.bActive && !P.bReloadDrop && (!OldestCasing || P.Age > OldestCasing->Age))
+                    OldestCasing = &P;
+            }
+        }
+        if (MatchingCasings >= 24 && OldestCasing)
+        {
+            Result = OldestCasing;
+        }
+    }
+    // Pass 2: Grow pool cleanly before ever repurposing a slot of a different mesh/material (keeps Casings & Sparks strictly isolated!).
+    if (!Result && Particles.Num() < MaxParticles)
+    {
+        if (Particles.Max() < MaxParticles) Particles.Reserve(MaxParticles);
         Result = &Particles.AddDefaulted_GetRef();
         Result->Mesh = NewObject<UStaticMeshComponent>(GetOwner());
         GetOwner()->AddInstanceComponent(Result->Mesh);
@@ -454,15 +612,38 @@ FFPSWeaponFXParticle* UFPSWeaponFXComponent::Acquire(uint8 Kind, UStaticMesh* Ge
         Result->Mesh->SetGenerateOverlapEvents(false);
         Result->Mesh->SetCastShadow(false);
         Result->Mesh->bReceivesDecals = false;
+        Result->Mesh->bVisibleInRayTracing = false;
+        Result->Mesh->bAffectDynamicIndirectLighting = false;
+        Result->Mesh->bAffectDistanceFieldLighting = false;
         Result->Mesh->SetCanEverAffectNavigation(false);
+        Result->Mesh->SetStaticMesh(Geometry);
+        Result->Mesh->SetFirstPersonPrimitiveType(EFirstPersonPrimitiveType::None);
         Result->Mesh->RegisterComponent();
-    }
-    Result->Mesh->SetStaticMesh(Geometry);
-    Result->Mesh->SetFirstPersonPrimitiveType(EFirstPersonPrimitiveType::None);
-    if (!Result->Material || Result->Material->Parent != BaseMaterial)
         Result->Material = UMaterialInstanceDynamic::Create(BaseMaterial, Result->Mesh);
-    Result->Mesh->SetMaterial(0, Result->Material);
-    Result->Mesh->SetVisibility(true);
+        Result->Mesh->SetMaterial(0, Result->Material);
+    }
+    // Pass 3: Pool full — cosmetic sparks drop gracefully instead of stealing a Casing slot (prevents SetStaticMesh/GC thrash at 990 RPM!).
+    if (!Result)
+    {
+        if (Kind == WeaponFX::Spark)
+            return nullptr;
+        Result = Particles.FindByPredicate([](const FFPSWeaponFXParticle& P) { return !P.bActive; });
+        if (!Result)
+            return nullptr;
+    }
+    if (Result->Mesh->GetStaticMesh() != Geometry)
+        Result->Mesh->SetStaticMesh(Geometry);
+    if (!Result->Material || Result->Material->Parent != BaseMaterial)
+    {
+        Result->Material = UMaterialInstanceDynamic::Create(BaseMaterial, Result->Mesh);
+        Result->Mesh->SetMaterial(0, Result->Material);
+    }
+    else if (Result->Mesh->GetMaterial(0) != Result->Material)
+    {
+        Result->Mesh->SetMaterial(0, Result->Material);
+    }
+    if (!Result->Mesh->IsVisible())
+        Result->Mesh->SetVisibility(true);
     Result->Material->SetScalarParameterValue(TEXT("Opacity"), 1.0f);
     Result->Material->SetScalarParameterValue(TEXT("Seed"), FMath::FRandRange(0.0f, 50.0f));
     if (Kind != WeaponFX::Casing)
@@ -493,7 +674,7 @@ FFPSWeaponFXParticle* UFPSWeaponFXComponent::Acquire(uint8 Kind, UStaticMesh* Ge
 void UFPSWeaponFXComponent::Release(FFPSWeaponFXParticle& P)
 {
     P.bActive = false;
-    if (P.Mesh) P.Mesh->SetVisibility(false);
+    if (P.Mesh && P.Mesh->IsVisible()) P.Mesh->SetVisibility(false);
 }
 
 float UFPSWeaponFXComponent::MuzzleFlashVisualScale() const
@@ -520,6 +701,8 @@ void UFPSWeaponFXComponent::ApplyParticleTransform(FFPSWeaponFXParticle& P)
     FRotator Rotation = P.Rotation;
     if (P.Kind != WeaponFX::Casing)
     {
+        if(bWorldGun && !WorldViewCamera.IsValid())WorldViewCamera=UGameplayStatics::GetPlayerCameraManager(this,0);
+        if(!(bWorldGun && WorldViewCamera.IsValid()) && !IsValid(Camera)){Release(P);return;}
         Rotation = FRotationMatrix::MakeFromZ((bWorldGun&&WorldViewCamera.IsValid()?WorldViewCamera->GetCameraLocation():Camera->GetComponentLocation()) - P.Position).Rotator();
         const FQuat Billboard = Rotation.Quaternion() * FQuat(FVector::UpVector, FMath::DegreesToRadians(P.Rotation.Roll));
         Rotation = Billboard.Rotator();
@@ -542,10 +725,10 @@ void UFPSWeaponFXComponent::AdvanceParticle(FFPSWeaponFXParticle& P, float Delta
 {
     if (DeltaTime <= 0.0f) return;
     if (P.Age + DeltaTime >= P.Lifetime) { Release(P); return; }
-    // Only casings need swept collision substeps. Their finite lifetime bounds
-    // this loop; even the capped case consumes the entire interval, never discarding time.
+    // Cap casing bounce substeps to 4 so a single frame hitch can never cascade into
+    // hundreds of synchronous line traces across 24 active casings on the recovery frame.
     const int32 Steps = P.Kind == WeaponFX::Casing
-        ? FMath::Clamp(FMath::CeilToInt(DeltaTime / 0.025f), 1, 64) : 1;
+        ? FMath::Clamp(FMath::CeilToInt(DeltaTime / 0.025f), 1, 4) : 1;
     const float Step = DeltaTime / Steps;
     for (int32 I = 0; I < Steps; ++I)
     {
@@ -602,7 +785,18 @@ void UFPSWeaponFXComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
     if(bTracersOnly)
     {
         TickTracers(DeltaTime);
-        SetComponentTickEnabled(GetActiveTracerCount()>0);
+        bool bDust=false;
+        if(bMountedTracers)
+        {
+            UpdateAmethystMuzzleFlash(DeltaTime);
+            for(FFPSWeaponFXParticle& P:Particles)
+            {
+                if(!P.bActive)continue;
+                if(P.BirthFrame!=GFrameCounter)AdvanceParticle(P,DeltaTime);
+                if(P.bActive){ApplyParticleTransform(P);bDust=true;}
+            }
+        }
+        SetComponentTickEnabled(bDust || AmethystFlashAge>=0.f || GetActiveTracerCount()>0);
         return;
     }
     if (!IsValid(WeaponMesh) || !IsValid(Camera))
@@ -619,19 +813,27 @@ void UFPSWeaponFXComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
     TGuardValue<FTransform> FrameGuard(MuzzleSnapshot,Frame);
     TGuardValue<bool> SnapshotGuard(bUseMuzzleSnapshot,true);
     UpdateBigBlindGlow();
-    if(!bReady){if(!bBigBlindEnabled)SetComponentTickEnabled(false);return;}
+    UpdateAmethystMuzzleFlash(DeltaTime);
+    if(!bReady){if(!bBigBlindEnabled&&AmethystFlashAge<0.f)SetComponentTickEnabled(false);return;}
     for(const auto& FX:EpicFXPool)if(FX->IsActive()&&FX->GetAsset()==EpicMuzzleSystem)
         FX->SetWorldLocationAndRotation(MuzzleLocation(),MuzzleForward().Rotation());
     DeltaTime = FMath::Max(0.0f, DeltaTime);
-    if (FlashBirthFrame != GFrameCounter) FlashTime = FMath::Max(0.0f, FlashTime - DeltaTime);
-    if (FlashLight)
+    if (FlashBirthFrame != GFrameCounter)
     {
-        if (FlashTime > 0.0f)
+        FlashTime = FMath::Max(0.0f, FlashTime - DeltaTime);
+        if (FlashLight)
         {
-            FlashLight->SetWorldLocation(MuzzleLocation() + MuzzleForward() * 2.0f);
-            FlashLight->SetIntensity(350.0f * FMath::Clamp(FlashScale, 0.0f, 2.0f) * LastADSMultiplier * LastWeaponFlashMultiplier * LastSuppression * FMath::Square(FlashTime / 0.045f));
+            if (FlashTime > 0.0f)
+            {
+                const float Alpha = FMath::Clamp(FlashTime / FMath::Max(0.01f, FlashDuration), 0.f, 1.f);
+                FlashLight->SetWorldLocation(MuzzleLocation() + MuzzleForward() * 2.0f);
+                FlashLight->SetIntensity(FlashPeakLumens * Alpha * Alpha);
+            }
+            else if (FlashLight->IsVisible())
+            {
+                FlashLight->SetVisibility(false);
+            }
         }
-        else FlashLight->SetVisibility(false);
     }
     const bool bHideCasings = ShouldHideCasings();
     for (FFPSWeaponFXParticle& P : Particles)
@@ -688,7 +890,7 @@ void UFPSWeaponFXComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
     if (EpicSmokeSystem) UpdateSmokeStream(DeltaTime);
     PreviousMuzzlePosition = CurrentMuzzlePosition;
     PreviousMuzzleForward = CurrentMuzzleForward;
-    if (BarrelHeat <= WeaponFX::HeatThreshold && FlashTime <= 0.0f && GetActiveParticleCount() == 0
+    if (BarrelHeat <= WeaponFX::HeatThreshold && FlashTime <= 0.0f && AmethystFlashAge < 0.0f && GetActiveParticleCount() == 0
         && GetActiveTracerCount() == 0 && (!SmokeStream || !SmokeStream->IsActive()) && !bBigBlindEnabled)
     {
         BarrelHeat = 0.0f;
@@ -720,6 +922,15 @@ void UFPSWeaponFXComponent::StopEmission()
     BarrelHeat = PendingHeat = FlashTime = 0.0f;
     SmokeClock = 0.0;
     if (FlashLight) FlashLight->SetVisibility(false);
+    AmethystFlashAge = -1.f;
+    if (AmethystFlashComp) AmethystFlashComp->SetVisibility(false);
+}
+
+void UFPSWeaponFXComponent::StopAmethystFlash()
+{
+    AmethystFlashAge = -1.f;
+    if (AmethystFlashComp && AmethystFlashComp->IsVisible())
+        AmethystFlashComp->SetVisibility(false);
 }
 
 void UFPSWeaponFXComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -743,7 +954,117 @@ void UFPSWeaponFXComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
     if (FlashLight) FlashLight->DestroyComponent();
     if (BigBlindGlow) BigBlindGlow->DestroyComponent();
     if (BigBlindLight) BigBlindLight->DestroyComponent();
+    if (AmethystFlashComp) AmethystFlashComp->DestroyComponent();
     Super::EndPlay(EndPlayReason);
+}
+
+void UFPSWeaponFXComponent::EnsureAmethystFlashComponent()
+{
+    if (GetNetMode() == NM_DedicatedServer || AmethystFlashComp)
+        return;
+    if (!AmethystFlashMesh)
+        AmethystFlashMesh = Cast<UStaticMesh>(FSoftObjectPath(A762Amethyst::MuzzleFlashMeshPath).ResolveObject());
+    if (!AmethystFlashMaterial)
+        AmethystFlashMaterial = Cast<UMaterialInterface>(FSoftObjectPath(A762Amethyst::MuzzleFlashMaterialPath).ResolveObject());
+    if (!bMountedTracers)
+    {
+        if (!AmethystFlashMesh)
+            AmethystFlashMesh = LoadObject<UStaticMesh>(nullptr, A762Amethyst::MuzzleFlashMeshPath);
+        if (!AmethystFlashMaterial)
+            AmethystFlashMaterial = LoadObject<UMaterialInterface>(nullptr, A762Amethyst::MuzzleFlashMaterialPath);
+    }
+    if (!AmethystFlashMesh || !AmethystFlashMaterial || !GetOwner())
+        return;
+
+    AmethystFlashComp = NewObject<UStaticMeshComponent>(GetOwner());
+    GetOwner()->AddInstanceComponent(AmethystFlashComp);
+    AmethystFlashComp->SetMobility(EComponentMobility::Movable);
+    AmethystFlashComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    AmethystFlashComp->SetGenerateOverlapEvents(false);
+    AmethystFlashComp->SetCastShadow(false);
+    AmethystFlashComp->bReceivesDecals = false;
+    AmethystFlashComp->bVisibleInRayTracing = false;
+    AmethystFlashComp->bAffectDynamicIndirectLighting = false;
+    AmethystFlashComp->bAffectDistanceFieldLighting = false;
+    AmethystFlashComp->ComponentTags.AddUnique(TEXT("WeaponTransientFX"));
+    AmethystFlashComp->SetCanEverAffectNavigation(false);
+    AmethystFlashComp->SetStaticMesh(AmethystFlashMesh);
+    AmethystFlashComp->SetVisibility(false);
+    AmethystFlashComp->RegisterComponent();
+    AmethystFlashMID = UMaterialInstanceDynamic::Create(AmethystFlashMaterial, AmethystFlashComp);
+    AmethystFlashComp->SetMaterial(0, AmethystFlashMID);
+}
+
+void UFPSWeaponFXComponent::SpawnAmethystMuzzleFlash(float Scale, float Suppression, bool bADS)
+{
+    if (GetNetMode() == NM_DedicatedServer || (!bMountedTracers && !IsValid(WeaponMesh)))
+        return;
+    if(bMountedTracers)
+    {
+        MountedFlashTransform=MuzzleTransform();
+        PrepareMountedTracerStyle(EWeaponTracerStyle::Amethyst);
+    }
+    EnsureAmethystFlashComponent();
+    if (!AmethystFlashComp)
+        return;
+
+    const EFirstPersonPrimitiveType DesiredFP = bMountedTracers ? EFirstPersonPrimitiveType::None : WeaponMesh->FirstPersonPrimitiveType;
+    if (AmethystFlashComp->FirstPersonPrimitiveType != DesiredFP)
+        AmethystFlashComp->SetFirstPersonPrimitiveType(DesiredFP);
+    AmethystFlashAge = 0.f;
+    AmethystFlashDuration = Suppression < 0.5f ? 0.038f : 0.056f;
+    AmethystFlashScale = FMath::Clamp(Scale, 0.35f, 1.45f) * (bADS ? 0.68f : 0.92f) * (Suppression < 0.5f ? 0.42f : 1.f);
+    AmethystFlashRoll = FMath::FRandRange(-180.f, 180.f);
+    AmethystFlashOpacity = Suppression < 0.5f ? 0.35f : (bADS ? 0.72f : 1.0f);
+    UpdateAmethystMuzzleFlash(0.f);
+
+    if (FlashLight)
+    {
+        const FLinearColor AmethystCol(0.84f, 0.46f, 1.0f);
+        if (!CachedFlashLightColor.Equals(AmethystCol, 1e-3f))
+        {
+            CachedFlashLightColor = AmethystCol;
+            FlashLight->SetLightColor(AmethystCol);
+        }
+        FlashDuration = 0.072f;
+        FlashPeakLumens = 260.f * AmethystFlashScale * AmethystFlashOpacity;
+        FlashTime = FlashDuration;
+        FlashBirthFrame = GFrameCounter;
+        FlashLight->SetWorldLocation(MuzzleLocation() + MuzzleForward() * 2.5f);
+        FlashLight->SetIntensity(FlashPeakLumens);
+        if (!FlashLight->IsVisible())
+            FlashLight->SetVisibility(true);
+    }
+    SetComponentTickEnabled(true);
+}
+
+void UFPSWeaponFXComponent::UpdateAmethystMuzzleFlash(float DeltaTime)
+{
+    if (AmethystFlashAge < 0.f || !AmethystFlashComp)
+        return;
+    if (DeltaTime > 0.f)
+        AmethystFlashAge += DeltaTime;
+    if (AmethystFlashAge >= AmethystFlashDuration || (!bMountedTracers && (!IsValid(WeaponMesh) || !WeaponMesh->IsVisible())))
+    {
+        AmethystFlashAge = -1.f;
+        AmethystFlashComp->SetVisibility(false);
+        return;
+    }
+    const float T = FMath::Clamp(AmethystFlashAge / FMath::Max(0.01f, AmethystFlashDuration), 0.f, 1.f);
+    const float Op = AmethystFlashOpacity * (1.f - T) * (1.f - T * 0.45f);
+    const float Grow = AmethystFlashScale * (0.85f + 0.32f * T);
+    const FTransform Frame=bMountedTracers?MountedFlashTransform:MuzzleTransform();
+    const FVector Forward=Frame.GetRotation().GetAxisX();
+    const FQuat BaseRot = Forward.Rotation().Quaternion();
+    const FQuat FinalRot = BaseRot * FQuat(FVector::ForwardVector, FMath::DegreesToRadians(AmethystFlashRoll));
+    AmethystFlashComp->SetWorldLocationAndRotation(Frame.GetLocation()+Forward*1.2f, FinalRot.Rotator());
+    AmethystFlashComp->SetWorldScale3D(FVector(Grow));
+    if (!AmethystFlashComp->IsVisible()) AmethystFlashComp->SetVisibility(true);
+    if (AmethystFlashMID)
+    {
+        AmethystFlashMID->SetScalarParameterValue(TEXT("Opacity"), Op);
+        AmethystFlashMID->SetScalarParameterValue(TEXT("Intensity"), 5.2f);
+    }
 }
 
 int32 UFPSWeaponFXComponent::GetActiveEpicFXCount() const

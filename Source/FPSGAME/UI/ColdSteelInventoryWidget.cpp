@@ -88,7 +88,11 @@ void UColdSteelInventoryWidget::OnWeaponIconReady(const FString& Recipe)
 void UColdSteelInventoryWidget::LoadIcons()
 {
     RefreshPresentation();
-    if(!Model)return;for(const auto& I:Model->Items()) {
+    if(!Model)return;
+    // Request equipped slots (Place == 1) before backpack items so equipment-bar icons update first.
+    for(int32 Pass=0;Pass<2;++Pass)
+    for(const auto& I:Model->Items()) {
+        if((I.Place==1)!=(Pass==0))continue;
         if(WeaponIcons&&WeaponIcons->Supports(I)){if(bWarehouse?(Model->InOpenStorage(I)&&I.Cell>=StorageStart()&&I.Cell<StorageStart()+ColdSteelWarehouse::CellsPerPage):(I.Place==0||I.Place==1))WeaponIcons->Request(I);}
         const auto* P=Presentation.Find(I.InstanceId);
         // Keep the installed silhouette visible while the full recipe is rendering.
