@@ -8165,5 +8165,24 @@
         "value": "1×1"
       }
     ]
+  },
+  "golden_high_energy_crystal_block": {
+    "id": "golden_high_energy_crystal_block",
+    "name": "金色高能魔晶块",
+    "category": "material",
+    "type": "高能魔晶",
+    "rarity": "legendary",
+    "price": 1200,
+    "desc": "受剧烈位面波动凝结而成的立方体金琥珀高能魔晶块，精切晶面内嵌炽亮金脉，外覆锻铁护角与旧青铜导能环箍。块体厚重占格较大，蕴含足以唤醒教堂前金色悬浮魔晶的澎湃能量，可用于修复损毁的城镇能源中枢。",
+    "grid_w": 2,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 5,
+    "maxStack": 5,
+    "inventory_unit": "块",
+    "icon": "Icons/golden_high_energy_crystal_block.png",
+    "ue_icon": "Icons/golden_high_energy_crystal_block.png",
+    "icon_fallback": "金晶块",
+    "world_mesh": "/Game/Items/Smelting/Ore/SM_GoldenEnergyCrystalBlock.SM_GoldenEnergyCrystalBlock"
   }
 }

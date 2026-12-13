@@ -1,0 +1,36 @@
+{
+  "batch": "TownEnergyAndCh1Closeout20261213",
+  "executed_at": "2026-12-13 17:57:26",
+  "total_files": 191,
+  "total_bytes": 197981383,
+  "total_mb": 188.81,
+  "sha256_mismatches": 0,
+  "by_drive": {
+    "D": {
+      "files": 36,
+      "bytes": 1905043,
+      "mb": 1.82
+    },
+    "F": {
+      "files": 155,
+      "bytes": 196076340,
+      "mb": 186.99
+    }
+  },
+  "removed_empty_dirs_count": 59,
+  "full_manifest_path": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\TownEnergyAndCh1Closeout20261213\\cleanup-manifest.json",
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\TownEnergyAndCh1Closeout20261213",
+    "F": "F:\\FPSGAMEData\\trash\\TownEnergyAndCh1Closeout20261213"
+  },
+  "retained_editable_sources": [
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/TownEnergy/20261212-GoldenCrystal-ModelR2/GoldenCrystal_Master.blend",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/TownEnergy/20261212-GoldenCrystal-ModelR2/AmberR4/*",
+    "F:/FPSGAMEData/ArtProduction/TownEnergy/20261212-AmberR4/*",
+    "F:/FPSGAMEData/ArtProduction/TownEnergy/Closeout20261213/{PreChange/*,policy_receipt.json,readback_before.json,readback_final.json}",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/GoldenHighEnergyCrystalBlock/20261213-V2/*",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/TownEnergy/*.py",
+    "D:/FPS3D/FPSGAME/Tools/Items/GoldenHighEnergyCrystalBlock/*.py",
+    "D:/FPS3D/FPSGAME/Saved/BuildEditor/TownEnergy-FullCloseout-20261213.log"
+  ]
+}

@@ -2,6 +2,8 @@
 #include "../WorldGeneration/VillageHotOil.h"
 
 #include "../NPC/VillageArtisanMerchant.h"
+#include "../WorldGeneration/NewPlayerTutorialSubsystem.h"
+#include "../WorldGeneration/VillageRebuildQuestSubsystem.h"
 #include "../Combat/CombatFormulaRuntime.h"
 #include "../Monsters/MonsterCombatComponent.h"
 #include "../UI/ColdSteelEnhancementSystem.h"
@@ -72,12 +74,43 @@ float UVillageArtisanVitalsComponent::WeaponDamage() const
 void UVillageArtisanVitalsComponent::BeginPlay()
 {
     Super::BeginPlay();
-    if (GetOwner()->HasAuthority()) Health = MaxHealth();
+    if (GetOwner()->HasAuthority())
+    {
+        if (bStartDownedForTutorial)
+        {
+            Health = 0.f;
+            CastChecked<AVillageArtisanMerchant>(GetOwner())->OnDownedStateChanged(true);
+            GetOwner()->ForceNetUpdate();
+        }
+        else
+        {
+            Health = MaxHealth();
+        }
+    }
+}
+
+void UVillageArtisanVitalsComponent::ForceDownedForTutorial()
+{
+    bStartDownedForTutorial = true;
+    if (HasBegunPlay() && GetOwner() && GetOwner()->HasAuthority())
+    {
+        if (Health > 0.f)
+        {
+            SetHealth(0.f);
+        }
+        else
+        {
+            CastChecked<AVillageArtisanMerchant>(GetOwner())->OnDownedStateChanged(true);
+            GetOwner()->ForceNetUpdate();
+        }
+    }
 }
 
 float UVillageArtisanVitalsComponent::ReceiveMonsterDamage(float Amount, const UDamageType* Type, AController* Instigator, AActor* Causer)
 {
     if (!GetOwner()->HasAuthority() || IsDowned() || !(Amount > 0.f)) return 0.f;
+    if (UNewPlayerTutorialSubsystem::IsTutorialBlacksmith(GetOwner())
+        || UVillageRebuildQuestSubsystem::IsAmbushLawrence(GetOwner())) return 0.f;
     if (!(Type && Type->IsA<UVillageOilDamage>()) && !IsMonster(Instigator ? Instigator->GetPawn() : nullptr) && !IsMonster(Causer) &&
         !(Causer && (IsMonster(Causer->GetInstigator()) || IsMonster(Causer->GetOwner())))) return 0.f;
     const auto Stats = CoreCombatFormula::Player(Attributes());
@@ -91,7 +124,9 @@ bool UVillageArtisanVitalsComponent::ReviveFromFirstAid(APawn* Rescuer)
 {
     if (!GetOwner()->HasAuthority() || !IsDowned() || !IsValid(Rescuer) || !Rescuer->IsPlayerControlled() ||
         Rescuer->GetWorld() != GetWorld()) return false;
+    bStartDownedForTutorial = false;
     SetHealth(MaxHealth());
+    OnRevivedFromFirstAid.Broadcast(Rescuer);
     return true;
 }
 

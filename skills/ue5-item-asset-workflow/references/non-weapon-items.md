@@ -101,3 +101,10 @@
 - Windows 上 `os.replace` **不能跨盘**（`C:` 临时 → `D:` 目标报 WinError 17）；直接写最终路径，最后一帧就是成品。 原因：跨卷替换不具备同卷重命名语义，临时文件位置需要服从实际落盘路径。
 - 调用形态：`blender.exe -b -t 0 --python-exit-code 1 --python <脚本>`。**退出码非 0 不一定是脚本失败**——本例脚本已打印完成行仍 exit 1，先按产物（尺寸、时间戳、像素测量）判定，再回头找异常。
 - 共用同一拾取网格与材质的两个定义（如原版手套与棕革短手套）可以共用一张图，这是正确而不是偷懒；但要在文档里写明依据是 `world_mesh` + `world_material` 相同。
+
+## Blender 5.1 高金属混合材质 Cycles 烘焙防黑与 2K UV 密度守则（2026-12-13）
+
+以 2×2 立方体「金色高能魔晶块（`golden_high_energy_crystal_block`）」V2 为实证：
+- **Cycles `DIFFUSE` 烘焙高金属度必先临时清零 `Metallic`**：在 Blender Cycles 中用 `use_pass_color=True` 烘焙 `DIFFUSE` 时，金属表面按 `(1 - Metallic)` 衰减漫反射能量——`Metallic = 0.90` 的锻铁/旧青铜件会被烤成 8% 近黑（实测 `LinLuma_P50` 跌至 `0.009`，直接击穿 `prop-color-contrast-standard.md` 的 `0.08–0.28` 红线）。烘焙 `DIFFUSE` 前须遍历所有 `Principled BSDF` 暂存并临时把 `Metallic` 置 `0.0`（保留 `ORM` 通道烘焙与棚拍预览的真实金属度），实测漫反射色阶立即恢复至合规区间（`P50=0.142 / P95=0.277 / P98(V)=0.698 / ΔR=0.271`）。
+- **细小铆钉跳过微倒角 + 收紧 Smart UV 间距保主面密度**：对规则金属包边/晶核类小道具，半径 `< 3.5 mm` 的六角铆钉/细螺钉不要加全局微倒角（否则会拆出上千张微型 UV 岛挤占贴图面积）；`smart_project` 改用 `angle_limit=66°`、`island_margin=0.002` 可将核心晶面在 2K 贴图上的纹素密度提升约 4×，同时将 LOD0 控制在 ~12K 三角（3 级 LOD `12k/5.4k/2.4k` + 1 凸包 + Non-Nanite）。
+- **嵌框几何与核心晶面严格留正净空**：在立方晶面表面装配青铜导能环或铁角护甲时，晶面凹凸顶点应硬钳位至 `<= Half + 0.8 mm`，饰环底座抬高至 `>= Half + 1.4 mm`，防止法线与晶面斜坡在近景或 LOD1 出现 Z-fighting 或穿插切环。

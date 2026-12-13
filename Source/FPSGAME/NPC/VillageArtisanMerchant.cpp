@@ -205,4 +205,5 @@ void AVillageArtisanMerchant::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(AVillageArtisanMerchant, Offers);
+    DOREPLIFETIME_CONDITION(AVillageArtisanMerchant, bAmbushQuestLawrence, COND_InitialOnly);
 }

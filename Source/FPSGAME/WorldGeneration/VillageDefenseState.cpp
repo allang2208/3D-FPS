@@ -1,5 +1,8 @@
 #include "VillageDefenseState.h"
+#include "ChapelShrine.h"
+#include "TownEnergy.h"
 #include "VillageSiegeUpgrades.h"
+#include "../Tasks/VillageRebuildQuestTypes.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
@@ -15,15 +18,34 @@ namespace { FString Slot(const FGuid& Id){return TEXT("VillageDefenses_")+Id.ToS
 UVillageDefenseSave* UVillageDefenseState::Load(const FGuid& Id)
 {
     if(auto* Existing=Saves.Find(Id))return *Existing;
-    auto* Save=Cast<UVillageDefenseSave>(UGameplayStatics::LoadGameFromSlot(Slot(Id),0));
-    if(!Save||Save->WorldId!=Id||(Save->Version!=1&&Save->Version!=2))
-    {Save=NewObject<UVillageDefenseSave>(this);Save->WorldId=Id;Save->Version=2;}
-    else if(Save->Version==1)
+    const bool bTransient=UColdSteelStatusModel::IsNewPlayerTestActive(this);
+    if(bTransient)TransientWorlds.Add(Id);
+    UVillageDefenseSave* Save=bTransient
+        ? nullptr
+        : Cast<UVillageDefenseSave>(UGameplayStatics::LoadGameFromSlot(Slot(Id),0));
+    if(!Save||Save->WorldId!=Id||(Save->Version<1||Save->Version>3))
+    {Save=NewObject<UVillageDefenseSave>(this);Save->WorldId=Id;Save->Version=3;}
+    else
     {
-        Save->SiegeRanksV2=VillageSiegeUpgrades::MigrateLegacyRanks(Save->SiegeRanks);
-        Save->SiegeRanks=0;
-        Save->Version=2;
-        Dirty.Add(Id);
+        if(Save->Version==1)
+        {
+            Save->SiegeRanksV2=VillageSiegeUpgrades::MigrateLegacyRanks(Save->SiegeRanks);
+            Save->SiegeRanks=0;
+        }
+        if(Save->Version<3)
+        {
+            // Scale legacy 1800+450*(L-1) crystal health saves 2x to match 3600+900*(L-1) while keeping exact HP ratio.
+            const int32 SavedTier=FMath::Clamp(Save->CoreTier,1,TownEnergy::Cap);
+            if(Save->CoreHealth>0.f)
+                Save->CoreHealth=FMath::Min(Save->CoreHealth*2.f,float(TownEnergy::MaxLife(SavedTier)));
+            if(Save->PendingRepair.NewCoreTier>0 && Save->PendingRepair.NewCoreHealth>0.f)
+            {
+                const int32 PendingTier=FMath::Clamp(Save->PendingRepair.NewCoreTier,1,TownEnergy::Cap);
+                Save->PendingRepair.NewCoreHealth=FMath::Min(Save->PendingRepair.NewCoreHealth*2.f,float(TownEnergy::MaxLife(PendingTier)));
+            }
+            Save->Version=3;
+            Dirty.Add(Id);
+        }
     }
     Saves.Add(Id,Save);return Save;
 }
@@ -38,19 +60,24 @@ VillageSiegeUpgrades::FRanks UVillageDefenseState::SelectGeneration(const FGuid&
     // The hills slot has already committed this reset. Even after an interrupted
     // sidecar write, that slot selects a fresh set of health values on reload.
     Save->Generation=Generation;
+    Save->bManualGrid=false;
+    Save->GridChoices.Reset();
+    Save->GridSerials.Reset();
+    Save->LastGridSerial.Reset();
     Save->DamagedSections.Reset();
     Save->DamagedPlacedSections.Reset();
     Save->SmartTurretWeapons.Reset();
     Save->SiegeRanks=0;
     Save->SiegeRanksV2=0;
     Save->SiegeRanksExtra=0;
-    if(!Save->PendingRepair.PlacedId.IsValid())Save->PendingRepair={};
+    if(!Save->PendingRepair.PlacedId.IsValid() && !Save->PendingRepair.NewCoreTier)Save->PendingRepair={};
     else if(!bPurchasing)RecoverRepair(*Save);
     WriteNow(*Save);
     return {Save->SiegeRanksV2, Save->SiegeRanksExtra};
 }
 bool UVillageDefenseState::WriteNow(UVillageDefenseSave& Save)
 {
+    if(TransientWorlds.Contains(Save.WorldId)||UColdSteelStatusModel::IsNewPlayerTestActive(this)){Dirty.Remove(Save.WorldId);return true;}
     if(UGameplayStatics::SaveGameToSlot(&Save,Slot(Save.WorldId),0))
     {Dirty.Remove(Save.WorldId);return true;}
     Dirty.Add(Save.WorldId);
@@ -89,7 +116,12 @@ void UVillageDefenseState::RecoverRepair(UVillageDefenseSave& Save)
 void UVillageDefenseState::ApplyPaidWork(UVillageDefenseSave& Save)
 {
     const auto& Work=Save.PendingRepair;
-    if(VillageSiegeUpgrades::Valid(Work.UpgradeIndex))
+    if(Work.NewCoreTier>0)
+    {
+        Save.CoreTier=Work.NewCoreTier;
+        Save.CoreHealth=Work.NewCoreHealth;
+    }
+    else if(VillageSiegeUpgrades::Valid(Work.UpgradeIndex))
     {
         VillageSiegeUpgrades::FRanks Ranks{Save.SiegeRanksV2, Save.SiegeRanksExtra};
         const int32 Cur=VillageSiegeUpgrades::Rank(Ranks,Work.UpgradeIndex);
@@ -127,7 +159,7 @@ bool UVillageDefenseState::Purchase(const FGuid& Id,APawn* Payer,int32 Cost,cons
     Failure=FText::GetEmpty();
     auto* Controller=Payer?Cast<APlayerController>(Payer->GetController()):nullptr;
     if(!Controller||Controller->GetPawn()!=Payer||!Payer->HasAuthority()||Payer->GetWorld()!=GetWorld()||
-        !Id.IsValid()||!Work.IsPending()||Cost<=0||bPurchasing)
+        !Id.IsValid()||!Work.IsPending()||(Cost<=0 && !Work.bUseCrystalBlock)||Cost<0||bPurchasing)
     {Failure=FText::FromString(TEXT("暂时无法结算城防费用。"));return false;}
     TGuardValue<bool> Guard(bPurchasing,true);
     auto* Model=ColdSteelAuthority::ForPawn(Payer);
@@ -141,7 +173,12 @@ bool UVillageDefenseState::Purchase(const FGuid& Id,APawn* Payer,int32 Cost,cons
     if(Save->PendingRepair.IsPending())RecoverRepair(*Save);
     if(PlayerSlot.IsEmpty() || Save->PendingRepair.IsPending())
     {Failure=FText::FromString(TEXT("城防账本正在结算。"));return false;}
-    if(Work.UpgradeIndex!=INDEX_NONE)
+    if(Work.NewCoreTier>0)
+    {
+        if(Save->CoreTier!=int32(Expected) || (Save->CoreHealth>=0.f && Work.NewCoreTier>Save->CoreTier && Save->CoreHealth<=0))
+        {Failure=FText::FromString(TEXT("能源状态已更新，请重新确认。"));return false;}
+    }
+    else if(Work.UpgradeIndex!=INDEX_NONE)
     {
         if(VillageSiegeUpgrades::Rank({Save->SiegeRanksV2, Save->SiegeRanksExtra},Work.UpgradeIndex)!=int32(Expected))
         {Failure=FText::FromString(TEXT("该项目等级已变更，请按最新报价升级。"));return false;}
@@ -177,9 +214,42 @@ bool UVillageDefenseState::Purchase(const FGuid& Id,APawn* Payer,int32 Cost,cons
             }
         }
     }
-    if(!ColdSteelCurrency::Debit(Profile,Cost))
-    {Failure=FText::FromString(TEXT("灵魂不足。"));return false;}
-    if(bGuest)Profile.ServerSoulDebits+=Cost;
+    if(Work.NewCoreTier>Save->CoreTier)
+    {
+        int64 Left=TownEnergy::Ingots(Save->CoreTier);
+        for(int32 Place : {0,ColdSteelInventory::ColdSteelCompartment::Place,4})
+            for(int32 I=Profile.Items.Num()-1; I>=0 && Left; --I)
+            {
+                auto& Item=Profile.Items[I];
+                if(Item.Place!=Place || (Place==4 && !Item.Container.IsEmpty()) ||
+                   Item.Definition!=TEXT("magicCrystalIngot") || Item.Count<=0)continue;
+                const int64 Used=FMath::Min<int64>(Left,Item.Count);
+                Left-=Used;Item.Count-=Used;
+                if(!Item.Count)Profile.Items.RemoveAt(I);
+            }
+        if(Left){Failure=FText::FromString(TEXT("高密度魔晶锭不足。"));return false;}
+    }
+    if(Work.bUseCrystalBlock)
+    {
+        int64 Left=1;
+        for(int32 Place : {0,ColdSteelInventory::ColdSteelCompartment::Place,4})
+            for(int32 I=Profile.Items.Num()-1; I>=0 && Left; --I)
+            {
+                auto& Item=Profile.Items[I];
+                if(Item.Place!=Place || (Place==4 && !Item.Container.IsEmpty()) ||
+                   Item.Definition!=VillageRebuildQuest::CrystalBlockItemId || Item.Count<=0)continue;
+                const int64 Used=FMath::Min<int64>(Left,Item.Count);
+                Left-=Used;Item.Count-=Used;
+                if(!Item.Count)Profile.Items.RemoveAt(I);
+            }
+        if(Left){Failure=FText::FromString(TEXT("需要持有 1 块「金色高能魔晶块」才能唤醒损毁的魔晶。"));return false;}
+    }
+    if(Cost>0)
+    {
+        if(!ColdSteelCurrency::Debit(Profile,Cost))
+        {Failure=FText::FromString(TEXT("灵魂不足。"));return false;}
+        if(bGuest)Profile.ServerSoulDebits+=Cost;
+    }
 
     Save->PendingRepair=Work;
     Save->PendingRepair.PlayerSlot=PlayerSlot;
@@ -259,6 +329,8 @@ void UVillageDefenseState::ForgetPlaced(const FGuid& Id,const TSet<FGuid>& Remov
     int32 Forgotten=0;
     for(const auto& RemovedId:Removed)
     {
+        Forgotten+=Save->GridChoices.Remove(RemovedId);
+        Forgotten+=Save->GridSerials.Remove(RemovedId);
         Forgotten+=Save->DamagedPlacedSections.Remove(RemovedId);
         Forgotten+=Save->SmartTurretWeapons.Remove(RemovedId);
     }
@@ -266,9 +338,13 @@ void UVillageDefenseState::ForgetPlaced(const FGuid& Id,const TSet<FGuid>& Remov
 }
 void UVillageDefenseState::Flush()
 {
+    if(UColdSteelStatusModel::IsNewPlayerTestActive(this)){Dirty.Reset();return;}
     for(auto It=Dirty.CreateIterator();It;++It)
+    {
+        if(TransientWorlds.Contains(*It)){It.RemoveCurrent();continue;}
         if(UGameplayStatics::SaveGameToSlot(Saves.FindChecked(*It),Slot(*It),0))It.RemoveCurrent();
         else UE_LOG(LogTemp,Error,TEXT("VILLAGE_DEFENSE save failed world=%s"),*It->ToString());
+    }
     if(!Dirty.IsEmpty())
         GetWorld()->GetTimerManager().SetTimer(SaveTimer,this,&ThisClass::Flush,2.f,false);
 }

@@ -555,7 +555,8 @@ void UNewPlayerTutorialSubsystem::NotifyChapelDialogueCompleted(APlayerControlle
     DespawnEncounterZombies();
     DespawnWave2Zombies();
     AdvanceStageAuthority(ENewPlayerTutorialStage::Completed, NewPlayerTutorial::AllEncounterZombiesMask);
-    UE_LOG(LogTemp, Display, TEXT("NEW_PLAYER_TUTORIAL stage -> Completed (Chapel Nun dialogue exited; barrier lifted & time resumed)"));
+    Hills->AcceptVillageRebuildChapter1Authority();
+    UE_LOG(LogTemp, Display, TEXT("NEW_PLAYER_TUTORIAL stage -> Completed -> Accepted Main Quest Chapter 1 (Rebuild Village)"));
 }
 
 void UNewPlayerTutorialSubsystem::TickAuthorityProgression(float DeltaTime)

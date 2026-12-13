@@ -1,4 +1,5 @@
 #include "ResidentHighlightSubsystem.h"
+#include "../WorldGeneration/ChapelShrine.h"
 #include "../Dungeons/DungeonRandomEventNode.h"
 #include "../Dungeons/MineCavernBoleteCluster.h"
 #include "../PostProcessShaderGuardSubsystem.h"
@@ -84,8 +85,9 @@ void ColdSteelWorldInteraction::UpdateResidentHighlight(const APlayerController*
     if (Player != PC) return;
     const auto* EventNode = Cast<ADungeonRandomEventNode>(Target);
     const auto* BoleteCluster = Cast<AMineCavernBoleteCluster>(Target);
+    const auto* Core=Cast<AChapelShrine>(Target);
     const bool bAllowedHighlight = IsValid(Target) && Target->GetWorld() == World
-        && (VillageResidentStatus::Name(Target)
+        && ((Core && Core->IsCore()) || VillageResidentStatus::Name(Target)
             || (EventNode && EventNode->CanInteract(Player))
             || (BoleteCluster && BoleteCluster->CanHarvest()));
     if (!bAllowedHighlight)
@@ -269,7 +271,7 @@ void UResidentHighlightSubsystem::RefreshMeshes(FResident& Entry)
     Entry.Meshes.RemoveAllSwap([](const FMeshState& Saved) { return !Saved.Mesh.IsValid(); });
     auto TryTrackMesh = [&](UMeshComponent* Mesh, bool bAllowProxyNoMainPass)
     {
-        if (!Mesh || !Mesh->IsVisible() || Mesh->bHiddenInGame || Mesh->ComponentHasTag(TEXT("Warehouse.SkipOutline"))
+        if (!Mesh || !Mesh->IsVisible() || Mesh->bHiddenInGame || Mesh->ComponentHasTag(TEXT("Warehouse.SkipOutline")) || Mesh->ComponentHasTag(TEXT("TownEnergy.NoFocus"))
             || Mesh->bRenderCustomDepth || (!Mesh->bRenderInMainPass && !bAllowProxyNoMainPass) || !(Mesh->IsA<USkeletalMeshComponent>()
             || Mesh->IsA<UStaticMeshComponent>() || Mesh->IsA<UGroomComponent>())) return;
         if (Entry.Meshes.ContainsByPredicate([Mesh](const FMeshState& Saved) { return Saved.Mesh == Mesh; })) return;

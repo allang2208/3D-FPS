@@ -34,7 +34,13 @@ public:
     void SetLocalConversation(APlayerController* Player);
     bool CanTradeWith(const APawn* Pawn) const;
     bool IsDefending() const;
-    const TCHAR* MerchantName() const { return bCarpenter ? TEXT("木匠") : TEXT("铁匠"); }
+    const TCHAR* MerchantName() const
+    {
+        if (bCarpenter && (bAmbushQuestLawrence || ActorHasTag(TEXT("VillageRebuildQuest.AmbushLawrence")))) return TEXT("工坊工匠·劳伦斯");
+        return bCarpenter ? TEXT("木匠·劳伦斯") : TEXT("铁匠·福克斯");
+    }
+    void SetAmbushQuestLawrence(bool bInAmbush) { bAmbushQuestLawrence = bInAmbush; }
+    bool IsAmbushQuestLawrence() const { return bAmbushQuestLawrence; }
     bool IsCarpenterMerchant() const { return bCarpenter; }
     const TCHAR* TradeMode(bool bSale) const;
     const TArray<FVillageArtisanOffer>& Stock() const { return Offers; }
@@ -59,6 +65,7 @@ private:
     void ResumeWorkPose();
     void PlayWoundedPose();
     UPROPERTY(ReplicatedUsing=OnRep_Offers) TArray<FVillageArtisanOffer> Offers;
+    UPROPERTY(Replicated) bool bAmbushQuestLawrence = false;
     UFUNCTION() void OnRep_Offers();
     bool SellsDefinition(const FString& Id, const FString& Data) const;
     void Restock(FVillageArtisanOffer& Offer) const;

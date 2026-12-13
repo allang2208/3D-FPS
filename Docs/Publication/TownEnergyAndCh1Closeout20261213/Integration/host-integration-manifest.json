@@ -1,0 +1,85 @@
+{
+  "base_origin_main": "cc5e2f11d",
+  "host_files": [
+    {
+      "path": "Source/FPSGAME/WorldGeneration/TemperateHillsWorld.h",
+      "host_sha256": "630133bf0a21b20f3f9288dca62f867d2d311fac30c53863bd71ca537bf2e4dc",
+      "bytes": 60846
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/TemperateHillsWorld.cpp",
+      "host_sha256": "3bb0b8e5444136e080f314234cbe5c761cafe3ed39ec834f2ddcedf7adfe5e98",
+      "bytes": 50618
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/TemperateVillagePlans.cpp",
+      "host_sha256": "6a79ac4e56a37d511dbbda0fe3e555d01186d7a6168c5d35b7e3762ebb481310",
+      "bytes": 70081
+    },
+    {
+      "path": "Source/FPSGAME/NPC/ChapelDialogueComponent.h",
+      "host_sha256": "dbead24cd63317e6a0ba6df7dea73fb40a3bd33758dcb0b26207457097230164",
+      "bytes": 12181
+    },
+    {
+      "path": "Source/FPSGAME/NPC/ChapelDialogueComponent.cpp",
+      "host_sha256": "01429928cfd9628425424ae0530f412838c61b3d61cc0c5788e67638800cfb28",
+      "bytes": 88941
+    },
+    {
+      "path": "Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileAdmission.cpp",
+      "host_sha256": "a64cb025402c7bcadb7e6ffd6441662cc87c2998b7ef15280d7f910964d06f1c",
+      "bytes": 65420
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelHUDInteractHint.cpp",
+      "host_sha256": "bb4a53760c4f5a08538a4c2897233fe2f0da3d1a106cf2c9fb59a1b432cd9709",
+      "bytes": 47114
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelWorldInteraction.cpp",
+      "host_sha256": "162c903ae55f9521d4dac4fe6fccfbdf1160e3bf0060f4b87e56067959961c42",
+      "bytes": 63112
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelTutorialBanner.cpp",
+      "host_sha256": "b50192aec03e8559eaf940e4a653746118b24e4138452d1c9b2e97d50ddda266",
+      "bytes": 12796
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelNpcDialogueTypes.h",
+      "host_sha256": "4ab913805c944c39a2b34ad28ab0b09f20fa0f215b52bcbd59ddfddf8057f025",
+      "bytes": 2873
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelNpcDialogueCatalog.cpp",
+      "host_sha256": "ab02d03ea7483bb80c90be5300e1fa3f979c0c9491dfe1e16bdcd62b3cbe15d0",
+      "bytes": 55752
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelNpcDialogue.h",
+      "host_sha256": "2116b5e65b7d257e9af78819c351699474fb5b2a0b6c5ba029316fd532db5ec7",
+      "bytes": 10074
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelNpcDialogue.cpp",
+      "host_sha256": "8c7a5a7df170bb2b549d728545fa8c4058e21ece48f0f4e0f9c60e2c40171b1d",
+      "bytes": 46911
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelNpcDialogueFrame.cpp",
+      "host_sha256": "5c3c1e6d14e5bd497cdf8071a28f6df606890016b71d09c65b056198140745c3",
+      "bytes": 22184
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelNpcDialogueActions.cpp",
+      "host_sha256": "9c8aaacfaf0151f825161618573b94632e3007cbe08bc01c3597bb77c8d170f6",
+      "bytes": 35023
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelVillageTree.cpp",
+      "host_sha256": "9674dfcaa2db6ebea55fcf42e0f1680270651d86b2461a6830ed4a3388617be0",
+      "bytes": 44674
+    }
+  ]
+}

@@ -1,4 +1,9 @@
 #include "ChapelShrine.h"
+#include "TownEnergy.h"
+#include "VillageDefenseState.h"
+#include "VillageDefenseSection.h"
+#include "EngineUtils.h"
+#include "TimerManager.h"
 #include "ChapelNavigationGeometry.h"
 #include "HillsNightRaidSubsystem.h"
 #include "../Dungeons/RandomShrine.h"
@@ -54,6 +59,9 @@ void AChapelShrine::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME_CONDITION(AChapelShrine,WorldSeed,COND_InitialOnly);
     DOREPLIFETIME_CONDITION(AChapelShrine,WorldId,COND_InitialOnly);
+    DOREPLIFETIME_CONDITION(AChapelShrine,bEnergyCore,COND_InitialOnly);
+    DOREPLIFETIME(AChapelShrine,PowerTier);
+    DOREPLIFETIME(AChapelShrine,Grid);
     DOREPLIFETIME(AChapelShrine,Durability);
     DOREPLIFETIME(AChapelShrine,MaxDurability);
     DOREPLIFETIME(AChapelShrine,bRaidNight);
@@ -61,7 +69,16 @@ void AChapelShrine::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 
 void AChapelShrine::BeginPlay()
 {
-    Super::BeginPlay();OnRep_Identity();
+    Super::BeginPlay();
+    if(IsCore())EnsureCoreConsumers();
+    if(!HasAuthority() && IsCore() && Grid.Revision)OnRep_Grid();
+    if(HasAuthority() && IsCore())
+    {
+        GetWorld()->GetSubsystem<UVillageDefenseState>()->RestoreCore(*this);
+        RefreshPower();
+        GetWorldTimerManager().SetTimer(GridTimer,this,&AChapelShrine::RefreshPower,1.f,true);
+    }
+    OnRep_Identity();
     if(HasAuthority())UNavigationSystemV1::RegisterNavigationInvoker(*this,14000.f,16000.f);
 }
 
@@ -88,6 +105,7 @@ FVector AChapelShrine::GetRaidTargetPoint(const FVector& From) const
 void AChapelShrine::SetRaidNight(bool Night,float Maximum)
 {
     if(!HasAuthority())return;
+    if(IsCore()){bRaidNight=Night;ForceNetUpdate();return;}
     MaxDurability=FMath::Max(1.f,Maximum);
     const bool Restore=!Night&&(bRaidNight||IsDormant()||Durability!=MaxDurability);
     bRaidNight=Night;
@@ -98,6 +116,11 @@ void AChapelShrine::SetRaidNight(bool Night,float Maximum)
 void AChapelShrine::RestoreWard(float Health,float Maximum,bool Night)
 {
     if(!HasAuthority())return;
+    if(IsCore())
+    {
+        Maximum=TownEnergy::MaxLife(PowerTier);
+        if(bSavedCoreLife)Health=Durability;
+    }
     MaxDurability=FMath::Max(1.f,Maximum);Durability=FMath::Clamp(Health,0.f,MaxDurability);
     bRaidNight=Night;OnRep_Ward();ForceNetUpdate();
 }
@@ -110,13 +133,21 @@ float AChapelShrine::TakeDamage(float Damage,const FDamageEvent&,AController*,AA
     if(!Combat||Combat->IsDead())return 0.f;
     const float Applied=FMath::Min(Durability,Damage);
     Durability-=Applied;ForceNetUpdate();
+    if(IsCore())GetWorld()->GetSubsystem<UVillageDefenseState>()->RecordCore(*this);
     if(IsDormant())
     {OnRep_Ward();if(auto* Raid=GetWorld()->GetSubsystem<UHillsNightRaidSubsystem>())Raid->Checkpoint();}
+    else if(IsCore() && GetNetMode()!=NM_DedicatedServer)OnRep_Ward();
     return Applied;
 }
 
 void AChapelShrine::OnRep_Ward()
 {
+    if(IsCore())
+    {
+        if(HasAuthority() && Grid.bOffline!=IsDormant())RefreshPower();
+        OnRep_Power();
+        return;
+    }
     for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
         if(auto* PC=It->Get())if(APawn* Pawn=PC->GetPawn())UStatusEffectsComponent::Notify(Pawn);
 }
@@ -179,6 +210,9 @@ void AChapelShrine::ArrangePresentation()
 
 void AChapelShrine::EndPlay(const EEndPlayReason::Type Reason)
 {
+    RestoreLights();
+    GetWorldTimerManager().ClearTimer(GridTimer);
+    GetWorldTimerManager().ClearTimer(EffectsTimer);
     if(HasAuthority())UNavigationSystemV1::UnregisterNavigationInvoker(*this);
     if(auto* Run=UDungeonRunSubsystem::Get(GetWorld()))Run->UnbindHillsShrine(this);
     if(MeshLoad){MeshLoad->CancelHandle();MeshLoad.Reset();}

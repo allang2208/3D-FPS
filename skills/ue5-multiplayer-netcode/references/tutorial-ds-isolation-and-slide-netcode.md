@@ -22,3 +22,10 @@
 - **消除 `NM_Client` 首帧拉回**：`FPSGAMECharacter::StartSlide()` 与 `StopSlide()` 改变本地 `bIsSliding` / `bIsSprinting` 状态时，**必须立即在同一函数内同步写回 `UFPSCharacterMovementComponent::bWantsToSlide` 与 `bWantsToSprint`**，绝不可等待下一帧 `Tick()` 同步。否则滑铲触发当帧发出的首包 `FSavedMove_FPSCharacter` 会携带旧的 `FLAG_Custom_2 = 0`，服务端拒绝进入滑铲并在下一包把客机强行拉回 1 帧。
 - **零时长门槛同帧响应**：取消持续奔跑时长门槛（`SlideRequiredSprintDuration = 0.0f`，进入地面 `bIsSprinting` 即允许 `CanStartSlide()`）时，必须在 `SprintPressed()` 内立刻调用 `RefreshMovementState()`，保证玩家同一帧同时按下 `Shift + C/Ctrl` 时 `bIsSprinting` 已置位不漏判。
 - **清除 `SprintPressedAt` 防极速滑铲跳误触闪避**：冲刺与轻按 `Shift` 闪避共享按键时，`StartSlide()` 入口必须同步重置 `SprintPressedAt = -1.0`，避免玩家执行“瞬时冲刺 → 滑铲 → 跳跃 → 立即松开 `Shift`”连招时落入轻按时间窗而误触发一次额外闪避。
+
+## 4. 动态主线/伏击 NPC 复制身份、客机任务道具版本提交与停电期光柱隔离（2026-12-13）
+
+- **绝不用 `AActor::Tags` 承载客机可读的 NPC/剧情身份**：UE 5.8 中 `AActor::Tags` 不复制到客户端。凡复用既有 NPC 类临时生成剧情角色（如东门伏击态 `AVillageCarpenterResident`「工坊工匠·劳伦斯」），必须在基类添加显式 `UPROPERTY(Replicated)` 角色标志并按 `COND_InitialOnly` 复制（生成 `FinishSpawningActor` 前置位），确保客机及晚进端在首包即可拿到正确称呼、急救门禁与专属营救对话，避免客机落入普通商店菜单卡死主线。
+- **客机服务端任务发奖/扣料必须递进 `CampfireInventoryRevision++` 并强推镜像**：在权威端直接对客机影子 `UColdSteelStatusModel` 调 `AddItem()` / `ConsumeItem()` 不会递增 `CampfireInventoryRevision`，客机下一次 2 s 周期 `TickUpload` 会携带同版本号旧背包覆盖服务端，导致任务道具（魔晶块/伐木斧）消失或已扣材料（10 木材）回滚复制。权威端发奖或扣料后，客机分支必须紧跟 `Model->CommitCampfireState(Model->Snapshot(), WorldKey, PS->CampfireGuestSlot())` 与 `PS->NotifyWarehouseUpgradeCommitted()`（其内部置 `bForceOwnerMirror = true` 立即下推镜像），单机主机与客机统一零丢件/零复制。
+- **强制救起对话防 `OnRep` 竞态闪帧**：服务端 `ReviveFromFirstAid` 改写世界任务阶段后紧接发 `ClientOpenTutorialBlacksmith` 强制拉起对话时，客户端条件判断应绑定不可逆标志位（如 `!FlagCrystalBlockGranted && Stage <= TalkLawrenceAfterRescue`），防止 RPC 早于世界属性 `OnRep` 100 ms 到达时短暂错播后续台词或隐藏主选项；剧情 NPC 离场宜绑定关闭对话回调（配 12 s 兜底定时器），避免强行中断阅读。
+- **停电期村内任务引导光柱须显式标 `Torch`**：`AChapelShrine::MaskLights()` 在城镇断电期间每 0.6 s 隐藏村内（`PadHalfX + 300`）所有未带 `TEXT("Torch")` 标签的 `ULocalLightComponent`。任何在断电阶段生成的引导光柱点光（如修女教堂入口提示光）须同时在 Actor 与 Light 组件添加 `TEXT("Torch")` 标签并设 `VolumetricScatteringIntensity = 0.f`。

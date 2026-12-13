@@ -24,3 +24,10 @@
   - 同一货架混卖可堆叠材料（如布料）与单件装备（`stack_max <= 1` 成衣/腰带）时，客户端 `Buy()` 与数量框须按 `SellsSingleItem(Item)` 与服务端 `ExecuteNetworkTrade` 对齐限购单件，防止客户端绕过单件校验或 UI 数量框可输入 `>1` 后被服务端拒单。
   - 每家双向居民店须在 `FColdSteelResidentMenu` 配置独立 `CannotSellPrompt`（不可复用酒馆硬编码「食物/饮品」拒绝提示，防跨店串话）。
   - 凡开放装备/腰带/服饰 50% 回收的商店，入库前须全表核查 `Content/ColdSteelData/items.json` 中同类所有条目的目录 `price > 0`（补齐免费或遗漏定价的腰带/饰品，避免 `price=0` 无法回收或与购买价倒挂刷灵魂）。
+
+## 冷钢设施总控台与科技树面板内嵌分步教程（2026-12-13）
+
+以城镇能源总控台 V4（`STownEnergyRoster*`）与村庄建设树 4 步指引（`ColdSteelVillageTreeTutorial.cpp`）为基准：
+- **标准冷钢对话壳体与功能总控台一致性**：能源中枢等非人形交互体对话主页直接沿用 `ColdSteelNpcDialogueTheme` 标准 `Npc` 壳体（右上单关闭叉、`BuildFooterBar` 顶分隔线、主页不重复底栏退出键、子页统一 `› 子页名` 面包屑与右置 `返回 Esc`）；进入总控台后复用 `MakeCardChrome`（离线自动切 `Crimson` 边框）、`PurchaseStyle` 锻金主按钮与 `ApplyGoldScroll`，并在总控台内闭环完成升级/修复弹窗与实景俯视应用。
+- **语义化状态卡片色阶复用**：资源余量卡使用专属冷钢绿底（仅离线/超额负值切赤红告警）；容量配额卡直接复用事件进度条色阶 `ColdSteelNpcDialogueTheme::SuccessRateTierColor(AvailPct)`（`0% 红 → 33% 黄 → 66% 蓝 → 100% 绿`），随可用能源占比动态渲染边框、顶条与数值色，杜绝手工硬编码第二套健康度色表。
+- **建设树/技能树面板内嵌轻指引浮层**：在全屏树状面板根部用 `SOverlay` 叠加底部居中指引卡（复用 `TreeStyle.CardBrush / TabLine / Primary / Muted`），切步时自动调用 `Relayout + Tree->Reveal(TargetNode)` 把焦点平滑滚到目标卡片；输入层统一绑定 `Space / Enter` 下一步、`Esc` 跳过并向服务端同步已阅标志位（防重复弹出），且离开页面自动清零教程步序。

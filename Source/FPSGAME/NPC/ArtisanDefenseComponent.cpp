@@ -2,6 +2,8 @@
 #include "ArtisanDefenseArrow.h"
 #include "SmithHammerTiming.h"
 #include "VillageArtisanMerchant.h"
+#include "../WorldGeneration/NewPlayerTutorialSubsystem.h"
+#include "../WorldGeneration/VillageRebuildQuestSubsystem.h"
 #include "../Combat/MonsterToughnessTypes.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "../Weapons/FPSMeleeLightningComponent.h"
@@ -258,6 +260,8 @@ bool UArtisanDefenseComponent::CanSee(AActor* Other) const
 
 bool UArtisanDefenseComponent::AcquireNearbyThreat(double Now)
 {
+    if (UNewPlayerTutorialSubsystem::IsTutorialBlacksmith(GetOwner())
+        || UVillageRebuildQuestSubsystem::IsAmbushLawrence(GetOwner())) return false;
     NextScan = Now + ArtisanPatrol::ScanInterval;
     const bool bBow = IsBow();
     const float Radius = bBow ? ArtisanPatrol::CarpenterAlert : ArtisanPatrol::SmithAlert;
