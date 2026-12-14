@@ -10,6 +10,7 @@
 #include "QBZ191Attachments.h"
 #include "ASH12Attachments.h"
 #include "ASH12WeaponAssets.h"
+#include "M4EnergyAccelerator.h"
 #include "Animation/AnimSequence.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -76,7 +77,9 @@ void AFPSGAMECharacter::SetAngledForegrip(bool bEnabled)
     // Mesh is exported in the rifle bind space. Cancel that space once, then follow WPN_root.
     FTransform Bone=FTransform::Identity;
     for(int32 I=Root;I!=INDEX_NONE;I=Ref.GetParentIndex(I))Bone=Bone*Ref.GetRefBonePose()[I];
-    AngledForegrip->SetRelativeTransform(FTransform::Identity.GetRelativeTransform(Bone));AngledForegrip->SetVisibility(true);
+    AngledForegrip->SetRelativeTransform(FTransform::Identity.GetRelativeTransform(Bone));
+    AngledForegrip->SetVisibility(true);
+    M4EnergyAccelerator::FitForegrip(AKMViewmodel, AngledForegrip, M4EnergyAccelerator::EForegripSeat::Angled);
 }
 
 bool AFPSGAMECharacter::HasAngledForegrip() const

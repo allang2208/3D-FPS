@@ -132,6 +132,7 @@
       "model": "M4FoldingSights",
       "name": "M4A1",
       "allowed": [
+        "body",
         "optic",
         "magazine",
         "muzzle",
@@ -146,14 +147,15 @@
         "ammo_item_id": "ammo_556",
         "ads_smooth": 12.482217806475,
         "mag_size": 30,
-        "recoil": 100,
-        "camera_shake": 100,
+        "recoil": 76,
+        "camera_shake": 82,
         "fire_interval": 0.08,
         "reload_time": 2.1,
         "empty_reload_time": 2.7,
         "damage": 30,
         "bullet_speed": 350,
-        "effective_range": 85
+        "effective_range": 85,
+        "horizontal_recoil_mult": 0.55
       },
       "traits": [
         {
@@ -488,6 +490,55 @@
               "ads_percent": 0.05
             },
             "special_effects": []
+          },
+          {
+            "id": "m4a1_energy_accel_magazine",
+            "name": "聚能弹匣",
+            "description": "能量加速系统专属拆分弹匣，解锁能量加速系统时同步解锁并替换原厂弹匣。两侧嵌入九格电青充能指示条，随「聚能」层数提升同步增亮。",
+            "effects": [
+              {
+                "text": "后坐力-10%",
+                "benefit": 1
+              },
+              {
+                "text": "弹容量+5",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "recoil_mult": 0.9,
+              "mag_delta": 5
+            },
+            "special_effects": [
+              "能量加速系统专属｜解锁「能量加速系统」时同步解锁，替换原厂弹匣且仅限装备能量加速系统的 M4A1 使用。"
+            ]
+          },
+          {
+            "id": "m4a1_energy_accel_ext_magazine",
+            "name": "聚能加长弹匣",
+            "description": "沿用加长弹匣结构延展的高容量聚能弹匣，保留标准供弹塔与弹匣井锁口，侧翼充能条扩展至十三格高能电青光栅，显著提升单次半自动聚能齐射的总弹量上限。",
+            "effects": [
+              {
+                "text": "后坐力-10%",
+                "benefit": 1
+              },
+              {
+                "text": "弹容量+10",
+                "benefit": 1
+              },
+              {
+                "text": "换弹时间+15%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "recoil_mult": 0.9,
+              "mag_delta": 10,
+              "reload_mult": 1.15
+            },
+            "special_effects": [
+              "能量加速系统专属｜仅限装备「能量加速系统」的 M4A1 使用，可大幅放大单次半自动聚能齐射的弹量基数。"
+            ]
           }
         ],
         "muzzle": [
@@ -874,6 +925,31 @@
               "hip_spread_mult": 1.12
             },
             "special_effects": []
+          },
+          {
+            "id": "m4a1_energy_accel_stock",
+            "name": "银锋能量后托",
+            "description": "源自银锋能量加速步枪的 CNC 钛银镂空三角骨架后托，带碳纤维贴腮垫与精准对位缓冲接口，可无缝适配原厂、霜穹秘仪与能量加速全系 M4A1 机匣。",
+            "effects": [
+              {
+                "text": "后坐力-14%",
+                "benefit": 1
+              },
+              {
+                "text": "稳定性+18%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时-10%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "recoil_mult": 0.86,
+              "stability_mult": 1.18,
+              "ads_percent": -0.1
+            },
+            "special_effects": []
           }
         ],
         "reargrip": [
@@ -1030,6 +1106,89 @@
             "stats": {},
             "special_effects": [
               "照明｜持枪时提供前向照明，遮挡物会投下阴影；收起武器或卸下手电时关闭。"
+            ]
+          }
+        ],
+        "body": [
+          {
+            "id": "false",
+            "name": "M4A1 原厂枪身",
+            "description": "原厂标准阳极氧化铝合金机匣与护木。",
+            "effects": [],
+            "stats": {},
+            "special_effects": []
+          },
+          {
+            "id": "m4a1_frost_arcane_system",
+            "name": "霜穹秘仪枪身系统",
+            "mesh": "/Game/Weapons/M4/FrostArcane_20261213/SK_M4_FrostArcane_HK416.SK_M4_FrostArcane_HK416",
+            "description": "M4A1 专属传说级寒冷与魔法主题枪身改造。整块 CNC 冰霜钛银折面护罩与深曜石蓝战术导轨一体重构，前段开凿三阶斜切散热孔显露凹槽重管与内嵌发光冰蓝导能芯并飘散细缕低温寒气，左侧机匣平嵌 24 切面六边形霜穹冰核与 4K 微雕奥术符文，前端弹匣井设三道发光寒流散热鳃，完整保留原厂折叠机瞄、枪托、握把、弹匣、消焰器及全部 8 槽配件兼容。",
+            "effects": [
+              {
+                "text": "后坐力-20%",
+                "benefit": 1
+              },
+              {
+                "text": "物理攻击+5%",
+                "benefit": 1
+              },
+              {
+                "text": "物理穿透+15%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "recoil_mult": 0.8,
+              "physical_attack_mult": 1.05,
+              "physical_armor_penetration": 0.15
+            },
+            "special_effects": [
+              "寒冰飞片｜射击时有 10% 概率发射一枚附带淡蓝荧光与弹道轨迹的冰片，造成物理伤害 300% 的伤害，并对命中目标添加 5 层寒冷。",
+              "低温导能｜护木三阶散热孔与后肩散热微孔持续逸出细缕冰蓝寒气（开镜自动淡化不遮挡视野），连续开火时导能芯、机匣冰核与符文槽脉动增亮。"
+            ]
+          },
+          {
+            "id": "m4a1_energy_accelerator_system",
+            "name": "能量加速系统",
+            "mesh": "/Game/Weapons/M4/EnergyAccelerator_20261213/SK_M4_EnergyAccelerator_HK416.SK_M4_EnergyAccelerator_HK416",
+            "description": "M4A1 专属传说级银锋电磁能量加速枪身改造。航空级 CNC 拉丝钛银护罩与双铜感应环重构枪管，前段悬浮三环电磁加速腔贯通电青高能轴向电浆束与跃动电弧，左侧机匣嵌合球形聚能核心。改造后隐藏枪口改造位并自动替换原厂弹匣为专属「聚能弹匣」。",
+            "effects": [
+              {
+                "text": "物理伤害+10%",
+                "benefit": 1
+              },
+              {
+                "text": "暴击伤害+20%",
+                "benefit": 1
+              },
+              {
+                "text": "子弹速度+100%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定度+15%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-15%",
+                "benefit": 1
+              },
+              {
+                "text": "无法装备枪口改造件，仅可使用专属聚能系列弹匣",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.1,
+              "bullet_speed_mult": 2.0,
+              "crit_damage_bonus": 0.2,
+              "stability_mult": 1.15,
+              "recoil_mult": 0.85
+            },
+            "special_effects": [
+              "专属聚能弹匣｜解锁能量加速系统时同步解锁「聚能弹匣」并替换原厂弹匣，改造后隐藏枪口选项卡且无法使用通用弹匣（仅可装配聚能弹匣 / 聚能加长弹匣）。",
+              "聚能充能｜全自动模式下开火命中目标获得 1 层「聚能」（持续时间无限，上限 80 层，每层提升半自动模式伤害 +1.5%，满层 +120%）；叠加层数越高，枪身核心与环状电弧特效越强、光效越亮。",
+              "蓄力齐射（V 键切换）｜按 V 切换至半自动模式，长按左键蓄力 1.5 秒后爆发发射，一次性消耗弹匣内全部剩余子弹，造成所有子弹伤害之和 × 40% × (1 + 1.5% × 聚能层数) 的伤害，且该次齐射暴击伤害 +50%。蓄力期间枪身能量特效逐阶增强并伴随高频微颤（不影响 ADS 瞄准与弹道）；齐射产生 0.5 秒重型电磁后坐力枪口上跳，回正后自动衔接换弹，并在弹道上残留持续 2 秒的电浆电磁轨迹后淡出。齐射命中目标、切换武器或死亡时清空聚能层数；若齐射未命中任何目标则保留 50% 聚能层数。"
             ]
           }
         ]

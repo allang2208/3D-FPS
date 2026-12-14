@@ -3,6 +3,9 @@
 #include "../UI/ColdSteelStatusModel.h"
 #include "../Weapons/GunsmithSystem.h"
 #include "../Weapons/AKMRedRidge.h"
+#include "../Weapons/M4FrostArcane.h"
+#include "../Weapons/M4EnergyAccelerator.h"
+#include "../Weapons/M4EnergyAcceleratorComponent.h"
 #include "../Weapons/SniperSuppressorAssets.h"
 #include "../Weapons/WeaponShotNoise.h"
 #include "../Weapons/TubeShotgunAssets.h"
@@ -70,7 +73,11 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
     const auto* Ledger=ServerGunLedgers.Find(Instance);
     int32 Available=Ledger&&Ledger->Magazine>=0?Ledger->Magazine:Item->Magazine;
     if(Available<=0&&Ledger&&Now>=Ledger->ReloadReadyAt)Available=Capacity;
-    if(Rounds>Available||(Rounds>1&&(!Pawn->ConvergenceParams.Enabled||Rounds!=Available)))return;
+    const bool bEnergyBody=M4EnergyAccelerator::IsInstalledParts(Item->Definition,Installed);
+    auto* EnergyComp=bEnergyBody?Pawn->FindComponentByClass<UM4EnergyAcceleratorComponent>():nullptr;
+    const bool bEnergySemi=bEnergyBody&&EnergyComp&&EnergyComp->IsSemiAutoMode();
+    const bool bAllowFullMag=Pawn->ConvergenceParams.Enabled||bEnergySemi;
+    if(Rounds>Available||(bEnergySemi&&Rounds!=Available)||(Rounds>1&&(!bAllowFullMag||Rounds!=Available)))return;
     const double Interval=FMath::Max(.001,FastestAuthorityFireInterval(Pawn));
     GenericLaunchTokens=FMath::Min(6.f,GenericLaunchTokens+float(FMath::Max(0.,Now-GenericLaunchTokenAt)/Interval));
     GenericLaunchTokenAt=Now;
@@ -78,9 +85,17 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
     for(auto It=GenericLaunches.CreateIterator();It;++It)
         if(It.Value().Pawn.Get()!=Pawn||Now>It.Value().Expires)It.RemoveCurrent();
     if(GenericLaunches.Num()>=1024)return;
+    if(bEnergySemi&&EnergyComp&&!EnergyComp->ValidateAndConsumeServerCharge(Now))
+        return;
     GenericLaunchTokens-=1.f;
     auto& Launch=GenericLaunches.Add(Sequence);
     Launch.Item=*Item;Launch.Item.Magazine=Available;Launch.Pawn=Pawn;Launch.Sequence=Sequence;Launch.Rounds=Rounds;Launch.At=Now;
+    if(bEnergySemi&&EnergyComp)
+    {
+        Launch.bEnergySemiDischarge=true;
+        Launch.EnergyChargeStacks=static_cast<uint8>(FMath::Clamp(EnergyComp->ConsumeStacksForSemiAutoShot(Sequence),0,M4EnergyAccelerator::MaxChargeStacks));
+        EnergyComp->MulticastPlayDischargeBurst(Launch.EnergyChargeStacks);
+    }
     Launch.ReadyAt=Now+Interval;GenericLaunchReadyAt=Launch.ReadyAt;
     if(Item->Definition==AKMRedRidge::Weapon&&Installed.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id)
     {
@@ -93,6 +108,8 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
     // Keep existing hit-ledger debit/critical-roll semantics; registration does
     // not debit ammo a second time or fabricate a client inventory receipt.
     ServerReportShotStamp_Implementation();
+    if (Item->Definition == M4FrostArcane::Weapon && Installed.FindRef(M4FrostArcane::Slot) == M4FrostArcane::Id)
+        M4FrostArcane::TryTriggerIceShardFromServerLaunch(Pawn, ShadowModel, *Item);
     if (!Pawn->IsLocallyControlled()) WeaponShotNoise::Report(Pawn, Item->Definition, Pawn->GetGunsmithMuzzle(), Pawn->IsMuzzleSuppressed());
 }
 

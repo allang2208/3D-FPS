@@ -124,7 +124,7 @@ public:
     uint32 M870ShotSequence=0;
     TSet<FString> M870PendingCasingWeapons;
     bool IsHK416Weapon() const { return ActiveInventoryWeaponDefinition == TEXT("ue_hk416"); }
-    bool UsesSingleShotTrigger() const { return bAttachmentLocksSemiAuto || (!IsG18Weapon() && !bAutomaticTrigger && (IsPistolWeapon() || bSingleShotTrigger)); }
+    bool UsesSingleShotTrigger() const { return bAttachmentLocksSemiAuto || (!IsG18Weapon() && !bAutomaticTrigger && (IsPistolWeapon() || bSingleShotTrigger || bSelectableAutoTrigger)); }
     FString GetFireModeHint(int32 HandIndex = 0) const;
     UPROPERTY(VisibleAnywhere, Category="Weapon") TObjectPtr<class UPistolDualWieldComponent> DualPistols;
     UPROPERTY(VisibleAnywhere, Category="Skills") TObjectPtr<class UFPSQuickCombatComponent> QuickCombatPistol;
@@ -254,6 +254,11 @@ public:
     bool HasBowScope() const;
     float GetDisplayedOpticMagnification() const;
     FVector2D GetScopeEyeOffset() const { return ScopeEyeOffset; }
+    /** Eyebox shadow & bezel softening dynamics: (EyeOffX, EyeOffY, RecoilPulse, SoftnessWeight). */
+    FLinearColor GetScopeEyeboxDynamics() const;
+    /** Zero-lag post-tick handoff of the projected 3D physical scope glass aperture to M_ScopePeripheralOptics. */
+    void SyncPhysicalScopeBezelAperture(FVector2D CenterUV, FVector2D GlassRadiusUV, float Alpha, bool bValid);
+    static float GetScopeRecoilStabilizeStrength();
     float EffectiveADSVerticalFOV() const;
     bool AdjustOpticMagnification(float Delta);
     void SetLPVOMagnification(float Value);
@@ -686,6 +691,12 @@ private:
     void MainFireModePressed();
     void OffhandFireModePressed();
     void ToggleWeaponFireMode(int32 HandIndex);
+    void TriggerRifleFireSelectorPresentation(bool bToAutomatic);
+    void CancelRifleFireSelectorPresentation(bool bEmitPendingClick = true);
+    void PlayFireSelectorSoundLocal(bool bAutomatic, bool bPistol);
+    void PreloadFireSelectorAudio();
+    UFUNCTION(Server, Unreliable) void ServerPlayFireSelectorAudio(bool bAutomatic, bool bPistol);
+    UFUNCTION(NetMulticast, Unreliable) void MulticastPlayFireSelectorAudio(bool bAutomatic, bool bPistol);
     void FireReleased();
     void AimPressed();
     void AimReleased();
@@ -1092,4 +1103,20 @@ private:
     UPROPERTY(Transient) TMap<FName, TObjectPtr<USoundBase>> PreloadedMechanicalSounds;
     /** True while ThermalSceneMaterial is bound directly to FirstPersonCamera (fps.Scope.Mode=1). */
     bool bThermalOnMainCamera = false;
+    // Rifle fire-selector 1P thumb flick, subtle gun micro-tremor & click audio sync.
+    bool bFireSelectorActive = false;
+    bool bFireSelectorToAutomatic = true;
+    bool bFireSelectorClickPlayed = false;
+    float FireSelectorElapsed = 0.f;
+    float FireSelectorThumbWeightCached = 0.f;
+    FQuat FireSelectorThumbDeltaCached[3] = { FQuat::Identity, FQuat::Identity, FQuat::Identity };
+    double LastFireSelectorServerRpcTime = -10.0;
+    UPROPERTY(Transient) TWeakObjectPtr<class UAudioComponent> ActiveFireSelectorAudio;
+    // Physical high-magnification scope Plan-A overdamped axial seat, optical eyebox pulse & projected bezel aperture.
+    float ScopeSettledAxialCM = 0.f;
+    float ScopeRecoilPulse = 0.f;
+    FVector2D ScopeEyeRecoil = FVector2D::ZeroVector;
+    FVector2D PhysicalScopeScreenCenterUV = FVector2D(0.5, 0.5);
+    FVector2D PhysicalScopeGlassRadiusUV = FVector2D::ZeroVector;
+    bool bPhysicalScopeApertureValid = false;
 };

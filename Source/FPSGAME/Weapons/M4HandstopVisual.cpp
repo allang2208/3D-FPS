@@ -26,6 +26,7 @@
 #include "RSH12ForegripAssets.h"
 #include "Super90ForegripAssets.h"
 #include "M870FurnitureAssets.h"
+#include "M4EnergyAccelerator.h"
 
 void AFPSGAMECharacter::InitializePrismGripAnimations()
 {
@@ -227,6 +228,7 @@ void AFPSGAMECharacter::SetGunsmithHandstop(const FString& Variant)
     const FTransform Mount(FRotationMatrix::MakeFromXZ(Forward,Up).ToQuat(),Rear.GetLocation()+Forward*27.f-Up*8.05f);
     PrismHandstop->SetRelativeTransform(Mount.GetRelativeTransform(Root));
     PrismHandstop->SetVisibility(true);
+    M4EnergyAccelerator::FitForegrip(AKMViewmodel, PrismHandstop, M4EnergyAccelerator::EForegripSeat::Prism);
 }
 
 bool AFPSGAMECharacter::HasPrismHandstop() const

@@ -1,0 +1,60 @@
+{
+  "batch": "M4LegendaryScopeGripCloseout20261214",
+  "executed_at": "2026-12-14 21:50:37",
+  "sha256_mismatches": 0,
+  "totals": {
+    "files": 716,
+    "bytes": 1608952127,
+    "mb": 1534.42,
+    "d_files": 93,
+    "d_bytes": 18136387,
+    "d_mb": 17.3,
+    "f_files": 623,
+    "f_bytes": 1590815740,
+    "f_mb": 1517.12
+  },
+  "removed_empty_dirs_count": 24,
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\M4LegendaryScopeGripCloseout20261214",
+    "F": "F:\\FPSGAMEData\\trash\\M4LegendaryScopeGripCloseout20261214"
+  },
+  "full_manifest_local": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\M4LegendaryScopeGripCloseout20261214\\cleanup-manifest.json",
+  "categories": {
+    "abandoned_and_retired_assets": {
+      "files": 8,
+      "mb": 3.35
+    },
+    "oneoff_logs_blend1_and_previews": {
+      "files": 12,
+      "mb": 49.52
+    },
+    "oneoff_logs_tmp_and_probes": {
+      "files": 69,
+      "mb": 16.87
+    },
+    "oneoff_qa_scripts_and_pycache": {
+      "files": 24,
+      "mb": 0.42
+    },
+    "qa_review_renders_and_sheets": {
+      "files": 233,
+      "mb": 236.94
+    },
+    "rebuildable_bake_and_fluid_caches": {
+      "files": 370,
+      "mb": 1227.31
+    }
+  },
+  "retained_editable_sources": [
+    "D:/FPS3D/FPSGAME/SourceAssets/{M4FrostArcane_20261213,M4EnergyAccelerator_20261213,RifleFireSelector_20261214}/",
+    "D:/FPS3D/FPSGAME/Tools/{M4FrostArcane_20261213,M4EnergyAccelerator_20261213}/ (core authoring/import/QA scripts)",
+    "D:/FPS3D/FPSGAME/Tools/Weapons/{RifleFireSelector_20261214,StableRearGripReplace_20261214,ScopeADSPolish_20261214}/ (core scripts)",
+    "F:/FPSGAMEData/ArtProduction/M4FrostArcane_20261213/{Source/M4_FrostArcane_Master.blend,Contracts/*,Exports/*,Textures/*,VFX/*.{blend,fbx},stage3_ue_import_receipt.json}",
+    "F:/FPSGAMEData/ArtProduction/M4EnergyAccelerator_20261213/{Source/*,Exports/*,Attachments/(active),Textures/*,IconsRaw/(active),*receipt.json}",
+    "F:/FPSGAMEData/ArtProduction/RifleFireSelector_20261214/audio_import_receipt.json",
+    "F:/FPSGAMEData/ArtProduction/StableRearGripReplace_20261214/{Source/StableRearGrip_All12_Master.blend,Meshes/*,IconsOut/*,IconsRaw/*,cleanup-manifest.json,ue_import_receipt.json}",
+    "F:/FPSGAMEData/ArtProduction/ScopeADSPolish_20261214/{Before/*,lens_clarity_receipt.json,materials_receipt.json}",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/M4FrostArcane_20261213/Concept/{V2/*,M4A1_BaseRef_*,M4A1_BaseSpecs.json}",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/M4EnergyAccelerator_20261213/{Concept_01_Base.jpg,Concept_02_Energized.jpg,Meshy_Silver_Vanguard_Rifle_Source.glb,Audio/{import_spec.json,provenance.json,Candidates/*,Masters/SW_M4Energy_*.wav}}"
+  ]
+}

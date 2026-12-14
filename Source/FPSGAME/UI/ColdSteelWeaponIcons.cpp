@@ -22,6 +22,8 @@
 #include "../Weapons/AKMRedRidge.h"
 #include "../Weapons/A762EMRail.h"
 #include "../Weapons/A762Amethyst.h"
+#include "../Weapons/M4FrostArcane.h"
+#include "../Weapons/M4EnergyAccelerator.h"
 #include "../Weapons/AKMBodyExterior.h"
 #include "../Weapons/RSH12MuzzleAssets.h"
 #include "../Weapons/Super90WeaponAssets.h"
@@ -69,6 +71,18 @@ FString UColdSteelWeaponIcons::CatalogVariantIcon(const FString& Definition,cons
     {
         const FString Body=Installed.FindRef(A762Amethyst::Slot);
         if(Body==A762Amethyst::Id||Body==A762EMRail::Id)
+            return Definition+TEXT("_")+Body;
+    }
+    if(Definition==M4FrostArcane::Weapon)
+    {
+        const FString Body=Installed.FindRef(M4FrostArcane::Slot);
+        if(Body==M4FrostArcane::Id || Body==M4EnergyAccelerator::Id)
+            return Definition+TEXT("_")+Body;
+    }
+    if(Definition==AKMRedRidge::Weapon)
+    {
+        const FString Body=Installed.FindRef(AKMRedRidge::Slot);
+        if(Body==AKMRedRidge::Id||Body==AKMBlackFalcon::Id)
             return Definition+TEXT("_")+Body;
     }
     if(ColdSteelMeleePreview::HasBladeCatalogIcons(Definition))
@@ -119,10 +133,16 @@ FString UColdSteelWeaponIcons::Key(const FColdSteelItem& I) const
     if(I.Definition==TEXT("ue_m249"))Result+=TEXT("|icon_studio=4");
     if(I.Definition==AKMRedRidge::Weapon && Parts.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id)
         Result+=TEXT("|red_ridge_mounts=23");
+    if(I.Definition==AKMRedRidge::Weapon && Parts.FindRef(AKMRedRidge::Slot)==AKMBlackFalcon::Id)
+        Result+=TEXT("|black_falcon=1");
     if(I.Definition==A762EMRail::Weapon && Parts.FindRef(A762EMRail::Slot)==A762EMRail::Id)
         Result+=TEXT("|em_rail=1");
     if(I.Definition==A762Amethyst::Weapon && Parts.FindRef(A762Amethyst::Slot)==A762Amethyst::Id)
         Result+=TEXT("|amethyst=1");
+    if(I.Definition==M4FrostArcane::Weapon && Parts.FindRef(M4FrostArcane::Slot)==M4FrostArcane::Id)
+        Result+=TEXT("|frost_arcane=2");
+    if(I.Definition==M4EnergyAccelerator::Weapon && Parts.FindRef(M4EnergyAccelerator::Slot)==M4EnergyAccelerator::Id)
+        Result+=TEXT("|energy_accel=2");
     for(const auto& N:Names)Result+=TEXT("|")+N+TEXT("=")+Parts[N];return Result;
 }
 FString UColdSteelWeaponIcons::Request(const FColdSteelItem& I,bool bJustModified)
@@ -266,9 +286,13 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
     const bool M249Icon=I.Definition==TEXT("ue_m249");
     const bool bKnightPlateIcon=I.Definition.StartsWith(TEXT("ue_knight_plate_"))||I.Definition.StartsWith(TEXT("ue_arcane_templar_"))||I.Definition.StartsWith(TEXT("ue_heavy_tactical_"));
     Studio->DirectionalLight->SetWorldRotation(M249Icon?FRotator(-18,0,0):(bKnightPlateIcon?FRotator(-20,-15,0):FRotator(-35,-35,0)));
+    const auto LightParts=bCatalogExport?CatalogExportParts(I):(GetGameInstance()&&GetGameInstance()->GetSubsystem<UGunsmithSystem>()?GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Installed(I):TMap<FString,FString>());
+    const bool bFrostM4=I.Definition==M4FrostArcane::Weapon&&LightParts.FindRef(M4FrostArcane::Slot)==M4FrostArcane::Id;
+    const bool bEnergyM4=I.Definition==M4EnergyAccelerator::Weapon&&LightParts.FindRef(M4EnergyAccelerator::Slot)==M4EnergyAccelerator::Id;
+    const bool bCustomAKM=I.Definition==AKMRedRidge::Weapon&&(LightParts.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id||LightParts.FindRef(AKMRedRidge::Slot)==AKMBlackFalcon::Id);
     const bool bCompound=I.Definition==TEXT("bow_frontier_compound");
-    Studio->SetLightBrightness(M249Icon?12.f:(bKnightPlateIcon?12.f:(bCompound?8.5f:6.f)));
-    Studio->SetSkyBrightness(M249Icon?6.f:(bKnightPlateIcon?6.5f:(bCompound?2.5f:1.f)));
+    Studio->SetLightBrightness(M249Icon?12.f:(bKnightPlateIcon?12.f:(bCompound?8.5f:((bFrostM4||bEnergyM4)?7.5f:6.f))));
+    Studio->SetSkyBrightness(M249Icon?6.f:(bKnightPlateIcon?6.5f:(bCompound?2.5f:((bFrostM4||bEnergyM4)?2.4f:(bCustomAKM?1.8f:1.f)))));
     Studio->UpdateCaptureContents();
     PrepareStep=1;return true;
     }
@@ -320,16 +344,36 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
     if(AttachmentStep<11){
         const bool bAkm=I.Definition==AKMRedRidge::Weapon;
         const bool bA762=I.Definition==A762EMRail::Weapon;
-        const bool bHasBodyMod=bAkm||bA762;
+        const bool bM4=I.Definition==M4FrostArcane::Weapon;
+        const bool bHasBodyMod=bAkm||bA762||bM4;
         const TCHAR* Slots[]={bHasBodyMod?TEXT("body"):TEXT("underbarrel"),TEXT("optic"),TEXT("magazine"),TEXT("muzzle"),TEXT("stock"),TEXT("reargrip"),TEXT("tactical"),TEXT("bipod"),TEXT("reload_device"),bHasBodyMod?TEXT("underbarrel"):TEXT("bolt"),TEXT("sights")};
         FFPSPerformanceScope FitScope(bCatalogExport?nullptr:GetGameInstance(),TEXT("Icon.AttachmentSlice"),Slots[AttachmentStep]);
         switch(AttachmentStep++){
         case 0:
-            if(bAkm)AKMBodyExterior::Apply(Mesh,Parts.FindRef(AKMRedRidge::Slot));
+            if(bAkm)
+            {
+                const USkeletalMesh* PrevMesh=Mesh->GetSkeletalMeshAsset();
+                AKMBodyExterior::Apply(Mesh,Parts.FindRef(AKMRedRidge::Slot));
+                if(Mesh->GetSkeletalMeshAsset()!=PrevMesh)
+                {
+                    if(!Rig->SampleRSH12Presentation(Rig->IdleAnimation)){Mesh->PlayAnimation(Rig->IdleAnimation,false);Mesh->SetPosition(0.f,false);}
+                    Mesh->TickAnimation(0.f,false);Mesh->RefreshBoneTransforms();Mesh->UpdateComponentToWorld();
+                }
+            }
             else if(bA762)
             {
                 const USkeletalMesh* PrevMesh=Mesh->GetSkeletalMeshAsset();
                 A762EMRail::Apply(Mesh,Parts.FindRef(A762EMRail::Slot));
+                if(Mesh->GetSkeletalMeshAsset()!=PrevMesh)
+                {
+                    if(!Rig->SampleRSH12Presentation(Rig->IdleAnimation)){Mesh->PlayAnimation(Rig->IdleAnimation,false);Mesh->SetPosition(0.f,false);}
+                    Mesh->TickAnimation(0.f,false);Mesh->RefreshBoneTransforms();Mesh->UpdateComponentToWorld();
+                }
+            }
+            else if(bM4)
+            {
+                const USkeletalMesh* PrevMesh=Mesh->GetSkeletalMeshAsset();
+                M4FrostArcane::Apply(Mesh,Parts.FindRef(M4FrostArcane::Slot));
                 if(Mesh->GetSkeletalMeshAsset()!=PrevMesh)
                 {
                     if(!Rig->SampleRSH12Presentation(Rig->IdleAnimation)){Mesh->PlayAnimation(Rig->IdleAnimation,false);Mesh->SetPosition(0.f,false);}
@@ -349,7 +393,7 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
             &&Parts.FindRef(TEXT("reload_device"))==Super90SpeedloaderAssets::Id);break;
         case 9:
             if(I.Definition==M24WeaponAssets::Definition)M24Attachments::SetBoltMaterial(Mesh,Parts.FindRef(TEXT("bolt")));
-            else if(bAkm)Rig->SetGunsmithHandstop(Parts.FindRef(TEXT("underbarrel")));
+            else if(bHasBodyMod)Rig->SetGunsmithHandstop(Parts.FindRef(TEXT("underbarrel")));
             break;
         default:Rig->UpdateFoldingSights(1.f);break;
         }

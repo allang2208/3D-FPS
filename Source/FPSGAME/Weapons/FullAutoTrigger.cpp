@@ -1,14 +1,34 @@
 #include "FullAutoTrigger.h"
 #include "GunsmithSystem.h"
+#include "M4EnergyAccelerator.h"
+#include "M4EnergyAcceleratorComponent.h"
 #include "PistolDualWieldComponent.h"
+#include "RifleFireSelectorNode.h"
 #include "../FPSGAMECharacter.h"
 #include "../FPSGAMEPlayerController.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../UI/ColdSteelItemReadCache.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
 #include "../Skills/FPSQuickCombatComponent.h"
+#include "Components/AudioComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/AssetManager.h"
 #include "Engine/GameInstance.h"
+#include "Engine/World.h"
+#include "Kismet/GameplayStatics.h"
 #include "Serialization/JsonSerializer.h"
+#include "Sound/SoundBase.h"
+
+namespace
+{
+bool IsDedicatedServerAudioDisabled(const AActor* Actor)
+{
+    if (!Actor || IsRunningDedicatedServer() || Actor->GetNetMode() == NM_DedicatedServer)
+        return true;
+    const UGameInstance* GI = Actor->GetGameInstance();
+    return GI && GI->IsDedicatedServerInstance();
+}
+}
 
 bool FullAutoTrigger::Supports(const FString& Definition)
 {
@@ -19,12 +39,15 @@ bool FullAutoTrigger::Supports(const FString& Definition)
 
 bool FullAutoTrigger::Installed(const FString& Definition, const TMap<FString,FString>& Parts)
 {
+    if (M4EnergyAccelerator::IsInstalledParts(Definition, Parts)) return true;
     return Supports(Definition) && Parts.FindRef(TEXT("trigger")) == Part;
 }
 
 bool FullAutoTrigger::Automatic(const FColdSteelItem& Item, bool bInstalled)
 {
     if (Item.Definition == TEXT("ue_g18")) return true;
+    if (Item.Definition == M4EnergyAccelerator::Weapon && bInstalled)
+        return M4EnergyAccelerator::IsAutomaticMode(Item);
     if (!bInstalled || !Supports(Item.Definition)) return false;
     const auto Data = ColdSteelItemData::Read(Item.Data);
     FString Mode;
@@ -37,7 +60,7 @@ bool FullAutoTrigger::Automatic(const FColdSteelItem& Item, bool bInstalled)
 FString FullAutoTrigger::Hint(bool bAutomatic, int32 HandIndex)
 {
     return FString(bAutomatic ? TEXT("全自动") : TEXT("半自动"))
-        + (HandIndex == 1 ? TEXT(" · H 切换") : TEXT(" · V 切换"));
+        + (HandIndex == 1 ? TEXT(" · H") : TEXT(" · V"));
 }
 
 FString AFPSGAMECharacter::GetFireModeHint(int32 HandIndex) const
@@ -49,6 +72,8 @@ FString AFPSGAMECharacter::GetFireModeHint(int32 HandIndex) const
         return Hand.SelectableAutomatic ? FullAutoTrigger::Hint(Hand.Automatic, HandIndex) : FString();
     }
     if (HandIndex == 0 && bInventoryWeaponReady && bAttachmentLocksSemiAuto) return TEXT("半自动");
+    if (HandIndex == 0 && bInventoryWeaponReady && bSelectableAutoTrigger && M4EnergyAccelerator::InstalledOn(AKMViewmodel))
+        return M4EnergyAccelerator::FireModeHint(bAutomaticTrigger);
     return HandIndex == 0 && bInventoryWeaponReady && bSelectableAutoTrigger
         ? FullAutoTrigger::Hint(bAutomaticTrigger, 0) : FString();
 }
@@ -85,6 +110,7 @@ void AFPSGAMECharacter::ToggleWeaponFireMode(int32 HandIndex)
     auto State = Profile->Snapshot();
     auto* Item = State.Items.FindByPredicate([&](const auto& Candidate){ return Candidate.InstanceId == Instance; });
     if (!Item || !FullAutoTrigger::Installed(Item->Definition, Gunsmith->Installed(*Item))) return;
+    const bool bIsEnergyAccelerator = M4EnergyAccelerator::IsInstalledParts(Item->Definition, Gunsmith->Installed(*Item));
     TSharedPtr<FJsonObject> Data;
     if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Item->Data), Data) || !Data) return;
     const bool bNewAutomatic = !FullAutoTrigger::Automatic(*Item, true);
@@ -94,8 +120,130 @@ void AFPSGAMECharacter::ToggleWeaponFireMode(int32 HandIndex)
     // Existing atomic save/publication path owns mode persistence. The other
     // hand's item and cadence remain untouched; a failed save changes neither.
     if (!Profile->CommitState(MoveTemp(State))) return;
+    if (bIsEnergyAccelerator)
+        if (auto* Energy = FindComponentByClass<UM4EnergyAcceleratorComponent>())
+            Energy->SetFireModeFromOwner(!bNewAutomatic);
     InterruptWeaponInspection();
     // A mode change requires a fresh press, without resetting either cooldown.
     if (bDualController) DualPistols->Trigger(HandIndex, false);
     else { bFireHeld = false; bPistolShotPending = false; }
+
+    // Tactile feedback: rifles get the subtle right-thumb selector flick + micro-tremor + synchronized
+    // detent click; pistols play the crisp higher-pitched switch click without altering pistol grips.
+    if (!bDualController && !IsPistolWeapon())
+    {
+        TriggerRifleFireSelectorPresentation(bNewAutomatic);
+    }
+    else
+    {
+        PlayFireSelectorSoundLocal(bNewAutomatic, true);
+        ServerPlayFireSelectorAudio(bNewAutomatic, true);
+    }
+}
+
+void AFPSGAMECharacter::PreloadFireSelectorAudio()
+{
+    if (IsDedicatedServerAudioDisabled(this)) return;
+    static const TCHAR* Paths[] = {
+        RifleFireSelector::AutoSound2DPath,
+        RifleFireSelector::SemiSound2DPath,
+        RifleFireSelector::AutoSound3DPath,
+        RifleFireSelector::SemiSound3DPath,
+    };
+    TArray<FSoftObjectPath> ToLoad;
+    for (const TCHAR* Path : Paths)
+    {
+        if (!PreloadedMechanicalSounds.Contains(FName(Path)))
+            ToLoad.Emplace(Path);
+    }
+    if (ToLoad.IsEmpty()) return;
+    TWeakObjectPtr<AFPSGAMECharacter> WeakSelf(this);
+    UAssetManager::GetStreamableManager().RequestAsyncLoad(
+        ToLoad,
+        FStreamableDelegate::CreateLambda([WeakSelf, ToLoad]()
+        {
+            AFPSGAMECharacter* Self = WeakSelf.Get();
+            if (!Self || IsDedicatedServerAudioDisabled(Self)) return;
+            for (const FSoftObjectPath& SoftPath : ToLoad)
+            {
+                if (USoundBase* Loaded = Cast<USoundBase>(SoftPath.ResolveObject()))
+                    Self->PreloadedMechanicalSounds.Add(FName(*SoftPath.ToString()), Loaded);
+            }
+        }));
+}
+
+void AFPSGAMECharacter::TriggerRifleFireSelectorPresentation(bool bToAutomatic)
+{
+    if (!IsLocallyControlled() || IsDedicatedServerAudioDisabled(this)) return;
+    // While sprinting or busy with another upper-body pose, skip thumb/cant overlay but still emit the tactile click.
+    if (bIsSprinting || WeaponState != EAKMWeaponState::Idle || IsWeaponBusy(true))
+    {
+        CancelRifleFireSelectorPresentation(false);
+        PlayFireSelectorSoundLocal(bToAutomatic, false);
+        ServerPlayFireSelectorAudio(bToAutomatic, false);
+        return;
+    }
+    bFireSelectorActive = true;
+    bFireSelectorToAutomatic = bToAutomatic;
+    bFireSelectorClickPlayed = false;
+    FireSelectorElapsed = 0.f;
+    FireSelectorThumbWeightCached = 0.f;
+    for (int32 I = 0; I < 3; ++I) FireSelectorThumbDeltaCached[I] = FQuat::Identity;
+}
+
+void AFPSGAMECharacter::CancelRifleFireSelectorPresentation(bool bEmitPendingClick)
+{
+    if (bFireSelectorActive && bEmitPendingClick && !bFireSelectorClickPlayed
+        && IsLocallyControlled() && !IsDedicatedServerAudioDisabled(this))
+    {
+        bFireSelectorClickPlayed = true;
+        PlayFireSelectorSoundLocal(bFireSelectorToAutomatic, false);
+        ServerPlayFireSelectorAudio(bFireSelectorToAutomatic, false);
+    }
+    bFireSelectorActive = false;
+    bFireSelectorClickPlayed = false;
+    FireSelectorElapsed = 0.f;
+    FireSelectorThumbWeightCached = 0.f;
+    for (int32 I = 0; I < 3; ++I) FireSelectorThumbDeltaCached[I] = FQuat::Identity;
+}
+
+void AFPSGAMECharacter::PlayFireSelectorSoundLocal(bool bAutomatic, bool bPistol)
+{
+    if (IsDedicatedServerAudioDisabled(this) || (!IsLocallyControlled() && GetNetMode() != NM_Standalone))
+        return;
+    const FString Path = bAutomatic ? FString(RifleFireSelector::AutoSound2DPath) : FString(RifleFireSelector::SemiSound2DPath);
+    USoundBase* Sound = GetCachedMechanicalSound(Path);
+    if (!Sound) return;
+    if (UAudioComponent* Prev = ActiveFireSelectorAudio.Get(); Prev && Prev->IsPlaying())
+        Prev->FadeOut(0.02f, 0.f);
+    const float Volume = bPistol ? 0.68f : 0.78f;
+    const float Pitch = bPistol ? FMath::FRandRange(1.10f, 1.15f) : FMath::FRandRange(0.985f, 1.015f);
+    ActiveFireSelectorAudio = UGameplayStatics::SpawnSound2D(this, Sound, Volume, Pitch, 0.f, nullptr, false, true);
+}
+
+void AFPSGAMECharacter::ServerPlayFireSelectorAudio_Implementation(bool bAutomatic, bool bPistol)
+{
+    if (!HasAuthority()) return;
+    const UWorld* World = GetWorld();
+    const double Now = World ? World->GetTimeSeconds() : 0.0;
+    if (Now - LastFireSelectorServerRpcTime < 0.06) return;
+    if (!bSelectableAutoTrigger && !HasOffhandPistol()) return;
+    if (const auto* Health = FindComponentByClass<UFPSCombatHealthComponent>(); Health && Health->IsDead()) return;
+    LastFireSelectorServerRpcTime = Now;
+    MulticastPlayFireSelectorAudio(bAutomatic, bPistol);
+}
+
+void AFPSGAMECharacter::MulticastPlayFireSelectorAudio_Implementation(bool bAutomatic, bool bPistol)
+{
+    if (IsDedicatedServerAudioDisabled(this) || IsLocallyControlled()) return;
+    const FString Path = bAutomatic ? FString(RifleFireSelector::AutoSound3DPath) : FString(RifleFireSelector::SemiSound3DPath);
+    USoundBase* Sound3D = GetCachedMechanicalSound(Path);
+    if (!Sound3D) return;
+    USceneComponent* AttachComp = GetMesh() ? static_cast<USceneComponent*>(GetMesh()) : GetRootComponent();
+    if (!AttachComp) return;
+    const float Volume = bPistol ? 0.65f : 0.75f;
+    const float Pitch = bPistol ? FMath::FRandRange(1.10f, 1.15f) : FMath::FRandRange(0.985f, 1.015f);
+    UGameplayStatics::SpawnSoundAttached(
+        Sound3D, AttachComp, NAME_None, FVector(0.f, 0.f, 45.f),
+        EAttachLocation::KeepRelativeOffset, true, Volume, Pitch);
 }

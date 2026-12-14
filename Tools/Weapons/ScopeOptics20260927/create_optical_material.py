@@ -27,15 +27,19 @@ scene = L.create_material_expression(mat, u.MaterialExpressionSceneTexture, -650
 scene.set_editor_property('scene_texture_id', u.SceneTextureId.PPI_POST_PROCESS_INPUT0)
 scene.set_editor_property('filtered', True)
 sources = {'SceneColor': scene}
-for index, (name, value) in enumerate([('ScopeAlpha', 0.0), ('ScopePSO', 0.0), ('ScopeZoom', 1.0), ('Strength', 0.65)]):
+for index, (name, value) in enumerate([('ScopeAlpha', 0.0), ('ScopePSO', 0.0), ('ScopeZoom', 1.0), ('Strength', 0.65), ('PhysicalMode', 0.0)]):
     node = L.create_material_expression(mat, u.MaterialExpressionScalarParameter, -650, index * 100)
     node.set_editor_property('parameter_name', name)
     node.set_editor_property('default_value', value)
     sources[name] = node
-eye = L.create_material_expression(mat, u.MaterialExpressionVectorParameter, -650, 430)
+eye = L.create_material_expression(mat, u.MaterialExpressionVectorParameter, -650, 520)
 eye.set_editor_property('parameter_name', 'EyeOffset')
-eye.set_editor_property('default_value', u.LinearColor(0, 0, 0, 0))
+eye.set_editor_property('default_value', u.LinearColor(0, 0, 0, 1))
 sources['EyeOffset'] = eye
+ap = L.create_material_expression(mat, u.MaterialExpressionVectorParameter, -650, 680)
+ap.set_editor_property('parameter_name', 'BezelAperture')
+ap.set_editor_property('default_value', u.LinearColor(0.5, 0.5, 0.25, 0.25))
+sources['BezelAperture'] = ap
 
 effect = L.create_material_expression(mat, u.MaterialExpressionCustom, -160, 0)
 effect.set_editor_property('code', (ROOT / 'peripheral_optics.hlsl').read_text(encoding='utf-8'))
@@ -47,7 +51,8 @@ for name in sources:
     inputs.append(pin)
 effect.set_editor_property('inputs', inputs)
 for name, node in sources.items():
-    if not L.connect_material_expressions(node, 'Color' if name == 'SceneColor' else '', effect, name):
+    out_pin = 'Color' if name == 'SceneColor' else ('RGBA' if name in ('EyeOffset', 'BezelAperture') else '')
+    if not L.connect_material_expressions(node, out_pin, effect, name):
         raise RuntimeError('Material connection failed: ' + name)
 if not L.connect_material_property(effect, '', u.MaterialProperty.MP_EMISSIVE_COLOR):
     raise RuntimeError('Material emissive connection failed')

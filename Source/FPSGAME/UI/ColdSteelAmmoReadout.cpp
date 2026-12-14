@@ -9,6 +9,8 @@
 #include "../FPSGAMECharacter.h"
 #include "../Weapons/PistolDualWieldComponent.h"
 #include "../Weapons/FullAutoTrigger.h"
+#include "../Weapons/M4EnergyAccelerator.h"
+#include "../Weapons/M4EnergyAcceleratorComponent.h"
 #include "../Weapons/Bow/BowWeaponComponent.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/BackgroundBlur.h"
@@ -214,14 +216,26 @@ void UColdSteelAmmoReadout::BuildWeaponSection(UVerticalBox* Parent, bool bOffha
     Name = Text(16, false, true);
     Name->SetColorAndOpacity(ColdSteelUI::TextPrimary);
     Name->SetAutoWrapText(false);
+    auto* HeaderRow = WidgetTree->ConstructWidget<UHorizontalBox>();
+    Content->AddChildToVerticalBox(HeaderRow);
+    auto* NameSlot = HeaderRow->AddChildToHorizontalBox(Name);
+    NameSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+    NameSlot->SetVerticalAlignment(VAlign_Center);
+
+    auto& FireBadge = bOffhand ? OffhandFireModeBadge : FireModeBadge;
+    auto& FireBadgeText = bOffhand ? OffhandFireModeBadgeText : FireModeBadgeText;
+    FireBadge = WidgetTree->ConstructWidget<UBorder>();
+    FireBadge->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::HUDChipFill, 4.f / S, ColdSteelUI::HUDGoldRim, 1.f / S));
+    FireBadgeText = Text(11, false, true);
+    FireBadgeText->SetColorAndOpacity(ColdSteelUI::HUDGoldLight);
+    FireBadgeText->SetAutoWrapText(false);
+    FireBadge->SetContent(FireBadgeText);
+    FireBadge->SetVisibility(ESlateVisibility::Collapsed);
+    auto* FireBadgeSlot = HeaderRow->AddChildToHorizontalBox(FireBadge);
+    FireBadgeSlot->SetVerticalAlignment(VAlign_Center);
+
     if (!bOffhand)
     {
-        auto* HeaderRow = WidgetTree->ConstructWidget<UHorizontalBox>();
-        Content->AddChildToVerticalBox(HeaderRow);
-        auto* NameSlot = HeaderRow->AddChildToHorizontalBox(Name);
-        NameSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
-        NameSlot->SetVerticalAlignment(VAlign_Center);
-
         ModeBadge = WidgetTree->ConstructWidget<UBorder>();
         ModeBadge->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::HUDChipFill, 4.f / S, ColdSteelUI::HUDGoldRim, 1.f / S));
         ModeBadgeText = Text(11, false, true);
@@ -231,10 +245,6 @@ void UColdSteelAmmoReadout::BuildWeaponSection(UVerticalBox* Parent, bool bOffha
         ModeBadge->SetVisibility(ESlateVisibility::Collapsed);
         auto* BadgeSlot = HeaderRow->AddChildToHorizontalBox(ModeBadge);
         BadgeSlot->SetVerticalAlignment(VAlign_Center);
-    }
-    else
-    {
-        Content->AddChildToVerticalBox(Name);
     }
 
     Detail = Text(12);
@@ -325,24 +335,46 @@ void UColdSteelAmmoReadout::SetColorIfChanged(UTextBlock* Block, const FLinearCo
     Block->SetColorAndOpacity(Color);
 }
 
+void UColdSteelAmmoReadout::SetBadge(UBorder* Badge, UTextBlock* TextBlock, FString& CachedText, FLinearColor& CachedBorder,
+    const FString& Label, const FLinearColor& TextCol, const FLinearColor& BorderCol)
+{
+    if (!Badge || !TextBlock) return;
+    const ESlateVisibility TargetVis = Label.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible;
+    if (Badge->GetVisibility() != TargetVis) Badge->SetVisibility(TargetVis);
+    if (Label.IsEmpty()) return;
+    if (CachedText != Label)
+    {
+        CachedText = Label;
+        TextBlock->SetText(FText::FromString(Label));
+    }
+    SetColorIfChanged(TextBlock, TextCol);
+    if (!CachedBorder.Equals(BorderCol, 1e-3f))
+    {
+        CachedBorder = BorderCol;
+        const float S = ColdSteelUI::PixelScale(this);
+        Badge->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::HUDChipFill, 4.f / S, BorderCol, 1.f / S));
+    }
+}
+
 void UColdSteelAmmoReadout::SetModeBadge(const FString& Label, const FLinearColor& TextCol, const FLinearColor& BorderCol)
 {
-    if (!ModeBadge || !ModeBadgeText) return;
-    const ESlateVisibility TargetVis = Label.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible;
-    if (ModeBadge->GetVisibility() != TargetVis) ModeBadge->SetVisibility(TargetVis);
-    if (Label.IsEmpty()) return;
-    if (LastModeBadgeText != Label)
-    {
-        LastModeBadgeText = Label;
-        ModeBadgeText->SetText(FText::FromString(Label));
-    }
-    SetColorIfChanged(ModeBadgeText, TextCol);
-    if (!LastModeBadgeBorder.Equals(BorderCol, 1e-3f))
-    {
-        LastModeBadgeBorder = BorderCol;
-        const float S = ColdSteelUI::PixelScale(this);
-        ModeBadge->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::HUDChipFill, 4.f / S, BorderCol, 1.f / S));
-    }
+    SetBadge(ModeBadge, ModeBadgeText, LastModeBadgeText, LastModeBadgeBorder, Label, TextCol, BorderCol);
+}
+
+void UColdSteelAmmoReadout::SetFireModeBadge(bool bOffhand, const FString& Label, bool bAutomatic, bool bEnergySemi)
+{
+    static const FLinearColor SemiAutoText = FLinearColor::FromSRGBColor(FColor(186, 214, 232, 255));
+    static const FLinearColor SemiAutoRim = FLinearColor::FromSRGBColor(FColor(113, 148, 172, 165));
+    static const FLinearColor EnergySemiText(0.38f, 0.90f, 1.0f, 1.f);
+    static const FLinearColor EnergySemiRim(0.20f, 0.74f, 0.96f, 0.85f);
+    const FLinearColor& TextCol = bAutomatic ? ColdSteelUI::HUDGoldLight : (bEnergySemi ? EnergySemiText : SemiAutoText);
+    const FLinearColor& BorderCol = bAutomatic ? ColdSteelUI::HUDGoldRim : (bEnergySemi ? EnergySemiRim : SemiAutoRim);
+    SetBadge(
+        bOffhand ? OffhandFireModeBadge : FireModeBadge,
+        bOffhand ? OffhandFireModeBadgeText : FireModeBadgeText,
+        bOffhand ? LastOffhandFireModeBadgeText : LastFireModeBadgeText,
+        bOffhand ? LastOffhandFireModeBadgeBorder : LastFireModeBadgeBorder,
+        Label, TextCol, BorderCol);
 }
 
 void UColdSteelAmmoReadout::SetCapacityReadout(const FString& Suffix)
@@ -413,14 +445,18 @@ void UColdSteelAmmoReadout::UpdateLayout(float WidthPixels, float BottomPixels)
     Surface->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelHUDGlass::SurfaceTint(false), 10.f / S, ColdSteelUI::HUDGlassBorder, 1.f / S));
     Surface->SetPadding(FMargin(14.f / S, 11.f / S, 14.f / S, 12.f / S));
 
-    if (ModeBadge && ModeBadgeText)
+    auto UpdateBadgeLayout = [&](UBorder* Badge, UTextBlock* TextBlock, const FLinearColor& CachedBorder)
     {
-        ModeBadge->SetPadding(FMargin(6.f / S, 1.5f / S));
-        const FLinearColor BadgeEdge = LastModeBadgeBorder.A > 0.01f ? LastModeBadgeBorder : ColdSteelUI::HUDGoldRim;
-        ModeBadge->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::HUDChipFill, 4.f / S, BadgeEdge, 1.f / S));
-        ModeBadgeText->SetFont(ColdSteelUI::TextFont(11.f * .75f / S, true));
-        if (auto* BSlot = Cast<UHorizontalBoxSlot>(ModeBadge->Slot)) BSlot->SetPadding(FMargin(8.f / S, 0, 0, 0));
-    }
+        if (!Badge || !TextBlock) return;
+        Badge->SetPadding(FMargin(6.f / S, 1.5f / S));
+        const FLinearColor BadgeEdge = CachedBorder.A > 0.01f ? CachedBorder : ColdSteelUI::HUDGoldRim;
+        Badge->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::HUDChipFill, 4.f / S, BadgeEdge, 1.f / S));
+        TextBlock->SetFont(ColdSteelUI::TextFont(11.f * .75f / S, true));
+        if (auto* BSlot = Cast<UHorizontalBoxSlot>(Badge->Slot)) BSlot->SetPadding(FMargin(6.f / S, 0, 0, 0));
+    };
+    UpdateBadgeLayout(FireModeBadge, FireModeBadgeText, LastFireModeBadgeBorder);
+    UpdateBadgeLayout(OffhandFireModeBadge, OffhandFireModeBadgeText, LastOffhandFireModeBadgeBorder);
+    UpdateBadgeLayout(ModeBadge, ModeBadgeText, LastModeBadgeBorder);
 
     UTextBlock* Names[] = { Weapon, OffhandName };
     UTextBlock* Details[] = { Calibre, OffhandCalibre };
@@ -501,6 +537,7 @@ void UColdSteelAmmoReadout::Present(const FString& Name, const FString& Ammo, in
     SetAmmoProgress(Equipped && Capacity > 0, float(M) / float(C), Level, Reloading);
     if (!Equipped)
     {
+        SetFireModeBadge(false, FString(), false);
         SetModeBadge(FString(), ColdSteelUI::HUDGoldLight, ColdSteelUI::HUDGoldRim);
     }
     else if (Reloading)
@@ -553,8 +590,8 @@ void UColdSteelAmmoReadout::PresentDual(const UPistolDualWieldComponent& Dual, c
         WorstAlert = FMath::Max(WorstAlert, HandAlert);
         if (Index == 0) { MainRatio = float(Count) / float(Capacity); bMainReload = Hand.Reloading; }
         SetTextIfChanged(Names[Index], FString(Index == 0 ? TEXT("主手 · ") : TEXT("副手 · ")) + ColdSteelInventory::Text(Hand.Item, TEXT("name")));
+        SetFireModeBadge(Index == 1, Hand.SelectableAutomatic ? FullAutoTrigger::Hint(Hand.Automatic, Index) : FString(), Hand.Automatic);
         FString Detail = FString(Index == 0 ? TEXT("左键 · ") : TEXT("右键 · ")) + Model.AmmoLabel(Model.AmmoDefinitionFor(Hand.Item));
-        if (Hand.SelectableAutomatic) Detail += TEXT("\n") + FullAutoTrigger::Hint(Hand.Automatic, Index);
         if (!Hand.PendingAmmoType.IsEmpty()) if (const auto* Target = Model.AmmoType(Hand.PendingAmmoType)) Detail += TEXT(" → ") + Target->Name;
         if (Hand.Reloading) Detail += TEXT(" · 换弹中");
         SetTextIfChanged(Details[Index], Detail);
@@ -581,8 +618,8 @@ void UColdSteelAmmoReadout::PresentOffhandPistol(const UPistolDualWieldComponent
 {
     const auto& Hand = Dual.Hand(1);
     SetTextIfChanged(OffhandName, FString(TEXT("副手 · ")) + ColdSteelInventory::Text(Hand.Item, TEXT("name")));
+    SetFireModeBadge(true, Hand.SelectableAutomatic ? FullAutoTrigger::Hint(Hand.Automatic, 1) : FString(), Hand.Automatic);
     FString Detail = TEXT("右键 · ") + Model.AmmoLabel(Model.AmmoDefinitionFor(Hand.Item));
-    if (Hand.SelectableAutomatic) Detail += TEXT("\n") + FullAutoTrigger::Hint(Hand.Automatic, 1);
     if (!Hand.PendingAmmoType.IsEmpty()) if (const auto* Target = Model.AmmoType(Hand.PendingAmmoType)) Detail += TEXT(" → ") + Target->Name;
     if (Hand.Reloading) Detail += TEXT(" · 换弹中");
     else if (Dual.IsMeleePairBlocked()) Detail += Hand.ReloadQueued ? TEXT(" · 避让中，待换弹") : TEXT(" · 避让中");
@@ -607,6 +644,7 @@ void UColdSteelAmmoReadout::PresentMelee(const FColdSteelItem& Item, const UCold
     SetCurrentLargeMode(true);
     SetCapacityReadout(FString());
     SetAmmoProgress(false, 1.f, Readout.bUnlimitedAttacks ? 0u : Readout.AvailableAttacks == 0 ? 2u : Readout.AvailableAttacks == 1 ? 1u : 0u);
+    SetFireModeBadge(false, FString(), false);
     SetModeBadge(TEXT("近战"), ColdSteelUI::HUDGoldLight, ColdSteelUI::HUDGoldRim);
     SetTextIfChanged(Weapon, ColdSteelInventory::Text(Item, TEXT("name")));
     SetTextIfChanged(Calibre, PojunGrip::Installed(Item) ? TEXT("破军长柄 · 双手锤式挥击") : ColdSteelInventory::IsTwoHandedBlunt(Item) ? TEXT("双手钝器 · 左键挥击") :
@@ -637,10 +675,12 @@ void UColdSteelAmmoReadout::Refresh(const AFPSGAMECharacter* Character, const UC
     if (FocusEffects && FocusEffects->GetVisibility() != FocusVis) FocusEffects->SetVisibility(FocusVis);
     if (StaffEquipped)
     {
+        SetFireModeBadge(false, FString(), false);
         const auto* StaffOffhand = Character ? Character->DualPistols.Get() : nullptr;
         if (StaffOffhand && StaffOffhand->IsOffhandOnly()) PresentStaffPistol(*Item, *StaffOffhand, *Model);
         else
         {
+            SetFireModeBadge(true, FString(), false);
             PresentStaff(*Item, *Model, Character, Book != nullptr);
             SetDualVisible(Book != nullptr);
             if (Book) PresentSpellbook(*Book, *Model, Character);
@@ -676,6 +716,8 @@ void UColdSteelAmmoReadout::Refresh(const AFPSGAMECharacter* Character, const UC
         SetColorIfChanged(Current, Bow->IsDrawing() ? ColdSteelUI::HUDGoldLight : ColdSteelUI::TextPrimary);
         SetColorIfChanged(Spare, !Infinite && Bow->ArrowsInPouch() == 0 ? ColdSteelUI::Warning : ColdSteelUI::TextSecondary);
         SetAmmoProgress(true, DrawFrac, !Infinite && Bow->ArrowsInPouch() == 0 ? 1u : 0u, false);
+        SetFireModeBadge(false, FString(), false);
+        SetFireModeBadge(true, FString(), false);
         SetModeBadge(Bow->HasArrowNocked() ? TEXT("已搭箭") : TEXT("未搭箭"),
             Bow->HasArrowNocked() ? ColdSteelUI::HUDGoldLight : ColdSteelUI::TextSecondary,
             Bow->HasArrowNocked() ? ColdSteelUI::HUDGoldRim : ColdSteelUI::HUDGlassBorder);
@@ -688,13 +730,16 @@ void UColdSteelAmmoReadout::Refresh(const AFPSGAMECharacter* Character, const UC
         {
             SetCapacityReadout(FString());
             SetAmmoProgress(false, 0.f, 0u);
+            SetFireModeBadge(false, FString(), false);
             SetModeBadge(TEXT("照明"), ColdSteelUI::Warning, FLinearColor::FromSRGBColor(FColor(240, 190, 113, 140)));
             SetTextIfChanged(Weapon, TEXT("火把"));
             SetTextIfChanged(Calibre, TEXT("手持火源 · 可副手配枪"));
             for (auto* Block : { MagazineLabel.Get(), ReserveLabel.Get(), Current.Get(), Spare.Get() }) SetTextIfChanged(Block, FString());
             const auto* Dual = Character ? Character->DualPistols.Get() : nullptr;
-            SetDualVisible(Dual && Dual->IsMeleePair());
-            if (Dual && Dual->IsMeleePair()) PresentOffhandPistol(*Dual, *Model);
+            const bool bOffhandPistol = Dual && Dual->IsMeleePair();
+            SetDualVisible(bOffhandPistol);
+            if (bOffhandPistol) PresentOffhandPistol(*Dual, *Model);
+            else SetFireModeBadge(true, FString(), false);
             return;
         }
     }
@@ -708,6 +753,10 @@ void UColdSteelAmmoReadout::Refresh(const AFPSGAMECharacter* Character, const UC
             SetDualVisible(true);
             PresentOffhandPistol(*Offhand, *Model);
         }
+        else
+        {
+            SetFireModeBadge(true, FString(), false);
+        }
         return;
     }
     const auto* Dual = Character ? Character->DualPistols.Get() : nullptr;
@@ -719,13 +768,39 @@ void UColdSteelAmmoReadout::Refresh(const AFPSGAMECharacter* Character, const UC
     }
     else
     {
+        SetFireModeBadge(true, FString(), false);
         FString AmmoName = Model ? Model->AmmoLabel(Model->AmmoDefinition()) : FString();
         FString FireModeHint;
+        bool bFireModeAutomatic = false;
+        bool bEnergySemiBadge = false;
         if (Character)
         {
             const FString BipodHint = Character->GetBipodDeploymentHint();
             FireModeHint = Character->GetFireModeHint();
+            bFireModeAutomatic = FireModeHint.StartsWith(TEXT("全自动"));
             if (!BipodHint.IsEmpty()) AmmoName += TEXT("\n") + BipodHint;
+            if (Character->HasInventoryWeapon() && M4EnergyAccelerator::InstalledOn(Character->AKMViewmodel))
+            {
+                if (const auto* Energy = Character->FindComponentByClass<UM4EnergyAcceleratorComponent>())
+                {
+                    const int32 Stacks = Energy->GetChargeStacks();
+                    const FString BonusText = M4EnergyAccelerator::FormatChargeBonusPercent(Stacks);
+                    bEnergySemiBadge = !FireModeHint.IsEmpty() ? !bFireModeAutomatic : Energy->IsSemiAutoMode();
+                    FString ChargeLine = Stacks >= M4EnergyAccelerator::MaxChargeStacks
+                        ? FString::Printf(TEXT("聚能 %d/%d 满层 (+%s%% 齐射)"), Stacks, M4EnergyAccelerator::MaxChargeStacks, *BonusText)
+                        : FString::Printf(TEXT("聚能 %d/%d (+%s%% 齐射)"), Stacks, M4EnergyAccelerator::MaxChargeStacks, *BonusText);
+                    if (Energy->IsLocalOwnerChargingSemiAuto())
+                    {
+                        const int32 HoldPct = FMath::Clamp(FMath::RoundToInt(Energy->GetHoldChargeAlpha() * 100.f), 0, 100);
+                        ChargeLine += FString::Printf(TEXT(" · 蓄力 %d%%"), HoldPct);
+                    }
+                    else if (bEnergySemiBadge)
+                    {
+                        ChargeLine += TEXT(" · 长按1.5s齐射");
+                    }
+                    AmmoName += AmmoName.IsEmpty() ? ChargeLine : (TEXT("\n") + ChargeLine);
+                }
+            }
         }
         if (Character && Model && !Character->GetPendingAmmoType().IsEmpty())
         {
@@ -740,12 +815,8 @@ void UColdSteelAmmoReadout::Refresh(const AFPSGAMECharacter* Character, const UC
             Character ? Character->GetMagazineCapacity() : 0,
             Character && Character->IsReloading(),
             bEquipped);
-        // Surface selectable fire mode cleanly in the header badge when no higher-priority alert overrides it.
-        if (bEquipped && !FireModeHint.IsEmpty() && AlertLevel == 0 && !(Character && Character->IsReloading()))
-        {
-            const FString CompactHint = FireModeHint.Replace(TEXT(" 切换"), TEXT(""));
-            SetModeBadge(CompactHint, ColdSteelUI::HUDGoldLight, ColdSteelUI::HUDGoldRim);
-        }
+        // Steady-state fire-mode badge lives independently from transient ammo/reload alerts to prevent 20Hz flicker and alert-swap blinking.
+        SetFireModeBadge(false, bEquipped ? FireModeHint : FString(), bFireModeAutomatic, bEnergySemiBadge);
         SetTextIfChanged(MagazineLabel, TEXT("弹匣"));
         if (Character && Item && Character->HasInventoryWeapon() && Character->HasInfiniteReserveAmmo())
         {

@@ -96,17 +96,27 @@ private:
 
     void SetTextIfChanged(UTextBlock* Block,const FString& Value);
     void SetColorIfChanged(UTextBlock* Block,const FLinearColor& Color);
+    void SetBadge(UBorder* Badge,UTextBlock* TextBlock,FString& CachedText,FLinearColor& CachedBorder,const FString& Label,const FLinearColor& TextCol,const FLinearColor& BorderCol);
     void SetModeBadge(const FString& Label,const FLinearColor& TextCol,const FLinearColor& BorderCol);
+    void SetFireModeBadge(bool bOffhand,const FString& Label,bool bAutomatic,bool bEnergySemi=false);
     void SetCapacityReadout(const FString& Suffix);
     void SetAmmoProgress(bool bShow,float Ratio,uint8 InAlertLevel,bool bReloading=false);
     void SetCurrentLargeMode(bool bLarge);
     // Appended transient widgets for P0 Cold Steel frosted glass & hierarchy upgrade.
     UPROPERTY(Transient) TObjectPtr<class UBackgroundBlur> SurfaceBlur;
+    UPROPERTY(Transient) TObjectPtr<UBorder> FireModeBadge;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> FireModeBadgeText;
+    UPROPERTY(Transient) TObjectPtr<UBorder> OffhandFireModeBadge;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> OffhandFireModeBadgeText;
     UPROPERTY(Transient) TObjectPtr<UBorder> ModeBadge;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> ModeBadgeText;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> CapacityText;
     UPROPERTY(Transient) TObjectPtr<class USizeBox> AmmoBarSize;
     UPROPERTY(Transient) TObjectPtr<class UNativeWidgetHost> AmmoBarHost;
+    FString LastFireModeBadgeText;
+    FLinearColor LastFireModeBadgeBorder=FLinearColor::Transparent;
+    FString LastOffhandFireModeBadgeText;
+    FLinearColor LastOffhandFireModeBadgeBorder=FLinearColor::Transparent;
     FString LastModeBadgeText;
     FLinearColor LastModeBadgeBorder=FLinearColor::Transparent;
     uint8 AlertLevel=0;

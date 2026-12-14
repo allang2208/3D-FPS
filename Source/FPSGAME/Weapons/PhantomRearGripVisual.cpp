@@ -15,6 +15,7 @@
 #include "M16Attachments.h"
 #include "AKMSovietCalibration.h"
 #include "AKMBodyExterior.h"
+#include "M4EnergyAccelerator.h"
 #include "DanWesson715FittedParts.h"
 #include "PistolGripSurface.h"
 #include "RSH12HeavyGrip.h"
@@ -42,6 +43,8 @@ UWeaponGripProfile* AFPSGAMECharacter::M24MeleeHandProfile(UWeaponGripProfile* S
 
 void AFPSGAMECharacter::SetGunsmithRearGrip(const FString& Variant, const FGunsmithWeapon* Weapon, const FString& GripBody)
 {
+    if (!M4EnergyAccelerator::InstalledOn(AKMViewmodel))
+        M4EnergyAccelerator::ConfigureRearGripExtension(this, AKMViewmodel, RearGripAttachment, Variant, false);
     if(M249WeaponAssets::Matches(AKMViewmodel))
     {
         RearGripAttachment=M249Attachments::Configure(this,AKMViewmodel,RearGripAttachment,Variant,bInventoryWeaponReady&&M249Attachments::IsRearGrip(Variant));
@@ -139,10 +142,12 @@ void AFPSGAMECharacter::SetGunsmithRearGrip(const FString& Variant, const FGunsm
     {
         const TCHAR* Family=bUseQBZ191?TEXT("QBZ191"):AKMSoviet::Matches(Rifle)?TEXT("AKM"):TEXT("M4");
         const FString Path=Grip416?AR416Furniture::MeshPath(ActiveInventoryWeaponDefinition,Variant):LMG201WeaponAssets::Matches(Rifle)?LMG201Attachments::MeshPath(Variant):PKMLowpolyWeaponAssets::Matches(Rifle)?PKMAttachments::MeshPath(Variant):A762WeaponAssets::Matches(Rifle)?A762Attachments::MeshPath(Variant):bUseM16?M16Attachments::MeshPath(Variant):StableGrip
-            ?FString::Printf(TEXT("/Game/Weapons/StableAntiSlipRearGrip/Selected91727/%s/SM_StableAntiSlipRearGrip.SM_StableAntiSlipRearGrip"),Family)
+            ?FString::Printf(TEXT("/Game/Weapons/StableRearGripV2_20261214/%s/SM_%s_StableAntiSlipRearGrip.SM_%s_StableAntiSlipRearGrip"),Family,Family,Family)
             :BalancedGrip
                 ?(FCString::Strcmp(Family,TEXT("M4"))==0
-                    ?FString(TEXT("/Game/Weapons/RearGripFinish20260913/M4/balanced/Seam20260914/SM_BalancedRearGrip.SM_BalancedRearGrip"))
+                    ?(M4EnergyAccelerator::InstalledOn(Rifle)
+                        ?FString(M4EnergyAccelerator::BalancedRearGripMeshPath)
+                        :FString(TEXT("/Game/Weapons/RearGripFinish20260913/M4/balanced/Seam20260914/SM_BalancedRearGrip.SM_BalancedRearGrip")))
                     :FString::Printf(TEXT("/Game/Weapons/RearGripFinish20260913/%s/balanced/SM_BalancedRearGrip.SM_BalancedRearGrip"),Family))
                 :FString::Printf(TEXT("/Game/Weapons/RearGripFinish20260913/%s/phantom/SM_PhantomRearGrip.SM_PhantomRearGrip"),Family);
         if(auto* GripMesh=LoadObject<UStaticMesh>(nullptr,*Path))
@@ -158,6 +163,7 @@ void AFPSGAMECharacter::SetGunsmithRearGrip(const FString& Variant, const FGunsm
             RearGripAttachment->SetStaticMesh(GripMesh);
             if(Falcon)
             {
+                RearGripAttachment->AttachToComponent(Rifle,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));
                 RearGripAttachment->SetFirstPersonPrimitiveType(Rifle->FirstPersonPrimitiveType);
                 RearGripAttachment->SetOnlyOwnerSee(Rifle->bOnlyOwnerSee);
                 RearGripAttachment->SetOwnerNoSee(Rifle->bOwnerNoSee);
@@ -177,4 +183,5 @@ void AFPSGAMECharacter::SetGunsmithRearGrip(const FString& Variant, const FGunsm
                 if(Asset->GetMaterials().IsValidIndex(M)&&IsFactoryRearGrip(Asset->GetMaterials()[M].MaterialSlotName))
                     Rifle->ShowMaterialSection(M,S,!Enabled,L);
             }
+    M4EnergyAccelerator::ConfigureRearGripExtension(this, Rifle, RearGripAttachment, Enabled ? Variant : FString(), bInventoryWeaponReady && bUsingM4Infima);
 }

@@ -275,6 +275,8 @@ public:
         TSharedPtr<FGunTrajectory> Trajectory;
         uint32 Sequence=0;
         int32 Rounds=1;
+        bool bEnergySemiDischarge=false;
+        uint8 EnergyChargeStacks=0;
         double At=0.,Expires=0.,ReadyAt=0.;
     };
     const FGenericLaunch* FindGenericLaunch(const FColdSteelNetHitReport& Report,const APawn* Pawn) const;

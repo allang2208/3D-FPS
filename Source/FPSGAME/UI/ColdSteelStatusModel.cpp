@@ -204,8 +204,12 @@ float UColdSteelStatusModel::Derived(FName Key) const
     if (Key == TEXT("atk"))
     {
         const auto Melee=ColdSteelMelee::EquippedModifiers(this);
+        double FirearmAtkMul=1.;
+        if(const auto* Firearm=ActiveProductionTool()?nullptr:ActiveFirearm())
+            if(const auto* G=GetGameInstance()?GetGameInstance()->GetSubsystem<UGunsmithSystem>():nullptr)
+                FirearmAtkMul=G->Calculate(Firearm->Definition,G->Installed(*Firearm)).FirearmPhysicalAttackMultiplier;
         const double Attack=AdjustCombatStat(Key,S.Atk+CoreCombatFormula::Round(EquipmentBonus(Key)))*RuneboundHammer::AttackMultiplier(Current,Key);
-        return (Attack+Melee.PhysicalAttackAdd)*Melee.PhysicalAttackMultiplier;
+        return (Attack+Melee.PhysicalAttackAdd)*Melee.PhysicalAttackMultiplier*FirearmAtkMul;
     }
     const auto IsDefenseItemActive=[&](const FColdSteelItem& Item)
     {

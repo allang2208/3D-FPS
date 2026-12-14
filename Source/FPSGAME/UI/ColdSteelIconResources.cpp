@@ -42,6 +42,8 @@
 #include "../Weapons/AKMRedRidge.h"
 #include "../Weapons/A762EMRail.h"
 #include "../Weapons/A762Amethyst.h"
+#include "../Weapons/M4FrostArcane.h"
+#include "../Weapons/M4EnergyAccelerator.h"
 #include "../Weapons/AKMBodyExterior.h"
 #include "../Weapons/M24Attachments.h"
 #include "../Weapons/M24Bipod.h"
@@ -245,6 +247,44 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                 Add(A762Amethyst::MuzzleFlashMaterialPath,false);
                 Add(A762Amethyst::VentMistMaterialPath,false);
                 Add(A762Amethyst::ReloadChimeSoundPath,false);
+                continue;
+            }
+            if(D==M4FrostArcane::Weapon && Part.Key==M4FrostArcane::Slot && Key==M4EnergyAccelerator::Id)
+            {
+                Add(M4EnergyAccelerator::MeshPath,true);
+                Add(M4EnergyAccelerator::DischargeBurstMeshPath,false);
+                Add(M4EnergyAccelerator::DischargeBurstMatPath,false);
+                Add(M4EnergyAccelerator::RailTrailMeshPath,false);
+                Add(M4EnergyAccelerator::RailTrailMatPath,false);
+                Add(M4EnergyAccelerator::ChargeStartSoundPath,false);
+                Add(M4EnergyAccelerator::ChargeMidSoundPath,false);
+                Add(M4EnergyAccelerator::ChargeEndSoundPath,false);
+                Add(M4EnergyAccelerator::ChargeStart3DSoundPath,false);
+                Add(M4EnergyAccelerator::ChargeMid3DSoundPath,false);
+                Add(M4EnergyAccelerator::ChargeEnd3DSoundPath,false);
+                Add(M4EnergyAccelerator::DischargeFireSoundPath,false);
+                Add(M4EnergyAccelerator::DischargeFire3DSoundPath,false);
+                const FString RearGrip=Parts.FindRef(TEXT("reargrip"));
+                if(RearGrip==TEXT("balanced_reargrip"))
+                    Add(M4EnergyAccelerator::BalancedRearGripMeshPath,true);
+                else if(const TCHAR* ExtPath=M4EnergyAccelerator::ResolveRearGripExtensionPath(RearGrip))
+                    Add(ExtPath,true);
+                continue;
+            }
+            if(D==M4FrostArcane::Weapon && Part.Key==M4FrostArcane::Slot && Key==M4FrostArcane::Id)
+            {
+                Add(M4FrostArcane::MeshPath,true);
+                Add(M4FrostArcane::CryoSmokeMaterialPath,false);
+                Add(M4FrostArcane::CryoSmokeStreamNiagaraPath,false);
+                Add(M4FrostArcane::VentMistMaterialPath,false);
+                Add(M4FrostArcane::MistCardMeshPath,false);
+                Add(M4FrostArcane::CryoMist6WayAPath,false);
+                Add(M4FrostArcane::CryoMist6WayBPath,false);
+                Add(M4FrostArcane::IceShardMeshPath,false);
+                Add(M4FrostArcane::IceShardMaterialPath,false);
+                Add(M4FrostArcane::IceShardTrailMeshPath,false);
+                Add(M4FrostArcane::IceShardTrailMaterialPath,false);
+                Add(M4FrostArcane::ImpactBurstMaterialPath,false);
                 continue;
             }
             if(D==AKMRedRidge::Weapon && Part.Key==AKMRedRidge::Slot && Key==AKMBlackFalcon::Id)
@@ -626,10 +666,11 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                     if(Key==TEXT("qr_performance"))Add(TEXT("/Game/Weapons/QRPerformanceStock/Meshy20260913/")+Family+TEXT("/SM_PerformanceStock"));
                     if(Key==TEXT("core_stock"))Add(TEXT("/Game/Weapons/CoreStock20260914/Meshy0914005605/")+Family+TEXT("/SM_CoreStock"));
                     if(Key==TEXT("tactical_telescopic"))Add(TEXT("/Game/Weapons/TacticalTelescopicStock20260914/")+Family+TEXT("/SM_TacticalTelescopicStock"));
+                    if(D==M4EnergyAccelerator::Weapon&&Key==M4EnergyAccelerator::StockId)Add(M4EnergyAccelerator::StockMeshPath,true);
                 }
                 if(Part.Key==TEXT("reargrip"))
                 {
-                    Add(TEXT("/Game/Weapons/StableAntiSlipRearGrip/Selected91727/")+Family+TEXT("/SM_StableAntiSlipRearGrip"));
+                    Add(FString::Printf(TEXT("/Game/Weapons/StableRearGripV2_20261214/%s/SM_%s_StableAntiSlipRearGrip"),*Family,*Family));
                     Add(TEXT("/Game/Weapons/RearGripFinish20260913/")+Family+TEXT("/balanced/SM_BalancedRearGrip"));
                     Add(TEXT("/Game/Weapons/RearGripFinish20260913/")+Family+TEXT("/phantom/SM_PhantomRearGrip"));
                     if(D==TEXT("ue_m4a1"))Add(TEXT("/Game/Weapons/RearGripFinish20260913/M4/balanced/Seam20260914/SM_BalancedRearGrip"));
@@ -638,6 +679,10 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
             if(Key==TEXT("tactical_vertical")&&!(D==AKMRedRidge::Weapon&&AKMBlackFalcon::TacticalUnlocked(Parts)))
                 Add(TEXT("/Game/Weapons/TacticalVerticalForegrip20260919/")+Family+TEXT("/SM_TacticalVerticalForegrip"));
             if(Key==TEXT("tactical_suppressor"))Add(D==TEXT("ue_ash12")?FString(ASH12WeaponAssets::TacticalSuppressorMeshPath):TacticalSuppressorAssets::MeshPath(*Family));
+            if(D==M4EnergyAccelerator::Weapon&&M4EnergyAccelerator::IsEnergyMagazineId(Key))
+            {
+                Add(M4EnergyAccelerator::ResolveMagazineMeshPath(Key),true);
+            }
             if(Key==TEXT("ext_mag"))
             {
                 if(D==TEXT("ue_akm"))Add(TEXT("/Game/Weapons/ExtMagContinuity20260919/SM_ExtMag_AKM40_Continuous"));

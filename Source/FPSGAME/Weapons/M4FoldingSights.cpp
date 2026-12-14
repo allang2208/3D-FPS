@@ -1,6 +1,7 @@
 #include "LMG201WeaponAssets.h"
 #include "../FPSGAMECharacter.h"
 #include "A762WeaponAssets.h"
+#include "M4FrostArcane.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -10,7 +11,7 @@ namespace M4Sights
 {
     bool UsesLegacyM4Heads(const USkeletalMesh* Mesh)
     {
-        return Mesh && Mesh->GetPathName() == TEXT("/Game/Weapons/M4HK416Replica/SK_M4_FoldingSights_HK416.SK_M4_FoldingSights_HK416");
+        return M4FrostArcane::MatchesMesh(Mesh);
     }
     // Generated from the actual source mesh in folding-sights.json. Component-space cm.
     const FVector Hinges[]={{4.81653735,-17.89975911,1.09246466},{4.81410958,-49.31282997,1.17446287}};

@@ -15,6 +15,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/SkeletalMesh.h"
 #include "Animation/AnimSequence.h"
+#include "M4EnergyAccelerator.h"
 
 void AFPSGAMECharacter::InitializeCantedGripAnimations()
 {
@@ -88,6 +89,7 @@ void AFPSGAMECharacter::SetCantedForegrip(bool bEnabled)
     const FTransform Mount(FRotationMatrix::MakeFromXZ(Forward,Up).ToQuat(),Rear.GetLocation()+Forward*27.f-Up*8.05f);
     CantedForegrip->SetRelativeTransform(Mount.GetRelativeTransform(Root));
     CantedForegrip->SetVisibility(true);
+    M4EnergyAccelerator::FitForegrip(AKMViewmodel, CantedForegrip, M4EnergyAccelerator::EForegripSeat::Canted);
 }
 
 bool AFPSGAMECharacter::HasCantedForegrip() const

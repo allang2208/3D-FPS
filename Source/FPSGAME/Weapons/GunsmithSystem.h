@@ -147,12 +147,13 @@ struct FGunsmithStats
     FShieldModifiers Shield;
     FWeaponHandling Handling;
     double ADS=0.3, ADSPercent=0, ADSSeconds=0, Recoil=100, Shake=100, RecoilMultiplier=1, ShakeMultiplier=1, StabilityMultiplier=1;
-    // 武器自带的稳定系数（1 = 参考枪）：连点扩散增速/上限、移动与滞空的后坐力放大。
-    double SpreadGrowth=1, RecoilLoad=1;
+    // 武器自带的稳定系数（1 = 参考枪）：连点扩散增速/上限、移动与滞空的后坐力放大、水平后坐力缩放。
+    double SpreadGrowth=1, RecoilLoad=1, HorizontalRecoil=1;
     // 空仓换弹时长系数（1 = 不调整）。小于 1 时动作按比例加速播放，不裁剪动画。
     double EmptyReloadMult=1;
     double M24BoltDurationScale=1.;
     double FirearmPhysicalDamageMultiplier=1.;
+    double FirearmPhysicalAttackMultiplier=1.;
     double FirearmArmorPenetration=0.;
     bool bSemiAutoOnly=false;
     double FirearmCriticalDamageBonus=0, CriticalStunSeconds=0;
@@ -192,6 +193,7 @@ struct FGunsmithOption
     double ADS=0, ADSSeconds=0, Recoil=1, Shake=1, Stability=1, Speed=1, Interval=1, Spread=1, Range=1, Reload=1, EmptyReload=1;
     int32 Magazine=0;
     double FirearmPhysicalDamageMultiplier=1.;
+    double FirearmPhysicalAttackMultiplier=1.;
     double FirearmArmorPenetration=0.;
     bool bSemiAutoOnly=false;
     double FirearmCriticalDamageBonus=0, CriticalStunSeconds=0;

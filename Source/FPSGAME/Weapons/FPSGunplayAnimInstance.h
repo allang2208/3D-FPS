@@ -82,6 +82,9 @@ public:
     UPROPERTY(Transient) TObjectPtr<UWeaponGripProfile> GripProfile;
     // Action-specific registration can retain its contact while idle/ADS use another grip.
     UPROPERTY(Transient) TObjectPtr<UWeaponGripProfile> ActionGripProfile;
+    // Procedural right-thumb rifle fire-selector flick (0 deg wrist/hand twist).
+    float FireSelectorThumbWeight = 0.0f;
+    FQuat FireSelectorThumbDelta[3] = { FQuat::Identity, FQuat::Identity, FQuat::Identity };
 protected:
     virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override;
     virtual void DestroyAnimInstanceProxy(FAnimInstanceProxy* Proxy) override;

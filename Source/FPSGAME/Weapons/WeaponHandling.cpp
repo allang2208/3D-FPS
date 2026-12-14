@@ -72,7 +72,7 @@ float FWeaponHandling::ADSHorizontalDegrees(int32 ShotIndex) const
 {
     // Repeatable lateral recoil, not random projectile spread. Positive yaw is right.
     static constexpr float Degrees[]={.18f,.24f,-.30f,-.36f,.42f,.48f,-.54f,-.60f,.60f};
-    return Degrees[FMath::Max(0,ShotIndex)%UE_ARRAY_COUNT(Degrees)]*RecoilScale;
+    return Degrees[FMath::Max(0,ShotIndex)%UE_ARRAY_COUNT(Degrees)]*RecoilScale*HorizontalRecoilScale;
 }
 float FWeaponHandling::MaxHorizontalDegrees() const
 {

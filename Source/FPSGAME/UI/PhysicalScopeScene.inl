@@ -83,6 +83,8 @@ struct FPhysicalScopeScene
     }
     void RestoreGlass()
     {
+        if(auto* Pawn=CapturedPawn.Get())
+            Pawn->SyncPhysicalScopeBezelAperture(FVector2D(0.5,0.5),FVector2D::ZeroVector,0.f,false);
         if(auto* Optic=BoundOptic.Get();Optic&&PhysicalScopeScene::MeshAsset(Optic)==BoundAsset.Get())
         {
             if(GlassSlot!=INDEX_NONE&&Optic->GetMaterial(GlassSlot)==Lens)Optic->SetMaterial(GlassSlot,OriginalGlass.Get());
@@ -172,6 +174,32 @@ struct FPhysicalScopeScene
             if(!FSceneView::ProjectWorldToScreen(Edge,View,VP,Pixel)){RestoreGlass();return;}
             const FVector2D Offset=(Pixel-ScreenCenter)*FPCorrection;
             Radius=FMath::Max(Radius,FMath::Max(FMath::Abs(Offset.X),FMath::Abs(Offset.Y)));
+        }
+        // Project exact optical glass center and inner glass-to-bezel radius (before RT safety padding
+        // and without LPVO housing CaptureRadiusScale inflation) so M_ScopePeripheralOptics softens
+        // ONLY the 3D metal bezel ring & outer peripheral field with zero interior reticle blur.
+        {
+            const FVector GlassCenter=Optic.Center+GlassOffset;
+            FVector2D CenterPx,PxR,PxU;
+            bool bApValid=!Peakwatch
+                && FSceneView::ProjectWorldToScreen(GlassCenter,View,VP,CenterPx)
+                && FSceneView::ProjectWorldToScreen(GlassCenter+Optic.Right*Optic.Radius.X,View,VP,PxR)
+                && FSceneView::ProjectWorldToScreen(GlassCenter+Optic.Up*Optic.Radius.Y,View,VP,PxU);
+            if(bApValid)
+            {
+                const FVector2D CenteredPx=ScreenCenter+(CenterPx-ScreenCenter)*FPCorrection;
+                const double RadXPx=FMath::Max(8.0,((PxR-CenterPx)*FPCorrection).Size());
+                const double RadYPx=FMath::Max(8.0,((PxU-CenterPx)*FPCorrection).Size());
+                const FVector2D CenterUV((CenteredPx.X-View.Min.X)/FMath::Max(1,View.Width()),
+                                         (CenteredPx.Y-View.Min.Y)/FMath::Max(1,View.Height()));
+                const FVector2D RadiusUV(RadXPx/FMath::Max(1,View.Width()),
+                                         RadYPx/FMath::Max(1,View.Height()));
+                Pawn->SyncPhysicalScopeBezelAperture(CenterUV,RadiusUV,Alpha,true);
+            }
+            else
+            {
+                Pawn->SyncPhysicalScopeBezelAperture(FVector2D(0.5,0.5),FVector2D::ZeroVector,0.f,false);
+            }
         }
         Radius*=1.08;
         const float DisplayPower=Pawn->GetPhysicalScopeMagnification();
@@ -355,6 +383,8 @@ struct FPhysicalScopeScene
         Lens->SetScalarParameterValue(TEXT("ReticleStyle"),static_cast<float>(Optic.Style));
         Lens->SetVectorParameterValue(TEXT("BowDrawState"),Optic.BowDrawState);
         Lens->SetScalarParameterValue(TEXT("BowRelease"),Optic.BowRelease);
+        if(!Peakwatch)
+            Lens->SetVectorParameterValue(TEXT("EyeboxDynamics"),Pawn->GetScopeEyeboxDynamics());
         // Alpha also gates binding. Once the bow glass is in view, a translucent
         // crossfade would show the unmagnified world through its magnified image.
         Lens->SetScalarParameterValue(TEXT("LensBlend"),Peakwatch?1.f:Alpha);

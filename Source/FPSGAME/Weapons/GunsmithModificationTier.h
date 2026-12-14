@@ -14,6 +14,8 @@
 #include "AKMBodyExterior.h"
 #include "A762EMRail.h"
 #include "A762Amethyst.h"
+#include "M4FrostArcane.h"
+#include "M4EnergyAccelerator.h"
 
 enum class EGunsmithModificationTier : uint8 { Common, Special, Legendary };
 namespace ColdSteelModification
@@ -28,6 +30,12 @@ inline EGunsmithModificationTier Tier(const FString& Weapon,const FString& SlotK
         return EGunsmithModificationTier::Legendary;
     if (Weapon == A762EMRail::Weapon && SlotKey == A762EMRail::Slot && (Id == A762EMRail::Id || Id == A762Amethyst::Id))
         return EGunsmithModificationTier::Legendary;
+    if (Weapon == M4FrostArcane::Weapon && SlotKey == M4FrostArcane::Slot && (Id == M4FrostArcane::Id || Id == M4EnergyAccelerator::Id))
+        return EGunsmithModificationTier::Legendary;
+    if (Weapon == M4EnergyAccelerator::Weapon
+        && ((SlotKey == TEXT("stock") && Id == M4EnergyAccelerator::StockId)
+            || (SlotKey == TEXT("magazine") && (Id == M4EnergyAccelerator::MagazineId || Id == M4EnergyAccelerator::ExtMagazineId))))
+        return EGunsmithModificationTier::Special;
     if(Weapon==PojunGrip::Weapon&&SlotKey==TEXT("grip")&&Id==PojunGrip::Part)return EGunsmithModificationTier::Special;
     if(SlotKey==TEXT("underbarrel")&&Id==LMGStabilityGrip::Id&&LMGStabilityGrip::Supports(Weapon))
         return EGunsmithModificationTier::Special;

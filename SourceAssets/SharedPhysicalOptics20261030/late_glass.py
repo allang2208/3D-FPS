@@ -76,6 +76,13 @@ def set_picture_shader(material, code):
                 raise RuntimeError('Cannot bind engraving exposure '+str(name))
         if not library.connect_material_expressions(inverse,'',picture,'InkExposure'):
             raise RuntimeError('Cannot connect engraving exposure')
+    if 'EyeboxDynamics' not in input_names(picture):
+        pins=list(picture.get_editor_property('inputs'))
+        picture.set_editor_property('inputs',pins+[input_pin('EyeboxDynamics')])
+        eyebox=library.create_material_expression(material,u.MaterialExpressionVectorParameter)
+        eyebox.set_editor_properties(dict(parameter_name='EyeboxDynamics',default_value=u.LinearColor(0.0,0.0,0.0,1.0)))
+        if not library.connect_material_expressions(eyebox,'RGBA',picture,'EyeboxDynamics'):
+            raise RuntimeError('Cannot bind EyeboxDynamics')
     palette=shape_path.with_name('ReticleInk.hlsl').read_text(encoding='utf8')
     picture.set_editor_property('code',code.replace('// @include ReticleInk.hlsl',palette))
     # Select the physical rear element in the same space as LensCenter.

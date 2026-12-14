@@ -16,6 +16,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "Animation/AnimSequence.h"
 #include "VerticalGripAnimationFamily.h"
+#include "M4EnergyAccelerator.h"
 
 void AFPSGAMECharacter::InitializeVerticalGripAnimations()
 {
@@ -96,6 +97,7 @@ void AFPSGAMECharacter::SetVerticalForegrip(bool bEnabled)
     const FTransform Mount(FRotationMatrix::MakeFromXZ(Forward,Up).ToQuat(),Rear.GetLocation()+Forward*27.f-Up*8.05f);
     VerticalForegrip->SetRelativeTransform(Mount.GetRelativeTransform(Root));
     VerticalForegrip->SetVisibility(true);
+    M4EnergyAccelerator::FitForegrip(AKMViewmodel, VerticalForegrip, M4EnergyAccelerator::EForegripSeat::Vertical);
 }
 
 bool AFPSGAMECharacter::HasVerticalForegrip() const

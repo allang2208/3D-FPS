@@ -4,6 +4,8 @@
 #include "../Weapons/AKMRedRidge.h"
 #include "../Weapons/A762EMRail.h"
 #include "../Weapons/A762Amethyst.h"
+#include "../Weapons/M4EnergyAccelerator.h"
+#include "../Weapons/M4EnergyAcceleratorComponent.h"
 #include "../Weapons/Bow/EclipseBowMark.h"
 #include "../Weapons/PojunGrip.h"
 #include "../Weapons/Kukri/KukriWeaponComponent.h"
@@ -284,6 +286,7 @@ FColdSteelSkillShot ColdSteelSkills::Snapshot(AActor* Shooter,const FColdSteelIt
                         &&Installed.FindRef(A762EMRail::Slot)==A762EMRail::Id;
                     Shot.bA762AmethystEnergy=I->Definition==A762Amethyst::Weapon
                         &&Installed.FindRef(A762Amethyst::Slot)==A762Amethyst::Id;
+                    Shot.bM4EnergyAccelerator=M4EnergyAccelerator::IsInstalledParts(I->Definition,Installed);
                     Shot.ArmorPenetration=FMath::Clamp(Shot.ArmorPenetration+float(Stats.FirearmArmorPenetration),0.f,1.f);
                     Shot.CriticalDamageBonus+=float(Stats.FirearmCriticalDamageBonus);
                     Shot.FirearmCriticalStunSeconds=float(Stats.CriticalStunSeconds);
@@ -502,6 +505,17 @@ float ColdSteelSkills::ApplyHit(AActor* Shooter,const FHitResult& Hit,float Dama
         if(AmethystShooter&&Contact.bKilled)
         {
             A762Amethyst::HandleBulletKill(AmethystShooter,M,Hit.GetActor());
+        }
+        if(Shot.bM4EnergyAccelerator&&!Shot.bMelee&&!Shot.bMeleeStrike
+            &&!Shot.bRicochet&&Shooter->HasAuthority()&&(Applied>0.f||(Result?Result->bKilled:Receipt.bKilled)))
+        {
+            if(auto* Energy=Shooter->FindComponentByClass<UM4EnergyAcceleratorComponent>())
+            {
+                if(Shot.bM4EnergySemiAuto)
+                    Energy->NotifySemiAutoShotHitEnemy(Shot.FireSequence);
+                else if(Applied>0.f)
+                    Energy->AddChargeStackAuthority();
+            }
         }
         BashImpact.Confirm(Applied);
         if(bTorchContact)

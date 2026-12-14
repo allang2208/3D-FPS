@@ -1,5 +1,6 @@
 #include "StatusEffectsHUD.h"
 #include "StatusEffectIconPainter.h"
+#include "../Weapons/M4EnergyAccelerator.h"
 #include "ColdSteelMeterPresentation.h"
 #include "ColdSteelUIStyle.h"
 #include "ColdSteelHUDLayout.h"
@@ -35,7 +36,7 @@ void SetText(UTextBlock* Label,const FString& Value)
 {const auto Text=FText::FromString(Value);if(!Label->GetText().EqualTo(Text))Label->SetText(Text);}
 FString CompactTime(const FStatusEffectView& V,float Remaining)
 {
- if(V.Persistent)return V.DurationText==TEXT("本次地牢")?TEXT("本轮"):TEXT("持续");
+ if(V.Persistent)return V.DurationText==TEXT("本次地牢")?TEXT("本轮"):V.DurationText==TEXT("半自动待发")?TEXT("待发"):TEXT("持续");
  if(V.Battles>=0)return FString::Printf(TEXT("%d场"),V.Battles);
  const int32 Seconds=FMath::CeilToInt(FMath::Max(0.f,Remaining));
  return Seconds>=60?FString::Printf(TEXT("%d:%02d"),Seconds/60,Seconds%60):FString::Printf(TEXT("%ds"),Seconds);
@@ -109,7 +110,13 @@ void UStatusEffectTile::Update(const FStatusEffectView& V)
    SetText(Icon,V.Icon);
    CastChecked<UCanvasPanelSlot>(Icon->Slot)->SetPosition({V.Stacks>=0?0.:8.,5});
   }
-  SetText(StackText,V.Stacks>=100?TEXT("99+"):FString::FromInt(V.Stacks));
+  const bool ThreeDigits=V.Stacks==100;
+  SetText(StackText,V.Stacks>100?TEXT("99+"):FString::FromInt(V.Stacks));
+  if(auto* BadgeSlot=Cast<UCanvasPanelSlot>(StackBadge->Slot))
+  {
+   BadgeSlot->SetPosition(ThreeDigits?FVector2D(44,3):FVector2D(49,3));
+   BadgeSlot->SetSize(ThreeDigits?FVector2D(26,17):FVector2D(21,17));
+  }
   StackBadge->SetVisibility(V.Stacks>=0?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
   DisplaySecond=INDEX_NONE;bExpiryWarning=false;TimeText->SetColorAndOpacity(ColdSteelUI::TextSecondary);
   if(!IsTimed())SetText(TimeText,CompactTime(View,View.Remaining));
@@ -150,6 +157,13 @@ int32 UStatusEffectTile::NativePaint(const FPaintArgs& Args,const FGeometry& G,c
    FSlateDrawElement::MakeLines(Out,++Result,G.ToPaintGeometry(),Ring,ESlateDrawEffect::None,Fill*Tint,true,1.15f);
   }
   else Result=ColdSteelUI::PaintResourceMeter(G,Out,Result+1,{5,76},{62,4},ProgressAt(Now),Fill,Deep,ColdSteelUI::Border,Tint);
+ }
+ else if(View.Type==TEXT("m4EnergyCharge")&&View.Stacks>0)
+ {
+  const float Ratio=FMath::Clamp(float(View.Stacks)/float(M4EnergyAccelerator::MaxChargeStacks),0.f,1.f);
+  const auto Fill=FMath::Lerp(View.Color,ColdSteelUI::TextPrimary,View.Stacks>=M4EnergyAccelerator::MaxChargeStacks?.42f:.20f);
+  auto Deep=View.Color*.38f;Deep.A=1.f;
+  Result=ColdSteelUI::PaintResourceMeter(G,Out,Result+1,{5,76},{62,4},Ratio,Fill,Deep,ColdSteelUI::Border,Tint);
  }
  return Result;
 }
@@ -289,11 +303,23 @@ void UStatusEffectsHUD::ShowTip(UStatusEffectTile* Tile)
  if(HoverTile.Get()!=Tile){TipLeaveTime=0;TipScroll->SetScrollOffset(0);}
  HoverTile=Tile;const auto& V=Tile->View;
  SetText(TipTitle,V.Name);SetText(TipDescription,V.Description);
- SetText(TipStacks,V.Stacks>=0?FString::Printf(TEXT("层数／次数：×%d"),V.Stacks):TEXT(""));
- TipStacks->SetVisibility(V.Stacks>=0?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
- const FString Duration=V.Persistent?(V.DurationText.IsEmpty()?TEXT("持续至来源结束"):V.DurationText):
-  V.Battles>=0?FString::Printf(TEXT("剩余 %d 场"),V.Battles):FString::Printf(TEXT("剩余 %s · 总时长 %.0f 秒"),*CompactTime(V,V.Remaining),V.Duration);
- SetText(TipTime,Duration);Tooltip->SetVisibility(ESlateVisibility::Visible);PositionTip();
+ if(V.Type==TEXT("m4EnergyCharge"))
+ {
+  const FString BonusText=M4EnergyAccelerator::FormatChargeBonusPercent(V.Stacks);
+  SetText(TipStacks,FString::Printf(TEXT("层数／增伤：×%d / %d（半自动伤害 +%s%%）"),V.Stacks,M4EnergyAccelerator::MaxChargeStacks,*BonusText));
+  TipStacks->SetVisibility(ESlateVisibility::HitTestInvisible);
+  SetText(TipTime,FString::Printf(TEXT("持续时间：无限（%s · 命中/切枪/死亡清空 · 空枪留半）"),
+   V.DurationText==TEXT("半自动待发")?TEXT("半自动齐射待发"):TEXT("全自动充能中")));
+ }
+ else
+ {
+  SetText(TipStacks,V.Stacks>=0?FString::Printf(TEXT("层数／次数：×%d"),V.Stacks):TEXT(""));
+  TipStacks->SetVisibility(V.Stacks>=0?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
+  const FString Duration=V.Persistent?(V.DurationText.IsEmpty()?TEXT("持续至来源结束"):V.DurationText):
+   V.Battles>=0?FString::Printf(TEXT("剩余 %d 场"),V.Battles):FString::Printf(TEXT("剩余 %s · 总时长 %.0f 秒"),*CompactTime(V,V.Remaining),V.Duration);
+  SetText(TipTime,Duration);
+ }
+ Tooltip->SetVisibility(ESlateVisibility::Visible);PositionTip();
 }
 void UStatusEffectsHUD::PositionTip()
 {

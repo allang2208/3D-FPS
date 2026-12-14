@@ -16,6 +16,7 @@
 #include "WeaponArmIdleHandoffNode.h"
 #include "M24BipodBoltStabilizeNode.h"
 #include "Super90SupportArmNode.h"
+#include "RifleFireSelectorNode.h"
 
 // Apply cartridge visibility after blending so a partially loaded cylinder
 // never gains live rounds from the idle pose. Baked extraction stays intact.
@@ -163,6 +164,7 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
     FWeaponGripProfileNode DualAimReferenceProfile;
     FPistolDualAimNode DualAim;
     FSteelGauntletPoseNode SteelGauntletPose;
+    FRifleFireSelectorNode RifleFireSelector;
     FSuper90SupportArmNode Super90SupportArm;
     FLoneLeftHandMirrorNode LoneLeftHandMirror;
     // GripLayer56: one layer per channel, before the channels are blended.
@@ -197,14 +199,15 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
         DualAimReferenceProfile.Source.SetLinkNode(&DualAimReference);
         DualAim.Reference.SetLinkNode(&DualAimReferenceProfile);
         SteelGauntletPose.Source.SetLinkNode(&DualAim);
-        Super90SupportArm.Source.SetLinkNode(&SteelGauntletPose);
+        RifleFireSelector.Source.SetLinkNode(&SteelGauntletPose);
+        Super90SupportArm.Source.SetLinkNode(&RifleFireSelector);
         LoneLeftHandMirror.Source.SetLinkNode(&Super90SupportArm);
     }
 
     virtual FAnimNode_Base* GetCustomRootNode() override { return &LoneLeftHandMirror; }
     virtual void GetCustomNodes(TArray<FAnimNode_Base*>& Nodes) override
     {
-        Nodes.Append({&Idle, &Sprint, &SprintLoop, &SprintMotionBlend, &SprintBlend, &Aim, &Action, &AimBlend, &ActionBlend, &M24BipodBoltStabilize, &CartridgePose, &DualAimReference, &DualAimReferenceProfile, &DualAim, &SteelGauntletPose, &Super90SupportArm, &LoneLeftHandMirror,
+        Nodes.Append({&Idle, &Sprint, &SprintLoop, &SprintMotionBlend, &SprintBlend, &Aim, &Action, &AimBlend, &ActionBlend, &M24BipodBoltStabilize, &CartridgePose, &DualAimReference, &DualAimReferenceProfile, &DualAim, &SteelGauntletPose, &RifleFireSelector, &Super90SupportArm, &LoneLeftHandMirror,
             &ArmIdleHandoff, &IdleGrip, &SprintGrip, &AimGrip, &ActionGrip,
             &IdleProfile, &AimProfile, &ActionProfile, &SprintProfile, &SprintLoopProfile});
     }
@@ -217,6 +220,8 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
         LoneLeftHandMirror.MirrorPlane = Data->LeftHandMirrorPlane;
         // 骨架能否镜像在骨骼缓存时就确定了，实时回告角色（否则退回镜像场景节点）。
         Data->bLeftHandMirrorReady = LoneLeftHandMirror.bReady;
+        RifleFireSelector.Weight = Data->FireSelectorThumbWeight;
+        for (int32 I = 0; I < 3; ++I) RifleFireSelector.ThumbDelta[I] = Data->FireSelectorThumbDelta[I];
         DualAim.bEnabled=Data->bDualPistolAim;
         DualAim.Side=FMath::Clamp(Data->DualPistolSide,0,1);
         DualAim.Weight=Data->DualPistolAimAlpha;

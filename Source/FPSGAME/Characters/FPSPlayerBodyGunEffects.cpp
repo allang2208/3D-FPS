@@ -7,6 +7,10 @@
 #include "../Weapons/A762EMRail.h"
 #include "../Weapons/A762Amethyst.h"
 #include "../Weapons/A762AmethystComponent.h"
+#include "../Weapons/M4FrostArcane.h"
+#include "../Weapons/M4FrostArcaneComponent.h"
+#include "../Weapons/M4EnergyAccelerator.h"
+#include "../Weapons/M4EnergyAcceleratorComponent.h"
 #include "../Weapons/GunsmithSystem.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -109,6 +113,8 @@ void UFPSPlayerBodyComponent::DescribeGun(FFPSBodyWeapon& W) const
             }
         else if(W.GunDefinition==FName(A762Amethyst::Weapon))
             W.GunSounds.AddUnique(TSoftObjectPtr<USoundBase>(FSoftObjectPath(A762Amethyst::ReloadChimeSoundPath)));
+        else if(W.GunDefinition==FName(M4EnergyAccelerator::Weapon))
+            W.GunSounds.AddUnique(TSoftObjectPtr<USoundBase>(FSoftObjectPath(M4EnergyAccelerator::DischargeFire3DSoundPath)));
     }
     W.GunMuzzleInRoot=Muzzle.GetRelativeTransform(Source->GetSocketTransform(TEXT("WPN_root")));
     W.GunSounds.Sort([](const auto& A,const auto& B){return A.ToSoftObjectPath().ToString()<B.ToSoftObjectPath().ToString();});
@@ -184,8 +190,13 @@ bool UFPSPlayerBodyComponent::AcceptGunEvent(FFPSGunEvent& E)
         const auto* Gunsmith=Pawn && Pawn->GetGameInstance()?Pawn->GetGameInstance()->GetSubsystem<UGunsmithSystem>():nullptr;
         // The endpoint is cosmetic. Allow for movement between the shooter's sample and relay.
         const double Reach=Pawn?Pawn->TraceDistance+200.+Pawn->GetVelocity().Size()*FMath::Max(0.f,Age):0.;
-        const EWeaponTracerStyle Style=Item && Item->InstanceId==E.Instance && Gunsmith && W.GunDefinition==FName(*Item->Definition)
-            ?WeaponTracerStyle::FromParts(Item->Definition,Gunsmith->Installed(*Item)):EWeaponTracerStyle::Standard;
+        const TMap<FString,FString> InstalledParts=Item && Item->InstanceId==E.Instance && Gunsmith && W.GunDefinition==FName(*Item->Definition)
+            ?Gunsmith->Installed(*Item):TMap<FString,FString>();
+        EWeaponTracerStyle Style=Item && Item->InstanceId==E.Instance && Gunsmith && W.GunDefinition==FName(*Item->Definition)
+            ?WeaponTracerStyle::FromParts(Item->Definition,InstalledParts):EWeaponTracerStyle::Standard;
+        if(Style==EWeaponTracerStyle::Standard && Item && M4EnergyAccelerator::IsInstalledParts(Item->Definition,InstalledParts))
+            if(const auto* Energy=Pawn?Pawn->FindComponentByClass<UM4EnergyAcceleratorComponent>():nullptr; Energy && Energy->IsSemiAutoMode())
+                Style=EWeaponTracerStyle::EMRail;
         E.RedRidgeBeam.BeamStyle=static_cast<uint8>(Style);
         E.RedRidgeBeam.bPresent=E.Kind==EFPSGunEvent::Shot && E.Hand==0 && WeaponTracerStyle::IsBeam(Style)
             && !E.RedRidgeBeam.Position.ContainsNaN()
@@ -343,6 +354,16 @@ bool UFPSPlayerBodyComponent::PresentGunEvent(const FFPSGunEvent& E,float Age)
             H.FX->OnReplicatedShot(E.bAiming,E.PumpRate,Age,E.RedRidgeBeam.bPresent?&E.RedRidgeBeam.Position:nullptr,RepStyle);
             if(RepStyle==EWeaponTracerStyle::Amethyst || A762Amethyst::InstalledOn(Mesh))
                 if(auto* Am=Character->FindComponentByClass<UA762AmethystComponent>())Am->NotifyShot();
+            if(M4FrostArcane::InstalledOn(Mesh))
+                if(auto* Frost=Character->FindComponentByClass<UM4FrostArcaneComponent>())Frost->NotifyShot();
+            if(M4EnergyAccelerator::InstalledOn(Mesh))
+                if(auto* Energy=Character->FindComponentByClass<UM4EnergyAcceleratorComponent>())
+                {
+                    const bool bEMRailShot = (RepStyle==EWeaponTracerStyle::EMRail);
+                    Energy->NotifyShot(bEMRailShot);
+                    if(bEMRailShot && E.RedRidgeBeam.bPresent)
+                        Energy->SpawnRailgunTrail(H.FX->ShotOrigin(), E.RedRidgeBeam.Position, Age, false);
+                }
         }
         if(!Sound)return true;
         // Preserve short contact attacks across network latency. Source-clock

@@ -1,0 +1,40 @@
+{
+  "feature": "RifleFireSelector_20261214",
+  "generated_utc": "2026-12-14T09:35:42.049562+00:00",
+  "license": "CC0-1.0 (Ben Jaszczak - Free Firearms SFX Library, 192kHz/24-bit studio foley)",
+  "target_format": "48000 Hz / 24-bit PCM WAV",
+  "assets": [
+    {
+      "name_2d": "SW_Rifle_FireSelector_Auto",
+      "name_3d": "SW_Rifle_FireSelector_Auto_3D",
+      "source_file": "SourceAssets/M249Orpind20261107/AudioRealCC0_20261126/RawCC0/AR-15/D_20.wav",
+      "source_sha256": "6f569716de8e616f1381f6a95ff58616fb0539eefbf3b85eae58bd04a6164ff9",
+      "description": "Real AR-15/M4 safety-off selector lever detent click (switching to Full-Auto)",
+      "metrics": {
+        "duration_ms": 120.0,
+        "peak_dbfs": -1.8,
+        "active_35ms_rms_dbfs": -20.98,
+        "peak_time_ms": 1.21,
+        "spectral_centroid_hz": 6406.2
+      },
+      "master_2d_sha256": "a40f4f82a21f571aa6fd16477d3adeb2dd2b0e6963941df5990e561003ee060a",
+      "master_3d_sha256": "c4c6098a5e11f7c6bfadede817c2fc8f6eadd50ec4f9eb9190eb1fa08e6a4c11"
+    },
+    {
+      "name_2d": "SW_Rifle_FireSelector_Semi",
+      "name_3d": "SW_Rifle_FireSelector_Semi_3D",
+      "source_file": "SourceAssets/M249Orpind20261107/AudioRealCC0_20261126/RawCC0/AR-15/D_19.wav",
+      "source_sha256": "7b5d15953abab1cebd729fbc16f3cd053c173326ff04f02875e259975d3721e1",
+      "description": "Real AR-15/M4 safety-on selector lever detent click take 1 (switching to Semi-Auto)",
+      "metrics": {
+        "duration_ms": 115.0,
+        "peak_dbfs": -1.8,
+        "active_35ms_rms_dbfs": -22.38,
+        "peak_time_ms": 1.21,
+        "spectral_centroid_hz": 6761.6
+      },
+      "master_2d_sha256": "c25406cb0e8df4373bd1bcaeb0c3a0e02434c9a4c62a5af065477ed231750730",
+      "master_3d_sha256": "b53ada0d2ea484dc75a910b569fac8682ae501d03083ade6da1869a82ae51386"
+    }
+  ]
+}

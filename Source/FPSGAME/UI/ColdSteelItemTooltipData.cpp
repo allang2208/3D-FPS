@@ -459,6 +459,7 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
             }
             else {
             Delta(C,TEXT("子弹物理伤害"),(S.FirearmPhysicalDamageMultiplier-1.)*100.,TEXT("%"));
+            Delta(C,TEXT("物理攻击力"),(S.FirearmPhysicalAttackMultiplier-1.)*100.,TEXT("%"));
             Delta(C,TEXT("物理护甲穿透"),S.FirearmArmorPenetration*100.,TEXT("%"));
             Delta(C,ColdSteelWeaponText::CriticalBonus,S.FirearmCriticalDamageBonus*100.,TEXT("%"));
             Delta(C,ColdSteelWeaponText::BaseDamageModifier,S.Damage-B.Damage,TEXT(""));Delta(C,ColdSteelWeaponText::Capacity,S.Capacity-B.Capacity,TEXT("发"));

@@ -22,6 +22,8 @@ struct FWeaponHandling
     // 由 `spread_growth_mult` / `recoil_load_mult` 驱动，用于"耐用"型武器不因连续或移动射击劣化。
     float SpreadGrowthScale = 1.f;
     float RecoilLoadScale = 1.f;
+    // Per-weapon horizontal recoil multiplier (1.0 = reference pattern; <1.0 tightens lateral sway in ADS & Hip).
+    float HorizontalRecoilScale = 1.f;
 
     static FWeaponHandling FromIndices(double Recoil, double Shake, double StabilityMultiplier = 1.);
     // Temporary stance bonus on the already-composed rating, without mutating

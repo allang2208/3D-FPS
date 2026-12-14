@@ -18,6 +18,7 @@
 #include "M249SideMagazine.h"
 #include "M249WeaponAssets.h"
 #include "PKMLowpolyWeaponAssets.h"
+#include "M4EnergyAccelerator.h"
 #include "Saiga12KMagazineAssets.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -188,6 +189,9 @@ void AFPSGAMECharacter::SetGunsmithMagazineAttachment(const FString& Id)
     }
     bool bDrum=Id==TEXT("large_drum");
     bool bExtMag=Id==TEXT("ext_mag");
+    const bool bEnergyBody=bUsingM4Infima && M4EnergyAccelerator::InstalledOn(AKMViewmodel);
+    const bool bEnergyMag=bUsingM4Infima && (M4EnergyAccelerator::IsEnergyMagazineId(Id) || (bEnergyBody && (Id.IsEmpty() || Id==TEXT("false"))));
+    const FString ResolvedEnergyMagId = Id==M4EnergyAccelerator::ExtMagazineId ? FString(M4EnergyAccelerator::ExtMagazineId) : FString(M4EnergyAccelerator::MagazineId);
     if (IsPistolWeapon())
     {
         const bool PistolMagazine=bExtMag||(IsG18Weapon()&&Id==G18WeaponAssets::Drum50Id);
@@ -203,11 +207,11 @@ void AFPSGAMECharacter::SetGunsmithMagazineAttachment(const FString& Id)
     const bool bSVD=SVDWeaponAssets::Matches(AKMViewmodel);
     if(bSVD)bDrum=false;
     const bool bRifle=bUsingM4Infima||AKMSoviet::Matches(AKMViewmodel)||bUseQBZ191||A762||bSVD;
-    MagazineAttachmentId=(bDrum||bExtMag)&&bRifle&&bInventoryWeaponReady?Id:FString();
+    MagazineAttachmentId=(bDrum||bExtMag||bEnergyMag)&&bRifle&&bInventoryWeaponReady?(bEnergyMag?ResolvedEnergyMagId:Id):FString();
     // Preserve the historical drum gating exactly; the universal extended
     // magazine uses each rifle's own factory-derived mesh.
-    bDrum=bDrum&&(bUsingM4Infima||AKMSoviet::Matches(AKMViewmodel)||A762)&&bInventoryWeaponReady;
-    bExtMag=MagazineAttachmentId==TEXT("ext_mag");
+    bDrum=bDrum&&!bEnergyBody&&(bUsingM4Infima||AKMSoviet::Matches(AKMViewmodel)||A762)&&bInventoryWeaponReady;
+    bExtMag=MagazineAttachmentId==TEXT("ext_mag")||M4EnergyAccelerator::IsEnergyMagazineId(MagazineAttachmentId);
     auto* WeaponMesh=AKMViewmodel->GetSkeletalMeshAsset();if(!WeaponMesh)return;
     if(A762&&(bDrum||bExtMag)){
         LargeDrum=A762Attachments::Configure(this,AKMViewmodel,LargeDrum,bDrum?TEXT("drum"):TEXT("ext_mag"),true,TEXT("WPN_SOCKET_Magazine"));
@@ -244,8 +248,9 @@ void AFPSGAMECharacter::SetGunsmithMagazineAttachment(const FString& Id)
     if(bExtMag&&!A762)
     {
         // Each rifle takes its own factory magazine shape, so each gets its own
-        // asset: QBZ-191 polymer, M4 PMAG, AKM stamped steel.
-        auto* Asset=LoadObject<UStaticMesh>(nullptr,bSVD?*SVDAttachments::MeshPath(TEXT("ext_mag")):bUseM16?*M16Attachments::MeshPath(TEXT("ext_mag")):bUseASH12
+        // asset: QBZ-191 polymer, M4 PMAG (or Energy Accel Mag / ExtMag), AKM stamped steel.
+        const bool bIsEnergyMag=M4EnergyAccelerator::IsEnergyMagazineId(MagazineAttachmentId);
+        auto* Asset=LoadObject<UStaticMesh>(nullptr,bIsEnergyMag?M4EnergyAccelerator::ResolveMagazineMeshPath(MagazineAttachmentId):bSVD?*SVDAttachments::MeshPath(TEXT("ext_mag")):bUseM16?*M16Attachments::MeshPath(TEXT("ext_mag")):bUseASH12
             ?ASH12WeaponAssets::ExtendedMagazineMeshPath
             :bUseQBZ191
             ?TEXT("/Game/Weapons/ExtMagRemodel20260919/SM_ExtMag_QBZ40_Remodel.SM_ExtMag_QBZ40_Remodel")
@@ -367,7 +372,7 @@ void AFPSGAMECharacter::UpdateDrumDropVisual()
         bDrumReleasedDuringReload=false;bDrumMagazineHidden=false;
         LargeDrum->SetVisibility(bInventoryWeaponReady);return;
     }
-    if(MagazineAttachmentId==TEXT("ext_mag")||MagazineAttachmentId==G18WeaponAssets::Drum50Id)
+    if(MagazineAttachmentId==TEXT("ext_mag")||M4EnergyAccelerator::IsEnergyMagazineId(MagazineAttachmentId)||MagazineAttachmentId==G18WeaponAssets::Drum50Id)
     {
         // The universal magazine is socket-bound and rides the authored
         // reload path; no drum drop choreography.

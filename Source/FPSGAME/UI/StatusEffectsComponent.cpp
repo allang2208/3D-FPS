@@ -9,6 +9,8 @@
 #include "../Weapons/PanChiGuardComponent.h"
 #include "../Weapons/ZhenmoRuneComponent.h"
 #include "../Weapons/TangDaoGuardComponent.h"
+#include "../Weapons/M4EnergyAccelerator.h"
+#include "../Weapons/M4EnergyAcceleratorComponent.h"
 #include "../Monsters/PoisonMaggotProjectile.h"
 #include "../Monsters/HandBrainFearComponent.h"
 #include "../Monsters/BoundCongregateCaptureComponent.h"
@@ -94,6 +96,30 @@ TArray<FStatusEffectView> UStatusEffectsComponent::Snapshot() const
     Count,UKukriRelentlessComponent::MaximumStacks,Count*UKukriRelentlessComponent::DamagePerStack*100.f,Count*UKukriRelentlessComponent::ToughnessPerStack*100.f);
    Result.Add(V);
   }
+ if(const auto* Energy=GetOwner()->FindComponentByClass<UM4EnergyAcceleratorComponent>();Energy&&Energy->GetChargeStacks()>0)
+ {
+  const int32 Stacks=Energy->GetChargeStacks();
+  const FString BonusText=M4EnergyAccelerator::FormatChargeBonusPercent(Stacks);
+  const FString MaxBonusText=M4EnergyAccelerator::FormatChargeBonusPercent(M4EnergyAccelerator::MaxChargeStacks);
+  const bool bMax=Stacks>=M4EnergyAccelerator::MaxChargeStacks;
+  const bool bSemi=Energy->IsSemiAutoMode();
+  auto V=Definition(M4EnergyAccelerator::ChargeStatusType);
+  V.Stacks=Stacks;
+  V.Persistent=true;
+  V.DurationText=bSemi?TEXT("半自动待发"):TEXT("持续");
+  if(bMax)
+  {
+   V.Name=TEXT("聚能·满载");
+   V.Color=FLinearColor::FromSRGBColor(FColor(126,240,255));
+  }
+  V.Description=FString::Printf(
+   TEXT("能量加速系统专属增益：当前 %d/%d 层，V 键半自动长按 1.5 秒蓄力全弹齐射伤害 +%s%%（基础全弹伤害之和×40%%，暴击伤害+50%%，每层+1.5%%，满层+%s%%）。%s全自动模式命中目标获得 1 层，层数与蓄力进度越高枪身电浆核心、三环电弧与弹匣光效越强；半自动齐射命中目标、切换武器或死亡清空（齐射未命中目标时保留 50%% 聚能层数）。"),
+   Stacks,M4EnergyAccelerator::MaxChargeStacks,*BonusText,*MaxBonusText,
+   bSemi
+    ? TEXT("当前已切至【蓄力齐射】待发态，长按左键蓄力 1.5 秒将消耗整匣子弹并爆发释放全部聚能加成。")
+    : TEXT("持续时间无限；按 V 键切换为半自动模式并长按左键蓄力 1.5 秒即可一次性消耗整匣并爆发释放全部聚能增伤。"));
+  Result.Add(MoveTemp(V));
+ }
  if(const auto* Cadence=GetOwner()->FindComponentByClass<UBowCadenceComponent>();Cadence&&Cadence->Charges()>0)
  {
   auto V=Definition(CadenceString::Status);V.Stacks=Cadence->Charges();

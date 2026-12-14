@@ -4,6 +4,10 @@
 #include "../Weapons/ModularSwordVisual.h"
 #include "../Weapons/A762Amethyst.h"
 #include "../Weapons/A762EMRail.h"
+#include "../Weapons/AKMRedRidge.h"
+#include "../Weapons/AKMBodyExterior.h"
+#include "../Weapons/M4FrostArcane.h"
+#include "../Weapons/M4EnergyAccelerator.h"
 #include "Engine/GameInstance.h"
 #include "HAL/FileManager.h"
 #include "Misc/Paths.h"
@@ -60,6 +64,24 @@ int32 UColdSteelWeaponIconCatalogCommandlet::Main(const FString& Params)
             for(const TCHAR* BodyId:{A762Amethyst::Id,A762EMRail::Id})
             {
                 TMap<FString,FString> BodyParts;BodyParts.Add(A762Amethyst::Slot,BodyId);
+                if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT("_")+BodyId+TEXT(".png")),FString(),&BodyParts))++Failures;
+            }
+        }
+        if(PartOverrides.IsEmpty()&&FParse::Param(*Params,TEXT("WithBodyVariants"))&&Definition==M4FrostArcane::Weapon)
+        {
+            for(const TCHAR* BodyId:{M4FrostArcane::Id,M4EnergyAccelerator::Id})
+            {
+                TMap<FString,FString> BodyParts;BodyParts.Add(M4FrostArcane::Slot,BodyId);
+                if(FCString::Strcmp(BodyId,M4EnergyAccelerator::Id)==0)
+                    BodyParts.Add(TEXT("magazine"),M4EnergyAccelerator::MagazineId);
+                if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT("_")+BodyId+TEXT(".png")),FString(),&BodyParts))++Failures;
+            }
+        }
+        if(PartOverrides.IsEmpty()&&FParse::Param(*Params,TEXT("WithBodyVariants"))&&Definition==AKMRedRidge::Weapon)
+        {
+            for(const TCHAR* BodyId:{AKMRedRidge::Id,AKMBlackFalcon::Id})
+            {
+                TMap<FString,FString> BodyParts;BodyParts.Add(AKMRedRidge::Slot,BodyId);
                 if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT("_")+BodyId+TEXT(".png")),FString(),&BodyParts))++Failures;
             }
         }

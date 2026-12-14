@@ -1,0 +1,77 @@
+{
+  "attenuations": {
+    "selector_3d": {
+      "destination_path": "/Game/Weapons/RifleFireSelectorAudio_20261214",
+      "name": "ATT_Rifle_FireSelector_3D",
+      "attenuate": true,
+      "spatialize": true,
+      "inner_radius": 140.0,
+      "falloff_distance": 1100.0
+    }
+  },
+  "concurrencies": {
+    "selector_con": {
+      "destination_path": "/Game/Weapons/RifleFireSelectorAudio_20261214",
+      "name": "CON_Rifle_FireSelector",
+      "max_count": 4,
+      "limit_to_owner": false,
+      "resolution_rule": "STOP_OLDEST"
+    }
+  },
+  "sounds": [
+    {
+      "wav_path": "SourceAssets/RifleFireSelector_20261214/Masters/SW_Rifle_FireSelector_Auto.wav",
+      "destination_path": "/Game/Weapons/RifleFireSelectorAudio_20261214",
+      "asset_name": "SW_Rifle_FireSelector_Auto",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 95,
+      "loading_behavior": "FORCE_INLINE",
+      "sound_class_from": "/Game/Weapons/M4HK416Audio/S_HK416_BoltRelease",
+      "concurrency": "selector_con",
+      "force_reimport": true,
+      "source_provenance": "CC0-1.0 FreeFirearmsSFXLibrary AR-15/D_20.wav -> 48kHz/24bit stereo"
+    },
+    {
+      "wav_path": "SourceAssets/RifleFireSelector_20261214/Masters/SW_Rifle_FireSelector_Auto_3D.wav",
+      "destination_path": "/Game/Weapons/RifleFireSelectorAudio_20261214",
+      "asset_name": "SW_Rifle_FireSelector_Auto_3D",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 95,
+      "loading_behavior": "FORCE_INLINE",
+      "sound_class_from": "/Game/Weapons/M4HK416Audio/S_HK416_BoltRelease",
+      "attenuation": "selector_3d",
+      "concurrency": "selector_con",
+      "force_reimport": true,
+      "source_provenance": "CC0-1.0 FreeFirearmsSFXLibrary AR-15/D_20.wav -> 48kHz/24bit mono 3D"
+    },
+    {
+      "wav_path": "SourceAssets/RifleFireSelector_20261214/Masters/SW_Rifle_FireSelector_Semi.wav",
+      "destination_path": "/Game/Weapons/RifleFireSelectorAudio_20261214",
+      "asset_name": "SW_Rifle_FireSelector_Semi",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 95,
+      "loading_behavior": "FORCE_INLINE",
+      "sound_class_from": "/Game/Weapons/M4HK416Audio/S_HK416_BoltRelease",
+      "concurrency": "selector_con",
+      "force_reimport": true,
+      "source_provenance": "CC0-1.0 FreeFirearmsSFXLibrary AR-15/D_19.wav -> 48kHz/24bit stereo"
+    },
+    {
+      "wav_path": "SourceAssets/RifleFireSelector_20261214/Masters/SW_Rifle_FireSelector_Semi_3D.wav",
+      "destination_path": "/Game/Weapons/RifleFireSelectorAudio_20261214",
+      "asset_name": "SW_Rifle_FireSelector_Semi_3D",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 95,
+      "loading_behavior": "FORCE_INLINE",
+      "sound_class_from": "/Game/Weapons/M4HK416Audio/S_HK416_BoltRelease",
+      "attenuation": "selector_3d",
+      "concurrency": "selector_con",
+      "force_reimport": true,
+      "source_provenance": "CC0-1.0 FreeFirearmsSFXLibrary AR-15/D_19.wav -> 48kHz/24bit mono 3D"
+    }
+  ]
+}

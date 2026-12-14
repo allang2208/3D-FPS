@@ -1,0 +1,122 @@
+{
+  "batch": "M4LegendaryScopeGripCloseout20261214",
+  "base_origin_main": "c7f0b8320",
+  "generated_at": "2026-12-14 22:04:52",
+  "note": "Host-shell integration files retained in compiled local D:/FPS3D/FPSGAME host because they sit on unpublished parallel refactors (FPSGAMECharacter split, ArtisanRefit, WeaponOwnershipPreloadSubsystem). Exact SHA-256 recorded for zero-conflict merge once parallel bases land on origin/main.",
+  "host_files": [
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacter.cpp",
+      "size_bytes": 42564,
+      "sha256": "f8649dbcaab72cdb45c4f93190df1168f861d122b9e98c81b2d9353fdcfb7993",
+      "role": "Tick guard for M4EnergyAccelerator & M4FrostArcane component integration (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterActionPose.cpp",
+      "size_bytes": 35824,
+      "sha256": "f2e12513f65e3afa6c5d5f6236263f6e80c37706cbcb343abb9fc8b9a519730d",
+      "role": "RifleFireSelector 1P thumb animation handoff (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterCamera.cpp",
+      "size_bytes": 47463,
+      "sha256": "46a6f1b7e2c2dd1684dde0a48720cb53ded8e9428bca9034818d3095f093c59b",
+      "role": "Cached EnergyAccelerator pointer for zero-drift hold charge & heavy discharge kick (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterFiring.cpp",
+      "size_bytes": 53561,
+      "sha256": "c794f23da6cb11e35965d146f2277e2fe49b14b45e481ce0435c356f1c927d0d",
+      "role": "M4Energy hold-charge trigger, semi-auto 1.5s discharge, ScopeRecoilPulse impulse, M4Frost ice shard launch (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterInput.cpp",
+      "size_bytes": 45701,
+      "sha256": "07f1546822110e6093b726100eca066df3e29e3ef2884adf846532b18ecd5199",
+      "role": "V-key fire-mode toggle & M4Energy semi-auto hold release hooks (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterProfile.cpp",
+      "size_bytes": 30466,
+      "sha256": "182eed14975461df3a6baf8c9ddc2d7b5a1a65414749f318f9fc96316e149123",
+      "role": "M4Frost/M4Energy receiver swap, FireSelector preload, Scope ADS state reset (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterReloadInput.cpp",
+      "size_bytes": 33009,
+      "sha256": "3a27b3d618065726d76009a57298321fba78b5241478c2956e4780783a6e45a6",
+      "role": "M4Energy 0.50s post-discharge recoil gate before auto-reload (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterViewmodel.cpp",
+      "size_bytes": 52867,
+      "sha256": "cad303dd552b78496e3ccbbe370f07dff3be931c470881f7bdba09680190ba8a",
+      "role": "Plan-A ScopeSettledAxialCM + ScopeConvergence(1/DisplayZoom), FireSelector micro-tremor, EnergyAccelerator cache (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp",
+      "size_bytes": 45748,
+      "sha256": "7a9af78e682bad277db070f6a9bcb9ded40aa2ddef6b4807c2703bbfa4bd5929",
+      "role": "M4Energy semi-auto 40% sum-damage + 1.5%/stack bonus + +50% crit bonus & 50% miss retention settlement (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/FPSCombatHealthComponent.cpp",
+      "size_bytes": 30665,
+      "sha256": "1f39039adb9fe01bdcb585bf98509236b71343ff2ec4cdd2cad4152965728419",
+      "role": "M4Frost 5-stack Chill integration on ice shard hit (shared host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp",
+      "size_bytes": 60285,
+      "sha256": "fc4bee3056000e69fb1c0dd4964986aa5c046114923152c47ed4f1894e62c62e",
+      "role": "3P M4Frost/M4Energy receiver, stock, energy mag & StableRearGripV2 attachment routing (shared host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/GunsmithSystem.cpp",
+      "size_bytes": 67031,
+      "sha256": "c56450dc4294ed337a8adb6a41c722290b3118728720080804a50a57b28e7c16",
+      "role": "HorizontalRecoil & FirearmPhysicalAttackMultiplier stat evaluation, M4Energy muzzle block/mag lock, LegacyRearGripId Normalize migration (shared host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp",
+      "size_bytes": 38113,
+      "sha256": "caaa538a1b1efe7e4a4929311eb2f25cc257466c246aaaab9e4446e4ee7df696",
+      "role": "Ownership preload for M4FrostArcane, M4EnergyAccelerator, RifleFireSelector & StableRearGripV2 (parallel host subsystem)"
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+      "size_bytes": 50679,
+      "sha256": "e64b8c7c97ab2616658ea105ad2c885c61551a1fc7489a5410b62c6ef5830264",
+      "role": "Hide muzzle tab & filter energy magazines when M4EnergyAccelerator installed (ArtisanRefit host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithSelectedDetails.cpp",
+      "size_bytes": 51722,
+      "sha256": "79a68f4a44f0349e5829c523628f09c1b6aa9d6043c5ceb31d61720f9c86b4a4",
+      "role": "M4Frost/M4Energy passive stat rows & description formatting (ArtisanRefit host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithArtisanUI.cpp",
+      "size_bytes": 24189,
+      "sha256": "f05a1705e91b1f4c41f6475c3472ae006d90027957b70423430639aa87b39115",
+      "role": "Artisan refit bench M4Energy magazine/muzzle constraints (ArtisanRefit host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ArtisanRefitBench.cpp",
+      "size_bytes": 26474,
+      "sha256": "860b1150b0bc3f2e0bf7b3539b5c46a21df78aaf1456325fde4cafe368531ead",
+      "role": "Artisan bench M4Frost/M4Energy body swap preview (ArtisanRefit host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelCrosshair.cpp",
+      "size_bytes": 29007,
+      "sha256": "f352085b70f71a219520d2dbc9e0624e4a16241dc6539def11659651f618426e",
+      "role": "M4EnergyAccelerator 1.5s hold-charge bar under reticle (shared host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Items/ModificationPlans.cpp",
+      "size_bytes": 11869,
+      "sha256": "53e78d7ecbba56c834e8ec06e49c9e6f7a85bf48eeaabac3fd8d204c91aeb62d",
+      "role": "Mod plan unlocking for M4FrostArcane & M4EnergyAccelerator (parallel host subsystem)"
+    }
+  ]
+}

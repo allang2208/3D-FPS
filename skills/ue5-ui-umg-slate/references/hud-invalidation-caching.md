@@ -27,6 +27,7 @@
   - `UTextBlock::SetText` 前比较缓存字符串或 `GetText().ToString() != NewValue`；仅文本判重**不够**，`SetColorAndOpacity`、`SetFont`、`SetWrapTextAt` 同样无条件标脏，需按控件指针维护颜色/字体状态缓存（参考 `UColdSteelAmmoReadout::SetTextIfChanged` / `SetColorIfChanged`）。
 - **显隐与槽位布局必须判重**：
   - `SetVisibility` 前检查 `Widget->GetVisibility() != DesiredVis`（如 `UpdateInteractHint()` 中的 `InteractHintBlur`/`InteractHintTitle`、`RefreshAmmo()` 抽屉折叠时的 `AmmoReadout->SetVisibility(Collapsed)`）。
+  - **常态徽章与瞬态提示严格解耦**：右下角弹药读数等常态开火模式标识（`FireModeBadge` / `OffhandFireModeBadge`）严禁复用带超时自动折叠的瞬态 `ModeBadge`，否则 20 Hz 刷新与定时隐藏会在同帧反复乒乓 `Collapsed ↔ HitTestInvisible`，造成肉眼连续闪烁并持续击穿 `UInvalidationBox` 缓存（全武器统一走独立常态徽章 + `SetTextIfChanged` / `SetColorIfChanged`）。
   - `UCanvasPanelSlot::SetAutoSize` 只在初始化设一次；`SetPosition` / `SetSize` 使用 `FVector2D::Equals(Target, 0.05f)` 比较后写入。
 - **画刷 / Tooltip / 按钮样式不能周期性无脑覆写**：
   - 类似 `RefreshEventTimeline`（0.25 s 周期）内 `ColdSteelToolTip::Set`、`SetBrushFromTexture`、`SetBrush`、`UpdateEventTimelineFilterButtons`（每周期重建 `FButtonStyle` 并 `SetStyle`）都会每周期击穿整盒缓存，必须用轻量可视化缓存结构比对后再写。

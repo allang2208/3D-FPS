@@ -28,6 +28,12 @@ static TAutoConsoleVariable<float> ZoomResponse(TEXT("fps.Scope.ZoomResponse"),2
     TEXT("LPVO displayed magnification response per second; 0 snaps to the selected value."));
 static TAutoConsoleVariable<float> Refraction(TEXT("fps.Scope.EdgeRefraction"),.65f,
     TEXT("Peripheral optic refraction strength, 0..1; 0 removes the post-process pass."));
+static TAutoConsoleVariable<float> RecoilStabilize(TEXT("fps.Scope.RecoilStabilize"),1.f,
+    TEXT("Plan-A high-magnification physical scope axial bezel recoil stabilization (0..1, default 1.0)."));
+static TAutoConsoleVariable<float> EyeboxRecoil(TEXT("fps.Scope.EyeboxRecoil"),1.f,
+    TEXT("Optical eyebox shadow recoil impulse strength inside physical scope glass (0..2, default 1.0)."));
+static TAutoConsoleVariable<float> BezelSoftness(TEXT("fps.Scope.BezelSoftness"),1.f,
+    TEXT("Near-field optical blur & dark edge softening across 3D physical scope bezel ring (0..1.5, default 1.0)."));
 static const FSoftObjectPath LensPath(TEXT("/Game/Weapons/ScopeOptics20260927/M_ScopePeripheralOptics.M_ScopePeripheralOptics"));
 
 struct FGlassAndEtchSlots
@@ -137,8 +143,62 @@ void AFPSGAMECharacter::AdvanceScopeOptics(float DeltaSeconds)
     Target+=FVector2D(WeaponBobPosition.X*1.5f,WeaponBobPosition.Y*1.5f);
     if(HasHandgunScope())Target*=.65f;
     Target=Target.GetClampedToMaxSize(HasPSO1Scope()?.028:.022);
-    if(GetScopePresentationAlpha()<=0.f)Target=FVector2D::ZeroVector;
+    const float ScopeAlphaNow=GetScopePresentationAlpha();
+    if(ScopeAlphaNow<=0.f)
+    {
+        Target=FVector2D::ZeroVector;
+        ScopeRecoilPulse=0.f;
+        ScopeEyeRecoil=FVector2D::ZeroVector;
+    }
+    else
+    {
+        const float SafeDt=FMath::Max(0.f,DeltaSeconds);
+        ScopeRecoilPulse*=FMath::Exp(-9.5f*SafeDt);
+        if(ScopeRecoilPulse<0.001f)ScopeRecoilPulse=0.f;
+        ScopeEyeRecoil*=FMath::Exp(-12.5f*SafeDt);
+        if(ScopeEyeRecoil.SizeSquared()<1.e-6)ScopeEyeRecoil=FVector2D::ZeroVector;
+    }
     ScopeEyeOffset=FMath::Lerp(ScopeEyeOffset,Target,1.f-FMath::Exp(-14.f*FMath::Max(0.f,DeltaSeconds)));
+}
+
+float AFPSGAMECharacter::GetScopeRecoilStabilizeStrength()
+{
+    return FMath::Clamp(ScopeOpticalPresentation::RecoilStabilize.GetValueOnGameThread(),0.f,1.f);
+}
+
+FLinearColor AFPSGAMECharacter::GetScopeEyeboxDynamics() const
+{
+    const float EyeStrength=FMath::Clamp(ScopeOpticalPresentation::EyeboxRecoil.GetValueOnGameThread(),0.f,2.f);
+    const float SoftStrength=FMath::Clamp(ScopeOpticalPresentation::BezelSoftness.GetValueOnGameThread(),0.f,1.5f);
+    const FVector2D Combined=(ScopeEyeOffset+ScopeEyeRecoil*EyeStrength).GetClampedToMaxSize(0.085);
+    const float Pulse=FMath::Clamp(ScopeRecoilPulse*EyeStrength,0.f,1.f);
+    return FLinearColor(float(Combined.X),float(Combined.Y),Pulse,SoftStrength);
+}
+
+void AFPSGAMECharacter::SyncPhysicalScopeBezelAperture(FVector2D CenterUV,FVector2D GlassRadiusUV,float Alpha,bool bValid)
+{
+    const bool bWasValid=bPhysicalScopeApertureValid;
+    PhysicalScopeScreenCenterUV=CenterUV;
+    PhysicalScopeGlassRadiusUV=GlassRadiusUV;
+    bPhysicalScopeApertureValid=bValid&&Alpha>UE_SMALL_NUMBER&&GlassRadiusUV.X>0.01&&GlassRadiusUV.Y>0.01;
+    // Bind or unbind immediately on ADS transition edge so Frame-0 has zero lag.
+    if(bPhysicalScopeApertureValid!=bWasValid)
+        UpdateScopeLensMaterial();
+    // Update M_ScopePeripheralOptics immediately post-tick so the near-field bezel softening ring
+    // tracks the 3D scope ocular rim with ZERO 1-frame lag during fast mouse flicks and ADS transitions.
+    if(bScopeLensApplied&&ScopeLensMaterial&&UsesPhysicalScope())
+    {
+        const float SoftStrength=FMath::Clamp(ScopeOpticalPresentation::BezelSoftness.GetValueOnGameThread(),0.f,1.5f);
+        const float EyeStrength=FMath::Clamp(ScopeOpticalPresentation::EyeboxRecoil.GetValueOnGameThread(),0.f,2.f);
+        ScopeLensMaterial->SetScalarParameterValue(TEXT("PhysicalMode"),HasThermalScope()?2.f:1.f);
+        ScopeLensMaterial->SetScalarParameterValue(TEXT("ScopeAlpha"),bPhysicalScopeApertureValid?Alpha:0.f);
+        ScopeLensMaterial->SetScalarParameterValue(TEXT("Strength"),SoftStrength);
+        ScopeLensMaterial->SetVectorParameterValue(TEXT("BezelAperture"),
+            FLinearColor(float(CenterUV.X),float(CenterUV.Y),float(GlassRadiusUV.X),float(GlassRadiusUV.Y)));
+        ScopeLensMaterial->SetVectorParameterValue(TEXT("EyeOffset"),
+            FLinearColor(float(ScopeEyeOffset.X+ScopeEyeRecoil.X),float(ScopeEyeOffset.Y+ScopeEyeRecoil.Y),
+                FMath::Clamp(ScopeRecoilPulse*EyeStrength,0.f,1.f),HasHandgunScope()?0.70f:1.f));
+    }
 }
 
 void AFPSGAMECharacter::UpdateScopeLensMaterial()
@@ -146,11 +206,14 @@ void AFPSGAMECharacter::UpdateScopeLensMaterial()
     if(!ScopeLensMaterial||!FirstPersonCamera)return;
     const auto* PC=Cast<APlayerController>(GetController());
     const float Alpha=PC&&PC->IsLocalController()&&!PC->bShowMouseCursor?GetScopePresentationAlpha():0.f;
-    const float Strength=FMath::Clamp(ScopeOpticalPresentation::Refraction.GetValueOnGameThread(),0.f,1.f)
+    const bool bPhysical=UsesPhysicalScope();
+    const float SoftStrength=FMath::Clamp(ScopeOpticalPresentation::BezelSoftness.GetValueOnGameThread(),0.f,1.5f);
+    const float RefractStrength=FMath::Clamp(ScopeOpticalPresentation::Refraction.GetValueOnGameThread(),0.f,1.f)
         *(HasM24FactoryScope()?.45f:1.f);
-    // The handgun's smaller aperture has its own Slate coating and eye shadow.
-    // Do not apply the rifle material's fixed 85%-diameter refraction to it.
-    bool Apply=Alpha>UE_SMALL_NUMBER&&Strength>0.f&&!UsesPhysicalScope()&&!HasHandgunScope()&&!HasBowScope()&&!HasThermalScope();
+    const bool bWantPhysicalBezel=bPhysical&&Alpha>UE_SMALL_NUMBER&&SoftStrength>0.f&&!HasBowScope()&&bPhysicalScopeApertureValid;
+    // Single-camera performance mode preserves original peripheral refraction (excluding handgun/bow/thermal).
+    const bool bWantLegacyRefraction=!bPhysical&&Alpha>UE_SMALL_NUMBER&&RefractStrength>0.f&&!HasHandgunScope()&&!HasBowScope()&&!HasThermalScope();
+    bool Apply=bWantPhysicalBezel||bWantLegacyRefraction;
     if(Apply)
     {
         const auto* World=GetWorld();
@@ -161,11 +224,18 @@ void AFPSGAMECharacter::UpdateScopeLensMaterial()
     }
     if(Apply)
     {
+        const float EyeStrength=FMath::Clamp(ScopeOpticalPresentation::EyeboxRecoil.GetValueOnGameThread(),0.f,2.f);
+        ScopeLensMaterial->SetScalarParameterValue(TEXT("PhysicalMode"),bWantPhysicalBezel?(HasThermalScope()?2.f:1.f):0.f);
         ScopeLensMaterial->SetScalarParameterValue(TEXT("ScopeAlpha"),Alpha);
         ScopeLensMaterial->SetScalarParameterValue(TEXT("ScopePSO"),HasPSO1Scope()?1.f:0.f);
         ScopeLensMaterial->SetScalarParameterValue(TEXT("ScopeZoom"),GetDisplayedOpticMagnification());
-        ScopeLensMaterial->SetScalarParameterValue(TEXT("Strength"),Strength);
-        ScopeLensMaterial->SetVectorParameterValue(TEXT("EyeOffset"),FLinearColor(ScopeEyeOffset.X,ScopeEyeOffset.Y,0.f,0.f));
+        ScopeLensMaterial->SetScalarParameterValue(TEXT("Strength"),bWantPhysicalBezel?SoftStrength:RefractStrength);
+        ScopeLensMaterial->SetVectorParameterValue(TEXT("BezelAperture"),
+            FLinearColor(float(PhysicalScopeScreenCenterUV.X),float(PhysicalScopeScreenCenterUV.Y),
+                float(PhysicalScopeGlassRadiusUV.X),float(PhysicalScopeGlassRadiusUV.Y)));
+        ScopeLensMaterial->SetVectorParameterValue(TEXT("EyeOffset"),
+            FLinearColor(float(ScopeEyeOffset.X+ScopeEyeRecoil.X),float(ScopeEyeOffset.Y+ScopeEyeRecoil.Y),
+                bWantPhysicalBezel?FMath::Clamp(ScopeRecoilPulse*EyeStrength,0.f,1.f):0.f,HasHandgunScope()?0.70f:1.f));
     }
     if(Apply!=bScopeLensApplied)
     {

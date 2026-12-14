@@ -288,10 +288,15 @@ void ColdSteelStatusTooltip::BuildSpec(
             const float FoodMul = Model->FoodPhysicalAttackMultiplier();
             const float FoodPhysDmgMul = Model->FoodPhysicalDamageMultiplier();
             const double HammerMul = RuneboundHammer::AttackMultiplier(Model->ProfileView(), TEXT("atk"));
+            double FirearmAtkMul = 1.0;
+            if (const auto* Firearm = Model->ActiveProductionTool() ? nullptr : Model->ActiveFirearm())
+                if (const auto* G = Model->GetGameInstance() ? Model->GetGameInstance()->GetSubsystem<UGunsmithSystem>() : nullptr)
+                    FirearmAtkMul = G->Calculate(Firearm->Definition, G->Installed(*Firearm)).FirearmPhysicalAttackMultiplier;
             Out.Breakdown.Add({ TEXT("属性基础（10 + 力量×0.05 + 敏捷×0.10）"), FString::Printf(TEXT("%.0f"), BaseAtk), ColdSteelStatusTooltip::ERowTone::Neutral });
             if (FMath::Abs(EquipAtk) > 0.01) Out.Breakdown.Add({ TEXT("装备物理攻击"), FmtSigned(EquipAtk, 0), EquipAtk > 0.0 ? ColdSteelStatusTooltip::ERowTone::Positive : ColdSteelStatusTooltip::ERowTone::Negative });
             if (FMath::Abs(MeleeMod.PhysicalAttackAdd) > 0.01) Out.Breakdown.Add({ TEXT("近战武器附带物攻"), FmtSigned(MeleeMod.PhysicalAttackAdd, 0), ColdSteelStatusTooltip::ERowTone::Positive });
             if (!FMath::IsNearlyEqual(MeleeMod.PhysicalAttackMultiplier, 1.0, 0.001)) Out.Breakdown.Add({ TEXT("近战武器物攻倍率"), FString::Printf(TEXT("×%.2f"), MeleeMod.PhysicalAttackMultiplier), ColdSteelStatusTooltip::ERowTone::Gold });
+            if (!FMath::IsNearlyEqual(FirearmAtkMul, 1.0, 0.001)) Out.Breakdown.Add({ TEXT("枪械改造物攻倍率"), FString::Printf(TEXT("×%.2f"), FirearmAtkMul), ColdSteelStatusTooltip::ERowTone::Gold });
             if (FoodMul > 1.001f) Out.Breakdown.Add({ TEXT("酒饮与菜肴物理攻击增益"), FString::Printf(TEXT("+%.0f%% (×%.2f)"), (FoodMul - 1.f) * 100.f, FoodMul), ColdSteelStatusTooltip::ERowTone::Positive });
             if (FoodPhysDmgMul > 1.001f) Out.Breakdown.Add({ TEXT("菜肴与酒饮物理伤害增益（结算）"), FString::Printf(TEXT("+%.0f%% (×%.2f)"), (FoodPhysDmgMul - 1.f) * 100.f, FoodPhysDmgMul), ColdSteelStatusTooltip::ERowTone::Gold });
             if (!FMath::IsNearlyEqual(HammerMul, 1.0, 0.001)) Out.Breakdown.Add({ TEXT("符文锤物攻倍率"), FString::Printf(TEXT("×%.2f"), HammerMul), ColdSteelStatusTooltip::ERowTone::Gold });
