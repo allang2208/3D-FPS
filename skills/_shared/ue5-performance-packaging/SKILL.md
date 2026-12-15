@@ -28,6 +28,12 @@ description: UE5.6-UE5.8 performance budgeting, regression diagnosis, and packag
 - 地牢选中路线异步准备、共享 ISM 房间可见性和取消回滚，读取 [地牢房间资源准备](references/dungeon-room-streaming.md)；异步加载、隐藏和卸载是不同操作。
 
 - 启动前完整预加载、两档加载与纹理池准备，读取 [进入场景前的资源准备](references/entry-resource-preparation.md)，区分结构就绪、材质/纹理就绪和有限显存预算。
+## 动态预览墙面与离屏计时
+
+- 固定拓扑、共享周期的装饰件可一次上传局部参数，材质顶点位移和接触明暗共用同一高度。改造台按 `tile_wave.ush` 更新相位，保留 R8 回退。沿用 `/Game/UI/GunsmithWorkbench` 的 Cook 范围。区分瞬态网格与导入资产，不对预览卡片或动态几何统一开启 Nanite。
+- 用户要求性能对照时，`ArtisanStageReview -Desk -DeskPerformance` 加 `-RefitCpuWall` 选择旧路径。固定机位、步长、目标尺寸、状态和预热次数。DrawWidget 已驱动 NativeTick，避免再手动提交一次。记录实际路径，每个有效样本一组遮罩与场景，截图读回放到计时之外。
+- 分报预览更新、其中的墙面更新、其余 Slate 提交和 GPU 时间戳区间的中位数及 P95。显卡队列可能含等待，不把这些数值相加换算实机帧率。另用同相位无损帧检查轮廓与阴影。
+
 ## 按任务区分制作、采样与打包
 
 - 普通开发只把已有性能约束落实到改动路径；采样、依赖审计、打包试跑和回归须有用户对应要求。原因：引用性能技能不意味着允许新增整项目验证工作。

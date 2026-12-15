@@ -1,0 +1,17 @@
+// Vertex stage only. Each texel describes one brick of the four-wall ring.
+// The same height drives the front, bevel and brass, as well as contact shade.
+int id = int(round(TileMeta.x));
+int col = id % 20;
+float4 p = ReliefData.Load(int3(id, 0, 0));
+float4 above = ReliefData.Load(int3(min(id+80, 1599), 0, 0));
+float4 left = ReliefData.Load(int3(col == 0 ? id : id-1, 0, 0));
+float4 right = ReliefData.Load(int3(col == 19 ? id : id+1, 0, 0));
+float4 crest = 0.5 + 0.5 * (float4(p.w, above.w, left.w, right.w) * WaveCSB.x
+                           - float4(p.z, above.z, left.z, right.z) * WaveCSB.y);
+float4 glow = 0.8 * crest * crest + WaveCSB.z;
+float4 heights = float4(p.x, above.x, left.x, right.x)
+               + float4(p.y, above.y, left.y, right.y) * glow;
+if (id >= 1520) heights.y = 0;
+// A lip only needs its own height and the gold intensity.
+if (TileMeta.y > 2.5) return float4(heights.x, glow.x, 0, 0);
+return float4(heights.x, heights.yzw - heights.xxx);

@@ -1,0 +1,24 @@
+{
+  "batch": "ArtisanRefitR01-R23-20261215",
+  "retired_files": 3822,
+  "retired_bytes": 4135043316,
+  "readback_sha256_mismatches": 0,
+  "drives": {
+    "D": {
+      "files": 3047,
+      "bytes": 2077298015
+    },
+    "F": {
+      "files": 775,
+      "bytes": 2057745301
+    }
+  },
+  "png": 2630,
+  "mp4": 10,
+  "detached_disposable_junctions": 7,
+  "manifest_sha256": "8162481D8F486E42290C17CD32F9177C90FD7E9643A637CDFE480E0A9C3D5726",
+  "receipt_folder": "ArtProduction/ColdSteelUI/ArtisanRefitR01-R23-20261215",
+  "public_binary_assets": 0,
+  "runtime_tested": false,
+  "backup": "pending"
+}

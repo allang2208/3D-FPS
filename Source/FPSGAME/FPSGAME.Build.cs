@@ -58,7 +58,8 @@ public class FPSGAME : ModuleRules
         if (Target.bBuildEditor) PrivateDependencyModuleNames.Add("NiagaraEditor");
         if (Target.bBuildEditor) PrivateDependencyModuleNames.Add("SlateRHIRenderer"); // Offscreen ammo-wheel diagnosis.
         if (Target.bBuildEditor) PrivateDependencyModuleNames.AddRange(new[] { "UnrealEd", "EditorScriptingUtilities", "AssetRegistry", "Projects" });
-        if (Target.bBuildEditor) PrivateDependencyModuleNames.AddRange(new[] { "MeshDescription", "StaticMeshDescription", "SkeletalMeshDescription" });
+        PrivateDependencyModuleNames.AddRange(new[] { "MeshDescription", "StaticMeshDescription" });
+        if (Target.bBuildEditor) PrivateDependencyModuleNames.Add("SkeletalMeshDescription");
         if (Target.bBuildEditor) PrivateDependencyModuleNames.AddRange(new[]
         {
             "ClothingSystemEditor", "ClothingSystemEditorInterface",

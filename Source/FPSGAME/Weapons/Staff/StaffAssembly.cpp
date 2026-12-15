@@ -68,6 +68,8 @@ bool ColdSteelStaffAssembly::Apply(UStaticMeshComponent* Root,const FColdSteelIt
         const auto Spec=FCString::Strcmp(Slot,TEXT("tail_charm"))==0?TailDynamics(Asset):nullptr;
         UStaticMeshComponent* C=Spec?NewObject<USwordTasselMeshComponent>(Root,NAME_None,RF_Transient):NewObject<UStaticMeshComponent>(Root,NAME_None,RF_Transient);
         C->ComponentTags.Add(TEXT("StaffPart"));
+        if(Root->ComponentHasTag(TEXT("ArtisanRefitPreview")))
+            C->ComponentTags.Add(FName(*(FString(TEXT("RefitSlot="))+Slot)));
         C->SetupAttachment(Root);C->SetMobility(EComponentMobility::Movable);C->SetStaticMesh(Asset);
         C->SetCollisionEnabled(ECollisionEnabled::NoCollision);C->SetCanEverAffectNavigation(false);
         C->bReceivesDecals=false;C->bAffectDistanceFieldLighting=false;C->SetVisibleInRayTracing(false);

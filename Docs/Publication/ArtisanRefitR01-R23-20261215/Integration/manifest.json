@@ -1,0 +1,252 @@
+{
+  "base_commit": "2a7848d689c18e463f1b5871f5e937fcb2c00eba",
+  "patch_sha256": "4abc4c4f3a11411800bfc6feaf6a41153880556e9ee0a32d2e21407b6f281644",
+  "files": [
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterProfile.cpp",
+      "base": "acaed14a0f222bf92bc55fde2e09d3eae57c3496dcfc80ebfb96a05199a38ce5",
+      "merged": "c403553d4db27c7adcb518ee7720a94b30153c30b7b0f53d5616031ae77e4b9d",
+      "lines": 430
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMEPlayerController.cpp",
+      "base": "5281ecafc18712f6d0283834c31328f7b4392450fc1abc45b484ef4a3c2a47c9",
+      "merged": "7774a689fcc6b1091103c6c94f450936cb10c345d0d0ba0149bde6f3199d485c",
+      "lines": 1787
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMEPlayerController.h",
+      "base": "ed168ee6106b81e3ce2ad9e139d312ff30942a242ad290af3481919ba5c76c6a",
+      "merged": "8da102036c22098853212ca97dc6db57141108f036ef46bcc3d431238842772b",
+      "lines": 193
+    },
+    {
+      "path": "Source/FPSGAME/Multiplayer/ColdSteelInventoryRequests.cpp",
+      "base": "14a2e7a8bc1deb82dcb801a6b5130af94cb28ecc85a6944ab332a2ccb9e32bfd",
+      "merged": "94e96fe6df024b911429ad77c0d9be67dd32a24c3a4e32bb352a0f72beac34e9",
+      "lines": 637
+    },
+    {
+      "path": "Source/FPSGAME/Multiplayer/ColdSteelInventoryRequestTypes.h",
+      "base": "7ddacbfb6840aa206ba22041ec5efb526a8fdbc8c50596b787540b3e994ce474",
+      "merged": "17acf10fefce505cd517a402fcfe07d28599242b25521d20919474206e9085f8",
+      "lines": 176
+    },
+    {
+      "path": "Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileAdmission.cpp",
+      "base": "d32bc835699db4f3209a1b68e39da9f6518365da2379e8ba7418e30c5f790f1d",
+      "merged": "761d0f37a8efe16a42ba70d59f0611881115803239a41bf0564b51962ed15779",
+      "lines": 671
+    },
+    {
+      "path": "Source/FPSGAME/NPC/ChapelDialogueComponent.cpp",
+      "base": "133ffdb9d8f96585e94ade8f2ae10cf6c90e8990ffaa079a22e132ef6b6c98b4",
+      "merged": "98aa5468915d68178cc268ccc6b953157ca2f682c311f256df4f91ec45269ba7",
+      "lines": 566
+    },
+    {
+      "path": "Source/FPSGAME/NPC/ChapelDialogueComponent.h",
+      "base": "016f65a3aba024891d993b00dab23554cc87c77ec09d9e4b6bf6edece874b259",
+      "merged": "d9daec9afbe993bb791887e27e54b1661fb2f526f197932842072091b228136b",
+      "lines": 144
+    },
+    {
+      "path": "Source/FPSGAME/UI/ArtisanAnchorReview.inl",
+      "base": null,
+      "merged": "01dff534d1e4bf356b0877fed9c94ead2486cba05d68e54acc800755137c2bb9",
+      "lines": 171
+    },
+    {
+      "path": "Source/FPSGAME/UI/ArtisanReceiptReview.inl",
+      "base": null,
+      "merged": "7ba4d311116d15395e00d054ba1c1a838cdfa9b27b2375020541d95cdfbd5d9d",
+      "lines": 154
+    },
+    {
+      "path": "Source/FPSGAME/UI/ArtisanRefitBench.cpp",
+      "base": null,
+      "merged": "10e80a890a4a85e11b1d00747a241087e6ac363aa48a47f8b1add583f0f94515",
+      "lines": 527
+    },
+    {
+      "path": "Source/FPSGAME/UI/ArtisanRefitComparison.cpp",
+      "base": null,
+      "merged": "8a4c2743f6fb245d0008f82b1aaf6b28455d7df6fa1928cf1c832489603428e3",
+      "lines": 227
+    },
+    {
+      "path": "Source/FPSGAME/UI/ArtisanRefitFlyout.cpp",
+      "base": null,
+      "merged": "5e5f4877b1d235519fcc1e6d347b4462584af0d8cd25036576d42e316443689d",
+      "lines": 136
+    },
+    {
+      "path": "Source/FPSGAME/UI/ArtisanRefitHeader.inl",
+      "base": null,
+      "merged": "48f494603a70ff6e84118fc0fae95c600e9810bced58c9adcce9a69f3fd550e1",
+      "lines": 186
+    },
+    {
+      "path": "Source/FPSGAME/UI/ArtisanRefitProjection.cpp",
+      "base": null,
+      "merged": "f8fff24b51763887769bd5a70a0331361106f58538565656f79a6e4e3831affa",
+      "lines": 684
+    },
+    {
+      "path": "Source/FPSGAME/UI/ArtisanRefitRoom.cpp",
+      "base": null,
+      "merged": "6518eefff0bd01b84adc31f8bd8ab3ebccb2e40d78a3d694dca4c75749558323",
+      "lines": 322
+    },
+    {
+      "path": "Source/FPSGAME/UI/ArtisanRefitShell.cpp",
+      "base": null,
+      "merged": "407e5d6f710776ef17edd8b5e4f5b09644d406858a62d6734776b22d65f321a7",
+      "lines": 312
+    },
+    {
+      "path": "Source/FPSGAME/UI/ArtisanRefitTray.cpp",
+      "base": null,
+      "merged": "9b3e61699730e302064b0dc41f91aab84ba5c0fb59cad56ecd1447a2a093ed37",
+      "lines": 310
+    },
+    {
+      "path": "Source/FPSGAME/UI/ArtisanSlotCatalogReview.cpp",
+      "base": null,
+      "merged": "64f32733b9b5da2547d1699c267819c32b67d20f20bf496f0038f59d70aaaa83",
+      "lines": 125
+    },
+    {
+      "path": "Source/FPSGAME/UI/ArtisanStageReviewCommandlet.cpp",
+      "base": null,
+      "merged": "1971021e426e92fd05e36a6ebd03e7ca40592f165d0a8a8f10da4acfe44dfa75",
+      "lines": 790
+    },
+    {
+      "path": "Source/FPSGAME/UI/ArtisanStageReviewCommandlet.h",
+      "base": null,
+      "merged": "86f791c51d781d330e9c0b7ddc0d6e1fc0d04c09f96194d8cd58bb81c55d25cd",
+      "lines": 16
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4BowGunsmith.cpp",
+      "base": "091d50f7d363920e8714448c3bce03aff7968670d11e7ff0b41a314ac5b47201",
+      "merged": "8cdf1516ddae8a46b7d797e3b1b03a7d350b3e5d7d63af1f410e8b1ee0ee91da",
+      "lines": 92
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithArtisanUI.cpp",
+      "base": null,
+      "merged": "50a68a58547bd0af671587ca7eb5b208f37420db905540c6995635ba22a2eded",
+      "lines": 559
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithController.cpp",
+      "base": "4656e4dce2cb2b6559e2ec728c6b5b536e2cc21f93c5497661c8e109317bf0db",
+      "merged": "83a5842d9edeedb25abaa366eac034cfff1fd72091b9e1892b82a340076a0bce",
+      "lines": 132
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithEnhance.cpp",
+      "base": "ea628225c26c60610c76fbb30cb7bd3587867b3e4c6439dcf71ec749a5210e29",
+      "merged": "bcf28b2f8c3008e31a85aeb67eac76ae57277c9473ad4f60fa3f487e5cef875e",
+      "lines": 19
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+      "base": "f6891e820446d6fb8d8518da5c62958b000455df73524ab4ab847364ff8c2483",
+      "merged": "c784b22199880c69ba4533d27363cfda6c92b79d98d42589190acb6de42b3344",
+      "lines": 789
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithOverview.cpp",
+      "base": "039af4e8f412666de5c2390fea1209f014e4fe1a7d485fb32e38bf4f1ebc3462",
+      "merged": "f79cb9b1c11ebb82327b882f4a96d447c702a769c007c01b21e196bcdbbfd23a",
+      "lines": 283
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithPreview.cpp",
+      "base": "aeb292a040e1db6fb9095802d445be70ca6cb1eb95c9a914ae055fc0057ecda3",
+      "merged": "56dfe9d208f254df4093b6ad1031ad3fcec34fd4c4c3ca5be714d0836d8ec703",
+      "lines": 374
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithPreviewResources.cpp",
+      "base": "b2a8f79d7b7416a33f675b4a82960b495f502b79d8ec903412466e8dccbfb133",
+      "merged": "26075fbcfb84226bf3c1444668c60e74df6b7ba6d9d08c223b584c403a6d4be7",
+      "lines": 131
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithSelectedDetails.cpp",
+      "base": "0e2e9d766e6f098996dae3c60f75905a96b3911768da4b706ccfb74de44895b4",
+      "merged": "b13b5a5bdfab3693f35bbc19e7c53c194e32ad90206449e375127f24d40041a6",
+      "lines": 618
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithWidget.cpp",
+      "base": "2cfcd16eb3ef48b6c337c58da73a7727225a94267152f785ebb422da321a47ac",
+      "merged": "f7876430aa0aa5760aab91a6b913f770e71f53f31a09eca7dcd4fdfbf00a4b16",
+      "lines": 262
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithWidget.h",
+      "base": "9434ef7dc3fa691e3ec3540d94d171f6a4dc4752967991018b4d6fa047ad3a0e",
+      "merged": "068fb8838fa0abae75397f31770372facd2fe4c714b7e22025cee9bb462afcb8",
+      "lines": 194
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4MeleeGunsmith.cpp",
+      "base": "a8aa9d225d1731271cffbb58aeac6222cb1e290466c4f986bd87a3fe4f49b26b",
+      "merged": "cee3c4b6d505108bcb79e4439f3aaf03c1218e57c18fb364e166251ca7c8e282",
+      "lines": 230
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4ShieldGunsmith.cpp",
+      "base": "ca8edcb3a8474495e639ccbd751200ff9184308fa906d468cac2e1c13a8c1225",
+      "merged": "de53b1045292889c00f244951dc89401e366bfc6d68980facef61b365c3eb48c",
+      "lines": 243
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4StaffGunsmith.cpp",
+      "base": "1205c69e018734bfa1a723542c4e62fbe70f376a26a5b7173f51e09e61c53ed3",
+      "merged": "15c6787aa44cf9651c10c2c2e6719c9692d4a82db1913e4961a9a2afb61741dd",
+      "lines": 86
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4ToolGunsmith.cpp",
+      "base": "e7f570990fea5b70633758e1dd256efe14cfd30268d2cb48f63c39025372bb2d",
+      "merged": "2a49245a2e5abcb275ab1908a4c86d69fa5028a9c53406c1dc06f7ef0c2ae91f",
+      "lines": 88
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/ArtisanRefitAccess.h",
+      "base": null,
+      "merged": "ae1313ba45c1688ed258934397ae9d66f9247530653c93dbb73c8a0fdfb1c6eb",
+      "lines": 24
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/ArtisanRefitAuthority.inl",
+      "base": null,
+      "merged": "2cacd51f94db99bf7f4022c19a1cad260f3e3269706900ecff7f87648dbb3c33",
+      "lines": 218
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/GunsmithModificationTier.h",
+      "base": "03699c251e6d9d7c1a956637b8dfe902e0513f1e3bb4efd75e337415f8df97fc",
+      "merged": "51de59733f14b0ebaae1d58d6eed9e5be1bc69cf9b657d09b199d32fe97c54b4",
+      "lines": 222
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/GunsmithSystem.cpp",
+      "base": "a9223b09ddd254c5a7250c0e8b264db762e8928f3968b9ac4050871a8806c9fe",
+      "merged": "56994139834bacb42ecd273c1344df3ec0ed3e844dc1326d535d00f0e9f0cb79",
+      "lines": 1002
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/GunsmithSystem.h",
+      "base": "cc2b7fb3852aff28399579bb6f5754145f0ab154889ca7d088090b03321f2520",
+      "merged": "5d08b03e18243339c13d655e89dda58ca0dab62542cdce604145eb23c6b265ab",
+      "lines": 337
+    }
+  ]
+}

@@ -22,6 +22,12 @@ description: UE5.6-UE5.8 save/load and multiplayer replication workflow for game
 - FPSGAME 监听服务器的事务、断线、重生及换图恢复，读取 [生命周期与覆盖记录](../ue5-cpp-gameplay/references/multiplayer-lifecycle-and-coverage.md)。
 
 - FPSGAME 搜索容器的共享库存、领取标记、事务日志和访问校验，读取 [设施搜索容器](../ue5-world-interaction/references/facility-search-containers.md)；普通存档任务不必加载该项目案例。
+## 改造工单和影子档
+
+- `ArtisanRefit` 通过库存请求发送实例、栏位、变更前后 ID、预期合计和票据。交易使用请求者的档案与独立草稿。主机核对控制器、角色、对话会话、距离、工匠类型、库存版本、图纸和组合，再复算价格。免消耗试装记录和永久购买资格分开。
+- 用同一提交处理物品、材料、余额、累计扣魂和库存版本。旧版本上行防回滚，同版本上行保留已确认的改造字段及图纸。回执按票据和原角色匹配，库存通道释放锁至档案发布之间，界面仍需等本单回执。不要把本地试装副本发布为旁观者装备。
+- 用户授权后，`ArtisanStageReview -RefitReceipts -nullrhi` 可复查报价、影子档隔离、重复提交、回执序列化及目录一致性。临时档要保留旧快捷栏和现行绑定的结构。通信结构变更时两端同步更新，真实断线重连与晚加入需另有联机证据。
+
 ## 存档与复制合同
 
 - 先分清个人档案、共享世界和临时会话状态，并标明各字段是否保存、复制或由其他值派生。原因：磁盘持久化和网络同步有不同生命周期，混用会把临时缓存恢复成正式状态。

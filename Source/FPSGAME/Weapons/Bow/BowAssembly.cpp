@@ -95,7 +95,14 @@ bool ColdSteelBowAssembly::Apply(UStaticMeshComponent* Root,const FColdSteelItem
         C->RegisterComponentWithWorld(Root->GetWorld());return C;
     };
     auto Material=[&](UMeshComponent* C,const TCHAR* Slot)
-    {if(auto* M=Cast<UMaterialInterface>(FSoftObjectPath(Text(I,Slot,TEXT("material"))).ResolveObject()))for(int32 N=0;N<C->GetNumMaterials();++N)C->SetMaterial(N,M);};
+    {
+        // Preserve the visual's logical slot even for procedural geometry
+        // and repeated mesh assets. Only the refit preview requests this.
+        if(Root->ComponentHasTag(TEXT("ArtisanRefitPreview")))
+            C->ComponentTags.AddUnique(FName(*(FString(TEXT("RefitSlot="))+Slot)));
+        if(auto* M=Cast<UMaterialInterface>(FSoftObjectPath(Text(I,Slot,TEXT("material"))).ResolveObject()))
+            for(int32 N=0;N<C->GetNumMaterials();++N)C->SetMaterial(N,M);
+    };
     Material(Cast<USkeletalMesh>(Body)?NewPart(Body):Root,TEXT("riser"));
     for(const TCHAR* Slot:BowAssemblySlots)
     {

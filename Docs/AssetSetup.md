@@ -1,5 +1,9 @@
 # 恢复完整 UE5 内容
 
+## 改造台三维预览与联机工单（2026-12-15）
+
+[改造台 R1–R23 恢复说明](Publication/ArtisanRefitR01-R23-20261215/README.md)记录顶点位移与回退材质、界面图标和角色档案依赖。使用已获授权的本地资源恢复 `/Game/UI/GunsmithWorkbench/ArtisanRefit`。本次公开发布不含素材包、检测媒体和玩家存档。
+
 ## 白崖深窟 · 鸣母、法师、方尖碑与 R10（2026-12-15）
 
 参见[发布与依赖说明](Publication/PavelChoirMineEyeR10_20261215/README.md)。UE 包、Meshy 原件、动作源、母版和审查媒体不公开提交。R10 依赖主题房批次生成和入口封门，预载及法术书协战接口请对照宿主版本合并。

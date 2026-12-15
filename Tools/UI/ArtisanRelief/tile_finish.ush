@@ -1,0 +1,62 @@
+// Inputs use tile pitch units, not screen coordinates. The studio has a
+// fixed top-left key. Analytic soft contact is independent of the item rig.
+float2 tile = frac(GridPos);
+float2 footprint = clamp(fwidth(GridPos), 0.001, 0.12);
+float x = GridPos.x, z = GridPos.y;
+float up = 1.0 - tile.y;
+float low = tile.y;
+float left = tile.x;
+float right = 1.0 - tile.x;
+float bevel = saturate(TileShape.y);
+float flank = saturate(TileShape.y - 1.0);
+
+// Soft grazing illumination. Left wall receives the pool, the right return
+// sees a narrower bounce. Preserve a quiet field in the centre for callouts.
+float2 keyUV = (GridPos - float2(-6.85, 6.65)) / float2(5.6, 4.25);
+float key = exp2(-1.47 * dot(keyUV,keyUV));
+float2 bounceUV = (GridPos - float2(1.2, 4.4)) / float2(6.3, 4.7);
+float bounce = exp2(-1.6 * dot(bounceUV,bounceUV));
+float facing = step(x,0.0);
+float value = 37.0 + 16.0*facing + 77.0*key + 21.0*bounce + 8.0*saturate(z/6.);
+value += (TileTone.x-.5)*180.;
+value *= lerp(.69,1.,smoothstep(0.,.83,z));
+
+// The projected contact edge follows the physical height step. Feather it
+// progressively as the caster moves away. Light skims down and to the right.
+float dz = max(TileShape.x,0.);
+float dl = max(SideStep.x,0.);
+float dr = max(SideStep.y,0.);
+float reach = 1.57*dz;
+float penumbra = .035 + .69*dz;
+float under = 1.-smoothstep(max(0.,reach-penumbra),reach+penumbra,up);
+under *= smoothstep(0.,.076,dz) * smoothstep(-.16,.08,left-.23*up);
+float contact = saturate(dz*8.0)*exp2(-up*19.);
+float leftAO = saturate(dl*7.)*exp2(-left/(.032+.52*dl));
+float rightAO = saturate(dr*7.)*exp2(-right/(.025+.23*dr));
+float visibility = (1.-.43*under)*(1.-.32*contact)*(1.-.35*leftAO)*(1.-.19*rightAO);
+
+// Subtle, texture-locked powder coat. Both axes carry true physical UV,
+ // so the grain does not extend into long streaks when a tile moves.
+float2 cell = floor(GridPos * 60.0);
+float3 h = frac(cell.xyx * float3(.1031,.1030,.0973));
+h += dot(h,h.yzx+33.33);
+float grain = (frac((h.x+h.y)*h.z)-.5) * (1.-smoothstep(.021,.055,max(footprint.x,footprint.y)));
+value = (value + 8.*grain)*visibility;
+
+// Narrow soft fillets. Darken the return depth but keep its front lip readable.
+float topEdge = 1. - smoothstep(.004,.016+footprint.y*.78,up);
+float leftEdge = 1. - smoothstep(.004,.016+footprint.x*.65,left);
+float bottomEdge = 1. - smoothstep(.005,.019+footprint.y*.60,low);
+float rightEdge = 1. - smoothstep(.006,.016+footprint.x*.55,right);
+float rim = (34.*topEdge + 16.*leftEdge - 21.*bottomEdge - 10.*rightEdge) * (.55+.45*key);
+value = max(13., value*lerp(1.,.53,flank)+rim*visibility*(1.-flank));
+value *= 1.-.13*bevel;
+float3 col = pow(saturate(value/255.),2.2)*float3(1.005,1.,1.012);
+float3 brass = float3(1.,.69,.35);
+col += brass*(.021*exp2(-abs(x)*5.) + .134*exp2(-abs(x)*35.));
+if (TileTone.y>.80)
+{
+    float luminance = .23+1.18*TileTone.x*TileTone.x;
+    col = brass*luminance*(1.-.16*smoothstep(.02,.68,abs(tile.x-.5)));
+}
+return col;

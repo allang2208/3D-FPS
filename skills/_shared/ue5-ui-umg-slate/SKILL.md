@@ -42,6 +42,13 @@ description: Plan and implement UE5.6-UE5.8 panels, tabs, sections, cards and po
 
 - For a blurry weapon/item preview, incomplete-looking materials, or transparent SceneCapture composition, read [preview rendering and texture residency](references/preview-rendering.md).
 
+## 改造台的三维卡片和只读预览
+
+- 新部件用稳定栏位 ID 记录归属。在预览网格上优先找 `RefitAnchor_<栏位ID>` Socket，其次是 `RefitAnchor=<栏位ID>` 指定的组件原点，再用 `RefitSlot=<栏位ID>` 对应的可见部件。共享资源在创建预览部件时标记，复用副本时清理旧标签。空槽、共享外形和材质栏没有足够几何信息时明确记为估算。
+- `ArtisanRefitProjection.cpp` 中的 `Pin` 始终是本帧捕获相机对原点的投影。拥挤时改卡片排布、接线边和折点。浮窗快捷点可挪动并用短线接回原点，越界或受遮挡时收起标记。绘制、脉冲、命中和诊断共用同一几何结果。
+- 缺图纸的选项可读，点击只改比较副本。候选缓存要区分兼容性、图纸资格与已购买状态。学会图纸后原位刷新，由玩家重新点选才进入工单。右键在松开时区分单击与拖动，页内返回不清空草稿。
+- 用户要求检查时，用 `ArtisanStageReview -Desk -AnchorReview` 对照覆盖相机矩阵和卡面端口，另查引线交叉、穿卡和真实取点。布局命中通过不能证明组件取点准确。
+
 ## UI 实现合同
 
 - 沿用最近的现有面板和冷钢设计规则，先明确布局、数据、空态、禁用态、选中态和操作提交方。原因：共享外壳与状态语义能让新栏目保持既有使用习惯。
