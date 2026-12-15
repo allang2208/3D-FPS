@@ -57,7 +57,8 @@ namespace
     }
 }
 
-AUnknownHumanoid::AUnknownHumanoid()
+AUnknownHumanoid::AUnknownHumanoid(const FObjectInitializer& ObjectInitializer)
+    : Super(ObjectInitializer)
 {
     PrimaryActorTick.bCanEverTick = true;
     bReplicates = true;

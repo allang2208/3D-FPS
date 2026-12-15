@@ -28,6 +28,7 @@
 #include "LanternMinerZombie.h"
 #include "BlueCrystalKnight.h"
 #include "ScorchedFireMage.h"
+#include "AbyssalChoirMatriarch.h"
 #include "PoisonMaggotMonster.h"
 #include "SpiralPillarM14.h"
 #include "M10Mawcrawler.h"
@@ -124,7 +125,7 @@ void AMonsterAIController::OnPossess(APawn* P)
  bPendingDeadStopLogic=false;
  NextBroadcast=0.f;
  NextWanderUpdate=0.f;NextWanderMove=GetWorld()->GetTimeSeconds()+WanderRandom.FRandRange(.5f,3.f);
- const bool OmniSight=P->IsA<ALurkerM08Monster>()||P->IsA<AVortexCofferM25>()||P->IsA<AScorchedFireMage>();
+ const bool OmniSight=P->IsA<ALurkerM08Monster>()||P->IsA<AVortexCofferM25>()||P->IsA<AScorchedFireMage>()||P->IsA<AAbyssalChoirMatriarch>();
  const bool IsMiner=P->IsA<AMinerZombie>();
  if(P->IsA<ALurkerM08Monster>())MemorySeconds=FMath::Max(MemorySeconds,30.f);
  if(IsMiner)
@@ -314,7 +315,7 @@ void AMonsterAIController::UpdateKnowledge()
   if(!BestPlayer)
   {
    const auto* Sight=Senses->GetSenseConfig<UAISenseConfig_Sight>();
-   const bool bBossOmni=GetPawn()->IsA<AScorchedFireMage>();
+   const bool bBossOmni=GetPawn()->IsA<AScorchedFireMage>()||GetPawn()->IsA<AAbyssalChoirMatriarch>();
    const float ConeCos=(M08||M25||bBossOmni)?-1.f:FMath::Cos(FMath::DegreesToRadians(Sight?Sight->PeripheralVisionAngleDegrees:100.f));
    for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
    {

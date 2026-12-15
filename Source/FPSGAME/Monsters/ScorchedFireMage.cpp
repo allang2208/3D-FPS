@@ -8,6 +8,8 @@
 #include "MonsterSpellAim.h"
 #include "MonsterTargeting.h"
 #include "MonsterToughnessProfiles.h"
+#include "PavelCrystalNovaFX.h"
+#include "PavelOutfit.h"
 #include "UnknownHumanoidAnimInstance.h"
 #include "UnknownSpellCombat.h"
 #include "../Characters/FPSBodyStaffGrip.h"
@@ -15,6 +17,7 @@
 #include "../Characters/FPSPlayerBodyGrip.h"
 #include "../Combat/CombatFormulaRuntime.h"
 #include "../Combat/CombatStatusFormula.h"
+#include "../Combat/CombatControlImmunity.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "../Development/DevelopmentTuningSubsystem.h"
 #include "../Movement/FPSCharacterMovementComponent.h"
@@ -72,6 +75,8 @@ constexpr TCHAR CastGatherAnimPath[] =
 	TEXT("/Game/Monsters/ScorchedFireMage/Animations/A_Pavel_CastGather.A_Pavel_CastGather");
 constexpr TCHAR CastReleaseAnimPath[] =
 	TEXT("/Game/Monsters/ScorchedFireMage/Animations/A_Pavel_CastRelease.A_Pavel_CastRelease");
+constexpr TCHAR NovaSlamAnimPath[] =
+	TEXT("/Game/Monsters/ScorchedFireMage/Animations/A_Pavel_NovaSlam_A2.A_Pavel_NovaSlam_A2");
 constexpr TCHAR LeftPunchAnimPath[] =
 	TEXT("/Game/Monsters/ScorchedFireMage/Animations/A_Pavel_LeftPunch.A_Pavel_LeftPunch");
 constexpr TCHAR LeftPunchChargeAnimPath[] =
@@ -83,7 +88,7 @@ constexpr TCHAR EnergyLineMeshPath[] =
 constexpr TCHAR EnergyLineMatPath[] =
 	TEXT("/Game/Monsters/ScorchedFireMage/Materials/M_Pavel_LeftPunchLine.M_Pavel_LeftPunchLine");
 
-// Audio (reusing permanent-Cook Crystal Knight / Researcher / Construct / Melee SFX)
+// Audio (reusing permanent-Cook Crystal Knight / Researcher / Severed Hand SFX)
 constexpr TCHAR ShieldBreakSoundPath[] =
 	TEXT("/Game/Monsters/MineZombies/BlueCrystalResearcher/Audio/S_CrystalResearcher_ResonancePulse.S_CrystalResearcher_ResonancePulse");
 constexpr TCHAR CrystalCastSoundPath[] =
@@ -91,9 +96,12 @@ constexpr TCHAR CrystalCastSoundPath[] =
 constexpr TCHAR CrystalSpellAttenPath[] =
 	TEXT("/Game/Monsters/MineZombies/BlueCrystalKnight/Audio/ATT_Anna_CrystalSpell_3D.ATT_Anna_CrystalSpell_3D");
 constexpr TCHAR LeftPunchSwingSoundPath[] =
-	TEXT("/Game/Audio/QuickCombat20260918/S_QuickCombatSwing.S_QuickCombatSwing");
+	TEXT("/Game/Monsters/MineZombies/BlueCrystalKnight/Audio/S_Anna_SeveredHandPunch.S_Anna_SeveredHandPunch");
+constexpr TCHAR LeftPunchAttenuationPath[] =
+	TEXT("/Game/Monsters/MineZombies/BlueCrystalKnight/Audio/ATT_Anna_HandPunch_3D.ATT_Anna_HandPunch_3D");
 constexpr TCHAR LeftPunchImpactSoundPath[] =
-	TEXT("/Game/Audio/WeaponHit20260916/S_MeleeHit_Quick.S_MeleeHit_Quick");
+	TEXT("/Game/Skills/IceSpike/S_IceImpact.S_IceImpact");
+constexpr float LeftPunchSwingPeakSeconds = 0.174f;
 
 constexpr TCHAR StaffWeaponId[] = TEXT("ue_apprentice_staff");
 constexpr int32 OutfitSlots[4] = { 3, 7, 13, 15 };
@@ -203,6 +211,8 @@ void ResolveClipMap(TMap<FName, FString>& OutClips, TArray<FSoftObjectPath>& Out
 	OutPaths.AddUnique(FSoftObjectPath(CastGatherAnimPath));
 	OutClips.Add(TEXT("Release"), CastReleaseAnimPath);
 	OutPaths.AddUnique(FSoftObjectPath(CastReleaseAnimPath));
+	OutClips.Add(TEXT("PavelNovaSlam"), NovaSlamAnimPath);
+	OutPaths.AddUnique(FSoftObjectPath(NovaSlamAnimPath));
 	OutClips.Add(TEXT("LeftPunch"), LeftPunchAnimPath);
 	OutPaths.AddUnique(FSoftObjectPath(LeftPunchAnimPath));
 	OutClips.Add(TEXT("LeftPunchCharge"), LeftPunchChargeAnimPath);
@@ -210,7 +220,8 @@ void ResolveClipMap(TMap<FName, FString>& OutClips, TArray<FSoftObjectPath>& Out
 }
 } // namespace ScorchedFireMageAssets
 
-AScorchedFireMage::AScorchedFireMage()
+AScorchedFireMage::AScorchedFireMage(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UPavelCapsuleComponent>(ACharacter::CapsuleComponentName))
 {
 	Tags.AddUnique(TEXT("Boss"));
 	Tags.AddUnique(TEXT("ScorchedFireMage"));
@@ -249,6 +260,8 @@ void AScorchedFireMage::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AScorchedFireMage, CurrentShield);
+	DOREPLIFETIME(AScorchedFireMage, NovaBurst);
+	DOREPLIFETIME(AScorchedFireMage, bNovaProtected);
 }
 
 void AScorchedFireMage::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIncludeVisuals)
@@ -263,17 +276,19 @@ void AScorchedFireMage::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bInc
 		Out.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::StaffGripRigPath));
 		Out.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::EnergyLineMeshPath));
 		Out.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::EnergyLineMatPath));
+		UPavelCrystalNovaFX::GatherAssetPaths(Out);
 		Out.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::ShieldBreakSoundPath));
 		Out.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::CrystalCastSoundPath));
 		Out.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::CrystalSpellAttenPath));
 		Out.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::LeftPunchSwingSoundPath));
+		Out.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::LeftPunchAttenuationPath));
 		Out.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::LeftPunchImpactSoundPath));
 		Out.AddUnique(FSoftObjectPath(TEXT("/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_head_crystal_magma_core.SM_Staff_head_crystal_magma_core")));
 		Out.AddUnique(FSoftObjectPath(TEXT("/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_crown_heat_crown.SM_Staff_crown_heat_crown")));
 		Out.AddUnique(FSoftObjectPath(TEXT("/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_shaft_rune_crit_rune.SM_Staff_shaft_rune_crit_rune")));
 		Out.AddUnique(FSoftObjectPath(TEXT("/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_tail_charm_flame_pendant.SM_Staff_tail_charm_flame_pendant")));
 		Out.AddUnique(FSoftObjectPath(TEXT("/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_mana_line_chain_mana.SM_Staff_mana_line_chain_mana")));
-		Out.AddUnique(FSoftObjectPath(TEXT("/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Robe/Jason/SK_ObsScholarRobe_Jason_World.SK_ObsScholarRobe_Jason_World")));
+		Out.AddUnique(FSoftObjectPath(PavelOutfit::Robe));
 		Out.AddUnique(FSoftObjectPath(TEXT("/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/Jason/SK_ObsScholarGloves_Jason.SK_ObsScholarGloves_Jason")));
 		Out.AddUnique(FSoftObjectPath(TEXT("/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Pants/Jason/SK_ObsScholarPants_Jason.SK_ObsScholarPants_Jason")));
 		Out.AddUnique(FSoftObjectPath(TEXT("/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Boots/Jason/SK_ObsScholarBoots_Jason.SK_ObsScholarBoots_Jason")));
@@ -289,6 +304,10 @@ FVector AScorchedFireMage::AimOrigin() const
 void AScorchedFireMage::CoreStats(FMonsterCoreStats& Out) const
 {
 	Super::CoreStats(Out);
+	// 2026-12-13 V2 修复：覆盖观星学者 4 件套的异常物防叠加（原运行时 83 > 重甲安娜 68），
+	// 恢复法系关底 Boss「脆物防(50) / 高魔防(72)」定位并与 CDO 表一致。
+	Out.Def = 50;
+	Out.Mdef = 72;
 	Out.Level = BossLevel;
 	Out.Rank = BossRank;
 	Out.ToughnessClass = EMonsterToughnessClass::Caster;
@@ -397,8 +416,7 @@ bool AScorchedFireMage::ConfigureScorchedMageAuthority()
 		return false;
 	}
 
-	CacheStats();
-	OnStatsCached();
+	CacheStats(); // Dispatches the virtual OnStatsCached once.
 
 	PrepareMagicForSheet(Sheet.Get(), &AllFireSpells);
 
@@ -438,6 +456,7 @@ void AScorchedFireMage::OnStatsCached()
 bool AScorchedFireMage::CanStartLeftPunch(APawn* Target) const
 {
 	if (!Target || Dead() || Busy() || Controlled() || ServerTime() < NextAttack) return false;
+	if (Position == EUnknownPosition::Sheltered || bSprintIntent) return false;
 	if (ServerTime() < NextLeftPunchAt) return false;
 	if (!MonsterTargeting::IsLivingOpponent(Target)) return false;
 	const FVector Delta = Target->GetActorLocation() - GetActorLocation();
@@ -448,6 +467,7 @@ bool AScorchedFireMage::CanStartLeftPunch(APawn* Target) const
 bool AScorchedFireMage::CanStartCrystalDomain(APawn* Target) const
 {
 	if (!Target || Dead() || Busy() || Controlled() || ServerTime() < NextAttack) return false;
+	if (Position == EUnknownPosition::Sheltered || bSprintIntent || !FacingTarget(*Target)) return false;
 	if (ServerTime() < NextCrystalDomainAt) return false;
 	if (!MonsterTargeting::IsLivingOpponent(Target)) return false;
 	const FVector Delta = Target->GetActorLocation() - GetActorLocation();
@@ -455,10 +475,17 @@ bool AScorchedFireMage::CanStartCrystalDomain(APawn* Target) const
 	return MonsterSpellAim::ClearSegment(this, Target, AimOrigin(), Target->GetActorLocation() + FVector(0.f, 0.f, 24.f));
 }
 
+void AScorchedFireMage::OnMagicReleased()
+{
+	// Only successful releases reach here. Keep the melee timer independent.
+	NextSpellAt = double(ServerTime()) + SharedSpellCooldownSeconds;
+}
+
 bool AScorchedFireMage::CanAttack(APawn* Target) const
 {
 	if (!HasAuthority() || !Sheet || Dead() || Busy() || Controlled() || !Target) return false;
 	if (CanStartLeftPunch(Target)) return true;
+	if (ServerTime() < NextSpellAt) return false;
 	if (CanStartCrystalDomain(Target)) return true;
 	return Super::CanAttack(Target);
 }
@@ -502,16 +529,15 @@ bool AScorchedFireMage::StartAttack(APawn* Target)
 		bPendingContact = true;
 		ForceNetUpdate();
 
-		MulticastLeftPunchChargeFX(LeftPunchWindupSeconds);
 		return true;
 	}
 
-	// Priority 2: Magic Crystal Construct Ground Cone Eruption Domain (CD 45s)
+	if (ServerTime() < NextSpellAt) return false;
+
+	// Priority 2: Magic Crystal Construct Ground Cone Eruption Domain (CD 45s — committed on actual release!)
 	if (CanStartCrystalDomain(Target))
 	{
 		AttackTarget = Target;
-		const double Now = ServerTime();
-		NextCrystalDomainAt = Now + CrystalDomainCooldownSeconds;
 
 		SetAction(EUnknownAction::Cast, 0.92f);
 		Motion.Skill = TEXT("PavelCrystalDomain");
@@ -525,12 +551,23 @@ bool AScorchedFireMage::StartAttack(APawn* Target)
 		return true;
 	}
 
-	// Priority 3: All 5 Fire Spells (Fireball 3s default normal attack, Meteor 12s, FireTornado 15s, DragonBreath 30s, FlameArmor)
+	// Priority 3: Fireball, meteor, fire tornado and flame armor.
 	return Super::StartAttack(Target);
 }
 
 void AScorchedFireMage::ReleaseAttack()
 {
+	if (!AllowsCrystalNova() && IsCastingNova())
+	{
+		ResetNovaEncounter();
+		return;
+	}
+	if (IsCastingNova())
+	{
+		ReleaseCrystalNova();
+		return;
+	}
+
 	if (Motion.Action == EUnknownAction::Swing
 		&& (Motion.Skill == TEXT("PavelLeftPunch") || Motion.Skill == TEXT("PavelLeftPunchCharge")))
 	{
@@ -600,7 +637,9 @@ void AScorchedFireMage::ExecuteCrystalDomainCast(APawn* Target)
 	SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	if (AConstructGlacialDomainAttack* Domain = World->SpawnActor<AConstructGlacialDomainAttack>(GroundPos, FRotator::ZeroRotator, SP))
 	{
+		NextCrystalDomainAt = ServerTime() + CrystalDomainCooldownSeconds;
 		Domain->ConfigureAndStart(this, GroundPos, GroundNormal, CrystalDomainRadius, CrystalDomainWindup, CrystalDomainDamage);
+		OnMagicReleased();
 	}
 	// Reuse MagicCrystalConstructBoss's exact crystal resonance audio on domain sigil summon!
 	MulticastCrystalDomainCue(GroundPos + FVector(0.f, 0.f, 40.f), true);
@@ -627,7 +666,9 @@ void AScorchedFireMage::ExecuteLeftPunchImpact(APawn* Target)
 		? GetMesh()->GetSocketLocation(TEXT("hand_l"))
 		: (Origin + PunchFwd * 95.f + FVector(0.f, 0.f, 55.f));
 
-	MulticastLeftPunchImpactFX(FistWorld);
+	// One contact sound per punch, even if several opponents are in the arc.
+	bool bHit = false;
+	FVector HitLocation = FVector::ZeroVector;
 
 	TArray<APawn*> Candidates;
 	MonsterTargeting::GatherAreaOpponents(World, Origin, LeftPunchHitReach + 60.f, Candidates);
@@ -647,10 +688,7 @@ void AScorchedFireMage::ExecuteLeftPunchImpact(APawn* Target)
 		const FVector Dir2D = ToVictim.GetSafeNormal2D(UE_SMALL_NUMBER, PunchFwd);
 		if (Dist2D > 95.f && FVector::DotProduct(PunchFwd, Dir2D) < 0.22f) continue;
 
-		FHitResult Block;
-		FCollisionQueryParams LOSQ(SCENE_QUERY_STAT(PavelPunchLOS), false, this);
-		LOSQ.AddIgnoredActor(Victim);
-		if (World->LineTraceSingleByChannel(Block, AimOrigin(), Victim->GetActorLocation() + FVector(0.f, 0.f, 20.f), ECC_WorldStatic, LOSQ))
+		if (!MonsterSpellAim::ClearSegment(this, Victim, AimOrigin(), Victim->GetActorLocation() + FVector(0.f, 0.f, 20.f)))
 		{
 			continue;
 		}
@@ -663,16 +701,20 @@ void AScorchedFireMage::ExecuteLeftPunchImpact(APawn* Target)
 		const float Applied = UGameplayStatics::ApplyPointDamage(
 			Victim, Damage, Dir2D, Hit, GetController(), this, UEnemyMeleeDamage::StaticClass());
 
-		if (Applied > 0.f && IsValid(Victim))
+		if (Applied > 0.f && (!bHit || Victim == Target))
+		{
+			bHit = true;
+			HitLocation = Hit.ImpactPoint;
+		}
+		if (Applied > 0.f && MonsterTargeting::IsLivingOpponent(Victim) && !CombatControl::IsImmune(Victim))
 		{
 			// 2. 5.0 m (500 cm) Knockback — multiplayer-safe via UFPSCharacterMovementComponent::ApplyImpactPush!
-			if (auto* MoveComp = Victim->FindComponentByClass<UFPSCharacterMovementComponent>())
+			if (!Victim->ActorHasTag(TEXT("KnockbackImmune")))
 			{
-				MoveComp->ApplyImpactPush(Dir2D, LeftPunchKnockbackCM);
-			}
-			else if (auto* VictimChar = Cast<ACharacter>(Victim))
-			{
-				VictimChar->LaunchCharacter(Dir2D * 920.f + FVector(0.f, 0.f, 220.f), true, false);
+				if (auto* MoveComp = Victim->FindComponentByClass<UFPSCharacterMovementComponent>())
+					MoveComp->ApplyImpactPush(Dir2D, LeftPunchKnockbackCM);
+				else if (auto* VictimChar = Cast<ACharacter>(Victim))
+					VictimChar->LaunchCharacter(Dir2D * 920.f + FVector(0.f, 0.f, 220.f), true, false);
 			}
 
 			// 3. 1.5 s Stun!
@@ -685,12 +727,14 @@ void AScorchedFireMage::ExecuteLeftPunchImpact(APawn* Target)
 			}
 		}
 	}
+	MulticastLeftPunchImpactFX(FistWorld, bHit, HitLocation);
 }
 
 float AScorchedFireMage::TakeDamage(float Amount, const FDamageEvent& Event, AController* InstigatorController, AActor* Causer)
 {
 	if (!HasAuthority() || Dead() || Amount <= 0.f) return 0.f;
 
+	if (bNovaProtected) return 0.f;
 	LastShieldDamagedTime = ServerTime();
 
 	if (UDevelopmentTuningSubsystem::ShouldOneHitKill(this, InstigatorController, Causer))
@@ -809,22 +853,9 @@ void AScorchedFireMage::MulticastShieldBreakFX_Implementation(FVector_NetQuantiz
 	}
 }
 
-void AScorchedFireMage::StartLeftPunchChargeVFXLocal(float DurationSeconds, float InitialElapsedSeconds, bool bPlaySwingAudio)
+void AScorchedFireMage::StartLeftPunchChargeVFXLocal()
 {
-	if (GetNetMode() == NM_DedicatedServer) return;
-
-	bLeftPunchVFXActive = true;
-	LeftPunchVFXElapsed = FMath::Max(0.f, InitialElapsedSeconds);
-	LeftPunchVFXDuration = FMath::Max(0.15f, DurationSeconds);
-
-	if (!EnergyLineMesh)
-	{
-		EnergyLineMesh = LoadObject<UStaticMesh>(nullptr, ScorchedFireMageAssets::EnergyLineMeshPath);
-	}
-	if (!EnergyLineMaterial)
-	{
-		EnergyLineMaterial = LoadObject<UMaterialInterface>(nullptr, ScorchedFireMageAssets::EnergyLineMatPath);
-	}
+	if (GetNetMode() == NM_DedicatedServer || !EnergyLineMesh || !EnergyLineMaterial) return;
 
 	if (!IsValid(LeftPunchLinesISM) && EnergyLineMesh)
 	{
@@ -847,47 +878,20 @@ void AScorchedFireMage::StartLeftPunchChargeVFXLocal(float DurationSeconds, floa
 			LeftPunchLinesISM->SetMaterial(0, LeftPunchLineMID);
 		}
 		LeftPunchLinesISM->RegisterComponent();
-		LeftPunchLinesISM->PreAllocateInstancesMemory(ScorchedFireMageAssets::ConvergingLineCount);
-		for (int32 i = 0; i < ScorchedFireMageAssets::ConvergingLineCount; ++i)
-		{
-			LeftPunchLinesISM->AddInstance(FTransform(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector), /*bWorldSpace=*/true);
-		}
+		LeftPunchLineTransforms.Init(FTransform(FQuat::Identity,FVector::ZeroVector,FVector::ZeroVector),
+			ScorchedFireMageAssets::ConvergingLineCount);
+		LeftPunchLinesISM->AddInstances(LeftPunchLineTransforms,false,false,false);
 	}
 
 	if (IsValid(LeftPunchLinesISM))
 	{
+		bLeftPunchVFXActive = true;
+		LastLeftPunchVFXStarted = Motion.Started;
 		LeftPunchLinesISM->SetVisibility(true);
 	}
-
-	if (bPlaySwingAudio)
-	{
-		if (!LeftPunchSwingSound)
-		{
-			LeftPunchSwingSound = LoadObject<USoundBase>(nullptr, ScorchedFireMageAssets::LeftPunchSwingSoundPath);
-		}
-		if (LeftPunchSwingSound)
-		{
-			UGameplayStatics::PlaySoundAtLocation(this, LeftPunchSwingSound, GetActorLocation(), 0.72f, 1.18f);
-		}
-	}
 }
 
-void AScorchedFireMage::MulticastLeftPunchChargeFX_Implementation(float DurationSeconds)
-{
-	if (GetNetMode() == NM_DedicatedServer) return;
-	if (Motion.Action == EUnknownAction::Swing
-		&& (Motion.Skill == TEXT("PavelLeftPunch") || Motion.Skill == TEXT("PavelLeftPunchCharge")))
-	{
-		if (bLeftPunchVFXActive && FMath::IsNearlyEqual(LastLeftPunchVFXStarted, Motion.Started, 0.02))
-		{
-			return;
-		}
-		LastLeftPunchVFXStarted = Motion.Started;
-	}
-	StartLeftPunchChargeVFXLocal(DurationSeconds, 0.f, /*bPlaySwingAudio=*/true);
-}
-
-void AScorchedFireMage::MulticastLeftPunchImpactFX_Implementation(FVector_NetQuantize FistLocation)
+void AScorchedFireMage::MulticastLeftPunchImpactFX_Implementation(FVector_NetQuantize FistLocation, bool bHit, FVector_NetQuantize HitLocation)
 {
 	if (GetNetMode() == NM_DedicatedServer) return;
 
@@ -905,13 +909,9 @@ void AScorchedFireMage::MulticastLeftPunchImpactFX_Implementation(FVector_NetQua
 			Burst->LaunchPulseBurst(FVector(FistLocation), 195.f, 0.72f);
 		}
 	}
-	if (!LeftPunchImpactSound)
+	if (bHit && LeftPunchImpactSound && LeftPunchAttenuation)
 	{
-		LeftPunchImpactSound = LoadObject<USoundBase>(nullptr, ScorchedFireMageAssets::LeftPunchImpactSoundPath);
-	}
-	if (LeftPunchImpactSound)
-	{
-		UGameplayStatics::PlaySoundAtLocation(this, LeftPunchImpactSound, FVector(FistLocation), 1.05f, 0.88f);
+		UGameplayStatics::PlaySoundAtLocation(this, LeftPunchImpactSound, FVector(HitLocation), 0.85f, 0.92f, 0.f, LeftPunchAttenuation);
 	}
 }
 
@@ -946,26 +946,31 @@ void AScorchedFireMage::MulticastCrystalDomainCue_Implementation(FVector_NetQuan
 	}
 }
 
-void AScorchedFireMage::UpdateLeftPunchChargeVFX(float DeltaSeconds)
+void AScorchedFireMage::UpdateLeftPunchChargeVFX()
 {
 	if (GetNetMode() == NM_DedicatedServer) return;
 
 	const bool bIsPunchSkill = (Motion.Skill == TEXT("PavelLeftPunch") || Motion.Skill == TEXT("PavelLeftPunchCharge"));
-	// Late-Join / Unreliable Multicast packet-loss recovery: sync converging lines directly from replicated Motion!
-	if (!bLeftPunchVFXActive && !Dead() && Motion.Action == EUnknownAction::Swing && bIsPunchSkill)
+	if (!Dead() && Motion.Action == EUnknownAction::Swing && bIsPunchSkill)
 	{
-		const float Age = static_cast<float>(ServerTime() - Motion.Started);
-		if (Age >= 0.f && Age < LeftPunchWindupSeconds && !FMath::IsNearlyEqual(LastLeftPunchVFXStarted, Motion.Started, 0.02))
+		const float Age = ServerTime() - Motion.Started;
+		// Only the replicated motion clock drives the swing. Seek on delayed frames
+		// so the severed hand's peak lands on Pavel's contact, never on the windup.
+		const float Offset = Age - FMath::Max(0.f, Motion.Windup - ScorchedFireMageAssets::LeftPunchSwingPeakSeconds);
+		if (LastLeftPunchAudioStarted != Motion.Started && Offset >= 0.f && Age < Motion.Windup
+			&& LeftPunchSwingSound && LeftPunchAttenuation)
 		{
-			LastLeftPunchVFXStarted = Motion.Started;
-			StartLeftPunchChargeVFXLocal(LeftPunchWindupSeconds, Age, /*bPlaySwingAudio=*/(Age < 0.12f));
+			LastLeftPunchAudioStarted = Motion.Started;
+			UGameplayStatics::PlaySoundAtLocation(this, LeftPunchSwingSound, GetActorLocation(), 1.05f, 1.f, Offset, LeftPunchAttenuation);
 		}
+		if (Age >= 0.f && Age < Motion.Windup && LastLeftPunchVFXStarted != Motion.Started)
+			StartLeftPunchChargeVFXLocal();
 	}
 	if (!bLeftPunchVFXActive) return;
 
-	LeftPunchVFXElapsed += DeltaSeconds;
+	const float LeftPunchVFXElapsed = FMath::Max(0.f,ServerTime()-Motion.Started);
 	const bool bInterrupted = (Motion.Action != EUnknownAction::Swing || !bIsPunchSkill);
-	if (Dead() || (bInterrupted && LeftPunchVFXElapsed > 0.08f) || LeftPunchVFXElapsed >= LeftPunchVFXDuration + 0.06f)
+	if (Dead() || bInterrupted || LastLeftPunchVFXStarted != Motion.Started || LeftPunchVFXElapsed >= Motion.Windup)
 	{
 		bLeftPunchVFXActive = false;
 		if (IsValid(LeftPunchLinesISM))
@@ -981,7 +986,7 @@ void AScorchedFireMage::UpdateLeftPunchChargeVFX(float DeltaSeconds)
 		? GetMesh()->GetSocketLocation(TEXT("hand_l"))
 		: (GetActorLocation() + GetActorForwardVector() * 40.f + FVector(0.f, 0.f, 70.f));
 
-	const float GlobalAlpha = FMath::Clamp(LeftPunchVFXElapsed / FMath::Max(0.05f, LeftPunchVFXDuration), 0.f, 1.f);
+	const float GlobalAlpha = FMath::Clamp(LeftPunchVFXElapsed / FMath::Max(0.05f, Motion.Windup), 0.f, 1.f);
 	if (LeftPunchLineMID)
 	{
 		LeftPunchLineMID->SetScalarParameterValue(TEXT("LineIntensity"), FMath::Lerp(0.85f, 2.25f, GlobalAlpha * GlobalAlpha));
@@ -1065,18 +1070,22 @@ void AScorchedFireMage::UpdateLeftPunchChargeVFX(float DeltaSeconds)
 			Tf = FTransform(AxisDir.ToOrientationQuat(), FistWorld + AxisDir * (1.8f * HashB), FVector(LengthCM, ThickCM, ThickCM));
 		}
 
-		LeftPunchLinesISM->UpdateInstanceTransform(i, Tf, /*bWorldSpace=*/true, /*bMarkRenderStateDirty=*/false, /*bTeleport=*/true);
+		LeftPunchLineTransforms[i] = Tf;
 	}
-	LeftPunchLinesISM->MarkRenderStateDirty();
+	LeftPunchLinesISM->BatchUpdateInstancesTransforms(0,LeftPunchLineTransforms,true,true,true);
 }
 
 void AScorchedFireMage::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-
 	if (HasAuthority() && !Dead())
 	{
 		TickShieldRegeneration(DeltaSeconds);
+		if (AllowsCrystalNova() && NovaPhasesReleased < NovaPhasesReached)
+		{
+			TryStartCrystalNova();
+		}
+		if (bNovaProtected) AnchorNovaMovement();
 
 		// Smooth predictive lead-facing + wall-safe forward lunge surge during Colab Left Punch (#1 & #4)!
 		const bool bInLeftPunch = (Motion.Action == EUnknownAction::Swing)
@@ -1117,7 +1126,8 @@ void AScorchedFireMage::Tick(float DeltaSeconds)
 	// Client-only visuals: converging blue energy lines on Left Punch + molten staff charge glow (zero Dedicated Server cost!)
 	if (GetNetMode() != NM_DedicatedServer)
 	{
-		UpdateLeftPunchChargeVFX(DeltaSeconds);
+		UpdateLeftPunchChargeVFX();
+		UpdateCrystalNovaFX();
 
 		if (bVisualReady && IsValid(HeldWeapon))
 		{
@@ -1172,13 +1182,16 @@ void AScorchedFireMage::RefreshCustomPresentation()
 	if (!bDedicated)
 	{
 		LoadPaths.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::CustomHeadMeshPath));
+		LoadPaths.AddUnique(FSoftObjectPath(PavelOutfit::Robe));
 		LoadPaths.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::StaffGripRigPath));
 		LoadPaths.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::EnergyLineMeshPath));
 		LoadPaths.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::EnergyLineMatPath));
+		UPavelCrystalNovaFX::GatherAssetPaths(LoadPaths);
 		LoadPaths.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::ShieldBreakSoundPath));
 		LoadPaths.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::CrystalCastSoundPath));
 		LoadPaths.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::CrystalSpellAttenPath));
 		LoadPaths.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::LeftPunchSwingSoundPath));
+		LoadPaths.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::LeftPunchAttenuationPath));
 		LoadPaths.AddUnique(FSoftObjectPath(ScorchedFireMageAssets::LeftPunchImpactSoundPath));
 		ColdSteelStaffAssembly::Gather(StaffItem, LoadPaths);
 		ColdSteelStaffVisualFX::Gather(LoadPaths);
@@ -1237,6 +1250,7 @@ void AScorchedFireMage::RefreshCustomPresentation()
 			CrystalCastSound = Cast<USoundBase>(FSoftObjectPath(ScorchedFireMageAssets::CrystalCastSoundPath).ResolveObject());
 			CrystalSpellAtten = Cast<USoundAttenuation>(FSoftObjectPath(ScorchedFireMageAssets::CrystalSpellAttenPath).ResolveObject());
 			LeftPunchSwingSound = Cast<USoundBase>(FSoftObjectPath(ScorchedFireMageAssets::LeftPunchSwingSoundPath).ResolveObject());
+			LeftPunchAttenuation = Cast<USoundAttenuation>(FSoftObjectPath(ScorchedFireMageAssets::LeftPunchAttenuationPath).ResolveObject());
 			LeftPunchImpactSound = Cast<USoundBase>(FSoftObjectPath(ScorchedFireMageAssets::LeftPunchImpactSoundPath).ResolveObject());
 
 			if (Clothing)
@@ -1329,7 +1343,7 @@ void AScorchedFireMage::RefreshCustomPresentation()
 
 static FAutoConsoleCommandWithWorld CmdSpawnScorchedFireMage(
 	TEXT("fps.Monster.SpawnScorchedFireMage"),
-	TEXT("Spawns Boss 「侵蚀魔法师·Павел (AScorchedFireMage)」 (Lv.8 Mine Cavern Final Boss, 1.25x Jason + Observatory Scholar Set + 5-Mod Fire Apprentice Staff + Shield + 6 Lead-Predicted Attacks incl. Crystal Cone Domain & Colab Left Punch) 420 cm ahead."),
+	TEXT("Spawns Boss 「侵蚀魔法师·Павел (AScorchedFireMage)」 (Lv.8 Mine Cavern Final Boss, crystal shield, six regular attacks and Crystal Nova at 75/50/25% HP) 420 cm ahead."),
 	FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
 	{
 		if (!World) return;

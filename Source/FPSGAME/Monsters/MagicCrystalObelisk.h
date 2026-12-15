@@ -59,6 +59,7 @@ public:
 
     UFUNCTION(BlueprintPure, Category="Obelisk")
     FVector GetEyeLocation() const;
+    bool IsWeakpointHit(const FHitResult& Hit) const;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Obelisk")
     int32 Level = 8;

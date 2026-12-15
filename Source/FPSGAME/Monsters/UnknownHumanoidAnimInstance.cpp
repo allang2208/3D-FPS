@@ -477,7 +477,8 @@ struct FUnknownHumanoidAnimProxy : FAnimInstanceProxy
         const FUnknownMotion& Motion = Pawn->Motion;
         const bool bPavelFullBodyPunch = (Motion.Action == EUnknownAction::Swing)
             && (Motion.Skill == TEXT("PavelLeftPunch") || Motion.Skill == TEXT("PavelLeftPunchCharge"));
-        const bool bLiveLegs=Motion.Action!=EUnknownAction::Dead && Motion.Action!=EUnknownAction::Stagger && !bPavelFullBodyPunch;
+        const bool bPavelNova = Motion.Action == EUnknownAction::Cast && Motion.Skill == TEXT("PavelCrystalNova");
+        const bool bLiveLegs=Motion.Action!=EUnknownAction::Dead && Motion.Action!=EUnknownAction::Stagger && !bPavelFullBodyPunch && !bPavelNova;
         const bool bHammer=Pawn->Clips.Contains(TEXT("HammerSwing"));
         const bool bSword=Pawn->Loadout.Role==EUnknownRole::Melee&&!bHammer&&!Pawn->Clips.Contains(TEXT("BladeSwing"));
         Transition.bPairedGrip=(bHammer||bSword)&&bLiveLegs;
@@ -544,7 +545,9 @@ struct FUnknownHumanoidAnimProxy : FAnimInstanceProxy
             break;
         case EUnknownAction::Dead: Key = TEXT("Dead"); break;
         case EUnknownAction::Cast:
-            if (Now < Start + Motion.Preparation) { Key = TEXT("Gather"); Duration=Motion.Preparation; }
+            if (bPavelNova && Pawn->Clips.Contains(TEXT("PavelNovaSlam")))
+                Key = TEXT("PavelNovaSlam");
+            else if (Now < Start + Motion.Preparation) { Key = TEXT("Gather"); Duration=Motion.Preparation; }
             else { Key = TEXT("Release"); Start+=Motion.Preparation; Duration-=Motion.Preparation; }
             break;
         default: break;
@@ -576,7 +579,9 @@ struct FUnknownHumanoidAnimProxy : FAnimInstanceProxy
             Action.SetStartPosition(Position);
             Action.SetAccumulatedTime(Position);
             HammerPlayback.Reset();
-            HammerContact=Key==TEXT("Release")?2.f/3.f:.4f; HammerRelease=.65f; bHammerDonorClock=false; bNativeMeleeGrip=false;
+            HammerContact=Key==TEXT("PavelNovaSlam")?Motion.Windup/FMath::Max(.001f,Duration):
+                Key==TEXT("Release")?2.f/3.f:.4f;
+            HammerRelease=.65f; bHammerDonorClock=false; bNativeMeleeGrip=false;
             for (const auto& Marker:Clip->AuthoredSyncMarkers)
             {
                 if (Marker.MarkerName==TEXT("Contact")) HammerContact=Marker.Time/FMath::Max(.001f,Length);
@@ -592,6 +597,21 @@ struct FUnknownHumanoidAnimProxy : FAnimInstanceProxy
             // gait blends and a longer breath channel cannot restart this take.
             const float Length=Clip->GetPlayLength();
             float ActionSample=FMath::Clamp((Now-Start)/FMath::Max(Duration,.001f),0.f,1.f);
+            if (Key==TEXT("PavelNovaSlam"))
+            {
+                // One take avoids a blend across the downswing. The Contact marker
+                // anchors the staff strike to the same replicated time as the veil.
+                const float Age = Now-Motion.Started;
+                ActionSample = Age < Motion.Windup
+                    ? HammerContact*FMath::Clamp(Age/FMath::Max(.001f,Motion.Windup),0.f,1.f)
+                    : FMath::Lerp(HammerContact,1.f,FMath::Clamp((Age-Motion.Windup)/FMath::Max(.001f,Motion.Recovery),0.f,1.f));
+            }
+            else if (bPavelNova && Key==TEXT("Gather"))
+            {
+                // Raise the staff promptly, then settle into the last part of the
+                // pose while the crystal grows. The release still uses Contact.
+                ActionSample=FMath::InterpEaseOut(0.f,1.f,ActionSample,5.f);
+            }
             if (Key==TEXT("BowHold")) ActionSample=FMath::Fmod(FMath::Max(0.f,Now-Start),FMath::Max(.001f,Length))/FMath::Max(.001f,Length);
             if (Motion.Action==EUnknownAction::Cast && Key==TEXT("Release"))
             {

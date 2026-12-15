@@ -124,8 +124,10 @@ public:
  void FinishReaction();
  /** Force-clears explicit stun, toughness stagger & parry reaction (e.g., Boss phase-transition status immunity). */
  void ForceClearAllReactions();
+ void SetReactionLock(bool bLocked);
  UFUNCTION(BlueprintCallable,Category="MonsterAI|Editor") static bool AuthorHitClip(UAnimSequence* Clip,bool bHandBrain);
 private:
+ bool bReactionLocked=false;
  float IncomingHitReactionMultiplier=1.f;
  float IncomingToughnessDamageMultiplier=1.f;
  float SinceHit=100.f,ReactionTime=0;

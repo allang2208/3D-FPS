@@ -54,6 +54,7 @@
 #include "CrystalCorruptedMiner.h"
 #include "MagicCrystalObelisk.h"
 #include "ScorchedFireMage.h"
+#include "AbyssalChoirMatriarch.h"
 #include "SymbioticHeartBoss.h"
 #include "BlueCrystalSeveredHand.h"
 #include "Animation/AnimSequence.h"
@@ -83,7 +84,7 @@ void UMonsterCombatComponent::OnRep_HitReactions()
     // 远端副本镜像：只播表现（各怪类的 StartHitPresentation/SetHitPresentationTime
     // 都是纯动画/姿态写入，客户端安全；AI 移动与击退位移仍归服务端权威）。
     if(!GetOwner()||GetOwner()->HasAuthority()||IsDead())return;
-    if(GetOwner()->IsA<AUnknownHumanoid>())return;
+    if(GetOwner()->IsA<AUnknownHumanoid>() || GetOwner()->IsA<AAbyssalChoirMatriarch>())return;
     ReactionTime=0.f;bNetReacting=ReactionDuration>0.f;
     // Explicit stun uses a replicated server deadline; a new hit cannot restart it.
     bStunned=StunSecondsRemaining()>0.f;
@@ -151,6 +152,7 @@ bool UMonsterCombatComponent::GetVitals(float& Health,float& MaxHealth,FText& Na
  if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner())){Health=BCK->Health;MaxHealth=BCK->MaxHealth;Name=FText::FromString(TEXT("侵蚀骑士·Анна"));return true;}
  if(const auto* ObeliskBoss=Cast<AMagicCrystalObelisk>(GetOwner())){Health=ObeliskBoss->Health;MaxHealth=ObeliskBoss->MaxHealth;Name=FText::FromString(TEXT("魔晶方尖碑"));return true;}
  if(const auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner())){Health=SHB->Health;MaxHealth=SHB->MaxHealth;Name=FText::FromString(TEXT("共生心脏"));return true;}
+ if(const auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner())){Health=Bat->Health;MaxHealth=Bat->MaxHealth;Name=FText::FromString(TEXT("深渊鸣母"));return true;}
  if(const auto* BSH=Cast<ABlueCrystalSeveredHand>(GetOwner())){Health=BSH->Health;MaxHealth=BSH->MaxHealth;Name=FText::FromString(TEXT("被侵蚀的左手"));return true;}
  if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner())){Health=M66->Health;MaxHealth=M66->MaxHealth;Name=FText::FromString(TEXT("焚骸 M-35"));return true;}
  if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner())){Health=Crown->Health;MaxHealth=Crown->MaxHealth;Name=FText::FromString(TEXT("根冠 M-34"));return true;}
@@ -225,6 +227,7 @@ bool UMonsterCombatComponent::IsDead() const
  if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->IsDead();
  if(const auto* ObeliskBoss=Cast<AMagicCrystalObelisk>(GetOwner()))return ObeliskBoss->IsDead();
  if(const auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner()))return SHB->IsDead();
+ if(const auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner()))return Bat->IsDead();
  if(const auto* BSH=Cast<ABlueCrystalSeveredHand>(GetOwner()))return BSH->IsDead();
  if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->Dead();
  if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->Dead();
@@ -250,6 +253,7 @@ bool UMonsterCombatComponent::IsControlled() const
  if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->State==EBlueCrystalKnightState::HitReaction;
  if(const auto* ObeliskBoss=Cast<AMagicCrystalObelisk>(GetOwner()))return ObeliskBoss->IsControlled();
  if(const auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner()))return SHB->IsControlled();
+ if(const auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner()))return Bat->IsControlled();
  if(const auto* BSH=Cast<ABlueCrystalSeveredHand>(GetOwner()))return BSH->State==ESeveredHandState::Staggered||BSH->State==ESeveredHandState::HitReaction;
  if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->Controlled();
  if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->Controlled();
@@ -285,6 +289,7 @@ bool UMonsterCombatComponent::IsBusy() const
  if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->IsBusy();
  if(const auto* ObeliskBoss=Cast<AMagicCrystalObelisk>(GetOwner()))return ObeliskBoss->IsCasting();
  if(const auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner()))return SHB->IsBusy();
+ if(const auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner()))return Bat->IsBusy();
  if(const auto* BSH=Cast<ABlueCrystalSeveredHand>(GetOwner()))return BSH->State==ESeveredHandState::Punch||BSH->State==ESeveredHandState::Staggered||BSH->State==ESeveredHandState::HitReaction||BSH->State==ESeveredHandState::AirToss;
  if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->Busy();
  if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->Busy();
@@ -308,6 +313,7 @@ void UMonsterCombatComponent::SetTarget(APawn* P)
  if(auto* HeQue=Cast<AHeQueMonster>(GetOwner()))HeQue->SetCombatTarget(P);
  if(auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))BCK->SetCombatTarget(P);
  if(auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner()))SHB->SetCombatTarget(P);
+ if(auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner()))Bat->SetCombatTarget(P);
  if(auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))M66->SetCombatTarget(P);
  if(auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))Crown->SetTarget(P);
  if(auto* BC=Cast<ABoundCongregate>(GetOwner()))BC->SetTarget(P);
@@ -334,6 +340,7 @@ bool UMonsterCombatComponent::CanAttack(APawn* P) const
  if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->CanAttackTarget(P);
  if(const auto* ObeliskBoss=Cast<AMagicCrystalObelisk>(GetOwner()))return ObeliskBoss->CanAttackTarget(P);
  if(const auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner()))return SHB->CanAttackTarget(P);
+ if(const auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner()))return Bat->CanAttackTarget(P);
  if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->CanAttack(P);
  if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->CanAttack(P);
  if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->CanAttack(P);
@@ -371,6 +378,7 @@ bool UMonsterCombatComponent::TryAttack(APawn* P)
  if(auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->TryStartAttack(P);
  if(auto* ObeliskBoss=Cast<AMagicCrystalObelisk>(GetOwner()))return ObeliskBoss->TryStartAttack(P);
  if(auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner()))return SHB->TryStartAttack(P);
+ if(auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner()))return Bat->TryStartAttack(P);
  if(auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->StartAttack(P);
  if(auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->StartAttack(P);
  if(auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->StartAttack(P);
@@ -414,6 +422,7 @@ void UMonsterCombatComponent::SetLocomotion(bool Moving,bool Returning)
  if(auto* HeQue=Cast<AHeQueMonster>(GetOwner())){HeQue->SetLocomotion(Moving,Returning);return;}
  if(auto* BCK=Cast<ABlueCrystalKnight>(GetOwner())){BCK->SetLocomotion(Moving,Returning);return;}
  if(auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner())){SHB->SetLocomotion(Moving,Returning);return;}
+ if(auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner())){Bat->SetLocomotion(Moving,Returning);return;}
  if(auto* M66=Cast<AM66IncineratorMonster>(GetOwner())){M66->SetLocomotion(Moving,Returning);return;}
  if(auto* BC=Cast<ABoundCongregate>(GetOwner())){BC->SetLocomotion(Moving,Returning);return;}
  if(IsBusy())return;
@@ -429,32 +438,39 @@ void UMonsterCombatComponent::SetLocomotion(bool Moving,bool Returning)
  if(auto* H=Cast<AHandBrainMonster>(GetOwner())){auto S=Moving?(Returning?EHandBrainState::Returning:EHandBrainState::Chase):EHandBrainState::Idle;if(H->State!=S)H->SetState(S);}
 }
 float UMonsterCombatComponent::AggroRange() const{
+ if(const auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner()))return Bat->AggroRange;
  if(const auto* Unknown=Cast<AUnknownHumanoid>(GetOwner()))return Unknown->IsRanged()?3500.f:2000.f;
 if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->AggroRadius;if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->AggroRange;if(const auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner()))return SHB->AggroRange;if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->AggroRadius;if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->AggroRadius;if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->AggroRadius;if(const auto* M25=Cast<AVortexCofferM25>(GetOwner()))return M25->AggroRadius;if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))return M14->AggroRadius;
  if(const auto* Warden=Cast<ANightWardenMonster>(GetOwner()))return Warden->AggroRadius;
  if(auto* M09=Cast<AHangingBellM09>(GetOwner()))return M09->AggroRadius;
  if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))return M10->AggroRadius;if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return S->AggroRadius;if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->AggroRadius;if(auto* W=Cast<AWolfMonster>(GetOwner()))return W->AggroRadius;if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return M->AggroRadius;if(auto* N=Cast<ANurseZombie>(GetOwner()))return N->AggroRadius;if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->AggroRadius;return 0;}
 float UMonsterCombatComponent::LeashRange() const{
+ if(const auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner()))return Bat->LeashRange;
  if(GetOwner()->IsA<AUnknownHumanoid>())return 4500.f;
 if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->LeashRadius;if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->LeashRange;if(const auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner()))return SHB->LeashRange;if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->LeashRadius;if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->LeashRadius;if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->LeashRadius;if(const auto* M25=Cast<AVortexCofferM25>(GetOwner()))return M25->LeashRadius;if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))return M14->LeashRadius;
  if(auto* M09=Cast<AHangingBellM09>(GetOwner()))return M09->LeashRadius;
  if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))return M10->LeashRadius;if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return S->LeashRadius;if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->LeashRadius;if(auto* W=Cast<AWolfMonster>(GetOwner()))return W->LeashRadius;if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return M->LeashRadius;if(const auto* Miner=Cast<AMinerZombie>(GetOwner()))return Miner->LeashRadius;if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->LeashRadius;return 2400;}
 float UMonsterCombatComponent::StopRange() const{
+ if(const auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner()))return Bat->CombatStoppingRange();
  if(const auto* Unknown=Cast<AUnknownHumanoid>(GetOwner()))return Unknown->StopRange();
 if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->StoppingDistance;if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->StopRange;if(const auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner()))return SHB->StopRange;if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->StoppingDistance;if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->CombatStoppingRange();if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->BiteTriggerRange-15.f;if(const auto* M25=Cast<AVortexCofferM25>(GetOwner()))return M25->StoppingDistance;if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))return M14->AttackStopRange();
  if(const auto* Warden=Cast<ANightWardenMonster>(GetOwner()))return Warden->StoppingDistance;
  if(auto* M09=Cast<AHangingBellM09>(GetOwner()))return 180.f;
  if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))return M10->BiteTriggerRange-15.f;if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return FMath::Clamp(S->MeleeRange-35.f,80.f,155.f);if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->bMinion?5.f:F->HammerRange*.8f;if(auto* Witch=Cast<AWitchMonster>(GetOwner()))return FMath::Max(40.f,Witch->SpellRange*.75f);if(auto* W=Cast<AWolfMonster>(GetOwner()))return FMath::Max(55.f,W->BiteTriggerRange-30.f);if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return MonsterCombatTuning::AttackDistance(M->AttackRange)*.72f;if(const auto* M07=Cast<ABlindSupplicantMonster>(GetOwner()))return M07->CombatStoppingRange();if(const auto* Miner=Cast<AMinerZombie>(GetOwner()))return Miner->MinerCombatStoppingRange();if(auto* N=Cast<ANurseZombie>(GetOwner()))return FMath::Max(40.f,MonsterCombatTuning::AttackDistance(N->AttackRange)-30);if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->SlamTriggerRange*.65f;return 100;}
 FVector UMonsterCombatComponent::Home() const{
+ if(const auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner()))return Bat->HomeLocation;
  if(const auto* Unknown=Cast<AUnknownHumanoid>(GetOwner()))return Unknown->Home;
 if(const auto* HeQue=Cast<AHeQueMonster>(GetOwner()))return HeQue->Home;if(const auto* BCK=Cast<ABlueCrystalKnight>(GetOwner()))return BCK->HomeLocation;if(const auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner()))return SHB->HomeLocation;if(const auto* M66=Cast<AM66IncineratorMonster>(GetOwner()))return M66->Home;if(const auto* Crown=Cast<ARootCrownRigPreview>(GetOwner()))return Crown->Home;if(const auto* BC=Cast<ABoundCongregate>(GetOwner()))return BC->Home;if(const auto* M25=Cast<AVortexCofferM25>(GetOwner()))return M25->Home;if(auto* M14=Cast<ASpiralPillarM14>(GetOwner()))return M14->Home;
  if(const auto* Warden=Cast<ANightWardenMonster>(GetOwner()))return Warden->Home;
  if(auto* M09=Cast<AHangingBellM09>(GetOwner()))return M09->Home;
  if(auto* M10=Cast<AM10Mawcrawler>(GetOwner()))return M10->Home;if(auto* S=Cast<AHundredEyedSlagMonster>(GetOwner()))return S->Home;if(auto* F=Cast<AFleshHandMonster>(GetOwner()))return F->Home;if(auto* W=Cast<AWolfMonster>(GetOwner()))return W->Home;if(auto* M=Cast<APoisonMaggotMonster>(GetOwner()))return M->Home;if(auto* N=Cast<ANurseZombie>(GetOwner()))return N->SpawnPosition;if(auto* H=Cast<AHandBrainMonster>(GetOwner()))return H->Home;return GetOwner()->GetActorLocation();}
-void UMonsterCombatComponent::ReachedHome(){if(auto* Unknown=Cast<AUnknownHumanoid>(GetOwner());Unknown&&!Unknown->Dead())Unknown->Health=Unknown->MaxHealth;
+void UMonsterCombatComponent::ReachedHome(){
+if(const auto* Mage=Cast<AScorchedFireMage>(GetOwner());Mage&&Mage->IsNovaProtected())return;
+if(auto* Bat=Cast<AAbyssalChoirMatriarch>(GetOwner()))Bat->ReachedHome();
+if(auto* Unknown=Cast<AUnknownHumanoid>(GetOwner());Unknown&&!Unknown->Dead())Unknown->Health=Unknown->MaxHealth;
 if(auto* HeQue=Cast<AHeQueMonster>(GetOwner());HeQue&&!HeQue->Dead()){HeQue->Health=HeQue->MaxHealth;HeQue->ForceNetUpdate();}
 if(auto* BCK=Cast<ABlueCrystalKnight>(GetOwner());BCK&&!BCK->IsDead()){BCK->Health=BCK->MaxHealth;BCK->CurrentShield=BCK->MaxShield;BCK->ReachedHome();BCK->ForceNetUpdate();}
-if(auto* SFM=Cast<AScorchedFireMage>(GetOwner());SFM&&!SFM->Dead()){SFM->Health=SFM->MaxHealth;SFM->CurrentShield=SFM->MaxShield;SFM->ForceNetUpdate();}
+if(auto* SFM=Cast<AScorchedFireMage>(GetOwner());SFM&&!SFM->Dead()){SFM->Health=SFM->MaxHealth;SFM->CurrentShield=SFM->MaxShield;SFM->ResetNovaEncounter();SFM->ForceNetUpdate();}
 if(auto* SHB=Cast<ASymbioticHeartBoss>(GetOwner());SHB&&!SHB->IsDead()){SHB->Health=SHB->MaxHealth;SHB->ReachedHome();SHB->ForceNetUpdate();}
 if(auto* M66=Cast<AM66IncineratorMonster>(GetOwner());M66&&!M66->Dead()){M66->Health=M66->MaxHealth;M66->ForceNetUpdate();}
 if(auto* M25=Cast<AVortexCofferM25>(GetOwner());M25&&!M25->Dead())M25->Health=M25->MaxHealth;
@@ -502,6 +518,7 @@ float UMonsterCombatComponent::ApplyHitWithToughnessScale(float Multiplier,TFunc
 }
 void UMonsterCombatComponent::ReceiveHit(float Damage,APawn* Attacker,EMonsterAttackForm Form)
 {
+ if(bReactionLocked)return;
  if(auto* Budget=GetWorld()->GetSubsystem<UMonsterPresentationBudget>())Budget->Promote(this);
  if(!GetOwner()->HasAuthority()||IsDead())return;
  if(auto* Pawn=Cast<APawn>(GetOwner()))if(auto* AI=Cast<AMonsterAIController>(Pawn->GetController()))AI->RememberDamage(Attacker);
@@ -546,6 +563,7 @@ void UMonsterCombatComponent::ReceiveHit(float Damage,APawn* Attacker,EMonsterAt
 }
 void UMonsterCombatComponent::ApplyToughnessReaction(float Seconds)
 {
+ if(bReactionLocked)return;
  if(Seconds<=0.f||IsKnockedDown())return;
  const auto* Status=GetOwner()->FindComponentByClass<UCombatStatusFormula>();
  if(Status&&(Status->IsFrozen()||Status->IsPetrified()||Status->IsStunned()))return;
@@ -562,6 +580,7 @@ void UMonsterCombatComponent::ApplyToughnessReaction(float Seconds)
 
 void UMonsterCombatComponent::BeginReaction(float Duration)
 {
+ if(bReactionLocked)return;
  if(!bApplyingToughnessReaction)ToughnessReactionUntil=0.;
  ++HitReactions;ReactionTime=0;ReactionDuration=Duration;
  bStunned=StunSecondsRemaining()>0.f;
@@ -569,7 +588,7 @@ void UMonsterCombatComponent::BeginReaction(float Duration)
  if(auto* C=Cast<ACharacter>(GetOwner()))
  {
   if(auto* AI=Cast<AMonsterAIController>(C->GetController())){AI->StopMovement();AI->UpdateKnowledge();}
-  if(C->IsA<AUnknownHumanoid>())return; // Uses its replicated stagger action.
+  if(C->IsA<AUnknownHumanoid>() || C->IsA<AAbyssalChoirMatriarch>())return; // Uses its replicated stagger action.
   if(auto* Warden=Cast<ANightWardenMonster>(C))Warden->StopForControl(Duration);
   else if(C->IsA<ARootCrownRigPreview>()||C->IsA<AM66IncineratorMonster>()||C->IsA<AHeQueMonster>()||C->IsA<ASymbioticHeartBoss>()||C->IsA<AMagicCrystalObelisk>()) {} // Replicated slash state fades through the native player.
   else if(auto* BC=Cast<ABoundCongregate>(C))BC->StartHitPresentation();
@@ -624,6 +643,19 @@ void UMonsterCombatComponent::FinishReaction()
  if(auto* H=Cast<AHandBrainMonster>(GetOwner())){if(H->State==EHandBrainState::Stagger){H->State=EHandBrainState::Recovery;H->StateSeconds=0;}}
  if(auto* P=Cast<APawn>(GetOwner()))if(auto* AI=Cast<AMonsterAIController>(P->GetController()))AI->UpdateKnowledge();
 }
+void UMonsterCombatComponent::SetReactionLock(bool bLocked)
+{
+ bReactionLocked=bLocked;
+ if(!bLocked)return;
+ ForceClearAllReactions();
+ ReactionTime=ReactionDuration=0.f;
+ ParryPushDistance=MeleePushDistance=FormationPullDistance=SuspendedLaunchRemaining=0.f;
+ ShieldChargeWallAttacker.Reset();
+ ShieldChargeWallBonusDamage=ShieldChargeWallBonusStun=0.f;
+ ShieldChargeWallExpiresAt=0.;
+ if(FalconLeanAge>=0.f)TickFalconLean(1.f);
+ if(KnockbackLeanAge>=0.f)TickKnockbackLean(1.f);
+}
 void UMonsterCombatComponent::ForceClearAllReactions()
 {
  ToughnessReactionUntil=0.;
@@ -675,6 +707,7 @@ void UMonsterCombatComponent::TickComponent(float Dt,ELevelTick Type,FActorCompo
 }
 void UMonsterCombatComponent::UpdateReactionPresentation()
 {
+ if(GetOwner()->IsA<AAbyssalChoirMatriarch>())return;
  if(GetOwner()->IsA<ARootCrownRigPreview>()||GetOwner()->IsA<AM66IncineratorMonster>()||GetOwner()->IsA<AHeQueMonster>()||GetOwner()->IsA<ASymbioticHeartBoss>()||GetOwner()->IsA<AMagicCrystalObelisk>())return; // The native graph follows its replicated reaction clock.
  if(UpdateHumanoidStun(ReactionTime,ReactionDuration-ReactionTime))return;
  // Parry starts at the existing recoil's impact pose, not its neutral lead-in.

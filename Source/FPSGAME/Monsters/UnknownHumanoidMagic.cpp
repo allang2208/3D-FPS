@@ -447,7 +447,8 @@ bool AUnknownHumanoid::ReleaseMagic(APawn* Target,FVector Aim)
         MulticastMagicReleaseSound(C.Id,C.Spell==ESpell::Holy&&!B.bSelf?Target->GetActorLocation():GetActorLocation());
     C.Available=Now+(Cast?C.Cooldown:1.5f);
     B.Selected=INDEX_NONE; B.DecideAfter=Now;
-    if (!Cast)
+    if (Cast) OnMagicReleased();
+    else
     {
         Motion.Duration=Now-Motion.Started+Motion.Recovery;
         ForceNetUpdate();

@@ -1,0 +1,122 @@
+diff --git a/Source/FPSGAME/Monsters/ScorchedFireMage.cpp b/Source/FPSGAME/Monsters/ScorchedFireMage.cpp
+--- a/Source/FPSGAME/Monsters/ScorchedFireMage.cpp
++++ b/Source/FPSGAME/Monsters/ScorchedFireMage.cpp
+@@ -264,0 +265,3 @@
++	DOREPLIFETIME(AScorchedFireMage, bPlayerAlly);
++	DOREPLIFETIME(AScorchedFireMage, KneelAt);
++	DOREPLIFETIME(AScorchedFireMage, FadeAt);
+@@ -333,0 +337 @@
++	if (bPlayerAlly || IsBookKneeling() || IsArcaneFadingOut()) OnRep_BookState();
+@@ -486,2 +490,2 @@
+-	if (!HasAuthority() || !Sheet || Dead() || Busy() || Controlled() || !Target) return false;
+-	if (CanStartLeftPunch(Target)) return true;
++	if (!HasAuthority() || IsBookKneeling() || IsArcaneFadingOut() || !Sheet || Dead() || Busy() || Controlled() || !Target) return false;
++	if (!bPlayerAlly && CanStartLeftPunch(Target)) return true;
+@@ -488,0 +493 @@
++	if (bPlayerAlly) return CanStartAllySpell(Target);
+@@ -495 +500 @@
+-	if (!HasAuthority() || !Sheet || Dead() || Busy() || Controlled() || !Target) return false;
++	if (!HasAuthority() || IsBookKneeling() || IsArcaneFadingOut() || !Sheet || Dead() || Busy() || Controlled() || !Target) return false;
+@@ -499 +504 @@
+-	if (CanStartLeftPunch(Target))
++	if (!bPlayerAlly && CanStartLeftPunch(Target))
+@@ -535,0 +541 @@
++	if (bPlayerAlly) return StartAllySpell(Target);
+@@ -564,0 +571,6 @@
++	if (IsBookKneeling() || IsArcaneFadingOut()) return;
++	if (bPlayerAlly)
++	{
++		ReleaseAllySpell();
++		return;
++	}
+@@ -640,0 +653 @@
++		if (BookTrial.IsValid()) PendingDomain = Domain;
+@@ -737 +750,4 @@
+-	if (bNovaProtected) return 0.f;
++	if (bNovaProtected || IsBookKneeling() || IsArcaneFadingOut()) return 0.f;
++	if (bPlayerAlly && ((InstigatorController && InstigatorController->IsPlayerController())
++		|| (Causer && (Causer->ActorHasTag(TEXT("Friendly")) || Cast<APlayerController>(Causer->GetInstigatorController())))))
++		return 0.f;
+@@ -760 +776,3 @@
+-			TriggerShieldBreakExplosion();
++			// The allied shield burst must not run the hostile player area query.
++			if (bPlayerAlly) MulticastShieldBreakFX(GetActorLocation());
++			else TriggerShieldBreakExplosion();
+@@ -1080,0 +1099,6 @@
++	if (IsBookKneeling() || IsArcaneFadingOut())
++	{
++		TickBookPresentation();
++		return;
++	}
++
+@@ -1184,0 +1209 @@
++		LoadPaths.AddUnique(FSoftObjectPath(TEXT("/Game/Dungeons/UniversalEvents/MineEvents/Materials/M_CAV_LostSpellbook_Dissolve.M_CAV_LostSpellbook_Dissolve")));
+diff --git a/Source/FPSGAME/Monsters/ScorchedFireMage.h b/Source/FPSGAME/Monsters/ScorchedFireMage.h
+--- a/Source/FPSGAME/Monsters/ScorchedFireMage.h
++++ b/Source/FPSGAME/Monsters/ScorchedFireMage.h
+@@ -17,0 +18,2 @@
++class ADungeonRandomEventNode;
++class AMagicCrystalConstructBoss;
+@@ -80 +82 @@
+-	virtual FText GetDisplayNameText() const override { return FText::FromString(TEXT("侵蚀魔法师·Павел")); }
++	virtual FText GetDisplayNameText() const override { return FText::FromString(bPlayerAlly ? TEXT("侵蚀魔法师·帕维尔（协战）") : TEXT("侵蚀魔法师·Павел")); }
+@@ -84,0 +87 @@
++	virtual void Pursue(AMonsterAIController& AI, APawn* Visible, FVector LastKnown) override;
+@@ -86,0 +90,9 @@
++	void ConfigureBookTrial(ADungeonRandomEventNode* Node);
++	void ConfigureBookAlly(AMagicCrystalConstructBoss* Boss);
++	bool IsBookAlly() const { return bPlayerAlly; }
++	APawn* GetBookAllyTarget() const;
++	void BeginArcaneFadeOut();
++	bool IsBookKneeling() const { return KneelAt >= 0.f; }
++	bool IsArcaneFadingOut() const { return FadeAt >= 0.f; }
++	virtual void FireballImpact(const FVector& Center, const FFireballCast& CastData, const FHitResult* Direct) override;
++	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+@@ -203,0 +216,13 @@
++	// Only the trial owns a health floor. Late viewers resume the kneel and fade clocks.
++	UPROPERTY(ReplicatedUsing=OnRep_BookState) bool bPlayerAlly = false;
++	UPROPERTY(ReplicatedUsing=OnRep_BookState) float KneelAt = -1.f;
++	UPROPERTY(ReplicatedUsing=OnRep_BookState) float FadeAt = -1.f;
++	UFUNCTION() void OnRep_BookState();
++	TWeakObjectPtr<ADungeonRandomEventNode> BookTrial;
++	TWeakObjectPtr<AMagicCrystalConstructBoss> AllyOpponent;
++	TWeakObjectPtr<class AConstructGlacialDomainAttack> PendingDomain;
++	TArray<TWeakObjectPtr<UMaterialInstanceDynamic>> BookFadeMaterials;
++	float NextAllyMove = 0.f;
++	bool bAllyLaunchReported = false;
++	bool bTrialNotified = false;
++	bool bBookFadeBound = false;
+@@ -204,0 +230,9 @@
++	float BookSurrenderHealth() const;
++	void EnterBookKneel();
++	void StopBookCombat();
++	void TickBookPresentation();
++	bool FindAllyAim(const FVector& Origin, FVector& OutAim) const;
++	bool CanStartAllySpell(const APawn* Target) const;
++	bool StartAllySpell(APawn* Target);
++	void ReleaseAllySpell();
++
+@@ -206 +240 @@
+-	bool AllowsCrystalNova() const { return !ActorHasTag(TEXT("Friendly")) && !ActorHasTag(TEXT("PlayerAlly")); }
++	bool AllowsCrystalNova() const { return !bPlayerAlly && !IsBookKneeling() && !IsArcaneFadingOut(); }
+diff --git a/Source/FPSGAME/Monsters/ScorchedFireMageNova.cpp b/Source/FPSGAME/Monsters/ScorchedFireMageNova.cpp
+--- a/Source/FPSGAME/Monsters/ScorchedFireMageNova.cpp
++++ b/Source/FPSGAME/Monsters/ScorchedFireMageNova.cpp
+@@ -42 +42 @@
+-	// the next phase.
++	// the next phase, and the trial's surrender takes priority over the 50% gate.
+@@ -45 +45 @@
+-	return Next;
++	return FMath::Max(Next, BookSurrenderHealth());
+@@ -120 +120 @@
+-		if (!Dead())
++		if (!Dead() && !IsBookKneeling() && !IsArcaneFadingOut())
+@@ -141,0 +142,5 @@
++	if (BookTrial.IsValid() && Health <= BookSurrenderHealth() + KINDA_SMALL_NUMBER)
++	{
++		EnterBookKneel();
++		return;
++	}
+@@ -165 +170 @@
+-	if (!IsCastingNova()) Super::UpdateTactics(Target, bVisible, LastKnown);
++	if (!bPlayerAlly && !IsBookKneeling() && !IsArcaneFadingOut() && !IsCastingNova()) Super::UpdateTactics(Target, bVisible, LastKnown);

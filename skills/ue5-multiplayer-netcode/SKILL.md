@@ -9,6 +9,8 @@ description: FPSGAME 联机源码入口、服务器权威、档案传输、动�
 
 怪物弱点与阶段施法的联机处理见[弱点、复制时钟和分批刷怪](../_shared/ue5-monster-workflow/references/mine-weakpoints-and-encounters.md)。关注无组件命中、同招跨序号重入和上一波与新蓄力并存。
 
+怪物弱点与阶段施法的联机处理见[弱点、复制时钟和分批刷怪](../_shared/ue5-monster-workflow/references/mine-weakpoints-and-encounters.md)。关注无组件命中、同招跨序号重入和上一波与新蓄力并存。
+
 1. 遵守工程 `AGENTS.md` 与 `WORKFLOW.md` 的后台开发、用户授权测试和禁止跨对话协调规则。为什么：联机历史取证命令不是每次开发都要执行的操作。
 2. 联机入口使用 `Plugins/ColdSteelNet/Source/ColdSteelNet/Public/FPSNetGameMode.h` 的 `AFPSNetGameMode`，继承 `AFPSGAMEGameMode`；World 层接入见 `Source/FPSGAME/Multiplayer/ColdSteelNetWorldSubsystem.*`。为什么：当前插件没有旧笔记所写的 `AOnlineGameMode`、`AMultiplayerStart` 或占位玩家类。
 3. `UColdSteelNetConnectSubsystem` 是 `-MPConnect`/`-MPConnectDelay` 的延迟连接辅助，按 `Initialize`/`TryConnect` 实现使用；不把它当常驻 GPU 预热服务。为什么：当前代码通过 GameInstance 定时器发一次 `open`，没有旧文的 `OnMapLoad` 预热协议。

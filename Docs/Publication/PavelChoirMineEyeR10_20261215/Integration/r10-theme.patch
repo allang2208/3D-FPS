@@ -1,0 +1,57 @@
+diff --git a/Source/FPSGAME/Dungeons/MineCavernProgressionSubsystem.cpp b/Source/FPSGAME/Dungeons/MineCavernProgressionSubsystem.cpp
+--- a/Source/FPSGAME/Dungeons/MineCavernProgressionSubsystem.cpp
++++ b/Source/FPSGAME/Dungeons/MineCavernProgressionSubsystem.cpp
+@@ -338 +338 @@
+-	if (RoomCode == TEXT("T4") || RoomCode == TEXT("T5"))
++	if (RoomCode == TEXT("R10") || RoomCode == TEXT("T4") || RoomCode == TEXT("T5"))
+@@ -387,0 +388,17 @@
++	if (RoomCode == TEXT("R10"))
++	{
++		// Local to the entrance. Leave the central rail turntable, raised
++		// west deck, derailed ore carts and all three exit collars clear.
++		OutDef.ObjectiveText = TEXT("肃清守卫怪物");
++		OutDef.ClearNoticeTitle = TEXT("轨道转盘采掘厅已肃清");
++		OutDef.ClearNoticeDetail = TEXT("守卫已被击败，三条矿道的铁闸门正在升起！");
++		OutDef.Slots = {
++			{ AMinerZombie::StaticClass(),           FVector2D(1480.0, -180.0), 0, false },
++			{ AMinerZombie::StaticClass(),           FVector2D(1540.0,  180.0), 0, false },
++			{ ALanternMinerZombie::StaticClass(),    FVector2D(1870.0, -310.0), 1, false },
++			{ ALanternMinerZombie::StaticClass(),    FVector2D(2110.0,  450.0), 1, false },
++			{ ADemolisherMinerZombie::StaticClass(), FVector2D(2710.0, -220.0), 2, false },
++			{ ADemolisherMinerZombie::StaticClass(), FVector2D(2870.0,  160.0), 2, false },
++		};
++		return true;
++	}
+@@ -743 +760,2 @@
+-	return RoomCode == TEXT("T1")
++	return RoomCode == TEXT("R10")
++		|| RoomCode == TEXT("T1")
+@@ -868,2 +886 @@
+-			// R12 Stage Boss Arena & populated theme rooms (T1..T5, R11) run live (enter -> seal -> smoke spawn -> clear -> unlock).
+-			// R10 stays open placeholder until monsters are assigned.
++			// R10, T1..T5 and R11 use the same enter, seal, spawn and clear lifecycle.
+@@ -1847 +1864 @@
+-		//    Vacant/placeholder theme rooms (e.g. R10) stay completely open!
++		//    Unpopulated placeholder rooms may stay open.
+@@ -3102 +3119 @@
+-		// Skip vacant/unpopulated halls (R10) so journal never shows dummy 0/1 placeholder tasks.
++		// Skip unpopulated halls so the journal never shows a placeholder task.
+diff --git a/Source/FPSGAME/Dungeons/MineCavernProgressionSubsystem.h b/Source/FPSGAME/Dungeons/MineCavernProgressionSubsystem.h
+--- a/Source/FPSGAME/Dungeons/MineCavernProgressionSubsystem.h
++++ b/Source/FPSGAME/Dungeons/MineCavernProgressionSubsystem.h
+@@ -166,0 +167,2 @@
++	/** Shared by gate construction and the authority's encounter trigger. */
++	static bool IsPopulatedThemeRoomCode(FName RoomCode);
+@@ -268 +269,0 @@
+-	static bool IsPopulatedThemeRoomCode(FName RoomCode);
+diff --git a/Source/FPSGAME/Dungeons/MineCavernDungeonGenerator.cpp b/Source/FPSGAME/Dungeons/MineCavernDungeonGenerator.cpp
+--- a/Source/FPSGAME/Dungeons/MineCavernDungeonGenerator.cpp
++++ b/Source/FPSGAME/Dungeons/MineCavernDungeonGenerator.cpp
+@@ -7775,5 +7775,2 @@
+-			// Theme combat rooms T1..T5 & R11 keep Entry & Exit gates OPEN until a player steps inside,
+-			// then slam BOTH shut together with the black-smoke monster wave and reopen on clear!
+-			const bool bEnterToLockTheme =
+-				(RoomCode == TEXT("T1") || RoomCode == TEXT("T2") || RoomCode == TEXT("T3")
+-				|| RoomCode == TEXT("T4") || RoomCode == TEXT("T5") || RoomCode == TEXT("R11"));
++			// Keep every populated theme exit open until the first eligible entry.
++			const bool bEnterToLockTheme = UMineCavernProgressionSubsystem::IsPopulatedThemeRoomCode(RoomCode);

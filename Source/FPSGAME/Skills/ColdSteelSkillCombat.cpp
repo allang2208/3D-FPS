@@ -31,6 +31,7 @@
 #include "../Monsters/HeQueMonster.h"
 #include "../Monsters/SymbioticHeartBoss.h"
 #include "../Monsters/GantryWinchJuggernautBoss.h"
+#include "../Monsters/MagicCrystalObelisk.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../Dungeons/DungeonRoomSubsystem.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -85,6 +86,7 @@ bool ColdSteelSkills::IsPistol(const FColdSteelItem* I)
 { return I && ColdSteelInventory::Text(*I,TEXT("weaponType"))==TEXT("pistol"); }
 bool ColdSteelSkills::IsCriticalHit(const FHitResult& Hit)
 {
+    if(const auto* Obelisk=Cast<AMagicCrystalObelisk>(Hit.GetActor()))return Obelisk->IsWeakpointHit(Hit);
     if(const auto* HeQue=Cast<AHeQueMonster>(Hit.GetActor()))return HeQue->IsWeakpointHit(Hit);
     if(const auto* Crown=Cast<ARootCrownRigPreview>(Hit.GetActor()))return Crown->IsWeakpointHit(Hit);
     if(const auto* M14=Cast<ASpiralPillarM14>(Hit.GetActor()))return M14->IsWeakpointHit(Hit);

@@ -47,6 +47,7 @@ UDevelopmentSpawnComponent::UDevelopmentSpawnComponent()
     Add(TEXT("FreshlyCorruptedResearcher"), TEXT("刚被侵蚀的研究员（精英）"), TEXT("/Script/FPSGAME.FreshlyCorruptedResearcher"), 38.f);
     Add(TEXT("BlueCrystalKnight"), TEXT("侵蚀骑士·Анна"), TEXT("/Script/FPSGAME.BlueCrystalKnight"), 70.f);
     Add(TEXT("ScorchedFireMage"), TEXT("侵蚀魔法师·Павел（首领）"), TEXT("/Script/FPSGAME.ScorchedFireMage"), 58.f);
+    Add(TEXT("AbyssalChoirMatriarch"), TEXT("深渊鸣母（首领）"), TEXT("/Script/FPSGAME.AbyssalChoirMatriarch"), 250.f);
     Add(TEXT("BlueCrystalSeveredHand"), TEXT("被侵蚀的左手"), TEXT("/Script/FPSGAME.BlueCrystalSeveredHand"), 48.f);
     Add(TEXT("MagicCrystalConstruct"), TEXT("魔晶构造体"), TEXT("/Script/FPSGAME.MagicCrystalConstructBoss"), 132.f);
     Add(TEXT("MagicCrystalObelisk"), TEXT("魔晶方尖碑（首领）"), TEXT("/Script/FPSGAME.MagicCrystalObelisk"), 166.f);

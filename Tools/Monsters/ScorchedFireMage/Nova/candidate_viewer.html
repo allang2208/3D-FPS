@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>侵蚀魔法师 · 动作选型</title>
+<style>body{margin:auto;padding:24px;max-width:1170px;background:#0f1621;color:#e1e8f4;font:16px system-ui,sans-serif}h1{font-size:22px;letter-spacing:.06em}p{color:#9badbf}canvas{width:100%;background:#182332;cursor:grab;touch-action:none;border-radius:12px}button,select{background:#253448;border:1px solid #4d6478;color:#ebf1ff;border-radius:6px;padding:7px 12px;font:inherit}button:hover{border-color:#6ed6ff}.bar{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}input{flex:1;accent-color:#58caff}span{font-variant-numeric:tabular-nums}</style>
+<h1>侵蚀魔法师 · 单手举杖与下砸</h1>
+<p>拖动画面旋转视角。蓝色为右臂。原始动作保留身体位移，未加杖体、坎肩或特效。</p>
+<canvas id="screen" width="1560" height="872"></canvas>
+<div class="bar"><button id="play">暂停</button><select id="rate"><option>1</option><option>0.5</option><option>0.25</option></select> 倍速
+<input id="scrub" type="range" min="0"><span id="sec"></span><button id="face">正面</button><button id="side">侧面</button><button id="reset">斜前方</button></div>
+<script>
+const takes=__DATA__,fps=__FPS__,c=document.querySelector('canvas'),ctx=c.getContext('2d'),slider=document.querySelector('#scrub'),play=document.querySelector('#play');
+const end=Math.max(...takes.map(x=>x.length));slider.max=end-1;
+let start=0, run=true,yaw=.4,down=false,x0=0;
+function render(){
+ctx.fillStyle='#101a28';ctx.fillRect(0,0,c.width,c.height);
+const co=Math.cos(yaw),si=Math.sin(yaw);
+for(let i=0;i<4;i++){
+ const x=390+i%2*780,y=382+Math.floor(i/2)*436;
+ ctx.save();ctx.beginPath();ctx.rect(x-388,y-380,776,432);ctx.clip();
+ ctx.fillStyle='#1a2738';ctx.fillRect(x-388,y-380,776,432);
+ ctx.fillStyle='#6cddff';ctx.font='bold 30px system-ui';ctx.fillText('0'+(i+1),x-343,y-318);
+ const proj=([a,b,d])=>[x+(a*co-d*si)*157,y-(b-(a*si+d*co)*.11)*157,d*co+a*si];
+ ctx.strokeStyle='#435a72';ctx.lineWidth=1;
+ for(let k=-5;k<=5;k++){for(const edge of [[[k*.25,0,-1.25],[k*.25,0,1.25]],[[-1.25,0,k*.25],[1.25,0,k*.25]]]){ctx.beginPath();ctx.moveTo(...proj(edge[0]));ctx.lineTo(...proj(edge[1]));ctx.stroke()}}
+ const points=takes[i][Math.min(takes[i].length-1,Math.floor(start))].map(proj);
+ let parts=[[0,1,22],[0,2,22],[0,3,32],[1,4,23],[2,5,23],[3,6,35],[4,7,17],[5,8,17],[6,9,40],[7,10,13],[8,11,13],[9,12,17],[12,15,15],[15,15,34],[9,16,23],[9,17,23],[16,18,16],[18,20,14],[17,19,17],[19,21,14],[21,21,17]];
+ const z=([a,b])=>points[a][2]+points[b][2];parts.sort((a,b)=>z(a)-z(b));
+ for(const [a,b,d] of parts){const p=points[a],q=points[b];ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0]+.02,q[1]);
+ ctx.strokeStyle='#0d1622';ctx.lineWidth=d+2;ctx.stroke();ctx.strokeStyle=[17,19,21].includes(b)?'#49cdff':'#c4d2e4';ctx.lineWidth=d;ctx.stroke()}
+ ctx.restore();}
+slider.value=Math.floor(start);document.querySelector('#sec').textContent=(start/fps).toFixed(2)+' s'}
+let last=performance.now();function animate(now){if(run){start=(start+(now-last)*fps*.001*Number(document.querySelector('#rate').value))%end;render()}last=now;requestAnimationFrame(animate)}
+function toggle(v){run=v;play.textContent=run?'暂停':'播放'} play.onclick=()=>toggle(!run);slider.oninput=()=>{toggle(false);start=+slider.value;render()};
+c.onpointerdown=e=>{down=true;x0=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(down){yaw+=(e.clientX-x0)*.011;x0=e.clientX;render()}};c.onpointerup=c.onpointercancel=()=>down=false;
+for(const [id,val] of [['face',0],['side',1.57],['reset',.4]])document.getElementById(id).onclick=()=>{yaw=val;render()};
+requestAnimationFrame(animate)
+</script></html>

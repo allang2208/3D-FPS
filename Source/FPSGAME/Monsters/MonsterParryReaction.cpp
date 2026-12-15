@@ -25,7 +25,7 @@
 void UMonsterCombatComponent::InterruptOwnerAttack(float Seconds,bool bAllowHandBrain)
 {
     AActor* Owner=GetOwner();
-    if(!Owner)return;
+    if(!Owner||bReactionLocked)return;
     if(CustomInterruptHandler){CustomInterruptHandler(Seconds);return;}
     // Unified synchronous interrupt dispatch shared by ReceiveParry, ReceiveStun, ReceiveHit and ApplyToughnessReaction.
     if(auto* Unknown=Cast<AUnknownHumanoid>(Owner))Unknown->Interrupt(Seconds);
@@ -49,7 +49,7 @@ void UMonsterCombatComponent::InterruptOwnerAttack(float Seconds,bool bAllowHand
 
 void UMonsterCombatComponent::ReceiveParry(APawn* Defender,float Seconds,float KnockbackCM)
 {
-    if(!GetOwner()->HasAuthority() || IsDead() || GetOwner()->ActorHasTag(TEXT("ParryImmune")))return;
+    if(bReactionLocked || !GetOwner()->HasAuthority() || IsDead() || GetOwner()->ActorHasTag(TEXT("ParryImmune")))return;
     const FVector Before=GetOwner()->GetActorLocation();
     const auto* Nurse=Cast<ANurseZombie>(GetOwner());
     if(IsKnockedDown())return;

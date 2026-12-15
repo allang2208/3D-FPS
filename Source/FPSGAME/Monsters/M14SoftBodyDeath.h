@@ -62,6 +62,8 @@ public:
     UPROPERTY() float SpacingCm=24.f;
     /** No authored shove, locomotion drift or temporary foot anchors. */
     UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Monster|Corpse") bool bCollapseInPlace=false;
+    /** Require a live solver slot before hiding the source, and physical support before sleep. */
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Monster|Corpse") bool bRequireGroundedSleep=false;
     /** Appendage nodes whose tissue must not act as a compressive support strut. */
     UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Monster|Corpse") TArray<int32> UnsupportedNodes;
     UFUNCTION(BlueprintCallable,Category="M14|Authoring")

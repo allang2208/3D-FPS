@@ -38,6 +38,12 @@
 namespace Obelisk
 {
     constexpr float HalfHeight = 360.f;
+    // Same frame as SM_MCO_Iris. Leave the low-opacity outer fade and
+    // basalt rim out of the hit ellipse. Base applies the 2x model scale.
+    const FVector EyeCentre(13,0,240);
+    constexpr double IrisHalfWidth = 26.;
+    constexpr double IrisHalfHeight = 33.;
+    constexpr float Afterglow = 210.f;
     constexpr float Afterglow = 210.f;
     constexpr float CollapseDuration = 4.65f;
     constexpr float Charge = 1.5f;
@@ -297,7 +303,27 @@ void AMagicCrystalObelisk::EndPlay(const EEndPlayReason::Type Reason)
 
 FVector AMagicCrystalObelisk::GetEyeLocation() const
 {
-    return Crystal->GetComponentTransform().TransformPosition(FVector(13,0,240));
+    return Crystal->GetComponentTransform().TransformPosition(Obelisk::EyeCentre);
+}
+
+bool AMagicCrystalObelisk::IsWeakpointHit(const FHitResult& Hit) const
+{
+    if (IsDead() || !Crystal || Hit.GetActor()!=this || !Hit.bBlockingHit || Hit.bStartPenetrating ||
+        Hit.TraceStart.Equals(Hit.TraceEnd)) return false;
+    // The gameplay capsule is wider than the recessed eye. A server-accepted
+    // remote contact may have no component. Never trust a client bone or
+    // add a second, overlapping collision body to the projectile path.
+    if (Hit.GetComponent() && Hit.GetComponent()!=GetCapsuleComponent()) return false;
+    const FTransform& Frame=Crystal->GetComponentTransform();
+    const FVector P=Frame.InverseTransformPosition(Hit.ImpactPoint)-Obelisk::EyeCentre;
+    const FVector Start=Frame.InverseTransformPosition(Hit.TraceStart)-Obelisk::EyeCentre;
+    const FVector Direction=(P-Start).GetSafeNormal();
+    if (Start.X<=0. || Direction.X>=-.25 || P.X < -1.) return false;
+    // Project the incoming ray from the capsule surface to the iris plane.
+    // Both hover and slam motion are evaluated on the authority, even on DS.
+    const FVector OnEye=P-Direction*(P.X/Direction.X);
+    return FMath::Square(OnEye.Y/Obelisk::IrisHalfWidth)+
+           FMath::Square(OnEye.Z/Obelisk::IrisHalfHeight)<=1.;
 }
 
 void AMagicCrystalObelisk::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

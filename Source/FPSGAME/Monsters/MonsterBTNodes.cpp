@@ -1,4 +1,5 @@
 #include "MonsterBTNodes.h"
+#include "AbyssalChoirMatriarch.h"
 #include "UnknownHumanoid.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "MonsterAIController.h"
@@ -56,7 +57,7 @@ EBTNodeResult::Type UBTTask_MonsterAction::ExecuteTask(UBehaviorTreeComponent& O
   // M27 rechecks a moving target at execution time. Its accepted attack owns
   // stopping movement; a stale CanAttack fact must not brake a failed swing.
   const auto* Unknown=Cast<AUnknownHumanoid>(AI->GetPawn());
-  if(!Cast<AMantisM27Monster>(AI->GetPawn()) && !(Unknown && !Unknown->IsRanged()))AI->StopMovement();
+  if(!Cast<AMantisM27Monster>(AI->GetPawn()) && !Cast<AAbyssalChoirMatriarch>(AI->GetPawn()) && !(Unknown && !Unknown->IsRanged()))AI->StopMovement();
   return AI->Combat()->TryAttack(Cast<APawn>(Owner.GetBlackboardComponent()->GetValueAsObject(TEXT("Target"))))?EBTNodeResult::Succeeded:EBTNodeResult::Failed;
  }
  if(Action==EMonsterAction::Hold)AI->StopMovement();
@@ -271,6 +272,32 @@ void UBTTask_MonsterAction::TickTask(UBehaviorTreeComponent& Owner,uint8* Memory
     if(!bMoved&&!Returning&&IsValid(Victim))Miner->FaceCombatTarget(Victim,Dt,480.f);
    }
   }
+  else if(auto* Bat=Cast<AAbyssalChoirMatriarch>(AI->GetPawn()))
+  {
+   APawn* Victim=!Returning&&B->GetValueAsBool(TEXT("Visible"))?Cast<APawn>(B->GetValueAsObject(TEXT("Target"))):nullptr;
+   const FVector Goal=IsValid(Victim)?Victim->GetNavAgentLocation():Dest;
+   if(IsValid(Victim)&&C->TryAttack(Victim))
+   {
+    AI->RestoreLedgeOverride();C->SetLocomotion(false);
+    FinishLatentTask(Owner,EBTNodeResult::Succeeded);return;
+   }
+   // Use the same live target, vertical tolerance and ready strike as the attack gate.
+   // A generic 50 cm step test used to collapse the stop to 40 cm on ramps.
+   const bool AtGoal=IsValid(Victim)?Bat->ShouldHoldForMelee(Victim,Stop):
+    (FMath::Abs(Goal.Z-Feet.Z)<=(Returning?50.f:135.f)&&FVector::Dist2D(Goal,Feet)<=Stop);
+   if(AtGoal)
+   {
+    if(!Returning&&!IsValid(Victim))AI->NotePursuitAttempt();
+    AI->RestoreLedgeOverride();AI->StopMovement();C->SetLocomotion(false);
+    if(IsValid(Victim))Bat->FaceTarget(Victim,Dt);
+   }
+   else
+   {
+    const bool bMoved=AI->NavigateTo(Goal,Stop,.35f,Dt,Victim);
+    C->SetLocomotion(bMoved,Returning);
+    if(!bMoved&&Victim)Bat->FaceTarget(Victim,Dt);
+   }
+  }
   else if(auto* Knight=Cast<ABlueCrystalKnight>(AI->GetPawn()))
   {
    APawn* Victim=!Returning&&B->GetValueAsBool(TEXT("Visible"))?Cast<APawn>(B->GetValueAsObject(TEXT("Target"))):nullptr;
@@ -318,7 +345,7 @@ EBTNodeResult::Type UBTTask_MonsterAction::AbortTask(UBehaviorTreeComponent& Own
   FScopedMonsterBTExecution BTGuard(Cast<AMonsterAIController>(AI));
   if(auto* MonsterAI=Cast<AMonsterAIController>(AI)){MonsterAI->StopWander();MonsterAI->RestoreLedgeOverride();}
   const auto* B=Owner.GetBlackboardComponent();
-  const bool MantisAttackHandoff=Action==EMonsterAction::Pursue&&Cast<AMantisM27Monster>(AI->GetPawn())&&B&&
+  const bool MantisAttackHandoff=Action==EMonsterAction::Pursue&&(Cast<AMantisM27Monster>(AI->GetPawn())||Cast<AAbyssalChoirMatriarch>(AI->GetPawn()))&&B&&
    B->GetValueAsBool(TEXT("CanAttack"))&&!B->GetValueAsBool(TEXT("Hold"))&&!B->GetValueAsBool(TEXT("Returning"));
   // Keep the path only across this pursuit -> attack handoff. Successful
   // melee/pounce stops it itself; control, return and other aborts still stop.

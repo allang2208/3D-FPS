@@ -1,4 +1,5 @@
 #include "MonsterTraits.h"
+#include "AbyssalChoirMatriarch.h"
 
 #include "BlindSupplicantMonster.h"
 #include "BlueCrystalKnight.h"
@@ -172,7 +173,7 @@ namespace
 			OutTraits = EMonsterTrait::Crystal | EMonsterTrait::Construct | EMonsterTrait::LargeBody;
 			return true;
 		}
-		if (Target->GetClass()->GetName().Contains(TEXT("AbyssalChoirMatriarch")))
+		if (Cast<AAbyssalChoirMatriarch>(Target))
 		{
 			OutTraits = EMonsterTrait::Crystal | EMonsterTrait::Beast | EMonsterTrait::LargeBody;
 			return true;

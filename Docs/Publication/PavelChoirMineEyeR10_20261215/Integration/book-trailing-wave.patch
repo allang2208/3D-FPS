@@ -1,0 +1,5 @@
+diff --git a/Source/FPSGAME/Monsters/ScorchedFireMageBook.cpp b/Source/FPSGAME/Monsters/ScorchedFireMageBook.cpp
+--- a/Source/FPSGAME/Monsters/ScorchedFireMageBook.cpp
++++ b/Source/FPSGAME/Monsters/ScorchedFireMageBook.cpp
+@@ -91,0 +92 @@
++		if (TrailingNovaFX) TrailingNovaFX->HideEffect();

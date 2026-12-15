@@ -1,4 +1,5 @@
 #include "FPSModularOutfitComponent.h"
+#include "../Monsters/PavelOutfit.h"
 #include "FPSBodyOutfitResources.h"
 #include "FPSFaceCustomizationApply.h"
 #include "FPSPlayerBodyComponent.h"
@@ -581,6 +582,10 @@ void UFPSModularOutfitComponent::UpdatePresentation(USkeletalMeshComponent* Sour
             if(FittedShirt.IsEmpty())FittedShirt=ReadFit(Object(Object(Shirt,TEXT("pants_fit_meshes")),Equipped.FindRef(15).ToString()));
             if(FittedShirt.IsEmpty())FittedShirt=ReadFit(Object(Shirt,TEXT("pants_fit_default")));
         }
+        if (bWorld && ExternalWorldBody == Source && OutfitRig == TEXT("Jason")
+            && Equipped.FindRef(7) == TEXT("ue_observatory_scholar_robe")
+            && GetOwner()->ActorHasTag(TEXT("ScorchedFireMage")))
+            FittedShirt = PavelOutfit::Robe;
         MeshPaths.Add(!FittedShirt.IsEmpty()?FittedShirt:bLowerBody?OwnerShirt:PartMesh(Shirt,TEXT("shirt")));
         MaterialPaths.Add(String(Shirt,TEXT("material")));
     }

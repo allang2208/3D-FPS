@@ -664,6 +664,8 @@ return col * (tipFade * Intensity * 2.6 * safeInv);
         ue.GeometryScriptMeshWriteLOD()
     )
     sm.set_material(0, mat)
+    static_editor = ue.get_editor_subsystem(ue.StaticMeshEditorSubsystem) or ue.new_object(ue.StaticMeshEditorSubsystem)
+    static_editor.remove_collisions(sm)
     sm.modify()
     lib.save_loaded_asset(sm, False)
     print(f"[PAVEL-VFX-MESH-OK] {mesh_pkg} ({len(tris)} tris)", flush=True)

@@ -47,6 +47,7 @@ float UMonsterCombatComponent::ComputeKnockbackDuration(float DistanceCM)
 
 void UMonsterCombatComponent::ArmShieldChargeWallSlam(APawn* Attacker, float BonusDamage, float ExtraStunSeconds)
 {
+    if (bReactionLocked) return;
     if (!GetOwner() || !GetOwner()->HasAuthority() || !GetWorld() || !IsValid(Attacker) || BonusDamage <= 0.f) return;
     ShieldChargeWallAttacker = Attacker;
     ShieldChargeWallBonusDamage = BonusDamage;
@@ -142,7 +143,7 @@ void UMonsterCombatComponent::ReceiveStun(APawn* Attacker,float Seconds,float Kn
 void UMonsterCombatComponent::ReceiveDirectedStun(APawn* Attacker,float Seconds,const FVector& PushDirection,float KnockbackCM)
 {
     // Explicit skill stun, independent of toughness stagger and its duration.
-    if(!GetOwner()||!GetOwner()->HasAuthority()||IsDead())return;
+    if(bReactionLocked||!GetOwner()||!GetOwner()->HasAuthority()||IsDead())return;
     if(Seconds<=0.f){ReceiveDirectedKnockback(Attacker,PushDirection,KnockbackCM);return;}
     if(auto* HeQue=Cast<AHeQueMonster>(GetOwner());HeQue&&HeQue->IsKnockedDown())
     {RegisterExplicitStun(Seconds);HeQue->ExtendControl(Seconds);return;}
@@ -186,6 +187,7 @@ void UMonsterCombatComponent::ReceiveDirectedStun(APawn* Attacker,float Seconds,
 
 void UMonsterCombatComponent::MulticastKnockbackFeedback_Implementation(FVector_NetQuantizeNormal PushDir,float DistanceCM,bool bWallSlam)
 {
+    if (bReactionLocked) return;
     UWorld* World = GetWorld();
     if(!World || World->GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer()) return;
     if(IsDead() || IsKnockedDown()) return;
@@ -778,6 +780,7 @@ bool UMonsterCombatComponent::StepShieldChargeCarry(APawn* Attacker,const FVecto
 
 bool UMonsterCombatComponent::FinishShieldChargeCarryKnockdown(APawn* Attacker,const FVector& ChargeDir2D,float DownSeconds,bool bArrestSlam,bool bCancelled)
 {
+    if (bReactionLocked) return false;
     auto* Pawn = Cast<ACharacter>(GetOwner());
     if (!Pawn || !Pawn->HasAuthority() || IsDead()) return false;
 

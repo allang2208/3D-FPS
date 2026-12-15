@@ -17,7 +17,7 @@ bool UMonsterCombatComponent::ReceiveFalconDraw(APawn* Attacker,const FVector& D
 bool UMonsterCombatComponent::StartFormationPull(APawn* Attacker,const FVector& Destination,float MaximumDistanceCM,bool bFalcon)
 {
     auto* Pawn=Cast<ACharacter>(GetOwner());
-    if(!Pawn||!Pawn->HasAuthority()||IsDead()||MaximumDistanceCM<=0.f)return false;
+    if(bReactionLocked||!Pawn||!Pawn->HasAuthority()||IsDead()||MaximumDistanceCM<=0.f)return false;
     AdvanceToughnessBar();
     FMonsterCoreStats Stats;
     const bool bOrdinary=MonsterCoreStats::Get(Pawn,Stats)
@@ -40,6 +40,7 @@ bool UMonsterCombatComponent::StartFormationPull(APawn* Attacker,const FVector& 
 
 void UMonsterCombatComponent::ShowFalconTug(FVector TowardPlayer,FVector HitPoint)
 {
+    if(bReactionLocked)return;
     auto* Character=Cast<ACharacter>(GetOwner());
     auto* Mesh=Character?Character->GetMesh():nullptr;
     if(!Mesh||!Mesh->GetAttachParent()||Mesh->IsSimulatingPhysics()||IsKnockedDown())return;

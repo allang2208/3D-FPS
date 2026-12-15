@@ -130,6 +130,8 @@ return col * (longitudinal * Intensity * 2.15 * safeInv);
         ue.GeometryScriptMeshWriteLOD(),
     )
     sm.set_material(0, mat)
+    static_editor = ue.get_editor_subsystem(ue.StaticMeshEditorSubsystem) or ue.new_object(ue.StaticMeshEditorSubsystem)
+    static_editor.remove_collisions(sm)
     sm.modify()
     lib.save_loaded_asset(sm, False)
     print(f"[PAVEL-VFX-V2-MESH-OK] {mesh_pkg} ({len(tris)} tris, sleek 8-sided tapered comet)", flush=True)

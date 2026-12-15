@@ -1,5 +1,9 @@
 # 恢复完整 UE5 内容
 
+## 白崖深窟 · 鸣母、法师、方尖碑与 R10（2026-12-15）
+
+参见[发布与依赖说明](Publication/PavelChoirMineEyeR10_20261215/README.md)。UE 包、Meshy 原件、动作源、母版和审查媒体不公开提交。R10 依赖主题房批次生成和入口封门，预载及法术书协战接口请对照宿主版本合并。
+
 ## A762 V2.0/双传说枪身、AKM 魔晶护盾/火长矛 R23 与全自动开火卡顿收尾（2026-12-13）
 
 本批公开 A762 V2.0 主枪与弹匣、A762「电磁加速导轨枪机系统 / 魔力紫水晶能量系统」、AKM「魔晶护盾系统 / 火长矛枪身系统 R23（4 LOD）」、全枪身切换零残留修复与全自动枪械开火卡顿根治的 C++ 源码、JSON 配置、Blender/UE 作者配方、4 份领域 SKILL 与退役清理摘要。用户提供音频原件与衍生消音母带（`SourceAssets/A762SuppressedAudio20261209/`）、正式 UE `.uasset` 包与图标 PNG 严格保留本机恢复，264 份退役中间文件（`412.97 MB`）已带 SHA-256 清单移入 `trash/LegendaryWeaponsStutterCloseout20261213/`。完整恢复链、许可隔离与并行拆分边界见[本批发布与恢复记录](Publication/LegendaryWeaponsStutterCloseout20261213/README.md) · [退役清理摘要](Publication/LegendaryWeaponsStutterCloseout20261213/cleanup-summary.json)。

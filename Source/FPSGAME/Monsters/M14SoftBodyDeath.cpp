@@ -12,6 +12,14 @@ bool UM14SoftBodyDeathComponent::Start(USkeletalMeshComponent* LivingMesh,UM14So
 {
     if(Data)return true;
     if(!LivingMesh||!InData||!InData->CorpseMesh||InData->Nodes.IsEmpty())return false;
+    if(InData->bRequireGroundedSleep)
+    {
+        // Keep the living pose available for an authored fallback when the
+        // shared pool is full. Do not hide it behind an unadvanced proxy.
+        auto* Pool=GetWorld()->GetSubsystem<UHumanoidRagdollBudget>();
+        if(!Pool || !Pool->Acquire(this,SimulatedBodyCount(),true))return false;
+        bBudget=true;
+    }
     Data=InData;MeshToWorld=LivingMesh->GetComponentTransform();Origin=MeshToWorld.GetLocation();
     WorldSpacingCm=Data->SpacingCm*float(MeshToWorld.GetScale3D().GetAbsMax());
     const int32 Count=Data->Nodes.Num();Positions.SetNum(Count);Previous.SetNum(Count);Initial.SetNum(Count);
@@ -86,7 +94,7 @@ bool UM14SoftBodyDeathComponent::Start(USkeletalMeshComponent* LivingMesh,UM14So
     }
     LivingMesh->SetVisibility(false,true);LivingMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     LivingMesh->SetSimulatePhysics(false);LivingMesh->SetComponentTickEnabled(false);LivingMesh->bPauseAnims=true;
-    bBudget=GetWorld()->GetSubsystem<UHumanoidRagdollBudget>()->Acquire(this,SimulatedBodyCount(),true);
+    if(!bBudget)bBudget=GetWorld()->GetSubsystem<UHumanoidRagdollBudget>()->Acquire(this,SimulatedBodyCount(),true);
     return true;
 }
 
@@ -196,6 +204,7 @@ void UM14SoftBodyDeathComponent::SelfContacts()
 void UM14SoftBodyDeathComponent::Substep(float Dt)
 {
     Previous=Positions;Elapsed+=Dt;SelfContactPairs.Reset();
+    const double Gravity=Data->bRequireGroundedSleep?GetWorld()->GetGravityZ()*.01:-9.81;
     for(int32 I=0;I<Positions.Num();++I)
     {
         InvMass[I]=I<Data->SoftNodeCount?1.f:.35f;
@@ -203,7 +212,7 @@ void UM14SoftBodyDeathComponent::Substep(float Dt)
         // Low bind-pose nodes on a hanging body are still airborne.
         if(!Data->bCollapseInPlace&&Elapsed<.12f&&Grounded[I]&&Data->Nodes[I].Rest.Z<12.){InvMass[I]=0.f;Velocities[I]=FVector::ZeroVector;continue;}
         const float AirDamping=Data->bCollapseInPlace?1.2f:3.f;
-        Velocities[I]=(Velocities[I]+FVector(0,0,-9.81)*Dt)*FMath::Exp(-AirDamping*Dt);
+        Velocities[I]=(Velocities[I]+FVector(0,0,Gravity)*Dt)*FMath::Exp(-AirDamping*Dt);
         Positions[I]+=Velocities[I]*Dt;
     }
     PredictedVelocities=Velocities;
@@ -363,7 +372,8 @@ bool UM14SoftBodyDeathComponent::Advance(float Dt)
     for(int32 I=0;I<Velocities.Num();++I){Energy+=Velocities[I].SquaredLength();Contacts+=Grounded[I]?1:0;}
     const bool Quiet=Elapsed>2.f&&Contacts>FMath::Max(6,Data->SoftNodeCount/12)&&Energy/Velocities.Num()<.0016;
     QuietSeconds=Quiet?QuietSeconds+Dt:0.f;
-    if(QuietSeconds>.7f || Elapsed>10.f){bSettled=true;ReleaseBudget();if(Display)Display->BeginFrozenShadowCaching();}
+    if(QuietSeconds>.7f || (!Data->bRequireGroundedSleep && Elapsed>10.f))
+    {bSettled=true;ReleaseBudget();if(Display)Display->BeginFrozenShadowCaching();}
     return bSettled;
 }
 void UM14SoftBodyDeathComponent::FreezeForBudget()

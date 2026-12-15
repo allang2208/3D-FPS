@@ -70,6 +70,20 @@ for key, spec in SPEC.items():
     rows.append((key[1:], spec['level'], spec['rank'], cl, f'{lo}~{hi}',
                  f"def{got[0]} mdef{got[1]} critres{got[2]}", round(got[3], 2)))
 
+# These two units have authored stats rather than an archived six-attribute
+# source. Check the exact branch (including the mage's live equipment path)
+# without accidentally borrowing the next class's Fill call.
+for cls, expected, required in [
+    ('AAbyssalChoirMatriarch', (66, 56, 28, 21.0), ('Bat->Level', 'Bat->Rank', 'EMonsterToughnessClass::Colossal')),
+    ('AScorchedFireMage', (50, 72, 30, 16.5), ('RF_ClassDefaultObject', 'SFM->BossRank', 'SFM->CoreStats(S)', 'EMonsterToughnessClass::Caster')),
+]:
+    branch = CORE.partition(f'Cast<{cls}>(Target)')[2].split('else if', 1)[0]
+    match = re.search(r'Fill\((\d+),(\d+),(\d+),([\d.]+),', branch)
+    if not match or tuple(map(float, match.groups())) != expected or not all(item in branch for item in required):
+        problems.append(f'{cls}: 核心属性或品阶路径与当前档案不一致')
+    else:
+        print(f'{cls}: 属性入口与类别匹配 {expected}')
+
 for tag, cls in TAGS.items():
     got = fills_after(f'ActorHasTag(TEXT("{tag}"))', 1)[0]
     ref = fills_after('Cast<' + cls + '>(Target)', 1)[0]

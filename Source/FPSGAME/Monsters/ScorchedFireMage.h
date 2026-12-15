@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "UnknownHumanoid.h"
 #include "MonsterCoreStats.h"
+#include "Components/CapsuleComponent.h"
 #include "ScorchedFireMage.generated.h"
 
 class USkeletalMeshComponent;
@@ -13,6 +14,31 @@ class USoundBase;
 class UStaticMesh;
 class UFPSFireMagicComponent;
 class UFPSFireTornadoComponent;
+class UPavelCrystalNovaFX;
+
+/** An authority-side lock at the root also catches direct moves that bypass character movement. */
+UCLASS()
+class UPavelCapsuleComponent : public UCapsuleComponent
+{
+	GENERATED_BODY()
+
+public:
+	bool bAnchored = false;
+
+protected:
+	virtual bool MoveComponentImpl(const FVector& Delta, const FQuat& NewRotation, bool bSweep,
+		FHitResult* OutHit, EMoveComponentFlags MoveFlags, ETeleportType Teleport) override;
+};
+
+/** A released wave outlives the cast pose. A late viewer only sees its remaining travel. */
+USTRUCT()
+struct FPavelNovaBurst
+{
+	GENERATED_BODY()
+
+	UPROPERTY() FVector_NetQuantize Origin = FVector::ZeroVector;
+	UPROPERTY() float ReleasedAt = -1.f;
+};
 
 /**
  * Boss 「侵蚀魔法师·Павел」 (`AScorchedFireMage : public AUnknownHumanoid`):
@@ -25,7 +51,9 @@ class UFPSFireTornadoComponent;
  *  - Boss Magic Crystal Shield (exact `BlueCrystalKnight` shield system):
  *      * 840 MaxShield displayed on Monster Shield Bar UI (`+N 盾`), regens after 6.5s non-hit window (14s after break).
  *      * Shattering shield triggers 360° R=550 cm Magic AoE + 5.0s Slow (`ABlueCrystalPulseBurstVFX` + audio).
- *  - Full Combat Arsenal (Dragon Breath explicitly disabled; ALL 6 active attacks equipped with `MonsterSpellAim` lead prediction!):
+ *  - Hostile only: at 75%, 50% and 25%, channel a stationary, cover-blocked Crystal Nova.
+ *  - Successful spells share a 2s cooldown. Punches and health triggers can still start.
+ *  - Regular combat arsenal (Dragon Breath disabled):
  *      1) 火球术 (`fireball`, CD 3.0s) — Default normal attack with ballistic intercept lead.
  *      2) 陨星术 (`meteor`, CD 12.0s) — Wall-clamped fall-time predictive ground strike.
  *      3) 火龙卷 (`fireTornado`, CD 15.0s) — Moving-vortex intercept lead corridor launch.
@@ -42,7 +70,10 @@ class FPSGAME_API AScorchedFireMage : public AUnknownHumanoid
 	GENERATED_BODY()
 
 public:
-	AScorchedFireMage();
+	AScorchedFireMage(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
+	virtual void Interrupt(float Duration) override;
+	virtual void LaunchCharacter(FVector LaunchVelocity, bool bXYOverride, bool bZOverride) override;
+	bool IsNovaProtected() const { return bNovaProtected; }
 
 	static void GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIncludeVisuals = true);
 
@@ -51,6 +82,8 @@ public:
 	virtual FVector AimOrigin() const override;
 	virtual bool CanAttack(APawn* Target) const override;
 	virtual bool StartAttack(APawn* Target) override;
+	virtual void UpdateTactics(APawn* Target, bool bVisible, FVector LastKnown) override;
+	void ResetNovaEncounter();
 	virtual float TakeDamage(float Amount, const FDamageEvent& Event, AController* InstigatorController, AActor* Causer) override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -97,6 +130,12 @@ public:
 	float ShieldBreakSlowSeconds = 5.0f;
 
 	// ── Special Attack Tuning ────────────────────────────────────────────────
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ScorchedFireMage|Combat", meta=(ClampMin="0"))
+	float CrystalNovaDamage = 240.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ScorchedFireMage|Combat", meta=(Units="s", ClampMin="0"))
+	float SharedSpellCooldownSeconds = 2.f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ScorchedFireMage|Combat", meta=(Units="s"))
 	float FireballCooldownSeconds = 3.0f;
 
@@ -125,10 +164,10 @@ public:
 	float CrystalDomainDamage = 78.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ScorchedFireMage|Combat", meta=(Units="cm"))
-	float LeftPunchTriggerRange = 290.f;
+	float LeftPunchTriggerRange = 362.5f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ScorchedFireMage|Combat", meta=(Units="cm"))
-	float LeftPunchHitReach = 335.f;
+	float LeftPunchHitReach = 418.75f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ScorchedFireMage|Combat", meta=(Units="s"))
 	float LeftPunchWindupSeconds = 0.55f;
@@ -152,10 +191,46 @@ protected:
 	virtual void RefreshCustomPresentation() override;
 	virtual bool ShouldAllowBowBackupSwap() const override { return false; }
 	virtual void OnStatsCached() override;
+	virtual void OnDamagedHook(float AppliedDamage, bool bKilled) override;
 	virtual void ReleaseAttack() override;
+	virtual void OnMagicReleased() override;
 	virtual int32 GetKillExperienceReward() const override { return BossExperienceReward; }
 
 private:
+#if WITH_EDITOR
+	friend class UPavelNovaPreviewCommandlet;
+	friend class UChoirReachCommandlet;
+#endif
+	virtual float DamageHealthFloor() const override;
+	// Only hostile Pavel may queue, channel, release or show a health-threshold nova.
+	bool AllowsCrystalNova() const { return !ActorHasTag(TEXT("Friendly")) && !ActorHasTag(TEXT("PlayerAlly")); }
+	bool IsCastingNova() const;
+	void SetNovaProtection(bool bEnable);
+	void AnchorNovaMovement();
+	UPROPERTY(ReplicatedUsing=OnRep_NovaProtection) bool bNovaProtected = false;
+	UFUNCTION() void OnRep_NovaProtection();
+	TArray<FName> NovaAddedTags;
+	bool bDamageableBeforeNova = true;
+	TEnumAsByte<EMovementMode> PreNovaMode = MOVE_Walking;
+	uint8 PreNovaCustomMode = 0;
+	void TryStartCrystalNova();
+	void ReleaseCrystalNova();
+	void UpdateCrystalNovaFX();
+
+	// Authority only. The next damage floor advances only when a wave is committed.
+	uint8 NovaPhasesReached = 0;
+	uint8 NovaPhasesReleased = 0;
+
+	UPROPERTY(Replicated)
+	FPavelNovaBurst NovaBurst;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UPavelCrystalNovaFX> NovaFX;
+	// Allocated only if a second threshold is reached during wave travel.
+	UPROPERTY(Transient)
+	TObjectPtr<UPavelCrystalNovaFX> TrailingNovaFX;
+	float TrailingReleaseTime = -1.f;
+
 	bool ConfigureScorchedMageAuthority();
 	bool CanStartLeftPunch(APawn* Target) const;
 	bool CanStartCrystalDomain(APawn* Target) const;
@@ -163,17 +238,14 @@ private:
 	void ExecuteLeftPunchImpact(APawn* Target);
 	void TickShieldRegeneration(float DeltaSeconds);
 	void TriggerShieldBreakExplosion();
-	void StartLeftPunchChargeVFXLocal(float DurationSeconds, float InitialElapsedSeconds, bool bPlaySwingAudio);
-	void UpdateLeftPunchChargeVFX(float DeltaSeconds);
+	void StartLeftPunchChargeVFXLocal();
+	void UpdateLeftPunchChargeVFX();
 
 	UFUNCTION(NetMulticast, Unreliable)
 	void MulticastShieldBreakFX(FVector_NetQuantize Origin);
 
 	UFUNCTION(NetMulticast, Unreliable)
-	void MulticastLeftPunchChargeFX(float DurationSeconds);
-
-	UFUNCTION(NetMulticast, Unreliable)
-	void MulticastLeftPunchImpactFX(FVector_NetQuantize FistLocation);
+	void MulticastLeftPunchImpactFX(FVector_NetQuantize FistLocation, bool bHit, FVector_NetQuantize HitLocation);
 
 	UFUNCTION(NetMulticast, Unreliable)
 	void MulticastCrystalDomainCue(FVector_NetQuantize Location, bool bRelease);
@@ -215,17 +287,21 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<USoundBase> LeftPunchSwingSound;
 
+	UPROPERTY(Transient)
+	TObjectPtr<USoundAttenuation> LeftPunchAttenuation;
+
 	float LastStaffChargeVisual = -1.f;
 	double LastShieldDamagedTime = -100.0;
 	float ShieldBreakCooldownRemaining = 0.f;
 	double NextCrystalDomainAt = 0.0;
+	double NextSpellAt = 0.0;
 	double NextLeftPunchAt = 0.0;
 
-	// Client-only Left Punch converging line animation clock (with Late-Join / packet-loss fallback via Motion.Started)
+	// The replicated attack is the sole clock for punch lines and swing audio.
 	bool bLeftPunchVFXActive = false;
-	float LeftPunchVFXElapsed = 0.f;
-	float LeftPunchVFXDuration = 0.55f;
-	double LastLeftPunchVFXStarted = -1.0;
+	float LastLeftPunchVFXStarted = -1.f;
+	float LastLeftPunchAudioStarted = -1.f;
+	TArray<FTransform> LeftPunchLineTransforms;
 
 	// Authority-only synced world-space forward lunge for Colab full-body punch variants (#1 & #4)
 	FVector LeftPunchLungeDir = FVector::ForwardVector;

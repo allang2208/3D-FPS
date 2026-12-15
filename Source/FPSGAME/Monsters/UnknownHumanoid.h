@@ -68,7 +68,7 @@ class FPSGAME_API AUnknownHumanoid : public ACharacter
 {
     GENERATED_BODY()
 public:
-    AUnknownHumanoid();
+    AUnknownHumanoid(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
     bool Configure(EUnknownRole InRole, int32 Level);
     virtual FText GetDisplayNameText() const { return FText::FromString(TEXT("未知")); }
     virtual bool CanAttack(APawn* Target) const;
@@ -272,6 +272,7 @@ protected:
     void StartMagicAttack();
     void CancelRangedAction();
     bool ReleaseMagic(APawn* Target, FVector Aim);
+    virtual void OnMagicReleased() {}
     bool SelfCast() const;
     void CacheStats();
     void UpdateResources(float Delta);

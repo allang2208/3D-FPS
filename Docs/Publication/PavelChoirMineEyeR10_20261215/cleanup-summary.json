@@ -1,0 +1,15 @@
+{
+  "task": "PavelChoirMineEyeR10_20261215",
+  "drives": {
+    "D": {
+      "count": 4303,
+      "bytes": 5478121995
+    },
+    "F": {
+      "count": 351,
+      "bytes": 600178446
+    }
+  },
+  "verified": 4654,
+  "manifest_sha256": "0ba4caa17a23a325cc2490d69855c5cdf44a6307b1ac9a7283b3081effc029e6"
+}

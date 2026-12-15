@@ -1,0 +1,20 @@
+diff --git a/Source/FPSGAME/Monsters/MonsterPreloadRegistry.cpp b/Source/FPSGAME/Monsters/MonsterPreloadRegistry.cpp
+--- a/Source/FPSGAME/Monsters/MonsterPreloadRegistry.cpp
++++ b/Source/FPSGAME/Monsters/MonsterPreloadRegistry.cpp
+@@ -28,0 +29 @@
++#include "AbyssalChoirMatriarch.h"
+@@ -130,0 +132 @@
++    AAbyssalChoirMatriarch::GatherAssetPaths(Out, bIncludeVisuals);
+@@ -229,0 +232,4 @@
++    else if (MonsterClass->IsChildOf(AAbyssalChoirMatriarch::StaticClass()))
++    {
++        AAbyssalChoirMatriarch::GatherAssetPaths(Out,bIncludeVisuals);
++    }
+@@ -353,0 +360,4 @@
++    }
++    else if (S.Contains(TEXT("AbyssalChoirMatriarch")))
++    {
++        AAbyssalChoirMatriarch::GatherAssetPaths(Out,bIncludeVisuals);
+@@ -426,0 +437,2 @@
++    if (Defaults->IsA(AAbyssalChoirMatriarch::StaticClass()))
++        return ResolveMeshPath(TEXT("/Game/Monsters/MineZombies/AbyssalChoirMatriarch/Meshes/SK_Choir_V2.SK_Choir_V2"));
