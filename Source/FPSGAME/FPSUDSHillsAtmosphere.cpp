@@ -3,6 +3,7 @@
 #include "Components/VolumetricCloudComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/DirectionalLightComponent.h"
+#include "Components/PostProcessComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Engine/DirectionalLight.h"
@@ -28,6 +29,12 @@ static FAutoConsoleVariableRef CVarHillsNightExposureBias(
     TEXT("fps.Hills.NightExposureBias"),
     GHillsNightExposureBias,
     TEXT("Default UDS Night Exposure Bias on hills/village maps (default -0.32, keeps night skies dark and lamp pools warm & soft without washout)."),
+    ECVF_Default);
+static int32 GHedgeMazeDarkAtmosphere = 1;
+static FAutoConsoleVariableRef CVarHedgeMazeDarkAtmosphere(
+    TEXT("fps.HedgeMaze.DarkAtmosphere"),
+    GHedgeMazeDarkAtmosphere,
+    TEXT("Enable brooding dark overcast gothic horror atmosphere on L_HedgeMaze_Subject while keeping live Temperate Hills UDS sky, day/night cycle and rain weather (1=on, 0=legacy sunny hills)."),
     ECVF_Default);
 
 FNumericProperty* Number(AActor* Sky,const TCHAR* Name)
@@ -139,8 +146,9 @@ void UFPSUDSBridgeComponent::ConfigureHillsAtmosphere()
     if(!Sky||!Sky->HasActorBegunPlay())return;
     const FString Map=UGameplayStatics::GetCurrentLevelName(this,true);
     const bool bDayNightMap=Map==TEXT("DayNight_Lighting");
-    if(!ForestVillageMap::HasVillage(Map) && !bDayNightMap) { bHillsAtmosphereConfigured=true; return; }
-    if(!ForestVillageMap::Is(GetWorld()) && !bDayNightMap) HillsAtmosphere::ReleaseStudyLighting(Sky);
+    const bool bHedgeMazeMap=Map==TEXT("L_HedgeMaze_Subject");
+    if(!ForestVillageMap::HasVillage(Map) && !bDayNightMap && !bHedgeMazeMap) { bHillsAtmosphereConfigured=true; return; }
+    if(!ForestVillageMap::Is(GetWorld()) && !bDayNightMap && !bHedgeMazeMap) HillsAtmosphere::ReleaseStudyLighting(Sky);
 
     auto* Custom=CastField<FObjectPropertyBase>(Sky->GetClass()->FindPropertyByName(TEXT("Custom Height Fog Actor")));
     auto* Component=CastField<FObjectPropertyBase>(Sky->GetClass()->FindPropertyByName(TEXT("Height Fog Component")));
@@ -152,10 +160,94 @@ void UFPSUDSBridgeComponent::ConfigureHillsAtmosphere()
         return;
     }
     auto* PreviousFog=Cast<UExponentialHeightFogComponent>(Component->GetObjectPropertyValue_InContainer(Sky));
+    auto* FogActor=Cast<AExponentialHeightFog>(Custom->GetObjectPropertyValue_InContainer(Sky));
+    if(bHedgeMazeMap && HillsAtmosphere::GHedgeMazeDarkAtmosphere != 0)
+    {
+        // Hedge Maze Dungeon Entry Camp (L_HedgeMaze_Subject): retain live Temperate Hills UDS sky,
+        // day/night cycle and rain weather, while suppressing harsh midday sun glare into diffused
+        // brooding overcast twilight + low-lying eerie cold courtyard mist and disarming UDS MinEV100=-10
+        // auto-exposure washout so HM_Camp_FilmicPPV holds dark horror contrast cleanly!
+        if(!FogActor)
+        {
+            FogActor = FindObject<AExponentialHeightFog>(GetWorld()->PersistentLevel, TEXT("ExponentialHeightFog_0"));
+            if(FogActor && FogActor->IsA(Custom->PropertyClass))
+            {
+                Custom->SetObjectPropertyValue_InContainer(Sky, FogActor);
+            }
+        }
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Sun Light Intensity"), 2.15);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Sky Light Intensity"), 0.42);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Sun Source Angle Scale"), 2.60);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Sun Source Angle Softness"), 0.92);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Exposure Bias Day"), -0.58);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Exposure Bias Dawn/Dusk"), -0.68);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Exposure Bias Cloudy"), -0.52);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Exposure Bias Night"), -0.78);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Base Fog Density"), 0.026);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Base Height Fog Falloff"), 0.30);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Fog Density Daytime Mutliplier"), 1.05);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Fog Density Nighttime Multiplier"), 1.25);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Min Fog Start Distance"), 120.0);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Max Fog Start Distance"), 160.0);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Volumetric Fog Distance"), 7500.0);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Volumetric Fog Extinction"), 1.80);
+        HillsAtmosphere::SetBool(Sky, TEXT("Use Volumetric Fog"), true);
+
+        if(GetNetMode() != NM_DedicatedServer)
+        {
+            TInlineComponentArray<UPostProcessComponent*> UdsPPComps;
+            Sky->GetComponents<UPostProcessComponent>(UdsPPComps);
+            for(UPostProcessComponent* PPC : UdsPPComps)
+            {
+                if(!IsValid(PPC)) continue;
+                PPC->Priority = 0.0f;
+                PPC->Settings.bOverride_AutoExposureMinBrightness = false;
+                PPC->Settings.bOverride_AutoExposureMaxBrightness = false;
+                PPC->Settings.bOverride_AutoExposureBias = false;
+                PPC->Settings.AutoExposureMinBrightness = -0.55f;
+                PPC->Settings.AutoExposureMaxBrightness = 1.35f;
+                PPC->Settings.AutoExposureBias = -0.42f;
+                PPC->bEnabled = false;
+            }
+        }
+
+        Sky->ProcessEvent(Configure, nullptr);
+        auto* Fog = Cast<UExponentialHeightFogComponent>(Component->GetObjectPropertyValue_InContainer(Sky));
+        bHillsAtmosphereConfigured = true;
+        if(Fog)
+        {
+            Fog->SetFogInscatteringColor(FLinearColor(0.024f, 0.036f, 0.044f, 1.0f));
+            Fog->SetFogMaxOpacity(0.88f);
+            Fog->SetStartDistance(120.f);
+            Fog->SetVolumetricFog(true);
+            Fog->SetVolumetricFogDistance(7500.f);
+            Fog->SetVolumetricFogExtinctionScale(1.80f);
+            Fog->SetVolumetricFogScatteringDistribution(0.64f);
+            Fog->SetVolumetricFogStartDistance(100.f);
+            // Low-lying creeping courtyard & maze ground mist pooling around ankles & corridor entrance!
+            FExponentialHeightFogData GroundMist;
+            GroundMist.FogDensity = 0.042f;
+            GroundMist.FogHeightFalloff = 0.55f;
+            GroundMist.FogHeightOffset = 20.f;
+            Fog->SetSecondFogData(GroundMist);
+            const auto* CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricFog"));
+            HillsAtmosphere::SetBool(Sky, TEXT("Volumetric Fog Active"), Fog->IsVisible() && (!CVar || CVar->GetBool()));
+        }
+        if(auto* Atmosphere = Sky->FindComponentByClass<USkyAtmosphereComponent>())
+        {
+            if(GetNetMode() != NM_DedicatedServer)
+            {
+                Atmosphere->SetGroundAlbedo(FColor(22, 30, 28, 255));
+                Atmosphere->SetAerialPespectiveViewDistanceScale(0.85f);
+            }
+        }
+        UE_LOG(LogTemp, Display, TEXT("UDSBridge: hedge maze brooding dark overcast Hills atmosphere enabled, fog=%s"),
+            Fog ? *Fog->GetPathName() : TEXT("None"));
+        return;
+    }
     // This is the persistent actor authored by build_temperate_hills.py. Resolve
     // its stable level identity on each peer; do not pick an arbitrary fog actor
     // from streamed levels, local mist effects or iterator order.
-    auto* FogActor=Cast<AExponentialHeightFog>(Custom->GetObjectPropertyValue_InContainer(Sky));
     if(!FogActor)
     {
         FogActor=FindObject<AExponentialHeightFog>(GetWorld()->PersistentLevel,TEXT("ExponentialHeightFog_0"));

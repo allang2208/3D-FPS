@@ -1,0 +1,55 @@
+{
+  "batch": "HedgeMazeCloseout20261215",
+  "executed_at": "2026-12-15 10:01:10",
+  "sha256_mismatches": 0,
+  "totals": {
+    "files": 459,
+    "bytes": 466128795,
+    "mb": 444.54,
+    "d_files": 153,
+    "d_bytes": 39235417,
+    "d_mb": 37.42,
+    "f_files": 306,
+    "f_bytes": 426893378,
+    "f_mb": 407.12
+  },
+  "removed_empty_dirs_count": 36,
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\HedgeMazeCloseout-20261215",
+    "F": "F:\\FPSGAMEData\\trash\\HedgeMazeCloseout-20261215"
+  },
+  "full_manifest_local": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\HedgeMazeCloseout-20261215\\cleanup-manifest.json",
+  "categories": {
+    "oneoff_logs_and_before_snaps": {
+      "files": 101,
+      "mb": 35.72
+    },
+    "oneoff_probe_and_sheet_scripts": {
+      "files": 25,
+      "mb": 0.57
+    },
+    "pycache_and_superseded_v1_v5_tools": {
+      "files": 15,
+      "mb": 0.99
+    },
+    "qa_review_renders_and_sheets": {
+      "files": 212,
+      "mb": 350.74
+    },
+    "superseded_qa_diag_scripts": {
+      "files": 12,
+      "mb": 0.13
+    },
+    "superseded_v1_v5_draft_sources": {
+      "files": 94,
+      "mb": 56.38
+    }
+  },
+  "retained_editable_sources": [
+    "D:/FPS3D/FPSGAME/SourceAssets/HedgeMaze/README.md",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/HedgeMaze/ (active V6-V18 + Theme01 + P0 closeout scripts; HiddenPassage untouched)",
+    "D:/FPS3D/FPSGAME/Work/HedgeMazeCamp/ (final V18/P0 receipts, closeout audit probe, V18 D3D12 script & 5 Theme01 authoring scripts)",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/{Fab,FabV3,FabV7,PreparedTextures,PreparedTexturesV3,PreparedTexturesV7,MeshesV6..MeshesV18,MeshyTheme01,V6_AIRelief,V8_GothicStone_V32,V9_Refinement,V10_DenseVineAndCampWood,V11_ConceptVineArch}/",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/{fab*-manifest,prepared*-manifest,sprig-uv-boxes,hedgemaze-room-standard,hedgemaze-v6..v18*}.json + T_HM_CampHeightmap_V6_16bit.png"
+  ]
+}

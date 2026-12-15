@@ -3,6 +3,7 @@
 #include "../Dungeons/DungeonRoomSubsystem.h"
 #include "../Dungeons/DungeonRandomEventNode.h"
 #include "../Dungeons/MineCavernDungeonGenerator.h"
+#include "../Dungeons/HedgeMazeDungeonGenerator.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
 #include "Algo/Reverse.h"
 #include "Components/StaticMeshComponent.h"
@@ -122,6 +123,21 @@ namespace
         for (TActorIterator<AMineCavernDungeonGenerator> It(const_cast<UWorld*>(World)); It; ++It)
         {
             if (IsValid(*It) && It->IsLayoutReady())
+            {
+                return *It;
+            }
+        }
+        return nullptr;
+    }
+
+    AHedgeMazeDungeonGenerator* FindReadyHedgeMazeGenerator(const UWorld* World, const APawn* Viewer = nullptr)
+    {
+        if (!World) return nullptr;
+        const FString MapName = Viewer ? UDungeonRoomSubsystem::LogicalMap(Viewer) : UGameplayStatics::GetCurrentLevelName(World, true);
+        if (MapName != TEXT("L_HedgeMaze_Subject")) return nullptr;
+        for (TActorIterator<AHedgeMazeDungeonGenerator> It(const_cast<UWorld*>(World)); It; ++It)
+        {
+            if (IsValid(*It) && It->IsMapLayoutReady())
             {
                 return *It;
             }
@@ -546,6 +562,27 @@ bool FColdSteelDungeonMap::Update(APlayerController* Player)
         return true;
     }
 
+    // Hedge Maze Dungeon (L_HedgeMaze_Subject) — 3-route braided rectangular modular dungeon!
+    if (AHedgeMazeDungeonGenerator* HedgeGen = FindReadyHedgeMazeGenerator(World, MineViewerPawn))
+    {
+        ULevel* HedgeLevel = HedgeGen->GetLevel();
+        const FString HedgeRunId = HedgeGen->GetMapRunId();
+        if (!bMineCavernMode || !bHedgeMazeMode || HedgeMazeSource.Get()!=HedgeGen || RunId!=HedgeRunId || BoundLevel.Get()!=HedgeLevel)
+        {
+            BindHedgeMaze(*HedgeGen);
+        }
+        APawn* Pawn = MineViewerPawn;
+        if (!Pawn || Pawn->GetController()!=Player)
+        {
+            PauseSampling();
+            return false;
+        }
+        if (SamplingPawn.Get()!=Pawn) PauseSampling();
+        SamplingPawn=Pawn;
+        Record(*Pawn);
+        return true;
+    }
+
     if (!RunId.IsEmpty()) ResetExploration();
     PauseSampling();
     return false;
@@ -631,9 +668,31 @@ void FColdSteelDungeonMap::BindMineCavern(AMineCavernDungeonGenerator& MineGen)
 {
     ResetExploration();
     bMineCavernMode = true;
+    bHedgeMazeMode = false;
     MineSource = &MineGen;
-    BoundLevel = MineGen.GetLevel();
-    RunId = MineGen.GetMapRunId();
+    HedgeMazeSource.Reset();
+    BindProceduralGraph(MineGen.GetLevel(), MineGen.GetMapRunId(), MineGen.GetMapRooms(), MineGen.GetMapTunnels(), TEXT("MineCavern"));
+}
+
+void FColdSteelDungeonMap::BindHedgeMaze(AHedgeMazeDungeonGenerator& HedgeGen)
+{
+    ResetExploration();
+    bMineCavernMode = true;
+    bHedgeMazeMode = true;
+    MineSource.Reset();
+    HedgeMazeSource = &HedgeGen;
+    BindProceduralGraph(HedgeGen.GetLevel(), HedgeGen.GetMapRunId(), HedgeGen.GetMapRooms(), HedgeGen.GetMapTunnels(), TEXT("HedgeMaze"));
+}
+
+void FColdSteelDungeonMap::BindProceduralGraph(
+    ULevel* Level,
+    const FString& InRunId,
+    const TArray<FMineCavernMapRoom>& InRooms,
+    const TArray<FMineCavernMapTunnel>& InTunnels,
+    const TCHAR* TagPrefix)
+{
+    BoundLevel = Level;
+    RunId = InRunId;
 
     auto AddFootprint = [this](const FBox& Box, int32 Node, int32 Floor, double Z, bool bPassage, bool bFallback, FName ModuleTag)
     {
@@ -645,8 +704,7 @@ void FColdSteelDungeonMap::BindMineCavern(AMineCavernDungeonGenerator& MineGen)
                 SpatialBins.FindOrAdd({X,Y}).Add(Index);
     };
 
-    // All Quarry Cavern rooms share logical Floor 0 (sloped continuous subterranean cavern without vertical stacked decks).
-    for (const FMineCavernMapRoom& MR : MineGen.GetMapRooms())
+    for (const FMineCavernMapRoom& MR : InRooms)
     {
         FColdSteelDungeonRoomNode RN;
         RN.NodeId = MR.NodeId;
@@ -662,11 +720,11 @@ void FColdSteelDungeonMap::BindMineCavern(AMineCavernDungeonGenerator& MineGen)
         RoomNodes.Add(MR.NodeId, MoveTemp(RN));
 
         const FBox FootBox = MR.WorldBounds.ExpandBy(FVector(40., 40., 160.));
-        const FName Tag(*FString::Printf(TEXT("MineCavern.Room.%s"), *MR.Code));
+        const FName Tag(*FString::Printf(TEXT("%s.Room.%s"), TagPrefix, *MR.Code));
         AddFootprint(FootBox, MR.NodeId, 0, MR.GroundZ, /*bPassage=*/false, /*bFallback=*/false, Tag);
     }
 
-    for (const FMineCavernMapTunnel& MT : MineGen.GetMapTunnels())
+    for (const FMineCavernMapTunnel& MT : InTunnels)
     {
         FColdSteelDungeonTunnelPath TP;
         TP.TunnelId = MT.TunnelId;
@@ -683,7 +741,7 @@ void FColdSteelDungeonMap::BindMineCavern(AMineCavernDungeonGenerator& MineGen)
         TunnelPaths.Add(MoveTemp(TP));
 
         const int32 TunnelNodeId = -(100 + MT.TunnelId);
-        const FName Tag(*FString::Printf(TEXT("MineCavern.Tunnel.%02d"), MT.TunnelId));
+        const FName Tag(*FString::Printf(TEXT("%s.Tunnel.%02d"), TagPrefix, MT.TunnelId));
         for (int32 si = 0; si < MT.SegmentBoxes.Num(); ++si)
         {
             const double SegZ = MT.CenterlinePoints.IsValidIndex(si)
@@ -1399,8 +1457,11 @@ bool FColdSteelDungeonMap::BakeMineRoomWalkable(UWorld* World, const FColdSteelD
     // Never scatter blind grid points across outer WorldBounds, which can land on exterior rock ledges outside cavern walls!
     TArray<FVector, TInlineAllocator<48>> Seeds;
     Seeds.Add(Room.InteriorCenter);
-    for (double Rad : { 120.0, 240.0 })
+    const double RingRadii[3] = { 120.0, 240.0, 420.0 };
+    const int32 RingCount = bHedgeMazeMode ? 3 : 2;
+    for (int32 ri = 0; ri < RingCount; ++ri)
     {
+        const double Rad = RingRadii[ri];
         for (int32 k = 0; k < 8; ++k)
         {
             const double Ang = double(k) * (PI * 0.25);
@@ -2033,8 +2094,9 @@ bool FColdSteelDungeonMap::BuildMineSilhouettePixels(
     {
         Sdf[i] = CleanVis[i] ? -(DistIn[i] - 0.5f) : (DistOut[i] - 0.5f);
     }
-    // Melt 90-degree raster staircases into organic vector-smooth cavern curves while keeping wall & pillar shapes accurate!
-    MineSilhouetteInternal::SmoothField3x3(Sdf, W, H, 2);
+    // Melt 90-degree raster staircases into organic cavern curves (MineCavern: 2 passes)
+    // or crisp rectilinear botanical courtyard walls (HedgeMaze: 1 pass so rectangular rooms stay razor-sharp!).
+    MineSilhouetteInternal::SmoothField3x3(Sdf, W, H, bHedgeMazeMode ? 1 : 2);
 
     // 6) Smooth War Fog & Scout fields strictly inside walkable topology (zero bleed across solid rock walls!)
     MineSilhouetteInternal::BlurWalkableField(FogField, CleanVis, W, H, 2);
@@ -2121,10 +2183,18 @@ bool FColdSteelDungeonMap::BuildMineSilhouettePixels(
             const float Elev = MineSilhouetteInternal::SampleBilinear(CropElev, W, H, Gx, Gy);
             const float ElevShift = FMath::Clamp((Elev - MeanElev) / 600.f, -1.f, 1.f) * 7.f;
 
-            // --- Layer A: Explored Walkable Silhouette (carved slate floor + crisp luminous gold-ivory perimeter contour!) ---
-            const float ExpFillR = FMath::Lerp(56.f + ElevShift * 0.7f, 33.f, InnerBevel * 0.58f);
-            const float ExpFillG = FMath::Lerp(63.f + ElevShift * 0.6f, 39.f, InnerBevel * 0.58f);
-            const float ExpFillB = FMath::Lerp(74.f + ElevShift * 0.3f, 48.f, InnerBevel * 0.58f);
+            // --- Layer A: Explored Walkable Silhouette ---
+            // MineCavern: carved cool slate floor + luminous gold-ivory cavern contour.
+            // HedgeMaze:  moody dark moss-slate botanical floor + moonlit silver-jade crisp labyrinth wall contour!
+            const float BaseFillR = bHedgeMazeMode ? (44.f + ElevShift * 0.4f) : (56.f + ElevShift * 0.7f);
+            const float BaseFillG = bHedgeMazeMode ? (58.f + ElevShift * 0.5f) : (63.f + ElevShift * 0.6f);
+            const float BaseFillB = bHedgeMazeMode ? (51.f + ElevShift * 0.4f) : (74.f + ElevShift * 0.3f);
+            const float BevelR    = bHedgeMazeMode ? 24.f : 33.f;
+            const float BevelG    = bHedgeMazeMode ? 36.f : 39.f;
+            const float BevelB    = bHedgeMazeMode ? 32.f : 48.f;
+            const float ExpFillR  = FMath::Lerp(BaseFillR, BevelR, InnerBevel * 0.58f);
+            const float ExpFillG  = FMath::Lerp(BaseFillG, BevelG, InnerBevel * 0.58f);
+            const float ExpFillB  = FMath::Lerp(BaseFillB, BevelB, InnerBevel * 0.58f);
 
             float ExpR = 8.f, ExpG = 10.f, ExpB = 13.f;
             float ExpA = OuterHalo * 0.76f;
@@ -2137,9 +2207,12 @@ bool FColdSteelDungeonMap::BuildMineSilhouettePixels(
             }
             if (WallContour > 0.001f)
             {
-                ExpR = FMath::Lerp(ExpR, 218.f, WallContour);
-                ExpG = FMath::Lerp(ExpG, 202.f, WallContour);
-                ExpB = FMath::Lerp(ExpB, 162.f, WallContour);
+                const float ContR = bHedgeMazeMode ? 186.f : 218.f;
+                const float ContG = bHedgeMazeMode ? 216.f : 202.f;
+                const float ContB = bHedgeMazeMode ? 194.f : 162.f;
+                ExpR = FMath::Lerp(ExpR, ContR, WallContour);
+                ExpG = FMath::Lerp(ExpG, ContG, WallContour);
+                ExpB = FMath::Lerp(ExpB, ContB, WallContour);
                 ExpA = FMath::Max(ExpA, WallContour * 0.97f);
             }
             const float FogSmooth = FMath::SmoothStep(0.02f, 0.90f, Fog);

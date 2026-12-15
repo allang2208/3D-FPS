@@ -47,6 +47,10 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
+	/** Selects ground-rising Gothic iron portcullis (fused inside Vine Arch with flush ground slot) instead of mine frame.
+	 *  Call on authority before ConfigureGate; Quarry Cavern & Hidden Passage keep default false (3-tier telescoping mine frame). */
+	void SetGroundRisingStyle(bool bEnable);
+
 	/** Initializes room ownership, mode, initial lock/open state, and loads gate kit meshes. */
 	void ConfigureGate(
 		FName InRoomCode,
@@ -81,10 +85,11 @@ public:
 	/** True when an Entry-Only locked gate currently has an outside teammate walking in. */
 	bool WantsInboundOpening() const { return bNetEntryOnly && bNetLocked && !InboundCapsules.IsEmpty(); }
 
-	static constexpr float TravelSeconds = 0.95f;
-	static constexpr float LowerLiftCm   = 338.0f;
-	static constexpr float MidLiftCm     = 214.0f;
-	static constexpr float UpperLiftCm   = 100.0f;
+	static constexpr float TravelSeconds       = 0.95f;
+	static constexpr float LowerLiftCm         = 338.0f;
+	static constexpr float MidLiftCm           = 214.0f;
+	static constexpr float UpperLiftCm         = 100.0f;
+	static constexpr float GroundRisingSinkCm  = 475.0f;
 
 private:
 	UFUNCTION()
@@ -140,9 +145,14 @@ private:
 	UPROPERTY(ReplicatedUsing = OnRep_GateState)
 	float NetTargetOpen = 0.0f;
 
+	/** When true, uses flush ground slot + single Gothic wrought-iron portcullis rising out of the ground (Z=-475 -> 0). */
+	UPROPERTY(ReplicatedUsing = OnRep_GateState)
+	bool bNetGroundRisingStyle = false;
+
 	float CurrentOpenAlpha = 0.0f;
 	float LastAppliedAlpha = -1.0f;
 	bool bVisualsInitialized = false;
+	bool bAppliedGroundRisingVisuals = false;
 	bool bHadPriorRepState = false;
 	float LastRepTargetOpen = 0.0f;
 	bool bLastInboundOpening = false;

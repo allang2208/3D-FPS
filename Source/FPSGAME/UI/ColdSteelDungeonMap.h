@@ -3,9 +3,12 @@
 #include "CoreMinimal.h"
 
 class AMineCavernDungeonGenerator;
+class AHedgeMazeDungeonGenerator;
 class APawn;
 class APlayerController;
 class UDungeonRunSubsystem;
+struct FMineCavernMapRoom;
+struct FMineCavernMapTunnel;
 
 /** gamedev-inspired 3-state room exploration visibility: Hidden (war fog) -> Scouted (adjacent / event reveal) -> Visited. */
 enum class EDungeonMapNodeVisibility : uint8
@@ -108,6 +111,7 @@ struct FColdSteelDungeonMap
     /** Reveal 1..6 layers beyond the visited rooms' adjacent frontier. Returns newly scouted count. */
     int32 RevealNodesByDepth(int32 Depth);
     bool IsMineCavern() const { return bMineCavernMode; }
+    bool IsHedgeMaze() const { return bHedgeMazeMode; }
     const FString& ActiveRunId() const { return RunId; }
     int32 ActiveRoomNodeId() const { return CurrentRoomNodeId; }
     int32 VisitedRoomCount() const;
@@ -172,11 +176,13 @@ private:
 
     TWeakObjectPtr<UDungeonRunSubsystem> Source;
     TWeakObjectPtr<AMineCavernDungeonGenerator> MineSource;
+    TWeakObjectPtr<AHedgeMazeDungeonGenerator> HedgeMazeSource;
     TWeakObjectPtr<APlayerController> Owner;
     TWeakObjectPtr<APawn> SamplingPawn;
     TWeakObjectPtr<ULevel> BoundLevel;
     FString RunId;
     bool bMineCavernMode = false;
+    bool bHedgeMazeMode = false;
     int32 CurrentRoomNodeId = INDEX_NONE;
     TMap<int32, FColdSteelDungeonRoomNode> RoomNodes;
     TArray<FColdSteelDungeonTunnelPath> TunnelPaths;
@@ -190,6 +196,8 @@ private:
     double RetryBlockedAt = DBL_MAX;
     void Bind(UDungeonRunSubsystem& Run);
     void BindMineCavern(AMineCavernDungeonGenerator& MineGen);
+    void BindHedgeMaze(AHedgeMazeDungeonGenerator& HedgeGen);
+    void BindProceduralGraph(ULevel* Level, const FString& InRunId, const TArray<FMineCavernMapRoom>& InRooms, const TArray<FMineCavernMapTunnel>& InTunnels, const TCHAR* TagPrefix);
     void ResetExploration();
     void PauseSampling();
     void Record(APawn& Pawn);

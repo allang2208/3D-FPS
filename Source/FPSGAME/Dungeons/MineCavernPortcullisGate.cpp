@@ -26,6 +26,9 @@ constexpr TCHAR MineGateLeafLowerMeshPath[] = TEXT("/Game/ForestPathStudy/Villag
 constexpr TCHAR MineGateLeafMidMeshPath[]   = TEXT("/Game/ForestPathStudy/VillageRegion/QuarryCavern/TransitionRooms/Meshes/SM_CAV_MineGate_LeafMid.SM_CAV_MineGate_LeafMid");
 constexpr TCHAR MineGateLeafUpperMeshPath[] = TEXT("/Game/ForestPathStudy/VillageRegion/QuarryCavern/TransitionRooms/Meshes/SM_CAV_MineGate_LeafUpper.SM_CAV_MineGate_LeafUpper");
 
+constexpr TCHAR HedgeRisingFloorSlotMeshPath[] = TEXT("/Game/Dungeons/HedgeMaze/MeshesV18/SM_HM_V18_RisingGate_FloorSlot.SM_HM_V18_RisingGate_FloorSlot");
+constexpr TCHAR HedgeRisingGrilleMeshPath[]    = TEXT("/Game/Dungeons/HedgeMaze/MeshesV18/SM_HM_V18_RisingGate_Grille.SM_HM_V18_RisingGate_Grille");
+
 constexpr double GateHalfWidthCm  = 206.0;
 constexpr double GateHalfThickCm  = 20.0;
 constexpr double GateClearHeightCm = 385.0;
@@ -131,6 +134,25 @@ void AMineCavernPortcullisGate::GetLifetimeReplicatedProps(TArray<FLifetimePrope
 	DOREPLIFETIME(AMineCavernPortcullisGate, bNetLocked);
 	DOREPLIFETIME(AMineCavernPortcullisGate, bNetEntryOnly);
 	DOREPLIFETIME(AMineCavernPortcullisGate, NetTargetOpen);
+	DOREPLIFETIME(AMineCavernPortcullisGate, bNetGroundRisingStyle);
+}
+
+void AMineCavernPortcullisGate::SetGroundRisingStyle(bool bEnable)
+{
+	if (bNetGroundRisingStyle == bEnable && bVisualsInitialized && bAppliedGroundRisingVisuals == bEnable)
+	{
+		return;
+	}
+	bNetGroundRisingStyle = bEnable;
+	bVisualsInitialized = false;
+	EnsureMeshesLoaded();
+	LastAppliedAlpha = -1.0f;
+	ApplyLeafTransforms(CurrentOpenAlpha);
+	RefreshBarrierAndIndicator();
+	if (HasAuthority())
+	{
+		ForceNetUpdate();
+	}
 }
 
 void AMineCavernPortcullisGate::BeginPlay()
@@ -153,15 +175,16 @@ void AMineCavernPortcullisGate::EndPlay(const EEndPlayReason::Type EndPlayReason
 
 void AMineCavernPortcullisGate::EnsureMeshesLoaded()
 {
-	if (bVisualsInitialized)
+	if (bVisualsInitialized && bAppliedGroundRisingVisuals == bNetGroundRisingStyle)
 	{
 		return;
 	}
 	bVisualsInitialized = true;
+	bAppliedGroundRisingVisuals = bNetGroundRisingStyle;
 
 	auto BindMesh = [](UStaticMeshComponent* Comp, const TCHAR* AssetPath)
 	{
-		if (!Comp || Comp->GetStaticMesh())
+		if (!Comp)
 		{
 			return;
 		}
@@ -175,13 +198,67 @@ void AMineCavernPortcullisGate::EnsureMeshesLoaded()
 		}
 	};
 
-	BindMesh(FrameMesh, MineGateFrameMeshPath);
-	// Dedicated server physics is 100% handled by FrameMesh + GateBarrier; skip loading purely visual NoCollision leaves!
-	if (GetNetMode() != NM_DedicatedServer)
+	if (bNetGroundRisingStyle)
 	{
-		BindMesh(LeafLowerMesh, MineGateLeafLowerMeshPath);
-		BindMesh(LeafMidMesh, MineGateLeafMidMeshPath);
-		BindMesh(LeafUpperMesh, MineGateLeafUpperMeshPath);
+		// Outdoor HedgeMaze Vine-Arch integrated portcullis: flush ground slot + single Gothic wrought-iron grille rising from underground!
+		if (FrameMesh)
+		{
+			FrameMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			FrameMesh->SetCastShadow(false);
+		}
+		if (GateBarrier)
+		{
+			GateBarrier->SetRelativeLocation(FVector(0.0, 0.0, 220.0));
+			GateBarrier->SetBoxExtent(FVector(GateHalfThickCm, 178.0, 232.0));
+		}
+		if (GetNetMode() != NM_DedicatedServer)
+		{
+			BindMesh(FrameMesh, HedgeRisingFloorSlotMeshPath);
+			BindMesh(LeafLowerMesh, HedgeRisingGrilleMeshPath);
+			if (LeafLowerMesh)
+			{
+				LeafLowerMesh->SetVisibility(true);
+			}
+			if (LeafMidMesh)
+			{
+				LeafMidMesh->SetStaticMesh(nullptr);
+				LeafMidMesh->SetVisibility(false);
+			}
+			if (LeafUpperMesh)
+			{
+				LeafUpperMesh->SetStaticMesh(nullptr);
+				LeafUpperMesh->SetVisibility(false);
+			}
+		}
+		else if (FrameMesh)
+		{
+			FrameMesh->SetStaticMesh(nullptr);
+		}
+	}
+	else
+	{
+		if (FrameMesh)
+		{
+			FrameMesh->SetCollisionProfileName(TEXT("BlockAll"));
+			FrameMesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+			FrameMesh->SetCastShadow(true);
+		}
+		if (GateBarrier)
+		{
+			GateBarrier->SetRelativeLocation(FVector(0.0, 0.0, GateClearHeightCm * 0.5));
+			GateBarrier->SetBoxExtent(FVector(GateHalfThickCm, GateHalfWidthCm, GateClearHeightCm * 0.5 + 12.0));
+		}
+		BindMesh(FrameMesh, MineGateFrameMeshPath);
+		// Dedicated server physics is 100% handled by FrameMesh + GateBarrier; skip loading purely visual NoCollision leaves!
+		if (GetNetMode() != NM_DedicatedServer)
+		{
+			BindMesh(LeafLowerMesh, MineGateLeafLowerMeshPath);
+			BindMesh(LeafMidMesh, MineGateLeafMidMeshPath);
+			BindMesh(LeafUpperMesh, MineGateLeafUpperMeshPath);
+			if (LeafLowerMesh) LeafLowerMesh->SetVisibility(true);
+			if (LeafMidMesh)   LeafMidMesh->SetVisibility(true);
+			if (LeafUpperMesh) LeafUpperMesh->SetVisibility(true);
+		}
 	}
 
 	if (GetNetMode() == NM_DedicatedServer && SealIndicatorLight)
@@ -267,7 +344,13 @@ void AMineCavernPortcullisGate::SetGateOpenState(bool bOpen, bool bInstant)
 
 void AMineCavernPortcullisGate::OnRep_GateState()
 {
+	const bool bStyleChanged = (!bVisualsInitialized || bAppliedGroundRisingVisuals != bNetGroundRisingStyle);
 	EnsureMeshesLoaded();
+	if (bStyleChanged)
+	{
+		LastAppliedAlpha = -1.0f;
+		ApplyLeafTransforms(CurrentOpenAlpha);
+	}
 	if (bHadPriorRepState && !FMath::IsNearlyEqual(LastRepTargetOpen, NetTargetOpen, 1e-3f))
 	{
 		PlayGateAudio(/*bOpening=*/NetTargetOpen > LastRepTargetOpen);
@@ -306,6 +389,17 @@ void AMineCavernPortcullisGate::ApplyLeafTransforms(float Alpha)
 	LastAppliedAlpha = Alpha;
 	const float Smooth = FMath::SmoothStep(0.0f, 1.0f, Alpha);
 
+	if (bNetGroundRisingStyle)
+	{
+		// Ground-rising portcullis: Alpha=0 (Closed/Locked) sits risen at Z=0 inside Vine Arch; Alpha=1 (Open) sinks to Z=-475 underground!
+		if (LeafLowerMesh)
+		{
+			LeafLowerMesh->SetRelativeLocation(FVector(0.0, 0.0, -Smooth * GroundRisingSinkCm));
+			LeafLowerMesh->SetVisibility(Alpha < 0.995f);
+		}
+		return;
+	}
+
 	if (LeafLowerMesh)
 	{
 		LeafLowerMesh->SetRelativeLocation(FVector(0.0, 0.0, Smooth * LowerLiftCm));
@@ -324,8 +418,9 @@ void AMineCavernPortcullisGate::RefreshBarrierAndIndicator()
 {
 	if (GateBarrier)
 	{
-		// Keep doorway sealed while locked OR until the telescoping leaves clear player headroom (>= 85% open).
-		const bool bBlockNow = bNetLocked || (CurrentOpenAlpha < 0.85f);
+		// Keep doorway sealed while locked OR until leaves clear (85% overhead telescoping; 96% ground-sinking spikes flush!).
+		const float OpenClearThreshold = bNetGroundRisingStyle ? 0.96f : 0.85f;
+		const bool bBlockNow = bNetLocked || (CurrentOpenAlpha < OpenClearThreshold);
 		const ECollisionEnabled::Type DesiredCol = bBlockNow ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision;
 		if (GateBarrier->GetCollisionEnabled() != DesiredCol)
 		{

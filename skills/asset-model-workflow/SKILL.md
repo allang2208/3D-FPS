@@ -27,3 +27,4 @@ description: 使用参考图、三视图和 5080 管线生成游戏模型，完�
 
 - 程序化绳索（盘绳、绞盘缠绳、吊索）复用马车／仓库的 `M_StableWeatheredRope`，按平行移动框架、径向平滑法线与 22 cm 沿绳 UV 扫掠：读取 [程序化麻绳](references/procedural-braided-rope.md)。 为什么：旧风车绳材在部分宿主呈白模，面法线扫掠会出现纸花状棱面与尖刺。
 - 武器/冷兵器「CAD 珠宝浮雕工艺 / V5 精雕标准」（曲面共形纯解析 CAD 放样、CNC 双阶斜切 + `EdgeSplit` 与 BVH AO 顶点色）已独立拆分为 [武器 CAD 贴面珠宝浮雕工艺](../ue5-weapon-cad-relief-workflow/SKILL.md)（与灰度图/多面锥实体雕刻 [ornamental-relief-and-solid-shapes.md](references/ornamental-relief-and-solid-shapes.md) 分流）。 为什么：CAD 共形珠宝浮雕有独立的清隙门禁、顶点色编码与 3 槽 SM6 入库规范，独立归口查阅更清晰。
+- Meshy 复合装饰套装的统一透视/三视图拼版喂图、Blender 孤岛拆分接地、二次色阶校准、单母版派生 4–5 款轮廓变体及 Nanite/碰撞分流：读取 [Meshy 多视图合图生成、拆分精修与轮廓变体派生](references/meshy-multiview-prop-splitting-and-variants.md)。 为什么：直接导入原包 Meshy 资产常出现悬空零件、通道净空不足、色差割裂与单款重复摆拍问题。
