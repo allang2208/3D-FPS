@@ -16,6 +16,7 @@
 #include "Weapons/Spellbook/SpellbookComponent.h"
 #include "Weapons/Unarmed/FPSUnarmedIdleComponent.h"
 #include "Weapons/RuneOrbBladesComponent.h"
+#include "Weapons/M16AstralOrreryComponent.h"
 #include "Production/ProductionToolComponent.h"
 #include "Movement/FPSTraversalComponent.h"
 #include "Movement/FPSDoorPushComponent.h"
@@ -28,6 +29,8 @@
 void AFPSGAMECharacter::InterruptWeaponInspection()
 {
     if(WeaponState!=EAKMWeaponState::Inspecting)return;
+    // 星陨仪轨过热球核替换借用 Inspecting 状态机，属必播后摇动作，不可被右键/F/G/检视打断（切枪/受击/死亡走 ResetActionsForPriority）。
+    if(const auto* Astral=FindComponentByClass<UM16AstralOrreryComponent>();Astral&&Astral->IsCoreSwapActive())return;
     // FinishWeaponAction advances the shot deadline to the original clip end.
     // An interrupted inspect must release its pose and input gate immediately.
     StopMechanicalAudio();
@@ -108,6 +111,7 @@ void AFPSGAMECharacter::InterruptActionsForPriority(bool bWeaponSwitch)
         if(auto* Movement=Cast<UFPSCharacterMovementComponent>(GetCharacterMovement()))Movement->CancelDodge();
         if(bIsSliding)StopSlide(false);
         InterruptReload();
+        if(auto* Astral=FindComponentByClass<UM16AstralOrreryComponent>())Astral->CancelAllActions();
         if(HasOffhandPistol())DualPistols->InterruptActions();
         CancelAmmoSelection();
         if(IsLocallyControlled()&&Profile)Profile->CancelSpellAimPreview();

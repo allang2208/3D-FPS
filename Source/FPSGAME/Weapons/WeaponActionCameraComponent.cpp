@@ -399,6 +399,11 @@ FPose StandardReload(const FWeaponReloadCameraTrack& Track,float FOV)
     Follow.Angles*=FollowGain*Track.FollowScale;Follow.Position*=FollowGain*Track.FollowScale;
     for(const auto& Contact:Track.Contacts)
     {
+        // M4A1/HK416 BoltSlap is driven directly on FirstPersonCamera + AKMViewmodel by
+        // M4HK416BoltSlapPresentation so the viewmodel rides the camera frame with zero
+        // AdditiveOffset axis cancellation; skip the competing AdditiveOffset pulse here.
+        if(Contact.Kind==EReloadCameraContact::BoltSlap)
+            continue;
         const auto Beat=WeaponReloadCamera::Beat(Contact.Kind);
         Impact(Contacts,Track.Time,Contact.Time,FMath::Min(Beat.Seconds,Track.End-Contact.Time),
             Beat.Angles*Track.ContactScale,Beat.Position*Track.ContactScale);

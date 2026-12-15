@@ -91,7 +91,9 @@ FIcon ResolveIcon(const FStatusEffectView& V)
         {TEXT("silentHunterStealth"),{EGlyph::Reticle,0}},
         {TEXT("silentHunterEmergence"),{EGlyph::Fang,0}},
         {TEXT("hk416HydraulicStabilize"),{EGlyph::Mountain,1}},
-        {TEXT("hk416HeavyPierce"),{EGlyph::Arrow,0}}
+        {TEXT("hk416HeavyPierce"),{EGlyph::Arrow,0}},
+        {TEXT("sacredCadence"),{EGlyph::Sun,0}},
+        {TEXT("sacredCadenceCooldown"),{EGlyph::Hourglass,0}}
     };
     if(V.Type==TEXT("slow") && (V.Name.Contains(TEXT("残")) || V.Icon==TEXT("🦴")))return {EGlyph::Bone,0};
     if(const auto* Icon=Icons.Find(V.Type))return *Icon;

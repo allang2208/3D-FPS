@@ -46,6 +46,8 @@
 #include "../Weapons/M4EnergyAccelerator.h"
 #include "../Weapons/HK416SilentHunter.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
+#include "../Weapons/M16DawnVerdict.h"
+#include "../Weapons/M16AstralOrrery.h"
 #include "../Weapons/AKMBodyExterior.h"
 #include "../Weapons/M24Attachments.h"
 #include "../Weapons/M24Bipod.h"
@@ -299,6 +301,22 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                 Add(HK416HeavyHydraulic::MeshPath,true);
                 continue;
             }
+            if(D==M16DawnVerdict::Weapon && Part.Key==M16DawnVerdict::Slot && Key==M16DawnVerdict::Id)
+            {
+                Add(M16DawnVerdict::MeshPath,true);
+                continue;
+            }
+            if(D==M16AstralOrrery::Weapon && Part.Key==M16AstralOrrery::Slot && Key==M16AstralOrrery::Id)
+            {
+                Add(M16AstralOrrery::MeshPath,true);
+                Add(M16AstralOrrery::OrbCoreMeshPath,false);
+                Add(M16AstralOrrery::Ring1MeshPath,false);
+                Add(M16AstralOrrery::Ring2MeshPath,false);
+                Add(M16AstralOrrery::Ring3MeshPath,false);
+                Add(M16AstralOrrery::TrailInnerMeshPath,false);
+                Add(M16AstralOrrery::TrailMidMeshPath,false);
+                continue;
+            }
             if(D==AKMRedRidge::Weapon && Part.Key==AKMRedRidge::Slot && Key==AKMBlackFalcon::Id)
             {
                 Add(AKMBlackFalcon::MeshPath,true);
@@ -472,14 +490,14 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                 continue;
             if(HK416HeavyHydraulic::BlocksSlot(Part.Key)&&HK416HeavyHydraulic::IsInstalledParts(D,Parts))
                 continue;
-            if(TacticalDeviceVariants::IsSlot(Part.Key)&&(TacticalDeviceVariants::SupportsSecondary(D)||D==Super90WeaponAssets::Definition||D==M870WeaponAssets::Definition))
+            if(TacticalDeviceVariants::IsSlot(Part.Key)&&(TacticalDeviceVariants::SupportsSecondary(D)||D==Super90WeaponAssets::Definition||D==M870WeaponAssets::Definition||D==M16WeaponAssets::Definition))
             {
-                // The AKM modern chassis mounts M4-family rail clamps (TacticalDeviceComponent).
-                const FString DeviceFamily=D==AKMRedRidge::Weapon&&AKMBlackFalcon::TacticalUnlocked(Parts)
+                // The AKM modern chassis and M16A2 underside rail mount M4-family rail clamps (TacticalDeviceComponent).
+                const FString DeviceFamily=((D==AKMRedRidge::Weapon&&AKMBlackFalcon::TacticalUnlocked(Parts))||D==M16WeaponAssets::Definition)
                     ?FString(AKMBlackFalcon::TacticalMeshFamily):TacticalDeviceVariants::FamilyForDefinition(D);
                 if(TacticalDeviceVariants::IsLaser(Key)||Key==TEXT("flashlight"))
                 {
-                    Add(TacticalDeviceVariants::FittedMeshPath(DeviceFamily,Key,Part.Key==TacticalDeviceVariants::SecondarySlot),true);
+                    Add(TacticalDeviceVariants::FittedMeshPath(DeviceFamily,Key,D!=M16WeaponAssets::Definition&&Part.Key==TacticalDeviceVariants::SecondarySlot),true);
                     if(DeviceFamily==TEXT("M4")||DeviceFamily==TEXT("AKM")||DeviceFamily==TEXT("QBZ191"))
                     {
                         const FString Root=TEXT("/Game/Weapons/TacticalDevices20260913/");

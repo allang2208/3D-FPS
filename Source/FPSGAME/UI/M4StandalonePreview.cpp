@@ -8,6 +8,9 @@
 #include "../Weapons/A762EMRail.h"
 #include "../Weapons/M4FrostArcane.h"
 #include "../Weapons/HK416SilentHunter.h"
+#include "../Weapons/M16DawnVerdict.h"
+#include "../Weapons/M16AstralOrrery.h"
+#include "../Weapons/M16AstralOrreryComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -48,6 +51,9 @@ void UM4GunsmithWidget::SetStandaloneItem(const FColdSteelItem& Item)
     A762EMRail::Apply(Rig->AKMViewmodel,Parts.FindRef(A762EMRail::Slot));
     M4FrostArcane::Apply(Rig->AKMViewmodel,Parts.FindRef(M4FrostArcane::Slot));
     HK416SilentHunter::Apply(Rig->AKMViewmodel,Parts.FindRef(HK416SilentHunter::Slot));
+    M16DawnVerdict::Apply(Rig->AKMViewmodel,Parts.FindRef(M16DawnVerdict::Slot));
+    if(auto* Astral=Rig->FindComponentByClass<UM16AstralOrreryComponent>())
+        Astral->SyncPreviewRings(M16AstralOrrery::InstalledOn(Rig->AKMViewmodel));
     Rig->SetGunsmithHandstop(Parts.FindRef(Item.Definition==TEXT("ue_m24")?TEXT("body"):TEXT("underbarrel")));
     Rig->SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));Rig->SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));Rig->SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));Rig->SetGunsmithStock(Parts.FindRef(TEXT("stock")));Rig->SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),G->Weapon(Item.Definition),Parts.FindRef(TEXT("grip_body")));Rig->SetGunsmithTactical(Parts.FindRef(TEXT("tactical")),Parts.FindRef(TEXT("tactical_secondary")));Rig->UpdateFoldingSights(1.f);
     Rig->SetGunsmithBipod(Parts.FindRef(TEXT("bipod")));
@@ -66,5 +72,12 @@ void UM4GunsmithWidget::PoseStandalone()
     if(bAimPreview){Rig->bSightCalibrated=false;Rig->UpdateADSPose();Mesh->SetRelativeTransform(FTransform(Rig->CalibratedADSRotation,Rig->CalibratedADSLocation,FVector(Rig->ViewmodelScale)));}
     Mesh->UpdateComponentToWorld();Mesh->UpdateChildTransforms();PreviewBoundsCache.Empty();
 }
-void UM4GunsmithWidget::TickStandalonePreview(float Delta,TSharedPtr<SWidget> Surface){PreviewSurface=Surface;TickCapture(Delta);}
+void UM4GunsmithWidget::TickStandalonePreview(float Delta,TSharedPtr<SWidget> Surface)
+{
+    PreviewSurface=Surface;
+    if(StandaloneRig)
+        if(auto* Astral=StandaloneRig->FindComponentByClass<UM16AstralOrreryComponent>())
+            Astral->AdvancePreviewSpin(Delta);
+    TickCapture(Delta);
+}
 void UM4GunsmithWidget::CloseStandalonePreview(){StandaloneRig=nullptr;StandaloneKey.Reset();StandaloneParts.Empty();ReleasePreview(false);}

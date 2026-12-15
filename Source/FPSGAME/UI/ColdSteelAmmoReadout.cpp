@@ -11,6 +11,8 @@
 #include "../Weapons/FullAutoTrigger.h"
 #include "../Weapons/M4EnergyAccelerator.h"
 #include "../Weapons/M4EnergyAcceleratorComponent.h"
+#include "../Weapons/M16AstralOrrery.h"
+#include "../Weapons/M16AstralOrreryComponent.h"
 #include "../Weapons/Bow/BowWeaponComponent.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/BackgroundBlur.h"
@@ -799,6 +801,33 @@ void UColdSteelAmmoReadout::Refresh(const AFPSGAMECharacter* Character, const UC
                         ChargeLine += TEXT(" · 长按1.5s齐射");
                     }
                     AmmoName += AmmoName.IsEmpty() ? ChargeLine : (TEXT("\n") + ChargeLine);
+                }
+            }
+            if (Character->HasInventoryWeapon() && M16AstralOrrery::InstalledOn(Character->AKMViewmodel))
+            {
+                if (const auto* Astral = Character->FindComponentByClass<UM16AstralOrreryComponent>())
+                {
+                    const int64 CoreCount = UM16AstralOrreryComponent::CountCarriedAstralCores(Model);
+                    const FString CoreBadge = FString::Printf(TEXT("星陨核心 %lld"), CoreCount);
+                    FString AstralLine;
+                    if (Astral->IsLocalOwnerChargingPlasma())
+                    {
+                        const int32 Pct = FMath::Clamp(FMath::RoundToInt(Astral->GetHoldChargeAlpha() * 100.f), 0, 100);
+                        AstralLine = FString::Printf(TEXT("星陨电浆炮 · 蓄力 %d%% (%s)"), Pct, *CoreBadge);
+                    }
+                    else if (Astral->IsCoreSwapActive())
+                    {
+                        AstralLine = FString::Printf(TEXT("星陨核心替换中... (%s)"), *CoreBadge);
+                    }
+                    else if (CoreCount > 0)
+                    {
+                        AstralLine = FString::Printf(TEXT("星图五联 · 长按1.5s电浆炮 · %s"), *CoreBadge);
+                    }
+                    else
+                    {
+                        AstralLine = TEXT("星图五联 · 缺少星陨核心 (0)");
+                    }
+                    AmmoName += AmmoName.IsEmpty() ? AstralLine : (TEXT("\n") + AstralLine);
                 }
             }
         }

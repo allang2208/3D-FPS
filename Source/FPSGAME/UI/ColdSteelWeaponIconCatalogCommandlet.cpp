@@ -10,6 +10,8 @@
 #include "../Weapons/M4EnergyAccelerator.h"
 #include "../Weapons/HK416SilentHunter.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
+#include "../Weapons/M16DawnVerdict.h"
+#include "../Weapons/M16AstralOrrery.h"
 #include "Engine/GameInstance.h"
 #include "HAL/FileManager.h"
 #include "Misc/Paths.h"
@@ -84,6 +86,14 @@ int32 UColdSteelWeaponIconCatalogCommandlet::Main(const FString& Params)
             for(const TCHAR* BodyId:{HK416SilentHunter::Id,HK416HeavyHydraulic::Id})
             {
                 TMap<FString,FString> BodyParts;BodyParts.Add(HK416SilentHunter::Slot,BodyId);
+                if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT("_")+BodyId+TEXT(".png")),FString(),&BodyParts))++Failures;
+            }
+        }
+        if(PartOverrides.IsEmpty()&&FParse::Param(*Params,TEXT("WithBodyVariants"))&&Definition==M16DawnVerdict::Weapon)
+        {
+            for(const TCHAR* BodyId:{M16DawnVerdict::Id,M16AstralOrrery::Id})
+            {
+                TMap<FString,FString> BodyParts;BodyParts.Add(M16DawnVerdict::Slot,BodyId);
                 if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT("_")+BodyId+TEXT(".png")),FString(),&BodyParts))++Failures;
             }
         }

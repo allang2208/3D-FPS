@@ -14,6 +14,8 @@
 #include "../Weapons/JingangRuneComponent.h"
 #include "../Weapons/AKMGunShieldComponent.h"
 #include "../Weapons/A762AmethystComponent.h"
+#include "../Weapons/M16DawnVerdictComponent.h"
+#include "../Weapons/M16AstralOrreryComponent.h"
 #include "../Survival/FPSSurvivalComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "../Combat/CoreCombatFormula.h"
@@ -123,6 +125,8 @@ void UFPSCombatHealthComponent::ApplyPlayerDeath()
     if(auto* Sword=Character->FindComponentByClass<URuneSwordComponent>())Sword->ClearRingChainProgress();
     if(auto* GunShield=Character->FindComponentByClass<UAKMGunShieldComponent>())GunShield->HandleOwnerDeath();
     if(auto* Amethyst=Character->FindComponentByClass<UA762AmethystComponent>())Amethyst->HandleOwnerDeath();
+    if(auto* Dawn=Character->FindComponentByClass<UM16DawnVerdictComponent>())Dawn->HandleOwnerDeath();
+    if(auto* Astral=Character->FindComponentByClass<UM16AstralOrreryComponent>())Astral->HandleOwnerDeath();
     // Use the existing priority cancellation path without reapplying a profile
     // snapshot: a stale health snapshot must not revive a confirmed death.
     if(auto* FPS=Cast<AFPSGAMECharacter>(Character))FPS->InterruptActionsForPriority(true);

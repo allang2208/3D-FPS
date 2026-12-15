@@ -1,0 +1,56 @@
+{
+  "batch": "M16LegendaryAndReloadCloseout_20261216",
+  "executed_at": "2026-12-16 00:14:59",
+  "sha256_mismatches": 0,
+  "totals": {
+    "files": 5494,
+    "bytes": 2376440729,
+    "mb": 2266.35,
+    "d_files": 2641,
+    "d_bytes": 696203720,
+    "d_mb": 663.95,
+    "f_files": 2853,
+    "f_bytes": 1680237009,
+    "f_mb": 1602.4
+  },
+  "removed_empty_dirs_count": 181,
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\M16LegendaryAndReloadCloseout_20261216",
+    "F": "F:\\FPSGAMEData\\trash\\M16LegendaryAndReloadCloseout_20261216"
+  },
+  "full_manifest_local": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\M16LegendaryAndReloadCloseout_20261216\\cleanup-manifest.json",
+  "categories": {
+    "abandoned_and_retired_concepts": {
+      "files": 20,
+      "mb": 12.79
+    },
+    "oneoff_scripts_and_caches": {
+      "files": 281,
+      "mb": 167.71
+    },
+    "qa_review_renders_and_sheets": {
+      "files": 4877,
+      "mb": 1596.95
+    },
+    "rebuildable_bake_caches": {
+      "files": 16,
+      "mb": 71.35
+    },
+    "superseded_blends_and_backups": {
+      "files": 300,
+      "mb": 417.55
+    }
+  },
+  "retained_editable_sources": [
+    "D:/FPS3D/FPSGAME/SourceAssets/{M4HK416ReloadFix_20261214,M16DawnVerdict_20261214,M16AstralOrrery_20261215}/README.md",
+    "D:/FPS3D/FPSGAME/Tools/Weapons/M4HK416ReloadFix_20261214/{author_reloads,fix_hk416_arms_and_profiles,publish_to_ue,restore_before,solve_mag_grip,finalize_cavity_grip_v4,calibrate_m4_forward_v5,render_review_sheets,render_v8_vs_v9_review}.py",
+    "D:/FPS3D/FPSGAME/Tools/M16DawnVerdict_20261214/{step0,step0b,step1,step2,step3,step3b,step4,step5,step6,step6b,step7,step8a,step8b,step9,step10,step10b,step11,render_m16_base_refs,compose_concept_sheets_v2}*.py",
+    "D:/FPS3D/FPSGAME/Tools/M16AstralOrrery_20261215/{step1,step2,step3,step3b,step3c_render_gyro_frames_blender,step3d,step4,step5,step6,step6b,step7,step8a,step8b,step9,step10a,step10b,step11,step11b}*.py",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/M4HK416ReloadFix_20261214/{AuthoredTracks240Hz_V9/*,author_summary_v9.json,solved_mag_grips_v5.json}",
+    "F:/FPSGAMEData/ArtProduction/M4HK416ReloadFix_20261214/publish_receipt.json",
+    "F:/FPSGAMEData/ArtProduction/M16DawnVerdict_20261214/{Source/*.blend,Exports/SK_M16_DawnVerdict_Manny.fbx,Exports/M16NoRingForegrips/*,Textures/*.png,IconsRaw/*.png,Contracts/*.json,*_receipt.json}",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/M16DawnVerdict_20261214/{Concept/V2/*,Concept/M16A2_BaseSpecs.json,VFX/Meshes/*.fbx,VFX/Textures/*.png,Audio/Masters/*.wav}",
+    "F:/FPSGAMEData/ArtProduction/M16AstralOrrery_20261215/{Source/*.blend,Exports/*.fbx,Exports/AnimRings/*.fbx,Textures/*.png,IconsRaw/*.png,*_receipt.json}",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/M16AstralOrrery_20261215/{Concept_V4/*,VFX/Meshes/*.fbx,VFX/Textures/*.png,Audio/provenance.json,Audio/Masters/SW_M16Astral_*.wav}"
+  ]
+}

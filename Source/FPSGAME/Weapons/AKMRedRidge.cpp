@@ -2,6 +2,7 @@
 #include "AKMBodyExterior.h"
 #include "AKMSovietCalibration.h"
 #include "WeaponPresentationMaterials.h"
+#include "../Characters/FPSModularOutfitComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMeshSocket.h"
 #include "Engine/StaticMesh.h"
@@ -177,7 +178,11 @@ bool AKMBlackFalcon::SetFactorySightPose(USkeletalMeshComponent* Host, bool bRai
             {
                 const int32 MatIdx=Sections[S].MaterialIndex;
                 if (CurrentMaterials.IsValidIndex(MatIdx) && !Host->IsMaterialSectionShown(MatIdx,L))
+                {
+                    if (Host->bOnlyOwnerSee && WeaponPresentationMaterials::IsArmSection(CurrentMaterials[MatIdx]))
+                        continue;
                     HiddenSlotsByLOD[L].Add(CurrentMaterials[MatIdx].MaterialSlotName);
+                }
             }
         }
     }
@@ -209,6 +214,10 @@ bool AKMBlackFalcon::SetFactorySightPose(USkeletalMeshComponent* Host, bool bRai
     }
     Host->RefreshBoneTransforms();
     Host->UpdateChildTransforms();
+    if (Host->bOnlyOwnerSee)
+        if (AActor* Owner = Host->GetOwner())
+            if (auto* Outfit = Owner->FindComponentByClass<UFPSModularOutfitComponent>())
+                Outfit->RefreshSources(true);
     return true;
 }
 

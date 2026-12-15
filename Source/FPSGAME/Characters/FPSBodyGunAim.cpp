@@ -4,6 +4,7 @@
 #include "../Weapons/SVCHWeaponAssets.h"
 #include "../Weapons/M24WeaponAssets.h"
 #include "../Weapons/M870WeaponAssets.h"
+#include "../Weapons/Super90WeaponAssets.h"
 #include "Components/SkinnedMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Math/RotationMatrix.h"
@@ -39,6 +40,7 @@ bool FPSBodyGunAim::SightFrame(const USkinnedMeshComponent& Weapon,FTransform& F
     const FVector Up=Path==M24WeaponAssets::MeshPath?Root.TransformVectorNoScale(M24WeaponAssets::SightUp):
         SVCH?Root.TransformVectorNoScale(SVCHWeaponAssets::SightUp):
         Path==M870WeaponAssets::MeshPath?Root.TransformVectorNoScale(FVector(0,-.9999901840,-.0044230472)):
+        Path==Super90WeaponAssets::MeshPath?Root.TransformVectorNoScale(FVector(0,-.9997923,-.02038)):
         Root.GetRotation().GetUpVector();
     // Preserve the measured sight-line slope. Projecting it onto a guessed
     // donor "up" plane changes the very barrel direction we are trying to fit.

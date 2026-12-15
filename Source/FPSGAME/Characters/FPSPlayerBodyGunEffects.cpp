@@ -15,6 +15,10 @@
 #include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/HK416HeavyHydraulicComponent.h"
 #include "../Weapons/HK416SilentHunterPulseComponent.h"
+#include "../Weapons/M16DawnVerdict.h"
+#include "../Weapons/M16DawnVerdictComponent.h"
+#include "../Weapons/M16AstralOrrery.h"
+#include "../Weapons/M16AstralOrreryComponent.h"
 #include "../Weapons/GunsmithSystem.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -373,6 +377,10 @@ bool UFPSPlayerBodyComponent::PresentGunEvent(const FFPSGunEvent& E,float Age)
                     if(bHeavyPierceBeam && E.RedRidgeBeam.bPresent)
                         HeavyHyd->SpawnHeavyPierceBeam(H.FX->ShotOrigin(), E.RedRidgeBeam.Position, Age, false);
                 }
+            if(M16DawnVerdict::InstalledOn(Mesh))
+                if(auto* Dawn=Character->FindComponentByClass<UM16DawnVerdictComponent>())Dawn->NotifyShot();
+            if(M16AstralOrrery::InstalledOn(Mesh))
+                if(auto* Astral=Character->FindComponentByClass<UM16AstralOrreryComponent>())Astral->NotifyShot();
             if(M4EnergyAccelerator::InstalledOn(Mesh))
                 if(auto* Energy=Character->FindComponentByClass<UM4EnergyAcceleratorComponent>())
                 {

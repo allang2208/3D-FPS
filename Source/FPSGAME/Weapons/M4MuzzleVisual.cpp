@@ -21,6 +21,7 @@
 #include "AKMAttachmentVisual.h"
 #include "ASH12WeaponAssets.h"
 #include "M16WeaponAssets.h"
+#include "M16AstralOrrery.h"
 #include "RifleSuppressedAudioAssets.h"
 #include "QBZ191Attachments.h"
 #include "TacticalSuppressorAssets.h"
@@ -408,8 +409,10 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
         // Measured from the current export's factory flash-hider rear rim to its socket.
         const float BackOffset=bUseASH12?ASH12WeaponAssets::MuzzleBackOffset:4.83633f;
         // M16 attachments replace the factory hider at its actual rear bore
-        // centre. Its legacy muzzle marker and sight line are both offset.
-        const FVector MountLocation=bSVCH?Root.TransformPosition(SVCHWeaponAssets::MuzzlePoint):bUseM16?Bone(M16WeaponAssets::MuzzleMountBone).GetLocation():Muzzle.GetLocation()-Forward*BackOffset;
+        // centre. Astral Orrery's compensator-free square crown sits 3.70 cm ahead.
+        const FVector M16MuzzleBase = Bone(M16WeaponAssets::MuzzleMountBone).GetLocation()
+            + (M16AstralOrrery::InstalledOn(AKMViewmodel) ? Forward * M16AstralOrrery::MuzzleForwardOffsetCM : FVector::ZeroVector);
+        const FVector MountLocation=bSVCH?Root.TransformPosition(SVCHWeaponAssets::MuzzlePoint):bUseM16?M16MuzzleBase:Muzzle.GetLocation()-Forward*BackOffset;
         const FTransform Mount(TargetFrame*SourceFrame.Inverse(),MountLocation,FVector::OneVector);
         MuzzleAttachment->SetRelativeTransform(Mount.GetRelativeTransform(Root));
         if(!SuppressedFireSound)SuppressedFireSound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Weapons/M4MuzzlesV1/S_M4_Suppressed"));

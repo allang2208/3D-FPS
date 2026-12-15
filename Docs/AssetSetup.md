@@ -1,5 +1,9 @@
 # 恢复完整 UE5 内容
 
+## M4/HK416 换弹精修、3P 手臂手套与 M16 双传说枪身（晨曦裁决 / 星陨仪轨）及星陨核心（2026-12-16）
+
+本批公开 M4A1/HK416 弹匣 6-DOF 配准与 CoD 级直连拍击枪震/屏震、3P 双手持枪清隙与手套修复、M16A2「晨曦裁决 · 圣契枪身系统」「星陨仪轨 · 精密星图枪身系统」及专属非弹药带「星陨核心（`astral_orrery_core`）」弹药的独立 C++ 源码、共享文件精确增量、JSON 目录配置、Blender/UE 作者配方、4 处领域 SKILL 与退役清理摘要。正式 UE 5.8 `.uasset` 包（`/Game/Weapons/M16A2/{DawnVerdict_20261214,AstralOrrery_20261215}/` 等）、图标 PNG 与可编辑 `.blend`/FBX/PBR/48kHz 音频母带保留本机恢复，**5494 份退役/审片/临时文件（`2266.35 MiB`）**已带 SHA-256 校验移入 `trash/M16LegendaryAndReloadCloseout_20261216/`。完整恢复链与并行宿主清单见[本批发布与恢复记录](Publication/M16LegendaryAndReloadCloseout_20261216/README.md) · [退役清理摘要](Publication/M16LegendaryAndReloadCloseout_20261216/cleanup-summary.json)。
+
 ## 改造台三维预览与联机工单（2026-12-15）
 
 [改造台 R1–R23 恢复说明](Publication/ArtisanRefitR01-R23-20261215/README.md)记录顶点位移与回退材质、界面图标和角色档案依赖。使用已获授权的本地资源恢复 `/Game/UI/GunsmithWorkbench/ArtisanRefit`。本次公开发布不含素材包、检测媒体和玩家存档。

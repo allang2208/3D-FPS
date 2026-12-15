@@ -9,6 +9,8 @@
 #include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/HK416HeavyHydraulicComponent.h"
+#include "../Weapons/M16DawnVerdict.h"
+#include "../Weapons/M16DawnVerdictComponent.h"
 #include "../Weapons/Bow/EclipseBowMark.h"
 #include "../Weapons/PojunGrip.h"
 #include "../Weapons/Kukri/KukriWeaponComponent.h"
@@ -293,6 +295,7 @@ FColdSteelSkillShot ColdSteelSkills::Snapshot(AActor* Shooter,const FColdSteelIt
                     Shot.bA762AmethystEnergy=I->Definition==A762Amethyst::Weapon
                         &&Installed.FindRef(A762Amethyst::Slot)==A762Amethyst::Id;
                     Shot.bM4EnergyAccelerator=M4EnergyAccelerator::IsInstalledParts(I->Definition,Installed);
+                    Shot.bM16DawnVerdict=M16DawnVerdict::IsInstalledParts(I->Definition,Installed);
                     Shot.ArmorPenetration=FMath::Clamp(Shot.ArmorPenetration+float(Stats.FirearmArmorPenetration),0.f,1.f);
                     if(HK416HeavyHydraulic::IsInstalledParts(I->Definition,Installed))
                         Shot.ArmorPenetration=FMath::Clamp(Shot.ArmorPenetration+UHK416HeavyHydraulicComponent::ArmorPenetrationBonusFor(Shooter),0.f,1.f);
@@ -503,7 +506,7 @@ float ColdSteelSkills::ApplyHit(AActor* Shooter,const FHitResult& Hit,float Dama
         auto* AmethystShooter=Shot.bA762AmethystEnergy&&!Shot.bMelee&&!Shot.bMeleeStrike
             &&Shooter->HasAuthority()&&Hit.GetActor()?Cast<AFPSGAMECharacter>(Shooter):nullptr;
         // Some actors destroy their root during the lethal TakeDamage call.
-        const FVector LastVictimLocation=(RedRidgeShooter||EMRailShooter)?Hit.GetActor()->GetActorLocation():FVector::ZeroVector;
+        const FVector LastVictimLocation=(RedRidgeShooter||EMRailShooter||Shot.bM16DawnVerdict)&&Hit.GetActor()?Hit.GetActor()->GetActorLocation():FVector::ZeroVector;
         FWeaponDamageResult& Contact=Result?*Result:Receipt;
         const float Applied=M->ApplySkillWeaponHit(Shooter,Hit,EffectiveDamage,Direction,EffectiveShot,&Contact,PairedHeavy);
         if(RedRidgeShooter&&Contact.bCritical&&Contact.bKilled)
@@ -530,6 +533,17 @@ float ColdSteelSkills::ApplyHit(AActor* Shooter,const FHitResult& Hit,float Dama
             {
                 const auto* LocalPawn=Cast<APawn>(Shooter);
                 HeavyHyd->NotifyHeavyPierceEnemyHit(Hit.ImpactPoint,LocalPawn&&LocalPawn->IsLocallyControlled());
+            }
+        }
+        if(Shot.bM16DawnVerdict&&!Shot.bMelee&&!Shot.bMeleeStrike
+            &&!Shot.bRicochet&&Shooter->HasAuthority()&&(Applied>0.f||Contact.bKilled))
+        {
+            if(auto* Dawn=Shooter->FindComponentByClass<UM16DawnVerdictComponent>())
+            {
+                const FVector ImpactLoc=!Hit.ImpactPoint.IsNearlyZero()
+                    ?FVector(Hit.ImpactPoint)
+                    :(IsValid(Hit.GetActor())&&Hit.GetActor()->GetRootComponent()?Hit.GetActor()->GetActorLocation():LastVictimLocation);
+                Dawn->NotifyBulletHitAuthority(Shot.FireSequence,ImpactLoc,Hit.GetActor(),M);
             }
         }
         if(Shot.bM4EnergyAccelerator&&!Shot.bMelee&&!Shot.bMeleeStrike

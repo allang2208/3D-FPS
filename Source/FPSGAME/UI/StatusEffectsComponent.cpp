@@ -15,6 +15,8 @@
 #include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/HK416HeavyHydraulicComponent.h"
+#include "../Weapons/M16DawnVerdict.h"
+#include "../Weapons/M16DawnVerdictComponent.h"
 #include "../Monsters/PoisonMaggotProjectile.h"
 #include "../Monsters/HandBrainFearComponent.h"
 #include "../Monsters/BoundCongregateCaptureComponent.h"
@@ -165,6 +167,45 @@ TArray<FStatusEffectView> UStatusEffectsComponent::Snapshot() const
    auto V=Definition(HK416HeavyHydraulic::StatusHeavyPierce);
    V.Duration=HK416HeavyHydraulic::HeavyPierceDuration;
    V.Remaining=PierceRem;
+   V.Stacks=-1;
+   Result.Add(MoveTemp(V));
+  }
+ }
+ if(const auto* Dawn=GetOwner()->FindComponentByClass<UM16DawnVerdictComponent>())
+ {
+  const int32 Stacks=Dawn->GetStacks();
+  const float DecayRem=Dawn->StackDecayRemainingSeconds();
+  const float WaveCdRem=Dawn->WaveCooldownRemainingSeconds();
+  if(Dawn->IsEquipped() && Stacks>0 && DecayRem>0.f)
+  {
+   auto V=Definition(M16DawnVerdict::StatusSacredCadence);
+   V.Stacks=Stacks;
+   V.Duration=M16DawnVerdict::StackDecaySeconds;
+   V.Remaining=DecayRem;
+   const bool bReady=Dawn->IsWaveReady();
+   if(bReady)
+   {
+    V.Name=TEXT("圣律·圣辉就绪");
+    V.Color=FLinearColor::FromSRGBColor(FColor(255,214,82));
+   }
+   V.Description=FString::Printf(
+    TEXT("M16A2「晨曦裁决 · 圣契枪身系统」专属增益：当前 %d/%d 层（暴击伤害 +%d%%、三连发组间间隔 -%d%%）。每层独立持续 %.0f 秒，到期仅减少 1 层并重新计次。%s"),
+    Stacks,M16DawnVerdict::MaxCadenceStacks,
+    FMath::RoundToInt(Dawn->GetCritDamageBonus()*100.f),
+    FMath::RoundToInt((1.f-Dawn->GetBurstDelayMultiplier())*100.f),
+    M16DawnVerdict::StackDecaySeconds,
+    bReady
+     ? TEXT("【圣辉已就绪 · 散热孔耀眼金光】下一轮完整三连发命中将在目标处引爆 3.5 m 圣辉净化波（智力为主、精神为辅魔法伤害，并以伤害值的 25% 治疗 3.5 m 内所有友方单位，零耗蓝，10 秒冷却）。")
+     : (WaveCdRem>0.01f
+      ? TEXT("圣辉净化波冷却中（散热孔光线暗淡），冷却结束后满 5 层即可再次引爆。")
+      : TEXT("继续打出完整三连发命中叠加至 5 层，下一轮完整三连发命中即可引爆 3.5 m 圣辉净化波。")));
+   Result.Add(MoveTemp(V));
+  }
+  if(WaveCdRem>0.01f)
+  {
+   auto V=Definition(M16DawnVerdict::StatusSacredCadenceCooldown);
+   V.Duration=M16DawnVerdict::WaveCooldownSeconds;
+   V.Remaining=WaveCdRem;
    V.Stacks=-1;
    Result.Add(MoveTemp(V));
   }

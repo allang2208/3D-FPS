@@ -1,0 +1,152 @@
+{
+  "batch": "M16LegendaryAndReloadCloseout_20261216",
+  "base_origin_main": "c2c746dd0",
+  "generated_at": "2026-12-16 00:27:44",
+  "note": "Host-shell integration files retained in compiled local D:/FPS3D/FPSGAME host because they sit on unpublished parallel refactors (FPSGAMECharacter split, ArtisanRefit, WeaponOwnershipPreloadSubsystem, 3P/Outfit parallel updates). Exact SHA-256 recorded for zero-conflict merge once parallel bases land on origin/main.",
+  "host_files": [
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacter.cpp",
+      "size_bytes": 44647,
+      "sha256": "92f63688cc96ada2162f8b8fd36ed94c6251f243e512bd473eaf623ffa78964e",
+      "role": "Construct & bind UM16DawnVerdictComponent + UM16AstralOrreryComponent (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterCamera.cpp",
+      "size_bytes": 50085,
+      "sha256": "06d3c3013846d82316aa5fd3ca53c953e33f408307457ec324c5726d80e5b2d4",
+      "role": "Direct FirstPersonCamera Loc/Rot/FOV shake for M4/HK416 BoltSlap & M16 Astral CoreSwap (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterViewmodel.cpp",
+      "size_bytes": 56552,
+      "sha256": "9cdf440ad8446396e7d058436c4381fa3f1534e95640ffa9c4b7a5a5dc858dfa",
+      "role": "Direct rigid AKMViewmodel GripPivot shake for M4/HK416 BoltSlap & M16 Astral CoreSwap (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterInput.cpp",
+      "size_bytes": 49188,
+      "sha256": "84205cd99cb83149d66c682e9a6d8800a779dd2351691e020ed5e660a0aa4824",
+      "role": "M16 Dawn Verdict hold-to-auto-burst & M16 Astral Orrery 1.5s hold-to-charge Plasma Cannon input routing (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterFiring.cpp",
+      "size_bytes": 64364,
+      "sha256": "90fabbacb86deb1b18cf52a822e25e0a8e7a2a4c185b41e89a065012d6fa5679",
+      "role": "M16 Dawn Verdict burst cadence interval reduction, Astral Orrery 5-round Quincunx Volley 0-50m launch & volley recovery (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterActionPose.cpp",
+      "size_bytes": 36325,
+      "sha256": "ad658b948039c516a186f1a3452b8fd0e72493eb5b6cba0deee0925b7e111a3d",
+      "role": "Skip legacy damped GunKick for M4/HK416 BoltSlap & ActionAlpha=1.0 continuity for CoreSwap/Reload (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterReloadInput.cpp",
+      "size_bytes": 33342,
+      "sha256": "52713a37c22e115de025717426829fc74dd96a83af4f3100111d9c10b3f1454b",
+      "role": "M4/HK416 empty reload f116 bolt-catch timing sync & CoreSwap lockouts (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterWeaponState.cpp",
+      "size_bytes": 41887,
+      "sha256": "dbe56b725bbeb7266005770dc3f00bc275c6338e291dded02be1c281152f78ad",
+      "role": "Astral Orrery CoreSwap Inspecting state & zero-jump return handoff (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterProfile.cpp",
+      "size_bytes": 36230,
+      "sha256": "88639619e8abd5adf34299354b96cf0cc3f057b87c74fc068ced8fe42bf0e405",
+      "role": "M16 Dawn Verdict / Astral Orrery body swap, BareSkinV9 outfit refresh, tactical/muzzle/ring sync (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSBodyRifleArmSolver.inl",
+      "size_bytes": 35976,
+      "sha256": "b570440a0e8980dc350bc8a07b665306d087a5477c9897fc4bd81e2f7d5210df",
+      "role": "3P two-hand rifle idle chest/armor envelope, convex soft-plane FitHandPair & HandleUnreachableReloadSpan (shared host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyAnimInstance.cpp",
+      "size_bytes": 218713,
+      "sha256": "4554d7f9dcd5c9cdb8964d30e79dc54c865dcc1e79e28d7b06fa752a38ed5ae8",
+      "role": "3P ChestArmorBulkCm posture, continuous RifleReloadSolverAlpha transition & reload zero-jump (shared host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp",
+      "size_bytes": 61670,
+      "sha256": "b6766d7c9eaa51675094d4b0af9525a68ea44f98c291a98a0cf7045a20e1b411",
+      "role": "3P M16 Dawn/Astral meshes, bottom-rail tactical sync, late-join 3P dynamic gyro rings rebuild (shared host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyActions.cpp",
+      "size_bytes": 56882,
+      "sha256": "80b858d5be73c6832980f9d22f0932757b7ebfb2e9c9d35679a5a2a1ac44145a",
+      "role": "3P M16 Astral CoreSwap / Dawn burst presentation transitions (shared host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSModularOutfitComponent.cpp",
+      "size_bytes": 54071,
+      "sha256": "52837fe371e2ea5bb8ff7d984dabeb6c3d2bd55f4d65b363d3d1f8be47058750",
+      "role": "1P/3P gloves-under-firearm visibility persistence & FailedLoads reset on source swap (shared host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp",
+      "size_bytes": 48726,
+      "sha256": "a8a1f3bc9bd82428029a064dfe94de768919afcf0bcdab7dfde9777deacd42a1",
+      "role": "Forward FireSequence to UM16DawnVerdictComponent for full 3-round burst Sacred Cadence authority tracking (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp",
+      "size_bytes": 45335,
+      "sha256": "d2205a3b9f68e8f8be655718a919e7860725ada3ecaaad97e92e185a45818f40",
+      "role": "Validate M16 Astral 5-round Quincunx Volley hits (parallel host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/GunsmithSystem.cpp",
+      "size_bytes": 71088,
+      "sha256": "2160fd9ec517ab115d52cbd2344d60a2511fd062aa06e3e7fe31a27fecc1e598",
+      "role": "M16 single bottom-rail tactical slot normalization & M16 Dawn/Astral body evaluation (shared host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp",
+      "size_bytes": 45509,
+      "sha256": "e41b12d0c952062a98a3f6607c499efde62352cc02fca68f7ec5f0812bd34752",
+      "role": "Preload M16 Dawn Verdict + Astral Orrery + Core Ammo meshes/VFX/audio/animations (parallel host subsystem)"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelCrosshair.cpp",
+      "size_bytes": 33033,
+      "sha256": "f18852fafdb2eb31ce41dd978e77c58d48f5ad7a2818be8eb43d751743cf4c8a",
+      "role": "M16 Astral Orrery 1.5s hold-charge ring & core-count feedback without notice-bar spam (shared host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelProfilePawn.cpp",
+      "size_bytes": 44574,
+      "sha256": "3846a48659da9d8b22873ecc5ff1b009e81b18984b85bcd69508423ed50d4243",
+      "role": "Wire UM16DawnVerdictComponent::ReduceCooldownAuthority into ReduceAllAbilityCooldowns (shared host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+      "size_bytes": 51775,
+      "sha256": "e5af6decfe5f4a923baa22976936e32e5b34f8ac1a4a848399c525a7f756d3ea",
+      "role": "M16 gunsmith slot layout & single underside tactical tab (ArtisanRefit host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithSelectedDetails.cpp",
+      "size_bytes": 52539,
+      "sha256": "47bbce8c3aad92fd719b99b5de297a321b2658aead629e238e8cbe02fdad7e05",
+      "role": "Gunsmith detail display for M16 Dawn Verdict & Astral Orrery (ArtisanRefit host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ArtisanRefitBench.cpp",
+      "size_bytes": 24897,
+      "sha256": "fe37991340f4721daf3f3606f7efc97df3c61822b4d9eea411e46e6358533c61",
+      "role": "Artisan refit bench preview swap & dynamic gyro ring spin for M16 Dawn/Astral (ArtisanRefit host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ArtisanRefitProjection.cpp",
+      "size_bytes": 35946,
+      "sha256": "1fe482110efa99e5e2387f8a353b8cd47cfe36dd6dc163e97929a0ae54fde2ed",
+      "role": "M16 gunsmith 3D anchor & wire leader alignment for underside tactical slot (ArtisanRefit host shell)"
+    }
+  ]
+}

@@ -49,8 +49,9 @@ FWeaponReloadStages WeaponReloadStages::ForWeapon(const FString& Definition, boo
             PKMLowpolyWeaponAssets::ReloadEventTime(Empty ? 6.45f : 5.72f,Empty)};
     if (Definition == TEXT("ue_m16a2") && Empty)
         return {M16WeaponAssets::MagazineInsert, 111.f/60.f, M16WeaponAssets::ChargeRelease};
+    const bool bM4OrHK416 = Definition == TEXT("ue_m4a1") || Definition == TEXT("ue_hk416");
     return {Empty ? 54.f/60.f : 76.f/60.f, 88.f/60.f,
-        Empty ? (Drum ? 116.f/60.f : 130.f/60.f) : 76.f/60.f};
+        Empty ? (Drum ? 116.f/60.f : (bM4OrHK416 ? 116.f/60.f : 130.f/60.f)) : 76.f/60.f};
 }
 
 bool WeaponReloadStages::NeedsCycle(const FColdSteelItem& Item)

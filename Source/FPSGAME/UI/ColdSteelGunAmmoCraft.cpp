@@ -21,7 +21,7 @@ void UColdSteelGunAssemblyWidget::BuildAmmoCard(UVerticalBox* Parent,UVerticalBo
 {
     auto* Column=Card(Parent);
     Space(Column->AddChildToVerticalBox(Text(TEXT("弹药制造"),16,false,true)),FMargin(0,0,0,8));
-    auto* Description=Text(TEXT("选择弹药后直接制作，成品自动收纳至弹药袋。"),12);
+    auto* Description=Text(TEXT("选择弹药后直接制作；常规弹药存入弹药袋，特殊核心弹药存入背包。"),12);
     Description->SetColorAndOpacity(ColdSteelUI::TextSecondary);Space(Column->AddChildToVerticalBox(Description),FMargin(0,0,0,8));
     AmmoChoice=WidgetTree->ConstructWidget<UDevelopmentItemPicker>();
     AmmoChoice->SetPhysicalFontSizes(true);
@@ -29,10 +29,23 @@ void UColdSteelGunAssemblyWidget::BuildAmmoCard(UVerticalBox* Parent,UVerticalBo
     int32 MaxRows=0;
     if(Crafting&&Model)for(const auto& Recipe:Crafting->AmmoCatalog())
     {
-        const auto* Type=Model->AmmoType(Recipe.Output);if(!Type||!Type->Enabled)continue;
+        if(const auto* Type=Model->AmmoType(Recipe.Output))
+        {
+            if(!Type->Enabled)continue;
+            AmmoRecipeIds.Add(Recipe.Id);FColdSteelCatalogEntry Entry;
+            Entry.Definition=Recipe.Id.ToString();Entry.Name=Type->Name+(Type->TierName.IsEmpty()?FString():TEXT(" · ")+Type->TierName);
+            Entry.Group=Type->GroupName;Entry.GroupOrder=Type->Order;
+            Options.Add(MoveTemp(Entry));
+            MaxRows=FMath::Max(MaxRows,Recipe.Inputs.Num());
+            continue;
+        }
+        const FColdSteelItem Preview=Model->CreateItem(Recipe.Output);
+        if(Preview.Data.IsEmpty())continue;
         AmmoRecipeIds.Add(Recipe.Id);FColdSteelCatalogEntry Entry;
-        Entry.Definition=Recipe.Id.ToString();Entry.Name=Type->Name+(Type->TierName.IsEmpty()?FString():TEXT(" · ")+Type->TierName);
-        Entry.Group=Type->GroupName;Entry.GroupOrder=Type->Order;
+        Entry.Definition=Recipe.Id.ToString();
+        const FString Name=ColdSteelInventory::Text(Preview,TEXT("name"));
+        Entry.Name=Name.IsEmpty()?Recipe.Output:Name;
+        Entry.Group=TEXT("特殊核心弹药");Entry.GroupOrder=99;
         Options.Add(MoveTemp(Entry));
         MaxRows=FMath::Max(MaxRows,Recipe.Inputs.Num());
     }
@@ -111,7 +124,9 @@ void UColdSteelGunAssemblyWidget::RefreshAmmoCard()
     auto Set=[](UTextBlock* Label,const FString& Value){if(Label&&Label->GetText().ToString()!=Value)Label->SetText(FText::FromString(Value));};
     const auto* R=Crafting->Find(SelectedAmmoRecipe);
     const auto* Type=R?Model->AmmoType(R->Output):nullptr;
-    const bool Available=R&&Type&&Type->Enabled;
+    const FColdSteelItem NonPouchItem=(R&&!Type)?Model->CreateItem(R->Output):FColdSteelItem();
+    const bool bNonPouchAmmo=R&&!Type&&!NonPouchItem.Data.IsEmpty();
+    const bool Available=R&&((Type&&Type->Enabled)||bNonPouchAmmo);
     const bool Free=UDevelopmentTuningSubsystem::IsFreeCrafting(Model);
     Set(AmmoMaterialQuantityHeader.Get(),Free?TEXT("持有 / 本次消耗"):TEXT("持有 / 需要"));
     Set(AmmoMaterialSource.Get(),Free?TEXT("免材料制作 · 不扣背包或仓库材料"):TEXT("材料来源 · 背包 + 主仓库"));
@@ -138,16 +153,43 @@ void UColdSteelGunAssemblyWidget::RefreshAmmoCard()
     }
     if(Available)
     {
-        const int64 Have=Model->PouchCount(R->Output);
-        Can=Crafting->CanCraft(*R,AmmoBatch,Reason);
-        Set(AmmoStock,FString::Printf(TEXT("弹药袋 %lld 发 · 每次制作 %lld 发"),Have,R->OutputCount));
-        Set(AmmoActionLabel,FString::Printf(TEXT("制作 %lld 发"),R->OutputCount*AmmoBatch));
-        Set(AmmoDescription,Type->Description);
-        FString Effects=FString::Printf(TEXT("伤害倍率 ×%.2f · 物理护甲忽略 %.0f%%"),Type->DamageMultiplier,Type->PhysicalArmorPenetration*100.f);
-        if(Type->ProjectileCount>0)Effects+=FString::Printf(TEXT("\n每发 %d 枚弹丸 · 射程倍率 ×%.2f"),Type->ProjectileCount,Type->RangeMultiplier);
-        Set(AmmoEffects,Effects);
-        const FString Names=AmmoCompatibleWeapons.FindRef(Type->Group);
-        Set(AmmoCompatibility,TEXT("适配枪械：")+(Names.IsEmpty()?FString(TEXT("暂无已接入枪械")):Names));
+        if(Type)
+        {
+            const int64 Have=Model->PouchCount(R->Output);
+            Can=Crafting->CanCraft(*R,AmmoBatch,Reason);
+            Set(AmmoStock,FString::Printf(TEXT("弹药袋 %lld 发 · 每次制作 %lld 发"),Have,R->OutputCount));
+            Set(AmmoActionLabel,FString::Printf(TEXT("制作 %lld 发"),R->OutputCount*AmmoBatch));
+            Set(AmmoDescription,Type->Description);
+            FString Effects=FString::Printf(TEXT("伤害倍率 ×%.2f · 物理护甲忽略 %.0f%%"),Type->DamageMultiplier,Type->PhysicalArmorPenetration*100.f);
+            if(Type->ProjectileCount>0)Effects+=FString::Printf(TEXT("\n每发 %d 枚弹丸 · 射程倍率 ×%.2f"),Type->ProjectileCount,Type->RangeMultiplier);
+            Set(AmmoEffects,Effects);
+            const FString Names=AmmoCompatibleWeapons.FindRef(Type->Group);
+            Set(AmmoCompatibility,TEXT("适配枪械：")+(Names.IsEmpty()?FString(TEXT("暂无已接入枪械")):Names));
+        }
+        else
+        {
+            int64 BagHave=0;
+            for(const FColdSteelItem& It:Model->Items())
+                if(It.Definition==R->Output&&(It.Place==0||It.Place==ColdSteelInventory::ColdSteelCompartment::Place)&&It.Count>0)
+                    BagHave+=It.Count;
+            const FString Unit=ColdSteelInventory::Text(NonPouchItem,TEXT("inventory_unit"));
+            const FString UnitLabel=Unit.IsEmpty()?TEXT("个"):Unit;
+            Can=Crafting->CanCraft(*R,AmmoBatch,Reason);
+            Set(AmmoStock,FString::Printf(TEXT("随身背包 %lld %s · 每次制作 %lld %s（占背包 1×1 · 堆叠 100 · 不进弹药带）"),
+                BagHave,*UnitLabel,R->OutputCount,*UnitLabel));
+            Set(AmmoActionLabel,FString::Printf(TEXT("制作 %lld %s"),R->OutputCount*AmmoBatch,*UnitLabel));
+            Set(AmmoDescription,ColdSteelInventory::Text(NonPouchItem,TEXT("desc")));
+            if(R->Output==TEXT("astral_orrery_core"))
+            {
+                Set(AmmoEffects,TEXT("星陨电浆炮专用充能核心 · 长按 1.5s 发射消耗 1 枚（不消耗枪膛 5.56mm 子弹）\n高额智/精电浆爆炸（随武器强化成长 · 自带 15% 魔穿 · 直击要害必暴击）"));
+                Set(AmmoCompatibility,TEXT("适配枪械：M16A2（星陨仪轨 · 精密星图枪身系统）"));
+            }
+            else
+            {
+                Set(AmmoEffects,TEXT("特殊弹药 · 成品存入随身背包，不进入弹药带"));
+                Set(AmmoCompatibility,TEXT("适配枪械：特殊改造枪械"));
+            }
+        }
     }
     else{Set(AmmoStock,TEXT("暂无可制作弹药"));Set(AmmoActionLabel,TEXT("制作弹药"));Set(AmmoDescription,TEXT(""));Set(AmmoEffects,TEXT(""));Set(AmmoCompatibility,TEXT(""));Reason=TEXT("弹药配方未就绪");}
     AmmoAction->SetIsEnabled(CanInteract()&&Can&&AmmoMaxBatch>0);

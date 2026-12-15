@@ -9,6 +9,7 @@
 #include "../Weapons/A762Amethyst.h"
 #include "../Weapons/A762AmethystComponent.h"
 #include "../Weapons/HK416SilentHunterPulseComponent.h"
+#include "../Weapons/M16DawnVerdictComponent.h"
 #include "../Weapons/JingangRuneComponent.h"
 #include "../Weapons/MeleeWeaponStats.h"
 #include "../Weapons/ShieldStats.h"
@@ -355,10 +356,12 @@ void ColdSteelStatusTooltip::BuildSpec(
             Out.Kicker = TEXT("战斗属性 · 暴击伤害倍率");
             const double Bonus = Model->CriticalStrikeEffect().CriticalDamageBonus;
             const double HunterCritDmg = UHK416SilentHunterPulseComponent::CritDamageBonusFor(Model->RuntimePawn());
-            const double BaseCritBonus = FMath::Max(0.0, Bonus - HunterCritDmg);
+            const double DawnCritDmg = UM16DawnVerdictComponent::CritDamageBonusFor(Model->RuntimePawn());
+            const double BaseCritBonus = FMath::Max(0.0, Bonus - HunterCritDmg - DawnCritDmg);
             Out.Breakdown.Add({ TEXT("基础暴击倍率"), TEXT("1.00×"), ColdSteelStatusTooltip::ERowTone::Neutral });
             Out.Breakdown.Add({ TEXT("暴击技能与装备暴击伤害"), FString::Printf(TEXT("+%.0f%%"), BaseCritBonus * 100.0), ColdSteelStatusTooltip::ERowTone::Positive });
             if (HunterCritDmg > 0.001) Out.Breakdown.Add({ TEXT("寂静猎手 · 现身"), FString::Printf(TEXT("+%.0f%%"), HunterCritDmg * 100.0), ColdSteelStatusTooltip::ERowTone::Gold });
+            if (DawnCritDmg > 0.001) Out.Breakdown.Add({ TEXT("晨曦裁决 · 圣律"), FString::Printf(TEXT("+%.0f%%"), DawnCritDmg * 100.0), ColdSteelStatusTooltip::ERowTone::Gold });
             Out.Formulas.Add(TEXT("暴击倍率 = 1 + 暴击伤害加成；随机暴击与要害命中只应用一次，步枪要害倍率独立相乘。"));
             return;
         }

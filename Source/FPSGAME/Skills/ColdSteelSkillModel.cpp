@@ -45,6 +45,7 @@
 #include "../Props/FPSPracticeTarget.h"
 #include "../Weapons/TangDaoGuardComponent.h"
 #include "../Weapons/PanChiGuardComponent.h"
+#include "../Weapons/M16DawnVerdictComponent.h"
 #include "../Weapons/RuneSwordRisingDragon.h"
 #include "../Weapons/Bow/BowWeaponComponent.h"
 #include "../Weapons/Bow/BowStats.h"
@@ -79,7 +80,8 @@ FColdSteelSkillEffect UColdSteelStatusModel::CriticalStrikeEffect(int32 AtLevel)
     // is a separate five-piece effect.
     E.CriticalDamageBonus+=float(EquipmentBonus(TEXT("critDamageBonus"))+SetEffect(TEXT("critDamage")));
     if(AtLevel<0)E.CriticalDamageBonus+=LightningHaste::CritDamageBonus(RuntimePawn())
-        +UHK416SilentHunterPulseComponent::CritDamageBonusFor(RuntimePawn());
+        +UHK416SilentHunterPulseComponent::CritDamageBonusFor(RuntimePawn())
+        +UM16DawnVerdictComponent::CritDamageBonusFor(RuntimePawn());
     return E;
 }
 FColdSteelSkillProgress UColdSteelStatusModel::PistolProgress() const

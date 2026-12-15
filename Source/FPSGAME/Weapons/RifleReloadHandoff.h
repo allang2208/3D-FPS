@@ -79,10 +79,10 @@ namespace RifleReloadHandoff
         }
         else
         {
-            // M4 / HK416: normal release at 98/60. Empty starts after the
-            // bolt closure and accepted .17 s impact; drums retain their own
-            // 116/60 release and nonlinear source clock (end at 148/60).
-            FramingStart = bEmpty ? (bDrum ? 116.f / 60.f : 132.f / 60.f) + .17f : 98.f / 60.f;
+            // M4 / HK416 V10 (CoD cadence): normal release at 98/60. Standard empty whip-slap fires at 116/60 (1.933s);
+            // hold action framing through palm slap + 32ms BCG clack + start of elastic follow-through (116..127/60, 0.183s),
+            // then glide smoothly into hip idle over 0.583s (35 frames @ 60fps) in sync with shoulder-pocket camera settle.
+            FramingStart = bEmpty ? (bDrum ? 116.f / 60.f + .21f : 127.f / 60.f) : 98.f / 60.f;
         }
         FramingStart = FMath::Clamp(FramingStart, 0.f, SourceEnd);
         return {SourceEnd, FramingStart, FMath::Max(FramingStart, SourceEnd - PoseWindow)};

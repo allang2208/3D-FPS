@@ -21,7 +21,7 @@ inline FString ActiveLaserSlot(const FString& Primary,const FString& Secondary)
 inline bool SupportsSecondary(const FString& Definition)
 {
     return Definition==TEXT("ue_m4a1") || Definition==TEXT("ue_akm") || Definition==TEXT("ue_qbz191")
-        || Definition==TEXT("ue_ash12") || Definition==TEXT("ue_m16a2") || Definition==TEXT("ue_a762")
+        || Definition==TEXT("ue_ash12") || Definition==TEXT("ue_a762")
         || Definition==TEXT("ue_svd") || Definition==TEXT("ue_svch") || Definition==TEXT("ue_pkm_lowpoly") || Definition==TEXT("ue_lmg201")
         || Definition==TEXT("ue_hk416") || Definition==TEXT("ue_saiga12k");
 }

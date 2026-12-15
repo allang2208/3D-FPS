@@ -8,6 +8,8 @@
 #include "../Weapons/M4EnergyAccelerator.h"
 #include "../Weapons/HK416SilentHunter.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
+#include "../Weapons/M16DawnVerdict.h"
+#include "../Weapons/M16AstralOrrery.h"
 
 // Generated from saved stock surfaces by read_stock_contacts.py.
 // WPN_root units (including the native FBX 100x scale), not wrist centimetres.
@@ -27,7 +29,7 @@ inline const FVector* Find(const FString& Mesh)
     static const FVector Stock4(0.0032886810,-0.4581960469,0.0238314121);
     if(Mesh==TEXT("/Game/Weapons/ASH12/Surface20260919/SK_ASH12_Surface.SK_ASH12_Surface"))return &Stock4;
     static const FVector Stock5(0.0002206065,-0.3274466648,0.0351930975);
-    if(Mesh==TEXT("/Game/Weapons/M16A2/Gameplay20260919/SK_M16_Manny.SK_M16_Manny"))return &Stock5;
+    if(Mesh==M16DawnVerdict::FactoryMeshPath||Mesh==M16DawnVerdict::MeshPath||Mesh==M16AstralOrrery::MeshPath)return &Stock5;
     static const FVector Stock6(0.0005609117,-0.3258066926,0.0179999788);
     if(Mesh==TEXT("/Game/Weapons/A762/Integrated20260920/SK_A762_Manny.SK_A762_Manny")||Mesh==A762EMRail::MeshPath||Mesh==A762Amethyst::MeshPath)return &Stock6;
     static const FVector Stock7(0.0000388854,-0.3480299390,-0.0154545373);
@@ -40,6 +42,11 @@ inline const FVector* Find(const FString& Mesh)
     // Its native root has scale 100, matching the units of the existing table.
     static const FVector StockM870(.0000000381,.0697706106,.5068294271);
     if(Mesh==TEXT("/Game/Weapons/M870/Tactical20261015/SK_M870_V7.SK_M870_V7"))return &StockM870;
+    // Super90 & M249 buttpads in WPN_root space (100x native scale), matching M870/M4 conventions.
+    static const FVector StockSuper90(.00038,.06500,.51818);
+    if(Mesh==TEXT("/Game/Weapons/Super90/Cransh20261006/SK_Super90_V7.SK_Super90_V7"))return &StockSuper90;
+    static const FVector StockM249(.00000,-.31025,.03500);
+    if(Mesh==TEXT("/Game/Weapons/M249/SK_M249_V7.SK_M249_V7"))return &StockM249;
     // 12K rubber buttpad from the current authored root-space surface, in metres.
     static const FVector StockSaiga12K(.0008,-.30838894,-.00164716);
     if(Mesh==TEXT("/Game/Weapons/Saiga12K/Detail20261018/SK_Saiga12K_Manny.SK_Saiga12K_Manny"))return &StockSaiga12K;

@@ -35,14 +35,15 @@ void Cylinder(FWeaponReloadCameraTrack& Track,bool Empty,bool Single,int32 Count
     }
     Track.Add(Close,E::CylinderClose);
 }
-void Magazine(FWeaponReloadCameraTrack& Track,TConstArrayView<float> Cues,bool Empty)
+void Magazine(FWeaponReloadCameraTrack& Track,TConstArrayView<float> Cues,bool Empty,
+    EReloadCameraContact ReleaseKind=E::Release)
 {
     if(Cues.Num()<3)return;
     Track.Add(Cues[0],E::MagazineOut);Track.Add(Cues[1],E::Insert);Track.Add(Cues[2],E::Seat);
     if(Empty&&Cues.Num()>3)
     {
         if(Cues.Num()>4)Track.Add(Cues[3],E::Pull);
-        Track.Add(Cues.Last(),E::Release);
+        Track.Add(Cues.Last(),ReleaseKind);
     }
 }
 }
@@ -65,7 +66,8 @@ void AFPSGAMECharacter::BuildReloadCameraTracks(FWeaponReloadCameraTracks& Track
         Track.Add(M24WeaponAssets::BoltPush,E::BoltPush);
         Track.Add(M24WeaponAssets::BoltClosed,E::BoltLock);
     }
-    if(bInventoryWeaponReady&&IsReloading()&&ActiveActionAnimation&&!HasOffhandPistol())
+    if(bInventoryWeaponReady&&IsReloading()&&ActiveActionAnimation&&!HasOffhandPistol()
+        && !(ActiveInventoryWeaponDefinition==TEXT("ue_m4a1")||ActiveInventoryWeaponDefinition==TEXT("ue_hk416")))
     {
         auto& Track=Tracks.AddDefaulted_GetRef();
         Track.Time=ReloadSourceTime(WeaponStateElapsed);Track.End=ReloadSourceTime(WeaponStateDuration);
@@ -157,7 +159,9 @@ void AFPSGAMECharacter::BuildReloadCameraTracks(FWeaponReloadCameraTracks& Track
             TArray<float,TInlineAllocator<12>> Contacts;
             for(const float Cue:MechanicalCueTimes)
                 Contacts.Add(bUsingM4Infima?Cue:ReloadSourceTime(Cue));
-            Magazine(Track,Contacts,bPendingEmptyReload);
+            const bool bM4OrHK416=ActiveInventoryWeaponDefinition==TEXT("ue_m4a1")
+                ||ActiveInventoryWeaponDefinition==TEXT("ue_hk416");
+            Magazine(Track,Contacts,bPendingEmptyReload,bM4OrHK416?E::BoltSlap:E::Release);
         }
     }
     if(!HasOffhandPistol()||!DualPistols)return;

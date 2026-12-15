@@ -39,7 +39,7 @@ float UFPSBallisticsComponent::ScaledBulletSpeed(float SpeedCM)
 {
     return SpeedCM*FMath::Clamp(CVarBulletSpeedScale.GetValueOnGameThread(),.05f,10.f);
 }
-void UFPSBallisticsComponent::Launch(FVector Start,FVector Direction,float SpeedCM,float RangeCM,float Damage,UFPSWeaponFXComponent* FX,USoundBase* Headshot,float EffectiveRangeCM,const FColdSteelItem* ShotItem,bool bConverged,bool bCosmeticOnly,uint32 FireSequence,int32 FiredRounds,int32 BonusPiercing,float TurretWeakpointCritMultiplier,bool bShowStandardTracer,const FColdSteelSkillShot* PrecomputedTraining,const FColdSteelShotEffects* PrecomputedEffects)
+void UFPSBallisticsComponent::Launch(FVector Start,FVector Direction,float SpeedCM,float RangeCM,float Damage,UFPSWeaponFXComponent* FX,USoundBase* Headshot,float EffectiveRangeCM,const FColdSteelItem* ShotItem,bool bConverged,bool bCosmeticOnly,uint32 FireSequence,int32 FiredRounds,int32 BonusPiercing,float TurretWeakpointCritMultiplier,bool bShowStandardTracer,const FColdSteelSkillShot* PrecomputedTraining,const FColdSteelShotEffects* PrecomputedEffects,const FAstralStagedSpread* AstralSpread)
 {
     if(!GetWorld()||!FMath::IsFinite(SpeedCM)||SpeedCM<=0||RangeCM<=0||Direction.IsNearlyZero())return;
     LastLaunchStart=Start;
@@ -77,7 +77,15 @@ void UFPSBallisticsComponent::Launch(FVector Start,FVector Direction,float Speed
         Rounds.Last().Training.CriticalRoll=ShotOwner->ShotCriticalRoll;
     // Counter starts at zero, so the first round of a magazine always carries a tracer and
     // then every Nth one does — a burst reads as spaced streaks instead of a solid tube.
-    Rounds.Last().bShowTracer=(TracerRoundCounter++%TracerInterval)==0 && bShowStandardTracer;
+    if(AstralSpread && AstralSpread->bEnabled)
+    {
+        Rounds.Last().AstralSpread=*AstralSpread;
+        Rounds.Last().bShowTracer=bShowStandardTracer;
+    }
+    else
+    {
+        Rounds.Last().bShowTracer=(TracerRoundCounter++%TracerInterval)==0 && bShowStandardTracer;
+    }
     // 表现分支随弹丸一起走：命中或到射程回收前，这条段一直认这个标记。
     Rounds.Last().bConverged=bConverged;
     Rounds.Last().LaunchOrigin=Start;
@@ -121,7 +129,20 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
         const float Distance=FMath::Min(R.Remaining,R.Speed*static_cast<float>(FMath::Max(0.,Now-R.Timestamp)));
         R.Timestamp=Now;if(Distance<=0)continue;
         const FVector Start=R.Position;
-        const FVector End=R.Position+R.Direction*Distance;FHitResult Hit;
+        FVector End=R.Position+R.Direction*Distance;
+        if(R.AstralSpread.bEnabled)
+        {
+            // Analytical frame-rate-independent trajectory: strictly 0.00 cm spread inside
+            // StartCM (50 m), then smooth linear + quadratic progressive expansion past 50 m.
+            const float NextTraveled=R.TraveledCM+Distance;
+            const float Excess=FMath::Max(0.f,NextTraveled-R.AstralSpread.StartCM);
+            const float RadialOffset=Excess>0.f
+                ?(R.AstralSpread.LinearRate*Excess+R.AstralSpread.QuadRate*(Excess*Excess)/10000.f)
+                :0.f;
+            End=R.LaunchOrigin+R.Direction*NextTraveled+R.AstralSpread.SpreadDir*RadialOffset;
+        }
+        const FVector TravelDir=(End-Start).GetSafeNormal(SMALL_NUMBER,R.Direction);
+        FHitResult Hit;
         FFPSAttackQuery Params(SCENE_QUERY_STAT(FlyingRound),true,GetOwner());Params.bReturnPhysicalMaterial=true;Params.bReturnFaceIndex=true;
         if(AActor* Parent=GetOwner()?GetOwner()->GetAttachParentActor():nullptr)Params.AddIgnoredActor(Parent);
         for(const auto& A:R.HitActors)if(A.IsValid())Params.AddIgnoredActor(A.Get());
@@ -188,7 +209,7 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
                 {
                     if(R.TurretWeakpointCritMultiplier>1.f && ColdSteelSkills::IsCriticalHit(Hit))
                         HitDamage*=R.TurretWeakpointCritMultiplier;
-                    const float Applied = Unknown ? Unknown->HitWithRound(Hit,HitDamage,R.Direction,R.Training.CriticalRoll) : ColdSteelSkills::ApplyHit(GetOwner(),Hit,HitDamage,R.Direction,R.Training,&DamageResult);
+                    const float Applied = Unknown ? Unknown->HitWithRound(Hit,HitDamage,TravelDir,R.Training.CriticalRoll) : ColdSteelSkills::ApplyHit(GetOwner(),Hit,HitDamage,TravelDir,R.Training,&DamageResult);
                     if(auto* Shooter=Cast<AFPSGAMECharacter>(GetOwner()))
                     {
                         Shooter->NotifyConfirmedWeaponHit(Hit.GetActor(),Applied,&DamageResult,true,false);

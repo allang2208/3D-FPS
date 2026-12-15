@@ -288,7 +288,13 @@ void UFPSPlayerBodyComponent::ApplyMotion(float Delta)
             ApplyRigSections(Mesh,Binding,Reloading?R.Sections:R.Sections&~Binding.IncomingFeedSections,!bHiddenFirstPersonGun&&Reloading);
             if(I==0&&DisplayState.Family==TEXT("Rifle")&&!DisplayState.bDual&&!Binding.Definition.bGunPistol&&GetNetMode()!=NM_DedicatedServer)
             {
-                if(Reloading&&!bHiddenFirstPersonGun&&!DisplayState.bSprinting&&(BodyAnimation->ActionWristMask&2)&&(BodyAnimation->ActionFingerMask&2))
+                // Suppress magazine-clearance palm push during M4/HK416 post-seat bolt-catch slap (phase > 0.66)
+                // so the solver never pushes hand_l away from the receiver or pries fingers off the bolt catch at f130.
+                const bool bM4HK416SlapPhase=DisplayState.Action==EFPSBodyAction::ReloadEmpty
+                    &&DisplayState.ActionProgress>0.66f
+                    &&(Binding.Definition.GunDefinition==TEXT("ue_m4a1")
+                        ||Binding.Definition.GunDefinition==TEXT("ue_hk416"));
+                if(Reloading&&!bM4HK416SlapPhase&&!bHiddenFirstPersonGun&&!DisplayState.bSprinting&&(BodyAnimation->ActionWristMask&2)&&(BodyAnimation->ActionFingerMask&2))
                 {
                     auto LivePose=Binding.FrozenPose;
                     for(int32 B=0;B<R.Bones.Num();++B)if(LivePose.IsValidIndex(Binding.Definition.MotionBones[B]))LivePose[Binding.Definition.MotionBones[B]]=Smooth.Bones[B];
@@ -296,6 +302,21 @@ void UFPSPlayerBodyComponent::ApplyMotion(float Delta)
                         R.Sections,!bHiddenFirstPersonGun&&Reloading,
                         BodyAnimation->LeftGripFromRight,BodyAnimation->ActionFingers,
                         BodyAnimation->ActionHands[0],BodyAnimation->ActionHands[1],Delta);
+                }
+                else if(bM4HK416SlapPhase&&Binding.RifleMagazineFit.bHasPushHistory)
+                {
+                    const float Decay=FMath::Clamp(Delta*18.f,0.f,1.f);
+                    Binding.RifleMagazineFit.SmoothedPalmPush=FMath::Lerp(Binding.RifleMagazineFit.SmoothedPalmPush,FVector::ZeroVector,Decay);
+                    if(Binding.RifleMagazineFit.SmoothedPalmPush.SizeSquared()<1e-4)
+                    {
+                        Binding.RifleMagazineFit.SmoothedPalmPush=FVector::ZeroVector;
+                        Binding.RifleMagazineFit.bHasPushHistory=false;
+                    }
+                    else
+                    {
+                        BodyAnimation->LeftGripFromRight.AddToTranslation(Binding.RifleMagazineFit.SmoothedPalmPush);
+                        BodyAnimation->ActionHands[1]=BodyAnimation->LeftGripFromRight*BodyAnimation->ActionHands[0];
+                    }
                 }
                 else
                 {

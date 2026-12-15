@@ -9,6 +9,7 @@
 #include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/HK416HeavyHydraulicComponent.h"
+#include "../Weapons/M16AstralOrrery.h"
 #include "../Weapons/SniperSuppressorAssets.h"
 #include "../Weapons/WeaponShotNoise.h"
 #include "../Weapons/TubeShotgunAssets.h"
@@ -81,8 +82,21 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
     const bool bEnergyBody=M4EnergyAccelerator::IsInstalledParts(Item->Definition,Installed);
     auto* EnergyComp=bEnergyBody?Pawn->FindComponentByClass<UM4EnergyAcceleratorComponent>():nullptr;
     const bool bEnergySemi=bEnergyBody&&EnergyComp&&EnergyComp->IsSemiAutoMode();
+    const bool bAstralVolley=M16AstralOrrery::IsInstalledParts(Item->Definition,Installed);
     const bool bAllowFullMag=Pawn->ConvergenceParams.Enabled||bEnergySemi;
-    if(Rounds>Available||(bEnergySemi&&Rounds!=Available)||(Rounds>1&&(!bAllowFullMag||Rounds!=Available)))return;
+    if(Rounds>Available)return;
+    if(bEnergySemi)
+    {
+        if(Rounds!=Available)return;
+    }
+    else if(bAstralVolley)
+    {
+        const int32 ExpectedRounds=Pawn->ConvergenceParams.Enabled
+            ?Available
+            :FMath::Min(M16AstralOrrery::VolleyBulletCount,Available);
+        if(Rounds!=ExpectedRounds)return;
+    }
+    else if(Rounds>1&&(!bAllowFullMag||Rounds!=Available))return;
     const double Interval=FMath::Max(.001,FastestAuthorityFireInterval(Pawn));
     GenericLaunchTokens=FMath::Min(6.f,GenericLaunchTokens+float(FMath::Max(0.,Now-GenericLaunchTokenAt)/Interval));
     GenericLaunchTokenAt=Now;
@@ -101,6 +115,7 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
     if(HeavyHydComp)HeavyHydComp->NotifyShotAuthority();
     auto& Launch=GenericLaunches.Add(Sequence);
     Launch.bHK416HeavyPierce=bHeavyPierceShot;
+    Launch.bM16AstralVolley=bAstralVolley;
     Launch.Item=*Item;Launch.Item.Magazine=Available;Launch.Pawn=Pawn;Launch.Sequence=Sequence;Launch.Rounds=Rounds;Launch.At=Now;
     if(bEnergySemi&&EnergyComp)
     {

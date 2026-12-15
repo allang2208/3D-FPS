@@ -208,6 +208,7 @@ struct FColdSteelSkillShot
     bool bM4EnergyAccelerator = false;
     bool bM4EnergySemiAuto = false;
     bool bHK416HeavyPierce = false;
+    bool bM16DawnVerdict = false;
     float FirearmCriticalStunSeconds = 0.f;
     float WeakpointPercent = 0;
     float CriticalDamageBonus = 0;

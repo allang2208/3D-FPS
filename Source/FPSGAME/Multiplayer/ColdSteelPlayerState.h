@@ -277,6 +277,7 @@ public:
         int32 Rounds=1;
         bool bEnergySemiDischarge=false;
         bool bHK416HeavyPierce=false;
+        bool bM16AstralVolley=false;
         uint8 EnergyChargeStacks=0;
         double At=0.,Expires=0.,ReadyAt=0.;
     };

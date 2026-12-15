@@ -152,8 +152,11 @@ bool UColdSteelCraftingSystem::Craft(const FColdSteelCraftingRecipe& R,int64 Bat
     FColdSteelProfile Proposed;
     if(!PrepareCraft(R,Batch,Proposed,Reason))return false;
     if(!M->CommitState(MoveTemp(Proposed))){Reason=TEXT("保存失败，材料未扣除");return false;}
+    const int64 CraftedCount=R.OutputCount*FMath::Clamp(Batch,1LL,99LL);
     if(M->AmmoType(R.Output))Reason=FString::Printf(TEXT("已制作 %lld 发 %s · 已存入弹药袋"),
-        R.OutputCount*FMath::Clamp(Batch,1LL,99LL),*M->AmmoLabel(R.Output));
+        CraftedCount,*M->AmmoLabel(R.Output));
+    else if(IsAmmoRecipe(R.Id))Reason=FString::Printf(TEXT("已制作 %lld 枚 %s · 已存入背包"),
+        CraftedCount,*CraftDefinitionName(M,R.Output));
     return true;
 }
 

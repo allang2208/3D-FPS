@@ -3,6 +3,7 @@
 #include "A762WeaponAssets.h"
 #include "GunsmithSystem.h"
 #include "WeaponPresentationMaterials.h"
+#include "../Characters/FPSModularOutfitComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "../Skills/FPSLightningComponent.h"
 #include "../UI/ColdSteelInventoryTypes.h"
@@ -44,7 +45,8 @@ void A762EMRail::Apply(USkeletalMeshComponent* Host, const FString& Body)
     }
 
     // Preserve hidden material sections per LOD by MaterialSlotName (robust across 9-slot <-> 11-slot swaps
-    // and varying LOD section order, e.g. swapped stock, grip, mag, flash hider, 1P Manny arms).
+    // and varying LOD section order, e.g. swapped stock, grip, mag, flash hider).
+    // On 1P owner viewmodels, let UFPSModularOutfitComponent own arm-section visibility.
     TArray<TSet<FName>> HiddenSlotsByLOD;
     if (const FSkeletalMeshRenderData* CurrentRender = Current->GetResourceForRendering())
     {
@@ -56,7 +58,11 @@ void A762EMRail::Apply(USkeletalMeshComponent* Host, const FString& Body)
             {
                 const int32 MatIdx = Sections[S].MaterialIndex;
                 if (CurrentMaterials.IsValidIndex(MatIdx) && !Host->IsMaterialSectionShown(MatIdx, L))
+                {
+                    if (Host->bOnlyOwnerSee && WeaponPresentationMaterials::IsArmSection(CurrentMaterials[MatIdx]))
+                        continue;
                     HiddenSlotsByLOD[L].Add(CurrentMaterials[MatIdx].MaterialSlotName);
+                }
             }
         }
     }
@@ -96,6 +102,10 @@ void A762EMRail::Apply(USkeletalMeshComponent* Host, const FString& Body)
 
     Host->RefreshBoneTransforms();
     Host->UpdateChildTransforms();
+    if (Host->bOnlyOwnerSee)
+        if (AActor* Owner = Host->GetOwner())
+            if (auto* Outfit = Owner->FindComponentByClass<UFPSModularOutfitComponent>())
+                Outfit->RefreshSources(true);
 }
 
 bool A762EMRail::InstalledOn(const USkeletalMeshComponent* Host)

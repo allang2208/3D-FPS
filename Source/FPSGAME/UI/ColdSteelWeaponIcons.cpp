@@ -26,6 +26,9 @@
 #include "../Weapons/M4EnergyAccelerator.h"
 #include "../Weapons/HK416SilentHunter.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
+#include "../Weapons/M16DawnVerdict.h"
+#include "../Weapons/M16AstralOrrery.h"
+#include "../Weapons/M16AstralOrreryComponent.h"
 #include "../Weapons/AKMBodyExterior.h"
 #include "../Weapons/RSH12MuzzleAssets.h"
 #include "../Weapons/Super90WeaponAssets.h"
@@ -85,6 +88,12 @@ FString UColdSteelWeaponIcons::CatalogVariantIcon(const FString& Definition,cons
     {
         const FString Body=Installed.FindRef(HK416SilentHunter::Slot);
         if(Body==HK416SilentHunter::Id || Body==HK416HeavyHydraulic::Id)
+            return Definition+TEXT("_")+Body;
+    }
+    if(Definition==M16DawnVerdict::Weapon)
+    {
+        const FString Body=Installed.FindRef(M16DawnVerdict::Slot);
+        if(Body==M16DawnVerdict::Id || Body==M16AstralOrrery::Id)
             return Definition+TEXT("_")+Body;
     }
     if(Definition==AKMRedRidge::Weapon)
@@ -155,6 +164,10 @@ FString UColdSteelWeaponIcons::Key(const FColdSteelItem& I) const
         Result+=TEXT("|silent_hunter=1");
     if(I.Definition==HK416HeavyHydraulic::Weapon && Parts.FindRef(HK416HeavyHydraulic::Slot)==HK416HeavyHydraulic::Id)
         Result+=TEXT("|heavy_hydraulic=1");
+    if(I.Definition==M16DawnVerdict::Weapon && Parts.FindRef(M16DawnVerdict::Slot)==M16DawnVerdict::Id)
+        Result+=TEXT("|dawn_verdict=1");
+    if(I.Definition==M16AstralOrrery::Weapon && Parts.FindRef(M16AstralOrrery::Slot)==M16AstralOrrery::Id)
+        Result+=TEXT("|astral_orrery=1");
     for(const auto& N:Names)Result+=TEXT("|")+N+TEXT("=")+Parts[N];return Result;
 }
 FString UColdSteelWeaponIcons::Request(const FColdSteelItem& I,bool bJustModified)
@@ -358,7 +371,8 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
         const bool bA762=I.Definition==A762EMRail::Weapon;
         const bool bM4=I.Definition==M4FrostArcane::Weapon;
         const bool bHK416=I.Definition==HK416SilentHunter::Weapon;
-        const bool bHasBodyMod=bAkm||bA762||bM4||bHK416;
+        const bool bM16=I.Definition==M16DawnVerdict::Weapon;
+        const bool bHasBodyMod=bAkm||bA762||bM4||bHK416||bM16;
         const TCHAR* Slots[]={bHasBodyMod?TEXT("body"):TEXT("underbarrel"),TEXT("optic"),TEXT("magazine"),TEXT("muzzle"),TEXT("stock"),TEXT("reargrip"),TEXT("tactical"),TEXT("bipod"),TEXT("reload_device"),bHasBodyMod?TEXT("underbarrel"):TEXT("bolt"),TEXT("sights")};
         FFPSPerformanceScope FitScope(bCatalogExport?nullptr:GetGameInstance(),TEXT("Icon.AttachmentSlice"),Slots[AttachmentStep]);
         switch(AttachmentStep++){
@@ -397,6 +411,18 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
             {
                 const USkeletalMesh* PrevMesh=Mesh->GetSkeletalMeshAsset();
                 HK416SilentHunter::Apply(Mesh,Parts.FindRef(HK416SilentHunter::Slot));
+                if(Mesh->GetSkeletalMeshAsset()!=PrevMesh)
+                {
+                    if(!Rig->SampleRSH12Presentation(Rig->IdleAnimation)){Mesh->PlayAnimation(Rig->IdleAnimation,false);Mesh->SetPosition(0.f,false);}
+                    Mesh->TickAnimation(0.f,false);Mesh->RefreshBoneTransforms();Mesh->UpdateComponentToWorld();
+                }
+            }
+            else if(bM16)
+            {
+                const USkeletalMesh* PrevMesh=Mesh->GetSkeletalMeshAsset();
+                M16DawnVerdict::Apply(Mesh,Parts.FindRef(M16DawnVerdict::Slot));
+                if(auto* Astral=Rig->FindComponentByClass<UM16AstralOrreryComponent>())
+                    Astral->SyncPreviewRings(M16AstralOrrery::InstalledOn(Mesh));
                 if(Mesh->GetSkeletalMeshAsset()!=PrevMesh)
                 {
                     if(!Rig->SampleRSH12Presentation(Rig->IdleAnimation)){Mesh->PlayAnimation(Rig->IdleAnimation,false);Mesh->SetPosition(0.f,false);}

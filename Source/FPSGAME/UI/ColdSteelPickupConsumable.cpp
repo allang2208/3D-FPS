@@ -170,7 +170,7 @@ bool AColdSteelPickup::BuildConsumable(const FColdSteelItem& Item)
         Id==TEXT("search_portable_music_player")||Id==TEXT("search_compact_camera");
     const bool bWoodCore=Id.StartsWith(TEXT("wood_core_"));
     const bool bCavernForageMushroom=Id==TEXT("bolete_mushroom")||Id==TEXT("white_button_mushroom");
-    if(Id==TEXT("golden_high_energy_crystal_block")||Id==TEXT("baguette_bread")||Id==TEXT("bread")||Id==TEXT("soda_can")||Id==TEXT("beer_dalishi")||CampfireFood::Contains(Id)||bDocumentCollectible||bMaintenanceCollectible||bServerCollectible||bAlchemyMaterial||bIncinerationCollectible||bLivingCollectible||bWoodCore||bCavernForageMushroom)
+    if(Id==TEXT("astral_orrery_core")||Id==TEXT("golden_high_energy_crystal_block")||Id==TEXT("baguette_bread")||Id==TEXT("bread")||Id==TEXT("soda_can")||Id==TEXT("beer_dalishi")||CampfireFood::Contains(Id)||bDocumentCollectible||bMaintenanceCollectible||bServerCollectible||bAlchemyMaterial||bIncinerationCollectible||bLivingCollectible||bWoodCore||bCavernForageMushroom)
     {
         auto* Asset=LoadObject<UStaticMesh>(nullptr,*ColdSteelInventory::Text(Item,TEXT("world_mesh")));
         if(!Asset)return false;

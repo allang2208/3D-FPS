@@ -34,8 +34,9 @@
    - **客机工坊结算防 2s `TickUpload` 覆写**：客机发起的权威扣料/产菜/解锁/扣魂 RPC（如烹饪/磨粉），服务端修改档案后必须递进 `CampfireInventoryRevision++`、记入 `ServerSoulDebits`、走 `CommitWorkshopCheckpoint` 并立即 `bServerDirty + bForceOwnerMirror + TickShadowMirror(0.f) + ForceNetUpdate()`，避免客机周期上传把新产物覆写丢失。
    - **长时世界时钟工坊防 RPC 洪泛**：挂在 `FColdSteelProfile` 上随 `AFPSWeatherManager` 逐秒推进的进度字段（如 `FlourMillJob.ElapsedGameHours/LastClockGameHours`），必须在 `ColdSteelPlayerProfileSync::TickShadowMirror` 的 `WithoutFoodTime` 判脏快照中清零屏蔽，仅在状态跳变时刷脏并于服务端完成瞬间 `MarkGuestProfileDirty()`，且在 `SanitizeGuestProfile` 清洗越界值。
    - **武器专属复制组件防串号、多目标穿透与晚进幽灵特效**：核查武器 Buff/枪盾/主动模式组件的 `OnRep_State` 是否存在远端代理（`SimulatedProxy`）回退读取本地 `GameInstance` 单例或误触 `NotifyStatusTilesIfChanged` 污染队友/本地 HUD；带 0ms 预测的开关音是否以 `bLocalPredictedCuePlayed` 去双播、首包是否以 `bReceivedInitialState` 抑制历史/晚进幽灵音画；手持判定是否排除 `ActiveProductionTool()`；多目标穿透技能是否在 `ColdSteelGenericLaunch` 补齐 `Trajectory`（含 `+N` 穿透额度）并在 `ColdSteelPlayerHitValidation` LOS 忽略前置活体穿透目标；死亡清零是否走 `ApplyPlayerDeath()` 且不重刷 `ApplyColdSteelProfile()`。
+   - **武器专属背包核心弹药防刷弹与旁路排查**：凡在权威服务端直接扣除客机背包特殊弹药/核心（非 `ammo_types.json` 弹药带）的武器，必须检查服务端是否递增 `++Next.CampfireInventoryRevision` 并立即 `NotifyWarehouseUpgradeCommitted()`（否则客机 2s `TickUpload` 会把已扣物品覆写刷回），同时核查是否被 `HasInfiniteReserveAmmo()` 误放行免费发射、客户端上行向量 RPC 是否做 `ContainsNaN()` 消毒，以及骨挂旋转子件是否设 `bUseAttachParentBound=false` + 晚进 3P 重建。
    - **复用 SoundWave `attenuation=null` 3D 防爆音**：凡复用近战/技能音频用于远端 3D `PlaySoundAtLocation`，必须核验原资产是否自带 `AttenuationSettings`，无则显式传入 GC 持有的 `Cached3DAttenuation`（`2400–2800 cm`）。
-   - 详见 [ue5-multiplayer-netcode](../../../ue5-multiplayer-netcode/SKILL.md) 已有 40 条工程铁律。
+   - 详见 [ue5-multiplayer-netcode](../../../ue5-multiplayer-netcode/SKILL.md) 已有 42 条工程铁律。
 
 ---
 
@@ -49,13 +50,13 @@
 - **高频路径与内存/GC 卫生**：
   - 热路径/Tick 中有无每帧 `NewObject`（如音频衰减应复用 `GetCachedSoundAttenuation`）、每帧同步 `LoadObject`、每帧全图 `TActorIterator<APawn>` 或 `FindComponentByClass`？
   - 新增贴图分辨率是否合理（角色/道具默认 1K–2K，不无故上 4K/8K）、`NeverStream=False`、压缩格式（`_BC` `TC_DEFAULT sRGB=True`，`_N` `TC_NORMALMAP sRGB=False`，`_ORM` `TC_MASKS sRGB=False`）是否正确？优先复用已有材质/贴图做到 `+0 MB VRAM`。
-  - **高模非 Nanite 模块化武器/后托 1-LOD 陷阱与 MID 脏缓存**：克隆或新建传说枪身外壳与专用后托（如 `SM_AKM_RR_*Stock`）须用 `-NullRHI` 核验 `num_lods >= 4` 且独立重载确认 `lod_screen_sizes` 非全 0；动态武器/护盾 MID 每帧标量写入须加脏检查（`>1e-3`）防腰射态 120 Hz 空刷 RenderThread。
+  - **高模非 Nanite 模块化武器/后托 1-LOD 陷阱、RefSkeleton 与 MID 脏缓存**：克隆或新建传说枪身外壳与专用后托/旋转子件须用 `-NullRHI` 核验 `num_lods >= 3..4`、冷启重载确认 `lod_screen_sizes` 非全 0 且活体克隆 `RefSkeleton` `bone_diffs == 0`（防 A-Pose 1P 手指拉爆入镜）；动态武器/护盾 MID 每帧标量写入须加脏检查（`>1e-3`）防腰射态 120 Hz 空刷 RenderThread。
   - 详见 [fpsgame-performance-development.md](../../../ue5-performance-packaging/references/fpsgame-performance-development.md)。
 
 ---
 
 ## 4. 编链、无头验证与交付口径
-- **仅编 `FPSGAMEEditor Win64 Development`**，确认 `BUILD_EXIT=0` 且本轮全部改动源码相对 `Binaries/Win64/UnrealEditor-FPSGAME.dll` 的 `STALE=0`。
+- **仅编 `FPSGAMEEditor Win64 Development`**，确认 `BUILD_EXIT=0` 且本轮全部改动源码相对 `Binaries/Win64/UnrealEditor-FPSGAME.dll` 的 `STALE=0`（若期间存在并行会话编链冲突，须 touch 本轮新改头文件/源文件并复核无过期 UHT `*.gen.cpp` ABI 残留）。
 - 写入 `.uasset` 或编译前先检测 `Get-Process UnrealEditor`，若编辑器打开则不强杀、如实汇报阻塞。
 - 更新 `FPSGAME/Docs/Production/README.md` 对应功能条目。
 - 交付报告遵循简洁规则，明确区分**静态代码审查 / 编译结果 / 无头资产校验**与**未执行的交互式运行验证（`runtime_tested=false`）**，给出 2~3 条高价值实机自测建议。

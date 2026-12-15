@@ -4,7 +4,7 @@
 enum class EM4CameraAction : uint8;
 enum class EReloadCameraContact : uint8
 {
-    MagazineOut,Insert,Seat,Pull,Release,CoverOpen,Belt,CoverClose,CylinderOpen,Eject,Round,CylinderClose,
+    MagazineOut,Insert,Seat,Pull,Release,BoltSlap,CoverOpen,Belt,CoverClose,CylinderOpen,Eject,Round,CylinderClose,
     BoltLift,BoltPull,BoltPush,BoltLock
 };
 struct FReloadCameraContact
@@ -30,8 +30,8 @@ namespace WeaponReloadCamera
     // Shared cm/degree contract before the player's existing CameraMotionScale.
     inline constexpr float PistolScale=.8f,RifleScale=1.f,HeavyScale=1.1f;
     inline constexpr float FollowScale=.35f,CancelSeconds=.10f;
-    inline const FVector AngleLimit(3.f,1.5f,1.5f); // pitch/yaw/roll
-    inline constexpr float TravelLimit=.85f;
+    inline const FVector AngleLimit(4.2f,2.4f,2.8f); // pitch/yaw/roll
+    inline constexpr float TravelLimit=1.15f;
     struct FBeat {FVector Angles,Position;float Seconds;};
     inline FBeat Beat(EReloadCameraContact Kind)
     {
@@ -42,6 +42,7 @@ namespace WeaponReloadCamera
         case EReloadCameraContact::Seat:return {{1.25f,.04f,-.28f},{-.22f,0.f,.18f},.24f};
         case EReloadCameraContact::Pull:return {{.65f,-.08f,0.f},{-.16f,.02f,.04f},.22f};
         case EReloadCameraContact::Release:return {{-1.65f,.12f,.20f},{.24f,.02f,-.16f},.22f};
+        case EReloadCameraContact::BoltSlap:return {{-3.60f,1.75f,2.75f},{.48f,.52f,-.38f},.50f};
         case EReloadCameraContact::CoverOpen:return {{.6f,-.12f,.15f},{-.12f,-.06f,.08f},.22f};
         case EReloadCameraContact::Belt:return {{-.45f,.08f,0.f},{.08f,.04f,-.08f},.18f};
         case EReloadCameraContact::CoverClose:return {{1.4f,.05f,-.3f},{-.22f,0.f,.18f},.24f};

@@ -502,6 +502,23 @@
         "item": "ammo_m24_762x51",
         "count": 20
       }
+    },
+    {
+      "id": "craft_astral_orrery_core",
+      "inputs": [
+        {
+          "item": "magic_dust",
+          "count": 10
+        },
+        {
+          "item": "magicCrystalIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "astral_orrery_core",
+        "count": 1
+      }
     }
   ]
 }

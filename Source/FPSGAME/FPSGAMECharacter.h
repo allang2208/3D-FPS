@@ -68,6 +68,7 @@ class FPSGAME_API AFPSGAMECharacter : public ACharacter
     friend class URuneSwordComponent;
     friend class UProductionToolComponent;
     friend class UM4TacticalSprintComponent;
+    friend class UM16AstralOrreryComponent;
     friend class UFPSPlayerBodyComponent;
     friend class AColdSteelPlayerState; // 联机：命中校验读 EffectiveFireInterval/汇聚弹数打点
     friend class UWeaponBipodDeploymentComponent;
