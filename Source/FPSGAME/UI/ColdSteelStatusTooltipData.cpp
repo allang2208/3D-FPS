@@ -8,6 +8,7 @@
 #include "../Skills/LightningHasteSpeed.h"
 #include "../Weapons/A762Amethyst.h"
 #include "../Weapons/A762AmethystComponent.h"
+#include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "../Weapons/JingangRuneComponent.h"
 #include "../Weapons/MeleeWeaponStats.h"
 #include "../Weapons/ShieldStats.h"
@@ -300,6 +301,8 @@ void ColdSteelStatusTooltip::BuildSpec(
             if (FoodMul > 1.001f) Out.Breakdown.Add({ TEXT("酒饮与菜肴物理攻击增益"), FString::Printf(TEXT("+%.0f%% (×%.2f)"), (FoodMul - 1.f) * 100.f, FoodMul), ColdSteelStatusTooltip::ERowTone::Positive });
             if (FoodPhysDmgMul > 1.001f) Out.Breakdown.Add({ TEXT("菜肴与酒饮物理伤害增益（结算）"), FString::Printf(TEXT("+%.0f%% (×%.2f)"), (FoodPhysDmgMul - 1.f) * 100.f, FoodPhysDmgMul), ColdSteelStatusTooltip::ERowTone::Gold });
             if (!FMath::IsNearlyEqual(HammerMul, 1.0, 0.001)) Out.Breakdown.Add({ TEXT("符文锤物攻倍率"), FString::Printf(TEXT("×%.2f"), HammerMul), ColdSteelStatusTooltip::ERowTone::Gold });
+            const float HunterAtkMul = UHK416SilentHunterPulseComponent::AttackMultiplierFor(Model);
+            if (HunterAtkMul > 1.001f) Out.Breakdown.Add({ TEXT("寂静猎手 · 现身"), FString::Printf(TEXT("+%.0f%% (×%.2f)"), (HunterAtkMul - 1.f) * 100.f, HunterAtkMul), ColdSteelStatusTooltip::ERowTone::Gold });
             Out.Formulas.Add(TEXT("基础物攻 = 四舍五入(10 + 力量×0.05 + 敏捷×0.10) + 装备物攻，再乘近战与酒饮倍率。"));
             Out.Formulas.Add(TEXT("枪械、近战与弓的最终单次伤害见右侧「当前武器实值」。"));
             return;
@@ -316,6 +319,8 @@ void ColdSteelStatusTooltip::BuildSpec(
             if (FMath::Abs(EquipBonus) > 0.01) Out.Breakdown.Add({ TEXT("其他装备词缀魔攻"), FmtSigned(EquipBonus, 0), EquipBonus > 0.0 ? ColdSteelStatusTooltip::ERowTone::Positive : ColdSteelStatusTooltip::ERowTone::Negative });
             const float FoodMag = Model->FoodMagicDamageMultiplier();
             if (FoodMag > 1.001f) Out.Breakdown.Add({ TEXT("食物魔法伤害增益（施法结算）"), FString::Printf(TEXT("+%.0f%%"), (FoodMag - 1.f) * 100.f), ColdSteelStatusTooltip::ERowTone::Gold });
+            const float HunterMatkMul = UHK416SilentHunterPulseComponent::AttackMultiplierFor(Model);
+            if (HunterMatkMul > 1.001f) Out.Breakdown.Add({ TEXT("寂静猎手 · 现身"), FString::Printf(TEXT("+%.0f%% (×%.2f)"), (HunterMatkMul - 1.f) * 100.f, HunterMatkMul), ColdSteelStatusTooltip::ERowTone::Gold });
             const double DungeonMagDmg = Model->DungeonEffect(TEXT("magicDamagePercent"));
             if (FMath::Abs(DungeonMagDmg) > 0.01) Out.Breakdown.Add({ TEXT("地牢事件魔法伤害修正（施法结算）"), FmtSigned(DungeonMagDmg, 0, TEXT("%")), DungeonMagDmg > 0.0 ? ColdSteelStatusTooltip::ERowTone::Positive : ColdSteelStatusTooltip::ERowTone::Negative });
             const double DungeonMagCd = Model->DungeonEffect(TEXT("magicCooldownPercent"));
@@ -349,8 +354,11 @@ void ColdSteelStatusTooltip::BuildSpec(
         {
             Out.Kicker = TEXT("战斗属性 · 暴击伤害倍率");
             const double Bonus = Model->CriticalStrikeEffect().CriticalDamageBonus;
+            const double HunterCritDmg = UHK416SilentHunterPulseComponent::CritDamageBonusFor(Model->RuntimePawn());
+            const double BaseCritBonus = FMath::Max(0.0, Bonus - HunterCritDmg);
             Out.Breakdown.Add({ TEXT("基础暴击倍率"), TEXT("1.00×"), ColdSteelStatusTooltip::ERowTone::Neutral });
-            Out.Breakdown.Add({ TEXT("暴击技能与装备暴击伤害"), FString::Printf(TEXT("+%.0f%%"), Bonus * 100.0), ColdSteelStatusTooltip::ERowTone::Positive });
+            Out.Breakdown.Add({ TEXT("暴击技能与装备暴击伤害"), FString::Printf(TEXT("+%.0f%%"), BaseCritBonus * 100.0), ColdSteelStatusTooltip::ERowTone::Positive });
+            if (HunterCritDmg > 0.001) Out.Breakdown.Add({ TEXT("寂静猎手 · 现身"), FString::Printf(TEXT("+%.0f%%"), HunterCritDmg * 100.0), ColdSteelStatusTooltip::ERowTone::Gold });
             Out.Formulas.Add(TEXT("暴击倍率 = 1 + 暴击伤害加成；随机暴击与要害命中只应用一次，步枪要害倍率独立相乘。"));
             return;
         }
@@ -396,6 +404,8 @@ void ColdSteelStatusTooltip::BuildSpec(
             {
                 Out.Breakdown.Add({ TEXT("魔力紫水晶（20层）"), FString::Printf(TEXT("+%.0f%%"), (Am->MoveSpeedMultiplier() - 1.f) * 100.f), ColdSteelStatusTooltip::ERowTone::Gold });
             }
+            const float HunterMoveMul = UHK416SilentHunterPulseComponent::MoveSpeedMultiplierFor(Model->RuntimePawn());
+            if (HunterMoveMul > 1.001f) Out.Breakdown.Add({ TEXT("寂静猎手 · 猎手"), FString::Printf(TEXT("+%.0f%%"), (HunterMoveMul - 1.f) * 100.f), ColdSteelStatusTooltip::ERowTone::Gold });
             Out.Formulas.Add(TEXT("读取角色当前步行/冲刺配置上限并乘持械与饮品倍率；不含滑铲、开镜或过渡状态。"));
             return;
         }
@@ -534,6 +544,8 @@ void ColdSteelStatusTooltip::BuildSpec(
             {
                 Out.Breakdown.Add({ TEXT("魔力紫水晶（20层）"), FString::Printf(TEXT("+%.0f%%"), (Am->MoveSpeedMultiplier() - 1.f) * 100.f), ColdSteelStatusTooltip::ERowTone::Gold });
             }
+            const float HunterMoveMul = UHK416SilentHunterPulseComponent::MoveSpeedMultiplierFor(Model->RuntimePawn());
+            if (HunterMoveMul > 1.001f) Out.Breakdown.Add({ TEXT("寂静猎手 · 猎手"), FString::Printf(TEXT("+%.0f%%"), (HunterMoveMul - 1.f) * 100.f), ColdSteelStatusTooltip::ERowTone::Gold });
             Out.Formulas.Add(TEXT("综合手枪精通提速、机枪持械减速、食物饮品与武器改造移速增益后的最终移动倍率。"));
             return;
         }

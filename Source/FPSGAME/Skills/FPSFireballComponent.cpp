@@ -28,6 +28,7 @@
 #include "FPSSanctuaryDomainComponent.h"
 #include "FPSFireMagicComponent.h"
 #include "../Weapons/RuneOrbBladesComponent.h"
+#include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "FPSCastingMeshComponent.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
@@ -392,6 +393,7 @@ void UFPSFireballComponent::LaunchAtContact()
         return;
     }
     if(!IsPrepared())return;
+    UHK416SilentHunterPulseComponent::NotifyOffensiveActionForActor(Player);
     Active->Launch();
     if(auto* M=Model())M->NotifyMagicReleased();
     bLaunchCommitted=true;bQueuedLaunch=false;

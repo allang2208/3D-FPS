@@ -13,6 +13,7 @@
 #include "A762WeaponAssets.h"
 #include "A762Amethyst.h"
 #include "M4EnergyAccelerator.h"
+#include "HK416HeavyHydraulic.h"
 #include "LMG201WeaponAssets.h"
 #include "PKMLowpolyWeaponAssets.h"
 #include "ASH12WeaponAssets.h"
@@ -288,7 +289,8 @@ void UFPSWeaponFXComponent::OnShotAtMuzzle(bool bADS,const FTransform& ShotMuzzl
     if(RedRidgeEnd)
     {
         if(!WeaponTracerStyle::IsBeam(Style))Style=WeaponTracerStyle::FromMesh(WorldGunDefinition,WeaponMesh);
-        const bool bM4EnergyRailOverride = (Style==EWeaponTracerStyle::EMRail) && M4EnergyAccelerator::InstalledOn(WeaponMesh);
+        const bool bM4EnergyRailOverride = (Style==EWeaponTracerStyle::EMRail)
+            && (M4EnergyAccelerator::InstalledOn(WeaponMesh) || HK416HeavyHydraulic::InstalledOn(WeaponMesh));
         if(WeaponTracerStyle::IsBeam(Style) && !bM4EnergyRailOverride)SpawnRedRidgeBeam(ShotMuzzle.GetLocation(),*RedRidgeEnd,ShotAge,Style);
     }
     if(bAmethystMuzzle)

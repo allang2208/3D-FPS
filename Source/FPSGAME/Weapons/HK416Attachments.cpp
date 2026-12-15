@@ -1,5 +1,6 @@
 #include "HK416Attachments.h"
 #include "HK416WeaponAssets.h"
+#include "HK416HeavyHydraulic.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -30,6 +31,9 @@ UStaticMeshComponent* HK416Attachments::Configure(AActor* Owner, USkeletalMeshCo
         Existing->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Existing->SetCastShadow(false);
         Existing->bReceivesDecals = false;
+        Existing->bVisibleInRayTracing = false;
+        Existing->bAffectDistanceFieldLighting = false;
+        Existing->bAffectDynamicIndirectLighting = false;
         Existing->SetFirstPersonPrimitiveType(Host->FirstPersonPrimitiveType);
         Existing->SetOnlyOwnerSee(Host->bOnlyOwnerSee);
         Existing->RegisterComponent();
@@ -37,7 +41,18 @@ UStaticMeshComponent* HK416Attachments::Configure(AActor* Owner, USkeletalMeshCo
     else Existing->AttachToComponent(Host, FAttachmentTransformRules::KeepRelativeTransform, Bone);
     Existing->EmptyOverrideMaterials();
     Existing->SetStaticMesh(Mesh);
-    Existing->SetRelativeTransform(ReferenceMount(Host, Bone));
+    FTransform Mount = ReferenceMount(Host, Bone);
+    const bool bMuzzlePart = (Part == TEXT("suppressor") || Part == TEXT("tactical_suppressor") || Part == TEXT("brake"));
+    if (bMuzzlePart && HK416HeavyHydraulic::InstalledOn(Host))
+    {
+        // Shift open-muzzle attachments forward along SK_HK416_Manny RefPose bore axis (-Y) to seat flush on V5 long barrel!
+        const auto& Ref = Host->GetSkeletalMeshAsset()->GetRefSkeleton();
+        FTransform Bind = FTransform::Identity;
+        for (int32 I = Ref.FindBoneIndex(Bone); I != INDEX_NONE; I = Ref.GetParentIndex(I))
+            Bind = Bind * Ref.GetRefBonePose()[I];
+        Mount = FTransform(FQuat::Identity, FVector(0.f, -HK416HeavyHydraulic::BarrelExtensionCM, 0.f)).GetRelativeTransform(Bind);
+    }
+    Existing->SetRelativeTransform(Mount);
     Existing->SetVisibility(true);
     return Existing;
 }

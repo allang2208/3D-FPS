@@ -11,6 +11,10 @@
 #include "../Weapons/TangDaoGuardComponent.h"
 #include "../Weapons/M4EnergyAccelerator.h"
 #include "../Weapons/M4EnergyAcceleratorComponent.h"
+#include "../Weapons/HK416SilentHunter.h"
+#include "../Weapons/HK416SilentHunterPulseComponent.h"
+#include "../Weapons/HK416HeavyHydraulic.h"
+#include "../Weapons/HK416HeavyHydraulicComponent.h"
 #include "../Monsters/PoisonMaggotProjectile.h"
 #include "../Monsters/HandBrainFearComponent.h"
 #include "../Monsters/BoundCongregateCaptureComponent.h"
@@ -119,6 +123,51 @@ TArray<FStatusEffectView> UStatusEffectsComponent::Snapshot() const
     ? TEXT("当前已切至【蓄力齐射】待发态，长按左键蓄力 1.5 秒将消耗整匣子弹并爆发释放全部聚能加成。")
     : TEXT("持续时间无限；按 V 键切换为半自动模式并长按左键蓄力 1.5 秒即可一次性消耗整匣并爆发释放全部聚能增伤。"));
   Result.Add(MoveTemp(V));
+ }
+ if(const auto* SilentHunter=GetOwner()->FindComponentByClass<UHK416SilentHunterPulseComponent>())
+ {
+  if(const float StealthRem=SilentHunter->StealthRemainingSeconds(); StealthRem>0.f)
+  {
+   auto V=Definition(HK416SilentHunter::StatusHunterStealth);
+   V.Duration=HK416SilentHunter::HunterStealthDuration;
+   V.Remaining=StealthRem;
+   V.Stacks=-1;
+   Result.Add(MoveTemp(V));
+  }
+  if(const float EmergeRem=SilentHunter->EmergenceRemainingSeconds(); EmergeRem>0.f)
+  {
+   auto V=Definition(HK416SilentHunter::StatusHunterEmergence);
+   V.Duration=HK416SilentHunter::EmergenceDuration;
+   V.Remaining=EmergeRem;
+   V.Stacks=-1;
+   Result.Add(MoveTemp(V));
+  }
+ }
+ if(const auto* HeavyHyd=GetOwner()->FindComponentByClass<UHK416HeavyHydraulicComponent>())
+ {
+  if(const int32 Stacks=HeavyHyd->StabilizeStacks(); Stacks>0)
+  {
+   auto V=Definition(HK416HeavyHydraulic::StatusStabilize);
+   V.Stacks=Stacks;
+   V.Duration=HK416HeavyHydraulic::StabilizeDecaySeconds;
+   V.Remaining=HeavyHyd->StabilizeDecayRemainingSeconds();
+   const int32 RecoilPct=FMath::RoundToInt(Stacks*HK416HeavyHydraulic::RecoilReductionPerStack*100.f);
+   const int32 PenPct=FMath::RoundToInt(Stacks*HK416HeavyHydraulic::ArmorPenPerStack*100.f);
+   V.Description=FString::Printf(
+    TEXT("液压重锤重工系统核心被动：当前 %d/%d 层，后坐力 -%d%%、护甲穿透 +%d%%。每连续发射 %d 发叠加 1 层，停火 %.0f 秒逐层衰减。%s"),
+    Stacks,HK416HeavyHydraulic::MaxStabilizeStacks,RecoilPct,PenPct,
+    HK416HeavyHydraulic::ShotsPerStack,HK416HeavyHydraulic::StabilizeDecaySeconds,
+    HeavyHyd->IsStabilizeFrozen()?TEXT("【重穿模式激活中：当前层数持续时间已锁定不衰减】"):TEXT(""));
+   Result.Add(MoveTemp(V));
+  }
+  if(const float PierceRem=HeavyHyd->HeavyPierceRemainingSeconds(); PierceRem>0.f)
+  {
+   auto V=Definition(HK416HeavyHydraulic::StatusHeavyPierce);
+   V.Duration=HK416HeavyHydraulic::HeavyPierceDuration;
+   V.Remaining=PierceRem;
+   V.Stacks=-1;
+   Result.Add(MoveTemp(V));
+  }
  }
  if(const auto* Cadence=GetOwner()->FindComponentByClass<UBowCadenceComponent>();Cadence&&Cadence->Charges()>0)
  {

@@ -2,6 +2,8 @@
 #include "M24Attachments.h"
 #include "HK416Attachments.h"
 #include "HK416WeaponAssets.h"
+#include "HK416SilentHunter.h"
+#include "HK416HeavyHydraulic.h"
 #include "AR416Furniture.h"
 #include "LegendaryTacticalStock.h"
 #include "SniperSkeletonStock.h"
@@ -152,8 +154,10 @@ void AFPSGAMECharacter::SetGunsmithStock(const FString& Variant)
         bool HasFactorySection=false;
         for(const auto& Material:Asset->GetMaterials())HasFactorySection|=IsFactoryStock(Material.MaterialSlotName.ToString());
         if(!HasFactorySection){UE_LOG(LogTemp,Error,TEXT("TACTICAL_STOCK: factory section missing on %s"),*Asset->GetPathName());return;}
-        const FString StockAssetPath=(AKMSoviet::Matches(Rifle)&&AKMRedRidge::InstalledOn(Rifle)&&AKMRedRidge::PlateFreeStockPath(Variant))
-            ?FString(AKMRedRidge::PlateFreeStockPath(Variant)):LegendaryTacticalStock::MeshPath(ActiveInventoryWeaponDefinition);
+        const FString StockAssetPath=(HK416SilentHunter::InstalledOn(Rifle)||HK416HeavyHydraulic::InstalledOn(Rifle))
+            ?FString(HK416SilentHunter::LegendaryStockMeshPath)
+            :(AKMSoviet::Matches(Rifle)&&AKMRedRidge::InstalledOn(Rifle)&&AKMRedRidge::PlateFreeStockPath(Variant))
+                ?FString(AKMRedRidge::PlateFreeStockPath(Variant)):LegendaryTacticalStock::MeshPath(ActiveInventoryWeaponDefinition);
         auto* FittedStockMesh=LoadObject<UStaticMesh>(nullptr,*StockAssetPath);
         if(!FittedStockMesh){UE_LOG(LogTemp,Error,TEXT("TACTICAL_STOCK: fitted mesh missing for %s"),*ActiveInventoryWeaponDefinition);return;}
         if(!StockAttachment)
@@ -162,6 +166,7 @@ void AFPSGAMECharacter::SetGunsmithStock(const FString& Variant)
             StockAttachment->SetupAttachment(Rifle,TEXT("WPN_root"));
             StockAttachment->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             StockAttachment->SetCastShadow(false);StockAttachment->bReceivesDecals=false;
+            StockAttachment->bVisibleInRayTracing=false;StockAttachment->bAffectDistanceFieldLighting=false;StockAttachment->bAffectDynamicIndirectLighting=false;
             StockAttachment->RegisterComponent();
         }
         else StockAttachment->AttachToComponent(Rifle,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));

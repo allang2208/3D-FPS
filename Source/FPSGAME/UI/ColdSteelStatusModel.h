@@ -839,6 +839,8 @@ private:
     FColdSteelSkillDefinition QuickCombatSkill;
     FColdSteelSkillDefinition RuneBladesSkill;
     FColdSteelSkillDefinition StaffLightSkill;
+    FColdSteelSkillDefinition SilentHunterSkill;
+    FColdSteelSkillDefinition HK416HeavyPierceSkill;
     struct FFireballRewards { TMap<TWeakObjectPtr<AActor>,int64> Kills; AActor* Victim=nullptr; };
     FFireballRewards* ActiveFireballRewards=nullptr;
     TArray<FColdSteelProgressNotice> ProgressNotices;

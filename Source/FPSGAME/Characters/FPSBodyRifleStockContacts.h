@@ -6,6 +6,8 @@
 #include "../Weapons/A762Amethyst.h"
 #include "../Weapons/M4FrostArcane.h"
 #include "../Weapons/M4EnergyAccelerator.h"
+#include "../Weapons/HK416SilentHunter.h"
+#include "../Weapons/HK416HeavyHydraulic.h"
 
 // Generated from saved stock surfaces by read_stock_contacts.py.
 // WPN_root units (including the native FBX 100x scale), not wrist centimetres.
@@ -21,7 +23,7 @@ inline const FVector* Find(const FString& Mesh)
     static const FVector Stock2(0.0005566303,-0.2134929431,0.0290855213);
     if(Mesh==TEXT("/Game/Weapons/QBZ191/RearGrip20260913/SK_QBZ191_Manny.SK_QBZ191_Manny"))return &Stock2;
     static const FVector Stock3(-0.0000384494,-0.2684736883,0.0320686189);
-    if(Mesh==TEXT("/Game/Weapons/HK416/Reworked20260930/SK_HK416_Manny.SK_HK416_Manny"))return &Stock3;
+    if(Mesh==HK416SilentHunter::FactoryMeshPath||Mesh==HK416SilentHunter::MeshPath||Mesh==HK416HeavyHydraulic::MeshPath)return &Stock3;
     static const FVector Stock4(0.0032886810,-0.4581960469,0.0238314121);
     if(Mesh==TEXT("/Game/Weapons/ASH12/Surface20260919/SK_ASH12_Surface.SK_ASH12_Surface"))return &Stock4;
     static const FVector Stock5(0.0002206065,-0.3274466648,0.0351930975);

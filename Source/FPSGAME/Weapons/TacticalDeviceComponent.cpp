@@ -3,6 +3,8 @@
 #include "TacticalDeviceVariants.h"
 #include "HK416WeaponAssets.h"
 #include "HK416Attachments.h"
+#include "HK416SilentHunter.h"
+#include "HK416HeavyHydraulic.h"
 #include "G18WeaponAssets.h"
 #include "PitViper2011WeaponAssets.h"
 #include "LMG201Attachments.h"
@@ -252,13 +254,14 @@ void UTacticalDeviceComponent::Configure(const FString& Family,const FString& Re
     if(auto* Bipod=GetOwner()->FindComponentByClass<UWeaponBipodDeploymentComponent>())
         AddTickPrerequisiteComponent(Bipod);
     if(Body)Body->SetVisibility(false);
-    const bool Active=Enabled&&Rifle&&Rifle->GetSkeletalMeshAsset()&&(Variant==TEXT("laser")||Variant==TEXT("flashlight"));
+    const bool bSilentHunterBlocked=HK416SilentHunter::InstalledOn(Rifle)||HK416HeavyHydraulic::InstalledOn(Rifle);
+    const bool Active=!bSilentHunterBlocked&&Enabled&&Rifle&&Rifle->GetSkeletalMeshAsset()&&(Variant==TEXT("laser")||Variant==TEXT("flashlight"));
     SetComponentTickEnabled(Active);
     if(!Active)
     {
         // Match S12K's installed-only attachment manifest after removing a
         // tactical module. Temporary aiming/animation hiding happens elsewhere.
-        if((Family==TEXT("Saiga12K")||Family==TEXT("M24")||Family==TEXT("AKM"))&&Body)Body->SetStaticMesh(nullptr);
+        if((Family==TEXT("Saiga12K")||Family==TEXT("M24")||Family==TEXT("AKM")||bSilentHunterBlocked)&&Body)Body->SetStaticMesh(nullptr);
         return;
     }
     const bool RSH=Family==TEXT("RSH12");
@@ -599,7 +602,9 @@ void AFPSGAMECharacter::SetGunsmithTactical(const FString& Variant,const FString
         // Each installed device emits independently. Laser priority only affects
         // the numeric modifiers resolved by UGunsmithSystem::Calculate.
         const bool MountReady=(!IsM24Weapon()||(PrismHandstop&&PrismHandstop->GetStaticMesh()))
-            &&(!AKMSoviet::Matches(AKMViewmodel)||AKMBlackFalcon::InstalledOn(AKMViewmodel));
+            &&(!AKMSoviet::Matches(AKMViewmodel)||AKMBlackFalcon::InstalledOn(AKMViewmodel))
+            &&!HK416SilentHunter::InstalledOn(AKMViewmodel)
+            &&!HK416HeavyHydraulic::InstalledOn(AKMViewmodel);
         Device->Configure(Family,Id,AKMViewmodel,bInventoryWeaponReady&&MountReady,Opposite);
     };
     ConfigureSlot(TacticalDevice,Variant,false);

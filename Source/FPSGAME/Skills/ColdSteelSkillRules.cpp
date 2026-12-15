@@ -56,6 +56,7 @@ FColdSteelSkillDefinition ColdSteelSkills::LoadDefinition(FName Id)
     if(Id==TEXT("fireTornado")){D.Name=TEXT("火龙卷");D.Description=TEXT("仅装备法杖时可施放的中级火焰魔法。按绑定键在杖尖凝聚悬浮的旋转火旋风（最长 30 秒），再次点按或持法杖左键长按预览直线推进走廊，松手沿地面向前方直线放出火焰龙卷风。");D.Icon=TEXT("Skills/fire_tornado_cold_steel.png");D.ExperiencePerLevel=100;}
     if(Id==TEXT("quickCombat")){D.Name=TEXT("快速进战");D.Description=TEXT("按 F 以当前武器快速打击前方单个目标，造成少量伤害并击退，不附加眩晕。完整动作结束即可再次使用；技能成长降低体力消耗。快捷栏倒计时显示本次武器动作的剩余时间。");D.Icon=TEXT("Skills/quick_combat_placeholder.png");}
     if(Id==TEXT("runeBlades")){D.Name=TEXT("环绕飞剑");D.Description=TEXT("持符文长剑时按 G 唤出 4 把环绕身体的蓝色能量剑，最长驻留 30 秒；期间每按一次 G 随机发射一把朝向准星，命中造成（武器攻击＋魔法攻击）×1.2 的魔法伤害。全部发射或超时后进入 15 秒冷却。普通飞剑击杀减少魔法冷却 0.5 秒；装配金色符文后每枚有效命中减少魔法冷却 1 秒，击杀不重复结算。不影响武技及飞剑自身冷却。");D.Icon=TEXT("Skills/rune_orb_blades_cold_steel.png");}
+    if(Id==TEXT("silentHunter")){D.Name=TEXT("猎手");D.Description=TEXT("HK416 寂静猎手专属功能：击杀敌人储存 1 次发动次数（最多储存 3 次）。按 G 消耗 1 次进入 10 秒光学隐身（第一、三人称同步生效，移速 +20%，敌人失去视野），进入后立即开始 5 秒冷却；隐身期间不可再次进入。任意攻击或施法（发射）会立刻打破隐身并获得 5 秒「现身」爆发（攻击力 +50%、暴击伤害 +25%，重复获得刷新持续时间）。");D.Icon=TEXT("Skills/silent_hunter_stealth_cold_steel.png");}
     FString Json; TSharedPtr<FJsonObject> Root;
     if (!FFileHelper::LoadFileToString(Json, *(FPaths::ProjectContentDir()/TEXT("ColdSteelData/skills.json"))) ||
         !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Root) || !Root) return D;

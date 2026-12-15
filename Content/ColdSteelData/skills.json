@@ -172,6 +172,11 @@
     "icon": "Skills/rune_orb_blades_cold_steel.png",
     "description": "持符文长剑时按 G 唤出 4 把蓝色飞剑，最长驻留 30 秒；再次按 G 朝准星发射。伤害为（武器攻击＋魔法攻击）×1.2。全部发射或超时后进入 15 秒冷却。普通飞剑击杀减少魔法冷却 0.5 秒；装配金色符文后每枚有效命中减少魔法冷却 1 秒，击杀不重复结算。不影响武技及飞剑自身冷却。"
   },
+  "silentHunter": {
+    "name": "猎手",
+    "icon": "Skills/silent_hunter_stealth_cold_steel.png",
+    "description": "HK416「寂静猎手消音一体化系统」专属能力：击杀敌人储存 1 次发动次数（最多储存 3 次）。按 G 消耗 1 次主动进入 10 秒光学隐身（第一、三人称同步生效，移速 +20%，敌人失去视野），进入后立即开始 5 秒冷却；处于隐身状态期间不可再次进入。任意攻击或施法（发射）动作会立刻打破隐身并获得 5 秒「现身」增幅（攻击力 +50%、暴击伤害 +25%，重复获得刷新持续时间）。"
+  },
   "criticalStrike": {
     "name": "暴击",
     "description": "提高暴击伤害，幸运加成常驻。随机暴击或命中要害时生效，同一击不重复叠加。",
@@ -1279,5 +1284,10 @@
     "maxLevel": 10,
     "experiencePerLevel": 100,
     "source": "FPSGAME: Dedicated Cooking Life Skill separated from combat skills (2026-12-07)"
+  },
+  "hk416HeavyPierce": {
+    "name": "重穿模式",
+    "icon": "Skills/hk416_heavy_pierce_cold_steel.png",
+    "description": "HK416「液压重锤重工系统」专属能力：按 G 切换双联液压杆高冲程重击拍击，持续 15 秒（结束后进入 15 秒冷却）。期间「液压稳压」不减少持续时间，射速锁定 300 发/分钟，伤害 +500%，每发化为高动能加粗穿甲热弹：穿透 5 名目标、每发造成武器伤害 50% 的韧性伤害、命中已破韧目标时暴击伤害 +50%，并伴随近战重击命中音效与熔金弹道特效。"
   }
 }

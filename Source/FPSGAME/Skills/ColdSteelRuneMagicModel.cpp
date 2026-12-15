@@ -7,11 +7,14 @@
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "ColdSteelSpellCrafting.h"
 #include "../Weapons/Staff/StaffPendantEffects.h"
+#include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "Engine/GameInstance.h"
 
 void UColdSteelStatusModel::NotifyMagicReleased(FName SkillId)
 {
     auto* Pawn=RuntimePawn();
+    if(Pawn&&Pawn->HasAuthority())
+        UHK416SilentHunterPulseComponent::NotifyOffensiveActionForActor(Pawn);
     const auto* Item=Equipped();
     if(!Pawn||!Pawn->HasAuthority()||ActiveProductionTool()||!Item)return;
     const auto* Health=Pawn->FindComponentByClass<UFPSCombatHealthComponent>();

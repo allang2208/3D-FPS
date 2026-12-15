@@ -8,6 +8,8 @@
 #include "../Weapons/AKMBodyExterior.h"
 #include "../Weapons/M4FrostArcane.h"
 #include "../Weapons/M4EnergyAccelerator.h"
+#include "../Weapons/HK416SilentHunter.h"
+#include "../Weapons/HK416HeavyHydraulic.h"
 #include "Engine/GameInstance.h"
 #include "HAL/FileManager.h"
 #include "Misc/Paths.h"
@@ -31,7 +33,7 @@ int32 UColdSteelWeaponIconCatalogCommandlet::Main(const FString& Params)
     // back to a blank slot, or to artwork shot on another rig.
     // 生产材料（矿石／金属锭／石块）走 ColdSteelMaterialIcon.cpp 的拾取物通道；木材的
     // 目录图由 Tools/HarvestTimber/render_wood_log_icon.py 离线渲染成 1x2 竖幅，不在此列。
-    TArray<FString> Definitions=Requested.IsEmpty()?TArray<FString>{TEXT("ue_saiga12k"),TEXT("ue_m870"),TEXT("ue_super90"),TEXT("ue_svd"),TEXT("ue_svch"),TEXT("ue_m24"),TEXT("ue_m1911"),TEXT("ue_pit_viper2011"),TEXT("ue_g18"),TEXT("ue_akm"),TEXT("ue_a762"),TEXT("ue_lmg201"),TEXT("ue_m4a1"),TEXT("ue_m16a2"),TEXT("ue_ash12"),TEXT("ue_qbz191"),TEXT("ue_pkm_lowpoly"),TEXT("ue_m249"),TEXT("ue_dan_wesson715"),TEXT("ue_rune_sword"),TEXT("ue_frost_crystal_sword"),TEXT("ue_highland_claymore"),TEXT("ue_forged_steel_greatsword"),
+    TArray<FString> Definitions=Requested.IsEmpty()?TArray<FString>{TEXT("ue_saiga12k"),TEXT("ue_m870"),TEXT("ue_super90"),TEXT("ue_svd"),TEXT("ue_svch"),TEXT("ue_m24"),TEXT("ue_m1911"),TEXT("ue_pit_viper2011"),TEXT("ue_g18"),TEXT("ue_akm"),TEXT("ue_a762"),TEXT("ue_lmg201"),TEXT("ue_m4a1"),TEXT("ue_hk416"),TEXT("ue_m16a2"),TEXT("ue_ash12"),TEXT("ue_qbz191"),TEXT("ue_pkm_lowpoly"),TEXT("ue_m249"),TEXT("ue_dan_wesson715"),TEXT("ue_rune_sword"),TEXT("ue_frost_crystal_sword"),TEXT("ue_highland_claymore"),TEXT("ue_forged_steel_greatsword"),
         TEXT("ue_tang_dao"),TEXT("ue_kukri"),TEXT("ue_tactical_hatchet"),TEXT("ue_crystal_dagger"),TEXT("ue_wooden_buckler"),TEXT("ue_apprentice_staff"),TEXT("bow_frontier_compound"),TEXT("ue_mountain_backpack"),TEXT("stone"),TEXT("iron_ore"),TEXT("copper_ore"),TEXT("silver_ore"),TEXT("gold_ore"),TEXT("ironIngot"),TEXT("copperIngot"),TEXT("silverIngot"),TEXT("goldIngot")}:TArray<FString>{Requested};
     // A scoped authoring batch shares one studio and never loads a player profile.
     FString RequestedBatch;
@@ -74,6 +76,14 @@ int32 UColdSteelWeaponIconCatalogCommandlet::Main(const FString& Params)
                 TMap<FString,FString> BodyParts;BodyParts.Add(M4FrostArcane::Slot,BodyId);
                 if(FCString::Strcmp(BodyId,M4EnergyAccelerator::Id)==0)
                     BodyParts.Add(TEXT("magazine"),M4EnergyAccelerator::MagazineId);
+                if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT("_")+BodyId+TEXT(".png")),FString(),&BodyParts))++Failures;
+            }
+        }
+        if(PartOverrides.IsEmpty()&&FParse::Param(*Params,TEXT("WithBodyVariants"))&&Definition==HK416SilentHunter::Weapon)
+        {
+            for(const TCHAR* BodyId:{HK416SilentHunter::Id,HK416HeavyHydraulic::Id})
+            {
+                TMap<FString,FString> BodyParts;BodyParts.Add(HK416SilentHunter::Slot,BodyId);
                 if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT("_")+BodyId+TEXT(".png")),FString(),&BodyParts))++Failures;
             }
         }

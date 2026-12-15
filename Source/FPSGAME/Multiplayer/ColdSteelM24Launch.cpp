@@ -6,6 +6,7 @@
 #include "../Weapons/SniperSuppressorAssets.h"
 #include "../Weapons/WeaponShotNoise.h"
 #include "../Weapons/WeaponReloadStages.h"
+#include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 
@@ -38,6 +39,8 @@ void AColdSteelPlayerState::ServerRememberM24Launch_Implementation(APawn* Source
     const float Speed=Shooter->ProjectileSpeedCM*(Scale?FMath::Clamp(Scale->GetFloat(),.05f,10.f):1.f);
     Launch.Expires=Now+FMath::Clamp(Launch.TraceRange/FMath::Max(1.f,Speed)+1.f,1.f,60.f);
     WeaponShotNoise::Report(Shooter,Gun->Definition,Shooter->GetGunsmithMuzzle(),Shooter->IsMuzzleSuppressed());
+    if(auto* SHPulse=Shooter->FindComponentByClass<UHK416SilentHunterPulseComponent>())
+        SHPulse->BreakHunterStealthAuthority();
     ServerReportShotStamp_Implementation();
 }
 

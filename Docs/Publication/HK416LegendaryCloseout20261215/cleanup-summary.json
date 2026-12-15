@@ -1,0 +1,51 @@
+{
+  "batch": "HK416LegendaryCloseout20261215",
+  "executed_at": "2026-12-15 09:49:28",
+  "sha256_mismatches": 0,
+  "totals": {
+    "files": 93,
+    "bytes": 955777325,
+    "mb": 911.5,
+    "d_files": 1,
+    "d_bytes": 10530,
+    "d_mb": 0.01,
+    "f_files": 92,
+    "f_bytes": 955766795,
+    "f_mb": 911.49
+  },
+  "removed_empty_dirs_count": 7,
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\HK416LegendaryCloseout20261215",
+    "F": "F:\\FPSGAMEData\\trash\\HK416LegendaryCloseout20261215"
+  },
+  "full_manifest_local": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\HK416LegendaryCloseout20261215\\cleanup-manifest.json",
+  "categories": {
+    "abandoned_and_retired_concepts": {
+      "files": 8,
+      "mb": 10.26
+    },
+    "oneoff_scripts_and_caches": {
+      "files": 1,
+      "mb": 0.01
+    },
+    "qa_review_renders_and_sheets": {
+      "files": 70,
+      "mb": 78.12
+    },
+    "rebuildable_bake_caches": {
+      "files": 7,
+      "mb": 33.72
+    },
+    "superseded_blends_and_backups": {
+      "files": 7,
+      "mb": 789.4
+    }
+  },
+  "retained_editable_sources": [
+    "D:/FPS3D/FPSGAME/SourceAssets/{HK416SilentHunter_20261214,HK416HeavyHydraulic_20261214}/README.md",
+    "D:/FPS3D/FPSGAME/Tools/HK416SilentHunter_20261214/step{1a,1b,1c,2,3,4,5,6}_*.py",
+    "D:/FPS3D/FPSGAME/Tools/HK416HeavyHydraulic_20261214/step{1a,1b,2,3,4,5,6}_*.py",
+    "F:/FPSGAMEData/ArtProduction/HK416SilentHunter_20261214/{Blend/HK416_SilentHunter_V7_Editable.blend,Blend/HK416_SH_LegendaryTacticalStock_Editable.blend,Exports/*.fbx,Textures/*.png,IconsRaw/*.png,HunterSkillIcon_CyclesRaw.png,*receipt.json}",
+    "F:/FPSGAMEData/ArtProduction/HK416HeavyHydraulic_20261214/{Blend/HK416_HeavyHydraulic_V1_Editable.blend,Reference/ConceptF_ValkyrieHeavyIndustry.jpg,Exports/*.fbx,Textures/*.png,IconsRaw/*.png,HeavyPierceSkillIcon_CyclesRaw.png,*receipt.json}"
+  ]
+}

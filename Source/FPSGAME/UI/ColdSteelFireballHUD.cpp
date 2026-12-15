@@ -2,6 +2,8 @@
 #include "ColdSteelQuickSlot.h"
 #include "../Weapons/RuneOrbBladesComponent.h"
 #include "../Weapons/StarMarrowComponent.h"
+#include "../Weapons/HK416SilentHunterPulseComponent.h"
+#include "../Weapons/HK416HeavyHydraulicComponent.h"
 #include "../Weapons/Staff/StaffWeaponComponent.h"
 #include "Components/Border.h"
 #include "Components/Overlay.h"
@@ -34,11 +36,15 @@ void UColdSteelHUDWidget::RefreshQuickBar()
             CachedQuickBarBlades=OwningPawn?OwningPawn->FindComponentByClass<URuneOrbBladesComponent>():nullptr;
             CachedQuickBarStaff=OwningPawn?OwningPawn->FindComponentByClass<UStaffWeaponComponent>():nullptr;
             CachedQuickBarStarCharge=OwningPawn?OwningPawn->FindComponentByClass<UStarMarrowComponent>():nullptr;
+            CachedQuickBarSilentHunter=OwningPawn?OwningPawn->FindComponentByClass<UHK416SilentHunterPulseComponent>():nullptr;
+            CachedQuickBarHeavyHydraulic=OwningPawn?OwningPawn->FindComponentByClass<UHK416HeavyHydraulicComponent>():nullptr;
         }
         const auto* Blades=CachedQuickBarBlades.Get();
         const auto* Staff=CachedQuickBarStaff.Get();
         const auto* Charge=CachedQuickBarStarCharge.Get();
-        const bool bShow=(Blades&&Blades->SwordEquipped())||(Staff&&Staff->HasIlluminationSpecial())||(Charge&&Charge->IsEquipped());
+        const auto* SilentHunter=CachedQuickBarSilentHunter.Get();
+        const auto* HeavyHyd=CachedQuickBarHeavyHydraulic.Get();
+        const bool bShow=(Blades&&Blades->SwordEquipped())||(Staff&&Staff->HasIlluminationSpecial())||(Charge&&Charge->IsEquipped())||(SilentHunter&&SilentHunter->IsWeaponActiveForG())||(HeavyHyd&&HeavyHyd->IsWeaponActiveForG());
         const auto SlotVisible=bShow?ESlateVisibility::SelfHitTestInvisible:ESlateVisibility::Collapsed;
         const auto DividerVisible=bShow?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed;
         if(RuneBladesSlotSurface->GetVisibility()!=SlotVisible)

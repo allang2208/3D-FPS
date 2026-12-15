@@ -430,6 +430,8 @@ protected:
     float HipSpreadMultiplier=1.f;
     float ShotgunPelletSpreadMultiplier=1.f;
     bool bShotgunDuckbillInstalled=false;
+    bool bHK416SilentHunterInstalled=false;
+    bool bHK416HeavyHydraulicInstalled=false;
     int32 ADSHorizontalRecoilIndex=0;
     void RunMuzzleMigrationAudit();
     FWeaponHandling WeaponHandling;

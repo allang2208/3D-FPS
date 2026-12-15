@@ -16,6 +16,8 @@
 #include "A762Amethyst.h"
 #include "M4FrostArcane.h"
 #include "M4EnergyAccelerator.h"
+#include "HK416SilentHunter.h"
+#include "HK416HeavyHydraulic.h"
 
 enum class EGunsmithModificationTier : uint8 { Common, Special, Legendary };
 namespace ColdSteelModification
@@ -31,6 +33,9 @@ inline EGunsmithModificationTier Tier(const FString& Weapon,const FString& SlotK
     if (Weapon == A762EMRail::Weapon && SlotKey == A762EMRail::Slot && (Id == A762EMRail::Id || Id == A762Amethyst::Id))
         return EGunsmithModificationTier::Legendary;
     if (Weapon == M4FrostArcane::Weapon && SlotKey == M4FrostArcane::Slot && (Id == M4FrostArcane::Id || Id == M4EnergyAccelerator::Id))
+        return EGunsmithModificationTier::Legendary;
+    if (Weapon == HK416SilentHunter::Weapon && SlotKey == HK416SilentHunter::Slot
+        && (Id == HK416SilentHunter::Id || Id == HK416HeavyHydraulic::Id))
         return EGunsmithModificationTier::Legendary;
     if (Weapon == M4EnergyAccelerator::Weapon
         && ((SlotKey == TEXT("stock") && Id == M4EnergyAccelerator::StockId)

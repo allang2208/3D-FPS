@@ -10,6 +10,7 @@
 #include "../Weapons/MeleeGuardComponent.h"
 #include "../Weapons/RuneSwordGuardTuning.h"
 #include "../Weapons/WeaponBipodDeploymentComponent.h"
+#include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "Components/SceneComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/Controller.h"
@@ -255,7 +256,7 @@ float UFPSCharacterMovementComponent::GetMaxSpeed() const
     const auto* Electric=CharacterOwner?CharacterOwner->FindComponentByClass<UFPSElectricMagicComponent>():nullptr;
     const float StormSpeed=Electric?Electric->StormStrideMoveSpeedMultiplier():1.f;
     const float SanctuarySpeed=UFPSSanctuaryDomainComponent::MoveSpeedMultiplierFor(CharacterOwner);
-    return Super::GetMaxSpeed()*StormSpeed*SanctuarySpeed*(Status?Status->MovementMultiplier():1.f)*(Fear?FMath::Max(.01f,1.f-.33f*Fear->Stacks):1.f);
+    return Super::GetMaxSpeed()*StormSpeed*SanctuarySpeed*(Status?Status->MovementMultiplier():1.f)*(Fear?FMath::Max(.01f,1.f-.33f*Fear->Stacks):1.f)*UHK416SilentHunterPulseComponent::MoveSpeedMultiplierFor(CharacterOwner);
 }
 
 bool UFPSCharacterMovementComponent::StepUp(const FVector& GravDir, const FVector& Delta,

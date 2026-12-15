@@ -6,6 +6,9 @@
 #include "../Weapons/A762Amethyst.h"
 #include "../Weapons/M4EnergyAccelerator.h"
 #include "../Weapons/M4EnergyAcceleratorComponent.h"
+#include "../Weapons/HK416SilentHunterPulseComponent.h"
+#include "../Weapons/HK416HeavyHydraulic.h"
+#include "../Weapons/HK416HeavyHydraulicComponent.h"
 #include "../Weapons/Bow/EclipseBowMark.h"
 #include "../Weapons/PojunGrip.h"
 #include "../Weapons/Kukri/KukriWeaponComponent.h"
@@ -119,6 +122,7 @@ FColdSteelSkillShot ColdSteelSkills::StaffQuickStrike(const UColdSteelStatusMode
 
 FColdSteelSkillShot ColdSteelSkills::Snapshot(AActor* Shooter,const FColdSteelItem* Item,bool bFiredRound)
 {
+    UHK416SilentHunterPulseComponent::NotifyOffensiveActionForActor(Shooter);
     FColdSteelSkillShot Shot;
     if(const FColdSteelItem* Source=Item?Item:nullptr){Shot.ItemDefinition=Source->Definition;Shot.ItemInstance=Source->InstanceId;}
     // 联机：服务端上远端玩家的数值来源是影子档案，不是 GameInstance 单例（单例是主机的档）。
@@ -288,6 +292,8 @@ FColdSteelSkillShot ColdSteelSkills::Snapshot(AActor* Shooter,const FColdSteelIt
                         &&Installed.FindRef(A762Amethyst::Slot)==A762Amethyst::Id;
                     Shot.bM4EnergyAccelerator=M4EnergyAccelerator::IsInstalledParts(I->Definition,Installed);
                     Shot.ArmorPenetration=FMath::Clamp(Shot.ArmorPenetration+float(Stats.FirearmArmorPenetration),0.f,1.f);
+                    if(HK416HeavyHydraulic::IsInstalledParts(I->Definition,Installed))
+                        Shot.ArmorPenetration=FMath::Clamp(Shot.ArmorPenetration+UHK416HeavyHydraulicComponent::ArmorPenetrationBonusFor(Shooter),0.f,1.f);
                     Shot.CriticalDamageBonus+=float(Stats.FirearmCriticalDamageBonus);
                     Shot.FirearmCriticalStunSeconds=float(Stats.CriticalStunSeconds);
                 }
@@ -386,6 +392,7 @@ void ColdSteelSkills::NotifyKillByOwner(UGameInstance* GameInstance,AController*
     if(auto* Haste=Killer->FindComponentByClass<UFPSLightningHasteComponent>())Haste->ObserveKill(Victim);
     if(auto* Fire=Killer->FindComponentByClass<UFPSFireMagicComponent>())Fire->ObserveArmorKill(Victim);
     if(auto* Mark=Victim->FindComponentByClass<UIlluminationMarkComponent>())Mark->ObserveKill(Killer);
+    if(auto* SilentHunter=Killer->FindComponentByClass<UHK416SilentHunterPulseComponent>())SilentHunter->NotifyKillAuthority(Victim);
 }
 void ColdSteelSkills::GrantBerserkOnWeaponHit(AActor* Shooter,const FColdSteelSkillShot& Shot)
 {
@@ -403,7 +410,14 @@ float ColdSteelSkills::ApplyHit(AActor* Shooter,const FHitResult& Hit,float Dama
     if(PairedHeavy&&Shooter&&!Shooter->HasAuthority())
     {AColdSteelPlayerState::ForwardPairedHeavyHit(Shooter,Hit,Damage,Direction,Shot,*PairedHeavy);return 0.f;}
     // M3 联机：客户端命不本地结算，转发权威服务器（枪械/近战/法术共用此汇入点）。
-    if(Shooter&&!Shooter->HasAuthority()&&NetHitForward()&&NetHitForward()(Shooter,Hit,Damage,Direction,Shot))return 0.f;
+    if(Shooter&&!Shooter->HasAuthority()&&NetHitForward()&&NetHitForward()(Shooter,Hit,Damage,Direction,Shot))
+    {
+        if(Shot.bHK416HeavyPierce&&!Shot.bMelee&&!Shot.bMeleeStrike&&!Shot.bRicochet&&Hit.GetActor()
+            &&UFPSMeleeLightningComponent::IsEnemy(Hit.GetActor(),Shooter))
+            if(auto* HeavyHyd=Shooter->FindComponentByClass<UHK416HeavyHydraulicComponent>())
+                HeavyHyd->NotifyHeavyPierceEnemyHit(Hit.ImpactPoint,true);
+        return 0.f;
+    }
     if(Result)*Result={};
     // Same scope used by BowArrow: defer this victim's group alarm until the
     // actual damage/death result. A surviving victim still broadcasts normally.
@@ -505,6 +519,16 @@ float ColdSteelSkills::ApplyHit(AActor* Shooter,const FHitResult& Hit,float Dama
         if(AmethystShooter&&Contact.bKilled)
         {
             A762Amethyst::HandleBulletKill(AmethystShooter,M,Hit.GetActor());
+        }
+        if(Shot.bHK416HeavyPierce&&!Shot.bMelee&&!Shot.bMeleeStrike&&!Shot.bRicochet
+            &&Shooter->HasAuthority()&&(Applied>0.f||(Result?Result->bKilled:Receipt.bKilled))
+            &&Hit.GetActor()&&UFPSMeleeLightningComponent::IsEnemy(Hit.GetActor(),Shooter))
+        {
+            if(auto* HeavyHyd=Shooter->FindComponentByClass<UHK416HeavyHydraulicComponent>())
+            {
+                const auto* LocalPawn=Cast<APawn>(Shooter);
+                HeavyHyd->NotifyHeavyPierceEnemyHit(Hit.ImpactPoint,LocalPawn&&LocalPawn->IsLocallyControlled());
+            }
         }
         if(Shot.bM4EnergyAccelerator&&!Shot.bMelee&&!Shot.bMeleeStrike
             &&!Shot.bRicochet&&Shooter->HasAuthority()&&(Applied>0.f||(Result?Result->bKilled:Receipt.bKilled)))

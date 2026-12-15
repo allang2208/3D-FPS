@@ -3,6 +3,8 @@
 #include "M249WeaponAssets.h"
 #include "LMG201WeaponAssets.h"
 #include "HK416WeaponAssets.h"
+#include "HK416SilentHunter.h"
+#include "HK416HeavyHydraulic.h"
 #include "HK416Attachments.h"
 #include "CommonHK416Parts.h"
 #include "Engine/StaticMeshSocket.h"
@@ -44,6 +46,8 @@
 
 bool AFPSGAMECharacter::IsMuzzleSuppressed() const
 {
+    if((IsHK416Weapon() && bHK416SilentHunterInstalled) || HK416SilentHunter::InstalledOn(AKMViewmodel))
+        return true;
     if(MuzzleVariant==SniperSuppressorAssets::Zhiming)
         return SniperSuppressorAssets::SupportsZhiming(ActiveInventoryWeaponDefinition);
     return (IsM24Weapon()&&MuzzleVariant==TEXT("m24_factory_suppressor"))||MuzzleVariant==TEXT("true")||MuzzleVariant==TEXT("tactical_suppressor")||MuzzleVariant==TEXT("multi_caliber_suppressor")||((ActiveInventoryWeaponDefinition==TEXT("ue_svd")||ActiveInventoryWeaponDefinition==TEXT("ue_svch"))&&MuzzleVariant==TEXT("sniper_heavy_suppressor"))||(bUseASH12&&MuzzleVariant==TEXT("ash12_tactical_suppressor"))||(IsRSH12Weapon()&&MuzzleVariant==TEXT("rsh12_heavy_suppressor"))||((IsSuper90Weapon()||IsSaiga12KWeapon())&&MuzzleVariant==TEXT("shotgun_suppressor"));
@@ -252,8 +256,11 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
     }
     if (Variant == CommonHK416Parts::Suppressor)
     {
-        if (!bInventoryWeaponReady) { ConfigureMuzzleAttachment(TEXT("false")); return; }
-        if (MuzzleVariant == Variant && MuzzleAttachment && MuzzleAttachment->GetStaticMesh())
+        const bool bSilentHunterActive = IsHK416Weapon()
+            && ((AKMViewmodel && AKMViewmodel->GetSkeletalMeshAsset()) ? HK416SilentHunter::InstalledOn(AKMViewmodel) : bHK416SilentHunterInstalled);
+        if (!bInventoryWeaponReady || bSilentHunterActive)
+        { ConfigureMuzzleAttachment(TEXT("false")); return; }
+        if (!IsHK416Weapon() && MuzzleVariant == Variant && MuzzleAttachment && MuzzleAttachment->GetStaticMesh())
         { MuzzleAttachment->SetVisibility(true); return; }
         auto* SuppressorMesh = LoadObject<UStaticMesh>(nullptr, *CommonHK416Parts::MeshPath(ActiveInventoryWeaponDefinition, Variant));
         if (!SuppressorMesh) { UE_LOG(LogTemp, Error, TEXT("Multi-caliber suppressor: missing fitted part for %s"), *ActiveInventoryWeaponDefinition); return; }
@@ -283,7 +290,8 @@ void AFPSGAMECharacter::ConfigureMuzzleAttachment(const FString& Variant)
     }
     if (IsHK416Weapon())
     {
-        const bool Enabled=bInventoryWeaponReady&&(Variant==TEXT("true")||Variant==TEXT("tactical_suppressor")||Variant==TEXT("brake"));
+        const bool bSilentHunter=(AKMViewmodel && AKMViewmodel->GetSkeletalMeshAsset())?HK416SilentHunter::InstalledOn(AKMViewmodel):bHK416SilentHunterInstalled;
+        const bool Enabled=!bSilentHunter&&bInventoryWeaponReady&&(Variant==TEXT("true")||Variant==TEXT("tactical_suppressor")||Variant==TEXT("brake"));
         MuzzleAttachment=HK416Attachments::Configure(this,AKMViewmodel,MuzzleAttachment,Variant==TEXT("true")?TEXT("suppressor"):Variant,Enabled);
         HK416Attachments::FactorySections(AKMViewmodel,TEXT("FactoryMuzzle"),!Enabled);
         MuzzleVariant=Enabled?Variant:FString();
@@ -460,6 +468,10 @@ FTransform AFPSGAMECharacter::GetNativeMuzzleTransform(bool bVisual) const
             Forward=AKMViewmodel->GetSocketQuaternion(TEXT("WPN_SOCKET_Muzzle")).GetAxisY();
             if(FVector::DotProduct(Forward,FirstPersonCamera->GetForwardVector())<0)Forward=-Forward;
         }
+        if(HK416SilentHunter::InstalledOn(AKMViewmodel))
+            Position+=Forward*HK416SilentHunter::MuzzleForwardOffsetCM;
+        else if(HK416HeavyHydraulic::InstalledOn(AKMViewmodel))
+            Position+=Forward*HK416HeavyHydraulic::MuzzleForwardOffsetCM;
     }
     return FTransform(Forward.Rotation(),Position);
 }

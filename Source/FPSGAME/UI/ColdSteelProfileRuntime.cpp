@@ -243,6 +243,8 @@ void UColdSteelStatusModel::Initialize(FSubsystemCollectionBase& Collection)
     QuickCombatSkill=ColdSteelSkills::LoadDefinition(TEXT("quickCombat"));
     RuneBladesSkill=ColdSteelSkills::LoadDefinition(TEXT("runeBlades"));
     StaffLightSkill=ColdSteelSkills::LoadDefinition(TEXT("staffLight"));
+    SilentHunterSkill=ColdSteelSkills::LoadDefinition(TEXT("silentHunter"));
+    HK416HeavyPierceSkill=ColdSteelSkills::LoadDefinition(TEXT("hk416HeavyPierce"));
     ColdSteelSkills::Migrate(Current);ColdSteelSkillTree::Migrate(Current);
     FString Json; TSharedPtr<FJsonObject> Root;
     if(FFileHelper::LoadFileToString(Json,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData/items.json")))&&FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json),Root))
@@ -336,6 +338,8 @@ UColdSteelStatusModel* UColdSteelStatusModel::CreateEquipmentModel(const FColdSt
     Shadow->QuickCombatSkill=QuickCombatSkill;
     Shadow->RuneBladesSkill=RuneBladesSkill;
     Shadow->StaffLightSkill=StaffLightSkill;
+    Shadow->SilentHunterSkill=SilentHunterSkill;
+    Shadow->HK416HeavyPierceSkill=HK416HeavyPierceSkill;
     Shadow->Publish(Profile);
     Shadow->bPersistenceBlocked=true;
     Shadow->bNetShadowProfile=true;

@@ -1,5 +1,6 @@
 #include "MonsterAIController.h"
 #include "MonsterTargeting.h"
+#include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "../WorldGeneration/VillageDefenseCombat.h"
 #include "WildlifeSubsystem.h"
 #include "../WorldGeneration/ChapelShrine.h"
@@ -92,6 +93,8 @@ bool AMonsterAIController::CanHuntArtisans() const
 }
 bool AMonsterAIController::IsCombatOpponent(const APawn* Candidate) const
 {
+ if(Candidate && Candidate->IsPlayerControlled() && UHK416SilentHunterPulseComponent::IsStealthedActor(Candidate))
+  return false;
  return MonsterTargeting::IsLivingOpponent(Candidate)&&(Candidate->IsPlayerControlled()||CanHuntArtisans());
 }
 UMonsterCombatComponent* AMonsterAIController::Combat() const{return GetPawn()?GetPawn()->FindComponentByClass<UMonsterCombatComponent>():nullptr;}

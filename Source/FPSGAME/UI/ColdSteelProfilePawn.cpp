@@ -24,6 +24,8 @@
 #include "../Weapons/WeaponReloadStages.h"
 #include "../Weapons/PistolDualWieldComponent.h"
 #include "../Weapons/RuneOrbBladesComponent.h"
+#include "../Weapons/HK416SilentHunterPulseComponent.h"
+#include "../Weapons/HK416HeavyHydraulicComponent.h"
 #include "../Skills/ColdSteelSkillRules.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
 #include "../WeaponWeatherStateComponent.h"
@@ -195,7 +197,11 @@ void UColdSteelStatusModel::ReduceAllAbilityCooldowns(float Seconds)
     Current.ShieldThrowCooldown=FMath::Max(0.f,Current.ShieldThrowCooldown-Seconds);
     SyncMartialCooldowns();
     if(CurrentPawn.IsValid())
+    {
         if(auto* Blades=CurrentPawn->FindComponentByClass<URuneOrbBladesComponent>())Blades->ReduceCooldown(Seconds);
+        if(auto* SilentHunter=CurrentPawn->FindComponentByClass<UHK416SilentHunterPulseComponent>())SilentHunter->ReduceCooldown(Seconds,true);
+        if(auto* HeavyHyd=CurrentPawn->FindComponentByClass<UHK416HeavyHydraulicComponent>())HeavyHyd->ReduceCooldown(Seconds,true);
+    }
 }
 
 void UColdSteelStatusModel::ReduceMartialCooldowns(float Seconds)

@@ -7,6 +7,7 @@
 #include "../Weapons/AKMBodyExterior.h"
 #include "../Weapons/A762EMRail.h"
 #include "../Weapons/M4FrostArcane.h"
+#include "../Weapons/HK416SilentHunter.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -46,6 +47,7 @@ void UM4GunsmithWidget::SetStandaloneItem(const FColdSteelItem& Item)
     AKMBodyExterior::Apply(Rig->AKMViewmodel,Parts.FindRef(AKMRedRidge::Slot));
     A762EMRail::Apply(Rig->AKMViewmodel,Parts.FindRef(A762EMRail::Slot));
     M4FrostArcane::Apply(Rig->AKMViewmodel,Parts.FindRef(M4FrostArcane::Slot));
+    HK416SilentHunter::Apply(Rig->AKMViewmodel,Parts.FindRef(HK416SilentHunter::Slot));
     Rig->SetGunsmithHandstop(Parts.FindRef(Item.Definition==TEXT("ue_m24")?TEXT("body"):TEXT("underbarrel")));
     Rig->SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));Rig->SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));Rig->SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));Rig->SetGunsmithStock(Parts.FindRef(TEXT("stock")));Rig->SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),G->Weapon(Item.Definition),Parts.FindRef(TEXT("grip_body")));Rig->SetGunsmithTactical(Parts.FindRef(TEXT("tactical")),Parts.FindRef(TEXT("tactical_secondary")));Rig->UpdateFoldingSights(1.f);
     Rig->SetGunsmithBipod(Parts.FindRef(TEXT("bipod")));

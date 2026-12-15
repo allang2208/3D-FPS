@@ -12,8 +12,11 @@ inline constexpr const TCHAR* MeshPath = TEXT("/Game/Weapons/HK416/Reworked20260
 inline constexpr const TCHAR* WetMaterialsPath = TEXT("/Game/Weapons/HK416/Reworked20260930/DA_HK416_WetMaterials");
 inline bool Matches(const USkeletalMeshComponent* Component)
 {
-    return Component && Component->GetSkeletalMeshAsset()
-        && Component->GetSkeletalMeshAsset()->GetPathName().StartsWith(TEXT("/Game/Weapons/HK416/Reworked20260930/"));
+    if (!Component || !Component->GetSkeletalMeshAsset()) return false;
+    const FString Path = Component->GetSkeletalMeshAsset()->GetPathName();
+    return Path.StartsWith(TEXT("/Game/Weapons/HK416/Reworked20260930/"))
+        || Path.StartsWith(TEXT("/Game/Weapons/HK416/SilentHunter_20261214/"))
+        || Path.StartsWith(TEXT("/Game/Weapons/HK416/HeavyHydraulic_20261214/"));
 }
 inline FString AnimationPath(const TCHAR* Clip, const TCHAR* Family = TEXT("base"))
 {

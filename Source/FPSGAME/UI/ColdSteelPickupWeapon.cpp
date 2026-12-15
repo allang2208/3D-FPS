@@ -11,6 +11,7 @@
 #include "../Weapons/AKMRedRidge.h"
 #include "../Weapons/A762EMRail.h"
 #include "../Weapons/M4FrostArcane.h"
+#include "../Weapons/HK416SilentHunter.h"
 #include "../Weapons/AKMBodyExterior.h"
 #include "PreviewScene.h"
 #include "Components/BoxComponent.h"
@@ -54,6 +55,7 @@ bool AColdSteelPickup::AssembleWorldGun(const FColdSteelItem& Item,UGameInstance
     AKMBodyExterior::Apply(Source,Parts.FindRef(AKMRedRidge::Slot));
     A762EMRail::Apply(Source,Parts.FindRef(A762EMRail::Slot));
     M4FrostArcane::Apply(Source,Parts.FindRef(M4FrostArcane::Slot));
+    HK416SilentHunter::Apply(Source,Parts.FindRef(HK416SilentHunter::Slot));
     ApplyUnderbarrel(Rig,Parts.FindRef(Item.Definition==TEXT("ue_m24")?TEXT("body"):TEXT("underbarrel")));Rig->SetGunsmithBipod(Parts.FindRef(TEXT("bipod")));Rig->SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));Rig->SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));Rig->SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));Rig->SetGunsmithStock(Parts.FindRef(TEXT("stock")));Rig->SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),Context.GetSubsystem<UGunsmithSystem>()->Weapon(Item.Definition),Parts.FindRef(TEXT("grip_body")));Rig->SetGunsmithTactical(Parts.FindRef(TEXT("tactical")),Parts.FindRef(TEXT("tactical_secondary")));Rig->UpdateFoldingSights(1);
     // Keep the complete visual recipe, including parts omitted by the old pickup path.
     Rig->SetSuper90Speedloader((Item.Definition==TEXT("ue_super90")||Item.Definition==TEXT("ue_m870"))

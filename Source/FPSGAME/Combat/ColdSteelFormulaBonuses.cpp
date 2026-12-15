@@ -16,6 +16,7 @@
 #include "../Weapons/MeleeWeaponStats.h"
 #include "../Weapons/Spellbook/SpellbookFocusMana.h"
 #include "../Weapons/A762AmethystComponent.h"
+#include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "../Dungeons/DungeonRunSubsystem.h"
 namespace
 {
@@ -271,7 +272,7 @@ double UColdSteelStatusModel::DungeonEffect(FName Key)const
 }
 double UColdSteelStatusModel::AdjustCombatStat(FName Key,double Value)const
 {
-    if(Key==TEXT("atk"))Value=std::floor(Value*(1+SetEffect(TEXT("atk"))));
+    if(Key==TEXT("atk"))Value=std::floor(Value*(1+SetEffect(TEXT("atk")))*double(UHK416SilentHunterPulseComponent::AttackMultiplierFor(this)));
     if(Key==TEXT("crit"))
     {
         Value+=SetEffect(TEXT("crit"))+DungeonEffect(TEXT("critChanceFlat"))+FoodCritRateBonusPercent();
@@ -280,7 +281,7 @@ double UColdSteelStatusModel::AdjustCombatStat(FName Key,double Value)const
     if(Key==TEXT("matk"))
     {
         const double WeaponMagicAttack=ColdSteelMelee::EquippedModifiers(this).MagicAttack;
-        Value=std::floor(Value*(1.+EquipmentBonus(TEXT("magicAttackPercent"))+SetEffect(TEXT("magicAttack")))*WeaponMagicAttack);
+        Value=std::floor(Value*(1.+EquipmentBonus(TEXT("magicAttackPercent"))+SetEffect(TEXT("magicAttack")))*WeaponMagicAttack*double(UHK416SilentHunterPulseComponent::AttackMultiplierFor(this)));
     }
     if(Key==TEXT("def"))Value=std::floor(Value*(1+SetEffect(TEXT("defense"))));
     const FName Percent(*(Key.ToString()+TEXT("Percent")));

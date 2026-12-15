@@ -673,4 +673,6 @@ private:
     TSharedPtr<class SColdSteelVitalsGlyph> GunShieldGlyphWidget;
     FIntPoint DisplayedGunShield = FIntPoint(-1, -1);
     int32 DisplayedGunShieldMode = -1;
+    TWeakObjectPtr<const class UHK416SilentHunterPulseComponent> CachedQuickBarSilentHunter;
+    TWeakObjectPtr<const class UHK416HeavyHydraulicComponent> CachedQuickBarHeavyHydraulic;
 };

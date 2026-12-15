@@ -1,0 +1,110 @@
+{
+  "batch": "HK416LegendaryCloseout20261215",
+  "base_origin_main": "b68ca8de5",
+  "generated_at": "2026-12-15 10:00:29",
+  "note": "Host-shell integration files retained in compiled local D:/FPS3D/FPSGAME host because they sit on unpublished parallel refactors (FPSGAMECharacter split, ArtisanRefit, WeaponOwnershipPreloadSubsystem, ColdSteelQuickSlot UI v2). Exact SHA-256 recorded for zero-conflict merge once parallel bases land on origin/main.",
+  "host_files": [
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacter.cpp",
+      "size_bytes": 42829,
+      "sha256": "770ffe1a9482b1a2cc45692434dafcda7b2fa831f2d5df17d19d972bc16efdb4",
+      "role": "Construct & bind UHK416SilentHunterPulseComponent + UHK416HeavyHydraulicComponent (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterInput.cpp",
+      "size_bytes": 47325,
+      "sha256": "7e1319ac7c87269b67130cc9f51bc71e53bca0c9fdd2ee27bc9d9bf214759dea",
+      "role": "G-key active trigger for SilentHunter stealth & HeavyHydraulic heavy pierce + stealth break on offensive inputs (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterFiring.cpp",
+      "size_bytes": 56611,
+      "sha256": "b05e375a009255128d642f9e7ad39781c4c82c17f627f3b5a9db8b72b724165a",
+      "role": "HeavyHydraulic 300 RPM fire interval lock, stabilize recoil reduction, molten beam/hitspawn & SilentHunter firing pulse/stealth break (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterProfile.cpp",
+      "size_bytes": 32894,
+      "sha256": "8c1b1c385534e86a9b436400b0aba6741b209e1a79b32b97c6b58b4f71f8b58b",
+      "role": "HK416 body swap (SilentHunter/HeavyHydraulic), BareSkinV9 outfit refresh, stock/muzzle/tactical sync & G-slot refresh (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp",
+      "size_bytes": 44613,
+      "sha256": "8ad095baa73cb1698b73e7e7010b74f01c0a2cc1ed324bf7cf15d2f837257e5a",
+      "role": "Ignore previously pierced APawn/UMonsterCombatComponent bodies in LOS raycast for 5-target HeavyPierce penetration (parallel host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp",
+      "size_bytes": 46160,
+      "sha256": "7c23f32f57f56f0c27c2be8c7ea0b9711d32e06c4dbe9ecd09dcd42a0b8bb3a5",
+      "role": "Apply HeavyHydraulic 6.0x (+500%) HeavyPierce multiplier & melee-hit audio/toughness settlement on server authority (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Multiplayer/ColdSteelPlayerSpellCast.cpp",
+      "size_bytes": 33666,
+      "sha256": "77b01371abcc998637a6eb475200b6c45939255f97c30e4c945e8b19b7660a1b",
+      "role": "Break SilentHunter stealth authority on spell cast launch (parallel host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Monsters/FPSCombatHealthComponent.cpp",
+      "size_bytes": 30987,
+      "sha256": "3664e6934ff23aec1b62cbfd33985b6c351dad6232c2cda68c703ef8c5ae10ed",
+      "role": "Reset SilentHunter & HeavyHydraulic component state via HandleOwnerDeath() on player death (shared host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp",
+      "size_bytes": 60945,
+      "sha256": "6ad4935580d1dda1dc8e6f8144c1cae9d6d0e055010f80bf1f359302ad7dbbd7",
+      "role": "3P HK416 SilentHunter/HeavyHydraulic mesh, concentric Legendary stock & long-barrel muzzle attachment routing (shared host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyComponent.cpp",
+      "size_bytes": 42019,
+      "sha256": "f78e40a36bdfeb8d816395c0307b6437b01bdd61defe6f1bb3db42d326c38a44",
+      "role": "3P SilentHunter cloak material capture/apply refresh hooks on equipment rebuild (shared host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyActions.cpp",
+      "size_bytes": 56639,
+      "sha256": "caa8870cfc6b8f05b4b899cf04002705b5df4a9ebc86bd08d0fc0141906ec727",
+      "role": "Break SilentHunter stealth on 3P melee/action combat transitions (shared host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/GunsmithSystem.cpp",
+      "size_bytes": 67417,
+      "sha256": "46f5040be7af1cf1c0fd7cfd5a62a80c641886580d467962d08da3fb0f3dbfdf",
+      "role": "Evaluate SilentHunter & HeavyHydraulic body modifiers, blocked slots (muzzle/tactical) & HK416 body slot catalog (shared host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp",
+      "size_bytes": 40843,
+      "sha256": "cf0a983da1b711dcb9930e3f4342c26dcc0ef1703c1f0bb52702b07a9c4a266c",
+      "role": "Ownership preload for HK416 SilentHunter & HeavyHydraulic meshes, cloak/beam/textures & stock assets (parallel host subsystem)"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelQuickSlot.cpp",
+      "size_bytes": 52357,
+      "sha256": "7504780758ab6690747e062ef07409b4e6de748871a7d51fe63c3b8aa6d8ae36",
+      "role": "Fixed G-slot rendering for silentHunter (consumable-style 0..3 badge, 65% cooldown veil, stealth gold frame) & hk416HeavyPierce (15s active/15s CD) (parallel UI host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+      "size_bytes": 51035,
+      "sha256": "419cee554e4a18fb6e94b6c19f3e06e8bbd1554153b6351b7669d6ba0a5430f8",
+      "role": "Hide blocked tactical/muzzle tabs when HK416 SilentHunter or HeavyHydraulic body is installed (ArtisanRefit host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/UI/M4GunsmithSelectedDetails.cpp",
+      "size_bytes": 51909,
+      "sha256": "f21855c5400ead45e7b6f92e03cd07b6a4f5fd8d4d4d74d6d6cdf902faa0d0b2",
+      "role": "Gunsmith special-effect detail rows for SilentHunter & HeavyHydraulic passive/G-key modes (ArtisanRefit host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ArtisanRefitBench.cpp",
+      "size_bytes": 26574,
+      "sha256": "a1152fc1efd97aeab1ceddd10052e067431721e693ba090493ed0e5b4b9cd939",
+      "role": "Artisan bench preview swap & slot constraints for HK416 SilentHunter & HeavyHydraulic (ArtisanRefit host shell)"
+    }
+  ]
+}

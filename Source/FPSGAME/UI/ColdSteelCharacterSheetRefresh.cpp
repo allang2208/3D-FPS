@@ -24,6 +24,7 @@
 #include "../Weapons/MeleeWeaponStats.h"
 #include "../Weapons/Unarmed/UnarmedPunchTuning.h"
 #include "../Weapons/WeaponStatEvaluation.h"
+#include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "../WorldGeneration/NewPlayerTutorialSubsystem.h"
 #include "Blueprint/WidgetBlueprintLibrary.h"
 #include "Blueprint/WidgetTree.h"
@@ -658,7 +659,8 @@ void UColdSteelHUDWidget::RefreshCharacterSheet()
         SetCharacterValue(TEXT("reloadSpeed"), FString::Printf(TEXT("%.2f×"), TotalReloadMul));
         SetCharacterValue(TEXT("adsMul"), FString::Printf(TEXT("%.2f×"), StatusModel->ADSTimeMultiplier()));
         SetCharacterValue(TEXT("debuffDur"), FString::Printf(TEXT("%.2f×"), StatusModel->DebuffDurationMultiplier()));
-        const float MoveMul = StatusModel->PistolMovementMultiplier() * StatusModel->MachineGunMovementMultiplier() * StatusModel->FoodMoveSpeedMultiplier();
+        const float HunterMoveMul = UHK416SilentHunterPulseComponent::MoveSpeedMultiplierFor(Character);
+        const float MoveMul = StatusModel->PistolMovementMultiplier() * StatusModel->MachineGunMovementMultiplier() * StatusModel->FoodMoveSpeedMultiplier() * HunterMoveMul;
         SetCharacterValue(TEXT("moveMul"), FString::Printf(TEXT("%.2f×"), MoveMul));
     }
 
@@ -690,7 +692,7 @@ void UColdSteelHUDWidget::RefreshCharacterSheet()
             if (StatusHealthMeter) StatusHealthMeter->SetValue(0.f, false);
             SetCharacterValue(TEXT("hp"), TEXT("—"), false);
         }
-        const float FoodMoveScale = StatusModel ? StatusModel->FoodMoveSpeedMultiplier() : 1.f;
+        const float FoodMoveScale = (StatusModel ? StatusModel->FoodMoveSpeedMultiplier() : 1.f) * UHK416SilentHunterPulseComponent::MoveSpeedMultiplierFor(Character);
         SetCharacterValue(TEXT("moveSpeed"), FString::Printf(TEXT("%.1f m/s"), ReadFloatProp(Character, TEXT("WalkSpeed")) * FoodMoveScale / 100.f));
         SetCharacterValue(TEXT("moveSpeedDetail"), FString::Printf(TEXT("%.1f m/s"), ReadFloatProp(Character, TEXT("SprintSpeed")) * FoodMoveScale / 100.f));
     }

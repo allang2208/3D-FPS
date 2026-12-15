@@ -44,6 +44,8 @@
 #include "../Weapons/A762Amethyst.h"
 #include "../Weapons/M4FrostArcane.h"
 #include "../Weapons/M4EnergyAccelerator.h"
+#include "../Weapons/HK416SilentHunter.h"
+#include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/AKMBodyExterior.h"
 #include "../Weapons/M24Attachments.h"
 #include "../Weapons/M24Bipod.h"
@@ -287,6 +289,16 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
                 Add(M4FrostArcane::ImpactBurstMaterialPath,false);
                 continue;
             }
+            if(D==HK416SilentHunter::Weapon && Part.Key==HK416SilentHunter::Slot && Key==HK416SilentHunter::Id)
+            {
+                Add(HK416SilentHunter::MeshPath,true);
+                continue;
+            }
+            if(D==HK416HeavyHydraulic::Weapon && Part.Key==HK416HeavyHydraulic::Slot && Key==HK416HeavyHydraulic::Id)
+            {
+                Add(HK416HeavyHydraulic::MeshPath,true);
+                continue;
+            }
             if(D==AKMRedRidge::Weapon && Part.Key==AKMRedRidge::Slot && Key==AKMBlackFalcon::Id)
             {
                 Add(AKMBlackFalcon::MeshPath,true);
@@ -451,9 +463,15 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
             }
             if(Part.Key==TEXT("stock")&&Key==LegendaryTacticalStock::Part)
             {
-                Add(LegendaryTacticalStock::MeshPath(D),true);
+                Add((HK416SilentHunter::IsInstalledParts(D,Parts)||HK416HeavyHydraulic::IsInstalledParts(D,Parts))
+                    ?FString(HK416SilentHunter::LegendaryStockMeshPath)
+                    :LegendaryTacticalStock::MeshPath(D),true);
                 continue;
             }
+            if(HK416SilentHunter::BlocksSlot(Part.Key)&&HK416SilentHunter::IsInstalledParts(D,Parts))
+                continue;
+            if(HK416HeavyHydraulic::BlocksSlot(Part.Key)&&HK416HeavyHydraulic::IsInstalledParts(D,Parts))
+                continue;
             if(TacticalDeviceVariants::IsSlot(Part.Key)&&(TacticalDeviceVariants::SupportsSecondary(D)||D==Super90WeaponAssets::Definition||D==M870WeaponAssets::Definition))
             {
                 // The AKM modern chassis mounts M4-family rail clamps (TacticalDeviceComponent).

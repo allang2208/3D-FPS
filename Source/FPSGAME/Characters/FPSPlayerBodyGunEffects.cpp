@@ -11,6 +11,10 @@
 #include "../Weapons/M4FrostArcaneComponent.h"
 #include "../Weapons/M4EnergyAccelerator.h"
 #include "../Weapons/M4EnergyAcceleratorComponent.h"
+#include "../Weapons/HK416SilentHunter.h"
+#include "../Weapons/HK416HeavyHydraulic.h"
+#include "../Weapons/HK416HeavyHydraulicComponent.h"
+#include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "../Weapons/GunsmithSystem.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -197,6 +201,9 @@ bool UFPSPlayerBodyComponent::AcceptGunEvent(FFPSGunEvent& E)
         if(Style==EWeaponTracerStyle::Standard && Item && M4EnergyAccelerator::IsInstalledParts(Item->Definition,InstalledParts))
             if(const auto* Energy=Pawn?Pawn->FindComponentByClass<UM4EnergyAcceleratorComponent>():nullptr; Energy && Energy->IsSemiAutoMode())
                 Style=EWeaponTracerStyle::EMRail;
+        if(Style==EWeaponTracerStyle::Standard && Item && HK416HeavyHydraulic::IsInstalledParts(Item->Definition,InstalledParts))
+            if(const auto* HeavyHyd=Pawn?Pawn->FindComponentByClass<UHK416HeavyHydraulicComponent>():nullptr; HeavyHyd && HeavyHyd->IsHeavyPierceActive())
+                Style=EWeaponTracerStyle::EMRail;
         E.RedRidgeBeam.BeamStyle=static_cast<uint8>(Style);
         E.RedRidgeBeam.bPresent=E.Kind==EFPSGunEvent::Shot && E.Hand==0 && WeaponTracerStyle::IsBeam(Style)
             && !E.RedRidgeBeam.Position.ContainsNaN()
@@ -356,6 +363,16 @@ bool UFPSPlayerBodyComponent::PresentGunEvent(const FFPSGunEvent& E,float Age)
                 if(auto* Am=Character->FindComponentByClass<UA762AmethystComponent>())Am->NotifyShot();
             if(M4FrostArcane::InstalledOn(Mesh))
                 if(auto* Frost=Character->FindComponentByClass<UM4FrostArcaneComponent>())Frost->NotifyShot();
+            if(HK416SilentHunter::InstalledOn(Mesh))
+                if(auto* SHPulse=Character->FindComponentByClass<UHK416SilentHunterPulseComponent>())SHPulse->NotifyShot();
+            if(HK416HeavyHydraulic::InstalledOn(Mesh))
+                if(auto* HeavyHyd=Character->FindComponentByClass<UHK416HeavyHydraulicComponent>())
+                {
+                    const bool bHeavyPierceBeam = (RepStyle==EWeaponTracerStyle::EMRail);
+                    HeavyHyd->NotifyShotVisual(bHeavyPierceBeam);
+                    if(bHeavyPierceBeam && E.RedRidgeBeam.bPresent)
+                        HeavyHyd->SpawnHeavyPierceBeam(H.FX->ShotOrigin(), E.RedRidgeBeam.Position, Age, false);
+                }
             if(M4EnergyAccelerator::InstalledOn(Mesh))
                 if(auto* Energy=Character->FindComponentByClass<UM4EnergyAcceleratorComponent>())
                 {

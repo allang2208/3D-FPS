@@ -1,4 +1,6 @@
 #include "../Weapons/Kukri/KukriRelentlessComponent.h"
+#include "../Weapons/HK416SilentHunterPulseComponent.h"
+#include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/PojunGrip.h"
 #include "../Weapons/Kukri/KukriDecisiveComponent.h"
 #include "ColdSteelSkillRules.h"
@@ -76,7 +78,8 @@ FColdSteelSkillEffect UColdSteelStatusModel::CriticalStrikeEffect(int32 AtLevel)
     // critDamageBonus and are added in the weapon shot path). Set-level crit damage
     // is a separate five-piece effect.
     E.CriticalDamageBonus+=float(EquipmentBonus(TEXT("critDamageBonus"))+SetEffect(TEXT("critDamage")));
-    if(AtLevel<0)E.CriticalDamageBonus+=LightningHaste::CritDamageBonus(RuntimePawn());
+    if(AtLevel<0)E.CriticalDamageBonus+=LightningHaste::CritDamageBonus(RuntimePawn())
+        +UHK416SilentHunterPulseComponent::CritDamageBonusFor(RuntimePawn());
     return E;
 }
 FColdSteelSkillProgress UColdSteelStatusModel::PistolProgress() const
@@ -403,7 +406,9 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
         }
         // 武器暴击在防御前乘、法术暴击（CoreCombatFormula::CriticalDamage）在防御后乘：
         // 两者都是乘性、可交换，只在逐段取整上差 ≤1 点，因此不搬动这条链（会牵动削韧/回血口径）。
-        if(!Shot.bRicochet&&Prepared.Critical&&(Shot.CriticalDamageBonus+WagerBonus)>0)Amount*=1+Shot.CriticalDamageBonus+WagerBonus;
+        const float HeavyPierceBrokenCrit=(Shot.bHK416HeavyPierce&&!Shot.bRicochet&&Combat&&Combat->IsToughnessBroken())
+            ?HK416HeavyHydraulic::HeavyPierceBrokenCritDamageBonus:0.f;
+        if(!Shot.bRicochet&&Prepared.Critical&&(Shot.CriticalDamageBonus+WagerBonus+HeavyPierceBrokenCrit)>0)Amount*=1+Shot.CriticalDamageBonus+WagerBonus+HeavyPierceBrokenCrit;
         // The fifth valid enemy contact adds its card before scaling the entire damage panel.
         if(Shooter&&Shooter->HasAuthority()&&bAliveBefore&&Damage>0.f&&!Shot.bRicochet&&Shot.Dealer.Enabled
             &&UFPSMeleeLightningComponent::IsEnemy(Victim,Shooter))
@@ -518,7 +523,9 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
     const bool bExecutionerContact=Shot.bExecutionerBlade&&Shot.bMelee&&!Shot.bRicochet
         &&Shot.AttackForm==EMonsterAttackForm::Blade&&(Shot.AttackMeta&(0x40|0x80))==0;
     const MonsterToughness::FScopedForm FormScope(bExecutionerContact?EMonsterAttackForm::Blunt:Shot.AttackForm);
-    float FixedToughness=Shot.bMelee&&!Shot.bRicochet?MeleeToughness::FixedBaseFor(Shot.AttackMeta):-1.f;
+    const bool bHeavyPierceToughness=Shot.bHK416HeavyPierce&&!Shot.bMelee&&!Shot.bMeleeStrike&&!Shot.bRicochet;
+    float FixedToughness=Shot.bMelee&&!Shot.bRicochet?MeleeToughness::FixedBaseFor(Shot.AttackMeta):
+        (bHeavyPierceToughness?FMath::Max(0.f,Damage*HK416HeavyHydraulic::HeavyPierceToughnessDamageRatio):-1.f);
     // 目录未声明削韧的枪械整段关闭韧性通道（精英以上的韧性条同样按 0 倍率结算），
     // 受击端不累积韧性、不刷新削韧时钟，也不会被枪弹打破韧；生命伤害照常。
     // 目录声明 toughness_range_limited 的霰弹枪只保留有效射程内的那一部分命中。
@@ -533,7 +540,7 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
         bBeyondToughnessRange=EffectiveRangeCM<=0.f
             ||FVector::Dist(Hit.TraceStart,Hit.ImpactPoint)>EffectiveRangeCM;
     }
-    const bool bToughnessBlocked=bFirearmContact&&(!bFirearmToughness||bBeyondToughnessRange);
+    const bool bToughnessBlocked=bFirearmContact&&!bHeavyPierceToughness&&(!bFirearmToughness||bBeyondToughnessRange);
     // Damage-derived toughness already contains the pendant damage multiplier;
     // cancel it before applying the independent toughness multiplier.
     const float PendantToughness=PendantBonus.Y/(FixedToughness>=0.f?1.f:PendantBonus.X);
@@ -548,7 +555,7 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
         ToughnessScale=1.f;
     }
     auto ApplyToughness=[&](){return Combat?Combat->ApplyHitWithToughnessScale(ToughnessScale,ApplyDamage,FixedToughness,GuardToughnessBonus):ApplyDamage();};
-    float Applied=(Combat&&bFirearmWithoutStagger&&!Combat->UsesToughnessBar())?Combat->ApplyHitWithReactionScale(0.f,ApplyToughness):ApplyToughness();
+    float Applied=(Combat&&bFirearmWithoutStagger&&!bHeavyPierceToughness&&!Combat->UsesToughnessBar())?Combat->ApplyHitWithReactionScale(0.f,ApplyToughness):ApplyToughness();
     FWeaponDamageParts AppliedParts=WeaponHit.Mitigated.LimitedTo(Applied);
     if(PairedHeavy)
     {

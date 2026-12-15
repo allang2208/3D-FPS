@@ -6,6 +6,9 @@
 #include "../Weapons/M4FrostArcane.h"
 #include "../Weapons/M4EnergyAccelerator.h"
 #include "../Weapons/M4EnergyAcceleratorComponent.h"
+#include "../Weapons/HK416SilentHunterPulseComponent.h"
+#include "../Weapons/HK416HeavyHydraulic.h"
+#include "../Weapons/HK416HeavyHydraulicComponent.h"
 #include "../Weapons/SniperSuppressorAssets.h"
 #include "../Weapons/WeaponShotNoise.h"
 #include "../Weapons/TubeShotgunAssets.h"
@@ -23,6 +26,8 @@ double AColdSteelPlayerState::FastestAuthorityFireInterval(const AFPSGAMECharact
     if(!Pawn)return .01;
     // Base stats and turbo entitlement are authoritative; remote trigger-held
     // and ramp presentation clocks are not. Admit the fastest allowed endpoint.
+    if(Pawn->IsHK416Weapon()&&UHK416HeavyHydraulicComponent::IsHeavyPierceActiveFor(Pawn))
+        return static_cast<double>(HK416HeavyHydraulic::HeavyPierceFireInterval)*0.92;
     const auto& Ramp=Pawn->TurboRampParams;
     const double Turbo=FMath::Min(ColdSteelCombat::TurboIntervalMultiplier(Ramp,0.),
         ColdSteelCombat::TurboIntervalMultiplier(Ramp,Ramp.Seconds));
@@ -88,7 +93,14 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
     if(bEnergySemi&&EnergyComp&&!EnergyComp->ValidateAndConsumeServerCharge(Now))
         return;
     GenericLaunchTokens-=1.f;
+    if(auto* SHPulse=Pawn->FindComponentByClass<UHK416SilentHunterPulseComponent>())
+        SHPulse->BreakHunterStealthAuthority();
+    const bool bHeavyHydBody=HK416HeavyHydraulic::IsInstalledParts(Item->Definition,Installed);
+    auto* HeavyHydComp=bHeavyHydBody?Pawn->FindComponentByClass<UHK416HeavyHydraulicComponent>():nullptr;
+    const bool bHeavyPierceShot=HeavyHydComp&&HeavyHydComp->IsHeavyPierceActive();
+    if(HeavyHydComp)HeavyHydComp->NotifyShotAuthority();
     auto& Launch=GenericLaunches.Add(Sequence);
+    Launch.bHK416HeavyPierce=bHeavyPierceShot;
     Launch.Item=*Item;Launch.Item.Magazine=Available;Launch.Pawn=Pawn;Launch.Sequence=Sequence;Launch.Rounds=Rounds;Launch.At=Now;
     if(bEnergySemi&&EnergyComp)
     {
@@ -97,7 +109,7 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
         EnergyComp->MulticastPlayDischargeBurst(Launch.EnergyChargeStacks);
     }
     Launch.ReadyAt=Now+Interval;GenericLaunchReadyAt=Launch.ReadyAt;
-    if(Item->Definition==AKMRedRidge::Weapon&&Installed.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id)
+    if((Item->Definition==AKMRedRidge::Weapon&&Installed.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id) || bHeavyPierceShot)
     {
         Launch.Trajectory=MakeShared<FGunTrajectory>();
         CaptureGunTrajectory(*Launch.Trajectory,Pawn,*Item,Interval);
@@ -129,7 +141,10 @@ void AColdSteelPlayerState::CaptureGunTrajectory(FGunTrajectory& Trajectory,AFPS
     Trajectory.TraceRange=Shooter->TraceDistance;
     Trajectory.EffectiveRange=Shooter->EffectiveWeaponRangeCM;
     Trajectory.Interval=Interval;
-    Trajectory.MaxTargets=1+FMath::Max(0,ColdSteelCombat::Snapshot(Shooter,&Item).Piercing);
+    int32 BonusPierce = 0;
+    if (Item.Definition == HK416HeavyHydraulic::Weapon && UHK416HeavyHydraulicComponent::IsHeavyPierceActiveFor(Shooter))
+        BonusPierce = HK416HeavyHydraulic::HeavyPiercePenetrationTargets;
+    Trajectory.MaxTargets=1+FMath::Max(0,ColdSteelCombat::Snapshot(Shooter,&Item).Piercing)+BonusPierce;
 }
 
 const AColdSteelPlayerState::FGunTrajectory* AColdSteelPlayerState::FindGunTrajectory(const FColdSteelNetHitReport& Report,const APawn* Pawn) const

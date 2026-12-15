@@ -33,8 +33,9 @@
    - 关键状态切换是否调用 `ForceNetUpdate()`？同时避免空载/停泊状态每帧无条件 `ForceNetUpdate()` 或高频刷脏复制结构体。
    - **客机工坊结算防 2s `TickUpload` 覆写**：客机发起的权威扣料/产菜/解锁/扣魂 RPC（如烹饪/磨粉），服务端修改档案后必须递进 `CampfireInventoryRevision++`、记入 `ServerSoulDebits`、走 `CommitWorkshopCheckpoint` 并立即 `bServerDirty + bForceOwnerMirror + TickShadowMirror(0.f) + ForceNetUpdate()`，避免客机周期上传把新产物覆写丢失。
    - **长时世界时钟工坊防 RPC 洪泛**：挂在 `FColdSteelProfile` 上随 `AFPSWeatherManager` 逐秒推进的进度字段（如 `FlourMillJob.ElapsedGameHours/LastClockGameHours`），必须在 `ColdSteelPlayerProfileSync::TickShadowMirror` 的 `WithoutFoodTime` 判脏快照中清零屏蔽，仅在状态跳变时刷脏并于服务端完成瞬间 `MarkGuestProfileDirty()`，且在 `SanitizeGuestProfile` 清洗越界值。
-   - **武器专属复制组件防串号与晚进幽灵特效**：核查武器 Buff/枪盾组件的 `OnRep_State` 是否存在远端代理（`SimulatedProxy`）回退读取本地 `GameInstance` 单例污染队友/本地 HUD；带修订号（`HitRevision/BreakRevision`）的瞬时音画事件是否用 `bReceivedInitialState` 抑制 `>1s` 历史重播；死亡清零是否走 `ApplyPlayerDeath()` 且不重刷 `ApplyColdSteelProfile()`。
-   - 详见 [ue5-multiplayer-netcode](../../../ue5-multiplayer-netcode/SKILL.md) 已有 36 条工程铁律。
+   - **武器专属复制组件防串号、多目标穿透与晚进幽灵特效**：核查武器 Buff/枪盾/主动模式组件的 `OnRep_State` 是否存在远端代理（`SimulatedProxy`）回退读取本地 `GameInstance` 单例或误触 `NotifyStatusTilesIfChanged` 污染队友/本地 HUD；带 0ms 预测的开关音是否以 `bLocalPredictedCuePlayed` 去双播、首包是否以 `bReceivedInitialState` 抑制历史/晚进幽灵音画；手持判定是否排除 `ActiveProductionTool()`；多目标穿透技能是否在 `ColdSteelGenericLaunch` 补齐 `Trajectory`（含 `+N` 穿透额度）并在 `ColdSteelPlayerHitValidation` LOS 忽略前置活体穿透目标；死亡清零是否走 `ApplyPlayerDeath()` 且不重刷 `ApplyColdSteelProfile()`。
+   - **复用 SoundWave `attenuation=null` 3D 防爆音**：凡复用近战/技能音频用于远端 3D `PlaySoundAtLocation`，必须核验原资产是否自带 `AttenuationSettings`，无则显式传入 GC 持有的 `Cached3DAttenuation`（`2400–2800 cm`）。
+   - 详见 [ue5-multiplayer-netcode](../../../ue5-multiplayer-netcode/SKILL.md) 已有 40 条工程铁律。
 
 ---
 
