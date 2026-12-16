@@ -1,0 +1,325 @@
+{
+  "encoding": "UTF-8, LF, trailing horizontal spaces removed, one final LF. Expand tabs to 4 columns for MineCavernRewardChest.cpp only.",
+  "files": {
+    "Source/FPSGAME/UI/ColdSteelIncineratorStorage.cpp": {
+      "basisSha256": "b4d9511f05e911edecc7fce7f981d82a67328e64d4b0ffc5518afab8b278cff9",
+      "resultSha256": "b50f5edebfb8d152256f1baee12263047724c0f0a263e9e4dedb9ce199d58f2b",
+      "hunks": 2
+    },
+    "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp": {
+      "basisSha256": "8a5874393b84edfb2126ec261ca4e8eee9a6b2957f1149d9414572705820b6d1",
+      "resultSha256": "d2631b1761f82c8d732bc22238df8aee0d1bb21080dc599bc4f2f4dc80a50cae",
+      "hunks": 3
+    },
+    "Source/FPSGAME/UI/ColdSteelInventoryTypes.h": {
+      "basisSha256": "bccd8fcb813b54b61a51a4e4294d03265a8a4c45c69e2d2746dfbda81ee9f586",
+      "resultSha256": "191b556f7b5228177c27d6cf65212c39e449c69f0f97cafd6f1da4d3325b2ab8",
+      "hunks": 3
+    },
+    "Source/FPSGAME/UI/ColdSteelStatusModel.h": {
+      "basisSha256": "bd7883ae6c9fd95e586502bb318345ea8ab349c8d8ba0a23b8febf58a49e07e6",
+      "resultSha256": "c5f1ad85d01cbf9cf76144669db569f5ad670a9ffab6641763a2203bfaccf4ee",
+      "hunks": 1
+    },
+    "Source/FPSGAME/UI/ColdSteelProfileLoading.cpp": {
+      "basisSha256": "c02d7e3d37c0799d261569815f8185948c69cbfbbe146f1e29fe9de5d505f058",
+      "resultSha256": "0dfe1d69f6e0d2818d6fd3d77089a4e2e25ab4494ad13e40e47336fe36a4bc0d",
+      "hunks": 9
+    },
+    "Source/FPSGAME/UI/ColdSteelProfileRuntime.cpp": {
+      "basisSha256": "f165b2c56994f7cb21a35ee6eefbacc19b544659204541bad352f83072e9986b",
+      "resultSha256": "79850785bf8d0da246a43c6fcfe9db383ac00ff2e9036969c0b10d0a0dca8859",
+      "hunks": 7
+    },
+    "Source/FPSGAME/UI/ColdSteelProfilePawn.cpp": {
+      "basisSha256": "690a3cc6265e414785bd6342eb42e05dd4728506b3e62e491dd4020400bcabe3",
+      "resultSha256": "fe76a8e05b90a439dedb11be56d8ed003018bb0a1fb99713cda8d7c5258891c2",
+      "hunks": 2
+    },
+    "Source/FPSGAME/UI/ColdSteelProfileItems.cpp": {
+      "basisSha256": "f4aa74f020d508c29819cd35ca756c8b3c4d8486e478acc90ce7e5121cfc800c",
+      "resultSha256": "79af236380248cd530d2e5861e9d45cd5ae59529842d4e4d2a1bf3a4b4f39fa0",
+      "hunks": 4
+    },
+    "Source/FPSGAME/UI/ColdSteelInventoryPopup.cpp": {
+      "basisSha256": "481c6353895f0bfc278ad1f932f2c65346af93209db72d3e7a3fb2428550135e",
+      "resultSha256": "1351295a0ba8504aa35da5bb1756de3703d00226343ddd5803c73c3197846038",
+      "hunks": 3
+    },
+    "Source/FPSGAME/UI/ColdSteelWarehouseRules.cpp": {
+      "basisSha256": "674c5f11984bc82d7f6a2fc60ce65b09918ea200fd39ff955a0e33e7383192aa",
+      "resultSha256": "47b54a8f4c9aaa370932978814b2a0f2b392595e283574af4304b27514902dc6",
+      "hunks": 3
+    },
+    "Source/FPSGAME/UI/ColdSteelInventoryWidget.cpp": {
+      "basisSha256": "b056fa01d34fa30cebffd39ce9e8a376159d4449ab52a07c011c552f5d31cad0",
+      "resultSha256": "b202df75fc77c709ff0e5c6177f09e3293e6c99f4fb55416b672b57e5295c5d8",
+      "hunks": 3
+    },
+    "Source/FPSGAME/UI/ColdSteelItemTooltipData.cpp": {
+      "basisSha256": "2b3d7148e36da9c7f60bafcf9f8d1fff13cae126782395659ca9fa00e8355cdd",
+      "resultSha256": "5244b880495937403cd610248b8c180a262fa99cd4e610bc137bb4a473f2afd7",
+      "hunks": 4
+    },
+    "Source/FPSGAME/UI/ColdSteelItemTooltipSummary.cpp": {
+      "basisSha256": "274dc532e0e519b11149734946a2394bc78eb9def046144479e470bf8cb9b58a",
+      "resultSha256": "b428e0625ec45db335a7c62b6f589aecd287921e62deb7321e46cb09dd603095",
+      "hunks": 5
+    },
+    "Source/FPSGAME/UI/ColdSteelShopModel.cpp": {
+      "basisSha256": "434e981338e2e8624cdb5667cb26737e09ed973b3e926c3ee8bbd47bcdcaab37",
+      "resultSha256": "788953b618fd0acc9dafb8f6645556dd316cedacbad48ae52d76ef3c1818a728",
+      "hunks": 3
+    },
+    "Source/FPSGAME/Multiplayer/ColdSteelSharedInventorySubsystem.cpp": {
+      "basisSha256": "786353b28c7140cca666057809d0a4bba09d06b91ab3295a123bec541592dec6",
+      "resultSha256": "a0a88c98570a9d23933c43e66162324bb591b31a23cb885aa526e181b4317f28",
+      "hunks": 3
+    },
+    "Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileAdmission.cpp": {
+      "basisSha256": "b4ec751ca1afde7c034848864b1088a6a2829429daceea851e02ec904d22a0b6",
+      "resultSha256": "62059d8af805e2624e66ac2b655448f01f4c990842a3035fa6d1e0e458b90302",
+      "hunks": 9
+    },
+    "Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileSync.cpp": {
+      "basisSha256": "4df7c260688471a9051e72682f69c9f56fabc6d71c92e07affce91c4e39b58bb",
+      "resultSha256": "837717e4f3bb810c9dc73c2b3ef5e277110bcacfafadfd0151d28fa42e9eeee4",
+      "hunks": 7
+    },
+    "Source/FPSGAME/Multiplayer/ColdSteelProfileMerge.h": {
+      "basisSha256": "63bc4ac748aee47dde88eb2a4cb760884e125c5a0212cc9a27b1423d02ffd18f",
+      "resultSha256": "a602b53ac04298eac67e604fb81ddf9e2e9192de3a966465159a97ab780170c4",
+      "hunks": 2
+    },
+    "Source/FPSGAME/Multiplayer/ColdSteelInventoryRequestTypes.h": {
+      "basisSha256": "f8baeea0e606d84f74f3704dc64906758d8d9f7796a55130d2cf93cf21070e95",
+      "resultSha256": "7fae2654cc9d3098f1a0f8e68b556a3eba25b7f6d27d5fbcd35b360184a1c22f",
+      "hunks": 4
+    },
+    "Source/FPSGAME/Multiplayer/ColdSteelInventoryRequests.cpp": {
+      "basisSha256": "6f1e6fd1b5213fed045d7c151e52a9b1cedfd6d9dcd4a30a7133da16f896acbe",
+      "resultSha256": "edfe02de21ff95316ffaa8cc8dc9c0f9033508331c6ba98c40f5b7ec1466d3b1",
+      "hunks": 7
+    },
+    "Source/FPSGAME/UI/ColdSteelNetworkInventory.cpp": {
+      "basisSha256": "1b95579468ead632854f5f884299de9e024bb02e875f6fbed7ca64a742b23327",
+      "resultSha256": "9850846d7b0f4d5c619151679a3efcb5ef821c8d6dd79cc4b2c79e9cc97b7a6f",
+      "hunks": 1
+    },
+    "Source/FPSGAME/Multiplayer/ColdSteelStationNetwork.cpp": {
+      "basisSha256": "453920336d689a14ba69947bd8f3325247970ded6acfcc04356ab2c65fac6d06",
+      "resultSha256": "3a01495b8604697526467116d5e0106b8c78115b77075b5f434711e983e15ae9",
+      "hunks": 3
+    },
+    "Source/FPSGAME/NPC/ChapelDialogueComponent.h": {
+      "basisSha256": "28d072d973cb2efcb4b8bbf6679dd3c35dec67772a8a656a45152e1b8ef951bf",
+      "resultSha256": "64720fc787275701e36aa7279fd873aa48e73a20f40b08d317eb461c9d066243",
+      "hunks": 1
+    },
+    "Source/FPSGAME/NPC/ChapelDialogueSmithTraining.cpp": {
+      "basisSha256": "fc02c616232ff95db20ac99734d0b2f61f2734bbb5c4500dbe063de57712d905",
+      "resultSha256": "fa4d32ab4c5a59f0c6f9c5b1bcedcf25ee2b3364863434f98f6428c4f820c4f5",
+      "hunks": 6
+    },
+    "Source/FPSGAME/UI/ColdSteelNpcDialogueActions.cpp": {
+      "basisSha256": "11d688a59813ff96521f1d9e6efa21ccefaa9941106f4513a26adee7e8fc8412",
+      "resultSha256": "560ffa6caf394a1f33edb696f3fa06e958fba3bdadbbb860e2bcc685a06fd0b8",
+      "hunks": 1
+    },
+    "Source/FPSGAME/UI/ColdSteelNpcDialogueQuests.cpp": {
+      "basisSha256": "f1372766b54556f9b1a9803c9b502ed5471fe9c841f5819da717c54c80f884d7",
+      "resultSha256": "6e303728a3e0ae1cd5fc7baf8ccea980ce5fa5d005d2489426415676549c1d83",
+      "hunks": 4
+    },
+    "Source/FPSGAME/UI/ColdSteelNpcDialogue.h": {
+      "basisSha256": "2116b5e65b7d257e9af78819c351699474fb5b2a0b6c5ba029316fd532db5ec7",
+      "resultSha256": "cd606fadfc3e6c0ae8eafa67f8c7fb1c7a83c46488f805b9b2813b7781b4b107",
+      "hunks": 1
+    },
+    "Source/FPSGAME/UI/ColdSteelNpcDialogue.cpp": {
+      "basisSha256": "c2cf03237b9937bb9d671452bdae1bd66a6df789bff852f8d60b3fb4d9a43ad6",
+      "resultSha256": "77bb2804c12f252bf6382cad8495eafeb12d13e590d613ec95a0d34ada4ccfaa",
+      "hunks": 2
+    },
+    "Source/FPSGAME/FPSGAMEPlayerController.cpp": {
+      "basisSha256": "423279682befd805b4e475fa9566bc75b6af318587badd449c46cc14b03e8fe8",
+      "resultSha256": "1e3a4e5fa3d2cd49789f0d8b9c50b8501eedc61f83d7b22c8984b58f1b662b94",
+      "hunks": 6
+    },
+    "Source/FPSGAME/FPSGAMEPlayerController.h": {
+      "basisSha256": "34c42b68bdedb4ef63bcdb1b3a4841da0e01286c7092740bca79da3fee05c0af",
+      "resultSha256": "fa5e0a149383738c1939927a56c0f2d225d8daf7f8abc6e339038f895c9a7a04",
+      "hunks": 2
+    },
+    "Source/FPSGAME/UI/ColdSteelAlchemyWidget.h": {
+      "basisSha256": "d16af3cc38899af8d8ea165ac4196ffb5e4bdc0910155a4be5e0b2744db4d2e7",
+      "resultSha256": "d078a90bdbaae8f175446183883bd2545ed35ba6b3c980b9c587041ac347d026",
+      "hunks": 1
+    },
+    "Source/FPSGAME/UI/DevelopmentPanelWidget.h": {
+      "basisSha256": "c71b93375d882d1839ab4a8cd36bce7e6f473779f6ab160180f8c6638b047710",
+      "resultSha256": "c279caf3a35b6c84581b7f7508b1bca75c54cb4020857328ac2d10e845df9c2c",
+      "hunks": 1
+    },
+    "Source/FPSGAME/Development/ColdSteelDevelopmentTools.cpp": {
+      "basisSha256": "081cbccb1068f9b457553b46a18e03dc11d17231cdef9a1ee469a5ed9dbfd2b6",
+      "resultSha256": "e4ed793da050b7424c80e70139419925fa7eaf929718686103b38779d6cad36c",
+      "hunks": 4
+    },
+    "Source/FPSGAME/Items/ModificationPlans.cpp": {
+      "basisSha256": "db1fec77767173d0a82e90297e4d9c9f821c32876c781c777b1970d1705acdfa",
+      "resultSha256": "f230d7337eaa971ea3c27116ebeca617af89c4d2bd92b1653fe8b89c68919348",
+      "hunks": 2
+    },
+    "Source/FPSGAME/Weapons/ArtisanRefitAccess.h": {
+      "basisSha256": "2d1966a8ec0facc3ffa1ab80376860d726c35e51935ec6da415520464aef51b6",
+      "resultSha256": "4e967ffb75931a4614cba01e0af54ac5f51d537021f04c7eed42d8479ea6f767",
+      "hunks": 2
+    },
+    "Source/FPSGAME/Building/CraftingSystem.cpp": {
+      "basisSha256": "71fc7ea4b60cb285c9d83256b288078ad149c93520175212f641b8595ffdbd92",
+      "resultSha256": "7c4c9751e4fd126f0b2ff683f8d7e5286f085c7f36bd58c68ca6d3a3f5847ebc",
+      "hunks": 4
+    },
+    "Source/FPSGAME/Building/CraftingSystem.h": {
+      "basisSha256": "4c5c1d6d84fd4ef5687cb7cebf4ed09a9a7aca3ee433d23a140765b5f4dfaaf3",
+      "resultSha256": "eae7e6e4ab20e58ec9be56efb2c65e1cd6a0b33bccd650038cab71de780964eb",
+      "hunks": 1
+    },
+    "Source/FPSGAME/Building/ForgingSystem.cpp": {
+      "basisSha256": "fddd902beb40ad1ef78c63f26d16950b5994417c2c46d914931c30fa1345f217",
+      "resultSha256": "5c88de31d617831c5e467a5a98a1c78a34ce21dce28b36096c45ffba3a15ae9b",
+      "hunks": 5
+    },
+    "Source/FPSGAME/Building/WoodworkingSystem.cpp": {
+      "basisSha256": "b3187299d858dee4481c62ec8a35655d92ca15e84c9937ee1f4d3151755bb228",
+      "resultSha256": "f3876a3112e10643f4a00458d05820fd53b35e6f448832e4a57933ea4eb1a457",
+      "hunks": 7
+    },
+    "Source/FPSGAME/Building/GunAssemblySystem.cpp": {
+      "basisSha256": "77ef28d94bebe6b0c0432f9c3ae1186b5bcdd370082c9d82c97b1d17786ffc11",
+      "resultSha256": "681e2dde4bcbe2966be5c10b9b2772e8703723eb5b23a9102144ef70cfbe0286",
+      "hunks": 3
+    },
+    "Source/FPSGAME/UI/ColdSteelBows.cpp": {
+      "basisSha256": "fce788ed3cd2367f6000b5ad2c69460d25c89f0e79125efe236164dbfc45a37d",
+      "resultSha256": "d1359cb0fbe52b89b5fb14cbd872fd093ff9e2753461ac135404d66cc67000bb",
+      "hunks": 1
+    },
+    "Source/FPSGAME/Skills/ColdSteelSkillModel.cpp": {
+      "basisSha256": "c1db8b7718c6075f53a5adf4abce44ca6e16ab409abb84bf89e971ea4d878f23",
+      "resultSha256": "732bfab32ff493e320ba63cfda22cd80738a8f874d84c07925b157c52d184caa",
+      "hunks": 3
+    },
+    "Source/FPSGAME/Skills/ColdSteelSkillTypes.h": {
+      "basisSha256": "b3da05b50227bc807c84263e1551b803dcf45895c173f53934c6a944512ff67d",
+      "resultSha256": "dea3bb6b5f2093717a0a849ece2ab2d650b24794e261ac6f3c1b7ffa897e2d3b",
+      "hunks": 1
+    },
+    "Source/FPSGAME/Skills/ColdSteelSkillCombat.cpp": {
+      "basisSha256": "33dcfc80c5b9713e0b7d203b14bbd7656b8a5d7d24a696a854f496507da29d77",
+      "resultSha256": "f42ee5984c34b4dc561da4a27bdff06159d1da62a2007c28c9d48566d422fc8e",
+      "hunks": 3
+    },
+    "Source/FPSGAME/FPSGAMECharacterFiring.cpp": {
+      "basisSha256": "ddbd461cf4f1b549c4b857c8571b328494a722c93be2f837900435fbc894206a",
+      "resultSha256": "92c9e8a2ba24c5cecfdd9f2fe91989fb42dc3a3bd5ad34d6ffa46476914ee124",
+      "hunks": 1
+    },
+    "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp": {
+      "basisSha256": "3941d4bc810f50218546feabfbdb4c9f7d83bcad9b7a6b9563a34054c49a3cd4",
+      "resultSha256": "caf4bc21d0caaa8cc2743458f11ab7fb4b085441d9b4aadb5a2a6586d5b67a90",
+      "hunks": 1
+    },
+    "Source/FPSGAME/Weapons/Bow/BowRelease.cpp": {
+      "basisSha256": "009aaaac873f158314959ef758f26781d99edcba1edd010b1ab406b1b3319221",
+      "resultSha256": "6ec62276408987f639dd6c19b697bbe1f07ce8da3792a2ca56eaf1884eb184c8",
+      "hunks": 1
+    },
+    "Source/FPSGAME/Weapons/Bow/BowArrow.cpp": {
+      "basisSha256": "12c4a2c48ec60e4702ed00779de47a8e98ad718b763ce6050ee8c8599a987791",
+      "resultSha256": "14926d9fb34069f5b7d10f83a3fd686386797e831f8d5e37f7be8072d0c628c8",
+      "hunks": 1
+    },
+    "Source/FPSGAME/Multiplayer/ColdSteelBowAuthority.cpp": {
+      "basisSha256": "c221c6a133ee07d939ebda5f54d5045d80136c2eee1794d0931249324139b46b",
+      "resultSha256": "eab7c8c5b16f759127ac5c6aed42a91a2929c81511c1d37098371b27d4bb4415",
+      "hunks": 1
+    },
+    "Source/FPSGAME/Monsters/UnknownHumanoidBow.cpp": {
+      "basisSha256": "f1bf5ace89b7a50489b76212c99b9ba7a57364e810152ff3f95c77c45ea364c7",
+      "resultSha256": "3a7a42444b8d6b2975f7a5171c6b47c7f5ab6816e9ee88971db4804be0fb822e",
+      "hunks": 2
+    },
+    "Source/FPSGAME/Monsters/UnknownHumanoid.cpp": {
+      "basisSha256": "214f8811bc3cc1ddfdd50ec4e2e559c4ea9793752ad66cc9b006acc1ebba7be0",
+      "resultSha256": "3d248bc91f104b7c8e575b28498e144547d4dd6108075a12e8c037beb9bf610e",
+      "hunks": 1
+    },
+    "Source/FPSGAME/Weapons/FPSBallisticsComponent.cpp": {
+      "basisSha256": "59bb1be8af73765d7766e453dbbaa3a5638272d0979cddf3ed2b19813d8b4350",
+      "resultSha256": "2d236f000706e623a044a311b5340fb8453c91f1cfc22574e1176f1941f424ce",
+      "hunks": 2
+    },
+    "Source/FPSGAME/UI/ColdSteelProgressNotification.cpp": {
+      "basisSha256": "164ac8904219d71449c1334262188a7809738086f80352f19b8030e70187cec7",
+      "resultSha256": "37aa07c0f791ef5e970b547605221b8a405d7a9a9abaa4c423eae612715c74fd",
+      "hunks": 4
+    },
+    "Source/FPSGAME/Building/TailoringSystem.h": {
+      "basisSha256": "5b3a36dd0a51d5ad4d0c686cea2abce470c63b1387b4ef8e99e56e8e832fc3e2",
+      "resultSha256": "a3835311a60530fe80ac699988a713b19a1d34418ab3e420bd14f03534755493",
+      "hunks": 6
+    },
+    "Source/FPSGAME/Building/TailoringSystem.cpp": {
+      "basisSha256": "254272ae2deda530368101c72af5269d17f9543bf4c545d8aace23083c6019c8",
+      "resultSha256": "c305659cd655c2bbd6da9125adbd84ad762b8f3b37a311ff1e6e8e1b4ccbe68c",
+      "hunks": 13
+    },
+    "Source/FPSGAME/Building/TailoringQuality.h": {
+      "basisSha256": "70a770dfcf51389ede65222f9eaa2e23eb324aa8935221611e76c2435f892e2a",
+      "resultSha256": "2f0d092c85dc0e26390007dbe66396db97e04d8e43c2a3ca09e87136f5772f85",
+      "hunks": 2
+    },
+    "Source/FPSGAME/Building/TailoringQuality.cpp": {
+      "basisSha256": "a9c1cf2a0a2954dbfa1e2149750fc8ce3013445e6c1ce3d8f45fe9b73d87d346",
+      "resultSha256": "dae5c1cc6676e70ae9f5adccebbbc45d9080ee0433cf81142058ffe56e2d6c7b",
+      "hunks": 3
+    },
+    "Source/FPSGAME/UI/ColdSteelTailoringManagementWidget.h": {
+      "basisSha256": "899b420bce794408163552411f586a9d87c73fe39a53ad73cb5e3ec67836259e",
+      "resultSha256": "216994fbf19d7320c9171850f714af218a0e1c9590b838a7d9ac6b40c74ff023",
+      "hunks": 3
+    },
+    "Source/FPSGAME/UI/ColdSteelTailoringManagementWidget.cpp": {
+      "basisSha256": "a5850a1c7c3da0ded1376eff197c6d404c6ea6ab809f6a1877784f6999904be5",
+      "resultSha256": "cfe9900a6cdbd824ee234f32cb6ea93986489da17d99a48f91d3f1377a8aa62a",
+      "hunks": 13
+    },
+    "Source/FPSGAME/UI/ColdSteelTailoringWidget.cpp": {
+      "basisSha256": "138eef9b4546362376819bc55b60a37040b2cc7469c3e7fe3f32ae138e93e2f9",
+      "resultSha256": "4be58f830bc771018320275b49ebf0b5c1ea05aa48ac9e3faf395fe4cc1f5b6a",
+      "hunks": 1
+    },
+    "Source/FPSGAME/UI/ColdSteelInventoryPresentation.cpp": {
+      "basisSha256": "14c398deafb70418b89c9afb118416a8978b5a8dbc8b7ba9bc08fe2bdbf86d84",
+      "resultSha256": "d01fdd647b232cab5f60a1f4997ea0d3cac7d4b4257e8c9cf1f4f5f074d395c4",
+      "hunks": 4
+    },
+    "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp": {
+      "basisSha256": "d7ef379196f03bdc69688aeff91b860edceb0ed1f512a76583fdcf8e3972586b",
+      "resultSha256": "4de7370843c4b84567fa63a6841ca76afd204abe1823194514b141408d0a11b3",
+      "hunks": 5
+    },
+    "Source/FPSGAME/UI/ColdSteelWorldInteraction.cpp": {
+      "basisSha256": "eac8b8866d4f80656842c66d792c619af3b25272add7df7838fc5c0c0431986d",
+      "resultSha256": "f8feabc495601f4fb1d77cd3e02d37a28914e7e5addd41efd131ab11d8bd5166",
+      "hunks": 2
+    },
+    "Source/FPSGAME/Dungeons/MineCavernRewardChest.cpp": {
+      "basisSha256": "ffa97c0da3f8d5cc30ac7edf1e5d99ebae06a652b57fd2b14032c4118af96d87",
+      "resultSha256": "56fc7227beac91e08fa6a3b80081b6444419c8c2bdf5fc213dfc710f3dfa4c49",
+      "hunks": 1
+    }
+  }
+}

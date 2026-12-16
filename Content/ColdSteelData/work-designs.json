@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "metal_weight": 0,
+  "leather_weight": 0.3,
+  "sets": [
+    {
+      "id": "workwear",
+      "name": "户外工作套装",
+      "pieces": ["ue_field_hat","ue_work_jacket","ue_cargo_pants","ue_original_gloves","ue_boots"]
+    }
+  ],
+  "deferred": ["ue_charcoal_sports_cap","ue_jeans","ue_smoke_grey_capri","ue_casual_sneakers"]
+}

@@ -43,6 +43,7 @@ private:
     UFUNCTION() void HandleDiscard();
     UFUNCTION() void HandleClose();
     UFUNCTION() void HandleCoreSelected(FString Option,ESelectInfo::Type SelectionType);
+    UFUNCTION() void HandleLeatherSelected(FString Option,ESelectInfo::Type SelectionType);
     UFUNCTION() void HandleRecipeSelected(FString Option,ESelectInfo::Type SelectionType);
     UFUNCTION() UWidget* GenerateRecipeOption(FString Option);
     UTextBlock* Text(const FString& Caption,float Pixels,bool bNumeric=false,bool bMedium=false);
@@ -56,7 +57,7 @@ private:
     void RefreshProductPreview();
     void AddMaterialCell(UWidget* Widget,int32 Row,int32 Column);
     void EnsureMaterialRows(int32 Count);
-    FName ObservedPattern,ObservedCore;
+    FName ObservedPattern,ObservedCore,ObservedLeather;
     FString ObservedJobId;
     bool bObservedFinished=false,bObservedBusy=false,bObservedFree=false;
     uint8 ObservedPhase=255;
@@ -74,6 +75,7 @@ private:
     struct FRowSpacing {TWeakObjectPtr<UVerticalBoxSlot> Slot;FMargin Padding;};
     TArray<FRowSpacing> RowSpacings;
     TWeakObjectPtr<UColdSteelWoodworkingWidget> OwnerWidget;
+    TWeakObjectPtr<UTextBlock> LessonHint;
     UPROPERTY(Transient) TObjectPtr<UColdSteelStatusModel> Model;
     UPROPERTY(Transient) TObjectPtr<UWoodworkingSystem> System;
     UPROPERTY(Transient) TObjectPtr<UColdSteelForgeBoard> Board;
@@ -110,6 +112,11 @@ private:
     UPROPERTY(Transient) TObjectPtr<UTextBlock> MaterialBonusValue;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> ProcessingBonusValue;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> CoreInfo;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> CoreCaption;
+    bool bShowingMetals=false;
+    bool bShowingLeather=false;
+    UPROPERTY(Transient) TObjectPtr<UComboBoxString> LeatherChoice;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> LeatherSize;
     UPROPERTY(Transient) TObjectPtr<UWrapBox> BonusMetrics;
     UPROPERTY(Transient) TObjectPtr<UComboBoxString> CoreChoice;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> RefundPreview;
@@ -119,6 +126,8 @@ private:
     UPROPERTY(Transient) TObjectPtr<UButton> ActionButton;
     UPROPERTY(Transient) TObjectPtr<UButton> DiscardButton;
     UPROPERTY(Transient) TObjectPtr<UProgressBar> Timer;
+    TArray<FName> VisiblePlans;
+    int32 SeenPlanRevision=INDEX_NONE;
     UPROPERTY(Transient) TObjectPtr<UComboBoxString> RecipeChoice;
     // Reused on data changes; the widget tree owns these children.
     struct FMaterialRow

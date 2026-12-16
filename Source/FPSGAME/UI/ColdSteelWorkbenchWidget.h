@@ -168,6 +168,8 @@ private:
     UPROPERTY(Transient) TObjectPtr<UScrollBox> Scroll;
     UPROPERTY(Transient) TObjectPtr<UBorder> Body;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> RecipeTitle;
+    TArray<FName> VisiblePlans;
+    int32 SeenPlanRevision=INDEX_NONE;
     UPROPERTY(Transient) TObjectPtr<UComboBoxString> RecipeChoice;
     UPROPERTY(Transient) TObjectPtr<USizeBox> RecipeChoiceSize;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> Materials;

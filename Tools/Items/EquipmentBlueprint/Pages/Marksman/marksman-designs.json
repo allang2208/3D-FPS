@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "metal_weight": 0.2,
+  "leather_weight": 0.6,
+  "sets": [
+    {
+      "id": "ranger_field",
+      "name": "野行射手套装",
+      "pieces": ["ue_ranger_feather_hat","ue_field_sweater","ue_leather_pants","ue_field_gloves","ue_leather_boots"]
+    },
+    {
+      "id": "bandit_marksman",
+      "name": "荒原盗贼射手套装",
+      "pieces": ["ue_bandit_mask","ue_bandit_tunic","ue_bandit_pants","ue_bandit_gloves","ue_bandit_boots"]
+    }
+  ],
+  "deferred": ["ue_field_sweater_charcoal","ue_field_gloves_black","ue_leather_quiver_belt"]
+}

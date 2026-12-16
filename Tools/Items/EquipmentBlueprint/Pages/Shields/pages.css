@@ -1,0 +1,18 @@
+.rifle.buckler .drawing>img{width:439px;height:439px;filter:drop-shadow(4px 7px 6px #4f321947)}
+.rifle.buckler .drawing .axes{opacity:.76}
+.rifle.buckler .bill{height:153px;margin-top:9px}
+.buckler .bill-grid{grid-template-columns:repeat(3,1fr);column-gap:0;background:none;border-block:1px solid var(--fine)}
+.buckler .bill-grid .material{height:80px;padding:0 12px;gap:9px;font-size:28px;border-bottom:none}
+.buckler .material+.material{border-left:1px solid var(--fine)}
+.buckler .material img{width:52px;height:52px}
+.buckler .material b{font-size:30px}
+.buckler .quality{display:grid;grid-template-columns:repeat(6,1fr);height:81px;align-items:center;background:#94744012;border-block:1px solid var(--fine);text-align:center;color:var(--warm);font-size:25px}
+.buckler .quality.hides{grid-template-columns:repeat(4,1fr);border-top:none}
+.buckler .quality span+span{border-left:1px solid var(--fine)}
+.buckler .quality b{display:block;color:var(--navy);font-size:27px}
+.buckler .qualityHint{color:var(--warm);font-size:24px;text-align:center;line-height:54px;white-space:nowrap;letter-spacing:0;margin-bottom:6px}
+.buckler .formula .value{display:flex;gap:26px;font-size:30px;line-height:1.6;white-space:nowrap;letter-spacing:0;color:var(--navy)}
+.buckler .formula .value b{color:var(--warm)}
+.buckler .formula .rounding{text-align:center;margin-top:7px;padding-top:8px}
+.rifle.buckler .formula{margin-bottom:15px}
+.buckler .trait p{white-space:nowrap}

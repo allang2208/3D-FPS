@@ -79,6 +79,10 @@ void UColdSteelSmeltingWidget::NativeOnInitialized()
     PanelClose->OnClicked.AddDynamic(this,&ThisClass::HandleClose);
     Heading->AddChildToHorizontalBox(PanelClose)->SetVerticalAlignment(VAlign_Center);
 
+    auto* LessonLabel=Text(TEXT(""),14,ColdSteelUI::HUDGoldLight,false,true,true);
+    LessonLabel->SetVisibility(ESlateVisibility::Collapsed);
+    SmithLessonHint=LessonLabel;
+    Stack->AddChildToVerticalBox(LessonLabel)->SetPadding(FMargin(16/Scale,5/Scale,16/Scale,0));
     auto* Body=WidgetTree->ConstructWidget<UVerticalBox>();
     BodySlot=Stack->AddChildToVerticalBox(Body);BodySlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
 
@@ -544,4 +548,3 @@ void UColdSteelSmeltingWidget::ApplyUpgradeTabVisual()
         S.SetDisabled(ColdSteelUI::RoundedBrush(FLinearColor::Transparent,0.f,FLinearColor::Transparent,0.f));
         UpgradeTabBtn->SetStyle(S);   }
 }
-

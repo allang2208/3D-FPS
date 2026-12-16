@@ -1,0 +1,29 @@
+.tac.magic{--hair:#80643864;--pale:#6540350c}
+.magic .flat .axes{opacity:.57}
+.magic .axes{opacity:.55}
+.magic .number{border-color:var(--accent);font-size:23px;width:44px;height:44px;line-height:40px}
+.magic .mat span{font-size:24px;letter-spacing:0;white-space:nowrap}
+.magic .mat b{font-size:28px}
+.magic .mat img{width:51px;height:51px}
+.magic .totals{top:948px;padding:12px 14px 14px}
+.magic .totals h3{margin-bottom:6px}
+.magic .totals p{font-size:25px;line-height:1.46}
+.magic .introbox p{font-size:28px;line-height:1.55}
+.magic .setstats.two{grid-template-columns:1fr;padding:0 6px}
+.magic .setstats.two>div{height:58px}
+.magic .props .good b{color:var(--green)}
+.magic .props .cost b{color:var(--rust)}
+.magic .piece-link b{font-size:31px}
+.magic .heading small{font-size:22px;letter-spacing:0}
+.magic .statbar{letter-spacing:3px}
+.magic .grades{min-height:68px}
+.magic .curve .equation b{min-width:80px}
+.magic .beltcurve .equation b{min-width:118px}
+.magic .beltcurve .equation{font-size:25px}
+.magic .beltcurve .equation+.equation{margin-top:7px}
+.magic .setbuff,.magic .introbox{background:linear-gradient(to right,color-mix(in srgb,var(--accent) 8%,transparent),#b3884404)}
+.magic .flat .chest{height:380px;top:88px}
+.magic .flat .piece-4{right:74px;top:411px}
+.magic .flat .piece-0{width:190px;height:166px;left:-7px}
+.magic .flat .piece-2{width:174px;right:-6px}
+.magic .flat .piece-3{width:178px;left:-8px}

@@ -1,0 +1,19 @@
+.forge .lead h1{white-space:nowrap}
+.forge .lead h1.long{font-size:59px;letter-spacing:2px;line-height:1.68}
+.forge .headrow .eyebrow{font-size:26px;letter-spacing:1.4px;white-space:nowrap}
+.forge .drawing .axes{opacity:.56}
+.forge .drawing>img{width:320px;height:626px}
+.forge .blurb p{font-size:29px;line-height:1.5}
+.forge .bill h3{height:49px}
+.forge .bill-grid .material{height:74px;font-size:28px;gap:10px}
+.forge .bill-grid .material b{font-size:31px}
+.forge .ladder{display:grid;grid-template-columns:78px repeat(6,1fr);margin-top:10px;align-items:center;
+  height:78px;border-block:1px solid var(--fine);background:#9260280c;text-align:center;color:var(--warm);font-size:24px}
+.forge .ladder label{color:var(--navy);font-weight:600;line-height:1.18;letter-spacing:2px}
+.forge .ladder span{line-height:1.35;border-left:1px solid var(--fine)}
+.forge .ladder b{display:block;font-weight:600;color:var(--navy)}
+.forge .terms{font-size:31px}
+.forge .metrics>div{font-size:27px;gap:13px}
+.forge .metrics b{font-size:28px}
+.forge .trait p{font-size:27px;line-height:1.42;text-wrap:pretty}
+.forge .trait strong{font-size:30px}

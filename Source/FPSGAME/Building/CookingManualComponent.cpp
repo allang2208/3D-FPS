@@ -23,11 +23,17 @@ FSoftObjectPath CookManualAsset(const TCHAR* Kind, const TCHAR* Name)
         TEXT("/Game/Building/CookingManual20261208/%s/%s.%s"), Kind, Name, Name));
 }
 
-const TCHAR* CookManualMeshes[] = {
-    TEXT("SM_CookingManual_Binding"),
-    TEXT("SM_CookingManual_Closed"),
-    TEXT("SM_CookingManual_Bookmarks"),
-};
+// Slot order is shared by SetOpen, the two ribbon materials and the preview's bounds.
+TArray<FSoftObjectPath, TInlineAllocator<3>> ManualMeshPaths(const FCookingManualView& View)
+{
+    return {
+        View.PrintedBook && !View.PrintedBook->OpenBinding.IsNull()
+            ? View.PrintedBook->OpenBinding
+            : CookManualAsset(TEXT("Meshes"), TEXT("SM_CookingManual_Binding")),
+        CookManualAsset(TEXT("Meshes"), TEXT("SM_CookingManual_Closed")),
+        CookManualAsset(TEXT("Meshes"), TEXT("SM_CookingManual_Bookmarks"))
+    };
+}
 const TCHAR* CookFeedbackMaterials[] = {
     TEXT("M_CookingManual_RibbonInteractive"),
     TEXT("M_CookingManual_ClaspInteractive"),
@@ -47,12 +53,13 @@ void UCookingManualComponent::Initialize(UWorld* WidgetWorld)
     ContextWorld = WidgetWorld;
 
     TArray<FSoftObjectPath> Assets;
-    for (const TCHAR* Name : CookManualMeshes) Assets.Add(CookManualAsset(TEXT("Meshes"), Name));
+    Assets.Append(ManualMeshPaths(PendingView));
     for (const TCHAR* Name : CookFeedbackMaterials) Assets.Add(CookManualAsset(TEXT("Materials"), Name));
     Assets.Add(CookPaperMatPath);
     Assets.Add(CookPageEdgesMatPath);
     Assets.Add(SharedLeafTemplate);
-    CookingManualArtwork::Gather(Assets);
+    if (PendingView.PrintedBook) Assets.Append(PendingView.PrintedBook->Artwork);
+    else CookingManualArtwork::Gather(Assets);
 
     Loading = UAssetManager::GetStreamableManager().RequestAsyncLoad(
         Assets, FStreamableDelegate::CreateUObject(this, &ThisClass::Loaded));
@@ -63,9 +70,17 @@ void UCookingManualComponent::Loaded()
     bLoadFinished = true;
     if (!IsRegistered() || !ContextWorld.IsValid() || ContextWorld->bIsTearingDown) return;
 
-    for (const TCHAR* Name : CookManualMeshes)
+    if (PendingView.PrintedBook)
     {
-        if (!CookManualAsset(TEXT("Meshes"), Name).ResolveObject()) return;
+        for (const auto& Path : PendingView.PrintedBook->Artwork)
+        {
+            if (!Cast<UTexture2D>(Path.ResolveObject())) return;
+        }
+    }
+    const auto MeshPaths = ManualMeshPaths(PendingView);
+    for (const auto& Path : MeshPaths)
+    {
+        if (!Cast<UStaticMesh>(Path.ResolveObject())) return;
     }
     for (const TCHAR* Name : CookFeedbackMaterials)
     {
@@ -76,10 +91,10 @@ void UCookingManualComponent::Loaded()
     auto* Template = Cast<USkeletalMesh>(SharedLeafTemplate.ResolveObject());
     if (!PaperMaster || !Template) return;
 
-    for (const TCHAR* Name : CookManualMeshes)
+    for (int32 Index = 0; Index < MeshPaths.Num(); ++Index)
     {
         auto* Part = NewObject<UStaticMeshComponent>(this);
-        Part->SetStaticMesh(Cast<UStaticMesh>(CookManualAsset(TEXT("Meshes"), Name).ResolveObject()));
+        Part->SetStaticMesh(Cast<UStaticMesh>(MeshPaths[Index].ResolveObject()));
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Part->SetGenerateOverlapEvents(false);
         Part->SetCanEverAffectNavigation(false);
@@ -87,7 +102,7 @@ void UCookingManualComponent::Loaded()
         Part->SetVisibleInRayTracing(false);
         Part->bAffectDistanceFieldLighting = false;
         Part->bReceivesDecals = false;
-        if (FCString::Strcmp(Name, TEXT("SM_CookingManual_Bookmarks")) == 0)
+        if (Index == 2)
         {
             Part->SetCastShadow(false);
             Part->bCastContactShadow = false;
@@ -164,6 +179,7 @@ void UCookingManualComponent::SetOpen(bool Open)
     }
     if (!Open)
     {
+        ReleaseDetailArt();
         FinishTurn(bCommitTurn);
         for (auto Leaf : Leaves) Leaf->SetVisibility(false);
         for (auto Material : PaperMaterials) Material->SetTextureParameterValue(TEXT("PageTexture"), nullptr);
@@ -196,11 +212,57 @@ void UCookingManualComponent::SetView(const FCookingManualView& View, bool Anima
     if (bReady) DrawSpread();
 }
 
+void UCookingManualComponent::ReleaseDetailArt()
+{
+    if(bWaitingForArt)bTurning=bPageDrag=false;
+    bWaitingForArt=false;
+    DeferredDrag=0.f;
+    for(auto& Pair:DetailWindow)if(Pair.Value)Pair.Value->CancelHandle();
+    DetailWindow.Reset();
+}
+
+bool UCookingManualComponent::PrepareDetailArt()
+{
+    const auto& Book=PendingView.PrintedBook;
+    if(!Book||!Book->Spreads.IsValidIndex(PendingView.Spread))return true;
+    TArray<FSoftObjectPath,TInlineAllocator<3>> Needed;
+    for(const int32 Offset:{0,-1,1})
+    {
+        const int32 Index=PendingView.Spread+Offset;
+        if(!Book->Spreads.IsValidIndex(Index))continue;
+        const auto& Path=Book->Spreads[Index].DetailArt;
+        if(!Path.IsNull())Needed.AddUnique(Path);
+    }
+    // The previous leaf is already rasterised into its own RT. Do not pin the whole collection.
+    for(auto It=DetailWindow.CreateIterator();It;++It)
+    {
+        if(Needed.Contains(It.Key()))continue;
+        if(It.Value())It.Value()->CancelHandle();
+        It.RemoveCurrent();
+    }
+    for(const auto& Path:Needed)
+        if(!DetailWindow.Contains(Path))
+            DetailWindow.Add(Path,UAssetManager::GetStreamableManager().RequestAsyncLoad(Path));
+    const auto& Active=Book->Spreads[PendingView.Spread].DetailArt;
+    if(Active.IsNull())return true;
+    const auto Handle=DetailWindow.FindRef(Active);
+    if(Handle&&!Handle->HasLoadCompleted()&&!Handle->WasCanceled())return false;
+#if WITH_EDITOR
+    if(const auto* Tex=Cast<UTexture2D>(Active.ResolveObject());Handle&&Tex&&Tex->IsCompiling())return false;
+#endif
+    return true;
+}
+
 void UCookingManualComponent::DrawSpread()
 {
     if (!bReady || !ContextWorld.IsValid() || ContextWorld->bIsTearingDown || !bOpen) return;
-    if (!PageWidget) PageWidget = CreateWidget<UColdSteelCookingBookWidget>(ContextWorld.Get());
-    if (!PageWidget) return;
+    bWaitingForArt=!PrepareDetailArt();
+    if(bWaitingForArt)return;
+    if (!PendingView.PrintedBook)
+    {
+        if (!PageWidget) PageWidget = CreateWidget<UColdSteelCookingBookWidget>(ContextWorld.Get());
+        if (!PageWidget) return;
+    }
     if (!Renderer) Renderer = new FWidgetRenderer(true, true);
     if (PageTargets.IsEmpty())
     {
@@ -223,7 +285,8 @@ void UCookingManualComponent::DrawSpread()
     if (!bArtWarmed)
     {
         TArray<FSoftObjectPath> ArtPaths;
-        CookingManualArtwork::Gather(ArtPaths);
+        if (PendingView.PrintedBook) ArtPaths = PendingView.PrintedBook->Artwork;
+        else CookingManualArtwork::Gather(ArtPaths);
         for (const FSoftObjectPath& ArtPath : ArtPaths)
         {
             if (auto* Tex = Cast<UTexture2D>(ArtPath.ResolveObject()))
@@ -239,8 +302,11 @@ void UCookingManualComponent::DrawSpread()
 
     const int32 Next = 1 - CurrentTarget;
     Leaves[SpareLeaf]->SetVisibility(false);
-    PageWidget->Configure(PendingView);
-    const TSharedRef<SWidget> ScaledPage = SNew(SDPIScaler).DPIScale(1.5f)[ PageWidget->TakeWidget() ];
+    if (!PendingView.PrintedBook) PageWidget->Configure(PendingView);
+    const TSharedRef<SWidget> Page = PendingView.PrintedBook
+        ? PendingView.PrintedBook->MakeSpread(PendingView.Spread)
+        : PageWidget->TakeWidget();
+    const TSharedRef<SWidget> ScaledPage = SNew(SDPIScaler).DPIScale(1.5f)[ Page ];
     Renderer->DrawWidget(PageTargets[Next], ScaledPage, FVector2D(3072.f, 2304.f), 0.f);
 
     if (bTurning)
@@ -270,6 +336,13 @@ void UCookingManualComponent::DrawSpread()
 void UCookingManualComponent::FinishTurn(bool Commit)
 {
     if (!bTurning) return;
+    if(bWaitingForArt)
+    {
+        bWaitingForArt=bTurning=bPageDrag=false;
+        PendingView=DisplayedView;
+        DeferredDrag=0.f;
+        return;
+    }
     PoseLeaf(Commit ? 1.f : 0.f);
     bTurning = bPageDrag = false;
     if (!bReady || PageTargets.Num() != 2) return;
@@ -323,6 +396,7 @@ bool UCookingManualComponent::BeginPageDrag(const FCookingManualView& View, int3
 
 void UCookingManualComponent::DragPage(float Progress)
 {
+    if(bWaitingForArt){DeferredDrag=FMath::Clamp(Progress,0.f,1.f);return;}
     if (bPageDrag) PoseLeaf(Progress);
 }
 
@@ -331,6 +405,8 @@ void UCookingManualComponent::ReleasePage(bool Commit)
     if (!bPageDrag) return;
     bPageDrag = false;
     bCommitTurn = Commit;
+    if(bWaitingForArt&&!Commit){FinishTurn(false);return;}
+    if(bWaitingForArt)TurnProgress=DeferredDrag;
     TurnStart = TurnProgress;
     TurnTime = 0.f;
     TurnDuration = 0.18f + 0.34f * FMath::Abs((Commit ? 1.f : 0.f) - TurnStart);
@@ -339,6 +415,24 @@ void UCookingManualComponent::ReleasePage(bool Commit)
 bool UCookingManualComponent::Advance(float Delta)
 {
     if (!bReady) return false;
+    if(bWaitingForArt)
+    {
+        // Keep input responsive if a package goes missing while the user is turning a leaf.
+        if(!PrepareDetailArt())
+        {
+            TurnTime+=Delta;
+            if(TurnTime<10.f)return false;
+            const auto& Failed=PendingView.PrintedBook->Spreads[PendingView.Spread].DetailArt;
+            auto& Missing=DetailWindow.FindOrAdd(Failed);
+            if(Missing)Missing->CancelHandle();
+            Missing.Reset();
+        }
+        TurnTime=0.f;
+        DrawSpread();
+        if(bPageDrag)PoseLeaf(DeferredDrag);
+        DeferredDrag=0.f;
+        return true;
+    }
     const bool Feedback = AdvanceFeedback(Delta);
     if (!bTurning) return Feedback;
     if (bPageDrag) return true;
@@ -403,6 +497,7 @@ bool UCookingManualComponent::AdvanceFeedback(float Delta)
 
 void UCookingManualComponent::OnComponentDestroyed(bool DestroyingHierarchy)
 {
+    ReleaseDetailArt();
     bReady = bOpen = bTurning = bPageDrag = false;
     bHasView = bHasDisplayedView = false;
     ContextWorld.Reset();

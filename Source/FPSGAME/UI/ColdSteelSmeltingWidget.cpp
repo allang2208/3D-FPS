@@ -7,6 +7,7 @@
 #include "ColdSteelUIStyle.h"
 #include "GunsmithUIStyle.h"
 #include "../Building/SmeltingSystem.h"
+#include "../Tasks/BlacksmithApprenticeship.h"
 #include "../Building/VoxelBuildWorld.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/BackgroundBlur.h"
@@ -103,6 +104,7 @@ void UColdSteelSmeltingWidget::SetFurnace(AVoxelBuildWorld* InWorld,FIntVector I
     // A different station must not inherit that button state.
     CollectButton->SetIsEnabled(true);
     World=InWorld;Cell=InCell;SelectedRecipe=NAME_None;
+    if(auto* Coach=SmithLessonHint.Get())Coach->SetVisibility(ESlateVisibility::Collapsed);
     bCampfire=InWorld&&InWorld->IsCampfireAt(Cell);
     RowsSignature.Reset();
     StationTitle->SetText(FText::FromString(bCampfire?TEXT("篝火 · 烧烤"):TEXT("冶炼")));
@@ -489,6 +491,43 @@ void UColdSteelSmeltingWidget::RefreshJob()
     }
     else if(auto* Caption=Cast<UTextBlock>(CollectButton->GetContent()))
         Caption->SetText(FText::FromString(bCampfire?TEXT("领取菜品"):TEXT("取出矿锭")));
+    if(auto* Coach=SmithLessonHint.Get())
+    {
+        FString Guide;
+        if(bFurnace&&!bCampfire&&BlacksmithApprenticeship::GuideActive(Model))
+        {
+            const auto& Profile=Model->ProfileView();
+            const int32 Step=BlacksmithApprenticeship::LessonStep(Profile);
+            if(BlacksmithApprenticeship::NeedsSupplies(Profile))
+                Guide=TEXT("打铁修炼 · 先找福克斯领取教学物品。");
+            else if(Step==1)
+                Guide=TEXT("打铁修炼 1/5 · 返回背包，右键学习「制作图纸·锻钢双手剑」。");
+            else if(Step==2)
+            {
+                const int32 Done=BlacksmithApprenticeship::IngotsCollected(BlacksmithApprenticeship::Stage(Profile));
+                const int32 Needed=BlacksmithApprenticeship::RequiredIngots-Done;
+                const auto* Chosen=System->Find(SelectedRecipe);
+                const bool Buffered=bCasting&&Job&&Job->bCasting;
+                const bool Ready=Buffered?System->CastingStored(*Job)>0:
+                    (!bCasting&&Job&&System->IsDone(W,Cell));
+                const bool Processing=Recipe!=nullptr||(Buffered&&!Job->Queue.IsEmpty());
+                FString Next;
+                if(Ready)Next=bCasting?TEXT("点击「领取成品」，取走已炼好的金属锭。"):TEXT("点击「取出矿锭」，把金属锭放入背包。");
+                else if(Fuel<=0.)Next=TEXT("点击「添加燃料」，投入木材 ×1。");
+                else if(Processing)Next=TEXT("冶炼中。出炉后请领取，只有实际取出的金属锭才记入进度。");
+                else if(!Chosen||Chosen->Input!=TEXT("iron_ore"))
+                    Next=FString::Printf(TEXT("选择铁矿，批量调至 %d。也可以分批冶炼。"),Needed);
+                else if(Batch!=Needed&&MaxBatch>=Needed)
+                    Next=FString::Printf(TEXT("用批量旁的加减键将数量调至 %d，再点击「%s」。"),Needed,bCasting?TEXT("加入队列"):TEXT("开始冶炼"));
+                else Next=bCasting?TEXT("点击「加入队列」，炼好后点击「领取成品」。"):TEXT("点击「开始冶炼」，炼好后点击「取出矿锭」。");
+                Guide=FString::Printf(TEXT("打铁修炼 2/5 · 已领锭 %d/%d　%s"),Done,BlacksmithApprenticeship::RequiredIngots,*Next);
+            }
+            else if(Step==3)Guide=TEXT("打铁修炼 3/5 · 取锭完成。回铁匠铺，靠近铸造台按 E，选择「锻钢双手剑」。");
+            else if(Step==5)Guide=TEXT("打铁修炼 5/5 · 回到铸造台领取亲手锻造的锻钢双手剑。");
+        }
+        if(Coach->GetText().ToString()!=Guide)Coach->SetText(FText::FromString(Guide));
+        Coach->SetVisibility(Guide.IsEmpty()?ESlateVisibility::Collapsed:ESlateVisibility::HitTestInvisible);
+    }
     ColdSteelSmeltingPresentation::RefreshProgressBars(SmeltBar,FuelBar,AnimSmeltT,AnimFuelRatio,bBurning,bFuelAlive);
 }
 

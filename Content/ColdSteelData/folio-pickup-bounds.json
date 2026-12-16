@@ -1,0 +1,42 @@
+{
+  "engineering_materials": [
+    12.552,
+    12.50003,
+    6.55
+  ],
+  "equipment_blueprint_book": [
+    11.91553,
+    15.6025,
+    2.414
+  ],
+  "ue_alchemy_spellbook": [
+    7.75942,
+    12.093,
+    2.85
+  ],
+  "ue_tactical_magazine_belt": [
+    21.31438,
+    14.94245,
+    8.2148
+  ],
+  "ue_leather_quiver_belt": [
+    21.57676,
+    13.88625,
+    26.01775
+  ],
+  "ue_melee_combat_belt": [
+    20.37266,
+    15.09238,
+    5.99548
+  ],
+  "ue_arcane_conduit_belt": [
+    19.69726,
+    14.21472,
+    4.76985
+  ],
+  "woven_scroll": [
+    3.10101,
+    3.51667,
+    12.0
+  ]
+}

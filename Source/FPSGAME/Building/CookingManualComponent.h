@@ -44,6 +44,8 @@ private:
     friend class UCookingManualFlowAuditCommandlet;
     void Loaded();
     void DrawSpread();
+    bool PrepareDetailArt();
+    void ReleaseDetailArt();
     void FinishTurn(bool Commit = true);
     void PoseLeaf(float Progress);
     void BindFace(int32 Leaf, bool Front, int32 Target, int32 Side);
@@ -59,6 +61,9 @@ private:
 
     TWeakObjectPtr<UWorld> ContextWorld;
     TSharedPtr<FStreamableHandle> Loading;
+    TMap<FSoftObjectPath,TSharedPtr<FStreamableHandle>> DetailWindow;
+    bool bWaitingForArt=false;
+    float DeferredDrag=0.f;
     FWidgetRenderer* Renderer = nullptr;
     FCookingManualView PendingView, DisplayedView;
     int32 CurrentTarget = 0;

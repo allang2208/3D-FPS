@@ -5,11 +5,11 @@
       "output": "ue_m4a1",
       "inputs": [
         {
-          "item": "wood",
-          "count": 2
+          "item": "search_assembly_component_box",
+          "count": 1
         },
         {
-          "item": "search_assembly_component_box",
+          "item": "search_precision_mechanism",
           "count": 1
         }
       ],
@@ -169,11 +169,11 @@
       "output": "ue_akm",
       "inputs": [
         {
-          "item": "wood",
-          "count": 4
+          "item": "search_assembly_component_box",
+          "count": 1
         },
         {
-          "item": "search_assembly_component_box",
+          "item": "search_precision_mechanism",
           "count": 1
         }
       ],
@@ -311,12 +311,12 @@
       "output": "ue_qbz191",
       "inputs": [
         {
-          "item": "wood",
+          "item": "search_assembly_component_box",
           "count": 2
         },
         {
-          "item": "search_assembly_component_box",
-          "count": 2
+          "item": "search_precision_mechanism",
+          "count": 1
         }
       ],
       "camera": [
@@ -475,11 +475,11 @@
       "output": "ue_m1911",
       "inputs": [
         {
-          "item": "wood",
+          "item": "search_assembly_component_box",
           "count": 1
         },
         {
-          "item": "search_assembly_component_box",
+          "item": "search_precision_mechanism",
           "count": 1
         }
       ],
@@ -639,11 +639,11 @@
       "output": "ue_dan_wesson715",
       "inputs": [
         {
-          "item": "wood",
-          "count": 2
+          "item": "search_assembly_component_box",
+          "count": 1
         },
         {
-          "item": "search_assembly_component_box",
+          "item": "search_precision_mechanism",
           "count": 1
         }
       ],
@@ -780,10 +780,6 @@
       "id": "assemble_ash12",
       "output": "ue_ash12",
       "inputs": [
-        {
-          "item": "wood",
-          "count": 2
-        },
         {
           "item": "search_assembly_component_box",
           "count": 2
@@ -931,11 +927,11 @@
       "output": "ue_m16a2",
       "inputs": [
         {
-          "item": "wood",
-          "count": 2
+          "item": "search_assembly_component_box",
+          "count": 1
         },
         {
-          "item": "search_assembly_component_box",
+          "item": "search_precision_mechanism",
           "count": 1
         }
       ],
@@ -1095,12 +1091,12 @@
       "output": "ue_a762",
       "inputs": [
         {
-          "item": "wood",
-          "count": 3
-        },
-        {
           "item": "search_assembly_component_box",
           "count": 2
+        },
+        {
+          "item": "search_precision_mechanism",
+          "count": 1
         }
       ],
       "camera": [
@@ -1258,10 +1254,6 @@
       "id": "assemble_svd",
       "output": "ue_svd",
       "inputs": [
-        {
-          "item": "wood",
-          "count": 4
-        },
         {
           "item": "search_assembly_component_box",
           "count": 2
@@ -1430,10 +1422,6 @@
       "id": "assemble_m249",
       "output": "ue_m249",
       "inputs": [
-        {
-          "item": "ironIngot",
-          "count": 5
-        },
         {
           "item": "search_assembly_component_box",
           "count": 3
@@ -1749,16 +1737,13 @@
         79.65398728847504,
         3.49276065826416,
         105.84561824798584
-      ]
+      ],
+      "metal_count": 24
     },
     {
       "id": "assemble_pkm_lowpoly",
       "output": "ue_pkm_lowpoly",
       "inputs": [
-        {
-          "item": "wood",
-          "count": 4
-        },
         {
           "item": "search_assembly_component_box",
           "count": 3
@@ -1927,10 +1912,6 @@
       "id": "assemble_lmg201",
       "output": "ue_lmg201",
       "inputs": [
-        {
-          "item": "wood",
-          "count": 3
-        },
         {
           "item": "search_assembly_component_box",
           "count": 3
@@ -2122,12 +2103,12 @@
       "output": "ue_hk416",
       "inputs": [
         {
-          "item": "wood",
+          "item": "search_assembly_component_box",
           "count": 2
         },
         {
-          "item": "search_assembly_component_box",
-          "count": 2
+          "item": "search_precision_mechanism",
+          "count": 1
         }
       ],
       "camera": [
@@ -2286,12 +2267,12 @@
       "output": "ue_super90",
       "inputs": [
         {
-          "item": "wood",
+          "item": "search_assembly_component_box",
           "count": 2
         },
         {
-          "item": "search_assembly_component_box",
-          "count": 2
+          "item": "search_precision_mechanism",
+          "count": 1
         }
       ],
       "camera": [
@@ -2450,11 +2431,11 @@
       "output": "ue_g18",
       "inputs": [
         {
-          "item": "wood",
+          "item": "search_assembly_component_box",
           "count": 1
         },
         {
-          "item": "search_assembly_component_box",
+          "item": "search_precision_mechanism",
           "count": 1
         }
       ],
@@ -2592,11 +2573,11 @@
       "output": "ue_pit_viper2011",
       "inputs": [
         {
-          "item": "wood",
+          "item": "search_assembly_component_box",
           "count": 1
         },
         {
-          "item": "search_assembly_component_box",
+          "item": "search_precision_mechanism",
           "count": 1
         }
       ],
@@ -2756,10 +2737,6 @@
       "output": "ue_rsh12",
       "inputs": [
         {
-          "item": "wood",
-          "count": 2
-        },
-        {
           "item": "search_assembly_component_box",
           "count": 2
         },
@@ -2906,12 +2883,12 @@
       "output": "ue_m870",
       "inputs": [
         {
-          "item": "wood",
+          "item": "search_assembly_component_box",
           "count": 2
         },
         {
-          "item": "search_assembly_component_box",
-          "count": 2
+          "item": "search_precision_mechanism",
+          "count": 1
         }
       ],
       "camera": [
@@ -3070,12 +3047,12 @@
       "output": "ue_saiga12k",
       "inputs": [
         {
-          "item": "wood",
+          "item": "search_assembly_component_box",
           "count": 2
         },
         {
-          "item": "search_assembly_component_box",
-          "count": 2
+          "item": "search_precision_mechanism",
+          "count": 1
         }
       ],
       "camera": [
@@ -3233,10 +3210,6 @@
       "id": "assemble_svch",
       "output": "ue_svch",
       "inputs": [
-        {
-          "item": "wood",
-          "count": 3
-        },
         {
           "item": "search_assembly_component_box",
           "count": 2
@@ -3400,6 +3373,152 @@
         }
       ],
       "metal_count": 20
+    },
+    {
+      "camera": [
+        20,
+        0,
+        215
+      ],
+      "look_at": [
+        75,
+        0,
+        99
+      ],
+      "position_tolerance_cm": 5,
+      "angle_tolerance_deg": 18,
+      "calibration_seconds": 34.0,
+      "id": "assemble_m24",
+      "output": "ue_m24",
+      "metal_count": 20,
+      "inputs": [
+        {
+          "item": "search_assembly_component_box",
+          "count": 2
+        },
+        {
+          "item": "search_precision_mechanism",
+          "count": 1
+        }
+      ],
+      "body_mesh": "/Game/Items/EquipmentBlueprint/Pages/Snipers/SM_ProofFrame",
+      "body_position": [
+        82,
+        0,
+        96
+      ],
+      "parts": [
+        {
+          "id": "print_1",
+          "name": "图稿印片 · 一",
+          "mesh": "/Game/Items/EquipmentBlueprint/Pages/Snipers/SM_ProofTile1",
+          "target": [
+            82,
+            -24,
+            97.1
+          ],
+          "loose": [
+            55,
+            -25,
+            95.85
+          ],
+          "extent": [
+            10.8,
+            5.93,
+            0.46
+          ],
+          "angle": 15,
+          "radius": 5
+        },
+        {
+          "id": "print_2",
+          "name": "图稿印片 · 二",
+          "mesh": "/Game/Items/EquipmentBlueprint/Pages/Snipers/SM_ProofTile2",
+          "target": [
+            82,
+            -12,
+            97.1
+          ],
+          "loose": [
+            109,
+            13,
+            95.85
+          ],
+          "extent": [
+            10.8,
+            5.93,
+            0.46
+          ],
+          "angle": -20,
+          "radius": 5
+        },
+        {
+          "id": "print_3",
+          "name": "图稿印片 · 三",
+          "mesh": "/Game/Items/EquipmentBlueprint/Pages/Snipers/SM_ProofTile3",
+          "target": [
+            82,
+            0,
+            97.1
+          ],
+          "loose": [
+            55,
+            25,
+            95.85
+          ],
+          "extent": [
+            10.8,
+            5.93,
+            0.46
+          ],
+          "angle": -15,
+          "radius": 5
+        },
+        {
+          "id": "print_4",
+          "name": "图稿印片 · 四",
+          "mesh": "/Game/Items/EquipmentBlueprint/Pages/Snipers/SM_ProofTile4",
+          "target": [
+            82,
+            12,
+            97.1
+          ],
+          "loose": [
+            109,
+            -13,
+            95.85
+          ],
+          "extent": [
+            10.8,
+            5.93,
+            0.46
+          ],
+          "angle": 20,
+          "radius": 5
+        },
+        {
+          "id": "print_5",
+          "name": "图稿印片 · 五",
+          "mesh": "/Game/Items/EquipmentBlueprint/Pages/Snipers/SM_ProofTile5",
+          "target": [
+            82,
+            24,
+            97.1
+          ],
+          "loose": [
+            55,
+            0,
+            95.85
+          ],
+          "extent": [
+            10.8,
+            5.93,
+            0.46
+          ],
+          "angle": -10,
+          "radius": 5
+        }
+      ]
     }
   ],
   "_comment": "枪械工艺 V2：固定基础材料 + metal_count 个所选金属锭。金属保底共用 forging-recipes.json；伤害加成=材质保底+装配评分/100*15%，最高25%。legacy_inputs仅用于旧工件返料。"

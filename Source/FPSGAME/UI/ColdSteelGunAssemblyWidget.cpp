@@ -1,4 +1,5 @@
 #include "ColdSteelGunAssemblyWidget.h"
+#include "../Items/EquipmentPlans.h"
 #include "ColdSteelTextToolTip.h"
 #include "../Development/DevelopmentTuningSubsystem.h"
 #include "ColdSteelGunRecipeOptionWidget.h"
@@ -52,6 +53,7 @@ using ColdSteelCraftingResultStyle::ScoreColor;
 }
 void UColdSteelGunAssemblyWidget::OpenStation()
 {
+    SeenPlanRevision=INDEX_NONE;
     Notice.Reset();AmmoNotice.Reset();bMaterialsDirty=true;bAmmoDirty=true;SelectedRecipe=System->Recipe().Id;
     if(System->Job().bFinished)
     {
@@ -89,17 +91,45 @@ void UColdSteelGunAssemblyWidget::Refresh()
     AmmoPageButton->SetIsEnabled(CanInteract());GunPageButton->SetIsEnabled(CanInteract());
     if(bAmmoPage){RefreshAmmoCard();return;}
     if(!System||!Model||!ActionButton)return;
+    const int32 PlanRevision=EquipmentPlans::PickerRevision(Model);
+    if(SeenPlanRevision!=PlanRevision)
+    {
+        SeenPlanRevision=PlanRevision;
+        TArray<FColdSteelCatalogEntry> RecipeOptions;
+        for(const auto& Recipe:System->Catalog())
+        {
+            if(!EquipmentPlans::Knows(Model,Recipe.Id))continue;
+            const auto Item=Model->CreateItem(Recipe.Output);FColdSteelCatalogEntry Entry;
+            Entry.Definition=Recipe.Id.ToString();Entry.Name=ColdSteelInventory::Text(Item,TEXT("name"));
+            Entry.Group=ColdSteelInventory::Text(Item,TEXT("weaponTypeTag"));if(Entry.Group.IsEmpty())Entry.Group=TEXT("其他枪械");
+            // Keep the three learned cards in the same group and order as the folio.
+            if(Entry.Group.Contains(TEXT("狙击")))Entry.Group=TEXT("狙击步枪");
+            Entry.GroupOrder=Entry.Group==TEXT("手枪")?0:Entry.Group==TEXT("左轮手枪")?1:Entry.Group==TEXT("突击步枪")?2:
+                Entry.Group==TEXT("霰弹枪")?3:Entry.Group==TEXT("狙击步枪")?4:Entry.Group==TEXT("轻机枪")?5:6;
+            RecipeOptions.Add(MoveTemp(Entry));
+        }
+        RecipeOptions.StableSort([](const auto& A,const auto& B){return A.GroupOrder==B.GroupOrder?A.Group<B.Group:A.GroupOrder<B.GroupOrder;});
+        VisiblePlans.Reset();
+        for(const auto& Option:RecipeOptions)VisiblePlans.Add(FName(*Option.Definition));
+        RecipeChoice->SetOptions(RecipeOptions,System->Recipe().Id.ToString(),true);
+        bMaterialsDirty=true;
+    }
     const auto& R=System->Recipe();const auto& J=System->Job();const bool Paid=!J.Id.IsEmpty();
     const bool Free=Paid?J.bMaterialsWaived:UDevelopmentTuningSubsystem::IsFreeCrafting(Model);
-    if(SelectedRecipe!=R.Id){SelectedRecipe=R.Id;bMaterialsDirty=true;LoadMold();}
+    if(SelectedRecipe!=R.Id)
+    {
+        const bool FirstLearned=SelectedRecipe.IsNone()&&!R.Id.IsNone()&&!Paid;
+        SelectedRecipe=R.Id;bMaterialsDirty=true;LoadMold();
+        if(FirstLearned&&HUD)HUD->SelectGunAssemblyRecipe(R.Id);
+    }
     if(bMaterialsDirty)
     {
         bMaterialsDirty=false;RefreshProductPreview();
-        const int32 Index=System->Catalog().IndexOfByPredicate([&R](const auto& Row){return Row.Id==R.Id;});
+        const int32 Index=VisiblePlans.IndexOfByKey(R.Id);
         RecipeChoice->SetSelectedOption(R.Id.ToString());
         const int32 MetalIndex=System->Metals().IndexOfByPredicate([this](const auto& M){return M.Item==System->Metal();});
         if(MetalChoice->GetSelectedIndex()!=MetalIndex)MetalChoice->SetSelectedIndex(MetalIndex);
-        SetText(RecipeTitle,R.Id.IsNone()?TEXT("旧工件 · ")+System->ProductName():FString::Printf(TEXT("%d / %d · %s"),Index+1,System->Catalog().Num(),*System->ProductName()));
+        SetText(RecipeTitle,Paid?System->ProductName():R.Id.IsNone()?FString(EquipmentPlans::NoneKnown):FString::Printf(TEXT("%d / %d · %s"),Index+1,VisiblePlans.Num(),*System->ProductName()));
         TArray<FColdSteelCraftingInput> Inputs;if(!Paid)System->InputsFor(Inputs);
         if(Paid){Inputs.Reset();TMap<FString,int64> PaidMaterials;System->GetPaidMaterials(PaidMaterials);for(const auto& Pair:PaidMaterials)Inputs.Add({Pair.Key,Pair.Value});Inputs.Sort([](const auto& A,const auto& B){return A.Item<B.Item;});}
         EnsureMaterialRows(Inputs.Num());
@@ -158,7 +188,7 @@ void UColdSteelGunAssemblyWidget::Refresh()
     FString Why;const bool Can=J.bFinished||(HUD&&HUD->CanStartGunAssembly(Why)&&(Paid?System->CanResume(Why):System->CanStart(Why)));
     ActionButton->SetIsEnabled(CanInteract()&&Can);
     DiscardButton->SetIsEnabled(CanInteract()&&Paid&&!Active&&bCanDiscard);
-    RecipeChoice->SetIsEnabled(CanInteract()&&!Paid&&System->Catalog().Num()>1);
+    RecipeChoice->SetIsEnabled(CanInteract()&&!Paid&&VisiblePlans.Num()>1);
     MetalChoice->SetIsEnabled(CanInteract()&&!Paid&&System->Metals().Num()>1);
     SetText(DiscardLabel,J.bFinished?TEXT("废弃成品"):TEXT("取消工件"));
     SetText(ActionLabel,J.bFinished?TEXT("领取成品"):Paid?TEXT("继续组装"):Free?TEXT("免材料开始组装"):TEXT("投入材料并开始"));
@@ -266,7 +296,7 @@ void UColdSteelGunAssemblyWidget::NativeOnInitialized()
     Super::NativeOnInitialized();SetIsFocusable(true);
     Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();System=GetGameInstance()->GetSubsystem<UGunAssemblySystem>();
     Crafting=GetGameInstance()->GetSubsystem<UColdSteelCraftingSystem>();
-    if(!System->Catalog().IsEmpty())SelectedRecipe=System->Catalog()[0].Id;
+    SelectedRecipe=NAME_None;
     Shell=WidgetTree->ConstructWidget<UBorder>();Shell->SetHorizontalAlignment(HAlign_Fill);Shell->SetVerticalAlignment(VAlign_Fill);WidgetTree->RootWidget=Shell;
     auto* Layers=WidgetTree->ConstructWidget<UOverlay>();Shell->SetContent(Layers);
     Blur=WidgetTree->ConstructWidget<UBackgroundBlur>();auto* BlurSlot=Layers->AddChildToOverlay(Blur);BlurSlot->SetHorizontalAlignment(HAlign_Fill);BlurSlot->SetVerticalAlignment(VAlign_Fill);
@@ -292,18 +322,6 @@ void UColdSteelGunAssemblyWidget::NativeOnInitialized()
     RecipeTitle=Text(TEXT("—"),16,false,true);Space(RecipeCard->AddChildToVerticalBox(RecipeTitle),FMargin(0,0,0,8));
     RecipeChoice=WidgetTree->ConstructWidget<UDevelopmentItemPicker>();
     RecipeChoice->SetPhysicalFontSizes(true);
-    TArray<FColdSteelCatalogEntry> RecipeOptions;
-    for(const auto& Recipe:System->Catalog())
-    {
-        const auto Item=Model->CreateItem(Recipe.Output);FColdSteelCatalogEntry Entry;
-        Entry.Definition=Recipe.Id.ToString();Entry.Name=ColdSteelInventory::Text(Item,TEXT("name"));
-        Entry.Group=ColdSteelInventory::Text(Item,TEXT("weaponTypeTag"));if(Entry.Group.IsEmpty())Entry.Group=TEXT("其他枪械");
-        Entry.GroupOrder=Entry.Group==TEXT("手枪")?0:Entry.Group==TEXT("左轮手枪")?1:Entry.Group==TEXT("突击步枪")?2:
-            Entry.Group==TEXT("霰弹枪")?3:Entry.Group==TEXT("狙击步枪")?4:Entry.Group==TEXT("轻机枪")?5:6;
-        RecipeOptions.Add(MoveTemp(Entry));
-    }
-    RecipeOptions.StableSort([](const auto& A,const auto& B){return A.GroupOrder==B.GroupOrder?A.Group<B.Group:A.GroupOrder<B.GroupOrder;});
-    RecipeChoice->SetOptions(RecipeOptions,System->Recipe().Id.ToString(),true);
     RecipeChoice->OnSelectionChanged.AddDynamic(this,&ThisClass::HandleRecipeSelected);
     ColdSteelToolTip::Set(*RecipeChoice, FText::FromString(TEXT("按枪械类别选择配方；当前工件领取或取消后可以更换。")));
     auto* ChoiceSize=WidgetTree->ConstructWidget<USizeBox>();ChoiceSize->SetContent(RecipeChoice);ButtonSizes.Add(ChoiceSize);

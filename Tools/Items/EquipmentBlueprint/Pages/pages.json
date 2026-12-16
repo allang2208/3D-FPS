@@ -1,0 +1,28 @@
+[
+  {
+    "recipe": "forge_forged_steel_greatsword",
+    "def": "ue_forged_steel_greatsword",
+    "style": "steel",
+    "mark": "壹",
+    "upper": "冷灰钢色",
+    "lower": "褐色皮革",
+    "caption": "银灰剑身，褐色缠柄",
+    "notes": [
+      "我换了三回墨，才调出这层灰。",
+      "炉火映在钢上，添了一线暖色。"
+    ]
+  },
+  {
+    "recipe": "forge_frost_crystal_sword",
+    "def": "ue_frost_crystal_sword",
+    "style": "ice",
+    "mark": "贰",
+    "upper": "紫色铭纹",
+    "lower": "冰蓝晶面",
+    "caption": "冰蓝晶面，紫色铭纹",
+    "notes": [
+      "先铺一层蓝，再添一笔紫。",
+      "墨干以后，那道纹路像是浮在冰里。"
+    ]
+  }
+]

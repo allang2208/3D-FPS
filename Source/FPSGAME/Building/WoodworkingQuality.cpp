@@ -37,6 +37,15 @@ bool UsesMaterials(const FColdSteelItem& Item)
     const auto Data=ColdSteelItemData::Read(Item.Data);const TSharedPtr<FJsonObject>* Q=nullptr;double V=0;
     return Data&&Data->TryGetObjectField(Field,Q)&&Q&&*Q&&(*Q)->TryGetNumberField(TEXT("version"),V)&&V==Version;
 }
+FName LeatherId(const FColdSteelItem& Item)
+{
+    const auto Data=ColdSteelItemData::Read(Item.Data);
+    const TSharedPtr<FJsonObject>* Q=nullptr;
+    FString Id;
+    if(Data&&Data->TryGetObjectField(Field,Q)&&Q&&*Q&&(*Q)->TryGetStringField(TEXT("leather"),Id))
+        return FName(*Id);
+    return NAME_None;
+}
 double MaterialBonus(const FColdSteelItem& Item)
 {
     const auto Data=ColdSteelItemData::Read(Item.Data);const TSharedPtr<FJsonObject>* Q=nullptr;double Bonus=0;
@@ -63,7 +72,7 @@ FString StatLabel(const FColdSteelItem& Item)
     default: return TEXT("法杖魔攻修正");
     }
 }
-bool Apply(FColdSteelItem& Item,double Score,double Bonus,FName Core,int32 QualityVersion)
+bool Apply(FColdSteelItem& Item,double Score,double Bonus,FName Core,int32 QualityVersion,FName Leather)
 {
     const auto Stat=Channel(Item);if(Stat==EChannel::None)return true; // Legacy component workpieces remain claimable.
     if(!FMath::IsFinite(Score)||!FMath::IsFinite(Bonus)||(QualityVersion!=1&&QualityVersion!=Version))return false;
@@ -72,11 +81,12 @@ bool Apply(FColdSteelItem& Item,double Score,double Bonus,FName Core,int32 Quali
     auto Q=MakeShared<FJsonObject>();Score=FMath::Clamp(Score,0.,100.);
     Q->SetNumberField(TEXT("version"),QualityVersion);Q->SetNumberField(TEXT("score"),Score);
     if(QualityVersion>=Version){Q->SetNumberField(TEXT("materialBonus"),FMath::Clamp(Bonus,0.,MaxMaterialBonus));Q->SetStringField(TEXT("core"),Core.ToString());}
+    if(QualityVersion>=Version&&!Leather.IsNone())Q->SetStringField(TEXT("leather"),Leather.ToString());
     Q->SetNumberField(TEXT("multiplier"),QualityVersion>=Version?1.+FMath::Clamp(Bonus,0.,MaxMaterialBonus)+SkillBonus(Score):FromScore(Score));Q->SetStringField(TEXT("stat"),ChannelKey(Stat));
     Data->SetObjectField(Field,Q);Write(Item,Data);return true;
 }
 bool Apply(FColdSteelItem& Item,const FColdSteelWoodworkingJob& Job)
-{return Apply(Item,Job.Quality,Job.MaterialBonus,Job.Core,Job.QualityVersion);}
+{return Apply(Item,Job.Quality,Job.MaterialBonus,Job.Core,Job.QualityVersion,LeatherId(Job.Item));}
 void PreserveAuthoritative(TArray<FColdSteelItem>& Incoming,const TArray<FColdSteelItem>& Authority)
 {
     TMap<FString,const FColdSteelItem*> ById;ById.Reserve(Authority.Num());

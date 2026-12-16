@@ -1,4 +1,6 @@
 #include "ColdSteelForgingWidget.h"
+#include "../Items/EquipmentPlans.h"
+#include "../Tasks/BlacksmithApprenticeship.h"
 #include "ColdSteelTextToolTip.h"
 #include "../Development/DevelopmentTuningSubsystem.h"
 #include "ColdSteelForgeBoard.h"
@@ -107,7 +109,7 @@ void UColdSteelForgingWidget::NativeOnInitialized()
 {
     Super::NativeOnInitialized();SetIsFocusable(true);
     Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();System=GetGameInstance()->GetSubsystem<UColdSteelForgingSystem>();
-    if(!System->Catalog().IsEmpty())SelectedRecipe=System->Catalog()[0].Id;
+    SelectedRecipe=NAME_None;
     Shell=WidgetTree->ConstructWidget<UBorder>();Shell->SetHorizontalAlignment(HAlign_Fill);Shell->SetVerticalAlignment(VAlign_Fill);WidgetTree->RootWidget=Shell;
     auto* Layers=WidgetTree->ConstructWidget<UOverlay>();Shell->SetContent(Layers);
     Blur=WidgetTree->ConstructWidget<UBackgroundBlur>();auto* BlurSlot=Layers->AddChildToOverlay(Blur);BlurSlot->SetHorizontalAlignment(HAlign_Fill);BlurSlot->SetVerticalAlignment(VAlign_Fill);
@@ -124,44 +126,26 @@ void UColdSteelForgingWidget::NativeOnInitialized()
     Scroll=WidgetTree->ConstructWidget<UColdSteelScrollBox>();Scroll->SetConsumeMouseWheel(EConsumeMouseWheel::Always);ColdSteelUI::ConfigureGoldScrollBox(Scroll,6/Scale);Stack->AddChildToVerticalBox(Scroll)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
     Body=WidgetTree->ConstructWidget<UBorder>();Body->SetBrushColor(FLinearColor::Transparent);Scroll->AddChild(Body);
     auto* Content=WidgetTree->ConstructWidget<UVerticalBox>();Body->SetContent(Content);
+    auto* LessonLabel=Text(TEXT(""),15,false,true);
+    LessonLabel->SetAutoWrapText(true);
+    LessonLabel->SetColorAndOpacity(ColdSteelUI::HUDGoldLight);
+    LessonLabel->SetVisibility(ESlateVisibility::Collapsed);
+    SmithLessonHint=LessonLabel;
+    Space(Content->AddChildToVerticalBox(LessonLabel),FMargin(6,4,6,10));
     auto* RecipeCard=Card(Content);
     auto* RecipeCaption=Text(TEXT("配方 · 工件"),12);RecipeCaption->SetColorAndOpacity(ColdSteelUI::TextTertiary);Space(RecipeCard->AddChildToVerticalBox(RecipeCaption),FMargin(0,0,0,4));
     RecipeTitle=Text(TEXT("—"),16,false,true);Space(RecipeCard->AddChildToVerticalBox(RecipeTitle),FMargin(0,0,0,8));
     RecipeChoice=WidgetTree->ConstructWidget<UDevelopmentItemPicker>();
     RecipeChoice->SetPhysicalFontSizes(true);
-    TArray<FColdSteelCatalogEntry> RecipeOptions;
-    for(const auto& Recipe:System->Catalog())
-    {
-        const auto Item=Model->CreateItem(Recipe.Output);
-        FColdSteelCatalogEntry Entry;
-        // The visible order is grouped; callbacks must retain the actual recipe ID.
-        Entry.Definition=Recipe.Id.ToString();
-        Entry.Name=ColdSteelInventory::Text(Item,TEXT("name"));
-        Entry.Group=Recipe.Blank==TEXT("warhammer")?TEXT("双手锤"):ColdSteelInventory::Text(Item,TEXT("weaponTypeTag"));
-        if(Entry.Group.IsEmpty())Entry.Group=TEXT("其他武器");
-        Entry.GroupOrder=Entry.Group==TEXT("双手剑")?0:Entry.Group==TEXT("双手锤")?1:
-            Entry.Group==TEXT("双手刀")?2:Entry.Group==TEXT("单手刀")?3:4;
-        RecipeOptions.Add(MoveTemp(Entry));
-    }
-    RecipeOptions.StableSort([](const auto& A,const auto& B)
-    {
-        if(A.GroupOrder!=B.GroupOrder)return A.GroupOrder<B.GroupOrder;
-        return A.Group<B.Group;
-    });
-    RecipeChoice->SetOptions(RecipeOptions,SelectedRecipe.ToString(),true);
     RecipeChoice->OnSelectionChanged.AddDynamic(this,&ThisClass::HandleRecipeSelected);
     ColdSteelToolTip::Set(*RecipeChoice, FText::FromString(TEXT("选择锻造配方；当前工件需领取或废弃后才能更换。")));
     auto* ChoiceSize=WidgetTree->ConstructWidget<USizeBox>();ChoiceSize->SetContent(RecipeChoice);ButtonSizes.Add(ChoiceSize);
     Space(RecipeCard->AddChildToVerticalBox(ChoiceSize),FMargin(0,0,0,8));
-    auto* MetalCaption=Text(TEXT("金属材质 · 决定伤害保底"),12);MetalCaption->SetColorAndOpacity(ColdSteelUI::TextTertiary);
+    MetalCaption=Text(TEXT("金属材质 · 决定伤害保底"),12);MetalCaption->SetColorAndOpacity(ColdSteelUI::TextTertiary);
     Space(RecipeCard->AddChildToVerticalBox(MetalCaption),FMargin(0,0,0,4));
     MetalChoice=WidgetTree->ConstructWidget<UComboBoxString>();
     MetalChoice->OnGenerateWidgetEvent.BindDynamic(this,&ThisClass::GenerateRecipeOption);
-    for(const auto& Metal:System->Metals())
-        MetalChoice->AddOption(FString::Printf(TEXT("%s · 保底 +%.0f%%"),
-            *ColdSteelInventory::Text(Model->CreateItem(Metal.Item.ToString()),TEXT("name")),Metal.Bonus*100));
     MetalChoice->OnSelectionChanged.AddDynamic(this,&ThisClass::HandleMetalSelected);
-    ColdSteelToolTip::Set(*MetalChoice, FText::FromString(TEXT("每轮选择一种金属锭；开始后锁定材质与保底加成，不能中途更换。")));
     auto* MetalSize=WidgetTree->ConstructWidget<USizeBox>();MetalSize->SetContent(MetalChoice);ButtonSizes.Add(MetalSize);
     Space(RecipeCard->AddChildToVerticalBox(MetalSize),FMargin(0,0,0,8));
     Materials=Text(TEXT("所需材料"),14,false,true);Space(RecipeCard->AddChildToVerticalBox(Materials),FMargin(0,0,0,4));
@@ -209,7 +193,7 @@ void UColdSteelForgingWidget::NativeOnInitialized()
     Space(ParameterContent->AddChildToVerticalBox(PreviewScope),FMargin(0,12,0,0));
     auto* Instructions=Card(Content);Space(Instructions->AddChildToVerticalBox(Text(TEXT("操作说明"),16,false,true)),FMargin(0,0,0,8));
     auto* Help=Text(TEXT("光圈与命中范围随时间缩小，直到消失。移动鼠标对准后左键落锤，出锤时锁定大小，锤头接触时判定。"),14);Help->SetAutoWrapText(true);Space(Instructions->AddChildToVerticalBox(Help),FMargin(0,0,0,8));
-    auto* Rule=Text(FString::Printf(TEXT("每轮 %d 处光圈 · 单处停留 %.1f～%.1f 秒，出锤时锁定大小\n回锤后间隔 %.2f～%.2f 秒 · 每次有效命中 +%.2f%%，命中最多 +%.0f%%\n材质保底与命中提升相加 · 金锭满命中最高 +%.0f%% · 失误不扣保底"),System->TargetCount,System->HitWindowMin,System->HitWindowMax,System->TargetGapMin,System->TargetGapMax,ColdSteelForgeQuality::BonusPerHit*100,ColdSteelForgeQuality::MaxHitBonus*100,(ColdSteelForgeQuality::MaxMaterialBonus+ColdSteelForgeQuality::MaxHitBonus)*100),12);Rule->SetAutoWrapText(true);Rule->SetColorAndOpacity(ColdSteelUI::TextSecondary);Space(Instructions->AddChildToVerticalBox(Rule),FMargin(0,0,0,8));
+    auto* Rule=Text(FString::Printf(TEXT("每轮 %d 处光圈 · 单处停留 %.1f～%.1f 秒，出锤时锁定大小\n回锤后间隔 %.2f～%.2f 秒 · 每次有效命中 +%.2f%%，命中最多 +%.0f%%\n材质保底与命中提升相加 · 最高档满命中最高 +%.0f%% · 失误不扣保底"),System->TargetCount,System->HitWindowMin,System->HitWindowMax,System->TargetGapMin,System->TargetGapMax,ColdSteelForgeQuality::BonusPerHit*100,ColdSteelForgeQuality::MaxHitBonus*100,(ColdSteelForgeQuality::MaxMaterialBonus+ColdSteelForgeQuality::MaxHitBonus)*100),12);Rule->SetAutoWrapText(true);Rule->SetColorAndOpacity(ColdSteelUI::TextSecondary);Space(Instructions->AddChildToVerticalBox(Rule),FMargin(0,0,0,8));
     auto* Exit=Text(TEXT("普通制作在开始时扣料；免材料制作不扣料、不返料。中途返回按当前命中数结算；成品可领取或废弃。实际投入材料按每种一半返还，零头向下取整。"),12);Exit->SetAutoWrapText(true);Exit->SetColorAndOpacity(ColdSteelUI::TextTertiary);Instructions->AddChildToVerticalBox(Exit);
     Footer=WidgetTree->ConstructWidget<UBorder>();Footer->SetBrushColor(ColdSteelUI::HeaderTint);Stack->AddChildToVerticalBox(Footer);
     auto* Foot=WidgetTree->ConstructWidget<UVerticalBox>();Footer->SetContent(Foot);
@@ -237,6 +221,7 @@ void UColdSteelForgingWidget::NativeDestruct()
 }
 void UColdSteelForgingWidget::SetStation(AVoxelBuildWorld* InWorld,FIntVector InCell)
 {
+    SeenPlanRevision=INDEX_NONE;
     World=InWorld;Cell=InCell;Notice.Reset();bEntryError=false;bMaterialsDirty=true;
     if(System&&!System->Active()&&!System->Job().Id.IsEmpty()&&!System->Job().bFinished)System->Finish(Notice);
     if(System&&!System->Job().Id.IsEmpty())SelectedRecipe=System->Job().Recipe;
@@ -266,7 +251,7 @@ void UColdSteelForgingWidget::RefreshProductPreview()
     const bool HasJob=!Job.Id.IsEmpty();
     FColdSteelItem Item=HasJob?Job.Item:Recipe?Model->CreateItem(Recipe->Output):FColdSteelItem{};
     if(HasJob)ColdSteelForgeQuality::Apply(Item,Job);
-    else if(const auto* Metal=System->FindMetal(SelectedMetal))
+    else if(const auto* Metal=System->FindChoice(SelectedRecipe,SelectedMetal))
     {
         FColdSteelForgeJob Preview;Preview.QualityVersion=ColdSteelForgeQuality::Version;
         Preview.Metal=Metal->Item;Preview.MaterialBonus=Metal->Bonus;
@@ -361,22 +346,84 @@ void UColdSteelForgingWidget::Refresh()
     using ColdSteelForgePresentation::SetText;
     if(!System||!Model||!ActionButton)return;
     const auto& Job=System->Job();const bool Pending=!Job.Id.IsEmpty(),Active=System->Active();
+    const int32 PlanRevision=EquipmentPlans::PickerRevision(Model);
+    if(SeenPlanRevision!=PlanRevision)
+    {
+        SeenPlanRevision=PlanRevision;
+        TArray<FColdSteelCatalogEntry> RecipeOptions;
+        for(const auto& Recipe:System->Catalog())
+        {
+            if(!EquipmentPlans::Knows(Model,Recipe.Id))continue;
+            const auto Item=Model->CreateItem(Recipe.Output);
+            FColdSteelCatalogEntry Entry;
+            // The visible order is grouped; callbacks must retain the actual recipe ID.
+            Entry.Definition=Recipe.Id.ToString();
+            Entry.Name=ColdSteelInventory::Text(Item,TEXT("name"));
+            Entry.Group=Recipe.Blank==TEXT("warhammer")?TEXT("双手锤"):
+                Recipe.Blank==TEXT("single_handed")?TEXT("单手武器"):ColdSteelInventory::Text(Item,TEXT("weaponTypeTag"));
+            if(Entry.Group.IsEmpty())Entry.Group=TEXT("其他武器");
+            Entry.GroupOrder=Entry.Group==TEXT("双手剑")?0:Entry.Group==TEXT("双手锤")?1:
+                Entry.Group==TEXT("双手刀")?2:Entry.Group==TEXT("单手武器")?3:4;
+            RecipeOptions.Add(MoveTemp(Entry));
+        }
+        RecipeOptions.StableSort([](const auto& A,const auto& B)
+        {
+            if(A.GroupOrder!=B.GroupOrder)return A.GroupOrder<B.GroupOrder;
+            return A.Group<B.Group;
+        });
+        VisiblePlans.Reset();
+        for(const auto& Option:RecipeOptions)VisiblePlans.Add(FName(*Option.Definition));
+        RecipeChoice->SetOptions(RecipeOptions,SelectedRecipe.ToString(),true);
+        bMaterialsDirty=true;
+    }
+    if(!Pending&&!VisiblePlans.Contains(SelectedRecipe))
+    {
+        const FName Next=VisiblePlans.IsEmpty()?NAME_None:VisiblePlans[0];
+        if(SelectedRecipe!=Next){SelectedRecipe=Next;bMaterialsDirty=true;LoadMold();}
+    }
     const bool Free=Pending?Job.bMaterialsWaived:UDevelopmentTuningSubsystem::IsFreeCrafting(Model);
     if(Pending&&SelectedRecipe!=Job.Recipe)
     {SelectedRecipe=Job.Recipe;bMaterialsDirty=true;LoadMold();}
-    if(Pending&&Job.QualityVersion>=ColdSteelForgeQuality::Version&&SelectedMetal!=Job.Metal)
-    {SelectedMetal=Job.Metal;bMaterialsDirty=true;}
     const auto* Recipe=System->Find(SelectedRecipe);
-    const auto* Metal=System->FindMetal(SelectedMetal);
     const bool Legacy=Pending&&Job.QualityVersion<ColdSteelForgeQuality::Version;
+    // A paid crystal sword from an older save may still have a regular ingot.
+    const bool Quantities=Recipe&&!Recipe->QuantityTiers.IsEmpty()&&
+        (!Pending||Job.Metal==Recipe->QuantityTiers[0].Item);
+    const auto& Choices=Quantities?Recipe->QuantityTiers:System->Metals();
+    if(!MetalChoice->GetOptionCount()||Quantities!=bShowingQuantities)
+    {
+        bShowingQuantities=Quantities;
+        MetalChoice->ClearOptions();
+        for(const auto& M:Choices)
+        {
+            const FString Name=ColdSteelInventory::Text(Model->CreateItem(M.Item.ToString()),TEXT("name"));
+            MetalChoice->AddOption(Quantities?
+                FString::Printf(TEXT("%s ×%lld · 保底 +%.0f%%"),*Name,M.Units,M.Bonus*100):
+                FString::Printf(TEXT("%s · 保底 +%.0f%%"),*Name,M.Bonus*100));
+        }
+        SetText(MetalCaption,Quantities?TEXT("魔晶锭用量 · 决定伤害保底"):TEXT("金属材质 · 决定伤害保底"));
+        ColdSteelToolTip::Set(*MetalChoice,FText::FromString(Quantities?
+            TEXT("仅用高密度魔晶锭。8 块起，每多投入 2 块，保底提高 2 个百分点，18 块封顶。"):
+            TEXT("每轮选择一种金属锭，开始后锁定材质与保底加成。")));
+        bMaterialsDirty=true;
+    }
+    const FName Wanted=Quantities?LastQuantityChoice:LastOrdinaryMetal;
+    const auto* Metal=Choices.FindByPredicate([&](const auto& M)
+    {
+        return Pending ? M.Item==Job.Metal&&(!Quantities||FMath::IsNearlyEqual(M.Bonus,double(Job.MaterialBonus),1.e-6))
+                       : M.Key()==Wanted;
+    });
+    if(!Metal&&!Pending&&!Choices.IsEmpty())Metal=&Choices[0];
+    const FName Key=Metal?Metal->Key():NAME_None;
+    if(SelectedMetal!=Key){SelectedMetal=Key;bMaterialsDirty=true;}
     if(bMaterialsDirty)
     {
         RefreshProductPreview();
         RecipeChoice->SetSelectedOption(SelectedRecipe.ToString());
-        const int32 MetalIndex=Legacy?INDEX_NONE:System->Metals().IndexOfByPredicate([this](const auto& M){return M.Item==SelectedMetal;});
+        const int32 MetalIndex=Legacy?INDEX_NONE:Choices.IndexOfByPredicate([this](const auto& M){return M.Key()==SelectedMetal;});
         if(MetalChoice->GetSelectedIndex()!=MetalIndex)MetalChoice->SetSelectedIndex(MetalIndex);
         SelectedMetalName=Pending?Job.MaterialName:Metal?ColdSteelInventory::Text(Model->CreateItem(Metal->Item.ToString()),TEXT("name")):TEXT("未选择");
-        SetText(RecipeTitle,Recipe?FString::Printf(TEXT("配方选择 · %d 款"),System->Catalog().Num()):TEXT("配方未就绪"));
+        SetText(RecipeTitle,Recipe?FString::Printf(TEXT("配方选择 · %d 款"),VisiblePlans.Num()):EquipmentPlans::NoneKnown);
         TArray<FColdSteelCraftingInput> DisplayInputs;
         bool bPaidAvailable=true;
         if(Pending)
@@ -468,15 +515,41 @@ void UColdSteelForgingWidget::Refresh()
     else if(Pending&&!Active){Can=true;Reason=Job.bFinished?(Free?TEXT("可领取成品或直接废弃；本轮免材料，废弃不返料。"):TEXT("领取成品，或废弃返还一半材料；背包需有足够空间。")):TEXT("工件尚未结算，请重试结算。");}
     else Reason=TEXT("锤头接触热区时计分；每次有效命中增加 0.75% 伤害加成。");
     ActionButton->SetIsEnabled(bInputReady&&Can);
-    const bool bCanChoose=bInputReady&&!Active&&!Pending&&System->Catalog().Num()>1;
+    const bool bCanChoose=bInputReady&&!Active&&!Pending&&VisiblePlans.Num()>1;
     if(!bCanChoose&&RecipeChoice->GetIsEnabled())RecipeChoice->CloseMenu();
     RecipeChoice->SetIsEnabled(bCanChoose);
-    MetalChoice->SetIsEnabled(bInputReady&&!Active&&!Pending&&System->Metals().Num()>1);
+    MetalChoice->SetIsEnabled(bInputReady&&!Active&&!Pending&&Recipe&&Choices.Num()>1);
     DiscardButton->SetIsEnabled(bInputReady&&Pending&&Job.bFinished&&!Active&&bCanDiscard);
     FIntVector Furnace;const bool Linked=World.IsValid()&&World->FindCastingFurnace(Cell,Furnace);
     SmeltingButton->SetIsEnabled(bInputReady&&Linked&&!Active);
     const FString Message=bEntryError?Notice:!System->Error().IsEmpty()?System->Error():!Notice.IsEmpty()?Notice:Reason;
     SetText(Status,Message);
+    if(auto* Coach=SmithLessonHint.Get())
+    {
+        FString Guide;
+        if(!Active&&BlacksmithApprenticeship::GuideActive(Model))
+        {
+            const auto& Profile=Model->ProfileView();
+            const int32 Step=BlacksmithApprenticeship::LessonStep(Profile);
+            if(BlacksmithApprenticeship::NeedsSupplies(Profile))
+                Guide=TEXT("打铁修炼 · 先找福克斯领取教学物品。");
+            else if(Step==1)Guide=TEXT("打铁修炼 1/5 · 打开背包，右键使用「制作图纸·锻钢双手剑」。");
+            else if(Step==2)
+                Guide=FString::Printf(TEXT("打铁修炼 2/5 · 前往西侧炉棚冶炼。还需领取 %d 块金属锭。"),
+                    BlacksmithApprenticeship::RequiredIngots-BlacksmithApprenticeship::IngotsCollected(BlacksmithApprenticeship::Stage(Profile)));
+            else if(Step==5)Guide=TEXT("打铁修炼 5/5 · 点击「领取成品」，将锻钢双手剑放入背包后完成修炼。");
+            else if(Pending&&Job.bFinished&&Job.Recipe==BlacksmithApprenticeship::TargetRecipe&&!Job.bHammeredBlank&&Job.Hits==0)
+                Guide=TEXT("打铁修炼 · 本炉没有敲到剑坯。请先处理成品，再开一炉并亲手落锤。");
+            else if(Pending)Guide=Job.bFinished?TEXT("打铁修炼 · 请先处理上一炉的成品，再为锻钢双手剑开炉。"):
+                TEXT("打铁修炼 · 工件尚未结算，请先完成结算。");
+            else if(SelectedRecipe!=BlacksmithApprenticeship::TargetRecipe)
+                Guide=TEXT("打铁修炼 3/5 · 展开配方列表，在「双手剑」中选择「锻钢双手剑」。");
+            else if(!bCanStart)Guide=TEXT("打铁修炼 3/5 · 选择刚炼好的铁锭，备齐同种金属锭 ×3 和锻造合金坯 ×2。");
+            else Guide=TEXT("打铁修炼 3/5 · 点击「开始锻造」进入小游戏。请至少亲手敲到一次剑坯。");
+        }
+        SetText(Coach,Guide);
+        Coach->SetVisibility(Guide.IsEmpty()?ESlateVisibility::Collapsed:ESlateVisibility::HitTestInvisible);
+    }
     Status->SetColorAndOpacity(bEntryError?ColdSteelUI::Danger:ColdSteelUI::TextSecondary);
     ColdSteelToolTip::Set(*ActionButton, FText::FromString(Message));
 }
@@ -516,7 +589,7 @@ void UColdSteelForgingWidget::HandleRecipeSelected(const FString& RecipeId)
 {
     if(!System)return;
     const FName RequestedRecipe(*RecipeId);
-    if(!bInputReady||System->Active()||!System->Job().Id.IsEmpty()||!System->Find(RequestedRecipe))
+    if(!bInputReady||System->Active()||!System->Job().Id.IsEmpty()||!VisiblePlans.Contains(RequestedRecipe)||!System->Find(RequestedRecipe))
     {
         RecipeChoice->SetSelectedOption(SelectedRecipe.ToString());return;
     }
@@ -527,12 +600,14 @@ void UColdSteelForgingWidget::HandleRecipeSelected(const FString& RecipeId)
 void UColdSteelForgingWidget::HandleMetalSelected(FString Option,ESelectInfo::Type SelectionType)
 {
     if(SelectionType==ESelectInfo::Direct||!System)return;
-    const auto& Metals=System->Metals();const int32 Index=MetalChoice->GetSelectedIndex();
+    const auto& Metals=System->OptionsFor(SelectedRecipe);const int32 Index=MetalChoice->GetSelectedIndex();
     if(!bInputReady||System->Active()||!System->Job().Id.IsEmpty()||!Metals.IsValidIndex(Index))
     {
-        MetalChoice->SetSelectedIndex(Metals.IndexOfByPredicate([this](const auto& M){return M.Item==SelectedMetal;}));return;
+        MetalChoice->SetSelectedIndex(Metals.IndexOfByPredicate([this](const auto& M){return M.Key()==SelectedMetal;}));return;
     }
-    if(SelectedMetal==Metals[Index].Item)return;
-    SelectedMetal=Metals[Index].Item;Notice.Reset();bEntryError=false;bMaterialsDirty=true;Refresh();SetKeyboardFocus();
+    if(SelectedMetal==Metals[Index].Key())return;
+    if(bShowingQuantities)LastQuantityChoice=Metals[Index].Key();
+    else LastOrdinaryMetal=Metals[Index].Key();
+    Notice.Reset();bEntryError=false;bMaterialsDirty=true;Refresh();SetKeyboardFocus();
 }
 FReply UColdSteelForgingWidget::NativeOnMouseButtonDown(const FGeometry&,const FPointerEvent&){return FReply::Handled();}

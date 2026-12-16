@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "metal_weight": 0.5,
+  "leather_weight": 0.3,
+  "sets": [
+    {
+      "id": "steel_chainmail",
+      "name": "灰钢锁子甲套装",
+      "pieces": ["ue_steel_armet","ue_chainmail_shirt","ue_chainmail_pants","ue_steel_gauntlets","ue_armored_boots"]
+    },
+    {
+      "id": "knight_plate",
+      "name": "骑士重甲套装",
+      "pieces": ["ue_knight_plate_helmet","ue_knight_plate_cuirass","ue_knight_plate_legs","ue_knight_plate_gauntlets","ue_knight_plate_boots"]
+    },
+    {
+      "id": "arcane_templar",
+      "name": "苍穹秘典重铠套装",
+      "pieces": ["ue_arcane_templar_helmet","ue_arcane_templar_cuirass","ue_arcane_templar_legs","ue_arcane_templar_gauntlets","ue_arcane_templar_boots"]
+    }
+  ],
+  "belt": "ue_melee_combat_belt"
+}

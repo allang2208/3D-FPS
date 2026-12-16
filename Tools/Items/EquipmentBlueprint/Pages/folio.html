@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8"><style>
+@font-face{font-family:Wen;src:url("%%regular%%")}
+@font-face{font-family:Wen;font-weight:600;src:url("%%medium%%")}
+:root{--ink:#311d12;--red:#8d301f;--line:#976b38;--blue:#314f5b}
+*{box-sizing:border-box}
+body{margin:0;font-family:Wen;color:var(--ink);background:#403125}
+.spread{position:relative;width:2048px;height:1536px;background:url("%%paper%%") center/100% 100%;overflow:hidden}
+.page{position:absolute;top:166px;left:181px;width:658px;height:1180px;text-align:center;white-space:nowrap}
+.right{left:1226px}
+p,h1,h2,h3{margin:0;font-weight:normal}
+h1,h2,h3{font-weight:600}
+.kicker{letter-spacing:6px;color:var(--red);font-size:30px;line-height:48px}
+.rule{width:96%;height:10px;margin:18px auto 0;border-top:3px double #8d6637;border-bottom:1px solid #a28056;position:relative}
+.rule b{position:absolute;width:18px;height:18px;left:calc(50% - 9px);top:-8px;transform:rotate(45deg);background:#aa7844;border:4px solid #efdbb2;outline:1px solid #906634}
+footer{position:absolute;width:100%;height:55px;bottom:0;display:flex;justify-content:space-between;align-items:end;border-top:1.8px solid #8c673a;font-size:27px;color:#69442a;letter-spacing:2px}
+footer em{font-style:normal;color:#7d4527;font-size:33px;line-height:1.13}
+.home h1{font-size:111px;line-height:1.26;letter-spacing:9px;margin-top:20px;color:#251509}
+.sub{font-size:42px;color:var(--blue);letter-spacing:10px;margin:2px 0 28px}
+.crest{display:block;width:505px;height:505px;object-fit:contain;margin:15px auto 14px;mix-blend-mode:multiply}
+.dedicate{font-size:34px;line-height:1.62;margin-top:12px}
+.stamp{display:inline-block;margin-top:32px;border:4px double #a13b28;outline:1px solid #a13b28;padding:3px 15px 4px;color:#9b3321;font:600 26px Wen;letter-spacing:4px;transform:rotate(-5deg);border-radius:6px}
+.toc h1{font-size:79px;letter-spacing:26px;text-indent:26px;line-height:1.4}
+.toc .rule{margin-top:13px}
+.tocSection{display:flex;align-items:center;justify-content:space-between;font-size:39px;color:var(--blue);margin:51px 8px 21px;border-bottom:2px solid #936b40;padding:0 10px 18px}
+.tocSection span{font-size:26px;color:#825234}
+.entry{display:flex;position:relative;align-items:center;border-bottom:1px solid #ac895d;min-height:234px;margin:0 8px;color:inherit;text-decoration:none}
+.entry .labels{flex:auto;text-align:left;margin-left:8px}
+.entry .labels h3{font-size:45px;line-height:1.5}
+.entry .labels p{font-size:29px;color:#72472a;margin-top:10px}
+.entry .num{font:600 47px Wen;color:var(--red);margin-right:12px}
+.entry .dots{flex:1;border-bottom:3px dotted #a58660;margin-left:10px;margin-right:22px;align-self:center;margin-top:-25px}
+.art{position:relative;overflow:hidden;mix-blend-mode:multiply;flex-shrink:0}
+.art img{position:absolute;height:100%;width:200%;top:0;left:0}
+.art.ice img{left:-100%}
+.mini{width:146px;height:194.66px}
+.indexNote{margin:62px 8px 0;text-align:left;padding:12px 17px 17px 27px;border-left:4px solid #9c4a28;background:#9d703012}
+.indexNote h3{font-size:33px;color:#8b321f;margin-bottom:9px}
+.indexNote p{font-size:31px;line-height:1.56}
+.item h1{font-size:76px;color:#251509;line-height:1.32;letter-spacing:4px;margin-top:7px}
+.item .rule{margin-top:10px}
+.item .painting{position:relative;height:549px}
+.item .large{position:absolute;width:398px;height:530.6667px;top:10px;left:calc(50% - 218px)}
+.item.ice .large{left:calc(50% - 202px)}
+.cap{position:absolute;font-size:27px;letter-spacing:3px;line-height:1.45;color:var(--blue)}
+.upper{top:106px;left:40px;transform:rotate(-5deg)}
+.lower{bottom:109px;right:33px;transform:rotate(4deg)}
+.cap svg{position:absolute;left:0;top:40px;overflow:visible}
+.lower svg{transform:rotate(180deg);top:-29px;left:-99px}
+.material{margin:0 5px 17px;border-top:2px solid var(--line);border-bottom:1px solid var(--line);padding:15px 9px 14px}
+.material h2{text-align:left;font-size:34px;color:var(--red)}
+.mats{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 5px;font-size:30px;margin-top:12px;line-height:1.4}
+.mats b{font-weight:600;color:var(--blue);margin-left:5px}
+.note{text-align:left;font-size:32px;line-height:1.49;margin:22px 14px 0}
+.note i{font-style:normal;font-weight:600;color:#763b1a}
+.note .dot{color:#ae833d}
+</style>
+<div class=spread id=opening>
+<section class="page home"><div class=kicker>林溪镇工坊</div>
+<h1>设计图册</h1><div class=sub>装备与武器</div><div class=rule><b></b></div>
+<img class=crest src="%%crest%%">
+<div class=dedicate>旧稿上还留着炉火的烟味。<br>每得一张新图，便在这里添上一页。</div>
+<span class=stamp>工坊藏印</span>
+<footer><span>林溪镇工坊</span><em>01</em></footer></section>
+<section class="page right toc"><div class=kicker>装备与武器</div><h1>目录</h1><div class=rule><b></b></div>
+<div class=tocSection><h3>双手剑</h3><span>共两页</span></div>
+%%entries%%
+<div class=indexNote><h3>收录札记</h3><p>新发现的物品配方和设计图，<br>会自动记入这本图册。</p></div>
+<footer><span>设计图册</span><em>02</em></footer></section></div>
+<div class=spread id=records>%%records%%</div>

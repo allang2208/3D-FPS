@@ -125,6 +125,8 @@ private:
     UPROPERTY(Transient) TObjectPtr<UButton> ActionButton;
     UPROPERTY(Transient) TObjectPtr<UButton> DiscardButton;
     UPROPERTY(Transient) TObjectPtr<UProgressBar> Timer;
+    TArray<FName> VisiblePlans;
+    int32 SeenPlanRevision=INDEX_NONE;
     UPROPERTY(Transient) TObjectPtr<UDevelopmentItemPicker> RecipeChoice;
     UPROPERTY(Transient) TObjectPtr<UComboBoxString> MetalChoice;
     UPROPERTY(Transient) TObjectPtr<UBorder> ManufacturingNavigation;

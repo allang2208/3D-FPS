@@ -1,0 +1,24 @@
+.tac.work{--hair:#86623665;--pale:#5367750f}
+.work .axes{opacity:.54}
+.work .flat .axes{opacity:.45}
+.work .flat .chest{width:327px;height:340px;left:173px;top:116px}
+.work .flat .piece-0{left:-6px;top:9px;width:181px;height:161px}
+.work .flat .piece-2{right:-3px;top:83px;width:169px;height:268px}
+.work .flat .piece-3{left:0;top:336px;width:161px;height:166px}
+.work .flat .piece-4{top:407px;right:70px;width:177px;height:172px}
+.work .number{border-color:var(--accent);font-size:23px;width:44px;height:44px;line-height:40px}
+.work .setbuff,.work .introbox{background:linear-gradient(90deg,#34556212,#a1752c04)}
+.work .introbox p{font-size:28px;line-height:1.57;text-wrap:pretty}
+.work .setstats{grid-template-columns:1fr;gap:0}
+.work .setstats>div{height:49px;font-size:26px}
+.work .setstats>div b{font-size:27px}
+.work .setstats .good{color:#42573e}
+.work .totals{top:960px;padding:15px 20px}
+.work .totals p{font-size:29px;letter-spacing:1px}
+.work .mat span{font-size:26px}
+.work .grades{min-height:74px}
+.work .props .good b{color:var(--green)}
+.work .curve p{line-height:1.56}
+.work .heading small{font-size:22px;letter-spacing:0}
+.work .right .setstats>div{height:46px}
+.work .tabs a.current{outline:1px dashed #f5d49c;outline-offset:-6px}

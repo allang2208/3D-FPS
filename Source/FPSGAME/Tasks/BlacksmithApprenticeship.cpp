@@ -1,6 +1,8 @@
 #include "BlacksmithApprenticeship.h"
 #include "../WorldGeneration/ForestVillageMap.h"
 #include "ApprenticeMaterials.h"
+#include "TaskTrackingSubsystem.h"
+#include "../Items/EquipmentPlans.h"
 #include "../Building/ForgingSystem.h"
 #include "../FPSGAMECharacter.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
@@ -14,6 +16,7 @@ namespace BlacksmithApprenticeship
 static const FString LegacyReceipt = TEXT("village.blacksmith.lesson.materials.v1");
 static const FString ForgeSuppliesReceipt = TEXT("village.blacksmith.lesson.materials.v2");
 static const FString SuppliesReceipt = TEXT("village.blacksmith.lesson.smelting.v3");
+static const FString PlanReceipt = TEXT("village.blacksmith.lesson.steel-plan.v1");
 
 static const FString PickReceipt = TEXT("village.blacksmith.lesson.pickaxe.v4");
 
@@ -43,11 +46,33 @@ bool InsertPickup(FColdSteelProfile& Profile,FColdSteelItem Item)
     return true;
 }
 
-int32 LessonStep(EStage Value)
+static bool HasScroll(const FColdSteelProfile& Profile)
 {
+    return Profile.Items.ContainsByPredicate([](const FColdSteelItem& I)
+    {return I.Definition==EquipmentPlans::Steel&&I.Count>0&&!I.bIncineratorAmmo;});
+}
+
+int32 LessonStep(const FColdSteelProfile& Profile)
+{
+    const EStage Value=Stage(Profile);
     if (Value == EStage::NotStarted || IsMining(Value) || Value == EStage::ReturnOre) return 0;
-    if (Value >= EStage::Smelting && Value <= EStage::TwoIngots) return 1;
-    return int32(Value) + 1;
+    const bool Smelting=Value>=EStage::Smelting&&Value<=EStage::TwoIngots;
+    if((Smelting||Value==EStage::Materials)&&!Profile.DesignFolioEntries.Contains(EquipmentPlans::Steel))return 1;
+    return Smelting?2:int32(Value)+2;
+}
+
+bool GuideActive(const UColdSteelStatusModel* Model)
+{
+    if(!Model||!Model->GetWorld())return false;
+    const auto Current=Stage(Model->ProfileView());
+    if(Current==EStage::NotStarted||Current==EStage::Complete)return false;
+    auto* Tracking=Model->GetWorld()->GetSubsystem<UTaskTrackingSubsystem>();
+    return Tracking&&Tracking->SelectedTask()==TaskId;
+}
+
+bool HighlightScroll(const UColdSteelStatusModel* Model)
+{
+    return GuideActive(Model)&&LessonStep(Model->ProfileView())==1;
 }
 
 int32 IngotsCollected(EStage Value)
@@ -106,16 +131,25 @@ bool Reset(FColdSteelProfile& Profile)
         Profile.CampfireWorldReceipts.Add(ApprenticeMaterials::PriorWorkpieceKey(Job.Id), Profile.CampfireInventoryRevision);
     Profile.BlacksmithApprenticeshipStage = uint8(EStage::NotStarted);
     Profile.CampfireWorldReceipts.Remove(PickReceipt);
+    Profile.CampfireWorldReceipts.Remove(PlanReceipt);
     Profile.CampfireWorldReceipts.Remove(SuppliesReceipt);
     Profile.CampfireWorldReceipts.Remove(ForgeSuppliesReceipt);
     Profile.CampfireWorldReceipts.Remove(LegacyReceipt);
     return true;
 }
 
+bool NeedsPlanOnly(const FColdSteelProfile& Profile)
+{
+    return Profile.CampfireWorldReceipts.Contains(SuppliesReceipt)
+        && !Profile.CampfireWorldReceipts.Contains(PlanReceipt)
+        && LessonStep(Profile)==1 && !HasScroll(Profile);
+}
+
 bool NeedsSupplies(const FColdSteelProfile& Profile)
 {
     const EStage Current = Stage(Profile);
     if (Current == EStage::NotStarted) return true;
+    if (NeedsPlanOnly(Profile)) return true;
     return Current >= EStage::Smelting && Current <= EStage::TwoIngots && !Profile.CampfireWorldReceipts.Contains(SuppliesReceipt);
 }
 
@@ -162,11 +196,23 @@ bool Accept(UColdSteelStatusModel* Model, const FString& HostSlot, FString& Mess
     const auto& Current = Model->ProfileView();
     if (!NeedsSupplies(Current))
     {
-        Message = Stage(Current) == EStage::Complete ? TEXT("打铁修炼已完成。") : TEXT("教学材料已领取。打开任务栏可查看当前步骤。");
+        if(Stage(Current)!=EStage::NotStarted&&ApprenticeMaterials::OffersFolio(*Model))
+            return ApprenticeMaterials::GrantFolioOnly(*Model,HostSlot,Message);
+        Message = Stage(Current)==EStage::Complete ? TEXT("打铁修炼已完成。") :
+            LessonStep(Current)==1 ? TEXT("请在背包中右键使用「制作图纸·锻钢双手剑」。") :
+            TEXT("教学材料已领取。打开任务栏可查看当前步骤。");
         return true;
     }
     Model->SyncRuntime();
     auto Next = Model->Snapshot();
+    if(NeedsPlanOnly(Next))
+    {
+        // Pre-scroll saves keep their ingot count, materials and current workpiece.
+        const TArray<FColdSteelCraftingInput> Missing={{EquipmentPlans::Steel,1}};
+        if(!ApprenticeMaterials::Grant(*Model,MoveTemp(Next),HostSlot,PlanReceipt,Missing,Message))return false;
+        Message+=TEXT("打开背包，右键使用图纸学习配方。原有冶炼进度已保留。");
+        return true;
+    }
     const auto* Workstation = Model->GetWorld()->GetGameInstance()->GetSubsystem<UColdSteelForgingSystem>();
     TArray<FColdSteelCraftingInput> Inputs;
     if (!Workstation || !Workstation->InputsFor(TargetRecipe, TEXT("ironIngot"), Inputs))
@@ -176,14 +222,22 @@ bool Accept(UColdSteelStatusModel* Model, const FString& HostSlot, FString& Mess
     }
     // Grant smelting & forging training kit directly (no pickaxe gift or iron ore mining step).
     const bool HadKit = Next.CampfireWorldReceipts.Contains(ForgeSuppliesReceipt) || Next.CampfireWorldReceipts.Contains(LegacyReceipt);
-    Inputs.RemoveAll([HadKit](const FColdSteelCraftingInput& Input) {
-        return Input.Item == TEXT("ironIngot") || (HadKit && Input.Item == TEXT("search_forging_alloy_blank"));
+    // A v1/v2 kit already supplied one blank. Issue only the increase to those apprentices.
+    if(HadKit)for(auto& Input:Inputs)
+        if(Input.Item==TEXT("search_forging_alloy_blank"))--Input.Count;
+    Inputs.RemoveAll([](const FColdSteelCraftingInput& Input) {
+        return Input.Item == TEXT("ironIngot") || Input.Count<=0;
     });
     Inputs.Add({TEXT("iron_ore"), RequiredIngots});
     Inputs.Add({TEXT("wood"), 1});
+    const bool Learned=Next.DesignFolioEntries.Contains(EquipmentPlans::Steel);
+    if(!Learned&&!HasScroll(Next))Inputs.Add({EquipmentPlans::Steel,1});
+    // Commit the scroll and supply receipts with the same inventory transaction.
+    Next.CampfireWorldReceipts.Add(PlanReceipt,Next.CampfireInventoryRevision+1);
     Next.BlacksmithApprenticeshipStage = uint8(EStage::Smelting);
     if (!ApprenticeMaterials::Grant(*Model, MoveTemp(Next), HostSlot, SuppliesReceipt, Inputs, Message)) return false;
-    Message = TEXT("练手用的三块铁矿、木材和合金胚都拿好。先去铺外的高炉添木材，把三份铁矿炼成铁锭，取锭后再回来打铁。");
+    Message+=Learned?TEXT("你已学会配方，去铁匠铺西侧的高炉冶炼铁锭。"):
+        TEXT("请打开背包，右键使用「制作图纸·锻钢双手剑」。");
     return true;
 }
 }

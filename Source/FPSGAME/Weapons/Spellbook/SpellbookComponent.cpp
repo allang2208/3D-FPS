@@ -36,8 +36,8 @@
 namespace
 {
 const FSoftObjectPath ArmsPath(TEXT("/Game/Characters/ModularOutfit20260924/BarePalmV7/M4/SK_M4_BareArmsV7.SK_M4_BareArmsV7"));
-const FSoftObjectPath BookPath(TEXT("/Game/Weapons/SpellbookEvildeer20261009/Meshes/SM_Spellbook_Alchemy_Closed.SM_Spellbook_Alchemy_Closed"));
-const FSoftObjectPath FocusBookPath(TEXT("/Game/Weapons/SpellbookEvildeer20261009/PagesV1/Meshes/SK_Spellbook_Alchemy_16Pages.SK_Spellbook_Alchemy_16Pages"));
+const FSoftObjectPath BookPath(TEXT("/Game/Weapons/SpellbookEvildeer20261009/Binding20261212/SM_Alchemy_Edged.SM_Alchemy_Edged"));
+const FSoftObjectPath FocusBookPath(TEXT("/Game/Weapons/SpellbookEvildeer20261009/Binding20261212/SK_Alchemy_Edged_16Pages.SK_Alchemy_Edged_16Pages"));
 const FSoftObjectPath OpenPath(TEXT("/Game/Weapons/SpellbookEvildeer20261009/PagesV1/Animations/A_Spellbook_16Pages_Open.A_Spellbook_16Pages_Open"));
 const FSoftObjectPath FlipPath(TEXT("/Game/Weapons/SpellbookEvildeer20261009/PagesV1/Animations/A_Spellbook_16Pages_Flip.A_Spellbook_16Pages_Flip"));
 const FSoftObjectPath GoldPath(TEXT("/Game/Weapons/SpellbookEvildeer20261009/Effects/M_Spellbook_GoldOrbit.M_Spellbook_GoldOrbit"));

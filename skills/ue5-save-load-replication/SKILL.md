@@ -15,6 +15,8 @@ description: UE5 save/load and replication workflow for persistent state, server
 
 FPSGAME 主客机归属、事务中断、重连／重生／换图、工作站恢复及覆盖记录，读取 [生命周期与覆盖记录](../ue5-cpp-gameplay/references/multiplayer-lifecycle-and-coverage.md)。该参考可跨机器读取；历史构建不代表当前运行验收。 为什么：「生命周期与覆盖记录」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。
 
+多条教学任务共享角色唯一奖励、仓库中的唯一物品、图纸收录与同版本库存纠正，读取[设计图册与一次性奖励](references/unique-equipment-folio.md)。
+
 ## 持续技能的保存顺序
 
 弓持续拉弓的同版本档案退款、取消检查点、旧准备回执与失败射击收尾，读取 [弓系准备技能](../ue5-skill-magic-workflow/references/bow-prepared-skills.md#权威资源与取消)。 为什么：「弓系准备技能」已有专属约束与实现入口，集中查阅可避免复制另一套不一致的处理方法。

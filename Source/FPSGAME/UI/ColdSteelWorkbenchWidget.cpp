@@ -1,4 +1,5 @@
 #include "ColdSteelWorkbenchWidget.h"
+#include "../Items/EquipmentPlans.h"
 #include "ColdSteelTextToolTip.h"
 #include "ColdSteelGunRecipeOptionWidget.h"
 #include "ColdSteelHUDWidget.h"
@@ -262,7 +263,7 @@ void UColdSteelWorkbenchWidget::SetWorkbench(AVoxelBuildWorld* InWorld,FIntVecto
         &&Cast<AVoxelBuildPrefabActor>(InWorld->PrefabActorAt(InCell))->PrefabId()==FName(TEXT("planting_bed"));
     SetPlantingMode(Planting);
     bInputReady=false;bDataDirty=true;bPreviewDirty=true;PreviewRecipe.Reset();
-    SelectedRecipe=NAME_None;Batch=1;   // 换台清选择与批量（逐台上下文，别把上一台的选中带过来）
+    SeenPlanRevision=INDEX_NONE;SelectedRecipe=NAME_None;Batch=1;   // 换台清选择与批量（逐台上下文，别把上一台的选中带过来）
     SetStatus(FString());
     bUpgradeOpen=false;   // 换台上下文时收起升级弹层（升级数据是逐台的，别把上一台的弹层带过来）
     UpgSel=0;             // 页签选择同样归零：新工作台从默认轴看起（冶炼换炉同款）
@@ -362,18 +363,28 @@ void UColdSteelWorkbenchWidget::RefreshJob()
     if(bPlantingMode){RefreshPlanting();return;}
     if(!bDataDirty||!Crafting||!Model||!RecipeChoice)return;
     bDataDirty=false;
-    const TArray<FColdSteelCraftingRecipe>& Catalog=Crafting->Catalog();
-    // 选中同步：换台/无选择时默认第一项（打铁同款"选中即可点"手感）。
-    int32 Index=INDEX_NONE;
-    for(int32 I=0;I<Catalog.Num();++I)if(Catalog[I].Id==SelectedRecipe){Index=I;break;}
-    if(Index==INDEX_NONE&&!Catalog.IsEmpty()){SelectedRecipe=Catalog[0].Id;Index=0;}
+    const int32 PlanRevision=EquipmentPlans::PickerRevision(Model);
+    if(SeenPlanRevision!=PlanRevision)
+    {
+        SeenPlanRevision=PlanRevision;
+        VisiblePlans.Reset();
+        RecipeChoice->ClearOptions();
+        for(const auto& Recipe:Crafting->Catalog())
+        {
+            if(!EquipmentPlans::WorkbenchVisible(Model,Recipe.Id,Recipe.Output))continue;
+            VisiblePlans.Add(Recipe.Id);
+            RecipeChoice->AddOption(FString::Printf(TEXT("%s ×%lld"),*DefinitionName(Recipe.Output),Recipe.OutputCount));
+        }
+    }
+    int32 Index=VisiblePlans.IndexOfByKey(SelectedRecipe);
+    if(Index==INDEX_NONE&&!VisiblePlans.IsEmpty()){SelectedRecipe=VisiblePlans[0];Index=0;}
     if(RecipeChoice->GetSelectedIndex()!=Index)RecipeChoice->SetSelectedIndex(Index);
     const bool bCtx=World.IsValid()&&World->HasPrefabAt(Cell);
-    const FColdSteelCraftingRecipe* Sel=Index!=INDEX_NONE?&Catalog[Index]:nullptr;
+    const FColdSteelCraftingRecipe* Sel=Index!=INDEX_NONE?Crafting->Find(VisiblePlans[Index]):nullptr;
     // Clamp first: the material rows, summary, quote and eventual submission share this batch.
     MaxBatch=Sel?Crafting->MaxCraftable(Model,*Sel):0;
     Batch=FMath::Clamp<int64>(Batch,1,FMath::Max<int64>(1,MaxBatch));
-    RecipeTitle->SetText(FText::FromString(Sel?FString::Printf(TEXT("%d / %d · %s"),Index+1,Catalog.Num(),*DefinitionName(Sel->Output)):TEXT("暂无制作配方")));
+    RecipeTitle->SetText(FText::FromString(Sel?FString::Printf(TEXT("%d / %d · %s"),Index+1,VisiblePlans.Num(),*DefinitionName(Sel->Output)):TEXT("暂无制作配方")));
     RecipeTitle->SetAutoWrapText(false);RecipeTitle->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
     // —— 材料三列表（打铁同款）：需求＝单份×批量；持有不足标红并报差额。——
     EnsureMaterialRows(Sel?Sel->Inputs.Num():0);
@@ -437,7 +448,7 @@ void UColdSteelWorkbenchWidget::RefreshActions()
 {
     if(bPlantingMode){RefreshPlanting();return;}
     const bool Ready=bInputReady&&World.IsValid()&&HUD&&HUD->IsWorkbenchOpen();
-    if(RecipeChoice)RecipeChoice->SetIsEnabled(Ready&&Crafting&&Crafting->Catalog().Num()>1);
+    if(RecipeChoice)RecipeChoice->SetIsEnabled(Ready&&Crafting&&VisiblePlans.Num()>1);
     if(StartButton)StartButton->SetIsEnabled(Ready&&bCanCraft);
     if(BatchMinus)BatchMinus->SetIsEnabled(Ready&&Batch>1);
     if(BatchPlus)BatchPlus->SetIsEnabled(Ready&&Batch<MaxBatch);
@@ -499,15 +510,15 @@ void UColdSteelWorkbenchWidget::RefreshPreview(const FColdSteelCraftingRecipe* R
 void UColdSteelWorkbenchWidget::HandleRecipeSelected(FString Option,ESelectInfo::Type SelectionType)
 {
     if(SelectionType==ESelectInfo::Direct||!Crafting||!Model)return;
-    const TArray<FColdSteelCraftingRecipe>& Catalog=Crafting->Catalog();
+    const auto& Catalog=VisiblePlans;
     const int32 Index=RecipeChoice->GetSelectedIndex();
     if(!bInputReady||!World.IsValid()||!Catalog.IsValidIndex(Index))
     {   // 无效切换（无台上下文/越界）回滚到当前选中（打铁 HandleRecipeSelected 同款守卫）。
-        RecipeChoice->SetSelectedIndex(Catalog.IndexOfByPredicate([this](const FColdSteelCraftingRecipe& R){return R.Id==SelectedRecipe;}));
+        RecipeChoice->SetSelectedIndex(Catalog.IndexOfByKey(SelectedRecipe));
         return;
     }
-    if(SelectedRecipe==Catalog[Index].Id)return;
-    SelectedRecipe=Catalog[Index].Id;Batch=1;   // 换配方清批量（可作份数变了）
+    if(SelectedRecipe==Catalog[Index])return;
+    SelectedRecipe=Catalog[Index];Batch=1;   // 换配方清批量（可作份数变了）
     SetStatus(FString());RefreshDataChanged();RefreshJob();SetKeyboardFocus();
 }
 

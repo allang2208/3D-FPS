@@ -27,7 +27,9 @@ enum class EDevelopmentTuningOption : uint8
     /** Forge, alchemy and woodworking inputs are supplied for this session. */
     FreeCrafting,
     /** Local authoritative player can plant without seeds; normal growth and yields remain. */
-    FreePlanting
+    FreePlanting,
+    /** Temporary access to equipment recipes and artisan plans. Never writes a learned record. */
+    UnlockAllPlans
 };
 
 /** Single-player session overrides. These flags are deliberately absent from the profile/save. */
@@ -42,6 +44,7 @@ public:
     static bool ShouldOneHitKill(const AActor* Victim, AController* DamageInstigator, AActor* DamageCauser);
     static bool IsFreeCrafting(const UColdSteelStatusModel* Model);
     static bool IsFreePlanting(const UColdSteelStatusModel* Model);
+    static bool AreAllPlansUnlocked(const UColdSteelStatusModel* Model);
 
     UFUNCTION(BlueprintPure, Category="Development|Tuning") bool IsEnabled(EDevelopmentTuningOption Option) const;
     UFUNCTION(BlueprintPure, Category="Development|Tuning") bool CanEdit(const APlayerController* Player) const;

@@ -72,6 +72,19 @@ public:
         const FString Clock=FString::Printf(TEXT("剩余 %.1f 秒"),S->Remaining());
         Set(Time,Clock+(Preview?TEXT(" · 未计时"):S->IsAdjusting()?TEXT(" · 暂停"):TEXT("")));
         const auto Metrics=S->Mask().Metrics();
+        const bool Lesson=P&&P->CraftRecipe==CarpenterApprenticeship::TargetRecipe&&
+            CarpenterApprenticeship::GuideActive(Model.Get())&&!bConfirmClose;
+        if(Lesson&&Running)
+        {
+            const bool Ready=Metrics.Clearance>=S->Settings().RequiredClearance;
+            const bool Risk=1.-Metrics.Integrity>S->Settings().MaximumDamage*.75&&S->Mask().CanUndo();
+            const TCHAR* Hint=Risk?TEXT("损伤偏高，可按 Ctrl+Z 撤销上次切割。"):
+                Ready?TEXT("清除率已达标，确认杖身完整后点击「完成加工」。"):
+                S->IsAdjusting()?TEXT("Q / E 转动木板，虚线避开浅色杖身，按空格开锯。"):
+                TEXT("按住鼠标左键拖动木板切除外围废料，按空格停锯换边。");
+            Set(Mode,FString::Printf(TEXT("木工修炼 3/4 · %.1f° · %s"),FMath::RadiansToDegrees(S->Pose().Angle),Hint));
+        }
+        if(Mode)Mode->SetColorAndOpacity(Lesson&&Running?ColdSteelUI::HUDGoldLight:ColdSteelUI::TextPrimary);
         Set(Clearance,FString::Printf(TEXT("清除 %.1f%% / %.1f%%"),Metrics.Clearance*100,S->Settings().RequiredClearance*100));
         Set(Integrity,FString::Printf(TEXT("损伤 %.1f%% / ≤%.1f%%"),(1-Metrics.Integrity)*100,S->Settings().MaximumDamage*100));
         if(Integrity)Integrity->SetColorAndOpacity(Metrics.Integrity<1-S->Settings().MaximumDamage*.75?ColdSteelUI::Danger:ColdSteelUI::TextPrimary);

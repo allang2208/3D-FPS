@@ -1,0 +1,53 @@
+.rifle .lead {height:204px}
+.rifle .lead .eyebrow{display:flex;align-items:center;justify-content:center;gap:20px}
+.rifle .lead .eyebrow:before,.rifle .lead .eyebrow:after{content:"";height:1.6px;background:var(--fine);width:83px}
+.rifle .lead h1{font-size:79px;letter-spacing:4px;line-height:1.25;margin:3px 0 4px}
+.rifle .lead .submeta{letter-spacing:5px;color:var(--navy);margin:0}
+.rifle .drawing{height:606px;position:relative}
+.rifle .drawing .axes{width:630px;height:605px;opacity:.64}
+.rifle .drawing>img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:745px;height:298px;object-fit:contain;filter:drop-shadow(3px 6px 4px #421f0e38)}
+.rifle .blurb{top:862px;height:235px;padding:17px 24px 14px 26px}
+.rifle .blurb p{font-size:30px;line-height:1.53;text-align:justify;letter-spacing:.6px}
+.rifle .blurb h3{display:flex;align-items:center;gap:13px;margin-bottom:11px}
+.blurb h3 svg{height:33px;width:33px}
+.rifle .spec .heading{margin:0 0 10px;font-size:39px;height:61px}
+.rifle .summary{display:flex;align-items:center;justify-content:space-between;height:77px;border-bottom:1.6px solid var(--fine)}
+.rifle .summary>div{display:flex;align-items:center;gap:20px;font-size:28px;color:var(--warm)}
+.rifle .summary b{color:var(--navy);font-size:30px}
+.rifle .summary .break{width:1px;height:32px;background:var(--fine)}
+.rifle .bill{height:228px;margin-top:13px}
+.rifle .bill h3{display:flex;justify-content:space-between;align-items:center;font-size:31px;color:var(--warm);height:55px}
+.bill h3 small{font-size:24px;font-weight:400;color:var(--warm)}
+.bill-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:35px;background:linear-gradient(90deg,transparent 49.91%,var(--fine) 50%,transparent 50.09%)}
+.bill-grid .material{display:flex;align-items:center;gap:13px;font-size:29px;height:77px;border-bottom:1px solid var(--fine);white-space:nowrap}
+.material img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(1px 3px 2px #4a1d0a25)}
+.material b{font-weight:600;color:var(--rust);margin-left:auto;font-size:32px}
+.rifle .formula{padding:13px 23px 11px;margin:6px 0 6px}
+.rifle .terms{font-size:33px;line-height:1.46;margin:4px 0 5px}
+.rifle .rounding{padding-top:6px;font-size:24px}
+.rifle .metrics{height:69px;margin-bottom:18px}
+.rifle .metrics>div{gap:19px}
+.rifle .trait{padding:12px 20px 14px 20px}
+.rifle .trait p{font-size:28px;line-height:1.46}
+.rifle footer{font-size:26px}
+.rifle .liveBack{position:absolute;left:346px;bottom:12px;font-size:29px;letter-spacing:0;width:190px;text-align:center;color:var(--navy)}
+.rifle .liveNumber{position:absolute;right:18px;bottom:6px;letter-spacing:1px;font-size:32px;color:var(--warm)}
+.rifle:not(.proof) .liveBack,.rifle:not(.proof) .liveNumber{display:none}
+.bill-grid.trio{background:#936a3a08;border-block:1.5px solid var(--fine);grid-template-columns:repeat(3,1fr);column-gap:0;padding-block:7px}
+.bill-grid.trio .material{height:137px;border:0;display:grid;grid-template-columns:max-content max-content;grid-template-rows:82px 46px;gap:1px 13px;align-content:center;justify-content:center;justify-items:center;font-size:29px}
+.bill-grid.trio .material+.material{border-left:1.5px solid var(--fine)}
+.bill-grid.trio .material img{grid-area:1/1;width:78px;height:78px}
+.bill-grid.trio .material b{grid-area:1/2;font-size:35px;margin:0}
+.bill-grid.trio .material{grid-template-areas:"glyph quantity" "label label"}
+.bill-grid.trio .material span{grid-area:label}
+.rifle.shotgun .drawing>img{height:373px}
+.rifle.shotgun .lead h1{white-space:nowrap;font-size:71px;line-height:1.39;letter-spacing:2px}
+.rifle.pistol .drawing>img{width:636px;height:424px}
+.rifle.pistol .lead h1{white-space:nowrap;font-size:70px;line-height:1.41;letter-spacing:2px}
+.rifle.bow .drawing>img{width:735px;height:525px}
+.bow .bill h3{height:48px}
+.bow .bill-grid .material{height:66px}
+.bow .bill-grid.duo .material{height:132px}
+.bow .bill-grid.duo img{width:76px;height:76px}
+.bow .bill .options{color:var(--warm);text-align:center;font-size:24px;line-height:42px}
+.bow .trait p{font-size:26px;white-space:nowrap;letter-spacing:0}

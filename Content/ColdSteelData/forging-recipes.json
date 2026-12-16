@@ -1,5 +1,5 @@
 {
-  "_comment": "锻造版本2：按配方消耗固定材料，另按 metal_count 消耗一种所选金属锭。铁0%、铜2%、钢4%、银6%、铂金8%、金10%；每次有效命中+0.75个百分点，20次最高+15%，总上限+25%。legacy_inputs仅用于缺少支付快照的旧档返料。枪械装配共用此金属目录。",
+  "_comment": "锻造消耗 inputs 和同种金属锭。指定 fixed_metal 时仅用该物品，从 metal_count 起，每增加 metal_step 个提升一档，保底取 metals 的六档加成。其他配方按种类选材。全局金属目录仍由枪械装配与木工共用。legacy_inputs 只供旧工件返料。",
   "sword_blank": {
     "points": [
       [
@@ -43,10 +43,6 @@
       "inputs": [
         {
           "item": "search_forging_alloy_blank",
-          "count": 1
-        },
-        {
-          "item": "wood",
           "count": 2
         }
       ],
@@ -73,7 +69,7 @@
       "inputs": [
         {
           "item": "search_forging_alloy_blank",
-          "count": 1
+          "count": 2
         }
       ],
       "mold": "Icons/ue_forged_steel_greatsword.png",
@@ -85,10 +81,6 @@
       "inputs": [
         {
           "item": "search_forging_alloy_blank",
-          "count": 2
-        },
-        {
-          "item": "wood",
           "count": 2
         }
       ],
@@ -124,10 +116,6 @@
         {
           "item": "search_forging_alloy_blank",
           "count": 2
-        },
-        {
-          "item": "wood",
-          "count": 2
         }
       ],
       "mold": "Icons/ue_frost_crystal_sword.png",
@@ -153,7 +141,9 @@
           "count": 2
         }
       ],
-      "metal_count": 8
+      "metal_count": 8,
+      "fixed_metal": "magicCrystalIngot",
+      "metal_step": 2
     },
     {
       "id": "forge_tang_dao",
@@ -162,10 +152,6 @@
       "inputs": [
         {
           "item": "search_forging_alloy_blank",
-          "count": 1
-        },
-        {
-          "item": "wood",
           "count": 2
         }
       ],
@@ -193,11 +179,7 @@
       "inputs": [
         {
           "item": "search_forging_alloy_blank",
-          "count": 1
-        },
-        {
-          "item": "wood",
-          "count": 3
+          "count": 2
         }
       ],
       "mold": "Icons/ue_steel_warhammer.png",
@@ -225,10 +207,6 @@
         {
           "item": "search_forging_alloy_blank",
           "count": 1
-        },
-        {
-          "item": "wood",
-          "count": 1
         }
       ],
       "mold": "Icons/ue_kukri.png",
@@ -246,7 +224,33 @@
           "count": 1
         }
       ],
-      "metal_count": 4
+      "metal_count": 8
+    },
+    {
+      "id": "forge_tactical_hatchet",
+      "output": "ue_tactical_hatchet",
+      "blank": "single_handed",
+      "mold": "Icons/ue_tactical_hatchet.png",
+      "inputs": [
+        {
+          "item": "search_forging_alloy_blank",
+          "count": 1
+        }
+      ],
+      "metal_count": 6
+    },
+    {
+      "id": "forge_crystal_dagger",
+      "output": "ue_crystal_dagger",
+      "blank": "single_handed",
+      "mold": "Icons/ue_crystal_dagger.png",
+      "inputs": [
+        {
+          "item": "search_forging_alloy_blank",
+          "count": 1
+        }
+      ],
+      "metal_count": 10
     },
     {
       "id": "forge_xuanchi_zhenyue",
@@ -256,10 +260,6 @@
         {
           "item": "search_forging_alloy_blank",
           "count": 2
-        },
-        {
-          "item": "wood",
-          "count": 3
         }
       ],
       "mold": "Icons/ue_xuanchi_zhenyue.png",
@@ -290,11 +290,7 @@
       "inputs": [
         {
           "item": "search_forging_alloy_blank",
-          "count": 1
-        },
-        {
-          "item": "wood",
-          "count": 3
+          "count": 2
         }
       ],
       "mold": "Icons/ue_zhanmadao.png",
@@ -322,10 +318,6 @@
         {
           "item": "search_forging_alloy_blank",
           "count": 2
-        },
-        {
-          "item": "wood",
-          "count": 3
         }
       ],
       "mold": "Icons/ue_runebound_warhammer.png",
@@ -352,6 +344,19 @@
         }
       ],
       "metal_count": 12
+    },
+    {
+      "id": "forge_thunder_god_hammer",
+      "output": "ue_thunder_god_hammer",
+      "blank": "warhammer",
+      "inputs": [
+        {
+          "item": "search_forging_alloy_blank",
+          "count": 2
+        }
+      ],
+      "mold": "Icons/ue_thunder_god_hammer.png",
+      "metal_count": 20
     }
   ],
   "metals": [

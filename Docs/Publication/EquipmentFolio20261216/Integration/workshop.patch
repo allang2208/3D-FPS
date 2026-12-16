@@ -1,0 +1,3312 @@
+diff --git a/Source/FPSGAME/UI/ColdSteelIncineratorStorage.cpp b/Source/FPSGAME/UI/ColdSteelIncineratorStorage.cpp
+--- a/Source/FPSGAME/UI/ColdSteelIncineratorStorage.cpp
++++ b/Source/FPSGAME/UI/ColdSteelIncineratorStorage.cpp
+@@ -1,4 +1,5 @@
+ #include "ColdSteelIncineratorStorage.h"
++#include "../Items/EquipmentFolio.h"
+ #include "../WorldGeneration/TownEnergy.h"
+ #include "ColdSteelStatusModel.h"
+ #include "ColdSteelWarehouseRules.h"
+@@ -103,6 +104,7 @@
+     TMap<FString,int64> Totals;
+     for(const auto& I:State.Items)if(InContainer(I,Container))
+     {
++        if(EquipmentFolio::IsBook(I)){Q.Reason=TEXT("请先取回设计图册，图册不能焚化。");return Q;}
+         if(I.Count<=0||I.Count>Limit||Totals.FindRef(I.Definition)>Limit-I.Count){Q.Reason=TEXT("投入数量超出可计算范围");return Q;}
+         Q.Inputs.Add(I);Totals.FindOrAdd(I.Definition)+=I.Count;
+     }
+diff --git a/Source/FPSGAME/UI/ColdSteelInventoryRules.cpp b/Source/FPSGAME/UI/ColdSteelInventoryRules.cpp
+--- a/Source/FPSGAME/UI/ColdSteelInventoryRules.cpp
++++ b/Source/FPSGAME/UI/ColdSteelInventoryRules.cpp
+@@ -1,4 +1,5 @@
+ #include "../Weapons/WoodenTorchItem.h"
++#include "../Items/EquipmentFolio.h"
+ #include "ColdSteelInventoryTypes.h"
+ #include "../Movement/StableHorseGear.h"
+ #include "../Movement/StableHorseAffixes.h"
+@@ -257,6 +258,7 @@
+ bool Insert(TArray<FColdSteelItem>& Items,FColdSteelItem I,int32 Preferred)
+ {
+     if(I.Count<=0||I.StackMax<=0) return false;
++    if(EquipmentFolio::IsBook(I)&&(I.Count!=1||EquipmentFolio::Owns(Items)))return false;
+     auto Next=Items;
+     for(auto& T:Next) if(T.Place==0&&Compatible(T,I)) { const int64 Amount=FMath::Min(I.Count,T.StackMax-T.Count); if(Amount>0){ColdSteelFood::MergeWeightedFreshness(T,I,Amount);T.Count+=Amount;I.Count-=Amount;} if(!I.Count){Items=MoveTemp(Next);return true;} }
+     for(auto& T:Next) if(T.Place==0&&CanMergeMultiUse(T,I)) { bool bConsumed=false; if(MergeMultiUse(T,I,bConsumed)&&bConsumed){Items=MoveTemp(Next);return true;} }
+@@ -520,6 +522,20 @@
+     if(!ColdSteelSkills::Validate(P,Reason))return false;
+     if(!ColdSteelSkillTree::Validate(P,Reason))return false;
+     if(!ColdSteelQuickBar::Validate(P,Reason))return false;
++    if(P.TailoringJob.Id.IsValid())
++    {
++        const auto& Order=P.TailoringJob;
++        if(Order.Recipe.IsNone()||Order.Fabric.IsNone()||Order.StartedUtc<=0||Order.Paid.Num()>16||
++           (Order.bWaived!=Order.Paid.IsEmpty())||
++           !FMath::IsFinite(Order.FloorBonus)||Order.FloorBonus<0.||Order.FloorBonus>.1||
++           !FMath::IsFinite(Order.Score)||Order.Score<0.||Order.Score>100.||
++           !FMath::IsFinite(Order.Precision)||Order.Precision<0.||Order.Precision>1.||
++           !FMath::IsFinite(Order.Coverage)||Order.Coverage<0.||Order.Coverage>1.)
++        {Reason=TEXT("裁缝工单数据无效，原档案已保留");return false;}
++        for(const auto& Cost:Order.Paid)
++            if(Cost.Key.IsEmpty()||Cost.Key.Len()>128||Cost.Value<1||Cost.Value>999)
++            {Reason=TEXT("裁缝工单用料无效");return false;}
++    }
+     if(!P.EnhancementItem.InstanceId.IsEmpty())
+     {
+         const auto& I=P.EnhancementItem;
+diff --git a/Source/FPSGAME/UI/ColdSteelInventoryTypes.h b/Source/FPSGAME/UI/ColdSteelInventoryTypes.h
+--- a/Source/FPSGAME/UI/ColdSteelInventoryTypes.h
++++ b/Source/FPSGAME/UI/ColdSteelInventoryTypes.h
+@@ -230,6 +230,27 @@
+     /** Normalized map name anchoring LastClockGameHours so cross-world loads never corrupt elapsed progress. */
+     UPROPERTY() FString ClockWorldKey;
+     UPROPERTY() bool bComplete = false;
++};
++
++// A tailoring order never stores owner-supplied item JSON. Authority rebuilds the
++// garment from the catalog and the settled score, and refunds only actual debits.
++USTRUCT()
++struct FColdSteelTailoringJob
++{
++    GENERATED_BODY()
++    UPROPERTY() FGuid Id;
++    UPROPERTY() FName Recipe;
++    UPROPERTY() FName Fabric;
++    UPROPERTY() FName Leather;
++    UPROPERTY() FName Metal;
++    UPROPERTY() int64 StartedUtc=0;
++    UPROPERTY() TMap<FString,int32> Paid;
++    UPROPERTY() bool bWaived=false;
++    UPROPERTY() bool bFinished=false;
++    UPROPERTY() double FloorBonus=0.;
++    UPROPERTY() double Score=0.;
++    UPROPERTY() double Precision=0.;
++    UPROPERTY() double Coverage=0.;
+ };
+
+ USTRUCT()
+@@ -383,6 +404,7 @@
+     UPROPERTY() uint8 BlacksmithApprenticeshipStage=0;
+     UPROPERTY() FColdSteelGunAssemblyJob GunAssemblyJob;
+     UPROPERTY() FColdSteelWoodworkingJob WoodworkingJob;
++    UPROPERTY() FColdSteelTailoringJob TailoringJob;
+     UPROPERTY() uint8 CarpenterApprenticeshipStage=0;
+     UPROPERTY() FColdSteelAlchemyJob AlchemyJob;
+     // Skill schema v17: the preparation reserves cooldown, release starts its clock.
+@@ -456,6 +478,8 @@
+     UPROPERTY() uint8 ChefApprenticeshipStage = 0;
+     // Append-only (2026-12-09): Windmill flour-milling job (10 wheat -> 1 flour, 12 in-game hours per bag).
+     UPROPERTY() FColdSteelFlourMillJob FlourMillJob;
++    // Entries are independent of which physical copy of the design folio the player holds.
++    UPROPERTY() TArray<FString> DesignFolioEntries;
+ };
+
+ UCLASS()
+diff --git a/Source/FPSGAME/UI/ColdSteelStatusModel.h b/Source/FPSGAME/UI/ColdSteelStatusModel.h
+--- a/Source/FPSGAME/UI/ColdSteelStatusModel.h
++++ b/Source/FPSGAME/UI/ColdSteelStatusModel.h
+@@ -925,6 +925,7 @@
+     // Presentation receipts only; not saved and never advanced by ordinary ticking.
+     TMap<FName,uint32> CooldownReductionRevisions;
+     TMap<FString,FString> Definitions;
++    TSet<FString> DesignFolioSources;
+     // 开发面板目录：首次读取时按 items.json 的类别归纳并排序，之后只读复用。
+     mutable TArray<FColdSteelCatalogEntry> ItemCatalogCache;
+     mutable bool bItemCatalogBuilt = false;
+diff --git a/Source/FPSGAME/UI/ColdSteelProfileLoading.cpp b/Source/FPSGAME/UI/ColdSteelProfileLoading.cpp
+--- a/Source/FPSGAME/UI/ColdSteelProfileLoading.cpp
++++ b/Source/FPSGAME/UI/ColdSteelProfileLoading.cpp
+@@ -1,9 +1,12 @@
+ #include "../Weapons/MagicCrystalMana.h"
++#include "../Items/EquipmentFolio.h"
+ #include "../Skills/ColdSteelSkillTree.h"
+ #include "../Dungeon/DungeonLayout.h"
+ #include "../Weapons/JingangRuneComponent.h"
+ #include "../Production/ProductionToolComponent.h"
+ #include "ColdSteelStatusModel.h"
++#include "DesignFolioCollection.h"
++#include "../Items/TacticalPlans.h"
+ #include "ColdSteelIncineratorStorage.h"
+ #include "../Skills/FPSMagicArrowRainComponent.h"
+ #include "../Skills/FPSElementalArrowComponent.h"
+@@ -273,6 +276,7 @@
+     for(const TCHAR* S:{TEXT("_A"),TEXT("_B")})
+     {
+         auto* Save=ReadCheckedProfile(SaveSlot+S);if(!Save)continue;
++        const bool TacticalMigrated=TacticalPlans::Migrate(Save->Profile,Definitions);
+         bool FootprintMigrated=false;
+         // 2026-12-13：升级经验阈值切换至艾尔登法环 150% 曲线后，老存档残留的当前级经验可能高于新门槛；
+         // 先行正常升级进位，避免 Validate 将有效老存档误判损坏。
+@@ -292,7 +296,7 @@
+         // 迁移把当前 grid_w/grid_h 写回每个旧实例的 Data 快照。
+         if(!MigrateAuthoredGridFootprints(Save->Profile,FootprintMigrated,Reason))
+         {UE_LOG(LogTemp,Warning,TEXT("ColdSteel profile %s%s rejected: %s"),*SaveSlot,S,*Reason);continue;}
+-        FootprintMigrated|=InitialLayoutMigrated||ExpCurveMigrated;
++        FootprintMigrated|=InitialLayoutMigrated||ExpCurveMigrated||TacticalMigrated;
+         bool CurrencyChanged=false;
+         if(!ColdSteelCurrency::Normalize(Save->Profile,CurrencyChanged,Reason))
+         {UE_LOG(LogTemp,Warning,TEXT("ColdSteel profile %s%s rejected: %s"),*SaveSlot,S,*Reason);continue;}
+@@ -321,7 +325,7 @@
+         // The hardknuckle gloves and ST6 sleeves, trousers and boots switched from an icon display
+         // mesh to catalog PNGs; without the refresh their stored instances keep
+         // routing through the mesh path and render blank.
+-        if(I.Definition==TEXT("ue_wooden_buckler")||I.Definition==TEXT("ue_hardknuckle_gloves")||I.Definition==TEXT("ue_st6_sleeves")||
++        if(I.Definition==TEXT("ue_wooden_buckler")||I.Definition==TEXT("ue_alchemy_spellbook")||I.Definition==TEXT("ue_hardknuckle_gloves")||I.Definition==TEXT("ue_st6_sleeves")||
+             I.Definition==TEXT("ue_st6_tactical_helmet")||I.Definition==TEXT("ue_st6_tactical_pants")||
+             I.Definition==TEXT("ue_st6_tactical_boots")||I.Definition==TEXT("ue_field_hat")||
+             I.Definition==TEXT("ue_work_jacket")||I.Definition==TEXT("ue_cargo_pants")||
+@@ -353,7 +357,7 @@
+                 }
+                 // Existing ST6 instances follow the upgraded catalog appearance,
+                 // including equipment kept in storage or on the ground.
+-                if(I.Definition==TEXT("ue_wooden_buckler")||I.Definition==TEXT("ue_st6_tactical_helmet")||I.Definition==TEXT("ue_st6_tactical_pants")||
++                if(I.Definition==TEXT("ue_alchemy_spellbook")||I.Definition==TEXT("ue_wooden_buckler")||I.Definition==TEXT("ue_st6_tactical_helmet")||I.Definition==TEXT("ue_st6_tactical_pants")||
+                     I.Definition==TEXT("ue_st6_tactical_boots")||I.Definition==TEXT("ue_st6_sleeves")||
+                     I.Definition==TEXT("ue_hardknuckle_gloves")||I.Definition==TEXT("ue_field_hat")||
+                     I.Definition==TEXT("ue_work_jacket")||
+@@ -495,7 +499,7 @@
+                 }
+             }
+             // 目录自带的暴击/要害/穿甲加成都属于调校，不是实例强化：
+-            // 旧档实例缺项时读 0，会整段吞掉 M1911 的要害、Viper 的穿甲与狙击的弱点收益。
++            // Retired intrinsic weakpoint bonuses must also be removed from old sniper instances.
+             double Innate=0.;
+             const bool bCatalogInnate=CatalogData&&(CatalogData->TryGetNumberField(TEXT("critDamageBonus"),Innate)
+                 ||CatalogData->TryGetNumberField(TEXT("innate_weakpoint_percent"),Innate)
+@@ -503,6 +507,13 @@
+             if(bCatalogInnate&&FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(I.Data),ItemData)&&ItemData)
+             {
+                 bool TuningChanged=false;
++                FString CatalogKind;
++                if(CatalogData->TryGetStringField(TEXT("weaponType"),CatalogKind)&&CatalogKind==TEXT("sniper")
++                    &&!CatalogData->HasField(TEXT("innate_weakpoint_percent"))&&ItemData->HasField(TEXT("innate_weakpoint_percent")))
++                {
++                    ItemData->RemoveField(TEXT("innate_weakpoint_percent"));
++                    TuningChanged=true;
++                }
+                 for(const TCHAR* Field:{TEXT("critDamageBonus"),TEXT("innate_weakpoint_percent"),TEXT("innate_armor_penetration")})
+                 {
+                     double Value=0.,Old=0.;
+@@ -792,14 +803,16 @@
+         }
+         const bool Material=I.Definition==TEXT("enhancement_stone")||I.Definition==TEXT("magic_dust");
+         const bool Scroll=I.Definition.StartsWith(TEXT("enchant_scroll_"));
+-        if(!Material&&!Scroll)continue;
++        const bool Blueprint=I.Definition==TEXT("siege_blueprint_insulated_oil_pack")||
++            I.Definition==TEXT("mod_blueprint_special")||I.Definition==TEXT("mod_blueprint_legendary")||ModificationPlans::IsPlan(I.Definition);
++        if(!Material&&!Scroll&&!Blueprint)continue;
+         const FString* Definition=Definitions.Find(I.Definition);if(!Definition)continue;
+         TSharedPtr<FJsonObject> CurrentData,DefinitionData;
+         if(!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(I.Data),CurrentData)||!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(*Definition),DefinitionData))continue;
+         bool Updated=false;
+         // Old instances retain their own count and enchantment payload; only
+-        // synchronize the scroll's classification with the current catalog.
+-        if(Scroll)for(const TCHAR* Key:{TEXT("category"),TEXT("type")})
++        // synchronize the scroll's classification and visuals with the catalog.
++        if(Scroll||Blueprint)for(const TCHAR* Key:{TEXT("category"),TEXT("type"),TEXT("world_mesh"),TEXT("modification_tier")})
+         {
+             FString CatalogValue,StoredValue;CurrentData->TryGetStringField(Key,StoredValue);
+             if(DefinitionData->TryGetStringField(Key,CatalogValue)&&!CatalogValue.IsEmpty()&&StoredValue!=CatalogValue)
+@@ -826,6 +839,8 @@
+     NormalizeProductionState(Clean);
+     Removed=NormalizeStaffState(Clean)||Removed;
+     Removed = ColdSteelItemRarity::Normalize(Clean.Items) || Removed;
++    Removed = EquipmentFolio::Migrate(Clean) || Removed;
++    Removed = DesignFolio::Capture(Clean,DesignFolioSources) || Removed;
+     if(!Clean.NetworkProfileId.IsValid()){Clean.NetworkProfileId=FGuid::NewGuid();Removed=true;}
+     const auto Previous=Snapshot();bPersistenceBlocked=false;
+     // Commit through the checked A/B transaction; never reset the player's save.
+diff --git a/Source/FPSGAME/UI/ColdSteelProfileRuntime.cpp b/Source/FPSGAME/UI/ColdSteelProfileRuntime.cpp
+--- a/Source/FPSGAME/UI/ColdSteelProfileRuntime.cpp
++++ b/Source/FPSGAME/UI/ColdSteelProfileRuntime.cpp
+@@ -1,4 +1,5 @@
+ #include "../Movement/StableHorseGear.h"
++#include "../Items/EquipmentFolio.h"
+ #include "../Weapons/MagicCrystalMana.h"
+ #include "../Skills/ColdSteelSkillTree.h"
+ #include "../Dungeon/DungeonLayout.h"
+@@ -6,6 +7,8 @@
+ #include "../Weapons/JingangRuneComponent.h"
+ #include "../Production/ProductionToolComponent.h"
+ #include "ColdSteelStatusModel.h"
++#include "DesignFolioCollection.h"
++#include "../Items/TacticalPlans.h"
+ #include "ColdSteelProfilePersistence.h"
+ #include "ColdSteelIncineratorStorage.h"
+ #include "../Skills/FPSMagicArrowRainComponent.h"
+@@ -59,11 +62,11 @@
+ // movement and crit rules after reconnect or an inventory mirror.
+ void RefreshWeaponTuning(FColdSteelProfile& State,const TMap<FString,FString>& Definitions)
+ {
++    TacticalPlans::Migrate(State,Definitions);
+     for(auto& Item:State.Items)
+     {
+-        // 枪械的类别、暴击与非枪械的固有要害/穿甲都按目录调校；旧实例缺项时读 0，
+-        // 会把 M1911 的要害特化、Viper 的穿甲和狙击的弱点收益整段吞掉。
+-        if(Item.Definition!=TEXT("ue_svd")&&Item.Definition!=TEXT("ue_svch")&&Item.Definition!=TEXT("ue_m24")
++        // Also migrate server shadows and inventory mirrors, retaining instance upgrades.
++        if(!Item.Definition.StartsWith(TEXT("bow_"))&&Item.Definition!=TEXT("ue_svd")&&Item.Definition!=TEXT("ue_svch")&&Item.Definition!=TEXT("ue_m24")
+             &&Item.Definition!=TEXT("ue_m1911")&&Item.Definition!=TEXT("ue_pit_viper2011")
+             &&Item.Definition!=TEXT("ue_m249")&&Item.Definition!=TEXT("ue_pkm_lowpoly")&&Item.Definition!=TEXT("ue_lmg201"))continue;
+         const auto* Definition=Definitions.Find(Item.Definition);if(!Definition)continue;
+@@ -76,6 +79,16 @@
+             FString Value,Old;
+             if(Catalog->TryGetStringField(Field,Value)&&(!Data->TryGetStringField(Field,Old)||Old!=Value))
+             {Data->SetStringField(Field,Value);Changed=true;}
++        }
++        FString CatalogKind;
++        Catalog->TryGetStringField(TEXT("weaponType"),CatalogKind);
++        if(CatalogKind==TEXT("bow")&&!Catalog->HasField(TEXT("critical_chance"))&&Data->HasField(TEXT("critical_chance")))
++        {Data->RemoveField(TEXT("critical_chance"));Changed=true;}
++        if((CatalogKind==TEXT("sniper")||CatalogKind==TEXT("bow"))
++            &&!Catalog->HasField(TEXT("innate_weakpoint_percent"))&&Data->HasField(TEXT("innate_weakpoint_percent")))
++        {
++            Data->RemoveField(TEXT("innate_weakpoint_percent"));
++            Changed=true;
+         }
+         for(const TCHAR* Field:{TEXT("critDamageBonus"),TEXT("innate_weakpoint_percent"),TEXT("innate_armor_penetration")})
+         {
+@@ -258,7 +271,15 @@
+     ColdSteelSkills::Migrate(Current);ColdSteelSkillTree::Migrate(Current);
+     FString Json; TSharedPtr<FJsonObject> Root;
+     if(FFileHelper::LoadFileToString(Json,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData/items.json")))&&FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json),Root))
+-        for(const auto& Pair:Root->Values){FString Data;FJsonSerializer::Serialize(Pair.Value->AsObject().ToSharedRef(),TJsonWriterFactory<TCHAR,TCondensedJsonPrintPolicy<TCHAR>>::Create(&Data));Definitions.Add(FString(*Pair.Key),Data);}
++        for(const auto& Pair:Root->Values)
++        {
++            const auto& Row=Pair.Value->AsObject();
++            FString Data;
++            FJsonSerializer::Serialize(Row.ToSharedRef(),TJsonWriterFactory<TCHAR,TCondensedJsonPrintPolicy<TCHAR>>::Create(&Data));
++            const FString DefinitionKey(*Pair.Key);
++            Definitions.Add(DefinitionKey,Data);
++            if(DesignFolio::IsRecord(DefinitionKey,*Row))DesignFolioSources.Add(DefinitionKey);
++        }
+     LoadProductionDefinitions();LoadBowDefinitions();LoadStaffDefinitions();LoadAmmoCatalog();
+     for(auto& Pair:Definitions)
+     {
+@@ -415,6 +436,7 @@
+     UColdSteelStatusModel* Shadow=NewObject<UColdSteelStatusModel>(GetGameInstance()); // 子系统类 ClassWithin=UGameInstance：Outer 必须是 GameInstance，TransientPackage 会撞 UObjectGlobals 断言
+     // 只读目录状态整体复制：物品定义、武器弹药分组、弹药目录、体力调参、技能定义（全字段随本实例目录走）。
+     Shadow->Definitions=Definitions;
++    Shadow->DesignFolioSources=DesignFolioSources;
+     Shadow->WeaponAmmoGroups=WeaponAmmoGroups;
+     Shadow->AmmoTypes=AmmoTypes;
+     Shadow->StaminaTuning=StaminaTuning;
+@@ -687,6 +709,9 @@
+     if(State.Health>0)State.Health=FMath::Clamp(double(State.Health)+NextMaxHp-PrevMaxHp,0.,NextMaxHp);
+     State.Mana=FMath::Clamp(double(State.Mana)+ResourceMaximum(State,true)-ResourceMaximum(Current,true),0.,ResourceMaximum(State,true));
+     if(!ColdSteelWarehouse::MigrateLayout(State)){Message=TEXT("仓库布局迁移失败，原存档保留");return false;}
++    if(Current.NetworkProfileId==State.NetworkProfileId&&
++       !EquipmentFolio::AllowsChange(Current.Items,State.Items,true,Message))return false;
++    DesignFolio::Capture(State,DesignFolioSources);
+     FString Reason;if(!Validate(State,Reason)){Message=Reason;return false;}
+     auto* Tool=RuntimePawn()?RuntimePawn()->FindComponentByClass<UProductionToolComponent>():nullptr;
+     if(Tool&&!Tool->ValidateThunderEquipmentChange(Current,State,Message))return false;
+diff --git a/Source/FPSGAME/UI/ColdSteelProfilePawn.cpp b/Source/FPSGAME/UI/ColdSteelProfilePawn.cpp
+--- a/Source/FPSGAME/UI/ColdSteelProfilePawn.cpp
++++ b/Source/FPSGAME/UI/ColdSteelProfilePawn.cpp
+@@ -1,4 +1,5 @@
+ #include "../Weapons/MagicCrystalMana.h"
++#include "../Items/EquipmentFolio.h"
+ #include "../Tasks/BlacksmithApprenticeship.h"
+ #include "../Skills/ColdSteelSkillTree.h"
+ #include "../Dungeon/DungeonLayout.h"
+@@ -571,6 +572,8 @@
+ }
+ bool UColdSteelStatusModel::Drop(const FString& Id)
+ {
++    if(const auto* Item=FindItem(Id);Item&&EquipmentFolio::IsBook(*Item))
++    {Message=EquipmentFolio::Protected;return false;}
+     if(CurrentPawn.IsValid()&&GetWorld()->GetNetMode()!=NM_Standalone)
+     {
+         if(GetWorld()->GetNetMode()==NM_Client)
+diff --git a/Source/FPSGAME/UI/ColdSteelProfileItems.cpp b/Source/FPSGAME/UI/ColdSteelProfileItems.cpp
+--- a/Source/FPSGAME/UI/ColdSteelProfileItems.cpp
++++ b/Source/FPSGAME/UI/ColdSteelProfileItems.cpp
+@@ -10,6 +10,9 @@
+ #include "ColdSteelStatusModel.h"
+ #include "../Weapons/Throwables/ThrowableTypes.h"
+ #include "../Weapons/Throwables/FPSThrowableComponent.h"
++#include "DesignFolioReader.h"
++#include "../Items/EquipmentPlans.h"
++#include "../Items/ModificationPlans.h"
+ #include "ColdSteelWarehouseRules.h"
+ #include "../WorldGeneration/VillageWarehouseUpgrades.h"
+ #include "../Items/FoodSpoilage.h"
+@@ -513,6 +516,10 @@
+         if(UFPSThrowableComponent::IsBlockingOtherHandActions(Pawn))return false;
+         UFPSThrowableComponent::DropHandheldForOtherAction(Pawn);
+     }
++    if(const auto* Scroll=FindItem(PendingId);Scroll&&EquipmentPlans::IsPlan(Scroll->Definition))
++        return EquipmentPlans::Use(this,PendingId,Message);
++    if(const auto* Scroll=FindItem(PendingId);Scroll&&ModificationPlans::IsPlan(Scroll->Definition))
++        return ModificationPlans::Use(this,PendingId,Message);
+     if(const auto* Tool=FindItem(PendingId);Tool&&Text(*Tool,TEXT("category"))==TEXT("tool"))return ToggleProductionTool(PendingId);
+     return UseConsumableAtContact(PendingId,false);
+ }
+@@ -786,7 +793,7 @@
+     // 夹层来源的穿戴由 ProposeMove 路由到 Compartment::Transfer（目的地 1），
+     // 不需要先回背包；被换下的装备按夹层原格/背包回填。
+     if(I.Place!=0&&I.Place!=ColdSteelCompartment::Place)return false;
+-    if(Text(I,TEXT("category"))==TEXT("consumable")||(Text(I,TEXT("category"))==TEXT("tool")&&!IsEquippedProductionTool(I)))return UseItem(Id);
++    if(EquipmentPlans::IsPlan(I.Definition)||ModificationPlans::IsPlan(I.Definition)||Text(I,TEXT("category"))==TEXT("consumable")||(Text(I,TEXT("category"))==TEXT("tool")&&!IsEquippedProductionTool(I)))return UseItem(Id);
+     if(Text(I,TEXT("category"))==TEXT("enhancement"))
+     {
+         Message=I.Definition.StartsWith(TEXT("enchant_scroll_"))?TEXT("附魔卷轴请在强化台的附魔页使用"):TEXT("强化道具请在强化台使用");
+@@ -796,6 +803,14 @@
+     {
+         Message=TEXT("请携此设计图前往东门机械工坊，解锁配重投石机「热油」升级");
+         return false;
++    }
++    if(I.Definition==TEXT("equipment_blueprint_book"))
++    {
++        auto* PC=RuntimePawn()?Cast<APlayerController>(RuntimePawn()->GetController()):nullptr;
++        if(!PC&&GetWorld())PC=GetWorld()->GetFirstPlayerController();
++        const bool bOpen=UDesignFolioReader::Open(PC,this);
++        Message=bOpen?TEXT("已摊开《设计图册》"):TEXT("当前无法翻阅《设计图册》");
++        return bOpen;
+     }
+     if(IsCookingManual(I))
+     {
+diff --git a/Source/FPSGAME/UI/ColdSteelInventoryPopup.cpp b/Source/FPSGAME/UI/ColdSteelInventoryPopup.cpp
+--- a/Source/FPSGAME/UI/ColdSteelInventoryPopup.cpp
++++ b/Source/FPSGAME/UI/ColdSteelInventoryPopup.cpp
+@@ -1,4 +1,7 @@
+ #include "ColdSteelInventoryPopup.h"
++#include "../Items/EquipmentFolio.h"
++#include "../Items/EquipmentPlans.h"
++#include "../Items/ModificationPlans.h"
+ #include "ColdSteelTextToolTip.h"
+ #include "ColdSteelInventoryWidget.h"
+ #include "ColdSteelHUDWidget.h"
+@@ -49,10 +52,26 @@
+     auto* Scroll=WidgetTree->ConstructWidget<UColdSteelScrollBox>();ColdSteelUI::ConfigureGoldScrollBox(Scroll,5/Scale);Surface->SetContent(Scroll);
+     Stack=WidgetTree->ConstructWidget<UVerticalBox>();Scroll->AddChild(Stack);
+     Stack->AddChildToVerticalBox(Label(Text(*I,TEXT("name")),true));
+-    if(!SplitOnly){const FString DepositLabel=FString::Printf(TEXT("存入%s"),Model->ActiveStorageCaption.IsEmpty()?TEXT("仓库"):*Model->ActiveStorageCaption);const bool Shop=Board->TooltipHUD()&&Board->TooltipHUD()->CanOfferShopSale();const bool StorageOpen=Model->bWarehouseOpen||Model->bIncineratorOpen||(Model->bMountBagOpen&&Model->OpenStorageCapacity()>0);Button(Shop?FString(TEXT("加入待售栏")):I->Place==4?FString(TEXT("取出到背包")):StorageOpen?DepositLabel:I->Place==1?FString(TEXT("卸下装备")):IsCookingManual(*I)?FString(TEXT("翻阅手记")):FString(TEXT("使用 / 穿戴")))->OnClicked.AddDynamic(this,&ThisClass::Use);
++    if(!SplitOnly)
++    {
++        const bool Book=EquipmentFolio::IsBook(*I);
++        const bool Shop=Board->TooltipHUD()&&Board->TooltipHUD()->CanOfferShopSale();
++        const bool StorageOpen=Model->bWarehouseOpen||Model->bIncineratorOpen||(Model->bMountBagOpen&&Model->OpenStorageCapacity()>0);
++        if(Book)Stack->AddChildToVerticalBox(Label(TEXT("角色唯一 · 可存入个人仓库"),false));
++        if(!Book||(!Shop&&(!StorageOpen||I->Place==4||(Model->bWarehouseOpen&&Model->ActiveContainer.IsEmpty()))))
++        {
++            const FString DepositLabel=FString::Printf(TEXT("存入%s"),Model->ActiveStorageCaption.IsEmpty()?TEXT("仓库"):*Model->ActiveStorageCaption);
++            Button(Shop?FString(TEXT("加入待售栏")):I->Place==4?FString(TEXT("取出到背包")):StorageOpen?DepositLabel:
++                I->Place==1?FString(TEXT("卸下装备")):
++                (EquipmentPlans::IsPlan(I->Definition)||ModificationPlans::IsPlan(I->Definition))?FString(TEXT("使用图纸")):
++                Book?FString(TEXT("翻阅图册")):IsCookingManual(*I)?FString(TEXT("翻阅手记")):FString(TEXT("使用 / 穿戴")))->OnClicked.AddDynamic(this,&ThisClass::Use);
++        }
+         if((I->Place==0||I->Place==4||I->Place==ColdSteelCompartment::Place)&&I->Count>1&&Text(*I,TEXT("category"))!=TEXT("gold"))Button(TEXT("拆分数量…"))->OnClicked.AddDynamic(this,&ThisClass::Split);
+         Button(TEXT("查看详情"))->OnClicked.AddDynamic(this,&ThisClass::Details);
+-        auto* D=Button(TEXT("丢下物品…"));DropCaption=Cast<UTextBlock>(D->GetContent());D->OnClicked.AddDynamic(this,&ThisClass::Drop);
++        if(!Book)
++        {
++            auto* D=Button(TEXT("丢下物品…"));DropCaption=Cast<UTextBlock>(D->GetContent());D->OnClicked.AddDynamic(this,&ThisClass::Drop);
++        }
+         if(GetGameInstance()->GetSubsystem<UGunsmithSystem>()->ModifiableWeapon(I->Definition))Button(I->Place==4?TEXT("取出并改造"):TEXT("改造武器"))->OnClicked.AddDynamic(this,&ThisClass::OpenGunsmith);
+         if(GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>()->Supports(*I))Button(Cast<AFPSGAMEPlayerController>(GetOwningPlayer())&&Cast<AFPSGAMEPlayerController>(GetOwningPlayer())->IsEnhancementOpen()?TEXT("放到魔法阵"):TEXT("强化 / 附魔"))->OnClicked.AddDynamic(this,&ThisClass::OpenEnhancement);
+         Button(Board->bMountBag?TEXT("整理马匹背包"):Board->bWarehouse?TEXT("整理仓库"):TEXT("整理背包"))->OnClicked.AddDynamic(this,&ThisClass::SortBag);
+@@ -83,6 +102,16 @@
+     if(OwnerBoard.IsValid())if(auto* HUD=OwnerBoard->TooltipHUD();HUD&&HUD->CanOfferShopSale()){HUD->AddShopSaleItem(ItemId);Close();return;}
+     const auto* Item=Model->FindItem(ItemId);
+     const bool bStorageOpen=Model->bWarehouseOpen||Model->bIncineratorOpen||(Model->bMountBagOpen&&Model->OpenStorageCapacity()>0);
++    if(Item&&!bStorageOpen&&(Item->Definition==TEXT("equipment_blueprint_book")||IsCookingManual(*Item))&&
++        (Item->Place==0||Item->Place==ColdSteelCompartment::Place))
++    {
++        // Let the reader capture the inventory focus, not a menu that is about to be removed.
++        const FString SelectedBook=ItemId;
++        auto* Status=Model.Get();
++        Close();
++        if(Status)Status->DefaultAction(SelectedBook);
++        return;
++    }
+     const bool bBagPotion=Item&&!bStorageOpen&&(Item->Place==0||Item->Place==ColdSteelCompartment::Place)&&UFPSPotionUseComponent::IsPotion(Item->Definition);
+     const FString UsedDef=bBagPotion?Item->Definition:FString();
+     if(Model->DefaultAction(ItemId))
+diff --git a/Source/FPSGAME/UI/ColdSteelWarehouseRules.cpp b/Source/FPSGAME/UI/ColdSteelWarehouseRules.cpp
+--- a/Source/FPSGAME/UI/ColdSteelWarehouseRules.cpp
++++ b/Source/FPSGAME/UI/ColdSteelWarehouseRules.cpp
+@@ -1,4 +1,5 @@
+ #include "ColdSteelWarehouseRules.h"
++#include "../Items/EquipmentFolio.h"
+ #include "ColdSteelSwapPlacement.h"
+ using namespace ColdSteelInventory;
+ namespace ColdSteelWarehouse
+@@ -77,6 +78,8 @@
+     const int32 From=Items.IndexOfByPredicate([&](const auto& I){return I.InstanceId==Id;});
+     if(From<0||Cell< -1||Capacity<1)return R;
+     auto I=Items[From];const int32 OldPlace=I.Place,OldCell=I.Cell;
++    if(Destination==Place&&!WarehouseContainer.IsEmpty()&&EquipmentFolio::IsBook(I)&&OldPlace!=Place)
++    {R.Reason=EquipmentFolio::StorageOnly;return R;}
+     const FString SourceContainer=I.Container;const int32 SourceWidth=I.Width,SourceHeight=I.Height;const bool SourceRotated=I.bRotated;
+     const bool bWasMain=(OldPlace==Place&&SourceContainer.IsEmpty());
+     const bool bWillBeMain=(Destination==Place&&WarehouseContainer.IsEmpty());
+@@ -176,6 +179,9 @@
+             R.Reason=TEXT("该组堆叠超过背包单格上限，请拖至背包空位或右键取出");
+             return R;
+         }
++        if(OldPlace==Place&&Destination!=Place&&!SourceContainer.IsEmpty())
++            for(int32 Blocker:Blockers)if(EquipmentFolio::IsBook(R.Items[Blocker]))
++            {R.Reason=EquipmentFolio::StorageOnly;return R;}
+         if(OldPlace!=Place)for(int32 Blocker:Blockers)if(R.Items[Blocker].bIncineratorAmmo)
+         {R.Reason=TEXT("弹药暂存请右键取回弹药袋，再放入该位置");return R;}
+         TArray<FColdSteelItem> Displaced;for(int32 N=R.Items.Num()-1;N>=0;--N)if(Blockers.Contains(N)){Displaced.Add(R.Items[N]);R.Items.RemoveAt(N);}
+diff --git a/Source/FPSGAME/UI/ColdSteelInventoryWidget.cpp b/Source/FPSGAME/UI/ColdSteelInventoryWidget.cpp
+--- a/Source/FPSGAME/UI/ColdSteelInventoryWidget.cpp
++++ b/Source/FPSGAME/UI/ColdSteelInventoryWidget.cpp
+@@ -1,4 +1,5 @@
+ #include "ColdSteelInventoryWidget.h"
++#include "../Items/EquipmentFolio.h"
+ #include "ColdSteelEnhancementWidget.h"
+ #include "ColdSteelContainerSearchSubsystem.h"
+ #include "ColdSteelIncineratorAmmoDrag.h"
+@@ -14,6 +15,8 @@
+ #include "../Weapons/GunsmithSystem.h"
+ #include "../Items/FPSPotionUseComponent.h"
+ #include "../WorldGeneration/NewPlayerTutorialSubsystem.h"
++#include "../Tasks/CarpenterApprenticeship.h"
++#include "../Tasks/BlacksmithApprenticeship.h"
+ #include "ColdSteelUIStyle.h"
+ #include "ColdSteelUIAudio.h"
+ #include "Blueprint/WidgetTree.h"
+@@ -336,6 +339,12 @@
+     if(!Model)return;
+     const auto L=Layout(GetCachedGeometry());
+     if(Action==0)if(auto* HUD=TooltipHUD();HUD&&HUD->CanOfferShopSale()){HUD->AddShopSaleItem(Selected);return;}
++    if(Action==2)if(const auto* I=Model->FindItem(Selected);I&&EquipmentFolio::IsBook(*I))
++    {
++        bConfirmDrop=false;
++        InteractionMessage=EquipmentFolio::Protected;
++        return;
++    }
+     if(Action==7)if(const auto* I=Model->FindItem(Selected))if(GetGameInstance()->GetSubsystem<UGunsmithSystem>()->ModifiableWeapon(I->Definition))
+     {if(auto* PC=Cast<AFPSGAMEPlayerController>(GetOwningPlayer()))PC->OpenGunsmith(Selected);return;}
+     switch(Action){case 0:Model->DefaultAction(Selected);break;case 1:OpenItemMenu(GetCachedGeometry().LocalToAbsolute(FVector2D(12,L.BagY)/Scale),true);break;case 2:if(bConfirmDrop){Model->Drop(Selected);bConfirmDrop=false;}else bConfirmDrop=true;break;case 3:if(bWarehouse)Model->SortWarehouse(TEXT("category"));else Model->Sort();break;case 4:if(auto* HUD=TooltipHUD()){HUD->ShowItemTooltip(Selected,GetCachedGeometry().LocalToAbsolute(FVector2D(12,L.BagY)/Scale),true,this);HUD->FocusItemTooltip();}break;case 5:OpenItemMenu(GetCachedGeometry().LocalToAbsolute(FVector2D(12,L.BagY)/Scale));break;case 6:Model->SaveNow();break;case 7:Selected.Empty();bConfirmDrop=false;break;case 8:Model->SortCompartment();break;}
+diff --git a/Source/FPSGAME/UI/ColdSteelItemTooltipData.cpp b/Source/FPSGAME/UI/ColdSteelItemTooltipData.cpp
+--- a/Source/FPSGAME/UI/ColdSteelItemTooltipData.cpp
++++ b/Source/FPSGAME/UI/ColdSteelItemTooltipData.cpp
+@@ -1,4 +1,5 @@
+ #include "ColdSteelItemTooltipData.h"
++#include "../Items/EquipmentFolio.h"
+ #include "../Movement/StableHorseGear.h"
+ #include "../Weapons/WoodenTorchItem.h"
+ #include "ColdSteelConsumablePresentation.h"
+@@ -10,6 +11,7 @@
+ #include "ColdSteelItemRarity.h"
+ #include "../Building/WoodworkingQuality.h"
+ #include "../Building/WoodworkingSystem.h"
++#include "../Building/TailoringQuality.h"
+ #include "ColdSteelWeaponText.h"
+ #include "ColdSteelStaffModificationUI.h"
+ #include "../Combat/CombatItemFormula.h"
+@@ -132,6 +134,8 @@
+     else if(ColdSteelInventory::IsOneHandedMelee(I))Out.Type=String(O,TEXT("weaponTypeTag"),TEXT("单手近战"));
+     Out.bEquipment=ColdSteelItemRarity::IsEquipment(*O);
+     Out.Rarity=Out.bEquipment?FString():String(O,TEXT("rarity"),TEXT("common"));Out.Level=Number(O,TEXT("level"));Out.Icon=ColdSteelInventory::Text(I,TEXT("ue_icon"));Out.Description=String(O,TEXT("desc"));
++    if(EquipmentFolio::IsBook(I))
++        Out.Description+=TEXT("\n右键或双击翻阅。学会图纸后自动收录，存入个人仓库也会更新。\n角色唯一，不能丢弃、出售或销毁。");
+     const int32 Enhance=Number(O,TEXT("enhanceLevel"));if(Enhance>0)Out.Enhancement=FString::Printf(TEXT("已强化 +%d"),Enhance);
+     if(Out.bEquipment) Out.EnhancementLevel=Enhance;
+
+@@ -919,7 +923,7 @@
+         // 要害伤害：物品自带（innate_weakpoint_percent）与步枪精通合并显示；机枪没有精通要害项。
+         double Weakpoint=ColdSteelInventory::Number(I,TEXT("innate_weakpoint_percent"));
+         if(Model&&ColdSteelSkills::IsRifle(&I))Weakpoint+=Model->RifleEffect().WeakpointPercent;
+-        if(Weakpoint>0)Row(Main,TEXT("要害伤害"),TEXT("+")+N(Weakpoint*100)+TEXT("%"));
++        if(Weakpoint>0)Row(Main,ColdSteelInventory::Text(I,TEXT("weaponType"))==TEXT("sniper")?TEXT("步枪精通要害伤害"):TEXT("要害伤害"),TEXT("+")+N(Weakpoint*100)+TEXT("%"));
+     }
+     if(String(O,TEXT("equipSlot"))==TEXT("backpack"))
+     {
+diff --git a/Source/FPSGAME/UI/ColdSteelItemTooltipSummary.cpp b/Source/FPSGAME/UI/ColdSteelItemTooltipSummary.cpp
+--- a/Source/FPSGAME/UI/ColdSteelItemTooltipSummary.cpp
++++ b/Source/FPSGAME/UI/ColdSteelItemTooltipSummary.cpp
+@@ -1,4 +1,5 @@
+ #include "ColdSteelDetailRules.h"
++#include "../Items/TacticalPlans.h"
+ #include "ColdSteelQuickEquip.h"
+ #include "../Weapons/WoodenTorchItem.h"
+ #include "../Movement/StableHorseGear.h"
+@@ -18,6 +19,7 @@
+ #include "../Weapons/RuneSwordCombatTuning.h"
+ #include "../Weapons/RuneSwordGuardTuning.h"
+ #include "../Weapons/ShieldStats.h"
++#include "../Building/TailoringQuality.h"
+ #include "../Movement/FPSStaminaTuning.h"
+ #include "../Production/ProductionToolStats.h"
+ #include "../Production/ProductionResource.h"
+@@ -146,7 +148,8 @@
+     int32 Count=0;
+     if(!SetBonusList(Set,Count)||Count==0)return false;
+     Out=FColdSteelTooltipSetInfo();
+-    Out.Name=SetDisplayName(Set);
++    const auto* Outfit=TacticalPlans::Catalog().ForPlan(TEXT("craft_plan_tailor_set_")+Set);
++    Out.Name=Outfit?Outfit->Name:SetDisplayName(Set);
+
+     // 总件数：目录里声明了同一 armorSet 的定义数。
+     // 全表 241 条、每次浮窗都要算一遍，按套装名缓存；目录在运行期不变。
+@@ -235,6 +238,8 @@
+         // 自带护甲穿透（innate_armor_penetration）不进核心对比行，作为次要指标展示。
+         if(const double InnatePenetration=ColdSteelInventory::Number(Item,TEXT("innate_armor_penetration"))+S.FirearmArmorPenetration;InnatePenetration>0)
+             Add(TEXT("armor_penetration"),TEXT("护甲穿透"),FMath::Min(InnatePenetration,1.)*100,TEXT("%"),0,false,false);
++        if(const double CritBonus=ColdSteelInventory::Number(Item,TEXT("critDamageBonus"))+S.FirearmCriticalDamageBonus;CritBonus>0.)
++            Add(TEXT("firearm_crit_damage"),TEXT("暴击伤害"),CritBonus*100.,TEXT("%"),0,false,false);
+         // 自带要害伤害加成（innate_weakpoint_percent）同样是次要指标。
+         if(const double InnateWeakpoint=ColdSteelInventory::Number(Item,TEXT("innate_weakpoint_percent"));InnateWeakpoint>0)
+             Add(TEXT("weakpoint_damage"),TEXT("要害伤害"),InnateWeakpoint*100,TEXT("%"),0,false,false);
+@@ -419,15 +424,18 @@
+             const TSharedPtr<FJsonObject>* PerEnhance=nullptr;
+             Data->TryGetObjectField(TEXT("bonusPerEnhance"),PerEnhance);
+             const double BonusLevel=CombatItemFormula::EquipmentEnhancementLevel(Data);
+-            const TPair<const TCHAR*,const TCHAR*> Fields[]={{TEXT("str"),TEXT("力量")},{TEXT("dex"),TEXT("敏捷")},{TEXT("int"),TEXT("智力")},{TEXT("con"),TEXT("体质")},{TEXT("wis"),TEXT("精神")},{TEXT("luck"),TEXT("幸运")},{TEXT("atk"),TEXT("物理攻击")},{TEXT("matk"),TEXT("魔法攻击")},{TEXT("maxHp"),TEXT("最大生命")},{TEXT("maxHpPercent"),TEXT("最大生命")},{TEXT("maxMp"),TEXT("最大魔法")},{TEXT("crit"),TEXT("暴击率")},{TEXT("critDamageBonus"),TEXT("暴击伤害")},{TEXT("critRes"),TEXT("暴击抵抗")},{TEXT("stunResist"),TEXT("眩晕抵抗")},{TEXT("meleeDamagePercent"),TEXT("近战物理攻击")},{TEXT("meleeAttackSpeed"),TEXT("近战攻击速度")},{TEXT("meleeStaminaCost"),TEXT("近战体力消耗")},{TEXT("moveSpeedPercent"),TEXT("移动速度")},{TEXT("reloadSpeed"),TEXT("换弹速度")},{TEXT("firearmRecoilPercent"),TEXT("枪械后坐力")},{TEXT("firearmStabilityPercent"),TEXT("枪械稳定性")},{TEXT("bowNockSpeed"),TEXT("搭箭速度")},{TEXT("bowDrawSpeed"),TEXT("拉弓速度")},{TEXT("adsPercent"),TEXT("ADS 瞄准时间")},{TEXT("sprintStaminaCost"),TEXT("奔跑体力消耗")},{TEXT("magicAttackPercent"),TEXT("魔法攻击力")},{TEXT("castRangePercent"),TEXT("施法距离")},{TEXT("castSpeedPercent"),TEXT("施法速度")},{TEXT("magicCooldownPercent"),TEXT("魔法冷却")},{TEXT("magicCostPercent"),TEXT("魔法消耗")}};
++            const bool bBelt=ColdSteelInventory::Text(Item,TEXT("equipSlot"))==TEXT("belt");
++            const double TailorMul=bBelt?ColdSteelTailoringQuality::Multiplier(Item):1.;
++            const TPair<const TCHAR*,const TCHAR*> Fields[]={{TEXT("str"),TEXT("力量")},{TEXT("dex"),TEXT("敏捷")},{TEXT("int"),TEXT("智力")},{TEXT("con"),TEXT("体质")},{TEXT("wis"),TEXT("精神")},{TEXT("luck"),TEXT("幸运")},{TEXT("atk"),TEXT("物理攻击")},{TEXT("matk"),TEXT("魔法攻击")},{TEXT("maxHp"),TEXT("最大生命")},{TEXT("maxHpPercent"),TEXT("最大生命")},{TEXT("maxMp"),TEXT("最大魔法")},{TEXT("maxMpPercent"),TEXT("最大魔法")},{TEXT("crit"),TEXT("暴击率")},{TEXT("critDamageBonus"),TEXT("暴击伤害")},{TEXT("critRes"),TEXT("暴击抵抗")},{TEXT("stunResist"),TEXT("眩晕抵抗")},{TEXT("meleeDamagePercent"),TEXT("近战物理攻击")},{TEXT("meleeAttackSpeed"),TEXT("近战攻击速度")},{TEXT("meleeStaminaCost"),TEXT("近战体力消耗")},{TEXT("moveSpeedPercent"),TEXT("移动速度")},{TEXT("reloadSpeed"),TEXT("换弹速度")},{TEXT("firearmRecoilPercent"),TEXT("枪械后坐力")},{TEXT("firearmStabilityPercent"),TEXT("枪械稳定性")},{TEXT("bowNockSpeed"),TEXT("搭箭速度")},{TEXT("bowDrawSpeed"),TEXT("拉弓速度")},{TEXT("adsPercent"),TEXT("ADS 瞄准时间")},{TEXT("sprintStaminaCost"),TEXT("奔跑体力消耗")},{TEXT("magicAttackPercent"),TEXT("魔法攻击力")},{TEXT("castRangePercent"),TEXT("施法距离")},{TEXT("castSpeedPercent"),TEXT("施法速度")},{TEXT("magicCooldownPercent"),TEXT("魔法冷却")},{TEXT("magicCostPercent"),TEXT("魔法消耗")}};
+             for(const auto& Field:Fields)
+             {
+                 double Value=0,PerLevel=0;(*Bonus)->TryGetNumberField(Field.Key,Value);
+                 if(PerEnhance&&*PerEnhance)(*PerEnhance)->TryGetNumberField(Field.Key,PerLevel);
+-                Value+=PerLevel*BonusLevel;
++                const double EnhScale=(bBelt&&PerLevel!=0.&&TailorMul>1.)?TailorMul:1.;
++                Value=(Value+PerLevel*BonusLevel)*EnhScale;
+                 if(Value!=0)
+                 {
+-                    const bool Percent=FCString::Strcmp(Field.Key,TEXT("firearmRecoilPercent"))==0||FCString::Strcmp(Field.Key,TEXT("firearmStabilityPercent"))==0||FCString::Strcmp(Field.Key,TEXT("crit"))==0||FCString::Strcmp(Field.Key,TEXT("critDamageBonus"))==0||FCString::Strcmp(Field.Key,TEXT("critRes"))==0||FCString::Strcmp(Field.Key,TEXT("stunResist"))==0||FCString::Strcmp(Field.Key,TEXT("meleeAttackSpeed"))==0||FCString::Strcmp(Field.Key,TEXT("meleeStaminaCost"))==0||FCString::Strcmp(Field.Key,TEXT("maxHpPercent"))==0||FCString::Strcmp(Field.Key,TEXT("meleeDamagePercent"))==0||FCString::Strcmp(Field.Key,TEXT("moveSpeedPercent"))==0||FCString::Strcmp(Field.Key,TEXT("reloadSpeed"))==0||FCString::Strcmp(Field.Key,TEXT("bowNockSpeed"))==0||FCString::Strcmp(Field.Key,TEXT("bowDrawSpeed"))==0||FCString::Strcmp(Field.Key,TEXT("adsPercent"))==0||FCString::Strcmp(Field.Key,TEXT("sprintStaminaCost"))==0||FCString::Strcmp(Field.Key,TEXT("magicAttackPercent"))==0||FCString::Strcmp(Field.Key,TEXT("castRangePercent"))==0||FCString::Strcmp(Field.Key,TEXT("castSpeedPercent"))==0||FCString::Strcmp(Field.Key,TEXT("magicCooldownPercent"))==0||FCString::Strcmp(Field.Key,TEXT("magicCostPercent"))==0;
++                    const bool Percent=FCString::Strcmp(Field.Key,TEXT("firearmRecoilPercent"))==0||FCString::Strcmp(Field.Key,TEXT("firearmStabilityPercent"))==0||FCString::Strcmp(Field.Key,TEXT("crit"))==0||FCString::Strcmp(Field.Key,TEXT("critDamageBonus"))==0||FCString::Strcmp(Field.Key,TEXT("critRes"))==0||FCString::Strcmp(Field.Key,TEXT("stunResist"))==0||FCString::Strcmp(Field.Key,TEXT("meleeAttackSpeed"))==0||FCString::Strcmp(Field.Key,TEXT("meleeStaminaCost"))==0||FCString::Strcmp(Field.Key,TEXT("maxHpPercent"))==0||FCString::Strcmp(Field.Key,TEXT("maxMpPercent"))==0||FCString::Strcmp(Field.Key,TEXT("meleeDamagePercent"))==0||FCString::Strcmp(Field.Key,TEXT("moveSpeedPercent"))==0||FCString::Strcmp(Field.Key,TEXT("reloadSpeed"))==0||FCString::Strcmp(Field.Key,TEXT("bowNockSpeed"))==0||FCString::Strcmp(Field.Key,TEXT("bowDrawSpeed"))==0||FCString::Strcmp(Field.Key,TEXT("adsPercent"))==0||FCString::Strcmp(Field.Key,TEXT("sprintStaminaCost"))==0||FCString::Strcmp(Field.Key,TEXT("magicAttackPercent"))==0||FCString::Strcmp(Field.Key,TEXT("castRangePercent"))==0||FCString::Strcmp(Field.Key,TEXT("castSpeedPercent"))==0||FCString::Strcmp(Field.Key,TEXT("magicCooldownPercent"))==0||FCString::Strcmp(Field.Key,TEXT("magicCostPercent"))==0;
+                     const bool PointPercent=FCString::Strcmp(Field.Key,TEXT("crit"))==0||FCString::Strcmp(Field.Key,TEXT("critRes"))==0||FCString::Strcmp(Field.Key,TEXT("stunResist"))==0;
+                     const bool LowerBetter=FCString::Strcmp(Field.Key,TEXT("firearmRecoilPercent"))==0||FCString::Strcmp(Field.Key,TEXT("meleeStaminaCost"))==0||FCString::Strcmp(Field.Key,TEXT("adsPercent"))==0||FCString::Strcmp(Field.Key,TEXT("sprintStaminaCost"))==0||FCString::Strcmp(Field.Key,TEXT("magicCooldownPercent"))==0||FCString::Strcmp(Field.Key,TEXT("magicCostPercent"))==0;
+                     const int32 Tone=Value<0?(LowerBetter?1:-1):(LowerBetter?-1:1);
+diff --git a/Source/FPSGAME/UI/ColdSteelShopModel.cpp b/Source/FPSGAME/UI/ColdSteelShopModel.cpp
+--- a/Source/FPSGAME/UI/ColdSteelShopModel.cpp
++++ b/Source/FPSGAME/UI/ColdSteelShopModel.cpp
+@@ -1,4 +1,7 @@
+ #include "ColdSteelShopModel.h"
++#include "../Items/EquipmentFolio.h"
++#include "../Items/EquipmentPlans.h"
++#include "../Items/ModificationPlans.h"
+ #include "../WorldGeneration/TownEnergy.h"
+ #include "../FPSWeatherManager.h"
+ #include "EngineUtils.h"
+@@ -536,12 +539,12 @@
+     const auto Base = Model->CreateItem(Definition);
+     // Search collectibles carry an authored recovery value. Read the trusted
+     // catalogue, not an instance's saved/client-supplied price fields.
+-    const double SellValue = Definition.StartsWith(TEXT("search_"))
++    const double SellValue = EquipmentPlans::IsPlan(Definition) || ModificationPlans::IsPlan(Definition) || Definition.StartsWith(TEXT("search_"))
+         ? Number(Base, TEXT("sell_souls"), Number(Base, TEXT("price"), 0) * .5)
+         : Number(Base, TEXT("price"), 0) * .5;
+     const double BasePrice = Base.Data.IsEmpty() || Flag(Base, TEXT("unsellable")) || Flag(Base, TEXT("questItem"))
+         ? 0. : SellValue;
+-    const bool bAccepted = !Menu || !Menu->AcceptsSaleItem || Menu->AcceptsSaleItem(Base);
++    const bool bAccepted = EquipmentPlans::IsPlan(Definition) || ModificationPlans::IsPlan(Definition) || !Menu || !Menu->AcceptsSaleItem || Menu->AcceptsSaleItem(Base);
+     if (SaleRules.Num() >= 128) SaleRules.Reset();
+     return SaleRules.Add(Definition, FSaleRule{BasePrice, Number(Base, TEXT("maxUses"), 1), bAccepted});
+ }
+@@ -565,6 +568,7 @@
+
+ bool UColdSteelShopModel::CanSell(const FColdSteelItem& Item) const
+ {
++    if(EquipmentFolio::IsBook(Item))return false;
+     if (IsPurchaseOnly() || !Model) return false;
+     if ((Item.Place != 0 && Item.Place != ColdSteelCompartment::Place) || !Item.Container.IsEmpty()
+         || Item.Count <= 0 || Flag(Item, TEXT("unsellable")) || Flag(Item, TEXT("questItem")))
+diff --git a/Source/FPSGAME/Multiplayer/ColdSteelSharedInventorySubsystem.cpp b/Source/FPSGAME/Multiplayer/ColdSteelSharedInventorySubsystem.cpp
+--- a/Source/FPSGAME/Multiplayer/ColdSteelSharedInventorySubsystem.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelSharedInventorySubsystem.cpp
+@@ -1,4 +1,5 @@
+ #include "ColdSteelSharedInventorySubsystem.h"
++#include "../Items/EquipmentFolio.h"
+ #include "../Movement/StableHorseAffixes.h"
+ #include "../WorldGeneration/ForestVillageMap.h"
+ #include "../Tasks/BlacksmithApprenticeship.h"
+@@ -272,6 +273,7 @@
+     if(!InitializeAuthority()||bCommitting||!Model||Model->HasUnconfirmedTransactionSave()||!Model->RuntimePawn()||!Model->RuntimePawn()->HasAuthority())
+     {Reason=TEXT("共享库存尚未就绪或保存待恢复");return false;}
+     // A denied hand/equipment action must not create a recovery journal.
++    if(!EquipmentFolio::AllowsChange(Model->Items(),Profile.Items,true,Reason))return false;
+     if(const auto* Tool=Model->RuntimePawn()->FindComponentByClass<UProductionToolComponent>();
+         Tool&&!Tool->ValidateThunderEquipmentChange(Model->Snapshot(),Profile,Reason))return false;
+     TGuardValue<bool> Guard(bCommitting,true);
+@@ -363,6 +365,7 @@
+     const int32 Index=Profile.Items.IndexOfByPredicate([&](const auto& I){return I.InstanceId==Id;});
+     if(Index<0)return false;
+     auto Item=Profile.Items[Index];
++    if(EquipmentFolio::IsBook(Item)){Reason=EquipmentFolio::Protected;return false;}
+     const bool bInMountBag=Item.Place==ColdSteelWarehouse::Place&&StableHorseAffixes::IsBagContainer(Item.Container);
+     if(Item.Place!=0&&Item.Place!=1&&Item.Place!=ColdSteelCompartment::Place&&!bInMountBag)
+     {Reason=TEXT("请先将物品取入背包");return false;}
+diff --git a/Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileAdmission.cpp b/Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileAdmission.cpp
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileAdmission.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileAdmission.cpp
+@@ -1,4 +1,5 @@
+ #include "ColdSteelPlayerState.h"
++#include "../Items/EquipmentFolio.h"
+ #include "../Dungeons/DungeonRunSubsystem.h"
+ #include "../Movement/StableHorseAffixes.h"
+ #include "../UI/ColdSteelWarehouseRules.h"
+@@ -34,6 +35,9 @@
+ #include "../Building/WoodworkingQuality.h"
+ #include "../Building/ForgingQuality.h"
+ #include "../Building/GunAssemblyQuality.h"
++#include "../Building/TailoringQuality.h"
++#include "../Building/TailoringSystem.h"
++#include "../Items/TacticalPlans.h"
+ #include "../Items/FoodSpoilage.h"
+ #include "../WorldGeneration/VillageWarehouseUpgrades.h"
+ #include "../UI/ColdSteelProfileRecovery.h"
+@@ -200,8 +204,17 @@
+     if (!ShadowModel)
+     {
+         auto FoodMigrated=Guest;
++        TacticalPlans::Migrate(FoodMigrated,HostModel->ItemDefinitions());
++        if(EquipmentFolio::Migrate(FoodMigrated)){bForceOwnerMirror=true;ShadowMirrorTimer=3.f;}
+         if(bFromNetwork)
+         {
++            const auto* Tailor=GI->GetSubsystem<UColdSteelTailoringSystem>();
++            if(FoodMigrated.TailoringJob.Id.IsValid()&&(!Tailor||!Tailor->AcceptImportedOrder(FoodMigrated)))
++            {
++                BoundProfileId.Invalidate();
++                ClientProfileSyncRejected(TEXT("新房间无法确认这笔裁缝工单，请在原世界领取或取消后再加入。"));
++                return false;
++            }
+             BlacksmithApprenticeship::NormalizeImportedProfile(FoodMigrated);
+             CarpenterApprenticeship::NormalizeImportedProfile(FoodMigrated);
+             ChefApprenticeship::NormalizeImportedProfile(FoodMigrated);
+@@ -218,6 +231,13 @@
+         // pairs and cumulative attribute entitlement. Repeated uploads are idempotent.
+         const FColdSteelProfile Prev = ShadowModel->Snapshot();
+         FColdSteelProfile Adopted = Guest;
++        TacticalPlans::Migrate(Adopted,ShadowModel->ItemDefinitions());
++        if(bFromNetwork)
++        {
++            const auto UploadedEntries=Adopted.DesignFolioEntries;
++            ColdSteelProfileMerge::TakePlanKnowledge(Adopted,Prev);
++            bool Corrected=UploadedEntries!=Adopted.DesignFolioEntries||
++                !FColdSteelTailoringJob::StaticStruct()->CompareScriptStruct(&Adopted.TailoringJob,&Prev.TailoringJob,0);
+             if(Adopted.CampfireInventoryRevision==Prev.CampfireInventoryRevision)
+             {
+                 const auto* Catalog=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
+@@ -228,7 +248,31 @@
+                     if(const auto* Old=Existing.FindRef(Item.InstanceId))
+                         Corrected|=UGunsmithSystem::PreserveRefitFields(Item,*Old);
+             }
++            if(Corrected){bForceOwnerMirror=true;ShadowMirrorTimer=3.f;}
++        }
+         Adopted.MountRoster=Prev.MountRoster;
++        // An existing guest cannot upload a new stamped garment over a settled inventory.
++        // The initial portable profile and authoritative transfers are handled separately.
++        bool RejectTailoredUpload=false;
++        FString FolioReason;
++        const bool RejectFolioUpload=bFromNetwork&&!EquipmentFolio::AllowsChange(Prev.Items,Adopted.Items,false,FolioReason);
++        if(RejectFolioUpload){bForceOwnerMirror=true;ShadowMirrorTimer=3.f;}
++        if(bFromNetwork&&Adopted.CampfireInventoryRevision==Prev.CampfireInventoryRevision)
++        {
++            TMap<FString,const FColdSteelItem*> Known;
++            for(const auto& Item:Prev.Items)Known.Add(Item.InstanceId,&Item);
++            for(const auto& Item:Adopted.Items)
++            {
++                if(!Item.Data.Contains(TEXT("_tailoringQuality"),ESearchCase::CaseSensitive))continue;
++                const auto* Prior=Known.FindRef(Item.InstanceId);
++                if(!Prior||Prior->Definition!=Item.Definition||Item.Count!=Prior->Count)
++                {
++                    RejectTailoredUpload=true;
++                    bForceOwnerMirror=true;ShadowMirrorTimer=3.f;
++                    break;
++                }
++            }
++        }
+         // If a guest upload carries items in a mount.<HorseId> bag whose horse is no longer present in the
+         // server-authoritative MountRoster (e.g., stale client snapshot after a host-side release/roster race),
+         // fall back to the authoritative inventory instead of rejecting the entire profile sync.
+@@ -290,7 +334,7 @@
+             Adopted.SpellbookFocusManaLoss=Prev.SpellbookFocusManaLoss;Adopted.UppercutStaminaSpent=Prev.UppercutStaminaSpent;
+             Adopted.OathStaminaRestored=Prev.OathStaminaRestored;
+         }
+-        if(Adopted.CampfireInventoryRevision!=Prev.CampfireInventoryRevision || bStaleMountBagUpload)
++        if(Adopted.CampfireInventoryRevision!=Prev.CampfireInventoryRevision || bStaleMountBagUpload||RejectTailoredUpload||RejectFolioUpload)
+         {
+             // A stale upload must not undo a server-side purchase, dungeon reward or bridge debit.
+             for(const auto& Receipt:Prev.CampfireWorldReceipts)
+@@ -342,6 +386,7 @@
+         Adopted.WhirlwindCooldown=Prev.WhirlwindCooldown;
+         Adopted.WhirlwindCooldownDuration=Prev.WhirlwindCooldownDuration;
+         Adopted.CampfireWorldReceipts=Prev.CampfireWorldReceipts;
++        Adopted.TailoringJob=Prev.TailoringJob;
+         Adopted.BlacksmithApprenticeshipStage=Prev.BlacksmithApprenticeshipStage;
+         Adopted.CarpenterApprenticeshipStage=Prev.CarpenterApprenticeshipStage;
+         Adopted.ChefApprenticeshipStage=Prev.ChefApprenticeshipStage;
+@@ -359,6 +404,7 @@
+         ColdSteelForgeQuality::PreserveAuthoritative(Adopted.Items,Prev.Items);
+         UColdSteelEnhancementSystem::PreserveAuthoritative(Adopted.Items,Prev.Items);
+         ColdSteelAssemblyQuality::PreserveAuthoritative(Adopted.Items,Prev.Items);
++        ColdSteelTailoringQuality::PreserveAuthoritative(Adopted.Items,Prev.Items);
+         // Preserve age even when the inventory receipt is equal (moves/splits
+         // can upload independently of the periodic authority settlement).
+         for(auto& Item:Adopted.Items)
+@@ -1019,6 +1065,9 @@
+         {OutReason=TEXT("工作台暂存武器无效，请恢复原档案后重试");return false;}
+         Profile.Items.RemoveAll([&](const auto& Item){return Item.InstanceId==Profile.EnhancementItem.InstanceId;});
+     }
++    // Resolve retired per-piece scroll IDs before SanitizeNetworkItem checks the current catalog.
++    TacticalPlans::Migrate(Profile,Host->ItemDefinitions());
++    if(ShadowModel)Profile.TailoringJob=ShadowModel->ProfileView().TailoringJob;
+     // Legacy multi-use drink stacks (e.g. beer_1999 Count=5, StackMax=6 -> 1) are split into
+     // individual full bottles BEFORE SanitizeNetworkItem clamps Count=1 (bounded to 12 extra per
+     // uploaded stack to prevent network forgery while preserving legitimate legacy stacks).
+diff --git a/Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileSync.cpp b/Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileSync.cpp
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileSync.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileSync.cpp
+@@ -1,4 +1,5 @@
+ #include "../Movement/StableHorseGear.h"
++#include "../Items/EquipmentFolio.h"
+ #include "ColdSteelPlayerState.h"
+ #include "ColdSteelMapMarkerSharing.h"
+ #include "../Skills/ColdSteelSkillTree.h"
+@@ -29,6 +30,7 @@
+ #include "../Building/WoodworkingQuality.h"
+ #include "../Building/ForgingQuality.h"
+ #include "../Building/GunAssemblyQuality.h"
++#include "../Building/TailoringQuality.h"
+ #include "../Items/FoodSpoilage.h"
+ #include "../UI/ColdSteelProfileRecovery.h"
+ #include "../Dungeons/WardBreakableGlass.h"
+@@ -677,6 +679,8 @@
+         Save->Profile.AmmoPouch=CurrentInventory.AmmoPouch;
+         Save->Profile.CampfireInventoryRevision=CurrentInventory.CampfireInventoryRevision;
+         Save->Profile.CampfireWorldReceipts=CurrentInventory.CampfireWorldReceipts;
++        Save->Profile.TailoringJob=CurrentInventory.TailoringJob;
++        ColdSteelProfileMerge::TakePlanKnowledge(Save->Profile,CurrentInventory);
+         // An older mirror must not restore an event charge consumed by a later receipt.
+         Save->Profile.FormulaBuffs=CurrentInventory.FormulaBuffs;
+         Save->Profile.Health=CurrentInventory.Health;Save->Profile.Mana=CurrentInventory.Mana;
+@@ -734,10 +738,14 @@
+     Save->Profile.ServerSoulDebits=Merged.ServerSoulDebits;
+     Save->Profile.SoulCurrencyVersion=Merged.SoulCurrencyVersion;
+     ColdSteelProfileMerge::Progression(Save->Profile,Merged);
++    ColdSteelProfileMerge::TakePlanKnowledge(Merged,Save->Profile);
+     ColdSteelProfileMerge::OfferingUsage(Save->Profile,Merged);
+
+     // 冲突消解：本机在上次上行后未改 → 全量镜像；有本地变更 → 只并入服务端口径的修行字段。
+-    const bool bCampfireInventoryChanged=Save->Profile.CampfireInventoryRevision!=CurrentInventory.CampfireInventoryRevision;
++    // A repair can return the original unique copy without increasing the inventory revision.
++    FString FolioReason;
++    const bool bCampfireInventoryChanged=Save->Profile.CampfireInventoryRevision!=CurrentInventory.CampfireInventoryRevision||
++        (!bOlderInventory&&!EquipmentFolio::AllowsChange(Save->Profile.Items,CurrentInventory.Items,false,FolioReason));
+     bool bLocalClean = false;
+     if (bHasLastSent && !bOlderInventory && !bCampfireInventoryChanged && ReceivingMirrorCastSequence==LocalCastSequence
+         && Save->Profile.SpellbookFocusManaLoss>=Model->SpellbookFocusManaLossTotal())
+@@ -790,6 +798,7 @@
+         Merged.MergeOathStamina(Save->Profile.OathStaminaRestored,Model->MaxStamina());
+         if(!bOlderInventory)
+         {
++            Merged.TailoringJob=Save->Profile.TailoringJob;
+             Merged.ForgeJob=Save->Profile.ForgeJob;Merged.GunAssemblyJob=Save->Profile.GunAssemblyJob;Merged.WoodworkingJob=Save->Profile.WoodworkingJob;Merged.AlchemyJob=Save->Profile.AlchemyJob;Merged.FlourMillJob=Save->Profile.FlourMillJob;Merged.EnhancementItem=Save->Profile.EnhancementItem;
+             if(!Merged.EnhancementItem.InstanceId.IsEmpty())
+                 Merged.Items.RemoveAll([&](const auto& Item){return Item.InstanceId==Merged.EnhancementItem.InstanceId;});
+@@ -798,6 +807,7 @@
+             ColdSteelForgeQuality::PreserveAuthoritative(Merged.Items,Save->Profile.Items);
+             UColdSteelEnhancementSystem::PreserveAuthoritative(Merged.Items,Save->Profile.Items);
+             ColdSteelAssemblyQuality::PreserveAuthoritative(Merged.Items,Save->Profile.Items);
++            ColdSteelTailoringQuality::PreserveAuthoritative(Merged.Items,Save->Profile.Items);
+         }
+         Merged.Survival=Save->Profile.Survival;
+         ColdSteelProfileMerge::Progression(Merged,Save->Profile);
+@@ -826,6 +836,8 @@
+     if(bCampfireInventoryChanged||bGunsmithResolvedChanged)
+         if(auto* Pawn=Cast<AFPSGAMECharacter>(GetPawn()))Pawn->ApplyColdSteelProfile(Model);
+     if(bCampfireInventoryChanged||bGunsmithResolvedChanged||bFormulaBuffsChanged||bLearnedSkillsChanged||
++        CurrentInventory.DesignFolioEntries!=Save->Profile.DesignFolioEntries||
++        !FColdSteelTailoringJob::StaticStruct()->CompareScriptStruct(&CurrentInventory.TailoringJob,&Save->Profile.TailoringJob,0)||
+         !FColdSteelItem::StaticStruct()->CompareScriptStruct(&CurrentInventory.EnhancementItem,&Save->Profile.EnhancementItem,0)||
+         !FColdSteelForgeJob::StaticStruct()->CompareScriptStruct(&CurrentInventory.ForgeJob,&Save->Profile.ForgeJob,0)||
+         !FColdSteelGunAssemblyJob::StaticStruct()->CompareScriptStruct(&CurrentInventory.GunAssemblyJob,&Save->Profile.GunAssemblyJob,0)||
+diff --git a/Source/FPSGAME/Multiplayer/ColdSteelProfileMerge.h b/Source/FPSGAME/Multiplayer/ColdSteelProfileMerge.h
+--- a/Source/FPSGAME/Multiplayer/ColdSteelProfileMerge.h
++++ b/Source/FPSGAME/Multiplayer/ColdSteelProfileMerge.h
+@@ -5,6 +5,17 @@
+
+ namespace ColdSteelProfileMerge
+ {
++    inline bool IsLearnedPlan(const FString& Key)
++    {
++        return Key.StartsWith(TEXT("craft_plan_"))||Key.StartsWith(TEXT("mod_plan_"));
++    }
++    inline void TakePlanKnowledge(FColdSteelProfile& Target,const FColdSteelProfile& Source)
++    {
++        Target.DesignFolioEntries.RemoveAll([&](const FString& Id)
++            {return IsLearnedPlan(Id)&&!Source.DesignFolioEntries.Contains(Id);});
++        for(const auto& Id:Source.DesignFolioEntries)
++            if(IsLearnedPlan(Id))Target.DesignFolioEntries.AddUnique(Id);
++    }
+     template<typename T> inline void Progress(int32& Level,T& XP,int32 OtherLevel,T OtherXP)
+     {
+         if(OtherLevel>Level){Level=OtherLevel;XP=OtherXP;}
+@@ -37,6 +48,9 @@
+             Progress(Skill.Level,Skill.Experience,Pair.Value.Level,Pair.Value.Experience);
+         }
+         for(FName RecipeId:Other.UnlockedCookingRecipes)Into.UnlockedCookingRecipes.AddUnique(RecipeId);
++        // Recipe knowledge is selected by the authoritative inventory revision, not by union.
++        for(const FString& Entry:Other.DesignFolioEntries)
++            if(!IsLearnedPlan(Entry))Into.DesignFolioEntries.AddUnique(Entry);
+         // Learning is monotonic like levels: union the learned lists. A version-0 profile counts
+         // every tree skill as learned. Specialization ranks are not merged (reset may lower them);
+         // the owner's upload stays authoritative and the host sanitizes it.
+diff --git a/Source/FPSGAME/Multiplayer/ColdSteelInventoryRequestTypes.h b/Source/FPSGAME/Multiplayer/ColdSteelInventoryRequestTypes.h
+--- a/Source/FPSGAME/Multiplayer/ColdSteelInventoryRequestTypes.h
++++ b/Source/FPSGAME/Multiplayer/ColdSteelInventoryRequestTypes.h
+@@ -38,6 +38,8 @@
+     MountGear,
+     MountRelease,
+     WeaponLoadout,
++    LearnCraftPlan,
++    MinePlanChest,
+     ArtisanRefit
+ };
+
+@@ -108,6 +110,13 @@
+     UPROPERTY() TArray<FColdSteelInventoryTradeLine> TradeItems;
+     UPROPERTY() FGuid RefitTicket;
+     UPROPERTY() TArray<FColdSteelRefitChange> RefitChanges;
++    // One bounded final trace instead of input RPCs on every mouse move.
++    UPROPERTY() FGuid TailorTicket;
++    UPROPERTY() FName TailorFabric;
++    UPROPERTY() FName TailorMetal;
++    UPROPERTY() FName TailorLeather;
++    UPROPERTY() uint8 TailorUndos=0;
++    UPROPERTY() TArray<uint32> TailorTrace;
+ };
+
+ // Only changed inventory entries cross the wire. Normal SaveGame files and the
+@@ -129,6 +138,7 @@
+     UPROPERTY() TArray<FString> Removed;
+     UPROPERTY() TMap<FString,int64> PouchDelta;
+     UPROPERTY() TMap<FString,int64> WorldReceipts;
++    UPROPERTY() FString LearnedCraftPlan;
+     UPROPERTY() FGuid FoodClockId;
+     UPROPERTY() double FoodClockDay=0.;
+     UPROPERTY() int64 ServerSoulCredits=0;
+@@ -159,6 +169,7 @@
+     UPROPERTY() FColdSteelForgeJob ForgeJob;
+     UPROPERTY() FColdSteelGunAssemblyJob GunAssemblyJob;
+     UPROPERTY() FColdSteelWoodworkingJob WoodworkingJob;
++    UPROPERTY() FColdSteelTailoringJob TailoringJob;
+     UPROPERTY() FColdSteelAlchemyJob AlchemyJob;
+     UPROPERTY() FColdSteelFlourMillJob FlourMillJob;
+     UPROPERTY() TMap<FName,int32> AlchemyMastery;
+diff --git a/Source/FPSGAME/Multiplayer/ColdSteelInventoryRequests.cpp b/Source/FPSGAME/Multiplayer/ColdSteelInventoryRequests.cpp
+--- a/Source/FPSGAME/Multiplayer/ColdSteelInventoryRequests.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelInventoryRequests.cpp
+@@ -1,3 +1,7 @@
++#include "../Items/EquipmentPlans.h"
++#include "../Items/TacticalPlans.h"
++#include "../Building/TailoringSystem.h"
++#include "../Items/ModificationPlans.h"
+ #include "../Weapons/GunsmithSystem.h"
+ #include "../Characters/FPSPlayerBodyComponent.h"
+ #include "ColdSteelPlayerState.h"
+@@ -242,6 +246,16 @@
+         RetryLoadout=Request.Action==EColdSteelInventoryAction::WeaponLoadout && Request.Revision<Before.CampfireInventoryRevision;
+         Reason=RetryLoadout?TEXT("正在更新库存并继续换装"):TEXT("库存正在更新，请稍后重试");
+     }
++    else if(Request.Action==EColdSteelInventoryAction::LearnCraftPlan||Request.Action==EColdSteelInventoryAction::MinePlanChest)
++    {
++        FString Learned;
++        const auto* Scroll=Request.Action==EColdSteelInventoryAction::LearnCraftPlan?Model->FindItem(Request.Item):nullptr;
++        const bool bModPlan=Scroll&&ModificationPlans::IsPlan(Scroll->Definition);
++        Success=bModPlan
++            ?ModificationPlans::Execute(Model,PC,Request.Item,PC->IsLocalController()?FString():SlotName,Reason,Learned)
++            :EquipmentPlans::Execute(Model,PC,Request.Item,Request.Action==EColdSteelInventoryAction::MinePlanChest,
++                PC->IsLocalController()?FString():SlotName,Reason,Learned);
++    }
+     else if(Request.Action==EColdSteelInventoryAction::ArtisanRefit)
+     {
+         if(auto* Catalog=GetGameInstance()->GetSubsystem<UGunsmithSystem>())
+@@ -386,6 +400,12 @@
+     Reply->bRetryLoadoutAfterMirror=RetryLoadout;
+     bMirrorAfterLoadoutReply=RetryLoadout;
+     Reply->bSuccess=Success;Reply->Message=Reason;Reply->WorldReceipts=After.CampfireWorldReceipts;
++    if(Success&&Request.Action==EColdSteelInventoryAction::LearnCraftPlan)
++        if(const auto* Scroll=Before.Items.FindByPredicate([&](const auto& I){return I.InstanceId==Request.Item;}))
++        {
++            const auto* LearnedGroup=TacticalPlans::Catalog().ForPlan(Scroll->Definition);
++            Reply->LearnedCraftPlan=LearnedGroup?LearnedGroup->Plan:Scroll->Definition;
++        }
+     if(Request.Action==EColdSteelInventoryAction::BowShot)
+     {
+         // A refused shot preserves the last actually earned bonus. The owner
+@@ -407,6 +427,7 @@
+         }
+     Reply->ServerSoulCredits=After.ServerSoulCredits;Reply->ServerSoulDebits=After.ServerSoulDebits;
+     Reply->bWorldAction=Request.Action>=EColdSteelInventoryAction::Shrine&&Request.Action<=EColdSteelInventoryAction::Workstation;
++    if(Reply->bWorldAction)Reply->TailoringJob=After.TailoringJob;
+     if(Reply->bWorldAction){Reply->DungeonRun=After.DungeonRun;Reply->ForgeJob=After.ForgeJob;Reply->GunAssemblyJob=After.GunAssemblyJob;Reply->WoodworkingJob=After.WoodworkingJob;Reply->AlchemyJob=After.AlchemyJob;Reply->FlourMillJob=After.FlourMillJob;Reply->AlchemyMastery=After.AlchemyMastery;Reply->EnhancementItem=After.EnhancementItem;}
+     if(Success)
+     {
+@@ -469,7 +490,15 @@
+         bInventoryRequestPending=false;
+         if(auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())
+         {Model->ApplyNetworkContainerView(Reply,Request.Target);
+-         if(!Success||Request.Action!=EColdSteelInventoryAction::ContainerOpen||Request.Count!=-1)
++         if(Request.Action==EColdSteelInventoryAction::LearnCraftPlan||Request.Action==EColdSteelInventoryAction::MinePlanChest)
++         {
++             FString PlanId=Reply->LearnedCraftPlan;
++             if(PlanId.IsEmpty())
++                 if(const auto* Pending=Model->FindItem(Request.Item))PlanId=Pending->Definition;
++             if(ModificationPlans::IsPlan(PlanId))ModificationPlans::Notify(Model,Reason,PlanId);
++             else EquipmentPlans::Notify(Model,Reason);
++         }
++         else if(!Success||Request.Action!=EColdSteelInventoryAction::ContainerOpen||Request.Count!=-1)
+              Model->PostNotice(Request.Action==EColdSteelInventoryAction::Building?TEXT("建造"):TEXT("物品操作"),Reason);}
+         if(Request.Mode.StartsWith(TEXT("enhancement.")))GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>()->NetworkFinished(Success,Reason);
+         if(Request.Action==EColdSteelInventoryAction::ArtisanRefit)
+@@ -546,6 +575,12 @@
+         Model->SetCampfireInventoryPending(false);
+         const bool Applied=Decoded&&(!Reply->bSuccess||Model->ApplyNetworkInventoryReply(Reply,InventoryRequestPawn.Get()));
+         OwnerAppliedReceipt=Applied&&Reply->bSuccess;
++        if(PendingInventoryRequest.Action==EColdSteelInventoryAction::Workstation&&
++           PendingInventoryRequest.Mode.StartsWith(TEXT("tailor.")))
++            if(auto* Tailor=GetGameInstance()->GetSubsystem<UColdSteelTailoringSystem>())
++                Tailor->OrderReply(PendingInventoryRequest.Mode,OwnerAppliedReceipt,
++                    Applied?Reply->Message:TEXT("裁制结果正在同步，请重新打开裁缝工作台"),
++                    InventoryRequestPawn.IsValid()&&InventoryRequestPawn.Get()==GetPawn());
+         if(PendingInventoryRequest.Action==EColdSteelInventoryAction::ArtisanRefit)
+             GetGameInstance()->GetSubsystem<UGunsmithSystem>()->ReceiveRefit(PendingInventoryRequest,
+                 OwnerAppliedReceipt,Applied?Reply->Message:TEXT("改造结果正在重新同步"));
+@@ -592,7 +627,16 @@
+         if(Decoded&&InventoryRequestPawn.Get()==GetPawn()&&(InitialOpen||Model->bWarehouseOpen))
+             Model->ApplyNetworkContainerView(Reply,PendingInventoryRequest.Target);
+         const bool QuietSwitch=PendingInventoryRequest.Action==EColdSteelInventoryAction::WeaponLoadout && PendingInventoryRequest.Item.IsEmpty();
+-        if(PendingInventoryRequest.Action==EColdSteelInventoryAction::Shrine && Applied && Reply->bSuccess)
++        if(PendingInventoryRequest.Action==EColdSteelInventoryAction::LearnCraftPlan||PendingInventoryRequest.Action==EColdSteelInventoryAction::MinePlanChest)
++        {
++            FString PlanId=Decoded?Reply->LearnedCraftPlan:FString();
++            if(PlanId.IsEmpty())
++                if(const auto* Pending=Model->FindItem(PendingInventoryRequest.Item))PlanId=Pending->Definition;
++            const FString NoticeText=Applied?Reply->Message:TEXT("物品正在重新同步");
++            if(ModificationPlans::IsPlan(PlanId))ModificationPlans::Notify(Model,NoticeText,PlanId);
++            else EquipmentPlans::Notify(Model,NoticeText);
++        }
++        else if(PendingInventoryRequest.Action==EColdSteelInventoryAction::Shrine && Applied && Reply->bSuccess)
+         {
+             if(const auto* Run=UDungeonRunSubsystem::Get(GetWorld()); Run && !Run->GetShrineName().IsEmpty())
+             {
+diff --git a/Source/FPSGAME/UI/ColdSteelNetworkInventory.cpp b/Source/FPSGAME/UI/ColdSteelNetworkInventory.cpp
+--- a/Source/FPSGAME/UI/ColdSteelNetworkInventory.cpp
++++ b/Source/FPSGAME/UI/ColdSteelNetworkInventory.cpp
+@@ -13,6 +13,9 @@
+ {
+     if(!Reply||!Reply->bSuccess||Reply->Revision<Current.CampfireInventoryRevision)return false;
+     SyncRuntime();auto Next=Snapshot();
++    if(Reply->bWorldAction)Next.TailoringJob=Reply->TailoringJob;
++    if(!Reply->LearnedCraftPlan.IsEmpty()&&Definitions.Contains(Reply->LearnedCraftPlan))
++        Next.DesignFolioEntries.AddUnique(Reply->LearnedCraftPlan);
+     if(Reply->MountPotionRoster.Revision>Next.MountRoster.Revision)Next.MountRoster=Reply->MountPotionRoster;
+     else if(!Reply->MountPotionRoster.Horses.IsEmpty())StableHorseGear::CopyEquipment(Next.MountRoster,Reply->MountPotionRoster);
+     if(Reply->FoodClockId.IsValid()&&FMath::IsFinite(Reply->FoodClockDay)&&Reply->FoodClockDay>=0.)
+diff --git a/Source/FPSGAME/Multiplayer/ColdSteelStationNetwork.cpp b/Source/FPSGAME/Multiplayer/ColdSteelStationNetwork.cpp
+--- a/Source/FPSGAME/Multiplayer/ColdSteelStationNetwork.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelStationNetwork.cpp
+@@ -11,6 +11,7 @@
+ #include "../Building/FPSForgeWorkComponent.h"
+ #include "../Building/GunAssemblySystem.h"
+ #include "../Building/WoodworkingSystem.h"
++#include "../Building/TailoringSystem.h"
+ #include "../Building/AlchemySystem.h"
+ #include "../Building/CraftingSystem.h"
+ #include "../Building/FlourMillingSystem.h"
+@@ -102,11 +103,12 @@
+         if(Piece->IsFalling()||!World||!World->HasPrefabAt(Piece->AnchorCell()))return false;
+         const bool Matches=Kind==TEXT("forge")?ColdSteelWorldInteraction::IsForgingStation(Piece):
+             Kind==TEXT("wood")?ColdSteelWorldInteraction::IsWoodworkingBench(Piece):
++            Kind==TEXT("tailor")?ColdSteelWorldInteraction::IsTailoringBench(Piece):
+             Kind==TEXT("enhancement")?ColdSteelWorldInteraction::IsEnhancementBench(Piece):
+             (Kind==TEXT("assembly")||Kind==TEXT("ammo"))?Piece->PrefabId()==VoxelGunWorkbenchId:
+             Kind==TEXT("craft")&&Piece->PrefabId()==VoxelWorkbenchId;
+         if(!Matches)return false;
+-        if((Kind==TEXT("enhancement")||Kind==TEXT("forge")||Kind==TEXT("wood"))&&World->PrefabActorAt(Piece->AnchorCell())!=Piece)return false;
++        if((Kind==TEXT("enhancement")||Kind==TEXT("forge")||Kind==TEXT("wood")||Kind==TEXT("tailor"))&&World->PrefabActorAt(Piece->AnchorCell())!=Piece)return false;
+         const FVector Near=Piece->GetComponentsBoundingBox(true).GetClosestPointTo(Pawn->GetPawnViewLocation());
+         if(FVector::DistSquared(Near,Pawn->GetPawnViewLocation())>FMath::Square(Kind==TEXT("enhancement")?300.f:500.f))return false;
+         FHitResult Hit;FCollisionQueryParams Q(SCENE_QUERY_STAT(WorkstationReach),false,Pawn);
+@@ -143,6 +145,13 @@
+     if(!R.Mode.EndsWith(TEXT(".close")) && !R.Mode.EndsWith(TEXT(".cancel")) && TownEnergy::Blocked(R.Target.Get())){Reason=TEXT("魔晶损毁，工作台已停用。");return false;}
+     const FString& Mode=R.Mode;bool Ok=false;
+     ColdSteelAuthority::FScope Context(M);
++    if(Mode.StartsWith(TEXT("tailor.")))
++    {
++        if(Mode!=TEXT("tailor.cancel")&&(!R.Target||!StationReach(TEXT("tailor"),R.Target.Get())))
++        {Reason=TEXT("裁缝工作台已移除或距离过远，请靠近后再试");return false;}
++        auto* Tailor=GetGameInstance()->GetSubsystem<UColdSteelTailoringSystem>();
++        return Tailor&&Tailor->ExecuteOrder(R,M,Reason);
++    }
+     if(Mode.StartsWith(TEXT("enhancement.")))
+     {
+         if(!R.Target||R.Item.IsEmpty()||R.Item.Len()>128||R.ExpectedBenchId.Len()>128||R.Definition.ToString().Len()>128||!StationReach(TEXT("enhancement"),R.Target))
+diff --git a/Source/FPSGAME/NPC/ChapelDialogueComponent.h b/Source/FPSGAME/NPC/ChapelDialogueComponent.h
+--- a/Source/FPSGAME/NPC/ChapelDialogueComponent.h
++++ b/Source/FPSGAME/NPC/ChapelDialogueComponent.h
+@@ -68,6 +68,8 @@
+     int32 ChefTrainingStage() const;
+     bool HasLearnedCookingSkill() const;
+     bool CanCollectTrainingSupplies() const;
++    bool OffersEquipmentFolio() const;
++    bool OffersFolioOnly() const;
+     bool CanAcceptArtisanTask(uint32 Session,const AActor* Teacher) const;
+     void FinishArtisanInventoryRequest(uint32 Session,bool Success,const FString& Reason);
+     virtual void BeginPlay() override;
+diff --git a/Source/FPSGAME/NPC/ChapelDialogueSmithTraining.cpp b/Source/FPSGAME/NPC/ChapelDialogueSmithTraining.cpp
+--- a/Source/FPSGAME/NPC/ChapelDialogueSmithTraining.cpp
++++ b/Source/FPSGAME/NPC/ChapelDialogueSmithTraining.cpp
+@@ -6,6 +6,7 @@
+ #include "../FPSGAMECharacter.h"
+ #include "../Multiplayer/ColdSteelPlayerState.h"
+ #include "../Tasks/BlacksmithApprenticeship.h"
++#include "../Tasks/ApprenticeMaterials.h"
+ #include "../Tasks/CarpenterApprenticeship.h"
+ #include "../Tasks/ChefApprenticeship.h"
+ #include "../UI/ColdSteelStatusModel.h"
+@@ -27,14 +28,31 @@
+     return Model?BlacksmithApprenticeship::LessonStep(Model->ProfileView()):0;
+ }
+
++bool UChapelDialogueComponent::OffersEquipmentFolio() const
++{
++    if(!IsCarpenter()&&!IsBlacksmith())return false;
++    const auto* Model=GetWorld()->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
++    return Model&&ApprenticeMaterials::OffersFolio(*Model);
++}
++
++bool UChapelDialogueComponent::OffersFolioOnly() const
++{
++    if(!OffersEquipmentFolio())return false;
++    const auto& Profile=GetWorld()->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>()->ProfileView();
++    return IsCarpenter()?CarpenterApprenticeship::Stage(Profile)!=CarpenterApprenticeship::EStage::NotStarted&&
++        !CarpenterApprenticeship::NeedsSupplies(Profile):
++        BlacksmithApprenticeship::Stage(Profile)!=BlacksmithApprenticeship::EStage::NotStarted&&
++        !BlacksmithApprenticeship::NeedsSupplies(Profile);
++}
++
+ bool UChapelDialogueComponent::CanCollectTrainingSupplies() const
+ {
+     const auto* Model=GetWorld()->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
+     if(!Model)return false;
+     const auto& Profile=Model->ProfileView();
+     if(IsTavernChef())return ChefApprenticeship::CanInteractAction(Model);
+-    if(IsCarpenter())return CarpenterApprenticeship::NeedsSupplies(Profile);
+-    return IsBlacksmith() && BlacksmithApprenticeship::NeedsSupplies(Profile);
++    if(IsCarpenter())return CarpenterApprenticeship::NeedsSupplies(Profile)||OffersFolioOnly();
++    return IsBlacksmith() && (BlacksmithApprenticeship::NeedsSupplies(Profile)||OffersFolioOnly());
+ }
+
+ void UChapelDialogueComponent::RequestSmithTraining()
+@@ -96,7 +114,7 @@
+     }
+     else
+     {
+-        Message=TEXT("正在领取任务材料…");
++        Message=OffersFolioOnly()?TEXT("正在补领设计图册…"):TEXT("正在领取任务材料…");
+     }
+     OnChanged.Broadcast();
+     if(GetWorld()->GetNetMode()==NM_Client)
+@@ -230,8 +248,8 @@
+             ? INVTEXT("向铁匠·福克斯领取图纸和材料，在背包右键学习配方。到西侧炉棚冶炼并领取三块金属锭，再回铸造台完成锻造小游戏，领取锻钢双手剑。")
+             : INVTEXT("向木匠领取教学材料，右键使用学徒长杖制作图纸。去工坊一楼的木工台完成切割小游戏，领取亲手做成的长杖。");
+         Out.Reward = bSmith
+-            ? INVTEXT("铁矿 ×3、木材 ×1、锻造合金坯 ×2。未学且未持有时发制作图纸。完成锻造可领锻钢双手剑。")
+-            : INVTEXT("木材 ×16、原木芯 ×1。未学且未持有时发制作图纸。完成加工可领学徒长杖。");
++            ? INVTEXT("铁矿 ×3、木材 ×1、锻造合金坯 ×2。未学且未持有时发制作图纸。完成锻造可领锻钢双手剑。新手教程后，两位师傅合计赠送一本设计图册。")
++            : INVTEXT("木材 ×16、原木芯 ×1。未学且未持有时发制作图纸。完成加工可领学徒长杖。新手教程后，两位师傅合计赠送一本设计图册。");
+     }
+     const TConstArrayView<FLessonStep> Steps = bChef ? MakeArrayView(ChefSteps) : (bSmith ? MakeArrayView(SmithSteps) : MakeArrayView(WoodSteps));
+     for (const FLessonStep& Step : Steps)
+@@ -333,10 +351,12 @@
+                 Row.Target=BlacksmithApprenticeship::RequiredIngots;
+             }
+         }
+-        if (SmithStage==BlacksmithApprenticeship::EStage::Smelting && BlacksmithApprenticeship::NeedsSupplies(Profile))
+-            Out.Last().Hint=INVTEXT("与铁匠交谈，选择「修炼技能」领取冶炼材料。");
+-    }
+-    if(SmithStage==BlacksmithApprenticeship::EStage::Materials)
++        if (BlacksmithApprenticeship::NeedsSupplies(Profile))
++            Out.Last().Hint=BlacksmithApprenticeship::NeedsPlanOnly(Profile)?
++                INVTEXT("回铁匠铺选择「打铁修炼」，补领锻钢双手剑图纸。已领金属锭的进度会保留。"):
++                INVTEXT("与铁匠交谈，选择「打铁修炼」领取教学材料。");
++    }
++    if(SmithStep==3&&Out.Num()>BeforeSmith)
+     {
+         auto& Task=Out.Last();
+         if(!Profile.ForgeJob.Id.IsEmpty())
+@@ -345,13 +365,17 @@
+                 :INVTEXT("铸造台上有另一件工件，先处理它，再选择锻钢双手剑开炉。");
+     }
+     const auto WoodStage=CarpenterApprenticeship::Stage(Profile);
+-    Append(int32(WoodStage),CarpenterTracker,CarpenterApprenticeship::TaskId,
++    Append(CarpenterApprenticeship::LessonStep(Profile),CarpenterTracker,CarpenterApprenticeship::TaskId,
+         INVTEXT("木工修炼"),INVTEXT("村庄木工工坊"),WoodSteps);
+     if(WoodStage==CarpenterApprenticeship::EStage::Materials)
+     {
+         auto& Task=Out.Last();
+         if(CarpenterApprenticeship::NeedsSupplies(Profile))
+-            Task.Hint=INVTEXT("找木匠选择「学习技能」，领取木材和原木芯。");
++            Task.Hint=CarpenterApprenticeship::IsTopUp(Profile)
++                ?INVTEXT("向木匠补领木材 ×14。若还未学习且没有图纸，木匠会一并发放。")
++                :INVTEXT("向木匠领取木材 ×16、原木芯 ×1 和所需图纸。");
++        else if(CarpenterApprenticeship::LessonStep(Profile)==1)
++            Task.Hint=INVTEXT("按 Tab 或 I 打开背包，右键使用「制作图纸·学徒长杖」。若图纸在仓库，请先取回。");
+         else if(!Profile.WoodworkingJob.Id.IsEmpty())
+             Task.Hint=Profile.WoodworkingJob.Recipe==CarpenterApprenticeship::TargetRecipe
+                 ?INVTEXT("先处理台上的旧工件，再开料做一把符合图样的学徒长杖。")
+diff --git a/Source/FPSGAME/UI/ColdSteelNpcDialogueActions.cpp b/Source/FPSGAME/UI/ColdSteelNpcDialogueActions.cpp
+--- a/Source/FPSGAME/UI/ColdSteelNpcDialogueActions.cpp
++++ b/Source/FPSGAME/UI/ColdSteelNpcDialogueActions.cpp
+@@ -458,6 +458,11 @@
+             else if (Conversation->CanCollectTrainingSupplies())
+             {
+                 Tone = ENpcActionTone::QuestHighlight;
++                if(Conversation->OffersEquipmentFolio())
++                {
++                    Tag=Conversation->OffersFolioOnly()?TEXT("可补领图册"):TEXT("赠设计图册");
++                    bBadge=true;
++                }
+             }
+         }
+         Out.Add({ Def.Kind, Tone, Def.Label, MoveTemp(Tag), bBadge, INDEX_NONE });
+diff --git a/Source/FPSGAME/UI/ColdSteelNpcDialogueQuests.cpp b/Source/FPSGAME/UI/ColdSteelNpcDialogueQuests.cpp
+--- a/Source/FPSGAME/UI/ColdSteelNpcDialogueQuests.cpp
++++ b/Source/FPSGAME/UI/ColdSteelNpcDialogueQuests.cpp
+@@ -55,7 +55,8 @@
+     const int32 Stage = Conversation.IsValid()
+         ? (bChef ? Conversation->ChefTrainingStage() : (bCarpenter ? Conversation->CarpenterTrainingStage() : Conversation->SmithTrainingStage())) : 0;
+     if (bChef) PresentedChefStep = Stage;
+-    else if (!bCarpenter) PresentedSmithStep = Stage;
++    else PresentedCraftStep = Stage;
++    bPresentedFolioOffer=!bChef&&Conversation.IsValid()&&Conversation->OffersEquipmentFolio();
+     const int32 CompleteStep = bChef ? int32(ChefApprenticeship::EStage::Complete) : (bCarpenter?5:6);
+
+     if (bChef)
+@@ -116,6 +117,11 @@
+         };
+     }
+     if (!bChef && Stage > 0 && Stage < CompleteStep) Passages.RemoveAt(0, Stage);
++    const bool bBookOnly=!bChef&&Conversation.IsValid()&&Conversation->OffersFolioOnly();
++    if(bPresentedFolioOffer)
++        Passages.Insert(FColdSteelSpokenPassage{
++            TEXT("这本图册留给你。学会一张图纸，册子里就多一份图稿。铁匠铺和木工坊用的是同一本，放进个人仓库也能继续收录。"),
++            TEXT("《装备与武器设计图册》 · 需 2×2 空位")},0);
+
+     ReturnButton = MakeChoiceButton(
+         ENpcActionTone::Quiet,
+@@ -128,6 +134,8 @@
+         ? (Stage == 0 ? TEXT("拜师学艺并领料")
+             : Stage == int32(ChefApprenticeship::EStage::ReadyToClaim) ? TEXT("交差并领取《主厨手记》")
+             : TEXT("补领缺口练手食材"))
++        : bBookOnly ? TEXT("补领设计图册")
++        : bPresentedFolioOffer ? TEXT("领取图册与教学材料")
+         : (Stage == 0 ? TEXT("接取并领料")
+             : TEXT("领取教学材料"));
+
+@@ -248,6 +256,7 @@
+     const TCHAR* const* Status = bChef ? ChefStatus : (bCarpenter ? CarpenterStatus : SmithStatus);
+     const int32 StageCount = bChef ? UE_ARRAY_COUNT(ChefStatus) : (bCarpenter ? UE_ARRAY_COUNT(CarpenterStatus) : UE_ARRAY_COUNT(SmithStatus));
+     const TCHAR* Current = (Stage >= 0 && Stage < StageCount) ? Status[Stage] : TEXT("正在同步进度");
++    if(!bChef&&Conversation->OffersFolioOnly())Current=TEXT("可单独补领设计图册，原有修炼进度保留");
+     SetInlineStatusNote(Stage == 0 && bPending ? TEXT("正在确认进度…") : FString(Current), false);
+
+     const bool bRetry = Conversation->CanCollectTrainingSupplies() && !bPending;
+diff --git a/Source/FPSGAME/UI/ColdSteelNpcDialogue.h b/Source/FPSGAME/UI/ColdSteelNpcDialogue.h
+--- a/Source/FPSGAME/UI/ColdSteelNpcDialogue.h
++++ b/Source/FPSGAME/UI/ColdSteelNpcDialogue.h
+@@ -135,7 +135,8 @@
+     int32 IntelTopicIndex = 0;
+     int32 LastMainChoice = INDEX_NONE;
+     int32 LastIntelChoice = INDEX_NONE;
+-    int32 PresentedSmithStep = INDEX_NONE;
++    int32 PresentedCraftStep = INDEX_NONE;
++    bool bPresentedFolioOffer = false;
+     int32 PresentedChefStep = INDEX_NONE;
+     int32 PresentedChefMainStage = INDEX_NONE;
+     bool bPresentedChefMainCanCollect = false;
+diff --git a/Source/FPSGAME/UI/ColdSteelNpcDialogue.cpp b/Source/FPSGAME/UI/ColdSteelNpcDialogue.cpp
+--- a/Source/FPSGAME/UI/ColdSteelNpcDialogue.cpp
++++ b/Source/FPSGAME/UI/ColdSteelNpcDialogue.cpp
+@@ -713,8 +713,10 @@
+         return;
+     }
+
+-    const bool bAdvanceSmithLesson = Content && Page == ArtisanLessonPage && Conversation.IsValid()
+-        && Conversation->IsBlacksmith() && PresentedSmithStep != Conversation->SmithTrainingStage();
++    const bool bAdvanceCraftLesson = Content && Page == ArtisanLessonPage && Conversation.IsValid()
++        && (Conversation->IsBlacksmith()||Conversation->IsCarpenter())
++        && (PresentedCraftStep!=(Conversation->IsCarpenter()?Conversation->CarpenterTrainingStage():Conversation->SmithTrainingStage())
++            || bPresentedFolioOffer!=Conversation->OffersEquipmentFolio());
+     const bool bAdvanceChefLesson = Content && Page == ArtisanLessonPage && Conversation.IsValid()
+         && Conversation->IsTavernChef() && PresentedChefStep != Conversation->ChefTrainingStage();
+     const bool bAdvanceLumberQuest = Content && Page == LumberMillPage && Conversation.IsValid()
+@@ -798,14 +800,14 @@
+         && (PresentedRebuildStage != static_cast<int32>(Conversation->VillageRebuildState().Stage)
+             || PresentedRebuildFlags != static_cast<int32>(Conversation->VillageRebuildState().Flags | (Conversation->VillageRebuildState().FlagsExt << 8)));
+
+-    if (bAdvanceSmithLesson || bAdvanceChefLesson || bAdvanceLumberQuest || bAdvanceQuarryQuest || bAdvanceIronMineQuest || bAdvanceMageRescueQuest
++    if (bAdvanceCraftLesson || bAdvanceChefLesson || bAdvanceLumberQuest || bAdvanceQuarryQuest || bAdvanceIronMineQuest || bAdvanceMageRescueQuest
+         || bAdvanceScientistRescueQuest || bRefreshElfMageMain || bRefreshChefMain || bRefreshScientistMain
+         || bRefreshNunMain || bRefreshNunIntel || bRefreshRebuildMain)
+     {
+         ResetPageWidgets();
+     }
+     if (!Content) FrameHost->SetContent(DialogueFrame());
+-    if (bAdvanceSmithLesson || bAdvanceChefLesson || bAdvanceLumberQuest || bAdvanceQuarryQuest || bAdvanceIronMineQuest || bAdvanceMageRescueQuest
++    if (bAdvanceCraftLesson || bAdvanceChefLesson || bAdvanceLumberQuest || bAdvanceQuarryQuest || bAdvanceIronMineQuest || bAdvanceMageRescueQuest
+         || bAdvanceScientistRescueQuest || bRefreshElfMageMain || bRefreshChefMain || bRefreshScientistMain
+         || bRefreshNunMain || bRefreshNunIntel || bRefreshRebuildMain)
+     {
+diff --git a/Source/FPSGAME/FPSGAMEPlayerController.cpp b/Source/FPSGAME/FPSGAMEPlayerController.cpp
+--- a/Source/FPSGAME/FPSGAMEPlayerController.cpp
++++ b/Source/FPSGAME/FPSGAMEPlayerController.cpp
+@@ -1,4 +1,5 @@
+ #include "FPSGAMEPlayerController.h"
++#include "Items/EquipmentPlans.h"
+ #include "WorldGeneration/ChapelShrine.h"
+ #include "Weapons/GunsmithSystem.h"
+ #include "UI/M4GunsmithWidget.h"
+@@ -398,6 +399,12 @@
+     CloseSmartTurretDrawer();
+     CloseTailoring();
+     CloseCooking();
++    if (auto* Reader = ActiveBookReader.Get())
++    {
++        Reader->ReleasePreview(true);
++        Reader->RemoveFromParent();
++        ActiveBookReader.Reset();
++    }
+     if(bObservatoryMoveLocked){SetIgnoreMoveInput(false);bObservatoryMoveLocked=false;}
+     if(HasAuthority()&&ActiveObservatory.IsValid()){ActiveObservatory->ServerReleaseOperator(GetPawn());ActiveObservatory.Reset();}
+     Super::EndPlay(EndPlayReason);
+@@ -413,6 +420,7 @@
+         {
+             AFPSGAMEPlayerController* PC = WeakPC.Get();
+             if (!PC) return false;
++            if (PC->IsReadingBook()) return PC->HandleBookShortcut(Key, bRepeat);
+             const bool bEsc = (Key == EKeys::Escape);
+             if (bTypingText && !bEsc) return false;
+
+@@ -917,6 +925,8 @@
+
+ bool AFPSGAMEPlayerController::InputKey(const FInputKeyEventArgs& Params)
+ {
++    if ((Params.Event == IE_Pressed || Params.Event == IE_Repeat)
++        && HandleBookShortcut(Params.Key, Params.Event == IE_Repeat)) return true;
+     if (IsLocalController() && (Params.Event == IE_Pressed || Params.Event == IE_Repeat))
+     {
+         if (auto* Proactive = UProactiveStreamingSubsystem::Get(this))
+@@ -1139,6 +1149,7 @@
+             }
+             const auto Focus=ColdSteelWorldInteraction::TraceUseTargets(this);
+             auto* Target=Focus.Target;
++            if(Focus.bMinePlanChest){InterruptInspection();EquipmentPlans::Claim(this,Profile);return true;}
+             if(StableHorseMarket::IsSeller(Target) && ChapelDialogue)
+             {InterruptInspection();ChapelDialogue->OpenMerchant(Target);return true;}
+             if(auto* Ride=GetPawn()->FindComponentByClass<UHorseRiderComponent>();Ride&&Ride->PressUse(Cast<AStableRidingHorse>(Target)))return true;
+@@ -1453,6 +1464,39 @@
+     }
+ }
+
++void AFPSGAMEPlayerController::SetBookReaderActive(UColdSteelCookingBookPreviewWidget* Reader, bool bActive)
++{
++    if (bActive) ActiveBookReader = Reader;
++    else if (ActiveBookReader.Get() == Reader) ActiveBookReader.Reset();
++}
++
++bool AFPSGAMEPlayerController::IsReadingBook() const
++{
++    const auto* Reader = ActiveBookReader.Get();
++    return (Reader && Reader->IsReaderOpen() && Reader->IsInViewport() && Reader->IsVisible())
++        || (AlchemyPanel && AlchemyPanel->IsManualReaderOpen());
++}
++
++bool AFPSGAMEPlayerController::HandleBookShortcut(const FKey& Key, bool bRepeat)
++{
++    if (!IsReadingBook()) return false;
++    if (auto* Reader = ActiveBookReader.Get(); Reader && Reader->IsReaderOpen())
++    {
++        if (Reader->HandleCloseShortcut(Key, bRepeat)) return true;
++    }
++    else if (AlchemyPanel && (Key == EKeys::Escape || Key == EKeys::B))
++    {
++        // RequestClose unwinds the alchemy manual before touching the current batch.
++        if (!bRepeat) AlchemyPanel->RequestClose();
++        return true;
++    }
++
++    // Keep drawer shortcuts away from the underlying inventory. Page navigation,
++    // bookmarks and the alchemy heat shortcut still go to the focused reader.
++    return Key == EKeys::I || Key == EKeys::Tab || Key == EKeys::P || Key == EKeys::CapsLock
++        || Key == EKeys::N || Key == EKeys::Q || Key == EKeys::U || Key == EKeys::O
++        || Key == EKeys::T || Key == EKeys::M || Key == EKeys::K || Key == EKeys::J;
++}
+
+ void AFPSGAMEPlayerController::ToggleInventory()
+ {
+diff --git a/Source/FPSGAME/FPSGAMEPlayerController.h b/Source/FPSGAME/FPSGAMEPlayerController.h
+--- a/Source/FPSGAME/FPSGAMEPlayerController.h
++++ b/Source/FPSGAME/FPSGAMEPlayerController.h
+@@ -98,6 +98,9 @@
+     bool OpenCookingManualReader(FName InitialRecipeId = NAME_None);
+     bool IsCookingManualReaderOpen() const;
+     void CloseCookingManualReader();
++    void SetBookReaderActive(class UColdSteelCookingBookPreviewWidget* Reader, bool bActive);
++    bool IsReadingBook() const;
++    bool HandleBookShortcut(const FKey& Key, bool bRepeat);
+     /** True while actively playing ANY 3D crafting/tabletop minigame (Cooking, Alchemy, Woodworking, Tailoring, Forging, GunAssembly). */
+     bool IsAnyMinigameActive() const;
+     bool OpenAlchemy(AActor* Station);
+@@ -196,6 +199,7 @@
+     UPROPERTY(Transient) TObjectPtr<class UColdSteelCookingWidget> CookingPanel;
+     UPROPERTY(Transient) TObjectPtr<class UColdSteelCookingBookPreviewWidget> StandaloneCookingManual;
+     // Includes the inventory folio and the stove overlay. Closed readers may still be cached.
++    TWeakObjectPtr<class UColdSteelCookingBookPreviewWidget> ActiveBookReader;
+     bool bCookingReturnToCursor=false;
+     UPROPERTY(Transient) TObjectPtr<class UColdSteelAlchemyWidget> AlchemyPanel;
+     bool bAlchemyReturnToCursor=false;
+diff --git a/Source/FPSGAME/UI/ColdSteelAlchemyWidget.h b/Source/FPSGAME/UI/ColdSteelAlchemyWidget.h
+--- a/Source/FPSGAME/UI/ColdSteelAlchemyWidget.h
++++ b/Source/FPSGAME/UI/ColdSteelAlchemyWidget.h
+@@ -51,6 +51,7 @@
+ public:
+     bool Configure(AActor* Station);
+     bool IsInTabletopMinigame() const { return bWorld && !bEnded; }
++    bool IsManualReaderOpen() const { return bBook && !bEnded; }
+     void RequestClose();
+     void EndSession();
+     void Act(int32 Action,bool Release=false);
+diff --git a/Source/FPSGAME/UI/DevelopmentPanelWidget.h b/Source/FPSGAME/UI/DevelopmentPanelWidget.h
+--- a/Source/FPSGAME/UI/DevelopmentPanelWidget.h
++++ b/Source/FPSGAME/UI/DevelopmentPanelWidget.h
+@@ -106,6 +106,7 @@
+     UFUNCTION() void NoCooldownClicked();
+     UFUNCTION() void FreeBuildingClicked();
+     UFUNCTION() void FreeCraftingClicked();
++    UFUNCTION() void UnlockAllPlansClicked();
+     UFUNCTION() void FreePlantingClicked();
+     UFUNCTION() void ThirdPersonViewClicked();
+     UFUNCTION() void FixedThirdPersonViewClicked();
+diff --git a/Source/FPSGAME/Development/ColdSteelDevelopmentTools.cpp b/Source/FPSGAME/Development/ColdSteelDevelopmentTools.cpp
+--- a/Source/FPSGAME/Development/ColdSteelDevelopmentTools.cpp
++++ b/Source/FPSGAME/Development/ColdSteelDevelopmentTools.cpp
+@@ -1,4 +1,5 @@
+ #include "../UI/ColdSteelStatusModel.h"
++#include "../Items/EquipmentPlans.h"
+ // F6 开发面板的数据入口：等级、技能等级与物品目录。全部走档案的
+ // SyncRuntime → Snapshot → CommitState 事务，控件不直接改写存档。
+ #include "../Skills/ColdSteelSkillRules.h"
+@@ -48,7 +49,7 @@
+         }
+         if(Category==TEXT("equipment"))
+         {
+-            Entry.Group=TEXT("装备");Entry.GroupOrder=8;
++            Entry.Group=TEXT("装备");Entry.GroupOrder=9;
+             if(EquipSlot==TEXT("helmet")){Entry.Subgroup=TEXT("头部装备");Entry.SubgroupOrder=0;return;}
+             if(EquipSlot==TEXT("armor")){Entry.Subgroup=TEXT("上身装备");Entry.SubgroupOrder=1;return;}
+             if(EquipSlot==TEXT("pants")){Entry.Subgroup=TEXT("下身装备");Entry.SubgroupOrder=2;return;}
+@@ -61,16 +62,22 @@
+         }
+         if(Category==TEXT("horse_equipment"))
+         {
+-            Entry.Group=TEXT("装备");Entry.GroupOrder=8;
++            Entry.Group=TEXT("装备");Entry.GroupOrder=9;
+             Entry.Subgroup=TEXT("马具装备");Entry.SubgroupOrder=7;
++            return;
++        }
++        if(Category==TEXT("dungeon_key")||Type==TEXT("树篱迷宫关键遗物")||Type==TEXT("地牢关键道具"))
++        {
++            Entry.Group=TEXT("地牢道具");Entry.GroupOrder=7;
++            Entry.Subgroup=Type.IsEmpty()?TEXT("关键遗物"):Type;Entry.SubgroupOrder=0;
+             return;
+         }
+         if(Category==TEXT("material")&&Type==TEXT("建材")){Entry.Group=TEXT("建材");Entry.GroupOrder=4;}
+         else if(Category==TEXT("enhancement")){Entry.Group=TEXT("强化道具");Entry.GroupOrder=5;Entry.SubgroupOrder=Type==TEXT("附魔卷轴")?1:0;}
+         else if(Category==TEXT("tribute")){Entry.Group=TEXT("祭品");Entry.GroupOrder=6;}
+-        else if(Category==TEXT("currency")){Entry.Group=TEXT("货币");Entry.GroupOrder=7;}
++        else if(Category==TEXT("currency")){Entry.Group=TEXT("货币");Entry.GroupOrder=8;}
+         else if(Category==TEXT("material")){Entry.Group=TEXT("材料");Entry.GroupOrder=3;}
+-        else {Entry.Group=TEXT("其他");Entry.GroupOrder=9;}
++        else {Entry.Group=TEXT("其他");Entry.GroupOrder=10;}
+         if(!Type.IsEmpty()&&Type!=Entry.Group)Entry.Subgroup=Type;
+     }
+ }
+@@ -160,6 +167,7 @@
+         if(AmmoType(Pair.Key))continue;
+         TSharedPtr<FJsonObject> Object;
+         if(!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Pair.Value),Object)||!Object)continue;
++        if(EquipmentPlans::IsDeferred(*Object))continue;
+         FColdSteelCatalogEntry Entry;
+         Entry.Definition=Pair.Key;
+         Object->TryGetStringField(TEXT("name"),Entry.Name);
+diff --git a/Source/FPSGAME/Items/ModificationPlans.cpp b/Source/FPSGAME/Items/ModificationPlans.cpp
+--- a/Source/FPSGAME/Items/ModificationPlans.cpp
++++ b/Source/FPSGAME/Items/ModificationPlans.cpp
+@@ -1,5 +1,6 @@
+ #include "ModificationPlans.h"
+ #include "../Weapons/PolymerMagazine.h"
++#include "../Development/DevelopmentTuningSubsystem.h"
+ #include "../FPSGAMECharacter.h"
+ #include "../UI/ColdSteelStatusModel.h"
+ #include "../UI/ColdSteelItemReadCache.h"
+@@ -301,6 +302,11 @@
+         Reason = FString::Printf(TEXT("已经学习「%s」的改造方案，图纸可在任意商店出售"), *DisplayName);
+         return false;
+     }
++    if(UDevelopmentTuningSubsystem::AreAllPlansUnlocked(Model))
++    {
++        Reason=TEXT("F6 已临时解锁全部配方。设计图已保留，关闭开关后可正式学习。");
++        return false;
++    }
+     Reason = Scroll.Definition==EclipsePlan
+         ? FString(TEXT("已解锁蚀日 · ECLIPSE-X、蚀日弹匣和长蚀日弹匣"))
+         : FString::Printf(TEXT("已学会「%s」　·　工匠改造台已解锁该改造件"), *DisplayName);
+diff --git a/Source/FPSGAME/Weapons/ArtisanRefitAccess.h b/Source/FPSGAME/Weapons/ArtisanRefitAccess.h
+--- a/Source/FPSGAME/Weapons/ArtisanRefitAccess.h
++++ b/Source/FPSGAME/Weapons/ArtisanRefitAccess.h
+@@ -3,6 +3,7 @@
+ #include "ASH12Eclipse.h"
+ #include "QBZ191Obsidian.h"
+ #include "../Items/ModificationPlans.h"
++#include "../Development/DevelopmentTuningSubsystem.h"
+ #include "../UI/ColdSteelStatusModel.h"
+ #include "Engine/GameInstance.h"
+
+@@ -26,6 +27,7 @@
+         && Model.IsOptionUnlocked(ASH12Eclipse::Slot,ASH12Eclipse::Id))return true;
+     const UColdSteelStatusModel* Profile=Model.OrderProfile();
+     // Offer the recipe at the bench without granting permanent ownership or a price discount.
+-    return ModificationPlans::Knows(Profile,Definition,SlotKey,OptionId);
++    return UDevelopmentTuningSubsystem::AreAllPlansUnlocked(Profile)||
++        ModificationPlans::Knows(Profile,Definition,SlotKey,OptionId);
+ }
+ }
+diff --git a/Source/FPSGAME/Building/CraftingSystem.cpp b/Source/FPSGAME/Building/CraftingSystem.cpp
+--- a/Source/FPSGAME/Building/CraftingSystem.cpp
++++ b/Source/FPSGAME/Building/CraftingSystem.cpp
+@@ -1,4 +1,5 @@
+ #include "CraftingSystem.h"
++#include "../Items/EquipmentPlans.h"
+ #include "../WorldGeneration/TownEnergy.h"
+ #include "../Development/DevelopmentTuningSubsystem.h"
+ #include "../Multiplayer/ColdSteelAuthorityContext.h"
+@@ -75,6 +76,30 @@
+         const FJsonObject& E=**O;
+         FColdSteelCraftingRecipe R;
+         FString Id;E.TryGetStringField(TEXT("id"),Id);R.Id=FName(*Id);
++        if(&Target==&WoodworkingRecipes && E.HasField(TEXT("metal_count")))
++        {
++            double Count=0;
++            if(!E.TryGetNumberField(TEXT("metal_count"),Count)||!FMath::IsFinite(Count)
++                ||Count<1||Count>MAX_int32||FMath::FloorToDouble(Count)!=Count)continue;
++            R.MetalCount=int32(Count);
++        }
++        if(&Target==&WoodworkingRecipes && E.HasField(TEXT("leather_count")))
++        {
++            const TArray<TSharedPtr<FJsonValue>>* Tiers=nullptr;
++            double Count=0.;
++            if(R.MetalCount<1||!E.TryGetNumberField(TEXT("leather_count"),Count)||Count!=1.
++                ||!E.TryGetNumberField(TEXT("metal_share"),R.MetalShare)||!FMath::IsFinite(R.MetalShare)
++                ||R.MetalShare<=0.||R.MetalShare>=1.||!E.TryGetArrayField(TEXT("leather_tiers"),Tiers)
++                ||!Tiers||Tiers->Num()<2)continue;
++            for(const auto& V:*Tiers)
++            {
++                FString Item;
++                if(!V.IsValid()||!V->TryGetString(Item)||Item.IsEmpty())break;
++                R.LeatherTiers.AddUnique(FName(*Item));
++            }
++            if(R.LeatherTiers.Num()!=Tiers->Num())continue;
++            R.LeatherCount=int32(Count);
++        }
+         const TArray<TSharedPtr<FJsonValue>>* Ins=nullptr;
+         if(E.TryGetArrayField(TEXT("inputs"),Ins)&&Ins)
+             for(const TSharedPtr<FJsonValue>& V:*Ins)
+@@ -118,6 +143,7 @@
+ int64 UColdSteelCraftingSystem::MaxCraftable(const UColdSteelStatusModel* Model,const FColdSteelCraftingRecipe& R) const
+ {
+     if(!Model||R.Inputs.Num()==0)return 0;
++    if(!IsAmmoRecipe(R.Id)&&!EquipmentPlans::WorkbenchVisible(Model,R.Id,R.Output))return 0;
+     const bool Free=UDevelopmentTuningSubsystem::IsFreeCrafting(Model)&&
+         AmmoRecipes.ContainsByPredicate([&R](const auto& Entry){return Entry.Id==R.Id;});
+     int64 Cap=99;
+@@ -177,7 +203,10 @@
+     {Reason=TEXT("该装备需要在木工工作台完成加工后领取");return false;}
+     auto* M=Model();
+     if(!M){Reason=TEXT("角色数据未就绪");return false;}
+-    if(R.Id.IsNone()||R.Inputs.Num()==0||R.Output.IsEmpty()){Reason=TEXT("该配方不存在");return false;}
++    const auto* Canonical=Find(R.Id);
++    if(!Canonical||Canonical->Output!=R.Output||R.Id.IsNone()||R.Inputs.Num()==0||R.Output.IsEmpty()){Reason=TEXT("该配方不存在");return false;}
++    if(!IsAmmoRecipe(R.Id)&&!EquipmentPlans::WorkbenchVisible(M,R.Id,R.Output))
++    {Reason=EquipmentPlans::Locked;return false;}
+     Batch=FMath::Clamp(Batch,1LL,99LL);   // 面板按可制作份数夹，这里兜底封顶
+     for(const FColdSteelCraftingInput& In:R.Inputs)
+         if(M->CreateItem(In.Item).Data.IsEmpty()){Reason=TEXT("物品目录缺少该材料");return false;}
+diff --git a/Source/FPSGAME/Building/CraftingSystem.h b/Source/FPSGAME/Building/CraftingSystem.h
+--- a/Source/FPSGAME/Building/CraftingSystem.h
++++ b/Source/FPSGAME/Building/CraftingSystem.h
+@@ -23,6 +23,12 @@
+     TArray<FColdSteelCraftingInput> Inputs;
+     FString Output;
+     int64 OutputCount=1;
++    // On the woodworker's bench a metal selection replaces the usual wood core.
++    int32 MetalCount=0;
++    // The shield pairs a single leather tier with a batch of one metal.
++    int32 LeatherCount=0;
++    double MetalShare=1.;
++    TArray<FName> LeatherTiers;
+ };
+
+ /**
+diff --git a/Source/FPSGAME/Building/ForgingSystem.cpp b/Source/FPSGAME/Building/ForgingSystem.cpp
+--- a/Source/FPSGAME/Building/ForgingSystem.cpp
++++ b/Source/FPSGAME/Building/ForgingSystem.cpp
+@@ -1,4 +1,5 @@
+ #include "ForgingSystem.h"
++#include "../Items/EquipmentPlans.h"
+ #include "../WorldGeneration/TownEnergy.h"
+ #include "../Development/DevelopmentTuningSubsystem.h"
+ #include "../Multiplayer/ColdSteelAuthorityContext.h"
+@@ -30,11 +31,23 @@
+ {return Recipes.FindByPredicate([Id](const auto& R){return R.Id==Id;});}
+ const FColdSteelForgeMetal* UColdSteelForgingSystem::FindMetal(FName Id) const
+ {return MetalOptions.FindByPredicate([Id](const auto& M){return M.Item==Id;});}
++const TArray<FColdSteelForgeMetal>& UColdSteelForgingSystem::OptionsFor(FName Recipe) const
++{
++    const auto* R=Find(Recipe);
++    return R&&!R->QuantityTiers.IsEmpty()?R->QuantityTiers:MetalOptions;
++}
++const FColdSteelForgeMetal* UColdSteelForgingSystem::FindChoice(FName Recipe,FName Key) const
++{
++    return OptionsFor(Recipe).FindByPredicate([Key](const auto& M){return M.Key()==Key;});
++}
+ bool UColdSteelForgingSystem::InputsFor(FName Recipe,FName Metal,TArray<FColdSteelCraftingInput>& Out) const
+ {
+     Out.Reset();const auto* R=Find(Recipe);
+-    if(!R||!FindMetal(Metal)||R->MetalCount<=0)return false;
+-    Out=R->Inputs;Out.Add({Metal.ToString(),R->MetalCount});return true;
++    const auto* Choice=FindChoice(Recipe,Metal);
++    if(!R||!Choice||R->MetalCount<=0)return false;
++    Out=R->Inputs;
++    Out.Add({Choice->Item.ToString(),Choice->Units>0?Choice->Units:R->MetalCount});
++    return true;
+ }
+
+ void UColdSteelForgingSystem::Initialize(FSubsystemCollectionBase& Collection)
+@@ -116,6 +129,22 @@
+         if(!O->TryGetNumberField(TEXT("metal_count"),MetalCount)||MetalCount<1||MetalCount>9999
+             ||MetalCount!=FMath::FloorToDouble(MetalCount))continue;
+         R.MetalCount=int64(MetalCount);
++        // A fixed ingot uses the existing quality ladder, indexed by quantity.
++        // Do not expose it in the shared metal list used by other workstations.
++        if(O->HasField(TEXT("fixed_metal"))||O->HasField(TEXT("metal_step")))
++        {
++            FString Fixed;double Step=0;
++            if(!O->TryGetStringField(TEXT("fixed_metal"),Fixed)||Fixed.IsEmpty()||MetalOptions.IsEmpty()
++                ||!O->TryGetNumberField(TEXT("metal_step"),Step)||!FMath::IsFinite(Step)
++                ||Step<1||Step>9999||Step!=FMath::FloorToDouble(Step))continue;
++            const FName ItemId(*Fixed);
++            for(int32 Index=0;Index<MetalOptions.Num();++Index)
++            {
++                const int64 Count=R.MetalCount+Index*int64(Step);
++                const FName Choice=Index==0?ItemId:FName(*FString::Printf(TEXT("%s_%lld"),*Fixed,Count));
++                R.QuantityTiers.Add({ItemId,MetalOptions[Index].Bonus,Choice,Count});
++            }
++        }
+         if(!O->TryGetArrayField(TEXT("points"),Points)&&R.Blank==FName(TEXT("sword")))Points=SwordPoints;
+         bool Valid=true;TSet<FString> Seen;
+         for(const auto& I:*Inputs)
+@@ -152,6 +181,7 @@
+     if(!M||!R){Reason=TEXT("配方未就绪");return false;}
+     if(!GetWorld()){Reason=TEXT("锻造仅支持单人模式");return false;}
+     if(bActive||!Job().Id.IsEmpty()){Reason=TEXT("先领取或废弃上一把成品");return false;}
++    if(!EquipmentPlans::Knows(M,Id)){Reason=EquipmentPlans::Locked;return false;}
+     if(M->CreateItem(R->Output).Data.IsEmpty()){Reason=TEXT("成品未加入物品目录");return false;}
+     TArray<FColdSteelCraftingInput> Inputs;
+     if(!InputsFor(Id,Metal,Inputs)){Reason=TEXT("请选择一种可用金属锭");return false;}
+@@ -189,9 +219,9 @@
+     P.ForgeJob={};P.ForgeJob.Id=FGuid::NewGuid().ToString(EGuidFormats::Digits);P.ForgeJob.Recipe=Id;
+     P.ForgeJob.Item=M->CreateItem(R->Output);const FString NewId=P.ForgeJob.Id;
+     P.ForgeJob.bMaterialsWaived=Free;
+-    P.ForgeJob.QualityVersion=ColdSteelForgeQuality::Version;P.ForgeJob.Metal=Metal;
+-    P.ForgeJob.MaterialName=ColdSteelInventory::Text(M->CreateItem(Metal.ToString()),TEXT("name"));
+-    P.ForgeJob.MaterialBonus=FindMetal(Metal)->Bonus;
++    P.ForgeJob.QualityVersion=ColdSteelForgeQuality::Version;P.ForgeJob.Metal=Choice->Item;
++    P.ForgeJob.MaterialName=ColdSteelInventory::Text(M->CreateItem(Choice->Item.ToString()),TEXT("name"));
++    P.ForgeJob.MaterialBonus=Choice->Bonus;
+     if(!ColdSteelForgeQuality::Apply(P.ForgeJob.Item,P.ForgeJob))
+     {Reason=TEXT("工件数据不可读，未消耗材料");return false;}
+     if(!Free)for(const auto& In:Inputs)P.ForgeJob.PaidMaterials.Add(In.Item,In.Count);
+diff --git a/Source/FPSGAME/Building/WoodworkingSystem.cpp b/Source/FPSGAME/Building/WoodworkingSystem.cpp
+--- a/Source/FPSGAME/Building/WoodworkingSystem.cpp
++++ b/Source/FPSGAME/Building/WoodworkingSystem.cpp
+@@ -1,4 +1,6 @@
+ #include "WoodworkingSystem.h"
++#include "ForgingSystem.h"
++#include "../Items/EquipmentPlans.h"
+ #include "../WorldGeneration/TownEnergy.h"
+ #include "VoxelBuildPrefabActor.h"
+ #include "VoxelBuildWorld.h"
+@@ -20,7 +22,8 @@
+ void UWoodworkingSystem::Initialize(FSubsystemCollectionBase& Collection)
+ {
+     Super::Initialize(Collection);Collection.InitializeDependency<UColdSteelStatusModel>();
+-    Collection.InitializeDependency<UColdSteelCraftingSystem>();Load();
++    Collection.InitializeDependency<UColdSteelCraftingSystem>();
++    Collection.InitializeDependency<UColdSteelForgingSystem>();Load();
+ }
+ void UWoodworkingSystem::Deinitialize(){Close();Super::Deinitialize();}
+ void UWoodworkingSystem::Load()
+@@ -92,7 +95,7 @@
+     const double Height=Device::StockBottom+Device::StockThickness-Device::SawHeight;
+     SawRules.ContactLength=2*FMath::Sqrt(Device::BladeRadius*Device::BladeRadius-Height*Height)/SawRules.CentimetersPerPixel;
+     if(!LoadCores())return;
+-    Catalog=MoveTemp(Parsed);ConfigError.Reset();Selected=Catalog[0].Id;
++    Catalog=MoveTemp(Parsed);ConfigError.Reset();Selected=NAME_None;
+ }
+ const FWoodworkingPattern* UWoodworkingSystem::Pattern() const
+ {return Catalog.FindByPredicate([this](const auto& P){return P.Id==Selected;});}
+@@ -104,7 +107,16 @@
+     if(!Close())return false;bPracticeOnly=false;bOpen=true;
+     if(HasPendingJob())return RestoreJob();
+     if(!ConfigError.IsEmpty()){Notice=ConfigError;return false;}
+-    return Select(Selected.IsNone()?Catalog[0].Id:Selected);
++    const auto* Chosen=Pattern();
++    if(!Chosen||!EquipmentPlans::Knows(Model(),Chosen->CraftRecipe))
++        Chosen=Catalog.FindByPredicate([this](const auto& Entry){return EquipmentPlans::Knows(Model(),Entry.CraftRecipe);});
++    if(!Chosen)
++    {
++        Selected=NAME_None;Notice=EquipmentPlans::NoneKnown;bOpen=false;
++        if(auto* Status=Model())Status->PostBannerNotice(TEXT("木工工作台"),Notice);
++        return false;
++    }
++    return Select(Chosen->Id);
+ }
+ bool UWoodworkingSystem::Close()
+ {
+@@ -120,6 +132,7 @@
+     if(NetworkScope.Root)ColdSteelStationNet::Input(this,TEXT("wood"),1,Id);
+     if(!CanSelect())return false;
+     const auto* P=Catalog.FindByPredicate([Id](const auto& Entry){return Entry.Id==Id;});if(!P)return false;
++    if(!EquipmentPlans::Knows(Model(),P->CraftRecipe)){Notice=EquipmentPlans::Locked;return false;}
+     Rules.Seconds=P->Seconds;Rules.RequiredClearance=P->RequiredClearance;Rules.MaximumDamage=P->MaximumDamage;
+     FString Why;if(!Board.Initialize(Rules,P->Outline,P->Connections,Why)){Notice=Why;return false;}
+     Selected=Id;Phase=EWoodworkingPhase::Preview;FrozenElapsed=0;AcceptedRecipe={};bPractice=false;
+@@ -132,13 +145,14 @@
+     if(Phase!=EWoodworkingPhase::Preview){Reason=TEXT("请先选择或重新准备工件");return false;}
+     if(HasPendingJob()||bClaiming){Reason=TEXT("先领取或废弃上一件工件");return false;}
+     if(!GetWorld()){Reason=TEXT("木工制作未就绪");return false;}
++    if(!EquipmentPlans::Knows(Model(),Pattern()->CraftRecipe)){Reason=EquipmentPlans::Locked;return false;}
+     if(Practice||bPracticeOnly){Reason=TEXT("木工台仅提供正式制作");return false;}
+     auto* Craft=GetGameInstance()->GetSubsystem<UColdSteelCraftingSystem>();
+     const auto* Recipe=Craft?Craft->Find(Pattern()->CraftRecipe):nullptr;
+     if(!Recipe){Reason=TEXT("制作配方未配置，暂不消耗材料或发放成品");return false;}
+     const auto* M=Model();if(!M||M->CreateItem(Recipe->Output,Recipe->OutputCount).Data.IsEmpty())return false;
+     TArray<FColdSteelCraftingInput> Inputs;
+-    if(!InputsFor(Inputs)){Reason=TEXT("请选择可用木芯");return false;}
++    if(!InputsFor(Inputs)){Reason=UsesLeather()?TEXT("请选择可用金属锭和皮革"):UsesMetal()?TEXT("请选择可用金属锭"):TEXT("请选择可用木芯");return false;}
+     const bool Free=UDevelopmentTuningSubsystem::IsFreeCrafting(M);
+     if(!Free)for(const auto& Input:Inputs)if(M->CountMaterial(Input.Item)<Input.Count)
+     {Reason=FString::Printf(TEXT("缺少 %lld 个%s"),Input.Count-M->CountMaterial(Input.Item),*ColdSteelInventory::Text(M->CreateItem(Input.Item),TEXT("name")));return false;}
+@@ -398,7 +412,14 @@
+ }
+
+ UWoodworkingSystem* UWoodworkingSystem::CreateNetworkSession(UColdSteelStatusModel* InModel)
+-{auto* S=NewObject<UWoodworkingSystem>(GetGameInstance());S->Rules=Rules;S->SawRules=SawRules;S->Catalog=Catalog;S->CoreCatalog=CoreCatalog;S->SelectedCore=SelectedCore;S->ConfigError=ConfigError;S->NetworkModel=InModel;return S;}
++{
++    auto* S=NewObject<UWoodworkingSystem>(GetGameInstance());
++    S->Rules=Rules;S->SawRules=SawRules;S->Catalog=Catalog;
++    S->CoreCatalog=CoreCatalog;S->SelectedCore=SelectedCore;
++    S->MetalCatalog=MetalCatalog;S->SelectedMetal=SelectedMetal;
++    S->ShieldMetals=ShieldMetals;S->LeatherCatalog=LeatherCatalog;S->SelectedLeather=SelectedLeather;
++    S->ConfigError=ConfigError;S->NetworkModel=InModel;return S;
++}
+ void UWoodworkingSystem::NetworkDelivered(bool Success)
+ {bClaiming=false;if(Success){Phase=EWoodworkingPhase::Delivered;Notice=TEXT("成品已放入背包");}else Notice=TEXT("服务器未完成结算，请查看加工状态后重试");}
+
+diff --git a/Source/FPSGAME/Building/GunAssemblySystem.cpp b/Source/FPSGAME/Building/GunAssemblySystem.cpp
+--- a/Source/FPSGAME/Building/GunAssemblySystem.cpp
++++ b/Source/FPSGAME/Building/GunAssemblySystem.cpp
+@@ -1,4 +1,5 @@
+ #include "GunAssemblySystem.h"
++#include "../Items/EquipmentPlans.h"
+ #include "../WorldGeneration/TownEnergy.h"
+ #include "../Development/DevelopmentTuningSubsystem.h"
+ #include "../FPSGAMECharacter.h"
+@@ -61,17 +62,20 @@
+             &&Data.PositionTolerance>0&&Data.AngleTolerance>0&&Data.CalibrationDuration>0
+             &&!Recipes.ContainsByPredicate([&](const auto& R){return R.Id==Data.Id;}))Recipes.Add(MoveTemp(Data));
+     }
+-    if(!Recipes.IsEmpty())SelectedRecipe=Recipes[0].Id;
++    SelectedRecipe=NAME_None;
+ }
+ const FGunAssemblyRecipe& UGunAssemblySystem::Recipe() const
+ {
+-    const FName Id=Job().Id.IsEmpty()?SelectedRecipe:Job().Recipe;
+-    const auto* Found=Recipes.FindByPredicate([Id](const auto& R){return R.Id==Id;});
++    const auto& CurrentJob=Job();
++    const auto* Found=Recipes.FindByPredicate([&](const auto& R){
++        return R.Id==(CurrentJob.Id.IsEmpty()?SelectedRecipe:CurrentJob.Recipe);});
++    if(CurrentJob.Id.IsEmpty()&&(!Found||!EquipmentPlans::Knows(Model(),Found->Id)))
++        Found=Recipes.FindByPredicate([this](const auto& R){return EquipmentPlans::Knows(Model(),R.Id);});
+     static const FGunAssemblyRecipe Empty;return Found?*Found:Empty;
+ }
+ bool UGunAssemblySystem::SelectRecipe(FName Id)
+ {
+-    if(!Job().Id.IsEmpty()||!Recipes.ContainsByPredicate([Id](const auto& R){return R.Id==Id;}))return false;
++    if(!EquipmentPlans::Knows(Model(),Id)||!Job().Id.IsEmpty()||!Recipes.ContainsByPredicate([Id](const auto& R){return R.Id==Id;}))return false;
+     SelectedRecipe=Id;return true;
+ }
+ const TArray<FColdSteelForgeMetal>& UGunAssemblySystem::Metals() const
+@@ -117,6 +121,7 @@
+ {
+     const auto& Data=Recipe();
+     if(!CanStart(Reason))return false;
++    SelectedRecipe=Data.Id;
+     if(ColdSteelStationNet::IsClient(this))return RequestTransaction(TEXT("assembly.start"),Reason);
+     auto* M=Model();M->SyncRuntime();auto P=M->Snapshot();
+     TArray<FColdSteelCraftingInput> Inputs;InputsFor(Inputs);
+diff --git a/Source/FPSGAME/UI/ColdSteelBows.cpp b/Source/FPSGAME/UI/ColdSteelBows.cpp
+--- a/Source/FPSGAME/UI/ColdSteelBows.cpp
++++ b/Source/FPSGAME/UI/ColdSteelBows.cpp
+@@ -157,6 +157,11 @@
+         double TraitVersion = 0., LatestTraits = 0.;
+         Data->TryGetNumberField(TEXT("bow_traits_revision"), TraitVersion);
+         Defaults->TryGetNumberField(TEXT("bow_traits_revision"), LatestTraits);
++        for(const TCHAR* Retired:{TEXT("critical_chance"),TEXT("innate_weakpoint_percent")})
++        {
++            if(!Defaults->HasField(Retired)&&Data->HasField(Retired))
++            {Data->RemoveField(Retired);bUpdated=true;}
++        }
+         if (TraitVersion < LatestTraits)
+         {
+             for (const TCHAR* Key : { TEXT("critDamageBonus"), TEXT("range_cm"), TEXT("full_speed_cm"), TEXT("arrow_gravity_cm"),
+diff --git a/Source/FPSGAME/Skills/ColdSteelSkillModel.cpp b/Source/FPSGAME/Skills/ColdSteelSkillModel.cpp
+--- a/Source/FPSGAME/Skills/ColdSteelSkillModel.cpp
++++ b/Source/FPSGAME/Skills/ColdSteelSkillModel.cpp
+@@ -355,9 +355,9 @@
+     {
+         FPreparedBlade Prepared;
+         const bool Weakpoint=!Shot.bRicochet&&ColdSteelSkills::IsCriticalHit(Hit);
+-        // 枪械在开火时预掷一次（霰弹多弹丸、穿透多目标共用），近战/快捷进战仍按接触点各掷。
+-        const float CriticalRoll=Shot.CriticalRoll>=0.f?Shot.CriticalRoll:FMath::FRand();
+-        const auto* TargetStatus=Victim?Victim->FindComponentByClass<UCombatStatusFormula>():nullptr;
++        // Each direct arrow or round uses just this contact's weakpoint result.
++        const bool CanRoll=!Shot.bWeakpointCritOnly&&!Shot.bRicochet;
++        const auto* TargetStatus=CanRoll&&Victim?Victim->FindComponentByClass<UCombatStatusFormula>():nullptr;
+         float CriticalChance=Shot.CriticalChance+(Shot.bEagleTalonStrike?30.f:0.f)+(TargetStatus?TargetStatus->CriticalVulnerabilityBonusPercent():0.f);
+         if(Shot.AttackMeta==ShadowStep::AttackMetaStage2&&Shot.bMelee&&!Shot.bRicochet&&Victim&&Shooter)
+         {
+@@ -385,8 +385,12 @@
+                     CriticalChance+=Raven->ContactBonus(Shot);
+             }
+         }
+-        Prepared.Critical=Shot.bRicochet?Shot.bInheritedCritical:
+-            (Weakpoint||((Combat||GuardOtherTarget)&&CriticalRoll*100.f<CoreCombatFormula::CriticalChance(CriticalChance,CombatFormulaRuntime::MonsterCriticalResistance(Victim))));
++        Prepared.Critical=Shot.bRicochet ? Shot.bInheritedCritical : Weakpoint;
++        if(CanRoll&&!Prepared.Critical&&(Combat||GuardOtherTarget))
++        {
++            const float Roll=Shot.CriticalRoll>=0.f?Shot.CriticalRoll:FMath::FRand();
++            Prepared.Critical=Roll*100.f<CoreCombatFormula::CriticalChance(CriticalChance,CombatFormulaRuntime::MonsterCriticalResistance(Victim));
++        }
+         // 要害加成按数值生效：步枪精通与枪械自带（M1911「要害特化」）共用同一乘区，
+         // 未声明要害加成的武器 WeakpointPercent 为 0，行为与旧版按 bRifle 判定完全一致。
+         float Amount=Damage*(Weakpoint&&Shot.WeakpointPercent>0?1+Shot.WeakpointPercent:1);
+@@ -421,7 +425,10 @@
+         // 两者都是乘性、可交换，只在逐段取整上差 ≤1 点，因此不搬动这条链（会牵动削韧/回血口径）。
+         const float HeavyPierceBrokenCrit=(Shot.bHK416HeavyPierce&&!Shot.bRicochet&&Combat&&Combat->IsToughnessBroken())
+             ?HK416HeavyHydraulic::HeavyPierceBrokenCritDamageBonus:0.f;
+-        if(!Shot.bRicochet&&Prepared.Critical&&(Shot.CriticalDamageBonus+WagerBonus+HeavyPierceBrokenCrit)>0)Amount*=1+Shot.CriticalDamageBonus+WagerBonus+HeavyPierceBrokenCrit;
++        // The snapshot sums skill, innate and installed bonuses. Add conditional
++        // effects to that same pool before scaling once (+175% = 2.75x).
++        const float CritBonus=Shot.CriticalDamageBonus+WagerBonus+HeavyPierceBrokenCrit;
++        if(!Shot.bRicochet&&Prepared.Critical&&CritBonus>0.f)Amount*=1.f+CritBonus;
+         // The fifth valid enemy contact adds its card before scaling the entire damage panel.
+         if(Shooter&&Shooter->HasAuthority()&&bAliveBefore&&Damage>0.f&&!Shot.bRicochet&&Shot.Dealer.Enabled
+             &&UFPSMeleeLightningComponent::IsEnemy(Victim,Shooter))
+diff --git a/Source/FPSGAME/Skills/ColdSteelSkillTypes.h b/Source/FPSGAME/Skills/ColdSteelSkillTypes.h
+--- a/Source/FPSGAME/Skills/ColdSteelSkillTypes.h
++++ b/Source/FPSGAME/Skills/ColdSteelSkillTypes.h
+@@ -192,6 +192,8 @@
+     float CriticalChance = 0;
+     /** Optional sample for attacks that support random criticals. */
+     float CriticalRoll = -1.f;
++    // Direct firearm or bow impact. Independent effects keep their own crit rule.
++    bool bWeakpointCritOnly = false;
+     bool bRifle = false;
+     bool bPistol = false;
+     bool bMelee = false;
+diff --git a/Source/FPSGAME/Skills/ColdSteelSkillCombat.cpp b/Source/FPSGAME/Skills/ColdSteelSkillCombat.cpp
+--- a/Source/FPSGAME/Skills/ColdSteelSkillCombat.cpp
++++ b/Source/FPSGAME/Skills/ColdSteelSkillCombat.cpp
+@@ -136,6 +136,7 @@
+ {
+     UHK416SilentHunterPulseComponent::NotifyOffensiveActionForActor(Shooter);
+     FColdSteelSkillShot Shot;
++    Shot.bWeakpointCritOnly=bFiredRound;
+     if(const FColdSteelItem* Source=Item?Item:nullptr){Shot.ItemDefinition=Source->Definition;Shot.ItemInstance=Source->InstanceId;}
+     // 联机：服务端上远端玩家的数值来源是影子档案，不是 GameInstance 单例（单例是主机的档）。
+     UColdSteelStatusModel* M=SkillCombatModel(Shooter);
+@@ -143,7 +144,8 @@
+     { Shot.bRifle=IsRifle(Item?Item:M->Equipped());Shot.bPistol=IsPistol(Item?Item:M->Equipped()); Shot.WeakpointPercent=Shot.bRifle?M->RifleEffect().WeakpointPercent:0;
+       // 枪械自带的要害伤害加成（物品定义 innate_weakpoint_percent，M1911 = 120%）：
+       // 与步枪精通同一个要害乘区，非步枪武器靠这一项获得要害收益。
+-      if(const auto* I=Item?Item:M->Equipped())Shot.WeakpointPercent+=float(ColdSteelInventory::Number(*I,TEXT("innate_weakpoint_percent")));
++      if(const auto* I=Item?Item:M->Equipped();I&&!ColdSteelInventory::IsBow(*I))
++          Shot.WeakpointPercent+=float(ColdSteelInventory::Number(*I,TEXT("innate_weakpoint_percent")));
+       Shot.CriticalDamageBonus=M->CriticalStrikeEffect().CriticalDamageBonus; }
+     if(M)
+     {
+@@ -186,9 +188,10 @@
+                 Shot.ComposureSeconds=Calm.Seconds;Shot.ComposureMaxStacks=Calm.MaxStacks;
+             }
+             Shot.bMelee=ColdSteelInventory::IsMeleeWeapon(*I);
+-            // 武器自带的暴击伤害加成（items 定义 critDamageBonus）与暴击技能倍率相加后，
+-            // 在 ColdSteelSkillModel 里只乘一次（要害或随机暴击同一击不叠加）。
+-            Shot.CriticalDamageBonus+=FMath::Max(0.,ColdSteelInventory::Number(*I,TEXT("critDamageBonus")));
++            // Keep quick melee at the pre-retune contribution on both host and guest.
++            const double InnateCrit = !bFiredRound && I->Definition==TEXT("ue_m24") ? 1.0 :
++                !bFiredRound && ColdSteelInventory::IsBow(*I) ? .5 : ColdSteelInventory::Number(*I,TEXT("critDamageBonus"));
++            Shot.CriticalDamageBonus+=FMath::Max(0.,InnateCrit);
+             if(ColdSteelInventory::IsBow(*I))
+                 if(const auto* Gunsmith=Shooter->GetGameInstance()->GetSubsystem<UGunsmithSystem>())
+                     Shot.CriticalDamageBonus+=Gunsmith->Calculate(I->Definition,Gunsmith->Installed(*I)).Bow.CriticalDamageBonus;
+diff --git a/Source/FPSGAME/FPSGAMECharacterFiring.cpp b/Source/FPSGAME/FPSGAMECharacterFiring.cpp
+--- a/Source/FPSGAME/FPSGAMECharacterFiring.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterFiring.cpp
+@@ -598,6 +598,7 @@
+         ? (ConvergenceParams.Enabled ? (DamagePerShot * ConvergenceScale / static_cast<float>(PelletCount)) : DamagePerShot)
+         : (DamageAtLaunch * ConvergenceScale / PelletCount);
+     // Heavy Pierce carries only its launch flag. Each contact splits the range-adjusted base into HP and toughness.
++    Training.bWeakpointCritOnly=true;
+     Training.bM4EnergyAccelerator=bEnergyBodyActive;
+     Training.bM4EnergySemiAuto=bEnergySemiDischarge;
+     Training.bHK416HeavyPierce=bHeavyPierceShot;
+diff --git a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
+@@ -218,6 +218,7 @@
+         Shot.ShadowStepSerial=Report.ShadowStepSerial;
+     }
+     // Derive the rule from the server's accepted attack. No client crit roll.
++    Shot.bWeakpointCritOnly=bFiredRound;
+     if(Report.AttackMeta&0x80)
+     {
+         QuickCombatTargets.Add(Report.Target.Get());
+diff --git a/Source/FPSGAME/Weapons/Bow/BowRelease.cpp b/Source/FPSGAME/Weapons/Bow/BowRelease.cpp
+--- a/Source/FPSGAME/Weapons/Bow/BowRelease.cpp
++++ b/Source/FPSGAME/Weapons/Bow/BowRelease.cpp
+@@ -308,7 +308,7 @@
+             if(!Profile->CommitCampfireState(After,TEXT("Inventory"))){Arrow->Destroy();ShowFeedback(TEXT("箭支消耗未保存，未发射"));return false;}
+         }
+         else if (!ConsumeArrowFromPouch(Reason, bSpentOwnedArrow)) { Arrow->Destroy(); bArrowNocked = false; ShowFeedback(Reason); return false; }
+-        // 射击瞬间的修炼／符文快照与弹道组件同源；弓自己的暴击与破韧只在配了值时覆盖。
++        // 箭矢只在命中弱点时暴击，暴伤与改造取自发射瞬间的快照。
+         FColdSteelSkillShot Shot = ColdSteelSkills::Snapshot(Pawn, Profile ? Profile->ActiveBow() : nullptr, true);
+         Shot.bAuroraBeam=bAurora;
+         Shot.bPerfectBowRelease = bPerfect;
+diff --git a/Source/FPSGAME/Weapons/Bow/BowArrow.cpp b/Source/FPSGAME/Weapons/Bow/BowArrow.cpp
+--- a/Source/FPSGAME/Weapons/Bow/BowArrow.cpp
++++ b/Source/FPSGAME/Weapons/Bow/BowArrow.cpp
+@@ -96,6 +96,8 @@
+     EffectiveRangeCM = FMath::Max(400.f, InRangeCM);
+     if (HasAuthority()) SetNetCullDistanceSquared(FMath::Square(EffectiveRangeCM * 3.f));
+     Shot = InShot;
++    Shot.bWeakpointCritOnly = true;
++    Shot.WeakpointPercent = 0.f;
+     EclipseShot = HasAuthority() ? FEclipseBowShot::Capture(GetInstigator()) : nullptr;
+     RemainingPenetrations=Shot.bHeartPiercingArrow?FMath::Clamp(Shot.BowTargetPenetration,0,3):0;
+     HitTargets.Reset();
+diff --git a/Source/FPSGAME/Multiplayer/ColdSteelBowAuthority.cpp b/Source/FPSGAME/Multiplayer/ColdSteelBowAuthority.cpp
+--- a/Source/FPSGAME/Multiplayer/ColdSteelBowAuthority.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelBowAuthority.cpp
+@@ -203,7 +203,6 @@
+     Shot.bPerfectBowRelease=Perfect;
+     Shot.bHeartPiercingArrow=bPiercing;
+     Shot.BowTargetPenetration=bPiercing?Piercing.TargetPenetration:0;
+-    if(N(TEXT("critical_chance"),-1)>=0)Shot.CriticalChance=FMath::Max(Shot.CriticalChance,N(TEXT("critical_chance"),-1));
+     if(N(TEXT("toughness_multiplier"),0)>0)Shot.ToughnessDamageMultiplier=N(TEXT("toughness_multiplier"),0);
+     // Elemental arrows retain 100% physical arrow damage; Tri-Elemental Fusion fuses all 3 elements onto the single arrow at 50% elemental damage each.
+     const float Damage=(Shot.DamagePanel.Total()>0?Shot.DamagePanel.Total():N(TEXT("full_damage"),69))
+diff --git a/Source/FPSGAME/Monsters/UnknownHumanoidBow.cpp b/Source/FPSGAME/Monsters/UnknownHumanoidBow.cpp
+--- a/Source/FPSGAME/Monsters/UnknownHumanoidBow.cpp
++++ b/Source/FPSGAME/Monsters/UnknownHumanoidBow.cpp
+@@ -159,8 +159,8 @@
+     if(Piercing && B.Shot.DamagePanel.Total()>0.f)
+         B.Shot.DamagePanel=B.Shot.DamagePanel.Scaled(
+             UnknownDamageBalance::Piercing(B.Shot.DamagePanel.Total(),Loadout.Level)/B.Shot.DamagePanel.Total());
+-    B.Shot.CriticalChance=CriticalChance; B.Shot.CriticalDamageBonus=CriticalBonus;
+-    B.Shot.WeakpointPercent=WeakpointPercent;
++    B.Shot.bWeakpointCritOnly=true;
++    B.Shot.CriticalDamageBonus=CriticalBonus;
+     B.Shot.ArmorPenetration=PhysicalPenetration; B.Shot.MagicPenetration=MagicPenetration;
+     B.Shot.bHeartPiercingArrow=Piercing; B.Shot.BowTargetPenetration=Piercing?PiercingStats.TargetPenetration:0;
+     B.Shot.bPerfectBowRelease=!Piercing;
+@@ -227,14 +227,14 @@
+ float AUnknownHumanoid::HitWithArrow(const FHitResult& Hit,float Damage,FVector Direction,const FColdSteelSkillShot& Shot)
+ {
+     auto* Victim=Cast<APawn>(MonsterTargeting::DamageRecipient(Hit.GetActor()));
+-    if (!HasAuthority() || !UnknownSpell::IsTarget(this,Victim)) return 0.f;
++    if (!HasAuthority() || Dead() || !HasActorBegunPlay()) return 0.f;
++    if (VillageDefenseCombat::IsRaidTarget(this,Victim))
++        return UGameplayStatics::ApplyPointDamage(Victim,Damage,Direction,Hit,GetController(),this,UEnemyRangedDamage::StaticClass());
++    if (!UnknownSpell::IsTarget(this,Victim)) return 0.f;
+     const bool Weak=ColdSteelSkills::IsCriticalHit(Hit);
+     const auto* Model=Victim->FindComponentByClass<UFPSCombatHealthComponent>();
+     if (!Model || Model->IsDead()) return 0.f;
+-    const auto* Defender=ColdSteelAuthority::ForPawn(Victim);
+-    const float Resistance=Defender?Defender->Derived(TEXT("critRes")):0.f;
+-    if (Weak) Damage*=1.f+Shot.WeakpointPercent/100.f;
+-    if (Weak || FMath::FRand()*100.f<CoreCombatFormula::CriticalChance(Shot.CriticalChance,Resistance))
++    if (Weak)
+         Damage=CoreCombatFormula::CriticalDamage(Damage,Shot.CriticalDamageBonus);
+     const UnknownSpell::FWeaponSnapshot Snapshot{Shot.DamagePanel.Total()>0.f?
+         float((Shot.DamagePanel.BaseMagic+Shot.DamagePanel.AddedMagic)/Shot.DamagePanel.Total()):0.f,Shot.ArmorPenetration,Shot.MagicPenetration};
+diff --git a/Source/FPSGAME/Monsters/UnknownHumanoid.cpp b/Source/FPSGAME/Monsters/UnknownHumanoid.cpp
+--- a/Source/FPSGAME/Monsters/UnknownHumanoid.cpp
++++ b/Source/FPSGAME/Monsters/UnknownHumanoid.cpp
+@@ -362,11 +362,15 @@
+     return Critical ? CoreCombatFormula::CriticalDamage(Damage,Bonus) : Damage;
+ }
+
+-float AUnknownHumanoid::HitWithRound(const FHitResult& Hit, float Damage, FVector Direction, float Roll)
++float AUnknownHumanoid::HitWithRound(const FHitResult& Hit, float Damage, FVector Direction)
+ {
+     auto* Victim = Cast<APawn>(MonsterTargeting::DamageRecipient(Hit.GetActor()));
+-    if (!HasAuthority() || !UnknownSpell::IsTarget(this,Victim)) return 0;
+-    return UGameplayStatics::ApplyPointDamage(Victim,RollDamage(Victim,Damage,Roll,ColdSteelSkills::IsCriticalHit(Hit),CriticalBonus),
++    if (!HasAuthority() || Dead() || !HasActorBegunPlay() ||
++        (!UnknownSpell::IsTarget(this,Victim) && !VillageDefenseCombat::IsRaidTarget(this,Victim))) return 0;
++    // Hostile firearm rounds have the same weakpoint-only trigger as player rounds.
++    if (ColdSteelSkills::IsCriticalHit(Hit))
++        Damage=CoreCombatFormula::CriticalDamage(Damage*(1.f+WeakpointPercent/100.f),CriticalBonus);
++    return UGameplayStatics::ApplyPointDamage(Victim,Damage,
+         Direction,Hit,GetController(),this,UEnemyRangedDamage::StaticClass());
+ }
+
+diff --git a/Source/FPSGAME/Weapons/FPSBallisticsComponent.cpp b/Source/FPSGAME/Weapons/FPSBallisticsComponent.cpp
+--- a/Source/FPSGAME/Weapons/FPSBallisticsComponent.cpp
++++ b/Source/FPSGAME/Weapons/FPSBallisticsComponent.cpp
+@@ -72,11 +72,11 @@
+     Rounds.Last().Training.FiredRounds=FMath::Max(1,FiredRounds);
+     Rounds.Last().EffectiveRangeCM=EffectiveRangeCM;
+     Rounds.Last().Training.BulletSource=this;
++    if(Rounds.Last().Training.bRoseLine)Rounds.Last().Training.RoseLinePoisonStacks=Effects.Poison;
+     Rounds.Last().Training.BulletFX=FX;
+     Rounds.Last().Training.BulletSpeedCM=Rounds.Last().Speed;
+-    // 同一次射击的每颗弹丸共用开火时预掷的暴击样本（2026-10-19）。
+-    if(const auto* ShotOwner=Cast<AFPSGAMECharacter>(GetOwner()))
+-        Rounds.Last().Training.CriticalRoll=ShotOwner->ShotCriticalRoll;
++    // Gun projectiles resolve the actual contact of each pellet/target.
++    Rounds.Last().Training.bWeakpointCritOnly=true;
+     // Counter starts at zero, so the first round of a magazine always carries a tracer and
+     // then every Nth one does — a burst reads as spaced streaks instead of a solid tube.
+     if(AstralSpread && AstralSpread->bEnabled)
+@@ -110,7 +110,7 @@
+     Round.Speed=FlightSpeed;
+     Round.Training.BulletFX=TracerFX;
+     Round.TracerMuzzle=VisualMuzzle;
+-    Round.Training.CriticalRoll=CriticalRoll;
++    Round.Training.bWeakpointCritOnly=true;
+     if(MissedTarget)Round.HitActors.Add(MissedTarget);
+     Round.Timestamp=GetWorld()->GetTimeSeconds();
+     SetComponentTickEnabled(true);
+diff --git a/Source/FPSGAME/UI/ColdSteelProgressNotification.cpp b/Source/FPSGAME/UI/ColdSteelProgressNotification.cpp
+--- a/Source/FPSGAME/UI/ColdSteelProgressNotification.cpp
++++ b/Source/FPSGAME/UI/ColdSteelProgressNotification.cpp
+@@ -2,6 +2,9 @@
+ #include "ColdSteelHUDLayout.h"
+ #include "ColdSteelStatusModel.h"
+ #include "ColdSteelHUDWidget.h"
++#include "../Tasks/CarpenterApprenticeship.h"
++#include "../Tasks/BlacksmithApprenticeship.h"
++#include "../Items/EquipmentPlans.h"
+ #include "TransitLoadingSubsystem.h"
+ #include "../FPSGAMEPlayerController.h"
+ #include "../NPC/ChapelDialogueComponent.h"
+@@ -271,6 +274,116 @@
+     UpdateTutorialPrompt(Delta);
+ }
+
++static FTutorialTopBannerView CarpenterBanner(const FColdSteelProfile& Profile,bool Drawer,bool Bag)
++{
++    FTutorialTopBannerView View;
++    const int32 Step=CarpenterApprenticeship::LessonStep(Profile);
++    if(Step<1||Step>4)return View;
++    View.bVisible=true;
++    View.bHighlightGold=true;
++    View.Badge=FString::Printf(TEXT("木工修炼  %d/4"),Step);
++    if(CarpenterApprenticeship::NeedsSupplies(Profile))
++    {
++        View.Headline=TEXT("回木工坊找木匠领取教学材料");
++        View.Subline=CarpenterApprenticeship::IsTopUp(Profile)?
++            TEXT("选择「木工修炼」，补领木材 ×14 和缺少的图纸。"):TEXT("选择「木工修炼」，领取木材 ×16、原木芯 ×1 和所需图纸。");
++    }
++    else if(Step==1)
++    {
++        const bool InBag=Profile.Items.ContainsByPredicate([](const FColdSteelItem& I)
++        {
++            return I.Definition==CarpenterApprenticeship::StaffPlan&&I.Count>0&&
++                (I.Place==0||I.Place==ColdSteelInventory::ColdSteelCompartment::Place);
++        });
++        View.Headline=!InBag?TEXT("请先取回「制作图纸·学徒长杖」"):
++            Bag?TEXT("右键使用金色高亮的「制作图纸·学徒长杖」"):
++            Drawer?TEXT("按 [I] 切换到背包页"):TEXT("按 [Tab] 或 [I] 打开背包，学习学徒长杖配方");
++        View.Subline=InBag?TEXT("右键使用灰白绳卷轴，图册收录图稿，木工台解锁配方。"):
++            TEXT("把图纸放回背包，再右键使用。");
++    }
++    else if(Step==2)
++    {
++        if(!Profile.WoodworkingJob.Id.IsEmpty())
++        {
++            View.Headline=TEXT("先回木工台处理上一件工件");
++            View.Subline=TEXT("处理后选择「学徒长杖」，再开始加工。");
++        }
++        else
++        {
++            View.Headline=Drawer?TEXT("已学会学徒长杖，按 [Esc] 关闭背包"):
++                TEXT("前往木工坊一楼，靠近木工台按 [E]");
++            View.Subline=TEXT("选择「学徒长杖」，备好木材 ×16 和木芯 ×1，点击「开始加工」。");
++        }
++    }
++    else if(Step==3)
++    {
++        View.Headline=TEXT("回到木工台，点击「继续加工」");
++        View.Subline=TEXT("进度已保留，无需再次投入材料。");
++    }
++    else
++    {
++        View.Headline=TEXT("学徒长杖已达标，回到木工台领取成品");
++        View.Subline=TEXT("在背包留出 1×4 空位，点击「领取成品」完成修炼。");
++    }
++    return View;
++}
++
++static FTutorialTopBannerView SmithLessonBanner(const FColdSteelProfile& Profile,bool Drawer,bool Bag)
++{
++    FTutorialTopBannerView View;
++    const int32 Step=BlacksmithApprenticeship::LessonStep(Profile);
++    if(Step<1||Step>5)return View;
++    View.bVisible=true;
++    View.bHighlightGold=true;
++    View.Badge=FString::Printf(TEXT("打铁修炼  %d/5"),Step);
++    if(BlacksmithApprenticeship::NeedsSupplies(Profile))
++    {
++        View.Headline=TEXT("找铁匠福克斯，选择「打铁修炼」");
++        View.Subline=BlacksmithApprenticeship::NeedsPlanOnly(Profile)?
++            TEXT("补领锻钢双手剑制作图纸，已领取的金属锭进度保留。"):
++            TEXT("领取铁矿 ×3、烧炉木材 ×1、锻造合金坯 ×2 和所需图纸。");
++    }
++    else if(Step==1)
++    {
++        const bool InBag=Profile.Items.ContainsByPredicate([](const FColdSteelItem& I)
++        {
++            return I.Definition==EquipmentPlans::Steel&&I.Count>0&&
++                (I.Place==0||I.Place==ColdSteelInventory::ColdSteelCompartment::Place);
++        });
++        View.Headline=!InBag?TEXT("请先取回「制作图纸·锻钢双手剑」"):
++            Bag?TEXT("右键使用金色高亮的「制作图纸·锻钢双手剑」"):
++            Drawer?TEXT("按 [I] 切换到背包页"):TEXT("按 [Tab] 或 [I] 打开背包，学习锻钢双手剑配方");
++        View.Subline=InBag?TEXT("右键使用灰白绳卷轴，解锁铸造台配方。图册里的样页仅供查阅。"):
++            TEXT("将制作图纸放回背包，再右键使用。");
++    }
++    else if(Step==2)
++    {
++        const int32 Count=BlacksmithApprenticeship::IngotsCollected(BlacksmithApprenticeship::Stage(Profile));
++        View.Headline=Drawer?TEXT("配方已学习，按 [Esc] 关闭背包"):
++            TEXT("到铁匠铺西侧炉棚，靠近高炉按 [E]");
++        View.Subline=FString::Printf(TEXT("添加燃料，选铁矿冶炼并领取铁锭。已领取金属锭 %d/%d。"),
++            Count,BlacksmithApprenticeship::RequiredIngots);
++    }
++    else if(Step==3)
++    {
++        View.Headline=TEXT("回铁匠铺，靠近铸造台按 [E]");
++        View.Subline=Profile.ForgeJob.Id.IsEmpty()?
++            TEXT("选「锻钢双手剑」和铁锭，备好 3 块同种金属锭和 2 块合金坯，点击「开始锻造」。"):
++            TEXT("先处理上一件工件，再为锻钢双手剑开炉。");
++    }
++    else if(Step==4)
++    {
++        View.Headline=TEXT("完成锻造小游戏");
++        View.Subline=TEXT("用白圈对准蓝色光圈，点击鼠标左键。至少亲手敲到一次剑坯。");
++    }
++    else
++    {
++        View.Headline=TEXT("回到铸造台，点击「领取成品」");
++        View.Subline=TEXT("亲手锻造的锻钢双手剑放入背包后，打铁修炼完成。");
++    }
++    return View;
++}
++
+ void UColdSteelProgressNotification::UpdateTutorialPrompt(float Delta)
+ {
+     const FVector2D ViewportPx = UWidgetLayoutLibrary::GetViewportSize(this);
+@@ -279,6 +392,10 @@
+     const FColdSteelHUDLayout Layout(ViewW);
+
+     UWorld* World = GetWorld();
++    const bool bCarpenter=World&&CarpenterApprenticeship::GuideActive(Model)
++        &&!UNewPlayerTutorialSubsystem::IsTutorialActive(World);
++    const bool bSmith=World&&!bCarpenter&&BlacksmithApprenticeship::GuideActive(Model)
++        &&!UNewPlayerTutorialSubsystem::IsTutorialActive(World);
+     const bool bInteractiveDrawerTutorial = bTutorialDrawerOpen && World
+         && (UNewPlayerTutorialSubsystem::IsInventoryTutorialActive(World)||
+             (bCarpenter&&CarpenterApprenticeship::LessonStep(Model->ProfileView())<=2)||
+@@ -373,6 +490,13 @@
+         if (const auto* Tutorial = World->GetSubsystem<UNewPlayerTutorialSubsystem>())
+         {
+             View = Tutorial->BuildTopBannerView(PC);
++        }
++        if(!View.bVisible&&(bCarpenter||bSmith))
++        {
++            const auto* HUD=PC->GetColdSteelHUD();
++            const bool Bag=HUD&&HUD->IsBagTabOpen();
++            View=bSmith?SmithLessonBanner(Model->ProfileView(),bTutorialDrawerOpen,Bag):
++                CarpenterBanner(Model->ProfileView(),bTutorialDrawerOpen,Bag);
+         }
+     }
+
+diff --git a/Source/FPSGAME/Building/TailoringSystem.h b/Source/FPSGAME/Building/TailoringSystem.h
+--- a/Source/FPSGAME/Building/TailoringSystem.h
++++ b/Source/FPSGAME/Building/TailoringSystem.h
+@@ -4,6 +4,7 @@
+ #include "Tickable.h"
+ #include "CraftingSystem.h"
+ #include "../UI/ColdSteelInventoryTypes.h"
++#include "../Items/TacticalPlans.h"
+ #include "TailoringSystem.generated.h"
+
+ struct FTailoringFabric
+@@ -15,6 +16,12 @@
+     FSoftObjectPath Material;
+ };
+
++struct FTailoringChoice
++{
++    FName Id;
++    FString Name;
++    double Bonus=0.;
++};
+
+ struct FTailoringRecipe
+ {
+@@ -29,6 +36,11 @@
+     double TimeSeconds = 60.0;
+     double Tolerance = 0.022;
+     int32 LiningDefense = 0;
++    int32 MetalCount=0, LeatherCount=0;
++    TacticalPlans::FWeights Weights;
++    bool IsBackpack() const {return Slot==TEXT("backpack");}
++    bool UsesLeather() const {return LeatherCount>0;}
++    bool UsesMetal() const {return MetalCount>0;}
+     FString PatternType;
+     /** Exact normalized [x0, y0, w, h] mapping of the garment's real icon PNG onto the [0..1]^2 cloth canvas. */
+     FVector4d IconBox = FVector4d(0.08, 0.08, 0.84, 0.84);
+@@ -112,11 +124,25 @@
+
+     bool SelectRecipe(FName RecipeId);
+     bool SelectFabric(FName FabricId);
++    const TArray<FTailoringChoice>& Metals() const {return MetalOptions;}
++    const TArray<FTailoringChoice>& Leathers() const {return LeatherOptions;}
++    const FTailoringChoice* CurrentMetal() const;
++    const FTailoringChoice* CurrentLeather() const;
++    double FabricContribution(const FTailoringFabric& Fabric) const;
++    double MetalContribution(const FTailoringChoice& Metal) const;
++    double LeatherContribution(const FTailoringChoice& Leather) const;
++    bool SelectMetal(int32 Index);
++    bool SelectLeather(int32 Index);
++    bool StampProduct(FColdSteelItem& Item,double Score,double Precision,double Coverage) const;
+     bool InputsFor(TArray<FColdSteelCraftingInput>& OutInputs) const;
+     bool GetPaidMaterials(TArray<FColdSteelCraftingInput>& OutPaid) const;
+     bool GetDiscardRefund(TArray<FColdSteelCraftingInput>& OutRefund, FString& OutReason) const;
+     bool CanStart(bool bPractice, FString& OutReason) const;
+     bool StartCutting(bool bPractice);
++    bool ExecuteOrder(const struct FColdSteelInventoryRequest& Request,class UColdSteelStatusModel* Status,FString& Reason);
++    void OrderReply(const FString& Mode,bool Applied,const FString& NoticeText,bool SamePawn);
++    bool OrderPending() const {return !PendingMode.IsEmpty();}
++    bool AcceptImportedOrder(const FColdSteelProfile& Profile) const;
+
+     // Interactive chalk-line tracing API (normalized [0..1]x[0..1] pattern canvas coordinates)
+     void BeginStroke(FVector2D NormPos);
+@@ -158,6 +184,7 @@
+ private:
+     class UColdSteelStatusModel* Model() const;
+     bool LoadFabrics();
++    void LoadTacticalChoices();
+     bool LoadRecipes();
+     void RebuildTargetBins();
+     double DistanceToOutline(FVector2D Point, int32* OutNearestBin = nullptr) const;
+@@ -165,9 +192,20 @@
+     void UpdateScoresFromCounters();
+     void RecomputeMetricsFromStrokes();
+     void EvaluateFinal(bool bTimedOut);
++    bool SubmitOrder(const FString& Mode);
++    bool RestoreOrder(const FColdSteelTailoringJob& Job);
++    bool SelectOrder(const FColdSteelTailoringJob& Job, bool bResume=false);
++    FString SelectionNotice(const FString& Material) const;
++    FColdSteelItem BuildOrderProduct(UColdSteelStatusModel* Status,const FColdSteelTailoringJob& Job) const;
++    FString PendingMode;
++    FGuid OrderTicket;
++    bool bAwaitingRetry=false;
++    double OrderBonus=0.;
+
+     FTailoringSettings Rules;
+     TArray<FTailoringFabric> FabricCatalog;
++    TArray<FTailoringChoice> MetalOptions,LeatherOptions;
++    int32 MetalIndex=0, LeatherIndex=0;
+     TArray<FTailoringRecipe> RecipeCatalog;
+
+     FName SelectedRecipe;
+diff --git a/Source/FPSGAME/Building/TailoringSystem.cpp b/Source/FPSGAME/Building/TailoringSystem.cpp
+--- a/Source/FPSGAME/Building/TailoringSystem.cpp
++++ b/Source/FPSGAME/Building/TailoringSystem.cpp
+@@ -1,4 +1,7 @@
+ #include "TailoringSystem.h"
++#include "ForgingSystem.h"
++#include "../Items/TacticalPlans.h"
++#include "../Items/EquipmentPlans.h"
+ #include "../WorldGeneration/TownEnergy.h"
+ #include "TailoringQuality.h"
+ #include "../UI/ColdSteelStatusModel.h"
+@@ -35,6 +38,8 @@
+ {
+     Super::Initialize(Collection);
+     Collection.InitializeDependency<UColdSteelStatusModel>();
++    Collection.InitializeDependency<UColdSteelForgingSystem>();
++    LoadTacticalChoices();
+     LoadFabrics();
+     LoadRecipes();
+     if (!FabricCatalog.IsEmpty()) SelectedFabric = FabricCatalog[0].Id;
+@@ -54,6 +59,28 @@
+ UColdSteelStatusModel* UColdSteelTailoringSystem::Model() const
+ {
+     return GetGameInstance() ? GetGameInstance()->GetSubsystem<UColdSteelStatusModel>() : nullptr;
++}
++
++void UColdSteelTailoringSystem::LoadTacticalChoices()
++{
++    MetalOptions.Reset();LeatherOptions.Reset();
++    const auto* Forge=GetGameInstance()->GetSubsystem<UColdSteelForgingSystem>();
++    auto* Status=Model();
++    if(!Forge||!Status)return;
++    const auto& Ruleset=TacticalPlans::Catalog();
++    auto NameOf=[Status](FName Id){return ColdSteelInventory::Text(Status->CreateItem(Id.ToString()),TEXT("name"));};
++    for(const auto& Metal:Forge->Metals())
++    {
++        const FString Name=NameOf(Metal.Item);
++        if(!Name.IsEmpty())MetalOptions.Add({Metal.Item,Name,Metal.Bonus});
++    }
++    const double LeatherMax=ColdSteelTailoringQuality::MaxMaterialBonus;
++    for(int32 Index=0;Index<Ruleset.Leathers.Num();++Index)
++    {
++        const FName Id=Ruleset.Leathers[Index];
++        const FString Name=NameOf(Id);
++        if(!Name.IsEmpty())LeatherOptions.Add({Id,Name,LeatherMax*Index/(Ruleset.Leathers.Num()-1)});
++    }
+ }
+
+ bool UColdSteelTailoringSystem::LoadFabrics()
+@@ -143,6 +170,27 @@
+         FTailoringRecipe Rec;
+         Rec.Id = FName(*IdStr);
+         Rec.Output = OutStr;
++        (*Obj)->TryGetStringField(TEXT("slot"), Rec.Slot);
++        if((*Obj)->HasField(TEXT("metal_count"))||(*Obj)->HasField(TEXT("leather_count")))
++        {
++            const auto* Group=TacticalPlans::Catalog().ForRecipe(Rec.Id);
++            if(!(*Obj)->TryGetNumberField(TEXT("metal_count"),Rec.MetalCount)||
++               !(*Obj)->TryGetNumberField(TEXT("leather_count"),Rec.LeatherCount)||
++               !Rec.UsesLeather()||Rec.MetalCount<0||
++               Rec.MetalCount>999||Rec.LeatherCount>999)continue;
++            if(Rec.IsBackpack())
++            {
++                if(Group||IdStr!=TEXT("tailor_")+OutStr||!Model()||
++                   ColdSteelInventory::Text(Model()->CreateItem(OutStr),TEXT("equipSlot"))!=Rec.Slot)continue;
++            }
++            else
++            {
++                if(!Group||!Group->Pieces.Contains(OutStr)||
++                   (Rec.UsesMetal()&&Group->Family==TacticalPlans::EFamily::Work)||
++                   (!Rec.UsesMetal()&&(Group->Family==TacticalPlans::EFamily::Tactical||Group->Family==TacticalPlans::EFamily::Heavy)))continue;
++                Rec.Weights=TacticalPlans::Catalog().WeightsFor(Group->Family,Rec.UsesMetal());
++            }
++        }
+         (*Obj)->TryGetStringField(TEXT("name"), Rec.Name);
+         (*Obj)->TryGetStringField(TEXT("armorSet"), Rec.ArmorSet);
+         (*Obj)->TryGetStringField(TEXT("setName"), Rec.SetName);
+@@ -210,21 +258,103 @@
+     return FabricCatalog.FindByPredicate([Id](const FTailoringFabric& F) { return F.Id == Id; });
+ }
+
++bool UColdSteelTailoringSystem::OpenSession(AActor* Station)
++{
++    if(TownEnergy::Blocked(Station))return false;
++    if(OrderPending()&&Model()&&!Model()->IsCampfireInventoryPending())PendingMode.Reset();
++    if (RecipeCatalog.IsEmpty()) LoadRecipes();
++    if (FabricCatalog.IsEmpty()) LoadFabrics();
++    if (RecipeCatalog.IsEmpty() || FabricCatalog.IsEmpty())
++    {
++        StatusNotice = TEXT("服装裁剪配置缺失，无法打开工作台");
++        return false;
++    }
++    BoundStation = Station;
++    auto* OwnerStatus=Model();
++    if(!OwnerStatus)return false;
++    const auto& Saved=OwnerStatus->ProfileView().TailoringJob;
++    if(Saved.Id.IsValid())
++    {
++        if(!RestoreOrder(Saved))
++        {
++            StatusNotice=TEXT("暂存工单的版型或材质不可用，已保留工单");
++            OwnerStatus->PostBannerNotice(TEXT("裁缝工作台"),StatusNotice);
++            BoundStation.Reset();
++            return false;
++        }
++        StatusNotice=Saved.bFinished?TEXT("成品已暂存，请领取或废弃"):TEXT("已恢复上次支付的工单，可继续裁剪或放弃退料");
++        return true;
++    }
++    if(bPaidActive)
++    {
++        bPaidActive=false;
++        OrderTicket.Invalidate();
++        PaidMaterials.Reset();
++        Phase=ETailoringPhase::Idle;
++    }
++    if(!HasUnclaimedProduct() && Phase!=ETailoringPhase::Cutting && !EquipmentPlans::Knows(Model(),SelectedRecipe))
++    {
++        const auto* Known=RecipeCatalog.FindByPredicate([this](const auto& R){return EquipmentPlans::Knows(Model(),R.Id);});
++        SelectedRecipe=Known?Known->Id:NAME_None;
++        if(!Known)
++        {
++            StatusNotice=EquipmentPlans::NoneKnown;
++            if(auto* Status=Model()) Status->PostBannerNotice(TEXT("裁缝工作台"),StatusNotice);
++            BoundStation.Reset();
++            return false;
++        }
++    }
++    if (!FindFabric(SelectedFabric)) SelectedFabric = FabricCatalog[0].Id;
++    if (HasUnclaimedProduct())
++    {
++        if (TargetBins.IsEmpty()) RebuildTargetBins();
++        StatusNotice = TEXT("此前裁制完成的服装正暂存于工作台，请点击下方「领取裁制成品」");
++        return true;
++    }
++    if (Phase == ETailoringPhase::Idle || Phase == ETailoringPhase::Claimed || Phase == ETailoringPhase::Failed)
++    {
++        ResetToPreview();
++    }
++    return true;
++}
++
++void UColdSteelTailoringSystem::CloseSession()
++{
++    if(!OrderPending()&&bPaidActive)
++    {
++        if(Phase==ETailoringPhase::Cutting)SubmitOrder(TEXT("tailor.cancel"));
++        else if(HasUnclaimedProduct())ClaimProduct();
++    }
++    Phase=ETailoringPhase::Idle;
++    bStrokeActive=false;
++    BoundStation.Reset();
++}
++
+ bool UColdSteelTailoringSystem::SelectRecipe(FName RecipeId)
+ {
++    if(OrderPending())return false;
+     if (Phase == ETailoringPhase::Cutting) return false;
+     if (HasUnclaimedProduct())
+     {
+         StatusNotice = TEXT("请先领取当前裁制完成的服装，再切换版型");
+         return false;
+     }
++    if (!FindRecipe(RecipeId) || !EquipmentPlans::Knows(Model(),RecipeId)) return false;
+     SelectedRecipe = RecipeId;
+     ResetToPreview();
+     return true;
+ }
+
++FString UColdSteelTailoringSystem::SelectionNotice(const FString& Material) const
++{
++    const auto* Rec=CurrentRecipe();
++    if(Rec&&Rec->IsBackpack())return TEXT("已选")+Material;
++    return FString::Printf(TEXT("已选%s，材质保底 +%.1f%%"),*Material,MaterialBonus()*100.);
++}
++
+ bool UColdSteelTailoringSystem::SelectFabric(FName FabricId)
+ {
++    if(OrderPending())return false;
+     if (Phase == ETailoringPhase::Cutting) return false;
+     if (HasUnclaimedProduct())
+     {
+@@ -235,6 +365,47 @@
+     SelectedFabric = FabricId;
+     StatusNotice = SelectionNotice(FindFabric(FabricId)->Name);
+     return true;
++}
++
++const FTailoringChoice* UColdSteelTailoringSystem::CurrentMetal() const
++{
++    const auto* Rec=CurrentRecipe();
++    return Rec&&Rec->UsesMetal()&&MetalOptions.IsValidIndex(MetalIndex)?&MetalOptions[MetalIndex]:nullptr;
++}
++const FTailoringChoice* UColdSteelTailoringSystem::CurrentLeather() const
++{
++    const auto* Rec=CurrentRecipe();
++    return Rec&&Rec->UsesLeather()&&LeatherOptions.IsValidIndex(LeatherIndex)?&LeatherOptions[LeatherIndex]:nullptr;
++}
++bool UColdSteelTailoringSystem::SelectMetal(int32 Index)
++{
++    if(OrderPending()||IsCutting()||HasUnclaimedProduct()||!CurrentMetal()||!MetalOptions.IsValidIndex(Index))return false;
++    MetalIndex=Index;
++    StatusNotice=SelectionNotice(MetalOptions[Index].Name);
++    return true;
++}
++bool UColdSteelTailoringSystem::SelectLeather(int32 Index)
++{
++    if(OrderPending()||IsCutting()||HasUnclaimedProduct()||!CurrentLeather()||!LeatherOptions.IsValidIndex(Index))return false;
++    LeatherIndex=Index;
++    StatusNotice=SelectionNotice(LeatherOptions[Index].Name);
++    return true;
++}
++double UColdSteelTailoringSystem::FabricContribution(const FTailoringFabric& Fabric) const
++{
++    const auto* Rec=CurrentRecipe();
++    if(Rec&&Rec->IsBackpack())return 0.;
++    return Rec?Fabric.Bonus*Rec->Weights.Fabric():Fabric.Bonus;
++}
++double UColdSteelTailoringSystem::MetalContribution(const FTailoringChoice& Metal) const
++{
++    const auto* Rec=CurrentRecipe();
++    return Rec?Metal.Bonus*Rec->Weights.Metal:0.;
++}
++double UColdSteelTailoringSystem::LeatherContribution(const FTailoringChoice& Leather) const
++{
++    const auto* Rec=CurrentRecipe();
++    return Rec?Leather.Bonus*Rec->Weights.Leather:0.;
+ }
+
+ bool UColdSteelTailoringSystem::InputsFor(TArray<FColdSteelCraftingInput>& OutInputs) const
+@@ -243,7 +414,10 @@
+     const auto* Rec = CurrentRecipe();
+     const auto* Fab = CurrentFabric();
+     if (!Rec || !Fab) return false;
++    if((Rec->UsesMetal()&&!CurrentMetal())||(Rec->UsesLeather()&&!CurrentLeather()))return false;
+     OutInputs = Rec->Inputs;
++    if(Rec->UsesMetal())OutInputs.Add({CurrentMetal()->Id.ToString(),Rec->MetalCount});
++    if(Rec->UsesLeather())OutInputs.Add({CurrentLeather()->Id.ToString(),Rec->LeatherCount});
+     const FString FabId = Fab->Id.ToString();
+     if (auto* Existing = OutInputs.FindByPredicate([&](const FColdSteelCraftingInput& In) { return In.Item == FabId; }))
+     {
+@@ -294,6 +468,7 @@
+ bool UColdSteelTailoringSystem::CanStart(bool bPractice, FString& OutReason) const
+ {
+     OutReason.Reset();
++    if(OrderPending()){OutReason=TEXT("裁缝工单正在同步");return false;}
+     if (!CurrentRecipe() || !CurrentFabric())
+     {
+         OutReason = TEXT("请先选择服装款式与裁剪面料");
+@@ -309,6 +484,9 @@
+         OutReason = TEXT("请先领取已裁制完成的服装");
+         return false;
+     }
++    if (!EquipmentPlans::Knows(Model(),SelectedRecipe)){OutReason=EquipmentPlans::Locked;return false;}
++    if(CurrentRecipe()->UsesMetal()&&!CurrentMetal()){OutReason=TEXT("请选择金属锭");return false;}
++    if(CurrentRecipe()->UsesLeather()&&!CurrentLeather()){OutReason=TEXT("请选择皮革");return false;}
+     if (bPractice) return true;
+
+     auto* Status = Model();
+@@ -345,6 +523,21 @@
+ {
+     const auto* Status = Model();
+     return Status && UDevelopmentTuningSubsystem::IsFreeCrafting(Status);
++}
++
++bool UColdSteelTailoringSystem::StartCutting(bool bPractice)
++{
++    if(OrderPending()||TownEnergy::Blocked(BoundStation.Get()))return false;
++    FString Reason;
++    if(!CanStart(bPractice,Reason)){StatusNotice=Reason;return false;}
++    if(!bPractice)return SubmitOrder(TEXT("tailor.start"));
++    ResetToPreview();
++    PaidMaterials.Reset();
++    bPaidActive=bMaterialsWaived=false;
++    bPracticeMode=true;
++    Phase=ETailoringPhase::Cutting;
++    StatusNotice=TEXT("试裁练习中，沿亮白虚线描边，不消耗材料");
++    return true;
+ }
+
+ void UColdSteelTailoringSystem::ResetToPreview()
+@@ -496,6 +689,7 @@
+
+ bool UColdSteelTailoringSystem::UndoStroke()
+ {
++    if(OrderPending())return false;
+     if (Phase != ETailoringPhase::Cutting || CutStrokes.IsEmpty() || UndosUsed >= Rules.UndoLimit) return false;
+     bStrokeActive = false;
+     CutStrokes.Pop();
+@@ -648,6 +842,73 @@
+     UpdateScoresFromCounters();
+ }
+
++bool UColdSteelTailoringSystem::FinishCutting()
++{
++    if(OrderPending())return false;
++    if(TownEnergy::Blocked(BoundStation.Get()))return false;
++    if (Phase != ETailoringPhase::Cutting) return false;
++    if (LiveCoverage < Rules.RequiredCoverage)
++    {
++        StatusNotice = FString::Printf(
++            TEXT("当前覆盖仅 %.0f%%（需 ≥%.0f%% 才可结算），请继续沿白色虚线描边；如需中断请点「放弃裁剪」"),
++            LiveCoverage * 100.0, Rules.RequiredCoverage * 100.0);
++        return false;
++    }
++    bStrokeActive = false;
++    EvaluateFinal(false);
++    return true;
++}
++
++bool UColdSteelTailoringSystem::AbortCutting()
++{
++    if(Phase!=ETailoringPhase::Cutting||OrderPending())return false;
++    bStrokeActive=false;
++    if(!bPracticeMode)return SubmitOrder(TEXT("tailor.cancel"));
++    ResetToPreview();
++    StatusNotice=TEXT("已结束试裁练习，未消耗材料");
++    return true;
++}
++
++void UColdSteelTailoringSystem::EvaluateFinal(bool bTimedOut)
++{
++    if(OrderPending())return;
++    RecomputeMetricsFromStrokes();
++    if(!bPracticeMode)
++    {
++        if(!SubmitOrder(TEXT("tailor.finish")))bAwaitingRetry=true;
++        return;
++    }
++    if(StrayRatio()>Rules.MaxStrayRatio||LiveCoverage<Rules.RequiredCoverage||LiveScore<Rules.MinimumPassScore)
++    {
++        Phase=ETailoringPhase::Failed;
++        StatusNotice=FString::Printf(TEXT("试裁%s，覆盖 %.0f%%，匹配 %.1f 分，未消耗材料"),
++            bTimedOut?TEXT("超时"):TEXT("未达标"),LiveCoverage*100.,LiveScore);
++        return;
++    }
++    if(auto* Status=Model())
++    {
++        PendingProduct=Status->CreateItem(CurrentRecipe()->Output);
++        StampProduct(PendingProduct,LiveScore,LivePrecision,LiveCoverage);
++    }
++    Phase=ETailoringPhase::Complete;
++    StatusNotice=CurrentRecipe()&&CurrentRecipe()->IsBackpack()?
++        FString::Printf(TEXT("试裁完成 · %s（匹配 %.1f 分）"),*ColdSteelTailoringQuality::Label(LiveScore),LiveScore):
++        FString::Printf(TEXT("试裁完成 · %s（匹配 %.1f 分 · 正式裁剪可获 +%.2f%%）"),
++        *ColdSteelTailoringQuality::Label(LiveScore),LiveScore,(TotalMultiplier()-1.)*100.);
++}
++
++bool UColdSteelTailoringSystem::ClaimProduct()
++{
++    if(Phase!=ETailoringPhase::Complete||OrderPending())return false;
++    if(bPracticeMode){ResetToPreview();return true;}
++    return HasUnclaimedProduct()&&SubmitOrder(TEXT("tailor.claim"));
++}
++
++bool UColdSteelTailoringSystem::DiscardProduct()
++{
++    return HasUnclaimedProduct()&&!OrderPending()&&SubmitOrder(TEXT("tailor.cancel"));
++}
++
+ void UColdSteelTailoringSystem::Tick(float DeltaTime)
+ {
+     if(OrderPending()||bAwaitingRetry)return;
+@@ -670,3 +931,37 @@
+     const double Limit = Rec ? Rec->TimeSeconds : 75.0;
+     return FMath::Max(0.0, Limit - Elapsed);
+ }
++
++double UColdSteelTailoringSystem::MaterialBonus() const
++{
++    if(const auto* Rec=CurrentRecipe();Rec&&Rec->IsBackpack())return 0.;
++    if(bPaidActive)return OrderBonus;
++    const auto* Fab = CurrentFabric();
++    if(!Fab)return 0.;
++    const auto* Metal=CurrentMetal();
++    const auto* Leather=CurrentLeather();
++    // Quantities determine the cost only. Each selected grade contributes once.
++    const double Total=FabricContribution(*Fab)+(Metal?MetalContribution(*Metal):0.)+(Leather?LeatherContribution(*Leather):0.);
++    return FMath::Clamp(FMath::RoundToDouble(Total*10000.)/10000.,0.,ColdSteelTailoringQuality::MaxMaterialBonus);
++}
++
++bool UColdSteelTailoringSystem::StampProduct(FColdSteelItem& Item,double Score,double Precision,double Coverage) const
++{
++    const auto* Fab=CurrentFabric();
++    const auto* Metal=CurrentMetal();
++    const auto* Leather=CurrentLeather();
++    return Fab&&ColdSteelTailoringQuality::Apply(Item,Score,Precision,Coverage,MaterialBonus(),Fab->Id,Fab->Name,0,
++        Metal?Metal->Id:NAME_None,Leather?Leather->Id:NAME_None);
++}
++
++double UColdSteelTailoringSystem::SkillBonus() const
++{
++    if(const auto* Rec=CurrentRecipe();Rec&&Rec->IsBackpack())return 0.;
++    return ColdSteelTailoringQuality::SkillBonus(LiveScore);
++}
++
++double UColdSteelTailoringSystem::TotalMultiplier() const
++{
++    if(const auto* Rec=CurrentRecipe();Rec&&Rec->IsBackpack())return 1.;
++    return ColdSteelTailoringQuality::ComputeMultiplier(MaterialBonus(), LiveScore);
++}
+diff --git a/Source/FPSGAME/Building/TailoringQuality.h b/Source/FPSGAME/Building/TailoringQuality.h
+--- a/Source/FPSGAME/Building/TailoringQuality.h
++++ b/Source/FPSGAME/Building/TailoringQuality.h
+@@ -27,6 +27,7 @@
+         int32 LiningDefense = 0;
+         FString FabricId;
+         FString FabricName;
++        FString MetalId,LeatherId;
+         FString Label;
+     };
+
+@@ -37,4 +38,8 @@
+     FPSGAME_API double Multiplier(const FColdSteelItem& Item);
+     /** Tailored backpacks (base defense 0) gain reinforced lining physical defense scaled by quality. */
+     FPSGAME_API double BonusLiningDefense(const FColdSteelItem& Item);
++    FPSGAME_API bool Apply(FColdSteelItem& Item, double Score, double Precision, double Coverage,
++                           double MaterialBonus, FName FabricId, const FString& FabricName, int32 LiningDefense = 0,
++                           FName Metal=NAME_None,FName Leather=NAME_None);
++    FPSGAME_API void PreserveAuthoritative(TArray<FColdSteelItem>& Incoming, const TArray<FColdSteelItem>& Authority);
+ }
+diff --git a/Source/FPSGAME/Building/TailoringQuality.cpp b/Source/FPSGAME/Building/TailoringQuality.cpp
+--- a/Source/FPSGAME/Building/TailoringQuality.cpp
++++ b/Source/FPSGAME/Building/TailoringQuality.cpp
+@@ -9,6 +9,11 @@
+ {
+ constexpr const TCHAR* Field = TEXT("_tailoringQuality");
+
++bool IsBackpack(const FJsonObject& Data)
++{
++    FString Slot;
++    return Data.TryGetStringField(TEXT("equipSlot"),Slot)&&Slot==TEXT("backpack");
++}
+
+ void WriteJson(FColdSteelItem& Item, const TSharedPtr<FJsonObject>& Data)
+ {
+@@ -67,9 +72,15 @@
+     OutRecord.Score = FMath::Clamp(Score, 0.0, 100.0);
+     OutRecord.Precision = FMath::Clamp(Prec, 0.0, 1.0);
+     OutRecord.Coverage = FMath::Clamp(Cov, 0.0, 1.0);
++    const bool bRatedOnly=IsBackpack(*Data);
++    OutRecord.MaterialBonus = !bRatedOnly && FMath::IsFinite(MatBonus) ? FMath::Clamp(MatBonus, 0.0, MaxMaterialBonus) : 0.0;
++    OutRecord.SkillBonus = bRatedOnly ? 0. : SkillBonus(OutRecord.Score);
++    OutRecord.Multiplier = bRatedOnly ? 1. : ComputeMultiplier(OutRecord.MaterialBonus, OutRecord.Score);
+     OutRecord.LiningDefense = 0;
+     (*Q)->TryGetStringField(TEXT("fabric"), OutRecord.FabricId);
+     (*Q)->TryGetStringField(TEXT("fabricName"), OutRecord.FabricName);
++    (*Q)->TryGetStringField(TEXT("metal"),OutRecord.MetalId);
++    (*Q)->TryGetStringField(TEXT("leather"),OutRecord.LeatherId);
+     if (!(*Q)->TryGetStringField(TEXT("label"), OutRecord.Label) || OutRecord.Label.IsEmpty())
+     {
+         OutRecord.Label = Label(OutRecord.Score);
+@@ -90,5 +101,65 @@
+     return 0.0;
+ }
+
++bool Apply(FColdSteelItem& Item, double Score, double Precision, double Coverage,
++           double MaterialBonus, FName FabricId, const FString& FabricName, int32 LiningDefense,FName Metal,FName Leather)
++{
++    if (!FMath::IsFinite(Score) || !FMath::IsFinite(MaterialBonus)) return false;
++    TSharedPtr<FJsonObject> Data;
++    if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Item.Data), Data) || !Data) return false;
+
++    const double ClampedScore = FMath::RoundToDouble(FMath::Clamp(Score, 0.0, 100.0)*10.)/10.;
++    const bool bRatedOnly=IsBackpack(*Data);
++    const double ClampedMat = bRatedOnly ? 0. : FMath::Clamp(MaterialBonus, 0.0, MaxMaterialBonus);
++    const double Sk = bRatedOnly ? 0. : SkillBonus(ClampedScore);
++    const double Mul = 1.0 + ClampedMat + Sk;
++
++    auto Q = MakeShared<FJsonObject>();
++    Q->SetNumberField(TEXT("version"), Version);
++    Q->SetNumberField(TEXT("score"), ClampedScore);
++    Q->SetNumberField(TEXT("precision"), FMath::Clamp(Precision, 0.0, 1.0));
++    Q->SetNumberField(TEXT("coverage"), FMath::Clamp(Coverage, 0.0, 1.0));
++    Q->SetNumberField(TEXT("materialBonus"), ClampedMat);
++    Q->SetNumberField(TEXT("skillBonus"), Sk);
++    Q->SetNumberField(TEXT("multiplier"), Mul);
++    Q->SetStringField(TEXT("fabric"), FabricId.ToString());
++    Q->SetStringField(TEXT("fabricName"), FabricName);
++    if(!Metal.IsNone())Q->SetStringField(TEXT("metal"),Metal.ToString());
++    if(!Leather.IsNone())Q->SetStringField(TEXT("leather"),Leather.ToString());
++    Q->SetStringField(TEXT("label"), Label(ClampedScore));
++    (void)LiningDefense;
++
++    Data->SetObjectField(Field, Q);
++    WriteJson(Item, Data);
++    return true;
++}
++
++void PreserveAuthoritative(TArray<FColdSteelItem>& Incoming, const TArray<FColdSteelItem>& Authority)
++{
++    TMap<FString, const FColdSteelItem*> ById;
++    ById.Reserve(Authority.Num());
++    for (const auto& Item : Authority) ById.Add(Item.InstanceId, &Item);
++
++    for (auto& Item : Incoming)
++    {
++        const auto* Found = ById.Find(Item.InstanceId);
++        if (!Found) continue;
++        const auto& Known = **Found;
++        if (!Known.Data.Contains(Field) && !Item.Data.Contains(Field)) continue;
++
++        const auto Before = ColdSteelItemData::Read(Known.Data);
++        const auto After = ColdSteelItemData::Read(Item.Data);
++        if (!Before || !After) continue;
++
++        const auto Trusted = Before->TryGetField(Field);
++        const auto Uploaded = After->TryGetField(Field);
++        if ((!Trusted && !Uploaded) || (Trusted && Uploaded && FJsonValue::CompareEqual(*Trusted, *Uploaded))) continue;
++
++        TSharedPtr<FJsonObject> Editable;
++        if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Item.Data), Editable) || !Editable) continue;
++        if (Trusted) Editable->SetField(Field, Trusted);
++        else Editable->RemoveField(Field);
++        WriteJson(Item, Editable);
++    }
++}
+ } // namespace ColdSteelTailoringQuality
+diff --git a/Source/FPSGAME/UI/ColdSteelTailoringManagementWidget.h b/Source/FPSGAME/UI/ColdSteelTailoringManagementWidget.h
+--- a/Source/FPSGAME/UI/ColdSteelTailoringManagementWidget.h
++++ b/Source/FPSGAME/UI/ColdSteelTailoringManagementWidget.h
+@@ -57,6 +57,8 @@
+     UFUNCTION() void HandleDiscard();
+     UFUNCTION() void HandleClose();
+     UFUNCTION() void HandleFabricSelected(FString Option, ESelectInfo::Type SelectionType);
++    UFUNCTION() void HandleMetalSelected(FString Option,ESelectInfo::Type SelectionType);
++    UFUNCTION() void HandleLeatherSelected(FString Option,ESelectInfo::Type SelectionType);
+     UFUNCTION() void HandleRecipeSelected(const FString& Definition);
+     UFUNCTION() UWidget* GenerateFabricOption(FString Option);
+
+@@ -74,6 +76,9 @@
+
+     FName ObservedRecipe;
+     FName ObservedFabric;
++    FName ObservedMetal,ObservedLeather;
++    bool bChooseLeather=false, bChooseMetal=false;
++    FName PricedRecipe;
+     uint8 ObservedPhase = 255;
+     bool bObservedFree = false;
+     bool bObservedPractice = false;
+@@ -127,8 +132,15 @@
+     UPROPERTY(Transient) TObjectPtr<USizeBox> PracticeSize;
+
+     UPROPERTY(Transient) TObjectPtr<UTextBlock> RecipeTitle;
++    TArray<FName> VisiblePlans;
++    int32 SeenPlanRevision=INDEX_NONE;
+     UPROPERTY(Transient) TObjectPtr<UDevelopmentItemPicker> RecipeChoice;
+     UPROPERTY(Transient) TObjectPtr<UComboBoxString> FabricChoice;
++    UPROPERTY(Transient) TObjectPtr<UTextBlock> FabricCaption;
++    UPROPERTY(Transient) TObjectPtr<UComboBoxString> MetalChoice;
++    UPROPERTY(Transient) TObjectPtr<UComboBoxString> LeatherChoice;
++    UPROPERTY(Transient) TObjectPtr<USizeBox> MetalSize;
++    UPROPERTY(Transient) TObjectPtr<USizeBox> LeatherSize;
+     UPROPERTY(Transient) TObjectPtr<UTextBlock> FabricInfo;
+     UPROPERTY(Transient) TObjectPtr<UTextBlock> Materials;
+     UPROPERTY(Transient) TObjectPtr<UTextBlock> Stage;
+diff --git a/Source/FPSGAME/UI/ColdSteelTailoringManagementWidget.cpp b/Source/FPSGAME/UI/ColdSteelTailoringManagementWidget.cpp
+--- a/Source/FPSGAME/UI/ColdSteelTailoringManagementWidget.cpp
++++ b/Source/FPSGAME/UI/ColdSteelTailoringManagementWidget.cpp
+@@ -1,5 +1,6 @@
+ #include "ColdSteelTailoringManagementWidget.h"
+ #include "Framework/Application/SlateApplication.h"
++#include "../Items/EquipmentPlans.h"
+ #include "ColdSteelTailoringWidget.h"
+ #include "ColdSteelTextToolTip.h"
+ #include "ColdSteelForgeBoard.h"
+@@ -262,6 +263,9 @@
+     ButtonSizes.Add(ChoiceSize);
+     Space(RecipeCard->AddChildToVerticalBox(ChoiceSize), FMargin(0, 0, 0, 8));
+
++    FabricCaption = Text(TEXT("核心面料 · 决定品质保底"), 12);
++    FabricCaption->SetColorAndOpacity(ColdSteelUI::TextTertiary);
++    Space(RecipeCard->AddChildToVerticalBox(FabricCaption), FMargin(0, 4, 0, 4));
+
+     FabricChoice = WidgetTree->ConstructWidget<UComboBoxString>();
+     FabricChoice->OnGenerateWidgetEvent.BindDynamic(this, &ThisClass::GenerateFabricOption);
+@@ -270,6 +274,21 @@
+     FabricSize->SetContent(FabricChoice);
+     ButtonSizes.Add(FabricSize);
+     Space(RecipeCard->AddChildToVerticalBox(FabricSize), FMargin(0, 0, 0, 4));
++
++    auto AddSelection=[&](TObjectPtr<UComboBoxString>& Choice,TObjectPtr<USizeBox>& ChoiceBox)
++    {
++        Choice=WidgetTree->ConstructWidget<UComboBoxString>();
++        Choice->OnGenerateWidgetEvent.BindDynamic(this,&ThisClass::GenerateFabricOption);
++        ChoiceBox=WidgetTree->ConstructWidget<USizeBox>();
++        ChoiceBox->SetContent(Choice);
++        ChoiceBox->SetVisibility(ESlateVisibility::Collapsed);
++        ButtonSizes.Add(ChoiceBox);
++        Space(RecipeCard->AddChildToVerticalBox(ChoiceBox),FMargin(0,0,0,4));
++    };
++    AddSelection(MetalChoice,MetalSize);
++    AddSelection(LeatherChoice,LeatherSize);
++    MetalChoice->OnSelectionChanged.AddDynamic(this,&ThisClass::HandleMetalSelected);
++    LeatherChoice->OnSelectionChanged.AddDynamic(this,&ThisClass::HandleLeatherSelected);
+
+     FabricInfo = Text(TEXT(""), 12);
+     FabricInfo->SetAutoWrapText(true);
+@@ -465,6 +484,77 @@
+     Super::NativeDestruct();
+ }
+
++void UColdSteelTailoringManagementWidget::PopulateRecipePicker()
++{
++    if (!RecipeChoice || !System || !Model) return;
++    SeenPlanRevision=EquipmentPlans::PickerRevision(Model);
++    TArray<FColdSteelCatalogEntry> Entries;
++    Entries.Reserve(System->Recipes().Num());
++    for (const auto& Rec : System->Recipes())
++    {
++        if(!EquipmentPlans::Knows(Model,Rec.Id))continue;
++        FColdSteelCatalogEntry E;
++        E.Definition = Rec.Id.ToString();
++        E.Name = Rec.SetName.IsEmpty()
++            ? FString::Printf(TEXT("%s · %s"), *Rec.Name, *Rec.Difficulty)
++            : FString::Printf(TEXT("%s · %s"), *Rec.Name, *Rec.SetName);
++        int32 Order = 7;
++        E.Group = ColdSteelTailoringManagementUtil::SlotGroupLabel(Rec.Slot, Order);
++        E.GroupOrder = Order;
++        Entries.Add(MoveTemp(E));
++    }
++    Entries.StableSort([](const FColdSteelCatalogEntry& A, const FColdSteelCatalogEntry& B)
++    {
++        if (A.GroupOrder != B.GroupOrder) return A.GroupOrder < B.GroupOrder;
++        return A.Group < B.Group;
++    });
++    const FString SelectedId = System->CurrentRecipe() ? System->CurrentRecipe()->Id.ToString() : FString();
++    VisiblePlans.Reset();
++    for(const auto& Entry:Entries)VisiblePlans.Add(FName(*Entry.Definition));
++    RecipeChoice->SetOptions(Entries, SelectedId, true);
++}
++
++void UColdSteelTailoringManagementWidget::PopulateFabricCombo()
++{
++    if (!FabricChoice || !System) return;
++    const auto* Recipe=System->CurrentRecipe();
++    const bool bBag=Recipe&&Recipe->IsBackpack();
++    bChooseLeather=Recipe&&Recipe->UsesLeather();
++    bChooseMetal=Recipe&&Recipe->UsesMetal();
++    PricedRecipe=Recipe?Recipe->Id:NAME_None;
++    MetalSize->SetVisibility(bChooseMetal?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
++    LeatherSize->SetVisibility(bChooseLeather?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
++    FabricCaption->SetText(FText::FromString(bBag?TEXT("背包选材 · 每件用 1 匹面料"):bChooseMetal?TEXT("材质保底 · 面料、金属锭、皮革"):
++        bChooseLeather?TEXT("材质保底 · 面料、皮革"):TEXT("核心面料 · 决定品质保底")));
++    ColdSteelToolTip::Set(*FabricChoice,FText::FromString(bBag?TEXT("任选一种面料，消耗 1 匹。开始裁剪后锁定。"):TEXT("每件投入 1 匹面料。各项选材加成合计最高 +10%，开始裁剪后锁定。")));
++    ColdSteelToolTip::Set(*MetalChoice,FText::FromString(TEXT("同一件装备选用同一种金属锭。数量只影响消耗。")));
++    MetalChoice->ClearOptions();
++    LeatherChoice->ClearOptions();
++    if(bChooseMetal)
++    {
++        for(const auto& M:System->Metals())
++            MetalChoice->AddOption(bBag?TEXT("金属锭 · ")+M.Name:FString::Printf(TEXT("金属锭 · %s　+%.1f%%"),*M.Name,System->MetalContribution(M)*100.));
++    }
++    if(bChooseLeather)
++    {
++        ColdSteelToolTip::Set(*LeatherChoice,FText::FromString(bBag?FString(TEXT("每件背包选用同一等级的皮革。")):FString::Printf(
++            TEXT("每件选用同一等级皮革，材质保底最高增加 %.0f%%。"),Recipe->Weights.Leather*ColdSteelTailoringQuality::MaxMaterialBonus*100.)));
++        for(const auto& L:System->Leathers())
++            LeatherChoice->AddOption(bBag?TEXT("皮革 · ")+L.Name:FString::Printf(TEXT("皮革 · %s　+%.0f%%"),*L.Name,System->LeatherContribution(L)*100.));
++    }
++    FabricChoice->ClearOptions();
++    for (const auto& Fab : System->Fabrics())
++    {
++        FabricChoice->AddOption(bBag?TEXT("面料 · ")+Fab.Name:bChooseLeather?
++            FString::Printf(TEXT("面料 · %s　+%.1f%%"),*Fab.Name,System->FabricContribution(Fab)*100.):
++            FString::Printf(TEXT("%s · 保底 +%.0f%%"),*Fab.Name,Fab.Bonus*100.));
++    }
++    if (const auto* CurFab = System->CurrentFabric())
++    {
++        const int32 Idx = System->Fabrics().IndexOfByPredicate([CurFab](const FTailoringFabric& F) { return F.Id == CurFab->Id; });
++        if (Idx != INDEX_NONE) FabricChoice->SetSelectedIndex(Idx);
++    }
++}
+
+ void UColdSteelTailoringManagementWidget::RefreshProductPreview()
+ {
+@@ -480,6 +570,7 @@
+     if (!bShowActual && !Item.Definition.IsEmpty())
+     {
+         // Preview guaranteed floor stats with selected fabric
++        System->StampProduct(Item,0.,0.,0.);
+     }
+
+     UTexture2D* Portrait = OwnerWidget.IsValid() ? OwnerWidget->RecipeIcon(Rec->Output) : nullptr;
+@@ -488,6 +579,18 @@
+     const FColdSteelTooltipContent Data = Item.Data.IsEmpty()
+         ? FColdSteelTooltipContent{}
+         : BuildColdSteelItemTooltip(Item, Model, GetGameInstance()->GetSubsystem<UGunsmithSystem>());
++
++    const bool bIsBackpack = Rec->IsBackpack();
++    const bool bIsBelt = (Rec->Slot == TEXT("belt"));
++    SetText(PreviewName, Data.Name.IsEmpty() ? Rec->Name : Data.Name);
++    SetText(PreviewStage, bIsBackpack ? FString(TEXT("标准容量 · 主包扩容与独立夹层")) : bShowActual
++        ? (System->IsPractice() ? TEXT("试裁模拟参数 · 正式裁剪将按此品质产出") : TEXT("成品实际参数 · 仅作用于防御/强化变动数值"))
++        : FString::Printf(TEXT("保底参数 · 已计入材质 +%.1f%%，裁剪完成后最高再 +15%%"), System->MaterialBonus() * 100.0));
++    SetText(PreviewScope, bIsBackpack
++        ? TEXT("背包无防御与强化变动数值，裁制结果仅记录工艺评级，不额外叠加护甲。")
++        : bIsBelt
++            ? TEXT("裁制品质仅作用于腰带随强化变动的属性（含强化成长）。材质保底最高 +10%，裁剪最高 +15%，合计最高 +25%。")
++            : TEXT("裁制品质仅作用于装备物理/魔法防御（含强化成长），不改变非强化词缀；合计最高 +25%。"));
+
+     // Filter out misleading 0.0/100 craft-score rows in pre-cut preview
+     TArray<TPair<FString, FString>> DisplayRows;
+@@ -695,6 +798,7 @@
+ {
+     using ColdSteelTailoringManagementUtil::SetText;
+     if (!System || !Model || !ActionButton) return;
++    if(SeenPlanRevision!=EquipmentPlans::PickerRevision(Model)){PopulateRecipePicker();bMaterialsDirty=true;}
+     const auto* Rec = System->CurrentRecipe();
+     const auto* Fab = System->CurrentFabric();
+     if (!Rec || !Fab) return;
+@@ -705,11 +809,18 @@
+     const bool bPractice = System->IsPractice();
+     const bool bResultPhase = (CurPhase == ETailoringPhase::Complete || CurPhase == ETailoringPhase::Failed || CurPhase == ETailoringPhase::Claimed);
+
++    const auto* Metal=System->CurrentMetal();
++    const auto* Leather=System->CurrentLeather();
++    const FName MetalId=Metal?Metal->Id:NAME_None;
++    const FName LeatherId=Leather?Leather->Id:NAME_None;
+     if (ObservedRecipe != Rec->Id || ObservedFabric != Fab->Id || ObservedPhase != uint8(CurPhase)
++        ||ObservedMetal!=MetalId||ObservedLeather!=LeatherId
+         || bObservedFree != bFree || bObservedPractice != bPractice || bObservedUnclaimed != bUnclaimed)
+     {
+         ObservedRecipe = Rec->Id;
+         ObservedFabric = Fab->Id;
++        ObservedMetal=MetalId;
++        ObservedLeather=LeatherId;
+         ObservedPhase = uint8(CurPhase);
+         bObservedFree = bFree;
+         bObservedPractice = bPractice;
+@@ -720,6 +831,16 @@
+
+     if (bMaterialsDirty)
+     {
++        if(PricedRecipe!=Rec->Id)
++            PopulateFabricCombo();
++        if(bChooseLeather)
++        {
++            const int32 MetalRow=System->Metals().IndexOfByPredicate([MetalId](const auto& M){return M.Id==MetalId;});
++            const int32 LeatherRow=System->Leathers().IndexOfByPredicate([LeatherId](const auto& L){return L.Id==LeatherId;});
++            if(bChooseMetal&&MetalChoice->GetSelectedIndex()!=MetalRow)MetalChoice->SetSelectedIndex(MetalRow);
++            if(LeatherChoice->GetSelectedIndex()!=LeatherRow)LeatherChoice->SetSelectedIndex(LeatherRow);
++        }
++        RefreshProductPreview();
+
+         const int32 RecIndex = VisiblePlans.IndexOfByKey(Rec->Id);
+         if (RecipeChoice) RecipeChoice->SetSelectedOption(Rec->Id.ToString());
+@@ -735,6 +856,10 @@
+         SetText(RecipeTitle, FString::Printf(TEXT("%s · %s（%s）"), *TitlePrefix, *Rec->Name, *Rec->Difficulty));
+
+         const int64 HaveFab = Model->CountMaterial(Fab->Id.ToString());
++        const double Floor=System->MaterialBonus()*100.;
++        SetText(FabricInfo,Rec->IsBackpack()?FString(TEXT("每类材料限选一种，选材和裁剪分数不改变容量。")):bChooseLeather?
++            FString::Printf(TEXT("材质保底 +%.1f%% · 裁剪最高 +15%% · 成品最高 +%.1f%%"),Floor,Floor+15.):
++            FString::Printf(TEXT("面料保底 +%.0f%%（当前持有 ×%lld） · 虚线裁剪最高 +15%% · 成品最高 +%.0f%%"),Floor,HaveFab,Floor+15.));
+
+         // 3-column Material Grid (mirrors Forging / Woodworking)
+         TArray<FColdSteelCraftingInput> DisplayInputs;
+@@ -785,6 +910,15 @@
+         TArray<FColdSteelCraftingInput> RefundList;
+         bCanDiscard = System->GetDiscardRefund(RefundList, CachedRefundText);
+
++        SetText(RulesText, FString::Printf(
++            TEXT("时限 %.0f 秒 · 需覆盖 ≥%.0f%%、匹配 ≥%.0f 分且红线越界 ≤%.0f%% · 覆盖 ≥%.0f%% 自动完成\n右键或 Ctrl + Z 撤销上一刀（最多 %d 次） · 减少断笔与重复涂抹可获更高稳手分\n%s"),
++            Rec->TimeSeconds,
++            System->Settings().RequiredCoverage * 100.0,
++            System->Settings().MinimumPassScore,
++            System->Settings().MaxStrayRatio * 100.0,
++            System->Settings().AutoCompleteCoverage * 100.0,
++            System->Settings().UndoLimit,Rec->IsBackpack()?TEXT("背包仅记录裁制评级，容量由款式决定。"):
++                TEXT("材质保底 0～+10% 与虚线裁剪提升 0～+15%（高分梯度加成）相加，合计最高 +25%")));
+
+         bMaterialsDirty = false;
+     }
+@@ -834,6 +968,26 @@
+         ScoreValue->SetColorAndOpacity(bPassed ? ScoreCol : ColdSteelUI::Danger);
+     }
+
++    const double MatBonus = System->MaterialBonus();
++    const double SkBonus = bResultPhase ? (bPassed ? System->SkillBonus() : 0.0) : 0.0;
++    const double TotalBonus = MatBonus + SkBonus;
++
++    const bool bShowBonus=!Rec->IsBackpack();
++    QualityBonusValue->SetVisibility(bShowBonus||CurPhase==ETailoringPhase::Failed?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
++    MaterialBonusValue->SetVisibility(bShowBonus&&(!bResultPhase || bPassed) ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
++    SkillBonusValue->SetVisibility(bShowBonus&&bPassed ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
++
++    if (CurPhase == ETailoringPhase::Failed)
++    {
++        SetText(QualityBonusValue, TEXT("未达标 · 无可领取成品"));
++        QualityBonusValue->SetColorAndOpacity(ColdSteelUI::Danger);
++    }
++    else if(bShowBonus)
++    {
++        ColdSteelCraftingResultStyle::SetBonus(QualityBonusValue, bResultPhase ? TEXT("综合品质加成") : TEXT("当前保底加成"), TotalBonus);
++        ColdSteelCraftingResultStyle::SetBonus(MaterialBonusValue,bChooseLeather?TEXT("材质"):TEXT("面料"),MatBonus);
++        ColdSteelCraftingResultStyle::SetBonus(SkillBonusValue, TEXT("裁剪"), SkBonus);
++    }
+
+     const bool bShowRefund = bUnclaimed && !CachedRefundText.IsEmpty();
+     RefundPreview->SetVisibility(bShowRefund ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+@@ -988,6 +1142,18 @@
+     SetKeyboardFocus();
+ }
+
++void UColdSteelTailoringManagementWidget::HandleMetalSelected(FString Option,ESelectInfo::Type SelectionType)
++{
++    if(SelectionType==ESelectInfo::Direct||!System||!bChooseMetal)return;
++    System->SelectMetal(MetalChoice->GetSelectedIndex());
++    bMaterialsDirty=true;Refresh();SetKeyboardFocus();
++}
++void UColdSteelTailoringManagementWidget::HandleLeatherSelected(FString Option,ESelectInfo::Type SelectionType)
++{
++    if(SelectionType==ESelectInfo::Direct||!System||!bChooseLeather)return;
++    System->SelectLeather(LeatherChoice->GetSelectedIndex());
++    bMaterialsDirty=true;Refresh();SetKeyboardFocus();
++}
+ void UColdSteelTailoringManagementWidget::HandleRecipeSelected(const FString& Definition)
+ {
+     if (!System || Definition.IsEmpty()) return;
+diff --git a/Source/FPSGAME/UI/ColdSteelTailoringWidget.cpp b/Source/FPSGAME/UI/ColdSteelTailoringWidget.cpp
+--- a/Source/FPSGAME/UI/ColdSteelTailoringWidget.cpp
++++ b/Source/FPSGAME/UI/ColdSteelTailoringWidget.cpp
+@@ -643,6 +643,14 @@
+             if (W->GetText().ToString() != Str) W->SetText(FText::FromString(Str));
+             W->SetColorAndOpacity(Hundredths > 0 ? ColdSteelUI::Success : Hundredths < 0 ? ColdSteelUI::Danger : ColdSteelUI::TextTertiary);
+         };
++        for(const auto& Bonus:{TotalBonusText,MaterialBonusText,SkillBonusText})
++            if(Bonus.IsValid())Bonus->SetVisibility(Rec->IsBackpack()?EVisibility::Collapsed:EVisibility::HitTestInvisible);
++        if(!Rec->IsBackpack())
++        {
++            SetBonusText(TotalBonusText, TEXT("当前加成"), Sys->MaterialBonus() + Sys->SkillBonus());
++            SetBonusText(MaterialBonusText,Rec->UsesLeather()?TEXT("材质"):TEXT("面料"),Sys->MaterialBonus());
++            SetBonusText(SkillBonusText, TEXT("裁剪"), Sys->SkillBonus());
++        }
+
+         SetText(CoverageText, FString::Printf(TEXT("覆盖 %.0f%% / ≥%.0f%%"),
+             Sys->Coverage() * 100.0, Sys->Settings().RequiredCoverage * 100.0));
+diff --git a/Source/FPSGAME/UI/ColdSteelInventoryPresentation.cpp b/Source/FPSGAME/UI/ColdSteelInventoryPresentation.cpp
+--- a/Source/FPSGAME/UI/ColdSteelInventoryPresentation.cpp
++++ b/Source/FPSGAME/UI/ColdSteelInventoryPresentation.cpp
+@@ -13,6 +13,9 @@
+ #include "../Items/FoodSpoilage.h"
+ #include "../Items/FPSPotionUseComponent.h"
+ #include "../WorldGeneration/NewPlayerTutorialSubsystem.h"
++#include "../Tasks/CarpenterApprenticeship.h"
++#include "../Tasks/BlacksmithApprenticeship.h"
++#include "../Items/EquipmentPlans.h"
+ #include "GunsmithUIStyle.h"
+ #include "../Weapons/GunsmithSystem.h"
+ #include "Engine/GameInstance.h"
+@@ -169,6 +172,12 @@
+         ? UNewPlayerTutorialSubsystem::GetInventoryHighlightMode(GetWorld())
+         : NewPlayerTutorial::EInventoryHighlightMode::None;
+     const float TutPulse=0.55f+0.45f*FMath::Sin(GlintSeconds*4.5f);
++    const TCHAR* LessonScroll=nullptr;
++    if(!bWarehouse&&TutHighlight==NewPlayerTutorial::EInventoryHighlightMode::None)
++    {
++        if(CarpenterApprenticeship::HighlightScroll(Model))LessonScroll=CarpenterApprenticeship::StaffPlan;
++        else if(BlacksmithApprenticeship::HighlightScroll(Model))LessonScroll=EquipmentPlans::Steel;
++    }
+     const FLinearColor TutGoldEdge=FMath::Lerp(ColdSteelUI::HUDGold,ColdSteelUI::HUDGoldLight,TutPulse);
+     const FLinearColor TutGoldFill(ColdSteelUI::HUDGold.R,ColdSteelUI::HUDGold.G,ColdSteelUI::HUDGold.B,0.09f+0.11f*TutPulse);
+     auto Item=[&](const FColdSteelItem& I,float X,float Y,float W,float H,bool Name,bool Hotbar=false,int32 GearSlot=-1){
+@@ -177,7 +186,8 @@
+         const bool bMountTack=bHighlightMountTack && Name && StableHorseGear::SlotOf(I.Definition)!=INDEX_NONE;
+         const bool bTutSword=(TutHighlight==NewPlayerTutorial::EInventoryHighlightMode::EquipGreatsword)&&Name&&I.Definition==NewPlayerTutorial::GiftWeaponId;
+         const bool bTutPotion=(TutHighlight==NewPlayerTutorial::EInventoryHighlightMode::BagPotion||TutHighlight==NewPlayerTutorial::EInventoryHighlightMode::DragPotionToQuickbar)&&Name&&UFPSPotionUseComponent::IsPotion(I.Definition);
+-        const bool bTutItem=bTutSword||bTutPotion;
++        const bool bTutPlan=LessonScroll&&Name&&I.Definition==LessonScroll;
++        const bool bTutItem=bTutSword||bTutPotion||bTutPlan;
+         const FVector2f CardMin(X+1,Y+1),CardMax(X+W-1,Y+H-1);
+         const float Stroke=bTutItem?(2.2f+0.5f*TutPulse):(SelectedItem?2.f:(bMountTack?1.5f:1.f));
+         const float CardRadius=FMath::Min(ColdSteelUI::InventoryItemRadius,FMath::Min(W-2,H-2)*.5f);
+@@ -294,7 +304,12 @@
+         if(bTutItem)
+         {
+             DrawCard(TutGoldFill,FLinearColor::Transparent,3);
+-            if(I.Width>=2)
++            if(bTutPlan&&W>=30)
++            {
++                Box(X+(W-29)*.5f,Y+3,29,15,FLinearColor::FromSRGBColor(FColor(26,21,13,240)),TutGoldEdge,3,1,3);
++                Label(TEXT("右键"),X+(W-22)*.5f,Y+3.5f,10,ColdSteelUI::HUDGoldLight,24,ETextWeight::SemiBold);
++            }
++            else if(I.Width>=2)
+             {
+                 const FString Tag=bTutSword?TEXT("装备"):(TutHighlight==NewPlayerTutorial::EInventoryHighlightMode::BagPotion?TEXT("右键"):TEXT("拖拽"));
+                 Box(X+W-34,Y+3,31,15,FLinearColor::FromSRGBColor(FColor(26,21,13,240)),TutGoldEdge,3,1,3);
+diff --git a/Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp b/Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp
+--- a/Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp
++++ b/Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp
+@@ -1,4 +1,9 @@
+ #include "ColdSteelPickup.h"
++#include "Misc/FileHelper.h"
++#include "Misc/Paths.h"
++#include "Serialization/JsonSerializer.h"
++#include "../Items/EquipmentPlans.h"
++#include "../Items/ModificationPlans.h"
+ #include "../Movement/StableHorseGear.h"
+ #include "../Items/PotionVisuals.h"
+ #include "../Items/CampfireFoodCatalog.h"
+@@ -15,9 +20,71 @@
+ #include "Engine/StaticMesh.h"
+ #include "Materials/MaterialInterface.h"
+
++namespace
++{
++    // Read only the dimensions measured from the saved meshes. All of these drops
++    // already use a separate authoritative UBoxComponent, never mesh collision.
++    bool FolioServerBox(const FColdSteelItem& Item,bool IsScroll,FVector& Out)
++    {
++        if(!IsScroll&&Item.Definition!=TEXT("engineering_materials")&&
++           Item.Definition!=TEXT("equipment_blueprint_book")&&Item.Definition!=TEXT("ue_alchemy_spellbook")&&
++           Item.Definition!=TEXT("ue_tactical_magazine_belt")&&Item.Definition!=TEXT("ue_arcane_conduit_belt")&&
++           Item.Definition!=TEXT("ue_melee_combat_belt")&&Item.Definition!=TEXT("ue_leather_quiver_belt"))return false;
++        static const TMap<FString,FVector> Boxes=[]()
++        {
++            TMap<FString,FVector> Result;
++            FString Raw;TSharedPtr<FJsonObject> Root;
++            if(!FFileHelper::LoadFileToString(Raw,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData/folio-pickup-bounds.json")))||
++               !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Raw),Root)||!Root)return Result;
++            for(const auto& Pair:Root->Values)
++            {
++                const TArray<TSharedPtr<FJsonValue>>* Axis=nullptr;
++                if(!Pair.Value->TryGetArray(Axis)||!Axis||Axis->Num()!=3)continue;
++                FVector B((*Axis)[0]->AsNumber(),(*Axis)[1]->AsNumber(),(*Axis)[2]->AsNumber());
++                if(!B.ContainsNaN()&&B.GetMin()>=1.&&B.GetMax()<100.)Result.Add(FString(*Pair.Key),B);
++            }
++            return Result;
++        }();
++        const auto* B=Boxes.Find(IsScroll?FString(TEXT("woven_scroll")):Item.Definition);
++        if(!B)return false;
++        Out=*B;
++        return true;
++    }
++
++    // Use definition identity: enchantments of every rarity share a blue cord.
++    // Existing saved instances can still carry the pre-colour scroll snapshot.
++    const TCHAR* ScrollBandMaterial(const FColdSteelItem& Item)
++    {
++        const FString& Id=Item.Definition;
++        if(EquipmentPlans::IsPlan(Id))return EquipmentPlans::Dye;
++        if(ModificationPlans::IsPlan(Id))
++        {
++            const FString Tier=ColdSteelInventory::Text(Item,TEXT("modification_tier"));
++            return Tier==TEXT("legendary")?ModificationPlans::LegendaryDye:ModificationPlans::SpecialDye;
++        }
++        if(Id.StartsWith(TEXT("enchant_scroll_")))
++            return TEXT("/Game/Items/MagicScroll/Woven/MI_EnchantBlue.MI_EnchantBlue");
++        if(Id==TEXT("mod_blueprint_special"))
++            return ModificationPlans::SpecialDye;
++        if(Id==TEXT("mod_blueprint_legendary")||Id==TEXT("siege_blueprint_insulated_oil_pack"))
++            return ModificationPlans::LegendaryDye;
++        return nullptr;
++    }
++}
++
+ bool AColdSteelPickup::BuildConsumable(const FColdSteelItem& Item)
+ {
+     const FString& Id=Item.Definition;
++    if(GetNetMode()==NM_DedicatedServer)
++    {
++        FVector Size;
++        if(FolioServerBox(Item,ScrollBandMaterial(Item)!=nullptr,Size))
++        {
++            Body->SetBoxExtent(Size);
++            Mesh->SetStaticMesh(nullptr);
++            return true;
++        }
++    }
+     static const TSet<FString> TieredLeathers = {
+         TEXT("leather_t1"), TEXT("leather_t2"), TEXT("leather_t3"), TEXT("leather_t4")
+     };
+@@ -185,7 +252,7 @@
+         Body->SetBoxExtent((Bounds.BoxExtent*Scale).ComponentMax(FVector(6.f)));
+         return true;
+     }
+-    if(Id==TEXT("astral_orrery_core")||Id==TEXT("golden_high_energy_crystal_block")||
++    if(Id==TEXT("astral_orrery_core")||Id==TEXT("equipment_blueprint_book")||Id==TEXT("engineering_materials")||Id==TEXT("golden_high_energy_crystal_block")||
+         Id==TEXT("ue_xm108_frag_grenade")||Id==TEXT("ue_m440_incendiary_grenade")||Id==TEXT("ue_m84x_stun_grenade")||
+         Id==TEXT("baguette_bread")||Id==TEXT("bread")||Id==TEXT("soda_can")||Id==TEXT("beer_dalishi")||CampfireFood::Contains(Id)||bDocumentCollectible||bMaintenanceCollectible||bServerCollectible||bAlchemyMaterial||bIncinerationCollectible||bLivingCollectible||bWoodCore||bCavernForageMushroom)
+     {
+@@ -198,7 +265,8 @@
+         return true;
+     }
+     const bool bMaterial=Id==TEXT("enhancement_stone")||Id==TEXT("magic_dust");
+-    const bool bScroll=Id.StartsWith(TEXT("enchant_scroll_"));
++    const TCHAR* BandMaterial=ScrollBandMaterial(Item);
++    const bool bScroll=BandMaterial!=nullptr;
+     const bool bHealthPotion=Id==TEXT("hp_potion")||Id.StartsWith(TEXT("hp_potion_"));
+     const bool bManaPotion=Id==TEXT("mp_potion")||Id.StartsWith(TEXT("mp_potion_"));
+     const bool bUtilityElixir=Id==TEXT("stamina_elixir")||Id==TEXT("purify_elixir")||Id==TEXT("focus_elixir");
+@@ -225,13 +293,20 @@
+         return true;
+     }
+     if(!bMaterial&&!bScroll)return false;
+-    const FString Path=bScroll?TEXT("/Game/Items/MagicScroll/magic_scroll/SM_magic_scroll.SM_magic_scroll"):FString::Printf(TEXT("/Game/Items/EnhancementMaterials/%s/SM_%s.SM_%s"),*Id,*Id,*Id);
++    // Item-only geometry. The camp table decoration keeps its original mesh and UVs.
++    const FString Path=bScroll?TEXT("/Game/Items/MagicScroll/Woven/SM_WovenScroll.SM_WovenScroll"):FString::Printf(TEXT("/Game/Items/EnhancementMaterials/%s/SM_%s.SM_%s"),*Id,*Id,*Id);
+     auto* Asset=LoadObject<UStaticMesh>(nullptr,*Path);
+     if(!Asset){UE_LOG(LogTemp,Error,TEXT("ConsumablePickup: missing %s"),*Path);return false;}
+     const FBoxSphereBounds Bounds=Asset->GetBounds();
+     const float Height=bScroll?24.f:Id==TEXT("enhancement_stone")?14.f:16.f;
+     const float Scale=Height/FMath::Max(2.f*Bounds.BoxExtent.Z,.01f);
++    Mesh->EmptyOverrideMaterials();
+     Mesh->SetStaticMesh(Asset);Mesh->SetRelativeScale3D(FVector(Scale));Mesh->SetRelativeLocation(-Bounds.Origin*Scale);
++    if(bScroll)
++    {
++        if(auto* Band=LoadObject<UMaterialInterface>(nullptr,BandMaterial))
++            Mesh->SetMaterial(0,Band);
++    }
+     Body->SetBoxExtent((Bounds.BoxExtent*Scale).ComponentMax(FVector(1.f)));
+     UE_LOG(LogTemp,Display,TEXT("ConsumablePickup: %s mesh=%s extent=%s"),*Id,*Path,*Body->GetUnscaledBoxExtent().ToString());
+     return true;
+diff --git a/Source/FPSGAME/UI/ColdSteelWorldInteraction.cpp b/Source/FPSGAME/UI/ColdSteelWorldInteraction.cpp
+--- a/Source/FPSGAME/UI/ColdSteelWorldInteraction.cpp
++++ b/Source/FPSGAME/UI/ColdSteelWorldInteraction.cpp
+@@ -44,6 +44,7 @@
+ #include "../Dungeons/DungeonRandomEventNode.h"
+ #include "../Dungeons/MineCavernBoleteCluster.h"
+ #include "../Dungeons/MineCavernRewardChest.h"
++#include "../Items/EquipmentPlans.h"
+ #include "../Production/ProductionResource.h"
+ #include "Components/InstancedStaticMeshComponent.h"
+ #include "Components/StaticMeshComponent.h"
+@@ -1196,6 +1197,11 @@
+             Hint.bMetaGold=true;
+             return Hint;
+         }
++        const UGameInstance* GI=Target->GetWorld()?Target->GetWorld()->GetGameInstance():nullptr;
++        const UColdSteelStatusModel* OwnerProfile=GI?GI->GetSubsystem<UColdSteelStatusModel>():nullptr;
++        const bool bPlanClaimed=OwnerProfile&&OwnerProfile->ProfileView().CampfireWorldReceipts.Contains(EquipmentPlans::MineReceipt);
++        Hint.ActionMeta=bPlanClaimed?TEXT("首领战利品"):TEXT("含首通图纸 · 魔晶双手剑");
++        Hint.bMetaGold=!bPlanClaimed;
+         return Hint;
+     }
+     if(IsTreasureChest(Target))
+diff --git a/Source/FPSGAME/Dungeons/MineCavernRewardChest.cpp b/Source/FPSGAME/Dungeons/MineCavernRewardChest.cpp
+--- a/Source/FPSGAME/Dungeons/MineCavernRewardChest.cpp
++++ b/Source/FPSGAME/Dungeons/MineCavernRewardChest.cpp
+@@ -601,6 +601,13 @@
+         //   - First clear guaranteed: Magic Crystal Greatsword craft plan (spotlight center drop)
+         //   - Always: 2x forging alloy blank + 5x enhancement stone + 200x magic dust
+         //   - 50% roll: Rune Sword / Runebound Warhammer craft plan (prioritizes unlearned)
++        if (!Model->ProfileView().CampfireWorldReceipts.Contains(EquipmentPlans::MineReceipt)
++            && Model->ItemDefinitions().Contains(EquipmentPlans::Crystal))
++        {
++            PhysicalPairs.Emplace(EquipmentPlans::Crystal, 1);
++            WorldReceipt = EquipmentPlans::MineReceipt;
++            bDroppingFirstClearPlan = true;
++        }
+
+         BonusPlanId = RollR12BonusWeaponPlan(
+             LootSeed, Model->ProfileView().DesignFolioEntries, &Model->ItemDefinitions());

@@ -77,6 +77,7 @@ public:
     void ReleasePreview(bool Final = true);
     void CancelInteraction();
     bool IsReaderOpen() const { return !bClosed; }
+    bool HandleCloseShortcut(const FKey& Key, bool bRepeat);
     bool GetActiveHoverRect(const FVector2D& HostSize, FVector2D& OutMin, FVector2D& OutMax, bool& bOutIsBookmark) const;
 
     DECLARE_DELEGATE_OneParam(FOnCookRecipeRequested, FName);
@@ -85,6 +86,7 @@ public:
     FOnReaderClosed OnReaderClosed;
 
 protected:
+    void ConfigurePrintedBook(TSharedRef<const FPrintedManual> Book);
     virtual void NativeOnInitialized() override;
     virtual TSharedRef<SWidget> RebuildWidget() override;
     virtual void NativeTick(const FGeometry& Geometry, float Delta) override;
@@ -100,6 +102,8 @@ protected:
 
 private:
     friend class UCookingManualFlowAuditCommandlet;
+    void StartPreview();
+    FString ReaderTitle() const;
     void Loaded();
     void ReleaseCachedPreview();
     void FrameBook();
@@ -112,6 +116,7 @@ private:
     FCookingManualView ReaderView(int32 Page) const;
     void RebuildIndexEntries();
     void OnModelChanged();
+    void UpdatePointerHover(const FGeometry& Geometry, const FVector2D& ScreenPosition);
     void BeginReaderDrag();
     void UpdateBookmarks();
     void UpdateActionStrip();
@@ -151,6 +156,7 @@ private:
     TSharedPtr<SWidget> CookActionWrap;
 
     struct FReaderPage { int32 Chapter = INDEX_NONE; int32 Spread = 0; };
+    TSharedPtr<const FPrintedManual> PrintedBook;
     TArray<FCookingRecipe> Chapters;
     TArray<FReaderPage> Contents;
     TArray<FCookingManualContentsEntry> IndexEntries;

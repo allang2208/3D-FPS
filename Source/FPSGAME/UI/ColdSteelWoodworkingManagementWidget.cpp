@@ -1,4 +1,6 @@
 #include "ColdSteelWoodworkingManagementWidget.h"
+#include "../Items/EquipmentPlans.h"
+#include "../Tasks/CarpenterApprenticeship.h"
 #include "ColdSteelTextToolTip.h"
 #include "../Development/DevelopmentTuningSubsystem.h"
 #include "ColdSteelForgeBoard.h"
@@ -45,8 +47,9 @@ void SetText(UTextBlock* Widget,const FString& Value)
 {if(Widget&&Widget->GetText().ToString()!=Value)Widget->SetText(FText::FromString(Value));}
 }
 void UColdSteelWoodworkingManagementWidget::Configure(UColdSteelWoodworkingWidget* Owner)
-{OwnerWidget=Owner;bMaterialsDirty=true;Refresh();}
-bool UColdSteelWoodworkingManagementWidget::IsRecipeMenuOpen() const {return (RecipeChoice&&RecipeChoice->IsOpen())||(CoreChoice&&CoreChoice->IsOpen());}
+{OwnerWidget=Owner;SeenPlanRevision=INDEX_NONE;bMaterialsDirty=true;Refresh();}
+bool UColdSteelWoodworkingManagementWidget::IsRecipeMenuOpen() const
+{return (RecipeChoice&&RecipeChoice->IsOpen())||(CoreChoice&&CoreChoice->IsOpen())||(LeatherChoice&&LeatherChoice->IsOpen());}
 const FColdSteelCraftingRecipe* UColdSteelWoodworkingManagementWidget::Recipe() const
 {
     const auto* Pattern=System?System->Pattern():nullptr;
@@ -144,30 +147,36 @@ void UColdSteelWoodworkingManagementWidget::NativeOnInitialized()
     Scroll=WidgetTree->ConstructWidget<UColdSteelScrollBox>();Scroll->SetConsumeMouseWheel(EConsumeMouseWheel::Always);ColdSteelUI::ConfigureGoldScrollBox(Scroll,6/Scale);Stack->AddChildToVerticalBox(Scroll)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
     Body=WidgetTree->ConstructWidget<UBorder>();Body->SetBrushColor(FLinearColor::Transparent);Scroll->AddChild(Body);
     auto* Content=WidgetTree->ConstructWidget<UVerticalBox>();Body->SetContent(Content);
+    auto* Coach=Text(TEXT(""),15,false,true);
+    Coach->SetAutoWrapText(true);
+    Coach->SetColorAndOpacity(ColdSteelUI::HUDGoldLight);
+    Coach->SetVisibility(ESlateVisibility::Collapsed);
+    LessonHint=Coach;
+    Space(Content->AddChildToVerticalBox(Coach),FMargin(6,4,6,10));
     auto* RecipeCard=Card(Content);
     auto* RecipeCaption=Text(TEXT("配方 · 工件"),12);RecipeCaption->SetColorAndOpacity(ColdSteelUI::TextTertiary);Space(RecipeCard->AddChildToVerticalBox(RecipeCaption),FMargin(0,0,0,4));
     RecipeTitle=Text(TEXT("—"),16,false,true);Space(RecipeCard->AddChildToVerticalBox(RecipeTitle),FMargin(0,0,0,8));
     RecipeChoice=WidgetTree->ConstructWidget<UComboBoxString>();
     RecipeChoice->OnGenerateWidgetEvent.BindDynamic(this,&ThisClass::GenerateRecipeOption);
     auto* Craft=GetGameInstance()->GetSubsystem<UColdSteelCraftingSystem>();
-    for(const auto& Pattern:System->Patterns())
-    {
-        const auto* Entry=Craft->Find(Pattern.CraftRecipe);
-        RecipeChoice->AddOption(Entry?ColdSteelInventory::Text(Model->CreateItem(Entry->Output),TEXT("name")):Pattern.Name);
-    }
     RecipeChoice->OnSelectionChanged.AddDynamic(this,&ThisClass::HandleRecipeSelected);
     ColdSteelToolTip::Set(*RecipeChoice, FText::FromString(TEXT("选择木工配方；当前工件需领取或废弃后才能更换。")));
     auto* ChoiceSize=WidgetTree->ConstructWidget<USizeBox>();ChoiceSize->SetContent(RecipeChoice);ButtonSizes.Add(ChoiceSize);
     Space(RecipeCard->AddChildToVerticalBox(ChoiceSize),FMargin(0,0,0,8));
-    auto* CoreCaption=Text(TEXT("木芯 · 材质保底"),12);CoreCaption->SetColorAndOpacity(ColdSteelUI::TextTertiary);
+    CoreCaption=Text(TEXT("材质保底"),12);CoreCaption->SetColorAndOpacity(ColdSteelUI::TextTertiary);
     Space(RecipeCard->AddChildToVerticalBox(CoreCaption),FMargin(0,4,0,4));
     CoreChoice=WidgetTree->ConstructWidget<UComboBoxString>();
     CoreChoice->OnGenerateWidgetEvent.BindDynamic(this,&ThisClass::GenerateRecipeOption);
-    for(const auto& Core:System->Cores())CoreChoice->AddOption(FString::Printf(TEXT("%s · 保底 %+.0f%%"),*Core.Name,Core.Bonus*100));
     CoreChoice->OnSelectionChanged.AddDynamic(this,&ThisClass::HandleCoreSelected);
-    ColdSteelToolTip::Set(*CoreChoice, FText::FromString(TEXT("每件额外投入木芯 ×1。原木芯可用 2 木材在普通工作台制作；其他木芯来自探索物资。开工后本件材质锁定。")));
     auto* CoreSize=WidgetTree->ConstructWidget<USizeBox>();CoreSize->SetContent(CoreChoice);ButtonSizes.Add(CoreSize);
     Space(RecipeCard->AddChildToVerticalBox(CoreSize),FMargin(0,0,0,4));
+    LeatherChoice=WidgetTree->ConstructWidget<UComboBoxString>();
+    LeatherChoice->OnGenerateWidgetEvent.BindDynamic(this,&ThisClass::GenerateRecipeOption);
+    LeatherChoice->OnSelectionChanged.AddDynamic(this,&ThisClass::HandleLeatherSelected);
+    ColdSteelToolTip::Set(*LeatherChoice,FText::FromString(TEXT("皮革任选 1 张。初级至特级分别增加 0、1、2、3 个百分点，与金属锭加成相加。")));
+    LeatherSize=WidgetTree->ConstructWidget<USizeBox>();LeatherSize->SetContent(LeatherChoice);ButtonSizes.Add(LeatherSize);
+    LeatherSize->SetVisibility(ESlateVisibility::Collapsed);
+    Space(RecipeCard->AddChildToVerticalBox(LeatherSize),FMargin(0,0,0,4));
     CoreInfo=Text(TEXT(""),12);CoreInfo->SetAutoWrapText(true);CoreInfo->SetColorAndOpacity(ColdSteelUI::TextSecondary);
     Space(RecipeCard->AddChildToVerticalBox(CoreInfo),FMargin(0,0,0,8));
     Materials=Text(TEXT("所需材料"),14,false,true);Space(RecipeCard->AddChildToVerticalBox(Materials),FMargin(0,0,0,4));
@@ -246,7 +255,7 @@ void UColdSteelWoodworkingManagementWidget::RefreshProductPreview()
     // Older unclaimed jobs use the same saved score that Claim applies on authority.
     if(HasJob&&Job.bFinished&&Job.bPassed)ColdSteelWoodQuality::Apply(Item,Job);
     else if(!HasJob||Job.QualityVersion>=ColdSteelWoodQuality::Version)
-        ColdSteelWoodQuality::Apply(Item,0,System->MaterialBonus(),System->Core(),ColdSteelWoodQuality::Version);
+        ColdSteelWoodQuality::Apply(Item,0,System->MaterialBonus(),System->Core(),ColdSteelWoodQuality::Version,System->Leather());
     Board->Configure(nullptr,ProductImages.FindRef(ColdSteelInventory::Text(Item,TEXT("ue_icon"))));
     const auto Data=Item.Data.IsEmpty()?FColdSteelTooltipContent{}:
         BuildColdSteelItemTooltip(Item,Model,GetGameInstance()->GetSubsystem<UGunsmithSystem>());
@@ -305,6 +314,8 @@ void UColdSteelWoodworkingManagementWidget::UpdateScale()
     ItemStyle.SetInactiveBrush(ItemStyle.ActiveBrush);RecipeChoice->SetItemStyle(ItemStyle);
     CoreChoice->SetWidgetStyle(ComboStyle);CoreChoice->SetItemStyle(ItemStyle);
     CoreChoice->SetContentPadding(FMargin(22/Scale,4/Scale,10/Scale,4/Scale));CoreChoice->SetMaxListHeight(240/Scale);
+    LeatherChoice->SetWidgetStyle(ComboStyle);LeatherChoice->SetItemStyle(ItemStyle);
+    LeatherChoice->SetContentPadding(FMargin(22/Scale,4/Scale,10/Scale,4/Scale));LeatherChoice->SetMaxListHeight(240/Scale);
     // Symmetric padding keeps the two visible halves equally wide.
     if(auto* LeftSlot=Cast<UHorizontalBoxSlot>(Board->Slot))LeftSlot->SetPadding(FMargin(0,0,4/Scale,0));
     PreviewParameterSlot->SetPadding(FMargin(4/Scale,0,0,0));
@@ -335,25 +346,69 @@ void UColdSteelWoodworkingManagementWidget::Refresh()
 {
     using ColdSteelWoodManagementPresentation::SetText;
     auto* Owner=OwnerWidget.Get();if(!System||!Model||!ActionButton||!Owner)return;
+    const int32 PlanRevision=EquipmentPlans::PickerRevision(Model);
+    if(SeenPlanRevision!=PlanRevision)
+    {
+        SeenPlanRevision=PlanRevision;
+        VisiblePlans.Reset();
+        RecipeChoice->ClearOptions();
+        auto* PlanCraft=GetGameInstance()->GetSubsystem<UColdSteelCraftingSystem>();
+        for(const auto& Choice:System->Patterns())
+        {
+            if(!EquipmentPlans::Knows(Model,Choice.CraftRecipe))continue;
+            const auto* Entry=PlanCraft->Find(Choice.CraftRecipe);
+            VisiblePlans.Add(Choice.Id);
+            RecipeChoice->AddOption(Entry?ColdSteelInventory::Text(Model->CreateItem(Entry->Output),TEXT("name")):Choice.Name);
+        }
+        bMaterialsDirty=true;
+    }
     const auto& Job=System->Job();const bool Pending=System->HasPendingJob();
     const bool Free=Pending?Job.bMaterialsWaived:UDevelopmentTuningSubsystem::IsFreeCrafting(Model);
     const auto* Pattern=System->Pattern();const auto* Recipe=this->Recipe();
     const FName PatternId=Pattern?Pattern->Id:NAME_None;
     const bool Preparing=Owner->IsPreparingProject(),Busy=System->TransactionPending(),InputReady=Owner->ManagementInputReady();
     const bool NeedsSettlement=Pending&&!Job.bFinished&&(System->State()==EWoodworkingPhase::Complete||System->State()==EWoodworkingPhase::Failed);
+    const FName LeatherId=System->Leather();
+    if(ObservedLeather!=LeatherId){ObservedLeather=LeatherId;bMaterialsDirty=true;}
     if(ObservedCore!=System->Core()||ObservedPattern!=PatternId||ObservedJobId!=Job.Id||bObservedFinished!=Job.bFinished||bObservedBusy!=Busy||bObservedFree!=Free||ObservedPhase!=uint8(System->State()))
     {ObservedCore=System->Core();ObservedPattern=PatternId;ObservedJobId=Job.Id;bObservedFinished=Job.bFinished;bObservedBusy=Busy;bObservedFree=Free;ObservedPhase=uint8(System->State());bMaterialsDirty=true;}
     if(bMaterialsDirty)
     {
         RefreshProductPreview();
+        const bool Metal=System->UsesMetal();
+        const bool Paired=System->UsesLeather();
+        if(!CoreChoice->GetOptionCount()||bShowingMetals!=Metal||bShowingLeather!=Paired)
+        {
+            bShowingMetals=Metal;bShowingLeather=Paired;
+            LeatherSize->SetVisibility(Paired?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
+            LeatherChoice->ClearOptions();
+            if(Paired)for(const auto& L:System->Leathers())
+                LeatherChoice->AddOption(FString::Printf(TEXT("%s ×1 · 皮革 %+.0f%%"),*L.Name,L.Bonus*100));
+            CoreChoice->ClearOptions();
+            for(const auto& Choice:System->Cores())
+                CoreChoice->AddOption(Paired?FString::Printf(TEXT("%s ×4 · 金属 %+.1f%%"),*Choice.Name,Choice.Bonus*100):
+                    FString::Printf(TEXT("%s · 保底 %+.0f%%"),*Choice.Name,Choice.Bonus*100));
+            SetText(CoreCaption,Paired?TEXT("金属锭 ＋ 皮革 · 材质保底"):Metal?TEXT("金属锭 · 材质保底"):TEXT("木芯 · 材质保底"));
+            ColdSteelToolTip::Set(*CoreChoice,FText::FromString(Paired?
+                TEXT("4 块金属锭须选同一种。金属最多提供 7%，皮革最多提供 3%，开工后锁定选材。"):Metal?
+                TEXT("金属锭须选同一种。所选金属决定材质保底，无需木芯。开工后锁定材质。"):
+                TEXT("每件投入木芯 ×1。原木芯可用 2 木材在普通工作台制作，其他木芯来自探索物资。开工后锁定材质。")));
+        }
+        if(Paired)
+        {
+            const int32 LeatherIndex=System->Leathers().IndexOfByPredicate([LeatherId](const auto& L){return L.Id==LeatherId;});
+            if(LeatherChoice->GetSelectedIndex()!=LeatherIndex)LeatherChoice->SetSelectedIndex(LeatherIndex);
+        }
         const int32 CoreIndex=System->Cores().IndexOfByPredicate([this](const auto& C){return C.Id==System->Core();});
         if(CoreChoice->GetSelectedIndex()!=CoreIndex)CoreChoice->SetSelectedIndex(CoreIndex);
-        SetText(CoreInfo,Pending&&Job.QualityVersion<ColdSteelWoodQuality::Version?TEXT("旧工件 · 保留原工艺规则，无需补投木芯"):
-            FString::Printf(TEXT("木芯保底 %+.0f%% · 加工最高 +15%% · 成品最高 %+.0f%%"),System->MaterialBonus()*100,(System->MaterialBonus()+.15)*100));
-        const int32 Index=System->Patterns().IndexOfByPredicate([PatternId](const auto& P){return P.Id==PatternId;});
+        SetText(CoreInfo,Paired?
+            FString::Printf(TEXT("合计保底 %+.1f%% · 加工最高 +15%% · 双防最高 %+.1f%%"),System->MaterialBonus()*100,(System->MaterialBonus()+.15)*100):
+            Pending&&Job.QualityVersion<ColdSteelWoodQuality::Version?TEXT("旧工件 · 保留原工艺规则，无需补投木芯"):
+            FString::Printf(TEXT("%s保底 %+.0f%% · 加工最高 +15%% · 成品最高 %+.0f%%"),Metal?TEXT("金属锭"):TEXT("木芯"),System->MaterialBonus()*100,(System->MaterialBonus()+.15)*100));
+        const int32 Index=VisiblePlans.IndexOfByKey(PatternId);
         if(RecipeChoice->GetSelectedIndex()!=Index)RecipeChoice->SetSelectedIndex(Index);
         const FString ProductName=ColdSteelInventory::Text(Pending?Job.Item:Recipe?Model->CreateItem(Recipe->Output):FColdSteelItem{},TEXT("name"));
-        SetText(RecipeTitle,Pending?Job.Name:Recipe?FString::Printf(TEXT("%d / %d · %s"),Index+1,System->Patterns().Num(),*ProductName):TEXT("配方未就绪"));
+        SetText(RecipeTitle,Pending?Job.Name:Recipe?FString::Printf(TEXT("%d / %d · %s"),Index+1,VisiblePlans.Num(),*ProductName):TEXT("配方未就绪"));
         TArray<FColdSteelCraftingInput> DisplayInputs;
         if(Pending)
         {
@@ -395,13 +450,13 @@ void UColdSteelWoodworkingManagementWidget::Refresh()
             Reason=Job.bMaterialsWaived?TEXT("本轮免材料制作 · 废弃不返料"):Returned.IsEmpty()?TEXT("废弃返还：无（各项材料折半不足 1 个）"):TEXT("废弃返还至背包：")+FString::Join(Returned,TEXT("、"));
         }
         SetText(RefundPreview,Pending?((Job.bFinished&&Job.bPassed)||Job.Result.IsEmpty()?Reason:Job.Result+TEXT("\n")+Reason):TEXT(""));
-        SetText(RulesText,Pattern?Pattern->Instructions+FString::Printf(TEXT("\nQ / E 每次 1° · Shift + Q / E 每次 0.25° · Ctrl + Z 撤销，最多 %d 次\n调整时暂停计时，关键连接必须完整；达到清除目标且损伤不超限才能领取成品。\n新工件：木芯保底 0～10%%，加工 0～15%%，合计最高 +25%%；旧工件保留原规则。弓修正物理伤害，法杖修正本件魔法攻击，盾牌修正物理与魔法防御。\nEsc 或“暂停并返回”保留进度；“结束并返回”按当前进度结算。"),System->Settings().UndoLimit):TEXT("暂无加工说明"));
+        SetText(RulesText,Pattern?Pattern->Instructions+FString::Printf(TEXT("\nQ / E 每次 1° · Shift + Q / E 每次 0.25° · Ctrl + Z 撤销，最多 %d 次\n调整时暂停计时，关键连接必须完整；达到清除目标且损伤不超限才能领取成品。\n材质保底 0～10%%，加工 0～15%%，合计最高 +25%%。旧工件保留原规则。弓修正物理伤害，法杖修正本件魔法攻击，盾牌修正物理与魔法防御。\nEsc 或“暂停并返回”保留进度；“结束并返回”按当前进度结算。"),System->Settings().UndoLimit):TEXT("暂无加工说明"));
         bMaterialsDirty=false;
     }
     RefundPreview->SetVisibility(Pending?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
     const bool Finished=Pending&&Job.bFinished;
     const FLinearColor QualityColor=ColdSteelCraftingResultStyle::ScoreColor(Job.Quality);
-    SetText(Stage,Preparing?TEXT("准备台面与木板"):NeedsSettlement?TEXT("加工已结束 · 等待保存结果"):Pending?(Job.bFinished?(Job.bPassed?TEXT("交付成品 · 已达标"):TEXT("加工结束 · 未达标")):TEXT("加工已暂停 · 进度保留")):TEXT("选择工件 · 准备加工"));
+    SetText(Stage,Preparing?TEXT("准备台面与工件"):NeedsSettlement?TEXT("加工已结束 · 等待保存结果"):Pending?(Job.bFinished?(Job.bPassed?TEXT("交付成品 · 已达标"):TEXT("加工结束 · 未达标")):TEXT("加工已暂停 · 进度保留")):TEXT("选择工件 · 准备加工"));
     Stage->SetColorAndOpacity(Finished?(Job.bPassed?QualityColor:ColdSteelUI::Danger):ColdSteelUI::TextPrimary);
     Stats->SetVisibility(Pending?ESlateVisibility::Collapsed:ESlateVisibility::HitTestInvisible);
     StatLegend->SetVisibility(Pending?ESlateVisibility::Collapsed:ESlateVisibility::HitTestInvisible);
@@ -440,14 +495,38 @@ void UColdSteelWoodworkingManagementWidget::Refresh()
     SetText(DiscardLabel,Finished?(Job.bPassed?TEXT("废弃成品"):TEXT("废弃工件")):TEXT("取消工件"));
     ActionButton->SetIsEnabled(InputReady&&!Preparing&&!Busy&&(Pending?(Job.bFinished?Job.bPassed:(NeedsSettlement||System->CanResume())):(bCanStart&&Owner->CanConfirmProject())));
     CoreChoice->SetIsEnabled(InputReady&&!Preparing&&!Busy&&System->CanSelect());
-    RecipeChoice->SetIsEnabled(InputReady&&!Preparing&&!Busy&&System->CanSelect()&&System->Patterns().Num()>1);
+    LeatherChoice->SetIsEnabled(bShowingLeather&&InputReady&&!Preparing&&!Busy&&System->CanSelect());
+    RecipeChoice->SetIsEnabled(InputReady&&!Preparing&&!Busy&&System->CanSelect()&&VisiblePlans.Num()>1);
     DiscardButton->SetIsEnabled(InputReady&&!Preparing&&!Busy&&Pending&&bCanDiscard);
     FString Reason;
-    if(Preparing)Reason=Owner->PresentationStatus().IsEmpty()?TEXT("正在准备台面与木板，准备完成后投入材料。"):Owner->PresentationStatus();
+    if(Preparing)Reason=Owner->PresentationStatus().IsEmpty()?TEXT("正在准备台面与工件，准备完成后投入材料。"):Owner->PresentationStatus();
     else if(Busy)Reason=TEXT("正在等待服务器结算…");
     else if(!Owner->PresentationStatus().IsEmpty())Reason=Owner->PresentationStatus();
     else if(Pending)Reason=System->Message();
     else Reason=StartReason;
+    if(auto* Coach=LessonHint.Get())
+    {
+        FString Guide;
+        if(CarpenterApprenticeship::GuideActive(Model)&&!Preparing&&!Busy)
+        {
+            if(CarpenterApprenticeship::NeedsSupplies(Model->ProfileView()))
+                Guide=TEXT("木工修炼 · 先找木匠领取剩余教学材料。");
+            else if(CarpenterApprenticeship::LessonStep(Model->ProfileView())==1)
+                Guide=TEXT("木工修炼 1/4 · 退出工作台，打开背包右键学习「制作图纸·学徒长杖」。");
+            else if(Pending&&Job.Recipe!=CarpenterApprenticeship::TargetRecipe)
+                Guide=TEXT("木工修炼 · 先处理台上的工件，再选择「学徒长杖」。");
+            else if(Pending&&Job.bFinished)
+                Guide=Job.bPassed?TEXT("木工修炼 4/4 · 点击「领取成品」，把学徒长杖放入背包。"):
+                    TEXT("木工修炼 · 本次未达标。废弃工件后可重新备料，已学配方保留。");
+            else if(Pending)Guide=NeedsSettlement?TEXT("木工修炼 · 点击「重试结算」保存结果。"):
+                TEXT("木工修炼 3/4 · 点击「继续加工」，接着完成切割。");
+            else if(!Pattern||Pattern->CraftRecipe!=CarpenterApprenticeship::TargetRecipe)
+                Guide=TEXT("木工修炼 2/4 · 展开配方列表，选择「学徒长杖」。");
+            else Guide=TEXT("木工修炼 2/4 · 木材 ×16、木芯 ×1。可选木匠赠送的原木芯，点击「开始加工」。");
+        }
+        SetText(Coach,Guide);
+        Coach->SetVisibility(Guide.IsEmpty()?ESlateVisibility::Collapsed:ESlateVisibility::HitTestInvisible);
+    }
     SetText(Status,Reason);
 }
 void UColdSteelWoodworkingManagementWidget::HandleAction()
@@ -487,13 +566,21 @@ void UColdSteelWoodworkingManagementWidget::HandleCoreSelected(FString Option,ES
         System->SelectCore(System->Cores()[Index].Id);
     bMaterialsDirty=true;Refresh();SetKeyboardFocus();
 }
+void UColdSteelWoodworkingManagementWidget::HandleLeatherSelected(FString Option,ESelectInfo::Type SelectionType)
+{
+    if(SelectionType==ESelectInfo::Direct||!System)return;
+    auto* Owner=OwnerWidget.Get();
+    if(Owner&&Owner->ManagementInputReady()&&!Owner->IsPreparingProject()&&System->UsesLeather())
+        System->SelectLeather(LeatherChoice->GetSelectedIndex()+1);
+    bMaterialsDirty=true;Refresh();SetKeyboardFocus();
+}
 void UColdSteelWoodworkingManagementWidget::HandleRecipeSelected(FString Option,ESelectInfo::Type SelectionType)
 {
     if(SelectionType==ESelectInfo::Direct||!System)return;
     auto* Owner=OwnerWidget.Get();if(!Owner)return;
-    const auto& Catalog=System->Patterns();const int32 Index=RecipeChoice->GetSelectedIndex();
+    const auto& Catalog=VisiblePlans;const int32 Index=RecipeChoice->GetSelectedIndex();
     if(!Owner->ManagementInputReady()||Owner->IsPreparingProject()||!System->CanSelect()||!Catalog.IsValidIndex(Index))
     {bMaterialsDirty=true;Refresh();return;}
-    Owner->SelectProject(Catalog[Index].Id);bMaterialsDirty=true;Refresh();SetKeyboardFocus();
+    Owner->SelectProject(Catalog[Index]);bMaterialsDirty=true;Refresh();SetKeyboardFocus();
 }
 FReply UColdSteelWoodworkingManagementWidget::NativeOnMouseButtonDown(const FGeometry&,const FPointerEvent&){return FReply::Handled();}

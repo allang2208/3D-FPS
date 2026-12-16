@@ -125,6 +125,7 @@ private:
     UPROPERTY(Transient) TObjectPtr<UTextBlock> StationTitle;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> ProgressTitle;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> StationFooter;
+    TWeakObjectPtr<UTextBlock> SmithLessonHint;
     FDelegateHandle ChangedHandle;
 
     UPROPERTY(Transient) TObjectPtr<UBackgroundBlur> Blur;

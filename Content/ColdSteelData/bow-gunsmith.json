@@ -664,7 +664,7 @@
       "traits": [
         {
           "icon": "special",
-          "text": "暴击伤害+50%"
+          "text": "暴击伤害+100%"
         },
         {
           "icon": "special",
@@ -672,7 +672,7 @@
         },
         {
           "icon": "special",
-          "text": "要害伤害+35%"
+          "text": "箭矢直击仅命中弱点时暴击"
         },
         {
           "icon": "mechanic",
@@ -685,7 +685,7 @@
       "traits": [
         {
           "icon": "special",
-          "text": "暴击伤害+50%"
+          "text": "暴击伤害+100%"
         },
         {
           "icon": "special",
@@ -693,7 +693,7 @@
         },
         {
           "icon": "special",
-          "text": "要害伤害+55%"
+          "text": "箭矢直击仅命中弱点时暴击"
         },
         {
           "icon": "mechanic",
@@ -1181,7 +1181,7 @@
       "traits": [
         {
           "icon": "special",
-          "text": "暴击伤害+50%"
+          "text": "暴击伤害+100%"
         },
         {
           "icon": "special",
@@ -1193,7 +1193,7 @@
         },
         {
           "icon": "special",
-          "text": "要害伤害+45%"
+          "text": "箭矢直击仅命中弱点时暴击"
         },
         {
           "icon": "mechanic",

@@ -1,0 +1,22 @@
+{
+  "batch": "EquipmentFolio20261216",
+  "movedFiles": 320,
+  "bytes": 143558310,
+  "counts": {
+    "disposable host intermediates and logs": 154,
+    "superseded commandlet log": 54,
+    "belt build log": 14,
+    "isolated armor audit only": 13,
+    "superseded by final-order-results.txt": 1,
+    "superseded proof set, masters retained": 51,
+    "superseded square prototype": 2,
+    "pre-woven review": 2,
+    "one-shot build wrapper or transient output": 29
+  },
+  "byDrive": {
+    "F:": 291,
+    "D:": 29
+  },
+  "verified": "SHA-256",
+  "manifestSHA256": "07D6A36A61F0D1941CF3458A7BC36C9A99595B6A43129D5342BDE1CCB37E739E"
+}

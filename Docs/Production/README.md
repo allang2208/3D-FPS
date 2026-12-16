@@ -1,5 +1,7 @@
 # FPSGAME 制作目录与功能索引
 
+装备图册、制作图纸、工匠教学、裁缝、背包及腰带的发布范围、退役清单和恢复条件见[装备图册发布记录](../Publication/EquipmentFolio20261216/README.md)。
+
 本轮装备恢复的制作配方、共享源码补丁与退役文件位置见[装备恢复与镜内成像](../Publication/EquipmentRecovery20261123/README.md)。
 
 丘陵村庄六店的制作配方、修女发束、工匠外观、家具占位、视距和临时宿主归档见[店铺交接与恢复](../Publication/VillageShops20261122/README.md)。

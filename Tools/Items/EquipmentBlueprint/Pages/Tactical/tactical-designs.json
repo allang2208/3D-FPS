@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "fabric_weight": 0.4,
+  "metal_weight": 0.3,
+  "leather_tiers": ["leather_t1","leather_t2","leather_t3","leather_t4"],
+  "sets": [
+    {
+      "id":"st6_tactical",
+      "name":"ST6 战术套装",
+      "pieces":["ue_st6_tactical_helmet","ue_st6_sleeves","ue_st6_tactical_pants","ue_hardknuckle_gloves","ue_st6_tactical_boots"]
+    },
+    {
+      "id":"modern_tactical",
+      "name":"现代战术套装",
+      "pieces":["ue_modern_tactical_helmet","ue_modern_kevlar_vest","ue_modern_tactical_pants","ue_modern_tactical_gloves","ue_modern_tactical_boots"]
+    },
+    {
+      "id":"heavy_tactical",
+      "name":"暗影重装战术套装",
+      "pieces":["ue_heavy_tactical_helmet","ue_heavy_tactical_vest","ue_heavy_tactical_pants","ue_heavy_tactical_gloves","ue_heavy_tactical_boots"]
+    }
+  ],
+  "belt":"ue_tactical_magazine_belt"
+}

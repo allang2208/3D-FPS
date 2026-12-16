@@ -67,6 +67,7 @@ void UDevelopmentPanelWidget::BuildTuningPage(UVerticalBox* Page)
         {EDevelopmentTuningOption::NoAbilityCooldown, TEXT("魔法／技能无 CD"), TEXT("清除现有冷却，施放后不再等待 CD；保留施法动作与飞行过程。"), TEXT("DevelopmentNoCooldown")},
         {EDevelopmentTuningOption::FreeBuilding, TEXT("建造不消耗资源"), TEXT("放置体素块不扣背包／仓库体块；拆除回收仍按原规则发放。"), TEXT("DevelopmentFreeBuilding")},
         {EDevelopmentTuningOption::FreeCrafting, TEXT("制作不消耗材料"), TEXT("打铁、制药、木工、枪械／弹药制造免材料；篝火只免食材，木材照常消耗。小游戏与加工时间照常，免费工件和未加工食材不退料。"), TEXT("DevelopmentFreeCrafting")},
+        {EDevelopmentTuningOption::UnlockAllPlans, TEXT("解锁所有装备/改造件配方"), TEXT("临时开放装备制作、工匠改造和对应图册页。再次点击恢复原有配方，期间不消耗图纸。材料和费用照常结算。"), TEXT("DevelopmentUnlockAllPlans")},
         {EDevelopmentTuningOption::FreePlanting, TEXT("无需种子也可种植植物"), TEXT("播种不需要或消耗种子／种植材料；真实占地、成熟时间与产量不变。仅单机及房主本人有效，联机访客仍按正常规则消耗。"), TEXT("DevelopmentFreePlanting")}
     };
     for (const auto& Option : Options)
@@ -100,6 +101,7 @@ void UDevelopmentPanelWidget::BuildTuningPage(UVerticalBox* Page)
         case EDevelopmentTuningOption::NoAbilityCooldown: Button->OnClicked.AddDynamic(this,&ThisClass::NoCooldownClicked); break;
         case EDevelopmentTuningOption::FreeBuilding: Button->OnClicked.AddDynamic(this,&ThisClass::FreeBuildingClicked); break;
         case EDevelopmentTuningOption::FreeCrafting: Button->OnClicked.AddDynamic(this,&ThisClass::FreeCraftingClicked); break;
+        case EDevelopmentTuningOption::UnlockAllPlans: Button->OnClicked.AddDynamic(this,&ThisClass::UnlockAllPlansClicked); break;
         case EDevelopmentTuningOption::FreePlanting: Button->OnClicked.AddDynamic(this,&ThisClass::FreePlantingClicked); break;
         case EDevelopmentTuningOption::ThirdPersonView: Button->OnClicked.AddDynamic(this,&ThisClass::ThirdPersonViewClicked); break;
         case EDevelopmentTuningOption::FixedThirdPersonView: Button->OnClicked.AddDynamic(this,&ThisClass::FixedThirdPersonViewClicked); break;
@@ -168,9 +170,9 @@ void UDevelopmentPanelWidget::FaceCustomizerClicked()
 
 void UDevelopmentPanelWidget::UpdateTuningLayout(float ContentWidth, float Scale)
 {
-    const bool bStackSwitch = ContentWidth < 360.f;
     for (auto& Row : TuningRows)
     {
+        const bool bStackSwitch = ContentWidth < (Row.Option==EDevelopmentTuningOption::UnlockAllPlans ? 430.f : 360.f);
         if (!Row.Card.IsValid() || !Row.Grid.IsValid() || !Row.Copy.IsValid() || !Row.SwitchBox.IsValid()) continue;
         Row.Card->SetBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::StatusCard,ColdSteelUI::CardRadius / Scale));
         Row.Card->SetPadding(FMargin(12.f / Scale));
@@ -203,10 +205,18 @@ void UDevelopmentPanelWidget::RefreshTuning()
     {
         auto* Button = Row.Button.Get(); if (!Button) continue;
         const bool bEnabled = Tuning && Tuning->IsEnabled(Row.Option);
+        const bool bPlans=Row.Option==EDevelopmentTuningOption::UnlockAllPlans;
         if (bEnabled) ++Enabled;
         Button->SetIsEnabled(bTuningAvailable);
         auto Style = ColdSteelUI::ButtonStyle(1.f / Scale);
         if (bEnabled) Style.SetNormal(ColdSteelUI::RoundedBrush(ColdSteelUI::ButtonHover,ColdSteelUI::ButtonRadius / Scale,ColdSteelUI::Accent));
+        if(bPlans&&bEnabled)
+        {
+            const auto ActiveBrush=ColdSteelUI::RoundedBrush(FLinearColor::FromSRGBColor(FColor(93,63,19,245)),
+                ColdSteelUI::ButtonRadius/Scale,ColdSteelUI::HUDGoldLight,1.5f/Scale);
+            Style.SetNormal(ActiveBrush);
+            Style.SetHovered(ActiveBrush);
+        }
         Button->SetStyle(Style);
         if (auto* Label = Cast<UTextBlock>(Button->GetContent()))
         {
@@ -215,8 +225,10 @@ void UDevelopmentPanelWidget::RefreshTuning()
             Label->SetText(FText::FromString(bViewSwitch
                 ? (bEnabled ? TEXT("第三人称") : TEXT("第一人称"))
                 : bFixedViewSwitch ? (bEnabled ? TEXT("已固定") : TEXT("未固定"))
+                : bPlans ? (bEnabled ? TEXT("已解锁") : TEXT("解锁全部"))
                 : (bEnabled ? TEXT("已开启") : TEXT("已关闭"))));
-            Label->SetColorAndOpacity(bEnabled ? ColdSteelUI::TextPrimary : ColdSteelUI::TextSecondary);
+            Label->SetColorAndOpacity(bPlans&&bEnabled ? ColdSteelUI::HUDGoldLight :
+                bEnabled ? ColdSteelUI::TextPrimary : ColdSteelUI::TextSecondary);
         }
     }
     TuningStatus->SetText(FText::FromString(bTuningAvailable
@@ -241,6 +253,7 @@ void UDevelopmentPanelWidget::InfiniteManaClicked() { ToggleTuning(EDevelopmentT
 void UDevelopmentPanelWidget::NoCooldownClicked() { ToggleTuning(EDevelopmentTuningOption::NoAbilityCooldown); }
 void UDevelopmentPanelWidget::FreeBuildingClicked() { ToggleTuning(EDevelopmentTuningOption::FreeBuilding); }
 void UDevelopmentPanelWidget::FreeCraftingClicked() { ToggleTuning(EDevelopmentTuningOption::FreeCrafting); }
+void UDevelopmentPanelWidget::UnlockAllPlansClicked() { ToggleTuning(EDevelopmentTuningOption::UnlockAllPlans); }
 void UDevelopmentPanelWidget::FreePlantingClicked() { ToggleTuning(EDevelopmentTuningOption::FreePlanting); }
 void UDevelopmentPanelWidget::ThirdPersonViewClicked() { ToggleTuning(EDevelopmentTuningOption::ThirdPersonView); }
 void UDevelopmentPanelWidget::FixedThirdPersonViewClicked() { ToggleTuning(EDevelopmentTuningOption::FixedThirdPersonView); }

@@ -1,0 +1,18 @@
+.rifle.staff .drawing>img{width:175px;height:634px;filter:drop-shadow(4px 6px 4px #40271455)}
+.staff .drawing .axes{opacity:.53}
+.rifle.staff .bill{height:143px;margin-top:7px}
+.staff .bill-grid .material{height:75px}
+.staff .tiers{display:grid;grid-template-columns:repeat(6,1fr);height:85px;align-items:center;border-block:1px solid var(--fine);
+    background:#7855320b;color:var(--warm);font-size:24px;line-height:1.36;text-align:center}
+.staff .tiers span+span{border-left:1px solid var(--fine)}
+.staff .tiers b{display:block;color:var(--navy);font-size:27px}
+.staff .limit{font-size:25px;line-height:50px;color:var(--warm);text-align:center}
+.rifle.staff .spec .heading{height:56px;margin-bottom:9px}
+.rifle.staff .formula{padding:8px 20px 9px;margin-bottom:10px}
+.staff .stat{display:grid;grid-template-columns:139px 1fr;padding:7px 0;
+    font-size:27px;line-height:1.35;white-space:nowrap;color:var(--navy);letter-spacing:0}
+.staff .stat b{font-size:30px;color:var(--warm)}
+.staff .stat+.stat{border-top:1px solid var(--fine)}
+.staff .formula .rounding{text-align:center;padding-top:7px}
+.rifle.staff .trait{padding:11px 20px}
+.rifle.staff .trait p{font-size:27px;line-height:1.43}

@@ -15,6 +15,10 @@ struct FColdSteelForgeMetal
 {
     FName Item;
     double Bonus=0.;
+    // Choice is the station selection token. The inventory only ever sees Item.
+    FName Choice=NAME_None;
+    int64 Units=0;
+    FName Key() const {return Choice.IsNone()?Item:Choice;}
 };
 struct FColdSteelForgeRecipe
 {
@@ -24,6 +28,7 @@ struct FColdSteelForgeRecipe
     TArray<FColdSteelCraftingInput> Inputs;
     TArray<FColdSteelCraftingInput> LegacyInputs;
     int64 MetalCount=0;
+    TArray<FColdSteelForgeMetal> QuantityTiers;
     TArray<FVector2D> Points;
 };
 
@@ -51,6 +56,8 @@ public:
     const FColdSteelForgeRecipe* Find(FName Id) const;
     const TArray<FColdSteelForgeMetal>& Metals() const {return MetalOptions;}
     const FColdSteelForgeMetal* FindMetal(FName Id) const;
+    const TArray<FColdSteelForgeMetal>& OptionsFor(FName Recipe) const;
+    const FColdSteelForgeMetal* FindChoice(FName Recipe,FName Key) const;
     bool InputsFor(FName Recipe,FName Metal,TArray<FColdSteelCraftingInput>& Out) const;
     const FColdSteelForgeBlank* FindBlank(FName Id) const {return Blanks.Find(Id);}
     const TMap<FName,FColdSteelForgeBlank>& BlankProfiles() const {return Blanks;}

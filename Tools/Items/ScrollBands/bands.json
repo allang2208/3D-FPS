@@ -1,0 +1,32 @@
+{
+  "EnchantBlue": {
+    "title": "附魔卷轴",
+    "color": [
+      0.019,
+      0.134,
+      0.53
+    ],
+    "ink": 0,
+    "icon": "magic_scroll_realistic_v1"
+  },
+  "DesignGold": {
+    "title": "改造件设计图 · 特殊",
+    "color": [
+      0.756,
+      0.412,
+      0.042
+    ],
+    "ink": 1,
+    "icon": "mod_blueprint_special"
+  },
+  "DesignRed": {
+    "title": "改造件设计图 · 传说",
+    "color": [
+      0.565,
+      0.023,
+      0.019
+    ],
+    "ink": 1,
+    "icon": "mod_blueprint_legendary"
+  }
+}

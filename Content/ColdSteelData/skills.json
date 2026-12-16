@@ -179,7 +179,7 @@
   },
   "criticalStrike": {
     "name": "暴击",
-    "description": "提高暴击伤害，幸运加成常驻。随机暴击或命中要害时生效，同一击不重复叠加。",
+    "description": "提高暴击伤害，幸运加成常驻。枪械和弓箭直击仅命中弱点时暴击，技能、固有和改造加成相加后结算一次。",
     "icon": "Skills/critical_strike_cold_steel.png",
     "upgradeSound": "Skills/player_upgrade.wav",
     "experiencePerLevel": 300,
@@ -188,9 +188,9 @@
     "luckPerLevel": 1,
     "criticalHitExperience": 1,
     "criticalKillExperience": 10,
-    "criticalPolicy": "random-or-weakpoint-once",
+    "criticalPolicy": "direct-firearm-or-bow-weakpoint-only-otherwise-random-or-weakpoint-once",
     "source": "game-dev/data/skills.json:criticalStrike",
-    "sourceCriticalRule": "暴击率扣除目标抗暴后随机结算；保留 FPS 要害判定，同一击只应用一次暴击倍率。"
+    "sourceCriticalRule": "枪械和弓箭直击仅弱点暴击。弹射与弦影沿用原命中结果。暴击倍率等于 1 加各项暴击伤害加成之和。"
   },
   "pistolMastery": {
     "name": "手枪精通",
@@ -204,9 +204,9 @@
     "flatDamagePerLevel": 1,
     "dexterityPerLevel": 1,
     "moveSpeedPerLevel": 0.01,
-    "criticalPolicy": "random-or-weakpoint-once",
+    "criticalPolicy": "direct-firearm-weakpoint-only",
     "source": "game-dev/data/skills.json:pistolMastery",
-    "sourceCriticalRule": "暴击率扣除目标抗暴后随机结算；保留 FPS 要害判定，同一击只应用一次暴击倍率。"
+    "sourceCriticalRule": "枪械直击只有命中弱点才触发暴击，固有与改造的暴击伤害和暴击技能相加。"
   },
   "dexterousHands": {
     "name": "巧手",
@@ -237,7 +237,7 @@
   },
   "rifleMastery": {
     "name": "步枪精通",
-    "description": "精通步枪的精准射击，每颗子弹都命中要害。持续使用步枪，在实战中积累修炼。",
+    "description": "提高步枪伤害与精神。弱点命中触发暴击，精通提供的要害伤害独立结算。",
     "icon": "Skills/rifle_mastery_cold_steel.png",
     "upgradeSound": "Skills/player_upgrade.wav",
     "experiencePerLevel": 300,
@@ -247,8 +247,8 @@
     "flatDamagePerLevel": 1,
     "wisdomPerLevel": 1,
     "weakpointPercentPerLevel": 0.01,
-    "criticalPolicy": "random-or-weakpoint-once",
-    "sourceCriticalRule": "暴击率扣除目标抗暴后随机结算；保留 FPS 要害判定，同一击只应用一次暴击倍率。"
+    "criticalPolicy": "direct-firearm-weakpoint-only",
+    "sourceCriticalRule": "枪械直击只有命中弱点才触发暴击，固有与改造的暴击伤害和暴击技能相加。"
   },
   "fireball": {
     "name": "火球",
@@ -402,7 +402,7 @@
   },
   "bowMastery": {
     "name": "弓精通",
-    "description": "精通弓箭射击之道，每次拉弓都更加致命",
+    "description": "提高弓的伤害和敏捷。箭矢直击仅在命中弱点时暴击。",
     "icon": "Skills/bow_mastery_cold_steel.png",
     "experiencePerLevel": 300,
     "killExperience": 9,
@@ -415,7 +415,9 @@
     "constitutionPerLevel": 0,
     "dexterityPerLevel": 1,
     "cooldownReductionPerLevel": 0.01,
-    "source": "gamedev/data/skills.json:bowMastery"
+    "source": "gamedev/data/skills.json:bowMastery",
+    "criticalPolicy": "direct-bow-weakpoint-only",
+    "sourceCriticalRule": "所有弓固有暴击伤害+100%，与暴击技能和改造的暴击伤害相加，直击只结算一次。"
   },
   "heartPiercingArrow": {
     "name": "穿心箭",

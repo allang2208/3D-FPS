@@ -22,7 +22,7 @@ void UFPSPlayerBodyComponent::ClearFloatingBook()
 void UFPSPlayerBodyComponent::UpdateFloatingBook(const FFPSBodyMotionSample& Sample,float Alpha)
 {
     if(GetNetMode()==NM_DedicatedServer||!Character.IsValid()||!GetBodyMesh())return;
-    static const FSoftObjectPath MeshPath(TEXT("/Game/Weapons/SpellbookEvildeer20261009/PagesV1/Meshes/SK_Spellbook_Alchemy_16Pages.SK_Spellbook_Alchemy_16Pages"));
+    static const FSoftObjectPath MeshPath(TEXT("/Game/Weapons/SpellbookEvildeer20261009/Binding20261212/SK_Alchemy_Edged_16Pages.SK_Alchemy_Edged_16Pages"));
     if(Sample.FloatingBook&&!WorldFloatingBook)
     {
         auto* Mesh=Cast<USkeletalMesh>(MeshPath.ResolveObject());

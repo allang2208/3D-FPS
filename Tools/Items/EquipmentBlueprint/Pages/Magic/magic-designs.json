@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "metal_weight": 0.2,
+  "leather_weight": 0.3,
+  "sets": [
+    {
+      "id": "blue_mage",
+      "name": "蓝色法师套装",
+      "pieces": ["ue_blue_mage_hat","ue_blue_mage_robe","ue_blue_mage_pants","ue_blue_mage_gloves","ue_blue_mage_boots"]
+    },
+    {
+      "id": "observatory_scholar",
+      "name": "观星秘学者套装",
+      "pieces": ["ue_observatory_scholar_hat","ue_observatory_scholar_robe","ue_observatory_scholar_pants","ue_observatory_scholar_gloves","ue_observatory_scholar_boots"]
+    },
+    {
+      "id": "archmage",
+      "name": "星曜大法师套装",
+      "pieces": ["ue_archmage_hat","ue_archmage_robe","ue_archmage_pants","ue_archmage_gloves","ue_archmage_boots"]
+    }
+  ],
+  "belt": "ue_arcane_conduit_belt"
+}

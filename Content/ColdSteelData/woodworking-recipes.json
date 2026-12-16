@@ -1,12 +1,12 @@
 {
-  "_comment": "木工固定配方加所选木芯1枚；原木0%、铁木2%、赤纹4%、古树6%、乌檀8%、灵纹10%。加工评分另计0～15%，总上限25%。弓修正物理伤害，法杖修正本件魔攻，盾牌修正物理与魔法防御。InputsFor统一报价与扣料；旧工件保持原工艺，免费工件不扣料不返料。",
+  "_comment": "木工消耗固定 inputs。有 metal_count 时另选同种金属锭，无需木芯。圆盾另选 1 张皮革，金属占材质保底的 70%，皮革占 30%。其余无 metal_count 的配方另选木芯 1 枚。材质最高 10%，加工最高 15%。旧工件使用原有付款和品质记录。",
   "recipes": [
     {
       "id": "woodwork_bow",
       "inputs": [
         {
           "item": "wood",
-          "count": 2
+          "count": 6
         },
         {
           "item": "search_resin_adhesive",
@@ -27,7 +27,7 @@
       "inputs": [
         {
           "item": "wood",
-          "count": 2
+          "count": 16
         }
       ],
       "output": {
@@ -40,7 +40,7 @@
       "inputs": [
         {
           "item": "wood",
-          "count": 2
+          "count": 12
         },
         {
           "item": "search_resin_adhesive",
@@ -49,10 +49,6 @@
         {
           "item": "search_laminated_strip",
           "count": 1
-        },
-        {
-          "item": "ironIngot",
-          "count": 2
         }
       ],
       "output": {
@@ -64,47 +60,37 @@
       "id": "woodwork_bow_frontier_compound",
       "inputs": [
         {
-          "item": "wood",
-          "count": 2
-        },
-        {
           "item": "search_resin_adhesive",
-          "count": 1
-        },
-        {
-          "item": "search_laminated_strip",
-          "count": 1
-        },
-        {
-          "item": "ironIngot",
           "count": 2
         }
       ],
       "output": {
         "item": "bow_frontier_compound",
         "count": 1
-      }
+      },
+      "metal_count": 12
     },
     {
       "id": "woodwork_wooden_buckler",
       "inputs": [
         {
           "item": "wood",
-          "count": 3
-        },
-        {
-          "item": "ironIngot",
-          "count": 2
-        },
-        {
-          "item": "leather_t1",
-          "count": 1
+          "count": 8
         }
       ],
       "output": {
         "item": "ue_wooden_buckler",
         "count": 1
-      }
+      },
+      "metal_count": 4,
+      "leather_count": 1,
+      "leather_tiers": [
+        "leather_t1",
+        "leather_t2",
+        "leather_t3",
+        "leather_t4"
+      ],
+      "metal_share": 0.7
     }
   ]
 }

@@ -1,4 +1,5 @@
 #include "ColdSteelItemTooltipData.h"
+#include "../Items/TacticalPlans.h"
 #include "ColdSteelConsumablePresentation.h"
 #include "../Building/ForgingQuality.h"
 #include "../Building/ForgingSystem.h"
@@ -42,6 +43,8 @@
 #include "UObject/UnrealType.h"
 
 #include "ColdSteelTooltipFormatPrivate.h"
+#include "../Building/TailoringQuality.h"
+#include "../Building/TailoringSystem.h"
 
 namespace ColdSteelTooltipPrivate
 {
@@ -79,8 +82,41 @@ TArray<FColdSteelTooltipRow> AppendCraftQuality(const FColdSteelItem& I,UColdSte
             {
                 auto& C=Out.Cards.AddDefaulted_GetRef();C.Title=TEXT("金属材质");C.MinimumWidth=300;
                 Row(C,TEXT("材质保底"),Signed(Metal->Bonus*100,TEXT("%")),Metal->Bonus>0?1:0);
-                Note(C,TEXT("用途"),TEXT("用于铁匠锻造与枪械装配；加工表现另计，最高再加 15%"));
+                const auto& Weights=TacticalPlans::Catalog();
+                Row(C,TEXT("战术防具金属加成"),FString::Printf(TEXT("%+.1f%%"),Metal->Bonus*Weights.Tactical.Metal*100.),Metal->Bonus>0.?1:0);
+                Row(C,TEXT("魔法防具金属加成"),FString::Printf(TEXT("%+.1f%%"),Metal->Bonus*Weights.Magic.Metal*100.),Metal->Bonus>0.?1:0);
+                Row(C,TEXT("重甲金属加成"),FString::Printf(TEXT("%+.1f%%"),Metal->Bonus*Weights.Heavy.Metal*100.),Metal->Bonus>0.?1:0);
+                Row(C,TEXT("射手防具金属加成"),FString::Printf(TEXT("%+.1f%%"),Metal->Bonus*Weights.Marksman.Metal*100.),Metal->Bonus>0.?1:0);
+                Note(C,TEXT("用途"),TEXT("用于铁匠锻造、枪械装配和边境复合弓。加工最高再加 15%"));
+                if(const auto* Wood=Model->GetGameInstance()->GetSubsystem<UWoodworkingSystem>())
+                    if(const auto* Choice=Wood->BucklerMetals().FindByPredicate([&](const auto& M){return M.Id==Metal->Item;}))
+                        Row(C,TEXT("圆盾金属加成"),FString::Printf(TEXT("%+.1f%%"),Choice->Bonus*100.),Choice->Bonus>0.?1:0);
             }
+    if(Model&&I.Definition.StartsWith(TEXT("leather_t")))
+        if(const auto* Wood=Model->GetGameInstance()->GetSubsystem<UWoodworkingSystem>())
+            if(const auto* Leather=Wood->Leathers().FindByPredicate([&](const auto& L){return L.Id==FName(*I.Definition);}))
+            {
+                auto& C=Out.Cards.AddDefaulted_GetRef();C.Title=TEXT("皮革选材");C.MinimumWidth=300;
+                Row(C,TEXT("圆盾皮革加成"),Signed(Leather->Bonus*100.,TEXT("%")),Leather->Bonus>0.?1:0);
+                if(const auto* Tailor=Model->GetGameInstance()->GetSubsystem<UColdSteelTailoringSystem>())
+                    if(const auto* Choice=Tailor->Leathers().FindByPredicate([&](const auto& L){return L.Id==Leather->Id;}))
+                    {
+                        const auto& Rules=TacticalPlans::Catalog();
+                        Row(C,TEXT("战术防具皮革加成"),Signed(Choice->Bonus*Rules.Tactical.Leather*100.,TEXT("%")),Choice->Bonus>0.?1:0);
+                        Row(C,TEXT("魔法防具皮革加成"),Signed(Choice->Bonus*Rules.Magic.Leather*100.,TEXT("%")),Choice->Bonus>0.?1:0);
+                        Row(C,TEXT("重甲皮革加成"),Signed(Choice->Bonus*Rules.Heavy.Leather*100.,TEXT("%")),Choice->Bonus>0.?1:0);
+                        Row(C,TEXT("射手防具皮革加成"),Signed(Choice->Bonus*Rules.Marksman.Leather*100.,TEXT("%")),Choice->Bonus>0.?1:0);
+                        Row(C,TEXT("工作防具皮革加成"),Signed(Choice->Bonus*Rules.Work.Leather*100.,TEXT("%")),Choice->Bonus>0.?1:0);
+                    }
+                Note(C,TEXT("用途"),TEXT("圆盾搭配金属锭，防具按配方选材。保底合计最高 +10%。"));
+            }
+    if(I.Definition==TEXT("magicCrystalIngot"))
+    {
+        auto& C=Out.Cards.AddDefaulted_GetRef();C.Title=TEXT("魔晶双手剑 · 锻造品质");C.MinimumWidth=320;
+        Row(C,TEXT("基础消耗"),TEXT("高密度魔晶锭 ×8"));
+        Row(C,TEXT("用量上限"),TEXT("18 块 · 保底 +10%"),1);
+        Note(C,TEXT("品质"),TEXT("每多投入 2 块，材质保底提高 2 个百分点。锻造命中另计，合计最高 +25%。"));
+    }
     if(Model&&I.Definition.StartsWith(TEXT("wood_core_")))
         if(const auto* Wood=Model->GetGameInstance()->GetSubsystem<UWoodworkingSystem>())
             if(const auto* Core=Wood->FindCore(FName(*I.Definition)))
@@ -88,7 +124,7 @@ TArray<FColdSteelTooltipRow> AppendCraftQuality(const FColdSteelItem& I,UColdSte
                 auto& C=Out.Cards.AddDefaulted_GetRef();C.Title=TEXT("木芯材质");C.MinimumWidth=300;
                 Row(C,TEXT("材质保底"),Signed(Core->Bonus*100,TEXT("%")),Core->Bonus>0?1:0);
                 ForgeSummary.Append(C.Rows);
-                Note(C,TEXT("用途"),TEXT("木工制作每件投入 1 枚；弓提高物理伤害，法杖提高本件魔攻，盾牌提高物理与魔法防御"));
+                Note(C,TEXT("用途"),TEXT("每件投入 1 枚。长弓提高物理伤害，法杖提高本件魔攻。"));
                 Note(C,TEXT("加工"),TEXT("合格成品保留材质加成，小游戏额外提供最高 +15%"));
             }
     double WoodScore=0;
@@ -109,9 +145,23 @@ TArray<FColdSteelTooltipRow> AppendCraftQuality(const FColdSteelItem& I,UColdSte
         if(ColdSteelWoodQuality::UsesMaterials(I))
         {
             const double Material=ColdSteelWoodQuality::MaterialBonus(I)*100,Skill=ColdSteelWoodQuality::SkillBonus(WoodScore)*100;
-            Row(C,TEXT("木芯保底"),Signed(Material,TEXT("%")),Material>0?1:0);
+            const J Quality=Object(O,TEXT("_woodworkingQuality"));
+            const FString MaterialId=Quality?String(Quality,TEXT("core"),TEXT("")):FString();
+            const bool IsMetal=MaterialId.EndsWith(TEXT("Ingot"));
+            if(Model&&!MaterialId.IsEmpty())
+            {
+                const FString MaterialName=ColdSteelInventory::Text(Model->CreateItem(MaterialId),TEXT("name"));
+                if(!MaterialName.IsEmpty())Row(C,IsMetal?TEXT("投入金属"):TEXT("投入木芯"),MaterialName);
+            }
+            const FName Leather=ColdSteelWoodQuality::LeatherId(I);
+            if(!Leather.IsNone())
+            {
+                if(Model)Row(C,TEXT("投入皮革"),ColdSteelInventory::Text(Model->CreateItem(Leather.ToString()),TEXT("name")));
+                Row(C,TEXT("合计保底"),FString::Printf(TEXT("%+.1f%%"),Material),Material>0?1:0);
+            }
+            else Row(C,IsMetal?TEXT("金属锭保底"):TEXT("木芯保底"),Signed(Material,TEXT("%")),Material>0?1:0);
             Row(C,TEXT("加工加成"),Signed(Skill,TEXT("%")),Skill>0?1:0);
-            Note(C,TEXT("评分规则"),TEXT("木芯保底与加工加成相加，最高 +25%；加工满分 +15%"));
+            Note(C,TEXT("评分规则"),TEXT("材质保底与加工加成相加，最高 +25%。加工满分 +15%"));
         }
         else Note(C,TEXT("评分规则"),TEXT("旧版工艺：50 分无修正，100 分 +25%，最低 -25%；保留原数值"));
     }
@@ -131,6 +181,62 @@ TArray<FColdSteelTooltipRow> AppendCraftQuality(const FColdSteelItem& I,UColdSte
         Note(C,TEXT("说明"),Number(Assembly,TEXT("version"))>=ColdSteelAssemblyQuality::Version?
             TEXT("材质最高 +10%，装配最高 +15%，合计最高 +25%；不再修正后坐力和散布"):
             TEXT("旧制枪械按已保存评分折算伤害；没有材质记录时保底为 0%"));
+    }
+    if(Model&&I.Definition.StartsWith(TEXT("tailor_fabric_")))
+        if(const auto* Tailor=Model->GetGameInstance()->GetSubsystem<UColdSteelTailoringSystem>())
+            if(const auto* Fab=Tailor->FindFabric(FName(*I.Definition)))
+            {
+                auto& C=Out.Cards.AddDefaulted_GetRef();C.Title=TEXT("裁缝面料");C.MinimumWidth=300;
+                Row(C,TEXT("材质保底"),Signed(Fab->Bonus*100,TEXT("%")),Fab->Bonus>0?1:0);
+                const auto& Weights=TacticalPlans::Catalog();
+                Row(C,TEXT("战术防具面料加成"),FString::Printf(TEXT("%+.1f%%"),Fab->Bonus*Weights.Tactical.Fabric()*100.),Fab->Bonus>0.?1:0);
+                Row(C,TEXT("魔法防具（用锭）"),FString::Printf(TEXT("%+.1f%%"),Fab->Bonus*Weights.Magic.Fabric()*100.),Fab->Bonus>0.?1:0);
+                Row(C,TEXT("魔法防具（无锭）"),FString::Printf(TEXT("%+.1f%%"),Fab->Bonus*(1.-Weights.Magic.Leather)*100.),Fab->Bonus>0.?1:0);
+                Row(C,TEXT("重甲面料加成"),FString::Printf(TEXT("%+.1f%%"),Fab->Bonus*Weights.Heavy.Fabric()*100.),Fab->Bonus>0.?1:0);
+                Row(C,TEXT("射手防具（用锭）"),FString::Printf(TEXT("%+.1f%%"),Fab->Bonus*Weights.Marksman.Fabric()*100.),Fab->Bonus>0.?1:0);
+                Row(C,TEXT("射手防具（无锭）"),FString::Printf(TEXT("%+.1f%%"),Fab->Bonus*(1.-Weights.Marksman.Leather)*100.),Fab->Bonus>0.?1:0);
+                Row(C,TEXT("工作防具面料加成"),FString::Printf(TEXT("%+.1f%%"),Fab->Bonus*Weights.Work.Fabric()*100.),Fab->Bonus>0.?1:0);
+                ForgeSummary.Append(C.Rows);
+                Note(C,TEXT("用途"),TEXT("用于服装工作台连线裁剪，每件投入 1 匹；仅影响防具物理/魔法防御及腰带强化变动属性的品质保底"));
+                Note(C,TEXT("裁剪"),TEXT("虚线连线匹配评分另提供 0%～+15% 动态提升，合计最高 +25%"));
+            }
+    ColdSteelTailoringQuality::FRecord TailorRec;
+    if(ColdSteelTailoringQuality::Read(I,TailorRec))
+    {
+        const double Percent=(TailorRec.Multiplier-1.)*100.;
+        auto& C=Out.Cards.AddDefaulted_GetRef();C.Title=TEXT("裁缝工艺");C.MinimumWidth=300;
+        Row(C,TEXT("裁制评级"),TailorRec.Label);
+        Row(C,TEXT("连线匹配"),FString::Printf(TEXT("%.1f / 100"),TailorRec.Score));
+        const FString Slot = ColdSteelInventory::Text(I,TEXT("equipSlot"));
+        const bool bShowBonus=Slot!=TEXT("backpack");
+        if(bShowBonus)Row(C,TEXT("综合加成"),Signed(Percent,TEXT("%")),Percent>0?1:0);
+        ForgeSummary.Append(C.Rows);
+        if(!TailorRec.FabricName.IsEmpty())Row(C,TEXT("投入面料"),TailorRec.FabricName);
+        if(Model&&!TailorRec.MetalId.IsEmpty())
+            Row(C,TEXT("投入金属"),ColdSteelInventory::Text(Model->CreateItem(TailorRec.MetalId),TEXT("name")));
+        if(Model&&!TailorRec.LeatherId.IsEmpty())
+            Row(C,TEXT("投入皮革"),ColdSteelInventory::Text(Model->CreateItem(TailorRec.LeatherId),TEXT("name")));
+        if(bShowBonus)Row(C,TEXT("材质保底"),FString::Printf(TEXT("%+.1f%%"),TailorRec.MaterialBonus*100.),TailorRec.MaterialBonus>0?1:0);
+        if(bShowBonus)Row(C,TEXT("裁剪提升"),FString::Printf(TEXT("+%.2f%% / %.0f%%"),
+            TailorRec.SkillBonus*100.,ColdSteelTailoringQuality::MaxSkillBonus*100.),TailorRec.SkillBonus>0?1:0);
+        Row(C,TEXT("轮廓覆盖 / 精度"),FString::Printf(TEXT("%.0f%% / %.0f%%"),
+            TailorRec.Coverage*100.,TailorRec.Precision*100.));
+        if(bShowBonus)Row(C,TEXT("工艺倍率"),FString::Printf(TEXT("×%.4f"),TailorRec.Multiplier));
+        if(Slot==TEXT("backpack"))
+        {
+            Note(C,TEXT("作用"),TEXT("背包无防御与强化变动数值，保持标准容积规格，仅记录裁制工艺评级"));
+        }
+        else if(Slot==TEXT("belt"))
+        {
+            Note(C,TEXT("作用"),TEXT("仅作用于腰带随强化变动的属性（含强化成长），已实时计入角色面板与战斗结算"));
+        }
+        else
+        {
+            Note(C,TEXT("作用"),TEXT("仅作用于装备的物理防御与魔法防御（含强化成长），不改变非强化词缀"));
+        }
+        if(bShowBonus)Note(C,TEXT("说明"),!TailorRec.MetalId.IsEmpty()?TEXT("面料、金属锭和皮革共同提供最高 +10% 保底。裁剪另加最高 +15%。"):
+            !TailorRec.LeatherId.IsEmpty()?TEXT("面料和皮革共同提供最高 +10% 保底。裁剪另加最高 +15%。"):
+            TEXT("面料保底最高 +10%，虚线裁剪最高 +15%，合计最高 +25%"));
     }
     return ForgeSummary;
 }

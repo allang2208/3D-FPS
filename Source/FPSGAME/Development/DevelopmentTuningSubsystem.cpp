@@ -45,6 +45,14 @@ bool UDevelopmentTuningSubsystem::IsFreePlanting(const UColdSteelStatusModel* Mo
         Model==Tuning->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
 }
 
+bool UDevelopmentTuningSubsystem::AreAllPlansUnlocked(const UColdSteelStatusModel* Model)
+{
+    const auto* Tuning=Find(Model);
+    // A remote guest's authoritative shadow shares the host's game instance.
+    return Tuning&&Tuning->IsEnabled(EDevelopmentTuningOption::UnlockAllPlans)&&
+        Model==Tuning->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
+}
+
 bool UDevelopmentTuningSubsystem::IsPlayerOptionEnabled(const APawn* Pawn, EDevelopmentTuningOption Option)
 {
     if (!Pawn || !Pawn->HasAuthority() || !Pawn->IsPlayerControlled()) return false;
@@ -69,7 +77,7 @@ bool UDevelopmentTuningSubsystem::ShouldOneHitKill(const AActor* Victim, AContro
 
 bool UDevelopmentTuningSubsystem::SetEnabled(EDevelopmentTuningOption Option, bool bEnabled, APlayerController* Player)
 {
-    if (!CanEdit(Player) || uint8(Option) > uint8(EDevelopmentTuningOption::FreePlanting)) return false;
+    if (!CanEdit(Player) || uint8(Option) > uint8(EDevelopmentTuningOption::UnlockAllPlans)) return false;
     if (Option == EDevelopmentTuningOption::InfiniteReserveAmmo) bReserveAmmoOverride = true;
     if (bEnabled) EnabledOptions.Add(Option);
     else EnabledOptions.Remove(Option);

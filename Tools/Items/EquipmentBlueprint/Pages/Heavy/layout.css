@@ -1,0 +1,30 @@
+.tac.heavy{--hair:#815b2c62;--pale:#63412a0d}
+.heavy .axes{opacity:.52}
+.heavy .flat .axes{opacity:.46}
+.heavy .flat .chest{height:358px;width:333px;left:170px;top:101px}
+.heavy .flat .piece-0{left:-8px;top:8px;width:182px;height:179px}
+.heavy .flat .piece-2{right:-6px;top:85px;width:171px;height:272px}
+.heavy .flat .piece-3{left:-5px;top:344px;width:165px;height:175px}
+.heavy .flat .piece-4{top:414px;right:69px;width:188px;height:174px}
+.heavy .number{border-color:var(--accent);font-size:23px;width:44px;height:44px;line-height:40px}
+.heavy .title h1{font-size:59px}
+.heavy .setbuff,.heavy .introbox{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 7%,transparent),#a1752c06)}
+.heavy .introbox p{font-size:28px;text-wrap:pretty}
+.heavy .setstats{column-gap:22px}
+.heavy .setstats>div:only-child{grid-column:1/-1}
+.heavy .inscription{font-size:25px;color:var(--warm);padding-top:18px;line-height:1.48}
+.heavy .piece-link b{font-size:31px}
+.heavy .totals{top:948px;padding:12px 17px 14px}
+.heavy .totals h3{margin-bottom:6px}
+.heavy .totals p{font-size:26px;line-height:1.46}
+.heavy .mat span{white-space:nowrap;font-size:25px;letter-spacing:0}
+.heavy .grades{min-height:66px}
+.heavy .curve .equation{font-size:25px;letter-spacing:.2px}
+.heavy .curve .equation b{min-width:70px}
+.heavy .beltcurve .equation b{min-width:154px}
+.heavy .beltcurve .equation+.equation{margin-top:6px}
+.heavy .heading{height:61px}
+.heavy .heading small{letter-spacing:0;font-size:22px}
+.heavy .props>div{height:38px;font-size:25px}
+.heavy .props .good b{color:var(--green)}
+.heavy .props .cost b{color:var(--rust)}

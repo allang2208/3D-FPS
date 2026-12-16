@@ -360,7 +360,7 @@ void UFPSPlayerBodyComponent::CaptureEquipment()
         // A remote/dedicated pawn does not load or equip the owner-only hand rig.
         // Publish the same asset identity/schema from authoritative equipment.
         FFPSBodyWeapon Entry;
-        Entry.StaticMesh=TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/Weapons/SpellbookEvildeer20261009/Meshes/SM_Spellbook_Alchemy_Closed.SM_Spellbook_Alchemy_Closed")));
+        Entry.StaticMesh=TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/Weapons/SpellbookEvildeer20261009/Binding20261212/SM_Alchemy_Edged.SM_Alchemy_Edged")));
         Entry.Mesh=TSoftObjectPtr<USkeletalMesh>(FSoftObjectPath(TEXT("/Game/Characters/ModularOutfit20260924/BarePalmV7/M4/SK_M4_BareArmsV7.SK_M4_BareArmsV7")));
         Entry.GripBone=TEXT("hand_l");Entry.AttachHand=1;Entry.PoseFamily=TEXT("Spellbook");Entry.StaticGrip=SpellbookAuthoredGrip::BookInHand;
         Weapons.Add(MoveTemp(Entry));

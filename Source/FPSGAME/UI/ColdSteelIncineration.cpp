@@ -1,4 +1,5 @@
 #include "ColdSteelIncineration.h"
+#include "../Items/EquipmentFolio.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelEnhancementSystem.h"
 #include "../Weapons/GunsmithSystem.h"
@@ -48,6 +49,7 @@ FColdSteelIncinerationQuote Quote(const FColdSteelProfile& State,const FString& 
     {
         const auto* I=State.Items.FindByPredicate([&](const auto& V){return V.InstanceId==Key;});
         if(!I||!Accessible(*I)){Q.Reason=TEXT("物品已移出可用范围；箱内物品请先取出");return Q;}
+        if(EquipmentFolio::IsBook(*I)){Q.Reason=EquipmentFolio::Protected;return Q;}
         Q.Before=*I;Q.Available=I->Count;
         if(I->Count<Count){Q.Reason=TEXT("物品数量已变化，请重新选择");return Q;}
         if(I->Place==1&&I->Cell==14)
@@ -180,7 +182,7 @@ FString Describe(UColdSteelStatusModel& Model,const FColdSteelIncinerationQuote&
                 for(const TCHAR* Slot:{TEXT("prefix"),TEXT("suffix")})
                 {const FString Affix=E->Affix(I,Slot);if(!Affix.IsEmpty())Lines.Add(TEXT("随本体移除：附魔 · ")+Affix);}
         }
-        const int32 Level=FMath::Max(ColdSteelInventory::Number(I,TEXT("enhanceLevel")),ColdSteelInventory::Number(I,TEXT("tool_enhance_level")));
+        const int32 Level=int32(ColdSteelInventory::Number(I,TEXT("enhanceLevel")));
         if(Level>0)Lines.Add(FString::Printf(TEXT("随本体移除：强化等级 +%d"),Level));
         Lines.Add(TEXT("该实例的全部改造、强化及附魔一并移除，不返还配件或材料。"));
     }

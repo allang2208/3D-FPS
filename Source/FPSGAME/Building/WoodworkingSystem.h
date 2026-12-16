@@ -65,7 +65,13 @@ public:
     bool Open(bool PracticeOnly);
     bool Close();
     bool Select(FName Id);
-    const TArray<FWoodworkingCore>& Cores() const {return CoreCatalog;}
+    bool UsesMetal() const;
+    bool UsesLeather() const;
+    const TArray<FWoodworkingCore>& Cores() const;
+    const TArray<FWoodworkingCore>& Leathers() const {return LeatherCatalog;}
+    const TArray<FWoodworkingCore>& BucklerMetals() const {return ShieldMetals;}
+    FName Leather() const;
+    bool SelectLeather(int64 Tier);
     const FWoodworkingCore* FindCore(FName Id) const;
     FName Core() const;
     bool SelectCore(FName Id);
@@ -133,6 +139,10 @@ private:
     ColdSteelWoodworking::FMask Board;
     TArray<FWoodworkingPattern> Catalog;
     TArray<FWoodworkingCore> CoreCatalog;
+    TArray<FWoodworkingCore> MetalCatalog;
+    TArray<FWoodworkingCore> ShieldMetals,LeatherCatalog;
+    FName SelectedLeather=NAME_None;
+    FName SelectedMetal=NAME_None;
     FName SelectedCore=TEXT("wood_core_plain");
     FName Selected;
     FColdSteelCraftingRecipe AcceptedRecipe;

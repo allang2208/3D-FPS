@@ -11,10 +11,16 @@ inline const TCHAR* Quality()
         TEXT("换好芯、把边缘修准，木芯和加工加在一起，最高能多 25%。");
 }
 
+inline const TCHAR* Learn()
+{
+    return TEXT("备好十六份木材和一枚原木芯。还没学过、也没带图纸的话，我会给你一卷。")
+        TEXT("按 Tab 打开背包，右键使用「制作图纸·学徒长杖」。学会后，图册和木工台才会添上这份图样。");
+}
+
 inline const TCHAR* Materials()
 {
-    return TEXT("两份木材，一枚原木芯，这份留给你。")
-        TEXT("在一楼木工台选「法杖 · 学徒长杖」，装上原木芯，再开始加工。");
+    return TEXT("到工坊一楼，靠近木工台按 E，选「学徒长杖」。")
+        TEXT("第一次先用我给的木材 ×16 和原木芯 ×1。选好木芯后点「开始加工」。");
 }
 
 inline const TCHAR* Working()

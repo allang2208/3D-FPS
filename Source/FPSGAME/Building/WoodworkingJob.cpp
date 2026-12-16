@@ -24,7 +24,7 @@ bool UWoodworkingSystem::PayForJob()
     const auto* Recipe=P?GetGameInstance()->GetSubsystem<UColdSteelCraftingSystem>()->Find(P->CraftRecipe):nullptr;
     if(!M||!Recipe||HasPendingJob())return false;
     TArray<FColdSteelCraftingInput> Inputs;
-    if(!InputsFor(Inputs)){Notice=TEXT("请选择可用木芯");return false;}
+    if(!InputsFor(Inputs)){Notice=UsesLeather()?TEXT("请选择可用金属锭和皮革"):UsesMetal()?TEXT("请选择可用金属锭"):TEXT("请选择可用木芯");return false;}
     M->SyncRuntime();auto Next=M->Snapshot();
     const bool Free=UDevelopmentTuningSubsystem::IsFreeCrafting(M);
     if(!Free)for(const auto& Input:Inputs)
@@ -45,6 +45,10 @@ bool UWoodworkingSystem::PayForJob()
     if(Pending.Item.Data.IsEmpty()){Notice=TEXT("成品数据尚未就绪，未扣除材料");return false;}
     Pending.bMaterialsWaived=Free;Pending.QualityVersion=ColdSteelWoodQuality::Version;
     Pending.Core=Core();Pending.MaterialBonus=MaterialBonus();
+    // Snapshot the second material with the workpiece, including free crafting and reconnects.
+    if(UsesLeather()&&(Leather().IsNone()||!ColdSteelWoodQuality::Apply(Pending.Item,0.,
+        Pending.MaterialBonus,Pending.Core,Pending.QualityVersion,Leather())))
+    {Notice=TEXT("无法记录圆盾选材，未扣除材料");return false;}
     if(!Free)for(const auto& Input:Inputs)Pending.PaidMaterials.FindOrAdd(Input.Item)+=Input.Count;
     FString Error;if(!Board.Initialize(Rules,P->Outline,P->Connections,Error)){Notice=Error;return false;}
     FrozenElapsed=0;bCheckpointReady=true;WriteCheckpoint(Pending.Mask);
@@ -60,7 +64,7 @@ void UWoodworkingSystem::BeginPaidRun()
     SessionMode=EWoodworkingMode::Craft;bPractice=false;bFeeding=bUndoPose=false;
     FrozenElapsed=0;StartedAt=FPlatformTime::Seconds();Phase=EWoodworkingPhase::Running;bMotorOn=false;bCheckpointReady=true;
     NextCheckpointAt=StartedAt+5;
-    Notice=(Job().bMaterialsWaived?FString(TEXT("免材料制作")):FString(TEXT("材料已投入")))+TEXT(" · 先调整木板方向，按空格进入切割；加工结束后返回工作面板结算。");
+    Notice=(Job().bMaterialsWaived?FString(TEXT("免材料制作")):FString(TEXT("材料已投入")))+TEXT(" · 先调整工件方向，按空格进入切割；加工结束后返回工作面板结算。");
 }
 
 bool UWoodworkingSystem::SaveResult()

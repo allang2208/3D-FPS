@@ -15,7 +15,11 @@ namespace BlacksmithApprenticeship
     int32 OreCollected(EStage Value);
     bool InsertPickup(FColdSteelProfile& Profile,FColdSteelItem Item);
     constexpr int32 RequiredIngots = 3;
-    int32 LessonStep(EStage Stage);
+    // Derive the learning objective from the recipe record. Keep saved stage numbers stable.
+    int32 LessonStep(const FColdSteelProfile& Profile);
+    bool GuideActive(const UColdSteelStatusModel* Model);
+    bool HighlightScroll(const UColdSteelStatusModel* Model);
+    bool NeedsPlanOnly(const FColdSteelProfile& Profile);
     int32 IngotsCollected(EStage Stage);
     void CollectIngots(FColdSteelProfile& Profile, int64 Count);
     inline constexpr TCHAR TargetRecipe[] = TEXT("forge_forged_steel_greatsword");

@@ -8,6 +8,9 @@ struct FColdSteelProfile;
 
 namespace ApprenticeMaterials
 {
+    bool OffersFolio(const UColdSteelStatusModel& Model);
+    bool GrantFolioOnly(UColdSteelStatusModel& Model,const FString& GuestSlot,FString& Message);
+
     // A workpiece already on the bench at reset stays collectible outside the new lesson.
     inline FString PriorWorkpieceKey(const FString& JobId) { return TEXT("village.lesson.prior-workpiece.") + JobId; }
 

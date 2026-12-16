@@ -1,4 +1,5 @@
 #include "ColdSteelCookingBookWidget.h"
+#include "../FPSGAMEPlayerController.h"
 #include "CookingManualLayout.h"
 #include "ColdSteelPreviewScene.h"
 #include "ColdSteelStatusModel.h"
@@ -181,7 +182,12 @@ TSharedRef<SWidget> UColdSteelCookingBookPreviewWidget::RebuildWidget()
     BookBrush.DrawAs = Composite ? ESlateBrushDrawType::Image : ESlateBrushDrawType::NoDrawType;
     if (Composite) BookBrush.SetResourceObject(Composite);
 
-    TSharedRef<SWidget> Root = SNew(SOverlay)
+    const TSharedRef<SCookingManualHoverFrame> HoverFrame = SNew(SCookingManualHoverFrame).Owner(this);
+    // Only the translucent outline pulses while the cursor rests on a printed row.
+    // Keep the much larger offscreen page and its 3D capture cached.
+    if (PrintedBook) HoverFrame->ForceVolatile(true);
+
+    TSharedRef<SOverlay> Root = SNew(SOverlay)
         // Soft dimmed frosted backdrop so the illuminated 3D leather codex stands out cleanly
         + SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)
         [
@@ -218,7 +224,7 @@ TSharedRef<SWidget> UColdSteelCookingBookPreviewWidget::RebuildWidget()
                     ]
                     + SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)
                     [
-                        SNew(SCookingManualHoverFrame).Owner(this)
+                        HoverFrame
                     ]
                     + SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
                     [
@@ -226,13 +232,16 @@ TSharedRef<SWidget> UColdSteelCookingBookPreviewWidget::RebuildWidget()
                         .Visibility(bPrepared ? EVisibility::Collapsed : EVisibility::HitTestInvisible)
                         .Font(LoadFont)
                         .ColorAndOpacity(ColdSteelUI::HUDGoldLight)
-                        .Text(FText::FromString(TEXT("正在摊开《主厨手记》…")))
+                        .Text(FText::FromString(FString::Printf(TEXT("正在摊开《%s》…"), *ReaderTitle())))
                     ]
                 ]
             ]
-        ]
-        // Stove-only floating action pill at bottom-right (hidden on TOC and in backpack reading -> 0 vertical space stolen!)
-        + SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 28.f / S, 22.f / S)
+        ];
+
+    if (PrintedBook) return Root;
+
+    // Stove-only action. Printed books have no action strip or reserved space.
+    Root->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 28.f / S, 22.f / S)
         [
             SAssignNew(CookActionWrap, SBox).HeightOverride(BtnH)
             [
@@ -340,7 +349,7 @@ void UColdSteelCookingBookPreviewWidget::Configure(UColdSteelCookingSystem* InCo
 
     if (LoadingSlateText && !Manual)
     {
-        LoadingSlateText->SetText(FText::FromString(TEXT("正在摊开《主厨手记》…")));
+        LoadingSlateText->SetText(FText::FromString(FString::Printf(TEXT("正在摊开《%s》…"), *ReaderTitle())));
         LoadingSlateText->SetVisibility(EVisibility::HitTestInvisible);
     }
 
@@ -366,6 +375,34 @@ void UColdSteelCookingBookPreviewWidget::Configure(UColdSteelCookingSystem* InCo
         Contents.Add({Ch, 0});
     }
 
+    StartPreview();
+}
+
+FString UColdSteelCookingBookPreviewWidget::ReaderTitle() const
+{
+    return PrintedBook ? PrintedBook->Title : FString(TEXT("主厨手记"));
+}
+
+void UColdSteelCookingBookPreviewWidget::ConfigurePrintedBook(TSharedRef<const FPrintedManual> Book)
+{
+    // Configure once before AddToViewport so even the loading state belongs to this book.
+    PrintedBook = Book;
+    bAllowStartCooking = false;
+    bClosed = false;
+    Contents.Reset(Book->Spreads.Num());
+    RequestedPage = 0;
+    for (int32 Page = 0; Page < Book->Spreads.Num(); ++Page)
+    {
+        Contents.Add({Book->Spreads[Page].FirstFolio <= 1 ? INDEX_NONE : Page, Page});
+    }
+    StartPreview();
+}
+
+void UColdSteelCookingBookPreviewWidget::StartPreview()
+{
+    // Esc also belongs to the book while its art is loading or a page is turning.
+    if (auto* PC = Cast<AFPSGAMEPlayerController>(GetOwningPlayer()))
+        PC->SetBookReaderActive(this, true);
     SettleRemaining = 0.85f;
     UpdateActionStrip();
 
@@ -391,7 +428,7 @@ void UColdSteelCookingBookPreviewWidget::Loaded()
     auto* Environment = Cast<UTextureCube>(CookManualEnv.ResolveObject());
     if (!Material || !Environment)
     {
-        if (LoadingSlateText) LoadingSlateText->SetText(FText::FromString(TEXT("主厨手记展示资源未就绪。")));
+        if (LoadingSlateText) LoadingSlateText->SetText(FText::FromString(ReaderTitle() + TEXT("展示资源未就绪。")));
         return;
     }
 
@@ -420,7 +457,7 @@ void UColdSteelCookingBookPreviewWidget::Loaded()
     }
     if (!Studio)
     {
-        if (LoadingSlateText) LoadingSlateText->SetText(FText::FromString(TEXT("主厨手记预览场景暂不可用。")));
+        if (LoadingSlateText) LoadingSlateText->SetText(FText::FromString(ReaderTitle() + TEXT("预览场景暂不可用。")));
         return;
     }
 
@@ -573,10 +610,11 @@ void UColdSteelCookingBookPreviewWidget::NativeTick(const FGeometry& Geometry, f
         LoadAge += Delta;
         if (((Manual && Manual->Failed()) || LoadAge > 20.f) && LoadingSlateText)
         {
-            LoadingSlateText->SetText(FText::FromString(TEXT("主厨手记资源加载超时，请合上后重试。")));
+            LoadingSlateText->SetText(FText::FromString(ReaderTitle() + TEXT("资源加载失败，请合上后重试。")));
         }
         return;
     }
+    const bool bOpening = !bPrepared;
     if (!bPrepared)
     {
         for (auto Part : Manual->Meshes())
@@ -615,7 +653,13 @@ void UColdSteelCookingBookPreviewWidget::NativeTick(const FGeometry& Geometry, f
     {
         BeginReaderDrag();
     }
+    const bool bWasTurning = Manual->Turning();
     const bool Turn = Manual->Advance(Delta);
+    if (PrintedBook && !bPointerHeld && (bOpening || (bWasTurning && !Manual->Turning())))
+    {
+        // Re-evaluate the stationary pointer after a keyboard/scroll turn or async loading.
+        UpdatePointerHover(Geometry, FSlateApplication::Get().GetCursorPos());
+    }
     CaptureClock += Delta;
     if ((Turn || SettleRemaining > 0.f) && CaptureClock >= 1.f / 30.f)
     {
@@ -634,7 +678,11 @@ void UColdSteelCookingBookPreviewWidget::ReleasePreview(bool Final)
     bReleased |= Final;
     if (!HasAnyFlags(RF_BeginDestroyed))
     {
+        if (auto* PC = Cast<AFPSGAMEPlayerController>(GetOwningPlayer()))
+            PC->SetBookReaderActive(this, false);
         CancelInteraction();
+        if (FSlateApplication::IsInitialized() && HasMouseCapture())
+            FSlateApplication::Get().ReleaseAllPointerCapture();
     }
     if (Final)
     {
@@ -762,13 +810,24 @@ int32 UColdSteelCookingBookPreviewWidget::BookmarkAt(const FVector& P) const
 int32 UColdSteelCookingBookPreviewWidget::ContentsRowAt(const FVector& P, int32* OutTargetSpread) const
 {
     if (OutTargetSpread) *OutTargetSpread = INDEX_NONE;
-    if (!Contents.IsValidIndex(RequestedPage) || Contents[RequestedPage].Chapter != INDEX_NONE) return INDEX_NONE;
+    if (!Contents.IsValidIndex(RequestedPage)) return INDEX_NONE;
     using namespace CookingManualLayout;
-    // Recipe directory sits on the RIGHT page (P.X >= 0) of the TOC spread!
-    if (P.X < 0.f) return INDEX_NONE;
     const float X = (P.X / AlchemyManualGeometry::Width) * PageWidth;
     const float Y = (P.Y / AlchemyManualGeometry::Height + 0.5f) * PageHeight;
-    if (X < RightInnerPad - 16.f || X > PageWidth - RightOuterPad + 16.f || Y < TopPad + ContentsHeading) return INDEX_NONE;
+    if (PrintedBook)
+    {
+        const auto& Links = PrintedBook->Spreads[RequestedPage].Links;
+        const FVector2f CursorOnSpread(X + PageWidth, Y);
+        for (int32 I = 0; I < Links.Num(); ++I)
+        {
+            if (!Links[I].Bounds.IsInsideOrOn(CursorOnSpread)) continue;
+            if (OutTargetSpread) *OutTargetSpread = Links[I].Destination;
+            return I;
+        }
+        return INDEX_NONE;
+    }
+    if (Contents[RequestedPage].Chapter != INDEX_NONE || X < RightInnerPad - 16.f ||
+        X > PageWidth - RightOuterPad + 16.f || Y < TopPad + ContentsHeading) return INDEX_NONE;
     const int32 Row = FMath::FloorToInt((Y - TopPad - ContentsHeading) / ContentsRow);
     if (Row < 0 || Row >= ContentsRows) return INDEX_NONE;
     const int32 Index = Contents[RequestedPage].Spread * ContentsRows + Row;
@@ -805,16 +864,30 @@ bool UColdSteelCookingBookPreviewWidget::GetActiveHoverRect(const FVector2D& Hos
         return true;
     }
 
-    if (HoveredContentsRow != INDEX_NONE && Contents.IsValidIndex(RequestedPage) && Contents[RequestedPage].Chapter == INDEX_NONE)
+    if (HoveredContentsRow != INDEX_NONE && Contents.IsValidIndex(RequestedPage))
     {
-        const int32 Idx = Contents[RequestedPage].Spread * CookingManualLayout::ContentsRows + HoveredContentsRow;
-        if (!IndexEntries.IsValidIndex(Idx)) return false;
-
         using namespace CookingManualLayout;
-        const float X0 = RightInnerPad - 11.f;
-        const float X1 = PageWidth - RightOuterPad + 11.f;
-        const float Y0 = TopPad + ContentsHeading + HoveredContentsRow * ContentsRow + 3.f;
-        const float Y1 = TopPad + ContentsHeading + (HoveredContentsRow + 1) * ContentsRow - 6.f;
+        float X0, X1, Y0, Y1;
+        if (PrintedBook)
+        {
+            const auto& Links = PrintedBook->Spreads[RequestedPage].Links;
+            if (!Links.IsValidIndex(HoveredContentsRow)) return false;
+            const FBox2f& Bounds = Links[HoveredContentsRow].Bounds;
+            X0 = Bounds.Min.X - PageWidth;
+            X1 = Bounds.Max.X - PageWidth;
+            Y0 = Bounds.Min.Y;
+            Y1 = Bounds.Max.Y;
+        }
+        else
+        {
+            if (Contents[RequestedPage].Chapter != INDEX_NONE) return false;
+            const int32 Idx = Contents[RequestedPage].Spread * ContentsRows + HoveredContentsRow;
+            if (!IndexEntries.IsValidIndex(Idx)) return false;
+            X0 = RightInnerPad - 11.f;
+            X1 = PageWidth - RightOuterPad + 11.f;
+            Y0 = TopPad + ContentsHeading + HoveredContentsRow * ContentsRow + 3.f;
+            Y1 = TopPad + ContentsHeading + (HoveredContentsRow + 1) * ContentsRow - 6.f;
+        }
         const float WX0 = (X0 / PageWidth) * AlchemyManualGeometry::Width;
         const float WX1 = (X1 / PageWidth) * AlchemyManualGeometry::Width;
         const float WY0 = (Y0 / PageHeight - 0.5f) * AlchemyManualGeometry::Height;
@@ -839,6 +912,13 @@ FCookingManualView UColdSteelCookingBookPreviewWidget::ReaderView(int32 Page) co
     View.FirstFolio = Page * 2 + 1;
     View.TotalFolios = Contents.Num() * 2;
     View.bContents = (Entry.Chapter == INDEX_NONE);
+    if (PrintedBook)
+    {
+        View.PrintedBook = PrintedBook;
+        View.FirstFolio = PrintedBook->Spreads[Page].FirstFolio;
+        View.TotalFolios = PrintedBook->TotalFolios;
+        return View;
+    }
     View.bIncludeWarehouse = bIncludeWarehouse;
 
     uint32 Sig = bIncludeWarehouse ? 0x51A7u : 0x1337u;
@@ -979,21 +1059,31 @@ void UColdSteelCookingBookPreviewWidget::CancelInteraction()
     SetCursor(EMouseCursor::Default);
 }
 
+bool UColdSteelCookingBookPreviewWidget::HandleCloseShortcut(const FKey& Key, bool bRepeat)
+{
+    if (bClosed || (Key != EKeys::Escape && Key != EKeys::B && !(PrintedBook && Key == EKeys::Tab)))
+        return false;
+    if (!bRepeat) OnCloseClicked();
+    return true;
+}
+
 FReply UColdSteelCookingBookPreviewWidget::NativeOnPreviewKeyDown(const FGeometry& G, const FKeyEvent& E)
 {
     if (bClosed) return Super::NativeOnPreviewKeyDown(G, E);
     const FKey K = E.GetKey();
-    if (K == EKeys::Escape || K == EKeys::B)
+    if (HandleCloseShortcut(K, E.IsRepeat())) return FReply::Handled();
+    if (PrintedBook && (K == EKeys::Home || K == EKeys::End))
     {
-        OnCloseClicked();
+        if (K == EKeys::Home) TurnToContents();
+        else TurnToLast();
         return FReply::Handled();
     }
-    if (K == EKeys::Left || K == EKeys::A)
+    if (K == EKeys::Left || K == EKeys::A || (PrintedBook && K == EKeys::PageUp))
     {
         Flip(-1);
         return FReply::Handled();
     }
-    if (K == EKeys::Right || K == EKeys::D)
+    if (K == EKeys::Right || K == EKeys::D || (PrintedBook && K == EKeys::PageDown))
     {
         Flip(1);
         return FReply::Handled();
@@ -1033,23 +1123,29 @@ FReply UColdSteelCookingBookPreviewWidget::NativeOnMouseButtonDown(const FGeomet
     return FReply::Handled().CaptureMouse(TakeWidget());
 }
 
+void UColdSteelCookingBookPreviewWidget::UpdatePointerHover(const FGeometry& G, const FVector2D& ScreenPosition)
+{
+    const FVector Point = BookPoint(G, ScreenPosition, AlchemyManualGeometry::LeafHeight);
+    HoveredBookmark = BookmarkAt(BookPoint(G, ScreenPosition, AlchemyManualGeometry::BookmarkPlaneZ));
+    HoveredContentsRow = (HoveredBookmark == INDEX_NONE) ? ContentsRowAt(Point) : INDEX_NONE;
+    UpdateBookmarks();
+    const bool bOnPage = (FMath::Abs(Point.X) < 15.5f && FMath::Abs(Point.Y) < 12.1f);
+    SetCursor((HoveredBookmark != INDEX_NONE || HoveredContentsRow != INDEX_NONE)
+        ? EMouseCursor::Hand
+        : (bOnPage ? EMouseCursor::GrabHand : EMouseCursor::Default));
+}
+
 FReply UColdSteelCookingBookPreviewWidget::NativeOnMouseMove(const FGeometry& G, const FPointerEvent& E)
 {
     if (bClosed || !bPrepared || !Manual || !Manual->Ready()) return FReply::Handled();
     PointerPosition = E.GetScreenSpacePosition();
-    HoveredBookmark = BookmarkAt(BookPoint(G, PointerPosition, AlchemyManualGeometry::BookmarkPlaneZ));
-    UpdateBookmarks();
-
     if (!bPointerHeld)
     {
-        const FVector Point = BookPoint(G, PointerPosition, AlchemyManualGeometry::LeafHeight);
-        HoveredContentsRow = (HoveredBookmark == INDEX_NONE) ? ContentsRowAt(Point) : INDEX_NONE;
-        const bool bOnPage = (FMath::Abs(Point.X) < 15.5f && FMath::Abs(Point.Y) < 12.1f);
-        SetCursor((HoveredBookmark != INDEX_NONE || HoveredContentsRow != INDEX_NONE)
-            ? EMouseCursor::Hand
-            : (bOnPage ? EMouseCursor::GrabHand : EMouseCursor::Default));
+        UpdatePointerHover(G, PointerPosition);
         return FReply::Handled();
     }
+    HoveredBookmark = BookmarkAt(BookPoint(G, PointerPosition, AlchemyManualGeometry::BookmarkPlaneZ));
+    UpdateBookmarks();
     HoveredContentsRow = INDEX_NONE;
     if (!E.IsMouseButtonDown(EKeys::LeftMouseButton))
     {
@@ -1062,7 +1158,22 @@ FReply UColdSteelCookingBookPreviewWidget::NativeOnMouseMove(const FGeometry& G,
     const FVector2D Start = BG.AbsoluteToLocal(PressPosition);
     const FVector2D Now   = BG.AbsoluteToLocal(PointerPosition);
     const float Distance  = float(Start.X - Now.X) * DragDirection;
-    if (FVector2D::Distance(Start, Now) > 6.0) PressedEntry = INDEX_NONE;
+    if (PrintedBook && PressedEntry != INDEX_NONE)
+    {
+        // A row press may move within its title or page number. Never turn an
+        // unrelated leaf on a cancelled click. A deliberate horizontal drag can still peel the page.
+        if (Distance > 12.f && FPlatformTime::Seconds() - PressTime >= 0.16)
+        {
+            PressedEntry = INDEX_NONE;
+            BeginReaderDrag();
+        }
+        else
+        {
+            UpdatePointerHover(G, PointerPosition);
+            return FReply::Handled();
+        }
+    }
+    else if (FVector2D::Distance(Start, Now) > 6.0) PressedEntry = INDEX_NONE;
 
     const double Clock = FPlatformTime::Seconds();
     if (!bDraggingPage && Clock - PressTime >= 0.16) BeginReaderDrag();
@@ -1121,7 +1232,10 @@ FReply UColdSteelCookingBookPreviewWidget::NativeOnMouseButtonUp(const FGeometry
     {
         const int32 TargetPage = PressedEntry;
         PressedEntry = INDEX_NONE;
-        TurnTo(TargetPage);
+        if (!PrintedBook || ContentsAt(BookPoint(G, E.GetScreenSpacePosition(), AlchemyManualGeometry::LeafHeight)) == TargetPage)
+        {
+            TurnTo(TargetPage);
+        }
     }
     else
     {
@@ -1173,6 +1287,8 @@ FReply UColdSteelCookingBookPreviewWidget::OnCookThisRecipeClicked()
 FReply UColdSteelCookingBookPreviewWidget::OnCloseClicked()
 {
     ReleasePreview(false);
-    OnReaderClosed.ExecuteIfBound();
+    // The printed reader removes itself on close, which also clears the bound delegates.
+    FOnReaderClosed Close = OnReaderClosed;
+    Close.ExecuteIfBound();
     return FReply::Handled();
 }

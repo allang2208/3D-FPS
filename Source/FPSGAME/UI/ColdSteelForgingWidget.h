@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "Components/ComboBoxString.h"
@@ -61,6 +61,10 @@ private:
     void EnsureMaterialRows(int32 Count);
     FName SelectedRecipe;
     FName SelectedMetal=TEXT("ironIngot");
+    FName LastOrdinaryMetal=TEXT("ironIngot");
+    FName LastQuantityChoice=NAME_None;
+    bool bShowingQuantities=false;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> MetalCaption;
     FString SelectedMetalName;
     TWeakObjectPtr<AVoxelBuildWorld> World;
     FIntVector Cell=FIntVector::ZeroValue;
@@ -116,11 +120,14 @@ private:
     UPROPERTY(Transient) TObjectPtr<UTextBlock> HitBonusValue;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> RefundPreview;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> Status;
+    TWeakObjectPtr<UTextBlock> SmithLessonHint;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> ActionLabel;
     UPROPERTY(Transient) TObjectPtr<UButton> ActionButton;
     UPROPERTY(Transient) TObjectPtr<UButton> DiscardButton;
     UPROPERTY(Transient) TObjectPtr<UButton> SmeltingButton;
     UPROPERTY(Transient) TObjectPtr<UProgressBar> Timer;
+    TArray<FName> VisiblePlans;
+    int32 SeenPlanRevision=INDEX_NONE;
     UPROPERTY(Transient) TObjectPtr<UDevelopmentItemPicker> RecipeChoice;
     UPROPERTY(Transient) TObjectPtr<UComboBoxString> MetalChoice;
     // Reused on data changes; the widget tree owns these children.

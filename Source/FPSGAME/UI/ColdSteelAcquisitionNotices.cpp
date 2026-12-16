@@ -1,4 +1,6 @@
 #include "ColdSteelStatusModel.h"
+#include "../Items/EquipmentPlans.h"
+#include "../Items/ModificationPlans.h"
 #include "ColdSteelItemRarity.h"
 #include "ColdSteelUIStyle.h"
 using namespace ColdSteelInventory;
@@ -68,7 +70,25 @@ void UColdSteelStatusModel::QueueAcquisitionNotices(const FColdSteelProfile& Bef
             AfterVariants.FindOrAdd(Key)+=I.Count;
         }
         for(auto& Notice:Ordered)
-        {Notice.Count=AfterVariants.FindRef(Notice.Key)-BeforeVariants.FindRef(Notice.Key);EnqueueAcquisition(MoveTemp(Notice));}
+        {
+            Notice.Count=AfterVariants.FindRef(Notice.Key)-BeforeVariants.FindRef(Notice.Key);
+            if(Notice.Count>0&&(EquipmentPlans::IsPlan(Notice.Key)||ModificationPlans::IsPlan(Notice.Key)))
+            {
+                FString Definition,Variant;
+                Notice.Key.Split(TEXT("|"),&Definition,&Variant);
+                const bool FirstMineAward=Definition==EquipmentPlans::Crystal&&
+                    !Before.CampfireWorldReceipts.Contains(EquipmentPlans::MineReceipt)&&
+                    After.CampfireWorldReceipts.Contains(EquipmentPlans::MineReceipt);
+                if(!FirstMineAward&&After.DesignFolioEntries.Contains(Definition))
+                {
+                    const TCHAR* Icon=ModificationPlans::IsPlan(Definition)
+                        ?ModificationPlans::IconFor(this,Definition)
+                        :EquipmentPlans::ScrollIcon;
+                    PostBannerNotice(TEXT("已经学习"),Notice.Name+TEXT("可在任意商店出售"),Icon);
+                }
+            }
+            EnqueueAcquisition(MoveTemp(Notice));
+        }
     }
     // Ammo lives in a pouch. Include owned live rounds so unloading a magazine is not a gain.
     for(const auto& Pair:After.AmmoPouch)

@@ -2,6 +2,9 @@
 #include "ColdSteelUIStyle.h"
 #include "GunsmithUIStyle.h"
 #include "../Building/ForgingSystem.h"
+#include "../Tasks/BlacksmithApprenticeship.h"
+#include "ColdSteelStatusModel.h"
+#include "Engine/GameInstance.h"
 #include "Blueprint/WidgetTree.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
 #include "Components/BackgroundBlur.h"
@@ -115,5 +118,21 @@ void UColdSteelForgeActionWidget::Refresh(const UColdSteelForgingSystem* System,
     QualityValue->SetColorAndOpacity(Percent>0?ColdSteelUI::Success:Percent<0?ColdSteelUI::Danger:ColdSteelUI::TextPrimary);
     Heading->SetColorAndOpacity(Feedback&&!Finishing?(Hit?ColdSteelUI::Success:ColdSteelUI::Warning):ColdSteelUI::TextPrimary);
     Timer->SetPercent(float(System->ResolvedTargets())/System->TargetCount);
-    Set(Hint,Finishing?TEXT("正在冷却工件，完成后返回铸造台。"):TEXT("对准光圈左键落锤 · 命中 +0.75% · 失误不扣保底 · Esc 按当前加成结算"));
+    const auto* ProfileModel=GetGameInstance()?GetGameInstance()->GetSubsystem<UColdSteelStatusModel>():nullptr;
+    const bool Lesson=Job.Recipe==BlacksmithApprenticeship::TargetRecipe&&BlacksmithApprenticeship::GuideActive(ProfileModel)&&
+        BlacksmithApprenticeship::LessonStep(ProfileModel->ProfileView())>=3;
+    Hint->SetColorAndOpacity(Lesson?ColdSteelUI::HUDGoldLight:ColdSteelUI::TextSecondary);
+    if(Lesson)
+    {
+        const bool Worked=Job.bHammeredBlank||Hits>0;
+        const TCHAR* Guide=Finishing?(Worked?TEXT("冷却完成后返回铸造台，点击「领取成品」。"):
+            TEXT("本次没有敲到剑坯，需要重新开炉练习。")):
+            Time<0?TEXT("倒计时后移动白圈，对准蓝色光圈，单击鼠标左键。"):
+            Swing?TEXT("落锤中，等回锤后再找下一处蓝圈。"):
+            Feedback?(Hit?TEXT("命中！每次有效命中增加 0.75% 锻造加成。"):TEXT("未命中蓝圈，不扣保底。等下一处光圈出现。")):
+            Waiting?TEXT("等待下一处蓝色光圈。"):
+            Worked?TEXT("白圈对准蓝圈后按左键，继续提高锻造加成。"):TEXT("白圈对准蓝圈后按左键，至少亲手敲到一次剑坯。");
+        Set(Hint,FString(TEXT("打铁修炼 4/5 · "))+Guide);
+    }
+    else Set(Hint,Finishing?TEXT("正在冷却工件，完成后返回铸造台。"):TEXT("对准光圈左键落锤 · 命中 +0.75% · 失误不扣保底 · Esc 按当前加成结算"));
 }
