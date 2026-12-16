@@ -9,7 +9,6 @@
 #include "Mutant3.h"
 #include "NurseZombie.h"
 #include "PoisonMaggotMonster.h"
-#include "SpitterZombie.h"
 #include "WitchRebuiltMonster.h"
 #include "WolfMonster.h"
 #include "Engine/SkeletalMesh.h"
@@ -82,7 +81,6 @@ void UMonsterIdleBreathingMeshComponent::ConfigureBreathing(ACharacter* Characte
         Period = 3.8f;
         if (Character->IsA<AFatZombie>()) { Period = 4.5f; Pitch = .7f; Expansion = .013f; }
         else if (Character->IsA<AMutant3>()) { Period = 2.9f; Pitch = .65f; Expansion = .009f; }
-        else if (Character->IsA<ASpitterZombie>()) { Period = 3.4f; Pitch = .55f; Expansion = .010f; }
         else if (Character->IsA<AWitchRebuiltMonster>()) { Period = 4.1f; Pitch = .35f; Expansion = .006f; }
         if (Character->IsA<AWitchRebuiltMonster>())
             AddBone({TEXT("spine_05"), TEXT("spine_04"), TEXT("spine_03")}, Pitch, Expansion);

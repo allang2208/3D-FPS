@@ -1,0 +1,71 @@
+{
+  "task": "HedgeMazeMonstersCloseout20261216",
+  "generated_at": "2026-12-16T14:19:55+08:00",
+  "sha256_mismatches": 0,
+  "total_files": 562,
+  "total_bytes": 906626078,
+  "total_mb": 864.63,
+  "by_drive": {
+    "D": {
+      "files": 38,
+      "bytes": 957926,
+      "mb": 0.91
+    },
+    "F": {
+      "files": 524,
+      "bytes": 905668152,
+      "mb": 863.71
+    }
+  },
+  "by_category": {
+    "blend1_autosave": {
+      "files": 8,
+      "bytes": 115182865,
+      "mb": 109.85
+    },
+    "fbx_texture_cache": {
+      "files": 159,
+      "bytes": 407795313,
+      "mb": 388.9
+    },
+    "one_off_scripts_and_diag": {
+      "files": 35,
+      "bytes": 732393,
+      "mb": 0.7
+    },
+    "pycache": {
+      "files": 3,
+      "bytes": 225533,
+      "mb": 0.22
+    },
+    "qa_reviews_and_gifs": {
+      "files": 235,
+      "bytes": 157043620,
+      "mb": 149.77
+    },
+    "superseded_intermediates": {
+      "files": 46,
+      "bytes": 105419263,
+      "mb": 100.54
+    },
+    "ue_and_build_logs": {
+      "files": 20,
+      "bytes": 6350435,
+      "mb": 6.06
+    },
+    "unselected_motion_candidates": {
+      "files": 48,
+      "bytes": 2508868,
+      "mb": 2.39
+    },
+    "withdrawn_waste": {
+      "files": 8,
+      "bytes": 111367788,
+      "mb": 106.21
+    }
+  },
+  "d_trash_root": "D:\\FPS3D\\FPSGAME\\trash\\HedgeMazeMonstersCloseout20261216",
+  "f_trash_root": "F:\\FPSGAMEData\\trash\\HedgeMazeMonstersCloseout20261216",
+  "full_manifest_path": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\HedgeMazeMonstersCloseout20261216\\cleanup-manifest.json",
+  "pruned_empty_dirs_count": 48
+}

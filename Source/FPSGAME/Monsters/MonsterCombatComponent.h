@@ -125,6 +125,9 @@ public:
  /** Force-clears explicit stun, toughness stagger & parry reaction (e.g., Boss phase-transition status immunity). */
  void ForceClearAllReactions();
  void SetReactionLock(bool bLocked);
+ /** Cache the owner's UCombatStatusFormula component to eliminate 60 Hz FindComponentByClass scans. */
+ void CacheStatusComponent(class UCombatStatusFormula* Status) const;
+ const class UCombatStatusFormula* ResolveStatusComponent() const;
  UFUNCTION(BlueprintCallable,Category="MonsterAI|Editor") static bool AuthorHitClip(UAnimSequence* Clip,bool bHandBrain);
 private:
  bool bReactionLocked=false;
@@ -144,6 +147,8 @@ private:
  bool bSwayArmed=false,bPlayingSway=false,bLeavingSway=false;
  float SwayEntrySeconds=.14f,SwayTime=0.f,SwayBlendTime=0.f;
  TWeakObjectPtr<UCombatStatusFormula> SwayStatus;
+ mutable TWeakObjectPtr<UCombatStatusFormula> CachedStatus;
+ mutable bool bStatusCacheInitialized=false;
  bool bParryReaction=false;
  void TickParryPush(float Delta);
  bool MoveParryPush(float Distance);

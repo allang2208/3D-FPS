@@ -47,11 +47,6 @@
       "lord": 400,
       "boss": 600
     },
-    "spitter": {
-      "elite": 200,
-      "lord": 400,
-      "boss": 600
-    },
     "wolf": {
       "elite": 200,
       "lord": 400,
@@ -146,6 +141,16 @@
       "elite": 200,
       "lord": 200,
       "boss": 400
+    },
+    "lantern_husk": {
+      "elite": 200,
+      "lord": 400,
+      "boss": 600
+    },
+    "candle_husk": {
+      "elite": 200,
+      "lord": 400,
+      "boss": 600
     },
     "poison_maggot": {
       "elite": 400,

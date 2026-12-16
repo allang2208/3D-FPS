@@ -41,7 +41,7 @@ int32 UHumanoidHitVolumeAuditCommandlet::Main(const FString& Params)
     using namespace UE::Geometry;
     FString Output;if(!FParse::Value(*Params,TEXT("Report="),Output))return 1;
     FString Only;FParse::Value(*Params,TEXT("Only="),Only);
-    const TSet<FName> Humanoids={TEXT("FatZombie"),TEXT("Mutant3"),TEXT("NurseZombie"),TEXT("SpitterZombie"),TEXT("WitchRebuilt"),
+    const TSet<FName> Humanoids={TEXT("FatZombie"),TEXT("Mutant3"),TEXT("NurseZombie"),TEXT("WitchRebuilt"),
         TEXT("FacelessSecurity"),TEXT("FacelessReceptionist"),TEXT("FacelessResearcher"),TEXT("LivingStaffMale"),TEXT("LivingStaffFemaleA"),
         TEXT("LivingStaffFemaleB"),TEXT("EcologyGardener"),TEXT("CargoPorter"),TEXT("CargoTechnician"),TEXT("NightWardenRig"),TEXT("MantisM27"),TEXT("BlindSupplicantM07")};
     auto Report=MakeShared<FJsonObject>();TArray<TSharedPtr<FJsonValue>> Rows;

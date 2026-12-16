@@ -30,7 +30,7 @@
 namespace HumanoidHitAuthoring
 {
 using namespace UE::Geometry;
-const TSet<FName> IDs={TEXT("FatZombie"),TEXT("Mutant3"),TEXT("NurseZombie"),TEXT("SpitterZombie"),TEXT("WitchRebuilt"),
+const TSet<FName> IDs={TEXT("FatZombie"),TEXT("Mutant3"),TEXT("NurseZombie"),TEXT("WitchRebuilt"),
     TEXT("FacelessSecurity"),TEXT("FacelessReceptionist"),TEXT("FacelessResearcher"),TEXT("LivingStaffMale"),TEXT("LivingStaffFemaleA"),
     TEXT("LivingStaffFemaleB"),TEXT("EcologyGardener"),TEXT("CargoPorter"),TEXT("CargoTechnician"),TEXT("NightWardenRig"),TEXT("MantisM27"),TEXT("BlindSupplicantM07")};
 using FPolygon=TArray<FVector,TInlineAllocator<12>>;

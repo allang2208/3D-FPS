@@ -16,7 +16,8 @@
 #include "FatZombie.h"
 #include "Mutant3.h"
 #include "WitchMonster.h"
-#include "SpitterZombie.h"
+#include "CandleHuskMonster.h"
+#include "LanternHuskMonster.h"
 #include "BlindSupplicantMonster.h"
 #include "MantisM27Monster.h"
 #include "HammerMinerZombie.h"
@@ -63,7 +64,8 @@ const TCHAR* SpeciesOf(const AActor* Monster)
     if(Cast<AFatZombie>(Monster)||Monster->ActorHasTag(TEXT("FatZombie")))return TEXT("fat_zombie");
     if(Cast<AMutant3>(Monster)||Monster->ActorHasTag(TEXT("Mutant3")))return TEXT("mutant3");
     if(Cast<AWitchMonster>(Monster)||Monster->ActorHasTag(TEXT("Witch")))return TEXT("witch");
-    if(Cast<ASpitterZombie>(Monster)||Monster->ActorHasTag(TEXT("SpitterZombie")))return TEXT("spitter");
+    if(Cast<ACandleHuskMonster>(Monster)||Monster->ActorHasTag(TEXT("CandleHusk")))return TEXT("candle_husk");
+    if(Cast<ALanternHuskMonster>(Monster)||Monster->ActorHasTag(TEXT("LanternHusk")))return TEXT("lantern_husk");
     if(Cast<ABlindSupplicantMonster>(Monster))return TEXT("blind_supplicant_m07");
     if(Cast<AMantisM27Monster>(Monster))return TEXT("mantis_m27");
     if(Cast<AForemanZombie>(Monster)||Monster->ActorHasTag(TEXT("ForemanZombie")))return TEXT("foreman_zombie");

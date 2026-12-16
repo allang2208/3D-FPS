@@ -16,6 +16,8 @@
 #include "HandBrainMonster.h"
 #include "InfectedDogMonster.h"
 #include "LanternMinerZombie.h"
+#include "CandleHuskMonster.h"
+#include "LanternHuskMonster.h"
 #include "MagicCrystalConstructBoss.h"
 #include "MagicCrystalObelisk.h"
 #include "MantisM27Monster.h"
@@ -25,7 +27,6 @@
 #include "NurseZombie.h"
 #include "ObeliskResearcher.h"
 #include "ScorchedFireMage.h"
-#include "SpitterZombie.h"
 #include "SupportBeamBrute.h"
 #include "SymbioticHeartBoss.h"
 #include "UnknownHumanoid.h"
@@ -200,10 +201,19 @@ namespace
 		}
 
 		// ── 2. 非矿洞（城镇/野外/设施）僵尸类怪物（保留圣光既有兼容） ──
+		if (Cast<ACandleHuskMonster>(Target))
+		{
+			OutTraits = EMonsterTrait::Construct | EMonsterTrait::Humanoid;
+			return true;
+		}
+		if (Cast<ALanternHuskMonster>(Target))
+		{
+			OutTraits = EMonsterTrait::Construct | EMonsterTrait::Humanoid;
+			return true;
+		}
 		if (Cast<AFatZombie>(Target) ||
 			Cast<AMutant3>(Target) ||
 			Cast<AWitchMonster>(Target) ||
-			Cast<ASpitterZombie>(Target) ||
 			Cast<ANurseZombie>(Target))
 		{
 			OutTraits = EMonsterTrait::Zombie | EMonsterTrait::Humanoid;
@@ -243,7 +253,6 @@ namespace
 			Target->ActorHasTag(TEXT("Undead")) ||
 			Target->ActorHasTag(TEXT("NurseZombie")) ||
 			Target->ActorHasTag(TEXT("FatZombie")) ||
-			Target->ActorHasTag(TEXT("SpitterZombie")) ||
 			Target->ActorHasTag(TEXT("Mutant3")) ||
 			Target->ActorHasTag(TEXT("Witch")) ||
 			Target->ActorHasTag(TEXT("HandBrain")) ||

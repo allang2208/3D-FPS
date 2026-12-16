@@ -191,7 +191,7 @@ bool UMonsterCombatComponent::GetVitals(float& Health,float& MaxHealth,FText& Na
   else if(N->ActorHasTag(TEXT("LanternMinerZombie")))Name=FText::FromString(TEXT("提灯矿工"));
   else if(N->ActorHasTag(TEXT("HammerMinerZombie")))Name=FText::FromString(TEXT("矿工（短锤）"));
   else if(N->ActorHasTag(TEXT("MinerZombie")))Name=FText::FromString(TEXT("矿工（十字镐）"));
-  else Name=FText::FromString(N->ActorHasTag(TEXT("SpitterZombie"))?TEXT("毒液僵尸"):N->ActorHasTag(TEXT("Witch"))?TEXT("巫婆"):N->ActorHasTag(TEXT("Mutant3"))?TEXT("突变体-3"):N->ActorHasTag(TEXT("FatZombie"))?TEXT("胖子僵尸"):TEXT("护士僵尸"));
+  else Name=FText::FromString(N->ActorHasTag(TEXT("Witch"))?TEXT("巫婆"):N->ActorHasTag(TEXT("Mutant3"))?TEXT("突变体-3"):N->ActorHasTag(TEXT("FatZombie"))?TEXT("感染者"):TEXT("护士僵尸"));
   return true;
  }
  if(const auto* H=Cast<AHandBrainMonster>(GetOwner()))
@@ -655,6 +655,25 @@ void UMonsterCombatComponent::SetReactionLock(bool bLocked)
  ShieldChargeWallExpiresAt=0.;
  if(FalconLeanAge>=0.f)TickFalconLean(1.f);
  if(KnockbackLeanAge>=0.f)TickKnockbackLean(1.f);
+}
+
+void UMonsterCombatComponent::CacheStatusComponent(UCombatStatusFormula* Status) const
+{
+ CachedStatus=Status;
+ bStatusCacheInitialized=true;
+}
+
+const UCombatStatusFormula* UMonsterCombatComponent::ResolveStatusComponent() const
+{
+ if(const UCombatStatusFormula* S=CachedStatus.Get())return S;
+ if(bStatusCacheInitialized)return nullptr;
+ bStatusCacheInitialized=true;
+ if(const AActor* Owner=GetOwner())
+ {
+  CachedStatus=Owner->FindComponentByClass<UCombatStatusFormula>();
+  return CachedStatus.Get();
+ }
+ return nullptr;
 }
 void UMonsterCombatComponent::ForceClearAllReactions()
 {

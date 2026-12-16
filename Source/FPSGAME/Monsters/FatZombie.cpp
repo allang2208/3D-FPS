@@ -17,6 +17,7 @@
 #include "UObject/ConstructorHelpers.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
+#include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
 
 AFatZombie::AFatZombie(const FObjectInitializer& ObjectInitializer) : Super(ObjectInitializer)
@@ -24,31 +25,263 @@ AFatZombie::AFatZombie(const FObjectInitializer& ObjectInitializer) : Super(Obje
     GetCapsuleComponent()->InitCapsuleSize(44.f, 86.f);
     Tags.Remove(TEXT("NurseZombie")); Tags.Add(TEXT("FatZombie"));
     // Development defaults; independently editable without changing the nurse.
-    MaxHealth = 600.f; AttackDamage = 25.f; WalkSpeed = 65.f;
+    // 2026-12-13: WalkSpeed +20% (65 -> 78 cm/s), 3 random heavy walk variants, display name "感染者".
+    MaxHealth = 320.f; AttackDamage = 22.f; WalkSpeed = 78.f;
+    AnimationWalkSpeed = 78.f;
+    WalkVariantReferenceSpeeds = { 77.5f, 65.8f, 78.2f };
+    StepStrideDistanceCM = 64.f;
+    StepSoundVolume = 0.56f;
+    StepPitchMin = 0.80f;
+    StepPitchMax = 0.90f;
     // The fitted scratch crosses the defender at .65-.78 s; at 1 s its
     // striking hand is already down in follow-through.
     AttackRange = 155.f; ContactTime = .65f; ContactEnd = .78f;
-    RecoveryTime = 1.f; CorpseSeconds = 15.f; ExperienceReward = 241; Level = 4;
+    RecoveryTime = 1.f; CorpseSeconds = 15.f; ExperienceReward = 260; Level = 4;
     // 韧性走类别×阶级基准表（MonsterCoreStats）；此处只保留表现参数。
     Combat->DizzyPlayRate = .8f;
-    static ConstructorHelpers::FObjectFinder<USkeletalMesh> Model(TEXT("/Game/Monsters/FatZombieMeshy/SK_FatZombie_Meshy.SK_FatZombie_Meshy"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Idle(TEXT("/Game/Monsters/FatZombieMeshy/Animations/A_FatZombie_Idle.A_FatZombie_Idle"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Walk(TEXT("/Game/Monsters/FatZombieMeshy/Animations/A_FatZombie_Walk.A_FatZombie_Walk"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Attack(TEXT("/Game/Monsters/FatZombieMeshy/Animations/A_FatZombie_Attack.A_FatZombie_Attack"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> Death(TEXT("/Game/Monsters/FatZombieMeshy/Animations/A_FatZombie_Death.A_FatZombie_Death"));
-    static ConstructorHelpers::FClassFinder<AAIController> AI(TEXT("/Game/Monsters/AI/BP_MonsterAIController"));
-    VisualMesh = Model.Object; IdleClip = Idle.Object; WalkClip = Walk.Object; AttackClip = Attack.Object; DeathClip = Death.Object;
-    if (AI.Succeeded()) AIControllerClass = AI.Class;
+}
+
+void AFatZombie::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME(AFatZombie, ActiveWalkVariantIndex);
+}
+
+void AFatZombie::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIncludeVisuals)
+{
+    (void)bIncludeVisuals;
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/FatZombieMeshy/SK_FatZombie_Meshy.SK_FatZombie_Meshy")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/FatZombieMeshy/Animations/A_FatZombie_Idle.A_FatZombie_Idle")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/FatZombieMeshy/Animations/A_FatZombie_Walk.A_FatZombie_Walk")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/FatZombieMeshy/Animations/A_FatZombie_Walk_B.A_FatZombie_Walk_B")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/FatZombieMeshy/Animations/A_FatZombie_Walk_C.A_FatZombie_Walk_C")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/FatZombieMeshy/Animations/A_FatZombie_Attack.A_FatZombie_Attack")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/FatZombieMeshy/Animations/A_FatZombie_Death.A_FatZombie_Death")));
+    Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/FatZombieMeshy/Animations/A_FatZombie_Stagger.A_FatZombie_Stagger")));
+}
+
+void AFatZombie::EnsureAssetsLoaded()
+{
+    if (bFatZombieAssetsLoaded || HasAnyFlags(RF_ClassDefaultObject)) return;
+    bFatZombieAssetsLoaded = true;
+    if (UClass* AIClass = LoadClass<AAIController>(nullptr, TEXT("/Game/Monsters/AI/BP_MonsterAIController.BP_MonsterAIController_C")))
+        AIControllerClass = AIClass;
+    if (!VisualMesh) VisualMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Monsters/FatZombieMeshy/SK_FatZombie_Meshy.SK_FatZombie_Meshy"));
+    if (!IdleClip) IdleClip = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/FatZombieMeshy/Animations/A_FatZombie_Idle.A_FatZombie_Idle"));
+    if (!WalkClip) WalkClip = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/FatZombieMeshy/Animations/A_FatZombie_Walk.A_FatZombie_Walk"));
+    if (WalkVariants.IsEmpty())
+    {
+        UAnimSequence* WalkA = WalkClip.Get();
+        UAnimSequence* WalkB = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/FatZombieMeshy/Animations/A_FatZombie_Walk_B.A_FatZombie_Walk_B"));
+        UAnimSequence* WalkC = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/FatZombieMeshy/Animations/A_FatZombie_Walk_C.A_FatZombie_Walk_C"));
+        if (WalkA) WalkVariants.Add(WalkA);
+        if (WalkB) WalkVariants.Add(WalkB);
+        if (WalkC) WalkVariants.Add(WalkC);
+    }
+    if (!AttackClip) AttackClip = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/FatZombieMeshy/Animations/A_FatZombie_Attack.A_FatZombie_Attack"));
+    if (!DeathClip) DeathClip = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/FatZombieMeshy/Animations/A_FatZombie_Death.A_FatZombie_Death"));
+    if (Combat && !Combat->HitClip)
+        Combat->HitClip = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/FatZombieMeshy/Animations/A_FatZombie_Stagger.A_FatZombie_Stagger"));
     AlignVisual();
+}
+
+void AFatZombie::PostInitializeComponents()
+{
+    EnsureAssetsLoaded();
+    Super::PostInitializeComponents();
 }
 
 void AFatZombie::BeginPlay()
 {
+    EnsureAssetsLoaded();
     // Resolve the reaction before combat, not from the first parry callback.
     if (!Combat->HitClip)
         Combat->HitClip = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Monsters/FatZombieMeshy/Animations/A_FatZombie_Stagger.A_FatZombie_Stagger"));
+    if (HasAuthority() && !WalkVariants.IsEmpty())
+    {
+        ActiveWalkVariantIndex = static_cast<uint8>(FMath::RandRange(0, WalkVariants.Num() - 1));
+        NextWalkVariantSwitchSeconds = FMath::FRandRange(
+            FMath::Max(2.f, WalkVariantSwitchMinSeconds),
+            FMath::Max(WalkVariantSwitchMinSeconds + 0.5f, WalkVariantSwitchMaxSeconds));
+    }
     Super::BeginPlay();
-    UE_LOG(LogTemp, Display, TEXT("FAT_REACTION_READY clip=%s contact=%.3f..%.3f"), *GetNameSafe(Combat->HitClip.Get()), ContactTime, ContactEnd);
+    UE_LOG(LogTemp, Display, TEXT("FAT_REACTION_READY clip=%s walks=%d speed=%.1f contact=%.3f..%.3f"),
+        *GetNameSafe(Combat->HitClip.Get()), WalkVariants.Num(), WalkSpeed, ContactTime, ContactEnd);
+}
+
+void AFatZombie::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+    if (State == ENurseState::Dead || bRagdollActive || (Knockdown && Knockdown->IsControlling()))
+    {
+        bChaseVisualIdle = false;
+        ChaseElapsedSeconds = 0.f;
+        VisualLowSpeedChaseSeconds = 0.f;
+        WalkVariantSwitchTimer = 0.f;
+        return;
+    }
+
+    if (State == ENurseState::Recovery)
+    {
+        ChaseElapsedSeconds = 0.f;
+        VisualLowSpeedChaseSeconds = 0.f;
+        WalkVariantSwitchTimer = 0.f;
+        bChaseVisualIdle = false;
+        // ANurseZombie::Tick switches Attack -> Recovery directly without calling SetState();
+        // transition out of the finished attack follow-through into breathing Idle instead of freezing.
+        if (auto* Animation = GetBlendedAnimation(); Animation && IdleClip && (!Animation->bLooping || Animation->ActiveClip != IdleClip))
+        {
+            FMonsterClipTransition Settings;
+            Settings.bContinueOutgoingLoop = false;
+            Settings.InitialPlayRate = 1.f;
+            Animation->TransitionTo(IdleClip, true, false, FMath::Max(0.24f, AnimationBlendSeconds), Settings);
+            Animation->SetLocomotionRate(1.f);
+        }
+        return;
+    }
+
+    if (State == ENurseState::Chase)
+    {
+        ChaseElapsedSeconds += DeltaSeconds;
+        const float Speed2D = GetVelocity().Size2D();
+        // Anti-treadmill hold: smoothly settle into heavy idle when genuinely stalled/blocked,
+        // after a short chase-start grace window so initial acceleration from Idle never stutters.
+        if (Speed2D < 10.f && ChaseElapsedSeconds >= 0.40f)
+        {
+            VisualLowSpeedChaseSeconds += DeltaSeconds;
+            if (!bChaseVisualIdle && VisualLowSpeedChaseSeconds >= 0.25f)
+            {
+                bChaseVisualIdle = true;
+                if (auto* Animation = GetBlendedAnimation(); Animation && IdleClip)
+                {
+                    FMonsterClipTransition Settings;
+                    Settings.bContinueOutgoingLoop = true;
+                    Settings.InitialPlayRate = 1.f;
+                    Animation->TransitionTo(IdleClip, true, false, 0.24f, Settings);
+                    Animation->SetLocomotionRate(1.f);
+                }
+            }
+        }
+        else if (Speed2D >= 20.f)
+        {
+            VisualLowSpeedChaseSeconds = 0.f;
+            if (bChaseVisualIdle)
+            {
+                bChaseVisualIdle = false;
+                if (HasAuthority() && WalkVariants.Num() > 1)
+                {
+                    ActiveWalkVariantIndex = PickNextWalkVariantIndex();
+                    WalkVariantSwitchTimer = 0.f;
+                    NextWalkVariantSwitchSeconds = FMath::FRandRange(
+                        FMath::Max(2.f, WalkVariantSwitchMinSeconds),
+                        FMath::Max(WalkVariantSwitchMinSeconds + 0.5f, WalkVariantSwitchMaxSeconds));
+                    ForceNetUpdate();
+                }
+                TransitionToActiveWalk(0.24f, true);
+            }
+            else if (HasAuthority() && WalkVariants.Num() > 1)
+            {
+                // During prolonged chases, seamlessly rotate among the 3 phase-locked heavy walk styles.
+                WalkVariantSwitchTimer += DeltaSeconds;
+                if (WalkVariantSwitchTimer >= NextWalkVariantSwitchSeconds)
+                {
+                    WalkVariantSwitchTimer = 0.f;
+                    NextWalkVariantSwitchSeconds = FMath::FRandRange(
+                        FMath::Max(2.f, WalkVariantSwitchMinSeconds),
+                        FMath::Max(WalkVariantSwitchMinSeconds + 0.5f, WalkVariantSwitchMaxSeconds));
+                    ActiveWalkVariantIndex = PickNextWalkVariantIndex();
+                    ForceNetUpdate();
+                    TransitionToActiveWalk(0.36f, true);
+                }
+            }
+        }
+    }
+    else
+    {
+        ChaseElapsedSeconds = 0.f;
+        VisualLowSpeedChaseSeconds = 0.f;
+        WalkVariantSwitchTimer = 0.f;
+        bChaseVisualIdle = false;
+    }
+}
+
+uint8 AFatZombie::PickNextWalkVariantIndex() const
+{
+    const int32 Count = WalkVariants.Num();
+    if (Count <= 1) return 0;
+    int32 Pick = FMath::RandRange(0, Count - 1);
+    if (Pick == static_cast<int32>(ActiveWalkVariantIndex))
+    {
+        Pick = (Pick + 1 + FMath::RandRange(0, Count - 2)) % Count;
+    }
+    return static_cast<uint8>(Pick);
+}
+
+UAnimSequence* AFatZombie::GetActiveWalkClip() const
+{
+    if (WalkVariants.IsValidIndex(ActiveWalkVariantIndex) && WalkVariants[ActiveWalkVariantIndex])
+    {
+        return WalkVariants[ActiveWalkVariantIndex].Get();
+    }
+    for (const TObjectPtr<UAnimSequence>& Entry : WalkVariants)
+    {
+        if (Entry) return Entry.Get();
+    }
+    return WalkClip.Get();
+}
+
+float AFatZombie::GetActiveWalkReferenceSpeed() const
+{
+    if (WalkVariantReferenceSpeeds.IsValidIndex(ActiveWalkVariantIndex) && WalkVariantReferenceSpeeds[ActiveWalkVariantIndex] > 1.f)
+    {
+        return WalkVariantReferenceSpeeds[ActiveWalkVariantIndex];
+    }
+    return FMath::Max(1.f, AnimationWalkSpeed);
+}
+
+void AFatZombie::TransitionToActiveWalk(float BlendSeconds, bool bContinueOutgoingLoop)
+{
+    UAnimSequence* SelectedWalk = GetActiveWalkClip();
+    if (!SelectedWalk) return;
+    if (auto* Animation = GetBlendedAnimation())
+    {
+        const float SpeedRatio = GetVelocity().Size2D() / GetActiveWalkReferenceSpeed();
+        const float TargetRate = FMath::Clamp(SpeedRatio > 0.05f ? SpeedRatio : (WalkSpeed / GetActiveWalkReferenceSpeed()), 0.25f, 1.80f);
+        if (Animation->ActiveClip == SelectedWalk && Animation->bLooping)
+        {
+            Animation->SetLocomotionRate(TargetRate);
+            return;
+        }
+        FMonsterClipTransition Settings;
+        Settings.bContinueOutgoingLoop = bContinueOutgoingLoop;
+        Settings.InitialPlayRate = TargetRate;
+        // Phase-sync Walk A <-> Walk B <-> Walk C (all 3 cycles are authored with t=0 at Left Heel Strike)
+        // so legs stay aligned through the crossfade with zero scissoring or mid-blend floating.
+        if (Animation->ActiveClip && Animation->bLooping &&
+            (WalkVariants.Contains(Animation->ActiveClip) || Animation->ActiveClip == WalkClip))
+        {
+            const float OutLen = Animation->ActiveClip->GetPlayLength();
+            const float DstLen = SelectedWalk->GetPlayLength();
+            if (OutLen > KINDA_SMALL_NUMBER && DstLen > KINDA_SMALL_NUMBER)
+            {
+                const float NormPhase = FMath::Fmod(FMath::Max(0.f, Animation->ClipTime) / OutLen, 1.f);
+                Settings.StartTime = NormPhase * DstLen;
+            }
+        }
+        Animation->TransitionTo(SelectedWalk, true, false, BlendSeconds, Settings);
+        Animation->SetLocomotionRate(TargetRate);
+    }
+}
+
+void AFatZombie::OnRep_ActiveWalkVariantIndex()
+{
+    EnsureAssetsLoaded();
+    if (HasAuthority() || State != ENurseState::Chase || bChaseVisualIdle || bRagdollActive || (Knockdown && Knockdown->IsControlling()))
+    {
+        return;
+    }
+    TransitionToActiveWalk(0.36f, true);
 }
 
 void AFatZombie::AlignVisual()
@@ -77,6 +310,7 @@ void AFatZombie::AlignVisual()
 void AFatZombie::OnConstruction(const FTransform& Transform)
 {
     Super::OnConstruction(Transform);
+    EnsureAssetsLoaded();
     AlignVisual();
 }
 
@@ -89,8 +323,45 @@ UFatZombieAnimInstance* AFatZombie::GetBlendedAnimation()
 
 void AFatZombie::StartStateAnimation(UAnimSequence* Clip, bool bLoop)
 {
+    if (State == ENurseState::Chase)
+    {
+        bChaseVisualIdle = false;
+        ChaseElapsedSeconds = 0.f;
+        VisualLowSpeedChaseSeconds = 0.f;
+        WalkVariantSwitchTimer = 0.f;
+        if (HasAuthority() && WalkVariants.Num() > 1)
+        {
+            ActiveWalkVariantIndex = PickNextWalkVariantIndex();
+            NextWalkVariantSwitchSeconds = FMath::FRandRange(
+                FMath::Max(2.f, WalkVariantSwitchMinSeconds),
+                FMath::Max(WalkVariantSwitchMinSeconds + 0.5f, WalkVariantSwitchMaxSeconds));
+            ForceNetUpdate();
+        }
+        TransitionToActiveWalk(FMath::Max(0.24f, AnimationBlendSeconds), true);
+        return;
+    }
+
+    bChaseVisualIdle = false;
+    ChaseElapsedSeconds = 0.f;
+    VisualLowSpeedChaseSeconds = 0.f;
+    WalkVariantSwitchTimer = 0.f;
+
     if (auto* Animation = GetBlendedAnimation())
-        Animation->TransitionTo(Clip, bLoop, !bLoop, AnimationBlendSeconds);
+    {
+        // Avoid redundant Recovery -> Idle crossfade reset when already looping Idle smoothly.
+        if (bLoop && (State == ENurseState::Idle || State == ENurseState::Recovery) && Animation->bLooping && Animation->ActiveClip == IdleClip)
+        {
+            return;
+        }
+        FMonsterClipTransition Settings;
+        // Keep outgoing Idle/Walk breathing/planting while raising arm into Attack instead of abruptly freezing mid-stride.
+        Settings.bContinueOutgoingLoop = bLoop || (State == ENurseState::Attack);
+        Settings.InitialPlayRate = 1.f;
+        const float BlendSec = (State == ENurseState::Attack)
+            ? FMath::Min(0.18f, AnimationBlendSeconds)
+            : (bLoop ? FMath::Max(0.24f, AnimationBlendSeconds) : AnimationBlendSeconds);
+        Animation->TransitionTo(Clip, bLoop, !bLoop, BlendSec, Settings);
+    }
 }
 
 void AFatZombie::SetAttackAnimationTime(float Seconds)
@@ -100,8 +371,13 @@ void AFatZombie::SetAttackAnimationTime(float Seconds)
 
 void AFatZombie::SetWalkAnimationRate(float Rate)
 {
+    (void)Rate;
+    if (bChaseVisualIdle) return;
     if (auto* Animation = GetBlendedAnimation())
-        Animation->SetLocomotionRate(FMath::Clamp(GetVelocity().Size2D() / FMath::Max(1.f, AnimationWalkSpeed), 0.f, 2.f));
+    {
+        const float MinRate = (ChaseElapsedSeconds < 0.35f) ? 0.45f : 0.30f;
+        Animation->SetLocomotionRate(FMath::Clamp(GetVelocity().Size2D() / GetActiveWalkReferenceSpeed(), MinRate, 1.65f));
+    }
 }
 
 float AFatZombie::TakeDamage(float Damage, const FDamageEvent& Event, AController* EventInstigator, AActor* Causer)
@@ -145,7 +421,7 @@ void AFatZombie::EndPlay(const EEndPlayReason::Type Reason)
 void AFatZombie::StartHitPresentation(UAnimSequence* Clip, float Duration)
 {
     if (auto* Animation = GetBlendedAnimation())
-        Animation->BeginHitReaction(Clip, Combat->IsParryReaction()?Combat->GetParryDirection():IncomingHitDirection, Combat->IsParryReaction());
+        Animation->BeginHitReaction(Clip, Combat->IsParryReaction()?Combat->GetParryDirection():IncomingHitDirection, Combat->IsParryReaction(), 0.08f);
 }
 
 void AFatZombie::SetHitPresentationTime(UAnimSequence* Clip, float Elapsed, float Remaining)
@@ -182,11 +458,12 @@ void AFatZombie::StartDeathRagdoll()
     }
     // Timers run independently of animation evaluation. Sample the handoff pose
     // before constructing physics bodies; never jump to the completed fall.
+    MonsterRagdollPhysics::PrepareMeshForRagdoll(BodyMesh);
     if (DeathClip)
         if (auto* Animation = GetBlendedAnimation())
         {
             Animation->HoldClipAtTime(DeathClip->GetPlayLength() * MonsterCombatTuning::DeathAnimationFraction);
-            BodyMesh->TickAnimation(0.f, false);
+            MonsterRagdollPhysics::ForceEvaluatePose(BodyMesh);
         }
     BodyMesh->RefreshBoneTransforms();
     if (Knockdown)
@@ -224,10 +501,19 @@ void AFatZombie::FreezeDeathRagdoll()
     if (State != ENurseState::Dead || !bRagdollActive) return;
     auto* BodyMesh = GetMesh();
     if (!BodyMesh) return;
+    FPoseSnapshot FrozenPose;
+    MonsterRagdollPhysics::CapturePose(BodyMesh, FrozenPose);
     BodyMesh->PutAllRigidBodiesToSleep();
     BodyMesh->SetSimulatePhysics(false);
     BodyMesh->SetAllBodiesSimulatePhysics(false);
     BodyMesh->SetAllBodiesPhysicsBlendWeight(0.f);
+    if (FrozenPose.bIsValid)
+    {
+        BodyMesh->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipSimulatingBones;
+        if (auto* Animation = GetBlendedAnimation())
+            Animation->HoldSnapshot(FrozenPose);
+        MonsterRagdollPhysics::ForceEvaluatePose(BodyMesh);
+    }
     GetCharacterMovement()->DisableMovement();
     GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     MonsterRagdollPhysics::RetireCorpseTicks(BodyMesh);

@@ -1,0 +1,387 @@
+#include "LanternHuskArcaneOrb.h"
+
+#include "FPSCombatHealthComponent.h"
+#include "MonsterDamageBalance.h"
+#include "MonsterTargeting.h"
+#include "../Combat/CombatStatusFormula.h"
+#include "../Combat/RangedAttackQuery.h"
+#include "../Skills/FPSIceWall.h"
+#include "../WorldGeneration/VillageDefenseSection.h"
+#include "Components/PointLightComponent.h"
+#include "Components/PrimitiveComponent.h"
+#include "Components/SceneComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/OverlapResult.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "GameFramework/Pawn.h"
+#include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
+#include "Net/UnrealNetwork.h"
+#include "Particles/ParticleSystem.h"
+#include "Sound/SoundAttenuation.h"
+#include "Sound/SoundBase.h"
+
+namespace
+{
+constexpr TCHAR OrbSphereMeshPath[]       = TEXT("/Engine/BasicShapes/Sphere.Sphere");
+constexpr TCHAR OrbCrystalMatPath[]       = TEXT("/Game/Monsters/LanternHusk/Materials/MI_LanternHusk_ArcaneCore.MI_LanternHusk_ArcaneCore");
+constexpr TCHAR OrbImpactParticlePath[]   = TEXT("/Game/Skills/IceSpike/P_IceSpikeImpact.P_IceSpikeImpact");
+constexpr TCHAR OrbImpactSoundPath[]      = TEXT("/Game/Skills/IceSpike/S_IceImpact.S_IceImpact");
+
+void ConfigureCosmeticOrbMesh(UStaticMeshComponent* Comp)
+{
+	if (!Comp) return;
+	Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Comp->SetGenerateOverlapEvents(false);
+	Comp->SetCanEverAffectNavigation(false);
+	Comp->SetCastShadow(false);
+	Comp->bReceivesDecals = false;
+	Comp->bAffectDistanceFieldLighting = false;
+	Comp->SetVisibleInRayTracing(false);
+	Comp->SetCullDistance(5500.f);
+}
+} // namespace
+
+ALanternHuskArcaneOrb::ALanternHuskArcaneOrb()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	bReplicates = true;
+	SetReplicateMovement(true);
+	SetNetUpdateFrequency(30.f);
+	SetNetCullDistanceSquared(FMath::Square(6500.f));
+
+	OrbRoot = CreateDefaultSubobject<USceneComponent>(TEXT("OrbRoot"));
+	SetRootComponent(OrbRoot);
+
+	OuterShellMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("OuterShellMesh"));
+	OuterShellMesh->SetupAttachment(OrbRoot);
+	ConfigureCosmeticOrbMesh(OuterShellMesh);
+	OuterShellMesh->SetRelativeScale3D(FVector(0.32f));
+
+	InnerCoreMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("InnerCoreMesh"));
+	InnerCoreMesh->SetupAttachment(OrbRoot);
+	ConfigureCosmeticOrbMesh(InnerCoreMesh);
+	InnerCoreMesh->SetRelativeScale3D(FVector(0.20f));
+
+	OrbLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("OrbLight"));
+	OrbLight->SetupAttachment(OrbRoot);
+	OrbLight->SetMobility(EComponentMobility::Movable);
+	OrbLight->SetUseInverseSquaredFalloff(false);
+	OrbLight->SetIntensityUnits(ELightUnits::Unitless);
+	OrbLight->SetLightFalloffExponent(7.0f);
+	OrbLight->SetCastShadows(false);
+	OrbLight->SetCastVolumetricShadow(false);
+	OrbLight->SetVolumetricScatteringIntensity(0.f);
+	OrbLight->SetLightColor(FLinearColor(0.20f, 0.84f, 1.0f));
+	OrbLight->SetIntensity(1.60f);
+	OrbLight->SetAttenuationRadius(260.f);
+	OrbLight->SetSourceRadius(10.f);
+	OrbLight->SetSoftSourceRadius(18.f);
+	OrbLight->SetSpecularScale(0.25f);
+	OrbLight->SetInverseExposureBlend(0.75f);
+	OrbLight->MaxDrawDistance = 3200.f;
+	OrbLight->MaxDistanceFadeRange = 500.f;
+}
+
+void ALanternHuskArcaneOrb::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(ALanternHuskArcaneOrb, LaunchDir);
+	DOREPLIFETIME(ALanternHuskArcaneOrb, FlightSpeed);
+}
+
+void ALanternHuskArcaneOrb::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	if (HasAnyFlags(RF_ClassDefaultObject)) return;
+
+	if (GetNetMode() == NM_DedicatedServer)
+	{
+		if (OuterShellMesh)
+		{
+			OuterShellMesh->SetVisibility(false);
+			OuterShellMesh->SetComponentTickEnabled(false);
+		}
+		if (InnerCoreMesh)
+		{
+			InnerCoreMesh->SetVisibility(false);
+			InnerCoreMesh->SetComponentTickEnabled(false);
+		}
+		if (OrbLight)
+		{
+			OrbLight->SetIntensity(0.f);
+			OrbLight->SetVisibility(false);
+			OrbLight->Deactivate();
+			OrbLight->SetComponentTickEnabled(false);
+		}
+		return;
+	}
+
+	if (UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, OrbSphereMeshPath))
+	{
+		if (OuterShellMesh && !OuterShellMesh->GetStaticMesh()) OuterShellMesh->SetStaticMesh(Sphere);
+		if (InnerCoreMesh && !InnerCoreMesh->GetStaticMesh()) InnerCoreMesh->SetStaticMesh(Sphere);
+	}
+	if (UMaterialInterface* ArcaneMat = LoadObject<UMaterialInterface>(nullptr, OrbCrystalMatPath))
+	{
+		ShellMID = UMaterialInstanceDynamic::Create(ArcaneMat, this);
+		if (ShellMID)
+		{
+			ShellMID->SetScalarParameterValue(TEXT("EmissiveBoost"), 9.0f);
+			ShellMID->SetScalarParameterValue(TEXT("FresnelBoost"), 2.8f);
+			if (OuterShellMesh) OuterShellMesh->SetMaterial(0, ShellMID);
+			if (InnerCoreMesh) InnerCoreMesh->SetMaterial(0, ShellMID);
+		}
+	}
+}
+
+void ALanternHuskArcaneOrb::BeginPlay()
+{
+	Super::BeginPlay();
+	SetLifeSpan(MaxLifetime + 0.25f);
+}
+
+void ALanternHuskArcaneOrb::Launch(
+	APawn* InShooter,
+	const FVector& InDirection,
+	float InSpeedCMPerSec,
+	float InMagicDamage,
+	float InSlowSeconds,
+	float InSlowPercent)
+{
+	Shooter = InShooter;
+	LaunchDir = InDirection.GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
+	FlightSpeed = FMath::Max(300.f, InSpeedCMPerSec);
+	MagicDamage = FMath::Max(1.f, InMagicDamage);
+	SlowSeconds = FMath::Max(0.f, InSlowSeconds);
+	SlowPercent = FMath::Clamp(InSlowPercent, 0.05f, 0.85f);
+	bLaunched = true;
+	bDetonated = false;
+	ElapsedSeconds = 0.f;
+
+	if (InShooter && InShooter->ActorHasTag(TEXT("DevelopmentSpawned")))
+	{
+		Tags.AddUnique(TEXT("DevelopmentSpawned"));
+	}
+	SetActorRotation(FVector(LaunchDir).Rotation());
+	ForceNetUpdate();
+}
+
+void ALanternHuskArcaneOrb::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (bDetonated) return;
+
+	ElapsedSeconds += DeltaSeconds;
+
+	// Client-only subtle pulse & spin
+	if (GetNetMode() != NM_DedicatedServer && OuterShellMesh)
+	{
+		const float Pulse = 1.f + 0.09f * FMath::Sin(ElapsedSeconds * 16.f);
+		OuterShellMesh->SetRelativeScale3D(FVector(0.32f * Pulse));
+		OuterShellMesh->AddLocalRotation(FRotator(180.f * DeltaSeconds, 260.f * DeltaSeconds, 0.f));
+	}
+
+	if (!HasAuthority())
+	{
+		// Smooth client extrapolation between net updates
+		const FVector StepDir = FVector(LaunchDir).GetSafeNormal(UE_SMALL_NUMBER, GetActorForwardVector());
+		SetActorLocation(GetActorLocation() + StepDir * FlightSpeed * DeltaSeconds);
+		return;
+	}
+
+	if (!bLaunched) return;
+
+	if (ElapsedSeconds >= MaxLifetime)
+	{
+		SettleImpact(GetActorLocation(), -FVector(LaunchDir), nullptr, nullptr);
+		return;
+	}
+
+	UWorld* World = GetWorld();
+	if (!World) return;
+
+	const FVector Start = GetActorLocation();
+	const FVector Dir = FVector(LaunchDir).GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
+	const FVector End = Start + Dir * (FlightSpeed * DeltaSeconds);
+
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(LanternHuskArcaneOrbSweep), false, this);
+	if (Shooter.IsValid())
+	{
+		Query.AddIgnoredActor(Shooter.Get());
+	}
+
+	FCollisionObjectQueryParams ObjParams;
+	ObjParams.AddObjectTypesToQuery(ECC_WorldStatic);
+	ObjParams.AddObjectTypesToQuery(ECC_WorldDynamic);
+	ObjParams.AddObjectTypesToQuery(ECC_Pawn);
+	ObjParams.AddObjectTypesToQuery(ECC_PhysicsBody);
+	ObjParams.AddObjectTypesToQuery(ECC_Destructible);
+
+	TArray<FHitResult> Hits;
+	const bool bSwept = World->SweepMultiByObjectType(
+		Hits, Start, End, FQuat::Identity, ObjParams, FCollisionShape::MakeSphere(HitRadius), Query);
+
+	if (bSwept)
+	{
+		for (const FHitResult& H : Hits)
+		{
+			AActor* HitActor = H.GetActor();
+			if (!HitActor || HitActor == this || HitActor == Shooter.Get()) continue;
+
+			// Skip friendly monsters so orbs pass cleanly through fellow Horde allies
+			if (APawn* HitPawn = Cast<APawn>(HitActor))
+			{
+				if (!MonsterTargeting::IsLivingOpponent(HitPawn))
+				{
+					continue;
+				}
+			}
+
+			// Ice wall or solid world geometry or hostile pawn -> detonate!
+			const FVector ImpactPt = H.bBlockingHit || !H.ImpactPoint.IsZero() ? FVector(H.ImpactPoint) : End;
+			const FVector ImpactNorm = !H.ImpactNormal.IsZero() ? FVector(H.ImpactNormal) : -Dir;
+			SettleImpact(ImpactPt, ImpactNorm, HitActor, &H);
+			return;
+		}
+	}
+
+	SetActorLocation(End);
+}
+
+void ALanternHuskArcaneOrb::ApplyOrbEffectToPawn(
+	APawn* Victim,
+	const FVector& ImpactPoint,
+	const FVector& ImpactNormal,
+	const FHitResult* DirectHit)
+{
+	if (!IsValid(Victim) || Victim == Shooter.Get()) return;
+	if (!MonsterTargeting::IsLivingOpponent(Victim) || MonsterTargeting::IsDownedArtisan(Victim)) return;
+
+	const auto* Vitals = Victim->FindComponentByClass<UFPSCombatHealthComponent>();
+	if (Vitals && (Vitals->IsDead() || Vitals->IsInvulnerable())) return;
+
+	const float HealthBefore = Vitals ? Vitals->Health : 0.f;
+	const float BoundedDmg = MonsterDamageBalance::Limit(MagicDamage, 68.f);
+
+	FHitResult Hit = DirectHit
+		? *DirectHit
+		: FHitResult(Victim, Cast<UPrimitiveComponent>(Victim->GetRootComponent()), ImpactPoint, ImpactNormal);
+
+	AController* Instig = Shooter.IsValid() ? Shooter->GetController() : nullptr;
+	AActor* Causer = Shooter.IsValid() ? static_cast<AActor*>(Shooter.Get()) : static_cast<AActor*>(this);
+
+	const float Applied = UGameplayStatics::ApplyPointDamage(
+		Victim,
+		BoundedDmg,
+		FVector(LaunchDir),
+		Hit,
+		Instig,
+		Causer,
+		ULanternHuskArcaneDamage::StaticClass());
+
+	// Respect dodge i-frames / immunity: apply 5s Slow debuff only if hit actually connected!
+	const bool bConnected = Vitals ? (!Vitals->IsDead() && Vitals->Health < HealthBefore) : (Applied > 0.f);
+	if (IsValid(Victim) && bConnected && SlowSeconds > 0.f)
+	{
+		if (UCombatStatusFormula* Status = UCombatStatusFormula::GetOrAdd(Victim))
+		{
+			Status->AddSlow(SlowSeconds, SlowPercent);
+		}
+	}
+}
+
+void ALanternHuskArcaneOrb::SettleImpact(
+	const FVector& Point,
+	const FVector& Normal,
+	AActor* DirectHitActor,
+	const FHitResult* DirectHit)
+{
+	if (bDetonated) return;
+	bDetonated = true;
+
+	UWorld* World = GetWorld();
+	if (HasAuthority() && World)
+	{
+		TSet<AActor*> Processed;
+
+		// Damage player ice walls or village defense barricades if struck directly
+		if (AFPSIceWall* Wall = Cast<AFPSIceWall>(DirectHitActor))
+		{
+			UGameplayStatics::ApplyDamage(
+				Wall,
+				MagicDamage,
+				Shooter.IsValid() ? Shooter->GetController() : nullptr,
+				Shooter.IsValid() ? static_cast<AActor*>(Shooter.Get()) : static_cast<AActor*>(this),
+				ULanternHuskArcaneDamage::StaticClass());
+		}
+		else if (AVillageDefenseSection* Barricade = Cast<AVillageDefenseSection>(DirectHitActor))
+		{
+			UGameplayStatics::ApplyDamage(
+				Barricade,
+				MagicDamage,
+				Shooter.IsValid() ? Shooter->GetController() : nullptr,
+				Shooter.IsValid() ? static_cast<AActor*>(Shooter.Get()) : static_cast<AActor*>(this),
+				ULanternHuskArcaneDamage::StaticClass());
+		}
+
+		if (APawn* DirectPawn = Cast<APawn>(DirectHitActor))
+		{
+			Processed.Add(DirectPawn);
+			ApplyOrbEffectToPawn(DirectPawn, Point, Normal, DirectHit);
+		}
+
+		// Small arcane splash radius (95 cm) so near-misses on clustered hostile units also register cleanly
+		TArray<APawn*> NearbyOpponents;
+		MonsterTargeting::GatherAreaOpponents(World, Point, SplashRadius, NearbyOpponents);
+		for (APawn* Candidate : NearbyOpponents)
+		{
+			if (!Candidate || Processed.Contains(Candidate)) continue;
+			Processed.Add(Candidate);
+			ApplyOrbEffectToPawn(Candidate, Point, Normal, nullptr);
+		}
+
+		MulticastDetonate(Point, Normal);
+		SetActorHiddenInGame(true);
+		SetLifeSpan(0.18f);
+	}
+}
+
+void ALanternHuskArcaneOrb::MulticastDetonate_Implementation(
+	FVector_NetQuantize ImpactPoint,
+	FVector_NetQuantizeNormal ImpactNormal)
+{
+	bDetonated = true;
+	if (OuterShellMesh) OuterShellMesh->SetVisibility(false);
+	if (InnerCoreMesh) InnerCoreMesh->SetVisibility(false);
+	if (OrbLight)
+	{
+		OrbLight->SetIntensity(0.f);
+		OrbLight->SetVisibility(false);
+	}
+
+	UWorld* World = GetWorld();
+	if (GetNetMode() == NM_DedicatedServer || !World) return;
+
+	if (UParticleSystem* BurstPS = LoadObject<UParticleSystem>(nullptr, OrbImpactParticlePath))
+	{
+		const FRotator Rot = FVector(ImpactNormal).Rotation();
+		UGameplayStatics::SpawnEmitterAtLocation(World, BurstPS, FVector(ImpactPoint), Rot, FVector(0.85f), true);
+	}
+	if (USoundBase* ImpactSfx = LoadObject<USoundBase>(nullptr, OrbImpactSoundPath))
+	{
+		static TWeakObjectPtr<USoundAttenuation> CachedAtten;
+		if (!CachedAtten.IsValid())
+		{
+			USoundAttenuation* Att = NewObject<USoundAttenuation>(GetTransientPackage());
+			Att->Attenuation.bAttenuate = true;
+			Att->Attenuation.bSpatialize = true;
+			Att->Attenuation.FalloffDistance = 2600.f;
+			Att->AddToRoot();
+			CachedAtten = Att;
+		}
+		UGameplayStatics::PlaySoundAtLocation(World, ImpactSfx, FVector(ImpactPoint), 0.72f, FMath::FRandRange(0.95f, 1.12f), 0.f, CachedAtten.Get());
+	}
+}

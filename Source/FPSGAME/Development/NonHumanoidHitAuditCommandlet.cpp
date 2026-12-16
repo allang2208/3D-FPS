@@ -45,7 +45,7 @@ int32 UNonHumanoidHitAuditCommandlet::Main(const FString& Params)
     FString Output,Only;
     if(!FParse::Value(*Params,TEXT("Report="),Output))return 1;
     FParse::Value(*Params,TEXT("Only="),Only);
-    const TSet<FName> Excluded={TEXT("FatZombie"),TEXT("Mutant3"),TEXT("NurseZombie"),TEXT("SpitterZombie"),TEXT("WitchRebuilt"),
+    const TSet<FName> Excluded={TEXT("FatZombie"),TEXT("Mutant3"),TEXT("NurseZombie"),TEXT("WitchRebuilt"),
         TEXT("FacelessSecurity"),TEXT("FacelessReceptionist"),TEXT("FacelessResearcher"),TEXT("LivingStaffMale"),TEXT("LivingStaffFemaleA"),
         TEXT("LivingStaffFemaleB"),TEXT("EcologyGardener"),TEXT("CargoPorter"),TEXT("CargoTechnician"),TEXT("NightWardenRig"),TEXT("MantisM27"),TEXT("BlindSupplicantM07")};
     auto Report=MakeShared<FJsonObject>();TArray<TSharedPtr<FJsonValue>> Rows;

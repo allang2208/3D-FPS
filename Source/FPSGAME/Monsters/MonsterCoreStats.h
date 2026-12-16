@@ -13,7 +13,7 @@ enum class EMonsterRank : uint8 { Normal, Minor, Elite, Lord, Boss };
 // 不严格等于继承家族（小手按轻装杂鱼处理）。
 enum class EMonsterToughnessClass : uint8
 {
-    Light,      // 轻装：护士/毒液僵尸/小手——脆，频繁破韧
+    Light,      // 轻装：护士/小手——脆，频繁破韧
     Heavy,      // 重装：胖子/突变体-3——高阈值，钝抗明显
     Caster,     // 施法：巫婆/毒蛆——中阈值，冲击抗性
     Canine,     // 犬科：野狼/僵尸犬/感染犬——低阈值，破韧频繁

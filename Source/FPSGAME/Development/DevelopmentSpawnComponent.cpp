@@ -31,10 +31,9 @@ UDevelopmentSpawnComponent::UDevelopmentSpawnComponent()
         Entry.CharacterClass = TSoftClassPtr<ACharacter>(FSoftObjectPath(Path));
         Entry.FootprintRadius = Radius;
     };
-    Add(TEXT("FatZombie"), TEXT("胖子僵尸"), TEXT("/Script/FPSGAME.FatZombie"), 60.f);
+    Add(TEXT("FatZombie"), TEXT("感染者"), TEXT("/Script/FPSGAME.FatZombie"), 60.f);
     Add(TEXT("Mutant3"), TEXT("突变体-3"), TEXT("/Script/FPSGAME.Mutant3"), 50.f);
     Add(TEXT("NurseZombie"), TEXT("护士僵尸"), TEXT("/Game/Monsters/NurseZombie/BP_NurseZombie.BP_NurseZombie_C"), 44.f);
-    Add(TEXT("SpitterZombie"), TEXT("毒液僵尸"), TEXT("/Game/Monsters/SpitterZombie/BP_SpitterZombie.BP_SpitterZombie_C"), 44.f);
     Add(TEXT("MinerZombie"), TEXT("矿工（十字镐）"), TEXT("/Script/FPSGAME.MinerZombie"), 44.f);
     Add(TEXT("HammerMinerZombie"), TEXT("矿工（短锤）"), TEXT("/Script/FPSGAME.HammerMinerZombie"), 44.f);
     Add(TEXT("LanternMinerZombie"), TEXT("提灯矿工"), TEXT("/Script/FPSGAME.LanternMinerZombie"), 44.f);
@@ -54,6 +53,8 @@ UDevelopmentSpawnComponent::UDevelopmentSpawnComponent()
     Add(TEXT("SymbioticHeart"), TEXT("共生心脏（隐藏首领）"), TEXT("/Script/FPSGAME.SymbioticHeartBoss"), 72.f);
     Add(TEXT("GantryWinchJuggernaut"), TEXT("绞骸铁魔（首领）"), TEXT("/Script/FPSGAME.GantryWinchJuggernautBoss"), 95.f);
     Add(TEXT("WitchRebuilt"), TEXT("巫婆"), TEXT("/Script/FPSGAME.WitchRebuiltMonster"), 65.f);
+    Add(TEXT("LanternHusk"), TEXT("提灯畸偶"), TEXT("/Script/FPSGAME.LanternHuskMonster"), 54.f);
+    Add(TEXT("CandleHusk"), TEXT("持烛魔偶"), TEXT("/Script/FPSGAME.CandleHuskMonster"), 54.f);
     Add(TEXT("FleshHand"), TEXT("异变巨手"), TEXT("/Game/Monsters/FleshHand/BP_FleshHand.BP_FleshHand_C"), 120.f);
     Add(TEXT("FleshHandMinion"), TEXT("小皮肤手"), TEXT("/Game/Monsters/FleshHand/BP_FleshHandMinion.BP_FleshHandMinion_C"), 40.f);
     Add(TEXT("HandBrain"), TEXT("手脑"), TEXT("/Game/Monsters/HandBrain/BP_HandBrain.BP_HandBrain_C"), 125.f);

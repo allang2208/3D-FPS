@@ -83,7 +83,6 @@
 /Game/Monsters/PoisonMaggot/BP_PoisonMaggot
 /Game/Monsters/RootCrown/BP_RootCrownRigPreview
 /Game/Monsters/SpiralPillarM14/BP_SpiralPillarM14
-/Game/Monsters/SpitterZombie/BP_SpitterZombie
 /Game/Monsters/StaffLiving/BP_LivingStaffFemaleA
 /Game/Monsters/StaffLiving/BP_LivingStaffFemaleB
 /Game/Monsters/StaffLiving/BP_LivingStaffMale

@@ -3,19 +3,615 @@
 #include "MonsterCorpseMeshComponent.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterAIController.h"
+#include "Animation/AnimSequence.h"
 #include "Animation/PoseSnapshot.h"
+#include "Animation/Skeleton.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "HAL/IConsoleManager.h"
+#include "PhysicalMaterials/PhysicalMaterial.h"
 #include "Physics/PhysicsInterfaceCore.h"
 #include "PhysicsEngine/BodyInstance.h"
+#include "PhysicsEngine/ConstraintDrives.h"
 #include "PhysicsEngine/ConstraintInstance.h"
 #include "PhysicsEngine/SkeletalBodySetup.h"
 
+namespace
+{
+TAutoConsoleVariable<int32> CVarRagdollMuscleDecay(
+    TEXT("fps.Monster.RagdollMuscleDecay"), 1,
+    TEXT("Scheme C native Chaos decaying SLERP muscle-tone ragdoll (1=ON, 0=Legacy limp A/B compare)."),
+    ECVF_Default);
+
+TAutoConsoleVariable<float> CVarRagdollMuscleDecaySeconds(
+    TEXT("fps.Monster.RagdollMuscleDecaySeconds"), 0.48f,
+    TEXT("Duration (seconds) for active SLERP muscle stiffness to decay from 100% to 0%."),
+    ECVF_Default);
+
+TAutoConsoleVariable<float> CVarRagdollMuscleStiffnessScale(
+    TEXT("fps.Monster.RagdollMuscleStiffnessScale"), 1.0f,
+    TEXT("Global multiplier on Scheme C initial SLERP muscle stiffness."),
+    ECVF_Default);
+
+TAutoConsoleVariable<float> CVarRagdollPassiveDampingScale(
+    TEXT("fps.Monster.RagdollPassiveDampingScale"), 1.0f,
+    TEXT("Global multiplier on Scheme C passive tendon SLERP velocity damping."),
+    ECVF_Default);
+
+enum class EMuscleJointTier : uint8 { Core, Proximal, Distal };
+
+EMuscleJointTier ClassifyJointTier(FName ChildBoneName)
+{
+    const FString S = ChildBoneName.ToString().ToLower();
+    if (S.Contains(TEXT("spine")) || S == TEXT("hips") || S == TEXT("pelvis") || S.Contains(TEXT("chest")) || S.Contains(TEXT("torso")))
+        return EMuscleJointTier::Core;
+    if (S.Contains(TEXT("upleg")) || S.Contains(TEXT("thigh")) || S.Contains(TEXT("upperarm")) ||
+        S.Contains(TEXT("shoulder")) || S.Contains(TEXT("clavicle")) ||
+        S == TEXT("leftarm") || S == TEXT("rightarm"))
+        return EMuscleJointTier::Proximal;
+    return EMuscleJointTier::Distal;
+}
+
+float AnatomicalMassWeight(FName BoneName)
+{
+    const FString S = BoneName.ToString().ToLower();
+    if (S.Contains(TEXT("root"))) return 1.5f;
+    if (S == TEXT("pelvis") || S == TEXT("hips")) return 16.f;
+    if (S.Contains(TEXT("spine"))) return 11.f;
+    if (S.Contains(TEXT("head"))) return 5.5f;
+    if (S.Contains(TEXT("neck"))) return 1.8f;
+    if (S.Contains(TEXT("thigh")) || S.Contains(TEXT("upleg"))) return 9.5f;
+    if (S.Contains(TEXT("calf")) || S.EndsWith(TEXT("leg"))) return 4.5f;
+    if (S.Contains(TEXT("hand"))) return 1.2f;
+    if (S.Contains(TEXT("foot"))) return 2.0f;
+    if (S.Contains(TEXT("lowerarm")) || S.Contains(TEXT("forearm"))) return 2.2f;
+    return 3.8f;
+}
+
+bool IsJointLockedOrContainer(const FConstraintInstance* Joint, FName ContainerBone)
+{
+    if (!Joint) return true;
+    if (!ContainerBone.IsNone() && (Joint->ConstraintBone1 == ContainerBone || Joint->ConstraintBone2 == ContainerBone))
+        return true;
+    return Joint->GetAngularSwing1Motion() == ACM_Locked
+        || Joint->GetAngularSwing2Motion() == ACM_Locked
+        || Joint->GetAngularTwistMotion() == ACM_Locked;
+}
+
+FTransform SampleClipBoneComponentSpace(const UAnimSequence* Clip, FName BoneName, float TimeSeconds)
+{
+    FTransform Out = FTransform::Identity;
+    if (!Clip || !Clip->GetSkeleton()) return Out;
+    const FReferenceSkeleton& Ref = Clip->GetSkeleton()->GetReferenceSkeleton();
+    const FAnimExtractContext ExtractCtx(static_cast<double>(TimeSeconds), false);
+    for (int32 Idx = Ref.FindBoneIndex(BoneName); Idx != INDEX_NONE; Idx = Ref.GetParentIndex(Idx))
+    {
+        FTransform Local;
+        Clip->GetBoneTransform(Local, FSkeletonPoseBoneIndex(Idx), ExtractCtx, false);
+        Out *= Local;
+    }
+    return Out;
+}
+} // namespace
+
 namespace MonsterRagdollPhysics
 {
+bool IsMuscleDecayEnabled()
+{
+    return CVarRagdollMuscleDecay.GetValueOnGameThread() != 0;
+}
+
+EMonsterRagdollHitZone ClassifyHitZone(FName HitBoneName)
+{
+    if (HitBoneName.IsNone()) return EMonsterRagdollHitZone::Default;
+    const FString S = HitBoneName.ToString().ToLower();
+    if (S.Contains(TEXT("head")) || S.Contains(TEXT("neck")) || S.Contains(TEXT("helmet")) || S.Contains(TEXT("lantern")))
+        return EMonsterRagdollHitZone::Head;
+    if (S.Contains(TEXT("leg")) || S.Contains(TEXT("thigh")) || S.Contains(TEXT("calf")) ||
+        S.Contains(TEXT("foot")) || S.Contains(TEXT("toe")))
+        return EMonsterRagdollHitZone::LowerBody;
+    if (S.StartsWith(TEXT("left")) || S.EndsWith(TEXT("_l")))
+        return EMonsterRagdollHitZone::LeftFlank;
+    if (S.StartsWith(TEXT("right")) || S.EndsWith(TEXT("_r")))
+        return EMonsterRagdollHitZone::RightFlank;
+    return EMonsterRagdollHitZone::Default;
+}
+
+FMonsterRagdollTuningProfile MakeMinerCorpseProfile(float TotalMassKg)
+{
+    FMonsterRagdollTuningProfile P;
+    P.bEnableMuscleDecay = IsMuscleDecayEnabled();
+    P.bMinerAnatomicalLimits = true;
+    P.bWitchRobeLimits = false;
+    P.TotalMassKg = FMath::Clamp(TotalMassKg, 45.f, 260.f);
+    // Heavy hunched hulks (Foreman 185kg / SupportBeamBrute 170kg) use shorter, softer core hold so
+    // forward-leaning death handoffs uncurl flat onto the ground instead of locking into a hunched ball.
+    const bool bHeavyHulk = P.TotalMassKg >= 140.f;
+    P.LinearDamping = bHeavyHulk ? 0.78f : 0.72f;
+    P.TorsoAngularDamping = bHeavyHulk ? 2.8f : 2.6f;
+    P.LimbAngularDamping = bHeavyHulk ? 2.2f : 2.0f;
+    P.MaxAngularVelocityRad = bHeavyHulk ? 6.8f : 7.5f;
+    P.MaxDepenetrationVelocity = 58.f;
+    P.PositionSolverIterations = 20;
+    P.VelocitySolverIterations = 10;
+    const float BaseDecay = FMath::Clamp(CVarRagdollMuscleDecaySeconds.GetValueOnGameThread(), 0.12f, 1.25f);
+    P.MuscleDecaySeconds = bHeavyHulk ? FMath::Min(BaseDecay, 0.28f) : BaseDecay;
+    P.PassiveDampFadeStart = P.MuscleDecaySeconds + 0.12f;
+    P.PassiveDampFadeEnd = P.MuscleDecaySeconds + 0.85f;
+    P.CoreStiffness = bHeavyHulk ? 62.f : 115.f;
+    P.CoreDamping = bHeavyHulk ? 16.f : 23.f;
+    P.ProximalStiffness = bHeavyHulk ? 42.f : 68.f;
+    P.ProximalDamping = bHeavyHulk ? 13.f : 16.f;
+    P.DistalStiffness = bHeavyHulk ? 28.f : 40.f;
+    P.DistalDamping = 12.f;
+    P.PassiveTendonDamping = bHeavyHulk ? 5.5f : 6.0f;
+    P.ResidualFloorDamping = 4.5f;
+    P.LinearProjectionAlpha = 0.25f;
+    P.AngularProjectionAlpha = 0.22f;
+    P.LinearProjectionToleranceCm = 1.8f;
+    P.AngularProjectionToleranceDeg = 10.f;
+    return P;
+}
+
+FMonsterRagdollTuningProfile MakeHumanoidCorpseProfile(float TotalMassKg, bool bWitchRobe)
+{
+    FMonsterRagdollTuningProfile P = MakeMinerCorpseProfile(TotalMassKg);
+    P.bMinerAnatomicalLimits = false;
+    P.bWitchRobeLimits = bWitchRobe;
+    if (bWitchRobe)
+    {
+        // Witch robe corpse drapes gently with lighter distal tone and slightly faster decay.
+        P.CoreStiffness = 90.f;
+        P.CoreDamping = 20.f;
+        P.ProximalStiffness = 52.f;
+        P.DistalStiffness = 30.f;
+        P.MuscleDecaySeconds = FMath::Min(P.MuscleDecaySeconds, 0.38f);
+        P.PassiveDampFadeStart = P.MuscleDecaySeconds + 0.10f;
+        P.PassiveDampFadeEnd = P.MuscleDecaySeconds + 0.75f;
+    }
+    return P;
+}
+
+FMonsterRagdollTuningProfile MakeResearcherCorpseProfile()
+{
+    FMonsterRagdollTuningProfile P = MakeHumanoidCorpseProfile(68.f, false);
+    P.LinearDamping = 0.62f;
+    P.TorsoAngularDamping = 2.3f;
+    P.LimbAngularDamping = 1.85f;
+    P.MaxAngularVelocityRad = 7.5f;
+    P.MaxDepenetrationVelocity = 85.f;
+    P.MuscleDecaySeconds = FMath::Min(P.MuscleDecaySeconds, 0.42f);
+    P.PassiveDampFadeStart = P.MuscleDecaySeconds + 0.12f;
+    P.PassiveDampFadeEnd = P.MuscleDecaySeconds + 0.80f;
+    P.CoreStiffness = 105.f;
+    P.CoreDamping = 21.f;
+    P.ProximalStiffness = 62.f;
+    P.ProximalDamping = 15.f;
+    P.DistalStiffness = 36.f;
+    P.DistalDamping = 11.f;
+    P.PassiveTendonDamping = 5.8f;
+    P.ResidualFloorDamping = 4.2f;
+    P.LinearProjectionAlpha = 0.22f;
+    P.AngularProjectionAlpha = 0.22f;
+    P.LinearProjectionToleranceCm = 2.0f;
+    P.AngularProjectionToleranceDeg = 10.f;
+    return P;
+}
+
+FMonsterRagdollTuningProfile MakeKnightCorpseProfile()
+{
+    FMonsterRagdollTuningProfile P = MakeHumanoidCorpseProfile(110.f, false);
+    P.LinearDamping = 0.68f;
+    P.TorsoAngularDamping = 2.6f;
+    P.LimbAngularDamping = 2.0f;
+    P.MaxAngularVelocityRad = 7.5f;
+    P.MaxDepenetrationVelocity = 85.f;
+    P.MuscleDecaySeconds = FMath::Min(P.MuscleDecaySeconds, 0.45f);
+    P.PassiveDampFadeStart = P.MuscleDecaySeconds + 0.12f;
+    P.PassiveDampFadeEnd = P.MuscleDecaySeconds + 0.85f;
+    P.CoreStiffness = 115.f;
+    P.CoreDamping = 23.f;
+    P.ProximalStiffness = 68.f;
+    P.ProximalDamping = 16.f;
+    P.DistalStiffness = 40.f;
+    P.DistalDamping = 12.f;
+    P.PassiveTendonDamping = 6.2f;
+    P.ResidualFloorDamping = 4.5f;
+    P.LinearProjectionAlpha = 0.22f;
+    P.AngularProjectionAlpha = 0.22f;
+    P.LinearProjectionToleranceCm = 2.0f;
+    P.AngularProjectionToleranceDeg = 10.f;
+    return P;
+}
+
+FMonsterRagdollTuningProfile MakeJuggernautCorpseProfile()
+{
+    FMonsterRagdollTuningProfile P = MakeHumanoidCorpseProfile(450.f, false);
+    // Standing 500 kg iron colossus needs crisp overturning fall before heavy iron rest damping engages.
+    P.LinearDamping = 0.24f;
+    P.TorsoAngularDamping = 0.90f;
+    P.LimbAngularDamping = 0.80f;
+    P.MaxAngularVelocityRad = 6.5f;
+    P.MaxDepenetrationVelocity = 70.f;
+    P.MuscleDecaySeconds = FMath::Min(P.MuscleDecaySeconds, 0.28f);
+    P.PassiveDampFadeStart = P.MuscleDecaySeconds + 0.12f;
+    P.PassiveDampFadeEnd = P.MuscleDecaySeconds + 0.85f;
+    P.CoreStiffness = 58.f;
+    P.CoreDamping = 14.f;
+    P.ProximalStiffness = 42.f;
+    P.ProximalDamping = 12.f;
+    P.DistalStiffness = 28.f;
+    P.DistalDamping = 9.f;
+    P.PassiveTendonDamping = 2.8f;
+    P.ResidualFloorDamping = 2.4f;
+    P.LinearProjectionAlpha = 0.35f;
+    // Keep AngularProjectionAlpha=0 for Juggernaut: its corpse PA authors soft shoulder/elbow limits (42/38 deg)
+    // that must yield under 500 kg boiler weight instead of turning the iron arms into rigid push-up crutches!
+    P.AngularProjectionAlpha = 0.0f;
+    P.LinearProjectionToleranceCm = 1.8f;
+    P.AngularProjectionToleranceDeg = 180.f;
+    return P;
+}
+
+UPhysicalMaterial* GetDeadWeightPhysicalMaterial()
+{
+    static TWeakObjectPtr<UPhysicalMaterial> CachedMat;
+    if (UPhysicalMaterial* Existing = CachedMat.Get())
+        return Existing;
+
+    UPhysicalMaterial* Mat = NewObject<UPhysicalMaterial>(GetTransientPackage(), NAME_None, RF_Transient);
+    if (!Mat) return nullptr;
+    Mat->AddToRoot();
+    // Dead-weight contact: high floor grip, near-zero bounce, prompt Chaos sleep.
+    Mat->Friction = 0.85f;
+    Mat->StaticFriction = 0.92f;
+    Mat->bOverrideFrictionCombineMode = true;
+    Mat->FrictionCombineMode = EFrictionCombineMode::Max;
+    Mat->Restitution = 0.02f;
+    Mat->bOverrideRestitutionCombineMode = true;
+    Mat->RestitutionCombineMode = EFrictionCombineMode::Min;
+    Mat->SleepLinearVelocityThreshold = 8.f;
+    Mat->SleepAngularVelocityThreshold = 0.25f;
+    Mat->SleepCounterThreshold = 6;
+    CachedMat = Mat;
+    return Mat;
+}
+
+void ApplyCorpsePhysicsTuning(USkeletalMeshComponent* Mesh, FName AnchorBone,
+    const FMonsterRagdollTuningProfile& Profile, FMonsterMuscleDecayState& OutDecayState)
+{
+    OutDecayState = FMonsterMuscleDecayState{};
+    if (!Mesh) return;
+
+    const FName Container = ContainerRoot(Mesh, AnchorBone);
+    float WeightSum = 0.f;
+    for (const FBodyInstance* Body : Mesh->Bodies)
+    {
+        if (Body && Body->BodySetup.IsValid())
+            WeightSum += AnatomicalMassWeight(Body->BodySetup->BoneName);
+    }
+
+    UPhysicalMaterial* DeadWeightMat = GetDeadWeightPhysicalMaterial();
+    for (FBodyInstance* Body : Mesh->Bodies)
+    {
+        if (!Body || !Body->BodySetup.IsValid()) continue;
+        const FName Bone = Body->BodySetup->BoneName;
+        const FString Lower = Bone.ToString().ToLower();
+        const bool bTorso = (Bone == AnchorBone) || Lower.Contains(TEXT("spine")) || Lower == TEXT("hips") || Lower == TEXT("pelvis");
+
+        Body->SetMassOverride(Profile.TotalMassKg * AnatomicalMassWeight(Bone) / FMath::Max(1.f, WeightSum), true);
+        if (DeadWeightMat && Bone != Container)
+        {
+            Body->SetPhysMaterialOverride(DeadWeightMat);
+        }
+        Body->LinearDamping = Profile.LinearDamping;
+        Body->AngularDamping = bTorso ? Profile.TorsoAngularDamping : Profile.LimbAngularDamping;
+        Body->UpdateDampingProperties();
+        Body->SetMaxAngularVelocityInRadians(Profile.MaxAngularVelocityRad, false);
+        Body->SetMaxDepenetrationVelocity(Profile.MaxDepenetrationVelocity);
+        Body->SetPositionSolverIterationCount(Profile.PositionSolverIterations);
+        Body->SetVelocitySolverIterationCount(Profile.VelocitySolverIterations);
+        Body->SetUseCCD(Bone != Container);
+    }
+
+    const float StiffScale = FMath::Clamp(CVarRagdollMuscleStiffnessScale.GetValueOnGameThread(), 0.f, 3.f);
+    const float DampScale = FMath::Clamp(CVarRagdollPassiveDampingScale.GetValueOnGameThread(), 0.1f, 3.f);
+
+    OutDecayState.ContainerBone = Container;
+    OutDecayState.DecaySeconds = FMath::Max(0.05f, Profile.MuscleDecaySeconds);
+    OutDecayState.PassiveFadeStart = FMath::Max(OutDecayState.DecaySeconds, Profile.PassiveDampFadeStart);
+    OutDecayState.PassiveFadeEnd = FMath::Max(OutDecayState.PassiveFadeStart + 0.15f, Profile.PassiveDampFadeEnd);
+    OutDecayState.CoreStiffness = Profile.CoreStiffness * StiffScale;
+    OutDecayState.CoreDamping = Profile.CoreDamping * DampScale;
+    OutDecayState.ProximalStiffness = Profile.ProximalStiffness * StiffScale;
+    OutDecayState.ProximalDamping = Profile.ProximalDamping * DampScale;
+    OutDecayState.DistalStiffness = Profile.DistalStiffness * StiffScale;
+    OutDecayState.DistalDamping = Profile.DistalDamping * DampScale;
+    OutDecayState.PassiveTendonDamping = Profile.PassiveTendonDamping * DampScale;
+    OutDecayState.ResidualFloorDamping = Profile.ResidualFloorDamping * DampScale;
+    OutDecayState.bEnabled = Profile.bEnableMuscleDecay;
+
+    for (FConstraintInstance* Joint : Mesh->Constraints)
+    {
+        if (!Joint) continue;
+        const FString ChildLower = Joint->ConstraintBone1.ToString().ToLower();
+        const bool bLockedOrContainer = IsJointLockedOrContainer(Joint, Container);
+
+        // Apply safe anatomical corpse limits BEFORE projection & SLERP drive setup.
+        if (!bLockedOrContainer)
+        {
+            if (Profile.bWitchRobeLimits)
+            {
+                if (ChildLower.StartsWith(TEXT("spine")))
+                {
+                    Joint->SetAngularSwing1Limit(ACM_Limited, 36.f);
+                    Joint->SetAngularSwing2Limit(ACM_Limited, 30.f);
+                    Joint->SetAngularTwistLimit(ACM_Limited, 22.f);
+                }
+                else if (ChildLower.StartsWith(TEXT("upperarm")))
+                {
+                    Joint->SetAngularSwing1Limit(ACM_Limited, 88.f);
+                    Joint->SetAngularSwing2Limit(ACM_Limited, 68.f);
+                    Joint->SetAngularTwistLimit(ACM_Limited, 50.f);
+                }
+                else if (ChildLower.StartsWith(TEXT("lowerarm")))
+                {
+                    Joint->SetAngularSwing1Limit(ACM_Limited, 102.f);
+                    Joint->SetAngularSwing2Limit(ACM_Limited, 12.f);
+                    Joint->SetAngularTwistLimit(ACM_Limited, 20.f);
+                }
+                else if (ChildLower.StartsWith(TEXT("hand")))
+                {
+                    Joint->SetAngularSwing1Limit(ACM_Limited, 32.f);
+                    Joint->SetAngularSwing2Limit(ACM_Limited, 26.f);
+                    Joint->SetAngularTwistLimit(ACM_Limited, 22.f);
+                }
+            }
+            else if (Profile.bMinerAnatomicalLimits)
+            {
+                // Preserve human anatomy: NEVER widen 3 spine segments to 96° accordion folds
+                // or widen hips past backward hyperextension (-44°) or dislocate shoulders behind back!
+                // One-way knees (LeftLeg/RightLeg) and elbows (ForeArm) keep their exact asymmetric PhysicsAsset hinges.
+                if (ChildLower.StartsWith(TEXT("spine")))
+                {
+                    Joint->SetAngularSwing1Limit(ACM_Limited, 20.f);
+                    Joint->SetAngularSwing2Limit(ACM_Limited, 15.f);
+                    Joint->SetAngularTwistLimit(ACM_Limited, 12.f);
+                }
+                else if (ChildLower == TEXT("leftarm") || ChildLower == TEXT("rightarm"))
+                {
+                    Joint->SetAngularSwing1Limit(ACM_Limited, 68.f);
+                    Joint->SetAngularSwing2Limit(ACM_Limited, 48.f);
+                    Joint->SetAngularTwistLimit(ACM_Limited, 32.f);
+                }
+                else if (ChildLower.Contains(TEXT("upleg")))
+                {
+                    Joint->SetAngularSwing1Limit(ACM_Limited, 52.f);
+                    Joint->SetAngularSwing2Limit(ACM_Limited, 24.f);
+                    Joint->SetAngularTwistLimit(ACM_Limited, 18.f);
+                }
+            }
+        }
+
+        // Enable BOTH linear & angular Chaos projection so limbs stay sewn AND never blow through one-way hinges!
+        Joint->SetProjectionParams(
+            true,
+            Profile.LinearProjectionAlpha,
+            bLockedOrContainer ? 0.f : Profile.AngularProjectionAlpha,
+            Profile.LinearProjectionToleranceCm,
+            bLockedOrContainer ? 180.f : Profile.AngularProjectionToleranceDeg);
+        Joint->SetShockPropagationParams(false, 0.f);
+
+        Joint->SetOrientationDriveTwistAndSwing(false, false);
+        Joint->SetAngularVelocityDriveTwistAndSwing(false, false);
+        Joint->SetLinearPositionDrive(false, false, false);
+        Joint->SetLinearVelocityDrive(false, false, false);
+
+        if (bLockedOrContainer || !Profile.bEnableMuscleDecay)
+        {
+            Joint->SetOrientationDriveSLERP(false);
+            Joint->SetAngularVelocityDriveSLERP(false);
+            continue;
+        }
+
+        // Clamp drive target strictly inside anatomical limits (UE 5.8 native Chaos guard against limit/motor fighting!).
+        Joint->ProfileInstance.AngularDrive.LimitViolationResponse = EAngularDriveLimitViolationResponse::ClampExact;
+        Joint->SetAngularDriveMode(EAngularDriveMode::SLERP);
+        Joint->SetAngularDriveAccelerationMode(true);
+        Joint->SetOrientationDriveSLERP(true);
+        Joint->SetAngularVelocityDriveSLERP(true);
+        Joint->SetAngularVelocityTarget(FVector::ZeroVector);
+
+        const EMuscleJointTier Tier = ClassifyJointTier(Joint->ConstraintBone1);
+        float InitStiff = OutDecayState.DistalStiffness;
+        float InitDamp = OutDecayState.DistalDamping;
+        if (Tier == EMuscleJointTier::Core)
+        {
+            InitStiff = OutDecayState.CoreStiffness;
+            InitDamp = OutDecayState.CoreDamping;
+        }
+        else if (Tier == EMuscleJointTier::Proximal)
+        {
+            InitStiff = OutDecayState.ProximalStiffness;
+            InitDamp = OutDecayState.ProximalDamping;
+        }
+        Joint->SetAngularDriveParams(InitStiff, InitDamp, 0.f);
+    }
+}
+
+void ApplyJointMuscleDecayOnly(USkeletalMeshComponent* Mesh, FName AnchorBone,
+    const FMonsterRagdollTuningProfile& Profile, FMonsterMuscleDecayState& OutDecayState,
+    bool bDisableLegLinearProjection, TFunctionRef<bool(FName)> ShouldDriveChildBone)
+{
+    OutDecayState = FMonsterMuscleDecayState{};
+    if (!Mesh) return;
+
+    const FName Container = ContainerRoot(Mesh, AnchorBone);
+    const float StiffScale = FMath::Clamp(CVarRagdollMuscleStiffnessScale.GetValueOnGameThread(), 0.f, 3.f);
+    const float DampScale = FMath::Clamp(CVarRagdollPassiveDampingScale.GetValueOnGameThread(), 0.1f, 3.f);
+
+    OutDecayState.ContainerBone = Container;
+    OutDecayState.DecaySeconds = FMath::Max(0.05f, Profile.MuscleDecaySeconds);
+    OutDecayState.PassiveFadeStart = FMath::Max(OutDecayState.DecaySeconds, Profile.PassiveDampFadeStart);
+    OutDecayState.PassiveFadeEnd = FMath::Max(OutDecayState.PassiveFadeStart + 0.15f, Profile.PassiveDampFadeEnd);
+    OutDecayState.CoreStiffness = Profile.CoreStiffness * StiffScale;
+    OutDecayState.CoreDamping = Profile.CoreDamping * DampScale;
+    OutDecayState.ProximalStiffness = Profile.ProximalStiffness * StiffScale;
+    OutDecayState.ProximalDamping = Profile.ProximalDamping * DampScale;
+    OutDecayState.DistalStiffness = Profile.DistalStiffness * StiffScale;
+    OutDecayState.DistalDamping = Profile.DistalDamping * DampScale;
+    OutDecayState.PassiveTendonDamping = Profile.PassiveTendonDamping * DampScale;
+    OutDecayState.ResidualFloorDamping = Profile.ResidualFloorDamping * DampScale;
+    OutDecayState.bEnabled = Profile.bEnableMuscleDecay;
+
+    for (FConstraintInstance* Joint : Mesh->Constraints)
+    {
+        if (!Joint) continue;
+        const FName ChildBone = Joint->ConstraintBone1;
+        const FString ChildLower = ChildBone.ToString().ToLower();
+        const bool bLockedOrContainer = IsJointLockedOrContainer(Joint, Container);
+        const bool bDrive = !bLockedOrContainer && Profile.bEnableMuscleDecay && ShouldDriveChildBone(ChildBone);
+
+        const bool bLegJoint = ChildLower.StartsWith(TEXT("thigh")) || ChildLower.StartsWith(TEXT("calf")) ||
+            ChildLower.StartsWith(TEXT("foot")) || ChildLower.Contains(TEXT("upleg")) || ChildLower.EndsWith(TEXT("leg"));
+        const float LinAlpha = (bDisableLegLinearProjection && bLegJoint) ? 0.f : Profile.LinearProjectionAlpha;
+        const float AngAlpha = bLockedOrContainer ? 0.f : Profile.AngularProjectionAlpha;
+        if (LinAlpha > 0.f || AngAlpha > 0.f)
+        {
+            Joint->SetProjectionParams(true, LinAlpha, AngAlpha,
+                LinAlpha > 0.f ? Profile.LinearProjectionToleranceCm : 100.f,
+                AngAlpha > 0.f ? Profile.AngularProjectionToleranceDeg : 180.f);
+        }
+        else
+        {
+            Joint->DisableProjection();
+        }
+        Joint->SetShockPropagationParams(false, 0.f);
+
+        Joint->SetOrientationDriveTwistAndSwing(false, false);
+        Joint->SetAngularVelocityDriveTwistAndSwing(false, false);
+        Joint->SetLinearPositionDrive(false, false, false);
+        Joint->SetLinearVelocityDrive(false, false, false);
+
+        if (!bDrive)
+        {
+            Joint->SetOrientationDriveSLERP(false);
+            Joint->SetAngularVelocityDriveSLERP(false);
+            continue;
+        }
+
+        // Preserve sane spine limits on MetaHuman/5-spine rigs so torso never jackknifes 150-325 deg!
+        if (ChildLower.StartsWith(TEXT("spine")))
+        {
+            Joint->SetAngularSwing1Limit(ACM_Limited, FMath::Min(Joint->GetAngularSwing1Limit(), 22.f));
+            Joint->SetAngularSwing2Limit(ACM_Limited, FMath::Min(Joint->GetAngularSwing2Limit(), 16.f));
+            Joint->SetAngularTwistLimit(ACM_Limited, FMath::Min(Joint->GetAngularTwistLimit(), 14.f));
+        }
+
+        Joint->ProfileInstance.AngularDrive.LimitViolationResponse = EAngularDriveLimitViolationResponse::ClampExact;
+        Joint->SetAngularDriveMode(EAngularDriveMode::SLERP);
+        Joint->SetAngularDriveAccelerationMode(true);
+        Joint->SetOrientationDriveSLERP(true);
+        Joint->SetAngularVelocityDriveSLERP(true);
+        Joint->SetAngularVelocityTarget(FVector::ZeroVector);
+
+        const EMuscleJointTier Tier = ClassifyJointTier(ChildBone);
+        float InitStiff = OutDecayState.DistalStiffness;
+        float InitDamp = OutDecayState.DistalDamping;
+        if (Tier == EMuscleJointTier::Core)
+        {
+            InitStiff = OutDecayState.CoreStiffness;
+            InitDamp = OutDecayState.CoreDamping;
+        }
+        else if (Tier == EMuscleJointTier::Proximal)
+        {
+            InitStiff = OutDecayState.ProximalStiffness;
+            InitDamp = OutDecayState.ProximalDamping;
+        }
+        Joint->SetAngularDriveParams(InitStiff, InitDamp, 0.f);
+    }
+}
+
+void CaptureHandoffDriveTargets(USkeletalMeshComponent* Mesh, const FMonsterMuscleDecayState& DecayState)
+{
+    if (!Mesh || !DecayState.bEnabled) return;
+    // Engine-native exact constraint-frame orientation target capture from current evaluated SpaceBases.
+    // Skips ContainerRoot / locked joints automatically because their orientation drive is disabled.
+    Mesh->UpdateRBJointMotors();
+}
+
+void UpdateMuscleDecay(USkeletalMeshComponent* Mesh, FMonsterMuscleDecayState& DecayState, float DeltaSeconds)
+{
+    if (!Mesh || !DecayState.bEnabled || DecayState.bDecayComplete || DeltaSeconds <= 0.f) return;
+
+    DecayState.ElapsedSeconds += DeltaSeconds;
+    const float Elapsed = DecayState.ElapsedSeconds;
+
+    if (Elapsed < DecayState.DecaySeconds)
+    {
+        const float U = FMath::Clamp(Elapsed / DecayState.DecaySeconds, 0.f, 1.f);
+        const float StiffAlpha = FMath::Pow(1.f - U, 2.4f);
+        const float DampAlpha = FMath::Lerp(1.f, 0.30f, FMath::SmoothStep(0.f, 1.f, U));
+
+        for (FConstraintInstance* Joint : Mesh->Constraints)
+        {
+            if (IsJointLockedOrContainer(Joint, DecayState.ContainerBone)) continue;
+            if (!Joint->IsAngularOrientationDriveEnabled() && !Joint->IsAngularVelocityDriveEnabled()) continue;
+            const EMuscleJointTier Tier = ClassifyJointTier(Joint->ConstraintBone1);
+            float BaseStiff = DecayState.DistalStiffness;
+            float BaseDamp = DecayState.DistalDamping;
+            if (Tier == EMuscleJointTier::Core)
+            {
+                BaseStiff = DecayState.CoreStiffness;
+                BaseDamp = DecayState.CoreDamping;
+            }
+            else if (Tier == EMuscleJointTier::Proximal)
+            {
+                BaseStiff = DecayState.ProximalStiffness;
+                BaseDamp = DecayState.ProximalDamping;
+            }
+            const float CurStiff = BaseStiff * StiffAlpha;
+            const float CurDamp = FMath::Max(DecayState.PassiveTendonDamping, BaseDamp * DampAlpha);
+            Joint->SetAngularDriveParams(CurStiff, CurDamp, 0.f);
+        }
+        return;
+    }
+
+    // Phase 2: Orientation stiffness has reached zero -> disable orientation drive completely so 100% gravity
+    // drapes the corpse flat onto floors/stairs/slopes. Once landed (Elapsed > PassiveFadeStart), keep smooth
+    // velocity-only tendon damping (6.0 -> 4.5 -> 8.5 settle brake) so resting contact micro-chatter dies cleanly!
+    const bool bFirstZeroFrame = !DecayState.bOrientationDisabled;
+    DecayState.bOrientationDisabled = true;
+
+    const float FadeSpan = FMath::Max(0.1f, DecayState.PassiveFadeEnd - DecayState.PassiveFadeStart);
+    const float V = FMath::Clamp((Elapsed - DecayState.PassiveFadeStart) / FadeSpan, 0.f, 1.f);
+    // Gentle dip mid-drape (lets limbs finish settling on slopes), then subtle velocity-only settle brake.
+    const float PassiveDamp = (V < 0.5f)
+        ? FMath::Lerp(DecayState.PassiveTendonDamping, DecayState.ResidualFloorDamping, V * 2.f)
+        : FMath::Lerp(DecayState.ResidualFloorDamping, FMath::Max(DecayState.PassiveTendonDamping * 1.35f, 8.5f), (V - 0.5f) * 2.f);
+
+    for (FConstraintInstance* Joint : Mesh->Constraints)
+    {
+        if (IsJointLockedOrContainer(Joint, DecayState.ContainerBone)) continue;
+        if (!Joint->IsAngularOrientationDriveEnabled() && !Joint->IsAngularVelocityDriveEnabled()) continue;
+        if (bFirstZeroFrame)
+        {
+            Joint->SetOrientationDriveSLERP(false);
+            Joint->SetAngularVelocityDriveSLERP(true);
+            Joint->SetAngularVelocityTarget(FVector::ZeroVector);
+        }
+        Joint->SetAngularDriveParams(0.f, PassiveDamp, 0.f);
+    }
+
+    if (Elapsed >= DecayState.PassiveFadeEnd)
+    {
+        DecayState.bDecayComplete = true;
+    }
+}
+
 void RetireCorpseTicks(USkeletalMeshComponent* Mesh)
 {
     if (!Mesh) return;
@@ -155,6 +751,118 @@ void BeginHandoff(USkeletalMeshComponent* Mesh, FName AnchorBone, const FVector&
     Mesh->WakeAllRigidBodies();
 }
 
+void BeginPerBoneHandoff(USkeletalMeshComponent* Mesh, FName AnchorBone, UAnimSequence* Clip, float ClipTime,
+    const FVector& AnchorLinearVelocity, const FVector& AnchorAngularVelocity,
+    EMonsterRagdollHitZone HitZone, FMonsterRagdollHandoff& Handoff)
+{
+    Handoff = FMonsterRagdollHandoff{};
+    if (!Mesh) return;
+
+    const FName Container = ContainerRoot(Mesh, AnchorBone);
+    const auto* Anchor = Mesh->GetBodyInstance(AnchorBone);
+    const FVector Pivot = (Anchor && Anchor->IsValidBodyInstance())
+        ? Anchor->GetCOMPosition()
+        : BoneWorldTransform(Mesh, AnchorBone).GetLocation();
+
+    const bool bSampleClip = (Clip != nullptr) && (Clip->GetSkeleton() != nullptr) && (ClipTime > 0.005f);
+    const float SampleBefore = bSampleClip ? FMath::Max(0.f, ClipTime - 1.f / 30.f) : 0.f;
+    const float SampleDt = bSampleClip ? FMath::Max(0.004f, ClipTime - SampleBefore) : 1.f;
+    const FTransform MeshWorld = Mesh->GetComponentTransform();
+    const FQuat MeshRot = MeshWorld.GetRotation();
+
+    FVector AnchorClipLin = FVector::ZeroVector;
+    FVector AnchorClipAng = FVector::ZeroVector;
+    if (bSampleClip)
+    {
+        const FTransform A0 = SampleClipBoneComponentSpace(Clip, AnchorBone, SampleBefore);
+        const FTransform A1 = SampleClipBoneComponentSpace(Clip, AnchorBone, ClipTime);
+        AnchorClipLin = MeshWorld.TransformVector((A1.GetLocation() - A0.GetLocation()) / SampleDt);
+        const FQuat DeltaQ = (A1.GetRotation() * A0.GetRotation().Inverse()).GetNormalized();
+        AnchorClipAng = MeshRot.RotateVector(DeltaQ.ToRotationVector() / SampleDt);
+    }
+
+    FVector PushDir2D = FVector(AnchorLinearVelocity.X, AnchorLinearVelocity.Y, 0.0).GetSafeNormal();
+    if (PushDir2D.IsNearlyZero() && Mesh->GetOwner())
+        PushDir2D = (-Mesh->GetOwner()->GetActorForwardVector()).GetSafeNormal2D();
+    if (PushDir2D.IsNearlyZero())
+        PushDir2D = FVector::BackwardVector;
+
+    // Subtle flank spin for side shots so shoulders twist naturally during collapse.
+    FVector BaseAngular = AnchorAngularVelocity;
+    if (HitZone == EMonsterRagdollHitZone::LeftFlank)
+        BaseAngular += FVector(0.f, 0.f, -1.25f);
+    else if (HitZone == EMonsterRagdollHitZone::RightFlank)
+        BaseAngular += FVector(0.f, 0.f, 1.25f);
+
+    for (FBodyInstance* Body : Mesh->Bodies)
+    {
+        if (!Body || !Body->IsInstanceSimulatingPhysics()) continue;
+        Body->ClearForces();
+        Body->ClearTorques();
+
+        const FName BoneName = Body->BodySetup.IsValid() ? Body->BodySetup->BoneName : NAME_None;
+        const FVector Arm = Body->GetCOMPosition() - Pivot;
+        FVector FinalLin = AnchorLinearVelocity + FVector::CrossProduct(BaseAngular, Arm);
+        FVector FinalAng = BaseAngular;
+
+        // Container helper tracks pelvis rigid velocity strictly so the locked root joint never fights.
+        if (BoneName != Container && !BoneName.IsNone())
+        {
+            if (bSampleClip)
+            {
+                const FTransform B0 = SampleClipBoneComponentSpace(Clip, BoneName, SampleBefore);
+                const FTransform B1 = SampleClipBoneComponentSpace(Clip, BoneName, ClipTime);
+                const FVector BoneClipLin = MeshWorld.TransformVector((B1.GetLocation() - B0.GetLocation()) / SampleDt);
+                FVector RelLin = (BoneClipLin - AnchorClipLin).GetClampedToMaxSize(145.f);
+                RelLin.Z = FMath::Clamp(RelLin.Z, -145.f, 40.f);
+                FinalLin += RelLin * 0.38f;
+
+                const FQuat DeltaQ = (B1.GetRotation() * B0.GetRotation().Inverse()).GetNormalized();
+                const FVector BoneClipAng = MeshRot.RotateVector(DeltaQ.ToRotationVector() / SampleDt);
+                const FVector RelAng = (BoneClipAng - AnchorClipAng).GetClampedToMaxSize(3.5f);
+                FinalAng += RelAng * 0.35f;
+            }
+
+            // Localized hit-zone momentum so headshots snap head/chest and leg shots sweep legs out.
+            if (HitZone != EMonsterRagdollHitZone::Default)
+            {
+                const FString Lower = BoneName.ToString().ToLower();
+                if (HitZone == EMonsterRagdollHitZone::Head)
+                {
+                    if (Lower.Contains(TEXT("head")) || Lower.Contains(TEXT("neck")))
+                        FinalLin += PushDir2D * 85.f;
+                    else if (Lower == TEXT("spine") || Lower == TEXT("spine01"))
+                        FinalLin += PushDir2D * 45.f;
+                }
+                else if (HitZone == EMonsterRagdollHitZone::LowerBody)
+                {
+                    if (Lower.Contains(TEXT("upleg")) || Lower.Contains(TEXT("thigh")) || Lower.EndsWith(TEXT("leg")))
+                        FinalLin += PushDir2D * 80.f;
+                }
+                else if (HitZone == EMonsterRagdollHitZone::LeftFlank && Lower.StartsWith(TEXT("left")))
+                {
+                    FinalLin += PushDir2D * 45.f;
+                }
+                else if (HitZone == EMonsterRagdollHitZone::RightFlank && Lower.StartsWith(TEXT("right")))
+                {
+                    FinalLin += PushDir2D * 45.f;
+                }
+            }
+        }
+
+        FinalLin = FinalLin.GetClampedToMaxSize(460.f);
+        FinalLin.Z = FMath::Min(FinalLin.Z, 45.0);
+        FinalAng = FinalAng.GetClampedToMaxSize(6.5f);
+
+        Body->SetLinearVelocity(FinalLin, false);
+        Body->SetAngularVelocityInRadians(FinalAng, false);
+        Handoff.SpeedLimit = FMath::Max(Handoff.SpeedLimit, static_cast<float>(FinalLin.Size()));
+    }
+
+    Handoff.FramesRemaining = 8;
+    Mesh->WakeAllRigidBodies();
+}
+
 void LimitHandoffSpeed(USkeletalMeshComponent* Mesh, FMonsterRagdollHandoff& Handoff, float DeltaSeconds)
 {
     if (!Mesh || Handoff.FramesRemaining <= 0) return;
@@ -182,12 +890,22 @@ bool IsSettled(const USkeletalMeshComponent* Mesh, float LinearSpeed, float Angu
     for (const FBodyInstance* Body : Mesh->Bodies)
     {
         if (!Body || !Body->IsInstanceSimulatingPhysics()) continue;
+        bool bDistalTip = false;
+        if (Body->BodySetup.IsValid())
+        {
+            const FString Lower = Body->BodySetup->BoneName.ToString().ToLower();
+            // Skip invisible no-collision container root helpers (tiny inertia causes harmless micro-jitter).
+            if (Lower.EndsWith(TEXT("root")) || Lower == TEXT("armature")) continue;
+            bDistalTip = Lower.Contains(TEXT("hand")) || Lower.Contains(TEXT("foot")) || Lower.Contains(TEXT("toe")) || Lower == TEXT("neck");
+        }
         bHasSimulatingBody = true;
+        const float LinLim = bDistalTip ? (LinearSpeed * 1.45f) : LinearSpeed;
+        const float AngLim = bDistalTip ? (AngularSpeed * 2.4f) : AngularSpeed;
         bool bSlow = false;
         FPhysicsCommand::ExecuteRead(Body->GetPhysicsActorHandle(), [&](const FPhysicsActorHandle& Handle)
         {
-            bSlow = FPhysicsInterface::GetLinearVelocity_AssumesLocked(Handle).SizeSquared() <= FMath::Square(LinearSpeed) &&
-                FPhysicsInterface::GetAngularVelocity_AssumesLocked(Handle).SizeSquared() <= FMath::Square(AngularSpeed);
+            bSlow = FPhysicsInterface::GetLinearVelocity_AssumesLocked(Handle).SizeSquared() <= FMath::Square(LinLim) &&
+                FPhysicsInterface::GetAngularVelocity_AssumesLocked(Handle).SizeSquared() <= FMath::Square(AngLim);
         });
         if (!bSlow) return false;
     }

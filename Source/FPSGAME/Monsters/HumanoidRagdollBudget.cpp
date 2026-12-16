@@ -3,6 +3,7 @@
 #include "BlueCrystalKnight.h"
 #include "GantryWinchJuggernautBoss.h"
 #include "HumanoidKnockdownComponent.h"
+#include "LanternHuskMonster.h"
 #include "MonsterCorpseMeshComponent.h"
 #include "MonsterCorpseRagdollComponent.h"
 #include "HundredEyedSlagMonster.h"
@@ -21,7 +22,7 @@ bool UHumanoidRagdollBudget::Acquire(UObject* Candidate, int32 BodyCount, bool b
     if (!Candidate || (!Cast<UHumanoidKnockdownComponent>(Candidate) &&
         !Cast<UMonsterCorpseRagdollComponent>(Candidate) && !Cast<AHundredEyedSlagMonster>(Candidate) &&
         !Cast<UM14SoftBodyDeathComponent>(Candidate) && !Cast<ABlueCrystalResearcher>(Candidate) && !Cast<ABlueCrystalKnight>(Candidate) &&
-        !Cast<AGantryWinchJuggernautBoss>(Candidate))) return false;
+        !Cast<AGantryWinchJuggernautBoss>(Candidate) && !Cast<ALanternHuskMonster>(Candidate))) return false;
     Active.RemoveAll([](const auto& Entry){ return !Entry.IsValid(); });
     if (Active.Contains(Candidate)) return true;
     auto Fits = [&]()
@@ -43,6 +44,8 @@ bool UHumanoidRagdollBudget::Acquire(UObject* Candidate, int32 BodyCount, bool b
             { Bodies+=Knight->SimulatedBodyCount(); ++Corpses; }
             else if (const auto* Juggernaut=Cast<AGantryWinchJuggernautBoss>(Entry.Get()))
             { Bodies+=Juggernaut->SimulatedBodyCount(); ++Corpses; }
+            else if (const auto* Husk=Cast<ALanternHuskMonster>(Entry.Get()))
+            { Bodies+=Husk->SimulatedBodyCount(); ++Corpses; }
         }
         return Active.Num()<FMath::Max(0,CVarHumanoidRagdolls.GetValueOnGameThread()) &&
             Bodies<=FMath::Max(0,CVarHumanoidBodies.GetValueOnGameThread()) &&
@@ -68,6 +71,8 @@ bool UHumanoidRagdollBudget::Acquire(UObject* Candidate, int32 BodyCount, bool b
             { if (Knight->CanReleaseCorpseBudget()) Knight->FreezeForBudget(); }
             else if (auto* Juggernaut=Cast<AGantryWinchJuggernautBoss>(Entry.Get()))
             { if (Juggernaut->CanReleaseCorpseBudget()) Juggernaut->FreezeForBudget(); }
+            else if (auto* Husk=Cast<ALanternHuskMonster>(Entry.Get()))
+            { if (Husk->CanReleaseCorpseBudget()) Husk->FreezeForBudget(); }
             if (Fits()) break;
         }
     }
