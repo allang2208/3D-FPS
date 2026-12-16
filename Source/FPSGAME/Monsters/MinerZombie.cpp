@@ -3,6 +3,7 @@
 #include "FatZombieAnimInstance.h"
 #include "FPSCombatHealthComponent.h"
 #include "HumanoidKnockdownComponent.h"
+#include "HumanoidRagdollBudget.h"
 #include "MonsterAIController.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterCombatTuning.h"
@@ -445,6 +446,7 @@ void AMinerZombie::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(AMinerZombie, ReplicatedDeathPushDir);
     DOREPLIFETIME(AMinerZombie, ReplicatedDeathVariant);
+    DOREPLIFETIME(AMinerZombie, ReplicatedDeathHitZone);
     DOREPLIFETIME(AMinerZombie, bEmerging);
     DOREPLIFETIME(AMinerZombie, EmergeDuration);
     DOREPLIFETIME(AMinerZombie, EmergeStartServerTime);
@@ -621,6 +623,14 @@ void AMinerZombie::Tick(float DeltaSeconds)
     {
         UpdatePreRagdollDeathGrounding(DeltaSeconds, ShouldMoveActorForPreRagdollDeathGrounding());
         if (GetNetMode() != NM_DedicatedServer) UpdateEquipmentVisuals(DeltaSeconds);
+        return;
+    }
+    // Non-authority client Scheme C muscle-decay & handoff speed limiter (retired to 0.00ms upon FreezeDeathRagdoll).
+    if (State == ENurseState::Dead && bRagdollActive && !HasAuthority() && GetMesh() && GetMesh()->IsSimulatingPhysics())
+    {
+        MonsterRagdollPhysics::LimitHandoffSpeed(GetMesh(), ClientRagdollHandoff, DeltaSeconds);
+        if (ClientMuscleDecay.bEnabled)
+            MonsterRagdollPhysics::UpdateMuscleDecay(GetMesh(), ClientMuscleDecay, DeltaSeconds);
         return;
     }
     if (bEmerging && State != ENurseState::Dead)
@@ -961,8 +971,15 @@ float AMinerZombie::ApplyMeleeDamage(APawn* Victim)
 float AMinerZombie::TakeDamage(float Damage, const FDamageEvent& Event, AController* EventInstigator, AActor* Causer)
 {
     IncomingHitDirection = -GetActorForwardVector();
+    IncomingHitBone = NAME_None;
     if (Event.IsOfType(FPointDamageEvent::ClassID))
-        IncomingHitDirection = static_cast<const FPointDamageEvent&>(Event).ShotDirection;
+    {
+        const auto& PtEvent = static_cast<const FPointDamageEvent&>(Event);
+        IncomingHitDirection = PtEvent.ShotDirection;
+        IncomingHitBone = PtEvent.HitInfo.BoneName;
+        if (IncomingHitBone.IsNone() && MinerHelmet && PtEvent.HitInfo.GetComponent() == MinerHelmet)
+            IncomingHitBone = TEXT("Head");
+    }
     else if (Causer)
         IncomingHitDirection = GetActorLocation() - Causer->GetActorLocation();
 
@@ -1204,6 +1221,7 @@ void AMinerZombie::StartDeathPresentation()
         const FVector BlendDir = (!Hit2D.IsNearlyZero() && FVector::DotProduct(BackDir, Hit2D) > -0.2f)
             ? (BackDir * 0.72f + Hit2D * 0.28f).GetSafeNormal2D() : BackDir;
         ReplicatedDeathPushDir = BlendDir.IsNearlyZero() ? BackDir : BlendDir;
+        ReplicatedDeathHitZone = static_cast<uint8>(MonsterRagdollPhysics::ClassifyHitZone(IncomingHitBone));
         if (!DeathVariants.IsEmpty())
         {
             UAnimSequence* Chosen = PickRandomVariant(DeathVariants, DeathClip, LastDeathVariant);
@@ -1268,6 +1286,27 @@ void AMinerZombie::StartDeathRagdoll()
     if (State != ENurseState::Dead || bRagdollActive) return;
     GetWorldTimerManager().ClearTimer(DeathRagdollTimer);
     auto* BodyMesh = GetMesh();
+    if (GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer())
+    {
+        ReleaseEquipmentOnDeath();
+        if (UCapsuleComponent* Cap = GetCapsuleComponent()) Cap->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        if (BodyMesh)
+        {
+            BodyMesh->SetSimulatePhysics(false);
+            BodyMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            BodyMesh->bPauseAnims = true;
+            BodyMesh->SetComponentTickEnabled(false);
+        }
+        if (UCharacterMovementComponent* Move = GetCharacterMovement())
+        {
+            Move->StopMovementImmediately();
+            Move->DisableMovement();
+            Move->SetComponentTickEnabled(false);
+        }
+        SetActorTickEnabled(false);
+        bRagdollActive = true;
+        return;
+    }
     const auto* Physics = BodyMesh->GetPhysicsAsset();
     const bool bHasPhysicsRoot = Physics && (
         Physics->FindBodyIndex(TEXT("Hips")) != INDEX_NONE ||
@@ -1279,13 +1318,14 @@ void AMinerZombie::StartDeathRagdoll()
         UE_LOG(LogTemp, Error, TEXT("MINER_RAGDOLL_ASSET_MISSING %s: run PrepareCombatPhysics"), *GetName());
         return;
     }
+    MonsterRagdollPhysics::PrepareMeshForRagdoll(BodyMesh);
     const float HandoffTime = ActiveDeathHandoffTime >= 0.f ? ActiveDeathHandoffTime
         : (DeathClip ? DeathClip->GetPlayLength() * FMath::Clamp(DeathRagdollFraction, 0.25f, 0.80f) : 0.f);
     if (DeathClip && HandoffTime > 0.001f)
         if (auto* Animation = GetBlendedAnimation())
         {
             Animation->HoldClipAtTime(HandoffTime);
-            BodyMesh->TickAnimation(0.f, false);
+            MonsterRagdollPhysics::ForceEvaluatePose(BodyMesh);
         }
     BodyMesh->RefreshBoneTransforms();
 
@@ -1315,15 +1355,37 @@ void AMinerZombie::StartDeathRagdoll()
     FVector ExtraAngular = FVector::ZeroVector;
     ComputeDeathMomentum(ExtraLinear, ExtraAngular);
 
+    const EMonsterRagdollHitZone HitZone = static_cast<EMonsterRagdollHitZone>(ReplicatedDeathHitZone);
+
     ReleaseEquipmentOnDeath();
     if (HasAuthority() && Knockdown)
     {
-        Knockdown->StartDeath(DeathClip, HandoffTime, ExtraLinear, ExtraAngular);
+        Knockdown->StartDeath(DeathClip, HandoffTime, ExtraLinear, ExtraAngular, HitZone);
         bRagdollActive = BodyMesh->IsSimulatingPhysics();
         return;
     }
-    // Non-authority client ragdoll parity: inherit identical backward momentum, pitch angular velocity,
-    // AND identical limp corpse damping/projection as authority TunePhysics()!
+    // Enforce global active-ragdoll solver budget on non-authority clients too!
+    if (UWorld* World = GetWorld())
+    {
+        if (auto* Budget = World->GetSubsystem<UHumanoidRagdollBudget>())
+        {
+            const int32 BodyCount = Physics ? Physics->SkeletalBodySetups.Num() : 16;
+            if (!Budget->Acquire(this, BodyCount, true))
+            {
+                if (UCapsuleComponent* Cap = GetCapsuleComponent()) Cap->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                if (UCharacterMovementComponent* Move = GetCharacterMovement()) Move->DisableMovement();
+                BodyMesh->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+                BodyMesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+                MonsterRagdollPhysics::RetireCorpseTicks(BodyMesh);
+                Budget->RegisterFrozenMesh(BodyMesh);
+                bRagdollActive = true;
+                return;
+            }
+            bClientRagdollBudgetOwned = true;
+        }
+    }
+    // Non-authority client ragdoll parity: shares exact Scheme C decaying SLERP muscle tone,
+    // per-bone velocity handoff, anatomical limits, and dead-weight settling with authority!
     FVector ClientVel = ExtraLinear;
     if (DeathClip && HandoffTime > 0.01f && BodyMesh->GetSkeletalMeshAsset())
     {
@@ -1345,6 +1407,7 @@ void AMinerZombie::StartDeathRagdoll()
         }
     }
     BodyMesh->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+    MonsterRagdollPhysics::PrepareMeshForRagdoll(BodyMesh);
     BodyMesh->SetCollisionProfileName(TEXT("Ragdoll"));
     BodyMesh->SetCollisionObjectType(ECC_Pawn);
     BodyMesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
@@ -1353,26 +1416,26 @@ void AMinerZombie::StartDeathRagdoll()
     BodyMesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
     BodyMesh->UpdateKinematicBonesToAnim(BodyMesh->GetComponentSpaceTransforms(), ETeleportType::TeleportPhysics, false, EAllowKinematicDeferral::DisallowDeferral);
     MonsterRagdollPhysics::AlignContainerRoot(BodyMesh, TEXT("Hips"));
-    MonsterRagdollPhysics::RelaxJointDrives(BodyMesh);
-    for (FBodyInstance* Body : BodyMesh->Bodies)
+    const float ClientMass = ActorHasTag(TEXT("ForemanZombie")) ? 185.f : ActorHasTag(TEXT("SupportBeamBrute")) ? 170.f : 72.f;
+    if (MonsterRagdollPhysics::IsMuscleDecayEnabled())
     {
-        if (!Body || !Body->BodySetup.IsValid()) continue;
-        const FString Name = Body->BodySetup->BoneName.ToString().ToLower();
-        const bool bTorso = Name == TEXT("hips") || Name.Contains(TEXT("spine"));
-        Body->LinearDamping = 0.22f;
-        Body->AngularDamping = bTorso ? 1.05f : 0.80f;
-        Body->UpdateDampingProperties();
-        Body->SetMaxDepenetrationVelocity(60.f);
+        const FMonsterRagdollTuningProfile Profile = MonsterRagdollPhysics::MakeMinerCorpseProfile(ClientMass);
+        MonsterRagdollPhysics::ApplyCorpsePhysicsTuning(BodyMesh, TEXT("Hips"), Profile, ClientMuscleDecay);
+        MonsterRagdollPhysics::CaptureHandoffDriveTargets(BodyMesh, ClientMuscleDecay);
     }
     for (FConstraintInstance* Joint : BodyMesh->Constraints)
     {
-        if (!Joint) continue;
-        const FString ChildName = Joint->ConstraintBone1.ToString().ToLower();
-        if (ChildName.StartsWith(TEXT("spine")))
+        ClientMuscleDecay = FMonsterMuscleDecayState{};
+        MonsterRagdollPhysics::RelaxJointDrives(BodyMesh);
+        for (FBodyInstance* Body : BodyMesh->Bodies)
         {
-            Joint->SetAngularSwing1Limit(ACM_Limited, 32.f);
-            Joint->SetAngularSwing2Limit(ACM_Limited, 24.f);
-            Joint->SetAngularTwistLimit(ACM_Limited, 18.f);
+            if (!Body || !Body->BodySetup.IsValid()) continue;
+            const FString Name = Body->BodySetup->BoneName.ToString().ToLower();
+            const bool bTorso = Name == TEXT("hips") || Name.Contains(TEXT("spine"));
+            Body->LinearDamping = 0.22f;
+            Body->AngularDamping = bTorso ? 1.05f : 0.80f;
+            Body->UpdateDampingProperties();
+            Body->SetMaxDepenetrationVelocity(140.f);
         }
         else if (ChildName == TEXT("leftarm") || ChildName == TEXT("rightarm"))
         {
@@ -1394,11 +1457,20 @@ void AMinerZombie::StartDeathRagdoll()
     BodyMesh->SetAllBodiesSimulatePhysics(true);
     BodyMesh->SetSimulatePhysics(true);
     BodyMesh->SetAllBodiesPhysicsBlendWeight(1.f);
-    FMonsterRagdollHandoff ClientHandoff;
-    MonsterRagdollPhysics::BeginHandoff(BodyMesh, TEXT("Hips"), ClientVel, ExtraAngular, ClientHandoff);
+    if (ClientMuscleDecay.bEnabled)
+    {
+        MonsterRagdollPhysics::CaptureHandoffDriveTargets(BodyMesh, ClientMuscleDecay);
+        MonsterRagdollPhysics::BeginPerBoneHandoff(BodyMesh, TEXT("Hips"), DeathClip, HandoffTime,
+            ClientVel, ExtraAngular, HitZone, ClientRagdollHandoff);
+    }
+    else
+    {
+        MonsterRagdollPhysics::BeginHandoff(BodyMesh, TEXT("Hips"), ClientVel, ExtraAngular, ClientRagdollHandoff);
+    }
     bRagdollActive = true;
     ClientFreezeRetryCount = 0;
-    GetWorldTimerManager().SetTimer(DeathRagdollTimer, this, &ThisClass::FreezeDeathRagdoll, 2.5f, false);
+    const float FirstFreezeCheck = ClientMuscleDecay.bEnabled ? 1.45f : 2.5f;
+    GetWorldTimerManager().SetTimer(DeathRagdollTimer, this, &ThisClass::FreezeDeathRagdoll, FirstFreezeCheck, false);
 }
 
 void AMinerZombie::FreezeDeathRagdoll()
@@ -1412,7 +1484,7 @@ void AMinerZombie::FreezeDeathRagdoll()
     {
         FHitResult SupportHit;
         const bool bHasSupport = MonsterRagdollPhysics::FindSupport(BodyMesh, SupportHit);
-        const bool bSettled = MonsterRagdollPhysics::IsSettled(BodyMesh, 12.f, 0.35f);
+        const bool bSettled = MonsterRagdollPhysics::IsSettled(BodyMesh, 9.f, 0.28f);
         bool bPelvisRested = false;
         const FVector PelvisLoc = MonsterRagdollPhysics::BoneWorldTransform(BodyMesh, TEXT("Hips")).GetLocation();
         FHitResult FloorHit;
@@ -1425,22 +1497,58 @@ void AMinerZombie::FreezeDeathRagdoll()
         if (!bHasSupport || !bPelvisRested || (!bSettled && ClientFreezeRetryCount < 8))
         {
             ++ClientFreezeRetryCount;
-            GetWorldTimerManager().SetTimer(DeathRagdollTimer, this, &ThisClass::FreezeDeathRagdoll, 0.4f, false);
+            GetWorldTimerManager().SetTimer(DeathRagdollTimer, this, &ThisClass::FreezeDeathRagdoll, 0.35f, false);
             return;
         }
     }
 
+    FPoseSnapshot FrozenPose;
+    MonsterRagdollPhysics::CapturePose(BodyMesh, FrozenPose);
     BodyMesh->PutAllRigidBodiesToSleep();
     BodyMesh->SetSimulatePhysics(false);
     BodyMesh->SetAllBodiesSimulatePhysics(false);
     BodyMesh->SetAllBodiesPhysicsBlendWeight(0.f);
+    BodyMesh->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    BodyMesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+    ClientRagdollHandoff.FramesRemaining = 0;
+    ClientMuscleDecay = FMonsterMuscleDecayState{};
+    if (FrozenPose.bIsValid)
+    {
+        BodyMesh->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipSimulatingBones;
+        if (auto* Animation = GetBlendedAnimation())
+            Animation->HoldSnapshot(FrozenPose);
+        MonsterRagdollPhysics::ForceEvaluatePose(BodyMesh);
+    }
     GetCharacterMovement()->DisableMovement();
     GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     MonsterRagdollPhysics::RetireCorpseTicks(BodyMesh);
+    if (UWorld* World = GetWorld())
+    {
+        if (auto* Budget = World->GetSubsystem<UHumanoidRagdollBudget>())
+        {
+            if (bClientRagdollBudgetOwned)
+            {
+                Budget->Release(this);
+                bClientRagdollBudgetOwned = false;
+            }
+            Budget->RegisterFrozenMesh(BodyMesh);
+        }
+    }
 }
 
 void AMinerZombie::EndPlay(const EEndPlayReason::Type Reason)
 {
     GetWorldTimerManager().ClearTimer(DeathRagdollTimer);
+    if (bClientRagdollBudgetOwned)
+    {
+        if (UWorld* World = GetWorld())
+        {
+            if (auto* Budget = World->GetSubsystem<UHumanoidRagdollBudget>())
+            {
+                Budget->Release(this);
+            }
+        }
+        bClientRagdollBudgetOwned = false;
+    }
     Super::EndPlay(Reason);
 }

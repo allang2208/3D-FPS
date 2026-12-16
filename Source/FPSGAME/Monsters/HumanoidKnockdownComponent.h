@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Components/SkinnedMeshComponent.h"
 #include "Animation/PoseSnapshot.h"
 #include "MonsterObstacleCollision.h"
 #include "MonsterRagdollPhysics.h"
@@ -32,7 +33,8 @@ public:
     void ExtendControl(float Seconds);
     bool OnDeath();
     void StartDeath(UAnimSequence* DeathClip = nullptr, float ClipTime = 0.f,
-        const FVector& ExtraImpulse = FVector::ZeroVector, const FVector& ExtraAngularVelocity = FVector::ZeroVector);
+        const FVector& ExtraImpulse = FVector::ZeroVector, const FVector& ExtraAngularVelocity = FVector::ZeroVector,
+        EMonsterRagdollHitZone HitZone = EMonsterRagdollHitZone::Default);
     bool IsControlling() const;
     bool IsCorpse() const { return bCorpse; }
     bool IsFrozen() const { return Phase == EHumanoidKnockdownPhase::FrozenCorpse; }
@@ -92,6 +94,8 @@ private:
     int32 PhysicsBodyCount = 0;
     bool bSavedStanding = false, bCorpse = false, bGrounded = false, bBudgetOwned = false;
     bool bStandingUpdateJointsFromAnimation = false;
+    bool bStandingURO = false;
+    EVisibilityBasedAnimTickOption StandingVisibilityTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
     float PhaseAge = 0.f, ProbeAge = 0.f, StableAge = 0.f, ClipStartTime = 0.f, FallStopTime = 0.f;
     float GetUpBlend = .3f, GetUpRate = 1.f;
     float FinishBlendAge = -1.f;
@@ -103,5 +107,9 @@ private:
     bool bAnimatedCapsule = false, bStandingNavUpdate = true, bStandingOrientToMovement = false;
     ECollisionResponse StandingPawnResponse = ECR_Block;
     FMonsterRagdollHandoff PhysicsHandoff;
+    FMonsterMuscleDecayState MuscleDecay;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> PendingDeathClip;
+    float PendingDeathClipTime = 0.f;
+    EMonsterRagdollHitZone PendingDeathHitZone = EMonsterRagdollHitZone::Default;
     bool bGroundCorpseFeet = false;
 };

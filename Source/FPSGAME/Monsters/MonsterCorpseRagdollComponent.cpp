@@ -135,6 +135,7 @@ void UMonsterCorpseRagdollComponent::RecordDeathPose(USkeletalMeshComponent* Mes
 
 bool UMonsterCorpseRagdollComponent::Start(USkeletalMeshComponent* Mesh, const FVector& ImpactVelocity, bool bKeepCurrentPose)
 {
+    if (GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer()) return false;
     if(TryStartSoftDeath(Mesh))return true;
     if (bAttempted || (!GetOwner()->HasAuthority() && Rig != EMonsterCorpseRig::M66 && !bAllowClientPresentation)) return false;
     bAttempted = true;
@@ -171,6 +172,10 @@ bool UMonsterCorpseRagdollComponent::Start(USkeletalMeshComponent* Mesh, const F
     Mesh->UpdateKinematicBonesToAnim(Mesh->GetComponentSpaceTransforms(), ETeleportType::TeleportPhysics,
         false, EAllowKinematicDeferral::DisallowDeferral);
     AlignRootAndTune();
+    if (MuscleDecay.bEnabled)
+    {
+        MonsterRagdollPhysics::CaptureHandoffDriveTargets(Mesh, MuscleDecay);
+    }
     Mesh->SetEnableGravity(true);
     Mesh->bPauseAnims = true;
     Mesh->bUpdateJointsFromAnimation = false;
@@ -178,6 +183,10 @@ bool UMonsterCorpseRagdollComponent::Start(USkeletalMeshComponent* Mesh, const F
     Mesh->SetAllBodiesSimulatePhysics(true);
     Mesh->SetSimulatePhysics(true);
     Mesh->SetAllBodiesPhysicsBlendWeight(1.f);
+    if (MuscleDecay.bEnabled)
+    {
+        MonsterRagdollPhysics::CaptureHandoffDriveTargets(Mesh, MuscleDecay);
+    }
 
     FVector Velocity = (PoseVelocity + InheritedVelocity * .4f + ImpactVelocity).GetClampedToMaxSize(450.f);
     Velocity.Z = FMath::Clamp(Velocity.Z, -350., 0.);
@@ -249,6 +258,13 @@ void UMonsterCorpseRagdollComponent::AlignRootAndTune()
         Body->SetPositionSolverIterationCount(FMath::Max<uint8>(8, Body->PositionSolverIterationCount));
         Body->SetVelocitySolverIterationCount(FMath::Max<uint8>(2, Body->VelocitySolverIterationCount));
     }
+    if (bEnableMuscleDecay && MonsterRagdollPhysics::IsMuscleDecayEnabled())
+    {
+        const FMonsterRagdollTuningProfile Profile = MonsterRagdollPhysics::MakeHumanoidCorpseProfile(85.f, false);
+        MonsterRagdollPhysics::ApplyCorpsePhysicsTuning(BodyMesh, AnchorBone, Profile, MuscleDecay);
+        return;
+    }
+    MuscleDecay = FMonsterMuscleDecayState{};
     // Keep each species' anatomical frames and angular limits. Only the helper root
     // is reconnected; projection must not teleport a heavy/wide corpse through terrain.
     for (FConstraintInstance* Joint : BodyMesh->Constraints)
@@ -267,6 +283,10 @@ void UMonsterCorpseRagdollComponent::TickComponent(float DeltaSeconds, ELevelTic
     if (!bSimulating || !BodyMesh) return;
     PhysicsAge += DeltaSeconds;
     MonsterRagdollPhysics::LimitHandoffSpeed(BodyMesh, Handoff, DeltaSeconds);
+    if (MuscleDecay.bEnabled)
+    {
+        MonsterRagdollPhysics::UpdateMuscleDecay(BodyMesh, MuscleDecay, DeltaSeconds);
+    }
     ProbeAge += DeltaSeconds;
     if (ProbeAge < .1f) return;
     const float ProbeDelta = ProbeAge;
@@ -330,6 +350,7 @@ void UMonsterCorpseRagdollComponent::FreezePose(bool bFromPhysics)
     BodyMesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
     MonsterRagdollPhysics::ForceEvaluatePose(BodyMesh);
     Handoff.FramesRemaining = 0;
+    MuscleDecay = FMonsterMuscleDecayState{};
     bSimulating = false;
     bFrozen = true;
     ReleaseBudget();

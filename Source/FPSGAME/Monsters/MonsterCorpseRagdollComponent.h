@@ -24,6 +24,8 @@ public:
     virtual void TickComponent(float DeltaSeconds, ELevelTick TickType, FActorComponentTickFunction* TickFunction) override;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Corpse") EMonsterCorpseRig Rig = EMonsterCorpseRig::Canine;
+    /** Opt-in Scheme C decaying SLERP muscle-tone ragdoll for custom non-humanoid rigs. */
+    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category="Corpse") bool bEnableMuscleDecay = false;
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Corpse", meta=(ClampMin="0", Units="s")) float MinimumPhysicsSeconds = .75f;
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Corpse", meta=(ClampMin=".1", Units="s")) float StableSeconds = .35f;
 
@@ -55,6 +57,7 @@ private:
     FVector PoseVelocity = FVector::ZeroVector;
     FVector PoseAngularVelocity = FVector::ZeroVector;
     FMonsterRagdollHandoff Handoff;
+    FMonsterMuscleDecayState MuscleDecay;
     int32 PhysicsBodyCount = 0;
     float PhysicsAge = 0.f, ProbeAge = 0.f, StableAge = 0.f;
     bool bHavePreviousPose = false, bAttempted = false, bSimulating = false;

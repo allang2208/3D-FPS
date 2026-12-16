@@ -3091,24 +3091,55 @@ void ABlueCrystalKnight::StartHybridDeathRagdollLocal()
             Body->SetShapeCollisionEnabled(S, ECollisionEnabled::QueryAndPhysics, false);
         Body->UpdatePhysicsFilterData();
         Body->SetUseCCD(true);
-        // Ultra-low initial fall damping (0.04/0.08) held until torso actually collapses flat,
-        // plus high MaxDepenetrationVelocity (220 cm/s) so armored boots never sink through thin floors!
-        Body->LinearDamping = 0.04f;
-        Body->AngularDamping = 0.08f;
-        Body->UpdateDampingProperties();
-        Body->SetMaxAngularVelocityInRadians(18.f, false);
-        Body->SetMaxDepenetrationVelocity(220.f);
-        Body->SetPositionSolverIterationCount(18);
-        Body->SetVelocitySolverIterationCount(10);
+        const bool bSchemeC = MonsterRagdollPhysics::IsMuscleDecayEnabled();
+        if (bSchemeC)
+        {
+            const FString Lower = Setup->BoneName.ToString().ToLower();
+            const bool bTorso = (Lower == TEXT("pelvis")) || Lower.Contains(TEXT("spine"));
+            if (UPhysicalMaterial* DeadMat = MonsterRagdollPhysics::GetDeadWeightPhysicalMaterial())
+                Body->SetPhysMaterialOverride(DeadMat);
+            Body->LinearDamping = 0.68f;
+            Body->AngularDamping = bTorso ? 2.60f : 2.00f;
+            Body->UpdateDampingProperties();
+            Body->SetMaxAngularVelocityInRadians(7.5f, false);
+            Body->SetMaxDepenetrationVelocity(85.f);
+            Body->SetPositionSolverIterationCount(20);
+            Body->SetVelocitySolverIterationCount(10);
+        }
+        else
+        {
+            Body->LinearDamping = 0.04f;
+            Body->AngularDamping = 0.08f;
+            Body->UpdateDampingProperties();
+            Body->SetMaxAngularVelocityInRadians(18.f, false);
+            Body->SetMaxDepenetrationVelocity(220.f);
+            Body->SetPositionSolverIterationCount(18);
+            Body->SetVelocitySolverIterationCount(10);
+        }
     }
 
-    for (FConstraintInstance* Joint : M->Constraints)
+    if (MonsterRagdollPhysics::IsMuscleDecayEnabled())
     {
-        if (!Joint) continue;
-        // Disable linear projection + shock propagation so joints NEVER lock stacked spine upright
-        // or push boots downward through thin floor slabs!
-        Joint->DisableProjection();
-        Joint->SetShockPropagationParams(false, 0.f);
+        const FMonsterRagdollTuningProfile KnightProfile = MonsterRagdollPhysics::MakeKnightCorpseProfile();
+        MonsterRagdollPhysics::ApplyJointMuscleDecayOnly(M, TEXT("pelvis"), KnightProfile, HybridMuscleDecay,
+            /*bDisableLegLinearProjection=*/true,
+            [&](FName ChildBone)
+            {
+                if (bLeftArmSeveredVisual && (ChildBone == TEXT("upperarm_l") || ChildBone == TEXT("lowerarm_l") || ChildBone == TEXT("hand_l")))
+                    return false;
+                return true;
+            });
+        MonsterRagdollPhysics::CaptureHandoffDriveTargets(M, HybridMuscleDecay);
+    }
+    else
+    {
+        HybridMuscleDecay = FMonsterMuscleDecayState{};
+        for (FConstraintInstance* Joint : M->Constraints)
+        {
+            if (!Joint) continue;
+            Joint->DisableProjection();
+            Joint->SetShockPropagationParams(false, 0.f);
+        }
     }
 
     M->SetEnableGravity(true);
@@ -3117,6 +3148,10 @@ void ABlueCrystalKnight::StartHybridDeathRagdollLocal()
     M->KinematicBonesUpdateType = EKinematicBonesUpdateToPhysics::SkipAllBones;
     M->SetAllBodiesBelowSimulatePhysics(TEXT("pelvis"), true, true);
     M->SetAllBodiesBelowPhysicsBlendWeight(TEXT("pelvis"), 1.0f, false, true);
+    if (HybridMuscleDecay.bEnabled)
+    {
+        MonsterRagdollPhysics::CaptureHandoffDriveTargets(M, HybridMuscleDecay);
+    }
 
     // 3. Wall-Aware Monotonic Upper-Torso Topple Impulse (ZERO vertical lock / ZERO floor-piercing pelvis slam!)
     const FVector Fwd = GetActorForwardVector().GetSafeNormal2D(UE_SMALL_NUMBER, FVector::ForwardVector);
@@ -3151,36 +3186,50 @@ void ABlueCrystalKnight::StartHybridDeathRagdollLocal()
         }
     };
 
-    NudgeBody(TEXT("pelvis"),     ToppleDir *  14.f + FVector(0.f, 0.f, -38.f), ToppleRollAxis * 2.0f + Fwd * (SideSign * 0.6f));
-    NudgeBody(TEXT("spine_01"),   ToppleDir *  42.f + FVector(0.f, 0.f, -28.f), ToppleRollAxis * 2.6f + Fwd * (SideSign * 0.8f));
-    NudgeBody(TEXT("spine_02"),   ToppleDir *  76.f + FVector(0.f, 0.f, -20.f), ToppleRollAxis * 3.1f + Fwd * (SideSign * 1.0f));
-    NudgeBody(TEXT("spine_03"),   ToppleDir * 114.f + FVector(0.f, 0.f, -14.f), ToppleRollAxis * 3.6f + Fwd * (SideSign * 1.2f));
-    NudgeBody(TEXT("neck_01"),    ToppleDir * 136.f + FVector(0.f, 0.f, -10.f), ToppleRollAxis * 4.0f + Fwd * (SideSign * 1.4f));
-    NudgeBody(TEXT("head"),       ToppleDir * 156.f + FVector(0.f, 0.f,  -8.f), ToppleRollAxis * 4.4f + Fwd * (SideSign * 1.6f));
-
-    // Legs fold cleanly ON TOP of the floor (zero downward slam on thighs/calves/boots -> zero thin-floor penetration!)
-    NudgeBody(TEXT("thigh_l"),    -ToppleDir * 24.f - Right * 38.f + FVector(0.f, 0.f,  10.f), -ToppleRollAxis * 2.2f);
-    NudgeBody(TEXT("thigh_r"),    -ToppleDir * 22.f + Right * 40.f + FVector(0.f, 0.f,  10.f), -ToppleRollAxis * 2.0f);
-    NudgeBody(TEXT("calf_l"),     -ToppleDir * 14.f - Right * 16.f + FVector(0.f, 0.f,  16.f),  ToppleRollAxis * 2.4f);
-    NudgeBody(TEXT("calf_r"),     -ToppleDir * 12.f + Right * 18.f + FVector(0.f, 0.f,  16.f),  ToppleRollAxis * 2.2f);
-    NudgeBody(TEXT("foot_l"),     -ToppleDir * 18.f + FVector(0.f, 0.f,  22.f), FVector::ZeroVector);
-    NudgeBody(TEXT("foot_r"),     -ToppleDir * 18.f + FVector(0.f, 0.f,  22.f), FVector::ZeroVector);
-
-    NudgeBody(TEXT("upperarm_r"),  ToppleDir * 58.f + Right * 68.f + FVector(0.f, 0.f, -20.f), ToppleRollAxis * 2.6f + Fwd * 2.2f);
-    NudgeBody(TEXT("lowerarm_r"),  ToppleDir * 78.f + Right * 88.f + FVector(0.f, 0.f, -26.f), ToppleRollAxis * 3.2f + Fwd * 2.6f);
-    NudgeBody(TEXT("hand_r"),      ToppleDir * 90.f + Right * 98.f + FVector(0.f, 0.f, -30.f), ToppleRollAxis * 3.6f + Fwd * 3.0f);
-    if (!bLeftArmSeveredVisual)
+    if (HybridMuscleDecay.bEnabled)
     {
-        NudgeBody(TEXT("upperarm_l"), ToppleDir * 56.f - Right * 64.f + FVector(0.f, 0.f, -20.f), ToppleRollAxis * 2.6f - Fwd * 2.0f);
-        NudgeBody(TEXT("lowerarm_l"), ToppleDir * 74.f - Right * 84.f + FVector(0.f, 0.f, -26.f), ToppleRollAxis * 3.2f - Fwd * 2.6f);
-        NudgeBody(TEXT("hand_l"),     ToppleDir * 86.f - Right * 94.f + FVector(0.f, 0.f, -30.f), ToppleRollAxis * 3.6f - Fwd * 3.0f);
+        const FVector SchemeCLin = ToppleDir * 78.f + FVector(0.f, 0.f, -22.f);
+        const FVector SchemeCAng = ToppleRollAxis * 1.60f + Fwd * (SideSign * 0.35f);
+        MonsterRagdollPhysics::BeginHandoff(M, TEXT("pelvis"), SchemeCLin, SchemeCAng, HybridHandoff);
+        NudgeBody(TEXT("spine_02"),   ToppleDir * 44.f, ToppleRollAxis * 1.85f);
+        NudgeBody(TEXT("spine_03"),   ToppleDir * 64.f, ToppleRollAxis * 2.05f);
+        NudgeBody(TEXT("head"),       ToppleDir * 82.f, ToppleRollAxis * 2.20f);
+        NudgeBody(TEXT("upperarm_r"), ToppleDir * 46.f + Right * 30.f, ToppleRollAxis * 1.75f);
+        if (!bLeftArmSeveredVisual)
+            NudgeBody(TEXT("upperarm_l"), ToppleDir * 46.f - Right * 30.f, ToppleRollAxis * 1.75f);
+    }
+    else
+    {
+        NudgeBody(TEXT("pelvis"),     ToppleDir *  14.f + FVector(0.f, 0.f, -38.f), ToppleRollAxis * 2.0f + Fwd * (SideSign * 0.6f));
+        NudgeBody(TEXT("spine_01"),   ToppleDir *  42.f + FVector(0.f, 0.f, -28.f), ToppleRollAxis * 2.6f + Fwd * (SideSign * 0.8f));
+        NudgeBody(TEXT("spine_02"),   ToppleDir *  76.f + FVector(0.f, 0.f, -20.f), ToppleRollAxis * 3.1f + Fwd * (SideSign * 1.0f));
+        NudgeBody(TEXT("spine_03"),   ToppleDir * 114.f + FVector(0.f, 0.f, -14.f), ToppleRollAxis * 3.6f + Fwd * (SideSign * 1.2f));
+        NudgeBody(TEXT("neck_01"),    ToppleDir * 136.f + FVector(0.f, 0.f, -10.f), ToppleRollAxis * 4.0f + Fwd * (SideSign * 1.4f));
+        NudgeBody(TEXT("head"),       ToppleDir * 156.f + FVector(0.f, 0.f,  -8.f), ToppleRollAxis * 4.4f + Fwd * (SideSign * 1.6f));
+
+        NudgeBody(TEXT("thigh_l"),    -ToppleDir * 24.f - Right * 38.f + FVector(0.f, 0.f,  10.f), -ToppleRollAxis * 2.2f);
+        NudgeBody(TEXT("thigh_r"),    -ToppleDir * 22.f + Right * 40.f + FVector(0.f, 0.f,  10.f), -ToppleRollAxis * 2.0f);
+        NudgeBody(TEXT("calf_l"),     -ToppleDir * 14.f - Right * 16.f + FVector(0.f, 0.f,  16.f),  ToppleRollAxis * 2.4f);
+        NudgeBody(TEXT("calf_r"),     -ToppleDir * 12.f + Right * 18.f + FVector(0.f, 0.f,  16.f),  ToppleRollAxis * 2.2f);
+        NudgeBody(TEXT("foot_l"),     -ToppleDir * 18.f + FVector(0.f, 0.f,  22.f), FVector::ZeroVector);
+        NudgeBody(TEXT("foot_r"),     -ToppleDir * 18.f + FVector(0.f, 0.f,  22.f), FVector::ZeroVector);
+
+        NudgeBody(TEXT("upperarm_r"),  ToppleDir * 58.f + Right * 68.f + FVector(0.f, 0.f, -20.f), ToppleRollAxis * 2.6f + Fwd * 2.2f);
+        NudgeBody(TEXT("lowerarm_r"),  ToppleDir * 78.f + Right * 88.f + FVector(0.f, 0.f, -26.f), ToppleRollAxis * 3.2f + Fwd * 2.6f);
+        NudgeBody(TEXT("hand_r"),      ToppleDir * 90.f + Right * 98.f + FVector(0.f, 0.f, -30.f), ToppleRollAxis * 3.6f + Fwd * 3.0f);
+        if (!bLeftArmSeveredVisual)
+        {
+            NudgeBody(TEXT("upperarm_l"), ToppleDir * 56.f - Right * 64.f + FVector(0.f, 0.f, -20.f), ToppleRollAxis * 2.6f - Fwd * 2.0f);
+            NudgeBody(TEXT("lowerarm_l"), ToppleDir * 74.f - Right * 84.f + FVector(0.f, 0.f, -26.f), ToppleRollAxis * 3.2f - Fwd * 2.6f);
+            NudgeBody(TEXT("hand_l"),     ToppleDir * 86.f - Right * 94.f + FVector(0.f, 0.f, -30.f), ToppleRollAxis * 3.6f - Fwd * 3.0f);
+        }
     }
 
     HybridHandoff.SpeedLimit = FMath::Max(HybridHandoff.SpeedLimit, 380.f);
     M->WakeAllRigidBodies();
 
-    // Poll clean floor settlement starting at 2.0s (freezes exact resting pose into UMonsterCorpsePoseAnimInstance!)
-    GetWorldTimerManager().SetTimer(HybridRagdollTimer, this, &ABlueCrystalKnight::CheckFreezeHybridRagdoll, 2.0f, false);
+    GetWorldTimerManager().SetTimer(HybridRagdollTimer, this, &ABlueCrystalKnight::CheckFreezeHybridRagdoll,
+        HybridMuscleDecay.bEnabled ? 1.50f : 2.0f, false);
 }
 
 float ABlueCrystalKnight::ComputeTorsoVerticality(float& OutPelvisAboveFloor, float& OutHeadAboveFloor) const
@@ -3261,6 +3310,7 @@ void ABlueCrystalKnight::FreezeHybridRagdollPose(bool bFromPhysics)
     bDeathRagdollActive = false;
     bDeathRagdollFrozen = true;
     HybridHandoff.FramesRemaining = 0;
+    HybridMuscleDecay = FMonsterMuscleDecayState{};
     ReleaseHybridRagdollBudget();
     MonsterRagdollPhysics::RetireCorpseTicks(M);
 }
@@ -3537,6 +3587,10 @@ void ABlueCrystalKnight::Tick(float DeltaSeconds)
                 const float Dt = FMath::Max(0.f, DeltaSeconds);
                 DeathRagdollElapsed += Dt;
                 MonsterRagdollPhysics::LimitHandoffSpeed(GetMesh(), HybridHandoff, DeltaSeconds);
+                if (HybridMuscleDecay.bEnabled)
+                {
+                    MonsterRagdollPhysics::UpdateMuscleDecay(GetMesh(), HybridMuscleDecay, Dt);
+                }
 
                 float PelvisAbove = 0.f, HeadAbove = 0.f;
                 const float TorsoUpAbs = ComputeTorsoVerticality(PelvisAbove, HeadAbove);
@@ -3559,8 +3613,12 @@ void ABlueCrystalKnight::Tick(float DeltaSeconds)
                 if (DeathRagdollElapsed > 0.85f && (TorsoUpAbs < 0.42f || DeathRagdollElapsed > 3.2f) && DeathSettleRamp < 1.f)
                 {
                     DeathSettleRamp = FMath::Min(1.f, DeathSettleRamp + Dt / 0.95f);
-                    const float LinDamp = FMath::Lerp(0.04f, 0.55f, DeathSettleRamp);
-                    const float AngDamp = FMath::Lerp(0.08f, 1.35f, DeathSettleRamp);
+                    const float LinDamp = HybridMuscleDecay.bEnabled
+                        ? FMath::Lerp(0.68f, 1.30f, DeathSettleRamp)
+                        : FMath::Lerp(0.04f, 0.55f, DeathSettleRamp);
+                    const float AngDamp = HybridMuscleDecay.bEnabled
+                        ? FMath::Lerp(2.30f, 3.60f, DeathSettleRamp)
+                        : FMath::Lerp(0.08f, 1.35f, DeathSettleRamp);
                     if (const UPhysicsAsset* PA = GetMesh()->GetPhysicsAsset())
                     {
                         for (const USkeletalBodySetup* Setup : PA->SkeletalBodySetups)

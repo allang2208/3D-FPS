@@ -12,6 +12,9 @@
 #include "../Monsters/BlueCrystalResearcherAttacks.h"
 #include "../Monsters/BlueCrystalKnightAttacks.h"
 #include "../Monsters/BlueCrystalSeveredHand.h"
+#include "../Monsters/RootseerRootEntangle.h"
+#include "../Monsters/RootseerSporeDomain.h"
+#include "../Monsters/RootseerSummonedEye.h"
 #include "EngineUtils.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
@@ -53,6 +56,7 @@ UDevelopmentSpawnComponent::UDevelopmentSpawnComponent()
     Add(TEXT("SymbioticHeart"), TEXT("共生心脏（隐藏首领）"), TEXT("/Script/FPSGAME.SymbioticHeartBoss"), 72.f);
     Add(TEXT("GantryWinchJuggernaut"), TEXT("绞骸铁魔（首领）"), TEXT("/Script/FPSGAME.GantryWinchJuggernautBoss"), 95.f);
     Add(TEXT("WitchRebuilt"), TEXT("巫婆"), TEXT("/Script/FPSGAME.WitchRebuiltMonster"), 65.f);
+    Add(TEXT("RootseerLord"), TEXT("魔眼菌丝树精（首领）"), TEXT("/Script/FPSGAME.RootseerLordMonster"), 85.f);
     Add(TEXT("LanternHusk"), TEXT("提灯畸偶"), TEXT("/Script/FPSGAME.LanternHuskMonster"), 54.f);
     Add(TEXT("CandleHusk"), TEXT("持烛魔偶"), TEXT("/Script/FPSGAME.CandleHuskMonster"), 54.f);
     Add(TEXT("FleshHand"), TEXT("异变巨手"), TEXT("/Game/Monsters/FleshHand/BP_FleshHand.BP_FleshHand_C"), 120.f);
@@ -221,13 +225,20 @@ int32 UDevelopmentSpawnComponent::SpawnInFront(FName Id, int32 Count, float Dist
     const auto* Capsule = Defaults->GetCapsuleComponent();
     const auto* Movement = Defaults->GetCharacterMovement();
     FNavAgentProperties Agent = Movement->GetNavAgentPropertiesRef();
-    // Match the runtime movement component's policy. Some monsters deliberately
-    // reserve extra clearance; the unregistered CDO must retain that profile.
+    // Match the runtime movement component's policy: when a monster explicitly disables
+    // ShouldUpdateNavAgentWithOwnersCollision() (e.g. ARootseerLordMonster binding BlindSupplicantM07 50x312
+    // while floating inside a larger 70x400 hitbox capsule), honor its authored NavAgentProps directly!
     const bool bFromCapsule = Movement->ShouldUpdateNavAgentWithOwnersCollision();
-    Agent.AgentRadius = bFromCapsule ? Capsule->GetScaledCapsuleRadius()
-        : FMath::Max(Agent.AgentRadius, Capsule->GetScaledCapsuleRadius());
-    Agent.AgentHeight = bFromCapsule ? Capsule->GetScaledCapsuleHalfHeight() * 2.f
-        : FMath::Max(Agent.AgentHeight, Capsule->GetScaledCapsuleHalfHeight() * 2.f);
+    if (bFromCapsule)
+    {
+        Agent.AgentRadius = Capsule->GetScaledCapsuleRadius();
+        Agent.AgentHeight = Capsule->GetScaledCapsuleHalfHeight() * 2.f;
+    }
+    else
+    {
+        if (Agent.AgentRadius <= 0.f) Agent.AgentRadius = Capsule->GetScaledCapsuleRadius();
+        if (Agent.AgentHeight <= 0.f) Agent.AgentHeight = Capsule->GetScaledCapsuleHalfHeight() * 2.f;
+    }
     const auto* Navigation = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
     const ANavigationData* NavData = Navigation ? Navigation->GetNavDataForProps(Agent) : nullptr;
     if (!NavData && !bNavFree)
@@ -325,6 +336,12 @@ int32 UDevelopmentSpawnComponent::ClearSpawned()
     for (TActorIterator<ABlueCrystalVolleyAttack> It(GetWorld()); It; ++It)
         It->Destroy();
     for (TActorIterator<ABlueCrystalDeathShard> It(GetWorld()); It; ++It)
+        It->Destroy();
+    for (TActorIterator<ARootseerSummonedEye> It(GetWorld()); It; ++It)
+        It->Destroy();
+    for (TActorIterator<ARootseerSporeDomainActor> It(GetWorld()); It; ++It)
+        It->Destroy();
+    for (TActorIterator<ARootseerRootEntangleActor> It(GetWorld()); It; ++It)
         It->Destroy();
     Spawned.Reset();
     return Count;

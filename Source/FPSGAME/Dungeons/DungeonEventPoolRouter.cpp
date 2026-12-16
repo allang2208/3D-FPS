@@ -82,6 +82,10 @@ TArray<FName> GetExclusivePool(EDungeonEventScope Scope)
 			FName(TEXT("karstMineralSpring")),
 			FName(TEXT("lanternCode"))
 		};
+	case EDungeonEventScope::HedgeMaze:
+		return {
+			FName(TEXT("hiddenPassage"))
+		};
 	default:
 		return {};
 	}
@@ -104,6 +108,8 @@ const TCHAR* GetEventEditorLabel(FName EventId)
 	if (EventId == FName(TEXT("mineSpiritShrine")))    return TEXT("MineSpiritShrine");
 	if (EventId == FName(TEXT("karstMineralSpring")))  return TEXT("KarstMineralSpring");
 	if (EventId == FName(TEXT("lanternCode")))         return TEXT("LanternCode");
+	if (EventId == FName(TEXT("hiddenPassage")))         return TEXT("HiddenPassage");
+	if (EventId == FName(TEXT("pseudoOmniscienceBook"))) return TEXT("PseudoOmniscienceBook");
 	return TEXT("Event");
 }
 

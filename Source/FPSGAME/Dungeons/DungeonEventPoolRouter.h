@@ -9,7 +9,8 @@ enum class EDungeonEventScope : uint8
 	AbandonedMine = 1,
 	Zombie = 2,
 	Swamp = 3,
-	Frozen = 4
+	Frozen = 4,
+	HedgeMaze = 5
 };
 
 /** Single planned event slot returned by PlanRoomEvents(). */

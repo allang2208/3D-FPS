@@ -108,6 +108,8 @@ void UHumanoidKnockdownComponent::RememberStandingState()
     StandingCapsuleCollision=N->GetCapsuleComponent()->GetCollisionEnabled();
     StandingLOD=Mesh->GetForcedLOD();
     bStandingUpdateJointsFromAnimation=Mesh->bUpdateJointsFromAnimation;
+    bStandingURO=Mesh->bEnableUpdateRateOptimizations;
+    StandingVisibilityTickOption=Mesh->VisibilityBasedAnimTickOption;
     StandingRadius=N->GetCapsuleComponent()->GetUnscaledCapsuleRadius();
     StandingHalfHeight=N->GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
     StandingPawnResponse=N->GetCapsuleComponent()->GetCollisionResponseToChannel(ECC_Pawn);
@@ -193,10 +195,15 @@ bool UHumanoidKnockdownComponent::OnDeath()
             if (bHadPhysicalPose) MonsterRagdollPhysics::BeginHandoff(BodyMesh(),PelvisBone,
                 PreviousBody.LinearVelocity,PreviousBody.AngularVelocity,PhysicsHandoff);
         }
-        // Reuse the current velocity/pose while removing the live joint motors.
-        // Death during a knockdown must receive the same passive tuning as a
-        // standing death, without starting the handoff again.
+        // Reuse the current velocity/pose while switching to passive corpse damping/limits.
+        // Death during an already-simulating knockdown skips active pose stiffness (avoids stale SpaceBases pop)
+        // and immediately enters Scheme C passive tendon friction + dead-weight ground settling.
         TunePhysics();
+        if (MuscleDecay.bEnabled)
+        {
+            MuscleDecay.ElapsedSeconds = MuscleDecay.DecaySeconds;
+            MonsterRagdollPhysics::UpdateMuscleDecay(BodyMesh(), MuscleDecay, 0.001f);
+        }
         PhaseAge=0; StableAge=0; return true;
     }
     if (Phase==EHumanoidKnockdownPhase::Downed)
@@ -230,10 +237,13 @@ FTransform UHumanoidKnockdownComponent::ClipBone(UAnimSequence* Clip, FName Bone
 }
 
 void UHumanoidKnockdownComponent::StartDeath(UAnimSequence* DeathClip, float ClipTime,
-    const FVector& ExtraImpulse, const FVector& ExtraAngularVelocity)
+    const FVector& ExtraImpulse, const FVector& ExtraAngularVelocity, EMonsterRagdollHitZone HitZone)
 {
     if (!Humanoid() || !Humanoid()->HasAuthority()) return;
     RememberStandingState(); bCorpse=true;
+    PendingDeathClip = DeathClip;
+    PendingDeathClipTime = ClipTime;
+    PendingDeathHitZone = HitZone;
     auto* Mesh=BodyMesh();
     Mesh->SetComponentTickEnabled(true); Mesh->SetForcedLOD(1);
     Mesh->TickAnimation(0.f,false); Mesh->RefreshBoneTransforms();
@@ -298,10 +308,11 @@ bool UHumanoidKnockdownComponent::StartPhysics(const FVector& Velocity, const FV
     }
     const bool bStartingSimulation=!Mesh->IsSimulatingPhysics();
     Mesh->SetComponentTickEnabled(true); Mesh->SetForcedLOD(1);
+    MonsterRagdollPhysics::PrepareMeshForRagdoll(Mesh);
     if (bStartingSimulation)
     {
         Mesh->KinematicBonesUpdateType=EKinematicBonesUpdateToPhysics::SkipSimulatingBones;
-        Mesh->TickAnimation(0.f,false); Mesh->RefreshBoneTransforms();
+        MonsterRagdollPhysics::ForceEvaluatePose(Mesh);
     }
     Mesh->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
     RestoreAnimatedCapsule();
@@ -323,15 +334,36 @@ bool UHumanoidKnockdownComponent::StartPhysics(const FVector& Velocity, const FV
     }
     // Configure filters and constraints before their first simulation step.
     TunePhysics();
+    // Capture exact handoff joint orientation targets while SpaceBases holds the evaluated death pose.
+    if (bCorpse && MuscleDecay.bEnabled)
+    {
+        MonsterRagdollPhysics::CaptureHandoffDriveTargets(Mesh, MuscleDecay);
+    }
     Mesh->SetEnableGravity(true);
     Mesh->bPauseAnims=true;
     Mesh->bUpdateJointsFromAnimation=false;
     Mesh->KinematicBonesUpdateType=EKinematicBonesUpdateToPhysics::SkipAllBones;
     Mesh->SetAllBodiesSimulatePhysics(true); Mesh->SetSimulatePhysics(true);
     Mesh->SetAllBodiesPhysicsBlendWeight(1.f);
+    if (bCorpse && MuscleDecay.bEnabled)
+    {
+        // Push targets once more onto live dynamic Chaos joint handles.
+        MonsterRagdollPhysics::CaptureHandoffDriveTargets(Mesh, MuscleDecay);
+    }
     const FVector AngularVelocity = !OverrideAngularVelocity.IsNearlyZero() ? OverrideAngularVelocity :
         (bCorpse ? FVector::ZeroVector : FVector::CrossProduct(FVector::UpVector, Velocity.GetSafeNormal2D()) * 1.5f);
-    MonsterRagdollPhysics::BeginHandoff(Mesh,PelvisBone,Velocity,AngularVelocity,PhysicsHandoff);
+    if (bCorpse && MuscleDecay.bEnabled)
+    {
+        MonsterRagdollPhysics::BeginPerBoneHandoff(Mesh, PelvisBone, PendingDeathClip.Get(), PendingDeathClipTime,
+            Velocity, AngularVelocity, PendingDeathHitZone, PhysicsHandoff);
+    }
+    else
+    {
+        MonsterRagdollPhysics::BeginHandoff(Mesh,PelvisBone,Velocity,AngularVelocity,PhysicsHandoff);
+    }
+    PendingDeathClip = nullptr;
+    PendingDeathClipTime = 0.f;
+    PendingDeathHitZone = EMonsterRagdollHitZone::Default;
     if (bCorpse && bGroundCorpseFeet)
         UE_LOG(LogTemp,Display,TEXT("WITCH_CORPSE_PHYSICS %s sim=%d bodies=%d"),
             *N->GetName(),Mesh->IsSimulatingPhysics(PelvisBone),Mesh->Bodies.Num());
@@ -343,6 +375,21 @@ void UHumanoidKnockdownComponent::TunePhysics()
 {
     auto* Mesh=BodyMesh();
     const FName Container=MonsterRagdollPhysics::ContainerRoot(Mesh,PelvisBone);
+    const float Mass=Humanoid()->ActorHasTag(TEXT("FatZombie"))?200.f:Humanoid()->ActorHasTag(TEXT("ForemanZombie"))?185.f:Humanoid()->ActorHasTag(TEXT("SupportBeamBrute"))?170.f:Humanoid()->ActorHasTag(TEXT("Mutant3"))?100.f:IsMinerCorpseOwner()?72.f:65.f;
+    const bool bMinerCorpse = IsMinerCorpseOwner();
+
+    // Scheme C (Native Chaos Decaying SLERP Muscle-Tone Ragdoll): enabled by default for all humanoid corpses;
+    // flip CVar `fps.Monster.RagdollMuscleDecay 0` at runtime for exact Before/After A/B comparison.
+    if (bCorpse && MonsterRagdollPhysics::IsMuscleDecayEnabled())
+    {
+        const FMonsterRagdollTuningProfile Profile = bMinerCorpse
+            ? MonsterRagdollPhysics::MakeMinerCorpseProfile(Mass)
+            : MonsterRagdollPhysics::MakeHumanoidCorpseProfile(Mass, bGroundCorpseFeet);
+        MonsterRagdollPhysics::ApplyCorpsePhysicsTuning(Mesh, PelvisBone, Profile, MuscleDecay);
+        return;
+    }
+
+    MuscleDecay = FMonsterMuscleDecayState{};
     auto Weight=[](FName Bone)
     {
         const FString S=Bone.ToString().ToLower();
@@ -360,8 +407,6 @@ void UHumanoidKnockdownComponent::TunePhysics()
     };
     float Sum=0.f;
     for (auto* Body:Mesh->Bodies) if (Body && Body->BodySetup.IsValid()) Sum+=Weight(Body->BodySetup->BoneName);
-    const float Mass=Humanoid()->ActorHasTag(TEXT("FatZombie"))?200.f:Humanoid()->ActorHasTag(TEXT("ForemanZombie"))?185.f:Humanoid()->ActorHasTag(TEXT("SupportBeamBrute"))?170.f:Humanoid()->ActorHasTag(TEXT("Mutant3"))?100.f:65.f;
-    const bool bMinerCorpse = IsMinerCorpseOwner();
     for (auto* Body:Mesh->Bodies)
     {
         if (!Body || !Body->BodySetup.IsValid()) continue;
@@ -379,7 +424,7 @@ void UHumanoidKnockdownComponent::TunePhysics()
             bGroundCorpseFeet?(bRelaxWitchCorpse?(bTorso?1.f:.8f):(bTorso?4.f:2.6f)):(bTorso?1.2f:1.f);
         Body->UpdateDampingProperties();
         Body->SetMaxAngularVelocityInRadians(bMinerCorpse?10.f:10.f,false);
-        Body->SetMaxDepenetrationVelocity(bMinerCorpse?60.f:80.f);
+        Body->SetMaxDepenetrationVelocity(bMinerCorpse?140.f:80.f);
         const bool bConnectedWitchCorpse=bCorpse && bGroundCorpseFeet;
         Body->SetPositionSolverIterationCount(bMinerCorpse?24:(bCorpse?16:8));
         Body->SetVelocitySolverIterationCount(bMinerCorpse?12:(bConnectedWitchCorpse?8:bCorpse?4:2));
@@ -530,13 +575,20 @@ bool UHumanoidKnockdownComponent::IsCorpseTorsoRestedOnGround(float& OutPelvisCl
         }
     }
 
-    // 2) Measure pelvis elevation above walkable floor underneath it
+    // 2) Measure pelvis & head elevation above walkable floor underneath it
     const FVector PelvisLoc = MonsterRagdollPhysics::BoneWorldTransform(Mesh, PelvisBone).GetLocation();
+    const FVector HeadLoc = !HeadBone.IsNone()
+        ? MonsterRagdollPhysics::BoneWorldTransform(Mesh, HeadBone).GetLocation()
+        : PelvisLoc;
+    const float MaxRestHeadHeight = bLargeBrute ? 68.f : 56.f;
     FHitResult FloorHit;
     if (Mesh->GetWorld()->LineTraceSingleByObjectType(FloorHit, PelvisLoc + FVector(0, 0, 28), PelvisLoc - FVector(0, 0, 220), Objects, Query) &&
         FloorHit.ImpactNormal.Z > 0.45f)
     {
         OutPelvisClearance = static_cast<float>(PelvisLoc.Z - FloorHit.ImpactPoint.Z);
+        const float HeadClearance = static_cast<float>(HeadLoc.Z - FloorHit.ImpactPoint.Z);
+        if (HeadClearance > MaxRestHeadHeight)
+            return false;
         if (bTorsoNearFloor || OutPelvisClearance <= MaxRestPelvisHeight)
             return true;
         return false;
@@ -561,6 +613,7 @@ void UHumanoidKnockdownComponent::StopPhysicsWithPose()
     Mesh->PutAllRigidBodiesToSleep(); Mesh->SetSimulatePhysics(false); Mesh->SetAllBodiesSimulatePhysics(false);
     Mesh->SetAllBodiesPhysicsBlendWeight(0.f);
     PhysicsHandoff.FramesRemaining=0;
+    MuscleDecay = FMonsterMuscleDecayState{};
     if (bBudgetOwned) { GetWorld()->GetSubsystem<UHumanoidRagdollBudget>()->Release(this); bBudgetOwned=false; }
     Mesh->KinematicBonesUpdateType=EKinematicBonesUpdateToPhysics::SkipSimulatingBones;
     Mesh->bPauseAnims=false;
@@ -568,13 +621,13 @@ void UHumanoidKnockdownComponent::StopPhysicsWithPose()
     Mesh->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
     Mesh->SetCollisionObjectType(ECC_Pawn);
     Mesh->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);
-    Mesh->TickAnimation(0.f,false); Mesh->RefreshBoneTransforms();
+    MonsterRagdollPhysics::ForceEvaluatePose(Mesh);
     if (!bPhysicalPose && !Cast<AWitchRebuiltMonster>(GetOwner()))
     {
         MonsterRagdollPhysics::GroundAnimatedPose(Mesh);
         Mesh->SnapshotPose(FrozenPose);
         PosePlayer()->HoldSnapshot(FrozenPose);
-        Mesh->TickAnimation(0.f,false); Mesh->RefreshBoneTransforms();
+        MonsterRagdollPhysics::ForceEvaluatePose(Mesh);
     }
     if (bCorpse && !bPhysicalPose) if (const auto* Witch=Cast<AWitchRebuiltMonster>(GetOwner()))
     {
@@ -583,7 +636,7 @@ void UHumanoidKnockdownComponent::StopPhysicsWithPose()
         // spine/foot/neck solver rotating it after its rigid bodies stop.
         Witch->GroundCorpsePose(FrozenPose);
         PosePlayer()->HoldSnapshot(FrozenPose);
-        Mesh->TickAnimation(0.f,false); Mesh->RefreshBoneTransforms();
+        MonsterRagdollPhysics::ForceEvaluatePose(Mesh);
     }
 }
 
@@ -600,8 +653,12 @@ void UHumanoidKnockdownComponent::FreezeCorpse()
     MonsterRagdollPhysics::RetireCorpseTicks(Mesh);
 }
 bool UHumanoidKnockdownComponent::CanReleaseCorpseBudget() const
-{ return bCorpse && bGrounded && StableAge>.65f &&
-    Phase==EHumanoidKnockdownPhase::Physics && PhaseAge>2.f; }
+{
+    const float MinAge = MuscleDecay.bEnabled ? 1.15f : 2.f;
+    const float MinStable = MuscleDecay.bEnabled ? 0.35f : 0.65f;
+    return bCorpse && bGrounded && StableAge>MinStable &&
+        Phase==EHumanoidKnockdownPhase::Physics && PhaseAge>MinAge;
+}
 void UHumanoidKnockdownComponent::FreezeForBudget() { if (CanReleaseCorpseBudget()) FreezeCorpse(); }
 
 bool UHumanoidKnockdownComponent::TryGetUp()
@@ -651,6 +708,8 @@ void UHumanoidKnockdownComponent::FinishGetUp()
     if (auto* Witch=Cast<AWitchRebuiltMonster>(N)) Witch->RestoreStandingPresentation();
     RestoreCollision();
     Mesh->SetForcedLOD(StandingLOD);
+    Mesh->bEnableUpdateRateOptimizations=bStandingURO;
+    Mesh->VisibilityBasedAnimTickOption=StandingVisibilityTickOption;
     Mesh->bPauseAnims=false;
     if (StandingAnimClass && StandingAnimClass!=Mesh->GetAnimClass()) Mesh->SetAnimInstanceClass(StandingAnimClass);
     N->GetCharacterMovement()->ClearAccumulatedForces(); N->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
@@ -671,6 +730,10 @@ void UHumanoidKnockdownComponent::TickComponent(float Dt,ELevelTick Type,FActorC
     if (Phase==EHumanoidKnockdownPhase::Physics)
     {
         MonsterRagdollPhysics::LimitHandoffSpeed(Mesh,PhysicsHandoff,Dt);
+        if (bCorpse && MuscleDecay.bEnabled)
+        {
+            MonsterRagdollPhysics::UpdateMuscleDecay(Mesh, MuscleDecay, Dt);
+        }
         // The detached physical mesh stays in place while targeting follows the
         // actual pelvis every frame, even when its animation pose is not refreshed.
         N->SetActorLocation(MonsterRagdollPhysics::BoneWorldTransform(Mesh,PelvisBone).GetLocation(),
@@ -721,12 +784,15 @@ void UHumanoidKnockdownComponent::TickComponent(float Dt,ELevelTick Type,FActorC
     {
         FHitResult Ground; bGrounded=FindGround(Ground);
         const bool bPassiveCorpse=bCorpse && !bGroundCorpseFeet;
-        const bool bSlow=MonsterRagdollPhysics::IsSettled(Mesh,bPassiveCorpse?10.f:20.f,bPassiveCorpse?.3f:.5f);
+        const float SettleLin = (bCorpse && MuscleDecay.bEnabled) ? 9.f : (bPassiveCorpse ? 10.f : 20.f);
+        const float SettleAng = (bCorpse && MuscleDecay.bEnabled) ? 0.28f : (bPassiveCorpse ? 0.3f : 0.5f);
+        const bool bSlow=MonsterRagdollPhysics::IsSettled(Mesh, SettleLin, SettleAng);
         float PelvisClearance = 0.f;
         const bool bTorsoRested = !bCorpse || IsCorpseTorsoRestedOnGround(PelvisClearance);
         // Never freeze a kneeling/perched miner corpse just because one foot or hand touched the ground:
-        // if the pelvis is still hovering upright and nearly motionless, apply a gentle horizontal topple nudge!
-        if (bCorpse && bGrounded && !bTorsoRested && bSlow && IsMinerCorpseOwner() && PhaseAge > 0.85f && PhaseAge < 2.8f)
+        // if the pelvis is still hovering upright and nearly motionless after muscle decay ends, apply a gentle horizontal topple nudge!
+        const float NudgeStartAge = MuscleDecay.bEnabled ? FMath::Max(0.95f, MuscleDecay.DecaySeconds + 0.45f) : 0.85f;
+        if (bCorpse && bGrounded && !bTorsoRested && bSlow && IsMinerCorpseOwner() && PhaseAge > NudgeStartAge && PhaseAge < 2.8f)
         {
             FVector NudgeDir = (-N->GetActorForwardVector()).GetSafeNormal2D();
             if (NudgeDir.IsNearlyZero()) NudgeDir = FVector::BackwardVector;
@@ -736,7 +802,9 @@ void UHumanoidKnockdownComponent::TickComponent(float Dt,ELevelTick Type,FActorC
         StableAge=(bGrounded && bTorsoRested && bSlow)?StableAge+ProbeDt:0.f;
         // Never freeze an airborne corpse solely because its wall-clock budget expired.
         // Require torso ground rest before freezing unless the extended hard deadline (CorpseSettleDeadline + 3.5s) is reached.
-        if ((StableAge>(bCorpse?.65f:.35f) && PhaseAge>(bCorpse?2.f:.55f)) ||
+        const float CorpseMinAge = MuscleDecay.bEnabled ? 1.15f : 2.f;
+        const float CorpseStableHold = MuscleDecay.bEnabled ? 0.35f : 0.65f;
+        if ((StableAge>(bCorpse?CorpseStableHold:.35f) && PhaseAge>(bCorpse?CorpseMinAge:.55f)) ||
             (bGrounded && bTorsoRested && PhaseAge>CorpseSettleDeadline) ||
             (bGrounded && PhaseAge>(CorpseSettleDeadline + 3.5f)))
         {

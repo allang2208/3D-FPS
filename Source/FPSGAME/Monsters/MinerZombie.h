@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "MonsterRagdollPhysics.h"
 #include "NurseZombie.h"
 #include "MinerZombie.generated.h"
 
@@ -128,6 +129,7 @@ protected:
 
     UPROPERTY(Replicated) FVector_NetQuantizeNormal ReplicatedDeathPushDir = FVector::ZeroVector;
     UPROPERTY(Replicated) uint8 ReplicatedDeathVariant = 0;
+    UPROPERTY(Replicated) uint8 ReplicatedDeathHitZone = 0;
     UPROPERTY(ReplicatedUsing=OnRep_Emerging) bool bEmerging = false;
     UPROPERTY(Replicated) float EmergeDuration = 2.38f;
     UPROPERTY(Replicated) float EmergeStartServerTime = 0.f;
@@ -136,7 +138,11 @@ protected:
     float ActiveDeathHandoffTime = -1.f;
     float DeathFallVelocityZ = 0.f;
     int32 ClientFreezeRetryCount = 0;
+    bool bClientRagdollBudgetOwned = false;
     FVector IncomingHitDirection = FVector::ZeroVector;
+    FName IncomingHitBone = NAME_None;
+    FMonsterRagdollHandoff ClientRagdollHandoff;
+    FMonsterMuscleDecayState ClientMuscleDecay;
     float PrimaryWeaponForwardTiltDeg = 55.f;
     float BareSkullCapsuleRadius = 28.f;
     float BareSkullCapsuleHalfHeight = 89.f;

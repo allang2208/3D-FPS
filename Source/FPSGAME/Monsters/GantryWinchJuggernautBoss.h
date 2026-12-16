@@ -301,6 +301,7 @@ private:
 	FVector LastDamageImpulseDir = FVector::ZeroVector;
 	FVector DeathToppleDir = FVector::ForwardVector;
 	FMonsterRagdollHandoff DeathHandoff;
+	FMonsterMuscleDecayState DeathMuscleDecay;
 	FPoseSnapshot FrozenCorpsePose;
 
 	// Local presentation clocks

@@ -842,6 +842,7 @@ FString FormatDialogueSpeechMarkup(
         { TEXT("刚被侵蚀的研究员"), 8, TEXT("EnemyName"), false },
         { TEXT("侵蚀魔法师·帕维尔"), 9, TEXT("EnemyName"), false },
         { TEXT("侵蚀骑士·安娜"),    7, TEXT("EnemyName"), false },
+        { TEXT("魔眼菌丝树精"),     6, TEXT("EnemyName"), false },
         { TEXT("魔晶构造体"),       5, TEXT("EnemyName"), false },
         { TEXT("结晶构造体"),       5, TEXT("EnemyName"), false },
         { TEXT("魔晶方尖碑"),       5, TEXT("EnemyName"), false },

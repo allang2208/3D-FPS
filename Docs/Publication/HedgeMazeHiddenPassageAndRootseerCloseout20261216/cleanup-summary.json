@@ -1,0 +1,74 @@
+{
+  "batch": "HedgeMazeHiddenPassageAndRootseerCloseout20261216",
+  "executed_at": "2026-12-16 14:24:55",
+  "sha256_mismatches": 0,
+  "totals": {
+    "files": 291,
+    "bytes": 481524130,
+    "mb": 459.22,
+    "d_files": 47,
+    "d_bytes": 11256277,
+    "d_mb": 10.73,
+    "f_files": 244,
+    "f_bytes": 470267853,
+    "f_mb": 448.48
+  },
+  "removed_empty_dirs_count": 36,
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\HedgeMazeHiddenPassageAndRootseerCloseout20261216",
+    "F": "F:\\FPSGAMEData\\trash\\HedgeMazeHiddenPassageAndRootseerCloseout20261216"
+  },
+  "full_manifest_local": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\HedgeMazeHiddenPassageAndRootseerCloseout20261216\\cleanup-manifest.json",
+  "categories": {
+    "blender_autobackups": {
+      "files": 11,
+      "mb": 89.63
+    },
+    "oneoff_diag_renders": {
+      "files": 3,
+      "mb": 4.92
+    },
+    "oneoff_logs": {
+      "files": 53,
+      "mb": 17.87
+    },
+    "oneoff_pycache": {
+      "files": 2,
+      "mb": 0.13
+    },
+    "oneoff_qa_and_sheet_scripts": {
+      "files": 15,
+      "mb": 0.14
+    },
+    "oneoff_temp_exports": {
+      "files": 5,
+      "mb": 103.15
+    },
+    "qa_review_renders_and_sheets": {
+      "files": 150,
+      "mb": 209.87
+    },
+    "superseded_draft_blends": {
+      "files": 5,
+      "mb": 5.05
+    },
+    "superseded_draft_scripts": {
+      "files": 10,
+      "mb": 0.23
+    },
+    "superseded_uasset_snapshots": {
+      "files": 37,
+      "mb": 28.22
+    }
+  },
+  "retained_editable_sources": [
+    "D:/FPS3D/FPSGAME/SourceAssets/HedgeMaze/README.md",
+    "D:/FPS3D/FPSGAME/SourceAssets/RootseerLord/README.md",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/HedgeMaze/HiddenPassage/ (12 active build/bake/import/Excel scripts)",
+    "D:/FPS3D/FPSGAME/Tools/Monsters/RootseerLord/ (11 active rig/debris/VFX/V7.3-eye/V10-roots scripts + RootEntangleSigil.hlsl)",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/HiddenPassage/ (Raw GLB, active .blend masters, 15 FBX exports, all FloorV32/WallV32/DoorRelief/CryptTome/Sentinel/HorrificEyeball PBR sources)",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/RootseerLord/ (Raw GLB, active Master/V7/V10 .blend masters, all 7 anim + 4 LOD SK + 14 Debris + 18 V10/V7 FBX exports, 13 PBR textures)",
+    "F:/FPSGAMEData/ArtProduction/HedgeMaze/20261214-HiddenPassage/{ue5_hidden_passage_import_receipt.json,ExcelBackups/,Before_EventModel_20261215.xlsx}",
+    "F:/FPSGAMEData/ArtProduction/RootseerLord/{V1..V10}/*_receipt.json"
+  ]
+}

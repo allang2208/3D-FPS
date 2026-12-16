@@ -8630,5 +8630,40 @@
         "value": "枪械工作台 · 魔法粉尘 ×10 + 魔晶锭 ×1"
       }
     ]
+  },
+  "horrific_eyeball": {
+    "id": "horrific_eyeball",
+    "name": "恐怖的眼球",
+    "category": "material",
+    "type": "树篱迷宫关键遗物",
+    "rarity": "epic",
+    "level": 1,
+    "price": 0,
+    "grid_w": 1,
+    "grid_h": 1,
+    "stack": 1,
+    "stack_max": 5,
+    "maxStack": 5,
+    "drop_on_dungeon_exit": true,
+    "icon": "Icons/horrific_eyeball.png",
+    "ue_icon": "Icons/horrific_eyeball.png",
+    "icon_fallback": "眼球",
+    "world_mesh": "/Game/Dungeons/HedgeMaze/HiddenPassage/Meshes/SM_HM_HP_SocketedEyeball.SM_HM_HP_SocketedEyeball",
+    "desc": "一颗从树篱迷宫深处摘取的诡异保存眼球，苍白角膜布满暗红血丝，冰冷竖瞳仿佛仍在缓缓转动，外缘紧缠着枯黑荆棘神经纤维。可嵌入迷宫外围古老石壁密门中央的空洞眼窝，开启隐藏通道。离开地牢时将自动从背包掉落至地面（不会消失）。",
+    "description": "一颗从树篱迷宫深处摘取的诡异保存眼球，苍白角膜布满暗红血丝，冰冷竖瞳仿佛仍在缓缓转动，外缘紧缠着枯黑荆棘神经纤维。可嵌入迷宫外围古老石壁密门中央的空洞眼窝，开启隐藏通道。离开地牢时将自动从背包掉落至地面（不会消失）。",
+    "stats": [
+      {
+        "name": "物品分类",
+        "value": "树篱迷宫隐藏通道关键道具"
+      },
+      {
+        "name": "用途",
+        "value": "开启外围古老石壁密门"
+      },
+      {
+        "name": "离境规则",
+        "value": "离开地牢后自动掉落至地面（不删除）"
+      }
+    ]
   }
 }

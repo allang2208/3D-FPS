@@ -369,6 +369,7 @@ private:
     int32 HybridFreezeChecks = 0;
     FTimerHandle HybridRagdollTimer;
     FMonsterRagdollHandoff HybridHandoff;
+    FMonsterMuscleDecayState HybridMuscleDecay;
     UPROPERTY(Transient) FPoseSnapshot FrozenCorpsePose;
     bool bHasSavedSwordAttach = false;
     FTransform SavedSwordRelTransform = FTransform::Identity;

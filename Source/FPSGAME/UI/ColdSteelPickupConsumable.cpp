@@ -181,6 +181,21 @@ bool AColdSteelPickup::BuildConsumable(const FColdSteelItem& Item)
         return true;
     }
     const bool bMaterial=Id==TEXT("enhancement_stone")||Id==TEXT("magic_dust");
+    if(Id==TEXT("horrific_eyeball"))
+    {
+        FString Path=ColdSteelInventory::Text(Item,TEXT("world_mesh"));
+        if(Path.IsEmpty())Path=TEXT("/Game/Dungeons/HedgeMaze/HiddenPassage/Meshes/SM_HM_HP_SocketedEyeball.SM_HM_HP_SocketedEyeball");
+        auto* Asset=LoadObject<UStaticMesh>(nullptr,*Path);
+        if(!Asset)return false;
+        const auto Bounds=Asset->GetBounds();
+        const float Scale=FMath::Clamp(24.f/FMath::Max(2.f*Bounds.BoxExtent.Z,1.f),0.22f,1.0f);
+        Mesh->EmptyOverrideMaterials();
+        Mesh->SetStaticMesh(Asset);
+        Mesh->SetRelativeScale3D(FVector(Scale));
+        Mesh->SetRelativeLocation(-Bounds.Origin*Scale);
+        Body->SetBoxExtent((Bounds.BoxExtent*Scale).ComponentMax(FVector(6.f)));
+        return true;
+    }
     const bool bScroll=Id.StartsWith(TEXT("enchant_scroll_"))||Id==TEXT("siege_blueprint_insulated_oil_pack");
     const bool bHealthPotion=Id==TEXT("hp_potion")||Id.StartsWith(TEXT("hp_potion_"));
     const bool bManaPotion=Id==TEXT("mp_potion")||Id.StartsWith(TEXT("mp_potion_"));

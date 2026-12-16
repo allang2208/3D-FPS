@@ -189,13 +189,13 @@ bool AMinerZombie::PrepareCombatPhysics(USkeletalMesh* InMesh, bool bApply)
         Inst.SetCollisionProfileName(TEXT("Ragdoll"));
         Inst.SetResponseToChannel(ECC_Visibility, ECR_Block);
         Inst.SetResponseToChannel(ECC_Pawn, ECR_Ignore);
-        Inst.LinearDamping = 1.0f;
-        Inst.AngularDamping = 4.2f;
+        Inst.LinearDamping = 0.72f;
+        Inst.AngularDamping = (FName(Spec.Bone) == TEXT("Hips") || FString(Spec.Bone).StartsWith(TEXT("Spine"))) ? 2.6f : 2.0f;
         Inst.SetMassOverride(Spec.MassKg);
         Inst.bUseCCD = true;
-        Inst.SetPositionSolverIterationCount(24);
-        Inst.SetVelocitySolverIterationCount(12);
-        Inst.SetMaxDepenetrationVelocity(60.f);
+        Inst.SetPositionSolverIterationCount(20);
+        Inst.SetVelocitySolverIterationCount(10);
+        Inst.SetMaxDepenetrationVelocity(58.f);
         Body->InvalidatePhysicsData();
         Body->CreatePhysicsMeshes();
         Asset->SkeletalBodySetups.Add(Body);

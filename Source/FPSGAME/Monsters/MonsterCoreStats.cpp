@@ -41,6 +41,8 @@
 #include "MagicCrystalObelisk.h"
 #include "SymbioticHeartBoss.h"
 #include "GantryWinchJuggernautBoss.h"
+#include "RootseerLordMonster.h"
+#include "RootseerSummonedEye.h"
 #include "BlueCrystalSeveredHand.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterToughnessProfiles.h"
@@ -138,6 +140,8 @@ bool Get(const AActor* Target,FMonsterCoreStats& Out)
     else if(const auto* MCC=Cast<AMagicCrystalConstructBoss>(Target)){Fill(72,64,32,22.00,MCC->Level>0?MCC->Level:10,MCC->Rank,EMonsterToughnessClass::Heavy);}
     else if(const auto* SHB=Cast<ASymbioticHeartBoss>(Target)){Fill(62,60,28,21.00,SHB->Level>0?SHB->Level:8,SHB->Rank,EMonsterToughnessClass::Heavy);}
     else if(const auto* Bat=Cast<AAbyssalChoirMatriarch>(Target)){Fill(66,56,28,21.00,Bat->Level,Bat->Rank,EMonsterToughnessClass::Colossal);}
+    else if(const auto* RS=Cast<ARootseerLordMonster>(Target)){Fill(RS->PhysicalDefense,RS->MagicDefense,RS->CriticalResistance,19.50,RS->Level>0?RS->Level:9,RS->Rank,EMonsterToughnessClass::Caster);}
+    else if(const auto* RSEye=Cast<ARootseerSummonedEye>(Target)){Fill(RSEye->PhysicalDefense,RSEye->MagicDefense,RSEye->CriticalResistance,19.50,RSEye->Level>0?RSEye->Level:9,RSEye->Rank,EMonsterToughnessClass::Caster);}
     else if(const auto* GWJ=Cast<AGantryWinchJuggernautBoss>(Target)){Fill(72,48,30,22.00,GWJ->Level>0?GWJ->Level:8,GWJ->Rank,EMonsterToughnessClass::Colossal);}
     else if(const auto* BSH=Cast<ABlueCrystalSeveredHand>(Target)){Fill(42,50,20,10.50,BSH->Level>0?BSH->Level:8,BSH->Rank,EMonsterToughnessClass::Light);}
     else if(const auto* DM=Cast<ADemolisherMinerZombie>(Target)){Fill(48,20,24,11.32,DM->Level>0?DM->Level:6,DM->Rank,EMonsterToughnessClass::Heavy);} // V2 Elite 模板

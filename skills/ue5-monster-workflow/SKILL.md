@@ -30,6 +30,7 @@ M66 焚骸的不对称绑定、侧倒/起身地形支撑、缩放根骨和权威
 - 全游怪物词条标签（僵尸/魔晶/构造/大体积的圣光克制、异常免疫、韧性翻倍与魔晶 25% 掉锭）、艾尔登法环 150% 升级经验曲线与怪物固定经验/半额灵魂模板：读取 [怪物词条标签与固定经验曲线规范](references/monster-traits-and-fixed-xp-curve.md)。 为什么：词条规则与经验公式由唯一真源统一消费，避免技能/掉落硬编码类名白名单与同档面板撕裂。
 - 新怪默认防卡死寻路与多状态机/Boss 联机防冻帧契约（`IMonsterAIContract` + `AMonsterAIController` 自动兜底 `BT_Monster`、四层寻路与物理通道 Context Steering、起手扣 CD、短控不冻客机与 60 Hz 热路径缓存）：读取 [怪物默认 AI 契约与防卡死规范](references/monster-ai-contract-and-anti-stuck.md)。 为什么：把寻路、避障、打断与脱战收拢到统一接口可避免后续新怪遗漏 `Cast` 分发、卡拐角或出现零冷却连招与客机冻帧。
 - 树篱迷宫构装体（提灯/持烛魔偶）的 V3.7b 破布法袍 Chaos Cloth、180 cm 长柄旋转胸框避障与矿工标准攻距/冰墙破障、方案 C V2 衰减 SLERP 布娃娃与掉落武器、以及 `Unitless k=7.0` 法球光与世界朝上烛台火苗：读取 [树篱迷宫构装体、长柄动力学与方案 C 布娃娃规范](references/husk-constructs-polearm-ragdoll-and-icewall.md)。 为什么：穿袍双持/长柄怪在跨步、挥击、破冰墙与死亡交接中最易出现裙穿腿、长柄切胸、贴冰墙罚站与火苗倒烧问题。
+- 多阶段浮空→永久扎根首领（`RootseerLord V10`：+40% 首领 `NavAgentProps` 绑定、`trunk_mid` 360° 零跳变旋转与内收根防糖纸拧结、腰部 `WaistJitterVec` WPO 同频抖动同步、二阶段死亡姿态锁定、技能五 3 变体畸形荆棘+贴地网+UV1 根笼）及矿洞全复用方案 C V2 衰减式 SLERP 写实布娃娃（专服零物理短路 + 客机 `UHumanoidRagdollBudget` 预算对齐）：读取 [多阶段扎根首领与方案 C 写实布娃娃规范](references/rootseer-phase2-rooted-boss-and-scheme-c-ragdoll.md)。 为什么：浮空转扎根首领极易在旋转/死亡时出现腰部脱节、弹空回正或专服弱点偏移，未纳入预算与专服短路的布娃娃会在多人高并发击杀时拖垮服务端与客机物理帧。
 
 ## 玩家装备驱动的人形敌人
 

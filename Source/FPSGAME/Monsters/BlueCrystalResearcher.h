@@ -216,6 +216,7 @@ private:
     // Post-death Hybrid Ragdoll state (Soft-Body Humanoid + 19 Unconstrained Rigid-Body Crystals)
     FTimerHandle HybridRagdollTimer;
     FMonsterRagdollHandoff HybridHandoff;
+    FMonsterMuscleDecayState HybridMuscleDecay;
     UPROPERTY(Transient) FPoseSnapshot FrozenCorpsePose;
     FVector DeathToppleDir = FVector::ZeroVector;
     float DeathFloorZ = 0.f;

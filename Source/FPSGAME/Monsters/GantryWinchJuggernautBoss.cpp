@@ -1761,34 +1761,58 @@ void AGantryWinchJuggernautBoss::StartDeathRagdollLocal()
 		}
 		Body->UpdatePhysicsFilterData();
 		Body->SetUseCCD(true);
-		// Hold ultra-low fall damping until torso actually collapses flat onto the floor,
-		// then ramp up smoothly to heavy cast-iron rest damping!
-		Body->LinearDamping = 0.08f;
-		Body->AngularDamping = 0.16f;
-		Body->UpdateDampingProperties();
-		Body->SetMaxAngularVelocityInRadians(10.f, false);
-		Body->SetMaxDepenetrationVelocity(95.f);
-		Body->SetPositionSolverIterationCount(18);
-		Body->SetVelocitySolverIterationCount(10);
-	}
-
-	for (FConstraintInstance* Joint : M->Constraints)
-	{
-		if (!Joint) continue;
-		const FString JN = Joint->JointName.ToString();
-		const bool bLegJoint = JN.StartsWith(TEXT("thigh_")) || JN.StartsWith(TEXT("calf_")) || JN.StartsWith(TEXT("foot_"));
-		if (bLegJoint)
+		if (MonsterRagdollPhysics::IsMuscleDecayEnabled())
 		{
-			// Disable projection on leg joints so heavy torso never pushes boots through thin floor slabs!
-			Joint->DisableProjection();
+			const FString Lower = Setup->BoneName.ToString().ToLower();
+			const bool bTorso = (Lower == TEXT("pelvis")) || Lower.Contains(TEXT("spine"));
+			// Keep authored PM_GantryJuggernaut_HeavyIron physmat (avoid 0.92 flesh static friction locking 500kg tripod!).
+			Body->LinearDamping = 0.20f;
+			Body->AngularDamping = bTorso ? 0.75f : 0.65f;
+			Body->UpdateDampingProperties();
+			Body->SetMaxAngularVelocityInRadians(7.5f, false);
+			Body->SetMaxDepenetrationVelocity(85.f);
+			Body->SetPositionSolverIterationCount(20);
+			Body->SetVelocitySolverIterationCount(10);
 		}
 		else
 		{
-			// Keep strict socket cohesion on upper torso & heavy iron weapon arms so 500 kg floor crush NEVER stretches shoulder/armpit skin!
-			Joint->EnableProjection();
-			Joint->SetLinearBreakable(false, 0.f);
+			Body->LinearDamping = 0.08f;
+			Body->AngularDamping = 0.16f;
+			Body->UpdateDampingProperties();
+			Body->SetMaxAngularVelocityInRadians(10.f, false);
+			Body->SetMaxDepenetrationVelocity(95.f);
+			Body->SetPositionSolverIterationCount(18);
+			Body->SetVelocitySolverIterationCount(10);
 		}
-		Joint->SetShockPropagationParams(false, 0.f);
+	}
+
+	if (MonsterRagdollPhysics::IsMuscleDecayEnabled())
+	{
+		const FMonsterRagdollTuningProfile JugProfile = MonsterRagdollPhysics::MakeJuggernautCorpseProfile();
+		MonsterRagdollPhysics::ApplyJointMuscleDecayOnly(M, TEXT("pelvis"), JugProfile, DeathMuscleDecay,
+			/*bDisableLegLinearProjection=*/true,
+			[](FName) { return true; });
+		MonsterRagdollPhysics::CaptureHandoffDriveTargets(M, DeathMuscleDecay);
+	}
+	else
+	{
+		DeathMuscleDecay = FMonsterMuscleDecayState{};
+		for (FConstraintInstance* Joint : M->Constraints)
+		{
+			if (!Joint) continue;
+			const FString JN = Joint->JointName.ToString();
+			const bool bLegJoint = JN.StartsWith(TEXT("thigh_")) || JN.StartsWith(TEXT("calf_")) || JN.StartsWith(TEXT("foot_"));
+			if (bLegJoint)
+			{
+				Joint->DisableProjection();
+			}
+			else
+			{
+				Joint->EnableProjection();
+				Joint->SetLinearBreakable(false, 0.f);
+			}
+			Joint->SetShockPropagationParams(false, 0.f);
+		}
 	}
 
 	M->SetEnableGravity(true);
@@ -1806,6 +1830,10 @@ void AGantryWinchJuggernautBoss::StartDeathRagdollLocal()
 		{
 			Body->SetInstanceSimulatePhysics(true);
 		}
+	}
+	if (DeathMuscleDecay.bEnabled)
+	{
+		MonsterRagdollPhysics::CaptureHandoffDriveTargets(M, DeathMuscleDecay);
 	}
 
 	// 4. Wall-aware monotonic overturning impulse so heavy torso collapses cleanly flat onto floor/slope (ZERO upright lock!)
@@ -1836,8 +1864,9 @@ void AGantryWinchJuggernautBoss::StartDeathRagdollLocal()
 	// Clean cohesive forward/sideways fall of a 500 kg cast-iron juggernaut:
 	// Single rigid topple angular velocity around pelvis pivot (NO fighting limb kicks / ZERO upside-down backflip!).
 	const FVector ToppleRollAxis = FVector::CrossProduct(FVector::UpVector, ToppleDir).GetSafeNormal();
-	const FVector BaseLinearVel = ToppleDir * 35.f + FVector(0.f, 0.f, -22.f);
-	MonsterRagdollPhysics::BeginHandoff(M, TEXT("pelvis"), BaseLinearVel, ToppleRollAxis * 1.25f, DeathHandoff);
+	const FVector BaseLinearVel = ToppleDir * (DeathMuscleDecay.bEnabled ? 72.f : 35.f) + FVector(0.f, 0.f, -20.f);
+	MonsterRagdollPhysics::BeginHandoff(M, TEXT("pelvis"), BaseLinearVel,
+		ToppleRollAxis * (DeathMuscleDecay.bEnabled ? 1.70f : 1.25f), DeathHandoff);
 
 	auto NudgeBody = [&](const TCHAR* Bone, const FVector& AddLin, const FVector& AddAng)
 	{
@@ -1848,9 +1877,9 @@ void AGantryWinchJuggernautBoss::StartDeathRagdollLocal()
 		}
 	};
 
-	NudgeBody(TEXT("pelvis"),     ToppleDir *  20.f + FVector(0.f, 0.f, -24.f), ToppleRollAxis * 1.15f);
-	NudgeBody(TEXT("spine_01"),   ToppleDir *  52.f + FVector(0.f, 0.f, -18.f), ToppleRollAxis * 1.35f);
-	NudgeBody(TEXT("spine_02"),   ToppleDir *  94.f + FVector(0.f, 0.f, -12.f), ToppleRollAxis * 1.55f);
+	NudgeBody(TEXT("pelvis"),     ToppleDir *  24.f + FVector(0.f, 0.f, -24.f), ToppleRollAxis * (DeathMuscleDecay.bEnabled ? 1.55f : 1.15f));
+	NudgeBody(TEXT("spine_01"),   ToppleDir *  68.f + FVector(0.f, 0.f, -18.f), ToppleRollAxis * (DeathMuscleDecay.bEnabled ? 1.85f : 1.35f));
+	NudgeBody(TEXT("spine_02"),   ToppleDir * 124.f + FVector(0.f, 0.f, -12.f), ToppleRollAxis * (DeathMuscleDecay.bEnabled ? 2.10f : 1.55f));
 
 	// Legs yield behind falling torso (ZERO upward catapult!)
 	NudgeBody(TEXT("thigh_r"),   -ToppleDir * 14.f + Right * 10.f, -ToppleRollAxis * 0.6f);
@@ -1867,7 +1896,7 @@ void AGantryWinchJuggernautBoss::StartDeathRagdollLocal()
 	NudgeBody(TEXT("upperarm_l"), ToppleDir * 68.f - Right * 24.f + FVector(0.f, 0.f, -12.f), ToppleRollAxis * 1.4f);
 	NudgeBody(TEXT("lowerarm_l"), ToppleDir * 82.f - Right * 38.f + FVector(0.f, 0.f, -16.f), ToppleRollAxis * 1.5f);
 
-	DeathHandoff.SpeedLimit = 180.f;
+	DeathHandoff.SpeedLimit = FMath::Max(DeathHandoff.SpeedLimit, DeathMuscleDecay.bEnabled ? 260.f : 180.f);
 	M->WakeAllRigidBodies();
 
 	bDeathRagdollActive = true;
@@ -2000,9 +2029,13 @@ void AGantryWinchJuggernautBoss::TickDeathRagdollLocal(float DeltaSeconds)
 		return;
 	}
 
-	// Stage 2: Live Heavy-Iron Chaos Ragdoll — handoff speed clamp + anti-vertical-lock + collapse-gated settle ramp!
+	// Stage 2: Live Heavy-Iron Chaos Ragdoll — handoff speed clamp + Scheme C decaying SLERP + anti-vertical-lock + settle ramp!
 	DeathRagdollElapsed += DeltaSeconds;
 	MonsterRagdollPhysics::LimitHandoffSpeed(M, DeathHandoff, DeltaSeconds);
+	if (DeathMuscleDecay.bEnabled)
+	{
+		MonsterRagdollPhysics::UpdateMuscleDecay(M, DeathMuscleDecay, DeltaSeconds);
+	}
 
 	float PelvisAbove = 0.f;
 	float HeadAbove = 0.f;
@@ -2025,8 +2058,12 @@ void AGantryWinchJuggernautBoss::TickDeathRagdollLocal(float DeltaSeconds)
 	if (DeathRagdollElapsed >= 0.70f && (bCollapsedFlat || DeathRagdollElapsed >= 3.0f) && DeathSettleRamp < 1.0f)
 	{
 		DeathSettleRamp = FMath::Min(1.0f, DeathSettleRamp + DeltaSeconds / 0.85f);
-		const float LinDamp = FMath::Lerp(0.08f, 1.90f, DeathSettleRamp);
-		const float AngDamp = FMath::Lerp(0.16f, 4.80f, DeathSettleRamp);
+		const float LinDamp = DeathMuscleDecay.bEnabled
+			? FMath::Lerp(0.24f, 1.90f, DeathSettleRamp)
+			: FMath::Lerp(0.08f, 1.90f, DeathSettleRamp);
+		const float AngDamp = DeathMuscleDecay.bEnabled
+			? FMath::Lerp(0.85f, 4.80f, DeathSettleRamp)
+			: FMath::Lerp(0.16f, 4.80f, DeathSettleRamp);
 		for (FBodyInstance* Body : M->Bodies)
 		{
 			if (!Body || !Body->IsValidBodyInstance() || !Body->IsInstanceSimulatingPhysics()) continue;
@@ -2066,6 +2103,7 @@ void AGantryWinchJuggernautBoss::FreezeDeathRagdollPose(bool bFromPhysics)
 	}
 	bDeathRagdollFrozen = true;
 	bDeathRagdollActive = false;
+	DeathMuscleDecay = FMonsterMuscleDecayState{};
 
 	if (bFromPhysics)
 	{

@@ -132,6 +132,7 @@
     "ossuary_grave_fence": "/Game/Dungeons/HedgeMaze/MeshesTheme01/SM_HM_T1_GraveIronFence_280",
     "ossuary_grave_cross": "/Game/Dungeons/HedgeMaze/MeshesTheme01/SM_HM_T1_GothicGraveCross",
     "hidden_passage_portal_frame": "/Game/Dungeons/HedgeMaze/HiddenPassage/Meshes/SM_HM_HP_SentinelPortalFrame",
+    "hidden_passage_hedge_surround_wall": "/Game/Dungeons/HedgeMaze/HiddenPassage/Meshes/SM_HM_HP_HedgeSurroundWall",
     "hidden_passage_door_l": "/Game/Dungeons/HedgeMaze/HiddenPassage/Meshes/SM_HM_HP_SentinelDoor_L",
     "hidden_passage_door_r": "/Game/Dungeons/HedgeMaze/HiddenPassage/Meshes/SM_HM_HP_SentinelDoor_R",
     "hidden_passage_eyeball": "/Game/Dungeons/HedgeMaze/HiddenPassage/Meshes/SM_HM_HP_SocketedEyeball",
