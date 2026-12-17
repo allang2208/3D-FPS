@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T6 黑曜日晷中庭 · 同机位实测</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:36px 4vw 70px;max-width:1550px;background:#111719;color:#e3e9e8;font:16px/1.7 "Microsoft YaHei UI",sans-serif}h1,h2{font-weight:600;line-height:1.3}h1{margin:6px 0}h2{margin-top:38px}a,.tag{color:#e8c28c;text-decoration:none}.tag{letter-spacing:2px;font-size:13px}p,li{color:#b7c4c6}button{font:inherit;padding:6px 15px;border:1px solid #425254;color:#cbd7d6;background:#1a2427;border-radius:4px;cursor:pointer}button.on{background:#d9ba89;color:#172023;border-color:#d9ba89}nav,header,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer{justify-content:space-between;margin:18px 0}article{position:relative;overflow:hidden;max-height:78vh;margin:auto;background:#050708}article img{position:absolute;width:100%;height:100%;object-fit:cover;display:block}#ref{clip-path:inset(0 50% 0 0)}#edge{position:absolute;left:50%;width:2px;background:white;box-shadow:0 0 9px #000;height:100%}input{width:100%;margin:16px 0 0;accent-color:#e8c28c}#note{border-left:2px solid #d9ba89;padding:0 13px}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;min-width:580px}th,td{text-align:center;padding:9px;border-bottom:1px solid #354144}th{background:#192225}td:last-child{color:#9fd6b5}.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr))}.grid img,section img{width:100%;display:block}.grid p{margin:6px 0}small{color:#a3b7bc}
+</style>
+<div class="tag">HEDGE MAZE　 /　 V47　 /　 UE 5.8</div>
+<h1>黑曜日晷中庭 · 同机位实测</h1>
+<p>种子 9496338　·　中路第一间　·　独立游戏进程，D3D12。按原相机位置、目标与水平焦距拍摄，仅裁去实机上下黑边，未调整颜色或曝光。门洞随布局移动。最后两个机位的 Blender 参考是单体棚拍。</p>
+<header><nav id="tabs"></nav><nav><button id="night" class="on">18:00</button><button id="day">14:00</button></nav></header>
+<article id="frame"><img id="live" alt="UE 实机"><img id="ref" alt="Blender 参考"><div id="edge"></div></article>
+<input id="scrub" type="range" value="50" aria-label="左右对照分界">
+<footer><a id="left" target="_blank">← Blender 原图</a><span id="lens"></span><a id="right" target="_blank">UE 实机原图 →</a></footer>
+<p id="note"></p>
+<h2>六个种子，六个主题</h2>
+<p>每格为分路和该路的主题房顺序。例如「中 1」表示中路第一处主题房。每个种子逐一核对六种中心摆件，在入口和中心各传送一次，再测试一次 T6l。结果同时要求控制台返回正确房间、角色位置在目标范围内、角色已落地。</p>
+<div style="overflow:auto"><table><thead><tr><th>种子</th><th>T1 骸骨</th><th>T2 荆棘</th><th>T3 圣泉</th><th>T4 棘钟</th><th>T5 界碑</th><th>T6 日晷</th><th>落点通过</th></tr></thead><tbody><!--table--></tbody></table></div>
+<p><a href="landings.csv">78 次传送坐标</a>　 <a href="B/run.txt">实机检查记录</a>　 <a href="Day/run.txt">日光补拍记录</a></p>
+<section><h2>六间房的入口视角</h2><a id="rooms" href="B/Rooms.png"><img id="all" src="B/Rooms.png" alt="同一种子六间主题房的视角"></a></section>
+<h2>不同种子的 T6 入口 · 18:00</h2><div class="grid"><!--shots--></div>
+<p><a href="Day/08_Gate.png">门洞和墙面近看 · 14:00</a>　 <a href="B/08_Gate.png">门洞和墙面近看 · 18:00</a></p>
+<small>单机权限下检查房间生成、传送和外观。未覆盖多人同步、战斗封门和全部随机种子。仅在检查进程调整时刻与视角，未保存地图变更。</small>
+<script>
+const el=id=>document.getElementById(id);
+const views=[
+['01_DuskCourt','庭院全景',26,2240/1344,'两只火盆、日晷和石阶轮廓基本重合。黄昏时背光面缺少冷色环境光，左墙与碑身上半段层次消失。日光下能看到墙冠和垂叶，腰线附近仍显单薄。'],
+['07_Threshold','入口轴线',30,1920/1152,'UE 门洞位置由布局决定，门柱与后方火盆在这个角度重叠。地面时圈已生成，旧化、碎叶和潮湿反光分布仍与参考有差距。'],
+['05_InSitu','铜环近景',42,1800/1280,'原版铆钉、支架和薄边都在。铜面偏均匀，绿锈和磨亮边缺少分区，碑身的细碎矿脉也偏少。'],
+['03_Chapter','刻度特写',59,1920/1440,'切到日光能分辨罗马数字和四叶通孔。参考有更多氧化铜和微划痕。'],
+['04_Arcade','石座浮雕',55,1920/1240,'三叶雕花和拱线保留，夜间迎火面偏橙，暗面凹槽细节淹没。先调整受光，再判断材质。']];
+let at=0,time='B';
+function render(){
+ const [name,label,mm,ratio,note]=views[at];
+ el('frame').style.aspectRatio=ratio;
+ el('frame').style.width='min(100%, '+(78*ratio)+'vh)';
+ el('left').href=el('ref').src='../20261216-PlanA36/'+name+'.png';
+ el('right').href=el('live').src=time+'/'+name+'.png';
+ el('rooms').href=el('all').src=time+'/Rooms.png';
+ el('lens').textContent=label+'　/　'+mm+' mm';
+ el('note').textContent=note;
+ [...el('tabs').children].forEach((b,i)=>b.classList.toggle('on',i===at));
+ el('night').classList.toggle('on',time==='B');el('day').classList.toggle('on',time==='Day');
+}
+views.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v[1];b.onclick=()=>{at=i;render()};el('tabs').appendChild(b)});
+el('day').onclick=()=>{time='Day';render()};el('night').onclick=()=>{time='B';render()};
+function slide(v){el('scrub').value=v;el('edge').style.left=v+'%';el('ref').style.clipPath='inset(0 '+(100-v)+'% 0 0)'}
+el('scrub').oninput=e=>slide(+e.target.value);
+el('frame').onclick=e=>{let box=el('frame').getBoundingClientRect();slide(Math.round(100*(e.clientX-box.left)/box.width))};
+render();
+</script></html>

@@ -1,0 +1,31 @@
+// V26. Fully opaque geometric blades. RGB, tangent normal and roughness only.
+// UV1 is height and leaf age. UV2 preserves per-leaf warmth and the occlusion of the fold.
+#if PIXELSHADER && !RAYHITGROUPSHADER
+float3 pigmentBC=Texture2DSample(BladeColor,BladeColorSampler,UV).rgb;
+float2 veinN=UnpackNormalMap(Texture2DSample(BladeN,BladeNSampler,UV)).xy;
+float roughScan=Texture2DSample(BladeR,BladeRSampler,UV).r;
+#else
+float3 pigmentBC=Texture2DSampleLevel(BladeColor,BladeColorSampler,UV,1.).rgb;
+float2 veinN=UnpackNormalMap(Texture2DSampleLevel(BladeN,BladeNSampler,UV,1.)).xy;
+float roughScan=Texture2DSampleLevel(BladeR,BladeRSampler,UV,1.).r;
+#endif
+float lum=max(.001,dot(pigmentBC,float3(.2126,.7152,.0722)));
+float ratio=lum/.108556;
+float detail=clamp(2.21*ratio/(1.21+ratio),.28,1.84);
+float canopy=saturate(Tag.x);
+float age=saturate(Tag.y);
+float rain=saturate(Wet);
+float shade=smoothstep(.25,.98,Pigment.y);
+float localDamp=saturate(.17*(1.-canopy)+rain*.81+.11*age);
+float warm=saturate(Pigment.x*.89+.068+.13*(Rand-.5)+.14*(.48-age));
+float3 tone=lerp(float3(.068,.035,.019),float3(.164,.099,.043),smoothstep(.02,.75,warm));
+tone=lerp(tone,float3(.231,.153,.070),smoothstep(.72,.98,warm));
+float3 stain=clamp(pigmentBC/lum,.25,1.82);
+float3 dry=tone*lerp(float3(1.,1.,1.),stain,.245)*detail*lerp(1.14,.84,age);
+dry*=lerp(.44,1.04,shade)*lerp(.94,1.12,canopy);
+float2 xy=veinN*.79;
+OutNormal=normalize(float3(xy,sqrt(saturate(1.-dot(xy,xy)))));
+OutRough=clamp(.685-.23*localDamp+.38*(roughScan-.5)+.089*age,.405,.92);
+OutSpec=lerp(.182,.29,localDamp);
+OutAO=lerp(.34,.99,shade);
+return dry*lerp(1.,.73,localDamp);

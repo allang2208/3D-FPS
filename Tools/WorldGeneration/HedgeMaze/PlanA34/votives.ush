@@ -1,0 +1,65 @@
+// Slots are packed by disconnected surface in UV1. All elements share one opaque section.
+float group=floor(Tag.x);
+float variant=frac(Tag.x);
+float h=saturate(Tag.y);
+float seed=variant*21.73 + 6.283185*Rand;
+float wave=sin(9.6*Clock+seed)+.45*sin(16.13*Clock+seed*.56)+.21*sin(25.7*Clock+seed*.31);
+float flick=1.+.069*wave;
+float spec=sin(dot(UV,float2(54.97,65.4)))*sin(dot(UV,float2(-78.3,58.1)));
+float3 pigment;
+OutNormal=float3(0,0,1);
+OutSpec=.325;
+OutMetal=0;
+OutRough=.63;
+OutAO=1;
+OutEm=0;
+#if PIXELSHADER && !RAYHITGROUPSHADER
+float3 pores=UnpackNormalMap(Texture2DSample(Pore,PoreSampler,UV*.41));
+#else
+float3 pores=UnpackNormalMap(Texture2DSampleLevel(Pore,PoreSampler,UV*.41,1.));
+#endif
+if(group<.5){
+    OutNormal=normalize(float3(pores.xy*.66,1.));
+    pigment=float3(.053,.048,.039)*(.78+.18*pores.x+.33*h+.045*spec);
+    OutRough=.78-.19*Wet+.043*spec;
+    OutAO=.64+.36*h;
+}else if(group<1.5){
+    float oxide=smoothstep(.13,.5,pores.y+.075*spec);
+    float bead=smoothstep(.36,.62,h)*(1.-smoothstep(.72,.85,h));
+    pigment=lerp(float3(.126,.068,.031),float3(.052,.063,.049),oxide)*(.82+.27*h+.41*bead);
+    OutNormal=normalize(float3(pores.xy*.23,1.));
+    OutMetal=.77-.53*oxide;
+    OutRough=.54+.16*oxide-.19*bead;
+    OutAO=.64+.31*smoothstep(.18,.62,h);
+}else if(group<5.5){
+    float melt=(group>4.5)?1.:0.;
+    float stain=smoothstep(.68,.995,h);
+    float glow=(group>2.5)?pow(h,6.)*.26+melt*.12:0.;
+    float flow=(group>3.5)?1.:0.;
+    pigment=lerp(float3(.365,.225,.101),float3(.66,.494,.284),.41+.42*variant+.064*spec+.05*pores.x);
+    pigment*=lerp(.64,1.,smoothstep(.0,.44,h))*(1.-stain*.11);
+    // Wax reflects a subdued honey cream. The flame carries the brightest values.
+    float lum33=dot(pigment,float3(.2126,.7152,.0722));
+    pigment=lerp(lum33.xxx,pigment,.834)*.516;
+    OutNormal=normalize(float3(pores.xy*(.056-.047*melt),1.));
+    OutRough=.603-flow*.136-melt*.216+.024*spec;
+    OutAO=.73+.27*smoothstep(.0,.36,h);
+    OutEm=float3(1.,.423,.119)*glow*.71*flick;
+}else if(group<6.5){
+    pigment=float3(.013,.007,.004);
+    OutEm=float3(.87,.113,.009)*smoothstep(.49,.95,h)*flick;
+    OutRough=.89;
+}else{
+    float core=1.;
+#if PIXELSHADER && !RAYHITGROUPSHADER
+    core=saturate(abs(dot(Parameters.TangentToWorld[2],Eye)));
+#endif
+    float mid=smoothstep(.045,.28,h)*(1.-smoothstep(.53,1.,h));
+    float heart=pow(core,1.34)*(.35+.65*mid);
+    float3 flame=lerp(float3(.147,.16,.41),float3(1.,.206,.014),smoothstep(.015,.21,h));
+    flame=lerp(flame,float3(1.,.684,.246),heart);
+    OutEm=flame*(1.2+mid*2.78+heart*2.4)*flick*(1.-.53*smoothstep(.81,1.,h));
+    pigment=flame*.07;
+    OutSpec=0;
+}
+return pigment;

@@ -1,0 +1,36 @@
+// One contiguous leaf island per blade. The contour is mesh geometry, so neighbouring
+// opacity fragments and mip-map coverage cannot eat away at a petiole.
+#if PIXELSHADER && !RAYHITGROUPSHADER
+float4 texel=Texture2DSample(LeafBO,LeafBOSampler,UV);
+float3 relief=UnpackNormalMap(Texture2DSample(LeafN,LeafNSampler,UV));
+float3 detail=Texture2DSample(LeafORT,LeafORTSampler,UV).rgb;
+#else
+float4 texel=Texture2DSampleLevel(LeafBO,LeafBOSampler,UV,1.);
+float3 relief=UnpackNormalMap(Texture2DSampleLevel(LeafN,LeafNSampler,UV,1.));
+float3 detail=Texture2DSampleLevel(LeafORT,LeafORTSampler,UV,1.).rgb;
+#endif
+float woody=step(.83,Tag.x);
+float growth=saturate(Tag.y);
+float rain=saturate(Wet);
+float l=max(.002,dot(texel.rgb,float3(.2126,.7152,.0722)));
+float crown=smoothstep(470.,980.,P.z);
+float3 dye=lerp(float3(.76,.90,.91),float3(1.12,1.07,.78),growth);
+float3 blade=lerp(l.xxx,texel.rgb,.64)*clamp(.43*rsqrt(l),1.,4.5)*dye;
+float haze=.5+.5*sin(dot(P,float3(.016,.014,.010))+1.38*cos(P.z*.031+P.y*.011));
+blade*=lerp(.76,1.24,growth)*lerp(.94,1.28,crown)*lerp(.88,1.11,haze);
+blade=lerp(float3(.021,.039,.019),blade,smoothstep(.14,.84,texel.a));
+blade=min(blade,float3(.162,.20,.105));
+float3 wood=float3(.055,.036,.020);
+[branch] if (woody>.5){
+    float3 b=Texture2DSampleLevel(Bark,BarkSampler,UV*float2(.81,.86),1.).rgb;
+    wood=lerp(wood,b*float3(.61,.55,.46),.59)*(.77+.42*growth);
+}
+#if LEAF_FALL
+blade=(.58+.62*growth)*float3(.134,.076,.026)*clamp(.68+6.*l,.63,1.42);
+#endif
+OutNormal=normalize(lerp(float3(relief.xy*.74,max(.37,relief.z)),float3(0.,0.,1.),woody));
+OutRough=lerp(.51+.31*detail.g,.78,woody)*(1.-rain*.28);
+OutSpec=lerp(.19,.33,rain);
+OutAO=lerp(.68+.32*detail.r,.79,woody);
+OutSSS=blade*(1.-woody)*(.20+.16*detail.b);
+return lerp(blade,wood,woody)*(1.-.22*rain);

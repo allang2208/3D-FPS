@@ -1,0 +1,30 @@
+float z=LocalCm.z;
+float2 p=LocalCm.xy;
+float r=length(p);
+float2 axis=abs(p.x)>abs(p.y)?float2(sign(p.x),0.):float2(0.,sign(p.y));
+float b=axis.x*2.17+axis.y*4.71;
+float u=Profile.x;
+float kind=round(Profile.y);
+float t=Clock;
+float nearQ=1.-smoothstep(3000.,3600.,distance(Pos,Eye));
+float midQ=1.-smoothstep(8000.,9600.,distance(Pos,Eye));
+float2 shift=axis*(1.05*sin(3.16*t+b)+.46*sin(8.7*t+b*3.));
+if(kind<2.5)
+{
+    float pulse=sin(46.*u-27.*t+b);
+    float2 sway=float2(-axis.y,axis.x)*(.37*sin(19.*u-11.*t+b)+.21*pulse);
+    float2 side=float2(-axis.y,axis.x);
+    float2 width=dot(p,side)*side;
+    float ripple=.21*sin(88.*u-49.*t+b)+.15*sin(109.*u-34.*t+3.3*b);
+    return float3((u*u*shift+u*sway+nearQ*width*ripple*smoothstep(.05,.56,u))*midQ,nearQ*u*.23*pulse);
+}
+if(kind>4.5)return float3(0.,0.,(z-100.8)*.22*sin(t*6.1+Phase*6.)*nearQ);
+float2 d=p-171.24*axis;
+if(kind<3.5)
+{
+    float w=.74+.36*sin(t*15.+Phase*31.416+b)+.18*cos(t*24.-Phase*56.549);
+    return float3(d*(w-.87)+shift*midQ,(z+32.1)*(w*nearQ-1.));
+}
+float age=frac(t*(2.7+.95*Phase)+Phase*12.17+b);
+float3 travel=float3(d*(age-.78)+shift*midQ,(z+32.1)*(4.*age*(1.-age)*nearQ-1.)-.46);
+return travel;

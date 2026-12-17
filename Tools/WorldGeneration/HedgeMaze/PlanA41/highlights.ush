@@ -1,0 +1,27 @@
+// Local specular lobes for practical lights beyond the screen-space trace.
+// Reflect the current pixel-to-eye ray in the live normal, in room coordinates.
+struct FSpringGlints
+{
+    float lobe(float3 ray,float3 toward,float width)
+    {
+        float3 l=normalize(toward);
+        float2 delta=float2(ray.x*l.y-ray.y*l.x,(ray.z-l.z)*.59);
+        return exp2(-dot(delta,delta)*width)*smoothstep(.62,.95,dot(l,ray));
+    }
+    float gate(float3 p,float3 ray,float3 socket,float width)
+    {
+        float2 f=abs(socket.x)>abs(socket.y)?float2(sign(socket.x),0):float2(0,sign(socket.y));
+        float2 side=float2(-f.y,f.x)*222.;
+        float3 d=float3(socket.xy-90.5*f,234.5)-p;
+        return (lobe(ray,d+float3(side,0.),width)+lobe(ray,d-float3(side,0.),width))*step(820.,length(socket.xy));
+    }
+    float3 reflected(float3 p,float3 view,float3 n,float3 a,float3 b,float width,float t)
+    {
+        float3 r=reflect(-normalize(view),normalize(n));
+        float lamps=gate(p,r,a,width)+gate(p,r,b,width);
+        float fire=lobe(r,float3(-409.,-565.,153.)-p,width*.39)*(1.+.081*sin(8.37*t));
+        fire+=lobe(r,float3(409.,565.,153.)-p,width*.39)*(1.+.072*sin(9.58*t+2.));
+        return (float3(1.,.66,.32)*lamps+float3(1.,.285,.064)*fire*1.35)*smoothstep(.01,.1,r.z);
+    }
+};
+FSpringGlints optics;

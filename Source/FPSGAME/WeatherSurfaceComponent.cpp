@@ -1,4 +1,5 @@
 #include "WeatherSurfaceComponent.h"
+#include "Water/GardenWeather.h"
 #include "Components/DecalComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "NiagaraComponent.h"
@@ -23,6 +24,15 @@ UWeatherSurfaceComponent::UWeatherSurfaceComponent()
     PrimaryComponentTick.TickInterval=.1f;
 }
 int32 UWeatherSurfaceComponent::GetQuality(){return FMath::Clamp(CVarRainQuality.GetValueOnGameThread(),0,3);}
+float UWeatherSurfaceComponent::VisualPermeability(const FVector& P) const
+{
+    return LocalField.IsValid()?LocalField->OpenAt(P):1.f;
+}
+void UWeatherSurfaceComponent::EndPlay(const EEndPlayReason::Type Reason)
+{
+    if(LocalField){LocalField->RestoreRates();LocalField->Stop();LocalField.Reset();}
+    Super::EndPlay(Reason);
+}
 int32 UWeatherSurfaceComponent::GetValidPatchCount() const
 {
     int32 Count=0;for(const auto& P:Patches) Count+=P.bValid;return Count;
@@ -103,7 +113,14 @@ void UWeatherSurfaceComponent::TickComponent(float Dt,ELevelTick TickType,FActor
     }
     else Wetness=FMath::Clamp(Wetness+(Rain>.04f ? Rain*.035f : -.006f)*Dt,0.f,1.f);
     if(GetNetMode()==NM_DedicatedServer)return;
-    const int32 Quality=GetQuality();
+    const bool bEnabled=GardenWeather::Enabled(GetWorld());
+    const bool bOutdoor=bEnabled&&GardenWeather::Outdoors(GetWorld());
+    const int32 Quality=!bEnabled||bOutdoor?GetQuality():0;
+    if(bEnabled||LocalField)
+    {
+        if(!LocalField)LocalField=MakeShared<FGardenWeatherField>();
+        LocalField->Update(*this,Dt,Quality,Rain,Wetness);
+    }
     if(Quality<=0)
     {
         // "Off" must mean off: hide and zero the pool once, then do no per-tick work.

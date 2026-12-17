@@ -1,0 +1,11 @@
+// HM_PLAN_A20. Cold runnels and friable light edges on exposed stone only.
+float a20Runs=smoothstep(.62,.97,streak*.44+(.5+.5*sin(1.32*P.x+.88*P.y+1.5*sin(.032*P.z)))*.21+macroW*.35);
+float a20Eroded=smoothstep(.28,.80,(1.-orm.r)*.59+detLum*.62+.14*streak+.16*a19Rough);
+float a20Foot=1.-smoothstep(22.,136.+55.*a20Eroded,P.z);
+float a20Patina=saturate(a20Eroded*.63+a20Runs*.26+a20Foot*.53)*a19Garden;
+float a20StainWet=saturate(.56*Wet+.36*a20Foot+.52*a20Runs);
+col*=lerp(1.,clamp(.84+2.30*a19L,.73,1.33),a19Garden*.67);
+col=lerp(col,lerp(a19Grey*float3(1.08,1.01,.93),a19Verdigris,.65*a20Foot)*finalAO,.43*a20Patina);
+col+=float3(.012,.012,.011)*smoothstep(.48,.89,hitH)*a19Garden*(1.-a20Patina);
+rgh=clamp(rgh-.12*a20StainWet*a20Patina,.26,.95);
+outN=normalize(outN+float3(a19Normal.xy*.34*a20Patina,0.));

@@ -1,0 +1,29 @@
+// A high sheet above the parapets. UVs come from the view ray, not the mesh bounds.
+// The UDS volumetric layer remains the owner of weather, moon phase and low clouds.
+float3 skyRay=normalize(-SkyView);
+float skyZ=max(.0,skyRay.z);
+float2 proj=skyRay.xy/((skyZ+.32)*1.24);
+float2 a=proj*float2(.22,.27)+float2(.113,.713)+float2(.00122,.00043)*Seconds;
+float2 b=float2(proj.y*.23+proj.x*.24,proj.x*.38-proj.y*.20)+float2(.71,.18)+float2(.00013,.00169)*Seconds;
+#if PIXELSHADER && !RAYHITGROUPSHADER
+float3 broad=Texture2DSample(Field,FieldSampler,a).rgb;
+float3 second=Texture2DSample(Field,FieldSampler,b+.029*(broad.rg-.5)).rgb;
+float3 curl=Texture2DSample(Field,FieldSampler,a*2.4+float2(.23,.41)+.031*(second.rg-.5)).rgb;
+#else
+float3 broad=Texture2DSampleLevel(Field,FieldSampler,a,3.).rgb;
+float3 second=Texture2DSampleLevel(Field,FieldSampler,b,3.).rgb;
+float3 curl=Texture2DSampleLevel(Field,FieldSampler,a*2.4,3.).rgb;
+#endif
+float night=saturate(1.-smoothstep(-.12,.31,Sun.z));
+float weather=saturate(Cloudiness);
+float mass=dot(broad,float3(.53,.098,.056))+dot(second,float3(.19,.09,.036))+.13*(curl.g-.5);
+float profile=smoothstep(.345,.734,mass+.12*weather);
+float affinity=pow(saturate(dot(skyRay,normalize(Moon+float3(.00001,0,.00001)))),5.);
+float breakup=saturate(.51+.67*(second.b-.5)+.44*(broad.g-.5)+.38*(curl.g-.5));
+float silver=saturate((1.-smoothstep(.52,.72,mass))*smoothstep(.29,.49,mass)*(.46+.86*breakup));
+float3 core=lerp(float3(.008,.015,.027),float3(.025,.044,.070),breakup);
+float3 lit=core+float3(.046,.068,.092)*silver*(.63+affinity*1.38);
+float3 day=lerp(float3(.063,.091,.140),float3(.151,.201,.243),breakup);
+float rim=smoothstep(.032,.26,skyZ);
+Opacity=rim*profile*lerp(.17,.70,night)*(1.-.54*smoothstep(.73,1.,weather));
+return lerp(day,lit,night);

@@ -1,0 +1,143 @@
+// Project along the three cardinal axes. Using X+Y as a single horizontal
+// coordinate collapses a 45 degree bend into a vertical stripe. Instead carry
+// the original world derivatives into each material lookup across the blend.
+float3 pos=World.xyz;
+float3 view=normalize(Eye.xyz-pos);
+float3 ng=normalize(UnitNormal.xyz);
+float3 weights=abs(ng);
+weights=weights*weights*weights; weights*=weights;
+weights/=max(weights.x+weights.y+weights.z,.0001);
+float3 axis=weights.x>=max(weights.y,weights.z) ? float3(1,0,0) :
+            (weights.y>=weights.z ? float3(0,1,0) : float3(0,0,1));
+float major=dot(axis,weights);
+float3 tangent=view-ng*dot(view,ng);
+float cosine=saturate(abs(dot(ng,view)));
+float rangeCm=length(Eye.xyz-pos);
+float nearWeight=1.-smoothstep(165.,max(210.,FadeCm),rangeCm);
+float fade=nearWeight*smoothstep(.13,.39,cosine)*smoothstep(.51,.88,major);
+float3 p=pos*.0042;
+#if PIXELSHADER && !RAYHITGROUPSHADER
+float3 dx=ddx(p),dy=ddy(p);
+#endif
+
+// One locally baked map of the exact branch field. Red: leaf footprints and
+// shelter. Green: relief. Blue: pigmentation of the plants that made the field.
+#if PIXELSHADER && !RAYHITGROUPSHADER
+float3 veil=Texture2DSample(CoverMap,CoverMapSampler,CourtUV).rgb;
+#else
+float3 veil=Texture2DSampleLevel(CoverMap,CoverMapSampler,CourtUV,1.).rgb;
+#endif
+float feather=smoothstep(.0,.082,min(CourtUV.x,1.-CourtUV.x))*smoothstep(.0,.06,min(CourtUV.y,1.-CourtUV.y));
+float contact=feather*veil.r;
+float distantCover=smoothstep(1200.,2900.,rangeCm);
+float3 under=lerp(float3(1.,1.,1.),float3(.712,.809,.827)*lerp(1.,.64,veil.r),feather);
+// Preserve a softer fringe underneath sparsely lobed clusters, including at distance.
+under*=1.+distantCover*feather*veil.g*(.56+.23*veil.b);
+// No ray search or normal texture beyond the close and middle ranges.
+[branch] if(rangeCm>1350.)
+{
+    float2 uv=axis.x>.5?float2(p.y,-p.z):(axis.y>.5?float2(p.x,-p.z):p.xy);
+    float3 c=Texture2DSampleLevel(ScanBC,ScanBCSampler,uv,4.1).rgb;
+    float shade=saturate(.45+.23*sin(p.z*3.4+p.x)+.19*cos(p.y*4.8-p.z));
+    OutNormal=ng; OutRough=.715-.139*Wet; OutSpec=.255; OutAO=.855-.17*contact;
+    return under*c*float3(.661,.924,.817)*lerp(.78,1.11,shade);
+}
+float3 delta=float3(0.,0.,0.);
+float cavity=1.;
+#if PIXELSHADER && !RAYHITGROUPSHADER
+
+float3 U=float3(1.-axis.x,axis.x,0.);
+float3 V=float3(0.,axis.z,axis.z-1.);
+float2 gradX=float2(dot(dx,U),dot(dx,V));
+float2 gradY=float2(dot(dy,U),dot(dy,V));
+float3 ray=tangent*(.0042*clamp(DepthCm,0.,4.)*fade/max(cosine,.36));
+float2 span=float2(dot(ray,U),dot(ray,V));
+float2 origin=float2(dot(p,U),dot(p,V));
+[branch] if (fade>.015 && dot(span,span)>.000000036)
+{
+    // Steep parallax followed by one binary refinement and one secant fit.
+    // The neutral surface is near the middle of the scan. Limit the search
+    // at grazing incidence to avoid the appearance of detached leaf tips.
+    int steps=clamp((int)round(3.+fade*(2.+3.*(1.-cosine))),3,8);
+    float lo=0.,hi=1.,below=1.,above=0.;
+    [loop] for(int j=0;j<=steps;++j)
+    {
+        float t=float(j)/float(steps);
+        float h=Texture2DSampleGrad(ScanARH,ScanARHSampler,origin+span*(.50-t),gradX,gradY).b;
+        float f=(1.-t)-h;
+        if(f<=0.){hi=t;above=-f;break;}
+        lo=t;below=f;
+    }
+    [unroll] for(int k=0;k<1;++k)
+    {
+        float mid=.5*(lo+hi);
+        float h=Texture2DSampleGrad(ScanARH,ScanARHSampler,origin+span*(.50-mid),gradX,gradY).b;
+        float f=(1.-mid)-h;
+        if(f>0.){lo=mid;below=f;}else{hi=mid;above=-f;}
+    }
+    float hit=lerp(lo,hi,saturate(below/max(.00001,below+above)));
+    delta=ray*(.50-hit);
+    cavity=1.-.22*fade*smoothstep(.42,.93,hit);
+}
+#endif
+float3 q=p+delta;
+float3 base=0.,arh=0.,slope=0.;
+float weightSum=0.;
+// One existing BC/N/ARH set, no fourth sample of the same scan.
+[unroll] for(int k=0;k<3;++k)
+{
+    float w=weights[k];
+    [branch] if(w>.009)
+    {
+        float2 uv=k==0?float2(q.y,-q.z):(k==1?float2(q.x,-q.z):q.xy);
+
+#if PIXELSHADER && !RAYHITGROUPSHADER
+        float2 gx=k==0?float2(dx.y,-dx.z):(k==1?float2(dx.x,-dx.z):dx.xy);
+        float2 gy=k==0?float2(dy.y,-dy.z):(k==1?float2(dy.x,-dy.z):dy.xy);
+        float3 sampleBC=Texture2DSampleGrad(ScanBC,ScanBCSampler,uv,gx,gy).rgb;
+        float3 packed=Texture2DSampleGrad(ScanARH,ScanARHSampler,uv,gx,gy).rgb;
+        float3 normal=UnpackNormalMap(Texture2DSampleGrad(ScanN,ScanNSampler,uv,gx,gy));
+        float3 grade=sampleBC*float3(.706,.959,.851);
+#else
+        float3 sampleBC=Texture2DSampleLevel(ScanBC,ScanBCSampler,uv,2.).rgb;
+        float3 packed=Texture2DSampleLevel(ScanARH,ScanARHSampler,uv,2.).rgb;
+        float3 normal=UnpackNormalMap(Texture2DSampleLevel(ScanN,ScanNSampler,uv,2.));
+        float3 grade=sampleBC*float3(.706,.959,.851);
+#endif
+        float2 xy=normal.xy/max(.58,normal.z);
+        float3 s=k==0?float3(0.,xy.x,-xy.y):(k==1?float3(xy.x,0.,-xy.y):float3(xy,0.));
+        slope+=w*s;
+        // Preserve the calibrated blue-green ambience, but recover full-resolution
+        // leaf veins and edges in the foreground from the unbaked donor.
+        base+=w*lerp(grade,sampleBC*float3(.772,1.014,.905),.28+.49*nearWeight);
+        arh+=w*packed;
+        weightSum+=w;
+    }
+}
+base/=max(weightSum,.001);
+arh/=max(weightSum,.001);
+slope-=ng*dot(ng,slope);
+float blade=smoothstep(.19,.79,arh.b);
+float occlusion=lerp(.50,1.,arh.r)*lerp(.72,1.,blade);
+float3 m=pos*.01;
+float macro=.5+.28*sin(m.x*.811+m.y*1.65+.73*m.z)+.22*cos(1.73*m.x-1.19*m.y+2.01*m.z);
+float foot=smoothstep(-.15,1.66,m.z+.46*macro);
+float tip=smoothstep(6.65,9.70,m.z+.44*macro);
+base*=lerp(.82,1.147,macro)*lerp(.68,1.,foot)*lerp(1.,1.265,tip);
+base*=lerp(.78,1.13,blade)*cavity*lerp(.88,1.,arh.r);
+float distant=smoothstep(860.,1350.,rangeCm);
+OutNormal=normalize(ng+slope*lerp(.57,1.02,nearWeight)*(1.-distant));
+OutAO=saturate(occlusion*cavity*lerp(.91,1.,foot));
+OutRough=clamp(.37+.45*arh.g+.068*(1.-blade)-Wet*(.128+.045*blade),.385,.882);
+OutSpec=.274+.055*blade;
+[branch] if (distant>0.)
+{
+    float2 uvFar=axis.x>.5?float2(p.y,-p.z):(axis.y>.5?float2(p.x,-p.z):p.xy);
+    float3 farCol=Texture2DSampleLevel(ScanBC,ScanBCSampler,uvFar,4.1).rgb;
+    float shadeFar=saturate(.45+.23*sin(p.z*3.4+p.x)+.19*cos(p.y*4.8-p.z));
+    base=lerp(base,farCol*float3(.661,.924,.817)*lerp(.78,1.11,shadeFar),distant);
+    OutRough=lerp(OutRough,.715-.139*Wet,distant);
+    OutSpec=lerp(OutSpec,.255,distant);OutAO=lerp(OutAO,.855,distant);
+}
+OutAO*=1.-.2*contact;
+return min(under*base,float3(.206,.306,.211));

@@ -1,0 +1,291 @@
+{
+  "seed_salt": 2378159,
+  "max_bunches": 5000,
+  "edge_chance": 0.97,
+  "wall_chance": 0.87,
+  "corner_chance": 1,
+  "object_chance": 0.89,
+  "sparse_chance": 0.33,
+  "approach_clear_cm": 162,
+  "wind_xy": [
+    0.83,
+    -0.56
+  ],
+  "scale": [
+    0.94,
+    1.13
+  ],
+  "draw_cm": [
+    2850,
+    3200,
+    1950,
+    1360
+  ],
+  "shapes": {
+    "HISM_StoneBench": {
+      "feet": [
+        [
+          0,
+          -68,
+          26,
+          14
+        ],
+        [
+          0,
+          68,
+          26,
+          14
+        ]
+      ],
+      "fill": 1
+    },
+    "HISM_StoneUrn": {
+      "feet": [
+        [
+          0,
+          0,
+          44,
+          44
+        ]
+      ],
+      "fill": 0.96
+    },
+    "HISM_CloisterFont": {
+      "feet": [
+        [
+          0,
+          0,
+          56,
+          56
+        ]
+      ],
+      "round": true,
+      "fill": 0.94
+    },
+    "HISM_WeatheredStele": {
+      "feet": [
+        [
+          0,
+          0,
+          18,
+          34
+        ]
+      ],
+      "fill": 0.62
+    },
+    "HISM_StoneObelisk": {
+      "feet": [
+        [
+          0,
+          0,
+          48,
+          48
+        ]
+      ],
+      "fill": 0.75
+    },
+    "HISM_RuneMonument": {
+      "feet": [
+        [
+          3,
+          0,
+          39,
+          96
+        ]
+      ],
+      "fill": 0.74
+    },
+    "HISM_Pilaster960": {
+      "feet": [
+        [
+          -4,
+          0,
+          48,
+          52
+        ]
+      ],
+      "fill": 0.48
+    },
+    "HISM_GatePillar": {
+      "feet": [
+        [
+          0,
+          0,
+          64,
+          64
+        ]
+      ],
+      "fill": 0.67
+    },
+    "HISM_OssuaryCryptBrazier": {
+      "feet": [
+        [
+          0,
+          0,
+          42,
+          42
+        ]
+      ],
+      "round": true,
+      "fill": 0.87
+    },
+    "HISM_OssuaryCandelabra": {
+      "feet": [
+        [
+          0,
+          0,
+          22,
+          22
+        ]
+      ],
+      "round": true,
+      "fill": 0.49
+    },
+    "HISM_OssuaryPavilion": {
+      "feet": [
+        [
+          0,
+          0,
+          290,
+          290
+        ]
+      ],
+      "round": true,
+      "fill": 0.47
+    },
+    "HISM_OssuaryWallNiche": {
+      "feet": [
+        [
+          0,
+          0,
+          220,
+          85
+        ]
+      ],
+      "fill": 0.58
+    },
+    "HISM_OssuarySarcophagus": {
+      "feet": [
+        [
+          0,
+          0,
+          57,
+          115
+        ]
+      ],
+      "fill": 0.6
+    },
+    "HISM_OssuaryGraveCross": {
+      "feet": [
+        [
+          0,
+          0,
+          26,
+          23
+        ]
+      ],
+      "fill": 0.6
+    },
+    "HISM_OssuaryGraveFence": {
+      "feet": [
+        [
+          -119,
+          0,
+          7,
+          10
+        ],
+        [
+          119,
+          0,
+          7,
+          10
+        ]
+      ],
+      "fill": 0.37
+    },
+    "HISM_OssuaryParapet": {
+      "feet": [
+        [
+          0,
+          0,
+          119,
+          24
+        ]
+      ],
+      "fill": 0.57
+    },
+    "CourtFountain": {
+      "feet": [
+        [
+          0,
+          0,
+          480,
+          480
+        ]
+      ],
+      "round": true,
+      "fill": 0.71
+    }
+  },
+  "layer_multiplier": 3,
+  "return_chance": 0.97,
+  "edge_spill_chance": 0.69,
+  "spill_cm": 47,
+  "corner_return_cm": 46,
+  "blade_patch_cm": {
+    "edge": [
+      180,
+      70
+    ],
+    "pocket": [
+      91,
+      61
+    ],
+    "fan": [
+      80,
+      48
+    ],
+    "crumb": [
+      20,
+      16
+    ]
+  },
+  "pile_height_cm": {
+    "edge": [
+      13.4,
+      15.9,
+      12.6,
+      17.6
+    ],
+    "pocket": [
+      11.7,
+      14.3,
+      12.4,
+      14.9
+    ],
+    "fan": [
+      1.6,
+      2.3,
+      2.8,
+      1.9
+    ],
+    "crumb": [
+      0.35,
+      0.46,
+      0.58,
+      0.41
+    ]
+  },
+  "lod_reference_cm": [
+    805,
+    1540,
+    2250
+  ],
+  "skin_spacing_cm": {
+    "edge": 7.45,
+    "pocket": 7.02
+  },
+  "bank_spacing_cm": 133,
+  "bank_wave_cm": 816,
+  "bank_gap_floor": 0.205
+}

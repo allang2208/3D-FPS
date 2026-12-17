@@ -1,0 +1,10 @@
+// Identical world-space displacement at every shared attachment. Only the outer
+// half of a leaf gets flutter. All quantities are centimetres at authored scale.
+float exposed=smoothstep(26.,830.,Pos.z);
+float phase=dot(Pos.xy,float2(.0041,.0029))+.0008*Pos.z;
+float pulse=sin(phase-Clock*.97)+.31*sin(2.3*phase-Clock*1.76);
+float gust=.65+.35*sin(.37*Clock+.57*phase);
+float tip=smoothstep(.18,1.,Flex.x);
+float flutter=tip*(.18+.33*exposed)*sin(.066*Pos.x+.072*Pos.y+Clock*2.82);
+float strength=lerp(.24,1.68,exposed)*smoothstep(8.,135.,Pos.z);
+return float3(.77,.58,.12)*(strength*pulse*gust)+float3(.55,.40,1.)*flutter;

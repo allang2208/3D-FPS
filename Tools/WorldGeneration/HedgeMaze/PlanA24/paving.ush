@@ -1,0 +1,312 @@
+// HM22 / botanical stonework
+// HM24 / weathered courtyard
+// HM_PLAN_A20_R2
+
+struct FV32HM
+{
+    float Hash21(float2 p)
+    {
+        p = frac(p * float2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return frac(p.x * p.y);
+    }
+    float EvalH(float4 h4, float4 w4)
+    {
+        float hAvg = dot(h4, w4);
+        float hMax = max(max(h4.r * step(0.02, w4.x), h4.g * step(0.02, w4.y)),
+                         max(h4.b * step(0.02, w4.z), h4.a * step(0.02, w4.w)));
+        return lerp(hAvg, hMax, 0.35);
+    }
+};
+
+FV32HM T;
+float3 nrm = normalize(N_ws + float3(0.0, 0.0, 1e-4));
+float2 p = P.xy;
+float distCam = length(P - Cam);
+
+// HM_PLAN_A21. Each pair and course has a single shared cut line.
+// Two different lengths per pair keep adjacent edges closed under the inherited four-way parallax search.
+float2 a21Pos=p+float2(-2180.,9.);
+float a21PairY=floor(a21Pos.y/94.);
+float a21LocalY=a21Pos.y-94.*a21PairY;
+float a21CutY=lerp(34.,60.,T.Hash21(float2(314.11,a21PairY)));
+float a21Lower=step(a21CutY,a21LocalY);
+float a21H=lerp(a21CutY,94.-a21CutY,a21Lower);
+float a21Row=2.*a21PairY+a21Lower;
+float a21Length=lerp(114.,157.,T.Hash21(float2(a21Row,23.1)));
+float a21U=a21Pos.x+a21Length*frac(.61803*a21Row+.36*T.Hash21(float2(7.23,a21Row)));
+float a21PairX=floor(a21U/a21Length);
+float a21LocalX=a21U-a21Length*a21PairX;
+float a21CutX=a21Length*lerp(.33,.67,T.Hash21(float2(a21PairX,a21Row)+14.2));
+float a21Right=step(a21CutX,a21LocalX);
+float a21W=lerp(a21CutX,a21Length-a21CutX,a21Right);
+float2 pitch=float2(a21W,a21H);
+float2 sheetCm=pitch*4.;
+float2 tileCell=float2(a21PairX*2.+a21Right,a21Row);
+float2 a21Frac=(float2(a21LocalX,a21LocalY)-float2(a21Right*a21CutX,a21Lower*a21CutY))/pitch;
+float2 tileCoord=tileCell+a21Frac;
+// Decouple atlas choice from the cell index, with consistent coordinates for BC, normal, ORM and height.
+float2 a21Sample=floor(float2(T.Hash21(tileCell+31.18),T.Hash21(tileCell-52.94))*4.);
+float2 uvBase=(a21Sample+a21Frac)*.25;
+
+// 2) Per-Tile Deterministic Hash -> Breaks single-sheet repetition cleanly across 4 semantic variants!
+float h1 = T.Hash21(tileCell);
+float h2 = T.Hash21(tileCell + float2(19.7, 43.1));
+float h3 = T.Hash21(tileCell + float2(71.3, 11.9));
+
+// Corridor/parterre edges naturally grow more crevice moss (driven by VC.g!)
+float mossBias = saturate(0.24 + VC.g * 0.39);
+// Damaged slabs use the same atlas cell, pitch, semantic variant and ray as the original paving.
+float damageRoll=T.Hash21(tileCell + float2(4.173,17.19) + float2(.147,.3141)*CourtSeed);
+float wDam = step(.76, damageRoll);
+float wMos = step(1.0 - mossBias, h2) * (1.0 - wDam * 0.45);
+float wGrv = step(0.68, h3) * (1.0 - saturate(wDam + wMos) * 0.60);
+float wCln = max(0.05, 1.0 - saturate(wDam + wMos + wGrv));
+float4 w4 = float4(wCln, wDam, wMos, wGrv);
+w4 /= max(1e-4, w4.x + w4.y + w4.z + w4.w);
+
+// 3) v3.1 Rainwater Puddle Wetness Mask (T_Puddle_02_M @ 4.6m + 2.1m -> Mirror reflection in puddles!)
+float pud1 = Texture2DSample(Pud_M, Height4Sampler, p / 460.0 + float2(0.13, 0.27)).r;
+float pud2 = Texture2DSample(Pud_M, Height4Sampler, p / 215.0 + float2(0.61, 0.09)).r;
+float wetMask    = smoothstep(0.46, 0.74, saturate(pud1 * 0.64 + pud2 * 0.44) * (0.68 + 0.48 * VC.r)) * 0.85;
+wetMask *= lerp(.24,1.,saturate(RainA19));
+float puddleCore = smoothstep(0.64, 0.88, wetMask);
+
+float2 uvHit = uvBase;
+float4 hHit  = float4(0.5, 0.5, 0.5, 0.5);
+float  hitH  = 0.5;
+float  pomShadow = 1.0;
+float cavity24=0.;
+float tip24=0.;
+float2 gradUV = float2(0.0, 0.0);
+
+float3 bc = float3(0.10, 0.11, 0.12), nBl = float3(0,0,1), orm = float3(0.85, 0.72, 0.0);
+float3 detBC = float3(0.5, 0.5, 0.5), detN = float3(0,0,1);
+
+#if PIXELSHADER && !RAYHITGROUPSHADER
+{
+    float2 gx = ddx(p)/sheetCm;
+    float2 gy = ddy(p)/sheetCm;
+    float2 gxH = gx * 1.45;
+    float2 gyH = gy * 1.45;
+
+    float3 viewWS = normalize(Cam - P);
+    float viewN = saturate(dot(viewWS, nrm));
+    float distFade  = 1.0 - smoothstep(1050.0, 2400.0, distCam);
+    float grazeFade = smoothstep(0.10, 0.34, viewN);
+    float waterCalm = lerp(1.0, 0.18, puddleCore);
+    float pomDepthCm = 1.7 * distFade * grazeFade * waterCalm;
+
+    [branch] if (pomDepthCm > 0.12)
+    {
+        float3 vTan = viewWS - nrm * dot(viewWS, nrm);
+        float2 maxOffCm = -(vTan.xy) * (pomDepthCm / max(0.36, viewN));
+        float offLen = length(maxOffCm);
+        if (offLen > 7.5) maxOffCm *= (7.5 / offLen);
+        float2 maxOffUV = maxOffCm / sheetCm;
+        // Stop displacing into whichever unrelated stone is next in the atlas.
+        float2 clearance=min(a21Frac,1.-a21Frac)*pitch;
+        maxOffUV*=smoothstep(.25,3.1,min(clearance.x,clearance.y));
+
+        const int COARSE_STEPS = 16;
+        float invS = 1.0 / (float)COARSE_STEPS;
+        float prevT = 0.0, curT = 1.0;
+        float4 curH4 = hHit; float curH = 0.5; bool hitFound = false;
+
+        [loop] for (int i = 0; i <= COARSE_STEPS; ++i)
+        {
+            float t = (float)i * invS;
+            float2 uT = uvBase + (t - 0.45) * maxOffUV;
+            float4 hm = Texture2DSampleGrad(Height4, Height4Sampler, uT, gxH, gyH);
+            float hTest = T.EvalH(hm, w4);
+            if ((1.0 - t) <= hTest) { curT = t; curH4 = hm; curH = hTest; hitFound = true; break; }
+            prevT = t; curH = hTest;
+        }
+        float hitT = curT;
+        if (hitFound && curT > 0.0)
+        {
+            float loT = prevT, hiT = curT;
+            [unroll] for (int b = 0; b < 4; ++b)
+            {
+                float midT = 0.5 * (loT + hiT);
+                float2 uM = uvBase + (midT - 0.45) * maxOffUV;
+                float4 hm = Texture2DSampleGrad(Height4, Height4Sampler, uM, gxH, gyH);
+                float hM = T.EvalH(hm, w4);
+                if (hM >= (1.0 - midT)) { hiT = midT; curH4 = hm; curH = hM; } else { loT = midT; }
+            }
+            hitT = 0.5 * (loT + hiT);
+        }
+        uvHit = uvBase + (hitT - 0.45) * maxOffUV;
+        hHit  = curH4;
+        hitH  = curH;
+
+        float2 shDirUV = float2(0.012, -0.014) * distFade * waterCalm;
+        float shOcc = 0.0;
+        [unroll] for (int s = 1; s <= 4; ++s)
+        {
+            float sf = (float)s * 0.25;
+            float hSh = T.EvalH(Texture2DSampleGrad(Height4, Height4Sampler, uvHit + shDirUV * sf, gxH, gyH), w4);
+            shOcc = max(shOcc, (hSh - (hitH + sf * 0.16)) * 2.3);
+        }
+        pomShadow = clamp(1.0 - shOcc * 0.44 * distFade, 0.50, 1.0);
+    }
+    else
+    {
+        hHit = Texture2DSampleGrad(Height4, Height4Sampler, uvBase, gxH, gyH);
+        hitH = T.EvalH(hHit, w4);
+    }
+
+    float eps = 0.0020;
+    float hXp = T.EvalH(Texture2DSampleGrad(Height4, Height4Sampler, uvHit + float2(eps, 0.0), gxH, gyH), w4);
+    float hYp = T.EvalH(Texture2DSampleGrad(Height4, Height4Sampler, uvHit + float2(0.0, eps), gxH, gyH), w4);
+    gradUV = float2(hitH - hXp, hitH - hYp) * (0.90 * (0.45 + 0.55 * distFade));
+
+    // The extra lookup is outside the 16+4 height search, only on broken flags.
+    // Sample the exact converged point so that fine fissures and roughness move with parallax.
+    [branch] if(wDam>.5 && distCam<2550.)
+    {
+        float pristine=Texture2DSampleGrad(Intact24,Height4Sampler,uvHit,gxH,gyH).g;
+        float delta=max(0.,pristine-hHit.g);
+        float near24=1.-smoothstep(1270.,2550.,distCam);
+        cavity24=smoothstep(.042,.228,delta)*near24;
+        tip24=smoothstep(.032,.153,length(gradUV))*smoothstep(.012,.074,delta)*(1.-cavity24)*near24;
+        gradUV*=1.+.82*near24;
+    }
+
+    // Branch-guarded 4-variant PBR fetch (1 shared HW sampler!)
+    float3 b0=0, n0=float3(0,0,1), o0=float3(0.85,0.72,0);
+    float3 b1=0, n1=float3(0,0,1), o1=float3(0.85,0.72,0);
+    float3 b2=0, n2=float3(0,0,1), o2=float3(0.85,0.72,0);
+    float3 b3=0, n3=float3(0,0,1), o3=float3(0.85,0.72,0);
+    [branch] if (w4.x > 0.01) { b0 = Texture2DSampleGrad(V0_BC, Height4Sampler, uvHit, gx, gy).rgb; n0 = UnpackNormalMap(Texture2DSampleGrad(V0_N, Height4Sampler, uvHit, gx, gy)); o0 = Texture2DSampleGrad(V0_ORM, Height4Sampler, uvHit, gx, gy).rgb; }
+    [branch] if (w4.y > 0.01) { b1 = Texture2DSampleGrad(V1_BC, Height4Sampler, uvHit, gx, gy).rgb; n1 = UnpackNormalMap(Texture2DSampleGrad(V1_N, Height4Sampler, uvHit, gx, gy)); o1 = Texture2DSampleGrad(V1_ORM, Height4Sampler, uvHit, gx, gy).rgb; }
+    [branch] if (w4.z > 0.01) { b2 = Texture2DSampleGrad(V2_BC, Height4Sampler, uvHit, gx, gy).rgb; n2 = UnpackNormalMap(Texture2DSampleGrad(V2_N, Height4Sampler, uvHit, gx, gy)); o2 = Texture2DSampleGrad(V2_ORM, Height4Sampler, uvHit, gx, gy).rgb; }
+    [branch] if (w4.w > 0.01) { b3 = Texture2DSampleGrad(V3_BC, Height4Sampler, uvHit, gx, gy).rgb; n3 = UnpackNormalMap(Texture2DSampleGrad(V3_N, Height4Sampler, uvHit, gx, gy)); o3 = Texture2DSampleGrad(V3_ORM, Height4Sampler, uvHit, gx, gy).rgb; }
+
+    bc  = b0 * w4.x + b1 * w4.y + b2 * w4.z + b3 * w4.w;
+    nBl = normalize(n0 * w4.x + n1 * w4.y + n2 * w4.z + n3 * w4.w);
+    orm = o0 * w4.x + o1 * w4.y + o2 * w4.z + o3 * w4.w;
+
+    float2 detUV = p / 38.0;
+    detBC = Texture2DSample(Det_BC, Height4Sampler, detUV).rgb;
+    detN  = UnpackNormalMap(Texture2DSample(Det_N, Height4Sampler, detUV));
+}
+#else
+{
+    bc = Texture2DSampleLevel(V0_BC, Height4Sampler, uvBase, 1.0).rgb;
+}
+#endif
+
+// 4) Gothic Dark Slate Calibration + Per-Tile Subtle Variation + Rainwater Darkening
+float detLum = dot(detBC, float3(0.299, 0.587, 0.114));
+float slabTone = (0.86 + 0.26 * h1) * lerp(0.90, 1.10, saturate(detLum * 1.25));
+float3 slabTint = lerp(float3(0.92, 0.98, 1.05), float3(1.02, 0.99, 0.94), h3);
+float3 col = bc * 0.76 * slabTone * slabTint;
+col *= lerp(0.74, 1.15, smoothstep(0.14, 0.86, hitH));
+col *= lerp(1.0, 0.66, wetMask);
+
+// 5) World-Space Rotation-Invariant Normal (flattened in puddle mirrors!)
+float2 pertXY = (nBl.xy * 1.54 + gradUV * 0.82 + detN.xy * 0.44) * lerp(1.0, 0.16, puddleCore);
+float3 pertWS = float3(pertXY.x, pertXY.y, 0.0);
+pertWS -= nrm * dot(pertWS, nrm);
+OutNormal = normalize(nrm + pertWS);
+
+// 6) Dynamic Roughness Spread (0.12 wet mirror -> 0.92 dry moss/mortar) + Cycles/POM Cavity AO
+float rgh = clamp(orm.g, 0.38, 0.93);
+rgh = lerp(rgh, 0.25, wetMask * 0.75);
+rgh = lerp(rgh, 0.12, puddleCore);
+
+float finalAO = clamp(orm.r * pomShadow, 0.28, 1.0);
+col *= lerp(0.64, 1.05, finalAO);
+
+// HM_PLAN_A19. Use the displaced V6 samples. Keep mortar and chips aligned at every HISM seam.
+float a19Low = 1.0-smoothstep(.24,.62,hitH);
+float a19High = smoothstep(.50,.89,hitH);
+float a19Dust = saturate(.22+.48*pud2+.32*detLum+.22*pud1);
+float a19Polish = a19High*smoothstep(.28,.82,a19Dust+.16*h1);
+float a19Water = saturate((.13+.87*saturate(RainA19))*(wetMask*.67+.41*a19Low+.16*pud1));
+float a19Chips = (1.0-smoothstep(.0,.21,abs(hitH-.52)))*smoothstep(.21,.69,detLum+.21*h2);
+col *= lerp(.96,1.14,a19Polish);
+col *= lerp(1.,.68,a19Water);
+col = lerp(col, col*float3(1.23,1.19,1.12)+float3(.012,.011,.009),a19Chips*.70);
+rgh = clamp(rgh-.12*a19Polish+.049*a19Low,.29,.89);
+rgh = lerp(rgh,.21,a19Water);
+
+// Patina follows the actual room edges instead of crossing the middle of every 3.2 m patch.
+float2 a20Grid=(p-A19Center.xy)/A19Center.z;
+float2 a20Cell=frac(a20Grid)*A19Center.z;
+float4 a20Bits=fmod(floor((EdgeBits+.1)/float4(1.,2.,4.,8.)),2.);
+float4 a20Dist=float4(A19Center.z-a20Cell.x,a20Cell.x,A19Center.z-a20Cell.y,a20Cell.y)+999.*(1.-a20Bits);
+float a20Rim=min(min(a20Dist.x,a20Dist.y),min(a20Dist.z,a20Dist.w));
+// The old static forecourt is a continuous mesh rather than an instance pool.
+if(p.x<4580. && p.x>960.){
+    bool a20Wide=(p.x>2860.&&p.x<3300.)||(p.x>2180.&&p.x<2380.)||(p.x>3780.&&p.x<3980.);
+    a20Rim=abs(abs(p.y)-(a20Wide?640.:255.));
+    if(abs(p.y)>264.&&a20Wide) a20Rim=min(a20Rim,min(abs(p.x-2860.),abs(p.x-3300.)));
+}
+float2 a20RockUV=float2(p.x*.71+p.y*.704,p.y*.71-p.x*.704)/246.;
+#if PIXELSHADER && !RAYHITGROUPSHADER
+float3 a20Wash=Texture2DSample(OldPath,OldPathSampler,a20RockUV).rgb;
+float3 a20Grit=UnpackNormalMap(Texture2DSample(OldN,OldNSampler,a20RockUV));
+float3 a20Sediment=Texture2DSample(OldARH,OldARHSampler,a20RockUV).rgb;
+#else
+float3 a20Wash=Texture2DSampleLevel(OldPath,OldPathSampler,a20RockUV,1.).rgb;
+float3 a20Grit=float3(0.,0.,1.);
+float3 a20Sediment=float3(.76,.70,.50);
+#endif
+float a20Edge=1.-smoothstep(12.,105.+pud2*47.,a20Rim);
+float a20L=dot(a20Wash,float3(.2126,.7152,.0722));
+float a20Trace=1.-smoothstep(.021,.145,min(abs(frac(tileCoord.x+.5)-.5),abs(frac(tileCoord.y+.5)-.5)));
+float a20Seam=saturate(a20Trace*.62+.54*a19Low);
+float a20Weather=saturate(.49*pud1+.46*pud2+.44*(1.-a20Sediment.r)+.21*(1.-a20Sediment.b));
+float a20Moss=smoothstep(.39,.98,a20Weather*.54+a20Seam*.56+a20Edge*.54);
+float a20Moist=saturate((.14+.68*RainA19+.35*a20Edge)*(.22+.65*a20Weather+.52*a20Seam));
+float3 a20Mineral=lerp(a20Wash,a20L.xxx,.62)*float3(.91,.99,1.04);
+float3 a20Stain=lerp(float3(.037,.038,.028),float3(.045,.069,.033),a20Sediment.b)*(.65+1.35*a20L);
+float a20MineralV=clamp(.75+2.4*a20L,.66,1.33);
+col*=lerp(1.,a20MineralV,.59+.33*a20Edge);
+col*=lerp(.91,1.12,smoothstep(.17,.78,a20Weather));
+col*=lerp(.86,1.15,h2)*(1.-.21*a20Moist);
+col=lerp(col,a20Mineral*(.76+.27*finalAO),a20Edge*.32);
+col=lerp(col,a20Stain*finalAO,a20Moss*.72);
+float a20Wear=saturate(.60*a20Weather+.54*(1.-a20Seam)+.22*h3);
+rgh=clamp(rgh+.073*a20Moss-.091*a20Wear-.175*a20Moist-.085*smoothstep(.51,.78,a20Weather),.245,.94);
+OutNormal=normalize(OutNormal+float3(a20Grit.xy*(.18+.42*a20Moss+.22*a20Edge),0.));
+
+
+// HM_PLAN_A21. Distinguish worn face, recessed joint, moss and the smaller stones along actual curbs.
+float2 a21Gap=(.5-abs(a21Frac-.5))*pitch;
+float a21Seam=1.-smoothstep(.26,1.72+detLum,min(a21Gap.x,a21Gap.y));
+float a21Notch=saturate(.45*(1.-a20Sediment.r)+.38*(1.-hitH)+.19*pud2+.16*(1.-a20L));
+float a21Patina=saturate((.14+.65*a20Edge+.42*a21Seam)*smoothstep(.26,.64,a21Notch));
+float a21Gleam=smoothstep(.41,.76,.44*pud1+.43*pud2+.21*a20Sediment.b);
+float3 a21Mortar=lerp(float3(.053,.044,.035),float3(.035,.050,.025),saturate(.65*a20Edge+.35*pud2));
+col=lerp(col,a21Mortar*(.76+.42*detLum)*finalAO,a21Patina*.74);
+float a21Wear=1.-saturate(a20Edge+.7*a21Seam);
+float3 a21Tint=lerp(float3(.89,.95,1.008),float3(1.106,1.036,.919),h1);
+col*=lerp(float3(1,1,1),a21Tint,.67);
+float a21Sheet=saturate(a21Gleam*(.38+.61*RainA19)*(.58+.42*a21Wear));
+rgh=lerp(rgh,.29+.13*a21Seam,a21Sheet);
+col*=1.-a21Sheet*.10;
+float a21Joint=1.-smoothstep(.18,.95,min(a21Gap.x,a21Gap.y));
+col=lerp(col,max(col,float3(.027,.024,.020)),a21Joint*.86);
+rgh=clamp(rgh,.235,.92);
+
+
+// No change to the collision datum. More humus and absorbed rain between stones beyond the first two courts.
+float age22=saturate(floor((EdgeBits+.1)/16.)/7.);
+float root22=saturate((.23+.77*age22)*(.26+.74*a20Edge)*(.25+.72*a21Seam+.28*a20Weather));
+float soil22=saturate(.58*a20Moist+.33*a20Weather+.29*(1.-a20Sediment.r));
+col=lerp(col,col*float3(.74,.84,.66)+float3(.007,.013,.004)*finalAO,root22*soil22);
+rgh=clamp(rgh+.065*root22-.083*age22*a20Moist,.24,.93);
+// Low limestone flakes, dark mineral stain inside the fissure, old flattened steps.
+float polish24=smoothstep(.61,.86,.54*pud1+.46*pud2)*a21Wear*(1.-a20Edge);
+float3 split24=lerp(col*.49,col*float3(.54,.49,.39)+.003,a20Moist);
+col=lerp(col,split24,cavity24)*lerp(1.,1.12,tip24);
+col*=lerp(1.,1.042,polish24);
+finalAO*=1.-.40*cavity24;
+rgh=clamp(rgh+.135*cavity24+.048*tip24-.064*polish24,.24,.92);
+OutRough = clamp(rgh, 0.12, 0.95);
+OutSpec  = lerp(lerp(0.46, 0.62, wetMask), 0.74, puddleCore);
+OutAO    = finalAO;
+return saturate(col);

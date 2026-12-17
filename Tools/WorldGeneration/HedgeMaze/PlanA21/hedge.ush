@@ -1,0 +1,11 @@
+// HM_PLAN_A21. Broad pockets of old wood, fresh growth and shade still readable after leaf mip reduction.
+float3 a21V=P*float3(.0059,.0067,.0092);
+float a21Patch=saturate(.52+.29*sin(a21V.x+a21V.y+.6*sin(a21V.z*1.45))+
+ .21*cos(a21V.z-.67*a21V.y+sin(a21V.x*1.43))+.13*(wMacroB-.5));
+float a21Window=smoothstep(560.,962.,P.z+82.*(a21Patch-.5));
+float a21Old=(1.-smoothstep(24.,172.,P.z))*.36+(1.-a21Patch)*.25;
+float3 a21Tint=lerp(float3(.77,.88,.82),float3(1.16,1.07,.95),smoothstep(.11,.91,a21Patch));
+col*=a21Tint*lerp(.75,1.16,a21Patch);
+col=lerp(col,col*float3(1.04,.74,.63),a21Old);
+col+=float3(.0065,.0095,.006)*a21Window*smoothstep(.40,.87,depthAO)*(.38+.62*wMacroB);
+rgh=clamp(rgh+.055*(1.-a21Patch)-.065*a21Window,.37,.91);

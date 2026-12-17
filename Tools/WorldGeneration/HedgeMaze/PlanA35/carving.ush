@@ -1,0 +1,23 @@
+// True chamfered stone returns. No grid in the shader to compete with the modelled joints.
+float speck=clamp(y/(.105+y),.11,.88);
+float base=.066*lerp(.82,1.14,v)*(.53+speck);
+float rub=polish*(.7+.3*speck);
+float mortar=step(1.5,zone)*(1.-step(7.5,zone));
+float block=1.-step(.5,zone);
+float foot=1.-smoothstep(3.,41.,LocalCm.z);
+float damp=saturate(.15*foot+.87*wet);
+float patina=sin(dot(LocalCm,float3(.015,.019,.009))+.32*cos(LocalCm.z*.05));
+float wear=1.+.055*patina+.17*rub-.27*pit-.105*foot;
+float3 lime=lerp(float3(1.035,1.,.94),float3(1.12,.998,.833),speck);
+float3 hue=lerp(lime,clamp(albedo/max(y,.002),.44,1.63),.24);
+float3 col=hue*(base*wear*lerp(1.,.75,damp)*lerp(1.,.40,mortar));
+col*=lerp(1.,.905,block);
+OutRough=clamp(.705+.196*(channels.r-.44)+.11*pit-.107*rub-.264*damp,.34,.938);
+OutNormal=normalize(float3(nr.xy*.655+pores.xy*.26,max(.54,nr.z)));
+if(zone>7.5){
+    // The climbing wood and small buds stay quiet against the carved arrises.
+    col=lerp(float3(.038,.024,.016),float3(.031,.059,.023),step(8.5,zone))*grain*(.78+.34*h);
+    OutRough=.805-.23*wet;
+    OutSpec=.208;
+}
+return max(.007,col);

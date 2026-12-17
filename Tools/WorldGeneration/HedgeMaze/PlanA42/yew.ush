@@ -1,0 +1,20 @@
+// World-space branch cover is continuous across wall, arch face and end returns.
+float3 p=World.xyz*.01;
+float2 plane=float2(p.x+p.y,-p.z);
+float2 uv=plane*.42;
+float3 leaf=HM42_TEX(Bush,uv).rgb;
+float3 fine=HM42_TEX(Bush,uv*2.16+.351).rgb;
+float3 a=UnpackNormalMap(HM42_TEX(BushN,uv));
+float3 b=UnpackNormalMap(HM42_TEX(BushN,uv*2.16+.351));
+float shade=field.cloud(plane*.58);
+float muted=field.cloud(plane*1.76+24.);
+float deep=1.-smoothstep(.014,.073,leaf.g);
+float crown=smoothstep(6.,9.48,p.z+.65*shade);
+float foot=smoothstep(-.4,1.55,p.z+.87*muted);
+float3 colour=lerp(leaf,fine,.22)*lerp(float3(.56,.885,.74),float3(.96,1.26,1.04),shade);
+colour*=lerp(.63,1.25,muted)*lerp(.95,1.39,crown)*lerp(.70,1.,foot);
+OutNormal=normalize(float3(a.xy*.86+b.xy*.345,max(.53,a.z)));
+OutRough=.682-.125*Wet+.119*deep;
+OutSpec=.246;
+OutAO=1.-deep*.196;
+return min(colour,float3(.19,.29,.18));

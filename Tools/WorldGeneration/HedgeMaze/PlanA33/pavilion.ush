@@ -1,0 +1,26 @@
+// Original glTF atlas. Only the lantern glass receives emissive light.
+// Fine pores use the maze gate stone normals, low gain in the same UV tangent basis.
+#if PIXELSHADER && !RAYHITGROUPSHADER
+float3 albedo = Texture2DSample(ColorMap,ColorMapSampler,UV).rgb;
+float3 n = UnpackNormalMap(Texture2DSample(StoneN,StoneNSampler,UV));
+float3 mr = Texture2DSample(MR,MRSampler,UV).rgb;
+float3 grain = UnpackNormalMap(Texture2DSample(Pore,PoreSampler,UV*10.7));
+#else
+float3 albedo = Texture2DSampleLevel(ColorMap,ColorMapSampler,UV,1).rgb;
+float3 n = UnpackNormalMap(Texture2DSampleLevel(StoneN,StoneNSampler,UV,1));
+float3 mr = Texture2DSampleLevel(MR,MRSampler,UV,1).rgb;
+float3 grain = UnpackNormalMap(Texture2DSampleLevel(Pore,PoreSampler,UV*10.7,2));
+#endif
+float Y = dot(albedo,float3(.2126,.7152,.0722));
+float lamp = saturate(Tag.x);
+float glass = lamp*smoothstep(.154,.425,Y)*smoothstep(.145,.26,Tag.y)*(1.-smoothstep(.79,.91,Tag.y));
+float masonry = 1.-lamp;
+float wetness = saturate(Wet)*masonry;
+float3 stone = Limestone33.grade(albedo,wetness);
+OutNormal = normalize(float3(n.xy*1.055+grain.xy*.165*masonry,max(.07,n.z)));
+OutMetal = saturate(mr.b*(1.-glass));
+OutSpec = lerp(.274,.415,lamp);
+OutAO = lerp(.83,1.,smoothstep(.009,.086,Y));
+OutRough = lerp(clamp(lerp(mr.g*1.13+.161-.31*wetness,mr.g,lamp),.29,.94),.31,glass);
+OutEm = float3(.19,.86,.79)*glass*(1.15+Y*1.82);
+return lerp(stone,albedo,lamp);

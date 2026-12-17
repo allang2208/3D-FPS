@@ -1,0 +1,30 @@
+    // An independent bond for the radial voussoirs and two rows of guide setts.
+    // Their chiselled lips surround flush inserts; no flat decal or overlapping geometry.
+    float a20Theta=atan2(a19Q.y,a19Q.x+.00001);
+    float a20Sectors=a20Theta*(48./6.2831853);
+    float a20Radial=abs(frac(a20Sectors+.5)-.5);
+    float a20Track=a19AbsY<.23?a19Q.x:(a19AbsY+.44*a19Spoke);
+    float a20Chain=a20Track*6.2+(a19LaneDist>.056?.5:0.);
+    float a20Along=abs(frac(a20Chain+.5)-.5);
+    float a20Divider=abs(a19LaneDist-.056);
+    float a20StoneId=T.Hash21(float2(floor(a20Sectors),1.5));
+    float a20RunId=T.Hash21(float2(floor(a20Chain),step(.056,a19LaneDist)+4.*sign(a19Q.y)));
+    float a20Mix=a19Ring*a19Ring;
+    float a20Rand=lerp(a20RunId,a20StoneId,a20Mix);
+    float a20Wane=.0015+.0022*detLum+.0017*a20Rand;
+    float a20J1=min(a20Radial*.138,.068-a19Sep);
+    float a20J2=min(min(a20Along*.155,.119-a19LaneDist),a20Divider);
+    float a20Joint=lerp(a20J2,a20J1,a20Mix);
+    float a20Face=smoothstep(-.001,a20Wane*1.88,a20Joint);
+    float3 a20Marble=float3(.157,.152,.132)*lerp(.81,1.13,a20Rand)*lerp(.66,1.19,saturate(detLum*1.49));
+    a20Marble*=lerp(.82,1.06,smoothstep(.14,.88,hitH))*lerp(1.,.73,a19Water);
+    float3 a20Setts=lerp(float3(.018,.021,.020),a20Marble,a20Face);
+    float a20On=max(a19Lane,a19Ring);
+    col=lerp(col,a20Setts,.82*a20On);
+    float2 a20Rad=normalize(a19Q+float2(.0001,.0001));
+    float2 a20Dir=lerp(a19AbsY<.23?float2(0.,sign(a19Q.y)):float2(sign(a19Dx),0.),a20Rad*sign(a19Radius-1.0625),a20Mix);
+    OutNormal=normalize(lerp(OutNormal,normalize(nrm+float3(detN.xy*.68+a20Dir*(1.-a20Face)*.42,0.)),a20On*.85));
+    rgh=lerp(rgh,.68-.17*a20Rand-.17*a19Water,.78*a20On);
+    float a20Apron=smoothstep(.23,.50,a19Radius);
+    float a20Plinth=smoothstep(.15,.35,distance(float2(a19Q.x,a19AbsY),float2(1.094,1.)));
+    col*=lerp(.60,1.,min(a20Apron,a20Plinth));

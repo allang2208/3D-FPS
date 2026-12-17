@@ -407,6 +407,9 @@ private:
 	TArray<TObjectPtr<UStaticMeshComponent>> ManagedFlameVolumes;
 
 	UPROPERTY(Transient)
+	TArray<TObjectPtr<UStaticMeshComponent>> SpringWater;
+
+	UPROPERTY(Transient)
 	TArray<TWeakObjectPtr<AMineCavernPortcullisGate>> SpawnedGateActors;
 
 	UPROPERTY(Transient)
@@ -432,11 +435,19 @@ private:
 	int32 GenerationSerial = 0;
 	bool bLayoutReady = false;
 	float LightHibernationAccum = 0.0f;
+	// Private to the maze's foliage and soil. No state is replicated by this layer.
+	UPROPERTY(Transient)
+	TObjectPtr<class UMaterialParameterCollection> GardenLightParameters;
+	TWeakObjectPtr<class AFPSWeatherManager> GardenWeather;
+	double NextGardenWeatherSearch = 0.;
+	float LastGardenHour = -1.f;
+	void UpdateGardenHour();
 
 	// Cached catalog values
 	TArray<FIntPoint> CatalogTransitionSizes;
 	TArray<FThemeSpec> CatalogThemes;
 	TMap<FString, FString> CatalogMeshPaths;
+	TSharedPtr<class FJsonObject> CatalogLeafLitter;
 	TMap<FString, FString> CatalogMaterialPaths;
 	bool bCatalogLoaded = false;
 

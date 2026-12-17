@@ -1,0 +1,42 @@
+// Existing relief and stone UVs stay intact. The puddle front grows
+// across adjacent bricks from a single world-space elevation field.
+float gwRange=length(GWPos-GWEye);
+[branch] if(GWControl.z>.5 && GWControl.y>.008 && gwRange<16000.)
+{
+    float gwNear=1.-smoothstep(3000.,3750.,gwRange);
+    float gwMid=1.-smoothstep(8000.,9350.,gwRange);
+    float gwOpen=gw.sky(GWPos,GWOrigin,GWRows0,GWRows1,GWRows2);
+    float gwAmt=saturate(GWControl.y*(.06+.94*gwOpen));
+    float gwRun=0.;
+    [branch] if(gwNear>0. && GWControl.z>1.5)
+    {
+        float2 a=GWPos.xy-GWRunoff.xy,b=GWPos.xy-GWRunoffB.xy;
+        float2 age=GWTime-GWDripTime.xy;
+        float2 h=abs(GWPos.zz-float2(GWRunoff.z,GWRunoffB.z));
+        float2 soak=exp(-float2(dot(a,a),dot(b,b))*.00041)*(1.-smoothstep(3.,13.,age))*(1.-smoothstep(6.,24.,h));
+        gwRun=max(soak.x,soak.y);
+    }
+    float low=saturate(GW_LOW);
+    float pocket=gw.basin(GWPos.xy);
+    float fill=.66*pocket+.34*low+.18*gwRun+.06*GW_EDGE;
+    float sheet=smoothstep(.858-.374*gwAmt,.928-.374*gwAmt,fill)*smoothstep(.05,.38,gwAmt);
+    sheet*=GW_TOP*(1.-smoothstep(13300.,16000.,gwRange));
+    float2 ripples=0.;
+    [branch] if(gwNear>0. && sheet>.015)
+    {
+        float rain=GWControl.x*gwOpen;
+        if(rain>.01)ripples=gw.rain(GWPos.xy,GWTime,rain);
+        if(rain>.54 && GWControl.z>2.5)
+            ripples+=gw.rain(float2(GWPos.y,-GWPos.x)*1.27+30.,GWTime+.53,rain-.27).yx*float2(-1.,1.);
+        if(GWControl.z>1.5)
+        {
+            ripples+=gw.impulse(GWPos,GWFootA,GWTime-GWSteps.x)+gw.impulse(GWPos,GWFootB,GWTime-GWSteps.y);
+            ripples+=gw.impulse(GWPos,GWRunoff,GWTime-GWDripTime.x)*.51+gw.impulse(GWPos,GWRunoffB,GWTime-GWDripTime.y)*.51;
+        }
+    }
+    float2 gust=.013*GWControl.x*gwMid*sin(GWPos.xy*.16+GWTime*float2(4.4,-3.3));
+    OutNormal=normalize(lerp(OutNormal,float3(0.,0.,1.),.88*sheet)+float3(gust+gwNear*ripples,0.)*sheet);
+    OutRough=lerp(OutRough,.126+.048*GWControl.x+.055*(1.-gwMid),sheet);
+    OutSpec=lerp(OutSpec,.286,sheet*.93);
+    GW_COLOR*=1.-.147*sheet-.065*gwAmt*low;
+}

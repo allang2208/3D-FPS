@@ -1,0 +1,26 @@
+// HM_PLAN_A19. Restrict garden patina to the surface. The underground book plinth uses the same limestone.
+float a19Garden=smoothstep(-12.,2.,P.z);
+float a19Base=1.-smoothstep(22.,192.,P.z);
+float a19Side=(P.x+P.y*.921)*.005;
+float2 a19ST=float2(a19Side+P.z*.00021,P.z*.005+(P.y-P.x)*.00048);
+#if PIXELSHADER && !RAYHITGROUPSHADER
+float3 a19Stone=Texture2DSample(A19Rock,A19RockSampler,a19ST).rgb;
+float a19Rough=Texture2DSample(A19RockR,A19RockSampler,a19ST).r;
+float3 a19Normal=UnpackNormalMap(Texture2DSample(A19RockN,A19RockSampler,a19ST));
+#else
+float3 a19Stone=Texture2DSampleLevel(A19Rock,A19RockSampler,a19ST,2.).rgb;
+float a19Rough=Texture2DSampleLevel(A19RockR,A19RockSampler,a19ST,2.).r;
+float3 a19Normal=float3(0.,0.,1.);
+#endif
+float a19L=dot(a19Stone,float3(.2126,.7152,.0722));
+float a19Pool=saturate((.64*a19Base+.21*streak+.28*(1.-hitH)+.18*(1.-finalAO)+.12*Wet));
+float a19Moss=smoothstep(.50,.89,a19Pool+.28*(a19Stone.g-a19Stone.r)-.45*a19L)*a19Garden;
+float a19Rain=smoothstep(.69,.96,streak+.18*(1.-finalAO))*(.13+.19*Wet)*a19Garden;
+float3 a19Grey=lerp(a19Stone,a19L.xxx,.48)*float3(.67,.84,.72);
+float3 a19Verdigris=a19L*float3(.41,.72,.37)*.84+float3(.003,.006,.004);
+float a19Erosion=saturate((1.-hitH)*.24+edgeWear*.26)*a19Garden;
+col=lerp(col,a19Grey*finalAO,a19Erosion);
+col=lerp(col,a19Verdigris*finalAO,a19Moss*.77)*(1.-a19Rain);
+col+=float3(.013,.011,.008)*edgeWear*a19Garden*(1.-a19Moss);
+rgh=lerp(rgh,clamp(.39+.54*a19Rough-.23*Wet,.24,.91),saturate(a19Moss+a19Erosion));
+outN=normalize(outN+float3(a19Normal.xy,0.)*(a19Moss*.26+a19Erosion*.22));

@@ -1,4 +1,5 @@
 #include "FluidPresentationSubsystem.h"
+#include "../Water/WaterLocalView.h"
 #include "WeatherRainGust.h"
 #include "RiverPilotFXSubsystem.h"
 #include "../FPSWeatherManager.h"
@@ -110,7 +111,7 @@ int32 UFluidPresentationSubsystem::AllocateDetail(const FVector& Position,int32 
 {
     if(!bReady||Requested<=0)return 0;
     if(!bHasView)
-        if(auto* PC=GetWorld()->GetFirstPlayerController())
+        if(auto* PC=WaterLocalView::Controller(GetWorld()))
         {FRotator Rotation;PC->GetPlayerViewPoint(Eye,Rotation);bHasView=true;}
     if(!bHasView)return 0;
     const float Distance=FVector::Distance(Position,Eye);
@@ -183,10 +184,21 @@ void UFluidPresentationSubsystem::UpdateWalker(FWalker& Walker)
     ACharacter* Character=Walker.Character.Get();
     if(!Character||Character->IsHidden())return;
     if(Character->GetMesh()&&Character->GetMesh()->IsSimulatingPhysics())RegisterWaterBody(Character->GetMesh());
-    // The local player's audio stride already supplies exact step events.
-    if(Character->IsLocallyControlled()&&Character->FindComponentByClass<UFPSFootstepAudioComponent>())return;
     const FVector Position=Character->GetActorLocation();
-    if(!bHasView||FVector::DistSquared(Position,Eye)>FMath::Square(4000.f)){Walker.Initialized=false;return;}
+    const double ViewDistanceSq=FVector::DistSquared(Position,Eye);
+    if(!bHasView||ViewDistanceSq>FMath::Square(4000.f)){Walker.Initialized=false;return;}
+    // FootstepAudio already emits replicated pawns' contacts up to its own
+    // 24 m listener limit. Keep the cheaper fallback outside that range.
+    if(Character->IsLocallyControlled()||ViewDistanceSq<=FMath::Square(2400.))
+    {
+        if(const auto* Steps=Character->FindComponentByClass<UFPSFootstepAudioComponent>();
+            Steps&&Steps->IsRegistered()&&Steps->IsComponentTickEnabled())
+        {
+            Walker.Initialized=false;
+            Walker.Stride=0.f;
+            return;
+        }
+    }
     auto* Move=Character->GetCharacterMovement();auto* Water=GetWorld()->GetSubsystem<URiverPilotFXSubsystem>();
     if(!Move||!Water)return;
     const FVector Feet=Position-FVector(0,0,Character->GetSimpleCollisionHalfHeight());
@@ -216,7 +228,7 @@ void UFluidPresentationSubsystem::Tick(float Delta)
     UpdateClock+=Delta;WindClock+=Delta;FurnaceClock+=Delta;
     if(UpdateClock<.025f)return;UpdateClock=0;
     bHasView=false;
-    if(auto* PC=GetWorld()->GetFirstPlayerController()){FRotator Rotation;PC->GetPlayerViewPoint(Eye,Rotation);bHasView=true;}
+    if(auto* PC=WaterLocalView::Controller(GetWorld())){FRotator Rotation;PC->GetPlayerViewPoint(Eye,Rotation);bHasView=true;}
     for(int32 I=0,Count=FMath::Min(8,WaterBodies.Num());I<Count&&!WaterBodies.IsEmpty();++I)
     {
         BodyCursor%=WaterBodies.Num();

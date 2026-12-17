@@ -1,0 +1,12 @@
+float3 c=HM41_TEX(Ivy,UV).rgb;
+float3 n=UnpackNormalMap(HM41_TEX(IvyN,UV));
+float grain=field.cloud(World.xy*.019+World.zz*.018);
+float woody=step(.5,Tag.x);
+float3 base=lerp(c*float3(.31,.49,.425),float3(.09,.063,.034),woody);
+OutNormal=normalize(float3(n.xy*.54,max(.63,n.z)));
+OutSpec=.335;
+OutRough=lerp(.489,.66,woody)-Wet*.11;
+OutAO=.89;
+OutMetal=0.;
+Glow=base*.043;
+return base*lerp(.69,1.16,grain);

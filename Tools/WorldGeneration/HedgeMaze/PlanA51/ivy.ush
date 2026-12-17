@@ -1,0 +1,27 @@
+// Albedo silhouettes are traced geometry. The petiole, folded midrib and
+// exposed tip carry different pigment and occlusion along the same blade.
+#if PIXELSHADER && !RAYHITGROUPSHADER
+float3 scan=Texture2DSample(Albedo,AlbedoSampler,UV).rgb;
+float3 normal=UnpackNormalMap(Texture2DSample(VeinAtlas,VeinAtlasSampler,UV));
+#else
+float3 scan=Texture2DSampleLevel(Albedo,AlbedoSampler,UV,1.).rgb;
+float3 normal=UnpackNormalMap(Texture2DSampleLevel(VeinAtlas,VeinAtlasSampler,UV,1.));
+#endif
+float stem=step(1.25,Organ.x);
+float tint=saturate(Organ.x);
+float openness=saturate(Organ.y);
+
+// Cool, deep older leaves carry the silhouette. Exposed tips catch a softer
+// chartreuse light. Stem and midrib use the same weather as the original wall.
+float young=smoothstep(.57,.958,openness);
+float3 tintOld=lerp(float3(.52,.80,1.03),float3(.99,1.30,1.18),tint);
+float3 tintNew=lerp(float3(1.05,1.68,1.30),float3(1.60,1.99,1.12),tint);
+float3 pigment=lerp(tintOld,tintNew,young);
+float3 leaf=(scan*pigment+float3(.0024,.0068,.0063))*(.57+.77*openness);
+float3 wood=lerp(float3(.014,.012,.009),float3(.056,.044,.028),openness);
+OutNormal=normalize(float3(normal.xy*lerp(.53,.06,stem),max(.65,normal.z)));
+OutAO=lerp(.48,.99,openness);
+OutRough=lerp(.704-.154*openness,.78,stem)-.104*Wet;
+OutSpec=lerp(.127+.078*young,.141,stem);
+OutSSS=leaf*lerp(float3(.47,.75,.64),float3(.80,1.08,.65),young)*(.49+.51*openness)*(1.-stem);
+return lerp(leaf,wood,stem)*(1.-.14*Wet);

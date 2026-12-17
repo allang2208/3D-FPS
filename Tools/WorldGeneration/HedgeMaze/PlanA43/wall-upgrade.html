@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>树篱迷宫 · 墙体升级计划</title>
+<style>
+:root{color-scheme:dark;--ink:#edf0e9;--muted:#afc0b9;--gold:#ebc988;--mint:#8fdfb7;--line:#344640;--warn:#ffa088}
+*{box-sizing:border-box}body{background:#101916;color:var(--ink);font:16px/1.7 system-ui,"Microsoft Yahei",sans-serif;margin:auto;max-width:1160px;padding:32px 4vw 60px}
+header,section{padding:16px 0 25px;border-bottom:1px solid var(--line)}h1,h2,h3{font-weight:550;line-height:1.35;margin:10px 0}h1{font-size:clamp(26px,4vw,38px)}h2{font-size:22px}h3{font-size:17px;color:var(--gold)}
+p{margin:9px 0;color:var(--muted)}strong{color:var(--ink)}small{font-size:13px;color:var(--gold);letter-spacing:.04em}a{color:var(--mint);text-underline-offset:.32em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}svg{width:100%;display:block;background:#0c1412;border:1px solid var(--line);border-radius:8px;margin:15px 0}svg text{font:14px system-ui,sans-serif;fill:#d4dfd8}svg .label{fill:var(--warn)}svg .fixed{fill:var(--mint)}
+table{width:100%;border-collapse:collapse}td,th{vertical-align:top;text-align:left;padding:13px 10px 13px 0;border-bottom:1px solid #283b34}td{color:var(--muted)}th{color:var(--ink)}.num{color:var(--gold);white-space:nowrap}label{display:inline-flex;gap:10px;align-items:center}input{accent-color:var(--mint);max-width:35vw;width:235px}output{color:var(--mint);font-weight:600}footer{color:var(--muted);margin-top:20px;font-size:14px}
+@media(max-width:720px){.grid{grid-template-columns:1fr;gap:8px}body{font-size:14px}td,th{padding-right:6px}h2{font-size:19px}}
+</style>
+<header><small>FPSGAME　/　树篱迷宫　/　墙体升级提案　·　待制作</small>
+<h1>先封住门侧，再把叶幕连成片</h1>
+<p>本轮正式使用 V43 调色和枯黄落叶。下列图形用于说明下一版的结构与参数，当前游戏墙体仍为 V42。</p>
+<p><a href="F:/FPSGAMEData/ArtReviews/HedgeMaze/20261216-PlanA39/06_Gate.png">Blender 母版正视</a>　·　<a href="F:/FPSGAMEData/ArtReviews/HedgeMaze/20261216-PlanA41/Centered/07_Header.png">V41 门顶参考</a>　·　<a href="../PlanA42/README.md">现有制作入口</a></p></header>
+<section><h2>01　门侧、转角和墙板交界</h2>
+<p>从门心沿墙向外量，现有拱门侧面约覆盖 2.5 至 3.225 米，通用门侧面覆盖 2.476 至 3.244 米，直墙从 3.20 米起接入。部分区域可能同时出现三层几乎平行的表面。墙面边缘还向通道外伸 15.7 厘米，直角交接时两片平面各自停在原墙边线，可能露出侧边。实际缺口宽度需结合现场位置确认。</p>
+<div class="grid">
+<div><h3>现有平面关系 · 重叠风险</h3>
+<svg viewBox="0 0 460 241" aria-label="门侧三层面沿墙重叠示意图">
+<rect x="111" y="18" width="331" height="87" fill="#324139"/>
+<path d="M111 18V105H442" fill="none" stroke="#82948a" stroke-dasharray="4 4"/>
+<text x="282" y="51">墙芯</text><text x="16" y="55">门洞</text>
+<path d="M78 22V106" stroke="#e6ba80" stroke-width="6"/>
+<rect x="111" y="107" width="215" height="52" fill="#df6541" opacity=".19"/>
+<path d="M102 123H337 M112 137H331 M322 148H441" stroke-width="6" fill="none" stroke-linecap="round" stroke="#f6967d"/>
+<path d="M100 109L83 124" stroke="#f9b083" stroke-dasharray="3 4"/>
+<text x="11" y="151" class="label">露边风险</text>
+<text class="label" x="151" y="185">门肩与端面重复覆盖</text><text x="19" y="221">为了看清关系，图中将重合面分开展示</text>
+</svg></div>
+<div><h3>目标平面关系 · 单一外表面</h3>
+<svg viewBox="0 0 460 241" aria-label="门侧统一曲面与直墙相接的示意图">
+<rect x="111" y="18" width="331" height="87" fill="#324139"/>
+<path d="M111 18V105H442" fill="none" stroke="#82948a" stroke-dasharray="4 4"/>
+<text x="282" y="51">保留墙芯和碰撞</text><text x="16" y="55">门洞</text>
+<path d="M78 22V108 Q78 143 112 143H321H442" fill="none" stroke-width="7" stroke="#83dcb0" stroke-linejoin="round"/>
+<circle cx="321" cy="143" r="6" fill="#f8d490"/>
+<path d="M320 107V180" stroke-dasharray="4 4" stroke="#f8d490"/>
+<text x="24" y="179" class="fixed">转角回包</text><text x="194" y="201" class="fixed">3.20 米交界共用边线</text>
+</svg></div></div>
+<p><strong>先做标准门、封顶藤门、内角和外角四个样件。</strong>门洞内侧与墙面连成一件，拱门套件拥有门肩区域，直墙从同一条边线起接。普通门保持原开口，T3 和 T6 保留原有封顶。独立的背衬只向墙芯内退，避开栅门升降、灯架和通行空间。</p>
+<p>直墙、丁字口、十字路口、侧门和固定区异形短墙都从同一截面生成端点、法线和切线。角部按格点和朝向只生成一次。近景先看没有叶片遮挡的接缝，再装上叶层。</p></section>
+<section><h2>02　让墙冠形成连续的高低轮廓</h2>
+<p>让顶部短叶簇承担连续轮廓，让长藤只出现在局部。现在额外顶芽由两格选一格后再抽取，部分区域还会跳过整组叶幕。建议独立计算顶部覆盖率，保留长藤之间的留白。</p>
+<label>拟定墙冠覆盖率 <input type="range" min="70" max="96" value="88" id="cover"><output id="read">88%</output></label>
+<svg id="profile" viewBox="0 0 940 218" aria-label="叶冠密度可调侧视示意图"><rect x="18" y="87" width="904" height="115" rx="2" fill="#203a2b"/>
+<path d="M18 87H922" stroke="#afbea1" stroke-dasharray="4 5"/>
+<g id="leaves"></g><text x="20" y="24">立面示意　·　滑块只改变本页图形</text></svg>
+<p>建议先做 85% 至 92% 的轮廓覆盖，按沿墙方向可见的顶部枝叶投影占比计算。每段 3.2 米使用前后错开的短叶簇，约高出墙顶 12 至 36 厘米，少量新梢可到 48 厘米。长垂藤沿 6 至 12 米的墙段形成疏密变化，转角和门柱附近保留轮廓，减少整齐排队的枝条。所有数值均为首版设计目标。</p>
+</section>
+<section><h2>03　从 Blender 直接带入哪些内容</h2>
+<table><tr><th>内容</th><th>制作方法</th></tr>
+<tr><td>枝叶几何</td><td>从 V39 的完整场景读取枝干、连片叶簇、叶柄、UV、顶点法线、材质分区和摆放矩阵。先取一段完整墙面作为对照，再提取整片组合，避免逐叶打散或裁断枝干。</td></tr>
+<tr><td>材质</td><td>把 Cycles 的三维程序噪声、叶脉、暗腔与湿度遮罩烘成可重复采样的贴图。保留底色、切线法线、粗糙度和 AO 独立通道，不把固定机位下的太阳、火光、雾和阴影烘进底色。UE 继续使用实时灯光及天气。</td></tr>
+<tr><td>随机生成</td><td>记录门、角和墙冠的局部锚点，用墙段长度、朝向和种子选组合。入口地图和随机生成器共用一套件。近处保留单叶轮廓，远处分级合并枝叶，保持连续墙底和墙冠。</td></tr>
+</table></section>
+<section><h2>04　交付顺序</h2><table>
+<tr><th>阶段</th><th>主交付</th><th>计划对比项</th></tr>
+<tr><td class="num">P0</td><td>接缝与门套</td><td>从房间侧、走廊侧和贴墙斜视看同一门肩。关掉装饰叶仍无透光、穿面和闪烁。</td></tr>
+<tr><td class="num">P1</td><td>一段完整母版墙</td><td>同光照比较整片叶幕、近景叶脉与枝叶根部。门洞仍有清晰剪影。</td></tr>
+<tr><td class="num">P2</td><td>墙冠和变体</td><td>逆光仰视看高低变化，跨几段墙无长直线、重复尖刺和突然消失。</td></tr>
+<tr><td class="num">P3</td><td>全迷宫推广</td><td>覆盖入口、普通房、封顶房、转角和分支通道。保留通行、栅门与碰撞，记录主机位帧耗、实例数和显存变化。</td></tr>
+</table><p>以上各项为后续制作和对比建议，本页没有改动墙体，也未执行这些测试。</p></section>
+<footer>方向依据　<a href="../PlanA41/export.py">拱门及门肩几何</a>　·　<a href="../PlanA42/export.py">通高墙和回转面</a>　·　<a href="../../../../Source/FPSGAME/Dungeons/HedgeMazeGardenArt.h">叶幕布置</a>　·　<a href="../../../../Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.cpp">房间与门位</a></footer>
+<script>
+const cover=document.querySelector('#cover'),read=document.querySelector('#read'),leaves=document.querySelector('#leaves');
+function render(){let seed=38821;const r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+read.textContent=cover.value+'%';let v='';
+for(let layer=0;layer<2;layer++)for(let i=0;i<87;i++){
+const x=24+i*10.3+r()*4,h=11+r()*19+6*Math.sin(i*.34),k=r(),b=45+41*Math.sin(i*.105+1)+r()*12;
+const visible=k<Number(cover.value)/100-(layer ? .08 : .20);
+v+='<g opacity="'+(visible?1:0)+'">';
+let y=88-h+layer*10;
+v+='<path d="M'+x+' 95 q-9 -'+h*.5+' 1 -'+h+'" stroke="#5c7043" fill="none"/>';
+for(let j=0;j<10;j++){const cy=y+j*(h+Math.max(5,b*(.67+r()*.3)))/10,xx=x+(r()-.5)*15;
+v+='<ellipse cx="'+xx+'" cy="'+cy+'" rx="'+(3.5+r()*3)+'" ry="'+(6+r()*6)+'" fill="'+(j<2?['#709056','#597c48','#77915b']:['#2e5438','#366448','#203c32','#2f513e'])[Math.floor(r()*(j<2?3:4))]+'" transform="rotate('+(r()*88-44)+' '+xx+' '+cy+')"/>'}
+v+='</g>'}
+leaves.innerHTML=v}
+cover.addEventListener('input',render);render();
+</script></html>

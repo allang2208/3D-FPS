@@ -1,0 +1,59 @@
+// HM36 finishes. Use the authored per-face metre UV and continuous local coordinates.
+int id=(int)floor(Finish.x+.06);
+float3 p=float3(LocalXY, Finish.y);
+float2 xy=UV*(id<5 ? 1.02 : 1.79);
+#if PIXELSHADER && !RAYHITGROUPSHADER
+float2 dx=ddx(xy),dy=ddy(xy);
+#define HM47FETCH(T) Texture2DSampleGrad(T,T##Sampler,xy,dx,dy)
+#else
+#define HM47FETCH(T) Texture2DSampleLevel(T,T##Sampler,xy,1.)
+#endif
+float3 shade;
+OutNormal=float3(0.,0.,1.);
+OutAO=1.;
+OutMetal=0.;
+OutRough=.6;
+[branch] if(id<5)
+{
+    float3 s=HM47FETCH(Stone).rgb;
+    float3 n=UnpackNormalMap(HM47FETCH(StoneN));
+    float grain=saturate(dot(s,float3(.68,1.22,.31)));
+    if(id==4)
+    {
+        float3 v=p*float3(4.24,4.8,2.31);
+        float field=sin(v.x+sin(v.z*.63))+cos(v.y-v.z*.86+.17*sin(v.x*3.1))+sin(v.z+.23*sin(v.y*5.));
+        float quartz=1.-smoothstep(.005,.043,abs(field+.35+.12*(grain-.5)));
+        float bands=.5+.5*cos(2.1*field);
+        shade=lerp(float3(.006,.009,.013),float3(.025,.029,.036),.48*bands+.52*grain);
+        shade+=float3(.127,.11,.086)*quartz*(.29+.71*grain);
+        OutNormal=normalize(float3(n.xy*.078,1.));
+        OutRough=.18+.156*grain+.13*quartz+.09*smoothstep(4.72,4.91,p.z)-.052*Wet;
+        OutMetal=.095;
+    }
+    else
+    {
+        float3 tint=id==0?float3(.84,.85,.81):id==1?float3(.67,.735,.72):id==2?float3(.95,.91,.8):float3(.24,.255,.21);
+        float moss=(1.-smoothstep(.0,.46,p.z))*smoothstep(.27,.87,grain+.18*sin(11.*p.x+3.*p.y));
+        shade=s*tint*lerp(float3(.98,.98,.98),float3(.45,.57,.41),moss);
+        OutNormal=normalize(float3(n.xy*.79,n.z));
+        OutRough=clamp(.52+.266*grain-Wet*.238,.285,.87);
+        OutAO=id==3?.61:.96;
+    }
+}
+else
+{
+    float3 s=HM47FETCH(Brass).rgb;
+    float3 n=UnpackNormalMap(HM47FETCH(BrassN));
+    float3 orm=HM47FETCH(BrassPack).rgb;
+    float age=id==7?.062:id==8?.43:id==6?.32:.19;
+    float mottling=.16*sin(13.*p.z+7.*p.y)*sin(11.*p.x-17.*p.y)+.49*orm.g+.34*(1.-s.r);
+    float oxide=smoothstep(.616-age*.34,.753-age*.42,mottling)*.89;
+    shade=lerp(s*float3(.87,.84,.7)*(1.22-age),float3(.023,.063,.052),oxide);
+    OutNormal=normalize(float3(n.xy*.47,n.z));
+    OutMetal=saturate((id==7?.91:.83)-oxide*.52);
+    OutRough=clamp(.19+age*.37+mottling*.266+oxide*.37-Wet*.145,.17,.88);
+    OutAO=lerp(.65,1.,orm.r);
+    if(id==9){shade=float3(.008,.007,.004);OutRough=.75;OutMetal=.2;}
+}
+#undef HM47FETCH
+return shade*(1.-.095*Wet);

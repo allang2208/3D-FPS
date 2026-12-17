@@ -1,0 +1,60 @@
+// UV1 tags are constant per complete sprig/bunch, never per fragment. No temporal dithering.
+float a19Id=floor(Tag.x);
+float a19Choice=frac(Seed*.991+frac(a19Id*.618033989));
+float a19Variation=frac(Seed*.887+a19Id*.41421);
+float a19Rain=saturate(Wet);
+float a19On=1.;
+#if PIXELSHADER && !RAYHITGROUPSHADER
+float4 a19Sample=Texture2DSample(Albedo,AlbedoSampler,UV);
+float3 a19N=UnpackNormalMap(Texture2DSample(NMap,NMapSampler,UV));
+float3 a19R=Texture2DSample(RMap,RMapSampler,UV).rgb;
+#else
+float4 a19Sample=Texture2DSampleLevel(Albedo,AlbedoSampler,UV,1.);
+float3 a19N=UnpackNormalMap(Texture2DSampleLevel(NMap,NMapSampler,UV,1.));
+float3 a19R=Texture2DSampleLevel(RMap,RMapSampler,UV,1.).rgb;
+#endif
+float3 a19RGB=a19Sample.rgb;
+float a19Y=dot(a19RGB,float3(.2126,.7152,.0722));
+float a19Rough=a19R.r;
+float a19Alpha=1.;
+float3 a19SSS=0.;
+#if A19_TYPE == 1 || A19_TYPE == 2
+  #if PIXELSHADER && !RAYHITGROUPSHADER
+    a19Alpha=Texture2DSample(Cutout,CutoutSampler,UV).r;
+  #else
+    a19Alpha=Texture2DSampleLevel(Cutout,CutoutSampler,UV,1.).r;
+  #endif
+#endif
+#if A19_TYPE == 1
+  // Dried leaves. Retain vein contrast but suppress orange under warm sconces.
+  a19On=step(.41,a19Choice);
+  a19RGB=lerp(a19Y.xxx,a19RGB,.58)*lerp(float3(.54,.52,.42),float3(.89,.74,.52),a19Variation);
+  a19Rough=clamp(.28+.61*a19Rough,.57,.90);
+#elif A19_TYPE == 2
+  // Vine. Partial lengths near the gate shoulders, longer cascades on the parapet.
+  a19On=step(a19Id<3.5?.68:.36,a19Choice);
+  a19RGB=lerp(a19Y.xxx,a19RGB,.50)*float3(.25,.43,.29)*lerp(.76,1.12,a19Variation);
+  a19Rough=clamp(.30+.59*a19Rough,.59,.89);
+  a19SSS=a19RGB*.23;
+#elif A19_TYPE == 3
+  a19On=step(.32,a19Choice);
+  a19Alpha=a19Sample.a;
+  float a19High=smoothstep(770.,981.,P.z);
+  a19RGB=lerp(a19Y.xxx,a19RGB,.64)*lerp(float3(.76,1.22,.85),float3(1.33,1.62,.98),a19High);
+  a19RGB*=lerp(.74,1.24,a19Variation);
+  a19Rough=clamp(a19R.g,.52,.89);
+  a19SSS=a19RGB*.30;
+#else
+  // Three exclusive growth patterns at HubSplit. No marking on other portals.
+  float2 a19Q=(P.xy-A19Center.xy)/max(A19Center.z,1.);
+  float2 a19Gate=a19Id<1.5?float2(2.,-4.):(a19Id<2.5?float2(4.,0.):float2(2.,4.));
+  a19On=1.-step(1.30,distance(a19Q,a19Gate));
+  a19RGB=lerp(a19RGB,a19Y.xxx,.27)*float3(.74,.71,.64);
+  a19Rough=clamp(a19R.g,.49,.89);
+#endif
+OutOpacity=a19Alpha*a19On;
+OutNormal=normalize(float3(a19N.xy*.84,max(.24,a19N.z)));
+OutRough=lerp(a19Rough,max(.27,a19Rough*.61),a19Rain*.87);
+OutSpec=lerp(.20,.38,a19Rain);
+OutSSS=a19SSS;
+return saturate(a19RGB*(1.-.23*a19Rain));

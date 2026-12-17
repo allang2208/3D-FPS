@@ -7,6 +7,8 @@ description: FPSGAME 对话收尾全景自检、联机排雷、性能优化与 U
 
 **第一条　FPSGAME 文件落盘与引用路径。** 新建任务、接手已有功能或直接调用领域技能，都先从[制作目录与功能索引](../../Docs/Production/README.md)找到该功能的正式入口，再按[工程存储规则第 4.1 节](../../WORKFLOW.md#41-存储分配与文件操作边界)确定制作源、正式输出和工作文件的位置。游戏内项目资产使用 `/Game/...` 包名，制作脚本从工程根或已配置的源目录拼接相对路径。交付时在同一功能条目登记实际位置和恢复版本。新建或更新本项目的 `SKILL.md` 时，把这条规则保留为正文第一条。
 
+本工程实践见[随机场景的联机顺序、资产回读和统计口径](references/procedural-scene-readback.md)。
+
 完整工作规划、自主权衡边界、Nanite 决策规则与收尾排查清单统一维护于仓库快照：
 - 完整收尾工作流：[fpsgame-task-closeout-audit](../_shared/fpsgame-task-closeout-audit/SKILL.md)
 - UE 5.8 Nanite vs 多级 LOD 决策规则：[nanite-decision-rules.md](../_shared/fpsgame-task-closeout-audit/references/nanite-decision-rules.md)

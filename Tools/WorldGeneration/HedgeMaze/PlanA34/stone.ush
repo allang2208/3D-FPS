@@ -1,0 +1,25 @@
+// Linear output for the maze's Meshy stone families. Do not run on lantern glass.
+struct FCourtStone34
+{
+    float3 grade(float3 rgb, float wet, float3 localCm, out float finish)
+    {
+        const float3 w=float3(.2126,.7152,.0722);
+        float y=max(.0001,dot(w,rgb));
+        // A shallow toe for mortar and a rolled shoulder for the chalky bevels.
+        float value=.0115+.841*y/(1.+3.35*y);
+        float exposed=smoothstep(.011,.085,y);
+        float3 mineral=lerp(float3(1.06,1.,.94),float3(1.16,1.,.78),exposed);
+        float3 tint=lerp(y.xxx,rgb,.66)*mineral;
+        // The architecture stays mineral. Borrow the counter's hierarchy of dark seams,
+        // waxed mid-panels and warm, slightly smoother rubbed edges.
+        float contact=1.-smoothstep(3.,41.,localCm.z);
+        float cavity=1.-smoothstep(.009,.052,y);
+        float wear=smoothstep(.081,.194,y);
+        float grain=sin(dot(localCm,float3(.009,.013,.006))+cos(localCm.y*.023));
+        float level=(1.-.19*cavity)*(1.-.205*contact)*(1.+.105*wear+.038*grain);
+        tint*=lerp(float3(1.022,.988,.935),float3(1.041,1.006,.971),exposed);
+        finish=.066*cavity+.046*contact-.087*wear;
+        return tint*(value*level/max(.0001,dot(tint,w)))*(1.-.255*wet);
+    }
+};
+FCourtStone34 Limestone34;

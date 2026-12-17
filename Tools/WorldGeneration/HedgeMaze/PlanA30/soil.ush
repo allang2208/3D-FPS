@@ -1,0 +1,87 @@
+// HM_PLAN_A20_R2
+
+// V18 Pure Damp Dark Garden Nursery Soil (world-space dual-scale anti-tiling, ZERO stone paving!)
+float2 wpM = P.xy * 0.01;
+float2 uvWet = wpM / 1.45;
+float2 uvMud = float2(wpM.x * 0.81 - wpM.y * 0.59, wpM.x * 0.59 + wpM.y * 0.81) / 1.18 + float2(0.37, 0.19);
+float2 uvFor = float2(wpM.x * 0.52 + wpM.y * 0.85, -wpM.x * 0.85 + wpM.y * 0.52) / 1.32 + float2(0.11, 0.63);
+
+#if PIXELSHADER && !RAYHITGROUPSHADER
+float3 wBC  = Texture2DSample(WetBC,  WetBCSampler, uvWet).rgb;
+float3 wN   = UnpackNormalMap(Texture2DSample(WetN, WetBCSampler, uvWet));
+float3 wARH = Texture2DSample(WetARH, WetBCSampler, uvWet).rgb;
+float3 mBC  = Texture2DSample(MudBC,  WetBCSampler, uvMud).rgb;
+float3 mN   = UnpackNormalMap(Texture2DSample(MudN, WetBCSampler, uvMud));
+float3 mARH = Texture2DSample(MudARH, WetBCSampler, uvMud).rgb;
+float3 fBC  = Texture2DSample(ForBC,  WetBCSampler, uvFor).rgb;
+float3 fN   = UnpackNormalMap(Texture2DSample(ForN, WetBCSampler, uvFor));
+#else
+float3 wBC  = Texture2DSampleLevel(WetBC,  WetBCSampler, uvWet, 0.0).rgb;
+float3 wN   = UnpackNormalMap(Texture2DSampleLevel(WetN, WetBCSampler, uvWet, 0.0));
+float3 wARH = Texture2DSampleLevel(WetARH, WetBCSampler, uvWet, 0.0).rgb;
+float3 mBC  = Texture2DSampleLevel(MudBC,  WetBCSampler, uvMud, 0.0).rgb;
+float3 mN   = UnpackNormalMap(Texture2DSampleLevel(MudN, WetBCSampler, uvMud, 0.0));
+float3 mARH = Texture2DSampleLevel(MudARH, WetBCSampler, uvMud, 0.0).rgb;
+float3 fBC  = Texture2DSampleLevel(ForBC,  WetBCSampler, uvFor, 0.0).rgb;
+float3 fN   = UnpackNormalMap(Texture2DSampleLevel(ForN, WetBCSampler, uvFor, 0.0));
+#endif
+
+// Multi-scale world organic breakup
+float nMac = 0.5 + 0.5 * sin(wpM.x * 0.63 + wpM.y * 0.49) * cos(wpM.y * 0.77 - wpM.x * 0.41);
+float nMid = 0.5 + 0.5 * sin(wpM.x * 1.95 - wpM.y * 1.67 + nMac * 2.1);
+
+float hMound   = saturate(VC.r); // 0 = low damp soil furrow, 1 = raised soil mound top
+float edgeMoss = saturate(VC.g); // 1 near granite curb perimeter
+float furrowAO = saturate(VC.b);
+
+// Calibrate warm dark rich peat-loam (visible earthy chocolate-brown soil contrasting crisply against cool grey granite curbs!)
+float3 wetSoil = wBC * float3(0.76, 0.63, 0.50);
+float3 mudLoam = mBC * float3(0.86, 0.70, 0.56);
+float3 humusC  = fBC * float3(0.66, 0.58, 0.45);
+
+// Blend damp peat in furrows -> clumpy garden loam on mounds -> pure WORLD-SPACE organic humus & moss patches (ZERO tile-border stripes!)
+float loamW  = smoothstep(0.16, 0.82, hMound * 0.72 + nMid * 0.42 + (mARH.b - wARH.b) * 0.25);
+float humusW = smoothstep(0.35, 0.86, nMac * 0.65 + nMid * 0.35) * 0.44;
+
+float3 col = lerp(wetSoil, mudLoam, loamW);
+col = lerp(col, humusC, humusW);
+// Organic world-space damp moss patches (independent of tile UV edges -> 100% seamless across multi-cell nurseries!)
+float mossPatch = smoothstep(0.62, 0.94, nMac * 0.58 + nMid * 0.42) * (1.0 - hMound * 0.45);
+col = lerp(col, col * float3(0.56, 0.90, 0.58) + float3(0.010, 0.024, 0.012), mossPatch * 0.36);
+col *= lerp(0.84, 1.16, nMac) * lerp(0.72, 1.06, furrowAO);
+
+float3 nrm = normalize(lerp(lerp(wN, mN, loamW), fN, humusW * 0.65));
+float  ao  = lerp(wARH.r, mARH.r, loamW) * lerp(0.65, 1.0, furrowAO);
+float  rgh = lerp(clamp(wARH.g * 0.88, 0.42, 0.82), clamp(mARH.g * 0.96, 0.58, 0.90), loamW);
+
+// Dampen low soil furrows & weather rain response
+float dampF = saturate((1.0 - hMound) * 0.45 + saturate(Wet) * 0.75);
+col *= lerp(1.0, 0.66, dampF * 0.58);
+rgh  = lerp(rgh, clamp(rgh * 0.52, 0.22, 0.58), dampF * 0.72);
+
+float humic=smoothstep(.21,.79,nMac*.53+nMid*.47);
+col=lerp(col,dot(col,float3(.2126,.7152,.0722))*float3(.81,.95,.87),.22+.21*humic);
+col*=lerp(.92,1.15,humic);
+rgh=lerp(rgh,.72,.15);
+// World-oriented grain and dark, damp pockets continue through rotated nursery blocks.
+float grit24=saturate(.56*wARH.b+.44*mARH.b);
+float valley24=(1.-smoothstep(.22,.78,hMound))*(.47+.53*(1.-grit24));
+float scatter24=smoothstep(.24,.76,grit24+.15*(humic-.5));
+col=lerp(col,col*float3(.78,.86,.89),.47+.38*valley24);
+col*=lerp(.82,1.13,scatter24)*(1.-.13*valley24);
+rgh=clamp(rgh+.068*scatter24-.113*valley24,.34,.95);
+ao*=1.-.14*valley24;
+float3 soilBase=normalize(BedUp);
+float2 g1=float2(.81*mN.x+.59*mN.y,-.59*mN.x+.81*mN.y);
+float2 g2=float2(.52*fN.x-.85*fN.y,.85*fN.x+.52*fN.y);
+float2 detail24=lerp(lerp(wN.xy,g1,loamW),g2,humusW*.65);
+OutNormal=normalize(soilBase+float3(1.39*detail24,0.));
+OutRough  = saturate(rgh);
+OutSpec   = lerp(0.22, 0.42, dampF);
+OutAO     = saturate(ao);
+// HM30. The clock fades out at night. No emissive fill or camera exposure change.
+float Dusk30=smoothstep(16.,17.85,GardenHour)*(1.-smoothstep(18.55,20.,GardenHour));
+float low30=1.-smoothstep(.028,.111,dot(col,float3(.2126,.7152,.0722)));
+float fill30=Dusk30*low30*(.85+.15*valley24);
+OutAO=lerp(OutAO,1.,fill30*.24);
+return col*(1.+fill30*float3(.32,.348,.355));

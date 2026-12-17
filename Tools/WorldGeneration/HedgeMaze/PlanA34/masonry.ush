@@ -1,0 +1,5 @@
+float rain34=saturate(Wet);
+float finish34=0.;
+float3 stone34=Limestone34.grade(Paint.rgb,rain34,LocalCm,finish34);
+OutRough=clamp(OldR+finish34-.31*rain34,.29,.94);
+return stone34;

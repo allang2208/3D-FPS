@@ -1,0 +1,31 @@
+// UV0 is true-scale box projection. UV1/UV2 contain linear pigments and a discrete surface family.
+#if PIXELSHADER && !RAYHITGROUPSHADER
+float3 stone=Texture2DSample(Scan,ScanSampler,UV).rgb;
+float3 bump=UnpackNormalMap(Texture2DSample(NMap,NMapSampler,UV));
+float4 orm=Texture2DSample(PackedMap,PackedMapSampler,UV);
+float3 detail=Texture2DSample(Scan,ScanSampler,UV*3.81+.378).rgb;
+#else
+float3 stone=Texture2DSampleLevel(Scan,ScanSampler,UV,1).rgb;
+float3 bump=UnpackNormalMap(Texture2DSampleLevel(NMap,NMapSampler,UV,1));
+float4 orm=Texture2DSampleLevel(PackedMap,PackedMapSampler,UV,1);
+float3 detail=Texture2DSampleLevel(Scan,ScanSampler,UV*3.81+.378,2).rgb;
+#endif
+float3 pigment=float3(Tint.xy,Profile.x);
+float code=round(Profile.y);
+bool copper=(code==1||code==2);
+bool leaf=code==3;
+float fine=dot(detail,float3(.28,.57,.15));
+float grain=dot(stone,float3(.28,.57,.15));
+float pits=smoothstep(.10,.41,.83*grain+.17*fine);
+float tide=1-smoothstep(-31.,-15.,LocalCm.z+12.*(grain-.24));
+float damp=saturate(.81*tide+Wet*.50+.18);
+float3 c=pigment*clamp(.53+1.48*grain+.39*fine,.54,1.38);
+if (copper) c=lerp(c,float3(.036,.104,.081),saturate((.21-grain)*4.3));
+else if(!leaf && code!=6) c=lerp(c,float3(.046,.066,.026),saturate((.21-grain)*3.18+.29*tide));
+c*=lerp(.65,1.035,pits)*lerp(1.,.78,damp);
+OutNormal=normalize(float3(bump.xy*(leaf?.11:(copper?.24:.64)),max(.36,bump.z)));
+OutRough=leaf?.63:saturate((copper?.33:.52)+.24*(orm.r-.48)-.21*damp+.093*(1-pits));
+OutSpec=copper?.49:.33;
+OutMetal=copper?lerp(.29,.83,pits):0.;
+OutAO=lerp(.68,1.,saturate(orm.b));
+return max(c,.003);

@@ -4,6 +4,7 @@
 #include "Dungeons/DungeonRoomSubsystem.h"
 #include "FPSUDSBridgeComponent.h"
 #include "WeatherSurfaceComponent.h"
+#include "Water/GardenWeather.h"
 #include "WeatherViewEffectsComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "GameFramework/GameStateBase.h"
@@ -398,7 +399,8 @@ void AFPSWeatherManager::UpdatePlayerFollowing()
 
 void AFPSWeatherManager::UpdateShelter(float DeltaSeconds)
 {
-    if(UDungeonRoomSubsystem::IsDungeonPawn(UGameplayStatics::GetPlayerPawn(this,0)))
+    // Open-air maze courts share the dungeon gameplay flag with the covered crypt.
+    if(UDungeonRoomSubsystem::IsDungeonPawn(UGameplayStatics::GetPlayerPawn(this,0))&&!GardenWeather::IsMaze(GetWorld()))
     {ShelterAmount=ShelterTarget=1.f;return;}
     // Probe at a coarse rate, but integrate the measured exposure every frame.
     ShelterAmount = FMath::Lerp(ShelterAmount, ShelterTarget, 1.f-FMath::Exp(-DeltaSeconds*4.f));
@@ -424,7 +426,8 @@ void AFPSWeatherManager::UpdateShelter(float DeltaSeconds)
         Params.AddIgnoredActor(Pawn);
     }
     const bool bSheltered = GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params);
-    ShelterTarget = bSheltered ? 1.0f : 0.0f;
+    const float Sky=bSheltered?GardenWeather::Permeability(Hit.GetComponent()):1.f;
+    ShelterTarget = 1.f-FMath::Min(Sky,SurfaceEffects->VisualPermeability(Start));
 }
 
 void AFPSWeatherManager::AdvanceNaturalClock(float DeltaSeconds)

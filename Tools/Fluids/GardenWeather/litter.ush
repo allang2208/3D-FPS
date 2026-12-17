@@ -1,0 +1,27 @@
+float d=distance(P,Eye);
+[branch] if(Control.z<.5 || d>8000. || Tag.x>1.5 || Pigment.x>1.5)return 0.;
+float age=Tag.y;
+float exposed=saturate(Tag.x);
+float id=frac(age*27.531+Pigment.x*15.931);
+float loose=smoothstep(.59,.85,id);
+float k=1.-smoothstep(3000.,3950.,d);
+float gust=max(0.,sin(dot(P.xy,float2(.011,-.005))-2.23*T+id*6.283));
+float wet=Control.y;
+float2 xy=Air.xy*(.18+1.84*Air.z)*gust*loose*(1.-.94*wet);
+float z=loose*(.35+1.08*Air.z)*gust*(1.-wet)-min(.68,.74*exposed)*wet;
+[branch] if(k>0.)
+{
+    float3 shoe=lerp(Foot,Other,Times.z);
+    float2 v=P.xy-shoe.xy;float r=length(v);
+    float a=T-lerp(Times.x,Times.y,Times.z);
+    if(a>=0.&&a<.91&&r<57.&&abs(P.z-shoe.z)<35.)
+    {
+        float push=sin(3.141593*a/.91)*(1.-smoothstep(9.,57.,r))*loose*(1.-.78*wet);
+        xy+=v/max(1.,r)*5.6*push;
+        z+=4.26*push;
+    }
+    float floatLeaf=smoothstep(.56,.81,wet)*smoothstep(.55,.76,gw.basin(P.xy))*(1.-smoothstep(.08,.45,exposed));
+    xy+=floatLeaf*float2(.86*sin(1.32*T+id*14.),.76*cos(.91*T+id*11.));
+    z+=floatLeaf*(.40+.13*sin(2.*T+id));
+}
+return float3(xy,z)*(.28+.72*k)*(1.-smoothstep(6500.,8000.,d));

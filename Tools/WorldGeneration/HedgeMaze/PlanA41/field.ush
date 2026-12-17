@@ -1,0 +1,27 @@
+// All colour and relief samples in these shaders use the same physical coordinates.
+struct FSpring
+{
+    float hash(float2 c)
+    {
+        float3 q=frac(c.xyx*float3(.1031,.1030,.0973));
+        q+=dot(q,q.yzx+33.33);
+        return frac((q.x+q.y)*q.z);
+    }
+    float noise(float2 p)
+    {
+        float2 f=frac(p);f=f*f*(3.-2.*f);
+        float2 i=floor(p);
+        return lerp(lerp(hash(i),hash(i+float2(1,0)),f.x),lerp(hash(i+float2(0,1)),hash(i+1),f.x),f.y);
+    }
+    float cloud(float2 p)
+    {
+        float2 b=float2(p.x*.81-p.y*.59,p.x*.59+p.y*.81);
+        return .55*noise(p)+.29*noise(b*2.13+4.16)+.16*noise(p*5.71);
+    }
+};
+FSpring field;
+#define HM41_TEX(A,V) Texture2DSampleLevel(A,A##Sampler,V,1.)
+#if PIXELSHADER && !RAYHITGROUPSHADER
+#undef HM41_TEX
+#define HM41_TEX(A,V) Texture2DSample(A,A##Sampler,V)
+#endif

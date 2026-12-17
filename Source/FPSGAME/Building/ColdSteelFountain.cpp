@@ -1,4 +1,6 @@
 #include "ColdSteelFountain.h"
+#include "../Water/WaterLocalView.h"
+#include "../Water/ClearwaterRain.h"
 #include "../WorldGeneration/RiverPilotFXSubsystem.h"
 #include "Components/SceneComponent.h"
 #include "Components/AudioComponent.h"
@@ -36,7 +38,7 @@ namespace
 
     bool FountainViewLocation(const UWorld* World,FVector& Location)
     {
-        if(const APlayerController* PC=World?World->GetFirstPlayerController():nullptr)
+        if(const APlayerController* PC=WaterLocalView::Controller(World))
         {
             if(PC->PlayerCameraManager)
             {
@@ -178,14 +180,24 @@ void AColdSteelFountain::BeginPlay()
     if(CascadeMesh->GetStaticMesh()&&HiddenCascadeMaterial)WaterFxMesh->SetMaterial(2,HiddenCascadeMaterial);
     const float Phase=static_cast<float>(GetUniqueID()%997)*0.173f;
     LandingSpray->SetVariableFloat(TEXT("User.FountainSeed"),Phase);
+    if(ClearwaterRain::Active(GetWorld()))
+    {
+        // Only migrate the previous defaults; retain any individually authored distances.
+        if(NearDetailDistanceCm==2000.f && SprayEndDistanceCm==4000.f && MidJetDistanceCm==6200.f)
+        {
+            NearDetailDistanceCm=3000.f;
+            SprayEndDistanceCm=8000.f;
+            MidJetDistanceCm=16000.f;
+        }
+    }
     if(CascadeNearMaterial)
     {
-        CascadeNearInstance=UMaterialInstanceDynamic::Create(CascadeNearMaterial,this);
+        CascadeNearInstance=UMaterialInstanceDynamic::Create(ClearwaterRain::Select(GetWorld(),CascadeNearMaterial.Get()),this);
         CascadeNearInstance->SetScalarParameterValue(TEXT("InstancePhase"),Phase);
     }
     if(CascadeFarMaterial)
     {
-        CascadeFarInstance=UMaterialInstanceDynamic::Create(CascadeFarMaterial,this);
+        CascadeFarInstance=UMaterialInstanceDynamic::Create(ClearwaterRain::Select(GetWorld(),CascadeFarMaterial.Get()),this);
         CascadeFarInstance->SetScalarParameterValue(TEXT("InstancePhase"),Phase);
     }
     FountainSprayBudgets.FindOrAdd(GetWorld()).Fountains.AddUnique(this);

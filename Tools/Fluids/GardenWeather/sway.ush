@@ -1,0 +1,22 @@
+float d=distance(P,Eye);
+float3 wpo=0.;
+[branch] if(d<16000. && Control.z>.5)
+{
+    float2 wind=Air.xy;
+    float damp=Control.y;
+    float broad=sin(dot(P.xy,float2(.0063,.0029))-T*1.65+.0026*P.z);
+    float flex=1.-smoothstep(8000.,9950.,d);
+    float phase=dot(P,float3(.019,.024,.027))-.97*T;
+    float flutter=sin(phase+1.41*broad-2.26*T);
+    float tip=1.-smoothstep(3000.,3900.,d);
+    float bend=(.19+.81*Air.z)*(.74+.51*broad+.19*flex*flutter);
+    float hand=GW_WEIGHT;
+    float3 delta=float3(wind*bend, -.19*damp+.09*flutter*flex)*GW_SPAN;
+    [branch] if(tip>.001)
+    {
+        float wave=sin(phase*1.71-T*4.72+1.4*flutter)*(.19+.32*Air.z);
+        delta+=float3(-wind.y,wind.x,.59)*wave*tip;
+    }
+    wpo=delta*hand*(1.-smoothstep(12500.,16000.,d));
+}
+return Prior+wpo;

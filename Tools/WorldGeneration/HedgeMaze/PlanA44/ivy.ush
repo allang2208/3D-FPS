@@ -1,0 +1,20 @@
+// The V39 lamina texture remains on its original UV island. Whole branches
+// carry their source stem ID. A soft upward tint separates shoots and old ivy.
+float3 leaf=HM44_TEX(Ivy,UV).rgb;
+float3 n=UnpackNormalMap(HM44_TEX(IvyN,UV));
+float stem=step(.5,Tag.x);
+float3 p=World.xyz*.01;
+float2 q=float2(p.x+p.y,-p.z);
+float group=field.cloud(q*1.13);
+float tip=smoothstep(8.84,9.92,p.z+.25*(group-.5));
+float old=field.cloud(q*.56+9.3);
+float3 hue=lerp(float3(.42,.62,.51),float3(.78,.944,.825),old);
+float3 crown=lerp(hue,float3(1.11,1.22,.753),tip);
+float forward=saturate(.67+.33*UnitNormal.z);
+float3 green=leaf*crown*lerp(.69,1.19,group)*lerp(.86,1.14,forward);
+float3 bark=lerp(float3(.033,.021,.012),float3(.111,.070,.029),group);
+OutNormal=normalize(float3(n.xy*lerp(.57,.22,stem),max(n.z,.60)));
+OutSpec=lerp(.315,.23,stem);
+OutRough=lerp(.535+.113*group,.732,stem)-.122*Wet;
+OutAO=lerp(.731,.985,group)*lerp(.893,1.,tip);
+return lerp(green,bark,stem);

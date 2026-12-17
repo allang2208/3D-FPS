@@ -1,0 +1,18 @@
+float3 scan=HM41_TEX(Blade,UV).rgb;
+float3 n=UnpackNormalMap(HM41_TEX(BladeN,UV));
+float3 tint=float3(.247,.096,.016);
+float id=round(Tag.x);
+if(id==1.)tint=float3(.089,.031,.007);
+if(id==2.)tint=float3(.272,.124,.041);
+if(id==3.)tint=float3(.190,.079,.015);
+if(id==4.)tint=float3(.345,.183,.04);
+if(id==6.)tint=float3(.063,.033,.009);
+float3 c=lerp(scan,tint,.77)*float3(1.10,.905,.74);
+c*=lerp(.72,1.13,field.noise(World.xy*.041));
+OutNormal=normalize(float3(n.xy*.5,max(.4,n.z)));
+OutRough=(id==7?.36:.63)-Wet*.17;
+OutSpec=.25;
+OutAO=.91;
+OutMetal=0.;
+Glow=c*.058;
+return c;

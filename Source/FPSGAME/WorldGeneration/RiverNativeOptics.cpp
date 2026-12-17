@@ -1,4 +1,11 @@
 #include "RiverPilotFXSubsystem.h"
+#include "WeatherRainGust.h"
+#include "../Water/ClearwaterRain.h"
+#include "../FPSWeatherManager.h"
+#include "../WeatherSurfaceComponent.h"
+#include "Materials/MaterialParameterCollection.h"
+#include "Materials/MaterialParameterCollectionInstance.h"
+#include "Materials/Material.h"
 #include "FluidPresentationSubsystem.h"
 #include "ForestVillageRegion.h"
 #include "TemperateHillsWorld.h"
@@ -13,6 +20,65 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/WorldSettings.h"
 #include "Materials/MaterialInstanceDynamic.h"
+
+// Use the same server clock and gust envelope as the rain and foliage systems.
+// There is one payload per world; no per-body weather actor or additional Tick.
+void URiverPilotFXSubsystem::SyncWaterWeather(const FVector& Eye,double Now)
+{
+    UWorld* World=GetWorld();
+    if(!ClearwaterRain::Active(World))return;
+    if(!WaterClimate.IsValid())
+    {
+        // The exterior materials load the collection on demand. No synchronous
+        // package load in dry interiors, menus or worlds with no water.
+        WaterClimate=FindObject<UMaterialParameterCollection>(nullptr,
+            TEXT("/Game/Fluids/ClearwaterV2Rain/MPC_CWR_Weather.MPC_CWR_Weather"));
+        if(!WaterClimate.IsValid())return;
+        LastClimate.R=-1.f;
+    }
+    auto* FX=World->GetSubsystem<UFluidPresentationSubsystem>();
+    const auto* Weather=FX?FX->WeatherSource():nullptr;
+    const int32 Detail=UWeatherSurfaceComponent::GetQuality();
+    const float Intensity=Weather?FMath::Clamp(Weather->GetEffectiveRainIntensity(),0.f,1.f):0.f;
+    // Camera rain is not the simulation clock. Reduce only the visual branch.
+    const float Rain=Detail==0?0.f:Detail==1?FMath::Min(.45f,Intensity*.72f):
+        Detail==2?Intensity*.92f:Intensity;
+    FVector Wind=Weather?Weather->GetWeatherWind():FVector::ZeroVector;
+    Wind.Z=0.;
+    const float Gust=Rain>.001f?WeatherRainGust::Magnitude(float(WeatherRainGust::SampleTime(*World))):0.f;
+    const FVector Air=(Wind+Wind.GetSafeNormal2D()*(Gust*Rain)).GetClampedToMaxSize(650.)/650.;
+    const FLinearColor State(Rain,float(Air.X),float(Air.Y),0.f);
+    if(!LastClimate.Equals(State,.003f)||(Rain==0.f&&LastClimate.R!=0.f))
+    {
+        if(auto* MPC=World->GetParameterCollectionInstance(WaterClimate.Get()))
+        {
+            MPC->SetVectorParameterValue(TEXT("WaterStorm"),State);
+            LastClimate=State;
+        }
+    }
+    if(!FX||Rain<.004f||StaticSurfaces.IsEmpty())return;
+    // Sample the actual rim instead of the player's shelter, or the fountain's
+    // own spire. The existing fluid cache limits all roof work to two queries/frame.
+    for(int32 I=0;I<StaticSurfaces.Num();++I)
+    {
+        if(!StaticSurfaces.IsValidIndex(CoverCursor))CoverCursor=0;
+        const auto& S=StaticSurfaces[CoverCursor++];
+        auto* C=S.Component.Get();auto* M=S.Material.Get();
+        if(!C||!M||!C->IsVisible()||(!S.OwnedShape&&S.ImmersionDepthCm!=120.f)||
+            C->Bounds.GetBox().ComputeSquaredDistanceToPoint(Eye)>FMath::Square(8000.))continue;
+        FVector Spot=C->Bounds.Origin+FVector(.65*C->Bounds.BoxExtent.X,0.,0.);
+        if(S.OwnedShape && !S.OwnedShape->Patches.IsEmpty())
+        {
+            const auto& Rim=S.OwnedShape->Patches[0];
+            Spot=C->GetComponentTransform().TransformPosition(FVector(Rim.Bounds.GetCenter(),Rim.Z));
+        }
+        else if(M->GetMaterial()->GetFName()!=TEXT("M_CWR_Fountain"))continue;
+        float Factor=1.f;
+        FX->WindAt(Spot,&Factor);
+        M->SetScalarParameterValue(TEXT("CWOpenSky"),Factor>.5f?1.f:0.f);
+        break;
+    }
+}
 
 void URiverPilotFXSubsystem::BeginNativeOptics()
 {
@@ -139,7 +205,7 @@ void URiverPilotFXSubsystem::UpdateNativeOptics()
     {
         for(auto It=World->GetPlayerControllerIterator();It;++It)
             if(auto* Candidate=It->Get(); Candidate && Candidate->IsLocalController()) { PC=Candidate; break; }
-        if(!PC) PC=World->GetFirstPlayerController();
+        // During seamless travel there may be only remote controllers. Wait for a local view.
     }
     if(!PC)
     {
@@ -150,9 +216,11 @@ void URiverPilotFXSubsystem::UpdateNativeOptics()
     const double Now=World->GetTimeSeconds();
     const float Delta=FMath::Clamp(float(Now-LastNativeUpdate),0.f,.1f);
     LastNativeUpdate=Now;
+    if(LocalPatch)StepPatch(Eye,Delta);
     if(Now>=NextNativeLightUpdate)
     {
         NextNativeLightUpdate=Now+.25;
+        SyncWaterWeather(Eye,Now);
         UDirectionalLightComponent* Sun=nullptr;
         for(const auto& Entry:NativeLights)
             if(auto* Light=Entry.Get();Light&&Light->IsVisible()&&Light->bAffectsWorld

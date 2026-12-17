@@ -1,0 +1,45 @@
+float3 col=float3(0.,0.,0.);
+float phase=Rand*6.2831+v*27.31;
+float pulse=.91+.064*sin(Clock*3.3+phase)+.031*sin(Clock*7.72+2.13*phase);
+float oxide=smoothstep(.018,.21,albedo.r-albedo.b+.068*(1.-h)+.023*nr.y);
+float brass=step(10.5,zone);
+float3 dark=lerp(float3(.044,.04,.036),float3(.133,.069,.026),brass);
+float3 raised=lerp(float3(.107,.098,.083),float3(.228,.127,.052),brass);
+float3 rust=lerp(float3(.087,.042,.019),float3(.033,.065,.052),brass);
+float rubbed=saturate(polish*.8+.26*smoothstep(.18,.70,y));
+float crust=oxide*(1.-.82*rubbed)*.70;
+col=lerp(lerp(dark,raised,rubbed),rust,crust)*grain*(.86+.23*v)*lerp(1.,.72,pit);
+OutRough=clamp(.47+.23*(channels.r-.45)+.168*crust+.077*pit-.157*rubbed-.106*wet,.232,.79);
+OutNormal=normalize(float3(nr.xy*.43+pores.xy*.225,max(.60,nr.z)));
+OutSpec=.345;
+OutMetal=clamp(.81-.58*crust+.074*rubbed,.21,.92);
+if(zone==14.){
+    // Frosted glass has a narrow light core, with dimmer head and sill under the fittings.
+    float panel=smoothstep(.0,.24,h)*(1.-smoothstep(.76,1.,h));
+    float lampCore=pow(saturate(1.-abs(h-.53)*2.),2.);
+    float mottled=clamp(.97+.23*(channels.g-.41)+.08*pores.x,.79,1.09);
+    col=float3(.049,.094,.084);
+    OutNormal=normalize(float3(pores.xy*.10,1.));
+    OutSpec=.34;OutMetal=.012;OutRough=.31;
+    OutEm=lerp(float3(.104,.302,.266),float3(.427,.79,.719),panel)*(.85+.69*lampCore)*mottled*(.982+.018*sin(Clock*1.53));
+    OutAO=1.;
+}else if(zone>=12.){
+    // The liner glows under the individual lumps. Char stays dark on the upper surfaces.
+    float split=step(14.5,zone);
+    float liner=(zone==13.)?1.:0.;
+    float2 p=UV*float2(29.,17.);
+    float splitDistance=abs(frac(dot(p,float2(.30,1.))+.12*sin(p.x)+.48*nr.y+.09*pores.x)-.5);
+    float seam=1.-smoothstep(.014,.088,splitDistance);
+    float flake=saturate(.47*channels.g+.39*nr.x+.26*pores.y+.22*grain);
+    float ash=smoothstep(.49,.79,flake+.10*v)*(1.-h*.55);
+    float heat=saturate((h-.34)*1.08+seam*.44+.18*(grain-1.));
+    heat=lerp(heat*.85,heat*.52,split);
+    heat=lerp(heat,.49+.19*flake,liner);
+    float glow=saturate(heat*(1.-.82*ash))*pulse;
+    col=lerp(float3(.012,.009,.007),float3(.115,.091,.066),ash)*grain;
+    OutNormal=normalize(float3(nr.xy*.92+pores.xy*.58,max(.35,nr.z)));
+    OutAO=clamp(.43+grain*.34,.3,.96);
+    OutMetal=.016;OutSpec=.17;OutRough=.79+.11*ash;
+    OutEm=lerp(float3(.64,.029,.003),float3(2.5,.41,.022),smoothstep(.24,.89,glow))*glow*glow;
+}
+return col;

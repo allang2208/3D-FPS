@@ -1,0 +1,24 @@
+// HM_PLAN_A21. Each pair and course has a single shared cut line.
+// Two different lengths per pair keep adjacent edges closed under the inherited four-way parallax search.
+float2 a21Pos=p+float2(-2180.,9.);
+float a21PairY=floor(a21Pos.y/94.);
+float a21LocalY=a21Pos.y-94.*a21PairY;
+float a21CutY=lerp(34.,60.,T.Hash21(float2(314.11,a21PairY)));
+float a21Lower=step(a21CutY,a21LocalY);
+float a21H=lerp(a21CutY,94.-a21CutY,a21Lower);
+float a21Row=2.*a21PairY+a21Lower;
+float a21Length=lerp(114.,157.,T.Hash21(float2(a21Row,23.1)));
+float a21U=a21Pos.x+a21Length*frac(.61803*a21Row+.36*T.Hash21(float2(7.23,a21Row)));
+float a21PairX=floor(a21U/a21Length);
+float a21LocalX=a21U-a21Length*a21PairX;
+float a21CutX=a21Length*lerp(.33,.67,T.Hash21(float2(a21PairX,a21Row)+14.2));
+float a21Right=step(a21CutX,a21LocalX);
+float a21W=lerp(a21CutX,a21Length-a21CutX,a21Right);
+float2 pitch=float2(a21W,a21H);
+float2 sheetCm=pitch*4.;
+float2 tileCell=float2(a21PairX*2.+a21Right,a21Row);
+float2 a21Frac=(float2(a21LocalX,a21LocalY)-float2(a21Right*a21CutX,a21Lower*a21CutY))/pitch;
+float2 tileCoord=tileCell+a21Frac;
+// Decouple atlas choice from the cell index, with consistent coordinates for BC, normal, ORM and height.
+float2 a21Sample=floor(float2(T.Hash21(tileCell+31.18),T.Hash21(tileCell-52.94))*4.);
+float2 uvBase=(a21Sample+a21Frac)*.25;

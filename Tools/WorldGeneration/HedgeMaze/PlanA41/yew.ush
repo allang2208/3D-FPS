@@ -1,0 +1,28 @@
+// Yew mantle and arch are phase locked through the whole height of the wall.
+float3 wp=World.xyz*.01;
+float2 along=float2(wp.x+wp.y,-wp.z);
+float2 uv=along*.42;
+float3 leaf=HM41_TEX(Bush,uv).rgb;
+float3 fine=HM41_TEX(Bush,uv*2.16+.351).rgb;
+float3 n=UnpackNormalMap(HM41_TEX(BushN,uv));
+float3 small=UnpackNormalMap(HM41_TEX(BushN,uv*2.16+.351));
+float shade=field.cloud(along*.58);
+float patina=field.cloud(1.76*along+24.);
+float deep=1.-smoothstep(.014,.067,leaf.g);
+float3 col=lerp(leaf,fine,.22)*lerp(float3(.48,.81,.74),float3(.91,1.18,1.03),shade);
+col*=lerp(.56,1.23,patina);
+float crown=smoothstep(6.,9.48,wp.z+.85*shade);
+float vines=step(1.5,Tag.x);
+float branch=step(2.5,Tag.x);
+float3 foreground=HM41_TEX(Ivy,UV).rgb;
+float3 ivyBump=UnpackNormalMap(HM41_TEX(IvyN,UV));
+float3 sprays=lerp(foreground*float3(.29,.45,.408),float3(.084,.061,.037)*(shade*.79+.48),branch);
+col=lerp(col*lerp(.86,1.61,crown),sprays,vines);
+OutNormal=normalize(float3(n.xy*.78+small.xy*.38,max(.46,n.z)));
+OutNormal=lerp(OutNormal,normalize(float3(ivyBump.xy*.4,.76)),vines);
+OutRough=lerp(.68-.16*Wet+.13*deep,.526-.067*Wet,vines);
+OutSpec=.264+.066*vines;
+OutAO=1.-deep*.18-.06*vines;
+OutMetal=0.;
+Glow=min(.006,col*.042);
+return min(col,float3(.19,.27,.18));

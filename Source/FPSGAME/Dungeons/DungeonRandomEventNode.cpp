@@ -1,4 +1,6 @@
 #include "DungeonRandomEventNode.h"
+#include "../WorldGeneration/RiverPilotFXSubsystem.h"
+#include "../Water/ClearwaterRain.h"
 #include "DungeonAttributeCheck.h"
 #include "DungeonRoomSubsystem.h"
 #include "EerieMirrorReflection.h"
@@ -654,6 +656,11 @@ void ADungeonRandomEventNode::BeginPlay()
 void ADungeonRandomEventNode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	SetActorTickEnabled(false);
+	if (UWorld* World = GetWorld())
+	{
+		{
+			WanderingWatcherWorldYaw = GetActorRotation().Yaw;
+	}
 	ToxicGasExposureSeconds.Reset();
 	if (IsValid(ToxicGasNiagara))
 	{
@@ -871,6 +878,11 @@ void ADungeonRandomEventNode::ApplyDynamiteDetonatedVisualState()
 		SpringWaterMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		SpringWaterMesh->SetVisibility(false, true);
 		SpringWaterMesh->SetHiddenInGame(true, true);
+		if (SpringWaterMesh->GetStaticMesh() && ClearwaterRain::Active(GetWorld()))
+		{
+			if(auto* WaterFX=GetWorld()->GetSubsystem<URiverPilotFXSubsystem>()) WaterFX->UnregisterWaterSurface(SpringWaterMesh);
+			SpringWaterMesh->SetMaterial(0,nullptr);
+		}
 		SpringWaterMesh->SetStaticMesh(nullptr);
 		SpringWaterMesh->MarkRenderStateDirty();
 	}
@@ -1854,7 +1866,15 @@ void ADungeonRandomEventNode::RefreshSpringVisualsAndAudio()
 		{
 			if (UStaticMesh* LoadedWater = Cast<UStaticMesh>(StaticLoadObject(UStaticMesh::StaticClass(), nullptr, KarstMineralSpringWaterMeshAssetPath)))
 			{
+				const bool bRainKit=ClearwaterRain::Active(GetWorld());
+				auto* WaterFX=bRainKit ? GetWorld()->GetSubsystem<URiverPilotFXSubsystem>() : nullptr;
+				if (WaterFX && SpringWaterMesh->GetStaticMesh()!=LoadedWater)
+				{
+					WaterFX->UnregisterWaterSurface(SpringWaterMesh);
+					SpringWaterMesh->SetMaterial(0,nullptr);
+				}
 				SpringWaterMesh->SetStaticMesh(LoadedWater);
+				if (WaterFX) WaterFX->RegisterWaterSurface(SpringWaterMesh);
 				SpringWaterMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 				SpringWaterMesh->SetCastShadow(false);
 				SpringWaterMesh->SetVisibility(true, true);
@@ -1864,6 +1884,11 @@ void ADungeonRandomEventNode::RefreshSpringVisualsAndAudio()
 		}
 		else
 		{
+			if (SpringWaterMesh->GetStaticMesh() && ClearwaterRain::Active(GetWorld()))
+			{
+				if(auto* WaterFX=GetWorld()->GetSubsystem<URiverPilotFXSubsystem>()) WaterFX->UnregisterWaterSurface(SpringWaterMesh);
+				SpringWaterMesh->SetMaterial(0,nullptr);
+			}
 			SpringWaterMesh->SetStaticMesh(nullptr);
 			SpringWaterMesh->SetVisibility(false, true);
 			SpringWaterMesh->SetHiddenInGame(true, true);

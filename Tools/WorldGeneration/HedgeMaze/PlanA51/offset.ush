@@ -1,0 +1,6 @@
+// Organ.x is zero on both sides of every joint, the gate reveal and all returns.
+float3 n=normalize(UnitNormal);
+float3 p=World.xyz*.0042;
+float2 uv=abs(n.x)>abs(n.y)?float2(p.y,-p.z):float2(p.x,-p.z);
+float relief=Texture2DSampleLevel(ScanARH,ScanARHSampler,uv,5.85).b;
+return n*(clamp((relief-.5)*4.15,-1.,1.)*saturate(Organ.x)*1.58);

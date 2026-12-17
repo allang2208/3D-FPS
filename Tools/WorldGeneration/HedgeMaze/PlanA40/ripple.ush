@@ -1,0 +1,7 @@
+// The four jets hit at 171.25 cm. Reflect the first quadrant to obtain the nearest outlet.
+float2 xy=abs((GridUV-.5)*760.);
+float2 d=xy.x>xy.y?float2(xy.x-171.24,xy.y):float2(xy.x,xy.y-171.24);
+float r=length(d);
+float amp=exp(-.0236*r)*smoothstep(0.,3.,r)*(1.-smoothstep(75.,118.,r));
+float slope=(.28*cos(.40*r-Clock*5.65)+.094*cos(.72*r-Clock*9.42))*amp;
+return normalize(float3(Existing.xy-slope*d/max(r,1.)*sign(GridUV-.5),max(Existing.z,.2)));

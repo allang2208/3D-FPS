@@ -1,0 +1,28 @@
+// Blackened metal, lantern glass and inlay do not grow a stone patina.
+float d=distance(P,Eye);
+float4 layer=float4(Base.rgb,Matte);
+float rock=(1.-smoothstep(.06,.37,Metal))*Mask;
+[branch] if(rock>.01 && d<16000. && Storm.z>.5)
+{
+    float3 u=P*.013;
+    float2 uv=u.xy+float2(.48,-.69)*u.z;
+    float low=1.-smoothstep(4.,104.,P.z);
+    float shade=1.-smoothstep(.25,.82,N.z);
+    float patch=gw.noise(uv);
+    float tide=.5;
+    float mid=1.-smoothstep(8000.,9800.,d);
+    [branch] if(mid>.001)tide=lerp(.5,gw.noise(uv*float2(8.1,.65)+patch*1.31),mid);
+    float nearQ=1.-smoothstep(3000.,3900.,d);
+    float fine=.5;
+    [branch] if(nearQ>.001)fine=lerp(.5,gw.noise(uv*18.56),nearQ);
+    float sky=gw.sky(P,Org,RowA,RowB,RowC);
+    float moss=smoothstep(.60,.88,.46*patch+.23*tide+.19*fine+.215*low+.078*shade);
+    moss*=.11+.58*low;
+    float runoff=smoothstep(.49,.87,tide+.16*patch)*shade;
+    float damp=Storm.y*sky*saturate(.19+.33*low+.27*max(0.,N.z)+.51*runoff)*.76;
+    float3 live=Base.rgb*lerp(float3(.49,.66,.34),float3(.59,.79,.45),fine)+float3(.003,.005,.001);
+    float3 c=lerp(Base.rgb,live,moss)*(1.-.19*damp);
+    float rough=clamp(Matte-.14*damp+.072*moss,.245,.94);
+    layer=lerp(layer,float4(c,rough),rock*(1.-smoothstep(13000.,16000.,d)));
+}
+return layer;

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>树篱迷宫　／　V21 与 V22</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:20px clamp(14px,3vw,50px) 48px;max-width:1560px;background:#101815;color:#e4ebe6;font:15px/1.65 "Microsoft YaHei UI",sans-serif}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:12px;border-bottom:1px solid #3d4d43}h1,h2{margin:0;font-weight:500}h1{font:30px SimSun,serif;letter-spacing:3px}h2{font-size:20px}.fine,p{font-size:13px;color:#aebfb6}nav{padding:14px 0}a{color:#e3c596;text-decoration:none}button{font:inherit;font-size:14px;border:1px solid #495d52;color:#ccdbd0;padding:6px 14px;background:#17231d;cursor:pointer}button:hover,button:focus-visible{border-color:#ddd1ae}button.sel{background:#dbbf8b;color:#121f19;border-color:#dbbf8b}
+#stage{position:relative;max-height:76vh;aspect-ratio:16/9;max-width:100%;margin:auto;width:100%;max-width:min(100%,135.11vh);overflow:hidden;background:#070e0b}
+img{display:block;width:100%;height:auto;aspect-ratio:16/9}#stage img{position:absolute;inset:0}#divider{pointer-events:none;position:absolute;top:0;bottom:0;width:2px;background:#f5e3bc;box-shadow:0 0 6px #0008}#divider:after{content:"◀　▶";display:block;white-space:nowrap;position:absolute;top:48%;left:1px;transform:translateX(-50%);background:#16251de6;color:#fff5df;border:1px solid #e3cb9e;padding:5px 10px;border-radius:17px;font-size:11px}
+#drag{cursor:ew-resize;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}#stage:focus-within{outline:2px solid #dbc49f}
+.flag{position:absolute;top:13px;background:#111b18cd;color:#f5e5c5;font:600 12px/1.3 sans-serif;padding:6px 11px;pointer-events:none;letter-spacing:.08em}
+#strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(199px,1fr));gap:12px}
+#strip button{padding:0;text-align:left}#strip span{display:block;padding:5px 10px}
+#guide{margin:12px 0 22px}#strip .sel{box-shadow:0 0 0 1px #ebcf97}
+[hidden]{display:none!important}@media(max-width:600px){#strip{grid-template-columns:1fr 1fr}h1{font-size:24px}button{padding:6px 10px}.fine{font-size:12px}}
+</style></head>
+<body><header><h1>树篱迷宫　·　老藤拱与石柱</h1><span class="fine">方案 A　/　V21 与 V22　/　UE 5.8　·　<button id="sunset" onclick="sky(false)">黄昏 19</button><button id="lunar" onclick="sky(true)">月光 8</button></span></header>
+<nav><h2 id="title"></h2><div><button onclick="go(-1)" aria-label="上一张">←</button>
+<button id="old" onclick="mode(0)">V21</button><button id="both" onclick="mode(1)">拖动对照</button><button id="now" onclick="mode(2)">V22</button>
+<button onclick="go(1)" aria-label="下一张">→</button></div></nav>
+<div id="stage"><img id="after" alt="V22 原图"><img id="before" alt="V21 原图">
+<div id="divider"></div><span class="flag" id="left" style="left:14px">V21</span><span class="flag" id="right" style="right:14px">V22</span>
+<input id="drag" type="range" value="50" min="0" max="100" step=".25" aria-label="拖动分界线比较两版场景"></div>
+<div class="row" id="guide"><span id="desc" class="fine"></span><div><a id="orig" target="_blank">打开 V21 原图</a>　·　<a id="full" target="_blank">打开 V22 原图</a></div></div>
+<div id="strip"></div>
+<p>种子 73109　·　同机位、同镜头的 UE5 离屏原图。黄昏使用固定预览光与曝光，12、17、20、21 号机位带手持火光。月光使用项目动态天空，时间固定在 22:40，云量 2.7。两批均采用近景细节级别，不代表游戏运行帧率。可用方向键切换机位，拖动滑块或单独看每一版。</p>
+<script>
+const every=[["10_ThreePaths","分流庭院 · 广角"],["22_CourtAtEyeLevel","分流庭院 · 视平线"],["06_Court","庭院正面"],["05_Threshold","西侧入口"],["07_Warmup","初入回廊"],["11_SplitInlay","三路引导石带"],["13_UpperYew","冠层轮廓"],["20_Sprigs","嫩梢与垂藤"],["14_Hook","左门 · 原藤拱"],["15B_TwinArch","中门 · 原藤拱"],["15_Twin","门柱近景"],["16_Fan","右门 · 原藤拱"],["17_Stone","哥特石柱"],["18_Pavement","地砖细节"],["12_WestLeaves","土床与路缘"],["21_Edge","路缘落叶"],["19_Top","庭院俯瞰"],["08_Fountain","荆棘圣泉王庭"],["09_Ossuary","月光骸骨庭院"]];
+const $=id=>document.getElementById(id);
+let index=0,m=1,moon=false,entries=every;
+const moonSet=new Set(["10","22","11","08","07","15B","18","13"]);
+function folder(){return moon?"Moon/":""}
+function draw(){const x=m===1?+$("drag").value:m===0?100:0;$("before").style.clipPath="inset(0 "+(100-x)+"% 0 0)";$("divider").style.left=x+"%";$("left").hidden=x<10;$("right").hidden=x>90}
+function mode(v){m=v;["old","both","now"].forEach((n,i)=>$(n).classList.toggle("sel",i===v));$("divider").hidden=$("drag").hidden=v!==1;draw()}
+function show(i){index=(i+entries.length)%entries.length;const [id,title]=entries[index];const name=folder()+id;$("title").textContent=String(index+1).padStart(2,'0')+"　"+title;
+$("after").src=$("full").href=name+".png";$("before").src=$("orig").href="Before/"+name+".png";
+$("desc").textContent="机位 "+id.split('_')[0]+"　·　"+(moon?"4K 月光　22:40":["12","17","20","21"].includes(id.split('_')[0])?"手持火光补光":"黄昏预览布光")+"　·　左右可拖动分界线";
+[...$("strip").children].forEach((el,k)=>el.classList.toggle("sel",k===index));draw()}
+function go(d){show(index+d)}
+function sky(v){
+const last=entries[index]?.[0];moon=v;entries=v?every.filter(([name])=>moonSet.has(name.split('_')[0])):every;
+$("lunar").classList.toggle("sel",v);$("sunset").classList.toggle("sel",!v);$("strip").replaceChildren();
+entries.forEach(([name,title],i)=>{name=folder()+name;const b=document.createElement("button");b.innerHTML='<img loading="lazy" src="'+name+'.png" alt=""><span>'+title+'</span>';b.onclick=()=>{show(i);window.scrollTo(0,0)};$("strip").append(b)});show(Math.max(0,entries.findIndex(e=>e[0]===last)));}
+$("drag").oninput=draw;document.onkeydown=e=>{if(e.target===$("drag"))return;if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)};sky(location.hash==="#moon");mode(1);
+</script>
+<section style="margin-top:30px"><header><h1>V22　·　细节特写</h1></header>
+<p class="fine">三个新增机位使用模拟手持补光，没有对应的 V21 原片。点击图片打开高清大图。</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px">
+<a target="_blank" href="23_Lancet.png"><img loading="lazy" src="23_Lancet.png" alt="石柱尖拱近景">23　门柱尖拱与柱脚</a>
+<a target="_blank" href="24_LeafStem.png"><img loading="lazy" src="24_LeafStem.png" alt="墙面近景">24　树篱墙腰</a>
+<a target="_blank" href="25_Spill.png"><img loading="lazy" src="25_Spill.png" alt="垂藤近景">25　垂藤与枝梢</a>
+</div></section></body></html>

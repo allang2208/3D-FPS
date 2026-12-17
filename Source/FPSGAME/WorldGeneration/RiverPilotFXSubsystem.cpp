@@ -1,9 +1,13 @@
 #include "RiverPilotFXSubsystem.h"
+#include "../Water/ClearwaterSamples.h"
+#include "../Water/ClearwaterRain.h"
+#include "../Water/GardenWeather.h"
 #include "FluidPresentationSubsystem.h"
 #include "ForestVillageRegion.h"
 #include "TemperateHillsWorld.h"
 #include "WaterImpactFootprints.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/AssetManager.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/Level.h"
@@ -13,6 +17,7 @@
 #include "NiagaraSystem.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
+#include "../Water/ClearwaterWaterlines.inl"
 
 bool URiverPilotFXSubsystem::DoesSupportWorldType(EWorldType::Type Type) const
 {return Type==EWorldType::Game||Type==EWorldType::PIE;}
@@ -35,12 +40,17 @@ void URiverPilotFXSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 void URiverPilotFXSubsystem::RegisterLevelWater(ULevel* Level,UWorld* World)
 {
     if(World!=GetWorld()||!Level||World->GetNetMode()==NM_DedicatedServer)return;
+    const bool bGarden=GardenWeather::IsMaze(World)&&GardenWeather::Enabled(World);
     // Once at level arrival, never a world scan on fire or Tick.
     for(AActor* Actor:Level->Actors)if(IsValid(Actor))
     {
         RegisterNativeWaterLight(Actor);
         TInlineComponentArray<UStaticMeshComponent*> Meshes(Actor);
-        for(auto* Mesh:Meshes)RegisterWaterSurface(Mesh);
+        for(auto* Mesh:Meshes)
+        {
+            if(bGarden)GardenWeather::Apply(Mesh);
+            RegisterWaterSurface(Mesh);
+        }
     }
 }
 
@@ -58,18 +68,67 @@ void URiverPilotFXSubsystem::UnregisterLevelWater(ULevel* Level,UWorld* World)
 void URiverPilotFXSubsystem::RegisterWaterSurface(UStaticMeshComponent* Component)
 {
     if(!Component||GetWorld()->GetNetMode()==NM_DedicatedServer)return;
-    const auto* Shape=FindWaterImpactFootprint(Component->GetStaticMesh());
-    if(!Shape)return;
+    const UStaticMesh* Mesh=Component->GetStaticMesh();
+    if(!Mesh)return;
+    const bool bFont=Mesh->GetFName()==TEXT("SM_HM_A32_CloisterFont");
+    const int32 Slot=bFont?2:0;
+    TSharedPtr<FWaterImpactFootprint> Owned;
+    if(bFont)
+    {
+        if(!ClearwaterRain::Active(GetWorld()))return;
+        // V12 source water disc, slot 2, cloned as A32. Match the actual eight
+        // sides, not the stone rim. Both static and seeded batches use local cm.
+        auto* Instances=Cast<UInstancedStaticMeshComponent>(Component);
+        const int32 Count=Instances?Instances->GetInstanceCount():1;
+        if(Count==0)return;
+        Owned=MakeShared<FWaterImpactFootprint>();
+        Owned->MeshPath=Mesh->GetPathName();
+        Owned->StrengthScale=.35f;
+        for(int32 Index=0;Index<Count;++Index)
+        {
+            FTransform T=FTransform::Identity;
+            if(Instances&&!Instances->GetInstanceTransform(Index,T,false))continue;
+            auto& P=Owned->Patches.AddDefaulted_GetRef();
+            P.Z=T.TransformPosition(FVector(0.,0.,134.5)).Z;
+            for(int32 K=0;K<8;++K)
+            {
+                const double A=UE_PI*(.125+.25*K);
+                const FVector2D Q(T.TransformPosition(FVector(47.*FMath::Cos(A),47.*FMath::Sin(A),134.5)));
+                P.Polygon.Add(Q);
+                P.Bounds+=Q;
+            }
+        }
+    }
+    const auto* Shape=bFont?Owned.Get():FindWaterImpactFootprint(Mesh);
+    if(!Shape)
+    {
+        Shape=AdditionalWaterline(Mesh);
+        if(!Shape||!ClearwaterRain::Active(GetWorld()))return;
+    }
     StaticSurfaces.RemoveAll([](const FRegisteredWaterSurface& S){return !S.Component.IsValid();});
-    for(const auto& Surface:StaticSurfaces)if(Surface.Component.Get()==Component)return;
-    if(auto* Material=Component->CreateDynamicMaterialInstance(0))
+    for(auto& S:StaticSurfaces)
+    {
+        if(S.Component.Get()!=Component)continue;
+        if(S.Material.IsValid()&&S.Material.Get()==Component->GetMaterial(Slot))
+        {
+            if(Owned){S.OwnedShape=Owned;S.Footprint=Owned.Get();}
+            return;
+        }
+    }
+    // A material assigned after BeginPlay (notably the boss gothic skin)
+    // invalidates the old registration even though the mesh is unchanged.
+    UnregisterWaterSurface(Component);
+    ClearwaterRain::Apply(Component,Slot);
+    if(auto* Material=Component->CreateDynamicMaterialInstance(Slot))
     {
         Material->SetScalarParameterValue(TEXT("WaterImpactEnabled"),1.f);
         for(int32 I=0;I<RippleSlots;++I)
             Material->SetVectorParameterValue(FName(*FString::Printf(TEXT("WaterHit%d"),I)),FLinearColor(0,0,-10000,0));
         const float ImmersionDepth=Shape->MeshPath.Contains(TEXT("RomanFountain"))?120.f:
+            Shape->MeshPath.EndsWith(TEXT(".SM_HM_A40_Pool"))?34.f:
+            Shape->MeshPath.EndsWith(TEXT(".SM_HM_A40_Bowl"))?18.f:
             Shape->MeshPath.Contains(TEXT("ShallowPuddles"))?2.f:0.f;
-        StaticSurfaces.Add({Component,Material,Shape,ImmersionDepth});
+        StaticSurfaces.Add({Component,Material,Shape,ImmersionDepth,Owned});
     }
 }
 
@@ -130,7 +189,7 @@ void URiverPilotFXSubsystem::BindRiver(ATemperateHillsWorld* River,TemperateRive
     if(OwnerRiver.IsValid())UnbindRiver(OwnerRiver.Get());
     if(!River||!Plan||Plan->Points.Num()<2||!Material||!Splash||GetWorld()->GetNetMode()==NM_DedicatedServer)return;
     OwnerRiver=River;RiverPlan=MoveTemp(Plan);
-    WaterMID=UMaterialInstanceDynamic::Create(Material,this);
+    WaterMID=UMaterialInstanceDynamic::Create(ClearwaterRain::Select(GetWorld(),Material),this);
     WaterMID->SetScalarParameterValue(TEXT("WaterImpactEnabled"),1.f);
     for(int32 I=0;I<RippleSlots;++I)
         WaterMID->SetVectorParameterValue(FName(*FString::Printf(TEXT("WaterHit%d"),I)),FLinearColor(0,0,-10000,0));
@@ -151,7 +210,8 @@ void URiverPilotFXSubsystem::BindForestWater(ATemperateHillsWorld* River,Tempera
     ForestWaterPlan=Plan;
     if(!ForestWaterMID&&Material)
     {
-        ForestWaterMID=UMaterialInstanceDynamic::Create(Material,this);
+        ForestWaterMID=UMaterialInstanceDynamic::Create(ClearwaterRain::Select(GetWorld(),Material),this);
+        ForestWaterMID->SetScalarParameterValue(TEXT("WaterImpactEnabled"),1.f);
         for(int32 I=0;I<RippleSlots;++I)ForestWaterMID->SetVectorParameterValue(
             FName(*FString::Printf(TEXT("WaterHit%d"),I)),FLinearColor(0,0,-10000,0));
     }
@@ -166,7 +226,10 @@ void URiverPilotFXSubsystem::BindForestRiverLake(ATemperateHillsWorld* River,AFo
     ForestRiverLakeRegion=Region;
     if(!WaterMID)
     {
-        WaterMID=UMaterialInstanceDynamic::Create(Material,this);
+        // Preserve one shared hit/wake MID across the creek, lake and plains pools.
+        auto* Selected=ClearwaterRain::Select(GetWorld(),Material);
+        if(Region->HasRiverLake()&&Selected==Material) Selected=ClearwaterSamples::Surface(TEXT("M_CW2_Stream"),Material);
+        WaterMID=UMaterialInstanceDynamic::Create(Selected,this);
         WaterMID->SetScalarParameterValue(TEXT("WaterImpactEnabled"),1.f);
         for(int32 I=0;I<RippleSlots;++I)
             WaterMID->SetVectorParameterValue(FName(*FString::Printf(TEXT("WaterHit%d"),I)),FLinearColor(0,0,-10000,0));
@@ -179,11 +242,13 @@ bool URiverPilotFXSubsystem::FindStaticCrossing(const FVector& Start,const FVect
     FVector& Normal,UMaterialInstanceDynamic*& Material,float& Scale) const
 {
     double Best=2.;
+    const FBox TraceBounds(Start.ComponentMin(End),Start.ComponentMax(End));
     for(const auto& Surface:StaticSurfaces)
     {
         const auto* Component=Surface.Component.Get();
         if(!Component||!Surface.Material.IsValid()||!Component->IsRegistered()||!Component->IsVisible()
             ||Component->GetOwner()->IsHidden())continue;
+        if(!Component->Bounds.GetBox().ExpandBy(4.).Intersect(TraceBounds))continue;
         const FTransform& Transform=Component->GetComponentTransform();
         const FVector A=Transform.InverseTransformPosition(Start),B=Transform.InverseTransformPosition(End);
         if(B.Z>=A.Z-KINDA_SMALL_NUMBER)continue;
@@ -258,6 +323,7 @@ void URiverPilotFXSubsystem::EmitWater(const FFluidWaterContact& Contact,float S
     Tokens=FMath::Min(6.f,Tokens+float(FMath::Max(0.,Now-LastBudgetTime))*30.f);LastBudgetTime=Now;
     if(Tokens<(bImportant?1.f:3.f))return;
     --Tokens;
+    ExcitePatch(Contact,Strength,Spread*13.f);
     const FVector& Position=Contact.Position;const float Scale=Contact.Scale;
     const FName HitName(*FString::Printf(TEXT("WaterHit%d"),RippleCursor));
     if(auto* Previous=RippleOwners[RippleCursor].Get())
@@ -346,6 +412,7 @@ void URiverPilotFXSubsystem::UnbindRiver(ATemperateHillsWorld* River)
 
 void URiverPilotFXSubsystem::Deinitialize()
 {
+    LocalPatch.Reset();
     EndNativeOptics();
     FWorldDelegates::LevelAddedToWorld.Remove(LevelAddedHandle);
     FWorldDelegates::LevelRemovedFromWorld.RemoveAll(this);
@@ -374,7 +441,10 @@ void URiverPilotFXSubsystem::UpdateWake(AActor* Owner,const FFluidWaterContact& 
     auto* Material=Contact.Material.Get();const float Speed=Velocity.Size2D();
     if(!Owner||!Material||Speed<55.f||Contact.Depth<3.f)return;
     const double Now=GetWorld()->GetTimeSeconds();
-    const auto* Pawn=Cast<APawn>(Owner);const bool Player=Pawn&&Pawn->IsPlayerControlled();
+    // Slot zero is local. On a listen server IsPlayerControlled() includes
+    // all remote players too, so require both predicates.
+    const auto* Pawn=Cast<APawn>(Owner);
+    const bool Player=Pawn&&Pawn->IsPlayerControlled()&&Pawn->IsLocallyControlled();
     int32 Slot=Player?0:1;
     if(!Player)
     {
@@ -392,6 +462,11 @@ void URiverPilotFXSubsystem::UpdateWake(AActor* Owner,const FFluidWaterContact& 
     Material->SetVectorParameterValue(FName(*FString::Printf(TEXT("WaterWake%d"),Slot)),
         FLinearColor(Contact.Position.X,Contact.Position.Y,Contact.Position.Z,FMath::Clamp(Width,12.f,100.f)*Contact.Scale));
     Material->SetVectorParameterValue(MotionName,FLinearColor(Direction.X,Direction.Y,FMath::Clamp(Speed/650.f,.08f,1.f),Now));
+    if(Player&&Now-LastWakeImpulse>.066)
+    {
+        ExcitePatch(Contact,FMath::Min(.7f,Speed/800.f),Width*.5f);
+        LastWakeImpulse=Now;
+    }
     Wake.Owner=Owner;Wake.Material=Material;Wake.Time=Now;
 }
 

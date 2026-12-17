@@ -1,0 +1,24 @@
+// Two V39 repeats per tile. A common coordinate field crosses all wall
+// joints. The soffit samples the horizontal projection to avoid smearing.
+float3 p=World.xyz*.01;
+float2 wall=float2(p.x+p.y,-p.z)*.21+.5;
+float2 top=float2(p.x,p.y)*.21+.5;
+float underside=smoothstep(.42,.87,abs(UnitNormal.z));
+float3 col=lerp(HM44_TEX(Bush,wall).rgb,HM44_TEX(Bush,top).rgb,underside);
+float3 rhm=lerp(HM44_TEX(Mask,wall).rgb,HM44_TEX(Mask,top).rgb,underside);
+float3 a=UnpackNormalMap(HM44_TEX(BushN,wall));
+float3 b=UnpackNormalMap(HM44_TEX(BushN,top));
+float3 n=normalize(lerp(a,b,underside));
+float3 detail=HM44_TEX(Bush,wall*1.82+.36).rgb;
+float cluster=field.cloud(float2(p.x+p.y,p.z)*.48);
+float shade=lerp(.75,1.17,cluster)*lerp(.91,1.08,rhm.b);
+float foot=smoothstep(-.1,1.73,p.z+.46*cluster);
+float crown=smoothstep(6.55,9.67,p.z+.47*cluster);
+float grain=smoothstep(.015,.49,rhm.g);
+col=lerp(col,detail,.14*(1.-underside))*float3(.88,1.02,.985);
+col*=shade*lerp(.68,1.,foot)*lerp(1.,1.24,crown);
+OutNormal=normalize(float3(n.xy*.81,max(n.z,.52)));
+OutRough=clamp(rhm.r+.084*(1.-grain)-.16*Wet,.45,.89);
+OutAO=lerp(.69,.985,grain)*lerp(.9,1.,foot);
+OutSpec=.265;
+return min(col,float3(.22,.32,.24));

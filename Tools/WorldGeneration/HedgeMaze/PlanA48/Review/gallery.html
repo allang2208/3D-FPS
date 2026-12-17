@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T6 · 树篱样墙对照</title>
+<style>
+:root{color-scheme:dark;--gold:#e7ca95;--sage:#bddeb3;--ink:#dce9e2;--edge:#344740}
+body{background:#101815;color:var(--ink);font:16px/1.65 "Microsoft YaHei UI",sans-serif;max-width:1360px;margin:auto;padding:28px 4vw 72px}
+h1,h2{margin:.45em 0;font-weight:600;line-height:1.38}h1{font-size:clamp(26px,4vw,42px)}h2{font-size:22px}p{color:#b8c9bf;margin:.45em 0}b,a,small{color:var(--gold)}a{text-decoration:none}a:hover{text-decoration:underline}header,nav,footer,.line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}small{letter-spacing:1.6px}
+nav{justify-content:flex-start}button{font:inherit;font-size:14px;border:1px solid var(--edge);border-radius:5px;padding:7px 12px;background:#182722;color:var(--ink);cursor:pointer}button.on{background:var(--sage);color:#12221c}button:hover{border-color:var(--gold)}section{padding-top:20px;border-top:1px solid var(--edge);margin-top:24px}
+#frame{max-width:min(100%,132vh);margin:18px auto 10px}article{position:relative;overflow:hidden;aspect-ratio:16/9;cursor:ew-resize;user-select:none;touch-action:pan-y;background:#080e0c}
+article img{width:100%;height:100%;object-fit:contain;position:absolute;pointer-events:none}#a{clip-path:inset(0 50% 0 0)}#edge{position:absolute;width:2px;left:50%;height:100%;background:#f2f2da;box-shadow:0 0 6px #101513}
+article span{position:absolute;top:2%;background:#10211ddd;padding:4px 12px;border-radius:3px;font-size:13px}
+#slide{width:100%;margin:15px 0;accent-color:var(--sage)}#notes{border-left:3px solid #91ad87;padding-left:14px;margin:18px 0}
+table{min-width:795px;width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;font-size:15px}th,td{text-align:center;padding:10px;border-bottom:1px solid var(--edge)}th{background:#1a2b25}td:nth-child(4),td:nth-child(5){color:var(--sage)}td:first-child{text-align:left}footer{margin-top:24px;font-size:14px}.scroll{overflow:auto}code{color:var(--sage)}
+</style>
+<header><small>HEDGE MAZE　 /　 V48</small><small>UE 5.8　·　T6　·　9496338</small></header>
+<h1>黑曜日晷中庭　树篱样墙</h1>
+<p>仅改造连续三格，宽 9.6 米，高 9.6 米。左为 V47，右为 V48。小枝和墙身随滑杆切换，墙芯、墙冠、原有垂藤、碰撞和场景灯光保持一致。</p>
+<section>
+<div class="line"><nav id="cams"></nav><nav><button id="day">14:00 日光</button><button id="eve">17:00 傍晚</button></nav></div>
+<div id="frame"><article id="plate">
+<img id="b" alt="V48 样墙"><img id="a" alt="V47 原墙"><div id="edge"></div>
+<span style="left:2%">V47　原墙</span><span style="right:2%;color:#f9d9a6">V48　样墙</span>
+</article>
+<input id="slide" type="range" min="0" max="100" value="50" aria-label="左右对照"><div class="line"><a id="old" target="_blank">查看 V47 原图</a><a id="pair" target="_blank">查看并排对照图</a><a id="fresh" target="_blank">查看 V48 原图</a></div></div>
+<p id="notes"></p></section>
+<section><div class="line"><h2>日光实测　/　毫秒</h2><small>RTX 3080 Ti　·　D3D12　·　1920 × 1080</small></div>
+<p>同一游戏进程中固定机位切换新旧样墙。每轮每机位采集 8 组，每组 100 帧，交替先后次序，跳过预热和截图帧。共三轮、12,000 帧。傍晚只看画面，不计入性能数据。</p>
+<div class="scroll"><table><thead><tr><th>垂直墙面距离</th><th>V47 GPU 中位</th><th>V48 GPU 中位</th><th>中位差</th><th>配对增量</th><th>GPU P95</th><th>整帧中位</th></tr></thead><tbody><!--data--></tbody></table></div>
+<p>中位差为两版 GPU 整帧中位数之差。配对增量为相邻两组 GPU 中位数之差（V48 减 V47），再取 12 对的中位数。最后两列均按 V47 → V48 排列。GPU 读数来自 RHIGetGPUFrameCycles，反映整帧差异。两套资源在对照时均驻留，不据此推算全迷宫显存或帧率。</p>
+<p>第二轮远景出现短时波动，V47 与 V48 的 GPU P95 分别为 11.11 与 22.00 毫秒。三轮样本全部保留。下方可下载每轮原始数据。</p>
+<footer><a href="Day/frames.csv">第一轮逐帧记录</a><a href="Repeat/frames.csv">第二轮逐帧记录</a><a href="Check/frames.csv">第三轮逐帧记录</a><a href="Day/run.txt">机位和参数</a><a href="Dusk/run.txt">傍晚记录</a><a href="combined.json">合并统计</a></footer>
+</section>
+<script>
+const shots=[
+['Near','近景 1.39 m','看枝条两侧的叶柄、折脊和叶尖。第二版收敛了亮斑，叶片背光处保留深浅变化。'],
+['Middle','中景 5.76 m','从墙脚向上看，攀枝和横向枝组之间保留了不规则的空隙。'],
+['Court','中庭 12.64 m','原墙的近景小枝已经收回。新墙在这个距离仍能看到向外展开的叶簇，重点看画面中间和右上。'],
+['Far','远景 20.65 m','新墙只覆盖画面中间偏右的一段，两端仍是原墙。远处主要读叶团轮廓和疏密。'],
+['Raking','掠视 0.78 m','沿墙观察枝叶的前后关系。距离为相机到墙面基准的垂距。']];
+const e=id=>document.getElementById(id);let cam=2,h='Day';
+function render(){
+ const [id,title,note]=shots[cam];e('notes').textContent=note;
+ e('a').src=e('old').href=h+'/'+id+'_V47.png';e('b').src=e('fresh').href=h+'/'+id+'_V48.png';e('pair').href=h+'/Compare_'+id+'.png';
+ [...e('cams').children].forEach((el,i)=>el.classList.toggle('on',i===cam));e('day').classList.toggle('on',h==='Day');e('eve').classList.toggle('on',h==='Dusk');
+}
+shots.forEach(([id,name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{cam=i;render()};e('cams').appendChild(b)});
+e('day').onclick=()=>{h='Day';render()};e('eve').onclick=()=>{h='Dusk';render()};
+function slide(x){const v=Math.min(100,Math.max(0,x));e('slide').value=v;e('a').style.clipPath='inset(0 '+(100-v)+'% 0 0)';e('edge').style.left=v+'%'}
+e('slide').oninput=ev=>slide(ev.target.value);
+const move=ev=>{const r=e('plate').getBoundingClientRect();slide((ev.clientX-r.left)*100/r.width)};
+e('plate').onpointerdown=ev=>{ev.currentTarget.setPointerCapture(ev.pointerId);move(ev)};e('plate').onpointermove=ev=>{if(ev.currentTarget.hasPointerCapture(ev.pointerId))move(ev)};
+render();
+</script></html>

@@ -906,6 +906,8 @@ def import_static_mesh(fbx_name: str, asset_name: str, mat_map: dict, enable_nan
             mesh_sub.set_lods(sm, lod_opts)
 
     sm.modify()
+    import runpy
+    runpy.run_path(str(Path(__file__).resolve().parents[3]/'Fluids/HedgeWaterCloseout/mesh_policy.py'))['apply'](sm)
     if not lib.save_loaded_asset(sm, False):
         raise RuntimeError(f"Failed saving StaticMesh package: {PKG_MESH}/{asset_name}")
     sm2 = must_load(f"{PKG_MESH}/{asset_name}")

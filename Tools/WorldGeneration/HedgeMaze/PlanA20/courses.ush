@@ -1,0 +1,10 @@
+// HM_PLAN_A20: running bond with a consistent height datum, variable lengths and half-course offsets.
+// Lock all four height and surface channels to the same sample and differentiate the continuous coordinates.
+float a20Row=floor((p.y+9.)/46.);
+float a20RowNoise=T.Hash21(float2(a20Row,49.7));
+float2 pitch=float2(lerp(53.,73.,a20RowNoise),46.);
+float2 sheetCm=pitch*4.;
+float2 tileCoord=(p+float2(-2180.,9.))/pitch;
+tileCoord.x+=frac(a20Row*.5)*.50+.24*(a20RowNoise-.5);
+float2 tileCell=floor(tileCoord);
+float2 uvBase=tileCoord*.25;

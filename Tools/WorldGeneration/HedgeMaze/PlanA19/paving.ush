@@ -1,0 +1,40 @@
+// HM_PLAN_A19. Use the displaced V6 samples. Keep mortar and chips aligned at every HISM seam.
+float a19Low = 1.0-smoothstep(.24,.62,hitH);
+float a19High = smoothstep(.50,.89,hitH);
+float a19Dust = saturate(.22+.48*pud2+.32*detLum+.22*pud1);
+float a19Polish = a19High*smoothstep(.28,.82,a19Dust+.16*h1);
+float a19Water = saturate((.13+.87*saturate(RainA19))*(wetMask*.67+.41*a19Low+.16*pud1));
+float a19Chips = (1.0-smoothstep(.0,.21,abs(hitH-.52)))*smoothstep(.21,.69,detLum+.21*h2);
+col *= lerp(.96,1.14,a19Polish);
+col *= lerp(1.,.68,a19Water);
+col = lerp(col, col*float3(1.23,1.19,1.12)+float3(.012,.011,.009),a19Chips*.70);
+rgh = clamp(rgh-.12*a19Polish+.049*a19Low,.29,.89);
+rgh = lerp(rgh,.21,a19Water);
+
+// West threshold and basis generated from the same catalog as the rooms. X forward, Y right.
+float2 a19Q = (P.xy-A19Center.xy)/max(A19Center.z,1.);
+float a19AbsY=abs(a19Q.y);
+float a19Guide=0;
+[branch] if(max(abs(a19Q.x),a19AbsY)<4.01 && P.z>-1.5 && P.z<8.)
+{
+    float a19Radius=length(a19Q);
+    float a19Sep=abs(a19Radius-1.0625);
+    // Paired shallow chisel lines around a ring of worn pale setts.
+    float a19Ring = 1.-smoothstep(.057,.067,a19Sep);
+    float a19Edge = 1.-smoothstep(.007,.015,abs(a19Sep-.090));
+    float a19Spoke=smoothstep(-.12,3.92,a19AbsY);
+    float a19Turn=lerp(-.95,2.,a19Spoke);
+    float a19Dx=(a19Q.x-a19Turn);
+    float a19LaneDist=min(a19AbsY,abs(a19Dx)*rsqrt(1.+pow(4.38*a19Spoke*(1.-a19Spoke),2.)));
+    float a19Lane=(1.-smoothstep(.111,.122,a19LaneDist))*smoothstep(.96,1.01,a19Radius);
+    float a19Border=1.-smoothstep(.007,.017,abs(a19LaneDist-.144));
+    float a19Breaks=lerp(.83,1.,h3);
+    float a19RingScore=1.-smoothstep(.006,.016,abs(frac(atan2(a19Q.y,a19Q.x+.00001)*7.63944+.5)-.5));
+    float a19CrossScore=1.-smoothstep(.012,.042,abs(frac((a19AbsY<.20?a19Q.x:a19AbsY)*8.+.19)-.5));
+    a19Guide=max(a19Ring,a19Lane)*a19Breaks*(1.-.54*a19Low)*(1.-.26*a19Chips);
+    float3 a19Pale=col*float3(1.38,1.26,1.11)+float3(.056,.049,.036)*finalAO;
+    col=lerp(col,a19Pale,a19Guide);
+    float a19Rim=max(a19Edge*(1.-a19Lane),a19Border*smoothstep(1.16,1.18,a19Radius));
+    col*=1.-.30*max(a19Rim,max(a19CrossScore*a19Lane,a19RingScore*a19Ring));
+    rgh=lerp(rgh,max(.3,rgh-.055),a19Guide);
+}

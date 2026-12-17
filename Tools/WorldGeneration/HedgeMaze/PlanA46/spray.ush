@@ -1,0 +1,22 @@
+// Albedo silhouettes are traced geometry. The petiole, folded midrib and
+// exposed tip carry different pigment and occlusion along the same blade.
+#if PIXELSHADER && !RAYHITGROUPSHADER
+float3 scan=Texture2DSample(Albedo,AlbedoSampler,UV).rgb;
+float3 normal=UnpackNormalMap(Texture2DSample(VeinAtlas,VeinAtlasSampler,UV));
+#else
+float3 scan=Texture2DSampleLevel(Albedo,AlbedoSampler,UV,1.).rgb;
+float3 normal=UnpackNormalMap(Texture2DSampleLevel(VeinAtlas,VeinAtlasSampler,UV,1.));
+#endif
+float stem=step(1.25,Organ.x);
+float tint=saturate(Organ.x);
+float openness=saturate(Organ.y);
+float tip=smoothstep(898.,1004.,World.z);
+float3 chlorophyll=lerp(float3(.28,.47,.375),float3(.72,.899,.634),tint);
+chlorophyll=lerp(chlorophyll,float3(1.06,1.19,.635),.67*tip);
+float3 leaf=scan*chlorophyll*(.63+.58*openness);
+float3 wood=lerp(float3(.038,.026,.015),float3(.091,.065,.028),openness);
+OutNormal=normalize(float3(normal.xy*lerp(.57,.16,stem),max(.57,normal.z)));
+OutAO=lerp(.68,.993,openness);
+OutRough=lerp(.602-.095*openness,.738,stem)-Wet*.116;
+OutSpec=lerp(.316,.203,stem);
+return lerp(leaf,wood,stem);

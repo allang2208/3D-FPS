@@ -1,0 +1,38 @@
+// HM_PLAN_A21. Distinguish worn face, recessed joint, moss and the smaller stones along actual curbs.
+float2 a21Gap=(.5-abs(a21Frac-.5))*pitch;
+float a21Seam=1.-smoothstep(.26,1.72+detLum,min(a21Gap.x,a21Gap.y));
+float a21Notch=saturate(.45*(1.-a20Sediment.r)+.38*(1.-hitH)+.19*pud2+.16*(1.-a20L));
+float a21Patina=saturate((.14+.65*a20Edge+.42*a21Seam)*smoothstep(.26,.64,a21Notch))*(1.-a19Guide);
+float a21Gleam=smoothstep(.41,.76,.44*pud1+.43*pud2+.21*a20Sediment.b);
+float3 a21Mortar=lerp(float3(.053,.044,.035),float3(.035,.050,.025),saturate(.65*a20Edge+.35*pud2));
+col=lerp(col,a21Mortar*(.76+.42*detLum)*finalAO,a21Patina*.74);
+float a21Wear=1.-saturate(a20Edge+.7*a21Seam);
+float3 a21Tint=lerp(float3(.89,.95,1.008),float3(1.106,1.036,.919),h1);
+col*=lerp(float3(1,1,1),a21Tint,.67*(1.-a19Guide));
+float a21Sheet=saturate(a21Gleam*(.38+.61*RainA19)*(.58+.42*a21Wear));
+rgh=lerp(rgh,.29+.13*a21Seam,a21Sheet);
+col*=1.-a21Sheet*.10;
+float a21Joint=1.-smoothstep(.18,.95,min(a21Gap.x,a21Gap.y));
+col=lerp(col,max(col,float3(.027,.024,.020)),a21Joint*(1.-a19Guide)*.86);
+[branch] if(a20Rim<71. && p.x>4580. && a19Guide<.01)
+{
+    float a21Side=step(min(a20Dist.x,a20Dist.y),min(a20Dist.z,a20Dist.w));
+    float a21Along=lerp(p.x,p.y,a21Side);
+    float a21Stone=floor((a21Along+3.)/31.);
+    float a21Rnd=T.Hash21(float2(a21Stone,a21Side*15.9));
+    float a21JointD=abs(frac((a21Along+3.)/31.+.5)-.5)*31.;
+    float a21D=min(a21JointD,min(abs(a20Rim-21.),abs(58.-a20Rim)));
+    float a21Chisel=smoothstep(.34,1.16+.48*a21Notch,a21D+.35*(detLum-.38));
+    float a21Window=smoothstep(16.,20.,a20Rim)*(1.-smoothstep(59.,64.,a20Rim));
+    float3 a21Stretcher=lerp(a20Mineral*float3(1.01,1.03,.98),float3(.094,.100,.092),.42)*lerp(.74,1.07,a21Rnd);
+    a21Stretcher*=lerp(.61,1.17,saturate(detLum*1.7))*(1.-.26*a20Moist);
+    a21Stretcher*=lerp(.80,1.14,smoothstep(.13,.84,hitH));
+    a21Stretcher=lerp(a21Stretcher,a21Mortar*float3(.79,.96,.71),a21Patina*.36);
+    a21Stretcher=lerp(a21Mortar*.51,a21Stretcher,a21Chisel);
+    col=lerp(col,a21Stretcher,a21Window*.90);
+    rgh=lerp(rgh,.78-.27*a20Moist,a21Window*.86);
+    float a21Slope=sign(a20Rim-39.)*(1.-a21Chisel);
+    float2 a21Bevel=float2(a21Slope*a21Side,a21Slope*(1.-a21Side));
+    OutNormal=normalize(lerp(OutNormal,normalize(nrm+float3(a20Grit.xy*.73+a21Bevel*.43+detN.xy*.52,0)),a21Window*.78));
+}
+rgh=clamp(rgh,.235,.92);

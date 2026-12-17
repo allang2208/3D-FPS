@@ -1,0 +1,46 @@
+// Geometry carries the silhouette of the turned leaves. Only the scanned litter bed needs a mask.
+float4 paint;
+float2 relief;
+float rawR;
+bool bed=Tag.x>1.;
+#if PIXELSHADER && !RAYHITGROUPSHADER
+#define HM23_SAMPLE(T,S) Texture2DSample(T,S,UV)
+#else
+#define HM23_SAMPLE(T,S) Texture2DSampleLevel(T,S,UV,1.)
+#endif
+if (bed)
+{
+    paint=HM23_SAMPLE(BedColor,BedColorSampler);
+    float3 packedSurface=HM23_SAMPLE(BedSurface,BedSurfaceSampler).rgb;
+    relief=packedSurface.xy*2.-1.;
+    rawR=packedSurface.b;
+}
+else
+{
+    paint=HM23_SAMPLE(BladeColor,BladeColorSampler);
+    relief=UnpackNormalMap(HM23_SAMPLE(BladeN,BladeNSampler)).xy;
+    rawR=HM23_SAMPLE(BladeR,BladeRSampler).r;
+}
+#undef HM23_SAMPLE
+float y=max(.0001,dot(paint.rgb,float3(.2126,.7152,.0722)));
+float ref=bed ? (Tag.x<2. ? MEDIAN_0 : Tag.x<3. ? MEDIAN_1 : Tag.x<4. ? MEDIAN_2 : MEDIAN_3) : MEDIAN_4;
+float lum=y/ref;
+float contrast=clamp(1.83*lum/(.83+lum),.19,1.77);
+float age=bed ? .73 : saturate(Tag.y);
+float t=sin(.057*P.x+.046*P.y+2.5*sin(.053*P.y))+sin(.019*P.y-.031*P.x);
+float warm=saturate(Pigment.x*.78+.14+(.5-Rand)*.18+.072*t-.19*(age-.5));
+// Neutralise yellow scans, retaining weather spots and vein luminance. A minority of fresher ochre tips.
+float3 hue=lerp(float3(.078,.046,.028),float3(.159,.099,.052),smoothstep(.03,.8,warm));
+hue=lerp(hue,float3(.209,.136,.062),smoothstep(.78,1.,warm));
+float rain=saturate(Wet);
+float3 original=clamp(paint.rgb/y,.3,1.85);
+float3 dry=hue*lerp(float3(1.,1.,1.),original,bed?.085:.19)*contrast*lerp(1.07,.79,age);
+float stain=bed ? .81 : 1.;
+float subtle=lerp(.9,1.02,saturate(Pigment.y));
+OutMask=bed ? paint.a*smoothstep(.025,.36,Tag.y+.055*t) : 1.;
+relief*=bed?.67:.61;
+OutNormal=normalize(float3(relief,sqrt(saturate(1.-dot(relief,relief)))));
+OutRough=clamp(lerp(.72,.47,rain)+.34*(rawR-.55)+.07*age,.39,.94);
+OutAO=bed ? .78 : lerp(.52,.98,saturate(Pigment.y));
+OutSpec=lerp(.25,.33,rain);
+return dry*stain*subtle*lerp(1.,.74,rain);

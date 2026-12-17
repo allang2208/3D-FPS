@@ -1,0 +1,16 @@
+// An isolated falling leaf per chosen bay. It releases, tips over, drifts,
+ // settles onto the soil and disappears before the next release.
+float3 Origin=Pos-LocalPoint;
+float t=frac(Seed+.0041*Origin.x+.003*Origin.y+Clock/(12.+8.*Seed));
+float a=saturate(t/.327);
+float phase=6.283185*(a*(1.25+Seed)+Seed);
+float fall=a-.46*(1.-a)*a;
+float3 displacement=float3(23.*sin(phase)*sin(a*3.14159)+27.*a,
+                           32.*a+22.*cos(phase*.78)*sin(a*3.14159),
+                           194.-405.*fall+4.8*sin(phase)*sin(3.14159*a));
+float3 local=LocalPoint;
+float tilt=.32+sin(phase*1.17)*1.14;
+float2 plane=float2(local.x*cos(phase)-local.y*sin(phase),local.x*sin(phase)+local.y*cos(phase));
+float3 turned=float3(plane.x,plane.y*cos(tilt)-local.z*sin(tilt),plane.y*sin(tilt)+local.z*cos(tilt));
+float scale=smoothstep(0.,.022,t)*(1.-smoothstep(.285,.327,t));
+return displacement-local+turned*scale;

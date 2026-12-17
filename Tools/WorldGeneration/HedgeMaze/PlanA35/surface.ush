@@ -1,0 +1,25 @@
+// Shared scans from the village interiors. UV0 is per-face physical projection.
+// UV1 identifies the component and carries local edge / cavity weights.
+#if PIXELSHADER && !RAYHITGROUPSHADER
+    float3 albedo=Texture2DSample(Scan,ScanSampler,UV).rgb;
+    float3 nr=UnpackNormalMap(Texture2DSample(NMap,NMapSampler,UV));
+    float3 pores=UnpackNormalMap(Texture2DSample(NMap,NMapSampler,UV*3.794+float2(.11,.27)));
+    float4 channels=Texture2DSample(PackedMap,PackedMapSampler,UV);
+#else
+    float3 albedo=Texture2DSampleLevel(Scan,ScanSampler,UV,1.).rgb;
+    float3 nr=UnpackNormalMap(Texture2DSampleLevel(NMap,NMapSampler,UV,1.));
+    float3 pores=UnpackNormalMap(Texture2DSampleLevel(NMap,NMapSampler,UV*3.794+float2(.11,.27),2.));
+    float4 channels=Texture2DSampleLevel(PackedMap,PackedMapSampler,UV,1.);
+#endif
+float zone=floor(Tag.x);
+float v=frac(Tag.x);
+float h=saturate(Tag.y);
+float y=dot(albedo,float3(.2126,.7152,.0722));
+float wet=saturate(Wet);
+float polish=smoothstep(.53,.96,h);
+float pit=1.-smoothstep(.065,.49,h);
+float grain=clamp(1.+.29*nr.y+.13*pores.x+.54*(channels.g-.5),.61,1.42);
+OutMetal=0.;
+OutEm=float3(0.,0.,0.);
+OutSpec=.285;
+OutAO=clamp((.60+.40*channels.b)*(1.-.38*pit),.25,1.);

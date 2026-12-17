@@ -176,13 +176,27 @@ void UFPSUDSBridgeComponent::ConfigureHillsAtmosphere()
             }
         }
         HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Sun Light Intensity"), 2.15);
-        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Sky Light Intensity"), 0.42);
+        // The hedge courtyard needs diffuse sky in the 9.6 m cuttings and a separate
+        // silver edge on the canopy. UDS still modulates both with cloud and phase.
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Sky Light Intensity"), 0.72);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Moon Light Intensity"), 0.43);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Moon Indirect Lighting Intensity"), 1.32);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Moon Source Angle Scale"), 2.30);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Moon Source Angle Softness"), 0.76);
+        // Shape the upper veil and soften its shadows without taking cloud cover
+        // or the moon phase away from the weather manager.
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Cloud Wisps Opacity (Clear)"), .34);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Cloud Wisps Opacity (Cloudy)"), .68);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Cloud Wisps Color Intensity"), 1.21);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Cloud Shadows Softness"), .24);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Cloud Shadows Intensity When Sunny"), .61);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Volumetric Cloud Ambient Light Intensity"), 1.17);
         HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Sun Source Angle Scale"), 2.60);
         HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Sun Source Angle Softness"), 0.92);
         HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Exposure Bias Day"), -0.58);
         HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Exposure Bias Dawn/Dusk"), -0.68);
         HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Exposure Bias Cloudy"), -0.52);
-        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Exposure Bias Night"), -0.78);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Exposure Bias Night"), -0.60);
         HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Base Fog Density"), 0.026);
         HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Base Height Fog Falloff"), 0.30);
         HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Fog Density Daytime Mutliplier"), 1.05);
@@ -190,7 +204,7 @@ void UFPSUDSBridgeComponent::ConfigureHillsAtmosphere()
         HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Min Fog Start Distance"), 120.0);
         HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Max Fog Start Distance"), 160.0);
         HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Volumetric Fog Distance"), 7500.0);
-        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Volumetric Fog Extinction"), 1.80);
+        HillsAtmosphere::SetDefaultNumber(Sky, TEXT("Volumetric Fog Extinction"), 1.48);
         HillsAtmosphere::SetBool(Sky, TEXT("Use Volumetric Fog"), true);
 
         if(GetNetMode() != NM_DedicatedServer)
@@ -216,19 +230,20 @@ void UFPSUDSBridgeComponent::ConfigureHillsAtmosphere()
         bHillsAtmosphereConfigured = true;
         if(Fog)
         {
-            Fog->SetFogInscatteringColor(FLinearColor(0.024f, 0.036f, 0.044f, 1.0f));
-            Fog->SetFogMaxOpacity(0.88f);
+            Fog->SetFogInscatteringColor(FLinearColor(0.032f, 0.049f, 0.068f, 1.0f));
+            Fog->SetFogMaxOpacity(0.80f);
             Fog->SetStartDistance(120.f);
             Fog->SetVolumetricFog(true);
             Fog->SetVolumetricFogDistance(7500.f);
-            Fog->SetVolumetricFogExtinctionScale(1.80f);
-            Fog->SetVolumetricFogScatteringDistribution(0.64f);
+            Fog->SetVolumetricFogExtinctionScale(1.48f);
+            Fog->SetVolumetricFogScatteringDistribution(0.49f);
             Fog->SetVolumetricFogStartDistance(100.f);
             // Low-lying creeping courtyard & maze ground mist pooling around ankles & corridor entrance!
             FExponentialHeightFogData GroundMist;
-            GroundMist.FogDensity = 0.042f;
-            GroundMist.FogHeightFalloff = 0.55f;
-            GroundMist.FogHeightOffset = 20.f;
+            // Denser at the foot of the hedges; fall away faster above the paving.
+            GroundMist.FogDensity = 0.058f;
+            GroundMist.FogHeightFalloff = 1.65f;
+            GroundMist.FogHeightOffset = -12.f;
             Fog->SetSecondFogData(GroundMist);
             const auto* CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricFog"));
             HillsAtmosphere::SetBool(Sky, TEXT("Volumetric Fog Active"), Fog->IsVisible() && (!CVar || CVar->GetBool()));

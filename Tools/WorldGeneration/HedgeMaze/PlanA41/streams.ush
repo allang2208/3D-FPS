@@ -1,0 +1,11 @@
+float z=LocalCm.z;
+float2 p=LocalCm.xy;
+float phase=21.7*Clock+sqrt(max(.04,69.-z))*3.42+dot(p,float2(.49,.84));
+float pulse=.5+.5*sin(phase+sin(phase*2.338)*.83);
+float bubbles=1.-smoothstep(.05,.23,abs(Profile.y-4.));
+float rim=pow(1.-saturate(abs(dot(normalize(CameraDir),normalize(NormalWS)))),2.5);
+float foam=saturate(.64*bubbles+.25*smoothstep(99.,113.,z)+.33*(1.-smoothstep(-31.,-21.,z)));
+float glint=pow(saturate(pulse),5.);
+Opacity=saturate(.155+rim*.64+.14*glint+.39*foam);
+Glow=float3(.76,.875,.91)*(.029+.21*rim+.295*glint+.10*foam);
+return lerp(float3(.023,.061,.078),float3(.64,.81,.86),saturate(.08*pulse+rim*.38+foam*.48));

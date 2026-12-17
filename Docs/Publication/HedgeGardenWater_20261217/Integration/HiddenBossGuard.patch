@@ -1,0 +1,9 @@
+--- a/Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.cpp
++++ b/Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.cpp
+@@ -3971,3 +3971,5 @@
+ 	ManagedSmokeVfx.Reset();
+-	bRepHiddenBossCleared = false;
++	// A late join receives the cleared flag and the seed in the same bunch.
++	// The seed callback rebuilds local geometry, not authoritative state.
++	if (HasAuthority()) bRepHiddenBossCleared = false;
+ 	ActiveHiddenPassage = FHedgeMazeHiddenPassagePlacement();

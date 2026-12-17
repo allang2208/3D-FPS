@@ -1,0 +1,11 @@
+// HM_PLAN_A20. Preserve populations of individually tinted V7 leaf islands under a broader tonal pattern.
+float3 a20W=P*float3(.0094,.0107,.0143);
+float a20Clump=.50+.27*sin(a20W.z+a20W.x+sin(a20W.y*2.11))+.23*cos(a20W.y-a20W.z*1.73+sin(a20W.x));
+float a20Sky=smoothstep(295.,965.,P.z+76.*(a20Clump-.5));
+float a20Emerald=smoothstep(.22,.82,.77*a20Clump+.23*wMacroB);
+float3 a20CanopyTint=lerp(float3(.90,1.01,1.12),float3(1.19,1.10,.82),a20Emerald);
+col*=a20CanopyTint*lerp(1.02,1.47,a20Emerald)*lerp(.92,1.14,a20Sky);
+col=lerp(col,dot(col,float3(.2126,.7152,.0722)).xxx,.13);
+col+=float3(.002,.005,.0034)*(.35+.65*depthAO);
+col=min(col,float3(.162,.230,.165));
+rgh=clamp(rgh-.048*a20Sky+.047*(1.-a20Emerald),.38,.90);

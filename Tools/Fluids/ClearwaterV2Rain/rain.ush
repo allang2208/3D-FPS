@@ -1,0 +1,51 @@
+// Weather is world-space. Never suppress the whole river because the camera
+// went below a bridge. Rain masks apply only to atmospheric disturbance.
+float d=distance(P,Eye);
+float rain=saturate(Storm.x)*Exposure;
+[branch] if(rain<.004 || d>=16000.)return float3(0.,0.,0.);
+float2 wind=Storm.yz;
+float2 axis=normalize(wind+float2(.0001,.0002));
+float2 side=float2(-axis.y,axis.x);
+float2 windUV=float2(dot(P.xy,axis),dot(P.xy,side));
+float q=1.-smoothstep(3000.,3750.,d);
+float mid=1.-smoothstep(8000.,9400.,d);
+float farWeight=1.-smoothstep(13200.,16000.,d);
+float gust=saturate(length(wind));
+float2 g=0.;
+[branch] if(mid>.001)
+{
+    float t=T*(1.7+1.2*rain);
+    float chop=sin(.07*windUV.x+.034*windUV.y-t+.6*sin(.019*windUV.y+.64*t));
+    g=(axis*chop+side*.42*sin(.051*windUV.x-.042*windUV.y-t*1.41))*(.006+.022*gust)*rain*mid;
+}
+// One ring stays wholly within its cell, with smooth endpoints. Offset the
+// second grid at heavy rain. No permanent per-drop geometry or particle emitters.
+[branch] if(q>.001)
+{
+    float strength=sqrt(rain);
+    float2 uv=P.xy/Spacing;
+    [unroll] for(int i=0;i<2;++i)
+    {
+        [branch] if(i==1 && rain<=.46)break;
+        float2 U=i==0?uv:float2(.8*uv.x-.6*uv.y,.6*uv.x+.8*uv.y)*1.34+13.17;
+        float2 cell=floor(U);
+        float3 h=frac(float3(cell.xyx)*float3(.1031,.11369,.13787));
+        h+=dot(h,h.yzx+19.19);
+        float3 seed=frac((h.xxy+h.yzz)*h.zyx);
+        float cycle=T*(1.48+.76*seed.x)+seed.z;
+        float a=frac(cycle);
+        float3 s=frac(seed+floor(cycle)*float3(.7548777,.5698403,.3247179));
+        float amount=saturate((.10+.89*strength-s.z)*6.)*(i==0?1.:smoothstep(.46,.94,rain));
+        float2 delta=frac(U)-.5-(s.xy-.5)*.43;
+        float r=length(delta);
+        float f=r-(.015+.246*a);
+        float width=.016+.015*a+.012*smoothstep(650.,3000.,d);
+        float2 ring=float2(f,f+.072)/width;
+        float2 slope=ring*exp(-ring*ring);
+        float amp=dot(slope,float2(1.,.37))*smoothstep(.0,.09,a)*(1.-smoothstep(.26,1.,a));
+        float2 radial=delta/max(.013,r);
+        if(i==1)radial=float2(.8*radial.x+.6*radial.y,-.6*radial.x+.8*radial.y);
+        g+=radial*amp*amount*q*(.135+.119*rain)*strength;
+    }
+}
+return float3(g,farWeight*rain*(.043+.019*gust+.022*(1.-q)));

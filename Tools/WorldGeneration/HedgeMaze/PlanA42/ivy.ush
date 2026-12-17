@@ -1,0 +1,17 @@
+// The silhouette and its stem come from the same V39 branch. No opacity dithering.
+float3 c=HM42_TEX(Ivy,UV).rgb;
+float3 n=UnpackNormalMap(HM42_TEX(IvyN,UV));
+float3 p=World.xyz*.01;
+float2 plane=float2(p.x+p.y,-p.z);
+float patch=field.cloud(plane*.94);
+float edge=field.noise(plane*4.1);
+float stem=step(.5,Tag.x);
+float crest=smoothstep(6.7,9.76,p.z+.47*patch);
+float3 pins=lerp(float3(.23,.45,.413),float3(.53,.73,.646),patch);
+float3 col=lerp(c*pins,float3(.081,.047,.024),stem);
+col*=lerp(.73,1.12,edge)*lerp(.74,1.22,crest);
+OutNormal=normalize(float3(n.xy*lerp(.54,.23,stem),max(.65,n.z)));
+OutSpec=lerp(.351,.235,stem);
+OutRough=lerp(.478+.105*edge,.687,stem)-Wet*.118;
+OutAO=lerp(.76,.965,patch);
+return col;

@@ -1,0 +1,33 @@
+// V45, cm. The coordinates are pre-WPO. The broad band comes from the same
+// physical Quixel height field used for ray intersection in the pixel shader.
+float3 n=normalize(UnitNormal.xyz);
+float3 p=World.xyz*.0042;
+float3 loc=LocalCm.xyz;
+float edge=0.;
+if (Shape<.5)
+{
+    // 3.2 m span, possibly shortened by the instance scale. The back is +10.4 cm.
+    edge=smoothstep(.5,22.,160.-abs(loc.y))*(1.-smoothstep(-6.,1.,loc.x));
+}
+else if (Shape<1.5)
+{
+    // Lock both tangents of the return and leave the rear of the shell fixed.
+    float2 radial=loc.xy+52.;
+    edge=smoothstep(.5,13.,min(radial.x,radial.y))*(1.-smoothstep(43.,54.,length(radial)));
+}
+else
+{
+    // Keep the rolled reveal and moving grille clearance. Pin both connections
+    // to the room at Y=±320 cm and the corridor tangent at X=200 cm.
+    float jamb=max(smoothstep(252.,278.,abs(loc.y)),smoothstep(539.,569.,loc.z));
+    float front=1.-smoothstep(-8.,3.,loc.x);
+    float back=smoothstep(158.,171.,loc.x);
+    edge=jamb*max(front,back)*smoothstep(.5,20.,320.-abs(loc.y))*smoothstep(.5,15.,200.-loc.x);
+}
+edge*=smoothstep(0.,25.,loc.z)*smoothstep(0.,25.,960.-loc.z);
+float2 w=pow(abs(n.xy),float2(6.,6.));
+w/=max(w.x+w.y,.0001);
+float a=Texture2DSampleLevel(ScanARH,ScanARHSampler,float2(p.y,-p.z),5.8).b;
+float b=Texture2DSampleLevel(ScanARH,ScanARHSampler,float2(p.x,-p.z),5.8).b;
+float relief=clamp((dot(float2(a,b),w)-.50)*4.15,-1.,1.);
+return n*(relief*edge*saturate(1.-abs(n.z))*clamp(ClusterCm,0.,1.8));

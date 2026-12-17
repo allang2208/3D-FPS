@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>树篱迷宫 · 庭院审片</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(96vw,1660px);background:#0e1515;color:#edf0df;font:15px/1.58 "Microsoft Yahei",sans-serif}header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0}header{padding:18px 0 7px}h1{font:600 26px serif;margin:0 13px 0 0}h2{font:600 18px serif;margin:0}p{margin:0;color:#9fb0a6}b{color:#dac398}button,a{cursor:pointer;color:inherit;background:#192524;border:1px solid #344541;border-radius:4px;font:inherit;padding:6px 13px;text-decoration:none}button:disabled{opacity:.28;cursor:auto}button:hover,a:hover,button.on{border-color:#caac78;color:#eed9af;background:#302c22}nav{gap:8px}.stage{position:relative;aspect-ratio:16/9;width:min(100%,128vh);margin:auto;background:#050708;overflow:hidden}.stage img{position:absolute;width:100%;height:100%;user-select:none}.stage input{position:absolute;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}.bar{top:0;bottom:0;position:absolute;width:2px;background:#fcf4d7;box-shadow:0 0 6px #000;pointer-events:none}.tag{position:absolute;top:14px;left:14px;background:#000c;padding:4px 11px;font-size:13px;border-radius:2px}#now{left:auto;right:14px}.grow{flex:1}.strip{display:flex;gap:8px;overflow:auto;padding:10px 0 16px;scrollbar-color:#465349 #111} .strip button{min-width:154px;text-align:left;padding:5px;font-size:13px}.strip img{display:block;width:100%;object-fit:cover;aspect-ratio:16/9;margin-bottom:4px}.note{font-size:13px;margin:10px 0 22px}a{font-size:13px} [hidden]{display:none!important}
+</style>
+<header><h1>树篱迷宫　<span style="color:#c2ae80">V27 · 墙根积叶</span></h1><p>UE 5.8　/　同机位审片</p><span class="grow"></span><button id="eve">黄昏 · 73109</button><button id="day">日光 · 32861</button></header>
+<nav><button id="prev">←</button><button id="next">→</button><h2 id="title"></h2><p id="num"></p><span class="grow"></span><button id="compare">对比 V26</button><a id="link" target="_blank">查看原图 ↗</a></nav>
+<section class="stage"><img id="photo"><img id="prior"><span class="tag" id="then">V26</span><span class="tag" id="now">V27</span><div class="bar" id="bar"></div><input type="range" min="0" max="100" value="50" id="slider" aria-label="拖动对比新旧画面"></section>
+<section class="strip" id="strip"></section><p class="note" id="desc"></p>
+<script>
+const sets=__SETS__, labels={"06_Court":"分流庭院 · 正面","10_ThreePaths":"三路入口 · 广角","11_SplitInlay":"地面全貌","07_Warmup":"前庭","08_Fountain":"首领喷泉","09_Ossuary":"墓园石龛","15B_TwinArch":"老藤拱门","18_Pavement":"庭院石板","26_Bench":"石凳正面","27_Urn":"火盆前侧","28_Border":"墙根外沿","29_Nursery":"苗圃俯视","30_Corridor":"中央通道","31_BrokenStone":"破损地砖","32_Split":"庭院人眼视角","33_CurbCorner":"苗圃转角","34_BenchToe":"石凳前脚","35_West":"西侧墙面","36_NearBed":"榛灌木与泥土","37_StoneCurb":"石沿落叶","38_UrnFoot":"火盆底座","39_Bench":"凳下积叶","40_Passage":"侧向通道","41_Hedge":"房间内墙","42_Paving":"磨损地砖","43_Arch":"门肩与藤拱","44_BenchFoot":"凳脚近照","45_Lane":"通道内侧","46_BedLip":"石沿与灌木","47_Joint":"石沿转角","48_BothFeet":"石凳两脚","49_Font":"石钵底座","50_EastSoil":"东侧苗圃","51_Gate":"主门远景","52_Profile":"石沿 · 低角度","53_Gutter":"墙根 · 中近景","54_Sill":"石沿 · 近景","55_Slope":"火盆 · 底座正面","56_Garden":"日常视距","57_Arrival":"前庭苗圃","58_Door":"藤门门侧","59_Corner":"转角 · 堆形"}, g=id=>document.getElementById(id);let sel=0,i=0,cmp=false;
+function slide(){let v=g('slider').value;g('prior').style.clipPath='inset(0 '+(100-v)+'% 0 0)';g('bar').style.left=v+'%'}
+function render(){
+const row=sets[sel][i],ok=!!row.old,visible=ok&&cmp;
+g('photo').src=row.path;g('link').href=row.path;g('title').textContent=labels[row.id]||row.id;g('num').textContent=(i+1)+' / '+sets[sel].length;
+g('compare').textContent=visible?'仅看 V27':'对比 V26';g('compare').disabled=!ok;g('compare').classList.toggle('on',visible);
+if(ok)g('prior').src=row.old;
+for(let id of ['prior','then','bar','slider'])g(id).hidden=!visible;
+g('now').textContent=sel?'V27 · 日光':'V27 · 黄昏';slide();
+g('desc').textContent=(visible?'拖动分隔线。左侧 V26，右侧 V27。机位、种子和灯光参数保持相同。':'方向键可切换机位。')+'  两版均在独立关卡副本内离屏拍摄，使用临时审片灯光。点击查看原图可放大检查叶脉和接触位置。';
+Array.from(g('strip').children).forEach((n,k)=>n.classList.toggle('on',k===i));g('strip').children[i].scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function switchSet(k){sel=k;i=0;cmp=false;g('eve').classList.toggle('on',k===0);g('day').classList.toggle('on',k===1);g('strip').innerHTML='';
+sets[k].forEach((f,j)=>{const b=document.createElement('button');b.innerHTML='<img src="'+f.path+'">'+(labels[f.id]||f.id);b.onclick=()=>{i=j;render()};g('strip').appendChild(b)});render()}
+function step(d){i=(i+d+sets[sel].length)%sets[sel].length;render()}
+g('eve').onclick=()=>switchSet(0);g('day').onclick=()=>switchSet(1);g('day').hidden=sets.length<2;g('compare').onclick=()=>{cmp=!cmp;render()};g('slider').oninput=slide;g('prev').onclick=()=>step(-1);g('next').onclick=()=>step(1);onkeydown=e=>{if(e.target===g('slider'))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)};switchSet(1);
+</script></html>

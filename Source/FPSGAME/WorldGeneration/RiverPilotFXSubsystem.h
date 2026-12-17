@@ -25,6 +25,9 @@ struct FRegisteredWaterSurface
     TWeakObjectPtr<UMaterialInstanceDynamic> Material;
     const FWaterImpactFootprint* Footprint=nullptr;
     float ImmersionDepthCm=0; // Local-space column cap; zero keeps the candidate's own volume.
+    // The cloister font has a water slot inside a solid mesh. Instance outlines
+    // are owned by the registration and released together on seed changes.
+    TSharedPtr<FWaterImpactFootprint> OwnedShape;
 };
 
 struct FFluidWaterContact
@@ -104,6 +107,15 @@ private:
     float Tokens=6;
     int32 RippleCursor=0;
 
+    // One transient contact patch per world, allocated only for an active sample.
+    TSharedPtr<struct FCWContactPatch> LocalPatch;
+    double LastWakeImpulse=-1.;
+    TWeakObjectPtr<class UMaterialParameterCollection> WaterClimate;
+    FLinearColor LastClimate=FLinearColor(-1.f,0.f,0.f,0.f);
+    int32 CoverCursor=0;
+    void SyncWaterWeather(const FVector& Eye, double Now);
+    void ExcitePatch(const FFluidWaterContact& Contact,float Strength,float Radius);
+    void StepPatch(const FVector& Eye,float DeltaSeconds);
     void BeginNativeOptics();
     void EndNativeOptics();
     void RegisterNativeWaterLight(AActor* Actor);

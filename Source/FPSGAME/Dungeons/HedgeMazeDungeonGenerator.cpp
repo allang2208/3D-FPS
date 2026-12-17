@@ -1,11 +1,26 @@
 #include "HedgeMazeDungeonGenerator.h"
+#include "../Water/ClearwaterSamples.h"
+#include "../Water/ClearwaterRain.h"
+#include "../Water/GardenWeather.h"
+#include "../Water/WaterLocalView.h"
+#include "HedgeMazeGardenArt.h"
+#include "HedgeMazeLeafLitter.h"
+#include "HedgeMazeNursery.h"
+#include "HedgeMazeUnderstory.h"
 #include "HedgeMazeProgressionSubsystem.h"
+#include "../FPSWeatherManager.h"
+#include "../WorldGeneration/VillageInteriorLighting.h"
+#include "../WorldGeneration/RiverPilotFXSubsystem.h"
+#include "Materials/MaterialParameterCollection.h"
+#include "Materials/MaterialParameterCollectionInstance.h"
 #include "DungeonRandomEventNode.h"
 #include "../Building/ColdSteelFountain.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../UI/ColdSteelStatusModel.h"
 
+#include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/PostProcessComponent.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
@@ -13,6 +28,9 @@
 #include "Dom/JsonObject.h"
 #include "Engine/Engine.h"
 #include "Engine/StaticMesh.h"
+#if WITH_EDITOR
+#include "StaticMeshCompiler.h"
+#endif
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
@@ -20,7 +38,11 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/Crc.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Net/UnrealNetwork.h"
@@ -31,6 +53,146 @@
 #include "Serialization/JsonWriter.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogHedgeMazeGen, Log, All);
+
+namespace HedgeMazeGrade
+{
+	static const FName Tag(TEXT("HM.Maze.LocalGrade"));
+
+	static UPostProcessComponent* Find(AActor* Owner)
+	{
+		if (!Owner) return nullptr;
+		TInlineComponentArray<UPostProcessComponent*> Components(Owner);
+		for (auto* Item : Components)
+			if (IsValid(Item) && Item->ComponentHasTag(Tag)) return Item;
+		return nullptr;
+	}
+
+	static void Add(AActor* Owner, USceneComponent* Root, const FBox& MazeBounds)
+	{
+		// One bounded grade for the full layout. The blend starts outside the
+		// playable area, so crossing a portal never modulates the approved look.
+		if (!MazeBounds.IsValid) return;
+		constexpr float Feather = 180.f;
+		auto* Box = NewObject<UBoxComponent>(Owner);
+		Box->SetupAttachment(Root);
+		Box->SetMobility(EComponentMobility::Movable);
+		Box->SetWorldLocation(MazeBounds.GetCenter());
+		Box->InitBoxExtent(MazeBounds.GetExtent());
+		Box->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+		Box->SetCollisionResponseToAllChannels(ECR_Ignore);
+		Box->SetGenerateOverlapEvents(false);
+		Box->SetCanEverAffectNavigation(false);
+		Box->SetHiddenInGame(true);
+		Box->RegisterComponent();
+		auto* Grade = NewObject<UPostProcessComponent>(Owner);
+		Grade->SetupAttachment(Box);
+		Grade->ComponentTags.Add(Tag);
+		Grade->bUnbound = false;
+		Grade->BlendWeight = 1.f;
+		Grade->BlendRadius = Feather;
+		Grade->Priority = 11.f;
+		auto& PP = Grade->Settings;
+		PP.bOverride_ColorSaturation = true;
+		PP.ColorSaturation = FVector4(1.01,1.015,.985,1.115);
+		PP.bOverride_ColorContrast = true;
+		PP.ColorContrast = FVector4(1.,1.,1.,1.092);
+		PP.bOverride_ColorGain = true;
+		PP.ColorGain = FVector4(1.027,1.017,1.,1.034);
+		PP.bOverride_ColorGammaShadows = true;
+		PP.ColorGammaShadows = FVector4(1.,1.012,1.017,1.022);
+		PP.bOverride_ColorGainHighlights = true;
+		PP.ColorGainHighlights = FVector4(1.042,1.014,.979,1.);
+		Grade->RegisterComponent();
+	}
+}
+
+namespace HedgeCourtLight
+{
+	// Match the town's softened lamps without bringing the shop's indoor exposure volume outside.
+	static TAutoConsoleVariable<int32> CVarCourtLight(
+		TEXT("fps.HedgeMaze.CourtLighting"), 1,
+		TEXT("Courtyard lamps: 1 = daylight-aware pools, 0 = original fixed lighting."));
+
+	struct FLook
+	{
+		FColor Tint;
+		float Intensity;
+		float Radius;
+		float Falloff;
+	};
+	struct FProfile
+	{
+		FName Tag;
+		FLook Original;
+		FLook Local;
+		float Source;
+		float SoftSource;
+		float Specular;
+		float NoonScale;
+		float OriginalScatter = 0.f;
+	};
+	using FIndoor = UVillageInteriorLighting;
+	const FProfile Lantern{TEXT("HM.Court.Lantern"),
+		{{116,224,212},7.6f,940.f,5.2f}, {{159,214,209},5.15f,815.f,FIndoor::InteriorFalloffExponent},
+		FIndoor::InteriorSourceRadiusCm,FIndoor::InteriorSoftSourceRadiusCm,FIndoor::InteriorSpecularScale,.72f,.25f};
+	const FProfile Bounce{TEXT("HM.Court.Bounce"),
+		{{98,192,184},1.75f,640.f,5.6f}, {{183,193,205},.86f,435.f,5.5f}, 42.f,66.f,.055f,.57f};
+	const FProfile Votives{TEXT("HM.Court.Votives"),
+		{{255,163,82},2.8f,94.f,3.6f}, {{255,187,116},2.65f,151.f,6.5f}, 6.f,11.f,.15f,.72f};
+	const FProfile Brazier{TEXT("HM.Court.Brazier"),
+		{{255,168,92},5.6f,840.f,6.8f}, {{255,191,127},4.45f,757.f,6.8f}, 19.f,34.f,.18f,.76f};
+	const FProfile Urn{TEXT("HM.Court.Urn"),
+		{{255,168,92},4.6f,780.f,6.8f}, {{255,193,132},4.35f,754.f,6.8f}, 18.f,33.f,.18f,.76f};
+
+	static float Daylight(float Hour)
+	{
+		if (Hour < 0.f) return .5f;
+		return FMath::SmoothStep(6.1f,8.1f,Hour) * (1.f - FMath::SmoothStep(16.f,17.95f,Hour));
+	}
+
+	static void Apply(UPointLightComponent& Light, const FProfile& Profile, float Day, bool bInitial)
+	{
+		const bool bTuned = CVarCourtLight.GetValueOnGameThread() != 0;
+		const FLook& Look = bTuned ? Profile.Local : Profile.Original;
+		// Each pair has two distinct ranges. Only reconfigure the source on creation or a profile switch.
+		const bool bSetup = bInitial || !FMath::IsNearlyEqual(Light.AttenuationRadius, Look.Radius);
+		if (bSetup)
+		{
+			Light.SetLightFalloffExponent(Look.Falloff);
+			Light.SetAttenuationRadius(Look.Radius);
+			Light.SetLightColor(FLinearColor::FromSRGBColor(Look.Tint));
+			Light.SetSourceRadius(bTuned ? Profile.Source : 0.f);
+			Light.SetSoftSourceRadius(bTuned ? Profile.SoftSource : 0.f);
+			Light.SetSpecularScale(bTuned ? Profile.Specular : 1.f);
+			Light.SetVolumetricScatteringIntensity(bTuned ? 0.f : Profile.OriginalScatter);
+		}
+		const float Intensity = Look.Intensity * (bTuned ? FMath::Lerp(1.f,Profile.NoonScale,Day) : 1.f);
+		if (bSetup || !FMath::IsNearlyEqual(Light.Intensity, Intensity, .001f))
+		{
+			Light.SetInverseExposureBlend(bTuned ? FMath::Lerp(.78f,.56f,Day) : 0.f);
+			Light.SetIntensity(Intensity);
+		}
+	}
+
+	static void Bind(UPointLightComponent& Light, const FProfile& Profile, float Hour)
+	{
+		Light.ComponentTags.AddUnique(Profile.Tag);
+		Apply(Light, Profile, Daylight(Hour), true);
+	}
+
+	static void Update(UPointLightComponent& Light, float Day)
+	{
+		if (Light.ComponentTags.IsEmpty()) return;
+		for (const FProfile* Profile : {&Lantern, &Bounce, &Votives, &Brazier, &Urn})
+		{
+			if (Light.ComponentHasTag(Profile->Tag))
+			{
+				Apply(Light, *Profile, Day, false);
+				return;
+			}
+		}
+	}
+}
 
 AHedgeMazeDungeonGenerator::AHedgeMazeDungeonGenerator()
 {
@@ -70,10 +232,24 @@ void AHedgeMazeDungeonGenerator::BeginPlay()
 {
 	Super::BeginPlay();
 
+	if (GetNetMode() == NM_DedicatedServer) SetActorTickEnabled(false);
+	if (GetNetMode() != NM_DedicatedServer)
+	{
+		GardenLightParameters = LoadObject<UMaterialParameterCollection>(nullptr,
+			TEXT("/Game/Dungeons/HedgeMaze/PlanA30/MPC_HM_GardenLight.MPC_HM_GardenLight"));
+		LastGardenHour = -1.f;
+		NextGardenWeatherSearch = 0.;
+		UpdateGardenHour();
+	}
+
 	if (HasAuthority())
 	{
 		if (NetworkSeed == 0)
 		{
+#if WITH_EDITOR
+			if (FParse::Param(FCommandLine::Get(),TEXT("CWReview"))) NetworkSeed=73109;
+			else
+#endif
 			if (bRandomizeOnEntry)
 			{
 				const int32 Rolled = FMath::RandRange(10001, 9999999);
@@ -108,16 +284,47 @@ void AHedgeMazeDungeonGenerator::EndPlay(const EEndPlayReason::Type Reason)
 
 void AHedgeMazeDungeonGenerator::OnRep_NetworkSeed()
 {
-	if (NetworkSeed != 0 && (GeneratedSeed != NetworkSeed || !bLayoutReady))
+	// Initial replication can precede BeginPlay. Its client branch consumes the
+	// seed after components and level services are ready.
+	if (HasActorBegunPlay() && NetworkSeed != 0 && (GeneratedSeed != NetworkSeed || !bLayoutReady))
 	{
 		GenerateWithSeed(NetworkSeed);
+	}
+}
+
+void AHedgeMazeDungeonGenerator::UpdateGardenHour()
+{
+	UWorld* World = GetWorld();
+	if (!World || !GardenLightParameters) return;
+	if (!GardenWeather.IsValid())
+	{
+		if (World->GetTimeSeconds() < NextGardenWeatherSearch) return;
+		NextGardenWeatherSearch = World->GetTimeSeconds() + 2.;
+		for (TActorIterator<AFPSWeatherManager> It(World); It; ++It)
+		{
+			GardenWeather = *It;
+			break;
+		}
+	}
+	if (const AFPSWeatherManager* Weather = GardenWeather.Get())
+	{
+		const float Hour = FMath::Clamp(Weather->NormalizedDayTime, 0.f, 1.f) * 24.f;
+		if (FMath::IsNearlyEqual(LastGardenHour, Hour, .002f)) return;
+		if (auto* Params = World->GetParameterCollectionInstance(GardenLightParameters))
+		{
+			static const FName GardenHourName(TEXT("HM_GardenHour"));
+			Params->SetScalarParameterValue(GardenHourName, Hour);
+			LastGardenHour = Hour;
+		}
 	}
 }
 
 void AHedgeMazeDungeonGenerator::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-	if (GetNetMode() == NM_DedicatedServer || (ManagedSconceLights.IsEmpty() && ManagedFireVfx.IsEmpty() && ManagedFlameVolumes.IsEmpty()))
+	if (GetNetMode() == NM_DedicatedServer) return;
+	UpdateGardenHour();
+	if (ManagedSconceLights.IsEmpty() && ManagedFireVfx.IsEmpty() && ManagedFlameVolumes.IsEmpty())
 	{
 		return;
 	}
@@ -161,6 +368,7 @@ void AHedgeMazeDungeonGenerator::UpdateClientLightHibernation()
 
 	// Keep hibernation slightly beyond MaxDrawDistance (4800 cm, FadeRange 800 cm) so lights fade smoothly with zero pop.
 	constexpr double ActiveRadiusSq = 5100.0 * 5100.0;
+	const float CourtDay = HedgeCourtLight::Daylight(LastGardenHour);
 	for (UPointLightComponent* Light : ManagedSconceLights)
 	{
 		if (!IsValid(Light))
@@ -169,6 +377,10 @@ void AHedgeMazeDungeonGenerator::UpdateClientLightHibernation()
 		}
 		const double DistSq = FVector::DistSquared(ViewerLoc, Light->GetComponentLocation());
 		const bool bShouldBeVisible = (DistSq <= ActiveRadiusSq);
+		if (bShouldBeVisible)
+		{
+			HedgeCourtLight::Update(*Light, CourtDay);
+		}
 		if (Light->IsVisible() != bShouldBeVisible)
 		{
 			Light->SetVisibility(bShouldBeVisible);
@@ -226,6 +438,7 @@ bool AHedgeMazeDungeonGenerator::EnsureCatalogLoaded()
 	CatalogTransitionSizes.Reset();
 	CatalogThemes.Reset();
 	CatalogMeshPaths.Reset();
+	CatalogLeafLitter.Reset();
 	CatalogMaterialPaths.Reset();
 
 	const FString FullPath = FPaths::Combine(FPaths::ProjectContentDir(), CatalogRelativePath);
@@ -281,6 +494,11 @@ bool AHedgeMazeDungeonGenerator::EnsureCatalogLoaded()
 				}
 			}
 
+			const TSharedPtr<FJsonObject>* Leaves = nullptr;
+			if (RootObj->TryGetObjectField(TEXT("leaf_litter"), Leaves))
+			{
+				CatalogLeafLitter = *Leaves;
+			}
 			const TSharedPtr<FJsonObject>* MeshesObj = nullptr;
 			if (RootObj->TryGetObjectField(TEXT("meshes"), MeshesObj) && MeshesObj->IsValid())
 			{
@@ -317,16 +535,48 @@ bool AHedgeMazeDungeonGenerator::EnsureCatalogLoaded()
 			FIntPoint(5, 5), FIntPoint(6, 4), FIntPoint(6, 5), FIntPoint(6, 6)
 		};
 	}
-	if (CatalogThemes.Num() < 6)
+	// The six authored themes are roster identities, not branch or table-row numbers.
+	// Repair a partial/duplicate roster before shuffling, without spending any RNG draws.
+	const FThemeSpec BuiltIns[] = {
+		{ TEXT("T1"), TEXT("HM_Theme_Ossuary"),        TEXT("月光骸骨庭院"), FIntPoint(8, 6), TEXT("ossuary_pavilion") },
+		{ TEXT("T2"), TEXT("HM_Theme_BriarCloister"),  TEXT("哭泣荆棘回廊"), FIntPoint(7, 6), TEXT("font") },
+		{ TEXT("T3"), TEXT("HM_Theme_SunkenFountain"), TEXT("沉陷圣泉迷苑"), FIntPoint(8, 8), TEXT("font") },
+		{ TEXT("T4"), TEXT("HM_Theme_ThornBell"),      TEXT("棘钟石碑广场"), FIntPoint(8, 6), TEXT("monument_pair") },
+		{ TEXT("T5"), TEXT("HM_Theme_WhisperGarden"),  TEXT("低语界碑花园"), FIntPoint(7, 6), TEXT("stele_ring") },
+		{ TEXT("T6"), TEXT("HM_Theme_ObsidianSundial"),TEXT("黑曜日晷中庭"), FIntPoint(8, 8), TEXT("sundial_hero") },
+	};
+	const TArray<FThemeSpec> Configured = MoveTemp(CatalogThemes);
+	for (const FThemeSpec& BuiltIn : BuiltIns)
 	{
-		CatalogThemes = {
-			{ TEXT("T1"), TEXT("HM_Theme_Ossuary"),        TEXT("月光骸骨庭院"), FIntPoint(8, 6), TEXT("ossuary_pavilion") },
-			{ TEXT("T2"), TEXT("HM_Theme_BriarCloister"),  TEXT("哭泣荆棘回廊"), FIntPoint(7, 6), TEXT("font") },
-			{ TEXT("T3"), TEXT("HM_Theme_SunkenFountain"), TEXT("沉陷圣泉迷苑"), FIntPoint(8, 8), TEXT("font") },
-			{ TEXT("T4"), TEXT("HM_Theme_ThornBell"),      TEXT("棘钟石碑广场"), FIntPoint(8, 6), TEXT("monument_pair") },
-			{ TEXT("T5"), TEXT("HM_Theme_WhisperGarden"),  TEXT("低语界碑花园"), FIntPoint(7, 6), TEXT("stele_ring") },
-			{ TEXT("T6"), TEXT("HM_Theme_ObsidianSundial"),TEXT("黑曜日晷中庭"), FIntPoint(8, 8), TEXT("obelisk_braziers") },
-		};
+		const FThemeSpec* Entry = Configured.FindByPredicate([&](const FThemeSpec& Item)
+		{
+			return Item.Id.Equals(BuiltIn.Id, ESearchCase::IgnoreCase)
+				|| (Item.Id.IsEmpty() && Item.Code.Equals(BuiltIn.Code, ESearchCase::IgnoreCase));
+		});
+		FThemeSpec Spec = BuiltIn;
+		if (Entry)
+		{
+			if (!Entry->DisplayName.IsEmpty()) Spec.DisplayName = Entry->DisplayName;
+			Spec.Cells = FIntPoint(FMath::Max(Entry->Cells.X, BuiltIn.Cells.X), FMath::Max(Entry->Cells.Y, BuiltIn.Cells.Y));
+			if (!Entry->Centerpiece.IsEmpty() && Entry->Centerpiece != TEXT("obelisk"))
+				Spec.Centerpiece = Entry->Centerpiece;
+		}
+		// Older catalogs only named the temporary obelisk and two urns.
+		if (Spec.Id == TEXT("HM_Theme_ObsidianSundial")) Spec.Centerpiece = TEXT("sundial_hero");
+		CatalogThemes.Add(MoveTemp(Spec));
+	}
+	// Leave the pool open for additional authored themes, once per identity and code.
+	for (const FThemeSpec& Extra : Configured)
+	{
+		if (Extra.Id.IsEmpty() || Extra.Code.IsEmpty()) continue;
+		if (!CatalogThemes.ContainsByPredicate([&](const FThemeSpec& Item)
+		{
+			return Item.Code.Equals(Extra.Code, ESearchCase::IgnoreCase)
+				|| Item.Id.Equals(Extra.Id, ESearchCase::IgnoreCase);
+		}))
+		{
+			CatalogThemes.Add(Extra);
+		}
 	}
 
 	bCatalogLoaded = true;
@@ -1366,6 +1616,14 @@ UHierarchicalInstancedStaticMeshComponent* AHedgeMazeDungeonGenerator::GetOrCrea
 		return nullptr;
 	}
 
+#if WITH_EDITOR
+	// A cold editor DDC may return the two solids before their body setups exist.
+	// Complete just these meshes before allocating instances and trimming the floor.
+	if (bHasCollision && (MeshCatalogKey.StartsWith(TEXT("spring_")) || MeshCatalogKey == TEXT("wall_sentinel53")) && Mesh->IsCompiling())
+	{
+		FStaticMeshCompilingManager::Get().FinishCompilation({ Mesh });
+	}
+#endif
 	UHierarchicalInstancedStaticMeshComponent* Comp = NewObject<UHierarchicalInstancedStaticMeshComponent>(this, PoolKey);
 	Comp->SetupAttachment(GeneratorRoot);
 	Comp->SetStaticMesh(Mesh);
@@ -1387,7 +1645,7 @@ UHierarchicalInstancedStaticMeshComponent* AHedgeMazeDungeonGenerator::GetOrCrea
 		Comp->SetCanEverAffectNavigation(false);
 	}
 
-	if (!MaterialOverrideKey.IsEmpty())
+	if (GetNetMode()!=NM_DedicatedServer && !MaterialOverrideKey.IsEmpty())
 	{
 		if (const FString* MatPath = CatalogMaterialPaths.Find(MaterialOverrideKey))
 		{
@@ -1402,7 +1660,35 @@ UHierarchicalInstancedStaticMeshComponent* AHedgeMazeDungeonGenerator::GetOrCrea
 		}
 	}
 
+	if (ClearwaterSamples::Enabled() && MeshCatalogKey.StartsWith(TEXT("spring_")) && GetNetMode()!=NM_DedicatedServer)
+	{
+		if (MaterialOverrideKey==TEXT("spring_limestone"))
+		{
+			if (auto* Stone=ClearwaterSamples::Load(TEXT("M_CW2_Stone"))) Comp->SetMaterial(0,Stone);
+		}
+		else if (MeshCatalogKey==TEXT("spring_flow"))
+		{
+			if (auto* Jets=ClearwaterSamples::Load(TEXT("M_CW2_Jets")))
+			{
+				if (auto* Flow=ClearwaterSamples::JetMesh())
+				{
+					Comp->SetStaticMesh(Flow);
+					Comp->SetMaterial(0,Jets);
+					Comp->SetCullDistances(0,16100);
+				}
+			}
+		}
+		else if (MeshCatalogKey==TEXT("spring_autumn"))
+		{
+			if (auto* Drift=ClearwaterSamples::Load(TEXT("M_CW2_Drift"))) Comp->SetMaterial(0,Drift);
+		}
+	}
 	Comp->RegisterComponent();
+	if(GetNetMode()!=NM_DedicatedServer) ::GardenWeather::Apply(Comp);
+	if (MeshCatalogKey==TEXT("cloister_font") && GetNetMode()!=NM_DedicatedServer)
+	{
+		ClearwaterRain::Apply(Comp,2);
+	}
 	HismPools.Add(PoolKey, Comp);
 	return Comp;
 }
@@ -1414,6 +1700,97 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 
 	// Prepare HISM Pools
 	auto* HFloorFlag  = GetOrCreateHism(TEXT("HISM_FloorFlagstone"),  TEXT("floor_flagstone_320"),  true,  false, false, 18000.f);
+	auto* SpringSteps = GetOrCreateHism(TEXT("HISM_SpringSteps"), TEXT("spring_steps"), true, true, false, 18000.f, TEXT("spring_limestone"));
+	auto* SpringFont = GetOrCreateHism(TEXT("HISM_SpringFont"), TEXT("spring_font"), true, true, false, 18000.f, TEXT("spring_limestone"));
+	auto* SpringPaving = !bIsDedicatedServer && CatalogMaterialPaths.Contains(TEXT("spring_paving"))
+		? GetOrCreateHism(TEXT("HISM_SpringPaving"), TEXT("floor_flagstone_320"), true, false, true, 18000.f, TEXT("spring_paving"))
+		: nullptr;
+	// The structural meshes stay separate from the non-colliding skin. Only
+	// the latter is client-only; return cut lengths are solved from topology.
+	auto SkinPool = [&](const FString& Key, float DrawCm, bool bShadow=false)
+	{
+		FString Finish;
+		if (Key.StartsWith(TEXT("wall49_leaf_"))) Finish=TEXT("wall_sprigs49");
+		else if (Key.StartsWith(TEXT("ivy50_"))) Finish=TEXT("ivy50_finish");
+		else if (Key.StartsWith(TEXT("wall_crown46_")) || Key.StartsWith(TEXT("wall_spray46_"))) Finish=TEXT("wall_sprigs46");
+		else if (Key.EndsWith(TEXT("46"))) Finish=TEXT("wall_plane46");
+		auto* Pool = GetOrCreateHism(FName(*Key), Key, false, bShadow, true, DrawCm, Finish);
+		if (Pool) Pool->bAutoRebuildTreeOnInstanceChanges = false;
+		return Pool;
+	};
+	bool bCompareWalls = false;
+#if WITH_EDITOR
+	bCompareWalls = FParse::Param(FCommandLine::Get(),TEXT("HM49Compare")) && !bIsDedicatedServer;
+#endif
+	HedgeMazeGardenArt::FWallCover Cover;
+	Cover.Seed = Layout.Seed;
+	if (!bIsDedicatedServer)
+	{
+		for (int32 I=0; I<HedgeMazeGardenArt::FWallCover::NumStyles; ++I)
+		{
+			Cover.Body[I] = SkinPool(FString::Printf(TEXT("wall49_body_%d"), I),20700.f);
+			// PlanA53/ranges.py: 40 / 52 / 64 m mesh tiers. After the 66-74 m
+			// retreat leave another six metres for the tall instance bounds.
+			Cover.Leaf[I] = SkinPool(FString::Printf(TEXT("wall49_leaf_%d"), I),8000.f);
+		}
+	}
+	const bool bCoverReady = Cover.Ready();
+	const bool bKeepReference = !bCoverReady || bCompareWalls;
+	if (!bIsDedicatedServer && !bCoverReady)
+	{
+		UE_LOG(LogHedgeMazeGen, Warning, TEXT("[HedgeMazeGen] Incomplete all-wall kit. Retaining V48."));
+	}
+	HedgeMazeGardenArt::FVineRuns Vines;
+	Vines.Seed = Layout.Seed;
+	if (!bIsDedicatedServer)
+	{
+		Vines.bEnabled = true;
+		for (int32 I=0; I<HedgeMazeGardenArt::FVineRuns::Styles; ++I)
+		{
+			Vines.Pools[I] = SkinPool(FString::Printf(TEXT("ivy50_%d"), I), I>=12 ? 7800.f : 9200.f);
+			Vines.bEnabled &= Vines.Pools[I]!=nullptr;
+		}
+	}
+	// Keep the lower wall and all collision unchanged. Only V49 opaque wall
+	// faces receive the footprint atlas. Doors and arches keep their materials.
+	if (Vines.bEnabled && bCoverReady)
+	{
+		if (const FString* Path=CatalogMaterialPaths.Find(TEXT("wall51_receiver")))
+		{
+			if (UMaterialInterface* Receiver=LoadObject<UMaterialInterface>(nullptr,**Path))
+			{
+				Vines.bShade=true;
+				for (auto* Body : Cover.Body)
+				{
+					Body->SetNumCustomDataFloats(HedgeMazeGardenArt::FVineRuns::DataCount);
+					Body->SetMaterial(0,Receiver);
+				}
+			}
+		}
+	}
+	HedgeMazeGardenArt::FWallFoliage Layered;
+	Layered.Seed=Layout.Seed;
+	for (int32 I=0; I<4; ++I)
+	{
+		if (!Vines.bEnabled) Layered.Curtains[I]=SkinPool(FString::Printf(TEXT("wall_curtain_%d"),I),7200.f);
+		if (I<3 && bKeepReference) Layered.Leaves[I]=SkinPool(FString::Printf(TEXT("wall_spray46_%d"),I),8000.f);
+		if (I<2) Layered.Crown[I]=SkinPool(FString::Printf(TEXT("wall_crown46_%d"),I),11200.f);
+	}
+	auto* WallRun = bKeepReference ? SkinPool(TEXT("wall_run46"),20700.f) : nullptr;
+	if (bKeepReference && !WallRun && !bIsDedicatedServer) WallRun=SkinPool(TEXT("wall_yew"),20700.f);
+	auto* InsideTurn = SkinPool(TEXT("wall_inside46"),20700.f);
+	auto* OutsideTurn = SkinPool(TEXT("wall_outside46"),20700.f);
+	auto* OpenPortal = SkinPool(TEXT("wall_open46"),20700.f);
+	auto* ClosedPortal = SkinPool(TEXT("wall_closed46"),20700.f);
+	auto* DockPortalSkin = SkinPool(TEXT("wall_dock46"),20700.f,true);
+	UHierarchicalInstancedStaticMeshComponent* BoundaryWall = nullptr;
+	auto* SpringIvy = GetOrCreateHism(TEXT("HISM_SpringIvy"), TEXT("spring_ivy"), false, false, true, 7800.f,TEXT("wall_broadleaf"));
+	const auto IsSpring = [SpringSteps, SpringFont](const FMazeRoom& Room)
+	{
+		// The branch, segment and world position change independently on every reroll.
+		// Keep a walkable courtyard if an older content installation lacks the new kit.
+		return SpringSteps && SpringFont && Room.ThemeId == TEXT("HM_Theme_SunkenFountain");
+	};
 	auto* HFloorMud   = GetOrCreateHism(TEXT("HISM_FloorGardenMud"),  TEXT("floor_garden_mud_320"), true,  false, false, 16000.f);
 	UHierarchicalInstancedStaticMeshComponent* HFloorSoil[3] = {
 		GetOrCreateHism(TEXT("HISM_GardenSoilBedA"), TEXT("garden_soil_bed_a"), true, false, false, 16000.f),
@@ -1432,10 +1809,9 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 	auto* HCheekCore  = GetOrCreateHism(TEXT("HISM_PortalCheekCore"), TEXT("portal_cheek_68x960"),  true,  true,  false, 16000.f);
 	auto* HCurb       = GetOrCreateHism(TEXT("HISM_Curb"),            TEXT("curb_320"),             true,  false, false, 11000.f);
 
-	auto* HCladA      = GetOrCreateHism(TEXT("HISM_WallCladA"),       TEXT("wall_clad_a"),          false, false, true,  11500.f);
-	auto* HCladB      = GetOrCreateHism(TEXT("HISM_WallCladB"),       TEXT("wall_clad_b"),          false, false, true,  11500.f);
-	auto* HWallEnd    = GetOrCreateHism(TEXT("HISM_WallEnd"),         TEXT("wall_end_160"),         false, false, true,  11500.f);
-	auto* HWallTop    = GetOrCreateHism(TEXT("HISM_WallTop"),         TEXT("wall_top_320"),         false, false, true,  14000.f);
+	auto* HCladA      = GetOrCreateHism(TEXT("HISM_WallCladA"),       TEXT("wall_clad_a"),          false, false, true,  11500.f, TEXT("wall_plane46"));
+	auto* HCladB      = GetOrCreateHism(TEXT("HISM_WallCladB"),       TEXT("wall_clad_b"),          false, false, true,  11500.f, TEXT("wall_plane46"));
+	auto* HWallTop    = GetOrCreateHism(TEXT("HISM_WallTop"), TEXT("wall_top_320"), false, false, true, 16500.f, TEXT("wall_plane46"));
 
 	auto* HPillar     = GetOrCreateHism(TEXT("HISM_GatePillar"),      TEXT("gate_pillar"),          true,  true,  false, 14000.f);
 	auto* HPilaster   = GetOrCreateHism(TEXT("HISM_Pilaster960"),     TEXT("pilaster_960"),         true,  false, false, 14000.f);
@@ -1453,8 +1829,14 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 	auto* HStele      = GetOrCreateHism(TEXT("HISM_WeatheredStele"),  TEXT("weathered_stele"),      true,  false, false, 10000.f);
 	auto* HGoldMound  = GetOrCreateHism(TEXT("HISM_GoldCoinMound"),   TEXT("vault_gold_mound"),     false, false, true,   9000.f);
 
-	// Exclusive Event #1 (Hidden Passage V5.2 Full Complex): Portal + Descent + Room 1 (V8 Limestone Pedestal & Open Tome) + Corridor 2 + 40.8x38.4m Boss Arena + 16.8x14.4m Treasure Vault!
-	auto* HHP_PortalFrame    = GetOrCreateHism(TEXT("HISM_HP_SentinelPortalFrame"), TEXT("hidden_passage_portal_frame"),     true,  true,  false, 16000.f);
+	// Exclusive Event #1 (Hidden Passage V5.5 Full Complex): Portal + Contour-Fitted Seamless Hedge Surround Wall + Descent + Room 1 + Corridor 2 + 40.8x38.4m Boss Arena + 16.8x14.4m Treasure Vault!
+	auto* HHP_PortalFrame    = GetOrCreateHism(TEXT("HISM_HP_SentinelPortalFrame"), TEXT("hidden_passage_portal_frame"),        true,  true,  false, 16000.f);
+	// One full-height solid per event. Older catalogs still need the two short upper cores.
+	auto* HHP_Return = Layout.HiddenPassage.bValid
+		? GetOrCreateHism(TEXT("HISM_HP_SentinelReturn"), TEXT("wall_sentinel53"), true, true, false, 22000.f, TEXT("wall_plane46"))
+		: nullptr;
+	auto* HHP_HedgeSurround = HHP_Return ? HHP_Return : GetOrCreateHism(
+		TEXT("HISM_HP_HedgeSurroundWall"), TEXT("hidden_passage_hedge_surround_wall"), true, true, false, 16000.f);
 	auto* HHP_Corridor       = GetOrCreateHism(TEXT("HISM_HP_DescentCorridor"),     TEXT("hidden_passage_descent_corridor"), true,  true,  false, 14000.f);
 	auto* HHP_Room01Shell    = GetOrCreateHism(TEXT("HISM_HP_Room01Shell"),         TEXT("hidden_passage_room01_shell"),     true,  true,  false, 16000.f);
 	auto* HHP_Room01Floor    = GetOrCreateHism(TEXT("HISM_HP_Room01FloorV32"),      TEXT("hidden_passage_room01_floor_v32"), true,  false, false, 16000.f);
@@ -1481,14 +1863,15 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 	// Theme #1 Upgraded Dark-Gothic Non-Meshy Misc Props (0 extra texture VRAM, GPU-flickering embers & candles!)
 	auto* HOssCryptBrazier  = GetOrCreateHism(TEXT("HISM_OssuaryCryptBrazier"),  TEXT("ossuary_crypt_brazier"),  true,  true,  false, 12000.f);
 	auto* HOssCandelabra    = GetOrCreateHism(TEXT("HISM_OssuaryCandelabra"),    TEXT("ossuary_candelabra"),     false, false, true,   9500.f);
-	auto* HOssVotiveCandles = GetOrCreateHism(TEXT("HISM_OssuaryVotiveCandles"), TEXT("ossuary_votive_candles"), false, false, true,   8500.f);
+	auto* HOssVotiveCandles = GetOrCreateHism(TEXT("HISM_OssuaryVotiveCandles"), TEXT("ossuary_court_votives"), false, false, true,   8500.f);
 	auto* HOssGraveFence    = GetOrCreateHism(TEXT("HISM_OssuaryGraveFence"),    TEXT("ossuary_grave_fence"),    true,  false, false, 11000.f);
 	auto* HOssGraveCross    = GetOrCreateHism(TEXT("HISM_OssuaryGraveCross"),    TEXT("ossuary_grave_cross"),    false, false, true,  10500.f);
 
-	UHierarchicalInstancedStaticMeshComponent* HShrubs[3] = {
+	UHierarchicalInstancedStaticMeshComponent* HShrubs[4] = {
 		GetOrCreateHism(TEXT("HISM_ShrubLow"),  TEXT("shrub_low"),  false, false, true, 8500.f),
 		GetOrCreateHism(TEXT("HISM_ShrubMid"),  TEXT("shrub_mid"),  false, false, true, 8500.f),
 		GetOrCreateHism(TEXT("HISM_ShrubWild"), TEXT("shrub_wild"), false, false, true, 8500.f),
+		GetOrCreateHism(TEXT("HISM_ShrubArching"), TEXT("shrub_arching"), false, false, true, 7400.f),
 	};
 	UHierarchicalInstancedStaticMeshComponent* HRubble[6] = {
 		GetOrCreateHism(TEXT("HISM_CavRubbleA"),  TEXT("cav_rubble_a"),  false, false, true, 7600.f, TEXT("mossy_boulder")),
@@ -1498,6 +1881,59 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 		GetOrCreateHism(TEXT("HISM_CavDebris01"), TEXT("cav_debris_01"), false, false, true, 7600.f, TEXT("mossy_boulder")),
 		GetOrCreateHism(TEXT("HISM_CavBoulderA"), TEXT("cav_boulder_a"), false, false, true, 7600.f, TEXT("mossy_boulder")),
 	};
+
+	HedgeMazeGardenArt::FWallLayers Garden;
+	Garden.Seed = Layout.Seed;
+	for (const FMazeRoom& Room : Layout.Rooms)
+	{
+		if (Room.Role == TEXT("convergence_hub"))
+		{
+			Garden.LastGardenX = Room.Rect.X0;
+			break;
+		}
+	}
+	for (int32 Style = 0; Style < 2; ++Style)
+	{
+		auto MakeGardenLayer = [this,Style](const TCHAR* PlantGroup, float Distance, bool bSilhouette = false)
+		{
+			const FString Id = FString::Printf(TEXT("garden_%s%d"), PlantGroup, Style);
+			const FString Finish = Id.StartsWith(TEXT("garden_climber")) ? TEXT("wall_climber52") : TEXT("");
+			return GetOrCreateHism(FName(*Id), Id, false, bSilhouette, true, Distance, Finish);
+		};
+		// High drapes and crowns now belong to FWallFoliage only.
+		Garden.Bank[Style] = MakeGardenLayer(TEXT("bank"), 5600.f);
+		Garden.Climber[Style] = MakeGardenLayer(TEXT("climber"), 8000.f, true);
+
+	}
+	Garden.Skirt = GetOrCreateHism(TEXT("HISM_A21_Skirt"),TEXT("garden_skirt"),false,false,true,3950.f);
+	Garden.Windfall = GetOrCreateHism(TEXT("HISM_A22_Windfall"),TEXT("garden_windfall"),false,false,true,2600.f);
+	// Garden variation is local to the render pools. Never consume the layout/event streams.
+	if (!bIsDedicatedServer)
+	{
+		for (auto* Pool : { HCladA, HCladB, HWallTop, HCurb, HVineIvy, Garden.Windfall })
+		{
+			if (Pool)
+			{
+				const uint32 Salt = FCrc::StrCrc32(*Pool->GetStaticMesh()->GetName());
+				Pool->InstancingRandomSeed = int32((Salt ^ uint32(Layout.Seed)) & 0x7fffffffu) | 1;
+			}
+		}
+		// Keep a shared XY datum for curb contact and vary damage without shifting the stone courses.
+		if (HFloorFlag && HFloorFlag->GetNumMaterials()>0)
+		{
+			if (auto* MID = HFloorFlag->CreateDynamicMaterialInstance(0))
+			{
+				const float Variant = float(uint32(Layout.Seed) % 997u);
+				MID->SetVectorParameterValue(TEXT("HM19_SplitOrigin"),
+					FLinearColor(float(DockWorldOrigin.X),float(DockWorldOrigin.Y),float(GridUnitCm),1.f));
+				MID->SetScalarParameterValue(TEXT("HM24_CourtSeed"),Variant);
+			}
+		}
+		for (auto* Shrub : HShrubs)
+		{
+			if (Shrub) Shrub->InstancingRandomSeed = int32((uint32(Layout.Seed)^FCrc::StrCrc32(*Shrub->GetName()))&0x7fffffffu)|1;
+		}
+	}
 
 	auto AddInst = [](UHierarchicalInstancedStaticMeshComponent* H, const FVector& Loc, double YawDeg, const FVector& Scale = FVector::OneVector)
 	{
@@ -1515,6 +1951,29 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 		: nullptr;
 	int32 LitUrnSerial = 0;
 
+	// Share the existing fireplace effect, including its distance sleep and cleanup.
+	auto AddFireAt = [&](const FVector& At, double FireScale)
+	{
+		if (!ApprovedUrnFireSys) return;
+		UNiagaraComponent* FireComp = NewObject<UNiagaraComponent>(this);
+		FireComp->SetupAttachment(GeneratorRoot);
+		FireComp->SetMobility(EComponentMobility::Movable);
+		FireComp->SetAsset(ApprovedUrnFireSys);
+		FireComp->SetWorldLocation(At);
+		FireComp->SetWorldScale3D(FVector(FireScale));
+		FireComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		FireComp->SetGenerateOverlapEvents(false);
+		FireComp->SetCanEverAffectNavigation(false);
+		FireComp->SetCastShadow(false);
+		FireComp->bAffectDistanceFieldLighting = false;
+		FireComp->SetVisibleInRayTracing(false);
+		FireComp->SetCullDistance(4500.0f);
+		FireComp->bAutoActivate = true;
+		FireComp->RegisterComponent();
+		FireComp->Activate(true);
+		ManagedFireVfx.Add(FireComp);
+	};
+
 	auto ConfigureManagedPointLight = [](UPointLightComponent* Light, float MaxDrawDist = 4800.0f, float FadeRange = 800.0f, float VolScatter = 0.0f)
 	{
 		Light->SetCastShadows(false);
@@ -1526,7 +1985,7 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 
 	// Stone Urn Brazier helper: places Stone Urn + sculpted glowing charred-wood ember bed
 	// + approved 2-layer 3D volumetric live fire (SM_HearthFlameVolume) + NS_CampfireTorchFire embers + shadowless warm glow!
-	auto AddLitStoneUrn = [&](const FVector& Loc, double Scale = 1.0, bool bAddWarmLight = true)
+	auto AddLitStoneUrn = [&](const FVector& Loc, double Scale = 1.0, bool bAddWarmLight = true, bool bEntryCourt = false)
 	{
 		const int32 UrnIdx = LitUrnSerial++;
 		const FVector Scl(Scale);
@@ -1564,26 +2023,7 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 					ManagedFlameVolumes.Add(Vol);
 				}
 			}
-			if (ApprovedUrnFireSys)
-			{
-				UNiagaraComponent* FireComp = NewObject<UNiagaraComponent>(this);
-				FireComp->SetupAttachment(GeneratorRoot);
-				FireComp->SetMobility(EComponentMobility::Movable);
-				FireComp->SetAsset(ApprovedUrnFireSys);
-				FireComp->SetWorldLocation(Loc + FVector(0.0, 0.0, 183.0 * Scale));
-				FireComp->SetWorldScale3D(FVector(1.25 * Scale));
-				FireComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-				FireComp->SetGenerateOverlapEvents(false);
-				FireComp->SetCanEverAffectNavigation(false);
-				FireComp->SetCastShadow(false);
-				FireComp->bAffectDistanceFieldLighting = false;
-				FireComp->SetVisibleInRayTracing(false);
-				FireComp->SetCullDistance(4500.0f);
-				FireComp->bAutoActivate = true;
-				FireComp->RegisterComponent();
-				FireComp->Activate(true);
-				ManagedFireVfx.Add(FireComp);
-			}
+			AddFireAt(Loc + FVector(0.0, 0.0, 183.0 * Scale), 1.25 * Scale);
 			if (bAddWarmLight)
 			{
 				UPointLightComponent* FireLight = NewObject<UPointLightComponent>(this);
@@ -1597,6 +2037,10 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 				FireLight->SetAttenuationRadius(780.0f);
 				FireLight->SetLightColor(FColor(255, 168, 92, 255));
 				ConfigureManagedPointLight(FireLight, 4800.0f, 800.0f, 0.0f);
+				if (bEntryCourt)
+				{
+					HedgeCourtLight::Bind(*FireLight, HedgeCourtLight::Urn, LastGardenHour);
+				}
 				FireLight->RegisterComponent();
 				ManagedSconceLights.Add(FireLight);
 			}
@@ -1635,6 +2079,28 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 	// 1) FLOOR TILES (v3.2 Flagstones + Perimeter Sunken Garden Mud Beds + Granite Curbs + Shrubs + Reused QuarryCavern Rubble!)
 	// -------------------------------------------------------------------------
 	TSet<FIntPoint> MudCells;
+	TSet<FIntPoint> GraveBeds;
+	TArray<TPair<FIntPoint,int32>> Paved;
+	if (HFloorFlag && !bIsDedicatedServer)
+	{
+		HFloorFlag->SetNumCustomDataFloats(1);
+		Paved.Reserve(Layout.CellOwner.Num());
+	}
+	const FHedgeNurseryGrid Nursery(CatalogLeafLitter);
+	// The four Hills hazels have different authoring sizes and lateral offsets.
+	// Fit the envelope of each crown, never the source asset's nominal scale.
+	auto PlantHazel = [&](int32 Variant, FVector Root, double Yaw, double Width, double Height, double DepthScale)
+	{
+		auto* Pool = HShrubs[Variant];
+		if (!Pool || !Pool->GetStaticMesh()) return;
+		const FBox Box = Pool->GetStaticMesh()->GetBoundingBox();
+		const FVector Size = Box.GetSize();
+		if (Size.X < 1. || Size.Y < 1. || Size.Z < 1.) return;
+		const double S = Width / FMath::Max(Size.X,Size.Y);
+		const FVector Scale(S,S*DepthScale,Height/Size.Z);
+		Root.Z -= 2.3;
+		AddInst(Pool,Root,Yaw,Scale);
+	};
 	for (const auto& Pair : Layout.CellOwner)
 	{
 		const FIntPoint C = Pair.Key;
@@ -1681,44 +2147,99 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 		if (bUseGardenMud)
 		{
 			MudCells.Add(C);
-			// Random-heightmap sculpted raised damp garden earth bed (3 variants x 4 orthogonal rotations, zero stone slabs!)
-			const uint32 CellHash = HashCombineFast(GetTypeHash(C.X), HashCombineFast(GetTypeHash(C.Y), uint32(Layout.Seed)));
+			// The same height and rotation are used for the triangle mesh, roots and ground litter.
+			const uint32 CellHash = FHedgeNurseryGrid::CellKey(C,Layout.Seed);
 			const int32 SoilVarIdx = int32(CellHash % 3u);
-			const double SoilYaw = double(((CellHash / 3u) % 4u) * 90);
+			const double SoilYaw = FHedgeNurseryGrid::Rotation(CellHash);
 			AddInst(HFloorSoil[SoilVarIdx], Center, SoilYaw);
 
-			// V18 Nursery Standard: pure sculpted dark soil + dark shrubs ONLY (ALL extra rubble/stele props removed
-			// from non-first-room nurseries; HM_Warmup static first-room nursery props remain intact!).
 			const bool bOssuarySarcCell = (CellOwnerId >= 0 && Layout.Rooms[CellOwnerId].Centerpiece == TEXT("ossuary_pavilion")
 				&& (C.X == Layout.Rooms[CellOwnerId].Rect.X0 || C.X == Layout.Rooms[CellOwnerId].Rect.X1 - 1));
-			if (bOssuarySarcCell)
+			if (!bIsDedicatedServer)
 			{
-				// Tuck small dark shrubs cleanly toward outer hedge edge so Theme #1 corner sarcophagi stay 100% unobstructed!
-				const FMazeRoom& OR = Layout.Rooms[CellOwnerId];
-				const double PushX = (C.X == OR.Rect.X0) ? -105.0 : 105.0;
-				const double PushY = (C.Y == OR.Rect.Y0) ? -92.0  : 92.0;
-				AddInst(HShrubs[int32((CellHash / 13u) % 2u)], Center + FVector(PushX, PushY, 5.0), double(CellHash % 360u), FVector(0.76, 0.76, 0.72));
-			}
-			else
-			{
-				const double OffX = double(int32(CellHash % 91u) - 45);
-				const double OffY = double(int32((CellHash / 97u) % 91u) - 45);
-				const double YawS = double(CellHash % 360u);
-				const int32 ShrubKind = int32((CellHash / 13u) % 3u);
-				const double ScS = 0.88 + double((CellHash / 29u) % 24u) * 0.01;
-				AddInst(HShrubs[ShrubKind], Center + FVector(OffX, OffY, 7.5), YawS, FVector(ScS, ScS, ScS * 0.94));
-
-				// Secondary complementary shrub tucked organically on the opposite side of the mounded soil bed!
-				const int32 ShrubKind2 = int32((CellHash / 53u) % 3u);
-				const double OffX2 = -OffX * 0.82 + double(int32((CellHash / 7u) % 35u) - 17);
-				const double OffY2 = -OffY * 0.82 + double(int32((CellHash / 17u) % 35u) - 17);
-				const double ScS2 = 0.72 + double((CellHash / 41u) % 22u) * 0.01;
-				AddInst(HShrubs[ShrubKind2], Center + FVector(OffX2, OffY2, 6.5), double((CellHash * 5u) % 360u), FVector(ScS2, ScS2, ScS2 * 0.90));
+				if (bOssuarySarcCell) GraveBeds.Add(C);
+				// Only this cell consumes this stream. Changes to planting cannot affect the layout.
+				FRandomStream Plants(int32(HashCombineFast(CellHash,0xcd712aeu)));
+				const auto& Room = Layout.Rooms[CellOwnerId];
+				const double SX = C.X == Room.Rect.X0 ? -1. : (C.X == Room.Rect.X1-1 ? 1. : 0.);
+				const double SY = C.Y == Room.Rect.Y0 ? -1. : (C.Y == Room.Rect.Y1-1 ? 1. : 0.);
+				const FVector2D Back = FVector2D(SX,SY).GetSafeNormal();
+				const FVector2D Along(-Back.Y, Back.X);
+				const int32 First = Plants.RandRange(0,3);
+				auto Clump = [&](int32 Type, FVector2D XY, double W, double H)
+				{
+					const FVector Root = Center + FVector(XY, Nursery.Z(CellHash,XY,GridUnitCm));
+					const double Yaw = Plants.FRandRange(0.f,360.f);
+					const double Spread = Plants.FRandRange(.77f,1.04f);
+					PlantHazel(Type,Root,Yaw,W,H,Spread);
+				};
+				if (bOssuarySarcCell)
+				{
+					Clump(First, FVector2D(SX*103.,SY*95.),84.,64.);
+				}
+				else
+				{
+					// Broad back row, lower and broken frontage. Leave breathing space at cross routes.
+					const double Shift = Plants.FRandRange(-45.f,45.f);
+					const double Width = Plants.FRandRange(135.f,204.f);
+					const double Height = Plants.FRandRange(81.f,138.f);
+					const FVector2D Offset = Back*Plants.FRandRange(21.f,65.f)+Along*Shift;
+					Clump(First, Offset, Width, Height);
+					const int32 Next = (First + Plants.RandRange(1,3)) % 4;
+					const double Sign = Shift<0. ? 1. : -1.;
+					const double SideWidth = Plants.FRandRange(74.f,118.f);
+					const double SideHeight = Plants.FRandRange(42.f,79.f);
+					Clump(Next, -Back*48.+Along*Sign*71.,SideWidth,SideHeight);
+					if (Plants.FRand()<.18f && !Back.IsNearlyZero())
+					{
+						const double Fringe = Plants.FRandRange(36.f,53.f);
+						Clump((Next+1)%4, -Back*75.-Along*Sign*63.,Fringe*1.55,Fringe);
+					}
+				}
 			}
 		}
-		else
+		else if (HFloorFlag)
 		{
-			AddInst(HFloorFlag, Center, 0.0);
+			FTransform Tile(Center);
+			auto* PavingPool = HFloorFlag;
+			if (CellOwnerId >= 0 && IsSpring(Layout.Rooms[CellOwnerId]))
+			{
+				if (SpringPaving) PavingPool = SpringPaving;
+				// Trim every intersected tile to the square opening. The V3.2 material
+				// samples world coordinates. Render geometry and BlockAll use one transform.
+				const auto& Rect = Layout.Rooms[CellOwnerId].Rect;
+				const FVector Delta = Center - GridPointToWorld(.5*(Rect.X0+Rect.X1), .5*(Rect.Y0+Rect.Y1), 0.);
+				const double Half = GridUnitCm * .5;
+				constexpr double Rim = 500.;
+				if (FMath::Max(FMath::Abs(Delta.X), FMath::Abs(Delta.Y)) < Rim + Half)
+				{
+					const double KeepX = FMath::Max(0., FMath::Abs(Delta.X) + Half - Rim);
+					const double KeepY = FMath::Max(0., FMath::Abs(Delta.Y) + Half - Rim);
+					if (KeepX <= 0. && KeepY <= 0.) continue;
+					auto Strip = [&](double Width, double Height, double OffsetX, double OffsetY)
+					{
+						return FTransform(FQuat::Identity, Center + FVector(OffsetX,OffsetY,0.),
+							FVector(Width / GridUnitCm, Height / GridUnitCm, 1.));
+					};
+					const double DX = FMath::Sign(Delta.X) * (Half - KeepX*.5);
+					const double DY = FMath::Sign(Delta.Y) * (Half - KeepY*.5);
+					if (KeepX > 0.)
+					{
+						Tile = Strip(KeepX, GridUnitCm, DX, 0.);
+						if (KeepY > 0.)
+						{
+							const int32 CornerIndex = PavingPool->AddInstance(Strip(GridUnitCm-KeepX, KeepY,
+								-FMath::Sign(Delta.X)*KeepX*.5, DY), true);
+							if (!bIsDedicatedServer && PavingPool == HFloorFlag && CornerIndex != INDEX_NONE)
+								HFloorFlag->SetCustomDataValue(CornerIndex, 0, float(FMath::RoundToInt(7.f*Garden.Age(C.X))*16), false);
+						}
+					}
+					else Tile = Strip(GridUnitCm, KeepY, 0., DY);
+				}
+			}
+			const int32 Instance = PavingPool->AddInstance(Tile, true);
+			// Keep all floor cells for litter projection. Only the shared floor takes age masks.
+			if (!bIsDedicatedServer && Instance != INDEX_NONE) Paved.Emplace(C,PavingPool == HFloorFlag ? Instance : INDEX_NONE);
 		}
 	}
 
@@ -1728,6 +2249,26 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 
 	// Place crisp beveled Gothic granite curbs wherever Flagstone meets GardenMud inside a room!
 	static const FIntPoint Dir4[4] = { {1,0}, {-1,0}, {0,1}, {0,-1} };
+	// Encode only true contact edges. Ignore the west docking strip and the secret threshold.
+	for (const auto& Tile : Paved)
+	{
+		if (Tile.Value == INDEX_NONE) continue;
+		const FIntPoint Cell = Tile.Key;
+		uint32 Mask = 0;
+		for (int32 Side = 0; Side < 4; ++Side)
+		{
+			const FIntPoint N = Cell + Dir4[Side];
+			if (Layout.CellOwner.Contains(N) && !MudCells.Contains(N)) continue;
+			if (Side == 1 && Cell.X == 0 && (Cell.Y == -1 || Cell.Y == 0)) continue;
+			const auto& HP = Layout.HiddenPassage;
+			if (HP.bValid && Cell.Y == HP.EdgeCellY && (Cell.X == HP.DoorX0 || Cell.X == HP.DoorX0+1)
+				&& Dir4[Side].Y == (HP.LaneIndex == 0 ? -1 : 1)) continue;
+			Mask |= 1u << Side;
+		}
+		// Lower four bits remain the edge mask; the next three describe garden age.
+		Mask |= uint32(FMath::RoundToInt(7.f * Garden.Age(Cell.X))) << 4;
+		if (Mask) HFloorFlag->SetCustomDataValue(Tile.Value, 0, float(Mask), false);
+	}
 	for (const FIntPoint& MC : MudCells)
 	{
 		const int32 CellOwnerId = Layout.CellOwner.FindRef(MC);
@@ -1745,9 +2286,78 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 		}
 	}
 
+	if (!bIsDedicatedServer)
+	{
+		HedgeMazeUnderstory::Scatter(MudCells,GraveBeds,Nursery,DockWorldOrigin,GridUnitCm,
+			Layout.Seed,PortalXYs,[this](const FString& Id,float Distance)
+			{
+				return GetOrCreateHism(FName(*Id),Id,false,false,true,Distance);
+			});
+	}
+
 	// -------------------------------------------------------------------------
 	// 2) MONOLITHIC 9.6m HEDGE WALLS + REAL 3D BOXWOOD CLADDING + TOP CAPS + WATERTIGHT CORNERS
 	// -------------------------------------------------------------------------
+	// Reserve both ends of every room socket before emitting any faces. A
+	// corner, wall or portal can own a joint, never two of them at once.
+	HedgeMazeGardenArt::FWallCuts Cuts(DockWorldOrigin, GridUnitCm);
+	for (const FMazePortal& Portal : Layout.Portals)
+	{
+		Cuts.ReserveGate(Portal.WorldCenter,FVector(Portal.OutwardNormal.X,Portal.OutwardNormal.Y,0.),Portal.CorridorId<0);
+	}
+	// Retain the original three-bay layout only for comparison or content fallback.
+	int32 TrialNode = INDEX_NONE;
+	int32 TrialStart = 0;
+	int32 TrialFace = INDEX_NONE;
+	auto TrialLayers = Layered;
+	if (bKeepReference && !bIsDedicatedServer)
+	{
+		for (const FMazeRoom& Room : Layout.Rooms)
+		{
+			if (Room.ThemeId != TEXT("HM_Theme_ObsidianSundial")) continue;
+			const FGridRect& Rect = Room.Rect;
+			for (int32 Face : {2,3})
+			{
+				const int32 EdgeY = Face == 2 ? Rect.Y1-1 : Rect.Y0;
+				for (int32 X = Rect.X0+1; X+3 < Rect.X1; ++X)
+				{
+					bool bClear = true;
+					for (int32 J = -1; J <= 3; ++J)
+					{
+						if (Layout.CellOwner.Contains(FIntPoint(X+J, EdgeY) + Dir4[Face])) { bClear = false; break; }
+					}
+					if (!bClear) continue;
+					TrialNode = Room.NodeId;
+					TrialStart = X;
+					TrialFace = Face;
+					break;
+				}
+				if (TrialNode != INDEX_NONE) break;
+			}
+			break;
+		}
+	}
+	if (TrialNode != INDEX_NONE)
+	{
+		auto* Body = SkinPool(TEXT("wall48_body"),20700.f);
+		bool bComplete = Body != nullptr;
+		UHierarchicalInstancedStaticMeshComponent* Sprays[3] = {};
+		for (int32 I = 0; I < 3; ++I)
+		{
+			Sprays[I] = SkinPool(FString::Printf(TEXT("wall48_leaf_%d"), I), 3400.f);
+			bComplete &= Sprays[I] != nullptr;
+			TrialLayers.Leaves[I] = nullptr;
+		}
+		if (bComplete)
+		{
+			const FGridRect& Rect = Layout.Rooms[TrialNode].Rect;
+			const FVector Mid = GridPointToWorld(TrialStart+1.5, TrialFace==2 ? Rect.Y1 : Rect.Y0, 0.);
+			const double Angle = TrialFace==2 ? 90. : -90.;
+			AddInst(Body,Mid,Angle);
+			for (auto* Spray : Sprays) AddInst(Spray,Mid,Angle);
+		}
+		else TrialNode = INDEX_NONE;
+	}
 	TSet<FIntPoint> SealedCornerQuads; // encoded as (vx * 2 + sx_bit, vy * 2 + sy_bit)
 	for (const auto& Pair : Layout.CellOwner)
 	{
@@ -1757,25 +2367,43 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 		for (int32 d = 0; d < 4; ++d)
 		{
 			const FIntPoint Nb(C.X + Dir4[d].X, C.Y + Dir4[d].Y);
-			if (Layout.CellOwner.Contains(Nb))
-			{
-				continue;
-			}
-			// Keep Hub_Split West Docking Portal OPEN into existing T1 North Exit Stub!
-			if (C.X == 0 && (C.Y == -1 || C.Y == 0) && Dir4[d].X == -1)
-			{
-				continue;
-			}
+			const int32* AdjacentOwner=Layout.CellOwner.Find(Nb);
+			// A 2x2 turn stamp can touch more than two room cells, especially
+			// at a three-cell gap. A shared edge is only a doorway if reserved.
+			// Emit a single two-sided divider from the room side for extra contacts.
+			if (AdjacentOwner && (Pair.Value<0 || *AdjacentOwner>=0)) continue;
 
 			const double DX = double(Dir4[d].X);
 			const double DY = double(Dir4[d].Y);
-			const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(DY, DX));
 			const FVector FacePos = Center + FVector(DX * 160.0, DY * 160.0, 0.0);
+			if (Cuts.OpenFaces.Contains(Cuts.Key(FacePos))) continue;
+			const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(DY, DX));
 			const FVector CorePos = FacePos + FVector(DX * 80.0, DY * 80.0, 0.0);
+			if (AdjacentOwner)
+			{
+				if (!BoundaryWall)
+				{
+					BoundaryWall=GetOrCreateHism(TEXT("HISM_RoomBoundaries"),TEXT("wall_partition52"),
+						true,true,false,22000.f,TEXT("wall_plane46"));
+				}
+				if (BoundaryWall) AddInst(BoundaryWall,FacePos,Yaw);
+				else AddInst(HWallCore,FacePos,Yaw,FVector(.23,1.09,1.02));
+				if (!bIsDedicatedServer)
+				{
+					// The clipped divider is centred on the interface. Keep collision
+					// out of the rest of the bend and let the door own the return.
+					const int32 Style=int32(HashCombine(GetTypeHash(C),uint32(Layout.Seed)+uint32(d))%6u);
+					if (bCoverReady)
+					{
+						AddInst(Cover.Leaf[Style],FacePos,Yaw);
+						AddInst(Cover.Leaf[(Style+3)%6],FacePos,Yaw+180.);
+					}
+					Layered.Bay(FacePos,Yaw,GridUnitCm,WallHeightCm,C,d,true,true,false,true);
+				}
+				continue;
+			}
 
-			// Carve the 2-cell (640 cm) Stone Sentinel Portal opening in the selected outer-lane transition room wall!
-			// Keeps a watertight upper hedge header (Z = 390..960 cm) seamlessly flush above the 392 cm Gothic cornice
-			// while keeping the 0..336 cm archway & 352 cm keystone eyeball socket 100% clear!
+			// The hidden doorway owns two complete faces on either outer lane.
 			const int32 HpOutDirY = (Layout.HiddenPassage.LaneIndex == 0) ? -1 : +1;
 			const bool bIsHiddenPassageOpening = Layout.HiddenPassage.bValid
 				&& C.Y == Layout.HiddenPassage.EdgeCellY
@@ -1784,46 +2412,84 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 
 			if (bIsHiddenPassageOpening)
 			{
-				// Keeps 0..416 cm completely clear for V5 Straight Rectangular Gothic Lintel doorway (330 cm door + 360 cm centered eye-socket plaque, top cornice 398 cm, sealed behind by 426 cm stone collar!)
-				const double HeaderScaleZ = (WallHeightCm - 416.0) / WallHeightCm; // 544 / 960 = 0.56667
-				AddInst(HWallCore, CorePos + FVector(0.0, 0.0, 416.0), Yaw, FVector(1.0, 1.0, HeaderScaleZ));
-				AddInst(HWallTop,  CorePos + FVector(0.0, 0.0, WallHeightCm), Yaw);
-
-				for (int32 tier = 1; tier < 3; ++tier)
+				AddInst(HWallTop, CorePos + FVector(0.,0.,WallHeightCm), Yaw);
+				const uint32 Salt = HashCombine(GetTypeHash(C),uint32(Layout.Seed)^0x53ab21u);
+				if (!HHP_Return)
 				{
-					const uint32 h = HashCombineFast(GetTypeHash(C.X * 13 + d), GetTypeHash(C.Y * 7 + tier));
-					auto* CladH = ((h & 1u) == 0u) ? HCladA : HCladB;
-					if (tier == 1)
+					AddInst(HWallCore, CorePos + FVector(0.,0.,640.), Yaw, FVector(1.,1.,(WallHeightCm-640.)/WallHeightCm));
+					AddInst((Salt&1u) ? HCladB : HCladA, FacePos + FVector(0.,0.,640.), Yaw);
+				}
+				if (bIsDedicatedServer) continue;
+				Layered.Bay(FacePos,Yaw,GridUnitCm,WallHeightCm,C,d,true,true,false,true);
+				const FVector Axis(-DY,DX,0.);
+				const double Side = ((FacePos-Layout.HiddenPassage.PortalWorldLocation) | Axis)>0. ? 1. : -1.;
+				if (bCoverReady)
+				{
+					const int32 Variant = (Side>0. ? 3 : 0)+int32(Salt%3u);
+					const double Bottom = HHP_Return ? 465. : 643.;
+					Cover.Plant(Cover.Leaf[Variant],FacePos+FVector(0.,0.,Bottom),Yaw,1.,WallHeightCm-Bottom);
+					if (HHP_Return)
 					{
-						AddInst(CladH, FacePos + FVector(0.0, 0.0, 418.0), Yaw, FVector(1.0, 1.0, 0.69375));
+						// PlanA53/build.py bevel: (62.3,260) to (-15.7,312) cm.
+						// Anchor the root plane behind the sloped face on both sides.
+						const double Tilt = Yaw + Side*FMath::RadiansToDegrees(FMath::Atan2(78.,52.));
+						const FVector Mid = Layout.HiddenPassage.PortalWorldLocation + FVector(DX,DY,0.)*23.3 + Axis*(Side*286.);
+						Cover.Flank(Mid+FRotator(0.,Tilt,0.).Vector()*15.7,Tilt,89.,Salt,392.);
 					}
-					else
-					{
-						AddInst(CladH, FacePos + FVector(0.0, 0.0, double(tier) * 320.0), Yaw, FVector(1.0, 1.0, 1.0));
-					}
+				}
+				if (Vines.bEnabled)
+				{
+					// Keep even the longest tip above the twin spires and the eye.
+					FRandomStream LocalVines{int32(Salt)};
+					int32 Previous = -1;
+					const FVector TopLeft = FacePos - Axis*160. + FVector(0.,0.,WallHeightCm);
+					Vines.Hang(LocalVines,TopLeft,Yaw,320.,LocalVines.FRandRange(84.f,235.f),Side>0. ? 2 : 0,Previous,445.,18.);
+					Vines.Hang(LocalVines,TopLeft,Yaw,320.,Side>0. ? 65. : 252.,3,Previous,177.,38.);
 				}
 				continue;
 			}
 
 			AddInst(HWallCore, CorePos, Yaw);
 			AddInst(HWallTop, CorePos + FVector(0.0, 0.0, WallHeightCm), Yaw);
-
-			for (int32 tier = 0; tier < 3; ++tier)
+			const FVector N(DX,DY,0.);
+			const FVector Along(-DY,DX,0.);
+			const auto Span = Cuts.Resolve(Layout.CellOwner,C,Dir4[d],FacePos,Along);
+			const double Width = GridUnitCm-Span.Start-Span.End;
+			const FVector At = FacePos+Along*(.5*(Span.Start-Span.End));
+			const bool bRoom = Layout.Rooms.IsValidIndex(Pair.Value);
+			const bool bNear = Span.bKeepClear || IsNearPortal(FacePos,540.);
+			const bool bCorridor = Pair.Value<=-2 && !Span.bReturn && !IsNearPortal(FacePos,240.);
+			// The A22 shaft is 76 cm wide, the broadest capital 113 cm. Keep
+			// 62 cm clear on each side, and put the back inside the wall core.
+			const bool bPier = bCorridor && HPilaster && !bNear && FMath::Abs(C.X+C.Y)%3==1;
+			if (!bIsDedicatedServer)
 			{
-				const uint32 h = HashCombineFast(GetTypeHash(C.X * 13 + d), GetTypeHash(C.Y * 7 + tier));
-				auto* CladH = ((h & 1u) == 0u) ? HCladA : HCladB;
-				// NEVER use negative scale on UE5 HISM (flips vertex normals pitch-black!); vary via CladA/CladB only!
-				AddInst(CladH, FacePos + FVector(0.0, 0.0, double(tier) * 320.0), Yaw, FVector(1.0, 1.0, 1.0));
-			}
-
-			// Corridor-only architectural edge curbs & rhythmic gothic pilasters (keeps >= 520 cm walkable center!)
-			if (Pair.Value <= -2 && !IsNearPortal(FacePos, 240.0))
-			{
-				AddInst(HCurb, FacePos - FVector(DX * 14.0, DY * 14.0, 0.0), Yaw + 180.0);
-				if (((C.X + C.Y) & 1) == 0 && !IsNearPortal(FacePos, 320.0))
+				const bool bTrial = d==TrialFace && Pair.Value==TrialNode && C.X>=TrialStart && C.X<TrialStart+3;
+				if (bKeepReference && !bTrial) AddInst(WallRun,At,Yaw,FVector(1.,Width/GridUnitCm,1.));
+				if (bCoverReady) Cover.Wall(At,Yaw,Width,C,d,Span,bPier,bNear);
+				Vines.Collect(At,d,Width,WallHeightCm,bRoom,bPier);
+				const FVector Vertex = FacePos+Along*(GridUnitCm*.5);
+				if (Span.bInner) AddInst(InsideTurn,Vertex,Yaw);
+				if (Span.bOuter) AddInst(OutsideTurn,Vertex,Yaw);
+				(bTrial ? TrialLayers : Layered).Bay(At,Yaw,Width,WallHeightCm,C,d,bRoom,bNear,bPier);
+				if (!Span.bReturn && !bPier)
 				{
-					AddInst(HPilaster, FacePos - FVector(DX * 18.0, DY * 18.0, 0.0), Yaw);
+					const bool bSplit = bRoom && Layout.Rooms[Pair.Value].Role==TEXT("divergence_hub");
+					Garden.Wall(C,d,At-N*19.,Yaw,MudCells.Contains(C),bNear,bSplit);
 				}
+			}
+			if (bCorridor)
+			{
+				const FVector Kerb=At-N*HedgeMazeGardenArt::FWallCuts::FaceInset;
+				if (bPier)
+				{
+					AddInst(HPilaster,FacePos+N*2.,Yaw);
+					// Meet the 104 cm plinth at its sides. No buried full-width kerb.
+					const double Free=Width*.5-52.;
+					for (double Side : {-1.,1.})
+						AddInst(HCurb,Kerb+Along*(Side*(52.+Free*.5)),Yaw+180.,FVector(1.,Free/GridUnitCm,1.));
+				}
+				else AddInst(HCurb,Kerb,Yaw+180.,FVector(1.,Width/GridUnitCm,1.));
 			}
 		}
 
@@ -1851,20 +2517,8 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 						// Concave elbows recess -12.5 cm behind HWallEnd (scale 0.90) so inner boxwood foliage is 100% unburied!
 						AddInst(HCornerCore, CornerPos, 0.0, (bOccX && bOccY) ? FVector(0.90, 0.90, 1.0) : FVector::OneVector);
 						AddInst(HWallTop, CornerPos + FVector(0.0, 0.0, WallHeightCm), 0.0, FVector(1.0, 0.50, 1.0));
-						if (bOccX && bOccY)
-						{
-							// Concave interior elbow: wrap exposed inner faces with 160x320 Boxwood ends + Gothic Pilaster!
-							// NOTE: SM_HM_V7_HedgeEnd_160x320 has width=160 along Local X ([-80..+80]), depth into Local +Y (visible face -Y).
-							// Therefore EndYaw = InwardYaw - 90 deg aligns Local X flush along the wall & Local +Y into CornerCore!
-							const double YawFaceY = (sy > 0) ? 0.0 : 180.0;   // Inward +Y (90) -> 0;   Inward -Y (-90) -> 180
-							const double YawFaceX = (sx > 0) ? -90.0 : 90.0;  // Inward +X (0)  -> -90; Inward -X (180) -> +90
-							for (int32 tier = 0; tier < 3; ++tier)
-							{
-								AddInst(HWallEnd, GridPointToWorld(double(VX), double(VY), double(tier) * 320.0) + FVector(sx * 80.0, 0.0, 0.0), YawFaceY);
-								AddInst(HWallEnd, GridPointToWorld(double(VX), double(VY), double(tier) * 320.0) + FVector(0.0, sy * 80.0, 0.0), YawFaceX);
-							}
-							AddInst(HPilaster, GridPointToWorld(double(VX), double(VY), 0.0) + FVector(sx * 18.0, sy * 18.0, 0.0), 0.0);
-						}
+						// Only the inset core and cap belong here. The positive
+						// incident edge already supplied the continuous turn.
 					}
 				}
 			}
@@ -1880,30 +2534,39 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 		const FVector Right(-Fwd.Y, Fwd.X, 0.0);
 		const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(Fwd.Y, Fwd.X));
 
-		// Cheek walls closing exact shoulder gap between +-320 grid doorway opening and +-222 Gate Pillars!
-		// V16.3 Flush High-Wall Fix:
-		//  1) Shift CheekPos +80 cm along +Fwd so it is 100% COPLANAR with the adjacent room's 160 cm wall core ([0..+160]).
-		//  2) SM_HM_V7_HedgeEnd_160x320 has width=160 along Local X ([-80..+80]), depth into Local +Y (visible leaves face -Y),
-		//     so EndYaw = InwardYaw - 90 deg and width scaling goes on Scale.X (ZERO perpendicular grass fins, ZERO bare brown core!).
+		const bool bClosed = Layout.Rooms.IsValidIndex(P.RoomNodeId) &&
+			(Layout.Rooms[P.RoomNodeId].ThemeId==TEXT("HM_Theme_ObsidianSundial") || IsSpring(Layout.Rooms[P.RoomNodeId]));
+		const bool bDock = P.CorridorId<0;
+		AddInst(bClosed ? ClosedPortal : (bDock ? DockPortalSkin : OpenPortal),P.WorldCenter,Yaw);
+		if (bCoverReady) Cover.Portal(P.WorldCenter,Fwd,Yaw,Cuts.Key(P.WorldCenter),bClosed,bDock);
+		Vines.Portal(P.WorldCenter,Fwd,Yaw,Cuts.Key(P.WorldCenter),bClosed,bDock);
 		for (double Side : {-1.0, 1.0})
 		{
-			const FVector CheekPos = P.WorldCenter + Fwd * 80.0 + Right * (Side * 286.0);
-			// V18 Unburied Cheek Foliage Fix: recess HCheekCore inner face to Right=Side*263.8 (13.8 cm BEHIND inner jamb HWallEnd at 250.0,
-			// matching HWallCore's 13 cm recess 1:1 while extending outer face to Side*332.2 inside room wall -> zero buried leaves, zero leaks!).
-			AddInst(HCheekCore, CheekPos + Right * (Side * 12.0), Yaw, FVector(1.0, 0.90, 1.0));
-			AddInst(HWallTop, CheekPos + FVector(0.0, 0.0, WallHeightCm), Yaw, FVector(1.0, 0.25, 1.0));
-			const double RoomFaceYaw     = Yaw - 90.0;                              // Inward +Fwd -> Local +X along Right
-			const double CorridorFaceYaw = Yaw + 90.0;                              // Inward -Fwd -> Local +X along Right
-			const double InnerJambYaw    = (Side > 0.0) ? Yaw : (Yaw + 180.0);      // Inward +Side*Right -> Local +X along Fwd
-			for (int32 tier = 0; tier < 3; ++tier)
+			// Only the sealed courts need full-height cheeks. The ordinary
+			// portal has a low, narrow infill behind the lantern pillar which
+			// blends into the unbroken corridor plane above the stone.
+			const FVector Cheek = P.WorldCenter+Right*(Side*298.);
+			if (bClosed)
 			{
-				const double Zt = double(tier) * 320.0;
-				// Room-facing cheek foliage at X=0 (100% coplanar with room HCladA/B, width 76.8 cm along Right!)
-				AddInst(HWallEnd, CheekPos - Fwd * 80.0 + FVector(0, 0, Zt), RoomFaceYaw,     FVector(0.48, 1.0, 1.0));
-				// Corridor-facing back cheek foliage at X=+160 (width 76.8 cm along Right!)
-				AddInst(HWallEnd, CheekPos + Fwd * 80.0 + FVector(0, 0, Zt), CorridorFaceYaw, FVector(0.48, 1.0, 1.0));
-				// Inner doorway jamb foliage flush at Right=Side*250, width 153.6 cm strictly inside Fwd in [+3..+157]!
-				AddInst(HWallEnd, CheekPos - Right * (Side * 36.0) + FVector(0, 0, Zt), InnerJambYaw, FVector(0.96, 1.0, 1.0));
+				AddInst(HCheekCore,Cheek+Fwd*80.,Yaw,FVector(1.,.90,1.));
+				AddInst(HWallTop,Cheek+Fwd*80.+FVector(0.,0.,WallHeightCm),Yaw,FVector(1.,.25,1.));
+			}
+			else if (bDock)
+			{
+				// The fixed walk ends 80 cm behind the hub datum. Match its
+				// 249.3 cm inside face, keeping the blocker inside the curved hedge.
+				AddInst(HCheekCore,P.WorldCenter+Right*(Side*299.)+Fwd*50.,Yaw,FVector(.42,.79,.354));
+			}
+			else AddInst(HCheekCore,Cheek+Fwd*17.,Yaw,FVector(.39,.89,.354));
+			if (!bIsDedicatedServer)
+			{
+				const FVector Rim=P.WorldCenter+Right*Side*(bClosed?160.:312.);
+				Layered.Bay(Rim,Yaw,bClosed?320.:40.,WallHeightCm,Cuts.Key(Rim),0,true,true,false,true);
+				if (!bDock)
+				{
+					const FVector Shoulder=P.WorldCenter+Fwd*126.+Right*Side*320.;
+					Layered.Bay(Shoulder,Yaw+Side*90.,148.,WallHeightCm,Cuts.Key(Shoulder),1,false,true,false,true);
+				}
 			}
 
 			// Sculpted V8 Gate Pillar facing into room (front lantern face = -X local -> aligns with -Fwd!)
@@ -1920,6 +2583,17 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 		AddInst(HVineArch, P.WorldCenter, Yaw);
 		AddInst(HVineIvy,  P.WorldCenter, Yaw);
 
+		if (bClosed)
+		{
+			// The V37 core owns gate collision. All visible arch surfaces are
+			// on the single fitted mesh, including the corridor side.
+			AddInst(GetOrCreateHism(TEXT("HISM_SundialArchHeader"),TEXT("sundial_arch_header"),true,true,false,22000.f),P.WorldCenter,Yaw);
+			AddInst(SpringIvy,P.WorldCenter,Yaw);
+			AddInst(SpringIvy,P.WorldCenter+Fwd*WallThicknessCm,Yaw+180.);
+			for (double Side : {-1.,1.})
+				AddInst(HWallTop,P.WorldCenter+Right*(125.*Side)+Fwd*80.+FVector(0.,0.,WallHeightCm),Yaw,FVector(1.,250./GridUnitCm,1.));
+		}
+
 		// Shadowless distance-hibernated warm amber portal sconce light (client-only!)
 		if (!bIsDedicatedServer)
 		{
@@ -1930,18 +2604,55 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 			Light->bUseInverseSquaredFalloff = false;
 			Light->IntensityUnits = ELightUnits::Unitless;
 			Light->LightFalloffExponent = 6.8f;
-			Light->SetIntensity(P.bCrossRoute ? 8.5f : 11.5f);
-			Light->SetAttenuationRadius(1150.0f);
+			// Keep the doorway beyond the lamps legible through the existing low fog.
+			Light->SetIntensity(P.bCrossRoute ? 7.2f : 8.6f);
+			Light->SetAttenuationRadius(930.0f);
 			// Cross-route shortcut corridors get subtle eerie misty-teal lantern tint to telegraph alternate paths!
 			Light->SetLightColor(P.bCrossRoute ? FColor(168, 224, 214, 255) : FColor(255, 192, 128, 255));
-			ConfigureManagedPointLight(Light, 4800.0f, 800.0f, 0.25f);
+			ConfigureManagedPointLight(Light, 4800.0f, 800.0f, 0.0f);
 			Light->RegisterComponent();
 			ManagedSconceLights.Add(Light);
 		}
 	}
 
 	// -------------------------------------------------------------------------
-	// 4) ROOM ARCHITECTURAL PILASTERS & ROLE CENTERPIECES (Hub, Themes, Boss, Treasure Vault!)
+	Vines.Finish();
+	if (Vines.bEnabled)
+	{
+		if (Vines.bShade)
+		{
+			for (int32 I=0; I<HedgeMazeGardenArt::FWallCover::NumStyles; ++I)
+				Vines.BindShade(Cover.Body[I],I);
+			Vines.Lines.Reset();
+		}
+		UE_LOG(LogHedgeMazeGen, Display, TEXT("[HedgeMazeGen] V51 seed=%d ivySections=%d ivyGroups=%d contact=%d"), Layout.Seed,Vines.Strips.Num(),Vines.Placed,int32(Vines.bShade));
+	}
+
+	// 4) Room centerpieces. Full-height perimeter detailing stays botanical.
+	// -------------------------------------------------------------------------
+	const auto PlaceCourtBraziers = [&](const FVector& RoomCenter, FVector2D Offset)
+	{
+		for (double Side : {-1., 1.})
+		{
+			// Match the imported FBX handedness and Blender camera conversion (+X, -Y, +Z).
+			const FVector Base = RoomCenter + FVector(Offset.X*Side, Offset.Y*Side, .8);
+			AddInst(HOssCryptBrazier, Base, -Side*5.73, FVector(1.08));
+			if (bIsDedicatedServer || !HOssCryptBrazier) continue;
+			AddFireAt(Base + FVector(0.,0.,116.64), .735);
+			auto* Lamp = NewObject<UPointLightComponent>(this);
+			Lamp->SetupAttachment(GeneratorRoot);
+			Lamp->SetMobility(EComponentMobility::Movable);
+			Lamp->SetWorldLocation(Base + FVector(0.,0.,161.));
+			Lamp->bUseInverseSquaredFalloff = false;
+			Lamp->IntensityUnits = ELightUnits::Unitless;
+			ConfigureManagedPointLight(Lamp);
+			HedgeCourtLight::Bind(*Lamp, HedgeCourtLight::Brazier, LastGardenHour);
+			Lamp->RegisterComponent();
+			ManagedSconceLights.Add(Lamp);
+		}
+	};
+
+	// Build centrepieces from the selected theme identity on both slots of each lane.
 	// -------------------------------------------------------------------------
 	for (const FMazeRoom& R : Layout.Rooms)
 	{
@@ -1951,26 +2662,73 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 		}
 		const FVector RoomCenter = GridPointToWorld(0.5 * (R.Rect.X0 + R.Rect.X1), 0.5 * (R.Rect.Y0 + R.Rect.Y1), 0.0);
 
-		// 4 Interior Corner Gothic Pilasters (9.6 m tall!) framing every room crisply
-		const FVector CornerPts[4] = {
-			GridPointToWorld(R.Rect.X0, R.Rect.Y0, 0.0) + FVector( 24.0,  24.0, 0.0),
-			GridPointToWorld(R.Rect.X1, R.Rect.Y0, 0.0) + FVector(-24.0,  24.0, 0.0),
-			GridPointToWorld(R.Rect.X1, R.Rect.Y1, 0.0) + FVector(-24.0, -24.0, 0.0),
-			GridPointToWorld(R.Rect.X0, R.Rect.Y1, 0.0) + FVector( 24.0, -24.0, 0.0),
-		};
-		for (int32 ci = 0; ci < 4; ++ci)
-		{
-			AddInst(HPilaster, CornerPts[ci], double(ci * 90));
-		}
 
 		// Role-specific architectural centerpieces (V18: ZERO steel braziers, approved live fire in Stone Urns, non-repetitive compositions!)
+		// Cool, diffuse skylight reflected off the exposed cornices. Keep the
+		// sheltered ground and warm portal sconces below the falloff. No fog injection.
+		if (!bIsDedicatedServer && (R.Role == TEXT("divergence_hub") || R.Role == TEXT("convergence_hub")
+			|| R.Role == TEXT("fixed_theme_1") || R.Role == TEXT("fixed_theme_2") || R.Role == TEXT("stage_boss")))
+		{
+			const bool bPair = R.Role == TEXT("divergence_hub") || R.Role == TEXT("stage_boss");
+			for (int32 i = 0; i < (bPair ? 2 : 1); ++i)
+			{
+				const double Side = bPair ? (i ? 1. : -1.) : ((R.Rect.X0 & 1) ? 1. : -1.);
+				const double X = R.Rect.Width() * GridUnitCm * .5 - 363.;
+				const double Y = Side * (R.Rect.Height() * GridUnitCm * .5 - (i ? 510. : 426.));
+				auto* Bounce = NewObject<UPointLightComponent>(this);
+				Bounce->SetupAttachment(GeneratorRoot);
+				Bounce->SetMobility(EComponentMobility::Movable);
+				Bounce->SetWorldLocation(RoomCenter + FVector(X, Y, WallHeightCm - (i ? 154. : 38.)));
+				Bounce->bUseInverseSquaredFalloff = false;
+				Bounce->IntensityUnits = ELightUnits::Unitless;
+				Bounce->LightFalloffExponent = 6.8f;
+				Bounce->SetIntensity(i ? 3.35f : 4.65f);
+				Bounce->SetAttenuationRadius(1220.f);
+				Bounce->SetSpecularScale(.20f);
+				Bounce->SetLightColor(FColor(170,202,234));
+				ConfigureManagedPointLight(Bounce);
+				Bounce->RegisterComponent();
+				ManagedSconceLights.Add(Bounce);
+			}
+		}
 		if (R.Role == TEXT("divergence_hub"))
 		{
 			AddInst(HFont, RoomCenter, 0.0, FVector(1.20));
-			// 2 Lit Stone Urn Braziers framing the forward East three-way split + 1 quiet Gothic stone bench (no 4+4 cloning!)
-			AddLitStoneUrn(RoomCenter + FVector(350.0, -320.0, 0.0), 1.06, true);
-			AddLitStoneUrn(RoomCenter + FVector(350.0,  320.0, 0.0), 1.06, true);
-			AddInst(HBench, RoomCenter + FVector(-340.0, -490.0, 0.0), 0.0);
+			if (!bIsDedicatedServer && HFont && GetWorld()->IsGameWorld())
+			{
+				if (auto* FX=GetWorld()->GetSubsystem<URiverPilotFXSubsystem>()) FX->RegisterWaterSurface(HFont);
+			}
+			if (!bIsDedicatedServer)
+			{
+				// Tight cool reflection on the font and inlay. Do not wash out the three exits.
+				auto* FontLight = NewObject<UPointLightComponent>(this);
+				FontLight->SetupAttachment(GeneratorRoot);
+				FontLight->SetMobility(EComponentMobility::Movable);
+				FontLight->SetWorldLocation(RoomCenter + FVector(-112.0, -58.0, 316.0));
+				FontLight->bUseInverseSquaredFalloff = false;
+				FontLight->IntensityUnits = ELightUnits::Unitless;
+				FontLight->LightFalloffExponent = 6.8f;
+				FontLight->SetIntensity(2.45f);
+				FontLight->SetAttenuationRadius(655.0f);
+				FontLight->SetLightColor(FColor(177, 204, 225));
+				ConfigureManagedPointLight(FontLight);
+				FontLight->RegisterComponent();
+				ManagedSconceLights.Add(FontLight);
+			}
+			// The braziers frame the forward approach. Keep the court centre clear.
+			AddLitStoneUrn(RoomCenter + FVector(350.0, -320.0, 0.0), 1.06, true, true);
+			AddLitStoneUrn(RoomCenter + FVector(350.0,  320.0, 0.0), 1.06, true, true);
+
+			// Mirror two benches along each end bed. Leave room for the curb and
+			// windrows behind the seat. Scatter() below reads both feet from each transform.
+			const double BenchInsetCm = 96.0;
+			const double BenchX = (0.5 * R.Rect.Width() - 1.0) * GridUnitCm - BenchInsetCm;
+			const double BenchY = 0.25 * R.Rect.Height() * GridUnitCm;
+			for (double SideY : {-1.0, 1.0})
+			{
+				AddInst(HBench, RoomCenter + FVector(-BenchX, SideY * BenchY, 0.0), 0.0);
+				AddInst(HBench, RoomCenter + FVector( BenchX, SideY * BenchY, 0.0), 180.0);
+			}
 		}
 		else if (R.Role == TEXT("convergence_hub"))
 		{
@@ -1984,7 +2742,91 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 		}
 		else if (R.Role == TEXT("fixed_theme_1") || R.Role == TEXT("fixed_theme_2"))
 		{
-			if (R.Centerpiece == TEXT("ossuary_pavilion"))
+			if (IsSpring(R))
+			{
+				AddInst(SpringSteps, RoomCenter, 0.);
+				AddInst(SpringFont, RoomCenter, 0.);
+				AddInst(GetOrCreateHism(TEXT("HISM_SpringRose"), TEXT("spring_rose"), false, false, true, 12000.f, TEXT("spring_limestone")), RoomCenter, 0.);
+				AddInst(GetOrCreateHism(TEXT("HISM_SpringBank"), TEXT("spring_bank"), false, true, true, 5500.f, TEXT("spring_limestone")), RoomCenter, 0.);
+				AddInst(GetOrCreateHism(TEXT("HISM_SpringFlow"), TEXT("spring_flow"), false, false, true, 7000.f, TEXT("spring_streams")), RoomCenter, 0.);
+				AddInst(GetOrCreateHism(TEXT("HISM_SpringAutumn"), TEXT("spring_autumn"), false, false, true, 5800.f), RoomCenter, 0.);
+				PlaceCourtBraziers(RoomCenter, FVector2D(409.,565.));
+				if (!bIsDedicatedServer)
+				{
+					// One registered surface per elevation, each with its own world transform and MID.
+					// The doors can shift a full cell. Position glints from the solved sconces,
+					// in room space, so the same shader also works in the outer two lanes.
+					auto BindSpring = [&](UMaterialInstanceDynamic* Material)
+					{
+						if (!Material) return;
+						Material->SetVectorParameterValue(TEXT("SpringOrigin"), FLinearColor(RoomCenter.X, RoomCenter.Y, RoomCenter.Z, 1.f));
+						int32 SocketIndex = 0;
+						for (const FMazePortal& Socket : Layout.Portals)
+						{
+							if (!Layout.Rooms.IsValidIndex(Socket.RoomNodeId) || &Layout.Rooms[Socket.RoomNodeId] != &R) continue;
+							const FVector D = Socket.WorldCenter - RoomCenter;
+							Material->SetVectorParameterValue(SocketIndex == 0 ? TEXT("SpringGateA") : TEXT("SpringGateB"),
+								FLinearColor(D.X, D.Y, Socket.OutwardNormal.X, Socket.OutwardNormal.Y));
+							if (++SocketIndex == 2) break;
+						}
+					};
+					if (SpringPaving) BindSpring(SpringPaving->CreateDynamicMaterialInstance(0));
+					auto AddWater = [&](const TCHAR* Key, double Height)
+					{
+						const FString* Path = CatalogMeshPaths.Find(Key);
+						UStaticMesh* Mesh = Path ? LoadObject<UStaticMesh>(nullptr, **Path) : nullptr;
+						if (!Mesh)
+						{
+							UE_LOG(LogHedgeMazeGen, Warning, TEXT("Missing T3 water surface %s"), Key);
+							return;
+						}
+						auto* Surface = NewObject<UStaticMeshComponent>(this);
+						Surface->SetupAttachment(GeneratorRoot);
+						Surface->SetMobility(EComponentMobility::Movable);
+						Surface->SetStaticMesh(Mesh);
+						if (const FString* WaterPath = CatalogMaterialPaths.Find(Height < 0. ? TEXT("spring_clearwater") : TEXT("spring_cup")))
+						{
+							if (auto* WaterMat = LoadObject<UMaterialInterface>(nullptr, **WaterPath))
+							{
+								Surface->SetMaterial(0,ClearwaterSamples::Surface(Height<0. ? TEXT("MI_CW2_Spring") : TEXT("MI_CW2_Cup"),WaterMat));
+							}
+						}
+						Surface->SetWorldLocation(RoomCenter + FVector(0.,0.,Height));
+						Surface->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+						Surface->SetGenerateOverlapEvents(false);
+						Surface->SetCanEverAffectNavigation(false);
+						Surface->SetCastShadow(false);
+						Surface->SetVisibleInRayTracing(false);
+						Surface->bAffectDistanceFieldLighting=false;
+						Surface->bReceivesDecals=false;
+						Surface->SetCullDistance(ClearwaterSamples::Enabled() ? 18500.f : 12000.f);
+						Surface->RegisterComponent();
+						SpringWater.Add(Surface);
+						if (auto* FX = GetWorld()->GetSubsystem<URiverPilotFXSubsystem>()) FX->RegisterWaterSurface(Surface);
+						auto* WaterMID = Cast<UMaterialInstanceDynamic>(Surface->GetMaterial(0));
+						BindSpring(WaterMID ? WaterMID : Surface->CreateDynamicMaterialInstance(0));
+					};
+					AddWater(TEXT("spring_pool"), -32.1);
+					AddWater(TEXT("spring_bowl"), 101.5);
+				}
+			}
+			else if (R.ThemeId == TEXT("HM_Theme_ObsidianSundial"))
+			{
+				// The V36 dial includes the pavement inlay. One origin is shared by the
+				// art, collision, leaf footprint and the clearance for the near teleport.
+				auto* Dial = GetOrCreateHism(TEXT("HISM_ObsidianSundial"), TEXT("sundial_hero"), true, true, false, 18000.f);
+				if (Dial)
+				{
+					AddInst(Dial, RoomCenter, 0.);
+				}
+				else
+				{
+					UE_LOG(LogHedgeMazeGen, Warning, TEXT("[HedgeMazeGen] T6 missing sundial_hero on seed %d, using old marker."), Layout.Seed);
+					AddInst(HObelisk, RoomCenter, 0., FVector(1.15));
+				}
+				PlaceCourtBraziers(RoomCenter, FVector2D(367.34,203.62));
+			}
+			else if (R.Centerpiece == TEXT("ossuary_pavilion"))
 			{
 				// =====================================================================
 				// THEME #1: HM_Theme_Ossuary (月光骸骨庭院 · 8x6 = 25.6 x 19.2 m)
@@ -1999,8 +2841,13 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 				const double HalfX = double(R.Rect.Width()) * GridUnitCm * 0.5;   // 1280 cm
 				const double HalfY = double(R.Rect.Height()) * GridUnitCm * 0.5;  //  960 cm
 
-				// 1) Central Moonlit Ossuary Altar Pavilion (walkable +35cm dais, 4 open arches, raised ghostly-teal lantern!)
+				// Original two-step dais. The hanging lamp is lifted clear of the central crossing.
 				AddInst(HOssPavilion, RoomCenter, 0.0, FVector(1.0));
+				constexpr double VotiveCorner = 238.0;
+				const auto BrazierOffset = [HalfY](double X, double Y)
+				{
+					return FVector(X * 365.0, Y * (HalfY - 175.0), 0.0);
+				};
 
 				// 2) 4 Tactical Chest-High Carved Skull-Niche Parapet Covers (5-Variant Deterministic Shuffle + Natural Micro-Jitter!)
 				//    Server/Client-synced via NetworkSeed-derived ParapetRng: picks 4 unique variants from V0..V4 (0 duplicates in room!)
@@ -2052,22 +2899,25 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 				{
 					for (double sy : {-1.0, 1.0})
 					{
-						// 9.6m Gothic Pilasters framing each 4.5m Wall Niche
-						AddInst(HPilaster, RoomCenter + FVector(sx * 320.0, sy * (HalfY - 22.0), 0.0), (sy > 0.0) ? 90.0 : -90.0);
 						// Paired V9 Rune Wall Monuments flanking the tomb niches symmetrically
 						AddInst(HMonument, RoomCenter + FVector(sx * 515.0, sy * (HalfY - 78.0), 0.0), (sy > 0.0) ? 90.0 : -90.0);
 						// 4 Bespoke Lit Gothic Crypt Braziers (carved stone plinth + forged iron tripod + pulsing charred embers!)
-						AddInst(HOssCryptBrazier, RoomCenter + FVector(sx * 365.0, sy * (HalfY - 175.0), 0.0), sx * 35.0 + sy * 20.0);
+						const FVector FireBase = RoomCenter + BrazierOffset(sx, sy);
+						AddInst(HOssCryptBrazier, FireBase, sx * 35.0 + sy * 20.0);
+						if (!bIsDedicatedServer && HOssCryptBrazier)
+						{
+							AddFireAt(FireBase + FVector(0., 0., 108.), .68);
+						}
 						// 4 Tall 5-Arm Gothic Standing Iron Candelabra flanking the N/S Skull-Crypt Wall Niches
 						AddInst(HOssCandelabra, RoomCenter + FVector(sx * 248.0, sy * (HalfY - 122.0), 0.0), (sy > 0.0) ? 180.0 : 0.0);
 						// 4 Melted Beeswax Votive Candle Clusters tucked organically beside the Wall Niche thresholds
 						AddInst(HOssVotiveCandles, RoomCenter + FVector(sx * 165.0, sy * (HalfY - 152.0), 0.0), sx * 42.0 - sy * 18.0);
 						// 4 Votive Candle Clusters grounded flush around the octagonal central Altar Pavilion step corners!
-						AddInst(HOssVotiveCandles, RoomCenter + FVector(sx * 238.0, sy * 238.0, 0.0), (sx > 0.0 ? 45.0 : -135.0) + sy * 28.0);
+						AddInst(HOssVotiveCandles, RoomCenter + FVector(sx * VotiveCorner, sy * VotiveCorner, 0.0), (sx > 0.0 ? 45.0 : -135.0) + sy * 28.0);
 						// Weathered Gothic Wrought-Iron Graveyard Fence railing edging each recessed 2x1 corner grave garden!
 						AddInst(HOssGraveFence, RoomCenter + FVector(sx * (HalfX - 425.0), sy * (HalfY - 318.0), 0.0), (sy > 0.0) ? 180.0 : 0.0);
 						// Layered dark boxwood shrubbery & mossy stone rubble grounding the Wall Niche & Rune Monument bases
-						AddInst(HShrubs[(sx > 0.0 ? 1 : 0)], RoomCenter + FVector(sx * 615.0, sy * (HalfY - 58.0), -2.0), sx * 55.0 + sy * 70.0, FVector(0.86, 0.86, 0.78));
+						PlantHazel(sx > 0.0 ? 1 : 2, RoomCenter + FVector(sx * 615.0, sy * (HalfY - 58.0), 0.0), sx * 55.0 + sy * 70.0, 91., 62., .84);
 						AddInst(HRubble[(sy > 0.0 ? 2 : 0)], RoomCenter + FVector(sx * 288.0, sy * (HalfY - 76.0), -2.0), sx * 95.0, FVector(0.75, 0.75, 0.65));
 					}
 				}
@@ -2084,62 +2934,32 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 				AddInst(HOssGraveCross, RoomCenter + FVector(-(HalfX - 535.0), -(HalfY - 138.0), 7.5),   14.0, FVector(0.96));
 				AddInst(HOssGraveCross, RoomCenter + FVector( (HalfX - 535.0), -(HalfY - 138.0), 7.5),  -16.0, FVector(0.94));
 				AddInst(HOssGraveCross, RoomCenter + FVector( (HalfX - 535.0),  (HalfY - 138.0), 7.5),  170.0, FVector(0.96));
-				// Subtle dark-gothic stone benches tucked cleanly along unused W/E hedge wall flanks (completely clear of +-320 doorways & 4.4m kiting ring!)
-				AddInst(HBench, RoomCenter + FVector(-(HalfX - 102.0), -475.0, 0.0),   0.0, FVector(1.0));
-				AddInst(HBench, RoomCenter + FVector( (HalfX - 102.0),  475.0, 0.0), 180.0, FVector(1.0));
 
-				// 5) High-Contrast Dark-Gothic Color Script (ALL shadowless, distance-hibernated, client-only!)
-				//    Cold ghostly-teal central shrine vs 4 warm amber tomb-wall fire braziers
+				// The moon lantern marks the crossing. Warm light is confined to the four
+				// offerings and the two groups of niche braziers, leaving the route readable.
 				if (!bIsDedicatedServer)
 				{
-					// Central raised lantern ghostly-teal glow
-					UPointLightComponent* LanternCore = NewObject<UPointLightComponent>(this);
-					LanternCore->SetupAttachment(GeneratorRoot);
-					LanternCore->SetMobility(EComponentMobility::Movable);
-					LanternCore->SetWorldLocation(RoomCenter + FVector(0.0, 0.0, 315.0));
-					LanternCore->bUseInverseSquaredFalloff = false;
-					LanternCore->IntensityUnits = ELightUnits::Unitless;
-					LanternCore->LightFalloffExponent = 5.2f;
-					LanternCore->SetIntensity(9.2f);
-					LanternCore->SetAttenuationRadius(940.0f);
-					LanternCore->SetLightColor(FColor(116, 224, 212, 255));
-					ConfigureManagedPointLight(LanternCore, 4800.0f, 800.0f, 0.25f);
-					LanternCore->RegisterComponent();
-					ManagedSconceLights.Add(LanternCore);
-
-					// Low dais moonlit mist bounce (grounds octagonal steps & inner skull parapet rim)
-					UPointLightComponent* DaisBounce = NewObject<UPointLightComponent>(this);
-					DaisBounce->SetupAttachment(GeneratorRoot);
-					DaisBounce->SetMobility(EComponentMobility::Movable);
-					DaisBounce->SetWorldLocation(RoomCenter + FVector(0.0, 0.0, 95.0));
-					DaisBounce->bUseInverseSquaredFalloff = false;
-					DaisBounce->IntensityUnits = ELightUnits::Unitless;
-					DaisBounce->LightFalloffExponent = 5.6f;
-					DaisBounce->SetIntensity(2.6f);
-					DaisBounce->SetAttenuationRadius(640.0f);
-					DaisBounce->SetLightColor(FColor(98, 192, 184, 255));
-					ConfigureManagedPointLight(DaisBounce, 4800.0f, 800.0f, 0.0f);
-					DaisBounce->RegisterComponent();
-					ManagedSconceLights.Add(DaisBounce);
-
-					// 4 Warm amber tomb-wall brazier pools grazing the N/S skull crypt alcoves & rune monuments!
+					auto AddCourtLight = [&](FVector Offset, const HedgeCourtLight::FProfile& Style, float Range = 4800.f, float Fade = 800.f)
+					{
+						auto* Light = NewObject<UPointLightComponent>(this);
+						Light->SetupAttachment(GeneratorRoot);
+						Light->SetMobility(EComponentMobility::Movable);
+						Light->SetWorldLocation(RoomCenter + Offset);
+						Light->bUseInverseSquaredFalloff = false;
+						Light->IntensityUnits = ELightUnits::Unitless;
+						ConfigureManagedPointLight(Light, Range, Fade);
+						HedgeCourtLight::Bind(*Light, Style, LastGardenHour);
+						Light->RegisterComponent();
+						ManagedSconceLights.Add(Light);
+					};
+					AddCourtLight(FVector(0., 0., 351.), HedgeCourtLight::Lantern);
+					AddCourtLight(FVector(0., 0., 95.), HedgeCourtLight::Bounce);
 					for (double sx : {-1.0, 1.0})
 					{
 						for (double sy : {-1.0, 1.0})
 						{
-							UPointLightComponent* BLight = NewObject<UPointLightComponent>(this);
-							BLight->SetupAttachment(GeneratorRoot);
-							BLight->SetMobility(EComponentMobility::Movable);
-							BLight->SetWorldLocation(RoomCenter + FVector(sx * 365.0, sy * (HalfY - 195.0), 185.0));
-							BLight->bUseInverseSquaredFalloff = false;
-							BLight->IntensityUnits = ELightUnits::Unitless;
-							BLight->LightFalloffExponent = 6.8f;
-							BLight->SetIntensity(5.6f);
-							BLight->SetAttenuationRadius(840.0f);
-							BLight->SetLightColor(FColor(255, 168, 92, 255));
-							ConfigureManagedPointLight(BLight, 4800.0f, 800.0f, 0.0f);
-							BLight->RegisterComponent();
-							ManagedSconceLights.Add(BLight);
+							AddCourtLight(FVector(sx * VotiveCorner, sy * VotiveCorner, 26.), HedgeCourtLight::Votives, 1600.f, 360.f);
+							AddCourtLight(BrazierOffset(sx, sy) + FVector(0., 0., 149.), HedgeCourtLight::Brazier);
 						}
 					}
 				}
@@ -2219,7 +3039,7 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 							TEXT("gothic_fountain_stone"),
 							TEXT("/Game/Dungeons/HedgeMaze/Materials/M_HM_V15_GothicFountainStone.M_HM_V15_GothicFountainStone")))
 						{
-							Fountain->Configure(GothicStoneMat);
+							Fountain->Configure(::GardenWeather::Skin(World,GothicStoneMat));
 						}
 						UMaterialInterface* GothicFoamMat = LoadFountainMat(
 							TEXT("gothic_fountain_foam"),
@@ -2259,6 +3079,10 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 							else if (CName.Equals(TEXT("FountainWater")) && GothicWaterMat)
 							{
 								FC->SetMaterial(0, GothicWaterMat);
+								if (World->IsGameWorld())
+								{
+									if (auto* FX=World->GetSubsystem<URiverPilotFXSubsystem>()) FX->RegisterWaterSurface(FC);
+								}
 							}
 						}
 					}
@@ -2275,7 +3099,6 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 			//    - 4 lower-basin + 4 upper-basin soft aqua water-reflection bounce lights illuminating both sculpted
 			//      pedestal stems, bowl undersides & cascading water curtains 360 deg (zero dark hollow gaps!)
 			//    - 4 warm amber ember lights framing the North/South ceremonial Rune Monument & Brazier flanks
-			const double HalfX = double(R.Rect.Width()) * GridUnitCm * 0.5;
 			const double HalfY = double(R.Rect.Height()) * GridUnitCm * 0.5;
 			if (!bIsDedicatedServer)
 			{
@@ -2327,17 +3150,6 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 				// Mid-N/S Gothic Stone Bench overlooking the central God Space Fountain
 				AddInst(HBench, RoomCenter + FVector(0.0, sx * (HalfY - 125.0), 0.0), (sx > 0.0) ? -90.0 : 90.0);
 			}
-			// Rhythmic 9.6 m wall pilasters at +-3 cells along North & South walls
-			for (double px : {-960.0, 0.0, 960.0})
-			{
-				AddInst(HPilaster, RoomCenter + FVector(px, -(HalfY - 22.0), 0.0), -90.0);
-				AddInst(HPilaster, RoomCenter + FVector(px,  (HalfY - 22.0), 0.0),  90.0);
-			}
-			for (double py : {-960.0, 960.0})
-			{
-				AddInst(HPilaster, RoomCenter + FVector(-(HalfX - 22.0), py, 0.0), 180.0);
-				AddInst(HPilaster, RoomCenter + FVector( (HalfX - 22.0), py, 0.0),   0.0);
-			}
 		}
 		else if (R.Role == TEXT("treasure_vault"))
 		{
@@ -2365,6 +3177,20 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 		}
 	}
 
+	// Settle windblown leaves on the finished outdoor court, before subterranean
+	// instances enter the same prop pools. The room solver consumes no extra draws.
+	if (!bIsDedicatedServer && CatalogLeafLitter.IsValid())
+	{
+		const auto MakeLeafPool = [this](const FString& Id, float Distance)
+		{
+			return GetOrCreateHism(FName(*Id), Id, false, false, true, Distance);
+		};
+		TOptional<FVector> FountainBase;
+		if (SpawnedBossFountain.IsValid()) FountainBase = SpawnedBossFountain->GetActorLocation();
+		HedgeMazeLeafLitter::Scatter(*CatalogLeafLitter, Nursery, Layout.Seed, DockWorldOrigin, GridUnitCm,
+			HismPools, Paved, MudCells, PortalXYs, FountainBase, MakeLeafPool);
+	}
+
 	// -------------------------------------------------------------------------
 	// 5) EXCLUSIVE EVENT #1: HIDDEN PASSAGE V3 FULL ARCHITECTURE
 	//    Portal -> Descent Stairs -> Room 1 (Basic Reward Pedestal) -> Corridor 2
@@ -2378,6 +3204,7 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 		const FTransform HpBaseXform(FRotator(0.0, HP.OutwardYawDeg, 0.0), HP.PortalWorldLocation);
 
 		AddInst(HHP_PortalFrame,    HP.PortalWorldLocation, HP.OutwardYawDeg);
+		AddInst(HHP_HedgeSurround,  HP.PortalWorldLocation, HP.OutwardYawDeg);
 		AddInst(HHP_Corridor,       HP.PortalWorldLocation, HP.OutwardYawDeg);
 		AddInst(HHP_Room01Shell,    HP.PortalWorldLocation, HP.OutwardYawDeg);
 		AddInst(HHP_Room01Floor,    HP.PortalWorldLocation, HP.OutwardYawDeg);
@@ -2409,10 +3236,11 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 				AddInst(HLanternLit, HpBaseXform.TransformPosition(FVector(Rx, Sy * 562.0, -108.0)), HP.OutwardYawDeg + (Sy < 0.0 ? -90.0 : 90.0), FVector(0.86));
 			}
 		}
+		auto* HSecretVotives = GetOrCreateHism(TEXT("HISM_SecretVotives"), TEXT("ossuary_votive_candles"), false, false, true, 8500.f);
 		for (double Sy : { -1.0, 1.0 })
 		{
 			// Seated cleanly on Tier 2 octagonal V8 limestone step (flat ledge |Y|=54..104 cm, Z=-334 cm)
-			AddInst(HOssVotiveCandles, HpBaseXform.TransformPosition(FVector(1805.0, Sy * 84.0, -334.0)), HP.OutwardYawDeg + (Sy < 0.0 ? 25.0 : -155.0), FVector(0.86));
+			AddInst(HSecretVotives, HpBaseXform.TransformPosition(FVector(1805.0, Sy * 84.0, -334.0)), HP.OutwardYawDeg + (Sy < 0.0 ? 25.0 : -155.0), FVector(0.86));
 		}
 
 		// Corridor 2: 4 Wall Lanterns guiding players toward the Hidden Boss Arena
@@ -2423,7 +3251,8 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 		}
 
 		// Hidden Boss Arena (40.8 x 38.4 m): 8 Colonnade Crypt Braziers + 2 Gate Guard Braziers + 10 Wall Corbel Lanterns
-		auto* BossBrazierPool = HOssCryptBrazier;
+		auto* BossBrazierPool = GetOrCreateHism(TEXT("HISM_SecretBraziers"), TEXT("secret_crypt_brazier"), true, true, false, 12000.f);
+		auto* SecretCandelabra = GetOrCreateHism(TEXT("HISM_SecretCandelabra"), TEXT("secret_candelabra"), false, false, true, 9500.f);
 		for (double Px : { 4460.0, 5300.0, 6140.0, 6980.0 })
 		{
 			for (double Sy : { -1.0, 1.0 })
@@ -2459,7 +3288,7 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 			AddInst(HGoldMound,      HpBaseXform.TransformPosition(FVector(9760.0, Sy * 215.0, -324.0)), HP.OutwardYawDeg + (Sy * -50.0), FVector(0.78));
 			AddInst(HGoldMound,      HpBaseXform.TransformPosition(FVector(8860.0, Sy * 490.0, -360.0)), HP.OutwardYawDeg + (Sy * 80.0), FVector(0.85));
 			AddInst(BossBrazierPool, HpBaseXform.TransformPosition(FVector(8920.0, Sy * 320.0, -360.0)), HP.OutwardYawDeg, FVector(0.96));
-			AddInst(HOssCandelabra,  HpBaseXform.TransformPosition(FVector(9300.0, Sy * 345.0, -324.0)), HP.OutwardYawDeg, FVector(1.05));
+			AddInst(SecretCandelabra, HpBaseXform.TransformPosition(FVector(9300.0, Sy * 345.0, -324.0)), HP.OutwardYawDeg, FVector(1.05));
 			AddInst(HUrn,            HpBaseXform.TransformPosition(FVector(9820.0, Sy * 560.0, -360.0)), HP.OutwardYawDeg, FVector(1.12));
 		}
 
@@ -2497,7 +3326,8 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 				}
 			}
 			AddHpSconceLight(FVector(1820.0, 0.0,  -25.0), 6.2f, 1340.0f, FColor(152, 188, 224, 255), 6.2f);
-			AddHpSconceLight(FVector(1796.0, 0.0, -158.0), 4.6f,  420.0f, FColor(255, 224, 172, 255), 7.2f);
+			// Restrained neutral pedestal fill so the active crimson event beacon/glow reads pure red before interaction and leaves pages legible after completion
+			AddHpSconceLight(FVector(1796.0, 0.0, -158.0), 2.6f,  380.0f, FColor(232, 224, 218, 255), 7.2f);
 
 			// Corridor 2: 2 ceremonial approach lights
 			AddHpSconceLight(FVector(2900.0, 0.0, -55.0), 9.0f, 1050.0f, FColor(255, 206, 152, 255));
@@ -2529,6 +3359,11 @@ bool AHedgeMazeDungeonGenerator::BuildGeometryFromLayout(const FSolvedLayout& La
 		}
 	}
 
+	if (bCoverReady)
+	{
+		UE_LOG(LogHedgeMazeGen, Display, TEXT("[HedgeMazeGen] V49 seed=%d bays=%d turns=%d pillars=%d returns=%d portals=%d headers=%d"), Layout.Seed,
+			Cover.Bays, Cover.Turns, Cover.Pillars, Cover.ShortReturns, Cover.Gates, Cover.Headers);
+	}
 	// Synchronously finalize HISM cluster trees once all instances are populated:
 	// prevents async FClusterBuilder InstanceReorderTable race on back-to-back seed re-rolls / OnRep_NetworkSeed!
 	for (auto& Pair : HismPools)
@@ -3042,6 +3877,12 @@ FString AHedgeMazeDungeonGenerator::AuditLayoutAndGatesJson() const
 
 void AHedgeMazeDungeonGenerator::ClearGenerated()
 {
+	if (auto* Grade = HedgeMazeGrade::Find(this))
+	{
+		auto* Bounds = Cast<UBoxComponent>(Grade->GetAttachParent());
+		Grade->DestroyComponent();
+		if (IsValid(Bounds)) Bounds->DestroyComponent();
+	}
 	if (ADungeonRandomEventNode* HPNode = SpawnedHiddenPassageNode.Get())
 	{
 		HPNode->Destroy();
@@ -3074,6 +3915,8 @@ void AHedgeMazeDungeonGenerator::ClearGenerated()
 		{
 			// Drain any in-flight async cluster build & detach component name before DestroyComponent
 			// so rapid seed re-rolls / OnRep_NetworkSeed never recycle a pending-kill HISM slot!
+			if (Pair.Key==TEXT("HISM_CloisterFont") && GetWorld())
+				if (auto* FX=GetWorld()->GetSubsystem<URiverPilotFXSubsystem>()) FX->UnregisterWaterSurface(Pair.Value);
 			Pair.Value->BuildTreeIfOutdated(false, true);
 			Pair.Value->ClearInstances();
 			Pair.Value->Rename(nullptr, GetTransientPackage(), REN_DontCreateRedirectors | REN_NonTransactional);
@@ -3081,6 +3924,14 @@ void AHedgeMazeDungeonGenerator::ClearGenerated()
 		}
 	}
 	HismPools.Reset();
+	for (UStaticMeshComponent* Surface : SpringWater)
+	{
+		if (!IsValid(Surface)) continue;
+		if (UWorld* World = GetWorld())
+			if (auto* FX = World->GetSubsystem<URiverPilotFXSubsystem>()) FX->UnregisterWaterSurface(Surface);
+		Surface->DestroyComponent();
+	}
+	SpringWater.Reset();
 
 	for (UPointLightComponent* L : ManagedSconceLights)
 	{
@@ -3126,9 +3977,9 @@ void AHedgeMazeDungeonGenerator::GeneratePreview()
 
 bool AHedgeMazeDungeonGenerator::GenerateWithSeed(int32 Seed)
 {
-	EnsureCatalogLoaded();
-	ClearGenerated();
-
+	const bool bLive=GetWorld()&&GetWorld()->IsGameWorld();
+	if (bLive && (Seed==0 || (!HasAuthority() && Seed!=NetworkSeed))) return false;
+	if (!EnsureCatalogLoaded()) return false;
 	FSolvedLayout Layout;
 	if (!SolveLayout(Seed, Layout))
 	{
@@ -3136,13 +3987,30 @@ bool AHedgeMazeDungeonGenerator::GenerateWithSeed(int32 Seed)
 		return false;
 	}
 
-	BuildGeometryFromLayout(Layout);
+	// Never clear a playable layout or publish a candidate seed before solving it.
+	ClearGenerated();
+	if (!BuildGeometryFromLayout(Layout)) return false;
 	BuildGatesFromLayout(Layout);
 	BuildHiddenPassageEventFromLayout(Layout);
 	PublishMapData(Layout);
+	if (GetNetMode() != NM_DedicatedServer)
+	{
+		// Published bounds include the fixed entrance, all three branches and
+		// the lower hidden-passage chambers, even when T3 is in a different lane.
+		FBox MazeBounds(ForceInit);
+		for (const auto& Room : MapRooms) MazeBounds += Room.WorldBounds;
+		for (const auto& Corridor : MapCorridors)
+			for (const auto& Segment : Corridor.SegmentBoxes) MazeBounds += Segment;
+		HedgeMazeGrade::Add(this, GeneratorRoot, MazeBounds);
+	}
 
 	GeneratedSeed = Seed;
 	bLayoutReady = true;
+	if (bLive && HasAuthority())
+	{
+		NetworkSeed = Seed;
+		ForceNetUpdate();
+	}
 
 	if (UHedgeMazeProgressionSubsystem* ProgSub = UHedgeMazeProgressionSubsystem::Get(GetWorld()))
 	{
@@ -3435,7 +4303,7 @@ bool AHedgeMazeDungeonGenerator::TeleportPlayerToRoom(
 
 	if (!PC)
 	{
-		PC = World->GetFirstPlayerController();
+		PC = WaterLocalView::Controller(World);
 	}
 	APawn* Pawn = PC ? PC->GetPawn() : nullptr;
 	if (!Pawn)
@@ -3471,7 +4339,8 @@ bool AHedgeMazeDungeonGenerator::TeleportPlayerToRoom(
 	{
 		Canonical = TEXT("T5");
 	}
-	else if (UpperQuery == TEXT("SUNDIAL") || UpperQuery == TEXT("OBSIDIAN") || UpperQuery == TEXT("HM_THEME_OBSIDIANSUNDIAL")
+	// Compatibility for the pasted T6l command. Do not strip arbitrary suffixes (T61, etc.).
+	else if (UpperQuery == TEXT("T6L") || UpperQuery == TEXT("SUNDIAL") || UpperQuery == TEXT("OBSIDIAN") || UpperQuery == TEXT("HM_THEME_OBSIDIANSUNDIAL")
 		|| RawQuery.Contains(TEXT("黑曜")) || RawQuery.Contains(TEXT("日晷")))
 	{
 		Canonical = TEXT("T6");
@@ -3553,7 +4422,7 @@ bool AHedgeMazeDungeonGenerator::TeleportPlayerToRoom(
 	}
 	if (!FoundRoom)
 	{
-		OutStatus = FString::Printf(TEXT("Room '%s' not found on Seed %d. %s"),
+		OutStatus = FString::Printf(TEXT("Room '%s' not found on Seed %d. Use fps.HedgeMaze.TeleportRoom list for the active codes. %s"),
 			*RawQuery, GeneratedSeed, *GetAvailableRoomCodesSummary());
 		return false;
 	}
@@ -3582,6 +4451,20 @@ bool AHedgeMazeDungeonGenerator::TeleportPlayerToRoom(
 		// Oriented subterranean rooms extend along OutwardYawDeg (-90 Left / +90 Right): place cleanly inside entrance facing inward!
 		const double LocalX = bPreferCenter ? (FoundRoom->LocalExitX * 0.42) : 340.0;
 		TargetLoc = FoundRoom->WorldTransform.TransformPosition(FVector(LocalX, 0.0, 0.0));
+	}
+	else if (bPreferCenter && FoundRoom->Code == TEXT("T6"))
+	{
+		// Outside the 2.08 m dial and inside the 3.03 m inlay. Keep the central sightline.
+		TargetLoc = RoomCenter + FVector(-265., 0., 0.);
+	}
+	else if (bPreferCenter && FoundRoom->Code == TEXT("T2"))
+	{
+		TargetLoc = RoomCenter + FVector(-245., 0., 0.);
+	}
+	else if (bPreferCenter && FoundRoom->Code == TEXT("T3"))
+	{
+		// Stand on the pool floor in front of the stone pedestal.
+		TargetLoc = RoomCenter + FVector(-245., 0., 0.);
 	}
 	else if (bPreferCenter)
 	{
@@ -3623,7 +4506,14 @@ bool AHedgeMazeDungeonGenerator::TeleportPlayerToRoom(
 		: FMath::RadiansToDegrees(FMath::Atan2(LookDir.Y, LookDir.X));
 	const FRotator FinalRot(0.0, LookYaw, 0.0);
 
-	Pawn->TeleportTo(TargetLoc, FinalRot, /*bIsATest=*/false, /*bNoCheck=*/true);
+	const bool bThemed = RoomThemeIdByCode.Contains(FoundRoom->Code);
+	if (!Pawn->TeleportTo(TargetLoc, FinalRot, /*bIsATest=*/false, /*bNoCheck=*/!bThemed))
+	{
+		OutStatus = FString::Printf(TEXT("Could not teleport to %s (%s) on seed %d. Landing blocked."),
+			*FoundRoom->Code, *FoundRoom->DisplayName, GeneratedSeed);
+		return false;
+	}
+	TargetLoc = Pawn->GetActorLocation();
 	if (ACharacter* Char = Cast<ACharacter>(Pawn))
 	{
 		if (UCharacterMovementComponent* CMC = Char->GetCharacterMovement())
@@ -3672,9 +4562,30 @@ static void EmitHedgeMazeConsoleMsg(const FString& Msg, const FColor& Color)
 	}
 }
 
+static void SetHedgeMazeGrade(const TArray<FString>& Args, UWorld* World)
+{
+	auto* Grade = HedgeMazeGrade::Find(FindHedgeMazeGeneratorInWorld(World));
+	if (!Grade)
+	{
+		EmitHedgeMazeConsoleMsg(TEXT("请先进入树篱迷宫，等待布局生成。"), FColor::Yellow);
+		return;
+	}
+	if (!Args.IsEmpty() && Args[0].IsNumeric())
+		Grade->BlendWeight = FMath::Clamp(FCString::Atof(*Args[0]), 0.f, 1.f);
+	EmitHedgeMazeConsoleMsg(FString::Printf(TEXT("树篱迷宫本机调色 %.0f%%  ·  fps.HedgeMaze.Grade 0 / 1"), Grade->BlendWeight*100.f), FColor::Green);
+}
+static FAutoConsoleCommandWithWorldAndArgs CmdHedgeMazeGrade(
+	TEXT("fps.HedgeMaze.Grade"),
+	TEXT("Local maze grading for the current layout. 0 = off, 1 = full (default), or a blend weight."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&SetHedgeMazeGrade));
+static FAutoConsoleCommandWithWorldAndArgs CmdHedgeSpringGrade(
+	TEXT("fps.HedgeMaze.SpringGrade"),
+	TEXT("Compatibility alias for fps.HedgeMaze.Grade."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&SetHedgeMazeGrade));
+
 static FAutoConsoleCommandWithWorldAndArgs CmdHedgeMazeTeleportRoom(
 	TEXT("fps.HedgeMaze.TeleportRoom"),
-	TEXT("Teleports the player into any generated Hedge Maze room on the current random seed. Usage: fps.HedgeMaze.TeleportRoom T1|T2|T3|T4|T5|T6|Ossuary|Camp|Warmup|HubSplit|HubConv|Boss|Vault|list [center]"),
+	TEXT("Teleports the player into any generated Hedge Maze room on the current random seed. Usage: fps.HedgeMaze.TeleportRoom T1|T2|T3|T4|T5|T6|Sundial|Ossuary|Camp|Warmup|HubSplit|HubConv|Boss|Vault|list [center]"),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateStatic([](const TArray<FString>& Args, UWorld* World)
 	{
 		AHedgeMazeDungeonGenerator* Gen = FindHedgeMazeGeneratorInWorld(World);
@@ -3690,7 +4601,7 @@ static FAutoConsoleCommandWithWorldAndArgs CmdHedgeMazeTeleportRoom(
 		}
 		const bool bPreferCenter = (Args.Num() >= 2 && Args[1].Equals(TEXT("center"), ESearchCase::IgnoreCase));
 		FString Status;
-		const bool bOk = Gen->TeleportPlayerToRoom(World ? World->GetFirstPlayerController() : nullptr, Args[0], bPreferCenter, Status);
+		const bool bOk = Gen->TeleportPlayerToRoom(WaterLocalView::Controller(World), Args[0], bPreferCenter, Status);
 		EmitHedgeMazeConsoleMsg(Status, bOk ? FColor::Green : FColor::Yellow);
 	}));
 
@@ -3730,9 +4641,7 @@ static FAutoConsoleCommandWithWorldAndArgs CmdHedgeMazeRerollSeed(
 		{
 			NewSeed = FMath::RandRange(10001, 9999999);
 		}
-		Gen->NetworkSeed = NewSeed;
 		const bool bOk = Gen->GenerateWithSeed(NewSeed);
-		Gen->ForceNetUpdate();
 		if (bOk)
 		{
 			EmitHedgeMazeConsoleMsg(FString::Printf(TEXT("已重随机生成树篱迷宫！%s"), *Gen->GetAvailableRoomCodesSummary()), FColor::Green);
@@ -3755,7 +4664,7 @@ static FAutoConsoleCommandWithWorld CmdHedgeMazeTeleportHiddenPassage(
 			return;
 		}
 		FString Status;
-		const bool bOk = Gen->TeleportPlayerToHiddenPassage(World ? World->GetFirstPlayerController() : nullptr, Status);
+		const bool bOk = Gen->TeleportPlayerToHiddenPassage(WaterLocalView::Controller(World), Status);
 		EmitHedgeMazeConsoleMsg(Status, bOk ? FColor::Green : FColor::Yellow);
 	}));
 
@@ -3768,7 +4677,12 @@ static FAutoConsoleCommandWithWorld CmdHedgeMazeGiveHorrificEyeball(
 		{
 			return;
 		}
-		APlayerController* PC = World->GetFirstPlayerController();
+		if (World->GetNetMode() == NM_Client)
+		{
+			EmitHedgeMazeConsoleMsg(TEXT("仅限单机或房主/服务端执行 fps.HedgeMaze.GiveHorrificEyeball（联机客机请使用 F6 生成）。"), FColor::Yellow);
+			return;
+		}
+		APlayerController* PC = WaterLocalView::Controller(World);
 		APawn* Pawn = PC ? PC->GetPawn() : nullptr;
 		UColdSteelStatusModel* Model = Pawn ? ColdSteelAuthority::ForPawn(Pawn) : ColdSteelAuthority::Model(World);
 		if (!Model)
@@ -3857,7 +4771,7 @@ bool AHedgeMazeDungeonGenerator::TeleportPlayerToHiddenPassage(APlayerController
 
 	if (!PC)
 	{
-		PC = World->GetFirstPlayerController();
+		PC = WaterLocalView::Controller(World);
 	}
 	APawn* Pawn = PC ? PC->GetPawn() : nullptr;
 	if (!Pawn)

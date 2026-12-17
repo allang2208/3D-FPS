@@ -1,5 +1,6 @@
 #include "FPSUDSBridgeComponent.h"
 #include "Dungeons/DungeonRoomSubsystem.h"
+#include "Water/GardenWeather.h"
 #include "Components/AudioComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Kismet/GameplayStatics.h"
@@ -134,8 +135,9 @@ void UFPSUDSBridgeComponent::SetIndoorWeatherAudioDamping(float Damping)
 void UFPSUDSBridgeComponent::ApplyRainAudioGain(float Amount)
 {
     auto* Actor=WeatherActor.Get();
-    const bool Dungeon=UDungeonRoomSubsystem::IsDungeonPawn(UGameplayStatics::GetPlayerPawn(this,0));
-    const float IndoorDuck=FMath::Clamp(IndoorWeatherAudioDamping,0.f,.85f);
+    const bool Dungeon=UDungeonRoomSubsystem::IsDungeonPawn(UGameplayStatics::GetPlayerPawn(this,0))&&!GardenWeather::IsMaze(GetWorld());
+    const float Roof=Weather.IsValid() ? 1.f-Weather->GetRainExposure() : 0.f;
+    const float IndoorDuck=FMath::Clamp(FMath::Max(IndoorWeatherAudioDamping,Roof*.71f),0.f,.85f);
     if(!Actor||!NativeRainVolume.IsValid()||!NativeSoundMaster.IsValid()||(!bRainAudioOverride&&Amount<=0.f&&IndoorDuck<=0.f&&!Dungeon))return;
     // UDW's periodic rain update sends intensity only. Submit the actual gain
     // parameter to both native sound sources, preserving authored/master volume.

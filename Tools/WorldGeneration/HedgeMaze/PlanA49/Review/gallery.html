@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>树篱迷宫 · 全迷宫叶簇实测</title>
+<style>
+:root{color-scheme:dark;--gold:#e7ca95;--sage:#bddeb3;--ink:#dce9e2;--edge:#344740}
+body{background:#101815;color:var(--ink);font:16px/1.65 "Microsoft YaHei UI",sans-serif;max-width:1360px;margin:auto;padding:28px 4vw 72px}
+h1,h2{margin:.45em 0;font-weight:600;line-height:1.38}h1{font-size:clamp(26px,4vw,42px)}h2{font-size:22px}p{color:#b8c9bf;margin:.45em 0}b,a,small{color:var(--gold)}a{text-decoration:none}a:hover{text-decoration:underline}header,nav,footer,.line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}small{letter-spacing:1.6px}
+nav{justify-content:flex-start}button{font:inherit;font-size:14px;border:1px solid var(--edge);border-radius:5px;padding:7px 12px;background:#182722;color:var(--ink);cursor:pointer}button.on{background:var(--sage);color:#12221c}button:hover{border-color:var(--gold)}section{padding-top:20px;border-top:1px solid var(--edge);margin-top:24px}
+#frame{max-width:min(100%,132vh);margin:18px auto 10px}article{position:relative;overflow:hidden;aspect-ratio:16/9;cursor:ew-resize;user-select:none;touch-action:pan-y;background:#080e0c}
+article img{width:100%;height:100%;object-fit:contain;position:absolute;pointer-events:none}#a{clip-path:inset(0 50% 0 0)}#edge{position:absolute;width:2px;left:50%;height:100%;background:#f2f2da;box-shadow:0 0 6px #101513}
+article span{position:absolute;top:2%;background:#10211ddd;padding:4px 12px;border-radius:3px;font-size:13px}
+#slide{width:100%;margin:15px 0;accent-color:var(--sage)}#notes{border-left:3px solid #91ad87;padding-left:14px;margin:18px 0}
+table{min-width:795px;width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;font-size:15px}th,td{text-align:center;padding:10px;border-bottom:1px solid var(--edge)}th{background:#1a2b25}td:nth-child(4),td:nth-child(5){color:var(--sage)}td:first-child{text-align:left}footer{margin-top:24px;font-size:14px}.scroll{overflow:auto}code{color:var(--sage)}
+</style>
+<header><small>HEDGE MAZE　 /　 V48 → V49</small><small>UE 5.8　·　独立游戏进程　·　D3D12</small></header>
+<h1>树篱迷宫　全场叶簇对照</h1>
+<p>拖动滑杆对照实机原图。左侧为 V48 的随机墙体，仅 T6 有样墙。右侧为全迷宫精修版。固定营地在两侧均已更新。新旧两组在同一局拍摄，使用相同机位、视角和时间。火焰、天空等动态效果会随帧变化。</p>
+<section>
+<div class="line"><nav id="cams"></nav><nav><button id="day">14:00 日光</button><button id="eve">17:00 傍晚</button></nav></div>
+<div id="frame"><article id="plate">
+<img id="b" alt="V49 样墙"><img id="a" alt="V48 原墙"><div id="edge"></div>
+<span style="left:2%">V48　原墙</span><span style="right:2%;color:#f9d9a6">V49　全迷宫</span>
+</article>
+<input id="slide" type="range" min="0" max="100" value="50" aria-label="左右对照"><div class="line"><a id="old" target="_blank">查看 V48 原图</a><a id="pair" target="_blank">查看并排对照图</a><a id="fresh" target="_blank">查看 V49 原图</a></div></div>
+<p id="notes"></p></section>
+
+<section><h2>五个种子 · 正常生成模式</h2>
+<p>六个主题房分别传送。直墙比对墙芯和墙面，门口比对藤拱和门套的位姿，石柱核对两侧窄枝组的位置与宽度。各局另有 234 段固定区墙体。点击表格内的数字可查看截图，点击种子查看原始布局。</p>
+<div class="scroll"><table><thead><tr><th>种子</th><th>房间</th><th>通道</th><th>直墙段</th><th>藤门</th><th>转角</th><th>通道石柱</th><th>主题房落地</th></tr></thead><tbody><!--layout--></tbody></table></div>
+<p><a href="Seeds/Themes.png">六个主题房总览</a>　 <a href="Seeds/run.txt">实机检查记录</a>　 <a href="Seeds/9496338_Open.png">普通藤门</a></p>
+<a href="Seeds/View_9496338.png"><img loading="lazy" style="width:100%;display:block;margin-top:18px" alt="封顶门、转角、石柱和通道" src="Seeds/View_9496338.png"></a></section>
+<section><div class="line"><h2>全迷宫切换开销　/　毫秒</h2><small>RTX 3080 Ti　·　1920 × 1080</small></div>
+<p>每个机位按旧新、新旧、新旧、旧新的次序比较。每组 100 帧，跳过预热与截图。GPU 采用 RHIGetGPUFrameCycles 整帧计时。对照运行载入两套资产，每次仅显示一种。显存差值、单独渲染通道及多人运行不在此表中。</p>
+<div class="scroll"><table><thead><tr><th>机位</th><th>V48 GPU 中位</th><th>V49 GPU 中位</th><th>中位差</th><th>配对增量</th><th>GPU P95</th><th>整帧中位</th></tr></thead><tbody><!--data--></tbody></table></div>
+<p>中位差为新版对旧版的 GPU 中位数变化。配对增量取四对相邻组的 GPU 中位数差，再求中位数。最后两列依次为旧版 → 新版。数据来自 14:00 的实机运行，17:00 另行拍摄以检查背光。</p>
+<footer><a href="FinalDay/frames.csv">逐帧数据</a><a href="FinalDay/run.txt">日光参数</a><a href="FinalDusk/run.txt">傍晚参数</a><a href="FinalDay/stats.json">统计结果</a></footer></section>
+<script>
+const shots=[
+['Near','近景 1.39 m','观察叶缘、叶脉与内层枝条，留意亮斑和叶背颜色。'],
+['Middle','中景 5.76 m','观察枝组前后关系，以及横向枝与顶部垂叶之间的过渡。'],
+['Court','中庭 12.64 m','V48 的三格样墙落在画面中心。新版把叶层连续延伸到了两端。'],
+['Far','远景 20.65 m','看日晷后方整片墙面的连续性和叶团疏密。'],
+['Raking','掠视 0.78 m','沿墙查看立体厚度。前五个机位的距离均为相机至墙面的垂距。'],
+['Portal','封顶藤门','T6 的封顶门保留原门柱与主藤拱。'],
+['Corridor','通道纵深','从 T6 东侧向通道内部观察连续墙段和门套。'],
+['Pillar','石柱','检查柱身、柱脚与两侧窄叶簇的衔接。'],
+['Corner','墙角','观察两条墙面在转角处的衔接。']];
+const e=id=>document.getElementById(id);let cam=2,h='FinalDay';
+function render(){
+ const [id,title,note]=shots[cam];e('notes').textContent=note;
+ e('a').src=e('old').href=h+'/'+id+'_V48.png';e('b').src=e('fresh').href=h+'/'+id+'_V49.png';e('pair').href=h+'/Compare_'+id+'.png';
+ [...e('cams').children].forEach((el,i)=>el.classList.toggle('on',i===cam));e('day').classList.toggle('on',h==='FinalDay');e('eve').classList.toggle('on',h==='FinalDusk');
+}
+shots.forEach(([id,name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{cam=i;render()};e('cams').appendChild(b)});
+e('day').onclick=()=>{h='FinalDay';render()};e('eve').onclick=()=>{h='FinalDusk';render()};
+function slide(x){const v=Math.min(100,Math.max(0,x));e('slide').value=v;e('a').style.clipPath='inset(0 '+(100-v)+'% 0 0)';e('edge').style.left=v+'%'}
+e('slide').oninput=ev=>slide(ev.target.value);
+const move=ev=>{const r=e('plate').getBoundingClientRect();slide((ev.clientX-r.left)*100/r.width)};
+e('plate').onpointerdown=ev=>{ev.currentTarget.setPointerCapture(ev.pointerId);move(ev)};e('plate').onpointermove=ev=>{if(ev.currentTarget.hasPointerCapture(ev.pointerId))move(ev)};
+render();
+</script></html>

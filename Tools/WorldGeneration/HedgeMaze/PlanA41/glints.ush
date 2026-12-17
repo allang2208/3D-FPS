@@ -1,0 +1,12 @@
+float3 p=World.xyz-SpringOrigin.xyz;
+float2 q=p.xy*.01;
+float2 ripples=float2(sin(q.x*37.+q.y*25.+Clock*3.7)+cos(q.y*67.-q.x*8.-Clock*6.7),cos(q.y*53.+q.x*14.-Clock*3.55)+sin(q.x*62.-q.y*19.+Clock*5.6));
+float3 n=normalize(WaveNormal+float3(.013*ripples,0.));
+float3 ray=reflect(-normalize(ViewDir),n);
+float ndv=saturate(dot(n,normalize(ViewDir)));
+float fresnel=.02+.98*pow(1.-ndv,5.);
+float3 spec=optics.reflected(p,ViewDir,n,GateA,GateB,3770.,Clock);
+// Cloud and canopy separation in glancing views. Retain the native SingleLayerWater pass.
+float sky=smoothstep(.392,.568,ray.z+.052*sin(7.5*ray.y+4.2*ray.x));
+float3 cool=float3(.114,.162,.223)*(sky*.76+.14)*fresnel;
+return spec*(1.32+4.55*fresnel)+cool*.74;

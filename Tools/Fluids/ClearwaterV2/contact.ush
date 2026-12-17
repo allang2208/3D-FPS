@@ -1,0 +1,10 @@
+// Only one sampled normal field per local player, activated on contact.
+float2 uv=(Pos.xy-Patch.xy)*Patch.w+.5;
+[branch] if(Reach>0. && Patch.w>0. && all(uv>.0)&&all(uv<1.) && abs(Pos.z-Patch.z)<24.)
+{
+    float fade=1.-smoothstep(.37,.495,max(abs(uv.x-.5),abs(uv.y-.5)));
+    fade*=1.-smoothstep(2700.,3000.,distance(Pos,Eye));
+    float2 n=Texture2DSampleLevel(LocalMap,LocalMapSampler,uv,0.).rg-128./255.;
+    return normalize(Base+float3(n*fade*Reach*.36,0.));
+}
+return Base;

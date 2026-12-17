@@ -1,5 +1,7 @@
 # 恢复完整 UE5 内容
 
+树篱迷宫 V19–V53、圣泉、溪流和天气材质的外置依赖、补丁与恢复步骤见[本批发布记录](Publication/HedgeGardenWater_20261217/README.md)。
+
 ASH-12 双传说的正式资产、C 版跳弹音效和分拆宿主依赖见[发布与恢复记录](Publication/ASH12LegendaryPublish_20261217/README.md)。
 
 ## 装备图册与工坊（2026-12-16）

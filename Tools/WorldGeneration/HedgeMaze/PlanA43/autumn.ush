@@ -1,0 +1,114 @@
+// Linear Rec.709. Preserve the leaf palette and separate individual blades from the crushed bed.
+struct FLitterLevels34
+{
+    float3 Grade(float3 base, float rain, float daylight, float packed, float reveal)
+    {
+        const float3 weights=float3(.2126,.7152,.0722);
+        float y=max(.0001,dot(base,weights));
+        float3 hue=lerp(y.xxx,base,.687+.036*daylight-.04*packed)*float3(1.009,1.,.983);
+        float t=y*(1.+.20*saturate(rain));
+        // Keep the veins from clipping at the bright end, even in full sun.
+        float mid=.064*smoothstep(.009,.070,t)+.0285*t/(t+.054);
+        float dusk=1.+(1.-daylight)*(.058+.103*smoothstep(.048,.091,mid));
+        float target=.0305+mid*dusk*lerp(1.,.717,packed)*(1.-.105*rain);
+        target-=min(.003+.004*packed,mid*.41)*(1.-smoothstep(.019,.047,mid));
+        // Shop joinery: dark sheltered strata, a rubbed honey edge on the exposed fold.
+        float top=saturate(reveal);
+        float separation=lerp(.89+.195*top,.635+.176*top,packed);
+        target=max(.027,target*separation);
+        hue*=lerp(float3(1.035,.948,.905),float3(1.035,1.008,.941),top);
+        return hue*(target/max(.0001,dot(hue,weights)));
+    }
+    float Finish(float r,float rain)
+    {
+        float center=.739-.18*saturate(rain);
+        return clamp(center+1.60*(r-center)+.035*(1.-rain),.395,.913);
+    }
+};
+FLitterLevels34 Levels;
+float Day30=smoothstep(6.1,8.1,GardenHour)*(1.-smoothstep(16.,17.95,GardenHour));
+// V29. The same opaque draw section contains the folded blades and closed hem of packed litter.
+// Bank UV derivative and parallax are evaluated only for the packed stratum.
+// UV1 is height and leaf age. UV2 preserves per-leaf warmth and the occlusion of the fold.
+#if PIXELSHADER && !RAYHITGROUPSHADER
+float2 dx28=ddx(UV), dy28=ddy(UV);
+#define HM28_SAMPLE(T,S,U) Texture2DSampleGrad(T,S,U,dx28,dy28)
+#else
+#define HM28_SAMPLE(T,S,U) Texture2DSampleLevel(T,S,U,1.)
+#endif
+[branch] if (Tag.x>1.5 || Pigment.x>1.5)
+{
+    float2 st=UV;
+    float peak=saturate(Tag.x-2.);
+    float macroWet=saturate(.23+Wet*.75-.14*peak);
+    // As for the vault, a single height lookup offsets UVs. Only geometry determines the skyline.
+    float fade=1.-smoothstep(350.,1050.,distance(Pos,Cam));
+    float3 viewT=normalize(TanEye+float3(0.,0.,.0001));
+    fade*=smoothstep(.13,.35,abs(viewT.z));
+    [branch] if (fade>.01)
+    {
+        float h=HM28_SAMPLE(BankCH,BankCHSampler,st).a;
+        st-=fade*viewT.xy/max(abs(viewT.z),.39)*(.011*(h-.53));
+    }
+    float4 bed=HM28_SAMPLE(BankCH,BankCHSampler,st);
+    float4 surface=HM28_SAMPLE(BankNRA,BankNRASampler,st);
+    float2 bankN=(surface.xy*2.-1.)*(.52+.33*fade);
+    OutNormal=normalize(float3(bankN,sqrt(saturate(1.-dot(bankN,bankN)))));
+    float crevice=surface.a*lerp(.69,1.,smoothstep(.05,.63,bed.a));
+    float shelter=smoothstep(.04,.72,Pigment.y);
+    OutAO=clamp(crevice*lerp(.45,.91,shelter),.18,.93);
+    OutSpec=lerp(.15,.24,macroWet)*(1.-.076*Day30*(1.-macroWet));
+    OutRough=Levels.Finish(clamp(surface.b+.07-.21*macroWet,.44,.93),Wet);
+    float contact=lerp(.67,.95,smoothstep(.0,.27,peak))*(1.-.19*Tag.y);
+    // Keep the moist compressed core in the same family as V41's darkest
+    // whole leaves. Retain its height-dependent contact shadow and roughness.
+    float3 bedTint=lerp(bed.rgb,dot(bed.rgb,float3(.2126,.7152,.0722))*float3(1.48,.88,.35),.37);
+    float3 ground=Levels.Grade(bedTint*contact*lerp(.64,.93,crevice)*lerp(1.,.72,macroWet)
+         *lerp(.52,.94,shelter)*lerp(.94,1.08,saturate(Pigment.x-2.)),Wet,Day30,1.,.45*peak+.35*shelter+.2*crevice);
+    return ground*float3(1.03,.978,.798);
+}
+#undef HM28_SAMPLE
+#if PIXELSHADER && !RAYHITGROUPSHADER
+float3 pigmentBC=Texture2DSample(BladeColor,BladeColorSampler,UV).rgb;
+float2 veinN=UnpackNormalMap(Texture2DSample(BladeN,BladeNSampler,UV)).xy;
+float roughScan=Texture2DSample(BladeR,BladeRSampler,UV).r;
+#else
+float3 pigmentBC=Texture2DSampleLevel(BladeColor,BladeColorSampler,UV,1.).rgb;
+float2 veinN=UnpackNormalMap(Texture2DSampleLevel(BladeN,BladeNSampler,UV,1.)).xy;
+float roughScan=Texture2DSampleLevel(BladeR,BladeRSampler,UV,1.).r;
+#endif
+float lum=max(.001,dot(pigmentBC,float3(.2126,.7152,.0722)));
+float ratio=lum/.108556;
+// Compress only the high and low tails of the scan, leaving the veins legible.
+float detail=clamp(2.00*ratio/(1.0+ratio),.34,1.69);
+float canopy=saturate(Tag.x);
+float age=saturate(Tag.y);
+float rain=saturate(Wet);
+float shade=smoothstep(.08,.97,Pigment.y);
+float localDamp=saturate(.17*(1.-canopy)+rain*.81+.11*age);
+// The A41 scattered leaves have a discrete slot per family. In A38 piles
+// Pigment.x carries a stable, continuous per-blade colour including its tip.
+float warmth=saturate(.94*Pigment.x+.075+.072*(Rand-.5)+.12*(.53-age)+.056*(canopy-.42));
+float3 russet=float3(.089,.031,.007);
+float3 aged=float3(.190,.079,.015);
+float3 honey=float3(.247,.096,.016);
+float3 straw=float3(.272,.124,.041);
+float3 ochre=float3(.345,.183,.040);
+float3 tint=lerp(russet,aged,smoothstep(.045,.255,warmth));
+tint=lerp(tint,honey,smoothstep(.24,.42,warmth));
+tint=lerp(tint,straw,smoothstep(.38,.57,warmth));
+tint=lerp(tint,ochre,smoothstep(.55,.795,warmth));
+// Use the V41 pigment/scan ratio. Shade the folds after applying the palette,
+// so sunny tips retain their amber colour without brightening the contact bed.
+float3 dry=lerp(pigmentBC,tint,.77)*float3(1.10,.905,.74);
+float scanRelief=lerp(.78,1.13,smoothstep(.36,1.57,detail));
+float openFace=saturate(.76*shade+.24*canopy);
+float shelter=lerp(.36,1.04,openFace)*lerp(1.04,.88,age);
+float shoulder=1.-.112*Day30*smoothstep(.16,.38,dot(dry,float3(.2126,.7152,.0722)));
+dry*=scanRelief*shelter*shoulder*lerp(1.,.73,localDamp);
+float2 xy=veinN*lerp(.60,.875,smoothstep(.11,.55,abs(TanEye.z)));
+OutNormal=normalize(float3(xy,sqrt(saturate(1.-dot(xy,xy)))));
+OutRough=Levels.Finish(clamp(.685-.23*localDamp+.38*(roughScan-.5)+.089*age,.405,.92),Wet);
+OutSpec=lerp(.182,.29,localDamp)*(1.-.076*Day30*(1.-localDamp));
+OutAO=lerp(.39,.99,shade);
+return dry;

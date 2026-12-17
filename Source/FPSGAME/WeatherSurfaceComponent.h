@@ -37,7 +37,11 @@ public:
     int32 GetTraceCount() const { return LastTraceCount; }
     virtual void TickComponent(float DeltaTime,ELevelTick TickType,FActorComponentTickFunction* ThisTickFunction) override;
     static int32 GetQuality();
+    TWeakObjectPtr<AActor> PrecipitationSource;
+    float VisualPermeability(const FVector& P) const;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 private:
+    TSharedPtr<struct FGardenWeatherField> LocalField;
     UPROPERTY(Transient) TArray<FWeatherSurfacePatch> Patches;
     UPROPERTY(Transient) TArray<TObjectPtr<UNiagaraComponent>> DripPool;
     UPROPERTY(Transient) TObjectPtr<UNiagaraSystem> SplashAsset;

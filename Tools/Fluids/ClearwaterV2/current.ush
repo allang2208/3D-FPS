@@ -1,0 +1,41 @@
+// Native river wave input is encoded in vertex colour. Advect with two
+// alternating, short time windows so velocity gradients cannot stretch forever.
+float3 orig=normalize(float3(Base.xy + (-Wave.yz + Field.xy)*Coverage, max(.2,Base.z)));
+[branch] if(Reach<=0.)return orig;
+float D=length(Pos-Eye);
+float a=1.-smoothstep(3000.,4100.,D);
+float b=1.-smoothstep(8000.,9600.,D);
+float c=1.-smoothstep(16000.,19000.,D);
+float2 dir=normalize(Flow.rg*2.-1.+float2(.0001,0.));
+float2 across=float2(-dir.y,dir.x);
+float2 world=Pos.xy;
+float shallow=1.-smoothstep(.02,.4,Flow.a);
+float2 slope=-Wave.yz+Field.xy;
+[branch] if(D<19000.)
+{
+    float v=Flow.b*160.;
+    float t=Clock;
+    float rip=dot(world,float2(.013,.024))+t*.74;
+    float m=cos(dot(world,float2(-.023,.011))-t*1.48+.6*sin(rip));
+    slope+=.019*c*m*float2(.91,-.37);
+    [branch] if(D<9600.)
+    {
+        float2 warps=float2(sin(world.y*.055-t*.92),cos(world.x*.037+t*.74));
+        float steer=dot(warps,across);
+        float q=dot(world,float2(-.073,.026))-t*3.6+1.13*steer;
+        slope+=b*(.021+.019*shallow)*(dir*cos(q)+across*.64*sin(.041*world.y+.027*world.x+2.81*t+steer));
+        [branch] if(D<4100.)
+        {
+            float2 fine=0.;
+            [unroll] for(int k=0;k<2;++k)
+            {
+                float age=frac(t*.37+.5*k);
+                float2 p=world-dir*v*2.7027*age+warps*3.7;
+                fine+=float2(sin(-p.x*.276+.106*p.y+steer),cos(.159*p.y+.103*p.x-1.69*t))*(1.-abs(2.*age-1.));
+            }
+            slope+=a*(.012+.014*shallow)*fine;
+        }
+    }
+}
+float3 stream=normalize(float3(slope*Coverage,1.));
+return normalize(lerp(orig,stream,Reach));

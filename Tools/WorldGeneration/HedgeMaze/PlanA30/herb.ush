@@ -1,0 +1,44 @@
+// Opaque plant clusters. Material coordinates carry species, chlorophyll and stem-to-tip lighting.
+#if PIXELSHADER && !RAYHITGROUPSHADER
+float3 sampleC=Texture2DSample(LeafBO,LeafBOSampler,UV).rgb;
+float3 micro=UnpackNormalMap(Texture2DSample(LeafN,LeafNSampler,UV));
+float3 orm=Texture2DSample(LeafORT,LeafORTSampler,UV).rgb;
+#else
+float3 sampleC=Texture2DSampleLevel(LeafBO,LeafBOSampler,UV,1.).rgb;
+float3 micro=UnpackNormalMap(Texture2DSampleLevel(LeafN,LeafNSampler,UV,1.));
+float3 orm=Texture2DSampleLevel(LeafORT,LeafORTSampler,UV,1.).rgb;
+#endif
+float group=floor(Tag.x);
+float patch=.49+.26*sin(dot(Pos.xy,float2(.019,.014)))+.22*cos(dot(Pos.xy,float2(-.034,.021)));
+float young=saturate(Tag.y*.55+patch*.25+Rand*.2);
+float tip=saturate(Pigment.x);
+float height=saturate(Pigment.y);
+float rain=saturate(Wet);
+float l=dot(sampleC,float3(.2126,.7152,.0722));
+float veins=clamp(1.70*l/(.045+l),.63,1.32);
+float3 deep=float3(.038,.075,.033);
+float3 fresh=float3(.119,.170,.055);
+if (group==1.){deep=float3(.023,.063,.029);fresh=float3(.064,.127,.042);}
+else if (group==2.){deep=float3(.026,.060,.035);fresh=float3(.079,.136,.054);}
+else if (group==3.){deep=float3(.028,.069,.032);fresh=float3(.086,.159,.053);}
+else if (group==4.){deep=float3(.092,.078,.037);fresh=float3(.220,.177,.073);}
+else if (group==5.){deep=float3(.186,.180,.145);fresh=float3(.44,.412,.306);}
+else if (group==6.){deep=float3(.045,.058,.024);fresh=float3(.106,.119,.041);}
+float3 pigment=lerp(deep,fresh,saturate(.48*young+.40*tip+.22*height-.07));
+pigment=lerp(dot(pigment,float3(.2126,.7152,.0722)).xxx,pigment,.88);
+float3 color=pigment*lerp(.52,1.03,tip)*lerp(.84,1.12,height)*veins;
+color*=lerp(1.,.79,rain);
+float y=max(.005,dot(color,float3(.2126,.7152,.0722)));
+color*=max(.031,y)/y;
+OutNormal=normalize(float3(micro.xy*(group==0. ? .34:.60),max(.62,micro.z)));
+OutRough=clamp(.49+.24*orm.g+.075*(1.-tip)-.215*rain+(group==4. ? .11:0.),.33,.92);
+OutSpec=.22+.10*rain;
+OutAO=lerp(.70,1.,orm.r)*lerp(.66,1.,tip);
+// HM30. The clock fades out at night. No emissive fill or camera exposure change.
+float Dusk30=smoothstep(16.,17.85,GardenHour)*(1.-smoothstep(18.55,20.,GardenHour));
+float toe30=1.-smoothstep(.051,.157,dot(color,float3(.2126,.7152,.0722)));
+float fill30=Dusk30*toe30*(1.-.46*height)*(1.-.25*tip);
+color*=1.+fill30*float3(.73,.77,.76);
+OutAO=lerp(OutAO,1.,.43*fill30);
+OutSSS=color*lerp(.16,.46,tip);
+return color;

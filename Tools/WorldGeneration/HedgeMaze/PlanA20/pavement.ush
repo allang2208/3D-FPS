@@ -1,0 +1,40 @@
+// Patina follows the actual room edges instead of crossing the middle of every 3.2 m patch.
+float2 a20Grid=(p-A19Center.xy)/A19Center.z;
+float2 a20Cell=frac(a20Grid)*A19Center.z;
+float4 a20Bits=fmod(floor((EdgeBits+.1)/float4(1.,2.,4.,8.)),2.);
+float4 a20Dist=float4(A19Center.z-a20Cell.x,a20Cell.x,A19Center.z-a20Cell.y,a20Cell.y)+999.*(1.-a20Bits);
+float a20Rim=min(min(a20Dist.x,a20Dist.y),min(a20Dist.z,a20Dist.w));
+// The old static forecourt is a continuous mesh rather than an instance pool.
+if(p.x<4580. && p.x>960.){
+    bool a20Wide=(p.x>2860.&&p.x<3300.)||(p.x>2180.&&p.x<2380.)||(p.x>3780.&&p.x<3980.);
+    a20Rim=abs(abs(p.y)-(a20Wide?640.:255.));
+    if(abs(p.y)>264.&&a20Wide) a20Rim=min(a20Rim,min(abs(p.x-2860.),abs(p.x-3300.)));
+}
+float2 a20RockUV=float2(p.x*.71+p.y*.704,p.y*.71-p.x*.704)/246.;
+#if PIXELSHADER && !RAYHITGROUPSHADER
+float3 a20Wash=Texture2DSample(OldPath,OldPathSampler,a20RockUV).rgb;
+float3 a20Grit=UnpackNormalMap(Texture2DSample(OldN,OldNSampler,a20RockUV));
+float3 a20Sediment=Texture2DSample(OldARH,OldARHSampler,a20RockUV).rgb;
+#else
+float3 a20Wash=Texture2DSampleLevel(OldPath,OldPathSampler,a20RockUV,1.).rgb;
+float3 a20Grit=float3(0.,0.,1.);
+float3 a20Sediment=float3(.76,.70,.50);
+#endif
+float a20Edge=1.-smoothstep(12.,105.+pud2*47.,a20Rim);
+float a20L=dot(a20Wash,float3(.2126,.7152,.0722));
+float a20Trace=1.-smoothstep(.021,.145,min(abs(frac(tileCoord.x+.5)-.5),abs(frac(tileCoord.y+.5)-.5)));
+float a20Seam=saturate(a20Trace*.62+.54*a19Low);
+float a20Weather=saturate(.49*pud1+.46*pud2+.44*(1.-a20Sediment.r)+.21*(1.-a20Sediment.b));
+float a20Moss=smoothstep(.39,.98,a20Weather*.54+a20Seam*.56+a20Edge*.54)*(1.-.80*a19Guide);
+float a20Moist=saturate((.14+.68*RainA19+.35*a20Edge)*(.22+.65*a20Weather+.52*a20Seam));
+float3 a20Mineral=lerp(a20Wash,a20L.xxx,.62)*float3(.91,.99,1.04);
+float3 a20Stain=lerp(float3(.037,.038,.028),float3(.045,.069,.033),a20Sediment.b)*(.65+1.35*a20L);
+float a20MineralV=clamp(.75+2.4*a20L,.66,1.33);
+col*=lerp(1.,a20MineralV,.59+.33*a20Edge);
+col*=lerp(.91,1.12,smoothstep(.17,.78,a20Weather));
+col*=lerp(.86,1.15,h2)*(1.-.21*a20Moist);
+col=lerp(col,a20Mineral*(.76+.27*finalAO),a20Edge*.32);
+col=lerp(col,a20Stain*finalAO,a20Moss*.72);
+float a20Wear=saturate(.60*a20Weather+.54*(1.-a20Seam)+.22*h3);
+rgh=clamp(rgh+.073*a20Moss-.091*a20Wear-.175*a20Moist-.085*smoothstep(.51,.78,a20Weather),.245,.94);
+OutNormal=normalize(OutNormal+float3(a20Grit.xy*(.18+.42*a20Moss+.22*a20Edge),0.));

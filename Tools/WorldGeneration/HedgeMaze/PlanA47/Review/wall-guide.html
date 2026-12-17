@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>树篱迷宫 · 墙面层叠方案</title>
+<style>
+*{box-sizing:border-box}body{background:#101915;color:#f0f0e8;font:16px/1.7 "Microsoft YaHei UI","PingFang SC",sans-serif;max-width:1320px;margin:auto;padding:30px 4.5vw 66px}h1,h2,h3,p,figure{margin:0}h1,h2{font-weight:600;line-height:1.32}h1{margin:12px 0;font-size:clamp(27px,4vw,44px)}h2{margin:12px 0;font-size:25px}h3{font-size:17px}header,nav,.row,figcaption{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center}header,.kicker,b,a{color:#e9c995}header,.kicker{font-size:13px;letter-spacing:1.5px}a{text-decoration-color:#756553;text-underline-offset:4px}p{color:#c1cec3}section{margin-top:30px;padding-top:26px;border-top:1px solid #3c4e44}.grid,.trio{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}.trio{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:20px}article{background:#192720;border:1px solid #31453c;border-radius:8px;padding:20px}article p{font-size:15px;margin:8px 0}button{font:inherit;font-size:14px;background:#223229;color:#f3f6f1;border-radius:5px;border:1px solid #455e50;cursor:pointer;padding:5px 14px}button.on{background:#c1dcac;color:#16251e;border-color:#c1dcac}nav{gap:7px}figcaption{height:54px}small{color:#a6b8aa;font-size:13px}.focus{display:block;position:relative;aspect-ratio:1.2;overflow:hidden;background:#050804;border-radius:7px}.focus img{display:block;position:absolute;width:222.22222%;left:-120%;top:-3.2%}.game img{top:-23.2%}.focus.full{aspect-ratio:5/3}.focus.full img{width:100%;left:0;top:0}.focus.game.full img{top:-12.5%}.note{padding:14px 0 0;color:#bfcebf}.readout{font:600 29px/1.3 Consolas,monospace;color:#c1dcac}input{accent-color:#cae3a9;width:100%;margin:20px 0 4px}label{font-weight:bold}.ruler{display:flex;justify-content:space-between;font:13px Consolas;color:#a1b5a9}.track{height:15px;position:relative;border-radius:4px;background:#324439;margin:9px 0 10px}.old{background:linear-gradient(90deg,#b9ce9d 29.33%,#34443d 40.33%)}.new{background:linear-gradient(90deg,#c7e2a7 9%,#8ac5a0 15%,#8ac5a0 29%,#649f89 38%,#649f89 75%,#34443d 87%)}.tick{display:block;position:absolute;height:25px;width:3px;top:-5px;background:#fff;border-radius:4px;box-shadow:0 0 0 1px #0007}.meters{margin-top:22px;display:grid;gap:18px;grid-template-columns:1.15fr 1fr}.meters p{font-size:15px}.meters h3{margin:8px 0}.meters b{font-weight:500}.half{display:block;min-height:75px}ul{color:#c1cec3;padding-left:1.2em}li{margin:7px 0}footer{margin-top:28px;font-size:14px}strong{color:#edf6d9}button:hover{border-color:#f6d498}
+@media(max-width:760px){body{padding:18px 4vw 36px}.trio,.meters{grid-template-columns:1fr}.grid{gap:6px}figcaption{font-size:13px;gap:0;height:56px;align-content:center}figcaption small{width:100%}header{font-size:11px}article{padding:14px}.half{min-height:0}}
+</style>
+<header><span>树篱迷宫　 /　 环境美术</span><span>基线 V47　 ·　 设计提案，尚未接入</span></header>
+<h1>让整面墙看得出一簇簇叶子</h1>
+<p>保留平齐的墙体、位移和原藤门。优先补回从房间中心和另一侧入口能看到的叶簇，再让贴脸细节接上它们。</p>
+<section>
+<div class="row"><h2>01　同一机位，聚焦墙面</h2><nav><button class="on" id="day">日光 14:00</button><button id="dusk">黄昏 18:00</button><button id="full">查看全景</button></nav></div>
+<div class="grid">
+<figure><figcaption>Blender · 原参考<small>V36 庭院</small></figcaption><a class="focus" target="_blank" href="file:///F:/FPSGAMEData/ArtReviews/HedgeMaze/20261216-PlanA36/01_DuskCourt.png"><img alt="Blender 墙冠、垂叶和门肩" src="file:///F:/FPSGAMEData/ArtReviews/HedgeMaze/20261216-PlanA36/01_DuskCourt.png"></a></figure>
+<figure><figcaption>UE · 现有实机<small>T6　/　9496338</small></figcaption><a class="focus game" id="liveLink" target="_blank"><img id="live" alt="日晷中庭实机叶层"></a></figure>
+</div>
+<p class="note" id="caption"></p>
+<small>两张都来自已有原图。点击可看全尺寸。对照采用相同相机位置和水平焦距，光照各自保留，右侧门位由种子决定。</small>
+</section>
+<section>
+<div class="row"><h2>02　玩家走远后，还能看见什么</h2><nav><button data-d="1.5">贴墙</button><button data-d="6">通道</button><button data-d="12.64" class="on">中庭中心</button><button data-d="23.04">入口看对墙</button></nav></div>
+<article>
+<div class="row"><label for="distance">距目标墙面</label><output id="meters" class="readout"></output></div>
+<input type="range" min="0" max="30" step="0.01" value="12.64" id="distance">
+<div class="ruler"><span>0 m</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30 m</span></div>
+<div class="meters"><div>
+<h3>现有墙身小枝</h3><div class="track old"><i class="tick"></i></div><p id="old"></p>
+<h3>建议的可见叶簇</h3><div class="track new"><i class="tick"></i></div><p id="new"></p></div>
+<div><h3>正面投影尺寸估算</h3><p>一片 10 cm 的叶子约占 <b id="leaf"></b>，一团 60 cm 的叶簇约占 <b id="clump"></b>。</p><p style="margin-top:12px">按 1920 像素宽、水平视角 90° 估算。距离取房间轴线上的近似值，滑动只更新示意，不改变游戏参数。绿色条仅表示墙身枝叶的显示区间，不表示帧率、三角面数或实际覆盖率。</p></div></div></article>
+</section>
+<section>
+<h2>03　三种尺度，用同一批枝条衔接</h2>
+<p>先从现有 A22 横向叶簇、攀枝和 A42 垂叶幕抽取母枝。根据枝条的生长方向成组摆放，避免每一格都出现相同的竖条。</p>
+<div class="trio">
+<article><div class="kicker">远看　 /　 10–24 m</div><h3>保持簇群外形</h3><p>把三四根相邻枝条合成一个轮廓，做成有厚度的简化几何。保住叶团之间的暗缝和向外挑出的尖端，逐渐过渡到同一叶簇烘焙出的底材。</p></article>
+<article><div class="kicker">中看　 /　 3–10 m</div><h3>让叶簇相互遮挡</h3><p>沿墙长用 2–5 米的疏密变化组织 40–90 厘米宽的枝组。在露底处补一片横枝，向上连接垂叶，向下接攀枝。叶尖离墙约 6–16 厘米，保持墙芯平直。</p></article>
+<article><div class="kicker">近看　 /　 0–3 m</div><h3>保留枝、叶柄和叶尖</h3><p>利用现有折面叶片，背阴的老叶内收，受光的新叶外翻。单枝共用叶色变化和明暗梯度，叶缘与折脊保留细小高光。用烘焙遮蔽压住根部，不加逐叶动态阴影。</p></article>
+</div>
+</section>
+<section><h2>04　先做一段有代表性的样墙</h2>
+<ul>
+<li><strong>样段</strong>　连续三个 3.2 米墙段，包含一处门肩和转角。分布按整条墙线取样，普通拼缝允许枝叶跨过，门洞、灯具、栅门和通道石柱使用预留区。</li>
+<li><strong>开销</strong>　同一拨枝条按画面尺寸换层。移除被挡住的内叶，远处复用烘焙簇群。使用已有 HISM，静态枝组与少量活动叶尖分开。只有贴身部分保留细节位移。</li>
+<li><strong>试作指标</strong>　全景能看见层次，横移时叶尖有视差，进出通道没有突然退成底图。以同机位同画质的 V47 为基准，先把新增 GPU 帧时目标设在 0.5 ms 以内。对照过度绘制、阴影开销和驻留显存，超预算先削减隐藏层和远处微小叶片。此处为设计目标，未实测。</li>
+</ul></section>
+<footer><a href="file:///F:/FPSGAMEData/ArtReviews/HedgeMaze/20261217-PlanA47/index.html">已有实机图集</a>　·　<a href="../../PlanA36/court.py">Blender 布置</a>　·　<a href="../../PlanA46/author.py">UE 枝叶材质</a>　·　<a href="../../PlanA46/relief.ush">墙身材质</a>　·　<a href="https://dev.epicgames.com/documentation/unreal-engine/working-with-naniteenabled-content">Epic · 多层几何与过度绘制</a></footer>
+<script>
+const el=s=>document.getElementById(s);
+const photos={day:'file:///F:/FPSGAMEData/ArtReviews/HedgeMaze/20261217-PlanA47/Day/01_DuskCourt.png',dusk:'file:///F:/FPSGAMEData/ArtReviews/HedgeMaze/20261217-PlanA47/B/01_DuskCourt.png'};
+function photo(k){
+ el('liveLink').href=el('live').src=photos[k];
+ for(let id in photos)el(id).classList.toggle('on',k===id);
+ el('caption').textContent=k==='day'?'看墙冠下方。左图叶团有不同的生长方向，能看到相互遮挡形成的暗缝。右图靠近墙顶还有几束垂叶，中段大面积只剩密集的小纹理。':'看背光区域。黄昏时细节进一步消失。可以在枝组本身做出叶背透光、叶根遮蔽和成簇明暗，不调整全场曝光。';
+}
+el('day').onclick=()=>photo('day');el('dusk').onclick=()=>photo('dusk');
+el('full').onclick=()=>{for(const a of document.querySelectorAll('.focus'))a.classList.toggle('full');el('full').textContent=document.querySelector('.focus.full')?'聚焦墙面':'查看全景'};
+function view(){
+ const d=Number(el('distance').value);
+ el('meters').textContent=d.toFixed(2)+' m';
+ for(const b of document.querySelectorAll('[data-d]'))b.classList.toggle('on',Math.abs(d-Number(b.dataset.d))<.01);
+ for(const t of document.querySelectorAll('.tick'))t.style.left=d/30*100+'%';
+ el('old').textContent=(d<8.8?'小枝仍在墙面前。':d<12.1?'下部枝叶逐渐向墙内移动。':d<14.4?'小枝沿局部轴收回 23 cm，多数已被墙面遮住。':'小枝已达到实例剔除距离。')+(d<6.3?'底材保留近景视差。':d<13.5?'底材已退出视差搜索。':'底材已切到单次底色采样。')+'墙冠和高处垂枝独立显示。';
+ el('new').textContent=d<3?'保留折面叶、叶柄、卷边和少量探出的嫩梢。':d<10?'保住枝组的前后关系，省去内层叶柄等细节。':d<24?'用同源低面数簇群维持明暗、轮廓和空隙，横移时仍有前后差。':'远处只保留轮廓和烘焙到墙面的成组明暗。';
+ el('leaf').textContent=d<.5?'不适用':(96/d).toFixed(1)+' px';
+ el('clump').textContent=d<.5?'不适用':(576/d).toFixed(1)+' px';
+}
+el('distance').oninput=view;
+for(const b of document.querySelectorAll('[data-d]'))b.onclick=()=>{el('distance').value=b.dataset.d;view()};
+photo('day');view();
+</script></html>

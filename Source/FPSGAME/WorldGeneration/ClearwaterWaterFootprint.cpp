@@ -62,6 +62,38 @@ const FWaterImpactFootprint* FindComplementaryWaterFootprint(const UStaticMesh* 
 {
     if (!Mesh) return nullptr;
     const FString Path = Mesh->GetPathName();
+    // T3 has independent horizontal meshes. Stable addresses survive level changes
+    // and re-registration while a different body is still using its footprint.
+    if (Path.StartsWith(TEXT("/Game/Dungeons/HedgeMaze/PlanA40/Meshes/SM_HM_A40_")))
+    {
+        auto MakeSpringPatch = [](const UStaticMesh* Source, int32 Sides, double Radius)
+        {
+            FWaterImpactFootprint Shape;
+            Shape.MeshPath=Source->GetPathName();
+            Shape.StrengthScale=Sides==4 ? .72f : .28f;
+            FWaterImpactPatch Patch;
+            for(int32 I=0; I<Sides; ++I)
+            {
+                const double Angle=(2.*I+1.)*UE_PI/Sides;
+                const double R=Radius/FMath::Cos(UE_PI/Sides);
+                const FVector2D P(R*FMath::Cos(Angle),R*FMath::Sin(Angle));
+                Patch.Polygon.Add(P);
+                Patch.Bounds+=P;
+            }
+            Shape.Patches.Add(MoveTemp(Patch));
+            return Shape;
+        };
+        if (Mesh->GetName()==TEXT("SM_HM_A40_Pool"))
+        {
+            static const FWaterImpactFootprint Pool=MakeSpringPatch(Mesh,4,380.);
+            return &Pool;
+        }
+        if (Mesh->GetName()==TEXT("SM_HM_A40_Bowl"))
+        {
+            static const FWaterImpactFootprint Bowl=MakeSpringPatch(Mesh,8,98.6);
+            return &Bowl;
+        }
+    }
     // Authored by Tools/Fluids/author_clearwater_water.py.
     if (Path == TEXT("/Game/Clearwater/SM_ClearwaterPlane.SM_ClearwaterPlane"))
     {

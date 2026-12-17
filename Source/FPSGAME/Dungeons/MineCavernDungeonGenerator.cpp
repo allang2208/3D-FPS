@@ -1,4 +1,5 @@
 #include "MineCavernDungeonGenerator.h"
+#include "../Water/ClearwaterRain.h"
 #include "DungeonEventPoolRouter.h"
 #include "DungeonRandomEventNode.h"
 #include "DungeonRoomSubsystem.h"
@@ -5481,6 +5482,11 @@ void AMineCavernDungeonGenerator::MaterializeSingleRoom(int32 ZoneId, int32 ri, 
 		SMC->bReceivesDecals = false;
 		for (const FString& T : M.Tags) { SMC->ComponentTags.Add(FName(*T)); }
 		SMC->RegisterComponent();
+		if (!bIsDedicatedServer && M.MeshPath.Contains(TEXT("WaterfallVFX")))
+		{
+			// Only slot zero carries the falling sheet. Preserve the authored mist and boil.
+			ClearwaterRain::Apply(SMC);
+		}
 		if (!bIsDedicatedServer && M.bIsVfx && Spec.Code == TEXT("T3") && M.MeshPath.Contains(TEXT("T3_SkylightVFX")))
 		{
 			if (UMaterialInstanceDynamic* ShaftMID = SMC->CreateAndSetMaterialInstanceDynamic(0))

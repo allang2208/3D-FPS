@@ -1,4 +1,5 @@
 #include "FPSFootstepAudioComponent.h"
+#include "../Water/WaterLocalView.h"
 #include "FPSCharacterMovementComponent.h"
 #include "../Characters/FPSModularOutfitComponent.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
@@ -323,7 +324,7 @@ void UFPSFootstepAudioComponent::PlayHeavyArmorFoley(
     {
         // Early distance cull beyond ATT_ArmorFoley_3D max falloff (2200 cm) to avoid spawning distant remote AudioComponents.
         constexpr float RemoteArmorFoleyMaxDistSq = 2350.f * 2350.f;
-        if (const APlayerController* LocalPC = World->GetFirstPlayerController())
+        if (const APlayerController* LocalPC = WaterLocalView::Controller(World))
         {
             const FVector ListenerLoc = LocalPC->PlayerCameraManager
                 ? LocalPC->PlayerCameraManager->GetCameraLocation()
@@ -415,7 +416,7 @@ void UFPSFootstepAudioComponent::TickComponent(float Dt,ELevelTick Type,FActorCo
     {bInitialized=false;return;}
     if(!Pawn->IsLocallyControlled())
     {
-        const auto* PC=GetWorld()->GetFirstPlayerController();
+        const auto* PC=WaterLocalView::Controller(GetWorld());
         if(!PC||!PC->PlayerCameraManager||FVector::DistSquared(PC->PlayerCameraManager->GetCameraLocation(),Pawn->GetActorLocation())>FMath::Square(2400.f))
         {bInitialized=false;return;}
     }
