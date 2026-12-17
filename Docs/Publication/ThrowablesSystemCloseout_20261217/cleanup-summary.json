@@ -1,0 +1,53 @@
+{
+  "batch": "ThrowablesSystemCloseout_20261217",
+  "executed_at": "2026-12-17 14:20:59",
+  "sha256_mismatches": 0,
+  "totals": {
+    "files": 809,
+    "bytes": 505156759,
+    "mb": 481.76,
+    "d_files": 18,
+    "d_bytes": 25788202,
+    "d_mb": 24.59,
+    "f_files": 791,
+    "f_bytes": 479368557,
+    "f_mb": 457.16
+  },
+  "removed_empty_dirs_count": 120,
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\ThrowablesSystemCloseout_20261217",
+    "F": "F:\\FPSGAMEData\\trash\\ThrowablesSystemCloseout_20261217"
+  },
+  "full_manifest_local": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\ThrowablesSystemCloseout_20261217\\cleanup-manifest.json",
+  "categories": {
+    "abandoned_and_retired_concepts": {
+      "files": 2,
+      "mb": 0.01
+    },
+    "oneoff_scripts_and_caches": {
+      "files": 681,
+      "mb": 335.89
+    },
+    "qa_review_renders_and_sheets": {
+      "files": 111,
+      "mb": 102.85
+    },
+    "rebuildable_bake_caches": {
+      "files": 12,
+      "mb": 41.64
+    },
+    "superseded_blends_and_backups": {
+      "files": 3,
+      "mb": 1.36
+    }
+  },
+  "retained_editable_sources": [
+    "D:/FPS3D/FPSGAME/SourceAssets/Weapons/Throwables/{author_throwable_animations,author_frag_handheld_locomotion,source_mdl_parser,import_throwable_animations_ue5,render_throwable_preview,compose_throwable_review}.py",
+    "D:/FPS3D/FPSGAME/SourceAssets/Weapons/Throwables/throwable_motion_contract.json",
+    "D:/FPS3D/FPSGAME/SourceAssets/Weapons/Throwables/Clips/A_Throw_*.json (local 120fps clip sources, gitignored)",
+    "D:/FPS3D/FPSGAME/Tools/Weapons/Throwables/*.py (30 active authoring/PBR/VFX/audio/LOD/UE5 import/closeout scripts)",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Weapons/Throwables/{XM108Frag,M440Incendiary,M84XStun}/{*_V1.blend,*_cad_meta.json,*_export_manifest.json,FBX/*,Textures/*,VFX/*,Audio/*,Reference/*}",
+    "F:/FPSGAMEData/ArtProduction/Throwables/{CODQuickThrow_V1,XM108Frag_UE5_20261216,M440Incendiary_UE5_20261216,M84XStun_UE5_20261216,CloseoutAudit_20261217}/*receipt*.json",
+    "D:/FPS3D/FPSGAME/Saved/BuildEditor/throwables-closeout-audit-20261217.log"
+  ]
+}

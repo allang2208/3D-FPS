@@ -1,4 +1,5 @@
 #include "FPSPotionUseComponent.h"
+#include "../Weapons/Throwables/FPSThrowableComponent.h"
 #include "../Weapons/WoodenTorchComponent.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
@@ -276,6 +277,9 @@ bool UFPSPotionUseComponent::TryBegin(const FString& ItemId,const FString& Defin
     auto* PS=Player->GetPlayerState<AColdSteelPlayerState>();
     if(GetNetMode()==NM_Client && (!PS || PS->InventoryRequestPending() || Model->IsCampfireInventoryPending()))
     {Model->Message=TEXT("库存正在同步，请稍后使用");return false;}
+    if(UFPSThrowableComponent::IsBlockingOtherHandActions(Player))
+    {Model->Message=TEXT("请等当前投掷结束后再使用");return false;}
+    UFPSThrowableComponent::DropHandheldForOtherAction(Player);
     // Held equipment yields through a lower/use/raise presentation. Active
     // attacks, reloads and spells still own the hand until their action ends.
     if(!Player->CanBeginConsumableUse())

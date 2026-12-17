@@ -88,7 +88,8 @@ void UDevelopmentItemPicker::RefreshCaption()
 {
     if (!Caption) return;
     const auto* Selected = Options.FindByPredicate([this](const auto& Entry) { return Entry.Definition == SelectedDefinition; });
-    const FString Text = Selected ? FString::Printf(TEXT("%s · %s"), *Selected->Group, *Selected->Name) : TEXT("暂无可选物品");
+    const FString Text = Selected ? FString::Printf(TEXT("%s · %s"), *Selected->Group, *Selected->Name)
+        : (EmptyPlaceholder.IsEmpty() ? FString(TEXT("暂无可选物品")) : EmptyPlaceholder);
     Caption->SetText(FText::FromString(Text));
     ColdSteelToolTip::Set(*Choice, FText::FromString(Text));
 }
@@ -103,6 +104,15 @@ TSharedRef<SWidget> UDevelopmentItemPicker::BuildMenu()
     const float InverseScale = 1.f / PixelScale;
     TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
     TSharedPtr<SWidget> FocusItem;
+    if (!FilterHint.IsEmpty())
+    {
+        Rows->AddSlot().AutoHeight().Padding(FMargin(8.f, 4.f, 8.f, 6.f) * InverseScale)
+        [
+            SNew(STextBlock).Text(FText::FromString(FilterHint))
+                .Font(OptionFont(12.f, true))
+                .ColorAndOpacity(ColdSteelUI::HUDGoldLight)
+        ];
+    }
     FString LastGroup, LastSubgroup;
     for (const auto& Entry : Options)
     {
@@ -177,6 +187,23 @@ FReply UDevelopmentItemPicker::ChooseItem(FString Definition)
 void UDevelopmentItemPicker::CloseMenu()
 {
     if (Choice) Choice->SetIsOpen(false);
+}
+
+void UDevelopmentItemPicker::OpenMenu()
+{
+    if (Choice) Choice->SetIsOpen(true);
+}
+
+void UDevelopmentItemPicker::SetEmptyPlaceholder(const FString& Text)
+{
+    if (EmptyPlaceholder == Text) return;
+    EmptyPlaceholder = Text;
+    RefreshCaption();
+}
+
+void UDevelopmentItemPicker::SetFilterHint(const FString& Hint)
+{
+    FilterHint = Hint;
 }
 
 void UDevelopmentItemPicker::ReleaseSlateResources(bool bReleaseChildren)

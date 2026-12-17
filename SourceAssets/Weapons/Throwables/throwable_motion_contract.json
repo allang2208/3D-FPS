@@ -1,0 +1,349 @@
+{
+  "revision": "CODQuickThrowAnim_V16_SmoothPinPull_20261216",
+  "reference_video": "https://www.bilibili.com/video/BV1oEbf6KE4p/",
+  "reference_workshop": "https://steamcommunity.com/sharedfiles/filedetails/?id=3777771577",
+  "source_mdls": {
+    "frag": "F:/FPSGAMEData/Caches/Authoring/Throwables/GMod_3777771577/models/weapons/frag/c_frag.mdl",
+    "molotov": "F:/FPSGAMEData/Caches/Authoring/Throwables/GMod_3777771577/models/weapons/molotov/c_molotov.mdl",
+    "spear": "F:/FPSGAMEData/Caches/Authoring/Throwables/GMod_3777771577/models/weapons/spear/c_spear.mdl"
+  },
+  "fps": 120,
+  "arms_mesh": "/Game/Weapons/FrostCrystalSword20260915/Modules20260915/SK_FrostSword_Arms.SK_FrostSword_Arms",
+  "arms_skeleton": "/Game/Weapons/AzureRunesword20260913/SK_AzureRunesword_Manny_Skeleton.SK_AzureRunesword_Manny_Skeleton",
+  "modular_outfit_rig_key": "FrostArms",
+  "ue_anim_package_root": "/Game/Weapons/Throwables/Animations",
+  "grenade_modeling_contract": {
+    "coordinate_system": "UE Standard (cm): Origin=(0,0,0) grip center; +X=Forward/Spoon; +Y=Right (into palm); -Y=Left (Pull-Ring); +Z=Up (Fuse/Neck).",
+    "attach_bone": "hand_r",
+    "archetype_a_frag": {
+      "recommended_diameter_cm": [
+        5.8,
+        6.6
+      ],
+      "recommended_total_height_cm": [
+        8.5,
+        11.5
+      ],
+      "hand_r_relative": {
+        "location_cm": [
+          -8.5214,
+          4.365,
+          1.694
+        ],
+        "quat_wxyz": [
+          0.466808,
+          0.126094,
+          -0.189849,
+          -0.854487
+        ],
+        "quat_xyzw": [
+          0.126094,
+          -0.189849,
+          -0.854487,
+          0.466808
+        ]
+      },
+      "pin_ring_socket_local_cm": [
+        0.2,
+        -2.65,
+        4.45
+      ],
+      "pin_ring_outer_diameter_cm": 2.2,
+      "applies_to": [
+        "Frag",
+        "Impact",
+        "Thermobaric",
+        "DrillCharge"
+      ]
+    },
+    "archetype_b_upright": {
+      "recommended_grip_diameter_cm": [
+        3.6,
+        5.4
+      ],
+      "recommended_total_height_cm": [
+        20.0,
+        28.0
+      ],
+      "hand_r_relative": {
+        "location_cm": [
+          -9.2583,
+          4.7868,
+          2.6433
+        ],
+        "quat_wxyz": [
+          -0.19563,
+          0.392684,
+          -0.089284,
+          -0.894179
+        ],
+        "quat_xyzw": [
+          0.392684,
+          -0.089284,
+          -0.894179,
+          -0.19563
+        ]
+      },
+      "applies_to": [
+        "Molotov",
+        "ShockStick"
+      ]
+    },
+    "archetype_c_spear": {
+      "axis_convention": "Shaft along +X (tip +X, tail -X); origin at balance grip center.",
+      "recommended_shaft_diameter_cm": [
+        2.6,
+        3.4
+      ],
+      "recommended_total_length_cm": [
+        95.0,
+        120.0
+      ],
+      "hand_r_relative": {
+        "location_cm": [
+          -15.6802,
+          -3.5901,
+          -24.6569
+        ],
+        "quat_wxyz": [
+          -0.241568,
+          0.654081,
+          -0.074683,
+          -0.712914
+        ],
+        "quat_xyzw": [
+          0.654081,
+          -0.074683,
+          -0.712914,
+          -0.241568
+        ]
+      },
+      "applies_to": [
+        "Spear",
+        "Javelin",
+        "ThrowingKnife"
+      ]
+    }
+  },
+  "clips": [
+    {
+      "name": "A_Throw_Frag_DrawPinPull",
+      "archetype": "Frag",
+      "length_s": 0.8333,
+      "frames": 101,
+      "loop": false,
+      "events": {
+        "reach": 0.167,
+        "pin_grab": 0.3,
+        "pin_detach": 0.4,
+        "pin_clear": 0.5,
+        "left_ready": 0.7,
+        "ready_cook": 0.833
+      },
+      "forearm_err_max_deg": 0.0,
+      "t1_err_max_deg": 0.0,
+      "l_bend_med_deg": 25.0,
+      "r_bend_med_deg": 38.1,
+      "l_max_twist_deg": 85.1,
+      "r_max_twist_deg": 87.2,
+      "min_eye_cm": 22.57,
+      "loop_seam_cm": 0.0
+    },
+    {
+      "name": "A_Throw_Frag_CookIdle",
+      "archetype": "Frag",
+      "length_s": 8.0,
+      "frames": 961,
+      "loop": true,
+      "events": {
+        "loop_period": 8.0,
+        "source_layer": "a_idle_static"
+      },
+      "forearm_err_max_deg": 0.0,
+      "t1_err_max_deg": 0.0,
+      "l_bend_med_deg": 20.5,
+      "r_bend_med_deg": 45.3,
+      "l_max_twist_deg": 49.4,
+      "r_max_twist_deg": 72.5,
+      "min_eye_cm": 24.98,
+      "loop_seam_cm": 0.0
+    },
+    {
+      "name": "A_Throw_Frag_Release",
+      "archetype": "Frag",
+      "length_s": 0.6333,
+      "frames": 77,
+      "loop": false,
+      "events": {
+        "coil_peak": 0.2,
+        "release": 0.3,
+        "whip_apex": 0.333,
+        "sweep": 0.4,
+        "hands_clear": 0.567
+      },
+      "forearm_err_max_deg": 0.0,
+      "t1_err_max_deg": 0.0,
+      "l_bend_med_deg": 18.1,
+      "r_bend_med_deg": 49.3,
+      "l_max_twist_deg": 48.0,
+      "r_max_twist_deg": 87.8,
+      "min_eye_cm": 17.42,
+      "loop_seam_cm": 0.0
+    },
+    {
+      "name": "A_Throw_Frag_QuickThrow",
+      "archetype": "Frag",
+      "length_s": 1.1333,
+      "frames": 137,
+      "loop": false,
+      "events": {
+        "pin_grab": 0.3,
+        "pin_detach": 0.4,
+        "coil_peak": 0.733,
+        "release": 0.833,
+        "hands_clear": 1.1
+      },
+      "forearm_err_max_deg": 0.0,
+      "t1_err_max_deg": 0.0,
+      "l_bend_med_deg": 22.8,
+      "r_bend_med_deg": 28.8,
+      "l_max_twist_deg": 85.1,
+      "r_max_twist_deg": 87.8,
+      "min_eye_cm": 17.85,
+      "loop_seam_cm": 0.0
+    },
+    {
+      "name": "A_Throw_Frag_Cancel",
+      "archetype": "Frag",
+      "length_s": 0.5,
+      "frames": 61,
+      "loop": false,
+      "events": {
+        "pin_reseat": 0.25,
+        "stowed": 0.5
+      },
+      "forearm_err_max_deg": 0.0,
+      "t1_err_max_deg": 0.0,
+      "l_bend_med_deg": 25.2,
+      "r_bend_med_deg": 38.1,
+      "l_max_twist_deg": 85.1,
+      "r_max_twist_deg": 87.2,
+      "min_eye_cm": 22.59,
+      "loop_seam_cm": 0.0
+    },
+    {
+      "name": "A_Throw_Upright_Draw",
+      "archetype": "Upright",
+      "length_s": 0.6,
+      "frames": 73,
+      "loop": false,
+      "events": {
+        "ready_hold": 0.6
+      },
+      "forearm_err_max_deg": 0.0,
+      "t1_err_max_deg": 0.0,
+      "l_bend_med_deg": 24.0,
+      "r_bend_med_deg": 30.3,
+      "l_max_twist_deg": 59.8,
+      "r_max_twist_deg": 44.5,
+      "min_eye_cm": 29.21,
+      "loop_seam_cm": 0.0
+    },
+    {
+      "name": "A_Throw_Upright_HoldIdle",
+      "archetype": "Upright",
+      "length_s": 2.9667,
+      "frames": 357,
+      "loop": true,
+      "events": {
+        "loop_period": 2.967,
+        "source_layer": "a_idle_static"
+      },
+      "forearm_err_max_deg": 0.0,
+      "t1_err_max_deg": 0.0,
+      "l_bend_med_deg": 26.2,
+      "r_bend_med_deg": 30.5,
+      "l_max_twist_deg": 59.5,
+      "r_max_twist_deg": 23.6,
+      "min_eye_cm": 29.43,
+      "loop_seam_cm": 0.0
+    },
+    {
+      "name": "A_Throw_Upright_Release",
+      "archetype": "Upright",
+      "length_s": 0.7667,
+      "frames": 93,
+      "loop": false,
+      "events": {
+        "coil_peak": 0.2,
+        "release": 0.333,
+        "hands_clear": 0.667
+      },
+      "forearm_err_max_deg": 0.0,
+      "t1_err_max_deg": 11.58,
+      "l_bend_med_deg": 21.2,
+      "r_bend_med_deg": 25.8,
+      "l_max_twist_deg": 87.1,
+      "r_max_twist_deg": 88.0,
+      "min_eye_cm": 16.46,
+      "loop_seam_cm": 0.0
+    },
+    {
+      "name": "A_Throw_Spear_Draw",
+      "archetype": "Spear",
+      "length_s": 0.7556,
+      "frames": 92,
+      "loop": false,
+      "events": {
+        "ready_charge": 0.756
+      },
+      "forearm_err_max_deg": 0.0,
+      "t1_err_max_deg": 0.0,
+      "l_bend_med_deg": 27.8,
+      "r_bend_med_deg": 38.4,
+      "l_max_twist_deg": 49.5,
+      "r_max_twist_deg": 87.4,
+      "min_eye_cm": 24.2,
+      "loop_seam_cm": 0.0
+    },
+    {
+      "name": "A_Throw_Spear_ChargeHold",
+      "archetype": "Spear",
+      "length_s": 3.4333,
+      "frames": 413,
+      "loop": true,
+      "events": {
+        "loop_period": 3.433,
+        "source_layer": "a_idle_active"
+      },
+      "forearm_err_max_deg": 0.0,
+      "t1_err_max_deg": 0.0,
+      "l_bend_med_deg": 22.5,
+      "r_bend_med_deg": 36.9,
+      "l_max_twist_deg": 45.0,
+      "r_max_twist_deg": 86.5,
+      "min_eye_cm": 26.6,
+      "loop_seam_cm": 0.0
+    },
+    {
+      "name": "A_Throw_Spear_Release",
+      "archetype": "Spear",
+      "length_s": 0.5882,
+      "frames": 72,
+      "loop": false,
+      "events": {
+        "coil_peak": 0.118,
+        "release": 0.294,
+        "hands_clear": 0.529
+      },
+      "forearm_err_max_deg": 0.0,
+      "t1_err_max_deg": 49.56,
+      "l_bend_med_deg": 12.6,
+      "r_bend_med_deg": 35.1,
+      "l_max_twist_deg": 45.0,
+      "r_max_twist_deg": 88.0,
+      "min_eye_cm": 26.4,
+      "loop_seam_cm": 0.0
+    }
+  ]
+}

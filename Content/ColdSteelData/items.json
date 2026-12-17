@@ -11635,5 +11635,187 @@
       "ue_original_gloves",
       "ue_boots"
     ]
+  },
+  "ue_xm108_frag_grenade": {
+    "id": "ue_xm108_frag_grenade",
+    "name": "XM-108 破片手榴弹",
+    "category": "consumable",
+    "type": "投掷物",
+    "desc": "军用八棱预制破片战术手榴弹（COMP-B-HEX 魔能高爆装药 · LOT 24-09A）。高强度磷化枪钢八棱壳体内置魔能破片装药与 3.5 秒延时引信，引爆时在 6.8 米范围内造成随精神（主）与敏捷（副）成长的强力魔法伤害（120 + 精神×9 + 敏捷×4）、削韧与双向冲击击退（对怪物与玩家均生效伤害与击退，掩体可阻挡冲击）。拖入快捷栏（1-0）后点按速投、长按显示红色抛物线指示线瞄准；背包右键可直接拿在手上待机（支持行走与冲刺），滚轮切武器或释放技能/魔法/吃药时自动放下恢复原装备。",
+    "rarity": "rare",
+    "level": 1,
+    "price": 120,
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 3,
+    "maxStack": 3,
+    "maxUses": 1,
+    "useCooldown": 0.35,
+    "useEffect": {
+      "throwable": "xm108_frag",
+      "damageType": "magic",
+      "fuseSeconds": 3.5,
+      "blastRadiusCm": 680,
+      "damageBase": 120,
+      "spiritScale": 9.0,
+      "agilityScale": 4.0,
+      "playerDamageRatio": 0.45,
+      "centerDamage": 250,
+      "playerCenterDamage": 112,
+      "edgeDamageScale": 0.28,
+      "knockbackSpeed": 620,
+      "playerKnockbackSpeed": 540,
+      "toughnessDamage": 90
+    },
+    "stats": [
+      {
+        "name": "背包占格",
+        "value": "1×2"
+      },
+      {
+        "name": "伤害类型",
+        "value": "魔法伤害（按魔防结算）"
+      },
+      {
+        "name": "成长公式",
+        "value": "120 + 精神×9 + 敏捷×4（玩家波及 45%）"
+      },
+      {
+        "name": "爆炸击退",
+        "value": "怪物 6.2 m/s / 玩家 5.4 m/s（强冲击击飞）"
+      },
+      {
+        "name": "延时引信",
+        "value": "3.5 秒（准星下方倒计时变色提示）"
+      },
+      {
+        "name": "快捷操作",
+        "value": "拖入快捷栏 1-0 或背包右键手持 · 滚轮/施法/吃药自动卸下"
+      }
+    ],
+    "icon": "",
+    "icon_fallback": "💣",
+    "ue_icon": "Icons/ue_xm108_frag_grenade.png",
+    "world_mesh": "/Game/Weapons/Throwables/XM108Frag/SM_XM108_Frag_Full.SM_XM108_Frag_Full"
+  },
+  "ue_m440_incendiary_grenade": {
+    "id": "ue_m440_incendiary_grenade",
+    "name": "M-440 铝热燃烧弹",
+    "category": "consumable",
+    "type": "投掷物",
+    "desc": "军用八棱散热百叶铝热燃烧手雷（INCENDIARY / THERMITE · M-440 · LOT 26-TH-02）。氧化红耐高温装甲筒体搭配青铜导热核心与碰炸/2.8 秒双重引信，撞击硬表面即刻引爆释放致盲镁热闪爆并贴附硬表面形成持续 7 秒的 4.6 米熔融铝热火海，对范围内目标持续造成随精神（主）与敏捷（副）成长的火焰魔法伤害（引爆 60 + 精神×4.5 + 敏捷×2；燃烧每 0.5 秒 28 + 精神×2.4 + 敏捷×1.1，对冰墙造成 2.5 倍高温熔融，步入火海的玩家亦受 38% 灼烧）。拖入快捷栏（1-0）点按速投或长按红线瞄准；背包右键可直接手持待机，滚轮切武器或施法/吃药自动放下。",
+    "rarity": "rare",
+    "level": 1,
+    "price": 150,
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 3,
+    "maxStack": 3,
+    "maxUses": 1,
+    "useCooldown": 0.35,
+    "useEffect": {
+      "throwable": "m440_incendiary",
+      "damageType": "fire_magic",
+      "fuseSeconds": 2.8,
+      "blastRadiusCm": 460,
+      "burnDurationSeconds": 7.0,
+      "burnTickInterval": 0.5,
+      "burstBase": 60,
+      "burstSpiritScale": 4.5,
+      "burstAgilityScale": 2.0,
+      "tickBase": 28,
+      "tickSpiritScale": 2.4,
+      "tickAgilityScale": 1.1,
+      "playerDamageRatio": 0.38,
+      "edgeDamageScale": 0.55,
+      "iceWallMultiplier": 2.5
+    },
+    "stats": [
+      {
+        "name": "背包占格",
+        "value": "1×2"
+      },
+      {
+        "name": "伤害类型",
+        "value": "火焰魔法伤害（持续燃烧 · 按魔防结算）"
+      },
+      {
+        "name": "引爆公式",
+        "value": "60 + 精神×4.5 + 敏捷×2（初始铝热闪爆）"
+      },
+      {
+        "name": "火海灼烧",
+        "value": "每 0.5 秒 28 + 精神×2.4 + 敏捷×1.1 · 持续 7 秒（4.6 米）"
+      },
+      {
+        "name": "延时引信",
+        "value": "撞击硬表面即刻引爆 · 最长 2.8 秒引信"
+      },
+      {
+        "name": "快捷操作",
+        "value": "拖入快捷栏 1-0 或背包右键手持 · 滚轮/施法/吃药自动卸下"
+      }
+    ],
+    "icon": "",
+    "icon_fallback": "🔥",
+    "ue_icon": "Icons/ue_m440_incendiary_grenade.png",
+    "world_mesh": "/Game/Weapons/Throwables/M440Incendiary/SM_M440_Incendiary_Full.SM_M440_Incendiary_Full"
+  },
+  "ue_m84x_stun_grenade": {
+    "id": "ue_m84x_stun_grenade",
+    "name": "M-84X 震撼弹",
+    "category": "consumable",
+    "type": "投掷物",
+    "desc": "军用八棱桁架骨架战术震撼弹（STUN GRENADE · M-84X · 180dB / 8,000,000 CD）。深哑光碳黑铝镁外笼配 364 孔全周蜂窝泄压内筒与 1.8 秒反弹式延时引信，起爆瞬间释放高强冷白镁光致盲爆闪与超音速气压冲击波，震碎周边玻璃并令 7.2 米无遮挡范围内的目标陷入 3 秒强力眩晕；若目标为带有「类人」标签的怪物，眩晕时长额外 +1 秒（总计 4 秒）。拖入快捷栏（1-0）点按速投或长按红线瞄准；背包右键可直接手持待机，滚轮切武器或施法/吃药自动放下。",
+    "rarity": "rare",
+    "level": 1,
+    "price": 140,
+    "grid_w": 1,
+    "grid_h": 2,
+    "stack": 1,
+    "stack_max": 3,
+    "maxStack": 3,
+    "maxUses": 1,
+    "useCooldown": 0.35,
+    "useEffect": {
+      "throwable": "m84x_stun",
+      "damageType": "stun_cc",
+      "fuseSeconds": 1.8,
+      "blastRadiusCm": 720,
+      "stunSeconds": 3.0,
+      "humanoidBonusStunSeconds": 1.0
+    },
+    "stats": [
+      {
+        "name": "背包占格",
+        "value": "1×2"
+      },
+      {
+        "name": "控制效果",
+        "value": "眩晕范围内无遮挡目标 3 秒（无直接伤害）"
+      },
+      {
+        "name": "类人克制",
+        "value": "类人标签怪物眩晕时长额外 +1 秒（总计 4 秒）"
+      },
+      {
+        "name": "震撼半径",
+        "value": "7.2 米（180 dB 声压冲击 · 墙体掩体可阻挡）"
+      },
+      {
+        "name": "延时引信",
+        "value": "1.8 秒（可撞墙反弹抛投 · 拔销即开始倒计时）"
+      },
+      {
+        "name": "快捷操作",
+        "value": "拖入快捷栏 1-0 或背包右键手持 · 滚轮/施法/吃药自动卸下"
+      }
+    ],
+    "icon": "",
+    "icon_fallback": "⚡",
+    "ue_icon": "Icons/ue_m84x_stun_grenade.png",
+    "world_mesh": "/Game/Weapons/Throwables/M84XStun/SM_M84X_Stun_Full.SM_M84X_Stun_Full"
   }
 }

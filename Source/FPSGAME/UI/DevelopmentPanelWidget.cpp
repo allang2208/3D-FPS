@@ -19,6 +19,7 @@
 #include "Components/Button.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
+#include "Components/EditableTextBox.h"
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
 #include "Components/Overlay.h"
@@ -31,6 +32,7 @@
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
 #include "Components/WidgetSwitcher.h"
+#include "Framework/Application/SlateApplication.h"
 #include "InputCoreTypes.h"
 
 namespace
@@ -256,13 +258,106 @@ void UDevelopmentPanelWidget::PopulateItems()
         if(A.Name!=B.Name)return A.Name<B.Name;
         return A.Definition<B.Definition;
     });
-    int32 Index = INDEX_NONE;
-    if (!Previous.IsEmpty())
-        for (int32 N = 0; N < ItemOptions.Num(); ++N) if (ItemOptions[N].Definition == Previous) { Index = N; break; }
-    ItemChoice->SetIsEnabled(!ItemOptions.IsEmpty());
-    const int32 Pick = Index == INDEX_NONE ? 0 : Index;
-    SelectedItemDefinition = ItemOptions.IsValidIndex(Pick) ? ItemOptions[Pick].Definition : FString();
-    ItemChoice->SetOptions(ItemOptions, SelectedItemDefinition);
+    SelectedItemDefinition = Previous;
+    ApplyItemFilter(false);
+}
+
+void UDevelopmentPanelWidget::ApplyItemFilter(bool bAutoSelectBest)
+{
+    if (!ItemChoice) return;
+    const FString Trimmed = ItemSearchQuery.TrimStartAndEnd();
+    TArray<FString> Tokens;
+    Trimmed.ParseIntoArrayWS(Tokens);
+
+    FilteredItemOptions.Reset();
+    int32 BestIndex = INDEX_NONE;
+    int32 BestRank = TNumericLimits<int32>::Max();
+
+    if (Tokens.IsEmpty())
+    {
+        FilteredItemOptions = ItemOptions;
+        ItemChoice->SetEmptyPlaceholder(TEXT("暂无可选物品"));
+        ItemChoice->SetFilterHint(FString());
+        if (ItemSearchCount)
+        {
+            ItemSearchCount->SetText(FText::FromString(FString::Printf(TEXT("共 %d 项"), ItemOptions.Num())));
+            ItemSearchCount->SetColorAndOpacity(ColdSteelUI::TextSecondary);
+        }
+        if (ItemSearchClearBox) ItemSearchClearBox->SetVisibility(ESlateVisibility::Collapsed);
+    }
+    else
+    {
+        for (const FColdSteelCatalogEntry& Entry : ItemOptions)
+        {
+            bool bMatchesAll = true;
+            for (const FString& Tok : Tokens)
+            {
+                if (!Entry.Name.Contains(Tok, ESearchCase::IgnoreCase)
+                    && !Entry.Group.Contains(Tok, ESearchCase::IgnoreCase)
+                    && !Entry.Subgroup.Contains(Tok, ESearchCase::IgnoreCase)
+                    && !Entry.Definition.Contains(Tok, ESearchCase::IgnoreCase))
+                {
+                    bMatchesAll = false;
+                    break;
+                }
+            }
+            if (!bMatchesAll) continue;
+
+            const int32 OutIdx = FilteredItemOptions.Add(Entry);
+            int32 Rank = 4;
+            if (Entry.Name.Equals(Trimmed, ESearchCase::IgnoreCase)) Rank = 0;
+            else if (Entry.Name.StartsWith(Trimmed, ESearchCase::IgnoreCase)) Rank = 1;
+            else if (Entry.Name.Contains(Trimmed, ESearchCase::IgnoreCase)) Rank = 2;
+            else if (Entry.Group.Contains(Trimmed, ESearchCase::IgnoreCase) || Entry.Subgroup.Contains(Trimmed, ESearchCase::IgnoreCase)) Rank = 3;
+            if (Rank < BestRank)
+            {
+                BestRank = Rank;
+                BestIndex = OutIdx;
+            }
+        }
+        ItemChoice->SetEmptyPlaceholder(FString::Printf(TEXT("未找到「%s」"), *Trimmed));
+        ItemChoice->SetFilterHint(FString::Printf(TEXT("筛选「%s」· 匹配 %d / %d 项"), *Trimmed, FilteredItemOptions.Num(), ItemOptions.Num()));
+        if (ItemSearchCount)
+        {
+            ItemSearchCount->SetText(FText::FromString(FString::Printf(TEXT("%d / %d"), FilteredItemOptions.Num(), ItemOptions.Num())));
+            ItemSearchCount->SetColorAndOpacity(FilteredItemOptions.IsEmpty() ? ColdSteelUI::Warning : ColdSteelUI::Success);
+        }
+        if (ItemSearchClearBox) ItemSearchClearBox->SetVisibility(ESlateVisibility::Visible);
+    }
+
+    int32 KeptIndex = INDEX_NONE;
+    if (!SelectedItemDefinition.IsEmpty())
+    {
+        for (int32 N = 0; N < FilteredItemOptions.Num(); ++N)
+        {
+            if (FilteredItemOptions[N].Definition == SelectedItemDefinition)
+            {
+                KeptIndex = N;
+                break;
+            }
+        }
+    }
+
+    if (FilteredItemOptions.IsEmpty())
+    {
+        SelectedItemDefinition.Reset();
+    }
+    else if (bAutoSelectBest && !Tokens.IsEmpty() && FilteredItemOptions.IsValidIndex(BestIndex))
+    {
+        SelectedItemDefinition = FilteredItemOptions[BestIndex].Definition;
+    }
+    else if (FilteredItemOptions.IsValidIndex(KeptIndex))
+    {
+        SelectedItemDefinition = FilteredItemOptions[KeptIndex].Definition;
+    }
+    else
+    {
+        SelectedItemDefinition = FilteredItemOptions[0].Definition;
+    }
+
+    ItemChoice->SetIsEnabled(!FilteredItemOptions.IsEmpty());
+    ItemChoice->SetOptions(FilteredItemOptions, SelectedItemDefinition);
+    if (GenerateItemButton) RefreshFeatures();
 }
 
 void UDevelopmentPanelWidget::PopulateSkills()
@@ -320,6 +415,10 @@ void UDevelopmentPanelWidget::SetPanelOpen(bool bOpen)
 {
     if (!bOpen && ItemChoice) ItemChoice->CloseMenu();
     if (!bOpen && QuestChoice) QuestChoice->CloseMenu();
+    if (!bOpen && ItemSearchBox && (ItemSearchBox->HasKeyboardFocus() || ItemSearchBox->HasFocusedDescendants()) && FSlateApplication::IsInitialized())
+    {
+        FSlateApplication::Get().ClearKeyboardFocus(EFocusCause::SetDirectly);
+    }
     Super::SetPanelOpen(bOpen);
     // 基础实现直接折叠面板；抽屉收回顾动画由 TickDrawer 驱动，动画期间保持可见。
     if (bOpen || DrawerProgress > KINDA_SMALL_NUMBER)
@@ -446,6 +545,31 @@ void UDevelopmentPanelWidget::ItemSelected(const FString& Definition)
 {
     SelectedItemDefinition = Definition;
     if (GenerateItemButton) RefreshFeatures();
+}
+
+void UDevelopmentPanelWidget::ItemSearchChanged(const FText& Text)
+{
+    ItemSearchQuery = Text.ToString();
+    ApplyItemFilter(true);
+}
+
+void UDevelopmentPanelWidget::ItemSearchCommitted(const FText& Text, ETextCommit::Type CommitMethod)
+{
+    if (CommitMethod == ETextCommit::OnEnter && ItemChoice && FilteredItemOptions.Num() > 1)
+    {
+        ItemChoice->OpenMenu();
+    }
+}
+
+void UDevelopmentPanelWidget::ClearItemSearchClicked()
+{
+    ItemSearchQuery.Reset();
+    if (ItemSearchBox)
+    {
+        ItemSearchBox->SetText(FText::GetEmpty());
+        ItemSearchBox->SetKeyboardFocus();
+    }
+    ApplyItemFilter(false);
 }
 
 void UDevelopmentPanelWidget::SkillSelected(FString Name, ESelectInfo::Type Type)
@@ -664,6 +788,8 @@ void UDevelopmentPanelWidget::UpdateLayout()
     StyleChoice(UnknownLevelChoice, Scale);
     if (ItemChoice) ItemChoice->SetPixelScale(Scale);
     if (QuestChoice) QuestChoice->SetPixelScale(Scale);
+    StyleSearchBox(ItemSearchBox, Scale);
+    if (ItemSearchClearButton) ItemSearchClearButton->SetStyle(ColdSteelUI::ButtonStyle(1.f / Scale));
     StyleChoice(SkillChoice, Scale);
     UpdatePerformanceLayout(Scale);
     for (auto* Spin : {CountBox.Get(), DistanceBox.Get(), ItemCountBox.Get()}) StyleCount(Spin, Scale);
@@ -695,6 +821,27 @@ void UDevelopmentPanelWidget::StyleCount(USpinBox* Spin, float Scale)
     Style.SetActiveFillBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::ButtonHover, ColdSteelUI::ButtonRadius / Scale));
     Style.SetInactiveFillBrush(ColdSteelUI::RoundedBrush(ColdSteelUI::Content, ColdSteelUI::ButtonRadius / Scale));
     Spin->SetWidgetStyle(Style);
+}
+
+void UDevelopmentPanelWidget::StyleSearchBox(UEditableTextBox* Input, float Scale)
+{
+    if (!Input) return;
+    FEditableTextBoxStyle Next = Input->GetWidgetStyle();
+    const FSlateFontInfo Font = ColdSteelUI::TextFont(14.f * .75f / Scale);
+    Next.SetBackgroundImageNormal(ColdSteelUI::RoundedBrush(ColdSteelUI::Content, ColdSteelUI::ButtonRadius / Scale, ColdSteelUI::Border, 1.f / Scale));
+    Next.SetBackgroundImageHovered(ColdSteelUI::RoundedBrush(ColdSteelUI::ButtonHover, ColdSteelUI::ButtonRadius / Scale, ColdSteelUI::Accent, 1.f / Scale));
+    Next.SetBackgroundImageFocused(ColdSteelUI::RoundedBrush(ColdSteelUI::Content, ColdSteelUI::ButtonRadius / Scale, ColdSteelUI::HUDGold, 1.5f / Scale));
+    Next.SetBackgroundImageReadOnly(ColdSteelUI::RoundedBrush(ColdSteelUI::ButtonDisabled, ColdSteelUI::ButtonRadius / Scale, ColdSteelUI::Border, 1.f / Scale));
+    Next.SetBackgroundColor(FLinearColor::White);
+    Next.SetPadding(FMargin(10.f / Scale, 5.f / Scale));
+    Next.SetFont(Font);
+    Next.TextStyle.SetColorAndOpacity(ColdSteelUI::TextPrimary);
+    Next.SetForegroundColor(ColdSteelUI::TextPrimary);
+    Next.SetFocusedForegroundColor(ColdSteelUI::TextPrimary);
+    Next.SetReadOnlyForegroundColor(ColdSteelUI::TextTertiary);
+    // 持久化到成员后再传入 SetWidgetStyle，绕过 UE 5.8 引擎把栈参 &InStyle 传给 SEditableTextBox::SetStyle 的悬空指针缺陷。
+    ItemSearchStyle = Next;
+    Input->SetWidgetStyle(ItemSearchStyle);
 }
 
 void UDevelopmentPanelWidget::TickDrawer(float Delta)
@@ -749,12 +896,18 @@ void UDevelopmentPanelWidget::EnvironmentClicked() { SetPage(4); }
 void UDevelopmentPanelWidget::TuningClicked() { SetPage(2); }
 FReply UDevelopmentPanelWidget::NativeOnKeyDown(const FGeometry& Geometry, const FKeyEvent& Event)
 {
+    const bool bEditingSearch = ItemSearchBox && (ItemSearchBox->HasKeyboardFocus() || ItemSearchBox->HasFocusedDescendants());
+    if (IsPanelOpen() && bEditingSearch && Event.GetKey() == EKeys::Escape && !ItemSearchQuery.IsEmpty())
+    {
+        ClearItemSearchClicked();
+        return FReply::Handled();
+    }
     if (IsPanelOpen() && (Event.GetKey() == EKeys::F6 || Event.GetKey() == EKeys::Escape))
     { SetPanelOpen(false); return FReply::Handled(); }
-    // 玩家击倒测试键 Y（2026-11-15）：面板开着时（例如刚在这里切到第三人称）也能直接触发。
-    // 走角色已有的服务端测试 RPC，联机客户端同样由服务端开始。
+    // 玩家击倒测试键 Y（2026-11-15）：面板开着时（例如刚在这里切到第三人称）也能直接触发；
+    // 搜索框聚焦输入英文/ID 时不误触发击倒。
 #if !UE_BUILD_SHIPPING
-    if (IsPanelOpen() && Event.GetKey() == EKeys::Y && !Event.IsRepeat())
+    if (IsPanelOpen() && !bEditingSearch && Event.GetKey() == EKeys::Y && !Event.IsRepeat())
         if (APawn* Pawn = GetOwningPlayerPawn())
             if (UFunction* Test = Pawn->FindFunction(TEXT("ServerTestKnockdown")))
             { Pawn->ProcessEvent(Test, nullptr); return FReply::Handled(); }

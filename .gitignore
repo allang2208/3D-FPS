@@ -6725,3 +6725,8 @@ __pycache__/
 # HeavyTacticalSet20261207 (2026-12-07): publish reproducible Python/HLSL scripts in Tools/ and JSON configs only;
 # Meshy GLB, dense Authored JSONs, .blend, PBR textures, NPZ/morph binaries and icons stay local.
 /SourceAssets/HeavyTacticalSet20261207/**
+
+# Throwables (2026-12-17): publish authoring/import Python recipes, README and motion contract;
+# dense 120fps sampled Clips JSON (~91 MiB), temporary Work payloads and third-party GMA caches stay local.
+/SourceAssets/Weapons/Throwables/Clips/
+/SourceAssets/Weapons/Throwables/Work/

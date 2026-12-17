@@ -2,6 +2,7 @@
 #include "BellowSacProjectile.h"
 #include "DemolisherBombProjectile.h"
 #include "DemolisherMinerZombie.h"
+#include "../Weapons/Throwables/XM108FragProjectile.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/Pawn.h"
@@ -81,6 +82,15 @@ void UExplosiveWarningSubsystem::Tick(float DeltaTime)
                     W.bArmed = Bomb->IsArmed();
                     W.Distance = FVector::Dist(W.WorldLocation, PlayerPos);
                 }
+                else if (const auto* Frag = Cast<AXM108FragProjectile>(Actor))
+                {
+                    if (Frag->IsSpent()) { Warnings.RemoveAtSwap(I); continue; }
+                    W.WorldLocation = Frag->GetActorLocation();
+                    W.FuseRemaining = Frag->FuseRemaining();
+                    W.FuseProgress = Frag->FuseProgress();
+                    W.bArmed = Frag->IsArmed();
+                    W.Distance = FVector::Dist(W.WorldLocation, PlayerPos);
+                }
                 else if (const auto* Demolisher = Cast<ADemolisherMinerZombie>(Actor))
                 {
                     if (!Demolisher->IsSelfDestructCountingDown()) { Warnings.RemoveAtSwap(I); continue; }
@@ -141,6 +151,28 @@ void UExplosiveWarningSubsystem::Tick(float DeltaTime)
                     Entry.Distance = Distance;
                     Entry.bArmed = Bomb->IsArmed();
                     Entry.bExposed = Exposed;
+                    Warnings.Add(Entry);
+                }
+            }
+            else if (const auto* Frag = Cast<AXM108FragProjectile>(Actor))
+            {
+                if (Frag->IsSpent() ||
+                    FVector::DistSquared(Player->GetActorLocation(), Frag->GetActorLocation()) > FMath::Square(1100.f)) continue;
+                float Distance = 0.f;
+                const bool Exposed = Frag->ExposureTo(Player, Distance);
+                if (Distance <= 950.f)
+                {
+                    FExplosiveWarning Entry;
+                    Entry.ThreatActor = Actor;
+                    Entry.Kind = EExplosiveThreatKind::Bomb;
+                    Entry.WorldLocation = Frag->GetActorLocation();
+                    Entry.BlastRadius = Frag->GetBlastRadius();
+                    Entry.FuseRemaining = Frag->FuseRemaining();
+                    Entry.FuseProgress = Frag->FuseProgress();
+                    Entry.Distance = Distance;
+                    Entry.bArmed = Frag->IsArmed();
+                    Entry.bExposed = Exposed;
+                    Entry.bHighUrgency = Entry.FuseRemaining <= 1.25f;
                     Warnings.Add(Entry);
                 }
             }

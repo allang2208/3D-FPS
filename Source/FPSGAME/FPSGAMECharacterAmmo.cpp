@@ -1,5 +1,6 @@
 #include "FPSGAMECharacter.h"
 #include "Items/FPSPotionUseComponent.h"
+#include "Weapons/Throwables/FPSThrowableComponent.h"
 #include "FPSGAMEPlayerController.h"
 #include "UI/ColdSteelAmmoWheel.h"
 #include "UI/ColdSteelMagicWheel.h"
@@ -39,6 +40,8 @@ namespace
 void AFPSGAMECharacter::ReloadInputPressed()
 {
     if(UFPSPotionUseComponent::BlocksWeaponAttack(this))return;
+    if(UFPSThrowableComponent::IsBlockingOtherHandActions(this))return;
+    UFPSThrowableComponent::DropHandheldForOtherAction(this);
     InterruptWeaponInspection();
     if(bReloadInputHeld||IsAmmoWheelOpen())return;
     const auto* PC=Cast<APlayerController>(Controller);

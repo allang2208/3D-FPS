@@ -1,5 +1,6 @@
 #include "FPSGAMECharacter.h"
 #include "Items/FPSPotionUseComponent.h"
+#include "Weapons/Throwables/FPSThrowableComponent.h"
 #include "FPSGAMEPlayerController.h"
 #include "UI/ColdSteelStatusModel.h"
 #include "Skills/FPSFireballComponent.h"
@@ -63,6 +64,7 @@ bool AFPSGAMECharacter::IsSwitchingWeapon() const
 bool AFPSGAMECharacter::CanStartQuickCombatPriority() const
 {
     if(UFPSPotionUseComponent::BlocksWeaponAttack(this))return false;
+    if(UFPSThrowableComponent::IsBlockingOtherHandActions(this))return false;
     if(IsOffhandReloadTransition())return false;
     if(Spellbook&&Spellbook->IsFocusActive())return false;
     if(IsDoorPushActive() || IsSwitchingWeapon() || bResolvingActionInterrupt || !IsLocallyControlled())return false;
@@ -94,6 +96,7 @@ void AFPSGAMECharacter::InterruptActionsForPriority(bool bWeaponSwitch)
         PreserveInterruptedM870Pump();
         if(DoorPush)DoorPush->Cancel();
         if(auto* Potion=FindComponentByClass<UFPSPotionUseComponent>())Potion->Cancel();
+        if(auto* Throwable=FindComponentByClass<UFPSThrowableComponent>())Throwable->Cancel(true);
         if(auto* Magic=FindComponentByClass<UFPSFireballComponent>())Magic->InterruptForPriority();
         if(QuickCombatPistol)QuickCombatPistol->Cancel();
         if(auto* Shield=UOffhandShieldComponent::Find(this)){Shield->SetThrowAimPreview(false);Shield->CancelShieldSlam();Shield->CancelShieldCharge();}

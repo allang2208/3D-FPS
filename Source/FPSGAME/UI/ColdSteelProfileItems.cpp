@@ -8,6 +8,8 @@
 #include "../Weapons/JingangRuneComponent.h"
 #include "../Production/ProductionToolComponent.h"
 #include "ColdSteelStatusModel.h"
+#include "../Weapons/Throwables/ThrowableTypes.h"
+#include "../Weapons/Throwables/FPSThrowableComponent.h"
 #include "ColdSteelIncineratorStorage.h"
 #include "../Skills/FPSMagicArrowRainComponent.h"
 #include "../Skills/FPSElementalArrowComponent.h"
@@ -69,6 +71,14 @@ bool UColdSteelStatusModel::HasEquippedStaff() const
 {const auto* Item=Equipped();return Item&&!ActiveProductionTool()&&ColdSteelInventory::Text(*Item,TEXT("weaponType"))==TEXT("staff");}
 bool UColdSteelStatusModel::CycleWeapon()
 {
+    AFPSGAMECharacter* ActivePawn=RuntimePawn();
+    if(!ActivePawn)ActivePawn=Cast<AFPSGAMECharacter>(UGameplayStatics::GetPlayerPawn(this,0));
+    if(ActivePawn)if(auto* Throw=ActivePawn->FindComponentByClass<UFPSThrowableComponent>())
+    {
+        if(Throw->IsPinPullOrThrowing())return true;
+        if(Throw->GetState()==EThrowableState::HeldHolstering)return true;
+        if(Throw->IsHandheldEquipped()&&Throw->HolsterHandheld(false))return true;
+    }
     if(auto* Pawn=RuntimePawn())if(auto* Tool=Pawn->FindComponentByClass<UProductionToolComponent>();Tool&&Tool->QueueThunderWeaponSwitch())
     {Message=TEXT("接锤后切换武器");return true;}
     if(!Current.ActiveProductionTool.IsEmpty())return StowProductionTool();
@@ -427,8 +437,40 @@ const FColdSteelItem* UColdSteelStatusModel::ResolveHotbar(int32 Index)const{ret
 bool UColdSteelStatusModel::UseHotbar(int32 Index){return Index>=0&&Index<4&&UseQuickBinding(Index+ColdSteelQuickBar::ItemOffset);}
 bool UColdSteelStatusModel::UseItem(const FString& Id)
 {
-    if(const auto* Tool=FindItem(Id);Tool&&Text(*Tool,TEXT("category"))==TEXT("tool"))return ToggleProductionTool(Id);
-    return UseConsumableAtContact(Id,false);
+    const FString PendingId=Id;
+    AFPSGAMECharacter* Pawn=RuntimePawn();
+    if(!Pawn)Pawn=Cast<AFPSGAMECharacter>(UGameplayStatics::GetPlayerPawn(this,0));
+    if(const auto* ThrowItem=FindItem(PendingId);ThrowItem&&ThrowableAssets::IsThrowableDefinition(ThrowItem->Definition))
+    {
+        const FString PendingDef=ThrowItem->Definition;
+        auto* ThrowComp=Pawn?Pawn->FindComponentByClass<UFPSThrowableComponent>():nullptr;
+        return ThrowComp&&ThrowComp->EquipHandheld(PendingId,PendingDef);
+    }
+    // Any other consumable / scroll / tool occupies the hands: drop handheld grenade back to normal equipment first!
+    if(Pawn)
+    {
+        if(UFPSThrowableComponent::IsBlockingOtherHandActions(Pawn))return false;
+        UFPSThrowableComponent::DropHandheldForOtherAction(Pawn);
+    }
+    if(const auto* Tool=FindItem(PendingId);Tool&&Text(*Tool,TEXT("category"))==TEXT("tool"))return ToggleProductionTool(PendingId);
+    return UseConsumableAtContact(PendingId,false);
+}
+bool UColdSteelStatusModel::ConsumeThrowableItem(const FString& Id)
+{
+    SyncRuntime();
+    auto P=Snapshot();
+    const int32 N=P.Items.IndexOfByPredicate([&](const auto& I){return I.InstanceId==Id;});
+    if(N<0||(P.Items[N].Place!=0&&P.Items[N].Place!=ColdSteelCompartment::Place))return false;
+    auto& I=P.Items[N];
+    if(!ThrowableAssets::IsThrowableDefinition(I.Definition)||I.Count<=0)return false;
+    if(--I.Count<=0)P.Items.RemoveAt(N);
+    if(CurrentPawn.IsValid()&&CurrentPawn->GetNetMode()!=NM_Standalone)
+    {
+        const auto* State=CurrentPawn->GetPlayerState<AColdSteelPlayerState>();
+        const FString GuestSlot=bNetShadowProfile&&State?State->CampfireGuestSlot():FString();
+        return CommitCampfireState(P,TEXT("Inventory"),GuestSlot);
+    }
+    return CommitState(P);
 }
 bool UColdSteelStatusModel::UseConsumableAtContact(const FString& Id,bool bPotionContact)
 {

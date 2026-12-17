@@ -36,7 +36,7 @@
    - **武器专属复制组件防串号、多目标穿透与晚进幽灵特效**：核查武器 Buff/枪盾/主动模式组件的 `OnRep_State` 是否存在远端代理（`SimulatedProxy`）回退读取本地 `GameInstance` 单例或误触 `NotifyStatusTilesIfChanged` 污染队友/本地 HUD；带 0ms 预测的开关音是否以 `bLocalPredictedCuePlayed` 去双播、首包是否以 `bReceivedInitialState` 抑制历史/晚进幽灵音画；手持判定是否排除 `ActiveProductionTool()`；多目标穿透技能是否在 `ColdSteelGenericLaunch` 补齐 `Trajectory`（含 `+N` 穿透额度）并在 `ColdSteelPlayerHitValidation` LOS 忽略前置活体穿透目标；死亡清零是否走 `ApplyPlayerDeath()` 且不重刷 `ApplyColdSteelProfile()`。
    - **武器专属背包核心弹药防刷弹与旁路排查**：凡在权威服务端直接扣除客机背包特殊弹药/核心（非 `ammo_types.json` 弹药带）的武器，必须检查服务端是否递增 `++Next.CampfireInventoryRevision` 并立即 `NotifyWarehouseUpgradeCommitted()`（否则客机 2s `TickUpload` 会把已扣物品覆写刷回），同时核查是否被 `HasInfiniteReserveAmmo()` 误放行免费发射、客户端上行向量 RPC 是否做 `ContainsNaN()` 消毒，以及骨挂旋转子件是否设 `bUseAttachParentBound=false` + 晚进 3P 重建。
    - **复用 SoundWave `attenuation=null` 3D 防爆音**：凡复用近战/技能音频用于远端 3D `PlaySoundAtLocation`，必须核验原资产是否自带 `AttenuationSettings`，无则显式传入 GC 持有的 `Cached3DAttenuation`（`2400–2800 cm`）。
-   - 详见 [ue5-multiplayer-netcode](../../../ue5-multiplayer-netcode/SKILL.md) 已有 42 条工程铁律。
+   - 详见 [ue5-multiplayer-netcode](../../../ue5-multiplayer-netcode/SKILL.md) 已有 45 条工程铁律。
 
 ---
 
@@ -51,6 +51,7 @@
   - 热路径/Tick 中有无每帧 `NewObject`（如音频衰减应复用 `GetCachedSoundAttenuation`）、每帧同步 `LoadObject`、每帧全图 `TActorIterator<APawn>` 或 `FindComponentByClass`？
   - 新增贴图分辨率是否合理（角色/道具默认 1K–2K，不无故上 4K/8K）、`NeverStream=False`、压缩格式（`_BC` `TC_DEFAULT sRGB=True`，`_N` `TC_NORMALMAP sRGB=False`，`_ORM` `TC_MASKS sRGB=False`）是否正确？优先复用已有材质/贴图做到 `+0 MB VRAM`。
   - **高模非 Nanite 模块化武器/后托 1-LOD 陷阱、RefSkeleton 与 MID 脏缓存**：克隆或新建传说枪身外壳与专用后托/旋转子件须用 `-NullRHI` 核验 `num_lods >= 3..4`、冷启重载确认 `lod_screen_sizes` 非全 0 且活体克隆 `RefSkeleton` `bone_diffs == 0`（防 A-Pose 1P 手指拉爆入镜）；动态武器/护盾 MID 每帧标量写入须加脏检查（`>1e-3`）防腰射态 120 Hz 空刷 RenderThread。
+  - **UE 5.8 Python 无头改 LOD / 贴图两项高发暗坑**：① `StaticMesh` 无 `auto_compute_lod_screen_size` Python 属性，严禁在 `try/except: pass` 内先写该属性再调 `StaticMeshEditorSubsystem.set_lod_screen_sizes(sm, [...])`（异常会静默跳过整段 LOD 屏占比写入），必须在 `-ExecutePythonScript` 下直调 `set_lod_screen_sizes` 并冷重载回读确认；② 在 `-ExecutePythonScript` 中若先加载引用某贴图的 `StaticMesh` 再保存该 `Texture2D`，异步贴图编译会占用句柄触发 Win32 `Error Code 32` 导致保存静默失败，必须先等待 `AssetRegistry.wait_for_completion()` 并**先保存 `Texture2D` 再加载 `StaticMesh`**。
   - 详见 [fpsgame-performance-development.md](../../../ue5-performance-packaging/references/fpsgame-performance-development.md)。
 
 ---

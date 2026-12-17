@@ -555,6 +555,7 @@ public:
     bool BindHotbar(int32 Index,const FString& Id);
     bool SwapHotbar(int32 A,int32 B);
     bool UseItem(const FString& Id);
+    bool ConsumeThrowableItem(const FString& Id);
     bool UseHotbar(int32 Index);
     bool Drop(const FString& Id);
     bool Pickup(const FString& Id);

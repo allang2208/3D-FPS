@@ -12,6 +12,7 @@ class UColdSteelHUDWidget;
 class AFPSWeatherManager;
 class UWidgetSwitcher;
 class USpinBox;
+class UEditableTextBox;
 class UCanvasPanelSlot;
 class USizeBox;
 class UBorder;
@@ -43,12 +44,14 @@ private:
     UColdSteelHUDWidget* ResolveHUD() const;
     void PopulateSpawnChoices();
     void PopulateItems();
+    void ApplyItemFilter(bool bAutoSelectBest);
     void PopulateSkills();
     void SetPage(int32 Index);
     void UpdateLayout();
     void TickDrawer(float Delta);
     void StyleChoice(UComboBoxString* Combo, float Scale);
     void StyleCount(USpinBox* Spin, float Scale);
+    void StyleSearchBox(UEditableTextBox* Input, float Scale);
     void BuildTuningPage(UVerticalBox* Page);
     void UpdateTuningLayout(float ContentWidth, float Scale);
     void BuildFeatureRows(UVerticalBox* Page);
@@ -125,6 +128,9 @@ private:
     UFUNCTION() UWidget* GenerateListOption(FString Item);
     UFUNCTION() void SpawnChoiceSelected(FString Name, ESelectInfo::Type Type);
     UFUNCTION() void ItemSelected(const FString& Definition);
+    UFUNCTION() void ItemSearchChanged(const FText& Text);
+    UFUNCTION() void ItemSearchCommitted(const FText& Text, ETextCommit::Type CommitMethod);
+    UFUNCTION() void ClearItemSearchClicked();
     UFUNCTION() void SkillSelected(FString Name, ESelectInfo::Type Type);
     UPROPERTY(Transient) TObjectPtr<UWidgetSwitcher> Pages;
     UPROPERTY(Transient) TObjectPtr<UComboBoxString> SpawnChoice;
@@ -133,6 +139,14 @@ private:
     UFUNCTION() void UnknownLevelSelected(FString Name, ESelectInfo::Type Type);
     void RefreshSpawnSelection();
     UPROPERTY(Transient) TObjectPtr<UDevelopmentItemPicker> ItemChoice;
+    UPROPERTY(Transient) TObjectPtr<UEditableTextBox> ItemSearchBox;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> ItemSearchCount;
+    UPROPERTY(Transient) TObjectPtr<UButton> ItemSearchClearButton;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> ItemSearchClearBox;
+    UPROPERTY(Transient) TObjectPtr<USizeBox> ItemSearchBarBox;
+    /** UE 5.8 UEditableTextBox::SetWidgetStyle 会将入参地址 &InStyle 直接传给 SEditableTextBox::SetStyle，
+     *  必须使用与控件同寿命的持久成员保存样式，避免 Slate Prepass 读取悬空栈内存崩溃。 */
+    UPROPERTY(Transient) FEditableTextBoxStyle ItemSearchStyle;
     UPROPERTY(Transient) TObjectPtr<UComboBoxString> SkillChoice;
     UPROPERTY(Transient) TObjectPtr<USpinBox> CountBox;
     UPROPERTY(Transient) TObjectPtr<USpinBox> DistanceBox;
@@ -213,6 +227,8 @@ private:
     FName SelectedEnvironment = TEXT("gold_ore");
     bool bEnvironmentForm = false;
     TArray<FColdSteelCatalogEntry> ItemOptions;
+    TArray<FColdSteelCatalogEntry> FilteredItemOptions;
+    FString ItemSearchQuery;
     FString SelectedItemDefinition;
     FString SelectedQuestId;
     UPROPERTY(Transient) TObjectPtr<UDevelopmentItemPicker> QuestChoice;
@@ -242,6 +258,10 @@ private:
         TWeakObjectPtr<UGridPanel> Grid;
         TWeakObjectPtr<UVerticalBox> Copy;
         TWeakObjectPtr<UWidget> Control;
+        /** 实际承载下拉、数值框与按钮的横排（默认即 Control；带上方搜索框时位于搜索框下方）。 */
+        TWeakObjectPtr<UHorizontalBox> ActionRow;
+        /** 可选的上方横排容器（如生成物品的搜索框），宽度自动与 ActionRow 对齐。 */
+        TWeakObjectPtr<USizeBox> TopBarBox;
         /** 宽布局下右对齐的下拉容器；窄布局占满整行剩余宽度。 */
         TWeakObjectPtr<USizeBox> FlexBox;
         float FlexPixels = 0.f;

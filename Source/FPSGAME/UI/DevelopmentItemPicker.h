@@ -23,6 +23,9 @@ public:
     /** Workbenches use the same physical 14/16 px type sizes as their other controls. */
     void SetPhysicalFontSizes(bool bEnabled){bPhysicalFontSizes=bEnabled;SetPixelScale(PixelScale);}
     void CloseMenu();
+    void OpenMenu();
+    void SetEmptyPlaceholder(const FString& Text);
+    void SetFilterHint(const FString& Hint);
     virtual void ReleaseSlateResources(bool bReleaseChildren) override;
 
     UPROPERTY() FDevelopmentItemSelected OnSelectionChanged;
@@ -36,6 +39,8 @@ private:
 
     TArray<FColdSteelCatalogEntry> Options;
     FString SelectedDefinition;
+    FString EmptyPlaceholder = TEXT("暂无可选物品");
+    FString FilterHint;
     bool bCenteredCaption = false;
     bool bPhysicalFontSizes = false;
     float PixelScale = 1.f;

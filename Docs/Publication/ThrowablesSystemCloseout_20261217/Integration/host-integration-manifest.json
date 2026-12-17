@@ -1,0 +1,56 @@
+{
+  "batch": "ThrowablesSystemCloseout_20261217",
+  "base_origin_main": "c4535d99e",
+  "generated_at": "2026-12-17 14:25:49",
+  "note": "Host-shell integration files retained in compiled local D:/FPS3D/FPSGAME host because they sit on unpublished parallel refactors (FPSGAMECharacter split, parallel PlayerController/Crosshair changes, and mine-exclusive treasureVault event suite). Exact SHA-256 recorded for zero-conflict merge once parallel bases land on origin/main.",
+  "host_files": [
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacter.cpp",
+      "size_bytes": 44998,
+      "sha256": "0a06b443e721bcb6db6dfccd3dffbbe648a0210c4ced5475473799f62e30d908",
+      "role": "Construct UFPSThrowableComponent and tick BeginEquipmentFrame / owner death hook (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterInput.cpp",
+      "size_bytes": 49900,
+      "sha256": "3bb1ca22c1d3ac09918ae3df442128239062d0563c6852d284cc934ad56e2eaa",
+      "role": "Route LMB/RMB handheld throw/cancel & auto-drop handheld grenade on weapon/skill inputs (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterReloadInput.cpp",
+      "size_bytes": 33533,
+      "sha256": "a01e6cdcb073851161945eea5dc85acaff6524222d4d3a574d7124f71f026b14",
+      "role": "Block reload during active pin-pull/throw and auto-drop peaceful handheld grenade before reload (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMECharacterActionAvailability.cpp",
+      "size_bytes": 26753,
+      "sha256": "40746e0c8680b7ece17b9b7f1c2406e5bd32412643614e3dad46bc54fa0dd2a5",
+      "role": "Block weapon attack/sprint while pin-pulling/throwing via UFPSThrowableComponent (split host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/FPSGAMEPlayerController.cpp",
+      "size_bytes": 117228,
+      "sha256": "b7bb3d85e49ab0b8ba8d144358fc881d2f46ad7e721a7dd1bfaa68807f0e13c8",
+      "role": "QuickBar 1-0 press/release routing to UFPSThrowableComponent::OnQuickSlotPressed/Released (host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelCrosshair.cpp",
+      "size_bytes": 36897,
+      "sha256": "7535466654d0ba168e8ab7b60278b572410191b85d665ee0929629061f144553",
+      "role": "Under-crosshair fuse countdown readout & ColdSteelUI::ActionProgressColor bar via GetFuseCountdown (host shell)"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp",
+      "size_bytes": 421977,
+      "sha256": "7f87984e0a340513357e1369e86844a0d740513fb092d1370678832f8a11ef35",
+      "role": "Mine event treasureVault Option 0 carried-grenade breach (Place 0/5, IsThrowableDefinition) + AXM108ExplosionFX & 3D Foley attenuation (parallel mine events host)"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/DungeonEventSettlementAudit.cpp",
+      "size_bytes": 32150,
+      "sha256": "a4e00064d660b714bd26421601fdcaf1f2e445dd2451f7fbe2f5cee7b4cf4495",
+      "role": "Offline authority audit test case #9 covering treasureVault Place 0/5 vs Place 4 grenade breach (parallel mine events host)"
+    }
+  ]
+}

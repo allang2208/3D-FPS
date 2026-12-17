@@ -5,6 +5,7 @@
 #include "../Monsters/BoundCongregateCaptureComponent.h"
 #include "../FPSGAMECharacter.h"
 #include "../Items/FPSPotionUseComponent.h"
+#include "../Weapons/Throwables/FPSThrowableComponent.h"
 #include "../Skills/FPSFireballComponent.h"
 #include "../Skills/FPSFireTornadoComponent.h"
 #include "../Skills/FPSIceSpikeComponent.h"
@@ -236,7 +237,8 @@ bool UColdSteelStatusModel::UseQuickSkill(FName Skill)
     auto* Player=ResolveCastPawn(*this);
     if(!Player||!CanBindQuickSkill(Skill))return false;
     PrioritizeSkillAssets(Skill);
-    if(Skill!=TEXT("dodge")&&UFPSPotionUseComponent::BlocksWeaponAttack(Player))return false;
+    if(Skill!=TEXT("dodge")&&(UFPSPotionUseComponent::BlocksWeaponAttack(Player)||UFPSThrowableComponent::IsBlockingOtherHandActions(Player)))return false;
+    if(Skill!=TEXT("dodge"))UFPSThrowableComponent::DropHandheldForOtherAction(Player);
     if(Skill!=TEXT("quickCombat")&&UBoundCongregateCaptureComponent::IsCaptured(Player))return false;
     if(Skill==TEXT("leapStrike"))
     {auto* Tool=Player->FindComponentByClass<UProductionToolComponent>();return Tool&&Tool->BeginLeapStrike();}
@@ -322,7 +324,8 @@ bool UColdSteelStatusModel::BeginSpellAimPreview(int32 Index)
 bool UColdSteelStatusModel::BeginSpellAimPreviewForSkill(FName Skill,int32 Index)
 {
     auto* Player=ResolveCastPawn(*this);
-    if(!Player||UFPSPotionUseComponent::BlocksWeaponAttack(Player)||UBoundCongregateCaptureComponent::IsCaptured(Player))return false;
+    if(!Player||UFPSPotionUseComponent::BlocksWeaponAttack(Player)||UFPSThrowableComponent::IsBlockingOtherHandActions(Player)||UBoundCongregateCaptureComponent::IsCaptured(Player))return false;
+    UFPSThrowableComponent::DropHandheldForOtherAction(Player);
     if(!CanBindQuickSkill(Skill))return false;
     PrioritizeSkillAssets(Skill);
     if(AimPreviewIndex!=INDEX_NONE&&(AimPreviewPawn.Get()!=Player||!IsTrackedAimPreviewActive(Player,AimPreviewSkill)))

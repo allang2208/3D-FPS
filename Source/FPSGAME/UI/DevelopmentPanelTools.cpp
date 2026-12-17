@@ -13,6 +13,7 @@
 #include "Components/Border.h"
 #include "Components/Button.h"
 #include "Components/ButtonSlot.h"
+#include "Components/EditableTextBox.h"
 #include "Components/GridPanel.h"
 #include "Components/GridSlot.h"
 #include "Components/HorizontalBox.h"
@@ -66,7 +67,9 @@ void UDevelopmentPanelWidget::BuildFeatureRows(UVerticalBox* Page)
         Parts.Help = CreatePanelText(Help, 12, ColdSteelUI::TextSecondary);
         Copy->AddChildToVerticalBox(Parts.Help);
         Grid->AddChildToGrid(Copy, 0, 0);
-        Parts.Control = WidgetTree->ConstructWidget<UHorizontalBox>(); Parts.Row.Control = Parts.Control;
+        Parts.Control = WidgetTree->ConstructWidget<UHorizontalBox>();
+        Parts.Row.Control = Parts.Control;
+        Parts.Row.ActionRow = Parts.Control;
         Grid->AddChildToGrid(Parts.Control, 0, 1);
         return Parts;
     };
@@ -94,10 +97,54 @@ void UDevelopmentPanelWidget::BuildFeatureRows(UVerticalBox* Page)
         return Button;
     };
 
-    // 生成物品：独立类别／子类标题与分隔线，只有实际物品行可以选择。
+    // 生成物品：下拉菜单上方配置实时搜索框，独立类别／子类标题与分隔线，只有实际物品行可以选择。
     {
         FCardParts Parts = NewCard(TEXT("生成物品"),
-            TEXT("物品直接进入背包；武器可装备，弹药按对应口径使用。"));
+            TEXT("物品直接进入背包；武器可装备，弹药按对应口径使用。支持在上方输入名称、分类或 ID 快速检索。"));
+        // 将控制列升级为竖排：上方为搜索框，下方为物品下拉 + 数量 + 生成按钮。
+        auto* ControlStack = WidgetTree->ConstructWidget<UVerticalBox>();
+        if (auto* Grid = Parts.Row.Grid.Get())
+        {
+            Grid->RemoveChild(Parts.Control);
+            Grid->AddChildToGrid(ControlStack, 0, 1);
+        }
+        Parts.Row.Control = ControlStack;
+
+        ItemSearchBarBox = WidgetTree->ConstructWidget<USizeBox>();
+        auto* SearchRow = WidgetTree->ConstructWidget<UHorizontalBox>();
+        ItemSearchBarBox->SetContent(SearchRow);
+
+        ItemSearchBox = WidgetTree->ConstructWidget<UEditableTextBox>();
+        ItemSearchBox->SetHintText(FText::FromString(TEXT("搜索物品名称 / 分类 / ID...")));
+        ItemSearchBox->SetSelectAllTextWhenFocused(false);
+        ItemSearchBox->SetRevertTextOnEscape(false);
+        ItemSearchBox->SetClearKeyboardFocusOnCommit(false);
+        ItemSearchBox->OnTextChanged.AddDynamic(this, &ThisClass::ItemSearchChanged);
+        ItemSearchBox->OnTextCommitted.AddDynamic(this, &ThisClass::ItemSearchCommitted);
+        auto* InputSlot = SearchRow->AddChildToHorizontalBox(ItemSearchBox);
+        InputSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+        InputSlot->SetVerticalAlignment(VAlign_Fill);
+
+        ItemSearchCount = CreatePanelText(TEXT(""), 12, ColdSteelUI::TextSecondary);
+        ItemSearchCount->SetAutoWrapText(false);
+        auto* CountSlot = SearchRow->AddChildToHorizontalBox(ItemSearchCount);
+        CountSlot->SetVerticalAlignment(VAlign_Center);
+        CountSlot->SetPadding(FMargin(8.f / Scale, 0.f, 0.f, 0.f));
+
+        ItemSearchClearButton = MakeButton(TEXT("×"), TEXT("DevelopmentItemSearchClear"));
+        ItemSearchClearButton->OnClicked.AddDynamic(this, &ThisClass::ClearItemSearchClicked);
+        ItemSearchClearBox = WidgetTree->ConstructWidget<USizeBox>();
+        ItemSearchClearBox->SetContent(ItemSearchClearButton);
+        ItemSearchClearBox->SetVisibility(ESlateVisibility::Collapsed);
+        auto* ClearSlot = SearchRow->AddChildToHorizontalBox(ItemSearchClearBox);
+        ClearSlot->SetVerticalAlignment(VAlign_Center);
+        ClearSlot->SetPadding(FMargin(6.f / Scale, 0.f, 0.f, 0.f));
+
+        auto* SearchBarSlot = ControlStack->AddChildToVerticalBox(ItemSearchBarBox);
+        SearchBarSlot->SetPadding(FMargin(0.f, 0.f, 0.f, 6.f / Scale));
+        ControlStack->AddChildToVerticalBox(Parts.Control);
+        Parts.Row.TopBarBox = ItemSearchBarBox;
+
         ItemChoice = WidgetTree->ConstructWidget<UDevelopmentItemPicker>();
         ItemChoice->OnSelectionChanged.AddDynamic(this, &ThisClass::ItemSelected);
         AddFlex(Parts, ItemChoice, 320.f);
@@ -256,7 +303,7 @@ void UDevelopmentPanelWidget::UpdateFeatureLayout(float ContentWidth, float Scal
                 CopySlot->SetColumnSpan(bStack ? 2 : 1);
                 CopySlot->SetPadding(FMargin(0, 0, bStack ? 0 : 12.f / Scale, 0));
             }
-        if (auto* Control = Cast<UHorizontalBox>(Row.Control.Get()))
+        if (auto* Control = Row.Control.Get())
         {
             if (auto* ControlSlot = Cast<UGridSlot>(Control->Slot))
             {
@@ -266,21 +313,25 @@ void UDevelopmentPanelWidget::UpdateFeatureLayout(float ContentWidth, float Scal
                 ControlSlot->SetVerticalAlignment(VAlign_Center);
                 ControlSlot->SetPadding(FMargin(0, bStack ? 10.f / Scale : 0, 0, 0));
             }
-            const int32 Children = Control->GetChildrenCount();
+        }
+        if (auto* ActionRow = Row.ActionRow.Get())
+        {
+            const int32 Children = ActionRow->GetChildrenCount();
             for (int32 N = 0; N < Children; ++N)
-                if (auto* ChildSlot = Cast<UHorizontalBoxSlot>(Control->GetChildAt(N)->Slot))
+                if (auto* ChildSlot = Cast<UHorizontalBoxSlot>(ActionRow->GetChildAt(N)->Slot))
                 {
                     ChildSlot->SetVerticalAlignment(VAlign_Center);
                     ChildSlot->SetPadding(FMargin(0, 0, N < Children - 1 ? Gap : 0.f, 0));
                 }
             float FixedTotal = 0.f;
             for (const auto& Pair : Row.FixedBoxes) FixedTotal += Pair.Value;
+            float FlexWidth = 0.f;
             if (auto* Flex = Row.FlexBox.Get())
             {
-                const float Width = bStack
+                FlexWidth = bStack
                     ? FMath::Max(160.f, ContentWidth - 24.f - FixedTotal - 8.f * FMath::Max(0, Children - 1))
                     : Row.FlexPixels;
-                Flex->SetWidthOverride(Width / Scale);
+                Flex->SetWidthOverride(FlexWidth / Scale);
                 Flex->SetHeightOverride(ColdSteelUI::ActionHeight / Scale);
             }
             for (const auto& Pair : Row.FixedBoxes)
@@ -289,6 +340,23 @@ void UDevelopmentPanelWidget::UpdateFeatureLayout(float ContentWidth, float Scal
                     Size->SetWidthOverride(Pair.Value / Scale);
                     Size->SetHeightOverride(ColdSteelUI::ActionHeight / Scale);
                 }
+            if (auto* TopBar = Row.TopBarBox.Get())
+            {
+                const float TotalWidth = bStack
+                    ? FMath::Max(160.f, ContentWidth - 24.f)
+                    : (FlexWidth + FixedTotal + 8.f * FMath::Max(0, Children - 1));
+                TopBar->SetWidthOverride(TotalWidth / Scale);
+                TopBar->SetHeightOverride(34.f / Scale);
+                if (auto* TopSlot = Cast<UVerticalBoxSlot>(TopBar->Slot))
+                {
+                    TopSlot->SetPadding(FMargin(0.f, 0.f, 0.f, 6.f / Scale));
+                }
+            }
+        }
+        if (ItemSearchClearBox)
+        {
+            ItemSearchClearBox->SetWidthOverride(34.f / Scale);
+            ItemSearchClearBox->SetHeightOverride(34.f / Scale);
         }
     }
 }

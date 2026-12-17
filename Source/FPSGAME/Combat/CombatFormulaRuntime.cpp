@@ -25,6 +25,7 @@
 #include "../Skills/FireMagicDamage.h"
 #include "../Skills/CorrosivePusDamage.h"
 #include "../Weapons/RuneOrbBladeDamage.h"
+#include "../Weapons/Throwables/XM108FragDamage.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../UI/ColdSteelEnhancementSystem.h"
 #include "Engine/GameInstance.h"
@@ -33,9 +34,9 @@ thread_local const CombatFormulaRuntime::MagicHit* CombatFormulaRuntime::ActiveM
 thread_local CombatFormulaRuntime::WeaponHit* CombatFormulaRuntime::ActiveWeaponHit=nullptr;
 thread_local const double* CombatFormulaRuntime::ActivePhysicalPenetration=nullptr;
 bool CombatFormulaRuntime::IsMagic(const UDamageType* Type)
-{return Type&&(Type->IsA<UHandBrainMagicDamage>()||Type->IsA<UWitchMagicDamage>()||Type->IsA<UFireballDamage>()||Type->IsA<UIceSpikeDamage>()||Type->IsA<UMagicArrowRainDamage>()||Type->IsA<ULightningDamage>()||Type->IsA<UHolyLightDamage>()||Type->IsA<UFireMagicDamage>()||Type->IsA<UCorrosivePusDamage>()||Type->IsA<URuneOrbBladeDamage>()||Type->IsA<UStatusMagicDamage>());}
+{return Type&&(Type->IsA<UHandBrainMagicDamage>()||Type->IsA<UWitchMagicDamage>()||Type->IsA<UFireballDamage>()||Type->IsA<UIceSpikeDamage>()||Type->IsA<UMagicArrowRainDamage>()||Type->IsA<ULightningDamage>()||Type->IsA<UHolyLightDamage>()||Type->IsA<UFireMagicDamage>()||Type->IsA<UCorrosivePusDamage>()||Type->IsA<URuneOrbBladeDamage>()||Type->IsA<UXM108FragMagicDamage>()||Type->IsA<UM440ThermiteMagicDamage>()||Type->IsA<UStatusMagicDamage>());}
 bool CombatFormulaRuntime::IsFire(const UDamageType* Type)
-{return Type&&(Type->IsA<UFireballDamage>()||Type->IsA<UFireMagicDamage>()||Type->IsA<UBurnStatusMagicDamage>());}
+{return Type&&(Type->IsA<UFireballDamage>()||Type->IsA<UFireMagicDamage>()||Type->IsA<UBurnStatusMagicDamage>()||Type->IsA<UM440ThermiteMagicDamage>());}
 float CombatFormulaRuntime::MonsterDefense(const AActor* Target,bool Magic)
 {
     // 2026-09-28 六维剔除：防御直接读常量表（旧狼系字段、大手/小手/手脑/巫婆魔防覆盖
