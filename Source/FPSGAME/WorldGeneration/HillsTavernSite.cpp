@@ -19,9 +19,11 @@
 #include "../NPC/VillageTavernKeeper.h"
 #include "../Building/ColdSteelDoor.h"
 #include "../Building/BuildingDaylight.h"
+#include "Components/ChildActorComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/SkyLightComponent.h"
 #include "Engine/Level.h"
 #include "VillageExteriorDetail.h"
 #include "VillageCanopyDetail.h"
@@ -55,6 +57,23 @@ static FAutoConsoleVariableRef CVarTavernIndoorPropPerf(
     TEXT("1 = disable redundant VSM shadows, RT BLAS, and Lumen DF on enclosed Tavern PolishV2 indoor furniture while preserving shell/roof/floors (default), 0 = legacy."),
     ECVF_Default);
 
+static int32 GTavernPauseSkyCaptureIndoors = 1;
+static FAutoConsoleVariableRef CVarTavernPauseSkyCaptureIndoors(
+    TEXT("fps.Tavern.PauseSkyCaptureIndoors"),
+    GTavernPauseSkyCaptureIndoors,
+    TEXT("1 = pause per-frame RealTimeSkyCapture (~3.1 ms GPU Compute) while local camera is strictly inside the enclosed Tavern with 12 s periodic RecaptureSky refresh (default), 0 = keep capturing every frame."),
+    ECVF_Default);
+
+static int32 GTavernSuppressExteriorShadowsIndoors = 1;
+static FAutoConsoleVariableRef CVarTavernSuppressExteriorShadowsIndoors(
+    TEXT("fps.Tavern.SuppressExteriorShadowsIndoors"),
+    GTavernSuppressExteriorShadowsIndoors,
+    TEXT("1 = suppress distant exterior road-lamp & searchlight VSM shadows while local camera is strictly inside the enclosed Tavern shell (zero exterior look change; restores immediately on exit), 0 = legacy."),
+    ECVF_Default);
+
+// Per-world local-client state so multiple PIE worlds never collide.
+static TMap<TWeakObjectPtr<const UWorld>, bool> GTavernStrictlyInsideByWorld;
+
 static bool IsTavernManagedLightComp(const UPointLightComponent* Lamp)
 {
     return IsValid(Lamp)
@@ -69,6 +88,16 @@ UHillsTavernSite::UHillsTavernSite()
     PrimaryComponentTick.TickInterval = 0.15f;
     PrimaryComponentTick.bStartWithTickEnabled = false;
     PrimaryComponentTick.bAllowTickOnDedicatedServer = false;
+}
+
+bool UHillsTavernSite::IsLocalViewerStrictlyInsideTavern(const UWorld* World)
+{
+    if (GTavernSuppressExteriorShadowsIndoors == 0 || !World || World->GetNetMode() == NM_DedicatedServer)
+    {
+        return false;
+    }
+    const bool* Found = GTavernStrictlyInsideByWorld.Find(TWeakObjectPtr<const UWorld>(World));
+    return Found && *Found;
 }
 
 void ATemperateHillsWorld::BindStreamedVillageBuildings()
@@ -302,7 +331,35 @@ void UHillsTavernSite::ApplyIndoorPropPerf(AActor& Shell)
         const bool bIsV2IndoorProp = Part->ComponentHasTag(TEXT("VillageTavern.PolishV2"));
         const bool bIsDecorNoCol = Part->ComponentHasTag(TEXT("VillageTavern.NoCollision"))
             && !Part->ComponentHasTag(TEXT("VillageTavern.NativeRoomWall"));
-        if (!bIsV2IndoorProp && !bIsDecorNoCol) continue;
+        if (!bIsV2IndoorProp && !bIsDecorNoCol)
+        {
+            // Keep static architectural casters pinned in VSM static cache so Tavern geometry avoids spurious page rebuilds.
+            const bool bIsHangingSign = Part->ComponentHasTag(TEXT("VillageShop.SignLinks"))
+                || Part->ComponentHasTag(TEXT("VillageShop.SignBoard"));
+            if (!bIsHangingSign && Part->CastShadow && Part->Mobility == EComponentMobility::Static
+                && Part->ShadowCacheInvalidationBehavior != EShadowCacheInvalidationBehavior::Rigid)
+            {
+                Part->ShadowCacheInvalidationBehavior = EShadowCacheInvalidationBehavior::Rigid;
+                Part->MarkRenderStateDirty();
+            }
+            // Keep Tavern hanging sign and non-Nanite exterior doorway/window joinery locked to LOD0 so nothing
+            // around the Tavern doorway snaps into low-poly while visible to the player.
+            if (UStaticMesh* Mesh = Part->GetStaticMesh())
+            {
+                const FName MeshName = Mesh->GetFName();
+                if (bIsHangingSign
+                    || MeshName == TEXT("SM_SmithSignBracketR2")
+                    || MeshName == TEXT("SM_SmithSignBoardR2")
+                    || MeshName == TEXT("SM_SmithSignLinksR2")
+                    || MeshName == TEXT("SM_TavernSign")
+                    || MeshName == TEXT("SM_InnWindowFrame_JoineryR4")
+                    || MeshName == TEXT("SM_TavernChimneyFlashing"))
+                {
+                    Part->SetForcedLodModel(1);
+                }
+            }
+            continue;
+        }
 
         // Enclosed indoor furniture & decorative clutter: all tavern interior lights are NoShadow,
         // while outer stone facade, roof, floors, and partitions keep full Shadows + RT + Lumen DF.
@@ -364,6 +421,7 @@ void UHillsTavernSite::RebuildManagedLights()
                 MaxDraw = (MaxDraw <= 0.f) ? 1400.f : FMath::Min(MaxDraw, 1400.f);
                 Lamp->bAffectGlobalIllumination = false;
                 Lamp->bAffectReflection = false;
+                Lamp->bAffectTranslucentLighting = false;
                 Lamp->SetIndirectLightingIntensity(0.f);
             }
             else if (bBounceFill)
@@ -371,8 +429,9 @@ void UHillsTavernSite::RebuildManagedLights()
                 MaxR = FMath::Min(MaxR, Floor == 1 ? 640.f : 720.f);
                 MaxDraw = (MaxDraw <= 0.f) ? 1900.f : FMath::Min(MaxDraw, 1900.f);
                 Lamp->bAffectReflection = false;
-                // Diffuse fill lights already approximate bounce; disabling secondary GI cuts Lumen SurfaceCache direct lighting cost.
+                // Diffuse fill lights already approximate bounce; disabling secondary GI & translucency cuts Lumen + Hair transmittance cost.
                 Lamp->bAffectGlobalIllumination = false;
+                Lamp->bAffectTranslucentLighting = false;
                 Lamp->SetIndirectLightingIntensity(0.f);
             }
             else if (b2FGuestRoom)
@@ -380,11 +439,19 @@ void UHillsTavernSite::RebuildManagedLights()
                 // 4x3.5m enclosed guest rooms do not need 7.8m spheres bleeding through 2 floors and 3 masonry walls.
                 MaxR = FMath::Min(MaxR, 560.f);
                 MaxDraw = (MaxDraw <= 0.f) ? 1700.f : FMath::Min(MaxDraw, 1700.f);
+                Lamp->bAffectTranslucentLighting = false;
             }
             else if (Floor == 0)
             {
-                MaxR = FMath::Min(MaxR, bIsRuntime ? 520.f : 720.f);
+                MaxR = FMath::Min(MaxR, bIsRuntime ? 520.f : 680.f);
                 MaxDraw = (MaxDraw <= 0.f) ? 2000.f : FMath::Min(MaxDraw, 2000.f);
+                // Keep direct specular & GI on 1F key pendants, but disable secondary translucent-light
+                // overlap on diffuse room lights outside the immediate bar counter so HairStrands/glass
+                // don't evaluate 15+ redundant local lights per pixel.
+                if (!Lamp->ComponentHasTag(TEXT("VillageTavern.CounterPendant")))
+                {
+                    Lamp->bAffectTranslucentLighting = false;
+                }
             }
             else if (Floor == 1)
             {
@@ -413,6 +480,7 @@ void UHillsTavernSite::RebuildManagedLights()
         Entry.Floor = Floor;
         Entry.bWindowAnchor = bWindowAnchor;
         Entry.bStairwell = bStairwell;
+        Entry.b2FGuestRoom = b2FGuestRoom;
         Entry.bActive = Lamp->IsVisible();
         ManagedLights.Add(Entry);
     };
@@ -423,6 +491,21 @@ void UHillsTavernSite::RebuildManagedLights()
         if (IsTavernManagedLightComp(Lamp))
         {
             RegisterLamp(Lamp, false);
+        }
+    }
+
+    // Also manage Tavern's 2 indoor always-lit chain lamps so they cull when outside/far or upstairs.
+    TInlineComponentArray<UChildActorComponent*> ChildSockets(Shell);
+    for (UChildActorComponent* Socket : ChildSockets)
+    {
+        if (!IsValid(Socket)) continue;
+        if (!Socket->ComponentHasTag(TEXT("TavernInnerPierLamp")) && !Socket->ComponentHasTag(TEXT("TavernInnerGableLamp"))) continue;
+        if (AActor* LampActor = Socket->GetChildActor())
+        {
+            if (UPointLightComponent* Lamp = LampActor->FindComponentByClass<UPointLightComponent>())
+            {
+                RegisterLamp(Lamp, false);
+            }
         }
     }
 
@@ -557,10 +640,27 @@ void UHillsTavernSite::UpdateFloorLightCulling()
     }
     const bool bInsideEnvelope =
         LocalEye.X >= -760.0 && LocalEye.X <= 760.0 &&
-        LocalEye.Y >= -580.0 && LocalEye.Y <= 920.0 &&
+        LocalEye.Y >= -640.0 && LocalEye.Y <= 920.0 &&
         LocalEye.Z >= -80.0  && LocalEye.Z <= 1060.0;
 
+    // Strictly behind the closed street wall (Y = -426) and within the enclosed Tavern shell,
+    // never triggering on the porch or street so exterior night lighting/sky stays 100% untouched.
+    const bool bStrictlyInside = !bBeyondRange &&
+        LocalEye.X >= -680.0 && LocalEye.X <= 680.0 &&
+        LocalEye.Y >= -375.0 && LocalEye.Y <= 840.0 &&
+        LocalEye.Z >= -60.0  && LocalEye.Z <= 1020.0;
+    if (bPublishedStrictlyInside != bStrictlyInside)
+    {
+        bPublishedStrictlyInside = bStrictlyInside;
+        if (const UWorld* W = GetWorld())
+        {
+            GTavernStrictlyInsideByWorld.FindOrAdd(TWeakObjectPtr<const UWorld>(W)) = bStrictlyInside;
+        }
+    }
+    UpdateIndoorSkyCaptureGate(bStrictlyInside);
+
     bool bWantFloor[3] = { false, false, false };
+    bool bWant2FGuestRooms = false;
     bool bLookUpStairs = false;
     bool bWant1FResidentDetail = false;
 
@@ -568,18 +668,21 @@ void UHillsTavernSite::UpdateFloorLightCulling()
     {
         if (bInsideEnvelope)
         {
-            const bool bOnStairwell = (LocalEye.X < -240.0);
+            // Restrict stairwell trigger to the actual west staircase bay (X<-370, Y>180) instead of X<-240,
+            // so standing in the 1F west taproom does not turn on all 2F guest-room lights overhead.
+            const bool bOnStairwell = (LocalEye.X < -370.0 && LocalEye.Y > 180.0 && LocalEye.Z >= 120.0);
             bWantFloor[0] = (LocalEye.Z < 440.0) || (bOnStairwell && LocalEye.Z < 540.0);
             bWantFloor[1] = (LocalEye.Z >= 240.0 && LocalEye.Z < 740.0) || bOnStairwell;
+            bWant2FGuestRooms = (LocalEye.Z >= 240.0 && LocalEye.Z < 740.0);
             bWantFloor[2] = (LocalEye.Z >= 520.0) || (bOnStairwell && LocalEye.Z >= 460.0);
-            bLookUpStairs = (LocalEye.Z < 340.0 && LocalEye.X < -120.0);
+            bLookUpStairs = (LocalEye.Z < 340.0 && LocalEye.X < -180.0 && LocalEye.Y > 120.0);
             bWant1FResidentDetail = bWantFloor[0];
         }
         else
         {
-            // Outside on street/courtyard: keep only window-facing anchors warm; activate 1F residents near front doorway.
+            // Outside on street/courtyard: keep only window-facing anchors warm; keep 1F residents visible across porch/doorway.
             const double DistSqDoor = FVector::DistSquared(LocalEye, FVector(0.0, -426.0, 120.0));
-            bWant1FResidentDetail = (DistSqDoor <= FMath::Square(1100.0));
+            bWant1FResidentDetail = (DistSqDoor <= FMath::Square(1500.0));
         }
     }
 
@@ -592,7 +695,8 @@ void UHillsTavernSite::UpdateFloorLightCulling()
         {
             if (bInsideEnvelope)
             {
-                bWant = bWantFloor[E.Floor] || (bLookUpStairs && E.Floor == 1 && E.bStairwell);
+                const bool bFloorAllowed = (E.Floor == 1 && E.b2FGuestRoom) ? bWant2FGuestRooms : bWantFloor[E.Floor];
+                bWant = bFloorAllowed || (bLookUpStairs && E.Floor == 1 && E.bStairwell);
             }
             else
             {
@@ -618,6 +722,63 @@ void UHillsTavernSite::UpdateFloorLightCulling()
     {
         ChefActor->SetPerformanceDetailActive(bWant1FResidentDetail);
     }
+}
+
+void UHillsTavernSite::UpdateIndoorSkyCaptureGate(bool bStrictlyInside)
+{
+    UWorld* World = GetWorld();
+    if (!World || World->GetNetMode() == NM_DedicatedServer) return;
+
+    const bool bWantPause = bStrictlyInside && (GTavernPauseSkyCaptureIndoors != 0);
+    if (!bWantPause)
+    {
+        RestorePausedSkyCapture();
+        return;
+    }
+
+    USkyLightComponent* Sky = PausedRealTimeSkyLight.Get();
+    if (!IsValid(Sky))
+    {
+        for (TObjectIterator<USkyLightComponent> It; It; ++It)
+        {
+            USkyLightComponent* Candidate = *It;
+            if (!IsValid(Candidate) || !Candidate->IsRegistered() || Candidate->GetWorld() != World) continue;
+            if (Candidate->IsVisible() && Candidate->bRealTimeCapture)
+            {
+                Sky = Candidate;
+                PausedRealTimeSkyLight = Candidate;
+                break;
+            }
+        }
+    }
+    if (!IsValid(Sky)) return;
+
+    const double Now = World->GetTimeSeconds();
+    if (!bSkyCapturePausedByTavern)
+    {
+        if (Sky->bRealTimeCapture)
+        {
+            Sky->SetRealTimeCapture(false);
+            bSkyCapturePausedByTavern = true;
+            LastIndoorSkyRecaptureAt = Now;
+        }
+    }
+    else if ((Now - LastIndoorSkyRecaptureAt) >= 12.0)
+    {
+        // Periodic single-shot refresh keeps time-of-day/weather ambient accurate without paying 3.1 ms every frame.
+        Sky->RecaptureSky();
+        LastIndoorSkyRecaptureAt = Now;
+    }
+}
+
+void UHillsTavernSite::RestorePausedSkyCapture()
+{
+    if (!bSkyCapturePausedByTavern) return;
+    if (USkyLightComponent* Sky = PausedRealTimeSkyLight.Get(); IsValid(Sky) && Sky->IsRegistered())
+    {
+        Sky->SetRealTimeCapture(true);
+    }
+    bSkyCapturePausedByTavern = false;
 }
 
 void UHillsTavernSite::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
@@ -750,6 +911,13 @@ void UHillsTavernSite::UpdateCookingStation(bool bRepaired)
 void UHillsTavernSite::EndPlay(EEndPlayReason::Type Reason)
 {
     SetComponentTickEnabled(false);
+    RestorePausedSkyCapture();
+    PausedRealTimeSkyLight.Reset();
+    if (const UWorld* W = GetWorld())
+    {
+        GTavernStrictlyInsideByWorld.Remove(TWeakObjectPtr<const UWorld>(W));
+    }
+    bPublishedStrictlyInside = false;
     ManagedLights.Reset();
     LastFurnishingsComponentCount = -1;
     if (Hills.IsValid())

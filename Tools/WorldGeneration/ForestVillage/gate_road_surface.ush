@@ -22,7 +22,9 @@ bool nearBend=all(P.xy>=float2(5700.,30300.)) && all(P.xy<=float2(9800.,32600.))
         dy=ddy(P.xy)*.01;
 #endif
         float2 view=(Eye.xy-P.xy)/max(max(abs(Eye.z-P.z),length(Eye.xy-P.xy)*.48),1.);
-        float relief=(1.-smoothstep(270.,1050.,distance(P,Eye)))*.007;
+        float gateDist=distance(P,Eye);
+        float relief=(1.-smoothstep(320.,1450.,gateDist))*.022;
+        float gateNrmBoost=lerp(1.,1.28,1.-smoothstep(420.,1650.,gateDist));
         const float span=.96875;
         float loose=smoothstep(.15,.90,field.g+.14*(field.a-.5));
         // Occasional grit around the margins; the gate centre is predominantly compacted earth.
@@ -36,24 +38,46 @@ bool nearBend=all(P.xy>=float2(5700.,30300.)) && all(P.xy<=float2(9800.,32600.))
                 float2 size=layer==0 ? float2(2,2) : (village ? float2(2,2) : float2(4,2));
                 float2 uv=world/size+float2(.19,.53)*layer;
                 float2 tile=float2(layer,village?1.:0.);
+                float hMean=(village?(layer==0?.708:.352):(layer==0?.663:.505));
                 float2 atlas=(tile+.015625+frac(uv)*span)*.5;
                 // Wrapped gutters isolate each scan at mip boundaries.
                 float2 gx=clamp(dx/size,-.020,.020)*span*.5,gy=clamp(dy/size,-.020,.020)*span*.5;
-                [branch] if(relief>.00001)
+#if PIXELSHADER
+                float localRelief=relief*smoothstep(0.,.25,w);
+                [branch] if(localRelief>.0004)
                 {
-                    float h=Texture2DSampleGrad(PalData,PalDataSampler,atlas,gx,gy).b;
-                    uv+=view*relief*(h-.5)/size;
-                    atlas=(tile+.015625+frac(uv)*span)*.5;
+                    float2 vG=view*(localRelief/size);
+                    float2 curG=uv+vG*.5;
+                    float2 stepG=-vG*.333333;
+                    float curL=1.,prevH=1.,curH=1.;
+                    [unroll] for(int st=0;st<3;++st)
+                    {
+                        float2 qA=(tile+.015625+frac(curG)*span)*.5;
+                        float rawGH=Texture2DSampleLevel(PalData,PalDataSampler,qA,0.).b;
+                        curH=saturate(.5+(rawGH-hMean)*1.20);
+                        if(curH>=curL)
+                        {
+                            float denom=max(.001,(curH-curL)-(prevH-(curL+.333333)));
+                            curG-=stepG*saturate((curH-curL)/denom);
+                            break;
+                        }
+                        prevH=curH;curG+=stepG;curL-=.333333;
+                    }
+                    atlas=(tile+.015625+frac(curG)*span)*.5;
                 }
+#endif
                 c+=w*Texture2DSampleGrad(PalColor,PalColorSampler,atlas,gx,gy).rgb;
-                n+=w*UnpackNormalMap(Texture2DSampleGrad(PalNormal,PalNormalSampler,atlas,gx,gy));
-                packed+=w*Texture2DSampleGrad(PalData,PalDataSampler,atlas,gx,gy).rgb;
+                float3 gn=UnpackNormalMap(Texture2DSampleGrad(PalNormal,PalNormalSampler,atlas,gx,gy));
+                n+=w*normalize(float3(gn.xy*gateNrmBoost,max(.28,gn.z)));
+                float3 pk=Texture2DSampleGrad(PalData,PalDataSampler,atlas,gx,gy).rgb;
+                pk.b=saturate(.5+(pk.b-hMean)*1.20);
+                packed+=w*pk;
             }
         }
         float wet=saturate(RainWetness)*lerp(.68,1.,1.-packed.b);
-        compactColor=c*lerp(.89,1.10,field.a)*lerp(1.,.66,wet);
+        compactColor=c*lerp(.76,1.03,saturate(packed.r))*lerp(.89,1.10,field.a)*lerp(1.,.64,wet);
         compactNormal=normalize(n+float3(0,0,.00001));
-        compactData=float3(packed.r,lerp(clamp(packed.g,.38,.99),.35,wet),packed.b);
+        compactData=float3(packed.r,lerp(clamp(packed.g,.08,.99),min(packed.g,.28),wet),packed.b);
         [branch] if(roadMix>.998)
         {
             RoadNormal=compactNormal;RoadRoughness=compactData.g;RoadAO=compactData.r;RoadHeight=compactData.b;

@@ -110,17 +110,26 @@
       "component": "RoadLandscapePCG",
       "graph": "/Game/ForestPathStudy/VillageRegion/Themes/PCG_RoadLandscape",
       "owns": [
-        "东门林道和采石场道路的路线、路床、微起伏高度与路肩",
-        "6 材质随机混合路面、曲线双车辙、微洼水膜反光和 8 块路肩落叶碎屑",
-        "道路五分区生态植被、干净枯木、切坡岩块与路边中世纪乡土装饰"
+        "丘陵全 9 条道路（2,300.3 m）的路线、路床、方案 B 宏观双轨轮辙/微隆路拱高度与路肩",
+        "6 材质随机混合路面、方案 A 4 步 POM（4.2 cm）微凹凸与压实车辙水膜反光、强化 8 块路肩落叶碎屑",
+        "道路五分区生态植被、断续路心贴地微草/砾石带、半埋泥土遮掩多石碎石集群、丘陵色彩校准路缘杂草与林缘落枝/低蕨点缀"
       ],
       "reads": [
         "丘陵最终高度和地形法线",
         "树干与岩石足迹",
-        "水坑、水岸、村庄和采石场保护区"
+        "水坑、水岸、村庄、采石场、伐木场、女巫屋、天文台、铁矿场与猎人小屋保护区"
       ],
       "entrypoints": {
         "pcg": "landscape_themes.build",
+        "road_verge_r58_backup": "backup_road_verge_r58.py",
+        "road_verge_r58_backup_phase2": "backup_road_verge_r58_phase2.py",
+        "road_verge_r58_relief": "prepare_road_relief_r58.py",
+        "road_verge_r58_acquire": "acquire_quixel_road_verge_r58.py",
+        "road_verge_r58_clusters": "build_road_gravel_clusters_r58.py",
+        "road_verge_r58_import": "import_road_verge_r58.py",
+        "road_verge_r58_prepare": "prepare_road_verge_r58.py",
+        "road_verge_r58_bake": "bake_road_verge_r58.py",
+        "road_verge_r58_capture": "capture_road_verge_r58.py",
         "lumber_mill_r49": "author_lumber_mill_r49.py",
         "prepare_lumber_terrain": "prepare_lumber_mill_terrain_r49.py",
         "prepare_lumber_dressing": "prepare_lumber_road_dressing_r49.py",
@@ -141,15 +150,21 @@
       },
       "resources": {
         "guides": [
-          "HillReliefPools-R28/gate-road.csv",
-          "HillReliefPools-R28/quarry-road.csv",
-          "LumberMill-R49/Terrain/lumber-road.csv"
+          "HunterLodge-R1/TerrainBuild/Terrain/gate-road.csv",
+          "HunterLodge-R1/TerrainBuild/Terrain/quarry-road.csv",
+          "HunterLodge-R1/TerrainBuild/Terrain/lumber-road.csv",
+          "HunterLodge-R1/TerrainBuild/Terrain/bridge-road.csv",
+          "HunterLodge-R1/TerrainBuild/Terrain/witchhut-road.csv",
+          "HunterLodge-R1/TerrainBuild/Terrain/observatory-road.csv",
+          "HunterLodge-R1/TerrainBuild/Terrain/ironmine-road.csv",
+          "HunterLodge-R1/TerrainBuild/Terrain/hunterlodge-road.csv",
+          "HunterLodge-R1/TerrainBuild/Terrain/plains-trail.csv"
         ],
         "verge_width_m": 13.3,
-        "road_look": "B full R49",
+        "road_look": "B full R58-Phase2 (Plan A+B)",
         "road_function": "/Game/ForestPathStudy/VillageRegion/Reference/MF_TrailDirt",
         "road_settings": "/Game/ForestPathStudy/VillageRegion/Reference/GateRoad/MPC_GateRoad",
-        "relief_source": "LumberMill-R49/Terrain/region.i16",
+        "relief_source": "RoadVerge-R58/Terrain/region.i16",
         "road_topology": "LumberMill-R49/Terrain/road-topo.npz",
         "lumber_mill_yard": "LumberMill-R49/Terrain/lumber-yard.json",
         "lumber_mill_assets": "/Game/ForestPathStudy/VillageRegion/LumberMill",
@@ -171,17 +186,24 @@
           "uhqndfvdy"
         ],
         "road_upgrade_assets": "/Game/ForestPathStudy/VillageRegion/RoadUpgrade",
-        "road_upgrade_catalog": "RoadUpgrade-R48/road-asset-catalog.json"
+        "road_upgrade_catalog": "RoadUpgrade-R48/road-asset-catalog.json",
+        "road_verge_assets": "/Game/ForestPathStudy/VillageRegion/RoadUpgrade/VergeR58",
+        "road_verge_catalog": "RoadVerge-R58/road-verge-r58-catalog.json",
+        "road_verge_theme_source": "RoadVerge-R58/Themes/RoadLandscape",
+        "road_verge_backup": "F:/FPSGAMEData/ArtProduction/HillsForestPath/RoadVerge-R58/Before",
+        "road_verge_backup_phase2": "F:/FPSGAMEData/ArtProduction/HillsForestPath/RoadVerge-R58/Before_Phase2_AB"
       },
       "layers": {
         "terrain": {
-          "source": "RoadUpgrade-R48/Terrain",
-          "owns": "道路切坡、双车辙微起伏、路拱与积水浅洼及岩壁过渡",
+          "source": "RoadVerge-R58/Terrain",
+          "owns": "道路切坡、方案 B 宏观双轨轮辙（-6..-8.5 cm）/微隆路拱（+3.5..+4.8 cm）/纵向微坡与方案 A 4 步 POM 路面凹凸",
           "shared": true,
           "edit_layer": "Forest cliff relief",
           "materials": [
             "/Game/ForestPathStudy/VillageRegion/Reference/M_ForestReferenceMesh",
-            "/Game/ForestPathStudy/VillageRegion/Reference/TrailCover/M_ForestVillageLandscape"
+            "/Game/ForestPathStudy/VillageRegion/Reference/TrailCover/M_ForestVillageLandscape",
+            "/Game/ForestPathStudy/VillageRegion/RiverLake/M_ForestRiverTile",
+            "/Game/ForestPathStudy/VillageRegion/Plains/M_PlainsMeadowTile"
           ]
         },
         "Rocks": {
@@ -193,17 +215,19 @@
             "TalusFine",
             "TalusFragment",
             "RoadUpgrade/Rocks (切坡角岩/苔岩/小石)",
-            "Mossy Stone Wall (护坡矮石墙)"
+            "Mossy Stone Wall (护坡矮石墙)",
+            "RoadUpgrade/VergeR58/Gravel (R58 Rec.709 校准半埋碎石集群 8 款 + 深嵌路缘鹅卵石/青苔边缘石 4 款 + 路心深埋砾石)"
           ],
           "source_files": [
             "CliffExposure-R35/ledge-sites.bin",
             "CliffTalus-R36/RoadLandscape/Rocks/talus-sites.bin",
-            "RoadUpgrade-R48/Themes/RoadLandscape/planting.bin"
+            "RoadUpgrade-R48/Themes/RoadLandscape/planting.bin",
+            "RoadVerge-R58/Themes/RoadLandscape/planting.bin"
           ]
         },
         "Grass": {
           "graph": "/Game/ForestPathStudy/VillageRegion/Themes/Road/PCG_Grass",
-          "uses": "露岩权重退草 + 五分区路心草脊/干枯荒草/野草杂草/三叶草/林缘蕨类",
+          "uses": "露岩权重退草 + R58 Phase 2 断续路心零 WPO 贴地莲座草/短草芽（替换 557 株旧亮黄孤草）+ 丘陵色彩线性校准路缘杂草/车前草/酢浆草/冻原草簇/枯灌（27 变体，M_RoadVergeRosetteStatic + M_RoadVergeWeedScan）+ Band 5 低矮山毛榉/林地蕨",
           "near_graph": "/Game/ForestPathStudy/VillageRegion/GrassCover/PCG_ForestGrassNear"
         },
         "Floor": {
@@ -221,7 +245,7 @@
         },
         "Deadwood": {
           "graph": "/Game/ForestPathStudy/VillageRegion/Themes/Road/PCG_Deadwood",
-          "uses": "无泥土底座的独立树桩、苔藓倒木、桦木段和细枝（沿用 15 点贴地拟合）"
+          "uses": "无泥土底座的独立树桩、苔藓倒木、桦木段与 R58 Band 5 零碰撞林缘落枝松枝（沿用贴地拟合）"
         }
       }
     },

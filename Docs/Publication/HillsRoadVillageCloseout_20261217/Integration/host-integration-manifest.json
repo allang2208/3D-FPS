@@ -1,0 +1,44 @@
+{
+  "batch": "HillsRoadVillageCloseout_20261217",
+  "base_origin_main": "8cdb68135",
+  "generated_at": "2026-12-18 00:09:43",
+  "note": "Extended local TemperateHills host-shell glue files sit on unpublished parallel HillsLoadingOpt20261206/VillageWallRoots streaming refactors. All self-contained runtime classes (VillageDivisionDressing, VillageWallRootDressing, VillageRoadLamp 3A single-component refactor, HillsTavernSite R2 perf), road shaders/themes, authoring tools, DefaultGame.ini AlwaysCook paths, and 3 SKILL updates are shipped directly in this commit with zero parallel-session bleed.",
+  "host_files": [
+    {
+      "path": "Source/FPSGAME/WorldGeneration/TemperateHillsWorld.h",
+      "size_bytes": 62026,
+      "sha256": "b737b53b492614db23f3c4d201c312f76794bc21c67bc93f3521b03cccfa5868",
+      "role": "Declares VillageWallRoots, VillageDivisionDressing, and RefreshVillageDivisionDressing() on the extended local TemperateHillsWorld host"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/TemperateHillsStreaming.cpp",
+      "size_bytes": 57360,
+      "sha256": "2545d8b81b18192c3bc9b02f9bc7d987f506fbe7ea04a0869d003ad27bbc4939",
+      "role": "Registers UVillageWallRootDressing::AddAssetPaths and UVillageDivisionDressing::AddBlocking/VisualAssetPaths in legacy streaming preparation and calls ClearAll() on teardown"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/ForestVillage.cpp",
+      "size_bytes": 66275,
+      "sha256": "d87089a907b93d38364145f28b7b85668788906a7d5ab4be92cc8f86124a193b",
+      "role": "Calls RefreshVillageWallRoots() and RefreshVillageDivisionDressing() during StepVillageSettlement EStage::WallRoots"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/ForestVillageEntry.cpp",
+      "size_bytes": 51518,
+      "sha256": "d8faea6a9f6ffabc345bd203d1f0404e8d56cf52a5b6bcabb0fb4834ca64d355",
+      "role": "Routes UVillageDivisionDressing blocking/visual preload into Ring-0/EScenery::WallDetails and calls RefreshVillageDivisionDressing() when WallDetails finishes"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/HillsTavernSite.cpp",
+      "size_bytes": 44000,
+      "sha256": "15503aa69acd9c66b63d19f1963f6fb436b5ca521b049775eca6de54d8c4ac3a",
+      "role": "Local host BindStreamedVillageBuildings paced EBind::Finish stage calls RefreshVillageWallRoots() and RefreshVillageDivisionDressing() (pure UHillsTavernSite Tavern Perf R2 hunks are already shipped directly in this commit)"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/VillageSearchlight.cpp",
+      "size_bytes": 23151,
+      "sha256": "7fa21d0191394560c1168a3f9d11517266014e98b2b46b65a1919789962d8377",
+      "role": "Checks UHillsTavernSite::IsLocalViewerStrictlyInsideTavern(GetWorld()) to suppress exterior searchlight VSM shadows while local viewer is strictly indoors"
+    }
+  ]
+}

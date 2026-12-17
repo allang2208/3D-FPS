@@ -1,4 +1,5 @@
 #include "VillageRoadLamp.h"
+#include "HillsTavernSite.h"
 #include "VillageInteriorLighting.h"
 #include "VillageShopTorches.h"
 #include "VillagePresentationView.h"
@@ -39,54 +40,28 @@ static FAutoConsoleVariableRef CVarRainWetSpecular(
 AVillageRoadLamp::AVillageRoadLamp(const FObjectInitializer& ObjectInitializer)
     : Super(ObjectInitializer)
 {
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> Oak(TEXT("/Game/UnrealNormandy/StaticMeshes/SM_HW_Plank_01A.SM_HW_Plank_01A"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> LampPostMesh(TEXT("/Game/WorldGeneration/TemperateHills/VillageDivisionV2/Meshes/SM_VDV2_RoadLampPost.SM_VDV2_RoadLampPost"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Lamp(TEXT("/Game/UnrealNormandy/StaticMeshes/SM_Props_Lantern_02A.SM_Props_Lantern_02A"));
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> Rod(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-    static ConstructorHelpers::FObjectFinder<UMaterialInterface> Iron(TEXT("/Game/Props/CastingStation20260926/RealismV5/MI_DarkForgedIron.MI_DarkForgedIron"));
     static ConstructorHelpers::FObjectFinder<UTextureLightProfile> LanternIES(TEXT("/Game/WorldGeneration/TemperateHills/ShopLighting/IES/IES_LanternCage.IES_LanternCage"));
 
-    auto AddPart = [this](FName Name, UStaticMesh* Mesh)
+    // Unified 3A Nanite lamp post (limestone plinth + hewn oak upright/arm/brace + forged-iron collars, S-scroll & forked bail + slate cap)
+    // Replaces 5 legacy kitbashed Movable primitives (3x SM_HW_Plank_01A + 2x BasicShapes/Cylinder) with 1 single rigid Nanite component!
+    auto* PostComp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RoadLampPost3A"));
+    PostComp->ComponentTags.Add(FixedSupport);
+    PostComp->SetupAttachment(SceneRoot);
+    PostComp->SetMobility(EComponentMobility::Movable);
+    PostComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    PostComp->SetGenerateOverlapEvents(false);
+    PostComp->SetCanEverAffectNavigation(false);
+    PostComp->SetReceivesDecals(false);
+    PostComp->SetVisibleInRayTracing(false);
+    PostComp->SetAffectDistanceFieldLighting(false);
+    PostComp->ShadowCacheInvalidationBehavior = EShadowCacheInvalidationBehavior::Rigid;
+    PostComp->SetCullDistance(9500.f);
+    if (LampPostMesh.Object)
     {
-        auto* Part = CreateDefaultSubobject<UStaticMeshComponent>(Name);
-        Part->ComponentTags.Add(FixedSupport);
-        Part->SetupAttachment(SceneRoot);
-        Part->SetMobility(EComponentMobility::Movable);
-        Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        Part->SetGenerateOverlapEvents(false);
-        Part->SetCanEverAffectNavigation(false);
-        Part->SetReceivesDecals(false);
-        Part->SetStaticMesh(Mesh);
-        Part->SetCullDistance(8500.f);
-        return Part;
-    };
-    // Fit each hewn member along its original longitudinal grain, accounting for the irregular pivot.
-    auto Timber = [&](FName Name, FVector Start, FVector End, double Width, double Depth)
-    {
-        auto* Part = AddPart(Name,Oak.Object);
-        if (!Oak.Object) return;
-        const FBox Bounds = Oak.Object->GetBoundingBox();
-        const FVector Size = Bounds.GetSize();
-        const FVector Scale((End-Start).Size()/Size.X,Width/Size.Y,Depth/Size.Z);
-        const FQuat Rotation = (End-Start).Rotation().Quaternion();
-        Part->SetRelativeTransform(FTransform(Rotation,(Start+End)*.5-Rotation.RotateVector(Bounds.GetCenter()*Scale),Scale));
-    };
-    Timber(TEXT("HewnUpright"),{0,0,-8},{0,0,303},18.,19.);
-    Timber(TEXT("LanternArm"),{-14,0,286},{94,0,286},14.,15.);
-    Timber(TEXT("ArmBrace"),{1,0,224},{61,0,285},10.,12.);
-
-    // The bail forks from a single fixing under the cantilever onto either side of the iron cap.
-    auto Bail = [&](FName Name, double Side)
-    {
-        const FVector Top(78,0,283), Bottom(78,Side*6.5,267);
-        auto* Part = AddPart(Name,Rod.Object);
-        Part->SetRelativeTransform(FTransform(FQuat::FindBetweenNormals(FVector::UpVector,(Top-Bottom).GetSafeNormal()),
-            (Top+Bottom)*.5,FVector(.016,.016,(Top-Bottom).Size()/100.)));
-        if (Iron.Object) Part->SetMaterial(0,Iron.Object);
-        Part->SetVisibleInRayTracing(false);
-        Part->SetAffectDistanceFieldLighting(false);
-    };
-    Bail(TEXT("BailLeft"),-1.);
-    Bail(TEXT("BailRight"),1.);
+        PostComp->SetStaticMesh(LampPostMesh.Object);
+    }
 
     BodyMesh = Lamp.Object;
     BodyMaterial = nullptr;
@@ -206,6 +181,16 @@ void AVillageRoadLamp::BeginPlay()
     if (GetNetMode() == NM_DedicatedServer)
     {
         AActor::BeginPlay();
+        SetActorHiddenInGame(true);
+        TInlineComponentArray<UStaticMeshComponent*> Meshes(this);
+        for (UStaticMeshComponent* Mesh : Meshes)
+        {
+            if (IsValid(Mesh))
+            {
+                Mesh->SetVisibility(false);
+                Mesh->SetCastShadow(false);
+            }
+        }
         if (TorchLight)
         {
             TorchLight->SetIntensity(0.f);
@@ -312,7 +297,8 @@ void AVillageRoadLamp::UpdateShadowBudget(bool bForce)
             bool bHasView = false;
             const double Dist = VillagePresentationView::BudgetDistance(*World, GetActorLocation(), 0., &bHasView);
             const double Cutoff = bShadowBudgetActive ? (double(GRoadLampShadowDistCm) + 400.) : double(GRoadLampShadowDistCm);
-            bWantShadow = bHasView && Dist <= Cutoff;
+            const bool bSuppressedByTavern = UHillsTavernSite::IsLocalViewerStrictlyInsideTavern(World) && Dist > 1050.0;
+            bWantShadow = bHasView && !bSuppressedByTavern && Dist <= Cutoff;
         }
     }
 

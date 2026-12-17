@@ -1,0 +1,63 @@
+{
+  "batch": "HillsRoadVillageCloseout_20261217",
+  "executed_at": "2026-12-18 00:04:42",
+  "sha256_mismatches": 0,
+  "junctions_unmounted_safely": 158,
+  "removed_empty_dirs_count": 4297,
+  "totals": {
+    "files": 3835,
+    "bytes": 2044591535,
+    "mb": 1949.87,
+    "d_files": 14,
+    "d_bytes": 270031,
+    "d_mb": 0.26,
+    "f_files": 3821,
+    "f_bytes": 2044321504,
+    "f_mb": 1949.62,
+    "png": 136,
+    "gif": 0
+  },
+  "trash_roots": {
+    "D": "D:\\FPS3D\\FPSGAME\\trash\\HillsRoadVillageCloseout_20261217",
+    "F": "F:\\FPSGAMEData\\trash\\HillsRoadVillageCloseout_20261217"
+  },
+  "full_manifest_local": "F:\\FPSGAMEData\\ArtProduction\\StorageLayout\\HillsRoadVillageCloseout_20261217\\cleanup-manifest.json",
+  "full_manifest_sha256": "e055dd823b02cd00d1eca613a7af1cc50bcd9e997317140fb85267ee95729694",
+  "categories": {
+    "oneoff_logs_and_probes": {
+      "files": 60,
+      "mb": 15.14
+    },
+    "oneoff_scripts_and_caches": {
+      "files": 13,
+      "mb": 0.22
+    },
+    "qa_review_renders_and_sheets": {
+      "files": 190,
+      "mb": 363.78
+    },
+    "rebuildable_bake_caches": {
+      "files": 2883,
+      "mb": 401.3
+    },
+    "retired_stage_hosts": {
+      "files": 676,
+      "mb": 1159.96
+    },
+    "superseded_blends_and_scrapped": {
+      "files": 12,
+      "mb": 9.43
+    },
+    "superseded_scripts": {
+      "files": 1,
+      "mb": 0.04
+    }
+  },
+  "retained_editable_sources": [
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/HillsVillageDivision/*.py + Publish-VillageDivisionUpgrade.ps1 (23 active scripts)",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/{*road_verge_r58*.py,build_road_gravel_clusters_r58.py,prepare_road_relief_r58.py,*.ush,landscape_themes.json}",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/{RoadVerge-R58,VillageWallV32,VillageDivisionV2,VillageOptP012,VillageAB_R1}/ (active .blend, FBX, 2K/1K PBR textures, Terrain, Themes, Fab)",
+    "F:/FPSGAMEData/ArtProduction/HillsForestPath/RoadVerge-R58/{Before,Before_Phase2_AB,rollback*.py,published.json,import-receipt.json,road-verge-r58-audit.json}",
+    "F:/FPSGAMEData/ArtProduction/HillsForestPath/{VillageDivisionUpgrade-R1,VillageLayoutV2-R1,VillageOptP012,VillageAB_R1}/*receipt*.json + closeout_audit_full.json + closeout_p0_asset_fixes.json"
+  ]
+}
