@@ -19,6 +19,7 @@
 #include "HK416SilentHunter.h"
 #include "HK416HeavyHydraulic.h"
 #include "M16DawnVerdict.h"
+#include "ASH12Eclipse.h"
 #include "M16AstralOrrery.h"
 
 enum class EGunsmithModificationTier : uint8 { Common, Special, Legendary };
@@ -30,6 +31,8 @@ inline bool IsSharedSpecialBowstring(const FString& Slot,const FString& Id)
 }
 inline EGunsmithModificationTier Tier(const FString& Weapon,const FString& SlotKey,const FString& Id)
 {
+    if (Weapon == ASH12Eclipse::Weapon && SlotKey == ASH12Eclipse::Slot && (Id == ASH12Eclipse::Id || Id == ASH12Eclipse::RoseId))
+        return EGunsmithModificationTier::Legendary;
     if (Weapon == AKMRedRidge::Weapon && SlotKey == AKMRedRidge::Slot && (Id == AKMRedRidge::Id || Id == AKMBlackFalcon::Id))
         return EGunsmithModificationTier::Legendary;
     if (Weapon == A762EMRail::Weapon && SlotKey == A762EMRail::Slot && (Id == A762EMRail::Id || Id == A762Amethyst::Id))
@@ -42,6 +45,8 @@ inline EGunsmithModificationTier Tier(const FString& Weapon,const FString& SlotK
     if (Weapon == M16DawnVerdict::Weapon && SlotKey == M16DawnVerdict::Slot
         && (Id == M16DawnVerdict::Id || Id == M16AstralOrrery::Id))
         return EGunsmithModificationTier::Legendary;
+    if (Weapon == ASH12Eclipse::Weapon && ASH12Eclipse::Bundle(SlotKey,Id))
+        return EGunsmithModificationTier::Special;
     if (Weapon == M4EnergyAccelerator::Weapon
         && ((SlotKey == TEXT("stock") && Id == M4EnergyAccelerator::StockId)
             || (SlotKey == TEXT("magazine") && (Id == M4EnergyAccelerator::MagazineId || Id == M4EnergyAccelerator::ExtMagazineId))))

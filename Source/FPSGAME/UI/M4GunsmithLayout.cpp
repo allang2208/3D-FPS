@@ -2,6 +2,7 @@
 #include "../Weapons/AKMRedRidge.h"
 #include "../Weapons/A762EMRail.h"
 #include "../Weapons/A762Amethyst.h"
+#include "../Weapons/ASH12Eclipse.h"
 #include "../Weapons/AKMBodyExterior.h"
 #include "ColdSteelTextToolTip.h"
 #include "M4GunsmithWidget.h"
@@ -386,6 +387,11 @@ TSharedRef<SWidget> UM4GunsmithWidget::BuildOption(const FString& SlotKey,const 
     else if(Weapon==A762EMRail::Weapon && SlotKey==A762EMRail::Slot)
     {
         if(Id==A762EMRail::Id || Id==A762Amethyst::Id)WeaponIconKey=IconWeapon+TEXT("_receiver_")+Id;
+        else if(Id==TEXT("false"))WeaponIconKey=TEXT("category_body");
+    }
+    else if(Weapon==ASH12Eclipse::Weapon && SlotKey==ASH12Eclipse::Slot)
+    {
+        if(Id==ASH12Eclipse::Id||Id==ASH12Eclipse::RoseId)WeaponIconKey=IconWeapon+TEXT("_receiver_")+Id;
         else if(Id==TEXT("false"))WeaponIconKey=TEXT("category_body");
     }
     if((IsBowWorkbench()||IsMeleeWorkbench())&&Id==TEXT("false"))

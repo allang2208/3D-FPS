@@ -1,0 +1,48 @@
+--- a/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
++++ b/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp
+@@ -11,4 +11,5 @@
+ #include "../UI/ProactiveStreamingSubsystem.h"
+ #include "ASH12WeaponAssets.h"
++#include "ASH12MotionAudio.h"
+ #include "A762Amethyst.h"
+ #include "A762EMRail.h"
+@@ -19,4 +20,5 @@
+ #include "HK416HeavyHydraulic.h"
+ #include "M16DawnVerdict.h"
++#include "ASH12Eclipse.h"
+ #include "../Skills/ElementalArrowTypes.h"
+ #include "M16AstralOrrery.h"
+@@ -506,6 +508,16 @@
+
+         // Preload C++-referenced body-mod meshes, VFX and proc audio so first swap / first kill-proc never hitches!
++        if(Item.Definition==ASH12WeaponAssets::Definition)
++            for(const TCHAR* Contact:ASH12MotionAudio::Contacts)
++                AddNormalizedPath(OutPaths,ASH12MotionAudio::Path(Contact));
+         const FString Body = Installed.FindRef(TEXT("body"));
+         const FString MagVisual=Installed.FindRef(TEXT("magazine"));
++        if(Item.Definition==ASH12Eclipse::Weapon)
++        {
++            const FString Pad=ASH12Eclipse::PadPath(Body,Installed.FindRef(TEXT("stock")));
++            if(!Pad.IsEmpty())AddNormalizedPath(OutPaths,Pad);
++            if(ASH12Eclipse::IsRoseMagazine(MagVisual))
++                AddNormalizedPath(OutPaths,MagVisual==ASH12Eclipse::RoseLong?ASH12Eclipse::RoseLongPath:ASH12Eclipse::RoseStandardPath);
++        }
+         if(PolymerMagazine::Supports(Item.Definition)&&PolymerMagazine::IsOption(MagVisual))
+             AddNormalizedPath(OutPaths,PolymerMagazine::MeshPath(Item.Definition==TEXT("ue_lmg201"),MagVisual==PolymerMagazine::Extended));
+@@ -619,4 +631,16 @@
+                     AddNormalizedPath(OutPaths, HK416HeavyHydraulic::LegendaryStockMeshPath);
+             }
++        }
++        else if (Item.Definition == ASH12Eclipse::Weapon && Body == ASH12Eclipse::RoseId)
++        {
++            AddNormalizedPath(OutPaths, ASH12Eclipse::RosePath);
++        }
++        else if (Item.Definition == ASH12Eclipse::Weapon && Body == ASH12Eclipse::Id)
++        {
++            AddNormalizedPath(OutPaths, ASH12Eclipse::MeshPath);
++            AddNormalizedPath(OutPaths, ElementalArrow::Explosion);
++            AddNormalizedPath(OutPaths, ElementalArrow::FireSound);
++            if (Installed.FindRef(TEXT("magazine")) == ASH12Eclipse::LongMagazine)
++                AddNormalizedPath(OutPaths, ASH12Eclipse::LongMesh);
+         }
+         else if (Item.Definition == M16DawnVerdict::Weapon)

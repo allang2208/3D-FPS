@@ -422,7 +422,12 @@ float UColdSteelStatusModel::ApplySkillWeaponHit(AActor* Shooter,const FHitResul
         auto Panel=Shot.DamagePanel;
         const bool PairedDash=Shot.bMelee&&!Shot.bRicochet&&Shot.AttackMeta==0x16&&Shot.PairedDashOffPhysical.Total()>0.;
         if(PairedDash){Panel=Shot.PairedDashMainPhysical;Panel+=Shot.PairedDashOffPhysical;}
-        WeaponHit.Incoming=Panel.Total()>0?Panel.Scaled(Amount/Panel.Total()):FWeaponDamageParts{Amount,0,0,0};
+        // A RoseLine bounce already has a resolved critical panel. Preserve all four
+        // channels exactly on both legs, then let this victim resolve its own defense.
+        if(Shot.bRoseLine && Shot.bRicochet && Panel.Total()>0.)
+            WeaponHit.Incoming=Panel;
+        else
+            WeaponHit.Incoming=Panel.Total()>0?Panel.Scaled(Amount/Panel.Total()):FWeaponDamageParts{Amount,0,0,0};
         if(!Shot.bRicochet&&(Shot.AttackMeta==0x10||Shot.AttackMeta==0x15))
         {
             WeaponHit.Incoming.BasePhysical*=Shot.OathPhysicalMultiplier;

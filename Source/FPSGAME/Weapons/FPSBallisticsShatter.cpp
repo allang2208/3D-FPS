@@ -65,6 +65,9 @@ void UFPSBallisticsComponent::QueueShatter(const FHitResult& Hit,const FColdStee
     ChildShot.DamagePanel=Receipt.BeforeDefense.Scaled(Shot.ShatterDamageScale);
     ChildShot.ShatterRadiusCM=0.f;
     ChildShot.bRicochet=true;
+    // A shatter affix spawns its own family. It cannot continue the RoseLine chain.
+    ChildShot.bRoseLine=false;
+    ChildShot.RoseLinePoisonStacks=0;
     ChildShot.bInheritedCritical=Receipt.bCritical;
     ChildShot.BulletSource=this;
     if(!ChildShot.BulletFX.IsValid())ChildShot.BulletFX=Shooter->FindComponentByClass<UFPSWeaponFXComponent>();

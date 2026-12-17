@@ -1,0 +1,51 @@
+{
+  "task": "ASH12LegendaryPublish_20261217",
+  "files": 18435,
+  "bytes": 52000616494,
+  "sha256_mismatches": 0,
+  "links_skipped": 118,
+  "retained": "Production Content, authoring masters, release snapshots, user references, C audition and 5 mesh inputs",
+  "categories": {
+    "D": {
+      "files": 3884,
+      "bytes": 18714520578
+    },
+    "F": {
+      "files": 14551,
+      "bytes": 33286095916
+    },
+    "audio-drafts": {
+      "files": 34,
+      "bytes": 13416776
+    },
+    "cache": {
+      "files": 63,
+      "bytes": 593317
+    },
+    "draft": {
+      "files": 130,
+      "bytes": 20475666
+    },
+    "iterations": {
+      "files": 402,
+      "bytes": 6828158600
+    },
+    "review": {
+      "files": 545,
+      "bytes": 978323212
+    },
+    "stage": {
+      "files": 13637,
+      "bytes": 25466438191
+    },
+    "watcher": {
+      "files": 2,
+      "bytes": 3569
+    },
+    "work": {
+      "files": 3622,
+      "bytes": 18693207163
+    }
+  },
+  "manifest_sha256": "c37d6a5549d79d1e1b06515c307a50d19ead537c71f367360e5cb25b3891a251"
+}

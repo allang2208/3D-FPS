@@ -1,0 +1,47 @@
+{
+  "manifest_out": "master_manifest.json",
+  "items": [
+    {
+      "name": "S_RoseLine_Ricochet_C_01",
+      "preset": "sfx_spatial",
+      "input": "Candidates/Rose_C_01.wav",
+      "output": "FinalMasters/S_RoseLine_Ricochet_C_01.wav",
+      "dsp": {
+        "fade_in_ms": 0.15,
+        "fade_out_ms": 8,
+        "trim_head": false,
+        "trim_tail": false,
+        "highpass_hz": 45,
+        "target_rms_dbfs": -18
+      }
+    },
+    {
+      "name": "S_RoseLine_Ricochet_C_02",
+      "preset": "sfx_spatial",
+      "input": "Candidates/Rose_C_02.wav",
+      "output": "FinalMasters/S_RoseLine_Ricochet_C_02.wav",
+      "dsp": {
+        "fade_in_ms": 0.15,
+        "fade_out_ms": 8,
+        "trim_head": false,
+        "trim_tail": false,
+        "highpass_hz": 45,
+        "target_rms_dbfs": -18
+      }
+    },
+    {
+      "name": "S_RoseLine_Ricochet_C_03",
+      "preset": "sfx_spatial",
+      "input": "Candidates/Rose_C_03.wav",
+      "output": "FinalMasters/S_RoseLine_Ricochet_C_03.wav",
+      "dsp": {
+        "fade_in_ms": 0.15,
+        "fade_out_ms": 8,
+        "trim_head": false,
+        "trim_tail": false,
+        "highpass_hz": 45,
+        "target_rms_dbfs": -18
+      }
+    }
+  ]
+}

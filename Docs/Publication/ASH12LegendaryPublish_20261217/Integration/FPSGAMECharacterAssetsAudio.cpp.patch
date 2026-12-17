@@ -1,0 +1,21 @@
+--- a/Source/FPSGAME/FPSGAMECharacterAssetsAudio.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterAssetsAudio.cpp
+@@ -117,4 +117,5 @@
+ #include "Weapons/RSH12WeaponAssets.h"
+ #include "Weapons/ASH12WeaponAssets.h"
++#include "Weapons/ASH12MotionAudio.h"
+ #include "Weapons/SVDWeaponAssets.h"
+ #include "Weapons/SVCHWeaponAssets.h"
+@@ -460,4 +461,12 @@
+     if (IsNightjarWeapon()) return LoadObject<USoundBase>(nullptr, *NightjarAssets::SoundPath(AssetName));
+     if (IsDesertEagleWeapon()) return LoadObject<USoundBase>(nullptr, *DesertEagleAssets::SoundPath(AssetName));
++    if(bUseASH12 && AssetName)
++    {
++        FString Contact(AssetName);
++        if(Contact.RemoveFromStart(TEXT("S_AKM_")))
++            for(const TCHAR* Key:ASH12MotionAudio::Contacts)
++                if(Contact==Key)
++                    if(auto* MotionSound=LoadObject<USoundBase>(nullptr,*ASH12MotionAudio::Path(Key)))return MotionSound;
++    }
+     if(IsM24Weapon())
+     {

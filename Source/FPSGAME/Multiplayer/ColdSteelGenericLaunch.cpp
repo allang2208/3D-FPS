@@ -5,6 +5,8 @@
 #include "../Weapons/AKMRedRidge.h"
 #include "../Weapons/M4FrostArcane.h"
 #include "../Weapons/M4EnergyAccelerator.h"
+#include "../Weapons/ASH12EclipseComponent.h"
+#include "../Weapons/ASH12Eclipse.h"
 #include "../Weapons/M4EnergyAcceleratorComponent.h"
 #include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
@@ -83,6 +85,8 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
     auto* EnergyComp=bEnergyBody?Pawn->FindComponentByClass<UM4EnergyAcceleratorComponent>():nullptr;
     const bool bEnergySemi=bEnergyBody&&EnergyComp&&EnergyComp->IsSemiAutoMode();
     const bool bAstralVolley=M16AstralOrrery::IsInstalledParts(Item->Definition,Installed);
+    auto* Solar=ASH12Eclipse::IsSelected(Item->Definition,Installed)?Pawn->FindComponentByClass<UASH12EclipseComponent>():nullptr;
+    if(Solar && Solar->Explosive() && Rounds!=1)return;
     const bool bAllowFullMag=Pawn->ConvergenceParams.Enabled||bEnergySemi;
     if(Rounds>Available)return;
     if(bEnergySemi)
@@ -106,6 +110,19 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
     if(GenericLaunches.Num()>=1024)return;
     if(bEnergySemi&&EnergyComp&&!EnergyComp->ValidateAndConsumeServerCharge(Now))
         return;
+    // An Eclipse wall impact can resolve without a replicated target and bypass
+    // the ordinary hit receipt. Debit at launch, then let receipts reuse this ID.
+    if(Solar && Solar->Explosive())
+    {
+        FString Reason;
+        if(!ConsumeServerAmmo(Item,1,Now,Reason))return;
+        auto& Paid=ServerGunLedgers.FindChecked(Instance);
+        Paid.LastSequence=Sequence;
+        Paid.LastServerAt=Now;
+        Paid.AccountedFireSequences.Add(Sequence);
+        for(auto It=Paid.AccountedFireSequences.CreateIterator();It;++It)
+            if(static_cast<int32>(Sequence-*It)>256)It.RemoveCurrent();
+    }
     GenericLaunchTokens-=1.f;
     if(auto* SHPulse=Pawn->FindComponentByClass<UHK416SilentHunterPulseComponent>())
         SHPulse->BreakHunterStealthAuthority();
@@ -124,7 +141,9 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
         EnergyComp->MulticastPlayDischargeBurst(Launch.EnergyChargeStacks);
     }
     Launch.ReadyAt=Now+Interval;GenericLaunchReadyAt=Launch.ReadyAt;
-    if((Item->Definition==AKMRedRidge::Weapon&&Installed.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id) || bHeavyPierceShot)
+    const bool bSolarBurst=Solar && Solar->Launch(Sequence,ColdSteelSkills::Snapshot(Pawn,Item,true),Pawn->DamagePerShot);
+    if(bSolarBurst || ASH12Eclipse::IsRose(Item->Definition,Installed)
+        || (Item->Definition==AKMRedRidge::Weapon&&Installed.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id) || bHeavyPierceShot)
     {
         Launch.Trajectory=MakeShared<FGunTrajectory>();
         CaptureGunTrajectory(*Launch.Trajectory,Pawn,*Item,Interval);
@@ -138,6 +157,31 @@ void AColdSteelPlayerState::ServerRememberGenericLaunch_Implementation(APawn* So
     if (Item->Definition == M4FrostArcane::Weapon && Installed.FindRef(M4FrostArcane::Slot) == M4FrostArcane::Id)
         M4FrostArcane::TryTriggerIceShardFromServerLaunch(Pawn, ShadowModel, *Item);
     if (!Pawn->IsLocallyControlled()) WeaponShotNoise::Report(Pawn, Item->Definition, Pawn->GetGunsmithMuzzle(), Pawn->IsMuzzleSuppressed());
+}
+
+void AColdSteelPlayerState::CreditRoseLineRounds(AFPSGAMECharacter* Shooter,const FString& Instance,int32 Rounds)
+{
+    if(!HasAuthority() || !IsValid(Shooter) || GetPawn()!=Shooter || !ShadowModel
+        || Shooter->GetActiveWeaponInstance()!=Instance || Rounds<1 || Rounds>4)return;
+    auto* Ledger=ServerGunLedgers.Find(Instance);
+    const auto* Item=ShadowModel->Equipped();
+    const auto* G=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
+    if(!Ledger || Ledger->Magazine<0 || !G || !Item || Item->InstanceId!=Instance
+        || !ASH12Eclipse::IsRose(Item->Definition,G->Installed(*Item)))return;
+    const int32 Capacity=Shooter->GetMagazineCapacity();
+    if(Capacity<=0)return;
+    Ledger->Magazine=FMath::Min(Capacity,Ledger->Magazine+Rounds);
+    Ledger->ReloadReadyAt=0.;
+    // The generic ledger charges confirmed sequences only. A client can have fired
+    // misses since the last hit, so send a delta and clamp to its live counter too.
+    ClientRoseLineRounds(Shooter,Instance,Rounds);
+}
+
+void AColdSteelPlayerState::ClientRoseLineRounds_Implementation(AFPSGAMECharacter* Shooter,const FString& Instance,int32 Rounds)
+{
+    if(!IsValid(Shooter) || Shooter!=GetPawn() || !Shooter->IsLocallyControlled())return;
+    if(auto* Profile=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())
+        Profile->AddRoseLineRounds(Shooter,Instance,Rounds);
 }
 
 const AColdSteelPlayerState::FGenericLaunch* AColdSteelPlayerState::FindGenericLaunch(const FColdSteelNetHitReport& Report,const APawn* Pawn) const

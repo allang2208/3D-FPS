@@ -11,6 +11,7 @@
 #include "../Weapons/HK416SilentHunter.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/M16DawnVerdict.h"
+#include "../Weapons/ASH12Eclipse.h"
 #include "../Weapons/M16AstralOrrery.h"
 #include "Engine/GameInstance.h"
 #include "HAL/FileManager.h"
@@ -88,6 +89,14 @@ int32 UColdSteelWeaponIconCatalogCommandlet::Main(const FString& Params)
                 TMap<FString,FString> BodyParts;BodyParts.Add(HK416SilentHunter::Slot,BodyId);
                 if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT("_")+BodyId+TEXT(".png")),FString(),&BodyParts))++Failures;
             }
+        }
+        if(PartOverrides.IsEmpty()&&FParse::Param(*Params,TEXT("WithBodyVariants"))&&Definition==ASH12Eclipse::Weapon)
+        {
+            TMap<FString,FString> BodyParts;
+            BodyParts.Add(ASH12Eclipse::Slot,ASH12Eclipse::RoseId);
+            if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT("_")+ASH12Eclipse::RoseId+TEXT(".png")),FString(),&BodyParts))++Failures;
+            BodyParts.Add(ASH12Eclipse::Slot,ASH12Eclipse::Id);
+            if(!Icons->ExportCatalogIcon(Definition,Directory/(Definition+TEXT("_")+ASH12Eclipse::Id+TEXT(".png")),FString(),&BodyParts))++Failures;
         }
         if(PartOverrides.IsEmpty()&&FParse::Param(*Params,TEXT("WithBodyVariants"))&&Definition==M16DawnVerdict::Weapon)
         {

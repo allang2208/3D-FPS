@@ -1,4 +1,5 @@
 #include "FPSBallisticsComponent.h"
+#include "ASH12EclipseComponent.h"
 #include "../Combat/CombatFormulaRuntime.h"
 #include "../Combat/FPSAttackQuery.h"
 #include "../Monsters/MonsterCombatComponent.h"
@@ -70,6 +71,7 @@ void UFPSBallisticsComponent::Launch(FVector Start,FVector Direction,float Speed
     Rounds.Last().Training.FiredRounds=FMath::Max(1,FiredRounds);
     Rounds.Last().EffectiveRangeCM=EffectiveRangeCM;
     Rounds.Last().Training.BulletSource=this;
+    if(Rounds.Last().Training.bRoseLine)Rounds.Last().Training.RoseLinePoisonStacks=Effects.Poison;
     Rounds.Last().Training.BulletFX=FX;
     Rounds.Last().Training.BulletSpeedCM=Rounds.Last().Speed;
     // 同一次射击的每颗弹丸共用开火时预掷的暴击样本（2026-10-19）。
@@ -124,10 +126,25 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
     {
         auto& R=Rounds[I];
         if(R.Training.bRicochet&&!IsShatterEnemy(R.RicochetTarget.Get(),GetOwner()))
-        {if(ShatterFX)ShatterFX->EndTrace(this,R.Id);Rounds.RemoveAtSwap(I);continue;}
+        {
+            if(R.Training.bRoseLine)
+            {
+                if(auto* Visual=GetOwner()->FindComponentByClass<UASH12EclipseComponent>())
+                    Visual->FinishRoseLineTrace(R.Id,R.LaunchOrigin,R.Position,-R.Direction,false);
+            }
+            else if(ShatterFX)ShatterFX->EndTrace(this,R.Id);
+            Rounds.RemoveAtSwap(I);continue;
+        }
         auto* RoundFX=R.Training.BulletFX.Get();
         const float Distance=FMath::Min(R.Remaining,R.Speed*static_cast<float>(FMath::Max(0.,Now-R.Timestamp)));
         R.Timestamp=Now;if(Distance<=0)continue;
+        if(R.Training.bRoseLine && R.Training.bRicochet)
+        {
+            // Preserve the acquired body sample as the actor moves. The distance
+            // budget still decreases and the ordinary world sweep handles cover.
+            const FVector Aim=R.RicochetTarget->GetActorLocation()+R.RoseAimOffset;
+            R.Direction=(Aim-R.Position).GetSafeNormal(SMALL_NUMBER,R.Direction);
+        }
         const FVector Start=R.Position;
         FVector End=R.Position+R.Direction*Distance;
         if(R.AstralSpread.bEnabled)
@@ -147,6 +164,7 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
         if(AActor* Parent=GetOwner()?GetOwner()->GetAttachParentActor():nullptr)Params.AddIgnoredActor(Parent);
         for(const auto& A:R.HitActors)if(A.IsValid())Params.AddIgnoredActor(A.Get());
         bool Stopped=false;
+        bool bRoseTargetHit=false;
         while(Unknown ? RangedAttackQuery::TraceToPlayer(GetWorld(),Unknown,Hit,R.Position,End,0.f,Params) :
             RangedAttackQuery::LineTraceSingle(GetWorld(), GetOwner(), Hit,R.Position,End,ECC_Visibility,Params))
         {
@@ -156,10 +174,15 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
             {Params.AddIgnoredActor(Hit.GetActor());continue;}
             ++ImpactCount;
             LastImpactPoint=Hit.ImpactPoint;
-            if(Hit.GetActor()&&!R.bCosmeticOnly)
+            const bool bRoseChild=R.Training.bRoseLine && R.Training.bRicochet;
+            const bool bRoseArrival=bRoseChild && Hit.GetActor() && Hit.GetActor()==R.RicochetTarget.Get();
+            bRoseTargetHit=bRoseArrival;
+            if(Hit.GetActor()&&!R.bCosmeticOnly && (!bRoseChild || bRoseArrival))
             {
                 const float HitDistance=R.TraveledCM+FVector::Distance(Start,Hit.ImpactPoint);
-                float HitDamage=R.Damage*WeaponDamageFalloff::Multiplier(HitDistance,R.EffectiveRangeCM);
+                // Both RoseLine legs carry the first critical's full pre-defense damage.
+                // The original direct hit has already resolved its range modifier.
+                float HitDamage=bRoseChild?R.Damage:R.Damage*WeaponDamageFalloff::Multiplier(HitDistance,R.EffectiveRangeCM);
                 FWeaponDamageResult DamageResult;
                 // Network hit reports require the launch origin, not the last
                 // frame's short sweep segment, to reproduce full-range falloff.
@@ -210,6 +233,9 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
                     if(R.TurretWeakpointCritMultiplier>1.f && ColdSteelSkills::IsCriticalHit(Hit))
                         HitDamage*=R.TurretWeakpointCritMultiplier;
                     const float Applied = Unknown ? Unknown->HitWithRound(Hit,HitDamage,TravelDir,R.Training.CriticalRoll) : ColdSteelSkills::ApplyHit(GetOwner(),Hit,HitDamage,TravelDir,R.Training,&DamageResult);
+                    if(bRoseArrival && (Applied>0.f || DamageResult.bKilled ||
+                        (DamageResult.bResolved && DamageResult.BeforeDefense.Total()>0.)))
+                        QueueRoseLine(Hit,R.Training,DamageResult,&R);
                     if(auto* Shooter=Cast<AFPSGAMECharacter>(GetOwner()))
                     {
                         Shooter->NotifyConfirmedWeaponHit(Hit.GetActor(),Applied,&DamageResult,true,false);
@@ -223,9 +249,15 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
                     }
                 }
             }
-            if(!Unknown&&!R.bCosmeticOnly)ColdSteelCombat::OnHit(Hit,GetOwner(),R.Poison);
-            if(!Unknown&&RoundFX&&(!RiverFX||!RiverFX->IsSubmergedRiverbed(Hit)))RoundFX->OnImpact(Hit);
-            if(R.Training.bRicochet&&ShatterFX)
+            if(!R.bCosmeticOnly && !R.Training.bRicochet && !Unknown && !Hit.GetActor() && R.Training.ItemDefinition==TEXT("ue_ash12"))
+            {
+                if(!GetOwner()->HasAuthority())AColdSteelPlayerState::ForwardHit(GetOwner(),Hit,R.Damage,TravelDir,R.Training);
+                else if(auto* Solar=GetOwner()->FindComponentByClass<UASH12EclipseComponent>())
+                    Solar->Contact(R.Training.FireSequence,R.Training.ItemInstance,Hit,false);
+            }
+            if(!Unknown&&!R.bCosmeticOnly && (!bRoseChild || bRoseArrival))ColdSteelCombat::OnHit(Hit,GetOwner(),R.Poison);
+            if(!bRoseArrival&&!Unknown&&RoundFX&&(!RiverFX||!RiverFX->IsSubmergedRiverbed(Hit)))RoundFX->OnImpact(Hit);
+            if(R.Training.bRicochet&&!bRoseChild&&ShatterFX)
                 ShatterFX->Burst(Hit.ImpactPoint,Hit.ImpactNormal,EShatterBurst::Arrival);
             if(!R.bCosmeticOnly&&!R.Training.bRicochet&&HeadshotSound&&ColdSteelSkills::IsCriticalHit(Hit))UGameplayStatics::PlaySound2D(this,HeadshotSound,.630957f);
             // Penetrate targets, never walls. Each target takes damage once per round.
@@ -236,7 +268,14 @@ void UFPSBallisticsComponent::TickComponent(float Delta,ELevelTick Type,FActorCo
         if(!R.bRiverEntryPlayed&&RiverFX&&RiverFX->TryBulletCrossing(Start,Reached,R.Speed))R.bRiverEntryPlayed=true;
         if(R.Training.bRicochet)
         {
-            if(ShatterFX)ShatterFX->Trace(this,R.Id,Start,Reached,Stopped||R.Remaining<=Distance);
+            const bool bFinished=Stopped || R.Remaining-Distance<=KINDA_SMALL_NUMBER;
+            if(R.Training.bRoseLine)
+            {
+                if(bFinished)
+                    if(auto* Visual=GetOwner()->FindComponentByClass<UASH12EclipseComponent>())
+                        Visual->FinishRoseLineTrace(R.Id,R.LaunchOrigin,Reached,bRoseTargetHit?Hit.ImpactNormal:-TravelDir,bRoseTargetHit);
+            }
+            else if(ShatterFX)ShatterFX->Trace(this,R.Id,Start,Reached,bFinished);
         }
         else if(RoundFX&&R.bShowTracer)
             RoundFX->OnTracerSegment(R.Id,Start,Reached,R.bConverged,Unknown?&R.TracerMuzzle:nullptr);

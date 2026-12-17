@@ -5502,6 +5502,7 @@
       "model": "ASH12",
       "name": "ASH-12",
       "allowed": [
+        "body",
         "optic",
         "magazine",
         "muzzle",
@@ -5543,6 +5544,87 @@
         }
       ],
       "options": {
+        "body": [
+          {
+            "id": "false",
+            "name": "ASH-12 原厂枪身",
+            "appearance": "深灰缎面 · 原厂护木",
+            "description": "恢复 ASH-12 的标准枪身。",
+            "effects": [],
+            "stats": {},
+            "special_effects": []
+          },
+          {
+            "id": "ash12_eclipse_x_system",
+            "name": "蚀日 · ECLIPSE-X",
+            "mesh": "/Game/Weapons/ASH12/EclipseX_R3/SK_ASH12_EclipseX_Manny.SK_ASH12_EclipseX_Manny",
+            "appearance": "朱红叠甲 · 脉冲光环 · 琥珀灯窗",
+            "description": "普通命中为光环蓄能，按 V 切换爆弹模式。",
+            "effects": [
+              {
+                "text": "物理伤害+25%",
+                "benefit": 1
+              },
+              {
+                "text": "射程+25%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-20%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "physical_damage_mult": 1.25,
+              "range_mult": 1.25,
+              "recoil_mult": 0.8
+            },
+            "special_effects": [
+              "蓄能｜普通射击命中目标 15 发充满，换枪保留，能量不会衰减。",
+              "爆弹｜按 V 切换，满能量可发射 20 发。命中目标或硬表面时，在 2 米范围内额外造成单发伤害的 225%。",
+              "专属改造｜解锁蚀日托腮板和两款蚀日弹匣。后托保留，可更换 ASH-12 托腮板，仅限蚀日弹匣。"
+            ]
+          },
+          {
+            "id": "ash12_roseline_system",
+            "name": "蔷薇线 · ROSELINE",
+            "mesh": "/Game/Weapons/ASH12/RoseLine_R3/SK_ASH12_RoseLine_Manny.SK_ASH12_RoseLine_Manny",
+            "appearance": "雾粉陶瓷 · 乳白装甲 · 烟色树脂窗",
+            "description": "弱点暴击引发连锁跳弹，首次命中与首次击杀可补充弹匣。",
+            "effects": [
+              {
+                "text": "子弹伤害+15%",
+                "benefit": 1
+              },
+              {
+                "text": "射速+35%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-65%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定性+40%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "shot_damage_mult": 1.15,
+              "fire_interval_mult": 0.7407407407407407,
+              "recoil_mult": 0.35,
+              "stability_mult": 1.4
+            },
+            "special_effects": [
+              "回绽｜每次射击首次命中有 50% 概率补充 1 发。原弹和跳弹共享一次判定，未触发不再重试。",
+              "击杀返弹｜原弹或跳弹首次击杀时额外补充 3 发。每次射击合计最多补充 4 发，不超过弹匣上限。",
+              "蔷薇连锁｜弱点暴击后，向 10 米内随机敌人发射 1 颗跳弹。每跳重新索敌，最多弹射 2 次，不重复命中。",
+              "两次跳弹均继承首击防御前伤害的 100%，不随弹射次数或距离衰减。保留附魔与命中效果，可触发回绽，不再分裂。",
+              "一体式枪口｜安装时自动卸下原枪口改造，保留解锁。换下蔷薇线后可重新改造枪口。",
+              "专属改造｜解锁蔷薇托腮板和两款蔷薇弹匣。后托保留，可更换 ASH-12 托腮板，仅限蔷薇弹匣。"
+            ]
+          }
+        ],
         "optic": [
           {
             "id": "false",
@@ -5681,6 +5763,124 @@
               "ads_percent": 0.05
             },
             "special_effects": []
+          },
+          {
+            "id": "ash12_eclipse_magazine",
+            "name": "蚀日弹匣",
+            "description": "随蚀日枪身解锁并默认安装，容量 20 发。",
+            "appearance": "弧面黑甲 · 琥珀光窗",
+            "effects": [
+              {
+                "text": "物理伤害+5%",
+                "benefit": 1
+              },
+              {
+                "text": "护甲穿透+20%",
+                "benefit": 1
+              },
+              {
+                "text": "换弹时间+5%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "mag_delta": 0,
+              "physical_armor_penetration": 0.2,
+              "reload_mult": 1.05,
+              "empty_reload_mult": 1.05,
+              "physical_damage_mult": 1.05
+            },
+            "special_effects": [
+              "枪身限定｜仅适配蚀日 · ECLIPSE-X。"
+            ]
+          },
+          {
+            "id": "ash12_eclipse_long_magazine",
+            "name": "长蚀日弹匣",
+            "description": "随蚀日枪身解锁，容量 25 发。",
+            "appearance": "弧面黑甲 · 琥珀光窗",
+            "effects": [
+              {
+                "text": "物理伤害+5%",
+                "benefit": 1
+              },
+              {
+                "text": "弹容量+5",
+                "benefit": 1
+              },
+              {
+                "text": "护甲穿透+20%",
+                "benefit": 1
+              },
+              {
+                "text": "换弹时间+15%",
+                "benefit": -1
+              },
+              {
+                "text": "开镜耗时+5%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "mag_delta": 5,
+              "physical_armor_penetration": 0.2,
+              "reload_mult": 1.15,
+              "empty_reload_mult": 1.15,
+              "ads_percent": 0.05,
+              "physical_damage_mult": 1.05
+            },
+            "special_effects": [
+              "枪身限定｜仅适配蚀日 · ECLIPSE-X。"
+            ]
+          },
+          {
+            "id": "ash12_roseline_magazine",
+            "name": "蔷薇弹匣",
+            "mesh": "/Game/Weapons/ASH12/Signature_20261217/SM_ASH_Rose20.SM_ASH_Rose20",
+            "description": "蔷薇线默认弹匣，容量 20 发。",
+            "appearance": "瓷白外壳 · 石墨加强筋 · 玫瑰粉底板",
+            "effects": [
+              {
+                "text": "开镜耗时-10%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-10%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "mag_delta": 0,
+              "ads_percent": -0.1,
+              "recoil_mult": 0.9
+            },
+            "special_effects": [
+              "枪身限定｜随蔷薇线枪身解锁，仅适配蔷薇线 · ROSELINE。"
+            ]
+          },
+          {
+            "id": "ash12_roseline_long_magazine",
+            "name": "长蔷薇弹匣",
+            "mesh": "/Game/Weapons/ASH12/Signature_20261217/SM_ASH_Rose30.SM_ASH_Rose30",
+            "description": "蔷薇线专属加长弹匣，容量 30 发。",
+            "appearance": "瓷白外壳 · 石墨加强筋 · 玫瑰粉底板",
+            "effects": [
+              {
+                "text": "弹容量+10",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-10%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "mag_delta": 10,
+              "recoil_mult": 0.9
+            },
+            "special_effects": [
+              "枪身限定｜随蔷薇线枪身解锁，仅适配蔷薇线 · ROSELINE。"
+            ]
           }
         ],
         "muzzle": [
@@ -6047,6 +6247,59 @@
               "stability_mult": 1.15
             },
             "special_effects": []
+          },
+          {
+            "id": "ash12_eclipse_cheek",
+            "name": "蚀日托腮板",
+            "mesh": "/Game/Weapons/ASH12/Signature_20261217/SM_ASH_Pad_EX_EX.SM_ASH_Pad_EX_EX",
+            "description": "深色织纹缓冲垫与钛灰护边，侧面嵌入绯红识别条。",
+            "appearance": "石墨织纹 · 钛灰包边 · 深红嵌条",
+            "effects": [
+              {
+                "text": "枪械稳定性+20%",
+                "benefit": 1
+              },
+              {
+                "text": "后坐力-10%",
+                "benefit": 1
+              },
+              {
+                "text": "开镜耗时+5%",
+                "benefit": -1
+              }
+            ],
+            "stats": {
+              "stability_mult": 1.2,
+              "recoil_mult": 0.9,
+              "ads_percent": 0.05
+            },
+            "special_effects": [
+              "解锁方式｜随蚀日枪身解锁，可用于 ASH-12 的原厂及两款传说枪身。"
+            ]
+          },
+          {
+            "id": "ash12_roseline_cheek",
+            "name": "蔷薇托腮板",
+            "mesh": "/Game/Weapons/ASH12/Signature_20261217/SM_ASH_Pad_RL_RL.SM_ASH_Pad_RL_RL",
+            "description": "低轮廓软垫沿后托弧面收拢，保留蔷薇线的粉白拼接和嵌入式铆钉。",
+            "appearance": "蔷薇粉 · 珠白内衬 · 深色铆钉",
+            "effects": [
+              {
+                "text": "开镜耗时-8%",
+                "benefit": 1
+              },
+              {
+                "text": "枪械稳定性+10%",
+                "benefit": 1
+              }
+            ],
+            "stats": {
+              "stability_mult": 1.1,
+              "ads_percent": -0.08
+            },
+            "special_effects": [
+              "解锁方式｜随蔷薇线枪身解锁，可用于 ASH-12 的原厂及两款传说枪身。"
+            ]
           }
         ],
         "tactical": [

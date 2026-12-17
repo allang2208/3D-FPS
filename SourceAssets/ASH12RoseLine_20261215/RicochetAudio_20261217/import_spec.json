@@ -1,0 +1,62 @@
+{
+  "attenuations": {
+    "world": {
+      "destination_path": "/Game/Weapons/ASH12/RoseLineFX_20261216/RicochetC",
+      "name": "SA_RoseLine_Ricochet",
+      "inner_radius": 150,
+      "falloff_distance": 2450
+    }
+  },
+  "concurrencies": {
+    "owner": {
+      "destination_path": "/Game/Weapons/ASH12/RoseLineFX_20261216/RicochetC",
+      "name": "SC_RoseLine_Local",
+      "max_count": 4,
+      "resolution_rule": "STOP_OLDEST"
+    },
+    "world": {
+      "destination_path": "/Game/Weapons/ASH12/RoseLineFX_20261216/RicochetC",
+      "name": "SC_RoseLine_World",
+      "max_count": 8,
+      "resolution_rule": "STOP_FARTHEST_THEN_OLDEST"
+    }
+  },
+  "sounds": [
+    {
+      "destination_path": "/Game/Weapons/ASH12/RoseLineFX_20261216/RicochetC",
+      "asset_name": "S_RoseLine_Ricochet_C_01",
+      "wav_path": "SourceAssets/ASH12RoseLine_20261215/RicochetAudio_20261217/FinalMasters/S_RoseLine_Ricochet_C_01.wav",
+      "force_reimport": false,
+      "source_provenance": "SourceAssets/ASH12RoseLine_20261215/RicochetAudio_20261217/provenance.json | user selection C / 01",
+      "loading_behavior": "FORCE_INLINE",
+      "compression_type": "PCM",
+      "compression_quality": 100,
+      "looping": false,
+      "volume": 1
+    },
+    {
+      "destination_path": "/Game/Weapons/ASH12/RoseLineFX_20261216/RicochetC",
+      "asset_name": "S_RoseLine_Ricochet_C_02",
+      "wav_path": "SourceAssets/ASH12RoseLine_20261215/RicochetAudio_20261217/FinalMasters/S_RoseLine_Ricochet_C_02.wav",
+      "force_reimport": false,
+      "source_provenance": "SourceAssets/ASH12RoseLine_20261215/RicochetAudio_20261217/provenance.json | user selection C / 02",
+      "loading_behavior": "FORCE_INLINE",
+      "compression_type": "PCM",
+      "compression_quality": 100,
+      "looping": false,
+      "volume": 1
+    },
+    {
+      "destination_path": "/Game/Weapons/ASH12/RoseLineFX_20261216/RicochetC",
+      "asset_name": "S_RoseLine_Ricochet_C_03",
+      "wav_path": "SourceAssets/ASH12RoseLine_20261215/RicochetAudio_20261217/FinalMasters/S_RoseLine_Ricochet_C_03.wav",
+      "force_reimport": false,
+      "source_provenance": "SourceAssets/ASH12RoseLine_20261215/RicochetAudio_20261217/provenance.json | user selection C / 03",
+      "loading_behavior": "FORCE_INLINE",
+      "compression_type": "PCM",
+      "compression_quality": 100,
+      "looping": false,
+      "volume": 1
+    }
+  ]
+}

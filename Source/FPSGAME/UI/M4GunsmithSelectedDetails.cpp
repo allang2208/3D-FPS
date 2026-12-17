@@ -8,6 +8,8 @@
 #include "GunsmithUIStyle.h"
 #include "ColdSteelStatusModel.h"
 #include "../Weapons/GunsmithSystem.h"
+#include "../Weapons/IntegratedMuzzleRules.h"
+#include "../Weapons/ASH12Eclipse.h"
 #include "../Weapons/WeaponStatEvaluation.h"
 #include "../Weapons/Bow/BowStats.h"
 #include "../Weapons/MeleeWeaponStats.h"
@@ -34,6 +36,9 @@ bool UM4GunsmithWidget::IsCategoryAvailable(const FString& SlotKey) const
     // 只有工具工作台认它，且目录必须有等级条目（0 项＝Rail 隐藏该项）。
     if(SlotKey==TEXT("enhance"))return IsToolWorkbench()&&!ColdSteelToolEnhance::Levels().IsEmpty();
     const auto* Weapon = Model()->ModifiableWeapon(Model()->Definition());
+
+    if (SlotKey == TEXT("muzzle") && IntegratedMuzzleRules::LockReason(Model()->Definition(), Model()->Draft()))
+        return false;
     const auto* Options = Weapon ? Weapon->Options.Find(SlotKey) : nullptr;
     // M249 exposes its separated factory modules before common upgrades exist.
     if(Model()->Definition()==M249WeaponAssets::Definition)
@@ -142,8 +147,11 @@ void UM4GunsmithWidget::RefreshSelectedOption()
                 ?TEXT("当前双持：前握把增益不生效，减益仍生效；保留单手握姿。")
                 :TEXT("单持使用前握把支撑；双持时仅保留前握把的减益。"),12,GunsmithUI::Secondary)];
     WithoutPart.Remove(SelectedCategory);
-    const auto Before = Item?Gunsmith->CalculateItem(*Item,WithoutPart):Gunsmith->Calculate(Gunsmith->Definition(),WithoutPart);
-    const auto After = Item?Gunsmith->CalculateItem(*Item,Gunsmith->Draft()):Gunsmith->Calculate(Gunsmith->Definition(),Gunsmith->Draft());
+    const bool bASHPart=Gunsmith->Definition()==ASH12Eclipse::Weapon &&
+        (SelectedCategory==TEXT("body") || SelectedCategory==TEXT("magazine") || SelectedCategory==TEXT("stock"));
+    const auto Before = bASHPart?Gunsmith->Calculate(Gunsmith->Definition(),ComparisonParts(),false,&SelectedCategory):
+        Item?Gunsmith->CalculateItem(*Item,WithoutPart):Gunsmith->Calculate(Gunsmith->Definition(),WithoutPart);
+    const auto After = Item?Gunsmith->CalculateItem(*Item,ComparisonParts()):Gunsmith->Calculate(Gunsmith->Definition(),ComparisonParts());
     int32 RowCount = 0;
     TArray<FString> SpecialEffects=Option->SpecialEffects;
     auto AddEffect=[&](const FString& Text)
@@ -415,7 +423,10 @@ void UM4GunsmithWidget::RefreshSelectedOption()
     AddValue(ColdSteelWeaponText::EmptyReload,ColdSteelWeaponStats::Reload(Item,Profile,Before.EmptyReload),ColdSteelWeaponStats::Reload(Item,Profile,After.EmptyReload),2,TEXT(" s"),true,Ratio(Before.EmptyReload,After.EmptyReload));
     const double BeforeInterval=ColdSteelWeaponStats::Interval(Item,Profile,Before.Interval);
     const double AfterInterval=ColdSteelWeaponStats::Interval(Item,Profile,After.Interval);
-    AddValue(After.BurstCount>1?TEXT("组内射击间隔"):TEXT("射击间隔"),BeforeInterval*1000,AfterInterval*1000,0,TEXT(" ms"),true,Ratio(Before.Interval,After.Interval));
+    if((Option->Id==ASH12Eclipse::RoseId) && BeforeInterval>0. && AfterInterval>0.)
+        AddValue(TEXT("射速"),60./BeforeInterval,60./AfterInterval,0,TEXT(" /min"),false,Ratio(AfterInterval,BeforeInterval));
+    else
+        AddValue(After.BurstCount>1?TEXT("组内射击间隔"):TEXT("射击间隔"),BeforeInterval*1000,AfterInterval*1000,0,TEXT(" ms"),true,Ratio(Before.Interval,After.Interval));
     if(After.BurstCount>1)
     {
         const double BeforeDelay=ColdSteelWeaponStats::Interval(Item,Profile,Before.BurstDelay);

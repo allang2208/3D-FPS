@@ -6,6 +6,8 @@
 #include "../Weapons/A762Amethyst.h"
 #include "../Weapons/M4EnergyAccelerator.h"
 #include "../Weapons/M4EnergyAcceleratorComponent.h"
+#include "../Weapons/ASH12EclipseComponent.h"
+#include "../Weapons/ASH12Eclipse.h"
 #include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/HK416HeavyHydraulicComponent.h"
@@ -296,6 +298,8 @@ FColdSteelSkillShot ColdSteelSkills::Snapshot(AActor* Shooter,const FColdSteelIt
                         &&Installed.FindRef(A762Amethyst::Slot)==A762Amethyst::Id;
                     Shot.bM4EnergyAccelerator=M4EnergyAccelerator::IsInstalledParts(I->Definition,Installed);
                     Shot.bM16DawnVerdict=M16DawnVerdict::IsInstalledParts(I->Definition,Installed);
+                    Shot.bRoseLine=ASH12Eclipse::IsRose(I->Definition,Installed);
+                    if(Shot.bRoseLine)Shot.BulletSpeedCM=Stats.Speed*100.f;
                     Shot.ArmorPenetration=FMath::Clamp(Shot.ArmorPenetration+float(Stats.FirearmArmorPenetration),0.f,1.f);
                     if(HK416HeavyHydraulic::IsInstalledParts(I->Definition,Installed))
                         Shot.ArmorPenetration=FMath::Clamp(Shot.ArmorPenetration+UHK416HeavyHydraulicComponent::ArmorPenetrationBonusFor(Shooter),0.f,1.f);
@@ -435,10 +439,24 @@ float ColdSteelSkills::ApplyHit(AActor* Shooter,const FHitResult& Hit,float Dama
     {
         // Detached restraint health is not a full monster contact. This also
         // keeps delayed/invalid part reports out of torso damage and procs.
+        auto* Solar=Shot.ItemDefinition==TEXT("ue_ash12") && !Shot.bMelee && !Shot.bMeleeStrike &&
+            !Shot.bRicochet && Shooter && Shooter->HasAuthority()?Shooter->FindComponentByClass<UASH12EclipseComponent>():nullptr;
+        const bool bSolarTarget=Solar && UASH12EclipseComponent::IsTarget(Hit.GetActor());
         if(ABoundCongregate::IsTentaclePart(Hit))
-            return M->ApplySkillWeaponHit(Shooter,Hit,Damage,Direction,Shot,Result);
+        {
+            const float PartApplied=M->ApplySkillWeaponHit(Shooter,Hit,Damage,Direction,Shot,Result);
+            if(Solar)Solar->Contact(Shot.FireSequence,Shot.ItemInstance,Hit,PartApplied>0.f);
+            return PartApplied;
+        }
         // Capture eligibility before the original victim dies. This common fired-shot
         // path covers flying, hitscan, blocked-muzzle and either dual-wield hand.
+        // Capture eligibility before TakeDamage can destroy the target or change its weak point.
+        auto* RoseShooter=Shot.bRoseLine && Shooter->HasAuthority() && Shot.ItemDefinition==ASH12Eclipse::Weapon
+            && !Shot.bMelee && !Shot.bMeleeStrike && Shot.AttackMeta==0 && !Shot.ItemInstance.IsEmpty()
+            ? Cast<AFPSGAMECharacter>(Shooter) : nullptr;
+        const bool bRoseContact=RoseShooter && (UFPSBallisticsComponent::IsShatterEnemy(Hit.GetActor(),Shooter)
+            || (IsValid(Hit.GetActor()) && Hit.GetActor()->IsA<AFPSPracticeTarget>()));
+        const bool bRoseWeakPoint=bRoseContact && !Shot.bRicochet && ColdSteelSkills::IsCriticalHit(Hit);
         const bool bShatter=Shooter->HasAuthority()&&!Shot.bRicochet&&Shot.ShatterRadiusCM>0.f
             &&UFPSBallisticsComponent::IsShatterEnemy(Hit.GetActor(),Shooter);
         FWeaponDamageResult Receipt;
@@ -509,6 +527,23 @@ float ColdSteelSkills::ApplyHit(AActor* Shooter,const FHitResult& Hit,float Dama
         const FVector LastVictimLocation=(RedRidgeShooter||EMRailShooter||Shot.bM16DawnVerdict)&&Hit.GetActor()?Hit.GetActor()->GetActorLocation():FVector::ZeroVector;
         FWeaponDamageResult& Contact=Result?*Result:Receipt;
         const float Applied=M->ApplySkillWeaponHit(Shooter,Hit,EffectiveDamage,Direction,EffectiveShot,&Contact,PairedHeavy);
+        if(Solar)Solar->Contact(Shot.FireSequence,Shot.ItemInstance,Hit,bSolarTarget && (Applied>0.f || Contact.bKilled));
+        // A resolved contact can be fully absorbed by armor.
+        if(bRoseContact && (Applied>0.f || Contact.bKilled || (Contact.bResolved && Contact.BeforeDefense.Total()>0.)))
+        {
+            auto* RoseLedger=RoseShooter->FindComponentByClass<UASH12EclipseComponent>();
+            const int32 Reward=RoseLedger?RoseLedger->ClaimRoseLineRounds(Shot,Contact.bKilled):0;
+            if(Reward && RoseShooter->GetActiveWeaponInstance()==Shot.ItemInstance)
+            {
+                if(RoseShooter->IsLocallyControlled())
+                    M->AddRoseLineRounds(RoseShooter,Shot.ItemInstance,Reward);
+                else if(auto* PS=RoseShooter->GetPlayerState<AColdSteelPlayerState>())
+                    PS->CreditRoseLineRounds(RoseShooter,Shot.ItemInstance,Reward);
+            }
+            if(bRoseWeakPoint && Contact.bCritical)
+                if(auto* Flight=Shot.BulletSource.IsValid()?Shot.BulletSource.Get():Shooter->FindComponentByClass<UFPSBallisticsComponent>())
+                    Flight->QueueRoseLine(Hit,Shot,Contact);
+        }
         if(RedRidgeShooter&&Contact.bCritical&&Contact.bKilled)
         {
             AActor* Victim=Hit.GetActor();

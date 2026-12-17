@@ -1,0 +1,31 @@
+--- a/Source/FPSGAME/UI/ArtisanRefitProjection.cpp
++++ b/Source/FPSGAME/UI/ArtisanRefitProjection.cpp
+@@ -4,4 +4,5 @@
+ #include "../Weapons/GunsmithSystem.h"
+ #include "../Weapons/M16DawnVerdict.h"
++#include "../Weapons/ASH12Eclipse.h"
+ #include "../Weapons/M16AstralOrrery.h"
+ #include "Components/SceneCaptureComponent2D.h"
+@@ -275,4 +276,22 @@
+                 Anchor=Mid+Axis*ArtisanCallouts::RadiusAlong(*Root,Axis)*U+
+                     Up*ArtisanCallouts::RadiusAlong(*Root,Up)*(Staff?0.:UV.Y);
++            }
++        }
++        // Anchor the body card to the R3 artwork. Use the preview copy's current
++        // transforms so the callout follows the ring during both orbit and zoom.
++        if(Card.Key==ASH12Eclipse::Slot && UI.Model() && UI.Model()->Definition()==ASH12Eclipse::Weapon)
++        {
++            for(const auto& Weak:UI.Capture->ShowOnlyComponents)
++            {
++                const auto* Rifle=Cast<USkeletalMeshComponent>(Weak.Get());
++                if(!Rifle || !Rifle->IsVisible() || !ASH12Eclipse::CustomOn(Rifle))continue;
++                const FTransform Rear=Rifle->GetSocketTransform(TEXT("WPN_RearSight"));
++                const FVector AxisX=Rifle->GetSocketLocation(TEXT("WPN_FrontSight"))-Rear.GetLocation();
++                const FQuat ArtFrame=FRotationMatrix::MakeFromXZ(AxisX,Rear.GetRotation().GetAxisZ()).ToQuat();
++                // Same illustration-space centre as the left and right lens assemblies.
++                const FVector Detail=ASH12Eclipse::RoseOn(Rifle)?FVector(-10.7,0.,-9.25):FVector((785.-959.)/15.5,0.,(129.-294.)/17.5);
++                Anchor=Rear.GetLocation()+ArtFrame.RotateVector(Detail)*Rifle->GetComponentScale().GetAbsMax();
++                Card.Source=ESource::Model;
++                break;
+             }
+         }

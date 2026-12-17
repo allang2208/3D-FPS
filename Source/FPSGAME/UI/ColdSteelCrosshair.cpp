@@ -10,6 +10,7 @@
 #include "../Weapons/StarMarrowComponent.h"
 #include "../Weapons/Bow/BowWeaponComponent.h"
 #include "../Weapons/Bow/BowStats.h"
+#include "../Weapons/ASH12EclipseComponent.h"
 #include "../Skills/FPSElectricMagicComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Rendering/DrawElements.h"
@@ -262,6 +263,35 @@ int32 UColdSteelHUDWidget::NativePaint(const FPaintArgs& Args,const FGeometry& G
     // the crosshair, but never the owner's draw timing cue.
     if(bBow&&!Character->IsTraversing())
         Result=PaintBowRhythm(*Bow,Geometry,Elements,Result+2,Style,1.f/ColdSteelUI::PixelScale(this));
+    if(!bBow && Character->HasInventoryWeapon() && !Character->IsTraversing() && Character->bUseASH12)
+        if(const auto* Solar=Character->FindComponentByClass<UASH12EclipseComponent>();Solar && Solar->Selected())
+        {
+            const float Energy=Solar->Fraction();
+            const float W=80.f*Scale,H=FMath::Max(3.f,4.f*Scale),Gap=FMath::Max(1.f,.8f*Scale);
+            const FVector2D Start(Center.X-W*.5f,Center.Y+30.f*Scale);
+            const FLinearColor Tint=Style.GetColorAndOpacityTint();
+            const auto* Brush=FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
+            auto Rect=[&](float X,float Y,float Width,float Height,FLinearColor Color)
+            {
+                if(Width<=0.f)return;
+                FSlateDrawElement::MakeBox(Elements,Result,Geometry.ToPaintGeometry(FVector2D(Width,Height),
+                    FSlateLayoutTransform(Start+FVector2D(X,Y))),Brush,ESlateDrawEffect::None,Color*Tint);
+            };
+            ++Result;
+            Rect(-Gap,-Gap,W+2*Gap,H+2*Gap,FLinearColor(.009f,.005f,.008f,.86f));
+            ++Result;
+            Rect(0,0,W,H,FLinearColor(.19f,.038f,.024f,.62f));
+            ++Result;
+            const FLinearColor Fill=Energy>=1.f?FLinearColor(1.f,.59f,.22f):
+                Solar->Explosive()?FLinearColor(1.f,.15f,.025f):FLinearColor(.94f,.036f,.024f);
+            Rect(0,0,W*Energy,H,Fill);
+            ++Result;
+            Rect(0,0,W*Energy,Gap,FLinearColor(1.f,.77f,.55f,.62f));
+            ++Result;
+            const int32 Count=Solar->Explosive()?20:15;
+            for(int32 I=1;I<Count;++I)
+                Rect(W*I/Count-Gap*.5f,0,Gap,H,FLinearColor(.018f,.005f,.003f,I%5==0?.95f:.55f));
+        }
     if(Character->IsTraversing() || (bBow ? !Bow->ShouldShowCrosshair() : !Character->HasInventoryWeapon()&&!Character->HasOffhandPistol()))return Result+2;
     const bool bKVScope=Character->GetGunsmithOpticVariant()==KVScopeAssets::Id;
     // Lightweight single-camera performance scope mode (fps.Scope.Mode=1): draw a clean

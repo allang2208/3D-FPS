@@ -9,6 +9,7 @@
 #include "../Weapons/M4FrostArcane.h"
 #include "../Weapons/HK416SilentHunter.h"
 #include "../Weapons/M16DawnVerdict.h"
+#include "../Weapons/ASH12Eclipse.h"
 #include "../Weapons/M16AstralOrrery.h"
 #include "../Weapons/M16AstralOrreryComponent.h"
 #include "Engine/GameInstance.h"
@@ -51,6 +52,7 @@ void UM4GunsmithWidget::SetStandaloneItem(const FColdSteelItem& Item)
     A762EMRail::Apply(Rig->AKMViewmodel,Parts.FindRef(A762EMRail::Slot));
     M4FrostArcane::Apply(Rig->AKMViewmodel,Parts.FindRef(M4FrostArcane::Slot));
     HK416SilentHunter::Apply(Rig->AKMViewmodel,Parts.FindRef(HK416SilentHunter::Slot));
+    if(Item.Definition==ASH12Eclipse::Weapon)ASH12Eclipse::Apply(Rig->AKMViewmodel,Parts);
     M16DawnVerdict::Apply(Rig->AKMViewmodel,Parts.FindRef(M16DawnVerdict::Slot));
     if(auto* Astral=Rig->FindComponentByClass<UM16AstralOrreryComponent>())
         Astral->SyncPreviewRings(M16AstralOrrery::InstalledOn(Rig->AKMViewmodel));

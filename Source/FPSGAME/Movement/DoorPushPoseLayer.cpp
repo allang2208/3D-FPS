@@ -1,6 +1,7 @@
 #include "DoorPushPoseLayer.h"
 #include "DoorPushAuthored20261002.h"
 #include "../Weapons/ASH12WeaponAssets.h"
+#include "../Weapons/ASH12Eclipse.h"
 #include "Camera/CameraComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -95,7 +96,7 @@ bool FDoorPushPoseLayer::Capture(USkeletalMeshComponent& Mesh,const USkeletalMes
     // complete authored chain, including the wrist, digits and twist helpers,
     // while retaining this mesh's native translations, scales and binding.
     const bool bASH12=
-        RigPath==ASH12WeaponAssets::MeshPath||
+        RigPath==ASH12WeaponAssets::MeshPath||RigPath==ASH12Eclipse::MeshPath||RigPath==ASH12Eclipse::RosePath||
         RigPath.StartsWith(TEXT("/Game/Characters/ModularOutfit20260924/BarePalmV7/ASH12/"));
     const bool bUseAuthoredLocals=bNative||bM16||bASH12;
     const FQuat PalmAlign=bUseAuthoredLocals?FQuat::Identity:

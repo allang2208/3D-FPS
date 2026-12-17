@@ -23,6 +23,7 @@
 #include "M4EnergyAccelerator.h"
 #include "QBZ191Attachments.h"
 #include "ASH12WeaponAssets.h"
+#include "ASH12Eclipse.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Rendering/SkeletalMeshRenderData.h"
@@ -78,6 +79,7 @@ FTransform ASHCheekRestMount(const USkeletalMesh* Asset)
     const FVector Forward=(Bone(TEXT("WPN_FrontSight")).GetLocation()-Rear.GetLocation()).GetSafeNormal();
     const FQuat Rotation=FRotationMatrix::MakeFromXZ(Forward,Rear.GetRotation().GetAxisZ()).ToQuat();
     // Author pivot in ASH's actual rail frame; Blender lateral Y reflects in FBX.
+    // All profiles are fitted in the same rail frame. The selected mesh carries its own saddle.
     const FTransform Mount(Rotation,Rear.GetLocation()+Rotation.RotateVector(FVector(-22.4f,-.02f,-6.5f)));
     return Mount.GetRelativeTransform(Root);
 }
@@ -209,7 +211,14 @@ void AFPSGAMECharacter::SetGunsmithStock(const FString& Variant)
     const bool Core=Variant==TEXT("core_stock");
     const bool Falcon=AKM&&AKMBlackFalcon::InstalledOn(Rifle);
     const bool Tactical=Variant==TEXT("tactical_telescopic") || (Falcon&&AKMBlackFalcon::IsFactoryOption(Variant));
-    const bool CheekRest=bUseASH12&&Variant==TEXT("ash12_cheek_rest");
+    FString ASHPadPath;
+    if(bUseASH12)
+    {
+        const FString Shell=ASH12Eclipse::RoseOn(AKMViewmodel)?ASH12Eclipse::RoseId:
+            ASH12Eclipse::InstalledOn(AKMViewmodel)?ASH12Eclipse::Id:TEXT("");
+        ASHPadPath=ASH12Eclipse::PadPath(Shell,ASH12Eclipse::IsPad(Variant)?Variant:FString(ASH12Eclipse::MatchingPad(Shell)));
+    }
+    const bool CheekRest=!ASHPadPath.IsEmpty();
     const bool Stock416=Variant==HK416WeaponAssets::StockPart&&AR416Furniture::Supports(ActiveInventoryWeaponDefinition);
     const bool EnergyStock=Variant==M4EnergyAccelerator::StockId&&bUsingM4Infima;
     const bool Enabled=(Stock416||EnergyStock||CheekRest||(!bUseASH12&&(Variant==TEXT("skeleton")||QR||Core||Tactical)&&(bUsingM4Infima||AKM||bUseQBZ191||A762||PKM||SVD||LMG201)))&&bInventoryWeaponReady;
@@ -233,7 +242,7 @@ void AFPSGAMECharacter::SetGunsmithStock(const FString& Variant)
             if(const TCHAR* PlateFree=AKMRedRidge::PlateFreeStockPath(Variant))StockPath=PlateFree;
         }
         if(ShiftFactoryWood)StockPath=AKMRedRidge::FactoryStockPath;
-        auto* StockMesh=LoadObject<UStaticMesh>(nullptr,EnergyStock?M4EnergyAccelerator::StockMeshPath:Stock416?*AR416Furniture::MeshPath(ActiveInventoryWeaponDefinition,Variant):LMG201?*LMG201Attachments::MeshPath(Variant):SVD?*SVDAttachments::MeshPath(Variant):PKM?*PKMAttachments::MeshPath(Variant):A762?*A762Attachments::MeshPath(Variant):bUseM16?*M16Attachments::MeshPath(Variant):CheekRest?ASH12WeaponAssets::CheekRestMeshPath:(bUseQBZ191?*QBZ191Attachments::MeshPath(Variant):StockPath));
+        auto* StockMesh=LoadObject<UStaticMesh>(nullptr,EnergyStock?M4EnergyAccelerator::StockMeshPath:Stock416?*AR416Furniture::MeshPath(ActiveInventoryWeaponDefinition,Variant):LMG201?*LMG201Attachments::MeshPath(Variant):SVD?*SVDAttachments::MeshPath(Variant):PKM?*PKMAttachments::MeshPath(Variant):A762?*A762Attachments::MeshPath(Variant):bUseM16?*M16Attachments::MeshPath(Variant):CheekRest?*ASHPadPath:(bUseQBZ191?*QBZ191Attachments::MeshPath(Variant):StockPath));
         if(!StockMesh){UE_LOG(LogTemp,Error,TEXT("SKELETON_STOCK: mesh missing"));return;}
         if(!StockAttachment)
         {
@@ -249,7 +258,7 @@ void AFPSGAMECharacter::SetGunsmithStock(const FString& Variant)
         // Each receiver was measured in root space; the shared stock keeps physical size.
         StockMount=(Stock416||EnergyStock||bUseM16||bUseQBZ191||A762||PKM||SVD||LMG201)?FTransform(FQuat::Identity,FVector::ZeroVector,FVector(.01f)):
             FTransform(FQuat(FVector::UpVector,-PI*.5f),AKM?FVector(.0008f,-.083f,.035f):FVector(0,-.0385f,.0725f),FVector(.01f));
-        if(EnergyStock)
+        if(EnergyStock || CheekRest)
         {
             StockAttachment->AttachToComponent(Rifle,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_root"));
             StockAttachment->SetFirstPersonPrimitiveType(Rifle->FirstPersonPrimitiveType);
@@ -283,6 +292,25 @@ bool AFPSGAMECharacter::ValidateStockAttachment() const
     auto* Rifle=AKMViewmodel.Get();const auto* Asset=Rifle?Rifle->GetSkeletalMeshAsset():nullptr;if(!Asset)return false;
     const bool VisibleStock=HasSkeletonStock()||(StockAttachment&&StockAttachment->IsVisible()
         &&StockAttachment->GetStaticMesh()&&StockAttachment->GetStaticMesh()->GetPathName()==AKMRedRidge::FactoryStockPath);
+    if(ASH12Eclipse::Matches(Rifle))
+    {
+        // A cheek pad adds to the original stock. The old integrated pads must stay hidden.
+        for(int32 M=0;M<Asset->GetMaterials().Num();++M)
+        {
+            const FName Name=Asset->GetMaterials()[M].MaterialSlotName;
+            if((Name==TEXT("EX_Pad") || Name==TEXT("RL_CheekPad")) && Rifle->IsMaterialSectionShown(M,0))return false;
+            if(Name==TEXT("RL_FactoryStock") && !Rifle->IsMaterialSectionShown(M,0))return false;
+        }
+        if(!VisibleStock)return !ASH12Eclipse::CustomOn(Rifle) && !bSkeletonStock;
+        if(!StockAttachment->GetStaticMesh() || StockAttachment->GetAttachParent()!=Rifle ||
+            StockAttachment->GetAttachSocketName()!=TEXT("WPN_root"))return false;
+        const FString Body=ASH12Eclipse::RoseOn(Rifle)?ASH12Eclipse::RoseId:ASH12Eclipse::InstalledOn(Rifle)?ASH12Eclipse::Id:TEXT("");
+        const FString Path=StockAttachment->GetStaticMesh()->GetPathName();
+        if(Path!=ASH12Eclipse::PadPath(Body,ASH12Eclipse::FactoryPad) &&
+            Path!=ASH12Eclipse::PadPath(Body,ASH12Eclipse::EclipsePad) &&
+            Path!=ASH12Eclipse::PadPath(Body,ASH12Eclipse::RosePad))return false;
+        return StockAttachment->GetRelativeTransform().Equals(ASHCheekRestMount(Asset),.0001f);
+    }
     bool Found=false;
     for(int32 M=0;M<Asset->GetMaterials().Num();++M)if(IsFactoryStock(Asset->GetMaterials()[M].MaterialSlotName.ToString()))
     {Found=true;if(Rifle->IsMaterialSectionShown(M,0)==VisibleStock)return false;}

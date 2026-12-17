@@ -11,6 +11,8 @@
 #include "Weapons/A762EMRail.h"
 #include "Weapons/A762Amethyst.h"
 #include "Weapons/A762AmethystComponent.h"
+#include "Weapons/ASH12EclipseComponent.h"
+#include "Weapons/ASH12Eclipse.h"
 #include "Weapons/AKMGunShieldComponent.h"
 #include "Weapons/FPSMeleeLightningComponent.h"
 #include "Weapons/LMGStabilityGrip.h"
@@ -80,12 +82,27 @@ void AFPSGAMECharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 
 void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FString>& Parts)
 {
-    if(bWeaponVisualPartsApplied && AppliedWeaponVisualParts.OrderIndependentCompareEqual(Parts))return;
+    const bool bASH = bUseASH12 && bInventoryWeaponReady;
+    const auto HasASHBody = [&]()
+    {
+        const FString Body=Parts.FindRef(ASH12Eclipse::Slot);
+        if(Body==ASH12Eclipse::RoseId)return ASH12Eclipse::RoseOn(AKMViewmodel);
+        if(Body==ASH12Eclipse::Id)return ASH12Eclipse::InstalledOn(AKMViewmodel);
+        return !ASH12Eclipse::CustomOn(AKMViewmodel);
+    };
+    const bool bRepairASH = bASH && bWeaponVisualPartsApplied && !HasASHBody();
+    if(!bRepairASH && bWeaponVisualPartsApplied && AppliedWeaponVisualParts.OrderIndependentCompareEqual(Parts))return;
     const auto Changed=[&](const TCHAR* Slot)
     {
-        return !bWeaponVisualPartsApplied || Parts.FindRef(Slot)!=AppliedWeaponVisualParts.FindRef(Slot);
+        return bRepairASH || !bWeaponVisualPartsApplied || Parts.FindRef(Slot)!=AppliedWeaponVisualParts.FindRef(Slot);
     };
     const bool bBodyChanged=Changed(AKMRedRidge::Slot);
+    const bool bASHMountsChanged=bASH && bBodyChanged;
+    if(bASH)
+    {
+        ASH12Eclipse::Apply(AKMViewmodel,Parts);
+        if(auto* Solar=FindComponentByClass<UASH12EclipseComponent>())Solar->RefreshLight();
+    }
     const bool bAkmMountsChanged=bBodyChanged && ActiveInventoryWeaponDefinition==AKMRedRidge::Weapon;
     if(bBodyChanged)
     {
@@ -104,16 +121,16 @@ void AFPSGAMECharacter::ApplyWeaponAttachmentPresentation(const TMap<FString,FSt
         }
     }
     if(bAkmMountsChanged)bSightCalibrated=false;
-    if(bAkmMountsChanged || Changed(TEXT("optic")))SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));
-    if(Changed(TEXT("magazine")))SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));
-    if(bAkmMountsChanged||Changed(TEXT("muzzle")))SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));
-    if(bAkmMountsChanged||Changed(IsM24Weapon()?TEXT("body"):TEXT("underbarrel")))SetGunsmithHandstop(Parts.FindRef(IsM24Weapon()?TEXT("body"):TEXT("underbarrel")));
+    if(bASHMountsChanged||bAkmMountsChanged || Changed(TEXT("optic")))SetGunsmithOpticVariant(Parts.FindRef(TEXT("optic")));
+    if(bASHMountsChanged||Changed(TEXT("magazine")))SetGunsmithMagazineAttachment(Parts.FindRef(TEXT("magazine")));
+    if(bASHMountsChanged||bAkmMountsChanged||Changed(TEXT("muzzle")))SetGunsmithMuzzle(Parts.FindRef(TEXT("muzzle")));
+    if(bASHMountsChanged||bAkmMountsChanged||Changed(IsM24Weapon()?TEXT("body"):TEXT("underbarrel")))SetGunsmithHandstop(Parts.FindRef(IsM24Weapon()?TEXT("body"):TEXT("underbarrel")));
     if(Changed(TEXT("bipod")))SetGunsmithBipod(Parts.FindRef(TEXT("bipod")));
     if(IsM24Weapon()&&Changed(TEXT("bolt")))M24Attachments::SetBoltMaterial(AKMViewmodel,Parts.FindRef(TEXT("bolt")));
-    if(bAkmMountsChanged||Changed(TEXT("stock"))||(IsM24Weapon()&&bBodyChanged))SetGunsmithStock(Parts.FindRef(TEXT("stock")));
+    if(bASHMountsChanged||bAkmMountsChanged||Changed(TEXT("stock"))||(IsM24Weapon()&&bBodyChanged))SetGunsmithStock(Parts.FindRef(TEXT("stock")));
     if(bAkmMountsChanged||Changed(TEXT("reargrip"))||Changed(TEXT("grip_body"))||(IsM24Weapon()&&(Changed(TEXT("stock"))||Changed(TEXT("body")))))SetGunsmithRearGrip(Parts.FindRef(TEXT("reargrip")),nullptr,Parts.FindRef(TEXT("grip_body")));
     // AKM rail seats follow its body (modern chassis rails vs factory handguard).
-    if(Changed(TEXT("tactical"))||Changed(TEXT("tactical_secondary"))||bAkmMountsChanged||(IsM24Weapon()&&Changed(TEXT("body"))))SetGunsmithTactical(Parts.FindRef(TEXT("tactical")),Parts.FindRef(TEXT("tactical_secondary")));
+    if(bASHMountsChanged||Changed(TEXT("tactical"))||Changed(TEXT("tactical_secondary"))||bAkmMountsChanged||(IsM24Weapon()&&Changed(TEXT("body"))))SetGunsmithTactical(Parts.FindRef(TEXT("tactical")),Parts.FindRef(TEXT("tactical_secondary")));
     if(Changed(TEXT("reload_device")))SetSuper90Speedloader(IsTubeShotgunWeapon()&&Parts.FindRef(TEXT("reload_device"))==Super90SpeedloaderAssets::Id);
     if(AKMViewmodel)
     {
@@ -259,11 +276,13 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
     bSelectableAutoTrigger=false;bAutomaticTrigger=false;bAttachmentLocksSemiAuto=false;
     BurstShotCount=1;BurstRecoverySeconds=0.f;
     ReloadDuration=Defaults->ReloadDuration;EmptyReloadDuration=Defaults->EmptyReloadDuration;
+    bool bEclipseBody=false;
     const bool HadStabilityGrip = bStabilityGripInstalled;
     bStabilityGripInstalled = false;
     if(auto* Gunsmith=GetGameInstance()->GetSubsystem<UGunsmithSystem>())
     {
         const auto Parts=I?Gunsmith->Installed(*I):FGunsmithParts();
+        bEclipseBody=I && ASH12Eclipse::IsSelected(I->Definition,Parts);
         bStabilityGripInstalled = I && LMGStabilityGrip::Supports(I->Definition)
             && Parts.FindRef(TEXT("underbarrel")) == LMGStabilityGrip::Id;
         // Ballistics use the committed equipment, never the local workbench's
@@ -309,6 +328,8 @@ void AFPSGAMECharacter::ApplyColdSteelProfile(UColdSteelStatusModel* Profile)
     }
     if(!ChangedWeapon && !WasDual && (PreviousSelectable!=bSelectableAutoTrigger || PreviousAutomatic!=bAutomaticTrigger || PreviouslyLocked!=bAttachmentLocksSemiAuto))
         bFireHeld=bPistolShotPending=false;
+    if(auto* Solar=FindComponentByClass<UASH12EclipseComponent>())
+        Solar->Equip(bEclipseBody?I->InstanceId:FString());
     // Rebuild from weapon/attachment values on each publication; never compound
     // the passive bonus into the previous duration. Active action clocks stay fixed.
     ReloadDuration=ColdSteelWeaponStats::Reload(I,Profile,ReloadDuration);

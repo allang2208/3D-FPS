@@ -58,7 +58,7 @@ FWeaponDamageParts ColdSteelWeaponStats::DamageParts(const FColdSteelItem& Item,
     auto Parts=DamageParts(Item,Model,Firearm.Damage);
     Parts.BasePhysical*=Firearm.FirearmPhysicalDamageMultiplier;
     Parts.AddedPhysical*=Firearm.FirearmPhysicalDamageMultiplier;
-    return Parts;
+    return Parts.Scaled(Firearm.FirearmShotDamageMultiplier);
 }
 
 FWeaponDamageParts ColdSteelWeaponStats::DamageParts(const FColdSteelItem& Item,const UColdSteelStatusModel* Model,double Base)

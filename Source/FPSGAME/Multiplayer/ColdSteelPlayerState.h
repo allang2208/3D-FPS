@@ -231,6 +231,8 @@ public:
     UFUNCTION(Server,Reliable) void ServerCancelConsumableUse(FGuid UseId);
     bool HasAuthorityConsumableReservation(const APawn* Pawn) const;
     UFUNCTION(Server,Reliable) void ServerRememberGenericLaunch(APawn* SourcePawn,const FString& Instance,uint32 Sequence,int32 Rounds);
+    void CreditRoseLineRounds(AFPSGAMECharacter* Shooter,const FString& Instance,int32 Rounds);
+    UFUNCTION(Client,Reliable) void ClientRoseLineRounds(AFPSGAMECharacter* Shooter,const FString& Instance,int32 Rounds);
     bool IsGenericFirearm(const FColdSteelItem& Item) const;
     double FastestAuthorityFireInterval(const AFPSGAMECharacter* Pawn) const;
     void RecordAuthorityShotRecovery(APawn* Pawn,double Seconds);
@@ -740,6 +742,7 @@ private:
         int32 Magazine=-1;
         double ReloadReadyAt=0.,LastClientTime=-1.,LastServerAt=-1.;
         uint32 LastSequence=0;
+        TSet<uint32> AccountedFireSequences;
         TMap<uint32,float> CriticalRolls;
     };
     TMap<FString,FServerGunLedger> ServerGunLedgers;

@@ -16,6 +16,8 @@
 #include "WeaponArmIdleHandoffNode.h"
 #include "M24BipodBoltStabilizeNode.h"
 #include "Super90SupportArmNode.h"
+#include "ASH12EclipseHandFit.h"
+#include "ASH12RoseLineHandFit.h"
 #include "RifleFireSelectorNode.h"
 
 // Apply cartridge visibility after blending so a partially loaded cylinder
@@ -166,6 +168,8 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
     FSteelGauntletPoseNode SteelGauntletPose;
     FRifleFireSelectorNode RifleFireSelector;
     FSuper90SupportArmNode Super90SupportArm;
+    FEclipseHandFitNode EclipseHands;
+    FRoseLineHandFitNode RoseLineHands;
     FLoneLeftHandMirrorNode LoneLeftHandMirror;
     // GripLayer56: one layer per channel, before the channels are blended.
     FGripPoseLayerNode IdleGrip, SprintGrip, AimGrip, ActionGrip;
@@ -201,14 +205,16 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
         SteelGauntletPose.Source.SetLinkNode(&DualAim);
         RifleFireSelector.Source.SetLinkNode(&SteelGauntletPose);
         Super90SupportArm.Source.SetLinkNode(&RifleFireSelector);
-        LoneLeftHandMirror.Source.SetLinkNode(&Super90SupportArm);
+        EclipseHands.Source.SetLinkNode(&Super90SupportArm);
+        RoseLineHands.Source.SetLinkNode(&EclipseHands);
+        LoneLeftHandMirror.Source.SetLinkNode(&RoseLineHands);
     }
 
     virtual FAnimNode_Base* GetCustomRootNode() override { return &LoneLeftHandMirror; }
     virtual void GetCustomNodes(TArray<FAnimNode_Base*>& Nodes) override
     {
         Nodes.Append({&Idle, &Sprint, &SprintLoop, &SprintMotionBlend, &SprintBlend, &Aim, &Action, &AimBlend, &ActionBlend, &M24BipodBoltStabilize, &CartridgePose, &DualAimReference, &DualAimReferenceProfile, &DualAim, &SteelGauntletPose, &RifleFireSelector, &Super90SupportArm, &LoneLeftHandMirror,
-            &ArmIdleHandoff, &IdleGrip, &SprintGrip, &AimGrip, &ActionGrip,
+            &EclipseHands, &RoseLineHands, &ArmIdleHandoff, &IdleGrip, &SprintGrip, &AimGrip, &ActionGrip,
             &IdleProfile, &AimProfile, &ActionProfile, &SprintProfile, &SprintLoopProfile});
     }
     virtual void PreUpdate(UAnimInstance* Instance, float DeltaSeconds) override
@@ -295,6 +301,8 @@ struct FFPSGunplayAnimProxy : FAnimInstanceProxy
         Profile(SprintLoopProfile,Data->SprintLoopClip?Data->SprintLoopClip:Data->IdleClip,Data->SprintLoopTime);
         SteelGauntletPose.Configure(*Data);
         Super90SupportArm.Configure(*GetSkelMeshComponent());
+        EclipseHands.Configure(*GetSkelMeshComponent());
+        RoseLineHands.Configure(*GetSkelMeshComponent(),Data->ActionClip.Get(),Data->ActionTime,Data->ActionAlpha);
     }
 };
 

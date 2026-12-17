@@ -1,0 +1,22 @@
+--- a/Source/FPSGAME/FPSGAMECharacterViewmodel.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterViewmodel.cpp
+@@ -36,4 +36,6 @@
+ #include "Weapons/M16AstralOrreryComponent.h"
+ #include "Weapons/M4HK416BoltSlapPresentation.h"
++#include "Weapons/ASH12Eclipse.h"
++#include "Weapons/ASH12RoseLinePresentation.h"
+ #include "Weapons/RifleFireSelectorNode.h"
+ #include "Engine/StaticMesh.h"
+@@ -700,4 +702,12 @@
+     // M4A1 / HK416 统一 CoD 风格换弹枪身动态（空仓+战术换弹全节奏：退匣/插匣/拍匣落锁 + 空仓蓄势与两段拍击闭栓，
+     // 绕机匣枢轴刚体驱动，零手枪分离、不受 AdditiveOffset 同向抵消，C2 顺滑归零衔接待机）。
++    if(bUseASH12 && bPendingEmptyReload && !bGunsmithInspection && bInventoryWeaponReady && IsReloading()
++        && ActiveActionAnimation && !HasOffhandPistol() && !IsTraversing() && !IsCastBlockingLeftHandAction()
++        && ASH12Eclipse::RoseOn(AKMViewmodel) && ActiveActionAnimation->GetName().EndsWith(TEXT("_reload_empty")))
++    {
++        RoseLinePresentation::FSample RoseBeat;
++        if(RoseLinePresentation::Evaluate(ReloadSourceTime(WeaponStateElapsed),WeaponADSFactor,RoseBeat))
++            RoseLinePresentation::ApplyModel(RoseBeat,TargetLocation,TargetRotation);
++    }
+     if(!bGunsmithInspection && bInventoryWeaponReady && IsReloading()
+         && ActiveActionAnimation && !HasOffhandPistol() && !IsTraversing() && !IsCastBlockingLeftHandAction()

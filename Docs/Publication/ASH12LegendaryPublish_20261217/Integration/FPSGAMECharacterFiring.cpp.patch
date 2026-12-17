@@ -1,0 +1,40 @@
+--- a/Source/FPSGAME/FPSGAMECharacterFiring.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterFiring.cpp
+@@ -41,4 +41,5 @@
+ #include "Weapons/M4EnergyAccelerator.h"
+ #include "Weapons/M4EnergyAcceleratorComponent.h"
++#include "Weapons/ASH12EclipseComponent.h"
+ #include "Weapons/HK416SilentHunter.h"
+ #include "Weapons/HK416HeavyHydraulic.h"
+@@ -392,5 +393,7 @@
+     const bool bAstralOrreryShot = bUseM16 && M16AstralOrrery::InstalledOn(AKMViewmodel);
+     const int32 AstralVolleyCount = bAstralOrreryShot ? FMath::Min(M16AstralOrrery::VolleyBulletCount, MagazineAmmo) : 1;
+-    const int32 ConvergenceRounds = (bEnergySemiDischarge || ConvergenceParams.Enabled) ? MagazineAmmo : (bAstralOrreryShot ? AstralVolleyCount : 1);
++    auto* Solar=bUseASH12?FindComponentByClass<UASH12EclipseComponent>():nullptr;
++    const bool bEclipseBlast=Solar && Solar->Explosive();
++    const int32 ConvergenceRounds = bEclipseBlast?1:(bEnergySemiDischarge || ConvergenceParams.Enabled) ? MagazineAmmo : (bAstralOrreryShot ? AstralVolleyCount : 1);
+     int32 EnergyCapturedStacks = 0;
+     if (bEnergySemiDischarge && EnergyComp)
+@@ -610,4 +613,5 @@
+         Training.CriticalDamageBonus += M4EnergyAccelerator::SemiAutoCritDamageBonus;
+     Training.FireSequence=uint32(ShotsFired);
++    if(HasAuthority() && Solar && Solar->Selected())Solar->Launch(Training.FireSequence,Training,DamageAtLaunch);
+     if(!HasAuthority()&&ShotItem)
+         if(auto* PS=GetPlayerState<AColdSteelPlayerState>();PS&&PS->IsGenericFirearm(*ShotItem))
+@@ -618,4 +622,5 @@
+     Training.FiredRounds=ConvergenceRounds;
+     const auto Effects=ColdSteelCombat::Snapshot(this);
++    if(Training.bRoseLine)Training.RoseLinePoisonStacks=Effects.Poison;
+     TArray<FVector_NetQuantizeNormal> ShotDirections;
+     FVector RedRidgeEnd=FVector::ZeroVector;
+@@ -752,4 +757,10 @@
+             PlaySound2D(CriticalHitSound, AKMSource::ActionVolume);
+     }
++    if(bHit && !Hit.GetActor() && Solar && !PredictSuper90)
++    {
++        Training.FiredRounds=ConvergenceRounds;
++        if(HasAuthority())Solar->Contact(Training.FireSequence,Training.ItemInstance,Hit,false);
++        else AColdSteelPlayerState::ForwardHit(this,Hit,ShotDamage,PelletDirection,Training);
++    }
+     if (bHit) WeaponFX->OnImpact(Hit);
+     }

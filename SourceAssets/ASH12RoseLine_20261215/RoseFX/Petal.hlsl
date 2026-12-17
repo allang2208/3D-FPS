@@ -1,0 +1,21 @@
+// Mesh UV runs from a wine red heel to a split, blush-coloured rim.
+float2 p=saturate(PetalUV.xy);
+float s=p.x*2.-1.;
+float t=p.y;
+float x=abs(s);
+float rib=abs(s+.07*sin(4.8*t));
+float edge=1.-smoothstep(.009,.08,min(1.-x,min(t,1.-t)));
+float fan=abs(frac(3.6*atan2(rib,t+.14)+.07*sin(t*7.+Variety*6.28))-.5);
+float veins=exp2(-90.*fan*fan)*smoothstep(.02,.25,t)*(1.-smoothstep(.63,1.,t));
+float velvet=.53+.27*cos(3.14*s-.55)+.20*cos(8.*s+Variety*3.14);
+float3 heel=float3(.49,.008,.064);
+float3 mid=lerp(float3(.98,.024,.16),float3(1.,.155,.37),Variety);
+float3 col=lerp(heel,mid,smoothstep(0.,.56,t));
+col=lerp(col,float3(1.,.40,.56),.78*smoothstep(.51,1.,t)+.16*x);
+col*=.75+.28*velvet+.09*veins;
+float facing=abs(dot(normalize(SurfaceN),normalize(ViewDir)));
+float silk=.08*exp2(-rib*37.)+.14*edge+.12*(1.-facing);
+col+=float3(1.,.53,.65)*silk;
+float aim=smoothstep(.009,.049,length((Viewport.xy-.5)*float2(1.5,1.)));
+float alpha=Strength*lerp(.10,1.,aim)*(.97-.18*edge);
+return float4(col*(.92+.29*(1.-Phase))/max(Eye,.01),saturate(alpha));

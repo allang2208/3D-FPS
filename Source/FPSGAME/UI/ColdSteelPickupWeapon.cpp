@@ -13,6 +13,7 @@
 #include "../Weapons/M4FrostArcane.h"
 #include "../Weapons/HK416SilentHunter.h"
 #include "../Weapons/M16DawnVerdict.h"
+#include "../Weapons/ASH12Eclipse.h"
 #include "../Weapons/M16AstralOrrery.h"
 #include "../Weapons/M16AstralOrreryComponent.h"
 #include "../Weapons/AKMBodyExterior.h"
@@ -59,6 +60,7 @@ bool AColdSteelPickup::AssembleWorldGun(const FColdSteelItem& Item,UGameInstance
     A762EMRail::Apply(Source,Parts.FindRef(A762EMRail::Slot));
     M4FrostArcane::Apply(Source,Parts.FindRef(M4FrostArcane::Slot));
     HK416SilentHunter::Apply(Source,Parts.FindRef(HK416SilentHunter::Slot));
+    if(Item.Definition==ASH12Eclipse::Weapon)ASH12Eclipse::Apply(Source,Parts);
     M16DawnVerdict::Apply(Source,Parts.FindRef(M16DawnVerdict::Slot));
     if(auto* Astral=Rig->FindComponentByClass<UM16AstralOrreryComponent>())
         Astral->SyncPreviewRings(M16AstralOrrery::InstalledOn(Source));
@@ -99,6 +101,7 @@ bool AColdSteelPickup::AssembleWorldGun(const FColdSteelItem& Item,UGameInstance
     // so the gun and its copied static attachments share exactly this pose.
     GunMesh.RefreshBoneTransforms();
     // Pistol presentation poses extend beyond their imported reference bounds.
+    ASH12Eclipse::CopyFit(Source,&GunMesh);
     GunMesh.SetBoundsScale(Source->BoundsScale);
     for(int32 M=0;M<Source->GetNumMaterials();++M)GunMesh.SetMaterial(M,Source->GetMaterial(M));
     for(int32 L=0;L<Render->LODRenderData.Num();++L)for(int32 S=0;S<Render->LODRenderData[L].RenderSections.Num();++S){

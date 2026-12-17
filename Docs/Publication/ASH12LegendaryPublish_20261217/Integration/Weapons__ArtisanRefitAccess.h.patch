@@ -1,0 +1,16 @@
+--- a/Source/FPSGAME/Weapons/ArtisanRefitAccess.h
++++ b/Source/FPSGAME/Weapons/ArtisanRefitAccess.h
+@@ -1,4 +1,5 @@
+ #pragma once
+ #include "GunsmithSystem.h"
++#include "ASH12Eclipse.h"
+ #include "QBZ191Obsidian.h"
+ #include "../Items/ModificationPlans.h"
+@@ -23,4 +24,7 @@
+     if(Definition==QBZ191Obsidian::Weapon&&QBZ191Obsidian::IsPiece(SlotKey,OptionId)
+         &&Model.IsOptionUnlocked(TEXT("body"),QBZ191Obsidian::Id))return true;
++    if(Definition==ASH12Eclipse::Weapon)
++        if(const TCHAR* OwnerBody=ASH12Eclipse::Bundle(SlotKey,OptionId))
++            if(Model.IsOptionUnlocked(ASH12Eclipse::Slot,OwnerBody))return true;
+     const UColdSteelStatusModel* Profile=Model.OrderProfile();
+     // Offer the recipe at the bench without granting permanent ownership or a price discount.

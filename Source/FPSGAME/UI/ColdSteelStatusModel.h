@@ -692,6 +692,7 @@ public:
     // same saved transaction. Returns the number loaded, or zero on no change.
     int32 ReloadCowboyPistol(const FString& InstanceId,int32 Capacity);
     bool EjectDualPistolCases(const FString& InstanceId,bool DiscardLive);
+    void AddRoseLineRounds(AFPSGAMECharacter* Shooter,const FString& Instance,int32 Rounds);
     int32 ConsumeAmmo(int32 Requested, bool bCompletedReload=false, bool bReloadStep=false, int32 NeedsCycle=0);
     bool ClearRevolverSpentCases(bool bDiscardLiveRounds = false);
     int32 AmmoCount() const;

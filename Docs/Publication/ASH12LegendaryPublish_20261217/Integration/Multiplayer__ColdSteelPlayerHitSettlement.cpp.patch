@@ -1,0 +1,59 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitSettlement.cpp
+@@ -101,4 +101,6 @@
+ #include "../Weapons/SniperSuppressorAssets.h"
+ #include "../Weapons/M4EnergyAccelerator.h"
++#include "../Weapons/ASH12EclipseComponent.h"
++#include "../Weapons/ASH12Eclipse.h"
+ #include "../Weapons/HK416SilentHunterPulseComponent.h"
+ #include "../Weapons/HK416SilentHunter.h"
+@@ -341,4 +343,6 @@
+             AcceptedGenericLaunch=FindGenericLaunch(Report,Shooter);
+             if(!AcceptedGenericLaunch)return false;
++            if(Shot.bRoseLine)
++                Shot.RoseLinePoisonStacks=ColdSteelCombat::Snapshot(Shooter,&AcceptedGenericLaunch->Item).Poison;
+         }
+     }
+@@ -563,4 +567,34 @@
+ void AColdSteelPlayerState::ServerReportHit_Implementation(const FColdSteelNetHitReport& Report)
+ {
++    // World geometry may have no replicated actor. Only an accepted burst can
++    // request a surface contact, and the server chooses the first blocker.
++    if(Report.ItemDefinition==ASH12Eclipse::Weapon && Report.FireSequence && !Report.AttackMeta &&
++        (Report.Flags & (1<<6)) && !(Report.Flags & (1<<4)) && !UASH12EclipseComponent::IsTarget(Report.Target.Get()))
++    {
++        auto* Pawn=Cast<AFPSGAMECharacter>(GetPawn());
++        const auto* Launch=FindGenericLaunch(Report,Pawn);
++        auto* Solar=Launch && Launch->Trajectory ? Pawn->FindComponentByClass<UASH12EclipseComponent>():nullptr;
++        if(Solar && Solar->HasBlast(Report.FireSequence))
++        {
++            const auto& Path=*Launch->Trajectory;
++            const FVector Aim=FVector(Report.ImpactPoint)-Path.Eye;
++            const FVector Dir=Aim.GetSafeNormal();
++            if(!Aim.ContainsNaN() && Aim.Size()<=Path.TraceRange+100.f &&
++                (Aim.Size()<100.f || FVector::DotProduct(Dir,Path.ViewForward)>.85))
++            {
++                FHitResult SurfaceHit;
++                FCollisionQueryParams Query(SCENE_QUERY_STAT(EclipseWall),true,Pawn);
++                if(RangedAttackQuery::LineTraceSingle(GetWorld(),Pawn,SurfaceHit,Path.Eye,
++                    FVector(Report.ImpactPoint)+Dir*25.f,ECC_Visibility,Query)
++                    && !UASH12EclipseComponent::IsTarget(SurfaceHit.GetActor())
++                    && UASH12EclipseComponent::Surface(SurfaceHit)
++                    && FVector::DistSquared(SurfaceHit.ImpactPoint,Report.ImpactPoint)<=FMath::Square(75.f))
++                    Solar->Contact(Report.FireSequence,Report.ItemInstance,SurfaceHit,false);
++            }
++            // Destructible gameplay objects still need their ordinary contact.
++            if(!Report.Target || Report.Target->GetRootComponent()==nullptr ||
++                Report.Target->GetRootComponent()->Mobility==EComponentMobility::Static)return;
++        }
++    }
+     FColdSteelPreparedHit Prepared;
+     if(PrepareHitReport(Report,Prepared))SettleHitReport(Prepared);
+@@ -579,4 +613,7 @@
+     if(Shot.ItemDefinition==TEXT("ue_rune_sword"))Shot.MasteryAttackSerial=Report.MasteryAttackSerial;
+     const float Applied = ColdSteelSkills::ApplyHit(Shooter, Hit, Damage, FVector(Report.Direction), Shot, &Receipt,PairedHeavy);
++    if(Shot.bRoseLine && !Shot.bMeleeStrike && !Shot.bMelee && Shot.RoseLinePoisonStacks>0
++        && (Applied>0.f || (Receipt.bResolved && Receipt.BeforeDefense.Total()>0.)))
++        ColdSteelCombat::OnHit(Hit,Shooter,Shot.RoseLinePoisonStacks);
+     if(auto* Sword=Shooter->FindComponentByClass<URuneSwordComponent>())Sword->ConfirmOathHit(Shot,Applied,Hit.ImpactPoint);
+     // The authority rune serial belongs to this server. The owner queues its visual against its own input serial.

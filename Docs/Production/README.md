@@ -1,5 +1,7 @@
 # FPSGAME 制作目录与功能索引
 
+ASH-12 蚀日与蔷薇线的枪身、配件、空仓动作、联机效果及 C 版跳弹声音见[双传说发布与恢复记录](../Publication/ASH12LegendaryPublish_20261217/README.md)。
+
 装备图册、制作图纸、工匠教学、裁缝、背包及腰带的发布范围、退役清单和恢复条件见[装备图册发布记录](../Publication/EquipmentFolio20261216/README.md)。
 
 本轮装备恢复的制作配方、共享源码补丁与退役文件位置见[装备恢复与镜内成像](../Publication/EquipmentRecovery20261123/README.md)。

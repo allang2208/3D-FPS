@@ -52,6 +52,7 @@
 #include "HAL/IConsoleManager.h"
 #include "EngineUtils.h"
 #include "../Weapons/GunsmithSystem.h"
+#include "../Weapons/ASH12Eclipse.h"
 #include "../Weapons/FrostSwordRunes.h"
 #include "Misc/SecureHash.h"
 
@@ -394,6 +395,27 @@ void UColdSteelStatusModel::TickRuntime(float Delta,AFPSGAMECharacter* Pawn)
 }
 FString UColdSteelStatusModel::AmmoDefinition()const{const auto* I=ActiveFirearm();return I?AmmoDefinitionFor(*I):FString();}
 int32 UColdSteelStatusModel::AmmoCount()const{const auto* I=ActiveFirearm();return I?int32(FMath::Min<int64>(PouchCount(AmmoDefinitionFor(*I)),MAX_int32)):0;}
+void UColdSteelStatusModel::AddRoseLineRounds(AFPSGAMECharacter* Shooter,const FString& Instance,int32 Rounds)
+{
+    if(!IsValid(Shooter) || Shooter!=CurrentPawn.Get() || !Shooter->IsLocallyControlled()
+        || !Shooter->HasInventoryWeapon() || Shooter->GetActiveWeaponInstance()!=Instance
+        || Instance.IsEmpty() || Rounds<=0 || bNetShadowProfile || Shooter->IsResolvingActionInterrupt())return;
+    const int32 Loaded=Shooter->GetMagazineAmmo();
+    const int32 Gain=FMath::Min(Rounds,Shooter->GetMagazineCapacity()-Loaded);
+    if(Gain<=0)return;
+    auto* Item=Current.Items.FindByPredicate([&](const FColdSteelItem& I){return I.InstanceId==Instance;});
+    const auto* G=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
+    if(!Item || !G || !ASH12Eclipse::IsRose(Item->Definition,G->Installed(*Item)))return;
+
+    // Mirror the fired rounds before adding the reward. No reload, XP or pouch transaction.
+    const int32 Spent=FMath::Max(0,Item->Magazine-Loaded);
+    Item->VirtualMagazineAmmo=FMath::Clamp(Item->VirtualMagazineAmmo-Spent,0,Loaded);
+    if(Shooter->HasInfiniteReserveAmmo())Item->VirtualMagazineAmmo+=Gain;
+    Item->Magazine=Loaded+Gain;
+    if(!bNewPlayerTestMode && !bStagingNetworkContainer)bTrainingDirty=true;
+    Shooter->SyncAmmoCountersFromProfile(this);
+}
+
 int32 UColdSteelStatusModel::ConsumeAmmo(int32 Requested, bool bCompletedReload, bool bReloadStep, int32 NeedsCycle)
 {
     if(Requested<=0||!CurrentPawn.IsValid()||!ActiveFirearm()||!CurrentPawn->HasInventoryWeapon())return 0;

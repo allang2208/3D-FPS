@@ -7,6 +7,7 @@
 #include "AKMAttachmentVisual.h"
 #include "QBZ191Attachments.h"
 #include "ASH12WeaponAssets.h"
+#include "ASH12Eclipse.h"
 #include "SVDAttachments.h"
 #include "SVCHMagazineAssets.h"
 #include "M1911MagazineVisual.h"
@@ -188,7 +189,9 @@ void AFPSGAMECharacter::SetGunsmithMagazineAttachment(const FString& Id)
         return;
     }
     bool bDrum=Id==TEXT("large_drum");
-    bool bExtMag=Id==TEXT("ext_mag");
+    const bool bEclipseLong=Id==ASH12Eclipse::LongMagazine && ASH12Eclipse::InstalledOn(AKMViewmodel);
+    const bool bRoseCell=ASH12Eclipse::IsRoseMagazine(Id) && ASH12Eclipse::RoseOn(AKMViewmodel);
+    bool bExtMag=Id==TEXT("ext_mag")||bEclipseLong||bRoseCell;
     const bool bEnergyBody=bUsingM4Infima && M4EnergyAccelerator::InstalledOn(AKMViewmodel);
     const bool bEnergyMag=bUsingM4Infima && (M4EnergyAccelerator::IsEnergyMagazineId(Id) || (bEnergyBody && (Id.IsEmpty() || Id==TEXT("false"))));
     const FString ResolvedEnergyMagId = Id==M4EnergyAccelerator::ExtMagazineId ? FString(M4EnergyAccelerator::ExtMagazineId) : FString(M4EnergyAccelerator::MagazineId);
@@ -206,12 +209,12 @@ void AFPSGAMECharacter::SetGunsmithMagazineAttachment(const FString& Id)
     const bool A762=A762WeaponAssets::Matches(AKMViewmodel);
     const bool bSVD=SVDWeaponAssets::Matches(AKMViewmodel);
     if(bSVD)bDrum=false;
-    const bool bRifle=bUsingM4Infima||AKMSoviet::Matches(AKMViewmodel)||bUseQBZ191||A762||bSVD;
+    const bool bRifle=bUsingM4Infima||AKMSoviet::Matches(AKMViewmodel)||bUseQBZ191||A762||bSVD||bEclipseLong||bRoseCell;
     MagazineAttachmentId=(bDrum||bExtMag||bEnergyMag)&&bRifle&&bInventoryWeaponReady?(bEnergyMag?ResolvedEnergyMagId:Id):FString();
     // Preserve the historical drum gating exactly; the universal extended
     // magazine uses each rifle's own factory-derived mesh.
     bDrum=bDrum&&!bEnergyBody&&(bUsingM4Infima||AKMSoviet::Matches(AKMViewmodel)||A762)&&bInventoryWeaponReady;
-    bExtMag=MagazineAttachmentId==TEXT("ext_mag")||M4EnergyAccelerator::IsEnergyMagazineId(MagazineAttachmentId);
+    bExtMag=MagazineAttachmentId==TEXT("ext_mag")||MagazineAttachmentId==ASH12Eclipse::LongMagazine||ASH12Eclipse::IsRoseMagazine(MagazineAttachmentId)||M4EnergyAccelerator::IsEnergyMagazineId(MagazineAttachmentId);
     auto* WeaponMesh=AKMViewmodel->GetSkeletalMeshAsset();if(!WeaponMesh)return;
     if(A762&&(bDrum||bExtMag)){
         LargeDrum=A762Attachments::Configure(this,AKMViewmodel,LargeDrum,bDrum?TEXT("drum"):TEXT("ext_mag"),true,TEXT("WPN_SOCKET_Magazine"));
@@ -251,7 +254,8 @@ void AFPSGAMECharacter::SetGunsmithMagazineAttachment(const FString& Id)
         // asset: QBZ-191 polymer, M4 PMAG (or Energy Accel Mag / ExtMag), AKM stamped steel.
         const bool bIsEnergyMag=M4EnergyAccelerator::IsEnergyMagazineId(MagazineAttachmentId);
         auto* Asset=LoadObject<UStaticMesh>(nullptr,bIsEnergyMag?M4EnergyAccelerator::ResolveMagazineMeshPath(MagazineAttachmentId):bSVD?*SVDAttachments::MeshPath(TEXT("ext_mag")):bUseM16?*M16Attachments::MeshPath(TEXT("ext_mag")):bUseASH12
-            ?ASH12WeaponAssets::ExtendedMagazineMeshPath
+            ?(bRoseCell?(Id==ASH12Eclipse::RoseLong?ASH12Eclipse::RoseLongPath:ASH12Eclipse::RoseStandardPath):
+              bEclipseLong?ASH12Eclipse::LongMesh:ASH12WeaponAssets::ExtendedMagazineMeshPath)
             :bUseQBZ191
             ?TEXT("/Game/Weapons/ExtMagRemodel20260919/SM_ExtMag_QBZ40_Remodel.SM_ExtMag_QBZ40_Remodel")
             :AKMSoviet::Matches(AKMViewmodel)
@@ -288,6 +292,13 @@ void AFPSGAMECharacter::SetGunsmithMagazineAttachment(const FString& Id)
         // sits and lets it ride the same bone through the reload. The AKM used to
         // be authored in the socket frame instead, which put it about 35 cm
         // outside the well in game (logged as frame=socket in that round).
+        if(bRoseCell || bEclipseLong)
+        {
+            LargeDrum->AttachToComponent(AKMViewmodel,FAttachmentTransformRules::KeepRelativeTransform,TEXT("WPN_SOCKET_Magazine"));
+            LargeDrum->SetFirstPersonPrimitiveType(AKMViewmodel->FirstPersonPrimitiveType);
+            LargeDrum->SetOnlyOwnerSee(AKMViewmodel->bOnlyOwnerSee);
+            LargeDrum->SetOwnerNoSee(AKMViewmodel->bOwnerNoSee);
+        }
         LargeDrum->SetRelativeTransform(FTransform::Identity.GetRelativeTransform(Bone));
         const FBoxSphereBounds SeatBounds=Asset->GetBounds().TransformBy(LargeDrum->GetComponentTransform());
         UE_LOG(LogTemp,Display,TEXT("EXT_MAG: attached id=%s mesh=%s frame=%s rel_loc=%s rel_scale=%s bind_scale=%s seat_t=%s parentfirst_t=%s world_loc=%s world_extent=%s parent=%s parent_loc=%s weapon_loc=%s socket_ok=%d skel=%s"),
@@ -312,7 +323,8 @@ void AFPSGAMECharacter::SetGunsmithMagazineAttachment(const FString& Id)
                 // SVD's factory interior and rolled floorplate share this
                 // separately named slot; remove the entire factory assembly.
                 if(WeaponMesh->GetMaterials().IsValidIndex(M)&&(bUseM16?WeaponMesh->GetMaterials()[M].MaterialSlotName==TEXT("M_M16_Magazine"):WeaponMesh->GetMaterials()[M].MaterialSlotName.ToString().Contains(TEXT("Magazine"))||(bSVD&&WeaponMesh->GetMaterials()[M].MaterialSlotName==TEXT("SVD_InterfaceSteel"))))
-                    AKMViewmodel->ShowMaterialSection(M,S,!(bDrum||bExtMag),L);
+                    AKMViewmodel->ShowMaterialSection(M,S,!(bDrum||bExtMag) ||
+                        (bEclipseLong && WeaponMesh->GetMaterials()[M].MaterialSlotName==TEXT("M_ASH12_Magazine_Base")),L);
             }
 }
 bool AFPSGAMECharacter::ValidateDrumAttachment() const
@@ -372,7 +384,7 @@ void AFPSGAMECharacter::UpdateDrumDropVisual()
         bDrumReleasedDuringReload=false;bDrumMagazineHidden=false;
         LargeDrum->SetVisibility(bInventoryWeaponReady);return;
     }
-    if(MagazineAttachmentId==TEXT("ext_mag")||M4EnergyAccelerator::IsEnergyMagazineId(MagazineAttachmentId)||MagazineAttachmentId==G18WeaponAssets::Drum50Id)
+    if(MagazineAttachmentId==TEXT("ext_mag")||MagazineAttachmentId==ASH12Eclipse::LongMagazine||ASH12Eclipse::IsRoseMagazine(MagazineAttachmentId)||M4EnergyAccelerator::IsEnergyMagazineId(MagazineAttachmentId)||MagazineAttachmentId==G18WeaponAssets::Drum50Id)
     {
         // The universal magazine is socket-bound and rides the authored
         // reload path; no drum drop choreography.

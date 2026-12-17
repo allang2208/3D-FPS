@@ -9,6 +9,7 @@
 #include "../Weapons/HK416SilentHunter.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/M16DawnVerdict.h"
+#include "../Weapons/ASH12Eclipse.h"
 #include "../Weapons/M16AstralOrrery.h"
 
 // Generated from saved stock surfaces by read_stock_contacts.py.
@@ -27,7 +28,7 @@ inline const FVector* Find(const FString& Mesh)
     static const FVector Stock3(-0.0000384494,-0.2684736883,0.0320686189);
     if(Mesh==HK416SilentHunter::FactoryMeshPath||Mesh==HK416SilentHunter::MeshPath||Mesh==HK416HeavyHydraulic::MeshPath)return &Stock3;
     static const FVector Stock4(0.0032886810,-0.4581960469,0.0238314121);
-    if(Mesh==TEXT("/Game/Weapons/ASH12/Surface20260919/SK_ASH12_Surface.SK_ASH12_Surface"))return &Stock4;
+    if(Mesh==ASH12Eclipse::FactoryMeshPath||Mesh==ASH12Eclipse::MeshPath||Mesh==ASH12Eclipse::RosePath)return &Stock4;
     static const FVector Stock5(0.0002206065,-0.3274466648,0.0351930975);
     if(Mesh==M16DawnVerdict::FactoryMeshPath||Mesh==M16DawnVerdict::MeshPath||Mesh==M16AstralOrrery::MeshPath)return &Stock5;
     static const FVector Stock6(0.0005609117,-0.3258066926,0.0179999788);

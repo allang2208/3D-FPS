@@ -1,0 +1,14 @@
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp
+@@ -5,4 +5,5 @@
+ #include "../Weapons/Spellbook/SpellbookBookOrientation.h"
+ #include "../Weapons/WoodenTorchComponent.h"
++#include "../Weapons/ASH12Eclipse.h"
+ #include "../Weapons/WoodenTorchArmsComponent.h"
+ #include "FPSBodyHighlandMotion.h"
+@@ -466,4 +467,5 @@
+                 if(Weapon->IsMaterialSectionShown(Material,L)!=bShowSection)Weapon->ShowMaterialSection(Material,S,bShowSection,L);
+             }
++        ASH12Eclipse::CopyFit(Definition.Source.Get(),Weapon);
+         Weapon->SetComponentTickEnabled(false);WorldWeapons.Add(Weapon);
+         Motion.Mesh=Weapon;Motion.FrozenPose=Weapon->GetComponentSpaceTransforms();

@@ -152,7 +152,7 @@ struct FGunsmithStats
     // 空仓换弹时长系数（1 = 不调整）。小于 1 时动作按比例加速播放，不裁剪动画。
     double EmptyReloadMult=1;
     double M24BoltDurationScale=1.;
-    double FirearmPhysicalDamageMultiplier=1.;
+    double FirearmShotDamageMultiplier=1., FirearmPhysicalDamageMultiplier=1.;
     double FirearmPhysicalAttackMultiplier=1.;
     double FirearmArmorPenetration=0.;
     bool bSemiAutoOnly=false;
@@ -192,7 +192,7 @@ struct FGunsmithOption
     // key (empty_reload_mult) when normal and empty reload must differ.
     double ADS=0, ADSSeconds=0, Recoil=1, Shake=1, Stability=1, Speed=1, Interval=1, Spread=1, Range=1, Reload=1, EmptyReload=1;
     int32 Magazine=0;
-    double FirearmPhysicalDamageMultiplier=1.;
+    double FirearmShotDamageMultiplier=1., FirearmPhysicalDamageMultiplier=1.;
     double FirearmPhysicalAttackMultiplier=1.;
     double FirearmArmorPenetration=0.;
     bool bSemiAutoOnly=false;
@@ -250,7 +250,7 @@ public:
     const FGunsmithOption* Option(const FString& Definition,const FString& Slot,const FString& Id) const;
     FGunsmithParts Installed(const FColdSteelItem&) const;
     FGunsmithParts Normalize(const FString& Definition,const FGunsmithParts&) const;
-    FGunsmithStats Calculate(const FString& Definition,const FGunsmithParts&,bool bUnsupportedForegrip=false) const;
+    FGunsmithStats Calculate(const FString& Definition,const FGunsmithParts&,bool bUnsupportedForegrip=false,const FString* ExcludeForComparison=nullptr) const;
     // Shotgun pellet cone only; hip aiming jitter remains a separate attribute.
     double PelletSpreadMultiplier(const FString& Definition,const FGunsmithParts& Parts) const;
     bool HasUnsupportedForegrip(const FColdSteelItem& Item) const;

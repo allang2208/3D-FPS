@@ -1,0 +1,108 @@
+{
+  "stock": [
+    {
+      "id": "ash12_eclipse_cheek",
+      "name": "蚀日托腮板",
+      "mesh": "/Game/Weapons/ASH12/Signature_20261217/SM_ASH_Pad_EX_EX.SM_ASH_Pad_EX_EX",
+      "description": "深色织纹缓冲垫与钛灰护边，侧面嵌入绯红识别条。",
+      "appearance": "石墨织纹 · 钛灰包边 · 深红嵌条",
+      "effects": [
+        {
+          "text": "枪械稳定性+20%",
+          "benefit": 1
+        },
+        {
+          "text": "后坐力-10%",
+          "benefit": 1
+        },
+        {
+          "text": "开镜耗时+5%",
+          "benefit": -1
+        }
+      ],
+      "stats": {
+        "stability_mult": 1.2,
+        "recoil_mult": 0.9,
+        "ads_percent": 0.05
+      },
+      "special_effects": [
+        "解锁方式｜随蚀日枪身解锁，可用于 ASH-12 的原厂及两款传说枪身。"
+      ]
+    },
+    {
+      "id": "ash12_roseline_cheek",
+      "name": "蔷薇托腮板",
+      "mesh": "/Game/Weapons/ASH12/Signature_20261217/SM_ASH_Pad_RL_RL.SM_ASH_Pad_RL_RL",
+      "description": "低轮廓软垫沿后托弧面收拢，保留蔷薇线的粉白拼接和嵌入式铆钉。",
+      "appearance": "蔷薇粉 · 珠白内衬 · 深色铆钉",
+      "effects": [
+        {
+          "text": "开镜耗时-8%",
+          "benefit": 1
+        },
+        {
+          "text": "枪械稳定性+10%",
+          "benefit": 1
+        }
+      ],
+      "stats": {
+        "stability_mult": 1.1,
+        "ads_percent": -0.08
+      },
+      "special_effects": [
+        "解锁方式｜随蔷薇线枪身解锁，可用于 ASH-12 的原厂及两款传说枪身。"
+      ]
+    }
+  ],
+  "magazine": [
+    {
+      "id": "ash12_roseline_magazine",
+      "name": "蔷薇弹匣",
+      "mesh": "/Game/Weapons/ASH12/Signature_20261217/SM_ASH_Rose20.SM_ASH_Rose20",
+      "description": "蔷薇线默认弹匣，容量 20 发。",
+      "appearance": "瓷白外壳 · 石墨加强筋 · 玫瑰粉底板",
+      "effects": [
+        {
+          "text": "开镜耗时-10%",
+          "benefit": 1
+        },
+        {
+          "text": "后坐力-10%",
+          "benefit": 1
+        }
+      ],
+      "stats": {
+        "mag_delta": 0,
+        "ads_percent": -0.1,
+        "recoil_mult": 0.9
+      },
+      "special_effects": [
+        "枪身限定｜随蔷薇线枪身解锁，仅适配蔷薇线 · ROSELINE。"
+      ]
+    },
+    {
+      "id": "ash12_roseline_long_magazine",
+      "name": "长蔷薇弹匣",
+      "mesh": "/Game/Weapons/ASH12/Signature_20261217/SM_ASH_Rose30.SM_ASH_Rose30",
+      "description": "蔷薇线专属加长弹匣，容量 30 发。",
+      "appearance": "瓷白外壳 · 石墨加强筋 · 玫瑰粉底板",
+      "effects": [
+        {
+          "text": "弹容量+10",
+          "benefit": 1
+        },
+        {
+          "text": "后坐力-10%",
+          "benefit": 1
+        }
+      ],
+      "stats": {
+        "mag_delta": 10,
+        "recoil_mult": 0.9
+      },
+      "special_effects": [
+        "枪身限定｜随蔷薇线枪身解锁，仅适配蔷薇线 · ROSELINE。"
+      ]
+    }
+  ]
+}

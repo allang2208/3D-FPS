@@ -8,6 +8,10 @@
 #include "Weapons/Super90Spread.h"
 #include "Weapons/Super90SpeedloaderAssets.h"
 #include "Weapons/JingangRuneComponent.h"
+#include "Weapons/ASH12EclipseComponent.h"
+#include "Weapons/ASH12MotionAudio.h"
+#include "Weapons/ASH12Eclipse.h"
+#include "Weapons/ASH12RoseLinePresentation.h"
 #include "Weapons/TangDaoGuardComponent.h"
 #include "Weapons/PanChiGuardComponent.h"
 #include "Weapons/ZhenmoRuneComponent.h"
@@ -277,6 +281,7 @@ AFPSGAMECharacter::AFPSGAMECharacter(const FObjectInitializer& ObjectInitializer
     CreateDefaultSubobject<UTimeSandEchoComponent>(TEXT("TimeSandEcho"));
     CreateDefaultSubobject<UJingangRuneComponent>(TEXT("JingangRuneEffects"));
     CreateDefaultSubobject<UA762AmethystComponent>(TEXT("A762AmethystEffects"));
+    CreateDefaultSubobject<UASH12EclipseComponent>(TEXT("EclipseSolar"));
     CreateDefaultSubobject<UAKMGunShieldComponent>(TEXT("AKMGunShield"));
     RuneOrbBlades=CreateDefaultSubobject<URuneOrbBladesComponent>(TEXT("RuneOrbBlades"));
     Bow=CreateDefaultSubobject<UBowWeaponComponent>(TEXT("Bow"));
@@ -410,6 +415,8 @@ void AFPSGAMECharacter::BeginPlay()
     FPSComfortLighting::Apply(FirstPersonCamera);
     InitializeScopeOptics();
     ConfirmedMonsterHitSound = LoadObject<USoundBase>(nullptr, TEXT("/Game/Audio/PlayerHitFeedback20260914/S_Player_MonsterHit.S_Player_MonsterHit"));
+    if(auto* Eclipse=FindComponentByClass<UASH12EclipseComponent>())
+        Eclipse->OnConfirmedBlast.BindUObject(this,&AFPSGAMECharacter::PlayMeleeHitConfirmation);
     if (FParse::Param(FCommandLine::Get(), TEXT("WeaponVolumeAudit")))
     {
         RunWeaponVolumeAudit();
@@ -640,6 +647,7 @@ void AFPSGAMECharacter::InitializeWeaponVisuals(bool bPresentationOnly)
         // otherwise cull the live receiver while its static attachments survive.
         AKMViewmodel->SetBoundsScale(ActiveInventoryWeaponDefinition==PKMLowpolyWeaponAssets::Definition ? 2.f : bUseDanWesson715 ? DanWesson715WeaponAssets::ViewmodelBoundsScale : IsPitViperWeapon() ? PitViper2011WeaponAssets::ViewmodelBoundsScale : bUseM1911 ? M1911WeaponAssets::ViewmodelBoundsScale : 1.f);
         AKMViewmodel->EmptyOverrideMaterials();
+        if(ASH12Eclipse::CustomOn(AKMViewmodel))AKMViewmodel->ClearMorphTargets();
         AKMViewmodel->SetSkeletalMeshAsset(ViewmodelMesh);
         AKMViewmodel->SetRelativeLocation(HipViewmodelLocation);
         AKMViewmodel->SetRelativeRotation(GetViewmodelBaseRotation());
@@ -2426,6 +2434,12 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
     TargetLocation+=GetActorQuat().UnrotateVector(ControlAim.RotateVector(ToolCameraLocation))*CameraMotionScale;
     TargetLocation+=GetActorQuat().UnrotateVector(ControlAim.RotateVector(BowCameraLocation))*CameraMotionScale;
     TargetLocation+=GetActorQuat().UnrotateVector(ControlAim.RotateVector(StaffCameraLocation))*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
+    RoseLinePresentation::FSample RoseBeat;
+    if(bUseASH12 && bPendingEmptyReload && !bGunsmithInspection && bInventoryWeaponReady && IsReloading()
+        && ActiveActionAnimation && !HasOffhandPistol() && !IsTraversing() && !IsCastBlockingLeftHandAction()
+        && ASH12Eclipse::RoseOn(AKMViewmodel) && ActiveActionAnimation->GetName().EndsWith(TEXT("_reload_empty")))
+        RoseLinePresentation::Evaluate(ReloadSourceTime(WeaponStateElapsed),CameraADSFactor,RoseBeat);
+    TargetLocation+=GetActorQuat().UnrotateVector(ControlAim.RotateVector(RoseBeat.EyeShift))*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
     TargetLocation+=GetActorQuat().UnrotateVector(ControlAim.RotateVector(KukriCameraLocation))*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
     TargetLocation+=GetActorQuat().UnrotateVector(ControlAim.RotateVector(FireMagicLocation))*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
     TargetLocation+=GetActorQuat().UnrotateVector(ControlAim.RotateVector(ShieldThrowLocation))*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
@@ -2452,6 +2466,7 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
     CameraFeedback+=ToolCameraRotation*CameraMotionScale;
     CameraFeedback+=BowCameraRotation*CameraMotionScale;
     CameraFeedback+=StaffCameraRotation*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
+    CameraFeedback+=RoseBeat.EyeTurn*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
     CameraFeedback+=KukriCameraRotation*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
     CameraFeedback+=FireMagicRotation*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
     CameraFeedback+=ShieldThrowRotation*CameraMotionScale*CameraShakeScale.GetValueOnGameThread();
@@ -2470,7 +2485,7 @@ void AFPSGAMECharacter::UpdateCamera(float DeltaSeconds)
     const float AimVerticalFOV = Bow && Bow->IsEquipped()
         ? Bow->AimVerticalFOV(BaseVerticalFieldOfView) : EffectiveADSVerticalFOV();
     float TargetHorizontalFOV = VerticalToHorizontalFOV(FMath::Lerp(BaseVerticalFieldOfView, AimVerticalFOV, CameraADSFactor) + FOVPunch
-        + KukriFOV*CameraMotionScale*CameraShakeScale.GetValueOnGameThread());
+        + (KukriFOV+RoseBeat.FOV)*CameraMotionScale*CameraShakeScale.GetValueOnGameThread());
     TargetHorizontalFOV = FMath::Lerp(TargetHorizontalFOV, SprintFieldOfView, SprintCameraFactor * (1.0f - CameraADSFactor));
     FirstPersonCamera->SetFieldOfView(TargetHorizontalFOV);
     if (ActionCamera)
@@ -2790,6 +2805,14 @@ void AFPSGAMECharacter::UpdateViewmodel(float DeltaSeconds)
     const FQuat InertiaRotation = FRotator(RifleInertiaAngles.X, RifleInertiaAngles.Y, RifleInertiaAngles.Z).Quaternion();
     FQuat TargetRotation = FQuat::Slerp(FQuat::Identity, InertiaRotation, RifleMotionWeight)
         * FQuat::Slerp(SprintRotation * HipRotation.Quaternion(), ADSRotation, WeaponADSFactor);
+    if(bUseASH12 && bPendingEmptyReload && !bGunsmithInspection && bInventoryWeaponReady && IsReloading()
+        && ActiveActionAnimation && !HasOffhandPistol() && !IsTraversing() && !IsCastBlockingLeftHandAction()
+        && ASH12Eclipse::RoseOn(AKMViewmodel) && ActiveActionAnimation->GetName().EndsWith(TEXT("_reload_empty")))
+    {
+        RoseLinePresentation::FSample RoseBeat;
+        if(RoseLinePresentation::Evaluate(ReloadSourceTime(WeaponStateElapsed),WeaponADSFactor,RoseBeat))
+            RoseLinePresentation::ApplyModel(RoseBeat,TargetLocation,TargetRotation);
+    }
     ApplyWeaponCrouchPose(TargetLocation, TargetRotation, bPistol);
     const FTransform JumpPose = GetWeaponJumpTransform(bPistol ? EFirstPersonJumpRig::Pistol : EFirstPersonJumpRig::Rifle);
     TargetLocation = JumpPose.TransformPosition(TargetLocation);
@@ -2918,7 +2941,9 @@ void AFPSGAMECharacter::FireShot()
         return;
     }
     // 汇聚（附魔）：一次射击打空弹匣，本发按消耗发数聚合结算；未附魔固定消耗 1 发。
-    const int32 ConvergenceRounds = ConvergenceParams.Enabled ? MagazineAmmo : 1;
+    auto* Solar=bUseASH12?FindComponentByClass<UASH12EclipseComponent>():nullptr;
+    const bool bEclipseBlast=Solar && Solar->Explosive();
+    const int32 ConvergenceRounds = !bEclipseBlast && ConvergenceParams.Enabled ? MagazineAmmo : 1;
     const float ConvergenceScale = static_cast<float>(ColdSteelCombat::ConvergenceShotScale(ConvergenceParams, ConvergenceRounds));
     MagazineAmmo -= ConvergenceRounds;
     LastShotConvergenceRounds = ConvergenceRounds; // 命中上报复核包络用（见 AColdSteelPlayerState::ForwardHit）
@@ -3048,7 +3073,8 @@ void AFPSGAMECharacter::FireShot()
     ShotCriticalRoll=FMath::FRand();
     auto Training=ColdSteelSkills::Snapshot(this,ShotItem,true);
     Training.CriticalRoll=ShotCriticalRoll;
-    if(bBeamShot)
+    if(HasAuthority() && Solar && Solar->Selected())Solar->Launch(uint32(ShotsFired),Training,DamagePerShot);
+    if(bBeamShot || bUseASH12)
     {
         Training.FireSequence=uint32(ShotsFired);
         Training.FiredRounds=ConvergenceRounds;
@@ -3057,6 +3083,7 @@ void AFPSGAMECharacter::FireShot()
                 PS->ServerRememberGenericLaunch(this,ShotItem->InstanceId,uint32(ShotsFired),ConvergenceRounds);
     }
     const auto Effects=ColdSteelCombat::Snapshot(this);
+    if(Training.bRoseLine)Training.RoseLinePoisonStacks=Effects.Poison;
     TArray<FVector_NetQuantizeNormal> ShotDirections;
     for(int32 Pellet=0;Pellet<PelletCount;++Pellet)
     {
@@ -3079,7 +3106,7 @@ void AFPSGAMECharacter::FireShot()
         {
             const FVector Flight=(AimTarget-Muzzle).GetSafeNormal();
             if(IsTubeShotgunWeapon())ShotDirections.Add(Flight);
-            Ballistics->Launch(Muzzle,Flight,ProjectileSpeedCM,TraceDistance,ShotDamage,WeaponFX,CriticalHitSound,EffectiveWeaponRangeCM,ShotItem,ConvergenceParams.Enabled,PredictSuper90,bBeamShot?uint32(ShotsFired):0,bBeamShot?ConvergenceRounds:1,0,1.f,!bBeamShot,&Training,&Effects);
+            Ballistics->Launch(Muzzle,Flight,ProjectileSpeedCM,TraceDistance,ShotDamage,WeaponFX,CriticalHitSound,EffectiveWeaponRangeCM,ShotItem,ConvergenceParams.Enabled,PredictSuper90,(bBeamShot||bUseASH12)?uint32(ShotsFired):0,(bBeamShot||bUseASH12)?ConvergenceRounds:1,0,1.f,!bBeamShot,&Training,&Effects);
         }
         else
         {
@@ -3123,6 +3150,12 @@ void AFPSGAMECharacter::FireShot()
         }
         if (ColdSteelSkills::IsCriticalHit(Hit))
             PlaySound2D(CriticalHitSound, AKMSource::ActionVolume);
+    }
+    if(bHit && !Hit.GetActor() && Solar && !PredictSuper90)
+    {
+        Training.FiredRounds=ConvergenceRounds;
+        if(HasAuthority())Solar->Contact(Training.FireSequence,Training.ItemInstance,Hit,false);
+        else AColdSteelPlayerState::ForwardHit(this,Hit,ShotDamage,PelletDirection,Training);
     }
     if (bHit) WeaponFX->OnImpact(Hit);
     }
@@ -3831,6 +3864,14 @@ UAnimSequence* AFPSGAMECharacter::LoadAKMAnimation(const TCHAR* AssetName)
 
 USoundBase* AFPSGAMECharacter::LoadAKMSound(const TCHAR* AssetName)
 {
+    if(bUseASH12 && AssetName)
+    {
+        FString Contact(AssetName);
+        if(Contact.RemoveFromStart(TEXT("S_AKM_")))
+            for(const TCHAR* Key:ASH12MotionAudio::Contacts)
+                if(Contact==Key)
+                    if(auto* MotionSound=LoadObject<USoundBase>(nullptr,*ASH12MotionAudio::Path(Key)))return MotionSound;
+    }
     if(IsTubeShotgunWeapon())
     {
         const TCHAR* Cue=nullptr;

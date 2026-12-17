@@ -1,0 +1,21 @@
+--- a/Source/FPSGAME/UI/ArtisanRefitBench.cpp
++++ b/Source/FPSGAME/UI/ArtisanRefitBench.cpp
+@@ -9,4 +9,6 @@
+ #include "../Weapons/ArtisanRefitAccess.h"
+ #include "../Weapons/M4EnergyAccelerator.h"
++#include "../Weapons/ASH12Eclipse.h"
++#include "../Weapons/IntegratedMuzzleRules.h"
+ #include "../Weapons/HK416SilentHunter.h"
+ #include "../Weapons/HK416HeavyHydraulic.h"
+@@ -350,4 +352,11 @@
+ {
+     const auto* G=Model();
++    if(SlotKey==TEXT("muzzle") && IntegratedMuzzleRules::LockReason(G->Definition(),G->Draft()))return false;
++    if(G->Definition()==ASH12Eclipse::Weapon)
++    {
++        const FString Body=G->Draft().FindRef(ASH12Eclipse::Slot);
++        if(SlotKey==TEXT("stock") && ASH12Eclipse::IsLegend(Body) && !ASH12Eclipse::IsPad(Id))return false;
++        if(SlotKey==TEXT("magazine") && !ASH12Eclipse::AllowsMagazine(Body,Id))return false;
++    }
+     if(G->Definition()==M4EnergyAccelerator::Weapon)
+     {

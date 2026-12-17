@@ -202,6 +202,9 @@ struct FColdSteelSkillShot
     int32 BowTargetPenetration = 0;
     /** Installed sniper suppressor: reuse the bow's post-damage alarm deferral. */
     bool bSilentLethalShot = false;
+    // Source item and ammo effects travel with the round. Network clients never set these on authority.
+    bool bRoseLine = false;
+    int32 RoseLinePoisonStacks = 0;
     bool bRedRidgeFireballOnKill = false;
     bool bA762EMRailLightning = false;
     bool bA762AmethystEnergy = false;

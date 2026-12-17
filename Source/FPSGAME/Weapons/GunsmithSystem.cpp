@@ -8,6 +8,8 @@
 #include "TacticalDeviceVariants.h"
 #include "AKMRedRidge.h"
 #include "AKMBodyExterior.h"
+#include "ASH12Eclipse.h"
+#include "IntegratedMuzzleRules.h"
 #include "G18WeaponAssets.h"
 #include "PitViper2011WeaponAssets.h"
 #include "Staff/StaffCatalog.h"
@@ -176,9 +178,11 @@ void UGunsmithSystem::Initialize(FSubsystemCollectionBase& Collection)
         for(const auto& S:O->GetObjectField(TEXT("options"))->Values){TArray<FGunsmithOption> Options;
             for(const auto& Entry:S.Value->AsArray()){const auto P=Entry->AsObject();FGunsmithOption A;A.Id=P->GetStringField(TEXT("id"));A.Name=P->GetStringField(TEXT("name"));A.Description=P->GetStringField(TEXT("description"));
                 for(const auto& E:P->GetArrayField(TEXT("effects")))A.Effects.Emplace(E->AsObject()->GetStringField(TEXT("text")),Num(E->AsObject(),TEXT("benefit")));
+                P->TryGetStringField(TEXT("appearance"),A.Appearance);
                 A.ReadSpecialEffects(P);
                 const auto T=P->GetObjectField(TEXT("stats"));A.ADS=Num(T,TEXT("ads_percent"));A.Recoil=Num(T,TEXT("recoil_mult"),1);A.Shake=Num(T,TEXT("shake_mult"),1);A.Stability=Num(T,TEXT("stability_mult"),1);
                 A.EquipSpeedBonus=Num(T,TEXT("equip_speed_bonus"));
+                A.FirearmShotDamageMultiplier=Num(T,TEXT("shot_damage_mult"),1.);
                 A.FirearmPhysicalDamageMultiplier=Num(T,TEXT("physical_damage_mult"),1.);
                 A.FirearmArmorPenetration=FMath::Clamp(Num(T,TEXT("physical_armor_penetration")),0.,1.);
                 T->TryGetBoolField(TEXT("semi_auto_only"),A.bSemiAutoOnly);
@@ -253,6 +257,22 @@ FGunsmithParts UGunsmithSystem::Normalize(const FString& D,const FGunsmithParts&
     if(D==AKMRedRidge::Weapon&&!AKMBlackFalcon::TacticalUnlocked(Result))
         for(auto It=Result.CreateIterator();It;++It)
             if(RequiresAKMModernChassis(D,It.Key(),It.Value()))It.RemoveCurrent();
+    if(D==ASH12Eclipse::Weapon)
+    {
+        const FString Body=Result.FindRef(ASH12Eclipse::Slot);
+        const FString Cell=Result.FindRef(TEXT("magazine"));
+        if(ASH12Eclipse::IsLegend(Body))
+        {
+            // Preserve the capacity of older RoseLine saves with the generic extension.
+            const TCHAR* DefaultCell=Body==ASH12Eclipse::Id?ASH12Eclipse::Magazine:
+                Cell==TEXT("ext_mag")?ASH12Eclipse::RoseLong:ASH12Eclipse::RoseMagazine;
+            if(!ASH12Eclipse::AllowsMagazine(Body,Cell) && Option(D,TEXT("magazine"),DefaultCell))
+                Result.Add(TEXT("magazine"),DefaultCell);
+            if(!ASH12Eclipse::IsPad(Result.FindRef(TEXT("stock"))) && Option(D,TEXT("stock"),ASH12Eclipse::MatchingPad(Body)))
+                Result.Add(TEXT("stock"),ASH12Eclipse::MatchingPad(Body));
+        }
+        else if(!ASH12Eclipse::AllowsMagazine(Body,Cell))Result.Remove(TEXT("magazine"));
+    }
     // Named factory parts are real options with stats.
     const auto* W=ModifiableWeapon(D);
     const TSharedPtr<FJsonObject>* Factory=nullptr;
@@ -264,6 +284,8 @@ FGunsmithParts UGunsmithSystem::Normalize(const FString& D,const FGunsmithParts&
             if(!Result.Contains(Slot) && P.Value->TryGetString(Id) && Option(D,Slot,Id))
                 Result.Add(Slot,Id);
         }
+    // Apply after defaults so an old save or a factory fallback cannot restore a blocked slot.
+    IntegratedMuzzleRules::RemoveBlockedMuzzle(D,Result);
     return Result;
 }
 FGunsmithParts UGunsmithSystem::Installed(const FColdSteelItem& I)const
@@ -291,7 +313,7 @@ double UGunsmithSystem::PelletSpreadMultiplier(const FString& D,const FGunsmithP
         }
     return 1.;
 }
-FGunsmithStats UGunsmithSystem::Calculate(const FString& D,const FGunsmithParts& P,bool bUnsupportedForegrip)const
+FGunsmithStats UGunsmithSystem::Calculate(const FString& D,const FGunsmithParts& P,bool bUnsupportedForegrip,const FString* ExcludeForComparison)const
 {
     const auto* W=ModifiableWeapon(D);if(!W)return {};auto R=W->Base;
     if(IsStaff(D)){R.ActiveParts=Normalize(D,P).Num();return R;}
@@ -499,7 +521,10 @@ FGunsmithStats UGunsmithSystem::Calculate(const FString& D,const FGunsmithParts&
         R.Reload*=Super90SpeedloaderAssets::NormalPacedReference/Super90WeaponAssets::SingleReload;
         R.EmptyReload*=Super90SpeedloaderAssets::EmptyPacedReferenceFor(D==M870WeaponAssets::Definition)/Super90WeaponAssets::FullReload;
     }
-    const auto NormalizedParts=Normalize(D,P);
+    auto NormalizedParts=Normalize(D,P);
+    // A signature stock or magazine is automatically inserted by Normalize.
+    // Compare after resolution so the item being described is actually absent.
+    if(ExcludeForComparison && D==ASH12Eclipse::Weapon)NormalizedParts.Remove(*ExcludeForComparison);
     const FString ActiveLaser=TacticalDeviceVariants::ActiveLaserSlot(
         NormalizedParts.FindRef(TacticalDeviceVariants::PrimarySlot),NormalizedParts.FindRef(TacticalDeviceVariants::SecondarySlot));
     for(const auto& Pair:NormalizedParts)
@@ -524,6 +549,7 @@ FGunsmithStats UGunsmithSystem::Calculate(const FString& D,const FGunsmithParts&
             A.EquipSpeedBonus=FMath::Min(0.,A.EquipSpeedBonus);
         }
         R.EquipSpeedBonus+=A.EquipSpeedBonus;
+        R.FirearmShotDamageMultiplier*=A.FirearmShotDamageMultiplier;
         R.FirearmPhysicalDamageMultiplier*=A.FirearmPhysicalDamageMultiplier;
         R.FirearmArmorPenetration=FMath::Clamp(R.FirearmArmorPenetration+A.FirearmArmorPenetration,0.,1.);
         R.bSemiAutoOnly|=A.bSemiAutoOnly;
@@ -555,6 +581,16 @@ bool UGunsmithSystem::Begin(const FString& Id)
 }
 FString UGunsmithSystem::OptionLockReason(const FString& Slot,const FString& Id) const
 {
+    if(Slot==TEXT("muzzle") && Id!=TEXT("false"))
+        if(const TCHAR* Reason=IntegratedMuzzleRules::LockReason(DefinitionId,Preview))return Reason;
+    if(DefinitionId==ASH12Eclipse::Weapon)
+    {
+        const FString Body=Preview.FindRef(ASH12Eclipse::Slot);
+        if(Slot==TEXT("stock") && ASH12Eclipse::IsLegend(Body) && !ASH12Eclipse::IsPad(Id))
+            return TEXT("传说枪身保留专属后托，可切换托腮板");
+        if(Slot==TEXT("magazine") && !ASH12Eclipse::AllowsMagazine(Body,Id))
+            return ASH12Eclipse::IsLegend(Body)?TEXT("仅可安装当前枪身的专属弹匣"):TEXT("请先安装对应传说枪身");
+    }
     if(DefinitionId==TEXT("ue_m24")&&RequiresM24AdvancedAction(Slot,Id)
         &&!M24Attachments::AdvancedInterfacesUnlocked(Preview))return TEXT("需先安装先进枪机系统");
     if(RequiresAKMModernChassis(DefinitionId,Slot,Id)&&!AKMBlackFalcon::TacticalUnlocked(Preview))
@@ -584,9 +620,40 @@ bool UGunsmithSystem::Select(const FString& Slot,const FString& Id)
             if(const FString* Value=Preview.Find(Key);Value&&RequiresAKMModernChassis(DefinitionId,Key,*Value))
                 if(const auto* Removed=Option(DefinitionId,Key,*Value))
                     RemovedParts.Add(CategoryLabel(DefinitionId,Key)+TEXT("·")+Removed->Name);
+    const bool EntersEclipse=DefinitionId==ASH12Eclipse::Weapon && Slot==ASH12Eclipse::Slot && Id==ASH12Eclipse::Id;
+    const bool LeavesEclipse=Slot==ASH12Eclipse::Slot && Id!=ASH12Eclipse::Id && ASH12Eclipse::IsSelected(DefinitionId,Preview);
+    if(DefinitionId==ASH12Eclipse::Weapon && Slot==ASH12Eclipse::Slot && Id!=Preview.FindRef(Slot))
+    {
+        const FString LastBody=Preview.FindRef(Slot);
+        const FString OldCell=Preview.FindRef(TEXT("magazine"));
+        if(!ASH12Eclipse::AllowsMagazine(Id,OldCell))
+        {
+            if(!OldCell.IsEmpty())
+                if(const auto* Removed=Option(DefinitionId,TEXT("magazine"),OldCell))
+                    RemovedParts.Add(CategoryLabel(DefinitionId,TEXT("magazine"))+TEXT("·")+Removed->Name);
+            Preview.Remove(TEXT("magazine"));
+        }
+        const FString LastPad=Preview.FindRef(TEXT("stock"));
+        if(LastPad==ASH12Eclipse::MatchingPad(LastBody))Preview.Remove(TEXT("stock"));
+        if(Id==Part(Original,Slot))
+        {
+            if(Original.Contains(TEXT("magazine")))Preview.Add(TEXT("magazine"),Original.FindRef(TEXT("magazine")));
+            if(Original.Contains(TEXT("stock")))Preview.Add(TEXT("stock"),Original.FindRef(TEXT("stock")));
+        }
+    }
+    const bool EntersRose=DefinitionId==ASH12Eclipse::Weapon && Slot==ASH12Eclipse::Slot && Id==ASH12Eclipse::RoseId;
+    if(EntersRose)
+    {
+        if(const FString* MuzzleVal=Preview.Find(TEXT("muzzle")); MuzzleVal && *MuzzleVal!=TEXT("false"))
+            if(const auto* Removed=Option(DefinitionId,TEXT("muzzle"),*MuzzleVal))
+                RemovedParts.Add(CategoryLabel(DefinitionId,TEXT("muzzle"))+TEXT("·")+Removed->Name);
+    }
     if(Id==TEXT("false"))Preview.Remove(Slot);else Preview.Add(Slot,Id);
-    if(DefinitionId==TEXT("ue_m24")||DefinitionId==AKMRedRidge::Weapon)Preview=Normalize(DefinitionId,Preview);
-    const TCHAR* BodyChange=LeavesModernChassis?TEXT("已换下魔晶护盾系统"):TEXT("已换回原厂枪身");
+    if(DefinitionId==ASH12Eclipse::Weapon||DefinitionId==TEXT("ue_m24")||DefinitionId==AKMRedRidge::Weapon)Preview=Normalize(DefinitionId,Preview);
+    const TCHAR* BodyChange=EntersRose?TEXT("已切换至蔷薇线 · ROSELINE"):
+        EntersEclipse?TEXT("已切换至蚀日 · ECLIPSE-X（同步装配蚀日弹匣）"):
+        LeavesEclipse?TEXT("已换下蚀日 · ECLIPSE-X"):
+        LeavesModernChassis?TEXT("已换下魔晶护盾系统"):TEXT("已换回原厂枪身");
     Status=RemovedParts.IsEmpty()?TEXT("预览已更新，应用后保存")
         :FString::Printf(TEXT("%s，并卸下%s。应用后保存"),BodyChange,*FString::Join(RemovedParts,TEXT("、")));
     OnChanged.Broadcast();return true;
@@ -626,6 +693,11 @@ bool UGunsmithSystem::CanApply(FString& Reason)const
     auto* P=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();const auto* I=P->FindItem(InstanceId);
     if(!I||I->Place>1||I->Definition!=DefinitionId){Reason=TEXT("武器已不在背包或装备栏中");return false;}
     if(!Installed(*I).OrderIndependentCompareEqual(Original)){Reason=TEXT("武器改装已发生变化，请重新选择");return false;}
+    if(DefinitionId==ASH12Eclipse::Weapon && !Normalize(DefinitionId,Preview).OrderIndependentCompareEqual(Preview))
+    {
+        Reason=TEXT("请使用匹配枪身的弹匣和托腮板，蔷薇线不支持枪口改造");
+        return false;
+    }
     if(const auto* Pawn=Cast<AFPSGAMECharacter>(UGameplayStatics::GetPlayerPawn(this,0)))
     {
         const bool ActiveOffhand=Pawn->HasOffhandPistol() && Pawn->DualPistols->Hand(1).Item.InstanceId==I->InstanceId;

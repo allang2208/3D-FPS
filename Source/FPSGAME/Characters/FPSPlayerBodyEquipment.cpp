@@ -1,6 +1,8 @@
 #include "../Weapons/AKMRedRidge.h"
 #include "../Weapons/FPSMeleeLightningComponent.h"
 #include "../Weapons/A762AmethystComponent.h"
+#include "../Weapons/ASH12EclipseComponent.h"
+#include "../Weapons/ASH12Eclipse.h"
 #include "../Weapons/AKMGunShieldComponent.h"
 #include "../Weapons/AKMBodyExterior.h"
 #include "../Weapons/AKMSovietCalibration.h"
@@ -179,6 +181,8 @@ FFPSBodyWeapon UFPSPlayerBodyComponent::CaptureWeapon(USkeletalMeshComponent* So
         const FName Slot=NativeMaterial.MaterialSlotName;
         if((Slot==TEXT("M_AKM_FactoryStock") || Slot==TEXT("M_AKM_FactoryRearGrip")) && !Source->IsMaterialSectionShown(I,0)
             && (AKMBlackFalcon::InstalledOn(Source) || (Slot==TEXT("M_AKM_FactoryStock") && AKMRedRidge::InstalledOn(Source))))
+            Result.HiddenMaterials.AddUnique(I);
+        if((ASH12Eclipse::CustomOn(Source)) && !Source->IsMaterialSectionShown(I,0))
             Result.HiddenMaterials.AddUnique(I);
         // Reload cartridge visibility is carried by the motion section mask.
         // Only arms and intentionally replaced factory parts stay hidden.
@@ -762,6 +766,7 @@ void UFPSPlayerBodyComponent::RebuildWeapons(const TArray<FFPSBodyWeapon>& Weapo
                     &&Asset->GetMaterials()[Material].MaterialSlotName==Super90WeaponAssets::LooseShellMaterial;
                 Weapon->ShowMaterialSection(Material,S,!Definition.HiddenMaterials.Contains(Material)&&!ParkedShell,L);
             }
+        ASH12Eclipse::CopyFit(Definition.Source.Get(),Weapon);
         Weapon->SetComponentTickEnabled(false);WorldWeapons.Add(Weapon);
         Motion.Mesh=Weapon;Motion.FrozenPose=Weapon->GetComponentSpaceTransforms();
         if(auto* PropAsset=Definition.ReloadPropMesh.LoadSynchronous())
@@ -891,6 +896,8 @@ void UFPSPlayerBodyComponent::UpdateWorldWeaponPresentation()
         ML->NotifyWorldWeaponChanged();
     if(auto* Am=GetOwner()?GetOwner()->FindComponentByClass<UA762AmethystComponent>():nullptr)
         Am->NotifyWorldWeaponChanged();
+    if(auto* Solar=GetOwner()?GetOwner()->FindComponentByClass<UASH12EclipseComponent>():nullptr)
+        Solar->RefreshLight();
     if(auto* GS=GetOwner()?GetOwner()->FindComponentByClass<UAKMGunShieldComponent>():nullptr)
         GS->NotifyWorldWeaponChanged();
 }

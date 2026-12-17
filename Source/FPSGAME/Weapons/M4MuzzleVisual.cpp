@@ -20,6 +20,7 @@
 #include "Saiga12KWeaponAssets.h"
 #include "AKMAttachmentVisual.h"
 #include "ASH12WeaponAssets.h"
+#include "ASH12Eclipse.h"
 #include "M16WeaponAssets.h"
 #include "M16AstralOrrery.h"
 #include "RifleSuppressedAudioAssets.h"
@@ -72,6 +73,12 @@ void AFPSGAMECharacter::SetGunsmithMuzzle(const FString& Variant)
     // their previous transform when the equipped part ID has not changed.
     if (ActiveInventoryWeaponDefinition==AKMRedRidge::Weapon && !MuzzleVariant.IsEmpty() && MuzzleAttachment)
         MuzzleAttachment->SetRelativeLocation(NativeAkmPartLocation(MuzzleVariant));
+    // Old previews can still pass the last external part directly, outside Installed().
+    if(bUseASH12 && ASH12Eclipse::RoseOn(AKMViewmodel))
+    {
+        ConfigureMuzzleAttachment(TEXT("false"));
+        return;
+    }
     ConfigureMuzzleAttachment(Variant);
 
     FVector SeatWorld;
@@ -470,6 +477,18 @@ FTransform AFPSGAMECharacter::GetNativeMuzzleTransform(bool bVisual) const
         {
             Forward=AKMViewmodel->GetSocketQuaternion(TEXT("WPN_SOCKET_Muzzle")).GetAxisY();
             if(FVector::DotProduct(Forward,FirstPersonCamera->GetForwardVector())<0)Forward=-Forward;
+        }
+        // The long RoseLine shell is cosmetic. Follow the authored art frame for FX only.
+        if(bVisual && bUseASH12 && ASH12Eclipse::RoseOn(AKMViewmodel))
+        {
+            const FTransform Rear=AKMViewmodel->GetSocketTransform(TEXT("WPN_RearSight"));
+            const FVector Axis=AKMViewmodel->GetSocketLocation(TEXT("WPN_FrontSight"))-Rear.GetLocation();
+            if(!Axis.IsNearlyZero())
+            {
+                const FQuat ArtFrame=FRotationMatrix::MakeFromXZ(Axis,Rear.GetRotation().GetAxisZ()).ToQuat();
+                Position=Rear.GetLocation()+ArtFrame.RotateVector(FVector(84.88,-.035,-9.1))*AKMViewmodel->GetComponentScale().GetAbsMax();
+                Forward=Axis.GetSafeNormal();
+            }
         }
         if(HK416SilentHunter::InstalledOn(AKMViewmodel))
             Position+=Forward*HK416SilentHunter::MuzzleForwardOffsetCM;

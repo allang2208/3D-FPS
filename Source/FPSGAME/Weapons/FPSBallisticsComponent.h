@@ -38,6 +38,7 @@ struct FFPSFlyingRound
     float TurretWeakpointCritMultiplier=1.f;
     FColdSteelSkillShot Training;
     TWeakObjectPtr<AActor> RicochetTarget;
+    FVector RoseAimOffset=FVector::ZeroVector;
     TArray<TWeakObjectPtr<AActor>> HitActors;
 };
 /** Straight swept projectiles, matching the source Godot zero-gravity fire path. */
@@ -55,6 +56,8 @@ public:
     static bool IsShatterEnemy(AActor* Target,AActor* Shooter);
     /** Enqueue children outside the active round array; no recursive Launch/JSON reads. */
     void QueueShatter(const FHitResult& Hit,const FColdSteelSkillShot& Shot,const FWeaponDamageResult& Receipt);
+    void QueueRoseLine(const FHitResult& Hit,const FColdSteelSkillShot& Shot,const FWeaponDamageResult& Receipt,
+        const FFPSFlyingRound* Previous=nullptr);
     virtual void TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Fn) override;
     int32 ActiveCount()const{return Rounds.Num();}
     int32 ImpactCount=0;

@@ -1,0 +1,27 @@
+--- a/Source/FPSGAME/FPSGAMECharacterCamera.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterCamera.cpp
+@@ -17,4 +17,6 @@
+ #include "Weapons/M16AstralOrreryComponent.h"
+ #include "Weapons/M4HK416BoltSlapPresentation.h"
++#include "Weapons/ASH12Eclipse.h"
++#include "Weapons/ASH12RoseLinePresentation.h"
+ #include "Weapons/TangDaoGuardComponent.h"
+ #include "Weapons/PanChiGuardComponent.h"
+@@ -541,4 +543,17 @@
+             bDrumInstalled, CameraADSFactor, BoltSlapCamLoc, BoltSlapCamRot, BoltSlapCamFOV,
+             WeaponStateDuration, bPendingEmptyReload, bReloadCycleOnly ? ReloadSourceTime(ReloadResumeElapsed) : 0.f);
++    if(bUseASH12 && bPendingEmptyReload && !bGunsmithInspection && bInventoryWeaponReady && IsReloading()
++        && ActiveActionAnimation && !HasOffhandPistol() && !IsTraversing() && !IsCastBlockingLeftHandAction()
++        && ASH12Eclipse::RoseOn(AKMViewmodel) && ActiveActionAnimation->GetName().EndsWith(TEXT("_reload_empty")))
++    {
++        RoseLinePresentation::FSample RoseBeat;
++        if(RoseLinePresentation::Evaluate(ReloadSourceTime(WeaponStateElapsed),CameraADSFactor,RoseBeat))
++        {
++            BoltSlapCamLoc+=RoseBeat.EyeShift;
++            BoltSlapCamRot+=RoseBeat.EyeTurn;
++            BoltSlapCamFOV+=RoseBeat.FOV;
++            bBoltSlapCamera=true;
++        }
++    }
+     // 星陨仪轨 V3 球核掌拍入槽：复用 M4/HK416 同口径 CoD 屏幕震动/FOV 压缩/零滞后机位通道！
+     if(!bGunsmithInspection && bInventoryWeaponReady && bUseM16 && WeaponState == EAKMWeaponState::Inspecting

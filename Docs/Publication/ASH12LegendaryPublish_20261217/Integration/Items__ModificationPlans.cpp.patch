@@ -1,0 +1,49 @@
+--- a/Source/FPSGAME/Items/ModificationPlans.cpp
++++ b/Source/FPSGAME/Items/ModificationPlans.cpp
+@@ -9,4 +9,5 @@
+ #include "../Monsters/FPSCombatHealthComponent.h"
+ #include "../Weapons/M4EnergyAccelerator.h"
++#include "../Weapons/ASH12Eclipse.h"
+ #include "../Weapons/QBZ191Obsidian.h"
+ #include "GameFramework/PlayerController.h"
+@@ -20,4 +21,6 @@
+ namespace
+ {
++    constexpr const TCHAR* EclipsePlan=TEXT("mod_plan_ue_ash12_body_ash12_eclipse_x_system");
++    constexpr const TCHAR* LegacyEclipseLongPlan=TEXT("mod_plan_ue_ash12_magazine_ash12_eclipse_long_magazine");
+     struct FModPlanCatalogDef
+     {
+@@ -159,5 +162,5 @@
+             {
+                 // The old long-magazine scroll is still a valid saved item, but no longer a separate reward.
+-        if (!IsPlan(Pair.Key))
++                if (!IsPlan(Pair.Key) || Pair.Key==LegacyEclipseLongPlan)
+                 {
+                     continue;
+@@ -267,4 +270,7 @@
+         &&Knows(Model,WeaponDef,TEXT("body"),QBZ191Obsidian::Id))return true;
+     // Apply the bundle to existing folios too. An older standalone scroll never grants the body.
++    if(WeaponDef==ASH12Eclipse::Weapon)
++        if(const TCHAR* OwnerBody=ASH12Eclipse::Bundle(NormSlot,OptionId))
++            if(Knows(Model,WeaponDef,ASH12Eclipse::Slot,OwnerBody))return true;
+     if (WeaponDef == M4EnergyAccelerator::Weapon && NormSlot == TEXT("magazine") && OptionId == M4EnergyAccelerator::MagazineId)
+         return Knows(Model, WeaponDef, M4EnergyAccelerator::Slot, M4EnergyAccelerator::Id);
+@@ -310,5 +316,6 @@
+         ? Def->OptionName
+         : FString::Printf(TEXT("%s · %s"), *Def->ScopeLabel, *Def->OptionName);
+-    if (Model->ProfileView().DesignFolioEntries.Contains(Scroll.Definition))
++    if (Model->ProfileView().DesignFolioEntries.Contains(Scroll.Definition) ||
++        (Scroll.Definition==LegacyEclipseLongPlan && Knows(Model,ASH12Eclipse::Weapon,ASH12Eclipse::Slot,ASH12Eclipse::Id)))
+     {
+         Reason = FString::Printf(TEXT("已经学习「%s」的改造方案，图纸可在任意商店出售"), *DisplayName);
+@@ -320,5 +327,9 @@
+         return false;
+     }
+-        Reason = FString::Printf(TEXT("已学会「%s」　·　工匠改造台已解锁该改造件"), *DisplayName);
++    Reason = Scroll.Definition==EclipsePlan
++        ? FString(TEXT("已解锁蚀日枪身、蚀日托腮板及两款蚀日弹匣"))
++        : Scroll.Definition==TEXT("mod_plan_ue_ash12_body_ash12_roseline_system")
++        ? FString(TEXT("已解锁蔷薇线枪身、蔷薇托腮板及两款蔷薇弹匣"))
++        : FString::Printf(TEXT("已学会「%s」　·　工匠改造台已解锁该改造件"), *DisplayName);
+     return true;
+ }

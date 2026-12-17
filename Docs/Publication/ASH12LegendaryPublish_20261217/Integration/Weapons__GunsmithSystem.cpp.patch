@@ -1,0 +1,62 @@
+--- a/Source/FPSGAME/Weapons/GunsmithSystem.cpp
++++ b/Source/FPSGAME/Weapons/GunsmithSystem.cpp
+@@ -692,4 +692,28 @@
+         &&(*Factory)->TryGetStringField(Slot,DefaultId)&&DefaultId==OptionId;
+ }
++static void GrantASH12Parts(const FString& Definition,TMap<FString,TSet<FString>>& Unlocked)
++{
++    if(Definition!=ASH12Eclipse::Weapon)return;
++    const auto* Bodies=Unlocked.Find(ASH12Eclipse::Slot);
++    const bool Solar=Bodies && Bodies->Contains(ASH12Eclipse::Id);
++    const bool Rose=Bodies && Bodies->Contains(ASH12Eclipse::RoseId);
++    if(!Solar && !Rose)return;
++    // Reserve both map entries before holding a reference across an insertion.
++    Unlocked.FindOrAdd(TEXT("stock"));
++    auto& Magazines=Unlocked.FindOrAdd(TEXT("magazine"));
++    auto& Pads=Unlocked.FindChecked(TEXT("stock"));
++    if(Solar)
++    {
++        Pads.Add(ASH12Eclipse::EclipsePad);
++        Magazines.Add(ASH12Eclipse::Magazine);
++        Magazines.Add(ASH12Eclipse::LongMagazine);
++    }
++    if(Rose)
++    {
++        Pads.Add(ASH12Eclipse::RosePad);
++        Magazines.Add(ASH12Eclipse::RoseMagazine);
++        Magazines.Add(ASH12Eclipse::RoseLong);
++    }
++}
+
+ TMap<FString,TSet<FString>> UGunsmithSystem::UnlockedParts(const FColdSteelItem& Item) const
+@@ -721,4 +745,5 @@
+         if(!Pair.Value.IsEmpty()&&Pair.Value!=TEXT("false")&&DebugParts.FindRef(Pair.Key)!=Pair.Value)
+             Unlocked.FindOrAdd(Pair.Key).Add(Pair.Value);
++    GrantASH12Parts(Item.Definition,Unlocked);
+     if(Item.Definition==QBZ191Obsidian::Weapon)QBZ191Obsidian::Unlock(Unlocked);
+     if(Item.Definition==M4EnergyAccelerator::Weapon)
+@@ -744,7 +769,18 @@
+     if(Part(Original,Slot)==Resolved)return 0;
+     // Keep the forced removal in the network order, without charging for a second selection.
++    if(Slot==TEXT("muzzle") && Resolved==TEXT("false") && ASH12Eclipse::IsRose(DefinitionId,Preview))return 0;
+     if(DefinitionId==QBZ191Obsidian::Weapon && QBZ191Obsidian::IsPiece(Slot,Resolved)
+         && Preview.FindRef(TEXT("body"))==QBZ191Obsidian::Id && Original.FindRef(TEXT("body"))!=QBZ191Obsidian::Id)
+         return 0;
++    if(DefinitionId==ASH12Eclipse::Weapon)
++    {
++        const TCHAR* Included=ASH12Eclipse::Bundle(Slot,Resolved);
++        if(Included && Preview.FindRef(ASH12Eclipse::Slot)==Included)
++        {
++            if(Original.FindRef(ASH12Eclipse::Slot)!=Included)return 0;
++            return ColdSteelRefitPricing::SwitchSouls(EGunsmithModificationTier::Special,
++                Resolved==ASH12Eclipse::Magazine || Resolved==ASH12Eclipse::RoseMagazine);
++        }
++    }
+     if(DefinitionId==M4EnergyAccelerator::Weapon && Slot==TEXT("magazine")
+         && Resolved==M4EnergyAccelerator::MagazineId && M4EnergyAccelerator::IsInstalledParts(DefinitionId,Preview))
+@@ -1135,4 +1171,5 @@
+         else DebugParts.Add(Line.SlotKey,Line.OptionId);
+     }
++    GrantASH12Parts(I.Definition,Unlocked);
+     if(I.Definition==QBZ191Obsidian::Weapon)QBZ191Obsidian::Unlock(Unlocked);
+     if(DebugParts.IsEmpty())Data->RemoveField(TEXT("gunsmith_debug_parts"));

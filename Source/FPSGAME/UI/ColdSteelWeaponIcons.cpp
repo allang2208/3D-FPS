@@ -27,6 +27,8 @@
 #include "../Weapons/HK416SilentHunter.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/M16DawnVerdict.h"
+#include "../Weapons/ASH12Eclipse.h"
+#include "../Weapons/IntegratedMuzzleRules.h"
 #include "../Weapons/M16AstralOrrery.h"
 #include "../Weapons/M16AstralOrreryComponent.h"
 #include "../Weapons/AKMBodyExterior.h"
@@ -90,6 +92,8 @@ FString UColdSteelWeaponIcons::CatalogVariantIcon(const FString& Definition,cons
         if(Body==HK416SilentHunter::Id || Body==HK416HeavyHydraulic::Id)
             return Definition+TEXT("_")+Body;
     }
+    if(ASH12Eclipse::IsRose(Definition,Installed))return Definition+TEXT("_")+ASH12Eclipse::RoseId;
+    if(ASH12Eclipse::IsSelected(Definition,Installed))return Definition+TEXT("_")+ASH12Eclipse::Id;
     if(Definition==M16DawnVerdict::Weapon)
     {
         const FString Body=Installed.FindRef(M16DawnVerdict::Slot);
@@ -126,6 +130,7 @@ TMap<FString,FString> UColdSteelWeaponIcons::CatalogExportParts(const FColdSteel
             }
         }
     }
+    IntegratedMuzzleRules::RemoveBlockedMuzzle(I.Definition,Result);
 #endif
     return Result;
 }
@@ -164,6 +169,8 @@ FString UColdSteelWeaponIcons::Key(const FColdSteelItem& I) const
         Result+=TEXT("|silent_hunter=1");
     if(I.Definition==HK416HeavyHydraulic::Weapon && Parts.FindRef(HK416HeavyHydraulic::Slot)==HK416HeavyHydraulic::Id)
         Result+=TEXT("|heavy_hydraulic=1");
+    if(ASH12Eclipse::IsRose(I.Definition,Parts))Result+=TEXT("|ash12_roseline=4");
+    if(ASH12Eclipse::IsSelected(I.Definition,Parts))Result+=TEXT("|ash12_eclipse=4");
     if(I.Definition==M16DawnVerdict::Weapon && Parts.FindRef(M16DawnVerdict::Slot)==M16DawnVerdict::Id)
         Result+=TEXT("|dawn_verdict=1");
     if(I.Definition==M16AstralOrrery::Weapon && Parts.FindRef(M16AstralOrrery::Slot)==M16AstralOrrery::Id)
@@ -372,7 +379,8 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
         const bool bM4=I.Definition==M4FrostArcane::Weapon;
         const bool bHK416=I.Definition==HK416SilentHunter::Weapon;
         const bool bM16=I.Definition==M16DawnVerdict::Weapon;
-        const bool bHasBodyMod=bAkm||bA762||bM4||bHK416||bM16;
+        const bool bASH=I.Definition==ASH12Eclipse::Weapon;
+        const bool bHasBodyMod=bAkm||bA762||bM4||bHK416||bM16||bASH;
         const TCHAR* Slots[]={bHasBodyMod?TEXT("body"):TEXT("underbarrel"),TEXT("optic"),TEXT("magazine"),TEXT("muzzle"),TEXT("stock"),TEXT("reargrip"),TEXT("tactical"),TEXT("bipod"),TEXT("reload_device"),bHasBodyMod?TEXT("underbarrel"):TEXT("bolt"),TEXT("sights")};
         FFPSPerformanceScope FitScope(bCatalogExport?nullptr:GetGameInstance(),TEXT("Icon.AttachmentSlice"),Slots[AttachmentStep]);
         switch(AttachmentStep++){
@@ -416,6 +424,17 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
                     if(!Rig->SampleRSH12Presentation(Rig->IdleAnimation)){Mesh->PlayAnimation(Rig->IdleAnimation,false);Mesh->SetPosition(0.f,false);}
                     Mesh->TickAnimation(0.f,false);Mesh->RefreshBoneTransforms();Mesh->UpdateComponentToWorld();
                 }
+            }
+            else if(bASH)
+            {
+                const auto* Prev=Mesh->GetSkeletalMeshAsset();
+                ASH12Eclipse::Apply(Mesh,Parts);
+                if(Prev!=Mesh->GetSkeletalMeshAsset())
+                {
+                    Mesh->PlayAnimation(Rig->IdleAnimation,false);
+                    Mesh->SetPosition(0.f,false);
+                }
+                Mesh->TickAnimation(0.f,false);Mesh->RefreshBoneTransforms();Mesh->UpdateComponentToWorld();
             }
             else if(bM16)
             {

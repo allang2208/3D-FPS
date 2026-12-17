@@ -47,6 +47,7 @@
 #include "../Weapons/HK416SilentHunter.h"
 #include "../Weapons/HK416HeavyHydraulic.h"
 #include "../Weapons/M16DawnVerdict.h"
+#include "../Weapons/ASH12Eclipse.h"
 #include "../Weapons/M16AstralOrrery.h"
 #include "../Weapons/AKMBodyExterior.h"
 #include "../Weapons/M24Attachments.h"
@@ -299,6 +300,11 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
             if(D==HK416HeavyHydraulic::Weapon && Part.Key==HK416HeavyHydraulic::Slot && Key==HK416HeavyHydraulic::Id)
             {
                 Add(HK416HeavyHydraulic::MeshPath,true);
+                continue;
+            }
+            if(D==ASH12Eclipse::Weapon && Part.Key==ASH12Eclipse::Slot && (Key==ASH12Eclipse::Id || Key==ASH12Eclipse::RoseId))
+            {
+                Add(Key==ASH12Eclipse::RoseId?ASH12Eclipse::RosePath:ASH12Eclipse::MeshPath,true);
                 continue;
             }
             if(D==M16DawnVerdict::Weapon && Part.Key==M16DawnVerdict::Slot && Key==M16DawnVerdict::Id)
@@ -715,6 +721,12 @@ void UColdSteelWeaponIcons::BeginResourceLoad(const FColdSteelItem& Item)
             if(Key==TEXT("tactical_vertical")&&!(D==AKMRedRidge::Weapon&&AKMBlackFalcon::TacticalUnlocked(Parts)))
                 Add(TEXT("/Game/Weapons/TacticalVerticalForegrip20260919/")+Family+TEXT("/SM_TacticalVerticalForegrip"));
             if(Key==TEXT("tactical_suppressor"))Add(D==TEXT("ue_ash12")?FString(ASH12WeaponAssets::TacticalSuppressorMeshPath):TacticalSuppressorAssets::MeshPath(*Family));
+            if(D==ASH12Eclipse::Weapon)
+            {
+                if(Key==ASH12Eclipse::LongMagazine)Add(ASH12Eclipse::LongMesh);
+                if(ASH12Eclipse::IsRoseMagazine(Key))Add(Key==ASH12Eclipse::RoseLong?ASH12Eclipse::RoseLongPath:ASH12Eclipse::RoseStandardPath,true);
+                if(ASH12Eclipse::IsPad(Key))Add(ASH12Eclipse::PadPath(Parts.FindRef(ASH12Eclipse::Slot),Key),true);
+            }
             if(D==M4EnergyAccelerator::Weapon&&M4EnergyAccelerator::IsEnergyMagazineId(Key))
             {
                 Add(M4EnergyAccelerator::ResolveMagazineMeshPath(Key),true);

@@ -2,6 +2,7 @@
 #include "GunsmithSystem.h"
 #include "M4EnergyAccelerator.h"
 #include "M4EnergyAcceleratorComponent.h"
+#include "ASH12EclipseComponent.h"
 #include "PistolDualWieldComponent.h"
 #include "RifleFireSelectorNode.h"
 #include "../FPSGAMECharacter.h"
@@ -71,6 +72,9 @@ FString AFPSGAMECharacter::GetFireModeHint(int32 HandIndex) const
         const auto& Hand = DualPistols->Hand(HandIndex);
         return Hand.SelectableAutomatic ? FullAutoTrigger::Hint(Hand.Automatic, HandIndex) : FString();
     }
+    if(HandIndex==0 && bInventoryWeaponReady && bUseASH12)
+        if(const auto* Solar=FindComponentByClass<UASH12EclipseComponent>(); Solar && Solar->Selected())
+            return Solar->Explosive()?TEXT("爆弹 · V"):TEXT("普通 · V");
     if (HandIndex == 0 && bInventoryWeaponReady && bAttachmentLocksSemiAuto) return TEXT("半自动");
     if (HandIndex == 0 && bInventoryWeaponReady && bSelectableAutoTrigger && M4EnergyAccelerator::InstalledOn(AKMViewmodel))
         return M4EnergyAccelerator::FireModeHint(bAutomaticTrigger);
@@ -92,6 +96,17 @@ void AFPSGAMECharacter::ToggleWeaponFireMode(int32 HandIndex)
     if (!Profile || !Gunsmith) return;
     FString Instance;
     const bool bDualController = HasOffhandPistol();
+    if(!bDualController && HandIndex==0 && bInventoryWeaponReady && bUseASH12)
+        if(auto* Solar=FindComponentByClass<UASH12EclipseComponent>(); Solar && Solar->Selected())
+        {
+            if(IsWeaponBusy(true) || IsCastBlockingLeftHandAction())return;
+            const bool bToNormal=Solar->Explosive();
+            if(!Solar->Toggle())return;
+            InterruptWeaponInspection();
+            bFireHeld=bPistolShotPending=false;
+            TriggerRifleFireSelectorPresentation(bToNormal);
+            return;
+        }
     if (bDualController)
     {
         if (HandIndex < 0 || HandIndex > 1 || (HandIndex == 0 && !IsDualWieldingPistols())) return;
@@ -227,7 +242,11 @@ void AFPSGAMECharacter::ServerPlayFireSelectorAudio_Implementation(bool bAutomat
     const UWorld* World = GetWorld();
     const double Now = World ? World->GetTimeSeconds() : 0.0;
     if (Now - LastFireSelectorServerRpcTime < 0.06) return;
-    if (!bSelectableAutoTrigger && !HasOffhandPistol()) return;
+    if (!bSelectableAutoTrigger && !HasOffhandPistol())
+    {
+        const auto* Solar=FindComponentByClass<UASH12EclipseComponent>();
+        if(!Solar || !Solar->Selected() || bPistol)return;
+    }
     if (const auto* Health = FindComponentByClass<UFPSCombatHealthComponent>(); Health && Health->IsDead()) return;
     LastFireSelectorServerRpcTime = Now;
     MulticastPlayFireSelectorAudio(bAutomatic, bPistol);

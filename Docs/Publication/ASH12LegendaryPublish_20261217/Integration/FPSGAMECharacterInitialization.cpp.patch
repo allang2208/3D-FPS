@@ -1,0 +1,14 @@
+--- a/Source/FPSGAME/FPSGAMECharacterInitialization.cpp
++++ b/Source/FPSGAME/FPSGAMECharacterInitialization.cpp
+@@ -120,4 +120,5 @@
+ #include "Weapons/RSH12WeaponAssets.h"
+ #include "Weapons/ASH12WeaponAssets.h"
++#include "Weapons/ASH12Eclipse.h"
+ #include "Weapons/SVDWeaponAssets.h"
+ #include "Weapons/SVCHWeaponAssets.h"
+@@ -172,4 +173,5 @@
+     RifleHipFraming = FRifleHipFraming();
+     bWeaponVisualPartsApplied=false;
++    if(ASH12Eclipse::CustomOn(AKMViewmodel))AKMViewmodel->ClearMorphTargets();
+     AKMBodyExterior::Apply(AKMViewmodel, FString());
+     // Reset per-weapon trigger semantics here, not inside a weapon branch: the branches only
